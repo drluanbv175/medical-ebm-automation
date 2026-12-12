@@ -1,6 +1,6 @@
-# Quy chế Hội đồng Khoa học máy cấp đề tài — QC-HDKH-4.0
+# Quy chế Hội đồng Khoa học máy cấp đề tài — QC-HDKH-4.1
 
-- Khoá ngày: 2026-11-22 · SHA-256 quy chế: `2d9b45215b23f2a9154120c694d1ded088cdfb724e379a7cfb71705032d1f4b3`
+- Khoá ngày: 2026-12-12 · SHA-256 quy chế: `57bf323821676293333595ea75cc9022e091499355b71b3315ded2c10abd5da3`
 - Mục đích: Chấm tài liệu nghiên cứu (đề cương, SAP, bản thảo, báo cáo nghiệm thu) theo thể thức Hội đồng Khoa học, tư vấn — không thay hội đồng thật.
 - Công cụ: `tools/hoi_dong_khoa_hoc.py` (văn bản này sinh bằng lệnh `ke-hoach --ghi`).
 
@@ -22,7 +22,8 @@
 ## 0c. Giao việc cho agent Claude Code
 
 - cho_agent: mã thoát 5: phiếu việc ghi ở hoi_dong_khoa_hoc/viec_agent/, Claude Code giao đúng agent (lệnh viec-agent), agent ghi JSON vào đường dẫn định sẵn
-- tham_dinh: nhận xét đã qua chủ tịch → agent sở hữu chuyên môn của ghế; «sai» phải có cơ sở tai_lieu_da_dap_ung/cong_cu/chuan_khong_doi; agent phải phán đúng đối chứng âm, sai ⇒ không áp phán quyết của agent đó; nhận xét bị bác có chứng minh ⇒ không phải sửa, ghi biên bản
+- tham_dinh: nhận xét đã qua chủ tịch → agent sở hữu chuyên môn của ghế; định nghĩa đúng/sai CÙNG với trọng tài (đúng = tài liệu thật sự có vấn đề theo chuẩn/nguyên tắc; tài liệu đã đáp ứng ở mức chuẩn đòi, kể cả định tính, hoặc chỉ đề nghị làm thêm điều chuẩn không đòi ⇒ sai); đọc các dòng máy tìm thấy từ khoá «da_tim» trước khi phán; «sai» phải có cơ sở tai_lieu_da_dap_ung/cong_cu/chuan_khong_doi; agent phải phán đúng đối chứng âm, sai ⇒ không áp phán quyết của agent đó; nhận xét bị bác có chứng minh ⇒ không phải sửa, ghi biên bản
+- phieu_viec: thư mục phiếu việc gắn SHA tài liệu + 8 ký tự SHA quy chế + vòng — đổi quy chế không bao giờ dùng lại trả lời agent của quy chế cũ
 - bien_tap: {'pb1': 'thiet-ke-nghien-cuu', 'pb2': 'viet-ban-thao', 'uv_tk': 'co-mau-nghien-cuu', 'uv_dd': 'dao-duc-dang-ky', 'uv_tl': 'viet-ban-thao', 'uv_kt': 'kinh-te-y-te'}
 - tham_tra: agent sở hữu của ghế đã nêu — cùng luật máy-kiểm như thẩm tra API
 - chot_cuoi: tham-dinh-dau-ra BẮT BUỘC trước khi trình bác sĩ; lỗi đã xác minh ⇒ thành yêu cầu sửa của vòng sau
@@ -121,6 +122,8 @@
 - pii: loại nhận xét có chuỗi giống số điện thoại
 - chuan_ngoai_danh_muc: bỏ nhãn chuẩn, giữ nhận xét, cảnh báo
 - diem: số nguyên 1–5 (nhận chuỗi một chữ số); điểm ≤ 2 phải có nhận xét nặng đã xác minh
+- can_cu_goi_y: «goi_y» phải có «chuan» trong danh mục hoặc «nguyen_tac» là một trong trung_thuc (Tính trung thực và minh bạch), khoa_hoc (Tính khoa học), dao_duc (Tính đạo đức), khach_quan (Tính khách quan), tai_lap (Tính tái lập), hop_le_tin_cay (Tính hợp lệ và tin cậy), ton_trong (Tôn trọng đối tượng nghiên cứu), kiem_soat_cl (Kiểm soát chất lượng liên tục), kha_thi (Tính khả thi về triển khai); không có ⇒ ý kiến tham khảo, loại khỏi danh sách đòi sửa (ghi lý do). Mọi mức: «chuan» rỗng mà «nguyen_tac» hợp lệ ⇒ «chuan» ghi «Nguyên tắc: …»
+- nhan_xet_thieu: vấn đề khớp mẫu «(?i)\b(?:chưa|không)\s+(?:hề\s+|được\s+)?(?:nêu|báo cáo|báo|trình bày|mô tả|tính|xác định|đề cập|kèm|ghi|định nghĩa|giải thích|nói|dẫn|trích|có)\b|\bthiếu\b» phải có «da_tim» (1–5 từ khoá ≥ 3 ký tự đã dò trong toàn văn); không có ⇒ loại; có ⇒ máy dò lại, ghi tối đa 12 dòng tìm thấy ngoài cửa sổ ±3 vào «dong_tu_khoa» cho chủ tịch và agent thẩm định đọc
 - Chuẩn chung được dẫn: Helsinki, CIOMS, ICH E6, ICH E9, Luật 91/2025, Nghị định 13/2023, Vancouver, ICMJE, SAMPL, GRADE, COPE, EQUATOR, WHO TRDS, Phiếu nhận xét; cộng chuẩn báo cáo theo thiết kế (K17).
 
 ## 4. Túc số và kết luận
@@ -193,6 +196,7 @@
 - 2.1 (22/11/2026): đo thật dưới 2.0 — hội tụ (BTM 13→8→7→5, C1a 22→10→9→4) nhưng chưa thông qua sau 4 vòng vì ba lỗi QUY TRÌNH: phản hồi thẩm tra hỏng JSON bị tính là «chưa giải quyết» (4/5 yêu cầu còn lại của BTM); biên tập viên không được báo lý do rào đã loại bản sửa nên lặp lại bản bị loại; K10 bắt nhầm «khoảng tin cậy 95%» là số liệu. Sửa: phản hồi hỏng ⇒ nộp lại tối đa 2 lần rồi mới fail-safe; biên tập viên nhận lý do chưa đạt của người thẩm tra và lý do rào loại; tối đa 6 vòng. Bắt đầu lại từ đề cương gốc; hiệu chuẩn lại.
 - 3.0 (22/11/2026, bác sĩ duyệt bốn việc): (a) ghế uỷ viên CHUYÊN THIẾT KẾ theo thiết kế đã chốt ở G1 (8 thiết kế) + ghế kinh tế y tế khi có cấu phần kinh tế, túc số quá bán; (b) ĐO BÁO NHẦM — trọng tài độc lập khác model phán từng nhận xét ngoài lỗi cài, có đối chứng dương/âm để kiểm chính trọng tài; hiệu lực kết luận cần CẢ độ nhạy lẫn độ chính xác; (c) lỗi cài đặc thù từng thiết kế để hiệu chuẩn trên đủ 8 thiết kế; (d) mở rộng sang SAP, bản thảo bài báo và báo cáo tổng hợp kết quả (nghiệm thu), mỗi loại một phiếu, bộ chuẩn và bộ lỗi cài riêng; vòng kín vẫn chỉ cho đề cương. Mọi hiệu chuẩn cũ hết hiệu lực.
 - 4.0 (22/11/2026, bác sĩ: «phải kết hợp đồng thời Claude Code, các Agent và hệ thống», «phân chia thế mạnh từng thành phần», chọn «kết hợp có trọng tâm»): API chỉ họp thẩm định độc lập MỘT lần mỗi phiên bản tài liệu; mỗi ghế mang doctrine agent của hệ (bản chụp khoá) và bằng chứng công cụ của hệ; thẩm định nhận xét, biên tập, thẩm tra, chốt cuối và trọng tài đo báo nhầm do agent Claude Code làm qua phiếu việc máy-kiểm-được. Đo thật cùng ngày: chốt kiểm tham-dinh-dau-ra trả về CẢ HAI đề cương «thông qua» theo 2.1 (biên tập viên API sửa vào SAP đã khoá, mã hoá biến đã duyệt, đăng ký, xung đột lợi ích) ⇒ thêm RÀO NỘI DUNG ĐÃ KHOÁ và chốt cuối bắt buộc trước khi trình bác sĩ.
+- 4.1 (12/12/2026, bác sĩ: «Chọn hướng 1» — hoãn vòng kín, sửa nguyên nhân gốc rồi hiệu chuẩn lại): hiệu chuẩn 4.0 trên đề cương BTM bắt 7/7 lỗi cài nhưng đo báo nhầm 0,692 < 0,8 — 4/13 nhận xét bị trọng tài phán sai: 3 gợi ý KHÔNG nêu căn cứ (agent thẩm định coi «tài liệu có thể hay hơn» là đúng, trọng tài coi là chuẩn không đòi; một trong đó nói «chưa tính EPV» trong khi dòng 766 đã nêu) và 1 nhận xét cần sửa mà ô dòng 1050 đã đáp ứng. Sửa: (a) gợi ý phải có căn cứ — chuẩn trong danh mục hoặc nguyên tắc (tám nguyên tắc đề cương tốt + khả thi); không có ⇒ ý kiến tham khảo, loại khỏi danh sách đòi sửa; (b) nhận xét «chưa/không nêu, thiếu» phải khai từ khoá đã dò trong toàn văn, máy dò lại và đưa dòng tìm thấy cho chủ tịch và agent thẩm định; (c) agent thẩm định dùng CÙNG định nghĩa đúng/sai với trọng tài; (d) phiếu việc agent gắn SHA quy chế — đổi quy chế không dùng lại trả lời cũ. Mọi hiệu chuẩn cũ hết hiệu lực.
 
 Nguyên văn mọi lời dặn gửi hội đồng nằm trong mã và được tính vào SHA ở trên — sửa một chữ là đổi quy chế.
 

@@ -38,6 +38,7 @@ def _tv(diem=4, phat_hien=None, ket_luan="thong_qua_co_sua"):
 
 PH_DUNG = {"muc_phieu": "2", "muc_do": "can_sua", "dong": 8, "trich": "theo Wilson",
            "van_de": "chưa nêu cách xử lý dữ liệu thiếu", "chuan": "STROBE 12c",
+           "da_tim": ["dữ liệu thiếu", "missing"],   # QC-HDKH-4.1: nhận xét «chưa nêu» phải khai từ khoá đã dò
            "de_xuat": "thêm kế hoạch dữ liệu thiếu"}
 PH_BIA = {"muc_phieu": "1", "muc_do": "nghiem_trong", "dong": 2, "trich": "câu không hề có trong đề cương",
           "van_de": "x", "de_xuat": "y", "chuan": ""}
@@ -787,12 +788,13 @@ def _hop_ban_cai_loi(goc, kh, loai="de_cuong"):
     hc = goc / "exports" / STUDY / H.THU_MUC / "hieu_chuan" / loai
     ban = hc / f"BAN_CAI_LOI_{STUDY}_{loai}.md"
     da = json.loads((hc / "dap_an.json").read_text(encoding="utf-8"))["dap_an"]
+    # QC-HDKH-4.1: mô tả lỗi cài như «… không có trích dẫn …» là nhận xét «thiếu» ⇒ khai từ khoá đã dò
     ph = [{"muc_phieu": "2", "muc_do": "can_sua", "dong": d["dong"], "trich": d["cau"][:40], "van_de": d["mo_ta"],
-           "chuan": "", "de_xuat": "sửa"} for d in da]
+           "chuan": "", "da_tim": [d["ma"]], "de_xuat": "sửa"} for d in da]
     dong = ban.read_text(encoding="utf-8").splitlines()
     k = next(i for i, x in enumerate(dong, 1) if x.startswith("Tăng huyết áp"))
     ph.append({"muc_phieu": "1", "muc_do": "goi_y", "dong": k, "trich": "Tăng huyết áp", "van_de": "nên dẫn số liệu "
-               "trong nước", "chuan": "", "de_xuat": "thêm"})
+               "trong nước", "chuan": "", "nguyen_tac": "khoa_hoc", "de_xuat": "thêm"})   # 4.1: gợi ý có căn cứ
     kh.tra.update({m: _tv(diem=3, phat_hien=ph if m == "pb1" else []) for m in
                    ("pb1", "pb2", "uv_tk", "uv_dd", "uv_tl", "uv_ctk")})
     kh.tra["ct"] = {"phan_quyet": [], "gop": [], "nhan_xet_chung": "x", "yeu_cau_chinh_sua": []}
@@ -1120,6 +1122,8 @@ def test_do_bao_nham_bang_trong_tai_agent_khong_ton_api(tmp_path):
     phieu = Path(viec[0]["loi_nhan"])
     # làm mù (22/11/2026): phiếu không nằm cạnh đáp án, không lộ tên bản cài lỗi
     assert "hieu_chuan" not in phieu.parts and not (phieu.parent / "dap_an.json").exists()
+    # QC-HDKH-4.1: phiếu trọng tài gắn SHA quy chế — đo lại dưới quy chế mới không đọc lại phán quyết cũ
+    assert phieu.parent.name.endswith(f"_q{H.sha_ke_hoach()[:8]}")
     assert "BAN_CAI_LOI" not in phieu.read_text(encoding="utf-8") and "dap_an" not in phieu.read_text(encoding="utf-8")
     tt = json.loads((hc / "bao_nham_trang_thai.json").read_text(encoding="utf-8"))
     assert "nhom" not in json.dumps(json.loads(Path(viec[0]["loi_nhan"]).with_suffix(".json").read_text("utf-8")))
@@ -1246,7 +1250,8 @@ TRA_CUNG_DONG = {**{m: _tv(diem=4) for m in ("pb2", "uv_dd", "uv_tl", "uv_ctk")}
                  "pb1": _tv(phat_hien=[PH_DUNG]),
                  "uv_tk": _tv(phat_hien=[{"muc_phieu": "3", "muc_do": "can_sua", "dong": 8,
                                           "trich": "kèm khoảng tin cậy 95%", "van_de": "chưa nêu kiểm định một hay "
-                                          "hai phía", "chuan": "", "de_xuat": "nêu rõ kiểm định hai phía"}]),
+                                          "hai phía", "chuan": "", "da_tim": ["hai phía", "một phía"],
+                                          "de_xuat": "nêu rõ kiểm định hai phía"}]),
                  "ct": {"phan_quyet": [], "gop": [], "nhan_xet_chung": "Cần sửa mục phân tích.",
                         "yeu_cau_chinh_sua": ["dữ liệu thiếu", "kiểm định hai phía"]}}
 

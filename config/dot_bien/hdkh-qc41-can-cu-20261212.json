@@ -1,0 +1,93 @@
+{
+ "ghi_chu": "Mảnh của PR QC-HDKH-4.1 (12/12/2026, bác sĩ «Chọn hướng 1»): hiệu chuẩn 4.0 trên đề cương BTM không đạt đo báo nhầm (0,692 < 0,8) ⇒ (a) gợi ý phải có căn cứ chuẩn/nguyên tắc; (b) nhận xét «thiếu» phải khai từ khoá đã dò, máy dò lại và đưa dòng tìm thấy cho chủ tịch + agent; (c) agent thẩm định cùng định nghĩa đúng/sai với trọng tài; (d) phiếu việc agent gắn SHA quy chế.",
+ "dot_bien": [
+  {
+   "ma": "HDQ41-GOI-Y-CAN-CU",
+   "chot": "[HĐKH 4.1] gợi ý không có căn cứ chuẩn/nguyên tắc bị loại khỏi danh sách đòi sửa",
+   "tep": "tools/hoi_dong_khoa_hoc.py",
+   "cu": "        if g[\"muc_do\"] == \"goi_y\" and not g[\"chuan\"]:\n",
+   "moi": "        if False:\n",
+   "test": "tests/test_hdkh_qc41_can_cu_20261212.py"
+  },
+  {
+   "ma": "HDQ41-NGUYEN-TAC-GHI-CHUAN",
+   "chot": "[HĐKH 4.1] nguyên tắc hợp lệ được ghi làm căn cứ của nhận xét",
+   "tep": "tools/hoi_dong_khoa_hoc.py",
+   "cu": "            g[\"chuan\"] = f\"Nguyên tắc: {nt}\"\n",
+   "moi": "            pass\n",
+   "test": "tests/test_hdkh_qc41_can_cu_20261212.py"
+  },
+  {
+   "ma": "HDQ41-THIEU-DA-TIM",
+   "chot": "[HĐKH 4.1] nhận xét «thiếu» không khai từ khoá đã dò bị loại",
+   "tep": "tools/hoi_dong_khoa_hoc.py",
+   "cu": "            if not tk:\n                ly.append(\"nhận xét «thiếu/chưa nêu»",
+   "moi": "            if False:\n                ly.append(\"nhận xét «thiếu/chưa nêu»",
+   "test": "tests/test_hdkh_qc41_can_cu_20261212.py"
+  },
+  {
+   "ma": "HDQ41-MAU-THIEU-NEU",
+   "chot": "[HĐKH 4.1] mẫu nhận diện nhận xét «thiếu» bắt «chưa nêu»",
+   "tep": "tools/hoi_dong_khoa_hoc.py",
+   "cu": "(?:nêu|báo cáo|báo|trình bày|mô tả|tính|\"",
+   "moi": "(?:báo cáo|báo|trình bày|mô tả|tính|\"",
+   "test": "tests/test_hdkh_qc41_can_cu_20261212.py"
+  },
+  {
+   "ma": "HDQ41-CUA-SO-TU-KHOA",
+   "chot": "[HĐKH 4.1] dòng tìm thấy từ khoá chỉ tính NGOÀI cửa sổ ±3 quanh dòng nêu",
+   "tep": "tools/hoi_dong_khoa_hoc.py",
+   "cu": "if abs(i - dong) > CUA_SO_DONG and any(",
+   "moi": "if abs(i - dong) >= 0 and any(",
+   "test": "tests/test_hdkh_qc41_can_cu_20261212.py"
+  },
+  {
+   "ma": "HDQ41-TU-KHOA-NGAN",
+   "chot": "[HĐKH 4.1] từ khoá quá ngắn không được tính là đã dò",
+   "tep": "tools/hoi_dong_khoa_hoc.py",
+   "cu": "return [t for t in ra if len(t) >= TU_KHOA_NGAN_NHAT][:TOI_DA_TU_KHOA]",
+   "moi": "return [t for t in ra if len(t) >= 1][:TOI_DA_TU_KHOA]",
+   "test": "tests/test_hdkh_qc41_can_cu_20261212.py"
+  },
+  {
+   "ma": "HDQ41-CHU-TICH-DONG",
+   "chot": "[HĐKH 4.1] chủ tịch nhận dòng tìm thấy từ khoá",
+   "tep": "tools/hoi_dong_khoa_hoc.py",
+   "cu": "\"de_xuat\")}, **({\"dong_tu_khoa\": f[\"dong_tu_khoa\"]} if f.get(\"dong_tu_khoa\") else {})}",
+   "moi": "\"de_xuat\")}}",
+   "test": "tests/test_hdkh_qc41_can_cu_20261212.py"
+  },
+  {
+   "ma": "HDQ41-AGENT-DONG",
+   "chot": "[HĐKH 4.1] agent thẩm định nhận dòng tìm thấy từ khoá",
+   "tep": "tools/hoi_dong_khoa_hoc.py",
+   "cu": "\"chuan\")},\n             **({\"dong_tu_khoa\": f[\"dong_tu_khoa\"]} if f.get(\"dong_tu_khoa\") else {})})",
+   "moi": "\"chuan\")}})",
+   "test": "tests/test_hdkh_qc41_can_cu_20261212.py"
+  },
+  {
+   "ma": "HDQ41-AGENT-DINH-NGHIA",
+   "chot": "[HĐKH 4.1] agent thẩm định dùng cùng định nghĩa «đúng» với trọng tài",
+   "tep": "tools/hoi_dong_khoa_hoc.py",
+   "cu": "«tài liệu có thể hay hơn» không phải là «dung» \"",
+   "moi": "«tài liệu có thể hay hơn» vẫn có thể là «dung» \"",
+   "test": "tests/test_hdkh_qc41_can_cu_20261212.py"
+  },
+  {
+   "ma": "HDQ41-PHIEU-VIEC-Q",
+   "chot": "[HĐKH 4.1] thư mục phiếu việc agent gắn SHA quy chế",
+   "tep": "tools/hoi_dong_khoa_hoc.py",
+   "cu": "f\"{st['sha'][:12]}_q{q}_v{st.get('vong', 1)}\"",
+   "moi": "f\"{st['sha'][:12]}_v{st.get('vong', 1)}\"",
+   "test": "tests/test_hdkh_qc41_can_cu_20261212.py"
+  },
+  {
+   "ma": "HDQ41-PHIEU-TRONG-TAI-Q",
+   "chot": "[HĐKH 4.1] phiếu trọng tài đo báo nhầm gắn SHA quy chế",
+   "tep": "tools/hoi_dong_khoa_hoc.py",
+   "cu": "/ f\"bao_nham_{loai}_{da['sha'][:12]}_q{sha_ke_hoach(model)[:8]}\")",
+   "moi": "/ f\"bao_nham_{loai}_{da['sha'][:12]}\")",
+   "test": "tests/test_hoi_dong_khoa_hoc_20261122.py"
+  }
+ ]
+}

@@ -88,6 +88,25 @@ MOC_DIEM = ("5 — Xuất sắc: đáp ứng đầy đủ chuẩn, không còn �
 # Chuẩn chung được phép dẫn (ngoài chuẩn báo cáo theo thiết kế do K17 xác định cho từng đề cương).
 CHUAN_CHUNG = ("Helsinki", "CIOMS", "ICH E6", "ICH E9", "Luật 91/2025", "Nghị định 13/2023", "Vancouver", "ICMJE",
                "SAMPL", "GRADE", "COPE", "EQUATOR", "WHO TRDS", "Phiếu nhận xét")
+# QC-HDKH-4.1 (12/12/2026, bác sĩ chọn hướng 1): hiệu chuẩn 4.0 trên đề cương BTM đạt độ nhạy 7/7 nhưng đo báo nhầm
+# chỉ 0,692 < 0,8 — 3/4 nhận xét bị trọng tài phán sai là GỢI Ý KHÔNG NÊU CĂN CỨ (agent thẩm định coi «tài liệu có thể
+# hay hơn» là đúng; trọng tài coi là chuẩn không đòi). Gợi ý vì vậy phải có căn cứ: «chuan» trong danh mục, hoặc một
+# nguyên tắc dưới đây — tám nguyên tắc đề cương tốt (khoá khớp `tam_nguyen_tac_de_cuong.NT`, test buộc khớp) cộng tính
+# khả thi (định nghĩa đề cương tốt: «khả thi về triển khai»). Không có ⇒ ý kiến tham khảo, máy loại khỏi danh sách
+# đòi sửa.
+NGUYEN_TAC_CAN_CU: Dict[str, str] = {
+    "trung_thuc": "Tính trung thực và minh bạch", "khoa_hoc": "Tính khoa học", "dao_duc": "Tính đạo đức",
+    "khach_quan": "Tính khách quan", "tai_lap": "Tính tái lập", "hop_le_tin_cay": "Tính hợp lệ và tin cậy",
+    "ton_trong": "Tôn trọng đối tượng nghiên cứu", "kiem_soat_cl": "Kiểm soát chất lượng liên tục",
+    "kha_thi": "Tính khả thi về triển khai"}
+# Nhận xét nói tài liệu CHƯA/KHÔNG nêu, THIẾU điều gì: thành viên phải khai từ khoá đã dò trong toàn văn («da_tim»);
+# máy dò lại và đưa các dòng tìm thấy cho chủ tịch + agent thẩm định (đo 12/12: «chưa tính EPV» trong khi dòng 766 đã
+# nêu EPV có thể dưới 10).
+_NHAN_XET_THIEU = re.compile(r"(?i)\b(?:chưa|không)\s+(?:hề\s+|được\s+)?(?:nêu|báo cáo|báo|trình bày|mô tả|tính|"
+                             r"xác định|đề cập|kèm|ghi|định nghĩa|giải thích|nói|dẫn|trích|có)\b|\bthiếu\b")
+TU_KHOA_NGAN_NHAT = 3        # ký tự — từ khoá ngắn hơn khớp gần như mọi dòng, không còn là phép dò
+TOI_DA_TU_KHOA = 5
+TOI_DA_DONG_TU_KHOA = 12
 
 THANH_VIEN: Tuple[Dict[str, Any], ...] = (
     {"ma": "pb1", "vai": "Phản biện 1 — Phương pháp luận nghiên cứu", "trong_tam": ("2", "3"),
@@ -421,8 +440,8 @@ class LoiThamSo(ValueError):
 # chỉnh sửa theo hội đồng». ⇒ Mọi luật (thành phần, tiêu chí, mốc điểm, xác minh, kết luận, rào biên tập, hiệu chuẩn,
 # model, NGUYÊN VĂN mọi lời dặn) gom vào MỘT quy chế có phiên bản + SHA-256. Phiên mang SHA lúc khởi tạo; quy chế đổi
 # giữa phiên ⇒ phiên hết hiệu lực. Kết luận chỉ có HIỆU LỰC khi hội đồng đã hiệu chuẩn đạt ngưỡng DƯỚI ĐÚNG quy chế đó.
-PHIEN_BAN_QUY_CHE = "QC-HDKH-4.0"
-NGAY_KHOA_QUY_CHE = "2026-11-22"
+PHIEN_BAN_QUY_CHE = "QC-HDKH-4.1"
+NGAY_KHOA_QUY_CHE = "2026-12-12"
 TUC_SO = 3
 DO_NHAY_TOI_THIEU = 5 / 6        # mỗi bản cài lỗi phải bắt ≥ 5/6 lỗi
 TEP_QUY_CHE = "docs/QUY-CHE-HOI-DONG-KHOA-HOC-MAY.md"
@@ -462,7 +481,17 @@ def ke_hoach(model: str = MODEL_MAC_DINH) -> Dict[str, Any]:
                     "agent Claude Code làm qua phiếu việc máy-kiểm-được. Đo thật cùng ngày: chốt kiểm "
                     "tham-dinh-dau-ra trả về CẢ HAI đề cương «thông qua» theo 2.1 (biên tập viên API sửa vào SAP đã "
                     "khoá, mã hoá biến đã duyệt, đăng ký, xung đột lợi ích) ⇒ thêm RÀO NỘI DUNG ĐÃ KHOÁ và chốt cuối "
-                    "bắt buộc trước khi trình bác sĩ."],
+                    "bắt buộc trước khi trình bác sĩ.",
+                    "4.1 (12/12/2026, bác sĩ: «Chọn hướng 1» — hoãn vòng kín, sửa nguyên nhân gốc rồi hiệu chuẩn "
+                    "lại): hiệu chuẩn 4.0 trên đề cương BTM bắt 7/7 lỗi cài nhưng đo báo nhầm 0,692 < 0,8 — 4/13 nhận "
+                    "xét bị trọng tài phán sai: 3 gợi ý KHÔNG nêu căn cứ (agent thẩm định coi «tài liệu có thể hay "
+                    "hơn» là đúng, trọng tài coi là chuẩn không đòi; một trong đó nói «chưa tính EPV» trong khi dòng "
+                    "766 đã nêu) và 1 nhận xét cần sửa mà ô dòng 1050 đã đáp ứng. Sửa: (a) gợi ý phải có căn cứ — "
+                    "chuẩn trong danh mục hoặc nguyên tắc (tám nguyên tắc đề cương tốt + khả thi); không có ⇒ ý kiến "
+                    "tham khảo, loại khỏi danh sách đòi sửa; (b) nhận xét «chưa/không nêu, thiếu» phải khai từ khoá "
+                    "đã dò trong toàn văn, máy dò lại và đưa dòng tìm thấy cho chủ tịch và agent thẩm định; (c) agent "
+                    "thẩm định dùng CÙNG định nghĩa đúng/sai với trọng tài; (d) phiếu việc agent gắn SHA quy chế — "
+                    "đổi quy chế không dùng lại trả lời cũ. Mọi hiệu chuẩn cũ hết hiệu lực."],
         "muc_dich": "Chấm tài liệu nghiên cứu (đề cương, SAP, bản thảo, báo cáo nghiệm thu) theo thể thức Hội đồng "
                     "Khoa học, tư vấn — không thay hội đồng thật.",
         "phan_chia_the_manh": [
@@ -482,9 +511,15 @@ def ke_hoach(model: str = MODEL_MAC_DINH) -> Dict[str, Any]:
                      "tran_ky_tu": TRAN_DOCTRINE},
         "ket_hop": {"cho_agent": f"mã thoát {CHO_AGENT}: phiếu việc ghi ở hoi_dong_khoa_hoc/viec_agent/, Claude Code "
                                  "giao đúng agent (lệnh viec-agent), agent ghi JSON vào đường dẫn định sẵn",
-                    "tham_dinh": "nhận xét đã qua chủ tịch → agent sở hữu chuyên môn của ghế; «sai» phải có cơ sở "
+                    "tham_dinh": "nhận xét đã qua chủ tịch → agent sở hữu chuyên môn của ghế; định nghĩa đúng/sai "
+                                 "CÙNG với trọng tài (đúng = tài liệu thật sự có vấn đề theo chuẩn/nguyên tắc; tài "
+                                 "liệu đã đáp ứng ở mức chuẩn đòi, kể cả định tính, hoặc chỉ đề nghị làm thêm điều "
+                                 "chuẩn không đòi ⇒ sai); đọc các dòng máy tìm thấy từ khoá «da_tim» trước khi phán; "
+                                 "«sai» phải có cơ sở "
                                  + "/".join(CO_SO_SAI) + "; agent phải phán đúng đối chứng âm, sai ⇒ không áp phán "
                                  "quyết của agent đó; nhận xét bị bác có chứng minh ⇒ không phải sửa, ghi biên bản",
+                    "phieu_viec": "thư mục phiếu việc gắn SHA tài liệu + 8 ký tự SHA quy chế + vòng — đổi quy chế "
+                                  "không bao giờ dùng lại trả lời agent của quy chế cũ",
                     "bien_tap": {k: v for k, v in TAC_NHAN_BIEN_TAP.items()},
                     "tham_tra": "agent sở hữu của ghế đã nêu — cùng luật máy-kiểm như thẩm tra API",
                     "chot_cuoi": "tham-dinh-dau-ra BẮT BUỘC trước khi trình bác sĩ; lỗi đã xác minh ⇒ thành yêu cầu "
@@ -522,7 +557,16 @@ def ke_hoach(model: str = MODEL_MAC_DINH) -> Dict[str, Any]:
         "tieu_chi": dict(MUC_PHIEU), "moc_diem": MOC_DIEM, "muc_do": list(MUC_DO),
         "xac_minh": {"trich_nguyen_van_cua_so_dong": CUA_SO_DONG, "pii": "loại nhận xét có chuỗi giống số điện thoại",
                      "chuan_ngoai_danh_muc": "bỏ nhãn chuẩn, giữ nhận xét, cảnh báo", "chuan_chung": list(CHUAN_CHUNG),
-                     "diem": "số nguyên 1–5 (nhận chuỗi một chữ số); điểm ≤ 2 phải có nhận xét nặng đã xác minh"},
+                     "diem": "số nguyên 1–5 (nhận chuỗi một chữ số); điểm ≤ 2 phải có nhận xét nặng đã xác minh",
+                     "can_cu_goi_y": "«goi_y» phải có «chuan» trong danh mục hoặc «nguyen_tac» là một trong "
+                                     + ", ".join(f"{k} ({v})" for k, v in NGUYEN_TAC_CAN_CU.items())
+                                     + "; không có ⇒ ý kiến tham khảo, loại khỏi danh sách đòi sửa (ghi lý do). Mọi "
+                                       "mức: «chuan» rỗng mà «nguyen_tac» hợp lệ ⇒ «chuan» ghi «Nguyên tắc: …»",
+                     "nhan_xet_thieu": "vấn đề khớp mẫu «" + _NHAN_XET_THIEU.pattern + "» phải có «da_tim» (1–"
+                                       f"{TOI_DA_TU_KHOA} từ khoá ≥ {TU_KHOA_NGAN_NHAT} ký tự đã dò trong toàn "
+                                       "văn); không có ⇒ loại; có ⇒ máy dò lại, ghi tối đa "
+                                       f"{TOI_DA_DONG_TU_KHOA} dòng tìm thấy ngoài cửa sổ ±{CUA_SO_DONG} vào "
+                                       "«dong_tu_khoa» cho chủ tịch và agent thẩm định đọc"},
         "tuc_so": "quá bán số ghế của phiên: 5 ghế ⇒ 3; 6 hoặc 7 ghế ⇒ 4",
         "ket_luan": " ".join((ket_luan_tat_dinh.__doc__ or "").split()),
         "vong_kin": {"so_vong_toi_da": SO_VONG_TOI_DA, "tran_ky_tu_thay": TRAN_KY_TU_THAY,
@@ -839,6 +883,9 @@ def _khuon_tv() -> str:
                        "trich": "NGUYÊN VĂN một đoạn ngắn của dòng đó (chép đúng từng chữ)",
                        "van_de": "điều chưa đạt, nói cụ thể",
                        "chuan": "chuẩn + mục nếu có (vd «STROBE 12d»), không thì «»",
+                       "nguyen_tac": "khi «chuan» rỗng: MỘT khoá " + "|".join(NGUYEN_TAC_CAN_CU) + ", không thì «»",
+                       "da_tim": ["từ khoá đã dò trong TOÀN VĂN — bắt buộc khi vấn đề nói tài liệu chưa/không nêu, "
+                                  "thiếu điều gì"],
                        "de_xuat": "sửa cụ thể thế nào"}],
         "diem_manh": ["…"], "ket_luan": "thong_qua|thong_qua_co_sua|khong_thong_qua"}, ensure_ascii=False, indent=1)
 
@@ -866,14 +913,25 @@ def loi_nhan_thanh_vien(tv: Dict[str, Any], loai: str = "de_cuong", ban_chup: Op
             "thẩm quyền chủ nhiệm khi lựa chọn đó có lý do ghi trong tài liệu — chỉ nêu khi lý do sai hoặc thiếu.\n"
             "4. Không nhắc lại lỗi mà hồ sơ kiểm máy đã liệt kê trừ khi bạn có thêm điều máy không thấy.\n"
             "5. Không ghi thông tin định danh cá nhân.\n"
+            "6. Nhận xét nói tài liệu CHƯA/KHÔNG nêu, trình bày, tính, có… hoặc THIẾU điều gì: trước khi nêu, dò điều "
+            f"đó trong TOÀN VĂN (mọi chương, bảng, phụ lục) và khai 1–{TOI_DA_TU_KHOA} từ khoá đã dò ở «da_tim». "
+            "Tài liệu đã nêu ở chỗ khác — kể cả định tính, kể cả kèm quy tắc xử lý định trước — thì không phải nhận "
+            "xét «thiếu». Máy dò lại từ khoá đó và đưa các dòng tìm thấy cho chủ tịch và người thẩm định; nhận xét "
+            "«thiếu» không có «da_tim» bị loại.\n"
+            "7. Mỗi «goi_y» phải có căn cứ: «chuan» (chuẩn + mục trong danh mục) hoặc «nguyen_tac» (một khoá: "
+            + "; ".join(f"{k} = {v}" for k, v in NGUYEN_TAC_CAN_CU.items())
+            + "). Gợi ý chỉ để tài liệu «hay hơn» mà không chuẩn hay nguyên tắc nào đòi là ý kiến tham khảo — máy "
+            "loại khỏi danh sách đòi sửa.\n"
             "Trả về DUY NHẤT một đối tượng JSON theo khuôn:\n" + _khuon_tv())
 
 
 def loi_nhan_chu_tich(ds: Sequence[Dict[str, Any]], bang_diem: Dict[str, Dict[str, int]], so_tv: int = 5) -> str:
-    gon = [{k: f[k] for k in ("id", "thanh_vien", "muc_phieu", "muc_do", "dong", "trich", "van_de", "chuan", "de_xuat")}
+    gon = [{**{k: f[k] for k in ("id", "thanh_vien", "muc_phieu", "muc_do", "dong", "trich", "van_de", "chuan",
+                                  "de_xuat")}, **({"dong_tu_khoa": f["dong_tu_khoa"]} if f.get("dong_tu_khoa") else {})}
            for f in ds]
     return (f"VAI CỦA BẠN: CHỦ TỊCH HỘI ĐỒNG. {so_tv} thành viên đã chấm độc lập; dưới đây là các nhận xét ĐÃ được máy "
-            "xác minh trích nguyên văn, và bảng điểm.\nNHIỆM VỤ:\n"
+            "xác minh trích nguyên văn, và bảng điểm. Nhận xét có «dong_tu_khoa»: máy tìm thấy từ khoá thành viên đã "
+            "dò ở các dòng đó — đọc các dòng đó trước khi «giu»; tài liệu đã đáp ứng ở đó ⇒ «loai».\nNHIỆM VỤ:\n"
             "1. Với TỪNG nhận xét: «giu», «ha_muc» (chỉ được HẠ: nghiem_trong→can_sua→goi_y) hoặc «loai» (báo động giả "
             "— tài liệu thật ra đã đáp ứng ở chỗ khác: nêu số dòng đó; hoặc đòi điều chuẩn không đòi). Mỗi phán quyết "
             "kèm lý do có căn cứ trong tài liệu.\n"
@@ -921,6 +979,21 @@ def _chuan_hop_le(chuan: str, chuan_ap_dung: Sequence[str]) -> bool:
     return any(t.casefold() in c.casefold() for t in ten)
 
 
+def _tu_khoa_da_tim(x: Any) -> List[str]:
+    """«da_tim» của thành viên → danh sách từ khoá dùng được (chuỗi đơn cũng nhận); bỏ từ quá ngắn, tối đa 5."""
+    ds = x if isinstance(x, list) else [x] if isinstance(x, str) else []
+    ra = [str(t).strip() for t in ds if isinstance(t, (str, int, float)) and not isinstance(t, bool)]
+    return [t for t in ra if len(t) >= TU_KHOA_NGAN_NHAT][:TOI_DA_TU_KHOA]
+
+
+def dong_tu_khoa(tu_khoa: Sequence[str], dong: int, cac_dong: Sequence[str]) -> List[int]:
+    """Số dòng (từ 1) chứa một từ khoá thành viên khai đã dò, NGOÀI cửa sổ ±CUA_SO_DONG quanh dòng nhận xét — nơi tài
+    liệu có thể đã đáp ứng điều nhận xét nói là thiếu. Không phán thay ai: chỉ đưa dòng cho chủ tịch và agent đọc."""
+    tk = [t.casefold() for t in tu_khoa if t]
+    return [i for i, d in enumerate(cac_dong, 1)
+            if abs(i - dong) > CUA_SO_DONG and any(t in d.casefold() for t in tk)]
+
+
 def xac_minh_thanh_vien(ma: str, dl: Any, van: str, chuan_ap_dung: Sequence[str]) -> Dict[str, Any]:
     """Chuẩn hoá + kiểm một bản chấm. Trả {'diem', 'ly_do_diem', 'dat': [...], 'khong_xac_minh': [...], 'canh_bao'}."""
     if not isinstance(dl, dict):
@@ -962,6 +1035,21 @@ def xac_minh_thanh_vien(ma: str, dl: Any, van: str, chuan_ap_dung: Sequence[str]
         if not _chuan_hop_le(g["chuan"], chuan_ap_dung):
             g["chuan_goc"], g["chuan"] = g["chuan"], ""
             canh_bao.append(f"{ma}: chuẩn «{g['chuan_goc']}» ngoài danh mục áp dụng — bỏ nhãn chuẩn, giữ nhận xét")
+        # QC-HDKH-4.1 (a): căn cứ — «chuan» rỗng mà «nguyen_tac» hợp lệ ⇒ ghi nguyên tắc làm căn cứ (mọi mức);
+        # gợi ý không có căn cứ nào ⇒ ý kiến tham khảo, không vào danh sách đòi sửa.
+        nt = NGUYEN_TAC_CAN_CU.get(str(f.get("nguyen_tac") or "").strip().casefold())
+        if not g["chuan"] and nt:
+            g["chuan"] = f"Nguyên tắc: {nt}"
+        if g["muc_do"] == "goi_y" and not g["chuan"]:
+            ly.append("gợi ý không nêu căn cứ chuẩn hoặc nguyên tắc — ý kiến tham khảo, không đòi sửa")
+        # QC-HDKH-4.1 (b): nhận xét «chưa/không nêu, thiếu» phải kèm từ khoá đã dò trong toàn văn; máy dò lại.
+        if _NHAN_XET_THIEU.search(g["van_de"]):
+            tk = _tu_khoa_da_tim(f.get("da_tim"))
+            if not tk:
+                ly.append("nhận xét «thiếu/chưa nêu» không kèm từ khoá đã dò trong toàn văn («da_tim»)")
+            else:
+                thay = dong_tu_khoa(tk, g["dong"], cac_dong)
+                g.update(da_tim=tk, dong_tu_khoa=thay[:TOI_DA_DONG_TU_KHOA], so_dong_tu_khoa=len(thay))
         (khong if ly else dat).append({**g, "ly_do_loai": "; ".join(ly)} if ly else g)
     for k, v in diem.items():
         nang = [x for x in dat if x["muc_phieu"] == k and x["muc_do"] in ("nghiem_trong", "can_sua")]
@@ -2256,7 +2344,9 @@ def _do_bao_nham(goc: Path, out_dir: Path, study: str, loai: str, goi_api: bool,
     if trong_tai == "agent":   # 4.0: trọng tài là agent Claude Code của hệ — không tốn tín dụng API
         if not tt.get("viec_trong_tai"):
             # làm mù (22/11/2026): phiếu ở ngoài cây hieu_chuan (không cạnh dap_an.json, đường dẫn không lộ)
-            tm_tt = thu_muc_hd(out_dir) / "viec_agent" / f"bao_nham_{loai}_{da['sha'][:12]}"
+            # 4.1: gắn SHA quy chế — đo lại dưới quy chế mới không đọc lại phán quyết trọng tài của quy chế cũ
+            tm_tt = (thu_muc_hd(out_dir) / "viec_agent"
+                     / f"bao_nham_{loai}_{da['sha'][:12]}_q{sha_ke_hoach(model)[:8]}")
             tl = tm_tt / f"tra_loi_trong_tai_{TRONG_TAI_AGENT}.json"
             tt["viec_trong_tai"] = ghi_viec(tm_tt, "trong_tai", TRONG_TAI_AGENT, (
                 f"Bạn là agent `{TRONG_TAI_AGENT}` (ngữ cảnh mới, không tham gia hội đồng). "
@@ -2353,12 +2443,12 @@ CONG_CU_GOI_Y: Dict[str, str] = {
     "tham-dinh-dau-ra": "đọc tài liệu + biên bản; luật R1–R7 của chính agent",
 }
 CO_SO_SAI = ("tai_lieu_da_dap_ung", "cong_cu", "chuan_khong_doi")
-_KHOA_MU = ("id", "muc_phieu", "muc_do", "dong", "trich", "van_de", "de_xuat", "chuan")
+_KHOA_MU = ("id", "muc_phieu", "muc_do", "dong", "trich", "van_de", "de_xuat", "chuan", "dong_tu_khoa")
 
 
 def _mu(muc: Sequence[Dict[str, Any]]) -> List[Dict[str, Any]]:
     """Bản MÙ của danh sách mục giao agent: bỏ «nhom» (đối chứng hay nhận xét thật) và «goc» (id hội đồng)."""
-    return [{k: m.get(k) for k in _KHOA_MU} for m in muc]
+    return [{k: m.get(k) for k in _KHOA_MU if k in m} for m in muc]
 
 
 def _ma_tv_theo_tac_nhan(st: Dict[str, Any]) -> Dict[str, str]:
@@ -2366,7 +2456,11 @@ def _ma_tv_theo_tac_nhan(st: Dict[str, Any]) -> Dict[str, str]:
 
 
 def thu_muc_viec(out_dir: Path, st: Dict[str, Any]) -> Path:
-    return thu_muc_hd(out_dir) / "viec_agent" / f"{st['sha'][:12]}_v{st.get('vong', 1)}"
+    """Thư mục phiếu việc của MỘT phiên: SHA tài liệu + 8 ký tự SHA quy chế + vòng. QC-HDKH-4.1: trước đây chỉ có SHA
+    tài liệu + vòng ⇒ họp lại cùng tài liệu dưới quy chế mới (--lam-lai) sẽ đọc lại trả lời agent của quy chế cũ, ghép
+    theo mã mù A01… vào danh sách nhận xét MỚI."""
+    q = str((st.get("quy_che") or {}).get("sha") or "")[:8]
+    return thu_muc_hd(out_dir) / "viec_agent" / f"{st['sha'][:12]}_q{q}_v{st.get('vong', 1)}"
 
 
 def tep_cho_agent(tep: str, thu_muc: Path) -> str:
@@ -2397,7 +2491,8 @@ def lap_viec_tham_dinh(st: Dict[str, Any], van: str, ds: Sequence[Dict[str, Any]
     for f in ds:
         nhom.setdefault(chu.get(f.get("thanh_vien"), "") or "thiet-ke-nghien-cuu", []).append(
             {"nhom": "nhan_xet", "goc": f["id"],
-             **{k: f.get(k) for k in ("muc_phieu", "muc_do", "dong", "trich", "van_de", "de_xuat", "chuan")}})
+             **{k: f.get(k) for k in ("muc_phieu", "muc_do", "dong", "trich", "van_de", "de_xuat", "chuan")},
+             **({"dong_tu_khoa": f["dong_tu_khoa"]} if f.get("dong_tu_khoa") else {})})
     am = doi_chung_am(van, st.get("loai", "de_cuong"))
     for i, ten in enumerate(sorted(nhom)):
         if am:
@@ -2414,17 +2509,22 @@ def lap_viec_tham_dinh(st: Dict[str, Any], van: str, ds: Sequence[Dict[str, Any]
 
 def loi_nhan_agent_tham_dinh(ten: str, muc: Sequence[Dict[str, Any]], tep: str, loai: str, study: str,
                              tra_loi: str) -> str:
-    gon = [{k: m.get(k) for k in ("id", "muc_phieu", "muc_do", "dong", "trich", "van_de", "de_xuat", "chuan")}
-           for m in muc]
+    gon = [{k: m.get(k) for k in _KHOA_MU if k in m} for m in muc]
     goi_y = CONG_CU_GOI_Y.get(ten, "công cụ hệ")
     return (f"Bạn là agent `{ten}` của hệ, THẨM ĐỊNH nhận xét của Hội đồng Khoa học máy về "
             f"{LOAI_TAI_LIEU[loai]['ten']} của đề tài «{study}». Đọc tài liệu: `{tep}` (số dòng tính từ 1 theo tệp).\n"
             f"Dùng công cụ của hệ khi nhận xét cần tra cứu hoặc tính lại — gợi ý: {goi_y}.\n"
-            "Với TỪNG mục dưới đây phán: «dung» (tài liệu thật sự có vấn đề như nêu — nêu căn cứ), «sai» kèm «co_so» "
-            "là "
-            "«tai_lieu_da_dap_ung» (trích NGUYÊN VĂN đoạn đáp ứng + số dòng — máy đối chiếu ±3 dòng), «cong_cu» (ghi "
-            "«lenh» và «ket_qua_cong_cu» rút gọn — chép đúng đầu ra) hoặc «chuan_khong_doi» (giải thích), hoặc "
-            "«khong_ro». Không biết mục nào do ai nêu; không sửa tài liệu; không ghi tệp nào khác; không PII.\n"
+            "Với TỪNG mục dưới đây phán (CÙNG định nghĩa với trọng tài đo báo nhầm của hội đồng):\n"
+            "- «dung»: tài liệu thật sự có vấn đề như nêu THEO chuẩn áp dụng hoặc nguyên tắc phương pháp được thừa "
+            "nhận — nêu chuẩn/nguyên tắc và căn cứ.\n"
+            "- «sai» kèm «co_so»: «tai_lieu_da_dap_ung» khi tài liệu đã đáp ứng điều được nêu ở mức chuẩn/nguyên tắc "
+            "đòi, ở BẤT KỲ chỗ nào và kể cả dưới dạng định tính hay quy tắc xử lý định trước (trích NGUYÊN VĂN đoạn "
+            "đáp ứng + số dòng — máy đối chiếu ±3 dòng); «chuan_khong_doi» khi nhận xét chỉ đề nghị làm thêm, tính "
+            "thêm hay làm rõ hơn điều chuẩn/nguyên tắc không đòi — «tài liệu có thể hay hơn» không phải là «dung» "
+            "(giải thích); «cong_cu» (ghi «lenh» và «ket_qua_cong_cu» rút gọn — chép đúng đầu ra).\n"
+            "- «khong_ro»: không đủ căn cứ để phán.\n"
+            "Mục có «dong_tu_khoa»: máy tìm thấy từ khoá người nêu đã dò ở các dòng đó — ĐỌC các dòng đó trước khi "
+            "phán «dung». Không biết mục nào do ai nêu; không sửa tài liệu; không ghi tệp nào khác; không PII.\n"
             f"MỤC:\n{json.dumps(gon, ensure_ascii=False, indent=1)}\n"
             f"Ghi DUY NHẤT JSON vào `{tra_loi}`: " + json.dumps({"phan_dinh": [
                 {"id": "A01", "ket_qua": "dung|sai|khong_ro", "co_so": "|".join(CO_SO_SAI), "dong": 12,
