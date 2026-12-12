@@ -268,14 +268,28 @@ def test_chot_bat_ca_ham_long_va_gt_moi_nhat(tmp_path):
     ])  # fmt: skip
     kq, _ = _kq(tmp_path)
     assert "mất kết quả" in kq.loi["long"] and "gt_moi_nhat" in kq.loi["cuoi"]
-    assert "dem_6" not in kq.loi  # chỉ hàm theo cặp thời gian
+    assert "dem_co_gt đọc creat_1…" in kq.loi["dem_6"]  # mọi hàm nhận danh sách cột
+
+
+def test_chot_ho_khong_co_truong_dem_va_bien_lap_k_so_co_dinh(tmp_path):
+    """Họ câu hỏi q_1…q_3 không có so_lan_q ⇒ không phán; biến lặp egfr_k «1-6» từ creat_{k}_gt (đếm tới 100) ⇒ mất."""
+    tmp_path.mkdir(exist_ok=True)
+    _td(tmp_path, [x if x[0] != "so_lan_creat" else (*x[:5], "100", "") for x in TD_V1]
+        + [(f"q_{k}", "goc", "text", "", "integer", "", "") for k in (1, 2, 3)])  # fmt: skip
+    _ps(tmp_path, [("diem", 'dem_co_gt(ho("q_{k}", 1, 3))'), ("gt_k", "creat_{k}_gt * 1", "1-6"),
+                   ("qq_k", "q_{k} * 1", "1-3")])  # fmt: skip
+    kq, _ = _kq(tmp_path)
+    assert "diem" not in kq.loi and "qq_3" not in kq.loi
+    assert "biến lặp gt_k (lap_k «1-6»)" in kq.loi["gt_1"] and "khai nhóm lặp «creat»" in kq.loi["gt_6"]
 
 
 def test_chot_nhom_lap_doc_thieu_o(tmp_path):
     _de_tai(tmp_path, so_o=5)
-    _ps(tmp_path, [("cuoi", 'gt_moi_nhat(ho("creat_{k}_gt", 1, 3), ho("creat_{k}_ngay", 1, 3))')])
+    _ps(tmp_path, [("cuoi", 'gt_moi_nhat(ho("creat_{k}_gt", 1, 3), ho("creat_{k}_ngay", 1, 3))'),
+                   ("gt_k", "creat_{k}_gt * 1", "1-4")])  # fmt: skip
     kq, _ = _kq(tmp_path)
-    assert "nhóm lặp «creat» có 5 ô" in kq.loi["cuoi"]
+    assert "chỉ tới creat_3 trong khi nhóm lặp «creat» có 5 ô" in kq.loi["cuoi"]
+    assert "dùng lap_k «1-creat»" in kq.loi["gt_4"]
 
 
 # ─────────────────────────── (4) xoay dạng dài ⇒ rộng ───────────────────────────

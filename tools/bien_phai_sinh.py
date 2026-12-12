@@ -31,10 +31,10 @@ Hợp đồng
     là «mọi kết quả của nhóm»). Lệnh `xoay` chuyển bản xuất REDCap dạng dài sang dạng rộng đó, CHẶN (không ghi gì)
     khi: số kết quả > so_o, kết quả thiếu/sai ngày, số dòng ≠ trường đếm, form lặp không khai, dòng gốc trùng/thiếu,
     dòng lặp mang giá trị trường gốc (hay ngược lại).
-  • Chốt «MẤT KẾT QUẢ» (phòng ngừa CAPA-20261212-01): hàm theo cặp thời gian (gt_moi_nhat, co_hai_lan) đọc một họ ô
-    CỐ ĐỊNH «<họ>_<k>_…» mà từ điển cho trường đếm «so_lan_<họ>» vượt số ô (hoặc không đặt trần), hay đọc nhóm lặp
-    mà không phủ tới so_o ⇒ LỖI công thức: kết quả ngoài số ô không bao giờ vào công thức (cặp bất thường cách
-    ≥ 90 ngày có thể nằm ngoài ô ⇒ phân loại sai).
+  • Chốt «MẤT KẾT QUẢ» (phòng ngừa CAPA-20261212-01): hàm nhận danh sách cột (gt_moi_nhat, co_hai_lan, co_it_nhat,
+    dem…) hay biến lặp `lap_k` số cố định đọc một họ ô CỐ ĐỊNH «<họ>_<k>_…» mà từ điển cho trường đếm «so_lan_<họ>»
+    vượt số ô (hoặc không đặt trần), hay đọc nhóm lặp mà không phủ tới so_o ⇒ LỖI công thức: kết quả ngoài số ô
+    không bao giờ vào công thức (cặp bất thường cách ≥ 90 ngày có thể nằm ngoài ô ⇒ phân loại sai).
 
 Ngôn ngữ công thức — tập con của biểu thức Python, chỉ hàm trong danh sách:
   số, tên cột, + - * / ** , so sánh == != < <= > >= (cho 1/0, thiếu nếu một vế thiếu), and / or / not (logic ba trị
@@ -711,7 +711,6 @@ class KetQuaKiem:
     trang_thai: dict[str, str]
 
 
-HAM_CAP_THOI_GIAN = ("gt_moi_nhat", "co_hai_lan")
 _HO_O_RE = re.compile(r"^([A-Za-z][A-Za-z0-9_]*?)_(\d+)(?:_|$)")
 
 
@@ -731,40 +730,57 @@ def _cac_ham(n: object):
         yield from _cac_ham(x)
 
 
-def _mat_ket_qua(cay: dict, dm: DanhMuc) -> str:
-    """Chốt phòng ngừa CAPA-20261212-01 (12/12/2026): hàm theo cặp thời gian đọc họ ô CỐ ĐỊNH ít hơn số kết quả từ
-    điển cho phép ⇒ kết quả ngoài ô không bao giờ vào công thức. Trả lời lỗi (rỗng = không mất)."""
-    for n in _cac_ham(cay):
-        if n["ten"] not in HAM_CAP_THOI_GIAN:
-            continue
-        for ds in n["a"][:2]:
-            ho: dict[str, set[int]] = {}
+def _ho_thieu_o(tien_to: str, n_o: int, dm: DanhMuc, ai: str, sua: str) -> str:
+    """Một họ ô «<tiền tố>_1…_<n_o>» có phủ hết số kết quả từ điển cho phép không? Rỗng = phủ (hoặc không phán được
+    vì từ điển không có trường đếm «so_lan_<tiền tố>»)."""
+    nl = dm.nhom_lap.get(tien_to)
+    if nl is not None:
+        if n_o < nl.so_o:
+            return f"mất kết quả: {ai} chỉ tới {tien_to}_{n_o} trong khi nhóm lặp «{tien_to}» có {nl.so_o} ô — {sua}"
+        return ""
+    dem = f"so_lan_{tien_to}"
+    if dem not in dm.cot:
+        return ""
+    td = dm.toi_da.get(dem)
+    if td is not None and td <= n_o:
+        return ""
+    tran = "không đặt trần" if td is None else f"tới {td:g}"
+    return (
+        f"mất kết quả: {ai} chỉ tới ô cố định {tien_to}_{n_o} nhưng từ điển cho {dem} {tran} — kết quả thứ "
+        f"{n_o + 1} trở đi không bao giờ vào công thức; khai nhóm lặp «{tien_to}» ở {TEP_NHOM_LAP} (dạng dài) "
+        f"hoặc đặt trần {dem} ≤ {n_o}"
+    )
+
+
+def _mat_ket_qua(b: BienPS, ds_cot: list[str], dm: DanhMuc) -> str:
+    """Chốt phòng ngừa CAPA-20261212-01 (12/12/2026): công thức đọc một họ ô CỐ ĐỊNH ít hơn số kết quả từ điển cho
+    phép ⇒ kết quả ngoài ô không bao giờ vào công thức. Hai đường: (1) hàm nhận DANH SÁCH cột (gt_moi_nhat,
+    co_hai_lan, co_it_nhat, dem…) đọc họ «<họ>_<k>_…»; (2) biến lặp `lap_k` số cố định sinh từ họ đó (vd egfr_k
+    «1-6» tính từ creat_{k}_gt). Họ không có trường đếm so_lan_<họ> (vd câu hỏi q_1…q_10) ⇒ không phán."""
+    for n in _cac_ham(b.cay):
+        for kieu, ds in zip(HAM[n["ten"]]["vt"], n["a"]):
+            if kieu != "ds":
+                continue
+            ho: dict[str, int] = {}
             for c in ds:
                 m = _HO_O_RE.match(c)
                 if m:
-                    ho.setdefault(m.group(1), set()).add(int(m.group(2)))
-            for tien_to, ks in ho.items():
-                n_o = max(ks)
-                nl = dm.nhom_lap.get(tien_to)
-                if nl is not None:
-                    if n_o < nl.so_o:
-                        mau = f'ho("{tien_to}_{{k}}_…", 1, "{tien_to}")'
-                        return (
-                            f"mất kết quả: {n['ten']} chỉ đọc {tien_to}_1…{tien_to}_{n_o} trong khi nhóm lặp "
-                            f"«{tien_to}» có {nl.so_o} ô — viết {mau}"
-                        )
-                    continue
-                dem = f"so_lan_{tien_to}"
-                if dem not in dm.cot:
-                    continue
-                td = dm.toi_da.get(dem)
-                if td is None or td > n_o:
-                    tran = "không đặt trần" if td is None else f"tới {td:g}"
-                    return (
-                        f"mất kết quả: {n['ten']} chỉ đọc {n_o} ô cố định {tien_to}_1…{tien_to}_{n_o} nhưng từ "
-                        f"điển cho {dem} {tran} — kết quả thứ {n_o + 1} trở đi không bao giờ vào công thức; khai "
-                        f"nhóm lặp «{tien_to}» ở {TEP_NHOM_LAP} (dạng dài) hoặc đặt trần {dem} ≤ {n_o}"
-                    )
+                    ho[m.group(1)] = max(ho.get(m.group(1), 0), int(m.group(2)))
+            for tien_to, n_o in ho.items():
+                loi = _ho_thieu_o(tien_to, n_o, dm, f"{n['ten']} đọc {tien_to}_1…",
+                                  f'viết ho("{tien_to}_{{k}}_…", 1, "{tien_to}")')  # fmt: skip
+                if loi:
+                    return loi
+    if b.lap_k:
+        try:
+            den = max(_khoang_k(b.lap_k, dm.nhom_lap))
+        except LoiCongThuc:
+            return ""
+        for tien_to in dict.fromkeys(m.group(1) for c in ds_cot if (m := _HO_O_RE.match(c))):
+            loi = _ho_thieu_o(tien_to, den, dm, f"biến lặp {b.goc} (lap_k «{b.lap_k}») sinh từ {tien_to}_1…",
+                              f"dùng lap_k «1-{tien_to}»")  # fmt: skip
+            if loi:
+                return loi
     return ""
 
 
@@ -802,7 +818,7 @@ def kiem_dac_ta(bien: list[BienPS], dm: DanhMuc) -> KetQuaKiem:
                 )
             )
             continue
-        mat = _mat_ket_qua(b.cay, dm)
+        mat = _mat_ket_qua(b, ds, dm)
         if mat:
             loi[b.ten] = mat
             continue

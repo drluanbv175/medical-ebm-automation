@@ -1,5 +1,5 @@
 {
- "ghi_chu": "Mảnh của PR nhóm lặp dạng dài (12/12/2026, CAPA-20261212-01 đề tài BTM — QĐ-2 phương án (a)): _nhom-lap.csv, cận nhóm trong lap_k/ho, cột rộng ảo từ form lặp (NLD-*), chốt «mất kết quả» cho hàm theo cặp thời gian (MKQ-*), lệnh xoay dạng dài ⇒ rộng chặn mọi vi phạm (XOAY-*).",
+ "ghi_chu": "Mảnh của PR nhóm lặp dạng dài (12/12/2026, CAPA-20261212-01 đề tài BTM — QĐ-2 phương án (a)): _nhom-lap.csv, cận nhóm trong lap_k/ho, cột rộng ảo từ form lặp (NLD-*), chốt «mất kết quả» cho mọi hàm nhận danh sách cột và biến lặp số cố định (MKQ-*), lệnh xoay dạng dài ⇒ rộng chặn mọi vi phạm (XOAY-*).",
  "dot_bien": [
   {
    "ma": "NLD-CAN-NHOM",
@@ -61,7 +61,7 @@
    "ma": "MKQ-CHOT",
    "chot": "[mất kết quả] kiem_dac_ta gọi chốt mất kết quả",
    "tep": "tools/bien_phai_sinh.py",
-   "cu": "        mat = _mat_ket_qua(b.cay, dm)\n",
+   "cu": "        mat = _mat_ket_qua(b, ds, dm)\n",
    "moi": "        mat = \"\"\n",
    "test": "tests/test_bien_phai_sinh_dang_dai_20261212.py"
   },
@@ -69,16 +69,16 @@
    "ma": "MKQ-TRAN",
    "chot": "[mất kết quả] trường đếm không đặt trần cũng là mất kết quả",
    "tep": "tools/bien_phai_sinh.py",
-   "cu": "                if td is None or td > n_o:\n",
-   "moi": "                if td is not None and td > n_o:\n",
+   "cu": "    if td is not None and td <= n_o:\n",
+   "moi": "    if td is None or td <= n_o:\n",
    "test": "tests/test_bien_phai_sinh_dang_dai_20261212.py"
   },
   {
    "ma": "MKQ-NHOM",
-   "chot": "[mất kết quả] hàm đọc nhóm lặp không phủ tới so_o",
+   "chot": "[mất kết quả] đọc nhóm lặp không phủ tới so_o",
    "tep": "tools/bien_phai_sinh.py",
-   "cu": "                    if n_o < nl.so_o:\n",
-   "moi": "                    if False:\n",
+   "cu": "        if n_o < nl.so_o:\n",
+   "moi": "        if False:\n",
    "test": "tests/test_bien_phai_sinh_dang_dai_20261212.py"
   },
   {
@@ -87,6 +87,22 @@
    "tep": "tools/bien_phai_sinh.py",
    "cu": "            if kieu == \"bt\":\n                yield from _cac_ham(x)\n",
    "moi": "            if False:\n                yield from _cac_ham(x)\n",
+   "test": "tests/test_bien_phai_sinh_dang_dai_20261212.py"
+  },
+  {
+   "ma": "MKQ-MOI-HAM",
+   "chot": "[mất kết quả] áp cho MỌI hàm nhận danh sách cột, không chỉ hàm theo cặp thời gian",
+   "tep": "tools/bien_phai_sinh.py",
+   "cu": "            if kieu != \"ds\":\n",
+   "moi": "            if kieu != \"ds\" or n[\"ten\"] not in (\"gt_moi_nhat\", \"co_hai_lan\"):\n",
+   "test": "tests/test_bien_phai_sinh_dang_dai_20261212.py"
+  },
+  {
+   "ma": "MKQ-LAP-K",
+   "chot": "[mất kết quả] biến lặp lap_k số cố định sinh từ họ có trường đếm",
+   "tep": "tools/bien_phai_sinh.py",
+   "cu": "    if b.lap_k:\n        try:\n            den = max(",
+   "moi": "    if False:\n        try:\n            den = max(",
    "test": "tests/test_bien_phai_sinh_dang_dai_20261212.py"
   },
   {
