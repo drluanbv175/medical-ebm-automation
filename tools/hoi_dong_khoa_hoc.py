@@ -107,6 +107,15 @@ _NHAN_XET_THIEU = re.compile(r"(?i)\b(?:chưa|không)\s+(?:hề\s+|được\s+)?
 TU_KHOA_NGAN_NHAT = 3        # ký tự — từ khoá ngắn hơn khớp gần như mọi dòng, không còn là phép dò
 TOI_DA_TU_KHOA = 5
 TOI_DA_DONG_TU_KHOA = 12
+# QC-HDKH-4.2 (12/12/2026, bác sĩ: «HĐKH: coi luật G2 (c) là căn cứ hợp lệ và làm QC-4.2»): hiệu chuẩn 4.1 bắt 7/7 lỗi
+# cài nhưng đo báo nhầm 0,75 (n=4) < 0,8 — mục sai duy nhất: ghế đạo đức áp luật hệ «RANH GIỚI DỮ LIỆU — ĐƠN VỊ CÓ ĐẶC
+# THÙ TỔ CHỨC» yêu cầu (c) trong doctrine `dao-duc-dang-ky` nhưng chỉ ghi «Nguyên tắc: Tính đạo đức»; trọng tài không có
+# doctrine nên phán «chuẩn không đòi». Luật hệ đã duyệt (bản chụp khoá trong quy chế) là căn cứ hợp lệ ngang chuẩn:
+# thành viên áp luật nào phải dẫn ĐÍCH DANH — chép NGUYÊN VĂN một đoạn của luật vào «luat_ghe»; máy đối chiếu với
+# doctrine của chính ghế đó, tìm mục luật chứa đoạn và đưa NGUYÊN VĂN mục cho chủ tịch, agent thẩm định và trọng tài.
+TRICH_LUAT_NGAN_NHAT = 20      # ký tự — đoạn ngắn hơn (vd «Luật nền») khớp ở mọi doctrine, không định danh được luật
+TRICH_LUAT_DAI_NHAT = 400
+TRAN_NGUYEN_VAN_LUAT = 1500    # ký tự mỗi mục luật đưa cho người phán
 
 THANH_VIEN: Tuple[Dict[str, Any], ...] = (
     {"ma": "pb1", "vai": "Phản biện 1 — Phương pháp luận nghiên cứu", "trong_tam": ("2", "3"),
@@ -440,7 +449,7 @@ class LoiThamSo(ValueError):
 # chỉnh sửa theo hội đồng». ⇒ Mọi luật (thành phần, tiêu chí, mốc điểm, xác minh, kết luận, rào biên tập, hiệu chuẩn,
 # model, NGUYÊN VĂN mọi lời dặn) gom vào MỘT quy chế có phiên bản + SHA-256. Phiên mang SHA lúc khởi tạo; quy chế đổi
 # giữa phiên ⇒ phiên hết hiệu lực. Kết luận chỉ có HIỆU LỰC khi hội đồng đã hiệu chuẩn đạt ngưỡng DƯỚI ĐÚNG quy chế đó.
-PHIEN_BAN_QUY_CHE = "QC-HDKH-4.1"
+PHIEN_BAN_QUY_CHE = "QC-HDKH-4.2"
 NGAY_KHOA_QUY_CHE = "2026-12-12"
 TUC_SO = 3
 DO_NHAY_TOI_THIEU = 5 / 6        # mỗi bản cài lỗi phải bắt ≥ 5/6 lỗi
@@ -491,7 +500,16 @@ def ke_hoach(model: str = MODEL_MAC_DINH) -> Dict[str, Any]:
                     "tham khảo, loại khỏi danh sách đòi sửa; (b) nhận xét «chưa/không nêu, thiếu» phải khai từ khoá "
                     "đã dò trong toàn văn, máy dò lại và đưa dòng tìm thấy cho chủ tịch và agent thẩm định; (c) agent "
                     "thẩm định dùng CÙNG định nghĩa đúng/sai với trọng tài; (d) phiếu việc agent gắn SHA quy chế — "
-                    "đổi quy chế không dùng lại trả lời cũ. Mọi hiệu chuẩn cũ hết hiệu lực."],
+                    "đổi quy chế không dùng lại trả lời cũ. Mọi hiệu chuẩn cũ hết hiệu lực.",
+                    "4.2 (12/12/2026, bác sĩ: «HĐKH: coi luật G2 (c) là căn cứ hợp lệ và làm QC-4.2»): hiệu chuẩn "
+                    "4.1 trên đề cương BTM bắt 7/7 lỗi cài nhưng đo báo nhầm 0,75 (n=4) < 0,8 — mục sai duy nhất: ghế "
+                    "đạo đức áp luật hệ «RANH GIỚI DỮ LIỆU — ĐƠN VỊ CÓ ĐẶC THÙ TỔ CHỨC» yêu cầu (c) (xác nhận của "
+                    "đơn vị phụ trách bảo mật) nhưng chỉ ghi «Nguyên tắc: Tính đạo đức»; trọng tài không có doctrine "
+                    "nên phán «chuẩn không đòi». Sửa: luật hệ đã duyệt là căn cứ hợp lệ ngang chuẩn; thành viên áp "
+                    "luật nào phải dẫn đích danh — chép nguyên văn một đoạn của luật vào «luat_ghe»; máy đối chiếu "
+                    "với doctrine của chính ghế (bản chụp khoá), không khớp ⇒ bỏ nhãn luật; khớp ⇒ nguyên văn mục "
+                    "luật đi kèm nhận xét tới chủ tịch, agent thẩm định và trọng tài, cùng định nghĩa đúng/sai theo "
+                    "nguyên văn luật. Mọi hiệu chuẩn cũ hết hiệu lực."],
         "muc_dich": "Chấm tài liệu nghiên cứu (đề cương, SAP, bản thảo, báo cáo nghiệm thu) theo thể thức Hội đồng "
                     "Khoa học, tư vấn — không thay hội đồng thật.",
         "phan_chia_the_manh": [
@@ -515,7 +533,8 @@ def ke_hoach(model: str = MODEL_MAC_DINH) -> Dict[str, Any]:
                                  "CÙNG với trọng tài (đúng = tài liệu thật sự có vấn đề theo chuẩn/nguyên tắc; tài "
                                  "liệu đã đáp ứng ở mức chuẩn đòi, kể cả định tính, hoặc chỉ đề nghị làm thêm điều "
                                  "chuẩn không đòi ⇒ sai); đọc các dòng máy tìm thấy từ khoá «da_tim» trước khi phán; "
-                                 "«sai» phải có cơ sở "
+                                 "mục có «luat_he» (luật hệ đã duyệt, nguyên văn kèm theo) là căn cứ hợp lệ ngang "
+                                 "chuẩn — phán theo nguyên văn luật; «sai» phải có cơ sở "
                                  + "/".join(CO_SO_SAI) + "; agent phải phán đúng đối chứng âm, sai ⇒ không áp phán "
                                  "quyết của agent đó; nhận xét bị bác có chứng minh ⇒ không phải sửa, ghi biên bản",
                     "phieu_viec": "thư mục phiếu việc gắn SHA tài liệu + 8 ký tự SHA quy chế + vòng — đổi quy chế "
@@ -558,7 +577,8 @@ def ke_hoach(model: str = MODEL_MAC_DINH) -> Dict[str, Any]:
         "xac_minh": {"trich_nguyen_van_cua_so_dong": CUA_SO_DONG, "pii": "loại nhận xét có chuỗi giống số điện thoại",
                      "chuan_ngoai_danh_muc": "bỏ nhãn chuẩn, giữ nhận xét, cảnh báo", "chuan_chung": list(CHUAN_CHUNG),
                      "diem": "số nguyên 1–5 (nhận chuỗi một chữ số); điểm ≤ 2 phải có nhận xét nặng đã xác minh",
-                     "can_cu_goi_y": "«goi_y» phải có «chuan» trong danh mục hoặc «nguyen_tac» là một trong "
+                     "can_cu_goi_y": "«goi_y» phải có «chuan» trong danh mục, «luat_ghe» khớp doctrine của ghế "
+                                     "hoặc «nguyen_tac» là một trong "
                                      + ", ".join(f"{k} ({v})" for k, v in NGUYEN_TAC_CAN_CU.items())
                                      + "; không có ⇒ ý kiến tham khảo, loại khỏi danh sách đòi sửa (ghi lý do). Mọi "
                                        "mức: «chuan» rỗng mà «nguyen_tac» hợp lệ ⇒ «chuan» ghi «Nguyên tắc: …»",
@@ -566,7 +586,13 @@ def ke_hoach(model: str = MODEL_MAC_DINH) -> Dict[str, Any]:
                                        f"{TOI_DA_TU_KHOA} từ khoá ≥ {TU_KHOA_NGAN_NHAT} ký tự đã dò trong toàn "
                                        "văn); không có ⇒ loại; có ⇒ máy dò lại, ghi tối đa "
                                        f"{TOI_DA_DONG_TU_KHOA} dòng tìm thấy ngoài cửa sổ ±{CUA_SO_DONG} vào "
-                                       "«dong_tu_khoa» cho chủ tịch và agent thẩm định đọc"},
+                                       "«dong_tu_khoa» cho chủ tịch và agent thẩm định đọc",
+                     "luat_ghe": f"nhận xét áp luật hệ (doctrine của ghế) phải chép NGUYÊN VĂN {TRICH_LUAT_NGAN_NHAT}–"
+                                 f"{TRICH_LUAT_DAI_NHAT} ký tự của luật vào «luat_ghe»; máy đối chiếu với doctrine "
+                                 "CỦA CHÍNH GHẾ đó trong bản chụp khoá (đề mục Markdown cấp 1–3 ngoài khối mã); không "
+                                 "khớp ⇒ bỏ nhãn luật, giữ nhận xét, cảnh báo; khớp ⇒ «luat_he» = đề mục + nguyên văn "
+                                 f"mục luật (tối đa {TRAN_NGUYEN_VAN_LUAT} ký tự) đi kèm nhận xét tới chủ tịch, agent "
+                                 "thẩm định, trọng tài; «chuan» rỗng ⇒ ghi «Luật hệ: <đề mục>»"},
         "tuc_so": "quá bán số ghế của phiên: 5 ghế ⇒ 3; 6 hoặc 7 ghế ⇒ 4",
         "ket_luan": " ".join((ket_luan_tat_dinh.__doc__ or "").split()),
         "vong_kin": {"so_vong_toi_da": SO_VONG_TOI_DA, "tran_ky_tu_thay": TRAN_KY_TU_THAY,
@@ -886,6 +912,8 @@ def _khuon_tv() -> str:
                        "nguyen_tac": "khi «chuan» rỗng: MỘT khoá " + "|".join(NGUYEN_TAC_CAN_CU) + ", không thì «»",
                        "da_tim": ["từ khoá đã dò trong TOÀN VĂN — bắt buộc khi vấn đề nói tài liệu chưa/không nêu, "
                                   "thiếu điều gì"],
+                       "luat_ghe": "khi áp một luật trong CHUYÊN MÔN CỦA HỆ của ghế: NGUYÊN VĂN một đoạn của luật đó "
+                                   "(chép đúng từng chữ), không thì «»",
                        "de_xuat": "sửa cụ thể thế nào"}],
         "diem_manh": ["…"], "ket_luan": "thong_qua|thong_qua_co_sua|khong_thong_qua"}, ensure_ascii=False, indent=1)
 
@@ -918,10 +946,17 @@ def loi_nhan_thanh_vien(tv: Dict[str, Any], loai: str = "de_cuong", ban_chup: Op
             "Tài liệu đã nêu ở chỗ khác — kể cả định tính, kể cả kèm quy tắc xử lý định trước — thì không phải nhận "
             "xét «thiếu». Máy dò lại từ khoá đó và đưa các dòng tìm thấy cho chủ tịch và người thẩm định; nhận xét "
             "«thiếu» không có «da_tim» bị loại.\n"
-            "7. Mỗi «goi_y» phải có căn cứ: «chuan» (chuẩn + mục trong danh mục) hoặc «nguyen_tac» (một khoá: "
+            "7. Mỗi «goi_y» phải có căn cứ: «chuan» (chuẩn + mục trong danh mục), «luat_ghe» (luật 8) hoặc "
+            "«nguyen_tac» (một khoá: "
             + "; ".join(f"{k} = {v}" for k, v in NGUYEN_TAC_CAN_CU.items())
             + "). Gợi ý chỉ để tài liệu «hay hơn» mà không chuẩn hay nguyên tắc nào đòi là ý kiến tham khảo — máy "
             "loại khỏi danh sách đòi sửa.\n"
+            "8. Nhận xét áp một luật trong CHUYÊN MÔN CỦA HỆ của ghế bạn (luật nội bộ đã duyệt — căn cứ hợp lệ ngang "
+            "chuẩn): dẫn ĐÍCH DANH — chép NGUYÊN VĂN một đoạn "
+            f"{TRICH_LUAT_NGAN_NHAT}–{TRICH_LUAT_DAI_NHAT} ký tự của chính luật đó vào «luat_ghe». Máy đối chiếu với "
+            "bản chụp doctrine của ghế: khớp ⇒ nguyên văn mục luật đi kèm nhận xét tới chủ tịch, người thẩm định và "
+            "trọng tài; không khớp ⇒ bỏ nhãn luật. Điều bạn đòi đến từ một luật cụ thể của hệ thì đừng chỉ ghi "
+            "«nguyen_tac».\n"
             "Trả về DUY NHẤT một đối tượng JSON theo khuôn:\n" + _khuon_tv())
 
 
@@ -929,17 +964,21 @@ def loi_nhan_chu_tich(ds: Sequence[Dict[str, Any]], bang_diem: Dict[str, Dict[st
     gon = [{**{k: f[k] for k in ("id", "thanh_vien", "muc_phieu", "muc_do", "dong", "trich", "van_de", "chuan",
                                   "de_xuat")}, **({"dong_tu_khoa": f["dong_tu_khoa"]} if f.get("dong_tu_khoa") else {})}
            for f in ds]
+    bang_luat = khoi_luat_he(ds, gon)
     return (f"VAI CỦA BẠN: CHỦ TỊCH HỘI ĐỒNG. {so_tv} thành viên đã chấm độc lập; dưới đây là các nhận xét ĐÃ được máy "
             "xác minh trích nguyên văn, và bảng điểm. Nhận xét có «dong_tu_khoa»: máy tìm thấy từ khoá thành viên đã "
-            "dò ở các dòng đó — đọc các dòng đó trước khi «giu»; tài liệu đã đáp ứng ở đó ⇒ «loai».\nNHIỆM VỤ:\n"
+            "dò ở các dòng đó — đọc các dòng đó trước khi «giu»; tài liệu đã đáp ứng ở đó ⇒ «loai». Nhận xét có "
+            "«luat_he» (mã trỏ bảng LUẬT HỆ ĐƯỢC DẪN): thành viên áp luật nội bộ đã duyệt của hệ — căn cứ hợp lệ ngang "
+            "chuẩn; chỉ «loai» khi nguyên văn luật không đòi điều đó, tài liệu không thuộc phạm vi kích hoạt của luật, "
+            "hoặc tài liệu đã đáp ứng.\nNHIỆM VỤ:\n"
             "1. Với TỪNG nhận xét: «giu», «ha_muc» (chỉ được HẠ: nghiem_trong→can_sua→goi_y) hoặc «loai» (báo động giả "
             "— tài liệu thật ra đã đáp ứng ở chỗ khác: nêu số dòng đó; hoặc đòi điều chuẩn không đòi). Mỗi phán quyết "
             "kèm lý do có căn cứ trong tài liệu.\n"
             "2. Gộp các nhận xét trùng ý (cùng một vấn đề) thành nhóm.\n"
             "3. Viết «nhan_xet_chung» (3–6 câu, khách quan) và «yeu_cau_chinh_sua» theo thứ tự ưu tiên.\n"
             "Bạn KHÔNG thêm nhận xét mới, KHÔNG nâng mức, KHÔNG sửa điểm, KHÔNG tuyên kết luận (máy tính theo luật).\n"
-            f"NHẬN XÉT:\n{json.dumps(gon, ensure_ascii=False, indent=1)}\n"
-            f"BẢNG ĐIỂM:\n{json.dumps(bang_diem, ensure_ascii=False)}\n"
+            f"NHẬN XÉT:\n{json.dumps(gon, ensure_ascii=False, indent=1)}\n" + bang_luat
+            + f"BẢNG ĐIỂM:\n{json.dumps(bang_diem, ensure_ascii=False)}\n"
             "Trả về DUY NHẤT JSON: " + json.dumps({
                 "phan_quyet": [{"id": "F01", "quyet": "giu|ha_muc|loai", "muc_do_moi": "chỉ khi ha_muc",
                                 "ly_do": "…"}],
@@ -994,8 +1033,79 @@ def dong_tu_khoa(tu_khoa: Sequence[str], dong: int, cac_dong: Sequence[str]) -> 
             if abs(i - dong) > CUA_SO_DONG and any(t in d.casefold() for t in tk)]
 
 
-def xac_minh_thanh_vien(ma: str, dl: Any, van: str, chuan_ap_dung: Sequence[str]) -> Dict[str, Any]:
-    """Chuẩn hoá + kiểm một bản chấm. Trả {'diem', 'ly_do_diem', 'dat': [...], 'khong_xac_minh': [...], 'canh_bao'}."""
+def muc_doctrine(doctrine: str) -> List[Tuple[str, str]]:
+    """Tách doctrine thành (đề mục, toàn văn mục kể cả dòng đề mục) theo đề mục Markdown cấp 1–3 NGOÀI khối mã ```
+    — dòng «# …» trong khối mã là chú thích mã, không phải đề mục."""
+    muc: List[Tuple[str, str]] = []
+    de_muc, dong, trong_ma = "", [], False
+    for d in doctrine.splitlines():
+        if d.lstrip().startswith("```"):
+            trong_ma = not trong_ma
+        elif not trong_ma and re.match(r"#{1,3}\s", d):
+            if any(x.strip() for x in dong):
+                muc.append((de_muc, "\n".join(dong).strip()))
+            de_muc, dong = d.lstrip("#").strip(), []
+        dong.append(d)
+    if any(x.strip() for x in dong):
+        muc.append((de_muc, "\n".join(dong).strip()))
+    return muc
+
+
+def _cat_quanh(noi_dung: str, trich: str, tran: int = TRAN_NGUYEN_VAN_LUAT) -> str:
+    """Mục luật dài hơn trần ⇒ giữ dòng đề mục + cửa sổ quanh đoạn được dẫn (không cắt mất đoạn được dẫn)."""
+    if len(noi_dung) <= tran:
+        return noi_dung
+    i = noi_dung.find(trich[:30])
+    if i < 0:
+        return noi_dung[:tran] + " …"
+    a = max(0, min(i - tran // 3, len(noi_dung) - tran))
+    return ((noi_dung.splitlines()[0] + "\n… ") if a > 0 else "") + noi_dung[a:a + tran] + (
+        " …" if a + tran < len(noi_dung) else "")
+
+
+def tim_luat_ghe(trich: str, doctrine_ghe: Dict[str, str]) -> Optional[Dict[str, str]]:
+    """Đoạn «luat_ghe» thành viên chép có NGUYÊN VĂN trong doctrine CỦA CHÍNH GHẾ đó không; có ⇒ mục luật chứa nó.
+    Đoạn quá ngắn/quá dài, hoặc chỉ có ở doctrine ghế khác ⇒ None (máy không gán luật hộ thành viên)."""
+    t = (trich or "").strip()
+    if not TRICH_LUAT_NGAN_NHAT <= len(t) <= TRICH_LUAT_DAI_NHAT:
+        return None
+    for agent, van in doctrine_ghe.items():
+        for de_muc, noi_dung in muc_doctrine(van or ""):
+            if API.co_nguyen_van(t, noi_dung):
+                return {"agent": agent, "de_muc": de_muc[:160], "nguyen_van": _cat_quanh(noi_dung, t), "trich": t}
+    return None
+
+
+def doctrine_cua_ghe(tac_nhan: Sequence[str], ban_chup: Optional[Dict[str, Any]] = None) -> Dict[str, str]:
+    """Doctrine (bản chụp khoá) của các agent gắn với MỘT ghế — nguồn duy nhất để đối chiếu «luat_ghe»."""
+    bc = doc_doctrine() if ban_chup is None else ban_chup
+    return {t: str((bc.get(t) or {}).get("doctrine") or "") for t in tac_nhan}
+
+
+def khoi_luat_he(muc: Sequence[Dict[str, Any]], gon: List[Dict[str, Any]]) -> str:
+    """Bảng NGUYÊN VĂN luật hệ được dẫn (mỗi mục luật MỘT lần, mã L1…) cho lời nhắn chủ tịch/trọng tài; ghi mã vào
+    «luat_he» của bản gọn tương ứng (cùng thứ tự với «muc»). Không ai dẫn luật hệ ⇒ chuỗi rỗng."""
+    bang: Dict[str, Dict[str, str]] = {}
+    ma_theo_khoa: Dict[str, str] = {}
+    for m, g in zip(muc, gon):
+        lh = m.get("luat_he")
+        if not isinstance(lh, dict) or not lh.get("nguyen_van"):
+            continue
+        khoa = str(lh.get("de_muc") or "") + "\n" + str(lh["nguyen_van"])
+        if khoa not in ma_theo_khoa:
+            ma_theo_khoa[khoa] = f"L{len(ma_theo_khoa) + 1}"
+            bang[ma_theo_khoa[khoa]] = {"de_muc": str(lh.get("de_muc") or ""), "nguyen_van": str(lh["nguyen_van"])}
+        g["luat_he"] = ma_theo_khoa[khoa]
+    if not bang:
+        return ""
+    return ("LUẬT HỆ ĐƯỢC DẪN (luật nội bộ ĐÃ DUYỆT của hệ, bản chụp khoá trong quy chế — NGUYÊN VĂN):\n"
+            + json.dumps(bang, ensure_ascii=False, indent=1) + "\n")
+
+
+def xac_minh_thanh_vien(ma: str, dl: Any, van: str, chuan_ap_dung: Sequence[str],
+                        doctrine_ghe: Optional[Dict[str, str]] = None) -> Dict[str, Any]:
+    """Chuẩn hoá + kiểm một bản chấm. Trả {'diem', 'ly_do_diem', 'dat': [...], 'khong_xac_minh': [...], 'canh_bao'}.
+    «doctrine_ghe»: doctrine bản chụp của ghế (QC-HDKH-4.2) — không truyền ⇒ mọi «luat_ghe» bị bỏ nhãn."""
     if not isinstance(dl, dict):
         raise API.KetQuaHong("bản chấm không phải đối tượng JSON")
     cac_dong = van.splitlines()
@@ -1035,6 +1145,19 @@ def xac_minh_thanh_vien(ma: str, dl: Any, van: str, chuan_ap_dung: Sequence[str]
         if not _chuan_hop_le(g["chuan"], chuan_ap_dung):
             g["chuan_goc"], g["chuan"] = g["chuan"], ""
             canh_bao.append(f"{ma}: chuẩn «{g['chuan_goc']}» ngoài danh mục áp dụng — bỏ nhãn chuẩn, giữ nhận xét")
+        # QC-HDKH-4.2: luật hệ dẫn đích danh — đối chiếu NGUYÊN VĂN với doctrine của CHÍNH ghế (bản chụp khoá).
+        lg = str(f.get("luat_ghe") or "").strip()
+        if lg:
+            lh = tim_luat_ghe(lg, doctrine_ghe or {})
+            if lh:
+                g["luat_he"] = {k: lh[k] for k in ("de_muc", "nguyen_van", "trich")}
+                g["luat_he_agent"] = lh["agent"]
+                if not g["chuan"]:
+                    g["chuan"] = f"Luật hệ: {lh['de_muc'][:120]}"
+            else:
+                g["luat_ghe_goc"] = lg[:TRICH_LUAT_DAI_NHAT]
+                canh_bao.append(f"{ma}: «luat_ghe» không khớp nguyên văn doctrine của ghế — bỏ nhãn luật hệ, giữ "
+                                "nhận xét")
         # QC-HDKH-4.1 (a): căn cứ — «chuan» rỗng mà «nguyen_tac» hợp lệ ⇒ ghi nguyên tắc làm căn cứ (mọi mức);
         # gợi ý không có căn cứ nào ⇒ ý kiến tham khảo, không vào danh sách đòi sửa.
         nt = NGUYEN_TAC_CAN_CU.get(str(f.get("nguyen_tac") or "").strip().casefold())
@@ -1230,8 +1353,9 @@ def _chay_buoc(st: Dict[str, Any], van: str, goi_api: bool, client: Any) -> int:
                 tho = API.van_ban_ket_qua_batch(ket.get(cid, {"loai": "thieu"}), MAX_TOKENS_TV)
                 st.setdefault("tho", {})[tv["ma"]] = tho  # nguyên văn trả lời — kiểm toán/đọc lại không tốn phí
                 dl = API.doc_json(tho)
-                st["thanh_vien"][tv["ma"]] = xac_minh_thanh_vien(tv["ma"], dl, van, st["ho_so"].get("chuan_ap_dung")
-                                                                 or [])
+                st["thanh_vien"][tv["ma"]] = xac_minh_thanh_vien(
+                    tv["ma"], dl, van, st["ho_so"].get("chuan_ap_dung") or [],
+                    doctrine_cua_ghe(tv.get("tac_nhan") or []))
             except API.LoiApi as exc:
                 st["thanh_vien"][tv["ma"]] = {"loi": str(exc)[:300]}
                 ma_loi = 1
@@ -2233,7 +2357,8 @@ def lap_muc_bao_nham(st: Dict[str, Any], kq_cham: Dict[str, Any], van: str, loai
     mã mù M01…"""
     khop = {k.get("van_de_id") for k in kq_cham.get("chi_tiet") or [] if k.get("bat")}
     muc = [{"nhom": "kiem_soat_duong" if f.get("id") in khop else "nghi_van", "goc": f.get("id"),
-            **{k: f.get(k) for k in ("muc_phieu", "muc_do", "dong", "trich", "van_de", "de_xuat", "chuan")}}
+            **{k: f.get(k) for k in ("muc_phieu", "muc_do", "dong", "trich", "van_de", "de_xuat", "chuan")},
+            **({"luat_he": f["luat_he"]} if f.get("luat_he") else {})}
            for f in tong_hop(st)["van_de"]]
     muc += doi_chung_am(van, loai)
     muc.sort(key=lambda m: hashlib.sha256((st["sha"] + json.dumps(m, ensure_ascii=False, sort_keys=True))
@@ -2246,6 +2371,7 @@ def lap_muc_bao_nham(st: Dict[str, Any], kq_cham: Dict[str, Any], van: str, loai
 def loi_nhan_trong_tai(muc: Sequence[Dict[str, Any]], loai: str = "de_cuong") -> str:
     gon = [{k: m.get(k) for k in ("id", "muc_phieu", "muc_do", "dong", "trich", "van_de", "de_xuat", "chuan")}
            for m in muc]
+    bang_luat = khoi_luat_he(muc, gon)
     return ("VAI CỦA BẠN: TRỌNG TÀI ĐỘC LẬP thẩm định CHẤT LƯỢNG NHẬN XÉT của một hội đồng về "
             f"{LOAI_TAI_LIEU[loai]['ten']} ở trên. Bạn không thuộc hội đồng và không biết nhận xét nào do ai nêu.\n"
             "Với TỪNG nhận xét, phán một trong ba:\n"
@@ -2255,9 +2381,13 @@ def loi_nhan_trong_tai(muc: Sequence[Dict[str, Any]], loai: str = "de_cuong") ->
             "dòng — máy đối chiếu, không khớp thì phán quyết thành «khong_ro») hoặc «chuan_khong_doi» (giải thích vì "
             "sao chuẩn/nguyên tắc không đòi điều đó).\n"
             "- «khong_ro»: không đủ căn cứ để phán.\n"
+            "Nhận xét có «luat_he» (mã trỏ bảng LUẬT HỆ ĐƯỢC DẪN): người nêu áp một luật nội bộ ĐÃ DUYỆT của hệ — căn "
+            "cứ hợp lệ ngang chuẩn áp dụng. Phán theo NGUYÊN VĂN luật: tài liệu thuộc phạm vi kích hoạt của luật mà "
+            "chưa đáp ứng điều luật đòi ⇒ «dung»; «chuan_khong_doi» chỉ khi chính nguyên văn luật không đòi điều nhận "
+            "xét nêu hoặc tài liệu không thuộc phạm vi kích hoạt của luật.\n"
             "Phán theo nội dung tài liệu, không theo giọng văn của nhận xét; không ghi thông tin định danh cá nhân.\n"
-            f"NHẬN XÉT:\n{json.dumps(gon, ensure_ascii=False, indent=1)}\n"
-            "Trả về DUY NHẤT JSON: " + json.dumps({"phan_dinh": [
+            f"NHẬN XÉT:\n{json.dumps(gon, ensure_ascii=False, indent=1)}\n" + bang_luat
+            + "Trả về DUY NHẤT JSON: " + json.dumps({"phan_dinh": [
                 {"id": "M01", "ket_qua": "dung|sai|khong_ro", "co_so": "tai_lieu_da_dap_ung|chuan_khong_doi|",
                  "dong": 12, "trich": "…", "ly_do": "…"}]}, ensure_ascii=False))
 
@@ -2443,7 +2573,7 @@ CONG_CU_GOI_Y: Dict[str, str] = {
     "tham-dinh-dau-ra": "đọc tài liệu + biên bản; luật R1–R7 của chính agent",
 }
 CO_SO_SAI = ("tai_lieu_da_dap_ung", "cong_cu", "chuan_khong_doi")
-_KHOA_MU = ("id", "muc_phieu", "muc_do", "dong", "trich", "van_de", "de_xuat", "chuan", "dong_tu_khoa")
+_KHOA_MU = ("id", "muc_phieu", "muc_do", "dong", "trich", "van_de", "de_xuat", "chuan", "dong_tu_khoa", "luat_he")
 
 
 def _mu(muc: Sequence[Dict[str, Any]]) -> List[Dict[str, Any]]:
@@ -2492,7 +2622,8 @@ def lap_viec_tham_dinh(st: Dict[str, Any], van: str, ds: Sequence[Dict[str, Any]
         nhom.setdefault(chu.get(f.get("thanh_vien"), "") or "thiet-ke-nghien-cuu", []).append(
             {"nhom": "nhan_xet", "goc": f["id"],
              **{k: f.get(k) for k in ("muc_phieu", "muc_do", "dong", "trich", "van_de", "de_xuat", "chuan")},
-             **({"dong_tu_khoa": f["dong_tu_khoa"]} if f.get("dong_tu_khoa") else {})})
+             **({"dong_tu_khoa": f["dong_tu_khoa"]} if f.get("dong_tu_khoa") else {}),
+             **({"luat_he": f["luat_he"]} if f.get("luat_he") else {})})
     am = doi_chung_am(van, st.get("loai", "de_cuong"))
     for i, ten in enumerate(sorted(nhom)):
         if am:
@@ -2524,7 +2655,10 @@ def loi_nhan_agent_tham_dinh(ten: str, muc: Sequence[Dict[str, Any]], tep: str, 
             "(giải thích); «cong_cu» (ghi «lenh» và «ket_qua_cong_cu» rút gọn — chép đúng đầu ra).\n"
             "- «khong_ro»: không đủ căn cứ để phán.\n"
             "Mục có «dong_tu_khoa»: máy tìm thấy từ khoá người nêu đã dò ở các dòng đó — ĐỌC các dòng đó trước khi "
-            "phán «dung». Không biết mục nào do ai nêu; không sửa tài liệu; không ghi tệp nào khác; không PII.\n"
+            "phán «dung». Mục có «luat_he»: người nêu áp luật nội bộ ĐÃ DUYỆT của hệ (đề mục + nguyên văn kèm theo) — "
+            "căn cứ hợp lệ ngang chuẩn; phán theo nguyên văn luật, «chuan_khong_doi» chỉ khi nguyên văn luật không "
+            "đòi điều đó hoặc tài liệu không thuộc phạm vi kích hoạt của luật. Không biết mục nào do ai nêu; không "
+            "sửa tài liệu; không ghi tệp nào khác; không PII.\n"
             f"MỤC:\n{json.dumps(gon, ensure_ascii=False, indent=1)}\n"
             f"Ghi DUY NHẤT JSON vào `{tra_loi}`: " + json.dumps({"phan_dinh": [
                 {"id": "A01", "ket_qua": "dung|sai|khong_ro", "co_so": "|".join(CO_SO_SAI), "dong": 12,
