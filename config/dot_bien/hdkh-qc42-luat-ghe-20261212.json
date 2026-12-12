@@ -1,0 +1,117 @@
+{
+ "ghi_chu": "Mảnh của PR QC-HDKH-4.2 (12/12/2026, bác sĩ «HĐKH: coi luật G2 (c) là căn cứ hợp lệ và làm QC-4.2»): hiệu chuẩn 4.1 không đạt đo báo nhầm (0,75, n=4) vì ghế đạo đức áp luật hệ «RANH GIỚI DỮ LIỆU — ĐƠN VỊ CÓ ĐẶC THÙ TỔ CHỨC» (c) mà chỉ ghi nguyên tắc; trọng tài không có doctrine ⇒ thành viên dẫn đích danh luật (nguyên văn, đối chiếu doctrine của chính ghế), nguyên văn mục luật đi kèm nhận xét tới chủ tịch, agent thẩm định, trọng tài.",
+ "dot_bien": [
+  {
+   "ma": "HDQ42-DOCTRINE-CUA-GHE",
+   "chot": "[HĐKH 4.2] luồng họp đối chiếu «luat_ghe» với doctrine của đúng ghế",
+   "tep": "tools/hoi_dong_khoa_hoc.py",
+   "cu": "                    doctrine_cua_ghe(tv.get(\"tac_nhan\") or []))\n",
+   "moi": "                    {})\n",
+   "test": "tests/test_hdkh_qc42_luat_ghe_20261212.py"
+  },
+  {
+   "ma": "HDQ42-NGUYEN-VAN",
+   "chot": "[HĐKH 4.2] luật ghế phải có NGUYÊN VĂN trong mục doctrine",
+   "tep": "tools/hoi_dong_khoa_hoc.py",
+   "cu": "            if API.co_nguyen_van(t, noi_dung):\n                return {\"agent\": agent",
+   "moi": "            if True:\n                return {\"agent\": agent",
+   "test": "tests/test_hdkh_qc42_luat_ghe_20261212.py"
+  },
+  {
+   "ma": "HDQ42-DO-DAI-DOAN",
+   "chot": "[HĐKH 4.2] đoạn luật quá ngắn/quá dài không định danh được luật",
+   "tep": "tools/hoi_dong_khoa_hoc.py",
+   "cu": "    if not TRICH_LUAT_NGAN_NHAT <= len(t) <= TRICH_LUAT_DAI_NHAT:\n",
+   "moi": "    if not t:\n",
+   "test": "tests/test_hdkh_qc42_luat_ghe_20261212.py"
+  },
+  {
+   "ma": "HDQ42-KHOI-MA",
+   "chot": "[HĐKH 4.2] dòng «#» trong khối mã không phải đề mục luật",
+   "tep": "tools/hoi_dong_khoa_hoc.py",
+   "cu": "        if d.lstrip().startswith(\"```\"):\n            trong_ma = not trong_ma\n",
+   "moi": "        if False:\n            trong_ma = not trong_ma\n",
+   "test": "tests/test_hdkh_qc42_luat_ghe_20261212.py"
+  },
+  {
+   "ma": "HDQ42-CAT-QUANH",
+   "chot": "[HĐKH 4.2] mục luật dài vẫn giữ đoạn được dẫn",
+   "tep": "tools/hoi_dong_khoa_hoc.py",
+   "cu": "    a = max(0, min(i - tran // 3, len(noi_dung) - tran))\n",
+   "moi": "    a = 0\n",
+   "test": "tests/test_hdkh_qc42_luat_ghe_20261212.py"
+  },
+  {
+   "ma": "HDQ42-CHUAN-LUAT-HE",
+   "chot": "[HĐKH 4.2] «chuan» rỗng ⇒ ghi «Luật hệ: <đề mục>» làm căn cứ",
+   "tep": "tools/hoi_dong_khoa_hoc.py",
+   "cu": "                    g[\"chuan\"] = f\"Luật hệ: {lh['de_muc'][:120]}\"\n",
+   "moi": "                    pass\n",
+   "test": "tests/test_hdkh_qc42_luat_ghe_20261212.py"
+  },
+  {
+   "ma": "HDQ42-BO-NHAN",
+   "chot": "[HĐKH 4.2] luật ghế không khớp ⇒ bỏ nhãn, lưu đoạn gốc để kiểm toán",
+   "tep": "tools/hoi_dong_khoa_hoc.py",
+   "cu": "                g[\"luat_ghe_goc\"] = lg[:TRICH_LUAT_DAI_NHAT]\n",
+   "moi": "                pass\n",
+   "test": "tests/test_hdkh_qc42_luat_ghe_20261212.py"
+  },
+  {
+   "ma": "HDQ42-CHU-TICH-BANG",
+   "chot": "[HĐKH 4.2] chủ tịch nhận bảng nguyên văn luật hệ được dẫn",
+   "tep": "tools/hoi_dong_khoa_hoc.py",
+   "cu": "+ bang_luat\n            + f\"BẢNG ĐIỂM:",
+   "moi": "+ \"\"\n            + f\"BẢNG ĐIỂM:",
+   "test": "tests/test_hdkh_qc42_luat_ghe_20261212.py"
+  },
+  {
+   "ma": "HDQ42-TRONG-TAI-BANG",
+   "chot": "[HĐKH 4.2] trọng tài nhận bảng nguyên văn luật hệ được dẫn",
+   "tep": "tools/hoi_dong_khoa_hoc.py",
+   "cu": "+ bang_luat\n            + \"Trả về DUY NHẤT JSON: \" + json.dumps({\"phan_dinh\": [",
+   "moi": "+ \"\"\n            + \"Trả về DUY NHẤT JSON: \" + json.dumps({\"phan_dinh\": [",
+   "test": "tests/test_hdkh_qc42_luat_ghe_20261212.py"
+  },
+  {
+   "ma": "HDQ42-TRONG-TAI-DINH-NGHIA",
+   "chot": "[HĐKH 4.2] trọng tài coi luật hệ đã duyệt là căn cứ hợp lệ ngang chuẩn",
+   "tep": "tools/hoi_dong_khoa_hoc.py",
+   "cu": "            \"cứ hợp lệ ngang chuẩn áp dụng. Phán theo NGUYÊN VĂN luật",
+   "moi": "            \"cứ tham khảo. Phán theo NGUYÊN VĂN luật",
+   "test": "tests/test_hdkh_qc42_luat_ghe_20261212.py"
+  },
+  {
+   "ma": "HDQ42-MUC-BAO-NHAM",
+   "chot": "[HĐKH 4.2] mục đo báo nhầm mang luật hệ tới trọng tài",
+   "tep": "tools/hoi_dong_khoa_hoc.py",
+   "cu": "            **({\"luat_he\": f[\"luat_he\"]} if f.get(\"luat_he\") else {})}\n           for f in tong_hop(st)[\"van_de\"]]",
+   "moi": "            }\n           for f in tong_hop(st)[\"van_de\"]]",
+   "test": "tests/test_hdkh_qc42_luat_ghe_20261212.py"
+  },
+  {
+   "ma": "HDQ42-KHOA-MU",
+   "chot": "[HĐKH 4.2] bản mù giao agent giữ «luat_he»",
+   "tep": "tools/hoi_dong_khoa_hoc.py",
+   "cu": "\"chuan\", \"dong_tu_khoa\", \"luat_he\")\n",
+   "moi": "\"chuan\", \"dong_tu_khoa\")\n",
+   "test": "tests/test_hdkh_qc42_luat_ghe_20261212.py"
+  },
+  {
+   "ma": "HDQ42-PHIEU-THAM-DINH",
+   "chot": "[HĐKH 4.2] phiếu thẩm định agent mang luật hệ",
+   "tep": "tools/hoi_dong_khoa_hoc.py",
+   "cu": "             **({\"luat_he\": f[\"luat_he\"]} if f.get(\"luat_he\") else {})})\n",
+   "moi": "             })\n",
+   "test": "tests/test_hdkh_qc42_luat_ghe_20261212.py"
+  },
+  {
+   "ma": "HDQ42-LUAT-8",
+   "chot": "[HĐKH 4.2] thành viên được dạy luật 8 — dẫn đích danh luật hệ",
+   "tep": "tools/hoi_dong_khoa_hoc.py",
+   "cu": "            \"8. Nhận xét áp một luật trong CHUYÊN MÔN CỦA HỆ của ghế bạn",
+   "moi": "            \"8. (bỏ) của ghế bạn",
+   "test": "tests/test_hdkh_qc42_luat_ghe_20261212.py"
+  }
+ ]
+}
