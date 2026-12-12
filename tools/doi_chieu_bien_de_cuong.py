@@ -330,13 +330,20 @@ def doc_ma(chu: str) -> tuple[set[int] | None, dict[int, set[str]]]:
 
 
 def _so_trong(chu: str) -> list[tuple[float, bool]]:
-    """Số ngưỡng trong định nghĩa (bỏ số mục «4.3.2», bỏ 0/1 là mã, bỏ số đếm «30 câu»/«2 kết quả», bỏ mệnh đề «độ
+    """Số ngưỡng trong định nghĩa (bỏ số mục «4.3.2»/«§3», bỏ 0/1 là mã, bỏ số đếm «30 câu»/«2 kết quả», bỏ mệnh đề «độ
     nhạy: …»,
-    bỏ chỉ số ô chọn «thuoc(2)», % ⇒ tỷ lệ). Khoảng «60–89» trả cả cận trên — _co_so chấp nhận cận trên + 1 (90)."""
+    bỏ chỉ số ô chọn «thuoc(2)», % ⇒ tỷ lệ). Khoảng «60–89» trả cả cận trên — _co_so chấp nhận cận trên + 1 (90).
+
+    12/12/2026 (BTM G3 v2, CAPA-20261212-01): định nghĩa «Bản công thức của trường calc bmi (bộ biến G3 §3)» và «đủ 3
+    tiêu chí nhận, không vướng 4 tiêu chí loại» làm DC-BIEN ⚪ CAN_XEM — «§3» là số mục, «3 tiêu chí» là số đếm, không
+    phải ngưỡng. Số đếm «tiêu chí» chỉ bỏ khi KHÔNG đứng sau dấu so sánh: «≥ 2 tiêu chí» vẫn là ngưỡng phải có trong
+    công thức."""
     chu = re.sub(r"\(?\s*độ nhạy\s*:[^)]*\)?", " ", chu, flags=re.I)
     chu = re.sub(r"[A-Za-z_]\w*\(\d+\)", " ", chu)
     chu = re.sub(r"\d+\s*(?:kết quả|lần|câu|mục|lĩnh vực|ô|biến)\b", " ", chu, flags=re.I)
     chu = re.sub(r"(?:mục|phụ lục|bảng)\s*[\w.]+", " ", chu, flags=re.I)
+    chu = re.sub(r"§\s*[\w.]+", " ", chu)  # số mục «§3»
+    chu = re.sub(r"(?<![≥≤<>])(?<![≥≤<>]\s)\b\d+\s*tiêu chí\b", " ", chu, flags=re.I)  # số đếm, không phải ngưỡng
     chu = re.sub(r"\b\d+\.\d+\.\d+\b", " ", chu)
     chu = re.sub(r"PMID\s*\d+|doi:\S+|\b(?:19|20)\d{2}\b", " ", chu, flags=re.I)
     ra = []
