@@ -2,12 +2,12 @@
 
 **Đề tài:** Thực trạng phát hiện và điều trị bảo vệ thận ở bệnh nhân đái tháo đường típ 2 điều trị ngoại trú tại Bệnh viện Quân y 175 theo KDIGO 2022, KDIGO 2024 và ADA 2026 (mã `btm-dtd2-ngoai-tru-BVQY175`)
 
-**Mã quy trình:** SOP-TR-01 · **Phiên bản:** 1.0 (bản soạn ngày 28/10/2026; bổ sung kiểm định phiếu trích ngày 20/11/2026) · **Trạng thái:** chủ nhiệm đề tài đã duyệt C1–C3 ngày 28/10/2026 (nguyên văn «Áp dụng C1–C3»); ban hành khi Hội đồng duyệt đề cương
+**Mã quy trình:** SOP-TR-01 · **Phiên bản:** 1.1 (bản soạn ngày 28/10/2026; bổ sung kiểm định phiếu trích ngày 20/11/2026; sửa mục 6.3 phần B, phần D và mục 8 theo QĐ-2, QĐ-4 của chủ nhiệm ngày 12/12/2026, CAPA-20261212-01) · **Trạng thái:** chủ nhiệm đề tài đã duyệt C1–C3 ngày 28/10/2026 (nguyên văn «Áp dụng C1–C3»); ban hành khi Hội đồng duyệt đề cương
 
 **Căn cứ:**
 - thiết kế, chọn mẫu, cách thu thập, bảng sai lệch và sổ rủi ro đã chốt ở G1 (dấu 91fc5cdaaa5a689c);
 - cỡ mẫu N = 385 đã chốt ở G3 (dấu e86410f1846a5b43);
-- codebook `G3_BO_BIEN_SO_btm-dtd2-ngoai-tru-BVQY175` và từ điển `_bo-bien-rieng.csv` (chủ nhiệm duyệt B1–B9 ngày 28/10/2026);
+- codebook `G3_BO_BIEN_SO_btm-dtd2-ngoai-tru-BVQY175` và từ điển `_bo-bien-rieng.csv` (chủ nhiệm duyệt B1–B9 ngày 28/10/2026; phiên bản 2 theo QĐ-2 phương án (a) ngày 12/12/2026);
 - phiếu thu thập `PHIEU_THU_THAP_SO_LIEU_btm-dtd2-ngoai-tru-BVQY175`;
 - công cụ `cong_cu/xep_ngau_nhien_khung_mau.py`.
 
@@ -107,7 +107,8 @@ Người đảm nhận các vai ngoài chủ nhiệm do chủ nhiệm phân côn
 ### 6.3 Quy tắc riêng từng phần
 - **Phần B (thông tin chung).**
   - Tuổi và nhóm đối tượng lấy tại lượt khám đầu.
-  - Phòng khám theo dõi chính là phòng có nhiều lượt khám nhất; bằng nhau thì lấy phòng của lượt khám cuối (B6).
+  - Phòng khám theo dõi chính là nhóm phòng (nội tiết; nội chung, tức nội tổng hợp; khác) có nhiều lượt khám nhất; bằng nhau thì lấy nhóm phòng của lượt khám cuối (B6). Mỗi mã phòng khám trên eHospital được quy về đúng một nhóm theo bảng ánh xạ mã phòng khám ghi trong sổ khung mẫu (Phụ lục E của đề cương).
+  - Bác sĩ phụ trách chính là bác sĩ có nhiều lượt khám nhất năm 2026; bằng nhau thì lấy bác sĩ của lượt khám cuối (QĐ-2, 12/12/2026). Ghi mã giả danh `ma_bs_chinh` dạng BS-01, BS-02… theo **bảng mã bác sĩ** (mục 8). Không ghi họ tên hay mã nhân viên lên phiếu hoặc REDCap.
 - **Phần C (ĐTĐ và bệnh kèm).**
   - Tăng huyết áp chỉ theo mã I10–I15 (B2).
   - Cân nặng và chiều cao lấy ở **cùng** lượt khám gần nhất có ghi cả hai.
@@ -115,7 +116,8 @@ Người đảm nhận các vai ngoài chủ nhiệm do chủ nhiệm phân côn
 - **Phần D (xét nghiệm thận).**
   - Chỉ tính xét nghiệm có tên trong bảng ánh xạ đã duyệt (Phụ lục 2).
   - Đếm **mọi** kết quả creatinin huyết thanh và mọi kết quả UACR **dạng tỷ số** trong cửa sổ.
-  - Ghi theo thứ tự thời gian vào tối đa 6 ô creatinin và 4 ô UACR (B1). Có nhiều hơn số ô thì ô 1 là kết quả **đầu tiên** của năm, các ô còn lại là các kết quả **gần nhất**.
+  - Ghi **mọi** kết quả đã đếm, không chọn lọc: mỗi kết quả creatinin là một lần lặp của form `ket_qua_creat`, mỗi kết quả UACR là một lần lặp của form `ket_qua_uacr` (một dòng ở Bảng D1/D2 trên phiếu giấy; hết dòng thì dùng tờ nối). Quy tắc này thay quyết định B1 về 6 ô creatinin và 4 ô UACR (QĐ-2 phương án (a), 12/12/2026).
+  - Số lần lặp phải bằng số kết quả đã đếm (`so_lan_creat`, `so_lan_uacr`). Thứ tự nhập không quan trọng vì máy xếp theo ngày.
   - Nồng độ microalbumin niệu đơn thuần và que nhúng **không** phải UACR: ghi ở câu `alb_khac` (CTQ 4).
   - Không tự tính eGFR khi trích; eGFR tính ở bước phân tích theo CKD-EPI 2021.
 - **Phần E (kết quả ngoài viện).** Chỉ ghi khi bệnh án ghi rõ **cả ngày lẫn kết quả**. Các kết quả này chỉ dùng cho phân tích độ nhạy.
@@ -158,7 +160,8 @@ Người đảm nhận các vai ngoài chủ nhiệm do chủ nhiệm phân côn
   - Hai tệp chỉ nằm trong thư mục **mã hoá** trên máy của chủ nhiệm, không nằm trong OneDrive hay bất kỳ thư mục đồng bộ đám mây nào.
   - Bản dự phòng lưu trên một ổ USB mã hoá, cất có khoá.
   - Chỉ chủ nhiệm giữ.
-- REDCap và mọi tệp xuất chỉ có mã nghiên cứu.
+- **Bảng mã bác sĩ** (nối mã giả danh BS-01, BS-02… với bác sĩ của Khoa Khám bệnh): lưu, giữ và huỷ như bảng nối mã; không đưa vào REDCap hay tệp phân tích.
+- REDCap và mọi tệp xuất chỉ có mã nghiên cứu và mã giả danh bác sĩ.
 - Ngày lượt khám và ngày xét nghiệm có trong dữ liệu (B8). Trước khi chia sẻ, tệp phân tích đổi ngày thành «ngày thứ mấy trong năm 2026».
 - Không chụp màn hình eHospital. Không in danh sách có mã người bệnh. Đăng xuất eHospital khi rời máy.
 - **Sự cố lộ thông tin** (ví dụ tệp có mã người bệnh bị gửi đi hay đồng bộ lên đám mây): huỷ tệp lỗi, ghi biên bản và báo Hội đồng Đạo đức (CAPA của R6).
