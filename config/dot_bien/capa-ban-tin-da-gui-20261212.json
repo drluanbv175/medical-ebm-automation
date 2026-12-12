@@ -1,5 +1,5 @@
 {
- "ghi_chu": "Mảnh của PR CAPA-20261212-01 (12/12/2026): sổ đã gửi cho notify_high_priority_new — ngày + cửa sổ + băm danh sách id mục; trùng ⇒ không gửi lại, trừ force=True; chỉ ghi khi gửi thành công; không đọc được sổ ⇒ chặn.",
+ "ghi_chu": "Mảnh của PR CAPA-20261212-01 (12/12/2026): (a) sổ đã gửi cho notify_high_priority_new — ngày + cửa sổ + băm danh sách id mục; trùng ⇒ không gửi lại, trừ force=True; chỉ ghi khi gửi thành công; không đọc được sổ ⇒ chặn (CBT-*); (b) ghi_buoc — bước giám sát ghi đầu ra qua tệp tạm ngoài OneDrive, mã bước không bị lỗi ghi nhật ký (ETIMEDOUT ⇒ 120) làm sai (GNB-*).",
  "dot_bien": [
   {
    "ma": "CBT-BO-TRUNG",
@@ -80,6 +80,62 @@
    "cu": "        return {\"status\": \"error\", \"error\": str(exc)}\n    return {\"status\": \"recorded\"",
    "moi": "        raise\n    return {\"status\": \"recorded\"",
    "test": "tests/test_alert_notify_so_da_gui_20261212.py"
+  },
+  {
+   "ma": "GNB-MA-BUOC",
+   "chot": "[ghi_buoc] trả đúng mã của bước khi đã nối nhật ký",
+   "tep": "scripts/_ghi_nhat_ky_buoc.sh",
+   "cu": "      rm -f \"$tam\"\n      return \"$rc\"",
+   "moi": "      rm -f \"$tam\"\n      return 0",
+   "test": "tests/test_ghi_nhat_ky_buoc_20261212.py"
+  },
+  {
+   "ma": "GNB-TEP-TAM",
+   "chot": "[ghi_buoc] bước ghi vào tệp tạm, không ghi thẳng $LOG trong OneDrive",
+   "tep": "scripts/_ghi_nhat_ky_buoc.sh",
+   "cu": "  \"$@\" > \"$tam\" 2>&1\n  rc=$?",
+   "moi": "  \"$@\" >> \"$LOG\" 2>&1\n  rc=$?",
+   "test": "tests/test_ghi_nhat_ky_buoc_20261212.py"
+  },
+  {
+   "ma": "GNB-MA-KHI-LOI-GHI",
+   "chot": "[ghi_buoc] lỗi ghi nhật ký không đổi mã của bước",
+   "tep": "scripts/_ghi_nhat_ky_buoc.sh",
+   "cu": "    echo \"⚠ ghi_buoc: không nối được đầu ra bước vào $LOG; bản tạm còn ở $tam (mã bước $rc)\" >&2\n  fi\n  return \"$rc\"",
+   "moi": "    echo \"⚠ ghi_buoc: không nối được đầu ra bước vào $LOG; bản tạm còn ở $tam (mã bước $rc)\" >&2\n  fi\n  return 120",
+   "test": "tests/test_ghi_nhat_ky_buoc_20261212.py"
+  },
+  {
+   "ma": "GNB-GIU-DAU-RA",
+   "chot": "[ghi_buoc] không nối được thì GIỮ đầu ra ở thư mục chờ",
+   "tep": "scripts/_ghi_nhat_ky_buoc.sh",
+   "cu": "  if mv \"$tam\" \"$cho/",
+   "moi": "  if rm -f \"$tam\" && false && mv \"$tam\" \"$cho/",
+   "test": "tests/test_ghi_nhat_ky_buoc_20261212.py"
+  },
+  {
+   "ma": "GNB-WEEKLY-B1",
+   "chot": "[weekly_safety] bước (1) live-update đi qua ghi_buoc",
+   "tep": "scripts/weekly_safety.sh",
+   "cu": "ghi_buoc \"$PY\" run.py live-update\n",
+   "moi": "\"$PY\" run.py live-update >> \"$LOG\" 2>&1\n",
+   "test": "tests/test_ghi_nhat_ky_buoc_20261212.py"
+  },
+  {
+   "ma": "GNB-MONTHLY-B1",
+   "chot": "[monthly_update] bước (1) live-update đi qua ghi_buoc",
+   "tep": "scripts/monthly_update.sh",
+   "cu": "ghi_buoc \"$PY\" run.py live-update\n",
+   "moi": "\"$PY\" run.py live-update >> \"$LOG\" 2>&1\n",
+   "test": "tests/test_ghi_nhat_ky_buoc_20261212.py"
+  },
+  {
+   "ma": "GNB-INTEGRITY",
+   "chot": "[evidence_integrity_monthly] chay() đi qua ghi_buoc",
+   "tep": "scripts/evidence_integrity_monthly.sh",
+   "cu": "  ghi_buoc \"$@\"; rc=$?\n",
+   "moi": "  \"$@\" >> \"$LOG\" 2>&1; rc=$?\n",
+   "test": "tests/test_ghi_nhat_ky_buoc_20261212.py"
   }
  ]
 }

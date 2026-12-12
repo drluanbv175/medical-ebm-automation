@@ -32,6 +32,9 @@ fi
 
 # Khoá một lượt (29/09/2026) — xem scripts/_khoa_mot_luot.sh: lượt thứ hai trên cùng máy «BỎ QUA», thoát 75.
 . "$PROJ/scripts/_khoa_mot_luot.sh"; khoa_mot_luot monthly_update
+# Ghi nhật ký từng bước qua tệp tạm ngoài OneDrive (12/12/2026, CAPA-20261212-01) — xem scripts/_ghi_nhat_ky_buoc.sh:
+# OneDrive trả ETIMEDOUT khi ghi thẳng ⇒ Python thoát 120 dù bước đã chạy xong.
+. "$PROJ/scripts/_ghi_nhat_ky_buoc.sh"
 
 echo "" >> "$LOG"
 echo "===== $(date '+%Y-%m-%d %H:%M:%S') : BẮT ĐẦU cập nhật hằng tháng =====" >> "$LOG"
@@ -44,12 +47,12 @@ echo "===== $(date '+%Y-%m-%d %H:%M:%S') : BẮT ĐẦU cập nhật hằng thá
 rc_all=0
 
 # (1) Engine quét + lưu DB
-"$PY" run.py live-update >> "$LOG" 2>&1
+ghi_buoc "$PY" run.py live-update
 rc1=$?; [ "$rc1" -ne 0 ] && { echo "  ⚠ Bước (1) live-update thất bại (mã thoát $rc1)" >> "$LOG"; rc_all=1; }
 
 # (2) Chỉ nối Hub khi lượt quét live PASS; PARTIAL/FAIL không được phát hành tiếp.
 if [ "$rc1" -eq 0 ]; then
-  "$PY" scripts/bridge_to_ebm_master.py --today "$TODAY" --regen >> "$LOG" 2>&1
+  ghi_buoc "$PY" scripts/bridge_to_ebm_master.py --today "$TODAY" --regen
   rc2=$?
 else
   rc2=20
@@ -59,7 +62,7 @@ fi
 
 # (3) Gói TikTok (chỉ khi .env bật ENABLE_TIKTOK_AUTO)
 if [ "$rc1" -eq 0 ]; then
-  "$PY" run.py tiktok-auto >> "$LOG" 2>&1
+  ghi_buoc "$PY" run.py tiktok-auto
   rc3=$?
 else
   rc3=20
@@ -67,13 +70,13 @@ else
 fi
 [ "$rc3" -ne 0 ] && [ "$rc3" -ne 20 ] && { echo "  ⚠ Bước (3) tiktok-auto thất bại (mã thoát $rc3)" >> "$LOG"; }
 # (4) Dựng lại hub "Antifacts" (EBM theo chuyên khoa: cập nhật + thang điểm) — stdlib, nhẹ
-"$PY" "$PROJ/../tools/build_antifacts.py" >> "$LOG" 2>&1
+ghi_buoc "$PY" "$PROJ/../tools/build_antifacts.py"
 rc4=$?; [ "$rc4" -ne 0 ] && { echo "  ⚠ Bước (4) build_antifacts thất bại (mã thoát $rc4)" >> "$LOG"; rc_all=1; }
 
-"$PY" tools/record_evidence_surveillance_run.py \
+ghi_buoc "$PY" tools/record_evidence_surveillance_run.py \
   --cadence monthly --started-at "$STARTED_AT" --log "$LOG" \
   --critical "live_update=$rc1" --critical "hub_bridge=$rc2" \
-  --critical "antifacts=$rc4" --optional "tiktok_auto=$rc3" >> "$LOG" 2>&1
+  --critical "antifacts=$rc4" --optional "tiktok_auto=$rc3"
 rc5=$?; [ "$rc5" -ne 0 ] && rc_all=1
 
 echo "===== $(date '+%Y-%m-%d %H:%M:%S') : KẾT THÚC — bước (1)=$rc1 (2)=$rc2 (3)=$rc3 (4)=$rc4, tổng thể=$([ "$rc_all" -eq 0 ] && echo "PASS" || echo "CÓ BƯỚC LỖI") =====" >> "$LOG"
