@@ -782,21 +782,58 @@ def check_backup_rollback_monitoring() -> HardeningCheck:
     )
 
 
-def _dangerous_feature_flags_disabled() -> tuple[bool, list[str]]:
-    text = _read(REPO / "app" / "core" / "feature_flags.py")
-    flags = [
-        "v7_clinical_release",
-        "v7_research_official_analysis",
-        "v7_auto_apply_recommendations",
-        "v7_emr_write",
-        "v7_production_pathway",
-    ]
-    missing = [
-        flag
-        for flag in flags
-        if not re.search(rf'"{re.escape(flag)}"\s*:\s*False', text)
-    ]
-    return not missing, missing
+_DANGEROUS_FLAGS_MIN = (
+    "v7_clinical_release",
+    "v7_research_official_analysis",
+    "v7_auto_apply_recommendations",
+    "v7_emr_write",
+    "v7_production_pathway",
+)
+
+
+def _load_feature_flags_module(path: Path):
+    """Nạp ``app/core/feature_flags.py`` thật từ đĩa (không qua cache import) để đọc GIÁ TRỊ cờ, không dò chữ."""
+    spec = _ilu_goc.spec_from_file_location("_verify_pph_feature_flags", path)
+    if spec is None or spec.loader is None:
+        raise ImportError(f"không nạp được {path}")
+    mod = _ilu_goc.module_from_spec(spec)
+    sys.modules[spec.name] = mod  # dataclass cần mô-đun có trong sys.modules lúc nạp; gỡ ngay sau khi đo
+    try:
+        spec.loader.exec_module(mod)
+    finally:
+        sys.modules.pop(spec.name, None)
+    return mod
+
+
+def _dangerous_feature_flags_disabled(path: Path | None = None) -> tuple[bool, list[str]]:
+    """Mọi cờ nguy hiểm phải TẮT mặc định — đo trên giá trị thật của mô-đun, fail-closed.
+
+    Trước 11/12/2026 hàm này dò chuỗi ``"cờ": False`` trong mã nguồn và chỉ xét 5 cờ: một dòng chú thích hay một
+    phép gán lại ``DEFAULT_FEATURE_FLAGS[...] = True`` ở cuối tệp vẫn qua, còn hai cờ rủi ro cao
+    ``v7_patient_education_export``/``v7_chatgpt_project_export`` không được xét. Nay xét hợp của 5 cờ tối thiểu và
+    ``HIGH_RISK_FEATURE_FLAGS``; giá trị mặc định phải đúng ``False``; chuỗi ``"false"`` không được bật cờ; tệp
+    hỏng/không nạp được ⇒ coi như cờ chưa tắt.
+    """
+    tep = path or (REPO / "app" / "core" / "feature_flags.py")
+    try:
+        mod = _load_feature_flags_module(tep)
+    except Exception:  # noqa: BLE001 — fail-closed: không đo được = không được coi là an toàn
+        return False, list(_DANGEROUS_FLAGS_MIN)
+    defaults = dict(getattr(mod, "DEFAULT_FEATURE_FLAGS", {}) or {})
+    flags = sorted(set(_DANGEROUS_FLAGS_MIN) | set(getattr(mod, "HIGH_RISK_FEATURE_FLAGS", ()) or ()))
+    merge = getattr(mod, "merge_feature_flags", None)
+    bad: list[str] = []
+    for flag in flags:
+        if defaults.get(flag, None) is not False:
+            bad.append(flag)
+            continue
+        try:
+            loose_on = callable(merge) and merge({flag: "false"}).get(flag) is not False
+        except Exception:  # noqa: BLE001
+            loose_on = True
+        if not callable(merge) or loose_on:
+            bad.append(flag)
+    return not bad, bad
 
 
 def check_mode_separation() -> HardeningCheck:
