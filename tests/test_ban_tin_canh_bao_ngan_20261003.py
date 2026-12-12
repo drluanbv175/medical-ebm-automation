@@ -14,7 +14,10 @@ from app.services import notify
 def _muc(i, nhom):
     return SimpleNamespace(id=f"{nhom}{i}", title=f"{nhom} số {i}", pmid=str(40000000 + i), doi=None, url=None,
                            nct_id=None, operational_evidence_level=None, reliability_tier=None, safety_signal=None,
-                           clinical_area=None, reason_for_exclusion=None)
+                           clinical_area=None, reason_for_exclusion=None,
+                           # Đủ thuộc tính của EvidenceItem thật mà bản tin đọc (CAPA-20261212-01: dấu ✅,
+                           # nhãn ngoài thuốc của cảnh báo chính thức).
+                           study_type=None, source=None, is_actionable=False)
 
 
 def _data(n_reg=20, n_gl=12, n_act=9, n_rut=1, n_ft=30, n_faers=40):
