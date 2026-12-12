@@ -39,7 +39,8 @@
    ],
    "ngay_ra_soat": "2026-12-03",
    "can_cu_ra_soat": "Trang WMA ghi «adopted by the 75th WMA General Assembly, Helsinki, Finland, October 2024».",
-   "khop_can_cu": "Helsinki"
+   "khop_can_cu": "Helsinki",
+   "bac_uu_tien": 2
   },
   {
    "ma": "ICH-E6R3",
@@ -68,7 +69,8 @@
    "ngay_ra_soat": "2026-12-03",
    "can_cu_ra_soat": "PDF trang 1: «Final version Adopted on 06 January 2025».",
    "khop_can_cu": "E6\\(R3\\)",
-   "khop_thi_hanh": "ICH-GCP"
+   "khop_thi_hanh": "ICH-GCP",
+   "bac_uu_tien": 2
   },
   {
    "ma": "ICH-E6R3-ANNEX2",
@@ -93,7 +95,8 @@
    "dieu_khoan": [],
    "ngay_ra_soat": "2026-12-03",
    "can_cu_ra_soat": "PDF trang 1: «E6(R3) Annex 2 Final version Adopted on 03 June 2026».",
-   "khop_can_cu": "E6\\(R3\\)[^;]*Annex 2"
+   "khop_can_cu": "E6\\(R3\\)[^;]*Annex 2",
+   "bac_uu_tien": 2
   },
   {
    "ma": "ICH-E9R1",
@@ -123,7 +126,8 @@
    ],
    "ngay_ra_soat": "2026-12-03",
    "can_cu_ra_soat": "PDF trang 1: «E9(R1) Final version Adopted on 20 November 2019».",
-   "khop_can_cu": "E9\\(R1\\)"
+   "khop_can_cu": "E9\\(R1\\)",
+   "bac_uu_tien": 3
   },
   {
    "ma": "CIOMS-2016",
@@ -145,7 +149,8 @@
    ],
    "ngay_ra_soat": "2026-12-03",
    "can_cu_ra_soat": "PDF trang 1: «Prepared by the Council for International Organizations of Medical Sciences (CIOMS) in collaboration with the World Health Organization (WHO) Geneva 2016».",
-   "khop_can_cu": "CIOMS"
+   "khop_can_cu": "CIOMS",
+   "bac_uu_tien": 2
   },
   {
    "ma": "WHO-TRDS-1.3.1",
@@ -181,7 +186,8 @@
    ],
    "ngay_ra_soat": "2026-12-03",
    "can_cu_ra_soat": "Trang WHO ghi «WHO Trial Registration Data Set (Version 1.3.1)» và 24 mục. 04/12/2026: đối chiếu thứ tự 24 mục trên trang WHO — mục 13 «Intervention(s)», mục 20 «Key Secondary Outcomes» (lộ ra khi Q3 quét hằng chuỗi nối ngầm ở tools/thu_dau_cuoi_cong_nghien_cuu.py: «24 mục WHO TRDS v1.3.1 (gồm mục 13/14/19/20)»).",
-   "khop_can_cu": "TRDS"
+   "khop_can_cu": "TRDS",
+   "bac_uu_tien": 3
   },
   {
    "ma": "TT-43-2024-BYT",
@@ -234,7 +240,8 @@
     "Điều 6 khoản 1 điểm a chỉ áp dụng thử nghiệm lâm sàng thuốc/thiết bị y tế/kỹ thuật mới, phương pháp mới. tools/ho_so_sau_chap_thuan.py (04/12/2026): căn cứ chung CAN_CU (Điều 7 khoản 1 điểm a · Điều 18 khoản 2–3 · Điều 19 khoản 2–3 · Điều 20 khoản 1 · Điều 6 khoản 1 điểm c · Phụ lục I mục 6) cho mọi đề tài; CAN_CU_THU_NGHIEM (thêm Điều 6 khoản 1 điểm a, Điều 8 khoản 2) chỉ khi Phụ lục 11 «Thử nghiệm lâm sàng» khai Có; chưa khai mà thiết kế không loại trừ được thử nghiệm ⇒ dữ kiện cần nhập (pham_vi_thu_nghiem).",
     "Mã điều khoản Q3: «N» · «N.K» · «N.K.x»; viết tắt «Điều 7.1b» ⇒ 7.1.b; «Phụ lục I mục 6 khoản 3» ⇒ PL-I.6.3; dải «điểm a–đ» / «khoản 2–3» / «Phụ lục I–V» tách thành từng phần tử (tools/lop_quy_chuan.py::chuoi_dieu_khoan)."
    ],
-   "khop_can_cu": "43/2024"
+   "khop_can_cu": "43/2024",
+   "bac_uu_tien": 1
   },
   {
    "ma": "LUAT-91-2025",
@@ -261,7 +268,8 @@
    ],
    "ngay_ra_soat": "2026-12-03",
    "can_cu_ra_soat": "vanban.chinhphu.vn: «Luật số 91/2025/QH15 của Quốc hội: Luật Bảo vệ dữ liệu cá nhân», ban hành 26-06-2025, hiệu lực 01-01-2026. Đối chiếu thêm văn bản gốc trên vbpl.vn (03/12/2026): Điều 23 khoản 1 (thông báo cơ quan chuyên trách chậm nhất 72 giờ kể từ khi phát hiện) và Điều 3 khoản 3 (lưu trữ trong khoảng thời gian phù hợp với mục đích xử lý) khớp mệnh đề trong mã.",
-   "khop_can_cu": "91/2025"
+   "khop_can_cu": "91/2025",
+   "bac_uu_tien": 1
   },
   {
    "ma": "ND-356-2025",
@@ -286,7 +294,8 @@
    "ngay_ra_soat": "2026-12-03",
    "nguon": "https://vbpl.vn/van-ban/chi-tiet/nghi-dinh-so-356-2025-nd-cp-quy-dinh-chi-tiet-mot-so-dieu-va-bien-phap-thi-hanh-luat-bao-ve-du-lieu-ca-nhan--187276",
    "can_cu_ra_soat": "vbpl.vn, văn bản gốc: «Số: 356/2025/NĐ-CP — Hà Nội, ngày 31 tháng 12 năm 2025», «Quy định chi tiết một số điều và biện pháp thi hành Luật Bảo vệ dữ liệu cá nhân», trạng thái «Còn hiệu lực», hiệu lực 01/01/2026. Điều 4 khoản 1 điểm d (tình trạng sức khoẻ là dữ liệu nhạy cảm) và khoản 2 (phân quyền giới hạn truy cập) · Điều 28 (nội dung thông báo vi phạm, Mẫu số 08) khớp mã; Điều 23 của Nghị định là trách nhiệm tổ chức kinh doanh dịch vụ xử lý dữ liệu — xác nhận «NĐ 356 Điều 23 = 72 giờ» là căn cứ SAI, đúng như tools/can_cu_dao_duc.py đã chặn (72 giờ ở Luật 91/2025 Điều 23 khoản 1).",
-   "khop_can_cu": "356/2025"
+   "khop_can_cu": "356/2025",
+   "bac_uu_tien": 1
   },
   {
    "ma": "CFR-21-PART-11",
@@ -309,7 +318,8 @@
    ],
    "ngay_ra_soat": "2026-12-03",
    "can_cu_ra_soat": "PDF GPO: «PART 11—ELECTRONIC RECORDS; ELECTRONIC SIGNATURES»; §11.10(e) «secure, computer-generated, time-stamped audit trails».",
-   "khop_can_cu": "Part 11"
+   "khop_can_cu": "Part 11",
+   "bac_uu_tien": 3
   },
   {
    "ma": "FDA-ESERS-CI-2024",
@@ -329,7 +339,8 @@
    "dieu_khoan": [],
    "ngay_ra_soat": "2026-12-03",
    "can_cu_ra_soat": "Trang FDA: tiêu đề có «October 2024», trạng thái Final, docket FDA-2017-D-1105.",
-   "khop_can_cu": "FDA[^;]*Electronic"
+   "khop_can_cu": "FDA[^;]*Electronic",
+   "bac_uu_tien": 3
   },
   {
    "ma": "EU-GMP-ANNEX-11",
@@ -351,7 +362,8 @@
    ],
    "ngay_ra_soat": "2026-12-03",
    "can_cu_ra_soat": "PDF trang 1: «EudraLex … Volume 4 … Annex 11: Computerised Systems».",
-   "khop_can_cu": "Annex 11"
+   "khop_can_cu": "Annex 11",
+   "bac_uu_tien": 3
   },
   {
    "ma": "ICMJE-2026",
@@ -377,7 +389,8 @@
    "dieu_khoan": [],
    "ngay_ra_soat": "2026-12-03",
    "can_cu_ra_soat": "PDF trang 1: «Updated January 2026».",
-   "khop_can_cu": "ICMJE"
+   "khop_can_cu": "ICMJE",
+   "bac_uu_tien": 3
   },
   {
    "ma": "COPE",
@@ -400,7 +413,8 @@
    "dieu_khoan": [],
    "ngay_ra_soat": "2026-12-04",
    "can_cu_ra_soat": "Đọc qua làn Chrome (bác sĩ tự qua lớp xác minh Cloudflare Turnstile, 04/12/2026): trang publicationethics.org/guidance mở được; «Authorship and AI tools» là COPE position, «Last reviewed: 13 February 2023», trích dẫn https://doi.org/10.24318/cCVRZBms (khớp g9_quality_gate.py); «A short guide to ethical editing for new editors» là Guideline, «Last reviewed: 3 May 2019», trích dẫn https://doi.org/10.24318/cope.2019.1.8 (khớp g9_quality_gate.py).",
-   "khop_can_cu": "\\bCOPE\\b"
+   "khop_can_cu": "\\bCOPE\\b",
+   "bac_uu_tien": 3
   },
   {
    "ma": "SPIRIT-2025",
@@ -430,7 +444,8 @@
    "pmid": [
     "40294593",
     "40294956"
-   ]
+   ],
+   "bac_uu_tien": 4
   },
   {
    "ma": "CONSORT-2025",
@@ -461,7 +476,8 @@
    "pmid": [
     "40228833",
     "40228477"
-   ]
+   ],
+   "bac_uu_tien": 4
   },
   {
    "ma": "STROBE-2007",
@@ -490,7 +506,8 @@
     "18064739",
     "17941714",
     "17941715"
-   ]
+   ],
+   "bac_uu_tien": 4
   },
   {
    "ma": "STARD-2015",
@@ -516,7 +533,8 @@
    "khop_thi_hanh": "STARD(?: 2015)?",
    "pmid": [
     "26511519"
-   ]
+   ],
+   "bac_uu_tien": 4
   },
   {
    "ma": "TRIPOD-AI-2024",
@@ -542,7 +560,8 @@
    "khop_thi_hanh": "TRIPOD(?:\\+AI(?: 2024)?|_AI)?",
    "pmid": [
     "38626948"
-   ]
+   ],
+   "bac_uu_tien": 4
   },
   {
    "ma": "PRISMA-2020",
@@ -568,7 +587,8 @@
    "pmid": [
     "33782057",
     "33780438"
-   ]
+   ],
+   "bac_uu_tien": 4
   },
   {
    "ma": "EQUATOR",
@@ -592,7 +612,8 @@
    ],
    "dieu_khoan": [],
    "ngay_ra_soat": "2026-12-06",
-   "can_cu_ra_soat": "Tải được 06/12/2026 (HTTP 200): trang «Search all Reporting Guidelines – EQUATOR Network»; trang chủ «Reporting Guidelines | Home Page – EQUATOR Network»."
+   "can_cu_ra_soat": "Tải được 06/12/2026 (HTTP 200): trang «Search all Reporting Guidelines – EQUATOR Network»; trang chủ «Reporting Guidelines | Home Page – EQUATOR Network».",
+   "bac_uu_tien": 4
   },
   {
    "ma": "REWARD-2014",
@@ -612,7 +633,8 @@
    ],
    "dieu_khoan": [],
    "ngay_ra_soat": "2026-12-06",
-   "can_cu_ra_soat": "PubMed PMID 24411643: «Biomedical research: increasing value, reducing waste», Lancet 2014;383(9912):101-4, Macleod MR và cs. (bài mở đầu loạt REWARD)."
+   "can_cu_ra_soat": "PubMed PMID 24411643: «Biomedical research: increasing value, reducing waste», Lancet 2014;383(9912):101-4, Macleod MR và cs. (bài mở đầu loạt REWARD).",
+   "bac_uu_tien": 5
   },
   {
    "ma": "TOP-2025",
@@ -636,7 +658,8 @@
    ],
    "dieu_khoan": [],
    "ngay_ra_soat": "2026-12-06",
-   "can_cu_ra_soat": "Tải được 06/12/2026 (HTTP 200), trang «TOP Guidelines» của Center for Open Science: «TOP 2025 provides a suite of tools to increase the verifiability of research claims»; «Updated in 2025 (Grant, et al., 2026…)», gồm bảy Research Practices."
+   "can_cu_ra_soat": "Tải được 06/12/2026 (HTTP 200), trang «TOP Guidelines» của Center for Open Science: «TOP 2025 provides a suite of tools to increase the verifiability of research claims»; «Updated in 2025 (Grant, et al., 2026…)», gồm bảy Research Practices.",
+   "bac_uu_tien": 5
   },
   {
    "ma": "WHO-ICTRP",
@@ -656,7 +679,8 @@
    ],
    "dieu_khoan": [],
    "ngay_ra_soat": "2026-12-06",
-   "can_cu_ra_soat": "Tải được 06/12/2026 (HTTP 200): trang «International Clinical Trials Registry Platform (ICTRP)» trên who.int."
+   "can_cu_ra_soat": "Tải được 06/12/2026 (HTTP 200): trang «International Clinical Trials Registry Platform (ICTRP)» trên who.int.",
+   "bac_uu_tien": 3
   },
   {
    "ma": "FINER",
@@ -676,7 +700,8 @@
    ],
    "dieu_khoan": [],
    "ngay_ra_soat": "2026-12-06",
-   "can_cu_ra_soat": "Nguồn gốc là sách giáo khoa Hulley SB và cs. (không có bản trực tuyến chính thức). Nguồn thứ cấp kiểm được: PubMed PMID 31462805, Fandino W, «Formulating a good research question: Pearls and pitfalls», Indian J Anaesth 2019;63(8):611-616 — tóm tắt ghi nguyên văn «FINER (feasible, interesting, novel, ethical, and relevant)»."
+   "can_cu_ra_soat": "Nguồn gốc là sách giáo khoa Hulley SB và cs. (không có bản trực tuyến chính thức). Nguồn thứ cấp kiểm được: PubMed PMID 31462805, Fandino W, «Formulating a good research question: Pearls and pitfalls», Indian J Anaesth 2019;63(8):611-616 — tóm tắt ghi nguyên văn «FINER (feasible, interesting, novel, ethical, and relevant)».",
+   "bac_uu_tien": 5
   },
   {
    "ma": "SINGAPORE-2010",
@@ -701,7 +726,8 @@
    ],
    "dieu_khoan": [],
    "ngay_ra_soat": "2026-12-06",
-   "can_cu_ra_soat": "PubMed PMID 21390871: «The Singapore statement on research integrity», Account Res 2011;18(2):71-5, Resnik DB, Shamoo AE. Trang wcrif.org không phân giải tên miền từ mạng phiên 06/12/2026 — đọc qua bản đăng tạp chí."
+   "can_cu_ra_soat": "PubMed PMID 21390871: «The Singapore statement on research integrity», Account Res 2011;18(2):71-5, Resnik DB, Shamoo AE. Trang wcrif.org không phân giải tên miền từ mạng phiên 06/12/2026 — đọc qua bản đăng tạp chí.",
+   "bac_uu_tien": 2
   },
   {
    "ma": "ICH-E8R1",
@@ -721,7 +747,8 @@
    ],
    "dieu_khoan": [],
    "ngay_ra_soat": "2026-12-06",
-   "can_cu_ra_soat": "Trang EMA (HTTP 200, 06/12/2026): «Current effective version ICH guideline E8 (R1) on general considerations for clinical studies», mã EMA/CHMP/ICH/544570/1998, first published 14/10/2021, legal effective date 14/04/2022."
+   "can_cu_ra_soat": "Trang EMA (HTTP 200, 06/12/2026): «Current effective version ICH guideline E8 (R1) on general considerations for clinical studies», mã EMA/CHMP/ICH/544570/1998, first published 14/10/2021, legal effective date 14/04/2022.",
+   "bac_uu_tien": 3
   },
   {
    "ma": "GRAMMS-2008",
@@ -746,7 +773,8 @@
    "khop_thi_hanh": "GRAMMS(?: 2008)?",
    "pmid": [
     "18416914"
-   ]
+   ],
+   "bac_uu_tien": 4
   },
   {
    "ma": "ICH-E9-1998",
@@ -769,7 +797,8 @@
    ],
    "dieu_khoan": [],
    "ngay_ra_soat": "2026-12-06",
-   "can_cu_ra_soat": "Trang EMA (HTTP 200, 06/12/2026): «ICH E9 statistical principles for clinical trials», Step 5, mã CPMP/ICH/363/96, legal effective date 01/09/1998."
+   "can_cu_ra_soat": "Trang EMA (HTTP 200, 06/12/2026): «ICH E9 statistical principles for clinical trials», Step 5, mã CPMP/ICH/363/96, legal effective date 01/09/1998.",
+   "bac_uu_tien": 3
   },
   {
    "ma": "COSMIN-2010",
@@ -793,7 +822,8 @@
    "khop_thi_hanh": "COSMIN(?: 2010)?",
    "pmid": [
     "20494804"
-   ]
+   ],
+   "bac_uu_tien": 5
   },
   {
    "ma": "SAP-GAMBLE-2017",
@@ -814,7 +844,8 @@
    ],
    "dieu_khoan": [],
    "ngay_ra_soat": "2026-12-06",
-   "can_cu_ra_soat": "PubMed PMID 29260229: «Guidelines for the Content of Statistical Analysis Plans in Clinical Trials», JAMA 2017;318(23):2337-2343, Gamble C và cs."
+   "can_cu_ra_soat": "PubMed PMID 29260229: «Guidelines for the Content of Statistical Analysis Plans in Clinical Trials», JAMA 2017;318(23):2337-2343, Gamble C và cs.",
+   "bac_uu_tien": 4
   },
   {
    "ma": "ASA-P-2016",
@@ -834,7 +865,8 @@
    ],
    "dieu_khoan": [],
    "ngay_ra_soat": "2026-12-06",
-   "can_cu_ra_soat": "Crossref DOI 10.1080/00031305.2016.1154108: «The ASA Statement on p-Values: Context, Process, and Purpose», The American Statistician 2016;70(2):129-133, Wasserstein RL, Lazar NA."
+   "can_cu_ra_soat": "Crossref DOI 10.1080/00031305.2016.1154108: «The ASA Statement on p-Values: Context, Process, and Purpose», The American Statistician 2016;70(2):129-133, Wasserstein RL, Lazar NA.",
+   "bac_uu_tien": 5
   },
   {
    "ma": "SAMPL-2015",
@@ -854,7 +886,8 @@
    ],
    "dieu_khoan": [],
    "ngay_ra_soat": "2026-12-06",
-   "can_cu_ra_soat": "PubMed PMID 25441757: «Basic statistical reporting for articles published in biomedical journals: the \"Statistical Analyses and Methods in the Published Literature\" or the SAMPL Guidelines», Int J Nurs Stud 2015;52(1):5-9, Lang TA, Altman DG."
+   "can_cu_ra_soat": "PubMed PMID 25441757: «Basic statistical reporting for articles published in biomedical journals: the \"Statistical Analyses and Methods in the Published Literature\" or the SAMPL Guidelines», Int J Nurs Stud 2015;52(1):5-9, Lang TA, Altman DG.",
+   "bac_uu_tien": 4
   },
   {
    "ma": "SPIN-BOUTRON",
@@ -874,7 +907,8 @@
    ],
    "dieu_khoan": [],
    "ngay_ra_soat": "2026-12-06",
-   "can_cu_ra_soat": "PubMed PMID 29531025: «Misrepresentation and distortion of research in biomedical literature», Proc Natl Acad Sci U S A 2018;115(11):2613-2619, Boutron I, Ravaud P."
+   "can_cu_ra_soat": "PubMed PMID 29531025: «Misrepresentation and distortion of research in biomedical literature», Proc Natl Acad Sci U S A 2018;115(11):2613-2619, Boutron I, Ravaud P.",
+   "bac_uu_tien": 5
   },
   {
    "ma": "CREDIT-NISO",
@@ -894,7 +928,8 @@
    ],
    "dieu_khoan": [],
    "ngay_ra_soat": "2026-12-06",
-   "can_cu_ra_soat": "Tải được 06/12/2026 (HTTP 200): trang «CRediT – Contributor Role Taxonomy» của NISO (credit.niso.org)."
+   "can_cu_ra_soat": "Tải được 06/12/2026 (HTTP 200): trang «CRediT – Contributor Role Taxonomy» của NISO (credit.niso.org).",
+   "bac_uu_tien": 5
   },
   {
    "ma": "FAIR-2016",
@@ -915,7 +950,8 @@
    ],
    "dieu_khoan": [],
    "ngay_ra_soat": "2026-12-06",
-   "can_cu_ra_soat": "PubMed PMID 26978244: «The FAIR Guiding Principles for scientific data management and stewardship», Sci Data 2016;3:160018, Wilkinson MD và cs."
+   "can_cu_ra_soat": "PubMed PMID 26978244: «The FAIR Guiding Principles for scientific data management and stewardship», Sci Data 2016;3:160018, Wilkinson MD và cs.",
+   "bac_uu_tien": 5
   },
   {
    "ma": "ALCOA-PLUS-EMA-2023",
@@ -935,7 +971,8 @@
    ],
    "dieu_khoan": [],
    "ngay_ra_soat": "2026-12-07",
-   "can_cu_ra_soat": "PDF chính thức của EMA (HTTP 200, đọc 07/12/2026) trang 1: «9 March 2023 EMA/INS/GCP/112288/2023» và «Final version adopted by the GCP IWG 7 March 2023»; mục 4.5 «ALCOA++ principles» liệt kê 10 thuộc tính: Attributable, Legible, Contemporaneous, Original, Accurate, Complete, Consistent, Enduring, Available when needed, Traceable."
+   "can_cu_ra_soat": "PDF chính thức của EMA (HTTP 200, đọc 07/12/2026) trang 1: «9 March 2023 EMA/INS/GCP/112288/2023» và «Final version adopted by the GCP IWG 7 March 2023»; mục 4.5 «ALCOA++ principles» liệt kê 10 thuộc tính: Attributable, Legible, Contemporaneous, Original, Accurate, Complete, Consistent, Enduring, Available when needed, Traceable.",
+   "bac_uu_tien": 3
   },
   {
    "ma": "GRADE-2008",
@@ -959,7 +996,8 @@
    "khop_thi_hanh": "GRADE",
    "pmid": [
     "18436948"
-   ]
+   ],
+   "bac_uu_tien": 5
   },
   {
    "ma": "JBI-MES-2024-PCC",
@@ -979,7 +1017,8 @@
    ],
    "dieu_khoan": [],
    "ngay_ra_soat": "2026-12-08",
-   "can_cu_ra_soat": "Crossref DOI 10.46658/JBIMES-24-01: «JBI Manual for Evidence Synthesis», JBI 2024, chủ biên Aromataris E, Lockwood C, Porritt K, Pilla B, Jordan Z, ISBN 9780648848820; chương 10 «Scoping reviews» DOI 10.46658/JBIMES-24-09 (Peters MDJ và cs.). Đã đọc §10.2.3 «Defining and aligning the objective/s and question/s» trên wiki chính thức jbi-global-wiki.refined.site (trang 355862687): «JBI suggests utilising the PCC (population, concept and context) approach»."
+   "can_cu_ra_soat": "Crossref DOI 10.46658/JBIMES-24-01: «JBI Manual for Evidence Synthesis», JBI 2024, chủ biên Aromataris E, Lockwood C, Porritt K, Pilla B, Jordan Z, ISBN 9780648848820; chương 10 «Scoping reviews» DOI 10.46658/JBIMES-24-09 (Peters MDJ và cs.). Đã đọc §10.2.3 «Defining and aligning the objective/s and question/s» trên wiki chính thức jbi-global-wiki.refined.site (trang 355862687): «JBI suggests utilising the PCC (population, concept and context) approach».",
+   "bac_uu_tien": 5
   },
   {
    "ma": "SPIDER-2012",
@@ -999,7 +1038,8 @@
    ],
    "dieu_khoan": [],
    "ngay_ra_soat": "2026-12-08",
-   "can_cu_ra_soat": "PubMed PMID 22829486 (metadata «resolved», chưa bị rút — check_citations 08/12/2026): «Beyond PICO: the SPIDER tool for qualitative evidence synthesis», Qual Health Res 2012;22(10):1435-43, Cooke A, Smith D, Booth A."
+   "can_cu_ra_soat": "PubMed PMID 22829486 (metadata «resolved», chưa bị rút — check_citations 08/12/2026): «Beyond PICO: the SPIDER tool for qualitative evidence synthesis», Qual Health Res 2012;22(10):1435-43, Cooke A, Smith D, Booth A.",
+   "bac_uu_tien": 5
   },
   {
    "ma": "COMET-HANDBOOK-1.0",
@@ -1019,7 +1059,8 @@
    ],
    "dieu_khoan": [],
    "ngay_ra_soat": "2026-12-08",
-   "can_cu_ra_soat": "PubMed PMID 28681707 (metadata «resolved», chưa bị rút — check_citations 08/12/2026): «The COMET Handbook: version 1.0», Trials 2017;18(Suppl 3):280, Williamson PR, Altman DG, Bagley H và cs."
+   "can_cu_ra_soat": "PubMed PMID 28681707 (metadata «resolved», chưa bị rút — check_citations 08/12/2026): «The COMET Handbook: version 1.0», Trials 2017;18(Suppl 3):280, Williamson PR, Altman DG, Bagley H và cs.",
+   "bac_uu_tien": 5
   },
   {
    "ma": "ROBINSON-GAP-2011",
@@ -1039,7 +1080,8 @@
    ],
    "dieu_khoan": [],
    "ngay_ra_soat": "2026-12-08",
-   "can_cu_ra_soat": "PubMed PMID 21937195 (metadata «resolved», chưa bị rút — check_citations 08/12/2026): «Development of a framework to identify research gaps from systematic reviews», J Clin Epidemiol 2011;64(12):1325-30, Robinson KA, Saldanha IJ, McKoy NA."
+   "can_cu_ra_soat": "PubMed PMID 21937195 (metadata «resolved», chưa bị rút — check_citations 08/12/2026): «Development of a framework to identify research gaps from systematic reviews», J Clin Epidemiol 2011;64(12):1325-30, Robinson KA, Saldanha IJ, McKoy NA.",
+   "bac_uu_tien": 5
   },
   {
    "ma": "LUND-EBR-2016",
@@ -1059,7 +1101,8 @@
    ],
    "dieu_khoan": [],
    "ngay_ra_soat": "2026-12-08",
-   "can_cu_ra_soat": "PubMed PMID 27797786 (metadata «resolved», chưa bị rút — check_citations 08/12/2026): «Towards evidence based research», BMJ 2016;355:i5440, Lund H, Brunnhuber K, Juhl C, Robinson K, Leenaars M và cs."
+   "can_cu_ra_soat": "PubMed PMID 27797786 (metadata «resolved», chưa bị rút — check_citations 08/12/2026): «Towards evidence based research», BMJ 2016;355:i5440, Lund H, Brunnhuber K, Juhl C, Robinson K, Leenaars M và cs.",
+   "bac_uu_tien": 5
   },
   {
    "ma": "RECORD-2015",
@@ -1084,7 +1127,8 @@
    "dieu_khoan": [],
    "ngay_ra_soat": "2026-12-10",
    "can_cu_ra_soat": "PubMed PMID 26440803 (siêu dữ liệu đọc 10/12/2026): PLoS Med 2015, Benchimol EI và cs., DOI 10.1371/journal.pmed.1001885 — khớp tên và phiên bản chuẩn mà mã thi hành («RECORD 2015»).",
-   "khop_thi_hanh": "RECORD(?: 2015)?"
+   "khop_thi_hanh": "RECORD(?: 2015)?",
+   "bac_uu_tien": 4
   },
   {
    "ma": "CONSORT-ROUTINE-2021",
@@ -1109,7 +1153,8 @@
    "dieu_khoan": [],
    "ngay_ra_soat": "2026-12-10",
    "can_cu_ra_soat": "PubMed PMID 33926904 (siêu dữ liệu đọc 10/12/2026): BMJ 2021, Kwakkenbos L và cs., DOI 10.1136/bmj.n857 — khớp tên và phiên bản chuẩn mà mã thi hành («CONSORT-ROUTINE 2021»).",
-   "khop_thi_hanh": "CONSORT-ROUTINE(?: 2021)?"
+   "khop_thi_hanh": "CONSORT-ROUTINE(?: 2021)?",
+   "bac_uu_tien": 4
   },
   {
    "ma": "CROSS-2021",
@@ -1134,7 +1179,8 @@
    "dieu_khoan": [],
    "ngay_ra_soat": "2026-12-10",
    "can_cu_ra_soat": "PubMed PMID 33886027 (siêu dữ liệu đọc 10/12/2026): J Gen Intern Med 2021, Sharma A và cs., DOI 10.1007/s11606-021-06737-1 — khớp tên và phiên bản chuẩn mà mã thi hành («CROSS 2021»).",
-   "khop_thi_hanh": "CROSS(?: 2021)?"
+   "khop_thi_hanh": "CROSS(?: 2021)?",
+   "bac_uu_tien": 4
   },
   {
    "ma": "COSMIN-2021",
@@ -1159,7 +1205,8 @@
    "dieu_khoan": [],
    "ngay_ra_soat": "2026-12-10",
    "can_cu_ra_soat": "PubMed PMID 33818733 (siêu dữ liệu đọc 10/12/2026): Qual Life Res 2021, Gagnier JJ và cs., DOI 10.1007/s11136-021-02822-4 — khớp tên và phiên bản chuẩn mà mã thi hành («COSMIN 2021»).",
-   "khop_thi_hanh": "COSMIN 2021"
+   "khop_thi_hanh": "COSMIN 2021",
+   "bac_uu_tien": 4
   },
   {
    "ma": "COREQ-2007",
@@ -1184,7 +1231,8 @@
    "dieu_khoan": [],
    "ngay_ra_soat": "2026-12-10",
    "can_cu_ra_soat": "PubMed PMID 17872937 (siêu dữ liệu đọc 10/12/2026): Int J Qual Health Care 2007, Tong A và cs., DOI 10.1093/intqhc/mzm042 — khớp tên và phiên bản chuẩn mà mã thi hành («COREQ 2007»).",
-   "khop_thi_hanh": "COREQ(?: 2007)?"
+   "khop_thi_hanh": "COREQ(?: 2007)?",
+   "bac_uu_tien": 4
   },
   {
    "ma": "SRQR-2014",
@@ -1209,7 +1257,8 @@
    "dieu_khoan": [],
    "ngay_ra_soat": "2026-12-10",
    "can_cu_ra_soat": "PubMed PMID 24979285 (siêu dữ liệu đọc 10/12/2026): Acad Med 2014, O'Brien BC và cs., DOI 10.1097/ACM.0000000000000388 — khớp tên và phiên bản chuẩn mà mã thi hành («SRQR 2014»).",
-   "khop_thi_hanh": "SRQR(?: 2014)?"
+   "khop_thi_hanh": "SRQR(?: 2014)?",
+   "bac_uu_tien": 4
   },
   {
    "ma": "SQUIRE-2.0",
@@ -1234,7 +1283,8 @@
    "dieu_khoan": [],
    "ngay_ra_soat": "2026-12-10",
    "can_cu_ra_soat": "PubMed PMID 26369893 (siêu dữ liệu đọc 10/12/2026): BMJ Qual Saf 2016, Ogrinc G và cs., DOI 10.1136/bmjqs-2015-004411 — khớp tên và phiên bản chuẩn mà mã thi hành («SQUIRE 2.0»).",
-   "khop_thi_hanh": "SQUIRE(?: 2\\.0)?"
+   "khop_thi_hanh": "SQUIRE(?: 2\\.0)?",
+   "bac_uu_tien": 4
   },
   {
    "ma": "CHEERS-2022",
@@ -1259,7 +1309,8 @@
    "dieu_khoan": [],
    "ngay_ra_soat": "2026-12-10",
    "can_cu_ra_soat": "PubMed PMID 35017145 (siêu dữ liệu đọc 10/12/2026): BMJ 2022, Husereau D và cs., DOI 10.1136/bmj-2021-067975 — khớp tên và phiên bản chuẩn mà mã thi hành («CHEERS 2022»).",
-   "khop_thi_hanh": "CHEERS(?: 2022)?"
+   "khop_thi_hanh": "CHEERS(?: 2022)?",
+   "bac_uu_tien": 4
   },
   {
    "ma": "TREND-2004",
@@ -1284,7 +1335,8 @@
    "dieu_khoan": [],
    "ngay_ra_soat": "2026-12-10",
    "can_cu_ra_soat": "PubMed PMID 14998794 (siêu dữ liệu đọc 10/12/2026): Am J Public Health 2004, Des Jarlais DC và cs., DOI 10.2105/ajph.94.3.361 — khớp tên và phiên bản chuẩn mà mã thi hành («TREND 2004»).",
-   "khop_thi_hanh": "TREND(?: 2004)?"
+   "khop_thi_hanh": "TREND(?: 2004)?",
+   "bac_uu_tien": 4
   },
   {
    "ma": "CARE-2013",
@@ -1309,7 +1361,8 @@
    "dieu_khoan": [],
    "ngay_ra_soat": "2026-12-10",
    "can_cu_ra_soat": "PubMed PMID 24228906 (siêu dữ liệu đọc 10/12/2026): J Med Case Rep 2013, Gagnier JJ và cs., DOI 10.1186/1752-1947-7-223 — khớp tên và phiên bản chuẩn mà mã thi hành («CARE 2013»).",
-   "khop_thi_hanh": "CARE(?: 2013)?"
+   "khop_thi_hanh": "CARE(?: 2013)?",
+   "bac_uu_tien": 4
   },
   {
    "ma": "CONSORT-CLUSTER-2012",
@@ -1334,7 +1387,8 @@
    "dieu_khoan": [],
    "ngay_ra_soat": "2026-12-10",
    "can_cu_ra_soat": "PubMed PMID 22951546 (siêu dữ liệu đọc 10/12/2026): BMJ 2012, Campbell MK và cs., DOI 10.1136/bmj.e5661 — khớp tên và phiên bản chuẩn mà mã thi hành («CONSORT Cluster 2012»).",
-   "khop_thi_hanh": "CONSORT Cluster 2012"
+   "khop_thi_hanh": "CONSORT Cluster 2012",
+   "bac_uu_tien": 4
   },
   {
    "ma": "CONSORT-NI-2012",
@@ -1359,7 +1413,8 @@
    "dieu_khoan": [],
    "ngay_ra_soat": "2026-12-10",
    "can_cu_ra_soat": "PubMed PMID 23268518 (siêu dữ liệu đọc 10/12/2026): JAMA 2012, Piaggio G và cs., DOI 10.1001/jama.2012.87802 — khớp tên và phiên bản chuẩn mà mã thi hành («CONSORT NI 2012»).",
-   "khop_thi_hanh": "CONSORT NI 2012"
+   "khop_thi_hanh": "CONSORT NI 2012",
+   "bac_uu_tien": 4
   },
   {
    "ma": "STARD-AI-2025",
@@ -1385,7 +1440,8 @@
    "dieu_khoan": [],
    "ngay_ra_soat": "2026-12-10",
    "can_cu_ra_soat": "PubMed PMID 40954311, 42443516 (siêu dữ liệu đọc 10/12/2026): Nat Med 2025, Sounderajah V; Author Correction Nat Med 2026 PMID 42443516 và cs., DOI 10.1038/s41591-025-03953-8 — khớp tên và phiên bản chuẩn mà mã thi hành («STARD-AI 2025»).",
-   "khop_thi_hanh": "STARD-AI(?: 2025)?"
+   "khop_thi_hanh": "STARD-AI(?: 2025)?",
+   "bac_uu_tien": 4
   },
   {
    "ma": "SPIRIT-AI-2020",
@@ -1410,7 +1466,8 @@
    "dieu_khoan": [],
    "ngay_ra_soat": "2026-12-10",
    "can_cu_ra_soat": "PubMed PMID 32908284, 32907797 (siêu dữ liệu đọc 10/12/2026): Nat Med 2020, Cruz Rivera S; cùng bản BMJ 2020;370:m3210 PMID 32907797 và cs., DOI 10.1038/s41591-020-1037-7 — khớp tên và phiên bản chuẩn mà mã thi hành («SPIRIT-AI 2020»).",
-   "khop_thi_hanh": "SPIRIT-AI(?: 2020)?"
+   "khop_thi_hanh": "SPIRIT-AI(?: 2020)?",
+   "bac_uu_tien": 4
   },
   {
    "ma": "CONSORT-AI-2020",
@@ -1435,7 +1492,8 @@
    "dieu_khoan": [],
    "ngay_ra_soat": "2026-12-10",
    "can_cu_ra_soat": "PubMed PMID 32908283, 32909959 (siêu dữ liệu đọc 10/12/2026): Nat Med 2020, Liu X; cùng bản BMJ 2020;370:m3164 PMID 32909959 và cs., DOI 10.1038/s41591-020-1034-x — khớp tên và phiên bản chuẩn mà mã thi hành («CONSORT-AI 2020»).",
-   "khop_thi_hanh": "CONSORT-AI(?: 2020)?"
+   "khop_thi_hanh": "CONSORT-AI(?: 2020)?",
+   "bac_uu_tien": 4
   },
   {
    "ma": "TRIPOD-LLM-2025",
@@ -1460,7 +1518,8 @@
    "dieu_khoan": [],
    "ngay_ra_soat": "2026-12-10",
    "can_cu_ra_soat": "PubMed PMID 39779929 (siêu dữ liệu đọc 10/12/2026): Nat Med 2025, Gallifant J và cs., DOI 10.1038/s41591-024-03425-5 — khớp tên và phiên bản chuẩn mà mã thi hành («TRIPOD-LLM 2025»).",
-   "khop_thi_hanh": "TRIPOD-LLM(?: 2025)?"
+   "khop_thi_hanh": "TRIPOD-LLM(?: 2025)?",
+   "bac_uu_tien": 4
   },
   {
    "ma": "STROBE-EQUITY-2025",
@@ -1486,7 +1545,8 @@
    "dieu_khoan": [],
    "ngay_ra_soat": "2026-12-10",
    "can_cu_ra_soat": "PubMed PMID 40903054, 40899932 (siêu dữ liệu đọc 10/12/2026): BMJ 2025, Dewidar O; cùng bản JAMA Netw Open 2025 PMID 40899932 và cs., DOI 10.1136/bmj-2024-083882 — khớp tên và phiên bản chuẩn mà mã thi hành («STROBE-Equity 2025»).",
-   "khop_thi_hanh": "STROBE-Equity(?: 2025)?"
+   "khop_thi_hanh": "STROBE-Equity(?: 2025)?",
+   "bac_uu_tien": 4
   },
   {
    "ma": "SANRA-2019",
@@ -1510,7 +1570,8 @@
    "dieu_khoan": [],
    "ngay_ra_soat": "2026-12-10",
    "can_cu_ra_soat": "PubMed PMID 30962953 (siêu dữ liệu đọc 10/12/2026): Res Integr Peer Rev 2019, Baethge C và cs., DOI 10.1186/s41073-019-0064-8 — khớp tên và phiên bản chuẩn mà mã thi hành («SANRA 2019»).",
-   "khop_thi_hanh": "SANRA(?: 2019)?"
+   "khop_thi_hanh": "SANRA(?: 2019)?",
+   "bac_uu_tien": 5
   },
   {
    "ma": "PRISMA-S-2021",
@@ -1533,7 +1594,8 @@
    ],
    "dieu_khoan": [],
    "ngay_ra_soat": "2026-12-10",
-   "can_cu_ra_soat": "PubMed PMID 34285662 (siêu dữ liệu đọc 10/12/2026): J Med Libr Assoc 2021, Rethlefsen ML và cs., DOI 10.5195/jmla.2021.962 — khớp tên và phiên bản chuẩn mà mã thi hành («Rethlefsen ML et al. J Med Libr Assoc 2021»)."
+   "can_cu_ra_soat": "PubMed PMID 34285662 (siêu dữ liệu đọc 10/12/2026): J Med Libr Assoc 2021, Rethlefsen ML và cs., DOI 10.5195/jmla.2021.962 — khớp tên và phiên bản chuẩn mà mã thi hành («Rethlefsen ML et al. J Med Libr Assoc 2021»).",
+   "bac_uu_tien": 4
   },
   {
    "ma": "CONSORT-SW-2018",
@@ -1558,7 +1620,8 @@
    "dieu_khoan": [],
    "ngay_ra_soat": "2026-12-10",
    "can_cu_ra_soat": "PubMed PMID 30413417 (siêu dữ liệu đọc 10/12/2026): BMJ 2018, Hemming K và cs., DOI 10.1136/bmj.k1614 — khớp tên và phiên bản chuẩn mà mã thi hành («CONSORT-SW 2018»).",
-   "khop_thi_hanh": "CONSORT[-_]SW(?: 2018)?"
+   "khop_thi_hanh": "CONSORT[-_]SW(?: 2018)?",
+   "bac_uu_tien": 4
   },
   {
    "ma": "PRIOR-2022",
@@ -1583,7 +1646,8 @@
    "dieu_khoan": [],
    "ngay_ra_soat": "2026-12-10",
    "can_cu_ra_soat": "PubMed PMID 35944924 (siêu dữ liệu đọc 10/12/2026): BMJ 2022, Gates M và cs., DOI 10.1136/bmj-2022-070849 — khớp tên và phiên bản chuẩn mà mã thi hành («PRIOR 2022»).",
-   "khop_thi_hanh": "PRIOR(?: 2022)?"
+   "khop_thi_hanh": "PRIOR(?: 2022)?",
+   "bac_uu_tien": 4
   },
   {
    "ma": "CONSORT-CROSSOVER-2019",
@@ -1608,7 +1672,8 @@
    "dieu_khoan": [],
    "ngay_ra_soat": "2026-12-10",
    "can_cu_ra_soat": "PubMed PMID 31366597 (siêu dữ liệu đọc 10/12/2026): BMJ 2019, Dwan K và cs., DOI 10.1136/bmj.l4378 — khớp tên và phiên bản chuẩn mà mã thi hành («CONSORT crossover 2019»).",
-   "khop_thi_hanh": "CONSORT(?: crossover 2019|_CROSSOVER)"
+   "khop_thi_hanh": "CONSORT(?: crossover 2019|_CROSSOVER)",
+   "bac_uu_tien": 4
   },
   {
    "ma": "STROBE-MR-2021",
@@ -1634,7 +1699,8 @@
    "dieu_khoan": [],
    "ngay_ra_soat": "2026-12-10",
    "can_cu_ra_soat": "PubMed PMID 34698778, 34702754 (siêu dữ liệu đọc 10/12/2026): JAMA 2021, Skrivankova VW; E&E BMJ 2021 PMID 34702754 và cs., DOI 10.1001/jama.2021.18236 — khớp tên và phiên bản chuẩn mà mã thi hành («STROBE-MR 2021»).",
-   "khop_thi_hanh": "STROBE-MR(?: 2021)?"
+   "khop_thi_hanh": "STROBE-MR(?: 2021)?",
+   "bac_uu_tien": 4
   },
   {
    "ma": "GRRAS-2011",
@@ -1659,7 +1725,8 @@
    "dieu_khoan": [],
    "ngay_ra_soat": "2026-12-10",
    "can_cu_ra_soat": "PubMed PMID 21130355 (siêu dữ liệu đọc 10/12/2026): J Clin Epidemiol 2011, Kottner J và cs., DOI 10.1016/j.jclinepi.2010.03.002 — khớp tên và phiên bản chuẩn mà mã thi hành («GRRAS 2011»).",
-   "khop_thi_hanh": "GRRAS(?: 2011)?"
+   "khop_thi_hanh": "GRRAS(?: 2011)?",
+   "bac_uu_tien": 4
   },
   {
    "ma": "CENT-2015",
@@ -1684,7 +1751,8 @@
    "dieu_khoan": [],
    "ngay_ra_soat": "2026-12-10",
    "can_cu_ra_soat": "PubMed PMID 25976398 (siêu dữ liệu đọc 10/12/2026): BMJ 2015, Vohra S và cs., DOI 10.1136/bmj.h1738 — khớp tên và phiên bản chuẩn mà mã thi hành («CENT 2015»).",
-   "khop_thi_hanh": "CENT(?: 2015)?"
+   "khop_thi_hanh": "CENT(?: 2015)?",
+   "bac_uu_tien": 4
   },
   {
    "ma": "SPENT-2019",
@@ -1708,7 +1776,8 @@
    "dieu_khoan": [],
    "ngay_ra_soat": "2026-12-10",
    "can_cu_ra_soat": "PubMed PMID 32107202 (siêu dữ liệu đọc 10/12/2026): BMJ 2020, Porcino AJ và cs., DOI 10.1136/bmj.m122 — khớp tên và phiên bản chuẩn mà mã thi hành («SPENT 2019 (đề cương N-of-1)»).",
-   "khop_thi_hanh": "SPENT 2019(?: \\(đề cương N-of-1\\))?"
+   "khop_thi_hanh": "SPENT 2019(?: \\(đề cương N-of-1\\))?",
+   "bac_uu_tien": 4
   },
   {
    "ma": "PRISMA-SCR-2018",
@@ -1733,7 +1802,8 @@
    "dieu_khoan": [],
    "ngay_ra_soat": "2026-12-10",
    "can_cu_ra_soat": "PubMed PMID 30178033 (siêu dữ liệu đọc 10/12/2026): Ann Intern Med 2018, Tricco AC và cs., DOI 10.7326/M18-0850 — khớp tên và phiên bản chuẩn mà mã thi hành («PRISMA-ScR 2018»).",
-   "khop_thi_hanh": "PRISMA-ScR(?: 2018)?"
+   "khop_thi_hanh": "PRISMA-ScR(?: 2018)?",
+   "bac_uu_tien": 4
   },
   {
    "ma": "PRISMA-NMA-2015",
@@ -1758,7 +1828,8 @@
    "dieu_khoan": [],
    "ngay_ra_soat": "2026-12-10",
    "can_cu_ra_soat": "PubMed PMID 26030634 (siêu dữ liệu đọc 10/12/2026): Ann Intern Med 2015, Hutton B và cs., DOI 10.7326/M14-2385 — khớp tên và phiên bản chuẩn mà mã thi hành («PRISMA-NMA 2015»).",
-   "khop_thi_hanh": "PRISMA-NMA(?: 2015)?"
+   "khop_thi_hanh": "PRISMA-NMA(?: 2015)?",
+   "bac_uu_tien": 4
   },
   {
    "ma": "PRISMA-P-2015",
@@ -1782,7 +1853,8 @@
    "dieu_khoan": [],
    "ngay_ra_soat": "2026-12-10",
    "can_cu_ra_soat": "PubMed PMID 25554246 (siêu dữ liệu đọc 10/12/2026): Syst Rev 2015, Moher D và cs., DOI 10.1186/2046-4053-4-1 — khớp tên và phiên bản chuẩn mà mã thi hành («PRISMA-P 2015»).",
-   "khop_thi_hanh": "PRISMA-P(?: 2015)?"
+   "khop_thi_hanh": "PRISMA-P(?: 2015)?",
+   "bac_uu_tien": 4
   },
   {
    "ma": "JBI-UMBRELLA-2015",
@@ -1807,7 +1879,8 @@
    "dieu_khoan": [],
    "ngay_ra_soat": "2026-12-10",
    "can_cu_ra_soat": "PubMed PMID 26360830 (siêu dữ liệu đọc 10/12/2026): Int J Evid Based Healthc 2015, Aromataris E và cs., DOI 10.1097/XEB.0000000000000055 — khớp tên và phiên bản chuẩn mà mã thi hành («JBI 2015 (phương pháp tổng quan ô)»).",
-   "khop_thi_hanh": "JBI 2015 \\(phương pháp tổng quan ô\\)"
+   "khop_thi_hanh": "JBI 2015 \\(phương pháp tổng quan ô\\)",
+   "bac_uu_tien": 5
   },
   {
    "ma": "JBI-SCOPING-2020",
@@ -1832,7 +1905,8 @@
    "dieu_khoan": [],
    "ngay_ra_soat": "2026-12-10",
    "can_cu_ra_soat": "PubMed PMID 33038124 (siêu dữ liệu đọc 10/12/2026): JBI Evid Synth 2020, Peters MDJ và cs., DOI 10.11124/JBIES-20-00167 — khớp tên và phiên bản chuẩn mà mã thi hành («JBI 2020 (phương pháp tổng quan phạm vi)»).",
-   "khop_thi_hanh": "JBI 2020 \\(phương pháp tổng quan phạm vi\\)"
+   "khop_thi_hanh": "JBI 2020 \\(phương pháp tổng quan phạm vi\\)",
+   "bac_uu_tien": 5
   },
   {
    "ma": "HARPER-2023",
@@ -1856,7 +1930,8 @@
    "dieu_khoan": [],
    "ngay_ra_soat": "2026-12-10",
    "can_cu_ra_soat": "PubMed PMID 36215113 (siêu dữ liệu đọc 10/12/2026): Pharmacoepidemiol Drug Saf 2023, Wang SV và cs., DOI 10.1002/pds.5507 — khớp tên và phiên bản chuẩn mà mã thi hành («HARPER»).",
-   "khop_thi_hanh": "HARPER"
+   "khop_thi_hanh": "HARPER",
+   "bac_uu_tien": 4
   },
   {
    "ma": "CHERRIES-2004",
@@ -1880,7 +1955,8 @@
    "dieu_khoan": [],
    "ngay_ra_soat": "2026-12-10",
    "can_cu_ra_soat": "PubMed PMID 15471760 (siêu dữ liệu đọc 10/12/2026): J Med Internet Res 2004, Eysenbach G và cs., DOI 10.2196/jmir.6.3.e34 — khớp tên và phiên bản chuẩn mà mã thi hành («CHERRIES»).",
-   "khop_thi_hanh": "CHERRIES(?: 2004)?"
+   "khop_thi_hanh": "CHERRIES(?: 2004)?",
+   "bac_uu_tien": 4
   },
   {
    "ma": "STREGA-2009",
@@ -1904,7 +1980,8 @@
    "dieu_khoan": [],
    "ngay_ra_soat": "2026-12-10",
    "can_cu_ra_soat": "PubMed PMID 19189221 (siêu dữ liệu đọc 10/12/2026): Eur J Epidemiol 2009, Little J và cs., DOI 10.1007/s10654-008-9302-y — khớp tên và phiên bản chuẩn mà mã thi hành («STREGA»).",
-   "khop_thi_hanh": "STREGA(?: 2009)?"
+   "khop_thi_hanh": "STREGA(?: 2009)?",
+   "bac_uu_tien": 4
   },
   {
    "ma": "MOOSE-2000",
@@ -1928,7 +2005,8 @@
    "dieu_khoan": [],
    "ngay_ra_soat": "2026-12-10",
    "can_cu_ra_soat": "PubMed PMID 10789670 (siêu dữ liệu đọc 10/12/2026): JAMA 2000, Stroup DF và cs., DOI 10.1001/jama.283.15.2008 — khớp tên và phiên bản chuẩn mà mã thi hành («MOOSE»).",
-   "khop_thi_hanh": "MOOSE(?: 2000)?"
+   "khop_thi_hanh": "MOOSE(?: 2000)?",
+   "bac_uu_tien": 4
   },
   {
    "ma": "TIDIER-2014",
@@ -1952,7 +2030,8 @@
    "dieu_khoan": [],
    "ngay_ra_soat": "2026-12-10",
    "can_cu_ra_soat": "PubMed PMID 24609605 (siêu dữ liệu đọc 10/12/2026): BMJ 2014, Hoffmann TC và cs., DOI 10.1136/bmj.g1687 — khớp tên và phiên bản chuẩn mà mã thi hành («TIDieR cho mô tả can thiệp»).",
-   "khop_thi_hanh": "TIDieR(?: 2014)?"
+   "khop_thi_hanh": "TIDieR(?: 2014)?",
+   "bac_uu_tien": 4
   },
   {
    "ma": "ROB2-2019",
@@ -1976,7 +2055,8 @@
    "dieu_khoan": [],
    "ngay_ra_soat": "2026-12-10",
    "can_cu_ra_soat": "PubMed PMID 31462531 (siêu dữ liệu đọc 10/12/2026): BMJ 2019, Sterne JAC và cs., DOI 10.1136/bmj.l4898 — khớp tên và phiên bản chuẩn mà mã thi hành («RoB 2 (PMID 31462531)»).",
-   "khop_thi_hanh": "RoB 2"
+   "khop_thi_hanh": "RoB 2",
+   "bac_uu_tien": 5
   },
   {
    "ma": "ROBINS-I-2016",
@@ -2000,7 +2080,8 @@
    "dieu_khoan": [],
    "ngay_ra_soat": "2026-12-10",
    "can_cu_ra_soat": "PubMed PMID 27733354 (siêu dữ liệu đọc 10/12/2026): BMJ 2016, Sterne JA và cs., DOI 10.1136/bmj.i4919 — khớp tên và phiên bản chuẩn mà mã thi hành («ROBINS-I (PMID 27733354)»).",
-   "khop_thi_hanh": "ROBINS-I(?: V2)?"
+   "khop_thi_hanh": "ROBINS-I(?: V2)?",
+   "bac_uu_tien": 5
   },
   {
    "ma": "ROBINS-E-2024",
@@ -2024,7 +2105,8 @@
    "dieu_khoan": [],
    "ngay_ra_soat": "2026-12-10",
    "can_cu_ra_soat": "PubMed PMID 38555664 (siêu dữ liệu đọc 10/12/2026): Environ Int 2024, Higgins JPT và cs., DOI 10.1016/j.envint.2024.108602 — khớp tên và phiên bản chuẩn mà mã thi hành («ROBINS-E»).",
-   "khop_thi_hanh": "ROBINS-E"
+   "khop_thi_hanh": "ROBINS-E",
+   "bac_uu_tien": 5
   },
   {
    "ma": "AMSTAR2-2017",
@@ -2048,7 +2130,8 @@
    "dieu_khoan": [],
    "ngay_ra_soat": "2026-12-10",
    "can_cu_ra_soat": "PubMed PMID 28935701 (siêu dữ liệu đọc 10/12/2026): BMJ 2017, Shea BJ và cs., DOI 10.1136/bmj.j4008 — khớp tên và phiên bản chuẩn mà mã thi hành («AMSTAR 2 (PMID 28935701)»).",
-   "khop_thi_hanh": "AMSTAR[ -]?2"
+   "khop_thi_hanh": "AMSTAR[ -]?2",
+   "bac_uu_tien": 5
   },
   {
    "ma": "ROBIS-2016",
@@ -2072,7 +2155,8 @@
    "dieu_khoan": [],
    "ngay_ra_soat": "2026-12-10",
    "can_cu_ra_soat": "PubMed PMID 26092286 (siêu dữ liệu đọc 10/12/2026): J Clin Epidemiol 2016, Whiting P và cs., DOI 10.1016/j.jclinepi.2015.06.005 — khớp tên và phiên bản chuẩn mà mã thi hành («ROBIS cho từng tổng quan»).",
-   "khop_thi_hanh": "ROBIS"
+   "khop_thi_hanh": "ROBIS",
+   "bac_uu_tien": 5
   },
   {
    "ma": "QUADAS-3-2026",
@@ -2096,7 +2180,8 @@
    "dieu_khoan": [],
    "ngay_ra_soat": "2026-12-10",
    "can_cu_ra_soat": "PubMed PMID 41698208 (siêu dữ liệu đọc 10/12/2026): Ann Intern Med 2026, Whiting PF và cs., DOI 10.7326/ANNALS-25-02104 — khớp tên và phiên bản chuẩn mà mã thi hành («QUADAS-3 hiện hành»).",
-   "khop_thi_hanh": "QUADAS-3"
+   "khop_thi_hanh": "QUADAS-3",
+   "bac_uu_tien": 5
   },
   {
    "ma": "QUADAS-2-2011",
@@ -2120,7 +2205,8 @@
    "dieu_khoan": [],
    "ngay_ra_soat": "2026-12-10",
    "can_cu_ra_soat": "PubMed PMID 22007046 (siêu dữ liệu đọc 10/12/2026): Ann Intern Med 2011, Whiting PF và cs., DOI 10.7326/0003-4819-155-8-201110180-00009 — khớp tên và phiên bản chuẩn mà mã thi hành («QUADAS-2/QUADAS-C»).",
-   "khop_thi_hanh": "QUADAS-2"
+   "khop_thi_hanh": "QUADAS-2",
+   "bac_uu_tien": 5
   },
   {
    "ma": "QUADAS-C-2021",
@@ -2144,7 +2230,8 @@
    "dieu_khoan": [],
    "ngay_ra_soat": "2026-12-10",
    "can_cu_ra_soat": "PubMed PMID 34698503 (siêu dữ liệu đọc 10/12/2026): Ann Intern Med 2021, Yang B và cs., DOI 10.7326/M21-2234 — khớp tên và phiên bản chuẩn mà mã thi hành («QUADAS-2/QUADAS-C»).",
-   "khop_thi_hanh": "QUADAS-C"
+   "khop_thi_hanh": "QUADAS-C",
+   "bac_uu_tien": 5
   },
   {
    "ma": "PROBAST-AI-2025",
@@ -2168,7 +2255,8 @@
    "dieu_khoan": [],
    "ngay_ra_soat": "2026-12-10",
    "can_cu_ra_soat": "PubMed PMID 40127903 (siêu dữ liệu đọc 10/12/2026): BMJ 2025, Moons KGM và cs., DOI 10.1136/bmj-2024-082505 — khớp tên và phiên bản chuẩn mà mã thi hành («PROBAST+AI»).",
-   "khop_thi_hanh": "PROBAST\\+AI"
+   "khop_thi_hanh": "PROBAST\\+AI",
+   "bac_uu_tien": 5
   },
   {
    "ma": "CINEMA-2020",
@@ -2192,7 +2280,8 @@
    "dieu_khoan": [],
    "ngay_ra_soat": "2026-12-10",
    "can_cu_ra_soat": "PubMed PMID 32243458 (siêu dữ liệu đọc 10/12/2026): PLoS Med 2020, Nikolakopoulou A và cs., DOI 10.1371/journal.pmed.1003082 — khớp tên và phiên bản chuẩn mà mã thi hành («CINeMA (PMID 32243458)»).",
-   "khop_thi_hanh": "CINeMA"
+   "khop_thi_hanh": "CINeMA",
+   "bac_uu_tien": 5
   },
   {
    "ma": "JBI-CASE-SERIES-2020",
@@ -2216,7 +2305,8 @@
    "dieu_khoan": [],
    "ngay_ra_soat": "2026-12-10",
    "can_cu_ra_soat": "PubMed PMID 33038125 (siêu dữ liệu đọc 10/12/2026): JBI Evid Synth 2020, Munn Z và cs., DOI 10.11124/JBISRIR-D-19-00099 — khớp tên và phiên bản chuẩn mà mã thi hành («Bảng kiểm JBI cho chuỗi ca (PMID 33038125)»).",
-   "khop_thi_hanh": "JBI"
+   "khop_thi_hanh": "JBI",
+   "bac_uu_tien": 5
   },
   {
    "ma": "COSMIN-ROB-2020",
@@ -2240,7 +2330,8 @@
    "dieu_khoan": [],
    "ngay_ra_soat": "2026-12-10",
    "can_cu_ra_soat": "PubMed PMID 33267819 (siêu dữ liệu đọc 10/12/2026): BMC Med Res Methodol 2020, Mokkink LB và cs., DOI 10.1186/s12874-020-01179-5 — khớp tên và phiên bản chuẩn mà mã thi hành («COSMIN Risk of Bias cho nghiên cứu độ tin cậy»).",
-   "khop_thi_hanh": "COSMIN Risk of Bias"
+   "khop_thi_hanh": "COSMIN Risk of Bias",
+   "bac_uu_tien": 5
   },
   {
    "ma": "EPOC-ROB-2017",
@@ -2261,12 +2352,59 @@
    ],
    "dieu_khoan": [],
    "ngay_ra_soat": "2026-12-10",
-   "can_cu_ra_soat": "Đọc PDF chính thức trên epoc.cochrane.org ngày 10/12/2026: tiêu đề «Suggested risk of bias criteria for EPOC reviews», chân trang «Suggested Risk of bias 2017 08», trích dẫn đề nghị «EPOC Resources for review authors, 2017»; mục 2 «Risk of bias for interrupted time series studies» — bảy tiêu chí chuẩn. Trang tài nguyên ghi nhóm EPOC «no longer active», không ghi tài liệu bị thay thế."
+   "can_cu_ra_soat": "Đọc PDF chính thức trên epoc.cochrane.org ngày 10/12/2026: tiêu đề «Suggested risk of bias criteria for EPOC reviews», chân trang «Suggested Risk of bias 2017 08», trích dẫn đề nghị «EPOC Resources for review authors, 2017»; mục 2 «Risk of bias for interrupted time series studies» — bảy tiêu chí chuẩn. Trang tài nguyên ghi nhóm EPOC «no longer active», không ghi tài liệu bị thay thế.",
+   "bac_uu_tien": 5
   }
  ],
  "ngay_cap_nhat": null,
  "can_cu_noi_bo": {
   "mau": "^(?:Nguyên tắc tổng nghiên cứu|Lời duyệt của bác sĩ)",
   "ly_do": "Căn cứ nội bộ do bác sĩ ban hành (Nguyên tắc tổng nghiên cứu 30/11/2026; lời duyệt nguyên văn ở config/nguyen_tac_cong.json::duyet) — không phải chuẩn quốc tế nên không vào sổ; Q7 chỉ miễn đúng mẫu này."
+ },
+ "quy_tac_uu_tien": {
+  "bac": {
+   "1": "Pháp luật Việt Nam bắt buộc (luật, nghị định, thông tư)",
+   "2": "Chuẩn đạo đức, liêm chính và GCP quốc tế nền tảng",
+   "3": "Hướng dẫn kỹ thuật quốc tế về thống kê, dữ liệu điện tử, đăng ký và công bố",
+   "4": "Chuẩn đề cương và chuẩn báo cáo (thư viện EQUATOR và bản mở rộng)",
+   "5": "Khung phương pháp và công cụ thẩm định chứng cứ"
+  },
+  "quy_tac": [
+   {
+    "ma": "QT-1",
+    "noi_dung": "Hai chuẩn cùng chi phối một quyết định thì áp chuẩn bậc cao hơn (số bậc nhỏ hơn)."
+   },
+   {
+    "ma": "QT-2",
+    "noi_dung": "Ngoại lệ bảo vệ: nếu chuẩn bậc thấp hơn bảo vệ người tham gia hoặc dữ liệu chặt hơn thì áp mức chặt hơn; không chuẩn nào được dùng để hạ mức bảo vệ."
+   },
+   {
+    "ma": "QT-3",
+    "noi_dung": "Pháp luật Việt Nam là mức sàn bắt buộc; khi chuẩn quốc tế đòi cao hơn thì đáp ứng cả hai."
+   },
+   {
+    "ma": "QT-4",
+    "noi_dung": "Cùng bậc: phiên bản mới hơn còn hiệu lực thắng; bản mở rộng chuyên biệt đi kèm chuẩn gốc, không thay chuẩn gốc."
+   },
+   {
+    "ma": "QT-5",
+    "noi_dung": "Chuẩn chưa rà nguồn chính thức hoặc quá hạn rà soát (han_ra_soat_ngay) không được dùng để thắng xung đột cho tới khi rà lại."
+   },
+   {
+    "ma": "QT-6",
+    "noi_dung": "Xung đột không giải được bằng QT-1 tới QT-5 thì hệ không tự quyết: trình bác sĩ kèm gói 8 thành phần (TQ-11)."
+   },
+   {
+    "ma": "QT-7",
+    "noi_dung": "Quy định nội bộ của bệnh viện và Hội đồng đạo đức cơ sở áp như bậc 1 trong phạm vi đơn vị khi đã đưa vào sổ [CẦN XÁC NHẬN TẠI ĐƠN VỊ]."
+   }
+  ],
+  "duyet": {
+   "ngay": "2026-12-12",
+   "nguoi": "bac_si",
+   "hinh_thuc": "trả lời trong chat sau khi đọc gói GOI-QUYET-DINH-QUY-TAC-UU-TIEN-CHUAN_20261212.md",
+   "pham_vi": "5 bậc ưu tiên, 7 quy tắc QT-1…QT-7 và bậc của 92 chuẩn",
+   "loi_bac_si": "Duyệt cả ba"
+  }
  }
 }

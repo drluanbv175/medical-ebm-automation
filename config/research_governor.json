@@ -1,6 +1,6 @@
 {
  "schema": "ebm.research_governor/1",
- "cap_nhat": "03/12/2026",
+ "cap_nhat": "12/12/2026",
  "mo_ta": "HIẾN CHƯƠNG RESEARCH GOVERNOR — dieu-phoi-nghien-cuu là trung tâm điều phối G0–G10. Ba tầng truy nguyên: NGUYÊN TẮC (P, nguyên văn lời bác sĩ đã khoá — governor không tự đặt nguyên tắc) → YÊU CẦU (R, mỗi yêu cầu có phép đo) → CHỨC NĂNG (F, mỗi chức năng có công cụ thật). Kiểm: python3 tools/governor_nghien_cuu.py hien-chuong. Đường dẫn bắt đầu bằng ../ thuộc repo gốc EBM (vắng repo gốc ⇒ ⚪ chưa đo được, không bao giờ tính là đạt).",
  "vai": {
   "ten": "Research Governor",
@@ -479,6 +479,20 @@
     "tools/governor_nghien_cuu.py",
     "tests/test_yeu_cau_hoan_thien_20261207.py"
    ]
+  },
+  {
+   "ma": "R-30",
+   "noi_dung": "Vòng tự thi công việc 🤖 (YC-12; bác sĩ 12/12/2026 «Duyệt cả ba», lựa chọn A): mỗi lượt chọn TỐI ĐA MỘT việc hệ đo sống từ ba lớp hệ thống và sổ yêu cầu hoàn thiện; không bao giờ việc 👤 hay việc của một đề tài; việc chạm vùng cần bác sĩ duyệt (sổ cái, seal, study_meta, dữ liệu thật, nguyên tắc, hiến chương, cờ V7, khoá) hoặc CI đỏ 2 lần liên tiếp ⇒ chuyển 👤; trong 4 tuần thử nghiệm chỉ mở PR nháp, không tự gộp; mỗi lượt ghi phiếu việc và một dòng vết nối chuỗi băm. Lệnh chỉ chọn và rào — không sửa mã, không đẩy, không gộp.",
+   "tu_nguyen_tac": [
+    "P-02",
+    "P-05",
+    "P-09",
+    "P-12"
+   ],
+   "do_bang": [
+    "tools/governor_nghien_cuu.py",
+    "tests/test_governor_tu_thi_cong_20261212.py"
+   ]
   }
  ],
  "chuc_nang": [
@@ -738,6 +752,16 @@
     "tools/yeu_cau_hoan_thien.py",
     "tools/governor_nghien_cuu.py"
    ]
+  },
+  {
+   "ma": "F-23",
+   "ten": "Vòng tự thi công việc 🤖 của hệ (phiếu việc + rào + đếm CI đỏ)",
+   "dap_ung": [
+    "R-30"
+   ],
+   "cong_cu": [
+    "tools/governor_nghien_cuu.py"
+   ]
   }
  ],
  "tham_quyen": {
@@ -746,7 +770,8 @@
    "Mở CAPA, mở khoá có kiểm soát theo CAPA, sửa tại nguồn trong worktree, sinh lại khâu sau theo thứ tự.",
    "Giao việc cho điều phối cổng và agent chuyên trách; hỏi bác sĩ trước khi triệu tập hội đồng.",
    "Dựng gói ký, phiếu đề xuất và gói duyệt đủ bốn trụ.",
-   "Mở PR; gộp PR hệ thống khi CI xanh và không xung đột."
+   "Mở PR; gộp PR hệ thống khi CI xanh và không xung đột.",
+   "Tự thi công tối đa MỘT việc 🤖 của hệ mỗi lượt theo nhip.tu_thi_cong (bác sĩ duyệt 12/12/2026): nhánh riêng, test + đột biến, PR nháp trong 4 tuần thử nghiệm; việc chạm vùng cần duyệt hoặc CI đỏ 2 lần liên tiếp ⇒ chuyển 👤."
   ],
   "khong": [
    "Ký cổng hay chạy approve_gate trên đề tài thật.",
@@ -767,6 +792,26 @@
    "lenh": "python3 tools/governor_nghien_cuu.py luot --ghi",
    "trang_thai": "state/governor/luot-gan-nhat.json",
    "toi_da_ngay": 8
+  },
+  "tu_thi_cong": {
+   "lenh": "python3 tools/governor_nghien_cuu.py tu-thi-cong --ghi",
+   "sau": "luot_tuan",
+   "toi_da_moi_luot": 1,
+   "dung_khi_ci_do_lien_tiep": 2,
+   "thu_nghiem": {
+    "tu": "2026-12-12",
+    "den": "2027-01-09",
+    "che_do": "pr_nhap"
+   },
+   "trang_thai": "state/governor/tu-thi-cong-gan-nhat.json",
+   "lich": "tác vụ lịch trên máy bác sĩ do bác sĩ bật; lệnh chỉ ra phiếu việc, tác nhân thi công làm trong rào RAO_TU_THI_CONG",
+   "duyet": {
+    "ngay": "2026-12-12",
+    "nguoi": "bac_si",
+    "goi": "GOI-QUYET-DINH-VONG-TU-THI-CONG-GOVERNOR_20261212.md",
+    "lua_chon": "A — thử 4 tuần chỉ mở PR nháp, sau đó theo luật gộp hiện hành",
+    "loi_bac_si": "Duyệt cả ba"
+   }
   }
  }
 }

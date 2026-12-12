@@ -1,6 +1,6 @@
 {
  "schema": "ebm.yeu_cau_hoan_thien/1",
- "cap_nhat": "2026-12-11",
+ "cap_nhat": "2026-12-12",
  "mo_ta": "SỔ YÊU CẦU HOÀN THIỆN CỦA BÁC SĨ — mỗi yêu cầu bác sĩ từng giao cho hệ nghiên cứu, kèm lời nguyên văn và PHÉP ĐO máy. Trạng thái do tools/yeu_cau_hoan_thien.py TÍNH, không ai ghi tay «đạt». Governor đọc như một lớp hệ thống ⇒ hòm việc hiện mọi mục chưa đạt ở mọi phiên. Thêm/sửa phép đo: sửa sổ + test; KHÔNG nới phép đo để xanh (§0.11). Lời duyệt (khoá duyet.da_duyet / duyet.quyet_dinh) chỉ ghi từ lời bác sĩ nói trong chat, nguyên văn. Cần bác sĩ kiểm chứng.",
  "nguon": {
   "ngay": "2026-12-07",
@@ -291,14 +291,42 @@
      "loai": "json_duong",
      "tep": "config/research_governor.json",
      "duong": "nhip.tu_thi_cong"
+    },
+    {
+     "loai": "lenh_con_ast",
+     "tep": "tools/governor_nghien_cuu.py",
+     "lenh": [
+      "tu-thi-cong"
+     ]
+    },
+    {
+     "loai": "ham_ast",
+     "tep": "tools/governor_nghien_cuu.py",
+     "ham": [
+      "chon_viec_tu_thi_cong",
+      "tu_thi_cong",
+      "ghi_ket_qua_ci"
+     ]
+    },
+    {
+     "loai": "ton_tai",
+     "tep": [
+      "tests/test_governor_tu_thi_cong_20261212.py"
+     ]
     }
    ],
    "lenh": "python3 tools/governor_nghien_cuu.py hien-chuong",
    "viec": 9,
    "duyet": {
     "du_thao": "goc:audit/GOI-QUYET-DINH-VONG-TU-THI-CONG-GOVERNOR_*.md",
-    "tham_quyen": "TQ-11"
-   }
+    "tham_quyen": "TQ-11",
+    "da_duyet": {
+     "ngay": "2026-12-12",
+     "loi_bac_si": "Duyệt cả ba",
+     "pham_vi": "lựa chọn A — thử 4 tuần chỉ mở PR nháp, sau đó theo luật gộp hiện hành"
+    }
+   },
+   "gioi_han": "12/12/2026 (duyệt A): lệnh tu-thi-cong chỉ chọn việc và rào; sửa mã do tác nhân thi công theo lịch trên máy bác sĩ (bác sĩ bật). Thử nghiệm 12/12/2026–09/01/2027 chỉ mở PR nháp, không tự gộp."
   },
   {
    "ma": "YC-13",
@@ -352,7 +380,12 @@
    "viec": 7,
    "duyet": {
     "du_thao": "goc:audit/GOI-QUYET-DINH-KHUNG-NGUYEN-TAC-TOI-CAO_*.md",
-    "tham_quyen": "TQ-11 (KNT-03 đang khoá)"
+    "tham_quyen": "TQ-11 (KNT-03 đang khoá)",
+    "da_duyet": {
+     "ngay": "2026-12-12",
+     "loi_bac_si": "Duyệt cả ba",
+     "pham_vi": "duyệt nguyên văn khung 11 cổng"
+    }
    }
   },
   {
@@ -381,7 +414,12 @@
    "viec": 7,
    "duyet": {
     "du_thao": "goc:audit/GOI-QUYET-DINH-KHUNG-NGUYEN-TAC-TOI-CAO_*.md",
-    "tham_quyen": "TQ-11 (KNT-03 đang khoá)"
+    "tham_quyen": "TQ-11 (KNT-03 đang khoá)",
+    "da_duyet": {
+     "ngay": "2026-12-12",
+     "loi_bac_si": "Duyệt cả ba",
+     "pham_vi": "duyệt nguyên văn 5 nguyên tắc xuyên suốt"
+    }
    }
   },
   {
@@ -479,7 +517,12 @@
    "viec": 8,
    "duyet": {
     "du_thao": "goc:audit/GOI-QUYET-DINH-QUY-TAC-UU-TIEN-CHUAN_*.md",
-    "tham_quyen": "TQ-11"
+    "tham_quyen": "TQ-11",
+    "da_duyet": {
+     "ngay": "2026-12-12",
+     "loi_bac_si": "Duyệt cả ba",
+     "pham_vi": "duyệt nguyên văn 5 bậc + 7 quy tắc"
+    }
    }
   },
   {
