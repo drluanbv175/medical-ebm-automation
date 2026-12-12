@@ -604,14 +604,23 @@ def doc_danh_muc_tu_dien(study_dir: Path, study: str) -> DanhMuc:
     def nhom_cua(r: dict) -> NhomLap | None:
         return form_nhom.get((r.get(c_form) or "").strip()) if c_form else None
 
+    def so_toi_da(r: dict) -> float | None:
+        try:
+            v = float((r.get(c_max) or "").strip()) if c_max else None
+        except ValueError:
+            return None
+        return v if v is not None and math.isfinite(v) else None
+
     # lượt 1 — trường dạng dài của từng nhóm lặp (để đổi tên trong nhánh) + kiểm khai báo nhóm khớp từ điển
     truong_nhom: dict[str, list[str]] = {n: [] for n in nhom_lap}
     loai_cua: dict[str, str] = {}
+    tran_cua: dict[str, float | None] = {}
     for r in hang:
         ten, loai = r[c_ten].strip(), r[c_loai].strip().lower()
         if not ten or loai == "descriptive":
             continue
         loai_cua[ten] = (r.get(c_kt) or "").strip().lower()
+        tran_cua[ten] = so_toi_da(r)
         nl = nhom_cua(r)
         if nl is None:
             m = re.match(r"^([A-Za-z][A-Za-z0-9]*)_\d+_", ten)
@@ -636,18 +645,17 @@ def doc_danh_muc_tu_dien(study_dir: Path, study: str) -> DanhMuc:
             raise LoiCongThuc(
                 f"{TEP_NHOM_LAP}: truong_dem «{nl.truong_dem}» phải là trường của form gốc trong {p.name}"
             )
+        tran = tran_cua.get(nl.truong_dem) if nl.truong_dem else None
+        if tran is not None and tran > nl.so_o:
+            raise LoiCongThuc(
+                f"{TEP_NHOM_LAP}: nhóm «{n}» có {nl.so_o} ô nhưng {p.name} cho {nl.truong_dem} tới {tran:g} — bản ghi "
+                f"hợp lệ theo từ điển sẽ bị xoay chặn; nâng so_o ≥ {tran:g} hoặc hạ trần trường đếm"
+            )
 
     def doi_nhanh(bt: str, nl: NhomLap, kk: int) -> str:
         ds = set(truong_nhom[nl.nhom])
         return re.sub(r"\[([A-Za-z][A-Za-z0-9_]*)(?=[\](])",
                       lambda m: "[" + (ten_rong(nl.nhom, kk, m.group(1)) if m.group(1) in ds else m.group(1)), bt)
-
-    def so_toi_da(r: dict) -> float | None:
-        try:
-            v = float((r.get(c_max) or "").strip()) if c_max else None
-        except ValueError:
-            return None
-        return v if v is not None and math.isfinite(v) else None
 
     nhanh: dict[str, str] = {}
     cot: set[str] = set()

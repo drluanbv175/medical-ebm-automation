@@ -50,6 +50,14 @@
    "test": "tests/test_bien_phai_sinh_dang_dai_20261212.py"
   },
   {
+   "ma": "NLD-TRAN-DEM",
+   "chot": "[từ điển] số ô của nhóm phải ≥ trần trường đếm",
+   "tep": "tools/bien_phai_sinh.py",
+   "cu": "        if tran is not None and tran > nl.so_o:\n",
+   "moi": "        if False:\n",
+   "test": "tests/test_bien_phai_sinh_dang_dai_20261212.py"
+  },
+  {
    "ma": "MKQ-CHOT",
    "chot": "[mất kết quả] kiem_dac_ta gọi chốt mất kết quả",
    "tep": "tools/bien_phai_sinh.py",

@@ -33,7 +33,7 @@ COT_NL = ["nhom", "form", "truong_ngay", "so_o", "truong_dem", "ghi_chu"]
 TD_DAI = [
     ("record_id", "goc", "text", "", "", "", ""),
     ("tuoi", "goc", "text", "", "integer", "120", ""),
-    ("so_lan_creat", "goc", "text", "", "integer", "24", ""),
+    ("so_lan_creat", "goc", "text", "", "integer", "", ""),
     ("creat_ngay", "ket_qua_creat", "text", "", "date_ymd", "", ""),
     ("creat_co", "ket_qua_creat", "yesno", "", "", "", ""),
     ("creat_gt", "ket_qua_creat", "text", "", "number", "", "[creat_co] = '1'"),
@@ -176,7 +176,7 @@ def test_tu_dien_khai_trien_form_lap_thanh_cot_rong_ao(tmp_path):
         assert dm.nhanh[f"creat_{k}_gt"] == f"[creat_{k}_co] = '1'"
     assert "creat_4_gt" not in dm.cot and "creat_gt" not in dm.cot
     assert dm.cot_dai["creat"] == ["creat_ngay", "creat_co", "creat_gt", "creat_loai___1", "creat_loai___2"]
-    assert dm.toi_da["so_lan_creat"] == 24.0 and dm.khoa == "record_id"
+    assert "so_lan_creat" not in dm.toi_da and dm.toi_da["tuoi"] == 120.0 and dm.khoa == "record_id"
 
 
 @pytest.mark.parametrize(
@@ -193,6 +193,16 @@ def test_tu_dien_lech_khai_bao_nhom_bi_tu_choi(tmp_path, sua, mau):
     _de_tai(tmp_path)
     _td(tmp_path, sua(list(TD_DAI)))
     with pytest.raises(B.LoiCongThuc, match=mau):
+        B.doc_danh_muc_tu_dien(tmp_path, "T")
+
+
+def test_tu_dien_so_o_nho_hon_tran_truong_dem_bi_tu_choi(tmp_path):
+    """so_lan_creat tới 24 mà nhóm chỉ 5 ô ⇒ thiết kế tự mâu thuẫn (bản ghi hợp lệ vẫn bị xoay chặn)."""
+    _de_tai(tmp_path, so_o=24)
+    _td(tmp_path, [x if x[0] != "so_lan_creat" else (*x[:5], "24", "") for x in TD_DAI])
+    B.doc_danh_muc_tu_dien(tmp_path, "T")
+    _nl(tmp_path, [("creat", "ket_qua_creat", "creat_ngay", "23", "so_lan_creat")])
+    with pytest.raises(B.LoiCongThuc, match="23 ô nhưng .* tới 24"):
         B.doc_danh_muc_tu_dien(tmp_path, "T")
 
 
