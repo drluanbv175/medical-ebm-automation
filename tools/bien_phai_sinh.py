@@ -12,6 +12,7 @@ Hợp đồng
       cong_thuc     công thức (ngôn ngữ dưới đây) · bắt đầu bằng «@» = biến tính ở mô-đun khác (vd `@g6_trong_so_survey`
                     cho tầng hậu phân tầng) — công cụ này không tính;
       lap_k         «1-6» ⇒ biến lặp theo chỉ số k: tên `egfr_k` sinh egfr_1…egfr_6, công thức dùng `{k}`;
+                    «1-<nhóm lặp>» (vd «1-creat») ⇒ cận trên = số ô của nhóm lặp khai ở `_nhom-lap.csv`;
       nhan_gia_tri  nhãn mã như REDCap «1, G1 | 2, G2»;
       nguoi_duyet   «<VAI>:<tham chiếu>:<YYYY-MM-DD>:<dấu công thức 12 hex>» — DO THỐNG KÊ VIÊN/PI GHI. Dấu công thức
                     (lệnh `kiem` in ra) gắn lần duyệt với ĐÚNG công thức đó: sửa công thức sau khi duyệt ⇒ hết hiệu lực.
@@ -21,6 +22,19 @@ Hợp đồng
     DỪNG (đề tài study_kind=synthetic_test: chỉ cảnh báo).
   • Cùng một cây công thức sinh mã SPSS (COMPUTE/DO IF) và R (base R) để hai phần mềm tự tính lại ĐỘC LẬP; lệnh
     `doi-chieu` so từng ô Python ↔ R ↔ SPSS.
+  • NHÓM KẾT QUẢ LẶP — dạng dài (12/12/2026, CAPA-20261212-01 đề tài BTM, bác sĩ chọn QĐ-2 phương án (a) «ghi MỌI kết
+    quả»): `exports/<mã>/_nhom-lap.csv` cột `nhom,form,truong_ngay,so_o,truong_dem,ghi_chu`. Mỗi nhóm là MỘT form
+    lặp (repeating instrument) của REDCap; mọi trường của form bắt đầu bằng «<nhóm>_» (vd creat_ngay, creat_gt).
+    Bộ máy coi nhóm như họ cột rộng ẢO «<nhóm>_<k>_<phần còn lại>» với k = 1…so_o (creat_1_gt … creat_24_gt), xếp
+    theo NGÀY tăng dần — công thức viết `ho("creat_{k}_gt", 1, "creat")` và `lap_k` «1-creat» để cận trên luôn là
+    số ô của nhóm. Dấu công thức tính trên VĂN BẢN GỐC ⇒ nâng so_o không làm hết hiệu lực lần duyệt (công thức vẫn
+    là «mọi kết quả của nhóm»). Lệnh `xoay` chuyển bản xuất REDCap dạng dài sang dạng rộng đó, CHẶN (không ghi gì)
+    khi: số kết quả > so_o, kết quả thiếu/sai ngày, số dòng ≠ trường đếm, form lặp không khai, dòng gốc trùng/thiếu,
+    dòng lặp mang giá trị trường gốc (hay ngược lại).
+  • Chốt «MẤT KẾT QUẢ» (phòng ngừa CAPA-20261212-01): hàm theo cặp thời gian (gt_moi_nhat, co_hai_lan) đọc một họ ô
+    CỐ ĐỊNH «<họ>_<k>_…» mà từ điển cho trường đếm «so_lan_<họ>» vượt số ô (hoặc không đặt trần), hay đọc nhóm lặp
+    mà không phủ tới so_o ⇒ LỖI công thức: kết quả ngoài số ô không bao giờ vào công thức (cặp bất thường cách
+    ≥ 90 ngày có thể nằm ngoài ô ⇒ phân loại sai).
 
 Ngôn ngữ công thức — tập con của biểu thức Python, chỉ hàm trong danh sách:
   số, tên cột, + - * / ** , so sánh == != < <= > >= (cho 1/0, thiếu nếu một vế thiếu), and / or / not (logic ba trị
@@ -44,6 +58,7 @@ Ngôn ngữ công thức — tập con của biểu thức Python, chỉ hàm tr
                                        1 nếu có HAI mục thoả điều kiện cách nhau ≥ cach_ngay ngày, ngược lại 0
     ckd_epi_2021(scr_mg_dl, tuoi, la_nu)   eGFR CKD-EPI 2021 không hệ số chủng tộc (Inker 2021, PMID 34554658)
     ho("creat_{k}_gt", 1, 6)           danh sách cột creat_1_gt … creat_6_gt
+    ho("creat_{k}_gt", 1, "creat")     danh sách cột của NHÓM LẶP creat: creat_1_gt … creat_<so_o>_gt
     ngay("2026-07-01")                 hằng ngày
   «Thiếu» = ô trống, chữ (mã thiếu dạng chữ BTR/KDD/KGHS…) hoặc ngày không hợp lệ. Mã SỐ (7/8/9, 998) GIỮ NGUYÊN là số
   — công thức phải xử lý tường minh (bo_ma, tb_hop_le…), không đoán. Cột ngày (Text Validation date_*) tính bằng SỐ
@@ -55,8 +70,9 @@ Lệnh
   cu-phap   --study <mã> --dang spss|r [--ra <tệp>]                      mã SPSS/R để đọc/chạy tay
   doi-chieu --study <mã> --data <csv> [--khong-spss] [--khong-r]          Python ↔ R ↔ SPSS từng ô
   soan-tu-calc --study <mã> [--ghi]          trường calc REDCap ⇒ công thức NHÁP (chưa duyệt; không dịch ⇒ không ghi)
-Mã thoát: 0 đạt · 1 lỗi công thức/lệch · 2 không đo được (thiếu tệp, thiếu SPSS/R) · 3 từ chối (tham số, thư mục ra
-trong repo). Cần bác sĩ kiểm chứng.
+  xoay      --study <mã> --vao <csv REDCap dạng dài> --ra <csv rộng NGOÀI repo>   nhóm lặp dạng dài ⇒ cột rộng
+Mã thoát: 0 đạt · 1 lỗi công thức/lệch/dữ liệu vi phạm · 2 không đo được (thiếu tệp, thiếu SPSS/R) · 3 từ chối (tham
+số, thư mục ra trong repo). Cần bác sĩ kiểm chứng.
 """
 
 from __future__ import annotations
@@ -84,6 +100,9 @@ for _s in (sys.stdout, sys.stderr):
 BASE = Path(__file__).resolve().parents[1]
 TEP_DAC_TA = "_bien-phai-sinh.csv"
 TEP_BO_BIEN = "_bo-bien-rieng.csv"
+TEP_NHOM_LAP = "_nhom-lap.csv"  # 12/12/2026 — nhóm kết quả lặp (dạng dài), xem docstring
+TOI_DA_O_NHOM = 999
+NHOM_RE = re.compile(r"^[A-Za-z][A-Za-z0-9]*$")
 PHIEN_BAN = "1.0.0"
 NGAY_GOC = date(1970, 1, 1)
 MA_CHU_BAT_DAU = -9991  # PHẢI trùng cau_noi_spss.MA_CHU_BAT_DAU (mã số thay mã thiếu chữ trong .sav) — có test giữ
@@ -189,11 +208,89 @@ def doc_nhan_gia_tri(s: str) -> dict[str, str]:
     return kq
 
 
-def _khoang_k(lap_k: str) -> list[int]:
-    m = re.fullmatch(r"\s*(\d+)\s*-\s*(\d+)\s*", lap_k or "")
-    if not m or int(m.group(1)) > int(m.group(2)):
-        raise LoiCongThuc(f"lap_k «{lap_k}» phải dạng «1-6»")
-    return list(range(int(m.group(1)), int(m.group(2)) + 1))
+@dataclass(frozen=True)
+class NhomLap:
+    """Một nhóm kết quả LẶP (form lặp REDCap) khai ở `_nhom-lap.csv` — 12/12/2026."""
+
+    nhom: str
+    form: str
+    truong_ngay: str
+    so_o: int
+    truong_dem: str = ""
+
+
+def doc_nhom_lap(study_dir: Path) -> dict[str, NhomLap]:
+    """Đọc `_nhom-lap.csv` ⇒ {nhóm: NhomLap}. Tệp vắng ⇒ {} (đề tài không có nhóm lặp). Khai sai ⇒ LoiCongThuc."""
+    p = Path(study_dir) / TEP_NHOM_LAP
+    if not p.exists():
+        return {}
+    with open(p, encoding="utf-8-sig", newline="") as f:
+        hang = list(csv.DictReader(f))
+    ra: dict[str, NhomLap] = {}
+    form_da: set[str] = set()
+    for i, r in enumerate(hang, start=2):
+        nhom = (r.get("nhom") or "").strip()
+        if not nhom:
+            continue
+        noi = f"{TEP_NHOM_LAP} dòng {i}"
+        if not NHOM_RE.match(nhom):
+            raise LoiCongThuc(f"{noi}: tên nhóm «{nhom}» chỉ gồm chữ/số, bắt đầu bằng chữ, KHÔNG có «_»")
+        if nhom in ra:
+            raise LoiCongThuc(f"{noi}: nhóm «{nhom}» khai hai lần")
+        form = (r.get("form") or "").strip()
+        if not form or form in form_da:
+            raise LoiCongThuc(f"{noi}: form «{form}» trống hoặc đã thuộc nhóm khác (mỗi form lặp đúng một nhóm)")
+        tn = (r.get("truong_ngay") or "").strip()
+        if not tn.startswith(nhom + "_") or not TEN_COT_RE.match(tn):
+            raise LoiCongThuc(f"{noi}: truong_ngay «{tn}» phải là trường của form, bắt đầu bằng «{nhom}_»")
+        so = (r.get("so_o") or "").strip()
+        if not re.fullmatch(r"\d+", so) or not 1 <= int(so) <= TOI_DA_O_NHOM:
+            raise LoiCongThuc(f"{noi}: so_o «{so}» phải là số nguyên 1…{TOI_DA_O_NHOM}")
+        dem = (r.get("truong_dem") or "").strip()
+        if dem and (not TEN_COT_RE.match(dem) or dem.startswith(nhom + "_")):
+            raise LoiCongThuc(f"{noi}: truong_dem «{dem}» phải là trường KHÔNG lặp (ở form gốc)")
+        form_da.add(form)
+        ra[nhom] = NhomLap(nhom=nhom, form=form, truong_ngay=tn, so_o=int(so), truong_dem=dem)
+    return ra
+
+
+def ten_rong(nhom: str, k: int, truong_dai: str) -> str:
+    """Tên cột rộng ảo của trường dạng dài: creat_gt, k=3 ⇒ creat_3_gt (checkbox giữ đuôi ___mã)."""
+    return f"{nhom}_{k}_{truong_dai[len(nhom) + 1:]}"
+
+
+def _khoang_k(lap_k: str, nhom_lap: dict[str, NhomLap] | None = None) -> list[int]:
+    m = re.fullmatch(r"\s*(\d+)\s*-\s*(\d+|[A-Za-z][A-Za-z0-9]*)\s*", lap_k or "")
+    if not m:
+        raise LoiCongThuc(f"lap_k «{lap_k}» phải dạng «1-6» hoặc «1-<nhóm lặp>»")
+    tu, can = int(m.group(1)), m.group(2)
+    if can.isdigit():
+        den = int(can)
+    else:
+        nl = (nhom_lap or {}).get(can)
+        if nl is None:
+            raise LoiCongThuc(f"lap_k «{lap_k}»: «{can}» không phải nhóm lặp khai ở {TEP_NHOM_LAP}")
+        den = nl.so_o
+    if tu > den:
+        raise LoiCongThuc(f"lap_k «{lap_k}» phải dạng «1-6» (cận dưới ≤ cận trên)")
+    return list(range(tu, den + 1))
+
+
+_HO_CAN_NHOM_RE = re.compile(
+    r"""(\bho\(\s*("[^"]*"|'[^']*')\s*,\s*\d+\s*,\s*)(?:"([A-Za-z][A-Za-z0-9]*)"|'([A-Za-z][A-Za-z0-9]*)')(\s*\))"""
+)
+
+
+def _thay_can_nhom(cong_thuc: str, nhom_lap: dict[str, NhomLap]) -> str:
+    """ho("creat_{k}_gt", 1, "creat") ⇒ ho("creat_{k}_gt", 1, <so_o>). Mẫu có thể là họ biến phái sinh lặp theo cùng
+    nhóm (vd ho("egfr_{k}", 1, "creat") với egfr_k lap_k «1-creat») để hai danh sách luôn dài bằng nhau. Tên không
+    phải nhóm ⇒ giữ nguyên để _ds_cot báo lỗi rõ cho đúng biến."""
+
+    def doi(m: re.Match) -> str:
+        nl = nhom_lap.get(m.group(3) or m.group(4))
+        return m.group(0) if nl is None else f"{m.group(1)}{nl.so_o}{m.group(5)}"
+
+    return _HO_CAN_NHOM_RE.sub(doi, cong_thuc) if nhom_lap else cong_thuc
 
 
 def _ten_k(ten: str, k: int) -> str:
@@ -216,6 +313,7 @@ def doc_dac_ta(study_dir: Path) -> list[BienPS]:
         return []
     with open(p, encoding="utf-8-sig", newline="") as f:
         hang = list(csv.DictReader(f))
+    nhom_lap = doc_nhom_lap(study_dir)
     ra: list[BienPS] = []
     for i, r in enumerate(hang, start=2):
         ten = (r.get("ten_bien") or "").strip()
@@ -240,11 +338,16 @@ def doc_dac_ta(study_dir: Path) -> list[BienPS]:
             dong=i,
             ngoai_tang=ct.startswith("@"),
         )
+        ct_so = _thay_can_nhom(ct, nhom_lap)
         if lk and not ct.startswith("@"):
-            for k in _khoang_k(lk):
-                ra.append(BienPS(ten=_ten_k(ten, k), cong_thuc=_thay_k_ngoai_chuoi(ct, k), **chung))
+            try:
+                ks = _khoang_k(lk, nhom_lap)
+            except LoiCongThuc as e:
+                raise LoiCongThuc(f"dòng {i} ({ten}): {e}") from e
+            for k in ks:
+                ra.append(BienPS(ten=_ten_k(ten, k), cong_thuc=_thay_k_ngoai_chuoi(ct_so, k), **chung))
         else:
-            ra.append(BienPS(ten=ten, cong_thuc=ct, **chung))
+            ra.append(BienPS(ten=ten, cong_thuc=ct_so, **chung))
     ten_ds = [b.ten for b in ra]
     trung = sorted({t for t in ten_ds if ten_ds.count(t) > 1})
     if trung:
@@ -281,7 +384,13 @@ def _ds_cot(n: ast.AST) -> list[str]:
         mau = n.args[0]
         if not (isinstance(mau, ast.Constant) and isinstance(mau.value, str) and "{k}" in mau.value):
             raise LoiCongThuc('ho(...): tham số đầu là chuỗi có «{k}»')
-        tu, den = int(_so_hang(n.args[1], "ho")), int(_so_hang(n.args[2], "ho"))
+        a2 = n.args[2]
+        if isinstance(a2, ast.Constant) and isinstance(a2.value, str):
+            raise LoiCongThuc(
+                f'ho(...): cận «{a2.value}» không phải nhóm lặp khai ở {TEP_NHOM_LAP} '
+                f'(vd ho("creat_{{k}}_gt", 1, "creat") khi đã khai nhóm creat)'
+            )
+        tu, den = int(_so_hang(n.args[1], "ho")), int(_so_hang(a2, "ho"))
         if tu > den:
             raise LoiCongThuc("ho(...): tu > den")
         ds = [mau.value.replace("{k}", str(k)) for k in range(tu, den + 1)]
@@ -454,6 +563,12 @@ class DanhMuc:
     #: 22/11/2026 (gán đa trị theo nhánh): «Branching Logic (Show field only if...)» của từng cột — trường CHỈ ÁP cho
     #: nhóm con thoả điều kiện (vd hba1c_gt chỉ khi [co_hba1c] = '1'); cột con checkbox thừa hưởng nhánh của trường gốc.
     nhanh: dict[str, str] = field(default_factory=dict)
+    #: 12/12/2026 (nhóm lặp dạng dài): «Text Validation Max» từng cột (số) · nhóm lặp đã khai · cột DẠNG DÀI của từng
+    #: nhóm (thứ tự từ điển, checkbox đã thành <trường>___<mã>) · trường khoá bản ghi (trường đầu của từ điển).
+    toi_da: dict[str, float] = field(default_factory=dict)
+    nhom_lap: dict[str, NhomLap] = field(default_factory=dict)
+    cot_dai: dict[str, list[str]] = field(default_factory=dict)
+    khoa: str = ""
 
 
 def doc_danh_muc_tu_dien(study_dir: Path, study: str) -> DanhMuc:
@@ -479,12 +594,69 @@ def doc_danh_muc_tu_dien(study_dir: Path, study: str) -> DanhMuc:
     c_lc, c_kt = tim("Choices, Calculations", "Choices"), tim("Text Validation Type")
     c_nhan = next((c for c in k if "field label" in c.lower()), None)
     c_nhanh = next((c for c in k if "branching" in c.lower()), None)
+    c_form = next((c for c in k if "form name" in c.lower()), None)
+    c_max = next((c for c in k if "validation max" in c.lower()), None)
+    nhom_lap = doc_nhom_lap(study_dir)
+    if nhom_lap and c_form is None:
+        raise KhongDoDuoc(f"{p.name} thiếu cột Form Name — không nhận ra trường của nhóm lặp ({TEP_NHOM_LAP})")
+    form_nhom = {nl.form: nl for nl in nhom_lap.values()}
+
+    def nhom_cua(r: dict) -> NhomLap | None:
+        return form_nhom.get((r.get(c_form) or "").strip()) if c_form else None
+
+    # lượt 1 — trường dạng dài của từng nhóm lặp (để đổi tên trong nhánh) + kiểm khai báo nhóm khớp từ điển
+    truong_nhom: dict[str, list[str]] = {n: [] for n in nhom_lap}
+    loai_cua: dict[str, str] = {}
+    for r in hang:
+        ten, loai = r[c_ten].strip(), r[c_loai].strip().lower()
+        if not ten or loai == "descriptive":
+            continue
+        loai_cua[ten] = (r.get(c_kt) or "").strip().lower()
+        nl = nhom_cua(r)
+        if nl is None:
+            m = re.match(r"^([A-Za-z][A-Za-z0-9]*)_\d+_", ten)
+            if m and m.group(1) in nhom_lap:
+                raise LoiCongThuc(
+                    f"{p.name}: trường gốc «{ten}» trùng tên cột ảo của nhóm lặp «{m.group(1)}» — đổi tên"
+                )
+            continue
+        if not ten.startswith(nl.nhom + "_"):
+            raise LoiCongThuc(f"{p.name}: trường «{ten}» của form lặp «{nl.form}» phải bắt đầu bằng «{nl.nhom}_»")
+        truong_nhom[nl.nhom].append(ten)
+    for n, nl in nhom_lap.items():
+        if not truong_nhom[n]:
+            raise LoiCongThuc(
+                f"{TEP_NHOM_LAP}: nhóm «{n}» khai form «{nl.form}» nhưng {p.name} không có trường nào thuộc form đó"
+            )
+        if nl.truong_ngay not in truong_nhom[n] or not loai_cua.get(nl.truong_ngay, "").startswith("date"):
+            raise LoiCongThuc(
+                f"{TEP_NHOM_LAP}: truong_ngay «{nl.truong_ngay}» phải là trường NGÀY (date_*) của form «{nl.form}»"
+            )
+        if nl.truong_dem and (nl.truong_dem not in loai_cua or nl.truong_dem in truong_nhom[n]):
+            raise LoiCongThuc(
+                f"{TEP_NHOM_LAP}: truong_dem «{nl.truong_dem}» phải là trường của form gốc trong {p.name}"
+            )
+
+    def doi_nhanh(bt: str, nl: NhomLap, kk: int) -> str:
+        ds = set(truong_nhom[nl.nhom])
+        return re.sub(r"\[([A-Za-z][A-Za-z0-9_]*)(?=[\](])",
+                      lambda m: "[" + (ten_rong(nl.nhom, kk, m.group(1)) if m.group(1) in ds else m.group(1)), bt)
+
+    def so_toi_da(r: dict) -> float | None:
+        try:
+            v = float((r.get(c_max) or "").strip()) if c_max else None
+        except ValueError:
+            return None
+        return v if v is not None and math.isfinite(v) else None
+
     nhanh: dict[str, str] = {}
     cot: set[str] = set()
     ngay: set[str] = set()
     calc: set[str] = set()
     calc_bt: dict[str, str] = {}
     calc_nhan: dict[str, str] = {}
+    toi_da: dict[str, float] = {}
+    cot_dai: dict[str, list[str]] = {n: [] for n in nhom_lap}
     for r in hang:
         ten, loai = r[c_ten].strip(), r[c_loai].strip().lower()
         if not ten or loai == "descriptive":
@@ -494,21 +666,30 @@ def doc_danh_muc_tu_dien(study_dir: Path, study: str) -> DanhMuc:
             calc_bt[ten] = (r.get(c_lc) or "").strip()
             calc_nhan[ten] = (r.get(c_nhan) or "").strip() if c_nhan else ""
             continue
-        nh = " ".join((r.get(c_nhanh) or "").split()) if c_nhanh else ""
+        nl = nhom_cua(r)
+        nh0 = " ".join((r.get(c_nhanh) or "").split()) if c_nhanh else ""
+        td = so_toi_da(r)
         if loai == "checkbox":
-            for phan in r[c_lc].split("|"):
-                if "," in phan:
-                    con = f"{ten}___{phan.split(',', 1)[0].strip()}"
-                    cot.add(con)
-                    if nh:
-                        nhanh[con] = nh
-            continue
-        cot.add(ten)
-        if nh:
-            nhanh[ten] = nh
-        if r[c_kt].strip().lower().startswith("date"):
-            ngay.add(ten)
-    return DanhMuc(cot=cot, ngay=ngay, calc=calc, nguon=p.name, calc_bt=calc_bt, calc_nhan=calc_nhan, nhanh=nhanh)
+            dai = [f"{ten}___{phan.split(',', 1)[0].strip()}" for phan in r[c_lc].split("|") if "," in phan]
+        else:
+            dai = [ten]
+        if nl is not None:
+            cot_dai[nl.nhom].extend(dai)
+        # trường thường ⇒ chính nó; trường của nhóm lặp ⇒ cột rộng ảo k = 1…so_o
+        for kk in range(1, nl.so_o + 1) if nl is not None else [0]:
+            nh = doi_nhanh(nh0, nl, kk) if nl is not None and nh0 else nh0
+            for c in dai:
+                cr = ten_rong(nl.nhom, kk, c) if nl is not None else c
+                cot.add(cr)
+                if nh:
+                    nhanh[cr] = nh
+                if td is not None:
+                    toi_da[cr] = td
+                if loai != "checkbox" and r[c_kt].strip().lower().startswith("date"):
+                    ngay.add(cr)
+    khoa = next((r[c_ten].strip() for r in hang if r[c_ten].strip()), "")
+    return DanhMuc(cot=cot, ngay=ngay, calc=calc, nguon=p.name, calc_bt=calc_bt, calc_nhan=calc_nhan, nhanh=nhanh,
+                   toi_da=toi_da, nhom_lap=nhom_lap, cot_dai=cot_dai, khoa=khoa)  # fmt: skip
 
 
 # ─────────────────────────────── kiểm toàn bộ đặc tả ───────────────────────────────
@@ -520,6 +701,63 @@ class KetQuaKiem:
     loi: dict[str, str]
     thu_tu: list[str]
     trang_thai: dict[str, str]
+
+
+HAM_CAP_THOI_GIAN = ("gt_moi_nhat", "co_hai_lan")
+_HO_O_RE = re.compile(r"^([A-Za-z][A-Za-z0-9_]*?)_(\d+)(?:_|$)")
+
+
+def _cac_ham(n: object):
+    """Mọi nút hàm trong cây (đệ quy, kể cả hàm lồng trong tham số biểu thức)."""
+    if not isinstance(n, dict):
+        return
+    if n.get("t") == "ham":
+        yield n
+        for kieu, x in zip(HAM[n["ten"]]["vt"], n["a"]):
+            if kieu == "bt":
+                yield from _cac_ham(x)
+        return
+    for kk in ("a", "b"):
+        yield from _cac_ham(n.get(kk))
+    for x in n.get("ds", []) if n.get("t") in ("va", "hoac") else []:
+        yield from _cac_ham(x)
+
+
+def _mat_ket_qua(cay: dict, dm: DanhMuc) -> str:
+    """Chốt phòng ngừa CAPA-20261212-01 (12/12/2026): hàm theo cặp thời gian đọc họ ô CỐ ĐỊNH ít hơn số kết quả từ
+    điển cho phép ⇒ kết quả ngoài ô không bao giờ vào công thức. Trả lời lỗi (rỗng = không mất)."""
+    for n in _cac_ham(cay):
+        if n["ten"] not in HAM_CAP_THOI_GIAN:
+            continue
+        for ds in n["a"][:2]:
+            ho: dict[str, set[int]] = {}
+            for c in ds:
+                m = _HO_O_RE.match(c)
+                if m:
+                    ho.setdefault(m.group(1), set()).add(int(m.group(2)))
+            for tien_to, ks in ho.items():
+                n_o = max(ks)
+                nl = dm.nhom_lap.get(tien_to)
+                if nl is not None:
+                    if n_o < nl.so_o:
+                        mau = f'ho("{tien_to}_{{k}}_…", 1, "{tien_to}")'
+                        return (
+                            f"mất kết quả: {n['ten']} chỉ đọc {tien_to}_1…{tien_to}_{n_o} trong khi nhóm lặp "
+                            f"«{tien_to}» có {nl.so_o} ô — viết {mau}"
+                        )
+                    continue
+                dem = f"so_lan_{tien_to}"
+                if dem not in dm.cot:
+                    continue
+                td = dm.toi_da.get(dem)
+                if td is None or td > n_o:
+                    tran = "không đặt trần" if td is None else f"tới {td:g}"
+                    return (
+                        f"mất kết quả: {n['ten']} chỉ đọc {n_o} ô cố định {tien_to}_1…{tien_to}_{n_o} nhưng từ "
+                        f"điển cho {dem} {tran} — kết quả thứ {n_o + 1} trở đi không bao giờ vào công thức; khai "
+                        f"nhóm lặp «{tien_to}» ở {TEP_NHOM_LAP} (dạng dài) hoặc đặt trần {dem} ≤ {n_o}"
+                    )
+    return ""
 
 
 def kiem_dac_ta(bien: list[BienPS], dm: DanhMuc) -> KetQuaKiem:
@@ -555,6 +793,10 @@ def kiem_dac_ta(bien: list[BienPS], dm: DanhMuc) -> KetQuaKiem:
                     else ""
                 )
             )
+            continue
+        mat = _mat_ket_qua(b.cay, dm)
+        if mat:
+            loi[b.ten] = mat
             continue
         b.phu_thuoc = [c for c in ds if c in ten_ps]
         b.nguon = [c for c in ds if c not in ten_ps]
@@ -1822,6 +2064,143 @@ def lenh_tinh(args) -> int:
     return 0
 
 
+def xoay_dai_sang_rong(df, dm: DanhMuc):
+    """Bản xuất REDCap DẠNG DÀI (dòng gốc + dòng form lặp) ⇒ (bảng rộng | None, vi phạm, tóm tắt) — 12/12/2026.
+
+    Mỗi nhóm lặp thành cột rộng «<nhóm>_<k>_<phần còn lại>», k = 1…so_o, xếp theo NGÀY tăng dần (trùng ngày ⇒ theo
+    lần lặp REDCap). Giá trị chép NGUYÊN chuỗi (không đổi kiểu, không sửa). Có vi phạm ⇒ bảng None (không cắt bớt,
+    không đoán): số kết quả > so_o · thiếu/sai ngày · trường đếm ≠ số dòng · form lặp không khai · dòng gốc trùng/
+    thiếu · lần lặp trùng/không phải số · dòng lặp mang giá trị trường gốc hay ngược lại · tệp thiếu cột của nhóm."""
+    pd = _pd()
+    if not dm.nhom_lap:
+        raise KhongDoDuoc(f"đề tài chưa khai nhóm lặp ({TEP_NHOM_LAP})")
+    thieu = [c for c in (dm.khoa, "redcap_repeat_instrument", "redcap_repeat_instance") if c not in df.columns]
+    if thieu:
+        raise KhongDoDuoc("tệp vào không phải bản xuất REDCap dạng dài: thiếu cột " + ", ".join(thieu))
+    df = df.fillna("").astype(str)
+    if "redcap_event_name" in df.columns and df["redcap_event_name"].str.strip().nunique() > 1:
+        raise KhongDoDuoc("dự án REDCap nhiều sự kiện (dọc) — lệnh xoay chưa hỗ trợ")
+    vp: list[str] = []
+    form_nhom = {nl.form: nl for nl in dm.nhom_lap.values()}
+    inst = df["redcap_repeat_instrument"].str.strip()
+    cot_lap = {c for ds in dm.cot_dai.values() for c in ds}
+    he_thong = {dm.khoa} | {f"{f}_complete" for f in form_nhom}
+    cot_goc = [c for c in df.columns if c not in cot_lap and c not in he_thong and not c.startswith("redcap_")]
+    goc, lap = df[inst == ""], df[inst != ""]
+    khoa_goc = [x.strip() for x in goc[dm.khoa]]
+    dem_khoa: dict[str, int] = {}
+    for x in khoa_goc:
+        dem_khoa[x] = dem_khoa.get(x, 0) + 1
+    if "" in dem_khoa:
+        vp.append(f"{dem_khoa['']} dòng gốc thiếu mã bản ghi «{dm.khoa}»")
+    vp += [f"{x}: dòng gốc xuất hiện {n} lần" for x, n in sorted(dem_khoa.items()) if x and n > 1]
+    for f in sorted(set(inst[inst != ""]) - set(form_nhom)):
+        vp.append(f"form lặp «{f}» không khai ở {TEP_NHOM_LAP} ({int((inst == f).sum())} dòng)")
+    for c in sorted(cot_lap & set(df.columns)):
+        n = int((goc[c].str.strip() != "").sum())
+        if n:
+            vp.append(f"dòng gốc mang giá trị trường lặp «{c}» ({n} dòng)")
+    for c in cot_goc:
+        n = int((lap[c].str.strip() != "").sum())
+        if n:
+            vp.append(f"dòng lặp mang giá trị trường gốc «{c}» ({n} dòng)")
+    tom: dict = {"ban_ghi": len(khoa_goc), "nhom": {}}
+    them: dict[str, list[str]] = {}
+    for nhom, nl in dm.nhom_lap.items():
+        cot_n = dm.cot_dai.get(nhom, [])
+        thieu_c = [c for c in cot_n if c not in df.columns]
+        if thieu_c:
+            vp.append(f"nhóm «{nhom}»: tệp vào thiếu cột {', '.join(thieu_c)}")
+            continue
+        d = df[inst == nl.form]
+        theo_bg: dict[str, list[tuple]] = {}
+        da: set[tuple[str, int]] = set()
+        for _, r in d.iterrows():
+            bg, ins = r[dm.khoa].strip(), r["redcap_repeat_instance"].strip()
+            if bg not in dem_khoa:
+                vp.append(f"{bg or '(trống)'}: dòng form lặp «{nl.form}» không có dòng gốc")
+                continue
+            if not re.fullmatch(r"\d+(\.0+)?", ins):
+                vp.append(f"{bg}: {nl.form} lần lặp «{ins}» không phải số")
+                continue
+            i_ins = int(float(ins))
+            if (bg, i_ins) in da:
+                vp.append(f"{bg}: {nl.form} lần lặp {i_ins} xuất hiện hai lần")
+                continue
+            da.add((bg, i_ins))
+            nd = r[nl.truong_ngay].strip()
+            try:
+                ngay_d = datetime.strptime(nd, "%Y-%m-%d").date()
+            except ValueError:
+                ly = "thiếu ngày" if not nd else "ngày «" + nd + "» không đọc được (cần YYYY-MM-DD)"
+                vp.append(f"{bg}: {nl.form} lần lặp {i_ins} {ly}")
+                continue
+            theo_bg.setdefault(bg, []).append((ngay_d, i_ins, [r[c] for c in cot_n]))
+        for bg, ds in sorted(theo_bg.items()):
+            if len(ds) > nl.so_o:
+                vp.append(f"{bg}: {len(ds)} kết quả nhóm «{nhom}» vượt {nl.so_o} ô — nâng so_o ở {TEP_NHOM_LAP} "
+                          "(máy không cắt bớt)")  # fmt: skip
+        if nl.truong_dem:
+            if nl.truong_dem not in goc.columns:
+                vp.append(f"nhóm «{nhom}»: tệp vào thiếu trường đếm {nl.truong_dem}")
+            else:
+                for bg, v in zip(khoa_goc, goc[nl.truong_dem].str.strip()):
+                    n_thuc = len(theo_bg.get(bg, []))
+                    if v == "":
+                        if n_thuc:
+                            vp.append(f"{bg}: {nl.truong_dem} trống nhưng có {n_thuc} kết quả nhóm «{nhom}»")
+                    elif not re.fullmatch(r"\d+(\.0+)?", v):
+                        vp.append(f"{bg}: {nl.truong_dem} «{v}» không đọc được thành số")
+                    elif int(float(v)) != n_thuc:
+                        vp.append(f"{bg}: {nl.truong_dem} = {int(float(v))} nhưng có {n_thuc} kết quả nhóm «{nhom}»")
+        sap = {bg: sorted(ds, key=lambda x: (x[0], x[1])) for bg, ds in theo_bg.items()}
+        for kk in range(1, nl.so_o + 1):
+            for j, c in enumerate(cot_n):
+                them[ten_rong(nhom, kk, c)] = [
+                    sap[bg][kk - 1][2][j] if len(sap.get(bg, [])) >= kk else "" for bg in khoa_goc
+                ]
+        tom["nhom"][nhom] = {"form": nl.form, "so_o": nl.so_o, "dong": int(len(d)), "ban_ghi_co_ket_qua": len(theo_bg),
+                             "nhieu_nhat": max((len(x) for x in theo_bg.values()), default=0)}  # fmt: skip
+    if vp:
+        return None, vp, tom
+    rong = goc[[dm.khoa] + cot_goc].reset_index(drop=True)
+    return pd.concat([rong, pd.DataFrame(them)], axis=1), vp, tom
+
+
+def lenh_xoay(args) -> int:
+    d = _study_dir(args.study)
+    dm = doc_danh_muc_tu_dien(d, args.study)
+    vao = Path(args.vao).expanduser()
+    if not vao.is_file():
+        raise KhongDoDuoc(f"không thấy {vao}")
+    ra = Path(args.ra).expanduser()
+    if ra.suffix.lower() != ".csv":
+        raise TuChoi("--ra phải là tệp .csv")
+    if _trong_repo(ra):
+        raise TuChoi("tệp ra phải NGOÀI repo (dữ liệu chưa qua cổng tiếp nhận không vào cây git)")
+    rong, vp, tom = xoay_dai_sang_rong(_doc_csv_chu(vao), dm)
+    ra.parent.mkdir(parents=True, exist_ok=True)
+    bao_cao = ra.with_name(ra.stem + "_xoay_bao_cao.json")
+    bao_cao.write_text(json.dumps({"study": args.study, "nguon": vao.name, "dat": not vp, "vi_pham": vp,
+                                   "tom_tat": tom, "phien_ban": PHIEN_BAN}, ensure_ascii=False, indent=1),
+                       encoding="utf-8", newline="\n")  # fmt: skip
+    if vp:
+        print(f"✗ {len(vp)} vi phạm — KHÔNG ghi bảng rộng (đủ danh sách: {bao_cao.as_posix()})")
+        for x in vp[:12]:
+            print(f"   • {x}")
+        if ra.exists():
+            print(f"   ⚠ {ra.as_posix()} là bản của lượt TRƯỚC — không dùng")
+        print(CAN_KIEM)
+        return 1
+    rong.to_csv(ra, index=False, encoding="utf-8")
+    nhom = ", ".join(
+        f"{n} {v['dong']} dòng/≤{v['nhieu_nhat']} mỗi bản ghi/{v['so_o']} ô" for n, v in tom["nhom"].items()
+    )
+    print(f"✓ {tom['ban_ghi']} bản ghi · {nhom} ⇒ {ra.as_posix()}")
+    print(CAN_KIEM)
+    return 0
+
+
 def lenh_cu_phap(args) -> int:
     d, bien, dm, kq = _nap(args.study)
     can = [x.strip() for x in args.chi.split(",") if x.strip()] if args.chi else None
@@ -2027,10 +2406,14 @@ def main(argv: list[str] | None = None) -> int:
     dc.add_argument("--chi", default="")
     dc.add_argument("--khong-spss", action="store_true")
     dc.add_argument("--khong-r", action="store_true")
+    xo = sp.add_parser("xoay", help="nhóm lặp: bản xuất REDCap dạng dài ⇒ cột rộng (tệp ra NGOÀI repo)")
+    xo.add_argument("--study", required=True)
+    xo.add_argument("--vao", required=True, help="CSV REDCap dạng dài (có redcap_repeat_instrument/instance)")
+    xo.add_argument("--ra", required=True, help="tệp .csv rộng NGOÀI repo")
     args = ap.parse_args(argv)
     try:
         return {"kiem": lenh_kiem, "tinh": lenh_tinh, "cu-phap": lenh_cu_phap, "doi-chieu": lenh_doi_chieu,
-                "duyet": lenh_duyet, "soan-tu-calc": lenh_soan_tu_calc}[args.lenh](
+                "duyet": lenh_duyet, "soan-tu-calc": lenh_soan_tu_calc, "xoay": lenh_xoay}[args.lenh](
             args
         )
     except LoiCongThuc as e:

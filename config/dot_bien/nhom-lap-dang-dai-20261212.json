@@ -1,0 +1,173 @@
+{
+ "ghi_chu": "Mảnh của PR nhóm lặp dạng dài (12/12/2026, CAPA-20261212-01 đề tài BTM — QĐ-2 phương án (a)): _nhom-lap.csv, cận nhóm trong lap_k/ho, cột rộng ảo từ form lặp (NLD-*), chốt «mất kết quả» cho hàm theo cặp thời gian (MKQ-*), lệnh xoay dạng dài ⇒ rộng chặn mọi vi phạm (XOAY-*).",
+ "dot_bien": [
+  {
+   "ma": "NLD-CAN-NHOM",
+   "chot": "[nhóm lặp] ho(…, \"<nhóm>\") thay cận bằng so_o",
+   "tep": "tools/bien_phai_sinh.py",
+   "cu": "        return m.group(0) if nl is None else f\"{m.group(1)}{nl.so_o}{m.group(5)}\"",
+   "moi": "        return m.group(0)",
+   "test": "tests/test_bien_phai_sinh_dang_dai_20261212.py"
+  },
+  {
+   "ma": "NLD-LAP-K",
+   "chot": "[nhóm lặp] lap_k «1-<nhóm>» lấy cận trên = so_o",
+   "tep": "tools/bien_phai_sinh.py",
+   "cu": "        den = nl.so_o\n",
+   "moi": "        den = 6\n",
+   "test": "tests/test_bien_phai_sinh_dang_dai_20261212.py"
+  },
+  {
+   "ma": "NLD-DAU-GOC",
+   "chot": "[nhóm lặp] dấu công thức tính trên văn bản GỐC — nâng so_o không làm hết hiệu lực duyệt",
+   "tep": "tools/bien_phai_sinh.py",
+   "cu": "        dau = dau_cong_thuc(ten, ct, lk)\n",
+   "moi": "        dau = dau_cong_thuc(ten, _thay_can_nhom(ct, doc_nhom_lap(study_dir)), lk)\n",
+   "test": "tests/test_bien_phai_sinh_dang_dai_20261212.py"
+  },
+  {
+   "ma": "NLD-COT-AO",
+   "chot": "[từ điển] trường form lặp ⇒ cột rộng ảo <nhóm>_<k>_…",
+   "tep": "tools/bien_phai_sinh.py",
+   "cu": "                cr = ten_rong(nl.nhom, kk, c) if nl is not None else c\n",
+   "moi": "                cr = c\n",
+   "test": "tests/test_bien_phai_sinh_dang_dai_20261212.py"
+  },
+  {
+   "ma": "NLD-NHANH",
+   "chot": "[từ điển] nhánh của trường lặp đổi sang tên cột ảo cùng k",
+   "tep": "tools/bien_phai_sinh.py",
+   "cu": "            nh = doi_nhanh(nh0, nl, kk) if nl is not None and nh0 else nh0\n",
+   "moi": "            nh = nh0\n",
+   "test": "tests/test_bien_phai_sinh_dang_dai_20261212.py"
+  },
+  {
+   "ma": "NLD-TIEN-TO",
+   "chot": "[từ điển] trường của form lặp phải mang tiền tố nhóm",
+   "tep": "tools/bien_phai_sinh.py",
+   "cu": "        if not ten.startswith(nl.nhom + \"_\"):\n",
+   "moi": "        if False:\n",
+   "test": "tests/test_bien_phai_sinh_dang_dai_20261212.py"
+  },
+  {
+   "ma": "MKQ-CHOT",
+   "chot": "[mất kết quả] kiem_dac_ta gọi chốt mất kết quả",
+   "tep": "tools/bien_phai_sinh.py",
+   "cu": "        mat = _mat_ket_qua(b.cay, dm)\n",
+   "moi": "        mat = \"\"\n",
+   "test": "tests/test_bien_phai_sinh_dang_dai_20261212.py"
+  },
+  {
+   "ma": "MKQ-TRAN",
+   "chot": "[mất kết quả] trường đếm không đặt trần cũng là mất kết quả",
+   "tep": "tools/bien_phai_sinh.py",
+   "cu": "                if td is None or td > n_o:\n",
+   "moi": "                if td is not None and td > n_o:\n",
+   "test": "tests/test_bien_phai_sinh_dang_dai_20261212.py"
+  },
+  {
+   "ma": "MKQ-NHOM",
+   "chot": "[mất kết quả] hàm đọc nhóm lặp không phủ tới so_o",
+   "tep": "tools/bien_phai_sinh.py",
+   "cu": "                    if n_o < nl.so_o:\n",
+   "moi": "                    if False:\n",
+   "test": "tests/test_bien_phai_sinh_dang_dai_20261212.py"
+  },
+  {
+   "ma": "MKQ-LONG",
+   "chot": "[mất kết quả] dò cả hàm lồng trong tham số biểu thức",
+   "tep": "tools/bien_phai_sinh.py",
+   "cu": "            if kieu == \"bt\":\n                yield from _cac_ham(x)\n",
+   "moi": "            if False:\n                yield from _cac_ham(x)\n",
+   "test": "tests/test_bien_phai_sinh_dang_dai_20261212.py"
+  },
+  {
+   "ma": "XOAY-VUOT",
+   "chot": "[xoay] số kết quả > so_o ⇒ chặn, không cắt bớt",
+   "tep": "tools/bien_phai_sinh.py",
+   "cu": "            if len(ds) > nl.so_o:\n",
+   "moi": "            if False:\n",
+   "test": "tests/test_bien_phai_sinh_dang_dai_20261212.py"
+  },
+  {
+   "ma": "XOAY-XEP",
+   "chot": "[xoay] xếp theo NGÀY rồi lần lặp",
+   "tep": "tools/bien_phai_sinh.py",
+   "cu": "sorted(ds, key=lambda x: (x[0], x[1]))",
+   "moi": "sorted(ds, key=lambda x: x[1])",
+   "test": "tests/test_bien_phai_sinh_dang_dai_20261212.py"
+  },
+  {
+   "ma": "XOAY-DEM",
+   "chot": "[xoay] trường đếm ≠ số dòng kết quả ⇒ chặn",
+   "tep": "tools/bien_phai_sinh.py",
+   "cu": "                    elif int(float(v)) != n_thuc:\n",
+   "moi": "                    elif False:\n",
+   "test": "tests/test_bien_phai_sinh_dang_dai_20261212.py"
+  },
+  {
+   "ma": "XOAY-NGAY",
+   "chot": "[xoay] kết quả thiếu/sai ngày ⇒ chặn",
+   "tep": "tools/bien_phai_sinh.py",
+   "cu": "                ngay_d = datetime.strptime(nd, \"%Y-%m-%d\").date()\n",
+   "moi": "                ngay_d = date(2026, 1, 1)\n",
+   "test": "tests/test_bien_phai_sinh_dang_dai_20261212.py"
+  },
+  {
+   "ma": "XOAY-FORM-LA",
+   "chot": "[xoay] form lặp không khai ⇒ chặn",
+   "tep": "tools/bien_phai_sinh.py",
+   "cu": "    for f in sorted(set(inst[inst != \"\"]) - set(form_nhom)):\n",
+   "moi": "    for f in []:\n",
+   "test": "tests/test_bien_phai_sinh_dang_dai_20261212.py"
+  },
+  {
+   "ma": "XOAY-GOC-TRUNG",
+   "chot": "[xoay] dòng gốc trùng ⇒ chặn",
+   "tep": "tools/bien_phai_sinh.py",
+   "cu": "if x and n > 1]",
+   "moi": "if x and n > 99]",
+   "test": "tests/test_bien_phai_sinh_dang_dai_20261212.py"
+  },
+  {
+   "ma": "XOAY-THIEU-GOC",
+   "chot": "[xoay] dòng lặp không có dòng gốc ⇒ chặn",
+   "tep": "tools/bien_phai_sinh.py",
+   "cu": "            if bg not in dem_khoa:\n",
+   "moi": "            if False:\n",
+   "test": "tests/test_bien_phai_sinh_dang_dai_20261212.py"
+  },
+  {
+   "ma": "XOAY-LAP-TRUNG",
+   "chot": "[xoay] lần lặp trùng ⇒ chặn",
+   "tep": "tools/bien_phai_sinh.py",
+   "cu": "            if (bg, i_ins) in da:\n",
+   "moi": "            if False:\n",
+   "test": "tests/test_bien_phai_sinh_dang_dai_20261212.py"
+  },
+  {
+   "ma": "XOAY-LAC-DONG",
+   "chot": "[xoay] dòng lặp mang giá trị trường gốc ⇒ chặn",
+   "tep": "tools/bien_phai_sinh.py",
+   "cu": "        n = int((lap[c].str.strip() != \"\").sum())\n",
+   "moi": "        n = 0\n",
+   "test": "tests/test_bien_phai_sinh_dang_dai_20261212.py"
+  },
+  {
+   "ma": "XOAY-KHONG-GHI",
+   "chot": "[xoay] có vi phạm ⇒ không trả bảng rộng",
+   "tep": "tools/bien_phai_sinh.py",
+   "cu": "    if vp:\n        return None, vp, tom\n",
+   "moi": "    if False:\n        return None, vp, tom\n",
+   "test": "tests/test_bien_phai_sinh_dang_dai_20261212.py"
+  },
+  {
+   "ma": "XOAY-REPO",
+   "chot": "[xoay] tệp ra trong repo ⇒ từ chối",
+   "tep": "tools/bien_phai_sinh.py",
+   "cu": "    if _trong_repo(ra):\n        raise TuChoi(\"tệp ra phải NGOÀI repo",
+   "moi": "    if False:\n        raise TuChoi(\"tệp ra phải NGOÀI repo",
+   "test": "tests/test_bien_phai_sinh_dang_dai_20261212.py"
+  }
+ ]
+}
