@@ -1,0 +1,125 @@
+{
+ "ghi_chu": "13/12/2026 — phần mở rộng chuẩn báo cáo CÓ ĐIỀU KIỆN sau bản rà soát hệ 10 cổng (kiểm chứng trên Mac): SPIRIT-PRO 2018 · CONSORT-PRO 2013 · CONSORT pilot 2016 · SAGER 2016 · GRIPP2 2017 · CHART 2025; ⚪ «chưa đo được» không chặn khi kích hoạt (chưa có bảng mục nguyên văn); nguồn PubMed + kiểm rút bài 13/12/2026.",
+ "dot_bien": [
+  {
+   "ma": "CBCM-PRO-RCT",
+   "chot": "[chuẩn báo cáo mở rộng 13/12] SPIRIT-PRO áp cho mọi thiết kế (bỏ giới hạn rct) ⇒ đỏ",
+   "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
+   "cu": "    (\"SPIRIT-PRO 2018\", frozenset({\"rct\"}), (KET_CUC_PRO,),",
+   "moi": "    (\"SPIRIT-PRO 2018\", None, (KET_CUC_PRO,),",
+   "test": "tests/test_chuan_bao_cao_mo_rong_dieu_kien_20261213.py"
+  },
+  {
+   "ma": "CBCM-PILOT-RCT",
+   "chot": "[chuẩn báo cáo mở rộng 13/12] CONSORT pilot áp cho mọi thiết kế ⇒ đỏ",
+   "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
+   "cu": "    (\"CONSORT Pilot 2016\", frozenset({\"rct\"}), (THI_DIEM_KHA_THI,),",
+   "moi": "    (\"CONSORT Pilot 2016\", None, (THI_DIEM_KHA_THI,),",
+   "test": "tests/test_chuan_bao_cao_mo_rong_dieu_kien_20261213.py"
+  },
+  {
+   "ma": "CBCM-PILOT-CONG-CU",
+   "chot": "[chuẩn báo cáo mở rộng 13/12] «thử nghiệm thí điểm bộ câu hỏi/phiếu» (thử công cụ đo) kích hoạt CONSORT pilot ⇒ đỏ",
+   "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
+   "cu": "(?:thí điểm|khả thi)(?! (?:bộ câu hỏi|phiếu|công cụ|thang|\"",
+   "moi": "(?:thí điểm|khả thi)(?! (?:công cụ|thang|\"",
+   "test": "tests/test_chuan_bao_cao_mo_rong_dieu_kien_20261213.py"
+  },
+  {
+   "ma": "CBCM-PPI-NGU-CANH",
+   "chot": "[chuẩn báo cáo mở rộng 13/12] nới PPI sang «sự tham gia của người bệnh vào quyết định điều trị» (ra quyết định chung, không phải PPI) ⇒ GRIPP2 bắt nhầm ⇒ đỏ",
+   "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
+   "cu": "                          r\"bệnh)[^.;:\\n|]{0,40}?(?:thiết kế|xây dựng|triển khai|diễn giải|phổ biến|giám sát) \"\n                          r\"(?:nghiên cứu|đề cương|đề tài|kết quả)|patient and public involvement|\"",
+   "moi": "                          r\"bệnh)[^.;:\\n|]{0,40}?(?:thiết kế|xây dựng|triển khai|diễn giải|phổ biến|giám sát|quyết định) \"\n                          r\"(?:nghiên cứu|đề cương|đề tài|kết quả|điều trị)|patient and public involvement|\"",
+   "test": "tests/test_chuan_bao_cao_mo_rong_dieu_kien_20261213.py"
+  },
+  {
+   "ma": "CBCM-CHART-HAI-DK",
+   "chot": "[chuẩn báo cáo mở rộng 13/12] CHART chỉ cần chữ chatbot, bỏ ngữ cảnh tư vấn sức khoẻ ⇒ đỏ",
+   "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
+   "cu": "    (\"CHART 2025\", None, (CHATBOT, TU_VAN_SUC_KHOE),",
+   "moi": "    (\"CHART 2025\", None, (CHATBOT,),",
+   "test": "tests/test_chuan_bao_cao_mo_rong_dieu_kien_20261213.py"
+  },
+  {
+   "ma": "CBCM-VAN-THIET-KE",
+   "chot": "[chuẩn báo cáo mở rộng 13/12] điều kiện đọc cả Đặt vấn đề (câu y văn «khác biệt theo giới [11]») ⇒ đỏ",
+   "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
+   "cu": "    van_tk = van_thiet_ke_de_tai(md)\n    return [(ten, ly_do) for ten, ho, cac_mau, ly_do in CHUAN_DIEU_KIEN_THIET_KE",
+   "moi": "    van_tk = md\n    return [(ten, ly_do) for ten, ho, cac_mau, ly_do in CHUAN_DIEU_KIEN_THIET_KE",
+   "test": "tests/test_chuan_bao_cao_mo_rong_dieu_kien_20261213.py"
+  },
+  {
+   "ma": "CBCM-TIEN-TO-CHAN",
+   "chot": "[chuẩn báo cáo mở rộng 13/12] lý do mang tiền tố «thiết kế» ⇒ chuẩn có điều kiện thành chuẩn cơ sở, K17 chặn ⇒ đỏ",
+   "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
+   "cu": "    return [(ten, ly_do) for ten, ho, cac_mau, ly_do in CHUAN_DIEU_KIEN_THIET_KE",
+   "moi": "    return [(ten, f\"thiết kế {ma} · {ly_do}\") for ten, ho, cac_mau, ly_do in CHUAN_DIEU_KIEN_THIET_KE",
+   "test": "tests/test_chuan_bao_cao_mo_rong_dieu_kien_20261213.py"
+  },
+  {
+   "ma": "CBCM-KHONG-GOI",
+   "chot": "[chuẩn báo cáo mở rộng 13/12] chuan_ap_dung không gọi phần mở rộng có điều kiện ⇒ đỏ",
+   "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
+   "cu": "    ra += [(c, ly) for c, ly in chuan_dieu_kien_thiet_ke(ma, md) if c not in da_co and c not in bi_thay]\n",
+   "moi": "    pass  # đột biến: bỏ phần mở rộng có điều kiện\n",
+   "test": "tests/test_chuan_bao_cao_mo_rong_dieu_kien_20261213.py"
+  },
+  {
+   "ma": "CBCM-MOT-DIEU-KIEN",
+   "chot": "[chuẩn báo cáo mở rộng 13/12] chỉ cần MỘT biểu thức thay vì tất cả (CHART kích hoạt chỉ vì tư vấn sức khoẻ) ⇒ đỏ",
+   "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
+   "cu": "            if (ho is None or ma in ho) and all(co_dieu_kien(m, van_tk) for m in cac_mau)]",
+   "moi": "            if (ho is None or ma in ho) and any(co_dieu_kien(m, van_tk) for m in cac_mau)]",
+   "test": "tests/test_chuan_bao_cao_mo_rong_dieu_kien_20261213.py"
+  },
+  {
+   "ma": "CBCM-PRO-EQ5D",
+   "chot": "[chuẩn báo cáo mở rộng 13/12] bỏ EQ-5D khỏi nhận diện kết cục PRO ⇒ đỏ",
+   "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
+   "cu": "(?:EQ-5D(?:-5L|-3L)?|SF-36|",
+   "moi": "(?:SF-36|",
+   "test": "tests/test_chuan_bao_cao_mo_rong_dieu_kien_20261213.py"
+  },
+  {
+   "ma": "CBCM-K18-PRO",
+   "chot": "[chuẩn báo cáo mở rộng 13/12] bài báo không đổi SPIRIT-PRO → CONSORT-PRO ⇒ đỏ",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "                                  \"SPIRIT-PRO 2018\": \"CONSORT-PRO 2013\",\n",
+   "moi": "                                  # (đột biến: bỏ ánh xạ SPIRIT-PRO → CONSORT-PRO)\n",
+   "test": "tests/test_chuan_bao_cao_mo_rong_dieu_kien_20261213.py"
+  },
+  {
+   "ma": "CBCM-CHUA-DO-LY-DO",
+   "chot": "[chuẩn báo cáo mở rộng 13/12] SAGER mất lý do «chưa đo được» kèm nguồn ⇒ đỏ",
+   "tep": "tools/tieu_chi_chuan_de_cuong.py",
+   "cu": "    \"SAGER 2016\": \"SAGER (Heidari S et al. Res Integr Peer Rev 2016, PMID 29451543): \" + _LY_DO_CHUA_CHEP,\n",
+   "moi": "    # đột biến: bỏ SAGER khỏi CHUAN_CHUA_CO_NGUON\n",
+   "test": "tests/test_chuan_bao_cao_mo_rong_dieu_kien_20261213.py"
+  },
+  {
+   "ma": "CBCM-G1-KHAI",
+   "chot": "[chuẩn báo cáo mở rộng 13/12] G1 không khai GRIPP2 2017 trong STANDARDS_BASIS ⇒ đỏ",
+   "tep": "tools/g1_quality_gate.py",
+   "cu": "    ('GRIPP2 2017', '28768629', '10.1136/bmj.j3453',\n     'người bệnh/công chúng tham gia vào nghiên cứu (K17, có điều kiện)'),\n",
+   "moi": "    # đột biến: bỏ GRIPP2 2017\n",
+   "test": "tests/test_chuan_bao_cao_mo_rong_dieu_kien_20261213.py"
+  },
+  {
+   "ma": "CBCM-G7-KHAI",
+   "chot": "[chuẩn báo cáo mở rộng 13/12] G7 không khai CONSORT-PRO 2013 trong STANDARDS_BASIS ⇒ đỏ",
+   "tep": "tools/g7_quality_gate.py",
+   "cu": "    ('CONSORT-PRO 2013', '23443445', '10.1001/jama.2013.879',\n     'bài báo thử nghiệm có kết cục do người bệnh báo cáo (K18, có điều kiện)'),\n",
+   "moi": "    # đột biến: bỏ CONSORT-PRO 2013\n",
+   "test": "tests/test_chuan_bao_cao_mo_rong_dieu_kien_20261213.py"
+  },
+  {
+   "ma": "CBCM-SO-PMID",
+   "chot": "[chuẩn báo cáo mở rộng 13/12] sổ quy chuẩn ghi sai PMID của CHART ⇒ đỏ",
+   "tep": "config/lop_quy_chuan.json",
+   "cu": "    \"40745595\",\n",
+   "moi": "    \"40745590\",\n",
+   "test": "tests/test_chuan_bao_cao_mo_rong_dieu_kien_20261213.py"
+  }
+ ]
+}

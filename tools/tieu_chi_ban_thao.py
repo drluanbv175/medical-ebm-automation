@@ -252,6 +252,8 @@ CHUAN_BAN_THAO: Dict[str, str] = {"SPIRIT 2025": "CONSORT 2025", "PRISMA-P 2015"
                                   # 11/12/2026 (TQ-10): đề cương N-of-1 SPENT 2019, bài báo CENT 2015 — biến thể
                                   # n_of_1 khai cả hai nên K18 gộp trùng (`chuan_ap_dung_ban_thao`)
                                   "SPENT 2019": "CENT 2015",
+                                  # 13/12/2026: kết cục do người bệnh báo cáo — đề cương SPIRIT-PRO, bài báo CONSORT-PRO
+                                  "SPIRIT-PRO 2018": "CONSORT-PRO 2013",
                                   # 08/12/2026: phần mở rộng AI của thử nghiệm — đề cương SPIRIT-AI, bài báo CONSORT-AI
                                   "SPIRIT-AI 2020": "CONSORT-AI 2020"}
 #: 11/12/2026 (YC-06 — trọn vòng tổng quan phạm vi): chuẩn BÀI BÁO của biến thể THAY chuẩn bài báo của mã chuỗi —

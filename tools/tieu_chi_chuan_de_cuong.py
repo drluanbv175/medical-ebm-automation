@@ -1717,6 +1717,27 @@ NGUON_CHUAN_THEM.update({
     "PRISMA-ScR 2018": "Tricco AC et al. Ann Intern Med 2018;169(7):467-73 (PMID 30178033)",
     "PRISMA-NMA 2015": "Hutton B et al. Ann Intern Med 2015;162(11):777-84 (PMID 26030634)",
 })
+# 13/12/2026 — phần mở rộng có điều kiện (`kiem_chuan_de_cuong_theo_muc.CHUAN_DIEU_KIEN_THIET_KE`; bài báo:
+# CONSORT-PRO 2013). Nguồn tra PubMed 13/12/2026 (metadata + tóm tắt), kiểm rút bài OK. Bảng mục gốc chưa chép nguyên
+# văn vào hệ ⇒ ⚪ «chưa đo được»; chuẩn có điều kiện nên KHÔNG chặn, và không bao giờ tính là đạt.
+CHUAN_CHUA_CO_NGUON.update({
+    "SPIRIT-PRO 2018": "SPIRIT-PRO (Calvert M et al. JAMA 2018, PMID 29411037): " + _LY_DO_CHUA_CHEP,
+    "CONSORT-PRO 2013": "CONSORT-PRO (Calvert M et al. JAMA 2013, PMID 23443445): " + _LY_DO_CHUA_CHEP,
+    "CONSORT Pilot 2016": "CONSORT pilot/feasibility (Eldridge SM et al. BMJ 2016, PMID 27777223): " + _LY_DO_CHUA_CHEP,
+    "SAGER 2016": "SAGER (Heidari S et al. Res Integr Peer Rev 2016, PMID 29451543): " + _LY_DO_CHUA_CHEP,
+    "GRIPP2 2017": "GRIPP2 (Staniszewska S et al. BMJ 2017, PMID 28768629): " + _LY_DO_CHUA_CHEP,
+    "CHART 2025": "CHART (CHART Collaborative, BMC Med 2025, PMID 40745595): " + _LY_DO_CHUA_CHEP,
+})
+NGUON_CHUAN_THEM.update({
+    "SPIRIT-PRO 2018": "Calvert M et al. JAMA 2018;319(5):483-494, doi:10.1001/jama.2017.21903 (PMID 29411037)",
+    "CONSORT-PRO 2013": "Calvert M et al. JAMA 2013;309(8):814-22, doi:10.1001/jama.2013.879 (PMID 23443445)",
+    "CONSORT Pilot 2016": "Eldridge SM et al. BMJ 2016;355:i5239, doi:10.1136/bmj.i5239 (PMID 27777223)",
+    "SAGER 2016": ("Heidari S et al. Res Integr Peer Rev 2016;1:2, doi:10.1186/s41073-016-0007-6 (PMID 29451543); "
+                   "Publisher Correction 2024 (PMID 39707570)"),
+    "GRIPP2 2017": "Staniszewska S et al. BMJ 2017;358:j3453, doi:10.1136/bmj.j3453 (PMID 28768629)",
+    "CHART 2025": ("CHART Collaborative. BMC Med 2025;23(1):447, doi:10.1186/s12916-025-04274-w (PMID 40745595); "
+                   "JAMA Netw Open (PMID 40747871); Artif Intell Med (PMID 40753040); Br J Surg (PMID 40747825)"),
+})
 NGUON_DOI_CHIEU_BAN_IN_LAI["STROBE-MR 2021"] = (
     "đối chiếu từng mục với Bảng 3 của bản E&E PMC8546498 (giấy phép không nhất quán — không lưu nguyên văn)")
 

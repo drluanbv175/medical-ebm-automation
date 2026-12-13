@@ -1,6 +1,6 @@
 {
  "schema": "ebm.lop_quy_chuan/1",
- "cap_nhat": "10/12/2026",
+ "cap_nhat": "13/12/2026",
  "mo_ta": "SỔ QUY CHUẨN (Regulatory Layer) — bác sĩ yêu cầu 03/12/2026 «gắn chặt với các chuẩn quốc tế». Mỗi chuẩn: phiên bản, nguồn chính thức, cổng áp dụng, chuỗi phiên bản trong mã (Q4), điều khoản được mã trích dẫn (Q3), ngày + căn cứ rà soát nguồn chính thức (Q5 — chỉ ghi khi ĐÃ đọc được nguồn; chưa đọc được ⇒ null + ghi chú). Kiểm: python3 tools/lop_quy_chuan.py kiem. Không phải ý kiến pháp lý.",
  "han_ra_soat_ngay": 365,
  "chuan": [
@@ -2354,6 +2354,164 @@
    "ngay_ra_soat": "2026-12-10",
    "can_cu_ra_soat": "Đọc PDF chính thức trên epoc.cochrane.org ngày 10/12/2026: tiêu đề «Suggested risk of bias criteria for EPOC reviews», chân trang «Suggested Risk of bias 2017 08», trích dẫn đề nghị «EPOC Resources for review authors, 2017»; mục 2 «Risk of bias for interrupted time series studies» — bảy tiêu chí chuẩn. Trang tài nguyên ghi nhóm EPOC «no longer active», không ghi tài liệu bị thay thế.",
    "bac_uu_tien": 5
+  },
+  {
+   "ma": "SPIRIT-PRO-2018",
+   "ten": "SPIRIT-PRO Extension — patient-reported outcomes in clinical trial protocols",
+   "phien_ban": "SPIRIT-PRO 2018",
+   "nguon": "https://doi.org/10.1001/jama.2017.21903",
+   "ap_dung_cong": [
+    "G1"
+   ],
+   "khop_co_so": "SPIRIT\\-PRO 2018",
+   "khop_can_cu": "SPIRIT-PRO",
+   "pmid": [
+    "29411037"
+   ],
+   "phien_ban_trong_ma": [
+    {
+     "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
+     "chuoi": "SPIRIT-PRO 2018"
+    }
+   ],
+   "dieu_khoan": [],
+   "ngay_ra_soat": "2026-12-13",
+   "can_cu_ra_soat": "PubMed PMID 29411037 (siêu dữ liệu + tóm tắt đọc 13/12/2026; kiểm rút bài 13/12/2026: OK, nguồn kết luận PubMed): JAMA 2018;319(5):483-494, Calvert M và cs., DOI 10.1001/jama.2017.21903 — khớp tên và phiên bản chuẩn mà mã thi hành («SPIRIT-PRO 2018»).",
+   "khop_thi_hanh": "SPIRIT-PRO(?: 2018)?",
+   "bac_uu_tien": 4
+  },
+  {
+   "ma": "CONSORT-PRO-2013",
+   "ten": "CONSORT PRO extension — reporting of patient-reported outcomes in randomized trials",
+   "phien_ban": "CONSORT-PRO 2013",
+   "nguon": "https://doi.org/10.1001/jama.2013.879",
+   "ap_dung_cong": [
+    "G7"
+   ],
+   "khop_co_so": "CONSORT\\-PRO 2013",
+   "khop_can_cu": "CONSORT-PRO",
+   "pmid": [
+    "23443445"
+   ],
+   "phien_ban_trong_ma": [
+    {
+     "tep": "tools/tieu_chi_ban_thao.py",
+     "chuoi": "CONSORT-PRO 2013"
+    }
+   ],
+   "dieu_khoan": [],
+   "ngay_ra_soat": "2026-12-13",
+   "can_cu_ra_soat": "PubMed PMID 23443445 (siêu dữ liệu + tóm tắt đọc 13/12/2026; kiểm rút bài 13/12/2026: OK, nguồn kết luận PubMed): JAMA 2013;309(8):814-22, Calvert M và cs., DOI 10.1001/jama.2013.879 — khớp tên và phiên bản chuẩn mà mã thi hành («CONSORT-PRO 2013»).",
+   "khop_thi_hanh": "CONSORT-PRO(?: 2013)?",
+   "bac_uu_tien": 4
+  },
+  {
+   "ma": "CONSORT-PILOT-2016",
+   "ten": "CONSORT 2010 statement: extension to randomised pilot and feasibility trials",
+   "phien_ban": "CONSORT Pilot 2016",
+   "nguon": "https://doi.org/10.1136/bmj.i5239",
+   "ap_dung_cong": [
+    "G1",
+    "G7"
+   ],
+   "khop_co_so": "CONSORT Pilot 2016",
+   "khop_can_cu": "CONSORT [Pp]ilot",
+   "pmid": [
+    "27777223"
+   ],
+   "phien_ban_trong_ma": [
+    {
+     "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
+     "chuoi": "CONSORT Pilot 2016"
+    }
+   ],
+   "dieu_khoan": [],
+   "ngay_ra_soat": "2026-12-13",
+   "can_cu_ra_soat": "PubMed PMID 27777223 (siêu dữ liệu + tóm tắt đọc 13/12/2026; kiểm rút bài 13/12/2026: OK, nguồn kết luận PubMed): BMJ 2016;355:i5239, Eldridge SM và cs., DOI 10.1136/bmj.i5239 — khớp tên và phiên bản chuẩn mà mã thi hành («CONSORT Pilot 2016»).",
+   "khop_thi_hanh": "CONSORT Pilot(?: 2016)?",
+   "bac_uu_tien": 4
+  },
+  {
+   "ma": "SAGER-2016",
+   "ten": "SAGER — Sex and Gender Equity in Research guidelines",
+   "phien_ban": "SAGER 2016",
+   "nguon": "https://doi.org/10.1186/s41073-016-0007-6",
+   "ap_dung_cong": [
+    "G1",
+    "G7"
+   ],
+   "khop_co_so": "SAGER 2016",
+   "khop_can_cu": "\\bSAGER\\b",
+   "pmid": [
+    "29451543",
+    "39707570"
+   ],
+   "phien_ban_trong_ma": [
+    {
+     "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
+     "chuoi": "SAGER 2016"
+    }
+   ],
+   "dieu_khoan": [],
+   "ngay_ra_soat": "2026-12-13",
+   "can_cu_ra_soat": "PubMed PMID 29451543, 39707570 (siêu dữ liệu + tóm tắt đọc 13/12/2026; kiểm rút bài 13/12/2026: OK, nguồn kết luận PubMed): Res Integr Peer Rev 2016;1:2, Heidari S và cs.; Publisher Correction 2024 PMID 39707570 (đính chính, không phải rút bài), DOI 10.1186/s41073-016-0007-6 — khớp tên và phiên bản chuẩn mà mã thi hành («SAGER 2016»).",
+   "khop_thi_hanh": "SAGER(?: 2016)?",
+   "bac_uu_tien": 4
+  },
+  {
+   "ma": "GRIPP2-2017",
+   "ten": "GRIPP2 — reporting checklists for patient and public involvement in research",
+   "phien_ban": "GRIPP2 2017",
+   "nguon": "https://doi.org/10.1136/bmj.j3453",
+   "ap_dung_cong": [
+    "G1",
+    "G7"
+   ],
+   "khop_co_so": "GRIPP2 2017",
+   "khop_can_cu": "GRIPP2",
+   "pmid": [
+    "28768629"
+   ],
+   "phien_ban_trong_ma": [
+    {
+     "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
+     "chuoi": "GRIPP2 2017"
+    }
+   ],
+   "dieu_khoan": [],
+   "ngay_ra_soat": "2026-12-13",
+   "can_cu_ra_soat": "PubMed PMID 28768629 (siêu dữ liệu + tóm tắt đọc 13/12/2026; kiểm rút bài 13/12/2026: OK, nguồn kết luận PubMed): BMJ 2017;358:j3453, Staniszewska S và cs., DOI 10.1136/bmj.j3453 — khớp tên và phiên bản chuẩn mà mã thi hành («GRIPP2 2017»).",
+   "khop_thi_hanh": "GRIPP2(?: 2017)?",
+   "bac_uu_tien": 4
+  },
+  {
+   "ma": "CHART-2025",
+   "ten": "CHART — reporting guideline for Chatbot Health Advice studies",
+   "phien_ban": "CHART 2025",
+   "nguon": "https://doi.org/10.1186/s12916-025-04274-w",
+   "ap_dung_cong": [
+    "G1",
+    "G7"
+   ],
+   "khop_co_so": "CHART 2025",
+   "khop_can_cu": "\\bCHART\\b",
+   "pmid": [
+    "40745595",
+    "40747871",
+    "40753040",
+    "40747825"
+   ],
+   "phien_ban_trong_ma": [
+    {
+     "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
+     "chuoi": "CHART 2025"
+    }
+   ],
+   "dieu_khoan": [],
+   "ngay_ra_soat": "2026-12-13",
+   "can_cu_ra_soat": "PubMed PMID 40745595, 40747871, 40753040, 40747825 (siêu dữ liệu + tóm tắt đọc 13/12/2026; kiểm rút bài 13/12/2026: OK, nguồn kết luận PubMed): BMC Med 2025;23(1):447, CHART Collaborative; đồng xuất bản JAMA Netw Open PMID 40747871, Artif Intell Med PMID 40753040, Br J Surg PMID 40747825, DOI 10.1186/s12916-025-04274-w — khớp tên và phiên bản chuẩn mà mã thi hành («CHART 2025»).",
+   "khop_thi_hanh": "CHART(?: 2025)?",
+   "bac_uu_tien": 4
   }
  ],
  "ngay_cap_nhat": null,
