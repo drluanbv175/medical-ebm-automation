@@ -916,14 +916,189 @@ def chuyen(md: str, nam: Optional[int] = None, don_vi: str = "") -> KetQua:
     return kq
 
 
+# ── Dàn trang bản nộp: thân ≤ trần số trang (13/12/2026) ──────────────────────────────────────────────────────────
+# VÌ SAO: hướng dẫn chung mục II cho đề cương «tối thiểu 25 trang, tối đa 30–35 trang». Đo 13/12/2026 bằng Word thật
+# (xuất .docx → PDF, đếm trang có đề mục): thân (Đặt vấn đề → hết Chương 3) BTM = 77 trang, C1a = 97 trang — gấp 2–3 lần
+# trần, vì đề cương của hệ viết theo độ sâu SPIRIT/STROBE/SAP. Cách đáp ứng KHÔNG đổi chữ: bản Word nộp DỜI NGUYÊN VĂN
+# phần chi tiết của các mục lớn sang một phụ lục cuối; trong thân giữ đề mục (giữ số mục, mọi tham chiếu «mục 2.6.5» vẫn
+# đúng), đoạn mở đầu và một dòng dẫn tới phụ lục. Bản .md giữ ĐẦY ĐỦ (bộ kiểm, mẫu DTCS/HĐĐĐ, phản biện máy đọc theo
+# mục); `khoi_phuc_ban_day_du(rut_gon_ban_nop(md)) == md` là bất biến (chỉ dời chỗ, không thêm bớt chữ).
+# Thứ tự dời (chỉ khi thân còn vượt mục tiêu): (1) chi tiết kỹ thuật Chương 2 + nhóm nhỏ/độ nhạy/hạn chế của Chương 3;
+# (2) tổng quan Chương 1 + dự kiến bàn luận; (3) khung bảng kết quả Chương 3 + cỡ mẫu. KHÔNG BAO GIỜ dời: đặt vấn đề,
+# mục tiêu, khoảng trống nghiên cứu, tiêu chuẩn chọn/loại trừ, địa điểm–thời gian, thiết kế, câu hỏi và giả thuyết.
+
+TEN_PHU_LUC_CHI_TIET = "NỘI DUNG CHI TIẾT CỦA CÁC MỤC TRONG THÂN ĐỀ CƯƠNG"
+_PL_CHI_TIET_RE = re.compile(r"^# PHỤ LỤC ([A-Z])\. " + re.escape(TEN_PHU_LUC_CHI_TIET) + r"$")
+_DE_MUC_THAN_RE = re.compile(r"^(#{1,3})\s+(.*)$")
+_SO_DE_MUC_RE = re.compile(r"^(\d+(?:\.\d+)+)\.\s+(.+)$")
+_KHONG_PHAI_LOI_DAN_RE = re.compile(r"^\s*(?:\||[-*+]\s|\d+[.)]\s|!\[|>|```|\*\*(?:Bảng|Hình|Biểu đồ|Sơ đồ)\b)")
+_GIU_LAI_RE = {
+    "1": re.compile(r"khoảng trống"),
+    "2": re.compile(r"tiêu chuẩn|nhóm bệnh|địa điểm|thời gian nghiên cứu|thiết kế nghiên cứu|câu hỏi|giả thuyết|"
+                    r"^đối tượng nghiên cứu$"),
+}
+_UU_TIEN_1_C3_RE = re.compile(r"nhóm nhỏ|độ nhạy|hạn chế|dữ liệu thiếu|tỷ lệ đáp ứng")
+LOI_DAN_TOI_DA = 1200  # đoạn mở đầu dài hơn ⇒ không giữ (cả đoạn nằm ở phụ lục) — không cắt giữa đoạn
+CHI_TIET_TOI_THIEU = 300  # phần dời ngắn hơn ⇒ không đáng một dòng dẫn
+
+
+def _dong_dan(chu: str, k: int) -> str:
+    return f"*Nội dung chi tiết của mục này trình bày tại Phụ lục {chu}, mục {chu}.{k}.*"
+
+
+def _uu_tien(chuong: str, ten: str) -> Optional[int]:
+    """Bậc dời của một mục thân (1 dời trước … 3 dời sau cùng); None = không bao giờ dời."""
+    t = unicodedata.normalize("NFC", ten).strip().lower()
+    giu = _GIU_LAI_RE.get(chuong)
+    if giu is not None and giu.search(t):
+        return None
+    if chuong == "2":
+        return 3 if re.match(r"^cỡ mẫu$", t) else 1
+    if chuong == "3":
+        if _UU_TIEN_1_C3_RE.search(t):
+            return 1
+        return 2 if "bàn luận" in t else 3
+    if chuong == "1":
+        return 2
+    return None
+
+
+def rut_gon_ban_nop(md: str, trang_muc_tieu: Optional[int] = None) -> Tuple[str, List[str]]:
+    """Bản dàn trang để XUẤT WORD NỘP: dời nguyên văn phần chi tiết của các mục lớn sang phụ lục cuối tới khi thân ước
+    ≤ `trang_muc_tieu` trang (mặc định `SO_TRANG_MUC_TIEU_BAN_NOP` của bộ kiểm K14; ước bằng `uoc_trang` với hằng ĐO —
+    văn xuôi và hàng bảng, hiệu chuẩn trên Word thật).
+    Văn bản chưa theo khuôn, đã dàn hoặc thân đã đủ ngắn ⇒ trả nguyên văn. Trả (md_nộp, báo cáo các mục đã dời)."""
+    import kiem_de_cuong_nop_hoi_dong as KDN  # noqa: PLC0415 — tránh nạp vòng
+
+    dong = md.split("\n")
+    if DAU_KHUON not in md or any(_PL_CHI_TIET_RE.match(d) for d in dong):
+        return md, []
+    i_dvd = next((i for i, d in enumerate(dong) if d == "# ĐẶT VẤN ĐỀ"), None)
+    i_tl = next((i for i, d in enumerate(dong) if d == "# TÀI LIỆU THAM KHẢO"), None)
+    if i_dvd is None or i_tl is None or i_tl < i_dvd:
+        return md, []
+    tran = trang_muc_tieu if trang_muc_tieu is not None else KDN.SO_TRANG_MUC_TIEU_BAN_NOP
+
+    def _trang(doan: Sequence[str]) -> float:
+        return KDN.uoc_trang(doan, KDN.KY_TU_MOI_TRANG_DO, KDN.HANG_BANG_MOI_TRANG_DO)
+
+    tong = _trang(dong[i_dvd:i_tl])
+    if tong <= tran:
+        return md, []
+    # đề mục cấp 1–3 trong thân và phần nội dung RIÊNG của từng đề mục (tới đề mục kế tiếp, bất kể cấp)
+    de_muc = [(i, len(m.group(1)), m.group(2)) for i in range(i_dvd, i_tl)
+              for m in [_DE_MUC_THAN_RE.match(dong[i])] if m]
+    ung_vien = []
+    chuong = "0"
+    for k, (i, cap, ten) in enumerate(de_muc):
+        if cap == 1:
+            mc = _DE_MUC_CHUONG_RE.match(dong[i])
+            chuong = mc.group(1) if mc else "0"
+            continue
+        ms = _SO_DE_MUC_RE.match(ten)
+        bac = _uu_tien(chuong, ms.group(2)) if ms else None
+        if bac is None:
+            continue
+        het = de_muc[k + 1][0] if k + 1 < len(de_muc) else i_tl
+        j = i + 1
+        while j < het and not dong[j].strip():
+            j += 1
+        a = j  # đầu phần dời: sau đoạn mở đầu (nếu giữ) và các dòng trống tiếp theo
+        if j < het and not _KHONG_PHAI_LOI_DAN_RE.match(dong[j]):
+            k_doan = j
+            while k_doan < het and dong[k_doan].strip():
+                k_doan += 1
+            if len("\n".join(dong[j:k_doan])) <= LOI_DAN_TOI_DA:
+                a = k_doan
+                while a < het and not dong[a].strip():
+                    a += 1
+        b = het  # cuối phần dời: bỏ dòng trống và gạch ngang trước đề mục kế tiếp
+        while b > a and (not dong[b - 1].strip() or dong[b - 1].strip() == "---"):
+            b -= 1
+        co = _trang(dong[a:b])
+        if b > a and KDN._so_ky_tu(dong[a:b]) >= CHI_TIET_TOI_THIEU:
+            ung_vien.append({"bac": bac, "dau": a, "cuoi": b, "co": co, "so": ms.group(1), "ten": ms.group(2)})
+    da_chon = []
+    for bac in (1, 2, 3):
+        for u in sorted((u for u in ung_vien if u["bac"] == bac), key=lambda u: -u["co"]):
+            if tong <= tran:
+                break
+            da_chon.append(u)
+            tong -= u["co"] - _trang([_dong_dan("Z", 99)])
+    if not da_chon:
+        return md, []
+    da_chon.sort(key=lambda u: u["dau"])
+    chu_pl = sorted({m.group(1) for d in dong[i_tl:] for m in [re.match(r"^# PHỤ LỤC ([A-Z])\.", d)] if m})
+    chu = next(c for c in "ABCDEFGHIJKLMNOPQRSTUVWXYZ" if not chu_pl or c > chu_pl[-1])
+    moi = list(dong)
+    for k, u in reversed(list(enumerate(da_chon, 1))):
+        moi[u["dau"]:u["cuoi"]] = [_dong_dan(chu, k)]
+    pl = ["", "---", "", f"# PHỤ LỤC {chu}. {TEN_PHU_LUC_CHI_TIET}", ""]
+    for k, u in enumerate(da_chon, 1):
+        pl += [f"## {chu}.{k}. Chi tiết mục {u['so']}. {u['ten']}", ""] + dong[u["dau"]:u["cuoi"]] + [""]
+    # mục lục: thêm phụ lục mới sau dòng cuối của danh sách mục lục
+    i_ml = next((i for i, d in enumerate(moi) if d == "# MỤC LỤC"), None)
+    if i_ml is not None:
+        j = i_ml + 1
+        while j < len(moi) and not moi[j].startswith("- "):
+            j += 1
+        while j < len(moi) and moi[j].startswith("- "):
+            j += 1
+        moi[j:j] = [f"- PHỤ LỤC {chu}. {TEN_PHU_LUC_CHI_TIET}"] + [
+            f"- {chu}.{k}. Chi tiết mục {u['so']}. {u['ten']}" for k, u in enumerate(da_chon, 1)]
+    van = "\n".join(moi).rstrip("\n") + "\n" + "\n".join(pl).rstrip("\n") + "\n"
+    bao = [f"mục {u['so']} (≈ {u['co']:.1f} trang) → Phụ lục {chu}.{k}" for k, u in enumerate(da_chon, 1)]
+    return van, bao
+
+
+def khoi_phuc_ban_day_du(md_nop: str) -> str:
+    """Ngược của `rut_gon_ban_nop`: đưa phần chi tiết ở phụ lục về đúng chỗ, bỏ dòng dẫn, mục lục thêm và phụ lục."""
+    dong = md_nop.split("\n")
+    i_pl = next((i for i, d in enumerate(dong) if _PL_CHI_TIET_RE.match(d)), None)
+    if i_pl is None:
+        return md_nop
+    chu = _PL_CHI_TIET_RE.match(dong[i_pl]).group(1)
+    khoi: Dict[int, List[str]] = {}
+    tieu = re.compile(rf"^## {chu}\.(\d+)\. Chi tiết mục ")
+    hien = None
+    for d in dong[i_pl + 1:]:
+        m = tieu.match(d)
+        if m:
+            hien = int(m.group(1))
+            khoi[hien] = []
+        elif hien is not None:
+            khoi[hien].append(d)
+    for k in khoi:  # bỏ dòng trống bao quanh khối (do bản dàn trang thêm)
+        while khoi[k] and not khoi[k][0]:
+            khoi[k].pop(0)
+        while khoi[k] and not khoi[k][-1]:
+            khoi[k].pop()
+    # phần trước phụ lục: bỏ «---» và dòng trống ngăn cách mà bản dàn trang thêm
+    truoc = dong[:i_pl]
+    while truoc and (not truoc[-1] or truoc[-1] == "---"):
+        truoc.pop()
+    ra: List[str] = []
+    for d in truoc:
+        m = re.fullmatch(rf"\*Nội dung chi tiết của mục này trình bày tại Phụ lục {chu}, mục {chu}\.(\d+)\.\*", d)
+        if m and int(m.group(1)) in khoi:
+            ra.extend(khoi[int(m.group(1))])
+        elif d == f"- PHỤ LỤC {chu}. {TEN_PHU_LUC_CHI_TIET}" or re.match(rf"^- {chu}\.\d+\. Chi tiết mục ", d):
+            continue
+        else:
+            ra.append(d)
+    return "\n".join(ra) + "\n"
+
+
 # ── Ghi ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
 def xuat_word(md: str, docx_p: Path) -> Optional[str]:
+    """Bản Word NỘP: dàn trang thân ≤ trần số trang (`rut_gon_ban_nop`) rồi xuất theo khuôn BVQY175. Bản .md giữ đầy
+    đủ — chỉ bản Word (văn bản người ký và nộp) dời chi tiết sang phụ lục."""
     try:
         import md2docx_vn  # noqa: PLC0415
     except ImportError:
         return None
-    md2docx_vn.markdown_to_docx(md, docx_p, khuon_bvqy175=True)
+    md2docx_vn.markdown_to_docx(rut_gon_ban_nop(md)[0], docx_p, khuon_bvqy175=True)
     return docx_p.as_posix()
 
 
@@ -963,17 +1138,53 @@ def chay(study: str, out_dir: Path, ghi: bool = False, nam: Optional[int] = None
     return ra
 
 
+def xuat_word_ban_nop(study: str, out_dir: Path) -> int:
+    """Xuất lại bản Word NỘP từ .md hiện có (không đổi .md): dàn trang thân, sao lưu Word cũ, chạy bộ kiểm. Mã thoát
+    0 đạt · 1 còn lỗi kiểm · 2 thiếu .md hoặc thiếu python-docx."""
+    md_p = out_dir / (TEN_DE_CUONG.format(study=study) + ".md")
+    if not md_p.is_file():
+        print(f"❌ thiếu {md_p.name}", file=sys.stderr)
+        return 2
+    md = md_p.read_text(encoding="utf-8")
+    docx_p = out_dir / (TEN_DE_CUONG.format(study=study) + ".docx")
+    if docx_p.is_file():
+        sl = out_dir / "_sao_luu_de_cuong"
+        sl.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(docx_p, sl / f"{docx_p.stem}.truoc-dan-trang-{datetime.now().strftime('%Y%m%dT%H%M%S')}.docx")
+    _md_nop, bao = rut_gon_ban_nop(md)
+    if xuat_word(md, docx_p) is None:
+        print("❌ thiếu python-docx — chưa xuất được Word", file=sys.stderr)
+        return 2
+    import kiem_de_cuong_nop_hoi_dong as KDN  # noqa: PLC0415
+
+    print(f"BẢN WORD NỘP — {study}: {docx_p.as_posix()}")
+    print(f"  Dời sang phụ lục: {len(bao)} mục" if bao else "  Thân đã trong trần — không dời mục nào")
+    for x in bao:
+        print(f"  • {x}")
+    loi = KDN.kiem(out_dir, study)
+    print(f"  Bộ kiểm đề cương nộp: {'ĐẠT' if not loi else f'{len(loi)} lỗi'}")
+    for x in loi[:15]:
+        print(f"    ✗ {x}")
+    print("  ⚠ Đề cương đổi ⇒ gói G10 đã khoá (nếu có) thành cũ: lắp lại G10 và PI ký lại.")
+    print("  Cần bác sĩ kiểm chứng.")
+    return 0 if not loi else 1
+
+
 def main(argv: Optional[Sequence[str]] = None) -> int:
     ap = argparse.ArgumentParser(description="Chuyển đề cương nộp sang khuôn hướng dẫn chung (BVQY175).")
     ap.add_argument("--study", required=True)
     ap.add_argument("--exports-root", type=Path, default=BASE / "exports")
     ap.add_argument("--ghi", action="store_true", help="ghi (mặc định CHẠY KHÔ); sao lưu bản cũ trước")
     ap.add_argument("--xem", action="store_true", help="in toàn văn bản đã chuyển")
+    ap.add_argument("--xuat-word", action="store_true",
+                    help="chỉ xuất lại bản Word NỘP từ .md hiện có (dàn trang thân ≤ trần số trang); sao lưu Word cũ")
     ap.add_argument("--json", action="store_true")
     a = ap.parse_args(argv)
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", a.study):
         print(f"❌ mã đề tài không hợp lệ: {a.study!r}", file=sys.stderr)
         return 3
+    if a.xuat_word:
+        return xuat_word_ban_nop(a.study, a.exports_root / a.study)
     ra = chay(a.study, a.exports_root / a.study, a.ghi)
     if "loi" in ra:
         print(f"❌ {ra['loi']}", file=sys.stderr)

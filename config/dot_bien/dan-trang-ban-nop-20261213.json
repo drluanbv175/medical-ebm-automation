@@ -1,0 +1,117 @@
+{
+ "ghi_chu": "Dàn trang bản Word nộp ≤ trần số trang + hiệu chuẩn K14 trên Word thật (13/12/2026): BTM thân 77 → 29 trang, C1a 97 → 29 trang (đo Word thật). Mỗi đột biến phải bị test bắt.",
+ "dot_bien": [
+  {
+   "ma": "DTBN-KHONG-GIU-COT-LOI",
+   "chot": "[dàn trang] mục cốt lõi (khoảng trống, tiêu chuẩn chọn, thiết kế…) không bao giờ dời",
+   "tep": "tools/khuon_de_cuong_bvqy175.py",
+   "cu": "    if giu is not None and giu.search(t):\n        return None\n",
+   "moi": "    if False:\n        return None\n",
+   "test": "tests/test_dan_trang_ban_nop_20261213.py"
+  },
+  {
+   "ma": "DTBN-THU-TU-BAC",
+   "chot": "[dàn trang] dời chi tiết kỹ thuật trước, tổng quan/bàn luận sau, khung bảng sau cùng",
+   "tep": "tools/khuon_de_cuong_bvqy175.py",
+   "cu": "    for bac in (1, 2, 3):\n",
+   "moi": "    for bac in (3, 2, 1):\n",
+   "test": "tests/test_dan_trang_ban_nop_20261213.py"
+  },
+  {
+   "ma": "DTBN-DUNG-SOM",
+   "chot": "[dàn trang] dừng dời khi thân đã ≤ mục tiêu",
+   "tep": "tools/khuon_de_cuong_bvqy175.py",
+   "cu": "            if tong <= tran:\n                break\n",
+   "moi": "            if tong < 0:\n                break\n",
+   "test": "tests/test_dan_trang_ban_nop_20261213.py"
+  },
+  {
+   "ma": "DTBN-LOI-DAN-MAT",
+   "chot": "[dàn trang] đoạn mở đầu của mục dời ở lại thân",
+   "tep": "tools/khuon_de_cuong_bvqy175.py",
+   "cu": "                a = k_doan\n",
+   "moi": "                a = j\n",
+   "test": "tests/test_dan_trang_ban_nop_20261213.py"
+  },
+  {
+   "ma": "DTBN-KHOI-PHUC-SAI",
+   "chot": "[dàn trang] khôi phục bản đầy đủ đúng từng byte",
+   "tep": "tools/khuon_de_cuong_bvqy175.py",
+   "cu": "            ra.extend(khoi[int(m.group(1))])\n",
+   "moi": "            ra.append(d)\n",
+   "test": "tests/test_dan_trang_ban_nop_20261213.py"
+  },
+  {
+   "ma": "DTBN-XUAT-WORD-DAY-DU",
+   "chot": "[dàn trang] bản Word nộp xuất từ bản đã dàn trang",
+   "tep": "tools/khuon_de_cuong_bvqy175.py",
+   "cu": "    md2docx_vn.markdown_to_docx(rut_gon_ban_nop(md)[0], docx_p, khuon_bvqy175=True)\n",
+   "moi": "    md2docx_vn.markdown_to_docx(md, docx_p, khuon_bvqy175=True)\n",
+   "test": "tests/test_dan_trang_ban_nop_20261213.py"
+  },
+  {
+   "ma": "DTBN-SINH-BO-QUA",
+   "chot": "[dàn trang] bộ sinh đề cương xuất Word qua bộ dàn trang",
+   "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
+   "cu": "        KDC.xuat_word(van, docx_p)\n",
+   "moi": "        md2docx_vn.markdown_to_docx(van, docx_p, khuon_bvqy175=True)\n",
+   "test": "tests/test_dan_trang_ban_nop_20261213.py"
+  },
+  {
+   "ma": "DTBN-BANG-KHONG-TINH",
+   "chot": "[K14 ước trang] hàng bảng được tính vào số trang",
+   "tep": "tools/kiem_de_cuong_nop_hoi_dong.py",
+   "cu": "    return _so_ky_tu(van) / ky_tu + so_hang / hang\n",
+   "moi": "    return _so_ky_tu(van) / ky_tu\n",
+   "test": "tests/test_dan_trang_ban_nop_20261213.py"
+  },
+  {
+   "ma": "DTBN-DONG-KE-LA-HANG",
+   "chot": "[K14 ước trang] dòng kẻ bảng không là hàng",
+   "tep": "tools/kiem_de_cuong_nop_hoi_dong.py",
+   "cu": "    so_hang = sum(1 for d in bang if not _DONG_KE_BANG_RE.match(d))\n",
+   "moi": "    so_hang = len(bang)\n",
+   "test": "tests/test_dan_trang_ban_nop_20261213.py"
+  },
+  {
+   "ma": "DTBN-K14-DO-DAY-DU",
+   "chot": "[K14] đo thân của bản Word nộp, không đo bản .md đầy đủ",
+   "tep": "tools/kiem_de_cuong_nop_hoi_dong.py",
+   "cu": "            dn = KDC.rut_gon_ban_nop(md)[0].split(\"\\n\")\n",
+   "moi": "            dn = md.split(\"\\n\")\n",
+   "test": "tests/test_dan_trang_ban_nop_20261213.py"
+  },
+  {
+   "ma": "DTBN-K14-WORD-BO-QUA",
+   "chot": "[K14] bản Word thiếu phụ lục dàn trang ⇒ lỗi",
+   "tep": "tools/kiem_de_cuong_nop_hoi_dong.py",
+   "cu": "    if can and not co:\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_dan_trang_ban_nop_20261213.py"
+  },
+  {
+   "ma": "DTBN-K14-WORD-THUA",
+   "chot": "[K14] bản Word mang phụ lục mà .md không cần dời ⇒ lỗi",
+   "tep": "tools/kiem_de_cuong_nop_hoi_dong.py",
+   "cu": "    if co and not can:\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_dan_trang_ban_nop_20261213.py"
+  },
+  {
+   "ma": "DTBN-KIEM-KHONG-GOI",
+   "chot": "[K14] bộ kiểm gọi luật bản Word trên dòng thi hành",
+   "tep": "tools/kiem_de_cuong_nop_hoi_dong.py",
+   "cu": "    loi.extend(loi_k14_ban_word(md, docx_chu))\n",
+   "moi": "    # loi.extend(loi_k14_ban_word(md, docx_chu))\n",
+   "test": "tests/test_dan_trang_ban_nop_20261213.py"
+  },
+  {
+   "ma": "DTBN-HANG-SO-DO",
+   "chot": "[dàn trang] hằng mục tiêu 31 trang, 1.450 ký tự và 12 hàng mỗi trang",
+   "tep": "tools/kiem_de_cuong_nop_hoi_dong.py",
+   "cu": "SO_TRANG_MUC_TIEU_BAN_NOP = 31\n",
+   "moi": "SO_TRANG_MUC_TIEU_BAN_NOP = 35\n",
+   "test": "tests/test_dan_trang_ban_nop_20261213.py"
+  }
+ ]
+}

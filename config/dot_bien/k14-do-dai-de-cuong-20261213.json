@@ -1,5 +1,5 @@
 {
- "ghi_chu": "K14 mở rộng 13/12/2026 — số mục tiêu (≤ 2), đặt vấn đề (≤ 2 trang), thân đề cương (≤ 35 trang) và cả quyển (≥ 25 trang) theo hướng dẫn chung BVQY175 bác sĩ gửi lại. Mỗi đột biến phải bị test bắt. Bổ sung 13/12 tối: cho qua luật số mục tiêu (TQ-03) gắn băm bộ mục tiêu, đọc từ vết kiểm toán QMS fail-closed.",
+ "ghi_chu": "K14 mở rộng 13/12/2026 — số mục tiêu (≤ 2), đặt vấn đề (≤ 2 trang), thân đề cương (≤ 35 trang) và cả quyển (≥ 25 trang) theo hướng dẫn chung BVQY175 bác sĩ gửi lại. Mỗi đột biến phải bị test bắt. Bổ sung 13/12 tối: cho qua luật số mục tiêu (TQ-03) gắn băm bộ mục tiêu, đọc từ vết kiểm toán QMS fail-closed. Bổ sung 14/12: cho qua luật độ dài đặt vấn đề (TQ-03) gắn băm đoạn đặt vấn đề — nguồn chữ là ô G1/G0 đã khoá.",
  "dot_bien": [
   {
    "ma": "K14DD-MUC-TIEU-NGUONG",
@@ -35,25 +35,25 @@
   },
   {
    "ma": "K14DD-HANG-SO-RONG",
-   "chot": "[K14] hằng số rộng tay 2.500 ký tự/trang",
+   "chot": "[K14] hằng số rộng tay 1.600 ký tự/trang (hiệu chuẩn Word thật 13/12/2026)",
    "tep": "tools/kiem_de_cuong_nop_hoi_dong.py",
-   "cu": "KY_TU_MOI_TRANG_RONG = 2500\n",
-   "moi": "KY_TU_MOI_TRANG_RONG = 3000\n",
+   "cu": "KY_TU_MOI_TRANG_RONG = 1600\n",
+   "moi": "KY_TU_MOI_TRANG_RONG = 2500\n",
    "test": "tests/test_k14_do_dai_de_cuong_20261213.py"
   },
   {
    "ma": "K14DD-THAN-GOM-PHU-LUC",
    "chot": "[K14] thân đề cương không tính tài liệu tham khảo và phụ lục",
    "tep": "tools/kiem_de_cuong_nop_hoi_dong.py",
-   "cu": "            ky_tu = _so_ky_tu(dong[i_dvd - 1:i_tl - 1])\n",
-   "moi": "            ky_tu = _so_ky_tu(dong[i_dvd - 1:])\n",
+   "cu": "            than = dn[a:b] if a is not None and b is not None else dong[i_dvd - 1:i_tl - 1]\n",
+   "moi": "            than = dn[a:] if a is not None and b is not None else dong[i_dvd - 1:i_tl - 1]\n",
    "test": "tests/test_k14_do_dai_de_cuong_20261213.py"
   },
   {
    "ma": "K14DD-DAT-VAN-DE-TAT",
    "chot": "[K14] đặt vấn đề tối đa 2 trang",
    "tep": "tools/kiem_de_cuong_nop_hoi_dong.py",
-   "cu": "        if trang_dvd > SO_TRANG_DAT_VAN_DE_TOI_DA:\n",
+   "cu": "        if trang_dvd > SO_TRANG_DAT_VAN_DE_TOI_DA and bam_cho_qua_dvd != bam_dat_van_de(md):\n",
    "moi": "        if False:\n",
    "test": "tests/test_k14_do_dai_de_cuong_20261213.py"
   },
@@ -93,7 +93,7 @@
    "ma": "K14DD-NOI-KIEM",
    "chot": "[K14] kiem() gọi luật độ dài",
    "tep": "tools/kiem_de_cuong_nop_hoi_dong.py",
-   "cu": "    loi.extend(loi_k14_do_dai(md, ((qd_k14 or {}).get(\"chi_tiet\") or {}).get(\"bam_muc_tieu\")))\n",
+   "cu": "    loi.extend(loi_k14_do_dai(md, _bam(qd_k14, \"bam_muc_tieu\"), _bam(qd_dvd, \"bam_dat_van_de\")))\n",
    "moi": "    pass\n",
    "test": "tests/test_k14_do_dai_de_cuong_20261213.py"
   },
@@ -109,7 +109,7 @@
    "ma": "K14DD-CHO-QUA-BO-LOC-TIEU-CHI",
    "chot": "đọc cả quyết định cho qua của tiêu chí khác",
    "tep": "tools/kiem_de_cuong_nop_hoi_dong.py",
-   "cu": "              and (s.get(\"chi_tiet\") or {}).get(\"tieu_chi\") == TIEU_CHI_CHO_QUA_MUC_TIEU]\n",
+   "cu": "              and (s.get(\"chi_tiet\") or {}).get(\"tieu_chi\") == tieu_chi]\n",
    "moi": "              ]\n",
    "test": "tests/test_k14_do_dai_de_cuong_20261213.py"
   },
@@ -141,8 +141,56 @@
    "ma": "K14DD-CHO-QUA-NOI-KIEM-BO-QD",
    "chot": "hàm kiem không truyền quyết định cho qua (đổi hành vi so với sổ)",
    "tep": "tools/kiem_de_cuong_nop_hoi_dong.py",
-   "cu": "    loi.extend(loi_k14_do_dai(md, ((qd_k14 or {}).get(\"chi_tiet\") or {}).get(\"bam_muc_tieu\")))\n",
-   "moi": "    loi.extend(loi_k14_do_dai(md, None))\n",
+   "cu": "    loi.extend(loi_k14_do_dai(md, _bam(qd_k14, \"bam_muc_tieu\"), _bam(qd_dvd, \"bam_dat_van_de\")))\n",
+   "moi": "    loi.extend(loi_k14_do_dai(md, None, _bam(qd_dvd, \"bam_dat_van_de\")))\n",
+   "test": "tests/test_k14_do_dai_de_cuong_20261213.py"
+  },
+  {
+   "ma": "K14DD-DVD-CHO-QUA-BO-BAM",
+   "chot": "cho qua đặt vấn đề gắn băm đúng đoạn — chữ đổi ⇒ hết hiệu lực",
+   "tep": "tools/kiem_de_cuong_nop_hoi_dong.py",
+   "cu": "        if trang_dvd > SO_TRANG_DAT_VAN_DE_TOI_DA and bam_cho_qua_dvd != bam_dat_van_de(md):\n",
+   "moi": "        if trang_dvd > SO_TRANG_DAT_VAN_DE_TOI_DA and not bam_cho_qua_dvd:\n",
+   "test": "tests/test_k14_do_dai_de_cuong_20261213.py"
+  },
+  {
+   "ma": "K14DD-DVD-NOI-KIEM-BO-QD",
+   "chot": "kiem() truyền quyết định cho qua đặt vấn đề",
+   "tep": "tools/kiem_de_cuong_nop_hoi_dong.py",
+   "cu": "    loi.extend(loi_k14_do_dai(md, _bam(qd_k14, \"bam_muc_tieu\"), _bam(qd_dvd, \"bam_dat_van_de\")))\n",
+   "moi": "    loi.extend(loi_k14_do_dai(md, _bam(qd_k14, \"bam_muc_tieu\"), None))\n",
+   "test": "tests/test_k14_do_dai_de_cuong_20261213.py"
+  },
+  {
+   "ma": "K14DD-DVD-GHI-KHI-KHONG-DO",
+   "chot": "chỉ ghi cho qua đặt vấn đề khi luật đang đỏ",
+   "tep": "tools/kiem_de_cuong_nop_hoi_dong.py",
+   "cu": "    if trang <= SO_TRANG_DAT_VAN_DE_TOI_DA:\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_k14_do_dai_de_cuong_20261213.py"
+  },
+  {
+   "ma": "K14DD-DVD-DOC-SAI-TIEU-CHI",
+   "chot": "đọc cho qua đặt vấn đề đúng tiêu chí (không nhận quyết định số mục tiêu)",
+   "tep": "tools/kiem_de_cuong_nop_hoi_dong.py",
+   "cu": "    return _cho_qua_k14(out_dir, study, TIEU_CHI_CHO_QUA_DAT_VAN_DE)\n",
+   "moi": "    return _cho_qua_k14(out_dir, study, TIEU_CHI_CHO_QUA_MUC_TIEU)\n",
+   "test": "tests/test_k14_do_dai_de_cuong_20261213.py"
+  },
+  {
+   "ma": "K14DD-DVD-GHI-BAM-SAI",
+   "chot": "ghi cho qua đặt vấn đề gắn băm đoạn đặt vấn đề",
+   "tep": "tools/kiem_de_cuong_nop_hoi_dong.py",
+   "cu": "                          \"ma_tham_quyen\": \"TQ-03\", \"trang_uoc\": round(trang, 2), \"bam_dat_van_de\": bam_dat_van_de(md)})\n",
+   "moi": "                          \"ma_tham_quyen\": \"TQ-03\", \"trang_uoc\": round(trang, 2), \"bam_dat_van_de\": bam_muc_tieu(md)})\n",
+   "test": "tests/test_k14_do_dai_de_cuong_20261213.py"
+  },
+  {
+   "ma": "K14DD-DVD-BAM-BO-CHUAN",
+   "chot": "băm đặt vấn đề phủ cả đoạn (không chỉ dòng đầu)",
+   "tep": "tools/kiem_de_cuong_nop_hoi_dong.py",
+   "cu": "    return hashlib.sha256(\"\\n\".join(_chuan(d) for d in doan_dat_van_de(md) if d.strip()).encode(\"utf-8\")).hexdigest()\n",
+   "moi": "    return hashlib.sha256(\"\\n\".join(_chuan(d) for d in doan_dat_van_de(md)[:1] if d.strip()).encode(\"utf-8\")).hexdigest()\n",
    "test": "tests/test_k14_do_dai_de_cuong_20261213.py"
   }
  ]
