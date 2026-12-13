@@ -345,6 +345,90 @@
     "vai": "agent",
     "ma": "dieu-phoi-nghien-cuu"
    }
+  },
+  {
+   "ma": "TD-20261213-v1-11",
+   "phien_ban": 1,
+   "luc": "2026-12-13T13:51:31Z",
+   "ly_do": "K14 đo độ dài đề cương nộp + cho qua số mục tiêu TQ-03 (bác sĩ 13/12: «TQ-01 Giữ 3 mục tiêu. K14 sẽ đỏ, nên cần quyết định cho qua (TQ-03)»); sổ hoàn thiện json_chua + YC-24/YC-25 + đính chính YC-23; bản sao agent dieu-phoi-g10",
+   "tep": [
+    "tools/kiem_de_cuong_nop_hoi_dong.py",
+    "tests/test_k14_do_dai_de_cuong_20261213.py",
+    "config/dot_bien/k14-do-dai-de-cuong-20261213.json",
+    "tools/yeu_cau_hoan_thien.py",
+    "tests/test_yeu_cau_hoan_thien_20261207.py",
+    "config/dot_bien/yc-json-chua-20261213.json",
+    "config/yeu_cau_hoan_thien.json",
+    ".claude/agents/dieu-phoi-g10.md",
+    "runtime/manifests/agent_source_manifest.csv"
+   ],
+   "can_cu": [
+    {
+     "loai": "pr",
+     "gia_tri": "medical-ebm-automation#643"
+    },
+    {
+     "loai": "pr",
+     "gia_tri": "EBM-drluanbv175#764"
+    }
+   ],
+   "capa": null,
+   "tac_nhan": {
+    "vai": "agent",
+    "ma": "dieu-phoi-nghien-cuu"
+   }
+  },
+  {
+   "ma": "TD-20261213-v1-12",
+   "phien_ban": 1,
+   "luc": "2026-12-13T13:51:31Z",
+   "ly_do": "G7-HUMAN-02 đọc mục KHAI BÁO của bản thảo (hở rà soát độc lập 13/12, bác sĩ «Gửi sang Mac» — PR nháp, bác sĩ gộp)",
+   "tep": [
+    "tools/g7_quality_gate.py",
+    "tests/test_g7_khai_bao_ban_thao_20261213.py",
+    "tests/test_g7_khoa_he_dot_bien_20261208.py",
+    "tests/test_g7_quality_gate_20260728.py",
+    "config/dot_bien/g7-khai-bao-ban-thao-20261213.json",
+    ".claude/agents/dieu-phoi-g7.md",
+    "runtime/manifests/agent_source_manifest.csv"
+   ],
+   "can_cu": [
+    {
+     "loai": "pr",
+     "gia_tri": "medical-ebm-automation#644"
+    },
+    {
+     "loai": "pr",
+     "gia_tri": "EBM-drluanbv175#765"
+    }
+   ],
+   "capa": null,
+   "tac_nhan": {
+    "vai": "agent",
+    "ma": "dieu-phoi-nghien-cuu"
+   }
+  },
+  {
+   "ma": "TD-20261213-v1-13",
+   "phien_ban": 1,
+   "luc": "2026-12-13T13:51:31Z",
+   "ly_do": "Gói ký G0 đọc báo cáo AI đối chiếu agent của engine_khoang_trong (đầu ra mồ côi — hở rà soát độc lập 13/12, bác sĩ «Gửi sang Mac» — PR nháp)",
+   "tep": [
+    "tools/dung_goi_ky.py",
+    "tests/test_g0_ai_doi_chieu_goi_ky_20261213.py",
+    "config/dot_bien/g0-ai-doi-chieu-goi-ky-20261213.json"
+   ],
+   "can_cu": [
+    {
+     "loai": "pr",
+     "gia_tri": "medical-ebm-automation#645"
+    }
+   ],
+   "capa": null,
+   "tac_nhan": {
+    "vai": "agent",
+    "ma": "dieu-phoi-nghien-cuu"
+   }
   }
  ]
 }
