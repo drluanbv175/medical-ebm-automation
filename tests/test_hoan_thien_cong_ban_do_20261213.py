@@ -148,3 +148,74 @@ def test_goi_ky_muc_g3_mang_khoi_rui_ro_va_md_in_ra(tmp_path, monkeypatch):
     assert "Rủi ro trước khi khoá" in phan_g3 and "Chất lượng chọn mẫu" in phan_g3 and "Dự báo sai lệch" in phan_g3
     assert g3["ky_duoc_ngay"] is not None and not any("sai lệch" in x for x in g3["dieu_kien"]), \
         "đánh giá hỗ trợ không được thành điều kiện chặn ký"
+
+
+# ── G4: SAP ↔ bộ máy G6 đo ngay lúc khoá (hướng hoàn thiện G4 — trước nay chỉ lộ ở G6 khi dữ liệu đã khoá) ──────────
+def _ghi_sap(out_dir, pp4=None):
+    from tests.test_hop_dong_sap_20261123 import _sap
+
+    out_dir.mkdir(parents=True, exist_ok=True)
+    van = _sap() if pp4 is None else _sap(pp4=pp4)
+    (out_dir / f"G4_A5_SAP_FINAL_{STUDY}.md").write_text(van, encoding="utf-8", newline="\n")
+
+
+def test_g6_chay_duoc_sap_trong_pham_vi(tmp_path):
+    _ghi_sap(tmp_path)
+    x = DGK.g6_chay_duoc_sap(tmp_path, STUDY)
+    assert x["ket"] == "CHAY_DUOC" and x["ngoai_pham_vi"] == [] and x["bao"] == []
+    assert x["so_phan_tich_bat_buoc"] >= 0
+    md = DGK._dong_g6_chay_duoc(x)
+    assert len(md) == 1 and "`CHAY_DUOC`" in md[0] and "không chặn" in md[0]
+
+
+def test_g6_chay_duoc_sap_ngoai_pham_vi_cung_nguon_voi_g6(tmp_path):
+    import chay_sap_g6 as CS6
+
+    _ghi_sap(tmp_path, pp4="Hồi quy nhị thức âm zero-inflated (ZINB); IRR")
+    van = (tmp_path / f"G4_A5_SAP_FINAL_{STUDY}.md").read_text(encoding="utf-8")
+    x = DGK.g6_chay_duoc_sap(tmp_path, STUDY)
+    assert x["ket"] == "CAN_SCRIPT_RIENG" and len(x["ngoai_pham_vi"]) == 1
+    assert x["bao"] == CS6.kiem_ngoai_pham_vi_sap(van) and x["bao"], "lời báo phải cùng một nguồn với G6"
+    md = DGK._dong_g6_chay_duoc(x)
+    assert "`CAN_SCRIPT_RIENG`" in md[0] and x["ngoai_pham_vi"][0] in md[0]
+    assert md[1:] == [f"  - {b}" for b in x["bao"]]
+
+
+def test_g6_chay_duoc_sap_thieu_sap_la_chua_do_duoc(tmp_path):
+    x = DGK.g6_chay_duoc_sap(tmp_path, STUDY)
+    assert set(x) == {"loi"} and x["loi"].startswith("chưa đo được")
+    assert "⚪" in DGK._dong_g6_chay_duoc(x)[0]
+
+
+def test_g6_chay_duoc_sap_bo_doc_hong_la_chua_do_duoc(tmp_path, monkeypatch):
+    import hop_dong_sap as HDS
+
+    _ghi_sap(tmp_path)
+
+    def _hong(_van):
+        raise ValueError("bộ đọc SAP hỏng")
+
+    monkeypatch.setattr(HDS, "rut_noi_dung", _hong)
+    x = DGK.g6_chay_duoc_sap(tmp_path, STUDY)
+    assert set(x) == {"loi"} and "hợp đồng SAP" in x["loi"]
+
+
+def test_goi_ky_muc_g4_mang_khoi_g6_va_khong_thanh_dieu_kien(tmp_path, monkeypatch):
+    ctx = DGK.NguCanh(STUDY, True, goc=tmp_path)
+    _ghi_sap(ctx.out_dir, pp4="Hồi quy nhị thức âm zero-inflated (ZINB); IRR")
+    (ctx.out_dir / "study_meta.json").write_text(json.dumps(_meta_cat_ngang()), encoding="utf-8", newline="\n")
+    monkeypatch.setattr(DGK, "_cham_cong_thuong", lambda gate, study, out_dir: {"dau": None, "muc": []})
+    bdm = _bdm()
+    bdm["danh_sach_khoa"] = [{"gate": "G4", "vai": ["PI"]}]
+    ctx.kq["khau_dang_mo"] = {"du_lieu": bdm}
+    ctx.kq["kiem_de_cuong"] = {"du_lieu": {}}
+    g = DGK.lap_goi_ky(ctx)
+    m = {(x["gate"], x["loai"]): x for x in g["muc"]}
+    g4 = [x for k, x in m.items() if k[0] == "G4"]
+    assert g4 and all(x["g6_chay_duoc"]["ket"] == "CAN_SCRIPT_RIENG" for x in g4)
+    assert all("g6_chay_duoc" not in x for k, x in m.items() if k[0] != "G4"), "khối G6 chỉ ở mục G4"
+    assert all(not any("G6" in d or "ngoài phạm vi" in d for d in x.get("dieu_kien") or []) for x in g4), \
+        "thông tin SAP↔G6 không được thành điều kiện chặn ký"
+    md = DGK.goi_ky_md({**g, "khau": []})
+    phan_g4 = md.split("### ")[[i for i, p in enumerate(md.split("### ")) if p.split(" — ")[0].endswith("G4")][0]]
+    assert "Bộ máy G6 chạy được SAP" in phan_g4 and "CAN_SCRIPT_RIENG" in phan_g4

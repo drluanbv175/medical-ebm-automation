@@ -495,6 +495,8 @@ def lap_goi_ky(ctx: NguCanh) -> Dict[str, Any]:
                             f"{ctx.study} (kỳ vọng PASS)"]
         if gate == "G3":
             item["rui_ro_truoc_khoa"] = rui_ro_truoc_khoa_g3(ctx.out_dir, ctx.study)
+        if gate == "G4":
+            item["g6_chay_duoc"] = g6_chay_duoc_sap(ctx.out_dir, ctx.study)
         muc.append(item)
         if gate == "G3":
             ps = kd.get("phai_sinh") or {}
@@ -590,6 +592,42 @@ def _dong_rui_ro_g3(rr: Dict[str, Any]) -> List[str]:
     return d
 
 
+def g6_chay_duoc_sap(out_dir: Path, study: str) -> Dict[str, Any]:
+    """SAP ↔ bộ máy G6 đo NGAY lúc khoá G4 (hướng hoàn thiện G4 của khung cổng; bản đo 13/12/2026): phương pháp SAP §4
+    khai mà bộ máy G6 CHƯA chạy (`hop_dong_sap.NGOAI_PHAM_VI`) — trước nay chỉ lộ ra ở G6 (`chay_sap_g6`, G6-AUTO-09)
+    khi dữ liệu đã khoá. Đọc SAP bằng bộ đọc SAP DUY NHẤT (`hop_dong_sap.rut_noi_dung`), lời báo lấy từ
+    `chay_sap_g6.kiem_ngoai_pham_vi_sap` (một nguồn). Thông tin cho người duyệt, KHÔNG chặn: phương pháp ngoài phạm vi
+    vẫn hợp lệ — thống kê viên chuẩn bị script riêng + kiểm chéo. Thiếu SAP/hỏng ⇒ «chưa đo được», không im lặng."""
+    import chay_sap_g6 as CS6  # noqa: PLC0415
+    import hop_dong_sap as HDS  # noqa: PLC0415
+
+    sap = out_dir / f"G4_A5_SAP_FINAL_{study}.md"
+    try:
+        van_ban = sap.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError) as exc:
+        return {"loi": f"chưa đo được — không đọc được {sap.name} ({type(exc).__name__})"}
+    try:
+        nd = HDS.rut_noi_dung(van_ban)
+        ngoai = [str(x.get("ten")) for x in nd.get("ngoai_pham_vi") or [] if isinstance(x, dict)]
+        bao = CS6.kiem_ngoai_pham_vi_sap(van_ban)
+    except Exception as exc:  # noqa: BLE001 — bộ đọc SAP hỏng không được làm sập gói ký; báo «chưa đo được»
+        return {"loi": f"chưa đo được — không đọc được hợp đồng SAP ({type(exc).__name__})"}
+    return {"ket": "CAN_SCRIPT_RIENG" if ngoai else "CHAY_DUOC", "ngoai_pham_vi": ngoai, "bao": bao,
+            "so_phan_tich_bat_buoc": len(nd.get("phan_tich_bat_buoc") or [])}
+
+
+def _dong_g6_chay_duoc(x: Dict[str, Any]) -> List[str]:
+    """Dòng Markdown của khối SAP ↔ bộ máy G6 trong mục G4."""
+    dau = "- Bộ máy G6 chạy được SAP này không (đo lúc khoá G4, thông tin — không chặn):"
+    if x.get("loi"):
+        return [f"{dau} ⚪ {x['loi']}"]
+    if not x.get("ngoai_pham_vi"):
+        return [f"{dau} `CHAY_DUOC` — mọi phương pháp §4 nằm trong phạm vi bộ máy G6 "
+                f"({x.get('so_phan_tich_bat_buoc', 0)} phân tích bắt buộc theo hợp đồng SAP)"]
+    return [f"{dau} `CAN_SCRIPT_RIENG` — {len(x['ngoai_pham_vi'])} phương pháp ngoài phạm vi: "
+            + ", ".join(x["ngoai_pham_vi"])] + [f"  - {b}" for b in x.get("bao") or []]
+
+
 def _rut_khau(k: Dict[str, Any]) -> Dict[str, Any]:
     return {x: k.get(x) for x in ("so", "ma", "ten", "chot", "dat", "tom_tat", "chay_kho")}
 
@@ -619,6 +657,8 @@ def goi_ky_md(g: Dict[str, Any]) -> str:
             d.append(f"- Biến `{x['bien']}`: {x['trang_thai']}, dấu công thức hiện tại `{x['dau_cong_thuc']}`")
         if m.get("rui_ro_truoc_khoa"):
             d += _dong_rui_ro_g3(m["rui_ro_truoc_khoa"])
+        if m.get("g6_chay_duoc"):
+            d += _dong_g6_chay_duoc(m["g6_chay_duoc"])
         if m.get("ghi_chu"):
             d.append(f"- Ghi chú: {m['ghi_chu']}")
         d += ["- Tài liệu:", "", "  | Tệp | SHA-256 |", "  |---|---|"]

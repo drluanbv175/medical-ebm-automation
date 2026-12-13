@@ -1,5 +1,5 @@
 {
- "ghi_chu": "13/12/2026 — hoàn thiện cổng theo bản đo tự động từng cổng (bác sĩ: «Nếu cổng nào chưa đạt 100% hãy hoàn thiện cho đạt 100% giúp tôi»): G2 khoa_hoc và G4 chat_luong có phép đo riêng của cổng (tiêu chí bộ chấm đang có, chuẩn áp dụng đúng cổng); mục G3 của gói ký mang khối rủi ro trước khi khoá (JBI chọn mẫu, ROBINS-E sai lệch), hỏng/thiếu ⇒ «chưa đo được». Thêm: rút bài SAU phát hành (G10 đã khoá) — công cụ rut_bai_sau_phat_hanh.py và phép đo ⑯ của Research Governor.",
+ "ghi_chu": "13/12/2026 — hoàn thiện cổng theo bản đo tự động từng cổng (bác sĩ: «Nếu cổng nào chưa đạt 100% hãy hoàn thiện cho đạt 100% giúp tôi»): G2 khoa_hoc và G4 chat_luong có phép đo riêng của cổng (tiêu chí bộ chấm đang có, chuẩn áp dụng đúng cổng); mục G3 của gói ký mang khối rủi ro trước khi khoá (JBI chọn mẫu, ROBINS-E sai lệch), hỏng/thiếu ⇒ «chưa đo được». Thêm: rút bài SAU phát hành (G10 đã khoá) — công cụ rut_bai_sau_phat_hanh.py và phép đo ⑯ của Research Governor. Thêm: mục G4 của gói ký mang khối SAP ↔ bộ máy G6 (phương pháp ngoài phạm vi, đo lúc khoá G4).",
  "dot_bien": [
   {
    "ma": "HTC-G2-KHOA-HOC-BO-SUNG-BO",
@@ -144,6 +144,46 @@
    "cu": "    elif ket == \"QUA_HAN\":\n",
    "moi": "    elif ket == \"QUA_HAN_X\":\n",
    "test": "tests/test_rut_bai_sau_phat_hanh_20261213.py"
+  },
+  {
+   "ma": "HTC-G4-KHONG-GAN-G6",
+   "chot": "[Gói ký G4] mục G4 không mang khối SAP ↔ bộ máy G6",
+   "tep": "tools/dung_goi_ky.py",
+   "cu": "            item[\"g6_chay_duoc\"] = g6_chay_duoc_sap(ctx.out_dir, ctx.study)\n",
+   "moi": "            pass\n",
+   "test": "tests/test_hoan_thien_cong_ban_do_20261213.py"
+  },
+  {
+   "ma": "HTC-G4-MD-KHONG-IN",
+   "chot": "[Gói ký G4] Markdown gói ký không in khối SAP ↔ G6",
+   "tep": "tools/dung_goi_ky.py",
+   "cu": "            d += _dong_g6_chay_duoc(m[\"g6_chay_duoc\"])\n",
+   "moi": "            pass\n",
+   "test": "tests/test_hoan_thien_cong_ban_do_20261213.py"
+  },
+  {
+   "ma": "HTC-G4-NGOAI-PHAM-VI-AN",
+   "chot": "[Gói ký G4] phương pháp ngoài phạm vi G6 bị báo là chạy được",
+   "tep": "tools/dung_goi_ky.py",
+   "cu": "\"ket\": \"CAN_SCRIPT_RIENG\" if ngoai else \"CHAY_DUOC\"",
+   "moi": "\"ket\": \"CHAY_DUOC\"",
+   "test": "tests/test_hoan_thien_cong_ban_do_20261213.py"
+  },
+  {
+   "ma": "HTC-G4-THIEU-SAP-IM-LANG",
+   "chot": "[Gói ký G4] thiếu SAP mà báo chạy được thay vì chưa đo được",
+   "tep": "tools/dung_goi_ky.py",
+   "cu": "return {\"loi\": f\"chưa đo được — không đọc được {sap.name}",
+   "moi": "return {\"ket\": \"CHAY_DUOC\", \"ngoai_pham_vi\": [], \"bao\": [], \"ghi\": f\"chưa đo được — không đọc được {sap.name}",
+   "test": "tests/test_hoan_thien_cong_ban_do_20261213.py"
+  },
+  {
+   "ma": "HTC-G4-BO-DOC-HONG-LAM-SAP",
+   "chot": "[Gói ký G4] bộ đọc SAP hỏng làm sập gói ký",
+   "tep": "tools/dung_goi_ky.py",
+   "cu": "except Exception as exc:  # noqa: BLE001 — bộ đọc SAP hỏng",
+   "moi": "except ZeroDivisionError as exc:  # noqa: BLE001 — bộ đọc SAP hỏng",
+   "test": "tests/test_hoan_thien_cong_ban_do_20261213.py"
   }
  ]
 }
