@@ -14,6 +14,7 @@ import pytest
 
 REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO / "tools"))
+sys.path.insert(0, str(REPO / "tests"))
 
 import approve_gate as AG  # noqa: E402
 import g4_bo_sung_muc_19 as BS  # noqa: E402
@@ -223,3 +224,20 @@ def test_cong_g4_chi_duong_cong_cu_bo_sung():
     """Hướng dẫn của G4-AUTO-10 trỏ công cụ bổ sung, không còn chỉ «sinh lại» (sinh lại làm mất nội dung sửa đổi)."""
     van = (REPO / "tools" / "g4_quality_gate.py").read_text(encoding="utf-8")
     assert "bổ sung bằng g4_bo_sung_muc_19.py" in van
+
+
+# ── chốt nhất quán: chữ khuôn §19 không phải nguồn bằng chứng của đề tài ─────────────────────────────────────────
+def test_trich_dan_khong_dem_dinh_danh_tieu_de_khuon_19(tmp_path, monkeypatch):
+    """SAP mang tiêu đề §19 (Gamble 2017, Hiemstra 2019) không bị báo «dẫn nguồn chưa có trong TLTK»; nguồn khác SAP
+    dẫn mà TLTK thiếu vẫn bị báo."""
+    import test_tong_quan_trich_dan_20261115 as T  # noqa: PLC0415 — dùng lại fixture đề cương sạch
+
+    T._hom_nay(monkeypatch)
+    T._sach(tmp_path)
+    T._ghi(tmp_path, f"G4_A5_SAP_FINAL_{T.S}.md", f"{G19.TIEU_DE_19}\n\nPhương pháp (PMID 11111111).\n")
+    k = T._truc(tmp_path)
+    assert "SAP dẫn nguồn chưa có" not in (k.get("ghi_chu") or "")
+    T._ghi(tmp_path, f"G4_A5_SAP_FINAL_{T.S}.md", f"{G19.TIEU_DE_19}\n\nTrọng số (doi:10.18637/jss.v009.i08).\n")
+    k = T._truc(tmp_path)
+    assert "SAP dẫn nguồn chưa có trong TLTK đề cương nộp: 10.18637/jss.v009.i08" in k["ghi_chu"]
+    assert "29260229" not in k["ghi_chu"] and "31818263" not in k["ghi_chu"]

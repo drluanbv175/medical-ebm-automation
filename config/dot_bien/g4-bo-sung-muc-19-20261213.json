@@ -1,5 +1,5 @@
 {
- "ghi_chu": "13/12/2026 — bổ sung §19 (Gamble 2017/Hiemstra 2019) vào SAP G4 đã có mà không sinh lại SAP: rào cổng khoá, rào đã có §19, rào thiết kế, kiểm tệp điền (mã, nguồn, một dòng), chỗ chèn cuối PHẦN 3, chạy thử không ghi, sao lưu trước khi ghi.",
+ "ghi_chu": "13/12/2026 — bổ sung §19 (Gamble 2017/Hiemstra 2019) vào SAP G4 đã có mà không sinh lại SAP: rào cổng khoá, rào đã có §19, rào thiết kế, kiểm tệp điền (mã, nguồn, một dòng), chỗ chèn cuối PHẦN 3, chạy thử không ghi, sao lưu trước khi ghi. Chốt trích dẫn xuyên cổng không đếm định danh chữ khuôn §19 là nguồn ngoài TLTK.",
  "dot_bien": [
   {
    "ma": "G4BS-BO-RAO-CONG-KHOA",
@@ -79,6 +79,22 @@
    "tep": "tools/g4_bo_sung_muc_19.py",
    "cu": "    bak.write_bytes(sap.read_bytes())\n",
    "moi": "    pass  # bak.write_bytes(sap.read_bytes())\n",
+   "test": "tests/test_g4_bo_sung_muc_19_20261213.py"
+  },
+  {
+   "ma": "NQ-TRICH-DAN-MIEN-MOI-NGUON-SAP",
+   "chot": "[Nhất quán trích dẫn] miễn MỌI nguồn SAP dẫn thay vì chỉ định danh chữ khuôn §19 — nguồn ngoài TLTK lọt",
+   "tep": "tools/nhat_quan_xuyen_cong.py",
+   "cu": "        ngoai = k - tham_chieu - set(lb) - (_dinh_danh_khuon_sap() if _g == \"G4\" else set())\n",
+   "moi": "        ngoai = set() if _g == \"G4\" else k - tham_chieu - set(lb)\n",
+   "test": "tests/test_g4_bo_sung_muc_19_20261213.py"
+  },
+  {
+   "ma": "NQ-TRICH-DAN-BO-MIEN-KHUON-19",
+   "chot": "[Nhất quán trích dẫn] định danh chữ khuôn §19 (Gamble/Hiemstra) bị báo là nguồn ngoài TLTK đề cương",
+   "tep": "tools/nhat_quan_xuyen_cong.py",
+   "cu": "        ngoai = k - tham_chieu - set(lb) - (_dinh_danh_khuon_sap() if _g == \"G4\" else set())\n",
+   "moi": "        ngoai = k - tham_chieu - set(lb)\n",
    "test": "tests/test_g4_bo_sung_muc_19_20261213.py"
   }
  ]
