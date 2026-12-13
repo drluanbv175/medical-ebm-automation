@@ -493,6 +493,8 @@ def lap_goi_ky(ctx: NguCanh) -> Dict[str, Any]:
                             "tại), "
                             f"rồi kiểm: python3 tools/{_BO_CHAM_CONG_THUONG.get(gate, 'gN_quality_gate')}.py --study "
                             f"{ctx.study} (kỳ vọng PASS)"]
+        if gate == "G0":
+            item["ai_doi_chieu_agent"] = ai_doi_chieu_agent_g0(ctx.out_dir, ctx.study)
         if gate == "G3":
             item["rui_ro_truoc_khoa"] = rui_ro_truoc_khoa_g3(ctx.out_dir, ctx.study)
         if gate == "G4":
@@ -528,6 +530,50 @@ def lap_goi_ky(ctx: NguCanh) -> Dict[str, Any]:
             "da_khoa": [g for g in hang if hang[g].get("da_khoa")], "muc": muc, "ho_so_don_vi": ho_so,
             "sau_trien_khai": sau, "khau": [_rut_khau(k) for k in ctx.kq.values()],
             "ranh_gioi": "Lệnh dựng gói ký không ký, không ghi sổ cái, không bật cờ xác nhận — chỉ chuẩn bị."}
+
+
+TEP_AI_G0 = "kiem_may_api/G0_AI_KHOANG_TRONG_{study}.json"
+SCHEMA_AI_G0 = "engine_khoang_trong/v1"
+
+
+def ai_doi_chieu_agent_g0(out_dir: Path, study: str) -> Dict[str, Any]:
+    """Kết quả lượt AI đối chiếu khoảng trống và tính mới với lời khai của agent (`engine_khoang_trong.py`, chạy khi bác
+    sĩ duyệt chi API) — đưa vào mục G0 của gói ký để PI thấy ĐỘ LỆCH AI ↔ agent ngay lúc chốt (13/12/2026: rà soát độc
+    lập ghi hở «G0: engine khoảng trống AI chưa ghi độ lệch AI↔agent» — báo cáo có nhưng không công cụ nào đọc).
+    Thông tin, không chặn; chưa có lượt/hỏng/sai schema ⇒ «chưa đo được», không bao giờ im lặng như đạt."""
+    p = out_dir / TEP_AI_G0.format(study=study)
+    if not p.is_file():
+        return {"loi": "chưa đo được — chưa có lượt AI đối chiếu (engine_khoang_trong.py, cần bác sĩ duyệt chi API)"}
+    d = _doc_json(p)
+    if d.get("schema") != SCHEMA_AI_G0 or d.get("study") != study:
+        return {"loi": "chưa đo được — báo cáo AI đối chiếu hỏng, sai schema hoặc của đề tài khác"}
+    tm = d.get("tinh_moi_ai") if isinstance(d.get("tinh_moi_ai"), dict) else {}
+    kt = [g for g in d.get("khoang_trong_ai") or [] if isinstance(g, dict)]
+    return {"luc": d.get("luc"), "model": d.get("model"),
+            "tinh_moi": {"ai": tm.get("muc"), "agent": tm.get("muc_agent"), "so_voi_agent": tm.get("so_voi_agent")},
+            "khoang_trong_co_can_cu": sum(1 for g in kt if g.get("trang_thai") == "co_can_cu"),
+            "khoang_trong_khong_xac_minh": sum(1 for g in kt if g.get("trang_thai") == "khong_xac_minh"),
+            "de_xuat_them": [str(x) for x in d.get("de_xuat_them") or []],
+            "can_pi_xem": d.get("can_pi_xem") if isinstance(d.get("can_pi_xem"), int) else None,
+            "bao_cao": TEP_AI_G0.format(study=study).replace(".json", ".md")}
+
+
+def _dong_ai_g0(x: Dict[str, Any]) -> List[str]:
+    """Dòng Markdown của khối AI ↔ agent ở mục G0."""
+    d = ["- AI đối chiếu với agent (đánh giá hỗ trợ, không chặn — PI đọc trước khi chốt G0):"]
+    if x.get("loi"):
+        return d + [f"  - ⚪ {x['loi']}"]
+    tm = x.get("tinh_moi") or {}
+    d.append(f"  - Lượt {x.get('luc')} · model `{x.get('model')}` · báo cáo `{x.get('bao_cao')}`")
+    d.append(f"  - Tính mới: AI `{tm.get('ai')}` · agent `{tm.get('agent')}` ⇒ `{tm.get('so_voi_agent')}`"
+             " (khop = cùng bậc · gan = lệch 1 bậc · lech = lệch ≥ 2 bậc, cần PI xem)")
+    d.append(f"  - Khoảng trống AI nêu: {x.get('khoang_trong_co_can_cu')} có căn cứ trong tập G0 · "
+             f"{x.get('khoang_trong_khong_xac_minh')} không xác minh được")
+    d.append("  - Đặc trưng AI đề xuất thêm (có căn cứ, agent chưa khai): " + (", ".join(x.get("de_xuat_them") or [])
+                                                                          or "không"))
+    can = x.get("can_pi_xem")
+    d.append(f"  - Cần PI xem: {can if can is not None else '⚪ không đọc được'} mục")
+    return d
 
 
 def rui_ro_truoc_khoa_g3(out_dir: Path, study: str) -> Dict[str, Any]:
@@ -655,6 +701,8 @@ def goi_ky_md(g: Dict[str, Any]) -> str:
             d.append(f"- Mục chưa đạt {x['id']} — {x['label']}: {x['action']}")
         for x in m.get("bien") or []:
             d.append(f"- Biến `{x['bien']}`: {x['trang_thai']}, dấu công thức hiện tại `{x['dau_cong_thuc']}`")
+        if m.get("ai_doi_chieu_agent"):
+            d += _dong_ai_g0(m["ai_doi_chieu_agent"])
         if m.get("rui_ro_truoc_khoa"):
             d += _dong_rui_ro_g3(m["rui_ro_truoc_khoa"])
         if m.get("g6_chay_duoc"):

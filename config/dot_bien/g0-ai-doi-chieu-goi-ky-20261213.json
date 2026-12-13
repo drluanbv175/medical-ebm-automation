@@ -1,0 +1,61 @@
+{
+ "ghi_chu": "Gói ký G0 mang khối AI đối chiếu với agent (13/12/2026) — hở G0 do rà soát độc lập ghi: báo cáo engine_khoang_trong có độ lệch AI↔agent nhưng không công cụ nào đọc. Mỗi đột biến phải bị test bắt.",
+ "dot_bien": [
+  {
+   "ma": "G0AI-NOI-LAP",
+   "chot": "gói ký mục G0 gọi khối AI đối chiếu",
+   "tep": "tools/dung_goi_ky.py",
+   "cu": "            item[\"ai_doi_chieu_agent\"] = ai_doi_chieu_agent_g0(ctx.out_dir, ctx.study)\n",
+   "moi": "            pass\n",
+   "test": "tests/test_g0_ai_doi_chieu_goi_ky_20261213.py"
+  },
+  {
+   "ma": "G0AI-NOI-MD",
+   "chot": "bản Markdown gói ký in khối AI ở G0",
+   "tep": "tools/dung_goi_ky.py",
+   "cu": "            d += _dong_ai_g0(m[\"ai_doi_chieu_agent\"])\n",
+   "moi": "            pass\n",
+   "test": "tests/test_g0_ai_doi_chieu_goi_ky_20261213.py"
+  },
+  {
+   "ma": "G0AI-THIEU-TEP",
+   "chot": "chưa có lượt AI ⇒ chưa đo được",
+   "tep": "tools/dung_goi_ky.py",
+   "cu": "    if not p.is_file():\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_g0_ai_doi_chieu_goi_ky_20261213.py"
+  },
+  {
+   "ma": "G0AI-SCHEMA",
+   "chot": "sai schema/đề tài khác ⇒ chưa đo được",
+   "tep": "tools/dung_goi_ky.py",
+   "cu": "    if d.get(\"schema\") != SCHEMA_AI_G0 or d.get(\"study\") != study:\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_g0_ai_doi_chieu_goi_ky_20261213.py"
+  },
+  {
+   "ma": "G0AI-DE-TAI-KHAC",
+   "chot": "báo cáo của đề tài khác ⇒ chưa đo được",
+   "tep": "tools/dung_goi_ky.py",
+   "cu": "    if d.get(\"schema\") != SCHEMA_AI_G0 or d.get(\"study\") != study:\n",
+   "moi": "    if d.get(\"schema\") != SCHEMA_AI_G0:\n",
+   "test": "tests/test_g0_ai_doi_chieu_goi_ky_20261213.py"
+  },
+  {
+   "ma": "G0AI-CAN-PI",
+   "chot": "số mục cần PI xem lấy đúng từ báo cáo",
+   "tep": "tools/dung_goi_ky.py",
+   "cu": "            \"can_pi_xem\": d.get(\"can_pi_xem\") if isinstance(d.get(\"can_pi_xem\"), int) else None,\n",
+   "moi": "            \"can_pi_xem\": 0,\n",
+   "test": "tests/test_g0_ai_doi_chieu_goi_ky_20261213.py"
+  },
+  {
+   "ma": "G0AI-LOI-MD",
+   "chot": "chưa đo được phải in ra (không im lặng như đạt)",
+   "tep": "tools/dung_goi_ky.py",
+   "cu": "        return d + [f\"  - ⚪ {x['loi']}\"]\n",
+   "moi": "        return d\n",
+   "test": "tests/test_g0_ai_doi_chieu_goi_ky_20261213.py"
+  }
+ ]
+}
