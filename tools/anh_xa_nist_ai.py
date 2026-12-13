@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""ÁNH XẠ NIST AI RMF 1.0 + NIST AI 600-1 ↔ CHỐT CỦA HỆ, và SỔ KIỂM KÊ MÔ HÌNH AI (13/12/2026).
+"""ÁNH XẠ NIST AI RMF 1.0 + NIST AI 600-1 + WHO LMM 2024 ↔ CHỐT CỦA HỆ, và SỔ KIỂM KÊ MÔ HÌNH AI (13/12/2026).
 
 VÌ SAO CÓ
 =========
@@ -13,8 +13,10 @@ Không có phép đo thì ánh xạ chỉ là «chuẩn trên giấy».
 
 LÀM GÌ — ba phép đo
 ===================
-  N1 Nguồn: mỗi văn bản có mã, tên, chuỗi phiên bản, DOI https, băm SHA-256 của PDF đã đọc (64 hex), ngày đọc.
-  N2 Ánh xạ: mỗi dòng có mã NIST đúng khuôn («600-1 GV|MP|MS|MG-x.y-zzz» hoặc «RMF GOVERN|MAP|MEASURE|MANAGE x.y»),
+  N1 Nguồn: mỗi văn bản có mã, tên, chuỗi phiên bản, băm SHA-256 của PDF đã đọc (64 hex), ngày đọc, và định danh:
+     DOI https (NIST) — văn bản không có DOI (WHO) thì URL chính thức https + ISBN.
+  N2 Ánh xạ: mỗi dòng có mã đúng khuôn («600-1 GV|MP|MS|MG-x.y-zzz», «RMF GOVERN|MAP|MEASURE|MANAGE x.y», hoặc
+     «WHO-<mã> tr.<trang in> <khoá-ngắn>» — trang in, không phải trang PDF),
      nội dung, cơ chế. Dòng DAT phải có ≥ 1 tệp chốt NẰM TRONG repo, tồn tại, có ít nhất một `def test_`. Dòng
      CHUA_DO phải ghi lý do và KHÔNG BAO GIỜ tính là đạt. Trạng thái khác ⇒ lỗi.
   N3 Kiểm kê mô hình (600-1 GV-1.6-003): mỗi mục khai tệp + tên hằng + mã mô hình; đọc AST tệp đó, hằng phải là chuỗi
@@ -42,7 +44,8 @@ BASE = Path(__file__).resolve().parents[1]
 TEP_SO = "config/anh_xa_nist_ai.json"
 SCHEMA = "anh_xa_nist_ai/v1"
 TRANG_THAI = ("DAT", "CHUA_DO")
-MA_NIST_RE = re.compile(r"^(?:600-1 (?:GV|MP|MS|MG)-\d+\.\d+-\d{3}|RMF (?:GOVERN|MAP|MEASURE|MANAGE) \d+\.\d+)$")
+MA_NIST_RE = re.compile(r"^(?:600-1 (?:GV|MP|MS|MG)-\d+\.\d+-\d{3}|RMF (?:GOVERN|MAP|MEASURE|MANAGE) \d+\.\d+"
+                        r"|WHO-[A-Z0-9-]+ tr\.\d+ [a-z0-9]+(?:-[a-z0-9]+)*)$")
 SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
 MO_HINH_RE = re.compile(r"^claude-[a-z0-9][a-z0-9.-]*$")
 THU_MUC_QUET = (("tools", "*.py"), ("app", "**/*.py"))
@@ -65,8 +68,11 @@ def do_n1(so: Dict[str, Any]) -> List[str]:
         for k in ("ma", "ten", "phien_ban", "ngay_doc"):
             if not _chuoi(n.get(k)):
                 loi.append(f"N1 {ten}: thiếu «{k}»")
-        if not _chuoi(n.get("doi")).startswith("https://doi.org/10."):
-            loi.append(f"N1 {ten}: «doi» phải là https://doi.org/10.…")
+        if "doi" in n:
+            if not _chuoi(n.get("doi")).startswith("https://doi.org/10."):
+                loi.append(f"N1 {ten}: «doi» phải là https://doi.org/10.…")
+        elif not (_chuoi(n.get("url")).startswith("https://") and _chuoi(n.get("isbn"))):
+            loi.append(f"N1 {ten}: không có DOI thì phải có «url» https chính thức và «isbn»")
         if not SHA256_RE.match(_chuoi(n.get("sha256_pdf"))):
             loi.append(f"N1 {ten}: «sha256_pdf» phải là 64 ký tự hex thường")
     return loi
@@ -209,7 +215,7 @@ def kiem(goc: Path = BASE) -> Dict[str, Any]:
 def main(argv: Optional[List[str]] = None) -> int:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
-    ap = argparse.ArgumentParser(description="Ánh xạ NIST AI RMF/600-1 ↔ chốt của hệ + kiểm kê mô hình AI")
+    ap = argparse.ArgumentParser(description="Ánh xạ NIST AI RMF/600-1 + WHO LMM ↔ chốt của hệ + kiểm kê mô hình AI")
     ap.add_argument("lenh", nargs="?", default="kiem", choices=("kiem",))
     ap.add_argument("--json", action="store_true")
     a = ap.parse_args(argv)
@@ -218,8 +224,8 @@ def main(argv: Optional[List[str]] = None) -> int:
         print(json.dumps(kq, ensure_ascii=False, indent=2))
         return kq["ma_thoat"]
     dau = {0: "🟢 ĐẠT", 1: "🔴 CÓ LỖI", 2: "⚪ CÒN DÒNG CHƯA ĐO"}[kq["ma_thoat"]]
-    print(f"{dau} — ánh xạ NIST AI RMF 1.0 / AI 600-1: {kq['dat']} dòng đạt · {len(kq['chua_do'])} chưa đo · "
-          f"{len(kq['loi'])} lỗi")
+    print(f"{dau} — ánh xạ NIST AI RMF 1.0 / AI 600-1 / WHO LMM 2024: {kq['dat']} dòng đạt · "
+          f"{len(kq['chua_do'])} chưa đo · {len(kq['loi'])} lỗi")
     for x in kq["loi"]:
         print(f"  🔴 {x}")
     for x in kq["chua_do"]:

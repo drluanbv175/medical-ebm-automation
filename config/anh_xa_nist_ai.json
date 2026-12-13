@@ -17,6 +17,16 @@
       "doi": "https://doi.org/10.6028/NIST.AI.600-1",
       "sha256_pdf": "6e73620ab6b64e90ef2c04bf0e0d6246185a2f4b1b13cab0df494496cff89b6a",
       "ngay_doc": "2026-12-13"
+    },
+    {
+      "ma": "WHO-LMM-2024",
+      "ten": "Ethics and governance of artificial intelligence for health. Guidance on large multi-modal models",
+      "phien_ban": "2024 — © WHO 2024, một ISBN điện tử; PDF dựng 21–22/12/2023; ngày 25/03/2025 trên trang WHO là ngày cập nhật trang, không phải ấn bản mới",
+      "url": "https://iris.who.int/handle/10665/375579",
+      "isbn": "978-92-4-008475-9",
+      "giay_phep": "CC BY-NC-SA 3.0 IGO",
+      "sha256_pdf": "b85c025219cc483f1e05427290660f7c6cffc7830bf2e9f5af46e4045e011d41",
+      "ngay_doc": "2026-12-13"
     }
   ],
   "anh_xa": [
@@ -144,6 +154,69 @@
       "co_che": "bộ vàng ngữ nghĩa K1–K4 (repo gốc)",
       "trang_thai": "CHUA_DO",
       "ly_do_chua_do": "bộ vàng phần B còn mục chưa gắn nhãn — chưa đủ để gọi là đã đo"
+    },
+    {
+      "ma_nist": [
+        "WHO-LMM-2024 tr.18 trach-nhiem-tac-gia"
+      ],
+      "noi_dung": "LMM không gánh được trách nhiệm tác giả; người dùng LMM khai việc dùng ở phần phương pháp và lời cảm ơn",
+      "co_che": "G9: khai báo dùng AI theo ICMJE Mục V (1/2026) ở thư gửi tạp chí và trong bản thảo; AI không đứng tên tác giả",
+      "trang_thai": "DAT",
+      "chot": [
+        "tests/test_icmje_ai_disclosure_section_v.py",
+        "tests/test_g9_quality_gate.py"
+      ]
+    },
+    {
+      "ma_nist": [
+        "WHO-LMM-2024 tr.18 bia-trich-dan"
+      ],
+      "noi_dung": "LMM có thể «ảo giác» khi tóm tắt hoặc trích dẫn bài báo không tồn tại",
+      "co_che": "A12 chống trích dẫn ma: mọi PMID/DOI phải tra được; biên nhận kiểm trích dẫn không giả được",
+      "trang_thai": "DAT",
+      "chot": [
+        "tests/test_a12_ba_tang_check_citations_20261029.py",
+        "tests/test_a12_citation_receipt_forgery_rejected.py"
+      ]
+    },
+    {
+      "ma_nist": [
+        "WHO-LMM-2024 tr.19 tin-cay-binh-duyet"
+      ],
+      "noi_dung": "Dùng LMM sinh nhận xét bình duyệt có thể làm xói mòn niềm tin vào quy trình bình duyệt",
+      "co_che": "G8: bản nhận xét phải của người phản biện có định danh, có khai báo xung đột, gắn băm bản thảo; máy không sinh bản nhận xét",
+      "trang_thai": "DAT",
+      "chot": [
+        "tests/test_g8_hoan_thien_20261004.py",
+        "tests/test_g8_quality_gate.py"
+      ]
+    },
+    {
+      "ma_nist": [
+        "WHO-LMM-2024 tr.18 thien-lech-nuoc-thu-nhap-cao"
+      ],
+      "noi_dung": "Đầu ra LMM thiên về góc nhìn nước thu nhập cao; nghiên cứu từ nước thu nhập thấp-trung bình dễ bị bỏ sót, nhất là bài không viết bằng chữ Latin",
+      "co_che": "có kho toàn văn trong nước (toan_van_trong_nuoc) nhưng chưa có phép đo việc tra và trích nguồn trong nước/thu nhập thấp-trung bình ở tổng quan G0",
+      "trang_thai": "CHUA_DO",
+      "ly_do_chua_do": "chưa có phép đo độ phủ nguồn trong nước/thu nhập thấp-trung bình trong tổng quan G0"
+    },
+    {
+      "ma_nist": [
+        "WHO-LMM-2024 tr.42 danh-gia-tac-dong-du-lieu"
+      ],
+      "noi_dung": "Đánh giá tác động bảo vệ dữ liệu trước khi xử lý dữ liệu, bất kể cỡ bộ dữ liệu",
+      "co_che": "G2 có kế hoạch quản lý dữ liệu (Luật 91/2025/QH15, NĐ 356/2025/NĐ-CP) nhưng chưa có hồ sơ đánh giá tác động xử lý dữ liệu cá nhân riêng",
+      "trang_thai": "CHUA_DO",
+      "ly_do_chua_do": "G2 chưa sinh hồ sơ đánh giá tác động xử lý dữ liệu cá nhân; nghĩa vụ trong luật Việt Nam chưa đối chiếu nguyên văn"
+    },
+    {
+      "ma_nist": [
+        "WHO-LMM-2024 tr.51 kiem-toan-doc-lap"
+      ],
+      "noi_dung": "Đánh giá tác động (đạo đức, quyền con người, an toàn, bảo vệ dữ liệu) được bên thứ ba độc lập kiểm toán trước và sau khi đưa vào dùng",
+      "co_che": "chưa có bên kiểm toán độc lập cho hệ (cùng khoảng trống với RMF MEASURE 1.3)",
+      "trang_thai": "CHUA_DO",
+      "ly_do_chua_do": "chưa có bên thứ ba độc lập kiểm toán hệ"
     }
   ],
   "kiem_ke_mo_hinh": [

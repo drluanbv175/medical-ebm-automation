@@ -75,6 +75,25 @@ def test_n1_doi_khong_https(tmp_path):
     assert any("«doi»" in x for x in kq["loi"])
 
 
+def test_n1_nguon_khong_doi_can_url_va_isbn(tmp_path):
+    s = _so()
+    n = s["nguon"][0]
+    del n["doi"]
+    kq = N.kiem(_repo(tmp_path, s))
+    assert any("«isbn»" in x for x in kq["loi"])
+    n["url"], n["isbn"] = "https://iris.example/handle/1", "978-92-4-008475-9"
+    assert N.kiem(_repo(tmp_path / "b", s))["loi"] == []
+
+
+def test_n2_ma_who_dung_khuon_va_sai_khuon(tmp_path):
+    s = _so()
+    s["anh_xa"][0]["ma_nist"] = ["WHO-LMM-2024 tr.18 bia-trich-dan"]
+    assert N.kiem(_repo(tmp_path, s))["dat"] == 1
+    s["anh_xa"][0]["ma_nist"] = ["WHO-LMM-2024 trang 18 bia-trich-dan"]
+    kq = N.kiem(_repo(tmp_path / "b", s))
+    assert kq["dat"] == 0 and any("ma_nist" in x for x in kq["loi"])
+
+
 def test_n2_ma_nist_sai_khuon(tmp_path):
     s = _so()
     s["anh_xa"][0]["ma_nist"] = ["600-1 GV-1.6-3"]
