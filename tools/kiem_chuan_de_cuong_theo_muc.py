@@ -314,13 +314,16 @@ KET_CUC_PRO = (r"kết cục (?:do |mà )?(?:người bệnh|bệnh nhân) (?:t�
                r"(?<![\w-])e?PROMs?(?![\w-])|(?<![\w-])ePRO(?![\w-])|chất lượng (?:cuộc )?sống liên quan (?:đến |tới )?"
                r"sức kho[ẻe]|(?<![\w-])(?:EQ-5D(?:-5L|-3L)?|SF-36|SF-12|PROMIS|KDQOL|EORTC QLQ-C30)(?![\w-])")
 #: Thử nghiệm ngẫu nhiên thí điểm/khả thi — KHÔNG phải «thử nghiệm thí điểm bộ câu hỏi/phiếu» (thử công cụ đo).
-THI_DIEM_KHA_THI = (r"thử nghiệm (?:lâm sàng )?(?:ngẫu nhiên )?(?:thí điểm|khả thi)(?! (?:bộ câu hỏi|phiếu|công cụ|thang|"
+THI_DIEM_KHA_THI = (r"thử nghiệm (?:lâm sàng )?(?:ngẫu nhiên )?"
+                    r"(?:thí điểm|khả thi)(?! (?:bộ câu hỏi|phiếu|công cụ|thang|"
                     r"bảng hỏi|quy trình thu thập))|(?<![\w-])(?:pilot|feasibility)(?: and feasibility)? "
                     r"(?:randomi[sz]ed )?(?:controlled )?trials?(?![\w-])")
 #: Phân tích/so sánh theo giới tính hoặc giới (SAGER: báo cáo giới tính sinh học và giới trong nghiên cứu).
-PHAN_TICH_GIOI = (r"(?:phân tích|so sánh|khác biệt|phân tầng|tương tác)[^.;:\n|]{0,40}?theo (?:giới tính|giới)(?![\w-])|"
+PHAN_TICH_GIOI = (r"(?:phân tích|so sánh|khác biệt|phân tầng|tương tác)[^.;:\n|]{0,40}?"
+                  r"theo (?:giới tính|giới)(?![\w-])|"
                   r"khác biệt (?:về |giữa hai )?giới(?: tính)?(?![\w-])|"
-                  r"(?<![\w-])(?:sex|gender)[\s-]+(?:differences?|disaggregated|stratified|specific analys[ie]s)(?![\w-])")
+                  r"(?<![\w-])(?:sex|gender)[\s-]+"
+                  r"(?:differences?|disaggregated|stratified|specific analys[ie]s)(?![\w-])")
 #: Người bệnh/công chúng tham gia VÀO NGHIÊN CỨU (PPI — GRIPP2), không phải «người bệnh tham gia quyết định điều trị».
 SU_THAM_GIA_NGUOI_BENH = (r"(?:sự )?tham gia của (?:người bệnh|bệnh nhân|cộng đồng|công chúng|người dân|đại diện người "
                           r"bệnh)[^.;:\n|]{0,40}?(?:thiết kế|xây dựng|triển khai|diễn giải|phổ biến|giám sát) "
