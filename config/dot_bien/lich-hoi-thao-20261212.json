@@ -1,0 +1,69 @@
+{
+ "ghi_chu": "12/12/2026 — đầu vào LỊCH HỘI THẢO cho hàng chờ cập nhật knowledge pack: công tắc EBM_KP_QUEUE_LICH_HOI_THAO mặc định TẮT, cổng kiểm tệp lịch (mã, trạng thái, ngày, PII), máy đo trạng thái dashboard, hạn = buổi − 2 ngày, mục không làm trùng, review-only",
+ "dot_bien": [
+  {
+   "ma": "LHT-CONG-TAC",
+   "chot": "[lịch hội thảo 12/12] công tắc tính năng luôn bật ⇒ mặc định không còn TẮT",
+   "tep": "app/services/lich_hoi_thao.py",
+   "cu": "    return os.environ.get(CO_TINH_NANG, \"\").strip() == \"1\"",
+   "moi": "    return True",
+   "test": "tests/test_lich_hoi_thao_hang_doi_20261212.py"
+  },
+  {
+   "ma": "LHT-HAN-MAC-DINH",
+   "chot": "[lịch hội thảo 12/12] hạn mặc định không trừ 2 ngày trước buổi",
+   "tep": "app/services/lich_hoi_thao.py",
+   "cu": "            han = ngay_buoi - timedelta(days=SO_NGAY_TRUOC_BUOI)",
+   "moi": "            han = ngay_buoi",
+   "test": "tests/test_lich_hoi_thao_hang_doi_20261212.py"
+  },
+  {
+   "ma": "LHT-LECH-DO",
+   "chot": "[lịch hội thảo 12/12] trạng thái khai tay lệch với máy đo không bị gắn cờ",
+   "tep": "app/services/lich_hoi_thao.py",
+   "cu": "        if khai_quy != do:",
+   "moi": "        if False:",
+   "test": "tests/test_lich_hoi_thao_hang_doi_20261212.py"
+  },
+  {
+   "ma": "LHT-KHONG-TRUNG",
+   "chot": "[lịch hội thảo 12/12] mục «không làm trùng» lại được giao dựng dashboard",
+   "tep": "app/services/lich_hoi_thao.py",
+   "cu": "        if muc[\"khong_lam_trung\"]:",
+   "moi": "        if False:",
+   "test": "tests/test_lich_hoi_thao_hang_doi_20261212.py"
+  },
+  {
+   "ma": "LHT-PII",
+   "chot": "[lịch hội thảo 12/12] tệp lịch có email/số điện thoại vẫn qua cổng",
+   "tep": "app/services/lich_hoi_thao.py",
+   "cu": "    if _MAU_PII.search(json.dumps(du_lieu, ensure_ascii=False, default=str)):",
+   "moi": "    if False:",
+   "test": "tests/test_lich_hoi_thao_hang_doi_20261212.py"
+  },
+  {
+   "ma": "LHT-KHOP-LAT-CAT",
+   "chot": "[lịch hội thảo 12/12] tiền tố lát cắt khớp lỏng («Than» ăn «Than_Man»)",
+   "tep": "app/services/lich_hoi_thao.py",
+   "cu": "        if m and tep.name == f\"{TIEN_TO_DASHBOARD}{tien_to}_{m.group(1)}.html\":",
+   "moi": "        if m:",
+   "test": "tests/test_lich_hoi_thao_hang_doi_20261212.py"
+  },
+  {
+   "ma": "LHT-AUTO-APPLY",
+   "chot": "[lịch hội thảo 12/12] mục hội thảo tự áp dụng (mất review-only)",
+   "tep": "app/services/lich_hoi_thao.py",
+   "cu": "            \"auto_apply\": False,",
+   "moi": "            \"auto_apply\": True,",
+   "test": "tests/test_lich_hoi_thao_hang_doi_20261212.py"
+  },
+  {
+   "ma": "LHT-HANG-CHO-TAT",
+   "chot": "[lịch hội thảo 12/12] không truyền tệp lịch mà khuôn đầu ra hàng chờ vẫn đổi",
+   "tep": "app/services/knowledge_pack_surveillance.py",
+   "cu": "    if lich_meta is not None:\n        payload[\"lich_hoi_thao\"] = lich_meta",
+   "moi": "    payload[\"lich_hoi_thao\"] = lich_meta or {}",
+   "test": "tests/test_lich_hoi_thao_hang_doi_20261212.py"
+  }
+ ]
+}
