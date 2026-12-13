@@ -117,7 +117,7 @@ def do_thoi_gian(goc: Path, so_luong: int = 4) -> Dict[str, float]:
     def _mot(test: str) -> Tuple[str, float, int]:
         bd = time.monotonic()
         r = subprocess.run([sys.executable, "-B", "-m", "pytest", "-q", "-p", "no:cacheprovider", test],
-                           cwd=str(goc), capture_output=True, text=True)
+                           cwd=str(goc), capture_output=True, text=True, encoding="utf-8", errors="replace")
         return test, round(time.monotonic() - bd, 1), r.returncode
 
     kq: Dict[str, float] = {}
