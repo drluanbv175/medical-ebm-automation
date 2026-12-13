@@ -123,6 +123,22 @@ def test_json_truong_khoa_truong_hoac_toi_thieu_va_chuoi(tmp_path):
     assert Y.do_json_truong(ng, {"tep": "c.json", "duong": "vang", "truong": ["ma"]})[0] == Y.HONG
 
 
+def test_json_chua_do_chu_sau_nfc(tmp_path):
+    """YC-25 (13/12/2026): đo CHỮ nguyên tắc — json_duong không phân biệt chữ cũ với chữ mới."""
+    import unicodedata
+    ng = _ng(tmp_path)
+    nfd = unicodedata.normalize("NFD", "phản biện có nguồn gốc kiểm được")
+    _ghi(ng.repo / "n.json", json.dumps({"cong": {"G8": [{"noi_dung": nfd}, {"noi_dung": 3}]}}, ensure_ascii=False))
+    assert Y.do_json_chua(ng, {"tep": "n.json", "duong": "cong.G8.0.noi_dung", "chua": ["nguồn gốc kiểm được"]})[0] \
+        == Y.DAT
+    tt, ct = Y.do_json_chua(ng, {"tep": "n.json", "duong": "cong.G8.0.noi_dung", "chua": ["nguồn gốc", "Claude API"]})
+    assert tt == Y.HONG and "Claude API" in ct[0] and "nguồn gốc»" not in ct[0]
+    assert Y.do_json_chua(ng, {"tep": "n.json", "duong": "cong.G8.1.noi_dung", "chua": ["x"]})[0] == Y.HONG
+    assert Y.do_json_chua(ng, {"tep": "n.json", "duong": "cong.G9.0", "chua": ["x"]})[0] == Y.HONG
+    assert Y.do_json_chua(ng, {"tep": "n.json", "duong": "cong.G8.0.noi_dung", "chua": []})[0] == Y.CHUA_DO
+    assert Y._PHEP_DO["json_chua"] is Y.do_json_chua
+
+
 def test_json_duong_va_so_toi_da(tmp_path):
     ng = _ng(tmp_path)
     _ghi(ng.goc / "state/hom-viec.json", json.dumps({"giay_chay": 95.5, "nhip": {"tu_thi_cong": {}}}))

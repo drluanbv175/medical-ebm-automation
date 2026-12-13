@@ -1,0 +1,149 @@
+{
+ "ghi_chu": "K14 mở rộng 13/12/2026 — số mục tiêu (≤ 2), đặt vấn đề (≤ 2 trang), thân đề cương (≤ 35 trang) và cả quyển (≥ 25 trang) theo hướng dẫn chung BVQY175 bác sĩ gửi lại. Mỗi đột biến phải bị test bắt. Bổ sung 13/12 tối: cho qua luật số mục tiêu (TQ-03) gắn băm bộ mục tiêu, đọc từ vết kiểm toán QMS fail-closed.",
+ "dot_bien": [
+  {
+   "ma": "K14DD-MUC-TIEU-NGUONG",
+   "chot": "[K14] tối đa 2 mục tiêu",
+   "tep": "tools/kiem_de_cuong_nop_hoi_dong.py",
+   "cu": "            if len(muc_tieu) > SO_MUC_TIEU_TOI_DA and bam_cho_qua != bam_muc_tieu(md):\n",
+   "moi": "            if len(muc_tieu) > SO_MUC_TIEU_TOI_DA + 1 and bam_cho_qua != bam_muc_tieu(md):\n",
+   "test": "tests/test_k14_do_dai_de_cuong_20261213.py"
+  },
+  {
+   "ma": "K14DD-MUC-TIEU-HANG-SO",
+   "chot": "[K14] hằng số mục tiêu tối đa = 2",
+   "tep": "tools/kiem_de_cuong_nop_hoi_dong.py",
+   "cu": "SO_MUC_TIEU_TOI_DA = 2\n",
+   "moi": "SO_MUC_TIEU_TOI_DA = 3\n",
+   "test": "tests/test_k14_do_dai_de_cuong_20261213.py"
+  },
+  {
+   "ma": "K14DD-TRAN-SO-SANH",
+   "chot": "[K14] thân đề cương vượt 35 trang ⇒ lỗi",
+   "tep": "tools/kiem_de_cuong_nop_hoi_dong.py",
+   "cu": "            if trang > SO_TRANG_TOI_DA:\n",
+   "moi": "            if trang >= SO_TRANG_TOI_DA:\n",
+   "test": "tests/test_k14_do_dai_de_cuong_20261213.py"
+  },
+  {
+   "ma": "K14DD-TRAN-TAT",
+   "chot": "[K14] thân đề cương vượt 35 trang ⇒ lỗi",
+   "tep": "tools/kiem_de_cuong_nop_hoi_dong.py",
+   "cu": "            if trang > SO_TRANG_TOI_DA:\n",
+   "moi": "            if trang > SO_TRANG_TOI_DA + 1:\n",
+   "test": "tests/test_k14_do_dai_de_cuong_20261213.py"
+  },
+  {
+   "ma": "K14DD-HANG-SO-RONG",
+   "chot": "[K14] hằng số rộng tay 2.500 ký tự/trang",
+   "tep": "tools/kiem_de_cuong_nop_hoi_dong.py",
+   "cu": "KY_TU_MOI_TRANG_RONG = 2500\n",
+   "moi": "KY_TU_MOI_TRANG_RONG = 3000\n",
+   "test": "tests/test_k14_do_dai_de_cuong_20261213.py"
+  },
+  {
+   "ma": "K14DD-THAN-GOM-PHU-LUC",
+   "chot": "[K14] thân đề cương không tính tài liệu tham khảo và phụ lục",
+   "tep": "tools/kiem_de_cuong_nop_hoi_dong.py",
+   "cu": "            ky_tu = _so_ky_tu(dong[i_dvd - 1:i_tl - 1])\n",
+   "moi": "            ky_tu = _so_ky_tu(dong[i_dvd - 1:])\n",
+   "test": "tests/test_k14_do_dai_de_cuong_20261213.py"
+  },
+  {
+   "ma": "K14DD-DAT-VAN-DE-TAT",
+   "chot": "[K14] đặt vấn đề tối đa 2 trang",
+   "tep": "tools/kiem_de_cuong_nop_hoi_dong.py",
+   "cu": "        if trang_dvd > SO_TRANG_DAT_VAN_DE_TOI_DA:\n",
+   "moi": "        if False:\n",
+   "test": "tests/test_k14_do_dai_de_cuong_20261213.py"
+  },
+  {
+   "ma": "K14DD-SAN-TAT",
+   "chot": "[K14] cả quyển tối thiểu 25 trang",
+   "tep": "tools/kiem_de_cuong_nop_hoi_dong.py",
+   "cu": "    if ca_quyen < SO_TRANG_TOI_THIEU:\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_k14_do_dai_de_cuong_20261213.py"
+  },
+  {
+   "ma": "K14DD-SAN-SO-SANH",
+   "chot": "[K14] cả quyển tối thiểu 25 trang",
+   "tep": "tools/kiem_de_cuong_nop_hoi_dong.py",
+   "cu": "    if ca_quyen < SO_TRANG_TOI_THIEU:\n",
+   "moi": "    if ca_quyen <= SO_TRANG_TOI_THIEU:\n",
+   "test": "tests/test_k14_do_dai_de_cuong_20261213.py"
+  },
+  {
+   "ma": "K14DD-BO-DONG-KE-BANG",
+   "chot": "[K14] bộ đếm ký tự bỏ dòng kẻ bảng",
+   "tep": "tools/kiem_de_cuong_nop_hoi_dong.py",
+   "cu": "    van = re.sub(r\"^[\\s|:\\-]*-{3,}[\\s|:\\-]*$\", \" \", \"\\n\".join(dong), flags=re.M)\n",
+   "moi": "    van = \"\\n\".join(dong)\n",
+   "test": "tests/test_k14_do_dai_de_cuong_20261213.py"
+  },
+  {
+   "ma": "K14DD-CAU-TRUC-CU",
+   "chot": "[K14] đề cương cấu trúc cũ bỏ qua",
+   "tep": "tools/kiem_de_cuong_nop_hoi_dong.py",
+   "cu": "    tiêu bác sĩ đã cho qua (TQ-03): chỉ miễn đúng luật số mục tiêu và chỉ khi bộ mục tiêu chưa đổi.\"\"\"\n    if not re.search(r\"^# CHƯƠNG 1\\.\", md, re.M):\n        return []\n",
+   "moi": "    tiêu bác sĩ đã cho qua (TQ-03): chỉ miễn đúng luật số mục tiêu và chỉ khi bộ mục tiêu chưa đổi.\"\"\"\n    if False:\n        return []\n",
+   "test": "tests/test_k14_do_dai_de_cuong_20261213.py"
+  },
+  {
+   "ma": "K14DD-NOI-KIEM",
+   "chot": "[K14] kiem() gọi luật độ dài",
+   "tep": "tools/kiem_de_cuong_nop_hoi_dong.py",
+   "cu": "    loi.extend(loi_k14_do_dai(md, ((qd_k14 or {}).get(\"chi_tiet\") or {}).get(\"bam_muc_tieu\")))\n",
+   "moi": "    pass\n",
+   "test": "tests/test_k14_do_dai_de_cuong_20261213.py"
+  },
+  {
+   "ma": "K14DD-CHO-QUA-BO-SO-BAM",
+   "chot": "cho qua không đối chiếu băm bộ mục tiêu ⇒ mục tiêu đổi vẫn được miễn",
+   "tep": "tools/kiem_de_cuong_nop_hoi_dong.py",
+   "cu": "            if len(muc_tieu) > SO_MUC_TIEU_TOI_DA and bam_cho_qua != bam_muc_tieu(md):\n",
+   "moi": "            if len(muc_tieu) > SO_MUC_TIEU_TOI_DA and not bam_cho_qua:\n",
+   "test": "tests/test_k14_do_dai_de_cuong_20261213.py"
+  },
+  {
+   "ma": "K14DD-CHO-QUA-BO-LOC-TIEU-CHI",
+   "chot": "đọc cả quyết định cho qua của tiêu chí khác",
+   "tep": "tools/kiem_de_cuong_nop_hoi_dong.py",
+   "cu": "              and (s.get(\"chi_tiet\") or {}).get(\"tieu_chi\") == TIEU_CHI_CHO_QUA_MUC_TIEU]\n",
+   "moi": "              ]\n",
+   "test": "tests/test_k14_do_dai_de_cuong_20261213.py"
+  },
+  {
+   "ma": "K14DD-CHO-QUA-BO-LOC-QUYET-DINH",
+   "chot": "đọc cả loại quyết định khác (cho qua cả cổng, không phải cho qua tiêu chí)",
+   "tep": "tools/kiem_de_cuong_nop_hoi_dong.py",
+   "cu": "              and (s.get(\"chi_tiet\") or {}).get(\"quyet_dinh\") == \"cho_qua_tieu_chi\"\n",
+   "moi": "              and True\n",
+   "test": "tests/test_k14_do_dai_de_cuong_20261213.py"
+  },
+  {
+   "ma": "K14DD-CHO-QUA-BO-KIEM-CHUOI",
+   "chot": "sổ vết kiểm toán gãy chuỗi băm mà vẫn nhận quyết định",
+   "tep": "tools/kiem_de_cuong_nop_hoi_dong.py",
+   "cu": "        if not V.kiem_chuoi(qd)[0]:\n            return None\n",
+   "moi": "        pass\n",
+   "test": "tests/test_k14_do_dai_de_cuong_20261213.py"
+  },
+  {
+   "ma": "K14DD-CHO-QUA-GHI-KHI-KHONG-DO",
+   "chot": "ghi quyết định cho qua khi luật số mục tiêu không đỏ",
+   "tep": "tools/kiem_de_cuong_nop_hoi_dong.py",
+   "cu": "    if len(mt) <= SO_MUC_TIEU_TOI_DA:\n",
+   "moi": "    if len(mt) < 0:\n",
+   "test": "tests/test_k14_do_dai_de_cuong_20261213.py"
+  },
+  {
+   "ma": "K14DD-CHO-QUA-NOI-KIEM-BO-QD",
+   "chot": "hàm kiem không truyền quyết định cho qua (đổi hành vi so với sổ)",
+   "tep": "tools/kiem_de_cuong_nop_hoi_dong.py",
+   "cu": "    loi.extend(loi_k14_do_dai(md, ((qd_k14 or {}).get(\"chi_tiet\") or {}).get(\"bam_muc_tieu\")))\n",
+   "moi": "    loi.extend(loi_k14_do_dai(md, None))\n",
+   "test": "tests/test_k14_do_dai_de_cuong_20261213.py"
+  }
+ ]
+}
