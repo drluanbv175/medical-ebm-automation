@@ -9,8 +9,9 @@
 1. **Mỗi capability chỉ có MỘT owner.** Owner chịu trách nhiệm chọn worker, hợp nhất kết quả,
    xử lý mâu thuẫn, gọi guardrail và quyết định trạng thái bàn giao.
 2. **Plugin chỉ là worker.** Plugin không tự trở thành nhạc trưởng vì người dùng gọi tên plugin
-   hoặc slash command. Đặc biệt, `/ars-full` chỉ là `stage_worker` trong G0/G1/G7/G8/G9;
-   nó KHÔNG thay `dieu-phoi-nghien-cuu` và KHÔNG sở hữu G0–G10.
+   hoặc slash command. Đặc biệt, không worker nào của vòng đời nghiên cứu được chạy toàn trình
+   (`pipeline_worker`) hay không giới hạn stage; không worker nào thay `dieu-phoi-nghien-cuu` hay sở hữu
+   G0–G10 (`verify_plugin_orchestration.py` fail khi vi phạm).
 3. **Không biểu quyết theo đa số plugin.** Khi hai worker mâu thuẫn, owner đối chiếu nguồn,
    phương pháp, phạm vi và độ mới; chưa giải được thì ghi mâu thuẫn + PARTIAL và chuyển người duyệt.
 4. **Plugin không mở cổng người.** Không plugin nào được ghi/phê duyệt Cổng A/B hoặc
@@ -25,17 +26,17 @@
 
 | Capability | Owner duy nhất | Plugin worker tiêu biểu | Ranh giới |
 |---|---|---|---|
-| Vòng đời nghiên cứu G0–G10 | `dieu-phoi-nghien-cuu` + `run_pipeline.py` | ARS full/plan/outline; `nghien-cuu-y-khoa-chuan-quoc-te` | Sáu cổng cứng chỉ đóng bằng ledger + đúng role |
+| Vòng đời nghiên cứu G0–G10 | `dieu-phoi-nghien-cuu` + `run_pipeline.py` | `nghien-cuu-y-khoa-chuan-quoc-te`, `nghien-cuu-ebm-tong-hop` | Sáu cổng cứng chỉ đóng bằng ledger + đúng role |
 | Ca lâm sàng ngoại trú | `dieu-phoi-lam-sang` | `kham-ngoai-tru-ebm`, `giao-tiep-quyet-dinh-soap` | Dừng Cổng A/B; không tự áp dụng |
 | Cập nhật chứng cứ | `cap-nhat-guideline` + pipeline dashboard/hub | `cap-nhat-chung-cu-y-khoa`, `quan-ly-cap-nhat-ebm`, `EBM-MASTER` | Worker chỉ dựng nháp/hàng chờ duyệt |
 | Truy xuất chứng cứ | `tra-cuu-chung-cu` | `clinical-evidence-rag`, `paper-lookup`, `research-lookup` | Owner áp thứ bậc nguồn + PARTIAL |
 | Thẩm định chứng cứ | `tham-dinh-grade-nnt` | `tham-dinh-chung-cu-grade-nnt`, `peer-review` | Không tự gán GRADE/khuyến cáo |
-| Tìm/tổng quan y văn | `thu-thu-tai-lieu` | ARS lit-review, `literature-review` | Worker không quyết định research gap cuối |
-| Liêm chính trích dẫn | `kiem-chung-trich-dan` | ARS citation-check, `citation-management` | PMID/DOI phải phân giải; kiểm rút bài |
-| Thiết kế đề cương | `thiet-ke-nghien-cuu` | ARS plan/outline | Trục cổng luôn theo G0–G10 nội bộ |
+| Tìm/tổng quan y văn | `thu-thu-tai-lieu` | `literature-review`, `pubmed-systematic-search` | Worker không quyết định research gap cuối |
+| Liêm chính trích dẫn | `kiem-chung-trich-dan` | `citation-management` | PMID/DOI phải phân giải; kiểm rút bài |
+| Thiết kế đề cương | `thiet-ke-nghien-cuu` | (không worker plugin — owner tự làm) | Trục cổng luôn theo G0–G10 nội bộ |
 | Phân tích thống kê | `phan-tich-thong-ke` + `run_stats_analysis.py` | `statistical-analysis` | Chỉ chạy trên SAP + dataset đã khóa |
-| Viết bản thảo | `viet-ban-thao` | ARS abstract/revision, `scientific-writing` | Worker không xác nhận authorship/COI/AI |
-| Bình duyệt | `binh-duyet` | ARS reviewer/rebuttal-audit | Worker không phải chữ ký phản biện độc lập G8 |
+| Viết bản thảo | `viet-ban-thao` | `scientific-writing` | Worker không xác nhận authorship/COI/AI |
+| Bình duyệt | `binh-duyet` | (không worker plugin — owner tự làm) | Worker không phải chữ ký phản biện độc lập G8 |
 | An toàn kê đơn | `ke-don-an-toan` | `ke-don-an-toan-benh-man` | Dừng Cổng A; bác sĩ quyết định |
 | Xây phần mềm | workflow kỹ thuật của repo | `claude-code-harness` | Worker kỹ thuật không sở hữu quyết định y khoa/nghiên cứu |
 | Cỡ mẫu / power (cổng **G3**) | `co-mau-nghien-cuu` → `run_g3_auto.py` + `g3_quality_gate.py` | `calc-sample-size`, `sample-size-power-calculator`, `sample-size-and-power-planning-assistant` | **5 skill plugin tự nhận làm được.** Worker chỉ ra con số nháp; N của đề tài thật phải qua cổng G3 — effect size KHÔNG NGUỒN thì cổng chặn, đó là thiết kế |
@@ -61,10 +62,14 @@ Chi tiết allowlist từng worker/stage nằm trong JSON canonical, không sao 
 
 Plugin aipoch (8 planner đặc thù ở G0–G1) ĐÃ GỠ 24/10/2026 theo bác sĩ — 0 lượt gọi trong mọi phiên; registry không còn provider này.
 
+Plugin academic-research-skills (11 lệnh `ars-*` ở G0/G1/G7/G8/G9), openmed-skills và medsci-project ĐÃ GỠ 13/12/2026 theo
+bác sĩ («Đồng ý bỏ cả ba và xoá sạch để giải phóng dung lượng») — ARS 0 lượt gọi từ 03/08/2026, openmed/medsci 0 lượt
+từ trước tới nay; registry không còn ba provider này. Các dòng bảng trên mà owner không còn worker plugin thì owner tự làm.
+
 ### 2-bis. Provider biết đến nhưng chưa bind worker (rà 2026-09-01)
 
-Registry chỉ còn năm provider `unbound_providers`: `openmed-skills`, `medsci-project`,
-`mattpocock-skills`, `humanizer`, `healthcare`. Meta-pipe và PubMed đã có binding
+Registry chỉ còn ba provider `unbound_providers`: `mattpocock-skills`, `humanizer`, `healthcare`
+(`openmed-skills`, `medsci-project` đã gỡ 13/12/2026). Meta-pipe và PubMed đã có binding
 chính danh tại mục 2b nên CẤM đồng thời nằm trong danh sách unbound; verifier phải fail khi
 một provider vừa bound vừa unbound.
 
@@ -97,8 +102,8 @@ thành tuyên bố "đã chạy".
 {
   "capability": "research_lifecycle",
   "owner": "dieu-phoi-nghien-cuu",
-  "worker_provider": "academic-research-skills",
-  "worker_unit": "source-command-ars-full",
+  "worker_provider": "anthropic-skills",
+  "worker_unit": "nghien-cuu-ebm-tong-hop",
   "stage": "G7",
   "generated_at": "ISO-8601",
   "source_ids": ["PMID/DOI/URL chính thức"],
