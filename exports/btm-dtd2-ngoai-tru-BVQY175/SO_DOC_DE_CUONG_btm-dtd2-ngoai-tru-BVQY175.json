@@ -1219,19 +1219,19 @@
    "loai": "cau"
   },
   "cau:dat-van-de:7": {
-   "bam": "cb81cab5227990d1",
+   "bam": "3d2e806c70ede8d6",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 183–202 (Đặt vấn đề, mục tiêu): đối chiếu [13] ADA 2026 mục 11, [28], [39] KDIGO 2024 (mục 1.1.1.1 là điểm thực hành), [40] KDIGO 2022; 3 mục tiêu khớp câu hỏi 2.4.1, kết cục MT1–MT3 và Chương 3 (3.2–3.4)",
+   "can_cu": "Câu mới sau tái sinh 9b9e25bf — đối chiếu toàn văn 13/12/2026: [29] Edmonston PMC11208975 (nhóm xét nghiệm T2D chưa biết CKD; nhóm điều trị 4.215 người eGFR 30–90, UACR 200–5000 mg/g; 78,0% ACEi/ARB, 4,6% SGLT2i; cùng PCORnet 20 hệ thống) · [24] Cebrián Cuenca PDF DOI 10.1016/j.pcd.2026.02.007 (DIAMOND2, 5009 T2D Tây Ban Nha; CKD-D/CKD-UD theo mã ICD + điều trị theo nhóm chẩn đoán; thiếu eGFR/uACR xếp «missing data», loại khỏi phân tích nhóm) · [62] Zahradka PMC13647024 (Praha, ngoại trú nội khoa không thận có nguy cơ; tiêu chuẩn chọn đòi có eGFR và uACR; CKD mới phát hiện + kê thuốc bảo vệ thận) · [58] REVEAL-CKD PDF DOI 10.1111/eci.14282 (9 quốc gia, CKD giai đoạn 3 không mã chẩn đoán, T2D 30,6% — không giới hạn ĐTĐ; xét nghiệm + quản lý thuốc) · [42] Kostev PMID 40428801 (Đức, 758 phòng khám đa khoa, 113.996 CKD, ghi chẩn đoán 46,9%, T2D 52,7%) · [54] Rikin PMID 36352203 (Bronx, 7199 DKD, khoảng trống SGLT2i/RAASi) — bốn mô tả khớp nguồn.",
    "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-02T07:30:06",
+   "thoi_diem": "2026-12-13T09:33:54",
    "loai": "cau"
   },
   "cau:dat-van-de:8": {
-   "bam": "7851e04fa4f75591",
+   "bam": "fe8a6a71d5b6a3bf",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 183–202 (Đặt vấn đề, mục tiêu): đối chiếu [13] ADA 2026 mục 11, [28], [39] KDIGO 2024 (mục 1.1.1.1 là điểm thực hành), [40] KDIGO 2022; 3 mục tiêu khớp câu hỏi 2.4.1, kết cục MT1–MT3 và Chương 3 (3.2–3.4)",
+   "can_cu": "Câu đổi sau tái sinh 9b9e25bf — [54] chỉ đo điều trị ở DKD tại Hoa Kỳ, [42] chỉ đo ghi chẩn đoán ở CKD ngoại trú Đức, có số riêng T2D 52,7% — đối chiếu toàn văn 13/12/2026: [29] Edmonston PMC11208975 (nhóm xét nghiệm T2D chưa biết CKD; nhóm điều trị 4.215 người eGFR 30–90, UACR 200–5000 mg/g; 78,0% ACEi/ARB, 4,6% SGLT2i; cùng PCORnet 20 hệ thống) · [24] Cebrián Cuenca PDF DOI 10.1016/j.pcd.2026.02.007 (DIAMOND2, 5009 T2D Tây Ban Nha; CKD-D/CKD-UD theo mã ICD + điều trị theo nhóm chẩn đoán; thiếu eGFR/uACR xếp «missing data», loại khỏi phân tích nhóm) · [62] Zahradka PMC13647024 (Praha, ngoại trú nội khoa không thận có nguy cơ; tiêu chuẩn chọn đòi có eGFR và uACR; CKD mới phát hiện + kê thuốc bảo vệ thận) · [58] REVEAL-CKD PDF DOI 10.1111/eci.14282 (9 quốc gia, CKD giai đoạn 3 không mã chẩn đoán, T2D 30,6% — không giới hạn ĐTĐ; xét nghiệm + quản lý thuốc) · [42] Kostev PMID 40428801 (Đức, 758 phòng khám đa khoa, 113.996 CKD, ghi chẩn đoán 46,9%, T2D 52,7%) · [54] Rikin PMID 36352203 (Bronx, 7199 DKD, khoảng trống SGLT2i/RAASi)",
    "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-02T07:30:06",
+   "thoi_diem": "2026-12-13T09:33:54",
    "loai": "cau"
   },
   "tieu_de:muc-tieu-nghien-cuu:1": {
@@ -1691,11 +1691,11 @@
    "loai": "cau"
   },
   "cau:1.4:17": {
-   "bam": "420e7a621d1b18c2",
+   "bam": "acd3e371ff0ec2ac",
    "ket_qua": "dat",
-   "can_cu": "Đọc lại sau sửa K21 B7 (02/12): [29] đo đơn kê («prescription of ACEIs or ARBs and SGLT2 inhibitors»)",
+   "can_cu": "Câu đổi: thêm «(quần thể con chỉ gồm người có UACR từ 200 đến 5.000 mg/g)» — khớp Edmonston PMC11208975 Methods/Results: 4215 người, UACR 200–5000 mg/g, 3288 (78,0%) ACEi/ARB, 194 (4,6%) SGLT2i.",
    "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-02T07:30:06",
+   "thoi_diem": "2026-12-13T09:33:54",
    "loai": "cau"
   },
   "cau:1.4:18": {
@@ -1987,51 +1987,51 @@
    "loai": "tieu_de"
   },
   "cau:1.6:1": {
-   "bam": "798358d86fe975d8",
+   "bam": "8094c39bd8344ec8",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 203–275 (Chương 1): số liệu đối chiếu PubMed tóm tắt/toàn văn — [24] [29] [32] [42] [54] [58] [16] [19] [46] [49] [56] [60] [62] [17] (toàn văn PMC11538071 Bảng 3) khớp; bảng tổng hợp 1.4 khớp văn xuôi; khoảng trống 1.6 nhất quán với mục tiêu",
+   "can_cu": "Câu viết lại sau tái sinh 9b9e25bf — đối chiếu toàn văn 13/12/2026: [29] Edmonston PMC11208975 (nhóm xét nghiệm T2D chưa biết CKD; nhóm điều trị 4.215 người eGFR 30–90, UACR 200–5000 mg/g; 78,0% ACEi/ARB, 4,6% SGLT2i; cùng PCORnet 20 hệ thống) · [24] Cebrián Cuenca PDF DOI 10.1016/j.pcd.2026.02.007 (DIAMOND2, 5009 T2D Tây Ban Nha; CKD-D/CKD-UD theo mã ICD + điều trị theo nhóm chẩn đoán; thiếu eGFR/uACR xếp «missing data», loại khỏi phân tích nhóm) · [62] Zahradka PMC13647024 (Praha, ngoại trú nội khoa không thận có nguy cơ; tiêu chuẩn chọn đòi có eGFR và uACR; CKD mới phát hiện + kê thuốc bảo vệ thận) · [58] REVEAL-CKD PDF DOI 10.1111/eci.14282 (9 quốc gia, CKD giai đoạn 3 không mã chẩn đoán, T2D 30,6% — không giới hạn ĐTĐ; xét nghiệm + quản lý thuốc) · [42] Kostev PMID 40428801 (Đức, 758 phòng khám đa khoa, 113.996 CKD, ghi chẩn đoán 46,9%, T2D 52,7%) · [54] Rikin PMID 36352203 (Bronx, 7199 DKD, khoảng trống SGLT2i/RAASi) — mô tả từng nghiên cứu (hai mắt xích, quần thể, tiêu chuẩn chọn, xếp thiếu dữ liệu) khớp nguồn.",
    "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-02T07:30:06",
+   "thoi_diem": "2026-12-13T09:33:54",
    "loai": "cau"
   },
   "cau:1.6:2": {
-   "bam": "5a19ee4a61ea4ac3",
+   "bam": "37f7889068409457",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 203–275 (Chương 1): số liệu đối chiếu PubMed tóm tắt/toàn văn — [24] [29] [32] [42] [54] [58] [16] [19] [46] [49] [56] [60] [62] [17] (toàn văn PMC11538071 Bảng 3) khớp; bảng tổng hợp 1.4 khớp văn xuôi; khoảng trống 1.6 nhất quán với mục tiêu",
+   "can_cu": "Câu đổi: «Các nghiên cứu còn lại tập trung vào một mắt xích» — [54] Rikin PMID 36352203 (chỉ kê đơn SGLT2i/RAASi) và [42] Kostev PMID 40428801 (chỉ ghi chẩn đoán, T2D 52,7%) khớp tóm tắt PubMed.",
    "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-02T07:30:06",
+   "thoi_diem": "2026-12-13T09:33:54",
    "loai": "cau"
   },
   "cau:1.6:3": {
-   "bam": "c788aed99217c528",
+   "bam": "5a19ee4a61ea4ac3",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 203–275 (Chương 1): số liệu đối chiếu PubMed tóm tắt/toàn văn — [24] [29] [32] [42] [54] [58] [16] [19] [46] [49] [56] [60] [62] [17] (toàn văn PMC11538071 Bảng 3) khớp; bảng tổng hợp 1.4 khớp văn xuôi; khoảng trống 1.6 nhất quán với mục tiêu",
+   "can_cu": "Nội dung trùng bản đã đọc (cau:1.6:2 cũ), chỉ dời thứ tự; ba khoảng trống nhất quán với mục 1.5 và mục tiêu.",
    "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-02T07:30:06",
+   "thoi_diem": "2026-12-13T09:33:54",
    "loai": "cau"
   },
   "cau:1.6:4": {
-   "bam": "119006a1a0ca31fa",
+   "bam": "798d120d5a1cf197",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 203–275 (Chương 1): số liệu đối chiếu PubMed tóm tắt/toàn văn — [24] [29] [32] [42] [54] [58] [16] [19] [46] [49] [56] [60] [62] [17] (toàn văn PMC11538071 Bảng 3) khớp; bảng tổng hợp 1.4 khớp văn xuôi; khoảng trống 1.6 nhất quán với mục tiêu",
+   "can_cu": "Nội dung không đổi (đóng góp: ba mắt xích, ICD-10, KDIGO 2022/2024, ADA 2026; [34] CKD-DETECT PMID 42031191 thử cảnh báo nhắc UACR) — chỉ dời thứ tự.",
    "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-02T07:30:06",
+   "thoi_diem": "2026-12-13T09:33:54",
    "loai": "cau"
   },
   "cau:1.6:5": {
-   "bam": "730983a9fdfc2c10",
+   "bam": "119006a1a0ca31fa",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 203–275 (Chương 1): số liệu đối chiếu PubMed tóm tắt/toàn văn — [24] [29] [32] [42] [54] [58] [16] [19] [46] [49] [56] [60] [62] [17] (toàn văn PMC11538071 Bảng 3) khớp; bảng tổng hợp 1.4 khớp văn xuôi; khoảng trống 1.6 nhất quán với mục tiêu",
+   "can_cu": "Nội dung trùng bản đã đọc (cau:1.6:4 cũ): hạn chế tìm tài liệu PubMed + Crossref; chỉ dời thứ tự.",
    "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-02T07:30:06",
+   "thoi_diem": "2026-12-13T09:33:54",
    "loai": "cau"
   },
   "cau:1.6:6": {
-   "bam": "390e0f4024156873",
+   "bam": "730983a9fdfc2c10",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 203–275 (Chương 1): số liệu đối chiếu PubMed tóm tắt/toàn văn — [24] [29] [32] [42] [54] [58] [16] [19] [46] [49] [56] [60] [62] [17] (toàn văn PMC11538071 Bảng 3) khớp; bảng tổng hợp 1.4 khớp văn xuôi; khoảng trống 1.6 nhất quán với mục tiêu",
+   "can_cu": "Nội dung trùng bản đã đọc (cau:1.6:5 cũ): tra ClinicalTrials.gov 25/10/2026, nêu giới hạn; chỉ dời thứ tự.",
    "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-02T07:30:06",
+   "thoi_diem": "2026-12-13T09:33:54",
    "loai": "cau"
   },
   "tieu_de:chuong-2-doi-tuong-va-phuong-phap-nghien:1": {
@@ -8856,6 +8856,30 @@
    "can_cu": "Đọc lại trọn câu 02/12/2026: nội dung không đổi, chỉ dời thứ tự một vị trí do thêm dòng kiểm tra chéo ngay trước; phạm vi phân tích và điều kiện Hội đồng Y đức chấp thuận vẫn đúng.",
    "vai": "agent — đọc đối chiếu",
    "thoi_diem": "2026-12-02T22:33:46",
+   "loai": "cau"
+  },
+  "cau:dat-van-de:9": {
+   "bam": "d510a9e9fb798364",
+   "ket_qua": "dat",
+   "can_cu": "Câu mới: kết luận giới hạn «trong phạm vi đã tra», nhất quán với câu dat-van-de về Việt Nam (PubMed/Crossref 10/2026) và mục 1.5, 1.6 (hạn chế tìm tài liệu); không có số liệu cần đối chiếu.",
+   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
+   "thoi_diem": "2026-12-13T09:33:54",
+   "loai": "cau"
+  },
+  "cau:dat-van-de:10": {
+   "bam": "7851e04fa4f75591",
+   "ket_qua": "dat",
+   "can_cu": "Nội dung không đổi (tên đề tài + dẫn mục tiêu), chỉ dời từ vị trí 8 sang 10 do thêm hai câu phía trước; tên đề tài khớp study_meta.",
+   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
+   "thoi_diem": "2026-12-13T09:33:54",
+   "loai": "cau"
+  },
+  "cau:1.6:7": {
+   "bam": "390e0f4024156873",
+   "ket_qua": "dat",
+   "can_cu": "Dòng phân cách Markdown «---» cuối mục 1.6, không có nội dung khoa học; trùng đơn vị cau:1.6:6 cũ (cùng băm 390e0f40…), chỉ dời thứ tự.",
+   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
+   "thoi_diem": "2026-12-13T09:33:54",
    "loai": "cau"
   }
  },
@@ -19182,6 +19206,114 @@
    "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu máy bản trước/sau sửa (khứ hồi đổi số)",
    "thoi_diem": "2026-12-03T17:01:37",
    "loai": "tltk"
+  },
+  {
+   "ma": "cau:dat-van-de:7",
+   "bam": "3d2e806c70ede8d6",
+   "ket_qua": "dat",
+   "can_cu": "Câu mới sau tái sinh 9b9e25bf — đối chiếu toàn văn 13/12/2026: [29] Edmonston PMC11208975 (nhóm xét nghiệm T2D chưa biết CKD; nhóm điều trị 4.215 người eGFR 30–90, UACR 200–5000 mg/g; 78,0% ACEi/ARB, 4,6% SGLT2i; cùng PCORnet 20 hệ thống) · [24] Cebrián Cuenca PDF DOI 10.1016/j.pcd.2026.02.007 (DIAMOND2, 5009 T2D Tây Ban Nha; CKD-D/CKD-UD theo mã ICD + điều trị theo nhóm chẩn đoán; thiếu eGFR/uACR xếp «missing data», loại khỏi phân tích nhóm) · [62] Zahradka PMC13647024 (Praha, ngoại trú nội khoa không thận có nguy cơ; tiêu chuẩn chọn đòi có eGFR và uACR; CKD mới phát hiện + kê thuốc bảo vệ thận) · [58] REVEAL-CKD PDF DOI 10.1111/eci.14282 (9 quốc gia, CKD giai đoạn 3 không mã chẩn đoán, T2D 30,6% — không giới hạn ĐTĐ; xét nghiệm + quản lý thuốc) · [42] Kostev PMID 40428801 (Đức, 758 phòng khám đa khoa, 113.996 CKD, ghi chẩn đoán 46,9%, T2D 52,7%) · [54] Rikin PMID 36352203 (Bronx, 7199 DKD, khoảng trống SGLT2i/RAASi) — bốn mô tả khớp nguồn.",
+   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
+   "thoi_diem": "2026-12-13T09:33:54",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:dat-van-de:8",
+   "bam": "fe8a6a71d5b6a3bf",
+   "ket_qua": "dat",
+   "can_cu": "Câu đổi sau tái sinh 9b9e25bf — [54] chỉ đo điều trị ở DKD tại Hoa Kỳ, [42] chỉ đo ghi chẩn đoán ở CKD ngoại trú Đức, có số riêng T2D 52,7% — đối chiếu toàn văn 13/12/2026: [29] Edmonston PMC11208975 (nhóm xét nghiệm T2D chưa biết CKD; nhóm điều trị 4.215 người eGFR 30–90, UACR 200–5000 mg/g; 78,0% ACEi/ARB, 4,6% SGLT2i; cùng PCORnet 20 hệ thống) · [24] Cebrián Cuenca PDF DOI 10.1016/j.pcd.2026.02.007 (DIAMOND2, 5009 T2D Tây Ban Nha; CKD-D/CKD-UD theo mã ICD + điều trị theo nhóm chẩn đoán; thiếu eGFR/uACR xếp «missing data», loại khỏi phân tích nhóm) · [62] Zahradka PMC13647024 (Praha, ngoại trú nội khoa không thận có nguy cơ; tiêu chuẩn chọn đòi có eGFR và uACR; CKD mới phát hiện + kê thuốc bảo vệ thận) · [58] REVEAL-CKD PDF DOI 10.1111/eci.14282 (9 quốc gia, CKD giai đoạn 3 không mã chẩn đoán, T2D 30,6% — không giới hạn ĐTĐ; xét nghiệm + quản lý thuốc) · [42] Kostev PMID 40428801 (Đức, 758 phòng khám đa khoa, 113.996 CKD, ghi chẩn đoán 46,9%, T2D 52,7%) · [54] Rikin PMID 36352203 (Bronx, 7199 DKD, khoảng trống SGLT2i/RAASi)",
+   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
+   "thoi_diem": "2026-12-13T09:33:54",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:dat-van-de:9",
+   "bam": "d510a9e9fb798364",
+   "ket_qua": "dat",
+   "can_cu": "Câu mới: kết luận giới hạn «trong phạm vi đã tra», nhất quán với câu dat-van-de về Việt Nam (PubMed/Crossref 10/2026) và mục 1.5, 1.6 (hạn chế tìm tài liệu); không có số liệu cần đối chiếu.",
+   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
+   "thoi_diem": "2026-12-13T09:33:54",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:dat-van-de:10",
+   "bam": "7851e04fa4f75591",
+   "ket_qua": "dat",
+   "can_cu": "Nội dung không đổi (tên đề tài + dẫn mục tiêu), chỉ dời từ vị trí 8 sang 10 do thêm hai câu phía trước; tên đề tài khớp study_meta.",
+   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
+   "thoi_diem": "2026-12-13T09:33:54",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:1.4:17",
+   "bam": "acd3e371ff0ec2ac",
+   "ket_qua": "dat",
+   "can_cu": "Câu đổi: thêm «(quần thể con chỉ gồm người có UACR từ 200 đến 5.000 mg/g)» — khớp Edmonston PMC11208975 Methods/Results: 4215 người, UACR 200–5000 mg/g, 3288 (78,0%) ACEi/ARB, 194 (4,6%) SGLT2i.",
+   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
+   "thoi_diem": "2026-12-13T09:33:54",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:1.6:1",
+   "bam": "8094c39bd8344ec8",
+   "ket_qua": "dat",
+   "can_cu": "Câu viết lại sau tái sinh 9b9e25bf — đối chiếu toàn văn 13/12/2026: [29] Edmonston PMC11208975 (nhóm xét nghiệm T2D chưa biết CKD; nhóm điều trị 4.215 người eGFR 30–90, UACR 200–5000 mg/g; 78,0% ACEi/ARB, 4,6% SGLT2i; cùng PCORnet 20 hệ thống) · [24] Cebrián Cuenca PDF DOI 10.1016/j.pcd.2026.02.007 (DIAMOND2, 5009 T2D Tây Ban Nha; CKD-D/CKD-UD theo mã ICD + điều trị theo nhóm chẩn đoán; thiếu eGFR/uACR xếp «missing data», loại khỏi phân tích nhóm) · [62] Zahradka PMC13647024 (Praha, ngoại trú nội khoa không thận có nguy cơ; tiêu chuẩn chọn đòi có eGFR và uACR; CKD mới phát hiện + kê thuốc bảo vệ thận) · [58] REVEAL-CKD PDF DOI 10.1111/eci.14282 (9 quốc gia, CKD giai đoạn 3 không mã chẩn đoán, T2D 30,6% — không giới hạn ĐTĐ; xét nghiệm + quản lý thuốc) · [42] Kostev PMID 40428801 (Đức, 758 phòng khám đa khoa, 113.996 CKD, ghi chẩn đoán 46,9%, T2D 52,7%) · [54] Rikin PMID 36352203 (Bronx, 7199 DKD, khoảng trống SGLT2i/RAASi) — mô tả từng nghiên cứu (hai mắt xích, quần thể, tiêu chuẩn chọn, xếp thiếu dữ liệu) khớp nguồn.",
+   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
+   "thoi_diem": "2026-12-13T09:33:54",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:1.6:2",
+   "bam": "37f7889068409457",
+   "ket_qua": "dat",
+   "can_cu": "Câu đổi: «Các nghiên cứu còn lại tập trung vào một mắt xích» — [54] Rikin PMID 36352203 (chỉ kê đơn SGLT2i/RAASi) và [42] Kostev PMID 40428801 (chỉ ghi chẩn đoán, T2D 52,7%) khớp tóm tắt PubMed.",
+   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
+   "thoi_diem": "2026-12-13T09:33:54",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:1.6:3",
+   "bam": "5a19ee4a61ea4ac3",
+   "ket_qua": "dat",
+   "can_cu": "Nội dung trùng bản đã đọc (cau:1.6:2 cũ), chỉ dời thứ tự; ba khoảng trống nhất quán với mục 1.5 và mục tiêu.",
+   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
+   "thoi_diem": "2026-12-13T09:33:54",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:1.6:4",
+   "bam": "798d120d5a1cf197",
+   "ket_qua": "dat",
+   "can_cu": "Nội dung không đổi (đóng góp: ba mắt xích, ICD-10, KDIGO 2022/2024, ADA 2026; [34] CKD-DETECT PMID 42031191 thử cảnh báo nhắc UACR) — chỉ dời thứ tự.",
+   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
+   "thoi_diem": "2026-12-13T09:33:54",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:1.6:5",
+   "bam": "119006a1a0ca31fa",
+   "ket_qua": "dat",
+   "can_cu": "Nội dung trùng bản đã đọc (cau:1.6:4 cũ): hạn chế tìm tài liệu PubMed + Crossref; chỉ dời thứ tự.",
+   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
+   "thoi_diem": "2026-12-13T09:33:54",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:1.6:6",
+   "bam": "730983a9fdfc2c10",
+   "ket_qua": "dat",
+   "can_cu": "Nội dung trùng bản đã đọc (cau:1.6:5 cũ): tra ClinicalTrials.gov 25/10/2026, nêu giới hạn; chỉ dời thứ tự.",
+   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
+   "thoi_diem": "2026-12-13T09:33:54",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:1.6:7",
+   "bam": "390e0f4024156873",
+   "ket_qua": "dat",
+   "can_cu": "Dòng phân cách Markdown «---» cuối mục 1.6, không có nội dung khoa học; trùng đơn vị cau:1.6:6 cũ (cùng băm 390e0f40…), chỉ dời thứ tự.",
+   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
+   "thoi_diem": "2026-12-13T09:33:54",
+   "loai": "cau"
   }
  ]
 }
