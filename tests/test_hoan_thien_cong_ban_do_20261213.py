@@ -219,3 +219,64 @@ def test_goi_ky_muc_g4_mang_khoi_g6_va_khong_thanh_dieu_kien(tmp_path, monkeypat
     md = DGK.goi_ky_md({**g, "khau": []})
     phan_g4 = md.split("### ")[[i for i, p in enumerate(md.split("### ")) if p.split(" — ")[0].endswith("G4")][0]]
     assert "Bộ máy G6 chạy được SAP" in phan_g4 and "CAN_SCRIPT_RIENG" in phan_g4
+
+
+# ───────────────────────────────────────────────────────────────────────────── G8-HUMAN-02: sổ cái ký đúng vai
+# Đo phần máy từng cổng 13/12: G8-HUMAN-02 là tiêu chí DUY NHẤT của 228 tiêu chí chưa test nào nhắc tới. Tiêu chí
+# vẫn là HUMAN (người phản biện tự ký) — máy chỉ khoá ÁNH XẠ «sổ cái ký hợp lệ ⇒ PASS, chưa ⇒ REVIEW» và đường dây
+# evaluate_study → gate_contract.ledger_approved("G8", …) trên đúng bản A9.
+def _g8():
+    import test_g8_quality_gate as T  # dùng lại fixture chuẩn của bộ chấm G8
+    return T
+
+
+def test_g8_human_02_so_cai_da_ky_thi_pass_va_ghi_ly_do_mac_dinh():
+    T = _g8()
+    dong = T._row(T._evaluate(ledger_signed=True, ledger_reason=""), "G8-HUMAN-02")
+    assert dong["status"] == "PASS"
+    assert dong["evidence"] == "ledger_approved=True"
+
+
+def test_g8_human_02_chua_ky_thi_review_va_mang_nguyen_ly_do_cua_so_cai():
+    T = _g8()
+    ly_do = "chưa có bản ghi phê duyệt nào cho cổng G8"
+    dong = T._row(T._evaluate(ledger_signed=False, ledger_reason=ly_do), "G8-HUMAN-02")
+    assert dong["status"] == "REVIEW"
+    assert dong["evidence"] == ly_do
+
+
+def test_g8_human_02_chua_ky_khong_ly_do_van_review_khong_bao_gio_pass():
+    T = _g8()
+    dong = T._row(T._evaluate(ledger_signed=False, ledger_reason=""), "G8-HUMAN-02")
+    assert dong["status"] == "REVIEW"
+    assert dong["evidence"] == "ledger_approved=False"
+
+
+def test_g8_human_02_chi_dan_nguoi_phan_bien_tu_ky_dung_vai():
+    T = _g8()
+    dong = T._row(T._evaluate(ledger_signed=False, ledger_reason="x"), "G8-HUMAN-02")
+    vai = T.G8Q.GC.required_reviewer_role_hint("G8")
+    assert vai and f"--gate G8 --reviewer-role {vai}" in dong["action"]
+
+
+def test_g8_human_02_evaluate_study_hoi_so_cai_dung_cong_g8_tren_ban_a9(tmp_path, monkeypatch):
+    T = _g8()
+    G8Q = T.G8Q
+    out_dir = tmp_path / "exports" / "G8-H02"
+    out_dir.mkdir(parents=True)
+    goi = []
+
+    def _so_cai(cong, study, artifact, **kw):
+        goi.append((cong, study, Path(artifact).name))
+        return False
+
+    monkeypatch.setattr(G8Q.GC, "ledger_approved", _so_cai)
+    monkeypatch.setattr(G8Q.GC, "gate_block_reason", lambda *a, **k: "băm A9 lệch bản đã ký")
+    dong = T._row(G8Q.evaluate_study("G8-H02", out_dir, repo_root=tmp_path, write=False), "G8-HUMAN-02")
+    assert goi and goi[0] == ("G8", "G8-H02", G8Q.presubmission_artifact_name("G8-H02"))
+    assert dong["status"] == "REVIEW" and dong["evidence"] == "băm A9 lệch bản đã ký"
+
+    goi.clear()
+    monkeypatch.setattr(G8Q.GC, "ledger_approved", lambda *a, **k: goi.append(a) or True)
+    dong = T._row(G8Q.evaluate_study("G8-H02", out_dir, repo_root=tmp_path, write=False), "G8-HUMAN-02")
+    assert dong["status"] == "PASS" and dong["evidence"] == "ledger_approved=True"

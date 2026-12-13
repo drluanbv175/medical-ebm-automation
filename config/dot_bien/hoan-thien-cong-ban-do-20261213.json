@@ -184,6 +184,38 @@
    "cu": "except Exception as exc:  # noqa: BLE001 — bộ đọc SAP hỏng",
    "moi": "except ZeroDivisionError as exc:  # noqa: BLE001 — bộ đọc SAP hỏng",
    "test": "tests/test_hoan_thien_cong_ban_do_20261213.py"
+  },
+  {
+   "ma": "HTC-G8-H02-LUON-PASS",
+   "chot": "[G8-HUMAN-02] sổ cái chưa ký vẫn chấm PASS",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "\"PASS\" if ledger_signed else \"REVIEW\",",
+   "moi": "\"PASS\",",
+   "test": "tests/test_hoan_thien_cong_ban_do_20261213.py"
+  },
+  {
+   "ma": "HTC-G8-H02-MAT-LY-DO",
+   "chot": "[G8-HUMAN-02] bỏ lý do chặn của sổ cái khỏi bằng chứng",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "ledger_reason or f\"ledger_approved={ledger_signed}\",",
+   "moi": "f\"ledger_approved={ledger_signed}\",",
+   "test": "tests/test_hoan_thien_cong_ban_do_20261213.py"
+  },
+  {
+   "ma": "HTC-G8-H02-SAI-TEP-KY",
+   "chot": "[G8-HUMAN-02] evaluate_study hỏi sổ cái trên thư mục thay vì bản A9",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "GC.ledger_approved(\"G8\", study, presubmission, repo_root=repo_root)",
+   "moi": "GC.ledger_approved(\"G8\", study, out_dir, repo_root=repo_root)",
+   "test": "tests/test_hoan_thien_cong_ban_do_20261213.py"
+  },
+  {
+   "ma": "HTC-G8-H02-SAI-VAI",
+   "chot": "[G8-HUMAN-02] chỉ dẫn ký mất vai phản biện",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "--reviewer-role {GC.required_reviewer_role_hint('G8')}",
+   "moi": "--reviewer-role pi",
+   "test": "tests/test_hoan_thien_cong_ban_do_20261213.py"
   }
  ]
 }
