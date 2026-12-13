@@ -1324,7 +1324,8 @@ def evaluate_g4_quality(
         placeholder_status,
         placeholder_evidence,
         "Điền đủ (và khôi phục nếu đã xoá) §1/§2/§4/§5/§9/§10, RCT thêm §13/§14/§15, RCT và quan sát thêm §19 "
-        "(SAP sinh trước 08/12/2026 chưa có §19 ⇒ sinh lại bằng run_g4_auto.py) — approve_gate.py cũng từ chối ký khi "
+        "(SAP sinh trước 08/12/2026 chưa có §19 ⇒ bổ sung bằng g4_bo_sung_muc_19.py, giữ nguyên §1–§18; sinh lại bằng "
+        "run_g4_auto.py --regenerate-sap làm mất nội dung đã sửa đổi) — approve_gate.py cũng từ chối ký khi "
         "mục bắt buộc còn ô trống hoặc vắng.",
     ))
 
