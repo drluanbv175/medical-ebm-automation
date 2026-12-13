@@ -85,6 +85,7 @@ Mã thoát: 0 đạt · 1 có lỗi · 2 thiếu tệp đề cương nộp.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import re
 import sys
@@ -857,10 +858,75 @@ def _so_ky_tu(dong: Sequence[str]) -> int:
     return len(re.sub(r"\s+", " ", van).strip())
 
 
-def loi_k14_do_dai(md: str) -> List[str]:
+TIEU_CHI_CHO_QUA_MUC_TIEU = "K14-SO-MUC-TIEU"
+CONG_K14 = "G10"  # K14 thuộc G10-T4 (bản đề cương nộp Hội đồng)
+
+
+def muc_tieu_de_cuong(md: str) -> List[str]:
+    """Các dòng mục tiêu đánh số dưới «## MỤC TIÊU…» của ĐẶT VẤN ĐỀ (đề cương cấu trúc mới); không có ⇒ []."""
+    dong = md.splitlines()
+    h1 = [so for so, d in enumerate(dong, 1) if re.match(r"^#\s", d)]
+    i_dvd = next((so for so in h1 if _chuan(dong[so - 1][2:]) == "ĐẶT VẤN ĐỀ"), None)
+    if i_dvd is None:
+        return []
+    het = next((so for so in h1 if so > i_dvd), len(dong) + 1)
+    dvd = dong[i_dvd:het - 1]
+    i_mt = next((k for k, d in enumerate(dvd) if re.match(r"^##\s+MỤC TIÊU", d)), None)
+    return [] if i_mt is None else [d for d in dvd[i_mt + 1:] if re.match(r"^\d+\.\s", d)]
+
+
+def bam_muc_tieu(md: str) -> str:
+    """Băm bộ mục tiêu (đã chuẩn hoá khoảng trắng): quyết định cho qua gắn đúng bộ này — mục tiêu đổi ⇒ hết hiệu lực."""
+    return hashlib.sha256("\n".join(_chuan(d) for d in muc_tieu_de_cuong(md)).encode("utf-8")).hexdigest()
+
+
+def cho_qua_muc_tieu(out_dir: Path, study: str) -> Optional[Dict[str, Any]]:
+    """Quyết định «cho qua» MỚI NHẤT của bác sĩ cho luật số mục tiêu K14 (TQ-03) trong vết kiểm toán QMS của đề tài.
+
+    Fail-closed: sổ không đọc được hoặc chuỗi băm gãy ⇒ None (luật vẫn đỏ). Chỉ nhận đúng sự kiện QUYET_DINH_BAC_SI
+    của cổng G10 có `quyet_dinh=cho_qua_tieu_chi` và `tieu_chi=K14-SO-MUC-TIEU`."""
+    try:
+        import qms_chung as Q  # noqa: PLC0415
+        import vet_kiem_toan as V  # noqa: PLC0415
+
+        qd = Q.thu_muc_qms(study, Path(out_dir).parent.parent)
+        if not V.kiem_chuoi(qd)[0]:
+            return None
+        ds = [s for s in V.su_kien_cua(qd, CONG_K14) if s.get("loai") == "QUYET_DINH_BAC_SI"
+              and (s.get("chi_tiet") or {}).get("quyet_dinh") == "cho_qua_tieu_chi"
+              and (s.get("chi_tiet") or {}).get("tieu_chi") == TIEU_CHI_CHO_QUA_MUC_TIEU]
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+    return ds[-1] if ds else None
+
+
+def ghi_cho_qua_muc_tieu(out_dir: Path, study: str, ma_bac_si: str, loi_bac_si: str) -> Dict[str, Any]:
+    """GHI NGUYÊN VĂN quyết định cho qua (TQ-03) của bác sĩ cho luật số mục tiêu K14 — chỉ khi luật ĐANG đỏ.
+
+    Gắn băm bộ mục tiêu hiện tại; không đổi đề cương, không đổi G0, không ký cổng.
+    Agent chỉ ghi khi bác sĩ nói trong chat."""
+    import qms_chung as Q  # noqa: PLC0415
+    import vet_kiem_toan as V  # noqa: PLC0415
+
+    if not Q.co_noi_dung(loi_bac_si):
+        raise ValueError("cần NGUYÊN VĂN lời quyết định của bác sĩ (--loi)")
+    md = _doc(Path(out_dir) / (TEN.format(study=study) + ".md"))
+    if md is None:
+        raise ValueError("chưa có bản đề cương nộp Hội đồng (.md) để gắn quyết định")
+    mt = muc_tieu_de_cuong(md)
+    if len(mt) <= SO_MUC_TIEU_TOI_DA:
+        raise ValueError(f"đề cương có {len(mt)} mục tiêu — luật số mục tiêu K14 không đỏ, không có gì để cho qua")
+    qd = Q.thu_muc_qms(study, Path(out_dir).parent.parent)
+    return V.ghi_su_kien(qd, "QUYET_DINH_BAC_SI", CONG_K14, {"vai": "bac_si", "ma": ma_bac_si}, loi_bac_si.strip(),
+                         {"quyet_dinh": "cho_qua_tieu_chi", "tieu_chi": TIEU_CHI_CHO_QUA_MUC_TIEU,
+                          "ma_tham_quyen": "TQ-03", "so_muc_tieu": len(mt), "bam_muc_tieu": bam_muc_tieu(md)})
+
+
+def loi_k14_do_dai(md: str, bam_cho_qua: Optional[str] = None) -> List[str]:
     """K14 (13/12/2026) — số mục tiêu, độ dài đặt vấn đề và số trang của đề cương theo hướng dẫn chung.
     Thân đề cương = từ «ĐẶT VẤN ĐỀ» tới trước «TÀI LIỆU THAM KHẢO» (cách hiểu NHẸ nhất của trần 35 trang); sàn 25 trang
-    tính trên cả quyển (cách hiểu nhẹ nhất của sàn). Đề cương cấu trúc cũ ⇒ bỏ qua (rỗng)."""
+    tính trên cả quyển (cách hiểu nhẹ nhất của sàn). Đề cương cấu trúc cũ ⇒ bỏ qua (rỗng). `bam_cho_qua` = băm bộ mục
+    tiêu bác sĩ đã cho qua (TQ-03): chỉ miễn đúng luật số mục tiêu và chỉ khi bộ mục tiêu chưa đổi."""
     if not re.search(r"^# CHƯƠNG 1\.", md, re.M):
         return []
     loi: List[str] = []
@@ -874,9 +940,10 @@ def loi_k14_do_dai(md: str) -> List[str]:
         i_mt = next((k for k, d in enumerate(dvd) if re.match(r"^##\s+MỤC TIÊU", d)), None)
         if i_mt is not None:
             muc_tieu = [d for d in dvd[i_mt + 1:] if re.match(r"^\d+\.\s", d)]
-            if len(muc_tieu) > SO_MUC_TIEU_TOI_DA:
+            if len(muc_tieu) > SO_MUC_TIEU_TOI_DA and bam_cho_qua != bam_muc_tieu(md):
                 loi.append(f"K14 có {len(muc_tieu)} mục tiêu nghiên cứu — hướng dẫn chung mục I.5 cho tối đa "
-                           f"{SO_MUC_TIEU_TOI_DA} mục tiêu (mục tiêu chốt ở G0: sửa tại nguồn G0, không sửa đề cương)")
+                           f"{SO_MUC_TIEU_TOI_DA} mục tiêu (mục tiêu chốt ở G0: sửa tại nguồn G0, không sửa đề cương; "
+                           f"hoặc bác sĩ cho qua TQ-03: --cho-qua-muc-tieu --ma <mã> --loi \"<nguyên văn>\")")
         trang_dvd = _so_ky_tu(dvd) / KY_TU_MOI_TRANG_RONG
         if trang_dvd > SO_TRANG_DAT_VAN_DE_TOI_DA:
             loi.append(f"K14 đặt vấn đề ước ≥ {trang_dvd:.1f} trang ({_so_ky_tu(dvd)} ký tự, tính rộng tay "
@@ -1246,7 +1313,8 @@ def kiem(out_dir: Path, study: str) -> List[str]:
     loi.extend(loi_k13(out_dir, md))
     loi.extend(loi_k13_nlm(md, out_dir))
     loi.extend(loi_k14(md))
-    loi.extend(loi_k14_do_dai(md))
+    qd_k14 = cho_qua_muc_tieu(out_dir, study)
+    loi.extend(loi_k14_do_dai(md, ((qd_k14 or {}).get("chi_tiet") or {}).get("bam_muc_tieu")))
     loi.extend(loi_k15(md))
     loi.extend(loi_k16(out_dir, md))
     import kiem_chuan_de_cuong_theo_muc as _KCM  # noqa: PLC0415
@@ -1270,10 +1338,26 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap = argparse.ArgumentParser(description="Kiểm bản đề cương nộp Hội đồng (G10-T4).")
     ap.add_argument("--study", required=True)
     ap.add_argument("--json", action="store_true")
+    ap.add_argument("--cho-qua-muc-tieu", action="store_true",
+                    help="GHI NGUYÊN VĂN quyết định cho qua (TQ-03) của bác sĩ cho luật số mục tiêu K14")
+    ap.add_argument("--ma", default="", help="mã người quyết định (cùng --cho-qua-muc-tieu)")
+    ap.add_argument("--loi", default="", help="nguyên văn lời bác sĩ (cùng --cho-qua-muc-tieu)")
     a = ap.parse_args(argv)
     out_dir = BASE / "exports" / a.study
+    if a.cho_qua_muc_tieu:
+        try:
+            sk = ghi_cho_qua_muc_tieu(out_dir, a.study, a.ma, a.loi)
+        except ValueError as exc:
+            print(f"✗ không ghi: {exc}")
+            return 2
+        print(f"✓ đã ghi quyết định cho qua K14 số mục tiêu (TQ-03) — sự kiện #{sk['stt']}, "
+              f"{sk['chi_tiet']['so_muc_tieu']} mục tiêu, băm {sk['chi_tiet']['bam_muc_tieu'][:12]}")
+        return 0
     loi = kiem(out_dir, a.study)
     canh = canh_bao_k20_k21(out_dir, a.study) + canh_bao_k17(out_dir, a.study)
+    qd_k14 = cho_qua_muc_tieu(out_dir, a.study)
+    if qd_k14 and not any(d.startswith("K14 có ") for d in loi):
+        canh.append(f"K14 số mục tiêu: bác sĩ cho qua (TQ-03) lúc {qd_k14.get('luc')} — «{qd_k14.get('ly_do')}»")
     ket: Dict[str, Any] = {"study": a.study, "dat": not loi, "loi": loi, "canh_bao": canh}
     if a.json:
         print(json.dumps(ket, ensure_ascii=False, indent=2))

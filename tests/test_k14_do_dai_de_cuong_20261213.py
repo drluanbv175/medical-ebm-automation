@@ -10,6 +10,8 @@ import inspect
 import sys
 from pathlib import Path
 
+import pytest
+
 BASE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(BASE / "tools"))
 
@@ -123,4 +125,96 @@ def test_hang_so_theo_huong_dan():
 
 def test_kiem_goi_luat_do_dai_tren_dong_thi_hanh():
     dong_thi_hanh = [d.strip() for d in inspect.getsource(K.kiem).splitlines() if not d.strip().startswith("#")]
-    assert "loi.extend(loi_k14_do_dai(md))" in dong_thi_hanh
+    assert "qd_k14 = cho_qua_muc_tieu(out_dir, study)" in dong_thi_hanh
+    assert 'loi.extend(loi_k14_do_dai(md, ((qd_k14 or {}).get("chi_tiet") or {}).get("bam_muc_tieu")))' in dong_thi_hanh
+
+
+# ── Cho qua luật số mục tiêu (TQ-03, bác sĩ 13/12/2026 «TQ-01 Giữ 3 mục tiêu. K14 sẽ đỏ, nên cần quyết định cho qua
+#    (TQ-03)») — quyết định gắn băm bộ mục tiêu, đọc từ vết kiểm toán QMS của đề tài, fail-closed. ──
+
+MA_DT = "de-tai-thu-k14"
+
+
+def _de_cuong(tmp_path: Path, so_muc_tieu: int = 3, sua_muc_tieu: str = "") -> tuple:
+    out_dir = tmp_path / "exports" / MA_DT
+    out_dir.mkdir(parents=True, exist_ok=True)
+    dong = _dong(so_muc_tieu, chuong=40000)
+    if sua_muc_tieu:
+        k = dong.index("1. ***Mục tiêu 1***")
+        dong[k] = f"1. ***{sua_muc_tieu}***"
+    md = _md(dong)
+    (out_dir / K.TEN.format(study=MA_DT)).with_suffix(".md").write_text(md, encoding="utf-8", newline="\n")
+    return out_dir, md
+
+
+def test_cho_qua_dung_bam_chi_mien_luat_muc_tieu():
+    md = _md(_dong(3, chuong=40000))
+    loi = K.loi_k14_do_dai(md, K.bam_muc_tieu(md))
+    assert not any(d.startswith("K14 có ") for d in loi)
+    assert any("thân đề cương" in d for d in loi)  # trần số trang KHÔNG được miễn theo
+    assert any(d.startswith("K14 có 3 mục tiêu") for d in K.loi_k14_do_dai(md, None))
+
+
+def test_cho_qua_het_hieu_luc_khi_bo_muc_tieu_doi():
+    bam_cu = K.bam_muc_tieu(_md(_dong(3, chuong=40000)))
+    dong = _dong(3, chuong=40000)
+    dong[dong.index("2. ***Mục tiêu 2***")] = "2. ***Mục tiêu 2 đã viết lại***"
+    assert any(d.startswith("K14 có 3 mục tiêu") for d in K.loi_k14_do_dai(_md(dong), bam_cu))
+
+
+def test_ghi_va_doc_cho_qua_qua_vet_kiem_toan(tmp_path):
+    out_dir, md = _de_cuong(tmp_path)
+    assert K.cho_qua_muc_tieu(out_dir, MA_DT) is None
+    sk = K.ghi_cho_qua_muc_tieu(out_dir, MA_DT, "bac-si-thu", "Giữ 3 mục tiêu; cho qua K14 (TQ-03)")
+    assert sk["loai"] == "QUYET_DINH_BAC_SI" and sk["doi_tuong"] == "G10"
+    assert sk["chi_tiet"]["tieu_chi"] == "K14-SO-MUC-TIEU" and sk["chi_tiet"]["so_muc_tieu"] == 3
+    doc = K.cho_qua_muc_tieu(out_dir, MA_DT)
+    assert doc is not None and doc["ly_do"] == "Giữ 3 mục tiêu; cho qua K14 (TQ-03)"
+    bam = doc["chi_tiet"]["bam_muc_tieu"]
+    assert bam == K.bam_muc_tieu(md)
+    assert not any(d.startswith("K14 có ") for d in K.loi_k14_do_dai(md, bam))
+
+
+def test_ghi_cho_qua_tu_choi_khi_luat_khong_do_hoac_thieu_loi(tmp_path):
+    out_dir, _md2 = _de_cuong(tmp_path, so_muc_tieu=2)
+    with pytest.raises(ValueError, match="không đỏ"):
+        K.ghi_cho_qua_muc_tieu(out_dir, MA_DT, "bac-si-thu", "cho qua")
+    out_dir3, _md3 = _de_cuong(tmp_path / "ba", so_muc_tieu=3)
+    with pytest.raises(ValueError, match="NGUYÊN VĂN"):
+        K.ghi_cho_qua_muc_tieu(out_dir3, MA_DT, "bac-si-thu", "   ")
+    assert K.cho_qua_muc_tieu(out_dir, MA_DT) is None
+
+
+def test_doc_bo_qua_quyet_dinh_khac_tieu_chi_hoac_khac_loai(tmp_path):
+    import qms_chung as Q
+    import vet_kiem_toan as V
+
+    out_dir, md = _de_cuong(tmp_path)
+    qd = Q.thu_muc_qms(MA_DT, out_dir.parent.parent)
+    bam = K.bam_muc_tieu(md)
+    V.ghi_su_kien(qd, "QUYET_DINH_BAC_SI", "G10", {"vai": "bac_si", "ma": "bac-si-thu"}, "cho qua tiêu chí khác",
+                  {"quyet_dinh": "cho_qua_tieu_chi", "tieu_chi": "K99-KHAC", "bam_muc_tieu": bam})
+    V.ghi_su_kien(qd, "QUYET_DINH_BAC_SI", "G10", {"vai": "bac_si", "ma": "bac-si-thu"}, "cho qua cả cổng",
+                  {"quyet_dinh": "cho_qua", "tieu_chi": "K14-SO-MUC-TIEU", "bam_muc_tieu": bam})
+    assert K.cho_qua_muc_tieu(out_dir, MA_DT) is None
+
+
+def test_doc_fail_closed_khi_chuoi_vet_kiem_toan_gay(tmp_path):
+    import qms_chung as Q
+    import vet_kiem_toan as V
+
+    out_dir, _md1 = _de_cuong(tmp_path)
+    K.ghi_cho_qua_muc_tieu(out_dir, MA_DT, "bac-si-thu", "Giữ 3 mục tiêu")
+    tep = V.tep_so(Q.thu_muc_qms(MA_DT, out_dir.parent.parent))
+    tep.write_text(tep.read_text(encoding="utf-8").replace("Giữ 3 mục tiêu", "Giữ 4 mục tiêu"), encoding="utf-8",
+                   newline="\n")
+    assert K.cho_qua_muc_tieu(out_dir, MA_DT) is None
+
+
+def test_lenh_ghi_cho_qua(tmp_path, monkeypatch, capsys):
+    _de_cuong(tmp_path)
+    monkeypatch.setattr(K, "BASE", tmp_path)
+    assert K.main(["--study", MA_DT, "--cho-qua-muc-tieu", "--ma", "bac-si-thu", "--loi", "Giữ 3 mục tiêu"]) == 0
+    assert "TQ-03" in capsys.readouterr().out
+    assert K.cho_qua_muc_tieu(tmp_path / "exports" / MA_DT, MA_DT) is not None
+    assert K.main(["--study", MA_DT, "--cho-qua-muc-tieu", "--ma", "bac-si-thu", "--loi", ""]) == 2
