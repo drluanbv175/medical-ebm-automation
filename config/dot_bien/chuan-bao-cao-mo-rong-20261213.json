@@ -27,10 +27,10 @@
   },
   {
    "ma": "CBCM-PPI-NGU-CANH",
-   "chot": "[chuẩn báo cáo mở rộng 13/12] «người bệnh tham gia quyết định điều trị» bị nhận là PPI (GRIPP2) ⇒ đỏ",
+   "chot": "[chuẩn báo cáo mở rộng 13/12] nới PPI sang «sự tham gia của người bệnh vào quyết định điều trị» (ra quyết định chung, không phải PPI) ⇒ GRIPP2 bắt nhầm ⇒ đỏ",
    "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
-   "cu": "\"(?:nghiên cứu|đề cương|đề tài|kết quả)|patient and public involvement|\"",
-   "moi": "\"(?:nghiên cứu|đề cương|đề tài|kết quả|điều trị)|patient and public involvement|\"",
+   "cu": "                          r\"bệnh)[^.;:\\n|]{0,40}?(?:thiết kế|xây dựng|triển khai|diễn giải|phổ biến|giám sát) \"\n                          r\"(?:nghiên cứu|đề cương|đề tài|kết quả)|patient and public involvement|\"",
+   "moi": "                          r\"bệnh)[^.;:\\n|]{0,40}?(?:thiết kế|xây dựng|triển khai|diễn giải|phổ biến|giám sát|quyết định) \"\n                          r\"(?:nghiên cứu|đề cương|đề tài|kết quả|điều trị)|patient and public involvement|\"",
    "test": "tests/test_chuan_bao_cao_mo_rong_dieu_kien_20261213.py"
   },
   {
