@@ -237,6 +237,31 @@ def _cau_dao_dich_may_sach(monkeypatch):
     yield
 
 
+# ── Chia mảnh CI — 13/12/2026 (bác sĩ: «Đồng ý chia làn Windows CI thành 3 mảnh chạy song song») ─────────────────
+# EBM_CI_SHARD="k/N" ⇒ chỉ giữ các TỆP test thuộc mảnh k; vắng/rỗng ⇒ chạy đủ bộ (Ubuntu, máy bác sĩ). Giá trị sai ⇒
+# dừng ngay ở bước thu thập. Mỗi mảnh ghi results/chia_manh_ci.json để job ci-ok kiểm «mỗi tệp đúng một mảnh».
+# Biến được LẤY RA khỏi môi trường ngay lúc khởi động: ~10 tệp test tự gọi `python -m pytest` con — con thừa hưởng biến
+# sẽ chỉ chạy một phần bộ test nó định chạy (mảnh rỗng ⇒ lỗi) và ghi đè chia_manh_ci.json của mảnh cha.
+_CHIA_MANH_CI: dict = {}
+
+
+def pytest_configure(config):
+    _CHIA_MANH_CI["chuoi"] = os.environ.pop("EBM_CI_SHARD", "")
+    _CHIA_MANH_CI["thu_muc"] = Path(os.environ.get("RESULTS_DIR") or "results").resolve()
+
+
+def pytest_collection_modifyitems(session, config, items):
+    chuoi = _CHIA_MANH_CI.get("chuoi", "")
+    if not chuoi.strip():
+        return
+    from tools import chia_manh_ci as CMC
+
+    try:
+        CMC.loc_items(config, items, chuoi, _CHIA_MANH_CI["thu_muc"])
+    except ValueError as e:
+        raise pytest.UsageError(f"chia mảnh CI: {e}") from e
+
+
 # ── Chốt canh thư mục dữ liệu thật + thư mục bí mật thật: nối vào vòng đời của pytest ─
 def pytest_runtest_logstart(nodeid, location):
     for canh in (*cac_canh(), *CBM.cac_canh()):

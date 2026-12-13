@@ -30,7 +30,8 @@ concurrency:
 
 jobs:
   offline-hermetic-tests:
-    name: offline-hermetic-tests (${{ matrix.os }})   # tên ngắn, ổn định — không kèm các khoá phụ của ma trận
+    # tên ngắn, ổn định — không kèm các khoá phụ của ma trận; làn chia mảnh thêm «k/N»
+    name: offline-hermetic-tests (${{ matrix.os }}${{ matrix.manh && format(' {0}', matrix.manh) || '' }})
     # 23/11/2026: bộ test ~13.400 ⇒ đo lại: ubuntu ~20 phút, windows 45–55 phút (feat 22/11) và chạm đúng 60 phút ở
     # mọi lượt hôm nay (job bị huỷ ⇒ ci-ok đỏ dù không test nào trượt) — nâng thời hạn, giữ dư ~1,5 lần
     # 09/12/2026 (bác sĩ: «nâng trần hợp lí giúp tôi»): trần RIÊNG từng nền qua ma trận. Đo 46 lượt 08–09/12:
@@ -47,14 +48,30 @@ jobs:
         # run_offline_ci.sh (chặn mạng ở tầng socket Python — portable), chỉ đổi
         # PYTHON=python (Windows không có tên lệnh python3) + ép UTF-8.
         include:
+          # 13/12/2026 (bác sĩ: «Đồng ý chia làn Windows CI thành 3 mảnh chạy song song»): đo 13/12 job windows 85–105
+          # phút (test 81 phút trên MỘT máy), ubuntu 37–51 ⇒ ci-ok chờ windows. Windows chia 3 mảnh theo TỆP test, cân bằng
+          # thời lượng đo (config/ci_thoi_luong_test_windows.json, ~27 phút/mảnh) — vẫn ĐỦ bộ test, không bớt bài nào;
+          # ci-ok kiểm hợp các mảnh = toàn bộ, rời nhau (tools/chia_manh_ci.py). Ubuntu chạy đủ bộ trên một máy.
           - os: ubuntu-latest
             python_cmd: python3
             artifact: offline-ci-results
             timeout_minutes: 90
+            manh: ""
           - os: windows-latest
             python_cmd: python
-            artifact: offline-ci-results-windows
+            artifact: offline-ci-results-windows-1
             timeout_minutes: 150
+            manh: "1/3"
+          - os: windows-latest
+            python_cmd: python
+            artifact: offline-ci-results-windows-2
+            timeout_minutes: 150
+            manh: "2/3"
+          - os: windows-latest
+            python_cmd: python
+            artifact: offline-ci-results-windows-3
+            timeout_minutes: 150
+            manh: "3/3"
     runs-on: ${{ matrix.os }}
     defaults:
       run:
@@ -67,6 +84,8 @@ jobs:
       PYTHONUTF8: "1"
       PYTHONIOENCODING: "utf-8"
       PYTHON: ${{ matrix.python_cmd }}
+      # "k/N" ⇒ tests/conftest.py chỉ giữ tệp của mảnh k (vắng ⇒ đủ bộ) và ghi results/chia_manh_ci.json
+      EBM_CI_SHARD: ${{ matrix.manh }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -115,7 +134,7 @@ jobs:
     if: always()
     needs: [offline-hermetic-tests]
     runs-on: ubuntu-latest
-    timeout-minutes: 2
+    timeout-minutes: 5
     steps:
       - name: Mọi lane offline-hermetic-tests phải xanh (huỷ/bỏ qua cũng là ĐỎ)
         env:
@@ -123,3 +142,15 @@ jobs:
         run: |
           [ "$KET_QUA" = "success" ] || { echo "offline-hermetic-tests: $KET_QUA" >&2; exit 1; }
           echo "✅ mọi lane offline-hermetic-tests xanh"
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Tải kết quả chia mảnh của mọi mảnh windows
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          pattern: offline-ci-results-windows-*
+          path: ket-qua-manh
+
+      # 13/12/2026: mỗi tệp test thuộc ĐÚNG MỘT mảnh — thiếu mảnh, mảnh rỗng, tệp sót hay trùng ⇒ ci-ok ĐỎ.
+      - name: Mỗi tệp test chạy đúng một mảnh (thiếu/trùng ⇒ ĐỎ)
+        run: python3 tools/chia_manh_ci.py kiem ket-qua-manh

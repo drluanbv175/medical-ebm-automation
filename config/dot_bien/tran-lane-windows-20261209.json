@@ -1,28 +1,28 @@
 {
-  "ghi_chu": "09/12/2026 — trần riêng từng nền của offline-ci (bác sĩ: «nâng trần hợp lí giúp tôi»): ubuntu 90, windows 150; chốt mọi nền có trần trong (0, 180] và windows > ubuntu.",
+  "ghi_chu": "09/12/2026 — trần riêng từng nền của offline-ci (bác sĩ: «nâng trần hợp lí giúp tôi»): ubuntu 90, windows 150; chốt mọi nền có trần trong (0, 180] và windows > ubuntu. 13/12/2026: chia làn windows 3 mảnh ⇒ đoạn «cu» trỏ từng mục ma trận (artifact -1/-2/-3) để mỗi đoạn xuất hiện đúng một lần; test kiểm MỌI mục ma trận chứ không chỉ mục cuối.",
   "dot_bien": [
     {
       "ma": "TRAN-WIN-THIEU",
-      "chot": "[trần CI] nền windows thiếu timeout_minutes ⇒ GitHub ngầm 360 phút",
+      "chot": "[trần CI] mảnh windows 1/3 thiếu timeout_minutes ⇒ GitHub ngầm 360 phút",
       "tep": ".github/workflows/offline-ci.yml",
-      "cu": "            artifact: offline-ci-results-windows\n            timeout_minutes: 150\n",
-      "moi": "            artifact: offline-ci-results-windows\n",
+      "cu": "            artifact: offline-ci-results-windows-1\n            timeout_minutes: 150\n",
+      "moi": "            artifact: offline-ci-results-windows-1\n",
       "test": "tests/test_offline_ci_workflow_20261002.py"
     },
     {
       "ma": "TRAN-WIN-VUOT-180",
-      "chot": "[trần CI] trần windows không được nới quá 180 phút",
+      "chot": "[trần CI] trần mảnh windows 2/3 không được nới quá 180 phút (mỗi mục ma trận, không chỉ mục cuối)",
       "tep": ".github/workflows/offline-ci.yml",
-      "cu": "            timeout_minutes: 150\n",
-      "moi": "            timeout_minutes: 400\n",
+      "cu": "            artifact: offline-ci-results-windows-2\n            timeout_minutes: 150\n",
+      "moi": "            artifact: offline-ci-results-windows-2\n            timeout_minutes: 400\n",
       "test": "tests/test_offline_ci_workflow_20261002.py"
     },
     {
       "ma": "TRAN-WIN-THAP-HON-UBUNTU",
-      "chot": "[trần CI] trần windows phải cao hơn ubuntu (windows chậm hơn, đo 08–09/12)",
+      "chot": "[trần CI] trần mảnh windows 3/3 phải cao hơn ubuntu",
       "tep": ".github/workflows/offline-ci.yml",
-      "cu": "            timeout_minutes: 150\n",
-      "moi": "            timeout_minutes: 60\n",
+      "cu": "            artifact: offline-ci-results-windows-3\n            timeout_minutes: 150\n",
+      "moi": "            artifact: offline-ci-results-windows-3\n            timeout_minutes: 60\n",
       "test": "tests/test_offline_ci_workflow_20261002.py"
     },
     {
