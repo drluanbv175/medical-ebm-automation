@@ -20,4 +20,5 @@ muc_tieu,khai_niem,vai_tro,bien,kieu,cau_hoi,cong_cu,phan_tich_sap,ghi_chu
 3,BMI,yeu_to,bmi_5,lien_tuc,eHospital — mục C,Phiếu trích hồ sơ eHospital (SOP trích hồ sơ),§5,đơn vị 5 kg/m²
 3,bệnh tim mạch do xơ vữa hoặc suy tim,yeu_to,tim_mach,nhi_phan,eHospital — mục C,Phiếu trích hồ sơ eHospital (SOP trích hồ sơ),§5,
 3,số lượt khám năm 2026,yeu_to,so_luot_kham,dem,eHospital — mục B,Phiếu trích hồ sơ eHospital (SOP trích hồ sơ),§5,
-3,phòng khám theo dõi chính,yeu_to,phong_kham_chinh,danh_dinh,eHospital — mục B,Phiếu trích hồ sơ eHospital (SOP trích hồ sơ),§5,đồng thời là đơn vị cụm (SE vững)
+3,phòng khám theo dõi chính,yeu_to,phong_kham_chinh,danh_dinh,eHospital — mục B,Phiếu trích hồ sơ eHospital (SOP trích hồ sơ),§5,biến cố định trong mô hình MT3; «phòng» = nhóm phòng (QĐ-4 ngày 12/12/2026)
+3,bác sĩ phụ trách chính,cum,ma_bs_chinh,van_ban,eHospital — mục B,Phiếu trích hồ sơ eHospital (SOP trích hồ sơ),§5,đơn vị cụm cho sai số chuẩn ở MT3 (QĐ-2 F05a ngày 12/12/2026); cách ước lượng chốt ở SAP G4 (QĐ-3)
