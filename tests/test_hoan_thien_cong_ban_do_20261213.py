@@ -88,6 +88,9 @@ def test_rui_ro_g3_doc_dung_thu_muc_de_tai_va_co_hai_engine(tmp_path):
     assert rr["sai_lech"]["ket_luan"] in ("CAN_BO_SUNG", "DA_PHU_MIEN_CO_TIN_HIEU")
     md = "\n".join(DGK._dong_rui_ro_g3(rr))
     assert "PMID 25197676" in md and "PMID 38555664" in md and "không chặn" in md
+    assert "Miền có tín hiệu mà đề cương chưa khai sai lệch: " in md and "Sai lệch chưa nêu chiều: " in md, \
+        "thiết kế áp dụng ROBINS-E ⇒ người duyệt phải thấy khoảng trống, chiều, kế hoạch định lượng"
+    assert "chưa có kế hoạch định lượng độ lớn: " in md
 
 
 def test_rui_ro_g3_thieu_tep_la_chua_do_duoc(tmp_path):
