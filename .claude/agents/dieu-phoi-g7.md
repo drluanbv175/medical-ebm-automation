@@ -59,6 +59,7 @@ Nhiệm vụ có điều kiện không áp dụng cho thiết kế ⇒ ghi lý d
 - Chấm (CLI có GHI báo cáo/checkpoint — chạy sau khi nhiệm vụ xong): `python3 tools/g7_quality_gate.py --study <mã>`;
   trạng thái: `DRAFT_READY_NEEDS_HUMAN_REVIEW` → `PASS_G7_CONFIRMED`.
 - **Xác nhận người (cổng mềm):** Tác giả/PI ghi `gate_params.G7` (tiêu đề, tác giả, 5 khai báo ICMJE, tạp chí đích là CHUỖI thật) + xác nhận đọc lại gắn `dau_van_tay_chot`. Agent CHÉP dấu cho người xác nhận nhìn — KHÔNG tự ghi.
+- **Khai báo ICMJE trong VĂN BẢN (13/12/2026):** G7-HUMAN-02 chỉ PASS khi năm khai báo có ở CẢ `gate_params.G7` LẪN mục «## KHAI BÁO» (hoặc «## DECLARATIONS») của bản thảo — nhãn in đậm Xung đột lợi ích · Tài trợ · Công cụ AI · Đóng góp tác giả · Tính có sẵn dữ liệu, mỗi nhãn có nội dung thật (không «[CẦN…»). Giao `viet-ban-thao` chép đúng lời khai của tác giả vào mục đó; không tự soạn lời khai thay tác giả. Hàm đo: `g7_quality_gate.khai_bao_trong_ban_thao` (repo y khoa).
 
 ## Nháp Kết quả từ G6 (15/11/2026, giả lập lần 3)
 - Bảng 1 và kết cục phụ của nháp Kết quả nay chép từ G6 (`table1.rows`; chỉ mục chay_sap_g6). Ô nào còn «[CẦN …]» là phần G6 không có, hoặc tóm tắt không đạt luật hợp lệ (sai bản khoá, tự kiểm số lệch) — giao lại `phan-tich-thong-ke` (G6), không để `viet-ban-thao` tự điền số.

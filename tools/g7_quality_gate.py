@@ -107,6 +107,44 @@ ICMJE_DECLARATIONS: Sequence[tuple[str, str]] = (
     ("ai_use_declared", "Khai báo sử dụng công cụ AI"),
 )
 
+# Năm khai báo ICMJE phải có NGAY TRONG văn bản bản thảo (mục «## KHAI BÁO» / «## DECLARATIONS»), không chỉ ở cờ
+# gate_params.G7: tạp chí nhận và công bố các tuyên bố này cùng bài (ICMJE Recommendations — COI, tài trợ, đóng góp tác
+# giả, chia sẻ dữ liệu, dùng AI). 13/12/2026: rà soát độc lập ghi hở «G7 trục đạo đức: khai AI/COI ngay trong bản thảo»
+# — trước đây G7-HUMAN-02 chỉ đọc cờ, bản thảo mất cả mục khai báo vẫn PASS.
+KHAI_BAO_VAN_BAN: Sequence[tuple[str, str]] = (
+    ("Xung đột lợi ích", r"xung đột lợi ích|conflicts? of interest|competing interests?"),
+    ("Tài trợ", r"tài trợ|funding"),
+    ("Công cụ AI", r"công cụ ai|trí tuệ nhân tạo|\bai\b|artificial intelligence"),
+    ("Đóng góp tác giả", r"đóng góp (?:của )?tác giả|author contributions?|credit"),
+    ("Tính có sẵn dữ liệu", r"tính có sẵn (?:của )?dữ liệu|chia sẻ dữ liệu|data availability|data sharing"),
+)
+
+
+def khai_bao_trong_ban_thao(text: str) -> List[str]:
+    """Khai báo ICMJE THIẾU hoặc CÒN Ô CHỜ trong mục «KHAI BÁO» của văn bản bản thảo (rỗng = đủ 5/5).
+
+    Mỗi khai báo là một nhãn in đậm đầu dòng (`**Tài trợ:**`); nội dung = phần sau nhãn tới nhãn in đậm kế tiếp hoặc
+    hết mục. Nội dung không phải nội dung thật (`placeholder_contract.co_noi_dung_that`: rỗng, «[CẦN…», «TBD»…)
+    ⇒ ô chờ."""
+    m = re.search(r"^##\s+(?:KHAI BÁO|DECLARATIONS)\b.*$", text or "", re.M | re.I)
+    if not m:
+        return ["bản thảo không có mục «KHAI BÁO»"]
+    sau = text[m.end():]
+    het = re.search(r"^##?\s", sau, re.M)
+    muc = sau[:het.start()] if het else sau
+    nhan = list(re.finditer(r"^\*\*([^*\n]+?)\*\*", muc, re.M))
+    khoi = [(nhan[i].group(1).lower(), muc[nhan[i].end():nhan[i + 1].start() if i + 1 < len(nhan) else len(muc)])
+            for i in range(len(nhan))]
+    thieu: List[str] = []
+    for ten, mau in KHAI_BAO_VAN_BAN:
+        noi = next((nd for lb, nd in khoi if re.search(mau, lb)), None)
+        if noi is None:
+            thieu.append(f"bản thảo thiếu khai báo «{ten}»")
+        elif not PC.co_noi_dung_that(noi.strip(" \t\n:*")):
+            thieu.append(f"khai báo «{ten}» trong bản thảo còn ô chờ")
+    return thieu
+
+
 _REVIEW_ROLES = {
     "pi", "principal investigator", "corresponding author", "tác giả liên lạc",
     "chủ nhiệm", "chủ nhiệm đề tài", "tác giả chính", "first author",
@@ -1433,12 +1471,16 @@ def evaluate_g7_quality(
     ))
 
     missing_decl = [label for key, label in ICMJE_DECLARATIONS if not _that(g7.get(key))]
+    missing_decl += khai_bao_trong_ban_thao(text)
     human.append(_criterion(
         "G7-HUMAN-02", "Đủ khai báo bắt buộc theo ICMJE",
         "PASS" if not missing_decl else "REVIEW",
-        f"thiếu/ô trống: {', '.join(missing_decl)}" if missing_decl else "5/5 khai báo có nội dung",
+        f"thiếu/ô trống: {', '.join(missing_decl)}" if missing_decl
+        else "5/5 khai báo có nội dung (gate_params.G7 và mục KHAI BÁO của bản thảo)",
         "Điền author_contributions · coi_declared · funding_declared · data_sharing_statement · ai_use_declared "
-        "trong gate_params.G7 bằng câu khai báo thật (không phải true, «TBD», «[TÁC GIẢ ĐIỀN…]»).",
+        "trong gate_params.G7 bằng câu khai báo thật (không phải true, «TBD», «[TÁC GIẢ ĐIỀN…]») VÀ đưa đúng năm "
+        "khai báo đó vào mục «## KHAI BÁO» của bản thảo (nhãn in đậm: Xung đột lợi ích · Tài trợ · Công cụ AI · Đóng "
+        "góp tác giả · Tính có sẵn dữ liệu).",
     ))
 
     journal_ok = _that(g7.get("target_journal"))
