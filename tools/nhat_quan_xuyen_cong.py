@@ -1684,6 +1684,18 @@ def _ma_ngan(khoa: Iterable[str], n: int = 8) -> str:
     return ", ".join(k.split(":", 1)[1] for k in ds[:n]) + (f" (+{len(ds) - n})" if len(ds) > n else "")
 
 
+def _dinh_danh_khuon_sap() -> set:
+    """Định danh nằm trong CHỮ KHUÔN của bộ sinh SAP — tiêu đề §19 dẫn Gamble 2017 (PMID 29260229) và Hiemstra 2019
+    (PMID 31818263), hướng dẫn NỘI DUNG SAP mà khuôn bám theo, không phải nguồn bằng chứng của đề tài ⇒ không đòi có
+    trong TLTK đề cương. 13/12/2026: SAP C1a vừa bổ sung §19 bị báo «SAP dẫn nguồn chưa có trong TLTK đề cương nộp:
+    29260229, 31818263» — mọi SAP mang §19 đều sẽ bị báo như vậy. Chỉ miễn đúng định danh của chữ khuôn; nguồn khác SAP
+    dẫn vẫn phải có trong TLTK."""
+    import danh_muc_trich_dan as DMT  # noqa: PLC0415
+    import g4_khung_gamble as G19  # noqa: PLC0415
+
+    return set(DMT.dinh_danh(G19.TIEU_DE_19))
+
+
 def _truc_trich_dan(out_dir: Path, study: str, meta: Dict[str, Any]) -> Optional[Dict[str, Any]]:
     """TLTK đề cương nộp ↔ trích dẫn trong thân ↔ danh mục trích dẫn (gồm quyết định LOẠI của chủ nhiệm) ↔ văn bản
     cổng ↔ bản ghi kiểm rút bài. LỆCH MỀM: số trích thiếu mục/mục không được trích/sai thứ tự Vancouver/trùng định danh;
@@ -1792,8 +1804,9 @@ def _truc_trich_dan(out_dir: Path, study: str, meta: Dict[str, Any]) -> Optional
         if k & set(lb):
             mem.append(f"{nhan} dẫn bài chủ nhiệm đã LOẠI: "
                        + "; ".join(_ly_do_loai(x) for x in sorted(k & set(lb))[:4]))
-        if tham_chieu and k - tham_chieu - set(lb):
-            can.append(f"{nhan} dẫn nguồn chưa có trong {ten_tc}: {_ma_ngan(k - tham_chieu - set(lb))}")
+        ngoai = k - tham_chieu - set(lb) - (_dinh_danh_khuon_sap() if _g == "G4" else set())
+        if tham_chieu and ngoai:
+            can.append(f"{nhan} dẫn nguồn chưa có trong {ten_tc}: {_ma_ngan(ngoai)}")
     a2b = _doc_text(out_dir / f"G1_A2b_EVIDENCE_LEDGER_{study}.md")
     m_ngoai = _MUC_A2B_NGOAI_SO.search(a2b)
     trong_so = DMT.dinh_danh(a2b[:m_ngoai.start()] if m_ngoai else a2b) & set(lb)

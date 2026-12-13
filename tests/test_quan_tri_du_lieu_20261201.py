@@ -128,6 +128,29 @@ def test_d6_khong_quet_thu_muc_du_lieu_va_rag(tmp_path):
     assert m["trang_thai"] == D.DAT and "đã quét 1 tệp" in m["chi_tiet"][-1]
 
 
+def test_d6_khong_quet_ban_sao_tai_lieu_tham_khao_da_cong_bo(tmp_path):
+    """13/12/2026: OCR bảng cỡ mẫu trong sách WHO (toan_van_tltk/TLTK-34.pdf.ocr.json của C1a) từng bị báo «số căn
+    cước». Bản sao tài liệu đã công bố không phải hồ sơ người tham gia ⇒ không quét — nhưng hồ sơ đề tài cạnh đó
+    VẪN quét."""
+    for d in ("toan_van_tltk", "toan_van_trong_nuoc"):
+        (tmp_path / d).mkdir()
+        (tmp_path / d / "TLTK-1.pdf.ocr.json").write_text('{"trang": ["dấu"]}', encoding="utf-8", newline="\n")
+    (tmp_path / "a.md").write_text("sạch", encoding="utf-8", newline="\n")
+    m = D.d6_sang_pii(tmp_path, quet=lambda v: ["x"] if "dấu" in v else [])
+    assert m["trang_thai"] == D.DAT and "đã quét 1 tệp" in m["chi_tiet"][-1]
+    assert "toan_van_tltk" in m["chi_tiet"][-1] and "toan_van_trong_nuoc" in m["chi_tiet"][-1]
+
+
+def test_d6_ho_so_de_tai_ngoai_thu_muc_tai_lieu_van_bi_quet(tmp_path):
+    """Chỉ bỏ ĐÚNG thư mục tài liệu tham khảo — tệp hồ sơ khác của đề tài có mẫu PII vẫn CAN_XEM."""
+    (tmp_path / "toan_van_tltk").mkdir()
+    (tmp_path / "toan_van_tltk" / "TLTK-1.pdf.ocr.json").write_text("sạch", encoding="utf-8", newline="\n")
+    (tmp_path / "qms").mkdir()
+    (tmp_path / "qms" / "ghi_chu.md").write_text("dấu", encoding="utf-8", newline="\n")
+    m = D.d6_sang_pii(tmp_path, quet=lambda v: ["x"] if "dấu" in v else [])
+    assert m["trang_thai"] == D.CAN_XEM and any("qms/ghi_chu.md" in c.replace("\\", "/") for c in m["chi_tiet"])
+
+
 def test_d6_tep_qua_lon_khong_bao_sach(tmp_path, monkeypatch):
     monkeypatch.setattr(D, "TOI_DA_BYTE", 10)
     (tmp_path / "a.md").write_text("sạch", encoding="utf-8", newline="\n")

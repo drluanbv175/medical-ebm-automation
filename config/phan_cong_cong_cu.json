@@ -499,6 +499,10 @@
    "pham_vi": "ngoai_pham_vi",
    "ly_do": "hạ tầng CI dùng chung cho MỌI test của repo (lâm sàng + nghiên cứu): chia làn Windows của offline-ci thành mảnh, mỗi tệp test đúng một mảnh (bác sĩ 13/12/2026) — không phải công cụ một nhiệm vụ G0–G10; chốt: tests/test_chia_manh_ci_20261213.py + job ci-ok"
   },
+  "anh_xa_nist_ai.py": {
+   "pham_vi": "ngoai_pham_vi",
+   "ly_do": "khung quản trị AI của TOÀN HỆ (lâm sàng + nghiên cứu): đo ánh xạ NIST AI RMF 1.0 / NIST AI 600-1 / WHO LMM 2024 ↔ chốt của hệ và sổ kiểm kê mô hình AI quét cả tools/ lẫn app/ — không phải tiêu chí của một cổng G (văn bản tự khai, bản rà hệ 10 cổng 13/12/2026 §3.5); chốt: tests/test_anh_xa_nist_ai_20261213.py"
+  },
   "chia_manh_dot_bien.py": {
    "pham_vi": "nghien_cuu",
    "chu": "dieu-phoi-nghien-cuu",
@@ -892,6 +896,20 @@
    "nguyen_tac": {
     "tong:dat_chuan": "SAP chưa ký chỉ khoá được khi §19 đủ mọi dòng của nhóm thiết kế và không còn ô chờ điền",
     "dct:kiem_chung": "mỗi dòng mang nhãn mã Gamble 2017 (PMID 29260229) để đối chiếu lại được từng mục"
+   }
+  },
+  "g4_bo_sung_muc_19.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "thiet-ke-nghien-cuu",
+   "cong": ["G4"],
+   "viec": "bổ sung §19 (Gamble 2017/Hiemstra 2019) vào SAP G4 ĐÃ CÓ mà không sinh lại SAP — chèn đúng khối của g4_khung_gamble.dong_muc_19, giữ nguyên từng byte §1–§18; chạy thử mặc định, --ap-dung mới ghi (sao lưu .bak trước); dừng khi G4 đang khoá, SAP đã có §19 hoặc thiết kế ngoài phạm vi",
+   "nguoi_dung_phu": [],
+   "nguoi_kiem": [],
+   "chot_kiem": ["tests/test_g4_bo_sung_muc_19_20261213.py"],
+   "nguyen_tac": {
+    "tong:dat_chuan": "SAP sinh trước 08/12/2026 đạt mục bắt buộc §19 mà không mất nội dung đã duyệt — sinh lại SAP để thêm một mục là phá nội dung đã sửa đổi có quyết định bác sĩ",
+    "nt:trung_thuc": "mỗi ô điền phải kèm nguồn (mục SAP/đề cương/hồ sơ cổng); ô gửi đích danh thống kê viên/chủ nhiệm giữ nguyên cho người có thẩm quyền",
+    "nt:kiem_soat_cl": "cổng G4 đang khoá thì dừng (P-13: chỉ thay bằng phiên bản mới qua CAPA); mỗi lần ghi thêm một dòng lịch sử phiên bản ở PHẦN 2"
    }
   },
   "g4_quality_gate.py": {

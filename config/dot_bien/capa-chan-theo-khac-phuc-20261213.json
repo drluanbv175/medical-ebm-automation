@@ -1,0 +1,93 @@
+{
+ "ghi_chu": "13/12/2026 — CAPA đang mở chỉ chặn khâu khi còn khắc phục dở ở khâu ≤ khâu đó (đề xuất TQ-11, chờ bác sĩ duyệt): hàm phân định fail-closed ở capa.py, chốt trình ký NTC-XN và bộ chấm điểm dùng cùng luật.",
+ "dot_bien": [
+  {
+   "ma": "CAPA-KP-BO-TRANG-THAI",
+   "chot": "[CAPA theo khắc phục] CAPA chưa tới bước khắc phục (MO/DA_PHAN_TICH) vẫn được phân định ⇒ thôi chặn",
+   "tep": "tools/capa.py",
+   "cu": "    if capa.get(\"trang_thai\") not in TRANG_THAI_PHAN_DINH_KHAU or gate not in Q.CONG:\n        return None\n    kp = capa.get(\"khac_phuc\")",
+   "moi": "    if gate not in Q.CONG:\n        return None\n    kp = capa.get(\"khac_phuc\")",
+   "test": "tests/test_capa_chan_theo_khac_phuc_20261213.py"
+  },
+  {
+   "ma": "CAPA-KP-RONG-LA-XONG",
+   "chot": "[CAPA theo khắc phục] danh sách khắc phục rỗng bị coi là đã khắc phục xong",
+   "tep": "tools/capa.py",
+   "cu": "    if not isinstance(kp, list) or not kp:\n        return None\n    vt = Q.CONG.index(gate)\n    do = set()",
+   "moi": "    if not isinstance(kp, list):\n        return None\n    vt = Q.CONG.index(gate)\n    do = set()",
+   "test": "tests/test_capa_chan_theo_khac_phuc_20261213.py"
+  },
+  {
+   "ma": "CAPA-KP-KHAU-LA-BO-QUA",
+   "chot": "[CAPA theo khắc phục] hành động thiếu khâu/khâu lạ bị bỏ qua thay vì không phân định được",
+   "tep": "tools/capa.py",
+   "cu": "        if not isinstance(h, dict) or h.get(\"khau\") not in Q.CONG:\n            return None\n        if Q.CONG.index(h[\"khau\"]) > vt:",
+   "moi": "        if not isinstance(h, dict) or h.get(\"khau\") not in Q.CONG:\n            continue\n        if Q.CONG.index(h[\"khau\"]) > vt:",
+   "test": "tests/test_capa_chan_theo_khac_phuc_20261213.py"
+  },
+  {
+   "ma": "CAPA-KP-KHAU-BANG-CONG-BO-QUA",
+   "chot": "[CAPA theo khắc phục] khắc phục dở ở CHÍNH khâu đang xét bị coi là khâu sau",
+   "tep": "tools/capa.py",
+   "cu": "        if Q.CONG.index(h[\"khau\"]) > vt:\n            continue\n        if h.get(\"xong\")",
+   "moi": "        if Q.CONG.index(h[\"khau\"]) >= vt:\n            continue\n        if h.get(\"xong\")",
+   "test": "tests/test_capa_chan_theo_khac_phuc_20261213.py"
+  },
+  {
+   "ma": "CAPA-KP-BO-CAN-CU",
+   "chot": "[CAPA theo khắc phục] hành động «xong» mà không có căn cứ kiểm được vẫn được tính là xong",
+   "tep": "tools/capa.py",
+   "cu": "        if h.get(\"xong\") is not True or _kiem_can_cu(h.get(\"bang_chung\"), \"khac_phuc\"):",
+   "moi": "        if h.get(\"xong\") is not True:",
+   "test": "tests/test_capa_chan_theo_khac_phuc_20261213.py"
+  },
+  {
+   "ma": "CAPA-KP-XONG-TRUTHY",
+   "chot": "[CAPA theo khắc phục] «xong» là chuỗi/giá trị truthy bất kỳ thay vì đúng True",
+   "tep": "tools/capa.py",
+   "cu": "        if h.get(\"xong\") is not True or _kiem_can_cu(",
+   "moi": "        if not h.get(\"xong\") or _kiem_can_cu(",
+   "test": "tests/test_capa_chan_theo_khac_phuc_20261213.py"
+  },
+  {
+   "ma": "CAPA-KP-SAU-BO-LOC-XONG",
+   "chot": "[CAPA theo khắc phục] báo khâu sau còn dở kể cả hành động đã xong",
+   "tep": "tools/capa.py",
+   "cu": "           and Q.CONG.index(h[\"khau\"]) > vt and h.get(\"xong\") is not True}",
+   "moi": "           and Q.CONG.index(h[\"khau\"]) > vt}",
+   "test": "tests/test_capa_chan_theo_khac_phuc_20261213.py"
+  },
+  {
+   "ma": "NTC-CAPA-NONE-THANH-KHONG-CHAN",
+   "chot": "[NTC-XN] CAPA không phân định được (None) bị coi là không chặn — fail-open",
+   "tep": "tools/nguyen_tac_cong.py",
+   "cu": "        if C.khau_khac_phuc_con_do(c, gate) == []:",
+   "moi": "        if not C.khau_khac_phuc_con_do(c, gate):",
+   "test": "tests/test_capa_chan_theo_khac_phuc_20261213.py"
+  },
+  {
+   "ma": "NTC-CAPA-LUAT-CU-CHAN-TAT",
+   "chot": "[NTC-XN] trở lại luật cũ: CAPA mở chặn mọi khâu trong phạm vi dù khâu trước đã khắc phục xong",
+   "tep": "tools/nguyen_tac_cong.py",
+   "cu": "        if C.khau_khac_phuc_con_do(c, gate) == []:",
+   "moi": "        if C.khau_khac_phuc_con_do(c, gate) == [\"khong-bao-gio\"]:",
+   "test": "tests/test_capa_chan_theo_khac_phuc_20261213.py"
+  },
+  {
+   "ma": "NTC-CAPA-BO-TRUNG-THUC",
+   "chot": "[NTC-XN] CAPA không chặn mà không ghi vào trung thực — mất minh bạch",
+   "tep": "tools/nguyen_tac_cong.py",
+   "cu": "    chan += capa_chan\n    trung_thuc += capa_ghi_chu\n",
+   "moi": "    chan += capa_chan\n",
+   "test": "tests/test_capa_chan_theo_khac_phuc_20261213.py"
+  },
+  {
+   "ma": "CHAM-DIEM-CAPA-NONE-THANH-DAT",
+   "chot": "[chấm điểm] CAPA không phân định được bị coi là đạt — lệch luật chốt trình ký",
+   "tep": "tools/cham_diem_nghien_cuu.py",
+   "cu": "        mo = [c for c in mo_pv if C.khau_khac_phuc_con_do(c, gate) != []]",
+   "moi": "        mo = [c for c in mo_pv if C.khau_khac_phuc_con_do(c, gate)]",
+   "test": "tests/test_capa_chan_theo_khac_phuc_20261213.py"
+  }
+ ]
+}

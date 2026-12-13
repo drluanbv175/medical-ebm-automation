@@ -1,0 +1,117 @@
+{
+  "ghi_chu": "13/12/2026 — tools/anh_xa_nist_ai.py: đo ánh xạ NIST AI RMF 1.0 (NIST AI 100-1) / Generative AI Profile (NIST AI 600-1) + WHO LMM 2024 ↔ chốt test của hệ + sổ kiểm kê mô hình AI (600-1 GV-1.6-003). Mỗi đột biến tắt đúng một phép đo N1/N2/N3; test phải đỏ.",
+  "dot_bien": [
+    {
+      "ma": "NIST-N1-SHA",
+      "chot": "[NIST 13/12] bỏ kiểm khuôn băm SHA-256 của PDF nguồn ⇒ nguồn không truy vết được vẫn xanh ⇒ đỏ",
+      "tep": "tools/anh_xa_nist_ai.py",
+      "cu": "        if not SHA256_RE.match(_chuoi(n.get(\"sha256_pdf\"))):\n",
+      "moi": "        if False:\n",
+      "test": "tests/test_anh_xa_nist_ai_20261213.py"
+    },
+    {
+      "ma": "NIST-N1-DOI",
+      "chot": "[NIST 13/12] bỏ kiểm DOI https ⇒ đỏ",
+      "tep": "tools/anh_xa_nist_ai.py",
+      "cu": "            if not _chuoi(n.get(\"doi\")).startswith(\"https://doi.org/10.\"):\n",
+      "moi": "            if False:\n",
+      "test": "tests/test_anh_xa_nist_ai_20261213.py"
+    },
+    {
+      "ma": "NIST-N2-MA",
+      "chot": "[NIST 13/12] không kiểm khuôn mã NIST (mã bịa lọt) ⇒ đỏ",
+      "tep": "tools/anh_xa_nist_ai.py",
+      "cu": "        if not isinstance(ma, list) or not ma or not all(isinstance(m, str) and MA_NIST_RE.match(m) for m in ma):\n",
+      "moi": "        if not isinstance(ma, list) or not ma:\n",
+      "test": "tests/test_anh_xa_nist_ai_20261213.py"
+    },
+    {
+      "ma": "NIST-N2-TRANG-THAI",
+      "chot": "[NIST 13/12] trạng thái lạ («XANH») được tính như DAT ⇒ đỏ",
+      "tep": "tools/anh_xa_nist_ai.py",
+      "cu": "        if tt not in TRANG_THAI:\n",
+      "moi": "        if False:\n",
+      "test": "tests/test_anh_xa_nist_ai_20261213.py"
+    },
+    {
+      "ma": "NIST-N2-CHOT-VANG",
+      "chot": "[NIST 13/12] tệp chốt vắng không báo «không tồn tại» ⇒ đỏ",
+      "tep": "tools/anh_xa_nist_ai.py",
+      "cu": "    if not p.is_file():\n        return f\"tệp chốt không tồn tại «{rel}»\"\n",
+      "moi": "    if False:\n        return f\"tệp chốt không tồn tại «{rel}»\"\n",
+      "test": "tests/test_anh_xa_nist_ai_20261213.py"
+    },
+    {
+      "ma": "NIST-N2-CHOT-RONG",
+      "chot": "[NIST 13/12] tệp chốt không có test vẫn được nhận ⇒ đỏ",
+      "tep": "tools/anh_xa_nist_ai.py",
+      "cu": "    if not re.search(r\"^\\s*def test_\", t, re.M):\n",
+      "moi": "    if False:\n",
+      "test": "tests/test_anh_xa_nist_ai_20261213.py"
+    },
+    {
+      "ma": "NIST-N2-RA-NGOAI",
+      "chot": "[NIST 13/12] chốt trỏ ra ngoài repo («../») được nhận ⇒ đỏ",
+      "tep": "tools/anh_xa_nist_ai.py",
+      "cu": "    if not rel or Path(rel).is_absolute() or \"..\" in Path(rel).parts:\n",
+      "moi": "    if not rel:\n",
+      "test": "tests/test_anh_xa_nist_ai_20261213.py"
+    },
+    {
+      "ma": "NIST-N2-CHUA-DO-LY-DO",
+      "chot": "[NIST 13/12] dòng CHUA_DO thiếu lý do không thành lỗi ⇒ đỏ",
+      "tep": "tools/anh_xa_nist_ai.py",
+      "cu": "            if not _chuoi(r.get(\"ly_do_chua_do\")):\n",
+      "moi": "            if False:\n",
+      "test": "tests/test_anh_xa_nist_ai_20261213.py"
+    },
+    {
+      "ma": "NIST-N2-CHUA-DO-XANH",
+      "chot": "[NIST 13/12] dòng CHUA_DO bị tính xanh (mã 0) ⇒ đỏ",
+      "tep": "tools/anh_xa_nist_ai.py",
+      "cu": "    ma = 1 if loi else (2 if chua else 0)\n",
+      "moi": "    ma = 1 if loi else 0\n",
+      "test": "tests/test_anh_xa_nist_ai_20261213.py"
+    },
+    {
+      "ma": "NIST-N3-LECH",
+      "chot": "[NIST 13/12] mã mô hình trong mã lệch sổ kiểm kê không báo ⇒ đỏ",
+      "tep": "tools/anh_xa_nist_ai.py",
+      "cu": "        if thuc.get(hang) != mh:\n",
+      "moi": "        if False:\n",
+      "test": "tests/test_anh_xa_nist_ai_20261213.py"
+    },
+    {
+      "ma": "NIST-N3-CHIEU-NGUOC",
+      "chot": "[NIST 13/12] hằng mô hình mới chưa kiểm kê không báo ⇒ đỏ",
+      "tep": "tools/anh_xa_nist_ai.py",
+      "cu": "                if \"MODEL\" in hang.upper() and (rel, hang) not in da_khai:\n",
+      "moi": "                if False:\n",
+      "test": "tests/test_anh_xa_nist_ai_20261213.py"
+    },
+    {
+      "ma": "NIST-SCHEMA",
+      "chot": "[NIST 13/12] bỏ kiểm schema sổ ⇒ đỏ",
+      "tep": "tools/anh_xa_nist_ai.py",
+      "cu": "    if not isinstance(so, dict) or so.get(\"schema\") != SCHEMA:\n",
+      "moi": "    if not isinstance(so, dict):\n",
+      "test": "tests/test_anh_xa_nist_ai_20261213.py"
+    },
+    {
+      "ma": "NIST-N1-URL-ISBN",
+      "chot": "[WHO 13/12] nguồn không DOI mà thiếu URL chính thức/ISBN vẫn được nhận ⇒ đỏ",
+      "tep": "tools/anh_xa_nist_ai.py",
+      "cu": "        elif not (_chuoi(n.get(\"url\")).startswith(\"https://\") and _chuoi(n.get(\"isbn\"))):\n",
+      "moi": "        elif False:\n",
+      "test": "tests/test_anh_xa_nist_ai_20261213.py"
+    },
+    {
+      "ma": "NIST-N2-MA-WHO",
+      "chot": "[WHO 13/12] bỏ khuôn mã WHO ⇒ dòng WHO của sổ thật thành lỗi ⇒ đỏ",
+      "tep": "tools/anh_xa_nist_ai.py",
+      "cu": "                        r\"|WHO-[A-Z0-9-]+ tr\\.\\d+ [a-z0-9]+(?:-[a-z0-9]+)*)$\")\n",
+      "moi": "                        r\")$\")\n",
+      "test": "tests/test_anh_xa_nist_ai_20261213.py"
+    }
+  ]
+}

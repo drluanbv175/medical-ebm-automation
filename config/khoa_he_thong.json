@@ -1,0 +1,253 @@
+{
+ "schema": "khoa_he_thong/v1",
+ "phien_ban": [
+  {
+   "so": 1,
+   "khoa_luc": "2026-12-13T10:20:45Z",
+   "commit": "fbc2e5ae283ae576378ae312d62bcbb01a4caaa7",
+   "theo_doi": "origin/feat/r1-1-2-design-gap-remediation",
+   "vung": [
+    "tools",
+    "config",
+    "scripts",
+    ".claude/agents",
+    "runtime",
+    "tests",
+    ".github/workflows",
+    ".githooks",
+    "requirements.txt",
+    "requirements.lock.txt",
+    "app/core",
+    "pytest.ini",
+    "ruff.toml"
+   ],
+   "bao_dong_app": 115,
+   "so_tep": 2060,
+   "bam_bang_ke": "3b63dca627b286d84851b5c74fe5bd45970e94f096fd50a4a48d4b691a3fad7f",
+   "dieu_kien": {
+    "lop_he": "xanh",
+    "tieu_chuan": "xanh",
+    "nguyen_tac": "xanh",
+    "capa_he": "xanh",
+    "dot_bien": "xanh",
+    "agent": "xanh",
+    "git": "xanh",
+    "ci": "xanh",
+    "nam_truc": "xanh"
+   },
+   "bam_danh_gia": "783d0b0c19b9dcac646d8fedd0ffe6d812b97eca1a6de74bc3a9d4403b0d6024",
+   "loi_bac_si": "Hãy thực hiện tất cả vấn đề liên quan hoàn thiện khoá các cổng nghiên cứu,khoa hệ thống nghiên cứu giúp hệ thống đạt sự tự động tốt nhất và đạt các tiêu chuẩn quốc tế với một hệ thống nghiên cứu.",
+   "tac_nhan": {
+    "vai": "he_thong",
+    "ma": "khoa_he_thong"
+   },
+   "thay_the": null
+  }
+ ],
+ "thay_doi": [
+  {
+   "ma": "TD-20261213-v1-01",
+   "phien_ban": 1,
+   "luc": "2026-12-13T10:20:46Z",
+   "ly_do": "PR #623: đầu vào lịch hội thảo + bảng lọc bản tin cho hàng đợi knowledge pack (CI xanh). Bác sĩ dặn nguyên văn «gộp sau khi ghi khoá xong» — gộp qua tàu gộp sau khoá v1.",
+   "tep": [
+    "app/services/ban_tin_loc.py",
+    "app/services/knowledge_pack_surveillance.py",
+    "app/services/lich_hoi_thao.py",
+    "config/dot_bien/ban-tin-loc-20261212.json",
+    "config/dot_bien/lich-hoi-thao-20261212.json",
+    "tests/test_ban_tin_loc_hang_doi_20261212.py",
+    "tests/test_lich_hoi_thao_hang_doi_20261212.py",
+    "tools/build_knowledge_pack_update_queue.py"
+   ],
+   "can_cu": [
+    {
+     "loai": "pr",
+     "gia_tri": "drluanbv175/medical-ebm-automation#623"
+    }
+   ],
+   "capa": null,
+   "tac_nhan": {
+    "vai": "he_thong",
+    "ma": "khoa_he_thong"
+   }
+  },
+  {
+   "ma": "TD-20261213-v1-02",
+   "phien_ban": 1,
+   "luc": "2026-12-13T10:20:46Z",
+   "ly_do": "PR #637: D6 không sàng PII trên bản sao tài liệu tham khảo đã công bố (toan_van_tltk/toan_van_trong_nuoc) — OCR bảng cỡ mẫu sách WHO trong TLTK-34 C1a bị báo nhầm «số căn cước»; 3/3 đột biến bắt.",
+   "tep": [
+    "tools/quan_tri_du_lieu.py",
+    "tests/test_quan_tri_du_lieu_20261201.py",
+    "config/dot_bien/d6-tltk-cong-bo-20261213.json"
+   ],
+   "can_cu": [
+    {
+     "loai": "pr",
+     "gia_tri": "drluanbv175/medical-ebm-automation#637"
+    }
+   ],
+   "capa": null,
+   "tac_nhan": {
+    "vai": "he_thong",
+    "ma": "khoa_he_thong"
+   }
+  },
+  {
+   "ma": "TD-20261213-v1-03",
+   "phien_ban": 1,
+   "luc": "2026-12-13T10:20:46Z",
+   "ly_do": "PR #638: đo ánh xạ NIST AI RMF 1.0 / NIST AI 600-1 / WHO LMM 2024 với chốt của hệ + kiểm kê hằng mô hình hai chiều (yêu cầu bác sĩ đạt chuẩn quốc tế); 14/14 đột biến bắt.",
+   "tep": [
+    "tools/anh_xa_nist_ai.py",
+    "config/anh_xa_nist_ai.json",
+    "tests/test_anh_xa_nist_ai_20261213.py",
+    "config/dot_bien/nist-ai-20261213.json"
+   ],
+   "can_cu": [
+    {
+     "loai": "pr",
+     "gia_tri": "drluanbv175/medical-ebm-automation#638"
+    }
+   ],
+   "capa": null,
+   "tac_nhan": {
+    "vai": "he_thong",
+    "ma": "khoa_he_thong"
+   }
+  },
+  {
+   "ma": "TD-20261213-v1-04",
+   "phien_ban": 1,
+   "luc": "2026-12-13T10:20:47Z",
+   "ly_do": "PR #639: CAPA mở chỉ chặn khâu còn khắc phục dở ở khâu ≤ khâu đó (gỡ vòng khoá chết C1a, CAPA-20261203-01) — bác sĩ duyệt TQ-11 nguyên văn «chọn (d)» ngày 13/12/2026; 11/11 đột biến bắt.",
+   "tep": [
+    "tools/capa.py",
+    "tools/nguyen_tac_cong.py",
+    "tools/cham_diem_nghien_cuu.py",
+    "tests/test_capa_chan_theo_khac_phuc_20261213.py",
+    "config/dot_bien/capa-chan-theo-khac-phuc-20261213.json"
+   ],
+   "can_cu": [
+    {
+     "loai": "pr",
+     "gia_tri": "drluanbv175/medical-ebm-automation#639"
+    }
+   ],
+   "capa": null,
+   "tac_nhan": {
+    "vai": "he_thong",
+    "ma": "khoa_he_thong"
+   }
+  },
+  {
+   "ma": "TD-20261213-v1-05",
+   "phien_ban": 1,
+   "luc": "2026-12-13T10:20:47Z",
+   "ly_do": "Bổ sung §19 Gamble 2017/Hiemstra 2019 vào SAP G4 đã có mà không sinh lại SAP (sinh lại SAP C1a 1.5 còn 23/66 KB, mất nội dung sửa đổi); chốt trích dẫn xuyên cổng không đếm định danh chữ khuôn §19. Thi hành lời bác sĩ «tiếp tục hoàn thiện để việc khoá cổng và khoá hệ thống»; 12/12 đột biến bắt.",
+   "tep": [
+    "tools/g4_bo_sung_muc_19.py",
+    "tools/g4_quality_gate.py",
+    "tools/nhat_quan_xuyen_cong.py",
+    "tests/test_g4_bo_sung_muc_19_20261213.py",
+    "config/dot_bien/g4-bo-sung-muc-19-20261213.json"
+   ],
+   "can_cu": [
+    {
+     "loai": "commit",
+     "gia_tri": "33b3f9da"
+    },
+    {
+     "loai": "commit",
+     "gia_tri": "0fc7fab2"
+    }
+   ],
+   "capa": null,
+   "tac_nhan": {
+    "vai": "he_thong",
+    "ma": "khoa_he_thong"
+   }
+  },
+  {
+   "ma": "TD-20261213-v1-06",
+   "phien_ban": 1,
+   "luc": "2026-12-13T10:20:47Z",
+   "ly_do": "PR #636: 6 chuẩn báo cáo mở rộng CÓ ĐIỀU KIỆN (K17/K18 · sổ quy chuẩn) sau rà soát hệ 10 cổng; CI xanh. Bác sĩ 13/12/2026 nguyên văn «Các PR xanh và tạm kiểm tra về sự cần thiết và gộp lại cho tôi» — gộp qua tàu gộp sau khoá v1.",
+   "tep": [
+    "config/dot_bien/chuan-bao-cao-mo-rong-20261213.json",
+    "config/lop_quy_chuan.json",
+    "tests/test_chuan_bao_cao_mo_rong_dieu_kien_20261213.py",
+    "tools/g1_quality_gate.py",
+    "tools/g7_quality_gate.py",
+    "tools/kiem_chuan_de_cuong_theo_muc.py",
+    "tools/tieu_chi_ban_thao.py",
+    "tools/tieu_chi_chuan_de_cuong.py"
+   ],
+   "can_cu": [
+    {
+     "loai": "pr",
+     "gia_tri": "drluanbv175/medical-ebm-automation#636"
+    }
+   ],
+   "capa": null,
+   "tac_nhan": {
+    "vai": "he_thong",
+    "ma": "khoa_he_thong"
+   }
+  },
+  {
+   "ma": "TD-20261213-v1-07",
+   "phien_ban": 1,
+   "luc": "2026-12-13T10:46:46Z",
+   "ly_do": "Tàu gộp sau khoá v1 đỏ ở test_phan_cong_cong_cu_20261122 (C1): hai công cụ của #638 và §19 chưa vào sổ phân công công cụ. Khai anh_xa_nist_ai.py ngoài phạm vi (khung quản trị AI toàn hệ) + g4_bo_sung_muc_19.py (chủ thiet-ke-nghien-cuu); bản sao agent thiet-ke-nghien-cuu mục 3j dạy bổ sung §19 bằng công cụ, không sinh lại SAP (nguồn gốc #758). Thi hành lời bác sĩ «Các PR xanh và tạm kiểm tra về sự cần thiết và gộp lại cho tôi».",
+   "tep": [
+    "config/phan_cong_cong_cu.json",
+    ".claude/agents/thiet-ke-nghien-cuu.md"
+   ],
+   "can_cu": [
+    {
+     "loai": "pr",
+     "gia_tri": "drluanbv175/EBM-drluanbv175#758"
+    },
+    {
+     "loai": "lenh",
+     "gia_tri": "pytest tests/test_phan_cong_cong_cu_20261122.py"
+    }
+   ],
+   "capa": null,
+   "tac_nhan": {
+    "vai": "he_thong",
+    "ma": "khoa_he_thong"
+   }
+  },
+  {
+   "ma": "TD-20261213-v1-08",
+   "phien_ban": 1,
+   "luc": "2026-12-13T10:55:52Z",
+   "ly_do": "Sinh lại bản kê agent (runtime/manifests/agent_source_manifest.csv) sau mục 3j của thiet-ke-nghien-cuu (TD-07, bản sao gốc #758): CI tàu #640 đỏ AgentManifestSelfCheckError lệch sha/size. Tệp phái sinh, sinh bằng scripts/regenerate_agent_manifest.py --write; không sửa tay. Thi hành lời bác sĩ «Các PR xanh và tạm kiểm tra về sự cần thiết và gộp lại cho tôi».",
+   "tep": [
+    "runtime/manifests/agent_source_manifest.csv"
+   ],
+   "can_cu": [
+    {
+     "loai": "pr",
+     "gia_tri": "medical-ebm-automation#640"
+    },
+    {
+     "loai": "commit",
+     "gia_tri": "24bf9d83"
+    },
+    {
+     "loai": "lenh",
+     "gia_tri": "scripts/regenerate_agent_manifest.py --write"
+    }
+   ],
+   "capa": null,
+   "tac_nhan": {
+    "vai": "he_thong",
+    "ma": "khoa_he_thong"
+   }
+  }
+ ]
+}
