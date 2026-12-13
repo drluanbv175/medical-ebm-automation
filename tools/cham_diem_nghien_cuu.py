@@ -177,8 +177,13 @@ def truc_chat_luong(gate: str, qms: Dict[str, Any], da_khoa: Optional[bool]) -> 
         t["chua_do"] += 1
         t["chi_tiet"].append("⚪ CAPA: không đọc được")
     else:
-        mo = [c for c in ds if c.get("trang_thai") not in ("DONG", "HUY") and c.get("muc_do") in MUC_CAPA_CHAN
-              and gate in ((c.get("pham_vi") or {}).get("cong") or [])]
+        import capa as C  # noqa: PLC0415 — cùng luật phân định với chốt trình ký (nguyen_tac_cong._phan_dinh_capa)
+
+        mo_pv = [c for c in ds if c.get("trang_thai") not in ("DONG", "HUY") and c.get("muc_do") in MUC_CAPA_CHAN
+                 and gate in ((c.get("pham_vi") or {}).get("cong") or [])]
+        mo = [c for c in mo_pv if C.khau_khac_phuc_con_do(c, gate) != []]
+        t["chi_tiet"] += [f"ℹ CAPA {c.get('ma')} còn mở ở khâu sau ({', '.join(C.khau_khac_phuc_sau(c, gate)) or '—'}) "
+                          f"— khắc phục ở khâu ≤ {gate} đã xong có căn cứ" for c in mo_pv if c not in mo]
         if mo:
             t["chua_dat"] += 1
             t["chi_tiet"] += [f"🔴 CAPA {c.get('ma')} ({c.get('muc_do')}, {c.get('trang_thai')}) còn mở" for c in mo]
