@@ -65,6 +65,7 @@ import json
 import os
 import re
 import sys
+import unicodedata
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
@@ -264,6 +265,25 @@ def do_json_duong(ng: _NgCanh, pd: Dict[str, Any]) -> KetQua:
         return loi
     co, v = _theo_duong(so, str(pd.get("duong") or ""))
     return (DAT, []) if co and not _rong(v) else (HONG, [f"{pd.get('tep')} chưa có «{pd.get('duong')}»"])
+
+
+def do_json_chua(ng: _NgCanh, pd: Dict[str, Any]) -> KetQua:
+    """Giá trị CHUỖI tại «duong» phải chứa MỌI cụm trong «chua» (so sau chuẩn hoá NFC, phân biệt hoa thường).
+
+    13/12/2026 (YC-25): đo CHỮ nguyên tắc đã sửa theo quyết định bác sĩ — `json_duong` chỉ hỏi «có giá trị không», không
+    phân biệt chữ cũ với chữ mới. Giá trị không phải chuỗi hoặc thiếu ⇒ HONG; không khai cụm nào ⇒ ⚪."""
+    so, loi = _doc_json(ng, str(pd.get("tep") or ""))
+    if loi:
+        return loi
+    cum = [unicodedata.normalize("NFC", str(c)) for c in pd.get("chua") or [] if str(c)]
+    if not cum:
+        return CHUA_DO, ["phép đo json_chua không khai cụm nào"]
+    co, v = _theo_duong(so, str(pd.get("duong") or ""))
+    if not co or not isinstance(v, str):
+        return HONG, [f"{pd.get('tep')} chưa có chuỗi «{pd.get('duong')}»"]
+    v = unicodedata.normalize("NFC", v)
+    thieu = [c for c in cum if c not in v]
+    return (HONG, [f"«{pd.get('duong')}» chưa chứa «{'», «'.join(thieu)}»"]) if thieu else (DAT, [])
 
 
 def do_json_so_toi_da(ng: _NgCanh, pd: Dict[str, Any]) -> KetQua:
@@ -472,6 +492,7 @@ _PHEP_DO: Dict[str, Callable[[_NgCanh, Dict[str, Any]], KetQua]] = {
     "json_truong": do_json_truong,
     "json_duong": do_json_duong,
     "json_so_toi_da": do_json_so_toi_da,
+    "json_chua": do_json_chua,
     "bien_the_tron_vong": do_bien_the_tron_vong,
     "khung_cong": do_khung_cong,
     "engine_khung": do_engine_khung,

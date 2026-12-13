@@ -1,0 +1,37 @@
+{
+ "ghi_chu": "13/12/2026 — phép đo json_chua của sổ yêu cầu hoàn thiện (YC-25): đo CHỮ nguyên tắc đã sửa theo quyết định bác sĩ (json_duong chỉ hỏi có giá trị, không phân biệt chữ cũ/chữ mới). Bốn đột biến làm yếu đúng chốt: bỏ NFC, chỉ xét cụm đầu, nhận giá trị không phải chuỗi, đăng ký sai hàm.",
+ "dot_bien": [
+  {
+   "ma": "YCJC-BO-NFC",
+   "chot": "[json_chua 13/12] so chữ không chuẩn hoá NFC ⇒ chữ tiếng Việt dạng NFD đỏ giả",
+   "tep": "tools/yeu_cau_hoan_thien.py",
+   "cu": "    v = unicodedata.normalize(\"NFC\", v)\n",
+   "moi": "    v = str(v)\n",
+   "test": "tests/test_yeu_cau_hoan_thien_20261207.py"
+  },
+  {
+   "ma": "YCJC-CHI-CUM-DAU",
+   "chot": "[json_chua 13/12] chỉ xét cụm đầu ⇒ chữ thiếu cụm sau vẫn xanh",
+   "tep": "tools/yeu_cau_hoan_thien.py",
+   "cu": "    thieu = [c for c in cum if c not in v]\n",
+   "moi": "    thieu = [c for c in cum[:1] if c not in v]\n",
+   "test": "tests/test_yeu_cau_hoan_thien_20261207.py"
+  },
+  {
+   "ma": "YCJC-NHAN-KHONG-CHUOI",
+   "chot": "[json_chua 13/12] giá trị không phải chuỗi không bị coi là hỏng",
+   "tep": "tools/yeu_cau_hoan_thien.py",
+   "cu": "    if not co or not isinstance(v, str):\n",
+   "moi": "    if not co:\n",
+   "test": "tests/test_yeu_cau_hoan_thien_20261207.py"
+  },
+  {
+   "ma": "YCJC-DANG-KY-SAI",
+   "chot": "[json_chua 13/12] loại json_chua trỏ nhầm hàm json_duong ⇒ đo hiện diện thay đo chữ",
+   "tep": "tools/yeu_cau_hoan_thien.py",
+   "cu": "    \"json_chua\": do_json_chua,\n",
+   "moi": "    \"json_chua\": do_json_duong,\n",
+   "test": "tests/test_yeu_cau_hoan_thien_20261207.py"
+  }
+ ]
+}
