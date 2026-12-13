@@ -1,0 +1,101 @@
+{
+ "ghi_chu": "13/12/2026 — bổ sung §19 (Gamble 2017/Hiemstra 2019) vào SAP G4 đã có mà không sinh lại SAP: rào cổng khoá, rào đã có §19, rào thiết kế, kiểm tệp điền (mã, nguồn, một dòng), chỗ chèn cuối PHẦN 3, chạy thử không ghi, sao lưu trước khi ghi. Chốt trích dẫn xuyên cổng không đếm định danh chữ khuôn §19 là nguồn ngoài TLTK.",
+ "dot_bien": [
+  {
+   "ma": "G4BS-BO-RAO-CONG-KHOA",
+   "chot": "[Bổ sung §19] cổng G4 đang KHOÁ vẫn bị ghi SAP (P-13)",
+   "tep": "tools/g4_bo_sung_muc_19.py",
+   "cu": "    SK.dung_neu_cong_khoa(out, \"G4\")\n",
+   "moi": "    pass  # SK.dung_neu_cong_khoa(out, \"G4\")\n",
+   "test": "tests/test_g4_bo_sung_muc_19_20261213.py"
+  },
+  {
+   "ma": "G4BS-BO-RAO-DA-CO-19",
+   "chot": "[Bổ sung §19] SAP đã có §19 vẫn bị chèn thêm một §19",
+   "tep": "tools/g4_bo_sung_muc_19.py",
+   "cu": "    if re.search(rf\"^#{{2,3}}\\s+{re.escape(G19.MUC_19)}\\b\", van_ban, re.MULTILINE):\n        raise LoiBoSung(",
+   "moi": "    if False:\n        raise LoiBoSung(",
+   "test": "tests/test_g4_bo_sung_muc_19_20261213.py"
+  },
+  {
+   "ma": "G4BS-BO-RAO-THIET-KE",
+   "chot": "[Bổ sung §19] thiết kế ngoài phạm vi Gamble/Hiemstra không bị từ chối",
+   "tep": "tools/g4_bo_sung_muc_19.py",
+   "cu": "    if G19.nhom_cua_thiet_ke(design_code) is None:\n        raise LoiBoSung(f\"thiết kế",
+   "moi": "    if False:\n        raise LoiBoSung(f\"thiết kế",
+   "test": "tests/test_g4_bo_sung_muc_19_20261213.py"
+  },
+  {
+   "ma": "G4BS-NHAN-O-THIEU-NGUON",
+   "chot": "[Bổ sung §19] ô điền thiếu nguồn vẫn được nhận",
+   "tep": "tools/g4_bo_sung_muc_19.py",
+   "cu": "        if not nguon:\n            raise LoiBoSung(",
+   "moi": "        if False:\n            raise LoiBoSung(",
+   "test": "tests/test_g4_bo_sung_muc_19_20261213.py"
+  },
+  {
+   "ma": "G4BS-NHAN-MA-LA",
+   "chot": "[Bổ sung §19] mã Gamble không thuộc nhóm thiết kế vẫn được nhận",
+   "tep": "tools/g4_bo_sung_muc_19.py",
+   "cu": "        if ma not in hop_le:\n",
+   "moi": "        if False:\n",
+   "test": "tests/test_g4_bo_sung_muc_19_20261213.py"
+  },
+  {
+   "ma": "G4BS-NHAN-XUONG-DONG",
+   "chot": "[Bổ sung §19] ô điền có xuống dòng vẫn được nhận (phá khuôn một dòng mỗi mục)",
+   "tep": "tools/g4_bo_sung_muc_19.py",
+   "cu": "        if any(c in noi + nguon for c in \"\\r\\n\"):\n",
+   "moi": "        if False:\n",
+   "test": "tests/test_g4_bo_sung_muc_19_20261213.py"
+  },
+  {
+   "ma": "G4BS-BO-GHI-NGUON",
+   "chot": "[Bổ sung §19] ô điền in ra không kèm nguồn",
+   "tep": "tools/g4_bo_sung_muc_19.py",
+   "cu": "                d = f\"{dau}{noi} _(nguồn: {nguon})_  \"\n",
+   "moi": "                d = f\"{dau}{noi}  \"\n",
+   "test": "tests/test_g4_bo_sung_muc_19_20261213.py"
+  },
+  {
+   "ma": "G4BS-CHEN-SAU-PHAN-4",
+   "chot": "[Bổ sung §19] §19 bị chèn vào PHẦN 4 thay vì cuối PHẦN 3",
+   "tep": "tools/g4_bo_sung_muc_19.py",
+   "cu": "    while k - 1 > phan3 and dong[k - 1].strip() in (\"\", \"---\"):\n        k -= 1\n    return k\n",
+   "moi": "    while k - 1 > phan3 and dong[k - 1].strip() in (\"\", \"---\"):\n        k -= 1\n    return ke + 1\n",
+   "test": "tests/test_g4_bo_sung_muc_19_20261213.py"
+  },
+  {
+   "ma": "G4BS-CHAY-THU-VAN-GHI",
+   "chot": "[Bổ sung §19] chạy thử (không --ap-dung) vẫn ghi SAP",
+   "tep": "tools/g4_bo_sung_muc_19.py",
+   "cu": "    if not a.ap_dung:\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_g4_bo_sung_muc_19_20261213.py"
+  },
+  {
+   "ma": "G4BS-BO-SAO-LUU",
+   "chot": "[Bổ sung §19] ghi SAP không sao lưu bản cũ",
+   "tep": "tools/g4_bo_sung_muc_19.py",
+   "cu": "    bak.write_bytes(sap.read_bytes())\n",
+   "moi": "    pass  # bak.write_bytes(sap.read_bytes())\n",
+   "test": "tests/test_g4_bo_sung_muc_19_20261213.py"
+  },
+  {
+   "ma": "NQ-TRICH-DAN-MIEN-MOI-NGUON-SAP",
+   "chot": "[Nhất quán trích dẫn] miễn MỌI nguồn SAP dẫn thay vì chỉ định danh chữ khuôn §19 — nguồn ngoài TLTK lọt",
+   "tep": "tools/nhat_quan_xuyen_cong.py",
+   "cu": "        ngoai = k - tham_chieu - set(lb) - (_dinh_danh_khuon_sap() if _g == \"G4\" else set())\n",
+   "moi": "        ngoai = set() if _g == \"G4\" else k - tham_chieu - set(lb)\n",
+   "test": "tests/test_g4_bo_sung_muc_19_20261213.py"
+  },
+  {
+   "ma": "NQ-TRICH-DAN-BO-MIEN-KHUON-19",
+   "chot": "[Nhất quán trích dẫn] định danh chữ khuôn §19 (Gamble/Hiemstra) bị báo là nguồn ngoài TLTK đề cương",
+   "tep": "tools/nhat_quan_xuyen_cong.py",
+   "cu": "        ngoai = k - tham_chieu - set(lb) - (_dinh_danh_khuon_sap() if _g == \"G4\" else set())\n",
+   "moi": "        ngoai = k - tham_chieu - set(lb)\n",
+   "test": "tests/test_g4_bo_sung_muc_19_20261213.py"
+  }
+ ]
+}
