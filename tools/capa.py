@@ -211,7 +211,7 @@ def goc_tac_dong(capa: Dict[str, Any]) -> List[str]:
     return [g for g in Q.CONG if g in tap]
 
 
-# ── CAPA ĐANG MỞ CÓ CÒN CHẶN MỘT KHÂU KHÔNG (13/12/2026, đề xuất TQ-11 — CHỜ BÁC SĨ DUYỆT) ─────────────────────────────
+# ── CAPA ĐANG MỞ CÓ CÒN CHẶN MỘT KHÂU KHÔNG (13/12/2026, đề xuất TQ-11 — CHỜ BÁC SĨ DUYỆT) ──────────────────────────
 # Câu chữ nguyên tắc NTC-XN đã duyệt: «không còn … CAPA mở ẢNH HƯỞNG TỚI KHÂU ĐÓ». Khắc phục ở khâu K chỉ có thể đổi
 # nội dung của K và các khâu SAU K; nên một CAPA chỉ còn ảnh hưởng tới khâu G khi còn hành động khắc phục dở ở một khâu
 # ≤ G. Luật cũ chặn G bất kỳ khi CAPA chưa ĐÓNG — mà CAPA chỉ đóng được sau khâu cuối cùng của nó (vd G10) ⇒ vòng khoá

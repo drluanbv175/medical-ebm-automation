@@ -244,8 +244,8 @@ def _phan_dinh_capa(qd: Path, gate: str) -> Tuple[List[str], List[str]]:
             continue
         if C.khau_khac_phuc_con_do(c, gate) == []:
             sau = C.khau_khac_phuc_sau(c, gate)
-            ghi_chu.append(f"CAPA {c.get('ma')} ({c.get('muc_do')}, {c.get('trang_thai')}) còn mở nhưng mọi khắc phục ở "
-                           f"khâu ≤ {gate} đã xong có căn cứ — không chặn {gate}; còn khắc phục ở "
+            ghi_chu.append(f"CAPA {c.get('ma')} ({c.get('muc_do')}, {c.get('trang_thai')}) còn mở nhưng mọi khắc "
+                           f"phục ở khâu ≤ {gate} đã xong có căn cứ — không chặn {gate}; còn khắc phục ở "
                            f"{', '.join(sau) or 'không khâu nào (chờ đánh giá hiệu lực/đóng)'}")
             continue
         chan.append(f"CAPA {c.get('ma')} ({c.get('muc_do')}, {c.get('trang_thai')}) còn mở ở {', '.join(cham)}")
