@@ -1,0 +1,37 @@
+{
+ "ghi_chu": "Mảnh của PR bộ bóc số đối chiếu biến (12/12/2026, CAPA-20261212-01 BTM): «§3» (số mục) và «3 tiêu chí» (số đếm, không đứng sau dấu so sánh) không phải ngưỡng — trước đây làm DC-BIEN ⚪ CAN_XEM ⇒ so_khoa chup từ chối khoá G3 v2; «≥ 2 tiêu chí» vẫn là ngưỡng phải có trong công thức.",
+ "dot_bien": [
+  {
+   "ma": "DCS-MUC",
+   "chot": "[đối chiếu biến] số mục «§3» không phải ngưỡng",
+   "tep": "tools/doi_chieu_bien_de_cuong.py",
+   "cu": "    chu = re.sub(r\"§\\s*[\\w.]+\", \" \", chu)  # số mục «§3»",
+   "moi": "    chu = chu  # số mục «§3»",
+   "test": "tests/test_doi_chieu_so_muc_tieu_chi_20261212.py"
+  },
+  {
+   "ma": "DCS-DEM",
+   "chot": "[đối chiếu biến] số đếm «3 tiêu chí» không phải ngưỡng",
+   "tep": "tools/doi_chieu_bien_de_cuong.py",
+   "cu": "    chu = re.sub(r\"(?<![≥≤<>])(?<![≥≤<>]\\s)\\b\\d+\\s*tiêu chí\\b\", \" \", chu, flags=re.I)  # số đếm, không phải ngưỡng",
+   "moi": "    chu = chu  # số đếm, không phải ngưỡng",
+   "test": "tests/test_doi_chieu_so_muc_tieu_chi_20261212.py"
+  },
+  {
+   "ma": "DCS-SO-SANH",
+   "chot": "[đối chiếu biến] «≥ 2 tiêu chí» vẫn là ngưỡng",
+   "tep": "tools/doi_chieu_bien_de_cuong.py",
+   "cu": "    chu = re.sub(r\"(?<![≥≤<>])(?<![≥≤<>]\\s)\\b\\d+\\s*tiêu chí\\b\", \" \", chu, flags=re.I)  # số đếm, không phải ngưỡng",
+   "moi": "    chu = re.sub(r\"\\b\\d+\\s*tiêu chí\\b\", \" \", chu, flags=re.I)  # số đếm, không phải ngưỡng",
+   "test": "tests/test_doi_chieu_so_muc_tieu_chi_20261212.py"
+  },
+  {
+   "ma": "DCS-SO-SANH-SAT",
+   "chot": "[đối chiếu biến] «≥2 tiêu chí» (dính dấu) vẫn là ngưỡng",
+   "tep": "tools/doi_chieu_bien_de_cuong.py",
+   "cu": "    chu = re.sub(r\"(?<![≥≤<>])(?<![≥≤<>]\\s)\\b\\d+\\s*tiêu chí\\b\", \" \", chu, flags=re.I)  # số đếm, không phải ngưỡng",
+   "moi": "    chu = re.sub(r\"(?<![≥≤<>]\\s)\\b\\d+\\s*tiêu chí\\b\", \" \", chu, flags=re.I)  # số đếm, không phải ngưỡng",
+   "test": "tests/test_doi_chieu_so_muc_tieu_chi_20261212.py"
+  }
+ ]
+}
