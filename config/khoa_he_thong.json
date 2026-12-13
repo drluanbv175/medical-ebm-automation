@@ -429,6 +429,38 @@
     "vai": "agent",
     "ma": "dieu-phoi-nghien-cuu"
    }
+  },
+  {
+   "ma": "TD-20261213-v1-14",
+   "phien_ban": 1,
+   "luc": "2026-12-13T21:13:33Z",
+   "ly_do": "K14 ước số trang sai ~70% so với Word thật; hiệu chuẩn uoc_trang + dàn trang bản Word nộp ≤35 trang (BTM 77→29, C1a 97→29); dạy dieu-phoi-g10",
+   "tep": [
+    ".claude/agents/dieu-phoi-g10.md",
+    "config/dot_bien/dan-trang-ban-nop-20261213.json",
+    "config/dot_bien/k14-do-dai-de-cuong-20261213.json",
+    "runtime/manifests/agent_source_manifest.csv",
+    "tests/test_dan_trang_ban_nop_20261213.py",
+    "tests/test_k14_do_dai_de_cuong_20261213.py",
+    "tools/khuon_de_cuong_bvqy175.py",
+    "tools/kiem_de_cuong_nop_hoi_dong.py",
+    "tools/sinh_de_cuong_nop_hoi_dong.py"
+   ],
+   "can_cu": [
+    {
+     "loai": "pr",
+     "gia_tri": "medical-ebm-automation#646"
+    },
+    {
+     "loai": "pr",
+     "gia_tri": "EBM-drluanbv175#764"
+    }
+   ],
+   "capa": null,
+   "tac_nhan": {
+    "vai": "agent",
+    "ma": "dieu-phoi-nghien-cuu"
+   }
   }
  ]
 }
