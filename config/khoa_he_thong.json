@@ -220,6 +220,34 @@
     "vai": "he_thong",
     "ma": "khoa_he_thong"
    }
+  },
+  {
+   "ma": "TD-20261213-v1-08",
+   "phien_ban": 1,
+   "luc": "2026-12-13T10:55:52Z",
+   "ly_do": "Sinh lại bản kê agent (runtime/manifests/agent_source_manifest.csv) sau mục 3j của thiet-ke-nghien-cuu (TD-07, bản sao gốc #758): CI tàu #640 đỏ AgentManifestSelfCheckError lệch sha/size. Tệp phái sinh, sinh bằng scripts/regenerate_agent_manifest.py --write; không sửa tay. Thi hành lời bác sĩ «Các PR xanh và tạm kiểm tra về sự cần thiết và gộp lại cho tôi».",
+   "tep": [
+    "runtime/manifests/agent_source_manifest.csv"
+   ],
+   "can_cu": [
+    {
+     "loai": "pr",
+     "gia_tri": "medical-ebm-automation#640"
+    },
+    {
+     "loai": "commit",
+     "gia_tri": "24bf9d83"
+    },
+    {
+     "loai": "lenh",
+     "gia_tri": "scripts/regenerate_agent_manifest.py --write"
+    }
+   ],
+   "capa": null,
+   "tac_nhan": {
+    "vai": "he_thong",
+    "ma": "khoa_he_thong"
+   }
   }
  ]
 }
