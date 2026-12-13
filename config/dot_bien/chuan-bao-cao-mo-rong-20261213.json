@@ -85,8 +85,8 @@
    "ma": "CBCM-K18-PRO",
    "chot": "[chuẩn báo cáo mở rộng 13/12] bài báo không đổi SPIRIT-PRO → CONSORT-PRO ⇒ đỏ",
    "tep": "tools/tieu_chi_ban_thao.py",
-   "cu": "                                  \"SPIRIT-PRO 2018\": \"CONSORT-PRO 2013\"}",
-   "moi": "                                  }",
+   "cu": "                                  \"SPIRIT-PRO 2018\": \"CONSORT-PRO 2013\",\n",
+   "moi": "                                  # (đột biến: bỏ ánh xạ SPIRIT-PRO → CONSORT-PRO)\n",
    "test": "tests/test_chuan_bao_cao_mo_rong_dieu_kien_20261213.py"
   },
   {
