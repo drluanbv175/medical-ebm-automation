@@ -1188,8 +1188,7 @@
     "NTC-G0-6"
    ],
    "huong_hoan_thien": [
-    "Chạy lại engine khoảng trống AI khi có y văn mới và ghi độ lệch mức tính mới giữa AI và agent (hiện là tư vấn, không mở/chặn cổng).",
-    "Đối chiếu kết cục chính với bộ kết cục cốt lõi (COMET) cho mọi đề tài, không chỉ khi có sẵn bộ kết cục."
+    "Chạy `engine_khoang_trong.py ai --goi-api` mỗi khi tập tìm G0 có y văn mới; máy ghi độ lệch tính mới AI ↔ agent, lệch ≥ 2 bậc thì PI xem (tư vấn, không mở/chặn cổng)."
    ]
   },
   "G1": {
@@ -1202,8 +1201,7 @@
     "NTC-G1-5"
    ],
    "huong_hoan_thien": [
-    "Mở rộng engine gợi ý thiết kế cho các biến thể thiết kế mới khi bác sĩ cần (hiện 17/17 biến thể).",
-    "Gắn thêm chốt máy cho trục đạo đức của G1 ngoài guardrail liêm chính hiện có."
+    "Thêm biến thể thiết kế mới khi đề tài cần; mỗi biến thể mới phải có bộ chấm, test và đột biến như 17 biến thể hiện có."
    ]
   },
   "G2": {
@@ -1217,8 +1215,7 @@
     "NTC-G2-6"
    ],
    "huong_hoan_thien": [
-    "Bổ sung quy định nội bộ của bệnh viện và Hội đồng đạo đức cơ sở vào sổ quy chuẩn [CẦN XÁC NHẬN TẠI ĐƠN VỊ].",
-    "Gắn chốt máy cho trục khoa học và tái lập của G2 (hiện chỉ được nguyên tắc xuyên cổng phủ)."
+    "Bổ sung quy định nội bộ của bệnh viện và Hội đồng đạo đức cơ sở vào sổ quy chuẩn khi đơn vị cung cấp văn bản [CẦN XÁC NHẬN TẠI ĐƠN VỊ]."
    ]
   },
   "G3": {
@@ -1231,7 +1228,7 @@
     "NTC-G3-5"
    ],
    "huong_hoan_thien": [
-    "Nối điểm chất lượng chọn mẫu và dự báo thiên lệch vào gói ký G3 để người duyệt thấy rủi ro trước khi khoá."
+    "Giữ khối rủi ro trước khi khoá trong gói ký G3; cập nhật khi JBI/ROBINS-E ra phiên bản mới."
    ]
   },
   "G4": {
@@ -1244,8 +1241,7 @@
     "NTC-G4-5"
    ],
    "huong_hoan_thien": [
-    "Gắn chốt máy cho trục đạo đức và chất lượng của G4 (hiện được nguyên tắc xuyên cổng phủ).",
-    "Đo độ khớp SAP với đặc tả chạy G6 ngay lúc khoá SAP, không đợi tới G6."
+    "Giữ phép đo SAP ↔ bộ máy G6 trong gói ký G4; phương pháp ngoài phạm vi phải lộ ngay lúc khoá SAP."
    ]
   },
   "G5": {
@@ -1260,8 +1256,7 @@
     "NTC-G5-8"
    ],
    "huong_hoan_thien": [
-    "NTC-G5-6 (đo sai số nhập liệu) vẫn hiệu lực đầy đủ, chỉ không nằm trong 7 nguyên tắc vận hành cốt lõi vì khung giới hạn tối đa 7 [CẦN BÁC SĨ DUYỆT].",
-    "Chạy REDCap Connector và eCRF Builder trên đề tài thật đầu tiên có dữ liệu để thẩm định hệ thống thu thập."
+    "NTC-G5-6 (đo sai số nhập liệu) giữ hiệu lực đầy đủ ngoài 7 nguyên tắc vận hành (bác sĩ duyệt 12/12/2026). Chạy REDCap Connector và eCRF Builder trên đề tài thật đầu tiên có dữ liệu."
    ]
   },
   "G6": {
@@ -1275,8 +1270,7 @@
     "NTC-G6-6"
    ],
    "huong_hoan_thien": [
-    "18 phương pháp ngoài phạm vi máy tiếp tục khai minh bạch và chỉ đường R; thêm dần khi có đề tài cần.",
-    "Gắn chốt máy cho trục đạo đức của G6."
+    "18 phương pháp ngoài phạm vi máy tiếp tục khai minh bạch và chỉ đường R; thêm dần khi đề tài cần."
    ]
   },
   "G7": {
@@ -1290,7 +1284,7 @@
     "NTC-G7-6"
    ],
    "huong_hoan_thien": [
-    "Gắn chốt máy cho trục đạo đức của G7 (khai AI, khai xung đột lợi ích ngay trong bản thảo)."
+    "Cập nhật chốt khai AI/COI khi ICMJE hoặc tạp chí đích đổi yêu cầu."
    ]
   },
   "G8": {
@@ -1303,7 +1297,7 @@
     "NTC-G8-5"
    ],
    "huong_hoan_thien": [
-    "Gắn chốt máy cho trục đạo đức và tái lập của G8."
+    "Giữ đối chiếu băm A9 ↔ bản nhận xét phản biện thật; cập nhật khi COPE đổi hướng dẫn phản biện."
    ]
   },
   "G9": {
@@ -1316,7 +1310,7 @@
     "NTC-G9-5"
    ],
    "huong_hoan_thien": [
-    "Gắn chốt máy cho trục tái lập của G9 (gói dữ liệu và mã đi kèm bài)."
+    "Cập nhật chốt gói dữ liệu và mã khi tạp chí đích đổi chính sách chia sẻ dữ liệu."
    ]
   },
   "G10": {
@@ -1329,7 +1323,7 @@
     "NTC-G10-5"
    ],
    "huong_hoan_thien": [
-    "Đo lại trạng thái rút bài/đính chính của mọi trích dẫn ngay trước phát hành và định kỳ sau phát hành."
+    "Giữ biên nhận rút bài A12 trong hạn 30 ngày sau khi G10 khoá; bài bị rút thì PI quyết đính chính."
    ]
   }
  },
@@ -1434,6 +1428,13 @@
    "hinh_thuc": "trả lời trong chat sau khi đọc gói GOI-QUYET-DINH-KHUNG-NGUYEN-TAC-TOI-CAO_20261212.md",
    "pham_vi": "YC-15 khung_cong G0–G10 (11 câu nguyên tắc tối cao mới; nguyên tắc vận hành chọn nguyên chữ từ nguyên tắc riêng đã duyệt 30/11, G5 chọn 7 và để NTC-G5-6 ngoài nhóm vận hành — vẫn giữ hiệu lực) · anh_xa_khung_bac_si G1–G10 · YC-16 nguyen_tac_xuyen_suot 5 nguyên tắc. Không đổi chữ nguyên tắc riêng nào.",
    "loi_bac_si": "Duyệt cả ba"
+  },
+  {
+   "ngay": "2026-12-13",
+   "nguoi": "bac_si",
+   "hinh_thuc": "trả lời trong chat sau khi đọc gói GOI-QUYET-DINH-HOAN-THIEN-CONG-DOC-LAP_20261213.md (TQ-11)",
+   "pham_vi": "khung_cong G0–G10: thay huong_hoan_thien bằng chữ đề xuất của gói (việc đã làm xong theo đo 13/12 rút khỏi danh sách; NTC-G5-6 ghi đã duyệt 12/12). Không đổi nguyên tắc tối cao, nguyên tắc vận hành, nguyên tắc riêng hay ánh xạ.",
+   "loi_bac_si": "TQ-11 duyệt (a)"
   }
  ]
 }

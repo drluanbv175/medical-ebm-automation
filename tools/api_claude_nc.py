@@ -326,6 +326,8 @@ class KetQuaGoi:
     token_cache_ghi_1h: int = 0  # phần ghi ở TTL 1 giờ (tính 2× thay vì 1,25×); 0 khi chỉ dùng 5m
     ly_do_truot_cache: Optional[str] = None  # `diagnostics.cache_miss_reason.type` khi bật chẩn đoán
     token_truot_cache: int = 0  # ước token cache mất sau chỗ lệch — KHÔNG phải số tính tiền
+    # 13/12/2026 (phản biện G8 bằng API): mã phản hồi `msg_…` của API — neo truy vết lượt gọi trong tệp nguồn gốc.
+    id_phan_hoi: Optional[str] = None
 
 
 def _kiem_stop(stop_reason: Optional[str], nhom: Optional[str], max_tokens: int) -> None:
@@ -411,6 +413,7 @@ def goi(
         token_cache_doc=_so_nguyen(getattr(u, "cache_read_input_tokens", 0)),
         token_cache_ghi_1h=_ghi_cache_1h(u),
         **dict(zip(("ly_do_truot_cache", "token_truot_cache"), _doc_chan_doan(resp))),
+        id_phan_hoi=(getattr(resp, "id", None) if isinstance(getattr(resp, "id", None), str) else None),
     )
     ghi_chi_phi(
         uoc_chi_phi(

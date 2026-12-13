@@ -231,6 +231,12 @@ Kết luận tổng thể: sẵn sàng nộp / cần sửa thêm trước khi n�
 **Lưu file này** thành `exports/<mã>/G8_PEER_REVIEW_REPORT_<mã>.md` — đây là artifact
 `g8_quality_gate.py` đòi hỏi làm bằng chứng NỘI DUNG (khác A9 tự kiểm do máy sinh).
 
+**Hai đường có bản nhận xét (13/12/2026):** (1) người phản biện thật tự điền khuôn trên; (2) bác sĩ chủ nhiệm chọn
+phản biện bằng Claude API ⇒ `python3 tools/phan_bien_doc_lap_api.py --study <mã>` (chạy khô) rồi `--goi-api` khi bác
+sĩ duyệt chi — công cụ tự điền ĐÚNG khuôn này (kể cả khối khai báo: COI «Không có», AI «Có» kèm tên model) và ghi tệp
+nguồn gốc. Agent này KHÔNG điền hộ bản nhận xét bằng tay ở đường nào, không sửa bản API sau khi sinh (băm lệch ⇒
+G8-HUMAN-01 REVIEW); bản thảo đổi sau phản biện ⇒ chạy vòng mới.
+
 ---
 
 Xuất Word:

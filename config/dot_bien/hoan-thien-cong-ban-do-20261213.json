@@ -1,0 +1,221 @@
+{
+ "ghi_chu": "13/12/2026 — hoàn thiện cổng theo bản đo tự động từng cổng (bác sĩ: «Nếu cổng nào chưa đạt 100% hãy hoàn thiện cho đạt 100% giúp tôi»): G2 khoa_hoc và G4 chat_luong có phép đo riêng của cổng (tiêu chí bộ chấm đang có, chuẩn áp dụng đúng cổng); mục G3 của gói ký mang khối rủi ro trước khi khoá (JBI chọn mẫu, ROBINS-E sai lệch), hỏng/thiếu ⇒ «chưa đo được». Thêm: rút bài SAU phát hành (G10 đã khoá) — công cụ rut_bai_sau_phat_hanh.py và phép đo ⑯ của Research Governor. Thêm: mục G4 của gói ký mang khối SAP ↔ bộ máy G6 (phương pháp ngoài phạm vi, đo lúc khoá G4).",
+ "dot_bien": [
+  {
+   "ma": "HTC-G2-KHOA-HOC-BO-SUNG-BO",
+   "chot": "[Năm trục] ô G2 × khoa_hoc quay lại chỉ có nguyên tắc xuyên cổng",
+   "tep": "config/nam_truc_khoa.json",
+   "cu": "\"khoa_hoc\": [",
+   "moi": "\"khoa_hoc_cu\": [",
+   "test": "tests/test_hoan_thien_cong_ban_do_20261213.py"
+  },
+  {
+   "ma": "HTC-G4-CHAT-LUONG-CHUAN-SAI",
+   "chot": "[Năm trục] tiêu chí bổ sung G4 chat_luong mang chuẩn không áp dụng cho G4",
+   "tep": "config/nam_truc_khoa.json",
+   "cu": "\"tieu_chi\": \"G4-AUTO-13\",\n     \"chuan\": \"SAP-GAMBLE-2017\"",
+   "moi": "\"tieu_chi\": \"G4-AUTO-13\",\n     \"chuan\": \"CIOMS-2016\"",
+   "test": "tests/test_hoan_thien_cong_ban_do_20261213.py"
+  },
+  {
+   "ma": "HTC-G3-KHONG-GAN-RUI-RO",
+   "chot": "[Gói ký G3] mục G3 không mang khối rủi ro trước khi khoá",
+   "tep": "tools/dung_goi_ky.py",
+   "cu": "            item[\"rui_ro_truoc_khoa\"] = rui_ro_truoc_khoa_g3(ctx.out_dir, ctx.study)\n",
+   "moi": "            pass\n",
+   "test": "tests/test_hoan_thien_cong_ban_do_20261213.py"
+  },
+  {
+   "ma": "HTC-G3-MD-KHONG-IN",
+   "chot": "[Gói ký G3] Markdown gói ký không in khối rủi ro",
+   "tep": "tools/dung_goi_ky.py",
+   "cu": "            d += _dong_rui_ro_g3(m[\"rui_ro_truoc_khoa\"])\n",
+   "moi": "            pass\n",
+   "test": "tests/test_hoan_thien_cong_ban_do_20261213.py"
+  },
+  {
+   "ma": "HTC-G3-THIEU-META-IM-LANG",
+   "chot": "[Gói ký G3] thiếu study_meta.json mà không báo «chưa đo được»",
+   "tep": "tools/dung_goi_ky.py",
+   "cu": "        return {\"chon_mau\": {\"loi\": loi}, \"sai_lech\": {\"loi\": loi}}\n",
+   "moi": "        return {\"chon_mau\": {}, \"sai_lech\": {}}\n",
+   "test": "tests/test_hoan_thien_cong_ban_do_20261213.py"
+  },
+  {
+   "ma": "HTC-G3-ENGINE-HONG-LAM-SAP",
+   "chot": "[Gói ký G3] engine chọn mẫu hỏng làm sập gói ký thay vì «chưa đo được»",
+   "tep": "tools/dung_goi_ky.py",
+   "cu": "    except Exception as exc:  # noqa: BLE001 — engine hỗ trợ hỏng không được làm sập gói ký; báo «chưa đo được»\n",
+   "moi": "    except ZeroDivisionError as exc:  # noqa: BLE001\n",
+   "test": "tests/test_hoan_thien_cong_ban_do_20261213.py"
+  },
+  {
+   "ma": "HTC-G3-SAI-LECH-KHONG-DO",
+   "chot": "[Gói ký G3] dự báo sai lệch bị bỏ khỏi gói ký",
+   "tep": "tools/dung_goi_ky.py",
+   "cu": "        ra[\"sai_lech\"] = {\"ket_luan\": kq.get(\"ket_luan\"), \"ly_do\": kq.get(\"ly_do\"),",
+   "moi": "        ra[\"sai_lech\"] = {\"loi\": \"chưa đo được\", \"ket_luan\": kq.get(\"ket_luan\"), \"ly_do\": kq.get(\"ly_do\"),",
+   "test": "tests/test_hoan_thien_cong_ban_do_20261213.py"
+  },
+  {
+   "ma": "HTC-G3-KHOANG-TRONG-AN",
+   "chot": "[Gói ký G3] khoảng trống sai lệch không in cho người duyệt",
+   "tep": "tools/dung_goi_ky.py",
+   "cu": "        if sl.get(\"ket_luan\") != \"KHONG_AP_DUNG\":\n",
+   "moi": "        if False:\n",
+   "test": "tests/test_hoan_thien_cong_ban_do_20261213.py"
+  },
+  {
+   "ma": "RB-EOC-KHONG-DUONG",
+   "chot": "[Rút bài sau phát hành] bày tỏ quan ngại không còn là tín hiệu dương",
+   "tep": "tools/rut_bai_sau_phat_hanh.py",
+   "cu": "DUONG_TINH = frozenset({\"retracted\", \"expression_of_concern\"})",
+   "moi": "DUONG_TINH = frozenset({\"retracted\"})",
+   "test": "tests/test_rut_bai_sau_phat_hanh_20261213.py"
+  },
+  {
+   "ma": "RB-CHUA-KIEM-LA-SACH",
+   "chot": "[Rút bài sau phát hành] trạng thái khác «ok» bị coi là sạch",
+   "tep": "tools/rut_bai_sau_phat_hanh.py",
+   "cu": "    chua_kiem = sorted(",
+   "moi": "    chua_kiem = [] and sorted(",
+   "test": "tests/test_rut_bai_sau_phat_hanh_20261213.py"
+  },
+  {
+   "ma": "RB-HET-HAN-BO-QUA",
+   "chot": "[Rút bài sau phát hành] biên nhận quá hạn vẫn báo còn hạn",
+   "tep": "tools/rut_bai_sau_phat_hanh.py",
+   "cu": "    if het_han or chua_kiem:\n",
+   "moi": "    if chua_kiem:\n",
+   "test": "tests/test_rut_bai_sau_phat_hanh_20261213.py"
+  },
+  {
+   "ma": "RB-KHONG-DOC-DUOC-LA-SACH",
+   "chot": "[Rút bài sau phát hành] không đọc được biên nhận báo còn hạn",
+   "tep": "tools/rut_bai_sau_phat_hanh.py",
+   "cu": "return {**kq, \"ket\": KHONG_DO, \"ly_do\": f\"G10 đã khoá nhưng không đọc được",
+   "moi": "return {**kq, \"ket\": CON_HAN, \"ly_do\": f\"G10 đã khoá nhưng không đọc được",
+   "test": "tests/test_rut_bai_sau_phat_hanh_20261213.py"
+  },
+  {
+   "ma": "RB-DUONG-THUA-QUA-HAN",
+   "chot": "[Rút bài sau phát hành] bài rút bị che bởi quá hạn/chưa kiểm",
+   "tep": "tools/rut_bai_sau_phat_hanh.py",
+   "cu": "    if duong:\n        return {**kq, \"ket\": CO_BAI_RUT,",
+   "moi": "    if duong and not chua_kiem:\n        return {**kq, \"ket\": CO_BAI_RUT,",
+   "test": "tests/test_rut_bai_sau_phat_hanh_20261213.py"
+  },
+  {
+   "ma": "GOV-RB-KHONG-GOI",
+   "chot": "[Governor ⑯] lượt tuần không gọi kiểm rút bài sau phát hành",
+   "tep": "tools/governor_nghien_cuu.py",
+   "cu": "    _do_rut_bai_sau_phat_hanh(kq, st, chay, vet)\n",
+   "moi": "    pass\n",
+   "test": "tests/test_rut_bai_sau_phat_hanh_20261213.py"
+  },
+  {
+   "ma": "GOV-RB-GOI-KHI-CHUA-KHOA",
+   "chot": "[Governor ⑯] gọi kiểm rút bài cả khi G10 chưa khoá",
+   "tep": "tools/governor_nghien_cuu.py",
+   "cu": "    if \"G10\" not in (kq.get(\"da_khoa\") or []):\n        return\n    lenh = f\"python3 tools/rut_bai_sau_phat_hanh.py",
+   "moi": "    if False:\n        return\n    lenh = f\"python3 tools/rut_bai_sau_phat_hanh.py",
+   "test": "tests/test_rut_bai_sau_phat_hanh_20261213.py"
+  },
+  {
+   "ma": "GOV-RB-MA-LECH-CHAP-NHAN",
+   "chot": "[Governor ⑯] mã thoát lệch nội dung vẫn được tin",
+   "tep": "tools/governor_nghien_cuu.py",
+   "cu": "if not isinstance(rb, dict) or _MA_RUT_BAI.get(rb.get(\"ket\")) != rc:",
+   "moi": "if not isinstance(rb, dict):",
+   "test": "tests/test_rut_bai_sau_phat_hanh_20261213.py"
+  },
+  {
+   "ma": "GOV-RB-BAI-RUT-THANH-VIEC-HE",
+   "chot": "[Governor ⑯] bài rút sau phát hành không thành việc PI",
+   "tep": "tools/governor_nghien_cuu.py",
+   "cu": "kq[\"cho_nguoi\"].append(_viec(\"rut_bai_sau_phat_hanh\"",
+   "moi": "kq[\"viec_he\"].append(_viec(\"rut_bai_sau_phat_hanh\"",
+   "test": "tests/test_rut_bai_sau_phat_hanh_20261213.py"
+  },
+  {
+   "ma": "GOV-RB-QUA-HAN-IM",
+   "chot": "[Governor ⑯] biên nhận quá hạn không sinh việc hệ",
+   "tep": "tools/governor_nghien_cuu.py",
+   "cu": "    elif ket == \"QUA_HAN\":\n",
+   "moi": "    elif ket == \"QUA_HAN_X\":\n",
+   "test": "tests/test_rut_bai_sau_phat_hanh_20261213.py"
+  },
+  {
+   "ma": "HTC-G4-KHONG-GAN-G6",
+   "chot": "[Gói ký G4] mục G4 không mang khối SAP ↔ bộ máy G6",
+   "tep": "tools/dung_goi_ky.py",
+   "cu": "            item[\"g6_chay_duoc\"] = g6_chay_duoc_sap(ctx.out_dir, ctx.study)\n",
+   "moi": "            pass\n",
+   "test": "tests/test_hoan_thien_cong_ban_do_20261213.py"
+  },
+  {
+   "ma": "HTC-G4-MD-KHONG-IN",
+   "chot": "[Gói ký G4] Markdown gói ký không in khối SAP ↔ G6",
+   "tep": "tools/dung_goi_ky.py",
+   "cu": "            d += _dong_g6_chay_duoc(m[\"g6_chay_duoc\"])\n",
+   "moi": "            pass\n",
+   "test": "tests/test_hoan_thien_cong_ban_do_20261213.py"
+  },
+  {
+   "ma": "HTC-G4-NGOAI-PHAM-VI-AN",
+   "chot": "[Gói ký G4] phương pháp ngoài phạm vi G6 bị báo là chạy được",
+   "tep": "tools/dung_goi_ky.py",
+   "cu": "\"ket\": \"CAN_SCRIPT_RIENG\" if ngoai else \"CHAY_DUOC\"",
+   "moi": "\"ket\": \"CHAY_DUOC\"",
+   "test": "tests/test_hoan_thien_cong_ban_do_20261213.py"
+  },
+  {
+   "ma": "HTC-G4-THIEU-SAP-IM-LANG",
+   "chot": "[Gói ký G4] thiếu SAP mà báo chạy được thay vì chưa đo được",
+   "tep": "tools/dung_goi_ky.py",
+   "cu": "return {\"loi\": f\"chưa đo được — không đọc được {sap.name}",
+   "moi": "return {\"ket\": \"CHAY_DUOC\", \"ngoai_pham_vi\": [], \"bao\": [], \"ghi\": f\"chưa đo được — không đọc được {sap.name}",
+   "test": "tests/test_hoan_thien_cong_ban_do_20261213.py"
+  },
+  {
+   "ma": "HTC-G4-BO-DOC-HONG-LAM-SAP",
+   "chot": "[Gói ký G4] bộ đọc SAP hỏng làm sập gói ký",
+   "tep": "tools/dung_goi_ky.py",
+   "cu": "except Exception as exc:  # noqa: BLE001 — bộ đọc SAP hỏng",
+   "moi": "except ZeroDivisionError as exc:  # noqa: BLE001 — bộ đọc SAP hỏng",
+   "test": "tests/test_hoan_thien_cong_ban_do_20261213.py"
+  },
+  {
+   "ma": "HTC-G8-H02-LUON-PASS",
+   "chot": "[G8-HUMAN-02] sổ cái chưa ký vẫn chấm PASS",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "\"PASS\" if ledger_signed else \"REVIEW\",",
+   "moi": "\"PASS\",",
+   "test": "tests/test_hoan_thien_cong_ban_do_20261213.py"
+  },
+  {
+   "ma": "HTC-G8-H02-MAT-LY-DO",
+   "chot": "[G8-HUMAN-02] bỏ lý do chặn của sổ cái khỏi bằng chứng",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "ledger_reason or f\"ledger_approved={ledger_signed}\",",
+   "moi": "f\"ledger_approved={ledger_signed}\",",
+   "test": "tests/test_hoan_thien_cong_ban_do_20261213.py"
+  },
+  {
+   "ma": "HTC-G8-H02-SAI-TEP-KY",
+   "chot": "[G8-HUMAN-02] evaluate_study hỏi sổ cái trên thư mục thay vì bản A9",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "GC.ledger_approved(\"G8\", study, presubmission, repo_root=repo_root)",
+   "moi": "GC.ledger_approved(\"G8\", study, out_dir, repo_root=repo_root)",
+   "test": "tests/test_hoan_thien_cong_ban_do_20261213.py"
+  },
+  {
+   "ma": "HTC-G8-H02-SAI-VAI",
+   "chot": "[G8-HUMAN-02] chỉ dẫn ký mất vai phản biện",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "--reviewer-role {GC.required_reviewer_role_hint('G8')}",
+   "moi": "--reviewer-role pi",
+   "test": "tests/test_hoan_thien_cong_ban_do_20261213.py"
+  }
+ ]
+}
