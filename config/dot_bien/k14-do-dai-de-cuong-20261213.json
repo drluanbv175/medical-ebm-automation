@@ -35,18 +35,18 @@
   },
   {
    "ma": "K14DD-HANG-SO-RONG",
-   "chot": "[K14] hằng số rộng tay 2.500 ký tự/trang",
+   "chot": "[K14] hằng số rộng tay 1.600 ký tự/trang (hiệu chuẩn Word thật 13/12/2026)",
    "tep": "tools/kiem_de_cuong_nop_hoi_dong.py",
-   "cu": "KY_TU_MOI_TRANG_RONG = 2500\n",
-   "moi": "KY_TU_MOI_TRANG_RONG = 3000\n",
+   "cu": "KY_TU_MOI_TRANG_RONG = 1600\n",
+   "moi": "KY_TU_MOI_TRANG_RONG = 2500\n",
    "test": "tests/test_k14_do_dai_de_cuong_20261213.py"
   },
   {
    "ma": "K14DD-THAN-GOM-PHU-LUC",
    "chot": "[K14] thân đề cương không tính tài liệu tham khảo và phụ lục",
    "tep": "tools/kiem_de_cuong_nop_hoi_dong.py",
-   "cu": "            ky_tu = _so_ky_tu(dong[i_dvd - 1:i_tl - 1])\n",
-   "moi": "            ky_tu = _so_ky_tu(dong[i_dvd - 1:])\n",
+   "cu": "            than = dn[a:b] if a is not None and b is not None else dong[i_dvd - 1:i_tl - 1]\n",
+   "moi": "            than = dn[a:] if a is not None and b is not None else dong[i_dvd - 1:i_tl - 1]\n",
    "test": "tests/test_k14_do_dai_de_cuong_20261213.py"
   },
   {

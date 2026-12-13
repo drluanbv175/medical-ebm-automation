@@ -3683,8 +3683,12 @@ def xuat_word(out_dir: Path, study: str, van: str, n: Optional[Nguon] = None) ->
     # lại tay không bìa máy để tránh).
     # 21/11/2026: văn bản theo khuôn hướng dẫn chung BVQY175 (có «# CHƯƠNG 1.») ⇒ chế độ khuôn của md2docx (14pt, giãn
     # 1,5, lề 3,5/2/3/3 cm, bìa không số trang, phần đầu số La Mã, từ Đặt vấn đề số Ả rập, mục lục tự động)
+    # 13/12/2026: bản Word NỘP dàn trang thân ≤ trần số trang (dời nguyên văn chi tiết sang phụ lục) — một đường xuất
+    # duy nhất ở `khuon_de_cuong_bvqy175.xuat_word`; bản .md giữ đầy đủ.
     if re.search(r"^# CHƯƠNG 1\.", van, re.M):
-        md2docx_vn.markdown_to_docx(van, docx_p, khuon_bvqy175=True)
+        import khuon_de_cuong_bvqy175 as KDC  # noqa: PLC0415
+
+        KDC.xuat_word(van, docx_p)
         return str(docx_p)
     dau = "\n".join(van.lstrip().splitlines()[:14]).upper()
     if "ĐỀ CƯƠNG NGHIÊN CỨU" in dau or "BỘ QUỐC PHÒNG" in dau or "BỘ Y TẾ" in dau:

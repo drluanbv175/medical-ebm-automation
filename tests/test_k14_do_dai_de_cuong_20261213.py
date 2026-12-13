@@ -21,8 +21,10 @@ RONG = K.KY_TU_MOI_TRANG_RONG
 CHAT = K.KY_TU_MOI_TRANG_CHAT
 
 
-def _dong(so_muc_tieu: int = 2, dvd: int = 2000, chuong: int = 20000, phu_luc: int = 0) -> list[str]:
-    """Đề cương khuôn tối giản: mỗi phần là một dòng chữ «x» dài đúng số ký tự yêu cầu."""
+def _dong(so_muc_tieu: int = 2, dvd: int = 2000, chuong: int = 16000, phu_luc: int = 0) -> list[str]:
+    """Đề cương khuôn tối giản: mỗi phần là một dòng chữ «x» dài đúng số ký tự yêu cầu. Mặc định ĐẠT cả trần lẫn sàn
+    theo hiệu chuẩn Word thật 13/12/2026 (thân 50.000 ký tự ≈ 31 trang rộng tay; cả quyển ≈ 26 trang chặt) — mặc định
+    cũ 3 × 20.000 chỉ «đạt» theo hằng 2.500 ký tự/trang đã đo là sai."""
     d = ["**BỆNH VIỆN QUÂN Y 175**", "", "# ĐẶT VẤN ĐỀ", "x" * dvd, "", "## MỤC TIÊU NGHIÊN CỨU", ""]
     d += [f"{i}. ***Mục tiêu {i}***" for i in range(1, so_muc_tieu + 1)]
     d += ["", "# CHƯƠNG 1. TỔNG QUAN TÀI LIỆU", "x" * chuong,
@@ -85,7 +87,7 @@ def test_than_de_cuong_dung_tran_35_trang_khong_loi_vuot_mot_ky_tu_thi_loi():
     assert _loi(dung_tran) == []
     vuot = _dem_tang(_dong(), 35 * RONG + 1)
     loi = _loi(vuot)
-    assert len(loi) == 1 and "thân đề cương" in loi[0] and "tối đa 30–35 trang" in loi[0]
+    assert len(loi) == 1 and "thân bản Word nộp" in loi[0] and "tối đa 30–35 trang" in loi[0]
 
 
 def test_than_khong_tinh_tai_lieu_tham_khao_va_phu_luc():
@@ -120,7 +122,7 @@ def test_hang_so_theo_huong_dan():
     assert hang_so == (2, 25, 35, 2)
     # Times New Roman 14, giãn 1,5, lề 3,5/2/3/3 cm ≈ 1.900–2.000 ký tự văn xuôi/trang: sàn đo bằng hằng số chặt,
     # trần bằng hằng số rộng tay — chỉ báo khi chắc chắn; đổi hằng số là đổi phép đo, phải sửa test có chủ đích.
-    assert (CHAT, RONG) == (1900, 2500)
+    assert (CHAT, RONG) == (1900, 1600)  # 13/12/2026 hiệu chuẩn trên Word thật (test_dan_trang_ban_nop_20261213)
 
 
 def test_kiem_goi_luat_do_dai_tren_dong_thi_hanh():
@@ -151,7 +153,7 @@ def test_cho_qua_dung_bam_chi_mien_luat_muc_tieu():
     md = _md(_dong(3, chuong=40000))
     loi = K.loi_k14_do_dai(md, K.bam_muc_tieu(md))
     assert not any(d.startswith("K14 có ") for d in loi)
-    assert any("thân đề cương" in d for d in loi)  # trần số trang KHÔNG được miễn theo
+    assert any("thân bản Word nộp" in d for d in loi)  # trần số trang KHÔNG được miễn theo
     assert any(d.startswith("K14 có 3 mục tiêu") for d in K.loi_k14_do_dai(md, None))
 
 
