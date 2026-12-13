@@ -4763,19 +4763,19 @@
    "loai": "hang_bang"
   },
   "cau:3.4:2": {
-   "bam": "70fb9d14336ad87a",
+   "bam": "1363c1cfab95bc6b",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 498–716 (Chương 3, 3.1–3.5): Bảng 3.1–3.7 khớp biến Phụ lục A/D và mục tiêu; ĐN1–ĐN9 khớp 2.6.5",
+   "can_cu": "Đối chiếu tiêu đề cột Bảng 3.4 (dòng 622: 'Có kết cục', 'Không có kết cục', 'PR thô (KTC 95%)', p; ô '… ± …'): mọi chữ viết tắt dùng trong bảng (KTC, PR, TB, ĐLC) đều được giải thích; KTPV giải thích cho cách trình bày thay thế nêu ở câu kế tiếp. Đúng quy ước 'chữ viết tắt được giải thích ngay dưới mỗi bảng' ở dòng 504.",
    "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-02T07:30:06",
+   "thoi_diem": "2026-12-13T10:06:55",
    "loai": "cau"
   },
   "cau:3.4:3": {
-   "bam": "7b3730e746d41b9e",
+   "bam": "e59aa03f7f68d7cb",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 498–716 (Chương 3, 3.1–3.5): Bảng 3.1–3.7 khớp biến Phụ lục A/D và mục tiêu; ĐN1–ĐN9 khớp 2.6.5",
+   "can_cu": "Cột 'Có kết cục' khớp tên kết cục MT3 ở tiêu đề Bảng 3.4 (không được xét nghiệm đủ UACR và creatinin). Quy tắc TB ± ĐLC/trung vị [KTPV] khớp dòng 407 thuộc mục 2.6.5 (đề mục dòng 390) và quy ước chung dòng 504; PR thô bằng mô hình một biến cùng loại mô hình chính (Poisson phương sai vững, dòng 362); quy ước p ba chữ số, '< 0,001' khớp dòng 504.",
    "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-02T07:30:06",
+   "thoi_diem": "2026-12-13T10:06:55",
    "loai": "cau"
   },
   "cau:3.4:4": {
@@ -5563,11 +5563,11 @@
    "loai": "cau"
   },
   "cau:3.6.2:4": {
-   "bam": "df5d1c84ae068889",
+   "bam": "994e69f635c748d8",
    "ket_qua": "dat",
-   "can_cu": "Đọc lại sau sửa K21 B7 (02/12): [29] đo đơn kê («prescription of ACEIs or ARBs and SGLT2 inhibitors»)",
+   "can_cu": "[29] Edmonston, toàn văn PMC11208975 (đọc 13/12): quần thể con ĐTĐ típ 2 + bệnh thận mạn có UACR 200–5000 mg/g, 78,0% được kê ACEi/ARB — khớp con số và giới hạn mẫu số nêu trong câu.",
    "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-02T07:30:06",
+   "thoi_diem": "2026-12-13T10:06:55",
    "loai": "cau"
   },
   "cau:3.6.2:5": {
@@ -5603,11 +5603,11 @@
    "loai": "cau"
   },
   "cau:3.6.2:9": {
-   "bam": "24c4737f9862c0f0",
+   "bam": "4b03205c17aac6ed",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 717–796 (3.6–3.7): số liệu bàn luận khớp Chương 1 và nguồn; 39/39 đồng thuận ⇒ cận dưới KTC 95% Wilson ≈ 91% đúng; hạn chế và phạm vi suy rộng nhất quán thiết kế hồi cứu một cơ sở",
+   "can_cu": "Đủ 5 con số đối chiếu toàn văn: [29] Edmonston PMC11208975 — SGLT2i 4,6% ở quần thể con UACR 200–5000 mg/g; [56] Stefanska toàn văn PDF DOI 10.1111/dom.71298, Bảng 3 — 'CKD only 3.8% (1895/49 405)', tức chỉ có chỉ định do bệnh thận mạn, không kèm ĐTĐ típ 2/suy tim; [60] Wallace PMC12409226 (PMID 40667713, DOI 10.1111/dom.16608) — 14,4% người ĐTĐ típ 2 có bệnh thận mạn được kê SGLT2i ≥1 lần 2020–2021, chăm sóc ban đầu Úc; [58] REVEAL-CKD PDF DOI 10.1111/eci.14282 — bệnh thận mạn giai đoạn 3 chưa có mã chẩn đoán, 9 nước, không giới hạn ĐTĐ, SGLT2i dưới 21%; [62] Zahradka PMC13647024 — 42% ở người đủ chỉ định, bệnh viện tuyến cuối Praha. Định danh quốc gia/quần thể trong câu khớp từng nguồn.",
    "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-02T07:30:06",
+   "thoi_diem": "2026-12-13T10:06:55",
    "loai": "cau"
   },
   "cau:3.6.2:10": {
@@ -19313,6 +19313,42 @@
    "can_cu": "Dòng phân cách Markdown «---» cuối mục 1.6, không có nội dung khoa học; trùng đơn vị cau:1.6:6 cũ (cùng băm 390e0f40…), chỉ dời thứ tự.",
    "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
    "thoi_diem": "2026-12-13T09:33:54",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:3.4:2",
+   "bam": "1363c1cfab95bc6b",
+   "ket_qua": "dat",
+   "can_cu": "Đối chiếu tiêu đề cột Bảng 3.4 (dòng 622: 'Có kết cục', 'Không có kết cục', 'PR thô (KTC 95%)', p; ô '… ± …'): mọi chữ viết tắt dùng trong bảng (KTC, PR, TB, ĐLC) đều được giải thích; KTPV giải thích cho cách trình bày thay thế nêu ở câu kế tiếp. Đúng quy ước 'chữ viết tắt được giải thích ngay dưới mỗi bảng' ở dòng 504.",
+   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
+   "thoi_diem": "2026-12-13T10:06:55",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:3.4:3",
+   "bam": "e59aa03f7f68d7cb",
+   "ket_qua": "dat",
+   "can_cu": "Cột 'Có kết cục' khớp tên kết cục MT3 ở tiêu đề Bảng 3.4 (không được xét nghiệm đủ UACR và creatinin). Quy tắc TB ± ĐLC/trung vị [KTPV] khớp dòng 407 thuộc mục 2.6.5 (đề mục dòng 390) và quy ước chung dòng 504; PR thô bằng mô hình một biến cùng loại mô hình chính (Poisson phương sai vững, dòng 362); quy ước p ba chữ số, '< 0,001' khớp dòng 504.",
+   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
+   "thoi_diem": "2026-12-13T10:06:55",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:3.6.2:4",
+   "bam": "994e69f635c748d8",
+   "ket_qua": "dat",
+   "can_cu": "[29] Edmonston, toàn văn PMC11208975 (đọc 13/12): quần thể con ĐTĐ típ 2 + bệnh thận mạn có UACR 200–5000 mg/g, 78,0% được kê ACEi/ARB — khớp con số và giới hạn mẫu số nêu trong câu.",
+   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
+   "thoi_diem": "2026-12-13T10:06:55",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:3.6.2:9",
+   "bam": "4b03205c17aac6ed",
+   "ket_qua": "dat",
+   "can_cu": "Đủ 5 con số đối chiếu toàn văn: [29] Edmonston PMC11208975 — SGLT2i 4,6% ở quần thể con UACR 200–5000 mg/g; [56] Stefanska toàn văn PDF DOI 10.1111/dom.71298, Bảng 3 — 'CKD only 3.8% (1895/49 405)', tức chỉ có chỉ định do bệnh thận mạn, không kèm ĐTĐ típ 2/suy tim; [60] Wallace PMC12409226 (PMID 40667713, DOI 10.1111/dom.16608) — 14,4% người ĐTĐ típ 2 có bệnh thận mạn được kê SGLT2i ≥1 lần 2020–2021, chăm sóc ban đầu Úc; [58] REVEAL-CKD PDF DOI 10.1111/eci.14282 — bệnh thận mạn giai đoạn 3 chưa có mã chẩn đoán, 9 nước, không giới hạn ĐTĐ, SGLT2i dưới 21%; [62] Zahradka PMC13647024 — 42% ở người đủ chỉ định, bệnh viện tuyến cuối Praha. Định danh quốc gia/quần thể trong câu khớp từng nguồn.",
+   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
+   "thoi_diem": "2026-12-13T10:06:55",
    "loai": "cau"
   }
  ]
