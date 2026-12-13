@@ -50,6 +50,15 @@ _KQ_DAT = {"status": "PASS", "evidence": "giả lập: G6_analysis_summary.json 
 # Fixture
 # ════════════════════════════════════════════════════════════════════════════
 
+_KHAI_BAO = (
+    '**Xung đột lợi ích:** Các tác giả không có xung đột lợi ích.\n'
+    '**Tài trợ:** Không nhận tài trợ.\n'
+    '**Công cụ AI:** Có dùng công cụ AI hỗ trợ soạn khung; tác giả chịu trách nhiệm toàn bộ nội dung.\n'
+    '**Đóng góp tác giả:** Tác giả A: ý tưởng, phân tích, viết bản thảo.\n'
+    '**Tính có sẵn dữ liệu:** Dữ liệu đã khử định danh chia sẻ theo yêu cầu hợp lý.\n'
+)
+
+
 def _manuscript(*, with_results: bool = False, extra: str = "") -> str:
     """Bản thảo A8 tối thiểu — đủ mục IMRAD mà g7_quality_gate yêu cầu."""
     results_block = (
@@ -75,6 +84,8 @@ def _manuscript(*, with_results: bool = False, extra: str = "") -> str:
         "## III. KẾT QUẢ\n" + results_block + "\n"
         "## IV. BÀN LUẬN\nBàn luận.\n\n"
         "## V. KẾT LUẬN\nKết luận.\n\n"
+        # 13/12/2026: G7-HUMAN-02 đòi năm khai báo ICMJE NGAY TRONG bản thảo — bản thảo «đủ điều kiện» phải có mục này.
+        "## KHAI BÁO\n" + _KHAI_BAO + "\n"
         "## TÀI LIỆU THAM KHẢO\n1. Nguyen A. PMID: 30000001\n"
         + extra
         + "\nCần bác sĩ kiểm chứng.\n"

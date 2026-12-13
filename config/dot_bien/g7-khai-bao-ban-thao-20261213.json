@@ -1,0 +1,77 @@
+{
+ "ghi_chu": "G7-HUMAN-02 mở rộng 13/12/2026 — năm khai báo ICMJE phải có ngay trong mục «KHAI BÁO» của văn bản bản thảo (hở trục đạo đức G7 do rà soát độc lập ghi). Mỗi đột biến phải bị test bắt.",
+ "dot_bien": [
+  {
+   "ma": "G7KB-NOI-H02",
+   "chot": "[G7-HUMAN-02] cổng gọi luật khai báo trong văn bản bản thảo",
+   "tep": "tools/g7_quality_gate.py",
+   "cu": "    missing_decl += khai_bao_trong_ban_thao(text)\n",
+   "moi": "    pass\n",
+   "test": "tests/test_g7_khai_bao_ban_thao_20261213.py"
+  },
+  {
+   "ma": "G7KB-KHONG-MUC",
+   "chot": "[G7-HUMAN-02] bản thảo không có mục KHAI BÁO ⇒ thiếu",
+   "tep": "tools/g7_quality_gate.py",
+   "cu": "        return [\"bản thảo không có mục «KHAI BÁO»\"]\n",
+   "moi": "        return []\n",
+   "test": "tests/test_g7_khai_bao_ban_thao_20261213.py"
+  },
+  {
+   "ma": "G7KB-HET-MUC",
+   "chot": "[G7-HUMAN-02] mục KHAI BÁO dừng ở tiêu đề kế tiếp",
+   "tep": "tools/g7_quality_gate.py",
+   "cu": "    muc = sau[:het.start()] if het else sau\n",
+   "moi": "    muc = sau\n",
+   "test": "tests/test_g7_khai_bao_ban_thao_20261213.py"
+  },
+  {
+   "ma": "G7KB-THIEU-NHAN",
+   "chot": "[G7-HUMAN-02] thiếu một nhãn khai báo ⇒ báo thiếu",
+   "tep": "tools/g7_quality_gate.py",
+   "cu": "            thieu.append(f\"bản thảo thiếu khai báo «{ten}»\")\n",
+   "moi": "            pass\n",
+   "test": "tests/test_g7_khai_bao_ban_thao_20261213.py"
+  },
+  {
+   "ma": "G7KB-O-CHO",
+   "chot": "[G7-HUMAN-02] nhãn còn ô chờ ⇒ báo",
+   "tep": "tools/g7_quality_gate.py",
+   "cu": "        elif not PC.co_noi_dung_that(noi.strip(\" \\t\\n:*\")):\n",
+   "moi": "        elif False:\n",
+   "test": "tests/test_g7_khai_bao_ban_thao_20261213.py"
+  },
+  {
+   "ma": "G7KB-LAN-NHAN",
+   "chot": "[G7-HUMAN-02] nội dung một nhãn không lấn sang nhãn sau",
+   "tep": "tools/g7_quality_gate.py",
+   "cu": "    khoi = [(nhan[i].group(1).lower(), muc[nhan[i].end():nhan[i + 1].start() if i + 1 < len(nhan) else len(muc)])\n",
+   "moi": "    khoi = [(nhan[i].group(1).lower(), muc[nhan[i].end():len(muc)])\n",
+   "test": "tests/test_g7_khai_bao_ban_thao_20261213.py"
+  },
+  {
+   "ma": "G7KB-MAU-AI",
+   "chot": "[G7-HUMAN-02] nhãn tiếng Anh về AI được nhận",
+   "tep": "tools/g7_quality_gate.py",
+   "cu": "    (\"Công cụ AI\", r\"công cụ ai|trí tuệ nhân tạo|\\bai\\b|artificial intelligence\"),\n",
+   "moi": "    (\"Công cụ AI\", r\"công cụ ai|trí tuệ nhân tạo\"),\n",
+   "test": "tests/test_g7_khai_bao_ban_thao_20261213.py"
+  },
+  {
+   "ma": "G7KB-MAU-COI",
+   "chot": "[G7-HUMAN-02] nhãn tiếng Anh về xung đột lợi ích được nhận",
+   "tep": "tools/g7_quality_gate.py",
+   "cu": "    (\"Xung đột lợi ích\", r\"xung đột lợi ích|conflicts? of interest|competing interests?\"),\n",
+   "moi": "    (\"Xung đột lợi ích\", r\"xung đột lợi ích\"),\n",
+   "test": "tests/test_g7_khai_bao_ban_thao_20261213.py"
+  },
+  {
+   "ma": "G7KB-MAU-CREDIT",
+   "chot": "[G7-HUMAN-02] nhãn tiếng Anh về đóng góp tác giả được nhận",
+   "tep": "tools/g7_quality_gate.py",
+   "cu": "    (\"Đóng góp tác giả\", r\"đóng góp (?:của )?tác giả|author contributions?|credit\"),\n",
+   "moi": "    (\"Đóng góp tác giả\", r\"đóng góp (?:của )?tác giả\"),\n",
+   "test": "tests/test_g7_khai_bao_ban_thao_20261213.py"
+  }
+ ]
+}

@@ -46,6 +46,15 @@ def _td(**muc) -> dict:
     return {g: {"status": muc.get(g, "PASS"), "evidence": f"{g}={muc.get(g, 'PASS')}"} for g in _CONG}
 
 
+_KHAI_BAO = (
+    '**Xung đột lợi ích:** Các tác giả không có xung đột lợi ích.\n'
+    '**Tài trợ:** Không nhận tài trợ.\n'
+    '**Công cụ AI:** Có dùng công cụ AI hỗ trợ soạn khung; tác giả chịu trách nhiệm toàn bộ nội dung.\n'
+    '**Đóng góp tác giả:** Tác giả A: ý tưởng, phân tích, viết bản thảo.\n'
+    '**Tính có sẵn dữ liệu:** Dữ liệu đã khử định danh chia sẻ theo yêu cầu hợp lý.\n'
+)
+
+
 def _ban_thao(*, ket_qua: str = "Trong 320 người tham gia, tỷ lệ tái nhập viện 30 ngày là 12,4% so với 18,9%.",
               them_pp: str = "", them_kl: str = "", bo: str = "") -> str:
     """Bản thảo tối thiểu đủ IMRAD, không ô trống, không khẳng định trần; `bo` = tiêu đề mục cần bỏ."""
@@ -56,6 +65,8 @@ def _ban_thao(*, ket_qua: str = "Trong 320 người tham gia, tỷ lệ tái nh�
         ("## III. KẾT QUẢ", ket_qua),
         ("## IV. BÀN LUẬN", "Bàn luận."),
         ("## V. KẾT LUẬN", f"Tỷ lệ {_KQ} thấp hơn ở nhóm can thiệp." + them_kl),
+        # 13/12/2026: G7-HUMAN-02 đòi năm khai báo ICMJE NGAY TRONG bản thảo.
+        ("## KHAI BÁO", _KHAI_BAO.rstrip("\n")),
         ("## TÀI LIỆU THAM KHẢO", "1. Nguyen A. PMID: 30000001"),
     ]
     return "# BẢN THẢO\n\n" + "\n\n".join(f"{t}\n{n}" for t, n in muc if t != bo) + "\n"
