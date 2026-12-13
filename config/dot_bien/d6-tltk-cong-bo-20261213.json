@@ -1,0 +1,29 @@
+{
+ "ghi_chu": "13/12/2026 — D6 (quan_tri_du_lieu) không sàng PII trên bản sao tài liệu tham khảo đã công bố (toan_van_tltk/, toan_van_trong_nuoc/): OCR bảng cỡ mẫu sách WHO trong TLTK-34 của C1a từng bị báo «số căn cước» (Research Governor 13/12). Chỉ bỏ ĐÚNG hai thư mục; hồ sơ đề tài khác vẫn quét.",
+ "dot_bien": [
+  {
+   "ma": "D6-BO-TLTK",
+   "chot": "[D6 13/12] bỏ «toan_van_tltk» khỏi danh sách không quét ⇒ OCR tài liệu tham khảo bị sàng PII ⇒ đỏ",
+   "tep": "tools/quan_tri_du_lieu.py",
+   "cu": "                  \"toan_van_tltk\",\n",
+   "moi": "                  \"toan_van_tltk_khong_khop\",\n",
+   "test": "tests/test_quan_tri_du_lieu_20261201.py"
+  },
+  {
+   "ma": "D6-BO-TRONG-NUOC",
+   "chot": "[D6 13/12] bỏ «toan_van_trong_nuoc» khỏi danh sách không quét ⇒ đỏ",
+   "tep": "tools/quan_tri_du_lieu.py",
+   "cu": "                  \"toan_van_trong_nuoc\")\n",
+   "moi": "                  \"toan_van_trong_nuoc_khong_khop\")\n",
+   "test": "tests/test_quan_tri_du_lieu_20261201.py"
+  },
+  {
+   "ma": "D6-BO-QUA-RONG",
+   "chot": "[D6 13/12] bỏ qua cả thư mục hồ sơ «qms» (bỏ quá rộng) ⇒ hồ sơ đề tài có mẫu PII thành DAT ⇒ đỏ",
+   "tep": "tools/quan_tri_du_lieu.py",
+   "cu": "                  \"toan_van_tltk\",\n",
+   "moi": "                  \"toan_van_tltk\", \"qms\",\n",
+   "test": "tests/test_quan_tri_du_lieu_20261201.py"
+  }
+ ]
+}
