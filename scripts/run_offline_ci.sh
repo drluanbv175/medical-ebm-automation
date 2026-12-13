@@ -29,6 +29,11 @@ unset MRAQ_ENABLE_EHOSPITAL_SYNTHETIC_TEST || true
 PY="${PYTHON:-python3}"
 RESULTS_DIR="${RESULTS_DIR:-results}"
 mkdir -p "$RESULTS_DIR"
+# 13/12/2026 — chia mảnh: tests/conftest.py ghi "$RESULTS_DIR/chia_manh_ci.json" khi EBM_CI_SHARD="k/N" được đặt.
+export RESULTS_DIR
+if [[ -n "${EBM_CI_SHARD:-}" ]]; then
+  echo "== Chia mảnh CI: mảnh ${EBM_CI_SHARD} (mỗi tệp test đúng một mảnh; ci-ok kiểm hợp các mảnh) =="
+fi
 
 echo "== Step 1/4: verify manifest + registry (A5) =="
 "$PY" scripts/verify_manifest_registry.py | tee "$RESULTS_DIR/manifest_registry_verify.txt"

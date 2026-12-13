@@ -1,0 +1,93 @@
+{
+  "ghi_chu": "13/12/2026 — chia làn windows của offline-ci thành 3 mảnh (bác sĩ: «Đồng ý chia làn Windows CI thành 3 mảnh chạy song song»). Chốt: mỗi tệp test đúng một mảnh (chia · lọc · ci-ok kiem), ma trận đủ 1/N…N/N, ubuntu đủ bộ, artifact riêng, biến không lọt xuống pytest con.",
+  "dot_bien": [
+    {
+      "ma": "CHIA-MANH-SOT-TEP",
+      "chot": "[chia mảnh CI] chia() phải gán MỌI tệp test vào một mảnh (sót ⇒ bớt test lặng lẽ)",
+      "tep": "tools/chia_manh_ci.py",
+      "cu": "        tai[i] += tl.get(t, mac_dinh)\n        ra[t] = i + 1\n",
+      "moi": "        tai[i] += tl.get(t, mac_dinh)\n        if t != ds[-1]:\n            ra[t] = i + 1\n",
+      "test": "tests/test_chia_manh_ci_20261213.py"
+    },
+    {
+      "ma": "CHIA-MANH-LOC-SAI",
+      "chot": "[chia mảnh CI] loc_items giữ đúng test của mảnh k",
+      "tep": "tools/chia_manh_ci.py",
+      "cu": "    giu = [it for it in items if phan[tep_cua_item(it, goc)] == k]\n",
+      "moi": "    giu = [it for it in items if phan[tep_cua_item(it, goc)] != k]\n",
+      "test": "tests/test_chia_manh_ci_20261213.py"
+    },
+    {
+      "ma": "CHIA-MANH-KIEM-SOT",
+      "chot": "[chia mảnh CI] ci-ok bắt tệp test không mảnh nào chạy",
+      "tep": "tools/chia_manh_ci.py",
+      "cu": "    if sot:\n",
+      "moi": "    if False:\n",
+      "test": "tests/test_chia_manh_ci_20261213.py"
+    },
+    {
+      "ma": "CHIA-MANH-KIEM-TRUNG",
+      "chot": "[chia mảnh CI] ci-ok bắt tệp chạy ở nhiều mảnh",
+      "tep": "tools/chia_manh_ci.py",
+      "cu": "    if hai_lan:\n",
+      "moi": "    if False:\n",
+      "test": "tests/test_chia_manh_ci_20261213.py"
+    },
+    {
+      "ma": "CHIA-MANH-KIEM-THIEU-MANH",
+      "chot": "[chia mảnh CI] ci-ok bắt mảnh bị bỏ khỏi ma trận",
+      "tep": "tools/chia_manh_ci.py",
+      "cu": "    if thieu:\n",
+      "moi": "    if False:\n",
+      "test": "tests/test_chia_manh_ci_20261213.py"
+    },
+    {
+      "ma": "CHIA-MANH-LOT-BIEN-CON",
+      "chot": "[chia mảnh CI] biến EBM_CI_SHARD không lọt xuống pytest con (con chạy một phần, ghi đè kết quả mảnh)",
+      "tep": "tests/conftest.py",
+      "cu": "    _CHIA_MANH_CI[\"chuoi\"] = os.environ.pop(\"EBM_CI_SHARD\", \"\")\n",
+      "moi": "    _CHIA_MANH_CI[\"chuoi\"] = os.environ.get(\"EBM_CI_SHARD\", \"\")\n",
+      "test": "tests/test_chia_manh_ci_20261213.py"
+    },
+    {
+      "ma": "CHIA-MANH-MA-TRAN-BO-3",
+      "chot": "[chia mảnh CI] ma trận phải có đủ mảnh windows 1/N…N/N",
+      "tep": ".github/workflows/offline-ci.yml",
+      "cu": "          - os: windows-latest\n            python_cmd: python\n            artifact: offline-ci-results-windows-3\n            timeout_minutes: 150\n            manh: \"3/3\"\n",
+      "moi": "          # (đột biến: bỏ mảnh windows 3/3 khỏi ma trận)\n",
+      "test": "tests/test_offline_ci_workflow_20261002.py"
+    },
+    {
+      "ma": "CHIA-MANH-UBUNTU-BI-CHIA",
+      "chot": "[chia mảnh CI] ubuntu chạy đủ bộ, không chia",
+      "tep": ".github/workflows/offline-ci.yml",
+      "cu": "            manh: \"\"\n",
+      "moi": "            manh: \"1/2\"\n",
+      "test": "tests/test_offline_ci_workflow_20261002.py"
+    },
+    {
+      "ma": "CHIA-MANH-ARTIFACT-TRUNG",
+      "chot": "[chia mảnh CI] artifact mỗi mảnh một tên (trùng ⇒ ghi đè kết quả mảnh)",
+      "tep": ".github/workflows/offline-ci.yml",
+      "cu": "            artifact: offline-ci-results-windows-2\n",
+      "moi": "            artifact: offline-ci-results-windows-1\n",
+      "test": "tests/test_offline_ci_workflow_20261002.py"
+    },
+    {
+      "ma": "CHIA-MANH-ENV-MAT",
+      "chot": "[chia mảnh CI] mảnh của ma trận phải tới được pytest qua EBM_CI_SHARD",
+      "tep": ".github/workflows/offline-ci.yml",
+      "cu": "      EBM_CI_SHARD: ${{ matrix.manh }}\n",
+      "moi": "      # (đột biến: mảnh của ma trận không tới pytest)\n",
+      "test": "tests/test_offline_ci_workflow_20261002.py"
+    },
+    {
+      "ma": "CHIA-MANH-CI-OK-BO-KIEM",
+      "chot": "[chia mảnh CI] ci-ok phải chạy kiểm «mỗi tệp đúng một mảnh»",
+      "tep": ".github/workflows/offline-ci.yml",
+      "cu": "        run: python3 tools/chia_manh_ci.py kiem ket-qua-manh\n",
+      "moi": "        run: echo bo-qua-kiem-manh\n",
+      "test": "tests/test_offline_ci_workflow_20261002.py"
+    }
+  ]
+}

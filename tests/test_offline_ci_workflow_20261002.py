@@ -36,27 +36,47 @@ def test_huy_luot_cu_cua_pr_nhung_khong_huy_nhanh_mac_dinh():
 
 
 def test_ten_job_ngan_va_on_dinh():
-    ten = "name: offline-hermetic-tests (${{ matrix.os }})"
-    assert ten in _doc(), "tên job lộ khoá phụ của ma trận (python_cmd, artifact)"
+    ten = "name: offline-hermetic-tests (${{ matrix.os }}${{ matrix.manh && format(' {0}', matrix.manh) || '' }})"
+    assert ten in _doc(), "tên job lộ khoá phụ của ma trận (python_cmd, artifact) hoặc mảnh trùng tên nhau"
+
+
+def _cac_muc_ma_tran() -> list:
+    """Mỗi mục `include` của ma trận: dict khoá → giá trị (chuỗi thô, bỏ nháy kép)."""
+    d = _doc()
+    job = d[d.index("\n  offline-hermetic-tests:\n"):d.index("\n  ci-ok:\n")]
+    khoi = job[job.index("        include:\n"):job.index("\n    runs-on:")]
+    ra = []
+    for k in re.split(r"(?m)^          - ", khoi)[1:]:
+        muc = {}
+        for m in re.finditer(r"(?m)^(?:          |            )?(\w+): (.*)$", k):
+            muc[m.group(1)] = m.group(2).strip().strip('"')
+        ra.append(muc)
+    return ra
 
 
 def test_mot_ma_tran_hai_nen_khong_con_hai_job_sao_chep():
     d = _doc()
     assert "offline-hermetic-tests-windows:" not in d, "quay lại job windows sao chép"
     assert re.findall(r"(?m)^  (offline-hermetic-tests|ci-ok):$", d) == ["offline-hermetic-tests", "ci-ok"]
-    assert re.findall(r"(?m)^          - os: ([\w.-]+)$", d) == ["ubuntu-latest", "windows-latest"]
+    cac_os = re.findall(r"(?m)^          - os: ([\w.-]+)$", d)
+    assert cac_os[0] == "ubuntu-latest" and cac_os.count("ubuntu-latest") == 1, cac_os
+    assert set(cac_os) == {"ubuntu-latest", "windows-latest"}, "ma trận chỉ gồm ubuntu + các mảnh windows"
 
 
 def test_windows_van_chay_du_bo_test_voi_python_va_utf8():
     d = _doc()
     assert "python_cmd: python\n" in d and "python_cmd: python3\n" in d
     assert 'PYTHONUTF8: "1"' in d and "PYTHON: ${{ matrix.python_cmd }}" in d
-    assert d.count("bash scripts/run_offline_ci.sh") == 1, "windows phải chạy CÙNG run_offline_ci.sh (không bộ con)"
+    assert d.count("bash scripts/run_offline_ci.sh") == 1, \
+        "windows phải chạy CÙNG run_offline_ci.sh (bộ con chỉ qua chia mảnh có kiểm hợp, không qua lệnh riêng)"
 
 
 def test_artifact_moi_nen_van_co_ten_rieng():
     d = _doc()
-    assert "artifact: offline-ci-results\n" in d and "artifact: offline-ci-results-windows\n" in d
+    ten = [m.get("artifact") for m in _cac_muc_ma_tran()]
+    assert ten[0] == "offline-ci-results" and len(set(ten)) == len(ten), f"artifact trùng tên ⇒ mảnh ghi đè nhau: {ten}"
+    assert all(t.startswith("offline-ci-results-windows-") for t in ten[1:]), \
+        "artifact mảnh windows phải khớp mẫu ci-ok tải về (offline-ci-results-windows-*)"
     assert "name: ${{ matrix.artifact }}" in d
 
 
@@ -78,14 +98,18 @@ def test_tran_rieng_tung_nen_moi_nen_deu_co_va_co_gioi_han():
     khoi = job[job.index("        include:\n"):job.index("\n    runs-on:")]
     nen = re.split(r"(?m)^          - os: ", khoi)[1:]
     assert len(nen) >= 2, "ma trận phải có cả ubuntu lẫn windows"
-    tran = {}
+    tran = []  # (nền, mảnh, trần) — MỌI mục ma trận (13/12: windows chia mảnh ⇒ nhiều mục cùng nền)
     for k in nen:
         ten = k.split("\n", 1)[0].strip()
+        manh = re.search(r'(?m)^            manh: "?([^"\n]*)"?$', k)
         m = re.search(r"(?m)^            timeout_minutes: (\d+)$", k)
-        assert m, f"nền {ten} thiếu timeout_minutes ⇒ GitHub ngầm dùng 360 phút"
-        tran[ten] = int(m.group(1))
-        assert 0 < tran[ten] <= 180, f"trần {ten} = {tran[ten]} phút ngoài (0, 180]"
-    assert tran["windows-latest"] > tran["ubuntu-latest"], "windows chậm hơn ubuntu (đo 08–09/12) ⇒ trần phải cao hơn"
+        assert m, f"nền {ten} {manh.group(1) if manh else ''} thiếu timeout_minutes ⇒ GitHub ngầm dùng 360 phút"
+        tran.append((ten, manh.group(1) if manh else "", int(m.group(1))))
+        assert 0 < tran[-1][2] <= 180, f"trần {ten} {tran[-1][1]} = {tran[-1][2]} phút ngoài (0, 180]"
+    ubuntu = [t for n, _m, t in tran if n == "ubuntu-latest"]
+    for n, mm, t in tran:
+        if n == "windows-latest":
+            assert t > max(ubuntu), f"windows {mm} trần {t} ≤ ubuntu — máy windows chậm hơn (đo 08–09/12)"
 
 
 def test_job_tong_ket_ci_ok_dong_vai_required_check_on_dinh():
@@ -106,3 +130,28 @@ def test_cac_chot_cu_van_con_du_va_cam_api_key():
 def test_hanh_dong_van_ghim_sha():
     for u in re.findall(r"(?m)^\s+(?:- )?uses:\s*(\S+)", _doc()):
         assert re.search(r"@[0-9a-f]{40}$", u), f"hành động không ghim SHA: {u}"
+
+
+# ── Chia làn windows thành mảnh — 13/12/2026 (bác sĩ: «Đồng ý chia làn Windows CI thành 3 mảnh chạy song song») ──
+def test_windows_chia_du_manh_1_toi_n_ubuntu_chay_du_bo():
+    """Mảnh windows phải là đúng 1/N…N/N (N ≥ 2, mỗi mảnh một lần) — bỏ sót một mục ma trận ⇒ một phần bộ test không
+    chạy trên windows. Ubuntu không chia (chạy đủ bộ trên một máy)."""
+    muc = _cac_muc_ma_tran()
+    assert [m.get("manh") for m in muc if m.get("os") == "ubuntu-latest"] == [""], "ubuntu phải chạy đủ bộ, không chia"
+    manh = sorted(m.get("manh") or "" for m in muc if m.get("os") == "windows-latest")
+    n = len(manh)
+    assert n >= 2, "làn windows phải chia ít nhất 2 mảnh"
+    assert manh == sorted(f"{k}/{n}" for k in range(1, n + 1)), f"mảnh windows không đủ 1/{n}…{n}/{n}: {manh}"
+
+
+def test_bien_chia_manh_noi_tu_ma_tran_vao_moi_truong():
+    assert "      EBM_CI_SHARD: ${{ matrix.manh }}\n" in _doc(), "ma trận khai mảnh nhưng pytest không nhận được"
+
+
+def test_ci_ok_tai_ket_qua_moi_manh_va_kiem_hop():
+    d = _doc()
+    ci = d[d.index("\n  ci-ok:\n"):]
+    assert "pattern: offline-ci-results-windows-*" in ci and "path: ket-qua-manh" in ci
+    assert "run: python3 tools/chia_manh_ci.py kiem ket-qua-manh" in ci, "ci-ok không kiểm «mỗi tệp đúng một mảnh»"
+    assert ci.index("needs.offline-hermetic-tests.result") < ci.index("tools/chia_manh_ci.py kiem"), \
+        "kiểm kết quả lane trước, rồi mới kiểm hợp các mảnh"
