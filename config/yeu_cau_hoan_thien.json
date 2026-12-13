@@ -1,6 +1,6 @@
 {
  "schema": "ebm.yeu_cau_hoan_thien/1",
- "cap_nhat": "2026-12-12",
+ "cap_nhat": "2026-12-13",
  "mo_ta": "SỔ YÊU CẦU HOÀN THIỆN CỦA BÁC SĨ — mỗi yêu cầu bác sĩ từng giao cho hệ nghiên cứu, kèm lời nguyên văn và PHÉP ĐO máy. Trạng thái do tools/yeu_cau_hoan_thien.py TÍNH, không ai ghi tay «đạt». Governor đọc như một lớp hệ thống ⇒ hòm việc hiện mọi mục chưa đạt ở mọi phiên. Thêm/sửa phép đo: sửa sổ + test; KHÔNG nới phép đo để xanh (§0.11). Lời duyệt (khoá duyet.da_duyet / duyet.quyet_dinh) chỉ ghi từ lời bác sĩ nói trong chat, nguyên văn. Cần bác sĩ kiểm chứng.",
  "nguon": {
   "ngay": "2026-12-07",
@@ -690,6 +690,131 @@
    ],
    "lenh": "python3 tools/khoa_de_tai.py --study <mã> · python3 tools/khoa_he_thong.py nam-truc-rieng --json · python3 tools/kiem_dot_bien_dinh_ky.py --chi KHOA-PT-BO-DIEU-KIEN,CO-V7-EP-KIEU-LONG,PE-XAC-NHAN-LONG,KH-CO-RUI-RO-BO-PHEP-DO,KH-VUNG-APP-CORE,P7-CO-BO-HIGH-RISK,P7-CO-MAC-DINH-LONG",
    "gioi_han": "11/12/2026: (1) [đính chính 13/12/2026] khoá hệ thống v1 ĐÃ GHI lúc 2026-12-13T10:20:45Z trên commit fbc2e5ae (config/khoa_he_thong.json); mọi tệp vùng khoá đổi sau đó phải có mục kiểm soát thay đổi (`khoa_he_thong.py kiem-thay-doi`); khoá chứng minh PHIÊN BẢN đạt bộ tiêu chí đã biết lúc khoá, KHÔNG chứng minh «không còn hở» — hở từ rà soát độc lập ở YC-24; (2) biên bản khoá cổng/khoá đề tài nằm ở qms/ (gitignored) trên máy bác sĩ; (3) sửa ĐỒNG THỜI bộ dữ liệu khoá + manifest + mọi tóm tắt G6 cho khớp nhau chỉ làm biên bản khoá đề tài LỖI THỜI (hiện ra, không đỏ) — chống triệt để cần vết kiểm toán cho chính thao tác khoá dữ liệu; (4) cờ v7_research_official_analysis chưa nối vào đường phân tích nghiên cứu (đường này dựa chốt data lock của gate_contract) — rà 11/12/2026: chay_sap_g6/run_stats_analysis đã từ chối khi dữ liệu chưa khoá G5, đặc tả SAP chưa duyệt hoặc sổ cái G4 không khớp; nối cờ đang mặc định tắt vào đây sẽ chặn mọi phân tích chính thức đang chạy, nên giữ nguyên chờ bác sĩ quyết định. (5) P7 của verify_personal_production_hardening từng dò cờ bằng regex và chỉ xét 5 cờ; từ 11/12/2026 đo giá trị thật trên hợp 5 cờ + HIGH_RISK_FEATURE_FLAGS."
+  },
+  {
+   "ma": "YC-24",
+   "ten": "Rà soát độc lập 13/12/2026 (phiên đám mây): 8 hở của 11 cổng + vòng khoá chết CAPA — mỗi bản vá có phép đo máy, gỡ bản vá ⇒ đỏ lại",
+   "loi_bac_si": "Gửi sang Mac",
+   "loi_bac_si_bo_sung": "Hãy vá tất cả vấn đề và hoàn thiện hệ thống một cách trung thực thẳng thắn để không còn vấn đề nào hở nữa vì đã báo là không còn hở gì và đã khoá các cổng",
+   "phep_do": [
+    {
+     "loai": "ham_ast",
+     "tep": "tools/rut_bai_sau_phat_hanh.py",
+     "ham": [
+      "kiem",
+      "g10_da_khoa_that"
+     ]
+    },
+    {
+     "loai": "ham_ast",
+     "tep": "tools/governor_nghien_cuu.py",
+     "ham": [
+      "_do_rut_bai_sau_phat_hanh"
+     ]
+    },
+    {
+     "loai": "json_duong",
+     "tep": "config/nam_truc_khoa.json",
+     "duong": "bo_sung.G2.khoa_hoc"
+    },
+    {
+     "loai": "json_duong",
+     "tep": "config/nam_truc_khoa.json",
+     "duong": "bo_sung.G4.chat_luong"
+    },
+    {
+     "loai": "ham_ast",
+     "tep": "tools/dung_goi_ky.py",
+     "ham": [
+      "rui_ro_truoc_khoa_g3",
+      "g6_chay_duoc_sap"
+     ]
+    },
+    {
+     "loai": "ham_ast",
+     "tep": "tools/capa.py",
+     "ham": [
+      "khau_khac_phuc_con_do",
+      "khau_khac_phuc_sau"
+     ]
+    },
+    {
+     "loai": "ham_ast",
+     "tep": "tools/nguyen_tac_cong.py",
+     "ham": [
+      "_phan_dinh_capa"
+     ]
+    },
+    {
+     "loai": "ham_ast",
+     "tep": "tools/g7_quality_gate.py",
+     "ham": [
+      "khai_bao_trong_ban_thao"
+     ]
+    },
+    {
+     "loai": "ham_ast",
+     "tep": "tools/dung_goi_ky.py",
+     "ham": [
+      "ai_doi_chieu_agent_g0"
+     ]
+    },
+    {
+     "loai": "ton_tai",
+     "tep": [
+      "tests/test_rut_bai_sau_phat_hanh_20261213.py",
+      "tests/test_hoan_thien_cong_ban_do_20261213.py",
+      "config/dot_bien/hoan-thien-cong-ban-do-20261213.json",
+      "tests/test_g7_khai_bao_ban_thao_20261213.py",
+      "config/dot_bien/g7-khai-bao-ban-thao-20261213.json",
+      "tests/test_g0_ai_doi_chieu_goi_ky_20261213.py",
+      "config/dot_bien/g0-ai-doi-chieu-goi-ky-20261213.json"
+     ]
+    }
+   ],
+   "lenh": "python3 tools/yeu_cau_hoan_thien.py kiem · python3 tools/kiem_dot_bien_dinh_ky.py --tai-cho --chi <mã đột biến của từng tệp config/dot_bien/*-20261213.json>",
+   "duyet": {
+    "du_thao": "goc:audit/GOI-QUYET-DINH-GOP-PR-NHAP-RA-SOAT-DOC-LAP_*.md",
+    "tham_quyen": "TQ-12"
+   },
+   "gioi_han": "13/12/2026: hở «G8 ít test» đo lại là SAI (572 hàm test/31 tệp trên 893b4115, 619/33 sau #641); hở «ký theo vai»: khoá công Ed25519 đủ 5/5 vai, khoá riêng ⚪ chưa đo được từ phiên (rào bí mật) — không phải đỏ; REDCap/eCRF thẩm định thực tế, 18 phương pháp G6 ngoài phạm vi máy (chỉ đường R) và quy định HĐĐĐ BV175 (đã nạp: ho_so_hdd_bvqy175) không phải việc mã. Phép đo ở đây là phép đo HIỆN DIỆN của đúng hàm/tệp mà bản vá đưa vào; chức năng do test + đột biến của từng bản vá chứng minh. Hai bản vá G7 và G0 đi PR nháp («Gửi sang Mac» — bác sĩ gộp) ⇒ mục này «chờ bác sĩ» tới khi gộp."
+  },
+  {
+   "ma": "YC-25",
+   "ten": "Chữ nguyên tắc G8 khớp quyết định «phản biện độc lập dùng Claude API» (NTC-G8-1 · khung G8)",
+   "loi_bac_si": "phản biện độc lập sẽ dùng API Claude ;PI và thống kê viên ký SAP (ICH E9) với việc xây dựng các công cu thống kê hãy đảm bảo phải hoàn thiện và đạt chuẩn ;",
+   "phep_do": [
+    {
+     "loai": "ham_ast",
+     "tep": "tools/nguon_goc_phan_bien.py",
+     "ham": [
+      "kiem_nguon_goc",
+      "doc_nguon_goc"
+     ]
+    },
+    {
+     "loai": "json_chua",
+     "tep": "config/nguyen_tac_cong.json",
+     "duong": "cong.G8.0.noi_dung",
+     "chua": [
+      "Claude API",
+      "nguồn gốc kiểm được"
+     ]
+    },
+    {
+     "loai": "json_chua",
+     "tep": "config/nguyen_tac_cong.json",
+     "duong": "khung_cong.G8.toi_cao",
+     "chua": [
+      "nguồn gốc kiểm được"
+     ]
+    }
+   ],
+   "lenh": "python3 tools/yeu_cau_hoan_thien.py kiem · python3 tools/nguyen_tac_cong.py --help (khoá chữ BAM_DA_DUYET) · gói: audit/GOI-QUYET-DINH-NTC-G8-1-PHAN-BIEN-API_20261213.md (repo gốc)",
+   "duyet": {
+    "du_thao": "goc:audit/GOI-QUYET-DINH-NTC-G8-1-PHAN-BIEN-API_*.md",
+    "tham_quyen": "TQ-11"
+   }
   }
  ],
  "engine": [
