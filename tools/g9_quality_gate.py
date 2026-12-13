@@ -33,6 +33,7 @@ from typing import Any, Dict, Mapping, Optional, Tuple
 
 import cong_song as CS
 import gate_contract as GC
+import nguon_goc_phan_bien as NGPB
 import pipeline_freshness as PF
 import placeholder_contract as PC
 
@@ -1160,6 +1161,14 @@ def evaluate_study(
     if isinstance(g8_ai, bool) and isinstance(g9_ai, bool) and g8_ai != g9_ai:
         ai_ok = False
         ai_evidence = f"LỆCH khai báo AI: G8 ai_use_declared={g8_ai} ≠ G9 ai_disclosure.ai_used={g9_ai} — {ai_evidence}"
+    # 13/12/2026 (bác sĩ: «phản biện độc lập sẽ dùng API Claude»): đề tài đã có lượt phản biện Claude API ở G8 ⇒
+    # khai báo AI phải ghi đúng công cụ (Claude) và mục đích (phản biện trước nộp) — kể cả khi bản nhận xét cuối do
+    # người viết.
+    if NGPB.da_dung_phan_bien_api(out_dir, study):
+        van_de_pb = NGPB.kiem_khai_ai_phan_bien(ai_block)
+        if van_de_pb:
+            ai_ok = False
+            ai_evidence = f"{van_de_pb} — {ai_evidence}"
     rows.append(
         _criterion(
             "G9-HUMAN-04",

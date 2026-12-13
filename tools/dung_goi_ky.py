@@ -493,6 +493,10 @@ def lap_goi_ky(ctx: NguCanh) -> Dict[str, Any]:
                             "tại), "
                             f"rồi kiểm: python3 tools/{_BO_CHAM_CONG_THUONG.get(gate, 'gN_quality_gate')}.py --study "
                             f"{ctx.study} (kỳ vọng PASS)"]
+        if gate == "G3":
+            item["rui_ro_truoc_khoa"] = rui_ro_truoc_khoa_g3(ctx.out_dir, ctx.study)
+        if gate == "G4":
+            item["g6_chay_duoc"] = g6_chay_duoc_sap(ctx.out_dir, ctx.study)
         muc.append(item)
         if gate == "G3":
             ps = kd.get("phai_sinh") or {}
@@ -526,6 +530,104 @@ def lap_goi_ky(ctx: NguCanh) -> Dict[str, Any]:
             "ranh_gioi": "Lệnh dựng gói ký không ký, không ghi sổ cái, không bật cờ xác nhận — chỉ chuẩn bị."}
 
 
+def rui_ro_truoc_khoa_g3(out_dir: Path, study: str) -> Dict[str, Any]:
+    """Rủi ro người duyệt cần thấy TRƯỚC khi khoá G3 (hướng hoàn thiện G3 của khung cổng; bản đo 13/12/2026):
+    điểm chất lượng chọn mẫu (JBI — `chat_luong_chon_mau.py`) và dự báo sai lệch bảy miền ROBINS-E
+    (`du_bao_sai_lech.py`). Hai engine là đánh giá HỖ TRỢ — không chặn, không đổi hợp đồng G1/G3; hỏng/thiếu tệp ⇒ ghi
+    «chưa đo được», không bao giờ im lặng như đạt. Đọc đúng thư mục đề tài của ngữ cảnh (không đọc gốc repo khác)."""
+    import chat_luong_chon_mau as CLM  # noqa: PLC0415
+    import du_bao_sai_lech as DBS  # noqa: PLC0415
+
+    ra: Dict[str, Any] = {}
+    try:
+        meta = json.loads((out_dir / "study_meta.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        loi = f"chưa đo được — không đọc được study_meta.json ({type(exc).__name__})"
+        return {"chon_mau": {"loi": loi}, "sai_lech": {"loi": loi}}
+    try:
+        g3 = _doc_json(out_dir / "G3_QUALITY_REPORT.json") or None
+        kq = CLM.danh_gia(meta, g3, study)
+        ra["chon_mau"] = {"ket_luan": kq.get("ket_luan"), "diem": kq.get("diem"), "ly_do": kq.get("ly_do"),
+                          "muc": [{"ma": m.get("ma"), "ten": m.get("ten"), "nhan": m.get("nhan")}
+                                  for m in kq.get("muc") or []]}
+    except Exception as exc:  # noqa: BLE001 — engine hỗ trợ hỏng không được làm sập gói ký; báo «chưa đo được»
+        ra["chon_mau"] = {"loi": f"chưa đo được — engine chất lượng chọn mẫu lỗi ({type(exc).__name__})"}
+    try:
+        g4 = _doc_json(out_dir / "G4_QUALITY_REPORT.json") or None
+        sap = out_dir / f"G4_A5_SAP_FINAL_{study}.md"
+        kq = DBS.du_bao(meta, g4, study, sap.read_text(encoding="utf-8") if sap.is_file() else "")
+        ra["sai_lech"] = {"ket_luan": kq.get("ket_luan"), "ly_do": kq.get("ly_do"),
+                          "khoang_trong": list(kq.get("khoang_trong") or []),
+                          "chua_neu_chieu": list(kq.get("chua_neu_chieu") or []),
+                          "chua_dinh_luong": list(kq.get("chua_dinh_luong") or [])}
+    except Exception as exc:  # noqa: BLE001
+        ra["sai_lech"] = {"loi": f"chưa đo được — engine dự báo sai lệch lỗi ({type(exc).__name__})"}
+    return ra
+
+
+def _dong_rui_ro_g3(rr: Dict[str, Any]) -> List[str]:
+    """Dòng Markdown của khối rủi ro trước khoá G3."""
+    d = ["- Rủi ro trước khi khoá (đánh giá hỗ trợ, không chặn — người duyệt đọc trước khi chốt):"]
+    cm = rr.get("chon_mau") or {}
+    if cm.get("loi"):
+        d.append(f"  - Chất lượng chọn mẫu (JBI, Munn 2014 — PMID 25197676): ⚪ {cm['loi']}")
+    else:
+        diem = cm.get("diem") or {}
+        hs = f" — hồ sơ miền {diem.get('co')}/{diem.get('tong')} mục «Có»" if diem else ""
+        d.append(f"  - Chất lượng chọn mẫu (JBI, Munn 2014 — PMID 25197676): `{cm.get('ket_luan')}`{hs}"
+                 + (f"; {cm['ly_do']}" if cm.get("ly_do") else ""))
+        d += [f"    - {m['ma']} {m['ten']}: {m['nhan']}" for m in cm.get("muc") or []]
+    sl = rr.get("sai_lech") or {}
+    if sl.get("loi"):
+        d.append(f"  - Dự báo sai lệch (ROBINS-E bảy miền — PMID 38555664): ⚪ {sl['loi']}")
+    else:
+        d.append(f"  - Dự báo sai lệch (ROBINS-E bảy miền — PMID 38555664): `{sl.get('ket_luan')}`"
+                 + (f"; {sl['ly_do']}" if sl.get("ly_do") else ""))
+        if sl.get("ket_luan") != "KHONG_AP_DUNG":
+            d.append("    - Miền có tín hiệu mà đề cương chưa khai sai lệch: "
+                     + (", ".join(sl["khoang_trong"]) or "không"))
+            d.append("    - Sai lệch chưa nêu chiều: " + ("; ".join(sl["chua_neu_chieu"]) or "không"))
+            d.append("    - Miền đã khai nhưng chưa có kế hoạch định lượng độ lớn: "
+                     + (", ".join(sl["chua_dinh_luong"]) or "không"))
+    return d
+
+
+def g6_chay_duoc_sap(out_dir: Path, study: str) -> Dict[str, Any]:
+    """SAP ↔ bộ máy G6 đo NGAY lúc khoá G4 (hướng hoàn thiện G4 của khung cổng; bản đo 13/12/2026): phương pháp SAP §4
+    khai mà bộ máy G6 CHƯA chạy (`hop_dong_sap.NGOAI_PHAM_VI`) — trước nay chỉ lộ ra ở G6 (`chay_sap_g6`, G6-AUTO-09)
+    khi dữ liệu đã khoá. Đọc SAP bằng bộ đọc SAP DUY NHẤT (`hop_dong_sap.rut_noi_dung`), lời báo lấy từ
+    `chay_sap_g6.kiem_ngoai_pham_vi_sap` (một nguồn). Thông tin cho người duyệt, KHÔNG chặn: phương pháp ngoài phạm vi
+    vẫn hợp lệ — thống kê viên chuẩn bị script riêng + kiểm chéo. Thiếu SAP/hỏng ⇒ «chưa đo được», không im lặng."""
+    import chay_sap_g6 as CS6  # noqa: PLC0415
+    import hop_dong_sap as HDS  # noqa: PLC0415
+
+    sap = out_dir / f"G4_A5_SAP_FINAL_{study}.md"
+    try:
+        van_ban = sap.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError) as exc:
+        return {"loi": f"chưa đo được — không đọc được {sap.name} ({type(exc).__name__})"}
+    try:
+        nd = HDS.rut_noi_dung(van_ban)
+        ngoai = [str(x.get("ten")) for x in nd.get("ngoai_pham_vi") or [] if isinstance(x, dict)]
+        bao = CS6.kiem_ngoai_pham_vi_sap(van_ban)
+    except Exception as exc:  # noqa: BLE001 — bộ đọc SAP hỏng không được làm sập gói ký; báo «chưa đo được»
+        return {"loi": f"chưa đo được — không đọc được hợp đồng SAP ({type(exc).__name__})"}
+    return {"ket": "CAN_SCRIPT_RIENG" if ngoai else "CHAY_DUOC", "ngoai_pham_vi": ngoai, "bao": bao,
+            "so_phan_tich_bat_buoc": len(nd.get("phan_tich_bat_buoc") or [])}
+
+
+def _dong_g6_chay_duoc(x: Dict[str, Any]) -> List[str]:
+    """Dòng Markdown của khối SAP ↔ bộ máy G6 trong mục G4."""
+    dau = "- Bộ máy G6 chạy được SAP này không (đo lúc khoá G4, thông tin — không chặn):"
+    if x.get("loi"):
+        return [f"{dau} ⚪ {x['loi']}"]
+    if not x.get("ngoai_pham_vi"):
+        return [f"{dau} `CHAY_DUOC` — mọi phương pháp §4 nằm trong phạm vi bộ máy G6 "
+                f"({x.get('so_phan_tich_bat_buoc', 0)} phân tích bắt buộc theo hợp đồng SAP)"]
+    return [f"{dau} `CAN_SCRIPT_RIENG` — {len(x['ngoai_pham_vi'])} phương pháp ngoài phạm vi: "
+            + ", ".join(x["ngoai_pham_vi"])] + [f"  - {b}" for b in x.get("bao") or []]
+
+
 def _rut_khau(k: Dict[str, Any]) -> Dict[str, Any]:
     return {x: k.get(x) for x in ("so", "ma", "ten", "chot", "dat", "tom_tat", "chay_kho")}
 
@@ -553,6 +655,10 @@ def goi_ky_md(g: Dict[str, Any]) -> str:
             d.append(f"- Mục chưa đạt {x['id']} — {x['label']}: {x['action']}")
         for x in m.get("bien") or []:
             d.append(f"- Biến `{x['bien']}`: {x['trang_thai']}, dấu công thức hiện tại `{x['dau_cong_thuc']}`")
+        if m.get("rui_ro_truoc_khoa"):
+            d += _dong_rui_ro_g3(m["rui_ro_truoc_khoa"])
+        if m.get("g6_chay_duoc"):
+            d += _dong_g6_chay_duoc(m["g6_chay_duoc"])
         if m.get("ghi_chu"):
             d.append(f"- Ghi chú: {m['ghi_chu']}")
         d += ["- Tài liệu:", "", "  | Tệp | SHA-256 |", "  |---|---|"]

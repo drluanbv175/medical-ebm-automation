@@ -267,6 +267,30 @@
       "pham_vi": "lam_sang",
       "muc_dich": "đọc ảnh (ECG/X-quang) — gợi ý cho bác sĩ",
       "giam_sat_nguoi": "gợi ý, không chẩn đoán thay; Cổng A/B nguyên vẹn"
+    },
+    {
+      "tep": "tools/phan_bien_doc_lap_api.py",
+      "hang": "MODEL_A_MAC_DINH",
+      "mo_hinh": "claude-opus-5-5",
+      "pham_vi": "nghien_cuu",
+      "muc_dich": "người phản biện máy A của G8 (đọc bản thảo trong ngữ cảnh sạch, không thấy lịch sử soạn)",
+      "giam_sat_nguoi": "gọi chỉ khi bác sĩ duyệt trong chat (api_khi_can --duyet); phát hiện qua lượt thẩm tra + tổng hợp tất định; chữ ký G8 vẫn của người (bác sĩ), máy không ký"
+    },
+    {
+      "tep": "tools/phan_bien_doc_lap_api.py",
+      "hang": "MODEL_B_MAC_DINH",
+      "mo_hinh": "claude-sonnet-5-5",
+      "pham_vi": "nghien_cuu",
+      "muc_dich": "người phản biện máy B của G8 (họ mô hình khác A để giảm lỗi tương quan)",
+      "giam_sat_nguoi": "gọi chỉ khi bác sĩ duyệt trong chat (api_khi_can --duyet); phát hiện qua lượt thẩm tra + tổng hợp tất định; chữ ký G8 vẫn của người (bác sĩ), máy không ký"
+    },
+    {
+      "tep": "tools/phan_bien_doc_lap_api.py",
+      "hang": "MODEL_THAM_TRA_MAC_DINH",
+      "mo_hinh": "claude-opus-5-5",
+      "pham_vi": "nghien_cuu",
+      "muc_dich": "thẩm tra phát hiện của A/B đối chiếu văn bản bản thảo trước khi vào báo cáo G8",
+      "giam_sat_nguoi": "gọi chỉ khi bác sĩ duyệt trong chat (api_khi_can --duyet); phát hiện qua lượt thẩm tra + tổng hợp tất định; chữ ký G8 vẫn của người (bác sĩ), máy không ký"
     }
   ]
 }

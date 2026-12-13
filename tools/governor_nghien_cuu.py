@@ -126,6 +126,9 @@ LENH_DUOC_GOI: frozenset = frozenset({
     ("lop_quy_chuan.py", "kiem"),
     # 07/12/2026 — lớp thứ tư: yêu cầu hoàn thiện của bác sĩ (CHỈ ĐỌC; sổ yêu cầu chỉ sửa bằng PR có test).
     ("yeu_cau_hoan_thien.py", "kiem"),
+    # 13/12/2026 — ⑯ rút bài SAU phát hành (hướng hoàn thiện G10 của khung cổng; bác sĩ: «Nếu cổng nào chưa đạt 100% hãy
+    # hoàn thiện cho đạt 100% giúp tôi»). CHỈ ĐỌC biên nhận A12; chạy lại `check_citation_retraction.py` KHÔNG ở đây.
+    ("rut_bai_sau_phat_hanh.py", None),
 })
 # Miền quản trị dữ liệu (quan_tri_du_lieu.py) và nhóm khi CHƯA ĐẠT: D4 toàn vẹn sau khoá / D5 phả hệ G5→G6 hỏng là dữ
 # liệu ĐÃ KHOÁ bị lệch ⇒ vỡ khoá; D1 khai báo / D2 quy trình / D6 sàng PII ⇒ hệ sửa tại nguồn. D3 (chất lượng cổng G5)
@@ -828,6 +831,7 @@ def do_mot_de_tai(st: str, chay: ChayLenh, cong_chan: Optional[List[Dict[str, An
     _do_ma_tran(kq, st, chay)
     _do_kiem_toan_khoa(kq, st, chay, vet)
     _do_hieu_luc_khoa(kq, st, chay, vet)
+    _do_rut_bai_sau_phat_hanh(kq, st, chay, vet)
     kq["ket_luan"] = ket_luan(kq)
     kq["ly_do_ket_luan"] = giai_thich(kq)
     return kq
@@ -925,6 +929,43 @@ def _do_hieu_luc_khoa(kq: Dict[str, Any], st: str, chay: ChayLenh, vet: Any) -> 
         kq["viec_he"].append(_viec("so_khoa_hieu_luc", str(x)[:300], lenh))
     for x in hl["loi"]:
         kq["khong_do"].append(_viec("so_khoa_hieu_luc", f"hiệu lực biện pháp khoá: {str(x)[:200]}", lenh))
+
+
+# Mã thoát của rut_bai_sau_phat_hanh.py theo kết quả — lệch ⇒ không đo được (công cụ in một đằng, mã một nẻo).
+_MA_RUT_BAI = {"CON_HAN": 0, "KHONG_AP_DUNG": 0, "QUA_HAN": 1, "CO_BAI_RUT": 1, "KHONG_DO": 2}
+
+
+def _do_rut_bai_sau_phat_hanh(kq: Dict[str, Any], st: str, chay: ChayLenh, vet: Any) -> None:
+    """⑯ RÚT BÀI SAU PHÁT HÀNH (13/12/2026): G10 đã khoá ⇒ đọc lại biên nhận rút bài A12 mỗi lượt. Trước phát hành do
+    G10-AUTO-05 lo; sau phát hành không lượt định kỳ nào nhìn vào — bài bị rút sau khi phát hành nằm im mãi.
+    Quá hạn / PMID chưa kiểm được ⇒ việc hệ (máy chạy lại kiểm rút bài, nguồn miễn phí); có PMID bị rút hoặc bày tỏ quan
+    ngại ⇒ việc người (vai PI: đính chính/thông báo — máy không sửa gói đã khoá); không đo được ⇒ ⚪, không bao giờ
+    xanh.
+    G10 chưa khoá ⇒ không gọi."""
+    if "G10" not in (kq.get("da_khoa") or []):
+        return
+    lenh = f"python3 tools/rut_bai_sau_phat_hanh.py --study {st}"
+    rc, out, err = _goi(chay, ["rut_bai_sau_phat_hanh.py", "--study", st, "--g10-da-khoa", "--json"], 60, vet)
+    rb = _json_cuoi(out) if rc in (0, 1, 2) else None
+    if not isinstance(rb, dict) or _MA_RUT_BAI.get(rb.get("ket")) != rc:
+        kq["rut_bai_sau_phat_hanh"] = {"ket": "KHONG_DO"}
+        kq["khong_do"].append(_viec("rut_bai_sau_phat_hanh", f"không đo được rút bài sau phát hành (mã {rc}) "
+                                    f"{err.strip()[:120]}", lenh))
+        return
+    ket = rb["ket"]
+    kq["rut_bai_sau_phat_hanh"] = {"ket": ket, "moc_kiem": rb.get("moc_kiem"), "tuoi_ngay": rb.get("tuoi_ngay"),
+                                   "han_ngay": rb.get("han_ngay"), "bai_rut": rb.get("bai_rut") or [],
+                                   "chua_kiem_duoc": rb.get("chua_kiem_duoc") or []}
+    ly_do = str(rb.get("ly_do") or "")[:300]
+    if ket == "CO_BAI_RUT":
+        kq["cho_nguoi"].append(_viec("rut_bai_sau_phat_hanh", f"gói G10 ĐÃ PHÁT HÀNH có trích dẫn bị rút/bày tỏ quan "
+                                     f"ngại — {ly_do}", lenh, vai="PI"))
+    elif ket == "QUA_HAN":
+        kq["viec_he"].append(_viec("rut_bai_sau_phat_hanh", f"kiểm lại rút bài sau phát hành — {ly_do}",
+                                   str(rb.get("lenh") or lenh)))
+    elif ket == "KHONG_DO":
+        kq["khong_do"].append(_viec("rut_bai_sau_phat_hanh", f"rút bài sau phát hành: {ly_do}",
+                                    str(rb.get("lenh") or lenh)))
 
 
 def _do_diem(kq: Dict[str, Any], st: str, chay: ChayLenh, da_bao: set) -> None:
