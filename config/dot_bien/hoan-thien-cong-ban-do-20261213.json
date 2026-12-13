@@ -1,5 +1,5 @@
 {
- "ghi_chu": "13/12/2026 — hoàn thiện cổng theo bản đo tự động từng cổng (bác sĩ: «Nếu cổng nào chưa đạt 100% hãy hoàn thiện cho đạt 100% giúp tôi»): G2 khoa_hoc và G4 chat_luong có phép đo riêng của cổng (tiêu chí bộ chấm đang có, chuẩn áp dụng đúng cổng); mục G3 của gói ký mang khối rủi ro trước khi khoá (JBI chọn mẫu, ROBINS-E sai lệch), hỏng/thiếu ⇒ «chưa đo được».",
+ "ghi_chu": "13/12/2026 — hoàn thiện cổng theo bản đo tự động từng cổng (bác sĩ: «Nếu cổng nào chưa đạt 100% hãy hoàn thiện cho đạt 100% giúp tôi»): G2 khoa_hoc và G4 chat_luong có phép đo riêng của cổng (tiêu chí bộ chấm đang có, chuẩn áp dụng đúng cổng); mục G3 của gói ký mang khối rủi ro trước khi khoá (JBI chọn mẫu, ROBINS-E sai lệch), hỏng/thiếu ⇒ «chưa đo được». Thêm: rút bài SAU phát hành (G10 đã khoá) — công cụ rut_bai_sau_phat_hanh.py và phép đo ⑯ của Research Governor.",
  "dot_bien": [
   {
    "ma": "HTC-G2-KHOA-HOC-BO-SUNG-BO",
@@ -64,6 +64,86 @@
    "cu": "        if sl.get(\"ket_luan\") != \"KHONG_AP_DUNG\":\n",
    "moi": "        if False:\n",
    "test": "tests/test_hoan_thien_cong_ban_do_20261213.py"
+  },
+  {
+   "ma": "RB-EOC-KHONG-DUONG",
+   "chot": "[Rút bài sau phát hành] bày tỏ quan ngại không còn là tín hiệu dương",
+   "tep": "tools/rut_bai_sau_phat_hanh.py",
+   "cu": "DUONG_TINH = frozenset({\"retracted\", \"expression_of_concern\"})",
+   "moi": "DUONG_TINH = frozenset({\"retracted\"})",
+   "test": "tests/test_rut_bai_sau_phat_hanh_20261213.py"
+  },
+  {
+   "ma": "RB-CHUA-KIEM-LA-SACH",
+   "chot": "[Rút bài sau phát hành] trạng thái khác «ok» bị coi là sạch",
+   "tep": "tools/rut_bai_sau_phat_hanh.py",
+   "cu": "    chua_kiem = sorted(",
+   "moi": "    chua_kiem = [] and sorted(",
+   "test": "tests/test_rut_bai_sau_phat_hanh_20261213.py"
+  },
+  {
+   "ma": "RB-HET-HAN-BO-QUA",
+   "chot": "[Rút bài sau phát hành] biên nhận quá hạn vẫn báo còn hạn",
+   "tep": "tools/rut_bai_sau_phat_hanh.py",
+   "cu": "    if het_han or chua_kiem:\n",
+   "moi": "    if chua_kiem:\n",
+   "test": "tests/test_rut_bai_sau_phat_hanh_20261213.py"
+  },
+  {
+   "ma": "RB-KHONG-DOC-DUOC-LA-SACH",
+   "chot": "[Rút bài sau phát hành] không đọc được biên nhận báo còn hạn",
+   "tep": "tools/rut_bai_sau_phat_hanh.py",
+   "cu": "return {**kq, \"ket\": KHONG_DO, \"ly_do\": f\"G10 đã khoá nhưng không đọc được",
+   "moi": "return {**kq, \"ket\": CON_HAN, \"ly_do\": f\"G10 đã khoá nhưng không đọc được",
+   "test": "tests/test_rut_bai_sau_phat_hanh_20261213.py"
+  },
+  {
+   "ma": "RB-DUONG-THUA-QUA-HAN",
+   "chot": "[Rút bài sau phát hành] bài rút bị che bởi quá hạn/chưa kiểm",
+   "tep": "tools/rut_bai_sau_phat_hanh.py",
+   "cu": "    if duong:\n        return {**kq, \"ket\": CO_BAI_RUT,",
+   "moi": "    if duong and not chua_kiem:\n        return {**kq, \"ket\": CO_BAI_RUT,",
+   "test": "tests/test_rut_bai_sau_phat_hanh_20261213.py"
+  },
+  {
+   "ma": "GOV-RB-KHONG-GOI",
+   "chot": "[Governor ⑯] lượt tuần không gọi kiểm rút bài sau phát hành",
+   "tep": "tools/governor_nghien_cuu.py",
+   "cu": "    _do_rut_bai_sau_phat_hanh(kq, st, chay, vet)\n",
+   "moi": "    pass\n",
+   "test": "tests/test_rut_bai_sau_phat_hanh_20261213.py"
+  },
+  {
+   "ma": "GOV-RB-GOI-KHI-CHUA-KHOA",
+   "chot": "[Governor ⑯] gọi kiểm rút bài cả khi G10 chưa khoá",
+   "tep": "tools/governor_nghien_cuu.py",
+   "cu": "    if \"G10\" not in (kq.get(\"da_khoa\") or []):\n        return\n    lenh = f\"python3 tools/rut_bai_sau_phat_hanh.py",
+   "moi": "    if False:\n        return\n    lenh = f\"python3 tools/rut_bai_sau_phat_hanh.py",
+   "test": "tests/test_rut_bai_sau_phat_hanh_20261213.py"
+  },
+  {
+   "ma": "GOV-RB-MA-LECH-CHAP-NHAN",
+   "chot": "[Governor ⑯] mã thoát lệch nội dung vẫn được tin",
+   "tep": "tools/governor_nghien_cuu.py",
+   "cu": "if not isinstance(rb, dict) or _MA_RUT_BAI.get(rb.get(\"ket\")) != rc:",
+   "moi": "if not isinstance(rb, dict):",
+   "test": "tests/test_rut_bai_sau_phat_hanh_20261213.py"
+  },
+  {
+   "ma": "GOV-RB-BAI-RUT-THANH-VIEC-HE",
+   "chot": "[Governor ⑯] bài rút sau phát hành không thành việc PI",
+   "tep": "tools/governor_nghien_cuu.py",
+   "cu": "kq[\"cho_nguoi\"].append(_viec(\"rut_bai_sau_phat_hanh\"",
+   "moi": "kq[\"viec_he\"].append(_viec(\"rut_bai_sau_phat_hanh\"",
+   "test": "tests/test_rut_bai_sau_phat_hanh_20261213.py"
+  },
+  {
+   "ma": "GOV-RB-QUA-HAN-IM",
+   "chot": "[Governor ⑯] biên nhận quá hạn không sinh việc hệ",
+   "tep": "tools/governor_nghien_cuu.py",
+   "cu": "    elif ket == \"QUA_HAN\":\n",
+   "moi": "    elif ket == \"QUA_HAN_X\":\n",
+   "test": "tests/test_rut_bai_sau_phat_hanh_20261213.py"
   }
  ]
 }

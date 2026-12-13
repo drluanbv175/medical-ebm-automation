@@ -80,8 +80,9 @@ def test_pmid_trong_danh_sach_ma_thieu_ket_qua_la_chua_kiem(tmp_path):
     assert kq["ket"] == RB.QUA_HAN and kq["chua_kiem_duoc"] == ["333"]
 
 
-@pytest.mark.parametrize("duong", sorted(RB.DUONG_TINH))
+@pytest.mark.parametrize("duong", ["retracted", "expression_of_concern"])
 def test_tin_hieu_duong_thang_ca_bien_nhan_con_han(tmp_path, duong):
+    assert RB.DUONG_TINH == {"retracted", "expression_of_concern"}
     _bien_nhan(tmp_path, {"111": "ok", "222": duong, "333": "unknown"}, tuoi_ngay=1)
     kq = _kiem(tmp_path)
     assert kq["ket"] == RB.CO_BAI_RUT and RB.MA_THOAT[kq["ket"]] == 1
