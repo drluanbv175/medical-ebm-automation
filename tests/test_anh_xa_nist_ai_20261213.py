@@ -37,9 +37,10 @@ def _repo(tmp_path: Path, so: dict | None = None, ma_a: str = 'MODEL_MAC_DINH = 
     (goc / "tools").mkdir()
     (goc / "tests").mkdir()
     (goc / "app").mkdir()
-    (goc / "tools" / "a.py").write_text(ma_a, encoding="utf-8")
-    (goc / "tests" / "test_mau.py").write_text("def test_x():\n    assert True\n", encoding="utf-8")
-    (goc / N.TEP_SO).write_text(json.dumps(so if so is not None else SO_MAU, ensure_ascii=False), encoding="utf-8")
+    (goc / "tools" / "a.py").write_text(ma_a, encoding="utf-8", newline="\n")
+    (goc / "tests" / "test_mau.py").write_text("def test_x():\n    assert True\n", encoding="utf-8", newline="\n")
+    (goc / N.TEP_SO).write_text(json.dumps(so if so is not None else SO_MAU, ensure_ascii=False),
+                                encoding="utf-8", newline="\n")
     return goc
 
 
@@ -97,7 +98,8 @@ def test_n2_chot_khong_ton_tai(tmp_path):
 
 def test_n2_chot_khong_co_test(tmp_path):
     goc = _repo(tmp_path)
-    (goc / "tests" / "test_mau.py").write_text("# chỉ có chú thích def test_ trong dòng\nX = 1\n", encoding="utf-8")
+    (goc / "tests" / "test_mau.py").write_text("# chỉ có chú thích def test_ trong dòng\nX = 1\n",
+                                               encoding="utf-8", newline="\n")
     kq = N.kiem(goc)
     assert any("không có test" in x for x in kq["loi"])
 
@@ -107,7 +109,7 @@ def test_n2_chot_ra_ngoai_repo(tmp_path):
     s["anh_xa"][0]["chot"] = ["../ngoai/test_y.py"]
     goc = _repo(tmp_path, s)
     (tmp_path / "ngoai").mkdir()
-    (tmp_path / "ngoai" / "test_y.py").write_text("def test_y():\n    pass\n", encoding="utf-8")
+    (tmp_path / "ngoai" / "test_y.py").write_text("def test_y():\n    pass\n", encoding="utf-8", newline="\n")
     kq = N.kiem(goc)
     assert any("không hợp lệ" in x for x in kq["loi"]) and kq["dat"] == 0
 
@@ -137,7 +139,7 @@ def test_n3_hang_mo_hinh_chua_kiem_ke(tmp_path):
     goc = _repo(tmp_path)
     (goc / "app" / "con").mkdir()
     (goc / "app" / "con" / "b.py").write_text('MODEL_ANH: str = "claude-fable-5-2"\nTEN = "claude-ghi-chu"\n',
-                                             encoding="utf-8")
+                                             encoding="utf-8", newline="\n")
     kq = N.kiem(goc)
     loi = [x for x in kq["loi"] if "CHƯA kiểm kê" in x]
     assert len(loi) == 1 and "app/con/b.py::MODEL_ANH" in loi[0]
