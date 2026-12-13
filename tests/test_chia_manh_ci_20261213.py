@@ -70,8 +70,8 @@ def test_tep_chua_co_so_do_van_duoc_chia():
 
 
 def test_bang_thoi_luong_hong_thi_rong(tmp_path):
-    (tmp_path / "a.json").write_text("{khong phai json", encoding="utf-8")
-    (tmp_path / "b.json").write_text('{"thoi_luong": [1, 2]}', encoding="utf-8")
+    (tmp_path / "a.json").write_text("{khong phai json", encoding="utf-8", newline="\n")
+    (tmp_path / "b.json").write_text('{"thoi_luong": [1, 2]}', encoding="utf-8", newline="\n")
     assert CMC.nap_thoi_luong(tmp_path / "a.json") == {}
     assert CMC.nap_thoi_luong(tmp_path / "b.json") == {}
     assert CMC.nap_thoi_luong(tmp_path / "khong-co.json") == {}
@@ -147,7 +147,7 @@ def test_lenh_kiem_ma_thoat(tmp_path):
     for r in _ket_qua():
         d = tmp_path / f"offline-ci-results-windows-{r['manh']}"
         d.mkdir()
-        (d / CMC.TEN_KET_QUA).write_text(json.dumps(r), encoding="utf-8")
+        (d / CMC.TEN_KET_QUA).write_text(json.dumps(r), encoding="utf-8", newline="\n")
     assert CMC.main(["kiem", str(tmp_path)]) == 0
     (tmp_path / "offline-ci-results-windows-3" / CMC.TEN_KET_QUA).unlink()
     assert CMC.main(["kiem", str(tmp_path)]) == 1
