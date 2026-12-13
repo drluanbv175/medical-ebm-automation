@@ -64,7 +64,8 @@ Nhiệm vụ có điều kiện không áp dụng cho thiết kế ⇒ ghi lý d
   `G8_PEER_REVIEW_REPORT_<mã>.md` + `G8_PEER_REVIEW_PROVENANCE_<mã>.json` (+ bản lưu `phan_bien_api/VONG_<n>_…/`).
   Mã 0 sẵn sàng nộp · 1 cần sửa thêm (sửa bản thảo ở G7 rồi chạy vòng sau — vòng sau tự đối chiếu mục vòng trước) ·
   2 lỗi API · 3 PII/tham số/đã có bản NGƯỜI viết (công cụ không bao giờ ghi đè bản người viết).
-  Bộ chấm: G8-HUMAN-01 đòi nguồn gốc khớp (băm bản nhận xét + băm bản thảo + ≥2 model + thẩm tra không lỗi);
+  Bộ chấm (luật ở `tools/nguon_goc_phan_bien.py`): G8-HUMAN-01 đòi nguồn gốc khớp (băm bản nhận xét + băm bản
+  thảo + ≥2 model + thẩm tra không lỗi);
   G8-HUMAN-04 đòi `reviewer_ref` = `phan-bien-api:<mã lượt>` của đúng lượt; G9-HUMAN-04 đòi khai AI ghi Claude +
   mục đích phản biện. Sửa tay bản nhận xét API ⇒ cổng thấy ngay — muốn đổi thì chạy vòng mới.
 
