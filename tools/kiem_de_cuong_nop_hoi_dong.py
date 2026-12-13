@@ -53,6 +53,8 @@ Luật (mỗi lỗi một dòng; rỗng = đạt):
       vấn đề, đánh số, in nghiêng đậm, tên đề tài trong ngoặc kép in đậm; tài liệu tham khảo xếp tiếng Việt trước rồi
       ngoại ngữ, mỗi nhóm theo ABC (tác giả Việt theo tên, nước ngoài theo họ, cơ quan theo chữ đầu), đánh số liền, ít
       nhất 50% xuất bản trong 10 năm; danh mục bảng, biểu khớp đúng tên bảng/hình có trong thân bài.
+      13/12/2026 (`loi_k14_do_dai`): tối đa 2 mục tiêu (mục I.5), đặt vấn đề ≤ 2 trang (II.5), thân đề cương
+      (đặt vấn đề → hết Chương 3) ≤ 35 trang, cả quyển ≥ 25 trang (mục II) — trang ƯỚC từ ký tự, chỉ báo khi chắc chắn.
   K15 (21/11/2026): trong đặt vấn đề/tổng quan/bàn luận, mệnh đề mang từ khái quát hay định lượng mơ hồ («phần lớn»,
       «đa số», «thường gặp», «đã được chứng minh»…) phải tự mang trích dẫn — không thì viết bằng số đếm có nguồn.
   Số liệu ↔ toàn văn của đúng tài liệu được dẫn là phép TƯ VẤN riêng: `tools/kiem_so_lieu_toan_van.py --study <mã>`.
@@ -89,7 +91,7 @@ import sys
 import zipfile
 from datetime import datetime
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 for _luong in (sys.stdout, sys.stderr):
     try:
@@ -834,6 +836,65 @@ _DIA_DANH_NAM_RE = re.compile(r"^\*\*[^*\n]+,\s*((?:19|20)\d{2})\*\*\s*$", re.M)
 _CHU_THICH_KHUON_RE = re.compile(r"^\*\*(Bảng|Hình|Biểu đồ|Sơ đồ)\s+([0-9A-Z]+\.\d+)\.\s")
 _NAM_TAP_RE = re.compile(r"(?<!\d)((?:19|20)\d{2})\s*;")
 _NAM_RE = re.compile(r"(?<![\d/])((?:19|20)\d{2})(?![\d/])")
+# 13/12/2026 — bác sĩ gửi lại hướng dẫn chung (hd-dang-ky-bao-cao-dtbv…, sha256 b02b88c8…); đối chiếu thấy ba yêu cầu
+# chưa có phép đo: mục I.5 «tối đa 2 mục tiêu»; mục II «Số trang tối thiểu 25 trang, tối đa 30-35 trang»; mục II.5 đặt
+# vấn đề «tối đa là 2 trang». Số trang ƯỚC từ số ký tự (bộ sinh .md không có trang thật): trần đo bằng hằng số RỘNG TAY
+# (nhiều ký tự/trang ⇒ ít trang nhất) để chỉ báo khi CHẮC CHẮN vượt; sàn đo bằng hằng số CHẶT (ít ký tự/trang ⇒ nhiều
+# trang nhất) để chỉ báo khi CHẮC CHẮN thiếu. Times New Roman 14, giãn 1,5, lề 3,5/2/3/3 cm ≈ 1.900–2.000 ký tự/trang
+# văn xuôi; bảng tốn chỗ hơn văn xuôi nên 2.500 là cận rộng tay.
+SO_MUC_TIEU_TOI_DA = 2
+SO_TRANG_TOI_THIEU = 25
+SO_TRANG_TOI_DA = 35
+SO_TRANG_DAT_VAN_DE_TOI_DA = 2
+KY_TU_MOI_TRANG_RONG = 2500
+KY_TU_MOI_TRANG_CHAT = 1900
+
+
+def _so_ky_tu(dong: Sequence[str]) -> int:
+    """Số ký tự văn bản của một đoạn markdown: bỏ dòng kẻ bảng/kẻ ngang, dấu định dạng (#, *, |), gộp khoảng trắng."""
+    van = re.sub(r"^[\s|:\-]*-{3,}[\s|:\-]*$", " ", "\n".join(dong), flags=re.M)
+    van = re.sub(r"[#*|]", " ", van)
+    return len(re.sub(r"\s+", " ", van).strip())
+
+
+def loi_k14_do_dai(md: str) -> List[str]:
+    """K14 (13/12/2026) — số mục tiêu, độ dài đặt vấn đề và số trang của đề cương theo hướng dẫn chung.
+    Thân đề cương = từ «ĐẶT VẤN ĐỀ» tới trước «TÀI LIỆU THAM KHẢO» (cách hiểu NHẸ nhất của trần 35 trang); sàn 25 trang
+    tính trên cả quyển (cách hiểu nhẹ nhất của sàn). Đề cương cấu trúc cũ ⇒ bỏ qua (rỗng)."""
+    if not re.search(r"^# CHƯƠNG 1\.", md, re.M):
+        return []
+    loi: List[str] = []
+    dong = md.splitlines()
+    h1 = [(so, _chuan(d[2:])) for so, d in enumerate(dong, 1) if re.match(r"^#\s", d)]
+    i_dvd = next((so for so, t in h1 if t == "ĐẶT VẤN ĐỀ"), None)
+    i_tl = next((so for so, t in h1 if t == "TÀI LIỆU THAM KHẢO"), None)
+    if i_dvd is not None:
+        het = next((so for so, _t in h1 if so > i_dvd), len(dong) + 1)
+        dvd = dong[i_dvd:het - 1]
+        i_mt = next((k for k, d in enumerate(dvd) if re.match(r"^##\s+MỤC TIÊU", d)), None)
+        if i_mt is not None:
+            muc_tieu = [d for d in dvd[i_mt + 1:] if re.match(r"^\d+\.\s", d)]
+            if len(muc_tieu) > SO_MUC_TIEU_TOI_DA:
+                loi.append(f"K14 có {len(muc_tieu)} mục tiêu nghiên cứu — hướng dẫn chung mục I.5 cho tối đa "
+                           f"{SO_MUC_TIEU_TOI_DA} mục tiêu (mục tiêu chốt ở G0: sửa tại nguồn G0, không sửa đề cương)")
+        trang_dvd = _so_ky_tu(dvd) / KY_TU_MOI_TRANG_RONG
+        if trang_dvd > SO_TRANG_DAT_VAN_DE_TOI_DA:
+            loi.append(f"K14 đặt vấn đề ước ≥ {trang_dvd:.1f} trang ({_so_ky_tu(dvd)} ký tự, tính rộng tay "
+                       f"{KY_TU_MOI_TRANG_RONG} ký tự/trang) — hướng dẫn chung mục II.5: tối đa "
+                       f"{SO_TRANG_DAT_VAN_DE_TOI_DA} trang")
+        if i_tl is not None and i_tl > i_dvd:
+            ky_tu = _so_ky_tu(dong[i_dvd - 1:i_tl - 1])
+            trang = ky_tu / KY_TU_MOI_TRANG_RONG
+            if trang > SO_TRANG_TOI_DA:
+                loi.append(f"K14 thân đề cương (Đặt vấn đề → hết Chương 3) ước ≥ {trang:.0f} trang ({ky_tu} ký tự, "
+                           f"tính rộng tay {KY_TU_MOI_TRANG_RONG} ký tự/trang) — hướng dẫn chung mục II: tối thiểu "
+                           f"{SO_TRANG_TOI_THIEU}, tối đa 30–{SO_TRANG_TOI_DA} trang")
+    ca_quyen = _so_ky_tu(dong) / KY_TU_MOI_TRANG_CHAT
+    if ca_quyen < SO_TRANG_TOI_THIEU:
+        loi.append(f"K14 cả quyển đề cương ước ≤ {ca_quyen:.0f} trang (tính chặt {KY_TU_MOI_TRANG_CHAT} ký tự/trang) — "
+                   f"hướng dẫn chung mục II: tối thiểu {SO_TRANG_TOI_THIEU} trang")
+    return loi
+
 
 
 def _nam_xuat_ban(muc: str) -> Optional[int]:
@@ -1185,6 +1246,7 @@ def kiem(out_dir: Path, study: str) -> List[str]:
     loi.extend(loi_k13(out_dir, md))
     loi.extend(loi_k13_nlm(md, out_dir))
     loi.extend(loi_k14(md))
+    loi.extend(loi_k14_do_dai(md))
     loi.extend(loi_k15(md))
     loi.extend(loi_k16(out_dir, md))
     import kiem_chuan_de_cuong_theo_muc as _KCM  # noqa: PLC0415
