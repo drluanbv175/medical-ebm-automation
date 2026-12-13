@@ -128,7 +128,9 @@ def test_hang_so_theo_huong_dan():
 def test_kiem_goi_luat_do_dai_tren_dong_thi_hanh():
     dong_thi_hanh = [d.strip() for d in inspect.getsource(K.kiem).splitlines() if not d.strip().startswith("#")]
     assert "qd_k14 = cho_qua_muc_tieu(out_dir, study)" in dong_thi_hanh
-    assert 'loi.extend(loi_k14_do_dai(md, ((qd_k14 or {}).get("chi_tiet") or {}).get("bam_muc_tieu")))' in dong_thi_hanh
+    assert "qd_dvd = cho_qua_dat_van_de(out_dir, study)" in dong_thi_hanh
+    goi = 'loi.extend(loi_k14_do_dai(md, _bam(qd_k14, "bam_muc_tieu"), _bam(qd_dvd, "bam_dat_van_de")))'
+    assert goi in dong_thi_hanh
 
 
 # ── Cho qua luật số mục tiêu (TQ-03, bác sĩ 13/12/2026 «TQ-01 Giữ 3 mục tiêu. K14 sẽ đỏ, nên cần quyết định cho qua
@@ -137,10 +139,10 @@ def test_kiem_goi_luat_do_dai_tren_dong_thi_hanh():
 MA_DT = "de-tai-thu-k14"
 
 
-def _de_cuong(tmp_path: Path, so_muc_tieu: int = 3, sua_muc_tieu: str = "") -> tuple:
+def _de_cuong(tmp_path: Path, so_muc_tieu: int = 3, sua_muc_tieu: str = "", dvd: int = 2000) -> tuple:
     out_dir = tmp_path / "exports" / MA_DT
     out_dir.mkdir(parents=True, exist_ok=True)
-    dong = _dong(so_muc_tieu, chuong=40000)
+    dong = _dong(so_muc_tieu, dvd=dvd, chuong=40000)
     if sua_muc_tieu:
         k = dong.index("1. ***Mục tiêu 1***")
         dong[k] = f"1. ***{sua_muc_tieu}***"
@@ -220,3 +222,69 @@ def test_lenh_ghi_cho_qua(tmp_path, monkeypatch, capsys):
     assert "TQ-03" in capsys.readouterr().out
     assert K.cho_qua_muc_tieu(tmp_path / "exports" / MA_DT, MA_DT) is not None
     assert K.main(["--study", MA_DT, "--cho-qua-muc-tieu", "--ma", "bac-si-thu", "--loi", ""]) == 2
+
+
+# ── Cho qua luật độ dài đặt vấn đề (TQ-03, 14/12/2026): nguồn chữ là ô G1/G0 đã khoá của bác sĩ — máy không rút gọn
+#    thay; quyết định gắn băm ĐÚNG đoạn đặt vấn đề, chữ đổi ⇒ hết hiệu lực; đọc từ vết kiểm toán QMS, fail-closed. ──
+
+def _dvd_dai(so_muc_tieu: int = 2) -> str:
+    return _md(_dong(so_muc_tieu, dvd=5000))
+
+
+def test_cho_qua_dvd_dung_bam_chi_mien_luat_dat_van_de():
+    md = _dvd_dai(3)
+    assert any(d.startswith("K14 đặt vấn đề") for d in K.loi_k14_do_dai(md))
+    loi = K.loi_k14_do_dai(md, None, K.bam_dat_van_de(md))
+    assert not any(d.startswith("K14 đặt vấn đề") for d in loi)
+    assert any(d.startswith("K14 có 3 mục tiêu") for d in loi)  # luật số mục tiêu KHÔNG được miễn theo
+    assert "--cho-qua-dat-van-de" in next(d for d in K.loi_k14_do_dai(md) if d.startswith("K14 đặt vấn đề"))
+
+
+def test_cho_qua_dvd_het_hieu_luc_khi_chu_doi():
+    md = _dvd_dai()
+    bam_cu = K.bam_dat_van_de(md)
+    md2 = md.replace("x" * 5000, "x" * 4999 + "y", 1)
+    assert md2 != md and K.bam_dat_van_de(md2) != bam_cu
+    assert any(d.startswith("K14 đặt vấn đề") for d in K.loi_k14_do_dai(md2, None, bam_cu))
+    # sửa dòng CUỐI đoạn (mục tiêu) cũng làm hết hiệu lực — băm phủ cả đoạn, không chỉ dòng đầu
+    md3 = md.replace("2. ***Mục tiêu 2***", "2. ***Mục tiêu 2 sửa***", 1)
+    assert any(d.startswith("K14 đặt vấn đề") for d in K.loi_k14_do_dai(md3, None, bam_cu))
+
+
+def test_ghi_va_doc_cho_qua_dvd_qua_vet_kiem_toan(tmp_path):
+    out_dir, md = _de_cuong(tmp_path, so_muc_tieu=2, dvd=5000)
+    assert K.cho_qua_dat_van_de(out_dir, MA_DT) is None
+    sk = K.ghi_cho_qua_dat_van_de(out_dir, MA_DT, "bac-si-thu", "TQ-03 đặt vấn đề duyệt A")
+    assert sk["loai"] == "QUYET_DINH_BAC_SI" and sk["doi_tuong"] == "G10"
+    assert sk["chi_tiet"]["tieu_chi"] == "K14-DO-DAI-DAT-VAN-DE" and sk["chi_tiet"]["trang_uoc"] > 2
+    doc = K.cho_qua_dat_van_de(out_dir, MA_DT)
+    assert doc is not None and doc["ly_do"] == "TQ-03 đặt vấn đề duyệt A"
+    assert doc["chi_tiet"]["bam_dat_van_de"] == K.bam_dat_van_de(md)
+    assert not any(d.startswith("K14 đặt vấn đề") for d in K.loi_k14_do_dai(md, None, K._bam(doc, "bam_dat_van_de")))
+    assert K.cho_qua_muc_tieu(out_dir, MA_DT) is None  # hai tiêu chí không lẫn nhau
+
+
+def test_doc_cho_qua_dvd_khong_nhan_quyet_dinh_so_muc_tieu(tmp_path):
+    out_dir, _md = _de_cuong(tmp_path, so_muc_tieu=3, dvd=5000)
+    K.ghi_cho_qua_muc_tieu(out_dir, MA_DT, "bac-si-thu", "Giữ 3 mục tiêu")
+    assert K.cho_qua_muc_tieu(out_dir, MA_DT) is not None
+    assert K.cho_qua_dat_van_de(out_dir, MA_DT) is None
+
+
+def test_ghi_cho_qua_dvd_tu_choi_khi_luat_khong_do_hoac_thieu_loi(tmp_path):
+    out_dir, _md = _de_cuong(tmp_path, so_muc_tieu=2, dvd=2000)
+    with pytest.raises(ValueError, match="không đỏ"):
+        K.ghi_cho_qua_dat_van_de(out_dir, MA_DT, "bac-si-thu", "cho qua")
+    out_dir2, _md2 = _de_cuong(tmp_path / "dai", so_muc_tieu=2, dvd=5000)
+    with pytest.raises(ValueError, match="NGUYÊN VĂN"):
+        K.ghi_cho_qua_dat_van_de(out_dir2, MA_DT, "bac-si-thu", "   ")
+    assert K.cho_qua_dat_van_de(out_dir, MA_DT) is None and K.cho_qua_dat_van_de(out_dir2, MA_DT) is None
+
+
+def test_lenh_ghi_cho_qua_dvd(tmp_path, monkeypatch, capsys):
+    _de_cuong(tmp_path, so_muc_tieu=2, dvd=5000)
+    monkeypatch.setattr(K, "BASE", tmp_path)
+    assert K.main(["--study", MA_DT, "--cho-qua-dat-van-de", "--ma", "bac-si-thu", "--loi", "duyệt A"]) == 0
+    assert "độ dài đặt vấn đề (TQ-03)" in capsys.readouterr().out
+    assert K.cho_qua_dat_van_de(tmp_path / "exports" / MA_DT, MA_DT) is not None
+    assert K.main(["--study", MA_DT, "--cho-qua-dat-van-de", "--ma", "bac-si-thu", "--loi", ""]) == 2
