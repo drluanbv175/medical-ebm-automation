@@ -47,7 +47,14 @@ TOI_DA_TEP = 3000
 # Thư mục KHÔNG quét PII, lý do in ở báo cáo: dữ liệu bản thô/sạch/đã khoá (khử định danh kiểm ở G5 bằng bộ khử định
 # danh, không bằng mẫu văn bản); `.rag` = chỉ mục cắt khúc toàn văn BÀI BÁO đã công bố (không phải dữ liệu người tham
 # gia — đo 01/12: `toan_van_oa/.rag/chunks.jsonl` của C1a); bản lưu tạm của công cụ.
-BO_QUA_THU_MUC = ("05_clean_locked", "04_clean", "03_raw", ".rag", "__pycache__", ".git", "_reskin_backup")
+# 13/12/2026: `toan_van_tltk/` và `toan_van_trong_nuoc/` = bản sao TÀI LIỆU THAM KHẢO đã công bố (chép từ EndNote bằng
+# `chep_toan_van_tltk.py`, kèm lớp chữ OCR `*.pdf.ocr.json` và biên nhận chép) — không phải hồ sơ hay dữ liệu người tham
+# gia, cùng lý do đã bỏ `.rag`. Đo 13/12 (Research Governor, C1a): D6 báo 7 «số căn cước» trong
+# `toan_van_tltk/TLTK-34.pdf.ocr.json` = dãy chữ số của các BẢNG CỠ MẪU trong một sách WHO về cỡ mẫu do OCR đọc liền
+# nhau — báo động giả, đẩy D6 về CAN_XEM và thành việc 🤖 treo trên hòm việc.
+BO_QUA_THU_MUC = ("05_clean_locked", "04_clean", "03_raw", ".rag", "__pycache__", ".git", "_reskin_backup",
+                  "toan_van_tltk",
+                  "toan_van_trong_nuoc")
 
 
 def _muc(ma: str, ten: str, tt: str, chi_tiet: List[str]) -> Dict[str, Any]:
