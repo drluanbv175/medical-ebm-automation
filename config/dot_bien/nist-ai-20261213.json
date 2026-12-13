@@ -1,5 +1,5 @@
 {
-  "ghi_chu": "13/12/2026 — tools/anh_xa_nist_ai.py: đo ánh xạ NIST AI RMF 1.0 (NIST AI 100-1) / Generative AI Profile (NIST AI 600-1) ↔ chốt test của hệ + sổ kiểm kê mô hình AI (600-1 GV-1.6-003). Mỗi đột biến tắt đúng một phép đo N1/N2/N3; test phải đỏ.",
+  "ghi_chu": "13/12/2026 — tools/anh_xa_nist_ai.py: đo ánh xạ NIST AI RMF 1.0 (NIST AI 100-1) / Generative AI Profile (NIST AI 600-1) + WHO LMM 2024 ↔ chốt test của hệ + sổ kiểm kê mô hình AI (600-1 GV-1.6-003). Mỗi đột biến tắt đúng một phép đo N1/N2/N3; test phải đỏ.",
   "dot_bien": [
     {
       "ma": "NIST-N1-SHA",
@@ -13,8 +13,8 @@
       "ma": "NIST-N1-DOI",
       "chot": "[NIST 13/12] bỏ kiểm DOI https ⇒ đỏ",
       "tep": "tools/anh_xa_nist_ai.py",
-      "cu": "        if not _chuoi(n.get(\"doi\")).startswith(\"https://doi.org/10.\"):\n",
-      "moi": "        if False:\n",
+      "cu": "            if not _chuoi(n.get(\"doi\")).startswith(\"https://doi.org/10.\"):\n",
+      "moi": "            if False:\n",
       "test": "tests/test_anh_xa_nist_ai_20261213.py"
     },
     {
@@ -95,6 +95,22 @@
       "tep": "tools/anh_xa_nist_ai.py",
       "cu": "    if not isinstance(so, dict) or so.get(\"schema\") != SCHEMA:\n",
       "moi": "    if not isinstance(so, dict):\n",
+      "test": "tests/test_anh_xa_nist_ai_20261213.py"
+    },
+    {
+      "ma": "NIST-N1-URL-ISBN",
+      "chot": "[WHO 13/12] nguồn không DOI mà thiếu URL chính thức/ISBN vẫn được nhận ⇒ đỏ",
+      "tep": "tools/anh_xa_nist_ai.py",
+      "cu": "        elif not (_chuoi(n.get(\"url\")).startswith(\"https://\") and _chuoi(n.get(\"isbn\"))):\n",
+      "moi": "        elif False:\n",
+      "test": "tests/test_anh_xa_nist_ai_20261213.py"
+    },
+    {
+      "ma": "NIST-N2-MA-WHO",
+      "chot": "[WHO 13/12] bỏ khuôn mã WHO ⇒ dòng WHO của sổ thật thành lỗi ⇒ đỏ",
+      "tep": "tools/anh_xa_nist_ai.py",
+      "cu": "                        r\"|WHO-[A-Z0-9-]+ tr\\.\\d+ [a-z0-9]+(?:-[a-z0-9]+)*)$\")\n",
+      "moi": "                        r\")$\")\n",
       "test": "tests/test_anh_xa_nist_ai_20261213.py"
     }
   ]
