@@ -22,6 +22,7 @@ for _p in (str(ROOT), str(ROOT / "tools"), str(ROOT / "tests")):
 
 import chuan_khoa as CK  # noqa: E402
 import nguyen_tac_cong as NTC  # noqa: E402
+
 from tools import dung_goi_ky as DGK  # noqa: E402
 
 STUDY = "de-tai-gia-hoan-thien-cong"
@@ -30,7 +31,7 @@ NAM = [t for t, _ in CK.NAM_TRUC]
 
 # ───────────────────────────────────────────────────────────────────────────── năm trục: phép đo RIÊNG của cổng
 def _o_chi_xuyen_cong(ntc, cau_hinh):
-    """Ô cổng × trục mà phép đo duy nhất là nguyên tắc xuyên cổng (không có nguyên tắc cổng, không có tiêu chí bổ sung)."""
+    """Ô cổng × trục mà phép đo duy nhất là nguyên tắc xuyên cổng (không nguyên tắc cổng, không tiêu chí bổ sung)."""
     ma_xn = {nt["ma"] for nt in ntc.get("nguyen_tac_xuyen_cong") or []}
     phu = CK.phu_nam_truc(ntc, cau_hinh)
     return sorted(f"{g}×{t}" for g, theo in phu.items() for t, ds in theo.items()
@@ -70,7 +71,8 @@ def _meta_cat_ngang():
     return {"study_id": STUDY, "gate_params": {"G1": {
         "design": "cross_sectional", "population": "người bệnh ngoại trú", "setting": "phòng khám",
         "sampling_design": ["ngau_nhien_don"],
-        "sampling_frame": "danh sách người bệnh đăng ký khám trong ngày; ghi lý do từ chối và so sánh với người từ chối",
+        "sampling_frame": ("danh sách người bệnh đăng ký khám trong ngày; ghi lý do từ chối và so sánh với người "
+                           "từ chối"),
         "bias_controls": [{"sai_lech": "Sai lệch chọn mẫu", "bien_phap": "chọn ngẫu nhiên", "chieu": "về phía không"}],
     }}}
 

@@ -2425,6 +2425,20 @@
     "nt:tai_lap": "manifest băm mọi tệp của gói"
    }
   },
+  "rut_bai_sau_phat_hanh.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "dieu-phoi-g10",
+   "cong": ["G10"],
+   "viec": "kiểm lại rút bài/bày tỏ quan ngại của mọi trích dẫn SAU khi G10 đã khoá (đọc biên nhận A12, cùng hạn A12_RUT_BAI_HAN_NGAY của G10-AUTO-05) — Research Governor gọi mỗi lượt tuần (⑯): quá hạn/PMID chưa kiểm được ⇒ việc hệ chạy lại check_citation_retraction.py, có bài rút ⇒ việc PI; chỉ đọc",
+   "nguoi_dung_phu": [],
+   "nguoi_kiem": [],
+   "chot_kiem": ["tests/test_rut_bai_sau_phat_hanh_20261213.py"],
+   "nguyen_tac": {
+    "nt:trung_thuc": "gộp bất đối xứng: tín hiệu rút bài/bày tỏ quan ngại luôn nhận; chỉ «ok» là sạch; không đọc được biên nhận ≠ sạch",
+    "nt:kiem_soat_cl": "kiểm định kỳ sau phát hành theo hướng hoàn thiện G10 của khung cổng (bác sĩ duyệt 30/11/2026) — bài bị rút sau phát hành không nằm im",
+    "tong:dao_duc": "máy không sửa gói đã khoá; đính chính/thông báo sau phát hành là quyết định của PI"
+   }
+  },
   "run_g1_auto.py": {
    "pham_vi": "nghien_cuu",
    "chu": "thiet-ke-nghien-cuu",
