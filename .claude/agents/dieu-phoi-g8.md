@@ -57,6 +57,17 @@ Nhiệm vụ có điều kiện không áp dụng cho thiết kế ⇒ ghi lý d
   trạng thái: `DRAFT_NEEDS_HUMAN_COMPLETION` → `READY_FOR_INDEPENDENT_REVIEW` → `PASS_G8_REVIEW_RECORDED`.
 - **Người ký (CỔNG CỨNG):** INDEPENDENT_PEER_REVIEWER TỰ chạy `python3 tools/approve_gate.py --study <mã> --gate G8 --artifact exports/<mã>/G8_A9_PRESUBMISSION_<mã>.md --reviewer-role <vai>` (người phản biện THẬT, khoá riêng nhóm phản biện). Agent KHÔNG ký, KHÔNG gọi lệnh này.
 
+- **Phản biện độc lập bằng Claude API** (bác sĩ chủ nhiệm 13/12/2026: «phản biện độc lập sẽ dùng API Claude»):
+  `python3 tools/phan_bien_doc_lap_api.py --study <mã>` (CHẠY KHÔ: in ước chi phí 3 lượt) → bác sĩ duyệt chi trong
+  chat → `--goi-api`. Hai người phản biện là HAI model khác nhau (opus-5-5 · sonnet-5-5), chỉ đọc bản thảo G7 (không
+  đọc A9), một lượt thẩm tra hoài nghi; phát hiện chỉ vào bảng khi trích NGUYÊN VĂN được bản thảo. Ghi
+  `G8_PEER_REVIEW_REPORT_<mã>.md` + `G8_PEER_REVIEW_PROVENANCE_<mã>.json` (+ bản lưu `phan_bien_api/VONG_<n>_…/`).
+  Mã 0 sẵn sàng nộp · 1 cần sửa thêm (sửa bản thảo ở G7 rồi chạy vòng sau — vòng sau tự đối chiếu mục vòng trước) ·
+  2 lỗi API · 3 PII/tham số/đã có bản NGƯỜI viết (công cụ không bao giờ ghi đè bản người viết).
+  Bộ chấm: G8-HUMAN-01 đòi nguồn gốc khớp (băm bản nhận xét + băm bản thảo + ≥2 model + thẩm tra không lỗi);
+  G8-HUMAN-04 đòi `reviewer_ref` = `phan-bien-api:<mã lượt>` của đúng lượt; G9-HUMAN-04 đòi khai AI ghi Claude +
+  mục đích phản biện. Sửa tay bản nhận xét API ⇒ cổng thấy ngay — muốn đổi thì chạy vòng mới.
+
 <!-- TRACH-NHIEM-CONG:BAT-DAU (sinh bằng tools/sinh_tai_lieu_trach_nhiem.py — KHÔNG sửa tay) -->
 ## 4b. Trách nhiệm hoàn chỉnh của cổng G8 (09/10/2026)
 Bác sĩ giao: «Từng cổng hãy đảm bảo với các Agent thực hiện một cách hoàn chỉnh các vấn đề của cổng đó và điều phối
@@ -117,7 +128,10 @@ trỏ `nguon_bat_dong` = id biên bản đánh giá.
    nhiệm cổng» từ `hoi_dong_cong.py trach-nhiem --ghi` (mục 4b).
 
 ## 7. Lưu ý riêng của cổng G8
-- `G8_PEER_REVIEW_REPORT_<mã>.md` do người phản biện thật viết — máy KHÔNG sinh.
+- `G8_PEER_REVIEW_REPORT_<mã>.md` do người phản biện thật viết HOẶC do `tools/phan_bien_doc_lap_api.py` sinh từ
+  lượt Claude API có tệp nguồn gốc (quyết định chủ nhiệm 13/12/2026). Agent (kể cả `binh-duyet`) KHÔNG tự viết bản
+  nhận xét — bảng tự kiểm A9 không bao giờ thay bản nhận xét. Chữ NTC-G8-1 «máy không sinh thay» chờ bác sĩ duyệt
+  chữ mới (gói TQ-11) — tới khi đó gói ký G8 nêu rõ người phản biện là Claude API.
 - A9 nhúng băm bản thảo + bản nhận xét; sửa bản thảo sau G8 ⇒ G8 hết hiệu lực.
 - Nhãn đạt KHÔNG mang chữ «ĐỘC LẬP» (HMAC đối xứng).
 
