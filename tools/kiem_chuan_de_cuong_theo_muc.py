@@ -305,6 +305,32 @@ HON_HOP = r"phương pháp hỗn hợp|hỗn hợp (định tính|định lượ
 CUM_NGAU_NHIEN = (r"ngẫu nhiên (ho[áa] )?theo cụm|thử nghiệm (ngẫu nhiên )?theo cụm|"
                   r"cluster[\s-]randomi[sz]")
 KHONG_KEM_HON = r"không kém hơn|non-?inferiority|thử nghiệm tương đương|equivalence trial"
+# 13/12/2026 — phần mở rộng CÓ ĐIỀU KIỆN bổ sung sau bản rà soát hệ 10 cổng (kiểm chứng trên Mac, nguồn tra PubMed
+# 13/12/2026, kiểm rút bài OK): SPIRIT-PRO 2018 · CONSORT pilot/feasibility 2016 · SAGER 2016 · GRIPP2 2017 · CHART
+# 2025. Chỉ đọc văn bản đề tài tự nêu thiết kế (`van_thiet_ke_de_tai`) — câu ở Đặt vấn đề/Tổng quan («mức hài lòng
+# khác biệt theo giới [11]» của C1a) hay tên bài trong danh mục tham khảo không kích hoạt.
+#: Kết cục do người bệnh tự báo cáo (PRO): tên gọi + các bộ PROM thông dụng.
+KET_CUC_PRO = (r"kết cục (?:do |mà )?(?:người bệnh|bệnh nhân) (?:tự )?báo cáo|patient[\s-]*reported outcomes?|"
+               r"(?<![\w-])e?PROMs?(?![\w-])|(?<![\w-])ePRO(?![\w-])|chất lượng (?:cuộc )?sống liên quan (?:đến |tới )?"
+               r"sức kho[ẻe]|(?<![\w-])(?:EQ-5D(?:-5L|-3L)?|SF-36|SF-12|PROMIS|KDQOL|EORTC QLQ-C30)(?![\w-])")
+#: Thử nghiệm ngẫu nhiên thí điểm/khả thi — KHÔNG phải «thử nghiệm thí điểm bộ câu hỏi/phiếu» (thử công cụ đo).
+THI_DIEM_KHA_THI = (r"thử nghiệm (?:lâm sàng )?(?:ngẫu nhiên )?(?:thí điểm|khả thi)(?! (?:bộ câu hỏi|phiếu|công cụ|thang|"
+                    r"bảng hỏi|quy trình thu thập))|(?<![\w-])(?:pilot|feasibility)(?: and feasibility)? "
+                    r"(?:randomi[sz]ed )?(?:controlled )?trials?(?![\w-])")
+#: Phân tích/so sánh theo giới tính hoặc giới (SAGER: báo cáo giới tính sinh học và giới trong nghiên cứu).
+PHAN_TICH_GIOI = (r"(?:phân tích|so sánh|khác biệt|phân tầng|tương tác)[^.;:\n|]{0,40}?theo (?:giới tính|giới)(?![\w-])|"
+                  r"khác biệt (?:về |giữa hai )?giới(?: tính)?(?![\w-])|"
+                  r"(?<![\w-])(?:sex|gender)[\s-]+(?:differences?|disaggregated|stratified|specific analys[ie]s)(?![\w-])")
+#: Người bệnh/công chúng tham gia VÀO NGHIÊN CỨU (PPI — GRIPP2), không phải «người bệnh tham gia quyết định điều trị».
+SU_THAM_GIA_NGUOI_BENH = (r"(?:sự )?tham gia của (?:người bệnh|bệnh nhân|cộng đồng|công chúng|người dân|đại diện người "
+                          r"bệnh)[^.;:\n|]{0,40}?(?:thiết kế|xây dựng|triển khai|diễn giải|phổ biến|giám sát) "
+                          r"(?:nghiên cứu|đề cương|đề tài|kết quả)|patient and public involvement|"
+                          r"(?<![\w-])PPI(?![\w-])|nhóm (?:tư vấn|cố vấn) (?:người bệnh|bệnh nhân|cộng đồng)")
+#: Chatbot tư vấn sức khoẻ (CHART) — cần CẢ chatbot lẫn ngữ cảnh tư vấn/trả lời câu hỏi sức khoẻ.
+CHATBOT = (r"(?<![\w-])chat ?bots?(?![\w-])|trợ lý ảo|tác tử hội thoại|conversational agents?|"
+           r"(?<![\w-])chat ?gpt(?![\w-])")
+TU_VAN_SUC_KHOE = (r"tư vấn (?:sức kho[ẻe]|y (?:khoa|tế)|điều trị)|lời khuyên (?:sức kho[ẻe]|y (?:khoa|tế))|"
+                   r"health advice|(?:trả lời|giải đáp) (?:các )?câu hỏi (?:về )?(?:sức kho[ẻe]|y (?:khoa|tế)|bệnh)")
 
 _TK_STROBE = {"cross_sectional": "cat_ngang", "cohort": "thuan_tap", "case_control": "benh_chung"}
 
@@ -877,6 +903,31 @@ def chuan_theo_cau_phan(ma: str, md: str) -> List[Tuple[str, str]]:
             if (ho is None or ma in ho) and ham(md)]
 
 
+#: 13/12/2026 — phần mở rộng CÓ ĐIỀU KIỆN đọc trên văn bản thiết kế của đề tài (`van_thiet_ke_de_tai`): (tên chuẩn,
+#: họ thiết kế áp dụng — None = mọi thiết kế có người tham gia, các biểu thức phải CÙNG có mặt, lý do). Lý do KHÔNG
+#: mang tiền tố «thiết kế …» ⇒ chưa có tiêu chí theo mục thì ⚪ «chưa đo được» (`doi_chieu` → `chua_do`), KHÔNG chặn và
+#: KHÔNG BAO GIỜ tính là đạt — như CONSORT-ROUTINE: thiết kế lõi (SPIRIT/CONSORT/STROBE…) vẫn đo đủ, phần mở rộng bổ
+#: sung chi tiết. Bài báo (K18) đổi SPIRIT-PRO → CONSORT-PRO 2013 (`tieu_chi_ban_thao.CHUAN_BAN_THAO`).
+#: CONSORT/SPIRIT-Outcomes 2022 KHÔNG thêm riêng: theo PubMed, CONSORT 2025 (PMID 40228833) và SPIRIT 2025 (PMID
+#: 40294953) đã tích hợp các mục then chốt của phần mở rộng Outcomes/Harms — chấm thêm là trùng mục.
+CHUAN_DIEU_KIEN_THIET_KE: Tuple[Tuple[str, Optional[frozenset], Tuple[str, ...], str], ...] = (
+    ("SPIRIT-PRO 2018", frozenset({"rct"}), (KET_CUC_PRO,), "thử nghiệm có kết cục do người bệnh báo cáo (PRO)"),
+    ("CONSORT Pilot 2016", frozenset({"rct"}), (THI_DIEM_KHA_THI,), "thử nghiệm ngẫu nhiên thí điểm/khả thi"),
+    ("SAGER 2016", None, (PHAN_TICH_GIOI,), "phân tích hoặc so sánh theo giới tính/giới"),
+    ("GRIPP2 2017", None, (SU_THAM_GIA_NGUOI_BENH,),
+     "người bệnh/công chúng tham gia vào nghiên cứu (patient and public involvement)"),
+    ("CHART 2025", None, (CHATBOT, TU_VAN_SUC_KHOE), "đánh giá chatbot AI tư vấn sức khoẻ"),
+)
+
+
+def chuan_dieu_kien_thiet_ke(ma: str, md: str) -> List[Tuple[str, str]]:
+    """[(tên chuẩn, lý do)] của `CHUAN_DIEU_KIEN_THIET_KE` mà văn bản thiết kế của đề tài thoả MỌI biểu thức; lý do
+    không mang tiền tố «thiết kế» (chuẩn có điều kiện, không phải chuẩn cơ sở)."""
+    van_tk = van_thiet_ke_de_tai(md)
+    return [(ten, ly_do) for ten, ho, cac_mau, ly_do in CHUAN_DIEU_KIEN_THIET_KE
+            if (ho is None or ma in ho) and all(co_dieu_kien(m, van_tk) for m in cac_mau)]
+
+
 #: Khối KHÔNG mô tả thiết kế của chính đề tài: chương mở đầu (nhắc nghiên cứu khác), tài liệu tham khảo (tên bài),
 #: phụ lục và phần bàn luận. Điều kiện của phần mở rộng RCT chỉ đọc phần còn lại — «Thiếu thử nghiệm không kém hơn…» ở
 #: Đặt vấn đề hay tên một bài «cluster randomised trial» trong danh mục tham khảo không biến thử nghiệm vượt trội cá
@@ -965,6 +1016,15 @@ NGUON_CHUAN: Dict[str, str] = {
     "TRIPOD-LLM 2025": "Gallifant J et al. Nat Med 2025, doi:10.1038/s41591-024-03425-5 (PMID 39779929)",
     "STROBE-Equity 2025": ("Dewidar O et al. BMJ 2025, doi:10.1136/bmj-2024-083882 (PMID 40903054); cùng bản JAMA Netw "
                            "Open 2025 (PMID 40899932)"),
+    # 13/12/2026 — tra PubMed (metadata + tóm tắt) và kiểm rút bài trước khi ghi
+    "SPIRIT-PRO 2018": "Calvert M et al. JAMA 2018;319(5):483-494, doi:10.1001/jama.2017.21903 (PMID 29411037)",
+    "CONSORT Pilot 2016": "Eldridge SM et al. BMJ 2016;355:i5239, doi:10.1136/bmj.i5239 (PMID 27777223)",
+    "SAGER 2016": ("Heidari S et al. Res Integr Peer Rev 2016;1:2, doi:10.1186/s41073-016-0007-6 (PMID 29451543); "
+                   "Publisher Correction 2024 (PMID 39707570) — đính chính, không phải rút bài"),
+    "GRIPP2 2017": "Staniszewska S et al. BMJ 2017;358:j3453, doi:10.1136/bmj.j3453 (PMID 28768629)",
+    "CHART 2025": ("CHART Collaborative. BMC Med 2025;23(1):447, doi:10.1186/s12916-025-04274-w (PMID 40745595); đồng "
+                   "xuất bản JAMA Netw Open (PMID 40747871), Artif Intell Med (PMID 40753040), Br J Surg (PMID "
+                   "40747825)"),
 }
 
 
@@ -1074,6 +1134,9 @@ def chuan_ap_dung(thiet_ke: str, md: str, bien_the: Optional[str] = None) -> Lis
         van_tk = van_thiet_ke_de_tai(md)
         ra += [(ten, ly_do) for ten, mau, ly_do in CHUAN_DIEU_KIEN_RCT
                if ten not in bi_thay and co_dieu_kien(mau, van_tk)]
+    # 13/12/2026: phần mở rộng có điều kiện đọc trên văn bản thiết kế (PRO · thí điểm · giới · PPI · chatbot) — ⚪
+    da_co = {c for c, _ in ra}
+    ra += [(c, ly) for c, ly in chuan_dieu_kien_thiet_ke(ma, md) if c not in da_co and c not in bi_thay]
     # 08/12/2026: phần mở rộng theo cấu phần AI / mô hình ngôn ngữ lớn / công bằng — tính như chuẩn cơ sở (fail-closed)
     da_co = {c for c, _ in ra}
     ra += [(c, ly) for c, ly in chuan_theo_cau_phan(ma, md) if c not in da_co]

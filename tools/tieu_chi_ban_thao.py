@@ -253,7 +253,9 @@ CHUAN_BAN_THAO: Dict[str, str] = {"SPIRIT 2025": "CONSORT 2025", "PRISMA-P 2015"
                                   # n_of_1 khai cả hai nên K18 gộp trùng (`chuan_ap_dung_ban_thao`)
                                   "SPENT 2019": "CENT 2015",
                                   # 08/12/2026: phần mở rộng AI của thử nghiệm — đề cương SPIRIT-AI, bài báo CONSORT-AI
-                                  "SPIRIT-AI 2020": "CONSORT-AI 2020"}
+                                  "SPIRIT-AI 2020": "CONSORT-AI 2020",
+                                  # 13/12/2026: kết cục do người bệnh báo cáo — đề cương SPIRIT-PRO, bài báo CONSORT-PRO
+                                  "SPIRIT-PRO 2018": "CONSORT-PRO 2013"}
 #: 11/12/2026 (YC-06 — trọn vòng tổng quan phạm vi): chuẩn BÀI BÁO của biến thể THAY chuẩn bài báo của mã chuỗi —
 #: PRISMA-ScR 2018 là phần mở rộng của PRISMA dành riêng cho tổng quan phạm vi (Tricco 2018, PMID 30178033: 20 mục bắt
 #: buộc + 2 tuỳ chọn, bỏ các mục nguy cơ sai lệch/tổng hợp hiệu ứng/mức chắc chắn của PRISMA). Chấm cả PRISMA 2020 là
