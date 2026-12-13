@@ -82,7 +82,10 @@ SCHEMA = "nguyen_tac_cong/v1"
 # 12/12/2026: bác sĩ duyệt «Duyệt cả ba» (gói GOI-QUYET-DINH-KHUNG-NGUYEN-TAC-TOI-CAO_20261212) — THÊM khung_cong G0–G10
 # (YC-15: 1 nguyên tắc tối cao + 3–7 vận hành chọn nguyên chữ + hướng hoàn thiện), anh_xa_khung_bac_si G1–G10 và
 # nguyen_tac_xuyen_suot 5 nguyên tắc (YC-16); không đổi chữ nguyên tắc riêng nào. Vết duyệt ở khoá «duyet_khung».
-BAM_DA_DUYET = "8e65806ac3d4972aa9a9f960a0fe8f677987cbb082f6c3d0bc9473be36064cc7"
+# 13/12/2026: bác sĩ duyệt «TQ-11 duyệt (a)» (gói GOI-QUYET-DINH-HOAN-THIEN-CONG-DOC-LAP_20261213) — thay
+# khung_cong.Gx.huong_hoan_thien G0–G10 bằng chữ đề xuất của gói (việc đã xong theo đo 13/12 rút khỏi danh sách); bản
+# ghi thứ hai của «duyet_khung». Không đổi nguyên tắc tối cao, vận hành, riêng hay ánh xạ.
+BAM_DA_DUYET = "0ba92dd14ab880b5c41b5704fd5c5e08545d476dd213f18504df3983009ac148"
 MA_XN = "NTC-XN"
 TRANG_THAI_KHOA_CAPA = ("nghiem_trong", "chinh")
 

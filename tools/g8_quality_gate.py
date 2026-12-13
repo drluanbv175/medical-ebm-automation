@@ -71,6 +71,7 @@ from typing import Any, Mapping, Optional, Sequence
 import bien_the_thiet_ke as BTTK
 import cong_song as CS
 import gate_contract as GC
+import nguon_goc_phan_bien as NGPB
 import pipeline_freshness as PF
 import placeholder_contract as PC
 
@@ -1285,13 +1286,15 @@ def evaluate_g8_quality(
     design_code: Optional[str] = None,
     tien_de_g7: Optional[Mapping[str, str]] = None,
     attestation_g2: Optional[Mapping[str, Any]] = None,
+    review_provenance: Optional[Mapping[str, Any]] = None,
 ) -> dict[str, Any]:
     """Chấm G8 hai tầng: máy kiểm NỘI DUNG, rồi bằng chứng bình duyệt người thật.
 
     05/10/2026 (soát từng cổng G8): `design_code` — thiết kế SỐNG do evaluate_study tính qua resolve_design_code (G2 >
     G1), vắng thì rơi về checkpoint/G2 như cũ, rỗng ⇒ G8-AUTO-07/08 REVIEW (G8-10); `tien_de_g7` — G7 chấm sống
     ({status, evidence}), vắng ⇒ «không đo được», không bao giờ đạt (G8-06); `attestation_g2` — attestation đã ký trong
-    gói G2 khi G2 đã duyệt, nguồn THẨM QUYỀN cho mã/ngày đăng ký (G8-07)."""
+    gói G2 khi G2 đã duyệt, nguồn THẨM QUYỀN cho mã/ngày đăng ký (G8-07). `review_provenance` (13/12/2026) — tệp nguồn
+    gốc G8_PEER_REVIEW_PROVENANCE khi bản nhận xét do lượt phản biện Claude API viết (`nguon_goc_phan_bien`)."""
     g8 = _g8_meta(meta)
     # 08/12/2026 (G2 phân loại thử nghiệm): lời khai «có phân bổ tiến cứu vào can thiệp» đọc qua MỘT nguồn với G2 và
     # kiểm nhất quán — khoá chuẩn gate_params.G1.interventional, lùi về khoá cũ G8; hai nơi ngược nhau ⇒ True (chiều an
@@ -1660,14 +1663,27 @@ def evaluate_g8_quality(
         "Hoàn tất G7 (kết quả thật từ G6, khai báo ICMJE, A12, đọc lại toàn văn gắn dấu) rồi mới bình duyệt G8.",
     ))
 
-    # ── Tầng BẰNG CHỨNG BÌNH DUYỆT NGƯỜI THẬT ──────────────────────────────
+    # ── Tầng BẰNG CHỨNG BÌNH DUYỆT ĐỘC LẬP ─────────────────────────────────
+    # 13/12/2026 (bác sĩ: «phản biện độc lập sẽ dùng API Claude»): bản nhận xét có thể do lượt phản biện Claude API viết
+    # (tools/phan_bien_doc_lap_api.py). Bản đó phải có NGUỒN GỐC khớp — băm bản nhận xét, băm bản thảo HIỆN TẠI, ≥ 2
+    # người phản biện API có model/băm lời dặn/token thật, thẩm tra chạy được — nếu không thì không tính là bằng chứng.
+    # Bản người viết (không có dòng dấu hiệu) chấm như cũ.
     report_problems = review_report_issues(review_report_text)
+    la_ban_api = NGPB.la_ban_api(review_report_text)
+    if la_ban_api:
+        report_problems += [f"nguồn gốc API: {v}" for v in
+                            NGPB.kiem_nguon_goc(review_report_text, manuscript_text, review_provenance)]
     approval.append(_criterion(
         "G8-HUMAN-01",
-        "Có bản NHẬN XÉT phản biện thật (không phải bản tự kiểm do máy sinh)",
+        "Có bản NHẬN XÉT phản biện độc lập — người phản biện thật hoặc lượt Claude API có nguồn gốc khớp (không phải "
+        "bản tự kiểm A9)",
         "PASS" if not report_problems else "REVIEW",
-        "; ".join(report_problems) if report_problems else "đủ khuyến nghị, lỗi nghiêm trọng, góp ý, câu hỏi, kết luận",
-        f"Người phản biện viết {peer_review_report_name(study)} theo mẫu binh-duyet.md.",
+        "; ".join(report_problems) if report_problems else (
+            "đủ khuyến nghị, lỗi nghiêm trọng, góp ý, câu hỏi, kết luận"
+            + (f" — bản phản biện Claude API, nguồn gốc khớp ({(review_provenance or {}).get('reviewer_ref')})"
+               if la_ban_api else "")),
+        f"Người phản biện viết {peer_review_report_name(study)} theo mẫu binh-duyet.md, hoặc chạy "
+        f"tools/phan_bien_doc_lap_api.py --study {study} --goi-api (không sửa tay bản API).",
     ))
 
     approval.append(_criterion(
@@ -1711,8 +1727,11 @@ def evaluate_g8_quality(
         gate for gate, ref in cross_gate_refs.items()
         if gate != "G8" and ref and g8_ref and norm_ref(ref) == norm_ref(g8_ref)
     ]
+    ref_api = NGPB.kiem_ref_g8(g8_ref, review_report_text, review_provenance)
     if not g8_ref:
         ref_status, ref_evidence = "REVIEW", "chưa có bản ghi phê duyệt G8 để đối chiếu"
+    elif ref_api:
+        ref_status, ref_evidence = "REVIEW", ref_api
     elif clashes:
         ref_status = "REVIEW"
         ref_evidence = (
@@ -1724,10 +1743,11 @@ def evaluate_g8_quality(
         ref_evidence = f"reviewer_ref của G8 ({g8_ref!r}) khác mọi cổng còn lại"
     approval.append(_criterion(
         "G8-HUMAN-04",
-        "Người ký G8 khác người ký các cổng khác (chỉ dấu độc lập)",
+        "Người phản biện G8 (reviewer_ref) khác người ký các cổng khác — lượt Claude API phải khớp nguồn gốc",
         ref_status,
         ref_evidence,
-        "Mời người phản biện KHÔNG phải tác giả/chủ nhiệm, và dùng reviewer_ref riêng.",
+        "Mời người phản biện KHÔNG phải tác giả/chủ nhiệm và dùng reviewer_ref riêng; phản biện Claude API thì ký với "
+        "reviewer_ref «phan-bien-api:<mã lượt>» đúng tệp nguồn gốc.",
     ))
 
     reviewer_declarations = [
@@ -2031,6 +2051,7 @@ def evaluate_study(study: str, out_dir: Path, *, repo_root: Optional[Path] = Non
         design_code=design_code_song,
         tien_de_g7=tien_de_g7,
         attestation_g2=attestation_g2,
+        review_provenance=NGPB.doc_nguon_goc(out_dir, study),
     )
     if write:
         report_path = write_quality_report(study, out_dir, report)

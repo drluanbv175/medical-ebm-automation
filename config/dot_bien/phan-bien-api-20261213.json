@@ -1,0 +1,165 @@
+{
+ "ghi_chu": "13/12/2026 — phản biện độc lập G8 bằng Claude API (bác sĩ chủ nhiệm: «phản biện độc lập sẽ dùng API Claude»): công cụ tools/phan_bien_doc_lap_api.py, kiểm nguồn gốc tools/nguon_goc_phan_bien.py, luật mới ở G8-HUMAN-01/04 và G9-HUMAN-04, mã phản hồi API làm neo truy vết.",
+ "dot_bien": [
+  {
+   "ma": "PBA-G8-H01-BO-NGUON-GOC",
+   "chot": "[G8-HUMAN-01] bản nhận xét API không bị đối chiếu nguồn gốc",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "    if la_ban_api:\n        report_problems += [f\"nguồn gốc API: {v}\" for v in",
+   "moi": "    if False:\n        report_problems += [f\"nguồn gốc API: {v}\" for v in",
+   "test": "tests/test_phan_bien_doc_lap_api_20261213.py"
+  },
+  {
+   "ma": "PBA-G8-H04-BO-REF-API",
+   "chot": "[G8-HUMAN-04] reviewer_ref không đối chiếu lượt phản biện API",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "    elif ref_api:\n        ref_status, ref_evidence = \"REVIEW\", ref_api",
+   "moi": "    elif False:\n        ref_status, ref_evidence = \"REVIEW\", ref_api",
+   "test": "tests/test_phan_bien_doc_lap_api_20261213.py"
+  },
+  {
+   "ma": "PBA-G8-STUDY-KHONG-DOC-NGUON-GOC",
+   "chot": "[G8] evaluate_study không đọc tệp nguồn gốc phản biện API",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "        review_provenance=NGPB.doc_nguon_goc(out_dir, study),",
+   "moi": "        review_provenance=None,",
+   "test": "tests/test_phan_bien_doc_lap_api_20261213.py"
+  },
+  {
+   "ma": "PBA-G9-H04-BO-KHAI-AI",
+   "chot": "[G9-HUMAN-04] đã dùng phản biện API mà không đòi khai AI phản biện",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "        if van_de_pb:\n            ai_ok = False",
+   "moi": "        if False:\n            ai_ok = False",
+   "test": "tests/test_phan_bien_doc_lap_api_20261213.py"
+  },
+  {
+   "ma": "PBA-NG-BO-BAM-BAN-NHAN-XET",
+   "chot": "[nguồn gốc] bản nhận xét API sửa tay sau lượt gọi vẫn qua",
+   "tep": "tools/nguon_goc_phan_bien.py",
+   "cu": "    if _chuoi(bnx.get(\"sha256\")) != bam(report_text):",
+   "moi": "    if False:",
+   "test": "tests/test_phan_bien_doc_lap_api_20261213.py"
+  },
+  {
+   "ma": "PBA-NG-BO-BAM-BAN-THAO",
+   "chot": "[nguồn gốc] bản thảo đổi sau phản biện API vẫn qua",
+   "tep": "tools/nguon_goc_phan_bien.py",
+   "cu": "    if _chuoi(bt.get(\"sha256\")) != bam(manuscript_text):",
+   "moi": "    if False:",
+   "test": "tests/test_phan_bien_doc_lap_api_20261213.py"
+  },
+  {
+   "ma": "PBA-NG-MOT-NGUOI-DU",
+   "chot": "[nguồn gốc] một người phản biện API là đủ",
+   "tep": "tools/nguon_goc_phan_bien.py",
+   "cu": "SO_NGUOI_PHAN_BIEN_TOI_THIEU = 2",
+   "moi": "SO_NGUOI_PHAN_BIEN_TOI_THIEU = 1",
+   "test": "tests/test_phan_bien_doc_lap_api_20261213.py"
+  },
+  {
+   "ma": "PBA-NG-THAM-TRA-LOI-BO-QUA",
+   "chot": "[nguồn gốc] lượt thẩm tra lỗi vẫn tính là đạt",
+   "tep": "tools/nguon_goc_phan_bien.py",
+   "cu": "    elif tt.get(\"loi\"):",
+   "moi": "    elif False:",
+   "test": "tests/test_phan_bien_doc_lap_api_20261213.py"
+  },
+  {
+   "ma": "PBA-NG-REF-KHONG-TIEN-TO",
+   "chot": "[nguồn gốc] bản API mà sổ cái ghi ref thường vẫn qua",
+   "tep": "tools/nguon_goc_phan_bien.py",
+   "cu": "    if la_ban_api(report_text):\n        return (f\"bản nhận xét do lượt Claude API viết",
+   "moi": "    if False:\n        return (f\"bản nhận xét do lượt Claude API viết",
+   "test": "tests/test_phan_bien_doc_lap_api_20261213.py"
+  },
+  {
+   "ma": "PBA-NG-KHAI-AI-BO-CLAUDE",
+   "chot": "[G9 khai AI] không đòi ghi Claude trong tools",
+   "tep": "tools/nguon_goc_phan_bien.py",
+   "cu": "    if not any(_CLAUDE_RE.search(x) for x in cong_cu):",
+   "moi": "    if False:",
+   "test": "tests/test_phan_bien_doc_lap_api_20261213.py"
+  },
+  {
+   "ma": "PBA-NG-KHAI-AI-BO-MUC-DICH",
+   "chot": "[G9 khai AI] không đòi mục đích phản biện",
+   "tep": "tools/nguon_goc_phan_bien.py",
+   "cu": "    if not any(_MUC_DICH_PHAN_BIEN_RE.search(x) for x in muc_dich):",
+   "moi": "    if False:",
+   "test": "tests/test_phan_bien_doc_lap_api_20261213.py"
+  },
+  {
+   "ma": "PBA-NG-DA-DUNG-BO-VONG-CU",
+   "chot": "[G9] chỉ nhìn tệp nguồn gốc hiện hành, bỏ qua vòng cũ",
+   "tep": "tools/nguon_goc_phan_bien.py",
+   "cu": "    return vong.is_dir() and any(vong.glob(\"VONG_*/\" + ten_nguon_goc(study)))",
+   "moi": "    return False",
+   "test": "tests/test_phan_bien_doc_lap_api_20261213.py"
+  },
+  {
+   "ma": "PBA-TOOL-BO-SAN-SUA-LON",
+   "chot": "[công cụ] còn lỗi nghiêm trọng mà khuyến nghị cuối không bị kéo lên «Sửa lớn»",
+   "tep": "tools/phan_bien_doc_lap_api.py",
+   "cu": "san = \"sua_lon\" if nghiem else \"chap_nhan\"",
+   "moi": "san = \"chap_nhan\"",
+   "test": "tests/test_phan_bien_doc_lap_api_20261213.py"
+  },
+  {
+   "ma": "PBA-TOOL-BO-NGUYEN-VAN",
+   "chot": "[công cụ] phát hiện trích không nguyên văn vẫn vào bảng lỗi",
+   "tep": "tools/phan_bien_doc_lap_api.py",
+   "cu": "            if not API.co_nguyen_van(trich, van):",
+   "moi": "            if False:",
+   "test": "tests/test_phan_bien_doc_lap_api_20261213.py"
+  },
+  {
+   "ma": "PBA-TOOL-BO-HA-MUC",
+   "chot": "[công cụ] thẩm tra hạ mức nghiêm trọng → nhỏ không có tác dụng",
+   "tep": "tools/phan_bien_doc_lap_api.py",
+   "cu": "r[\"muc_truoc_tham_tra\"], r[\"muc\"] = \"nghiem_trong\", \"nho\"",
+   "moi": "r[\"muc_truoc_tham_tra\"] = \"nghiem_trong\"",
+   "test": "tests/test_phan_bien_doc_lap_api_20261213.py"
+  },
+  {
+   "ma": "PBA-TOOL-BO-TRUNG",
+   "chot": "[công cụ] phát hiện trùng giữa hai người phản biện bị tính hai lần",
+   "tep": "tools/phan_bien_doc_lap_api.py",
+   "cu": "            if isinstance(tv, int) and tv < i and tv in id_giu:",
+   "moi": "            if False:",
+   "test": "tests/test_phan_bien_doc_lap_api_20261213.py"
+  },
+  {
+   "ma": "PBA-TOOL-KN-LA",
+   "chot": "[công cụ] khuyến nghị ngoài bốn mức không bị từ chối",
+   "tep": "tools/phan_bien_doc_lap_api.py",
+   "cu": "    if kn not in MUC_KN:",
+   "moi": "    if False:",
+   "test": "tests/test_phan_bien_doc_lap_api_20261213.py"
+  },
+  {
+   "ma": "PBA-TOOL-PII-BO",
+   "chot": "[công cụ] bản thảo có mẫu định danh người bệnh vẫn gửi API",
+   "tep": "tools/phan_bien_doc_lap_api.py",
+   "cu": "    if pii:\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_phan_bien_doc_lap_api_20261213.py"
+  },
+  {
+   "ma": "PBA-TOOL-GHI-DE-NGUOI",
+   "chot": "[công cụ] ghi đè bản nhận xét do người viết",
+   "tep": "tools/phan_bien_doc_lap_api.py",
+   "cu": "    if bc_path.is_file() and not NG.la_ban_api(",
+   "moi": "    if False and not NG.la_ban_api(",
+   "test": "tests/test_phan_bien_doc_lap_api_20261213.py"
+  },
+  {
+   "ma": "PBA-API-ID-PHAN-HOI",
+   "chot": "[api_claude_nc] mã phản hồi nhận giá trị không phải chuỗi",
+   "tep": "tools/api_claude_nc.py",
+   "cu": "id_phan_hoi=(getattr(resp, \"id\", None) if isinstance(getattr(resp, \"id\", None), str) else None),",
+   "moi": "id_phan_hoi=getattr(resp, \"id\", None),",
+   "test": "tests/test_phan_bien_doc_lap_api_20261213.py"
+  }
+ ]
+}

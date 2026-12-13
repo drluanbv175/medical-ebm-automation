@@ -248,6 +248,103 @@
     "vai": "he_thong",
     "ma": "khoa_he_thong"
    }
+  },
+  {
+   "ma": "TD-20261213-v1-09",
+   "phien_ban": 1,
+   "luc": "2026-12-13T12:14:56Z",
+   "ly_do": "Hoàn thiện cổng theo bản đo tự động từng cổng (bác sĩ 13/12: «Nếu cổng nào chưa đạt 100% hãy hoàn thiện cho đạt 100% giúp tôi»): G2 khoa_hoc + G4 chat_luong có phép đo riêng; gói ký G3 mang rủi ro chọn mẫu/sai lệch; gói ký G4 đo SAP ↔ bộ máy G6; rút bài SAU phát hành + Research Governor ⑯; test + đột biến G8-HUMAN-02; TQ-11 thay «hướng hoàn thiện» G0–G10 bằng chữ đã duyệt (bác sĩ: «TQ-11 duyệt (a)»).",
+   "tep": [
+    ".claude/agents/dieu-phoi-g10.md",
+    "config/dot_bien/hoan-thien-cong-ban-do-20261213.json",
+    "config/nam_truc_khoa.json",
+    "config/nguyen_tac_cong.json",
+    "tests/test_governor_nghien_cuu_20261201.py",
+    "tests/test_hoan_thien_cong_ban_do_20261213.py",
+    "tests/test_rut_bai_sau_phat_hanh_20261213.py",
+    "tools/dung_goi_ky.py",
+    "tools/governor_nghien_cuu.py",
+    "tools/rut_bai_sau_phat_hanh.py"
+   ],
+   "can_cu": [
+    {
+     "loai": "commit",
+     "gia_tri": "10d44b2f"
+    },
+    {
+     "loai": "commit",
+     "gia_tri": "ed2b3898"
+    },
+    {
+     "loai": "commit",
+     "gia_tri": "40a6541b"
+    },
+    {
+     "loai": "commit",
+     "gia_tri": "532db318"
+    },
+    {
+     "loai": "commit",
+     "gia_tri": "522f6567"
+    },
+    {
+     "loai": "commit",
+     "gia_tri": "ac7ee5e9"
+    },
+    {
+     "loai": "commit",
+     "gia_tri": "4ac74502"
+    },
+    {
+     "loai": "commit",
+     "gia_tri": "1654537a"
+    },
+    {
+     "loai": "tep",
+     "gia_tri": "audit/GOI-QUYET-DINH-HOAN-THIEN-CONG-DOC-LAP_20261213.md"
+    }
+   ],
+   "capa": null,
+   "tac_nhan": {
+    "vai": "agent",
+    "ma": "dieu-phoi-nghien-cuu"
+   }
+  },
+  {
+   "ma": "TD-20261213-v1-10",
+   "phien_ban": 1,
+   "luc": "2026-12-13T12:14:57Z",
+   "ly_do": "Phản biện độc lập G8 bằng Claude API (bác sĩ chủ nhiệm 13/12: «phản biện độc lập sẽ dùng API Claude»): công cụ phan_bien_doc_lap_api.py (hai model + thẩm tra, trích nguyên văn, chạy khô mặc định), kiểm nguồn gốc nguon_goc_phan_bien.py, G8-HUMAN-01/04 + G9-HUMAN-04 đọc tệp nguồn gốc, mã phản hồi API làm neo truy vết; dạy dieu-phoi-g8 + binh-duyet; 29 test, 20/20 đột biến.",
+   "tep": [
+    ".claude/agents/binh-duyet.md",
+    ".claude/agents/dieu-phoi-g8.md",
+    "config/dot_bien/phan-bien-api-20261213.json",
+    "tests/test_phan_bien_doc_lap_api_20261213.py",
+    "tools/api_claude_nc.py",
+    "tools/g8_quality_gate.py",
+    "tools/g9_quality_gate.py",
+    "tools/nguon_goc_phan_bien.py",
+    "tools/phan_bien_doc_lap_api.py"
+   ],
+   "can_cu": [
+    {
+     "loai": "commit",
+     "gia_tri": "b1dbd0b6"
+    },
+    {
+     "loai": "commit",
+     "gia_tri": "b185b836"
+    },
+    {
+     "loai": "lenh",
+     "gia_tri": "tools/kiem_dot_bien_dinh_ky.py --tai-cho --chi PBA-*"
+    }
+   ],
+   "capa": null,
+   "tac_nhan": {
+    "vai": "agent",
+    "ma": "dieu-phoi-nghien-cuu"
+   }
   }
  ]
 }

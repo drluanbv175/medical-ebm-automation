@@ -127,6 +127,9 @@ def _mac_dinh():
         ("giam_sat_agent.py", "kiem"): _lop("phep_giam_sat"),
         ("lop_quy_chuan.py", "kiem"): _lop("phep_do"),
         ("yeu_cau_hoan_thien.py", "kiem"): _lop("yeu_cau"),
+        # 13/12/2026 — ⑯ rút bài sau phát hành (chỉ gọi khi G10 đã khoá; mặc định «còn hạn»)
+        ("rut_bai_sau_phat_hanh.py", None): (0, _j({"ket": "CON_HAN", "ly_do": "còn hạn", "bai_rut": [],
+                                                    "chua_kiem_duoc": []}), ""),
     }
 
 
@@ -399,7 +402,7 @@ def test_danh_sach_lenh_duoc_goi_dung_tap_da_duyet():
         ("quan_tri_du_lieu.py", None), ("phan_tich_tac_dong.py", None), ("tam_nguyen_tac_de_cuong.py", None),
         ("chuan_khoa.py", "kiem"), ("chuan_khoa.py", "kiem-toan"), ("so_khoa.py", "hieu-luc"),
         ("kiem_chung_he_thong.py", "kiem"), ("giam_sat_agent.py", "kiem"), ("lop_quy_chuan.py", "kiem"),
-        ("yeu_cau_hoan_thien.py", "kiem")})
+        ("yeu_cau_hoan_thien.py", "kiem"), ("rut_bai_sau_phat_hanh.py", None)})
 
 
 @pytest.mark.parametrize("lenh", [
