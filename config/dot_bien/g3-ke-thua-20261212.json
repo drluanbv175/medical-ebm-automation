@@ -1,0 +1,77 @@
+{
+ "ghi_chu": "Mảnh của PR kế thừa bảng G3 người soạn (12/12/2026, CAPA-20261212-01 BTM): bảng máy soạn thay bảng người soạn v1 phải mang theo bốn cột Nhóm/Vai trò/Mã chuẩn/Lý do và mọi mục người soạn (quy tắc trích, ánh xạ xét nghiệm, danh mục mã, quyết định chủ nhiệm) từ bản lưu bất biến; sinh_bo_bien_xlsx dựng được từ bảng đó (CI #628 đỏ ở chốt xlsx dữ liệu thật).",
+ "dot_bien": [
+  {
+   "ma": "KT-COT",
+   "chot": "[kế thừa G3] bốn cột Nhóm/Vai trò/Mã chuẩn/Lý do vào bảng trường",
+   "tep": "tools/bang_bien_g3.py",
+   "cu": "    if cot_kt is not None:  # bốn cột người soạn",
+   "moi": "    if False:  # bốn cột người soạn",
+   "test": "tests/test_bang_bien_g3_ke_thua_20261212.py"
+  },
+  {
+   "ma": "KT-MUC",
+   "chot": "[kế thừa G3] mục người soạn chép nguyên văn cuối bảng",
+   "tep": "tools/bang_bien_g3.py",
+   "cu": "    if kt[\"muc\"]:\n        so_muc = 7\n",
+   "moi": "    if False:\n        so_muc = 7\n",
+   "test": "tests/test_bang_bien_g3_ke_thua_20261212.py"
+  },
+  {
+   "ma": "KT-LOC-MAY",
+   "chot": "[kế thừa G3] không chép mục máy sinh lại (Cách dùng, Biến phái sinh, Mã thiếu…)",
+   "tep": "tools/bang_bien_g3.py",
+   "cu": "    return any(t.startswith(x) for x in MUC_MAY_SINH_LAI)",
+   "moi": "    return False",
+   "test": "tests/test_bang_bien_g3_ke_thua_20261212.py"
+  },
+  {
+   "ma": "KT-SHA",
+   "chot": "[kế thừa G3] bản lưu lệch SHA sổ khoá ⇒ không kế thừa, báo PI",
+   "tep": "tools/bang_bien_g3.py",
+   "cu": "    if not p.is_file() or _sha256_tep(p) != sha:\n        return None, (f\"sổ khoá ghi bản lưu",
+   "moi": "    if not p.is_file():\n        return None, (f\"sổ khoá ghi bản lưu",
+   "test": "tests/test_bang_bien_g3_ke_thua_20261212.py"
+  },
+  {
+   "ma": "KT-O1",
+   "chot": "[kế thừa G3] trường form lặp lấy dòng ô 1 của bảng cũ",
+   "tep": "tools/bang_bien_g3.py",
+   "cu": "            elif dai_dien.get(ten) in cot:",
+   "moi": "            elif False:",
+   "test": "tests/test_bang_bien_g3_ke_thua_20261212.py"
+  },
+  {
+   "ma": "KT-GHI-CHU",
+   "chot": "[kế thừa G3] ghi chú duyệt trước mục đầu của bảng NGƯỜI SOẠN được giữ",
+   "tep": "tools/bang_bien_g3.py",
+   "cu": "    if DAU_MAY not in chu:  # bảng NGƯỜI SOẠN",
+   "moi": "    if False:  # bảng NGƯỜI SOẠN",
+   "test": "tests/test_bang_bien_g3_ke_thua_20261212.py"
+  },
+  {
+   "ma": "KT-XEM",
+   "chot": "[kế thừa G3] việc PI cần xem tay của phần kế thừa vào mục 6",
+   "tep": "tools/bang_bien_g3.py",
+   "cu": "    xem += kt[\"xem\"]\n",
+   "moi": "    xem += []\n",
+   "test": "tests/test_bang_bien_g3_ke_thua_20261212.py"
+  },
+  {
+   "ma": "KT-CHAN-TRANG",
+   "chot": "[kế thừa G3] bỏ chân trang «Cần bác sĩ kiểm chứng» — kế thừa lại không phình",
+   "tep": "tools/bang_bien_g3.py",
+   "cu": "    ra[\"muc\"] = [(t, _bo_duoi_mien_tru(than))",
+   "moi": "    ra[\"muc\"] = [(t, list(than))",
+   "test": "tests/test_bang_bien_g3_ke_thua_20261212.py"
+  },
+  {
+   "ma": "KT-THIEU-GACH",
+   "chot": "[kế thừa G3] trường mới không có ở bảng cũ ⇒ «—», không bịa",
+   "tep": "tools/bang_bien_g3.py",
+   "cu": "[(cot_kt.get(ten) or {}).get(c) or \"—\" for c in COT_KE_THUA]",
+   "moi": "[(cot_kt.get(ten) or {}).get(c) or \"x\" for c in COT_KE_THUA]",
+   "test": "tests/test_bang_bien_g3_ke_thua_20261212.py"
+  }
+ ]
+}
