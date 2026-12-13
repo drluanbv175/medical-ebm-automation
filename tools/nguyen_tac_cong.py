@@ -52,7 +52,7 @@ import argparse
 import json
 import sys
 from pathlib import Path
-from typing import Any, Dict, Iterable, List, Optional
+from typing import Any, Dict, Iterable, List, Optional, Tuple
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import qms_chung as Q  # noqa: E402
@@ -226,18 +226,34 @@ def cham_song(study: str, out_dir: Path, cong: Optional[List[str]] = None) -> Di
     return ra
 
 
-def _capa_chan(qd: Path, gate: str) -> List[str]:
+def _phan_dinh_capa(qd: Path, gate: str) -> Tuple[List[str], List[str]]:
+    """(lý do CHẶN, ghi chú trung thực). CAPA mở mức chặn có phạm vi chạm khâu ≤ `gate` chỉ CHẶN khi còn khắc phục dở ở
+    khâu ≤ `gate` hoặc không phân định được (`capa.khau_khac_phuc_con_do` — fail-closed). Khắc phục ở khâu ≤ `gate` đã
+    xong có căn cứ ⇒ không chặn `gate`, nhưng GHI vào trung thực (minh bạch: CAPA vẫn mở ở khâu sau). Chuỗi lý do chặn
+    giữ NGUYÊN khuôn cũ (governor/chuan_khoa khớp tiền tố «CAPA »)."""
     import capa as C  # noqa: PLC0415
 
     den = set(Q.CONG[: Q.CONG.index(gate) + 1])
-    ra = []
+    chan: List[str] = []
+    ghi_chu: List[str] = []
     for c in C.ds_capa(qd):
         if c.get("trang_thai") in ("DONG", "HUY") or c.get("muc_do") not in TRANG_THAI_KHOA_CAPA:
             continue
         cham = sorted(set((c.get("pham_vi") or {}).get("cong") or []) & den, key=Q.CONG.index)
-        if cham:
-            ra.append(f"CAPA {c.get('ma')} ({c.get('muc_do')}, {c.get('trang_thai')}) còn mở ở {', '.join(cham)}")
-    return ra
+        if not cham:
+            continue
+        if C.khau_khac_phuc_con_do(c, gate) == []:
+            sau = C.khau_khac_phuc_sau(c, gate)
+            ghi_chu.append(f"CAPA {c.get('ma')} ({c.get('muc_do')}, {c.get('trang_thai')}) còn mở nhưng mọi khắc phục ở "
+                           f"khâu ≤ {gate} đã xong có căn cứ — không chặn {gate}; còn khắc phục ở "
+                           f"{', '.join(sau) or 'không khâu nào (chờ đánh giá hiệu lực/đóng)'}")
+            continue
+        chan.append(f"CAPA {c.get('ma')} ({c.get('muc_do')}, {c.get('trang_thai')}) còn mở ở {', '.join(cham)}")
+    return chan, ghi_chu
+
+
+def _capa_chan(qd: Path, gate: str) -> List[str]:
+    return _phan_dinh_capa(qd, gate)[0]
 
 
 def trinh_ky(study: str, gate: str, out_dir: Path, *, trach: Optional[Dict[str, Any]] = None,
@@ -281,7 +297,9 @@ def trinh_ky(study: str, gate: str, out_dir: Path, *, trach: Optional[Dict[str, 
     chan += [f"sổ khoá: {x}" for x in kk["do"]]
     if kk.get("chua_chup") and not kk["do"]:
         trung_thuc.append("sổ khoá chưa khởi tạo — chưa có bằng chứng máy rằng khâu đã khoá không bị sửa sau khoá")
-    chan += _capa_chan(qd, gate)
+    capa_chan, capa_ghi_chu = _phan_dinh_capa(qd, gate)
+    chan += capa_chan
+    trung_thuc += capa_ghi_chu
     # ⚪ CHẶN trình (không chỉ ghi chú): phần chưa đo được là việc hệ phải xây/chạy — không đẩy sang người ký.
     chan += [f"nguyên tắc {n['ma']} «{n['ten']}» chưa đo được ({n['ly_do']}) — hệ xây/chạy phép đo trước khi trình"
              for n in nguyen_tac if n["mau"] == XAM]

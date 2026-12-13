@@ -211,6 +211,48 @@ def goc_tac_dong(capa: Dict[str, Any]) -> List[str]:
     return [g for g in Q.CONG if g in tap]
 
 
+# ── CAPA ĐANG MỞ CÓ CÒN CHẶN MỘT KHÂU KHÔNG (13/12/2026, đề xuất TQ-11 — CHỜ BÁC SĨ DUYỆT) ─────────────────────────────
+# Câu chữ nguyên tắc NTC-XN đã duyệt: «không còn … CAPA mở ẢNH HƯỞNG TỚI KHÂU ĐÓ». Khắc phục ở khâu K chỉ có thể đổi
+# nội dung của K và các khâu SAU K; nên một CAPA chỉ còn ảnh hưởng tới khâu G khi còn hành động khắc phục dở ở một khâu
+# ≤ G. Luật cũ chặn G bất kỳ khi CAPA chưa ĐÓNG — mà CAPA chỉ đóng được sau khâu cuối cùng của nó (vd G10) ⇒ vòng khoá
+# chết: mọi khâu trước phải chờ khâu sau (C1a 13/12/2026, CAPA-20261203-01). Hàm này phân định, FAIL-CLOSED.
+TRANG_THAI_PHAN_DINH_KHAU = ("DANG_KHAC_PHUC", "CHO_DANH_GIA_HIEU_LUC")
+
+
+def khau_khac_phuc_con_do(capa: Dict[str, Any], gate: str) -> Optional[List[str]]:
+    """Các khâu ≤ `gate` của CAPA còn hành động khắc phục DỞ (theo thứ tự cổng).
+
+    [] = mọi hành động khắc phục ở khâu ≤ `gate` đã `xong` và có ≥ 1 căn cứ kiểm được ⇒ CAPA không còn ảnh hưởng tới
+    `gate` (dù còn mở ở khâu sau). None = KHÔNG phân định được — CAPA chưa tới bước khắc phục (MO/DA_PHAN_TICH: chưa
+    biết sửa khâu nào), danh sách khắc phục rỗng/hỏng, hành động thiếu khâu hoặc khâu lạ, `gate` lạ ⇒ người gọi PHẢI
+    coi là CHẶN. Chỉ đọc bản ghi, không ghi gì."""
+    if capa.get("trang_thai") not in TRANG_THAI_PHAN_DINH_KHAU or gate not in Q.CONG:
+        return None
+    kp = capa.get("khac_phuc")
+    if not isinstance(kp, list) or not kp:
+        return None
+    vt = Q.CONG.index(gate)
+    do = set()
+    for h in kp:
+        if not isinstance(h, dict) or h.get("khau") not in Q.CONG:
+            return None
+        if Q.CONG.index(h["khau"]) > vt:
+            continue
+        if h.get("xong") is not True or _kiem_can_cu(h.get("bang_chung"), "khac_phuc"):
+            do.add(h["khau"])
+    return [g for g in Q.CONG if g in do]
+
+
+def khau_khac_phuc_sau(capa: Dict[str, Any], gate: str) -> List[str]:
+    """Các khâu SAU `gate` còn hành động khắc phục chưa xong — để báo minh bạch khi CAPA không chặn `gate`."""
+    if gate not in Q.CONG:
+        return []
+    vt = Q.CONG.index(gate)
+    con = {h.get("khau") for h in capa.get("khac_phuc") or [] if isinstance(h, dict) and h.get("khau") in Q.CONG
+           and Q.CONG.index(h["khau"]) > vt and h.get("xong") is not True}
+    return [g for g in Q.CONG if g in con]
+
+
 def _bam_tac_dong(td: Dict[str, Any]) -> str:
     """Băm phần QUYẾT ĐỊNH của danh sách tác động (gốc · khâu bị ảnh hưởng · khâu đã khoá · đo được) — không gồm giờ đo,
     chữ ký (ký lại trong lúc khắc phục là chuyện thường) hay văn bản lỗi."""
