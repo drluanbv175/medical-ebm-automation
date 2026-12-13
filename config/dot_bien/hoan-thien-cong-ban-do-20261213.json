@@ -1,0 +1,69 @@
+{
+ "ghi_chu": "13/12/2026 — hoàn thiện cổng theo bản đo tự động từng cổng (bác sĩ: «Nếu cổng nào chưa đạt 100% hãy hoàn thiện cho đạt 100% giúp tôi»): G2 khoa_hoc và G4 chat_luong có phép đo riêng của cổng (tiêu chí bộ chấm đang có, chuẩn áp dụng đúng cổng); mục G3 của gói ký mang khối rủi ro trước khi khoá (JBI chọn mẫu, ROBINS-E sai lệch), hỏng/thiếu ⇒ «chưa đo được».",
+ "dot_bien": [
+  {
+   "ma": "HTC-G2-KHOA-HOC-BO-SUNG-BO",
+   "chot": "[Năm trục] ô G2 × khoa_hoc quay lại chỉ có nguyên tắc xuyên cổng",
+   "tep": "config/nam_truc_khoa.json",
+   "cu": "\"khoa_hoc\": [",
+   "moi": "\"khoa_hoc_cu\": [",
+   "test": "tests/test_hoan_thien_cong_ban_do_20261213.py"
+  },
+  {
+   "ma": "HTC-G4-CHAT-LUONG-CHUAN-SAI",
+   "chot": "[Năm trục] tiêu chí bổ sung G4 chat_luong mang chuẩn không áp dụng cho G4",
+   "tep": "config/nam_truc_khoa.json",
+   "cu": "\"tieu_chi\": \"G4-AUTO-13\",\n     \"chuan\": \"SAP-GAMBLE-2017\"",
+   "moi": "\"tieu_chi\": \"G4-AUTO-13\",\n     \"chuan\": \"CIOMS-2016\"",
+   "test": "tests/test_hoan_thien_cong_ban_do_20261213.py"
+  },
+  {
+   "ma": "HTC-G3-KHONG-GAN-RUI-RO",
+   "chot": "[Gói ký G3] mục G3 không mang khối rủi ro trước khi khoá",
+   "tep": "tools/dung_goi_ky.py",
+   "cu": "            item[\"rui_ro_truoc_khoa\"] = rui_ro_truoc_khoa_g3(ctx.out_dir, ctx.study)\n",
+   "moi": "            pass\n",
+   "test": "tests/test_hoan_thien_cong_ban_do_20261213.py"
+  },
+  {
+   "ma": "HTC-G3-MD-KHONG-IN",
+   "chot": "[Gói ký G3] Markdown gói ký không in khối rủi ro",
+   "tep": "tools/dung_goi_ky.py",
+   "cu": "            d += _dong_rui_ro_g3(m[\"rui_ro_truoc_khoa\"])\n",
+   "moi": "            pass\n",
+   "test": "tests/test_hoan_thien_cong_ban_do_20261213.py"
+  },
+  {
+   "ma": "HTC-G3-THIEU-META-IM-LANG",
+   "chot": "[Gói ký G3] thiếu study_meta.json mà không báo «chưa đo được»",
+   "tep": "tools/dung_goi_ky.py",
+   "cu": "        return {\"chon_mau\": {\"loi\": loi}, \"sai_lech\": {\"loi\": loi}}\n",
+   "moi": "        return {\"chon_mau\": {}, \"sai_lech\": {}}\n",
+   "test": "tests/test_hoan_thien_cong_ban_do_20261213.py"
+  },
+  {
+   "ma": "HTC-G3-ENGINE-HONG-LAM-SAP",
+   "chot": "[Gói ký G3] engine chọn mẫu hỏng làm sập gói ký thay vì «chưa đo được»",
+   "tep": "tools/dung_goi_ky.py",
+   "cu": "    except Exception as exc:  # noqa: BLE001 — engine hỗ trợ hỏng không được làm sập gói ký; báo «chưa đo được»\n",
+   "moi": "    except ZeroDivisionError as exc:  # noqa: BLE001\n",
+   "test": "tests/test_hoan_thien_cong_ban_do_20261213.py"
+  },
+  {
+   "ma": "HTC-G3-SAI-LECH-KHONG-DO",
+   "chot": "[Gói ký G3] dự báo sai lệch bị bỏ khỏi gói ký",
+   "tep": "tools/dung_goi_ky.py",
+   "cu": "        ra[\"sai_lech\"] = {\"ket_luan\": kq.get(\"ket_luan\"), \"ly_do\": kq.get(\"ly_do\"),",
+   "moi": "        ra[\"sai_lech\"] = {\"loi\": \"chưa đo được\", \"ket_luan\": kq.get(\"ket_luan\"), \"ly_do\": kq.get(\"ly_do\"),",
+   "test": "tests/test_hoan_thien_cong_ban_do_20261213.py"
+  },
+  {
+   "ma": "HTC-G3-KHOANG-TRONG-AN",
+   "chot": "[Gói ký G3] khoảng trống sai lệch không in cho người duyệt",
+   "tep": "tools/dung_goi_ky.py",
+   "cu": "        if sl.get(\"ket_luan\") != \"KHONG_AP_DUNG\":\n",
+   "moi": "        if False:\n",
+   "test": "tests/test_hoan_thien_cong_ban_do_20261213.py"
+  }
+ ]
+}
