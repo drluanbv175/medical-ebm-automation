@@ -63,6 +63,8 @@ Lệnh:
         # = mo-phien-ban: mở phiên bản mới v(N+1), vN giữ nguyên
   python3 tools/so_khoa.py hieu-luc [--study <mã>] [--json]   # hiệu lực biện pháp khoá: mã 1 khi 🔴, 2 khi ⚪
   python3 tools/so_khoa.py phan-loai-mo --study <mã> --stt N --nguyen-nhan … [--ghi]   # hồi cứu lần mở trước luật
+  python3 tools/so_khoa.py gan-co-che --study <mã> --stt N --ma-loi LH-0x --chot <test> --bang-chung pr:#… [--ghi]
+      # ↑ đóng vòng lần mở LH-04 bằng cơ chế đã có biện pháp
   python3 tools/so_khoa.py luu-tru  --study <mã> [--ghi]   # chuyển sổ cũ: lưu bản bất biến cho phiên bản đang khoá
   python3 tools/so_khoa.py phien-ban --study <mã>          # lịch sử phiên bản từng cổng + tình trạng bản lưu
   python3 tools/so_khoa.py du-bao --staged                 # pre-commit: mã 1 khi commit sẽ phá khoá
@@ -1047,9 +1049,24 @@ LOI_HE_THONG = {
     "LH-03": ("thay đổi không kéo theo đủ khâu bị ảnh hưởng (sửa khâu sau trước khâu nguồn, danh sách tác động thiếu)",
               "bước 3 — CAPA kèm danh sách khâu bị ảnh hưởng do máy tính (capa.py tac-dong, phan_tich_tac_dong.py)"),
     "LH-04": ("cơ chế khác — chưa có biện pháp", "chưa có ⇒ phải dựng biện pháp mới (mô tả ở --mo-ta-loi)"),
+    "LH-05": ("soạn/kiểm một khâu chỉ dựa TÓM TẮT trong khi kho đề tài đã có toàn văn "
+              "(mô tả bài lệch phương pháp thật)",
+              "CAPA-20261214-01 — kiểm tổng quan G0 đọc đoạn phương pháp TOÀN VĂN (kiem_tong_quan_g0_api) + miễn trừ "
+              "«không liên quan G0» phải khai trong ô dung_lam_phuong_phap (nhat_quan_xuyen_cong) "
+              "+ dạy tong-quan-y-van"),
 }
 MOC_BIEN_PHAP = "2026-12-03T13:00:00Z"
 MA_THOAT_HIEU_LUC = {"DAT": 0, "KHONG_DAT": 1, "KHONG_DO": 2}
+# ── ĐÓNG VÒNG THEO CƠ CHẾ (14/12/2026 — dự thảo chờ bác sĩ duyệt, gói TQ-11) ─────────────────────────────────────────
+# Mốc biện pháp CÓ HIỆU LỰC của từng cơ chế (ISO 9001:2015 §10.2.1 d — xem lại hiệu lực hành động khắc phục): một lần
+# mở do lỗi hệ thống «đóng vòng» khi cơ chế của nó có biện pháp (hoặc biện pháp TĂNG CƯỜNG) có hiệu lực SAU lần mở đó;
+# xảy ra khi biện pháp của cơ chế đã có hiệu lực ⇒ biện pháp hỏng ⇒ 🔴 tới khi THÊM mốc tăng cường (không sửa mốc cũ).
+# LH-04 là mã hứng, không có biện pháp ⇒ lần mở LH-04 chỉ đóng vòng khi được GẮN sang cơ chế có biện pháp
+# (`so_khoa.py gan-co-che`, sự kiện GAN_CO_CHE nối đuôi — vết gốc không sửa). Mốc LH-05 = commit biện pháp b4360717.
+BIEN_PHAP_TU = {"LH-01": [MOC_BIEN_PHAP], "LH-02": [MOC_BIEN_PHAP], "LH-03": [MOC_BIEN_PHAP],
+                "LH-05": ["2026-12-14T11:32:59Z"]}
+MA_HUNG = "LH-04"
+CHI_TIEU_GOC = "0 lần mở khoá do lỗi hệ thống sau mốc (nguyên văn bác sĩ 03/12/2026)"
 
 
 def chuan_nguyen_nhan(nn: Any, capa: Dict[str, Any]) -> Tuple[Optional[Dict[str, Any]], List[str]]:
@@ -1124,7 +1141,96 @@ def lan_mo_khoa(qms_dir: Path) -> List[Dict[str, Any]]:
             nn, nguon = None, "sai_dang"
         ra.append({"stt": s.get("stt"), "luc": s.get("luc"), "gate": s.get("doi_tuong"), "capa": ct.get("capa"),
                    "nguyen_nhan": nn, "nguon_phan_loai": nguon, "sau_moc": sau})
+    for x in ra:  # GẮN CƠ CHẾ (nối đuôi): chỉ nhận bản ghi hợp lệ, bản đầu tiên — sửa tay sai dạng ⇒ coi như chưa gắn
+        x["gan_co_che"] = next((g for g in (_gan_hop_le(s, x) for s in sk if s.get("loai") == "GAN_CO_CHE") if g),
+                               None)
     return ra
+
+
+def _sau_hon(a: Any, b: Any) -> Optional[bool]:
+    """a sau hẳn b? None = giờ không đọc được (không đoán)."""
+    try:
+        return (dt.datetime.fromisoformat(str(a).replace("Z", "+00:00"))
+                > dt.datetime.fromisoformat(str(b).replace("Z", "+00:00")))
+    except (ValueError, TypeError):
+        return None
+
+
+def _gan_hop_le(s: Dict[str, Any], lan: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+    """Bản ghi GAN_CO_CHE `s` áp được cho lần mở `lan` không: đúng stt · lần mở sau mốc do lỗi hệ thống mã hứng LH-04 ·
+    cơ chế đích có mốc biện pháp đúng sổ và SAU lần mở · có chốt máy + bằng chứng."""
+    ct = s.get("chi_tiet") or {}
+    nn = lan.get("nguyen_nhan") or {}
+    ma, moc = ct.get("ma_loi"), ct.get("bien_phap_tu")
+    if (ct.get("stt_mo") != lan.get("stt") or not lan.get("sau_moc") or nn.get("loai") != "loi_he_thong"
+            or nn.get("ma_loi") != MA_HUNG or ma == MA_HUNG or moc not in BIEN_PHAP_TU.get(str(ma), [])
+            or _sau_hon(moc, lan.get("luc")) is not True
+            or not (isinstance(ct.get("chot"), list) and ct["chot"] and all(Q.co_noi_dung(c) for c in ct["chot"]))
+            or not (isinstance(ct.get("bang_chung"), list) and ct["bang_chung"]
+                    and all(Q.co_noi_dung(c) for c in ct["bang_chung"]))):
+        return None
+    return {"ma_loi": ma, "bien_phap_tu": moc, "stt_gan": s.get("stt"), "chot": ct["chot"],
+            "bang_chung": ct["bang_chung"]}
+
+
+def co_che_hieu_luc(lan: Dict[str, Any]) -> Optional[str]:
+    """Cơ chế dùng để đánh giá một lần mở do lỗi hệ thống: mã đã gắn (nếu có) hoặc mã ghi lúc mở."""
+    nn = lan.get("nguyen_nhan") or {}
+    if nn.get("loai") != "loi_he_thong":
+        return None
+    return str((lan.get("gan_co_che") or {}).get("ma_loi") or nn.get("ma_loi"))
+
+
+def danh_gia_dong_vong(lan: Dict[str, Any]) -> Dict[str, Any]:
+    """Một lần mở do lỗi hệ thống sau mốc: biện pháp nào đã hiệu lực TRƯỚC lần mở (⇒ biện pháp hỏng) và có biện pháp
+    nào hiệu lực SAU lần mở (⇒ đóng vòng). Giờ không đọc được ⇒ `loi` (không bao giờ coi là đóng vòng)."""
+    ma = co_che_hieu_luc(lan)
+    truoc, sau, loi = [], [], False
+    for m in BIEN_PHAP_TU.get(str(ma), []):
+        h = _sau_hon(m, lan.get("luc"))
+        if h is None:
+            loi = True
+        elif h:
+            sau.append(m)
+        else:
+            truoc.append(m)
+    return {"ma_loi": ma, "bien_phap_truoc": truoc, "bien_phap_sau": sau, "loi": loi,
+            "dong_vong": bool(sau) and not loi}
+
+
+def gan_co_che(qms_dir: Path, stt: int, ma_loi: str, chot: List[str], bang_chung: List[str],
+               tac_nhan: Dict[str, str], *, goc: Optional[Path] = None, ghi: bool = False) -> Dict[str, Any]:
+    """Gắn một lần mở do lỗi hệ thống mã hứng LH-04 (sau mốc) sang cơ chế ĐÃ có biện pháp dựng SAU lần mở — nối sự kiện
+    GAN_CO_CHE, vết gốc giữ nguyên. Chốt máy phải là tệp có thật trong repo (biện pháp đã vào nhánh đang chạy)."""
+    goc = Path(goc or Path(__file__).resolve().parents[1])
+    lan = next((x for x in lan_mo_khoa(qms_dir) if x["stt"] == stt), None)
+    if lan is None:
+        raise ValueError(f"không có sự kiện MO_KHOA số {stt}")
+    nn = lan["nguyen_nhan"] or {}
+    if not lan["sau_moc"] or nn.get("loai") != "loi_he_thong" or nn.get("ma_loi") != MA_HUNG:
+        raise ValueError(f"lần mở khoá số {stt} không phải lỗi hệ thống {MA_HUNG} sau mốc — chỉ mã hứng mới được gắn "
+                         "cơ chế (mã đã có biện pháp: tăng cường bằng mốc mới trong BIEN_PHAP_TU)")
+    if lan["gan_co_che"]:
+        raise ValueError(f"lần mở khoá số {stt} đã gắn {lan['gan_co_che']['ma_loi']} — không gắn lại")
+    moc_sau = [m for m in BIEN_PHAP_TU.get(ma_loi, []) if _sau_hon(m, lan["luc"]) is True]
+    if ma_loi == MA_HUNG or not moc_sau:
+        raise ValueError(f"{ma_loi} chưa có biện pháp hiệu lực SAU lần mở ({lan['luc']}) — dựng biện pháp, thêm mốc "
+                         "vào BIEN_PHAP_TU qua PR có kiểm đột biến rồi mới gắn")
+    chot = [str(c).strip() for c in chot if Q.co_noi_dung(c)]
+    bang_chung = [str(b).strip() for b in bang_chung if Q.co_noi_dung(b)]
+    thieu = [c for c in chot if not (goc / c).is_file()]
+    if not chot or thieu:
+        raise ValueError("chốt máy của biện pháp phải là tệp có thật trong repo"
+                         + (f" — thiếu: {', '.join(thieu)}" if thieu else " (--chot)"))
+    if not bang_chung:
+        raise ValueError("thiếu bằng chứng biện pháp (--bang-chung pr:#… / commit:… / lenh:…)")
+    ct = {"stt_mo": stt, "ma_loi_cu": MA_HUNG, "ma_loi": ma_loi, "bien_phap_tu": moc_sau[-1], "chot": chot,
+          "bang_chung": bang_chung}
+    if ghi:
+        V.ghi_su_kien(qms_dir, "GAN_CO_CHE", str(lan["gate"]), tac_nhan,
+                      f"gắn lần mở khoá số {stt} ({lan['gate']}, {lan['capa']}) từ {MA_HUNG} sang {ma_loi} — biện pháp "
+                      f"hiệu lực từ {moc_sau[-1]}, sau lần mở {lan['luc']}", ct)
+    return dict(ct, gate=lan["gate"], capa=lan["capa"], da_ghi=ghi)
 
 
 def phan_loai_mo(qms_dir: Path, stt: int, nguyen_nhan: Dict[str, Any], tac_nhan: Dict[str, str], *,
@@ -1177,17 +1283,18 @@ def hieu_luc(exports: Path, study: Optional[str] = None) -> Dict[str, Any]:
             lan += [dict(x, study=st) for x in lan_mo_khoa(Path(exports) / st / Q.THU_MUC_QMS)]
         except (OSError, ValueError) as exc:
             loi.append(f"{st}: {exc}")
-    # «cùng loại» = cùng cơ chế hỏng, đếm theo CAPA trên mọi đề tài: {mã LH: {(đề tài, CAPA)}}
+    # «cùng loại» = cùng cơ chế hỏng (mã đã gắn nếu có), đếm theo CAPA trên mọi đề tài: {mã LH: {(đề tài, CAPA)}}
     theo_loai: Dict[str, Set[Tuple[str, str]]] = {}
     for x in lan:
-        nn = x["nguyen_nhan"] or {}
-        if nn.get("loai") == "loi_he_thong":
-            theo_loai.setdefault(str(nn.get("ma_loi")), set()).add((x["study"], str(x["capa"])))
+        ma = co_che_hieu_luc(x)
+        if ma:
+            theo_loai.setdefault(ma, set()).add((x["study"], str(x["capa"])))
     xet = [x for x in lan if study is None or x["study"] == study]
     if study is not None and study not in _de_tai_that(exports):
         loi.append(f"{study}: không có vết kiểm toán QMS của đề tài thật")
     do: List[str] = []
     viec: List[str] = []
+    dong_vong: List[str] = []
     for x in xet:
         nn = x["nguyen_nhan"] or {}
         nhan = f"{x['study']} {x['gate']} ({x['capa']}, {x['luc']})"
@@ -1198,12 +1305,30 @@ def hieu_luc(exports: Path, study: Optional[str] = None) -> Dict[str, Any]:
             do.append(f"{nhan}: mở khoá KHÔNG ghi nguyên nhân{hl} sau mốc biện pháp — không đo được hiệu lực "
                       "(fail-closed)")
         elif x["sau_moc"] and nn.get("loai") == "loi_he_thong":
-            ml = str(nn.get("ma_loi"))
-            khac = sorted(c for c in theo_loai.get(ml, set()) if c != (x["study"], x["capa"]))
+            dv = danh_gia_dong_vong(x)
+            ml = str(dv["ma_loi"])
             bp = LOI_HE_THONG.get(ml, ("?", "?"))
-            do.append(f"{nhan}: mở khoá do LỖI HỆ THỐNG {ml} «{bp[0]}» — {nn.get('mo_ta')}"
-                      + (f" · TÁI DIỄN cùng loại (đã gặp: {', '.join(f'{a} {b}' for a, b in khac)}) ⇒ biện pháp "
-                         f"«{bp[1]}» CHƯA hiệu lực" if khac else ""))
+            # mã hứng LH-04 không phải MỘT cơ chế ⇒ hai lần LH-04 không phải «cùng loại»
+            khac = [] if ml == MA_HUNG else sorted(c for c in theo_loai.get(ml, set())
+                                                     if c != (x["study"], x["capa"]))
+            mo_dau = (f"{nhan}: mở khoá do LỖI HỆ THỐNG {MA_HUNG + '→' if x.get('gan_co_che') else ''}{ml} "
+                      f"«{bp[0]}» — {nn.get('mo_ta')}")
+            tai = f" · TÁI DIỄN cùng loại (đã gặp: {', '.join(f'{a} {b}' for a, b in khac)})" if khac else ""
+            if dv["loi"]:
+                loi.append(f"{nhan}: mốc biện pháp của {ml} không đọc được")
+            elif dv["dong_vong"]:
+                dong_vong.append(mo_dau + tai + f" · ĐÃ ĐÓNG VÒNG: biện pháp «{bp[1]}» hiệu lực từ "
+                                 f"{dv['bien_phap_sau'][0]} (sau lần mở)"
+                                 + (f"; lần mở xảy ra khi biện pháp từ {dv['bien_phap_truoc'][-1]} đã hiệu lực ⇒ "
+                                    "biện pháp đã được TĂNG CƯỜNG" if dv["bien_phap_truoc"] else ""))
+            elif dv["bien_phap_truoc"]:
+                do.append(mo_dau + tai + f" ⇒ biện pháp «{bp[1]}» đã hiệu lực từ {dv['bien_phap_truoc'][-1]} mà vẫn "
+                          "xảy ra: CHƯA hiệu lực — tăng cường biện pháp (thêm mốc mới vào BIEN_PHAP_TU qua PR có kiểm "
+                          "đột biến)")
+            else:
+                do.append(mo_dau + tai + " ⇒ chưa có biện pháp hiệu lực sau lần mở — dựng biện pháp (chốt máy + kiểm "
+                          "đột biến), khai cơ chế + mốc ở LOI_HE_THONG/BIEN_PHAP_TU rồi "
+                          f"`so_khoa.py gan-co-che --study {x['study']} --stt {x['stt']} …`")
         elif not x["sau_moc"] and not nn:
             viec.append(f"{nhan}: lần mở khoá trước mốc chưa phân loại nguyên nhân"
                         + (" (nguyên nhân ghi sai dạng)" if x["nguon_phan_loai"] == "sai_dang" else "")
@@ -1216,11 +1341,19 @@ def hieu_luc(exports: Path, study: Optional[str] = None) -> Dict[str, Any]:
     truoc = [x for x in xet if x["sau_moc"] is False]
     sau = [x for x in xet if x["sau_moc"]]
     ket = "KHONG_DO" if loi else ("KHONG_DAT" if do else "DAT")
-    return {"moc": MOC_BIEN_PHAP, "study": study, "ket": ket, "chi_tieu": "0 lần mở khoá do lỗi hệ thống sau mốc",
-            "truoc_moc": _dem(truoc), "sau_moc": _dem(sau),
+    dem_sau = _dem(sau)
+    return {"moc": MOC_BIEN_PHAP, "study": study, "ket": ket,
+            "chi_tieu": ("mọi lần mở khoá do lỗi hệ thống sau mốc phải ĐÓNG VÒNG (cơ chế có biện pháp hiệu lực SAU lần "
+                         "mở); xảy ra khi biện pháp đã hiệu lực ⇒ 🔴 tới khi tăng cường; "
+                         "mở không ghi nguyên nhân ⇒ 🔴"),
+            # chỉ tiêu nguyên văn của bác sĩ LUÔN in kèm số thật — đóng vòng không xoá được lần lỗi đã xảy ra
+            "chi_tieu_goc": {"mo_ta": CHI_TIEU_GOC, "thuc_te": dem_sau["loi_he_thong"],
+                             "dat": dem_sau["loi_he_thong"] == 0 and dem_sau["chua_phan_loai"] == 0},
+            "da_dong_vong": dong_vong,
+            "truoc_moc": _dem(truoc), "sau_moc": dem_sau,
             "theo_co_che": {k: sorted(f"{a} {b}" for a, b in v) for k, v in sorted(theo_loai.items())},
             "lap_lai_cung_loai": {k: sorted(f"{a} {b}" for a, b in v) for k, v in sorted(theo_loai.items())
-                                  if len(v) > 1},
+                                  if len(v) > 1 and k != MA_HUNG},
             "do": do, "viec_he": viec, "loi": loi, "lan": xet}
 
 
@@ -1273,9 +1406,14 @@ def _in_hieu_luc(kq: Dict[str, Any]) -> None:
           f"{s['chua_phan_loai']} không ghi nguyên nhân")
     print(f"  Trước mốc (đường nền): {t['loi_he_thong']} lỗi hệ thống · {t['quyet_dinh_bac_si']} quyết định bác sĩ · "
           f"{t['chua_phan_loai']} chưa phân loại")
+    g = kq["chi_tieu_goc"]
+    print(f"  Chỉ tiêu gốc «{g['mo_ta']}»: thực tế {g['thuc_te']} lần — {'đạt' if g['dat'] else 'KHÔNG đạt'} "
+          "(in để minh bạch; đóng vòng không xoá lần lỗi đã xảy ra)")
     for k, v in kq["theo_co_che"].items():
         mo_ta, bp = LOI_HE_THONG.get(k, ("?", "?"))
         print(f"  {'↻' if len(v) > 1 else '·'} {k} «{mo_ta}»: {len(v)} CAPA ({', '.join(v)}) — biện pháp: {bp}")
+    for x in kq["da_dong_vong"]:
+        print(f"  ✅ {x}")
     for x in kq["do"]:
         print(f"  🔴 {x}")
     for x in kq["viec_he"]:
@@ -1310,6 +1448,15 @@ def main(argv: Optional[List[str]] = None) -> int:
     p.add_argument("--ma", required=True)
     p.add_argument("--ghi", action="store_true")
     _them_nguyen_nhan(p)
+    p = sub.add_parser("gan-co-che", help="gắn lần mở LH-04 (sau mốc) sang cơ chế đã có biện pháp dựng sau lần mở")
+    p.add_argument("--study", required=True)
+    p.add_argument("--stt", type=int, required=True, help="số thứ tự sự kiện MO_KHOA trong vết kiểm toán")
+    p.add_argument("--ma-loi", required=True, choices=[k for k in BIEN_PHAP_TU if k != MA_HUNG])
+    p.add_argument("--chot", action="append", default=[], help="tệp chốt máy của biện pháp (lặp được)")
+    p.add_argument("--bang-chung", action="append", default=[], help="pr:#… / commit:… / lenh:… (lặp được)")
+    p.add_argument("--vai", required=True, choices=[v for v in Q.VAI if v != "PI"])
+    p.add_argument("--ma", required=True)
+    p.add_argument("--ghi", action="store_true")
     p = sub.add_parser("hieu-luc", help="hiệu lực biện pháp khoá: mở khoá theo nguyên nhân, trước/sau mốc (chỉ đọc)")
     p.add_argument("--study", default=None, help="chỉ kết luận cho đề tài này (vẫn đếm tái diễn trên mọi đề tài)")
     p.add_argument("--json", action="store_true")
@@ -1419,6 +1566,11 @@ def main(argv: Optional[List[str]] = None) -> int:
                     print(f"  🔴 {x}")
                 for x in v_pb:
                     print(f"  🟡 {x}")
+            return 0
+        if a.viec == "gan-co-che":
+            kq = gan_co_che(qd, a.stt, a.ma_loi, a.chot, a.bang_chung, {"vai": a.vai, "ma": a.ma}, ghi=a.ghi)
+            print(f"{'✅ đã ghi' if kq['da_ghi'] else '🔎 chạy khô'}: lần mở số {kq['stt_mo']} ({kq['gate']}, "
+                  f"{kq['capa']}) {kq['ma_loi_cu']} → {kq['ma_loi']} · biện pháp từ {kq['bien_phap_tu']}")
             return 0
         if a.viec == "phan-loai-mo":
             kq = phan_loai_mo(qd, a.stt, _nguyen_nhan_cli(a), {"vai": a.vai, "ma": a.ma}, ghi=a.ghi)

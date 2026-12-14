@@ -605,6 +605,40 @@
     "vai": "he_thong",
     "ma": "khoa_he_thong"
    }
+  },
+  {
+   "ma": "TD-20261214-v1-19",
+   "phien_ban": 1,
+   "luc": "2026-12-14T13:10:39Z",
+   "ly_do": "Q1 gói lối ra 14/12 (TQ-11), bác sĩ duyệt nguyên văn: «duyệt Q1, Q3, Q4, Q5 và lịch hãy bỏ vấn đề thời gian ra cho tôi». so_khoa.py hieu-luc đánh giá chỉ tiêu 03/12 theo «đóng vòng theo cơ chế»: lần mở khoá do lỗi hệ thống 🔴 tới khi cơ chế có biện pháp hiệu lực SAU lần mở; biện pháp đã hiệu lực mà vẫn xảy ra ⇒ 🔴 tới khi tăng cường; LH-04 gắn sang cơ chế có biện pháp bằng sự kiện vết GAN_CO_CHE (lệnh gan-co-che, có chốt máy + bằng chứng); thêm LH-05 (CAPA-20261214-01) + BIEN_PHAP_TU; chỉ tiêu nguyên văn của bác sĩ luôn in kèm số thật (chi_tieu_goc). vet_kiem_toan nhận loại GAN_CO_CHE. 12 test (+param 5) + 5 đột biến mảnh so-khoa-dong-vong-co-che-20261214 + trỏ lại KC-R28-CUNG-LOAI-THEO-LH; dạy agent dieu-phoi-nghien-cuu (gốc #775).",
+   "tep": [
+    "tools/so_khoa.py",
+    "tools/vet_kiem_toan.py",
+    "tests/test_so_khoa_dong_vong_co_che_20261214.py",
+    "config/dot_bien/so-khoa-dong-vong-co-che-20261214.json",
+    "config/dot_bien_dinh_ky.json",
+    ".claude/agents/dieu-phoi-nghien-cuu.md",
+    "runtime/manifests/agent_source_manifest.csv"
+   ],
+   "can_cu": [
+    {
+     "loai": "pr",
+     "gia_tri": "drluanbv175/medical-ebm-automation#655"
+    },
+    {
+     "loai": "pr",
+     "gia_tri": "drluanbv175/EBM-drluanbv175#775"
+    },
+    {
+     "loai": "tep",
+     "gia_tri": "audit/GOI-QUYET-DINH-LOI-RA-KHOA_20261214.md"
+    }
+   ],
+   "capa": "CAPA-20261214-01",
+   "tac_nhan": {
+    "vai": "agent",
+    "ma": "dieu-phoi-nghien-cuu"
+   }
   }
  ]
 }
