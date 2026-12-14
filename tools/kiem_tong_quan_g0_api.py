@@ -206,15 +206,43 @@ _DE_MUC_KQ = re.compile(_SO_DE_MUC + r"(?:results?|resultados|r[ée]sultats|kế
                         re.I | re.M)
 
 
+#: Thư mục kho toàn văn của đề tài chứa PDF đặt theo DOI — `toan_van_trong_nuoc/` là kho bài tạp chí trong nước (15/12/
+#: 2026: phân xử lượt API đo được BTM mục 44–46 «máy sai» vì công cụ không quét thư mục này).
+THU_MUC_PDF = ("toan_van_tltk", "toan_van_trong_nuoc")
+
+
 def tep_toan_van(out_dir: Path, pmid: Optional[str], doi: Optional[str]) -> List[Path]:
-    """Tệp toàn văn của bài trong kho đề tài, theo thứ tự ưu tiên: PMC XML → PDF đặt tay theo PMID → theo DOI."""
+    """Tệp toàn văn của bài trong kho đề tài, theo thứ tự ưu tiên: PMC XML → PDF đặt tay theo PMID → theo DOI của bản
+    ghi G0 (cả bản Unpaywall hậu tố «_UPW»), ở `THU_MUC_PDF`. Không trùng tệp."""
     ung: List[Path] = []
     if pmid:
         ung += sorted((out_dir / "toan_van_oa").glob(f"PMID-{pmid}_*.xml"))
         ung += sorted((out_dir / "toan_van_tltk").glob(f"PMID-{pmid}*.pdf"))
     if doi:
-        ung.append(out_dir / "toan_van_tltk" / f"DOI-{doi.lower().replace('/', '_')}.pdf")
-    return [p for p in ung if p.is_file()]
+        goc = _goc_doi(doi)
+        for thu_muc in THU_MUC_PDF:
+            ung += [out_dir / thu_muc / f"{goc}.pdf", out_dir / thu_muc / f"{goc}_UPW.pdf"]
+    return [p for p in dict.fromkeys(ung) if p.is_file()]
+
+
+def _goc_doi(doi: str) -> str:
+    return f"DOI-{doi.strip().lower().replace('/', '_')}"
+
+
+def tep_theo_doi_pubmed(out_dir: Path, doi: Optional[str]) -> Tuple[List[Path], List[Path]]:
+    """(được gửi API, KHÔNG được gửi) cho bài G0 chỉ có PMID, theo DOI của chính bài lấy từ PubMed (15/12/2026).
+
+    Được gửi: bản Unpaywall «DOI-<doi>_UPW.pdf» (kho chỉ lưu bản có giấy phép mở) và bài tạp chí trong nước ở
+    `toan_van_trong_nuoc/` (cùng loại PDF trong nước công cụ vẫn gửi). KHÔNG gửi: «DOI-<doi>.pdf» thường ở `toan_van_tltk/`
+    — bản chép từ EndNote của bài thuê bao; uỷ quyền NXB của bác sĩ (Elsevier, ADA, SAGE…) chỉ cho Claude đọc QUA CHROME,
+    không cho gửi tệp sang Claude API ⇒ chỉ báo «có trong kho, không gửi» để agent phân xử biết máy đọc abstract."""
+    if not doi:
+        return [], []
+    goc = _goc_doi(doi)
+    duoc = [out_dir / "toan_van_tltk" / f"{goc}_UPW.pdf", out_dir / "toan_van_trong_nuoc" / f"{goc}.pdf",
+            out_dir / "toan_van_trong_nuoc" / f"{goc}_UPW.pdf"]
+    khong = [out_dir / "toan_van_tltk" / f"{goc}.pdf"]
+    return [p for p in duoc if p.is_file()], [p for p in khong if p.is_file()]
 
 
 def doan_phuong_phap(van: str) -> str:
@@ -246,7 +274,15 @@ def nap_toan_van(out_dir: Path, bai: Sequence[Dict[str, Any]], tai_lieu: Dict[st
         pmid = dd[5:] if dd.startswith("PMID ") else None
         doi = dd[4:] if dd.startswith("doi:") else doi_cua.get(dd)
         ghi: List[str] = []
-        for p in tep_toan_van(out_dir, pmid, doi):
+        ung = tep_toan_van(out_dir, pmid, doi)
+        if pmid and not doi:
+            # bản ghi G0 chỉ có PMID ⇒ DOI của chính bài từ PubMed (15/12/2026: BTM mục 28, 41, 44–46 «máy sai» vì toàn văn
+            # có trong kho mà không được ghép) — chỉ bản được phép gửi API; bản thuê bao chỉ được nêu
+            duoc, khong = tep_theo_doi_pubmed(out_dir, str(r.get("doi") or "").strip() or None)
+            ung += [x for x in duoc if x not in ung]
+            ghi += [f"{x.name}: có trong kho nhưng không gửi Claude API (bản thuê bao — uỷ quyền NXB chỉ cho đọc qua "
+                    "Chrome) ⇒ máy chỉ đối chiếu abstract" for x in khong]
+        for p in ung:
             van = _doc_toan_van(p)
             if len(van) < KTV.CHU_TOI_THIEU:
                 ghi.append(f"{p.name}: không có lớp chữ")
@@ -319,11 +355,21 @@ def kiem_tra_a(lo: Sequence[Dict[str, Any]], dl: Any, tai_lieu: Dict[str, Dict])
                 kq["co"].append("can_cu_khong_khop")
                 kq["muc"] = "can_xem"
             if truong == "tom_tat" and kq["muc"] == "trung_thuc":
-                thieu = [s for s in KND.so_lieu(b["tom_tat"]) if not KND.so_co_trong(s, nguon)]
+                thieu = [s for s in KND.so_lieu(bo_giay_phep(b["tom_tat"])) if not KND.so_co_trong(s, nguon)]
                 if thieu:
                     kq["co"].append("so_khong_thay:" + ",".join(thieu))
             ra.append(kq)
     return ra
+
+
+#: Ký hiệu giấy phép Creative Commons («CC BY 4.0», «CC BY-NC-ND 4.0», «CC0 1.0») — không phải số liệu của bài
+#: (15/12/2026: C1a mục 27 «so_khong_thay:4.0» báo giả từ chú thích giấy phép trong ô tóm tắt).
+_GIAY_PHEP = re.compile(r"\bCC(?:0|[\s-]*BY(?:[\s-]*(?:NC|SA|ND))*)[\s-]*\d+(?:\.\d+)?\b", re.I)
+
+
+def bo_giay_phep(van: str) -> str:
+    """Văn bản bỏ ký hiệu giấy phép Creative Commons (kèm số phiên bản) trước khi tách số liệu."""
+    return _GIAY_PHEP.sub(" ", str(van or ""))
 
 
 def can_xem_a(k: Dict[str, Any]) -> bool:
@@ -333,6 +379,18 @@ def can_xem_a(k: Dict[str, Any]) -> bool:
 
 # ── phần B: đoạn tổng hợp (lời dặn + máy kiểm của A12) ─────────────────────────────────────────────────────────────
 _REF = re.compile(r"PMID[:\s]*(\d{6,9})|\bdoi:\s*(10\.\d{4,9}/[^\s;,)\]]+)", re.I)
+
+
+#: Danh sách đồng trích dẫn sau MỘT nhãn «PMID a, b và c» (cùng quy tắc `danh_muc_trich_dan.dinh_danh`) — 15/12/2026:
+#: `_REF` chỉ đánh số PMID đầu, các số sau dính vào chữ ⇒ phần của bài sau bị chấm bằng bài đầu (BTM mục 47).
+_SO_PMID = r"\d{6,9}\b(?![.,]\d{1,5}\b)"
+_DS_PMID = re.compile(rf"\bPMIDs?\s*:?\s*{_SO_PMID}(?:\s*(?:,|;|/|&|\bvà\b|\band\b)\s*(?:PMIDs?\s*:?\s*)?{_SO_PMID})+",
+                      re.I)
+
+
+def mo_rong_ds_pmid(van: str) -> str:
+    """«PMID a, b và c» → «PMID a, PMID b và PMID c» (giữ nguyên dấu nối) để mỗi số được đánh số riêng."""
+    return _DS_PMID.sub(lambda m: re.sub(r"(?:PMIDs?\s*:?\s*)?(\d{6,9})", r"PMID \1", m.group(0), flags=re.I), van)
 
 
 def doan_tong_hop(th: Dict[str, Any]) -> Tuple[str, Dict[str, int]]:
@@ -348,7 +406,7 @@ def doan_tong_hop(th: Dict[str, Any]) -> Tuple[str, Dict[str, int]]:
         so.setdefault(dd, len(so) + 1)
         return f"⟦{so[dd]}⟧"
 
-    van = _REF.sub(_token, van)
+    van = _REF.sub(_token, mo_rong_ds_pmid(van))
     van = re.sub(r"⟦\d+⟧(?:\s*[;,]\s*⟦\d+⟧)*",
                  lambda m: "[" + ", ".join(re.findall(r"⟦(\d+)⟧", m.group(0))) + "]", van)
     return van, so

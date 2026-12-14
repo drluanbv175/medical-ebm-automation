@@ -1,0 +1,69 @@
+{
+ "ghi_chu": "15/12/2026 — công cụ kiểm tổng quan G0 bằng API: đưa toàn văn có sẵn trong kho cho máy (kho trong nước, bản «_UPW», DOI của chính bài từ PubMed) TRONG phạm vi uỷ quyền NXB (PDF thuê bao không gửi API, chỉ nêu), bỏ số giả của giấy phép CC, đánh số đủ đồng trích dẫn — theo phân xử 42 mục lượt API 15/12 (41/42 «máy sai»).",
+ "dot_bien": [
+  {
+   "ma": "TQG0-BO-TRONG-NUOC",
+   "chot": "[kiem_tong_quan_g0_api · kho toàn văn] không quét `toan_van_trong_nuoc/` — lỗi gốc BTM mục 44–46",
+   "tep": "tools/kiem_tong_quan_g0_api.py",
+   "cu": "THU_MUC_PDF = (\"toan_van_tltk\", \"toan_van_trong_nuoc\")",
+   "moi": "THU_MUC_PDF = (\"toan_van_tltk\",)",
+   "test": "tests/test_kiem_tong_quan_g0_toan_van_dieu_khoan_20261215.py"
+  },
+  {
+   "ma": "TQG0-BO-UPW",
+   "chot": "[kiem_tong_quan_g0_api · kho toàn văn] bỏ bản Unpaywall «_UPW» theo DOI của bản ghi G0",
+   "tep": "tools/kiem_tong_quan_g0_api.py",
+   "cu": "ung += [out_dir / thu_muc / f\"{goc}.pdf\", out_dir / thu_muc / f\"{goc}_UPW.pdf\"]",
+   "moi": "ung += [out_dir / thu_muc / f\"{goc}.pdf\"]",
+   "test": "tests/test_kiem_tong_quan_g0_toan_van_dieu_khoan_20261215.py"
+  },
+  {
+   "ma": "TQG0-GUI-THUE-BAO",
+   "chot": "[kiem_tong_quan_g0_api · điều khoản NXB] gửi cả PDF thuê bao «DOI-<doi>.pdf» sang Claude API — vượt uỷ quyền (chỉ qua Chrome)",
+   "tep": "tools/kiem_tong_quan_g0_api.py",
+   "cu": "return [p for p in duoc if p.is_file()], [p for p in khong if p.is_file()]",
+   "moi": "return [p for p in duoc + khong if p.is_file()], []",
+   "test": "tests/test_kiem_tong_quan_g0_toan_van_dieu_khoan_20261215.py"
+  },
+  {
+   "ma": "TQG0-KHONG-NEU-THUE-BAO",
+   "chot": "[kiem_tong_quan_g0_api · điều khoản NXB] PDF thuê bao có trong kho nhưng không nêu lý do «không gửi Claude API»",
+   "tep": "tools/kiem_tong_quan_g0_api.py",
+   "cu": "\"Chrome) ⇒ máy chỉ đối chiếu abstract\" for x in khong]",
+   "moi": "\"Chrome) ⇒ máy chỉ đối chiếu abstract\" for x in khong if False]",
+   "test": "tests/test_kiem_tong_quan_g0_toan_van_dieu_khoan_20261215.py"
+  },
+  {
+   "ma": "TQG0-BO-DOI-PUBMED",
+   "chot": "[kiem_tong_quan_g0_api · ghép toàn văn] bài G0 chỉ có PMID không dùng DOI của chính bài từ PubMed — lỗi gốc BTM mục 28, 41",
+   "tep": "tools/kiem_tong_quan_g0_api.py",
+   "cu": "duoc, khong = tep_theo_doi_pubmed(out_dir, str(r.get(\"doi\") or \"\").strip() or None)",
+   "moi": "duoc, khong = tep_theo_doi_pubmed(out_dir, None)",
+   "test": "tests/test_kiem_tong_quan_g0_toan_van_dieu_khoan_20261215.py"
+  },
+  {
+   "ma": "TQG0-BO-GIAY-PHEP",
+   "chot": "[kiem_tong_quan_g0_api · số liệu ô tóm tắt] không bỏ ký hiệu giấy phép CC ⇒ «4.0» thành số liệu giả — lỗi gốc C1a mục 27",
+   "tep": "tools/kiem_tong_quan_g0_api.py",
+   "cu": "return _GIAY_PHEP.sub(\" \", str(van or \"\"))",
+   "moi": "return str(van or \"\")",
+   "test": "tests/test_kiem_tong_quan_g0_toan_van_dieu_khoan_20261215.py"
+  },
+  {
+   "ma": "TQG0-BO-MO-RONG-DS",
+   "chot": "[kiem_tong_quan_g0_api · đoạn tổng hợp] không tách danh sách «PMID a, b» ⇒ chỉ đánh số PMID đầu — lỗi gốc BTM mục 47",
+   "tep": "tools/kiem_tong_quan_g0_api.py",
+   "cu": "van = _REF.sub(_token, mo_rong_ds_pmid(van))",
+   "moi": "van = _REF.sub(_token, van)",
+   "test": "tests/test_kiem_tong_quan_g0_toan_van_dieu_khoan_20261215.py"
+  },
+  {
+   "ma": "TQG0-PUBMED-BO-DOI",
+   "chot": "[app/sources/pubmed · abstract] bản ghi PubMed không mang DOI của chính bài (đầu vào ghép toàn văn theo DOI)",
+   "tep": "app/sources/pubmed.py",
+   "cu": "\"doi\": _own_article_doi(art),",
+   "moi": "\"doi\": None,",
+   "test": "tests/test_kiem_tong_quan_g0_toan_van_dieu_khoan_20261215.py"
+  }
+ ]
+}
