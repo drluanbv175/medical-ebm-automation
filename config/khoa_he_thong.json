@@ -763,6 +763,59 @@
     "vai": "agent",
     "ma": "dong_bo_agent_y_khoa"
    }
+  },
+  {
+   "ma": "TD-20261214-v1-23",
+   "phien_ban": 1,
+   "luc": "2026-12-14T22:07:10Z",
+   "ly_do": "Ghi công cụ mới tools/han_bien_nhan_de_tai.py (TD-20261214-v1-20) vào sổ phân công công cụ: chủ kiem-chung-trich-dan, cổng *, chốt tests/test_han_bien_nhan_khoa_de_tai_20261214.py, hai nguyên tắc có lý do; agent chủ nhắc tệp chốt (C3); sinh lại manifest băm agent. CI #660 đỏ ở C1 «chưa vào sổ» — sửa tại nguồn, không nới chốt. Không đổi mã cổng, không đổi nội dung y khoa.",
+   "tep": [
+    "config/phan_cong_cong_cu.json",
+    ".claude/agents/kiem-chung-trich-dan.md",
+    "runtime/manifests/agent_source_manifest.csv"
+   ],
+   "can_cu": [
+    {
+     "loai": "commit",
+     "gia_tri": "0210aba8"
+    },
+    {
+     "loai": "pr",
+     "gia_tri": "drluanbv175/medical-ebm-automation#660"
+    }
+   ],
+   "capa": null,
+   "tac_nhan": {
+    "vai": "agent",
+    "ma": "dieu-phoi-nghien-cuu"
+   }
+  },
+  {
+   "ma": "TD-20261214-v1-24",
+   "phien_ban": 1,
+   "luc": "2026-12-14T22:31:46Z",
+   "ly_do": "Kiểm tổng quan G0 bằng API, phần B: bộ cắt đoạn gán đúng mệnh đề cho dấu [n] ĐỨNG ĐẦU mệnh đề («PMID n — mệnh đề»; «…, và [n] ở …»; «[n] và [m] chuyển …»). Phân xử kiểm máy 14/12/2026 đo được BTM mục 55–58 máy sai giả do đoạn của [m] bị chấm bằng bài [n]; C1a cùng dạng. Đo trên văn bản thật: BTM đổi 10/24 đoạn, C1a 7/37, dấu theo sau mệnh đề giữ nguyên. 9/9 đột biến bị bắt. Chỉ đổi công cụ kiểm tư vấn, không đổi tệp G0, không đổi mã cổng.",
+   "tep": [
+    "tools/kiem_tong_quan_g0_api.py",
+    "tests/test_kiem_tong_quan_g0_cat_doan_dau_dan_20261215.py",
+    "config/dot_bien/kiem-tong-quan-g0-cat-doan-dau-dan-20261215.json",
+    "config/phan_cong_cong_cu.json"
+   ],
+   "can_cu": [
+    {
+     "loai": "capa",
+     "gia_tri": "CAPA-20261214-02"
+    },
+    {
+     "loai": "lenh",
+     "gia_tri": "python3 tools/kiem_dot_bien_dinh_ky.py --chi CD-BO-GOI,CD-CHAM-PHAY,CD-NOI-NHOM,CD-PHAY-YEU,CD-PHAY-SAU-LA-CHU,CD-NGOAC-DONG,CD-SAU-NGOAC-KEP,CD-LSTRIP-NGOAC,CD-CHI-DAU-CAU"
+    }
+   ],
+   "capa": null,
+   "tac_nhan": {
+    "vai": "agent",
+    "ma": "dieu-phoi-g0"
+   }
   }
  ]
 }
