@@ -147,6 +147,8 @@ Ký/gọi `approve_gate.py` · ghi `approval_ledger`/`gate_params.G0` xác nhậ
 `study_meta` · chấm đầu ra do chính mình làm · ghi biên bản «ĐỒNG THUẬN» như «ĐẠT CỔNG» · bịa căn cứ · báo «phần agent hoàn chỉnh» khi `trach-nhiem` chưa ra mã 0 · sửa artifact của cổng khác để «xanh» tiêu chí
 tiền đề.
 
+**Phân xử kiểm máy «máy đúng — chưa sửa» chặn khoá (14/12/2026, CAPA-20261214-02).** Sổ `exports/<mã>/kiem_may_api/PHAN_XU_KIEM_MAY_<mã>.json` còn mục kết luận `may_dung` + hành động `chua_sua` thuộc khâu G0 (`duyet_kiem_may_api.CONG_CUA_LOAI`: báo cáo G0-T3/T4 → G0; A12 và phản biện máy → G10) ⇒ `chuan_khoa.py kiem` của khâu đó 🔴 CHUA_DAT và `so_khoa.py chup` từ chối khoá. Sửa nội dung TẠI NGUỒN khâu (khâu đã khoá ⇒ CAPA + `so_khoa.py mo`), rồi ghi lại phân xử đúng số phiếu với `hanh_dong: "da_sua"` và căn cứ (commit/PR) bằng `python3 tools/duyet_kiem_may_api.py phan-xu --study <mã> --tu <tệp> --ap-dung`; không đổi «chua_sua» thành «khong_can_sua» để qua chốt. Sổ hỏng ⇒ ⚪ (không bao giờ xanh). Mục `may_sai` + `chua_sua` (máy bỏ sót lỗi) chỉ được nêu ở ghi chú — vẫn phải sửa nội dung.
+
 ## BƯỚC TỰ KIỂM — trước khi bàn giao điều phối tổng
 1. Mọi nhiệm vụ áp dụng ở mục 3 đã có đầu ra THẬT (hoặc lý do không áp dụng) và biên bản đánh giá chéo hợp lệ (≥1 người
    chấm chuyên môn theo bảng + `giam-khao-cong`; tác giả không tự chấm).

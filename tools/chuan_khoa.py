@@ -27,6 +27,8 @@ CHUẨN KHOÁ của khâu GN = NĂM TRỤC (bốn trục đo + kiểm cuối nă
               18/11) và kiểm rút bài về ĐÚNG khâu dùng nguồn, không chờ G10. Kết luận rút bài QUÁ HẠN: trong thời gian
               thực hiện đề tài chỉ là ghi chú (không chặn khâu); khi khoá đề tài (`khoa_de_tai.py` kiểm lại MỌI khâu)
               ⇒ CHUA_DO — bác sĩ 14/12/2026, `han_bien_nhan_de_tai`.
+              Sổ phân xử kiểm máy (Claude API) còn mục «máy đúng — chưa sửa» thuộc khâu ⇒ CHUA_DAT; sổ hỏng ⇒
+              CHUA_DO (14/12/2026, CAPA-20261214-02 — `duyet_kiem_may_api.muc_chua_sua`).
   nam_truc  — KIỂM CUỐI NĂM TRỤC (10/12/2026; bác sĩ: «Một cổng ,một hệ thống nghiên cứu y khoa và một nghiên cứu y khoa
               được khoá sau khi vượt qua kiểm tra cuối cùng về tính khoa học, đạo đức, chất lượng, truy vết và khả năng
               tái lập.»): gom phép đo ĐÃ CÓ của khâu vào khoa học · đạo đức · chất lượng · truy vết · tái lập — nguyên
@@ -580,9 +582,27 @@ def _thong_so_that(study: str, out_dir: Path) -> List[Dict[str, Any]]:
     return list(NQ.doi_chieu(out_dir, study).get("thong_so") or [])
 
 
+def _kiem_may_that(study: str, gate: str, out_dir: Path) -> Tuple[List[str], List[str]]:
+    import duyet_kiem_may_api as KM  # noqa: PLC0415
+
+    return KM.muc_chua_sua(study, gate, Path(out_dir).resolve().parent.parent)
+
+
+def gop_kiem_may(td: TrucKq, chan: Sequence[str] = (), ghi: Sequence[str] = (),
+                 loi: Optional[str] = None) -> TrucKq:
+    """Gộp sổ phân xử kiểm máy vào trục trích dẫn (14/12/2026, CAPA-20261214-02 — xem
+    `duyet_kiem_may_api.muc_chua_sua`): mục «máy đúng — chưa sửa» của khâu ⇒ 🔴; sổ đọc không được ⇒ ⚪; mục «máy
+    bỏ sót lỗi — chưa sửa» chỉ ghi chú. Không có gì để gộp ⇒ trả nguyên trục."""
+    if not chan and not ghi and not loi:
+        return td
+    return _truc(list(td["do"]) + [f"kiểm máy: {x}" for x in chan],
+                 list(td["chua_do"]) + ([f"kiểm máy: không đo được — {loi}"] if loi else []),
+                 list(td.get("ghi_chu") or []) + [f"kiểm máy: {x}" for x in ghi])
+
+
 def nguon_that() -> Nguon:
     return {"ba_truc": _ba_truc_that, "ma_tran": _ma_tran_that, "thong_so": _thong_so_that,
-            "trich_dan": truc_trich_dan}
+            "trich_dan": truc_trich_dan, "kiem_may": _kiem_may_that}
 
 
 class BoDem:
@@ -627,6 +647,11 @@ def danh_gia(study: str, gate: str, out_dir: Path, *, capa_mo: Optional[str] = N
         truc["trich_dan"] = bd.nguon["trich_dan"](out_dir, study, gate, meta)
     except Exception as exc:  # noqa: BLE001
         truc["trich_dan"] = _khong_do(f"trích dẫn {gate}: {type(exc).__name__}: {str(exc)[:160]}")
+    try:
+        chan_km, ghi_km = bd.nguon["kiem_may"](study, gate, out_dir)
+        truc["trich_dan"] = gop_kiem_may(truc["trich_dan"], chan_km, ghi_km)
+    except Exception as exc:  # noqa: BLE001 — sổ phân xử hỏng = ⚪, không bao giờ «đạt»
+        truc["trich_dan"] = gop_kiem_may(truc["trich_dan"], loi=f"{type(exc).__name__}: {str(exc)[:160]}")
     try:
         truc["nam_truc"] = truc_nam_truc(gate, tk, mt_nam, truc, truoc_ky=truoc_ky)
     except Exception as exc:  # noqa: BLE001 — kiểm cuối hỏng = ⚪, không bao giờ «đạt»

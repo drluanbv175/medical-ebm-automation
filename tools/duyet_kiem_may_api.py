@@ -306,6 +306,43 @@ def doc_phan_xu(study: str, bcs: Optional[Dict[str, Dict[str, Any]]] = None, goc
     return ra
 
 
+# ── Mục «máy đúng — chưa sửa» chặn khoá khâu (14/12/2026, CAPA-20261214-02) ─────────────────────────────────────────
+# Lỗi có thật: G0 C1a v4 và BTM v3 khoá 19:28/19:45 ngày 14/12; lượt kiểm tổng quan G0-T3/T4 (Claude API, đọc toàn
+# văn) chạy 20:22 trên đúng nội dung đã khoá và phân xử 21:00 kết luận 5 nhãn mức liên quan SAI (C1a 1, BTM 4) — sổ
+# phân xử ghi «máy đúng · chua_sua» nhưng không phép đo nào của chuẩn khoá đọc sổ này, nên khâu vẫn DAT và khoá được
+# dù đã biết nội dung sai. Nay mục «máy đúng — chưa sửa» thuộc khâu nào là 🔴 của khâu đó (trục trích dẫn của
+# `chuan_khoa`) tới khi nội dung được sửa tại nguồn và phân xử ghi lại «da_sua» kèm căn cứ.
+CONG_CUA_LOAI = {"G0": "G0", "A12": "G10", "PHAN_BIEN": "G10"}
+
+
+def muc_chua_sua(study: str, gate: str, goc: Path = REPO) -> Tuple[List[str], List[str]]:
+    """(chặn, ghi chú) của khâu `gate` từ sổ phân xử kiểm máy.
+
+    chặn = mục kết luận «may_dung» + hành động «chua_sua» của loại báo cáo thuộc khâu này (`CONG_CUA_LOAI`).
+    ghi chú = mục «may_sai» + «chua_sua» (agent ghi máy BỎ SÓT lỗi còn chưa sửa) — mô hình phân xử chưa có trạng thái
+    «đã sửa» cho kết luận «máy sai» nên chỉ nêu ra, không chặn. Chưa có sổ phân xử ⇒ ([], []). Sổ có mà đọc không được
+    ⇒ ValueError: «không đọc được» KHÔNG phải «không có gì» (chuẩn khoá ghi ⚪, không bao giờ xanh)."""
+    p = tep_phan_xu(study, goc)
+    if p.exists():
+        d = _doc_json(p)
+        if not isinstance(d, dict) or not isinstance(d.get("muc"), dict):
+            raise ValueError(f"sổ phân xử kiểm máy {p.name} hỏng hoặc sai lược đồ")
+    chan: List[str] = []
+    ghi: List[str] = []
+    for khoa, v in sorted(doc_phan_xu(study, goc=goc).items()):
+        loai = str(v.get("loai") or "")
+        if CONG_CUA_LOAI.get(loai) != gate or v.get("hanh_dong") != "chua_sua":
+            continue
+        dong = (f"{TEN.get(loai, loai)} — phiếu số {v.get('phieu_so')} ({khoa}): "
+                f"{str(v.get('ly_do') or '')[:200]}")
+        if v.get("ket_luan") == "may_dung":
+            chan.append(f"máy ĐÚNG, nội dung CHƯA SỬA — {dong} ⇒ sửa tại nguồn {gate} rồi ghi lại phân xử "
+                        f"«da_sua» kèm căn cứ (duyet_kiem_may_api.py phan-xu)")
+        elif v.get("ket_luan") == "may_sai":
+            ghi.append(f"máy bỏ sót lỗi, phân xử ghi «chua_sua» — {dong}")
+    return chan, ghi
+
+
 def nhan_hop_nhat(study: str, bcs: Dict[str, Dict[str, Any]], goc: Path = REPO) -> Dict[str, Any]:
     """Nhãn dùng để đo: nhãn bác sĩ đi trước; mục chưa có thì lấy phân xử (nguồn «phan_xu»)."""
     loai_cua = {m["khoa"]: loai for loai, x in bcs.items() if not x.get("hong") for m in x["muc"]}
