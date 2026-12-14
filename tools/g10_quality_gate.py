@@ -1061,7 +1061,9 @@ def evaluate_study(
         and GC.ledger_approved("G10", study, checkpoint_path, repo_root=root)
     )
     het_han = None
+    ghi_han = None
     try:
+        import han_bien_nhan_de_tai as HB  # noqa: PLC0415
         import run_g10_assemble as G10  # noqa: PLC0415
 
         # 16/11/2026: mục đích đầy đủ ⇒ phủ cả tệp gói (bản thảo, bản nhận xét, SAP…) — hồ sơ trước dữ liệu chỉ đề cương
@@ -1071,15 +1073,19 @@ def evaluate_study(
         # manifest ⇒ ghi quyết định G10 mới có chủ ý), không tự huỷ khoá.
         if citation_ok:
             het_han, _tuoi = G10.han_bien_nhan_rut_bai(out_dir)
+            # 14/12/2026 (bác sĩ, `han_bien_nhan_de_tai`): QUÁ HẠN chỉ chặn khi khoá đề tài — trước đó là ghi chú.
+            # Mốc kiểm không đọc được / ở tương lai (tuổi None hoặc < -1) vẫn chặn: không đo được ≠ còn hạn.
+            if het_han and _tuoi is not None and _tuoi >= -1 and not HB.dang_ap_han():
+                ghi_han, het_han = HB.ghi_chu_qua_han(f"⚠ {het_han}"), None
     except (ImportError, OSError, RuntimeError, ValueError) as exc:
         citation_ok, citation_reason = False, str(exc)
     rows.append(
         _criterion(
             "G10-AUTO-05",
-            "A12 phủ toàn bộ trích dẫn của chính gói G10 cuối (rút bài còn hạn 30 ngày lúc ký)",
+            "A12 phủ toàn bộ trích dẫn của chính gói G10 cuối (hạn rút bài 30 ngày áp khi khoá đề tài)",
             "PASS" if citation_ok and (not het_han or g10_approved) else "REVIEW",
             citation_reason or (f"⚠ {het_han} (đã khoá — chỉ cảnh báo, không huỷ khoá)" if het_han and g10_approved
-                                else het_han or "A12 current receipts valid"),
+                                else het_han or ghi_han or "A12 current receipts valid"),
             "Chạy lại check_citations.py trên toàn bộ PMID/DOI của gói cuối trước khi PI ký G10.",
         )
     )

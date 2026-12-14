@@ -21,6 +21,7 @@ for _p in (str(REPO_ROOT / "tools"), str(REPO_ROOT)):
 
 import danh_muc_trich_dan as DMT  # noqa: E402
 import g1_quality_gate as G1Q  # noqa: E402
+import han_bien_nhan_de_tai as HB  # noqa: E402
 import kiem_rut_bai_trich_dan as KRB  # noqa: E402
 import nhat_quan_xuyen_cong as NQ  # noqa: E402
 
@@ -127,13 +128,32 @@ def test_cau_van_bao_cao_a12_khong_phai_ban_ghi_kiem_rut_bai(tmp_path, monkeypat
 
 
 def test_ban_ghi_rut_bai_qua_30_ngay_la_can_xem_va_tep_moi_lam_tuoi(tmp_path, monkeypatch):
+    """Khi KHOÁ ĐỀ TÀI (bác sĩ 14/12/2026 — lúc duy nhất hạn 30 ngày chặn)."""
+    _sach(tmp_path)
+    _hom_nay(monkeypatch, date(2026, 12, 20))
+    with HB.giai_doan_khoa_de_tai():
+        k = _truc(tmp_path)
+        assert k["muc"] == NQ.MUC_CAN_XEM and "quá 30 ngày (số [1, 2])" in k["ghi_chu"]
+        KRB.ghi(tmp_path, S, {"pmid:11111111": {"status": "ok"}, "doi:10.1000/hai": {"status": "ok"}},
+                luc="2026-12-19T00:00:00+00:00")
+        assert _truc(tmp_path)["muc"] == NQ.MUC_KHOP  # tệp kiểm theo từng mã làm tươi, không đụng biên nhận A12
+
+
+def test_ban_ghi_rut_bai_qua_30_ngay_truoc_khoa_de_tai_la_khop_kem_ghi_chu(tmp_path, monkeypatch):
+    """Trong thời gian thực hiện đề tài: quá 30 ngày KHÔNG làm «cần xem» — vẫn khớp, ghi chú nói rõ quá hạn."""
     _sach(tmp_path)
     _hom_nay(monkeypatch, date(2026, 12, 20))
     k = _truc(tmp_path)
-    assert k["muc"] == NQ.MUC_CAN_XEM and "quá 30 ngày (số [1, 2])" in k["ghi_chu"]
-    KRB.ghi(tmp_path, S, {"pmid:11111111": {"status": "ok"}, "doi:10.1000/hai": {"status": "ok"}},
-            luc="2026-12-19T00:00:00+00:00")
-    assert _truc(tmp_path)["muc"] == NQ.MUC_KHOP  # tệp kiểm theo từng mã làm tươi, không đụng biên nhận A12
+    assert k["muc"] == NQ.MUC_KHOP, k
+    assert "quá 30 ngày (số [1, 2])" in k["ghi_chu"] and "khoá đề tài" in k["ghi_chu"]
+
+
+def test_moc_kiem_rut_bai_o_tuong_lai_van_can_xem_truoc_khoa_de_tai(tmp_path, monkeypatch):
+    """Luật 14/12/2026 chỉ kéo dài HẠN: mốc kiểm ở tương lai = không đo được tuổi ⇒ vẫn CẦN XEM ở mọi giai đoạn."""
+    _sach(tmp_path)
+    _hom_nay(monkeypatch, date(2026, 11, 1))  # mọi mốc kiểm (10/11) ở tương lai so với «hôm nay»
+    k = _truc(tmp_path)
+    assert k["muc"] == NQ.MUC_CAN_XEM and "không đo được tuổi" in k["ghi_chu"], k
 
 
 def test_ma_khong_ket_luan_khong_tinh_la_da_kiem(tmp_path, monkeypatch):

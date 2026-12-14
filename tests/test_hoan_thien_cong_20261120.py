@@ -15,6 +15,7 @@
 """
 from __future__ import annotations
 
+import contextlib
 import json
 import sys
 from datetime import datetime, timedelta, timezone
@@ -30,6 +31,7 @@ for _p in (str(ROOT / "tools"), str(ROOT / "tests")):
 import check_citation_metadata as CCM  # noqa: E402
 import check_citation_retraction as CCR  # noqa: E402
 import gate_contract as GC  # noqa: E402
+import han_bien_nhan_de_tai as HB  # noqa: E402
 import kiem_chi_tiet_he_nghien_cuu as KCT  # noqa: E402
 import run_g0_auto as G0  # noqa: E402
 import run_g5_auto as G5  # noqa: E402
@@ -348,12 +350,38 @@ def test_a12_doi_duong_tinh_thi_chan(tmp_path, monkeypatch, tt):
                                   {"checked_at": "2026-11-15T04:54:26", "ket_qua": {f"doi:{DOI_LE}": {"status": "ok"}}},
                                   {"checked_at": "hỏng", "ket_qua": {}}])
 def test_a12_doi_chua_kiem_con_han_van_canh_bao(tmp_path, monkeypatch, capsys, kiem):
+    """Đo trong lượt KHOÁ ĐỀ TÀI (bác sĩ 14/12/2026 — lúc duy nhất «ok» quá 30 ngày mất hiệu lực)."""
     study, out = _goi_a12(tmp_path, monkeypatch, kiem)
-    ok, ly_do = G10A.citation_verification_ok(study, out)
+    with HB.giai_doan_khoa_de_tai():
+        ok, ly_do = G10A.citation_verification_ok(study, out)
     ra = capsys.readouterr().out
     assert ok, ly_do
     dong = next(d for d in ra.splitlines() if "CẢNH BÁO CỔNG A12: phát hiện" in d)
     assert DOI_LE in dong and f"kiem_rut_bai_trich_dan.py --study {study} --ghi" in dong
+
+
+def test_a12_doi_ok_qua_han_truoc_khoa_de_tai_van_tinh_la_da_kiem(tmp_path, monkeypatch, capsys):
+    """Trong thời gian thực hiện đề tài: «ok» quá 30 ngày vẫn là đã kiểm (không bắt tra tay); mốc ở tương lai thì
+    không."""
+    study, out = _goi_a12(tmp_path, monkeypatch, _kiem("ok", ngay_truoc=31))
+    ok, ly_do = G10A.citation_verification_ok(study, out)
+    ra = capsys.readouterr().out
+    assert ok, ly_do
+    assert "1 DOI không có PMID đã kiểm rút bài" in ra and "CẢNH BÁO CỔNG A12: phát hiện" not in ra
+    da_kiem, _ = G10A._doi_da_kiem_rut_bai({DOI_LE}, study, out)
+    assert da_kiem == {DOI_LE}
+    _ghi_json(out / f"KIEM_RUT_BAI_TRICH_DAN_{study}.json", {"study": study, **_kiem("ok", ngay_truoc=-5)})
+    assert G10A._doi_da_kiem_rut_bai({DOI_LE}, study, out) == (set(), {})
+
+
+@pytest.mark.parametrize("ap_han", [False, True])
+def test_a12_doi_duong_tinh_trong_tep_qua_han_van_chan(tmp_path, monkeypatch, ap_han):
+    """Tín hiệu DƯƠNG không có hạn (gộp bất đối xứng): tệp quá hạn ghi «retracted» ⇒ vẫn chặn ở MỌI giai đoạn
+    (trước 14/12/2026 tệp quá hạn bị bỏ cả tín hiệu dương)."""
+    study, out = _goi_a12(tmp_path, monkeypatch, _kiem("retracted", ngay_truoc=45))
+    with HB.giai_doan_khoa_de_tai() if ap_han else contextlib.nullcontext():
+        ok, ly_do = G10A.citation_verification_ok(study, out)
+    assert not ok and "ĐÃ RÚT" in ly_do
 
 
 def test_a12_tep_kiem_cua_de_tai_khac_khong_dung(tmp_path, monkeypatch, capsys):

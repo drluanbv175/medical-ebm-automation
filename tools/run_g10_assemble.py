@@ -2787,8 +2787,9 @@ def _doi_da_kiem_rut_bai(dois: set, study: str, out_dir: Path, *,
 
     20/11/2026 (kiểm toàn hệ nghiên cứu): `tools/kiem_rut_bai_trich_dan.py` (15/11) đã kiểm rút bài cho DOI không có
     PMID qua Crossref `updated-by` + Retraction Watch theo DOI, nhưng G10 không đọc kết quả ấy — vẫn bảo bác sĩ tra
-    tay MỌI DOI (C1a: 15/17 DOI đã có kết quả «ok» trong hạn). Chỉ nhận tệp còn trong hạn A12_RUT_BAI_HAN_NGAY ngày,
-    có múi giờ, đúng mã đề tài; «ok»/«correction» (đính chính không phải rút bài) là đã kiểm; «retracted»/
+    tay MỌI DOI (C1a: 15/17 DOI đã có kết quả «ok» trong hạn). Chỉ nhận tệp có múi giờ, đúng mã đề tài; «ok» quá hạn
+    A12_RUT_BAI_HAN_NGAY ngày chỉ bị bỏ khi khoá đề tài (bác sĩ 14/12/2026); «ok»/«correction» (đính chính không phải
+    rút bài) là đã kiểm; «retracted»/
     «expression_of_concern» là DƯƠNG TÍNH; trạng thái khác (không kết luận được) ⇒ không tính là đã kiểm.
     Không đọc được tệp ⇒ (rỗng, rỗng): cảnh báo tra tay giữ nguyên."""
     try:
@@ -2799,9 +2800,13 @@ def _doi_da_kiem_rut_bai(dois: set, study: str, out_dir: Path, *,
         return set(), {}
     if moc.tzinfo is None or str(du_lieu.get("study") or "") != str(study) or not isinstance(ket_qua, dict):
         return set(), {}
+    import han_bien_nhan_de_tai as HB  # noqa: PLC0415
+
     now = bay_gio or datetime.now(moc.tzinfo)
-    if (now - moc).total_seconds() / 86400 > A12_RUT_BAI_HAN_NGAY:
-        return set(), {}
+    # 14/12/2026 (bác sĩ, `han_bien_nhan_de_tai`): «ok» quá hạn chỉ mất hiệu lực khi khoá đề tài; mốc ở tương lai ⇒
+    # không đo được. Tín hiệu DƯƠNG luôn được nhận, kể cả từ tệp quá hạn (gộp bất đối xứng CLAUDE.md §6.4) — trước 14/12
+    # tệp quá hạn bị bỏ cả tín hiệu dương.
+    nhan_ok = not HB.chan_vi_tuoi((now - moc).total_seconds() / 86400, A12_RUT_BAI_HAN_NGAY)
     trang_thai = {_chuan_doi(k[4:]): str((v or {}).get("status") or "")
                   for k, v in ket_qua.items() if str(k).lower().startswith("doi:") and isinstance(v, dict)}
     da_kiem: set = set()
@@ -2810,7 +2815,7 @@ def _doi_da_kiem_rut_bai(dois: set, study: str, out_dir: Path, *,
         tt = trang_thai.get(_chuan_doi(d))
         if tt in ("retracted", "expression_of_concern"):
             duong_tinh[d] = tt
-        elif tt in ("ok", "correction"):
+        elif tt in ("ok", "correction") and nhan_ok:
             da_kiem.add(d)
     return da_kiem, duong_tinh
 
@@ -3064,8 +3069,9 @@ def citation_verification_ok(study: str, out_dir: Path, *, kiem_ban_g10: bool = 
     if doi_da_phu:
         print(f"  ℹ️  A12: {len(doi_da_phu)} DOI có PMID song song đã nằm trong biên nhận rút bài — không cần tra tay.")
     if doi_da_kiem:
-        print(f"  ℹ️  A12: {len(doi_da_kiem)} DOI không có PMID đã kiểm rút bài qua Crossref/Retraction Watch trong "
-              f"{A12_RUT_BAI_HAN_NGAY} ngày (KIEM_RUT_BAI_TRICH_DAN_{study}.json) — không cần tra tay.")
+        print(f"  ℹ️  A12: {len(doi_da_kiem)} DOI không có PMID đã kiểm rút bài qua Crossref/Retraction Watch "
+              f"(KIEM_RUT_BAI_TRICH_DAN_{study}.json; hạn {A12_RUT_BAI_HAN_NGAY} ngày áp khi khoá đề tài) — không cần "
+              "tra tay.")
     if doi_citations:
         print(
             "  ⚠️  CẢNH BÁO CỔNG A12: phát hiện " + str(len(doi_citations)) +

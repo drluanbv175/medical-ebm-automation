@@ -16,6 +16,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 sys.path.insert(0, str(ROOT))
 
+import han_bien_nhan_de_tai as HB  # noqa: E402
 import toan_van_trich_dan as TVT  # noqa: E402
 
 S = "SYNTH-GIU-CHUAN"
@@ -189,7 +190,7 @@ def test_bai_giu_chi_doi_bi_rut_theo_so_kiem_cung_mat_quyen(tmp_path):
     assert kq["trang_thai"] == "VI_PHAM" and TVT.tieu_chi_g10(d, S)[0] == "BLOCK"
 
 
-def test_kiem_rut_bai_qua_han_thi_cho_kiem_lai_khong_dat(tmp_path):
+def _de_tai_rut_bai_qua_han(tmp_path):
     d = _de_tai(tmp_path)
     TVT.ap_dung_giu(d, S, LOI, tra_doi=_tra)
     for p, khoa in ((d / "A12_RETRACTION_RECEIPT.json", "checked_at_utc"), (d / f"KIEM_RUT_BAI_TRICH_DAN_{S}.json",
@@ -197,12 +198,45 @@ def test_kiem_rut_bai_qua_han_thi_cho_kiem_lai_khong_dat(tmp_path):
         x = json.loads(p.read_text(encoding="utf-8"))
         x[khoa] = _luc(TVT.HAN_RUT_BAI_NGAY + 5)
         _ghi(p, x)
-    kq = TVT.danh_gia(d, S)
-    assert _so(kq, 1)["giu"] == "cho_kiem" and _so(kq, 4)["giu"] == "cho_kiem"
-    assert _so(kq, 3)["giu"] == "giu"  # văn bản quy phạm: rút bài không áp dụng
-    assert kq["trang_thai"] == "CON_VIEC"
-    trang, bang = TVT.tieu_chi_g10(d, S)
+    return d
+
+
+def test_kiem_rut_bai_qua_han_thi_cho_kiem_lai_khong_dat(tmp_path):
+    """Khi KHOÁ ĐỀ TÀI (bác sĩ 14/12/2026 — hạn chỉ áp lúc đó): kiểm rút bài quá hạn ⇒ chờ kiểm lại, REVIEW."""
+    d = _de_tai_rut_bai_qua_han(tmp_path)
+    with HB.giai_doan_khoa_de_tai():
+        kq = TVT.danh_gia(d, S)
+        assert _so(kq, 1)["giu"] == "cho_kiem" and _so(kq, 4)["giu"] == "cho_kiem"
+        assert _so(kq, 3)["giu"] == "giu"  # văn bản quy phạm: rút bài không áp dụng
+        assert kq["trang_thai"] == "CON_VIEC"
+        trang, bang = TVT.tieu_chi_g10(d, S)
     assert trang == "REVIEW" and "quá hạn" in bang
+
+
+def test_kiem_rut_bai_qua_han_trong_thoi_gian_de_tai_van_giu_kem_ghi_chu(tmp_path):
+    """Trong thời gian thực hiện đề tài (bác sĩ 14/12/2026): kết luận «không rút» quá hạn KHÔNG chặn — quyền giữ vẫn
+    hiệu lực, G10-AUTO-12 PASS, và mô tả vẫn nói rõ quá hạn + sẽ kiểm lại khi khoá đề tài."""
+    d = _de_tai_rut_bai_qua_han(tmp_path)
+    kq = TVT.danh_gia(d, S)
+    assert _so(kq, 1)["giu"] == "giu" and _so(kq, 4)["giu"] == "giu"
+    assert kq["trang_thai"] == "DAT_CO_GIU" and kq["dem"]["giu_giu"] == 4
+    trang, _bang = TVT.tieu_chi_g10(d, S)
+    assert trang == "PASS"
+    rut, mo = TVT._kiem_rut(["pmid:11111111"], TVT.so_xac_minh(d, S))
+    assert rut == "ok_cu" and "quá hạn" in mo and "khoá đề tài" in mo
+
+
+def test_bai_rut_trong_bien_nhan_qua_han_van_chan_ca_khi_chua_khoa_de_tai(tmp_path):
+    """Tín hiệu DƯƠNG không có hạn: biên nhận quá hạn mà ghi «retracted» ⇒ vẫn mất quyền giữ, BLOCK."""
+    d = _de_tai_rut_bai_qua_han(tmp_path)
+    p = d / f"KIEM_RUT_BAI_TRICH_DAN_{S}.json"
+    x = json.loads(p.read_text(encoding="utf-8"))
+    for k in x["ket_qua"]:
+        x["ket_qua"][k]["status"] = "retracted"
+    _ghi(p, x)
+    kq = TVT.danh_gia(d, S)
+    assert _so(kq, 4)["giu"] == "vo_hieu"  # TLTK 4 = doi:10.1000/d4, kết luận «retracted» trong tệp quá hạn
+    assert TVT.tieu_chi_g10(d, S)[0] == "BLOCK"
 
 
 def test_tep_giu_thieu_loi_bac_si_hoac_sai_de_tai_thi_khong_giu(tmp_path):

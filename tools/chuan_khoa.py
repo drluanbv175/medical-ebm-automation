@@ -23,8 +23,10 @@ CHUẨN KHOÁ của khâu GN = NĂM TRỤC (bốn trục đo + kiểm cuối nă
               khoá thuộc về khâu sau, không chặn khâu trước.
   trich_dan — mọi định danh (PMID/DOI) trong văn bản luận cứ của GN (`so_khoa.van_ban_luan_cu`): đã bị loại khỏi danh
               mục · đã rút/có thông báo quan ngại · không lấy được toàn văn mà không được bác sĩ giữ ⇒ CHUA_DAT; chưa có
-              kết luận rút bài / kết luận quá hạn / chưa có biên nhận toàn văn / còn làn chưa thử ⇒ CHUA_DO. Đưa luật
-              toàn văn (bác sĩ 18/11) và kiểm rút bài về ĐÚNG khâu dùng nguồn, không chờ G10.
+              kết luận rút bài / chưa có biên nhận toàn văn / còn làn chưa thử ⇒ CHUA_DO. Đưa luật toàn văn (bác sĩ
+              18/11) và kiểm rút bài về ĐÚNG khâu dùng nguồn, không chờ G10. Kết luận rút bài QUÁ HẠN: trong thời gian
+              thực hiện đề tài chỉ là ghi chú (không chặn khâu); khi khoá đề tài (`khoa_de_tai.py` kiểm lại MỌI khâu)
+              ⇒ CHUA_DO — bác sĩ 14/12/2026, `han_bien_nhan_de_tai`.
   nam_truc  — KIỂM CUỐI NĂM TRỤC (10/12/2026; bác sĩ: «Một cổng ,một hệ thống nghiên cứu y khoa và một nghiên cứu y khoa
               được khoá sau khi vượt qua kiểm tra cuối cùng về tính khoa học, đạo đức, chất lượng, truy vết và khả năng
               tái lập.»): gom phép đo ĐÃ CÓ của khâu vào khoa học · đạo đức · chất lượng · truy vết · tái lập — nguyên
@@ -271,6 +273,7 @@ def truc_trich_dan(out_dir: Path, study: str, gate: str, meta: Optional[Dict[str
         tltk = []
     do: List[str] = []
     chua_do: List[str] = []
+    ghi: List[str] = []
     for k in dd:
         ma = k.split(":", 1)[1]
         # Cùng MỘT nguồn có thể mang cả PMID lẫn DOI: khâu dẫn bằng DOI, sổ rút bài ghi theo PMID (C1a G3 dẫn
@@ -288,6 +291,8 @@ def truc_trich_dan(out_dir: Path, study: str, gate: str, meta: Optional[Dict[str
             continue
         if rut in ("chua", "cu"):
             chua_do.append(f"{ma}: rút bài — {mo_rut}")
+        elif rut == "ok_cu":  # 14/12/2026: quá hạn nhưng chưa khoá đề tài ⇒ không chặn khâu, vẫn ghi ra
+            ghi.append(f"{ma}: rút bài — {mo_rut}")
         muc = muc or (TV._tim_muc(khoa, bn) if bn else None)
         kl = TV.ket_luan_muc(muc) if muc else "khong_do"
         if kl == "co":
@@ -308,7 +313,7 @@ def truc_trich_dan(out_dir: Path, study: str, gate: str, meta: Optional[Dict[str
                    else f"đo: {TV.LENH_LAN['truy_cap_mo'].format(study=study, ma=ma)}" if kl == "khong_do" else "")
             chua_do.append(f"{ma}: toàn văn «{TV.TEN_KET_LUAN.get(kl, kl)}»"
                            + (f"; giữ: {giu_kq}" if giu_kq else "") + (f" — {lan}" if lan else ""))
-    return _truc(do, chua_do, [f"{len(dd)} định danh trong văn bản luận cứ {gate}"])
+    return _truc(do, chua_do, [f"{len(dd)} định danh trong văn bản luận cứ {gate}"] + ghi)
 
 
 def trich_dan_moi_khau(out_dir: Path, study: str, meta: Optional[Dict[str, Any]] = None,
