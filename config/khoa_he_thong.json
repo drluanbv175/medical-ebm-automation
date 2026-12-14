@@ -639,6 +639,130 @@
     "vai": "agent",
     "ma": "dieu-phoi-nghien-cuu"
    }
+  },
+  {
+   "ma": "TD-20261214-v1-20",
+   "phien_ban": 1,
+   "luc": "2026-12-14T14:42:41Z",
+   "ly_do": "Lời bác sĩ 14/12/2026 nguyên văn: «hạn hiệu lực biên nhận, kiểm rút bài và toàn văn thuộc chất lượng chứng cứ đối có thể kéo dài trong thời gian thực hiện đề tài và đừng để các biên nhận này làm tắc nghẽn giữa các cổng» và «Áp hạn khi tới giai đoạn khoá đề tài thì sẽ có ý nghĩa hơn,lúc đó sẽ kiểm tra toàn diện lại tát cả từ cổng G0-G10 và tất cả vấn đề của nghiên cứu». Hạn hiệu lực biên nhận rút bài / xác minh PMID / toàn văn chỉ chặn trong giai đoạn KHOÁ ĐỀ TÀI (han_bien_nhan_de_tai.giai_doan_khoa_de_tai, khoa_de_tai bật); giữa các cổng biên nhận quá hạn chỉ ghi chú «kiểm lại khi khoá đề tài»; biên nhận thiếu, hỏng hoặc có tín hiệu rút vẫn chặn như cũ. Test G9/G10/check_de_cuong/nhat_quan/tong_quan + 19 đột biến HB-*; dạy agent kiem-chung-trich-dan, dieu-phoi-nghien-cuu (gốc #779).",
+   "tep": [
+    "tools/han_bien_nhan_de_tai.py",
+    "tools/check_de_cuong.py",
+    "tools/g9_quality_gate.py",
+    "tools/g10_quality_gate.py",
+    "tools/khoa_de_tai.py",
+    "tools/nhat_quan_xuyen_cong.py",
+    "tools/run_g10_assemble.py",
+    "tools/toan_van_trich_dan.py",
+    "tools/chuan_khoa.py",
+    "tests/test_han_bien_nhan_khoa_de_tai_20261214.py",
+    "tests/test_check_de_cuong_receipt_20260830.py",
+    "tests/test_g10_hoan_thien_20261005.py",
+    "tests/test_g10_khoa_he_dot_bien_20261208.py",
+    "tests/test_g9_hoan_thien_20261005.py",
+    "tests/test_g9_khoa_he_dot_bien_20261208.py",
+    "tests/test_giu_trich_dan_chuan_20261118.py",
+    "tests/test_hoan_thien_cong_20261120.py",
+    "tests/test_tong_quan_trich_dan_20261115.py",
+    "config/dot_bien/han-bien-nhan-khoa-de-tai-20261214.json",
+    ".claude/agents/kiem-chung-trich-dan.md",
+    "runtime/manifests/agent_source_manifest.csv"
+   ],
+   "can_cu": [
+    {
+     "loai": "commit",
+     "gia_tri": "2ee68070"
+    },
+    {
+     "loai": "commit",
+     "gia_tri": "4fd6c103"
+    },
+    {
+     "loai": "pr",
+     "gia_tri": "drluanbv175/EBM-drluanbv175#779"
+    }
+   ],
+   "capa": null,
+   "tac_nhan": {
+    "vai": "agent",
+    "ma": "dieu-phoi-nghien-cuu"
+   }
+  },
+  {
+   "ma": "TD-20261214-v1-21",
+   "phien_ban": 1,
+   "luc": "2026-12-14T14:42:54Z",
+   "ly_do": "CAPA-20261214-02: G0/G1 hai đề tài khoá khi báo cáo kiểm máy còn mục «máy đúng — nội dung chưa sửa» (chuẩn khoá không đọc sổ phân xử) ⇒ mở khoá lỗi hệ thống LH-01, TÁI DIỄN sau biện pháp 03/12. Khắc phục + phòng ngừa: chuan_khoa đọc sổ phân xử kiểm máy (gop_kiem_may) — mục máy đúng chưa sửa chặn khoá; duyet_kiem_may_api.muc_chua_sua đọc sổ THÔ (báo cáo vắng vẫn chặn, báo cáo/sổ hỏng là không đo được, mục của lượt kiểm trước chỉ ghi chú) — 18 test + 14 đột biến KM-*; mốc TĂNG CƯỜNG LH-01 2026-12-14T14:26:53Z thêm vào BIEN_PHAP_TU (không sửa mốc cũ) + 4 test + 3 đột biến TC-LH01-*; test kịch bản hiệu lực khoá ghim bộ mốc của kịch bản; dạy agent dieu-phoi-g0, dieu-phoi-g10, tong-quan-y-van: khoá lại sau CAPA thêm công cụ kiểm phải chạy công cụ trên nội dung thật trước (gốc #779).",
+   "tep": [
+    "tools/chuan_khoa.py",
+    "tools/duyet_kiem_may_api.py",
+    "tools/so_khoa.py",
+    "tests/test_kiem_may_chua_sua_chan_khoa_20261214.py",
+    "tests/test_so_khoa_tang_cuong_lh01_20261214.py",
+    "tests/test_so_khoa_dong_vong_co_che_20261214.py",
+    "tests/test_so_khoa_nguyen_nhan_mo_20261203.py",
+    "config/dot_bien/kiem-may-chua-sua-chan-khoa-20261214.json",
+    "config/dot_bien/so-khoa-tang-cuong-lh01-20261214.json",
+    ".claude/agents/dieu-phoi-g0.md",
+    ".claude/agents/dieu-phoi-g10.md",
+    ".claude/agents/tong-quan-y-van.md",
+    "runtime/manifests/agent_source_manifest.csv"
+   ],
+   "can_cu": [
+    {
+     "loai": "commit",
+     "gia_tri": "179727e2"
+    },
+    {
+     "loai": "commit",
+     "gia_tri": "e2d99a0d"
+    },
+    {
+     "loai": "commit",
+     "gia_tri": "cc4db4cc"
+    },
+    {
+     "loai": "pr",
+     "gia_tri": "drluanbv175/EBM-drluanbv175#779"
+    },
+    {
+     "loai": "capa",
+     "gia_tri": "CAPA-20261214-02"
+    }
+   ],
+   "capa": "CAPA-20261214-02",
+   "tac_nhan": {
+    "vai": "agent",
+    "ma": "dieu-phoi-nghien-cuu"
+   }
+  },
+  {
+   "ma": "TD-20261214-v1-22",
+   "phien_ban": 1,
+   "luc": "2026-12-14T21:59:24Z",
+   "ly_do": "Đồng bộ bản sao doctrine .claude/agents/_CONNECTOR-CHUNG-CU.md với nguồn gốc repo EBM sau gốc #777 (quyết định điều khoản NXB cho 35 ứng viên khoảng trống: câu lô 14/12, đoạn nhận diện NXB theo tạp chí, tên nguyên văn 5 khoá GIAY_PHEP_MO_CAP_NXB trong §2septies). Chốt hồi quy BH107 đòi bản sao trong engine khớp byte bản gốc. Chỉ đổi văn bản doctrine kết nối, không đổi mã cổng, không đổi nội dung y khoa.",
+   "tep": [
+    ".claude/agents/_CONNECTOR-CHUNG-CU.md"
+   ],
+   "can_cu": [
+    {
+     "loai": "pr",
+     "gia_tri": "drluanbv175/medical-ebm-automation#658"
+    },
+    {
+     "loai": "commit",
+     "gia_tri": "648dfff6"
+    },
+    {
+     "loai": "pr",
+     "gia_tri": "drluanbv175/EBM-drluanbv175#777"
+    }
+   ],
+   "capa": null,
+   "tac_nhan": {
+    "vai": "agent",
+    "ma": "dong_bo_agent_y_khoa"
+   }
   }
  ]
 }
