@@ -1389,8 +1389,8 @@
    "ma": "KC-R28-CUNG-LOAI-THEO-LH",
    "chot": "[R-28 · hiệu lực biện pháp khoá] «cùng loại» tính theo cơ chế LH, không theo VD",
    "tep": "tools/so_khoa.py",
-   "cu": "            theo_loai.setdefault(str(nn.get(\"ma_loi\")), set())",
-   "moi": "            theo_loai.setdefault(str(nn.get(\"loai_van_de\")), set())",
+   "cu": "    return str((lan.get(\"gan_co_che\") or {}).get(\"ma_loi\") or nn.get(\"ma_loi\"))",
+   "moi": "    return str((lan.get(\"gan_co_che\") or {}).get(\"ma_loi\") or nn.get(\"loai_van_de\"))",
    "test": "tests/test_so_khoa_nguyen_nhan_mo_20261203.py"
   },
   {
