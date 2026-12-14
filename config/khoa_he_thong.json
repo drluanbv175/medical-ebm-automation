@@ -847,6 +847,38 @@
     "vai": "agent",
     "ma": "kiem-chung-trich-dan"
    }
+  },
+  {
+   "ma": "TD-20261214-v1-26",
+   "phien_ban": 1,
+   "luc": "2026-12-14T23:43:24Z",
+   "ly_do": "Công cụ kiểm tổng quan G0 bằng API (kiem_tong_quan_g0_api) đưa toàn văn đã có trong kho đề tài cho máy: quét toan_van_trong_nuoc/, nhận bản Unpaywall «_UPW», ghép PDF theo DOI của chính bài lấy từ PubMed khi bản ghi G0 chỉ có PMID (app/sources/pubmed thêm trường doi) — gốc của 41/42 «máy sai» trong phân xử lượt API 15/12. Ranh giới điều khoản NXB: PDF thuê bao «DOI-<doi>.pdf» ở toan_van_tltk/ KHÔNG gửi Claude API (uỷ quyền chỉ cho đọc qua Chrome), chỉ ghi lý do. Bỏ số giả của ký hiệu giấy phép CC; đánh số đủ đồng trích dẫn «PMID a, b». Đo thật: C1a 25→26, BTM 18→31 bài có toàn văn. 8/8 đột biến TQG0-* bị bắt. Không đổi mã cổng, không đổi tệp đề tài.",
+   "tep": [
+    "tools/kiem_tong_quan_g0_api.py",
+    "app/sources/pubmed.py",
+    "tests/test_kiem_tong_quan_g0_toan_van_dieu_khoan_20261215.py",
+    "config/dot_bien/kiem-tong-quan-g0-toan-van-dieu-khoan-20261215.json",
+    "config/phan_cong_cong_cu.json"
+   ],
+   "can_cu": [
+    {
+     "loai": "commit",
+     "gia_tri": "17139173"
+    },
+    {
+     "loai": "pr",
+     "gia_tri": "drluanbv175/medical-ebm-automation#661"
+    },
+    {
+     "loai": "lenh",
+     "gia_tri": "python3 tools/kiem_dot_bien_dinh_ky.py --chi TQG0-BO-TRONG-NUOC,TQG0-BO-UPW,TQG0-GUI-THUE-BAO,TQG0-KHONG-NEU-THUE-BAO,TQG0-BO-DOI-PUBMED,TQG0-BO-GIAY-PHEP,TQG0-BO-MO-RONG-DS,TQG0-PUBMED-BO-DOI"
+    }
+   ],
+   "capa": "CAPA-20261214-02",
+   "tac_nhan": {
+    "vai": "agent",
+    "ma": "dieu-phoi-g0"
+   }
   }
  ]
 }
