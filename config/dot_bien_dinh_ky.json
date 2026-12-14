@@ -818,6 +818,46 @@
    "test": "tests/test_giam_sat_agent_20261203.py"
   },
   {
+   "ma": "KC-R23-KHOA-VAI-RIENG",
+   "chot": "[R-23 · kiểm chứng hệ thống] GS-07 vai thiếu tệp khoá riêng ed1 ⇒ lỗi",
+   "tep": "tools/giam_sat_agent.py",
+   "cu": "        if not gc.ed25519_private_key_available(g):",
+   "moi": "        if False:",
+   "test": "tests/test_giam_sat_agent_20261203.py"
+  },
+  {
+   "ma": "KC-R23-KHOA-VAI-CONG",
+   "chot": "[R-23 · kiểm chứng hệ thống] GS-07 vai thiếu khoá công trong repo ⇒ lỗi",
+   "tep": "tools/giam_sat_agent.py",
+   "cu": "        if not gc._ed_public_path(g).is_file():",
+   "moi": "        if False:",
+   "test": "tests/test_giam_sat_agent_20261203.py"
+  },
+  {
+   "ma": "KC-R23-KHOA-VAI-NHOM",
+   "chot": "[R-23 · kiểm chứng hệ thống] GS-07 phủ MỌI vai của mọi cổng cứng, không chỉ cổng đầu",
+   "tep": "tools/giam_sat_agent.py",
+   "cu": "    nhom = sorted({v for vs in bang.values() for v in vs})",
+   "moi": "    nhom = sorted({v for vs in list(bang.values())[:1] for v in vs})",
+   "test": "tests/test_giam_sat_agent_20261203.py"
+  },
+  {
+   "ma": "KC-R23-KHOA-VAI-BANG-RONG",
+   "chot": "[R-23 · kiểm chứng hệ thống] GS-07 không đọc được bảng vai ⇒ chưa đo được, không bao giờ đạt",
+   "tep": "tools/giam_sat_agent.py",
+   "cu": "    if not isinstance(bang, dict) or not bang:",
+   "moi": "    if not isinstance(bang, dict):",
+   "test": "tests/test_giam_sat_agent_20261203.py"
+  },
+  {
+   "ma": "KC-R23-KHOA-VAI-GOP",
+   "chot": "[R-23 · kiểm chứng hệ thống] GS-07 nằm trong phép gộp kiem() — lỗi GS-07 làm mã thoát 1",
+   "tep": "tools/giam_sat_agent.py",
+   "cu": "gs06(repo), gs07()]",
+   "moi": "gs06(repo)]",
+   "test": "tests/test_giam_sat_agent_20261203.py"
+  },
+  {
    "ma": "KC-R24-Q1-CO-SO",
    "chot": "[R-24 · kiểm chứng hệ thống] cổng không khai STANDARDS_BASIS ⇒ lỗi",
    "tep": "tools/lop_quy_chuan.py",
