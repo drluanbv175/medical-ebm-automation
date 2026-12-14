@@ -64,7 +64,7 @@ Lệnh:
   python3 tools/so_khoa.py hieu-luc [--study <mã>] [--json]   # hiệu lực biện pháp khoá: mã 1 khi 🔴, 2 khi ⚪
   python3 tools/so_khoa.py phan-loai-mo --study <mã> --stt N --nguyen-nhan … [--ghi]   # hồi cứu lần mở trước luật
   python3 tools/so_khoa.py gan-co-che --study <mã> --stt N --ma-loi LH-0x --chot <test> --bang-chung pr:#… [--ghi]
-                                                                       # đóng vòng lần mở LH-04 bằng cơ chế đã có biện pháp
+      # ↑ đóng vòng lần mở LH-04 bằng cơ chế đã có biện pháp
   python3 tools/so_khoa.py luu-tru  --study <mã> [--ghi]   # chuyển sổ cũ: lưu bản bất biến cho phiên bản đang khoá
   python3 tools/so_khoa.py phien-ban --study <mã>          # lịch sử phiên bản từng cổng + tình trạng bản lưu
   python3 tools/so_khoa.py du-bao --staged                 # pre-commit: mã 1 khi commit sẽ phá khoá
@@ -1049,9 +1049,11 @@ LOI_HE_THONG = {
     "LH-03": ("thay đổi không kéo theo đủ khâu bị ảnh hưởng (sửa khâu sau trước khâu nguồn, danh sách tác động thiếu)",
               "bước 3 — CAPA kèm danh sách khâu bị ảnh hưởng do máy tính (capa.py tac-dong, phan_tich_tac_dong.py)"),
     "LH-04": ("cơ chế khác — chưa có biện pháp", "chưa có ⇒ phải dựng biện pháp mới (mô tả ở --mo-ta-loi)"),
-    "LH-05": ("soạn/kiểm một khâu chỉ dựa TÓM TẮT trong khi kho đề tài đã có toàn văn (mô tả bài lệch phương pháp thật)",
+    "LH-05": ("soạn/kiểm một khâu chỉ dựa TÓM TẮT trong khi kho đề tài đã có toàn văn "
+              "(mô tả bài lệch phương pháp thật)",
               "CAPA-20261214-01 — kiểm tổng quan G0 đọc đoạn phương pháp TOÀN VĂN (kiem_tong_quan_g0_api) + miễn trừ "
-              "«không liên quan G0» phải khai trong ô dung_lam_phuong_phap (nhat_quan_xuyen_cong) + dạy tong-quan-y-van"),
+              "«không liên quan G0» phải khai trong ô dung_lam_phuong_phap (nhat_quan_xuyen_cong) "
+              "+ dạy tong-quan-y-van"),
 }
 MOC_BIEN_PHAP = "2026-12-03T13:00:00Z"
 MA_THOAT_HIEU_LUC = {"DAT": 0, "KHONG_DAT": 1, "KHONG_DO": 2}
@@ -1342,7 +1344,8 @@ def hieu_luc(exports: Path, study: Optional[str] = None) -> Dict[str, Any]:
     dem_sau = _dem(sau)
     return {"moc": MOC_BIEN_PHAP, "study": study, "ket": ket,
             "chi_tieu": ("mọi lần mở khoá do lỗi hệ thống sau mốc phải ĐÓNG VÒNG (cơ chế có biện pháp hiệu lực SAU lần "
-                         "mở); xảy ra khi biện pháp đã hiệu lực ⇒ 🔴 tới khi tăng cường; mở không ghi nguyên nhân ⇒ 🔴"),
+                         "mở); xảy ra khi biện pháp đã hiệu lực ⇒ 🔴 tới khi tăng cường; "
+                         "mở không ghi nguyên nhân ⇒ 🔴"),
             # chỉ tiêu nguyên văn của bác sĩ LUÔN in kèm số thật — đóng vòng không xoá được lần lỗi đã xảy ra
             "chi_tieu_goc": {"mo_ta": CHI_TIEU_GOC, "thuc_te": dem_sau["loi_he_thong"],
                              "dat": dem_sau["loi_he_thong"] == 0 and dem_sau["chua_phan_loai"] == 0},
