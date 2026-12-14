@@ -610,7 +610,7 @@
    "viec": "danh mục trích dẫn đề tài và danh mục TLTK trong văn bản",
    "nguoi_dung_phu": ["viet-ban-thao", "thu-thu-tai-lieu"],
    "nguoi_kiem": [],
-   "chot_kiem": ["tools/kiem_de_cuong_nop_hoi_dong.py", "tests/test_toan_van_trich_dan_20261118.py", "tests/test_tltk_nlm_20261122.py"],
+   "chot_kiem": ["tools/kiem_de_cuong_nop_hoi_dong.py", "tests/test_toan_van_trich_dan_20261118.py", "tests/test_tltk_nlm_20261122.py", "tests/test_dinh_danh_dong_trich_dan_20261215.py"],
    "nguyen_tac": {
     "nt:trung_thuc": "bài đã loại không còn được dùng làm chứng cứ",
     "tong:bang_chung": "danh mục là nguồn duy nhất của TLTK"

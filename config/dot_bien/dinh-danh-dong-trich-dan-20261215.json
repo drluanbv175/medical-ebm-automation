@@ -1,0 +1,61 @@
+{
+ "ghi_chu": "15/12/2026 — `danh_muc_trich_dan.dinh_danh`/`pmid_cua_van_ban` nhận MỌI PMID của danh sách đồng trích dẫn «PMID a, b, c» (đo thật: luận cứ G0 C1a bỏ sót 31013464, 28558740; BTM bỏ sót 37712156 ⇒ chuẩn khoá trích dẫn báo 🟢 giả).",
+ "dot_bien": [
+  {
+   "ma": "DD-CHI-SO-DAU",
+   "chot": "[danh_muc_trich_dan · đồng trích dẫn] bộ tách chỉ lấy số ĐẦU của danh sách — lỗi gốc 15/12 (31013464, 28558740, 37712156 lọt kiểm toàn văn/rút bài)",
+   "tep": "tools/danh_muc_trich_dan.py",
+   "cu": "pmid = {f\"pmid:{p}\" for nhom in _PMID.findall(s) for p in _SO.findall(nhom)}",
+   "moi": "pmid = {f\"pmid:{_SO.findall(nhom)[0]}\" for nhom in _PMID.findall(s)}",
+   "test": "tests/test_dinh_danh_dong_trich_dan_20261215.py"
+  },
+  {
+   "ma": "DD-BO-NOI-PHAY",
+   "chot": "[danh_muc_trich_dan · đồng trích dẫn] danh sách nối bằng «,» — bỏ ⇒ «PMID a, b, c» chỉ còn a",
+   "tep": "tools/danh_muc_trich_dan.py",
+   "cu": "(?:,|;|/|&|\\bvà\\b|\\band\\b)",
+   "moi": "(?:;|/|&|\\bvà\\b|\\band\\b)",
+   "test": "tests/test_dinh_danh_dong_trich_dan_20261215.py"
+  },
+  {
+   "ma": "DD-BO-NOI-VA",
+   "chot": "[danh_muc_trich_dan · đồng trích dẫn] danh sách nối bằng «và»/«and» — bỏ ⇒ «PMID a và b» chỉ còn a",
+   "tep": "tools/danh_muc_trich_dan.py",
+   "cu": "(?:,|;|/|&|\\bvà\\b|\\band\\b)",
+   "moi": "(?:,|;|/|&)",
+   "test": "tests/test_dinh_danh_dong_trich_dan_20261215.py"
+  },
+  {
+   "ma": "DD-BO-SO-NHIEU",
+   "chot": "[danh_muc_trich_dan · đồng trích dẫn] nhãn số nhiều «PMIDs» — bỏ ⇒ «PMIDs a, b» không bắt được gì",
+   "tep": "tools/danh_muc_trich_dan.py",
+   "cu": "_PMID = re.compile(rf\"\\bPMIDs?\\s*:?\\s*(",
+   "moi": "_PMID = re.compile(rf\"\\bPMID\\s*:?\\s*(",
+   "test": "tests/test_dinh_danh_dong_trich_dan_20261215.py"
+  },
+  {
+   "ma": "DD-BO-CHAN-THAP-PHAN",
+   "chot": "[danh_muc_trich_dan · đồng trích dẫn] số không là phần nguyên của số thập phân — bỏ ⇒ «PMID 12345678,5» thành PMID",
+   "tep": "tools/danh_muc_trich_dan.py",
+   "cu": "_SO_PMID = r\"\\d{6,9}\\b(?![.,]\\d{1,5}\\b)\"",
+   "moi": "_SO_PMID = r\"\\d{6,9}\\b\"",
+   "test": "tests/test_dinh_danh_dong_trich_dan_20261215.py"
+  },
+  {
+   "ma": "DD-CHAN-PHAY-KHONG-CACH",
+   "chot": "[danh_muc_trich_dan · đồng trích dẫn] chặn số sau dấu phẩy chỉ khi phần sau NGẮN (≤5 số) — chặn mọi số ⇒ «38922613,33722396» mất số đầu",
+   "tep": "tools/danh_muc_trich_dan.py",
+   "cu": "_SO_PMID = r\"\\d{6,9}\\b(?![.,]\\d{1,5}\\b)\"",
+   "moi": "_SO_PMID = r\"\\d{6,9}\\b(?![.,]\\d)\"",
+   "test": "tests/test_dinh_danh_dong_trich_dan_20261215.py"
+  },
+  {
+   "ma": "DD-PCVB-CHI-SO-DAU",
+   "chot": "[danh_muc_trich_dan · đồng trích dẫn] pmid_cua_van_ban cũng lấy đủ danh sách — chỉ số đầu ⇒ lệch với dinh_danh",
+   "tep": "tools/danh_muc_trich_dan.py",
+   "cu": "ra += [p for nhom in _PMID.findall(str(t or \"\")) for p in _SO.findall(nhom)]",
+   "moi": "ra += [_SO.findall(nhom)[0] for nhom in _PMID.findall(str(t or \"\"))]",
+   "test": "tests/test_dinh_danh_dong_trich_dan_20261215.py"
+  }
+ ]
+}
