@@ -1,0 +1,101 @@
+{
+ "ghi_chu": "14/12/2026 — thẩm tra G8 bị cắt cụt ở max_tokens=8000 với 57 phát hiện (lượt API thật trên đề tài giả lập ZZCANARY-CAT-NGANG-MO-TA): chia lô thẩm tra (KICH_LO_THAM_TRA, trần 16000) + chế độ --tham-tra-lai chạy lại CHỈ lớp thẩm tra từ trả lời thô A/B đã lưu (không trả tiền lại hai người phản biện).",
+ "dot_bien": [
+  {
+   "ma": "KC-G8-THAM-TRA-LO-CHIA",
+   "chot": "[G8 · phản biện API] thẩm tra chia lô — mỗi lời gọi ≤ KICH_LO_THAM_TRA phát hiện (không dồn một lời gọi bị cắt cụt)",
+   "tep": "tools/phan_bien_doc_lap_api.py",
+   "cu": "    cac_lo = [ds[i:i + KICH_LO_THAM_TRA] for i in range(0, len(ds), KICH_LO_THAM_TRA)]",
+   "moi": "    cac_lo = [ds]",
+   "test": "tests/test_phan_bien_doc_lap_api_20261213.py"
+  },
+  {
+   "ma": "KC-G8-THAM-TRA-LO-NGOAI",
+   "chot": "[G8 · phản biện API] thẩm tra chia lô — phán quyết cho id ngoài lô bị bỏ qua",
+   "tep": "tools/phan_bien_doc_lap_api.py",
+   "cu": "                if so in trong_lo:  # phán quyết cho id ngoài lô (kể cả id «lô trước») bị bỏ qua",
+   "moi": "                if True:",
+   "test": "tests/test_phan_bien_doc_lap_api_20261213.py"
+  },
+  {
+   "ma": "KC-G8-THAM-TRA-LO-TRUOC",
+   "chot": "[G8 · phản biện API] thẩm tra chia lô — lô sau kèm danh sách lô trước để ghi trung_voi",
+   "tep": "tools/phan_bien_doc_lap_api.py",
+   "cu": "        if truoc:",
+   "moi": "        if False:",
+   "test": "tests/test_phan_bien_doc_lap_api_20261213.py"
+  },
+  {
+   "ma": "KC-G8-THAM-TRA-LO-HONG",
+   "chot": "[G8 · phản biện API] thẩm tra chia lô — lô hỏng vẫn trả các lô đã gọi để sổ ghi đúng chi phí",
+   "tep": "tools/phan_bien_doc_lap_api.py",
+   "cu": "            return ([dict(p) for p in phat_hien], [], _gop_ket_qua(cac_kq),",
+   "moi": "            return ([dict(p) for p in phat_hien], [], None,",
+   "test": "tests/test_phan_bien_doc_lap_api_20261213.py"
+  },
+  {
+   "ma": "KC-G8-THAM-TRA-GOP-TOKEN",
+   "chot": "[G8 · phản biện API] thẩm tra chia lô — token của các lô được cộng đủ vào nguồn gốc",
+   "tep": "tools/phan_bien_doc_lap_api.py",
+   "cu": "        token_vao=sum(k.token_vao for k in cac_kq), token_ra=sum(k.token_ra for k in cac_kq),",
+   "moi": "        token_vao=cac_kq[0].token_vao, token_ra=cac_kq[0].token_ra,",
+   "test": "tests/test_phan_bien_doc_lap_api_20261213.py"
+  },
+  {
+   "ma": "KC-G8-THAM-TRA-LAI-RE-NHANH",
+   "chot": "[G8 · phản biện API] --tham-tra-lai không gọi lại người phản biện A/B",
+   "tep": "tools/phan_bien_doc_lap_api.py",
+   "cu": "    if a.tham_tra_lai:\n        return tham_tra_lai(",
+   "moi": "    if False:\n        return tham_tra_lai(",
+   "test": "tests/test_phan_bien_doc_lap_api_20261213.py"
+  },
+  {
+   "ma": "KC-G8-THAM-TRA-LAI-CHI-KHI-LOI",
+   "chot": "[G8 · phản biện API] thẩm tra lại chỉ cho lượt có thẩm tra LỖI",
+   "tep": "tools/phan_bien_doc_lap_api.py",
+   "cu": "    if not tt_cu.get(\"loi\"):",
+   "moi": "    if False:",
+   "test": "tests/test_phan_bien_doc_lap_api_20261213.py"
+  },
+  {
+   "ma": "KC-G8-THAM-TRA-LAI-BAN-THAO",
+   "chot": "[G8 · phản biện API] thẩm tra lại từ chối khi bản thảo đã đổi",
+   "tep": "tools/phan_bien_doc_lap_api.py",
+   "cu": "    if (ng_cu.get(\"ban_thao\") or {}).get(\"sha256\") != NG.bam(van):",
+   "moi": "    if False:",
+   "test": "tests/test_phan_bien_doc_lap_api_20261213.py"
+  },
+  {
+   "ma": "KC-G8-THAM-TRA-LAI-SO-PHAT-HIEN",
+   "chot": "[G8 · phản biện API] thẩm tra lại từ chối khi tập phát hiện dựng lại khác lượt cũ",
+   "tep": "tools/phan_bien_doc_lap_api.py",
+   "cu": "    if so != int(tt_cu.get(\"so_dua_vao\") or -1):",
+   "moi": "    if False:",
+   "test": "tests/test_phan_bien_doc_lap_api_20261213.py"
+  },
+  {
+   "ma": "KC-G8-THAM-TRA-LAI-CHAY-KHO",
+   "chot": "[G8 · phản biện API] thẩm tra lại không --goi-api thì chỉ ước, không gọi",
+   "tep": "tools/phan_bien_doc_lap_api.py",
+   "cu": "    if not goi_api:\n        so_lo =",
+   "moi": "    if False:\n        so_lo =",
+   "test": "tests/test_phan_bien_doc_lap_api_20261213.py"
+  },
+  {
+   "ma": "KC-G8-THAM-TRA-LAI-GIU-NGUYEN",
+   "chot": "[G8 · phản biện API] thẩm tra lại không gọi được lô nào thì không ghi đè lượt cũ",
+   "tep": "tools/phan_bien_doc_lap_api.py",
+   "cu": "    if tham_tra_lai_tu and loi_tt and kq_tt is None:",
+   "moi": "    if False:",
+   "test": "tests/test_phan_bien_doc_lap_api_20261213.py"
+  },
+  {
+   "ma": "KC-G8-THAM-TRA-LAI-VONG-TRUOC",
+   "chot": "[G8 · phản biện API] thẩm tra lại vòng ≥2 giữ đối chiếu vòng trước",
+   "tep": "tools/phan_bien_doc_lap_api.py",
+   "cu": "    cu = sorted((out_dir / NG.THU_MUC_VONG).glob(f\"VONG_{vong - 1}_*\"))",
+   "moi": "    cu = []",
+   "test": "tests/test_phan_bien_doc_lap_api_20261213.py"
+  }
+ ]
+}
