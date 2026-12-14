@@ -1,7 +1,7 @@
 {
   "schema": "de_tai/toan_van_tltk/v1",
   "study": "btm-dtd2-ngoai-tru-BVQY175",
-  "luc": "2026-12-10T13:57:04",
+  "luc": "2026-12-14T19:48:20",
   "nguoi_do": "tools/nap_endnote_de_tai.py --ghi-bien-nhan-toan-van (đo trên thư viện EndNote thật)",
   "tai_lieu": [
     "DE_CUONG_NOP_HOI_DONG_btm-dtd2-ngoai-tru-BVQY175.md"
@@ -777,6 +777,17 @@
       "toan_van": true,
       "nguon": "kho_toan_van",
       "tep": "PMID-31908789_BANIN.pdf",
+      "lan_da_thu": []
+    },
+    {
+      "so": -1,
+      "tai_lieu": "LUAN_CU_G0",
+      "khoa": [
+        "pmid:38958872"
+      ],
+      "toan_van": true,
+      "nguon": "kho_toan_van",
+      "tep": "PMID-38958872_BANIN.pdf",
       "lan_da_thu": []
     },
     {
