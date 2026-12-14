@@ -1,0 +1,45 @@
+{
+ "ghi_chu": "14/12/2026 — dự thảo chờ bác sĩ duyệt (gói TQ-11): chỉ tiêu hiệu lực biện pháp khoá đánh giá theo cơ chế + thời điểm biện pháp (đóng vòng); gắn LH-04 sang cơ chế đã có biện pháp bằng sự kiện GAN_CO_CHE nối đuôi.",
+ "dot_bien": [
+  {
+   "ma": "DV-DONG-VONG-CHI-KHI-BIEN-PHAP-SAU",
+   "chot": "[R-28b · đóng vòng] chỉ biện pháp hiệu lực SAU lần mở mới đóng vòng — biện pháp có từ trước mà vẫn xảy ra là biện pháp hỏng",
+   "tep": "tools/so_khoa.py",
+   "cu": "            \"dong_vong\": bool(sau) and not loi}",
+   "moi": "            \"dong_vong\": bool(sau or truoc) and not loi}",
+   "test": "tests/test_so_khoa_dong_vong_co_che_20261214.py"
+  },
+  {
+   "ma": "DV-GAN-MOC-PHAI-TRONG-SO",
+   "chot": "[R-28b · đóng vòng] bản ghi GAN_CO_CHE sửa tay với mốc biện pháp không có trong sổ ⇒ bỏ qua",
+   "tep": "tools/so_khoa.py",
+   "cu": "            or nn.get(\"ma_loi\") != MA_HUNG or ma == MA_HUNG or moc not in BIEN_PHAP_TU.get(str(ma), [])",
+   "moi": "            or nn.get(\"ma_loi\") != MA_HUNG or ma == MA_HUNG or moc is None",
+   "test": "tests/test_so_khoa_dong_vong_co_che_20261214.py"
+  },
+  {
+   "ma": "DV-MA-HUNG-KHONG-TAI-DIEN",
+   "chot": "[R-28b · đóng vòng] hai lần mã hứng LH-04 không phải «cùng loại» — không gọi TÁI DIỄN",
+   "tep": "tools/so_khoa.py",
+   "cu": "            khac = [] if ml == MA_HUNG else sorted(",
+   "moi": "            khac = [] if False else sorted(",
+   "test": "tests/test_so_khoa_dong_vong_co_che_20261214.py"
+  },
+  {
+   "ma": "DV-CHI-TIEU-GOC-SO-THAT",
+   "chot": "[R-28b · đóng vòng] chỉ tiêu nguyên văn bác sĩ luôn in số lần lỗi hệ thống THẬT — đóng vòng không xoá",
+   "tep": "tools/so_khoa.py",
+   "cu": "            \"chi_tieu_goc\": {\"mo_ta\": CHI_TIEU_GOC, \"thuc_te\": dem_sau[\"loi_he_thong\"],",
+   "moi": "            \"chi_tieu_goc\": {\"mo_ta\": CHI_TIEU_GOC, \"thuc_te\": len(do),",
+   "test": "tests/test_so_khoa_dong_vong_co_che_20261214.py"
+  },
+  {
+   "ma": "DV-GAN-CHOT-PHAI-CO-THAT",
+   "chot": "[R-28b · đóng vòng] gắn cơ chế đòi chốt máy là tệp có thật trong repo (biện pháp đã vào nhánh)",
+   "tep": "tools/so_khoa.py",
+   "cu": "    thieu = [c for c in chot if not (goc / c).is_file()]",
+   "moi": "    thieu = []",
+   "test": "tests/test_so_khoa_dong_vong_co_che_20261214.py"
+  }
+ ]
+}

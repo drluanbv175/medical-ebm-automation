@@ -1,7 +1,7 @@
 {
   "schema": "de_tai/toan_van_tltk/v1",
   "study": "hai-long-benh-nhan-C1a-BVQY175",
-  "luc": "2026-12-10T13:29:52",
+  "luc": "2026-12-14T19:32:16",
   "nguoi_do": "tools/nap_endnote_de_tai.py --ghi-bien-nhan-toan-van (đo trên thư viện EndNote thật)",
   "tai_lieu": [
     "DE_CUONG_NOP_HOI_DONG_hai-long-benh-nhan-C1a-BVQY175.md"
@@ -929,6 +929,67 @@
       "toan_van": true,
       "nguon": "kho_toan_van",
       "tep": "PMID-33116425_BANIN.pdf",
+      "lan_da_thu": []
+    },
+    {
+      "so": -1,
+      "tai_lieu": "LUAN_CU_G0",
+      "khoa": [
+        "pmid:36613075"
+      ],
+      "toan_van": true,
+      "nguon": "kho_toan_van",
+      "tep": "PMID-36613075_BANIN.pdf",
+      "lan_da_thu": []
+    },
+    {
+      "so": -1,
+      "tai_lieu": "LUAN_CU_G0",
+      "khoa": [
+        "pmid:40726017"
+      ],
+      "toan_van": true,
+      "nguon": "kho_toan_van",
+      "tep": "PMID-40726017_BANIN.pdf",
+      "lan_da_thu": []
+    },
+    {
+      "so": -1,
+      "tai_lieu": "LUAN_CU_G0",
+      "khoa": [
+        "pmid:41162961"
+      ],
+      "toan_van": true,
+      "nguon": "kho_toan_van",
+      "tep": "PMID-41162961_BANIN.pdf",
+      "lan_da_thu": []
+    },
+    {
+      "so": -1,
+      "tai_lieu": "LUAN_CU_G4",
+      "khoa": [
+        "pmid:29260229"
+      ],
+      "toan_van": false,
+      "nguon": null,
+      "tep": null,
+      "lan_da_thu": [
+        {
+          "lan": "truy_cap_mo",
+          "ngay": "2026-12-14",
+          "ket_qua": "--gom-toan-van (PMC + Unpaywall theo PMID): không có bản truy cập mở hợp lệ"
+        }
+      ]
+    },
+    {
+      "so": -1,
+      "tai_lieu": "LUAN_CU_G4",
+      "khoa": [
+        "pmid:31818263"
+      ],
+      "toan_van": true,
+      "nguon": "kho_toan_van",
+      "tep": "PMID-31818263_BANIN.pdf",
       "lan_da_thu": []
     }
   ]
