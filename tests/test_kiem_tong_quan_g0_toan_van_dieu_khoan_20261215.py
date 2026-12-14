@@ -3,8 +3,8 @@ lặp lại trong phân xử lượt API 15/12/2026, KHÔNG vượt điều kho�
 
 1. Toàn văn trong kho không được đưa cho máy: kho `toan_van_trong_nuoc/` không được quét (BTM mục 44–46), bản Unpaywall
    hậu tố «_UPW» không khớp tên, bài G0 chỉ có PMID không ghép được PDF đặt theo DOI (BTM mục 28, 41).
-   Ranh giới: PDF «DOI-<doi>.pdf» thường ở `toan_van_tltk/` là bản chép EndNote của bài thuê bao — uỷ quyền NXB của bác sĩ
-   chỉ cho đọc QUA CHROME ⇒ KHÔNG gửi Claude API, chỉ nêu «có trong kho, không gửi».
+   Ranh giới: PDF «DOI-<doi>.pdf» thường ở `toan_van_tltk/` là bản chép EndNote của bài thuê bao — uỷ quyền NXB
+   của bác sĩ chỉ cho đọc QUA CHROME ⇒ KHÔNG gửi Claude API, chỉ nêu «có trong kho, không gửi».
 2. «4.0» trong «CC BY 4.0» bị coi là số liệu của ô tóm tắt (C1a mục 27).
 3. Đồng trích dẫn «PMID a, b» chỉ đánh số PMID đầu (BTM mục 47).
 4. Bản ghi abstract PubMed mang DOI của chính bài (đầu vào của mục 1).
@@ -100,7 +100,8 @@ def test_fetch_abstracts_tra_doi_cua_chinh_bai():
            "<ArticleTitle>Tieu de</ArticleTitle><Abstract><AbstractText>Noi dung</AbstractText></Abstract>"
            "<PublicationTypeList><PublicationType>Journal Article</PublicationType></PublicationTypeList>"
            "</Article></MedlineCitation><PubmedData><ArticleIdList>"
-           "<ArticleId IdType=\"pubmed\">41741270</ArticleId><ArticleId IdType=\"doi\">10.1016/j.pcd.2026.02.007</ArticleId>"
+           "<ArticleId IdType=\"pubmed\">41741270</ArticleId>"
+           "<ArticleId IdType=\"doi\">10.1016/j.pcd.2026.02.007</ArticleId>"
            "</ArticleIdList></PubmedData></PubmedArticle></PubmedArticleSet>")
     r = PubMedClient._parse_abstract_xml(xml, ["41741270"])["41741270"]
     assert r["status"] == "resolved" and r["doi"] == "10.1016/j.pcd.2026.02.007"

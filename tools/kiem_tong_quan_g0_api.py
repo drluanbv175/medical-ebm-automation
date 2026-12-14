@@ -233,9 +233,10 @@ def tep_theo_doi_pubmed(out_dir: Path, doi: Optional[str]) -> Tuple[List[Path], 
     """(được gửi API, KHÔNG được gửi) cho bài G0 chỉ có PMID, theo DOI của chính bài lấy từ PubMed (15/12/2026).
 
     Được gửi: bản Unpaywall «DOI-<doi>_UPW.pdf» (kho chỉ lưu bản có giấy phép mở) và bài tạp chí trong nước ở
-    `toan_van_trong_nuoc/` (cùng loại PDF trong nước công cụ vẫn gửi). KHÔNG gửi: «DOI-<doi>.pdf» thường ở `toan_van_tltk/`
-    — bản chép từ EndNote của bài thuê bao; uỷ quyền NXB của bác sĩ (Elsevier, ADA, SAGE…) chỉ cho Claude đọc QUA CHROME,
-    không cho gửi tệp sang Claude API ⇒ chỉ báo «có trong kho, không gửi» để agent phân xử biết máy đọc abstract."""
+    `toan_van_trong_nuoc/` (cùng loại PDF trong nước công cụ vẫn gửi). KHÔNG gửi: «DOI-<doi>.pdf» thường ở
+    `toan_van_tltk/` — bản chép từ EndNote của bài thuê bao; uỷ quyền NXB của bác sĩ (Elsevier, ADA, SAGE…) chỉ cho
+    Claude đọc QUA CHROME, không cho gửi tệp sang Claude API ⇒ chỉ báo «có trong kho, không gửi» để agent phân xử
+    biết máy đọc abstract."""
     if not doi:
         return [], []
     goc = _goc_doi(doi)
@@ -276,8 +277,8 @@ def nap_toan_van(out_dir: Path, bai: Sequence[Dict[str, Any]], tai_lieu: Dict[st
         ghi: List[str] = []
         ung = tep_toan_van(out_dir, pmid, doi)
         if pmid and not doi:
-            # bản ghi G0 chỉ có PMID ⇒ DOI của chính bài từ PubMed (15/12/2026: BTM mục 28, 41, 44–46 «máy sai» vì toàn văn
-            # có trong kho mà không được ghép) — chỉ bản được phép gửi API; bản thuê bao chỉ được nêu
+            # bản ghi G0 chỉ có PMID ⇒ DOI của chính bài từ PubMed (15/12/2026: BTM mục 28, 41, 44–46 «máy sai» vì
+            # toàn văn có trong kho mà không được ghép) — chỉ bản được phép gửi API; bản thuê bao chỉ được nêu
             duoc, khong = tep_theo_doi_pubmed(out_dir, str(r.get("doi") or "").strip() or None)
             ung += [x for x in duoc if x not in ung]
             ghi += [f"{x.name}: có trong kho nhưng không gửi Claude API (bản thuê bao — uỷ quyền NXB chỉ cho đọc qua "

@@ -26,7 +26,8 @@ TEP = "DANH_MUC_TRICH_DAN_{study}.json"
 # đồng trích dẫn (`\bPMID\s*(\d+)`) ⇒ số thứ hai trở đi lọt khỏi mọi bộ đo dùng `dinh_danh` (toàn văn + rút bài của văn
 # bản luận cứ, chuẩn khoá). Đo trên dữ liệu thật: luận cứ G0 C1a bỏ sót PMID 31013464, 28558740; BTM bỏ sót 37712156;
 # 789 tệp exports: thêm 29 PMID thật, mất 0. Mỗi số: 6–9 chữ số, không dính chữ/số sau, không là phần nguyên của số
-# thập phân/số có dấu phân nhóm («12345678,5», «1234567.890») — nhưng «38922613,33722396» (phẩy không cách) vẫn là hai số.
+# thập phân/số có dấu phân nhóm («12345678,5», «1234567.890») — nhưng «38922613,33722396» (phẩy không cách) vẫn là
+# hai số.
 _SO_PMID = r"\d{6,9}\b(?![.,]\d{1,5}\b)"
 _PMID = re.compile(rf"\bPMIDs?\s*:?\s*({_SO_PMID}(?:\s*(?:,|;|/|&|\bvà\b|\band\b)\s*(?:PMIDs?\s*:?\s*)?{_SO_PMID})*)",
                    re.I)
