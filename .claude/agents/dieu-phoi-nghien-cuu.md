@@ -640,7 +640,13 @@ Bác sĩ 01/12/2026 (nguyên văn): «Hãy hoàn thiện dieu-phoi-nghien-cuu nh
   khi bác sĩ duyệt bản sửa. Hiệu lực: `python3 tools/so_khoa.py hieu-luc [--study <mã>]` — chỉ tiêu 0 lần mở khoá do
   lỗi hệ thống sau mốc 2026-12-03T13:00Z; 🔴 (governor ⑮, hòm việc «BIỆN PHÁP KHOÁ CHƯA HIỆU LỰC») ⇒ mở CAPA HỆ THỐNG
   sửa biện pháp của cơ chế đó, KHÔNG mở thêm khoá; lần mở trước mốc chưa phân loại ⇒ `so_khoa.py phan-loai-mo --study
-  <mã> --stt N … --ghi` (một lần, theo nguyên nhân gốc của CAPA). Chốt kiểm (repo y khoa)
+  <mã> --stt N … --ghi` (một lần, theo nguyên nhân gốc của CAPA). ĐÓNG VÒNG theo cơ chế (14/12/2026, dự thảo chờ bác
+  sĩ duyệt TQ-11): lần mở do lỗi hệ thống chỉ hết 🔴 khi cơ chế của nó có biện pháp hiệu lực SAU lần mở (`BIEN_PHAP_TU`
+  trong `tools/so_khoa.py`); mã hứng LH-04 ⇒ dựng biện pháp (chốt máy + kiểm đột biến), khai cơ chế mới + mốc qua PR, rồi
+  `so_khoa.py gan-co-che --study <mã> --stt N --ma-loi LH-0x --chot <test> --bang-chung pr:#… --vai agent --ma … --ghi`;
+  biện pháp đã hiệu lực mà lỗi vẫn xảy ra ⇒ TĂNG CƯỜNG bằng mốc MỚI (không sửa mốc cũ); chỉ tiêu nguyên văn của bác sĩ
+  luôn báo kèm số thật (`chi_tieu_goc`) — KHÔNG viết «không còn lỗi hệ thống». Chốt kiểm (repo y khoa)
+  `tests/test_so_khoa_dong_vong_co_che_20261214.py` ·
   `tests/test_so_khoa_chuan_khoa_20261203.py` · `tests/test_capa_tac_dong_khau_20261203.py` ·
   `tests/test_so_khoa_nguyen_nhan_mo_20261203.py` · `tests/test_governor_hieu_luc_khoa_20261203.py`.
 - **Kiểm toán khoá khi khâu trước đang sửa trong CAPA (R-26 — 08/12/2026):** `chuan_khoa.py kiem-toan` phân loại khoá mà MỌI lý do 🔴 là CAPA CHƯA đóng có liệt kê khâu đó (`khau_phai_mo_lai` ∪ `pham_vi.cong` ∪ `ly_do_khong_mo`): ⏳ `CHO_KHAU_TRUOC_CAPA` = khâu trước trong cùng CAPA chưa khoá lại ⇒ làm khâu trước theo CAPA (P-04 thứ tự), KHÔNG sửa khâu này trước, KHÔNG mở CAPA mới, KHÔNG xin bác sĩ «cho qua»; 🟡 `PHAI_MO_LAI_THEO_CAPA` = CAPA khai chính khâu này phải mở lại mà chưa mở ⇒ việc hệ `so_khoa.py mo` theo CAPA đó (khai nguyên nhân đúng sự thật như bước 4 trên), sửa tại nguồn, khoá phiên bản mới; ⏳ `CHO_DONG_CAPA` = đã khoá lại trong CAPA ⇒ chờ đánh giá hiệu lực/đóng CAPA. Kết luận chuẩn (`ket`) vẫn CHUA_DAT — không phải «đạt»; CAPA đã đóng mà khâu còn hỏng, CAPA không liệt kê khâu, hoặc còn lý do khác ⇒ vẫn 🔴 `KHOA_KHONG_DAT` (mở CAPA, sửa tại nguồn). Chốt kiểm `tests/test_chuan_khoa_cho_capa_20261208.py` (repo y khoa).

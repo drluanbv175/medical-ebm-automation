@@ -67,6 +67,9 @@ LOAI = (
     # 10/12/2026 — khoá HỆ THỐNG nghiên cứu (Research Lock) và kiểm soát thay đổi sau khoá (tools/khoa_he_thong.py).
     "KHOA_HE_THONG",
     "THAY_DOI_HE_THONG",
+    # 14/12/2026 — đóng vòng theo cơ chế (so_khoa.py gan-co-che): gắn lần mở do lỗi hệ thống mã hứng LH-04 sang cơ chế
+    # đã có biện pháp dựng SAU lần mở; nối đuôi, sự kiện MO_KHOA gốc giữ nguyên.
+    "GAN_CO_CHE",
 )
 _TRUONG = ("stt", "luc", "loai", "doi_tuong", "tac_nhan", "ly_do", "chi_tiet", "prev", "bam")
 TRAN_LY_DO = 2000

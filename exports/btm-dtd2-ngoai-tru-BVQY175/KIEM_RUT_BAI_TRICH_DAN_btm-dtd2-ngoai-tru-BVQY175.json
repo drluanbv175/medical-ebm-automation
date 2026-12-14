@@ -1,7 +1,7 @@
 {
   "schema": "de_tai/kiem_rut_bai_trich_dan/v1",
   "study": "btm-dtd2-ngoai-tru-BVQY175",
-  "checked_at": "2026-12-14T12:45:51+00:00",
+  "checked_at": "2026-12-14T14:30:28+00:00",
   "cong_cu": "tools/kiem_rut_bai_trich_dan.py — PMID: RetractionChain (Retraction Watch → NCBI → Europe PMC); DOI không PMID: Crossref updated-by + Retraction Watch theo DOI",
   "tong": {
     "ok": 70
