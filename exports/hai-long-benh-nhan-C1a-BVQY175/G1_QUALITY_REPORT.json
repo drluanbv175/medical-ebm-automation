@@ -1,7 +1,7 @@
 {
   "schema_version": "1.1",
   "contract_version": "G1-2026.1",
-  "status": "DRAFT_READY_NEEDS_HUMAN_REVIEW",
+  "status": "PASS_G1_CONFIRMED",
   "automated_checks_passed": true,
   "human_confirmation_complete": true,
   "automatic_criteria": [
@@ -15,8 +15,8 @@
     {
       "id": "G1-AUTO-01",
       "label": "Tiền đề G0 có checkpoint và guardrail sạch",
-      "status": "REVIEW",
-      "evidence": "G0 chấm sống=DRAFT_READY_NEEDS_HUMAN_REVIEW — câu hỏi nghiên cứu chưa được chốt; bản LƯU=PASS_G0_CONFIRMED",
+      "status": "PASS",
+      "evidence": "G0 chấm sống=PASS_G0_CONFIRMED",
       "action": "Hoàn thiện G0 trước khi xác nhận G1."
     },
     {
@@ -38,7 +38,7 @@
       "label": "Thiết kế hợp với loại câu hỏi đã chốt ở G0",
       "status": "PASS",
       "evidence": "thiết kế «cross_sectional» hợp với loại câu hỏi G0 «descriptive»",
-      "action": "Chạy lại G1 để suy lại theo loại câu hỏi G0; hoặc PI sửa question_type ở G0, hoặc ghim gate_params.G1.design (hoặc study_meta.design_code kèm design_code_nguon=\"PI\") — PI giải trình nếu cố ý chọn thiết kế ngoài nhóm."
+      "action": "Chạy lại G1 để suy lại theo loại câu hỏi G0; hoặc PI sửa question_type ở G0, hoặc ghim gate_params.G1.design (hoặc study_meta.design_code kèm design_code_nguon=\"PI\") — PI giải trình nếu cố ý chọn thiết kế ngoài nhóm. Câu hỏi kinh tế y tế: khai gate_params.G1.economic_evaluation (CHEERS 2022)."
     },
     {
       "id": "G1-AUTO-02b",
@@ -100,7 +100,7 @@
       "id": "G1-AUTO-06",
       "label": "Có định danh PMID/DOI khớp chuỗi trong Evidence Ledger (CHƯA xác minh qua PubMed/Crossref — việc đó thuộc cổng A12 kiem-chung-trich-dan)",
       "status": "PASS",
-      "evidence": "57 PMID/DOI được thu, ledger_traceable=True (khớp CHUỖI, KHÔNG gọi PubMed để xác minh tồn tại)",
+      "evidence": "59 PMID/DOI được thu, ledger_traceable=True (khớp CHUỖI, KHÔNG gọi PubMed để xác minh tồn tại)",
       "action": "Bổ sung Evidence Ledger có PMID/DOI thật; không bịa nguồn."
     },
     {
@@ -158,7 +158,7 @@
       "id": "G1-HUMAN-07",
       "label": "Khoảng trống và nội dung trích dẫn đã được người thật đọc lại",
       "status": "PASS",
-      "evidence": "evidence_review_confirmed=True; identifiers=57",
+      "evidence": "evidence_review_confirmed=True; identifiers=59",
       "action": "Evidence reviewer/PI xác nhận nội dung nguồn và khoảng trống."
     },
     {
@@ -169,13 +169,11 @@
       "action": "Ghi reviewed_by_role, reviewed_at dạng ISO-8601 (không ở tương lai) và dau_van_tay_chot=\"290d121ede21ed84\" (dấu của các quyết định G1 đang chốt); không cần lưu danh tính."
     }
   ],
-  "pending_actions": [
-    "Hoàn thiện G0 trước khi xác nhận G1."
-  ],
+  "pending_actions": [],
   "artifact_manifest": {
     "A1b": {
       "path": "exports/hai-long-benh-nhan-C1a-BVQY175/G1_A1b_PROJECT_CHARTER_hai-long-benh-nhan-C1a-BVQY175.md",
-      "sha256": "63c7d7f9a29f276d3d3bcd9536264e66ff72912492b765045e9abea5ed710653"
+      "sha256": "389f7e04f4f548c1cc1dbc37a91f18368ee80a0b8d5cfc998484e624dcbcdc9f"
     },
     "A2": {
       "path": "exports/hai-long-benh-nhan-C1a-BVQY175/G1_A2_PROTOCOL_DESIGN_hai-long-benh-nhan-C1a-BVQY175.md",
@@ -183,7 +181,7 @@
     },
     "A2b": {
       "path": "exports/hai-long-benh-nhan-C1a-BVQY175/G1_A2b_EVIDENCE_LEDGER_hai-long-benh-nhan-C1a-BVQY175.md",
-      "sha256": "c6cc00faadf195d5fa68e03f86070eabb42e557093aea80a2f8cfc599f1bd2dc"
+      "sha256": "c778ce2ef6a44fdc7a64e5485bb74fe845e1eb33c85dcf9477797233c5debe51"
     },
     "A13": {
       "path": "exports/hai-long-benh-nhan-C1a-BVQY175/G1_A13_IMPLEMENTATION_PLAN_hai-long-benh-nhan-C1a-BVQY175.md",
@@ -277,6 +275,317 @@
       "standard": "ICMJE Recommendations (Updated January 2026)",
       "scope": "NTC-G1-5: trích dẫn chính xác, nguồn kiểm chứng được",
       "url": "https://www.icmje.org/recommendations/"
+    },
+    {
+      "standard": "RECORD 2015",
+      "scope": "chuẩn báo cáo hệ thi hành ở đề cương (K17 · biến thể thiết kế)",
+      "pmid": "26440803",
+      "doi": "10.1371/journal.pmed.1001885"
+    },
+    {
+      "standard": "CONSORT-ROUTINE 2021",
+      "scope": "chuẩn báo cáo hệ thi hành ở đề cương (K17 · biến thể thiết kế)",
+      "pmid": "33926904",
+      "doi": "10.1136/bmj.n857"
+    },
+    {
+      "standard": "CROSS 2021",
+      "scope": "chuẩn báo cáo hệ thi hành ở đề cương (K17 · biến thể thiết kế)",
+      "pmid": "33886027",
+      "doi": "10.1007/s11606-021-06737-1"
+    },
+    {
+      "standard": "COSMIN 2021",
+      "scope": "chuẩn báo cáo hệ thi hành ở đề cương (K17 · biến thể thiết kế)",
+      "pmid": "33818733",
+      "doi": "10.1007/s11136-021-02822-4"
+    },
+    {
+      "standard": "COREQ 2007",
+      "scope": "chuẩn báo cáo hệ thi hành ở đề cương (K17 · biến thể thiết kế)",
+      "pmid": "17872937",
+      "doi": "10.1093/intqhc/mzm042"
+    },
+    {
+      "standard": "SRQR 2014",
+      "scope": "chuẩn báo cáo hệ thi hành ở đề cương (K17 · biến thể thiết kế)",
+      "pmid": "24979285",
+      "doi": "10.1097/ACM.0000000000000388"
+    },
+    {
+      "standard": "SQUIRE 2.0",
+      "scope": "chuẩn báo cáo hệ thi hành ở đề cương (K17 · biến thể thiết kế)",
+      "pmid": "26369893",
+      "doi": "10.1136/bmjqs-2015-004411"
+    },
+    {
+      "standard": "CHEERS 2022",
+      "scope": "chuẩn báo cáo hệ thi hành ở đề cương (K17 · biến thể thiết kế)",
+      "pmid": "35017145",
+      "doi": "10.1136/bmj-2021-067975"
+    },
+    {
+      "standard": "TREND 2004",
+      "scope": "chuẩn báo cáo hệ thi hành ở đề cương (K17 · biến thể thiết kế)",
+      "pmid": "14998794",
+      "doi": "10.2105/ajph.94.3.361"
+    },
+    {
+      "standard": "CARE 2013",
+      "scope": "chuẩn báo cáo hệ thi hành ở đề cương (K17 · biến thể thiết kế)",
+      "pmid": "24228906",
+      "doi": "10.1186/1752-1947-7-223"
+    },
+    {
+      "standard": "CONSORT Cluster 2012",
+      "scope": "chuẩn báo cáo hệ thi hành ở đề cương (K17 · biến thể thiết kế)",
+      "pmid": "22951546",
+      "doi": "10.1136/bmj.e5661"
+    },
+    {
+      "standard": "CONSORT NI 2012",
+      "scope": "chuẩn báo cáo hệ thi hành ở đề cương (K17 · biến thể thiết kế)",
+      "pmid": "23268518",
+      "doi": "10.1001/jama.2012.87802"
+    },
+    {
+      "standard": "STARD-AI 2025",
+      "scope": "chuẩn báo cáo hệ thi hành ở đề cương (K17 · biến thể thiết kế)",
+      "pmid": "40954311",
+      "doi": "10.1038/s41591-025-03953-8"
+    },
+    {
+      "standard": "SPIRIT-AI 2020",
+      "scope": "đề cương thử nghiệm có can thiệp AI (K17)",
+      "pmid": "32908284",
+      "doi": "10.1038/s41591-020-1037-7"
+    },
+    {
+      "standard": "TRIPOD-LLM 2025",
+      "scope": "chuẩn báo cáo hệ thi hành ở đề cương (K17 · biến thể thiết kế)",
+      "pmid": "39779929",
+      "doi": "10.1038/s41591-024-03425-5"
+    },
+    {
+      "standard": "STROBE-Equity 2025",
+      "scope": "chuẩn báo cáo hệ thi hành ở đề cương (K17 · biến thể thiết kế)",
+      "pmid": "40903054",
+      "doi": "10.1136/bmj-2024-083882"
+    },
+    {
+      "standard": "SPIRIT-PRO 2018",
+      "scope": "đề cương thử nghiệm có kết cục do người bệnh báo cáo (K17, có điều kiện)",
+      "pmid": "29411037",
+      "doi": "10.1001/jama.2017.21903"
+    },
+    {
+      "standard": "CONSORT Pilot 2016",
+      "scope": "thử nghiệm ngẫu nhiên thí điểm/khả thi (K17, có điều kiện)",
+      "pmid": "27777223",
+      "doi": "10.1136/bmj.i5239"
+    },
+    {
+      "standard": "SAGER 2016",
+      "scope": "phân tích/so sánh theo giới tính và giới (K17, có điều kiện)",
+      "pmid": "29451543",
+      "doi": "10.1186/s41073-016-0007-6"
+    },
+    {
+      "standard": "GRIPP2 2017",
+      "scope": "người bệnh/công chúng tham gia vào nghiên cứu (K17, có điều kiện)",
+      "pmid": "28768629",
+      "doi": "10.1136/bmj.j3453"
+    },
+    {
+      "standard": "CHART 2025",
+      "scope": "nghiên cứu chatbot AI tư vấn sức khoẻ (K17, có điều kiện)",
+      "pmid": "40745595",
+      "doi": "10.1186/s12916-025-04274-w"
+    },
+    {
+      "standard": "SANRA 2019",
+      "scope": "chương tổng quan tài liệu của đề cương (tổng quan tường thuật)",
+      "pmid": "30962953",
+      "doi": "10.1186/s41073-019-0064-8"
+    },
+    {
+      "standard": "PRISMA-S 2021",
+      "scope": "mục mô tả tìm kiếm của chương tổng quan tài liệu",
+      "pmid": "34285662",
+      "doi": "10.5195/jmla.2021.962"
+    },
+    {
+      "standard": "CONSORT-SW 2018",
+      "scope": "chuẩn báo cáo hệ thi hành ở đề cương (K17 · biến thể thiết kế)",
+      "pmid": "30413417",
+      "doi": "10.1136/bmj.k1614"
+    },
+    {
+      "standard": "PRIOR 2022",
+      "scope": "chuẩn báo cáo hệ thi hành ở đề cương (K17 · biến thể thiết kế)",
+      "pmid": "35944924",
+      "doi": "10.1136/bmj-2022-070849"
+    },
+    {
+      "standard": "CONSORT crossover 2019",
+      "scope": "chuẩn báo cáo hệ thi hành ở đề cương (K17 · biến thể thiết kế)",
+      "pmid": "31366597",
+      "doi": "10.1136/bmj.l4378"
+    },
+    {
+      "standard": "STROBE-MR 2021",
+      "scope": "chuẩn báo cáo hệ thi hành ở đề cương (K17 · biến thể thiết kế)",
+      "pmid": "34698778",
+      "doi": "10.1001/jama.2021.18236"
+    },
+    {
+      "standard": "GRRAS 2011",
+      "scope": "chuẩn báo cáo hệ thi hành ở đề cương (K17 · biến thể thiết kế)",
+      "pmid": "21130355",
+      "doi": "10.1016/j.jclinepi.2010.03.002"
+    },
+    {
+      "standard": "CENT 2015",
+      "scope": "chuẩn báo cáo hệ thi hành ở đề cương (K17 · biến thể thiết kế)",
+      "pmid": "25976398",
+      "doi": "10.1136/bmj.h1738"
+    },
+    {
+      "standard": "SPENT 2019",
+      "scope": "đề cương thử nghiệm N-of-1 (biến thể thiết kế)",
+      "pmid": "32107202",
+      "doi": "10.1136/bmj.m122"
+    },
+    {
+      "standard": "PRISMA-ScR 2018",
+      "scope": "chuẩn báo cáo hệ thi hành ở đề cương (K17 · biến thể thiết kế)",
+      "pmid": "30178033",
+      "doi": "10.7326/M18-0850"
+    },
+    {
+      "standard": "PRISMA-NMA 2015",
+      "scope": "chuẩn báo cáo hệ thi hành ở đề cương (K17 · biến thể thiết kế)",
+      "pmid": "26030634",
+      "doi": "10.7326/M14-2385"
+    },
+    {
+      "standard": "JBI 2015 (umbrella reviews)",
+      "scope": "chuẩn báo cáo hệ thi hành ở đề cương (K17 · biến thể thiết kế)",
+      "pmid": "26360830",
+      "doi": "10.1097/XEB.0000000000000055"
+    },
+    {
+      "standard": "JBI 2020 (scoping reviews)",
+      "scope": "chuẩn báo cáo hệ thi hành ở đề cương (K17 · biến thể thiết kế)",
+      "pmid": "33038124",
+      "doi": "10.11124/JBIES-20-00167"
+    },
+    {
+      "standard": "HARPER 2023",
+      "scope": "mẫu đề cương nghiên cứu dữ liệu thực (bảng mục gốc)",
+      "pmid": "36215113",
+      "doi": "10.1002/pds.5507"
+    },
+    {
+      "standard": "CHERRIES 2004",
+      "scope": "họ chuẩn báo cáo nhận diện khi PI khai chuẩn mở rộng (chưa có bảng mục)",
+      "pmid": "15471760",
+      "doi": "10.2196/jmir.6.3.e34"
+    },
+    {
+      "standard": "STREGA 2009",
+      "scope": "họ chuẩn báo cáo nhận diện khi PI khai chuẩn mở rộng (chưa có bảng mục)",
+      "pmid": "19189221",
+      "doi": "10.1007/s10654-008-9302-y"
+    },
+    {
+      "standard": "MOOSE 2000",
+      "scope": "họ chuẩn báo cáo nhận diện khi PI khai chuẩn mở rộng (chưa có bảng mục)",
+      "pmid": "10789670",
+      "doi": "10.1001/jama.283.15.2008"
+    },
+    {
+      "standard": "TIDieR 2014",
+      "scope": "mô tả can thiệp trong danh mục chuẩn theo thiết kế",
+      "pmid": "24609605",
+      "doi": "10.1136/bmj.g1687"
+    },
+    {
+      "standard": "RoB 2 (2019)",
+      "scope": "công cụ thẩm định nguy cơ sai lệch/độ tin cậy ghi trong kế hoạch đề cương (biến thể thiết kế)",
+      "pmid": "31462531",
+      "doi": "10.1136/bmj.l4898"
+    },
+    {
+      "standard": "ROBINS-I (2016)",
+      "scope": "công cụ thẩm định nguy cơ sai lệch/độ tin cậy ghi trong kế hoạch đề cương (biến thể thiết kế)",
+      "pmid": "27733354",
+      "doi": "10.1136/bmj.i4919"
+    },
+    {
+      "standard": "ROBINS-E (2024)",
+      "scope": "công cụ thẩm định nguy cơ sai lệch/độ tin cậy ghi trong kế hoạch đề cương (biến thể thiết kế)",
+      "pmid": "38555664",
+      "doi": "10.1016/j.envint.2024.108602"
+    },
+    {
+      "standard": "AMSTAR 2 (2017)",
+      "scope": "công cụ thẩm định nguy cơ sai lệch/độ tin cậy ghi trong kế hoạch đề cương (biến thể thiết kế)",
+      "pmid": "28935701",
+      "doi": "10.1136/bmj.j4008"
+    },
+    {
+      "standard": "ROBIS (2016)",
+      "scope": "công cụ thẩm định nguy cơ sai lệch/độ tin cậy ghi trong kế hoạch đề cương (biến thể thiết kế)",
+      "pmid": "26092286",
+      "doi": "10.1016/j.jclinepi.2015.06.005"
+    },
+    {
+      "standard": "QUADAS-3 (2026)",
+      "scope": "công cụ thẩm định nguy cơ sai lệch/độ tin cậy ghi trong kế hoạch đề cương (biến thể thiết kế)",
+      "pmid": "41698208",
+      "doi": "10.7326/ANNALS-25-02104"
+    },
+    {
+      "standard": "QUADAS-2 (2011)",
+      "scope": "công cụ thẩm định nguy cơ sai lệch/độ tin cậy ghi trong kế hoạch đề cương (biến thể thiết kế)",
+      "pmid": "22007046",
+      "doi": "10.7326/0003-4819-155-8-201110180-00009"
+    },
+    {
+      "standard": "QUADAS-C (2021)",
+      "scope": "công cụ thẩm định nguy cơ sai lệch/độ tin cậy ghi trong kế hoạch đề cương (biến thể thiết kế)",
+      "pmid": "34698503",
+      "doi": "10.7326/M21-2234"
+    },
+    {
+      "standard": "PROBAST+AI (2025)",
+      "scope": "công cụ thẩm định nguy cơ sai lệch/độ tin cậy ghi trong kế hoạch đề cương (biến thể thiết kế)",
+      "pmid": "40127903",
+      "doi": "10.1136/bmj-2024-082505"
+    },
+    {
+      "standard": "CINeMA (2020)",
+      "scope": "công cụ thẩm định nguy cơ sai lệch/độ tin cậy ghi trong kế hoạch đề cương (biến thể thiết kế)",
+      "pmid": "32243458",
+      "doi": "10.1371/journal.pmed.1003082"
+    },
+    {
+      "standard": "JBI case series checklist (2020)",
+      "scope": "công cụ thẩm định nguy cơ sai lệch/độ tin cậy ghi trong kế hoạch đề cương (biến thể thiết kế)",
+      "pmid": "33038125",
+      "doi": "10.11124/JBISRIR-D-19-00099"
+    },
+    {
+      "standard": "COSMIN Risk of Bias (2020)",
+      "scope": "công cụ thẩm định nguy cơ sai lệch/độ tin cậy ghi trong kế hoạch đề cương (biến thể thiết kế)",
+      "pmid": "33267819",
+      "doi": "10.1186/s12874-020-01179-5"
+    },
+    {
+      "standard": "Cochrane EPOC — Suggested risk of bias criteria for EPOC reviews (2017)",
+      "scope": "tiêu chí nguy cơ sai lệch cho chuỗi thời gian ngắt quãng (biến thể thiết kế)",
+      "url": "https://epoc.cochrane.org/sites/epoc.cochrane.org/files/uploads/Resources-for-authors2017/suggested_risk_of_bias_criteria_for_epoc_reviews.pdf"
     }
   ],
   "scope_statement": "PASS_G1_CONFIRMED chỉ xác nhận thiết kế/reporting map và bộ artifact G1 theo bằng chứng đã ghi; không thay IRB, khóa SAP, dữ liệu thật hoặc thẩm định khoa học độc lập. Checklist báo cáo đánh giá tính đầy đủ của mô tả, không tự chứng minh chất lượng thiết kế hay thực hiện.",

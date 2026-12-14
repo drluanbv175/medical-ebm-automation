@@ -1363,11 +1363,11 @@
    "loai": "cau"
   },
   "cau:dat-van-de:9": {
-   "bam": "75bab4917b0776f7",
+   "bam": "a37dfb083f66bbd7",
    "ket_qua": "dat",
-   "can_cu": "Bản rút gọn Đặt vấn đề (bác sĩ «Rút gọn đặt vấn đề duyệt A», 14/12/2026) — đọc toàn câu 14/12: câu dè dặt «trong phạm vi đã tra (… Bảng 1.1)»; [55] thời gian chờ HIS chưa gắn hài lòng; [41] khảo sát quốc gia 2015 thời gian chờ tự báo + đa mức cấp cơ sở/tỉnh; [7] đo trực tiếp — khớp bản đã đọc.",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-14T07:11:26",
+   "can_cu": "Đọc lại cả câu 14/12/2026 sau sửa CAPA-20261214-01: [55] thời gian chờ từ phần mềm, không đo hài lòng (dòng 247 đề cương); [7] toàn văn mục 2.5 tr.223 thời gian chờ trích từ bệnh án điện tử, kết cục hài lòng về thời gian khám, chỉ χ² (tóm tắt: «kiểm định χ²»); [41] khảo sát cơ sở y tế quốc gia 2015, thời gian chờ tự báo, logistic ba mức (G0 nguon_bo_sung[1]).",
+   "vai": "Claude (đọc K21, CAPA-20261214-01)",
+   "thoi_diem": "2026-12-14T17:50:46",
    "loai": "cau"
   },
   "cau:dat-van-de:10": {
@@ -1739,11 +1739,11 @@
    "loai": "cau"
   },
   "cau:1.3:13": {
-   "bam": "9bd0b329fe88686e",
+   "bam": "6bb4bcd1da426cff",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 141–300 (viết tắt, danh mục bảng/hình, Đặt vấn đề, Mục tiêu, Chương 1): chính tả/ngữ pháp; số quyết định/ngày (3869/QĐ-BYT 28/8/2019; 56/QĐ-BYT 08/01/2024) đúng; danh mục 27 bảng/hình khớp đủ chú thích thật (đối chiếu bằng máy); Hình 1.1 xem ảnh — đúng khung lý thuyết sáu lĩnh vực; số liệu trích dẫn khớp ngữ cảnh (nội dung nguồn do A12 kiểm)",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:23:13",
+   "can_cu": "[7] toàn văn: mục 2.5 «được trích xuất trên hệ thống bệnh án điện tử»; kết quả «nhóm có thời gian khám từ 60 phút trở lên so với nhóm dưới 60 phút (34,4% so với 14,1%; p < 0,05)»; biến hài lòng là «hài lòng của người bệnh về thời gian khám bệnh».",
+   "vai": "Claude (đọc K21, CAPA-20261214-01)",
+   "thoi_diem": "2026-12-14T17:50:46",
    "loai": "cau"
   },
   "cau:1.3:14": {
@@ -1995,11 +1995,11 @@
    "loai": "cau"
   },
   "cau:1.5:5": {
-   "bam": "3cd5b1391919fa2a",
+   "bam": "f36137450e298db5",
    "ket_qua": "dat",
-   "can_cu": "Thay 11 TLTK 03/12/2026: nội dung câu giữ nguyên so với đơn vị cũ cau:1.5:5; mọi nhóm số trích dẫn khớp bảng ánh xạ số cũ → số mới (đối chiếu máy), mỗi số mới trỏ đúng tài liệu cũ đã đọc.",
-   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
-   "thoi_diem": "2026-12-03T16:28:20",
+   "can_cu": "Điểm (2) viết lại theo toàn văn [7] (bệnh viện chuyên khoa mắt, thời gian chờ từ bệnh án điện tử, kết cục hài lòng về thời gian khám, so hai nhóm bằng χ²; hạn chế tr.225 «chủ yếu dựa trên kiểm định chi bình phương»); [55] không đo hài lòng; [41] thời gian chờ phỏng vấn — khoảng trống viết hẹp: hài lòng chung + mốc HIS + hiệu chỉnh nhiễu + gom cụm.",
+   "vai": "Claude (đọc K21, CAPA-20261214-01)",
+   "thoi_diem": "2026-12-14T17:50:46",
    "loai": "cau"
   },
   "cau:1.5:6": {
@@ -8059,11 +8059,11 @@
    "loai": "cau"
   },
   "cau:3.6.2:7": {
-   "bam": "064f31a339bd20ca",
+   "bam": "413549df70eca39b",
    "ket_qua": "dat",
-   "can_cu": "Thay 11 TLTK 03/12/2026: nội dung câu giữ nguyên so với đơn vị cũ cau:3.6.2:7; mọi nhóm số trích dẫn khớp bảng ánh xạ số cũ → số mới (đối chiếu máy), mỗi số mới trỏ đúng tài liệu cũ đã đọc.",
-   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
-   "thoi_diem": "2026-12-03T16:28:20",
+   "can_cu": "[7] toàn văn mục 2.5: thời gian chờ là tổng thời gian từ lấy số đến khi được khám, chờ cận lâm sàng và trả kết quả, hoàn tất quá trình khám, «được trích xuất trên hệ thống bệnh án điện tử»; [41] thời gian chờ thu thập qua phỏng vấn.",
+   "vai": "Claude (đọc K21, CAPA-20261214-01)",
+   "thoi_diem": "2026-12-14T17:50:46",
    "loai": "cau"
   },
   "cau:3.6.2:8": {
@@ -28560,6 +28560,42 @@
    "can_cu": "Bản rút gọn Đặt vấn đề (bác sĩ «Rút gọn đặt vấn đề duyệt A», 14/12/2026) — đọc toàn câu 14/12: tên đề tài đúng nguyên văn; câu nêu rõ đề tài không thiết kế để so sánh trực tiếp — giữ nguyên.",
    "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
    "thoi_diem": "2026-12-14T07:11:26",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:dat-van-de:9",
+   "bam": "a37dfb083f66bbd7",
+   "ket_qua": "dat",
+   "can_cu": "Đọc lại cả câu 14/12/2026 sau sửa CAPA-20261214-01: [55] thời gian chờ từ phần mềm, không đo hài lòng (dòng 247 đề cương); [7] toàn văn mục 2.5 tr.223 thời gian chờ trích từ bệnh án điện tử, kết cục hài lòng về thời gian khám, chỉ χ² (tóm tắt: «kiểm định χ²»); [41] khảo sát cơ sở y tế quốc gia 2015, thời gian chờ tự báo, logistic ba mức (G0 nguon_bo_sung[1]).",
+   "vai": "Claude (đọc K21, CAPA-20261214-01)",
+   "thoi_diem": "2026-12-14T17:50:46",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:1.3:13",
+   "bam": "6bb4bcd1da426cff",
+   "ket_qua": "dat",
+   "can_cu": "[7] toàn văn: mục 2.5 «được trích xuất trên hệ thống bệnh án điện tử»; kết quả «nhóm có thời gian khám từ 60 phút trở lên so với nhóm dưới 60 phút (34,4% so với 14,1%; p < 0,05)»; biến hài lòng là «hài lòng của người bệnh về thời gian khám bệnh».",
+   "vai": "Claude (đọc K21, CAPA-20261214-01)",
+   "thoi_diem": "2026-12-14T17:50:46",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:1.5:5",
+   "bam": "f36137450e298db5",
+   "ket_qua": "dat",
+   "can_cu": "Điểm (2) viết lại theo toàn văn [7] (bệnh viện chuyên khoa mắt, thời gian chờ từ bệnh án điện tử, kết cục hài lòng về thời gian khám, so hai nhóm bằng χ²; hạn chế tr.225 «chủ yếu dựa trên kiểm định chi bình phương»); [55] không đo hài lòng; [41] thời gian chờ phỏng vấn — khoảng trống viết hẹp: hài lòng chung + mốc HIS + hiệu chỉnh nhiễu + gom cụm.",
+   "vai": "Claude (đọc K21, CAPA-20261214-01)",
+   "thoi_diem": "2026-12-14T17:50:46",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:3.6.2:7",
+   "bam": "413549df70eca39b",
+   "ket_qua": "dat",
+   "can_cu": "[7] toàn văn mục 2.5: thời gian chờ là tổng thời gian từ lấy số đến khi được khám, chờ cận lâm sàng và trả kết quả, hoàn tất quá trình khám, «được trích xuất trên hệ thống bệnh án điện tử»; [41] thời gian chờ thu thập qua phỏng vấn.",
+   "vai": "Claude (đọc K21, CAPA-20261214-01)",
+   "thoi_diem": "2026-12-14T17:50:46",
    "loai": "cau"
   }
  ]
