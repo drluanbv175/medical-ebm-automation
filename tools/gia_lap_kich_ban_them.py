@@ -1437,8 +1437,13 @@ def sap_g6_tron_vong() -> Dict[str, Dict[str, Any]]:
                     "mo_ta": "Tỷ lệ kiểm soát huyết áp + KTC 95%", "tham_so": {"ty_le": ["kiem_soat_ha"]}},
                    *_nhom_gioi(1, 2), _CC_MI,
                    _sd_khong_ap_dung("kết cục nhị phân — định nghĩa thay thế chưa khai cụ thể"),
-                   {"id": "DN_theo_gioi", "vai": "do_nhay", "sap_muc": "§9",
-                    "sap_neo": "Tỷ lệ kiểm soát theo từng giới", "mo_ta": "Tỷ lệ kiểm soát theo giới",
+                   # 14/12/2026: «theo từng giới» từng là MỘT phân tích lọc gioi == 2 mang nhãn chung «theo giới» ⇒ bản
+                   # thảo báo một nhóm (n=122) không ghi giới nào, bỏ sót nhóm còn lại (người phản biện API bắt).
+                   {"id": "DN_theo_gioi_nam", "vai": "do_nhay", "sap_muc": "§9",
+                    "sap_neo": "Tỷ lệ kiểm soát theo từng giới", "mo_ta": "Tỷ lệ kiểm soát theo từng giới — nam",
+                    "tham_so": {"ty_le": ["kiem_soat_ha"], "loc": "gioi == 1"}},
+                   {"id": "DN_theo_gioi_nu", "vai": "do_nhay", "sap_muc": "§9",
+                    "sap_neo": "Tỷ lệ kiểm soát theo từng giới", "mo_ta": "Tỷ lệ kiểm soát theo từng giới — nữ",
                     "tham_so": {"ty_le": ["kiem_soat_ha"], "loc": "gioi == 2"}}],
         },
         "thuan_tap_phoi_nhiem": {

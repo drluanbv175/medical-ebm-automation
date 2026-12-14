@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import datetime as dt
 import json
+import re
 import sys
 from pathlib import Path
 from types import SimpleNamespace
@@ -398,3 +399,136 @@ def test_g9_human_04_doi_khai_bao_phan_bien_api(tmp_path, monkeypatch):
                                 "purposes": ["Phản biện độc lập trước nộp (G8)"]})
     T9._write_json(out / G9Q.READINESS_JSON, rd)
     assert h4()["status"] == "PASS"
+
+
+# ─── 14/12/2026: thẩm tra chia lô (lượt API thật đầu tiên bị cắt cụt ở max_tokens=8000 với 57 phát hiện) ───────────
+def _phat_hien(n):
+    return [{"nguoi": "A" if i % 2 else "B", "muc": "nho", "van_de": f"vấn đề số {i}", "trich": f"đoạn {i}",
+             "dong": None} for i in range(1, n + 1)]
+
+
+def _id_can_tham_tra(kw):
+    """id trong phần CẦN THẨM TRA của lời nhắn (bỏ phần «lô trước»)."""
+    phan = str(kw["messages"][0]["content"]).split("LÔ TRƯỚC")[0]
+    return [int(x) for x in re.findall(r'"id": (\d+)', phan)]
+
+
+def test_tham_tra_chia_lo_moi_lo_dung_tran_va_gop_token(so):
+    kh = Khach()
+    giu, loai, kq, loi = PB.tham_tra(_phat_hien(40), BAN_THAO, PB.MODEL_THAM_TRA_MAC_DINH, kh)
+    assert loi is None and len(giu) == 40 and not loai
+    assert len(kh.goi) == 3 and all(g["max_tokens"] == PB.MAX_TOKENS_THAM_TRA for g in kh.goi)
+    assert [_id_can_tham_tra(g) for g in kh.goi] == [list(range(1, 16)), list(range(16, 31)), list(range(31, 41))]
+    assert "LÔ TRƯỚC" not in kh.goi[0]["messages"][0]["content"]
+    assert all("LÔ TRƯỚC" in g["messages"][0]["content"] for g in kh.goi[1:])
+    assert kq.token_vao == 3000 and kq.token_ra == 600 and kq.id_phan_hoi == "msg_tt,msg_tt,msg_tt"
+
+
+def test_tham_tra_bo_phan_quyet_cho_id_ngoai_lo(so):
+    def tt(kw):  # lô nào cũng «loại» MỌI id 1..40, kể cả id của lô khác
+        lo = _id_can_tham_tra(kw)
+        ket = "giu" if lo[0] == 1 else "loai"
+        return json.dumps({"phan_quyet": [{"id": i, "ket_luan": ket, "ly_do": "x"} for i in range(1, 41)]})
+    giu, loai, _kq, loi = PB.tham_tra(_phat_hien(40), BAN_THAO, PB.MODEL_THAM_TRA_MAC_DINH, Khach(tham_tra=tt))
+    assert loi is None
+    assert [p["id"] for p in giu] == list(range(1, 16)) and len(loai) == 25
+
+
+def test_tham_tra_danh_dau_trung_xuyen_lo(so):
+    def tt(kw):
+        return json.dumps({"phan_quyet": [{"id": i, "ket_luan": "giu", "trung_voi": 3 if i == 20 else None,
+                                           "ly_do": "x"} for i in _id_can_tham_tra(kw)]})
+    giu, _l, _k, _e = PB.tham_tra(_phat_hien(20), BAN_THAO, PB.MODEL_THAM_TRA_MAC_DINH, Khach(tham_tra=tt))
+    assert next(p for p in giu if p["id"] == 20)["trung_voi"] == 3
+
+
+def test_tham_tra_lo_sau_hong_thi_giu_het_va_ghi_chi_phi_lo_da_goi(so):
+    def tt(kw):
+        lo = _id_can_tham_tra(kw)
+        if lo[0] == 16:
+            return "không phải JSON"
+        return json.dumps({"phan_quyet": [{"id": i, "ket_luan": "loai", "ly_do": "x"} for i in lo]})
+    giu, loai, kq, loi = PB.tham_tra(_phat_hien(40), BAN_THAO, PB.MODEL_THAM_TRA_MAC_DINH, Khach(tham_tra=tt))
+    assert len(giu) == 40 and not loai and loi.startswith("lô 2/3:")
+    assert kq is not None and kq.token_vao == 2000
+
+
+# ── Thẩm tra lại (14/12/2026): lớp thẩm tra hỏng ⇒ chạy lại CHỈ thẩm tra, không gọi lại A/B ──────────────────────────
+def _luot_tham_tra_hong(tmp_path):
+    goc, out = _goc(tmp_path)
+    assert _chay(goc, Khach(tham_tra="không phải JSON")) == 1
+    return goc, out, _doc(out)[1]
+
+
+def _goi_vai(kh):
+    return ["TT" if "THẨM TRA" in str(k.get("system")) else k["model"] for k in kh.goi]
+
+
+def test_tham_tra_lai_chi_goi_tham_tra_va_ghi_luot_moi_cung_vong(tmp_path, so):
+    goc, out, ng_cu = _luot_tham_tra_hong(tmp_path)
+    kh = Khach()
+    assert _chay(goc, kh, "--tham-tra-lai", luc=LUC + dt.timedelta(minutes=30)) == 1
+    assert _goi_vai(kh) == ["TT"]  # không gọi lại A/B
+    bc, ng = _doc(out)
+    assert ng["tham_tra_lai_tu"] == ng_cu["ma_luot"] and ng["ma_luot"] != ng_cu["ma_luot"]
+    assert ng["vong"] == 1 and not ng["tham_tra"]["loi"] and ng["tham_tra"]["so_dua_vao"] == 4
+    assert NG.kiem_nguon_goc(bc, BAN_THAO, ng) == []
+    assert [x["id_phan_hoi"] for x in ng["phan_bien"]] == [x["id_phan_hoi"] for x in ng_cu["phan_bien"]]
+    assert [x["usd"] for x in ng["phan_bien"]] == [x["usd"] for x in ng_cu["phan_bien"]]
+    vong = sorted((out / NG.THU_MUC_VONG).glob("VONG_1_*"))
+    assert len(vong) == 2 and (vong[-1] / "tra_loi_tho_A.txt").is_file()
+    assert (vong[-1] / "tra_loi_tho_tham_tra.txt").is_file()
+
+
+def test_tham_tra_lai_chay_kho_khong_goi_khong_ghi(tmp_path, so, capsys):
+    goc, out, _ng = _luot_tham_tra_hong(tmp_path)
+    truoc = (out / f"G8_PEER_REVIEW_REPORT_{STUDY}.md").read_bytes()
+    kh = Khach()
+    assert PB.main(["--study", STUDY, "--tham-tra-lai"], client=kh, goc=goc, luc=LUC) == 0
+    assert kh.goi == [] and "CHẠY KHÔ" in capsys.readouterr().out
+    assert (out / f"G8_PEER_REVIEW_REPORT_{STUDY}.md").read_bytes() == truoc
+
+
+def test_tham_tra_lai_tu_choi_khi_tham_tra_da_dat(tmp_path, so):
+    goc, out = _goc(tmp_path)
+    _chay(goc, Khach())
+    kh = Khach()
+    assert _chay(goc, kh, "--tham-tra-lai", luc=LUC + dt.timedelta(minutes=5)) == 3 and kh.goi == []
+
+
+def test_tham_tra_lai_tu_choi_khi_ban_thao_doi(tmp_path, so):
+    goc, out, _ng = _luot_tham_tra_hong(tmp_path)
+    (out / f"G7_A8_MANUSCRIPT_{STUDY}.md").write_text(BAN_THAO + "\nThêm một câu.\n", encoding="utf-8", newline="\n")
+    kh = Khach()
+    assert _chay(goc, kh, "--tham-tra-lai", luc=LUC + dt.timedelta(minutes=5)) == 3 and kh.goi == []
+
+
+def test_tham_tra_lai_tu_choi_khi_so_phat_hien_lech(tmp_path, so):
+    goc, out, _ng = _luot_tham_tra_hong(tmp_path)
+    p = next((out / NG.THU_MUC_VONG).glob("VONG_1_*")) / "tra_loi_tho_A.txt"
+    p.write_text(_tra_loi(nho=()), encoding="utf-8", newline="\n")  # bớt một phát hiện ⇒ tập khác lượt cũ
+    kh = Khach()
+    assert _chay(goc, kh, "--tham-tra-lai", luc=LUC + dt.timedelta(minutes=5)) == 3 and kh.goi == []
+
+
+def test_tham_tra_lai_khong_goi_duoc_lo_nao_thi_giu_nguyen(tmp_path, so, monkeypatch):
+    goc, out, _ng = _luot_tham_tra_hong(tmp_path)
+    truoc = (out / f"G8_PEER_REVIEW_REPORT_{STUDY}.md").read_bytes()
+
+    def _thieu(*_a, **_k):
+        raise API.ThieuKhoa("không có khoá")
+
+    monkeypatch.setattr(API, "goi", _thieu)
+    assert _chay(goc, Khach(), "--tham-tra-lai", luc=LUC + dt.timedelta(minutes=5)) == 2
+    assert (out / f"G8_PEER_REVIEW_REPORT_{STUDY}.md").read_bytes() == truoc
+
+
+def test_tham_tra_lai_vong_2_giu_doi_chieu_vong_truoc(tmp_path, so):
+    goc, out = _goc(tmp_path)
+    _chay(goc, Khach())
+    a2 = _tra_loi(vong_truoc=[{"id": 1, "da_xu_ly": True, "ghi_chu": "đã thêm KTC"}])
+    _chay(goc, Khach(a=a2, tham_tra="không phải JSON"), luc=LUC + dt.timedelta(hours=1))
+    assert _chay(goc, Khach(a=a2), "--tham-tra-lai", luc=LUC + dt.timedelta(hours=2)) == 1
+    bc, ng = _doc(out)
+    assert ng["vong"] == 2 and "Phụ lục A" in bc and "đã xử lý" in bc
+    assert NG.kiem_nguon_goc(bc, BAN_THAO, ng) == []
