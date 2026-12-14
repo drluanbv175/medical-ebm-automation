@@ -494,6 +494,39 @@
     "vai": "agent",
     "ma": "dieu-phoi-nghien-cuu"
    }
+  },
+  {
+   "ma": "TD-20261214-v1-16",
+   "phien_ban": 1,
+   "luc": "2026-12-14T09:46:55Z",
+   "ly_do": "Hoàn thiện chỗ hở «khoá ký theo vai chưa đo được» (đối chiếu Phiên chấm độc lập 14/12/2026): thêm phép GS-07 vào giám sát agent — mỗi vai cổng cứng có khoá công ed1 trong repo + tệp khoá riêng trên máy, chỉ hỏi tệp có mặt, không mở/đọc/in khoá; 5 test + 5 đột biến R-23; dạy dieu-phoi-nghien-cuu (bản sao agent + manifest)",
+   "tep": [
+    "tools/giam_sat_agent.py",
+    "tests/test_giam_sat_agent_20261203.py",
+    "config/dot_bien_dinh_ky.json",
+    "config/kiem_chung_he_thong.json",
+    ".claude/agents/dieu-phoi-nghien-cuu.md",
+    "runtime/manifests/agent_source_manifest.csv"
+   ],
+   "can_cu": [
+    {
+     "loai": "commit",
+     "gia_tri": "goc 04b341e3"
+    },
+    {
+     "loai": "lenh",
+     "gia_tri": "python3 tools/giam_sat_agent.py kiem"
+    },
+    {
+     "loai": "su_kien",
+     "gia_tri": "bác sĩ yêu cầu «Hoàn thiện các vấn đề còn hở giúp tôi» 14/12/2026"
+    }
+   ],
+   "capa": null,
+   "tac_nhan": {
+    "vai": "agent",
+    "ma": "dieu-phoi-nghien-cuu"
+   }
   }
  ]
 }

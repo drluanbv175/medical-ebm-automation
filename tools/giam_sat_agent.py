@@ -10,18 +10,24 @@ trôi khỏi nguồn ở repo gốc; một agent tự chấm đầu ra của mì
 ngoài rào; sổ cái phê duyệt bị cắt chuỗi. Mỗi lỗi đó đã có chốt CỤC BỘ ở đúng lúc ghi — lớp này rà LẠI TOÀN BỘ dấu vết
 đã có, theo định kỳ, để lỗi lọt qua chốt cục bộ (hay chốt bị làm yếu) vẫn bị thấy.
 
-SÁU PHÉP GIÁM SÁT (chỉ đọc)
-==========================
+BẢY PHÉP GIÁM SÁT (chỉ đọc)
+===========================
   GS-01 Định nghĩa agent khớp bản kê băm: `scripts/regenerate_agent_manifest.py --check` mã 0.
   GS-02 Bản sao agent nghiên cứu trong repo khớp NGUỒN ở repo gốc `.claude/agents/` (từng byte).
   GS-03 Rào thẩm quyền có trong định nghĩa của MỌI agent nghiên cứu (cấm ký cổng).
   GS-04 Độc lập đánh giá: mọi biên bản đánh giá chéo của đề tài thật — tác giả không tự chấm, có giám khảo độc lập.
   GS-05 Lệnh governor đã THỰC THI (vết của lượt gần nhất) đều nằm trong rào `LENH_DUOC_GOI`, không cờ ghi.
   GS-06 Sổ cái phê duyệt của đề tài thật nguyên vẹn: có bản ghi ⇒ có con dấu niêm phong và chuỗi băm không đứt.
+  GS-07 Khoá ký ed1 theo vai của cổng cứng có mặt (14/12/2026): mỗi vai trong
+        `gate_contract._GATE_REQUIRED_STAKEHOLDERS` có khoá công trong `config/gate_ed25519_pubkeys/` VÀ tệp khoá
+        riêng trên máy — chữ ký ed1 bắt buộc cho đề tài thật (YC-22), thiếu khoá thì `approve_gate.py` từ chối ký
+        đúng lúc cần ký. Chỉ hỏi tệp CÓ MẶT
+        (`gate_contract.ed25519_private_key_available`), KHÔNG mở, không đọc, không in khoá; không chứng minh khoá riêng
+        khớp khoá công (việc đó chỉ lộ ra ở lần ký thật).
 Mỗi phép: DAT · LOI · KHONG_DO_DUOC (không có dữ liệu để đo — không bao giờ tính là đạt).
 Mã thoát (khớp `ma_thoat` trong JSON): 0 mọi phép đạt · 1 có phép LỖI · 2 có phép chưa đo được, không có lỗi.
 Ranh giới: chỉ đọc; không sửa agent, không ghi sổ cái, không đọc/in khoá ký (GS-06 chỉ đối chiếu chuỗi băm + sự có mặt
-của con dấu, không xác minh chữ ký).
+của con dấu, không xác minh chữ ký; GS-07 chỉ hỏi tệp khoá có mặt).
 
 Dùng:  python3 tools/giam_sat_agent.py kiem [--json]
 Cần bác sĩ kiểm chứng.
@@ -68,7 +74,7 @@ def _ket(ma: str, ten: str, loi: List[str], khong_do: Optional[List[str]] = None
     return {"ma": ma, "ten": ten, "trang_thai": tt, "chi_tiet": loi + khong_do, "lenh": lenh, "ghi_chu": ghi_chu}
 
 
-# ───────────────────────────────────────────────────────────────────────────── sáu phép
+# ───────────────────────────────────────────────────────────────────────────── bảy phép
 def gs01(repo: Path, chay: ChayLenh) -> Dict[str, Any]:
     sc = repo / "scripts" / "regenerate_agent_manifest.py"
     lenh = "python3 scripts/regenerate_agent_manifest.py --write (rồi dán SHA vào runtime/agent_registry.py)"
@@ -218,11 +224,46 @@ def gs06(repo: Path, gc: Any = None) -> Dict[str, Any]:
                 ghi_chu=f"{co_so} sổ cái có bản ghi")
 
 
+def gs07(gc: Any = None) -> Dict[str, Any]:
+    """GS-07 (14/12/2026): khoá ký ed1 của từng vai cổng cứng có mặt — khoá công trong repo + tệp khoá riêng trên máy.
+    Vì sao: chữ ký ed1 bắt buộc cho đề tài thật (YC-22) nên thiếu khoá của một vai chỉ lộ ra đúng lúc ký cổng của vai
+    đó (G2 IRB, G4 thống kê + PI, G5 quản lý dữ liệu + PI, G8 phản biện, G9/G10 PI). Bản chấm độc lập 14/12/2026 ghi
+    «khoá riêng theo vai: chưa đo». Chỉ hỏi tệp có mặt — KHÔNG mở khoá; dưới pytest thư mục khoá là thư mục khoá giả
+    (`gate_contract._ed_private_dir`), chốt khoá thật khi kiểm thử ném lỗi to, không nuốt."""
+    ten = "Khoá ký ed1 theo vai của cổng cứng có mặt"
+    if gc is None:
+        try:
+            import gate_contract as gc
+        except Exception as e:  # noqa: BLE001
+            return _ket("GS-07", ten, [], [f"không nạp được gate_contract ({type(e).__name__})"])
+    bang = getattr(gc, "_GATE_REQUIRED_STAKEHOLDERS", None)
+    if not isinstance(bang, dict) or not bang:
+        return _ket("GS-07", ten, [], ["không đọc được bảng vai bắt buộc của cổng cứng (gate_contract)"])
+    nhom = sorted({v for vs in bang.values() for v in vs})
+    loi: List[str] = []
+    du = 0
+    for g in nhom:
+        cong = ", ".join(c for c, vs in bang.items() if g in vs)
+        thieu = []
+        if not gc._ed_public_path(g).is_file():
+            thieu.append(f"khoá công config/gate_ed25519_pubkeys/{g}.pub")
+        if not gc.ed25519_private_key_available(g):
+            thieu.append("tệp khoá riêng ed1 trên máy")
+        if thieu:
+            loi.append(f"{g} (cổng {cong}): thiếu " + " + ".join(thieu)
+                       + " — approve_gate.py sẽ từ chối ký đề tài thật")
+        else:
+            du += 1
+    return _ket("GS-07", ten, loi,
+                lenh="nút «Phat Khoa Ed25519.command» (bác sĩ tự bấm) — HUONG-DAN-PHAT-KHOA-ED25519.md",
+                ghi_chu=f"{du}/{len(nhom)} vai đủ khoá công + tệp khoá riêng (chỉ kiểm có mặt, không mở khoá)")
+
+
 def kiem(repo: Path = REPO, goc: Optional[Path] = None, *, chay: ChayLenh = _chay_that,
          tep_luot: Optional[Path] = None) -> Dict[str, Any]:
     goc = G.goc_ebm() if goc is None else goc
     ds = [gs01(repo, chay), gs02(repo, goc), gs03(repo), gs04(repo),
-          gs05(tep_luot or repo / "state" / "governor" / "luot-gan-nhat.json"), gs06(repo)]
+          gs05(tep_luot or repo / "state" / "governor" / "luot-gan-nhat.json"), gs06(repo), gs07()]
     tong = {k: sum(1 for x in ds if x["trang_thai"] == k) for k in (DAT, LOI, KHONG_DO)}
     ma = 1 if tong[LOI] else (2 if tong[KHONG_DO] else 0)
     return {"schema": SCHEMA_KQ, "luc": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),

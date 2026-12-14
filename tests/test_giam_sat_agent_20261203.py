@@ -225,15 +225,65 @@ def test_gs06_de_tai_gia_lap_khong_thuoc_pham_vi(tmp_path):
     assert GS.gs06(repo, GC)["trang_thai"] == GS.DAT
 
 
+# ───────────────────────────────────────────────────────────────────────────── GS-07 (khoá ký theo vai có mặt)
+def _gc_gia(tmp_path, cong_co, rieng_co, bang=None):
+    """gate_contract giả: khoá công có mặt cho các vai trong `cong_co`, khoá riêng «có mặt» cho vai trong `rieng_co`."""
+    import types  # noqa: PLC0415
+
+    pub = tmp_path / "pub"
+    pub.mkdir(exist_ok=True)
+    for g in cong_co:
+        (pub / f"{g}.pub").write_text("x", encoding="utf-8", newline="\n")
+    return types.SimpleNamespace(
+        _GATE_REQUIRED_STAKEHOLDERS=bang if bang is not None else {"G2": ("IRB",), "G4": ("STATISTICIAN", "PI"),
+                                                                    "G9": ("PI",)},
+        _ed_public_path=lambda g: pub / f"{g}.pub",
+        ed25519_private_key_available=lambda g: g in rieng_co)
+
+
+def test_gs07_du_khoa_moi_vai_la_dat(tmp_path):
+    vai = ("IRB", "PI", "STATISTICIAN")
+    x = GS.gs07(_gc_gia(tmp_path, vai, vai))
+    assert x["trang_thai"] == GS.DAT and x["ghi_chu"].startswith("3/3 vai"), x
+
+
+def test_gs07_thieu_khoa_rieng_mot_vai_la_loi_neu_dung_vai_va_cong(tmp_path):
+    x = GS.gs07(_gc_gia(tmp_path, ("IRB", "PI", "STATISTICIAN"), ("IRB", "PI")))
+    assert x["trang_thai"] == GS.LOI and len(x["chi_tiet"]) == 1
+    assert x["chi_tiet"][0].startswith("STATISTICIAN (cổng G4)") and "khoá riêng" in x["chi_tiet"][0]
+
+
+def test_gs07_thieu_khoa_cong_la_loi(tmp_path):
+    x = GS.gs07(_gc_gia(tmp_path, ("IRB", "STATISTICIAN"), ("IRB", "PI", "STATISTICIAN")))
+    assert x["trang_thai"] == GS.LOI and len(x["chi_tiet"]) == 1
+    assert x["chi_tiet"][0].startswith("PI (cổng G4, G9)") and "PI.pub" in x["chi_tiet"][0]
+
+
+def test_gs07_khong_doc_duoc_bang_vai_la_chua_do(tmp_path):
+    assert GS.gs07(_gc_gia(tmp_path, (), (), bang={}))["trang_thai"] == GS.KHONG_DO
+
+
+def test_gs07_gate_contract_that_doc_dung_bang_vai_va_khoa_cong_cua_repo():
+    """gate_contract THẬT, không tạo tệp khoá nào: dưới pytest thư mục khoá riêng là thư mục khoá GIẢ của test (trống
+    khoá ed1) ⇒ đủ năm vai của bảng cổng cứng đều báo thiếu khoá riêng, KHÔNG vai nào báo thiếu khoá công (repo có đủ
+    năm khoá công) và không ném lỗi khoá thật khi kiểm thử."""
+    nhom = sorted({v for vs in GC._GATE_REQUIRED_STAKEHOLDERS.values() for v in vs})
+    assert nhom == ["DATA_MANAGER", "INDEPENDENT_PEER_REVIEWER", "IRB", "PI", "STATISTICIAN"]
+    x = GS.gs07(GC)
+    assert x["trang_thai"] == GS.LOI and len(x["chi_tiet"]) == 5, x
+    assert all("khoá riêng" in c and ".pub" not in c for c in x["chi_tiet"]), x["chi_tiet"]
+    assert x["ghi_chu"].startswith("0/5 vai")
+
+
 # ───────────────────────────────────────────────────────────────────────────── TỔNG + MÃ THOÁT
 def _ket(tt):
     return lambda *a, **k: {"ma": "GS", "ten": "x", "trang_thai": tt, "chi_tiet": [], "lenh": "", "ghi_chu": ""}
 
 
-@pytest.mark.parametrize("ds,ma", [((GS.DAT,) * 6, 0), ((GS.DAT,) * 5 + (GS.KHONG_DO,), 2),
-                                   ((GS.LOI,) + (GS.KHONG_DO,) * 5, 1)])
+@pytest.mark.parametrize("ds,ma", [((GS.DAT,) * 7, 0), ((GS.DAT,) * 6 + (GS.KHONG_DO,), 2),
+                                   ((GS.LOI,) + (GS.KHONG_DO,) * 6, 1), ((GS.DAT,) * 6 + (GS.LOI,), 1)])
 def test_kiem_ma_thoat_va_cli_khop_json(monkeypatch, capsys, ds, ma):
-    for ten, tt in zip(("gs01", "gs02", "gs03", "gs04", "gs05", "gs06"), ds):
+    for ten, tt in zip(("gs01", "gs02", "gs03", "gs04", "gs05", "gs06", "gs07"), ds):
         monkeypatch.setattr(GS, ten, _ket(tt))
     kq = GS.kiem(GS.REPO, Path("/khong-co"))
     assert kq["ma_thoat"] == ma
