@@ -816,6 +816,37 @@
     "vai": "agent",
     "ma": "dieu-phoi-g0"
    }
+  },
+  {
+   "ma": "TD-20261214-v1-25",
+   "phien_ban": 1,
+   "luc": "2026-12-14T23:32:11Z",
+   "ly_do": "Bộ tách định danh dùng chung (danh_muc_trich_dan.dinh_danh, pmid_cua_van_ban) nhận MỌI PMID của danh sách đồng trích dẫn «PMID a, b, c» — trước chỉ số đầu ⇒ chuẩn khoá trích dẫn báo 🟢 giả (BTM G0: 37712156 chưa có biên nhận toàn văn/rút bài; C1a G0: 31013464, 28558740). Đo thật 789 tệp exports: thêm 29 PMID thật, mất 0; nhất quán xuyên cổng hai đề tài trùng khít. 7/7 đột biến DD-* bị bắt. Không đổi mã cổng, không đổi tệp đề tài.",
+   "tep": [
+    "tools/danh_muc_trich_dan.py",
+    "tests/test_dinh_danh_dong_trich_dan_20261215.py",
+    "config/dot_bien/dinh-danh-dong-trich-dan-20261215.json",
+    "config/phan_cong_cong_cu.json"
+   ],
+   "can_cu": [
+    {
+     "loai": "commit",
+     "gia_tri": "367bd1f6"
+    },
+    {
+     "loai": "pr",
+     "gia_tri": "drluanbv175/medical-ebm-automation#661"
+    },
+    {
+     "loai": "lenh",
+     "gia_tri": "python3 tools/kiem_dot_bien_dinh_ky.py --chi DD-CHI-SO-DAU,DD-BO-NOI-PHAY,DD-BO-NOI-VA,DD-BO-SO-NHIEU,DD-BO-CHAN-THAP-PHAN,DD-CHAN-PHAY-KHONG-CACH,DD-PCVB-CHI-SO-DAU"
+    }
+   ],
+   "capa": "CAPA-20261214-02",
+   "tac_nhan": {
+    "vai": "agent",
+    "ma": "kiem-chung-trich-dan"
+   }
   }
  ]
 }
