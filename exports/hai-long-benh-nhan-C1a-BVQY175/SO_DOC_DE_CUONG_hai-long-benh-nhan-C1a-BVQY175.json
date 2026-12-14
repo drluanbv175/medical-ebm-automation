@@ -1293,97 +1293,97 @@
   "tieu_de:dat-van-de:1": {
    "bam": "f016da0c19bb6025",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 141–300 (viết tắt, danh mục bảng/hình, Đặt vấn đề, Mục tiêu, Chương 1): chính tả/ngữ pháp; số quyết định/ngày (3869/QĐ-BYT 28/8/2019; 56/QĐ-BYT 08/01/2024) đúng; danh mục 27 bảng/hình khớp đủ chú thích thật (đối chiếu bằng máy); Hình 1.1 xem ảnh — đúng khung lý thuyết sáu lĩnh vực; số liệu trích dẫn khớp ngữ cảnh (nội dung nguồn do A12 kiểm)",
+   "can_cu": "Bản rút gọn Đặt vấn đề (bác sĩ «Rút gọn đặt vấn đề duyệt A», 14/12/2026) — đọc toàn câu 14/12: đề mục chương đúng khuôn BVQY175.",
    "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:23:13",
+   "thoi_diem": "2026-12-14T07:11:26",
    "loai": "tieu_de"
   },
   "cau:dat-van-de:1": {
-   "bam": "1dd8a98fd409bc3c",
+   "bam": "ff7e45273f11ec93",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 141–300 (viết tắt, danh mục bảng/hình, Đặt vấn đề, Mục tiêu, Chương 1): chính tả/ngữ pháp; số quyết định/ngày (3869/QĐ-BYT 28/8/2019; 56/QĐ-BYT 08/01/2024) đúng; danh mục 27 bảng/hình khớp đủ chú thích thật (đối chiếu bằng máy); Hình 1.1 xem ảnh — đúng khung lý thuyết sáu lĩnh vực; số liệu trích dẫn khớp ngữ cảnh (nội dung nguồn do A12 kiểm)",
+   "can_cu": "Bản rút gọn Đặt vấn đề (bác sĩ «Rút gọn đặt vấn đề duyệt A», 14/12/2026) — đọc toàn câu 14/12: mệnh đề nền, không trích dẫn, không số liệu.",
    "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:23:13",
+   "thoi_diem": "2026-12-14T07:11:26",
    "loai": "cau"
   },
   "cau:dat-van-de:2": {
-   "bam": "703a249f2ffc6451",
+   "bam": "086fcd95d9c933d8",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 141–300 (viết tắt, danh mục bảng/hình, Đặt vấn đề, Mục tiêu, Chương 1): chính tả/ngữ pháp; số quyết định/ngày (3869/QĐ-BYT 28/8/2019; 56/QĐ-BYT 08/01/2024) đúng; danh mục 27 bảng/hình khớp đủ chú thích thật (đối chiếu bằng máy); Hình 1.1 xem ảnh — đúng khung lý thuyết sáu lĩnh vực; số liệu trích dẫn khớp ngữ cảnh (nội dung nguồn do A12 kiểm)",
+   "can_cu": "Bản rút gọn Đặt vấn đề (bác sĩ «Rút gọn đặt vấn đề duyệt A», 14/12/2026) — đọc toàn câu 14/12: [2] quyết định Bộ Y tế: phương pháp đo hài lòng 2024–2030, chỉ tiêu 100% cơ sở công lập đo hằng năm; y tế bộ, ngành khác được khuyến khích — mỗi vế mang [2]; vế BVQY175 thuộc Bộ Quốc phòng tách bằng «;» (không gán cho [2]); kiem_so_lieu_toan_van: 0 vế có con số không thấy.",
    "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:23:13",
+   "thoi_diem": "2026-12-14T07:11:26",
    "loai": "cau"
   },
   "cau:dat-van-de:3": {
-   "bam": "926fcc5682ca22d9",
+   "bam": "b441b1e3824e1154",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 141–300 (viết tắt, danh mục bảng/hình, Đặt vấn đề, Mục tiêu, Chương 1): chính tả/ngữ pháp; số quyết định/ngày (3869/QĐ-BYT 28/8/2019; 56/QĐ-BYT 08/01/2024) đúng; danh mục 27 bảng/hình khớp đủ chú thích thật (đối chiếu bằng máy); Hình 1.1 xem ảnh — đúng khung lý thuyết sáu lĩnh vực; số liệu trích dẫn khớp ngữ cảnh (nội dung nguồn do A12 kiểm)",
+   "can_cu": "Bản rút gọn Đặt vấn đề (bác sĩ «Rút gọn đặt vấn đề duyệt A», 14/12/2026) — đọc toàn câu 14/12: mô tả mô hình khám theo yêu cầu, không trích dẫn số liệu.",
    "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:23:13",
+   "thoi_diem": "2026-12-14T07:11:26",
    "loai": "cau"
   },
   "cau:dat-van-de:4": {
-   "bam": "67273c91cc6bc830",
+   "bam": "f5d7b475c8731782",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 141–300 (viết tắt, danh mục bảng/hình, Đặt vấn đề, Mục tiêu, Chương 1): chính tả/ngữ pháp; số quyết định/ngày (3869/QĐ-BYT 28/8/2019; 56/QĐ-BYT 08/01/2024) đúng; danh mục 27 bảng/hình khớp đủ chú thích thật (đối chiếu bằng máy); Hình 1.1 xem ảnh — đúng khung lý thuyết sáu lĩnh vực; số liệu trích dẫn khớp ngữ cảnh (nội dung nguồn do A12 kiểm)",
+   "can_cu": "Bản rút gọn Đặt vấn đề (bác sĩ «Rút gọn đặt vấn đề duyệt A», 14/12/2026) — đọc toàn câu 14/12: giả định của nhóm ghi rõ «chưa được kiểm định trực tiếp», «theo nhận định của nhóm»; [19, 21, 26] chỉ dẫn cho chiều liên quan BHYT chưa nhất quán — giữ như bản đã đọc; trỏ mục 2.6.1.1.",
    "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:23:13",
+   "thoi_diem": "2026-12-14T07:11:26",
    "loai": "cau"
   },
   "cau:dat-van-de:5": {
-   "bam": "30265868c8281abf",
+   "bam": "cfec035872037f37",
    "ket_qua": "dat",
-   "can_cu": "V5: thêm «theo nhận định của nhóm nghiên cứu» vì coi BHYT là bằng chứng gián tiếp là nhận định của nhóm, không phải của nguồn; vế «chiều liên quan chưa nhất quán [19, 21, 26]» giữ nguyên, đúng nguồn ([19] có BHYT 3,94 so với 3,75; [21] OR 3,5; [26] không có BHYT hài lòng cao hơn).",
-   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu toàn văn nguồn; sửa theo phán định TRẢ-VỀ-SỬA của tham-dinh-dau-ra 03/12/2026",
-   "thoi_diem": "2026-12-03T17:01:37",
+   "can_cu": "Bản rút gọn Đặt vấn đề (bác sĩ «Rút gọn đặt vấn đề duyệt A», 14/12/2026) — đọc toàn câu 14/12: 50 bàn, 60–100 lượt/bàn/ngày ghi rõ «theo số liệu của chủ nhiệm đề tài», trỏ mục 2.5.1.",
+   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
+   "thoi_diem": "2026-12-14T07:11:26",
    "loai": "cau"
   },
   "cau:dat-van-de:6": {
-   "bam": "11f88eb2474bbf0c",
+   "bam": "8e60c983734a1802",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 141–300 (viết tắt, danh mục bảng/hình, Đặt vấn đề, Mục tiêu, Chương 1): chính tả/ngữ pháp; số quyết định/ngày (3869/QĐ-BYT 28/8/2019; 56/QĐ-BYT 08/01/2024) đúng; danh mục 27 bảng/hình khớp đủ chú thích thật (đối chiếu bằng máy); Hình 1.1 xem ảnh — đúng khung lý thuyết sáu lĩnh vực; số liệu trích dẫn khớp ngữ cảnh (nội dung nguồn do A12 kiểm)",
+   "can_cu": "Bản rút gọn Đặt vấn đề (bác sĩ «Rút gọn đặt vấn đề duyệt A», 14/12/2026) — đọc toàn câu 14/12: [26] thời gian chờ điểm thấp nhất ở người bệnh tim mạch ngoại trú; [54] HIV ngoại trú — «tác giả gắn» giữ nguyên mức dè dặt của bản đã đọc.",
    "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:23:13",
+   "thoi_diem": "2026-12-14T07:11:26",
    "loai": "cau"
   },
   "cau:dat-van-de:7": {
-   "bam": "b713e66e1e4da8c2",
+   "bam": "5d1e82bdc5db2412",
    "ket_qua": "dat",
-   "can_cu": "V4: tách rõ hai nội dung — [21] Bảng 2: «Prices for medical services are posted in an easy-to-see position» điểm thấp nhất 4,08; [19]: «price satisfaction» cao nhất 4,05 — ghi rõ hài lòng với giá là nội dung khác với niêm yết giá, bỏ chữ «lại» gợi mâu thuẫn giả. [26] [54] [41] không đổi.",
-   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu toàn văn nguồn; sửa theo phán định TRẢ-VỀ-SỬA của tham-dinh-dau-ra 03/12/2026",
-   "thoi_diem": "2026-12-03T17:01:37",
+   "can_cu": "Bản rút gọn Đặt vấn đề (bác sĩ «Rút gọn đặt vấn đề duyệt A», 14/12/2026) — đọc toàn câu 14/12: [21] niêm yết giá điểm thấp nhất (một phòng khám Hà Nội); [19] giá dịch vụ điểm cao nhất, giả thuyết của tác giả ghi «chưa kiểm định» — giữ nguyên.",
+   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
+   "thoi_diem": "2026-12-14T07:11:26",
    "loai": "cau"
   },
   "cau:dat-van-de:8": {
-   "bam": "97e20439ef910415",
+   "bam": "b6a3f68676d3ea12",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 141–300 (viết tắt, danh mục bảng/hình, Đặt vấn đề, Mục tiêu, Chương 1): chính tả/ngữ pháp; số quyết định/ngày (3869/QĐ-BYT 28/8/2019; 56/QĐ-BYT 08/01/2024) đúng; danh mục 27 bảng/hình khớp đủ chú thích thật (đối chiếu bằng máy); Hình 1.1 xem ảnh — đúng khung lý thuyết sáu lĩnh vực; số liệu trích dẫn khớp ngữ cảnh (nội dung nguồn do A12 kiểm)",
+   "can_cu": "Bản rút gọn Đặt vấn đề (bác sĩ «Rút gọn đặt vấn đề duyệt A», 14/12/2026) — đọc toàn câu 14/12: [1, 4] khoa khám theo yêu cầu; [9, 10, 11] bệnh viện quân y; [5, 8] Khoa YHCT BVQY175; [6] chỉ về hình thức đăng ký khám tại BV TƯQĐ 108 — giữ nguyên phạm vi từng nguồn.",
    "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:23:13",
+   "thoi_diem": "2026-12-14T07:11:26",
    "loai": "cau"
   },
   "cau:dat-van-de:9": {
-   "bam": "f3f34ad2018cacf6",
+   "bam": "75bab4917b0776f7",
    "ket_qua": "dat",
-   "can_cu": "Thay nguồn Thach 2023: [19] Dang 2026 phần Bàn luận — «lower scores in some private settings may stem from higher patient expectations relative to service costs»; câu ghi rõ là giả thuyết tác giả nêu khi bàn luận, chưa kiểm định.",
-   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu toàn văn nguồn TLTK mới",
-   "thoi_diem": "2026-12-03T16:28:20",
+   "can_cu": "Bản rút gọn Đặt vấn đề (bác sĩ «Rút gọn đặt vấn đề duyệt A», 14/12/2026) — đọc toàn câu 14/12: câu dè dặt «trong phạm vi đã tra (… Bảng 1.1)»; [55] thời gian chờ HIS chưa gắn hài lòng; [41] khảo sát quốc gia 2015 thời gian chờ tự báo + đa mức cấp cơ sở/tỉnh; [7] đo trực tiếp — khớp bản đã đọc.",
+   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
+   "thoi_diem": "2026-12-14T07:11:26",
    "loai": "cau"
   },
   "cau:dat-van-de:10": {
-   "bam": "1cee4f6fb76458c9",
+   "bam": "c2df84d78eba299a",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 141–300 (viết tắt, danh mục bảng/hình, Đặt vấn đề, Mục tiêu, Chương 1): chính tả/ngữ pháp; số quyết định/ngày (3869/QĐ-BYT 28/8/2019; 56/QĐ-BYT 08/01/2024) đúng; danh mục 27 bảng/hình khớp đủ chú thích thật (đối chiếu bằng máy); Hình 1.1 xem ảnh — đúng khung lý thuyết sáu lĩnh vực; số liệu trích dẫn khớp ngữ cảnh (nội dung nguồn do A12 kiểm)",
+   "can_cu": "Bản rút gọn Đặt vấn đề (bác sĩ «Rút gọn đặt vấn đề duyệt A», 14/12/2026) — đọc toàn câu 14/12: [2] bộ phiếu Bộ Y tế không có lĩnh vực riêng về chi phí dịch vụ theo yêu cầu — giữ nguyên.",
    "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:23:13",
+   "thoi_diem": "2026-12-14T07:11:26",
    "loai": "cau"
   },
   "cau:dat-van-de:11": {
-   "bam": "42400283fae628bd",
+   "bam": "3bdeb2b5e2d92a58",
    "ket_qua": "dat",
-   "can_cu": "Thay 11 TLTK 03/12/2026: nội dung câu giữ nguyên so với đơn vị cũ cau:dat-van-de:11; mọi nhóm số trích dẫn khớp bảng ánh xạ số cũ → số mới (đối chiếu máy), mỗi số mới trỏ đúng tài liệu cũ đã đọc.",
-   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
-   "thoi_diem": "2026-12-03T16:28:20",
+   "can_cu": "Bản rút gọn Đặt vấn đề (bác sĩ «Rút gọn đặt vấn đề duyệt A», 14/12/2026) — đọc toàn câu 14/12: tên đề tài đúng nguyên văn; câu nêu rõ đề tài không thiết kế để so sánh trực tiếp — giữ nguyên.",
+   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
+   "thoi_diem": "2026-12-14T07:11:26",
    "loai": "cau"
   },
   "cau:dat-van-de:12": {
@@ -28452,6 +28452,114 @@
    "can_cu": "Đọc cả BẢNG (không chỉ tóm tắt) Dang 2026 (PMC13490074) Table 3: BHYT — Overall evaluation có 3,94 ± 0,73 vs không 3,75 ± 0,83; Recommendation có cao hơn (mean rank 1.400 vs 920); Total score có 3,84 ± 0,48 vs không 3,94 ± 0,50 (p < 0,001, chiều NGƯỢC). Nông thôn: Overall evaluation + Recommendation cao hơn, Total score không khác (p = 0,144). Tái khám: cả ba cao hơn. Câu cũ chỉ chép kết luận tác giả («cao hơn») ⇒ viết lại đủ hai chiều. [21], [26] không đổi.",
    "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu toàn văn PMC; sửa theo hai lưu ý 🟡 của tham-dinh-dau-ra vòng 2 (03/12/2026)",
    "thoi_diem": "2026-12-03T17:24:25",
+   "loai": "cau"
+  },
+  {
+   "ma": "tieu_de:dat-van-de:1",
+   "bam": "f016da0c19bb6025",
+   "ket_qua": "dat",
+   "can_cu": "Bản rút gọn Đặt vấn đề (bác sĩ «Rút gọn đặt vấn đề duyệt A», 14/12/2026) — đọc toàn câu 14/12: đề mục chương đúng khuôn BVQY175.",
+   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
+   "thoi_diem": "2026-12-14T07:11:26",
+   "loai": "tieu_de"
+  },
+  {
+   "ma": "cau:dat-van-de:1",
+   "bam": "ff7e45273f11ec93",
+   "ket_qua": "dat",
+   "can_cu": "Bản rút gọn Đặt vấn đề (bác sĩ «Rút gọn đặt vấn đề duyệt A», 14/12/2026) — đọc toàn câu 14/12: mệnh đề nền, không trích dẫn, không số liệu.",
+   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
+   "thoi_diem": "2026-12-14T07:11:26",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:dat-van-de:2",
+   "bam": "086fcd95d9c933d8",
+   "ket_qua": "dat",
+   "can_cu": "Bản rút gọn Đặt vấn đề (bác sĩ «Rút gọn đặt vấn đề duyệt A», 14/12/2026) — đọc toàn câu 14/12: [2] quyết định Bộ Y tế: phương pháp đo hài lòng 2024–2030, chỉ tiêu 100% cơ sở công lập đo hằng năm; y tế bộ, ngành khác được khuyến khích — mỗi vế mang [2]; vế BVQY175 thuộc Bộ Quốc phòng tách bằng «;» (không gán cho [2]); kiem_so_lieu_toan_van: 0 vế có con số không thấy.",
+   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
+   "thoi_diem": "2026-12-14T07:11:26",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:dat-van-de:3",
+   "bam": "b441b1e3824e1154",
+   "ket_qua": "dat",
+   "can_cu": "Bản rút gọn Đặt vấn đề (bác sĩ «Rút gọn đặt vấn đề duyệt A», 14/12/2026) — đọc toàn câu 14/12: mô tả mô hình khám theo yêu cầu, không trích dẫn số liệu.",
+   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
+   "thoi_diem": "2026-12-14T07:11:26",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:dat-van-de:4",
+   "bam": "f5d7b475c8731782",
+   "ket_qua": "dat",
+   "can_cu": "Bản rút gọn Đặt vấn đề (bác sĩ «Rút gọn đặt vấn đề duyệt A», 14/12/2026) — đọc toàn câu 14/12: giả định của nhóm ghi rõ «chưa được kiểm định trực tiếp», «theo nhận định của nhóm»; [19, 21, 26] chỉ dẫn cho chiều liên quan BHYT chưa nhất quán — giữ như bản đã đọc; trỏ mục 2.6.1.1.",
+   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
+   "thoi_diem": "2026-12-14T07:11:26",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:dat-van-de:5",
+   "bam": "cfec035872037f37",
+   "ket_qua": "dat",
+   "can_cu": "Bản rút gọn Đặt vấn đề (bác sĩ «Rút gọn đặt vấn đề duyệt A», 14/12/2026) — đọc toàn câu 14/12: 50 bàn, 60–100 lượt/bàn/ngày ghi rõ «theo số liệu của chủ nhiệm đề tài», trỏ mục 2.5.1.",
+   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
+   "thoi_diem": "2026-12-14T07:11:26",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:dat-van-de:6",
+   "bam": "8e60c983734a1802",
+   "ket_qua": "dat",
+   "can_cu": "Bản rút gọn Đặt vấn đề (bác sĩ «Rút gọn đặt vấn đề duyệt A», 14/12/2026) — đọc toàn câu 14/12: [26] thời gian chờ điểm thấp nhất ở người bệnh tim mạch ngoại trú; [54] HIV ngoại trú — «tác giả gắn» giữ nguyên mức dè dặt của bản đã đọc.",
+   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
+   "thoi_diem": "2026-12-14T07:11:26",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:dat-van-de:7",
+   "bam": "5d1e82bdc5db2412",
+   "ket_qua": "dat",
+   "can_cu": "Bản rút gọn Đặt vấn đề (bác sĩ «Rút gọn đặt vấn đề duyệt A», 14/12/2026) — đọc toàn câu 14/12: [21] niêm yết giá điểm thấp nhất (một phòng khám Hà Nội); [19] giá dịch vụ điểm cao nhất, giả thuyết của tác giả ghi «chưa kiểm định» — giữ nguyên.",
+   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
+   "thoi_diem": "2026-12-14T07:11:26",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:dat-van-de:8",
+   "bam": "b6a3f68676d3ea12",
+   "ket_qua": "dat",
+   "can_cu": "Bản rút gọn Đặt vấn đề (bác sĩ «Rút gọn đặt vấn đề duyệt A», 14/12/2026) — đọc toàn câu 14/12: [1, 4] khoa khám theo yêu cầu; [9, 10, 11] bệnh viện quân y; [5, 8] Khoa YHCT BVQY175; [6] chỉ về hình thức đăng ký khám tại BV TƯQĐ 108 — giữ nguyên phạm vi từng nguồn.",
+   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
+   "thoi_diem": "2026-12-14T07:11:26",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:dat-van-de:9",
+   "bam": "75bab4917b0776f7",
+   "ket_qua": "dat",
+   "can_cu": "Bản rút gọn Đặt vấn đề (bác sĩ «Rút gọn đặt vấn đề duyệt A», 14/12/2026) — đọc toàn câu 14/12: câu dè dặt «trong phạm vi đã tra (… Bảng 1.1)»; [55] thời gian chờ HIS chưa gắn hài lòng; [41] khảo sát quốc gia 2015 thời gian chờ tự báo + đa mức cấp cơ sở/tỉnh; [7] đo trực tiếp — khớp bản đã đọc.",
+   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
+   "thoi_diem": "2026-12-14T07:11:26",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:dat-van-de:10",
+   "bam": "c2df84d78eba299a",
+   "ket_qua": "dat",
+   "can_cu": "Bản rút gọn Đặt vấn đề (bác sĩ «Rút gọn đặt vấn đề duyệt A», 14/12/2026) — đọc toàn câu 14/12: [2] bộ phiếu Bộ Y tế không có lĩnh vực riêng về chi phí dịch vụ theo yêu cầu — giữ nguyên.",
+   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
+   "thoi_diem": "2026-12-14T07:11:26",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:dat-van-de:11",
+   "bam": "3bdeb2b5e2d92a58",
+   "ket_qua": "dat",
+   "can_cu": "Bản rút gọn Đặt vấn đề (bác sĩ «Rút gọn đặt vấn đề duyệt A», 14/12/2026) — đọc toàn câu 14/12: tên đề tài đúng nguyên văn; câu nêu rõ đề tài không thiết kế để so sánh trực tiếp — giữ nguyên.",
+   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
+   "thoi_diem": "2026-12-14T07:11:26",
    "loai": "cau"
   }
  ]

@@ -199,7 +199,7 @@ Phòng Khoa học Quân sự (ký và ghi rõ họ tên): ………
 
 # ĐẶT VẤN ĐỀ
 
-Sự hài lòng của người bệnh là một chỉ số cốt lõi đánh giá chất lượng khám chữa bệnh. Bộ Y tế đã ban hành phương pháp đo lường thống nhất sự hài lòng với dịch vụ y tế công giai đoạn 2024–2030, chỉ tiêu 100% cơ sở công lập đo hằng năm [2]; y tế các bộ, ngành khác được khuyến khích triển khai [2] — Bệnh viện Quân y 175 (Bộ Quốc phòng) thuộc nhóm này.
+Sự hài lòng của người bệnh là một chỉ số cốt lõi đánh giá chất lượng khám chữa bệnh. Bộ Y tế đã ban hành phương pháp đo lường thống nhất sự hài lòng với dịch vụ y tế công giai đoạn 2024–2030, chỉ tiêu 100% cơ sở công lập đo hằng năm [2]; y tế các bộ, ngành khác được khuyến khích triển khai [2]; Bệnh viện Quân y 175 (Bộ Quốc phòng) thuộc nhóm này.
 
 Khám chữa bệnh theo yêu cầu là mô hình đặc thù trong bệnh viện công: người bệnh tự chi trả phần chênh lệch để được chọn bác sĩ, rút ngắn thời gian chờ và hưởng điều kiện phục vụ tốt hơn. Nhóm nghiên cứu giả định kỳ vọng của nhóm người bệnh này cao hơn; giả định chưa được kiểm định trực tiếp (theo nhận định của nhóm, bằng chứng gián tiếp gần nhất là mức hài lòng theo tình trạng BHYT, nhưng chiều liên quan chưa nhất quán [19, 21, 26]) và được xem xét qua các câu hỏi về kỳ vọng trong phiếu khảo sát (mục 2.6.1.1). Khoa C1a vận hành theo mô hình này với 50 bàn khám, mỗi bàn khoảng 60–100 lượt người bệnh mỗi ngày theo số liệu của chủ nhiệm đề tài (mục 2.5.1).
 
