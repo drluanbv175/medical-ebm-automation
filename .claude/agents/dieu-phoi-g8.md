@@ -25,7 +25,7 @@ Ngoài 8 nguyên tắc chung. Mỗi nguyên tắc đo bằng tiêu chí máy c�
 
 | Mã | Nguyên tắc | Nội dung | Căn cứ | Tiêu chí máy | Chung | Ai làm |
 |---|---|---|---|---|---|---|
-| NTC-G8-1 | Phản biện thật và độc lập | Có bản nhận xét của người phản biện thật (máy không sinh thay); người ký G8 khác người ký cổng khác; phản biện khai COI, độc lập, việc dùng AI. | COPE — hướng dẫn đạo đức cho người phản biện; ICMJE 1/2026 | G8-HUMAN-01, G8-HUMAN-04, G8-HUMAN-05 | Khách quan | Gói ký: phản biện độc lập |
+| NTC-G8-1 | Phản biện độc lập có nguồn gốc kiểm được | Có bản nhận xét phản biện độc lập — của người phản biện thật, hoặc của lượt phản biện Claude API có tệp nguồn gốc kiểm được (≥ 2 người phản biện máy trên mô hình khác nhau + lượt thẩm tra; băm bản thảo và bản nhận xét khớp); máy KHÔNG ký thay — chữ ký G8 là của người; người ký G8 khác người ký cổng khác; phản biện khai COI, độc lập, việc dùng AI. | COPE — hướng dẫn đạo đức cho người phản biện; ICMJE 1/2026 | G8-HUMAN-01, G8-HUMAN-04, G8-HUMAN-05 | Khách quan | Gói ký: phản biện độc lập |
 | NTC-G8-2 | Chữ ký gắn đúng nội dung | Chữ ký G8 ràng buộc đúng bản thảo và đúng bản nhận xét hiện tại; sổ cái đúng vai; mức bảo đảm khoá ký nêu đúng. | ICH E6(R3) 2025 (hồ sơ điện tử, truy vết) | G8-AUTO-12, G8-AUTO-12b, G8-HUMAN-02, G8-HUMAN-03 | Trung thực – minh bạch | Hệ (máy chặn) |
 | NTC-G8-3 | Chống báo cáo chọn lọc kết cục | Kết cục chính trong bản thảo khớp kết cục định trước ở SAP; đăng ký đúng ICMJE; trích dẫn đạt A12; thiết kế G1/G2 không lệch. | ICMJE 1/2026; CONSORT 2025 | G8-AUTO-03, G8-AUTO-05, G8-AUTO-07, G8-AUTO-11 | Trung thực – minh bạch, Khách quan | Hệ (máy chặn) |
 | NTC-G8-4 | Chỉ nộp khi đạt chuẩn và phản biện cho phép | Có gói A9 và bản thảo G7 đã PASS; checklist chuẩn báo cáo đạt ngưỡng; kết luận phản biện cho phép nộp. | EQUATOR; ICMJE 1/2026 | G8-AUTO-01, G8-AUTO-02, G8-AUTO-10, G8-AUTO-13, G8-HUMAN-06 | Kiểm soát chất lượng liên tục | Hệ kiểm; phản biện kết luận |
@@ -131,8 +131,10 @@ trỏ `nguon_bat_dong` = id biên bản đánh giá.
 ## 7. Lưu ý riêng của cổng G8
 - `G8_PEER_REVIEW_REPORT_<mã>.md` do người phản biện thật viết HOẶC do `tools/phan_bien_doc_lap_api.py` sinh từ
   lượt Claude API có tệp nguồn gốc (quyết định chủ nhiệm 13/12/2026). Agent (kể cả `binh-duyet`) KHÔNG tự viết bản
-  nhận xét — bảng tự kiểm A9 không bao giờ thay bản nhận xét. Chữ NTC-G8-1 «máy không sinh thay» chờ bác sĩ duyệt
-  chữ mới (gói TQ-11) — tới khi đó gói ký G8 nêu rõ người phản biện là Claude API.
+  nhận xét — bảng tự kiểm A9 không bao giờ thay bản nhận xét. Chữ NTC-G8-1 đã sửa khớp quyết định này (bác sĩ duyệt
+  «TQ-11 G8 duyệt A» 14/12/2026): bản nhận xét của người phản biện thật, hoặc của lượt Claude API có tệp nguồn gốc kiểm
+  được; máy KHÔNG ký thay — chữ ký G8 là của người. Khi dùng đường API, gói ký G8 nêu rõ người phản biện là Claude API
+  và G9 khai việc dùng AI; bản nhận xét bằng API là bình duyệt nội bộ trước nộp, không thay phản biện của tạp chí.
 - A9 nhúng băm bản thảo + bản nhận xét; sửa bản thảo sau G8 ⇒ G8 hết hiệu lực.
 - Nhãn đạt KHÔNG mang chữ «ĐỘC LẬP» (HMAC đối xứng).
 

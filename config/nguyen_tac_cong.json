@@ -818,8 +818,8 @@
   "G8": [
    {
     "ma": "NTC-G8-1",
-    "ten": "Phản biện thật và độc lập",
-    "noi_dung": "Có bản nhận xét của người phản biện thật (máy không sinh thay); người ký G8 khác người ký cổng khác; phản biện khai COI, độc lập, việc dùng AI.",
+    "ten": "Phản biện độc lập có nguồn gốc kiểm được",
+    "noi_dung": "Có bản nhận xét phản biện độc lập — của người phản biện thật, hoặc của lượt phản biện Claude API có tệp nguồn gốc kiểm được (≥ 2 người phản biện máy trên mô hình khác nhau + lượt thẩm tra; băm bản thảo và bản nhận xét khớp); máy KHÔNG ký thay — chữ ký G8 là của người; người ký G8 khác người ký cổng khác; phản biện khai COI, độc lập, việc dùng AI.",
     "can_cu": "COPE — hướng dẫn đạo đức cho người phản biện; ICMJE 1/2026",
     "tieu_chi": [
      "G8-HUMAN-01",
@@ -1174,6 +1174,13 @@
    "hinh_thuc": "lời gõ trong chat",
    "pham_vi": "gói quyết định NTD-00 của báo cáo khoá cổng G5 (audit/KHOA-CONG-G5_20261208.md, repo gốc), phương án A: THÊM nguyên tắc riêng NTC-G5-8 «Hệ thống thu thập dữ liệu được thẩm định trước khi dùng» — nội dung chép từ mục (ii) của gói đã trình, căn cứ ICH E6(R3) 2025 Phụ lục 1 §4.3.4 (nguyên văn đã đối chiếu trên PDF EMA) — kèm tiêu chí máy G5-AUTO-16 (system_validation trong hồ sơ vận hành G5-OPS-2026.3; thẩm định sau ngày nạp ⇒ chặn); quy tắc chấm G5-2026.3; 61 → 62 nguyên tắc riêng, các nguyên tắc khác giữ nguyên văn",
    "loi_bac_si": "duyệt A"
+  },
+  {
+   "ngay": "2026-12-14",
+   "nguoi": "bac_si",
+   "hinh_thuc": "trả lời trong chat sau khi đọc gói GOI-QUYET-DINH-NTC-G8-1-PHAN-BIEN-API_20261213.md (TQ-11)",
+   "pham_vi": "chữ nguyên tắc riêng NTC-G8-1 (ten + noi_dung) — phương án A, nguyên văn bảng §3 của gói: NTC-G8-1 ten + noi_dung (bản nhận xét phản biện độc lập của người hoặc của lượt phản biện Claude API có tệp nguồn gốc kiểm được; máy KHÔNG ký thay), khung_cong.G8.toi_cao, khung_cong.G8.huong_hoan_thien[0]. Giữ nguyên mã, căn cứ, tiêu chí, ánh xạ và mọi nguyên tắc khác.",
+   "loi_bac_si": "TQ-11 G8 duyệt A"
   }
  ],
  "khung_cong": {
@@ -1288,7 +1295,7 @@
    ]
   },
   "G8": {
-   "toi_cao": "Chỉ nộp bài sau phản biện độc lập thật, khi bài đạt chuẩn và không còn báo cáo chọn lọc kết cục.",
+   "toi_cao": "Chỉ nộp bài sau phản biện độc lập có nguồn gốc kiểm được, khi bài đạt chuẩn và không còn báo cáo chọn lọc kết cục.",
    "van_hanh": [
     "NTC-G8-1",
     "NTC-G8-2",
@@ -1297,7 +1304,7 @@
     "NTC-G8-5"
    ],
    "huong_hoan_thien": [
-    "Giữ đối chiếu băm A9 ↔ bản nhận xét phản biện thật; cập nhật khi COPE đổi hướng dẫn phản biện."
+    "Giữ đối chiếu băm A9 ↔ bản nhận xét phản biện (người, hoặc lượt Claude API có tệp nguồn gốc); cập nhật khi COPE/ICMJE đổi hướng dẫn phản biện hoặc dùng AI."
    ]
   },
   "G9": {
@@ -1435,6 +1442,13 @@
    "hinh_thuc": "trả lời trong chat sau khi đọc gói GOI-QUYET-DINH-HOAN-THIEN-CONG-DOC-LAP_20261213.md (TQ-11)",
    "pham_vi": "khung_cong G0–G10: thay huong_hoan_thien bằng chữ đề xuất của gói (việc đã làm xong theo đo 13/12 rút khỏi danh sách; NTC-G5-6 ghi đã duyệt 12/12). Không đổi nguyên tắc tối cao, nguyên tắc vận hành, nguyên tắc riêng hay ánh xạ.",
    "loi_bac_si": "TQ-11 duyệt (a)"
+  },
+  {
+   "ngay": "2026-12-14",
+   "nguoi": "bac_si",
+   "hinh_thuc": "trả lời trong chat sau khi đọc gói GOI-QUYET-DINH-NTC-G8-1-PHAN-BIEN-API_20261213.md (TQ-11)",
+   "pham_vi": "khung_cong.G8 (toi_cao + huong_hoan_thien[0]) — phương án A, nguyên văn bảng §3 của gói: NTC-G8-1 ten + noi_dung (bản nhận xét phản biện độc lập của người hoặc của lượt phản biện Claude API có tệp nguồn gốc kiểm được; máy KHÔNG ký thay), khung_cong.G8.toi_cao, khung_cong.G8.huong_hoan_thien[0]. Giữ nguyên mã, căn cứ, tiêu chí, ánh xạ và mọi nguyên tắc khác.",
+   "loi_bac_si": "TQ-11 G8 duyệt A"
   }
  ]
 }

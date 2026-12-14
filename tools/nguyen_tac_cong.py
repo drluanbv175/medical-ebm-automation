@@ -85,7 +85,11 @@ SCHEMA = "nguyen_tac_cong/v1"
 # 13/12/2026: bác sĩ duyệt «TQ-11 duyệt (a)» (gói GOI-QUYET-DINH-HOAN-THIEN-CONG-DOC-LAP_20261213) — thay
 # khung_cong.Gx.huong_hoan_thien G0–G10 bằng chữ đề xuất của gói (việc đã xong theo đo 13/12 rút khỏi danh sách); bản
 # ghi thứ hai của «duyet_khung». Không đổi nguyên tắc tối cao, vận hành, riêng hay ánh xạ.
-BAM_DA_DUYET = "0ba92dd14ab880b5c41b5704fd5c5e08545d476dd213f18504df3983009ac148"
+# 14/12/2026: bác sĩ duyệt «TQ-11 G8 duyệt A» (gói GOI-QUYET-DINH-NTC-G8-1-PHAN-BIEN-API_20261213) — sửa chữ NTC-G8-1
+# (ten + noi_dung: bản nhận xét của người phản biện thật HOẶC của lượt phản biện Claude API có tệp nguồn gốc kiểm được;
+# máy KHÔNG ký thay), khung_cong.G8.toi_cao và khung_cong.G8.huong_hoan_thien[0] theo nguyên văn bảng §3 của gói; bản
+# ghi thứ mười ba của «duyet_anh_xa» và thứ ba của «duyet_khung». Không đổi mã, căn cứ, tiêu chí hay ánh xạ.
+BAM_DA_DUYET = "855b5fa6b4c728adcff03e11336e680870e48129fa09a096d46088a04abde1fc"
 MA_XN = "NTC-XN"
 TRANG_THAI_KHOA_CAPA = ("nghiem_trong", "chinh")
 
