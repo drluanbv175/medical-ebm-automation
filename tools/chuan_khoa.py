@@ -23,8 +23,12 @@ CHUẨN KHOÁ của khâu GN = NĂM TRỤC (bốn trục đo + kiểm cuối nă
               khoá thuộc về khâu sau, không chặn khâu trước.
   trich_dan — mọi định danh (PMID/DOI) trong văn bản luận cứ của GN (`so_khoa.van_ban_luan_cu`): đã bị loại khỏi danh
               mục · đã rút/có thông báo quan ngại · không lấy được toàn văn mà không được bác sĩ giữ ⇒ CHUA_DAT; chưa có
-              kết luận rút bài / kết luận quá hạn / chưa có biên nhận toàn văn / còn làn chưa thử ⇒ CHUA_DO. Đưa luật
-              toàn văn (bác sĩ 18/11) và kiểm rút bài về ĐÚNG khâu dùng nguồn, không chờ G10.
+              kết luận rút bài / chưa có biên nhận toàn văn / còn làn chưa thử ⇒ CHUA_DO. Đưa luật toàn văn (bác sĩ
+              18/11) và kiểm rút bài về ĐÚNG khâu dùng nguồn, không chờ G10. Kết luận rút bài QUÁ HẠN: trong thời gian
+              thực hiện đề tài chỉ là ghi chú (không chặn khâu); khi khoá đề tài (`khoa_de_tai.py` kiểm lại MỌI khâu)
+              ⇒ CHUA_DO — bác sĩ 14/12/2026, `han_bien_nhan_de_tai`.
+              Sổ phân xử kiểm máy (Claude API) còn mục «máy đúng — chưa sửa» thuộc khâu ⇒ CHUA_DAT; sổ hỏng ⇒
+              CHUA_DO (14/12/2026, CAPA-20261214-02 — `duyet_kiem_may_api.muc_chua_sua`).
   nam_truc  — KIỂM CUỐI NĂM TRỤC (10/12/2026; bác sĩ: «Một cổng ,một hệ thống nghiên cứu y khoa và một nghiên cứu y khoa
               được khoá sau khi vượt qua kiểm tra cuối cùng về tính khoa học, đạo đức, chất lượng, truy vết và khả năng
               tái lập.»): gom phép đo ĐÃ CÓ của khâu vào khoa học · đạo đức · chất lượng · truy vết · tái lập — nguyên
@@ -271,6 +275,7 @@ def truc_trich_dan(out_dir: Path, study: str, gate: str, meta: Optional[Dict[str
         tltk = []
     do: List[str] = []
     chua_do: List[str] = []
+    ghi: List[str] = []
     for k in dd:
         ma = k.split(":", 1)[1]
         # Cùng MỘT nguồn có thể mang cả PMID lẫn DOI: khâu dẫn bằng DOI, sổ rút bài ghi theo PMID (C1a G3 dẫn
@@ -288,6 +293,8 @@ def truc_trich_dan(out_dir: Path, study: str, gate: str, meta: Optional[Dict[str
             continue
         if rut in ("chua", "cu"):
             chua_do.append(f"{ma}: rút bài — {mo_rut}")
+        elif rut == "ok_cu":  # 14/12/2026: quá hạn nhưng chưa khoá đề tài ⇒ không chặn khâu, vẫn ghi ra
+            ghi.append(f"{ma}: rút bài — {mo_rut}")
         muc = muc or (TV._tim_muc(khoa, bn) if bn else None)
         kl = TV.ket_luan_muc(muc) if muc else "khong_do"
         if kl == "co":
@@ -308,7 +315,7 @@ def truc_trich_dan(out_dir: Path, study: str, gate: str, meta: Optional[Dict[str
                    else f"đo: {TV.LENH_LAN['truy_cap_mo'].format(study=study, ma=ma)}" if kl == "khong_do" else "")
             chua_do.append(f"{ma}: toàn văn «{TV.TEN_KET_LUAN.get(kl, kl)}»"
                            + (f"; giữ: {giu_kq}" if giu_kq else "") + (f" — {lan}" if lan else ""))
-    return _truc(do, chua_do, [f"{len(dd)} định danh trong văn bản luận cứ {gate}"])
+    return _truc(do, chua_do, [f"{len(dd)} định danh trong văn bản luận cứ {gate}"] + ghi)
 
 
 def trich_dan_moi_khau(out_dir: Path, study: str, meta: Optional[Dict[str, Any]] = None,
@@ -575,9 +582,27 @@ def _thong_so_that(study: str, out_dir: Path) -> List[Dict[str, Any]]:
     return list(NQ.doi_chieu(out_dir, study).get("thong_so") or [])
 
 
+def _kiem_may_that(study: str, gate: str, out_dir: Path) -> Tuple[List[str], List[str]]:
+    import duyet_kiem_may_api as KM  # noqa: PLC0415
+
+    return KM.muc_chua_sua(study, gate, Path(out_dir).resolve().parent.parent)
+
+
+def gop_kiem_may(td: TrucKq, chan: Sequence[str] = (), ghi: Sequence[str] = (),
+                 loi: Optional[str] = None) -> TrucKq:
+    """Gộp sổ phân xử kiểm máy vào trục trích dẫn (14/12/2026, CAPA-20261214-02 — xem
+    `duyet_kiem_may_api.muc_chua_sua`): mục «máy đúng — chưa sửa» của khâu ⇒ 🔴; sổ đọc không được ⇒ ⚪; mục «máy
+    bỏ sót lỗi — chưa sửa» chỉ ghi chú. Không có gì để gộp ⇒ trả nguyên trục."""
+    if not chan and not ghi and not loi:
+        return td
+    return _truc(list(td["do"]) + [f"kiểm máy: {x}" for x in chan],
+                 list(td["chua_do"]) + ([f"kiểm máy: không đo được — {loi}"] if loi else []),
+                 list(td.get("ghi_chu") or []) + [f"kiểm máy: {x}" for x in ghi])
+
+
 def nguon_that() -> Nguon:
     return {"ba_truc": _ba_truc_that, "ma_tran": _ma_tran_that, "thong_so": _thong_so_that,
-            "trich_dan": truc_trich_dan}
+            "trich_dan": truc_trich_dan, "kiem_may": _kiem_may_that}
 
 
 class BoDem:
@@ -622,6 +647,11 @@ def danh_gia(study: str, gate: str, out_dir: Path, *, capa_mo: Optional[str] = N
         truc["trich_dan"] = bd.nguon["trich_dan"](out_dir, study, gate, meta)
     except Exception as exc:  # noqa: BLE001
         truc["trich_dan"] = _khong_do(f"trích dẫn {gate}: {type(exc).__name__}: {str(exc)[:160]}")
+    try:
+        chan_km, ghi_km = bd.nguon["kiem_may"](study, gate, out_dir)
+        truc["trich_dan"] = gop_kiem_may(truc["trich_dan"], chan_km, ghi_km)
+    except Exception as exc:  # noqa: BLE001 — sổ phân xử hỏng = ⚪, không bao giờ «đạt»
+        truc["trich_dan"] = gop_kiem_may(truc["trich_dan"], loi=f"{type(exc).__name__}: {str(exc)[:160]}")
     try:
         truc["nam_truc"] = truc_nam_truc(gate, tk, mt_nam, truc, truoc_ky=truoc_ky)
     except Exception as exc:  # noqa: BLE001 — kiểm cuối hỏng = ⚪, không bao giờ «đạt»

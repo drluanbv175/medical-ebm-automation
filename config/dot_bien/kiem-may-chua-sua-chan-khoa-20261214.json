@@ -1,0 +1,117 @@
+{
+ "ghi_chu": "14/12/2026 — CAPA-20261214-02: sổ phân xử kiểm máy (Claude API) còn mục «máy đúng — chưa sửa» thuộc khâu ⇒ chuẩn khoá CHUA_DAT; sổ hỏng ⇒ CHUA_DO. Lỗi thật: G0 C1a v4/BTM v3 khoá trước lượt kiểm tổng quan G0 20:22, phân xử thấy 5 nhãn mức liên quan sai mà khâu vẫn DAT.",
+ "dot_bien": [
+  {
+   "ma": "KM-MAY-DUNG-CHAN",
+   "chot": "[kiểm máy chưa sửa 14/12] mục «máy đúng — chưa sửa» phải chặn",
+   "tep": "tools/duyet_kiem_may_api.py",
+   "cu": "        if v.get(\"ket_luan\") == \"may_dung\":\n            chan.append(",
+   "moi": "        if False:\n            chan.append(",
+   "test": "tests/test_kiem_may_chua_sua_chan_khoa_20261214.py"
+  },
+  {
+   "ma": "KM-DUNG-KHAU",
+   "chot": "[kiểm máy chưa sửa 14/12] mục kiểm máy chỉ chặn ĐÚNG khâu của loại báo cáo",
+   "tep": "tools/duyet_kiem_may_api.py",
+   "cu": "if CONG_CUA_LOAI.get(loai) != gate or v.get(\"hanh_dong\") != \"chua_sua\":",
+   "moi": "if v.get(\"hanh_dong\") != \"chua_sua\":",
+   "test": "tests/test_kiem_may_chua_sua_chan_khoa_20261214.py"
+  },
+  {
+   "ma": "KM-DA-SUA-HET-CHAN",
+   "chot": "[kiểm máy chưa sửa 14/12] «da_sua» thì hết chặn",
+   "tep": "tools/duyet_kiem_may_api.py",
+   "cu": "if CONG_CUA_LOAI.get(loai) != gate or v.get(\"hanh_dong\") != \"chua_sua\":",
+   "moi": "if CONG_CUA_LOAI.get(loai) != gate or v.get(\"hanh_dong\") == \"khong_can_sua\":",
+   "test": "tests/test_kiem_may_chua_sua_chan_khoa_20261214.py"
+  },
+  {
+   "ma": "KM-SO-HONG-KHONG-XANH",
+   "chot": "[kiểm máy chưa sửa 14/12] sổ phân xử hỏng ⇒ không đo được, không bao giờ «không có gì»",
+   "tep": "tools/duyet_kiem_may_api.py",
+   "cu": "        raise ValueError(f\"sổ phân xử kiểm máy {p.name} hỏng hoặc sai lược đồ\")",
+   "moi": "        return [], []",
+   "test": "tests/test_kiem_may_chua_sua_chan_khoa_20261214.py"
+  },
+  {
+   "ma": "KM-CK-GOP-CHAN",
+   "chot": "[kiểm máy chưa sửa 14/12] chuẩn khoá: mục chặn của kiểm máy vào «do» của trục trích dẫn",
+   "tep": "tools/chuan_khoa.py",
+   "cu": "return _truc(list(td[\"do\"]) + [f\"kiểm máy: {x}\" for x in chan],",
+   "moi": "return _truc(list(td[\"do\"]),",
+   "test": "tests/test_kiem_may_chua_sua_chan_khoa_20261214.py"
+  },
+  {
+   "ma": "KM-CK-DANH-GIA-NOI",
+   "chot": "[kiểm máy chưa sửa 14/12] chuẩn khoá: danh_gia phải gộp sổ phân xử",
+   "tep": "tools/chuan_khoa.py",
+   "cu": "        truc[\"trich_dan\"] = gop_kiem_may(truc[\"trich_dan\"], chan_km, ghi_km)",
+   "moi": "        truc[\"trich_dan\"] = gop_kiem_may(truc[\"trich_dan\"], [], ghi_km)",
+   "test": "tests/test_kiem_may_chua_sua_chan_khoa_20261214.py"
+  },
+  {
+   "ma": "KM-CK-LOI-KHONG-XANH",
+   "chot": "[kiểm máy chưa sửa 14/12] chuẩn khoá: sổ phân xử hỏng ⇒ ⚪",
+   "tep": "tools/chuan_khoa.py",
+   "cu": "        truc[\"trich_dan\"] = gop_kiem_may(truc[\"trich_dan\"], loi=f\"{type(exc).__name__}: {str(exc)[:160]}\")",
+   "moi": "        pass",
+   "test": "tests/test_kiem_may_chua_sua_chan_khoa_20261214.py"
+  },
+  {
+   "ma": "KM-CK-DUONG-THAT",
+   "chot": "[kiểm máy chưa sửa 14/12] chuẩn khoá: đường thật đọc sổ của exports/<mã>",
+   "tep": "tools/chuan_khoa.py",
+   "cu": "    return KM.muc_chua_sua(study, gate, Path(out_dir).resolve().parent.parent)",
+   "moi": "    return KM.muc_chua_sua(study, gate, Path(out_dir).resolve().parent)",
+   "test": "tests/test_kiem_may_chua_sua_chan_khoa_20261214.py"
+  },
+  {
+   "ma": "KM-CK-NGUON-THAT",
+   "chot": "[kiểm máy chưa sửa 14/12] chuẩn khoá: nguồn thật có «kiem_may»",
+   "tep": "tools/chuan_khoa.py",
+   "cu": "\"trich_dan\": truc_trich_dan, \"kiem_may\": _kiem_may_that}",
+   "moi": "\"trich_dan\": truc_trich_dan, \"kiem_may\": lambda *a: ([], [])}",
+   "test": "tests/test_kiem_may_chua_sua_chan_khoa_20261214.py"
+  },
+  {
+   "ma": "KM-MUC-HONG",
+   "chot": "[kiểm máy chưa sửa 14/12] mục sổ phân xử hỏng ⇒ không đo được, không lặng lẽ bỏ qua",
+   "tep": "tools/duyet_kiem_may_api.py",
+   "cu": "            raise ValueError(f\"sổ phân xử kiểm máy {p.name}: mục «{khoa}» hỏng\")",
+   "moi": "            continue",
+   "test": "tests/test_kiem_may_chua_sua_chan_khoa_20261214.py"
+  },
+  {
+   "ma": "KM-BAO-CAO-HONG",
+   "chot": "[kiểm máy chưa sửa 14/12] báo cáo kiểm máy hỏng ⇒ không xác định được mục hiện hành ⇒ không đo được",
+   "tep": "tools/duyet_kiem_may_api.py",
+   "cu": "        if bc is not None and bc.get(\"hong\"):\n            raise ValueError(",
+   "moi": "        if False:\n            raise ValueError(",
+   "test": "tests/test_kiem_may_chua_sua_chan_khoa_20261214.py"
+  },
+  {
+   "ma": "KM-BAO-CAO-VANG-VAN-CHAN",
+   "chot": "[kiểm máy chưa sửa 14/12] báo cáo vắng ⇒ mục «máy đúng — chưa sửa» vẫn chặn (xoá báo cáo không làm chốt xanh)",
+   "tep": "tools/duyet_kiem_may_api.py",
+   "cu": "        if bc is not None and khoa not in con_hieu_luc:",
+   "moi": "        if khoa not in con_hieu_luc:",
+   "test": "tests/test_kiem_may_chua_sua_chan_khoa_20261214.py"
+  },
+  {
+   "ma": "KM-LUOT-CU-GHI-CHU",
+   "chot": "[kiểm máy chưa sửa 14/12] mục của lượt kiểm trước chỉ ghi chú — không chặn vĩnh viễn khi không còn ghi lại được",
+   "tep": "tools/duyet_kiem_may_api.py",
+   "cu": "        if bc is not None and khoa not in con_hieu_luc:",
+   "moi": "        if False:",
+   "test": "tests/test_kiem_may_chua_sua_chan_khoa_20261214.py"
+  },
+  {
+   "ma": "KM-HIEU-LUC-THEO-LUOT",
+   "chot": "[kiểm máy chưa sửa 14/12] mục hiện hành = mục còn hiệu lực với đúng lượt báo cáo (doc_phan_xu)",
+   "tep": "tools/duyet_kiem_may_api.py",
+   "cu": "    con_hieu_luc = doc_phan_xu(study, bcs, goc)",
+   "moi": "    con_hieu_luc = d[\"muc\"]",
+   "test": "tests/test_kiem_may_chua_sua_chan_khoa_20261214.py"
+  }
+ ]
+}

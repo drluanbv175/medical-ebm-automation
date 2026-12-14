@@ -74,6 +74,7 @@ if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
 
 import danh_muc_trich_dan as DMT  # noqa: E402
+import han_bien_nhan_de_tai as HB  # noqa: E402
 
 TEP_BIEN_NHAN = "TOAN_VAN_TLTK_{study}.json"
 SCHEMA = "de_tai/toan_van_tltk/v1"
@@ -110,7 +111,8 @@ _DONG_TLTK = re.compile(r"^\s*(?:\[(\d{1,3})\]|(\d{1,3})\.)\s+(.+)$")
 TEP_GIU = "GIU_TRICH_DAN_CHUAN_{study}.json"
 SCHEMA_GIU = "de_tai/giu_trich_dan_chuan/v1"
 #: Hạn của kết luận rút bài (CLAUDE.md §6.4: 30 ngày cho trạng thái rút bài).
-HAN_RUT_BAI_NGAY = 30
+HAN_RUT_BAI_NGAY = 30  # áp ở mọi cổng tới 14/12/2026; nay chỉ chặn khi khoá đề tài (`han_bien_nhan_de_tai`)
+RUT_DAT = ("ok", "ok_cu")
 LOAI_NGUON_CHUAN = {
     "bai_tap_chi": "bài tạp chí có bình duyệt",
     "sach_hoc_thuat": "sách chuyên khảo của nhà xuất bản học thuật",
@@ -363,7 +365,11 @@ def so_xac_minh(out_dir: Path, study: str) -> Dict[str, Any]:
 
 
 def _kiem_rut(khoa: Sequence[str], so: Mapping[str, Any]) -> Tuple[str, str]:
-    """(ok|rut|cu|chua, mô tả) — kết luận rút bài của MỘT TLTK theo mọi định danh của nó."""
+    """(ok|ok_cu|rut|cu|chua, mô tả) — kết luận rút bài của MỘT TLTK theo mọi định danh của nó.
+
+    «ok_cu» (14/12/2026, `han_bien_nhan_de_tai`): kết luận «không rút» quá `HAN_RUT_BAI_NGAY` ngày trong thời gian thực
+    hiện đề tài — đạt (không chặn cổng) kèm ghi chú; khi khoá đề tài thì là «cu» như trước. Dùng `RUT_DAT` để hỏi «đạt
+    tiêu chí rút bài chưa»."""
     kq = [so["rut"][k] for k in khoa if k in so["rut"]]
     if not kq:
         return "chua", "chưa có kết luận rút bài (chạy tools/kiem_rut_bai_trich_dan.py --study <mã> --ghi)"
@@ -374,9 +380,12 @@ def _kiem_rut(khoa: Sequence[str], so: Mapping[str, Any]) -> Tuple[str, str]:
     if not tot:
         return "chua", f"nguồn kiểm rút bài không kết luận được ({', '.join(sorted({x[0] for x in kq}))})"
     moi = min(tot, key=lambda x: x[2] if x[2] is not None and x[2] >= 0 else 10 ** 6)
-    if moi[2] is None or moi[2] < 0 or moi[2] > HAN_RUT_BAI_NGAY:
+    if HB.chan_vi_tuoi(moi[2], HAN_RUT_BAI_NGAY):
         return "cu", (f"kết luận rút bài «{moi[0]}» ({moi[1]}) đã {moi[2]} ngày, quá hạn {HAN_RUT_BAI_NGAY} ngày — "
                       "kiểm lại bằng tools/kiem_rut_bai_trich_dan.py --study <mã> --ghi")
+    if moi[2] > HAN_RUT_BAI_NGAY:  # 14/12/2026: quá hạn mà chưa tới lượt khoá đề tài ⇒ không chặn, vẫn nói ra
+        return "ok_cu", HB.ghi_chu_qua_han(f"không rút («{moi[0]}», {moi[1]}) nhưng kết luận đã {moi[2]} ngày, quá hạn "
+                                           f"{HAN_RUT_BAI_NGAY} ngày")
     return "ok", f"không rút («{moi[0]}», {moi[1]}, {moi[2]} ngày trước)"
 
 
@@ -456,7 +465,7 @@ def tieu_chuan_trich_dan(khoa: Sequence[str], van: str, so: Mapping[str, Any], *
         tc["rut_bai"] = (loai is not None, "không áp dụng (văn bản quy phạm / tài liệu tổ chức)" if loai else "—")
     if "rut_bai" not in tc:
         rut, mo = _kiem_rut([str(k).lower() for k in khoa], so)
-        tc["rut_bai"] = (rut == "ok", mo)
+        tc["rut_bai"] = (rut in RUT_DAT, mo)
     return {"dat": all(v[0] for v in tc.values()), "loai_nguon": loai, "rut": rut,
             "tieu_chi": {k: {"dat": v[0], "mo_ta": v[1]} for k, v in tc.items()}}
 
@@ -668,7 +677,8 @@ def ap_dung_giu(out_dir: Path, study: str, loi_bac_si: str, tra_doi: Optional[An
          "tieu_chi": {"dinh_danh": ("PMID phân giải (A12) khớp DOI/tiêu đề · DOI có bản ghi Crossref khớp tiêu đề "
                                     "+ năm · văn bản không định danh nhận diện được cơ quan ban hành + số hiệu hoặc tổ "
                                     "chức y tế quốc tế là nhà xuất bản"),
-                      "rut_bai": f"đã kiểm, không rút, trong {HAN_RUT_BAI_NGAY} ngày",
+                      "rut_bai": (f"đã kiểm, không rút (hạn {HAN_RUT_BAI_NGAY} ngày áp khi khoá đề tài — "
+                                  "han_bien_nhan_de_tai)"),
                       "loai_nguon": " · ".join(LOAI_NGUON_CHUAN.values())},
          "muc": dx["giu"]}
     p.write_text(json.dumps(d, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")

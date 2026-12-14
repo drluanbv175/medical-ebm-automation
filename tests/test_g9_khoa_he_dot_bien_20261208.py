@@ -13,6 +13,7 @@ Cần bác sĩ kiểm chứng.
 
 from __future__ import annotations
 
+import contextlib
 import json
 import sys
 from datetime import datetime, timedelta, timezone
@@ -28,6 +29,7 @@ if str(TOOLS_DIR) not in sys.path:
 
 import bien_the_thiet_ke as BT  # noqa: E402
 import g9_quality_gate as G9Q  # noqa: E402
+import han_bien_nhan_de_tai as HB  # noqa: E402
 import run_g10_assemble as G10  # noqa: E402
 
 from tests.test_g9_quality_gate import _patch_upstream, _prepare_study, _write_json  # noqa: E402
@@ -397,10 +399,15 @@ CA = [
 ]
 
 
+# Ca chỉ có nghĩa khi KHOÁ ĐỀ TÀI (bác sĩ 14/12/2026 — hạn biên nhận rút bài chỉ áp lúc đó; `han_bien_nhan_de_tai`).
+CA_KHOA_DE_TAI = {"M04-rut-bai-het-han"}
+
+
 @pytest.mark.parametrize("ma,sua,tieu_chi,muc", CA, ids=[c[0] for c in CA])
 def test_moi_dong_quyet_dinh_co_ca_bat(tmp_path, monkeypatch, ma, sua, tieu_chi, muc):
     # write=True: trước chữ ký, bộ chấm được ghi manifest ⇒ G9-AUTO-07 PASS, trạng thái chung chỉ do ca quyết định
-    _, bc = _cham(tmp_path, monkeypatch, sua, write=True)
+    with HB.giai_doan_khoa_de_tai() if ma in CA_KHOA_DE_TAI else contextlib.nullcontext():
+        _, bc = _cham(tmp_path, monkeypatch, sua, write=True)
     dong = _dong(bc, tieu_chi)
     assert dong["status"] == muc, (ma, dong)
     mong = {"PASS": G9Q.STATUS_READY, "REVIEW": G9Q.STATUS_DRAFT, "BLOCK": G9Q.STATUS_BLOCKED}[muc]
@@ -461,12 +468,22 @@ def test_rut_bai_het_han_sau_khi_ky_chi_canh_bao(tmp_path, monkeypatch):
     assert bc["status"] == G9Q.STATUS_LOCKED
     p = k.tep("A12_RETRACTION_RECEIPT.json")
     du = json.loads(p.read_text(encoding="utf-8"))
-    # ghi lại biên nhận làm đổi manifest ⇒ đo riêng hàm hạn: đã khoá ⇒ AUTO-04 vẫn PASS (chỉ cảnh báo)
+    # ghi lại biên nhận làm đổi manifest ⇒ đo riêng hàm hạn: đã khoá ⇒ AUTO-04 vẫn PASS (chỉ cảnh báo) — đo trong lượt
+    # khoá đề tài, lúc duy nhất hạn còn chặn (bác sĩ 14/12/2026)
     monkeypatch.setattr(G10, "han_bien_nhan_rut_bai", lambda *_a, **_k: ("biên nhận 40 ngày", 40.0))
-    _, bc = _cham(tmp_path, monkeypatch, write=True, k=k)
+    with HB.giai_doan_khoa_de_tai():
+        _, bc = _cham(tmp_path, monkeypatch, write=True, k=k)
     assert _dong(bc, "G9-AUTO-04")["status"] == "PASS"
     assert "đã khoá" in _dong(bc, "G9-AUTO-04")["evidence"]
     assert du["all_clean"] is True
+
+
+def test_rut_bai_het_han_truoc_ky_khong_chan_khi_chua_khoa_de_tai(tmp_path, monkeypatch):
+    """Ca M04-rut-bai-het-han ngoài lượt khoá đề tài: PASS kèm ghi chú quá hạn (bác sĩ 14/12/2026)."""
+    sua = next(c[1] for c in CA if c[0] == "M04-rut-bai-het-han")
+    _, bc = _cham(tmp_path, monkeypatch, sua, write=True)
+    dong = _dong(bc, "G9-AUTO-04")
+    assert dong["status"] == "PASS" and "khoá đề tài" in dong["evidence"], dong
 
 
 def _so_cai(out: Path, ban_ghi: list) -> None:

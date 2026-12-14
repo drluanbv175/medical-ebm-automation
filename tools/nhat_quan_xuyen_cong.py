@@ -62,6 +62,7 @@ TOOLS = BASE / "tools"
 if str(TOOLS) not in sys.path:
     sys.path.insert(0, str(TOOLS))
 
+import han_bien_nhan_de_tai as HB  # noqa: E402 — 14/12/2026: hạn biên nhận rút bài chỉ chặn khi khoá đề tài
 import hop_dong_sap as HD  # noqa: E402 — 24/11/2026: phía SAP của mọi trục đọc HỢP ĐỒNG SAP máy đọc
 
 MUC_KHOP = "khop"
@@ -1707,7 +1708,8 @@ def _truc_trich_dan(out_dir: Path, study: str, meta: Dict[str, Any]) -> Optional
     """TLTK đề cương nộp ↔ trích dẫn trong thân ↔ danh mục trích dẫn (gồm quyết định LOẠI của chủ nhiệm) ↔ văn bản
     cổng ↔ bản ghi kiểm rút bài. LỆCH MỀM: số trích thiếu mục/mục không được trích/sai thứ tự Vancouver/trùng định danh;
     dùng bài chủ nhiệm đã loại trong TLTK, danh mục hay văn bản cổng; mục TLTK có định danh mà chưa có bản ghi kiểm rút
-    bài. CẦN XEM: biên nhận rút bài quá 30 ngày; trích bài G0 sàng là lạc đề; nguồn dẫn ở SAP/G3/G1/khoảng trống chưa
+    bài. CẦN XEM: biên nhận rút bài quá 30 ngày (CHỈ khi khoá đề tài — trước đó là ghi chú, bác sĩ 14/12/2026);
+    trích bài G0 sàng là lạc đề; nguồn dẫn ở SAP/G3/G1/khoảng trống chưa
     vào TLTK (hay danh mục khi chưa có đề cương); sổ A2b còn liệt kê bài đã loại; mục danh mục chưa kiểm rút bài theo
     từng mã. Không có cả đề cương nộp lẫn danh mục ⇒ None (chưa tới giai đoạn này)."""
     import danh_muc_trich_dan as DMT  # noqa: PLC0415
@@ -1721,6 +1723,7 @@ def _truc_trich_dan(out_dir: Path, study: str, meta: Dict[str, Any]) -> Optional
                                         "đề cương nộp không có mục TÀI LIỆU THAM KHẢO đánh số — chưa đủ để so")
     mem: List[str] = []
     can: List[str] = []
+    ghi: List[str] = []  # ghi chú không đổi mức (biên nhận quá hạn khi chưa khoá đề tài)
     nguon: List[Dict[str, Any]] = []
     ngay_rb, duong = _da_kiem_rut_bai(out_dir, study)
     da = set(ngay_rb)
@@ -1769,18 +1772,33 @@ def _truc_trich_dan(out_dir: Path, study: str, meta: Dict[str, Any]) -> Optional
             mem.append(f"{len(chua_rb)} mục TLTK có PMID/DOI mà chưa có bản ghi kiểm rút bài theo từng định danh "
                        f"(số {chua_rb[:12]}) — chạy python tools/kiem_rut_bai_trich_dan.py --study {study} --ghi")
         cu: List[int] = []
+        khong_do: List[int] = []  # mốc kiểm thiếu/hỏng/ở tương lai — «không đo được», luôn CẦN XEM (không phải hạn)
         for n, dong in sorted(muc.items()):
             k = DMT.dinh_danh(dong) & da
+            if not k:
+                continue
             luc = max((ngay_rb[x] for x in k if ngay_rb.get(x)), default=None)
             try:
-                if k and (luc is None or (_hom_nay() - date.fromisoformat(luc)).days > HAN_RUT_BAI_NGAY):
-                    cu.append(n)
+                tuoi = (_hom_nay() - date.fromisoformat(luc)).days if luc else None
             except ValueError:
+                tuoi = None
+            if tuoi is None or tuoi < 0:
+                khong_do.append(n)
+            elif tuoi > HAN_RUT_BAI_NGAY:
                 cu.append(n)
+        if khong_do:
+            can.append(f"{len(khong_do)} mục TLTK có bản ghi kiểm rút bài mà mốc kiểm thiếu/hỏng/ở tương lai (số "
+                       f"{khong_do[:12]}) — không đo được tuổi; kiểm lại: python tools/kiem_rut_bai_trich_dan.py "
+                       f"--study {study} --ghi")
         if cu:
-            can.append(f"{len(cu)} mục TLTK có lần kiểm rút bài gần nhất quá {HAN_RUT_BAI_NGAY} ngày (số {cu[:12]}) — "
-                       f"kiểm lại trước khi nộp: python tools/kiem_rut_bai_trich_dan.py --study {study} --ghi (tệp "
-                       "riêng, không ghi đè biên nhận A12 đã băm trong gói G10)")
+            dong_cu = (f"{len(cu)} mục TLTK có lần kiểm rút bài gần nhất quá {HAN_RUT_BAI_NGAY} ngày (số {cu[:12]}) — "
+                       f"kiểm lại: python tools/kiem_rut_bai_trich_dan.py --study {study} --ghi (tệp riêng, không ghi "
+                       "đè biên nhận A12 đã băm trong gói G10)")
+            # 14/12/2026 (bác sĩ, `han_bien_nhan_de_tai`): hạn chỉ chặn khi khoá đề tài; trước đó là ghi chú.
+            if HB.dang_ap_han():
+                can.append(dong_cu)
+            else:
+                ghi.append(HB.ghi_chu_qua_han(dong_cu))
         nguon.append({"cong": "G10", "noi": f"DE_CUONG_NOP_HOI_DONG_{study}.md — TÀI LIỆU THAM KHẢO",
                       "gia_tri": f"{len(muc)} mục, {len(so)} lượt trích, {len(tltk_khoa)} định danh"})
     if td or lb:
@@ -1837,14 +1855,14 @@ def _truc_trich_dan(out_dir: Path, study: str, meta: Dict[str, Any]) -> Optional
             if kg and not (kg & tham_chieu):
                 can.append(f"guideline của khoảng trống «{str(g.get('ten') or '')[:50]}» chưa có trong {ten_tc}")
     if mem:
-        return _ket("trich_dan_tong_quan", ten, nguon, MUC_LECH_MEM, "; ".join(mem + can))
+        return _ket("trich_dan_tong_quan", ten, nguon, MUC_LECH_MEM, "; ".join(mem + can + ghi))
     if can:
-        return _ket("trich_dan_tong_quan", ten, nguon, MUC_CAN_XEM, "; ".join(can))
+        return _ket("trich_dan_tong_quan", ten, nguon, MUC_CAN_XEM, "; ".join(can + ghi))
     thu_tu = ("thứ tự theo danh mục (khuôn BVQY175: TLTK xếp theo ngôn ngữ rồi ABC)"
               if re.search(r"^# CHƯƠNG 1\.", dc or "", re.M) else "thứ tự Vancouver")
     return _ket("trich_dan_tong_quan", ten, nguon, MUC_KHOP,
                 f"TLTK/danh mục khớp trích dẫn trong thân, {thu_tu}, quyết định loại của chủ nhiệm và bản ghi "
-                "kiểm rút bài; nguồn dẫn ở văn bản cổng đều có trong danh mục")
+                "kiểm rút bài; nguồn dẫn ở văn bản cổng đều có trong danh mục" + "".join(f"; {x}" for x in ghi))
 
 
 def _truc_ma_tran_muc_tieu(out_dir: Path, study: str, meta: Dict[str, Any]) -> Optional[Dict[str, Any]]:

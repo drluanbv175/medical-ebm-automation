@@ -40,6 +40,12 @@ và hiện việc CAPA.
       Có lý do chặn hoặc G6-AUTO-14 lệch ⇒ 🔴; G6-AUTO-14 chưa đo được ⇒ ⚪; phép đo hỏng ⇒ ⚪. Biên bản ghi sha256
       bộ dữ liệu khoá; sha256 hiện hành khác bản đã ghi ⇒ biên bản LỖI THỜI.
 
+HẠN BIÊN NHẬN (bác sĩ 14/12/2026 — «Áp hạn khi tới giai đoạn khoá đề tài thì sẽ có ý nghĩa hơn,lúc đó sẽ kiểm tra toàn
+diện lại tát cả từ cổng G0-G10 và tất cả vấn đề của nghiên cứu»): trong thời gian thực hiện đề tài, biên nhận kiểm rút
+bài / xác minh PMID quá hạn KHÔNG chặn cổng (chỉ ghi chú); `danh_gia` chạy MỌI phép đo (a)–(e) trong
+`han_bien_nhan_de_tai.giai_doan_khoa_de_tai()` nên tại đây hạn áp đầy đủ cho mọi khâu G0–G10: biên nhận quá hạn ⇒ ⚪
+(chạy lại `tools/kiem_rut_bai_trich_dan.py --study <mã> --ghi` rồi khoá). Tín hiệu đã rút luôn chặn ở mọi lúc.
+
 KẾT LUẬN: có 🔴 ⇒ CHUA_DAT (mã 1) · không 🔴 mà còn ⚪ ⇒ CHUA_DO (mã 2) · còn lại DAT (mã 0) · tham số sai ⇒ mã 3.
 
 BIÊN BẢN KHOÁ ĐỀ TÀI `exports/<mã>/qms/KHOA_DE_TAI.json` (chỉ khi `--ghi` VÀ kết luận DAT): mỗi lần khoá nối MỘT phiên
@@ -66,6 +72,7 @@ from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import han_bien_nhan_de_tai as HB  # noqa: E402
 import qms_chung as Q  # noqa: E402
 import vet_kiem_toan as V  # noqa: E402
 
@@ -464,7 +471,16 @@ def _goi_nguon(nhan: str, fn: Callable[..., Any], *args: Any) -> Tuple[Optional[
 
 
 def danh_gia(study: str, goc: Path = BASE, *, nguon: Optional[Nguon] = None) -> Dict[str, Any]:
-    """Đánh giá khoá đề tài (CHỈ ĐỌC). Trả {study, ket, dieu_kien{cong,chuan,capa,truc,phan_tich}, truc, bien_ban}."""
+    """Đánh giá khoá đề tài (CHỈ ĐỌC). Trả {study, ket, dieu_kien{cong,chuan,capa,truc,phan_tich}, truc, bien_ban}.
+
+    Mọi phép đo chạy trong `han_bien_nhan_de_tai.giai_doan_khoa_de_tai()` (bác sĩ 14/12/2026): đây là lúc DUY NHẤT hạn
+    biên nhận kiểm rút bài / xác minh PMID áp đầy đủ — kiểm lại toàn diện G0–G10, biên nhận quá hạn ⇒ ⚪ cho tới khi
+    chạy lại kiểm rút bài."""
+    with HB.giai_doan_khoa_de_tai():
+        return _danh_gia(study, goc, nguon=nguon)
+
+
+def _danh_gia(study: str, goc: Path, *, nguon: Optional[Nguon]) -> Dict[str, Any]:
     ng = {**nguon_that(), **(nguon or {})}
     goc = Path(goc)
     out_dir = goc / "exports" / study

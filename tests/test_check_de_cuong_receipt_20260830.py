@@ -27,6 +27,7 @@ if str(TOOLS_DIR) not in sys.path:
     sys.path.insert(0, str(TOOLS_DIR))
 
 import check_de_cuong as CDC  # noqa: E402
+import han_bien_nhan_de_tai as HB  # noqa: E402
 
 PMID_LA = "31218671"  # Bull 2019 — chính PMID bị gắn nhãn nhầm trong ca thật
 
@@ -85,6 +86,26 @@ class TestReceiptTier:
         )
 
     def test_expired_receipt_does_not_rescue(self, tmp_path):
+        """Khi KHOÁ ĐỀ TÀI (bác sĩ 14/12/2026 — hạn chỉ áp lúc đó): biên nhận quá hạn không cứu."""
+        md = _mk_doc(tmp_path)
+        qua_han = datetime.date.today() - datetime.timedelta(
+            days=CDC.BIEN_NHAN_HAN_NGAY + 1
+        )
+        _write_receipt(
+            tmp_path,
+            [{"pmid": PMID_LA, "ngay": qua_han.isoformat(), "kenh": "PubMed"}],
+        )
+        with HB.giai_doan_khoa_de_tai():
+            report = CDC.validate(md, tmp_path)
+        assert _r4(report).startswith("FAIL"), report["checks"]
+        assert any("QUÁ HẠN" in e for e in _r4_errors(report)), (
+            "lỗi phải nói rõ biên nhận quá hạn — đường sửa là xác minh lại, "
+            "không phải một cờ 'nghi bịa' câm"
+        )
+
+    def test_expired_receipt_counts_during_study_with_note(self, tmp_path):
+        """Trong thời gian thực hiện đề tài (bác sĩ 14/12/2026): biên nhận quá hạn vẫn tính (WARN, không «nghi bịa»)
+        và có ghi chú quá hạn + sẽ kiểm lại khi khoá đề tài."""
         md = _mk_doc(tmp_path)
         qua_han = datetime.date.today() - datetime.timedelta(
             days=CDC.BIEN_NHAN_HAN_NGAY + 1
@@ -94,11 +115,9 @@ class TestReceiptTier:
             [{"pmid": PMID_LA, "ngay": qua_han.isoformat(), "kenh": "PubMed"}],
         )
         report = CDC.validate(md, tmp_path)
-        assert _r4(report).startswith("FAIL"), report["checks"]
-        assert any("QUÁ HẠN" in e for e in _r4_errors(report)), (
-            "lỗi phải nói rõ biên nhận quá hạn — đường sửa là xác minh lại, "
-            "không phải một cờ 'nghi bịa' câm"
-        )
+        assert _r4(report).startswith("WARN"), report["checks"]
+        assert not _r4_errors(report)
+        assert any("QUÁ HẠN" in w and "khoá đề tài" in w for w in report["warnings"]), report["warnings"]
 
     def test_malformed_entries_not_counted_and_flagged(self, tmp_path):
         md = _mk_doc(tmp_path)

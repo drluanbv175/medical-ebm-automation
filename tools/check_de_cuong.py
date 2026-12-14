@@ -74,6 +74,7 @@ BASE = Path(__file__).resolve().parents[1]
 TOOLS = BASE / "tools"
 sys.path.insert(0, str(TOOLS))
 
+import han_bien_nhan_de_tai as HB  # noqa: E402 — 14/12/2026: hạn biên nhận chỉ chặn khi khoá đề tài
 import research_study_spec as RS  # noqa: E402
 import skill_standards as S  # noqa: E402
 
@@ -215,6 +216,8 @@ BIEN_NHAN_XAC_MINH = "_bien-nhan-xac-minh-pmid.json"
 # Hạn dùng biên nhận = 180 ngày, ĐÚNG bậc "tồn tại + metadata" của sổ xác minh
 # nguồn (so_xac_minh_nguon). Biên nhận KHÔNG bảo đảm trạng thái RÚT BÀI (bậc
 # 30 ngày, kiểm bằng chuỗi 3 tầng riêng) và không được tự chứng nhận vĩnh viễn.
+# 14/12/2026 (bác sĩ): hạn này CHỈ chặn khi khoá đề tài (`han_bien_nhan_de_tai`);
+# trước đó biên nhận quá hạn vẫn được tính, kèm ghi chú.
 BIEN_NHAN_HAN_NGAY = 180
 
 
@@ -391,6 +394,14 @@ def validate(md_path, out_dir) -> Dict:
     seed = _seed_pmids(out_dir)        # chỉ có trong checkpoint (chưa chắc đối chiếu raw)
     receipt, receipt_expired, receipt_invalid = _receipt_pmids(out_dir)
     doc_pmids = {m.group(1) for m in _PMID_RE.finditer(text)}
+    # 14/12/2026 (bác sĩ, `han_bien_nhan_de_tai`): biên nhận QUÁ HẠN chỉ mất hiệu lực khi khoá đề tài; trong thời gian
+    # thực hiện đề tài vẫn tính là biên nhận (mức TỰ KHAI CÓ DẤU VẾT như mọi biên nhận) kèm ghi chú — không «nghi bịa».
+    gia_han = sorted((doc_pmids & receipt_expired) - receipt) if not HB.dang_ap_han() else []
+    if gia_han:
+        receipt = receipt | set(gia_han)
+        warnings.append(HB.ghi_chu_qua_han(
+            f"R4 GHI CHÚ: {len(gia_han)} PMID có biên nhận xác minh QUÁ HẠN {BIEN_NHAN_HAN_NGAY} ngày "
+            f"({', '.join(gia_han[:10])})"))
     # 06/10/2026 (CHUNG-H): bài chuẩn đề cương do HỆ chèn (SPIRIT 2025/PRISMA-P 2015) có nguồn — không phải «nghi bịa».
     chuan_he_thong = PCI.pmid_tai_lieu_chuan() if PCI is not None else frozenset()
     he_thong = sorted((doc_pmids & chuan_he_thong) - raw - seed - receipt)

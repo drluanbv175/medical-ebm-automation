@@ -39,6 +39,7 @@ import check_citation_metadata as CCM  # noqa: E402
 import cong_song as CS  # noqa: E402
 import g8_quality_gate as G8Q  # noqa: E402
 import g9_quality_gate as G9Q  # noqa: E402
+import han_bien_nhan_de_tai as HB  # noqa: E402
 import placeholder_contract as PC  # noqa: E402
 import run_g9_auto as G9A  # noqa: E402
 import skill_standards as SS  # noqa: E402
@@ -334,11 +335,27 @@ def test_g9_bien_nhan_rut_bai_cu_chan_truoc_ky_chi_canh_bao_sau_khoa(tmp_path, m
     cu = (datetime.now(timezone.utc) - timedelta(days=45)).isoformat()
     _write_json(out / "A12_RETRACTION_RECEIPT.json", {"all_clean": True, "checked_at_utc": cu})
     trang_thai = _patch_upstream(monkeypatch)
-    row = _ck(G9Q.evaluate_study(study, out, repo_root=tmp_path, write=True), "G9-AUTO-04")
-    assert row["status"] == "REVIEW" and "45 ngày" in row["evidence"], row
-    trang_thai["G9"] = True  # PI đã khoá G9 trước đó — sau khoá chỉ cảnh báo, không tự huỷ khoá
+    # Trong thời gian thực hiện đề tài (bác sĩ 14/12/2026): quá hạn KHÔNG chặn — PASS kèm ghi chú.
     row = _ck(G9Q.evaluate_study(study, out, repo_root=tmp_path, write=False), "G9-AUTO-04")
+    assert row["status"] == "PASS" and "45 ngày" in row["evidence"] and "khoá đề tài" in row["evidence"], row
+    # Khi KHOÁ ĐỀ TÀI: hạn áp đầy đủ như trước.
+    with HB.giai_doan_khoa_de_tai():
+        row = _ck(G9Q.evaluate_study(study, out, repo_root=tmp_path, write=True), "G9-AUTO-04")
+        assert row["status"] == "REVIEW" and "45 ngày" in row["evidence"], row
+        trang_thai["G9"] = True  # PI đã khoá G9 trước đó — sau khoá chỉ cảnh báo, không tự huỷ khoá
+        row = _ck(G9Q.evaluate_study(study, out, repo_root=tmp_path, write=False), "G9-AUTO-04")
     assert row["status"] == "PASS" and row["evidence"].startswith("⚠") and "không huỷ khoá" in row["evidence"], row
+
+
+def test_g9_moc_kiem_khong_doc_duoc_van_chan_ca_khi_chua_khoa_de_tai(tmp_path, monkeypatch):
+    """Luật 14/12/2026 chỉ kéo dài HẠN: mốc kiểm hỏng (không đo được tuổi) vẫn REVIEW ở mọi giai đoạn."""
+    study = "PYTEST-G9-A12-HONG"
+    out = tmp_path / "exports" / study
+    _prepare_study(out, study)
+    _write_json(out / "A12_RETRACTION_RECEIPT.json", {"all_clean": True, "checked_at_utc": "hỏng"})
+    _patch_upstream(monkeypatch)
+    row = _ck(G9Q.evaluate_study(study, out, repo_root=tmp_path, write=False), "G9-AUTO-04")
+    assert row["status"] == "REVIEW", row
 
 
 # ── G9-05: thiết kế rct ⇒ clinical_trial phải true ───────────────────────────────────────────────────────────────────

@@ -29,6 +29,7 @@ if str(TOOLS) not in sys.path:
 import check_de_cuong  # noqa: E402
 import g10_quality_gate as G10Q  # noqa: E402
 import gate_contract as GC  # noqa: E402
+import han_bien_nhan_de_tai as HB  # noqa: E402
 import nhat_quan_xuyen_cong as NQ  # noqa: E402
 import pipeline_freshness as PF  # noqa: E402
 import research_study_spec as RS  # noqa: E402
@@ -308,12 +309,26 @@ def test_auto05_pham_vi_a12_theo_muc_dich(goi, monkeypatch):
 
 
 def test_auto05_bien_nhan_het_han_luc_ky_la_review(goi, monkeypatch):
+    """Khi KHOÁ ĐỀ TÀI (bác sĩ 14/12/2026 — lúc duy nhất hạn biên nhận chặn)."""
     out, approval = goi
     monkeypatch.setattr(G10A, "han_bien_nhan_rut_bai", lambda *_a, **_k: ("biên nhận rút bài quá 30 ngày", 45))
+    with HB.giai_doan_khoa_de_tai():
+        tc = _tc(_cham(out), "G10-AUTO-05")
+        assert tc["status"] == "REVIEW" and "30 ngày" in tc["evidence"]
+        approval["g10"] = True
+        assert _st(_cham(out), "G10-AUTO-05") == "PASS"  # đã khoá ⇒ chỉ cảnh báo
+
+
+def test_auto05_bien_nhan_het_han_truoc_khoa_de_tai_chi_ghi_chu(goi, monkeypatch):
+    """Trong thời gian thực hiện đề tài: quá hạn ⇒ PASS kèm ghi chú; mốc không đo được (tuổi None) vẫn REVIEW."""
+    out, _approval = goi
+    monkeypatch.setattr(G10A, "han_bien_nhan_rut_bai", lambda *_a, **_k: ("biên nhận rút bài quá 30 ngày", 45))
     tc = _tc(_cham(out), "G10-AUTO-05")
-    assert tc["status"] == "REVIEW" and "30 ngày" in tc["evidence"]
-    approval["g10"] = True
-    assert _st(_cham(out), "G10-AUTO-05") == "PASS"  # đã khoá ⇒ chỉ cảnh báo
+    assert tc["status"] == "PASS" and "30 ngày" in tc["evidence"] and "khoá đề tài" in tc["evidence"], tc
+    monkeypatch.setattr(G10A, "han_bien_nhan_rut_bai", lambda *_a, **_k: ("không đọc được mốc kiểm", None))
+    assert _st(_cham(out), "G10-AUTO-05") == "REVIEW"
+    monkeypatch.setattr(G10A, "han_bien_nhan_rut_bai", lambda *_a, **_k: ("mốc ở tương lai", -5.0))
+    assert _st(_cham(out), "G10-AUTO-05") == "REVIEW"
 
 
 def test_auto05_bo_kiem_hong_la_review(goi, monkeypatch):

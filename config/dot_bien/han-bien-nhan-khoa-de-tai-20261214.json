@@ -1,0 +1,157 @@
+{
+ "ghi_chu": "14/12/2026 — hạn biên nhận kiểm rút bài / xác minh PMID chỉ chặn khi KHOÁ ĐỀ TÀI (bác sĩ: «hạn hiệu lực biên nhận, kiểm rút bài và toàn văn thuộc chất lượng chứng cứ đối có thể kéo dài trong thời gian thực hiện đề tài và đừng để các biên nhận này làm tắc nghẽn giữa các cổng» · «Áp hạn khi tới giai đoạn khoá đề tài thì sẽ có ý nghĩa hơn,lúc đó sẽ kiểm tra toàn diện lại tát cả từ cổng G0-G10 và tất cả vấn đề của nghiên cứu»).",
+ "dot_bien": [
+  {
+   "ma": "HB-MAC-DINH-KHONG-AP-HAN",
+   "chot": "[hạn biên nhận 14/12] mặc định KHÔNG áp hạn — chỉ khoá đề tài bật",
+   "tep": "tools/han_bien_nhan_de_tai.py",
+   "cu": "_AP_HAN: ContextVar[bool] = ContextVar(\"ap_han_bien_nhan_khoa_de_tai\", default=False)",
+   "moi": "_AP_HAN: ContextVar[bool] = ContextVar(\"ap_han_bien_nhan_khoa_de_tai\", default=True)",
+   "test": "tests/test_han_bien_nhan_khoa_de_tai_20261214.py"
+  },
+  {
+   "ma": "HB-QUA-HAN-CHI-CHAN-KHI-KHOA",
+   "chot": "[hạn biên nhận 14/12] quá hạn chỉ chặn trong lượt khoá đề tài",
+   "tep": "tools/han_bien_nhan_de_tai.py",
+   "cu": "    return tuoi > han and dang_ap_han()",
+   "moi": "    return tuoi > han",
+   "test": "tests/test_han_bien_nhan_khoa_de_tai_20261214.py"
+  },
+  {
+   "ma": "HB-MOC-TUONG-LAI-LUON-CHAN",
+   "chot": "[hạn biên nhận 14/12] mốc ở tương lai = không đo được ⇒ luôn chặn",
+   "tep": "tools/han_bien_nhan_de_tai.py",
+   "cu": "    if tuoi is None or tuoi < 0:\n        return True",
+   "moi": "    if tuoi is None:\n        return True",
+   "test": "tests/test_han_bien_nhan_khoa_de_tai_20261214.py"
+  },
+  {
+   "ma": "HB-TRA-NGU-CANH",
+   "chot": "[hạn biên nhận 14/12] ra khỏi lượt khoá đề tài phải trả lại ngữ cảnh",
+   "tep": "tools/han_bien_nhan_de_tai.py",
+   "cu": "        _AP_HAN.reset(token)",
+   "moi": "        pass",
+   "test": "tests/test_han_bien_nhan_khoa_de_tai_20261214.py"
+  },
+  {
+   "ma": "HB-KHOA-DE-TAI-BAT-AP-HAN",
+   "chot": "[hạn biên nhận 14/12] khoá đề tài chạy mọi phép đo trong ngữ cảnh áp hạn",
+   "tep": "tools/khoa_de_tai.py",
+   "cu": "    with HB.giai_doan_khoa_de_tai():\n        return _danh_gia(study, goc, nguon=nguon)",
+   "moi": "    if True:\n        return _danh_gia(study, goc, nguon=nguon)",
+   "test": "tests/test_han_bien_nhan_khoa_de_tai_20261214.py"
+  },
+  {
+   "ma": "HB-TV-QUA-HAN-KHONG-CHAN",
+   "chot": "[hạn biên nhận 14/12] kết luận rút bài quá hạn không chặn trước khoá đề tài",
+   "tep": "tools/toan_van_trich_dan.py",
+   "cu": "    if HB.chan_vi_tuoi(moi[2], HAN_RUT_BAI_NGAY):",
+   "moi": "    if moi[2] is None or moi[2] < 0 or moi[2] > HAN_RUT_BAI_NGAY:",
+   "test": "tests/test_han_bien_nhan_khoa_de_tai_20261214.py"
+  },
+  {
+   "ma": "HB-TV-OK-CU-LA-DAT",
+   "chot": "[hạn biên nhận 14/12] «ok_cu» đạt tiêu chí rút bài của quyền giữ",
+   "tep": "tools/toan_van_trich_dan.py",
+   "cu": "        tc[\"rut_bai\"] = (rut in RUT_DAT, mo)",
+   "moi": "        tc[\"rut_bai\"] = (rut == \"ok\", mo)",
+   "test": "tests/test_giu_trich_dan_chuan_20261118.py"
+  },
+  {
+   "ma": "HB-CK-GHI-CHU-QUA-HAN",
+   "chot": "[hạn biên nhận 14/12] chuẩn khoá vẫn ghi ra kết luận rút bài quá hạn",
+   "tep": "tools/chuan_khoa.py",
+   "cu": "            ghi.append(f\"{ma}: rút bài — {mo_rut}\")",
+   "moi": "            pass",
+   "test": "tests/test_han_bien_nhan_khoa_de_tai_20261214.py"
+  },
+  {
+   "ma": "HB-NQ-CAN-XEM-KHI-KHOA",
+   "chot": "[hạn biên nhận 14/12] xuyên cổng: quá hạn ⇒ CẦN XEM khi khoá đề tài",
+   "tep": "tools/nhat_quan_xuyen_cong.py",
+   "cu": "            if HB.dang_ap_han():\n                can.append(dong_cu)",
+   "moi": "            if False:\n                can.append(dong_cu)",
+   "test": "tests/test_tong_quan_trich_dan_20261115.py"
+  },
+  {
+   "ma": "HB-NQ-GHI-CHU-TRUOC-KHOA",
+   "chot": "[hạn biên nhận 14/12] xuyên cổng: quá hạn trước khoá đề tài vẫn ghi chú",
+   "tep": "tools/nhat_quan_xuyen_cong.py",
+   "cu": "                ghi.append(HB.ghi_chu_qua_han(dong_cu))",
+   "moi": "                pass",
+   "test": "tests/test_tong_quan_trich_dan_20261115.py"
+  },
+  {
+   "ma": "HB-NQ-MOC-TUONG-LAI",
+   "chot": "[hạn biên nhận 14/12] xuyên cổng: mốc kiểm ở tương lai ⇒ không đo được",
+   "tep": "tools/nhat_quan_xuyen_cong.py",
+   "cu": "            if tuoi is None or tuoi < 0:\n                khong_do.append(n)",
+   "moi": "            if tuoi is None:\n                khong_do.append(n)",
+   "test": "tests/test_tong_quan_trich_dan_20261115.py"
+  },
+  {
+   "ma": "HB-CDC-HET-HAN-KHI-KHOA",
+   "chot": "[hạn biên nhận 14/12] R4: biên nhận quá hạn không cứu khi khoá đề tài",
+   "tep": "tools/check_de_cuong.py",
+   "cu": "    gia_han = sorted((doc_pmids & receipt_expired) - receipt) if not HB.dang_ap_han() else []",
+   "moi": "    gia_han = sorted((doc_pmids & receipt_expired) - receipt)",
+   "test": "tests/test_check_de_cuong_receipt_20260830.py"
+  },
+  {
+   "ma": "HB-CDC-GIA-HAN-TRUOC-KHOA",
+   "chot": "[hạn biên nhận 14/12] R4: biên nhận quá hạn vẫn tính trước khoá đề tài",
+   "tep": "tools/check_de_cuong.py",
+   "cu": "        receipt = receipt | set(gia_han)",
+   "moi": "        receipt = receipt",
+   "test": "tests/test_check_de_cuong_receipt_20260830.py"
+  },
+  {
+   "ma": "HB-G10-KHONG-DO-DUOC-VAN-CHAN",
+   "chot": "[hạn biên nhận 14/12] G10-AUTO-05: mốc không đo được vẫn REVIEW",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "            if het_han and _tuoi is not None and _tuoi >= -1 and not HB.dang_ap_han():",
+   "moi": "            if het_han and not HB.dang_ap_han():",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "HB-G10-AP-HAN-KHI-KHOA",
+   "chot": "[hạn biên nhận 14/12] G10-AUTO-05: quá hạn REVIEW khi khoá đề tài",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "            if het_han and _tuoi is not None and _tuoi >= -1 and not HB.dang_ap_han():",
+   "moi": "            if het_han and _tuoi is not None and _tuoi >= -1:",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "HB-G9-KHONG-DO-DUOC-VAN-CHAN",
+   "chot": "[hạn biên nhận 14/12] G9-AUTO-04: mốc không đo được vẫn REVIEW",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "            if het_han and _tuoi is not None and _tuoi >= -1 and not HB.dang_ap_han():",
+   "moi": "            if het_han and not HB.dang_ap_han():",
+   "test": "tests/test_g9_hoan_thien_20261005.py"
+  },
+  {
+   "ma": "HB-G9-AP-HAN-KHI-KHOA",
+   "chot": "[hạn biên nhận 14/12] G9-AUTO-04: quá hạn REVIEW khi khoá đề tài",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "            if het_han and _tuoi is not None and _tuoi >= -1 and not HB.dang_ap_han():",
+   "moi": "            if het_han and _tuoi is not None and _tuoi >= -1:",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "HB-A12-OK-QUA-HAN-KHI-KHOA",
+   "chot": "[hạn biên nhận 14/12] A12 DOI: «ok» quá hạn không tính khi khoá đề tài",
+   "tep": "tools/run_g10_assemble.py",
+   "cu": "        elif tt in (\"ok\", \"correction\") and nhan_ok:",
+   "moi": "        elif tt in (\"ok\", \"correction\"):",
+   "test": "tests/test_hoan_thien_cong_20261120.py"
+  },
+  {
+   "ma": "HB-A12-DUONG-TINH-KHONG-HAN",
+   "chot": "[hạn biên nhận 14/12] A12 DOI: tín hiệu dương trong tệp quá hạn vẫn chặn",
+   "tep": "tools/run_g10_assemble.py",
+   "cu": "        if tt in (\"retracted\", \"expression_of_concern\"):\n            duong_tinh[d] = tt",
+   "moi": "        if tt in (\"retracted\", \"expression_of_concern\") and nhan_ok:\n            duong_tinh[d] = tt",
+   "test": "tests/test_hoan_thien_cong_20261120.py"
+  }
+ ]
+}

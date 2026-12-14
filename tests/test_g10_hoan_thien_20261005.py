@@ -45,6 +45,7 @@ import g2_quality_gate as G2Q  # noqa: E402
 import g9_quality_gate as G9Q  # noqa: E402
 import g10_quality_gate as G10Q  # noqa: E402
 import gate_contract as GC  # noqa: E402
+import han_bien_nhan_de_tai as HB  # noqa: E402
 import nhat_quan_xuyen_cong as NQ  # noqa: E402
 import pipeline_freshness as FR  # noqa: E402
 import research_study_spec as RS  # noqa: E402
@@ -392,9 +393,14 @@ def test_g10_02_de_cuong_studyspec_ket_cuc_va_a12_cham_lai_tren_ban_hien_hanh(tm
     assert a11["status"] == "REVIEW" and "LỆCH MỀM" in a11["evidence"], a11
     _ghi(meta_p, meta_goc)
 
-    # (e) G10-05: biên nhận rút bài quá hạn TRƯỚC khi PI ký ⇒ REVIEW, hướng dẫn chạy lại A12.
+    # (e) G10-05: biên nhận rút bài quá hạn. Bác sĩ 14/12/2026: hạn biên nhận không chặn giữa các cổng trong thời gian
+    # thực hiện đề tài — chỉ áp khi KHOÁ ĐỀ TÀI. Ngoài giai đoạn đó ⇒ PASS kèm ghi chú «kiểm lại khi khoá đề tài»;
+    # trong giai đoạn khoá đề tài ⇒ REVIEW, hướng dẫn chạy lại A12 (như trước).
     monkeypatch.setattr(G10A, "A12_RUT_BAI_HAN_NGAY", -1)
     a05 = _ck(_cham10(study, out, goc), "G10-AUTO-05")
+    assert a05["status"] == "PASS" and "kiểm lại khi khoá đề tài" in a05["evidence"], a05
+    with HB.giai_doan_khoa_de_tai():
+        a05 = _ck(_cham10(study, out, goc), "G10-AUTO-05")
     assert a05["status"] == "REVIEW" and "check_citations.py" in a05["evidence"], a05
     monkeypatch.setattr(G10A, "A12_RUT_BAI_HAN_NGAY", 30)
 

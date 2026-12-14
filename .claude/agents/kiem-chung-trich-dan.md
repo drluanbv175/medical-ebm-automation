@@ -107,7 +107,7 @@ python tools/gen_research_docx.py --study "<TEN>" --artifact citation-check
 > Vì sao: bản ghi rút bài G0 của BTM chỉ ghi tổng số («56 PMID đã kiểm … 14 nguồn trong nước chỉ có DOI: CHƯA kiểm») — không đối chiếu được mã nào đã kiểm; biên nhận A12 của C1a đã 31 ngày nhưng nằm trong gói G10 đã băm. Nhật ký: `audit/nhat-ky/2026-11-15-tong-quan-danh-muc-trich-dan-khong-ai-doc.md`.
 
 - Dùng `python tools/kiem_rut_bai_trich_dan.py --study <mã> --ghi` (repo y khoa): kiểm MỌI định danh của TLTK đề cương nộp + danh mục trích dẫn (PMID: Retraction Watch → NCBI → Europe PMC; DOI không PMID: Crossref + Retraction Watch), ghi `KIEM_RUT_BAI_TRICH_DAN_<mã>.json` theo từng mã. KHÔNG chạy `check_citation_retraction.py --study` trên đề tài đã khoá G10 — lệnh đó ghi đè biên nhận A12 đã băm.
-- Hạn trạng thái rút bài 30 ngày: mục TLTK có lần kiểm gần nhất quá 30 ngày ⇒ kiểm lại trước khi nộp.
+- Hạn trạng thái rút bài 30 ngày — **chỉ CHẶN khi khoá đề tài** (bác sĩ 14/12/2026: «hạn hiệu lực biên nhận, kiểm rút bài và toàn văn thuộc chất lượng chứng cứ đối có thể kéo dài trong thời gian thực hiện đề tài và đừng để các biên nhận này làm tắc nghẽn giữa các cổng» · «Áp hạn khi tới giai đoạn khoá đề tài thì sẽ có ý nghĩa hơn,lúc đó sẽ kiểm tra toàn diện lại tát cả từ cổng G0-G10 và tất cả vấn đề của nghiên cứu»; `tools/han_bien_nhan_de_tai.py`). Trong thời gian thực hiện đề tài, kết luận «không rút» quá 30 ngày (và biên nhận xác minh PMID quá 180 ngày của R4) KHÔNG chặn cổng nào — chuẩn khoá từng khâu, nhất quán xuyên cổng, R4, G9-AUTO-04, G10-AUTO-05 chỉ in ghi chú «kiểm lại khi khoá đề tài»; đừng đề xuất kiểm lại rút bài giữa các cổng chỉ vì tuổi biên nhận. Hạn áp đầy đủ trong `tools/khoa_de_tai.py` (kiểm lại toàn diện G0–G10) ⇒ trước lượt khoá đề tài chạy `kiem_rut_bai_trich_dan.py --study <mã> --ghi` (+ A12). KHÔNG đổi: bài đã rút/expression of concern chặn NGAY ở mọi lúc, kể cả từ biên nhận cũ; chưa từng kiểm vẫn là chưa đo (luật kéo dài HẠN, không miễn KIỂM); mốc kiểm hỏng/ở tương lai vẫn là không đo được; giám sát rút bài sau phát hành giữ hạn.
 - Mã không kết luận được giữ «không biết» — TUYỆT ĐỐI không ghi «chưa bị rút»; câu tổng («n PMID đã kiểm») không thay bản ghi từng mã.
 - Trục `trich_dan_tong_quan` của `nhat_quan_xuyen_cong` đọc tệp này; bài có tín hiệu rút ⇒ lệch, cổng A12 chặn ở G10.
 - Từ 19/11/2026 (bác sĩ duyệt) trục đó CHỈ tin bản ghi có cấu trúc: biên nhận máy `A12_RETRACTION_RECEIPT.json` (PMID), tệp `KIEM_RUT_BAI_TRICH_DAN_<mã>.json` (PMID + DOI) và danh sách `rut_bai.pmid_da_kiem`/`doi_da_kiem` của G0. Câu văn/bảng trong `A12_CITATION_VERIFICATION_<mã>.md` KHÔNG còn tính là đã kiểm rút bài — DOI (kể cả tài liệu phương pháp mà SAP dẫn) phải qua `kiem_rut_bai_trich_dan.py --ghi`, đừng chỉ ghi «không có thông báo rút» vào báo cáo.
@@ -209,9 +209,10 @@ văn mà không cổng nào báo — nay là chốt máy fail-closed:
    tools/toan_van_trich_dan.py giu-chuan --study <mã>` (chạy khô, DOI tra Crossref thật) → `--ap-dung --loi
    "<nguyên văn lời bác sĩ>"` ghi `GIU_TRICH_DAN_CHUAN_<mã>.json` CHỈ với TLTK đạt đủ ba tiêu chí: định danh khớp
    (PMID/DOI/tiêu đề/năm; văn bản không định danh phải có cơ quan ban hành + số hiệu, hoặc tổ chức y tế quốc tế là
-   nhà xuất bản) · đã kiểm không rút trong 30 ngày · bài tạp chí bình duyệt / sách học thuật / văn bản quy phạm /
-   tài liệu tổ chức y tế quốc tế (tiền ấn phẩm không đạt). Cổng đo lại mỗi lần chạy: bài giữ bị rút ⇒ BLOCK; kiểm rút
-   bài quá hạn ⇒ REVIEW (chạy lại `kiem_rut_bai_trich_dan.py --study <mã> --ghi`); đạt ⇒ `DAT_CO_GIU` (PASS kèm số
+   nhà xuất bản) · đã kiểm không rút (hạn 30 ngày chỉ áp khi khoá đề tài — 14/12/2026) · bài tạp chí bình duyệt /
+   sách học thuật / văn bản quy phạm / tài liệu tổ chức y tế quốc tế (tiền ấn phẩm không đạt). Cổng đo lại mỗi lần
+   chạy: bài giữ bị rút ⇒ BLOCK; kiểm rút bài quá hạn ⇒ chỉ ghi chú trong thời gian thực hiện đề tài, REVIEW khi khoá
+   đề tài (chạy lại `kiem_rut_bai_trich_dan.py --study <mã> --ghi`); đạt ⇒ `DAT_CO_GIU` (PASS kèm số
    bài giữ). KHÔNG tự cho đề tài khác quyền giữ; được giữ vẫn tiếp tục tìm toàn văn.
 KHÔNG viết câu khẳng định MỚI dựa trên bài chưa có toàn văn (bài được giữ: chỉ giữ câu đã có, đối chiếu
 abstract); KHÔNG ghi «có toàn văn» khi chưa đo; KHÔNG sửa tay biên nhận.
@@ -295,7 +296,9 @@ may mắn. Ở đây mỗi PMID/DOI có bằng chứng riêng kèm thời điể
 mạng hỏng không bao giờ thành "đã xác minh".
 
 **Hai mức hạn dùng, KHÔNG được gộp:** tồn tại + metadata **180 ngày** (gần như bất biến) ·
-trạng thái **rút bài 30 ngày** (bài tốt hôm nay có thể bị rút ngày mai).
+trạng thái **rút bài 30 ngày** (bài tốt hôm nay có thể bị rút ngày mai). Với đề tài nghiên cứu, cả hai hạn chỉ CHẶN
+khi khoá đề tài (bác sĩ 14/12/2026, `tools/han_bien_nhan_de_tai.py`, chốt `tests/test_han_bien_nhan_khoa_de_tai_20261214.py`);
+giữa các cổng chỉ là ghi chú.
 
 <!-- EBM-MANDATORY-FINAL-GUARDRAIL -->
 ## Cổng bắt buộc trước khi trả lời
