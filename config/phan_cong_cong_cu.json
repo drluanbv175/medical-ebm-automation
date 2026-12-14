@@ -1403,6 +1403,19 @@
     "nt:tai_lap": "bộ tính tất định — cùng tham số có nguồn cho cùng kết quả"
    }
   },
+  "han_bien_nhan_de_tai.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "kiem-chung-trich-dan",
+   "cong": ["*"],
+   "viec": "hạn biên nhận rút bài 30 ngày / xác minh PMID 180 ngày chỉ CHẶN khi khoá đề tài (khoa_de_tai.danh_gia bật giai_doan_khoa_de_tai); giữa các cổng biên nhận quá hạn chỉ in ghi chú «kiểm lại khi khoá đề tài» — tín hiệu rút bài dương, chưa từng kiểm, mốc không đọc được vẫn chặn",
+   "nguoi_dung_phu": [],
+   "nguoi_kiem": [],
+   "chot_kiem": ["tests/test_han_bien_nhan_khoa_de_tai_20261214.py"],
+   "nguyen_tac": {
+    "tong:dat_chuan": "khoá đề tài kiểm lại toàn diện G0–G10 với hạn biên nhận đầy đủ — biên nhận quá hạn chặn khoá đề tài (bác sĩ 14/12/2026)",
+    "nt:trung_thuc": "luật chỉ kéo dài HẠN, không miễn KIỂM — quá hạn vẫn in ghi chú, chưa từng kiểm vẫn là chưa đo, tín hiệu rút bài dương chặn ngay"
+   }
+  },
   "hoi_quy_phan_doan.py": {
    "pham_vi": "nghien_cuu",
    "chu": "phan-tich-thong-ke",

@@ -297,7 +297,8 @@ mạng hỏng không bao giờ thành "đã xác minh".
 
 **Hai mức hạn dùng, KHÔNG được gộp:** tồn tại + metadata **180 ngày** (gần như bất biến) ·
 trạng thái **rút bài 30 ngày** (bài tốt hôm nay có thể bị rút ngày mai). Với đề tài nghiên cứu, cả hai hạn chỉ CHẶN
-khi khoá đề tài (bác sĩ 14/12/2026, `tools/han_bien_nhan_de_tai.py`); giữa các cổng chỉ là ghi chú.
+khi khoá đề tài (bác sĩ 14/12/2026, `tools/han_bien_nhan_de_tai.py`, chốt `tests/test_han_bien_nhan_khoa_de_tai_20261214.py`);
+giữa các cổng chỉ là ghi chú.
 
 <!-- EBM-MANDATORY-FINAL-GUARDRAIL -->
 ## Cổng bắt buộc trước khi trả lời
