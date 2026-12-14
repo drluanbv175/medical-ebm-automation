@@ -563,6 +563,48 @@
     "vai": "he_thong",
     "ma": "khoa_he_thong"
    }
+  },
+  {
+   "ma": "TD-20261214-v1-18",
+   "phien_ban": 1,
+   "luc": "2026-12-14T11:33:35Z",
+   "ly_do": "Phòng tái diễn CAPA-20261214-01 (C1a + BTM): khâu G0 soạn và kiểm máy chỉ dựa tóm tắt ⇒ kiem_tong_quan_g0_api nạp đoạn PHƯƠNG PHÁP toàn văn có trong kho cạnh đề tài, đối chiếu phần A/B/C bằng toàn văn và in mục «Đối chiếu toàn văn»; nhat_quan_xuyen_cong không tính bài G0 «không liên quan» là lạc đề khi ô sàng lọc khai «dung_lam_phuong_phap» (tài liệu định nghĩa/phương pháp, vd ADA Standards mục 2 trong BTM) — khai rỗng vẫn báo, nhánh không lọc không được miễn; dạy agent tong-quan-y-van; 11 test toàn văn + 1 test miễn trừ; 13 đột biến (mảnh config/dot_bien/g0-toan-van-capa-20261214.json) 13/13 bắt",
+   "tep": [
+    "tools/kiem_tong_quan_g0_api.py",
+    "tools/nhat_quan_xuyen_cong.py",
+    "tests/test_kiem_tong_quan_g0_toan_van_20261214.py",
+    "tests/test_tong_quan_trich_dan_20261115.py",
+    "config/dot_bien/g0-toan-van-capa-20261214.json",
+    ".claude/agents/tong-quan-y-van.md",
+    "runtime/manifests/agent_source_manifest.csv"
+   ],
+   "can_cu": [
+    {
+     "loai": "pr",
+     "gia_tri": "drluanbv175/medical-ebm-automation#653"
+    },
+    {
+     "loai": "commit",
+     "gia_tri": "4b496dcb"
+    },
+    {
+     "loai": "commit",
+     "gia_tri": "b4360717"
+    },
+    {
+     "loai": "capa",
+     "gia_tri": "CAPA-20261214-01"
+    },
+    {
+     "loai": "lenh",
+     "gia_tri": "python3 tools/kiem_dot_bien_dinh_ky.py --chi G0TV-LAC-DE-KHAI,G0TV-LAC-DE-RONG"
+    }
+   ],
+   "capa": "CAPA-20261214-01",
+   "tac_nhan": {
+    "vai": "he_thong",
+    "ma": "khoa_he_thong"
+   }
   }
  ]
 }
