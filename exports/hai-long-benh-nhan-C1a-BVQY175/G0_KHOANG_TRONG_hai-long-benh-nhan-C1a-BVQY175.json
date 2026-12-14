@@ -32,7 +32,7 @@
       "muc": ""
     }
   ],
-  "phat_bieu_khoang_trong": "Trong phạm vi đã tra (PubMed tới 2026-10-17, Europe PMC, Crossref tiếng Việt — §7 G0_TIM_BO_SUNG_PRISMA_S), đã có khảo sát hài lòng ngoại trú tại khoa khám theo yêu cầu (doi:10.52163/yhc.v67icd5.5018), tại bệnh viện quân y (doi:10.52163/yhc.v64i1.573) và tại BV Quân y 175 ở khoa YHCT (doi:10.52163/yhc.v66i1.1940), nhưng chưa thấy nghiên cứu tại Khoa C1a. Thời gian chờ từ phần mềm/HIS đã có (PMID 28690831; PMID 29915440) nhưng chưa thấy nghiên cứu gắn hài lòng với thời gian chờ lấy từ mốc HIS (bài gắn hai yếu tố dùng tự báo, PMID 34017606); đa mức cấp cơ sở/tỉnh đã có, chưa thấy ICC theo bàn khám.",
+  "phat_bieu_khoang_trong": "Trong phạm vi đã tra (PubMed tới 2026-10-17, Europe PMC, Crossref tiếng Việt — §7 G0_TIM_BO_SUNG_PRISMA_S), đã có khảo sát hài lòng ngoại trú tại khoa khám theo yêu cầu (doi:10.52163/yhc.v67icd5.5018), tại bệnh viện quân y (doi:10.52163/yhc.v64i1.573) và tại BV Quân y 175 ở khoa YHCT (doi:10.52163/yhc.v66i1.1940), nhưng chưa thấy nghiên cứu tại Khoa C1a. Thời gian chờ từ HIS đã có (PMID 28690831; PMID 29915440) và đã được gắn với hài lòng về thời gian khám chỉ bằng χ² (doi:10.52163/yhc.v67i7.5934); chưa thấy nghiên cứu gắn hài lòng chung với thời gian chờ từ mốc HIS có hiệu chỉnh nhiễu và tính gom cụm (bài đa mức dùng tự báo, PMID 34017606), chưa thấy ICC theo bàn khám.",
   "loai_khoang_trong": [
     "boi_canh",
     "cong_cu_do",
@@ -40,7 +40,7 @@
   ],
   "muc_novelty": {
     "muc": "nhan_rong_co_kiem_chung",
-    "y_nghia": "Không mới về chủ đề: đã có khảo sát tại Việt Nam, kể cả tại khoa khám theo yêu cầu và tại bệnh viện quân y (PMID 42625778; doi:10.52163/yhc.v67icd5.5018; doi:10.52163/yhc.v64i1.573). Giá trị nằm ở: dữ liệu nền tại chính Khoa C1a để cải tiến chất lượng và đối chiếu các kỳ sau; gắn mức hài lòng với thời gian chờ lấy từ mốc HIS thay vì tự báo hoặc bấm giờ (thời gian chờ từ HIS đơn thuần đã có — PMID 28690831; PMID 29915440); ước lượng ICC theo bàn khám trong một khoa (phân tích đa mức cấp cơ sở y tế/tỉnh đã có — PMID 34017606); kiểm định cấu trúc lĩnh vực có bổ sung chi phí (đề cương §3.5)."
+    "y_nghia": "Không mới về chủ đề: đã có khảo sát tại Việt Nam, kể cả tại khoa khám theo yêu cầu và tại bệnh viện quân y (PMID 42625778; doi:10.52163/yhc.v67icd5.5018; doi:10.52163/yhc.v64i1.573). Giá trị nằm ở: dữ liệu nền tại chính Khoa C1a để cải tiến chất lượng và đối chiếu các kỳ sau; gắn mức hài lòng CHUNG với thời gian chờ lấy từ mốc HIS, có hiệu chỉnh yếu tố nhiễu và tính gom cụm theo bàn khám (thời gian chờ từ HIS đơn thuần đã có — PMID 28690831; PMID 29915440; thời gian chờ từ bệnh án điện tử đã được gắn với hài lòng về thời gian khám, chỉ kiểm định χ² — doi:10.52163/yhc.v67i7.5934); ước lượng ICC theo bàn khám trong một khoa (phân tích đa mức cấp cơ sở y tế/tỉnh đã có — PMID 34017606); kiểm định cấu trúc lĩnh vực có bổ sung chi phí (đề cương §3.5)."
   },
   "trang_thai_nguon": {
     "pubmed": "partial",
@@ -70,7 +70,7 @@
     },
     {
       "ly_do": "khong_dung_thong_tin",
-      "giai_thich": "Bằng chứng gắn hài lòng với thời gian chờ dùng thời gian tự báo hoặc phỏng vấn (PMID 34017606; doi:10.55401/y8fmp830), không phải mốc HIS khách quan; phân tích đa mức ở cấp cơ sở/tỉnh, không ở cấp bàn khám; tổng quan hệ thống (PMID 32992600) ghi phần lớn nghiên cứu dùng bộ câu hỏi tự xây, thiếu công cụ chuẩn hoá — đề tài kiểm định cấu trúc lĩnh vực theo khung QĐ 56/QĐ-BYT có bổ sung chi phí."
+      "giai_thich": "Bằng chứng gắn hài lòng với thời gian chờ dùng thời gian tự báo hoặc phỏng vấn (PMID 34017606; doi:10.55401/y8fmp830); bài duy nhất lấy thời gian chờ từ bệnh án điện tử chỉ đo hài lòng về thời gian khám, so hai nhóm bằng χ², không hiệu chỉnh nhiễu, không tính gom cụm (doi:10.52163/yhc.v67i7.5934); phân tích đa mức ở cấp cơ sở/tỉnh, không ở cấp bàn khám; tổng quan hệ thống (PMID 32992600) ghi phần lớn nghiên cứu dùng bộ câu hỏi tự xây, thiếu công cụ chuẩn hoá — đề tài kiểm định cấu trúc lĩnh vực theo khung QĐ 56/QĐ-BYT có bổ sung chi phí."
     }
   ],
   "tong_quan_lam_nen": {
