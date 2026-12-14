@@ -461,6 +461,39 @@
     "vai": "agent",
     "ma": "dieu-phoi-nghien-cuu"
    }
+  },
+  {
+   "ma": "TD-20261214-v1-15",
+   "phien_ban": 1,
+   "luc": "2026-12-14T08:11:48Z",
+   "ly_do": "Thi hành lời bác sĩ «TQ-11 G8 duyệt A» (14/12/2026): sửa chữ NTC-G8-1 (ten + noi_dung) và khung_cong.G8 (toi_cao + huong_hoan_thien[0]) theo nguyên văn bảng §3 gói GOI-QUYET-DINH-NTC-G8-1-PHAN-BIEN-API_20261213; tính lại BAM_DA_DUYET; YC-25 ghi da_duyet; dạy dieu-phoi-g8 + binh-duyet (bản sao agent + manifest)",
+   "tep": [
+    "config/nguyen_tac_cong.json",
+    "tools/nguyen_tac_cong.py",
+    "config/yeu_cau_hoan_thien.json",
+    ".claude/agents/dieu-phoi-g8.md",
+    ".claude/agents/binh-duyet.md",
+    "runtime/manifests/agent_source_manifest.csv"
+   ],
+   "can_cu": [
+    {
+     "loai": "pr",
+     "gia_tri": "EBM-drluanbv175#768"
+    },
+    {
+     "loai": "tep",
+     "gia_tri": "goc:audit/GOI-QUYET-DINH-NTC-G8-1-PHAN-BIEN-API_20261213.md"
+    },
+    {
+     "loai": "su_kien",
+     "gia_tri": "bác sĩ duyệt «TQ-11 G8 duyệt A» trong chat 14/12/2026"
+    }
+   ],
+   "capa": null,
+   "tac_nhan": {
+    "vai": "agent",
+    "ma": "dieu-phoi-nghien-cuu"
+   }
   }
  ]
 }

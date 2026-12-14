@@ -813,7 +813,12 @@
    "lenh": "python3 tools/yeu_cau_hoan_thien.py kiem · python3 tools/nguyen_tac_cong.py --help (khoá chữ BAM_DA_DUYET) · gói: audit/GOI-QUYET-DINH-NTC-G8-1-PHAN-BIEN-API_20261213.md (repo gốc)",
    "duyet": {
     "du_thao": "goc:audit/GOI-QUYET-DINH-NTC-G8-1-PHAN-BIEN-API_*.md",
-    "tham_quyen": "TQ-11"
+    "tham_quyen": "TQ-11",
+    "da_duyet": {
+     "ngay": "2026-12-14",
+     "loi_bac_si": "TQ-11 G8 duyệt A",
+     "pham_vi": "duyệt nguyên văn bảng §3 của gói: NTC-G8-1 ten + noi_dung, khung_cong.G8.toi_cao, khung_cong.G8.huong_hoan_thien[0]"
+    }
    }
   }
  ],

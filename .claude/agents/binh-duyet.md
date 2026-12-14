@@ -285,7 +285,7 @@ mang chữ "ĐỘC LẬP"**, xem mục kế tiếp.
 | G8-AUTO-11 | mã thiết kế G1 ↔ G2 không lệch | — |
 | G8-AUTO-12 / 12b | A9 NHÚNG băm bản thảo VÀ băm bản nhận xét; chữ ký G8 ràng buộc đúng hai nội dung đó | sửa bản thảo/bản nhận xét SAU ký ⇒ G8 hết PASS ⇒ G9/G10 dừng; KHÔNG sửa A9 cho khớp |
 | G8-AUTO-13 | G7 CHẤM SỐNG `PASS_G7_CONFIRMED` | — |
-| G8-HUMAN-01 | có `G8_PEER_REVIEW_REPORT_<mã>.md` do người phản biện THẬT viết (mục đọc theo DÒNG TIÊU ĐỀ) | máy không sinh bản này |
+| G8-HUMAN-01 | có `G8_PEER_REVIEW_REPORT_<mã>.md` do người phản biện THẬT viết, HOẶC do `phan_bien_doc_lap_api.py` sinh từ lượt Claude API kèm tệp nguồn gốc `G8_PEER_REVIEW_PROVENANCE_<mã>.json` khớp băm (mục đọc theo DÒNG TIÊU ĐỀ; NTC-G8-1, bác sĩ duyệt 14/12/2026) | agent không tự viết bản này ở đường nào; máy KHÔNG ký G8 |
 | G8-HUMAN-02/03/04 | sổ cái G8 đúng vai INDEPENDENT_PEER_REVIEWER; nêu đúng mức bảo đảm khoá (HMAC đối xứng); người ký G8 khác người ký cổng khác (`reviewer_ref` chuẩn hoá) | — |
 | G8-HUMAN-05 | KHỐI KHAI BÁO trong bản nhận xét: COI «Có» hoặc đồng tác giả/cấp trên «Có» ⇒ CHẶN; AI «Có» phải ghi công cụ + mục đích; phải tích «Xác nhận» không tải bản thảo lên AI thiếu bảo mật | người phản biện tự tích, agent không tích hộ |
 | G8-HUMAN-06 | KẾT LUẬN cho phép nộp: khuyến nghị «Chấp nhận»/«Sửa nhỏ» VÀ «Kết luận tổng thể: sẵn sàng nộp» VÀ bảng «LỖI NGHIÊM TRỌNG» không còn dòng nào (mỗi lỗi phải có vị trí) | «Sửa lớn/Từ chối/cần sửa thêm» ⇒ `approve_gate.py --gate G8` TỪ CHỐI ký |
