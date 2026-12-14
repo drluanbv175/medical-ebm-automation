@@ -18,6 +18,15 @@ MÁY KIỂM LẠI câu trả lời: mọi «trích» phải có NGUYÊN VĂN tro
 khoảng trống); định danh nêu ra phải thuộc danh sách được giao; số trong tóm tắt của agent phải có trong abstract.
 Không khớp ⇒ «máy không xác minh được căn cứ» — không bao giờ coi lời model là đúng khi chưa kiểm được.
 
+TOÀN VĂN (14/12/2026, CAPA-20261214-01): tóm tắt [7] của C1a viết «đo thời gian chờ khám», còn toàn văn mục 2.5 ghi thời
+gian chờ «được trích xuất trên hệ thống bệnh án điện tử» — chấm theo abstract thì ô sai được phán «trung_thuc» và lỗi
+lan xuống G1 và đề cương. Nay bài nào có tệp toàn văn trong kho của đề tài (`toan_van_oa/PMID-<pmid>_*.xml`,
+`toan_van_tltk/PMID-<pmid>*.pdf` hoặc `toan_van_tltk/DOI-<doi>.pdf`) thì cả ba phần gửi kèm ĐOẠN PHƯƠNG PHÁP trích từ
+toàn văn (từ đề mục Methods/Đối tượng và phương pháp tới đề mục Kết quả, tối đa `TOI_DA_PHUONG_PHAP` ký tự); thiết kế,
+cách đo biến số, cỡ mẫu chấm theo toàn văn; «trích» được phép lấy từ đoạn đó và máy kiểm nguyên văn trên cả đoạn đó.
+Tệp không khớp tiêu đề bài (nghi gắn nhầm) hoặc không tìm được đề mục phương pháp ⇒ KHÔNG dùng, ghi lý do vào báo cáo;
+mỗi mục phần A ghi `doi_chieu` = «toan_van» hay «abstract» — báo cáo không bao giờ ngầm coi abstract là toàn văn.
+
 Ranh giới: TƯ VẤN, chỉ cảnh báo — không sửa tệp G0, không ghi gate_params, không mở/chặn cổng. CHẠY KHÔ mặc định (in
 số lượt gọi + ước chi phí); `--goi-api` mới lấy abstract + gọi API (tính phí, đi qua trần chi phí tháng của
 `api_claude_nc`) + ghi báo cáo `exports/<mã>/kiem_may_api/G0_KIEM_TONG_QUAN_<mã>.{md,json}`. Độ đúng đo bằng nhãn bác
@@ -35,6 +44,7 @@ import hashlib
 import json
 import re
 import sys
+import unicodedata
 from dataclasses import asdict
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple
@@ -49,9 +59,12 @@ if hasattr(sys.stdout, "reconfigure"):
 import api_claude_nc as API  # noqa: E402
 import g0_tong_hop as GTH  # noqa: E402
 import kiem_noi_dung_trich_dan as KND  # noqa: E402
+import kiem_trich_dan_toan_van as KTV  # noqa: E402
 
 NGUON = "kiem_tong_quan_g0_api"
 SO_BAI_MOI_LO = 8
+TOI_DA_PHUONG_PHAP = 4000  # ký tự đoạn phương pháp mỗi bài (~1.500 token tiếng Việt)
+TOKEN_DOAN_PHUONG_PHAP = 1500
 TEN_BAO_CAO = "G0_KIEM_TONG_QUAN_{s}"
 NHOM_BAI = ("sang_loc", "nguon_bo_sung", "sang_loc_khong_loc")
 MUC_A = {
@@ -69,8 +82,10 @@ TEN = {"thiet_ke": "thiết kế", "lien_quan": "mức liên quan", "tom_tat": "
 
 HE_THONG_A = (
     "Bạn là người chấm chéo nhiệm vụ G0-T3 (tổng hợp bằng chứng) của một đề cương nghiên cứu y khoa. Với MỖI bài được "
-    "giao, chỉ dựa trên TIÊU ĐỀ + LOẠI XUẤT BẢN + ABSTRACT được cung cấp và PICO đã chốt (không dùng trí nhớ về bài "
-    "báo), chấm ba trường mà agent đã ghi trong bảng sàng lọc:\n"
+    "giao, chỉ dựa trên TIÊU ĐỀ + LOẠI XUẤT BẢN + ABSTRACT và — khi có — ĐOẠN PHƯƠNG PHÁP TỪ TOÀN VĂN được cung cấp, "
+    "cùng PICO đã chốt (không dùng trí nhớ về bài báo), chấm ba trường mà agent đã ghi trong bảng sàng lọc. Bài có "
+    "đoạn toàn văn: thiết kế, CÁCH ĐO biến số (đo trực tiếp hay trích từ hồ sơ/phần mềm), cỡ mẫu và quần thể chấm THEO "
+    "TOÀN VĂN — abstract nói khác toàn văn thì toàn văn thắng:\n"
     "- thiet_ke: dung (thiết kế agent ghi khớp abstract) · sai (abstract cho thấy thiết kế khác, vd ghi «thử nghiệm "
     "ngẫu nhiên» mà là cắt ngang) · khong_du_thong_tin;\n"
     "- lien_quan: agent xếp truc_tiep / gian_tiep / khong so với PICO. hop_ly · khong_hop_ly (ghi trong ly_do mức nên "
@@ -78,8 +93,8 @@ HE_THONG_A = (
     + GTH.thang_lien_quan() + "\n"
     "- tom_tat: trung_thuc · sai_lech (số liệu, chiều hiệu ứng hoặc quần thể khác abstract) · khong_du_thong_tin. Phần "
     "nhận xét của agent về mức liên quan («khác bối cảnh», «chạm trục…») không phải tóm tắt — không chấm.\n"
-    "Luật: mức sai / khong_hop_ly / sai_lech phải kèm «trich» là cụm NGUYÊN VĂN ≤ 25 từ chép đúng từng chữ từ tiêu đề "
-    "hoặc abstract của CHÍNH bài đó, và ly_do ≤ 30 từ tiếng Việt; mức khác để trich rỗng. Không chắc thì "
+    "Luật: mức sai / khong_hop_ly / sai_lech phải kèm «trich» là cụm NGUYÊN VĂN ≤ 25 từ chép đúng từng chữ từ tiêu đề, "
+    "abstract hoặc đoạn toàn văn của CHÍNH bài đó, và ly_do ≤ 30 từ tiếng Việt; mức khác để trich rỗng. Không chắc thì "
     "khong_du_thong_tin — KHÔNG đoán. Trả DUY NHẤT một đối tượng JSON: "
     '{"ket_qua":[{"id":"B001","thiet_ke":{"muc":"dung","trich":"","ly_do":""},'
     '"lien_quan":{"muc":"hop_ly","trich":"","ly_do":""},"tom_tat":{"muc":"trung_thuc","trich":"","ly_do":""}}]}'
@@ -89,7 +104,8 @@ HE_THONG_A = (
 HE_THONG_C = (
     "Bạn là người chấm chéo nhiệm vụ G0-T4 (khoảng trống nghiên cứu) của một đề cương y khoa. Được cho: PICO đã chốt; "
     "PHÁT BIỂU KHOẢNG TRỐNG, loại khoảng trống, mức tính mới và ý nghĩa mà agent đề xuất; các bài agent xếp «liên quan "
-    "trực tiếp» (tiêu đề + loại xuất bản + abstract). Chỉ dựa trên văn bản được cho, tìm vấn đề CÓ CĂN CỨ:\n"
+    "trực tiếp» (tiêu đề + loại xuất bản + abstract, kèm đoạn phương pháp từ toàn văn khi có — cách đo/thiết kế theo "
+    "toàn văn). Chỉ dựa trên văn bản được cho, tìm vấn đề CÓ CĂN CỨ:\n"
     "- da_tra_loi: một bài được cho đã trả lời ĐÚNG câu hỏi PICO trong CÙNG quần thể và bối cảnh mà phát biểu nói "
     "«chưa có» (cùng chủ đề nhưng khác nước/bối cảnh/kết cục thì KHÔNG tính);\n"
     "- novelty_khong_khop: mức tính mới khai không khớp bằng chứng (vd «mới hoàn toàn» trong khi có bài cùng câu "
@@ -97,7 +113,8 @@ HE_THONG_C = (
     "- tuyet_doi_hoa: phát biểu khẳng định tuyệt đối («chưa từng», «lần đầu tiên») vượt phạm vi tìm đã khai;\n"
     "- loai_khong_khop: loại khoảng trống khai không khớp nội dung phát biểu.\n"
     "Luật: da_tra_loi / novelty_khong_khop ghi «dinh_danh» đúng như danh sách (vd «PMID 12345678» hoặc «doi:10.x/y») "
-    "và «trich» NGUYÊN VĂN ≤ 25 từ từ abstract của CHÍNH bài đó; tuyet_doi_hoa / loai_khong_khop để dinh_danh rỗng và "
+    "và «trich» NGUYÊN VĂN ≤ 25 từ từ abstract hoặc đoạn toàn văn của CHÍNH bài đó; tuyet_doi_hoa / "
+    "loai_khong_khop để dinh_danh rỗng và "
     "trích NGUYÊN VĂN từ phát biểu/ý nghĩa. ly_do ≤ 40 từ tiếng Việt. Không có vấn đề có căn cứ thì trả danh sách "
     'rỗng — KHÔNG bịa vấn đề cho có. Trả DUY NHẤT JSON: {"van_de":[{"loai":"da_tra_loi","dinh_danh":"PMID 1",'
     '"trich":"…","ly_do":"…"}]}'
@@ -178,11 +195,95 @@ def lay_abstract_bai(bai: Sequence[Dict[str, Any]], lay=None, lay_doi=None) -> T
     return dung, ly_do
 
 
+# ── toàn văn trong kho của đề tài (CAPA-20261214-01) ──────────────────────────────────────────────────────────────
+_SO_DE_MUC = r"^[ \t]*(?:[IVX]+\.|\d+(?:\.\d+)*\.?)?[ \t]*"
+_DE_MUC_PP = re.compile(
+    _SO_DE_MUC + r"(?:(?:materials?|patients?|subjects?|participants?|research\s+design)\s+and\s+methods|methods?|"
+    r"methodology|material(?:es)?\s+y\s+m[ée]todos|m[ée]todos?|mat[ée]riels?\s+et\s+m[ée]thodes|m[ée]thodes|"
+    r"đối\s+tượng\s+và\s+phương\s+pháp(?:\s+nghiên\s+cứu)?|phương\s+pháp\s+nghiên\s+cứu)[ \t]*$",
+    re.I | re.M)
+_DE_MUC_KQ = re.compile(_SO_DE_MUC + r"(?:results?|resultados|r[ée]sultats|kết\s+quả(?:\s+nghiên\s+cứu)?)[ \t]*$",
+                        re.I | re.M)
+
+
+def tep_toan_van(out_dir: Path, pmid: Optional[str], doi: Optional[str]) -> List[Path]:
+    """Tệp toàn văn của bài trong kho đề tài, theo thứ tự ưu tiên: PMC XML → PDF đặt tay theo PMID → theo DOI."""
+    ung: List[Path] = []
+    if pmid:
+        ung += sorted((out_dir / "toan_van_oa").glob(f"PMID-{pmid}_*.xml"))
+        ung += sorted((out_dir / "toan_van_tltk").glob(f"PMID-{pmid}*.pdf"))
+    if doi:
+        ung.append(out_dir / "toan_van_tltk" / f"DOI-{doi.lower().replace('/', '_')}.pdf")
+    return [p for p in ung if p.is_file()]
+
+
+def doan_phuong_phap(van: str) -> str:
+    """Từ đề mục phương pháp ĐỨNG RIÊNG MỘT DÒNG (không bắt nhãn «Methods:» của abstract có cấu trúc) tới đề mục kết
+    quả, tối đa `TOI_DA_PHUONG_PHAP` ký tự. Không thấy đề mục ⇒ chuỗi rỗng (không đoán đoạn nào là phương pháp)."""
+    m = _DE_MUC_PP.search(van)
+    if not m:
+        return ""
+    doan = van[m.start():m.start() + TOI_DA_PHUONG_PHAP]
+    k = _DE_MUC_KQ.search(doan, m.end() - m.start())
+    return (doan[:k.start()] if k else doan).strip()
+
+
+def _doc_toan_van(p: Path) -> str:
+    try:
+        van = KTV.van_pmc_xml(p) if p.suffix.lower() == ".xml" else KTV.van_pdf(p.read_bytes())
+    except Exception:  # XML hỏng / PDF không đọc được — không dùng, không đoán
+        return ""
+    return unicodedata.normalize("NFKC", van or "")
+
+
+def nap_toan_van(out_dir: Path, bai: Sequence[Dict[str, Any]], tai_lieu: Dict[str, Dict]) -> Dict[str, str]:
+    """Thay bản ghi của bài có tệp toàn văn dùng được bằng bản SAO có thêm `toan_van_doan` + `toan_van_nguon` (không
+    sửa đối tượng của bên gọi — bản ghi abstract có thể dùng chung); trả {định danh: lý do} cho bài CÓ tệp mà không
+    dùng được (ít chữ, nghi gắn nhầm bài, không thấy đề mục phương pháp)."""
+    doi_cua = {dinh_danh(b): b.get("doi") for b in bai if b.get("pmid") or b.get("doi")}
+    khong_dung: Dict[str, str] = {}
+    for dd, r in list(tai_lieu.items()):
+        pmid = dd[5:] if dd.startswith("PMID ") else None
+        doi = dd[4:] if dd.startswith("doi:") else doi_cua.get(dd)
+        ghi: List[str] = []
+        for p in tep_toan_van(out_dir, pmid, doi):
+            van = _doc_toan_van(p)
+            if len(van) < KTV.CHU_TOI_THIEU:
+                ghi.append(f"{p.name}: không có lớp chữ")
+                continue
+            tu = KTV._tu_dai(str(r.get("title") or ""))
+            ty_le = len(tu & KTV._tu_dai(van[:6000])) / len(tu) if tu else 0.0
+            if ty_le < KTV.NGUONG_TIEU_DE:
+                ghi.append(f"{p.name}: phần đầu chỉ khớp {ty_le:.0%} từ của tiêu đề — nghi gắn nhầm bài")
+                continue
+            doan = doan_phuong_phap(van)
+            if not doan:
+                ghi.append(f"{p.name}: không tìm thấy đề mục phương pháp")
+                continue
+            tai_lieu[dd] = {**r, "toan_van_doan": doan, "toan_van_nguon": p.name}
+            break
+        else:
+            if ghi:
+                khong_dung[dd] = "; ".join(ghi)
+    return khong_dung
+
+
+def _phan_toan_van(r: Dict[str, Any]) -> str:
+    return (f"\nĐoạn PHƯƠNG PHÁP từ TOÀN VĂN ({r['toan_van_nguon']}):\n{r['toan_van_doan']}"
+            if r.get("toan_van_doan") else "")
+
+
+def _nguon_doi_chieu(r: Dict[str, Any]) -> str:
+    """Văn bản máy dùng để kiểm nguyên văn «trích» và số liệu: tiêu đề + abstract (+ đoạn toàn văn khi có)."""
+    return f"{r.get('title', '')}\n{r.get('abstract', '')}\n{r.get('toan_van_doan', '')}"
+
+
 # ── phần A: bảng sàng lọc ─────────────────────────────────────────────────────────────────────────────────────────
 def _khoi_bai(b: Dict[str, Any], r: Dict[str, Any]) -> str:
     return (f"[{b['id']}] {dinh_danh(b)}\nTiêu đề: {r.get('title', '')}\n"
             f"Loại xuất bản: {', '.join(r.get('publication_types') or []) or 'không ghi'}\n"
-            f"Abstract:\n{r.get('abstract', '')}\n— Agent ghi: thiết kế «{b['thiet_ke_that']}» · mức liên quan "
+            f"Abstract:\n{r.get('abstract', '')}{_phan_toan_van(r)}\n"
+            f"— Agent ghi: thiết kế «{b['thiet_ke_that']}» · mức liên quan "
             f"«{b['lien_quan']}» · tóm tắt «{b['tom_tat']}»"
             + (f" · lý do «{b['ly_do']}»" if b.get("ly_do") else ""))
 
@@ -200,11 +301,12 @@ def kiem_tra_a(lo: Sequence[Dict[str, Any]], dl: Any, tai_lieu: Dict[str, Dict])
     ra: List[Dict[str, Any]] = []
     for b in lo:
         r = tai_lieu[dinh_danh(b)]
-        nguon = f"{r.get('title', '')}\n{r.get('abstract', '')}"
+        nguon = _nguon_doi_chieu(r)
         m = theo.get(b["id"])
         for truong, hop_le in MUC_A.items():
             o = (m or {}).get(truong) if isinstance((m or {}).get(truong), dict) else None
-            kq = {"id": b["id"], "dinh_danh": dinh_danh(b), "nhom": b["nhom"], "truong": truong, "co": []}
+            kq = {"id": b["id"], "dinh_danh": dinh_danh(b), "nhom": b["nhom"], "truong": truong, "co": [],
+                  "doi_chieu": "toan_van" if r.get("toan_van_doan") else "abstract"}
             if o is None:
                 ra.append({**kq, "muc": "khong_kiem_duoc", "ly_do": "máy không trả kết quả cho trường này"})
                 continue
@@ -257,8 +359,10 @@ def chay_b(th: Dict[str, Any], tai_lieu_dd: Dict[str, Dict], *, model: str, clie
     van, so = doan_tong_hop(th)
     cau = KND.tach_cau_khang_dinh(van)
     theo_so = {k: dd for dd, k in so.items()}
+    # A12 kiểm nguyên văn trên trường «abstract» ⇒ đoạn toàn văn nối vào đó, có nhãn nguồn (CAPA-20261214-01)
     tai_lieu = {k: {**tai_lieu_dd[dd], "pmid": dd[5:] if dd.startswith("PMID ") else None,
-                    "doi": dd[4:] if dd.startswith("doi:") else None}
+                    "doi": dd[4:] if dd.startswith("doi:") else None,
+                    "abstract": str(tai_lieu_dd[dd].get("abstract") or "") + _phan_toan_van(tai_lieu_dd[dd])}
                 for k, dd in theo_so.items() if dd in tai_lieu_dd}
     if not cau or not tai_lieu:
         return [asdict(c) for c in cau], [], {"so_lo": 0, "token_vao": 0, "token_ra": 0, "lo_loi": 0, "loi": []}
@@ -281,7 +385,7 @@ def van_ban_khoang_trong(kt: Dict[str, Any]) -> str:
 def loi_nhan_c(kt: Dict[str, Any], truc_tiep: Sequence[Dict[str, Any]], tai_lieu: Dict[str, Dict], pico: str) -> str:
     khoi = [f"{dinh_danh(b)}\nTiêu đề: {tai_lieu[dinh_danh(b)].get('title', '')}\nLoại xuất bản: "
             f"{', '.join(tai_lieu[dinh_danh(b)].get('publication_types') or []) or 'không ghi'}\nAbstract:\n"
-            f"{tai_lieu[dinh_danh(b)].get('abstract', '')}" for b in truc_tiep]
+            f"{tai_lieu[dinh_danh(b)].get('abstract', '')}{_phan_toan_van(tai_lieu[dinh_danh(b)])}" for b in truc_tiep]
     return ("PICO ĐÃ CHỐT:\n" + (pico or "(không có)") + "\n\n" + van_ban_khoang_trong(kt)
             + "\n\nCÁC BÀI AGENT XẾP «LIÊN QUAN TRỰC TIẾP»:\n\n" + ("\n\n---\n\n".join(khoi) or "(không có)"))
 
@@ -307,7 +411,7 @@ def kiem_tra_c(dl: Any, kt: Dict[str, Any], truc_tiep: Sequence[Dict[str, Any]],
             else:
                 k["dinh_danh"] = dd
                 r = tai_lieu.get(dd) or {}
-                if not API.co_nguyen_van(k["trich"], f"{r.get('title', '')}\n{r.get('abstract', '')}"):
+                if not API.co_nguyen_van(k["trich"], _nguon_doi_chieu(r)):
                     k["co"].append("can_cu_khong_khop")
         elif not API.co_nguyen_van(k["trich"], phat_bieu):
             k["co"].append("can_cu_khong_khop")
@@ -391,7 +495,8 @@ def _o(s: Any) -> str:
     return str(s or "").replace("|", "/").replace("\n", " ").strip()
 
 
-def bao_cao_md(study: str, kq: Dict[str, Any], model: str, luc: str, ly_do_tl: Dict[str, str]) -> str:
+def bao_cao_md(study: str, kq: Dict[str, Any], model: str, luc: str, ly_do_tl: Dict[str, str],
+               toan_van: Optional[Dict[str, str]] = None, tv_khong_dung: Optional[Dict[str, str]] = None) -> str:
     tk = kq["thong_ke"]
     a_xem = [k for k in kq["a"] if can_xem_a(k)]
     b_xem = [k for k in kq["b"] if can_xem_b(k)]
@@ -403,8 +508,11 @@ def bao_cao_md(study: str, kq: Dict[str, Any], model: str, luc: str, ly_do_tl: D
          f"- A. bảng sàng lọc: {len({k['id'] for k in kq['a']})} bài · cần xem {len(a_xem)} trường",
          f"- B. đoạn tổng hợp: {len(kq['cau_b'])} đoạn dẫn nguồn · cần xem {len(b_xem)} cặp",
          f"- C. khoảng trống: {len(c_xem)} vấn đề", "",
-         "So với TIÊU ĐỀ + ABSTRACT (PubMed; bài chỉ có mã DOI thì lấy qua Europe PMC/Crossref), không phải toàn văn. "
-         "Mọi «trích» đã được máy đối chiếu nguyên văn; không khớp thì xếp «máy không xác minh được căn cứ».", "",
+         "So với TIÊU ĐỀ + ABSTRACT (PubMed; bài chỉ có mã DOI thì lấy qua Europe PMC/Crossref)"
+         + (f", kèm ĐOẠN PHƯƠNG PHÁP TOÀN VĂN cho {len(toan_van)} bài có tệp trong kho đề tài (mục «Đối chiếu toàn "
+            "văn»); bài còn lại CHỈ so với abstract." if toan_van else
+            " — KHÔNG bài nào có đoạn toàn văn dùng được trong kho đề tài: mọi phán quyết chỉ so với abstract.")
+         + " Mọi «trích» đã được máy đối chiếu nguyên văn; không khớp thì xếp «máy không xác minh được căn cứ».", "",
          "## A. Bảng sàng lọc G0-T3 — cần agent phân xử", "",
          "| Mã | Bài | Nhóm | Trường | Máy phán | Lý do / cờ | Căn cứ trong abstract |",
          "|---|---|---|---|---|---|---|"]
@@ -424,6 +532,10 @@ def bao_cao_md(study: str, kq: Dict[str, Any], model: str, luc: str, ly_do_tl: D
     kkd = [k for k in kq["a"] + kq["b"] + kq["c"] if k.get("muc") == "khong_kiem_duoc"]
     d += ["", "## Không kiểm được", ""] + ([f"- {k.get('id')} {k.get('dinh_danh') or ''}: {k.get('ly_do')}"
                                               for k in kkd] or ["- Không có."])
+    d += ["", "## Đối chiếu toàn văn", ""] + ([f"- {k}: đoạn phương pháp từ {v}" for k, v in sorted((toan_van or {})
+                                                                                                    .items())]
+                                                 or ["- Không bài nào có đoạn toàn văn dùng được."])
+    d += [f"- {k}: CÓ tệp nhưng không dùng — {v}" for k, v in sorted((tv_khong_dung or {}).items())]
     d += ["", "## Bài không dùng được abstract", ""] + ([f"- {k}: {v}" for k, v in sorted(ly_do_tl.items())]
                                                         or ["- Không có."])
     if tk.get("loi"):
@@ -469,17 +581,21 @@ def main(argv: Optional[Sequence[str]] = None, client: Any = None, lay=None, lay
                + len(bai) * (KND.TOKEN_MOI_ABSTRACT + 120) + len(so_b) * KND.TOKEN_MOI_ABSTRACT
                + (API.uoc_token(HE_THONG_C) + KND.TOKEN_MOI_ABSTRACT * sum(1 for b in bai if b["lien_quan"] ==
                                                                             "truc_tiep") if kt else 0))
+        co_tv = sum(1 for b in bai if tep_toan_van(out, b.get("pmid"), b.get("doi")))
+        vao += co_tv * TOKEN_DOAN_PHUONG_PHAP * 2  # phần A + phần B/C
         ra_tok = len(bai) * 3 * 60 + len(so_b) * 90 + (600 if kt else 0)
         kh = {"study": a.study, "so_bai": len(bai), "theo_nhom": {n: sum(1 for b in bai if b["nhom"] == n)
                                                                  for n in NHOM_BAI},
               "so_dinh_danh_doan_tong_hop": len(so_b), "co_khoang_trong": bool(kt), "loi_khoang_trong": loi_kt,
-              "pico": bool(pico), "so_luot_goi": so_lo, "uoc_tinh": API.in_chi_phi(vao, ra_tok, model)}
+              "pico": bool(pico), "so_bai_co_tep_toan_van": co_tv, "so_luot_goi": so_lo,
+              "uoc_tinh": API.in_chi_phi(vao, ra_tok, model)}
         if a.json:
             print(json.dumps(kh, ensure_ascii=False, indent=1))
         else:
             print(f"CHẠY KHÔ — {a.study}: {len(bai)} bài bảng sàng lọc ({kh['theo_nhom']}), {len(so_b)} định danh "
                   f"trong đoạn tổng hợp, khoảng trống: {'có' if kt else 'chưa có tệp'}; PICO đã chốt: "
-                  f"{'có' if pico else 'KHÔNG'}.")
+                  f"{'có' if pico else 'KHÔNG'}; {co_tv}/{len(bai)} bài có tệp toàn văn trong kho đề tài (gửi kèm "
+                  "đoạn phương pháp).")
             print(f"Sẽ gọi {so_lo} lượt · ước {kh['uoc_tinh']}. Gọi thật: thêm --goi-api (tính phí).")
         return 0
     try:
@@ -497,6 +613,8 @@ def main(argv: Optional[Sequence[str]] = None, client: Any = None, lay=None, lay
     if not tai_lieu:
         print("⚪ Không bài nào có abstract dùng được — KHÔNG kiểm được (không phải «đúng hết»).")
         return 2
+    tv_khong_dung = nap_toan_van(out, bai, tai_lieu)
+    toan_van = {dd: r["toan_van_nguon"] for dd, r in tai_lieu.items() if r.get("toan_van_doan")}
     try:
         kq = chay(th, kt, tai_lieu, pico, model=model, client=client, lo=a.lo)
     except API.ThieuKhoa as exc:
@@ -510,7 +628,8 @@ def main(argv: Optional[Sequence[str]] = None, client: Any = None, lay=None, lay
     ra_dir = Path(a.ra) if a.ra else out / "kiem_may_api"
     ra_dir.mkdir(parents=True, exist_ok=True)
     ten = TEN_BAO_CAO.format(s=a.study)
-    (ra_dir / f"{ten}.md").write_text(bao_cao_md(a.study, kq, model, luc, ly_do_tl), encoding="utf-8", newline="\n")
+    (ra_dir / f"{ten}.md").write_text(bao_cao_md(a.study, kq, model, luc, ly_do_tl, toan_van, tv_khong_dung),
+                                          encoding="utf-8", newline="\n")
     p_th = out / GTH.TEP_TONG_HOP.format(study=a.study)
     p_kt = out / GTH.TEP_KHOANG_TRONG.format(study=a.study)
     (ra_dir / f"{ten}.json").write_text(json.dumps({
@@ -519,7 +638,8 @@ def main(argv: Optional[Sequence[str]] = None, client: Any = None, lay=None, lay
         "loi_dan_sha256": hashlib.sha256((HE_THONG_A + HE_THONG_C + KND.HE_THONG).encode("utf-8")).hexdigest()[:12],
         "pico": pico, "thong_ke": {k: v for k, v in kq["thong_ke"].items() if k != "loi"},
         "loi": kq["thong_ke"].get("loi", []), "a": kq["a"], "cau_b": kq["cau_b"], "b": kq["b"], "c": kq["c"],
-        "bai_khong_dung": ly_do_tl, "luu_y": API.DISCLAIMER}, ensure_ascii=False, indent=1) + "\n",
+        "bai_khong_dung": ly_do_tl, "toan_van": toan_van, "toan_van_khong_dung": tv_khong_dung,
+        "luu_y": API.DISCLAIMER}, ensure_ascii=False, indent=1) + "\n",
         encoding="utf-8", newline="\n")
     tk = kq["thong_ke"]
     API.ghi_nhat_ky_api("error" if tk["so_lo"] and tk.get("lo_loi_api", 0) == tk["so_lo"] else "ok",

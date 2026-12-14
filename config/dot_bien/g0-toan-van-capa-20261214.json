@@ -1,0 +1,93 @@
+{
+ "ghi_chu": "14/12/2026 — CAPA-20261214-01 (C1a): kiem_tong_quan_g0_api chỉ so ô bảng sàng lọc/đoạn tổng hợp/khoảng trống với tóm tắt nên phán «trung_thuc» cho mô tả sai cách đo của tài liệu [7] (toàn văn: thời gian chờ trích từ bệnh án điện tử). Nay nạp đoạn phương pháp từ toàn văn trong kho đề tài cho cả ba phần.",
+ "dot_bien": [
+  {
+   "ma": "G0TV-KHOI-A",
+   "chot": "[toàn văn G0 14/12 · CAPA-20261214-01] phần A không gửi đoạn phương pháp toàn văn ⇒ đỏ",
+   "tep": "tools/kiem_tong_quan_g0_api.py",
+   "cu": "            f\"Abstract:\\n{r.get('abstract', '')}{_phan_toan_van(r)}\\n\"",
+   "moi": "            f\"Abstract:\\n{r.get('abstract', '')}\\n\"",
+   "test": "tests/test_kiem_tong_quan_g0_toan_van_20261214.py"
+  },
+  {
+   "ma": "G0TV-NGUON-A",
+   "chot": "[toàn văn G0 14/12 · CAPA-20261214-01] phần A kiểm nguyên văn chỉ trên tiêu đề + abstract ⇒ trích từ toàn văn bị cờ sai ⇒ đỏ",
+   "tep": "tools/kiem_tong_quan_g0_api.py",
+   "cu": "        nguon = _nguon_doi_chieu(r)",
+   "moi": "        nguon = f\"{r.get('title', '')}\\n{r.get('abstract', '')}\"",
+   "test": "tests/test_kiem_tong_quan_g0_toan_van_20261214.py"
+  },
+  {
+   "ma": "G0TV-PHAN-B",
+   "chot": "[toàn văn G0 14/12 · CAPA-20261214-01] phần B (A12) không nhận đoạn toàn văn ⇒ đỏ",
+   "tep": "tools/kiem_tong_quan_g0_api.py",
+   "cu": "                    \"abstract\": str(tai_lieu_dd[dd].get(\"abstract\") or \"\") + _phan_toan_van(tai_lieu_dd[dd])}",
+   "moi": "                    \"abstract\": str(tai_lieu_dd[dd].get(\"abstract\") or \"\")}",
+   "test": "tests/test_kiem_tong_quan_g0_toan_van_20261214.py"
+  },
+  {
+   "ma": "G0TV-PHAN-C",
+   "chot": "[toàn văn G0 14/12 · CAPA-20261214-01] phần C không gửi đoạn toàn văn ⇒ đỏ",
+   "tep": "tools/kiem_tong_quan_g0_api.py",
+   "cu": "            f\"{tai_lieu[dinh_danh(b)].get('abstract', '')}{_phan_toan_van(tai_lieu[dinh_danh(b)])}\" for b in truc_tiep]",
+   "moi": "            f\"{tai_lieu[dinh_danh(b)].get('abstract', '')}\" for b in truc_tiep]",
+   "test": "tests/test_kiem_tong_quan_g0_toan_van_20261214.py"
+  },
+  {
+   "ma": "G0TV-NGUON-C",
+   "chot": "[toàn văn G0 14/12 · CAPA-20261214-01] phần C kiểm trích chỉ trên abstract ⇒ đỏ",
+   "tep": "tools/kiem_tong_quan_g0_api.py",
+   "cu": "                if not API.co_nguyen_van(k[\"trich\"], _nguon_doi_chieu(r)):",
+   "moi": "                if not API.co_nguyen_van(k[\"trich\"], f\"{r.get('title', '')}\\n{r.get('abstract', '')}\"):",
+   "test": "tests/test_kiem_tong_quan_g0_toan_van_20261214.py"
+  },
+  {
+   "ma": "G0TV-TIEU-DE",
+   "chot": "[toàn văn G0 14/12 · CAPA-20261214-01] bỏ kiểm tệp khớp tiêu đề bài (nhận PDF gắn nhầm) ⇒ đỏ",
+   "tep": "tools/kiem_tong_quan_g0_api.py",
+   "cu": "            if ty_le < KTV.NGUONG_TIEU_DE:",
+   "moi": "            if False:",
+   "test": "tests/test_kiem_tong_quan_g0_toan_van_20261214.py"
+  },
+  {
+   "ma": "G0TV-DUNG-KQ",
+   "chot": "[toàn văn G0 14/12 · CAPA-20261214-01] đoạn phương pháp không dừng ở đề mục Kết quả ⇒ đỏ",
+   "tep": "tools/kiem_tong_quan_g0_api.py",
+   "cu": "    return (doan[:k.start()] if k else doan).strip()",
+   "moi": "    return doan.strip()",
+   "test": "tests/test_kiem_tong_quan_g0_toan_van_20261214.py"
+  },
+  {
+   "ma": "G0TV-NEO-DONG",
+   "chot": "[toàn văn G0 14/12 · CAPA-20261214-01] đề mục không neo cuối dòng ⇒ bắt nhãn «Methods:» của abstract ⇒ đỏ",
+   "tep": "tools/kiem_tong_quan_g0_api.py",
+   "cu": "    r\"đối\\s+tượng\\s+và\\s+phương\\s+pháp(?:\\s+nghiên\\s+cứu)?|phương\\s+pháp\\s+nghiên\\s+cứu)[ \\t]*$\",",
+   "moi": "    r\"đối\\s+tượng\\s+và\\s+phương\\s+pháp(?:\\s+nghiên\\s+cứu)?|phương\\s+pháp\\s+nghiên\\s+cứu)\",",
+   "test": "tests/test_kiem_tong_quan_g0_toan_van_20261214.py"
+  },
+  {
+   "ma": "G0TV-DOI-CHIEU",
+   "chot": "[toàn văn G0 14/12 · CAPA-20261214-01] mục phần A không ghi đúng nguồn đối chiếu ⇒ đỏ",
+   "tep": "tools/kiem_tong_quan_g0_api.py",
+   "cu": "                  \"doi_chieu\": \"toan_van\" if r.get(\"toan_van_doan\") else \"abstract\"}",
+   "moi": "                  \"doi_chieu\": \"abstract\"}",
+   "test": "tests/test_kiem_tong_quan_g0_toan_van_20261214.py"
+  },
+  {
+   "ma": "G0TV-MAIN",
+   "chot": "[toàn văn G0 14/12 · CAPA-20261214-01] main không nạp toàn văn ⇒ đỏ",
+   "tep": "tools/kiem_tong_quan_g0_api.py",
+   "cu": "    tv_khong_dung = nap_toan_van(out, bai, tai_lieu)",
+   "moi": "    tv_khong_dung = {}",
+   "test": "tests/test_kiem_tong_quan_g0_toan_van_20261214.py"
+  },
+  {
+   "ma": "G0TV-KHONG-SUA-GOC",
+   "chot": "[toàn văn G0 14/12 · CAPA-20261214-01] nạp toàn văn sửa thẳng bản ghi của bên gọi ⇒ đỏ",
+   "tep": "tools/kiem_tong_quan_g0_api.py",
+   "cu": "            tai_lieu[dd] = {**r, \"toan_van_doan\": doan, \"toan_van_nguon\": p.name}",
+   "moi": "            r[\"toan_van_doan\"], r[\"toan_van_nguon\"] = doan, p.name",
+   "test": "tests/test_kiem_tong_quan_g0_toan_van_20261214.py"
+  }
+ ]
+}
