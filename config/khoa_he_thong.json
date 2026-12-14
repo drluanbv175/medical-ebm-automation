@@ -735,6 +735,34 @@
     "vai": "agent",
     "ma": "dieu-phoi-nghien-cuu"
    }
+  },
+  {
+   "ma": "TD-20261214-v1-22",
+   "phien_ban": 1,
+   "luc": "2026-12-14T21:59:24Z",
+   "ly_do": "Đồng bộ bản sao doctrine .claude/agents/_CONNECTOR-CHUNG-CU.md với nguồn gốc repo EBM sau gốc #777 (quyết định điều khoản NXB cho 35 ứng viên khoảng trống: câu lô 14/12, đoạn nhận diện NXB theo tạp chí, tên nguyên văn 5 khoá GIAY_PHEP_MO_CAP_NXB trong §2septies). Chốt hồi quy BH107 đòi bản sao trong engine khớp byte bản gốc. Chỉ đổi văn bản doctrine kết nối, không đổi mã cổng, không đổi nội dung y khoa.",
+   "tep": [
+    ".claude/agents/_CONNECTOR-CHUNG-CU.md"
+   ],
+   "can_cu": [
+    {
+     "loai": "pr",
+     "gia_tri": "drluanbv175/medical-ebm-automation#658"
+    },
+    {
+     "loai": "commit",
+     "gia_tri": "648dfff6"
+    },
+    {
+     "loai": "pr",
+     "gia_tri": "drluanbv175/EBM-drluanbv175#777"
+    }
+   ],
+   "capa": null,
+   "tac_nhan": {
+    "vai": "agent",
+    "ma": "dong_bo_agent_y_khoa"
+   }
   }
  ]
 }
