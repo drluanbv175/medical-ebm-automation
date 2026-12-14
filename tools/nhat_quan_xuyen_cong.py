@@ -1665,13 +1665,20 @@ def _da_kiem_rut_bai(out_dir: Path, study: str) -> Tuple[Dict[str, Optional[str]
 
 
 def _khong_lien_quan_g0(out_dir: Path, study: str) -> set:
-    """Khoá bài G0 sàng là LẠC ĐỀ (lien_quan «khong» hoặc nhánh không lọc)."""
+    """Khoá bài G0 sàng là LẠC ĐỀ (lien_quan «khong» hoặc nhánh không lọc).
+
+    14/12/2026 (CAPA-20261214-01 BTM): bài «không liên quan» với KHOẢNG TRỐNG vẫn có thể được đề cương dẫn hợp lệ làm
+    tài liệu phương pháp/định nghĩa (vd ADA Standards mục 2 định nghĩa ĐTĐ típ 2). Ô sàng lọc G0 khai rõ việc dùng đó ở
+    «dung_lam_phuong_phap» (văn bản: dùng ở đâu, để làm gì) thì KHÔNG tính là lạc đề ở trục trích dẫn. Khai nằm trong
+    bảng G0 (git theo dõi, PI đọc lại ở G0-HUMAN-06) — dấu vân tay G0 KHÔNG băm ô này, nên miễn trừ chỉ có hiệu lực ở
+    sàng lọc nền, không áp cho nhánh không lọc."""
     import danh_muc_trich_dan as DMT  # noqa: PLC0415
 
     th = _doc_json(out_dir / f"G0_TONG_HOP_BANG_CHUNG_{study}.json")
     ra: set = set()
     for x in th.get("sang_loc") or []:
-        if isinstance(x, dict) and x.get("lien_quan") == "khong":
+        if isinstance(x, dict) and x.get("lien_quan") == "khong" \
+                and not str(x.get("dung_lam_phuong_phap") or "").strip():
             ra |= DMT.khoa_cua(x)
     for x in th.get("sang_loc_khong_loc") or []:
         if isinstance(x, dict):

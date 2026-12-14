@@ -1,5 +1,5 @@
 {
- "ghi_chu": "14/12/2026 — CAPA-20261214-01 (C1a): kiem_tong_quan_g0_api chỉ so ô bảng sàng lọc/đoạn tổng hợp/khoảng trống với tóm tắt nên phán «trung_thuc» cho mô tả sai cách đo của tài liệu [7] (toàn văn: thời gian chờ trích từ bệnh án điện tử). Nay nạp đoạn phương pháp từ toàn văn trong kho đề tài cho cả ba phần.",
+ "ghi_chu": "14/12/2026 — CAPA-20261214-01 (C1a): kiem_tong_quan_g0_api chỉ so ô bảng sàng lọc/đoạn tổng hợp/khoảng trống với tóm tắt nên phán «trung_thuc» cho mô tả sai cách đo của tài liệu [7] (toàn văn: thời gian chờ trích từ bệnh án điện tử). Nay nạp đoạn phương pháp từ toàn văn trong kho đề tài cho cả ba phần. Bổ sung (BTM): trục trích dẫn tổng quan miễn báo «lạc đề» cho ô sàng lọc G0 khai «dung_lam_phuong_phap» (tài liệu định nghĩa/phương pháp).",
  "dot_bien": [
   {
    "ma": "G0TV-KHOI-A",
@@ -88,6 +88,22 @@
    "cu": "            tai_lieu[dd] = {**r, \"toan_van_doan\": doan, \"toan_van_nguon\": p.name}",
    "moi": "            r[\"toan_van_doan\"], r[\"toan_van_nguon\"] = doan, p.name",
    "test": "tests/test_kiem_tong_quan_g0_toan_van_20261214.py"
+  },
+  {
+   "ma": "G0TV-LAC-DE-KHAI",
+   "chot": "[toàn văn G0 14/12 · CAPA-20261214-01 BTM] bỏ miễn trừ «dung_lam_phuong_phap» ⇒ bài lạc đề có khai vẫn bị báo ⇒ đỏ",
+   "tep": "tools/nhat_quan_xuyen_cong.py",
+   "cu": "                and not str(x.get(\"dung_lam_phuong_phap\") or \"\").strip():",
+   "moi": "                and True:",
+   "test": "tests/test_tong_quan_trich_dan_20261115.py"
+  },
+  {
+   "ma": "G0TV-LAC-DE-RONG",
+   "chot": "[toàn văn G0 14/12 · CAPA-20261214-01 BTM] khai toàn khoảng trắng được tính là có khai ⇒ đỏ",
+   "tep": "tools/nhat_quan_xuyen_cong.py",
+   "cu": "                and not str(x.get(\"dung_lam_phuong_phap\") or \"\").strip():",
+   "moi": "                and not str(x.get(\"dung_lam_phuong_phap\") or \"\"):",
+   "test": "tests/test_tong_quan_trich_dan_20261115.py"
   }
  ]
 }
