@@ -2899,11 +2899,11 @@
    "loai": "hang_bang"
   },
   "hang_bang:2.6.4:1:11": {
-   "bam": "4be5d76e92fd7337",
-   "ket_qua": "sua",
-   "can_cu": "Đọc 14/12/2026: khẳng định «phiếu không ghi bác sĩ phụ trách» mâu thuẫn với phiếu Phụ lục C câu 22 (ma_bs_chinh, G3 v2). Đã ghi trong hoi_dong_khoa_hoc/QUYET_DINH_CHU_NHIEM_HDKH_20261212.md mục «Chưa sửa (thuộc G4 sau khi G2 khoá, QĐ-3)» — sửa cùng SAP G4 khi chốt cách ước lượng theo cụm bác sĩ.",
+   "bam": "8d3e6f72ae396f53",
+   "ket_qua": "dat",
+   "can_cu": "Đọc lại 14/12/2026 sau khi sửa theo lời bác sĩ «Duyệt sửa Dòng 385 và 798 ,phụ lục F»: cột biện pháp nay ghi phiếu có mã giả danh bác sĩ phụ trách chính (Phụ lục C câu 22, ma_bs_chinh G3 v2), khớp phiếu; cách ước lượng theo cụm bác sĩ để SAP G4 chốt theo QĐ-3 (mục 2.6.5 dòng 433 giữ nguyên tới G4); câu «nếu không được tính đến, KTC có thể hẹp hơn» đúng với kế hoạch hiện hành; trỏ mục 3.7 khớp hàng 3.7:1:16.",
    "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-14T07:13:51",
+   "thoi_diem": "2026-12-14T13:34:34",
    "loai": "hang_bang"
   },
   "hang_bang:2.6.4:1:12": {
@@ -8731,27 +8731,27 @@
    "loai": "cau"
   },
   "cau:ke-hoach-quan-ly-du-lieu:4": {
-   "bam": "04be2bbf6406153d",
+   "bam": "bdf2f190a73ed8fd",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 1151–1189 (Phụ lục F): nhân lực, tiến độ khớp 2.6.2; kinh phí khớp số hồ sơ; quản lý dữ liệu khớp 2.6.2 và 2.7; đăng ký và phổ biến kết quả",
+   "can_cu": "Đọc 14/12/2026 (gạch đầu dòng mới theo lời bác sĩ «Duyệt sửa Dòng 385 và 798 ,phụ lục F»): đối chiếu phiếu Phụ lục C câu 22 (mã BS-01, BS-02…, không họ tên/mã nhân viên) và SOP trích hồ sơ v1.1 mục 8 (bảng mã bác sĩ lưu, giữ, huỷ như bảng nối mã; không vào REDCap/tệp phân tích; tệp xuất chỉ có mã nghiên cứu và mã giả danh bác sĩ) — khớp; khớp gạch đầu dòng «Khử định danh» và vai chủ nhiệm «giữ bảng nối mã» ở mục Nhân lực.",
    "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-02T07:30:06",
+   "thoi_diem": "2026-12-14T13:34:34",
    "loai": "cau"
   },
   "cau:ke-hoach-quan-ly-du-lieu:5": {
-   "bam": "452b9c2e77aa8bb3",
+   "bam": "04be2bbf6406153d",
    "ket_qua": "dat",
-   "can_cu": "Đọc lại 14/12/2026 sau bộ biến G3 v2 dạng dài (medical-ebm-automation#628, CAPA-20261212-01): căn cứ pháp lý (TT 43/2024 Đ7 k1 điểm b; Luật KBCB 15/2023 Đ69 k3–4; Luật BVDLCN 91/2025) khớp mục 2.2 và 2.7; quy tắc làm sạch đúng trình tự điều kiện tiên quyết mục 2.2.",
+   "can_cu": "Đọc lại 14/12/2026: câu không đổi chữ, chỉ lùi số thứ tự một bậc vì gạch đầu dòng «Bảng mã bác sĩ» chen vào trước; đọc lại trọn mục Kế hoạch quản lý dữ liệu (Phụ lục F) — vẫn khớp 2.6.2, 2.7 và gạch đầu dòng mới.",
    "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-14T07:13:51",
+   "thoi_diem": "2026-12-14T13:34:34",
    "loai": "cau"
   },
   "cau:ke-hoach-quan-ly-du-lieu:6": {
-   "bam": "6780c96ed1ee4e89",
+   "bam": "452b9c2e77aa8bb3",
    "ket_qua": "dat",
-   "can_cu": "Đọc lại 14/12/2026 sau bộ biến G3 v2 dạng dài (medical-ebm-automation#628, CAPA-20261212-01): căn cứ pháp lý (TT 43/2024 Đ7 k1 điểm b; Luật KBCB 15/2023 Đ69 k3–4; Luật BVDLCN 91/2025) khớp mục 2.2 và 2.7; quy tắc làm sạch đúng trình tự điều kiện tiên quyết mục 2.2.",
+   "can_cu": "Đọc lại 14/12/2026: câu không đổi chữ, chỉ lùi số thứ tự một bậc vì gạch đầu dòng «Bảng mã bác sĩ» chen vào trước; đọc lại trọn mục Kế hoạch quản lý dữ liệu (Phụ lục F) — vẫn khớp 2.6.2, 2.7 và gạch đầu dòng mới.",
    "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-14T07:13:51",
+   "thoi_diem": "2026-12-14T13:34:34",
    "loai": "cau"
   },
   "tieu_de:dang-ky-nghien-cuu-va-pho-bien-ket-qua:1": {
@@ -9075,11 +9075,11 @@
    "loai": "hang_bang"
   },
   "hang_bang:3.7:1:16": {
-   "bam": "912e96c99760ba8b",
-   "ket_qua": "sua",
-   "can_cu": "Đọc 14/12/2026: khẳng định «phiếu không ghi bác sĩ phụ trách» mâu thuẫn với phiếu Phụ lục C câu 22 (ma_bs_chinh, G3 v2). Đã ghi trong hoi_dong_khoa_hoc/QUYET_DINH_CHU_NHIEM_HDKH_20261212.md mục «Chưa sửa (thuộc G4 sau khi G2 khoá, QĐ-3)» — sửa cùng SAP G4 khi chốt cách ước lượng theo cụm bác sĩ.",
+   "bam": "3820ce7f49cdf421",
+   "ket_qua": "dat",
+   "can_cu": "Đọc lại 14/12/2026 sau khi sửa theo lời bác sĩ «Duyệt sửa Dòng 385 và 798 ,phụ lục F»: cột ảnh hưởng nay ghi phiếu có mã giả danh bác sĩ (Phụ lục C câu 22), cách ước lượng chốt khi khoá SAP; lập luận về phòng khám và sai số chuẩn vững cấp người bệnh giữ nguyên, nêu có điều kiện; MT1–MT2 không đổi; khớp hàng 2.6.4:1:11.",
    "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-14T07:13:51",
+   "thoi_diem": "2026-12-14T13:34:34",
    "loai": "hang_bang"
   },
   "hang_bang:3.7:1:17": {
@@ -9315,43 +9315,51 @@
    "loai": "cau"
   },
   "cau:ke-hoach-quan-ly-du-lieu:7": {
-   "bam": "47bab5ec573e25e2",
+   "bam": "6780c96ed1ee4e89",
    "ket_qua": "dat",
-   "can_cu": "Đọc lại 14/12/2026 sau bộ biến G3 v2 dạng dài (medical-ebm-automation#628, CAPA-20261212-01): căn cứ pháp lý (TT 43/2024 Đ7 k1 điểm b; Luật KBCB 15/2023 Đ69 k3–4; Luật BVDLCN 91/2025) khớp mục 2.2 và 2.7; quy tắc làm sạch đúng trình tự điều kiện tiên quyết mục 2.2.",
+   "can_cu": "Đọc lại 14/12/2026: câu không đổi chữ, chỉ lùi số thứ tự một bậc vì gạch đầu dòng «Bảng mã bác sĩ» chen vào trước; đọc lại trọn mục Kế hoạch quản lý dữ liệu (Phụ lục F) — vẫn khớp 2.6.2, 2.7 và gạch đầu dòng mới.",
    "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-14T07:13:51",
+   "thoi_diem": "2026-12-14T13:34:34",
    "loai": "cau"
   },
   "cau:ke-hoach-quan-ly-du-lieu:8": {
-   "bam": "e3b38528dc48754f",
+   "bam": "47bab5ec573e25e2",
    "ket_qua": "dat",
-   "can_cu": "Đọc lại 14/12/2026 sau bộ biến G3 v2 dạng dài (medical-ebm-automation#628, CAPA-20261212-01): căn cứ pháp lý (TT 43/2024 Đ7 k1 điểm b; Luật KBCB 15/2023 Đ69 k3–4; Luật BVDLCN 91/2025) khớp mục 2.2 và 2.7; quy tắc làm sạch đúng trình tự điều kiện tiên quyết mục 2.2.",
+   "can_cu": "Đọc lại 14/12/2026: câu không đổi chữ, chỉ lùi số thứ tự một bậc vì gạch đầu dòng «Bảng mã bác sĩ» chen vào trước; đọc lại trọn mục Kế hoạch quản lý dữ liệu (Phụ lục F) — vẫn khớp 2.6.2, 2.7 và gạch đầu dòng mới.",
    "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-14T07:13:51",
+   "thoi_diem": "2026-12-14T13:34:34",
    "loai": "cau"
   },
   "cau:ke-hoach-quan-ly-du-lieu:9": {
-   "bam": "e3fc9ef4fd83a423",
+   "bam": "e3b38528dc48754f",
    "ket_qua": "dat",
-   "can_cu": "Đọc lại 14/12/2026 sau bộ biến G3 v2 dạng dài (medical-ebm-automation#628, CAPA-20261212-01): căn cứ pháp lý (TT 43/2024 Đ7 k1 điểm b; Luật KBCB 15/2023 Đ69 k3–4; Luật BVDLCN 91/2025) khớp mục 2.2 và 2.7; quy tắc làm sạch đúng trình tự điều kiện tiên quyết mục 2.2.",
+   "can_cu": "Đọc lại 14/12/2026: câu không đổi chữ, chỉ lùi số thứ tự một bậc vì gạch đầu dòng «Bảng mã bác sĩ» chen vào trước; đọc lại trọn mục Kế hoạch quản lý dữ liệu (Phụ lục F) — vẫn khớp 2.6.2, 2.7 và gạch đầu dòng mới.",
    "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-14T07:13:51",
+   "thoi_diem": "2026-12-14T13:34:34",
    "loai": "cau"
   },
   "cau:ke-hoach-quan-ly-du-lieu:10": {
-   "bam": "ba5009ee09a2159b",
+   "bam": "e3fc9ef4fd83a423",
    "ket_qua": "dat",
-   "can_cu": "Đọc lại 14/12/2026 sau bộ biến G3 v2 dạng dài (medical-ebm-automation#628, CAPA-20261212-01): căn cứ pháp lý (TT 43/2024 Đ7 k1 điểm b; Luật KBCB 15/2023 Đ69 k3–4; Luật BVDLCN 91/2025) khớp mục 2.2 và 2.7; quy tắc làm sạch đúng trình tự điều kiện tiên quyết mục 2.2.",
+   "can_cu": "Đọc lại 14/12/2026: câu không đổi chữ, chỉ lùi số thứ tự một bậc vì gạch đầu dòng «Bảng mã bác sĩ» chen vào trước; đọc lại trọn mục Kế hoạch quản lý dữ liệu (Phụ lục F) — vẫn khớp 2.6.2, 2.7 và gạch đầu dòng mới.",
    "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-14T07:13:51",
+   "thoi_diem": "2026-12-14T13:34:34",
    "loai": "cau"
   },
   "cau:ke-hoach-quan-ly-du-lieu:11": {
+   "bam": "ba5009ee09a2159b",
+   "ket_qua": "dat",
+   "can_cu": "Đọc lại 14/12/2026: câu không đổi chữ, chỉ lùi số thứ tự một bậc vì gạch đầu dòng «Bảng mã bác sĩ» chen vào trước; đọc lại trọn mục Kế hoạch quản lý dữ liệu (Phụ lục F) — vẫn khớp 2.6.2, 2.7 và gạch đầu dòng mới.",
+   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
+   "thoi_diem": "2026-12-14T13:34:34",
+   "loai": "cau"
+  },
+  "cau:ke-hoach-quan-ly-du-lieu:12": {
    "bam": "557d2dbec17e497c",
    "ket_qua": "dat",
-   "can_cu": "Đọc lại 14/12/2026 sau bộ biến G3 v2 dạng dài (medical-ebm-automation#628, CAPA-20261212-01): căn cứ pháp lý (TT 43/2024 Đ7 k1 điểm b; Luật KBCB 15/2023 Đ69 k3–4; Luật BVDLCN 91/2025) khớp mục 2.2 và 2.7; quy tắc làm sạch đúng trình tự điều kiện tiên quyết mục 2.2.",
+   "can_cu": "Đọc lại 14/12/2026: câu không đổi chữ, chỉ lùi số thứ tự một bậc vì gạch đầu dòng «Bảng mã bác sĩ» chen vào trước; đọc lại trọn mục Kế hoạch quản lý dữ liệu (Phụ lục F) — vẫn khớp 2.6.2, 2.7 và gạch đầu dòng mới.",
    "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-14T07:13:51",
+   "thoi_diem": "2026-12-14T13:34:34",
    "loai": "cau"
   }
  },
@@ -21954,6 +21962,105 @@
    "can_cu": "Đọc lại 14/12/2026 sau bộ biến G3 v2 dạng dài (medical-ebm-automation#628, CAPA-20261212-01): căn cứ pháp lý (TT 43/2024 Đ7 k1 điểm b; Luật KBCB 15/2023 Đ69 k3–4; Luật BVDLCN 91/2025) khớp mục 2.2 và 2.7; quy tắc làm sạch đúng trình tự điều kiện tiên quyết mục 2.2.",
    "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
    "thoi_diem": "2026-12-14T07:13:51",
+   "loai": "cau"
+  },
+  {
+   "ma": "hang_bang:2.6.4:1:11",
+   "bam": "8d3e6f72ae396f53",
+   "ket_qua": "dat",
+   "can_cu": "Đọc lại 14/12/2026 sau khi sửa theo lời bác sĩ «Duyệt sửa Dòng 385 và 798 ,phụ lục F»: cột biện pháp nay ghi phiếu có mã giả danh bác sĩ phụ trách chính (Phụ lục C câu 22, ma_bs_chinh G3 v2), khớp phiếu; cách ước lượng theo cụm bác sĩ để SAP G4 chốt theo QĐ-3 (mục 2.6.5 dòng 433 giữ nguyên tới G4); câu «nếu không được tính đến, KTC có thể hẹp hơn» đúng với kế hoạch hiện hành; trỏ mục 3.7 khớp hàng 3.7:1:16.",
+   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
+   "thoi_diem": "2026-12-14T13:34:34",
+   "loai": "hang_bang"
+  },
+  {
+   "ma": "hang_bang:3.7:1:16",
+   "bam": "3820ce7f49cdf421",
+   "ket_qua": "dat",
+   "can_cu": "Đọc lại 14/12/2026 sau khi sửa theo lời bác sĩ «Duyệt sửa Dòng 385 và 798 ,phụ lục F»: cột ảnh hưởng nay ghi phiếu có mã giả danh bác sĩ (Phụ lục C câu 22), cách ước lượng chốt khi khoá SAP; lập luận về phòng khám và sai số chuẩn vững cấp người bệnh giữ nguyên, nêu có điều kiện; MT1–MT2 không đổi; khớp hàng 2.6.4:1:11.",
+   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
+   "thoi_diem": "2026-12-14T13:34:34",
+   "loai": "hang_bang"
+  },
+  {
+   "ma": "cau:ke-hoach-quan-ly-du-lieu:4",
+   "bam": "bdf2f190a73ed8fd",
+   "ket_qua": "dat",
+   "can_cu": "Đọc 14/12/2026 (gạch đầu dòng mới theo lời bác sĩ «Duyệt sửa Dòng 385 và 798 ,phụ lục F»): đối chiếu phiếu Phụ lục C câu 22 (mã BS-01, BS-02…, không họ tên/mã nhân viên) và SOP trích hồ sơ v1.1 mục 8 (bảng mã bác sĩ lưu, giữ, huỷ như bảng nối mã; không vào REDCap/tệp phân tích; tệp xuất chỉ có mã nghiên cứu và mã giả danh bác sĩ) — khớp; khớp gạch đầu dòng «Khử định danh» và vai chủ nhiệm «giữ bảng nối mã» ở mục Nhân lực.",
+   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
+   "thoi_diem": "2026-12-14T13:34:34",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:ke-hoach-quan-ly-du-lieu:5",
+   "bam": "04be2bbf6406153d",
+   "ket_qua": "dat",
+   "can_cu": "Đọc lại 14/12/2026: câu không đổi chữ, chỉ lùi số thứ tự một bậc vì gạch đầu dòng «Bảng mã bác sĩ» chen vào trước; đọc lại trọn mục Kế hoạch quản lý dữ liệu (Phụ lục F) — vẫn khớp 2.6.2, 2.7 và gạch đầu dòng mới.",
+   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
+   "thoi_diem": "2026-12-14T13:34:34",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:ke-hoach-quan-ly-du-lieu:6",
+   "bam": "452b9c2e77aa8bb3",
+   "ket_qua": "dat",
+   "can_cu": "Đọc lại 14/12/2026: câu không đổi chữ, chỉ lùi số thứ tự một bậc vì gạch đầu dòng «Bảng mã bác sĩ» chen vào trước; đọc lại trọn mục Kế hoạch quản lý dữ liệu (Phụ lục F) — vẫn khớp 2.6.2, 2.7 và gạch đầu dòng mới.",
+   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
+   "thoi_diem": "2026-12-14T13:34:34",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:ke-hoach-quan-ly-du-lieu:7",
+   "bam": "6780c96ed1ee4e89",
+   "ket_qua": "dat",
+   "can_cu": "Đọc lại 14/12/2026: câu không đổi chữ, chỉ lùi số thứ tự một bậc vì gạch đầu dòng «Bảng mã bác sĩ» chen vào trước; đọc lại trọn mục Kế hoạch quản lý dữ liệu (Phụ lục F) — vẫn khớp 2.6.2, 2.7 và gạch đầu dòng mới.",
+   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
+   "thoi_diem": "2026-12-14T13:34:34",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:ke-hoach-quan-ly-du-lieu:8",
+   "bam": "47bab5ec573e25e2",
+   "ket_qua": "dat",
+   "can_cu": "Đọc lại 14/12/2026: câu không đổi chữ, chỉ lùi số thứ tự một bậc vì gạch đầu dòng «Bảng mã bác sĩ» chen vào trước; đọc lại trọn mục Kế hoạch quản lý dữ liệu (Phụ lục F) — vẫn khớp 2.6.2, 2.7 và gạch đầu dòng mới.",
+   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
+   "thoi_diem": "2026-12-14T13:34:34",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:ke-hoach-quan-ly-du-lieu:9",
+   "bam": "e3b38528dc48754f",
+   "ket_qua": "dat",
+   "can_cu": "Đọc lại 14/12/2026: câu không đổi chữ, chỉ lùi số thứ tự một bậc vì gạch đầu dòng «Bảng mã bác sĩ» chen vào trước; đọc lại trọn mục Kế hoạch quản lý dữ liệu (Phụ lục F) — vẫn khớp 2.6.2, 2.7 và gạch đầu dòng mới.",
+   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
+   "thoi_diem": "2026-12-14T13:34:34",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:ke-hoach-quan-ly-du-lieu:10",
+   "bam": "e3fc9ef4fd83a423",
+   "ket_qua": "dat",
+   "can_cu": "Đọc lại 14/12/2026: câu không đổi chữ, chỉ lùi số thứ tự một bậc vì gạch đầu dòng «Bảng mã bác sĩ» chen vào trước; đọc lại trọn mục Kế hoạch quản lý dữ liệu (Phụ lục F) — vẫn khớp 2.6.2, 2.7 và gạch đầu dòng mới.",
+   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
+   "thoi_diem": "2026-12-14T13:34:34",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:ke-hoach-quan-ly-du-lieu:11",
+   "bam": "ba5009ee09a2159b",
+   "ket_qua": "dat",
+   "can_cu": "Đọc lại 14/12/2026: câu không đổi chữ, chỉ lùi số thứ tự một bậc vì gạch đầu dòng «Bảng mã bác sĩ» chen vào trước; đọc lại trọn mục Kế hoạch quản lý dữ liệu (Phụ lục F) — vẫn khớp 2.6.2, 2.7 và gạch đầu dòng mới.",
+   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
+   "thoi_diem": "2026-12-14T13:34:34",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:ke-hoach-quan-ly-du-lieu:12",
+   "bam": "557d2dbec17e497c",
+   "ket_qua": "dat",
+   "can_cu": "Đọc lại 14/12/2026: câu không đổi chữ, chỉ lùi số thứ tự một bậc vì gạch đầu dòng «Bảng mã bác sĩ» chen vào trước; đọc lại trọn mục Kế hoạch quản lý dữ liệu (Phụ lục F) — vẫn khớp 2.6.2, 2.7 và gạch đầu dòng mới.",
+   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
+   "thoi_diem": "2026-12-14T13:34:34",
    "loai": "cau"
   }
  ]

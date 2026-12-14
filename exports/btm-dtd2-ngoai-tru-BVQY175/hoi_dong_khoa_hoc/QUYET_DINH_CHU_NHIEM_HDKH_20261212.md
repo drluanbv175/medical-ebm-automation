@@ -105,4 +105,15 @@
 - 20:23:49 — chủ nhiệm tự ghi `gate_params.G3.bo_bien_so_duyet` = dấu `29bb92a0d611b088` ⇒ bảng DA_DUYET.
 - Sau xác nhận: `sinh_bo_bien_xlsx ghi` ⇒ xlsx `b52f1ebb84b5142b…` ⇒ `be759d5814ba9c26…` (62 · 40 · 2 · 21 · 4 dòng), `kiem` KHOP từng ô; `bien_phai_sinh kiem` DA_DUYET 198; `doi_chieu_bien_de_cuong` LỆCH 0, cần xem 2 (`bmi`, `du_tieu_chuan` — số trong định nghĩa đặt cạnh); `g3_quality_gate --no-write` PASS_G3_CONFIRMED. `_bien-phai-sinh.csv` sha `c32d92534fa60248…`.
 
+## Sửa dòng 385, 798 và Phụ lục F của đề cương nộp (14/12/2026) — tách khỏi phần G4 của QĐ-3
+
+- Lời bác sĩ (NGUYÊN VĂN, 14/12/2026): «Duyệt sửa Dòng 385 và 798 ,phụ lục F».
+- Câu hỏi đã trình: sửa ngay hai câu mô tả phiếu (dòng 385 và 798) cho khớp phiếu câu 22 (`ma_bs_chinh`, G3 v2) và thêm bảng nối mã giả danh bác sĩ vào Phụ lục F. Phần cách ước lượng theo cụm bác sĩ (dòng 425, 433, 678 và SAP) GIỮ ở G4 theo QĐ-3.
+- Đã sửa trong `DE_CUONG_NOP_HOI_DONG_btm-dtd2-ngoai-tru-BVQY175.md` (sha256 `565aadebe1bb9f20…` ⇒ `b5b96e669f7335e6…`; sao lưu `_sao_luu_de_cuong/…truoc-ma-bs-phu-luc-f-*.md`):
+  - Dòng 385 (bảng 2.6.4, cột biện pháp): bỏ «vì phiếu không ghi bác sĩ phụ trách»; nay ghi phiếu có mã giả danh bác sĩ phụ trách chính (Phụ lục C, câu 22) để tính đến tương quan theo bác sĩ, cách ước lượng chốt khi khoá SAP; KTC 95% của MT3 có thể hẹp hơn thực tế nếu tương quan này không được tính đến.
+  - Dòng 798 (bảng 3.7, cột ảnh hưởng): cùng nội dung, giữ lập luận về phòng khám và sai số chuẩn vững cấp người bệnh ở dạng có điều kiện.
+  - Phụ lục F, Kế hoạch quản lý dữ liệu: thêm gạch đầu dòng «Bảng mã bác sĩ», khớp phiếu câu 22 và SOP trích hồ sơ v1.1 mục 8.
+- Kiểm: `kiem_de_cuong_nop_hoi_dong` ĐẠT; sổ đọc K21 1133/1133, 0 cần sửa; Word thật thân 30 trang (trần 35), cả quyển 135; hồ sơ đề tài cơ sở và hồ sơ Hội đồng Đạo đức sinh lại — đối chiếu khớp 36, lệch 0.
+- Mục «Chưa sửa (thuộc G4 sau khi G2 khoá, QĐ-3)» ở trên nay chỉ còn dòng 425, 433, 678 (sai số chuẩn ở cấp người bệnh trong mục 2.6.5 và bảng kết quả).
+
 Cần bác sĩ kiểm chứng.
