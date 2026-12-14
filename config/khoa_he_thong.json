@@ -527,6 +527,42 @@
     "vai": "agent",
     "ma": "dieu-phoi-nghien-cuu"
    }
+  },
+  {
+   "ma": "TD-20261214-v1-17",
+   "phien_ban": 1,
+   "luc": "2026-12-14T10:32:11Z",
+   "ly_do": "Hoàn thiện sau lượt phản biện G8 bằng Claude API thật (bác sĩ duyệt 14/12/2026): thẩm tra 57 phát hiện bị cắt cụt ở max_tokens=8000 ⇒ chia lô thẩm tra (15/lô, trần 16000) + chế độ --tham-tra-lai chạy lại CHỈ lớp thẩm tra từ trả lời thô A/B đã lưu (không trả tiền lại hai người phản biện; đã chạy thật 0,38 USD, nguồn gốc khớp, G8-HUMAN-01 đạt); sửa hai lỗi bộ giả lập do người phản biện API bắt (ô CRediT điền nhầm câu tài trợ; «theo từng giới» chỉ báo một giới); 11 test + 12 đột biến (mảnh config/dot_bien/g8-tham-tra-lo-20261214.json)",
+   "tep": [
+    "tools/phan_bien_doc_lap_api.py",
+    "tests/test_phan_bien_doc_lap_api_20261213.py",
+    "config/dot_bien/g8-tham-tra-lo-20261214.json",
+    "tools/gia_lap_tron_vong.py",
+    "tools/gia_lap_kich_ban_them.py"
+   ],
+   "can_cu": [
+    {
+     "loai": "commit",
+     "gia_tri": "93471efb"
+    },
+    {
+     "loai": "commit",
+     "gia_tri": "fd1f078f"
+    },
+    {
+     "loai": "lenh",
+     "gia_tri": "python3 tools/phan_bien_doc_lap_api.py --study <mã> --tham-tra-lai"
+    },
+    {
+     "loai": "su_kien",
+     "gia_tri": "bác sĩ «Duyệt Claude API cho hai việc này và đảm bảo hoàn thiện mọi vấn đề sau đó kí cổng và hệ thống giúp tôi» 14/12/2026"
+    }
+   ],
+   "capa": null,
+   "tac_nhan": {
+    "vai": "he_thong",
+    "ma": "khoa_he_thong"
+   }
   }
  ]
 }

@@ -56,7 +56,14 @@ MODEL_A_MAC_DINH = "claude-opus-5-5"
 MODEL_B_MAC_DINH = "claude-sonnet-5-5"
 MODEL_THAM_TRA_MAC_DINH = "claude-opus-5-5"
 MAX_TOKENS_PHAN_BIEN = 16000
-MAX_TOKENS_THAM_TRA = 8000
+# 14/12/2026 — lượt API thật đầu tiên (bác sĩ duyệt chi) trên bản thảo giả lập: 57 phát hiện trong MỘT lời gọi thẩm tra,
+# max_tokens=8000 ⇒ câu trả lời bị CẮT CỤT (KetQuaHong), thẩm tra LỖI, cổng G8 đòi chạy lại. Nâng trần một lời gọi không
+# đủ: SDK chỉ cho gọi không-stream khi max_tokens ≤ ~21.333, và số phát hiện tối đa là 2 × (15 + 25) = 80. Nay thẩm tra
+# chia LÔ cố định `KICH_LO_THAM_TRA` phát hiện, mỗi lô cùng trần với người phản biện; lô sau kèm danh sách rút gọn
+# (id · người · vấn đề) của các id nhỏ hơn để vẫn ghi được `trung_voi`.
+MAX_TOKENS_THAM_TRA = 16000
+KICH_LO_THAM_TRA = 15
+SO_PHAT_HIEN_UOC = 60  # ước chạy khô (đo thật 14/12/2026: 57 phát hiện) — số thật chỉ biết sau hai người phản biện
 TRAN_TOKEN_VAO = 180_000
 TOI_DA_NGHIEM_TRONG = 15
 TOI_DA_NHO = 25
@@ -111,7 +118,8 @@ HE_THONG_THAM_TRA = (
     "BÁC BỎ ⇒ giu — tuyệt đối không loại vì «không kiểm chứng được». Có thể HẠ mức (muc_moi=\"nho\") khi vấn đề có "
     "thật nhưng không đổi kết luận; không được nâng. "
     'Trả DUY NHẤT JSON {"phan_quyet":[{"id":1,"ket_luan":"giu|loai","muc_moi":"nho|null","trung_voi":null,'
-    '"ly_do":"≤ 30 từ, tiếng Việt"}]} — đủ MỌI id đã cho.'
+    '"ly_do":"≤ 30 từ, tiếng Việt"}]} — đủ MỌI id trong danh sách CẦN THẨM TRA. Danh sách «lô trước» (nếu có) chỉ để '
+    'ghi trung_voi — KHÔNG phán quyết các id đó.'
 )
 
 # Mẫu định danh người bệnh — cùng bộ mẫu dùng chung của hệ (clinical_checkpoint), trừ EMAIL: thư liên hệ của tác giả
@@ -236,11 +244,24 @@ def _ngu_canh(dong: List[str], so: Any, ban_kinh: int = 2) -> str:
     return "\n".join(f"{i}| {dong[i - 1]}" for i in range(max(1, so - ban_kinh), min(len(dong), so + ban_kinh) + 1))
 
 
+def _gop_ket_qua(cac_kq: Sequence[API.KetQuaGoi]) -> Optional[API.KetQuaGoi]:
+    """Gộp các lời gọi thẩm tra theo lô thành MỘT kết quả cho tệp nguồn gốc: cộng token, nối mã phản hồi bằng dấu phẩy,
+    nối văn bản thô (mỗi lô một khối). Không lô nào ⇒ None."""
+    if not cac_kq:
+        return None
+    ids = [k.id_phan_hoi for k in cac_kq if k.id_phan_hoi]
+    return API.KetQuaGoi(
+        van_ban="\n".join(k.van_ban for k in cac_kq), model=cac_kq[0].model,
+        token_vao=sum(k.token_vao for k in cac_kq), token_ra=sum(k.token_ra for k in cac_kq),
+        stop_reason=cac_kq[-1].stop_reason, id_phan_hoi=",".join(ids) if ids else None)
+
+
 def tham_tra(
     phat_hien: List[Dict[str, Any]], van: str, model: str, client: Any = None
 ) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]], Optional[API.KetQuaGoi], Optional[str]]:
-    """(giữ, loại, kết quả gọi, lỗi). Một lượt cho MỌI phát hiện đã xác minh nguyên văn của cả hai người. Phán quyết
-    thiếu/lạ ⇒ GIỮ; lỗi API/JSON ⇒ giữ TẤT CẢ và trả lỗi. `muc_moi` chỉ được HẠ (nghiêm trọng → nhỏ). Phát hiện ghi
+    """(giữ, loại, kết quả gọi, lỗi). Thẩm tra MỌI phát hiện đã xác minh nguyên văn của cả hai người, chia lô
+    `KICH_LO_THAM_TRA` (14/12/2026); kết quả gọi là các lô gộp lại. Phán quyết thiếu/lạ hoặc cho id ngoài lô ⇒ GIỮ; một
+    lô lỗi API/JSON ⇒ giữ TẤT CẢ và trả lỗi. `muc_moi` chỉ được HẠ (nghiêm trọng → nhỏ). Phát hiện ghi
     `trung_voi` một id nhỏ hơn đang được giữ ⇒ đánh dấu trùng (không tính hai lần)."""
     if not phat_hien:
         return [], [], None, None
@@ -248,17 +269,31 @@ def tham_tra(
     ds = [{"id": i, "nguoi": p["nguoi"], "muc": p["muc"], "lang_kinh": p.get("lang_kinh") or None,
            "van_de": p["van_de"], "trich": p["trich"], "ngu_canh": _ngu_canh(dong, p.get("dong"))}
           for i, p in enumerate(phat_hien, 1)]
-    loi_nhan = "CÁC PHÁT HIỆN CẦN THẨM TRA (JSON):\n" + json.dumps(ds, ensure_ascii=False, indent=1)
-    try:
-        kq = API.goi(loi_nhan, he_thong=HE_THONG_THAM_TRA, model=model, max_tokens=MAX_TOKENS_THAM_TRA,
-                     effort="high", client=client, nguon="phan_bien_doc_lap_tham_tra")
-        dl = API.doc_json(kq.van_ban)
-    except API.LoiApi as exc:
-        return [dict(p) for p in phat_hien], [], None, f"{type(exc).__name__}: {str(exc)[:200]}"
     pq: Dict[int, Dict[str, Any]] = {}
-    for x in (dl.get("phan_quyet") if isinstance(dl, dict) else None) or []:
-        if isinstance(x, dict) and str(x.get("id", "")).strip().isdigit():
-            pq[int(str(x["id"]).strip())] = x
+    cac_kq: List[API.KetQuaGoi] = []
+    cac_lo = [ds[i:i + KICH_LO_THAM_TRA] for i in range(0, len(ds), KICH_LO_THAM_TRA)]
+    for k, lo in enumerate(cac_lo, 1):
+        loi_nhan = "CÁC PHÁT HIỆN CẦN THẨM TRA (JSON):\n" + json.dumps(lo, ensure_ascii=False, indent=1)
+        truoc = [{"id": x["id"], "nguoi": x["nguoi"], "van_de": x["van_de"]} for x in ds[:lo[0]["id"] - 1]]
+        if truoc:
+            loi_nhan += ("\n\nLÔ TRƯỚC — id nhỏ hơn, CHỈ để ghi trung_voi, KHÔNG phán quyết (JSON):\n"
+                         + json.dumps(truoc, ensure_ascii=False, indent=1))
+        try:
+            kq = API.goi(loi_nhan, he_thong=HE_THONG_THAM_TRA, model=model, max_tokens=MAX_TOKENS_THAM_TRA,
+                         effort="high", client=client, nguon="phan_bien_doc_lap_tham_tra")
+            cac_kq.append(kq)
+            dl = API.doc_json(kq.van_ban)
+        except API.LoiApi as exc:
+            # Một lô hỏng ⇒ giữ TẤT CẢ (không ghép phán quyết dở dang); vẫn trả các lô đã gọi để sổ ghi đúng chi phí.
+            return ([dict(p) for p in phat_hien], [], _gop_ket_qua(cac_kq),
+                    f"lô {k}/{len(cac_lo)}: {type(exc).__name__}: {str(exc)[:200]}")
+        trong_lo = {x["id"] for x in lo}
+        for x in (dl.get("phan_quyet") if isinstance(dl, dict) else None) or []:
+            if isinstance(x, dict) and str(x.get("id", "")).strip().isdigit():
+                so = int(str(x["id"]).strip())
+                if so in trong_lo:  # phán quyết cho id ngoài lô (kể cả id «lô trước») bị bỏ qua
+                    pq[so] = x
+    kq = _gop_ket_qua(cac_kq)
     giu: List[Dict[str, Any]] = []
     loai: List[Dict[str, Any]] = []
     id_giu: set = set()
@@ -496,6 +531,171 @@ def _loi_nhan(van: str, vong_truoc: List[Dict[str, Any]]) -> str:
     return s
 
 
+def _ket_luot(study: str, out_dir: Path, tep: Path, van: str, chuan: str, nguoi: List[Dict[str, Any]],
+              pb_meta: List[Dict[str, Any]], tho: Dict[str, str], model_tt: str, client: Any, luc: dt.datetime,
+              vong: int, vong_truoc: List[Dict[str, Any]], tham_tra_lai_tu: Optional[str] = None) -> int:
+    """Thẩm tra + tổng hợp + ghi bản nhận xét/nguồn gốc/thư mục vòng — dùng chung cho lượt phản biện mới và lượt
+    THẨM TRA LẠI (14/12/2026: lớp thẩm tra hỏng thì không phải trả tiền gọi lại A/B, và thẩm tra lại đúng các phát
+    hiện bản nhận xét đang trình). `pb_meta` là bản ghi hai người phản biện (model, mã phản hồi, token, chi phí)."""
+    bc_path = out_dir / f"G8_PEER_REVIEW_REPORT_{study}.md"
+    luc_s = luc.isoformat(timespec="seconds")
+    ma_luot = f"{luc:%Y%m%dT%H%M%S}-{NG.bam(van)[:8]}"
+    phat_hien = [p for n in nguoi for p in n["nghiem_trong"] + n["nho"]]
+    giu, loai, kq_tt, loi_tt = tham_tra(phat_hien, van, model_tt, client)
+    if tham_tra_lai_tu and loi_tt and kq_tt is None:
+        # Lượt thẩm tra lại không gọi được lô nào (thiếu khoá, hết ngân sách, lô đầu hỏng) ⇒ không ghi đè lượt cũ.
+        print(f"⚪ Thẩm tra lại không gọi được: {loi_tt} — giữ nguyên bản nhận xét hiện hành.")
+        return 2
+    tt: Dict[str, Any] = {"model": model_tt, "loi": loi_tt, "so_dua_vao": len(phat_hien),
+                          "so_loai": len(loai), "loi_dan_sha256": NG.bam(HE_THONG_THAM_TRA)}
+    if kq_tt is not None:
+        tt.update({"model": kq_tt.model, "id_phan_hoi": kq_tt.id_phan_hoi,
+                   "token": {"vao": kq_tt.token_vao, "ra": kq_tt.token_ra},
+                   "usd": API.uoc_chi_phi(kq_tt.token_vao, kq_tt.token_ra, kq_tt.model)})
+        tho = dict(tho, tham_tra=kq_tt.van_ban)
+    elif not phat_hien:
+        tt["ghi_chu"] = "không có phát hiện đã xác minh nào để thẩm tra"
+    th = tong_hop(nguoi, giu)
+    th["_tat_ca_giu"] = giu
+    pb = {x["vai"]: x for x in pb_meta}
+    md = bao_cao_md(study, van, chuan, nguoi, th, loai, tt, ma_luot, vong, luc_s,
+                    {"A": pb["A"]["model"], "B": pb["B"]["model"], "tham_tra": tt["model"]}, vong_truoc, 0)
+    ng: Dict[str, Any] = {
+        "schema": NG.SCHEMA,
+        "study": study,
+        "ma_luot": ma_luot,
+        "reviewer_ref": NG.TIEN_TO_REF + ma_luot,
+        "vong": vong,
+        "luc": luc_s,
+        "quyet_dinh_chu_nhiem": QUYET_DINH_CHU_NHIEM,
+        "chuan_bao_cao": chuan,
+        "ban_thao": {"tep": tep.name, "sha256": NG.bam(van), "so_dong": len(van.splitlines())},
+        "ban_nhan_xet": {"tep": bc_path.name, "sha256": NG.bam(md)},
+        "phan_bien": [
+            dict(pb[vai], khuyen_nghi=n["khuyen_nghi"], khuyen_nghi_hieu_luc=th["hieu_luc"][vai],
+                 so_khong_xac_minh=len(n["khong_xac_minh"]))
+            for vai, n in zip(("A", "B"), nguoi)
+        ],
+        "tham_tra": tt,
+        "tong_hop": {"khuyen_nghi": th["khuyen_nghi"], "san_sang_nop": th["san_sang"],
+                     "so_nghiem_trong": len(th["nghiem_trong"]), "so_nho": len(th["nho"])},
+        "phat_hien": {"nghiem_trong": th["nghiem_trong"], "nho": th["nho"]},
+        "ma_cong_cu_sha256": _bam_tep(Path(__file__)),
+        "ma_nguon_goc_sha256": _bam_tep(Path(NG.__file__)),
+        "gioi_han": [
+            "Người phản biện là mô hình ngôn ngữ, không phải chuyên gia người; G8 là bình duyệt TRƯỚC nộp — bình duyệt "
+            "của tạp chí vẫn diễn ra sau khi nộp.",
+            "Phát hiện chỉ được trình khi trích nguyên văn được bản thảo; lỗi THIẾU nội dung khó trích nên có thể bị "
+            "gạt sang «không xác minh được» (Phụ lục C).",
+            "Cùng họ mô hình với công cụ hỗ trợ viết của hệ — tính độc lập có giới hạn; giảm bằng hai model khác nhau "
+            "và một lượt thẩm tra hoài nghi.",
+        ],
+        "luu_y": API.DISCLAIMER,
+    }
+    if tham_tra_lai_tu:
+        ng["tham_tra_lai_tu"] = tham_tra_lai_tu
+    ng_txt = json.dumps(ng, ensure_ascii=False, indent=1) + "\n"
+    vong_dir = out_dir / NG.THU_MUC_VONG / f"VONG_{vong}_{luc:%Y%m%dT%H%M%S}"
+    vong_dir.mkdir(parents=True, exist_ok=True)
+    for ten, nd in ((bc_path.name, md), (NG.ten_nguon_goc(study), ng_txt)):
+        (vong_dir / ten).write_text(nd, encoding="utf-8", newline="\n")
+    for k, v in tho.items():
+        (vong_dir / f"tra_loi_tho_{k}.txt").write_text(v, encoding="utf-8", newline="\n")
+    bc_path.write_text(md, encoding="utf-8", newline="\n")
+    (out_dir / NG.ten_nguon_goc(study)).write_text(ng_txt, encoding="utf-8", newline="\n")
+    API.ghi_nhat_ky_api("ok", "", len(th["nghiem_trong"]) + len(th["nho"]), "phan_bien_doc_lap")
+    usd_tt = tt.get("usd") or 0
+    usd = usd_tt if tham_tra_lai_tu else sum(x.get("usd") or 0 for x in ng["phan_bien"]) + usd_tt
+    print(f"{'🟢' if th['san_sang'] else '🟠'} Vòng {ng['vong']} · khuyến nghị «{TEN_KN[th['khuyen_nghi']]}» · "
+          f"{len(th['nghiem_trong'])} lỗi nghiêm trọng · {len(th['nho'])} góp ý nhỏ · thẩm tra loại {len(loai)}"
+          + (" (thẩm tra LỖI — giữ hết)" if loi_tt else "")
+          + (f" · thẩm tra lại lượt {tham_tra_lai_tu} (không gọi lại A/B)" if tham_tra_lai_tu else "")
+          + f" · chi lượt này ≈ {usd:.2f} USD")
+    print(f"   Bản nhận xét: {bc_path.as_posix()}")
+    print(f"   Bước kế: sinh lại A9 (run_g8_auto.py --study {study}) rồi người ký dùng reviewer_ref "
+          f"{ng['reviewer_ref']}.")
+    return 0 if th["san_sang"] else 1
+
+
+def _vong_dir_cua(out_dir: Path, ng: Dict[str, Any]) -> Optional[Path]:
+    """Thư mục vòng (VONG_<vòng>_<giờ>) chứa tệp nguồn gốc có ĐÚNG mã lượt của `ng`."""
+    for d in sorted((out_dir / NG.THU_MUC_VONG).glob(f"VONG_{int(ng.get('vong') or 0)}_*")):
+        try:
+            if json.loads((d / NG.ten_nguon_goc(str(ng.get("study")))).read_text(encoding="utf-8")).get(
+                    "ma_luot") == ng.get("ma_luot"):
+                return d
+        except (OSError, ValueError):
+            continue
+    return None
+
+
+def _vong_truoc_cua_vong(out_dir: Path, study: str, vong: int) -> List[Dict[str, Any]]:
+    """Mục vòng trước mà lượt của vòng `vong` đã đối chiếu = nguồn gốc MỚI NHẤT của vòng `vong - 1`."""
+    if vong <= 1:
+        return []
+    cu = sorted((out_dir / NG.THU_MUC_VONG).glob(f"VONG_{vong - 1}_*"))
+    if not cu:
+        return []
+    try:
+        return vong_truoc_tu(json.loads((cu[-1] / NG.ten_nguon_goc(study)).read_text(encoding="utf-8")))[1]
+    except (OSError, ValueError):
+        return []
+
+
+def tham_tra_lai(study: str, out_dir: Path, tep: Path, van: str, chuan: str, ng_cu: Optional[Dict[str, Any]],
+                 model_tt: str, goi_api: bool, client: Any, luc: Optional[dt.datetime]) -> int:
+    """Chạy lại CHỈ lớp thẩm tra cho lượt hiện hành có thẩm tra LỖI: dựng lại phát hiện A/B từ trả lời thô đã lưu
+    (không gọi lại, không trả tiền lại hai người phản biện), kiểm khớp số phát hiện với lượt cũ, rồi ghi lượt mới
+    cùng vòng kèm `tham_tra_lai_tu`. Bản thảo đã đổi ⇒ từ chối (phải phản biện lại cả lượt)."""
+    if not ng_cu or ng_cu.get("_loi") or ng_cu.get("schema") != NG.SCHEMA:
+        print("❌ Chưa có lượt phản biện API hợp lệ để thẩm tra lại.")
+        return 3
+    tt_cu = ng_cu.get("tham_tra") if isinstance(ng_cu.get("tham_tra"), dict) else {}
+    if not tt_cu.get("loi"):
+        print("❌ Lượt hiện hành không có thẩm tra LỖI — không có gì để thẩm tra lại "
+              "(phản biện lại: bỏ --tham-tra-lai).")
+        return 3
+    if (ng_cu.get("ban_thao") or {}).get("sha256") != NG.bam(van):
+        print("❌ Bản thảo đã ĐỔI sau lượt phản biện — phải phản biện lại cả lượt (bỏ --tham-tra-lai).")
+        return 3
+    vd = _vong_dir_cua(out_dir, ng_cu)
+    tho: Dict[str, str] = {}
+    for vai in ("A", "B"):
+        p = vd / f"tra_loi_tho_{vai}.txt" if vd else None
+        if p is None or not p.is_file():
+            print(f"❌ Thiếu trả lời thô của người phản biện {vai} trong thư mục vòng — không dựng lại được phát hiện.")
+            return 3
+        tho[vai] = p.read_text(encoding="utf-8")
+    try:
+        nguoi = [kiem_mot_nguoi(API.doc_json(tho[vai]), van, vai) for vai in ("A", "B")]
+    except API.LoiApi as exc:
+        print(f"❌ Trả lời thô không đọc được: {exc}")
+        return 3
+    so = sum(len(n["nghiem_trong"]) + len(n["nho"]) for n in nguoi)
+    if so != int(tt_cu.get("so_dua_vao") or -1):
+        print(f"❌ Dựng lại được {so} phát hiện ≠ {tt_cu.get('so_dua_vao')} phát hiện lượt cũ đưa vào thẩm tra — "
+              "không thẩm tra lại trên tập khác.")
+        return 3
+    pb_meta = [dict(x) for x in ng_cu.get("phan_bien") or [] if isinstance(x, dict) and x.get("vai") in ("A", "B")]
+    if sorted(x["vai"] for x in pb_meta) != ["A", "B"]:
+        print("❌ Nguồn gốc lượt cũ thiếu bản ghi người phản biện A/B.")
+        return 3
+    for x in pb_meta:
+        for k in ("khuyen_nghi", "khuyen_nghi_hieu_luc", "so_khong_xac_minh"):
+            x.pop(k, None)
+    vong = int(ng_cu.get("vong") or 1)
+    if not goi_api:
+        so_lo = -(-so // KICH_LO_THAM_TRA) if so else 0
+        uoc = API.uoc_chi_phi(so_lo * (API.uoc_token(HE_THONG_THAM_TRA) + KICH_LO_THAM_TRA * 300)
+                              + so * 60 * so_lo // 2, so_lo * 5000, model_tt) if so_lo else 0
+        print(f"CHẠY KHÔ — thẩm tra lại lượt {ng_cu.get('ma_luot')} (vòng {vong}): {so} phát hiện · {so_lo} lô · "
+              f"model {model_tt} · không gọi lại A/B. Ước ≈ {(uoc or 0):.2f} USD. Gọi thật: thêm --goi-api.")
+        return 0
+    return _ket_luot(study, out_dir, tep, van, chuan, nguoi, pb_meta, tho, model_tt, client,
+                     luc or dt.datetime.now(), vong, _vong_truoc_cua_vong(out_dir, study, vong),
+                     tham_tra_lai_tu=str(ng_cu.get("ma_luot")))
+
+
 def main(argv: Optional[Sequence[str]] = None, client: Any = None, goc: Path = REPO,
          luc: Optional[dt.datetime] = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
@@ -507,6 +707,8 @@ def main(argv: Optional[Sequence[str]] = None, client: Any = None, goc: Path = R
     ap.add_argument("--model-tham-tra", default=MODEL_THAM_TRA_MAC_DINH)
     ap.add_argument("--effort", default="high", choices=("medium", "high", "xhigh"))
     ap.add_argument("--json", action="store_true")
+    ap.add_argument("--tham-tra-lai", action="store_true",
+                    help="chỉ chạy lại lớp thẩm tra cho lượt hiện hành có thẩm tra LỖI (không gọi lại A/B)")
     a = ap.parse_args(argv)
     if not re.fullmatch(r"[A-Za-z0-9._-]+", a.study):
         print("❌ --study chỉ nhận chữ/số/._-")
@@ -533,8 +735,10 @@ def main(argv: Optional[Sequence[str]] = None, client: Any = None, goc: Path = R
               "muốn thay bằng phản biện API).")
         return 3
     ng_cu = NG.doc_nguon_goc(out_dir, a.study)
-    so_vong_cu, vong_truoc = vong_truoc_tu(ng_cu)
     chuan = chuan_bao_cao(out_dir)
+    if a.tham_tra_lai:
+        return tham_tra_lai(a.study, out_dir, tep, van, chuan, ng_cu, models["tham_tra"], a.goi_api, client, luc)
+    so_vong_cu, vong_truoc = vong_truoc_tu(ng_cu)
     he_thong = HE_THONG_PHAN_BIEN.replace("{chuan}", chuan)
     loi_nhan = _loi_nhan(van, vong_truoc)
     vao = API.uoc_token(he_thong) + API.uoc_token(loi_nhan)
@@ -543,7 +747,10 @@ def main(argv: Optional[Sequence[str]] = None, client: Any = None, goc: Path = R
         return 3
     if not a.goi_api:
         uoc = {k: API.uoc_chi_phi(vao, 8000, models[k]) for k in ("A", "B")}
-        uoc["tham_tra"] = API.uoc_chi_phi(API.uoc_token(HE_THONG_THAM_TRA) + 20 * 300, 3000, models["tham_tra"])
+        so_lo = -(-SO_PHAT_HIEN_UOC // KICH_LO_THAM_TRA)
+        uoc["tham_tra"] = API.uoc_chi_phi(
+            so_lo * (API.uoc_token(HE_THONG_THAM_TRA) + KICH_LO_THAM_TRA * 300) + SO_PHAT_HIEN_UOC * 60 * so_lo // 2,
+            so_lo * 5000, models["tham_tra"])
         tong = sum(x for x in uoc.values() if x is not None)
         kh = {"study": a.study, "tep": tep.as_posix(), "so_dong": len(van.splitlines()), "chuan": chuan,
               "vong": so_vong_cu + 1, "models": models, "token_vao_uoc": vao, "uoc_usd": uoc,
@@ -558,8 +765,6 @@ def main(argv: Optional[Sequence[str]] = None, client: Any = None, goc: Path = R
         return 0
 
     luc = luc or dt.datetime.now()
-    luc_s = luc.isoformat(timespec="seconds")
-    ma_luot = f"{luc:%Y%m%dT%H%M%S}-{NG.bam(van)[:8]}"
     nguoi: List[Dict[str, Any]] = []
     kq_goi: Dict[str, API.KetQuaGoi] = {}
     tho: Dict[str, str] = {}
@@ -586,75 +791,13 @@ def main(argv: Optional[Sequence[str]] = None, client: Any = None, goc: Path = R
         API.ghi_nhat_ky_api("error", str(exc), 0, "phan_bien_doc_lap")
         return 2
 
-    phat_hien = [p for n in nguoi for p in n["nghiem_trong"] + n["nho"]]
-    giu, loai, kq_tt, loi_tt = tham_tra(phat_hien, van, models["tham_tra"], client)
-    tt: Dict[str, Any] = {"model": models["tham_tra"], "loi": loi_tt, "so_dua_vao": len(phat_hien),
-                          "so_loai": len(loai), "loi_dan_sha256": NG.bam(HE_THONG_THAM_TRA)}
-    if kq_tt is not None:
-        tt.update({"model": kq_tt.model, "id_phan_hoi": kq_tt.id_phan_hoi,
-                   "token": {"vao": kq_tt.token_vao, "ra": kq_tt.token_ra},
-                   "usd": API.uoc_chi_phi(kq_tt.token_vao, kq_tt.token_ra, kq_tt.model)})
-        tho["tham_tra"] = kq_tt.van_ban
-    elif not phat_hien:
-        tt["ghi_chu"] = "không có phát hiện đã xác minh nào để thẩm tra"
-    th = tong_hop(nguoi, giu)
-    th["_tat_ca_giu"] = giu
-    md = bao_cao_md(a.study, van, chuan, nguoi, th, loai, tt, ma_luot, so_vong_cu + 1, luc_s,
-                    {"A": kq_goi["A"].model, "B": kq_goi["B"].model, "tham_tra": tt["model"]}, vong_truoc, 0)
-    ng = {
-        "schema": NG.SCHEMA,
-        "study": a.study,
-        "ma_luot": ma_luot,
-        "reviewer_ref": NG.TIEN_TO_REF + ma_luot,
-        "vong": so_vong_cu + 1,
-        "luc": luc_s,
-        "quyet_dinh_chu_nhiem": QUYET_DINH_CHU_NHIEM,
-        "chuan_bao_cao": chuan,
-        "ban_thao": {"tep": tep.name, "sha256": NG.bam(van), "so_dong": len(van.splitlines())},
-        "ban_nhan_xet": {"tep": bc_path.name, "sha256": NG.bam(md)},
-        "phan_bien": [
-            {"vai": vai, "model": kq_goi[vai].model, "id_phan_hoi": kq_goi[vai].id_phan_hoi,
-             "effort": a.effort, "loi_dan_sha256": NG.bam(he_thong),
-             "token": {"vao": kq_goi[vai].token_vao, "ra": kq_goi[vai].token_ra},
-             "usd": API.uoc_chi_phi(kq_goi[vai].token_vao, kq_goi[vai].token_ra, kq_goi[vai].model),
-             "khuyen_nghi": n["khuyen_nghi"], "khuyen_nghi_hieu_luc": th["hieu_luc"][vai],
-             "so_khong_xac_minh": len(n["khong_xac_minh"])}
-            for vai, n in zip(("A", "B"), nguoi)
-        ],
-        "tham_tra": tt,
-        "tong_hop": {"khuyen_nghi": th["khuyen_nghi"], "san_sang_nop": th["san_sang"],
-                     "so_nghiem_trong": len(th["nghiem_trong"]), "so_nho": len(th["nho"])},
-        "phat_hien": {"nghiem_trong": th["nghiem_trong"], "nho": th["nho"]},
-        "ma_cong_cu_sha256": _bam_tep(Path(__file__)),
-        "ma_nguon_goc_sha256": _bam_tep(Path(NG.__file__)),
-        "gioi_han": [
-            "Người phản biện là mô hình ngôn ngữ, không phải chuyên gia người; G8 là bình duyệt TRƯỚC nộp — bình duyệt "
-            "của tạp chí vẫn diễn ra sau khi nộp.",
-            "Phát hiện chỉ được trình khi trích nguyên văn được bản thảo; lỗi THIẾU nội dung khó trích nên có thể bị "
-            "gạt sang «không xác minh được» (Phụ lục C).",
-            "Cùng họ mô hình với công cụ hỗ trợ viết của hệ — tính độc lập có giới hạn; giảm bằng hai model khác nhau "
-            "và một lượt thẩm tra hoài nghi.",
-        ],
-        "luu_y": API.DISCLAIMER,
-    }
-    ng_txt = json.dumps(ng, ensure_ascii=False, indent=1) + "\n"
-    vong_dir = out_dir / NG.THU_MUC_VONG / f"VONG_{so_vong_cu + 1}_{luc:%Y%m%dT%H%M%S}"
-    vong_dir.mkdir(parents=True, exist_ok=True)
-    for ten, nd in ((bc_path.name, md), (NG.ten_nguon_goc(a.study), ng_txt)):
-        (vong_dir / ten).write_text(nd, encoding="utf-8", newline="\n")
-    for k, v in tho.items():
-        (vong_dir / f"tra_loi_tho_{k}.txt").write_text(v, encoding="utf-8", newline="\n")
-    bc_path.write_text(md, encoding="utf-8", newline="\n")
-    (out_dir / NG.ten_nguon_goc(a.study)).write_text(ng_txt, encoding="utf-8", newline="\n")
-    API.ghi_nhat_ky_api("ok", "", len(th["nghiem_trong"]) + len(th["nho"]), "phan_bien_doc_lap")
-    usd = sum(x.get("usd") or 0 for x in ng["phan_bien"]) + (tt.get("usd") or 0)
-    print(f"{'🟢' if th['san_sang'] else '🟠'} Vòng {ng['vong']} · khuyến nghị «{TEN_KN[th['khuyen_nghi']]}» · "
-          f"{len(th['nghiem_trong'])} lỗi nghiêm trọng · {len(th['nho'])} góp ý nhỏ · thẩm tra loại {len(loai)}"
-          + (" (thẩm tra LỖI — giữ hết)" if loi_tt else "") + f" · ≈ {usd:.2f} USD")
-    print(f"   Bản nhận xét: {bc_path.as_posix()}")
-    print(f"   Bước kế: sinh lại A9 (run_g8_auto.py --study {a.study}) rồi người ký dùng reviewer_ref "
-          f"{ng['reviewer_ref']}.")
-    return 0 if th["san_sang"] else 1
+    pb_meta = [{"vai": vai, "model": kq_goi[vai].model, "id_phan_hoi": kq_goi[vai].id_phan_hoi, "effort": a.effort,
+                "loi_dan_sha256": NG.bam(he_thong),
+                "token": {"vao": kq_goi[vai].token_vao, "ra": kq_goi[vai].token_ra},
+                "usd": API.uoc_chi_phi(kq_goi[vai].token_vao, kq_goi[vai].token_ra, kq_goi[vai].model)}
+               for vai in ("A", "B")]
+    return _ket_luot(a.study, out_dir, tep, van, chuan, nguoi, pb_meta, tho, models["tham_tra"], client, luc,
+                     so_vong_cu + 1, vong_truoc)
 
 
 if __name__ == "__main__":
