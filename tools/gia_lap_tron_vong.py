@@ -4757,6 +4757,14 @@ TRA_LOI_CHUNG: Tuple[Tuple[str, str], ...] = (
     (r"chuc vu|chuc danh|trinh do", "Bác sĩ chuyên khoa II"),
     (r"^don vi|don vi thuc hien|co quan|institution", "Khoa Khám bệnh, bệnh viện chủ trì"),
     (r"dien thoai|phone", "—"), (r"email", "—"),
+    # 14/12/2026 (phản biện G8 bằng Claude API trên ZZCANARY-CAT-NGANG-MO-TA): ô CRediT «[CẦN — Conceptualization…
+    # Funding acquisition…]» và ô Lời cảm ơn «[CẦN — tài trợ…; hỗ trợ kỹ thuật…]» từng khớp mẫu «tai tro|funding»
+    # ⇒ cả hai bị điền «Không có tài trợ bên ngoài» (người phản biện API bắt: CRediT điền nhầm tài trợ). Mẫu cụ thể
+    # đặt TRƯỚC mẫu tài trợ; vai CRediT trùng đúng vai đã khai ở phiếu G9 (_khai_g9).
+    (r"conceptualization|credit", f"{TEN_CHU_NHIEM}: Conceptualization, Investigation, Writing - original draft; "
+                                  "ThS. Trần Thị B: Formal analysis, Methodology, Writing - review & editing"),
+    (r"ho tro ky thuat", "Cảm ơn người bệnh đã tham gia và nhân viên Khoa Khám bệnh đã hỗ trợ thu thập dữ liệu; "
+                         "nghiên cứu không nhận tài trợ bên ngoài"),
     (r"tai tro|funding|sponsor", "Không có tài trợ bên ngoài"),
     (r"xung dot loi ich|coi\b|conflict", "Không có xung đột lợi ích"),
     (r"hoi dong dao duc|ethics committee", TEN_HOI_DONG),
