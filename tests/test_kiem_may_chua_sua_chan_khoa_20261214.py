@@ -84,10 +84,48 @@ def test_may_sai_chua_sua_chi_ghi_chu(goc):
     assert chan == [] and len(ghi) == 1 and "bỏ sót" in ghi[0]
 
 
-@pytest.mark.parametrize("noi_dung", ["{hỏng", "[]", '{"muc": []}'])
+@pytest.mark.parametrize("noi_dung", ["{hỏng", "[]", '{"muc": []}', '{"muc": {"A12|C001|1": 1}}'])
 def test_so_phan_xu_hong_la_khong_do_duoc(goc, noi_dung):
     DKM.tep_phan_xu(ST, goc).write_text(noi_dung, encoding="utf-8", newline="\n")
     with pytest.raises(ValueError, match="hỏng"):
+        DKM.muc_chua_sua(ST, "G10", goc)
+
+
+def _tep_a12(goc: Path) -> Path:
+    return goc / "exports" / ST / "kiem_may_api" / f"A12_KIEM_NOI_DUNG_{ST}.json"
+
+
+def test_muc_cua_luot_kiem_truoc_chi_ghi_chu(goc):
+    """Báo cáo chạy lại ⇒ mục «chua_sua» của lượt trước không còn ghi lại được (phiếu mới) ⇒ ghi chú, không chặn
+    vĩnh viễn; mục đã phân xử lại trên lượt mới vẫn chặn."""
+    _phan_xu(goc, [_m(1, "may_dung", "chua_sua"), _m(2, "may_dung", "chua_sua")])
+    p = _tep_a12(goc)
+    bc = json.loads(p.read_text(encoding="utf-8"))
+    bc["ket_qua"][0]["muc"] = "ho_tro"  # lượt kiểm mới: C001 không còn là mục cần phân xử
+    bc["luc"] = "2026-11-22T09:00:00"
+    p.write_text(json.dumps(bc, ensure_ascii=False), encoding="utf-8", newline="\n")
+    DKM.dung_phieu(ST, goc)
+    so = {v: k for k, v in json.loads(DKM.tep_phieu(ST, goc).read_text(encoding="utf-8"))["so_khoa"].items()}
+    assert "A12|C001|1" not in so
+    _phan_xu(goc, [_m(int(so["A12|C002|2"]), "may_dung", "chua_sua")])
+    chan, ghi = DKM.muc_chua_sua(ST, "G10", goc)
+    assert len(chan) == 1 and "A12|C002|2" in chan[0]
+    assert len(ghi) == 1 and "lượt kiểm TRƯỚC" in ghi[0] and "A12|C001|1" in ghi[0]
+
+
+def test_bao_cao_vang_thi_muc_van_chan(goc):
+    """Không có báo cáo hiện hành nào thay mục cũ ⇒ vẫn chặn (vắng báo cáo không phải «đã giải quyết»)."""
+    _phan_xu(goc, [_m(1, "may_dung", "chua_sua")])
+    _tep_a12(goc).unlink()
+    chan, ghi = DKM.muc_chua_sua(ST, "G10", goc)
+    assert len(chan) == 1 and "phiếu số 1" in chan[0] and ghi == []
+
+
+@pytest.mark.parametrize("noi_dung", ["[]", '"x"'])
+def test_bao_cao_hong_la_khong_do_duoc(goc, noi_dung):
+    _phan_xu(goc, [_m(1, "may_dung", "chua_sua")])
+    _tep_a12(goc).write_text(noi_dung, encoding="utf-8", newline="\n")
+    with pytest.raises(ValueError, match="không xác định được mục hiện hành"):
         DKM.muc_chua_sua(ST, "G10", goc)
 
 
