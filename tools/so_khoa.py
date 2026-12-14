@@ -1043,7 +1043,9 @@ NGUYEN_NHAN_MO = {"quyet_dinh_bac_si": "quyết định mới của bác sĩ", "
 # mã cơ chế hỏng → (mô tả, biện pháp lẽ ra phải chặn). Lặp lại ⇒ biện pháp đó CHƯA hiệu lực.
 LOI_HE_THONG = {
     "LH-01": ("khoá khi chuẩn của khâu chưa đạt hoặc chưa đo",
-              "chuẩn khoá — bước 1+2 (chuan_khoa.py kiem/kiem-toan, so_khoa.py chup chỉ khoá khi DAT)"),
+              "chuẩn khoá — bước 1+2 (chuan_khoa.py kiem/kiem-toan, so_khoa.py chup chỉ khoá khi DAT); tăng cường "
+              "CAPA-20261214-02: chuẩn khoá đọc sổ phân xử kiểm máy — mục «máy đúng, nội dung chưa sửa» chặn khoá "
+              "(duyet_kiem_may_api.muc_chua_sua)"),
     "LH-02": ("nội dung đã khoá bị ghi đè ngoài quy trình (công cụ/phiên sửa thẳng)",
               "P-13 — chặn ghi cổng đang khoá (dung_neu_cong_khoa) + dự báo phá khoá ở pre-commit (so_khoa.py du-bao)"),
     "LH-03": ("thay đổi không kéo theo đủ khâu bị ảnh hưởng (sửa khâu sau trước khâu nguồn, danh sách tác động thiếu)",
@@ -1063,7 +1065,9 @@ MA_THOAT_HIEU_LUC = {"DAT": 0, "KHONG_DAT": 1, "KHONG_DO": 2}
 # xảy ra khi biện pháp của cơ chế đã có hiệu lực ⇒ biện pháp hỏng ⇒ 🔴 tới khi THÊM mốc tăng cường (không sửa mốc cũ).
 # LH-04 là mã hứng, không có biện pháp ⇒ lần mở LH-04 chỉ đóng vòng khi được GẮN sang cơ chế có biện pháp
 # (`so_khoa.py gan-co-che`, sự kiện GAN_CO_CHE nối đuôi — vết gốc không sửa). Mốc LH-05 = commit biện pháp b4360717.
-BIEN_PHAP_TU = {"LH-01": [MOC_BIEN_PHAP], "LH-02": [MOC_BIEN_PHAP], "LH-03": [MOC_BIEN_PHAP],
+# Mốc tăng cường LH-01 = commit e2d99a0d (CAPA-20261214-02: G0/G1 khoá khi kiểm máy còn mục «máy đúng, chưa sửa» —
+# TÁI DIỄN LH-01 lúc 14:11Z; biện pháp: chuan_khoa đọc sổ phân xử 179727e2 + chốt đọc sổ thô e2d99a0d).
+BIEN_PHAP_TU = {"LH-01": [MOC_BIEN_PHAP, "2026-12-14T14:26:53Z"], "LH-02": [MOC_BIEN_PHAP], "LH-03": [MOC_BIEN_PHAP],
                 "LH-05": ["2026-12-14T11:32:59Z"]}
 MA_HUNG = "LH-04"
 CHI_TIEU_GOC = "0 lần mở khoá do lỗi hệ thống sau mốc (nguyên văn bác sĩ 03/12/2026)"

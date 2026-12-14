@@ -48,6 +48,11 @@ def _ngoai_tuyen(monkeypatch):
     monkeypatch.setattr(K, "chuan_khoa_that", lambda *a, **k: {"ket": "DAT", "do": [], "chua_do": [], "bam": "dat"})
     monkeypatch.setattr(PTD, "_thong_so_that", lambda s, o: [])
     monkeypatch.setattr(PTD, "_so_cai_that", lambda o: {})
+    # Ghim bộ mốc biện pháp của KỊCH BẢN test (mốc chung 03/12 + LH-05): mốc thật được THÊM khi tăng cường một cơ chế
+    # (vd LH-01 ngày 14/12 — CAPA-20261214-02); kịch bản ở đây dựng lỗi ở giờ cố định nên không được đổi theo sổ thật.
+    # Mốc thật có chốt riêng: tests/test_so_khoa_tang_cuong_lh01_20261214.py.
+    monkeypatch.setattr(K, "BIEN_PHAP_TU", {"LH-01": [K.MOC_BIEN_PHAP], "LH-02": [K.MOC_BIEN_PHAP],
+                                            "LH-03": [K.MOC_BIEN_PHAP], "LH-05": ["2026-12-14T11:32:59Z"]})
 
 
 @pytest.fixture()
