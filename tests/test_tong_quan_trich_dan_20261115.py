@@ -302,6 +302,23 @@ def test_trich_bai_g0_da_sang_la_lac_de(tmp_path, monkeypatch):
     assert "danh mục trích dẫn giữ bài G0 đã sàng là lạc đề: 10.1/khonglo" in _truc(tmp_path)["ghi_chu"]
 
 
+
+def test_bai_lac_de_khai_dung_lam_phuong_phap_khong_bao(tmp_path, monkeypatch):
+    # 14/12/2026 (CAPA-20261214-01 BTM): ADA mục 2 «không liên quan» với khoảng trống nhưng đề cương dẫn để định nghĩa
+    # ĐTĐ típ 2 — ô G0 khai «dung_lam_phuong_phap» thì không báo; ô rỗng/khoảng trắng vẫn báo; nhánh không lọc vẫn báo.
+    _hom_nay(monkeypatch)
+    _sach(tmp_path)
+    _ghi(tmp_path, f"G0_TONG_HOP_BANG_CHUNG_{S}.json", {
+        "sang_loc": [{"pmid": "11111111", "lien_quan": "khong", "dung_lam_phuong_phap": "định nghĩa ĐTĐ típ 2, [1]"}]})
+    assert "lạc đề" not in _truc(tmp_path)["ghi_chu"]
+    _ghi(tmp_path, f"G0_TONG_HOP_BANG_CHUNG_{S}.json", {
+        "sang_loc": [{"pmid": "11111111", "lien_quan": "khong", "dung_lam_phuong_phap": "  "}]})
+    assert "TLTK trích bài G0 đã sàng là lạc đề: 11111111" in _truc(tmp_path)["ghi_chu"]
+    _ghi(tmp_path, f"G0_TONG_HOP_BANG_CHUNG_{S}.json", {
+        "sang_loc": [{"pmid": "22222222", "lien_quan": "khong"}],
+        "sang_loc_khong_loc": [{"pmid": "11111111", "lien_quan": "khong", "ly_do": "x", "dung_lam_phuong_phap": "y"}]})
+    assert "TLTK trích bài G0 đã sàng là lạc đề: 11111111" in _truc(tmp_path)["ghi_chu"]
+
 def test_ket_luan_khong_doc_pass_thanh_dong_bo():
     # Bác sĩ 15/11/2026: «đã kết luận về tính hoàn thiện nhưng kiểm lại thì không đạt được sự thống nhất»
     mo = {"thong_so": [{"ma": "a", "muc": NQ.MUC_KHOP}, {"ma": "b", "muc": NQ.MUC_CAN_XEM}]}

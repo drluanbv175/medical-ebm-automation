@@ -1579,11 +1579,11 @@
    "loai": "cau"
   },
   "cau:1.4:3": {
-   "bam": "1088ec46495e223e",
+   "bam": "1f4ad7f9d09e6795",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 203–275 (Chương 1): số liệu đối chiếu PubMed tóm tắt/toàn văn — [24] [29] [32] [42] [54] [58] [16] [19] [46] [49] [56] [60] [62] [17] (toàn văn PMC11538071 Bảng 3) khớp; bảng tổng hợp 1.4 khớp văn xuôi; khoảng trống 1.6 nhất quán với mục tiêu",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-02T07:30:06",
+   "can_cu": "Đọc cả câu 14/12/2026 sau sửa theo toàn văn. Toàn văn [12] PMID 41345917 (DOI 10.1186/s12882-025-04672-5), Results: «The six routine-care cohorts collectively included 29,008,890 at-risk adults»; gộp 22% cố định, 49% (KTC 95% 7–93%) ngẫu nhiên, I² ≈ 100%; tổng quan gồm 30 nghiên cứu.",
+   "vai": "Claude (đọc K21, CAPA-20261214-01 BTM)",
+   "thoi_diem": "2026-12-14T18:20:54",
    "loai": "cau"
   },
   "cau:1.4:4": {
@@ -1595,11 +1595,11 @@
    "loai": "cau"
   },
   "cau:1.4:5": {
-   "bam": "4de87cdf54cb2026",
+   "bam": "0dc49f363fe589af",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 203–275 (Chương 1): số liệu đối chiếu PubMed tóm tắt/toàn văn — [24] [29] [32] [42] [54] [58] [16] [19] [46] [49] [56] [60] [62] [17] (toàn văn PMC11538071 Bảng 3) khớp; bảng tổng hợp 1.4 khớp văn xuôi; khoảng trống 1.6 nhất quán với mục tiêu",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-02T07:30:06",
+   "can_cu": "Đọc cả câu 14/12/2026 sau sửa theo toàn văn. Toàn văn [47] PMID 42541306: 1236 người cung cấp dịch vụ; «Adherence…defined as correct test type, concurrent urine creatinine measurement, and recommended testing frequency—ranged from 52% to 68%»; số liệu tự báo cáo; thấp hơn ở nơi không có hệ thống nhắc.",
+   "vai": "Claude (đọc K21, CAPA-20261214-01 BTM)",
+   "thoi_diem": "2026-12-14T18:20:54",
    "loai": "cau"
   },
   "cau:1.4:6": {
@@ -1643,11 +1643,11 @@
    "loai": "cau"
   },
   "cau:1.4:11": {
-   "bam": "50cb632bcd5b6440",
+   "bam": "724814700dc835b0",
    "ket_qua": "dat",
-   "can_cu": "Đọc lại sau sửa K21 B8 (02/12): [42] «758 general practices» — phòng khám bác sĩ đa khoa",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-02T07:30:06",
+   "can_cu": "Đọc cả câu 14/12/2026 sau sửa theo toàn văn. Toàn văn [42] PMID 40428801 Methods: «at least two pathological consecutive eGFR and/or UACR values, documented at least 60 days apart»; 113.996 người; tổng 46,9%, ĐTĐ típ 2 52,7%.",
+   "vai": "Claude (đọc K21, CAPA-20261214-01 BTM)",
+   "thoi_diem": "2026-12-14T18:20:54",
    "loai": "cau"
   },
   "cau:1.4:12": {
@@ -1667,11 +1667,11 @@
    "loai": "cau"
   },
   "cau:1.4:14": {
-   "bam": "96887f1308d6717d",
+   "bam": "a593508270f5f3e5",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 203–275 (Chương 1): số liệu đối chiếu PubMed tóm tắt/toàn văn — [24] [29] [32] [42] [54] [58] [16] [19] [46] [49] [56] [60] [62] [17] (toàn văn PMC11538071 Bảng 3) khớp; bảng tổng hợp 1.4 khớp văn xuôi; khoảng trống 1.6 nhất quán với mục tiêu",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-02T07:30:06",
+   "can_cu": "Đọc cả câu 14/12/2026 sau sửa theo toàn văn. Toàn văn [49] PMID 32111192 (PMC7048110), tiêu chuẩn loại: «file diagnosis of heart failure or chronic kidney disease»; 39,0% (34,3–44,2); Cockcroft–Gault một lần đo creatinin.",
+   "vai": "Claude (đọc K21, CAPA-20261214-01 BTM)",
+   "thoi_diem": "2026-12-14T18:20:54",
    "loai": "cau"
   },
   "cau:1.4:15": {
@@ -1731,11 +1731,11 @@
    "loai": "cau"
   },
   "cau:1.4:22": {
-   "bam": "795490785aaf2a88",
+   "bam": "28bb62155e89c841",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 203–275 (Chương 1): số liệu đối chiếu PubMed tóm tắt/toàn văn — [24] [29] [32] [42] [54] [58] [16] [19] [46] [49] [56] [60] [62] [17] (toàn văn PMC11538071 Bảng 3) khớp; bảng tổng hợp 1.4 khớp văn xuôi; khoảng trống 1.6 nhất quán với mục tiêu",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-02T07:30:06",
+   "can_cu": "Đọc cả câu 14/12/2026 sau sửa theo toàn văn. Toàn văn [28] PMID 30238781 Bảng 5: toàn bộ người ĐTĐ 76,0% (66,7–87,4% giữa các nước); nhóm A2/A3 84,6% (Áo 81,3 · Hungary 94,9 · Hà Lan 75,7 · Ba Lan 73,9 · Scotland 88,3), một lần đo lúc tuyển. [50] 64,1% giữ nguyên.",
+   "vai": "Claude (đọc K21, CAPA-20261214-01 BTM)",
+   "thoi_diem": "2026-12-14T18:20:54",
    "loai": "cau"
   },
   "cau:1.4:23": {
@@ -1803,11 +1803,11 @@
    "loai": "hang_bang"
   },
   "hang_bang:1.4:1:3": {
-   "bam": "888702a6a2ef6124",
+   "bam": "60e0e2343b2ec837",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 203–275 (Chương 1): số liệu đối chiếu PubMed tóm tắt/toàn văn — [24] [29] [32] [42] [54] [58] [16] [19] [46] [49] [56] [60] [62] [17] (toàn văn PMC11538071 Bảng 3) khớp; bảng tổng hợp 1.4 khớp văn xuôi; khoảng trống 1.6 nhất quán với mục tiêu",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-02T07:30:06",
+   "can_cu": "Đọc cả câu 14/12/2026 sau sửa theo toàn văn. Như cau:1.4:3 — toàn văn [12]: tổng quan 30 nghiên cứu, gộp 6 đoàn hệ chăm sóc thường quy, 29.008.890 người; 22% cố định, 49% (KTC 95% 7–93%) ngẫu nhiên.",
+   "vai": "Claude (đọc K21, CAPA-20261214-01 BTM)",
+   "thoi_diem": "2026-12-14T18:20:54",
    "loai": "hang_bang"
   },
   "hang_bang:1.4:1:4": {
@@ -1819,11 +1819,11 @@
    "loai": "hang_bang"
   },
   "hang_bang:1.4:1:5": {
-   "bam": "423911e8e6bd2f63",
+   "bam": "3685fc77b429e9df",
    "ket_qua": "dat",
-   "can_cu": "Đọc lại sau sửa K21 B8 (02/12): [42] «758 general practices» — phòng khám bác sĩ đa khoa",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-02T07:30:06",
+   "can_cu": "Đọc cả câu 14/12/2026 sau sửa theo toàn văn. Như cau:1.4:11 — toàn văn [42]: ≥ 2 giá trị eGFR/UACR bất thường cách ≥ 60 ngày; 113.996 người; 46,9% (52,7% ở ĐTĐ típ 2).",
+   "vai": "Claude (đọc K21, CAPA-20261214-01 BTM)",
+   "thoi_diem": "2026-12-14T18:20:54",
    "loai": "hang_bang"
   },
   "hang_bang:1.4:1:6": {
@@ -2411,123 +2411,123 @@
    "loai": "cau"
   },
   "cau:2.6.1:6": {
-   "bam": "27a0c9792da7ebb5",
+   "bam": "b9c91fea9467c94e",
    "ket_qua": "dat",
-   "can_cu": "Đọc lại 14/12/2026 sau bộ biến G3 v2 dạng dài (medical-ebm-automation#628, CAPA-20261212-01): CVI 44 trên 62 trường + 18 biến phái sinh, 18 trường không chấm = 5 + 1 + 2 + 3 + 7; trích thử, độ tin cậy hai người trích (39 hồ sơ) khớp mục 2.7.",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-14T07:13:51",
+   "can_cu": "Đọc cả câu 14/12/2026 sau sửa theo toàn văn. Khớp G2_A3_ETHICS_PACKAGE dòng 168 «Nhập vào REDCap theo từ điển của đề tài; bản trích lại 10% nhập vào một dự án REDCap riêng dùng chung từ điển, giữ nguyên mã nghiên cứu»; Phụ lục F là Kế hoạch quản lý dữ liệu (đề cương dòng 498).",
+   "vai": "Claude (đọc K21, CAPA-20261214-01 BTM)",
+   "thoi_diem": "2026-12-14T18:20:54",
    "loai": "cau"
   },
   "cau:2.6.1:7": {
-   "bam": "c02254610d8f530d",
+   "bam": "27a0c9792da7ebb5",
    "ket_qua": "dat",
-   "can_cu": "Đọc lại 14/12/2026 sau bộ biến G3 v2 dạng dài (medical-ebm-automation#628, CAPA-20261212-01): CVI 44 trên 62 trường + 18 biến phái sinh, 18 trường không chấm = 5 + 1 + 2 + 3 + 7; trích thử, độ tin cậy hai người trích (39 hồ sơ) khớp mục 2.7.",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-14T07:13:51",
+   "can_cu": "Đọc lại 14/12/2026: nội dung KHÔNG đổi (băm 27a0c9792da7ebb5 trùng bản ghi đã đọc cau:2.6.1:6); mã đánh số lại do chèn câu «Nhập liệu» ở 2.6.1.",
+   "vai": "Claude (đọc K21, CAPA-20261214-01 BTM)",
+   "thoi_diem": "2026-12-14T18:20:54",
    "loai": "cau"
   },
   "cau:2.6.1:8": {
-   "bam": "0c7a0967dedb67bb",
+   "bam": "c02254610d8f530d",
    "ket_qua": "dat",
-   "can_cu": "Đọc lại 14/12/2026 sau bộ biến G3 v2 dạng dài (medical-ebm-automation#628, CAPA-20261212-01): CVI 44 trên 62 trường + 18 biến phái sinh, 18 trường không chấm = 5 + 1 + 2 + 3 + 7; trích thử, độ tin cậy hai người trích (39 hồ sơ) khớp mục 2.7.",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-14T07:13:51",
+   "can_cu": "Đọc lại 14/12/2026: nội dung KHÔNG đổi (băm c02254610d8f530d trùng bản ghi đã đọc cau:2.6.1:7); mã đánh số lại do chèn câu «Nhập liệu» ở 2.6.1.",
+   "vai": "Claude (đọc K21, CAPA-20261214-01 BTM)",
+   "thoi_diem": "2026-12-14T18:20:54",
    "loai": "cau"
   },
   "cau:2.6.1:9": {
-   "bam": "e3e1ba26a9936b6b",
+   "bam": "0c7a0967dedb67bb",
    "ket_qua": "dat",
-   "can_cu": "Đọc lại 14/12/2026 sau bộ biến G3 v2 dạng dài (medical-ebm-automation#628, CAPA-20261212-01): CVI 44 trên 62 trường + 18 biến phái sinh, 18 trường không chấm = 5 + 1 + 2 + 3 + 7; trích thử, độ tin cậy hai người trích (39 hồ sơ) khớp mục 2.7.",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-14T07:13:51",
+   "can_cu": "Đọc lại 14/12/2026: nội dung KHÔNG đổi (băm 0c7a0967dedb67bb trùng bản ghi đã đọc cau:2.6.1:8); mã đánh số lại do chèn câu «Nhập liệu» ở 2.6.1.",
+   "vai": "Claude (đọc K21, CAPA-20261214-01 BTM)",
+   "thoi_diem": "2026-12-14T18:20:54",
    "loai": "cau"
   },
   "cau:2.6.1:10": {
-   "bam": "1b7637058f4150fc",
+   "bam": "e3e1ba26a9936b6b",
    "ket_qua": "dat",
-   "can_cu": "Đọc lại 14/12/2026 sau bộ biến G3 v2 dạng dài (medical-ebm-automation#628, CAPA-20261212-01): CVI 44 trên 62 trường + 18 biến phái sinh, 18 trường không chấm = 5 + 1 + 2 + 3 + 7; trích thử, độ tin cậy hai người trích (39 hồ sơ) khớp mục 2.7.",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-14T07:13:51",
+   "can_cu": "Đọc lại 14/12/2026: nội dung KHÔNG đổi (băm e3e1ba26a9936b6b trùng bản ghi đã đọc cau:2.6.1:9); mã đánh số lại do chèn câu «Nhập liệu» ở 2.6.1.",
+   "vai": "Claude (đọc K21, CAPA-20261214-01 BTM)",
+   "thoi_diem": "2026-12-14T18:20:54",
    "loai": "cau"
   },
   "cau:2.6.1:11": {
-   "bam": "bb46e50a816bf48f",
+   "bam": "1b7637058f4150fc",
    "ket_qua": "dat",
-   "can_cu": "Đọc lại 14/12/2026 sau bộ biến G3 v2 dạng dài (medical-ebm-automation#628, CAPA-20261212-01): CVI 44 trên 62 trường + 18 biến phái sinh, 18 trường không chấm = 5 + 1 + 2 + 3 + 7; trích thử, độ tin cậy hai người trích (39 hồ sơ) khớp mục 2.7.",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-14T07:13:51",
+   "can_cu": "Đọc lại 14/12/2026: nội dung KHÔNG đổi (băm 1b7637058f4150fc trùng bản ghi đã đọc cau:2.6.1:10); mã đánh số lại do chèn câu «Nhập liệu» ở 2.6.1.",
+   "vai": "Claude (đọc K21, CAPA-20261214-01 BTM)",
+   "thoi_diem": "2026-12-14T18:20:54",
    "loai": "cau"
   },
   "cau:2.6.1:12": {
-   "bam": "8c61ae15e9378066",
+   "bam": "bb46e50a816bf48f",
    "ket_qua": "dat",
-   "can_cu": "Đọc lại 14/12/2026 sau bộ biến G3 v2 dạng dài (medical-ebm-automation#628, CAPA-20261212-01): CVI 44 trên 62 trường + 18 biến phái sinh, 18 trường không chấm = 5 + 1 + 2 + 3 + 7; trích thử, độ tin cậy hai người trích (39 hồ sơ) khớp mục 2.7.",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-14T07:13:51",
+   "can_cu": "Đọc lại 14/12/2026: nội dung KHÔNG đổi (băm bb46e50a816bf48f trùng bản ghi đã đọc cau:2.6.1:11); mã đánh số lại do chèn câu «Nhập liệu» ở 2.6.1.",
+   "vai": "Claude (đọc K21, CAPA-20261214-01 BTM)",
+   "thoi_diem": "2026-12-14T18:20:54",
    "loai": "cau"
   },
   "cau:2.6.1:13": {
-   "bam": "f4f93f2b433da9a0",
+   "bam": "8c61ae15e9378066",
    "ket_qua": "dat",
-   "can_cu": "Đọc lại 14/12/2026 sau bộ biến G3 v2 dạng dài (medical-ebm-automation#628, CAPA-20261212-01): CVI 44 trên 62 trường + 18 biến phái sinh, 18 trường không chấm = 5 + 1 + 2 + 3 + 7; trích thử, độ tin cậy hai người trích (39 hồ sơ) khớp mục 2.7.",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-14T07:13:51",
+   "can_cu": "Đọc lại 14/12/2026: nội dung KHÔNG đổi (băm 8c61ae15e9378066 trùng bản ghi đã đọc cau:2.6.1:12); mã đánh số lại do chèn câu «Nhập liệu» ở 2.6.1.",
+   "vai": "Claude (đọc K21, CAPA-20261214-01 BTM)",
+   "thoi_diem": "2026-12-14T18:20:54",
    "loai": "cau"
   },
   "cau:2.6.1:14": {
-   "bam": "fd483aae34f391d3",
+   "bam": "f4f93f2b433da9a0",
    "ket_qua": "dat",
-   "can_cu": "Đọc lại 14/12/2026 sau bộ biến G3 v2 dạng dài (medical-ebm-automation#628, CAPA-20261212-01): CVI 44 trên 62 trường + 18 biến phái sinh, 18 trường không chấm = 5 + 1 + 2 + 3 + 7; trích thử, độ tin cậy hai người trích (39 hồ sơ) khớp mục 2.7.",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-14T07:13:51",
+   "can_cu": "Đọc lại 14/12/2026: nội dung KHÔNG đổi (băm f4f93f2b433da9a0 trùng bản ghi đã đọc cau:2.6.1:13); mã đánh số lại do chèn câu «Nhập liệu» ở 2.6.1.",
+   "vai": "Claude (đọc K21, CAPA-20261214-01 BTM)",
+   "thoi_diem": "2026-12-14T18:20:54",
    "loai": "cau"
   },
   "cau:2.6.1:15": {
-   "bam": "3bb39f136c6870fe",
+   "bam": "fd483aae34f391d3",
    "ket_qua": "dat",
-   "can_cu": "Đọc lại 14/12/2026 sau bộ biến G3 v2 dạng dài (medical-ebm-automation#628, CAPA-20261212-01): CVI 44 trên 62 trường + 18 biến phái sinh, 18 trường không chấm = 5 + 1 + 2 + 3 + 7; trích thử, độ tin cậy hai người trích (39 hồ sơ) khớp mục 2.7.",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-14T07:13:51",
+   "can_cu": "Đọc lại 14/12/2026: nội dung KHÔNG đổi (băm fd483aae34f391d3 trùng bản ghi đã đọc cau:2.6.1:14); mã đánh số lại do chèn câu «Nhập liệu» ở 2.6.1.",
+   "vai": "Claude (đọc K21, CAPA-20261214-01 BTM)",
+   "thoi_diem": "2026-12-14T18:20:54",
    "loai": "cau"
   },
   "cau:2.6.1:16": {
-   "bam": "5f469e1013725020",
+   "bam": "3bb39f136c6870fe",
    "ket_qua": "dat",
-   "can_cu": "Đọc lại 14/12/2026 sau bộ biến G3 v2 dạng dài (medical-ebm-automation#628, CAPA-20261212-01): CVI 44 trên 62 trường + 18 biến phái sinh, 18 trường không chấm = 5 + 1 + 2 + 3 + 7; trích thử, độ tin cậy hai người trích (39 hồ sơ) khớp mục 2.7.",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-14T07:13:51",
+   "can_cu": "Đọc lại 14/12/2026: nội dung KHÔNG đổi (băm 3bb39f136c6870fe trùng bản ghi đã đọc cau:2.6.1:15); mã đánh số lại do chèn câu «Nhập liệu» ở 2.6.1.",
+   "vai": "Claude (đọc K21, CAPA-20261214-01 BTM)",
+   "thoi_diem": "2026-12-14T18:20:54",
    "loai": "cau"
   },
   "cau:2.6.1:17": {
-   "bam": "e381843d3fb3fa64",
+   "bam": "5f469e1013725020",
    "ket_qua": "dat",
-   "can_cu": "Đọc lại 14/12/2026 sau bộ biến G3 v2 dạng dài (medical-ebm-automation#628, CAPA-20261212-01): CVI 44 trên 62 trường + 18 biến phái sinh, 18 trường không chấm = 5 + 1 + 2 + 3 + 7; trích thử, độ tin cậy hai người trích (39 hồ sơ) khớp mục 2.7.",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-14T07:13:51",
+   "can_cu": "Đọc lại 14/12/2026: nội dung KHÔNG đổi (băm 5f469e1013725020 trùng bản ghi đã đọc cau:2.6.1:16); mã đánh số lại do chèn câu «Nhập liệu» ở 2.6.1.",
+   "vai": "Claude (đọc K21, CAPA-20261214-01 BTM)",
+   "thoi_diem": "2026-12-14T18:20:54",
    "loai": "cau"
   },
   "cau:2.6.1:18": {
-   "bam": "048051616d40c3d4",
+   "bam": "e381843d3fb3fa64",
    "ket_qua": "dat",
-   "can_cu": "Đọc lại 14/12/2026 sau bộ biến G3 v2 dạng dài (medical-ebm-automation#628, CAPA-20261212-01): CVI 44 trên 62 trường + 18 biến phái sinh, 18 trường không chấm = 5 + 1 + 2 + 3 + 7; trích thử, độ tin cậy hai người trích (39 hồ sơ) khớp mục 2.7.",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-14T07:13:51",
+   "can_cu": "Đọc lại 14/12/2026: nội dung KHÔNG đổi (băm e381843d3fb3fa64 trùng bản ghi đã đọc cau:2.6.1:17); mã đánh số lại do chèn câu «Nhập liệu» ở 2.6.1.",
+   "vai": "Claude (đọc K21, CAPA-20261214-01 BTM)",
+   "thoi_diem": "2026-12-14T18:20:54",
    "loai": "cau"
   },
   "cau:2.6.1:19": {
-   "bam": "c57120fbf5290a00",
+   "bam": "048051616d40c3d4",
    "ket_qua": "dat",
-   "can_cu": "Đọc lại 14/12/2026 sau bộ biến G3 v2 dạng dài (medical-ebm-automation#628, CAPA-20261212-01): CVI 44 trên 62 trường + 18 biến phái sinh, 18 trường không chấm = 5 + 1 + 2 + 3 + 7; trích thử, độ tin cậy hai người trích (39 hồ sơ) khớp mục 2.7.",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-14T07:13:51",
+   "can_cu": "Đọc lại 14/12/2026: nội dung KHÔNG đổi (băm 048051616d40c3d4 trùng bản ghi đã đọc cau:2.6.1:18); mã đánh số lại do chèn câu «Nhập liệu» ở 2.6.1.",
+   "vai": "Claude (đọc K21, CAPA-20261214-01 BTM)",
+   "thoi_diem": "2026-12-14T18:20:54",
    "loai": "cau"
   },
   "cau:2.6.1:20": {
-   "bam": "2166c04ccb8b8668",
+   "bam": "c57120fbf5290a00",
    "ket_qua": "dat",
-   "can_cu": "Đọc lại 14/12/2026 sau bộ biến G3 v2 dạng dài (medical-ebm-automation#628, CAPA-20261212-01): CVI 44 trên 62 trường + 18 biến phái sinh, 18 trường không chấm = 5 + 1 + 2 + 3 + 7; trích thử, độ tin cậy hai người trích (39 hồ sơ) khớp mục 2.7.",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-14T07:13:51",
+   "can_cu": "Đọc lại 14/12/2026: nội dung KHÔNG đổi (băm c57120fbf5290a00 trùng bản ghi đã đọc cau:2.6.1:19); mã đánh số lại do chèn câu «Nhập liệu» ở 2.6.1.",
+   "vai": "Claude (đọc K21, CAPA-20261214-01 BTM)",
+   "thoi_diem": "2026-12-14T18:20:54",
    "loai": "cau"
   },
   "tieu_de:2.6.2:1": {
@@ -5435,11 +5435,11 @@
    "loai": "cau"
   },
   "cau:3.6.1:19": {
-   "bam": "6029d98d65e66af2",
+   "bam": "d97af7bf88635664",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 717–796 (3.6–3.7): số liệu bàn luận khớp Chương 1 và nguồn; 39/39 đồng thuận ⇒ cận dưới KTC 95% Wilson ≈ 91% đúng; hạn chế và phạm vi suy rộng nhất quán thiết kế hồi cứu một cơ sở",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-02T07:30:06",
+   "can_cu": "Đọc cả câu 14/12/2026 sau sửa theo toàn văn. Toàn văn [42]: Methods «at least two … documented at least 60 days apart»; Results 3.3 «from 22.0% in patients with normal eGFR (>90…) but … UACR (≥30 mg/g) to 87.7% in patients with end-stage kidney disease (eGFR < 15…)» — số này của toàn quần thể; 52,7% ở ĐTĐ típ 2.",
+   "vai": "Claude (đọc K21, CAPA-20261214-01 BTM)",
+   "thoi_diem": "2026-12-14T18:20:54",
    "loai": "cau"
   },
   "cau:3.6.1:20": {
@@ -5571,11 +5571,11 @@
    "loai": "cau"
   },
   "cau:3.6.2:5": {
-   "bam": "11bb3d4e168198e3",
+   "bam": "72333bd9a94d12fd",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 717–796 (3.6–3.7): số liệu bàn luận khớp Chương 1 và nguồn; 39/39 đồng thuận ⇒ cận dưới KTC 95% Wilson ≈ 91% đúng; hạn chế và phạm vi suy rộng nhất quán thiết kế hồi cứu một cơ sở",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-02T07:30:06",
+   "can_cu": "Đọc cả câu 14/12/2026 sau sửa theo toàn văn. Toàn văn [28] Bảng 5 + Abstract «(74.1 vs 84.6%)»: 84,6% ở nhóm A2–A3, 73,9–94,9% giữa các nước, một lần đo, không giới hạn tăng huyết áp; câu nối [50] 64,1% ở người có cả BTM và ĐTĐ típ 2 tại Anh giữ nguyên nghĩa.",
+   "vai": "Claude (đọc K21, CAPA-20261214-01 BTM)",
+   "thoi_diem": "2026-12-14T18:20:54",
    "loai": "cau"
   },
   "cau:3.6.2:6": {
@@ -8907,35 +8907,35 @@
    "loai": "cau"
   },
   "cau:2.6.1:21": {
-   "bam": "14178581752c5c60",
+   "bam": "2166c04ccb8b8668",
    "ket_qua": "dat",
-   "can_cu": "Đọc lại 14/12/2026 sau bộ biến G3 v2 dạng dài (medical-ebm-automation#628, CAPA-20261212-01): CVI 44 trên 62 trường + 18 biến phái sinh, 18 trường không chấm = 5 + 1 + 2 + 3 + 7; trích thử, độ tin cậy hai người trích (39 hồ sơ) khớp mục 2.7.",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-14T07:13:51",
+   "can_cu": "Đọc lại 14/12/2026: nội dung KHÔNG đổi (băm 2166c04ccb8b8668 trùng bản ghi đã đọc cau:2.6.1:20); mã đánh số lại do chèn câu «Nhập liệu» ở 2.6.1.",
+   "vai": "Claude (đọc K21, CAPA-20261214-01 BTM)",
+   "thoi_diem": "2026-12-14T18:20:54",
    "loai": "cau"
   },
   "cau:2.6.1:22": {
-   "bam": "78ba0571727bf436",
+   "bam": "14178581752c5c60",
    "ket_qua": "dat",
-   "can_cu": "Đọc lại 14/12/2026 sau bộ biến G3 v2 dạng dài (medical-ebm-automation#628, CAPA-20261212-01): CVI 44 trên 62 trường + 18 biến phái sinh, 18 trường không chấm = 5 + 1 + 2 + 3 + 7; trích thử, độ tin cậy hai người trích (39 hồ sơ) khớp mục 2.7.",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-14T07:13:51",
+   "can_cu": "Đọc lại 14/12/2026: nội dung KHÔNG đổi (băm 14178581752c5c60 trùng bản ghi đã đọc cau:2.6.1:21); mã đánh số lại do chèn câu «Nhập liệu» ở 2.6.1.",
+   "vai": "Claude (đọc K21, CAPA-20261214-01 BTM)",
+   "thoi_diem": "2026-12-14T18:20:54",
    "loai": "cau"
   },
   "cau:2.6.1:23": {
-   "bam": "832ff4386734f462",
+   "bam": "78ba0571727bf436",
    "ket_qua": "dat",
-   "can_cu": "Đọc lại 14/12/2026 sau bộ biến G3 v2 dạng dài (medical-ebm-automation#628, CAPA-20261212-01): CVI 44 trên 62 trường + 18 biến phái sinh, 18 trường không chấm = 5 + 1 + 2 + 3 + 7; trích thử, độ tin cậy hai người trích (39 hồ sơ) khớp mục 2.7.",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-14T07:13:51",
+   "can_cu": "Đọc lại 14/12/2026: nội dung KHÔNG đổi (băm 78ba0571727bf436 trùng bản ghi đã đọc cau:2.6.1:22); mã đánh số lại do chèn câu «Nhập liệu» ở 2.6.1.",
+   "vai": "Claude (đọc K21, CAPA-20261214-01 BTM)",
+   "thoi_diem": "2026-12-14T18:20:54",
    "loai": "cau"
   },
   "cau:2.6.1:24": {
-   "bam": "ac77b58da18bd3dc",
+   "bam": "832ff4386734f462",
    "ket_qua": "dat",
-   "can_cu": "Đọc lại 14/12/2026 sau bộ biến G3 v2 dạng dài (medical-ebm-automation#628, CAPA-20261212-01): CVI 44 trên 62 trường + 18 biến phái sinh, 18 trường không chấm = 5 + 1 + 2 + 3 + 7; trích thử, độ tin cậy hai người trích (39 hồ sơ) khớp mục 2.7.",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-14T07:13:51",
+   "can_cu": "Đọc lại 14/12/2026: nội dung KHÔNG đổi (băm 832ff4386734f462 trùng bản ghi đã đọc cau:2.6.1:23); mã đánh số lại do chèn câu «Nhập liệu» ở 2.6.1.",
+   "vai": "Claude (đọc K21, CAPA-20261214-01 BTM)",
+   "thoi_diem": "2026-12-14T18:20:54",
    "loai": "cau"
   },
   "hang_bang:2.6.4:1:14": {
@@ -9360,6 +9360,14 @@
    "can_cu": "Đọc lại 14/12/2026: câu không đổi chữ, chỉ lùi số thứ tự một bậc vì gạch đầu dòng «Bảng mã bác sĩ» chen vào trước; đọc lại trọn mục Kế hoạch quản lý dữ liệu (Phụ lục F) — vẫn khớp 2.6.2, 2.7 và gạch đầu dòng mới.",
    "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
    "thoi_diem": "2026-12-14T13:34:34",
+   "loai": "cau"
+  },
+  "cau:2.6.1:25": {
+   "bam": "ac77b58da18bd3dc",
+   "ket_qua": "dat",
+   "can_cu": "Đọc lại 14/12/2026: nội dung KHÔNG đổi (băm ac77b58da18bd3dc trùng bản ghi đã đọc cau:2.6.1:24); mã đánh số lại do chèn câu «Nhập liệu» ở 2.6.1.",
+   "vai": "Claude (đọc K21, CAPA-20261214-01 BTM)",
+   "thoi_diem": "2026-12-14T18:20:54",
    "loai": "cau"
   }
  },
@@ -22061,6 +22069,267 @@
    "can_cu": "Đọc lại 14/12/2026: câu không đổi chữ, chỉ lùi số thứ tự một bậc vì gạch đầu dòng «Bảng mã bác sĩ» chen vào trước; đọc lại trọn mục Kế hoạch quản lý dữ liệu (Phụ lục F) — vẫn khớp 2.6.2, 2.7 và gạch đầu dòng mới.",
    "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
    "thoi_diem": "2026-12-14T13:34:34",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:1.4:3",
+   "bam": "1f4ad7f9d09e6795",
+   "ket_qua": "dat",
+   "can_cu": "Đọc cả câu 14/12/2026 sau sửa theo toàn văn. Toàn văn [12] PMID 41345917 (DOI 10.1186/s12882-025-04672-5), Results: «The six routine-care cohorts collectively included 29,008,890 at-risk adults»; gộp 22% cố định, 49% (KTC 95% 7–93%) ngẫu nhiên, I² ≈ 100%; tổng quan gồm 30 nghiên cứu.",
+   "vai": "Claude (đọc K21, CAPA-20261214-01 BTM)",
+   "thoi_diem": "2026-12-14T18:20:54",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:1.4:5",
+   "bam": "0dc49f363fe589af",
+   "ket_qua": "dat",
+   "can_cu": "Đọc cả câu 14/12/2026 sau sửa theo toàn văn. Toàn văn [47] PMID 42541306: 1236 người cung cấp dịch vụ; «Adherence…defined as correct test type, concurrent urine creatinine measurement, and recommended testing frequency—ranged from 52% to 68%»; số liệu tự báo cáo; thấp hơn ở nơi không có hệ thống nhắc.",
+   "vai": "Claude (đọc K21, CAPA-20261214-01 BTM)",
+   "thoi_diem": "2026-12-14T18:20:54",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:1.4:11",
+   "bam": "724814700dc835b0",
+   "ket_qua": "dat",
+   "can_cu": "Đọc cả câu 14/12/2026 sau sửa theo toàn văn. Toàn văn [42] PMID 40428801 Methods: «at least two pathological consecutive eGFR and/or UACR values, documented at least 60 days apart»; 113.996 người; tổng 46,9%, ĐTĐ típ 2 52,7%.",
+   "vai": "Claude (đọc K21, CAPA-20261214-01 BTM)",
+   "thoi_diem": "2026-12-14T18:20:54",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:1.4:14",
+   "bam": "a593508270f5f3e5",
+   "ket_qua": "dat",
+   "can_cu": "Đọc cả câu 14/12/2026 sau sửa theo toàn văn. Toàn văn [49] PMID 32111192 (PMC7048110), tiêu chuẩn loại: «file diagnosis of heart failure or chronic kidney disease»; 39,0% (34,3–44,2); Cockcroft–Gault một lần đo creatinin.",
+   "vai": "Claude (đọc K21, CAPA-20261214-01 BTM)",
+   "thoi_diem": "2026-12-14T18:20:54",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:1.4:22",
+   "bam": "28bb62155e89c841",
+   "ket_qua": "dat",
+   "can_cu": "Đọc cả câu 14/12/2026 sau sửa theo toàn văn. Toàn văn [28] PMID 30238781 Bảng 5: toàn bộ người ĐTĐ 76,0% (66,7–87,4% giữa các nước); nhóm A2/A3 84,6% (Áo 81,3 · Hungary 94,9 · Hà Lan 75,7 · Ba Lan 73,9 · Scotland 88,3), một lần đo lúc tuyển. [50] 64,1% giữ nguyên.",
+   "vai": "Claude (đọc K21, CAPA-20261214-01 BTM)",
+   "thoi_diem": "2026-12-14T18:20:54",
+   "loai": "cau"
+  },
+  {
+   "ma": "hang_bang:1.4:1:3",
+   "bam": "60e0e2343b2ec837",
+   "ket_qua": "dat",
+   "can_cu": "Đọc cả câu 14/12/2026 sau sửa theo toàn văn. Như cau:1.4:3 — toàn văn [12]: tổng quan 30 nghiên cứu, gộp 6 đoàn hệ chăm sóc thường quy, 29.008.890 người; 22% cố định, 49% (KTC 95% 7–93%) ngẫu nhiên.",
+   "vai": "Claude (đọc K21, CAPA-20261214-01 BTM)",
+   "thoi_diem": "2026-12-14T18:20:54",
+   "loai": "hang_bang"
+  },
+  {
+   "ma": "hang_bang:1.4:1:5",
+   "bam": "3685fc77b429e9df",
+   "ket_qua": "dat",
+   "can_cu": "Đọc cả câu 14/12/2026 sau sửa theo toàn văn. Như cau:1.4:11 — toàn văn [42]: ≥ 2 giá trị eGFR/UACR bất thường cách ≥ 60 ngày; 113.996 người; 46,9% (52,7% ở ĐTĐ típ 2).",
+   "vai": "Claude (đọc K21, CAPA-20261214-01 BTM)",
+   "thoi_diem": "2026-12-14T18:20:54",
+   "loai": "hang_bang"
+  },
+  {
+   "ma": "cau:2.6.1:6",
+   "bam": "b9c91fea9467c94e",
+   "ket_qua": "dat",
+   "can_cu": "Đọc cả câu 14/12/2026 sau sửa theo toàn văn. Khớp G2_A3_ETHICS_PACKAGE dòng 168 «Nhập vào REDCap theo từ điển của đề tài; bản trích lại 10% nhập vào một dự án REDCap riêng dùng chung từ điển, giữ nguyên mã nghiên cứu»; Phụ lục F là Kế hoạch quản lý dữ liệu (đề cương dòng 498).",
+   "vai": "Claude (đọc K21, CAPA-20261214-01 BTM)",
+   "thoi_diem": "2026-12-14T18:20:54",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:2.6.1:7",
+   "bam": "27a0c9792da7ebb5",
+   "ket_qua": "dat",
+   "can_cu": "Đọc lại 14/12/2026: nội dung KHÔNG đổi (băm 27a0c9792da7ebb5 trùng bản ghi đã đọc cau:2.6.1:6); mã đánh số lại do chèn câu «Nhập liệu» ở 2.6.1.",
+   "vai": "Claude (đọc K21, CAPA-20261214-01 BTM)",
+   "thoi_diem": "2026-12-14T18:20:54",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:2.6.1:8",
+   "bam": "c02254610d8f530d",
+   "ket_qua": "dat",
+   "can_cu": "Đọc lại 14/12/2026: nội dung KHÔNG đổi (băm c02254610d8f530d trùng bản ghi đã đọc cau:2.6.1:7); mã đánh số lại do chèn câu «Nhập liệu» ở 2.6.1.",
+   "vai": "Claude (đọc K21, CAPA-20261214-01 BTM)",
+   "thoi_diem": "2026-12-14T18:20:54",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:2.6.1:9",
+   "bam": "0c7a0967dedb67bb",
+   "ket_qua": "dat",
+   "can_cu": "Đọc lại 14/12/2026: nội dung KHÔNG đổi (băm 0c7a0967dedb67bb trùng bản ghi đã đọc cau:2.6.1:8); mã đánh số lại do chèn câu «Nhập liệu» ở 2.6.1.",
+   "vai": "Claude (đọc K21, CAPA-20261214-01 BTM)",
+   "thoi_diem": "2026-12-14T18:20:54",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:2.6.1:10",
+   "bam": "e3e1ba26a9936b6b",
+   "ket_qua": "dat",
+   "can_cu": "Đọc lại 14/12/2026: nội dung KHÔNG đổi (băm e3e1ba26a9936b6b trùng bản ghi đã đọc cau:2.6.1:9); mã đánh số lại do chèn câu «Nhập liệu» ở 2.6.1.",
+   "vai": "Claude (đọc K21, CAPA-20261214-01 BTM)",
+   "thoi_diem": "2026-12-14T18:20:54",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:2.6.1:11",
+   "bam": "1b7637058f4150fc",
+   "ket_qua": "dat",
+   "can_cu": "Đọc lại 14/12/2026: nội dung KHÔNG đổi (băm 1b7637058f4150fc trùng bản ghi đã đọc cau:2.6.1:10); mã đánh số lại do chèn câu «Nhập liệu» ở 2.6.1.",
+   "vai": "Claude (đọc K21, CAPA-20261214-01 BTM)",
+   "thoi_diem": "2026-12-14T18:20:54",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:2.6.1:12",
+   "bam": "bb46e50a816bf48f",
+   "ket_qua": "dat",
+   "can_cu": "Đọc lại 14/12/2026: nội dung KHÔNG đổi (băm bb46e50a816bf48f trùng bản ghi đã đọc cau:2.6.1:11); mã đánh số lại do chèn câu «Nhập liệu» ở 2.6.1.",
+   "vai": "Claude (đọc K21, CAPA-20261214-01 BTM)",
+   "thoi_diem": "2026-12-14T18:20:54",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:2.6.1:13",
+   "bam": "8c61ae15e9378066",
+   "ket_qua": "dat",
+   "can_cu": "Đọc lại 14/12/2026: nội dung KHÔNG đổi (băm 8c61ae15e9378066 trùng bản ghi đã đọc cau:2.6.1:12); mã đánh số lại do chèn câu «Nhập liệu» ở 2.6.1.",
+   "vai": "Claude (đọc K21, CAPA-20261214-01 BTM)",
+   "thoi_diem": "2026-12-14T18:20:54",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:2.6.1:14",
+   "bam": "f4f93f2b433da9a0",
+   "ket_qua": "dat",
+   "can_cu": "Đọc lại 14/12/2026: nội dung KHÔNG đổi (băm f4f93f2b433da9a0 trùng bản ghi đã đọc cau:2.6.1:13); mã đánh số lại do chèn câu «Nhập liệu» ở 2.6.1.",
+   "vai": "Claude (đọc K21, CAPA-20261214-01 BTM)",
+   "thoi_diem": "2026-12-14T18:20:54",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:2.6.1:15",
+   "bam": "fd483aae34f391d3",
+   "ket_qua": "dat",
+   "can_cu": "Đọc lại 14/12/2026: nội dung KHÔNG đổi (băm fd483aae34f391d3 trùng bản ghi đã đọc cau:2.6.1:14); mã đánh số lại do chèn câu «Nhập liệu» ở 2.6.1.",
+   "vai": "Claude (đọc K21, CAPA-20261214-01 BTM)",
+   "thoi_diem": "2026-12-14T18:20:54",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:2.6.1:16",
+   "bam": "3bb39f136c6870fe",
+   "ket_qua": "dat",
+   "can_cu": "Đọc lại 14/12/2026: nội dung KHÔNG đổi (băm 3bb39f136c6870fe trùng bản ghi đã đọc cau:2.6.1:15); mã đánh số lại do chèn câu «Nhập liệu» ở 2.6.1.",
+   "vai": "Claude (đọc K21, CAPA-20261214-01 BTM)",
+   "thoi_diem": "2026-12-14T18:20:54",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:2.6.1:17",
+   "bam": "5f469e1013725020",
+   "ket_qua": "dat",
+   "can_cu": "Đọc lại 14/12/2026: nội dung KHÔNG đổi (băm 5f469e1013725020 trùng bản ghi đã đọc cau:2.6.1:16); mã đánh số lại do chèn câu «Nhập liệu» ở 2.6.1.",
+   "vai": "Claude (đọc K21, CAPA-20261214-01 BTM)",
+   "thoi_diem": "2026-12-14T18:20:54",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:2.6.1:18",
+   "bam": "e381843d3fb3fa64",
+   "ket_qua": "dat",
+   "can_cu": "Đọc lại 14/12/2026: nội dung KHÔNG đổi (băm e381843d3fb3fa64 trùng bản ghi đã đọc cau:2.6.1:17); mã đánh số lại do chèn câu «Nhập liệu» ở 2.6.1.",
+   "vai": "Claude (đọc K21, CAPA-20261214-01 BTM)",
+   "thoi_diem": "2026-12-14T18:20:54",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:2.6.1:19",
+   "bam": "048051616d40c3d4",
+   "ket_qua": "dat",
+   "can_cu": "Đọc lại 14/12/2026: nội dung KHÔNG đổi (băm 048051616d40c3d4 trùng bản ghi đã đọc cau:2.6.1:18); mã đánh số lại do chèn câu «Nhập liệu» ở 2.6.1.",
+   "vai": "Claude (đọc K21, CAPA-20261214-01 BTM)",
+   "thoi_diem": "2026-12-14T18:20:54",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:2.6.1:20",
+   "bam": "c57120fbf5290a00",
+   "ket_qua": "dat",
+   "can_cu": "Đọc lại 14/12/2026: nội dung KHÔNG đổi (băm c57120fbf5290a00 trùng bản ghi đã đọc cau:2.6.1:19); mã đánh số lại do chèn câu «Nhập liệu» ở 2.6.1.",
+   "vai": "Claude (đọc K21, CAPA-20261214-01 BTM)",
+   "thoi_diem": "2026-12-14T18:20:54",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:2.6.1:21",
+   "bam": "2166c04ccb8b8668",
+   "ket_qua": "dat",
+   "can_cu": "Đọc lại 14/12/2026: nội dung KHÔNG đổi (băm 2166c04ccb8b8668 trùng bản ghi đã đọc cau:2.6.1:20); mã đánh số lại do chèn câu «Nhập liệu» ở 2.6.1.",
+   "vai": "Claude (đọc K21, CAPA-20261214-01 BTM)",
+   "thoi_diem": "2026-12-14T18:20:54",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:2.6.1:22",
+   "bam": "14178581752c5c60",
+   "ket_qua": "dat",
+   "can_cu": "Đọc lại 14/12/2026: nội dung KHÔNG đổi (băm 14178581752c5c60 trùng bản ghi đã đọc cau:2.6.1:21); mã đánh số lại do chèn câu «Nhập liệu» ở 2.6.1.",
+   "vai": "Claude (đọc K21, CAPA-20261214-01 BTM)",
+   "thoi_diem": "2026-12-14T18:20:54",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:2.6.1:23",
+   "bam": "78ba0571727bf436",
+   "ket_qua": "dat",
+   "can_cu": "Đọc lại 14/12/2026: nội dung KHÔNG đổi (băm 78ba0571727bf436 trùng bản ghi đã đọc cau:2.6.1:22); mã đánh số lại do chèn câu «Nhập liệu» ở 2.6.1.",
+   "vai": "Claude (đọc K21, CAPA-20261214-01 BTM)",
+   "thoi_diem": "2026-12-14T18:20:54",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:2.6.1:24",
+   "bam": "832ff4386734f462",
+   "ket_qua": "dat",
+   "can_cu": "Đọc lại 14/12/2026: nội dung KHÔNG đổi (băm 832ff4386734f462 trùng bản ghi đã đọc cau:2.6.1:23); mã đánh số lại do chèn câu «Nhập liệu» ở 2.6.1.",
+   "vai": "Claude (đọc K21, CAPA-20261214-01 BTM)",
+   "thoi_diem": "2026-12-14T18:20:54",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:2.6.1:25",
+   "bam": "ac77b58da18bd3dc",
+   "ket_qua": "dat",
+   "can_cu": "Đọc lại 14/12/2026: nội dung KHÔNG đổi (băm ac77b58da18bd3dc trùng bản ghi đã đọc cau:2.6.1:24); mã đánh số lại do chèn câu «Nhập liệu» ở 2.6.1.",
+   "vai": "Claude (đọc K21, CAPA-20261214-01 BTM)",
+   "thoi_diem": "2026-12-14T18:20:54",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:3.6.1:19",
+   "bam": "d97af7bf88635664",
+   "ket_qua": "dat",
+   "can_cu": "Đọc cả câu 14/12/2026 sau sửa theo toàn văn. Toàn văn [42]: Methods «at least two … documented at least 60 days apart»; Results 3.3 «from 22.0% in patients with normal eGFR (>90…) but … UACR (≥30 mg/g) to 87.7% in patients with end-stage kidney disease (eGFR < 15…)» — số này của toàn quần thể; 52,7% ở ĐTĐ típ 2.",
+   "vai": "Claude (đọc K21, CAPA-20261214-01 BTM)",
+   "thoi_diem": "2026-12-14T18:20:54",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:3.6.2:5",
+   "bam": "72333bd9a94d12fd",
+   "ket_qua": "dat",
+   "can_cu": "Đọc cả câu 14/12/2026 sau sửa theo toàn văn. Toàn văn [28] Bảng 5 + Abstract «(74.1 vs 84.6%)»: 84,6% ở nhóm A2–A3, 73,9–94,9% giữa các nước, một lần đo, không giới hạn tăng huyết áp; câu nối [50] 64,1% ở người có cả BTM và ĐTĐ típ 2 tại Anh giữ nguyên nghĩa.",
+   "vai": "Claude (đọc K21, CAPA-20261214-01 BTM)",
+   "thoi_diem": "2026-12-14T18:20:54",
    "loai": "cau"
   }
  ]
