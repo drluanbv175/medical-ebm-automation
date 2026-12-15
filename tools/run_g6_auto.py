@@ -1200,6 +1200,14 @@ def _dac_thu(v: dict) -> Optional[dict]:
                 "thu_vien": "base",
                 "bien": (f"{v.get('nm_hieu_ung')} (SE {v.get('nm_sai_so')}) ~ {v.get('nm_can_thiep_1')} vs "
                          f"{v.get('nm_can_thiep_2')}; mỗi dòng một nghiên cứu hai nhánh")}
+    if v.get("thi_diem_ty_le"):  # 15/12/2026 (pilot_feasibility — trọn vòng rct_thi_diem)
+        return {"nhan": "thử nghiệm ngẫu nhiên thí điểm/khả thi — ước lượng tỷ lệ chỉ số khả thi",
+                "phuong_phap": ("tỷ lệ của từng chỉ số khả thi kèm KTC 95% score Wilson trên mẫu số của chính chỉ số, "
+                                "chung và theo nhóm phân bổ, đặt cạnh tiêu chí chuyển tiếp ấn định trước; kết cục lâm "
+                                "sàng mô tả theo nhóm; không kiểm định hiệu quả, không giá trị p (CONSORT Pilot 2016 — "
+                                "Eldridge 2016; Thabane 2010)"),
+                "thu_vien": "DescTools",
+                "bien": f"{v.get('outcome')} (0/1) theo nhóm `{v.get('exposure')}`; mỗi dòng một người"}
     if v.get("n_cua_1"):  # 11/12/2026 (YC-06 — trọn vòng loạt thử nghiệm N-of-1)
         return {"nhan": "loạt thử nghiệm N-of-1 — ước lượng từng người và gộp",
                 "phuong_phap": ("trung bình hiệu B − A qua các chu kỳ cho TỪNG người kèm KTC 95% theo t (CENT 2015 mục "
@@ -1382,7 +1390,8 @@ def ap_canh_tranh(v: dict) -> Optional[str]:
 
 def _nhan_hiep_bien(covars, design_code: str, its: bool = False, paired: bool = False, do_lap: bool = False,
                     dong_thuan: bool = False, mot_nhanh: bool = False, mr: bool = False,
-                    ban_do: bool = False, n_cua_1: bool = False, gop_mang_luoi: bool = False) -> str:
+                    ban_do: bool = False, n_cua_1: bool = False, gop_mang_luoi: bool = False,
+                    thi_diem: bool = False) -> str:
     """Nhãn hiệp biến trong script/A7 (16/11/2026): tổng hợp cấp nghiên cứu và định tính KHÔNG có hiệp biến cấp cá
     nhân — ghi «không áp dụng» thay ô «[xem SAP §5]» (G6-AUTO-07 từng đếm là tham số chờ điền).
 
@@ -1410,6 +1419,9 @@ def _nhan_hiep_bien(covars, design_code: str, its: bool = False, paired: bool = 
     if n_cua_1:  # 11/12/2026 (YC-06): loạt N-of-1 — so sánh trong người qua các chu kỳ, không mô hình hiệu chỉnh
         return ("Không áp dụng — loạt thử nghiệm N-of-1 (mỗi người là đối chứng của chính mình qua các chu kỳ; không mô "
                 "hình hiệu chỉnh)")
+    if thi_diem:  # 15/12/2026: thí điểm/khả thi — tỷ lệ chỉ số khả thi + KTC Wilson, không kiểm định, không hiệu chỉnh
+        return ("Không áp dụng — thử nghiệm ngẫu nhiên thí điểm/khả thi (ước lượng tỷ lệ chỉ số khả thi kèm KTC Wilson; "
+                "không kiểm định hiệu quả, không mô hình hiệu chỉnh — SAP §4/§5)")
     if ban_do:  # 11/12/2026 (YC-06): tổng quan phạm vi — đếm mô tả theo nguồn, không mô hình
         return "Không áp dụng — tổng quan phạm vi lập bản đồ chứng cứ (đếm mô tả theo nguồn; không mô hình hiệu chỉnh)"
     if design_code == "sr_ma":
@@ -1424,7 +1436,8 @@ def _nhan_hiep_bien_v(covars, design_code: str, v) -> str:
     """`_nhan_hiep_bien` với cờ thiết kế đặc thù lấy từ dict biến `v` (một chỗ cho script R, Python, A7, bản in)."""
     return _nhan_hiep_bien(covars, design_code, bool(v.get("its")), bool(v.get("paired")), bool(v.get("do_lap")),
                            bool(v.get("dong_thuan")), bool(v.get("mot_nhanh")), bool(v.get("mr")),
-                           bool(v.get("ban_do")), bool(v.get("n_cua_1")), bool(v.get("gop_mang_luoi")))
+                           bool(v.get("ban_do")), bool(v.get("n_cua_1")), bool(v.get("gop_mang_luoi")),
+                           bool(v.get("thi_diem_ty_le")))
 
 
 #: Kiểu trường REDCap ⇒ biến PHÂN LOẠI trong R (factor theo mức có trong dữ liệu — không cứng nhãn/mã của một đề tài).
@@ -4086,6 +4099,25 @@ def _bang_mot_nhanh(v: dict) -> list:
     return [(f"Bảng 2 — Tỷ lệ đáp ứng so với p0 = {p0} (SAP §4)", dong)]
 
 
+def la_thi_diem_ty_le(design_code: str, ho_mo_hinh) -> bool:
+    """15/12/2026 (pilot_feasibility): RCT mà SAP §4 khoá DUY NHẤT họ «proportion» là thử nghiệm ngẫu nhiên THÍ ĐIỂM/KHẢ
+    THI — phân tích chính chỉ ước lượng tỷ lệ chỉ số khả thi (không kiểm định hiệu quả). RCT có thêm họ khác (vd hiệu
+    nguy cơ) hay thiết kế khác (cắt ngang mô tả đã có nhánh riêng) ⇒ False. Hợp đồng SAP lỗi/thiếu ⇒ None ⇒ False."""
+    return design_code == "rct" and list(ho_mo_hinh or []) == ["proportion"]
+
+
+def _bang_thi_diem(v: dict) -> list:
+    """15/12/2026 (pilot_feasibility): bảng khung A7 của thử nghiệm ngẫu nhiên thí điểm/khả thi — tỷ lệ từng chỉ số khả
+    thi kèm KTC Wilson, chung và theo nhóm, đặt cạnh tiêu chí chuyển tiếp; không có cột p (CONSORT Pilot 2016 mục 17a)."""
+    y, nhom = v.get("outcome") or "chỉ số khả thi", v.get("exposure") or "nhóm"
+    dong = [("Chỉ số khả thi", "Tỷ lệ (x/n)", "KTC 95% Wilson", "Tiêu chí chuyển tiếp"),
+            (f"`{y}` — toàn mẫu (ước lượng CHÍNH)", "[chạy 03_analysis.R]", "[chạy]", "đặt cạnh ngưỡng ấn định trước"),
+            (f"`{y}` — theo từng nhóm `{nhom}`", "[chạy]", "[chạy]", "mô tả, không so sánh giữa nhóm"),
+            ("Các chỉ số khả thi khác và kết cục lâm sàng (SAP §4)", "[chay_sap_g6]", "[chay_sap_g6]",
+             "mẫu số riêng của từng chỉ số")]
+    return [("Bảng 2 — Chỉ số khả thi của thử nghiệm thí điểm (SAP §4; không kiểm định hiệu quả)", dong)]
+
+
 def _dong_py_a7(design_code, exposure, outcome, time_col, dac_thu: Optional[dict] = None) -> list:
     """Hai dòng run_analysis_cli.py / sensitivity_analysis.py của PHẦN 3 — khớp tệp THẬT được sinh (F14, 16/10/2026):
     thiết kế không có thời gian-đến-biến-cố chỉ nhận tệp DẪN ĐƯỜNG, không còn ghi «CLI đầy đủ — lifelines».
@@ -4377,6 +4409,8 @@ def generate_artifact(study, topic, design_code, reporting_std,
         tables = _bang_ban_do(v)
     elif v.get("n_cua_1"):  # 11/12/2026 (YC-06): SAP §4 khoá loạt N-of-1 — cùng cờ với R_ANALYSIS_MAP_FUNC
         tables = _bang_n_cua_1(v)
+    elif v.get("thi_diem_ty_le"):  # 15/12/2026: SAP §4 RCT thí điểm chỉ ước lượng tỷ lệ — cùng cờ với R_ANALYSIS_MAP_FUNC
+        tables = _bang_thi_diem(v)
     elif v.get("gop_mang_luoi"):  # 11/12/2026 (YC-06): SAP §4 khoá gộp mạng lưới — cùng cờ với R_ANALYSIS_MAP_FUNC
         tables = _bang_gop_mang_luoi(v)
     elif v.get("its"):  # 04/12/2026: SAP §4 khoá hồi quy phân đoạn — cùng cờ với R_ANALYSIS_MAP_FUNC
@@ -4477,6 +4511,9 @@ def generate_artifact(study, topic, design_code, reporting_std,
     elif v.get("n_cua_1"):  # 11/12/2026 (YC-06): cùng cờ với R_ANALYSIS_MAP_FUNC
         analysis_name = (f"Loạt thử nghiệm N-of-1 — {dac_thu['phuong_phap']}; ước lượng chính là hiệu B − A gộp, kèm "
                          "ước lượng từng người")
+    elif v.get("thi_diem_ty_le"):  # 15/12/2026: cùng cờ với R_ANALYSIS_MAP_FUNC
+        analysis_name = (f"Thử nghiệm ngẫu nhiên thí điểm/khả thi — {dac_thu['phuong_phap']}; ước lượng chính là tỷ lệ "
+                         "chỉ số khả thi chính kèm KTC 95% Wilson")
 
     lines = [
         "# A7 — R ANALYSIS SCRIPTS + PYTHON CLI + SAP THỰC THI (DRAFT — SKELETON)",
@@ -4906,6 +4943,12 @@ def main():
                                                                 or [])
     if v["gop_mang_luoi"]:
         v["mo_ta_ty_le"] = False
+    # 15/12/2026 (pilot_feasibility — trọn vòng rct_thi_diem): SAP §4 của thử nghiệm ngẫu nhiên THÍ ĐIỂM/KHẢ THI khoá DUY
+    # NHẤT họ «proportion» (tỷ lệ chỉ số khả thi + KTC Wilson, không kiểm định — Thabane 2010, PMID 20053272) ⇒
+    # 03_analysis.R ước lượng tỷ lệ, chung và theo nhóm. Không bản vá này khuôn RCT theo effect_type (PREVALENCE không
+    # thuộc nhánh nào) rơi về Cox/Kaplan–Meier — G6-AUTO-09 chặn vì họ «cox» không thuộc SAP.
+    v["thi_diem_ty_le"] = la_thi_diem_ty_le(
+        design_code, None if _loi_hd_pls else HD.truong(_hd_pls, "phan_tich_chinh", "ho_mo_hinh"))
     if (v["mo_ta_ty_le"] or v["pls_sem"] or v["paired"] or v["dong_thuan"] or v["mot_nhanh"] or v["mr"]
             or v["ban_do"] or v["n_cua_1"] or v["gop_mang_luoi"] or design_code in ("sr_ma", "qualitative")):
         v["detection_log"] = [(("ℹ️  Thiết kế không có biến phơi nhiễm cấp cá nhân (trước–sau ghép cặp — mỗi người là "
@@ -5111,6 +5154,10 @@ def main():
             sps, cb_sps = {}, ["gộp mạng lưới: cú pháp SPSS (MATRIX — bình phương tối thiểu có trọng số trên các so "
                                "sánh, τ² mô men, hiệu ứng ngẫu nhiên; AGGREGATE theo thiết kế cho Q trong thiết kế) do "
                                "chay_sap_g6 --kiem-cheo sinh theo đặc tả SAP — không có bản xem trước theo mô hình hồi quy"]
+        elif v.get("thi_diem_ty_le"):  # 15/12/2026: thí điểm/khả thi — cú pháp SPSS do kiểm chéo sinh theo đặc tả
+            sps, cb_sps = {}, ["thử nghiệm thí điểm/khả thi: cú pháp SPSS (AGGREGATE số đạt và mẫu số từng chỉ số khả "
+                               "thi, chung và theo nhóm; COMPUTE KTC Wilson) do chay_sap_g6 --kiem-cheo sinh theo đặc tả "
+                               "SAP — không có bản xem trước theo mô hình hồi quy"]
         elif v.get("n_cua_1"):  # 11/12/2026 (YC-06): loạt N-of-1 — cú pháp SPSS do kiểm chéo sinh theo đặc tả
             sps, cb_sps = {}, ["loạt thử nghiệm N-of-1: cú pháp SPSS (MEAN/SD/NVALID từng người, IDF.T cho KTC, "
                                "AGGREGATE gộp sang tập đã DATASET DECLARE, CDF.T cho p) do chay_sap_g6 --kiem-cheo sinh "
@@ -5229,6 +5276,8 @@ def main():
             "n_cua_1":         bool(v.get("n_cua_1")),
             "n1_cot":          ({"cot_chu_ky": v.get("n1_cot"), "nhan_nguoi": v.get("n1_nhan")}
                                 if v.get("n_cua_1") else None),
+            # 15/12/2026: thử nghiệm ngẫu nhiên thí điểm/khả thi — SAP §4 chỉ ước lượng tỷ lệ chỉ số khả thi
+            "thi_diem_ty_le":  bool(v.get("thi_diem_ty_le")),
             # 11/12/2026 (YC-06): gộp mạng lưới — năm cột theo vai ma trận
             "gop_mang_luoi":   bool(v.get("gop_mang_luoi")),
             "nm_cot":          ({k: v.get(f"nm_{k}") for k in ("nhan", "can_thiep_1", "can_thiep_2", "hieu_ung",
@@ -5782,6 +5831,8 @@ def R_ANALYSIS_MAP_FUNC(design_code: str, v: dict, n_adjusted: int,
         return _r03_n_cua_1_with_vars(v)
     if v.get("gop_mang_luoi"):  # 11/12/2026 (YC-06): SAP §4 khoá gộp mạng lưới (họ «gop_mang_luoi») — trước nhánh sr_ma
         return _r03_gop_mang_luoi_with_vars(v)
+    if v.get("thi_diem_ty_le"):  # 15/12/2026: SAP §4 RCT thí điểm chỉ ước lượng tỷ lệ — trước nhánh effect_type/Cox
+        return _r03_thi_diem_with_vars(v)
     if effect_type == "MD" and design_code in ("rct", "cohort"):
         return _r03_continuous_md_with_vars(v, design_code)
     if effect_type in _KET_CUC_NHI_PHAN and design_code in ("rct", "cohort"):
@@ -6447,6 +6498,33 @@ source(here::here("scripts", "00_setup.R"))
 # print(fit_ty_le)
 
 message("03_analysis.R (Cắt ngang mô tả) — kết cục: {outcome} | dữ liệu ĐÃ KHOÁ (G5)")
+"""
+
+
+def _r03_thi_diem_with_vars(v: dict) -> str:
+    """15/12/2026 (pilot_feasibility — trọn vòng rct_thi_diem): thử nghiệm ngẫu nhiên THÍ ĐIỂM/KHẢ THI — SAP §4 khoá DUY
+    NHẤT họ «proportion»: tỷ lệ chỉ số khả thi kèm KTC 95% Wilson trên mẫu số của chính chỉ số (người có giá trị),
+    chung và theo nhóm phân bổ; không kiểm định hiệu quả, không p (CONSORT Pilot 2016 — Eldridge 2016, PMID 27777223;
+    Thabane 2010, PMID 20053272). Dòng mô hình chính (◆) là `BinomCI(` để G6-AUTO-09 đối chiếu họ «proportion». Các chỉ
+    số còn lại + kết cục lâm sàng theo nhóm do chay_sap_g6 chạy theo đặc tả SAP §4 (ước lượng chính thức + kiểm chéo)."""
+    outcome, arm = v["outcome"], v.get("exposure") or "nhom"
+    return f"""\
+# 03_analysis.R — Thử nghiệm ngẫu nhiên THÍ ĐIỂM/KHẢ THI: tỷ lệ chỉ số khả thi + KTC 95% Wilson (SAP §4)
+# Chỉ số khả thi chính: {outcome} (1 = đạt) | nhóm phân bổ: {arm} — không kiểm định hiệu quả, không p
+source(here::here("scripts", "00_setup.R"))
+# df <- readRDS(file.path(DATA_PROC, "df_clean.rds"))
+
+# Tỷ lệ + KTC Wilson trên mẫu số của chính chỉ số (độ tin cậy = 1 - ALPHA theo SAP §12):
+# fit_ty_le <- DescTools::BinomCI(x = sum(df${outcome} == 1, na.rm = TRUE), n = sum(!is.na(df${outcome})), conf.level = 1 - ALPHA, method = "wilson")  # ◆ MÔ HÌNH CHÍNH (SAP §4)
+# print(fit_ty_le)
+# Theo nhóm phân bổ — mô tả, đặt cạnh tiêu chí chuyển tiếp; KHÔNG so sánh giữa nhóm:
+# for (g in sort(unique(df${arm}))) {{
+#   d <- df[df${arm} == g, , drop = FALSE]
+#   print(DescTools::BinomCI(x = sum(d${outcome} == 1, na.rm = TRUE), n = sum(!is.na(d${outcome})), conf.level = 1 - ALPHA, method = "wilson"))
+# }}
+# Chỉ số khả thi còn lại + kết cục lâm sàng theo nhóm: chay_sap_g6 chạy theo đặc tả SAP §4 (mẫu số riêng từng chỉ số)
+
+message("03_analysis.R (Thí điểm/khả thi) — chỉ số: {outcome} | dữ liệu ĐÃ KHOÁ (G5)")
 """
 
 

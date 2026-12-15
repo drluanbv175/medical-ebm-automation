@@ -1076,6 +1076,94 @@ _GHI_DE.update({
          _y("ước lượng có số kèm KTC", _KTC_SO_TRONG_NGUOI, so_lieu=True))),
 })
 
+# ─────────── CONSORT Pilot 2016 (bản thảo thử nghiệm ngẫu nhiên thí điểm/khả thi — biến thể pilot_feasibility) ───────
+# 15/12/2026: Eldridge 2016 (BMJ 2016;355:i5239, PMID 27777223), Bảng 2 + phần mở rộng tóm tắt thí điểm. Mục «bao_cao»
+# của đề cương không có tiêu chí ⇒ bài báo thí điểm luôn «chưa đo được»; mục kết quả 13a, 16, 17a chỉ có biểu thức KẾ
+# HOẠCH của K17 ⇒ câu kế hoạch chép sang Kết quả đủ đạt dù không có con số nào. Ghi đè: mục bao_cao có tiêu chí riêng,
+# mục kết quả đòi thêm SỐ (so_lieu).
+_yt_td = lambda ma: TC._CONSORT_PILOT[ma][3]  # noqa: E731 — yếu tố K17 của mục (dùng lại, không chép biểu thức)
+_SO_NGUOI_TD = r"\d+\s*người[^.\n]{0,60}(được )?(ngẫu nhiên hoá|phân bổ|tiếp cận|sàng lọc|đánh giá|phân tích)"
+_TY_LE_KTC_SO = TC._cung_cau(TC.CHI_SO_KHA_THI, KTC_CO_SO_BT, 240)
+_THAY_DOI_PP = (r"(thay đổi|sửa đổi|điều chỉnh)[^.\n]{0,160}(sau khi|trong khi|từ khi)[^.\n]{0,60}(bắt đầu|tuyển|tiến "
+                r"hành)|không (có )?(thay đổi|sửa đổi)[^.\n]{0,120}(phương pháp|đề cương|tiêu chuẩn|chỉ số|cách đo)")
+_DANG_KY_SO = r"(NCT\d{8}|ISRCTN\d+|ACTRN\d+|ChiCTR[\w-]+|đăng ký[^.\n]{0,80}(số|mã)[^.\n]{0,20}\w*\d)"
+_GHI_DE.update({
+    ("CONSORT Pilot 2016", "1b"): _g(
+        ("tom_tat",), "Tóm tắt có cấu trúc của thí điểm: nêu thử nghiệm ngẫu nhiên thí điểm/khả thi, mục tiêu khả thi, "
+                      "số người ngẫu nhiên hoá, kết quả chỉ số khả thi kèm KTC và kết luận về việc tiến tới thử nghiệm "
+                      "xác định.",
+        (_y("thử nghiệm thí điểm/khả thi", TC.THI_DIEM_KT), _y("mục tiêu khả thi", TC.CHI_SO_KHA_THI),
+         _y("số người được ngẫu nhiên hoá", r"\d+\s*người[^.\n]{0,40}(được )?(ngẫu nhiên hoá|phân bổ)", so_lieu=True),
+         _y("chỉ số khả thi kèm KTC có số", _TY_LE_KTC_SO, so_lieu=True),
+         _y("kết luận về thử nghiệm xác định", TC.THU_NGHIEM_XAC_DINH))),
+    ("CONSORT Pilot 2016", "3b"): _g(
+        ("phuong_phap", "ket_qua"), "Thay đổi quan trọng của phương pháp sau khi thí điểm bắt đầu kèm lý do (hoặc nêu "
+                                    "không có thay đổi).",
+        (_y("thay đổi phương pháp (hoặc không)", _THAY_DOI_PP),)),
+    ("CONSORT Pilot 2016", "6b"): _g(
+        ("phuong_phap", "ket_qua"), "Thay đổi chỉ số đo của thí điểm sau khi bắt đầu kèm lý do (hoặc nêu không có).",
+        (_y("thay đổi chỉ số đo (hoặc không)", TC._cung_cau(r"thay đổi|sửa đổi", r"chỉ số|cách đo|kết cục", 160)),)),
+    ("CONSORT Pilot 2016", "8b"): _g(
+        ("phuong_phap",), "Kiểu ngẫu nhiên hoá và ràng buộc (khối, cỡ khối).",
+        (_y("kiểu ngẫu nhiên hoá và ràng buộc", r"(ngẫu nhiên|hoán vị)[^.\n]{0,80}(khối|phân tầng|đơn giản)"),)),
+    ("CONSORT Pilot 2016", "13a"): _g(
+        ("ket_qua",), "Theo nhóm: số người được tiếp cận/đánh giá tiêu chuẩn, ngẫu nhiên hoá, nhận can thiệp và được "
+                      "đánh giá cho từng mục tiêu — có số.",
+        (*_yt_td("13a"), _y("số người theo từng bước", _SO_NGUOI_TD, so_lieu=True))),
+    ("CONSORT Pilot 2016", "14b"): _g(
+        ("ket_qua", "ban_luan"), "Lý do thí điểm kết thúc (đủ thời gian theo dõi, đủ số người) hoặc bị dừng.",
+        (_y("lý do kết thúc/dừng", r"(kết thúc|dừng|ngừng)[^.\n]{0,160}(theo (kế hoạch|đề cương|dự kiến)|vì|do|khi "
+                                   r"(đủ|hết))"),)),
+    ("CONSORT Pilot 2016", "16"): _g(
+        ("ket_qua",), "Mẫu số của từng phân tích theo mục tiêu (theo nhóm khi phù hợp) — có số.",
+        (*_yt_td("16"), _y("mẫu số có số", r"\d+\s*người|mẫu số[^.\n]{0,40}\d+|\bn\s*=\s*\d+", so_lieu=True))),
+    ("CONSORT Pilot 2016", "17a"): _g(
+        ("ket_qua",), "Kết quả từng mục tiêu kèm độ bất định (KTC 95%), theo nhóm khi phù hợp — có số.",
+        (*_yt_td("17a"), _y("chỉ số khả thi kèm KTC có số", _TY_LE_KTC_SO, so_lieu=True))),
+    ("CONSORT Pilot 2016", "18"): _g(
+        ("ket_qua", "ban_luan"), "Kết quả các phân tích khác có ích cho thử nghiệm xác định (vd độ lệch chuẩn, tỷ lệ "
+                                 "biến cố ở nhóm chứng để tính cỡ mẫu).",
+        (_y("phân tích phục vụ thử nghiệm xác định", TC._cung_cau(
+            r"ước lượng|tỷ lệ|độ lệch chuẩn|tham số", r"cỡ mẫu|" + TC.THU_NGHIEM_XAC_DINH, 200)),)),
+    ("CONSORT Pilot 2016", "19a"): _g(
+        ("ket_qua", "ban_luan"), "Hệ quả ngoài ý muốn quan trọng khác (nếu có) — hoặc nêu không ghi nhận.",
+        (_y("hệ quả ngoài ý muốn", r"(hệ quả|tác động|ảnh hưởng|vấn đề) (ngoài ý muốn|không mong muốn|không dự kiến)|"
+                                   r"không ghi nhận (hệ quả|tác động|vấn đề)"),)),
+    ("CONSORT Pilot 2016", "20"): _g(
+        ("ban_luan",), "Hạn chế của thí điểm: nguồn sai lệch và bất định còn lại về khả thi.",
+        (_y("hạn chế/sai lệch", r"hạn chế|sai lệch"),
+         _y("bất định còn lại về khả thi", TC._cung_cau(r"bất định|chưa (chắc|rõ|biết)|không chắc|khoảng tin cậy rộng",
+                                                        TC.CHI_SO_KHA_THI + "|khả thi", 200)))),
+    ("CONSORT Pilot 2016", "21"): _g(
+        ("ban_luan",), "Khả năng áp dụng phương pháp và kết quả thí điểm cho thử nghiệm xác định và nghiên cứu khác.",
+        (_y("áp dụng cho thử nghiệm xác định", TC._cung_cau(r"áp dụng|khái quát|suy rộng|dùng (lại|cho)",
+                                                            TC.THU_NGHIEM_XAC_DINH, 200)),)),
+    ("CONSORT Pilot 2016", "22"): _g(
+        ("ban_luan", "ket_luan"), "Diễn giải phù hợp mục tiêu thí điểm, không suy luận hiệu quả từ thí điểm.",
+        (_y("diễn giải theo mục tiêu khả thi", TC._cung_cau(r"khả thi|" + TC.CHI_SO_KHA_THI,
+                                                            r"cho thấy|gợi ý|đạt|chưa đạt|đủ|không đủ", 200)),
+         _y("không suy luận hiệu quả", r"không (kết luận|suy luận|đủ (lực|để))[^.\n]{0,120}(hiệu quả|kết cục lâm "
+                                       r"sàng)|chỉ (mang tính )?(mô tả|ước lượng)"))),
+    ("CONSORT Pilot 2016", "22a"): _g(
+        ("ban_luan", "ket_luan"), "Hàm ý chuyển tiếp sang thử nghiệm xác định theo tiêu chí định trước, kèm sửa đổi đề "
+                                  "xuất.",
+        (_y("quyết định theo tiêu chí chuyển tiếp", TC._cung_cau(r"tiêu chí|ngưỡng", r"tiến hành|tiến tới|chuyển tiếp",
+                                                                 200)),
+         _y("sửa đổi đề xuất", TC._cung_cau(r"sửa đổi|điều chỉnh|thay đổi", TC.THU_NGHIEM_XAC_DINH, 240)))),
+    ("CONSORT Pilot 2016", "23"): _g(
+        ("cuoi", "phuong_phap", "tom_tat"), "Số đăng ký của thí điểm và tên cơ sở đăng ký.",
+        (_y("số đăng ký", _DANG_KY_SO), _y("tên cơ sở đăng ký", r"ClinicalTrials\.gov|ICTRP|ISRCTN|ANZCTR|đăng ký"))),
+    ("CONSORT Pilot 2016", "24"): _g(
+        ("cuoi", "phuong_phap"), "Nơi truy cập đề cương thí điểm.",
+        (_y("nơi truy cập đề cương", r"đề cương[^.\n]{0,160}(truy cập|có sẵn|công bố|cung cấp|đăng tải|phụ lục|theo "
+                                     r"yêu cầu)|(truy cập|có sẵn|cung cấp)[^.\n]{0,80}đề cương"),)),
+    ("CONSORT Pilot 2016", "26"): _g(
+        ("cuoi", "phuong_phap"), "Phê duyệt đạo đức (hoặc hội đồng xét duyệt nghiên cứu) kèm số tham chiếu.",
+        (_y("phê duyệt đạo đức", TC.HOI_DONG + r"|phê duyệt đạo đức|\bIRB\b"),
+         _y("số tham chiếu", TC._cung_cau(TC.HOI_DONG + r"|phê duyệt|chấp thuận", r"(số|mã)[^.\n]{0,30}\d|\d+/[\w-]+",
+                                         200)))),
+})
+
 # ────────── CONSORT-SW 2018 (bản thảo thử nghiệm ngẫu nhiên theo cụm bậc thang — biến thể stepped_wedge) ──────────
 # 05/12/2026 (chip «K18 bản thảo áp chuẩn của biến thể»): Hemming 2018 (BMJ 2018;363:k1614, PMID 30413417). Mục 1b ở đề
 # cương là «bao_cao» không có tiêu chí ⇒ bản thảo bậc thang luôn «chưa đo được»; mục kết quả 13a, 14a, 16, 17a chỉ có

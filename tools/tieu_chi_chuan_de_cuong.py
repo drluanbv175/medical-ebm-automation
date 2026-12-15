@@ -1723,7 +1723,6 @@ NGUON_CHUAN_THEM.update({
 CHUAN_CHUA_CO_NGUON.update({
     "SPIRIT-PRO 2018": "SPIRIT-PRO (Calvert M et al. JAMA 2018, PMID 29411037): " + _LY_DO_CHUA_CHEP,
     "CONSORT-PRO 2013": "CONSORT-PRO (Calvert M et al. JAMA 2013, PMID 23443445): " + _LY_DO_CHUA_CHEP,
-    "CONSORT Pilot 2016": "CONSORT pilot/feasibility (Eldridge SM et al. BMJ 2016, PMID 27777223): " + _LY_DO_CHUA_CHEP,
     "SAGER 2016": "SAGER (Heidari S et al. Res Integr Peer Rev 2016, PMID 29451543): " + _LY_DO_CHUA_CHEP,
     "GRIPP2 2017": "GRIPP2 (Staniszewska S et al. BMJ 2017, PMID 28768629): " + _LY_DO_CHUA_CHEP,
     "CHART 2025": "CHART (CHART Collaborative, BMC Med 2025, PMID 40745595): " + _LY_DO_CHUA_CHEP,
@@ -2550,6 +2549,103 @@ _CENT: Dict[str, tuple] = {
                                               r"kiện))"),)),
 }
 
+# ═══════════ CONSORT 2010 mở rộng — thử nghiệm ngẫu nhiên thí điểm/khả thi (Eldridge 2016, PMID 27777223) ═══════════
+# 15/12/2026 (bác sĩ: «Hãy hoàn chỉnh mọi vấn đề của mọi loại nghiên cứu y khoa» — biến thể pilot_feasibility): Bảng 2
+# của Eldridge SM và cs. BMJ 2016;355:i5239 (PMID 27777223; PMC5076380) đọc toàn văn qua PubMed Central 15/12/2026. Chỉ
+# lưu mã mục + tên phần tiếng Anh của bảng (khoá chủ đề) + tiêu chí tiếng Việt do hệ viết — không chép nguyên văn cột
+# «Extension for pilot trials». Chỉ các mục bảng mở rộng SỬA hoặc THÊM so với CONSORT 2010; mục giữ nguyên (4a, 4b, 5,
+# 7b, 8a, 9–11, 13b, 14a, 15, 19, 25) do chuẩn cơ sở của RCT chấm. 12b và 17b «Not applicable» — không chấm ở đây.
+_CONSORT_PILOT_CHU_DE = {
+    "1a": "Title and abstract", "1b": "Title and abstract", "2a": "Background and objectives",
+    "2b": "Background and objectives", "3a": "Trial design", "3b": "Trial design", "4c": "Participants",
+    "6a": "Outcomes", "6b": "Outcomes", "6c": "Outcomes", "7a": "Sample size", "8b": "Sequence generation",
+    "12a": "Analytical methods", "13a": "Participant flow", "14b": "Recruitment", "16": "Numbers analysed",
+    "17a": "Outcomes and estimation", "18": "Ancillary analyses", "19a": "Harms", "20": "Limitations",
+    "21": "Generalisability", "22": "Interpretation", "22a": "Interpretation", "23": "Registration", "24": "Protocol",
+    "26": "Ethical approval",
+}
+#: tên thiết kế thí điểm/khả thi (tiêu đề, văn bản)
+THI_DIEM_KT = r"thí điểm|khả thi|\bpilot\b|feasibility"
+#: thử nghiệm XÁC ĐỊNH tương lai mà thí điểm chuẩn bị (definitive trial)
+THU_NGHIEM_XAC_DINH = r"thử nghiệm (ngẫu nhiên )?(xác định|đủ lực|chính thức)|definitive (randomi[sz]ed )?trial"
+#: chỉ số khả thi (tuyển, giữ chân, tuân thủ, đủ dữ liệu, chấp nhận)
+CHI_SO_KHA_THI = (r"tốc độ tuyển|tỷ lệ (tuyển|đồng ý|giữ chân|ở lại|tuân thủ|hoàn thành|đủ dữ liệu|bỏ cuộc|mất theo "
+                  r"dõi|chấp nhận)|giữ chân|đủ dữ liệu|đầy đủ dữ liệu|chỉ số khả thi")
+#: tiêu chí chuyển tiếp ấn định trước sang thử nghiệm xác định (Avery 2017, PMID 28213598)
+TIEU_CHI_CHUYEN_TIEP = (r"tiêu chí (chuyển tiếp|tiến hành|tiến tới)|progression criteria|(tiến hành|tiến tới) thử "
+                        r"nghiệm (ngẫu nhiên )?(xác định|đủ lực|chính thức)")
+#: ba mức quyết định của tiêu chí chuyển tiếp: tiến hành · tiến hành có sửa đổi · không tiến hành
+BA_MUC_CHUYEN_TIEP = r"(tiến hành|tiến tới)[^.\n]{0,40}(có|kèm) (sửa đổi|điều chỉnh)"
+KHONG_TIEN_HANH = r"không (tiến hành|tiến tới)"
+#: lý do SỐ NGƯỜI của thí điểm theo độ chính xác ước lượng — không theo lực kiểm định hiệu quả
+LY_DO_SO_NGUOI_TD = (r"(độ chính xác|nửa độ rộng|độ rộng khoảng tin cậy)[^.\n]{0,200}(chỉ số khả thi|tỷ lệ|ước lượng)|"
+                     r"ước lượng (độ lệch chuẩn|tham số)[^.\n]{0,160}(thử nghiệm xác định|cỡ mẫu)")
+#: cam kết không kiểm định giả thuyết hiệu quả
+KHONG_KIEM_DINH_HQ = (r"không (kiểm định|suy luận|nhằm kiểm định|đủ lực (để )?kiểm định)[^.\n]{0,120}(hiệu quả|giả "
+                      r"thuyết)")
+_KQ_TD = ("du_kien_kq", "phan_tich", "quy_trinh")
+_CONSORT_PILOT: Dict[str, tuple] = {
+    "1a": (("dau",), "bat_buoc", "Tiêu đề nêu là thử nghiệm ngẫu nhiên thí điểm hoặc khả thi.",
+           (_y("thí điểm/khả thi trong tiêu đề", THI_DIEM_KT, de_muc=True),
+            _y("ngẫu nhiên trong tiêu đề", r"ngẫu nhiên|randomi[sz]ed", de_muc=True))),
+    "1b": ((), "bao_cao", "Tóm tắt có cấu trúc của thử nghiệm thí điểm theo phần mở rộng tóm tắt thí điểm.", ()),
+    "2a": (("dat_van_de", "tong_quan", "thiet_ke"), "bat_buoc",
+           "Nêu cơ sở cho thử nghiệm xác định tương lai và lý do cần thí điểm ngẫu nhiên trước.",
+           (_y("thử nghiệm xác định tương lai", THU_NGHIEM_XAC_DINH),
+            _y("lý do thí điểm ngẫu nhiên", _cung_cau(THI_DIEM_KT, r"vì|do|nhằm|để|bất định|chưa (biết|rõ)", 160)))),
+    "2b": (("muc_tieu", "cau_hoi"), "bat_buoc", "Nêu mục tiêu hoặc câu hỏi cụ thể của thử nghiệm thí điểm (khả thi).",
+           (_y("mục tiêu khả thi", _cung_cau(r"mục tiêu|câu hỏi|xác định|ước lượng|đánh giá", CHI_SO_KHA_THI, 200)),)),
+    "3a": (("thiet_ke", "ngau_nhien"), "bat_buoc",
+           "Mô tả thiết kế thí điểm (song song, giai thừa…) kèm tỷ lệ phân bổ.",
+           (_y("kiểu thiết kế", r"song song|giai thừa|bắt chéo|parallel|factorial"),
+            _y("tỷ lệ phân bổ", r"tỷ lệ( phân bổ)?\s*\d\s*:\s*\d|\b\d\s*:\s*\d\b"))),
+    "3b": ((), "bao_cao", "Thay đổi quan trọng của phương pháp sau khi thí điểm bắt đầu, kèm lý do.", ()),
+    "4c": (("doi_tuong", "quy_trinh", "dao_duc"), "bat_buoc", "Nêu cách xác định người tham gia và cách lấy đồng ý.",
+           (_y("cách xác định người tham gia", r"(sàng lọc|xác định|mời|tiếp cận|rà)[^.\n]{0,160}(người (bệnh|tham "
+                                               r"gia)|hồ sơ|danh sách)"),
+            _y("cách lấy đồng ý", r"(ký|lấy|xin)[^.\n]{0,40}(phiếu )?(đồng ý|chấp thuận)|đồng ý tham gia"))),
+    "6a": (("bien_so", "muc_tieu", "phan_tich"), "bat_buoc",
+           "Định nghĩa đầy đủ chỉ số đo cho từng mục tiêu thí điểm, cách đo và thời điểm đo.",
+           (_y("chỉ số khả thi được định nghĩa", CHI_SO_KHA_THI),
+            _y("thời điểm đo", _cung_cau(CHI_SO_KHA_THI, r"tháng|tuần|thời điểm|lần khám|cuối", 200)))),
+    "6b": ((), "bao_cao", "Thay đổi chỉ số đo của thí điểm sau khi bắt đầu, kèm lý do.", ()),
+    "6c": (("thiet_ke", "phan_tich", "du_kien_kq", "muc_tieu"), "bat_buoc",
+           "Tiêu chí ấn định trước để quyết định có tiến tới (và cách tiến tới) thử nghiệm xác định.",
+           (_y("tiêu chí chuyển tiếp", TIEU_CHI_CHUYEN_TIEP),
+            _y("ngưỡng của tiêu chí", _cung_cau(r"ngưỡng|≥|<", CHI_SO_KHA_THI, 200)),
+            _y("mức tiến hành có sửa đổi", BA_MUC_CHUYEN_TIEP), _y("mức không tiến hành", KHONG_TIEN_HANH))),
+    "7a": (("co_mau",), "bat_buoc", "Nêu lý do số người của thí điểm (độ chính xác ước lượng, không theo lực).",
+           (_y("lý do số người theo độ chính xác", LY_DO_SO_NGUOI_TD),)),
+    "8b": ((), "bao_cao", "Kiểu ngẫu nhiên hoá và ràng buộc (khối, cỡ khối).", ()),
+    "12a": (("phan_tich",), "bat_buoc",
+            "Nêu phương pháp cho từng mục tiêu thí điểm (định lượng hoặc định tính); không kiểm định hiệu quả.",
+            (_y("phương pháp cho chỉ số khả thi", _cung_cau(CHI_SO_KHA_THI, r"khoảng tin cậy|\bKTC\b|Wilson|tỷ lệ|"
+                                                                           r"mô tả", 200)),
+             _y("không kiểm định hiệu quả", KHONG_KIEM_DINH_HQ))),
+    "13a": (_KQ_TD, "ke_hoach",
+            "Lên kế hoạch báo cáo theo nhóm số người được tiếp cận/đánh giá tiêu chuẩn, ngẫu nhiên hoá, nhận can thiệp "
+            "và được đánh giá cho từng mục tiêu.",
+            (_y("số được tiếp cận/sàng lọc", r"số (người )?(được )?(tiếp cận|sàng lọc|đánh giá (đủ )?tiêu chuẩn)"),
+             _y("số được đánh giá cho từng mục tiêu", _cung_cau(r"số (người )?(được )?đánh giá",
+                                                                r"(từng|mỗi) mục tiêu", 160)))),
+    "14b": ((), "bao_cao", "Lý do thí điểm kết thúc hoặc dừng.", ()),
+    "16": (_KQ_TD, "ke_hoach", "Lên kế hoạch báo cáo mẫu số của từng phân tích theo mục tiêu, theo nhóm khi phù hợp.",
+           (_y("mẫu số theo mục tiêu",
+               _cung_cau(r"mẫu số|số người", r"(từng|mỗi) (mục tiêu|chỉ số|phân tích)", 160)),)),
+    "17a": (_KQ_TD, "ke_hoach", "Lên kế hoạch báo cáo kết quả từng mục tiêu kèm khoảng tin cậy, theo nhóm khi phù hợp.",
+            (_y("kết quả từng mục tiêu kèm KTC", _cung_cau(r"(từng|mỗi) (mục tiêu|chỉ số)", r"khoảng tin cậy|\bKTC\b",
+                                                           200)),)),
+    "18": ((), "bao_cao", "Kết quả các phân tích khác có ích cho thử nghiệm xác định.", ()),
+    "19a": ((), "bao_cao", "Hệ quả ngoài ý muốn quan trọng khác (nếu có).", ()),
+    "20": ((), "bao_cao", "Hạn chế của thí điểm: sai lệch và bất định còn lại về khả thi.", ()),
+    "21": ((), "bao_cao", "Khả năng áp dụng phương pháp và kết quả thí điểm cho thử nghiệm xác định.", ()),
+    "22": ((), "bao_cao", "Diễn giải phù hợp mục tiêu và kết quả thí điểm, cân nhắc lợi ích–tác hại.", ()),
+    "22a": ((), "bao_cao", "Hàm ý chuyển tiếp sang thử nghiệm xác định, kèm sửa đổi đề xuất.", ()),
+    "23": ((), "bao_cao", "Số đăng ký của thí điểm và tên cơ sở đăng ký.", ()),
+    "24": ((), "bao_cao", "Nơi truy cập đề cương thí điểm.", ()),
+    "26": ((), "bao_cao", "Phê duyệt đạo đức kèm số tham chiếu.", ()),
+}
+
 _SPENT_CHU_DE = {
     "1a": "Title", "1b": "Abstract", "6a": "Background and rationale", "8": "Trial design",
     "10": "Eligibility criteria", "11a": "Interventions", "14": "Sample size",
@@ -2831,6 +2927,7 @@ BANG: Dict[str, tuple] = {
     "STROBE-MR 2021": (_STROBE_MR, lambda: _chi_chu_de(_STROBE_MR_CHU_DE)),
     # 11/12/2026 — TQ-10 «A»: bảng mục gốc đọc bằng Chrome của bác sĩ (chỉ mã + chủ đề, không nguyên văn)
     "CENT 2015": (_CENT, lambda: _chi_chu_de(_CENT_CHU_DE)),
+    "CONSORT Pilot 2016": (_CONSORT_PILOT, lambda: _chi_chu_de(_CONSORT_PILOT_CHU_DE)),
     "SPENT 2019": (_SPENT, lambda: _chi_chu_de(_SPENT_CHU_DE)),
     "PRISMA-ScR 2018": (_PRISMA_SCR, lambda: _chi_chu_de(_PRISMA_SCR_CHU_DE)),
     "PRISMA-NMA 2015": (_PRISMA_NMA, lambda: _chi_chu_de(_PRISMA_NMA_CHU_DE)),

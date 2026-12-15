@@ -1,0 +1,101 @@
+{
+ "ghi_chu": "Mảnh của PR biến thể thử nghiệm ngẫu nhiên thí điểm/khả thi (15/12/2026 — pilot_feasibility): bộ tính cỡ mẫu theo khoảng tin cậy (Cocks & Torgerson 2013, PMID 23195919; sàn Teare 2014, PMID 24993581), G3 khung descriptive_precision cho RCT, bảng K17 CONSORT Pilot 2016 (PMID 27777223), SAP §4/§6 của biến thể, bộ sinh dữ liệu giả lập, G6 sinh 03_analysis.R ước lượng tỷ lệ thay khuôn Cox.",
+ "dot_bien": [
+  {
+   "ma": "TD-G3-AUTO03-KHUNG",
+   "chot": "[Thí điểm] G3-AUTO-03 chỉ nhận PREVALENCE trên RCT khi khung là descriptive_precision",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "        if hypothesis_type == \"descriptive_precision\":\n            compat_status = \"PASS\"\n",
+   "moi": "        if True:\n            compat_status = \"PASS\"\n",
+   "test": "tests/test_bien_the_thi_diem_20261215.py"
+  },
+  {
+   "ma": "TD-G3-TINH-N-KHUNG",
+   "chot": "[Thí điểm] tinh_n_loi chỉ dùng công thức một tỷ lệ cho RCT khi khung mô tả",
+   "tep": "tools/run_g3_auto.py",
+   "cu": "                                              and hypothesis_type == \"descriptive_precision\"):",
+   "moi": "                                              ):",
+   "test": "tests/test_bien_the_thi_diem_20261215.py"
+  },
+  {
+   "ma": "TD-G3-KHONG-MUON-HIEU-UNG",
+   "chot": "[Thí điểm] RCT khung mô tả không mượn RR/OR trích từ G1 làm tham số cỡ mẫu",
+   "tep": "tools/run_g3_auto.py",
+   "cu": "    elif design_code not in (\"rct\", \"cohort\", \"case_control\") or args.hypothesis_type == \"descriptive_precision\":",
+   "moi": "    elif design_code not in (\"rct\", \"cohort\", \"case_control\"):",
+   "test": "tests/test_bien_the_thi_diem_20261215.py"
+  },
+  {
+   "ma": "TD-CM-CHAN",
+   "chot": "[Thí điểm] cỡ mẫu thí điểm làm tròn lên số chẵn cho phân bổ 1:1",
+   "tep": "tools/co_mau_bien_the.py",
+   "cu": "    n = n_wilson + (n_wilson % 2)\n",
+   "moi": "    n = n_wilson\n",
+   "test": "tests/test_bien_the_thi_diem_20261215.py"
+  },
+  {
+   "ma": "TD-CM-SAN-TEARE",
+   "chot": "[Thí điểm] sàn Teare 2014 (70) khi thí điểm ước lượng độ lệch chuẩn",
+   "tep": "tools/co_mau_bien_the.py",
+   "cu": "    san = bool(uoc_luong_sd and n < SAN_TEARE_SD)\n",
+   "moi": "    san = False\n",
+   "test": "tests/test_bien_the_thi_diem_20261215.py"
+  },
+  {
+   "ma": "TD-K17-DANG-KY",
+   "chot": "[Thí điểm] bảng K17 CONSORT Pilot 2016 được đăng ký (không còn «chưa có nguồn»)",
+   "tep": "tools/tieu_chi_chuan_de_cuong.py",
+   "cu": "    \"CONSORT Pilot 2016\": (_CONSORT_PILOT, lambda: _chi_chu_de(_CONSORT_PILOT_CHU_DE)),\n",
+   "moi": "",
+   "test": "tests/test_bien_the_thi_diem_20261215.py"
+  },
+  {
+   "ma": "TD-K17-12A-KHONG-KIEM-DINH",
+   "chot": "[Thí điểm] K17 mục 12a đòi nêu không kiểm định hiệu quả",
+   "tep": "tools/tieu_chi_chuan_de_cuong.py",
+   "cu": "                                                                           r\"mô tả\", 200)),\n             _y(\"không kiểm định hiệu quả\", KHONG_KIEM_DINH_HQ))),\n",
+   "moi": "                                                                           r\"mô tả\", 200)),)),\n",
+   "test": "tests/test_bien_the_thi_diem_20261215.py"
+  },
+  {
+   "ma": "TD-SAP4-MOT-HO",
+   "chot": "[Thí điểm] SAP §4 chỉ một họ ước lượng tỷ lệ (không kéo hiệu nguy cơ)",
+   "tep": "tools/bien_the_thiet_ke.py",
+   "cu": "\"chính là ước lượng tỷ lệ của từng chỉ số khả thi — giữ chân",
+   "moi": "\"chính là ước lượng tỷ lệ và hiệu tỷ lệ Newcombe của từng chỉ số khả thi — giữ chân",
+   "test": "tests/test_bien_the_thi_diem_20261215.py"
+  },
+  {
+   "ma": "TD-SAP6-CO-CHE",
+   "chot": "[Thí điểm] SAP §6 nêu cơ chế thiếu MCAR cho kết cục lâm sàng trên ca đầy đủ",
+   "tep": "tools/bien_the_thiet_ke.py",
+   "cu": "giả định MCAR (ca đầy đủ",
+   "moi": "giả định cơ chế ngẫu nhiên (ca đầy đủ",
+   "test": "tests/test_bien_the_thi_diem_20261215.py"
+  },
+  {
+   "ma": "TD-GL-LOGIC-NHANH",
+   "chot": "[Thí điểm] bộ sinh để trống «đủ dữ liệu» khi không giữ chân (logic nhánh)",
+   "tep": "tools/gia_lap_tron_vong.py",
+   "cu": "            r[td[\"cot_giu_chan\"]], r[td[\"cot_du_du_lieu\"]] = 0, None\n",
+   "moi": "            r[td[\"cot_giu_chan\"]], r[td[\"cot_du_du_lieu\"]] = 0, 0\n",
+   "test": "tests/test_bien_the_thi_diem_20261215.py"
+  },
+  {
+   "ma": "TD-G6-CO-CHI-TY-LE",
+   "chot": "[Thí điểm] G6 nhận thí điểm khi SAP §4 RCT khoá DUY NHẤT họ «proportion»",
+   "tep": "tools/run_g6_auto.py",
+   "cu": "    return design_code == \"rct\" and list(ho_mo_hinh or []) == [\"proportion\"]\n",
+   "moi": "    return design_code == \"rct\" and \"proportion\" in list(ho_mo_hinh or [])\n",
+   "test": "tests/test_bien_the_thi_diem_20261215.py"
+  },
+  {
+   "ma": "TD-G6-SCRIPT-TY-LE",
+   "chot": "[Thí điểm] 03_analysis.R thí điểm là ước lượng tỷ lệ Wilson, không rơi về Cox",
+   "tep": "tools/run_g6_auto.py",
+   "cu": "    if v.get(\"thi_diem_ty_le\"):  # 15/12/2026: SAP §4 RCT thí điểm chỉ ước lượng tỷ lệ — trước nhánh effect_type/Cox\n        return _r03_thi_diem_with_vars(v)\n",
+   "moi": "    if False:\n        return _r03_thi_diem_with_vars(v)\n",
+   "test": "tests/test_bien_the_thi_diem_20261215.py"
+  }
+ ]
+}

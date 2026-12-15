@@ -494,6 +494,9 @@ def _ap_bien_the(rows: List[Dict[str, Any]], bien_the: Mapping[str, Any], kc: Op
     mn = bien_the.get("mot_nhanh")
     if mn:
         _sinh_mot_nhanh(rows, mn, rng)
+    td = bien_the.get("thi_diem")
+    if td and pn:
+        _sinh_thi_diem(rows, td, pn, rng)
     btn = bien_the.get("ban_thuc_nghiem")
     if btn:
         _sinh_ban_thuc_nghiem(rows, btn, rng)
@@ -879,6 +882,41 @@ def _sinh_mot_nhanh(rows: List[Dict[str, Any]], mn: Mapping[str, Any], rng: rand
             r[mn["ngay_vao"]] = d
     if sum(int(r[mn["dap_ung"]]) for r in rows[:n1]) <= int(mn["r1"]):
         del rows[n1:]
+
+
+def _sinh_thi_diem(rows: List[Dict[str, Any]], td: Mapping[str, Any], pn: str, rng: random.Random) -> None:
+    """Dữ liệu MÔ PHỎNG cho thử nghiệm ngẫu nhiên THÍ ĐIỂM/KHẢ THI (15/12/2026), mỗi dòng MỘT người đã ngẫu nhiên hoá.
+
+    Nhóm phân bổ xen kẽ 1:1 rồi xáo (khối cân bằng). Đúng round(n × (1 − giu_chan)) người (chọn ngẫu nhiên) không ở lại
+    tới mốc đánh giá: cột giữ chân = 0, cột đủ dữ liệu và mọi cột của `mat_khi_khong_giu` để trống (logic nhánh chỉ hỏi
+    người ở lại — điền 0 làm cổng nhập liệu báo «có giá trị dù logic nhánh đang ẩn câu này»). Người ở
+    lại: tuân thủ ~ Bernoulli(`tuan_thu`) chỉ ở nhóm can thiệp (nhóm chứng không nhận can thiệp ⇒ trống); đủ dữ liệu
+    kết cục ~ Bernoulli(`du_du_lieu`), thiếu ⇒ cột kết cục trống. Kết cục lâm sàng ~ Bernoulli(p theo nhóm) và huyết áp
+    tâm thu khớp kết cục (< `nguong` khi đạt). Không dùng lâm sàng."""
+    n = len(rows)
+    nhom = [k % 2 for k in range(n)]
+    rng.shuffle(nhom)
+    mat = set(rng.sample(range(n), min(n, round((1 - float(td["giu_chan"])) * n))))
+    kc, ha, nguong = td["ket_cuc"], td.get("ha"), int(td.get("nguong") or 140)
+    for i, r in enumerate(rows):
+        r[pn] = nhom[i]
+        if i in mat:
+            r[td["cot_giu_chan"]], r[td["cot_du_du_lieu"]] = 0, None
+            for c in td.get("mat_khi_khong_giu") or ():
+                r[c] = None
+            continue
+        r[td["cot_giu_chan"]] = 1
+        r[td["cot_tuan_thu"]] = _bern(rng, float(td["tuan_thu"])) if r[pn] else None
+        du = _bern(rng, float(td["du_du_lieu"]))
+        r[td["cot_du_du_lieu"]] = du
+        if not du:
+            r[kc] = None
+            if ha:
+                r[ha] = None
+            continue
+        r[kc] = _bern(rng, float(td["p_nhom"][str(r[pn])]))
+        if ha:
+            r[ha] = rng.randint(112, nguong - 1) if r[kc] else rng.randint(nguong, 172)
 
 
 def _sinh_ban_thuc_nghiem(rows: List[Dict[str, Any]], bt: Mapping[str, Any], rng: random.Random) -> None:
@@ -3321,6 +3359,21 @@ class TronVong:
         t = next(iter(tom.get("ty_le") or []), None) or {}
         if t:
             gt.update({"so_su_kien": t.get("so_su_kien"), "n_ty_le": t.get("n")})
+        # 15/12/2026 (biến thể pilot_feasibility): thí điểm báo NHIỀU chỉ số khả thi — mỗi cột tỷ lệ của phân tích chính
+        # một bộ «tl_<cột>» và của phân tích không phải chính có tham số tỷ lệ «tl_<id>_<cột>» (phần trăm, KTC Wilson),
+        # kèm «…_n» (mẫu số) và «…_sk» (số người có sự kiện) — đọc thẳng tệp tóm tắt của đúng phân tích
+        nguon_tl = [("G6", "tl_", tom)] + [
+            (f"G6_{pt['id']}", f"tl_{pt['id']}_", _doc_json(self.out / f"G6_{pt['id']}_analysis_summary.json"))
+            for pt in (self.kb.get("ho_so_tron_vong") or {}).get("g6") or []
+            if pt.get("vai") != "chinh" and (pt.get("tham_so") or {}).get("ty_le")]
+        for gate_, tien, tm in nguon_tl:
+            for x in tm.get("ty_le") or []:
+                c = x.get("cot") if isinstance(x, dict) else None
+                if not c:
+                    continue
+                them(f"{tien}{c}", self._uoc_luong(f"ty_le:{c}", gate_))
+                if f"{tien}{c}" in gt:
+                    gt.update({f"{tien}{c}_n": x.get("n"), f"{tien}{c}_sk": x.get("so_su_kien")})
         # biến thể khó (16/11/2026): không kém hơn · cụm · sống còn · dữ liệu thiếu
         if rd:
             gt.update({"hieu_so_phan_tram": self._so_vn(100 * rd["uoc"], 1),
