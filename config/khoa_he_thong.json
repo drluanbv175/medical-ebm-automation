@@ -1094,6 +1094,59 @@
     "vai": "he_thong",
     "ma": "khoa_he_thong"
    }
+  },
+  {
+   "ma": "TD-20261215-v1-41",
+   "phien_ban": 1,
+   "luc": "2026-12-15T22:43:26Z",
+   "ly_do": "Khoá cổng ổn định 16/12/2026: (1) so_khoa.py tan-suat đo tần suất & nguyên nhân gốc mở khoá (25 lần: lỗi nội dung 60%, chuẩn đổi 24%); (2) chốt NỘI DUNG G0 doi_chieu_nguon_g0.py — bảng G0 đối chiếu bản ghi nguồn lập mù có câu neo, chuan_khoa gộp vào trục trích dẫn G0 (lệch/chưa đo ⇒ không khoá), tái hiện đúng CAPA-20261214-01/-02 trên bản lưu; (3) sổ đợt chuẩn cổng dot_chuan.py + config/dot_chuan_cong.json với phép đo tác động lên khoá hiện hành; sổ bản ghi nguồn phủ đủ hai đề tài; dạy 4 agent; 2 công cụ vào sổ phân công. Luật cổng — chờ bác sĩ (gói TQ-11 GOI-QUYET-DINH-DOT-CHUAN-HIEU-LUC-TIEN-CUU_20261216).",
+   "tep": [
+    "tools/so_khoa.py",
+    "tools/chuan_khoa.py",
+    "tools/doi_chieu_nguon_g0.py",
+    "tools/dot_chuan.py",
+    "config/nhom_nguyen_nhan_mo_khoa.json",
+    "config/dot_chuan_cong.json",
+    "config/phan_cong_cong_cu.json",
+    "config/dot_bien/khoa-on-dinh-noi-dung-g0-20261216.json",
+    "exports/*/nguon_g0/*.json",
+    ".claude/agents/dieu-phoi-g0.md",
+    ".claude/agents/dieu-phoi-nghien-cuu.md",
+    ".claude/agents/tong-quan-y-van.md",
+    ".claude/agents/khoang-trong-nghien-cuu.md",
+    "runtime/manifests/agent_source_manifest.csv",
+    "tests/test_doi_chieu_nguon_g0_20261216.py",
+    "tests/test_dot_chuan_20261216.py",
+    "tests/test_so_khoa_tan_suat_20261216.py",
+    "tests/fixtures/doi_chieu_nguon_g0_lich_su.json"
+   ],
+   "can_cu": [
+    {
+     "loai": "commit",
+     "gia_tri": "53a1cc6e"
+    },
+    {
+     "loai": "pr",
+     "gia_tri": "drluanbv175/medical-ebm-automation#677"
+    },
+    {
+     "loai": "tieu_chi",
+     "gia_tri": "tests/test_doi_chieu_nguon_g0_20261216.py"
+    },
+    {
+     "loai": "tieu_chi",
+     "gia_tri": "tests/test_dot_chuan_20261216.py"
+    },
+    {
+     "loai": "tieu_chi",
+     "gia_tri": "tests/test_so_khoa_tan_suat_20261216.py"
+    }
+   ],
+   "capa": null,
+   "tac_nhan": {
+    "vai": "he_thong",
+    "ma": "khoa_he_thong"
+   }
   }
  ]
 }
