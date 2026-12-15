@@ -49,7 +49,7 @@ def test_so_phan_nhom_that_hop_le():
 ])
 def test_so_phan_nhom_sai_bi_tu_choi(tmp_path, hong):
     p = tmp_path / "so.json"
-    p.write_text(json.dumps({**SO, **hong}), encoding="utf-8")
+    p.write_text(json.dumps({**SO, **hong}), encoding="utf-8", newline="\n")
     with pytest.raises(ValueError):
         K.doc_nhom_mo(p)
 
@@ -98,7 +98,7 @@ def _x(st, capa, gate, nhom, gio, stt=1):
 
 def _tan_suat(monkeypatch, tmp_path, lan_theo_de_tai):
     p = tmp_path / "so.json"
-    p.write_text(json.dumps(SO), encoding="utf-8")
+    p.write_text(json.dumps(SO), encoding="utf-8", newline="\n")
     monkeypatch.setattr(K, "_de_tai_that", lambda e: sorted(lan_theo_de_tai))
     monkeypatch.setattr(K, "tan_suat_de_tai", lambda q, st, so: lan_theo_de_tai[st])
     return K.tan_suat(tmp_path, tep_nhom=p)
@@ -129,7 +129,7 @@ def test_chua_phan_loai_hoac_thieu_lan_khoa_truoc_la_thieu(monkeypatch, tmp_path
 
 def test_so_phan_nhom_hong_la_thieu_khong_do_bua(tmp_path):
     p = tmp_path / "hong.json"
-    p.write_text("{", encoding="utf-8")
+    p.write_text("{", encoding="utf-8", newline="\n")
     kq = K.tan_suat(tmp_path, tep_nhom=p)
     assert kq["ket"] == "THIEU" and kq["lan"] == [] and "sổ phân nhóm" in kq["loi"][0]
 

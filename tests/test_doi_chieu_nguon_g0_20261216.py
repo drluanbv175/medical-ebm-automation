@@ -37,7 +37,7 @@ def _van_thuan(monkeypatch):
 
 def _ghi(p: Path, d) -> None:
     p.parent.mkdir(parents=True, exist_ok=True)
-    p.write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8")
+    p.write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8", newline="\n")
 
 
 def _dung(tmp: Path, st: str, ban: str, *, ban_ghi=None, tom_tat=None, toan_van=None, hang=None) -> Path:
@@ -59,7 +59,7 @@ def _dung(tmp: Path, st: str, ban: str, *, ban_ghi=None, tom_tat=None, toan_van=
             p = out / "toan_van_trong_nuoc" / f"DOI-{k[4:].replace('/', '_')}.pdf"
             noi = van
         p.parent.mkdir(parents=True, exist_ok=True)
-        p.write_text(noi, encoding="utf-8")
+        p.write_text(noi, encoding="utf-8", newline="\n")
     return out
 
 
@@ -310,7 +310,8 @@ def test_lay_tom_tat_nhan_bai_khong_tom_tat_nhung_tu_choi_ban_ghi_rong(tmp_path)
     neo = [{"nguon": "tom_tat", "trich": "Editorial ve thoi gian cho kham", "ung_ho": ["thuc_nghiem"]}]
     ban = {f"PMID {k}": {"thuc_nghiem": False, "doi_tuong_do": "khac", "khai_niem": "khac", "quan_the": "con",
                          "neo": neo} for k in ("1", "2", "3")}
-    so.write_text(json.dumps({"schema": "g0/ban_ghi_nguon/v1", "study": st, "ban_ghi": ban}), encoding="utf-8")
+    so.write_text(json.dumps({"schema": "g0/ban_ghi_nguon/v1", "study": st, "ban_ghi": ban}),
+                  encoding="utf-8", newline="\n")
 
     def lay(ds):
         return {"1": {"status": "resolved", "title": "Editorial ve thoi gian cho kham", "abstract": "",

@@ -105,10 +105,10 @@ def test_khoa_hien_hanh_bo_cong_dang_mo_va_de_tai_gia_lap(tmp_path):
     def de_tai(st, cong, meta=None):
         q = tmp_path / st / "qms"
         q.mkdir(parents=True)
-        (q / "VET_KIEM_TOAN.jsonl").write_text("", encoding="utf-8")
-        (q / "SO_KHOA.json").write_text(json.dumps({"schema": "x", "cong": cong}), encoding="utf-8")
+        (q / "VET_KIEM_TOAN.jsonl").write_text("", encoding="utf-8", newline="\n")
+        (q / "SO_KHOA.json").write_text(json.dumps({"schema": "x", "cong": cong}), encoding="utf-8", newline="\n")
         if meta:
-            (tmp_path / st / "study_meta.json").write_text(json.dumps(meta), encoding="utf-8")
+            (tmp_path / st / "study_meta.json").write_text(json.dumps(meta), encoding="utf-8", newline="\n")
 
     de_tai("that", {"G0": {"khoa_luc": "2026-12-15T07:08:25Z", "phien_ban_hien_hanh": 6, "mo_boi_capa": None},
                     "G1": {"khoa_luc": "2026-12-15T07:09:00Z", "phien_ban_hien_hanh": 5, "mo_boi_capa": "CAPA-1"}})
@@ -123,8 +123,9 @@ def test_phep_do_noi_dung_g0_tren_ban_luu(tmp_path):
     p = D.tep_bang(out, T.C1A)
     dich = D.tep_bang(out, T.C1A, "v3")
     dich.parent.mkdir(parents=True)
-    dich.write_text(p.read_text(encoding="utf-8"), encoding="utf-8")
-    p.write_text(json.dumps({n: [] for n in D.NHOM_BANG}), encoding="utf-8")  # bản sống khác: đo phải theo bản lưu
+    dich.write_text(p.read_text(encoding="utf-8"), encoding="utf-8", newline="\n")
+    # bản sống khác: đo phải theo bản lưu
+    p.write_text(json.dumps({n: [] for n in D.NHOM_BANG}), encoding="utf-8", newline="\n")
     r = D.do_tac_dong(T.C1A, "G0", out, "v3")
     assert r["ket"] == D.KHONG_DAT and r["chi_tiet"][0].startswith("4 nguồn · 4 có bản ghi · 4 lệch")
     assert D.do_tac_dong(T.C1A, "G1", out, "v3")["ket"] == D.CHUA_DO_KET
