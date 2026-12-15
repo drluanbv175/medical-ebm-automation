@@ -47,7 +47,7 @@ Ngoài 8 nguyên tắc chung. Mỗi nguyên tắc đo bằng tiêu chí máy c�
 ## 3. Danh mục nhiệm vụ (nguồn sự thật: `python3 tools/hoi_dong_cong.py danh-muc --gate G9`)
 | Mã | Nhiệm vụ | Agent chuyên trách | Đầu ra (artifact/khoá — tên là HỢP ĐỒNG) | Chấm chéo chuyên môn + giám khảo |
 |---|---|---|---|---|
-| G9-T1 | Liêm chính tác giả: ICMJE/CRediT, xung đột lợi ích, khai AI, chia sẻ dữ liệu, thư gửi tạp chí | `nop-bai-phan-hoi` | `G9_A10_AUTHOR_INTEGRITY_<mã>.md`, `G9_COVER_LETTER_<mã>.md`, `G9_PUBLICATION_READINESS.json`, `REPORTING_CHECKLIST_<mã>.md` | `binh-duyet`, `kiem-chung-trich-dan` + `giam-khao-cong` |
+| G9-T1 | Liêm chính tác giả: ICMJE/CRediT, xung đột lợi ích, khai AI, chia sẻ dữ liệu, thư gửi tạp chí | `nop-bai-phan-hoi` | `G9_A10_AUTHOR_INTEGRITY_<mã>.md`, `G9_COVER_LETTER_<mã>.md`, `G9_PUBLICATION_READINESS.json`, `REPORTING_CHECKLIST_<mã>.md` | `binh-duyet`, `kiem-chung-trich-dan`, `co-van-tac-gia` + `giam-khao-cong` |
 | G9-T2 | Kiểm trích dẫn lần cuối trước khi PI ký | `kiem-chung-trich-dan` | `A12_RETRACTION_RECEIPT.json`, `A12_METADATA_RECEIPT.json` | `thu-thu-tai-lieu` + `giam-khao-cong` |
 
 Nhiệm vụ có điều kiện không áp dụng cho thiết kế ⇒ ghi lý do ở khối bàn giao, không giao việc.

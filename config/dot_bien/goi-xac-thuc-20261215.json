@@ -1,0 +1,93 @@
+{
+ "ghi_chu": "15/12/2026 — gói xác thực tiêu chí người (tools/goi_xac_thuc.py + config/goi_xac_thuc_tieu_chi_nguoi.json): chỉ trình mục máy đã kiểm xong, fail-closed; bằng chứng nguyên văn; phủ đủ mã HUMAN của PHAN_CONG.",
+ "dot_bien": [
+  {
+   "ma": "GX-BO-CHOT-TRUOC-KY",
+   "chot": "[goi_xac_thuc] bỏ điều kiện ba chốt trước ký — đúng lỗi bản đầu 15/12 (C1a G4 bị trình dù G2 chưa khoá + CAPA mở)",
+   "tep": "tools/goi_xac_thuc.py",
+   "cu": "        elif xong and not ly_chot:",
+   "moi": "        elif xong:",
+   "test": "tests/test_goi_xac_thuc_tieu_chi_nguoi_20261215.py"
+  },
+  {
+   "ma": "GX-BO-HOI-DONG-TREO",
+   "chot": "[goi_xac_thuc] hội đồng cổng treo vẫn trình người",
+   "tep": "tools/goi_xac_thuc.py",
+   "cu": " and not tn.get(\"hoi_dong_treo\")",
+   "moi": " and True",
+   "test": "tests/test_goi_xac_thuc_tieu_chi_nguoi_20261215.py"
+  },
+  {
+   "ma": "GX-BO-CHAT-LUONG",
+   "chot": "[goi_xac_thuc] nhiệm vụ chưa qua đánh giá chéo vẫn trình người",
+   "tep": "tools/goi_xac_thuc.py",
+   "cu": "\n            and not tn.get(\"chat_luong_chua_bao_dam\"))",
+   "moi": ")",
+   "test": "tests/test_goi_xac_thuc_tieu_chi_nguoi_20261215.py"
+  },
+  {
+   "ma": "GX-BO-KIEM-SO",
+   "chot": "[goi_xac_thuc] sổ thiếu phần người vẫn trình",
+   "tep": "tools/goi_xac_thuc.py",
+   "cu": "        if not str(dong_so.get(\"phan_nguoi\") or \"\").strip():",
+   "moi": "        if False:",
+   "test": "tests/test_goi_xac_thuc_tieu_chi_nguoi_20261215.py"
+  },
+  {
+   "ma": "GX-CAT-BANG-CHUNG",
+   "chot": "[goi_xac_thuc] cắt bằng chứng còn 300 ký tự — đúng lỗi bản đầu 15/12 (dùng hang_tieu_chi)",
+   "tep": "tools/goi_xac_thuc.py",
+   "cu": "    return \"\\n\".join(gt)",
+   "moi": "    return \"\\n\".join(gt)[:300]",
+   "test": "tests/test_goi_xac_thuc_tieu_chi_nguoi_20261215.py"
+  },
+  {
+   "ma": "GX-KHONG-DO-THANH-DO",
+   "chot": "[goi_xac_thuc] bảng trách nhiệm KHONG_DO_DUOC mà vẫn lập gói",
+   "tep": "tools/goi_xac_thuc.py",
+   "cu": "    if tn.get(\"ket_luan\") == \"KHONG_DO_DUOC\" or song.get(\"status\") is None:",
+   "moi": "    if False:",
+   "test": "tests/test_goi_xac_thuc_tieu_chi_nguoi_20261215.py"
+  },
+  {
+   "ma": "GX-GOP-TOT-NHAT",
+   "chot": "[goi_xac_thuc] hai khối lệch trạng thái lấy dòng TỐT hơn (PASS) thay vì xấu nhất",
+   "tep": "tools/goi_xac_thuc.py",
+   "cu": "_THU_HANG.get(r[\"status\"], 1) > _THU_HANG.get(cu[\"status\"], 1)",
+   "moi": "_THU_HANG.get(r[\"status\"], 1) < _THU_HANG.get(cu[\"status\"], 1)",
+   "test": "tests/test_goi_xac_thuc_tieu_chi_nguoi_20261215.py"
+  },
+  {
+   "ma": "GX-NUOT-LOI-BA-TRUC",
+   "chot": "[goi_xac_thuc] ba trục không đo được mà im lặng (không thành lý do)",
+   "tep": "tools/goi_xac_thuc.py",
+   "cu": "        ly.append(f\"không đo được ba trục: {type(exc).__name__}: {str(exc)[:120]}\")",
+   "moi": "        pass",
+   "test": "tests/test_goi_xac_thuc_tieu_chi_nguoi_20261215.py"
+  },
+  {
+   "ma": "GX-TRINH-CA-CHUA-SAN-SANG",
+   "chot": "[goi_xac_thuc] danh sách trình người gồm cả mục CHUA_SAN_SANG",
+   "tep": "tools/goi_xac_thuc.py",
+   "cu": "if m[\"trang_thai_goi\"] == SAN_SANG]",
+   "moi": "if m[\"trang_thai_goi\"] != DA_XAC_THUC]",
+   "test": "tests/test_goi_xac_thuc_tieu_chi_nguoi_20261215.py"
+  },
+  {
+   "ma": "GX-BO-MA-HUMAN",
+   "chot": "[goi_xac_thuc] gói bỏ sót một mã HUMAN của cổng",
+   "tep": "tools/goi_xac_thuc.py",
+   "cu": "return [k for k in H.PHAN_CONG.get(gate, {}) if \"-HUMAN-\" in k]",
+   "moi": "return [k for k in H.PHAN_CONG.get(gate, {}) if \"-HUMAN-\" in k][1:]",
+   "test": "tests/test_goi_xac_thuc_tieu_chi_nguoi_20261215.py"
+  },
+  {
+   "ma": "GX-SO-TRONG-PHAN-NGUOI",
+   "chot": "[sổ phần người] G2-HUMAN-01 mất phần người",
+   "tep": "config/goi_xac_thuc_tieu_chi_nguoi.json",
+   "cu": "\"phan_nguoi\": \"số, ngày, hiệu lực, phạm vi và phiên bản quyết định IRB/IEC — chỉ hội đồng đạo đức cấp\"",
+   "moi": "\"phan_nguoi\": \"\"",
+   "test": "tests/test_goi_xac_thuc_tieu_chi_nguoi_20261215.py"
+  }
+ ]
+}

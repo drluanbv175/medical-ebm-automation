@@ -48,7 +48,7 @@ Ngoài 8 nguyên tắc chung. Mỗi nguyên tắc đo bằng tiêu chí máy c�
 ## 3. Danh mục nhiệm vụ (nguồn sự thật: `python3 tools/hoi_dong_cong.py danh-muc --gate G6`)
 | Mã | Nhiệm vụ | Agent chuyên trách | Đầu ra (artifact/khoá — tên là HỢP ĐỒNG) | Chấm chéo chuyên môn + giám khảo |
 |---|---|---|---|---|
-| G6-T1 | Phân tích theo SAP đã khoá trên dữ liệu đã khoá | `phan-tich-thong-ke` | `G6_A7_ANALYSIS_SCRIPTS_<mã>.md`, `G6_checkpoint.json` | `thiet-ke-nghien-cuu`, `dien-giai-ket-qua` + `giam-khao-cong` |
+| G6-T1 | Phân tích theo SAP đã khoá trên dữ liệu đã khoá | `phan-tich-thong-ke` | `G6_A7_ANALYSIS_SCRIPTS_<mã>.md`, `G6_checkpoint.json` | `thiet-ke-nghien-cuu`, `dien-giai-ket-qua`, `thong-ke-vien-phan-bien` + `giam-khao-cong` |
 | G6-T2 | Phân tích gộp (tổng quan hệ thống) *(khi tổng quan hệ thống có gộp định lượng)* | `meta-phan-tich` | `G6_A7_ANALYSIS_SCRIPTS_<mã>.md` | `phan-tich-thong-ke` + `giam-khao-cong` |
 | G6-T3 | Diễn giải kết quả (G6.5): ý nghĩa lâm sàng vs thống kê, đối chiếu y văn | `dien-giai-ket-qua` | `G6_DIEN_GIAI_<mã>.md` (khung + kiểm số liệu · văn phong · bảng biểu: `tools/dien_giai_ket_qua.py`) | `phan-tich-thong-ke`, `binh-duyet`, `huong-dan-lam-sang` + `giam-khao-cong` |
 | G6-T4 | Phát triển và kiểm định mô hình dự báo (TRIPOD+AI) *(khi thiết kế mô hình dự báo (prediction))* | `mo-hinh-tien-luong` | `G6_A7_ANALYSIS_SCRIPTS_<mã>.md` | `phan-tich-thong-ke` + `giam-khao-cong` |
