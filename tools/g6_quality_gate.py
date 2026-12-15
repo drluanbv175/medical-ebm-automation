@@ -124,6 +124,7 @@ if str(HERE) not in sys.path:
 import g6_trong_so_survey as TSS  # noqa: E402
 import hop_dong_sap as HD  # noqa: E402 — bộ đọc SAP duy nhất + hợp đồng SAP máy đọc
 import placeholder_contract as PC  # noqa: E402
+import rob_me as ROBME  # noqa: E402 — ROB-ME 2023 (nguy cơ sai lệch do thiếu bằng chứng)
 
 # 24/11/2026: dấu hiệu cũ «[CẦN»/«[can» của seed/α nay do hợp đồng SAP đo (`seed_sap.muc_con_can`,
 # `alpha_sap.can_hep/can_rong`) — cùng nghĩa, một bộ đọc.
@@ -132,6 +133,13 @@ import placeholder_contract as PC  # noqa: E402
 # 03/12/2026 — lớp quy chuẩn (tools/lop_quy_chuan.py Q1): G6 là cổng DUY NHẤT chưa khai cơ sở chuẩn. Hai nguồn dưới đây
 # đã có sẵn trong mã (G4); ICH E9(R1) được đối chiếu nguồn chính thức 03/12/2026. Phạm vi chỉ ghi đúng điều G6 kiểm.
 STANDARDS_BASIS = (
+    {
+        # 15/12/2026: thi hành ở rob_me.kiem qua G6-AUTO-18.
+        "standard": "ROB-ME 2023",
+        "scope": "Nguy cơ sai lệch do thiếu bằng chứng cho từng phép gộp của tổng quan có phân tích gộp (G6-AUTO-18)",
+        "pmid": "37984978",
+        "doi": "10.1136/bmj-2023-076754",
+    },
     {
         "standard": "ICH E9(R1) — Addendum on Estimands and Sensitivity Analysis",
         "scope": "Phân tích chạy theo kế hoạch đã ấn định trước (SAP khoá ở G4) — G6 kiểm G4 khoá trước khi phân tích",
@@ -1323,6 +1331,9 @@ def evaluate_study(study: str, out_dir: Path | None = None, write: bool = True,
     # ── G6-AUTO-17 (NTC-G6-4; cùng lời duyệt 05/12/2026 — Đ5a): tái chạy tất định trên bản sao tạm — các ước lượng
     #     trùng tóm tắt đã lưu trong dung sai làm tròn. Lệch khi cùng mã nguồn ⇒ CHẶN; biên nhận thiếu/cũ ⇒ ◌ bản nháp.
     trang_thai = _cham_tai_chay(thu_muc, add, trang_thai)
+    # ── G6-AUTO-18 (15/12/2026 — ROB-ME 2023, PMID 37984978): tổng quan có gộp cặp đôi khai phán xét nguy cơ sai lệch
+    #     do thiếu bằng chứng cho từng phép gộp (hai vế kết quả đã biết vắng / chưa biết vắng + mức + lý do).
+    trang_thai = _cham_rob_me(thu_muc, add, trang_thai)
 
     if any(k["blocking"] and k["pass"] is False for k in ket):
         trang_thai = "BLOCKED"
@@ -1405,6 +1416,36 @@ def _cham_chay_tron_sap(thu_muc: Path, add, trang_thai: str, co_ket_qua: bool) -
     add("G6-AUTO-13", True, f"chạy TRỌN SAP: {len(ds)} phân tích của đặc tả đã duyệt (dấu {k['dau']}) đều xong — "
                             + ", ".join(f"{v} {n}" for v, n in sorted(dem.items())))
     return trang_thai
+
+
+def _cham_rob_me(thu_muc: Path, add, trang_thai: str) -> str:
+    """G6-AUTO-18 — ROB-ME cho chuỗi sr_ma có gộp cặp đôi (rob_me.ap_dung). Chưa khai ⇒ ◌ bản nháp (chưa đo được, không
+    bao giờ đạt); khai sai mức ⇒ ❌ chặn; không áp dụng ⇒ ✅ kèm lý do. Máy không tự phán xét."""
+    try:
+        meta = json.loads((thu_muc / "study_meta.json").read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, ValueError):
+        meta = {}
+    meta = meta if isinstance(meta, dict) else {}
+    try:
+        import gate_contract as gc  # noqa: PLC0415 — import lười, tránh vòng import lúc nạp
+
+        thiet_ke = str(gc.resolve_design_code(thu_muc, default="")[0] or "").strip().lower()
+    except Exception:  # noqa: BLE001 — không giải được thiết kế ⇒ coi như không phải sr_ma
+        thiet_ke = ""
+    if not ROBME.ap_dung(meta, thiet_ke):
+        add("G6-AUTO-18", True, f"{ROBME.VERSION}: không áp dụng — thiết kế «{thiet_ke or 'chưa rõ'}» không phải tổng "
+                                "quan có gộp cặp đôi")
+        return trang_thai
+    van_de = ROBME.kiem(meta)
+    if not van_de:
+        add("G6-AUTO-18", True, f"{ROBME.VERSION}: {len(ROBME.khai_bao(meta))} phép gộp có phán xét nguy cơ sai "
+                                "lệch do thiếu bằng chứng")
+        return trang_thai
+    if ROBME.khai_bao(meta) is None:
+        add("G6-AUTO-18", None, f"{ROBME.VERSION}: " + "; ".join(van_de))
+    else:
+        add("G6-AUTO-18", False, f"{ROBME.VERSION}: " + "; ".join(van_de), True)
+    return _DRAFT
 
 
 def _cham_tai_chay(thu_muc: Path, add, trang_thai: str) -> str:

@@ -2034,6 +2034,104 @@
    "bac_uu_tien": 4
   },
   {
+   "ma": "PRECIS-2-2015",
+   "ten": "PRECIS-2 — PRagmatic Explanatory Continuum Indicator Summary 2",
+   "phien_ban": "PRECIS-2 2015",
+   "nguon": "https://doi.org/10.1136/bmj.h2147",
+   "ap_dung_cong": [
+    "G1"
+   ],
+   "khop_co_so": "PRECIS-2",
+   "khop_can_cu": "PRECIS-2",
+   "pmid": [
+    "25956159"
+   ],
+   "phien_ban_trong_ma": [
+    {
+     "tep": "tools/annex2_quality_gate.py",
+     "chuoi": "PRECIS-2 2015"
+    }
+   ],
+   "dieu_khoan": [],
+   "ngay_ra_soat": "2026-12-15",
+   "can_cu_ra_soat": "PubMed PMID 25956159 (siêu dữ liệu đọc 15/12/2026): BMJ 2015;350:h2147, Loudon K, Treweek S, Sullivan F, Donnan P, Thorpe KE, Zwarenstein M, DOI 10.1136/bmj.h2147 — «The PRECIS-2 tool: designing trials that are fit for purpose»; khớp tên và phiên bản mà mã thi hành («PRECIS-2 2015»).",
+   "bac_uu_tien": 4
+  },
+  {
+   "ma": "DAMOCLES-2005",
+   "ten": "DAMOCLES — charter for clinical trial data monitoring committees",
+   "phien_ban": "DAMOCLES 2005",
+   "nguon": "https://doi.org/10.1016/S0140-6736(05)17965-3",
+   "ap_dung_cong": [
+    "G2",
+    "G5"
+   ],
+   "khop_co_so": "DAMOCLES",
+   "khop_can_cu": "DAMOCLES",
+   "pmid": [
+    "15721478"
+   ],
+   "phien_ban_trong_ma": [
+    {
+     "tep": "tools/hien_chuong_dmc.py",
+     "chuoi": "DAMOCLES 2005"
+    }
+   ],
+   "dieu_khoan": [],
+   "ngay_ra_soat": "2026-12-15",
+   "can_cu_ra_soat": "PubMed PMID 15721478 (siêu dữ liệu + tóm tắt đọc 15/12/2026): Lancet 2005;365(9460):711-22, DAMOCLES Study Group, NHS Health Technology Assessment Programme, DOI 10.1016/S0140-6736(05)17965-3 — «A proposed charter for clinical trial data monitoring committees»; khớp tên và phiên bản mà mã thi hành («DAMOCLES 2005»).",
+   "bac_uu_tien": 4
+  },
+  {
+   "ma": "ROB-ME-2023",
+   "ten": "ROB-ME — risk of bias due to missing evidence in systematic reviews with meta-analysis",
+   "phien_ban": "ROB-ME 2023",
+   "nguon": "https://doi.org/10.1136/bmj-2023-076754",
+   "ap_dung_cong": [
+    "G6"
+   ],
+   "khop_co_so": "ROB-ME",
+   "khop_can_cu": "ROB-ME",
+   "pmid": [
+    "37984978"
+   ],
+   "phien_ban_trong_ma": [
+    {
+     "tep": "tools/rob_me.py",
+     "chuoi": "ROB-ME 2023"
+    }
+   ],
+   "dieu_khoan": [],
+   "ngay_ra_soat": "2026-12-15",
+   "can_cu_ra_soat": "PubMed PMID 37984978 (siêu dữ liệu đọc 15/12/2026): BMJ 2023;383:e076754, Page MJ, Sterne JAC, Boutron I, Hróbjartsson A, Kirkham JJ, Li T, Lundh A, Mayo-Wilson E, McKenzie JE, Stewart LA, Sutton AJ, Bero L, Dunn AG, Dwan K, Elbers RG, Kanukula R, Meerpohl JJ, Turner EH, Higgins JPT, DOI 10.1136/bmj-2023-076754 — «ROB-ME: a tool for assessing risk of bias due to missing evidence in systematic reviews with meta-analysis»; khớp tên và phiên bản mà mã thi hành («ROB-ME 2023»).",
+   "bac_uu_tien": 4
+  },
+  {
+   "ma": "CONSORT-OUTCOMES-2022",
+   "ten": "CONSORT-Outcomes 2022 — guidelines for reporting outcomes in trial reports",
+   "phien_ban": "CONSORT-Outcomes 2022",
+   "nguon": "https://doi.org/10.1001/jama.2022.21022",
+   "ap_dung_cong": [
+    "G1",
+    "G7"
+   ],
+   "khop_co_so": "CONSORT-Outcomes",
+   "khop_can_cu": "CONSORT-Outcomes",
+   "pmid": [
+    "36511921"
+   ],
+   "phien_ban_trong_ma": [
+    {
+     "tep": "tools/ket_cuc_consort.py",
+     "chuoi": "CONSORT-Outcomes 2022"
+    }
+   ],
+   "dieu_khoan": [],
+   "ngay_ra_soat": "2026-12-15",
+   "can_cu_ra_soat": "PubMed PMID 36511921 (siêu dữ liệu + tóm tắt đọc 15/12/2026): JAMA 2022;328(22):2252-2264, Butcher NJ, Monsour A, Mew EJ và cs., DOI 10.1001/jama.2022.21022 — «Guidelines for Reporting Outcomes in Trial Reports: The CONSORT-Outcomes 2022 Extension»; 17 mục mở rộng mục 6a, 7a, 12a, 18 của CONSORT 2010; khớp tên và phiên bản mà mã thi hành («CONSORT-Outcomes 2022»). Hệ thi hành phần đã gộp vào CONSORT 2025 mục 14 (chỉ số phân tích, cách tổng hợp của kết cục chính).",
+   "bac_uu_tien": 4
+  },
+  {
    "ma": "ROB2-2019",
    "ten": "RoB 2 — revised Cochrane risk-of-bias tool for randomised trials",
    "phien_ban": "RoB 2 (2019)",

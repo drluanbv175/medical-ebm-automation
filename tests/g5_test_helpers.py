@@ -452,8 +452,31 @@ def ky_g2_hien_dai(study: str, out_dir: Path, *, repo_root: Path) -> Path:
         "g2_registration": dang_ky.get("registration_id"),
         "disclaimer": "Cần bác sĩ kiểm chứng.",
     }, ensure_ascii=False, indent=2), encoding="utf-8", newline="\n")
+    # 15/12/2026 (DAMOCLES 2005 — G2-AUTO-07/G5-AUTO-17): G2 ĐÃ DUYỆT của thử nghiệm can thiệp nghĩa là kế hoạch an toàn
+    # đủ 5 mục đã qua G2 ⇒ fixture ghi bản đủ (mục 4 nói rõ không lập DSMB/DMC) khi tệp còn vắng hoặc còn ô [CẦN…]
+    if G2Q.can_ke_hoach_an_toan(thiet_ke, GC.load_study_meta(out_dir)):
+        kh = out_dir / G2Q.ten_ke_hoach_an_toan(study)
+        if not kh.exists() or "[CẦN" in kh.read_text(encoding="utf-8"):
+            kh.write_text(ke_hoach_an_toan_day_du(study), encoding="utf-8", newline="\n")
     append_signed_approval(study, goi, "G2", "IRB_ETHICS_COMMITTEE", repo_root=repo_root)
     return goi
+
+
+#: Mục 4 kế hoạch an toàn fixture — nói rõ KHÔNG lập DSMB/DMC kèm lý do (DAMOCLES 2005; G2-AUTO-07 chấm mục này).
+MUC4_KHONG_LAP_DMC = ("Không lập DSMB/DMC: can thiệp nguy cơ thấp, theo dõi ngắn, không phân tích giữa kỳ; chủ "
+                      "nhiệm rà sổ biến cố hằng tháng và báo Hội đồng Đạo đức theo quy định.")
+
+
+def ke_hoach_an_toan_day_du(study: str, noi_dung: str = "Nội dung chủ nhiệm đã điền và rà.",
+                            muc4: str = MUC4_KHONG_LAP_DMC) -> str:
+    """Kế hoạch an toàn G2 đủ 5 mục cho fixture: mục 4 mang câu khai rõ có/không lập DSMB/DMC (15/12/2026)."""
+    import g2_quality_gate as G2Q  # noqa: PLC0415
+
+    van = G2Q.khung_ke_hoach_an_toan(study)
+    tieu_de_4 = dict(G2Q.MUC_KE_HOACH_AN_TOAN)["4"]
+    van = van.replace(f"## {tieu_de_4}\n\n[CẦN — chủ nhiệm điền]", f"## {tieu_de_4}\n\n{muc4}", 1)
+    assert muc4 in van, "fixture: khuôn mục 4 kế hoạch an toàn đã đổi"
+    return van.replace("[CẦN — chủ nhiệm điền]", noi_dung)
 
 
 def prepare_upstream_approvals(
