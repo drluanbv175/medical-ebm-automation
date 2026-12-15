@@ -1,0 +1,106 @@
+{
+ "schema": "g0/tom_tat_nguon/v1",
+ "study": "btm-dtd2-ngoai-tru-BVQY175",
+ "ban": {
+  "PMID 30238781": {
+   "title": "Guidelines and clinical practice at the primary level of healthcare in patients with type 2 diabetes mellitus with and without kidney disease in five European countries.",
+   "abstract": "BACKGROUND: The number of patients with type 2 diabetes mellitus and diabetes mellitus-associated chronic kidney disease varies considerably between countries. Next to differences in genetic as well as life style risk factors, varying practices in medical care delivery might cause this diversity.\nMETHOD: The PROVALID study recruited 4000 patients with type 2 diabetes mellitus at the primary level of healthcare in five European countries (Austria, Hungary, The Netherlands, Poland and Scotland). Baseline data were used to describe patient characteristics and compare the adherence to ADA (American Diabetes Association) and KDIGO (Kidney Disease: Improving Global Outcomes) guidelines with respect to metabolic and blood pressure control, use of renin-angiotensin system-blocking agents, statins and acetylsalicylic acid between the countries.\nRESULTS: About 34.8% of the population had evidence of diabetes mellitus-associated chronic kidney disease. The median HbA1c level of the cohort was 6.8% (ranging from 6.5 in Poland to 7.0% in Scotland). Mean blood pressure was 136/79 (±17/10) and significantly higher in subjects with elevated albuminuria. These individuals also were more often treated with renin-angiotensin system-blocking agents (74.1% vs 84.6%), whereas the use of statins was driven by cardiovascular comorbidity. Acetylsalicylic acid was used in only 28.9% subjects. Despite similar cardiovascular comorbidities and renal function, the use of renin-angiotensin system-blocking agents varied significantly between the countries from 66.7% to 87.4%. An even higher variability was observed for patients >40 years of age using statins (39.8%-82.7%) and administration of acetylsalicylic acid in patients older than 50 years (5.2%-43.8%).\nCONCLUSION: Our study shows that medical practice in type 2 diabetes mellitus patients with and without renal disease is different in European countries. Longitudinal follow-up will reveal if this diversity affects clinical endpoints.",
+   "publication_types": [
+    "Journal Article",
+    "Multicenter Study",
+    "Research Support, Non-U.S. Gov't"
+   ],
+   "nguon": "PubMed E-utilities efetch",
+   "luc": "2026-12-15T22:02:53+00:00",
+   "sha256": "bb993029e4d31aa425b7b8a9058ee8dcb5530c131c8c53d6fa47bee5c8242dc6"
+  },
+  "PMID 32105769": {
+   "title": "Impact on guidelines: The general practitioner point of view.",
+   "abstract": "Primary care physicians are uniquely placed to offer holistic, patient-centred care to patients with T2DM. While the recent FDA-mandated cardiovascular outcome trials offer a wealth of data to inform treatment discussions, they have also contributed to increasing complexity in treatment decisions, and in the guidelines that seek to assist in making these decisions. To assist physicians in avoiding treatment inertia, Primary Care Diabetes Europe has formulated a position statement that summarises our current understanding of the available T2DM treatment options in various patient populations. New data from recent outcomes trials is contextualised and summarised for the primary care physician. This consensus paper also proposes a unique and simple tool to stratify patients into 'very high' and 'high' cardiovascular risk categories and outlines treatment recommendations for patients with atherosclerotic cardiovascular disease, heart failure and chronic kidney disease. Special consideration is given to elderly/frail patients and those with obesity. A visual patient assessment tool is provided, and a comprehensive set of prescribing tips is presented for all available classes of glucose-lowering therapies. This position statement will complement the already available, often specialist-focused, T2DM treatment guidelines and provide greater direction in how the wealth of outcome trial data can be applied to everyday practice.",
+   "publication_types": [
+    "Journal Article",
+    "Review"
+   ],
+   "nguon": "PubMed E-utilities efetch",
+   "luc": "2026-12-15T22:02:53+00:00",
+   "sha256": "d6d33b28927e02067f6002cf8443827dfa5c72a23d39fad7578287b43a52ba1a"
+  },
+  "PMID 33722396": {
+   "title": "Adherence to Chronic Kidney Disease Screening Guidelines Among Patients With Type 2 Diabetes in a US Administrative Claims Database.",
+   "abstract": "OBJECTIVE: To examine the screening rates for kidney damage and function among patients with type 2 diabetes (T2D) and chronic kidney disease stage at diabetes diagnosis using a US administrative claims database.\nPATIENTS AND METHODS: This cohort study used a claims database enriched with laboratory results data. Patients with T2D (defined as 1 inpatient or 2 outpatient claims for diabetes), aged 18 years or older, and with at least 1 year of follow-up enrollment were identified. Patients with type 1 diabetes, kidney disease, or other related conditions at baseline were excluded. We estimated screening rates using laboratory orders for serum creatinine and estimated glomerular filtration rate (eGFR) measurement and urine albumin to creatinine ratio (UACR). Chronic kidney disease severity was reported using the Kidney Disease: Improving Global Outcomes classification based on laboratory results.\nRESULTS: A total of 1,881,447 patients with T2D were eligible for analysis. Mean ± SD age was 63.1±13.1 years; 947,150 patients (50.3%) were male. Serum creatinine tests were ordered within 14 days of the index date among 290,722 patients of 622,915 (46.7%) patients with newly-recognized T2D. Overall, 1,595,964 patients (84.8%) had at least one serum creatinine test ordered during the 1-year follow-up period. Fewer patients received a UACR test during follow-up (814,897 [43.3%]). Less than half of all patients with T2D received a laboratory test order for both serum creatinine and urine albumin measurements during the follow-up period.\nCONCLUSION: Physicians treating patients with diabetes are selectively adhering to chronic kidney disease screening guidelines, as indicated by high rates of eGFR testing, but less frequent UACR testing. Despite recommendations to monitor both eGFR and UACR, less than half of patients were screened for albuminuria during the 1-year follow-up.",
+   "publication_types": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ],
+   "nguon": "PubMed E-utilities efetch",
+   "luc": "2026-12-15T22:02:53+00:00",
+   "sha256": "721e677829cec6e448085b4736de790c046f598eab53f5dd74bff8b73d70c204"
+  },
+  "PMID 37712156": {
+   "title": "[SGLT2 inhibitors : on the borders of diabetology, cardiology, nephrology and… primary care].",
+   "abstract": "Sodium-glucose cotransporter type 2 inhibitors (SGLT2is or gliflozins) are now considered as a therapeutic breakthrough in clinical practice, not only for the management of type 2 diabetes (T2D), but also for the treatment of heart failure and chronic renal disease. Patients with T2D are exposed to a higher risk of atheromatic lesions, heart failure and renal insufficiency, all complications that can be reduced by a gliflozin as shown in several placebo- controlled randomised trials in at high risk patients. Unexpectedly, such cardio-renal protection has also been observed among non-diabetic patients with heart failure (both with reduced and preserved ejection fraction) or with chronic kidney disease (especially with albuminuria). Because of these properties, SGLT2is now occupy a privileged place in diabetology, cardiology and nephrology. However, they are still slow to settle in primary care practice, even in high risk patients who should benefit, an underuse possibly due at least partially to quite complex reimbursement criteria in Belgium.",
+   "publication_types": [
+    "English Abstract",
+    "Journal Article"
+   ],
+   "nguon": "PubMed E-utilities efetch",
+   "luc": "2026-12-15T22:02:53+00:00",
+   "sha256": "0031509c6fa3778f46dbd3c16111b31ec27febf8673cb13c90229c994bf4530b"
+  },
+  "PMID 38958872": {
+   "title": "Finerenone: Who should prescribe it for CKD? The physician associate's perspective.",
+   "abstract": "Diabetic kidney disease (DKD) affects 30-40% of all patients with diabetes and contributes significantly to the cardiovascular burden of chronic kidney disease (CKD). Despite the availability of evidence-based medications like finerenone and simple screening tests such as Urinary Albumin-to-Creatinine Ratio (UACR), more resources are still needed to care for DKD patients. Physician Associates (PAs) play a crucial role in the multidisciplinary team responsible for DKD diagnosis, monitoring, and management. A nonsteroidal mineralocorticoid receptor antagonist, namely finerenone, was approved by the FDA in adults with CKD associated with type 2 diabetes to reduce the risk of renal and cardiovascular outcomes. Finerenone is considered among the pillars of care for DKD, furthermore, the addition of finerenone in combination with renin-angiotensin system inhibitors and/or other renal protective medications may offer additional benefits. Primary care providers prescribe finerenone less frequently than specialized care providers, indicating a need to empower physician associates in medication prescription and other renal protection strategies. As part of a multidisciplinary team, physician associates can play an important role in evaluating risk factors that contribute to heart disease and metabolic health. They can also monitor not only kidney function by ordering tests, such as serum creatinine and urinary albumin-to-creatinine ratio every 3-12 months, but also serum potassium levels. Additionally, physician associates can encourage patients to take responsibility for their health by regularly monitoring their blood pressure, blood glucose levels, and body weight. With early detection and management, kidney failure and cardiovascular events may be preventable. Specialized physician associates also play a significant role in the comprehensive care of DKD patients, especially in the later stages. DKD care can be hindered by numerous factors such as lack of patient engagement during counseling, cost disparities, and a complex referral system that requires multidisciplinary guidelines to improve professional communication. It is necessary to re-envision the physician associates' role in primary care and empower them in goal-directed therapies.",
+   "publication_types": [
+    "Journal Article",
+    "Review",
+    "Research Support, Non-U.S. Gov't"
+   ],
+   "nguon": "PubMed E-utilities efetch",
+   "luc": "2026-12-15T22:02:53+00:00",
+   "sha256": "56b9b30d98cf9144f0b6b470b7ab2855b092c4badfa8734f7d73536b171eac76"
+  },
+  "PMID 40335370": {
+   "title": "Evaluating risk stratification according to Type 2 diabetes guidelines in primary care - Insights from the Danish DIAGRAM project.",
+   "abstract": "AIMS: To evaluate how Danish General Practitioners (GPs) apply Type 2 diabetes guideline recommendations for risk stratification and management across patient subgroups defined by existing chronic kidney disease (CKD), heart failure (HF), cardiovascular disease (CVD), or elevated risk of incident CVD.\nMETHODS: 131 GPs responded to a questionnaire on guideline usage and reviewed randomised patient electronic medical records (EMRs), noting demographics, treatment, comorbidities, and presence of six prespecified CVD risk factors. Patients without comorbidities but with ≥ 3 risk factors were deemed at Higher CVD Risk. When missing data prevented allocation to risk groups, CVD risk was Undefined.\nRESULTS: Of 1964 EMRs meeting inclusion criteria, 641 (33 %) had ≥ 1 cardiorenal comorbidity. Of 1307 without comorbidities, 513 (26 %) were at Higher CVD Risk; risk was Undefined for 668 (34 %). Organ-protective antihyperglycaemic agents were used in 1114/1964 (57 %), and more frequently (61-68 %) across comorbidity subgroups, while CVD risk group status did not correlate with guideline-directed organ-protective treatment. Finally, whereas GPs allocated 379 (19 %) patients to CKD, 596 (30 %) EMRs included laboratory data suggesting presence of CKD.\nCONCLUSIONS: Organ-protective treatment patterns suggest that GPs distinguish patients by comorbidity status but find guideline-defined CVD risk challenging to apply. Additionally, CKD may be underdiagnosed in T2D patients.",
+   "publication_types": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ],
+   "nguon": "PubMed E-utilities efetch",
+   "luc": "2026-12-15T22:02:53+00:00",
+   "sha256": "2ce9e41da0d0a1aded44c5f9c55bf3d84e4211c47fbbf738e1cb1be51c8a3976"
+  },
+  "PMID 40902917": {
+   "title": "Optimizing guideline-directed medical therapy in chronic kidney disease and type 2 diabetes mellitus patients in primary care.",
+   "abstract": "BACKGROUND: Despite KDIGO (Kidney Disease: Improving Global Outcomes) recommendations for renin-angiotensin-aldosterone system inhibitors (RAASi's) and sodium-glucose cotransporter-2 inhibitors (SGLT2i's) as first-line medications in chronic kidney disease and Type 2 diabetes mellitus patients, implementation gaps persist. We aimed to identify the reasons behind these gaps and develop strategies to address them.\nMETHODS: We conducted a retrospective study examining RAASi and SGLT2i prescription patterns among chronic kidney disease and Type 2 diabetes mellitus patients at an inner-city community hospital. Primary care providers were surveyed about barriers to prescribing these medications, after which we implemented an educational intervention and reassessed prescription rates.\nRESULTS: We identified hyperkalemia and estimated glomerular filtration rate (eGFR) below 30 ml/min/1.73m² as major barriers to initiating RAASi's while hyperkalemia and acute kidney injury were the primary limiting factors for medication continuation. Insurance coverage and medication intolerance were the main obstacles to initiating and continuing SGLT2i's respectively. Prior hyperkalemia significantly reduced the odds ratio of RAASi prescription (P = 0.01) whereas urine albumin-creatinine ratio (UACR) screening significantly increased them (P = 0.03). UACR screening within the past year was associated with higher odds of SGLT2i prescription rates (P = 0.019) while insurance status showed no statistically significant impact (P = 0.317). Following educational intervention, annual UACR screening increased by 44%, while prescription rates for SGLT2i's and RAASi's increased by 95% and 4%, respectively. These increased rates were distributed proportionally across racial and ethnic groups.\nCONCLUSIONS: We demonstrated that targeted educational interventions can improve evidence-based care delivery in a racially and ethnically equitable manner. Future research should explore artificial intelligence-based implementation strategies and conduct outcome-based studies.",
+   "publication_types": [
+    "Journal Article"
+   ],
+   "nguon": "PubMed E-utilities efetch",
+   "luc": "2026-12-15T22:02:53+00:00",
+   "sha256": "cd31b37ad27913a368a146567c44565d50d9d88e5933ae112d13bee12f8fb521"
+  },
+  "PMID 41358893": {
+   "title": "2. Diagnosis and Classification of Diabetes: Standards of Care in Diabetes-2026.",
+   "abstract": "The American Diabetes Association (ADA) \"Standards of Care in Diabetes\" includes the ADA's current clinical practice recommendations and is intended to provide the components of diabetes care, general treatment goals and guidelines, and tools to evaluate quality of care. Members of the ADA Professional Practice Committee for Diabetes, an interprofessional expert committee, are responsible for updating the Standards of Care annually, or more frequently as warranted. For a detailed description of ADA standards, statements, and reports, as well as the evidence-grading system for ADA's clinical practice recommendations and a full list of Professional Practice Committee members, please refer to Introduction and Methodology. Readers who wish to comment on the Standards of Care are invited to do so at professional.diabetes.org/SOC.",
+   "publication_types": [
+    "Journal Article",
+    "Review"
+   ],
+   "nguon": "PubMed E-utilities efetch",
+   "luc": "2026-12-15T22:02:53+00:00",
+   "sha256": "09d7a15b9530d492ca0f4032d8cc6196ae090b8a3e4f9c88561134848b66a0a7"
+  },
+  "PMID 41741270": {
+   "title": "Undiagnosed chronic kidney disease in people with type 2 diabetes in Spain: Prevalence, treatment patterns and associated factors in a multicentre cross-sectional study.",
+   "abstract": "BACKGROUND AND AIM: Chronic kidney disease (CKD) remains underdiagnosed in people with type 2 diabetes mellitus (T2DM), particularly in early stages, despite its strong association with renal disease progression, cardiovascular outcomes, and current guideline recommendations for early cardio-renal protective interventions. Contemporary, nationally representative primary care data from Spain evaluating CKD underdiagnosis in people with T2DM are limited. This study estimated the prevalence of diagnosed and undiagnosed CKD in adults with T2DM in Spain, described treatment patterns by CKD diagnosis status, and identified factors associated with undiagnosed CKD.\nMETHODS: A planned secondary analysis of the DIAMOND2 multicentre cross-sectional study was performed in Spanish primary care. Data were retrospectively collected from electronic medical records during the calendar year 2022, and the analysis was performed between January and July 2023. Data from 5009 adults with T2DM randomly selected from 70 centres were analysed. CKD was defined according to KDIGO 2024 criteria as estimated glomerular filtration rate (eGFR) < 60 mL/min/1.73 m² and/or urine albumin-to-creatinine ratio (uACR) ≥ 30 mg/g. Patients were classified as having diagnosed CKD (recorded), undiagnosed CKD (meeting criteria without record), or no CKD. Descriptive statistics were used, and multivariable Poisson regression models with robust variance were fitted to identify factors associated with undiagnosed CKD.\nRESULTS: True CKD prevalence was 32.0 %, with 54 % undiagnosed. Undiagnosed CKD was mainly in patients with isolated eGFR or uACR abnormalities and lower KDIGO risk. SGLT2 inhibitors were prescribed to 45.2 % of diagnosed and 40.0 % of undiagnosed CKD, versus 35.4 % without CKD (p < 0.001). In multivariable analysis, undiagnosed CKD was associated with metformin use and higher eGFR, and inversely with diabetes duration, heart failure, and proliferative retinopathy.\nCONCLUSIONS: Over half of CKD cases in Spanish adults with T2DM remain undiagnosed, particularly at early disease stages, limiting risk stratification and optimal cardio-renal management. These findings underscore the need for systematic CKD screening and improved recognition of early kidney disease in primary care.",
+   "publication_types": [
+    "Journal Article",
+    "Multicenter Study"
+   ],
+   "nguon": "PubMed E-utilities efetch",
+   "luc": "2026-12-15T22:02:53+00:00",
+   "sha256": "043d3e673fc40a02ca23d349435bb54568fa48487188ca7aaf6949847571a877"
+  }
+ }
+}

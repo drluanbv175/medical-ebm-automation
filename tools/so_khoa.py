@@ -1050,7 +1050,9 @@ LOI_HE_THONG = {
     "LH-01": ("khoá khi chuẩn của khâu chưa đạt hoặc chưa đo",
               "chuẩn khoá — bước 1+2 (chuan_khoa.py kiem/kiem-toan, so_khoa.py chup chỉ khoá khi DAT); tăng cường "
               "CAPA-20261214-02: chuẩn khoá đọc sổ phân xử kiểm máy — mục «máy đúng, nội dung chưa sửa» chặn khoá "
-              "(duyet_kiem_may_api.muc_chua_sua)"),
+              "(duyet_kiem_may_api.muc_chua_sua); tăng cường 16/12/2026: chốt NỘI DUNG G0 — bảng G0 đối chiếu bản "
+              "ghi nguồn có câu neo nguyên văn, đo TẤT ĐỊNH thang 18/11 + 21/11 trên mọi nhóm kể cả "
+              "sang_loc_khong_loc, cách đo, «n = …», cặp số (doi_chieu_nguon_g0.muc_chan)"),
     "LH-02": ("nội dung đã khoá bị ghi đè ngoài quy trình (công cụ/phiên sửa thẳng)",
               "P-13 — chặn ghi cổng đang khoá (dung_neu_cong_khoa) + dự báo phá khoá ở pre-commit (so_khoa.py du-bao)"),
     "LH-03": ("thay đổi không kéo theo đủ khâu bị ảnh hưởng (sửa khâu sau trước khâu nguồn, danh sách tác động thiếu)",
@@ -1072,7 +1074,7 @@ MA_THOAT_HIEU_LUC = {"DAT": 0, "KHONG_DAT": 1, "KHONG_DO": 2}
 # (`so_khoa.py gan-co-che`, sự kiện GAN_CO_CHE nối đuôi — vết gốc không sửa). Mốc LH-05 = commit biện pháp b4360717.
 # Mốc tăng cường LH-01 = commit e2d99a0d (CAPA-20261214-02: G0/G1 khoá khi kiểm máy còn mục «máy đúng, chưa sửa» —
 # TÁI DIỄN LH-01 lúc 14:11Z; biện pháp: chuan_khoa đọc sổ phân xử 179727e2 + chốt đọc sổ thô e2d99a0d).
-BIEN_PHAP_TU = {"LH-01": [MOC_BIEN_PHAP, "2026-12-14T14:26:53Z"], "LH-02": [MOC_BIEN_PHAP], "LH-03": [MOC_BIEN_PHAP],
+BIEN_PHAP_TU = {"LH-01": [MOC_BIEN_PHAP, "2026-12-14T14:26:53Z", "2026-12-15T22:11:09Z"], "LH-02": [MOC_BIEN_PHAP], "LH-03": [MOC_BIEN_PHAP],
                 "LH-05": ["2026-12-14T11:32:59Z"]}
 MA_HUNG = "LH-04"
 CHI_TIEU_GOC = "0 lần mở khoá do lỗi hệ thống sau mốc (nguyên văn bác sĩ 03/12/2026)"

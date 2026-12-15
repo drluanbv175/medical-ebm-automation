@@ -1,0 +1,273 @@
+{
+ "schema": "g0/ban_ghi_nguon/v1",
+ "study": "hai-long-benh-nhan-C1a-BVQY175",
+ "thang": "Thang mức liên quan bác sĩ chốt 18/11/2026 + nguyên tắc áp dụng 21/11/2026 (tools/g0_tong_hop.py: DINH_NGHIA_LIEN_QUAN, NGUYEN_TAC_AP_DUNG); nhãn do tools/doi_chieu_nguon_g0.py SUY từ trường bản ghi, không ghi tay.",
+ "cach_lap": "Agent G0-T3 (tong-quan-y-van) đọc toàn văn được phép đọc trong kho đề tài (PMC XML, Unpaywall, tạp chí trong nước), không có thì tóm tắt PubMed; mỗi trường quyết định nhãn và mỗi trường số/cách đo có câu neo NGUYÊN VĂN. Lập 16/12/2026 (phiên khoá cổng ổn định), căn cứ phân xử kiểm máy và CAPA-20261214-01/-02.",
+ "disclaimer": "Cần bác sĩ kiểm chứng.",
+ "ban_ghi": {
+  "PMID 10948789": {
+   "thuc_nghiem": false,
+   "doi_tuong_do": "nguoi_benh",
+   "khai_niem": "gan",
+   "quan_the": "con",
+   "cach_do": [],
+   "co_mau": null,
+   "cap_so": [],
+   "neo": [
+    {
+     "nguon": "tom_tat",
+     "trich": "Patient-centered quality measures for Asian Americans: research in progress",
+     "ung_ho": [
+      "thuc_nghiem"
+     ]
+    },
+    {
+     "nguon": "tom_tat",
+     "trich": "We aim to develop and validate a questionnaire that examines quality of care from the patient's perspective for limited-English-proficient Asian Americans",
+     "ung_ho": [
+      "khai_niem"
+     ]
+    }
+   ],
+   "ghi_chu": "Đề cương (research in progress) xây–thẩm định bộ đo chất lượng chăm sóc theo góc nhìn người bệnh — nguồn không thực nghiệm bàn khái niệm gần ⇒ gián tiếp theo 21/11 (3); nơi chốn không phải lý do loại (CAPA-20261214-02)."
+  },
+  "PMID 28558740": {
+   "thuc_nghiem": true,
+   "doi_tuong_do": "nguoi_benh",
+   "khai_niem": "gan",
+   "quan_the": "con",
+   "cach_do": [],
+   "co_mau": null,
+   "cap_so": [],
+   "neo": [
+    {
+     "nguon": "toan_van",
+     "trich": "women veterans with a history of military sexual assault and/or posttraumatic stress symptomology perceived that they were not receiving the same quality of care as male veterans",
+     "ung_ho": [
+      "khai_niem"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "Thirty-seven female Vietnam and post-Vietnam (1975-1998) era veterans were randomly selected",
+     "ung_ho": [
+      "quan_the"
+     ]
+    }
+   ],
+   "ghi_chu": "Định tính về trải nghiệm và cảm nhận chất lượng chăm sóc (có chăm sóc ngoại trú) ở nữ cựu binh có sang chấn — khái niệm gần, quần thể con ⇒ gián tiếp (CAPA-20261214-02)."
+  },
+  "PMID 31013464": {
+   "thuc_nghiem": true,
+   "doi_tuong_do": "nguoi_benh",
+   "khai_niem": "gan",
+   "quan_the": "cung",
+   "cach_do": [],
+   "co_mau": {
+    "tong": 19006
+   },
+   "cap_so": [],
+   "neo": [
+    {
+     "nguon": "tom_tat",
+     "trich": "The focus was on 2 survey questions asking about providers' efforts to include patients in treatment decisions and the information received about medications",
+     "ung_ho": [
+      "khai_niem"
+     ]
+    },
+    {
+     "nguon": "tom_tat",
+     "trich": "received a prescription for a hypertension, hyperlipidemia, or diabetes medication at the surveyed encounter were studied (N = 19,006)",
+     "ung_ho": [
+      "co_mau"
+     ]
+    }
+   ],
+   "ghi_chu": "Trải nghiệm người bệnh ngoại trú về trao đổi thuốc (tham gia quyết định, thông tin thuốc) — khái niệm gần hài lòng, không phải kết cục đã chốt ⇒ gián tiếp; nơi chốn không phải lý do loại (CAPA-20261214-02)."
+  },
+  "PMID 36613075": {
+   "thuc_nghiem": true,
+   "doi_tuong_do": "nguoi_benh",
+   "khai_niem": "phu",
+   "quan_the": "cung",
+   "cach_do": [],
+   "co_mau": {
+    "tong": 300
+   },
+   "cap_so": [],
+   "neo": [
+    {
+     "nguon": "toan_van",
+     "trich": "The researchers randomly recruited 300 outpatient participants in total (100 participants from each CHS)",
+     "ung_ho": [
+      "co_mau"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "represents the outpatients’ satisfaction with the facilities of the newly constructed CHS building",
+     "ung_ho": [
+      "khai_niem",
+      "quan_the"
+     ]
+    }
+   ],
+   "ghi_chu": "Đo hài lòng của người bệnh NGOẠI TRÚ theo lĩnh vực (cơ sở vật chất, chuyên môn, thái độ) — đúng kết cục phụ điểm hài lòng theo lĩnh vực; trạm y tế xã chỉ là khác bối cảnh ⇒ cùng quần thể (thang 18/11). Tổng 300 người (100 mỗi trạm) (CAPA-20261214-01)."
+  },
+  "PMID 40726017": {
+   "thuc_nghiem": true,
+   "doi_tuong_do": "nguoi_benh",
+   "khai_niem": "khac",
+   "quan_the": "rong_khong_so_rieng",
+   "cach_do": [],
+   "co_mau": null,
+   "cap_so": [],
+   "neo": [
+    {
+     "nguon": "toan_van",
+     "trich": "in the absence of data on provider attributes such as travel time, cost, waiting time, acceptability and perceived quality",
+     "ung_ho": [
+      "khai_niem"
+     ]
+    },
+    {
+     "nguon": "tom_tat",
+     "trich": "this study examined temporal trends in patient choice of provider among the insured rural residents",
+     "ung_ho": [
+      "khai_niem"
+     ]
+    }
+   ],
+   "ghi_chu": "Đo LỰA CHỌN nơi khám (VHLSS 2006–2020), không đo hài lòng hay thời gian chờ ⇒ khác khái niệm chính (CAPA-20261214-01)."
+  },
+  "PMID 41162961": {
+   "thuc_nghiem": true,
+   "doi_tuong_do": "nguoi_benh",
+   "khai_niem": "khac",
+   "quan_the": "con",
+   "cach_do": [],
+   "co_mau": null,
+   "cap_so": [],
+   "neo": [
+    {
+     "nguon": "toan_van",
+     "trich": "the satisfaction of both physicians and patients with the services provided by pharmacists",
+     "ung_ho": [
+      "khai_niem"
+     ]
+    }
+   ],
+   "ghi_chu": "Hài lòng với DỊCH VỤ DƯỢC LÂM SÀNG của dược sĩ trong nghiên cứu triển khai can thiệp — đúng ví dụ «tư vấn dược… trong đề tài hài lòng khám bệnh» mà thang 18/11 xếp «không» (CAPA-20261214-01)."
+  },
+  "doi:10.52163/yhc.v67i7.5934": {
+   "thuc_nghiem": true,
+   "doi_tuong_do": "nguoi_benh",
+   "khai_niem": "hep_hon",
+   "quan_the": "con",
+   "cach_do": [
+    "phong_van",
+    "trich_ho_so"
+   ],
+   "co_mau": {
+    "tong": 250
+   },
+   "cap_so": [],
+   "neo": [
+    {
+     "nguon": "toan_van",
+     "trich": "được trích xuất trên hệ thống bệnh án điện tử và tính đơn vị: phút",
+     "ung_ho": [
+      "cach_do"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "Số liệu được thu thập bằng phỏng vấn trực tiếp",
+     "ung_ho": [
+      "cach_do"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "Mức độ hài lòng của người bệnh về thời gian khám bệnh, được đánh giá theo thang 3 mức",
+     "ung_ho": [
+      "khai_niem"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "Thực tế nghiên cứu đã khảo sát 250 người bệnh",
+     "ung_ho": [
+      "co_mau"
+     ]
+    }
+   ],
+   "ghi_chu": "Kết cục là hài lòng VỀ THỜI GIAN KHÁM (thang 3 mức) — hẹp hơn G1 hài lòng chung ⇒ hep_hon; bệnh viện chuyên khoa mắt (quần thể con). Thời gian chờ TRÍCH từ bệnh án điện tử (mục 2.5) dù tóm tắt của bài viết «đo thời gian chờ» — toàn văn thắng (CAPA-20261214-01)."
+  },
+  "doi:10.52163/yhc.v67icd5.5018": {
+   "thuc_nghiem": true,
+   "doi_tuong_do": "nguoi_benh",
+   "khai_niem": "hep_hon",
+   "quan_the": "cung",
+   "cach_do": [],
+   "co_mau": {
+    "tong": 445
+   },
+   "cap_so": [],
+   "neo": [
+    {
+     "nguon": "toan_van",
+     "trich": "So sánh mức độ hài lòng về dịch vụ đăng ký khám chữa bệnh trực tuyến và truyền thống",
+     "ung_ho": [
+      "khai_niem"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "vậy cỡ mẫu là n = 445 người",
+     "ung_ho": [
+      "co_mau"
+     ]
+    }
+   ],
+   "ghi_chu": "Hài lòng đo với DỊCH VỤ ĐĂNG KÝ khám (Bảng 4, nhị phân) — một khâu của lượt khám, hẹp hơn G1 ⇒ hep_hon theo nguyên tắc 21/11 (2) (CAPA-20261214-01)."
+  },
+  "doi:10.55401/y8fmp830": {
+   "thuc_nghiem": true,
+   "doi_tuong_do": "nguoi_benh",
+   "khai_niem": "hep_hon",
+   "quan_the": "cung",
+   "cach_do": [
+    "phong_van"
+   ],
+   "co_mau": {
+    "tong": 255
+   },
+   "cap_so": [],
+   "neo": [
+    {
+     "nguon": "toan_van",
+     "trich": "mức độ hài lòng về thời gian chờ (23 câu)",
+     "ung_ho": [
+      "khai_niem"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "Thu thập dữ kiện bằng phương pháp phỏng vấn trực tiếp mặt đối mặt thông qua bộ câu hỏi tự soạn",
+     "ung_ho": [
+      "cach_do"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "Thực tế chúng tôi chọn được 255 người bệnh",
+     "ung_ho": [
+      "co_mau"
+     ]
+    }
+   ],
+   "ghi_chu": "Công cụ chỉ đo mức độ hài lòng VỀ THỜI GIAN CHỜ (23 câu), không đo hài lòng chung ⇒ hep_hon (CAPA-20261214-02)."
+  }
+ }
+}

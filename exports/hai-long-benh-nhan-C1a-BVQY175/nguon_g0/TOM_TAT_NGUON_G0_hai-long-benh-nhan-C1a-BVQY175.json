@@ -1,0 +1,39 @@
+{
+ "schema": "g0/tom_tat_nguon/v1",
+ "study": "hai-long-benh-nhan-C1a-BVQY175",
+ "ban": {
+  "PMID 10948789": {
+   "title": "Patient-centered quality measures for Asian Americans: research in progress.",
+   "abstract": "We aim to develop and validate a questionnaire that examines quality of care from the patient's perspective for limited-English-proficient Asian Americans (AA) of Chinese and Vietnamese descent. We will conduct focus groups of patients to identify issues important to them, with an emphasis on communication and access to care. We will then draft a questionnaire and test its validity using standard survey research methods and direct observation of patient-provider encounters. Subsequent field testing will involve face-to-face patient interviews 1 month after an outpatient visit. We will evaluate alternate modes of administration to test feasibility and to maximize response. The result of our study will be a validated, culturally sensitive, patient-centered instrument that measures health care quality for limited-English-proficient AA patients. Our research will provide a template for developing future quality measures for other vulnerable populations.",
+   "publication_types": [
+    "Journal Article",
+    "Research Support, U.S. Gov't, P.H.S."
+   ],
+   "nguon": "PubMed E-utilities efetch",
+   "luc": "2026-12-15T22:02:51+00:00",
+   "sha256": "d43849aac28c6173315e1afe51663709799049a5c152eeb437052e9db29a5a1e"
+  },
+  "PMID 31013464": {
+   "title": "Patient-Reported Experiences in Discussing Prescribed Medications with a Health Care Provider: Evidence for Racial/Ethnic Disparities in a Large Health Care Delivery System.",
+   "abstract": "The objective was to understand patient-reported experiences in communicating with a health care provider about prescribed medications in a health care setting serving diverse racial/ethnic groups. Adult patients who completed a patient-experience survey and received a prescription for a hypertension, hyperlipidemia, or diabetes medication at the surveyed encounter were studied (N = 19,006). Data were collected in a large mixed-payer outpatient health care system in northern California between 2011 and 2014. Surveys were linked to the electronic health records of the office visit to which the survey refers, with detailed information on visit content, provider, and patient characteristics. The focus was on 2 survey questions asking about providers' efforts to include patients in treatment decisions and the information received about medications. Logistic regression was used to assess factors associated with survey responses, which were dichotomized as very good or not (ie, good, fair, poor, very poor). Chinese (OR: 0.59; 95% CI: 0.50-0.70), Asian Indians (0.68; 0.54-0.84), Japanese (0.74; 0.57-0.98), Koreans (0.46; 0.25-0.83), Vietnamese (0.51; 0.27-0.98), and African Americans (0.74; 0.55-0.99) vs. non-Hispanic whites (NHWs) reported poorer experiences of involvement in treatment decisions. Similarly, Chinese (0.59; 0.49-0.70), Asian Indians (0.67; 0.54-0.83), Koreans (0.38; 0.21-0.70), Vietnamese (0.46; 0.25-0.87), African Americans (0.65; 0.49-0.87), and Mexicans (0.77; 0.61-0.98) vs. NHWs reported poorer experiences for information received about medications. Almost all racial/ethnic groups report poorer experiences with involvement in treatment decisions and information received about medications than NHWs in the same clinical setting, which may contribute to poorer adherence and outcomes among racial/ethnic minority groups.",
+   "publication_types": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't",
+    "Research Support, U.S. Gov't, P.H.S."
+   ],
+   "nguon": "PubMed E-utilities efetch",
+   "luc": "2026-12-15T22:02:51+00:00",
+   "sha256": "582e045d4126576d209e63f0fe4aca6d05ab2b2d066bf7ce17e3325e2eb216c1"
+  },
+  "PMID 40726017": {
+   "title": "Temporal Trends in Patient Choice of Outpatient Care Provider Among Vietnam's Insured Rural Residents, 2006-2020.",
+   "abstract": "Much of the existing empirical literature on patient choice of medical care provider in low- and middle-income countries is cross sectional in nature. Comparatively little is known about the dynamic shifts in patient choice of provider, particular under transitions to universal health coverage. Using eight biennial waves of Vietnam's Household Living Standard Survey covering the period 2006-2020 and a multilevel multinomial logit model, this study examined temporal trends in patient choice of provider among the insured rural residents. Patient choice of provider shifted steadily from commune health centres (CHCs) towards public hospitals and private health facilities over the study period. Patients were 3.9 and 8.3 times, respectively, as likely to use higher-level government hospitals and private hospitals over CHCs in 2018-2020 than in 2006-2008, and 2.8-3 times as likely to use district hospitals or private clinics. The shifts were more pronounced for economically better-off patients than the less better-off patients. Relative to 2006-2008, patients in the top three expenditure quintiles were 5.4 times as likely to use higher-level government hospitals over CHCs for a medical treatment in 2018-2020 than patients in the bottom two expenditure quintiles, and by as much as 11.5 times as likely to use private hospitals. These findings call for systemic policy measures that would relocate the entry point to the health system from hospital outpatient departments to grassroots primary care services and to improve public and private hospital accountability as a way of ensuring equitable access to high-quality essential health care for all.",
+   "publication_types": [
+    "Journal Article"
+   ],
+   "nguon": "PubMed E-utilities efetch",
+   "luc": "2026-12-15T22:02:51+00:00",
+   "sha256": "be0abafdbe5a87e7664966ec8a15758d9e6295c7bf07454f735fed9efc5b2ca5"
+  }
+ }
+}
