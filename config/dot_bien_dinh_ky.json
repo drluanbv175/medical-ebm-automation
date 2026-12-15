@@ -1037,8 +1037,8 @@
    "ma": "KC-LOP-HE-GOV-TRANG-THAI-LA",
    "chot": "[R-22/R-23/R-24/R-29 · governor các lớp] trạng thái lạ ⇒ chưa đo được, không bao giờ đạt",
    "tep": "tools/governor_nghien_cuu.py",
-   "cu": "_LOP_HE_VIEC | _LOP_HE_KHONG_DO | _LOP_HE_NGUOI | {\"DAT\"})]",
-   "moi": "_LOP_HE_VIEC | _LOP_HE_KHONG_DO | _LOP_HE_NGUOI | {\"DAT\", \"XANH_LA\"})]",
+   "cu": "_LOP_HE_VIEC | _LOP_HE_KHONG_DO | _LOP_HE_NGUOI | _LOP_HE_CHO | {\"DAT\"})]",
+   "moi": "_LOP_HE_VIEC | _LOP_HE_KHONG_DO | _LOP_HE_NGUOI | _LOP_HE_CHO | {\"DAT\", \"XANH_LA\"})]",
    "test": "tests/test_governor_lop_he_20261203.py"
   },
   {
