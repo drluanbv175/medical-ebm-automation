@@ -581,7 +581,8 @@ def can_xem(k: KetQua) -> bool:
 
 
 def _o(s: str) -> str:
-    return (s or "").replace("|", "/").replace("\n", " ").strip()
+    """Ô bảng báo cáo — hàm dùng chung `API.o_bang` (không «|», không «**» lẻ)."""
+    return API.o_bang(s or "")
 
 
 def bao_cao_md(

@@ -636,7 +636,8 @@ def so_can_xem(kq: Dict[str, Any]) -> int:
 
 # ── báo cáo ───────────────────────────────────────────────────────────────────────────────────────────────────────
 def _o(s: Any) -> str:
-    return str(s or "").replace("|", "/").replace("\n", " ").strip()
+    """Ô bảng báo cáo — hàm dùng chung `API.o_bang` (không «|», không «**» lẻ)."""
+    return API.o_bang(s or "")
 
 
 def bao_cao_md(study: str, kq: Dict[str, Any], model: str, luc: str, ly_do_tl: Dict[str, str],
