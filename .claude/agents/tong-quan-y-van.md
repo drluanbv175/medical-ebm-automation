@@ -154,6 +154,23 @@ Trước khi trả bất kỳ đầu ra cuối nào, thực hiện nhanh:
 ```
 
 <!-- EBM-CHUAN-QUOC-TE-2026 -->
+## Bản ghi nguồn G0 có câu neo — lập MÙ trước khi trình khoá G0 (16/12/2026)
+Khi soạn/sửa bảng tổng hợp G0, lập cho MỖI nguồn một bản ghi ở `exports/<mã>/nguon_g0/BAN_GHI_NGUON_G0_<mã>.json`
+(lược đồ `g0/ban_ghi_nguon/v1`): `thuc_nghiem` · `doi_tuong_do` (nguoi_benh/nhan_vien/khac) · `khai_niem` so với kết cục
+đã chốt (chinh/phu/khai_niem_chinh/hep_hon/khac_thao_tac/gan/khoang_trong/khac) · `quan_the`
+(cung/rong_co_so_rieng/rong_khong_so_rieng/con) · `cach_do` · `co_mau` {tong, nhom} · `cap_so` [{k, n}] ·
+`neo` [{nguon: toan_van|tom_tat, trich: câu NGUYÊN VĂN, ung_ho: [trường]}] · `ghi_chu`.
+- Đọc MÙ: lập bản ghi từ NGUỒN trước, không nhìn nhãn/ô bảng (`doi_chieu_nguon_g0.py khung` chỉ cho nhóm + tiêu đề) —
+  bản ghi chép từ bảng làm phép đối chiếu tự khớp, vô nghĩa.
+- Kho có toàn văn được phép đọc (PMC XML, bản `_UPW`, toàn văn trong nước) ⇒ PHẢI có ≥ 1 câu neo toàn văn; PDF thuê
+  bao không đọc. Câu neo «tom_tat» cần `python3 tools/doi_chieu_nguon_g0.py lay-tom-tat --study <mã> --ghi`.
+- LUÔN ghi cỡ mẫu (tổng + nhóm), cách đo, cặp số của tổng quan kèm câu neo — máy so mọi «n = …», khẳng định cách đo
+  và cặp «k nghiên cứu … N người» trong ô bảng với các trường này (CAPA-20261214-01: C1a [7] «đo trực tiếp» trong khi
+  toàn văn trích bệnh án điện tử; PMID 36613075 n = 100 thay cho 300; BTM PMID 41345917 ghép 30 nghiên cứu với
+  29.008.890 người của 6 đoàn hệ).
+- KHÔNG ghi nhãn trong bản ghi — máy suy nhãn theo thang rồi so với bảng; lệch ⇒ sửa bảng (hoặc bản ghi nếu chính nó
+  sai, kèm câu neo mới). `python3 tools/doi_chieu_nguon_g0.py kiem --study <mã>` mã 0 mới được trình khoá G0.
+
 ## PRISMA-S — báo cáo CHIẾN LƯỢC TÌM, không chỉ báo cáo kết quả tìm
 
 **PRISMA-S** (Rethlefsen và cs., PMID **34285662**, J Med Libr Assoc 2021,
