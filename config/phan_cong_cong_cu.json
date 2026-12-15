@@ -1214,7 +1214,7 @@
    "viec": "gom toàn văn PMC Open Access cho nền y văn đề tài",
    "nguoi_dung_phu": ["tong-quan-y-van"],
    "nguoi_kiem": [],
-   "chot_kiem": ["tools/toan_van_trich_dan.py", "tests/test_gom_toan_van_oa_workflow_20260906_vong30_incomplete_read_uncaught.py"],
+   "chot_kiem": ["tools/toan_van_trich_dan.py", "tests/test_gom_toan_van_oa_workflow_20260906_vong30_incomplete_read_uncaught.py", "tests/test_gom_toan_van_oa_esummary_20261215.py"],
    "nguyen_tac": {
     "tong:bang_chung": "đọc toàn văn thật thay vì chỉ abstract",
     "nt:trung_thuc": "chỉ lưu bản mang giấy phép mở"

@@ -1,0 +1,53 @@
+{
+ "ghi_chu": "15/12/2026 — gom_toan_van_oa.lien_ket_pmc lấy PMCID bằng esummary db=pubmed (articleids idtype «pmc»), elink chỉ dự phòng (đo thật: elink trả linksets không có linksetdbs cho 36613075, 32244937 ⇒ «không-PMC 7/7», kho toan_van_oa/ thiếu XML OA).",
+ "dot_bien": [
+  {
+   "ma": "GOA-BO-ESUMMARY",
+   "chot": "[gom_toan_van_oa.lien_ket_pmc] bỏ kết quả esummary ⇒ chỉ còn elink — đúng lỗi gốc 15/12 (elink trả linksets không linksetdbs ⇒ «không-PMC 7/7»)",
+   "tep": "tools/gom_toan_van_oa.py",
+   "cu": "        ra.update(_parse_esummary_pmc(json.loads(_goi(u).decode(\"utf-8\", \"replace\"))))",
+   "moi": "        _goi(u)",
+   "test": "tests/test_gom_toan_van_oa_esummary_20261215.py"
+  },
+  {
+   "ma": "GOA-NHAN-MOI-IDTYPE",
+   "chot": "[gom_toan_van_oa._parse_esummary_pmc] bỏ điều kiện idtype «pmc» ⇒ nhận PMCID từ trường định danh khác",
+   "tep": "tools/gom_toan_van_oa.py",
+   "cu": "if a.get(\"idtype\") == \"pmc\" else None",
+   "moi": "if a.get(\"idtype\") else None",
+   "test": "tests/test_gom_toan_van_oa_esummary_20261215.py"
+  },
+  {
+   "ma": "GOA-PMCID-CO-TIEN-TO",
+   "chot": "[gom_toan_van_oa._parse_esummary_pmc] trả «PMC<số>» thay vì phần số ⇒ efetch/tên tệp PMID-…_PMCPMC…",
+   "tep": "tools/gom_toan_van_oa.py",
+   "cu": "                ra[str(uid)] = m.group(1)",
+   "moi": "                ra[str(uid)] = m.group(0)",
+   "test": "tests/test_gom_toan_van_oa_esummary_20261215.py"
+  },
+  {
+   "ma": "GOA-ELINK-CHO-TAT-CA",
+   "chot": "[gom_toan_van_oa.lien_ket_pmc] elink gọi lại cho mọi PMID kể cả đã có PMCID ⇒ thừa lượt gọi NCBI",
+   "tep": "tools/gom_toan_van_oa.py",
+   "cu": "    con = [p for p in pmids if p not in ra]",
+   "moi": "    con = list(pmids)",
+   "test": "tests/test_gom_toan_van_oa_esummary_20261215.py"
+  },
+  {
+   "ma": "GOA-BO-ELINK-DU-PHONG",
+   "chot": "[gom_toan_van_oa.lien_ket_pmc] bỏ elink dự phòng ⇒ PMID esummary không trả PMCID mà elink có thì mất",
+   "tep": "tools/gom_toan_van_oa.py",
+   "cu": "    for i in range(0, len(con), co_lo):",
+   "moi": "    for i in range(0, 0, co_lo):",
+   "test": "tests/test_gom_toan_van_oa_esummary_20261215.py"
+  },
+  {
+   "ma": "GOA-LO-ESUMMARY-CHI-DAU",
+   "chot": "[gom_toan_van_oa.lien_ket_pmc] lô esummary chỉ gửi PMID đầu ⇒ các PMID còn lại của lô không được tra",
+   "tep": "tools/gom_toan_van_oa.py",
+   "cu": "        lo = pmids[i:i + co_lo_esummary]",
+   "moi": "        lo = pmids[i:i + co_lo_esummary][:1]",
+   "test": "tests/test_gom_toan_van_oa_esummary_20261215.py"
+  }
+ ]
+}
