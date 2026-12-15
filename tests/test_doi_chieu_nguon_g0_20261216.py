@@ -279,3 +279,16 @@ def _doc_van_that(p):
     import kiem_tong_quan_g0_api as KG
 
     return KG._doc_toan_van(p)
+
+
+def test_loi_doc_so_lam_chua_do_du_moi_hang_khop(tmp_path):
+    """Sổ tóm tắt hỏng (mục không ai neo) trong khi mọi dòng còn lại khớp ⇒ vẫn ⚪ ở kết luận, không «đạt»."""
+    e = FX["de_tai"][BTM]
+    giu = ("PMID 41345917", "PMID 42541306")  # hai nguồn chỉ neo toàn văn
+    hang = {k: v for k, v in e["ban"]["v4"].items() if k in giu}
+    tt = json.loads(json.dumps(e["tom_tat"]))
+    tt["PMID 37712156"]["abstract"] += " sửa tay"
+    kq = D.doi_chieu(BTM, _dung(tmp_path, BTM, "v4", hang=hang, tom_tat=tt,
+                                ban_ghi={k: e["ban_ghi"][k] for k in giu}))
+    assert all(h["ket"] == D.KHOP for h in kq["hang"]) and kq["loi"]
+    assert kq["ket"] == D.CHUA_DO_KET
