@@ -1161,6 +1161,44 @@
     "vai": "he_thong",
     "ma": "khoa_he_thong"
    }
+  },
+  {
+   "ma": "TD-20261215-v1-39",
+   "phien_ban": 1,
+   "luc": "2026-12-15T23:45:08Z",
+   "ly_do": "Bộ máy G6: phân tích trung gian thêm cách lấy KTC «bootstrap_cum» — bootstrap phi tham số lấy mẫu lại theo cụm (cột cum), khớp lại hai mô hình polr mỗi lần lặp, ước lượng điểm từ toàn bộ dữ liệu, KTC bách phân vị, so_lap ≥ 200 (mặc định 1000), đếm lần lặp hỏng (> 5 % ⇒ cảnh báo). Áp quyết định Q5 = A của bác sĩ 14/12/2026 cho SAP C1a §5 («duyệt Q1, Q3, Q4, Q5 …»; audit/GOI-QUYET-DINH-LOI-RA-KHOA_20261214.md) — trước đó bộ máy chỉ có mô phỏng quasi-Bayes, không tính gom cụm bàn khám; với trung gian và kết cục cùng polr, mediation chỉ ước lượng bằng bootstrap phi tham số (Tingley 2014, doi:10.18637/jss.v059.i05, Bảng 1). Mặc định vẫn quasi_bayes để đề tài khác không đổi phương pháp âm thầm. Dạy phan-tich-thong-ke + thiet-ke-nghien-cuu (PR cặp gốc). 9/9 đột biến bị bắt; 137 test liên quan đạt.",
+   "tep": [
+    "tools/cau_noi_r.py",
+    "tools/phan_tich_sap_bo_sung.py",
+    "tests/test_trung_gian_bootstrap_cum_20261216.py",
+    "config/dot_bien/trung-gian-bootstrap-cum-20261216.json",
+    ".claude/agents/phan-tich-thong-ke.md",
+    ".claude/agents/thiet-ke-nghien-cuu.md",
+    "runtime/manifests/agent_source_manifest.csv"
+   ],
+   "can_cu": [
+    {
+     "loai": "commit",
+     "gia_tri": "09adc4e8"
+    },
+    {
+     "loai": "capa",
+     "gia_tri": "CAPA-20261203-01"
+    },
+    {
+     "loai": "tep",
+     "gia_tri": "audit/GOI-QUYET-DINH-LOI-RA-KHOA_20261214.md"
+    },
+    {
+     "loai": "lenh",
+     "gia_tri": "python3 tools/kiem_dot_bien_dinh_ky.py --chi TGB-* (9/9 bắt)"
+    }
+   ],
+   "capa": "CAPA-20261203-01",
+   "tac_nhan": {
+    "vai": "he_thong",
+    "ma": "khoa_he_thong"
+   }
   }
  ]
 }
