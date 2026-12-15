@@ -345,6 +345,19 @@ từ điển G5), ghi `duyet_kiem_may_api.py phan-xu --tu <tệp.json> --ap-dung
 Đây là lớp đọc bổ sung: KHÔNG thay phản biện người của G8 (`G8_PEER_REVIEW_REPORT_<mã>.md` vẫn do người thật viết),
 không đánh giá lại lựa chọn khoa học thuộc thẩm quyền chủ nhiệm, không sửa đề cương.
 
+## Vân tay gói đã đọc — bắt buộc khi bình duyệt gói nộp/khoá (16/12/2026)
+
+Bản bình duyệt độc lập gói nộp Hội đồng/gói khoá (`exports/<mã>/PHAN_BIEN_DE_CUONG_NOP_<YYYYMMDD>_<mã>.md`) phải ghi vân
+tay sha256 của ĐÚNG gói đã đọc. Chạy `python3 tools/tu_de_xuat_viec.py --van-tay-goi <mã>` (repo gốc) NGAY TRƯỚC khi
+đọc, rồi dán NGUYÊN đầu ra vào phần đầu bản bình duyệt: các dòng «sha256 <hex>  <tên tệp>» (mỗi dòng giữ tên tệp) và
+dòng «# manifest G10: package_sha256 … (manifest viết …)». Giác quan bình duyệt độc lập của `tu_de_xuat_viec.py` so
+CHỈ theo vân tay này: gói đổi một byte sau khi đọc ⇒ 🟠 «bình duyệt ĐÃ CŨ» (kèm băm đã đọc/hiện hành và gói đã đọc có
+phải gói G10 không); bản không ghi vân tay ⇒ 🟡 «không ràng buộc được». Ngày trong tên tệp chỉ để hiển thị, không bao
+giờ thay vân tay. Không tự tính băm bằng tay, không chép băm của vòng trước; gói đổi giữa lượt đọc ⇒ chạy lại lệnh và
+đọc lại phần đổi. Lời dạy này không đổi tiêu chí G8/G10 — chỉ là bằng chứng nội dung cho bước «bình duyệt độc lập
+trước mốc nộp/khoá» (bài học C1a: bản 04/12/2026 đã ghi đủ vân tay nhưng giác quan cũ so theo ngày nên ⚪ suốt
+03–16/12/2026).
+
 ## Ranh giới
 KHÔNG tự sửa bản thảo (→ `viet-ban-thao` sửa) · KHÔNG chạy cổng cứng trích dẫn (→ `kiem-chung-trich-dan`) · giữ vai phản biện độc lập — không "tự khen bài mình" · KHÔNG tự chạy `tools/approve_gate.py` thay người phản biện thật.
 
