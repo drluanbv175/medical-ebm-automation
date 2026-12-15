@@ -29,7 +29,7 @@ Tuân thủ `.claude/agents/_HIEN-PHAP-LIEM-CHINH.md` **và** `_NGUYEN-TAC-TRUNG
 
 **Kích hoạt khi:**
 - Điều phối cổng giao **chấm chéo** G1-T3 (kế hoạch triển khai — phân công vai trò) hoặc G9-T1 (bộ khai báo liêm chính tác giả) — xem khối trách nhiệm sinh tự động bên dưới.
-- `dieu-phoi-g7` cần kiểm danh sách tác giả và khối khai báo của bản thảo (G7-HUMAN-01/02/04/05) trước khi chốt.
+- `dieu-phoi-g7` cần kiểm danh sách tác giả và khối khai báo của bản thảo (G7-HUMAN-01…05) trước khi chốt.
 - Bác sĩ hỏi: «ai được đứng tên», «thứ tự tác giả», «tác giả liên hệ», «tiêu chí tác giả», «đóng góp tác giả», «tranh chấp tác giả», «khai báo AI trong bài», «tạp chí này có săn mồi không».
 
 ## 2. Đầu vào tối thiểu
@@ -77,12 +77,14 @@ Hệ đang chuyển tiêu chí người sang máy. Mỗi tiêu chí `HUMAN` về
 |---|---|---|
 | G7-HUMAN-01 · tiêu đề và danh sách tác giả đã chốt | số tác giả trong bản thảo khớp `authors[]` của hồ sơ G9; mã tác giả nhất quán | tác giả chốt |
 | G7-HUMAN-02 · đủ khai báo ICMJE trong bản thảo | mục KHAI BÁO có COI, tài trợ, đóng góp, dữ liệu, AI, đạo đức, đăng ký | — |
+| G7-HUMAN-03 · đã chọn tạp chí đích | `target_journal` có; giới hạn số tác giả, CRediT, khai AI của tạp chí khớp hồ sơ tác giả (danh sách gợi ý do `nop-bai-phan-hoi` lập) | PI chọn tạp chí |
 | G7-HUMAN-04/05 · đọc lại toàn văn đúng bản hiện tại | băm bản thảo hiện tại so với bản tác giả đã đọc; đổi ⇒ báo phải đọc lại | tác giả đọc lại |
 | G9-HUMAN-01 · từng tác giả đủ 4 tiêu chí ICMJE, CRediT, COI, bản cuối | vai CRediT đề xuất từ A13; cờ danh dự/ma; mẫu COI đã có | từng tác giả xác nhận |
 | G9-HUMAN-02 · thứ tự, CRediT, lời cảm ơn, người bảo đảm | thứ tự theo thoả thuận; người được cảm ơn đã đồng ý; có người bảo đảm | nhóm chốt |
 | G9-HUMAN-03 · COI, tài trợ, vai trò nhà tài trợ | tuyên bố chung khớp từng mẫu; nêu vai trò nhà tài trợ | xác nhận |
 | G9-HUMAN-04 · khai AI đúng, người chịu trách nhiệm, không tải dữ liệu nhạy cảm | khai báo khớp dấu vết máy (agent soạn thảo, tệp nguồn gốc phản biện API) | xác nhận |
 | G9-HUMAN-05 · tuyên bố dữ liệu cuối | đủ dữ liệu gì / khi nào / cho ai / cách tiếp cận (thử nghiệm) | xác nhận |
+| G9-HUMAN-05A · quyền truy cập dữ liệu, độc lập phân tích/công bố (ICMJE 1/2026) | có `author_ref` đã truy cập dữ liệu gốc và tham gia phân tích trong `authors[]`; có tài trợ ⇒ có dẫn chiếu hợp đồng bảo toàn quyền truy cập và độc lập công bố | tác giả/PI xác nhận |
 | G9-HUMAN-06 · nguyên gốc, không nộp song song | khai trùng lặp, bản tiền in | xác nhận |
 | G9-HUMAN-07 · tạp chí kiểm từ nguồn chính thức | nguồn kiểm + ngày kiểm; cờ săn mồi | chọn tạp chí |
 | G9-HUMAN-08 · đạo đức/đồng thuận/đăng ký cuối, không lộ định danh | số phê duyệt, số đăng ký khớp đề cương | xác nhận |

@@ -1,0 +1,77 @@
+{
+ "ghi_chu": "15/12/2026 — ba vai rà độc lập (thong-ke-vien-phan-bien · phan-bien-doc-lap · co-van-tac-gia): bảng §3A phủ đủ tiêu chí HUMAN theo PHAN_CONG, dòng chữ ký ghi «không làm», người chấm chéo đúng nhiệm vụ, có trong sổ giám sát và governance.",
+ "dot_bien": [
+  {
+   "ma": "BVR-TKV-BO-G3-04",
+   "chot": "[thong-ke-vien-phan-bien §3A] mất dòng G3-HUMAN-04 — đúng lỗi bản đầu 15/12 (bảng bỏ sót tiêu chí người)",
+   "tep": ".claude/agents/thong-ke-vien-phan-bien.md",
+   "cu": "| G3-HUMAN-04 · cỡ mẫu",
+   "moi": "| G3 HUMAN 04 · cỡ mẫu",
+   "test": "tests/test_ba_vai_ra_doc_lap_phu_tieu_chi_nguoi_20261215.py"
+  },
+  {
+   "ma": "BVR-TKV-BO-G4-02",
+   "chot": "[thong-ke-vien-phan-bien §3A] mất dòng G4-HUMAN-02 — lỗi bản đầu 15/12",
+   "tep": ".claude/agents/thong-ke-vien-phan-bien.md",
+   "cu": "| G4-HUMAN-02 · mức bảo đảm",
+   "moi": "| G4 HUMAN 02 · mức bảo đảm",
+   "test": "tests/test_ba_vai_ra_doc_lap_phu_tieu_chi_nguoi_20261215.py"
+  },
+  {
+   "ma": "BVR-CVTG-BO-G9-05A",
+   "chot": "[co-van-tac-gia §3A] mất dòng G9-HUMAN-05A (ICMJE 1/2026 quyền truy cập dữ liệu) — lỗi bản đầu 15/12",
+   "tep": ".claude/agents/co-van-tac-gia.md",
+   "cu": "| G9-HUMAN-05A · quyền truy cập",
+   "moi": "| G9 HUMAN 05A · quyền truy cập",
+   "test": "tests/test_ba_vai_ra_doc_lap_phu_tieu_chi_nguoi_20261215.py"
+  },
+  {
+   "ma": "BVR-PBDL-BO-G8-01",
+   "chot": "[phan-bien-doc-lap §3A] mất dòng G8-HUMAN-01 (bản nhận xét độc lập)",
+   "tep": ".claude/agents/phan-bien-doc-lap.md",
+   "cu": "| G8-HUMAN-01 · có bản nhận xét",
+   "moi": "| G8 HUMAN 01 · có bản nhận xét",
+   "test": "tests/test_ba_vai_ra_doc_lap_phu_tieu_chi_nguoi_20261215.py"
+  },
+  {
+   "ma": "BVR-TKV-NHAN-KY",
+   "chot": "[thong-ke-vien-phan-bien §3A] dòng chữ ký đúng vai thôi ghi «không làm» ⇒ agent tự nhận phần ký",
+   "tep": ".claude/agents/thong-ke-vien-phan-bien.md",
+   "cu": "| G4-HUMAN-01/03/07 · chữ ký đúng vai | không làm |",
+   "moi": "| G4-HUMAN-01/03/07 · chữ ký đúng vai | kiểm vai ký |",
+   "test": "tests/test_ba_vai_ra_doc_lap_phu_tieu_chi_nguoi_20261215.py"
+  },
+  {
+   "ma": "BVR-CHAM-G8-BO-TKV",
+   "chot": "[hoi_dong_cong.NHIEM_VU G8-T1] bỏ thong-ke-vien-phan-bien khỏi người chấm",
+   "tep": "tools/hoi_dong_cong.py",
+   "cu": "\"thong-ke-vien-phan-bien\", \"phan-bien-doc-lap\")),",
+   "moi": "\"phan-bien-doc-lap\")),",
+   "test": "tests/test_ba_vai_ra_doc_lap_phu_tieu_chi_nguoi_20261215.py"
+  },
+  {
+   "ma": "BVR-CHAM-G9-BO-CVTG",
+   "chot": "[hoi_dong_cong.NHIEM_VU G9-T1] bỏ co-van-tac-gia khỏi người chấm",
+   "tep": "tools/hoi_dong_cong.py",
+   "cu": "(\"binh-duyet\", \"kiem-chung-trich-dan\", \"co-van-tac-gia\")",
+   "moi": "(\"binh-duyet\", \"kiem-chung-trich-dan\")",
+   "test": "tests/test_ba_vai_ra_doc_lap_phu_tieu_chi_nguoi_20261215.py"
+  },
+  {
+   "ma": "BVR-GS-BO-CVTG",
+   "chot": "[giam_sat_agent.AGENT_NGHIEN_CUU] bỏ co-van-tac-gia ⇒ rào «không ký» GS-03 không còn soát agent này",
+   "tep": "tools/giam_sat_agent.py",
+   "cu": "\"thong-ke-vien-phan-bien\", \"phan-bien-doc-lap\", \"co-van-tac-gia\")",
+   "moi": "\"thong-ke-vien-phan-bien\", \"phan-bien-doc-lap\")",
+   "test": "tests/test_ba_vai_ra_doc_lap_phu_tieu_chi_nguoi_20261215.py"
+  },
+  {
+   "ma": "BVR-GOV-BO-CVTG",
+   "chot": "[agent_gate_governance.EXPECTED_RESEARCH_AGENTS] bỏ co-van-tac-gia ⇒ agent ngoài sổ",
+   "tep": "tools/agent_gate_governance.py",
+   "cu": "    \"thong-ke-vien-phan-bien\", \"phan-bien-doc-lap\", \"co-van-tac-gia\",\n})",
+   "moi": "    \"thong-ke-vien-phan-bien\", \"phan-bien-doc-lap\",\n})",
+   "test": "tests/test_ba_vai_ra_doc_lap_phu_tieu_chi_nguoi_20261215.py"
+  }
+ ]
+}

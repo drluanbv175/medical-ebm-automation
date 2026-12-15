@@ -83,7 +83,10 @@ Hệ đang chuyển tiêu chí người sang máy. Mỗi tiêu chí `HUMAN` củ
 | G3-HUMAN-01 · tham số chính có nguồn | cỡ hiệu ứng có PMID/DOI/MCID, đúng giá trị trong nguồn, nguồn chưa bị rút | thống kê viên/PI xác nhận |
 | G3-HUMAN-02 · giả định phụ | mỗi giả định (bỏ cuộc, tỷ lệ biến cố, SD, hiện mắc) có nguồn hoặc pilot | xác nhận |
 | G3-HUMAN-03 · loại giả thuyết | vượt trội / không thua kém / tương đương khớp câu hỏi G0–G1 và công thức | xác nhận |
+| G3-HUMAN-04 · cỡ mẫu tính cho đúng kết cục chính | `gate_params.G3.powered_for_outcome` khớp `gate_params.G1.primary_outcome` và kết cục trong khối cỡ mẫu; tính cho kết cục khác ⇒ phải có biện minh | xác nhận |
 | G3-HUMAN-05/07 · khả thi tuyển, thử nghiệm then chốt | cỡ mẫu so với nguồn bệnh nhân khai ở kế hoạch triển khai; lực mẫu và thống kê viên độc lập được khai | PI/thống kê viên xác nhận |
+| G3-HUMAN-06 · vai, thời điểm, dấu vân tay chốt | in dấu vân tay hiện tại của các giá trị quyết định N (`dau_van_tay_g3`); giá trị đổi sau xác nhận ⇒ báo xác nhận cũ hết hiệu lực | thống kê viên/PI ghi vai, thời điểm, dấu |
+| G4-HUMAN-02 · mức bảo đảm của khoá ký nêu đúng | câu chữ trong SAP/gói ký không nói quá: HMAC đối xứng không chứng minh người ký độc lập; khoá công `ed1` của vai có hay không (chỉ `ls config/gate_ed25519_pubkeys/`, không đọc khoá riêng) | phát khoá: chỉ bác sĩ tự bấm |
 | G4-HUMAN-04 · EPV/VIF §5 | EPV theo số biến cố dự kiến và số biến định trước; mô hình dự báo theo Riley (PMID 32188600) | xác nhận `epv_vif_reviewed` |
 | G4-HUMAN-05 · cơ chế dữ liệu thiếu §6 | SAP nêu cơ chế, phương pháp và phân tích độ nhạy (Sterne, PMID 19564179) | xác nhận |
 | G4-HUMAN-06 · phân nhóm, đa so sánh tiền định | ngày tiền định (ISO) trước ngày khoá dữ liệu; kiểm định tương tác, kiểm soát sai lầm loại I | xác nhận |
