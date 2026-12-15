@@ -1094,6 +1094,39 @@
     "vai": "he_thong",
     "ma": "khoa_he_thong"
    }
+  },
+  {
+   "ma": "TD-20261215-v1-40",
+   "phien_ban": 1,
+   "luc": "2026-12-15T22:12:45Z",
+   "ly_do": "Kiểm nhanh lỗi cơ học trước khi đẩy (bác sĩ 16/12/2026: CI 40–90 phút/PR đỏ vì lỗi cơ học bắt được cục bộ trong vài giây): tools/kiem_nhanh_truoc_day.py dựng worktree tạm cho ĐÚNG commit rồi chạy biên dịch · ruff · chốt newline · sổ đột biến · manifest · quản trị agent · kiểm soát thay đổi · 15 test hệ thật; .githooks/pre-push gọi nó (mã 1 chặn đẩy); .githooks/pre-commit tìm hook gốc qua git config ebm.cayChinh khi worktree nằm ngoài cây OneDrive (trước đó chặn MỌI commit ⇒ nguyên nhân core.hooksPath bị đặt /dev/null). Fail-closed; 21 test, 15/15 đột biến KN-*.",
+   "tep": [
+    ".githooks/pre-commit",
+    ".githooks/pre-push",
+    "tools/kiem_nhanh_truoc_day.py",
+    "tests/test_kiem_nhanh_truoc_day_20261216.py",
+    "config/dot_bien/kiem-nhanh-truoc-day-20261216.json",
+    "config/phan_cong_cong_cu.json"
+   ],
+   "can_cu": [
+    {
+     "loai": "pr",
+     "gia_tri": "drluanbv175/medical-ebm-automation#676"
+    },
+    {
+     "loai": "tieu_chi",
+     "gia_tri": "tests/test_kiem_nhanh_truoc_day_20261216.py"
+    },
+    {
+     "loai": "lenh",
+     "gia_tri": "python tools/kiem_dot_bien_dinh_ky.py --chi KN-* --tai-cho"
+    }
+   ],
+   "capa": null,
+   "tac_nhan": {
+    "vai": "he_thong",
+    "ma": "khoa_he_thong"
+   }
   }
  ]
 }
