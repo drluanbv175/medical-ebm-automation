@@ -191,7 +191,7 @@ def ket_qua_lenh(ma: Optional[int], out: str, ma_xanh: Sequence[int] = (0,)) -> 
     loi = dong_dau_loi(out)
     if loi:
         return KetQua(DO, [f"công cụ in dấu lỗi mà mã thoát {ma} (fail-closed):", *loi])
-    return KetQua(XANH, [])
+    return KetQua(XANH, duoi(out, 1))
 
 
 def tep_py_doi(bc: BoiCanh) -> Optional[List[str]]:
@@ -439,10 +439,16 @@ def _buoc_lenh(tep: str, *doi_so: str, goi_y: str = "") -> Callable[[BoiCanh], K
 
 
 def tim_repo_y_khoa(repo_goc: Path) -> Optional[Path]:
-    """Repo y khoa lồng trong repo gốc (máy Mac/Windows) hoặc anh em (phiên Cloud)."""
-    for p in (repo_goc / "medical-ebm-automation", repo_goc.parent / "medical-ebm-automation"):
-        if (p / "runtime" / "agent_registry.py").is_file():
-            return p
+    """Repo y khoa lồng trong repo gốc (máy Mac/Windows) hoặc anh em (phiên Cloud); worktree ngoài cây ⇒ đi qua cây
+    chính của repo gốc (`git config ebm.cayChinh`, B1 — .git ngoài cây)."""
+    goc = [repo_goc]
+    r = git(repo_goc, "config", "--get", "ebm.cayChinh")
+    if r.returncode == 0 and r.stdout.strip():
+        goc.append(Path(r.stdout.strip()))
+    for g in goc:
+        for p in (g / "medical-ebm-automation", g.parent / "medical-ebm-automation"):
+            if (p / "runtime" / "agent_registry.py").is_file():
+                return p
     return None
 
 

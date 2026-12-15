@@ -1,0 +1,125 @@
+{
+ "ghi_chu": "16/12/2026 — kiểm nhanh lỗi cơ học trước khi đẩy (tools/kiem_nhanh_truoc_day.py + .githooks/pre-push + đường tìm hook gốc qua ebm.cayChinh của .githooks/pre-commit): fail-closed, kiểm đúng commit, mã thoát chặn đẩy.",
+ "dot_bien": [
+  {
+   "ma": "KN-IN-LOI-MA-0",
+   "chot": "[kiem_nhanh] công cụ con in dấu lỗi mà mã thoát 0 vẫn xanh (lớp lỗi «kiểm sổ in lỗi mà mã thoát 0»)",
+   "tep": "tools/kiem_nhanh_truoc_day.py",
+   "cu": "    loi = dong_dau_loi(out)\n    if loi:\n",
+   "moi": "    loi = dong_dau_loi(out)\n    if False and loi:\n",
+   "test": "tests/test_kiem_nhanh_truoc_day_20261216.py"
+  },
+  {
+   "ma": "KN-CHET-LA-XANH",
+   "chot": "[kiem_nhanh] công cụ con chết/hết giờ thành xanh",
+   "tep": "tools/kiem_nhanh_truoc_day.py",
+   "cu": "    if ma is None:\n        return KetQua(DO, [f\"công cụ không chạy trọn",
+   "moi": "    if ma is None:\n        return KetQua(XANH, [f\"công cụ không chạy trọn",
+   "test": "tests/test_kiem_nhanh_truoc_day_20261216.py"
+  },
+  {
+   "ma": "KN-DAU-SO-LECH",
+   "chot": "[kiem_nhanh] dòng «SỔ LỆCH» không còn là dấu lỗi",
+   "tep": "tools/kiem_nhanh_truoc_day.py",
+   "cu": "(?:🔴|✗ |SỔ LỆCH|Traceback",
+   "moi": "(?:🔴|✗ |Traceback",
+   "test": "tests/test_kiem_nhanh_truoc_day_20261216.py"
+  },
+  {
+   "ma": "KN-DO-THUA-CHUA-DO",
+   "chot": "[kiem_nhanh] bước đỏ chỉ trả mã 2 (không chặn đẩy)",
+   "tep": "tools/kiem_nhanh_truoc_day.py",
+   "cu": "    if DO in tt:\n        return 1",
+   "moi": "    if DO in tt:\n        return 2",
+   "test": "tests/test_kiem_nhanh_truoc_day_20261216.py"
+  },
+  {
+   "ma": "KN-XOA-REF-KIEM",
+   "chot": "[kiem_nhanh] pre-push kiểm cả ref xoá (sha toàn 0)",
+   "tep": "tools/kiem_nhanh_truoc_day.py",
+   "cu": "if set(sha_dia) == {\"0\"} or ref_dia.startswith(\"refs/tags/\"):",
+   "moi": "if ref_dia.startswith(\"refs/tags/\"):",
+   "test": "tests/test_kiem_nhanh_truoc_day_20261216.py"
+  },
+  {
+   "ma": "KN-BUOC-HONG-XANH",
+   "chot": "[kiem_nhanh] bước hỏng (ngoại lệ) thành xanh",
+   "tep": "tools/kiem_nhanh_truoc_day.py",
+   "cu": "kq = KetQua(DO, [f\"bước hỏng:",
+   "moi": "kq = KetQua(XANH, [f\"bước hỏng:",
+   "test": "tests/test_kiem_nhanh_truoc_day_20261216.py"
+  },
+  {
+   "ma": "KN-KIEM-CAY-LAM-VIEC",
+   "chot": "[kiem_nhanh] kiểm cây làm việc thay cho đúng commit (thay đổi chưa commit lẫn vào)",
+   "tep": "tools/kiem_nhanh_truoc_day.py",
+   "cu": "    cay = repo if tai_cho else dung_cay_tam(repo, sha_day_du)",
+   "moi": "    cay = repo",
+   "test": "tests/test_kiem_nhanh_truoc_day_20261216.py"
+  },
+  {
+   "ma": "KN-SO-LECH-BO-QUA",
+   "chot": "[kiem_nhanh] sổ đột biến lệch «cu» vẫn xanh",
+   "tep": "tools/kiem_nhanh_truoc_day.py",
+   "cu": "    if du.get(\"loi\"):\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_kiem_nhanh_truoc_day_20261216.py"
+  },
+  {
+   "ma": "KN-NEWLINE-MA-2-XANH",
+   "chot": "[kiem_nhanh] chốt newline mã 2 (vi phạm) thành xanh",
+   "tep": "tools/kiem_nhanh_truoc_day.py",
+   "cu": "    ma, out = chay_lenh([bc.python, str(cong_cu)], cwd=bc.goc)\n    kq = ket_qua_lenh(ma, out)",
+   "moi": "    ma, out = chay_lenh([bc.python, str(cong_cu)], cwd=bc.goc)\n    kq = ket_qua_lenh(ma, out, (0, 2))",
+   "test": "tests/test_kiem_nhanh_truoc_day_20261216.py"
+  },
+  {
+   "ma": "KN-CU-PHAP-BO-QUA",
+   "chot": "[kiem_nhanh] lỗi cú pháp tệp đổi vẫn xanh",
+   "tep": "tools/kiem_nhanh_truoc_day.py",
+   "cu": "    if loi:\n        return KetQua(DO, loi, \"sửa lỗi cú pháp",
+   "moi": "    if False:\n        return KetQua(DO, loi, \"sửa lỗi cú pháp",
+   "test": "tests/test_kiem_nhanh_truoc_day_20261216.py"
+  },
+  {
+   "ma": "KN-DU-LIEU-ANY",
+   "chot": "[kiem_nhanh] một tệp dữ liệu làm bỏ qua cả lượt có mã",
+   "tep": "tools/kiem_nhanh_truoc_day.py",
+   "cu": "    return all(p.startswith(tien_to) for _, p in doi)",
+   "moi": "    return any(p.startswith(tien_to) for _, p in doi)",
+   "test": "tests/test_kiem_nhanh_truoc_day_20261216.py"
+  },
+  {
+   "ma": "KN-TD-NGOAI-KIEM-SOAT",
+   "chot": "[kiem_nhanh] NGOAI_KIEM_SOAT được chấp nhận như có kiểm soát",
+   "tep": "tools/kiem_nhanh_truoc_day.py",
+   "cu": "TD_CHAP_NHAN = (\"CHUA_KHOA\", \"SACH\", \"CO_KIEM_SOAT\")",
+   "moi": "TD_CHAP_NHAN = (\"CHUA_KHOA\", \"SACH\", \"CO_KIEM_SOAT\", \"NGOAI_KIEM_SOAT\")",
+   "test": "tests/test_kiem_nhanh_truoc_day_20261216.py"
+  },
+  {
+   "ma": "KN-VANG-LA-XANH",
+   "chot": "[kiem_nhanh] node test hệ thật vắng thành xanh",
+   "tep": "tools/kiem_nhanh_truoc_day.py",
+   "cu": "        return KetQua(CHUA_DO, [\"commit này không có node test hệ thật nào",
+   "moi": "        return KetQua(XANH, [\"commit này không có node test hệ thật nào",
+   "test": "tests/test_kiem_nhanh_truoc_day_20261216.py"
+  },
+  {
+   "ma": "KN-HOOK-KHONG-CHAN",
+   "chot": "[pre-push] mã 1 (có lỗi) không chặn đẩy",
+   "tep": ".githooks/pre-push",
+   "cu": "if [ \"$MA\" -eq 1 ]; then",
+   "moi": "if [ \"$MA\" -eq 9 ]; then",
+   "test": "tests/test_kiem_nhanh_truoc_day_20261216.py"
+  },
+  {
+   "ma": "KN-PRE-COMMIT-CAY-CHINH",
+   "chot": "[pre-commit y khoa] bỏ đường tìm hook gốc qua ebm.cayChinh (worktree ngoài cây lại bị chặn mọi commit)",
+   "tep": ".githooks/pre-commit",
+   "cu": "  if [ -n \"$CAY_CHINH\" ] && [ -x \"$CAY_CHINH/../.githooks/pre-commit\" ]; then",
+   "moi": "  if false; then",
+   "test": "tests/test_kiem_nhanh_truoc_day_20261216.py"
+  }
+ ]
+}

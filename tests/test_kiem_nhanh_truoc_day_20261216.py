@@ -134,6 +134,15 @@ def test_nut_he_that_vang_la_chua_do(tmp_path):
     assert kq.trang_thai == KN.CHUA_DO
 
 
+def test_newline_ma_2_la_do_ke_ca_khi_khong_in_dau_loi(tmp_path):
+    """Mã 2 của chốt newline LÀ vi phạm — không phụ thuộc định dạng dòng in (đổi 🔴 sang chữ khác vẫn phải đỏ)."""
+    _ghi(tmp_path / "tools" / "kiem_newline_vung_ky.py",
+         "import sys\nprint('vi pham: a.py:3 thieu newline')\nsys.exit(2)\n")
+    bc = KN.BoiCanh(goc=tmp_path, ho_so="y_khoa", sha="x", nen="y", doi=[("M", "tools/a.py")])
+    kq = KN.b_newline(bc)
+    assert kq.trang_thai == KN.DO and "vi pham" in " ".join(kq.chi_tiet)
+
+
 def test_moi_nut_he_that_co_that_o_repo():
     """Đổi tên/xoá một test hệ thật mà không sửa danh sách ⇒ bước he_that lặng lẽ thành ⚪ — chặn ở đây."""
     vang = [n for n in KN.NUT_HE_THAT_Y_KHOA if not KN.nut_co_that(ROOT, n)]
