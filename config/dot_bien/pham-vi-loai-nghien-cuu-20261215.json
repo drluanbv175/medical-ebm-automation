@@ -1,0 +1,93 @@
+{
+ "ghi_chu": "Mảnh đột biến 15/12/2026 — sổ phạm vi loại nghiên cứu × chuỗi G0–G10 (tools/pham_vi_nghien_cuu.py). Mỗi đột biến phải làm test đỏ đúng chỗ.",
+ "dot_bien": [
+  {
+   "ma": "PHAM-VI-PV-01",
+   "chot": "[phạm vi loại nghiên cứu] mã chuỗi sai vẫn được nhận",
+   "tep": "tools/pham_vi_nghien_cuu.py",
+   "cu": "        if ma not in n[\"ma_chuoi\"]:",
+   "moi": "        if False:",
+   "test": "tests/test_pham_vi_loai_nghien_cuu_20261215.py"
+  },
+  {
+   "ma": "PHAM-VI-PV-02",
+   "chot": "[phạm vi loại nghiên cứu] biến thể không tồn tại vẫn được nhận",
+   "tep": "tools/pham_vi_nghien_cuu.py",
+   "cu": "        bt = n[\"bien_the\"].get(ma)",
+   "moi": "        bt = n[\"bien_the\"].get(ma) or {\"ma_chuoi\": [\"rct\"], \"chuan_bao_cao\": [(\"X\", \"\", \"1\")]}",
+   "test": "tests/test_pham_vi_loai_nghien_cuu_20261215.py"
+  },
+  {
+   "ma": "PHAM-VI-PV-03",
+   "chot": "[phạm vi loại nghiên cứu] kịch bản thiếu ở ma trận CI không bị nêu",
+   "tep": "tools/pham_vi_nghien_cuu.py",
+   "cu": "        if k not in n[\"kb_ci\"]:",
+   "moi": "        if False:",
+   "test": "tests/test_pham_vi_loai_nghien_cuu_20261215.py"
+  },
+  {
+   "ma": "PHAM-VI-PV-04",
+   "chot": "[phạm vi loại nghiên cứu] chuẩn không có trong sổ quy chuẩn vẫn được nhận",
+   "tep": "tools/pham_vi_nghien_cuu.py",
+   "cu": "        if c not in n[\"quy_chuan\"]:",
+   "moi": "        if False:",
+   "test": "tests/test_pham_vi_loai_nghien_cuu_20261215.py"
+  },
+  {
+   "ma": "PHAM-VI-PV-05",
+   "chot": "[phạm vi loại nghiên cứu] chuẩn mới chưa nối cổng bị bỏ qua",
+   "tep": "tools/pham_vi_nghien_cuu.py",
+   "cu": "    for c in muc.get(\"chuan_moi\") or []:\n        chuan.append",
+   "moi": "    for c in []:\n        chuan.append",
+   "test": "tests/test_pham_vi_loai_nghien_cuu_20261215.py"
+  },
+  {
+   "ma": "PHAM-VI-PV-06",
+   "chot": "[phạm vi loại nghiên cứu] chuẩn vòng đời lệch cổng vẫn CO",
+   "tep": "tools/pham_vi_nghien_cuu.py",
+   "cu": "    thieu = [g for g in cong if g not in (x.get(\"ap_dung_cong\") or [])]",
+   "moi": "    thieu = []",
+   "test": "tests/test_pham_vi_loai_nghien_cuu_20261215.py"
+  },
+  {
+   "ma": "PHAM-VI-PV-07",
+   "chot": "[phạm vi loại nghiên cứu] sổ tự khai trạng thái không bị bắt",
+   "tep": "tools/pham_vi_nghien_cuu.py",
+   "cu": "        if \"trang_thai\" in m:",
+   "moi": "        if False:",
+   "test": "tests/test_pham_vi_loai_nghien_cuu_20261215.py"
+  },
+  {
+   "ma": "PHAM-VI-PV-08",
+   "chot": "[phạm vi loại nghiên cứu] tìm giữa dòng ⇒ kịch bản bị chú thích bỏ vẫn được đếm",
+   "tep": "tools/pham_vi_nghien_cuu.py",
+   "cu": "        m = re.match(r\"-\\s*\\{\\s*kb:\\s*([A-Za-z0-9_]+)\\s*,\", s)",
+   "moi": "        m = re.search(r\"-\\s*\\{\\s*kb:\\s*([A-Za-z0-9_]+)\\s*,\", s)",
+   "test": "tests/test_pham_vi_loai_nghien_cuu_20261215.py"
+  },
+  {
+   "ma": "PHAM-VI-PV-09",
+   "chot": "[phạm vi loại nghiên cứu] bảng chấm bỏ kịch bản chân thực",
+   "tep": "tools/pham_vi_nghien_cuu.py",
+   "cu": "        kb_cong_cu = set(K.KICH_BAN) | set(getattr(K, \"CHAN_THUC\", {}))",
+   "moi": "        kb_cong_cu = set(K.KICH_BAN)",
+   "test": "tests/test_pham_vi_loai_nghien_cuu_20261215.py"
+  },
+  {
+   "ma": "PHAM-VI-PV-10",
+   "chot": "[phạm vi loại nghiên cứu] mọi loại luôn TRON_VONG",
+   "tep": "tools/pham_vi_nghien_cuu.py",
+   "cu": "    tt = TRON_VONG if not ly_do else CHUA_PHU",
+   "moi": "    tt = TRON_VONG",
+   "test": "tests/test_pham_vi_loai_nghien_cuu_20261215.py"
+  },
+  {
+   "ma": "PHAM-VI-PV-11",
+   "chot": "[phạm vi loại nghiên cứu] mã thoát 0 dù còn loại chưa phủ",
+   "tep": "tools/pham_vi_nghien_cuu.py",
+   "cu": "    elif loi_so or so_tron < len(loai) or so_co < len(vd):",
+   "moi": "    elif loi_so:",
+   "test": "tests/test_pham_vi_loai_nghien_cuu_20261215.py"
+  }
+ ]
+}
