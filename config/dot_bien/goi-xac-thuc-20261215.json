@@ -14,7 +14,7 @@
    "chot": "[goi_xac_thuc] hội đồng cổng treo vẫn trình người",
    "tep": "tools/goi_xac_thuc.py",
    "cu": " and not tn.get(\"hoi_dong_treo\")",
-   "moi": "",
+   "moi": " and True",
    "test": "tests/test_goi_xac_thuc_tieu_chi_nguoi_20261215.py"
   },
   {
