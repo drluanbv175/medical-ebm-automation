@@ -1,0 +1,781 @@
+{
+ "schema": "gia_lap/khong_loc_day_du/v1",
+ "truy_van": "(\"text messaging\"[tiab] OR \"text message\"[tiab] OR SMS[tiab] OR \"short message\"[tiab] OR \"Text Messaging\"[MeSH]) AND (hypertension[MeSH] OR hypertension[tiab] OR hypertensive[tiab]) AND (pilot[tiab] OR feasibility[tiab] OR \"Pilot Projects\"[MeSH] OR \"Feasibility Studies\"[MeSH])",
+ "so_hit_that": 77,
+ "so_bai_lay_ve": 77,
+ "ngay_tai": "2026-12-15",
+ "cach": "PubMed E-utilities esearch (sort=date) + esummary, không lọc thiết kế",
+ "ban_ghi": [
+  {
+   "pmid": "42814674",
+   "title": "Erratum.",
+   "year": "2026",
+   "journal": "Kidney & blood pressure research",
+   "pubtypes": [
+    "Published Erratum"
+   ]
+  },
+  {
+   "pmid": "42773923",
+   "title": "Development and Preliminary Feasibility Testing of PACERS, a Physical Activity-Centered Intervention for Rural Older Adults With Hypertension.",
+   "year": "2026",
+   "journal": "Journal of the American Geriatrics Society",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "42599943",
+   "title": "Mobile health interventions for African adults with hypertension: Evidence from a systematic review of implementation research outcomes.",
+   "year": "2026",
+   "journal": "PLOS digital health",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "42594238",
+   "title": "",
+   "year": "2026",
+   "journal": "",
+   "pubtypes": [
+    "Review"
+   ]
+  },
+  {
+   "pmid": "42455783",
+   "title": "Non-communicable disease care in peri-urban Nepal: Potential for community-based interventions.",
+   "year": "2026",
+   "journal": "PLOS global public health",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "42366411",
+   "title": "A prospective longitudinal interventional cohort study on maternal nutrition and pregnancy outcomes in urban Cameroon (CAMELIA): study protocol.",
+   "year": "2026",
+   "journal": "BMC pregnancy and childbirth",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "41407287",
+   "title": "Piloting a Novel eHealth Technology for the Control and Management of Elevated Blood Pressure in Rwanda (HeartCare@Home Project): Protocol for a 2-Phase Crossover Study.",
+   "year": "2025",
+   "journal": "JMIR research protocols",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "41188444",
+   "title": "Impact of behavioral economics to improve antihypertensive therapy adherence, a pilot randomized controlled trial in Los Angeles.",
+   "year": "2025",
+   "journal": "Scientific reports",
+   "pubtypes": [
+    "Journal Article",
+    "Randomized Controlled Trial"
+   ]
+  },
+  {
+   "pmid": "40929717",
+   "title": "eHealth and Hypertensive Disorders of Pregnancy: Systematic Review.",
+   "year": "2025",
+   "journal": "Journal of medical Internet research",
+   "pubtypes": [
+    "Journal Article",
+    "Systematic Review"
+   ]
+  },
+  {
+   "pmid": "40463987",
+   "title": "Facilitators and barriers of a subscriber identity module enabled, remote blood pressure monitoring system for residents of a low-income housing: A feasibility study.",
+   "year": "2025",
+   "journal": "Digital health",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "40308998",
+   "title": "Patient engagement pilot for uncontrolled hypertension: implications for quality, safety, and population health.",
+   "year": "2025",
+   "journal": "Frontiers in health services",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "40244981",
+   "title": "Text message reminders for visit adherence among non-communicable disease patients in Haiti: A pilot study.",
+   "year": "2025",
+   "journal": "PLOS global public health",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "39633105",
+   "title": "Automated Text Message-Based Program to Improve Uncontrolled Blood Pressure in Primary Care Patients: A Randomized Clinical Trial.",
+   "year": "2025",
+   "journal": "Journal of general internal medicine",
+   "pubtypes": [
+    "Journal Article",
+    "Multicenter Study",
+    "Pragmatic Clinical Trial",
+    "Randomized Controlled Trial",
+    "Research Support, N.I.H., Extramural"
+   ]
+  },
+  {
+   "pmid": "39033994",
+   "title": "Rationale, Design and Baseline Characteristics of a Randomized Controlled Trial of a Cardiovascular Quality Improvement Strategy in India: The C-QIP Trial.",
+   "year": "2024",
+   "journal": "American heart journal",
+   "pubtypes": [
+    "Clinical Trial Protocol",
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't",
+    "Research Support, N.I.H., Extramural"
+   ]
+  },
+  {
+   "pmid": "38954482",
+   "title": "Supporting Self-Management of Healthy Behaviors in Chronic Kidney Disease and Hypertension: The Supporting Self-Management of Healthy Behaviors Pilot Randomized Trial.",
+   "year": "2024",
+   "journal": "Clinical journal of the American Society of Nephrology : CJASN",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "38878995",
+   "title": "Shop-to-Stop Hypertension: A multicenter cluster-randomized controlled trial protocol to improve screening and text message follow-up of adults with high blood pressure at health kiosks in hardware retail stores.",
+   "year": "2024",
+   "journal": "Contemporary clinical trials",
+   "pubtypes": [
+    "Clinical Trial Protocol",
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "38848120",
+   "title": "mHealth Intervention for Elevated Blood Pressure Among College Students: Single-Arm Intervention Study.",
+   "year": "2024",
+   "journal": "JMIR formative research",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "38805251",
+   "title": "Exploring the Acceptability and Feasibility of Remote Blood Pressure Measurements and Cognition Assessments Among Participants Recruited From a Safety-Net Emergency Department (Reach Out Cognition): Nonrandomized Mobile Health Trial.",
+   "year": "2024",
+   "journal": "JMIR formative research",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "38349714",
+   "title": "Feasibility of Using Text Messaging to Identify and Assist Patients With Hypertension With Health-Related Social Needs: Cross-Sectional Study.",
+   "year": "2024",
+   "journal": "JMIR cardio",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "38171212",
+   "title": "An adaptive text message intervention to promote psychological well-being and reduce cardiac risk: The Text4Health controlled clinical pilot trial.",
+   "year": "2024",
+   "journal": "Journal of psychosomatic research",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, N.I.H., Extramural"
+   ]
+  },
+  {
+   "pmid": "37712088",
+   "title": "TEXT MY BP MEDS NOLA: A pilot study of text-messaging and social support to increase hypertension medication adherence.",
+   "year": "2023",
+   "journal": "American heart journal plus : cardiology research and practice",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "37486745",
+   "title": "Digitally Based Blood Pressure Self-Monitoring Program That Promotes Hypertension Self-Management and Health Education Among Patients With Low-Income: Usability Study.",
+   "year": "2023",
+   "journal": "JMIR human factors",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "37295501",
+   "title": "Educational Program with Text Messaging for Community-Dwelling Patients with Hypertension: A Pilot Randomized Controlled Trial.",
+   "year": "2023",
+   "journal": "Asian nursing research",
+   "pubtypes": [
+    "Randomized Controlled Trial",
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "37192282",
+   "title": "Reach Out Emergency Department: A Randomized Factorial Trial to Determine the Optimal Mobile Health Components to Reduce Blood Pressure.",
+   "year": "2023",
+   "journal": "Circulation. Cardiovascular quality and outcomes",
+   "pubtypes": [
+    "Randomized Controlled Trial",
+    "Journal Article",
+    "Research Support, N.I.H., Extramural"
+   ]
+  },
+  {
+   "pmid": "38887438",
+   "title": "Use of Short Message Service (SMS) in a Chronic Kidney Disease Screening Programme: A Feasibility Study.",
+   "year": "2023",
+   "journal": "Nigerian medical journal : journal of the Nigeria Medical Association",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "36828607",
+   "title": "Effectiveness, reach, uptake, and feasibility of digital health interventions for adults with hypertension: a systematic review and meta-analysis of randomised controlled trials.",
+   "year": "2023",
+   "journal": "The Lancet. Digital health",
+   "pubtypes": [
+    "Meta-Analysis",
+    "Systematic Review",
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "36741506",
+   "title": "Effective engagement of a stakeholder advisory board in severe mental illness (SMI) research: A case study of a clinical trial to improve adherence among people with SMI and hypertension.",
+   "year": "2022",
+   "journal": "International journal of healthcare",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "36640862",
+   "title": "Feasibility and outcomes from using a commitment device and text message reminders to increase adherence to time-restricted eating: A randomized trial.",
+   "year": "2023",
+   "journal": "American heart journal",
+   "pubtypes": [
+    "Randomized Controlled Trial",
+    "Journal Article",
+    "Research Support, N.I.H., Extramural",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "36592765",
+   "title": "Exercise and motivational text messaging to support physical activity behaviour change in a population with obstructive sleep apnoea: a feasibility study.",
+   "year": "2022",
+   "journal": "Journal of primary health care",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "36563025",
+   "title": "Feasibility, Usability and Acceptability of a mHealth Intervention to Reduce Cardiovascular Risk in Rural Hispanic Adults: Descriptive Study.",
+   "year": "2022",
+   "journal": "JMIR formative research",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "36429423",
+   "title": "Development and Evaluation of a Digital Health Intervention to Prevent Type 2 Diabetes in Primary Care: The PREDIABETEXT Study Protocol for a Randomised Clinical Trial.",
+   "year": "2022",
+   "journal": "International journal of environmental research and public health",
+   "pubtypes": [
+    "Clinical Trial Protocol",
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "35768875",
+   "title": "Using mHealth to improve adherence and reduce blood pressure in individuals with hypertension and bipolar disorder (iTAB-CV): study protocol for a 2-stage randomized clinical trial.",
+   "year": "2022",
+   "journal": "Trials",
+   "pubtypes": [
+    "Clinical Trial Protocol",
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "35767327",
+   "title": "Identifying Medication-Related Intents From a Bidirectional Text Messaging Platform for Hypertension Management Using an Unsupervised Learning Approach: Retrospective Observational Pilot Study.",
+   "year": "2022",
+   "journal": "Journal of medical Internet research",
+   "pubtypes": [
+    "Journal Article",
+    "Observational Study",
+    "Research Support, U.S. Gov't, Non-P.H.S.",
+    "Research Support, N.I.H., Extramural"
+   ]
+  },
+  {
+   "pmid": "35763465",
+   "title": "Hypertension Diagnosis and Management in Africa Using Mobile Phones: A Scoping Review.",
+   "year": "2024",
+   "journal": "IEEE reviews in biomedical engineering",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't",
+    "Scoping Review"
+   ]
+  },
+  {
+   "pmid": "35342691",
+   "title": "Effectiveness and Acceptability of a Mobile Phone Text Messaging Intervention to Improve Blood Pressure Control (TEXT4BP) among Patients with Hypertension in Nepal: A Feasibility Randomised Controlled Trial.",
+   "year": "2022",
+   "journal": "Global heart",
+   "pubtypes": [
+    "Journal Article",
+    "Randomized Controlled Trial",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "35195015",
+   "title": "Feasibility and Short-Term Effects of a Multi-Component Emergency Department Blood Pressure Intervention: A Pilot Randomized Trial.",
+   "year": "2022",
+   "journal": "Journal of the American Heart Association",
+   "pubtypes": [
+    "Journal Article",
+    "Randomized Controlled Trial",
+    "Research Support, N.I.H., Extramural",
+    "Research Support, U.S. Gov't, Non-P.H.S."
+   ]
+  },
+  {
+   "pmid": "34950501",
+   "title": "Engaging primary care providers in a mobile health strategy to support lifestyle change and blood pressure management.",
+   "year": "2021",
+   "journal": "Digital health",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "34819115",
+   "title": "Supplement study update for Reach Out: a multi-arm randomized trial of behavioral interventions for hypertension initiated in the emergency department: Reach Out Cognition.",
+   "year": "2021",
+   "journal": "Trials",
+   "pubtypes": [
+    "Letter",
+    "Randomized Controlled Trial"
+   ]
+  },
+  {
+   "pmid": "34809710",
+   "title": "Examining medication adherence and preferences for a lifestyle intervention among Black and Latinx adults with hypertension: a feasibility study.",
+   "year": "2021",
+   "journal": "Pilot and feasibility studies",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "34805386",
+   "title": "A pilot evaluation of Swasthya Pahal program using SMAART informatics framework to support NCD self-management.",
+   "year": "2021",
+   "journal": "mHealth",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "34690012",
+   "title": "User preferences for and engagement with text messages to support antihypertensive medication adherence: Findings from a pilot study evaluating an emergency department-based behavioral intervention.",
+   "year": "2022",
+   "journal": "Patient education and counseling",
+   "pubtypes": [
+    "Journal Article",
+    "Randomized Controlled Trial",
+    "Research Support, U.S. Gov't, Non-P.H.S.",
+    "Research Support, N.I.H., Extramural",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "34382648",
+   "title": "The Retail Outlet Health Kiosk Hypertension Trial (ROKHYT): Pilot Results.",
+   "year": "2022",
+   "journal": "American journal of hypertension",
+   "pubtypes": [
+    "Journal Article",
+    "Randomized Controlled Trial",
+    "Research Support, N.I.H., Extramural"
+   ]
+  },
+  {
+   "pmid": "34329800",
+   "title": "Implementation of a text-based postpartum blood pressure monitoring program at 3 different academic sites.",
+   "year": "2021",
+   "journal": "American journal of obstetrics & gynecology MFM",
+   "pubtypes": [
+    "Journal Article",
+    "Observational Study",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "34239050",
+   "title": "Randomized feasibility trial of a digital intervention for hypertension self-management.",
+   "year": "2022",
+   "journal": "Journal of human hypertension",
+   "pubtypes": [
+    "Journal Article",
+    "Randomized Controlled Trial",
+    "Pragmatic Clinical Trial"
+   ]
+  },
+  {
+   "pmid": "33993727",
+   "title": "Text Message Medication Adherence Reminders Automated and Delivered at Scale Across Two Institutions: Testing the Nudge System: Pilot Study.",
+   "year": "2021",
+   "journal": "Circulation. Cardiovascular quality and outcomes",
+   "pubtypes": [
+    "Journal Article",
+    "Randomized Controlled Trial",
+    "Research Support, N.I.H., Extramural"
+   ]
+  },
+  {
+   "pmid": "33988513",
+   "title": "Text Messaging and Home Blood Pressure Monitoring for Patients with Uncontrolled Hypertension: Proposal for a Feasibility Pilot Randomized Controlled Trial.",
+   "year": "2021",
+   "journal": "JMIR research protocols",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "33878341",
+   "title": "A Mobile Health Intervention to Increase Physical Activity in Pulmonary Arterial Hypertension.",
+   "year": "2021",
+   "journal": "Chest",
+   "pubtypes": [
+    "Journal Article",
+    "Randomized Controlled Trial"
+   ]
+  },
+  {
+   "pmid": "33284116",
+   "title": "Feasibility of a Digital Health Intervention to Improve Diet Quality Among Women With High Blood Pressure: Randomized Controlled Feasibility Trial.",
+   "year": "2020",
+   "journal": "JMIR mHealth and uHealth",
+   "pubtypes": [
+    "Journal Article",
+    "Randomized Controlled Trial",
+    "Research Support, N.I.H., Extramural"
+   ]
+  },
+  {
+   "pmid": "32974043",
+   "title": "Assessing the acceptability of a text messaging service and smartphone app to support patient adherence to medications prescribed for high blood pressure: a pilot study.",
+   "year": "2020",
+   "journal": "Pilot and feasibility studies",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "32873686",
+   "title": "Theory-based mobile phone text messaging intervention for blood pressure control (TEXT4BP) among hypertensive patients in Nepal: study protocol for a feasibility randomised controlled trial.",
+   "year": "2020",
+   "journal": "BMJ open",
+   "pubtypes": [
+    "Clinical Trial Protocol",
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "32795983",
+   "title": "Text Messaging Adherence Intervention for Adolescents and Young Adults with Chronic Kidney Disease: Pilot Randomized Controlled Trial and Stakeholder Interviews.",
+   "year": "2020",
+   "journal": "Journal of medical Internet research",
+   "pubtypes": [
+    "Journal Article",
+    "Randomized Controlled Trial",
+    "Research Support, N.I.H., Extramural",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "32686972",
+   "title": "Text message-based lifestyle intervention in primary care patients with hypertension: a randomized controlled pilot trial.",
+   "year": "2020",
+   "journal": "Scandinavian journal of primary health care",
+   "pubtypes": [
+    "Journal Article",
+    "Randomized Controlled Trial"
+   ]
+  },
+  {
+   "pmid": "32432556",
+   "title": "Efficacy of Text Messaging and Personal Consultation by Pharmacy Students Among Adults With Hypertension: Randomized Controlled Trial.",
+   "year": "2020",
+   "journal": "Journal of medical Internet research",
+   "pubtypes": [
+    "Journal Article",
+    "Randomized Controlled Trial",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "32427113",
+   "title": "A Highly Tailored Text and Voice Messaging Intervention to Improve Medication Adherence in Patients With Either or Both Hypertension and Type 2 Diabetes in a UK Primary Care Setting: Feasibility Randomized Controlled Trial of Clinical Effectiveness.",
+   "year": "2020",
+   "journal": "Journal of medical Internet research",
+   "pubtypes": [
+    "Journal Article",
+    "Multicenter Study",
+    "Randomized Controlled Trial",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "31503166",
+   "title": "A Postpartum Remote Hypertension Monitoring Protocol Implemented at the Hospital Level.",
+   "year": "2019",
+   "journal": "Obstetrics and gynecology",
+   "pubtypes": [
+    "Evaluation Study",
+    "Journal Article",
+    "Research Support, N.I.H., Extramural"
+   ]
+  },
+  {
+   "pmid": "31215511",
+   "title": "Addressing Depression Comorbid With Diabetes or Hypertension in Resource-Poor Settings: A Qualitative Study About User Perception of a Nurse-Supported Smartphone App in Peru.",
+   "year": "2019",
+   "journal": "JMIR mental health",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "30991908",
+   "title": "Outcomes of Psychoeducation and a Text Messaging Adherence Intervention Among Individuals With Hypertension and Bipolar Disorder.",
+   "year": "2019",
+   "journal": "Psychiatric services (Washington, D.C.)",
+   "pubtypes": [
+    "Clinical Trial",
+    "Journal Article",
+    "Research Support, N.I.H., Extramural"
+   ]
+  },
+  {
+   "pmid": "30675374",
+   "title": "Combining Wireless Technology and Behavioral Economics to Engage Patients (WiBEEP) with cardiometabolic disease: a pilot study.",
+   "year": "2019",
+   "journal": "Pilot and feasibility studies",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "30659702",
+   "title": "Feasibility of Emergency Department-initiated, Mobile Health Blood Pressure Intervention: An Exploratory, Randomized Clinical Trial.",
+   "year": "2019",
+   "journal": "Academic emergency medicine : official journal of the Society for Academic Emergency Medicine",
+   "pubtypes": [
+    "Journal Article",
+    "Randomized Controlled Trial",
+    "Research Support, N.I.H., Extramural",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "30613027",
+   "title": "Development and piloting of a highly tailored digital intervention to support adherence to antihypertensive medications as an adjunct to primary care consultations.",
+   "year": "2019",
+   "journal": "BMJ open",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "29806998",
+   "title": "Development and Preliminary Feasibility of an Automated Hypertension Self-Management System.",
+   "year": "2018",
+   "journal": "The American journal of medicine",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "29382623",
+   "title": "Improving Refill Adherence in Medicare Patients With Tailored and Interactive Mobile Text Messaging: Pilot Study.",
+   "year": "2018",
+   "journal": "JMIR mHealth and uHealth",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "29081902",
+   "title": "Development of a telehealth monitoring service after colorectal surgery: A feasibility study.",
+   "year": "2017",
+   "journal": "World journal of gastrointestinal surgery",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "30684401",
+   "title": "A Novel Patient Engagement Platform Using Accessible Text Messages and Calls (Epharmix): Feasibility Study.",
+   "year": "2017",
+   "journal": "JMIR formative research",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "31758763",
+   "title": "Assessing the Utility of a Novel SMS- and Phone-Based System for Blood Pressure Control in Hypertensive Patients: Feasibility Study.",
+   "year": "2017",
+   "journal": "JMIR cardio",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "28666310",
+   "title": "Effectiveness of self-management support in maintenance haemodialysis patients with hypertension: A pilot cluster randomized controlled trial.",
+   "year": "2018",
+   "journal": "Nephrology (Carlton, Vic.)",
+   "pubtypes": [
+    "Journal Article",
+    "Randomized Controlled Trial"
+   ]
+  },
+  {
+   "pmid": "28596147",
+   "title": "A Mobile Phone-Based Health Coaching Intervention for Weight Loss and Blood Pressure Reduction in a National Payer Population: A Retrospective Study.",
+   "year": "2017",
+   "journal": "JMIR mHealth and uHealth",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "28148474",
+   "title": "Text Messaging to Improve Hypertension Medication Adherence in African Americans From Primary Care and Emergency Department Settings: Results From Two Randomized Feasibility Studies.",
+   "year": "2017",
+   "journal": "JMIR mHealth and uHealth",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "27757986",
+   "title": "Acceptability of mHealth Technology for Self-Monitoring Eating and Activity among Rural Men.",
+   "year": "2017",
+   "journal": "Public health nursing (Boston, Mass.)",
+   "pubtypes": [
+    "Case Reports",
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "27681278",
+   "title": "Diffusion Tractography of the Entire Left Ventricle by Using Free-breathing Accelerated Simultaneous Multisection Imaging.",
+   "year": "2017",
+   "journal": "Radiology",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't",
+    "Research Support, N.I.H., Extramural"
+   ]
+  },
+  {
+   "pmid": "27596244",
+   "title": "Phone-based Intervention under Nurse Guidance after Stroke (PINGS): study protocol for a randomized controlled trial.",
+   "year": "2016",
+   "journal": "Trials",
+   "pubtypes": [
+    "Journal Article",
+    "Randomized Controlled Trial",
+    "Research Support, N.I.H., Extramural"
+   ]
+  },
+  {
+   "pmid": "27111819",
+   "title": "Use of Short Messaging Service for Hypertension Management: A Systematic Review.",
+   "year": "2017",
+   "journal": "The Journal of cardiovascular nursing",
+   "pubtypes": [
+    "Journal Article",
+    "Systematic Review"
+   ]
+  },
+  {
+   "pmid": "26890041",
+   "title": "Patient-Centered Home Care Using Digital Medicine and Telemetric Data for Hypertension: Feasibility and Acceptability of Objective Ambulatory Assessment.",
+   "year": "2016",
+   "journal": "Journal of clinical hypertension (Greenwich, Conn.)",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "26321485",
+   "title": "Assessing acceptability of hypertensive/diabetic patients towards mobile health based behavioral interventions in Pakistan: A pilot study.",
+   "year": "2015",
+   "journal": "International journal of medical informatics",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "25565680",
+   "title": "Text Messaging to Improve Hypertension Medication Adherence in African Americans: BPMED Intervention Development and Study Protocol.",
+   "year": "2015",
+   "journal": "JMIR research protocols",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "25165687",
+   "title": "Establishing an independent mobile health program for chronic disease self-management support in bolivia.",
+   "year": "2014",
+   "journal": "Frontiers in public health",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "24004517",
+   "title": "Mobile Health Medication Adherence and Blood Pressure Control in Renal Transplant Recipients: A Proof-of-Concept Randomized Controlled Trial.",
+   "year": "2013",
+   "journal": "JMIR research protocols",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  }
+ ]
+}
