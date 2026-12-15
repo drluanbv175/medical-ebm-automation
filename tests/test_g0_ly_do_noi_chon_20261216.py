@@ -37,6 +37,8 @@ LY_DO_DUNG = [
     "quần thể con suy thận, khái niệm chính là tính phù hợp thuốc hạ glucose",
     "Khảo sát nhân viên y tế, không đo kết cục ở người bệnh; nhất quán với PMID 41512580 (21/11).",
     "Loãng xương ở nam cao tuổi — lạc đề.",
+    # nêu quần thể/nơi chốn NHƯNG kèm phán «lạc đề» (khái niệm) ⇒ không bắt
+    "Loãng xương ở phụ nữ Hoa Kỳ — lạc đề.",
     "Khác khái niệm chính — lựa chọn nơi khám (VHLSS 2006–2020), không đo hài lòng hay thời gian chờ",
     "Khớp chữ «Vietnam» trong truy vấn, khác hẳn chủ đề.",
     "dược lâm sàng từ xa (telepharmacy), khác chủ đề",
