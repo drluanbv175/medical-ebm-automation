@@ -112,22 +112,54 @@ def _parse_linksets(d: dict) -> dict[str, str]:
     return ra
 
 
-def lien_ket_pmc(pmids: list[str], co_lo: int = 50) -> dict[str, str]:
-    """PMID → PMCID qua elink, CHIA LÔ. Vắng mặt = KHÔNG có bản PMC.
+def _parse_esummary_pmc(d: dict) -> dict[str, str]:
+    """Bóc PMID→PMCID (chỉ phần số) từ JSON esummary db=pubmed. TÁCH RIÊNG để test được không cần mạng.
 
-    Hai bẫy elink đã đo thật, đừng gỡ:
+    Chỉ nhận `articleids` idtype «pmc» của CHÍNH bản ghi (khoá theo uid) — không có danh sách «bài trích dẫn nó» như
+    linkset `pubmed_pmc_refs` của elink, nên không có bẫy gắn toàn văn bài khác. Giá trị phải đúng khuôn «PMC<số>»;
+    sai khuôn ⇒ bỏ (không đoán)."""
+    ra: dict[str, str] = {}
+    kq = d.get("result") or {}
+    for uid in kq.get("uids") or []:
+        for a in (kq.get(str(uid)) or {}).get("articleids") or []:
+            m = re.fullmatch(r"PMC(\d+)", str(a.get("value") or "").strip()) if a.get("idtype") == "pmc" else None
+            if m:
+                ra[str(uid)] = m.group(1)
+                break
+    return ra
+
+
+def lien_ket_pmc(pmids: list[str], co_lo: int = 50, co_lo_esummary: int = 200) -> dict[str, str]:
+    """PMID → PMCID (phần số), CHIA LÔ. Vắng mặt = KHÔNG có bản PMC.
+
+    Đường CHÍNH (15/12/2026): esummary db=pubmed — `articleids` idtype «pmc» (cùng nguồn với biên nhận A12
+    `ArticleIdList`), lô ≤200, khoá theo từng uid nên không trộn ánh xạ. Lý do: đo thật 15/12/2026 elink
+    (dbfrom=pubmed&db=pmc) trả `linksets` CHỈ có `ids`, KHÔNG có `linksetdbs` cho 36613075, 32244937… dù hai bài có
+    PMC9819934, PMC7151016 ⇒ công cụ báo «không-PMC 7/7», kho `toan_van_oa/` thiếu XML truy cập mở, kiểm G0/A12 bằng
+    Claude API chỉ đọc tóm tắt và lặp báo nhầm. Không dùng NCBI idconv: đo 22/11/2026 trả HTTP 403 qua đường mạng
+    hiện hành (`toan_van_trich_dan.tra_pmcid`).
+
+    Đường DỰ PHÒNG: elink, CHỈ cho PMID esummary không trả PMCID. Hai bẫy elink đã đo thật, đừng gỡ:
     - 15/08 sáng: gộp ID bằng dấu phẩy làm NCBI TRỘN links vào một linkset —
       mất ánh xạ theo-từng-ID (1/8 thay vì 6/8). Phải lặp `&id=` từng mã.
     - 15/08 chiều: lặp `&id=` cho ~600 mã trong MỘT URL → NCBI trả HTTPError
       (URL quá dài) — cả kho dashboard không gom được bài nào. Chia lô ≤50,
       nghỉ 0.34s giữa lô (đúng nhịp E-utilities không khoá)."""
     ra: dict[str, str] = {}
-    for i in range(0, len(pmids), max(1, co_lo)):
-        lo = pmids[i:i + co_lo]
+    co_lo_esummary = max(1, co_lo_esummary)
+    for i in range(0, len(pmids), co_lo_esummary):
+        lo = pmids[i:i + co_lo_esummary]
+        u = f"{EUTILS}/esummary.fcgi?db=pubmed&retmode=json&id={','.join(lo)}{_HAU_EMAIL}"
+        ra.update(_parse_esummary_pmc(json.loads(_goi(u).decode("utf-8", "replace"))))
+        time.sleep(0.34)
+    con = [p for p in pmids if p not in ra]
+    co_lo = max(1, co_lo)
+    for i in range(0, len(con), co_lo):
+        lo = con[i:i + co_lo]
         u = (f"{EUTILS}/elink.fcgi?dbfrom=pubmed&db=pmc&retmode=json"
              + "".join(f"&id={p}" for p in lo) + _HAU_EMAIL)
         ra.update(_parse_linksets(json.loads(_goi(u).decode("utf-8", "replace"))))
-        if i + co_lo < len(pmids):
+        if i + co_lo < len(con):
             time.sleep(0.34)
     return ra
 
@@ -172,7 +204,7 @@ def main() -> int:
     try:
         anh_xa = lien_ket_pmc(pmids)
     except (urllib.error.URLError, OSError, ValueError, http.client.HTTPException) as exc:
-        print(f"🔴 HẠ TẦNG: elink không trả lời ({type(exc).__name__}) — chưa gom được, "
+        print(f"🔴 HẠ TẦNG: E-utilities (esummary/elink) không trả lời ({type(exc).__name__}) — chưa gom được, "
               "KHÔNG kết luận gì về độ phủ OA.")
         return 2
     out.mkdir(parents=True, exist_ok=True)

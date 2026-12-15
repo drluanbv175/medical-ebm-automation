@@ -948,6 +948,33 @@
     "vai": "he_thong",
     "ma": "khoa_he_thong"
    }
+  },
+  {
+   "ma": "TD-20261215-v1-29",
+   "phien_ban": 1,
+   "luc": "2026-12-15T04:42:06Z",
+   "ly_do": "gom_toan_van_oa.lien_ket_pmc lấy PMCID bằng esummary db=pubmed (articleids idtype «pmc», lô ≤200, khoá theo uid); elink chỉ dự phòng cho PMID esummary không trả (đo thật 15/12/2026: elink trả linksets không có linksetdbs cho 36613075, 32244937 ⇒ «không-PMC 7/7», kho toan_van_oa/ thiếu XML OA, kiểm G0/A12 bằng API chỉ đọc tóm tắt). Không dùng idconv (HTTP 403 đo 22/11). Đo thật sau sửa: OA 2/2, PMID trong XML khớp. 8 test mới + 112 test liên quan xanh; 6/6 đột biến GOA-* bị bắt. Không đổi mã cổng, không đổi tệp đề tài.",
+   "tep": [
+    "tools/gom_toan_van_oa.py",
+    "tests/test_gom_toan_van_oa_esummary_20261215.py",
+    "config/dot_bien/gom-toan-van-oa-esummary-20261215.json",
+    "config/phan_cong_cong_cu.json"
+   ],
+   "can_cu": [
+    {
+     "loai": "commit",
+     "gia_tri": "3100af45"
+    },
+    {
+     "loai": "pr",
+     "gia_tri": "drluanbv175/medical-ebm-automation#665"
+    }
+   ],
+   "capa": null,
+   "tac_nhan": {
+    "vai": "he_thong",
+    "ma": "khoa_he_thong"
+   }
   }
  ]
 }
