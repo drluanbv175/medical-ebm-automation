@@ -91,6 +91,10 @@ THAM_SO_HOP_LE = {
     # lực 80,3 % (khớp statsmodels TTestPower)
     "n_of_1": {"tham_so": {"sd_trong": 8, "sd_tuong_tac": 4, "so_chu_ky": 3, "hieu_ung": 4},
                "ket_qua": "31 người, mỗi người 3 chu kỳ; lực 80,3% (Jiang 2025; Senn 2019)"},
+    # 15/12/2026 — thử nghiệm ngẫu nhiên thí điểm/khả thi, cỡ mẫu theo khoảng tin cậy (Cocks & Torgerson 2013,
+    # PMID 23195919): tỷ lệ khả thi 0,8 · nửa độ rộng 0,1 ⇒ 60 người (30 mỗi nhóm), ±9,98%
+    "pilot_feasibility": {"tham_so": {"ty_le_ky_vong": 0.8, "nua_do_rong": 0.1},
+                          "ket_qua": "60 người ngẫu nhiên hoá (30 mỗi nhóm); nửa độ rộng KTC 95% Wilson ±9,98%"},
 }
 
 
@@ -106,8 +110,8 @@ def _meta(khoi=None, design=None):
 def test_so_bien_the_hop_le():
     # 06/12/2026: + repeated_measures (M1), + competing_risks (nguy cơ cạnh tranh, M2),
     # + propensity_weighting (IPTW, M3), + count_outcome (kết cục đếm nhị thức âm, M4),
-    # + method_agreement (đồng thuận hai phương pháp đo, M5)
-    assert len(BT.BIEN_THE) == 17
+    # + method_agreement (đồng thuận hai phương pháp đo, M5); 15/12/2026: + pilot_feasibility (CONSORT Pilot 2016)
+    assert len(BT.BIEN_THE) == 18
     for ma, bt in BT.BIEN_THE.items():
         assert set(bt["ma_chuoi"]) <= S.MA_THIET_KE_CHUOI, ma
         assert S.ma_thiet_ke_chuoi(ma) is None, f"{ma} trùng mã chuỗi — pin không bị G1-AUTO-02c chặn"

@@ -1096,6 +1096,73 @@
    }
   },
   {
+   "ma": "TD-20261215-v1-33",
+   "phien_ban": 1,
+   "luc": "2026-12-15T14:49:13Z",
+   "ly_do": "Biến thể thử nghiệm ngẫu nhiên thí điểm/khả thi pilot_feasibility trọn vòng G0–G10 (bác sĩ 15/12/2026: «Hãy hoàn chỉnh mọi vấn đề của mọi loại nghiên cứu y khoa.»): CONSORT Pilot 2016 (PMID 27777223) ở K18; sổ biến thể, cỡ mẫu khung descriptive_precision, SAP, G6 chỉ số khả thi KTC Wilson, G7 sơ đồ luồng thí điểm + lý do kết thúc 14b; kịch bản giả lập rct_thi_diem (0 ô lỗi máy, G2–G10 PASS/LOCKED); sổ phạm vi 32/55 loại. Sổ đột biến thi-diem-kha-thi; K18BT-24A trỏ dòng mã mới. Dạy agent co-mau/thiet-ke/viet-ban-thao (bản sao byte repo gốc). PR #669.",
+   "tep": [
+    ".claude/agents/co-mau-nghien-cuu.md",
+    ".claude/agents/thiet-ke-nghien-cuu.md",
+    ".claude/agents/viet-ban-thao.md",
+    ".github/workflows/gia-lap-16.yml",
+    "config/dot_bien/thi-diem-kha-thi-20261215.json",
+    "config/dot_bien_dinh_ky.json",
+    "config/pham_vi_loai_nghien_cuu.json",
+    "runtime/manifests/agent_source_manifest.csv",
+    "tests/fixtures/gia_lap_a12/a12_theo_pmid.json",
+    "tests/fixtures/gia_lap_nen_g0/_khong_loc_day_du/1a342e2ef8fbcd53.json",
+    "tests/fixtures/gia_lap_nen_g0/rct_thi_diem/G0_A1_PICO_FINER_ZZCANARY-RCT-THI-DIEM.docx",
+    "tests/fixtures/gia_lap_nen_g0/rct_thi_diem/G0_A1_PICO_FINER_ZZCANARY-RCT-THI-DIEM.md",
+    "tests/fixtures/gia_lap_nen_g0/rct_thi_diem/G0_QUALITY_REPORT.json",
+    "tests/fixtures/gia_lap_nen_g0/rct_thi_diem/G0_QUALITY_REPORT.md",
+    "tests/fixtures/gia_lap_nen_g0/rct_thi_diem/G0_checkpoint.json",
+    "tests/fixtures/gia_lap_nen_g0/rct_thi_diem/G0_pubmed_raw.json",
+    "tests/fixtures/gia_lap_nen_g0/rct_thi_diem/_nen.json",
+    "tests/fixtures/k17_bien_the/ban_thao_thi_diem.md",
+    "tests/fixtures/k17_bien_the/de_cuong_thi_diem.md",
+    "tests/test_bien_the_thi_diem_20261215.py",
+    "tests/test_bien_the_thiet_ke_20261201.py",
+    "tests/test_chuan_bao_cao_mo_rong_dieu_kien_20261213.py",
+    "tests/test_chuan_khau_9_10_20261122.py",
+    "tests/test_tach_bien_ton_hai_20261205.py",
+    "tools/bien_the_thiet_ke.py",
+    "tools/co_mau_bien_the.py",
+    "tools/g3_quality_gate.py",
+    "tools/gia_lap_bien_the_kho.py",
+    "tools/gia_lap_tron_vong.py",
+    "tools/khung_bieu_bang.py",
+    "tools/kiem_gia_lap_16.py",
+    "tools/run_g10_assemble.py",
+    "tools/run_g3_auto.py",
+    "tools/run_g4_auto.py",
+    "tools/run_g6_auto.py",
+    "tools/run_g7_auto.py",
+    "tools/sinh_de_cuong_nop_hoi_dong.py",
+    "tools/tieu_chi_ban_thao.py",
+    "tools/tieu_chi_chuan_de_cuong.py",
+    "tools/ve_bieu_do.py"
+   ],
+   "can_cu": [
+    {
+     "loai": "lenh",
+     "gia_tri": "python3 tools/pham_vi_nghien_cuu.py"
+    },
+    {
+     "loai": "tieu_chi",
+     "gia_tri": "tests/test_bien_the_thi_diem_20261215.py"
+    },
+    {
+     "loai": "pr",
+     "gia_tri": "669"
+    }
+   ],
+   "capa": null,
+   "tac_nhan": {
+    "vai": "he_thong",
+    "ma": "khoa_he_thong"
+   }
+  },
+  {
    "ma": "TD-20261215-v1-39",
    "phien_ban": 1,
    "luc": "2026-12-15T22:09:16Z",
