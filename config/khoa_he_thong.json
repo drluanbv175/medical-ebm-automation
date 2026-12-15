@@ -1004,6 +1004,68 @@
     "vai": "he_thong",
     "ma": "khoa_he_thong"
    }
+  },
+  {
+   "ma": "TD-20261215-v1-31",
+   "phien_ban": 1,
+   "luc": "2026-12-15T12:50:25Z",
+   "ly_do": "Ba vai rà độc lập + gói xác thực tiêu chí người (bác sĩ 15/12/2026: «Xây dựng cho tôi 3 Agent cho hệ thống nghiên cứu y khoa đang hoàn thiện…Agent 1: Statistical Reviewer (Thống kê viên);Agent 2: Independent Reviewer (Phản biện độc lập);Agent 3: Author Advisor (Tác giả khoa học) đạt tất cả các tiêu chuẩn quốc tế tốt nhất cho tôi» · «Hãy kiểm tra lại toàn hệ thống để xây dựng cho phù hợp vì đang Chuyển tiêu chí người sang máy để hệ thống đạt trạng thái tự động tốt nhất» · «Tất cả chốt duyệt,khoá SAP,khoá dữ liệu hãy tất cả vấn đề của người sẽ được máy kiểm tra và xác thực đầy đủ hết rồi,phần còn lại của người chỉ việc xác thực chứ không cần phải kiểm tra lại tất cả nữa» · «Khi đưa một vấn đề tôi xác thực thì phải đảm bảo vấn đề đó đã được kiểm một cách trung thực nhất và đúng đắn nhất»): ba agent thong-ke-vien-phan-bien · phan-bien-doc-lap · co-van-tac-gia (64→67, bản sao byte từ repo gốc #786) làm người chấm chéo G1-T3·G3/G4/G6/G7/G8/G9-T1 và lập phần máy của tiêu chí người (§3A phủ đủ mã HUMAN của PHAN_CONG); tools/goi_xac_thuc.py CHỈ ĐỌC chỉ trình người mục SAN_SANG_XAC_THUC (phần máy xong + ba chốt trước ký sạch), bằng chứng nguyên văn; sổ phần người 64 mã. PHAN_CONG và loại tiêu chí KHÔNG đổi; không ký, không ghi gate_params/sổ cái. 9 đột biến BVR-* + 11 GX-* đều bị bắt.",
+   "tep": [
+    ".claude/agents/README.md",
+    ".claude/agents/_BAN-DO-KET-NOI.md",
+    ".claude/agents/binh-duyet.md",
+    ".claude/agents/co-van-tac-gia.md",
+    ".claude/agents/dieu-phoi-g1.md",
+    ".claude/agents/dieu-phoi-g3.md",
+    ".claude/agents/dieu-phoi-g4.md",
+    ".claude/agents/dieu-phoi-g6.md",
+    ".claude/agents/dieu-phoi-g7.md",
+    ".claude/agents/dieu-phoi-g8.md",
+    ".claude/agents/dieu-phoi-g9.md",
+    ".claude/agents/dieu-phoi-nghien-cuu.md",
+    ".claude/agents/phan-bien-doc-lap.md",
+    ".claude/agents/thong-ke-vien-phan-bien.md",
+    "config/dot_bien/ba-vai-ra-doc-lap-20261215.json",
+    "config/dot_bien/goi-xac-thuc-20261215.json",
+    "config/goi_xac_thuc_tieu_chi_nguoi.json",
+    "config/phan_cong_cong_cu.json",
+    "runtime/agent_registry.py",
+    "runtime/manifests/agent_source_manifest.csv",
+    "tests/test_agent_gate_governance.py",
+    "tests/test_ba_vai_ra_doc_lap_phu_tieu_chi_nguoi_20261215.py",
+    "tests/test_goi_xac_thuc_tieu_chi_nguoi_20261215.py",
+    "tools/agent_gate_governance.py",
+    "tools/giam_sat_agent.py",
+    "tools/goi_xac_thuc.py",
+    "tools/hoi_dong_cong.py"
+   ],
+   "can_cu": [
+    {
+     "loai": "commit",
+     "gia_tri": "2e0f25d9"
+    },
+    {
+     "loai": "pr",
+     "gia_tri": "drluanbv175/EBM-drluanbv175#786"
+    },
+    {
+     "loai": "lenh",
+     "gia_tri": "python3 tools/goi_xac_thuc.py --study <mã>"
+    },
+    {
+     "loai": "tieu_chi",
+     "gia_tri": "tests/test_goi_xac_thuc_tieu_chi_nguoi_20261215.py"
+    },
+    {
+     "loai": "tieu_chi",
+     "gia_tri": "tests/test_ba_vai_ra_doc_lap_phu_tieu_chi_nguoi_20261215.py"
+    }
+   ],
+   "capa": null,
+   "tac_nhan": {
+    "vai": "he_thong",
+    "ma": "khoa_he_thong"
+   }
   }
  ]
 }
