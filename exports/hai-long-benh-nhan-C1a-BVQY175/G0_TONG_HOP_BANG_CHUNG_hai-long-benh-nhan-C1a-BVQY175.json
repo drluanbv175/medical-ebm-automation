@@ -2,7 +2,7 @@
   "schema": "g0/tong_hop_bang_chung/v1",
   "nguoi_soan": "tong-quan-y-van (agent, theo biên bản G0-DG-20261007T182841-0b213597); bổ sung 2026-10-11 theo biên bản BD-G0-T2: 9 DOI trong nước (Crossref); cập nhật 2026-10-14 sau lượt chạy lại G0 với chuỗi PubMed mới (BD-G0-T2 việc 4): sàng 8 PMID mới của nền, chuyển 40623792 sang nguồn bổ sung, thêm 2 bài mốc gián tiếp — Claude soạn trực tiếp, chưa qua đánh giá chéo; cập nhật 2026-10-17 theo biên bản DP-G0-2 (G0-TB-20261017T100650-0c046ac2): thêm 5 nguồn bổ sung từ lượt tìm nhắm đúng — Claude soạn trực tiếp, chưa qua đánh giá chéo; cập nhật 2026-10-17 theo biên bản G0-DG-20261017T100649-43a39c66 (RQ2–RQ5, RQ8): sàng nhánh KHÔNG lọc, sửa câu tự mâu thuẫn, ghi chú mâu thuẫn nội tại doi:10.52163/yhc.v64i6.841, thêm mức bằng chứng sau sàng lọc — Claude soạn trực tiếp, chưa qua đánh giá chéo",
   "ngay_soan": "2026-10-17",
-  "cach_doc": "đọc tiêu đề + tóm tắt PubMed (connector PubMed, 2026-10-10) — chưa đọc toàn văn; 9 DOI trong nước (bổ sung 2026-10-11): đọc tiêu đề + tóm tắt Crossref — chưa đọc toàn văn; 8 PMID nền mới (2026-10-14): đọc tiêu đề + tóm tắt Europe PMC — chưa đọc toàn văn; 5 nguồn bổ sung 2026-10-17 (lượt tìm nhắm đúng, §7 G0_TIM_BO_SUNG_PRISMA_S): đọc tiêu đề + tóm tắt; PMID 32244937 đọc toàn văn PMC (CC BY 4.0); doi:10.55401/y8fmp830 đọc toàn văn mục 2.2 ngày 2026-10-17 qua Chrome của bác sĩ theo yêu cầu trực tiếp — tạp chí không công bố chính sách bản quyền/AI, áp uỷ quyền thường trực 2026-10-04; không lưu bản sao; nhánh KHÔNG lọc (13 PMID bộ lọc đã loại + 2 bản ghi vượt trần) sàng 2026-10-17: đọc tiêu đề + tóm tắt PubMed qua connector; 2026-12-14 (CAPA-20261214-02): phân xử kiểm máy toàn văn — doi:10.55401/y8fmp830 xếp lại gián tiếp (công cụ chỉ đo hài lòng về thời gian chờ)",
+  "cach_doc": "đọc tiêu đề + tóm tắt PubMed (connector PubMed, 2026-10-10) — chưa đọc toàn văn; 9 DOI trong nước (bổ sung 2026-10-11): đọc tiêu đề + tóm tắt Crossref — chưa đọc toàn văn; 8 PMID nền mới (2026-10-14): đọc tiêu đề + tóm tắt Europe PMC — chưa đọc toàn văn; 5 nguồn bổ sung 2026-10-17 (lượt tìm nhắm đúng, §7 G0_TIM_BO_SUNG_PRISMA_S): đọc tiêu đề + tóm tắt; PMID 32244937 đọc toàn văn PMC (CC BY 4.0); doi:10.55401/y8fmp830 đọc toàn văn mục 2.2 ngày 2026-10-17 qua Chrome của bác sĩ theo yêu cầu trực tiếp — tạp chí không công bố chính sách bản quyền/AI, áp uỷ quyền thường trực 2026-10-04; không lưu bản sao; nhánh KHÔNG lọc (13 PMID bộ lọc đã loại + 2 bản ghi vượt trần) sàng 2026-10-17: đọc tiêu đề + tóm tắt PubMed qua connector; 2026-12-14 (CAPA-20261214-02): phân xử kiểm máy toàn văn — doi:10.55401/y8fmp830 xếp lại gián tiếp (công cụ chỉ đo hài lòng về thời gian chờ); 2026-12-15 (CAPA-20261214-02): phân xử lượt kiểm máy API 15/12 — PMID 10948789 (mục 31) và hai bản ghi cùng kiểu lý do loại chỉ theo nơi chốn (PMID 31013464, 28558740) dời sang nguồn bổ sung, gián tiếp (khái niệm gần: chất lượng, trải nghiệm chăm sóc theo góc nhìn người bệnh, bối cảnh Hoa Kỳ — không dùng làm căn cứ của tong_hop); PMID 35880766 ghi lại lý do loại theo khái niệm",
   "sang_loc": [
     {
       "pmid": "26683779",
@@ -352,6 +352,33 @@
       "lien_quan": "gian_tiep",
       "tom_tat": "Bàn về triển khai hướng dẫn của NICE về trải nghiệm người bệnh; chỉ dùng để khai phạm vi rà hướng dẫn quốc tế (dòng «Hướng dẫn quốc tế … PARTIAL» của G0_KHOANG_TRONG), không làm căn cứ số liệu.",
       "cach_tim": "PubMed — giám khảo G0-T4 nêu (biên bản G0-DG-20261017T100650-2569dc49, RQ5); xác minh metadata qua connector PubMed 2026-10-17"
+    },
+    {
+      "pmid": "10948789",
+      "tieu_de": "Patient-centered quality measures for Asian Americans: research in progress (Am J Med Qual, 2000)",
+      "thiet_ke_that": "Đề cương nghiên cứu (research in progress): phát triển–thẩm định bộ câu hỏi (nhóm tiêu điểm, khảo sát, phỏng vấn sau lượt khám ngoại trú)",
+      "lien_quan": "gian_tiep",
+      "tom_tat": "Kế hoạch xây và thẩm định bộ câu hỏi đo chất lượng chăm sóc theo góc nhìn người bệnh cho người Mỹ gốc Hoa/Việt hạn chế tiếng Anh, nhấn mạnh giao tiếp và tiếp cận chăm sóc; phỏng vấn trực tiếp 1 tháng sau lượt khám ngoại trú. Không có số liệu kết quả. Chỉ đọc tóm tắt.",
+      "cach_tim": "PubMed · nhánh khong_loc của truy vấn G0 — bản ghi vượt trần, lấy nốt qua connector PubMed 2026-10-17; xếp lại 2026-12-15 (CAPA-20261214-02)",
+      "ly_do": "Nguồn không thực nghiệm (đề cương) bàn khái niệm gần kết cục chính (chất lượng chăm sóc theo góc nhìn người bệnh ngoại trú) ở quần thể con ⇒ gián tiếp; nhất quán PMID 16307633. Trước đó ghi «người Mỹ gốc Việt/Hoa tại Hoa Kỳ (bản ghi vượt trần)» — nơi chốn không phải lý do loại theo thang 21/11. [phân xử 2026-12-15 lượt kiểm máy API, nguyên tắc 21/11; CAPA-20261214-02]"
+    },
+    {
+      "pmid": "31013464",
+      "tieu_de": "Patient-Reported Experiences in Discussing Prescribed Medications with a Health Care Provider: Evidence for Racial/Ethnic Disparities in a Large Health Care Delivery System (Popul Health Manag, 2020)",
+      "thiet_ke_that": "Phân tích khảo sát trải nghiệm người bệnh nối hồ sơ điện tử lượt khám, hệ thống ngoại trú đa chi trả Bắc California 2011–2014 (n=19.006)",
+      "lien_quan": "gian_tiep",
+      "tom_tat": "Người bệnh ngoại trú được kê thuốc tăng huyết áp, rối loạn lipid máu hoặc ĐTĐ: hầu hết nhóm chủng tộc/sắc tộc thiểu số, gồm người gốc Việt (OR 0,51 về được tham gia quyết định điều trị; 0,46 về thông tin nhận được về thuốc), báo trải nghiệm kém hơn người da trắng không gốc Tây Ban Nha. Chỉ đọc tóm tắt.",
+      "cach_tim": "PubMed · nhánh khong_loc của truy vấn G0 (chuỗi PI chọn), sàng 2026-10-17; xếp lại 2026-12-15 (CAPA-20261214-02)",
+      "ly_do": "Đo trải nghiệm người bệnh ngoại trú (tham gia quyết định, thông tin về thuốc) — khái niệm gần hài lòng người bệnh ngoại trú ⇒ gián tiếp; nhất quán PMID 16307633. Trước đó ghi «hệ thống y tế Bắc California, Hoa Kỳ» — nơi chốn không phải lý do loại theo thang 21/11. [phân xử 2026-12-15 lượt kiểm máy API, nguyên tắc 21/11; CAPA-20261214-02]"
+    },
+    {
+      "pmid": "28558740",
+      "tieu_de": "Experiences with VHA care: a qualitative study of U.S. women veterans with self-reported trauma histories (BMC Womens Health, 2017)",
+      "thiet_ke_that": "Định tính, phỏng vấn bán cấu trúc 37 nữ cựu binh (quy trình theo lý thuyết nền)",
+      "lien_quan": "gian_tiep",
+      "tom_tat": "Nữ cựu binh có tiền sử sang chấn cảm nhận hệ thống y tế cựu binh chưa đáp ứng nhu cầu, môi trường thiếu thân thiện; ghi nhận tiến bộ trong chăm sóc ngoại trú nhạy cảm giới nhưng vẫn cảm thấy chất lượng chăm sóc kém hơn nam cựu binh. Chỉ đọc tóm tắt.",
+      "cach_tim": "PubMed · nhánh khong_loc của truy vấn G0 (chuỗi PI chọn), sàng 2026-10-17; xếp lại 2026-12-15 (CAPA-20261214-02)",
+      "ly_do": "Trải nghiệm và cảm nhận chất lượng chăm sóc (gồm chăm sóc ngoại trú) ở quần thể con — khái niệm gần ⇒ gián tiếp. Trước đó ghi «nữ cựu binh Hoa Kỳ (VHA)» — nơi chốn/quần thể con không phải lý do loại theo thang 21/11. [phân xử 2026-12-15 lượt kiểm máy API, nguyên tắc 21/11; CAPA-20261214-02]"
     }
   ],
   "tong_hop": "Trong phạm vi một truy vấn PubMed G0 (chạy lại 2026-10-14 bằng chuỗi PI chọn) cộng các nguồn bổ sung ở bảng trên — KHÔNG phải tổng quan hệ thống: bằng chứng tại Việt Nam là các khảo sát cắt ngang có đo hài lòng của người bệnh ngoại trú (PMID 36439278; PMID 32584904; PMID 31703089; PMID 34017606; PMID 42625778) — PMID 32584904 ở người bệnh tim mạch, gồm cả người bệnh nội trú, và PMID 31703089 ở người bệnh HIV. Thời gian chờ là lĩnh vực hài lòng thấp nhất ở người bệnh ngoại trú (PMID 32584904) và cùng thủ tục hành chính có tỷ lệ hoàn toàn hài lòng thấp nhất ở người bệnh HIV (PMID 31703089) và người chờ lâu hơn ít có khả năng hài lòng hơn (PMID 34017606). Chiều liên quan của BHYT không nhất quán giữa các nghiên cứu (PMID 36439278 và PMID 42625778 ngược với PMID 32584904). Thời gian chờ đã được đo từ phần mềm quản lý bệnh viện ở quy mô lớn (PMID 28690831). Hai tổng quan hệ thống tìm được đều ở bối cảnh khác (Trung Quốc PMID 32992600; Ethiopia PMID 40995744); trong phạm vi truy vấn PubMed G0 chưa thấy tổng quan riêng cho Việt Nam; nghiên cứu tại khoa khám theo yêu cầu của bệnh viện quân y chỉ thấy ở tạp chí trong nước (Crossref, xem phần bổ sung 2026-10-11 dưới đây). 9/16 bài của nền G0 (các nhánh có lọc thiết kế) lạc đề (khớp chữ, khác chủ đề); nhánh KHÔNG lọc thêm 11 bài lạc đề (sang_loc_khong_loc) và 4 bài liên quan đưa vào nguồn bổ sung (2026-10-17); bộ lọc thiết kế loại cả ba bài mốc trong nước có trên PubMed (PMID 36292392; PMID 28690831; PMID 34017606 — chỉ nhánh KHÔNG lọc bắt được) nên chúng nằm ở bảng nguồn bổ sung. Y văn tiếng Việt không lập chỉ mục PubMed chưa được rà. Bổ sung 2026-10-11 (Crossref, tiếng Việt): đã có khảo sát hài lòng tại khoa khám theo yêu cầu (doi:10.52163/yhc.v67icd5.5018 tại BV TƯQĐ 108 — trọng tâm đăng ký trực tuyến; doi:10.51298/vmj.v540i1.10302; doi:10.52163/yhc.v64i6.841), tại bệnh viện quân y (doi:10.52163/yhc.v64i1.573; doi:10.51298/vmj.v549i2.13771; doi:10.38148/jhds.0706skpt23-064) và tại chính BV Quân y 175 ở khoa Y học cổ truyền (doi:10.51403/0868-2836/2021/78; doi:10.52163/yhc.v66i1.1940); một nghiên cứu 2026 tại bệnh viện chuyên khoa mắt gắn thời gian chờ trích từ hệ thống bệnh án điện tử với mức hài lòng về thời gian khám (thang 3 mức, chỉ kiểm định χ²) (doi:10.52163/yhc.v67i7.5934). Trong phạm vi đã tra chưa thấy bài tại khối khám ngoại trú theo yêu cầu của BV Quân y 175, cũng chưa thấy bài trong nước gắn mức hài lòng chung với thời gian chờ lấy từ mốc HIS có hiệu chỉnh yếu tố nhiễu và tính gom cụm theo bàn khám. Lượt tìm nhắm đúng 2026-10-17 (§7 G0_TIM_BO_SUNG_PRISMA_S): thời gian chờ lấy từ phần mềm/HIS đã có ở nghiên cứu trong nước (PMID 28690831; PMID 29915440; doi:10.52163/yhc.v67i2.4385; doi:10.54436/jns.2024.03.766) nhưng các bài này không đo hài lòng; các bài gắn thời gian chờ với hài lòng dùng thời gian chờ tự báo (PMID 34017606 — cách đo nêu ở PMID 32244937) hoặc trích từ bệnh án điện tử nhưng chỉ đo hài lòng về thời gian khám (doi:10.52163/yhc.v67i7.5934) hoặc phỏng vấn bằng bộ câu hỏi (doi:10.55401/y8fmp830 — toàn văn đọc 2026-10-17). Phân tích đa mức hài lòng ngoại trú đã có ở cấp cơ sở y tế và tỉnh (PMID 34017606); chưa thấy ước lượng ICC theo bàn khám. Sàng nhánh KHÔNG lọc 2026-10-17 (hội đồng G0, G0-DG-20261017T100649-43a39c66): thêm một khảo sát cắt ngang ngoại trú tại bệnh viện huyện (PMID 42582692) và ba bài gián tiếp (PMID 33116425; PMID 22548036; PMID 16162387); không bài nào lấy thời gian chờ từ mốc HIS. Các tỷ lệ hài lòng nêu trên đến từ công cụ khác nhau (mẫu phiếu QĐ 3869/QĐ-BYT, SERVQUAL/SERVPERF, bộ phiếu chuẩn 2024) — không so trực tiếp với nhau hay với kết quả của đề tài. Bổ sung 2026-12-03 (CAPA-20261203-01): bài «Improving Hospital's Quality of Service in Vietnam» (Hospital Topics, 2023) giữ ở bảng sàng lọc làm vết tìm kiếm (sàng theo tiêu đề + tóm tắt) nhưng KHÔNG dùng làm căn cứ — không lấy được toàn văn (luật toàn văn của bác sĩ 2026-11-18; bác sĩ 2026-12-03 thay các nguồn không có toàn văn); mệnh đề từng dựa vào bài này dựa vào nguồn khác như đề cương nộp. Bổ sung 2026-12-14 (CAPA-20261214-01, đọc toàn văn): [doi:10.52163/yhc.v67i7.5934] lấy thời gian chờ từ bệnh án điện tử (không phải đo trực tiếp) và kết cục là hài lòng về thời gian khám; PMID 40726017 và PMID 41162961 chuyển sang «không liên quan» (khác khái niệm chính); PMID 36613075 sửa cỡ mẫu n=300 và chuyển «trực tiếp»; doi:10.52163/yhc.v67icd5.5018 chuyển «gián tiếp» (hài lòng với dịch vụ đăng ký). Khoảng trống về thời gian chờ viết hẹp lại: hài lòng CHUNG + thời gian chờ từ mốc HIS + hiệu chỉnh nhiễu + tính gom cụm theo bàn khám. Bổ sung 2026-12-14 (CAPA-20261214-02, phân xử kiểm máy toàn văn): doi:10.55401/y8fmp830 chuyển «gián tiếp» — bộ câu hỏi chỉ đo mức hài lòng về thời gian chờ (23 câu), không đo hài lòng chung.",
@@ -379,7 +406,7 @@
     {
       "pmid": "35880766",
       "lien_quan": "khong",
-      "ly_do": "cựu binh Hoa Kỳ (VHA) — khớp chữ «Vietnam»"
+      "ly_do": "cựu binh Hoa Kỳ (VHA) — khớp chữ «Vietnam»; khái niệm khác: cảm giác thuộc về và việc giữ lịch hẹn/tham gia chăm sóc, không đo hài lòng hay chất lượng chăm sóc theo góc nhìn người bệnh [ghi lại 2026-12-15, CAPA-20261214-02]"
     },
     {
       "pmid": "34163271",
@@ -387,19 +414,9 @@
       "ly_do": "niềm tin về vắc-xin COVID-19, không đo hài lòng dịch vụ"
     },
     {
-      "pmid": "31013464",
-      "lien_quan": "khong",
-      "ly_do": "hệ thống y tế Bắc California, Hoa Kỳ"
-    },
-    {
       "pmid": "30881090",
       "lien_quan": "khong",
       "ly_do": "dịch tễ đau; hài lòng với kết quả điều trị đau, không phải dịch vụ khám ngoại trú"
-    },
-    {
-      "pmid": "28558740",
-      "lien_quan": "khong",
-      "ly_do": "nữ cựu binh Hoa Kỳ (VHA)"
     },
     {
       "pmid": "24926310",
@@ -415,11 +432,6 @@
       "pmid": "17932796",
       "lien_quan": "khong",
       "ly_do": "chương trình đào tạo sau đại học y học gia đình"
-    },
-    {
-      "pmid": "10948789",
-      "lien_quan": "khong",
-      "ly_do": "người Mỹ gốc Việt/Hoa tại Hoa Kỳ (bản ghi vượt trần)"
     }
   ],
   "khong_loc_vuot_tran": {
