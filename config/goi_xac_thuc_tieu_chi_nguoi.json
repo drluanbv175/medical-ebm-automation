@@ -1,0 +1,430 @@
+{
+ "schema": "goi_xac_thuc_tieu_chi_nguoi/v1",
+ "cap_nhat": "2026-12-15",
+ "mo_ta": "Phần NGƯỜI còn lại của mỗi tiêu chí HUMAN sau khi máy kiểm (bác sĩ 15/12/2026: «Tất cả chốt duyệt,khoá SAP,khoá dữ liệu hãy tất cả vấn đề của người sẽ được máy kiểm tra và xác thực đầy đủ hết rồi,phần còn lại của người chỉ việc xác thực chứ không cần phải kiểm tra lại tất cả nữa» · «Khi đưa một vấn đề tôi xác thực thì phải đảm bảo vấn đề đó đã được kiểm một cách trung thực nhất và đúng đắn nhất»). Mã tiêu chí là của hoi_dong_cong.PHAN_CONG; sổ không đổi loại tiêu chí. «phan_nguoi» chỉ nêu điều máy KHÔNG kiểm được; «cong_cu» là công cụ có thật lập phần máy. Máy đã kiểm gì thì đọc từ bộ chấm lúc chạy (evidence), không chép vào đây.",
+ "tieu_chi": {
+  "G0-HUMAN-01": {
+   "phan_nguoi": "khung câu hỏi đúng ý đồ khoa học của chủ nhiệm (máy chỉ kiểm đủ thành phần theo loại đề tài)",
+   "cong_cu": [
+    "tools/g0_quality_gate.py",
+    "tools/run_g0_auto.py"
+   ]
+  },
+  "G0-HUMAN-02": {
+   "phan_nguoi": "kết cục chính đó đúng là điều chủ nhiệm muốn trả lời và có ý nghĩa lâm sàng",
+   "cong_cu": [
+    "tools/g0_quality_gate.py"
+   ]
+  },
+  "G0-HUMAN-03": {
+   "phan_nguoi": "chiều kỳ vọng và loại giả thuyết đúng ý đồ nghiên cứu",
+   "cong_cu": [
+    "tools/g0_quality_gate.py"
+   ]
+  },
+  "G0-HUMAN-04": {
+   "phan_nguoi": "chọn loại câu hỏi nghiên cứu",
+   "cong_cu": [
+    "tools/g0_quality_gate.py"
+   ]
+  },
+  "G0-HUMAN-05": {
+   "phan_nguoi": "đánh giá F (khả thi tại cơ sở) và E (đạo đức) — máy không tự đánh giá được hai tiêu chí này",
+   "cong_cu": [
+    "tools/g0_quality_gate.py"
+   ]
+  },
+  "G0-HUMAN-06": {
+   "phan_nguoi": "đã tự đọc bằng chứng §3 của A1 và tự viết biện minh tính mới",
+   "cong_cu": [
+    "tools/g0_quality_gate.py",
+    "tools/check_citation_retraction.py",
+    "tools/kiem_tong_quan_g0_api.py"
+   ]
+  },
+  "G0-HUMAN-07": {
+   "phan_nguoi": "chốt PICO: ghi vai, thời điểm và dấu vân tay nội dung hiện tại",
+   "cong_cu": [
+    "tools/g0_quality_gate.py",
+    "tools/xac_nhan_lai_cong.py"
+   ]
+  },
+  "G0-HUMAN-08": {
+   "phan_nguoi": "tự tra WHO ICTRP (và PROSPERO với tổng quan) rồi đánh giá chồng lấn — kết quả tra là lời chứng của PI",
+   "cong_cu": [
+    "tools/g0_quality_gate.py"
+   ]
+  },
+  "G0-HUMAN-09": {
+   "phan_nguoi": "tự tra COMET và phán kết cục chính có quan trọng với người bệnh",
+   "cong_cu": [
+    "tools/g0_quality_gate.py"
+   ]
+  },
+  "G1-HUMAN-01": {
+   "phan_nguoi": "PI/nhà phương pháp chọn và xác nhận thiết kế",
+   "cong_cu": [
+    "tools/g1_quality_gate.py",
+    "tools/run_g1_auto.py"
+   ]
+  },
+  "G1-HUMAN-02": {
+   "phan_nguoi": "mục tiêu và kết cục chính vận hành đúng ý đồ nghiên cứu",
+   "cong_cu": [
+    "tools/g1_quality_gate.py",
+    "tools/nhat_quan_xuyen_cong.py"
+   ]
+  },
+  "G1-HUMAN-03": {
+   "phan_nguoi": "tiêu chuẩn chọn/loại, chiến lược tuyển, bối cảnh và thời gian đúng thực tế cơ sở",
+   "cong_cu": [
+    "tools/g1_quality_gate.py"
+   ]
+  },
+  "G1-HUMAN-04": {
+   "phan_nguoi": "can thiệp/phơi nhiễm, đối chứng và lịch theo dõi khả thi tại cơ sở",
+   "cong_cu": [
+    "tools/g1_quality_gate.py"
+   ]
+  },
+  "G1-HUMAN-05": {
+   "phan_nguoi": "chiến lược xử lý biến cố liên phát của estimand phù hợp câu hỏi lâm sàng (chỉ RCT)",
+   "cong_cu": [
+    "tools/g1_quality_gate.py"
+   ]
+  },
+  "G1-HUMAN-06": {
+   "phan_nguoi": "rà đề cương lõi, bảng sai lệch, tính khả thi rồi bật ba cờ xác nhận",
+   "cong_cu": [
+    "tools/g1_quality_gate.py",
+    "tools/nhat_quan_xuyen_cong.py"
+   ]
+  },
+  "G1-HUMAN-07": {
+   "phan_nguoi": "người thật đọc lại nội dung nguồn và khoảng trống",
+   "cong_cu": [
+    "tools/g1_quality_gate.py",
+    "tools/kiem_trich_dan_toan_van.py",
+    "tools/check_citation_retraction.py"
+   ]
+  },
+  "G1-HUMAN-08": {
+   "phan_nguoi": "ghi vai, thời điểm rà phương pháp và dấu vân tay quyết định G1 hiện tại",
+   "cong_cu": [
+    "tools/g1_quality_gate.py",
+    "tools/xac_nhan_lai_cong.py"
+   ]
+  },
+  "G2-HUMAN-01": {
+   "phan_nguoi": "số, ngày, hiệu lực, phạm vi và phiên bản quyết định IRB/IEC — chỉ hội đồng đạo đức cấp",
+   "cong_cu": [
+    "tools/g2_quality_gate.py",
+    "tools/ho_so_hdd_bvqy175.py",
+    "tools/run_g2_auto.py"
+   ]
+  },
+  "G2-HUMAN-02": {
+   "phan_nguoi": "người có thẩm quyền IRB tự ký đúng vai",
+   "cong_cu": [
+    "tools/g2_quality_gate.py",
+    "tools/trinh_ky_cong.py"
+   ]
+  },
+  "G3-HUMAN-01": {
+   "phan_nguoi": "đọc toàn văn nguồn của tham số chính và xác nhận tham số phù hợp quần thể đề tài",
+   "cong_cu": [
+    "tools/g3_quality_gate.py",
+    "tools/run_g3_auto.py",
+    "tools/check_citation_retraction.py"
+   ]
+  },
+  "G3-HUMAN-02": {
+   "phan_nguoi": "các giả định phụ (bỏ cuộc, tỷ lệ biến cố, SD, hiện mắc) hợp với cơ sở",
+   "cong_cu": [
+    "tools/g3_quality_gate.py",
+    "tools/run_g3_auto.py"
+   ]
+  },
+  "G3-HUMAN-03": {
+   "phan_nguoi": "xác nhận loại giả thuyết (vượt trội/không thua kém/tương đương)",
+   "cong_cu": [
+    "tools/g3_quality_gate.py",
+    "tools/run_g3_auto.py"
+   ]
+  },
+  "G3-HUMAN-04": {
+   "phan_nguoi": "tính cho kết cục khác kết cục chính G1 thì chủ nhiệm biện minh",
+   "cong_cu": [
+    "tools/g3_quality_gate.py"
+   ]
+  },
+  "G3-HUMAN-05": {
+   "phan_nguoi": "lưu lượng bệnh nhân thật và thời gian thu thập tại cơ sở đủ tuyển N",
+   "cong_cu": [
+    "tools/g3_quality_gate.py"
+   ]
+  },
+  "G3-HUMAN-06": {
+   "phan_nguoi": "thống kê viên/PI ghi vai, thời điểm và dấu vân tay các giá trị quyết định N",
+   "cong_cu": [
+    "tools/g3_quality_gate.py",
+    "tools/xac_nhan_lai_cong.py"
+   ]
+  },
+  "G3-HUMAN-07": {
+   "phan_nguoi": "thử nghiệm then chốt: mời và xác nhận thống kê viên độc lập",
+   "cong_cu": [
+    "tools/g3_quality_gate.py"
+   ]
+  },
+  "G4-HUMAN-01": {
+   "phan_nguoi": "thống kê viên/PI tự ký G4",
+   "cong_cu": [
+    "tools/g4_quality_gate.py",
+    "tools/dung_goi_ky.py"
+   ]
+  },
+  "G4-HUMAN-02": {
+   "phan_nguoi": "phát khoá riêng theo vai — chỉ bác sĩ tự bấm",
+   "cong_cu": [
+    "tools/g4_quality_gate.py"
+   ]
+  },
+  "G4-HUMAN-03": {
+   "phan_nguoi": "chọn người ký G4 độc lập với người ký các vai khác",
+   "cong_cu": [
+    "tools/g4_quality_gate.py"
+   ]
+  },
+  "G4-HUMAN-04": {
+   "phan_nguoi": "xác nhận đã rà EPV/VIF ở §5",
+   "cong_cu": [
+    "tools/g4_quality_gate.py",
+    "tools/run_g4_auto.py"
+   ]
+  },
+  "G4-HUMAN-05": {
+   "phan_nguoi": "giả định cơ chế dữ liệu thiếu ở §6 hợp lý về lâm sàng",
+   "cong_cu": [
+    "tools/g4_quality_gate.py",
+    "tools/run_g4_auto.py"
+   ]
+  },
+  "G4-HUMAN-06": {
+   "phan_nguoi": "xác nhận phân nhóm/đa so sánh là tiền định, trước khi khoá dữ liệu",
+   "cong_cu": [
+    "tools/g4_quality_gate.py"
+   ]
+  },
+  "G4-HUMAN-07": {
+   "phan_nguoi": "ghi đúng vai người xác nhận G4",
+   "cong_cu": [
+    "tools/g4_quality_gate.py"
+   ]
+  },
+  "G4-HUMAN-08": {
+   "phan_nguoi": "đọc lại SAP rồi ghi dấu vân tay PHẦN 3 hiện tại và thời điểm",
+   "cong_cu": [
+    "tools/g4_quality_gate.py",
+    "tools/xac_nhan_lai_cong.py"
+   ]
+  },
+  "G5-HUMAN-01": {
+   "phan_nguoi": "người quản trị dữ liệu/PI đọc DATA_LOCK_memo và G5_QUALITY_REPORT rồi tự ký khoá dữ liệu",
+   "cong_cu": [
+    "tools/g5_quality_gate.py",
+    "tools/run_g5_auto.py",
+    "tools/clean_research_dataset.py"
+   ]
+  },
+  "G6-HUMAN-01": {
+   "phan_nguoi": "thống kê viên xác nhận phân tích và diễn giải",
+   "cong_cu": [
+    "tools/g6_quality_gate.py",
+    "tools/run_g6_auto.py",
+    "tools/kiem_cheo_g6.py"
+   ]
+  },
+  "G7-HUMAN-01": {
+   "phan_nguoi": "chốt tiêu đề và danh sách tác giả",
+   "cong_cu": [
+    "tools/g7_quality_gate.py",
+    "tools/run_g7_auto.py"
+   ]
+  },
+  "G7-HUMAN-02": {
+   "phan_nguoi": "nội dung khai báo ICMJE (đóng góp, COI, tài trợ, chia sẻ dữ liệu, dùng AI) đúng sự thật",
+   "cong_cu": [
+    "tools/g7_quality_gate.py"
+   ]
+  },
+  "G7-HUMAN-03": {
+   "phan_nguoi": "PI chọn tạp chí đích",
+   "cong_cu": [
+    "tools/g7_quality_gate.py"
+   ]
+  },
+  "G7-HUMAN-04": {
+   "phan_nguoi": "tác giả đọc lại toàn văn đúng bản thảo hiện tại",
+   "cong_cu": [
+    "tools/g7_quality_gate.py",
+    "tools/xac_nhan_lai_cong.py"
+   ]
+  },
+  "G7-HUMAN-05": {
+   "phan_nguoi": "PI/tác giả liên lạc ghi vai và thời điểm chốt bản thảo",
+   "cong_cu": [
+    "tools/g7_quality_gate.py"
+   ]
+  },
+  "G8-HUMAN-01": {
+   "phan_nguoi": "duyệt chi lượt Claude API bằng lời nguyên văn, hoặc người phản biện thật viết bản nhận xét",
+   "cong_cu": [
+    "tools/g8_quality_gate.py",
+    "tools/phan_bien_doc_lap_api.py",
+    "tools/run_g8_auto.py"
+   ]
+  },
+  "G8-HUMAN-02": {
+   "phan_nguoi": "người phản biện tự ký đúng vai",
+   "cong_cu": [
+    "tools/g8_quality_gate.py",
+    "tools/trinh_ky_cong.py"
+   ]
+  },
+  "G8-HUMAN-03": {
+   "phan_nguoi": "phát khoá riêng theo vai — chỉ bác sĩ tự bấm",
+   "cong_cu": [
+    "tools/g8_quality_gate.py"
+   ]
+  },
+  "G8-HUMAN-04": {
+   "phan_nguoi": "chọn người phản biện độc lập với tác giả/chủ nhiệm",
+   "cong_cu": [
+    "tools/g8_quality_gate.py",
+    "tools/phan_bien_doc_lap_api.py"
+   ]
+  },
+  "G8-HUMAN-05": {
+   "phan_nguoi": "nội dung khai báo COI, độc lập, dùng AI của người phản biện đúng sự thật",
+   "cong_cu": [
+    "tools/g8_quality_gate.py"
+   ]
+  },
+  "G8-HUMAN-06": {
+   "phan_nguoi": "vòng phản biện sau xác nhận nhận xét đã được xử lý",
+   "cong_cu": [
+    "tools/g8_quality_gate.py",
+    "tools/run_g8_auto.py"
+   ]
+  },
+  "G9-HUMAN-01": {
+   "phan_nguoi": "từng tác giả tự xác nhận đủ 4 tiêu chí ICMJE, vai CRediT, COI và đã đọc bản cuối",
+   "cong_cu": [
+    "tools/g9_quality_gate.py",
+    "tools/run_g9_auto.py"
+   ]
+  },
+  "G9-HUMAN-02": {
+   "phan_nguoi": "nhóm tác giả chốt thứ tự, người được cảm ơn, người bảo đảm; giải quyết tranh chấp",
+   "cong_cu": [
+    "tools/g9_quality_gate.py"
+   ]
+  },
+  "G9-HUMAN-03": {
+   "phan_nguoi": "nội dung COI, tài trợ, vai trò nhà tài trợ đúng sự thật",
+   "cong_cu": [
+    "tools/g9_quality_gate.py"
+   ]
+  },
+  "G9-HUMAN-04": {
+   "phan_nguoi": "xác nhận không tải dữ liệu nhạy cảm lên công cụ AI",
+   "cong_cu": [
+    "tools/g9_quality_gate.py"
+   ]
+  },
+  "G9-HUMAN-05": {
+   "phan_nguoi": "quyết định chia sẻ dữ liệu (cái gì, khi nào, cho ai, cách nào)",
+   "cong_cu": [
+    "tools/g9_quality_gate.py"
+   ]
+  },
+  "G9-HUMAN-05A": {
+   "phan_nguoi": "xác nhận quyền truy cập dữ liệu và độc lập phân tích/công bố của tác giả",
+   "cong_cu": [
+    "tools/g9_quality_gate.py"
+   ]
+  },
+  "G9-HUMAN-06": {
+   "phan_nguoi": "phán đoán độ tương đồng văn bản và tính nguyên gốc",
+   "cong_cu": [
+    "tools/g9_quality_gate.py"
+   ]
+  },
+  "G9-HUMAN-07": {
+   "phan_nguoi": "chọn tạp chí sau khi xem kết quả kiểm từ nguồn chính thức",
+   "cong_cu": [
+    "tools/g9_quality_gate.py"
+   ]
+  },
+  "G9-HUMAN-08": {
+   "phan_nguoi": "PI rà hình, phụ lục để không lộ định danh người tham gia",
+   "cong_cu": [
+    "tools/g9_quality_gate.py"
+   ]
+  },
+  "G9-HUMAN-09": {
+   "phan_nguoi": "PI tự ký G9",
+   "cong_cu": [
+    "tools/g9_quality_gate.py",
+    "tools/dung_goi_ky.py"
+   ]
+  },
+  "G9-HUMAN-10": {
+   "phan_nguoi": "cân nhắc người ký độc lập khi PI trùng người ký cổng khác",
+   "cong_cu": [
+    "tools/g9_quality_gate.py"
+   ]
+  },
+  "G9-HUMAN-11": {
+   "phan_nguoi": "đơn vị/nhà tài trợ xác nhận thể chế",
+   "cong_cu": [
+    "tools/g9_quality_gate.py"
+   ]
+  },
+  "G10-HUMAN-01": {
+   "phan_nguoi": "PI chốt mục đích, đích nhận, phiên bản và chủ sở hữu gói cuối",
+   "cong_cu": [
+    "tools/g10_quality_gate.py",
+    "tools/run_g10_assemble.py"
+   ]
+  },
+  "G10-HUMAN-02": {
+   "phan_nguoi": "giải trình sai lệch hợp lệ giữa đề cương, SAP, đăng ký, kết quả, đạo đức",
+   "cong_cu": [
+    "tools/g10_quality_gate.py",
+    "tools/nhat_quan_xuyen_cong.py"
+   ]
+  },
+  "G10-HUMAN-03": {
+   "phan_nguoi": "người có trách nhiệm xác nhận quyền phát hành và nguy cơ tái định danh",
+   "cong_cu": [
+    "tools/g10_quality_gate.py"
+   ]
+  },
+  "G10-HUMAN-04": {
+   "phan_nguoi": "chốt nơi lưu, thời hạn lưu và chủ sở hữu",
+   "cong_cu": [
+    "tools/g10_quality_gate.py",
+    "tools/run_g10_assemble.py"
+   ]
+  },
+  "G10-HUMAN-05": {
+   "phan_nguoi": "PI tự ký G10",
+   "cong_cu": [
+    "tools/g10_quality_gate.py",
+    "tools/dung_goi_ky.py"
+   ]
+  }
+ }
+}

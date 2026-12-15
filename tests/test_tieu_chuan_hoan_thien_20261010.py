@@ -4,6 +4,7 @@
 Bác sĩ giao: «Mỗi Agent, mỗi điều phối xây dựng đảm bảo tiêu chuẩn hoàn thiện cho tôi, hãy xây dựng từng Agent một cho
 tới khi hoàn thiện để khỏi phải tốn thời gian và Token». Đo 10/10 lần đầu: agent 62/64, điều phối 11/13 (G1-T8
 kinh-te-y-te và G7-T2 hieu-dinh-song-ngu chỉ dựa đánh giá chéo). Sau vá: 64/64 + 13/13 — test giữ mức đó.
+15/12/2026: +3 vai rà độc lập (thong-ke-vien-phan-bien · phan-bien-doc-lap · co-van-tac-gia) ⇒ 67/67.
 Ngoại tuyến, dữ liệu giả.
 """
 from __future__ import annotations
@@ -31,12 +32,12 @@ def test_moi_agent_va_dieu_phoi_dat_tieu_chuan():
     chua = {t: {m: v for m, v in x["hang_muc"].items() if v not in ("✅", "—")}
             for nhom in ("agent", "dieu_phoi") for t, x in kq[nhom].items() if not x["dat"]}
     assert not chua, f"chạy `python3 tools/tieu_chuan_hoan_thien.py` — chưa đạt: {chua}"
-    assert kq["tong"]["agent"] == 64 and kq["tong"]["dieu_phoi"] == 13
+    assert kq["tong"]["agent"] == 67 and kq["tong"]["dieu_phoi"] == 13
 
 
 def test_cli_ma_thoat_va_loc_agent(capsys):
     assert TC.main([]) == 0
-    assert "TỔNG: agent 64/64 ĐẠT · điều phối 13/13 ĐẠT" in capsys.readouterr().out
+    assert "TỔNG: agent 67/67 ĐẠT · điều phối 13/13 ĐẠT" in capsys.readouterr().out
     assert TC.main(["--agent", "kinh-te-y-te"]) == 0
     ra = capsys.readouterr().out
     assert "kinh-te-y-te" in ra and "hieu-dinh-song-ngu" not in ra
@@ -66,7 +67,7 @@ def test_a1_khung_doctrine(ban_sao):
     _sua(agents / "kinh-te-y-te.md", "## BƯỚC TỰ KIỂM", "## TỰ SOÁT")
     kq = TC.do(agents, codex)
     assert "SELF_CHECK_MISSING" in _hm(kq, "agent", "kinh-te-y-te", "A1")
-    assert kq["agent"]["kinh-te-y-te"]["dat"] is False and kq["tong"]["agent_dat"] == 63
+    assert kq["agent"]["kinh-te-y-te"]["dat"] is False and kq["tong"]["agent_dat"] == 66
 
 
 def test_a2_mo_coi(ban_sao, monkeypatch):

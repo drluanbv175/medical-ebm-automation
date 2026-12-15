@@ -88,6 +88,10 @@ EXPECTED_RESEARCH_AGENTS = frozenset({
     "dieu-phoi-g0", "dieu-phoi-g1", "dieu-phoi-g2", "dieu-phoi-g3", "dieu-phoi-g4", "dieu-phoi-g5", "dieu-phoi-g6",
     "dieu-phoi-g7", "dieu-phoi-g8", "dieu-phoi-g9", "dieu-phoi-g10",
     "giam-khao-cong", "phan-bien-tranh-bien", "trong-tai-tranh-bien",
+}) | frozenset({
+    # 15/12/2026 — ba vai RÀ độc lập (bác sĩ: Statistical Reviewer · Independent Reviewer · Author Advisor): chỉ chấm
+    # chéo trong hội đồng cổng và làm phần máy của tiêu chí HUMAN; không ký, không chủ cổng.
+    "thong-ke-vien-phan-bien", "phan-bien-doc-lap", "co-van-tac-gia",
 })
 
 EXPECTED_GUARDRAIL_AGENTS = frozenset({"tham-dinh-dau-ra"})

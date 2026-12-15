@@ -46,9 +46,15 @@ def test_phu_du_moi_tieu_chi_va_du_11_cong(d):
     # 30/11/2026 (lần 2): bác sĩ duyệt ánh xạ 4 chốt máy mới — không còn nguyên tắc ⚪ nào.
     assert [n["ma"] for v in d["cong"].values() for n in v if not n["tieu_chi"]] == []
     da = {n["ma"]: n["tieu_chi"] for v in d["cong"].values() for n in v}
+    # 16/12/2026: NTC-G6-5 += G6-AUTO-18 (ROB-ME) theo bản ghi duyet_anh_xa thứ mười bốn (kiểm ngay dưới).
     assert (da["NTC-G2-6"], da["NTC-G5-6"], da["NTC-G6-5"], da["NTC-G7-6"]) == (
-        ["G2-AUTO-12"], ["G5-AUTO-14"], ["G6-AUTO-12"], ["G7-AUTO-10"])
+        ["G2-AUTO-12"], ["G5-AUTO-14"], ["G6-AUTO-12", "G6-AUTO-18"], ["G7-AUTO-10"])
     assert d["duyet_anh_xa"][0]["loi_bac_si"] == "Duyệt nguyên văn (Recommended)"
+    # 16/12/2026: bác sĩ chọn «Duyệt nguyên văn (Recommended)» trên thẻ hỏi — gói TQ-11 ánh xạ hai chốt chuẩn vòng đời.
+    ban_ghi_16 = [x for x in d["duyet_anh_xa"] if x["ngay"] == "2026-12-16"]
+    assert len(ban_ghi_16) == 1 and ban_ghi_16[0]["loi_bac_si"] == "Duyệt nguyên văn (Recommended)"
+    assert "G5-AUTO-17" in da["NTC-G5-5"] and "G6-AUTO-18" in da["NTC-G6-5"]
+    assert "G5-AUTO-17" in ban_ghi_16[0]["pham_vi"] and "G6-AUTO-18" in ban_ghi_16[0]["pham_vi"]
     # 01/12/2026: bác sĩ duyệt ánh xạ chốt của lớp biến thể thiết kế (tiêu chí có điều kiện).
     assert "G1-AUTO-02f" in da["NTC-G1-4"] and "G4-AUTO-16" in da["NTC-G4-2"]
     assert d["duyet_anh_xa"][1]["ngay"] == "2026-12-01"

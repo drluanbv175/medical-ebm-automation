@@ -1206,6 +1206,21 @@
     "nt:tai_lap": "mỗi trang kèm SHA-256 của SAP nguồn"
    }
   },
+  "goi_xac_thuc.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "dieu-phoi-nghien-cuu",
+   "cong": ["*"],
+   "nhiem_vu": [],
+   "viec": "gói xác thực tiêu chí người (chỉ đọc): mỗi mã HUMAN của PHAN_CONG kèm kết quả bộ chấm nguyên văn, vai xác thực, agent lập hồ sơ/rà độc lập và phần người; chỉ trình mục SAN_SANG_XAC_THUC (phần máy của cổng xong + ba chốt trước ký của approve_gate sạch)",
+   "nguoi_dung_phu": ["thong-ke-vien-phan-bien", "phan-bien-doc-lap", "co-van-tac-gia"],
+   "nguoi_kiem": [],
+   "chot_kiem": ["tests/test_goi_xac_thuc_tieu_chi_nguoi_20261215.py"],
+   "nguyen_tac": {
+    "nt:trung_thuc": "bằng chứng bộ chấm nguyên văn, không cắt; mã nằm hai khối lệch trạng thái ⇒ lấy xấu nhất",
+    "tong:dat_chuan": "chỉ trình người mục máy đã kiểm xong và ba chốt trước ký sạch; còn lý do ⇒ không trình",
+    "nt:dao_duc": "không ký, không ghi gate_params/sổ cái, không đổi loại tiêu chí người"
+   }
+  },
   "gom_toan_van_oa.py": {
    "pham_vi": "nghien_cuu",
    "chu": "thu-thu-tai-lieu",

@@ -89,7 +89,10 @@ SCHEMA = "nguyen_tac_cong/v1"
 # (ten + noi_dung: bản nhận xét của người phản biện thật HOẶC của lượt phản biện Claude API có tệp nguồn gốc kiểm được;
 # máy KHÔNG ký thay), khung_cong.G8.toi_cao và khung_cong.G8.huong_hoan_thien[0] theo nguyên văn bảng §3 của gói; bản
 # ghi thứ mười ba của «duyet_anh_xa» và thứ ba của «duyet_khung». Không đổi mã, căn cứ, tiêu chí hay ánh xạ.
-BAM_DA_DUYET = "855b5fa6b4c728adcff03e11336e680870e48129fa09a096d46088a04abde1fc"
+# 16/12/2026: bác sĩ duyệt «Duyệt nguyên văn (Recommended)» (gói GOI-QUYET-DINH-ANH-XA-G5-AUTO-17-G6-AUTO-18_20261216,
+# TQ-11) — NTC-G5-5 += G5-AUTO-17 (DAMOCLES: sổ khuyến nghị DMC trước khoá dữ liệu) · NTC-G6-5 += G6-AUTO-18 (ROB-ME:
+# nguy cơ sai lệch do thiếu bằng chứng của phép gộp); bản ghi thứ mười bốn của «duyet_anh_xa». Không đổi chữ nguyên tắc.
+BAM_DA_DUYET = "cc1fabd5c583b189c36ff629b08a1f07bc8773f4b737e336730f28075aae914b"
 MA_XN = "NTC-XN"
 TRANG_THAI_KHOA_CAPA = ("nghiem_trong", "chinh")
 
