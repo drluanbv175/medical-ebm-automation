@@ -92,8 +92,9 @@ def test_dong_ban_thao_chep_dung_phan_xet():
 
 # ── G6-AUTO-18 ──────────────────────────────────────────────────────────────────────────────────────────────────────
 def _thu_muc(tmp: Path, meta: dict, thiet_ke: str = "sr_ma") -> Path:
-    (tmp / "study_meta.json").write_text(json.dumps(meta, ensure_ascii=False), encoding="utf-8")
-    (tmp / "G1_checkpoint.json").write_text(json.dumps({"design": {"internal_code": thiet_ke}}), encoding="utf-8")
+    (tmp / "study_meta.json").write_text(json.dumps(meta, ensure_ascii=False), encoding="utf-8", newline="\n")
+    (tmp / "G1_checkpoint.json").write_text(json.dumps({"design": {"internal_code": thiet_ke}}),
+        encoding="utf-8", newline="\n")
     return tmp
 
 

@@ -75,7 +75,7 @@ def test_g2_hien_chuong_con_o_can_thi_review(tmp_path):
                           "Nội dung hội đồng và chủ nhiệm đã thống nhất, có biên bản.",
                           "## 5. Dữ liệu được xem, người chuẩn bị báo cáo và quyền xem dữ liệu chưa làm mù\n\n"
                           "[CẦN — chủ nhiệm điền]")
-    (tmp_path / DMC.ten_hien_chuong(ST)).write_text(khung, encoding="utf-8")
+    (tmp_path / DMC.ten_hien_chuong(ST)).write_text(khung, encoding="utf-8", newline="\n")
     st, ev = G2Q.kiem_ke_hoach_an_toan(tmp_path, ST, "rct", META)
     assert st == "REVIEW" and "mục 5 còn trống" in ev
 
@@ -83,22 +83,22 @@ def test_g2_hien_chuong_con_o_can_thi_review(tmp_path):
 def test_g2_hien_chuong_thieu_muc_thi_review(tmp_path):
     _ke_hoach(tmp_path, "Thành lập DMC độc lập gồm hai bác sĩ và một thống kê viên.")
     khung = _dien(DMC.khung_hien_chuong(ST)).replace("## 6. ", "## Sáu ")
-    (tmp_path / DMC.ten_hien_chuong(ST)).write_text(khung, encoding="utf-8")
+    (tmp_path / DMC.ten_hien_chuong(ST)).write_text(khung, encoding="utf-8", newline="\n")
     st, ev = G2Q.kiem_ke_hoach_an_toan(tmp_path, ST, "rct", META)
     assert st == "REVIEW" and "thiếu mục «6." in ev
 
 
 def test_g2_hien_chuong_du_bay_muc_dat(tmp_path):
     _ke_hoach(tmp_path, "Thành lập DMC độc lập gồm hai bác sĩ và một thống kê viên.")
-    (tmp_path / DMC.ten_hien_chuong(ST)).write_text(_dien(DMC.khung_hien_chuong(ST)), encoding="utf-8")
+    (tmp_path / DMC.ten_hien_chuong(ST)).write_text(_dien(DMC.khung_hien_chuong(ST)), encoding="utf-8", newline="\n")
     st, ev = G2Q.kiem_ke_hoach_an_toan(tmp_path, ST, "rct", META)
     assert st == "PASS" and "đủ 7 mục DAMOCLES 2005" in ev
 
 
 def test_khung_chua_dien_khong_bao_gio_dat(tmp_path):
-    (tmp_path / DMC.ten_hien_chuong(ST)).write_text(DMC.khung_hien_chuong(ST), encoding="utf-8")
+    (tmp_path / DMC.ten_hien_chuong(ST)).write_text(DMC.khung_hien_chuong(ST), encoding="utf-8", newline="\n")
     assert len(DMC.kiem_hien_chuong(tmp_path, ST)) == len(DMC.MUC_HIEN_CHUONG)
-    (tmp_path / DMC.ten_so_khuyen_nghi(ST)).write_text(DMC.khung_so_khuyen_nghi(ST), encoding="utf-8")
+    (tmp_path / DMC.ten_so_khuyen_nghi(ST)).write_text(DMC.khung_so_khuyen_nghi(ST), encoding="utf-8", newline="\n")
     assert len(DMC.kiem_so_khuyen_nghi(tmp_path, ST)) == len(DMC.MUC_SO_KHUYEN_NGHI)
 
 
@@ -125,7 +125,8 @@ def test_g5_co_lap_thieu_so_khuyen_nghi_chan_khi_co_du_lieu_that(tmp_path):
 
 def test_g5_co_lap_du_so_khuyen_nghi_dat(tmp_path):
     _ke_hoach(tmp_path, "DSMB gồm 3 thành viên độc lập với nhà tài trợ.")
-    (tmp_path / DMC.ten_so_khuyen_nghi(ST)).write_text(_dien(DMC.khung_so_khuyen_nghi(ST)), encoding="utf-8")
+    (tmp_path / DMC.ten_so_khuyen_nghi(ST)).write_text(_dien(DMC.khung_so_khuyen_nghi(ST)),
+        encoding="utf-8", newline="\n")
     kq = G5Q.tieu_chi_dmc(ST, tmp_path, "rct", META, has_real_data=True)
     assert kq["status"] == "PASS" and "đủ 3 mục" in kq["evidence"]
 

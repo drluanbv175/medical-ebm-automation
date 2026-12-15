@@ -433,6 +433,8 @@ Quy tắc: (1) Minor → sửa + ghi AMD + cập nhật checksum; (2) Major ho�
 - **DMP G5 phải mang nguyên quyết định** (`run_g5_auto` tự in «PHẦN 1B» và dòng «Lưu trữ/hủy» từ bảng; DMP cũ thì chèn đúng khối do `quy_trinh_du_lieu.khoi_dmp` sinh, không viết tay). Câu khuôn «không dùng một thời hạn cứng cho mọi đề tài» chỉ hợp lệ khi đề tài CHƯA chốt thời hạn.
 - Kiểm: `python3 tools/quy_trinh_du_lieu.py kiem --study <mã>` (QT-01…QT-07; số năm lưu trữ / số ngày huỷ bảng nối khác nhau giữa đề cương · G2 · G5 = MÂU THUẪN, lệch cứng) + trục `quy_trinh_du_lieu` của `nhat_quan_xuyen_cong`.
 
+**Sổ khuyến nghị DMC trước khoá dữ liệu — G5-AUTO-17 (DAMOCLES 2005, 15/12/2026):** thử nghiệm can thiệp mà kế hoạch an toàn G2 khai CÓ lập DSMB/DMC ⇒ khoá G5 đòi `G5_DMC_RECOMMENDATIONS_<mã>.md` đủ 3 mục (phiên họp đã diễn ra · khuyến nghị sau mỗi phiên và căn cứ · phản hồi của ban điều hành); có dữ liệu thật mà thiếu ⇒ BLOCK. Kế hoạch an toàn chưa nói rõ có/không lập ⇒ REVIEW (sửa ở nguồn G2, không suy). Khung: `hien_chuong_dmc.khung_so_khuyen_nghi`; nội dung là biên bản thật của hội đồng — agent không bịa phiên họp (chi tiết ở `an-toan-nghien-cuu`).
+
 ## Bài học giả lập biến thể khó (16/11/2026)
 
 - Câu bắt buộc mà nguồn không có: PI khai mã thiếu ở `exports/<mã>/_ma-thieu-theo-bien.csv` (vd KDD) TRƯỚC khi dựng mẫu nhập; người nhập ghi mã (Excel: chữ «KDD»; SPSS: chọn nhãn — mã số thay −9991…). Bộ làm sạch KHÔNG mở truy vấn cho ô mang mã đã khai (đếm `required_missing_coded`, như Missing Data Code của REDCap); ô trống thật và token mặc định (NA, N/A) vẫn bị truy vấn — bản cũ truy vấn cả ô có mã ⇒ đề tài hồi cứu không khoá được G5.
@@ -454,7 +456,7 @@ bạn ĐẠT (điều phối cổng chịu trách nhiệm với điều phối t
 | Nhiệm vụ | Bạn LÀM — đầu ra (tên là HỢP ĐỒNG) | Tiêu chí bạn phải đưa tới ĐẠT | Hồ sơ + lệnh bạn chuẩn bị cho NGƯỜI |
 |---|---|---|---|
 | `G3-T3` — CRF kỹ thuật, từ điển dữ liệu dự kiến, luật kiểm tra | `_bo-bien-rieng.csv` | — (không có tiêu chí cổng; kiểm máy cấp nhiệm vụ: luật kiểm tra CRF: lựa chọn · công thức calc · khoảng hợp lệ · trường bắt buộc; nội dung bảo đảm bằng đánh giá chéo) | — |
-| `G5-T1` — Nạp, làm sạch, đóng truy vấn, khử định danh, khoá dữ liệu, gói tái lặp | `G5_A6_DATA_MGMT_<mã>.md`, `DATA_LOCK_manifest.json`, `G5_REDCap_dictionary_<mã>.csv`, `G5_checkpoint.json` | G5-AUTO-00, G5-AUTO-01, G5-AUTO-02, G5-AUTO-03, G5-AUTO-06, G5-AUTO-07, G5-AUTO-07b, G5-AUTO-08, G5-AUTO-09, G5-AUTO-10, G5-AUTO-11, G5-AUTO-12 | DATA_MANAGER: G5-AUTO-04, G5-AUTO-04b, G5-AUTO-14, G5-AUTO-15, G5-AUTO-16, G5-HUMAN-01 |
+| `G5-T1` — Nạp, làm sạch, đóng truy vấn, khử định danh, khoá dữ liệu, gói tái lặp | `G5_A6_DATA_MGMT_<mã>.md`, `DATA_LOCK_manifest.json`, `G5_REDCap_dictionary_<mã>.csv`, `G5_checkpoint.json` | G5-AUTO-00, G5-AUTO-01, G5-AUTO-02, G5-AUTO-03, G5-AUTO-06, G5-AUTO-07, G5-AUTO-07b, G5-AUTO-08, G5-AUTO-09, G5-AUTO-10, G5-AUTO-11, G5-AUTO-12, G5-AUTO-17 | DATA_MANAGER: G5-AUTO-04, G5-AUTO-04b, G5-AUTO-14, G5-AUTO-15, G5-AUTO-16, G5-HUMAN-01 |
 
 Bạn CHẤM CHÉO (người chấm chuyên môn, rubric RQ1–RQ8 — `hoi_dong_cong.py mau --loai danh_gia_cheo`): `G1-T3` (ke-hoach-trien-khai), `G2-T1` (dao-duc-dang-ky), `G3-T2` (bien-so-nghien-cuu). Không bao giờ chấm đầu ra do chính bạn làm.
 

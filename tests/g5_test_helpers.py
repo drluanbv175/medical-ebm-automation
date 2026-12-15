@@ -606,6 +606,26 @@ def khai_nguong_sai_nhap_lieu(out_dir: Path, nguong: Optional[dict] = None) -> N
     p.write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8", newline="\n")
 
 
+#: Phán xét ROB-ME 2023 mẫu của nhóm tổng quan cho phép gộp chính (G6-AUTO-18, 15/12/2026) — fixture hợp lệ của
+#: tổng quan có gộp phải khai, như thống kê viên bật mô hình chính; máy không tự gán mức.
+ROB_ME_FIXTURE = [{
+    "tong_hop": "Kết cục chính — can thiệp so với chứng (thước đo gộp theo SAP)",
+    "ket_qua_biet_vang": "Không có nghiên cứu đủ điều kiện nào thiếu kết quả cho phép gộp này.",
+    "ket_qua_chua_biet_vang": "Đã đối chiếu sổ đăng ký thử nghiệm và đề cương từng nghiên cứu; không thấy kết quả "
+                              "định trước bị bỏ.",
+    "phan_doan": "thap",
+    "ly_do": "Mọi nghiên cứu đủ điều kiện đều góp kết quả; không có dấu hiệu báo cáo chọn lọc.",
+}]
+
+
+def khai_rob_me_g6(out_dir: Path, rob_me: Optional[list] = None) -> None:
+    """Ghi gate_params.G6.rob_me (ROB-ME 2023, G6-AUTO-18) vào study_meta — giữ khoá khác của G6."""
+    p = Path(out_dir) / "study_meta.json"
+    meta = _doc_json(p)
+    meta.setdefault("gate_params", {}).setdefault("G6", {})["rob_me"] = list(rob_me or ROB_ME_FIXTURE)
+    p.write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8", newline="\n")
+
+
 def prepare_clean_g5_study(
     study: str,
     source_data: Path,
