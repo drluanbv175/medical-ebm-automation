@@ -151,7 +151,8 @@ NHIEM_VU: Dict[str, List[Dict[str, Any]]] = {
         _nv("G1-T2", "Sổ bằng chứng và cơ sở lý luận", "tong-quan-y-van", ("G1_A2b_EVIDENCE_LEDGER_<mã>.md",),
             ("tham-dinh-phe-binh",)),
         _nv("G1-T3", "Kế hoạch triển khai, sổ rủi ro, kinh phí", "ke-hoach-trien-khai",
-            ("G1_A13_IMPLEMENTATION_PLAN_<mã>.md", "G1_A13b_RISK_REGISTER_<mã>.md"), ("quan-ly-du-lieu", "co-van-tac-gia")),
+            ("G1_A13_IMPLEMENTATION_PLAN_<mã>.md", "G1_A13b_RISK_REGISTER_<mã>.md"),
+            ("quan-ly-du-lieu", "co-van-tac-gia")),
         # VÁ 10/10/2026: thêm đầu ra hợp đồng của PHA PHÁT TRIỂN bộ câu hỏi — `tools/pha_phat_trien_cong_cu.py mau`
         # dựng `pha_cong_cu/` (phiếu chấm CVI của hội đồng chuyên gia + nhật ký phỏng vấn nhận thức); danh mục cũ chỉ
         # khai A2 nên nhiệm vụ «có đầu ra» chỉ vì đề cương tồn tại (đo C1a: bộ câu hỏi tự xây, đề cương khoá pha I-CVI,
@@ -253,8 +254,8 @@ NHIEM_VU: Dict[str, List[Dict[str, Any]]] = {
             ("A12_CITATION_VERIFICATION_<mã>.md", "A12_RETRACTION_RECEIPT.json"), ("thu-thu-tai-lieu",)),
     ],
     "G8": [
-        # 15/12/2026: chữ nhiệm vụ theo NTC-G8-1 đã sửa («TQ-11 G8 duyệt A», 14/12) — bản nhận xét có thể là lượt Claude API
-        # có nguồn gốc; người chấm nối CUỐI (biên bản cũ chỉ cần ≥1 người chấm thuộc danh sách — vẫn hợp lệ).
+        # 15/12/2026: chữ nhiệm vụ theo NTC-G8-1 đã sửa («TQ-11 G8 duyệt A», 14/12) — bản nhận xét có thể là lượt
+        # Claude API có nguồn gốc; người chấm nối CUỐI (biên bản cũ chỉ cần ≥1 người chấm thuộc danh sách — vẫn hợp lệ).
         _nv("G8-T1", "Bảng rà trước nộp A9 (bình duyệt đối kháng); bản nhận xét phản biện độc lập của người thật hoặc "
             "lượt Claude API có nguồn gốc",
             "binh-duyet", ("G8_A9_PRESUBMISSION_<mã>.md", "G8_checkpoint.json"),

@@ -20,7 +20,7 @@ def test_agent_gate_senior_governance_passes_current_repo():
     assert report["ready"], report["findings"]
     assert report["summary"]["source_agents"] == 67
     assert report["summary"]["clinical_agents_expected"] == 21
-    assert report["summary"]["research_agents_expected"] == 45  # 28 + 14 hội đồng cổng (06/10/2026) + 3 vai rà (15/12/2026)
+    assert report["summary"]["research_agents_expected"] == 45  # 28 + 14 hội đồng cổng (06/10) + 3 vai rà (15/12/2026)
     assert report["summary"]["guardrail_agents_expected"] == 1
 
 
