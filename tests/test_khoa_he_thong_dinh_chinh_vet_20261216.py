@@ -104,9 +104,13 @@ def test_tu_choi_dinh_chinh_sai_dich(goc, stt_loi):
     _trung_ma(goc)
     sk = V.su_kien_cua(goc / "qms", KH.TEP_KHOA)
     khoa = next(e for e in sk if e.get("loai") == KH.LOAI_SU_KIEN)
-    stt, ly_do = {"khong_ton_tai": (999, LY_DO), "su_kien_khoa": (khoa["stt"], LY_DO),
-                  "ly_do_ngan": (sk[-1]["stt"], "nhầm")}[stt_loi]
-    with pytest.raises(ValueError):
+    # Khớp ĐÚNG thông điệp của từng chốt: sự kiện khoá cũng rơi vào nhánh «chỉ còn MỘT sự kiện» (mã None) nếu thiếu
+    # chốt loại — so thông điệp mới bắt được chốt bị gỡ (đột biến KC-KHT-DINH-CHINH-LOAI-DICH).
+    stt, ly_do, thong_diep = {
+        "khong_ton_tai": (999, LY_DO, "không phải THAY_DOI_HE_THONG"),
+        "su_kien_khoa": (khoa["stt"], LY_DO, "không phải THAY_DOI_HE_THONG"),
+        "ly_do_ngan": (sk[-1]["stt"], "nhầm", "quá ngắn")}[stt_loi]
+    with pytest.raises(ValueError, match=thong_diep):
         KH.dinh_chinh_vet(goc, stt, ly_do, TN)
 
 
