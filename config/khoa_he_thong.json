@@ -879,6 +879,41 @@
     "vai": "agent",
     "ma": "dieu-phoi-g0"
    }
+  },
+  {
+   "ma": "TD-20261215-v1-27",
+   "phien_ban": 1,
+   "luc": "2026-12-15T01:04:22Z",
+   "ly_do": "Chốt điều khoản gửi toàn văn sang Claude API (lời bác sĩ 15/12/2026 «Duyệt a,b và c», mục c): kiem_trich_dan_toan_van.duoc_gui_api() fail-closed — chỉ gửi PMC/Europe PMC XML truy cập mở, bản Unpaywall «_UPW», kho toan_van_trong_nuoc/, bài có tiền tố DOI tạp chí trong nước (config/tap_chi_trong_nuoc_doi.json, 11 tiền tố đã tra Crossref) hoặc Crossref ghi giấy phép creativecommons.org cho bản công bố (vor/unspecified, hết cấm vận, DOI khớp); không DOI hoặc thuê bao ⇒ «có trong kho nhưng không gửi Claude API», máy chỉ đối chiếu abstract. Áp cho cả kiem_tong_quan_g0_api (chia_dieu_khoan) và A12 toàn văn (PDF đặt tay + PDF EndNote). Đo thật chạy khô: A12 C1a 21→14 tệp gửi (7 bản thuê bao, chủ yếu J Clin Epidemiol), BTM 24→27; kiểm G0 C1a 25→31, BTM 18→46 bài có toàn văn gửi. 21/21 đột biến (TQG0-* + DK-*) bị bắt. Không đổi mã cổng, không đổi tệp đề tài.",
+   "tep": [
+    "tools/kiem_trich_dan_toan_van.py",
+    "tools/kiem_tong_quan_g0_api.py",
+    "config/tap_chi_trong_nuoc_doi.json",
+    "tests/test_dieu_khoan_toan_van_api_20261215.py",
+    "tests/test_kiem_trich_dan_toan_van_20261121.py",
+    "tests/test_kiem_tong_quan_g0_toan_van_dieu_khoan_20261215.py",
+    "config/dot_bien/kiem-tong-quan-g0-toan-van-dieu-khoan-20261215.json",
+    "config/phan_cong_cong_cu.json"
+   ],
+   "can_cu": [
+    {
+     "loai": "commit",
+     "gia_tri": "afa9b14e"
+    },
+    {
+     "loai": "pr",
+     "gia_tri": "drluanbv175/medical-ebm-automation#661"
+    },
+    {
+     "loai": "lenh",
+     "gia_tri": "python3 tools/kiem_dot_bien_dinh_ky.py --chi TQG0-BO-TRONG-NUOC,TQG0-BO-UPW,TQG0-GUI-THUE-BAO,TQG0-KHONG-NEU-THUE-BAO,TQG0-BO-DOI-PUBMED,TQG0-BO-GIAY-PHEP,TQG0-BO-MO-RONG-DS,TQG0-PUBMED-BO-DOI,DK-MO-TAT-CA,DK-KHONG-DOI-VAN-GUI,DK-BO-XML-OA,DK-BO-UPW,DK-BO-KHO-TRONG-NUOC,DK-BO-TIEN-TO-TRONG-NUOC,DK-BO-CROSSREF-CC,DK-CC-NHAN-TDM,DK-CC-NHAN-AM,DK-CC-NHAN-CAM-VAN,DK-CROSSREF-DOI-LECH,DK-A12-PDF-TAY-THUE-BAO,DK-A12-ENDNOTE-THUE-BAO"
+    }
+   ],
+   "capa": "CAPA-20261214-02",
+   "tac_nhan": {
+    "vai": "agent",
+    "ma": "dieu-phoi-g0"
+   }
   }
  ]
 }
