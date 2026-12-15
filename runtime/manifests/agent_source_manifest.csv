@@ -14,7 +14,7 @@ path,sha256,size_bytes
 
 .claude/agents/chan-doan-xac-suat.md,74e78ef30c2566c29e4d98cdba913842e96046dd952a4576469b3d6b7a7caac8,24783
 
-.claude/agents/co-mau-nghien-cuu.md,503e46fbe38437e218de0f356a91dc39156ce4171ed277a9a8f303fbf289cdb4,54510
+.claude/agents/co-mau-nghien-cuu.md,828d344618974dd99d6d40ce12c3878b94d8a4ac90928ffc74113dcd7d4ab54b,56021
 
 .claude/agents/cong-cu-do-luong.md,d50c05a66262525e6925e80b66fc316cf3ce5fbf7dd6fded295e116a403f544b,45000
 
@@ -112,7 +112,7 @@ path,sha256,size_bytes
 
 .claude/agents/theo-doi-benh-man.md,c24609e03deef88cf345d3de0d4121ec7c2b636526574034702b808ca305e2e4,25915
 
-.claude/agents/thiet-ke-nghien-cuu.md,edf68724f01f0ce52f819a932fb7628a0c0274be67c902f49a570997aa186735,123405
+.claude/agents/thiet-ke-nghien-cuu.md,ddd65d7a2cae389c9b772f6c10daeca37ac342eab3ba804d1e4a306822ec0aad,125297
 
 .claude/agents/thu-thu-tai-lieu.md,ca3140de0d70b1cc4f1cb64e683ebf14f1188883f6298520afdc22d7e0f3771a,34352
 
@@ -126,4 +126,4 @@ path,sha256,size_bytes
 
 .claude/agents/trong-tai-tranh-bien.md,f1d2453110afe19d45aaf22a0cf67b0b6d30e48617019723fb54b67b9a8b7bd6,14071
 
-.claude/agents/viet-ban-thao.md,bfe15d32dd90bb95da716d36d4c564c97bc7016296c32f02ae0f8790187ac01c,113470
+.claude/agents/viet-ban-thao.md,0f38fc2ca3b93086e15c5e64ac9ff7a96fdf83556812e9456521da66a13979a0,116585

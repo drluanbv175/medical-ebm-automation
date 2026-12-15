@@ -2701,6 +2701,8 @@ class TronVong:
         def _dien(hop: List[Dict[str, str]], n_hop_cuoi: int, nhanh: str = "") -> int:
             """Điền ngược từ hộp chính cuối; trả n hộp chính ĐẦU của chuỗi."""
             cur = n_hop_cuoi
+            hoan: List[Dict[str, str]] = []
+            khong_nhan = 0
             for r in reversed(hop):
                 if r["loai"] == "chinh":
                     r["n"] = str(cur)
@@ -2708,9 +2710,20 @@ class TronVong:
                 ten = r["buoc"].casefold()
                 if its and r.get("nhanh") in its:
                     k = its[r["nhanh"]][1]  # tháng của giai đoạn có trong dữ liệu khoá nhưng thiếu kết cục
+                elif r["loai"] == "ghi_nhan" and ten.startswith("nhận can thiệp"):
+                    # 15/12/2026 (thí điểm — `ve_bieu_do.MAU_SO_DO_LUONG_BIEN_THE["thi_diem"]`): số nhận can thiệp =
+                    # số được phân bổ − số không nhận; hộp «không nhận» đứng TRƯỚC (điền sau trong vòng ngược) ⇒ hoãn
+                    hoan.append(r)
+                    continue
+                elif r["loai"] == "ghi_nhan" and "không nhận can thiệp" in ten:
+                    # 15/12/2026: người không nhận can thiệp vẫn ở mẫu số chỉ số khả thi — số mô phỏng nhỏ (3%)
+                    ty = next((t for khoa, t in self._TY_LE_LOAI_LUONG if khoa in ten), 0.03)
+                    k = min(cur, max(1, round(cur * ty * rng.uniform(0.8, 1.2))))
+                    khong_nhan = k
                 elif r["loai"] == "ghi_nhan":
                     # 06/12/2026 (đo lặp): bỏ cuộc trước lần đo cuối — ĐẾM TỪ DỮ LIỆU KHOÁ (người thiếu lần đo cuối,
-                    # theo nhóm như `_chia_nhanh_luong`: nhánh đầu = giá trị 1); KHÔNG cộng vào luồng (vẫn phân tích)
+                    # theo nhóm như `_chia_nhanh_luong`: nhánh đầu = giá trị 1); KHÔNG cộng vào luồng (vẫn phân tích).
+                    # 15/12/2026 (thí điểm): người mất theo dõi trước mốc cuối (cột giữ chân = 0), theo nhóm
                     k = min(cur, bo_cuoc.get(("1" if ten_nhanh.index(nhanh) == 0 else "0") if nhanh else "", 0))
                 elif (any(x in ten for x in self._HOP_LOAI_THEO_DU_LIEU) and not ten_nhanh and n_ds >= cur
                       and hop is truc):
@@ -2729,6 +2742,8 @@ class TronVong:
                     r["ly_do"] = "; ".join(f"{a}: {b}" for a, b in zip(ly, so))
                 r["n"] = str(k)
                 cur += 0 if r["loai"] == "ghi_nhan" else k
+            for r in hoan:  # hộp ghi nhận «Nhận can thiệp…» trên cùng hộp chính đầu (không có hộp loại xen giữa)
+                r["n"] = str(max(0, cur - khong_nhan))
             return cur
 
         truc = [r for r in dong if not r.get("nhanh")]
@@ -2761,6 +2776,20 @@ class TronVong:
             for tep in sorted((self.out / "05_clean_locked").glob("*.csv")) if td else []:
                 with tep.open(encoding="utf-8", newline="") as f:
                     ra[""] = sum(1 for r in csv.DictReader(f) if str(r.get(td) or "").strip() in ("0", "0.0"))
+                break
+            return ra
+        td = ((getattr(self, "kb", None) or {}).get("bien_the") or {}).get("thi_diem") or {}
+        if td.get("cot_giu_chan"):
+            # 15/12/2026 (thí điểm/khả thi): hộp ghi nhận «Mất theo dõi trước mốc cuối» = người có cột giữ chân = 0
+            # trong dữ liệu khoá, theo nhóm phân bổ (cột nhóm của kịch bản) — họ vẫn ở mẫu số chỉ số giữ chân
+            gc, nh, ra = td["cot_giu_chan"], td.get("cot_nhom"), {"": 0}
+            for tep in sorted((self.out / "05_clean_locked").glob("*.csv")):
+                with tep.open(encoding="utf-8", newline="") as f:
+                    for r in csv.DictReader(f):
+                        if str(r.get(gc) or "").strip() in ("0", "0.0"):
+                            g = str(r.get(nh) or "").strip().replace(".0", "") if nh else ""
+                            ra[g] = ra.get(g, 0) + 1
+                            ra[""] += 1 if g else 0
                 break
             return ra
         cot = ts.get("cot_lan_do") if ts.get("loai_dac_thu") == "do_lap" else None
@@ -2814,6 +2843,9 @@ class TronVong:
                   {})
         # 06/12/2026: phân tích đặc thù (đo lặp…) khai cột nhóm bằng «nhom»
         bien = ts.get("outcome") if self.thiet_ke == "case_control" else (ts.get("group") or ts.get("nhom"))
+        # 15/12/2026 (thí điểm): phân tích chính là tỷ lệ chỉ số khả thi trên cả mẫu (không khai nhóm) ⇒ chia nhánh theo
+        # cột nhóm phân bổ của kịch bản (trước đây chia đều — lệch số người mỗi nhóm của dữ liệu khoá khi không cân)
+        bien = bien or ((self.kb.get("bien_the") or {}).get("thi_diem") or {}).get("cot_nhom")
         dem1 = dem = 0
         for tep in sorted((self.out / "05_clean_locked").glob("*.csv")) if bien else []:
             with tep.open(encoding="utf-8", newline="") as f:

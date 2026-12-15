@@ -1081,8 +1081,20 @@ _GHI_DE.update({
 # của đề cương không có tiêu chí ⇒ bài báo thí điểm luôn «chưa đo được»; mục kết quả 13a, 16, 17a chỉ có biểu thức KẾ
 # HOẠCH của K17 ⇒ câu kế hoạch chép sang Kết quả đủ đạt dù không có con số nào. Ghi đè: mục bao_cao có tiêu chí riêng,
 # mục kết quả đòi thêm SỐ (so_lieu).
-_yt_td = lambda ma: TC._CONSORT_PILOT[ma][3]  # noqa: E731 — yếu tố K17 của mục (dùng lại, không chép biểu thức)
-_SO_NGUOI_TD = r"\d+\s*người[^.\n]{0,60}(được )?(ngẫu nhiên hoá|phân bổ|tiếp cận|sàng lọc|đánh giá|phân tích)"
+# 15/12/2026 (lượt giả lập rct_thi_diem, chấm tay bản thảo mẫu): 13a/16/17a từng giữ yếu tố K17 («số người được tiếp
+# cận», «từng mục tiêu») — đó là câu KẾ HOẠCH; bản thảo đúng chuẩn viết số thật («Có 112 người được đánh giá tiêu
+# chuẩn», «tỷ lệ giữ chân 85,0% (KTC 95% Wilson 73,9–91,9%)») vẫn bị báo thiếu. Nay mỗi yếu tố đòi câu KẾT QUẢ có số.
+# Số phải GẮN với đúng bước (dạng «<bước>: N người» của sổ sàng lọc G7, hoặc «N người được <bước>» liền nhau) — số của
+# bước khác cùng câu không được tính (vd «Có người được đánh giá tiêu chuẩn chọn, 60 người được ngẫu nhiên hoá»).
+_TIEP_CAN_SO = (r"(tiếp cận|sàng lọc|đánh giá (đủ )?tiêu chuẩn)[^.\n\d:]{0,30}:\s*\d+\s*người|\d+\s*người (được )?"
+                r"(tiếp cận|sàng lọc|đánh giá (đủ )?tiêu chuẩn)")
+_NGAU_NHIEN_SO = (r"\d+\s*người (được )?(phân bổ )?(ngẫu nhiên hoá|phân bổ)|(phân bổ ngẫu nhiên|ngẫu nhiên hoá)\s*:\s*"
+                  r"\d+\s*người")
+_NHAN_CAN_THIEP_SO = (r"(?<!hông )nhận (đúng )?can thiệp[^.\n\d:]{0,40}:\s*\d+\s*người|\d+\s*(/\s*\d+\s*)?người"
+                      r"[^.\n\d,;()]{0,60}(?<!hông )nhận (đúng )?can thiệp")
+_DANH_GIA_MUC_TIEU_SO = (r"(đưa vào|được) (phân tích|đánh giá) (các |từng |mỗi )?(chỉ số|mục tiêu)[^.\n\d:]{0,80}:\s*"
+                         r"\d+\s*người|\d+\s*người (được )?(đánh giá|phân tích|đưa vào phân tích)[^.\n]{0,60}"
+                         r"(chỉ số|mục tiêu|khả thi)")
 _TY_LE_KTC_SO = TC._cung_cau(TC.CHI_SO_KHA_THI, KTC_CO_SO_BT, 240)
 _THAY_DOI_PP = (r"(thay đổi|sửa đổi|điều chỉnh)[^.\n]{0,160}(sau khi|trong khi|từ khi)[^.\n]{0,60}(bắt đầu|tuyển|tiến "
                 r"hành)|không (có )?(thay đổi|sửa đổi)[^.\n]{0,120}(phương pháp|đề cương|tiêu chuẩn|chỉ số|cách đo)")
@@ -1109,17 +1121,21 @@ _GHI_DE.update({
     ("CONSORT Pilot 2016", "13a"): _g(
         ("ket_qua",), "Theo nhóm: số người được tiếp cận/đánh giá tiêu chuẩn, ngẫu nhiên hoá, nhận can thiệp và được "
                       "đánh giá cho từng mục tiêu — có số.",
-        (*_yt_td("13a"), _y("số người theo từng bước", _SO_NGUOI_TD, so_lieu=True))),
+        (_y("số được tiếp cận/đánh giá tiêu chuẩn có số", _TIEP_CAN_SO, so_lieu=True),
+         _y("số được ngẫu nhiên hoá có số", _NGAU_NHIEN_SO, so_lieu=True),
+         _y("số nhận can thiệp có số", _NHAN_CAN_THIEP_SO, so_lieu=True),
+         _y("số được đánh giá cho các mục tiêu khả thi có số", _DANH_GIA_MUC_TIEU_SO, so_lieu=True))),
     ("CONSORT Pilot 2016", "14b"): _g(
         ("ket_qua", "ban_luan"), "Lý do thí điểm kết thúc (đủ thời gian theo dõi, đủ số người) hoặc bị dừng.",
         (_y("lý do kết thúc/dừng", r"(kết thúc|dừng|ngừng)[^.\n]{0,160}(theo (kế hoạch|đề cương|dự kiến)|vì|do|khi "
                                    r"(đủ|hết))"),)),
     ("CONSORT Pilot 2016", "16"): _g(
         ("ket_qua",), "Mẫu số của từng phân tích theo mục tiêu (theo nhóm khi phù hợp) — có số.",
-        (*_yt_td("16"), _y("mẫu số có số", r"\d+\s*người|mẫu số[^.\n]{0,40}\d+|\bn\s*=\s*\d+", so_lieu=True))),
+        (_y("mẫu số của chỉ số khả thi có số", TC._cung_cau(r"\d+\s*người|mẫu số[^.\n]{0,40}\d+|\bn\s*=\s*\d+|"
+                                                            r"\d+\s*/\s*\d+", TC.CHI_SO_KHA_THI, 200), so_lieu=True),)),
     ("CONSORT Pilot 2016", "17a"): _g(
         ("ket_qua",), "Kết quả từng mục tiêu kèm độ bất định (KTC 95%), theo nhóm khi phù hợp — có số.",
-        (*_yt_td("17a"), _y("chỉ số khả thi kèm KTC có số", _TY_LE_KTC_SO, so_lieu=True))),
+        (_y("chỉ số khả thi kèm KTC có số", _TY_LE_KTC_SO, so_lieu=True),)),
     ("CONSORT Pilot 2016", "18"): _g(
         ("ket_qua", "ban_luan"), "Kết quả các phân tích khác có ích cho thử nghiệm xác định (vd độ lệch chuẩn, tỷ lệ "
                                  "biến cố ở nhóm chứng để tính cỡ mẫu).",
@@ -1475,6 +1491,18 @@ _CONSORT_BIEN_THE: Dict[str, Dict[str, tuple]] = {
                 {"theo từng nhóm": _y("theo từng trình tự và giai đoạn", TC.TRINH_TU_VA_GIAI_DOAN)}),
         "25": ("Có bảng đặc điểm nền theo trình tự (CONSORT crossover 2019 mục 15).",
                {"theo nhóm": _y("theo trình tự", _DON_VI_BC_NEN)}),
+    },
+    # 15/12/2026 (thí điểm/khả thi): CONSORT Pilot 2016 (Eldridge 2016, PMID 27777223) thay mục kết quả 17a bằng «kết
+    # quả từng mục tiêu kèm độ bất định, theo nhóm khi phù hợp» và ghi 17b (hiệu ứng tuyệt đối + tương đối của kết cục
+    # nhị phân) «Not applicable» — thí điểm không ước lượng hiệu quả so sánh (Thabane 2010, PMID 20053272). Đo trên bản
+    # thảo lượt giả lập rct_thi_diem: CONSORT 2025 mục 26 đòi hai hiệu ứng đó vì kết cục là tỷ lệ ⇒ «thiếu» sai chuẩn.
+    "pilot_feasibility": {
+        "26": ("Mỗi chỉ số khả thi và kết cục mô tả: số phân tích, kết quả kèm KTC có số, theo nhóm phân bổ khi phù "
+               "hợp (CONSORT Pilot 2016 mục 17a; 17b không áp dụng).",
+               {"hiệu ứng tuyệt đối (kết cục nhị phân)": _y("chỉ số khả thi kèm KTC có số", _TY_LE_KTC_SO,
+                                                            so_lieu=True),
+                "hiệu ứng tương đối (kết cục nhị phân)": _y("theo nhóm phân bổ", r"(ở|theo|mỗi|từng) nhóm|nhóm (can "
+                                                                                 r"thiệp|chứng|đối chứng)")}),
     },
     # 11/12/2026 (YC-06, trọn vòng loạt N-of-1): bảng kiểm CENT 2015 (CC BY 4.0, consort-spirit.org — đọc 11/12/2026)
     # thay mục 13a bằng 13a.1 (số và trình tự giai đoạn hoàn thành) và 13a.2 «For series»: số người được ghi danh,

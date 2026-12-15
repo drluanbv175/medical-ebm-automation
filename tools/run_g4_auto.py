@@ -1323,9 +1323,12 @@ def _dien_khung(sap: str, khung, design_code, hypothesis_type: str = "superiorit
             thay["- **Đơn vị / ngưỡng:** [CẦN]  "] = (
                 f"- **Đơn vị / ngưỡng:** {kc['type']}" + (f" — {kc['measure']}" if kc.get("measure") else "") + "  ")
     phu = list(khung.get("ket_cuc_phu") or [])
+    # 15/12/2026 (giả lập thí điểm — 4 kết cục phụ): khuôn có HAI ô; kết cục phụ thứ 3 trở đi G1 đã chốt nối ngay sau
+    # ô 2 (trước đây bị cắt mất ⇒ SAP không nhắc biến của chúng, MT-09 «SAP chưa gọi đúng tên biến»)
+    du_phu = "".join(f"\n- **Kết cục phụ {j + 1}:** {phu[j]}{nhan}  " for j in range(2, len(phu)))
     for i, dong in enumerate(("- **Kết cục phụ 1:** [CẦN]  ", "- **Kết cục phụ 2:** [CẦN]  ")):
         if i < len(phu):
-            thay[dong] = f"- **Kết cục phụ {i + 1}:** {phu[i]}{nhan}  "
+            thay[dong] = f"- **Kết cục phụ {i + 1}:** {phu[i]}{nhan}  " + (du_phu if i == 1 else "")
         elif khung.get("phu_da_khai"):  # 16/11/2026: G1 đã chốt ÍT kết cục phụ hơn số ô ⇒ ô dư ghi «không có»
             thay[dong] = f"- **Kết cục phụ {i + 1}:** Không có — G1 chốt {len(phu)} kết cục phụ{nhan}  "
     if khung.get("phu_da_khai") and not phu:
@@ -1407,6 +1410,13 @@ def _them_bien_vai_tro(sap: str, khung) -> str:
 
     cau_truc = [f"{nhan} `{b}` ({khai.get(b) or b})" for k, nhan in _NHAN_VAI_TRO_CAU_TRUC
                 for b in [(khung.get("bien_cau_truc") or {}).get(k)] if _chua_nhac(b)]
+    # 15/12/2026 (MT-09, giả lập thí điểm): biến nhóm phân bổ/phơi nhiễm mà SAP chưa gọi tên — thiết kế không có mô
+    # hình đa biến ghi §5 «không áp dụng» nên dòng «Biến độc lập đưa vào» không nhắc nó, dù §4 vẫn trình bày theo nhóm
+    # — cùng điều kiện của MT-09: chưa có tên biến lẫn khái niệm của nó trong SAP
+    from ma_tran_muc_tieu_bien import bo_dau  # noqa: PLC0415
+
+    cau_truc += [f"biến nhóm phân bổ/phơi nhiễm `{b}` ({khai.get(b) or b})" for b in khung.get("bien_phoi_nhiem") or []
+                 if _chua_nhac(b) and not (khai.get(b) and bo_dau(khai[b]) in bo_dau(sap))]
     m4 = re.search(r"^### §4[^\n]*\n", sap, re.M)
     if cau_truc and m4:
         tb = re.compile(r"^- \*\*Trình bày:\*\*", re.M).search(sap, m4.end())
@@ -1489,6 +1499,7 @@ def _khung_sap(out, meta):
         "khai_niem": khai,
         "bien_cau_truc": {k: vt.get(k) for k, _ in _NHAN_VAI_TRO_CAU_TRUC},
         "bien_mo_ta": list(vt.get("mo_ta") or []),
+        "bien_phoi_nhiem": list(vt.get("phoi_nhiem") or []),
         # 05/12/2026: biến tổn hại (vai «ton_hai») ⇒ SAP §15, không vào §3/Bảng 1
         "bien_ton_hai": list(vt.get("ton_hai") or []),
         "dinh_nghia_thay_the": _DTT_tu_ma_tran(dong_mt),

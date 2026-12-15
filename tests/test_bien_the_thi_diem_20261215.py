@@ -19,6 +19,7 @@ văn bảng gốc)."""
 from __future__ import annotations
 
 import random
+import re
 import sys
 from pathlib import Path
 
@@ -256,3 +257,327 @@ def test_g6_script_thi_diem_la_ho_ty_le_khong_phai_cox():
     v_cu = {**v, "thi_diem_ty_le": False}
     assert "proportion" not in G6Q._ho_mo_hinh_script(G6.R_ANALYSIS_MAP_FUNC("rct", v_cu, 60, 0.05, None, None,
                                                                              "PREVALENCE"))[:1]
+
+
+# ═══════════════════════════════════ 15/12/2026 (tối) — lượt giả lập trọn vòng rct_thi_diem
+# Lượt giả lập lộ: (1) sơ đồ luồng dùng khuôn RCT chung trừ người mất theo dõi khỏi luồng ⇒ «Phân bổ ngẫu nhiên: 65
+# người» khi dữ liệu khoá có 60 người được ngẫu nhiên hoá; (2) đề cương thiếu khung so sánh (SPIRIT 2025 mục 12),
+# cách xác định người tham gia (CONSORT Pilot 4c) và số theo bước của 13a; (3) bản thảo K18 13a/16/17a đòi câu KẾ
+# HOẠCH, CONSORT 2025 mục 26 đòi hiệu ứng tuyệt đối/tương đối mà CONSORT Pilot ghi 17b «Not applicable», mục 28 thiếu
+# «định trước». Bản thảo mẫu `ban_thao_thi_diem.md` do hệ viết để kiểm tiêu chí (số liệu ví dụ, không người bệnh thật).
+import bieu_do_bao_cao as BB  # noqa: E402
+import tieu_chi_ban_thao as TBT  # noqa: E402
+import ve_bieu_do as VB  # noqa: E402
+
+BT_MAU = (BASE / "tests" / "fixtures" / "k17_bien_the" / "ban_thao_thi_diem.md").read_text(encoding="utf-8")
+META_TD = {"gate_params": {"G1": {BT.KHOA_G1: {"ma": "pilot_feasibility"}}}}
+
+
+def _hop_thi_diem(so: dict) -> list:
+    """Khuôn sơ đồ thí điểm điền số theo tên bước (khoá: (nhánh, tiền tố bước)); lý do để trống (không chia số)."""
+    hop = VB.mau_so_do_luong("rct", bien_the=BT.mau_so_do_luong(META_TD))
+    for r in hop:
+        r["n"] = str(next(v for (nh, tt), v in so.items() if nh == r["nhanh"] and r["buoc"].startswith(tt)))
+        r["ly_do"] = ""
+    return hop
+
+
+_SO_TD = {("", "Đánh giá"): 84, ("", "Loại trừ"): 24, ("", "Phân bổ"): 60,
+          **{x: v for nh, mat in (("Can thiệp", 5), ("Chứng", 4)) for x, v in (
+              ((nh, "Được phân bổ"), 30), ((nh, "Không nhận"), 1), ((nh, "Nhận can thiệp"), 29),
+              ((nh, "Mất theo dõi"), mat), ((nh, "Đưa vào"), 30))}}
+
+
+def test_so_do_luong_thi_diem_giu_moi_nguoi_duoc_phan_bo_trong_mau_so():
+    assert BT.mau_so_do_luong(META_TD) == "thi_diem"
+    hop = _hop_thi_diem(_SO_TD)
+    loai = {r["buoc"]: r["loai"] for r in hop if r["nhanh"] == "Can thiệp"}
+    assert [lo for b, lo in loai.items() if not b.startswith(("Được phân bổ", "Đưa vào"))] == ["ghi_nhan"] * 3
+    k = BB.kiem_so_hoc_luong(hop)
+    assert not k["loi"], k["loi"]
+    # cùng số trên khuôn RCT chung ⇒ lệch số học (người mất theo dõi bị trừ khỏi luồng) — đúng lỗi lượt giả lập
+    chung = VB.mau_so_do_luong("rct")
+    for r in chung:
+        r["n"] = str(next(v for (nh, tt), v in _SO_TD.items() if nh == r["nhanh"] and r["buoc"].startswith(tt)))
+        r["ly_do"] = ""
+    assert BB.kiem_so_hoc_luong(chung)["loi"]
+
+
+def test_g7_can_thiep_thuc_te_doc_hop_ghi_nhan_cua_thi_diem(tmp_path):
+    import csv  # noqa: PLC0415
+
+    import run_g7_auto as G7  # noqa: PLC0415
+
+    with (tmp_path / G7.TEP_SO_DO_LUONG_G7.format(study="TD")).open("w", encoding="utf-8", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=["buoc", "n", "loai", "nhanh", "ly_do"])
+        w.writeheader()
+        w.writerows(_hop_thi_diem(_SO_TD))
+    ra = " ".join(G7._can_thiep_thuc_te_g7(tmp_path, "TD"))
+    assert "29/30 người ở nhóm can thiệp" in ra and "29/30 người ở nhóm chứng" in ra, ra
+
+
+def _cham_bt(md: str, chuan: str = CHUAN) -> dict:
+    bt = TBT.tach_ban_thao(md, nghiem=True)
+    return {m.ma: K.cham_muc(m, bt.md_sach, bt.cac_phan, khoi_fn=bt.khoi, co_so_lieu=True)
+            for m in TBT.danh_sach_muc_ban_thao(chuan, "rct", "pilot_feasibility")}
+
+
+def test_k18_consort_pilot_dat_tren_ban_thao_mau():
+    chua = {ma: r.thieu for ma, r in _cham_bt(BT_MAU).items() if r.trang_thai != "dat"}
+    assert not chua, chua
+
+
+@pytest.mark.parametrize("ma, cap, thieu", [
+    ("13a", [("Có 112 người được đánh giá tiêu chuẩn chọn", "Có người được đánh giá tiêu chuẩn chọn")],
+     "số được tiếp cận/đánh giá tiêu chuẩn có số"),
+    ("13a", [("30 người nhóm can thiệp nhận can thiệp", "nhóm can thiệp nhận can thiệp")], "số nhận can thiệp có số"),
+    ("13a", [("51 người được đánh giá ở tuần 12", "người được đánh giá ở tuần 12")],
+     "số được đánh giá cho các mục tiêu khả thi có số"),
+    ("17a", [("85,0% (51/60; KTC 95% 73,9% đến 91,9%)", "85,0%"), ("(KTC 95% 62,7% đến 90,5%)", "")],
+     "chỉ số khả thi kèm KTC có số"),
+])
+def test_k18_consort_pilot_ket_qua_doi_so_gan_dung_buoc(ma, cap, thieu):
+    r = _cham_bt(_sua(BT_MAU, *cap))[ma]
+    assert r.trang_thai == "thieu" and thieu in r.thieu, (r.trang_thai, r.thieu)
+
+
+def test_k18_consort_pilot_cau_ke_hoach_khong_dat_ket_qua():
+    """Câu KẾ HOẠCH của đề cương chép sang Kết quả (không có số) không làm 13a đạt."""
+    md = BT_MAU.replace(BT_MAU[BT_MAU.index("Có 112 người"):BT_MAU.index("Mẫu số của tỷ lệ")],
+                        "Số người được tiếp cận, ngẫu nhiên hoá, nhận can thiệp và số người được đánh giá cho từng mục "
+                        "tiêu sẽ được báo cáo theo nhóm. ")
+    assert _cham_bt(md)["13a"].trang_thai == "thieu"
+
+
+def test_k18_consort_2025_muc_26_thi_diem_khong_doi_hieu_ung_so_sanh():
+    """CONSORT Pilot 2016 mục 17b «Not applicable»: thí điểm không đòi hiệu ứng tuyệt đối + tương đối; RCT thường
+    vẫn đòi."""
+    ten = lambda bt: {y.ten for m in TBT._muc_consort(bt) if m.ma == "26" for y in m.yeu_to}  # noqa: E731
+    assert "hiệu ứng tuyệt đối (kết cục nhị phân)" in ten(None)
+    assert {"chỉ số khả thi kèm KTC có số", "theo nhóm phân bổ"} <= ten("pilot_feasibility")
+    assert "hiệu ứng tương đối (kết cục nhị phân)" not in ten("pilot_feasibility")
+    assert _cham_bt(BT_MAU, "CONSORT 2025")["26"].trang_thai == "dat"
+
+
+def test_khung_so_sanh_tham_do_cho_khung_do_chinh_xac():
+    import run_g7_auto as G7  # noqa: PLC0415
+    import sinh_de_cuong_nop_hoi_dong as SD  # noqa: PLC0415
+
+    muc12 = next(m for m in K.danh_sach_muc("SPIRIT 2025", "rct") if m.ma == "12")
+    mau = next(y.mau for y in muc12.yeu_to if y.ten == "khung so sánh")
+    assert re.search(mau, f"- Khung so sánh: thử nghiệm {SD._KHUNG_SO_SANH['descriptive_precision']}.", re.I)
+    assert re.search(mau, G7._KHUNG_SO_SANH["descriptive_precision"], re.I)
+
+
+def test_k17_4c_tuyen_lien_tiep_o_muc_chon_mau():
+    """Câu xác định người tham gia nằm ở mục chọn mẫu («Tuyển liên tiếp … tại phòng khám»); «tuyển người đủ tiêu
+    chuẩn» trơn không nói cách xác định."""
+    muc = next(m for m in K.danh_sach_muc(CHUAN, "rct") if m.ma == "4c")
+    assert "chon_mau" in muc.phan
+    xd = next(y.mau for y in muc.yeu_to if y.ten == "cách xác định người tham gia")
+    dy = next(y.mau for y in muc.yeu_to if y.ten == "cách lấy đồng ý")
+    assert re.search(xd, "Tuyển liên tiếp người bệnh đủ tiêu chuẩn tại phòng khám ngoại trú.", re.I)
+    assert re.search(xd, "Tuyển liên tiếp người bệnh đủ tiêu chuẩn đến khám trong thời gian nghiên cứu.", re.I)
+    assert re.search(xd, "Tuyển người đủ tiêu chuẩn tại phòng khám ngoại trú.", re.I)
+    assert not re.search(xd, "Điều dưỡng nghiên cứu tuyển người đủ tiêu chuẩn; người tham gia ký phiếu.", re.I)
+    assert re.search(dy, "Người tham gia ký phiếu đồng thuận trước khi phân bổ.", re.I)
+
+
+def test_ghi_chu_so_do_de_cuong_thi_diem_neu_so_theo_buoc():
+    import khung_bieu_bang as KBB  # noqa: PLC0415
+
+    nguon = Path(KBB.__file__).read_text(encoding="utf-8")
+    i = nguon.index('if nc.bien_the == "pilot_feasibility"')
+    cau = nguon[nguon.rindex('"Theo từng nhóm', 0, i):i]
+    muc = next(m for m in K.danh_sach_muc(CHUAN, "rct") if m.ma == "13a")
+    van = re.sub(r'"\s*\n\s*"', "", cau).strip('"\n ')
+    assert all(re.search(y.mau, van, re.I) for y in muc.yeu_to), van
+
+
+def test_g7_tieu_de_do_nhay_noi_dinh_truoc():
+    import run_g7_auto as G7  # noqa: PLC0415
+
+    nguon = Path(G7.__file__).read_text(encoding="utf-8")
+    assert '"*Phân tích độ nhạy định trước theo SAP đã khoá"' in nguon
+    muc28 = next(m for m in TBT._muc_consort(None) if m.ma == "28")
+    mau = next(y.mau for y in muc28.yeu_to if y.ten == "định trước/hậu kiểm")
+    assert re.search(mau, "*Phân tích độ nhạy định trước theo SAP đã khoá — chép từ chỉ mục SAP G6*", re.I)
+
+
+def test_gia_lap_dien_so_do_luong_thi_diem_theo_du_lieu_khoa(tmp_path):
+    """Nghiên cứu viên giả lập điền sổ thí điểm: hộp cuối = mọi người được phân bổ theo nhóm của dữ liệu khoá (32/28,
+    không chia đều), mất theo dõi = người có cột giữ chân = 0 theo nhóm, nhận can thiệp = phân bổ − không nhận."""
+    import csv  # noqa: PLC0415
+    import json  # noqa: PLC0415
+
+    import hinh_g6 as HG6  # noqa: PLC0415
+
+    out = tmp_path / "TD"
+    (out / "05_clean_locked").mkdir(parents=True)
+    hang = ([{"nhom": "1", "giu_chan_t3": "0"}] * 6 + [{"nhom": "1", "giu_chan_t3": "1"}] * 26
+            + [{"nhom": "0", "giu_chan_t3": "0"}] * 3 + [{"nhom": "0", "giu_chan_t3": "1"}] * 25)
+    with (out / "05_clean_locked" / "du_lieu.csv").open("w", encoding="utf-8", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=["nhom", "giu_chan_t3"])
+        w.writeheader()
+        w.writerows(hang)
+    VB.ghi_mau_so_do_luong("rct", out / HG6.TEP_LUONG.format(study="TD"), bien_the="thi_diem")
+    (out / "G6_SAP_ket_qua.json").write_text(json.dumps({"phan_tich": [{"vai": "chinh",
+                                                                        "uoc_luong": {"n_total": 60}}]}),
+                                             encoding="utf-8")
+    tv = object.__new__(GL.TronVong)
+    tv.ma, tv.study, tv.out, tv.thiet_ke, tv.du_lieu, tv.buoc = "rct_thi_diem", "TD", out, "rct", {"n": 60}, []
+    tv.kb = {"bien_the": {"thi_diem": {"cot_giu_chan": "giu_chan_t3", "cot_nhom": "nhom"}}}
+    dt = {"phan_tich": [{"vai": "chinh", "tham_so": {"ty_le": ["giu_chan_t3"]}}]}
+    assert tv._dien_so_do_luong(dt)
+    with (out / HG6.TEP_LUONG.format(study="TD")).open(encoding="utf-8", newline="") as f:
+        dong = list(csv.DictReader(f))
+    k = BB.kiem_so_hoc_luong(dong)
+    assert not k["loi"], k["loi"]
+    so = {(r["nhanh"], r["buoc"].split(" (")[0]): int(r["n"]) for r in dong}
+    assert so[("", "Phân bổ ngẫu nhiên")] == 60
+    assert (so[("Can thiệp", "Đưa vào phân tích chỉ số khả thi")], so[("Chứng", "Đưa vào phân tích chỉ số khả thi")]) \
+        == (32, 28)
+    assert (so[("Can thiệp", "Mất theo dõi trước mốc cuối")], so[("Chứng", "Mất theo dõi trước mốc cuối")]) == (6, 3)
+    for nh in ("Can thiệp", "Chứng"):
+        assert so[(nh, "Nhận can thiệp theo phân bổ")] == so[(nh, "Được phân bổ nhóm " + nh.lower())] - so[
+            (nh, "Không nhận can thiệp theo phân bổ")]
+
+
+# ═══════════ 15/12 (lượt giả lập trọn vòng rct_thi_diem): CONSORT Pilot 14b · SAP kết cục phụ · biến nhóm · kịch bản
+def _meta_g7(thu_muc: Path, g7: dict | None = None, bien_the: str | None = "pilot_feasibility") -> Path:
+    import json  # noqa: PLC0415
+
+    gp = {"G1": {BT.KHOA_G1: {"ma": bien_the}} if bien_the else {}, "G7": g7 or {}}
+    (thu_muc / "study_meta.json").write_text(json.dumps({"gate_params": gp}, ensure_ascii=False), encoding="utf-8")
+    return thu_muc
+
+
+def _dong_ket_thuc(thu_muc: Path) -> list:
+    import run_g7_auto as G7  # noqa: PLC0415
+
+    return [d for d in G7.khoi_consort_bo_sung_g7(thu_muc, "TD", "rct")["ket_qua"] if "Lý do thử nghiệm kết thúc" in d]
+
+
+CAU_KET_THUC = ("thí điểm kết thúc theo kế hoạch khi người tham gia cuối cùng hoàn tất lần đánh giá tháng 3; không "
+                "dừng sớm và không có phân tích giữa kỳ")
+
+
+def test_g7_thi_diem_chua_khai_ly_do_ket_thuc_thi_o_can(tmp_path):
+    """CONSORT Pilot 2016 mục 14b bắt buộc với thí điểm: chưa có lời khai ⇒ ô [CẦN] chỉ đúng khoá cần khai."""
+    d = _dong_ket_thuc(_meta_g7(tmp_path))
+    assert len(d) == 1 and "[CẦN" in d[0] and "trial_end_statement" in d[0], d
+
+
+def test_g7_thi_diem_co_khai_ly_do_ket_thuc_thi_in_cau_khai(tmp_path):
+    d = _dong_ket_thuc(_meta_g7(tmp_path, {"trial_end_statement": CAU_KET_THUC}))
+    assert len(d) == 1 and CAU_KET_THUC in d[0] and "[CẦN" not in d[0], d
+
+
+def test_g7_rct_thuong_chi_in_ly_do_ket_thuc_khi_da_khai(tmp_path):
+    """CONSORT 2025 mục 23b chỉ đòi khi dừng sớm ⇒ RCT thường không khai thì không sinh ô [CẦN]; khai thì vẫn in."""
+    assert _dong_ket_thuc(_meta_g7(tmp_path, bien_the=None)) == []
+    d = _dong_ket_thuc(_meta_g7(tmp_path, {"trial_end_statement": "thử nghiệm dừng sớm vì tuyển chậm"}, None))
+    assert len(d) == 1 and "dừng sớm vì tuyển chậm" in d[0]
+
+
+def test_khoa_trial_end_statement_nam_trong_hang_khoa_tac_gia():
+    import run_g7_auto as G7  # noqa: PLC0415
+
+    assert "trial_end_statement" in G7.KHOA_TAC_GIA_BAN_THAO
+
+
+def test_k18_consort_pilot_14b_theo_dong_khai_cua_bo_sinh():
+    """Dòng bộ sinh G7 là bằng chứng 14b khi đã khai; chỉ ô [CẦN] (chế độ nộp ⇒ ô trống) thì 14b thiếu — lời hướng dẫn
+    trong ô không được tính là lời khai."""
+    import run_g7_auto as G7  # noqa: PLC0415
+
+    cu = "Thí điểm kết thúc theo kế hoạch khi đủ thời gian theo dõi 12 tuần. "
+    assert cu in BT_MAU
+    viec = "thử nghiệm kết thúc theo kế hoạch (đủ thời gian theo dõi, đủ số người) hay bị dừng sớm, kèm lý do"
+    bo = BT_MAU.replace(cu, "")
+    assert _cham_bt(bo)["14b"].trang_thai == "thieu"
+    can = bo.replace("Không ghi nhận hệ quả", "\n\n" + G7._dong_khai("Lý do thử nghiệm kết thúc", "", viec)
+                     + "\n\nKhông ghi nhận hệ quả", 1)
+    assert "[CẦN" in can and _cham_bt(can)["14b"].trang_thai == "thieu"
+    khai = bo.replace("Không ghi nhận hệ quả", "\n\n" + G7._dong_khai("Lý do thử nghiệm kết thúc", CAU_KET_THUC, viec)
+                      + "\n\nKhông ghi nhận hệ quả", 1)
+    assert _cham_bt(khai)["14b"].trang_thai == "dat"
+
+
+def test_sap_in_du_ket_cuc_phu_thu_ba_tro_di():
+    """Khuôn SAP có HAI ô kết cục phụ; G1 chốt 4 ⇒ kết cục phụ 3–4 nối ngay sau ô 2 (trước đây bị cắt ⇒ MT-09)."""
+    import run_g4_auto as G4  # noqa: PLC0415
+
+    sap = "- **Kết cục phụ 1:** [CẦN]  \n- **Kết cục phụ 2:** [CẦN]  \n- **Kết cục an toàn:** [CẦN]  "
+    phu = ["Tỷ lệ tuân thủ tin nhắn", "Tỷ lệ đủ dữ liệu tháng 3", "Kiểm soát huyết áp tháng 3",
+           "Huyết áp tâm thu tháng 3"]
+    ra = G4._dien_khung(sap, {"ket_cuc_phu": phu}, "rct")
+    for i, ten in enumerate(phu, 1):
+        assert f"**Kết cục phụ {i}:** {ten}" in ra, ra
+    assert ra.index("Kết cục phụ 2:") < ra.index("Kết cục phụ 3:") < ra.index("Kết cục phụ 4:")
+
+
+_SAP_MAU = "### §3 Mô tả\n- **Trình bày:** n (%)\n### §4 Phân tích chính\n- **Trình bày:** tỷ lệ kèm KTC 95%\n"
+
+
+def test_sap_goi_ten_bien_nhom_khi_chua_co_ten_lan_khai_niem():
+    import run_g4_auto as G4  # noqa: PLC0415
+
+    ra = G4._them_bien_vai_tro(_SAP_MAU, {"bien_phoi_nhiem": ["nhom"], "khai_niem": {"nhom": "Nhóm phân bổ"}})
+    assert "biến nhóm phân bổ/phơi nhiễm `nhom` (Nhóm phân bổ)" in ra
+    assert ra.index("Biến cấu trúc của phân tích") > ra.index("### §4")
+
+
+@pytest.mark.parametrize("sap", [
+    _SAP_MAU.replace("tỷ lệ kèm KTC 95%", "tỷ lệ theo `nhom` kèm KTC 95%"),
+    _SAP_MAU.replace("tỷ lệ kèm KTC 95%", "tỷ lệ theo nhóm phân bổ kèm KTC 95%"),
+])
+def test_sap_khong_lap_bien_nhom_khi_da_nhac_ten_hoac_khai_niem(sap):
+    import run_g4_auto as G4  # noqa: PLC0415
+
+    ra = G4._them_bien_vai_tro(sap, {"bien_phoi_nhiem": ["nhom"], "khai_niem": {"nhom": "Nhóm phân bổ"}})
+    assert "biến nhóm phân bổ/phơi nhiễm" not in ra
+
+
+def test_kich_ban_thi_diem_co_chu_de_va_nen_g0_rieng():
+    """Thí điểm đổi MỤC ĐÍCH nghiên cứu (khả thi, không hiệu quả) ⇒ mã, chủ đề, câu tìm và nền G0 riêng — kế thừa nền
+    của rct_nhi_phan từng đưa «Hiệu quả … sau 6 tháng» vào Giới thiệu, A1, G1, G2 và thư gửi tạp chí."""
+    import gia_lap_bien_the_kho as GBK  # noqa: PLC0415
+    import gia_lap_dinh_ky as GLD  # noqa: PLC0415
+
+    kb = GBK.kich_ban_kho()["rct_thi_diem"]
+    assert kb["study"] == f"{GLD.TIEN_TO_DE_TAI}RCT-THI-DIEM" and not kb.get("nen_g0_tu")
+    assert re.search(r"khả thi", kb["topic"]) and re.search(r"pilot|feasibility", kb["query_en"], re.I)
+    nen = BASE / "tests" / "fixtures" / "gia_lap_nen_g0" / "rct_thi_diem"
+    import json  # noqa: PLC0415
+
+    ghi = json.loads((nen / "_nen.json").read_text(encoding="utf-8"))
+    assert (ghi["study"], ghi["topic"], ghi["base_query"]) == (kb["study"], kb["topic"], kb["query_en"])
+
+
+def test_kich_ban_thi_diem_moc_thoi_gian_nhat_quan_thang_3():
+    """Mốc theo dõi của thí điểm là tháng 3; «6 tháng/tháng 6» chỉ được nằm ở mô tả thử nghiệm xác định dự kiến."""
+    import json  # noqa: PLC0415
+
+    import gia_lap_bien_the_kho as GBK  # noqa: PLC0415
+
+    kb = GBK.kich_ban_kho()["rct_thi_diem"]
+    hs = kb["ho_so_tron_vong"]
+    for ten, gia_tri in (("kịch bản", {k: v for k, v in kb.items() if k != "ho_so_tron_vong"}), ("hồ sơ", hs)):
+        van = json.dumps(gia_tri, ensure_ascii=False, default=str)
+        van = re.sub(r'"thu_nghiem_xac_dinh": "[^"]*"', "", van)
+        assert not re.search(r"\b6 tháng|tháng 6\b|tháng thứ 6", van, re.I), (
+            ten, re.findall(r".{60}(?:6 tháng|tháng 6).{20}", van))
+    assert "tháng 3" in hs["tac_gia_G7"]["trial_end_statement"]
+    assert any("tháng 3" in str(v) for v in hs["ke_hoach_an_toan"].values())
+
+
+def test_kich_ban_thi_diem_ket_luan_nhac_ket_cuc_chinh():
+    """G7-AUTO-10: câu Kết luận phải mang ≥ 60 % từ cốt lõi tên kết cục chính đã chốt."""
+    import g7_quality_gate as G7Q  # noqa: PLC0415
+    import gia_lap_bien_the_kho as GBK  # noqa: PLC0415
+
+    kb = GBK.kich_ban_kho()["rct_thi_diem"]
+    ten = kb["pi"]["G1"]["primary_outcome"]["name"]
+    ket_luan = next(v for k, v in kb["ho_so_tron_vong"]["tra_loi_G7"] if k.startswith("^conclusions"))
+    assert G7Q._co_nhac(ket_luan, ten), (ten, ket_luan)

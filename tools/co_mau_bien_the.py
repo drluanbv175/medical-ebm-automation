@@ -180,7 +180,7 @@ _N = NormalDist()
 #: Biến thể có bộ tính ↔ hàm kiểm khối `co_mau.tham_so` (dùng ở bien_the_thiet_ke.kiem).
 BIEN_THE_CO_BO_TINH = ("stepped_wedge", "single_arm", "mendelian_randomization", "crossover", "interrupted_time_series",
                        "before_after", "repeated_measures", "competing_risks", "propensity_weighting",
-                       "count_outcome", "method_agreement", "case_series", "n_of_1", "pilot_feasibility")
+                       "pilot_feasibility", "count_outcome", "method_agreement", "case_series", "n_of_1")
 #: 11/12/2026 (YC-06): n_of_1 có bộ tính (Jiang 2025 + Senn 2019) ⇒ không còn biến thể «rieng» nào chưa có bộ tính.
 BIEN_THE_CHUA_CO_BO_TINH: tuple = ()
 SO_CUM_TOI_DA = 2000
@@ -1740,14 +1740,15 @@ def _tinh_its(so: Mapping[str, Any], tham_so: Mapping[str, Any], alpha: float, l
 _KHOA_SO_KHAI = {"stepped_wedge": "so_cum", "mendelian_randomization": "n", "crossover": "n",
                  "interrupted_time_series": "n_sau", "before_after": "n", "repeated_measures": "n",
                  "competing_risks": "n", "propensity_weighting": "n", "count_outcome": "n", "method_agreement": "n",
-                 "case_series": "n", "n_of_1": "n", "pilot_feasibility": "n"}
+                 "pilot_feasibility": "n", "case_series": "n", "n_of_1": "n"}
 _KHOA_HIEU_UNG = {"stepped_wedge": "hieu_ung", "mendelian_randomization": "beta_yx", "crossover": "hieu_ung",
                   "interrupted_time_series": "hieu_ung", "before_after": "hieu_ung", "repeated_measures": "hieu_ung",
                   "competing_risks": "shr", "propensity_weighting": "hieu_ung", "count_outcome": "irr",
                   "method_agreement": "nguong_lam_sang",
                   # chuỗi ca: «hiệu ứng» của cỡ mẫu theo độ chính xác là nửa độ rộng KTC — hệ số < 1 ⇒ KTC hẹp hơn
-                  # ⇒ N lớn hơn, cùng chiều với «hiệu ứng nhỏ hơn» của bộ tính theo lực
-                  "case_series": "nua_do_rong", "n_of_1": "hieu_ung", "pilot_feasibility": "nua_do_rong"}
+                  # ⇒ N lớn hơn, cùng chiều với «hiệu ứng nhỏ hơn» của bộ tính theo lực (thí điểm cùng lý do)
+                  "pilot_feasibility": "nua_do_rong",
+                  "case_series": "nua_do_rong", "n_of_1": "hieu_ung"}
 
 
 def n_toi_thieu(ma: str, tham_so: Mapping[str, Any], he_so: float = 1.0, luc: Optional[float] = None,

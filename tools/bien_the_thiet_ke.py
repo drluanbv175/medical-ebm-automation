@@ -969,6 +969,9 @@ BIEN_THE: Dict[str, Dict[str, Any]] = {
                                         "ước lượng từ thí điểm")),
         "co_mau": "rieng", "nguon_co_mau": (_COCKS_2013, _TEARE_2014, _NEWCOMBE_1998),
         "nguon_phuong_phap": (_THABANE_2010, _AVERY_2017),
+        # 15/12/2026: sơ đồ luồng riêng (`ve_bieu_do.MAU_SO_DO_LUONG_BIEN_THE["thi_diem"]`) — người không nhận can thiệp
+        # hay mất theo dõi vẫn ở mẫu số chỉ số khả thi (hộp «ghi_nhan»), không trừ khỏi luồng như khuôn RCT chung
+        "mau_so_do_luong": "thi_diem",
         # SAP §4 riêng: mã chuỗi RCT in §4 theo effect_type (hiệu nguy cơ/RR hai nhóm, kiểm định giả thuyết) — trái mục
         # tiêu thí điểm (CONSORT Pilot 2016 mục 12a: phương pháp cho mục tiêu khả thi; Thabane 2010: không kiểm định
         # hiệu quả). Họ «proportion» của hop_dong_sap — bộ máy G6 tham số `ty_le` (KTC score Wilson). KHÔNG viết

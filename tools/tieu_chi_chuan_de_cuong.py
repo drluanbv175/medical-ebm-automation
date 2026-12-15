@@ -2600,10 +2600,18 @@ _CONSORT_PILOT: Dict[str, tuple] = {
            (_y("kiểu thiết kế", r"song song|giai thừa|bắt chéo|parallel|factorial"),
             _y("tỷ lệ phân bổ", r"tỷ lệ( phân bổ)?\s*\d\s*:\s*\d|\b\d\s*:\s*\d\b"))),
     "3b": ((), "bao_cao", "Thay đổi quan trọng của phương pháp sau khi thí điểm bắt đầu, kèm lý do.", ()),
-    "4c": (("doi_tuong", "quy_trinh", "dao_duc"), "bat_buoc", "Nêu cách xác định người tham gia và cách lấy đồng ý.",
+    # 15/12/2026 (lượt giả lập rct_thi_diem): câu xác định người tham gia của đề cương nộp nằm ở mục chọn mẫu
+    # («Tuyển liên tiếp người bệnh đủ tiêu chuẩn tại phòng khám…») — phạm vi cũ thiếu «chon_mau», biểu thức không nhận
+    # «tuyển». «Tuyển» chỉ tính khi nêu CÁCH hoặc NGUỒN tuyển (liên tiếp/thuận tiện/…, tại/từ nơi nào) — «tuyển người đủ
+    # tiêu chuẩn» trơn không nói người tham gia được xác định thế nào. Cách lấy đồng ý nhận cả «đồng thuận».
+    "4c": (("doi_tuong", "chon_mau", "quy_trinh", "dao_duc"), "bat_buoc",
+           "Nêu cách xác định người tham gia và cách lấy đồng ý.",
            (_y("cách xác định người tham gia", r"(sàng lọc|xác định|mời|tiếp cận|rà)[^.\n]{0,160}(người (bệnh|tham "
-                                               r"gia)|hồ sơ|danh sách)"),
-            _y("cách lấy đồng ý", r"(ký|lấy|xin)[^.\n]{0,40}(phiếu )?(đồng ý|chấp thuận)|đồng ý tham gia"))),
+                                               r"gia)|hồ sơ|danh sách)|tuyển (liên tiếp|thuận tiện|ngẫu nhiên|toàn bộ)"
+                                               r"[^.\n]{0,160}(người (bệnh|tham gia)|hồ sơ|danh sách)|tuyển[^.\n]{0,80}"
+                                               r"(tại|từ) (phòng khám|khoa|danh sách|sổ)"),
+            _y("cách lấy đồng ý", r"(ký|lấy|xin)[^.\n]{0,40}(phiếu |bản )?(đồng ý|chấp thuận|đồng thuận)|"
+                                  r"(đồng ý|chấp thuận) tham gia"))),
     "6a": (("bien_so", "muc_tieu", "phan_tich"), "bat_buoc",
            "Định nghĩa đầy đủ chỉ số đo cho từng mục tiêu thí điểm, cách đo và thời điểm đo.",
            (_y("chỉ số khả thi được định nghĩa", CHI_SO_KHA_THI),

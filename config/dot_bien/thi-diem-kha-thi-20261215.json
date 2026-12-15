@@ -2,6 +2,94 @@
  "ghi_chu": "Mảnh của PR biến thể thử nghiệm ngẫu nhiên thí điểm/khả thi (15/12/2026 — pilot_feasibility): bộ tính cỡ mẫu theo khoảng tin cậy (Cocks & Torgerson 2013, PMID 23195919; sàn Teare 2014, PMID 24993581), G3 khung descriptive_precision cho RCT, bảng K17 CONSORT Pilot 2016 (PMID 27777223), SAP §4/§6 của biến thể, bộ sinh dữ liệu giả lập, G6 sinh 03_analysis.R ước lượng tỷ lệ thay khuôn Cox.",
  "dot_bien": [
   {
+   "ma": "TD-G7-KET-THUC-O-CAN",
+   "chot": "[Thí điểm] G7: thí điểm chưa khai lý do kết thúc ⇒ ô [CẦN] (CONSORT Pilot 2016 mục 14b)",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "        if ket_thuc or str(BTTK.khoi(meta).get(\"ma\") or \"\") == \"pilot_feasibility\":\n",
+   "moi": "        if ket_thuc:\n",
+   "test": "tests/test_bien_the_thi_diem_20261215.py"
+  },
+  {
+   "ma": "TD-G7-KET-THUC-KHAI",
+   "chot": "[Thí điểm] G7: in đúng lời khai trial_end_statement của tác giả",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "        ket_thuc = _gia_tri_chot(g7.get(\"trial_end_statement\"))\n",
+   "moi": "        ket_thuc = \"\"\n",
+   "test": "tests/test_bien_the_thi_diem_20261215.py"
+  },
+  {
+   "ma": "TD-G7-KHOA-TAC-GIA-KET-THUC",
+   "chot": "[Thí điểm] trial_end_statement nằm trong hàng khoá lời khai tác giả G7",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "                         \"trial_end_statement\",\n",
+   "moi": "                         \n",
+   "test": "tests/test_bien_the_thi_diem_20261215.py"
+  },
+  {
+   "ma": "TD-K18-14B-KET-THUC",
+   "chot": "[Thí điểm] K18 CONSORT Pilot 14b nhận câu nêu lý do kết thúc/dừng",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "        (_y(\"lý do kết thúc/dừng\", r\"(kết thúc|dừng|ngừng)[^.\\n]{0,160}",
+   "moi": "        (_y(\"lý do kết thúc/dừng\", r\"(KHÔNG-KHỚP)[^.\\n]{0,160}",
+   "test": "tests/test_bien_the_thi_diem_20261215.py"
+  },
+  {
+   "ma": "TD-G4-DU-KET-CUC-PHU",
+   "chot": "[Thí điểm] SAP in kết cục phụ thứ 3 trở đi (khuôn chỉ có hai ô)",
+   "tep": "tools/run_g4_auto.py",
+   "cu": "            thay[dong] = f\"- **Kết cục phụ {i + 1}:** {phu[i]}{nhan}  \" + (du_phu if i == 1 else \"\")\n",
+   "moi": "            thay[dong] = f\"- **Kết cục phụ {i + 1}:** {phu[i]}{nhan}  \"\n",
+   "test": "tests/test_bien_the_thi_diem_20261215.py"
+  },
+  {
+   "ma": "TD-G4-BIEN-NHOM-GOI-TEN",
+   "chot": "[Thí điểm] SAP §4 gọi tên biến nhóm phân bổ khi chưa nhắc (MT-09)",
+   "tep": "tools/run_g4_auto.py",
+   "cu": "    cau_truc += [f\"biến nhóm phân bổ/phơi nhiễm `{b}` ({khai.get(b) or b})\" for b in khung.get(\"bien_phoi_nhiem\") or []\n",
+   "moi": "    cau_truc += [f\"biến nhóm phân bổ/phơi nhiễm `{b}` ({khai.get(b) or b})\" for b in []\n",
+   "test": "tests/test_bien_the_thi_diem_20261215.py"
+  },
+  {
+   "ma": "TD-G4-BIEN-NHOM-KHAI-NIEM",
+   "chot": "[Thí điểm] SAP không lặp biến nhóm khi khái niệm của nó đã có trong SAP",
+   "tep": "tools/run_g4_auto.py",
+   "cu": "                 if _chua_nhac(b) and not (khai.get(b) and bo_dau(khai[b]) in bo_dau(sap))]\n",
+   "moi": "                 if _chua_nhac(b)]\n",
+   "test": "tests/test_bien_the_thi_diem_20261215.py"
+  },
+  {
+   "ma": "TD-G4-KHUNG-PHOI-NHIEM",
+   "chot": "[Thí điểm] Khung SAP mang biến phơi nhiễm của ma trận mục tiêu–biến",
+   "tep": "tools/run_g4_auto.py",
+   "cu": "        \"bien_phoi_nhiem\": list(vt.get(\"phoi_nhiem\") or []),\n",
+   "moi": "        \"bien_phoi_nhiem\": [],\n",
+   "test": "tests/test_tach_bien_ton_hai_20261205.py"
+  },
+  {
+   "ma": "TD-GL-KICH-BAN-MA-RIENG",
+   "chot": "[Thí điểm] Kịch bản thí điểm có mã đề tài riêng (không mượn nền G0 của RCT hiệu quả)",
+   "tep": "tools/gia_lap_bien_the_kho.py",
+   "cu": "    td = _sao(rct, study=f\"{GL.TIEN_TO_DE_TAI}RCT-THI-DIEM\",",
+   "moi": "    td = _sao(rct, study=f\"{GL.TIEN_TO_DE_TAI}RCT-NHI-PHAN\",",
+   "test": "tests/test_bien_the_thi_diem_20261215.py"
+  },
+  {
+   "ma": "TD-GL-KHAI-KET-THUC",
+   "chot": "[Thí điểm] Hồ sơ giả lập khai lý do kết thúc thí điểm trước khi sinh bản thảo",
+   "tep": "tools/gia_lap_bien_the_kho.py",
+   "cu": "    hs[\"tac_gia_G7\"] = {**(hs.get(\"tac_gia_G7\") or {}), \"trial_end_statement\": (",
+   "moi": "    hs[\"tac_gia_G7\"] = {**(hs.get(\"tac_gia_G7\") or {}), \"_bo\": (",
+   "test": "tests/test_bien_the_thi_diem_20261215.py"
+  },
+  {
+   "ma": "TD-GL-KET-LUAN-KET-CUC",
+   "chot": "[Thí điểm] Kết luận giả lập gọi đủ tên kết cục chính (G7-AUTO-10)",
+   "tep": "tools/gia_lap_bien_the_kho.py",
+   "cu": "(f\"Thử nghiệm ngẫu nhiên thí điểm tin nhắn nhắc uống thuốc cho tỷ lệ giữ \"\n                                            f\"chân người tham gia tới tháng {th} là",
+   "moi": "(f\"Thử nghiệm ngẫu nhiên thí điểm tin nhắn nhắc uống thuốc cho tỷ lệ \"\n                                            f\"tháng {th} là",
+   "test": "tests/test_bien_the_thi_diem_20261215.py"
+  },
+  {
    "ma": "TD-G3-AUTO03-KHUNG",
    "chot": "[Thí điểm] G3-AUTO-03 chỉ nhận PREVALENCE trên RCT khi khung là descriptive_precision",
    "tep": "tools/g3_quality_gate.py",
@@ -95,6 +183,150 @@
    "tep": "tools/run_g6_auto.py",
    "cu": "    if v.get(\"thi_diem_ty_le\"):  # 15/12/2026: SAP §4 RCT thí điểm chỉ ước lượng tỷ lệ — trước nhánh effect_type/Cox\n        return _r03_thi_diem_with_vars(v)\n",
    "moi": "    if False:\n        return _r03_thi_diem_with_vars(v)\n",
+   "test": "tests/test_bien_the_thi_diem_20261215.py"
+  },
+  {
+   "ma": "TD-SDL-GHI-NHAN",
+   "chot": "[Thí điểm] Sơ đồ luồng: người mất theo dõi vẫn trong mẫu số (hộp ghi_nhan, không trừ khỏi luồng)",
+   "tep": "tools/ve_bieu_do.py",
+   "cu": "        (\"Mất theo dõi trước mốc cuối (dữ kiện của chỉ số giữ chân, vẫn trong mẫu số)\", \"ghi_nhan\", nh, _LY_DO_MAT_TD),",
+   "moi": "        (\"Mất theo dõi trước mốc cuối (dữ kiện của chỉ số giữ chân, vẫn trong mẫu số)\", \"loai\", nh, _LY_DO_MAT_TD),",
+   "test": "tests/test_bien_the_thi_diem_20261215.py"
+  },
+  {
+   "ma": "TD-SDL-KHOA-BIEN-THE",
+   "chot": "[Thí điểm] Sổ biến thể trỏ khuôn sơ đồ luồng thí điểm",
+   "tep": "tools/bien_the_thiet_ke.py",
+   "cu": "        \"mau_so_do_luong\": \"thi_diem\",",
+   "moi": "        \"mau_so_do_luong_bo\": \"thi_diem\",",
+   "test": "tests/test_bien_the_thi_diem_20261215.py"
+  },
+  {
+   "ma": "TD-G7-NHAN-GHI-NHAN",
+   "chot": "[Thí điểm] G7 CONSORT 2025 24a đọc hộp «Nhận can thiệp» loại ghi_nhận",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "        nhan = [b for b in nhanh[t] if b[\"loai\"] in (\"chinh\", \"ghi_nhan\")",
+   "moi": "        nhan = [b for b in nhanh[t] if b[\"loai\"] in (\"chinh\",)",
+   "test": "tests/test_bien_the_thi_diem_20261215.py"
+  },
+  {
+   "ma": "TD-KHUNG-THAM-DO-DC",
+   "chot": "[Thí điểm] Đề cương nộp in khung so sánh «thăm dò» cho G3 descriptive_precision (SPIRIT 2025 mục 12)",
+   "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
+   "cu": "                  \"descriptive_precision\": \"thăm dò ước lượng (exploratory) — ước lượng theo độ chính xác, không kiểm \"",
+   "moi": "                  \"descriptive_precision_bo\": \"thăm dò ước lượng (exploratory) — ước lượng theo độ chính xác, không kiểm \"",
+   "test": "tests/test_bien_the_thi_diem_20261215.py"
+  },
+  {
+   "ma": "TD-KHUNG-THAM-DO-G7",
+   "chot": "[Thí điểm] Bản thảo G7 in khung so sánh «thăm dò» (CONSORT 2025 mục 9)",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "                  \"descriptive_precision\": \"thăm dò ước lượng (exploratory), không kiểm định giả thuyết so sánh giữa nhóm\"}",
+   "moi": "                  \"descriptive_precision_bo\": \"thăm dò ước lượng (exploratory), không kiểm định giả thuyết so sánh giữa nhóm\"}",
+   "test": "tests/test_bien_the_thi_diem_20261215.py"
+  },
+  {
+   "ma": "TD-K17-4C-CHON-MAU",
+   "chot": "[Thí điểm] K17 CONSORT Pilot 4c quét cả mục chọn mẫu",
+   "tep": "tools/tieu_chi_chuan_de_cuong.py",
+   "cu": "    \"4c\": ((\"doi_tuong\", \"chon_mau\", \"quy_trinh\", \"dao_duc\"), \"bat_buoc\",",
+   "moi": "    \"4c\": ((\"doi_tuong\", \"quy_trinh\", \"dao_duc\"), \"bat_buoc\",",
+   "test": "tests/test_bien_the_thi_diem_20261215.py"
+  },
+  {
+   "ma": "TD-K17-4C-TUYEN",
+   "chot": "[Thí điểm] K17 CONSORT Pilot 4c nhận «tuyển liên tiếp/thuận tiện…» là cách xác định người tham gia",
+   "tep": "tools/tieu_chi_chuan_de_cuong.py",
+   "cu": "r\"gia)|hồ sơ|danh sách)|tuyển (liên tiếp|thuận tiện|ngẫu nhiên|toàn bộ)\"",
+   "moi": "r\"gia)|hồ sơ|danh sách)|tuyểnX (liên tiếp|thuận tiện|ngẫu nhiên|toàn bộ)\"",
+   "test": "tests/test_bien_the_thi_diem_20261215.py"
+  },
+  {
+   "ma": "TD-K17-4C-DONG-THUAN",
+   "chot": "[Thí điểm] K17 CONSORT Pilot 4c nhận «phiếu đồng thuận»",
+   "tep": "tools/tieu_chi_chuan_de_cuong.py",
+   "cu": "(phiếu |bản )?(đồng ý|chấp thuận|đồng thuận)",
+   "moi": "(phiếu |bản )?(đồng ý|chấp thuận)",
+   "test": "tests/test_bien_the_thi_diem_20261215.py"
+  },
+  {
+   "ma": "TD-KBB-GHI-CHU-13A",
+   "chot": "[Thí điểm] Ghi chú sơ đồ đề cương nêu số được đánh giá cho từng mục tiêu (CONSORT Pilot 13a)",
+   "tep": "tools/khung_bieu_bang.py",
+   "cu": "\"thiệp theo phân bổ và số người được đánh giá cho từng mục tiêu khả thi (mẫu số của từng chỉ số), kèm lý do \"",
+   "moi": "\"thiệp theo phân bổ và số người được phân tích (mẫu số của từng chỉ số), kèm lý do \"",
+   "test": "tests/test_bien_the_thi_diem_20261215.py"
+  },
+  {
+   "ma": "TD-K18-13A-TIEP-CAN",
+   "chot": "[Thí điểm] K18 CONSORT Pilot 13a: số tiếp cận/đánh giá tiêu chuẩn phải gắn đúng bước",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "(_y(\"số được tiếp cận/đánh giá tiêu chuẩn có số\", _TIEP_CAN_SO, so_lieu=True),",
+   "moi": "(_y(\"số được tiếp cận/đánh giá tiêu chuẩn có số\", r\"tiếp cận|sàng lọc|đánh giá\", so_lieu=True),",
+   "test": "tests/test_bien_the_thi_diem_20261215.py"
+  },
+  {
+   "ma": "TD-K18-13A-NHAN",
+   "chot": "[Thí điểm] K18 CONSORT Pilot 13a: số nhận can thiệp phải có số gắn bước",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "_y(\"số nhận can thiệp có số\", _NHAN_CAN_THIEP_SO, so_lieu=True),",
+   "moi": "_y(\"số nhận can thiệp có số\", r\"nhận can thiệp\", so_lieu=True),",
+   "test": "tests/test_bien_the_thi_diem_20261215.py"
+  },
+  {
+   "ma": "TD-K18-13A-MUC-TIEU",
+   "chot": "[Thí điểm] K18 CONSORT Pilot 13a: số được đánh giá cho các mục tiêu khả thi phải có số",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "_y(\"số được đánh giá cho các mục tiêu khả thi có số\", _DANH_GIA_MUC_TIEU_SO, so_lieu=True)",
+   "moi": "_y(\"số được đánh giá cho các mục tiêu khả thi có số\", r\"mục tiêu\", so_lieu=True)",
+   "test": "tests/test_bien_the_thi_diem_20261215.py"
+  },
+  {
+   "ma": "TD-K18-17A-SO",
+   "chot": "[Thí điểm] K18 CONSORT Pilot 17a: chỉ số khả thi kèm KTC có số",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "        (_y(\"chỉ số khả thi kèm KTC có số\", _TY_LE_KTC_SO, so_lieu=True),)),",
+   "moi": "        (_y(\"chỉ số khả thi kèm KTC có số\", r\"chỉ số khả thi\", so_lieu=True),)),",
+   "test": "tests/test_bien_the_thi_diem_20261215.py"
+  },
+  {
+   "ma": "TD-K18-26-THI-DIEM",
+   "chot": "[Thí điểm] CONSORT 2025 mục 26 không đòi hiệu ứng tuyệt đối/tương đối (CONSORT Pilot 17b không áp dụng)",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "    \"pilot_feasibility\": {\n        \"26\": (",
+   "moi": "    \"pilot_feasibility_bo\": {\n        \"26\": (",
+   "test": "tests/test_bien_the_thi_diem_20261215.py"
+  },
+  {
+   "ma": "TD-G7-DO-NHAY-DINH-TRUOC",
+   "chot": "[Thí điểm] G7 nêu phân tích độ nhạy là định trước theo SAP đã khoá (CONSORT 2025 mục 28)",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "\"*Phân tích độ nhạy định trước theo SAP đã khoá\")",
+   "moi": "\"*Phân tích độ nhạy theo SAP\")",
+   "test": "tests/test_bien_the_thi_diem_20261215.py"
+  },
+  {
+   "ma": "TD-GL-MAT-THEO-DOI",
+   "chot": "[Thí điểm] Giả lập đếm người mất theo dõi từ dữ liệu khoá theo nhóm",
+   "tep": "tools/gia_lap_tron_vong.py",
+   "cu": "                        if str(r.get(gc) or \"\").strip() in (\"0\", \"0.0\"):",
+   "moi": "                        if False:",
+   "test": "tests/test_bien_the_thi_diem_20261215.py"
+  },
+  {
+   "ma": "TD-GL-CHIA-NHOM",
+   "chot": "[Thí điểm] Giả lập chia nhánh sơ đồ theo cột nhóm phân bổ của kịch bản",
+   "tep": "tools/gia_lap_tron_vong.py",
+   "cu": "        bien = bien or ((self.kb.get(\"bien_the\") or {}).get(\"thi_diem\") or {}).get(\"cot_nhom\")",
+   "moi": "        bien = bien or None",
+   "test": "tests/test_bien_the_thi_diem_20261215.py"
+  },
+  {
+   "ma": "TD-GL-NHAN-HOAN",
+   "chot": "[Thí điểm] Giả lập: số nhận can thiệp = số được phân bổ − số không nhận",
+   "tep": "tools/gia_lap_tron_vong.py",
+   "cu": "                r[\"n\"] = str(max(0, cur - khong_nhan))",
+   "moi": "                r[\"n\"] = str(cur)",
    "test": "tests/test_bien_the_thi_diem_20261215.py"
   }
  ]

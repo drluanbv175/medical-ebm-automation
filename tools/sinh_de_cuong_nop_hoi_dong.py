@@ -2329,7 +2329,12 @@ def ban_luan_du_kien(n: "Nguon", dong_chuong: Sequence[str], so: int) -> List[st
 # G7/G9 và lời khai của chủ nhiệm trong study_meta. Thiếu lời khai ở thiết kế mà chuẩn đòi ⇒ dòng nhãn + ô «………» (K17
 # vẫn báo thiếu đúng mục); thiết kế khác chỉ in khi đã khai. Không câu nào dựng thay quyết định của người.
 _KHUNG_SO_SANH = {"superiority": "vượt trội (superiority)", "non_inferiority": "không kém hơn (non-inferiority)",
-                  "equivalence": "tương đương (equivalence)"}
+                  "equivalence": "tương đương (equivalence)",
+                  # 15/12/2026 (thí điểm/khả thi — G3 khung `descriptive_precision`): thử nghiệm ước lượng chỉ số theo
+                  # độ chính xác, không kiểm định giả thuyết so sánh (SPIRIT 2025 mục 12; Thabane 2010, PMID 20053272).
+                  # Trước ngày này đề cương thí điểm in «- Khung so sánh: ………» ⇒ K17 SPIRIT 2025 mục 12 thiếu.
+                  "descriptive_precision": "thăm dò ước lượng (exploratory) — ước lượng theo độ chính xác, không kiểm "
+                                           "định giả thuyết so sánh giữa nhóm"}
 
 
 def _khai(n: "Nguon", *khoa: str) -> Any:
