@@ -1,5 +1,5 @@
 {
- "ghi_chu": "16/12/2026 — khoá cổng ổn định: chốt NỘI DUNG G0 đối chiếu bản ghi nguồn có câu neo (doi_chieu_nguon_g0, nối vào chuan_khoa trục trích dẫn của G0), phép đo tần suất & nguyên nhân gốc mở khoá (so_khoa.py tan-suat), mốc tăng cường LH-01 thứ hai. Sổ đợt chuẩn + đánh giá tác động lên khoá hiện có (tools/dot_chuan.py).",
+ "ghi_chu": "16/12/2026 — khoá cổng ổn định: chốt NỘI DUNG G0 đối chiếu bản ghi nguồn có câu neo (doi_chieu_nguon_g0, nối vào chuan_khoa trục trích dẫn của G0), phép đo tần suất & nguyên nhân gốc mở khoá (so_khoa.py tan-suat). Sổ đợt chuẩn + đánh giá tác động lên khoá hiện có (tools/dot_chuan.py).",
  "dot_bien": [
   {
    "ma": "DCN-N1-NHAN",
@@ -13,7 +13,7 @@
    "ma": "DCN-N2-CACH-DO",
    "chot": "[nội dung G0 16/12] bỏ so khẳng định cách đo ⇒ «đo trực tiếp, không từ mốc HIS» (C1a [7]) lọt khoá",
    "tep": "tools/doi_chieu_nguon_g0.py",
-   "cu": "                sai = (ma == \"khong_trich_ho_so\" and \"trich_ho_so\" in cd) or (ma != \"khong_trich_ho_so\" and ma not in cd)",
+   "cu": "                sai = (\"trich_ho_so\" in cd) if phu_dinh else (ma not in cd)",
    "moi": "                sai = False",
    "test": "tests/test_doi_chieu_nguon_g0_20261216.py"
   },
@@ -109,8 +109,8 @@
    "ma": "CK-DCN-DANG-KY",
    "chot": "[nội dung G0 16/12] chuẩn khoá không nối móc nội dung G0 thật ⇒ so_khoa chup khoá G0 khi bảng lệch nguồn",
    "tep": "tools/chuan_khoa.py",
-   "cu": "\"kiem_may\": _kiem_may_that, \"doi_chieu_nguon\": _doi_chieu_nguon_that}",
-   "moi": "\"kiem_may\": _kiem_may_that, \"doi_chieu_nguon\": lambda s, g, o: ([], [])}",
+   "cu": "    return {\"doi_chieu_nguon\": _doi_chieu_nguon_that,",
+   "moi": "    return {\"doi_chieu_nguon\": lambda s, g, o: ([], []),",
    "test": "tests/test_doi_chieu_nguon_g0_20261216.py"
   },
   {
@@ -248,6 +248,22 @@
    "cu": "    kq = doi_chieu(study, Path(out_dir), ban_luu=ban_luu)",
    "moi": "    kq = doi_chieu(study, Path(out_dir))",
    "test": "tests/test_dot_chuan_20261216.py"
+  },
+  {
+   "ma": "DCN-TU-KHAI-MO-HO",
+   "chot": "«tự khai» của bài báo không bị đọc thành cách đo tự báo cáo (dương tính giả 39487060)",
+   "tep": "tools/doi_chieu_nguon_g0.py",
+   "cu": "    (\"tu_bao_cao\", re.compile(r\"\\btự\\s+(?:báo\\s+cáo|khai\\s+báo|điền)\\b|\\b(?:người\\s+bệnh|bệnh\\s+nhân|đối\\s+tượng|\"",
+   "moi": "    (\"tu_bao_cao\", re.compile(r\"\\btự\\s+(?:báo\\s+cáo|khai|điền)\\b|\\b(?:người\\s+bệnh|bệnh\\s+nhân|đối\\s+tượng|\"",
+   "test": "tests/test_doi_chieu_nguon_g0_20261216.py::test_tu_khai_cua_bai_bao_khong_phai_tu_bao_cao"
+  },
+  {
+   "ma": "DCN-TOM-TAT-RONG",
+   "chot": "lay-tom-tat không ghi bản lưu rỗng (không tiêu đề lẫn tóm tắt)",
+   "tep": "tools/doi_chieu_nguon_g0.py",
+   "cu": "            if r.get(\"status\") != \"resolved\" or not co_noi_dung:",
+   "moi": "            if r.get(\"status\") != \"resolved\":",
+   "test": "tests/test_doi_chieu_nguon_g0_20261216.py::test_lay_tom_tat_nhan_bai_khong_tom_tat_nhung_tu_choi_ban_ghi_rong"
   }
  ]
 }

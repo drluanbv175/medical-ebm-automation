@@ -57,7 +57,7 @@ def test_so_hong_bi_tu_choi(sua, thong_bao):
 
 
 def _khoa(*ds):
-    return lambda exports, cong, study=None: [dict(study=s, gate=g, phien_ban=v, khoa_luc=l) for s, g, v, l in ds]
+    return lambda exports, cong, study=None: [dict(study=s, gate=g, phien_ban=v, khoa_luc=t) for s, g, v, t in ds]
 
 
 def test_tac_dong_phan_loai_tung_khoa_va_capa_co_chu_dich(tmp_path):

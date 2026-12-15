@@ -1501,7 +1501,8 @@ def tan_suat(exports: Path, study: Optional[str] = None, tep_nhom: Path = TEP_NH
         sua = [x["gio_sua"] for x in ds if x["gio_sua"] is not None]
         theo_nhom[n] = {"so_lan": len(ds), "ty_le": round(100 * len(ds) / len(lan), 1) if lan else 0.0,
                         "so_capa": len({(x["study"], x["capa"]) for x in ds}),
-                        "cong": sorted({str(x["gate"]) for x in ds}, key=lambda g: int(g[1:]) if g[1:].isdigit() else 99),
+                        "cong": sorted({str(x["gate"]) for x in ds},
+                                       key=lambda g: int(g[1:]) if g[1:].isdigit() else 99),
                         "gio_khoa_den_mo": {"trung_vi": _trung_vi(kc), "nho_nhat": min(kc) if kc else None,
                                             "lon_nhat": max(kc) if kc else None},
                         "gio_sua_trung_vi": _trung_vi(sua)}

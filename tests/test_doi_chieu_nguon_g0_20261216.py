@@ -8,6 +8,7 @@ không báo lệch trên bản đã sửa, và «chưa đo được» không bao
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import sys
@@ -167,7 +168,8 @@ def test_o_khang_dinh_so_ma_ban_ghi_khong_co_so_la_chua_do(tmp_path):
     ({"doi_tuong_do": "khac", "khai_niem": "khoang_trong", "quan_the": "cung", "thuc_nghiem": False}, "gian_tiep"),
     ({"doi_tuong_do": "khac", "khai_niem": "chinh", "quan_the": "cung", "thuc_nghiem": False}, "gian_tiep"),
     ({"doi_tuong_do": "nguoi_benh", "khai_niem": "hep_hon", "quan_the": "cung", "thuc_nghiem": True}, "gian_tiep"),
-    ({"doi_tuong_do": "nguoi_benh", "khai_niem": "khac_thao_tac", "quan_the": "cung", "thuc_nghiem": True}, "gian_tiep"),
+    ({"doi_tuong_do": "nguoi_benh", "khai_niem": "khac_thao_tac", "quan_the": "cung", "thuc_nghiem": True},
+     "gian_tiep"),
     ({"doi_tuong_do": "nguoi_benh", "khai_niem": "gan", "quan_the": "cung", "thuc_nghiem": True}, "gian_tiep"),
     ({"doi_tuong_do": "nguoi_benh", "khai_niem": "chinh", "quan_the": "cung", "thuc_nghiem": True}, "truc_tiep"),
     ({"doi_tuong_do": "nguoi_benh", "khai_niem": "phu", "quan_the": "rong_co_so_rieng", "thuc_nghiem": True},
@@ -264,8 +266,14 @@ def test_moc_that_duoc_dang_ky_trong_nguon_that():
 
 
 # ── bản lưu thật (chỉ khi cây có dữ liệu đề tài — dữ liệu nằm ngoài git) ─────────────────────────────────────────────
-@pytest.mark.parametrize("st,ban,so_lech", [(C1A, "v3", 9), (C1A, "v4", 4), (C1A, "v5", 3), (C1A, "v6", 0),
-                                            (BTM, "v2", 21), (BTM, "v3", 9), (BTM, "v4", 0)])
+# Số đo 16/12/2026 với sổ bản ghi PHỦ ĐỦ (C1a 57 · BTM 84 nguồn). Bản hiện hành C1a v6 còn 6 lệch nhãn
+# (5 nguồn khác nước ghi «gián tiếp» trái thang 18/11 «khác nước VẪN là trực tiếp»; 1 nguồn SERVQUAL ghi «trực tiếp»
+# trái ví dụ 18/11); BTM v4 còn 2 lệch + 2 chưa đo — trình bác sĩ trong gói TQ-11
+# `GOI-QUYET-DINH-DOT-CHUAN-HIEU-LUC-TIEN-CUU_20261216`; máy KHÔNG sửa bảng đã khoá. Đổi số ở đây chỉ khi bản ghi/bảng
+# đổi có chủ đích (CAPA), không nới để test xanh.
+@pytest.mark.parametrize("st,ban,so_lech", [(C1A, "v1", 15), (C1A, "v2", 15), (C1A, "v3", 15), (C1A, "v4", 10),
+                                            (C1A, "v5", 9), (C1A, "v6", 6),
+                                            (BTM, "v1", 23), (BTM, "v2", 23), (BTM, "v3", 11), (BTM, "v4", 2)])
 def test_ban_luu_that_khi_co_du_lieu(monkeypatch, st, ban, so_lech):
     out = ROOT / "exports" / st
     if not D.tep_bang(out, st, ban).exists() or not D.tep_so(out, st).exists():
@@ -292,3 +300,36 @@ def test_loi_doc_so_lam_chua_do_du_moi_hang_khop(tmp_path):
                                 ban_ghi={k: e["ban_ghi"][k] for k in giu}))
     assert all(h["ket"] == D.KHOP for h in kq["hang"]) and kq["loi"]
     assert kq["ket"] == D.CHUA_DO_KET
+
+
+def test_lay_tom_tat_nhan_bai_khong_tom_tat_nhung_tu_choi_ban_ghi_rong(tmp_path):
+    """Xã luận (không tóm tắt) vẫn lưu tiêu đề + loại bài; bản ghi không tiêu đề lẫn tóm tắt hay chưa resolved ⇒ lỗi."""
+    st = "de-tai-thu"
+    so = tmp_path / st / "nguon_g0" / f"BAN_GHI_NGUON_G0_{st}.json"
+    so.parent.mkdir(parents=True)
+    neo = [{"nguon": "tom_tat", "trich": "Editorial ve thoi gian cho kham", "ung_ho": ["thuc_nghiem"]}]
+    ban = {f"PMID {k}": {"thuc_nghiem": False, "doi_tuong_do": "khac", "khai_niem": "khac", "quan_the": "con",
+                         "neo": neo} for k in ("1", "2", "3")}
+    so.write_text(json.dumps({"schema": "g0/ban_ghi_nguon/v1", "study": st, "ban_ghi": ban}), encoding="utf-8")
+
+    def lay(ds):
+        return {"1": {"status": "resolved", "title": "Editorial ve thoi gian cho kham", "abstract": "",
+                      "publication_types": ["Editorial"]},
+                "2": {"status": "resolved", "title": "", "abstract": ""},
+                "3": {"status": "not_found", "reason": "khong co"}}
+
+    kq = D.lay_tom_tat(st, tmp_path / st, ghi=True, lay=lay)
+    assert kq["da_ghi"] is True
+    assert sorted(x.split(":")[0] for x in kq["loi"]) == ["PMID 2", "PMID 3"]
+    luu = json.loads((tmp_path / st / "nguon_g0" / f"TOM_TAT_NGUON_G0_{st}.json").read_text(encoding="utf-8"))["ban"]
+    assert set(luu) == {"PMID 1"} and luu["PMID 1"]["abstract"] == ""
+    assert luu["PMID 1"]["sha256"] == hashlib.sha256(D.van_tom_tat(luu["PMID 1"]).encode("utf-8")).hexdigest()
+
+
+def test_tu_khai_cua_bai_bao_khong_phai_tu_bao_cao():
+    """Dương tính giả 16/12/2026 (BTM PMID 39487060): «mà bài tự khai» là lời của bài báo, không phải cách đo."""
+    assert D.khang_dinh_cach_do("tính lại theo đúng cách tính trên nhóm mẹ mà bài tự khai") == []
+    assert D.khang_dinh_cach_do("người bệnh tự khai số lần tái khám") == ["tu_bao_cao"]
+    assert D.khang_dinh_cach_do("bộ câu hỏi tự khai báo") == ["tu_bao_cao"]
+    assert D.khang_dinh_cach_do("phiếu tự điền") == ["tu_bao_cao"]
+

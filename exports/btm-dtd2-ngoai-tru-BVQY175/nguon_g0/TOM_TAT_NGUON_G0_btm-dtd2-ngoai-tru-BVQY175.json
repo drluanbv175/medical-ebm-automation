@@ -11,7 +11,7 @@
     "Research Support, Non-U.S. Gov't"
    ],
    "nguon": "PubMed E-utilities efetch",
-   "luc": "2026-12-15T22:02:53+00:00",
+   "luc": "2026-12-15T22:37:09+00:00",
    "sha256": "bb993029e4d31aa425b7b8a9058ee8dcb5530c131c8c53d6fa47bee5c8242dc6"
   },
   "PMID 32105769": {
@@ -22,7 +22,7 @@
     "Review"
    ],
    "nguon": "PubMed E-utilities efetch",
-   "luc": "2026-12-15T22:02:53+00:00",
+   "luc": "2026-12-15T22:37:09+00:00",
    "sha256": "d6d33b28927e02067f6002cf8443827dfa5c72a23d39fad7578287b43a52ba1a"
   },
   "PMID 33722396": {
@@ -33,7 +33,7 @@
     "Research Support, Non-U.S. Gov't"
    ],
    "nguon": "PubMed E-utilities efetch",
-   "luc": "2026-12-15T22:02:53+00:00",
+   "luc": "2026-12-15T22:37:09+00:00",
    "sha256": "721e677829cec6e448085b4736de790c046f598eab53f5dd74bff8b73d70c204"
   },
   "PMID 37712156": {
@@ -44,7 +44,7 @@
     "Journal Article"
    ],
    "nguon": "PubMed E-utilities efetch",
-   "luc": "2026-12-15T22:02:53+00:00",
+   "luc": "2026-12-15T22:37:09+00:00",
    "sha256": "0031509c6fa3778f46dbd3c16111b31ec27febf8673cb13c90229c994bf4530b"
   },
   "PMID 38958872": {
@@ -56,7 +56,7 @@
     "Research Support, Non-U.S. Gov't"
    ],
    "nguon": "PubMed E-utilities efetch",
-   "luc": "2026-12-15T22:02:53+00:00",
+   "luc": "2026-12-15T22:37:09+00:00",
    "sha256": "56b9b30d98cf9144f0b6b470b7ab2855b092c4badfa8734f7d73536b171eac76"
   },
   "PMID 40335370": {
@@ -67,7 +67,7 @@
     "Research Support, Non-U.S. Gov't"
    ],
    "nguon": "PubMed E-utilities efetch",
-   "luc": "2026-12-15T22:02:53+00:00",
+   "luc": "2026-12-15T22:37:09+00:00",
    "sha256": "2ce9e41da0d0a1aded44c5f9c55bf3d84e4211c47fbbf738e1cb1be51c8a3976"
   },
   "PMID 40902917": {
@@ -77,7 +77,7 @@
     "Journal Article"
    ],
    "nguon": "PubMed E-utilities efetch",
-   "luc": "2026-12-15T22:02:53+00:00",
+   "luc": "2026-12-15T22:37:09+00:00",
    "sha256": "cd31b37ad27913a368a146567c44565d50d9d88e5933ae112d13bee12f8fb521"
   },
   "PMID 41358893": {
@@ -88,7 +88,7 @@
     "Review"
    ],
    "nguon": "PubMed E-utilities efetch",
-   "luc": "2026-12-15T22:02:53+00:00",
+   "luc": "2026-12-15T22:37:09+00:00",
    "sha256": "09d7a15b9530d492ca0f4032d8cc6196ae090b8a3e4f9c88561134848b66a0a7"
   },
   "PMID 41741270": {
@@ -99,8 +99,341 @@
     "Multicenter Study"
    ],
    "nguon": "PubMed E-utilities efetch",
-   "luc": "2026-12-15T22:02:53+00:00",
+   "luc": "2026-12-15T22:37:09+00:00",
    "sha256": "043d3e673fc40a02ca23d349435bb54568fa48487188ca7aaf6949847571a877"
+  },
+  "PMID 32245636": {
+   "title": "Contemporary Trends in Prescription of Dipeptidyl Peptidase-4 Inhibitors in the Context of US Food and Drug Administration Warnings of Heart Failure Risk.",
+   "abstract": "Dipeptidyl peptidase-4 inhibitors (DPP-4i) are one of the most widely used antihyperglycemic therapeutic classes in type 2 diabetes mellitus management. In April 2016 and August 2017, the US Food and Drug Administration (FDA) introduced sequential labelling requirements regarding heart failure risk related to DPP-4i. We explored longitudinal trends in prescription of DPP-4i before and after these FDA warnings in a multicenter health system. We identified all first-time prescriptions of DPP4i or their combinations across the Partners HealthCare system (Boston, MA) from October 2006 (FDA approval of first DPP-4i) to December 2018. Overall, 11,830 patients were newly prescribed DPP-4i during the study period. Primary care physicians (31.5%) were the most common prescribing specialty. Overall, 8.4%, 20.4%, and 11.6% had heart failure, atherosclerotic cardiovascular disease, and chronic kidney disease, respectively. Median number of background antihyperglycemic therapies was 2 [25th to 75th percentiles 1 to 2], commonly metformin (65.4%) and/or insulin (36.4%). The vast majority of prescriptions were sitagliptin (85.7%), followed by linagliptin (9.5%), saxagliptin (4.7%), and alogliptin (0.2%). Quarterly prescriptions rose gradually from 2006 to mid-2016, and have decreased consistently since then for each of the 4 DPP-4i. Declines in DPP-4i among high-risk groups and those initiated by endocrinologists were most pronounced. In conclusion, although DPP-4i remain a dominant oral antihyperglycemic therapy in clinical practice, new prescriptions have declined recently. These data may reflect relatively swift health system response to broad FDA safety communications regarding heart failure risk, which appeared to impact the entire DPP-4i class, including specific drugs that have not demonstrated any increased risk of heart failure.",
+   "publication_types": [
+    "Journal Article"
+   ],
+   "nguon": "PubMed E-utilities efetch",
+   "luc": "2026-12-15T22:37:09+00:00",
+   "sha256": "fc2e9f189ea9a1b768a2ba89d5116816f5cd602e9ef15c86a87d6955166700d6"
+  },
+  "PMID 32506471": {
+   "title": "Prevalence of insulin as a first-line therapy and associated factors in people with type 2 diabetes in German primary care practices.",
+   "abstract": "AIM: To evaluate how many people with type 2 diabetes receive a treatment regimen with insulin as a first-line therapy and the factors associated with this.\nMETHODS: This retrospective study was based on data from the Disease Analyzer database and included 10 497 people with type 2 diabetes with an initial prescription of anti-hyperglycaemic therapy from 859 general and diabetologist practices in Germany between January 2014 and December 2018. The main outcome of the study was the prevalence of insulin as a first-line therapy. A multivariable logistic regression model was performed to investigate the association between predefined variables and the probability of receiving insulin as a first-line therapy.\nRESULTS: A total of 7.1% of participants received insulin as a first-line therapy. Diabetologist practice [odds ratio (OR) 2.71, 95% confidence interval (CI) 1.81-4.06], age > 80 years (OR 2.35, 95% CI 1.20-4.61) compared with age ≤ 40 years, HbA1c ≥ 86 mmol/mol (10%) (OR 2.99, 95% CI 1.81-4.95) compared with HbA1c < 48 mmol/mol (6.5%), renal complications (OR 1.91, 95% CI 1.29-2.81), peripheral artery disease (OR 1.94, 95% CI 1.30-2.81), neurological complications (OR 1.45, 95% CI 1.00-2.09), Charlson Comorbidity Index (OR 1.16, 95% CI 1.08-1.25) and higher number of different drugs prescribed within 12 months prior-the index date (OR 1.09, 95% CI 1.05-1.12) were significantly associated with the probability of receiving insulin as a first-line therapy.\nCONCLUSION: Insulin is rarely used as a first-line therapy in people with type 2 diabetes. Furthermore, a person's likelihood of receiving insulin as a first-line therapy is significantly influenced by diabetologist practice, age, HbA1c ≥ 86 mmol/mol (10%), renal, neurological and vascular complications, higher multimorbidity, and polypharmacy.",
+   "publication_types": [
+    "Journal Article"
+   ],
+   "nguon": "PubMed E-utilities efetch",
+   "luc": "2026-12-15T22:37:09+00:00",
+   "sha256": "90ea1c413f89e8c3b6fa2173907eaad6a281ceef7c9ee5e6aa048930440d02b7"
+  },
+  "PMID 32900590": {
+   "title": "Silent atrial fibrillation detected by home-monitoring: Cardiovascular disease and stroke prevention in patients with diabetes.",
+   "abstract": "OBJECTIVE: Patients with silent and undiagnosed paroxysmal atrial fibrillation and flutter (AF) have increased risk of ischemic stroke. Patients with diabetes have a higher risk of both AF and ischemic stroke compared to patients without diabetes. Our aim was to investigate the prevalence of silent AF in patients with diabetes in an outpatient cohort and to identify the possible risk factors associated with AF.\nRESEARCH DESIGN AND METHODS: This prospective observational study was performed in the outpatient diabetes clinic at a single University Hospital. We included 217 patients with type 1 or type 2 diabetes with at least one additional risk factor from the CHA2DS2VASc Score for Stroke Risk Assessment in Atrial Fibrillation. The primary outcome was prevalence of AF, with a duration of at least 30 s, recorded by a seven-day home-monitor, external loop recorder (ELR) in comparison to a standard resting ECG. Seventeen patients were excluded due to premature removal of the device.\nRESULTS: In the final cohort of 200 patients the majority were male (58.5%) with a mean age of 66 ± 0.7 years. The mean BMI was 29 ± 6 and patients had a mean diabetes history of 23 ± 14 years with the majority diagnosed with type 2 diabetes (59%). Comorbidity was common with hypertension in 86%, and dyslipidemia in 80%. The total prevalence of silent AF [n = 20 (10%)] or flutter [n = 1 (0.5%)] was 10.5% using the ELR compared to a 0.0% detection-rate in the standard ECG method (p < 0.001). Higher age, male gender, albuminuria, and elevated systolic blood pressure were associated with AF in univariate analyses, but only age [OR 1.14 (95% CI = 1.00-2.04) (p = 0.048)], male gender [OR 4.9 (95% CI = 1.30-18.65) (p = 0.019)] and albuminuria [OR 2.7 (95% CI =1.08-6.98) (p = 0.034) were independently associated with AF. Mean CHA2DS2VASc Score was ≥2 (4.1, SD ± 1.6), and patients with AF were referred to further cardiac evaluation.\nCONCLUSION: Undiagnosed, silent AF is common in high-risk cohort with a long history of diabetes followed in a University Hospital outpatient clinic. Non-invasive monitoring with ELR enhances detection of AF and identifies candidates for early anticoagulation treatment with the possible effect of stroke prevention.",
+   "publication_types": [
+    "Journal Article",
+    "Observational Study"
+   ],
+   "nguon": "PubMed E-utilities efetch",
+   "luc": "2026-12-15T22:37:09+00:00",
+   "sha256": "5bbee02655e280a4a349fa71d4e9d14414ab8b2138efd4062527e34c980850b0"
+  },
+  "PMID 34561213": {
+   "title": "Impact of the COVID-19 Pandemic on Primary Health Care Disease Incidence Rates: 2017 to 2020.",
+   "abstract": "We assessed the impact of the COVID-19 pandemic in Spain on new cases of diseases and conditions commonly seen in primary care. In 2020, there were significant reductions from 2017-2019 in the annual incidences of hypertension (40% reduction), hypercholesterolemia (36%), type 2 diabetes (39%), chronic kidney disease (43%), ischemic heart disease (48%), benign prostatic hypertrophy (38%), osteoporosis (40%), hypothyroidism (46%), chronic obstructive pulmonary disease (50%), alcohol use disorder (46%), benign colon polyps and tumors (42%), and melanomas (45%). Prioritization of COVID-19 care changed the physician-patient relationship to the detriment of face-to-face scheduled visits for chronic disease detection and monitoring, which fell by almost 41%. To return to prepandemic levels of diagnosis and management of chronic diseases, primary health care services should reorganize and carry out specific actions for groups at higher risk.VISUAL ABSTRACTAnnals \"Online First\" article.",
+   "publication_types": [
+    "Journal Article"
+   ],
+   "nguon": "PubMed E-utilities efetch",
+   "luc": "2026-12-15T22:37:09+00:00",
+   "sha256": "69e0b8214e901a671f409547c581d5ef350f75226c524756fcbf3f1e941cc387"
+  },
+  "PMID 34741455": {
+   "title": "Cashew-Induced Oxalate Nephropathy: A Rare Cause of Acute Renal Failure.",
+   "abstract": "We present a rare case of cashew-induced oxalate nephropathy in a 69 year old veteran male with history of type 2 diabetes mellitus, nephrolithiasis, and undiagnosed chronic kidney disease (CKD). Oxalate nephropathy is a rare cause of acute renal failure with poor prognosis. The various causes of oxalate nephropathy are categorized as primary or secondary hyperoxaluria. Primary hyperoxaluria is caused by genetic mutation in genes involved in the metabolism of glyoxylate. Secondary hyperoxaluria is caused by mal-absorptive state, excessive intake of oxalate-rich diet, inflammatory diseases, and medications such as orlistat and antibiotics. Diet-induced oxalate nephropathy is often identified after unexplained acute kidney injury in patients with underlying CKD. Definitive diagnosis requires renal biopsy as laboratory tests are non-specific. A simple dietary history in CKD patients during routine primary care visit may lead to early diagnosis and lead to prevention of acute renal failure and progression of renal disease.",
+   "publication_types": [
+    "Journal Article"
+   ],
+   "nguon": "PubMed E-utilities efetch",
+   "luc": "2026-12-15T22:37:09+00:00",
+   "sha256": "2c9aca40e91f2db6c590f48541eb7a7e744a74cf962cb65d7d25aa463ef04faa"
+  },
+  "PMID 36066519": {
+   "title": "Association of Race and Ethnicity With Prescription of SGLT2 Inhibitors and GLP1 Receptor Agonists Among Patients With Type 2 Diabetes in the Veterans Health Administration System.",
+   "abstract": "IMPORTANCE: Novel therapies for type 2 diabetes can reduce the risk of cardiovascular disease and chronic kidney disease progression. The equitability of these agents' prescription across racial and ethnic groups has not been well-evaluated.\nOBJECTIVE: To investigate differences in the prescription of sodium-glucose cotransporter-2 inhibitors (SGLT2i) and glucagon-like peptide-1 receptor agonists (GLP-1 RA) among adult patients with type 2 diabetes by racial and ethnic groups.\nDESIGN, SETTING, AND PARTICIPANTS: Cross-sectional analysis of data from the US Veterans Health Administration's Corporate Data Warehouse. The sample included adult patients with type 2 diabetes and at least 2 primary care clinic visits from January 1, 2019, to December 31, 2020.\nEXPOSURES: Self-identified race and self-identified ethnicity.\nMAIN OUTCOMES AND MEASURES: The primary outcomes were prevalent SGLT2i or GLP-1 RA prescription, defined as any active prescription during the study period.\nRESULTS: Among 1 197 914 patients (mean age, 68 years; 96% men; 1% American Indian or Alaska Native, 2% Asian, Native Hawaiian, or Other Pacific Islander, 20% Black or African American, 71% White, and 7% of Hispanic or Latino ethnicity), 10.7% and 7.7% were prescribed an SGLT2i or a GLP-1 RA, respectively. Prescription rates for SGLT2i and GLP-1 RA, respectively, were 11% and 8.4% among American Indian or Alaska Native patients; 11.8% and 8% among Asian, Native Hawaiian, or Other Pacific Islander patients; 8.8% and 6.1% among Black or African American patients; and 11.3% and 8.2% among White patients, respectively. Prescription rates for SGLT2i and GLP-1 RA, respectively, were 11% and 7.1% among Hispanic or Latino patients and 10.7% and 7.8% among non-Hispanic or Latino patients. After accounting for patient- and system-level factors, all racial groups had significantly lower odds of SGLT2i and GLP-1 RA prescription compared with White patients. Black patients had the lowest odds of prescription compared with White patients (adjusted odds ratio, 0.72 [95% CI, 0.71-0.74] for SGLT2i and 0.64 [95% CI, 0.63-0.66] for GLP-1 RA). Patients of Hispanic or Latino ethnicity had significantly lower odds of prescription (0.90 [95% CI, 0.88-0.93] for SGLT2i and 0.88 [95% CI, 0.85-0.91] for GLP-1 RA) compared with non-Hispanic or Latino patients.\nCONCLUSIONS AND RELEVANCE: Among patients with type 2 diabetes in the Veterans Health Administration system during 2019 and 2020, prescription rates of SGLT2i and GLP-1 RA medications were low, and individuals of several different racial groups and those of Hispanic ethnicity had statistically significantly lower odds of receiving prescriptions for these medications compared with individuals of White race and non-Hispanic ethnicity. Further research is needed to understand the mechanisms underlying these differences in rates of prescribing and the potential relationship with differences in clinical outcomes.",
+   "publication_types": [
+    "Comparative Study",
+    "Journal Article"
+   ],
+   "nguon": "PubMed E-utilities efetch",
+   "luc": "2026-12-15T22:37:09+00:00",
+   "sha256": "15e4dbed7228493c023749c89af3ada0cd3ad40b7dcf05937663b5b2e92b23ed"
+  },
+  "PMID 36593152": {
+   "title": "\"Positive Kidney Health\": Implementation and design of a pharmacist-led intervention for patients at risk for development or progression of chronic kidney disease.",
+   "abstract": "BACKGROUND: Patients with early chronic kidney disease (CKD) or underlying risk factors are often unaware of their kidney test results, common causes of CKD, and ways to lower risk of disease onset/progression.\nOBJECTIVE: To test feasibility of a pharmacist-led intervention targeting patient education and risk factors in patients with early CKD and those at risk for CKD.\nPRACTICE DESCRIPTION: Ambulatory care pharmacists in community-based primary care clinics delivered kidney health education, ordered labs, and recommended medication adjustments.\nPRACTICE INNOVATION: We identified patients with a moderate rate of decline (≥2 mL/min/1.73 m2 per year) in estimated glomerular filtration (eGFR) at-risk for CKD or early stage CKD. An interactive workbook was designed to teach patients about kidney test results and self-management of risk factors including hypertension, type 2 diabetes, cigarette smoking, and chronic oral nonsteroidal anti-inflammatory drug use.\nEVALUATION METHODS: Outcomes included visit uptake, completion of annual albuminuria screening, and initiation of guideline-directed medications for CKD. Patients were surveyed pre- and post-intervention for kidney health knowledge and perceptions regarding pharmacist-provided information.\nRESULTS: Our sample of 20 participants had a mean eGFR of 59 mL/min/1.73 m2 and the mean eGFR decline was -4.6 mL/min/1.73 m2 per year. There were 47 visits during the pilot period from February 2021 to October 2021. Thirteen patients were missing albuminuria screening within 12 months; 2 of 9 patients with resulting labs had new microalbuminuria and were started on renoprotective medications. Patients had improved understanding of their kidney function test results and most did not consider the information scary or confusing.\nCONCLUSION: Barriers to enrollment included fewer participants with multiple risk factors for CKD. The pharmacists were able to engage patients in learning the importance of monitoring and self-management of kidney health. A collaborative practice agreement may enhance a similar intervention that includes initiation of renoprotective medications.",
+   "publication_types": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ],
+   "nguon": "PubMed E-utilities efetch",
+   "luc": "2026-12-15T22:37:09+00:00",
+   "sha256": "2dc89d65aa458df82e60b57160494b2ca5dc371b43e3a1530635488e84aac57f"
+  },
+  "PMID 36969120": {
+   "title": "The prevalence of osteoporosis and its association with serum testosterone and serum vitamin D in the elderly male population: A cross-sectional study.",
+   "abstract": "BACKGROUND: Male osteoporosis is under-diagnosed and poorly studied. With the ageing population, osteoporotic fracture in men is an emerging health problem. The aim of this study was to study the prevalence of osteoporosis and its association with serum testosterone and serum vitamin D in elderly men (>60 years old) attending the outpatient department (OPD).\nMETHODS: An observational cross-sectional study was performed in elderly men (>60 years old) attending OPD of a tertiary care hospital of Western Maharashtra between April 2017 and June 2019. Patients with rheumatological disorders, history of vertebral/femoral fractures, chronic kidney disease, chronic liver disease, thyroid disorders and alcohol dependence were excluded. Data were analysed using the chi-square test and descriptive statistics.\nRESULTS: In total, 408 male patients were included. The mean age was 68.33 years. Osteoporosis was seen in 39.5% of patients (161/408) with a T score of ≤2.5. Osteopenia was noted in 48.3% of patients (197/408). T and Z scores had significant correlation (p = <0.001). Only 12% of elderly men had normal bone mineral density score. Serum testosterone, chronic obstructive pulmonary disease (COPD) and benign prostatic hypertrophy (BPH) were significantly associated with male osteoporosis with a p-value of 0.019, 0.016 and 0.010, respectively. Vitamin D levels, type 2 diabetes mellitus, hypertension and coronary artery disease did not show any significant association with male osteoporosis.\nCONCLUSION: Osteoporosis was noted in 39.5% of the elderly men. In addition, decreased testosterone, COPD and BPH were significantly associated with male osteoporosis. It is important to screen elderly men to diagnose osteoporosis early and prevent osteoporotic fractures.",
+   "publication_types": [
+    "Journal Article"
+   ],
+   "nguon": "PubMed E-utilities efetch",
+   "luc": "2026-12-15T22:37:09+00:00",
+   "sha256": "424b2811b036ddf23acd62e11e07a400209d1215c4f1c36a0fff90e1746b15fc"
+  },
+  "PMID 37153973": {
+   "title": "Practical considerations for the use of SGLT-2 inhibitors in the Asia-Pacific countries-An expert consensus statement.",
+   "abstract": "Recent clinical studies have demonstrated the effectiveness of SGLT-2 inhibitors in reducing the risks of cardiovascular and renal events in both patients with and without type 2 diabetes mellitus. Consequently, many international guidelines have begun advocating for the use of SGLT-2 inhibitors for the purpose of organ protection rather than as simply a glucose-lowering agent. However, despite the consistent clinical benefits and available strong guideline recommendations, the utilization of SGLT-2 inhibitors have been unexpectedly low in many countries, a trend which is much more noticeable in low resource settings. Unfamiliarity with the recent focus in their organ protective role and clinical indications; concerns with potential adverse effects of SGLT-2 inhibitors, including acute kidney injury, genitourinary infections, euglycemic ketoacidosis; and their safety profile in elderly populations have been identified as deterring factors to their more widespread use. This review serves as a practical guide to clinicians managing patients who could benefit from SGLT-2 inhibitors treatment and instill greater confidence in the initiation of these drugs, with the aim of optimizing their utilization rates in high-risk populations.",
+   "publication_types": [
+    "Journal Article",
+    "Review",
+    "Consensus Statement"
+   ],
+   "nguon": "PubMed E-utilities efetch",
+   "luc": "2026-12-15T22:37:09+00:00",
+   "sha256": "89ae7da47ea4249fcf96bc98ee5e2fcec98be3cb9d1ba4bce1812fae33d7c998"
+  },
+  "PMID 37312231": {
+   "title": "Recurrent diabetic myonecrosis in an African American woman with long-standing uncontrolled type 2 diabetes: a case report.",
+   "abstract": "BACKGROUND: Diabetic myonecrosis, also called diabetic muscle infarction, is an uncommon complication of uncontrolled diabetes mellitus and is frequently underdiagnosed. The objective of this case report is to highlight the challenges in the early diagnosis and treatment of this disease.\nCASE PRESENTATION: A 51-year-old African American woman with a long history of uncontrolled diabetes mellitus presented to her primary care physician with right thigh pain. A diagnosis of diabetes myonecrosis was made on the basis of magnetic resonance imaging, biopsy, and negative autoimmune panel. After failing conservative treatment, the patient was treated with prednisone with gradual improvement of her symptoms. However, she had a recurrence of myonecrosis almost one year after her original presentation, which was also treated with prednisone. The recurrence had a shorter course and the patient recovered well. Challenges to the treatment in this patient were her debilitating pain and her underlying chronic kidney disease.\nCONCLUSIONS: A high index of suspicion for diabetic myonecrosis is necessary when a patient with diabetes presents with unilateral focal leg pain and swelling. Magnetic resonance imaging and biopsy can help confirm the diagnosis. Prednisone may be considered in patients who lack spontaneous regression with just rest. Educating healthcare professionals about this uncommon condition is of utmost importance in avoiding unnecessary testing and inappropriate treatment.",
+   "publication_types": [
+    "Case Reports",
+    "Journal Article"
+   ],
+   "nguon": "PubMed E-utilities efetch",
+   "luc": "2026-12-15T22:37:09+00:00",
+   "sha256": "ca6c8f7de5015e663f0f5b54a438432d80d25ef72259934916112e6abaf31cbf"
+  },
+  "PMID 38647229": {
+   "title": "Impact of American Diabetes Association 2022 Guidelines on Prescribing Rates of Sodium-Glucose Cotransporter-2 Inhibitors in Ambulatory Care Organization Patients With Type 2 Diabetes.",
+   "abstract": "Background: Recent clinical trials and guideline updates have highlighted the efficacy and safety of sodium-glucose cotransporter-2 inhibitor (SGLT2i) use in patients with type 2 diabetes (T2D) and comorbidities including atherosclerotic cardiovascular disease (ASCVD), chronic kidney disease (CKD), or heart failure (HF). Objective: This study assesses the rates of guideline-based prescribing of SGLT2i in patients with T2D and one or more of the following comorbidities: ASCVD, CKD, or HF, prior to and after the 2022 American Diabetes Association (ADA) guideline publication within the Atrius Health clinical pharmacy, internal medicine, and specialty medicine departments. Methods: This is a retrospective chart review of data from the electronic medical record. Patients with the aforementioned criteria were included if they were managed by either the clinical pharmacy department, internal medicine, or specialty medicine departments. Patients were excluded if they did not have any of the comorbidities listed or a form of diabetes other than T2D. Results: Of the 10,631 patients enrolled, 354 (3.3%) were initiated on an SGLT2i during the study. The average number of SGLT2i initiations prior to the 2022 ADA guideline publication was five prescription starts per week. After the guideline publication initiation increased to seven prescription starts per week. Secondary outcomes showed the majority of SGLT2i prescriptions were started in the internal medicine department, followed by cardiology and nephrology. Conclusion: Overall utilization rates of SGLT2i are low but increased after the 2022 ADA guidelines were published. These results suggest opportunities to optimize the use of SGLT2i in this patient population.",
+   "publication_types": [
+    "Journal Article"
+   ],
+   "nguon": "PubMed E-utilities efetch",
+   "luc": "2026-12-15T22:37:09+00:00",
+   "sha256": "91c725b4f02acb9bbf0675ce0e1677dd2e0ec0e497e1c76d751893f2ecf44a0e"
+  },
+  "PMID 38712604": {
+   "title": "Making treatment guideline recommendations in chronic kidney disease and type 2 diabetes more accessible to primary care providers in the United States.",
+   "abstract": "Clinical practice guidelines for the management of chronic kidney disease (CKD) associated with type 2 diabetes (T2D) are designed to assist healthcare professionals with clinical decision making by providing recommendations on the screening, detection, management, and treatment of these conditions. However, primary care practitioners (PCPs) may have clinical inertia when it comes to routinely enacting CKD and T2D guideline recommendations in their clinical practices. Guideline developers have published a range of resources with the aim of facilitating easier access to guideline recommendations to support efficient and consistent implementation into clinical practice of PCPs. Challenges remain in providing strategies to reduce inertia in the application of guideline recommendations in primary care. In this review, we explore reasons behind the low level of awareness and poor uptake of published evidence-based care approaches to the optimal management of patients with T2D and CKD. Finally, we present suggestions on strategies to improve the implementation of guideline-directed recommendations in primary care.",
+   "publication_types": [
+    "Journal Article",
+    "Review"
+   ],
+   "nguon": "PubMed E-utilities efetch",
+   "luc": "2026-12-15T22:37:09+00:00",
+   "sha256": "9d773f50a8d5b3e5c7cdf21e087c469d317453582c8d0ff8089d0a250ac00d3f"
+  },
+  "PMID 39023418": {
+   "title": "Suboptimal monitoring and management in patients with unrecorded stage 3 chronic kidney disease in real-world settings: Insights from REVEAL-CKD.",
+   "abstract": "BACKGROUND: Clinical practice guidelines for patients with chronic kidney disease (CKD) recommend regular monitoring and management of kidney function and CKD risk factors. However, the majority of patients with stage 3 CKD lack a diagnosis code, and data on the implementation of these recommendations in the real world are limited.\nAIM: To assess the implementation of guideline-directed monitoring and management practices in the real world in patients with stage 3 CKD without a recorded diagnosis code.\nMETHODS: REVEAL-CKD (NCT04847531) is a multinational, observational study of patients with stage 3 CKD. Eligible patients had ≥2 consecutive estimated glomerular filtration rate (eGFR) measurements indicative of stage 3 CKD recorded >90 and ≤730 days apart, lacked an International Classification of Diseases 9/10 diagnosis code corresponding to CKD any time before and up to 6 months after the second eGFR measurement. Testing of key measures of care quality were assessed.\nRESULTS: The study included 435,971 patients from 9 countries. In all countries, the prevalence of urinary albumin-creatinine ratio and albuminuria testing was low. Angiotensin-converting enzyme inhibitor, angiotensin receptor blocker and statin prescriptions were highly variable, and sodium-glucose cotransporter-2 inhibitor prescriptions remained below 21%. Blood pressure measurements were recorded in 20.2%-89.9% of patients.\nCONCLUSIONS: Overall, a large proportion of patients with evidence of stage 3 CKD did not receive recommended, guideline-directed monitoring and management. The variability in standard of care among countries demonstrates a clear opportunity to improve monitoring and management of these patients, most likely improving long-term outcomes.",
+   "publication_types": [
+    "Journal Article",
+    "Observational Study",
+    "Multicenter Study"
+   ],
+   "nguon": "PubMed E-utilities efetch",
+   "luc": "2026-12-15T22:37:09+00:00",
+   "sha256": "fbb6014dbc2581446c3b19ac1f548a959315d19dca782c302399176efbd672cb"
+  },
+  "PMID 39156845": {
+   "title": "Using eGFR and Albumin Creatinine Ratio as an Initial Screening Tool in Trinidadian Primary Care to Identify High-risk Population for CKD: A Cross-Sectional Study.",
+   "abstract": "BACKGROUND: Chronic kidney disease (CKD) is a major public health burden and is often undiagnosed in the primary care setting. Untested and untreated, this often leads to renal failure and dialysis.\nMATERIALS AND METHODS: This was a cross-sectional study of adults aged 20 years and over, diagnosed with type 2 diabetes mellitus and/or hypertension, with no previous history or record of CKD, and attending three chronic disease clinics in the Eastern Regional Health Authority (ERHA). Patients were screened for risk of CKD by using the albumin creatinine ratio. The eGFR was calculated based on serum creatinine by using the CKD Epidemiology Collaboration (EPI) 2009 equation.\nRESULTS: In total, 430 patients agreed to participate with 61.2% of response rate. Of the 385 with complete data, 357 (92%) were detected as having a high risk for CKD; older patients (>66 years) and those with both diabetes and hypertension had high proportions of risk for CKD. There were significant associations between age, systolic hypertension, and the severity of risk for CKD.\nCONCLUSION: CKD is common at the primary care level among adults with NCDs in Trinidad, with many patients having been left out without being tested for CKD. Primary care physicians must take this into consideration in caring for NCD patients.",
+   "publication_types": [
+    "Journal Article"
+   ],
+   "nguon": "PubMed E-utilities efetch",
+   "luc": "2026-12-15T22:37:09+00:00",
+   "sha256": "04b2324c15abca93d01890f6447e560cf2e915ede481fbe4e7526e72df8229f3"
+  },
+  "PMID 39162984": {
+   "title": "Early Identification and Management of Chronic Kidney Disease: A Narrative Review of the Crucial Role of Primary Care Practitioners.",
+   "abstract": "Early-stage (stage 1-3) chronic kidney disease (CKD) has an asymptomatic presentation such that most people with CKD are unaware of their disease status and remain undiagnosed. CKD is associated with multiple long-term conditions (MLTC), or multimorbidity, the most common of these being cardiovascular disease, hypertension, and type 2 diabetes. Primary care practitioners (PCPs) are crucial in the early identification and management of patients with CKD. For individuals at high risk of CKD, measurements of estimated glomerular filtration rate, urine albumin-creatinine ratio, and blood pressure should be obtained regularly and recorded in a timely manner. The importance of lifestyle changes in the prevention and management of CKD should also be highlighted. A recent addition to the treatment of CKD in people with and without type 2 diabetes has been the recommendation by clinical practice guidelines of a sodium-glucose co-transporter 2 (SGLT2) inhibitor alongside a renin-angiotensin-aldosterone system inhibitor as foundational therapy. SGLT2 inhibitors prevent CKD progression and reduce fatal and non-fatal kidney and cardiovascular events, hospitalization for heart failure, and all-cause mortality, and they have a favorable safety and tolerability profile. However, uptake has been slow, particularly in people with CKD without type 2 diabetes. A multifaceted approach is required to ensure that people with CKD receive optimal kidney protection. Measures to raise awareness of the importance of early identification and intervention include local/national campaigns via social media and practice-based education; clinical education programs; integration of clinical decision support tools into electronic health records; detection programs built around electronic health records; and good interdisciplinary communication. PCPs at the forefront of multidisciplinary care are best placed to implement the evidence-based clinical practice CKD guidelines for lifestyle modification and guideline-directed medical therapy.",
+   "publication_types": [
+    "Journal Article",
+    "Review",
+    "Research Support, Non-U.S. Gov't"
+   ],
+   "nguon": "PubMed E-utilities efetch",
+   "luc": "2026-12-15T22:37:09+00:00",
+   "sha256": "5c58da02a4c96b2fe548a111b37d92377a4b36c412d64dd997e95768dcc6d76c"
+  },
+  "PMID 39391521": {
+   "title": "Optimising antidiabetic medication management for type 2 diabetes and renal dysfunction in Can Tho City, Vietnam.",
+   "abstract": "INTRODUCTION: The research aimed to delineate and investigate the utilisation of antidiabetic drugs in type 2 diabetes patients with kidney failure at a hospital in Can Tho City, Vietnam.\nMATERIAL AND METHODS: The research analysed the use of antidiabetic drugs at various time points, determined the drug interaction rate, and evaluated the appropriate use of drugs and the relationship with the achievement of target blood glucose and HbA1c levels. A two-tailed Student's t-test was employed to compare continuous variables, an ANOVA test was used to assess multiple values, and an χ2 test was utilised to evaluate categorical variables.\nRESULTS: Insulin monotherapy was the predominant regimen for treating type 2 diabetes in patients with impaired kidney function. Metformin was the most prescribed oral medication. Approximately 85.78% of patients received safe and appropriate diabetes treatment. Statistical analysis revealed a significant relationship between achieving target blood glucose and HbA1c after 3 months and factors such as safe drug use and minimal drug interactions (p < 0.05). Patients with chronic kidney disease demonstrated better blood glucose control compared to those with acute kidney disease.\nCONCLUSIONS: The most common drug used for type 2 diabetes patients with impaired kidney function was insulin monotherapy, with usage increasing with the severity of chronic kidney disease. The chronic kidney disease group exhibited a higher rate of achieving target blood glucose and HbA1c compared to the acute kidney disease group. Rational, safe, and interaction-free drug use significantly contributed to better blood sugar control compared to less prudent medication choices.",
+   "publication_types": [
+    "Journal Article"
+   ],
+   "nguon": "PubMed E-utilities efetch",
+   "luc": "2026-12-15T22:37:09+00:00",
+   "sha256": "d728a415658f9adc37f557525b0851c4974bf6e2d91c9ab6e81f60d2df10bc32"
+  },
+  "PMID 39487060": {
+   "title": "Trends in type 2 diabetes medication use and guideline adherence in Belgian primary care (2019-2023).",
+   "abstract": "AIMS: To assess the prevalence of atherosclerotic cardiovascular disease (ASCVD), heart failure (HF), and chronic kidney disease (CKD) among patients with type 2 diabetes (T2D) in Belgium. To analyze trends in medication use and adherence to guidelines from 2019 to 2023.\nMETHODS: We conducted a retrospective cross-sectional analysis using data from the Intego primary care database, encompassing records from 431 general practitioners. We identified adults with T2D through diagnostic codes and glycated hemoglobin levels and analyzed subgroups with ASCVD, HF, and CKD for trends in medication use, particularly SGLT2 inhibitors (SGLT2-i) and GLP-1 receptor agonists (GLP-1).\nRESULTS: The T2D population increased from 20,766 in 2019 to 21,764 in 2023. The prevalence of ASCVD, HF, and CKD among T2D patients slightly increased to 27 %, 6.7 %, and 23.7 % by 2023 (from 25.2 %, 4.9 % and 21.5 % respectively). Medication prescription trends showed a tripling of SGLT2-i and GLP-1 prescribing in the study period to 6.2 % and 11.5 % respectively. Despite these increases, only 7.5 % of eligible patients received these medications as of 2023.\nCONCLUSION: The study highlights a growing burden of ASCVD, HF, and CKD among T2D patients in Belgium and an increase in the use of guideline-recommended medications. However, there remains a substantial gap in the optimal use of these therapies, indicating a need for improved implementation of clinical guidelines in primary care.",
+   "publication_types": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ],
+   "nguon": "PubMed E-utilities efetch",
+   "luc": "2026-12-15T22:37:09+00:00",
+   "sha256": "525977c6e29fdc9c8a8399e2374a42d5ff641f4927583320c28e3754e64e8321"
+  },
+  "PMID 39986337": {
+   "title": "Encouraging the prescribing of SGLT2i and GLP-1RA medications to reduce cardiovascular and renal risk in patients with type 2 diabetes: Rationale and design of a randomized controlled trial.",
+   "abstract": "BACKGROUND: Sodium-glucose cotransporter-2 inhibitor (SGLT2i) and glucagon-like peptide-1 receptor agonist (GLP-1RA) medications reduce the risk of cardiovascular and renal complications among patients with type 2 diabetes but are underutilized. There are numerous barriers to prescribing including insurance coverage, medication availability, comfort with prescribing, and diffusion of responsibility of prescribing across specialists. Methods are needed to support prescribing in primary care.\nMETHODS: This was a pragmatic, randomized controlled trial testing interventions to increase appropriate SGLT2i and GLP-1RA prescribing. Primary care providers (PCPs) were randomized to 1 of 3 arms: (1) peer champion support (2) peer champion support and information on insurance coverage, or (3) usual care (no intervention). PCPs in both intervention arms received a welcome email and electronic health record (EHR) messages before visits with patients who had sub-optimally controlled diabetes and an indication for 1 of these medications. In the peer champion support only arm the EHR messages included prescribing tips. In the arm that provided peer champion support and information on insurance coverage, EHR messages contained information on medications in each class that would be most affordable for the patient based on their insurance coverage and offered support for prior authorizations if needed. The primary outcome was prescriptions for an SGLT2i or GLP-1RA medication, beginning 3 days before the targeted visit and continuing through 28 days, in each intervention arm compared to control.\nRESULTS: 191 primary care providers were included in the study. 1,389 patients had at least 1 visit scheduled with their PCP during the 6-month intervention period; of these 1,079 patients attended at least 1 of these visits and will be included in the primary outcome analysis. 66 providers (484 patients) received the peer champion intervention alone, 63 providers (446 patients) received the peer champion intervention and information on insurance coverage, and 62 providers (459 patients) received usual care. On average, patients were 66 years old, 46% were female, 61% were white, and 16% were Hispanic. There were small differences between groups with regards to patient sex, race, ethnicity, partner status, and percent with Medicare insurance.\nCONCLUSIONS: These medication classes have the potential to reduce cardiovascular and kidney disease among patients with type 2 diabetes. This study tests interventions to support prescribing of these medications in primary care.\nCLINICAL TRIAL: Clinicaltrials.gov. Unique identifier: (NCT, Registered: NCT05463705).",
+   "publication_types": [
+    "Clinical Trial Protocol",
+    "Journal Article"
+   ],
+   "nguon": "PubMed E-utilities efetch",
+   "luc": "2026-12-15T22:37:09+00:00",
+   "sha256": "f88c7776ca2b3c8a50de6fea035f68a02cef73b5eac9290ba6871b3fea70c9f4"
+  },
+  "PMID 40057872": {
+   "title": "Prescribing Patterns of SGLT2 Inhibitors and GLP-1 Receptor Agonists in Patients With Type 2 Diabetes at Cardiology, Endocrinology, and Primary Care Visits.",
+   "abstract": "OBJECTIVE: To determine the prescribing rates of sodium-glucose cotransporter-2 inhibitors (SGLT2i) and glucagon-like peptide-1 receptor agonists (GLP-1 RA) at cardiology, endocrinology, and primary care visits in a community health system.\nPATIENTS AND METHODS: A cross-sectional study using electronic health record data from Bon Secours Mercy Health outpatient clinics across Virginia (2019, 2020, 2021) included patients 18 years and older with type 2 diabetes and atherosclerotic cardiovascular disease (ASCVD), heart failure (HF), or chronic kidney disease (CKD), and one or more outpatient visits. Adults with type 1 diabetes, stage 4/5 CKD, end-stage kidney disease, dialysis treatment, pregnancy, or hospice or palliative care were excluded. Prescribing rates were compared overall and for each subgroup among cardiology, endocrinology, and primary care visits using generalized linear mixed modeling with a random practice-level effect.\nRESULTS: The 22,060 included patients had a mean age of 68 years, 50% were female (n=11,030), 41.3% were Black race (n=9,100), and 74.8% were Medicare beneficiaries (n=16,498). In addition, 17,724 patients (80.3%) had ASCVD, 5276 (23.9%) CKD, and 5,965 (27.0%) HF. Overall, prescriptions for either drug class occurred in 17.4% of eligible patients (n=3,849). Cardiology visits had the lowest prescribing rates overall and for each diagnosis subgroup compared with endocrinology and primary care visits in the raw, unadjusted, and adjusted models.\nCONCLUSION: Overall prescribing rates for SGLT2i and GLP-1 RA were low among adults with type 2 diabetes and ASCVD, HF, or CKD. Additional research is warranted to identify barriers, and potential solutions, to improve prescribing of these therapies.",
+   "publication_types": [
+    "Journal Article"
+   ],
+   "nguon": "PubMed E-utilities efetch",
+   "luc": "2026-12-15T22:37:09+00:00",
+   "sha256": "6ce38c098c4b2fa16367761b5b5130c3d8a48044da24cbe839a4bbd421d514d9"
+  },
+  "PMID 40492893": {
+   "title": "Audit and Feedback Supporting New Guideline Implementation in Chronic Kidney Disease.",
+   "abstract": "BACKGROUND: Adults with Type 2 diabetes mellitus and chronic kidney disease experience higher risk for progression to end stage kidney disease, which negatively impacts health, increases medical costs, and decreases quality of life.\nOBJECTIVE: Determine if an audit and feedback intervention in a local nephrology clinic can increase provider adherence to a clinical practice guideline that supports the prescription of sodium glucose cotransporter-2 inhibitors to delay progression of chronic kidney disease.\nDESIGN: A pretest-posttest design was used to determine if an audit and feedback tool delivered to providers at 3-week intervals would increase provider adherence to the guideline recommendation over the course of 3 months. A clinical decision guide was provided to participants at the onset of the intervention with structured interviews accompanying the audit and feedback cycles.\nPARTICIPANTS: English speaking physicians and advanced practice providers were recruited from a local nephrology outpatient clinic in the southeastern United States.\nMEASUREMENTS: To evaluate the significance of the intervention, a chi-square test was used to evaluate the change in prescribing of SGLT-2 inhibitors compared to the 3 months before the intervention. Logistic regression assisted with examining the relationship between the intervention and proportion of new SGLT-2 inhibitor prescriptions.\nRESULTS: In this setting, statistical analysis indicated that the intervention significantly increased prescription of SGLT-2 inhibitors in adults with Type 2 diabetes and chronic kidney disease.\nCONCLUSION: The intervention significantly increased provider adherence to the clinical guideline. Additional implementation on a larger scale is warranted to validate findings and further investigate barriers to prescribing that were reported by participating providers.",
+   "publication_types": [
+    "Journal Article"
+   ],
+   "nguon": "PubMed E-utilities efetch",
+   "luc": "2026-12-15T22:37:09+00:00",
+   "sha256": "4ba1845a24489cc46d57f3bf3ad64200ad7f9aaaa34adb54d45db07de50f0c3d"
+  },
+  "PMID 40814615": {
+   "title": "Kidney Disease: Improving Global Outcomes Summit Recommendations on Implementation of Diabetes Management in CKD: From Primary to Data-Driven Collaborative Care.",
+   "abstract": "Type 2 diabetes and chronic kidney disease (CKD) are preventable and treatable. Their silent and progressive clinical course calls for structured assessment with timely feedback to patients and care providers for activating decision-making. Apart from CKD, patients with diabetes can have complications affecting multiple organs, notably the cardiovascular system, eyes, and feet. International practice guidelines recommend annual assessment of the eyes, feet, blood, and urine to detect silent complications and measure cardiovascular-kidney-metabolic (CKM) risk factors to ensure early intervention, including treatment to multiple targets and use of organ-protective drugs. In this report, we highlight the barriers and gaps in the implementation of practice guidelines in managing diabetes in CKD with proposed solutions to overcome such barriers. By improving the practice environment and workflow, nurses can be trained to perform protocol-guided evaluation under medical supervision. The systematic data collection enables physicians to make timely decisions, including drug prescriptions and referrals to other specialists to promote collaborative care, whereas nurses can use the personalized data to empower patient self-management and improve health literacy. This ongoing data collection will form a register to align payers, providers, and patients in delivering data-driven and value-based care with the creation of real-world evidence to verify treatment effectiveness and identify care gaps while providing on-the-job training. When accompanied by a biobank, the ongoing collection and analysis of this multidimensional data will refine diagnosis, classification, prognosis, and treatment in pursuit of precision medicine.",
+   "publication_types": [
+    "Journal Article"
+   ],
+   "nguon": "PubMed E-utilities efetch",
+   "luc": "2026-12-15T22:37:09+00:00",
+   "sha256": "7dcdd607bc2db5b0b4e3fa388c5c499aefed67b54e0822e8516828ac5606378a"
+  },
+  "PMID 41358900": {
+   "title": "9. Pharmacologic Approaches to Glycemic Treatment: Standards of Care in Diabetes-2026.",
+   "abstract": "The American Diabetes Association (ADA) \"Standards of Care in Diabetes\" includes the ADA's current clinical practice recommendations and is intended to provide the components of diabetes care, general treatment goals and guidelines, and tools to evaluate quality of care. Members of the ADA Professional Practice Committee for Diabetes, an interprofessional expert committee, are responsible for updating the Standards of Care annually, or more frequently as warranted. For a detailed description of ADA standards, statements, and reports, as well as the evidence-grading system for ADA's clinical practice recommendations and a full list of Professional Practice Committee members, please refer to Introduction and Methodology. Readers who wish to comment on the Standards of Care are invited to do so at professional.diabetes.org/SOC.",
+   "publication_types": [
+    "Journal Article",
+    "Review"
+   ],
+   "nguon": "PubMed E-utilities efetch",
+   "luc": "2026-12-15T22:37:09+00:00",
+   "sha256": "085b5e2cf2be98fc6e0bc3f5cf1df7753c959077590f46c2f2b7330876ec5a93"
+  },
+  "PMID 41512580": {
+   "title": "[Discrepancies in the perception of chronic kidney disease detection and proper management among medical specialties in Spain].",
+   "abstract": "OBJECTIVE: Chronic kidney disease (CKD) is a global health problem. In 2022, a consensus document with CKD management recommendations was published in Spain. We aimed to analyze the perception of nephrology, endocrinology and primary care physicians (PCPs) specialist in Spain regarding the adoption of these guidelines.\nMATERIALS AND METHODS: Descriptive, national, multicenter study of professionals' perceptions regarding the adoption of the main recommendations of the consensus document. Differences between specialties were also explored. Perceptions were gathered during 40 meetings held by AstraZeneca in Spain.\nRESULTS: Most specialists perceived significant underdiagnosis of CKD. Nephrologists and endocrinologists perceived low adoption of the CKD screening recommendation in PCPs, in contrast to what PCPs reported about their own practice. Regarding referrals to nephrology, 48.5% of nephrologists and 79.3% of endocrinologists and 77.8% of PCPs (referring to their own clinics) perceived high adoption. About 63.8% of nephrologists and 52.8% of PCPs perceived high adoption of the recommendation on effective communication between them. Endocrinologists perceived higher adoption of the recommendation to use a combined therapeutic strategy compared to PC and nephrology.\nCONCLUSIONS: The study showed low adherence to the recommendations, highlighting the need to encourage full adoption of the guidelines and to improve communication among professionals to optimize CKD diagnosis and treatment.",
+   "publication_types": [
+    "Journal Article",
+    "Multicenter Study",
+    "English Abstract"
+   ],
+   "nguon": "PubMed E-utilities efetch",
+   "luc": "2026-12-15T22:37:09+00:00",
+   "sha256": "1410a2a10d16e9d0fb7b400cf7e7617f613286722f49547dc03761e07a8896f1"
+  },
+  "PMID 41541781": {
+   "title": "From Evidence to Action: Advancing Timely Implementation of Triple Therapy in Type 2 Diabetes Mellitus and CKD.",
+   "abstract": "Amid rapid advances in treating chronic kidney disease (CKD) in type 2 diabetes mellitus (T2DM) and evolving guidelines, implementation remains a major bottleneck. Suboptimal implementation of guidelines, from lack of albuminuria testing for early CKD detection to delayed initiation of triple therapy with renin-angiotensin system inhibitors (RASi), sodium-glucose cotransporter-2 inhibitors (SGLT2i), and nonsteroidal mineralocorticoid receptor antagonists (nsMRA), may deny patients kidney and cardiovascular benefits. We emphasize the residual risk despite RASi-SGLT2i therapy and the added value of nsMRA, and address real-world implementation challenges. The addition of a nsMRA may delay the need for kidney replacement therapy (KRT) by up to a decade. Based on epidemiological data, > 90% of patients eligible for therapy may be diagnosed and managed in the primary care setting, identifying the owners of the process, in close collaboration with nephrology, endocrinology, cardiology, and internal medicine, as needed. In addition, primary care provides the optimal setting, given the easy and repeated contact, for ensuring lifestyle measures essential to nephroprotection, as well as maximizing the use of RASi and SGLT2 inhibitors when not contraindicated, together with the rapid initiation of triple therapy, facilitated by its safety profile. In this regard, the CONFIDENCE trial supports the safety and efficacy (in terms of albuminuria reduction) of prescribing simultaneously, nsMRA plus SGLT2i combination therapy on a prior RASi background. In conclusion, widespread uptake of albuminuria assessment in primary care will prevent patients with CKD and T2DM from missing out on the diagnosis or the rapid implementation of optimal guideline-directed therapy.",
+   "publication_types": [
+    "Journal Article",
+    "Review"
+   ],
+   "nguon": "PubMed E-utilities efetch",
+   "luc": "2026-12-15T22:37:09+00:00",
+   "sha256": "b9a2349046f52df5d1583b0640a9495346b7400b1edbbd40fd7541ea02886f54"
+  },
+  "PMID 41950426": {
+   "title": "Large-scale AI analysis reveals missed opportunities in albuminuria testing and disease-modifying therapy implementation.",
+   "abstract": "AIMS: Albuminuria is a key diagnostic and prognostic biomarker of chronic kidney disease (CKD), associated with adverse cardiovascular and renal outcomes. Despite guideline recommendations, urine albumin-to-creatinine ratio (UACR) testing is infrequently performed in cardiology. This study assessed the uptake of UACR testing, the estimated prevalence of undiagnosed albuminuria, and the use of disease-modifying therapies in patients with cardio-kidney-metabolic (CKM) disease.\nMETHODS AND RESULTS: We conducted a retrospective cohort study of all adults seen at the cardiology department of a tertiary referral centre between 2019 and 2024. Data were extracted using CTcue, an AI-driven platform. Albuminuria was defined as UACR ≥30 mg/g. A weighted logistic regression model estimated albuminuria prevalence in untested patients. Among 77 351 patients (44.8% female, mean age 64.4 years), only 8.9% had a recorded UACR, of whom 46.4% had albuminuria. Testing rates were low across high-risk groups: 29.9% in diabetes, 21.7% in heart failure, and 13.7% in hypertension. In untested patients, the predicted prevalence of albuminuria was 36.6%, and highest in those with eGFR <30 mL/min/1.73m2 (70.0%), heart failure (47.8%), or diabetes (46.8%). Use of disease-modifying therapies was low, even among patients with confirmed albuminuria. In patients with documented vs. predicted albuminuria, 43.0% vs. 39.1% received renin-angiotensin system inhibitors, 12.8% vs. 5.7% received SGLT2 inhibitors, and <1% in both groups received finerenone.\nCONCLUSION: Albuminuria is substantially underdetected in cardiology practice, possibly contributing to underuse of effective CKM therapies. Systematic UACR screening with structured treatment protocols may help close this gap and improve outcomes for patients with CKM disease.",
+   "publication_types": [
+    "Journal Article"
+   ],
+   "nguon": "PubMed E-utilities efetch",
+   "luc": "2026-12-15T22:37:09+00:00",
+   "sha256": "cb3199a4ac75642448311f3b3560222f0bc452ed0c397b6e46116299e092c861"
+  },
+  "PMID 42031191": {
+   "title": "Electronic alert-based computerized decision support for detection of chronic kidney disease in type 2 diabetes mellitus: CKD-DETECT.",
+   "abstract": "BACKGROUND: Urine albumin-to-creatinine ratio (UACR) provides a reliable method for chronic kidney disease screening in patients with type 2 diabetes, yet its use remains underutilized.\nMETHODS: The CKD-DETECT randomized clinical trial included outpatients ≥18 years with type 2 diabetes without UACR testing in the prior 12 months and no chronic kidney disease. Physicians were randomized to receive either an alert prompting UACR testing or no alert (control). The primary outcome was the proportion of UACR orders within 90 days. The secondary outcome was new chronic kidney disease stage 3-5 diagnoses. Tertiary outcomes were referral to a nephrologist and prescription of chronic kidney disease-related medications, and post-hoc outcomes were UACR ≥10 mg/g and ≥30 mg/g.\nRESULTS: Overall, 400 patients (mean age 64.7 years; 51.5% female) were included. UACR was ordered in 72 (36.0%) patients in the alert group vs. 23 (11.5%) in the control group (odds ratio [OR] 5.71; 95% confidence interval [CI] 2.58-12.64; P < 0.001). New diagnoses of chronic kidney disease occurred in 1 (0.5%) patient in the alert and 2 (1.0%) in the control group (OR 0.50, 95%CI 0.04-5.53; P = 0.570). There were no referrals to nephrologists or new prescriptions of chronic kidney disease-related medications. The alert group was associated with increased identification of UACR ≥10 mg/g (21.0% vs. 8.5%; OR 3.41; 95%CI 1.37-8.48; P = 0.008) and ≥30 mg/g (9.5% vs. 4.0%; OR 3.71; 95%CI 1.36-10.12; P = 0.011).\nCONCLUSION: The alert-based CDS program was associated with increased UACR testing and early detection of elevated albuminuria in patients with diabetes.\nCLINICAL TRIAL REGISTRATION: ClinicalTrials.gov identifier, NCT05342545 (prospectively registered on April 18, 2022) FUNDING: This work was supported by a research grant from Bayer.",
+   "publication_types": [
+    "Journal Article",
+    "Randomized Controlled Trial"
+   ],
+   "nguon": "PubMed E-utilities efetch",
+   "luc": "2026-12-15T22:37:09+00:00",
+   "sha256": "fc173146d6a091bc9f918889d40d06040503b913bec698405dfd32014d5e63b2"
+  },
+  "PMID 42134923": {
+   "title": "The SGLT2 inhibitor gap: why are we missing opportunities in primary care?",
+   "abstract": "BACKGROUND: Sodium-glucose cotransporter-2 (SGLT2) inhibitors have evolved from glucose-lowering agents to cornerstone therapies for cardiovascular disease (CVD), chronic kidney disease (CKD), and heart failure (HF). The National Institute for Health and Care Excellence now recommends their use in people with type 2 diabetes and cardiorenal disease, and for all with symptomatic HF or CKD, irrespective of diabetes status. Despite this, uptake in UK primary care remains low.\nAIM: The aim was to explore barriers contributing to the under-prescription of SGLT2 inhibitors in UK general practice.\nMETHOD: Recent UK prescribing data, national surveys, and qualitative studies examining GP perspectives on SGLT2 inhibitors were reviewed.\nRESULTS: Despite guideline endorsement, prescribing remains inconsistent. Paradoxically, patients with CVD are less likely to receive an SGLT2 inhibitor (9.8%) than those without (13.8%). Barriers were identified at prescriber, patient, and system levels. Prescribers cited unfamiliarity with newer agents, concerns about adverse effects, difficulty keeping pace with emerging evidence, and therapeutic inertia when HbA1c appears 'controlled'. Access to specialist input also influenced behaviour - where endocrinology support is accessible, initiation is often deferred. Patient-related factors included polypharmacy, perceived side effects, and low motivation. System-level barriers such as restrictive formularies and prescribing budgets further limited uptake.\nCONCLUSION: SGLT2 inhibitors are now central to evidence-based management of common primary care conditions. Closing this evidence-practice gap requires better dissemination of trial data, enhanced prescriber confidence, and supportive health system structures.",
+   "publication_types": [
+    "Journal Article",
+    "Review"
+   ],
+   "nguon": "PubMed E-utilities efetch",
+   "luc": "2026-12-15T22:37:09+00:00",
+   "sha256": "afea0cc068e6d516c6e66e1a8028e88772de5c0e6d85f52d38cac985596dc5e5"
+  },
+  "PMID 42485647": {
+   "title": "From guidelines to practice: general practitioners' consensus on indicators for managing selected multimorbidity in primary care in Western Australia.",
+   "abstract": "BACKGROUND: Multimorbidity is rising in primary care, yet adherence to guidelines is hindered by fragmented, disease-specific recommendations. This study sought to establish consensus among general practitioners (GPs) on indicators of adherence to Australian guidelines in managing five common chronic conditions [type 2 diabetes mellitus (T2DM), obesity, hypertension, cardiovascular disease, and chronic kidney disease (CKD)], aiming to develop a unified tool for holistic care.\nMETHODS: A two-round reactive Delphi survey was conducted with 21 GPs in Western Australia, following RAND methodology. Indicators were drawn from the Royal Australian College of General Practitioners' guidelines and covered biophysical markers, lifestyle risks, and pharmacological management. Participants rated indicators for relevance and clarity on a 4-point Likert scale without a neutral option. Consensus was defined as ≥70% of GPs rating an indicator ≥3 for mean relevance. The process ended when ≥80% of indicators reached this threshold, and no new items were proposed. Feedback refined wording and, where relevant, was reported verbatim.\nRESULTS: In Round 1, 57 indicators achieved consensus on relevance, with four additional items suggested. By Round 2, consensus was reached on 61 indicators. Most were rated clear, except two addressing pharmacological management of CKD with T2DM, which require clearer guidance. Feedback emphasized the need for refined lipid management guidelines, prioritizing obesity management for prevention, and challenges in lifestyle counselling.\nCONCLUSION: This study represents the first integration of disease-specific indicators into a GP-informed tool for multimorbidity management. Strong consensus highlights its practicality, warranting piloting to evaluate effects on guideline adherence and patient outcomes.",
+   "publication_types": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ],
+   "nguon": "PubMed E-utilities efetch",
+   "luc": "2026-12-15T22:37:09+00:00",
+   "sha256": "757aa31518c78fbbb64f83cf3a690451031cd1578c93f3ca7146f0c866c229b1"
+  },
+  "PMID 42575755": {
+   "title": "A cross-regional initiative for improving type 2 diabetes mellitus care quality measurement in Spain - The Diabetes Lighthouse project.",
+   "abstract": "AIMS: To evaluate the quality of type 2 diabetes mellitus (T2DM) care and variability across three Spanish healthcare areas using a standardized set of quality indicators (QIs) applied to routine clinical data.\nMETHODS: This retrospective cohort study included 30,111 adults with T2DM drawn from electronic health records across three areas. Fifteen QIs, including nine process and six outcome indicators, were used to evaluate adherence to guideline-recommended monitoring and treatment.\nRESULTS: For most QIs, adherence to process indicators was below 70%. Only 20.4% of patients had timely 6-month glycosylated hemoglobin (HbA1c) follow-up, and just 3.9% of those out-of-target received quarterly checks. Sixty percent of patients with cardiovascular or chronic kidney disease received sodium-glucose cotransporter type 2 inhibitors (SGLT2i) or glucagon-like peptide type 1 receptor agonists (GLP1ras) treatment, yet only 15% received combination therapy. GLP1ras were used by 1.5% of patients with obesity. Among out-of-target patients, 41% achieved a ≥ 1% HbA1c reduction. Insulin initiation was delayed a median of 7.7 years.\nCONCLUSIONS: In summary, applying a common set of indicators across three healthcare areas proved feasible and helped identify relevant gaps in T2DM care. The Diabetes Lighthouse initiative may support quality monitoring and benchmarking, and help guide targeted improvement strategies.",
+   "publication_types": [
+    "Journal Article",
+    "Multicenter Study",
+    "Observational Study",
+    "Research Support, Non-U.S. Gov't"
+   ],
+   "nguon": "PubMed E-utilities efetch",
+   "luc": "2026-12-15T22:37:09+00:00",
+   "sha256": "d6dbcc3060cd1b1ce5c226b9f3d5dc70a58c15e314f4a901387d6299ebb494cd"
+  },
+  "PMID 42723263": {
+   "title": "The SGLT2i Treatment Gap in UK Primary Care: A Cross-Sectional RWE Study of Prescribing in Clinical Practice.",
+   "abstract": "AIMS: Sodium-glucose co-transporter 2 inhibitors (SGLT2i) improve cardiovascular and renal outcomes in type 2 diabetes mellitus (T2DM), chronic kidney disease (CKD) and chronic heart failure (CHF). Despite clinical guideline recommendations, SGLT2i uptake in UK primary care remains suboptimal and information on utilisation is limited. This study aims to quantify and describe the UK primary care population with T2DM, CKD and/or CHF who are eligible for but not currently prescribed an SGLT2i.\nMATERIALS AND METHODS: A cross-sectional study was conducted using routinely collected electronic health records from the Optimum Patient Care Research Database. Adults aged ≥ 18 years on 1 July 2024 were included. Descriptive analyses estimated disease prevalence (defined by morbidity-coded diagnosis), SGLT2i eligibility (defined using NICE clinical guidelines) and current SGLT2i treatment (defined as any SGLT2i prescription in the previous 2 months) by conditions and selected characteristics. Main results are based on diagnosed disease; in a separate CKD sensitivity analysis, indicative CKD (without a morbidity code) was defined using kidney function test results.\nRESULTS: In the study population of 9.8 million adults, prevalence was 6.52% for T2DM, 4.95% for diagnosed CKD (6.07% including indicative CKD) and 1.40% for CHF. Among all SGLT2i-eligible individuals, 17.5% were currently prescribed an SGLT2i. Current SGLT2i treatment was lowest in CKD-only patients (3.8% treated among eligible) and highest in those meeting eligibility criteria for all three indications (32.9% treated). SGLT2i treatment was lower in women and older adults.\nCONCLUSIONS: SGLT2i therapy is significantly underutilised in UK primary care, particularly for CKD. Equitable implementation of SGLT2i clinical guidelines is vital to improve cardio-renal-metabolic care.",
+   "publication_types": [
+    "Journal Article"
+   ],
+   "nguon": "PubMed E-utilities efetch",
+   "luc": "2026-12-15T22:37:09+00:00",
+   "sha256": "aeaca7ba59832c30d662dcc8c15635b53de3b7c98117b9e73639dbc709fa4c3e"
+  },
+  "PMID 42746991": {
+   "title": "Association Between Serum Homocysteine and Chronic Kidney Disease Severity in Vietnamese Outpatients With Type 2 Diabetes: A Cross-Sectional Study.",
+   "abstract": "INTRODUCTION: CKD is a major complication of T2DM and a leading cause of end-stage kidney disease. Because urinary albumin-to-creatinine ratio (UACR) and eGFR have recognized limitations, additional biomarkers may help characterize kidney dysfunction. HCY is frequently elevated in CKD and may reflect pathways of renal injury. We evaluated the association of HCY with kidney dysfunction and its cross-sectional discrimination of CKD status in Vietnamese adults with T2DM.\nMETHODS: A descriptive cross-sectional study was conducted among adult outpatients with T2DM recruited at UMC HCMC (Campus 2) from December 2023 to December 2025 using convenience sampling. CKD was defined as eGFR < 60 mL/min/1.73 m2 and/or UACR > 30 mg/g. HCY and other laboratory parameters were measured using standardized protocols; eGFR was calculated using the 2021 CKD-EPI creatinine-cystatin C equation. Correlation, logistic regression, and ROC analyses were performed. Albuminuria alone was examined in a sensitivity analysis, and AUCs were compared using DeLong's test.\nRESULTS: Among 201 participants, 164 (81.6%) met the study-defined CKD criteria. HCY was higher in participants with CKD and increased across worsening eGFR and albuminuria categories. HCY correlated more strongly with creatinine and cystatin C (r = 0.67 for both) and eGFR (r = -0.59) than with UACR (r = 0.26). Higher HCY remained associated with CKD after adjustment for age and HbA1c (adjusted OR = 1.27, 95% CI 1.14-1.42). The HCY-only AUC was 0.79; the Youden-derived threshold was 11.35 μmol/L (sensitivity 0.76; specificity 0.78). For albuminuria alone, the association persisted (OR = 1.08, 95% CI 1.03-1.14), but discrimination was modest (AUC = 0.63). The multivariable AUC was 0.812 and did not differ significantly from the HCY-only AUC (DeLong p = 0.325).\nCONCLUSIONS: Higher HCY was associated with CKD and kidney dysfunction, with a stronger relationship to filtration markers than to albuminuria. These cross-sectional findings do not establish screening or prognostic utility. The 11.35 μmol/L threshold is exploratory and requires external validation.",
+   "publication_types": [
+    "Journal Article"
+   ],
+   "nguon": "PubMed E-utilities efetch",
+   "luc": "2026-12-15T22:37:09+00:00",
+   "sha256": "4316fb58fdb12f5bac4e2f56e32cb31baeab2fe45f62be6ec64ad5f3783237fc"
   }
  }
 }

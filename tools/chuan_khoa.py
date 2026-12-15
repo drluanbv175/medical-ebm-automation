@@ -624,8 +624,9 @@ def gop_kiem_may(td: TrucKq, chan: Sequence[str] = (), ghi: Sequence[str] = (),
 
 
 def nguon_that() -> Nguon:
-    return {"ba_truc": _ba_truc_that, "ma_tran": _ma_tran_that, "thong_so": _thong_so_that,
-            "trich_dan": truc_trich_dan, "kiem_may": _kiem_may_that, "doi_chieu_nguon": _doi_chieu_nguon_that}
+    return {"doi_chieu_nguon": _doi_chieu_nguon_that,
+            "ba_truc": _ba_truc_that, "ma_tran": _ma_tran_that, "thong_so": _thong_so_that,
+            "trich_dan": truc_trich_dan, "kiem_may": _kiem_may_that}
 
 
 class BoDem:

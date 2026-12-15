@@ -5,6 +5,55 @@
  "cach_lap": "Agent G0-T3 (tong-quan-y-van) đọc toàn văn được phép đọc trong kho đề tài (PMC XML, Unpaywall, tạp chí trong nước), không có thì tóm tắt PubMed; mỗi trường quyết định nhãn và mỗi trường số/cách đo có câu neo NGUYÊN VĂN. Lập 16/12/2026 (phiên khoá cổng ổn định), căn cứ phân xử kiểm máy và CAPA-20261214-01/-02.",
  "disclaimer": "Cần bác sĩ kiểm chứng.",
  "ban_ghi": {
+  "PMID 30136354": {
+   "thuc_nghiem": true,
+   "doi_tuong_do": "nguoi_benh",
+   "khai_niem": "khac",
+   "quan_the": "cung",
+   "cach_do": [
+    "trich_ho_so"
+   ],
+   "co_mau": {
+    "tong": 17285,
+    "nhom": {
+     "dapagliflozin": 473,
+     "thuốc so sánh": 2973
+    }
+   },
+   "cap_so": [],
+   "neo": [
+    {
+     "nguon": "toan_van",
+     "trich": "To evaluate the changes in renal endpoints in type 2 diabetes patients treated with dapagliflozin versus other glucose-lowering medications in routine clinical practice",
+     "ung_ho": [
+      "khai_niem"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "DARWIN-T2D was a retrospective study conducted at 46 outpatient diabetes clinics in Italy",
+     "ung_ho": [
+      "quan_the"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "An automated software collected data on 17 285 patients",
+     "ung_ho": [
+      "co_mau",
+      "cach_do"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "Patients who received dapagliflozin (n = 473) were younger",
+     "ung_ho": [
+      "co_mau"
+     ]
+    }
+   ],
+   "ghi_chu": "Hiệu quả thận của dapagliflozin so với thuốc khác (thay đổi albumin niệu, eGFR) — hiệu quả điều trị, không phải chuỗi phát hiện–chẩn đoán–điều trị ⇒ khác khái niệm; ĐTĐ típ 2 ngoại trú ⇒ cùng quần thể."
+  },
   "PMID 30238781": {
    "thuc_nghiem": true,
    "doi_tuong_do": "nguoi_benh",
@@ -92,6 +141,196 @@
    ],
    "ghi_chu": "BTM xác định bằng MỘT lần đo creatinin và một mẫu nước tiểu, không xác nhận ≥ 3 tháng ⇒ khác cách thao tác hoá phụ 1; đã loại người có chẩn đoán suy tim/BTM trong hồ sơ ⇒ quần thể con (CAPA-20261214-01)."
   },
+  "PMID 32245636": {
+   "thuc_nghiem": true,
+   "doi_tuong_do": "nguoi_benh",
+   "khai_niem": "khac",
+   "quan_the": "con",
+   "cach_do": [
+    "trich_ho_so"
+   ],
+   "co_mau": {
+    "tong": 11830
+   },
+   "cap_so": [],
+   "neo": [
+    {
+     "nguon": "tom_tat",
+     "trich": "We explored longitudinal trends in prescription of DPP-4i before and after these FDA warnings in a multicenter health system",
+     "ung_ho": [
+      "khai_niem"
+     ]
+    },
+    {
+     "nguon": "tom_tat",
+     "trich": "We identified all first-time prescriptions of DPP4i or their combinations across the Partners HealthCare system",
+     "ung_ho": [
+      "quan_the",
+      "cach_do"
+     ]
+    },
+    {
+     "nguon": "tom_tat",
+     "trich": "Overall, 11,830 patients were newly prescribed DPP-4i during the study period",
+     "ung_ho": [
+      "co_mau"
+     ]
+    }
+   ],
+   "ghi_chu": "Xu hướng kê DPP-4i sau cảnh báo FDA về suy tim — khác khái niệm; chỉ người mới dùng DPP-4i ⇒ quần thể con. Toàn văn bị cấm đọc."
+  },
+  "PMID 32506471": {
+   "thuc_nghiem": true,
+   "doi_tuong_do": "nguoi_benh",
+   "khai_niem": "khac",
+   "quan_the": "cung",
+   "cach_do": [
+    "trich_ho_so"
+   ],
+   "co_mau": {
+    "tong": 10497
+   },
+   "cap_so": [],
+   "neo": [
+    {
+     "nguon": "tom_tat",
+     "trich": "To evaluate how many people with type 2 diabetes receive a treatment regimen with insulin as a first-line therapy",
+     "ung_ho": [
+      "khai_niem"
+     ]
+    },
+    {
+     "nguon": "tom_tat",
+     "trich": "This retrospective study was based on data from the Disease Analyzer database and included 10 497 people with type 2 diabetes",
+     "ung_ho": [
+      "co_mau",
+      "cach_do"
+     ]
+    },
+    {
+     "nguon": "tom_tat",
+     "trich": "from 859 general and diabetologist practices in Germany",
+     "ung_ho": [
+      "quan_the"
+     ]
+    }
+   ],
+   "ghi_chu": "Tỷ lệ dùng insulin đầu tay (biến chứng thận chỉ là yếu tố liên quan) — khác khái niệm; ĐTĐ típ 2 tại phòng khám đa khoa/chuyên khoa ngoại trú ⇒ cùng quần thể. Toàn văn bị cấm đọc."
+  },
+  "PMID 32799429": {
+   "thuc_nghiem": true,
+   "doi_tuong_do": "nguoi_benh",
+   "khai_niem": "khac",
+   "quan_the": "cung",
+   "cach_do": [
+    "do_truc_tiep",
+    "xet_nghiem"
+   ],
+   "co_mau": {
+    "tong": 1386,
+    "nhom": {
+     "chăm sóc ban đầu": 297,
+     "tuyến hai": 1089
+    }
+   },
+   "cap_so": [],
+   "neo": [
+    {
+     "nguon": "toan_van",
+     "trich": "This study determined the prevalence and risk factors for diabetic peripheral neuropathy (DPN) and painful DPN (pDPN) in patients with type 2 diabetes",
+     "ung_ho": [
+      "khai_niem"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "A total of 1,386 individuals with type 2 diabetes (297 from PHC and 1,089 from SHC) were recruited",
+     "ung_ho": [
+      "co_mau",
+      "quan_the"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "Participants underwent assessment of clinical and metabolic parameters, DPN and pDPN",
+     "ung_ho": [
+      "cach_do"
+     ]
+    }
+   ],
+   "ghi_chu": "Bệnh thần kinh ngoại biên do ĐTĐ — bệnh khác ở người ĐTĐ ⇒ khác khái niệm; ĐTĐ típ 2 chăm sóc ban đầu và tuyến hai, có số riêng tuyến ban đầu."
+  },
+  "PMID 32900590": {
+   "thuc_nghiem": true,
+   "doi_tuong_do": "nguoi_benh",
+   "khai_niem": "khac",
+   "quan_the": "rong_khong_so_rieng",
+   "cach_do": [
+    "do_truc_tiep"
+   ],
+   "co_mau": {
+    "tong": 200
+   },
+   "cap_so": [],
+   "neo": [
+    {
+     "nguon": "tom_tat",
+     "trich": "Our aim was to investigate the prevalence of silent AF in patients with diabetes in an outpatient cohort",
+     "ung_ho": [
+      "khai_niem"
+     ]
+    },
+    {
+     "nguon": "tom_tat",
+     "trich": "We included 217 patients with type 1 or type 2 diabetes with at least one additional risk factor",
+     "ung_ho": [
+      "quan_the"
+     ]
+    },
+    {
+     "nguon": "tom_tat",
+     "trich": "recorded by a seven-day home-monitor, external loop recorder (ELR)",
+     "ung_ho": [
+      "cach_do"
+     ]
+    },
+    {
+     "nguon": "tom_tat",
+     "trich": "In the final cohort of 200 patients the majority were male",
+     "ung_ho": [
+      "co_mau"
+     ]
+    }
+   ],
+   "ghi_chu": "Rung nhĩ thầm lặng ở người ĐTĐ — bệnh khác ⇒ khác khái niệm; gộp ĐTĐ típ 1 và típ 2 không số riêng. Toàn văn không được phép đọc."
+  },
+  "PMID 33190216": {
+   "thuc_nghiem": false,
+   "doi_tuong_do": "khac",
+   "khai_niem": "khac",
+   "quan_the": "rong_khong_so_rieng",
+   "cach_do": [],
+   "co_mau": null,
+   "cap_so": [],
+   "neo": [
+    {
+     "nguon": "toan_van",
+     "trich": "In this article we have used consensus expert opinion alongside the available evidence",
+     "ung_ho": [
+      "thuc_nghiem"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "Its purpose is to provide awareness of the risk factors for identifying individuals at high, moderate and low risk of T2D and T2D-related complications",
+     "ung_ho": [
+      "khai_niem",
+      "quan_the"
+     ]
+    }
+   ],
+   "ghi_chu": "Ý kiến chuyên gia về dự báo nguy cơ ĐTĐ típ 2 chưa chẩn đoán và biến chứng trong dân số chung — không bàn khoảng trống chăm sóc thận ⇒ không liên quan theo 21/11 (3)."
+  },
   "PMID 33722396": {
    "thuc_nghiem": true,
    "doi_tuong_do": "nguoi_benh",
@@ -117,6 +356,218 @@
     }
    ],
    "ghi_chu": "Loại người đã có bệnh thận lúc nền ⇒ quần thể con; kết cục đo theo LỆNH xét nghiệm creatinin + UACR trong năm theo dõi ⇒ khác cách thao tác hoá kết cục chính (CAPA-20261214-02)."
+  },
+  "PMID 34561213": {
+   "thuc_nghiem": true,
+   "doi_tuong_do": "nguoi_benh",
+   "khai_niem": "khac",
+   "quan_the": "rong_khong_so_rieng",
+   "cach_do": [],
+   "co_mau": null,
+   "cap_so": [],
+   "neo": [
+    {
+     "nguon": "tom_tat",
+     "trich": "We assessed the impact of the COVID-19 pandemic in Spain on new cases of diseases and conditions commonly seen in primary care",
+     "ung_ho": [
+      "khai_niem",
+      "quan_the"
+     ]
+    },
+    {
+     "nguon": "tom_tat",
+     "trich": "chronic kidney disease (43%)",
+     "ung_ho": [
+      "khai_niem"
+     ]
+    }
+   ],
+   "ghi_chu": "Tác động đại dịch COVID-19 lên tỷ suất mới mắc nhiều bệnh mạn ở chăm sóc ban đầu (có BTM) — khác khái niệm, dân số chung không số riêng ĐTĐ típ 2. Tóm tắt không báo cỡ mẫu; toàn văn bị cấm đọc."
+  },
+  "PMID 34741455": {
+   "thuc_nghiem": true,
+   "doi_tuong_do": "nguoi_benh",
+   "khai_niem": "khac",
+   "quan_the": "con",
+   "cach_do": [],
+   "co_mau": {
+    "tong": 1
+   },
+   "cap_so": [],
+   "neo": [
+    {
+     "nguon": "tom_tat",
+     "trich": "We present a rare case of cashew-induced oxalate nephropathy in a 69 year old veteran male with history of type 2 diabetes mellitus",
+     "ung_ho": [
+      "khai_niem",
+      "quan_the",
+      "co_mau"
+     ]
+    }
+   ],
+   "ghi_chu": "Ca lâm sàng bệnh thận oxalat do hạt điều ở một người ĐTĐ típ 2 có BTM chưa chẩn đoán — khác khái niệm; một người bệnh ⇒ quần thể con. Toàn văn bị cấm đọc."
+  },
+  "PMID 35101868": {
+   "thuc_nghiem": true,
+   "doi_tuong_do": "nguoi_benh",
+   "khai_niem": "hep_hon",
+   "quan_the": "rong_khong_so_rieng",
+   "cach_do": [
+    "trich_ho_so"
+   ],
+   "co_mau": null,
+   "cap_so": [],
+   "neo": [
+    {
+     "nguon": "toan_van",
+     "trich": "guidelines recommend annual testing for all individuals with type 2 diabetes mellitus and for those with type 1 diabetes for at least 5 years",
+     "ung_ho": [
+      "quan_the"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "staff used a dashboard within the electronic health record while triaging each patient",
+     "ung_ho": [
+      "cach_do"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "annual albuminuria testing increased from a baseline of 69% to 82%",
+     "ung_ho": [
+      "khai_niem"
+     ]
+    }
+   ],
+   "ghi_chu": "Cải tiến chất lượng tỷ lệ xét nghiệm albumin niệu hằng năm — chỉ UACR, hẹp hơn kết cục chính (UACR + creatinin) ⇒ hep_hon; phòng khám ĐTĐ gồm típ 1 ≥ 5 năm và típ 2, không số riêng típ 2."
+  },
+  "PMID 35177470": {
+   "thuc_nghiem": true,
+   "doi_tuong_do": "nguoi_benh",
+   "khai_niem": "khac_thao_tac",
+   "quan_the": "rong_khong_so_rieng",
+   "cach_do": [
+    "trich_ho_so"
+   ],
+   "co_mau": {
+    "tong": 37946
+   },
+   "cap_so": [],
+   "neo": [
+    {
+     "nguon": "toan_van",
+     "trich": "Patients were ≥18 years and attended GP ≥3 times within 24 months",
+     "ung_ho": [
+      "quan_the"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "37 946 patients were included",
+     "ung_ho": [
+      "co_mau"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "Deidentified data were extracted from GP EMRs using the Pen Computer Systems Clinical Audit Tool",
+     "ung_ho": [
+      "cach_do"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "Diagnostic testing in at-risk population: 17% had diagnostic testing as per recommendations for CKD and 37% for T2D",
+     "ung_ho": [
+      "khai_niem"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "Pathology tests indicating possible disease with no diagnosis already coded were present in 6.7% for CKD",
+     "ung_ho": [
+      "khai_niem"
+     ]
+    }
+   ],
+   "ghi_chu": "Xét nghiệm chẩn đoán BTM theo khuyến cáo ở người có nguy cơ và BTM theo xét nghiệm chưa mã hoá chẩn đoán — gần chuỗi phát hiện nhưng thao tác hoá theo hướng dẫn Úc trên quần thể nguy cơ chung ⇒ khác cách thao tác hoá; toàn bộ người lớn khám bác sĩ gia đình, không số riêng ĐTĐ típ 2."
+  },
+  "PMID 35606699": {
+   "thuc_nghiem": true,
+   "doi_tuong_do": "nguoi_benh",
+   "khai_niem": "khac_thao_tac",
+   "quan_the": "rong_khong_so_rieng",
+   "cach_do": [
+    "trich_ho_so"
+   ],
+   "co_mau": {
+    "tong": 7168
+   },
+   "cap_so": [],
+   "neo": [
+    {
+     "nguon": "toan_van",
+     "trich": "We analyzed data from January 2018-June 2019 for 7168 patients with diabetes using electronic medical records from the Northern Alberta Primary Care Research Network",
+     "ung_ho": [
+      "co_mau",
+      "cach_do"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "Use of SGLT2i in these patients was lower than in patients without cardiorenal comorbidities (14.9% vs 21.2%, p < 0.05)",
+     "ung_ho": [
+      "khai_niem"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "the validated definition included any type of diabetes mellitus in our sample",
+     "ung_ho": [
+      "quan_the"
+     ]
+    }
+   ],
+   "ghi_chu": "Tỷ lệ dùng SGLT2i ở người có chỉ định tim–thận gộp (bệnh tim mạch, suy tim và/hoặc BTM) ⇒ khác mẫu số phụ 3b; định nghĩa gộp mọi típ ĐTĐ, không số riêng típ 2."
+  },
+  "PMID 36066519": {
+   "thuc_nghiem": true,
+   "doi_tuong_do": "nguoi_benh",
+   "khai_niem": "khac_thao_tac",
+   "quan_the": "cung",
+   "cach_do": [
+    "trich_ho_so"
+   ],
+   "co_mau": {
+    "tong": 1197914
+   },
+   "cap_so": [],
+   "neo": [
+    {
+     "nguon": "tom_tat",
+     "trich": "To investigate differences in the prescription of sodium-glucose cotransporter-2 inhibitors (SGLT2i) and glucagon-like peptide-1 receptor agonists (GLP-1 RA) among adult patients with type 2 diabetes by racial and ethnic groups",
+     "ung_ho": [
+      "khai_niem",
+      "quan_the"
+     ]
+    },
+    {
+     "nguon": "tom_tat",
+     "trich": "Cross-sectional analysis of data from the US Veterans Health Administration's Corporate Data Warehouse",
+     "ung_ho": [
+      "cach_do"
+     ]
+    },
+    {
+     "nguon": "tom_tat",
+     "trich": "Among 1 197 914 patients",
+     "ung_ho": [
+      "co_mau"
+     ]
+    }
+   ],
+   "ghi_chu": "Tỷ lệ có đơn SGLT2i/GLP-1 RA trên MỌI người ĐTĐ típ 2 (theo chủng tộc), không giới hạn người BTM đủ chỉ định ⇒ khác cách thao tác hoá phụ 3b; ĐTĐ típ 2 người lớn khám chăm sóc ban đầu ⇒ cùng quần thể. Toàn văn không được phép đọc."
   },
   "PMID 36352203": {
    "thuc_nghiem": true,
@@ -144,6 +595,151 @@
    ],
    "ghi_chu": "Khoảng trống RAASi/SGLT2i tính trên MỌI người bệnh thận ĐTĐ (xác định bằng một lần protein/albumin niệu dương tính), không giới hạn người đủ chỉ định của phụ 3 ⇒ khác cách thao tác hoá phụ 1 và phụ 3 (CAPA-20261214-02)."
   },
+  "PMID 36593152": {
+   "thuc_nghiem": true,
+   "doi_tuong_do": "nguoi_benh",
+   "khai_niem": "hep_hon",
+   "quan_the": "rong_khong_so_rieng",
+   "cach_do": [],
+   "co_mau": {
+    "tong": 20
+   },
+   "cap_so": [],
+   "neo": [
+    {
+     "nguon": "tom_tat",
+     "trich": "To test feasibility of a pharmacist-led intervention targeting patient education and risk factors in patients with early CKD and those at risk for CKD",
+     "ung_ho": [
+      "khai_niem",
+      "quan_the"
+     ]
+    },
+    {
+     "nguon": "tom_tat",
+     "trich": "Outcomes included visit uptake, completion of annual albuminuria screening, and initiation of guideline-directed medications for CKD",
+     "ung_ho": [
+      "khai_niem"
+     ]
+    },
+    {
+     "nguon": "tom_tat",
+     "trich": "Our sample of 20 participants had a mean eGFR of 59",
+     "ung_ho": [
+      "co_mau"
+     ]
+    }
+   ],
+   "ghi_chu": "Thí điểm can thiệp giáo dục do dược sĩ dẫn dắt; kết cục liên quan chỉ là hoàn tất sàng lọc albumin niệu hằng năm và khởi trị thuốc (một khâu) ⇒ hẹp hơn; người BTM sớm hoặc có nguy cơ (THA, ĐTĐ…), không số riêng ĐTĐ típ 2. Toàn văn không được phép đọc."
+  },
+  "PMID 36969120": {
+   "thuc_nghiem": true,
+   "doi_tuong_do": "nguoi_benh",
+   "khai_niem": "khac",
+   "quan_the": "rong_khong_so_rieng",
+   "cach_do": [
+    "xet_nghiem"
+   ],
+   "co_mau": {
+    "tong": 408
+   },
+   "cap_so": [],
+   "neo": [
+    {
+     "nguon": "tom_tat",
+     "trich": "The aim of this study was to study the prevalence of osteoporosis and its association with serum testosterone and serum vitamin D in elderly men",
+     "ung_ho": [
+      "khai_niem"
+     ]
+    },
+    {
+     "nguon": "tom_tat",
+     "trich": "An observational cross-sectional study was performed in elderly men (>60 years old) attending OPD of a tertiary care hospital",
+     "ung_ho": [
+      "quan_the"
+     ]
+    },
+    {
+     "nguon": "tom_tat",
+     "trich": "In total, 408 male patients were included",
+     "ung_ho": [
+      "co_mau"
+     ]
+    }
+   ],
+   "ghi_chu": "Tỷ lệ loãng xương ở nam cao tuổi ngoại trú (đã loại người BTM) — khác khái niệm, không giới hạn ĐTĐ típ 2. Toàn văn bị cấm đọc."
+  },
+  "PMID 37153973": {
+   "thuc_nghiem": false,
+   "doi_tuong_do": "khac",
+   "khai_niem": "khoang_trong",
+   "quan_the": "rong_khong_so_rieng",
+   "cach_do": [],
+   "co_mau": null,
+   "cap_so": [],
+   "neo": [
+    {
+     "nguon": "tom_tat",
+     "trich": "Publication types: Journal Article; Review; Consensus Statement",
+     "ung_ho": [
+      "thuc_nghiem"
+     ]
+    },
+    {
+     "nguon": "tom_tat",
+     "trich": "the utilization of SGLT-2 inhibitors have been unexpectedly low in many countries",
+     "ung_ho": [
+      "khai_niem"
+     ]
+    },
+    {
+     "nguon": "tom_tat",
+     "trich": "reducing the risks of cardiovascular and renal events in both patients with and without type 2 diabetes mellitus",
+     "ung_ho": [
+      "quan_the"
+     ]
+    }
+   ],
+   "ghi_chu": "Đồng thuận chuyên gia châu Á–Thái Bình Dương bàn đúng khoảng trống dùng SGLT2i thấp (gần phụ 3b) — không thực nghiệm ⇒ gián tiếp theo 21/11 (3); đối tượng gồm cả người không ĐTĐ."
+  },
+  "PMID 37312231": {
+   "thuc_nghiem": true,
+   "doi_tuong_do": "nguoi_benh",
+   "khai_niem": "khac",
+   "quan_the": "con",
+   "cach_do": [
+    "xet_nghiem"
+   ],
+   "co_mau": {
+    "tong": 1
+   },
+   "cap_so": [],
+   "neo": [
+    {
+     "nguon": "tom_tat",
+     "trich": "Publication types: Case Reports; Journal Article",
+     "ung_ho": [
+      "thuc_nghiem"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "A 51-year-old African American woman with a long history of uncontrolled diabetes mellitus presented to her primary care physician with right thigh pain",
+     "ung_ho": [
+      "quan_the",
+      "co_mau"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "A diagnosis of diabetes myonecrosis was made on the basis of magnetic resonance imaging, biopsy, and negative autoimmune panel",
+     "ung_ho": [
+      "khai_niem",
+      "cach_do"
+     ]
+    }
+   ],
+   "ghi_chu": "Ca lâm sàng hoại tử cơ do ĐTĐ (BTM chỉ là bệnh nền) — khác khái niệm; một người bệnh ⇒ quần thể con."
+  },
   "PMID 37712156": {
    "thuc_nghiem": false,
    "doi_tuong_do": "khac",
@@ -169,6 +765,198 @@
     }
    ],
    "ghi_chu": "Tổng quan tường thuật (Rev Med Liège; tóm tắt không có phương pháp hay số liệu) bàn đúng khoảng trống kê SGLT2i ở chăm sóc ban đầu ⇒ gián tiếp theo 21/11 (3) (CAPA-20261214-01)."
+  },
+  "PMID 37922316": {
+   "thuc_nghiem": true,
+   "doi_tuong_do": "nguoi_benh",
+   "khai_niem": "khac",
+   "quan_the": "rong_khong_so_rieng",
+   "cach_do": [
+    "trich_ho_so"
+   ],
+   "co_mau": {
+    "tong": 13480000
+   },
+   "cap_so": [],
+   "neo": [
+    {
+     "nguon": "toan_van",
+     "trich": "We utilised electronic primary care records from 13.48 million participants in England",
+     "ung_ho": [
+      "co_mau",
+      "cach_do",
+      "quan_the"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "The study focused on 5 important chronic conditions",
+     "ung_ho": [
+      "khai_niem"
+     ]
+    }
+   ],
+   "ghi_chu": "Mô hình đa trạng thái về tiến triển đa bệnh và yếu tố xã hội — khác chuỗi chăm sóc thận; quần thể chung, không số riêng ĐTĐ típ 2 được chăm sóc."
+  },
+  "PMID 38173786": {
+   "thuc_nghiem": true,
+   "doi_tuong_do": "nguoi_benh",
+   "khai_niem": "khac",
+   "quan_the": "cung",
+   "cach_do": [
+    "trich_ho_so",
+    "do_truc_tiep"
+   ],
+   "co_mau": {
+    "tong": 91
+   },
+   "cap_so": [],
+   "neo": [
+    {
+     "nguon": "toan_van",
+     "trich": "Ninety-one patients with T2DM and no symptoms or previous diagnosis of PAD were recruited from the outpatient diabetic clinic",
+     "ung_ho": [
+      "co_mau",
+      "quan_the"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "Clinical data were extracted from electronic medical records, and the screening for PAD was conducted using MESI mTABLET",
+     "ung_ho": [
+      "cach_do"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "The aim of this study is to elucidate the intricate relationship between the prevalence of PAD, diabetic complications, and cardiovascular risk factors",
+     "ung_ho": [
+      "khai_niem"
+     ]
+    }
+   ],
+   "ghi_chu": "Sàng lọc bệnh động mạch ngoại biên không triệu chứng — khác khái niệm; ĐTĐ típ 2 phòng khám ngoại trú ⇒ cùng quần thể."
+  },
+  "PMID 38647229": {
+   "thuc_nghiem": true,
+   "doi_tuong_do": "nguoi_benh",
+   "khai_niem": "khac_thao_tac",
+   "quan_the": "cung",
+   "cach_do": [
+    "trich_ho_so"
+   ],
+   "co_mau": {
+    "tong": 10631
+   },
+   "cap_so": [],
+   "neo": [
+    {
+     "nguon": "tom_tat",
+     "trich": "This study assesses the rates of guideline-based prescribing of SGLT2i in patients with T2D and one or more of the following comorbidities: ASCVD, CKD, or HF",
+     "ung_ho": [
+      "khai_niem",
+      "quan_the"
+     ]
+    },
+    {
+     "nguon": "tom_tat",
+     "trich": "This is a retrospective chart review of data from the electronic medical record",
+     "ung_ho": [
+      "cach_do"
+     ]
+    },
+    {
+     "nguon": "tom_tat",
+     "trich": "Of the 10,631 patients enrolled, 354 (3.3%) were initiated on an SGLT2i during the study",
+     "ung_ho": [
+      "co_mau",
+      "khai_niem"
+     ]
+    }
+   ],
+   "ghi_chu": "Tỷ lệ KHỞI TRỊ SGLT2i trên người ĐTĐ típ 2 có ASCVD, BTM hoặc suy tim gộp ⇒ khác mẫu số phụ 3b; tổ chức chăm sóc ngoại trú ⇒ cùng quần thể. Toàn văn không được phép đọc."
+  },
+  "PMID 38712604": {
+   "thuc_nghiem": false,
+   "doi_tuong_do": "khac",
+   "khai_niem": "khoang_trong",
+   "quan_the": "cung",
+   "cach_do": [],
+   "co_mau": null,
+   "cap_so": [],
+   "neo": [
+    {
+     "nguon": "tom_tat",
+     "trich": "Publication types: Journal Article; Review",
+     "ung_ho": [
+      "thuc_nghiem"
+     ]
+    },
+    {
+     "nguon": "tom_tat",
+     "trich": "In this review, we explore reasons behind the low level of awareness and poor uptake of published evidence-based care approaches to the optimal management of patients with T2D and CKD",
+     "ung_ho": [
+      "khai_niem"
+     ]
+    }
+   ],
+   "ghi_chu": "Tổng quan về đưa khuyến cáo BTM + ĐTĐ típ 2 tới bác sĩ chăm sóc ban đầu (sàng lọc, phát hiện, điều trị) ⇒ bàn đúng khoảng trống, gián tiếp theo 21/11 (3). Toàn văn không được phép đọc."
+  },
+  "PMID 38719510": {
+   "thuc_nghiem": true,
+   "doi_tuong_do": "nguoi_benh",
+   "khai_niem": "khac_thao_tac",
+   "quan_the": "con",
+   "cach_do": [
+    "trich_ho_so",
+    "phong_van"
+   ],
+   "co_mau": {
+    "tong": 18,
+    "nhom": {
+     "bác sĩ chăm sóc ban đầu được phỏng vấn": 16,
+     "bác sĩ chuyên khoa được phỏng vấn": 2
+    }
+   },
+   "cap_so": [],
+   "neo": [
+    {
+     "nguon": "toan_van",
+     "trich": "We conducted an efficacy-implementation pilot study of MPE for T2D and CKD for primary care provider (PCP)-patient dyads at an academic health system",
+     "ung_ho": [
+      "quan_the"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "Prescription data were extracted from the electronic health record to assess preliminary effectiveness to increase GDMT",
+     "ung_ho": [
+      "cach_do"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "In-depth interviews were conducted with PCPs and specialists",
+     "ung_ho": [
+      "cach_do"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "20 PCPs agreed to participate, 18 PCPs received MPEs for one of their patients with T2D and CKD, and 16 PCPs and 2 specialists were interviewed",
+     "ung_ho": [
+      "co_mau"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "At 6 months postbaseline, 7/18 (39%) patients were newly prescribed an SGLT2i",
+     "ung_ho": [
+      "khai_niem"
+     ]
+    }
+   ],
+   "ghi_chu": "Thí điểm hội chẩn điện tử chủ động: tỷ lệ MỚI được kê SGLT2i/RAASi ở 18 người ĐTĐ típ 2 + BTM được chọn vì chưa có thuốc — mẫu số khác phụ 3a/3b ⇒ khác cách thao tác hoá; quần thể con (người chưa được điều trị, cặp bác sĩ–người bệnh)."
   },
   "PMID 38922613": {
    "thuc_nghiem": true,
@@ -218,9 +1006,188 @@
      "ung_ho": [
       "khai_niem"
      ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "They can also monitor not only kidney function by ordering tests, such as serum creatinine and urinary albumin-to-creatinine ratio every 3–12 months",
+     "ung_ho": [
+      "khai_niem"
+     ]
     }
    ],
    "ghi_chu": "Bài quan điểm (không thực nghiệm) bàn đúng khoảng trống: xét nghiệm creatinin + UACR mỗi 3–12 tháng và kê thuốc bảo vệ thận ở tuyến ban đầu ⇒ gián tiếp theo 21/11 (3) (CAPA-20261214-01)."
+  },
+  "PMID 39023418": {
+   "thuc_nghiem": true,
+   "doi_tuong_do": "nguoi_benh",
+   "khai_niem": "khai_niem_chinh",
+   "quan_the": "rong_khong_so_rieng",
+   "cach_do": [],
+   "co_mau": {
+    "tong": 435971
+   },
+   "cap_so": [],
+   "neo": [
+    {
+     "nguon": "tom_tat",
+     "trich": "Eligible patients had ≥2 consecutive estimated glomerular filtration rate (eGFR) measurements indicative of stage 3 CKD recorded >90 and ≤730 days apart",
+     "ung_ho": [
+      "quan_the",
+      "khai_niem"
+     ]
+    },
+    {
+     "nguon": "tom_tat",
+     "trich": "The study included 435,971 patients from 9 countries",
+     "ung_ho": [
+      "co_mau"
+     ]
+    },
+    {
+     "nguon": "tom_tat",
+     "trich": "In all countries, the prevalence of urinary albumin-creatinine ratio and albuminuria testing was low",
+     "ung_ho": [
+      "khai_niem"
+     ]
+    }
+   ],
+   "ghi_chu": "Theo dõi–điều trị (UACR, ACEi/ARB, SGLT2i) ở người BTM giai đoạn 3 theo xét nghiệm (≥ 2 lần eGFR cách > 90 ngày) CHƯA có mã chẩn đoán — đúng khái niệm chuỗi chăm sóc thận nhưng trên mọi người BTM, không số riêng ĐTĐ típ 2 (21/11 (1)). Toàn văn không được phép đọc."
+  },
+  "PMID 39156845": {
+   "thuc_nghiem": true,
+   "doi_tuong_do": "nguoi_benh",
+   "khai_niem": "khac_thao_tac",
+   "quan_the": "con",
+   "cach_do": [
+    "xet_nghiem"
+   ],
+   "co_mau": {
+    "tong": 430,
+    "nhom": {
+     "đủ dữ liệu phân tích": 385
+    }
+   },
+   "cap_so": [],
+   "neo": [
+    {
+     "nguon": "tom_tat",
+     "trich": "adults aged 20 years and over, diagnosed with type 2 diabetes mellitus and/or hypertension, with no previous history or record of CKD",
+     "ung_ho": [
+      "quan_the"
+     ]
+    },
+    {
+     "nguon": "tom_tat",
+     "trich": "Patients were screened for risk of CKD by using the albumin creatinine ratio",
+     "ung_ho": [
+      "khai_niem",
+      "cach_do"
+     ]
+    },
+    {
+     "nguon": "tom_tat",
+     "trich": "In total, 430 patients agreed to participate with 61.2% of response rate",
+     "ung_ho": [
+      "co_mau"
+     ]
+    },
+    {
+     "nguon": "tom_tat",
+     "trich": "Of the 385 with complete data, 357 (92%) were detected as having a high risk for CKD",
+     "ung_ho": [
+      "co_mau",
+      "khai_niem"
+     ]
+    }
+   ],
+   "ghi_chu": "Sàng lọc nguy cơ BTM bằng MỘT lần đo ACR + eGFR do nghiên cứu làm (không phải tỷ lệ được làm xét nghiệm trong chăm sóc thường quy, không xác nhận ≥ 3 tháng) ⇒ khác cách thao tác hoá; người ĐTĐ típ 2 và/hoặc THA, đã loại người có BTM ⇒ quần thể con. Toàn văn không được phép đọc."
+  },
+  "PMID 39162984": {
+   "thuc_nghiem": false,
+   "doi_tuong_do": "khac",
+   "khai_niem": "khoang_trong",
+   "quan_the": "cung",
+   "cach_do": [],
+   "co_mau": null,
+   "cap_so": [],
+   "neo": [
+    {
+     "nguon": "tom_tat",
+     "trich": "A Narrative Review of the Crucial Role of Primary Care Practitioners",
+     "ung_ho": [
+      "thuc_nghiem"
+     ]
+    },
+    {
+     "nguon": "tom_tat",
+     "trich": "For individuals at high risk of CKD, measurements of estimated glomerular filtration rate, urine albumin-creatinine ratio, and blood pressure should be obtained regularly and recorded in a timely manner",
+     "ung_ho": [
+      "khai_niem"
+     ]
+    }
+   ],
+   "ghi_chu": "Tổng quan tường thuật về phát hiện sớm và quản lý BTM ở chăm sóc ban đầu (eGFR + UACR định kỳ, SGLT2i + RAASi) ⇒ bàn đúng khoảng trống, gián tiếp theo 21/11 (3). Toàn văn không được phép đọc."
+  },
+  "PMID 39391521": {
+   "thuc_nghiem": true,
+   "doi_tuong_do": "nguoi_benh",
+   "khai_niem": "khac",
+   "quan_the": "con",
+   "cach_do": [],
+   "co_mau": null,
+   "cap_so": [],
+   "neo": [
+    {
+     "nguon": "tom_tat",
+     "trich": "The research aimed to delineate and investigate the utilisation of antidiabetic drugs in type 2 diabetes patients with kidney failure at a hospital in Can Tho City, Vietnam",
+     "ung_ho": [
+      "khai_niem",
+      "quan_the"
+     ]
+    }
+   ],
+   "ghi_chu": "Sử dụng thuốc hạ đường huyết và kiểm soát đường huyết ở người ĐTĐ típ 2 suy giảm chức năng thận — không phải SGLT2i bảo vệ thận hay phát hiện BTM ⇒ khác khái niệm; chỉ người có suy thận tại một bệnh viện ⇒ quần thể con. Tóm tắt không báo cỡ mẫu, toàn văn không có."
+  },
+  "PMID 39487060": {
+   "thuc_nghiem": true,
+   "doi_tuong_do": "nguoi_benh",
+   "khai_niem": "khac_thao_tac",
+   "quan_the": "cung",
+   "cach_do": [
+    "trich_ho_so"
+   ],
+   "co_mau": {
+    "tong": 21764,
+    "nhom": {
+     "2019": 20766,
+     "2023": 21764
+    }
+   },
+   "cap_so": [],
+   "neo": [
+    {
+     "nguon": "tom_tat",
+     "trich": "We conducted a retrospective cross-sectional analysis using data from the Intego primary care database",
+     "ung_ho": [
+      "cach_do"
+     ]
+    },
+    {
+     "nguon": "tom_tat",
+     "trich": "The T2D population increased from 20,766 in 2019 to 21,764 in 2023",
+     "ung_ho": [
+      "co_mau"
+     ]
+    },
+    {
+     "nguon": "tom_tat",
+     "trich": "Despite these increases, only 7.5 % of eligible patients received these medications as of 2023",
+     "ung_ho": [
+      "khai_niem"
+     ]
+    }
+   ],
+   "ghi_chu": "Xu hướng kê SGLT2i/GLP-1 RA gộp cho người ĐTĐ típ 2 có bệnh tim mạch xơ vữa, suy tim hoặc BTM — không tách SGLT2i ở BTM eGFR ≥ 20 ⇒ khác cách thao tác hoá; chăm sóc ban đầu ⇒ cùng quần thể. Toàn văn không được phép đọc."
   },
   "PMID 39507052": {
    "thuc_nghiem": true,
@@ -240,6 +1207,218 @@
     }
    ],
    "ghi_chu": "Chỉ số xét nghiệm là que nhúng VÀ/HOẶC UACR hằng năm (không kèm creatinin) ⇒ khác cách thao tác hoá kết cục chính; ACEi/ARB tính ở người BTM hoặc albumin niệu, không giới hạn THA; không đo SGLT2i (CAPA-20261214-02)."
+  },
+  "PMID 39606498": {
+   "thuc_nghiem": true,
+   "doi_tuong_do": "nguoi_benh",
+   "khai_niem": "khac",
+   "quan_the": "cung",
+   "cach_do": [
+    "trich_ho_so",
+    "xet_nghiem"
+   ],
+   "co_mau": {
+    "tong": 1049
+   },
+   "cap_so": [],
+   "neo": [
+    {
+     "nguon": "toan_van",
+     "trich": "A total of 1,049 consecutive people with T2DM (age range: 18-75 years) attending the OPD of a tertiary care institute in India",
+     "ung_ho": [
+      "co_mau",
+      "quan_the"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "This is a retrospective cross-sectional study of the practice of NT-proBNP screening in T2DM",
+     "ung_ho": [
+      "khai_niem",
+      "cach_do"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "assesses the prevalence of screen positivity",
+     "ung_ho": [
+      "khai_niem"
+     ]
+    }
+   ],
+   "ghi_chu": "Sàng lọc suy tim ẩn bằng NT-proBNP (BTM chỉ là yếu tố nguy cơ) — khác khái niệm; ĐTĐ típ 2 khám ngoại trú ⇒ cùng quần thể."
+  },
+  "PMID 39986337": {
+   "thuc_nghiem": false,
+   "doi_tuong_do": "khac",
+   "khai_niem": "khoang_trong",
+   "quan_the": "cung",
+   "cach_do": [],
+   "co_mau": null,
+   "cap_so": [],
+   "neo": [
+    {
+     "nguon": "tom_tat",
+     "trich": "Rationale and design of a randomized controlled trial",
+     "ung_ho": [
+      "thuc_nghiem"
+     ]
+    },
+    {
+     "nguon": "tom_tat",
+     "trich": "Methods are needed to support prescribing in primary care",
+     "ung_ho": [
+      "khai_niem"
+     ]
+    }
+   ],
+   "ghi_chu": "Bài đề cương–thiết kế thử nghiệm (chưa có kết quả) về tăng kê SGLT2i/GLP-1 RA ở chăm sóc ban đầu — bàn đúng khoảng trống điều trị ⇒ không thực nghiệm, gián tiếp theo 21/11 (3). Có báo số bác sĩ/người bệnh tuyển nhưng không thực nghiệm nên không ghi cỡ mẫu."
+  },
+  "PMID 40037768": {
+   "thuc_nghiem": true,
+   "doi_tuong_do": "nguoi_benh",
+   "khai_niem": "khac_thao_tac",
+   "quan_the": "rong_co_so_rieng",
+   "cach_do": [
+    "trich_ho_so"
+   ],
+   "co_mau": {
+    "tong": 161529
+   },
+   "cap_so": [],
+   "neo": [
+    {
+     "nguon": "toan_van",
+     "trich": "we evaluated care adherence across 161 529 individuals with HF, CKD or T2D before and after developing a second of these conditions",
+     "ung_ho": [
+      "co_mau",
+      "quan_the"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "In CKD+HF, CKD+T2D and HF+T2D groups, prescription rates of renin-angiotensin system inhibitors (71%, 64.1% and 74.4%)",
+     "ung_ho": [
+      "khai_niem",
+      "quan_the"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "Creatinine or estimated glomerular filtration rate after a second diagnosis of CKD",
+     "ung_ho": [
+      "khai_niem"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "Using UK Clinical Practice Research Datalink (1998-2020)",
+     "ung_ho": [
+      "cach_do"
+     ]
+    }
+   ],
+   "ghi_chu": "Tỷ lệ dùng ức chế hệ renin–angiotensin tính trên mọi người BTM + ĐTĐ típ 2 (không giới hạn THA + albumin niệu của phụ 3a); xét nghiệm creatinin sau chẩn đoán BTM, không phải UACR + creatinin ⇒ khác cách thao tác hoá; quần thể chồng lấp suy tim/BTM/ĐTĐ có số riêng nhóm BTM + ĐTĐ típ 2."
+  },
+  "PMID 40057872": {
+   "thuc_nghiem": true,
+   "doi_tuong_do": "nguoi_benh",
+   "khai_niem": "khac_thao_tac",
+   "quan_the": "cung",
+   "cach_do": [
+    "trich_ho_so"
+   ],
+   "co_mau": {
+    "tong": 22060,
+    "nhom": {
+     "có BTM": 5276
+    }
+   },
+   "cap_so": [],
+   "neo": [
+    {
+     "nguon": "tom_tat",
+     "trich": "To determine the prescribing rates of sodium-glucose cotransporter-2 inhibitors (SGLT2i) and glucagon-like peptide-1 receptor agonists (GLP-1 RA) at cardiology, endocrinology, and primary care visits in a community health system",
+     "ung_ho": [
+      "khai_niem"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "A cross-sectional study using electronic health record data from Bon Secours Mercy Health outpatient clinics across Virginia",
+     "ung_ho": [
+      "cach_do",
+      "quan_the"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "The 22,060 included patients had a mean age of 68 years",
+     "ung_ho": [
+      "co_mau"
+     ]
+    },
+    {
+     "nguon": "tom_tat",
+     "trich": "17,724 patients (80.3%) had ASCVD, 5276 (23.9%) CKD, and 5,965 (27.0%) HF",
+     "ung_ho": [
+      "co_mau"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "Overall, prescriptions for either drug class occurred in 17.4% of eligible patients",
+     "ung_ho": [
+      "khai_niem"
+     ]
+    }
+   ],
+   "ghi_chu": "Tỷ lệ kê SGLT2i HOẶC GLP-1 RA gộp ở người ĐTĐ típ 2 có ASCVD, suy tim hoặc BTM ⇒ khác cách thao tác hoá phụ 3b; ĐTĐ típ 2 ngoại trú ⇒ cùng quần thể."
+  },
+  "PMID 40082634": {
+   "thuc_nghiem": true,
+   "doi_tuong_do": "nguoi_benh",
+   "khai_niem": "khac",
+   "quan_the": "cung",
+   "cach_do": [
+    "do_truc_tiep",
+    "xet_nghiem"
+   ],
+   "co_mau": {
+    "tong": 164
+   },
+   "cap_so": [],
+   "neo": [
+    {
+     "nguon": "toan_van",
+     "trich": "Clinically available predictors of obstructive sleep apnoea requiring treatment in type 2 diabetes patients in primary care",
+     "ung_ho": [
+      "khai_niem"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "Participants were recruited from primary health care units in Region",
+     "ung_ho": [
+      "quan_the"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "This study evaluated 164 patients with type 2 diabetes",
+     "ung_ho": [
+      "co_mau"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "found that 75% had obstructive sleep apnoea",
+     "ung_ho": [
+      "khai_niem"
+     ]
+    }
+   ],
+   "ghi_chu": "Yếu tố dự báo ngưng thở khi ngủ (albumin niệu là một yếu tố dự báo) — khác khái niệm; ĐTĐ típ 2 chăm sóc ban đầu ⇒ cùng quần thể."
   },
   "PMID 40335370": {
    "thuc_nghiem": true,
@@ -286,6 +1465,153 @@
    ],
    "ghi_chu": "BTM theo xét nghiệm với hai giá trị bất thường cách ≥ 60 ngày, không phải ≥ 90 ngày của phụ 1 ⇒ khác cách thao tác hoá, dù có số riêng ĐTĐ típ 2 (CAPA-20261214-01)."
   },
+  "PMID 40492893": {
+   "thuc_nghiem": true,
+   "doi_tuong_do": "nguoi_benh",
+   "khai_niem": "khac_thao_tac",
+   "quan_the": "con",
+   "cach_do": [],
+   "co_mau": null,
+   "cap_so": [],
+   "neo": [
+    {
+     "nguon": "tom_tat",
+     "trich": "Determine if an audit and feedback intervention in a local nephrology clinic can increase provider adherence to a clinical practice guideline that supports the prescription of sodium glucose cotransporter-2 inhibitors",
+     "ung_ho": [
+      "khai_niem",
+      "quan_the"
+     ]
+    },
+    {
+     "nguon": "tom_tat",
+     "trich": "English speaking physicians and advanced practice providers were recruited from a local nephrology outpatient clinic in the southeastern United States",
+     "ung_ho": [
+      "quan_the"
+     ]
+    },
+    {
+     "nguon": "tom_tat",
+     "trich": "the intervention significantly increased prescription of SGLT-2 inhibitors in adults with Type 2 diabetes and chronic kidney disease",
+     "ung_ho": [
+      "khai_niem"
+     ]
+    }
+   ],
+   "ghi_chu": "Can thiệp kiểm tra–phản hồi tăng kê SGLT2i (tỷ lệ đơn mới trước–sau), không phải tỷ lệ dùng ở người BTM eGFR ≥ 20 ⇒ khác cách thao tác hoá; phòng khám thận chuyên khoa ⇒ quần thể con. Tóm tắt không báo cỡ mẫu; toàn văn không được phép đọc."
+  },
+  "PMID 40611530": {
+   "thuc_nghiem": true,
+   "doi_tuong_do": "nguoi_benh",
+   "khai_niem": "khac",
+   "quan_the": "rong_khong_so_rieng",
+   "cach_do": [
+    "trich_ho_so"
+   ],
+   "co_mau": {
+    "tong": 183958
+   },
+   "cap_so": [],
+   "neo": [
+    {
+     "nguon": "toan_van",
+     "trich": "This study evaluates the impact of Transformer-based artificial intelligence (AI) model in predicting and managing MetS-related NCDs",
+     "ung_ho": [
+      "khai_niem"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "Electronical medical data registered in the MIMIC-IV",
+     "ung_ho": [
+      "cach_do",
+      "quan_the"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "from 183 958 patients with at least two recorded medical visits were analysed",
+     "ung_ho": [
+      "co_mau"
+     ]
+    }
+   ],
+   "ghi_chu": "Mô hình AI dự báo bệnh không lây liên quan hội chứng chuyển hoá (có BTM chưa chẩn đoán) trên dữ liệu bệnh viện chung — khác khái niệm, không giới hạn ĐTĐ típ 2."
+  },
+  "PMID 40667713": {
+   "thuc_nghiem": true,
+   "doi_tuong_do": "nguoi_benh",
+   "khai_niem": "khac_thao_tac",
+   "quan_the": "cung",
+   "cach_do": [
+    "trich_ho_so"
+   ],
+   "co_mau": {
+    "tong": 114499,
+    "nhom": {
+     "có BTM": 36840
+    }
+   },
+   "cap_so": [],
+   "neo": [
+    {
+     "nguon": "toan_van",
+     "trich": "We conducted a retrospective, cohort study of adults with T2DM who attended primary care practices participating in MedicineInsight",
+     "ung_ho": [
+      "cach_do",
+      "quan_the"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "the presence of two consecutive eGFR measures <60 mL/min/1.73m2 at least 90 days",
+     "ung_ho": [
+      "khai_niem"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "Of 114 499 adults with T2DM, 36 840 (32.1%) also had CKD",
+     "ung_ho": [
+      "co_mau"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "SGLT2 inhibitors were prescribed in 13.6% of patients without CKD, 14.4% of patients with CKD and 17.8% of patients meeting the trial target population definition",
+     "ung_ho": [
+      "khai_niem"
+     ]
+    }
+   ],
+   "ghi_chu": "BTM xác nhận theo KDIGO (hai lần đo cách ≥ 90 ngày); tỷ lệ kê SGLT2i tính trên MỌI người BTM (mọi mức eGFR) và trên nhóm đủ tiêu chuẩn thử nghiệm (eGFR ≥ 20 KÈM UACR ≥ 22,6 mg/mmol) — đều khác mẫu số «BTM có eGFR ≥ 20» của phụ 3b ⇒ khác cách thao tác hoá; ĐTĐ típ 2 chăm sóc ban đầu ⇒ cùng quần thể."
+  },
+  "PMID 40814615": {
+   "thuc_nghiem": false,
+   "doi_tuong_do": "khac",
+   "khai_niem": "khoang_trong",
+   "quan_the": "cung",
+   "cach_do": [],
+   "co_mau": null,
+   "cap_so": [],
+   "neo": [
+    {
+     "nguon": "tom_tat",
+     "trich": "In this report, we highlight the barriers and gaps in the implementation of practice guidelines in managing diabetes in CKD with proposed solutions",
+     "ung_ho": [
+      "khai_niem",
+      "thuc_nghiem"
+     ]
+    },
+    {
+     "nguon": "tom_tat",
+     "trich": "Type 2 diabetes and chronic kidney disease (CKD) are preventable and treatable",
+     "ung_ho": [
+      "quan_the"
+     ]
+    }
+   ],
+   "ghi_chu": "Báo cáo hội nghị thượng đỉnh KDIGO bàn đúng khoảng trống triển khai đánh giá thận hằng năm và thuốc bảo vệ cơ quan ở ĐTĐ típ 2 — không thực nghiệm ⇒ gián tiếp theo 21/11 (3)."
+  },
   "PMID 40902917": {
    "thuc_nghiem": true,
    "doi_tuong_do": "nguoi_benh",
@@ -311,6 +1637,144 @@
     }
    ],
    "ghi_chu": "Kê RAASi/SGLT2i tính trên mọi người BTM + ĐTĐ típ 2 (không giới hạn THA + albumin niệu như phụ 3a, không giới hạn eGFR ≥ 20 như phụ 3b); sàng lọc chỉ UACR (hẹp hơn kết cục chính); toàn văn là bản thuê bao, không đọc ⇒ không chứng minh được khớp ⇒ gián tiếp (CAPA-20261214-02)."
+  },
+  "PMID 41209442": {
+   "thuc_nghiem": true,
+   "doi_tuong_do": "nguoi_benh",
+   "khai_niem": "khac",
+   "quan_the": "rong_khong_so_rieng",
+   "cach_do": [
+    "phong_van",
+    "do_truc_tiep",
+    "xet_nghiem"
+   ],
+   "co_mau": {
+    "tong": 504
+   },
+   "cap_so": [],
+   "neo": [
+    {
+     "nguon": "toan_van",
+     "trich": "This cross-sectional study was conducted at the outpatient clinics of Istanbul, Maltepe University Hospital",
+     "ung_ho": [
+      "quan_the"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "This study aims to provide a comprehensive evaluation of MetS and obesity levels among patients attending an outpatient clinic",
+     "ung_ho": [
+      "khai_niem"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "was collected through a structured questionnaire",
+     "ung_ho": [
+      "cach_do"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "Of the 504 study participants",
+     "ung_ho": [
+      "co_mau"
+     ]
+    }
+   ],
+   "ghi_chu": "Tỷ lệ hội chứng chuyển hoá và tự kháng thể ở người lớn ngoại trú nói chung — khác khái niệm, không giới hạn ĐTĐ típ 2."
+  },
+  "PMID 41220901": {
+   "thuc_nghiem": true,
+   "doi_tuong_do": "nguoi_benh",
+   "khai_niem": "khac_thao_tac",
+   "quan_the": "con",
+   "cach_do": [
+    "trich_ho_so"
+   ],
+   "co_mau": {
+    "tong": 5783
+   },
+   "cap_so": [],
+   "neo": [
+    {
+     "nguon": "toan_van",
+     "trich": "This cross-sectional study analyzed electronic medical records (EMRs) of patients with newly diagnosed T2DM from 60 primary care clinics in West Michigan",
+     "ung_ho": [
+      "cach_do",
+      "quan_the"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "Overall, 19.9% of n = 5783 patients with newly diagnosed T2DM had either an SGLT2 inhibitor or GLP-1RA prescribed",
+     "ung_ho": [
+      "co_mau",
+      "khai_niem"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "Prescription rates for these agents were 20.0% for patients with chronic ischemic heart disease and 19.3% for those with impaired kidney function",
+     "ung_ho": [
+      "khai_niem"
+     ]
+    }
+   ],
+   "ghi_chu": "Kê SGLT2i HOẶC GLP-1 RA trong 3 tháng sau chẩn đoán, nhóm «suy giảm chức năng thận» không theo định nghĩa BTM của phụ 3b ⇒ khác cách thao tác hoá; chỉ người ĐTĐ típ 2 MỚI chẩn đoán ⇒ quần thể con."
+  },
+  "PMID 41276836": {
+   "thuc_nghiem": true,
+   "doi_tuong_do": "nguoi_benh",
+   "khai_niem": "khac_thao_tac",
+   "quan_the": "rong_co_so_rieng",
+   "cach_do": [
+    "trich_ho_so"
+   ],
+   "co_mau": {
+    "tong": 230922
+   },
+   "cap_so": [],
+   "neo": [
+    {
+     "nguon": "toan_van",
+     "trich": "This study aimed to assess CKD screening practices using estimated glomerular filtration rate (eGFR) and urine albumin-to-creatinine ratio (UACR) among individuals in a primary care population in Girona Sud, Catalonia",
+     "ung_ho": [
+      "khai_niem"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "A cross-sectional analysis was conducted using anonymised electronic health records from Girona Sud primary care centres",
+     "ung_ho": [
+      "cach_do"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "Among the total study population of 230,922 individuals",
+     "ung_ho": [
+      "co_mau"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "Screening for both eGFR and UACR was most frequently performed in individuals with type 2 diabetes",
+     "ung_ho": [
+      "khai_niem",
+      "quan_the"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "Among people with type 2 diabetes, 37.1% met laboratory criteria for CKD and 19.8% had a CKD diagnosis",
+     "ung_ho": [
+      "quan_the",
+      "khai_niem"
+     ]
+    }
+   ],
+   "ghi_chu": "Có số riêng ĐTĐ típ 2 về làm CẢ eGFR và UACR, BTM theo xét nghiệm và BTM chưa chẩn đoán; nhưng không neo được cửa sổ 12 tháng, BTM xác định bằng một lần đo ⇒ khác cách thao tác hoá kết cục chính/phụ 1–2; quần thể chăm sóc ban đầu ≥ 15 tuổi có số riêng ĐTĐ típ 2."
   },
   "PMID 41345917": {
    "thuc_nghiem": true,
@@ -377,6 +1841,119 @@
    ],
    "ghi_chu": "Hướng dẫn ADA mục 2 — chẩn đoán và phân loại ĐTĐ: khái niệm khác chuỗi chăm sóc thận ⇒ không liên quan; vẫn là tài liệu định nghĩa ca (dung_lam_phuong_phap) (CAPA-20261214-01)."
   },
+  "PMID 41358900": {
+   "thuc_nghiem": false,
+   "doi_tuong_do": "khac",
+   "khai_niem": "khoang_trong",
+   "quan_the": "cung",
+   "cach_do": [],
+   "co_mau": null,
+   "cap_so": [],
+   "neo": [
+    {
+     "nguon": "tom_tat",
+     "trich": "Publication types: Journal Article; Review",
+     "ung_ho": [
+      "thuc_nghiem",
+      "doi_tuong_do"
+     ]
+    }
+   ],
+   "ghi_chu": "[phân xử 16/12/2026 khi đối chiếu bảng sống] Hướng dẫn ADA mục 9 (thuốc hạ glucose). Tóm tắt PubMed chỉ là đoạn giới thiệu chung của bộ Standards; kho đề tài chưa có toàn văn được phép đọc ⇒ KHÔNG neo được phần khuyến cáo chọn thuốc theo BTM. Khái niệm ghi «khoang_trong» theo hiểu biết về mục 9 nhưng CỐ Ý không gắn câu neo cho «khai_niem» ⇒ nguồn này là ⚪ chưa đo tới khi gom được toàn văn (PMC/OA) và neo đoạn khuyến cáo SGLT2i ở BTM."
+  },
+  "PMID 41494416": {
+   "thuc_nghiem": true,
+   "doi_tuong_do": "nguoi_benh",
+   "khai_niem": "khac",
+   "quan_the": "cung",
+   "cach_do": [
+    "trich_ho_so"
+   ],
+   "co_mau": {
+    "tong": 594777
+   },
+   "cap_so": [],
+   "neo": [
+    {
+     "nguon": "toan_van",
+     "trich": "To describe the population with type 2 diabetes mellitus (T2DM) meeting frailty criteria and assess their management based on clinical guidelines",
+     "ung_ho": [
+      "khai_niem"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "Participants 594,777 T2DM patients; other diabetes types were excluded",
+     "ung_ho": [
+      "co_mau",
+      "quan_the"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "SIDIAP database (primary care records, Catalonia, Spain)",
+     "ung_ho": [
+      "cach_do"
+     ]
+    }
+   ],
+   "ghi_chu": "Quản lý đường huyết và điều trị quá mức ở người ĐTĐ típ 2 suy yếu — khác chuỗi chăm sóc thận (BTM chỉ là một tiêu chí suy yếu phụ) ⇒ khác khái niệm; ĐTĐ típ 2 chăm sóc ban đầu ⇒ cùng quần thể."
+  },
+  "PMID 41512580": {
+   "thuc_nghiem": true,
+   "doi_tuong_do": "nhan_vien",
+   "khai_niem": "khac",
+   "quan_the": "rong_khong_so_rieng",
+   "cach_do": [
+    "tu_bao_cao"
+   ],
+   "co_mau": null,
+   "cap_so": [],
+   "neo": [
+    {
+     "nguon": "tom_tat",
+     "trich": "We aimed to analyze the perception of nephrology, endocrinology and primary care physicians (PCPs) specialist in Spain regarding the adoption of these guidelines",
+     "ung_ho": [
+      "doi_tuong_do",
+      "khai_niem"
+     ]
+    },
+    {
+     "nguon": "tom_tat",
+     "trich": "Perceptions were gathered during 40 meetings held by AstraZeneca in Spain",
+     "ung_ho": [
+      "cach_do"
+     ]
+    }
+   ],
+   "ghi_chu": "Khảo sát NHẬN THỨC của bác sĩ về việc áp dụng khuyến cáo BTM — không đo kết cục ở người bệnh ⇒ không liên quan theo 21/11 (4). Tóm tắt không báo số bác sĩ; toàn văn không được phép đọc."
+  },
+  "PMID 41541781": {
+   "thuc_nghiem": false,
+   "doi_tuong_do": "khac",
+   "khai_niem": "khoang_trong",
+   "quan_the": "cung",
+   "cach_do": [],
+   "co_mau": null,
+   "cap_so": [],
+   "neo": [
+    {
+     "nguon": "tom_tat",
+     "trich": "Publication types: Journal Article; Review",
+     "ung_ho": [
+      "thuc_nghiem"
+     ]
+    },
+    {
+     "nguon": "tom_tat",
+     "trich": "Suboptimal implementation of guidelines, from lack of albuminuria testing for early CKD detection to delayed initiation of triple therapy",
+     "ung_ho": [
+      "khai_niem"
+     ]
+    }
+   ],
+   "ghi_chu": "Tổng quan bàn khoảng trống chuỗi chăm sóc thận ở ĐTĐ típ 2 + BTM (thiếu xét nghiệm albumin niệu, chậm khởi trị bộ ba) tại chăm sóc ban đầu ⇒ gián tiếp theo 21/11 (3). Toàn văn không được phép đọc."
+  },
   "PMID 41741270": {
    "thuc_nghiem": true,
    "doi_tuong_do": "nguoi_benh",
@@ -402,6 +1979,251 @@
     }
    ],
    "ghi_chu": "BTM xếp theo eGFR và/hoặc uACR MỘT thời điểm (lần khám ĐTĐ cuối năm 2022), không xác nhận ≥ 3 tháng (bài tự nêu ở hạn chế của toàn văn CC BY); không đo tỷ lệ làm đủ UACR + creatinin ⇒ khác cách thao tác hoá phụ 1/phụ 2 (CAPA-20261214-02)."
+  },
+  "PMID 41905685": {
+   "thuc_nghiem": true,
+   "doi_tuong_do": "nguoi_benh",
+   "khai_niem": "khac_thao_tac",
+   "quan_the": "cung",
+   "cach_do": [
+    "trich_ho_so"
+   ],
+   "co_mau": {
+    "tong": 6377
+   },
+   "cap_so": [],
+   "neo": [
+    {
+     "nguon": "toan_van",
+     "trich": "To compare the prescribing rates of SGLT2i and GLP-1 RA among primary care clinics with and without embedded pharmacists",
+     "ung_ho": [
+      "khai_niem"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "A cross-sectional study using electronic health record data from Bon Secours Mercy Health outpatient clinics across Virginia",
+     "ung_ho": [
+      "cach_do",
+      "quan_the"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "The 6377 included patients had a mean age of 68.6 years",
+     "ung_ho": [
+      "co_mau"
+     ]
+    }
+   ],
+   "ghi_chu": "Tỷ lệ kê SGLT2i HOẶC GLP-1 RA gộp trên người ĐTĐ típ 2 có bệnh tim mạch hoặc BTM, không phải SGLT2i ở người BTM eGFR ≥ 20 của phụ 3b ⇒ khác cách thao tác hoá; người ĐTĐ típ 2 ngoại trú chăm sóc ban đầu ⇒ cùng quần thể."
+  },
+  "PMID 41916900": {
+   "thuc_nghiem": true,
+   "doi_tuong_do": "nguoi_benh",
+   "khai_niem": "hep_hon",
+   "quan_the": "con",
+   "cach_do": [
+    "trich_ho_so"
+   ],
+   "co_mau": {
+    "tong": 315
+   },
+   "cap_so": [],
+   "neo": [
+    {
+     "nguon": "toan_van",
+     "trich": "We conducted a retrospective cross-sectional study of 315 hospitalized hypertensive patients admitted to a Vietnamese tertiary referral hospital",
+     "ung_ho": [
+      "co_mau",
+      "quan_the"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "Demographic, clinical, and laboratory information were extracted from electronic medical records",
+     "ung_ho": [
+      "cach_do"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "urine albumin-to-creatinine ratio testing (34.3%)",
+     "ung_ho": [
+      "khai_niem"
+     ]
+    }
+   ],
+   "ghi_chu": "[phân xử 16/12/2026 khi đối chiếu bảng sống] Đo tỷ lệ làm UACR (một khâu của chuỗi xét nghiệm thận) ở người THA NỘI TRÚ — cùng khái niệm khoảng trống xét nghiệm thận nhưng hẹp hơn (chỉ UACR) và khác quần thể ⇒ không phải «khác khái niệm» như ví dụ ngưng thở/bệnh động mạch ngoại biên của 18/11."
+  },
+  "PMID 41950426": {
+   "thuc_nghiem": true,
+   "doi_tuong_do": "nguoi_benh",
+   "khai_niem": "hep_hon",
+   "quan_the": "con",
+   "cach_do": [
+    "trich_ho_so"
+   ],
+   "co_mau": {
+    "tong": 77351
+   },
+   "cap_so": [],
+   "neo": [
+    {
+     "nguon": "tom_tat",
+     "trich": "We conducted a retrospective cohort study of all adults seen at the cardiology department of a tertiary referral centre between 2019 and 2024",
+     "ung_ho": [
+      "quan_the"
+     ]
+    },
+    {
+     "nguon": "tom_tat",
+     "trich": "Data were extracted using CTcue, an AI-driven platform",
+     "ung_ho": [
+      "cach_do"
+     ]
+    },
+    {
+     "nguon": "tom_tat",
+     "trich": "Among 77 351 patients",
+     "ung_ho": [
+      "co_mau"
+     ]
+    },
+    {
+     "nguon": "tom_tat",
+     "trich": "Testing rates were low across high-risk groups: 29.9% in diabetes",
+     "ung_ho": [
+      "khai_niem"
+     ]
+    }
+   ],
+   "ghi_chu": "Tỷ lệ làm UACR ở bệnh nhân khoa tim mạch, có số riêng cho nhóm ĐTĐ (không tách típ) — chỉ UACR, hẹp hơn kết cục chính ⇒ hep_hon; người ĐTĐ khám tại khoa tim mạch tuyến ba ⇒ quần thể con. Toàn văn không có."
+  },
+  "PMID 42031191": {
+   "thuc_nghiem": true,
+   "doi_tuong_do": "nguoi_benh",
+   "khai_niem": "hep_hon",
+   "quan_the": "con",
+   "cach_do": [],
+   "co_mau": {
+    "tong": 400
+   },
+   "cap_so": [],
+   "neo": [
+    {
+     "nguon": "tom_tat",
+     "trich": "The CKD-DETECT randomized clinical trial included outpatients ≥18 years with type 2 diabetes without UACR testing in the prior 12 months and no chronic kidney disease",
+     "ung_ho": [
+      "quan_the"
+     ]
+    },
+    {
+     "nguon": "tom_tat",
+     "trich": "The primary outcome was the proportion of UACR orders within 90 days",
+     "ung_ho": [
+      "khai_niem"
+     ]
+    },
+    {
+     "nguon": "tom_tat",
+     "trich": "Overall, 400 patients (mean age 64.7 years; 51.5% female) were included",
+     "ung_ho": [
+      "co_mau"
+     ]
+    }
+   ],
+   "ghi_chu": "Thử nghiệm cảnh báo điện tử: kết cục là tỷ lệ được chỉ định UACR trong 90 ngày — chỉ UACR, hẹp hơn kết cục chính (UACR + creatinin) ⇒ hep_hon; đã loại người có BTM và người đã làm UACR ⇒ quần thể con. Toàn văn không được phép đọc."
+  },
+  "PMID 42134923": {
+   "thuc_nghiem": false,
+   "doi_tuong_do": "khac",
+   "khai_niem": "khoang_trong",
+   "quan_the": "cung",
+   "cach_do": [],
+   "co_mau": null,
+   "cap_so": [],
+   "neo": [
+    {
+     "nguon": "tom_tat",
+     "trich": "Publication types: Journal Article; Review",
+     "ung_ho": [
+      "thuc_nghiem"
+     ]
+    },
+    {
+     "nguon": "tom_tat",
+     "trich": "The aim was to explore barriers contributing to the under-prescription of SGLT2 inhibitors in UK general practice",
+     "ung_ho": [
+      "khai_niem"
+     ]
+    }
+   ],
+   "ghi_chu": "Tổng quan tường thuật về rào cản kê SGLT2i ở chăm sóc ban đầu — bàn đúng khoảng trống điều trị bảo vệ thận ⇒ gián tiếp theo 21/11 (3). Toàn văn không được phép đọc."
+  },
+  "PMID 42394388": {
+   "thuc_nghiem": false,
+   "doi_tuong_do": "khac",
+   "khai_niem": "khac",
+   "quan_the": "rong_khong_so_rieng",
+   "cach_do": [],
+   "co_mau": null,
+   "cap_so": [],
+   "neo": [
+    {
+     "nguon": "toan_van",
+     "trich": "we sought to describe how hypercortisolism has historically been underrecognized and under screened as a secondary cause of resistant hypertension",
+     "ung_ho": [
+      "khai_niem",
+      "thuc_nghiem"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "Primary care providers occupy a central role in the recognition, initial workup and coordinated management of hypertension",
+     "ung_ho": [
+      "quan_the"
+     ]
+    }
+   ],
+   "ghi_chu": "Tổng quan về cường cortisol trong THA khó kiểm soát — không bàn khoảng trống chăm sóc thận ở ĐTĐ típ 2 ⇒ không liên quan theo 21/11 (3)."
+  },
+  "PMID 42485647": {
+   "thuc_nghiem": false,
+   "doi_tuong_do": "khac",
+   "khai_niem": "khoang_trong",
+   "quan_the": "rong_khong_so_rieng",
+   "cach_do": [],
+   "co_mau": {
+    "tong": 21
+   },
+   "cap_so": [],
+   "neo": [
+    {
+     "nguon": "tom_tat",
+     "trich": "A two-round reactive Delphi survey was conducted with 21 GPs in Western Australia",
+     "ung_ho": [
+      "thuc_nghiem",
+      "co_mau"
+     ]
+    },
+    {
+     "nguon": "tom_tat",
+     "trich": "indicators of adherence to Australian guidelines in managing five common chronic conditions",
+     "ung_ho": [
+      "khai_niem",
+      "doi_tuong_do"
+     ]
+    },
+    {
+     "nguon": "tom_tat",
+     "trich": "two addressing pharmacological management of CKD with T2DM",
+     "ung_ho": [
+      "khai_niem"
+     ]
+    }
+   ],
+   "ghi_chu": "[phân xử 16/12/2026 khi đối chiếu bảng sống] Đồng thuận Delphi của bác sĩ đa khoa tạo BỘ CHỈ SỐ tuân thủ hướng dẫn cho ĐTĐ típ 2 và BTM — sản phẩm là văn bản đồng thuận (21/11 (3): nguồn không thực nghiệm bàn đúng khoảng trống chăm sóc ⇒ gián tiếp), không phải khảo sát nhận thức/thái độ nhân viên của 21/11 (4). Toàn văn không được phép đọc."
   },
   "PMID 42541306": {
    "thuc_nghiem": true,
@@ -430,6 +2252,299 @@
     }
    ],
    "ghi_chu": "Khảo sát 1.236 NHÂN VIÊN Y TẾ chăm sóc ban đầu; 52–68% là tỷ lệ TỰ BÁO CÁO tuân thủ của người cung cấp dịch vụ, không phải tỷ lệ xét nghiệm đo ở người bệnh ⇒ không liên quan theo 21/11 (4) (CAPA-20261214-01)."
+  },
+  "PMID 42575755": {
+   "thuc_nghiem": true,
+   "doi_tuong_do": "nguoi_benh",
+   "khai_niem": "khac_thao_tac",
+   "quan_the": "cung",
+   "cach_do": [
+    "trich_ho_so"
+   ],
+   "co_mau": {
+    "tong": 30111
+   },
+   "cap_so": [],
+   "neo": [
+    {
+     "nguon": "tom_tat",
+     "trich": "This retrospective cohort study included 30,111 adults with T2DM drawn from electronic health records across three areas",
+     "ung_ho": [
+      "co_mau",
+      "cach_do",
+      "quan_the"
+     ]
+    },
+    {
+     "nguon": "tom_tat",
+     "trich": "Sixty percent of patients with cardiovascular or chronic kidney disease received sodium-glucose cotransporter type 2 inhibitors (SGLT2i) or glucagon-like peptide type 1 receptor agonists (GLP1ras) treatment",
+     "ung_ho": [
+      "khai_niem"
+     ]
+    }
+   ],
+   "ghi_chu": "Bộ chỉ số chất lượng chăm sóc ĐTĐ típ 2; chỉ số liên quan thận là kê SGLT2i hoặc GLP-1 RA gộp ở người có bệnh tim mạch hoặc BTM ⇒ khác cách thao tác hoá; cùng quần thể. Toàn văn không được phép đọc."
+  },
+  "PMID 42723263": {
+   "thuc_nghiem": true,
+   "doi_tuong_do": "nguoi_benh",
+   "khai_niem": "khac_thao_tac",
+   "quan_the": "rong_co_so_rieng",
+   "cach_do": [
+    "trich_ho_so"
+   ],
+   "co_mau": {
+    "tong": 9800000
+   },
+   "cap_so": [],
+   "neo": [
+    {
+     "nguon": "tom_tat",
+     "trich": "This study aims to quantify and describe the UK primary care population with T2DM, CKD and/or CHF who are eligible for but not currently prescribed an SGLT2i",
+     "ung_ho": [
+      "khai_niem"
+     ]
+    },
+    {
+     "nguon": "tom_tat",
+     "trich": "A cross-sectional study was conducted using routinely collected electronic health records from the Optimum Patient Care Research Database",
+     "ung_ho": [
+      "cach_do"
+     ]
+    },
+    {
+     "nguon": "tom_tat",
+     "trich": "In the study population of 9.8 million adults",
+     "ung_ho": [
+      "co_mau",
+      "quan_the"
+     ]
+    },
+    {
+     "nguon": "tom_tat",
+     "trich": "Current SGLT2i treatment was lowest in CKD-only patients (3.8% treated among eligible)",
+     "ung_ho": [
+      "quan_the"
+     ]
+    }
+   ],
+   "ghi_chu": "Tỷ lệ đang dùng SGLT2i ở người ĐỦ CHỈ ĐỊNH theo NICE, bệnh xác định bằng mã chẩn đoán, đơn trong 2 tháng — khác định nghĩa phụ 3b (BTM theo KDIGO, eGFR ≥ 20) ⇒ khác cách thao tác hoá; toàn bộ người lớn, có số theo từng nhóm bệnh. Toàn văn không được phép đọc."
+  },
+  "PMID 42746991": {
+   "thuc_nghiem": true,
+   "doi_tuong_do": "nguoi_benh",
+   "khai_niem": "khac",
+   "quan_the": "cung",
+   "cach_do": [
+    "xet_nghiem"
+   ],
+   "co_mau": {
+    "tong": 201
+   },
+   "cap_so": [],
+   "neo": [
+    {
+     "nguon": "tom_tat",
+     "trich": "A descriptive cross-sectional study was conducted among adult outpatients with T2DM recruited at UMC HCMC (Campus 2)",
+     "ung_ho": [
+      "quan_the"
+     ]
+    },
+    {
+     "nguon": "tom_tat",
+     "trich": "We evaluated the association of HCY with kidney dysfunction and its cross-sectional discrimination of CKD status in Vietnamese adults with T2DM",
+     "ung_ho": [
+      "khai_niem"
+     ]
+    },
+    {
+     "nguon": "tom_tat",
+     "trich": "HCY and other laboratory parameters were measured using standardized protocols",
+     "ung_ho": [
+      "cach_do"
+     ]
+    },
+    {
+     "nguon": "tom_tat",
+     "trich": "Among 201 participants, 164 (81.6%) met the study-defined CKD criteria",
+     "ung_ho": [
+      "co_mau"
+     ]
+    }
+   ],
+   "ghi_chu": "Liên quan homocysteine huyết thanh với mức độ BTM — dấu ấn sinh học, khác chuỗi phát hiện–điều trị bảo vệ thận ⇒ khác khái niệm; ĐTĐ típ 2 ngoại trú Việt Nam ⇒ cùng quần thể. Toàn văn không có."
+  },
+  "PMID 42772884": {
+   "thuc_nghiem": true,
+   "doi_tuong_do": "khac",
+   "khai_niem": "khac",
+   "quan_the": "rong_khong_so_rieng",
+   "cach_do": [
+    "trich_ho_so"
+   ],
+   "co_mau": null,
+   "cap_so": [],
+   "neo": [
+    {
+     "nguon": "toan_van",
+     "trich": "To assess differential changes in prescribing uptake of dapagliflozin and empagliflozin relative to canagliflozin in England",
+     "ung_ho": [
+      "khai_niem"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "National monthly primary care prescribing data in England",
+     "ung_ho": [
+      "cach_do",
+      "quan_the"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "Aggregate prescribing data were analysed at the drug level",
+     "ung_ho": [
+      "doi_tuong_do"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "we cannot directly attribute observed changes to heart failure rather than to diabetes",
+     "ung_ho": [
+      "quan_the"
+     ]
+    }
+   ],
+   "ghi_chu": "Chuỗi thời gian lượng kê SGLT2i gộp toàn quốc sau mở rộng khuyến cáo suy tim — dữ liệu gộp mức thuốc, không có mẫu số người BTM ĐTĐ típ 2 ⇒ khác khái niệm; không phân biệt chỉ định ⇒ rộng không số riêng."
+  },
+  "PMID 42838586": {
+   "thuc_nghiem": true,
+   "doi_tuong_do": "nguoi_benh",
+   "khai_niem": "khac_thao_tac",
+   "quan_the": "rong_khong_so_rieng",
+   "cach_do": [
+    "xet_nghiem",
+    "trich_ho_so"
+   ],
+   "co_mau": {
+    "tong": 1933,
+    "nhom": {
+     "sàng lọc": 1933,
+     "đoàn hệ mở rộng": 2903
+    }
+   },
+   "cap_so": [],
+   "neo": [
+    {
+     "nguon": "toan_van",
+     "trich": "1933 adult outpatients at risk for CKD were screened; an expanded cohort of 2903 patients with available laboratory data was included for secondary analyses",
+     "ung_ho": [
+      "co_mau",
+      "quan_the"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "Secondary outcomes included detection of previously unrecognised CKD",
+     "ung_ho": [
+      "khai_niem"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "Making a definitive diagnosis would require another confirmatory laboratory measurement after 3 months, which is not feasible in a mass screening study",
+     "ung_ho": [
+      "khai_niem"
+     ]
+    }
+   ],
+   "ghi_chu": "BTM chưa được nhận biết và tỷ lệ dùng thuốc bảo vệ thận ở người đủ chỉ định, nhưng BTM xác định bằng MỘT lần đo eGFR + uACR (không xác nhận sau 3 tháng) ⇒ khác cách thao tác hoá; người bệnh ngoại trú nội khoa có nguy cơ BTM (THA, ĐTĐ típ 1/2…), không số riêng típ 2."
+  },
+  "doi:10.32895/hcjm.m.2025.11.21": {
+   "thuc_nghiem": true,
+   "doi_tuong_do": "nguoi_benh",
+   "khai_niem": "phu",
+   "quan_the": "cung",
+   "cach_do": [
+    "xet_nghiem"
+   ],
+   "co_mau": {
+    "tong": 341
+   },
+   "cap_so": [],
+   "neo": [
+    {
+     "nguon": "toan_van",
+     "trich": "Nghiên cứu cắt ngang mô tả được thực hiện trên 341 bệnh nhân đái tháo đường típ 2 điều trị ngoại trú tại bệnh viện Lê Văn Thịnh",
+     "ung_ho": [
+      "quan_the",
+      "co_mau"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "Xác định tỷ lệ mắc bệnh thận mạn và các yếu tố liên quan ở bệnh nhân đái tháo đường típ 2 điều trị ngoại trú",
+     "ung_ho": [
+      "khai_niem"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "Trường hợp chưa có chẩn đoán xác định bệnh thận mạn trước đó sẽ được xét nghiệm lặp lại sau 3 tháng",
+     "ung_ho": [
+      "khai_niem",
+      "cach_do"
+     ]
+    }
+   ],
+   "ghi_chu": "Tỷ lệ BTM theo KDIGO, ca mới được xét nghiệm lặp lại sau 3 tháng để xác nhận ⇒ phụ 1; ĐTĐ típ 2 ngoại trú ⇒ cùng quần thể."
+  },
+  "doi:10.34071/jmp.2026.5.914": {
+   "thuc_nghiem": true,
+   "doi_tuong_do": "nguoi_benh",
+   "khai_niem": "phu",
+   "quan_the": "cung",
+   "cach_do": [
+    "phong_van",
+    "do_truc_tiep",
+    "xet_nghiem"
+   ],
+   "co_mau": {
+    "tong": 381
+   },
+   "cap_so": [],
+   "neo": [
+    {
+     "nguon": "toan_van",
+     "trich": "Nghiên cứu mô tả cắt ngang trên 381 bệnh nhân đái tháo đường típ 2 điều trị ngoại trú tại Trung tâm Y tế Phú Vang",
+     "ung_ho": [
+      "co_mau",
+      "quan_the"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "Các xét nghiệm liên quan đến chức năng thận và albumin niệu được thực hiện hai lần, cách nhau ít nhất 3 tháng",
+     "ung_ho": [
+      "khai_niem"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "Các bệnh nhân được khai thác thông tin hành chính, tiền sử bệnh, khám lâm sàng và làm xét nghiệm cận lâm sàng",
+     "ung_ho": [
+      "cach_do"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "Bệnh thận đái tháo đường là biến chứng mạn tính thường gặp của đái tháo đường típ 2",
+     "ung_ho": [
+      "khai_niem"
+     ]
+    }
+   ],
+   "ghi_chu": "Tỷ lệ bệnh thận ĐTĐ xác nhận bằng hai lần xét nghiệm cách ≥ 3 tháng ⇒ đúng phụ 1; ĐTĐ típ 2 ngoại trú tuyến huyện ⇒ cùng quần thể."
   },
   "doi:10.51298/vmj.v531i1b.7074": {
    "thuc_nghiem": true,
@@ -476,6 +2591,44 @@
    ],
    "ghi_chu": "BTM là bệnh đồng mắc, bài không nêu tiêu chuẩn; tỷ lệ SGLT2i 1,1% tính trên toàn mẫu, không trên người đủ chỉ định (phụ 3b) ⇒ khác cách thao tác hoá (CAPA-20261214-01)."
   },
+  "doi:10.51298/vmj.v542i3.11221": {
+   "thuc_nghiem": true,
+   "doi_tuong_do": "nguoi_benh",
+   "khai_niem": "khac_thao_tac",
+   "quan_the": "con",
+   "cach_do": [
+    "trich_ho_so"
+   ],
+   "co_mau": {
+    "tong": 360
+   },
+   "cap_so": [],
+   "neo": [
+    {
+     "nguon": "toan_van",
+     "trich": "Thực hiện nghiên cứu trên 360 hồ sơ bệnh án và 250 đơn thuốc của bệnh nhân STM có ĐTĐ điều trị ngoại trú",
+     "ung_ho": [
+      "co_mau",
+      "cach_do"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "Hồ sơ bệnh án: của bệnh nhân được chẩn đoán ĐTĐ có STM từ giai đoạn 1 - 4",
+     "ung_ho": [
+      "quan_the"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "Antihypertensive drug combinations with ACEI/ARB account for a high proportion (56.9%)",
+     "ung_ho": [
+      "khai_niem"
+     ]
+    }
+   ],
+   "ghi_chu": "Tỷ lệ các nhóm thuốc được kê (có ACEI/ARB trong phối hợp hạ áp) ở người suy thận mạn có ĐTĐ — mẫu số là mọi người STM, không phải THA kèm albumin niệu của phụ 3a, không báo SGLT2i ⇒ khác cách thao tác hoá; chỉ người đã có STM, không tách típ ĐTĐ ⇒ quần thể con."
+  },
   "doi:10.51298/vmj.v545i1.12165": {
    "thuc_nghiem": true,
    "doi_tuong_do": "nguoi_benh",
@@ -503,6 +2656,90 @@
    ],
    "ghi_chu": "BTM chỉ theo MLCT < 60 trong 3 tháng liên tiếp, không albumin niệu ⇒ quần thể hẹp hơn mẫu số phụ 3b; ACEi/ARB tính trên người protein niệu dương tính, không giới hạn THA ⇒ khác phụ 3a (CAPA-20261214-02)."
   },
+  "doi:10.51298/vmj.v548i3.13725": {
+   "thuc_nghiem": true,
+   "doi_tuong_do": "nguoi_benh",
+   "khai_niem": "phu",
+   "quan_the": "rong_khong_so_rieng",
+   "cach_do": [
+    "xet_nghiem"
+   ],
+   "co_mau": {
+    "tong": 791
+   },
+   "cap_so": [],
+   "neo": [
+    {
+     "nguon": "toan_van",
+     "trich": "Nghiên cứu mô tả cắt ngang có phân tích trên 791 người dân sinh sống trong địa bàn Thành phố Cần Thơ có tiền căn chẩn đoán đái tháo đường",
+     "ung_ho": [
+      "co_mau",
+      "quan_the"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "Mục tiêu: So sánh hiệu quả các phương pháp chẩn đoán bệnh thận mạn ở bệnh nhân mắc đái tháo đường",
+     "ung_ho": [
+      "khai_niem"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "Tỷ lệ mắc bệnh thận mạn là 19,2%",
+     "ung_ho": [
+      "khai_niem"
+     ]
+    }
+   ],
+   "ghi_chu": "So sánh chẩn đoán BTM một lần với chuẩn KDIGO hai lần cách 3 tháng ⇒ đo BTM xác nhận (phụ 1); người ĐTĐ cộng đồng không tách típ 2 ⇒ quần thể rộng không số riêng."
+  },
+  "doi:10.51298/vmj.v556i1.16273": {
+   "thuc_nghiem": true,
+   "doi_tuong_do": "nguoi_benh",
+   "khai_niem": "khac_thao_tac",
+   "quan_the": "rong_khong_so_rieng",
+   "cach_do": [
+    "xet_nghiem"
+   ],
+   "co_mau": {
+    "tong": 243
+   },
+   "cap_so": [],
+   "neo": [
+    {
+     "nguon": "toan_van",
+     "trich": "243 NB được chẩn đoán ĐTĐ type 2 đến khám và điều trị tại Bệnh viện Đại học Y Hà Nội",
+     "ung_ho": [
+      "quan_the",
+      "co_mau"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "NB đã được chẩn đoán ĐTĐ type 2: dựa vào đơn thuốc hoặc giấy ra viện của NB",
+     "ung_ho": [
+      "quan_the"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "To investigate the urinary albumin-to- creatinine ratio (UACR) in patients with type 2 diabetes mellitus (T2DM)",
+     "ung_ho": [
+      "khai_niem"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "Among 243 T2DM patients tested, 21.4% had a positive UACR",
+     "ung_ho": [
+      "khai_niem",
+      "cach_do"
+     ]
+    }
+   ],
+   "ghi_chu": "Tỷ lệ UACR dương tính một lần đo và yếu tố liên quan — tổn thương thận đo một lần, không xác nhận, không đo tỷ lệ được làm xét nghiệm ⇒ khác cách thao tác hoá; ĐTĐ típ 2 khám và điều trị tại bệnh viện, không nêu riêng ngoại trú ⇒ rộng không số riêng."
+  },
   "doi:10.51298/vmj.v556i3.16531": {
    "thuc_nghiem": true,
    "doi_tuong_do": "nguoi_benh",
@@ -522,6 +2759,82 @@
    ],
    "ghi_chu": "BTM chỉ theo eGFR < 60 ở hai lần đo cách > 3 tháng, không dùng albumin niệu ⇒ đo hẹp hơn phụ 1 (eGFR và/hoặc UACR) (CAPA-20261214-01)."
   },
+  "doi:10.52389/ydls.v0i0.879": {
+   "thuc_nghiem": true,
+   "doi_tuong_do": "nguoi_benh",
+   "khai_niem": "khac",
+   "quan_the": "cung",
+   "cach_do": [
+    "trich_ho_so"
+   ],
+   "co_mau": {
+    "tong": 284
+   },
+   "cap_so": [],
+   "neo": [
+    {
+     "nguon": "toan_van",
+     "trich": "Descriptive, retrospective study on the outpatient medical records of 284 patients with type 2 diabetes",
+     "ung_ho": [
+      "co_mau",
+      "quan_the",
+      "cach_do"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "Đánh giá mức độ phù hợp trong giám sát HbA1c và kê đơn thuốc hạ đường huyết cho bệnh nhân ngoại trú",
+     "ung_ho": [
+      "khai_niem"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "Tỉ lệ bệnh nhân có tần suất xét nghiệm HbA1c trong 6 tháng không phù hợp chiếm 62,3%",
+     "ung_ho": [
+      "khai_niem"
+     ]
+    }
+   ],
+   "ghi_chu": "Giám sát HbA1c và lựa chọn thuốc hạ đường huyết — không đo xét nghiệm thận hay thuốc bảo vệ thận ⇒ khác khái niệm; ĐTĐ típ 2 ngoại trú bệnh viện quân đội ⇒ cùng quần thể."
+  },
+  "doi:10.52389/ydls.v19incs.2358": {
+   "thuc_nghiem": true,
+   "doi_tuong_do": "nguoi_benh",
+   "khai_niem": "khac_thao_tac",
+   "quan_the": "cung",
+   "cach_do": [
+    "xet_nghiem"
+   ],
+   "co_mau": {
+    "tong": 192
+   },
+   "cap_so": [],
+   "neo": [
+    {
+     "nguon": "toan_van",
+     "trich": "A prospective, cross - sectional study involving 192 patients with type 2 diabetes",
+     "ung_ho": [
+      "co_mau"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "in patients with type 2 diabetes receiving outpatient care",
+     "ung_ho": [
+      "quan_the"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "according to the Albumin Creatinine Ratio (ACR) classification, and several cardiovascular risk factors",
+     "ung_ho": [
+      "khai_niem"
+     ]
+    }
+   ],
+   "ghi_chu": "Liên quan mức ACR (một lần đo) với yếu tố nguy cơ tim mạch — tổn thương thận theo ACR, không xác nhận hai lần, không đo tỷ lệ làm xét nghiệm ⇒ khác cách thao tác hoá; ĐTĐ típ 2 ngoại trú bệnh viện quân y ⇒ cùng quần thể."
+  },
   "doi:10.52389/ydls.v20i0.2832": {
    "thuc_nghiem": true,
    "doi_tuong_do": "nguoi_benh",
@@ -540,6 +2853,55 @@
     }
    ],
    "ghi_chu": "BTM định nghĩa bằng chẩn đoán hoặc eGFR < 60 ≥ 3 tháng, không albumin niệu; số theo nhóm BTM chỉ có ở hình ⇒ khác cách thao tác hoá phụ 1/phụ 3 (CAPA-20261214-01)."
+  },
+  "doi:10.56283/1859-0381/390": {
+   "thuc_nghiem": true,
+   "doi_tuong_do": "nguoi_benh",
+   "khai_niem": "khac_thao_tac",
+   "quan_the": "cung",
+   "cach_do": [
+    "xet_nghiem"
+   ],
+   "co_mau": {
+    "tong": 136
+   },
+   "cap_so": [],
+   "neo": [
+    {
+     "nguon": "toan_van",
+     "trich": "Khảo sát nồng độ microalbumin và một số yếu tố liên quan ở bệnh nhân đái tháo đường týp 2 điều trị ngoại trú",
+     "ung_ho": [
+      "khai_niem",
+      "quan_the"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "Nghiên cứu cắt ngang trên 136 bệnh nhân đái tháo đường típ 2",
+     "ung_ho": [
+      "co_mau"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "được làm xét nghiệm microalbumin niệu khi điều trị ngoại trú tại Bệnh viện Quân y 103",
+     "ung_ho": [
+      "cach_do"
+     ]
+    }
+   ],
+   "ghi_chu": "Nồng độ và tỷ lệ microalbumin niệu dương tính một lần đo ở người đã được làm xét nghiệm — tổn thương thận đo một lần, không xác nhận và không đo tỷ lệ được làm xét nghiệm ⇒ khác cách thao tác hoá; ĐTĐ típ 2 ngoại trú ⇒ cùng quần thể."
+  },
+  "doi:10.59354/ydth175.2023.227": {
+   "thuc_nghiem": true,
+   "doi_tuong_do": "nguoi_benh",
+   "khai_niem": "khac",
+   "quan_the": "con",
+   "cach_do": [],
+   "co_mau": null,
+   "cap_so": [],
+   "neo": [],
+   "ghi_chu": "Không neo được: toàn văn bị cấm đọc (duoc_doc=False) và không có tóm tắt trong công cụ; phân loại tạm chỉ theo tiêu đề (sử dụng thuốc điều trị ĐTĐ típ 2 ở người cao tuổi ngoại trú BV Quân y 175 ⇒ khác khái niệm, quần thể con theo tuổi)."
   }
  }
 }

@@ -112,7 +112,8 @@ def test_tong_hop_theo_nhom_dot_va_mo_lap(monkeypatch, tmp_path):
     assert kq["ket"] == "DO_DU" and K.MA_THOAT_TAN_SUAT[kq["ket"]] == 0
     assert kq["tong_lan_mo"] == 5 and kq["so_dot_mo"] == 4
     ln = kq["theo_nhom"]["loi_noi_dung"]
-    assert ln["so_lan"] == 3 and ln["ty_le"] == 60.0 and ln["so_capa"] == 2 and ln["gio_khoa_den_mo"]["trung_vi"] == 24.0
+    assert ln["so_lan"] == 3 and ln["ty_le"] == 60.0 and ln["so_capa"] == 2
+    assert ln["gio_khoa_den_mo"]["trung_vi"] == 24.0
     assert kq["theo_cong"]["G0"] == {"loi_noi_dung": 2, "chuan_doi": 1, "khac": 1}
     assert len(kq["mo_lap"]) == 4  # 200 giờ > cửa sổ 168 giờ
     # Cùng mã CAPA ở hai đề tài chỉ gom khi CÙNG nhóm: CAPA-1 (cùng loi_noi_dung) gom, CAPA-2 (chuan_doi ≠ khac) không.

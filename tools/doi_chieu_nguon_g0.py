@@ -1,19 +1,19 @@
 #!/usr/bin/env python3
-"""doi_chieu_nguon_g0.py — CHỐT NỘI DUNG G0: đối chiếu bảng sàng lọc G0 với BẢN GHI NGUỒN có câu neo nguyên văn (16/12/2026).
+"""doi_chieu_nguon_g0.py — CHỐT NỘI DUNG G0: đối chiếu bảng sàng lọc G0 với bản ghi nguồn có câu neo (16/12/2026).
 
 ★ VÌ SAO TỒN TẠI: hai đề tài thật mở khoá G0/G1 nhiều lần chỉ vì NỘI DUNG bảng sàng lọc G0 sai so với nguồn mà chuẩn
 khoá không đo (đo 16/12/2026 bằng `so_khoa.py tan-suat`: 15/25 lần mở cổng thuộc nhóm «lỗi nội dung lọt khoá»).
-CAPA-20261214-01 và CAPA-20261214-02 của C1a và BTM liệt kê đúng bốn kiểu lỗi: CÁCH ĐO sai (C1a [7] ghi «đo thời gian chờ
-trực tiếp, không từ mốc HIS» trong khi toàn văn trích từ bệnh án điện tử), CỠ MẪU sai (C1a PMID 36613075 n=100, toàn văn
-300), MẪU SỐ/cặp số sai (BTM PMID 41345917 «30 nghiên cứu, hơn 29 triệu người» — 29.008.890 người là của 6 đoàn hệ được
-gộp), và MỨC LIÊN QUAN lệch thang bác sĩ chốt 18/11 + nguyên tắc 21/11 (30 ô qua hai đề tài). Gốc chung: ô bảng soạn từ
-TÓM TẮT, nhãn phán theo ấn tượng, không có bước đối chiếu có cấu trúc với nguồn trước khi khoá.
+CAPA-20261214-01 và CAPA-20261214-02 của C1a và BTM liệt kê đúng bốn kiểu lỗi: CÁCH ĐO sai (C1a [7] ghi «đo thời gian
+chờ trực tiếp, không từ mốc HIS» trong khi toàn văn trích từ bệnh án điện tử), CỠ MẪU sai (C1a PMID 36613075 n=100,
+toàn văn 300), MẪU SỐ/cặp số sai (BTM PMID 41345917 «30 nghiên cứu, hơn 29 triệu người» — 29.008.890 người là của 6
+đoàn hệ được gộp), và MỨC LIÊN QUAN lệch thang bác sĩ chốt 18/11 + nguyên tắc 21/11 (30 ô qua hai đề tài). Gốc chung:
+ô bảng soạn từ TÓM TẮT, nhãn phán theo ấn tượng, không có bước đối chiếu có cấu trúc với nguồn trước khi khoá.
 
 CÁCH LÀM — tách «sự kiện của nguồn» khỏi «nhãn của bảng»:
   · `exports/<mã>/nguon_g0/BAN_GHI_NGUON_G0_<mã>.json` — mỗi nguồn trong bảng G0 một BẢN GHI có trường cố định
-    (thực nghiệm? · đối tượng đo · khái niệm đo so với kết cục đã chốt · quần thể · cách đo · cỡ mẫu · cặp số) và CÂU NEO
-    NGUYÊN VĂN từ toàn văn (hoặc tóm tắt PubMed đã lưu) cho trường quyết định. Agent G0-T3 (`tong-quan-y-van`) lập bản
-    ghi khi đọc bài; tên tệp KHÔNG mang tiền tố «G0_» nên lập/sửa bản ghi không đổi dấu khoá G0.
+    (thực nghiệm? · đối tượng đo · khái niệm đo so với kết cục đã chốt · quần thể · cách đo · cỡ mẫu · cặp số) và
+    CÂU NEO NGUYÊN VĂN từ toàn văn (hoặc tóm tắt PubMed đã lưu) cho trường quyết định. Agent G0-T3 (`tong-quan-y-van`)
+    lập bản ghi khi đọc bài; tên tệp KHÔNG mang tiền tố «G0_» nên lập/sửa bản ghi không đổi dấu khoá G0.
   · Máy (tệp này) KHÔNG phán lại nội dung khoa học: nó (1) kiểm câu neo có thật trong nguồn (chuẩn hoá NFC, bỏ dấu câu
     và khoảng trắng), (2) SUY nhãn mức liên quan TẤT ĐỊNH từ trường bản ghi theo đúng thang `g0_tong_hop`
     (`DINH_NGHIA_LIEN_QUAN` 18/11 + `NGUYEN_TAC_AP_DUNG` 21/11) rồi so với nhãn trong bảng, (3) so khẳng định cách đo,
@@ -52,7 +52,7 @@ import re
 import sys
 import unicodedata
 from pathlib import Path
-from typing import Any, Callable, Dict, Iterable, List, Optional, Sequence, Tuple
+from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
 
 if hasattr(sys.stdout, "reconfigure"):
     try:
@@ -89,10 +89,12 @@ QUAN_THE = {
     "rong_khong_so_rieng": "quần thể RỘNG HƠN, không có số liệu riêng cho nhóm của đề tài",
     "con": "QUẦN THỂ CON khác quần thể đề tài (bệnh viện chuyên khoa, nhóm bệnh riêng, loại người đã có bệnh…)",
 }
-DOI_TUONG = {"nguoi_benh": "người bệnh / hồ sơ người bệnh", "nhan_vien": "nhân viên y tế (nhận thức, thái độ, tự báo cáo)",
+DOI_TUONG = {"nguoi_benh": "người bệnh / hồ sơ người bệnh",
+             "nhan_vien": "nhân viên y tế (nhận thức, thái độ, tự báo cáo)",
              "khac": "khác (không đo trên người — văn bản, chính sách…)"}
-CACH_DO = {"phong_van": "phỏng vấn", "tu_bao_cao": "tự báo cáo / tự điền", "trich_ho_so": "trích hồ sơ, bệnh án điện tử, HIS",
-           "do_truc_tiep": "đo trực tiếp / bấm giờ / quan sát", "xet_nghiem": "xét nghiệm", "khong_ap_dung": "không áp dụng"}
+CACH_DO = {"phong_van": "phỏng vấn", "tu_bao_cao": "tự báo cáo / tự điền",
+           "trich_ho_so": "trích hồ sơ, bệnh án điện tử, HIS", "do_truc_tiep": "đo trực tiếp / bấm giờ / quan sát",
+           "xet_nghiem": "xét nghiệm", "khong_ap_dung": "không áp dụng"}
 TRUONG_NEO = ("thuc_nghiem", "doi_tuong_do", "khai_niem", "quan_the", "cach_do", "co_mau", "cap_so")
 NGUON_NEO = ("toan_van", "tom_tat")
 LECH_N_TOI_DA = 0.05
@@ -295,7 +297,10 @@ KHANG_DINH_CACH_DO = (
     ("khong_trich_ho_so", re.compile(r"\bkhông\s+(?:lấy\s+|trích\s+)?từ\s+(?:mốc\s+)?HIS\b", re.I)),
     ("trich_ho_so", re.compile(r"\btrích(?:\s+xuất)?\s+(?:từ\s+)?(?:hệ\s+thống\s+)?(?:hồ\s+sơ|bệnh\s+án|HIS)\b",
                                re.I)),
-    ("tu_bao_cao", re.compile(r"\btự\s+(?:báo\s+cáo|khai|điền)\b", re.I)),
+    # «tự khai» đứng một mình mơ hồ («mà bài tự khai» = lời của chính bài báo, không phải cách đo) ⇒ chỉ nhận khi chủ
+    # ngữ là người được đo hoặc dạng «tự khai báo» (16/12/2026, dương tính giả BTM PMID 39487060).
+    ("tu_bao_cao", re.compile(r"\btự\s+(?:báo\s+cáo|khai\s+báo|điền)\b|\b(?:người\s+bệnh|bệnh\s+nhân|đối\s+tượng|"
+                              r"người\s+tham\s+gia|người\s+trả\s+lời)\s+tự\s+khai\b", re.I)),
 )
 _N_BANG = re.compile(r"\bn\s*=\s*(\d[\d.,]*)", re.I)
 _CAP = re.compile(r"(\d[\d.,]*)\s+(?:nghiên\s+cứu|đoàn\s+hệ|thử\s+nghiệm)\b[^.;]{0,40}?"
@@ -415,7 +420,8 @@ def doi_chieu_hang(row: Dict[str, Any], nhom: str, rec: Optional[Dict[str, Any]]
                                  "«cach_do»")
         else:
             for ma in kd:
-                sai = (ma == "khong_trich_ho_so" and "trich_ho_so" in cd) or (ma != "khong_trich_ho_so" and ma not in cd)
+                phu_dinh = ma == "khong_trich_ho_so"
+                sai = ("trich_ho_so" in cd) if phu_dinh else (ma not in cd)
                 if sai:
                     kq["lech"].append(f"N2 {khoa} ({nhom}): ô bảng khẳng định cách đo «{ma}» nhưng nguồn ghi "
                                       f"cach_do={sorted(cd)}")
@@ -556,7 +562,10 @@ def lay_tom_tat(study: str, out_dir: Path, *, ghi: bool = False, lay: Optional[C
         ban = lay(can[i:i + 100]) or {}
         for pm in can[i:i + 100]:
             r = ban.get(pm) or {}
-            if r.get("status") != "resolved" or not str(r.get("abstract") or "").strip():
+            # Bài không có tóm tắt (xã luận, thư) vẫn lưu tiêu đề + loại bài của PubMed: câu neo «tom_tat» khi đó chỉ
+            # neo được tiêu đề/loại bài. Không tiêu đề lẫn tóm tắt ⇒ không có gì để neo ⇒ báo lỗi, không ghi.
+            co_noi_dung = str(r.get("abstract") or "").strip() or str(r.get("title") or "").strip()
+            if r.get("status") != "resolved" or not co_noi_dung:
                 kq["loi"].append(f"PMID {pm}: {r.get('status', 'không có')} — {r.get('reason', 'không có tóm tắt')}")
                 continue
             muc = {"title": str(r.get("title") or ""), "abstract": str(r.get("abstract") or ""),
@@ -588,7 +597,8 @@ def in_kq(kq: Dict[str, Any], chi_tiet: bool = True) -> str:
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
-    p = argparse.ArgumentParser(description=__doc__.split("\n")[0], formatter_class=argparse.RawDescriptionHelpFormatter)
+    p = argparse.ArgumentParser(description=__doc__.split("\n")[0],
+                                formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="lenh", required=True)
     for ten in ("kiem", "khung", "lay-tom-tat"):
         s = sub.add_parser(ten)

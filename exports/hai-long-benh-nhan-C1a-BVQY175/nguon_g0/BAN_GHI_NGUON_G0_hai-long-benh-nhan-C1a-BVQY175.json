@@ -31,6 +31,334 @@
    ],
    "ghi_chu": "Đề cương (research in progress) xây–thẩm định bộ đo chất lượng chăm sóc theo góc nhìn người bệnh — nguồn không thực nghiệm bàn khái niệm gần ⇒ gián tiếp theo 21/11 (3); nơi chốn không phải lý do loại (CAPA-20261214-02)."
   },
+  "PMID 16148334": {
+   "thuc_nghiem": true,
+   "doi_tuong_do": "nguoi_benh",
+   "khai_niem": "khac",
+   "quan_the": "con",
+   "cach_do": [
+    "phong_van"
+   ],
+   "co_mau": {
+    "tong": 89
+   },
+   "cap_so": [],
+   "neo": [
+    {
+     "nguon": "tom_tat",
+     "trich": "A telephone survey was conducted with 89 cohabitating female partners of male combat veterans who were receiving outpatient PTSD treatment at two Department of Veterans Affairs medical centers",
+     "ung_ho": [
+      "co_mau",
+      "cach_do",
+      "quan_the"
+     ]
+    },
+    {
+     "nguon": "tom_tat",
+     "trich": "to perform an initial needs assessment of partners of Vietnam veterans with combat-related posttraumatic stress disorder",
+     "ung_ho": [
+      "khai_niem"
+     ]
+    }
+   ],
+   "ghi_chu": "Nhu cầu sức khoẻ tâm thần của bạn đời cựu binh PTSD — khác khái niệm và quần thể con (người nhà, không phải người bệnh khám ngoại trú chung)."
+  },
+  "PMID 16162387": {
+   "thuc_nghiem": true,
+   "doi_tuong_do": "nguoi_benh",
+   "khai_niem": "khai_niem_chinh",
+   "quan_the": "cung",
+   "cach_do": [
+    "phong_van"
+   ],
+   "co_mau": {
+    "tong": 194
+   },
+   "cap_so": [],
+   "neo": [
+    {
+     "nguon": "tom_tat",
+     "trich": "comparing patients' satisfaction with outpatient care in a traditional neighborhood clinic and a new, western-style clinic in Ho Chi Minh City",
+     "ung_ho": [
+      "khai_niem",
+      "quan_the"
+     ]
+    },
+    {
+     "nguon": "tom_tat",
+     "trich": "This study reports on interviews with 194 patients in two different types of private-sector clinics in Vietnam",
+     "ung_ho": [
+      "co_mau",
+      "cach_do"
+     ]
+    }
+   ],
+   "ghi_chu": "So sánh hài lòng của người bệnh với chăm sóc ngoại trú ở hai mô hình phòng khám tư ⇒ đúng khái niệm chính, cùng quần thể (khác bối cảnh). Toàn văn không được phép đọc."
+  },
+  "PMID 16307633": {
+   "thuc_nghiem": true,
+   "doi_tuong_do": "nguoi_benh",
+   "khai_niem": "gan",
+   "quan_the": "con",
+   "cach_do": [
+    "tu_bao_cao"
+   ],
+   "co_mau": {
+    "tong": 2715
+   },
+   "cap_so": [],
+   "neo": [
+    {
+     "nguon": "tom_tat",
+     "trich": "Five self-reported communication measures and overall rating of care",
+     "ung_ho": [
+      "khai_niem",
+      "cach_do"
+     ]
+    },
+    {
+     "nguon": "tom_tat",
+     "trich": "Two thousand seven hundred and fifteen LEP Chinese and Vietnamese immigrant adults who received care at 11 community-based health centers across the U.S.",
+     "ung_ho": [
+      "co_mau",
+      "quan_the"
+     ]
+    }
+   ],
+   "ghi_chu": "Đo giao tiếp và xếp hạng chất lượng chăm sóc (thông dịch viên vs bác sĩ cùng ngôn ngữ) — khái niệm gần hài lòng; quần thể con là người nhập cư hạn chế tiếng Anh."
+  },
+  "PMID 17932796": {
+   "thuc_nghiem": false,
+   "doi_tuong_do": "khac",
+   "khai_niem": "khac",
+   "quan_the": "rong_khong_so_rieng",
+   "cach_do": [],
+   "co_mau": null,
+   "cap_so": [],
+   "neo": [
+    {
+     "nguon": "tom_tat",
+     "trich": "This paper's objective is to report on the project's progress and provide initial evaluation results",
+     "ung_ho": [
+      "thuc_nghiem"
+     ]
+    },
+    {
+     "nguon": "tom_tat",
+     "trich": "The Vietnam Family Medicine Development Project has successfully created postgraduate training programs for family medicine in Vietnam",
+     "ung_ho": [
+      "khai_niem"
+     ]
+    }
+   ],
+   "ghi_chu": "Báo cáo tiến độ dự án xây chương trình đào tạo sau đại học y học gia đình (mô tả chương trình, đánh giá sơ bộ chưa có số liệu) ⇒ không thực nghiệm, khác khái niệm. Toàn văn không được phép đọc."
+  },
+  "PMID 20619211": {
+   "thuc_nghiem": true,
+   "doi_tuong_do": "nguoi_benh",
+   "khai_niem": "khac",
+   "quan_the": "con",
+   "cach_do": [],
+   "co_mau": null,
+   "cap_so": [],
+   "neo": [
+    {
+     "nguon": "tom_tat",
+     "trich": "An HIV outpatient clinic palliative care intervention was tested in northern Vietnam to explore the accessibility, acceptability, and feasibility of integrated services",
+     "ung_ho": [
+      "khai_niem",
+      "quan_the"
+     ]
+    },
+    {
+     "nguon": "tom_tat",
+     "trich": "Providers and patients reported overall satisfaction with the intervention",
+     "ung_ho": [
+      "khai_niem"
+     ]
+    }
+   ],
+   "ghi_chu": "Can thiệp lồng ghép chăm sóc giảm nhẹ vào phòng khám ngoại trú HIV; hài lòng chỉ với can thiệp ⇒ khác khái niệm; quần thể con (HIV). Tóm tắt không báo cỡ mẫu; toàn văn không được phép đọc."
+  },
+  "PMID 22336833": {
+   "thuc_nghiem": false,
+   "doi_tuong_do": "khac",
+   "khai_niem": "khac",
+   "quan_the": "rong_khong_so_rieng",
+   "cach_do": [],
+   "co_mau": null,
+   "cap_so": [],
+   "neo": [
+    {
+     "nguon": "tom_tat",
+     "trich": "we present a narrative synthesis with separate results from each study",
+     "ung_ho": [
+      "thuc_nghiem"
+     ]
+    },
+    {
+     "nguon": "tom_tat",
+     "trich": "To assess the current evidence for the effects of paying for performance on the provision of health care and health outcomes in low- and middle-income countries",
+     "ung_ho": [
+      "khai_niem",
+      "quan_the"
+     ]
+    },
+    {
+     "nguon": "tom_tat",
+     "trich": "Nine studies were included in the review",
+     "ung_ho": [
+      "cap_so"
+     ]
+    }
+   ],
+   "ghi_chu": "Tổng quan Cochrane về chi trả theo kết quả thực hiện, tổng hợp tường thuật (không gộp số) ⇒ không thực nghiệm theo quy ước; bàn khái niệm khác hài lòng (21/11 (3)). Chỉ báo 9 nghiên cứu, không báo tổng số người."
+  },
+  "PMID 22548036": {
+   "thuc_nghiem": true,
+   "doi_tuong_do": "nguoi_benh",
+   "khai_niem": "hep_hon",
+   "quan_the": "cung",
+   "cach_do": [
+    "phong_van"
+   ],
+   "co_mau": {
+    "tong": 200
+   },
+   "cap_so": [],
+   "neo": [
+    {
+     "nguon": "toan_van",
+     "trich": "To explore possibilities for public-private collaboration in the provision of ambulatory care at the primary level in the Mekong region, Vietnam",
+     "ung_ho": [
+      "khai_niem"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "Quantitative methods encompassed facility assessments, and exit surveys of clients at the same private facilities",
+     "ung_ho": [
+      "cach_do"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "This was adjusted upward to 200 to allow for a 50% response rate",
+     "ung_ho": [
+      "co_mau"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "Clients who reported seeking care at both a public and private facility were more satisfied with the latter",
+     "ung_ho": [
+      "khai_niem"
+     ]
+    }
+   ],
+   "ghi_chu": "[phân xử 16/12/2026 khi đối chiếu bảng sống] Mục tiêu chính là hợp tác công–tư, nhưng khảo sát lối ra CÓ đo hài lòng (so sánh cơ sở công với tư) ⇒ đo hẹp hơn khái niệm chính (một phần, một phép so sánh), không phải khác khái niệm; khảo sát lối ra 200 khách hàng cơ sở tư nhân."
+  },
+  "PMID 22961881": {
+   "thuc_nghiem": false,
+   "doi_tuong_do": "khac",
+   "khai_niem": "gan",
+   "quan_the": "rong_khong_so_rieng",
+   "cach_do": [],
+   "co_mau": null,
+   "cap_so": [],
+   "neo": [
+    {
+     "nguon": "tom_tat",
+     "trich": "Publication types: Editorial",
+     "ung_ho": [
+      "thuc_nghiem"
+     ]
+    },
+    {
+     "nguon": "tom_tat",
+     "trich": "Can we help patients have a better experience? Implementing NICE guidance on patient experience",
+     "ung_ho": [
+      "khai_niem"
+     ]
+    }
+   ],
+   "ghi_chu": "Xã luận về triển khai hướng dẫn NICE về trải nghiệm người bệnh — không có tóm tắt, toàn văn không được phép đọc; chỉ neo được loại bài và tiêu đề (trải nghiệm người bệnh ⇒ khái niệm gần)."
+  },
+  "PMID 24926310": {
+   "thuc_nghiem": true,
+   "doi_tuong_do": "khac",
+   "khai_niem": "khac",
+   "quan_the": "con",
+   "cach_do": [],
+   "co_mau": {
+    "tong": 4
+   },
+   "cap_so": [],
+   "neo": [
+    {
+     "nguon": "toan_van",
+     "trich": "A survey of the quality of dialysates was carried out at 4 dialysis facilities in Vietnam and Cambodia",
+     "ung_ho": [
+      "khai_niem",
+      "co_mau",
+      "doi_tuong_do"
+     ]
+    }
+   ],
+   "ghi_chu": "Khảo sát chất lượng dịch lọc và thống kê lọc máu ở cơ sở thận nhân tạo — đối tượng đo là nước/dịch lọc và số liệu cơ sở, khác khái niệm và quần thể con. Cỡ mẫu là 4 cơ sở, không phải người."
+  },
+  "PMID 26683779": {
+   "thuc_nghiem": true,
+   "doi_tuong_do": "nguoi_benh",
+   "khai_niem": "hep_hon",
+   "quan_the": "rong_co_so_rieng",
+   "cach_do": [
+    "tu_bao_cao",
+    "trich_ho_so"
+   ],
+   "co_mau": {
+    "tong": 198379
+   },
+   "cap_so": [],
+   "neo": [
+    {
+     "nguon": "toan_van",
+     "trich": "To explore racial/ethnic differences in satisfaction with wait time of scheduled office visits",
+     "ung_ho": [
+      "khai_niem"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "Surveys were mailed after randomly selected nonurgent visits",
+     "ung_ho": [
+      "cach_do"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "we extracted time stamp data from the EHR",
+     "ung_ho": [
+      "cach_do"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "Total 198,379 surveys were included in the analyses",
+     "ung_ho": [
+      "co_mau"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "we ran separate analyses for pediatric versus adult visits",
+     "ung_ho": [
+      "quan_the"
+     ]
+    }
+   ],
+   "ghi_chu": "Chỉ đo hài lòng VỀ THỜI GIAN CHỜ (một khía cạnh) so với thời gian chờ ghi trong bệnh án điện tử ⇒ hẹp hơn G1 (21/11 (2)); người bệnh ngoại trú mọi tuổi, có phân tích riêng người lớn ⇒ quần thể rộng có số riêng."
+  },
   "PMID 28558740": {
    "thuc_nghiem": true,
    "doi_tuong_do": "nguoi_benh",
@@ -56,6 +384,224 @@
     }
    ],
    "ghi_chu": "Định tính về trải nghiệm và cảm nhận chất lượng chăm sóc (có chăm sóc ngoại trú) ở nữ cựu binh có sang chấn — khái niệm gần, quần thể con ⇒ gián tiếp (CAPA-20261214-02)."
+  },
+  "PMID 28690831": {
+   "thuc_nghiem": true,
+   "doi_tuong_do": "nguoi_benh",
+   "khai_niem": "gan",
+   "quan_the": "con",
+   "cach_do": [
+    "trich_ho_so"
+   ],
+   "co_mau": {
+    "tong": 137881
+   },
+   "cap_so": [],
+   "neo": [
+    {
+     "nguon": "toan_van",
+     "trich": "this study aims to assess patient waiting time in the outpatient clinic in Viet Duc Hospital",
+     "ung_ho": [
+      "khai_niem"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "Patient waiting time in the outpatient clinic at a central surgical hospital of Vietnam",
+     "ung_ho": [
+      "quan_the"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "were extracted from Hospital Management software and carefully calculated",
+     "ung_ho": [
+      "cach_do"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "There was a total of 137,881 patients involved in the study",
+     "ung_ho": [
+      "co_mau"
+     ]
+    }
+   ],
+   "ghi_chu": "Chỉ đo THỜI GIAN CHỜ (trích phần mềm quản lý bệnh viện), không đo hài lòng ⇒ khái niệm gần (18/11); bệnh viện chuyên khoa ngoại ⇒ quần thể con."
+  },
+  "PMID 29605829": {
+   "thuc_nghiem": true,
+   "doi_tuong_do": "nguoi_benh",
+   "khai_niem": "khac",
+   "quan_the": "con",
+   "cach_do": [
+    "phong_van",
+    "tu_bao_cao",
+    "trich_ho_so"
+   ],
+   "co_mau": {
+    "tong": 180,
+    "nhom": {
+     "có chăm sóc tại nhà": 86,
+     "chứng": 94
+    }
+   },
+   "cap_so": [],
+   "neo": [
+    {
+     "nguon": "toan_van",
+     "trich": "Data were collected from a sample of 180 consecutively selected participants (86 cases, 94 controls) at four outpatient clinics",
+     "ung_ho": [
+      "co_mau"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "Quality of life was evaluated using the WHOQOL-BREF instrument",
+     "ung_ho": [
+      "khai_niem"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "completed both interviewer-administered and self-administered questionnaires",
+     "ung_ho": [
+      "cach_do"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "Clinical information was abstracted from medical records of consenting clients",
+     "ung_ho": [
+      "cach_do"
+     ]
+    }
+   ],
+   "ghi_chu": "Chất lượng sống (WHOQOL-BREF) ở người sống chung HIV nhận chăm sóc tại nhà — khác khái niệm hài lòng; quần thể con (HIV)."
+  },
+  "PMID 29915440": {
+   "thuc_nghiem": true,
+   "doi_tuong_do": "nguoi_benh",
+   "khai_niem": "gan",
+   "quan_the": "cung",
+   "cach_do": [
+    "trich_ho_so"
+   ],
+   "co_mau": {
+    "tong": 7931
+   },
+   "cap_so": [],
+   "neo": [
+    {
+     "nguon": "toan_van",
+     "trich": "To identify factors contributing to long waiting time in outpatient clinics",
+     "ung_ho": [
+      "khai_niem"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "The time for each process of 7,931 patients who visited the outpatient clinics within Thong Nhat Hospital from 5 to 9 September 2016 was collected from the computerized clinical database",
+     "ung_ho": [
+      "co_mau",
+      "cach_do",
+      "quan_the"
+     ]
+    }
+   ],
+   "ghi_chu": "Chỉ đo THỜI GIAN CHỜ trích cơ sở dữ liệu lâm sàng điện tử ⇒ khái niệm gần; người bệnh ngoại trú bệnh viện đa khoa trung ương ⇒ cùng quần thể."
+  },
+  "PMID 29980547": {
+   "thuc_nghiem": true,
+   "doi_tuong_do": "nguoi_benh",
+   "khai_niem": "khac",
+   "quan_the": "con",
+   "cach_do": [
+    "tu_bao_cao"
+   ],
+   "co_mau": {
+    "tong": 48,
+    "nhom": {
+     "vật lý trị liệu thích ứng văn hoá": 24,
+     "chăm sóc thường quy": 24
+    }
+   },
+   "cap_so": [],
+   "neo": [
+    {
+     "nguon": "toan_van",
+     "trich": "Patient engagement was measured via participant attendance, adherence and satisfaction data",
+     "ung_ho": [
+      "khai_niem"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "Patient satisfaction with treatment was evaluated using the Client Satisfaction Questionnaire (CSQ-8)",
+     "ung_ho": [
+      "cach_do"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "who self-identified as Mandaean, Assyrian or Vietnamese, were randomised to one of two physiotherapy treatment conditions",
+     "ung_ho": [
+      "quan_the"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "24 participants underwent combined group and individualised treatment described as",
+     "ung_ho": [
+      "co_mau"
+     ]
+    }
+   ],
+   "ghi_chu": "Thử nghiệm thí điểm vật lý trị liệu thích ứng văn hoá cho đau mạn; hài lòng với điều trị chỉ là một chỉ số gắn kết — khái niệm chính là hiệu quả/khả thi can thiệp ⇒ khác; quần thể con (đau cơ xương mạn, nhóm di cư)."
+  },
+  "PMID 30881090": {
+   "thuc_nghiem": true,
+   "doi_tuong_do": "nguoi_benh",
+   "khai_niem": "khac",
+   "quan_the": "cung",
+   "cach_do": [
+    "phong_van"
+   ],
+   "co_mau": {
+    "tong": 12136
+   },
+   "cap_so": [],
+   "neo": [
+    {
+     "nguon": "toan_van",
+     "trich": "To describe the rate and demographics of pain among Vietnamese people in 48 provinces",
+     "ung_ho": [
+      "khai_niem"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "The cross-sectional study was conducted in adults presenting to outpatient clinics throughout 48 provinces in Vietnam",
+     "ung_ho": [
+      "quan_the"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "A physician trained to administer a questionnaire in a standardized fashion interviewed each patient",
+     "ung_ho": [
+      "cach_do"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "There were 12,136 respondents",
+     "ung_ho": [
+      "co_mau"
+     ]
+    }
+   ],
+   "ghi_chu": "Dịch tễ đau và hành vi tìm chữa đau; hài lòng chỉ với KẾT QUẢ ĐIỀU TRỊ ĐAU ở nhóm có tìm bác sĩ ⇒ khác khái niệm chính; người lớn đến phòng khám ngoại trú ⇒ cùng quần thể."
   },
   "PMID 31013464": {
    "thuc_nghiem": true,
@@ -84,6 +630,540 @@
     }
    ],
    "ghi_chu": "Trải nghiệm người bệnh ngoại trú về trao đổi thuốc (tham gia quyết định, thông tin thuốc) — khái niệm gần hài lòng, không phải kết cục đã chốt ⇒ gián tiếp; nơi chốn không phải lý do loại (CAPA-20261214-02)."
+  },
+  "PMID 31703089": {
+   "thuc_nghiem": true,
+   "doi_tuong_do": "nguoi_benh",
+   "khai_niem": "khai_niem_chinh",
+   "quan_the": "con",
+   "cach_do": [
+    "phong_van"
+   ],
+   "co_mau": {
+    "tong": 1133
+   },
+   "cap_so": [],
+   "neo": [
+    {
+     "nguon": "toan_van",
+     "trich": "Patient satisfaction was evaluated using the Satisfaction with HIV/AIDS Treatment Interview Scale",
+     "ung_ho": [
+      "khai_niem"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "Cross-sectional data were collected from January to September 2013 in eight outpatient clinics in Hanoi and Nam Dinh provinces",
+     "ung_ho": [
+      "quan_the"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "Among 1133 patients, most of them were completely satisfied with the 10 domains measured",
+     "ung_ho": [
+      "co_mau"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "patients were invited into a private counseling room and be interviewed by researchers who were not staff of the hospital",
+     "ung_ho": [
+      "cach_do"
+     ]
+    }
+   ],
+   "ghi_chu": "Đúng khái niệm hài lòng của người bệnh ngoại trú nhưng ở phòng khám điều trị ARV (người sống chung HIV) ⇒ quần thể con (18/11)."
+  },
+  "PMID 32244937": {
+   "thuc_nghiem": true,
+   "doi_tuong_do": "nguoi_benh",
+   "khai_niem": "gan",
+   "quan_the": "cung",
+   "cach_do": [
+    "phong_van"
+   ],
+   "co_mau": {
+    "tong": 6673,
+    "nhom": {
+     "bệnh viện huyện": 4949,
+     "trạm y tế xã": 1724
+    }
+   },
+   "cap_so": [],
+   "neo": [
+    {
+     "nguon": "toan_van",
+     "trich": "Our study aims to measure outpatient waiting times at Vietnam health facilities according to the socioeconomic characteristics",
+     "ung_ho": [
+      "khai_niem"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "Data from 4949 outpatients at district hospitals (DHs) and 1724 outpatients at commune health centers (CHCs) were extracted for final analysis",
+     "ung_ho": [
+      "co_mau",
+      "quan_the"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "All interviews with patients at both DHs and CHCs were conducted face-to-face by the field researchers",
+     "ung_ho": [
+      "cach_do"
+     ]
+    }
+   ],
+   "ghi_chu": "Chỉ đo THỜI GIAN CHỜ (tự báo qua phỏng vấn trong khảo sát HFA 2015), không đo hài lòng ⇒ khái niệm gần; người bệnh ngoại trú tuyến huyện–xã ⇒ cùng quần thể. Tổng 6.673 là cộng hai nhóm bài báo."
+  },
+  "PMID 32584904": {
+   "thuc_nghiem": true,
+   "doi_tuong_do": "nguoi_benh",
+   "khai_niem": "phu",
+   "quan_the": "con",
+   "cach_do": [
+    "phong_van"
+   ],
+   "co_mau": {
+    "tong": 600,
+    "nhom": {
+     "ngoại trú": 300,
+     "nội trú": 300
+    }
+   },
+   "cap_so": [],
+   "neo": [
+    {
+     "nguon": "toan_van",
+     "trich": "The sample consists of 600 patients (included 300 out-patients and 300 in-patients from 7 departments in Hanoi Heart Hospital)",
+     "ung_ho": [
+      "co_mau",
+      "quan_the"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "We conducted face-to-face interviews using a structured questionnaire",
+     "ung_ho": [
+      "cach_do"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "Among outpatients, the highest complete satisfaction was in",
+     "ung_ho": [
+      "khai_niem"
+     ]
+    }
+   ],
+   "ghi_chu": "Điểm hài lòng theo lĩnh vực, có số riêng ngoại trú (300) — nhưng ở bệnh viện chuyên khoa tim, người bệnh tim mạch ⇒ quần thể con (18/11: đúng khái niệm ở quần thể con)."
+  },
+  "PMID 32946537": {
+   "thuc_nghiem": true,
+   "doi_tuong_do": "nguoi_benh",
+   "khai_niem": "khai_niem_chinh",
+   "quan_the": "con",
+   "cach_do": [
+    "phong_van"
+   ],
+   "co_mau": {
+    "tong": 10143
+   },
+   "cap_so": [],
+   "neo": [
+    {
+     "nguon": "tom_tat",
+     "trich": "This study examines factors associated with inpatient satisfaction levels using nationwide, large-scale interview data from 10,143 randomized and voluntary patients of 69 large and public hospitals in Vietnam during 2017-2018",
+     "ung_ho": [
+      "khai_niem",
+      "quan_the",
+      "co_mau",
+      "cach_do"
+     ]
+    }
+   ],
+   "ghi_chu": "Đúng khái niệm hài lòng chung nhưng ở người bệnh NỘI TRÚ ⇒ quần thể con/khác quần thể ngoại trú. Toàn văn không được phép đọc."
+  },
+  "PMID 32992600": {
+   "thuc_nghiem": true,
+   "doi_tuong_do": "nguoi_benh",
+   "khai_niem": "khai_niem_chinh",
+   "quan_the": "cung",
+   "cach_do": [],
+   "co_mau": null,
+   "cap_so": [
+    {
+     "k": 8,
+     "n": 12119
+    },
+    {
+     "k": 27,
+     "n": 45930
+    }
+   ],
+   "neo": [
+    {
+     "nguon": "toan_van",
+     "trich": "Studies reporting on the level of and factors associated with outpatient satisfaction in Chinese tertiary hospitals were systematically searched",
+     "ung_ho": [
+      "khai_niem"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "A total of 36 articles reported 35 studies that met the inclusion criteria",
+     "ung_ho": [
+      "cap_so"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "Out of these eight were household surveys covering 12,119 residents, and another 27 directly interviewed 45,930 outpatients during their hospital visits from 185 hospitals",
+     "ung_ho": [
+      "cap_so",
+      "quan_the"
+     ]
+    }
+   ],
+   "ghi_chu": "Tổng quan hệ thống về mức hài lòng của người bệnh ngoại trú và yếu tố liên quan (bệnh viện tuyến ba Trung Quốc), có số liệu tổng hợp số nghiên cứu–số người ⇒ đúng khái niệm chính, cùng quần thể (khác nước)."
+  },
+  "PMID 33116425": {
+   "thuc_nghiem": true,
+   "doi_tuong_do": "nguoi_benh",
+   "khai_niem": "hep_hon",
+   "quan_the": "con",
+   "cach_do": [
+    "phong_van"
+   ],
+   "co_mau": {
+    "tong": 495
+   },
+   "cap_so": [],
+   "neo": [
+    {
+     "nguon": "toan_van",
+     "trich": "The Pain Treatment Satisfaction Scale (PTSS) was used to assess the level of satisfaction with pain management",
+     "ung_ho": [
+      "khai_niem"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "Face-to-face interviews were conducted on 495 older patients with chronic pain by using a structured questionnaire",
+     "ung_ho": [
+      "co_mau",
+      "cach_do",
+      "quan_the"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "Outpatients were less satisfied with information provided, the impact of current medication and pain management in general compared to inpatients",
+     "ung_ho": [
+      "quan_the"
+     ]
+    }
+   ],
+   "ghi_chu": "Chỉ đo hài lòng với QUẢN LÝ ĐAU (một mảng điều trị) ⇒ hẹp hơn G1; người cao tuổi đau mạn tại bệnh viện lão khoa, gộp nội–ngoại trú ⇒ quần thể con."
+  },
+  "PMID 33342367": {
+   "thuc_nghiem": true,
+   "doi_tuong_do": "nguoi_benh",
+   "khai_niem": "khac",
+   "quan_the": "con",
+   "cach_do": [
+    "phong_van"
+   ],
+   "co_mau": {
+    "tong": 450
+   },
+   "cap_so": [],
+   "neo": [
+    {
+     "nguon": "tom_tat",
+     "trich": "A cross-sectional study of 450 MMT outpatients was conducted at three clinics in Ho Chi Minh City",
+     "ung_ho": [
+      "co_mau",
+      "quan_the"
+     ]
+    },
+    {
+     "nguon": "tom_tat",
+     "trich": "Participants underwent face-to-face interviews using a structured questionnaire",
+     "ung_ho": [
+      "cach_do"
+     ]
+    },
+    {
+     "nguon": "tom_tat",
+     "trich": "This study aimed to identify adherence level among outpatients at district clinics in Vietnam",
+     "ung_ho": [
+      "khai_niem"
+     ]
+    }
+   ],
+   "ghi_chu": "Tuân thủ điều trị methadone — khác khái niệm hài lòng; quần thể con (người điều trị nghiện chất). Toàn văn không được phép đọc."
+  },
+  "PMID 34017606": {
+   "thuc_nghiem": true,
+   "doi_tuong_do": "nguoi_benh",
+   "khai_niem": "chinh",
+   "quan_the": "cung",
+   "cach_do": [
+    "phong_van"
+   ],
+   "co_mau": {
+    "tong": 4372,
+    "nhom": {
+     "bệnh viện huyện": 3128,
+     "trạm y tế xã": 1244
+    }
+   },
+   "cap_so": [],
+   "neo": [
+    {
+     "nguon": "toan_van",
+     "trich": "Data on 4372 outpatients were extracted from the Vietnam Health Facility Assessment survey 2015",
+     "ung_ho": [
+      "co_mau"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "Altogether, data from 3128 outpatients at selected DHs and 1244 outpatients at selected CHCs were used for the analysis",
+     "ung_ho": [
+      "co_mau",
+      "quan_the"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "The outcome variable was created by dichotomizing a five-level categorical variable",
+     "ung_ho": [
+      "khai_niem"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "They were trained to obtain informed consent and conduct interviews with patients in health facilities",
+     "ung_ho": [
+      "cach_do"
+     ]
+    }
+   ],
+   "ghi_chu": "Hài lòng chung với dịch vụ lần khám hỏi bằng MỘT câu năm mức rồi nhị phân hoá ⇒ đúng kết cục chính; người bệnh ngoại trú trạm y tế xã và bệnh viện huyện (khác bối cảnh vẫn cùng quần thể)."
+  },
+  "PMID 34163271": {
+   "thuc_nghiem": true,
+   "doi_tuong_do": "nguoi_benh",
+   "khai_niem": "khac",
+   "quan_the": "con",
+   "cach_do": [
+    "tu_bao_cao"
+   ],
+   "co_mau": {
+    "tong": 425,
+    "nhom": {
+     "phân tích nhân tố khám phá": 170,
+     "phân tích nhân tố khẳng định": 255
+    }
+   },
+   "cap_so": [],
+   "neo": [
+    {
+     "nguon": "toan_van",
+     "trich": "The aim of this study was to develop and assess a set of vaccination belief scales in relation to COVID-19 vaccines",
+     "ung_ho": [
+      "khai_niem"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "using a systematic random sampling of 425 adult outpatients at two hospitals in Ho Chi Minh City, Vietnam",
+     "ung_ho": [
+      "co_mau"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "which were diagnosed by physicians at outpatient departments of two hospitals in Ho Chi Minh City",
+     "ung_ho": [
+      "quan_the"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "A self-administered, structured questionnaire was used",
+     "ung_ho": [
+      "cach_do"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "Exploratory factor analysis was performed on the first sample (n = 170)",
+     "ung_ho": [
+      "co_mau"
+     ]
+    }
+   ],
+   "ghi_chu": "Xây dựng thang niềm tin về vắc xin COVID-19 ⇒ khác khái niệm; người bệnh ngoại trú có bệnh mạn (ĐTĐ, tim mạch, ung thư) ⇒ quần thể con."
+  },
+  "PMID 34445940": {
+   "thuc_nghiem": true,
+   "doi_tuong_do": "nguoi_benh",
+   "khai_niem": "phu",
+   "quan_the": "rong_co_so_rieng",
+   "cach_do": [],
+   "co_mau": {
+    "tong": 108
+   },
+   "cap_so": [],
+   "neo": [
+    {
+     "nguon": "tom_tat",
+     "trich": "study on 108 patients in three hospitals in Hanoi, Vietnam was conducted",
+     "ung_ho": [
+      "co_mau"
+     ]
+    },
+    {
+     "nguon": "tom_tat",
+     "trich": "A PS instrument covering four domains: 1) Transparency of information and procedure; 2) Facilities and equipment; 3) Attitude and capacities of health professionals, and 4) Outcomes of service was used",
+     "ung_ho": [
+      "khai_niem"
+     ]
+    },
+    {
+     "nguon": "tom_tat",
+     "trich": "Patients who were outpatients, living in other provinces, using on-demand services, and unable to pay service fees had lower levels of satisfaction compared to others",
+     "ung_ho": [
+      "quan_the"
+     ]
+    }
+   ],
+   "ghi_chu": "Điểm hài lòng theo bốn lĩnh vực trùng bộ công cụ Bộ Y tế (minh bạch thông tin, cơ sở vật chất, thái độ–năng lực, kết quả) ⇒ kết cục phụ theo lĩnh vực; mẫu gộp nội trú + ngoại trú nhưng có so sánh riêng nhóm ngoại trú ⇒ rộng có số riêng. Toàn văn không được phép đọc."
+  },
+  "PMID 35880766": {
+   "thuc_nghiem": true,
+   "doi_tuong_do": "nguoi_benh",
+   "khai_niem": "khac",
+   "quan_the": "con",
+   "cach_do": [
+    "phong_van"
+   ],
+   "co_mau": {
+    "tong": 27
+   },
+   "cap_so": [],
+   "neo": [
+    {
+     "nguon": "toan_van",
+     "trich": "To examine patient experiences in the Veterans Health Administration (VA) with outpatient appointment attendance",
+     "ung_ho": [
+      "khai_niem"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "We conducted semistructured interviews with 27 VA patients with primary care or mental health clinic visits",
+     "ung_ho": [
+      "co_mau",
+      "cach_do",
+      "quan_the"
+     ]
+    }
+   ],
+   "ghi_chu": "[phân xử 16/12/2026 khi đối chiếu bảng sống] Theo phân xử CAPA-20261214-02 (đọc toàn văn, ghi lại 15/12/2026): nghiên cứu định tính về cảm giác thuộc về và việc giữ lịch hẹn/tham gia chăm sóc — không đo hài lòng hay chất lượng chăm sóc theo góc nhìn người bệnh ⇒ khác khái niệm; cựu binh hệ thống VA ⇒ quần thể con."
+  },
+  "PMID 36292392": {
+   "thuc_nghiem": true,
+   "doi_tuong_do": "nguoi_benh",
+   "khai_niem": "hep_hon",
+   "quan_the": "cung",
+   "cach_do": [
+    "phong_van"
+   ],
+   "co_mau": {
+    "tong": 210
+   },
+   "cap_so": [],
+   "neo": [
+    {
+     "nguon": "toan_van",
+     "trich": "The study aims to evaluate outpatient satisfaction (OS) with health insurance drug dispensing at the central hospital in Vietnam",
+     "ung_ho": [
+      "khai_niem"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "A cross-sectional survey was conducted on adult outpatients via an adjusted SERVQUAL questionnaire",
+     "ung_ho": [
+      "quan_the"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "A total of 210 participants participated",
+     "ung_ho": [
+      "co_mau"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "were invited to a face-to-face interview when they came out of the pharmacy dispensing counters",
+     "ung_ho": [
+      "cach_do"
+     ]
+    }
+   ],
+   "ghi_chu": "Chỉ đo hài lòng với KHÂU cấp phát thuốc bảo hiểm tại nhà thuốc bệnh viện (thang SERVQUAL điều chỉnh) ⇒ hẹp hơn G1 (21/11 (2)); người bệnh ngoại trú người lớn ⇒ cùng quần thể."
+  },
+  "PMID 36439278": {
+   "thuc_nghiem": true,
+   "doi_tuong_do": "nguoi_benh",
+   "khai_niem": "phu",
+   "quan_the": "cung",
+   "cach_do": [
+    "phong_van"
+   ],
+   "co_mau": {
+    "tong": 301
+   },
+   "cap_so": [],
+   "neo": [
+    {
+     "nguon": "toan_van",
+     "trich": "The sample size for this study was 301 outpatients who came to get preventive and curative day-time care at the clinic",
+     "ung_ho": [
+      "co_mau",
+      "quan_the"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "Convenient sampling was applied in this study with about 10 patients being chosen for interview each day",
+     "ung_ho": [
+      "cach_do"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "The overall outpatient satisfaction was 53.5%",
+     "ung_ho": [
+      "khai_niem"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "In Vietnam, the Ministry of Health issued the hospital quality criteria for measuring patient satisfaction",
+     "ung_ho": [
+      "khai_niem"
+     ]
+    }
+   ],
+   "ghi_chu": "Tỷ lệ hài lòng chung và năm nhân tố lĩnh vực theo tiêu chí Bộ Y tế ở người bệnh ngoại trú một phòng khám đa khoa ⇒ kết cục phụ, cùng quần thể."
   },
   "PMID 36613075": {
    "thuc_nghiem": true,
@@ -114,6 +1194,230 @@
    ],
    "ghi_chu": "Đo hài lòng của người bệnh NGOẠI TRÚ theo lĩnh vực (cơ sở vật chất, chuyên môn, thái độ) — đúng kết cục phụ điểm hài lòng theo lĩnh vực; trạm y tế xã chỉ là khác bối cảnh ⇒ cùng quần thể (thang 18/11). Tổng 300 người (100 mỗi trạm) (CAPA-20261214-01)."
   },
+  "PMID 38903303": {
+   "thuc_nghiem": true,
+   "doi_tuong_do": "nguoi_benh",
+   "khai_niem": "khac",
+   "quan_the": "rong_khong_so_rieng",
+   "cach_do": [
+    "phong_van"
+   ],
+   "co_mau": {
+    "tong": 697
+   },
+   "cap_so": [],
+   "neo": [
+    {
+     "nguon": "toan_van",
+     "trich": "We deployed a telepharmacy application for consulting on drug use and surveyed the satisfaction of patients/family members with the telepharmacy model",
+     "ung_ho": [
+      "khai_niem"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "we collected 697 subjects who met the sampling criteria",
+     "ung_ho": [
+      "co_mau"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "the direct subjects interviewed for the survey were patients or accompanying family members",
+     "ung_ho": [
+      "cach_do",
+      "doi_tuong_do"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "Patient ages ranged from two months to 88 years",
+     "ung_ho": [
+      "quan_the"
+     ]
+    }
+   ],
+   "ghi_chu": "Nhu cầu và hài lòng với tư vấn dược từ xa tại nhà thuốc ngoại trú ⇒ khác khái niệm (ví dụ 18/11); người nhận thuốc mọi lứa tuổi kể cả trẻ em, không số riêng người lớn."
+  },
+  "PMID 39944421": {
+   "thuc_nghiem": true,
+   "doi_tuong_do": "nguoi_benh",
+   "khai_niem": "khai_niem_chinh",
+   "quan_the": "cung",
+   "cach_do": [
+    "phong_van"
+   ],
+   "co_mau": {
+    "tong": 1298
+   },
+   "cap_so": [],
+   "neo": [
+    {
+     "nguon": "toan_van",
+     "trich": "This study investigates satisfaction levels and their determinants among 1298 outpatients at a tertiary care hospital",
+     "ung_ho": [
+      "co_mau",
+      "quan_the"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "A five-point Likert scale measured satisfaction",
+     "ung_ho": [
+      "khai_niem"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "The questionnaire was administered by the investigators of the study themselves",
+     "ung_ho": [
+      "cach_do"
+     ]
+    }
+   ],
+   "ghi_chu": "Mức hài lòng của người bệnh ngoại trú với dịch vụ khoa khám bệnh (Likert 5 mức, nhiều khía cạnh) ⇒ đúng khái niệm chính, cùng quần thể (khác nước)."
+  },
+  "PMID 40295132": {
+   "thuc_nghiem": true,
+   "doi_tuong_do": "nguoi_benh",
+   "khai_niem": "khai_niem_chinh",
+   "quan_the": "cung",
+   "cach_do": [
+    "phong_van"
+   ],
+   "co_mau": {
+    "tong": 290
+   },
+   "cap_so": [],
+   "neo": [
+    {
+     "nguon": "toan_van",
+     "trich": "We included adult outpatients over 18 years old and adult caregivers accompanying their children while waiting in the various outpatient departments",
+     "ung_ho": [
+      "quan_the"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "PS was measured using an 11-item Likert scale questionnaire",
+     "ung_ho": [
+      "khai_niem"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "Out of the 290 respondents included for analysis, the overall PS level was 63.8%",
+     "ung_ho": [
+      "co_mau",
+      "khai_niem"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "the respondents were interviewed within the health facilities compounds",
+     "ung_ho": [
+      "cach_do"
+     ]
+    }
+   ],
+   "ghi_chu": "Hài lòng chung với dịch vụ ngoại trú đo bằng thang 11 câu, phân loại theo trung vị (không phải câu hỏi chung một câu) ⇒ đúng khái niệm chính; người bệnh ngoại trú tuyến cơ sở (có người chăm sóc trả lời thay trẻ) ⇒ cùng quần thể, khác nước."
+  },
+  "PMID 40432693": {
+   "thuc_nghiem": true,
+   "doi_tuong_do": "nguoi_benh",
+   "khai_niem": "hep_hon",
+   "quan_the": "cung",
+   "cach_do": [],
+   "co_mau": {
+    "tong": 457
+   },
+   "cap_so": [],
+   "neo": [
+    {
+     "nguon": "tom_tat",
+     "trich": "This study aims to build a questionnaire with various items to comprehensively evaluate patient satisfaction with pharmacy services at the 108 Military Central Hospital",
+     "ung_ho": [
+      "khai_niem"
+     ]
+    },
+    {
+     "nguon": "tom_tat",
+     "trich": "A total of 457 patients were included for synthesis",
+     "ung_ho": [
+      "co_mau"
+     ]
+    }
+   ],
+   "ghi_chu": "Chỉ đo hài lòng với DỊCH VỤ NHÀ THUỐC (một khâu) ⇒ hẹp hơn G1 (21/11 (2)). Tóm tắt không nói rõ ngoại trú; xếp cùng quần thể theo bối cảnh bệnh viện đa khoa — không neo được quần thể. Toàn văn không được phép đọc."
+  },
+  "PMID 40453044": {
+   "thuc_nghiem": true,
+   "doi_tuong_do": "nguoi_benh",
+   "khai_niem": "khac",
+   "quan_the": "cung",
+   "cach_do": [],
+   "co_mau": {
+    "tong": 51
+   },
+   "cap_so": [],
+   "neo": [
+    {
+     "nguon": "toan_van",
+     "trich": "The study was conducted to assess the effectiveness of telepharmacy (www.telepharmacy.vn) in pharmaceutical consulting services for outpatients at Le Van Viet Hospital in Ho Chi Minh City",
+     "ung_ho": [
+      "khai_niem",
+      "quan_the"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "There were 51 patients participating",
+     "ung_ho": [
+      "co_mau"
+     ]
+    }
+   ],
+   "ghi_chu": "Đánh giá hệ thống tư vấn dược từ xa (mô hình MAST) — đúng ví dụ «tư vấn dược từ xa trong đề tài hài lòng khám bệnh» mà thang 18/11 xếp không liên quan ⇒ khác khái niệm."
+  },
+  "PMID 40623792": {
+   "thuc_nghiem": true,
+   "doi_tuong_do": "nguoi_benh",
+   "khai_niem": "gan",
+   "quan_the": "con",
+   "cach_do": [
+    "phong_van"
+   ],
+   "co_mau": {
+    "tong": 1933
+   },
+   "cap_so": [],
+   "neo": [
+    {
+     "nguon": "toan_van",
+     "trich": "In a cross-sectional study of 1933 patients with advanced cancer recruited at 10 major public hospitals in seven LMICs in Asia",
+     "ung_ho": [
+      "co_mau",
+      "quan_the"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "patients rated their experience with physician communication, care coordination and overall",
+     "ung_ho": [
+      "khai_niem"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "Local trained interviewers recruited and surveyed a convenience sample of approximately 200 patients with advanced cancer from the inpatient and outpatient medical oncology departments",
+     "ung_ho": [
+      "cach_do",
+      "quan_the"
+     ]
+    }
+   ],
+   "ghi_chu": "Đo TRẢI NGHIỆM chăm sóc (giao tiếp bác sĩ, phối hợp chăm sóc), không phải hài lòng ⇒ khái niệm gần; người bệnh ung thư giai đoạn muộn, gộp nội–ngoại trú ⇒ quần thể con."
+  },
   "PMID 40726017": {
    "thuc_nghiem": true,
    "doi_tuong_do": "nguoi_benh",
@@ -140,6 +1444,92 @@
    ],
    "ghi_chu": "Đo LỰA CHỌN nơi khám (VHLSS 2006–2020), không đo hài lòng hay thời gian chờ ⇒ khác khái niệm chính (CAPA-20261214-01)."
   },
+  "PMID 40771771": {
+   "thuc_nghiem": true,
+   "doi_tuong_do": "nguoi_benh",
+   "khai_niem": "khac",
+   "quan_the": "con",
+   "cach_do": [
+    "phong_van",
+    "trich_ho_so"
+   ],
+   "co_mau": {
+    "tong": 460
+   },
+   "cap_so": [],
+   "neo": [
+    {
+     "nguon": "toan_van",
+     "trich": "A cross-sectional, descriptive study was conducted among 460 outpatients with T2D using structured interviews and medical records",
+     "ung_ho": [
+      "co_mau",
+      "cach_do",
+      "quan_the"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "This study is aimed at identifying the counseling topics most preferred by T2D patients",
+     "ung_ho": [
+      "khai_niem"
+     ]
+    }
+   ],
+   "ghi_chu": "Đo nhu cầu/ưu tiên chủ đề tư vấn ở người ĐTĐ típ 2 ngoại trú — khác khái niệm hài lòng; nhóm bệnh riêng ⇒ quần thể con."
+  },
+  "PMID 40995744": {
+   "thuc_nghiem": true,
+   "doi_tuong_do": "nguoi_benh",
+   "khai_niem": "phu",
+   "quan_the": "cung",
+   "cach_do": [],
+   "co_mau": null,
+   "cap_so": [
+    {
+     "k": 16,
+     "n": 6580
+    }
+   ],
+   "neo": [
+    {
+     "nguon": "tom_tat",
+     "trich": "Publication types: Journal Article; Meta-Analysis; Systematic Review",
+     "ung_ho": [
+      "thuc_nghiem"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "Finally, 16 studies were included",
+     "ung_ho": [
+      "cap_so"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "after reviewing studies including 6580 participants, the pooled prevalence of patient satisfaction was 61.95%",
+     "ung_ho": [
+      "cap_so",
+      "khai_niem"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "Studies that reported outpatient satisfaction with specific segments of services like nursing, laboratory, and pharmacy services were also excluded",
+     "ung_ho": [
+      "khai_niem"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "Nearly 60% of patients were satisfied with the health services provided at the outpatient department (OPD) of public hospitals",
+     "ung_ho": [
+      "quan_the"
+     ]
+    }
+   ],
+   "ghi_chu": "Phân tích gộp TỶ LỆ hài lòng chung với dịch vụ khoa khám bệnh ngoại trú (loại nghiên cứu chỉ đo một khâu) ⇒ đúng kết cục phụ tỷ lệ hài lòng; người bệnh ngoại trú bệnh viện công (khác nước)."
+  },
   "PMID 41162961": {
    "thuc_nghiem": true,
    "doi_tuong_do": "nguoi_benh",
@@ -158,6 +1548,454 @@
     }
    ],
    "ghi_chu": "Hài lòng với DỊCH VỤ DƯỢC LÂM SÀNG của dược sĩ trong nghiên cứu triển khai can thiệp — đúng ví dụ «tư vấn dược… trong đề tài hài lòng khám bệnh» mà thang 18/11 xếp «không» (CAPA-20261214-01)."
+  },
+  "PMID 42582692": {
+   "thuc_nghiem": true,
+   "doi_tuong_do": "nguoi_benh",
+   "khai_niem": "gan",
+   "quan_the": "cung",
+   "cach_do": [],
+   "co_mau": {
+    "tong": 190
+   },
+   "cap_so": [],
+   "neo": [
+    {
+     "nguon": "toan_van",
+     "trich": "surveyed outpatient clients between November 1, 2022 and June 30, 2023 using the SERVPERF tool for quality assessment",
+     "ung_ho": [
+      "khai_niem",
+      "quan_the"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "A total of 190 outpatients participated",
+     "ung_ho": [
+      "co_mau"
+     ]
+    }
+   ],
+   "ghi_chu": "Chất lượng dịch vụ cảm nhận đo bằng SERVPERF, không phải mức hài lòng ⇒ khái niệm gần (18/11); người bệnh ngoại trú bệnh viện huyện ⇒ cùng quần thể."
+  },
+  "PMID 42625778": {
+   "thuc_nghiem": true,
+   "doi_tuong_do": "nguoi_benh",
+   "khai_niem": "phu",
+   "quan_the": "cung",
+   "cach_do": [
+    "tu_bao_cao"
+   ],
+   "co_mau": {
+    "tong": 2500
+   },
+   "cap_so": [],
+   "neo": [
+    {
+     "nguon": "toan_van",
+     "trich": "A multi-center cross-sectional survey was conducted between October 2024 and September 2025 among 2,500 outpatients at five healthcare facilities",
+     "ung_ho": [
+      "co_mau",
+      "quan_the"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "The nationally standardized questionnaire comprised 31 items across five dimensions",
+     "ung_ho": [
+      "khai_niem"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "The primary outcome (Patient Satisfaction) is operationalized as a composite score",
+     "ung_ho": [
+      "khai_niem"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "Data collection was predominantly self-administered (92.7%)",
+     "ung_ho": [
+      "cach_do"
+     ]
+    }
+   ],
+   "ghi_chu": "Bộ câu hỏi chuẩn quốc gia của Bộ Y tế, điểm hài lòng theo năm lĩnh vực A–E ở người bệnh ngoại trú ⇒ đúng kết cục phụ theo lĩnh vực, cùng quần thể."
+  },
+  "PMID 7612579": {
+   "thuc_nghiem": true,
+   "doi_tuong_do": "nguoi_benh",
+   "khai_niem": "khac",
+   "quan_the": "con",
+   "cach_do": [],
+   "co_mau": {
+    "tong": 69
+   },
+   "cap_so": [],
+   "neo": [
+    {
+     "nguon": "tom_tat",
+     "trich": "The aim of this prospective study was to evaluate the long-term follow-up result of Swenson's operation in the treatment of Hirschsprung's disease in Vietnamese children",
+     "ung_ho": [
+      "khai_niem",
+      "quan_the"
+     ]
+    },
+    {
+     "nguon": "tom_tat",
+     "trich": "69 patients including 61 boys and eight girls underwent Swenson's operation",
+     "ung_ho": [
+      "co_mau"
+     ]
+    }
+   ],
+   "ghi_chu": "Kết quả phẫu thuật Swenson điều trị bệnh Hirschsprung ở trẻ em — khác khái niệm hài lòng, quần thể nhi ngoại khoa."
+  },
+  "doi:10.38148/jhds.0706skpt23-064": {
+   "thuc_nghiem": true,
+   "doi_tuong_do": "nguoi_benh",
+   "khai_niem": "phu",
+   "quan_the": "cung",
+   "cach_do": [
+    "phong_van",
+    "tu_bao_cao"
+   ],
+   "co_mau": {
+    "tong": 147
+   },
+   "cap_so": [],
+   "neo": [
+    {
+     "nguon": "toan_van",
+     "trich": "thu thập trên 147 người bệnh khám ngoại trú bằng phương pháp phỏng vấn định lượng, sử dụng bảng kiểm của Bộ Y tế theo Quyết định 3869/QĐ-BYT",
+     "ung_ho": [
+      "co_mau",
+      "cach_do",
+      "khai_niem",
+      "quan_the"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "phát phiếu phỏng vấn cho đối tượng nghiên cứu trả lời",
+     "ung_ho": [
+      "cach_do"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "điểm trung bình sự hài lòng chung đạt 4,09 ± 0,71 điểm",
+     "ung_ho": [
+      "khai_niem"
+     ]
+    }
+   ],
+   "ghi_chu": "Điểm hài lòng chung và theo năm lĩnh vực của bảng kiểm Bộ Y tế ở người bệnh khám ngoại trú ⇒ kết cục phụ; cùng quần thể. Phiếu do điều tra viên phát cho người bệnh tự trả lời có hỗ trợ — bài gọi là phỏng vấn."
+  },
+  "doi:10.51298/vmj.v540i1.10302": {
+   "thuc_nghiem": true,
+   "doi_tuong_do": "nguoi_benh",
+   "khai_niem": "phu",
+   "quan_the": "cung",
+   "cach_do": [
+    "phong_van"
+   ],
+   "co_mau": {
+    "tong": 309
+   },
+   "cap_so": [],
+   "neo": [
+    {
+     "nguon": "toan_van",
+     "trich": "Cỡ mẫu được tính theo công thức ước lượng 1 tỷ lệ với kết quả n = 309",
+     "ung_ho": [
+      "co_mau"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "Phương pháp thu thập thông tin: Quan sát, phỏng vấn người bệnh theo mẫu phiếu khảo sát",
+     "ung_ho": [
+      "cach_do"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "Phiếu khảo sát được xây dựng và tham khảo từ mẫu phiếu của Bộ Y tế theo Quyết định 3869/QĐ-BYT",
+     "ung_ho": [
+      "khai_niem"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "Tỷ lệ hài lòng chung của người bệnh khám yêu cầu là 90,2%",
+     "ung_ho": [
+      "khai_niem"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "Phân tích một số yếu tố liên quan đến sự hài lòng của người bệnh khám bệnh Yêu cầu tại Khoa Khám bệnh",
+     "ung_ho": [
+      "quan_the"
+     ]
+    }
+   ],
+   "ghi_chu": "Tỷ lệ hài lòng chung (điểm ≥ 4, nhị phân) và theo khía cạnh của bộ phiếu Bộ Y tế ở người bệnh khám dịch vụ yêu cầu tại Khoa Khám bệnh bệnh viện đa khoa tỉnh ⇒ kết cục phụ; khám yêu cầu chỉ là bối cảnh khác ⇒ cùng quần thể."
+  },
+  "doi:10.51298/vmj.v549i2.13771": {
+   "thuc_nghiem": true,
+   "doi_tuong_do": "nguoi_benh",
+   "khai_niem": "phu",
+   "quan_the": "cung",
+   "cach_do": [
+    "tu_bao_cao"
+   ],
+   "co_mau": {
+    "tong": 303
+   },
+   "cap_so": [],
+   "neo": [
+    {
+     "nguon": "toan_van",
+     "trich": "sử dụng phương pháp khảo sát trực tuyến qua nền tảng Google Form",
+     "ung_ho": [
+      "cach_do"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "Trong nghiên cứu này chúng tôi thu thập được 303 người bệnh",
+     "ung_ho": [
+      "co_mau"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "dựa trên phiếu khảo sát sự hài lòng của người bệnh đến khám ngoại trú của Bộ Y tế",
+     "ung_ho": [
+      "khai_niem",
+      "quan_the"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "Phiếu khảo sát sử dụng thang điểm Likert từ 1 (rất không hài lòng) đến 5 (rất hài lòng) cho mỗi tiêu chí",
+     "ung_ho": [
+      "khai_niem"
+     ]
+    }
+   ],
+   "ghi_chu": "Điểm hài lòng theo tiêu chí của phiếu ngoại trú Bộ Y tế, người bệnh tự điền trực tuyến sau khám ⇒ kết cục phụ theo lĩnh vực; người bệnh ngoại trú ≥ 18 tuổi ⇒ cùng quần thể."
+  },
+  "doi:10.51403/0868-2836/2021/78": {
+   "thuc_nghiem": true,
+   "doi_tuong_do": "nguoi_benh",
+   "khai_niem": "phu",
+   "quan_the": "con",
+   "cach_do": [
+    "phong_van"
+   ],
+   "co_mau": {
+    "tong": 165
+   },
+   "cap_so": [],
+   "neo": [
+    {
+     "nguon": "toan_van",
+     "trich": "Qua điều tra trực tiếp 165 người bệnh về sự hài lòng của người bệnh nội trú tại Khoa Y học cổ truyền, Bệnh viện Quân Y 175",
+     "ung_ho": [
+      "co_mau",
+      "quan_the",
+      "cach_do"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "Thực tế đã triển khai được 165 phiếu điều tra",
+     "ung_ho": [
+      "co_mau"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "Điểm trung bình theo 5 tiêu chí của Bộ Y tế là 4,79 điểm",
+     "ung_ho": [
+      "khai_niem"
+     ]
+    }
+   ],
+   "ghi_chu": "Điểm hài lòng theo năm tiêu chí Bộ Y tế nhưng ở người bệnh NỘI TRÚ khoa Y học cổ truyền (phiếu Mẫu số 1 nội trú) ⇒ quần thể con/khác quần thể ngoại trú của đề tài."
+  },
+  "doi:10.52163/yhc.v64i1.573": {
+   "thuc_nghiem": true,
+   "doi_tuong_do": "nguoi_benh",
+   "khai_niem": "phu",
+   "quan_the": "cung",
+   "cach_do": [],
+   "co_mau": {
+    "tong": 433
+   },
+   "cap_so": [],
+   "neo": [
+    {
+     "nguon": "toan_van",
+     "trich": "Chúng tôi đã tiến hành khảo sát được 433 đối tượng nghiên cứu",
+     "ung_ho": [
+      "co_mau"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "Nghiên cứu mô tả cắt ngang trên 433 người bệnh đi khám bệnh từ tháng 04/2022 đến tháng 07/2022",
+     "ung_ho": [
+      "quan_the"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "dựa trên mẫu phiếu của Bộ Y tế",
+     "ung_ho": [
+      "khai_niem"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "Điểm trung bình hài lòng chung của người bệnh (NB) là 3,54 ± 0,54",
+     "ung_ho": [
+      "khai_niem"
+     ]
+    }
+   ],
+   "ghi_chu": "Điểm hài lòng theo từng nội dung và điểm chung (trung bình cộng các mục, Likert 5) từ phiếu Bộ Y tế rút gọn ⇒ kết cục phụ theo lĩnh vực; người bệnh khám tại Khoa Khám bệnh đa khoa ⇒ cùng quần thể. Bài không nói rõ phỏng vấn hay tự điền."
+  },
+  "doi:10.52163/yhc.v64i6.841": {
+   "thuc_nghiem": true,
+   "doi_tuong_do": "nguoi_benh",
+   "khai_niem": "gan",
+   "quan_the": "cung",
+   "cach_do": [
+    "phong_van"
+   ],
+   "co_mau": {
+    "tong": 231
+   },
+   "cap_so": [],
+   "neo": [
+    {
+     "nguon": "toan_van",
+     "trich": "Phỏng vấn trực tiếp người bệnh bằng bộ phiếu điều tra theo mẫu thiết kế sẵn sử dụng thang đo SERVQUAL",
+     "ung_ho": [
+      "cach_do",
+      "khai_niem"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "Thang đo SERVQUAL đo lường chất lượng dịch vụ dựa trên sự cảm nhận bởi chính các khách hàng sử dụng dịch vụ",
+     "ung_ho": [
+      "khai_niem"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "Trên thực tế có 231 người bệnh tham gia vào nghiên cứu",
+     "ung_ho": [
+      "co_mau"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "Evaluating the satisfaction of outpatient patients at the Medical Examination Department",
+     "ung_ho": [
+      "quan_the"
+     ]
+    }
+   ],
+   "ghi_chu": "Công cụ là thang SERVQUAL năm khía cạnh chất lượng dịch vụ cảm nhận (hữu hình, tin cậy, đáp ứng, đảm bảo, cảm thông) ⇒ khái niệm gần theo 18/11, dù bài gọi là tỷ lệ hài lòng; người bệnh ngoại trú Khoa Khám bệnh ⇒ cùng quần thể."
+  },
+  "doi:10.52163/yhc.v66i1.1940": {
+   "thuc_nghiem": true,
+   "doi_tuong_do": "nguoi_benh",
+   "khai_niem": "khai_niem_chinh",
+   "quan_the": "con",
+   "cach_do": [
+    "phong_van"
+   ],
+   "co_mau": {
+    "tong": 340
+   },
+   "cap_so": [],
+   "neo": [
+    {
+     "nguon": "toan_van",
+     "trich": "Nghiên cứu tiến hành trên n=340 đối tượng theo cỡ mẫu đã tính toán",
+     "ung_ho": [
+      "co_mau"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "Sử dụng bộ câu hỏi đã soạn sẵn tiến hành phỏng vấn người bệnh đáp ứng tiêu chí tham gia nghiên cứu",
+     "ung_ho": [
+      "cach_do"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "đối tượng nghiên cứu của chúng tôi là nhóm đối tượng ngoại trú",
+     "ung_ho": [
+      "quan_the"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "hài lòng khi sử dụng dịch vụ đông y tại khoa Y học cổ truyền là 85,59%",
+     "ung_ho": [
+      "khai_niem"
+     ]
+    }
+   ],
+   "ghi_chu": "Hài lòng của người bệnh ngoại trú nhưng chỉ với dịch vụ đông y tại khoa Y học cổ truyền (chuyên khoa riêng) ⇒ đúng khái niệm ở quần thể con."
+  },
+  "doi:10.52163/yhc.v67i2.4385": {
+   "thuc_nghiem": true,
+   "doi_tuong_do": "nguoi_benh",
+   "khai_niem": "gan",
+   "quan_the": "cung",
+   "cach_do": [
+    "trich_ho_so"
+   ],
+   "co_mau": {
+    "tong": 303
+   },
+   "cap_so": [],
+   "neo": [
+    {
+     "nguon": "toan_van",
+     "trich": "Đo lường thời gian chờ khám, chờ lấy mẫu xét nghiệm, chờ có kết quả xét nghiệm và tổng thời gian khám của người bệnh ngoại trú",
+     "ung_ho": [
+      "khai_niem"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "Nghiên cứu mô tả cắt ngang trên 303 bệnh nhân ngoại trú tại Khoa Khám bệnh, Bệnh viện Quân y 103 từ tháng 4-9 năm 2024",
+     "ung_ho": [
+      "co_mau",
+      "quan_the"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "dữ liệu được trích xuất trực tiếp từ HIS thông qua biểu mẫu truy xuất chuẩn hóa",
+     "ung_ho": [
+      "cach_do"
+     ]
+    }
+   ],
+   "ghi_chu": "Chỉ đo THỜI GIAN CHỜ khám và xét nghiệm trích từ HIS, không đo hài lòng ⇒ khái niệm gần; người bệnh ngoại trú Khoa Khám bệnh bệnh viện quân y ⇒ cùng quần thể."
   },
   "doi:10.52163/yhc.v67i7.5934": {
    "thuc_nghiem": true,
@@ -231,6 +2069,44 @@
     }
    ],
    "ghi_chu": "Hài lòng đo với DỊCH VỤ ĐĂNG KÝ khám (Bảng 4, nhị phân) — một khâu của lượt khám, hẹp hơn G1 ⇒ hep_hon theo nguyên tắc 21/11 (2) (CAPA-20261214-01)."
+  },
+  "doi:10.54436/jns.2024.03.766": {
+   "thuc_nghiem": true,
+   "doi_tuong_do": "nguoi_benh",
+   "khai_niem": "gan",
+   "quan_the": "cung",
+   "cach_do": [
+    "trich_ho_so"
+   ],
+   "co_mau": {
+    "tong": 800
+   },
+   "cap_so": [],
+   "neo": [
+    {
+     "nguon": "toan_van",
+     "trich": "Mô tả thực trạng thời gian chờ khám tại khoa khám bệnh đa khoa",
+     "ung_ho": [
+      "khai_niem"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "Nghiên cứu mô tả cắt ngang trên 800 người bệnh đi khám bệnh từ tháng 04/2022 đến tháng 12/2022",
+     "ung_ho": [
+      "co_mau",
+      "quan_the"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "số liệu được thu thập từ phần mềm quản lý khám bệnh",
+     "ung_ho": [
+      "cach_do"
+     ]
+    }
+   ],
+   "ghi_chu": "Chỉ đo THỜI GIAN CHỜ khám từ phần mềm quản lý khám bệnh ⇒ khái niệm gần; người bệnh khám tại Khoa Khám bệnh đa khoa ⇒ cùng quần thể."
   },
   "doi:10.55401/y8fmp830": {
    "thuc_nghiem": true,
