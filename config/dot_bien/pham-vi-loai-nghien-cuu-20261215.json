@@ -59,10 +59,10 @@
   },
   {
    "ma": "PHAM-VI-PV-08",
-   "chot": "[phạm vi loại nghiên cứu] dòng chú thích trong workflow bị đếm là kịch bản",
+   "chot": "[phạm vi loại nghiên cứu] tìm giữa dòng ⇒ kịch bản bị chú thích bỏ vẫn được đếm",
    "tep": "tools/pham_vi_nghien_cuu.py",
-   "cu": "        if s.startswith(\"#\"):",
-   "moi": "        if False:",
+   "cu": "        m = re.match(r\"-\\s*\\{\\s*kb:\\s*([A-Za-z0-9_]+)\\s*,\", s)",
+   "moi": "        m = re.search(r\"-\\s*\\{\\s*kb:\\s*([A-Za-z0-9_]+)\\s*,\", s)",
    "test": "tests/test_pham_vi_loai_nghien_cuu_20261215.py"
   },
   {

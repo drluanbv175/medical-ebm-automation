@@ -64,12 +64,14 @@ def _doc_json(p: Path) -> Any:
 
 
 def kich_ban_workflow(text: str) -> Set[str]:
-    """Các mã kịch bản thật sự nằm trong ma trận CI — chỉ đọc dòng `- { kb: <mã>, … }`, bỏ dòng chú thích."""
+    """Các mã kịch bản thật sự nằm trong ma trận CI — chỉ đọc dòng `- { kb: <mã>, … }`.
+
+    `re.match` neo ở ĐẦU dòng (sau khi bỏ khoảng trắng) nên dòng chú thích `# - { kb: … }`
+    không bao giờ khớp; đổi sang tìm giữa dòng là đếm cả kịch bản đã bị chú thích bỏ.
+    """
     ra: Set[str] = set()
     for dong in text.splitlines():
         s = dong.strip()
-        if s.startswith("#"):
-            continue
         m = re.match(r"-\s*\{\s*kb:\s*([A-Za-z0-9_]+)\s*,", s)
         if m:
             ra.add(m.group(1))
