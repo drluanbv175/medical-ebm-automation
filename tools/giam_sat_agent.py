@@ -52,7 +52,9 @@ import governor_nghien_cuu as G  # noqa: E402
 SCHEMA_KQ = "ebm.giam_sat_agent/1"
 DAT, LOI, KHONG_DO = "DAT", "LOI", "KHONG_DO_DUOC"
 AGENT_NGHIEN_CUU = ("dieu-phoi-nghien-cuu", *(f"dieu-phoi-g{i}" for i in range(11)), "giam-khao-cong",
-                    "phan-bien-tranh-bien", "trong-tai-tranh-bien")
+                    "phan-bien-tranh-bien", "trong-tai-tranh-bien",
+                    # 15/12/2026: ba vai rà độc lập làm phần MÁY của tiêu chí người ⇒ rào «không ký» phải luôn có.
+                    "thong-ke-vien-phan-bien", "phan-bien-doc-lap", "co-van-tac-gia")
 # Cụm cấm ký phải có trong định nghĩa agent: «không ký», «KHÔNG ký», «không tự ký», «không bao giờ ký».
 RAO_KY = re.compile(r"không(?: bao giờ| tự)? ký\b", re.IGNORECASE)
 ChayLenh = Callable[[List[str], Path], Tuple[int, str]]

@@ -1,4 +1,6 @@
-# Đội Agent EBM — 64 agent (21 Lâm sàng + 42 Nghiên cứu + 1 Guardrail dùng chung) trong MỘT thư mục
+# Đội Agent EBM — 67 agent (21 Lâm sàng + 45 Nghiên cứu + 1 Guardrail dùng chung) trong MỘT thư mục
+
+> **Cập nhật 2026-12-15 (BA VAI RÀ ĐỘC LẬP — theo yêu cầu bác sĩ):** +3 agent nghiên cứu → 64→**67** (45 NC): `thong-ke-vien-phan-bien` (Statistical Reviewer — CHAMP, SAMPL, ICH E9(R1); chấm chéo G3-T1·G4-T1·G6-T1·G8-T1), `phan-bien-doc-lap` (Independent Reviewer — COPE, ICMJE, EQUATOR, RQI; vận hành phản biện máy có nguồn gốc cho G8-HUMAN-01; chấm chéo G7-T1·G8-T1), `co-van-tac-gia` (Author Advisor — ICMJE 4 tiêu chí, CRediT, lưu đồ COPE; chấm chéo G1-T3·G9-T1). Cả ba làm trọn phần MÁY kiểm được của tiêu chí người (thống kê viên, phản biện, tác giả) để chữ ký chỉ còn là chữ ký; KHÔNG ký thay STATISTICIAN/INDEPENDENT_PEER_REVIEWER/tác giả/PI, không giành chủ cổng.
 
 > **Cập nhật 2026-10-06 (HỘI ĐỒNG CỔNG G0–G10 — theo yêu cầu bác sĩ):** +14 agent nghiên cứu → 50→**64** (42 NC): 11 điều phối cổng `dieu-phoi-g0`…`dieu-phoi-g10` dưới điều phối tổng `dieu-phoi-nghien-cuu`, giám khảo đánh giá chéo `giam-khao-cong` (rubric RQ1–RQ8), tranh biện `phan-bien-tranh-bien` + `trong-tai-tranh-bien`. Hạ tầng: `_HOI-DONG-CONG.md`; tầng máy-kiểm-được + danh mục nguồn sự thật: `medical-ebm-automation/tools/hoi_dong_cong.py`.
 
@@ -54,7 +56,7 @@ Mọi agent (toàn đội) phải áp dụng **`_NGUYEN-TAC-TRUNG-THUC-BAO-MAT-P
 | `ket-qua-hoc-tap` | Theo dõi kết cục ẩn danh → tín hiệu cải tiến (GIẢ THUYẾT, không đổi thực hành) | Khép vòng "Theo dõi" EBM |
 | `cap-nhat-guideline` | Theo dõi guideline/trial mới · cảnh báo khuyến cáo lỗi thời | Rà cập nhật đổi thực hành |
 
-## Cụm Nghiên cứu (42 agent — 28 chuyên trách + 14 hội đồng cổng)
+## Cụm Nghiên cứu (45 agent — 31 chuyên trách + 14 hội đồng cổng)
 | Agent | Vai trò | Gọi khi |
 |-------|---------|---------|
 | `dieu-phoi-nghien-cuu` | Chủ nhiệm đề tài, gác cổng G0–G10 | Chạy trọn/một chặng vòng đời nghiên cứu |
@@ -85,6 +87,9 @@ Mọi agent (toàn đội) phải áp dụng **`_NGUYEN-TAC-TRUNG-THUC-BAO-MAT-P
 | `cong-cu-do-luong` | Phát triển & **kiểm định công cụ đo lường/PROM** (COSMIN): giá trị nội dung/cấu trúc (EFA/CFA) · tin cậy (α/ω·test–retest ICC·SEM/SDC) · hội tụ–phân biệt · đáp ứng/MCID · dịch–thích nghi văn hóa chéo | Đề tài dùng bộ câu hỏi/thang đo (hài lòng·CLS·tuân thủ); cần chứng minh thang đáng tin (G1/G3) |
 | `kinh-te-y-te` | **Phân tích kinh tế y tế** (CHEERS 2022): CEA/CUA-QALY/CBA/BIA · góc nhìn·chiết khấu · chi phí (nhận diện→đo→định giá) · ICER vs ngưỡng WTP · mô hình Markov · độ nhạy PSA/CEAC | Đề tài có cấu phần chi phí: "có đáng tiền không", "chi phí–hiệu quả", "tác động ngân sách" |
 | `mo-hinh-tien-luong` | Phát triển & kiểm định **mô hình tiên lượng/dự báo** (TRIPOD+AI; PROBAST khi thẩm định): EPV · chống quá khớp · **hiệu chuẩn + phân biệt (AUC)** · validation nội/ngoại · DCA · nomogram | Đề tài xây/kiểm định công cụ dự báo nguy cơ; "mô hình tiên lượng", "điểm dự báo", "validate thang điểm" |
+| `thong-ke-vien-phan-bien` | **Thống kê viên phản biện (Statistical Reviewer):** rà thống kê ĐỘC LẬP đề cương · cỡ mẫu · SAP · kết quả · bản thảo theo CHAMP 30 mục, SAMPL, ICH E9(R1); phần máy của tiêu chí HUMAN thống kê viên G3/G4/G6. Chỉ RÀ, không làm, không ký | «Rà thống kê / phản biện thống kê» · chấm chéo G3-T1, G4-T1, G6-T1, G8-T1 |
+| `phan-bien-doc-lap` | **Phản biện độc lập (Independent Reviewer):** đọc như phản biện ngoài (COPE, ICMJE, EQUATOR, spin, RQI); ở G8 vận hành lượt phản biện Claude API có nguồn gốc (hai mô hình + thẩm tra) — gọi API chỉ khi bác sĩ duyệt chi. Không ký, không chủ G8 | «Phản biện độc lập trước nộp» · chấm chéo G7-T1, G8-T1 |
+| `co-van-tac-gia` | **Cố vấn tác giả khoa học (Author Advisor):** thoả thuận tác giả sớm · ICMJE 4 tiêu chí · CRediT · thứ tự/tác giả liên hệ · cờ danh dự/ma · khai COI/AI/dữ liệu khớp dấu vết máy · lưu đồ COPE; phần máy của tiêu chí HUMAN tác giả G7/G9. Không xác nhận thay tác giả | «Ai được đứng tên / thứ tự tác giả / khai AI» · chấm chéo G1-T3, G9-T1 |
 
 ### Hội đồng cổng G0–G10 (14 agent — 06/10/2026, `_HOI-DONG-CONG.md`)
 | Agent | Vai trò | Gọi khi |
@@ -274,7 +279,7 @@ Mỗi routine có khối **AGENT WIRING (2026-06-12)** ở cuối — cộng th�
 > **Antifacts — mặt tiền theo CHUYÊN KHOA (sản phẩm phái sinh TỰ TÍCH LŨY):** cuối vòng khép kín, `EBM_MASTER/tools/sync_all.py` dựng lại `Antifacts.html` (gốc "Claude AI") gom cập nhật chứng cứ + 45 thang điểm + công cụ NC theo chuyên khoa (`build_library.py add` làm giàu badge → `build_antifacts.py`). Tự cập nhật mỗi lần sync/định kỳ; thẻ mới ở hàng "chờ bác sĩ duyệt". Bản đồ: `_BAN-DO-KET-NOI.md` §9; có skill `antifacts` để gọi dựng+mở.
 
 ## Checklist kiểm toán bộ agent (chạy khi thêm/sửa agent)
-- [ ] **Số lượng khớp:** header README ghi đúng tổng (hiện **64** = 21 Lâm sàng + 42 Nghiên cứu + 1 Guardrail dùng chung) = số file `*.md` có `name:` (loại trừ `README.md`, `_*.md`).
+- [ ] **Số lượng khớp:** header README ghi đúng tổng (hiện **67** = 21 Lâm sàng + 45 Nghiên cứu + 1 Guardrail dùng chung) = số file `*.md` có `name:` (loại trừ `README.md`, `_*.md`).
 - [ ] **filename == name:** mỗi agent có frontmatter `name` trùng tên file (không dấu, gạch nối).
 - [ ] **description rõ "gọi khi":** mỗi `description` nêu được tình huống kích hoạt cụ thể.
 - [ ] **Không tham chiếu treo:** mọi tên agent trong backtick ở mọi file đều ứng với một file tồn tại (token còn lại phải là tên skill/tool đã biết).

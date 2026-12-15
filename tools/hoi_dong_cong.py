@@ -151,7 +151,7 @@ NHIEM_VU: Dict[str, List[Dict[str, Any]]] = {
         _nv("G1-T2", "Sổ bằng chứng và cơ sở lý luận", "tong-quan-y-van", ("G1_A2b_EVIDENCE_LEDGER_<mã>.md",),
             ("tham-dinh-phe-binh",)),
         _nv("G1-T3", "Kế hoạch triển khai, sổ rủi ro, kinh phí", "ke-hoach-trien-khai",
-            ("G1_A13_IMPLEMENTATION_PLAN_<mã>.md", "G1_A13b_RISK_REGISTER_<mã>.md"), ("quan-ly-du-lieu",)),
+            ("G1_A13_IMPLEMENTATION_PLAN_<mã>.md", "G1_A13b_RISK_REGISTER_<mã>.md"), ("quan-ly-du-lieu", "co-van-tac-gia")),
         # VÁ 10/10/2026: thêm đầu ra hợp đồng của PHA PHÁT TRIỂN bộ câu hỏi — `tools/pha_phat_trien_cong_cu.py mau`
         # dựng `pha_cong_cu/` (phiếu chấm CVI của hội đồng chuyên gia + nhật ký phỏng vấn nhận thức); danh mục cũ chỉ
         # khai A2 nên nhiệm vụ «có đầu ra» chỉ vì đề cương tồn tại (đo C1a: bộ câu hỏi tự xây, đề cương khoá pha I-CVI,
@@ -190,7 +190,8 @@ NHIEM_VU: Dict[str, List[Dict[str, Any]]] = {
     ],
     "G3": [
         _nv("G3-T1", "Tính cỡ mẫu/lực mẫu theo thiết kế, nguồn tham số", "co-mau-nghien-cuu",
-            ("G3_A4_SAMPLE_SIZE_<mã>.md", "G3_checkpoint.json"), ("phan-tich-thong-ke", "thiet-ke-nghien-cuu")),
+            ("G3_A4_SAMPLE_SIZE_<mã>.md", "G3_checkpoint.json"),
+            ("phan-tich-thong-ke", "thiet-ke-nghien-cuu", "thong-ke-vien-phan-bien")),
         # VÁ 10/10/2026: đầu ra cũ khai «G3_A4_SAMPLE_SIZE_<mã>.md» — tệp cỡ mẫu KHÔNG có phần biến số/CRF nào (đo C1a:
         # 5 phần đều về cỡ mẫu) ⇒ hai nhiệm vụ «có đầu ra» chỉ vì tệp cỡ mẫu tồn tại. Hợp đồng THẬT từ 01/09/2026 là
         # `_bo-bien-rieng.csv` (REDCap 18 cột) mà run_g5_auto.nap_bo_bien_rieng nạp làm nguồn biến DUY NHẤT của G5.
@@ -209,7 +210,7 @@ NHIEM_VU: Dict[str, List[Dict[str, Any]]] = {
     "G4": [
         _nv("G4-T1", "Kế hoạch phân tích thống kê (SAP) + khung bảng kết quả, khoá trước khi xem dữ liệu",
             "thiet-ke-nghien-cuu", ("G4_A5_SAP_FINAL_<mã>.md", "G4_checkpoint.json"),
-            ("phan-tich-thong-ke", "co-mau-nghien-cuu")),
+            ("phan-tich-thong-ke", "co-mau-nghien-cuu", "thong-ke-vien-phan-bien")),
         _nv("G4-T2", "Phân tích giữa kỳ, quy tắc dừng, hội đồng theo dõi (SAP §13–§15)", "an-toan-nghien-cuu",
             ("G4_A5_SAP_FINAL_<mã>.md",), ("phan-tich-thong-ke",), "thiết kế can thiệp (RCT)"),
     ],
@@ -225,7 +226,8 @@ NHIEM_VU: Dict[str, List[Dict[str, Any]]] = {
     ],
     "G6": [
         _nv("G6-T1", "Phân tích theo SAP đã khoá trên dữ liệu đã khoá", "phan-tich-thong-ke",
-            ("G6_A7_ANALYSIS_SCRIPTS_<mã>.md", "G6_checkpoint.json"), ("thiet-ke-nghien-cuu", "dien-giai-ket-qua")),
+            ("G6_A7_ANALYSIS_SCRIPTS_<mã>.md", "G6_checkpoint.json"),
+            ("thiet-ke-nghien-cuu", "dien-giai-ket-qua", "thong-ke-vien-phan-bien")),
         _nv("G6-T2", "Phân tích gộp (tổng quan hệ thống)", "meta-phan-tich", ("G6_A7_ANALYSIS_SCRIPTS_<mã>.md",),
             ("phan-tich-thong-ke",), "tổng quan hệ thống có gộp định lượng"),
         # 10/10/2026: `huong-dan-lam-sang` chấm chéo phần ý nghĩa lâm sàng/đối chiếu hướng dẫn hiện hành (trước đó agent
@@ -241,7 +243,8 @@ NHIEM_VU: Dict[str, List[Dict[str, Any]]] = {
     ],
     "G7": [
         _nv("G7-T1", "Bản thảo theo chuẩn báo cáo của thiết kế", "viet-ban-thao",
-            ("G7_A8_MANUSCRIPT_<mã>.md", "G7_checkpoint.json"), ("dien-giai-ket-qua", "kiem-chung-trich-dan")),
+            ("G7_A8_MANUSCRIPT_<mã>.md", "G7_checkpoint.json"),
+            ("dien-giai-ket-qua", "kiem-chung-trich-dan", "phan-bien-doc-lap")),
         # 10/10/2026 (tiêu chuẩn hoàn thiện — nhiệm vụ phải có kiểm máy): đầu ra riêng bản tiếng Anh đã hiệu đính,
         # đối chiếu bảo toàn số liệu/PMID/DOI với bản gốc `G7_A8_MANUSCRIPT_<mã>.md` của G7-T1.
         _nv("G7-T2", "Hiệu đính song ngữ cho tạp chí quốc tế", "hieu-dinh-song-ngu", ("G7_A8_MANUSCRIPT_EN_<mã>.md",),
@@ -250,15 +253,18 @@ NHIEM_VU: Dict[str, List[Dict[str, Any]]] = {
             ("A12_CITATION_VERIFICATION_<mã>.md", "A12_RETRACTION_RECEIPT.json"), ("thu-thu-tai-lieu",)),
     ],
     "G8": [
-        _nv("G8-T1", "Bảng rà trước nộp A9 (bình duyệt đối kháng); bản nhận xét do người phản biện THẬT viết",
+        # 15/12/2026: chữ nhiệm vụ theo NTC-G8-1 đã sửa («TQ-11 G8 duyệt A», 14/12) — bản nhận xét có thể là lượt Claude API
+        # có nguồn gốc; người chấm nối CUỐI (biên bản cũ chỉ cần ≥1 người chấm thuộc danh sách — vẫn hợp lệ).
+        _nv("G8-T1", "Bảng rà trước nộp A9 (bình duyệt đối kháng); bản nhận xét phản biện độc lập của người thật hoặc "
+            "lượt Claude API có nguồn gốc",
             "binh-duyet", ("G8_A9_PRESUBMISSION_<mã>.md", "G8_checkpoint.json"),
-            ("phan-tich-thong-ke", "kiem-chung-trich-dan")),
+            ("phan-tich-thong-ke", "kiem-chung-trich-dan", "thong-ke-vien-phan-bien", "phan-bien-doc-lap")),
     ],
     "G9": [
         _nv("G9-T1", "Liêm chính tác giả: ICMJE/CRediT, xung đột lợi ích, khai AI, chia sẻ dữ liệu, thư gửi tạp chí",
             "nop-bai-phan-hoi", ("G9_A10_AUTHOR_INTEGRITY_<mã>.md", "G9_COVER_LETTER_<mã>.md",
                                   "G9_PUBLICATION_READINESS.json", "REPORTING_CHECKLIST_<mã>.md"),
-            ("binh-duyet", "kiem-chung-trich-dan")),
+            ("binh-duyet", "kiem-chung-trich-dan", "co-van-tac-gia")),
         _nv("G9-T2", "Kiểm trích dẫn lần cuối trước khi PI ký", "kiem-chung-trich-dan",
             ("A12_RETRACTION_RECEIPT.json", "A12_METADATA_RECEIPT.json"), ("thu-thu-tai-lieu",)),
     ],

@@ -48,7 +48,7 @@ Ngoài 8 nguyên tắc chung. Mỗi nguyên tắc đo bằng tiêu chí máy c�
 ## 3. Danh mục nhiệm vụ (nguồn sự thật: `python3 tools/hoi_dong_cong.py danh-muc --gate G7`)
 | Mã | Nhiệm vụ | Agent chuyên trách | Đầu ra (artifact/khoá — tên là HỢP ĐỒNG) | Chấm chéo chuyên môn + giám khảo |
 |---|---|---|---|---|
-| G7-T1 | Bản thảo theo chuẩn báo cáo của thiết kế | `viet-ban-thao` | `G7_A8_MANUSCRIPT_<mã>.md`, `G7_checkpoint.json` | `dien-giai-ket-qua`, `kiem-chung-trich-dan` + `giam-khao-cong` |
+| G7-T1 | Bản thảo theo chuẩn báo cáo của thiết kế | `viet-ban-thao` | `G7_A8_MANUSCRIPT_<mã>.md`, `G7_checkpoint.json` | `dien-giai-ket-qua`, `kiem-chung-trich-dan`, `phan-bien-doc-lap` + `giam-khao-cong` |
 | G7-T2 | Hiệu đính song ngữ cho tạp chí quốc tế *(khi nộp tạp chí tiếng Anh)* | `hieu-dinh-song-ngu` | `G7_A8_MANUSCRIPT_EN_<mã>.md` (bản tiếng Anh đã hiệu đính — kiểm máy bảo toàn số liệu/PMID/DOI so với `G7_A8_MANUSCRIPT_<mã>.md`) | `viet-ban-thao` + `giam-khao-cong` |
 | G7-T3 | Kiểm chứng trích dẫn A12 | `kiem-chung-trich-dan` | `A12_CITATION_VERIFICATION_<mã>.md`, `A12_RETRACTION_RECEIPT.json` | `thu-thu-tai-lieu` + `giam-khao-cong` |
 

@@ -16,7 +16,7 @@ và `_HOI-DONG-CONG.md`. Mọi lệnh chạy trong `medical-ebm-automation/`. KH
 bác sĩ chưa đồng ý (`_HOI-DONG-CONG.md` §5 — chi phí).
 
 ## 1. Mục tiêu cổng G8
-Bảng rà trước nộp A9 đối kháng + bản nhận xét do NGƯỜI PHẢN BIỆN THẬT viết; lỗi nghiêm trọng xử lý trước khi cho phép nộp.
+Bảng rà trước nộp A9 đối kháng + bản nhận xét phản biện độc lập có nguồn gốc kiểm được (người phản biện thật, hoặc lượt Claude API hai mô hình + thẩm tra — NTC-G8-1; `phan-bien-doc-lap` vận hành đường máy); lỗi nghiêm trọng xử lý trước khi cho phép nộp.
 
 <!-- NGUYEN-TAC-CONG:BAT-DAU (sinh bằng tools/sinh_tai_lieu_trach_nhiem.py từ config/nguyen_tac_cong.json — KHÔNG sửa tay) -->
 ## Nguyên tắc riêng của cổng G8 — Bình duyệt độc lập trước nộp (bác sĩ duyệt 30/11/2026)
@@ -47,7 +47,7 @@ Ngoài 8 nguyên tắc chung. Mỗi nguyên tắc đo bằng tiêu chí máy c�
 ## 3. Danh mục nhiệm vụ (nguồn sự thật: `python3 tools/hoi_dong_cong.py danh-muc --gate G8`)
 | Mã | Nhiệm vụ | Agent chuyên trách | Đầu ra (artifact/khoá — tên là HỢP ĐỒNG) | Chấm chéo chuyên môn + giám khảo |
 |---|---|---|---|---|
-| G8-T1 | Bảng rà trước nộp A9 (bình duyệt đối kháng); bản nhận xét do người phản biện THẬT viết | `binh-duyet` | `G8_A9_PRESUBMISSION_<mã>.md`, `G8_checkpoint.json` | `phan-tich-thong-ke`, `kiem-chung-trich-dan` + `giam-khao-cong` |
+| G8-T1 | Bảng rà trước nộp A9 (bình duyệt đối kháng); bản nhận xét phản biện độc lập của người thật hoặc lượt Claude API có nguồn gốc | `binh-duyet` | `G8_A9_PRESUBMISSION_<mã>.md`, `G8_checkpoint.json` | `phan-tich-thong-ke`, `kiem-chung-trich-dan`, `thong-ke-vien-phan-bien`, `phan-bien-doc-lap` + `giam-khao-cong` |
 
 Nhiệm vụ có điều kiện không áp dụng cho thiết kế ⇒ ghi lý do ở khối bàn giao, không giao việc.
 

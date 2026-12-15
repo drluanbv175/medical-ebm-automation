@@ -48,7 +48,7 @@ Ngoài 8 nguyên tắc chung. Mỗi nguyên tắc đo bằng tiêu chí máy c�
 ## 3. Danh mục nhiệm vụ (nguồn sự thật: `python3 tools/hoi_dong_cong.py danh-muc --gate G4`)
 | Mã | Nhiệm vụ | Agent chuyên trách | Đầu ra (artifact/khoá — tên là HỢP ĐỒNG) | Chấm chéo chuyên môn + giám khảo |
 |---|---|---|---|---|
-| G4-T1 | Kế hoạch phân tích thống kê (SAP) + khung bảng kết quả, khoá trước khi xem dữ liệu | `thiet-ke-nghien-cuu` | `G4_A5_SAP_FINAL_<mã>.md`, `G4_checkpoint.json` | `phan-tich-thong-ke`, `co-mau-nghien-cuu` + `giam-khao-cong` |
+| G4-T1 | Kế hoạch phân tích thống kê (SAP) + khung bảng kết quả, khoá trước khi xem dữ liệu | `thiet-ke-nghien-cuu` | `G4_A5_SAP_FINAL_<mã>.md`, `G4_checkpoint.json` | `phan-tich-thong-ke`, `co-mau-nghien-cuu`, `thong-ke-vien-phan-bien` + `giam-khao-cong` |
 | G4-T2 | Phân tích giữa kỳ, quy tắc dừng, hội đồng theo dõi (SAP §13–§15) *(khi thiết kế can thiệp (RCT))* | `an-toan-nghien-cuu` | `G4_A5_SAP_FINAL_<mã>.md` | `phan-tich-thong-ke` + `giam-khao-cong` |
 
 Nhiệm vụ có điều kiện không áp dụng cho thiết kế ⇒ ghi lý do ở khối bàn giao, không giao việc.
