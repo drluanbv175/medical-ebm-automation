@@ -1375,6 +1375,12 @@ def evaluate_study(
         if checkpoint and not g10_approved:
             checkpoint["quality_contract_version"] = QUALITY_CONTRACT_VERSION
             checkpoint["release_manifest"] = current_manifest
+            # THÊM 16/12/2026 (giác quan bình duyệt độc lập ↔ gói G10): lúc VIẾT manifest, giờ UTC CÓ múi — CÙNG mốc với
+            # G10_QUALITY_REPORT.generated_at của lượt này. `generated_at` của checkpoint là mốc LẮP, được GIỮ khi chấm lại
+            # (PF.ghi_checkpoint_giu_moc_sinh) nên không cho biết manifest viết lúc nào; G10_QUALITY_REPORT.json bị git bỏ
+            # qua (exports/) nên không neo được checkpoint đã commit. Chỉ là siêu dữ liệu: không vào package_sha256, không
+            # thuộc `release_manifest` (G10-AUTO-10 so nguyên khối đó) và không đổi tiêu chí nào.
+            checkpoint["release_manifest_written_at"] = report["generated_at"]
             checkpoint["quality_gate"] = {
                 "status": status,
                 "report": REPORT_JSON,
