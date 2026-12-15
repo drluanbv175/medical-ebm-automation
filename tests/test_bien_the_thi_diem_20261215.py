@@ -143,7 +143,7 @@ def test_g3_rct_do_chinh_xac_dung_cong_thuc_mot_ty_le():
 @pytest.mark.parametrize("ht, ky_vong", [("descriptive_precision", "PASS"), ("superiority", "REVIEW")])
 def test_g3_auto_03_prevalence_tren_rct_chi_khi_khung_do_chinh_xac(tmp_path, ht, ky_vong):
     art = tmp_path / "A4.md"
-    art.write_text("", encoding="utf-8")
+    art.write_text("", encoding="utf-8", newline="\n")
     kq = G3Q.evaluate_g3_quality(study="S", checkpoint={"design_code": "rct", "effect_type": "PREVALENCE",
                                                          "effect_val": 0.8, "hypothesis_type": ht, "n_total": 60,
                                                          "n_adjusted": 60, "alpha": 0.05},
@@ -423,7 +423,7 @@ def test_gia_lap_dien_so_do_luong_thi_diem_theo_du_lieu_khoa(tmp_path):
     VB.ghi_mau_so_do_luong("rct", out / HG6.TEP_LUONG.format(study="TD"), bien_the="thi_diem")
     (out / "G6_SAP_ket_qua.json").write_text(json.dumps({"phan_tich": [{"vai": "chinh",
                                                                         "uoc_luong": {"n_total": 60}}]}),
-                                             encoding="utf-8")
+                                             encoding="utf-8", newline="\n")
     tv = object.__new__(GL.TronVong)
     tv.ma, tv.study, tv.out, tv.thiet_ke, tv.du_lieu, tv.buoc = "rct_thi_diem", "TD", out, "rct", {"n": 60}, []
     tv.kb = {"bien_the": {"thi_diem": {"cot_giu_chan": "giu_chan_t3", "cot_nhom": "nhom"}}}
@@ -448,7 +448,8 @@ def _meta_g7(thu_muc: Path, g7: dict | None = None, bien_the: str | None = "pilo
     import json  # noqa: PLC0415
 
     gp = {"G1": {BT.KHOA_G1: {"ma": bien_the}} if bien_the else {}, "G7": g7 or {}}
-    (thu_muc / "study_meta.json").write_text(json.dumps({"gate_params": gp}, ensure_ascii=False), encoding="utf-8")
+    (thu_muc / "study_meta.json").write_text(json.dumps({"gate_params": gp}, ensure_ascii=False),
+        encoding="utf-8", newline="\n")
     return thu_muc
 
 
@@ -607,7 +608,7 @@ def _meta_gt(tmp_path: Path, bien_the: str | None) -> Path:
 
     g1 = {"design": "rct", **({BT.KHOA_G1: {"ma": bien_the}} if bien_the else {})}
     meta = {"design_code": "rct", "gate_params": {"G1": g1, "G3": {"hypothesis_type": "descriptive_precision"}}}
-    (tmp_path / "study_meta.json").write_text(json.dumps(meta, ensure_ascii=False), encoding="utf-8")
+    (tmp_path / "study_meta.json").write_text(json.dumps(meta, ensure_ascii=False), encoding="utf-8", newline="\n")
     return tmp_path
 
 
