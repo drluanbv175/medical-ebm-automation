@@ -544,8 +544,8 @@ def khoi_md(kq: Dict[str, Any], *, loi: str = "noi_bo") -> str:
         dong += [f"**Rủi ro chữ ký ngủ:** {len(kq['song_lai'])} bản ghi ("
                  + ", ".join(f"`{x}`" for x in kq["song_lai"]) + ") hết hiệu lực CHỈ vì tài liệu đã sửa; đưa tài liệu "
                  "về đúng bản đã ký thì bộ đọc chuẩn `ledger_approved` công nhận lại (đo bằng mô phỏng trong thư mục "
-                 "tạm). Đóng hẳn rủi ro cần một bản ghi thu hồi (`approve_gate.py --decision REJECTED` trên tài liệu hiện "
-                 "hành) do đúng vai ký — là việc KÝ, trình bằng gói ký riêng; bộ sinh này không ký.", ""]
+                 "tạm). Đóng hẳn rủi ro cần một bản ghi thu hồi (`approve_gate.py --decision REJECTED` trên tài "
+                 "liệu hiện hành) do đúng vai ký — là việc KÝ, trình bằng gói ký riêng; bộ sinh này không ký.", ""]
     if kq.get("bat_thuong"):
         dong += ["**Bất thường:** " + "; ".join(f"{x['ma']}: {x['mo_ta']}" for x in kq["bat_thuong"]), ""]
     return "\n".join(dong)
@@ -653,23 +653,26 @@ def _kiem_goi(ten: str, doc: Optional[Tuple[int, str, set]], kq_nay: Dict[str, A
 
 def kiem(study: str, root: Optional[Path] = None, *, truy_git: bool = True,
          pham_vi: Iterable[str] = ("json", "g10", "hdd")) -> Dict[str, Any]:
-    """CHỐT fail-closed. Trả {"ma_thoat", "trang_thai", "loi", "ghi_chu", "goi_da_kiem"}.
+    """CHỐT fail-closed. Trả {"ma_thoat", "trang_thai", "loi", "loi_theo", "ghi_chu", "goi_da_kiem", "so_can"}.
 
     `pham_vi`: «json» bản ghi giải trình máy đọc · «g10» gói quyết định + đề cương thống nhất · «hdd» phụ lục hồ sơ
-    Hội đồng Đạo đức (`ho_so_hdd_bvqy175 kiem` chỉ xét json + hdd). Bất thường sổ cái luôn được xét."""
+    Hội đồng Đạo đức (`ho_so_hdd_bvqy175 kiem` chỉ xét json + hdd). Bất thường sổ cái («so_cai») luôn được xét.
+    `loi_theo` tách lỗi theo nguồn để nơi gọi tô màu theo thứ tự khâu (gói G10 chưa tới lượt ≠ hồ sơ đang nộp)."""
     pham_vi = set(pham_vi)
     root = Path(root or BASE).resolve()
     out_dir = root / "exports" / study
     kq = do(study, root, truy_git=truy_git)
-    ra: Dict[str, Any] = {"study": study, "loi": [], "ghi_chu": [], "goi_da_kiem": [], "so_can": 0}
+    theo: Dict[str, List[str]] = {"so_cai": [], "json": [], "g10": [], "hdd": []}
+    ra: Dict[str, Any] = {"study": study, "loi": [], "loi_theo": theo, "ghi_chu": [], "goi_da_kiem": [], "so_can": 0}
     if not kq["ap_dung"]:
         ra.update(ma_thoat=0, trang_thai="KHONG_AP_DUNG", ghi_chu=[f"không áp dụng — {kq['ly_do_khong_ap_dung']}"])
         return ra
     ra["so_can"] = len(kq["can_giai_trinh"])
     for x in kq["bat_thuong"]:
         if x["ma"] != "LECH_BO_DOC_CHUAN":
-            ra["loi"].append(f"bất thường sổ cái {x['ma']}: {x['mo_ta']}")
+            theo["so_cai"].append(f"bất thường sổ cái {x['ma']}: {x['mo_ta']}")
     if not kq["do_duoc"]:
+        ra["loi"] = list(theo["so_cai"])
         ra.update(ma_thoat=1 if ra["loi"] else 2, trang_thai="DO" if ra["loi"] else "KHONG_DO_DUOC")
         ra["ghi_chu"] += kq["ly_do_khong_do_duoc"] or ["bộ đo lệch bộ đọc chuẩn ledger_approved"]
         return ra
@@ -680,24 +683,27 @@ def kiem(study: str, root: Optional[Path] = None, *, truy_git: bool = True,
             cu = json.loads(pj.read_text(encoding="utf-8")) if pj.is_file() else None
         except (OSError, ValueError):
             cu = None
-        if cu is None or cu.get("schema") != SCHEMA:
-            ra["loi"].append(f"chưa lập bản ghi giải trình {pj.name} — chạy `giai_trinh_so_cai.py ghi --study {study}`")
+        if not isinstance(cu, dict) or cu.get("schema") != SCHEMA:
+            theo["json"].append(f"chưa lập bản ghi giải trình {pj.name} — chạy `giai_trinh_so_cai.py ghi --study "
+                                f"{study}`")
         else:
             ids = set(cu.get("can_giai_trinh") or [])
-            ra["loi"] += _kiem_goi(pj.name, (int(cu.get("so_ban_ghi") or 0), str(cu.get("dau_chuoi") or ""), ids),
-                                   kq, out_dir)
+            tien_to = (int(cu.get("so_ban_ghi") or 0), str(cu.get("dau_chuoi") or ""), ids)
+            theo["json"] += _kiem_goi(pj.name, tien_to, kq, out_dir)
             truoc = {m["approval_id"]: m.get("hieu_luc") for m in cu.get("ban_ghi") or []}
             for m in kq["ban_ghi"]:
                 if m["hieu_luc"] == CO_HIEU_LUC and truoc.get(m["approval_id"]) in (HET_HIEU_LUC, KHONG_DUOC_TINH):
-                    ra["loi"].append(f"bản ghi {m['approval_id']} ({m['gate_id']}) đã ghi là hết hiệu lực nay CÓ HIỆU "
-                                     "LỰC trở lại — tài liệu đã quay về bản đã ký; đối chiếu với người ký ngay")
+                    theo["so_cai"].append(f"bản ghi {m['approval_id']} ({m['gate_id']}) đã ghi là hết hiệu lực nay "
+                                          "CÓ HIỆU LỰC trở lại — tài liệu đã quay về bản đã ký; đối chiếu với người "
+                                          "ký ngay")
     # gói gửi đi
     goi_md = ([out_dir / f"GOI_QUYET_DINH_{study}.md", out_dir / f"DE_CUONG_THONG_NHAT_{study}.md"]
               if "g10" in pham_vi else [])
     for p in goi_md:
         if p.is_file():
             ra["goi_da_kiem"].append(p.name)
-            ra["loi"] += _kiem_goi(p.name, _doc_khoi_md(p.read_text(encoding="utf-8", errors="replace")), kq, out_dir)
+            theo["g10"] += _kiem_goi(p.name, _doc_khoi_md(p.read_text(encoding="utf-8", errors="replace")), kq,
+                                     out_dir)
     hdd = out_dir / "ho_so_hdd"
     if "hdd" in pham_vi and (hdd / "HO_SO_HDD_BVQY175.json").is_file():
         pl = hdd / TEN_PHU_LUC_HDD.format(study=study)
@@ -705,13 +711,14 @@ def kiem(study: str, root: Optional[Path] = None, *, truy_git: bool = True,
         if pl.is_file():
             doc = _doc_phu_luc_docx(pl)
             if doc is None:
-                ra["loi"].append(f"{pl.name}: không đọc được (tệp hỏng hoặc thiếu python-docx)")
+                theo["hdd"].append(f"{pl.name}: không đọc được (tệp hỏng hoặc thiếu python-docx)")
             else:
-                ra["loi"] += _kiem_goi(pl.name, doc, kq, out_dir)
+                theo["hdd"] += _kiem_goi(pl.name, doc, kq, out_dir)
         elif kq["can_giai_trinh"]:
-            ra["loi"].append(f"hồ sơ Hội đồng Đạo đức THIẾU phụ lục giải trình {pl.name} "
-                             f"({len(kq['can_giai_trinh'])} bản ghi cần giải trình) — chạy `ho_so_hdd_bvqy175.py dung "
-                             f"--study {study} --ghi`")
+            theo["hdd"].append(f"hồ sơ Hội đồng Đạo đức THIẾU phụ lục giải trình {pl.name} "
+                               f"({len(kq['can_giai_trinh'])} bản ghi cần giải trình) — chạy `ho_so_hdd_bvqy175.py "
+                               f"dung --study {study} --ghi`")
+    ra["loi"] = [x for k in ("so_cai", "json", "g10", "hdd") for x in theo[k]]
     if not kq["can_giai_trinh"] and not ra["loi"]:
         ra["ghi_chu"].append("sổ cái không có bản ghi cần giải trình")
     ra.update(ma_thoat=1 if ra["loi"] else 0, trang_thai="DO" if ra["loi"] else "DAT")
