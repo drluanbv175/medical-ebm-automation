@@ -581,3 +581,77 @@ def test_kich_ban_thi_diem_ket_luan_nhac_ket_cuc_chinh():
     ten = kb["pi"]["G1"]["primary_outcome"]["name"]
     ket_luan = next(v for k, v in kb["ho_so_tron_vong"]["tra_loi_G7"] if k.startswith("^conclusions"))
     assert G7Q._co_nhac(ket_luan, ten), (ten, ket_luan)
+
+
+# ═══════════ 15/12 (lượt giả lập trọn vòng thứ hai): quần thể phân tích SAP · giả thuyết ở hai đề cương
+_O_QUAN_THE = ("- **Quần thể phân tích CHÍNH:** [CẦN THỐNG KÊ VIÊN/PI CHỐT — phải khớp chiến lược biến cố xen ngang "
+               "của estimand (vd treatment-policy ⇒ ITT); quần thể khác (vd per-protocol) chỉ là phân tích độ nhạy ở "
+               "§9]  ")
+
+
+def test_sap_dien_quan_the_phan_tich_cua_bien_the_khi_estimand_khong_phai_treatment_policy():
+    """Thí điểm coi rút lui/mất liên lạc là sự kiện của chỉ số giữ chân (không phải treatment-policy): ô quần thể phân
+    tích từng để [CẦN] hỏi lại estimand G1 đã chốt — nay điền câu của biến thể."""
+    import run_g4_auto as G4  # noqa: PLC0415
+
+    qt = BT.sap_g4(META_TD, "quan_the_phan_tich")
+    assert qt and "Mọi người được ngẫu nhiên hoá" in qt
+    ra = G4._dien_khung(_O_QUAN_THE, {"quan_the_phan_tich_bien_the": qt, "itt_tu_estimand": False}, "rct")
+    assert ra.startswith(f"- **Quần thể phân tích CHÍNH:** {qt}") and "[CẦN" not in ra
+    assert "[CẦN THỐNG KÊ VIÊN/PI CHỐT" in G4._dien_khung(_O_QUAN_THE, {"itt_tu_estimand": False,
+                                                                       "ket_cuc_phu": ["x"]}, "rct")
+
+
+def _meta_gt(tmp_path: Path, bien_the: str | None) -> Path:
+    import json  # noqa: PLC0415
+
+    g1 = {"design": "rct", **({BT.KHOA_G1: {"ma": bien_the}} if bien_the else {})}
+    meta = {"design_code": "rct", "gate_params": {"G1": g1, "G3": {"hypothesis_type": "descriptive_precision"}}}
+    (tmp_path / "study_meta.json").write_text(json.dumps(meta, ensure_ascii=False), encoding="utf-8")
+    return tmp_path
+
+
+def test_de_cuong_g10_thi_diem_giai_thich_khong_co_gia_thuyet():
+    """G10-AUTO-09 từng chặn gói vì «Giả thuyết: [CẦN BỔ SUNG]» ở đề cương thống nhất của thí điểm."""
+    import run_g10_assemble as G10A  # noqa: PLC0415
+
+    ra = G10A.sec_cauhoi({"G1": {}, "G3": {}}, {"research_question": "q", **META_TD})
+    assert "**Giả thuyết:** Không áp dụng — thử nghiệm ngẫu nhiên thí điểm/khả thi" in ra and "CONSORT Pilot" in ra
+    assert G10A.TAG_BS not in ra.split("**Giả thuyết:**")[1].split("\n")[0]
+    thuong = G10A.sec_cauhoi({"G1": {}, "G3": {}}, {"research_question": "q", "gate_params": {"G1": {}}})
+    assert f"**Giả thuyết:** {G10A.TAG_BS}" in thuong
+    co = G10A.sec_cauhoi({"G1": {}, "G3": {}}, {"research_question": "q", "hypothesis": "H0: a H1: b", **META_TD})
+    assert "**Giả thuyết:** H0: a H1: b" in co
+
+
+def test_de_cuong_nop_hoi_dong_thi_diem_khong_goi_la_nghien_cuu_mo_ta(tmp_path):
+    import sinh_de_cuong_nop_hoi_dong as SDC  # noqa: PLC0415
+
+    van = "\n".join(SDC.chuong_muc_tieu(SDC.Nguon(_meta_gt(tmp_path, "pilot_feasibility"), "ZZ")))
+    doan = van.split("## 2.3. Giả thuyết nghiên cứu")[1]
+    assert "Đây là thử nghiệm ngẫu nhiên thí điểm/khả thi, không kiểm định giả thuyết hiệu quả" in doan
+    assert "nghiên cứu mô tả" not in doan
+    (tmp_path / "khac").mkdir()
+    van2 = "\n".join(SDC.chuong_muc_tieu(SDC.Nguon(_meta_gt(tmp_path / "khac", None), "ZZ")))
+    assert "Đây là nghiên cứu mô tả" in van2.split("## 2.3. Giả thuyết nghiên cứu")[1]
+
+
+def test_kich_ban_thi_diem_chot_muc_tieu_chung():
+    """Ba mục tiêu cụ thể ⇒ G10 chỉ in mục tiêu chung khi G1 khai `aim` (quyet_dinh_da_chot suy khi có MỘT mục tiêu)."""
+    import gia_lap_bien_the_kho as GBK  # noqa: PLC0415
+
+    g1 = GBK.kich_ban_kho()["rct_thi_diem"]["pi"]["G1"]
+    assert len(g1["objectives"]) > 1 and re.search(r"khả thi", g1["aim"])
+
+
+def test_kich_ban_thi_diem_gia_tri_muc_khong_lap_nhan():
+    """Bộ sinh in «<nhãn mục>: <giá trị>» ⇒ giá trị mở đầu bằng chính nhãn thành nhãn lặp trong đề cương và SAP."""
+    import unicodedata  # noqa: PLC0415
+
+    import gia_lap_bien_the_kho as GBK  # noqa: PLC0415
+
+    khoi = GBK.kich_ban_kho()["rct_thi_diem"]["pi"]["G1"][BT.KHOA_G1]
+    for khoa, nhan in BT.BIEN_THE["pilot_feasibility"]["muc"]:
+        dau = unicodedata.normalize("NFC", nhan.split(":")[0]).casefold()
+        gia_tri = unicodedata.normalize("NFC", str(khoi.get(khoa) or "")).casefold()
+        assert not gia_tri.startswith(dau), (khoa, gia_tri[:80])

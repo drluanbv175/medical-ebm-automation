@@ -1125,6 +1125,9 @@ def chuong_muc_tieu(n: Nguon) -> List[str]:
         dong += [f"Đây là {BTTK.BIEN_THE[ma_bien_the(n)]['ten']}, mô tả, không kiểm định giả thuyết thống kê và không "
                  "tính cỡ mẫu nên không đặt độ chính xác định trước cho ước lượng nào; mục tiêu là lập bản đồ chứng cứ "
                  "theo câu hỏi ở mục 2.2.", ""]
+    elif gt.startswith("descriptive") and ma_bien_the(n) and BTTK.BIEN_THE[ma_bien_the(n)].get("cau_gia_thuyet"):
+        # 15/12/2026: thí điểm/khả thi là thử nghiệm ngẫu nhiên, không phải «nghiên cứu mô tả»
+        dong += [f"Đây là {BTTK.BIEN_THE[ma_bien_the(n)]['cau_gia_thuyet']}.", ""]
     elif (n.thiet_ke in ("cross_sectional", "qualitative") and not phan_tich_gt) or gt.startswith("descriptive"):
         dong += ["Đây là nghiên cứu " + ("định tính" if n.thiet_ke == "qualitative" else "mô tả") +
                  ", không kiểm định giả thuyết thống kê; mục tiêu là "

@@ -1350,8 +1350,10 @@ def _dien_khung(sap: str, khung, design_code, hypothesis_type: str = "superiorit
         thay["- **Tiêu chí ngừng/đổi can thiệp cho MỘT người tham gia:** [CẦN — vd đổi liều khi có tác "
              "dụng phụ, tiêu chí rút khỏi nghiên cứu — khác quy tắc dừng CẢ nghiên cứu ở §13]  "] = (
             f"- **Tiêu chí ngừng/đổi can thiệp cho MỘT người tham gia:** {khung['ngung_mot_nguoi']}{nhan}  ")
-    # quần thể phân tích CHÍNH suy từ chiến lược biến cố xen ngang của estimand G1 (treatment-policy ⇒ ITT)
-    if khung.get("itt_tu_estimand"):
+    # quần thể phân tích CHÍNH suy từ chiến lược biến cố xen ngang của estimand G1 (treatment-policy ⇒ ITT); 15/12/2026
+    # (giả lập thí điểm): biến thể đã khai câu quần thể riêng thì điền cả khi estimand dùng chiến lược khác — trước đó ô
+    # [CẦN] hỏi lại điều G1 đã chốt
+    if khung.get("itt_tu_estimand") or khung.get("quan_the_phan_tich_bien_the"):
         # 11/12/2026 (YC-06): biến thể không có nhóm (loạt N-of-1) khai câu quần thể riêng — «phân tích theo nhóm được
         # phân bổ» sai sự thật cấu trúc
         qt_bt = khung.get("quan_the_phan_tich_bien_the")

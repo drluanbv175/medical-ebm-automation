@@ -2,6 +2,70 @@
  "ghi_chu": "Mảnh của PR biến thể thử nghiệm ngẫu nhiên thí điểm/khả thi (15/12/2026 — pilot_feasibility): bộ tính cỡ mẫu theo khoảng tin cậy (Cocks & Torgerson 2013, PMID 23195919; sàn Teare 2014, PMID 24993581), G3 khung descriptive_precision cho RCT, bảng K17 CONSORT Pilot 2016 (PMID 27777223), SAP §4/§6 của biến thể, bộ sinh dữ liệu giả lập, G6 sinh 03_analysis.R ước lượng tỷ lệ thay khuôn Cox.",
  "dot_bien": [
   {
+   "ma": "TD-GL-KHONG-LAP-NHAN-CHUYEN-TIEP",
+   "chot": "[Thí điểm] Giá trị tiêu chí chuyển tiếp trong kịch bản không mở đầu bằng nhãn mục (chống nhãn lặp ở đề cương/SAP)",
+   "tep": "tools/gia_lap_bien_the_kho.py",
+   "cu": "    chuyen_tiep = (\"khung đèn giao thông (Avery 2017): giữ chân ≥ 80% · tuân thủ \"\n",
+   "moi": "    chuyen_tiep = (\"Tiêu chí chuyển tiếp ấn định trước: khung đèn giao thông (Avery 2017): giữ chân ≥ 80% · tuân thủ \"\n",
+   "test": "tests/test_bien_the_thi_diem_20261215.py"
+  },
+  {
+   "ma": "TD-GL-KHONG-LAP-NHAN-XAC-DINH",
+   "chot": "[Thí điểm] Giá trị thử nghiệm xác định dự kiến trong kịch bản không mở đầu bằng nhãn mục",
+   "tep": "tools/gia_lap_bien_the_kho.py",
+   "cu": "            \"thu_nghiem_xac_dinh\": (\"tin nhắn nhắc uống thuốc so với chăm sóc thường quy, kết cục chính kiểm \"\n",
+   "moi": "            \"thu_nghiem_xac_dinh\": (\"Thử nghiệm xác định dự kiến: tin nhắn nhắc uống thuốc so với chăm sóc thường quy, kết cục chính kiểm \"\n",
+   "test": "tests/test_bien_the_thi_diem_20261215.py"
+  },
+  {
+   "ma": "TD-G4-QUAN-THE-BIEN-THE",
+   "chot": "[Thí điểm] SAP điền quần thể phân tích của biến thể khi estimand không phải treatment-policy",
+   "tep": "tools/run_g4_auto.py",
+   "cu": "    if khung.get(\"itt_tu_estimand\") or khung.get(\"quan_the_phan_tich_bien_the\"):\n",
+   "moi": "    if khung.get(\"itt_tu_estimand\"):\n",
+   "test": "tests/test_bien_the_thi_diem_20261215.py"
+  },
+  {
+   "ma": "TD-BT-QUAN-THE-PHAN-TICH",
+   "chot": "[Thí điểm] Sổ biến thể khai câu quần thể phân tích CHÍNH theo từng chỉ số khả thi",
+   "tep": "tools/bien_the_thiet_ke.py",
+   "cu": "            \"quan_the_phan_tich\": (\"Mọi người được ngẫu nhiên hoá, theo nhóm được phân bổ — mẫu số chung của các \"",
+   "moi": "            \"_bo_quan_the\": (\"Mọi người được ngẫu nhiên hoá, theo nhóm được phân bổ — mẫu số chung của các \"",
+   "test": "tests/test_bien_the_thi_diem_20261215.py"
+  },
+  {
+   "ma": "TD-BT-CAU-GIA-THUYET",
+   "chot": "[Thí điểm] Sổ biến thể khai câu «không kiểm định giả thuyết hiệu quả» (CONSORT Pilot 2b)",
+   "tep": "tools/bien_the_thiet_ke.py",
+   "cu": "        \"cau_gia_thuyet\": (\"thử nghiệm ngẫu nhiên thí điểm/khả thi, không kiểm định giả thuyết hiệu quả — mục tiêu và \"",
+   "moi": "        \"_bo_cau\": (\"thử nghiệm ngẫu nhiên thí điểm/khả thi, không kiểm định giả thuyết hiệu quả — mục tiêu và \"",
+   "test": "tests/test_bien_the_thi_diem_20261215.py"
+  },
+  {
+   "ma": "TD-G10-GIA-THUYET",
+   "chot": "[Thí điểm] Đề cương thống nhất G10 nói rõ không áp dụng giả thuyết thay ô [CẦN]",
+   "tep": "tools/run_g10_assemble.py",
+   "cu": "    elif cau_bt:\n",
+   "moi": "    elif False:\n",
+   "test": "tests/test_bien_the_thi_diem_20261215.py"
+  },
+  {
+   "ma": "TD-SDC-GIA-THUYET",
+   "chot": "[Thí điểm] Đề cương nộp Hội đồng không gọi thử nghiệm thí điểm là «nghiên cứu mô tả»",
+   "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
+   "cu": "    elif gt.startswith(\"descriptive\") and ma_bien_the(n) and BTTK.BIEN_THE[ma_bien_the(n)].get(\"cau_gia_thuyet\"):\n",
+   "moi": "    elif False:\n",
+   "test": "tests/test_bien_the_thi_diem_20261215.py"
+  },
+  {
+   "ma": "TD-GL-MUC-TIEU-CHUNG",
+   "chot": "[Thí điểm] Kịch bản giả lập chốt mục tiêu chung (ba mục tiêu cụ thể)",
+   "tep": "tools/gia_lap_bien_the_kho.py",
+   "cu": "        \"aim\": (\"Đánh giá tính khả thi của thử nghiệm ngẫu nhiên tin nhắn nhắc uống thuốc ở người tăng huyết áp \"",
+   "moi": "        \"_aim\": (\"Đánh giá tính khả thi của thử nghiệm ngẫu nhiên tin nhắn nhắc uống thuốc ở người tăng huyết áp \"",
+   "test": "tests/test_bien_the_thi_diem_20261215.py"
+  },
+  {
    "ma": "TD-G7-KET-THUC-O-CAN",
    "chot": "[Thí điểm] G7: thí điểm chưa khai lý do kết thúc ⇒ ô [CẦN] (CONSORT Pilot 2016 mục 14b)",
    "tep": "tools/run_g7_auto.py",

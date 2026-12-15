@@ -1444,7 +1444,8 @@ def _thi_diem(rct: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, Any]: 
     moc = f"Tháng thứ {th} sau ngẫu nhiên hoá"
     kha_thi = (f"tỷ lệ giữ chân tới tháng {th}, tỷ lệ tuân thủ tin nhắn nhắc ở nhóm can thiệp và tỷ lệ đủ dữ liệu kết "
                "cục lâm sàng")
-    chuyen_tiep = ("Tiêu chí chuyển tiếp ấn định trước (khung đèn giao thông, Avery 2017): giữ chân ≥ 80% · tuân thủ "
+    # Giá trị KHÔNG lặp nhãn mục «Tiêu chí chuyển tiếp ấn định trước» mà bộ sinh đã in (15/12/2026)
+    chuyen_tiep = ("khung đèn giao thông (Avery 2017): giữ chân ≥ 80% · tuân thủ "
                    "tin nhắn ≥ 70% · đủ dữ liệu ≥ 85% ⇒ tiến hành thử nghiệm xác định; giữ chân 65–79% · tuân thủ "
                    "50–69% · đủ dữ liệu 70–84% ⇒ tiến hành có sửa đổi (đổi cách nhắc, tăng gọi nhắc hẹn); giữ chân "
                    "< 65% · tuân thủ < 50% · đủ dữ liệu < 70% ⇒ không tiến hành khi chưa thiết kế lại")
@@ -1478,6 +1479,11 @@ def _thi_diem(rct: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, Any]: 
         "research_question": ("Ở người tăng huyết áp điều trị ngoại trú, thử nghiệm ngẫu nhiên tin nhắn nhắc uống "
                               f"thuốc có khả thi không — tỷ lệ giữ chân tới tháng {th}, tuân thủ tin nhắn và đủ "
                               "dữ liệu kết cục có đạt tiêu chí chuyển tiếp sang thử nghiệm xác định không?"),
+        # 15/12/2026 (G10-AUTO-09, giả lập trọn vòng): ba mục tiêu cụ thể ⇒ G10 không suy được mục tiêu chung (chỉ suy
+        # khi G1 có MỘT mục tiêu) — PI chốt mục tiêu chung như rct_kinh_te/rct_hon_hop
+        "aim": ("Đánh giá tính khả thi của thử nghiệm ngẫu nhiên tin nhắn nhắc uống thuốc ở người tăng huyết áp "
+                "điều trị ngoại trú (giữ chân, tuân thủ can thiệp, đủ dữ liệu kết cục) để quyết định có tiến hành thử "
+                "nghiệm xác định"),
         "objectives": [f"Ước lượng tỷ lệ giữ chân người tham gia tới tháng {th} kèm KTC 95%",
                        "Ước lượng tỷ lệ tuân thủ tin nhắn nhắc ở nhóm can thiệp và tỷ lệ đủ dữ liệu kết cục lâm sàng "
                        "kèm KTC 95%",
@@ -1521,9 +1527,11 @@ def _thi_diem(rct: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, Any]: 
             "khong_kiem_dinh_hieu_qua": ("Thí điểm không kiểm định giả thuyết hiệu quả và không báo giá trị p so sánh "
                                          "giữa nhóm; kiểm soát huyết áp chỉ mô tả theo nhóm kèm KTC để ước lượng tham "
                                          "số cho thử nghiệm xác định"),
-            "thu_nghiem_xac_dinh": ("Thử nghiệm xác định dự kiến: tin nhắn nhắc uống thuốc so với chăm sóc thường quy, "
-                                    "kết cục chính kiểm soát huyết áp tháng 6; thí điểm ước lượng tỷ lệ kiểm soát ở "
-                                    "nhóm chứng và tỷ lệ giữ chân để tính cỡ mẫu"),
+            # 15/12/2026: giá trị KHÔNG mang lại nhãn của mục — bộ sinh đã in nhãn ⇒ đề cương nộp và SAP từng in
+            # «Thử nghiệm xác định dự kiến: Thử nghiệm xác định dự kiến: …»
+            "thu_nghiem_xac_dinh": ("tin nhắn nhắc uống thuốc so với chăm sóc thường quy, kết cục chính kiểm "
+                                    "soát huyết áp tháng 6; thí điểm ước lượng tỷ lệ kiểm soát ở nhóm chứng và tỷ "
+                                    "lệ giữ chân để tính cỡ mẫu thử nghiệm xác định"),
             "co_mau": {
                 "phuong_phap": ("Cỡ mẫu thí điểm theo độ chính xác (Cocks & Torgerson 2013): nửa độ rộng KTC 95% score "
                                 "Wilson của tỷ lệ giữ chân kỳ vọng"),

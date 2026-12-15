@@ -1000,6 +1000,14 @@ BIEN_THE: Dict[str, Dict[str, Any]] = {
                  "thiếu hoàn toàn ngẫu nhiên); nếu thiếu phụ thuộc nhóm hay giá trị đo (MAR/MNAR) thì ước lượng có "
                  "thể lệch — bàn ở phần hạn chế"),
             ),
+            # dòng «Quần thể phân tích CHÍNH» (§4) — 15/12/2026 (giả lập rct_thi_diem: ô [CẦN] hỏi lại estimand
+            # G1 đã chốt): khuôn RCT chỉ suy «ITT» từ chiến lược treatment-policy; thí điểm coi rút lui/mất liên lạc
+            # là sự kiện của chính chỉ số giữ chân ⇒ quần thể theo TỪNG chỉ số khả thi (CONSORT Pilot 2016 mục 12a, 16)
+            "quan_the_phan_tich": ("Mọi người được ngẫu nhiên hoá, theo nhóm được phân bổ — mẫu số chung của các "
+                                   "chỉ số khả thi (giữ chân, đủ dữ liệu); chỉ số chỉ đo ở nhóm can thiệp (tuân thủ "
+                                   "can thiệp) tính trên người được phân bổ nhóm đó; rút khỏi nghiên cứu hoặc mất "
+                                   "liên lạc trước mốc cuối là sự kiện của chính chỉ số giữ chân, không điền khuyết; "
+                                   "không có phân tích theo đề cương vì thí điểm không ước lượng hiệu quả"),
             "quan_the_chinh": ("Người được ngẫu nhiên hoá 1:1 vào nhóm can thiệp hoặc nhóm chứng; đơn vị phân tích là"
                                " từng người tham gia; chỉ số khả thi ước lượng trên toàn mẫu và theo nhóm khi phù hợp"),
             "trinh_bay": ("tỷ lệ của từng chỉ số khả thi kèm KTC 95% score Wilson và mẫu số, đặt cạnh ngưỡng tiêu chí"
@@ -1009,6 +1017,13 @@ BIEN_THE: Dict[str, Dict[str, Any]] = {
                         "không ước lượng hiệu ứng can thiệp cần hiệu chỉnh; không hiệu chỉnh hiệp biến, không chọn "
                         "biến"),
         },
+        # 15/12/2026 (giả lập rct_thi_diem): thí điểm nêu MỤC TIÊU/câu hỏi khả thi thay giả thuyết (CONSORT Pilot 2016
+        # mục 2b) — đề cương nộp Hội đồng từng gọi thử nghiệm ngẫu nhiên là «nghiên cứu mô tả», đề cương thống nhất G10
+        # để ô [CẦN] «Giả thuyết» (G10-AUTO-09 chặn gói)
+        "cau_gia_thuyet": ("thử nghiệm ngẫu nhiên thí điểm/khả thi, không kiểm định giả thuyết hiệu quả — mục tiêu và "
+                           "câu hỏi khả thi thay cho giả thuyết (CONSORT Pilot 2016 mục 2b); mục tiêu là ước lượng các "
+                           "chỉ số khả thi với độ chính xác định trước để quyết định có tiến hành thử nghiệm xác định "
+                           "theo tiêu chí chuyển tiếp ấn định trước"),
         "tuong_tac_sap7": ("Không áp dụng — thí điểm không có mô hình đa biến nên không có số hạng tương tác; không "
                            "có nhóm nhỏ tiền định (CONSORT Pilot 2016 mục 12b không áp dụng)"),
         "nhieu_g10": ("Không áp dụng theo nghĩa hiệu chỉnh — phân bổ ngẫu nhiên cân bằng yếu tố nhiễu giữa hai nhóm "
