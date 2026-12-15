@@ -28,6 +28,19 @@ if [ -z "$EBM_WORKSPACE_ROOT" ] && [ ! -x "$ROOT_HOOK" ]; then
   done
 fi
 
+# 16/12/2026: worktree lien ket dat NGOAI cay OneDrive (~/.ebm-worktrees/<ten>, luat «worktree tam khong dat o /private/tmp»)
+# co thu muc cha la ~/.ebm-worktrees ⇒ khong bao gio thay hook goc ⇒ CHAN MOI commit tu worktree. Do 16/12: vi the
+# core.hooksPath cua repo y khoa tren Mac bi dat /dev/null (tat HET hook) va loi ruff/newline lot len CI. Cay chinh cua
+# repo nay ghi o `git config ebm.cayChinh` (B1, .git ngoai cay) ⇒ repo goc la thu muc cha cua cay chinh. Chi thu khi
+# KHONG dat EBM_WORKSPACE_ROOT va cac duong tren khong thay; van khong thay thi CHAN nhu cu (khong noi long cong).
+if [ -z "$EBM_WORKSPACE_ROOT" ] && [ ! -x "$ROOT_HOOK" ]; then
+  CAY_CHINH=$(git config --get ebm.cayChinh 2>/dev/null)
+  if [ -n "$CAY_CHINH" ] && [ -x "$CAY_CHINH/../.githooks/pre-commit" ]; then
+    WORKSPACE_ROOT=$(cd "$CAY_CHINH/.." && pwd)
+    ROOT_HOOK="$WORKSPACE_ROOT/.githooks/pre-commit"
+  fi
+fi
+
 if [ ! -x "$ROOT_HOOK" ]; then
   echo "CHAN COMMIT: khong tim thay hook dong bo workspace: $ROOT_HOOK" >&2
   echo "  Dat EBM_WORKSPACE_ROOT toi thu muc repo goc (chua .claude/agents va .githooks/pre-commit)." >&2

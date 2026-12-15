@@ -1,0 +1,300 @@
+# -*- coding: utf-8 -*-
+"""Kiểm nhanh lỗi cơ học trước khi đẩy — `tools/kiem_nhanh_truoc_day.py` + `.githooks/pre-push` (16/12/2026).
+
+Bác sĩ 16/12/2026: «Giải quyết từng vấn đề theo từng phiên riêng một cách hoàn chỉnh cho tôi để không bị quên làm quá
+trình hoàn thiện bị nhầm lẫn». Vấn đề: CI 40–90 phút/PR đỏ vì lỗi cơ học (newline write_text, sổ đột biến lệch «cu»,
+ruff, manifest, thiếu mục kiểm soát thay đổi, sổ phân công chưa ghi). Test chứng minh: (1) mỗi lỗi cơ học trên một repo
+git giả bị bắt ĐỎ, sửa xong thì xanh; (2) kiểm ĐÚNG commit (thay đổi chưa commit không lẫn vào), `--tai-cho` thì có;
+(3) fail-closed — công cụ con chết, in lỗi mà mã 0, bước hỏng đều là ĐỎ; công cụ vắng là ⚪ không bao giờ xanh;
+(4) hook pre-push chặn đúng mã 1, cho qua mã 0/2; (5) pre-commit y khoa tìm được hook gốc qua `ebm.cayChinh` khi chạy từ
+worktree ngoài cây (nguyên nhân `core.hooksPath=/dev/null`). Ngoại tuyến, dữ liệu giả.
+"""
+from __future__ import annotations
+
+import importlib.util
+import io
+import json
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+_sp = importlib.util.spec_from_file_location("kiem_nhanh_truoc_day", ROOT / "tools" / "kiem_nhanh_truoc_day.py")
+KN = importlib.util.module_from_spec(_sp)
+sys.modules["kiem_nhanh_truoc_day"] = KN
+_sp.loader.exec_module(KN)
+
+CO_GIT = shutil.which("git") is not None
+can_git = pytest.mark.skipif(not CO_GIT, reason="không có git — test dựng repo giả cần git")
+DANH_TINH = {"GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@t", "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@t"}
+NHANH = "feat/r1-1-2-design-gap-remediation"
+
+
+def _git(repo: Path, *a: str) -> str:
+    r = subprocess.run(["git", "-C", str(repo), *a], capture_output=True, text=True, encoding="utf-8",
+                       env=KN.moi_truong_sach(DANH_TINH))
+    assert r.returncode == 0, r.stderr
+    return r.stdout.strip()
+
+
+def _ghi(p: Path, s: str) -> None:
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(s, encoding="utf-8", newline="\n")
+
+
+def _commit(repo: Path, thong_diep: str) -> str:
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-q", "-m", thong_diep)
+    return _git(repo, "rev-parse", "HEAD")
+
+
+DONG_GHI_THIEU = 'Path("x").write_text("a", encoding="utf-8")\n'  # da-nen: bo-qua — mẫu vi phạm cho repo giả
+
+
+@pytest.fixture()
+def repo_gia(tmp_path, monkeypatch):
+    """Repo y khoa giả: chốt newline + kiểm sổ đột biến THẬT (chép từ repo), một chốt, một sổ, nền origin."""
+    repo = tmp_path / "yk"
+    repo.mkdir()
+    _git(repo, "init", "-q")
+    _git(repo, "config", "core.autocrlf", "false")
+    _ghi(repo / "runtime" / "agent_registry.py", "X = 1\n")
+    for ten in ("kiem_newline_vung_ky.py", "kiem_dot_bien_dinh_ky.py"):
+        _ghi(repo / "tools" / ten, (ROOT / "tools" / ten).read_text(encoding="utf-8"))
+    _ghi(repo / "tools" / "chot.py", "def chot(x):\n    return x > 0\n")
+    _ghi(repo / "config" / "dot_bien_dinh_ky.json", json.dumps({"dot_bien": [
+        {"ma": "T-1", "chot": "chốt giả", "tep": "tools/chot.py", "cu": "return x > 0", "moi": "return x >= 0",
+         "test": "tests/test_chot.py"}]}, ensure_ascii=False))
+    _ghi(repo / "tests" / "test_chot.py", "from pathlib import Path\n\n\ndef test_a(tmp_path):\n"
+         "    Path(tmp_path / 'a').write_text('a', encoding='utf-8', newline='\\n')\n")
+    nen = _commit(repo, "nền")
+    _git(repo, "update-ref", f"refs/remotes/origin/{NHANH}", nen)
+    monkeypatch.setenv("EBM_KIEM_NHANH_TAM", str(tmp_path / "tam"))
+    return repo
+
+
+def _tt(kq: dict) -> dict:
+    return {b["ma"]: b["trang_thai"] for b in kq["buoc"]}
+
+
+# ───────────── đơn vị ─────────────
+
+def test_doc_pre_push_bo_ref_xoa_tag_va_trung():
+    z = "0" * 40
+    dong = [f"refs/heads/a {'1' * 40} refs/heads/a {z}",
+            f"refs/heads/b {z} refs/heads/b {'2' * 40}",          # xoá nhánh
+            f"refs/tags/v1 {'3' * 40} refs/tags/v1 {z}",          # tag
+            f"refs/heads/c {'1' * 40} refs/heads/c {z}",          # trùng sha
+            "rác"]
+    assert KN.doc_pre_push(dong) == ["1" * 40]
+
+
+def test_ket_qua_lenh_fail_closed():
+    assert KN.ket_qua_lenh(None, "hết giờ").trang_thai == KN.DO
+    assert KN.ket_qua_lenh(3, "x").trang_thai == KN.DO
+    assert KN.ket_qua_lenh(0, "  🔴 a.py:3 — vi phạm\nKẾT: xong").trang_thai == KN.DO
+    assert KN.ket_qua_lenh(0, "SỔ LỆCH: M-1 khớp 0 lần").trang_thai == KN.DO
+    assert KN.ket_qua_lenh(0, "Traceback (most recent call last):\n  x").trang_thai == KN.DO
+    kq = KN.ket_qua_lenh(0, "dòng 1\nKẾT: 🟢 0 vi phạm")
+    assert kq.trang_thai == KN.XANH and kq.chi_tiet == ["KẾT: 🟢 0 vi phạm"]
+    assert KN.ket_qua_lenh(1, "ổn", ma_xanh=(0, 1)).trang_thai == KN.XANH
+    assert "in dấu lỗi mà mã thoát 0" in KN.ket_qua_lenh(0, "✗ hỏng").chi_tiet[0]
+
+
+def test_ma_thoat_do_thang_chua_do():
+    K = KN.KetQua
+    assert KN.ma_thoat([("a", K(KN.XANH)), ("b", K(KN.BO_QUA)), ("c", K(KN.CANH_BAO))]) == 0
+    assert KN.ma_thoat([("a", K(KN.XANH)), ("b", K(KN.CHUA_DO))]) == 2
+    assert KN.ma_thoat([("a", K(KN.CHUA_DO)), ("b", K(KN.DO))]) == 1
+
+
+def test_chi_du_lieu_chi_khi_moi_tep_la_du_lieu():
+    assert KN.chi_du_lieu("y_khoa", [("M", "exports/a/b.md"), ("A", "reports/x.json")])
+    assert not KN.chi_du_lieu("y_khoa", [("M", "exports/a/b.md"), ("M", "tools/x.py")])
+    assert not KN.chi_du_lieu("y_khoa", [])
+    assert KN.chi_du_lieu("goc", [("M", "cloud-mirror/a.json"), ("M", "data/sources.json")])
+
+
+def test_buoc_hong_la_do(monkeypatch):
+    def hong(bc):
+        raise RuntimeError("vỡ")
+    monkeypatch.setitem(KN.HO_SO, "y_khoa", [("hong", hong)])
+    bc = KN.BoiCanh(goc=ROOT, ho_so="y_khoa", sha="x", nen="y", doi=[("M", "tools/a.py")])
+    (ma, kq), = KN.chay_cac_buoc(bc)
+    assert kq.trang_thai == KN.DO and "bước hỏng" in kq.chi_tiet[0]
+
+
+def test_nut_he_that_vang_la_chua_do(tmp_path):
+    bc = KN.BoiCanh(goc=tmp_path, ho_so="y_khoa", sha="x", nen="y", doi=[("M", "tools/a.py")])
+    kq = KN.b_he_that(bc, ("tests/test_khong_co.py::test_x",))
+    assert kq.trang_thai == KN.CHUA_DO
+
+
+def test_moi_nut_he_that_co_that_o_repo():
+    """Đổi tên/xoá một test hệ thật mà không sửa danh sách ⇒ bước he_that lặng lẽ thành ⚪ — chặn ở đây."""
+    vang = [n for n in KN.NUT_HE_THAT_Y_KHOA if not KN.nut_co_that(ROOT, n)]
+    assert vang == []
+
+
+def test_nhan_ho_so():
+    assert KN.nhan_ho_so(ROOT) == "y_khoa"
+
+
+# ───────────── tích hợp trên repo git giả ─────────────
+
+@can_git
+def test_loi_co_hoc_bi_bat_roi_sua_thi_xanh(repo_gia, tmp_path):
+    # chèn mã mới làm gãy «cu» của đột biến cũ + write_text thiếu newline + lỗi cú pháp
+    _ghi(repo_gia / "tools" / "chot.py", "def chot(x):\n    return x >= 1\n")
+    _ghi(repo_gia / "tests" / "test_moi.py", "from pathlib import Path\n" + DONG_GHI_THIEU)
+    _ghi(repo_gia / "tools" / "hong.py", "def f(:\n    pass\n")
+    sha = _commit(repo_gia, "lỗi")
+    kq = KN.kiem_mot(repo_gia, sha, None, None, ["bien_dich", "newline", "so_dot_bien"], False)
+    assert _tt(kq) == {"bien_dich": KN.DO, "newline": KN.DO, "so_dot_bien": KN.DO}
+    assert kq["ma_thoat"] == 1 and kq["so_tep_doi"] == 3
+    chi = {b["ma"]: " ".join(b["chi_tiet"]) for b in kq["buoc"]}
+    assert "tools/hong.py" in chi["bien_dich"] and "test_moi.py" in chi["newline"] and "T-1" in chi["so_dot_bien"]
+    assert list((tmp_path / "tam").glob(f"{KN.TIEN_TO_TAM}*")) == []        # worktree tạm đã gỡ
+    # sửa tại nguồn: sổ theo mã mới, newline, cú pháp
+    so = json.loads((repo_gia / "config" / "dot_bien_dinh_ky.json").read_text(encoding="utf-8"))
+    so["dot_bien"][0].update(cu="return x >= 1", moi="return x >= 0")
+    _ghi(repo_gia / "config" / "dot_bien_dinh_ky.json", json.dumps(so, ensure_ascii=False))
+    _ghi(repo_gia / "tests" / "test_moi.py",
+         "from pathlib import Path\nPath('x').write_text('a', encoding='utf-8', newline='\\n')\n")
+    _ghi(repo_gia / "tools" / "hong.py", "def f():\n    pass\n")
+    sha2 = _commit(repo_gia, "sửa")
+    kq2 = KN.kiem_mot(repo_gia, sha2, None, None, ["bien_dich", "newline", "so_dot_bien"], False)
+    assert _tt(kq2) == {"bien_dich": KN.XANH, "newline": KN.XANH, "so_dot_bien": KN.XANH} and kq2["ma_thoat"] == 0
+
+
+@can_git
+def test_kiem_dung_commit_khong_lan_thay_doi_chua_commit(repo_gia):
+    _ghi(repo_gia / "tools" / "them.py", "X = 2\n")
+    sha = _commit(repo_gia, "sạch")
+    _ghi(repo_gia / "tests" / "test_ban.py", "from pathlib import Path\n" + DONG_GHI_THIEU)
+    kq = KN.kiem_mot(repo_gia, sha, None, None, ["newline"], False)
+    assert _tt(kq) == {"newline": KN.XANH}                       # tệp chưa track không thuộc commit
+    kq_tai_cho = KN.kiem_mot(repo_gia, None, None, None, ["newline"], True)
+    assert _tt(kq_tai_cho) == {"newline": KN.DO}                 # --tai-cho thì thấy
+
+
+@can_git
+def test_chi_doi_du_lieu_thi_bo_qua_moi_buoc(repo_gia):
+    _ghi(repo_gia / "exports" / "de-tai" / "ghi.md", "dữ liệu\n")
+    sha = _commit(repo_gia, "dữ liệu")
+    kq = KN.kiem_mot(repo_gia, sha, None, None, None, False)
+    assert set(_tt(kq).values()) == {KN.BO_QUA} and kq["ma_thoat"] == 0
+
+
+@can_git
+def test_cong_cu_vang_la_chua_do_khong_phai_xanh(repo_gia):
+    _ghi(repo_gia / "tools" / "them.py", "X = 2\n")
+    sha = _commit(repo_gia, "thêm")
+    kq = KN.kiem_mot(repo_gia, sha, None, None, ["manifest", "kiem_soat_thay_doi", "quan_tri_agent"], False)
+    assert set(_tt(kq).values()) == {KN.CHUA_DO} and kq["ma_thoat"] == 2
+
+
+@can_git
+def test_kiem_soat_thay_doi_ngoai_kiem_soat_la_do(repo_gia):
+    _ghi(repo_gia / "tools" / "khoa_he_thong.py",
+         "def kiem_thay_doi(g):\n"
+         "    return {'trang_thai': 'NGOAI_KIEM_SOAT', 'chi_tiet': ['1/1 tệp đổi không có mục']}\n")
+    sha = _commit(repo_gia, "khoá giả")
+    kq = KN.kiem_mot(repo_gia, sha, None, None, ["kiem_soat_thay_doi"], False)
+    b = kq["buoc"][0]
+    assert b["trang_thai"] == KN.DO and "them-thay-doi" in b["goi_y"]
+    _ghi(repo_gia / "tools" / "khoa_he_thong.py",
+         "def kiem_thay_doi(g):\n    return {'trang_thai': 'CO_KIEM_SOAT', 'chi_tiet': []}\n")
+    sha2 = _commit(repo_gia, "có mục")
+    kq2 = KN.kiem_mot(repo_gia, sha2, None, None, ["kiem_soat_thay_doi"], False)
+    assert _tt(kq2) == {"kiem_soat_thay_doi": KN.XANH}
+
+
+@can_git
+def test_ruff_bat_loi_tep_doi(repo_gia):
+    if KN.tim_ruff(sys.executable) is None:
+        pytest.skip("máy này không có ruff")
+    _ghi(repo_gia / "tools" / "thua.py", "import os\n")
+    sha = _commit(repo_gia, "import thừa")
+    kq = KN.kiem_mot(repo_gia, sha, None, None, ["ruff"], False)
+    assert kq["buoc"][0]["trang_thai"] == KN.DO and "F401" in " ".join(kq["buoc"][0]["chi_tiet"])
+
+
+@can_git
+def test_main_pre_push_chan_khi_do_cho_qua_khi_xoa_ref(repo_gia, monkeypatch, capsys):
+    _ghi(repo_gia / "tests" / "test_moi.py", "from pathlib import Path\n" + DONG_GHI_THIEU)
+    sha = _commit(repo_gia, "lỗi")
+    z = "0" * 40
+    monkeypatch.setattr(sys, "stdin", io.StringIO(f"refs/heads/x {sha} refs/heads/x {z}\n"))
+    assert KN.main(["--pre-push", "--repo", str(repo_gia), "--chi", "newline"]) == 1
+    assert "CÓ LỖI CƠ HỌC" in capsys.readouterr().out
+    monkeypatch.setattr(sys, "stdin", io.StringIO(f"refs/heads/x {z} refs/heads/x {sha}\n"))
+    assert KN.main(["--pre-push", "--repo", str(repo_gia)]) == 0
+
+
+# ───────────── hook git ─────────────
+
+can_sh = pytest.mark.skipif(shutil.which("sh") is None or os.name == "nt",
+                            reason="cần sh POSIX (hook git chạy bằng sh) — không đo trên Windows")
+
+
+def _cong_cu_gia(repo: Path, ma: int) -> None:
+    _ghi(repo / "tools" / "kiem_nhanh_truoc_day.py", f"import sys\nsys.stdin.read()\nsys.exit({ma})\n")
+
+
+@can_git
+@can_sh
+@pytest.mark.parametrize("ma, mong", [(0, 0), (1, 1), (2, 0)])
+def test_hook_pre_push_chan_dung_ma_1(tmp_path, ma, mong):
+    repo = tmp_path / "r"
+    repo.mkdir()
+    _git(repo, "init", "-q")
+    _cong_cu_gia(repo, ma)
+    hook = repo / ".githooks" / "pre-push"
+    _ghi(hook, (ROOT / ".githooks" / "pre-push").read_text(encoding="utf-8"))
+    env = KN.moi_truong_sach({"HOME": str(tmp_path / "home")})    # không có ~/.ebm-venv ⇒ dùng python3 của PATH
+    env["PATH"] = os.pathsep.join([str(Path(sys.executable).parent), env.get("PATH", "")])
+    r = subprocess.run(["sh", str(hook), "origin", "x"], cwd=repo, input="", capture_output=True, text=True,
+                       encoding="utf-8", env=env)
+    assert r.returncode == mong, r.stderr
+    if ma == 1:
+        assert "CHAN PUSH" in r.stderr
+
+
+@can_git
+def test_hook_pre_push_thuc_thi_trong_git():
+    if not (ROOT / ".git").exists():
+        pytest.skip("không có kho git")
+    r = subprocess.run(["git", "-C", str(ROOT), "ls-files", "-s", ".githooks/pre-push"], capture_output=True,
+                       text=True, encoding="utf-8", env=KN.moi_truong_sach())
+    assert r.stdout.startswith("100755 "), r.stdout
+
+
+@can_git
+@can_sh
+def test_pre_commit_tim_hook_goc_qua_cay_chinh_tu_worktree_ngoai_cay(tmp_path):
+    """Worktree ở ~/.ebm-worktrees/<tên> có cha không chứa hook gốc ⇒ trước 16/12 CHẶN mọi commit; nay đi qua
+    `git config ebm.cayChinh` tới repo gốc (hook giả để dấu vết) — không nới cổng: vẫn chạy hook gốc."""
+    ws = tmp_path / "ws"
+    cay = ws / "medical-ebm-automation"
+    cay.mkdir(parents=True)
+    dau = tmp_path / "da_chay_hook_goc"
+    _ghi(ws / ".githooks" / "pre-commit", f"#!/bin/sh\necho hook-goc > '{dau}'\nexit 0\n")
+    (ws / ".githooks" / "pre-commit").chmod(0o755)
+    _git(cay, "init", "-q")
+    _ghi(cay / "a.txt", "a\n")
+    _commit(cay, "a")
+    _git(cay, "config", "ebm.cayChinh", str(cay))
+    wt = tmp_path / "worktrees" / "wt"
+    _git(cay, "worktree", "add", "-q", "--detach", str(wt))
+    hook = wt / ".githooks" / "pre-commit"
+    _ghi(hook, (ROOT / ".githooks" / "pre-commit").read_text(encoding="utf-8"))
+    env = KN.moi_truong_sach()
+    env.pop("EBM_WORKSPACE_ROOT", None)
+    r = subprocess.run(["sh", str(hook)], cwd=wt, capture_output=True, text=True, encoding="utf-8", env=env)
+    assert "khong tim thay hook dong bo workspace" not in r.stderr
+    assert dau.is_file() and dau.read_text(encoding="utf-8").strip() == "hook-goc"
