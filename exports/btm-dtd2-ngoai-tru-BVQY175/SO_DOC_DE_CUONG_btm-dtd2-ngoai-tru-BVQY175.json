@@ -1627,11 +1627,11 @@
    "loai": "cau"
   },
   "cau:1.4:9": {
-   "bam": "140d0eb4483e15ee",
+   "bam": "063f7e703728c1c1",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 203–275 (Chương 1): số liệu đối chiếu PubMed tóm tắt/toàn văn — [24] [29] [32] [42] [54] [58] [16] [19] [46] [49] [56] [60] [62] [17] (toàn văn PMC11538071 Bảng 3) khớp; bảng tổng hợp 1.4 khớp văn xuôi; khoảng trống 1.6 nhất quán với mục tiêu",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-02T07:30:06",
+   "can_cu": "Đọc cả câu 15/12/2026 sau khi thêm chú thích. Toàn văn [24] (DOI 10.1016/j.pcd.2026.02.007, CC BY 4.0), mục hạn chế: «CKD classification relied on single-point eGFR and/or uACR measurements … without confirmation of persistence over at least three months»; 32,0% và 54% khớp Results của tóm tắt PubMed 41741270.",
+   "vai": "Claude (đọc K21, lời bác sĩ 15/12 «Duyệt a,b và c» mục a)",
+   "thoi_diem": "2026-12-15T08:09:10",
    "loai": "cau"
   },
   "cau:1.4:10": {
@@ -5395,11 +5395,11 @@
    "loai": "cau"
   },
   "cau:3.6.1:14": {
-   "bam": "ce8032470a6dce4f",
+   "bam": "04a46d8b9ab54ac6",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 717–796 (3.6–3.7): số liệu bàn luận khớp Chương 1 và nguồn; 39/39 đồng thuận ⇒ cận dưới KTC 95% Wilson ≈ 91% đúng; hạn chế và phạm vi suy rộng nhất quán thiết kế hồi cứu một cơ sở",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-02T07:30:06",
+   "can_cu": "Đọc cả câu 15/12/2026 sau khi thêm chú thích. Toàn văn [24] mục hạn chế: phân loại BTM dựa trên eGFR và/hoặc uACR một lần đo, không xác nhận tồn tại ≥ 3 tháng; 32,0% khớp tóm tắt PubMed 41741270.",
+   "vai": "Claude (đọc K21, lời bác sĩ 15/12 «Duyệt a,b và c» mục a)",
+   "thoi_diem": "2026-12-15T08:09:10",
    "loai": "cau"
   },
   "cau:3.6.1:15": {
@@ -5427,19 +5427,19 @@
    "loai": "cau"
   },
   "cau:3.6.1:18": {
-   "bam": "1730184d0224f57a",
+   "bam": "cfb3f40dda670e0e",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 717–796 (3.6–3.7): số liệu bàn luận khớp Chương 1 và nguồn; 39/39 đồng thuận ⇒ cận dưới KTC 95% Wilson ≈ 91% đúng; hạn chế và phạm vi suy rộng nhất quán thiết kế hồi cứu một cơ sở",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-02T07:30:06",
+   "can_cu": "Đọc cả câu 15/12/2026 sau khi thêm chú thích. Toàn văn [24] mục hạn chế (một lần đo, không xác nhận ≥ 3 tháng); tóm tắt PubMed 41741270: «54 % undiagnosed … mainly in patients with isolated eGFR or uACR abnormalities».",
+   "vai": "Claude (đọc K21, lời bác sĩ 15/12 «Duyệt a,b và c» mục a)",
+   "thoi_diem": "2026-12-15T08:09:10",
    "loai": "cau"
   },
   "cau:3.6.1:19": {
-   "bam": "d97af7bf88635664",
+   "bam": "bf3c8117e3b817d2",
    "ket_qua": "dat",
-   "can_cu": "Đọc cả câu 14/12/2026 sau sửa theo toàn văn. Toàn văn [42]: Methods «at least two … documented at least 60 days apart»; Results 3.3 «from 22.0% in patients with normal eGFR (>90…) but … UACR (≥30 mg/g) to 87.7% in patients with end-stage kidney disease (eGFR < 15…)» — số này của toàn quần thể; 52,7% ở ĐTĐ típ 2.",
-   "vai": "Claude (đọc K21, CAPA-20261214-01 BTM)",
-   "thoi_diem": "2026-12-14T18:20:54",
+   "can_cu": "Đọc cả câu 15/12/2026: chỉ thêm [42] vào mệnh đề trước «;» (K10 — số liệu 52,7% phải mang trích dẫn trong cùng mệnh đề); nội dung không đổi, đã đối chiếu toàn văn [42] ngày 14/12 (52,7% ở ĐTĐ típ 2; hai giá trị cách ≥ 60 ngày).",
+   "vai": "Claude (đọc K21, lời bác sĩ 15/12 «Duyệt a,b và c» mục a)",
+   "thoi_diem": "2026-12-15T08:09:10",
    "loai": "cau"
   },
   "cau:3.6.1:20": {
@@ -22330,6 +22330,42 @@
    "can_cu": "Đọc cả câu 14/12/2026 sau sửa theo toàn văn. Toàn văn [28] Bảng 5 + Abstract «(74.1 vs 84.6%)»: 84,6% ở nhóm A2–A3, 73,9–94,9% giữa các nước, một lần đo, không giới hạn tăng huyết áp; câu nối [50] 64,1% ở người có cả BTM và ĐTĐ típ 2 tại Anh giữ nguyên nghĩa.",
    "vai": "Claude (đọc K21, CAPA-20261214-01 BTM)",
    "thoi_diem": "2026-12-14T18:20:54",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:1.4:9",
+   "bam": "063f7e703728c1c1",
+   "ket_qua": "dat",
+   "can_cu": "Đọc cả câu 15/12/2026 sau khi thêm chú thích. Toàn văn [24] (DOI 10.1016/j.pcd.2026.02.007, CC BY 4.0), mục hạn chế: «CKD classification relied on single-point eGFR and/or uACR measurements … without confirmation of persistence over at least three months»; 32,0% và 54% khớp Results của tóm tắt PubMed 41741270.",
+   "vai": "Claude (đọc K21, lời bác sĩ 15/12 «Duyệt a,b và c» mục a)",
+   "thoi_diem": "2026-12-15T08:09:10",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:3.6.1:14",
+   "bam": "04a46d8b9ab54ac6",
+   "ket_qua": "dat",
+   "can_cu": "Đọc cả câu 15/12/2026 sau khi thêm chú thích. Toàn văn [24] mục hạn chế: phân loại BTM dựa trên eGFR và/hoặc uACR một lần đo, không xác nhận tồn tại ≥ 3 tháng; 32,0% khớp tóm tắt PubMed 41741270.",
+   "vai": "Claude (đọc K21, lời bác sĩ 15/12 «Duyệt a,b và c» mục a)",
+   "thoi_diem": "2026-12-15T08:09:10",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:3.6.1:18",
+   "bam": "cfb3f40dda670e0e",
+   "ket_qua": "dat",
+   "can_cu": "Đọc cả câu 15/12/2026 sau khi thêm chú thích. Toàn văn [24] mục hạn chế (một lần đo, không xác nhận ≥ 3 tháng); tóm tắt PubMed 41741270: «54 % undiagnosed … mainly in patients with isolated eGFR or uACR abnormalities».",
+   "vai": "Claude (đọc K21, lời bác sĩ 15/12 «Duyệt a,b và c» mục a)",
+   "thoi_diem": "2026-12-15T08:09:10",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:3.6.1:19",
+   "bam": "bf3c8117e3b817d2",
+   "ket_qua": "dat",
+   "can_cu": "Đọc cả câu 15/12/2026: chỉ thêm [42] vào mệnh đề trước «;» (K10 — số liệu 52,7% phải mang trích dẫn trong cùng mệnh đề); nội dung không đổi, đã đối chiếu toàn văn [42] ngày 14/12 (52,7% ở ĐTĐ típ 2; hai giá trị cách ≥ 60 ngày).",
+   "vai": "Claude (đọc K21, lời bác sĩ 15/12 «Duyệt a,b và c» mục a)",
+   "thoi_diem": "2026-12-15T08:09:10",
    "loai": "cau"
   }
  ]
