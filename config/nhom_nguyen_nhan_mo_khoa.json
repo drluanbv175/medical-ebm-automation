@@ -1,0 +1,50 @@
+{
+ "schema": "nhom_nguyen_nhan_mo_khoa/v1",
+ "mo_ta": "Nhóm NGUYÊN NHÂN GỐC của một lần mở khoá cổng — trục đo tần suất (so_khoa.py tan-suat), KHÁC trục «ai quyết» (quyet_dinh_bac_si | loi_he_thong) của bước 4. Phân nhóm theo thứ tự ưu tiên: (1) nhóm khai lúc mở (`so_khoa.py mo --nhom-mo`); (2) phân loại hồi cứu theo CAPA bên dưới — chuỗi `can_cu` PHẢI có nguyên văn trong trường `truong` của tệp CAPA, không khớp ⇒ không nhận (truy vết, không tin lời khai); (3) cơ chế hỏng LH của lần mở (mã đã gắn nếu có); (4) không khớp gì ⇒ chua_phan_loai (⚪, không bao giờ coi là đã đo). Lập 16/12/2026 theo yêu cầu bác sĩ «Giải quyết từng vấn đề theo từng phiên riêng một cách hoàn chỉnh» — vấn đề «khoá cổng bị khoá rồi mở lại liên tục».",
+ "nhom": {
+  "chuan_doi": "chuẩn của hệ/cổng đổi làm phiên bản đã khoá hết đạt",
+  "loi_noi_dung": "lỗi NỘI DUNG lọt qua khoá, phát hiện sau khi khoá (khoá khi chuẩn chưa đo được lỗi đó)",
+  "sua_sau_khoa": "nội dung đã khoá bị sửa ngoài quy trình (công cụ/phiên ghi đè)",
+  "khac": "khác — quyết định mới của bác sĩ không do lỗi nội dung hay chuẩn đổi; hoặc thay đổi không kéo đủ khâu (LH-03)"
+ },
+ "theo_ma_loi": {
+  "LH-01": "loi_noi_dung",
+  "LH-02": "sua_sau_khoa",
+  "LH-03": "khac",
+  "LH-05": "loi_noi_dung"
+ },
+ "hoi_cuu": [
+  {
+   "study": "btm-dtd2-ngoai-tru-BVQY175",
+   "capa": "CAPA-20261202-01",
+   "nhom": "khac",
+   "truong": "van_de",
+   "can_cu": "áp quyết định của bác sĩ ngày 02/12/2026",
+   "ghi_chu": "đổi tên Hội đồng Y đức theo quyết định A/B của bác sĩ — không phải lỗi nội dung, không phải chuẩn đổi"
+  },
+  {
+   "study": "hai-long-benh-nhan-C1a-BVQY175",
+   "capa": "CAPA-20261209-01",
+   "nhom": "chuan_doi",
+   "truong": "nguyen_nhan_goc",
+   "can_cu": "Vì chuẩn G0-2026.2 (bác sĩ duyệt 08/12/2026) thêm G0-AUTO-09",
+   "ghi_chu": "chuẩn G0 bản 2026.2 làm G0 v2 đã khoá hết đạt"
+  },
+  {
+   "study": "btm-dtd2-ngoai-tru-BVQY175",
+   "capa": "CAPA-20261209-01",
+   "nhom": "chuan_doi",
+   "truong": "nguyen_nhan_goc",
+   "can_cu": "Vì chuẩn G0-2026.2 (bác sĩ duyệt 08/12/2026) thêm G0-AUTO-09",
+   "ghi_chu": "chuẩn G0 bản 2026.2 làm G0 v1 đã khoá hết đạt"
+  },
+  {
+   "study": "btm-dtd2-ngoai-tru-BVQY175",
+   "capa": "CAPA-20261212-01",
+   "nhom": "loi_noi_dung",
+   "truong": "van_de",
+   "can_cu": "có hai thiếu sót của công cụ đo",
+   "ghi_chu": "Hội đồng Khoa học máy phát hiện thiếu sót bộ biến G3 v1 SAU khi khoá — lỗi nội dung lọt khoá, mở theo quyết định bác sĩ"
+  }
+ ]
+}
