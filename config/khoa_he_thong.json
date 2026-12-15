@@ -975,6 +975,35 @@
     "vai": "he_thong",
     "ma": "khoa_he_thong"
    }
+  },
+  {
+   "ma": "TD-20261215-v1-30",
+   "phien_ban": 1,
+   "luc": "2026-12-15T11:15:08Z",
+   "ly_do": "Sổ phạm vi loại nghiên cứu × chuỗi G0–G10 (bác sĩ 15/12/2026: «Hãy đối chiếu lại tất cả cổng của hệ thống nghiên cứu và các hướng dẫn hoàn thiện một nghiên cứu y khoa chuẩn quốc tế; Hãy hoàn chỉnh mọi vấn đề của mọi loại nghiên cứu y khoa.»): config/pham_vi_loai_nghien_cuu.json khai 55 loại nghiên cứu + 28 chuẩn vòng đời; tools/pham_vi_nghien_cuu.py đo trên mã sống (MA_THIET_KE_CHUOI, BIEN_THE, bảng chấm kiem_gia_lap_16, ma trận gia-lap-16.yml, lop_quy_chuan) — đo 15/12: 31/55 loại trọn vòng, 24/28 chuẩn vòng đời nối đúng cổng; sổ không được tự khai trạng thái. 15 PMID chuẩn mới đã tra PubMed + check_citation_retraction (ok). Dạy agent dieu-phoi-nghien-cuu (bản sao byte từ repo gốc). 14 test mới, 11 đột biến PHAM-VI-*. Chỉ đọc: không đổi mã cổng, không đổi tệp đề tài.",
+   "tep": [
+    "tools/pham_vi_nghien_cuu.py",
+    "tests/test_pham_vi_loai_nghien_cuu_20261215.py",
+    "config/pham_vi_loai_nghien_cuu.json",
+    "config/dot_bien/pham-vi-loai-nghien-cuu-20261215.json",
+    "config/phan_cong_cong_cu.json",
+    ".claude/agents/dieu-phoi-nghien-cuu.md"
+   ],
+   "can_cu": [
+    {
+     "loai": "lenh",
+     "gia_tri": "python3 tools/pham_vi_nghien_cuu.py"
+    },
+    {
+     "loai": "tieu_chi",
+     "gia_tri": "tests/test_pham_vi_loai_nghien_cuu_20261215.py"
+    }
+   ],
+   "capa": null,
+   "tac_nhan": {
+    "vai": "he_thong",
+    "ma": "khoa_he_thong"
+   }
   }
  ]
 }

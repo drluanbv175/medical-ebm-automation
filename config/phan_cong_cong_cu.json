@@ -1670,6 +1670,19 @@
     "nt:kiem_soat_cl": "sổ nợ chuẩn báo cáo chỉ được giảm"
    }
   },
+  "pham_vi_nghien_cuu.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "dieu-phoi-nghien-cuu",
+   "cong": ["*"],
+   "viec": "sổ phạm vi loại nghiên cứu × chuỗi G0–G10: loại nào chạy trọn vòng (mã chuỗi/biến thể + kịch bản CI + chuẩn trong sổ quy chuẩn), loại nào CHƯA PHỦ, chuẩn vòng đời nối đúng cổng — chỉ đọc",
+   "nguoi_dung_phu": ["thiet-ke-nghien-cuu"],
+   "nguoi_kiem": [],
+   "chot_kiem": ["tests/test_pham_vi_loai_nghien_cuu_20261215.py"],
+   "nguyen_tac": {
+    "nt:trung_thuc": "trạng thái chỉ do phép đo trên mã sống; sổ không được tự khai trạng thái, loại chưa có đường luôn CHUA_PHU",
+    "tong:bang_chung": "chuẩn mới khai kèm PMID đã tra PubMed và kiểm rút bài"
+   }
+  },
   "kiem_hieu_luc_ban_tin.py": {
    "pham_vi": "ngoai_pham_vi",
    "ly_do": "chốt đánh giá hiệu lực CAPA hệ thống CAPA-20261212-01 của dây chuyền bản tin cảnh báo chứng cứ (lượt tuần, sổ đã gửi, tự phóng) — không phải công cụ một nhiệm vụ G0–G10"
