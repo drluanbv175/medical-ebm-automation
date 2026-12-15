@@ -482,8 +482,15 @@ def sec_cauhoi(cps, meta) -> str:
         lines.append(f"**Câu hỏi PICO/PECO:** {TAG_BS} — bác sĩ xác nhận 4 thành phần "
                      "P-I/E-C-O (đã khởi tạo ở G0, chờ chốt).\n")
     hypothesis = meta.get("hypothesis")
+    import bien_the_thiet_ke as BTTK  # noqa: PLC0415
+
+    cau_bt = BTTK.tra(meta).get("cau_gia_thuyet")
     if hypothesis:
         lines.append(f"**Giả thuyết:** {hypothesis}\n")
+    elif cau_bt:
+        # 15/12/2026 (giả lập rct_thi_diem, G10-AUTO-09): biến thể không kiểm định giả thuyết (thí điểm/khả thi —
+        # CONSORT Pilot 2016 mục 2b) nói rõ điều đó thay ô [CẦN BỔ SUNG]
+        lines.append(f"**Giả thuyết:** Không áp dụng — {cau_bt}.\n")
     else:
         lines.append(f"**Giả thuyết:** {TAG_BS} (với nghiên cứu mô tả có thể không cần "
                      "giả thuyết kiểm định; với nghiên cứu phân tích: nêu H0/H1).\n")

@@ -954,6 +954,17 @@ def evaluate_g3_quality(
             compat_status = "REVIEW"
             compat_evidence = (f"effect_type={effect_type} chỉ hợp lệ cho non-inferiority/equivalence trên rct/cohort "
                                f"(đang: {design_code}, {hypothesis_type})")
+    elif effect_type == "PREVALENCE" and design_code in {"rct", "cohort"}:
+        # 15/12/2026 (biến thể pilot_feasibility): RCT/thuần tập theo ĐỘ CHÍNH XÁC (thí điểm/khả thi — ước lượng chỉ số
+        # khả thi kèm KTC) dùng tỷ lệ ước lượng làm tham số; khung so sánh hai nhóm thì tỷ lệ đơn không phải hiệu ứng
+        if hypothesis_type == "descriptive_precision":
+            compat_status = "PASS"
+            compat_evidence = (f"effect_type=PREVALENCE (tỷ lệ ước lượng theo độ chính xác) cho {design_code} khung "
+                               "descriptive_precision")
+        else:
+            compat_status = "REVIEW"
+            compat_evidence = (f"effect_type=PREVALENCE chỉ hợp lệ cho {design_code} khi khung là "
+                               f"descriptive_precision (đang: {hypothesis_type})")
     elif allowed and effect_type in allowed:
         compat_status = "PASS"
         compat_evidence = f"effect_type={effect_type} hợp lệ cho {design_code}"

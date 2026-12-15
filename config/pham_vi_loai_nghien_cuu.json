@@ -35,7 +35,7 @@
     {"ma": "umbrella_review", "ten": "Tổng quan ô", "nhom": "tong_hop", "duong": {"loai": "bien_the", "ma": "umbrella_review"}, "kich_ban": ["sr_ma_tong_quan_o"]},
     {"ma": "network_meta_analysis", "ten": "Phân tích gộp mạng lưới", "nhom": "tong_hop", "duong": {"loai": "bien_the", "ma": "network_meta_analysis"}, "kich_ban": ["sr_ma_gop_mang_luoi"]},
 
-    {"ma": "pilot_feasibility", "ten": "Nghiên cứu thí điểm và khả thi", "nhom": "can_thiep", "chuan_so": ["CONSORT-PILOT-2016"], "duong": {"loai": "chua_co", "ma_chuoi_du_kien": "rct"}, "kich_ban": []},
+    {"ma": "pilot_feasibility", "ten": "Nghiên cứu thí điểm và khả thi", "nhom": "can_thiep", "duong": {"loai": "bien_the", "ma": "pilot_feasibility"}, "kich_ban": ["rct_thi_diem"]},
     {"ma": "quality_improvement", "ten": "Nghiên cứu cải tiến chất lượng", "nhom": "can_thiep", "chuan_so": ["SQUIRE-2.0"], "duong": {"loai": "chua_co", "ma_chuoi_du_kien": "cohort"}, "kich_ban": []},
     {"ma": "case_report", "ten": "Báo cáo ca lâm sàng", "nhom": "quan_sat", "chuan_so": ["CARE-2013"], "duong": {"loai": "chua_co", "ma_chuoi_du_kien": "cross_sectional"}, "kich_ban": []},
     {"ma": "consensus_delphi", "ten": "Đồng thuận chuyên gia (Delphi, nhóm danh nghĩa)", "nhom": "dong_thuan", "chuan_moi": [{"ten": "ACCORD 2024", "trich": "Gattrell WT và cs. PLoS Med 2024;21(1):e1004326", "pmid": "38261576", "doi": "10.1371/journal.pmed.1004326"}], "duong": {"loai": "chua_co", "ma_chuoi_du_kien": "cross_sectional"}, "kich_ban": []},

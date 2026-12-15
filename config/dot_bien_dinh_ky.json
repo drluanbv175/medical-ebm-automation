@@ -5741,8 +5741,8 @@
    "ma": "K18BT-24A-NHAN-DIEU-KIEN",
    "chot": "[K18 biến thể] khối 24a nhận hộp «Nhận điều kiện…» của bậc thang",
    "tep": "tools/run_g7_auto.py",
-   "cu": "nhan = [b for b in chinh if b[\"buoc\"].casefold().startswith((\"nhận can thiệp\", \"nhận điều kiện\"))]",
-   "moi": "nhan = [b for b in chinh if b[\"buoc\"].casefold().startswith((\"nhận can thiệp\",))]",
+   "cu": "and b[\"buoc\"].casefold().startswith((\"nhận can thiệp\", \"nhận điều kiện\"))]",
+   "moi": "and b[\"buoc\"].casefold().startswith((\"nhận can thiệp\",))]",
    "test": "tests/test_k18_bien_the_20261205.py"
   },
   {

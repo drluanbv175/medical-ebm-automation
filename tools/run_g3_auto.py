@@ -681,7 +681,12 @@ def tinh_n_loi(design_code, effect_type, effect_val, alpha, power, *, p0=0.30, p
                          f"n > ((z₁₋α/₂ + z₁₋β)/|β_min|)² với |β_min| = {_vn(f'{abs(effect_val):.2f}')}, "
                          f"α = {_vn(alpha)} hai phía, lực {power:.0%} ⇒ n = {n}. Công thức gốc dùng α MỘT phía; SAP "
                          "kiểm định hệ số đường dẫn bằng KTC bootstrap HAI phía nên dùng z₁₋α/₂ (thận trọng hơn)")
-    elif design_code == "cross_sectional":
+    elif design_code == "cross_sectional" or (design_code in ("rct", "cohort") and effect_type == "PREVALENCE"
+                                              and hypothesis_type == "descriptive_precision"):
+        # 15/12/2026 (biến thể pilot_feasibility — CONSORT Pilot 2016): RCT/thuần tập mà PI khai «mô tả» ở G0 (thí
+        # điểm/khả thi: ước lượng chỉ số khả thi kèm KTC, không kiểm định hiệu quả) tính cỡ mẫu theo ĐỘ CHÍNH XÁC của
+        # MỘT tỷ lệ như cắt ngang. Trước bản vá nhánh này chỉ mở cho cắt ngang ⇒ RCT thí điểm rơi về «[CẦN EFFECT
+        # SIZE]» (không có hiệu ứng nào để ấn định) hoặc mượn OR/RR của y văn G1 (sai bản chất tham số).
         if not (0 < effect_val < 1):
             raise InvalidEffectSizeError(
                 f"Thiết kế cắt ngang cần TỶ LỆ ước lượng p trong (0,1), nhận được {effect_val}.")
@@ -1450,13 +1455,17 @@ def generate_artifact(study, topic, design_code, design_primary, alpha, power, e
                          "pháp căn bậc hai nghịch đảo (Kock & Hadaya 2018, doi:10.1111/isj.12131),")
             lines.append(f"cần {n_total} người.")
             lines.append(f"Tính thêm {int(dropout*100)}% không trả lời dự kiến, cỡ mẫu cuối = {n_adjusted} người.")
-        elif design_code == "cross_sectional":
+        elif design_code == "cross_sectional" or effect_type == "PREVALENCE":
+            # 15/12/2026: RCT/thuần tập theo độ chính xác (thí điểm/khả thi) dùng cùng khối — tỷ lệ ước lượng không phải
+            # «effect size lấy từ y văn»; nhóm phân bổ nêu số mỗi nhóm, người rời nghiên cứu là «bỏ cuộc»
             _ng_p = (nguon_mo_ta.get("prevalence_source") or
                      ("quy ước thận trọng khi chưa có ước tính" if str(nguon_hieu_qua or "").startswith("mặc định")
                       else "[CẦN NGUỒN — khảo sát tương tự/y văn]"))
             lines.append(f"với tỷ lệ ước lượng p = {effect_val:.2f} ({_ng_p}),")
-            lines.append(f"cần {n_total} người.")
-            lines.append(f"Tính thêm {int(dropout*100)}% không trả lời dự kiến, cỡ mẫu cuối = {n_adjusted} người.")
+            lines.append(f"cần {n_total} người" + (f" ({n_per_group} mỗi nhóm)." if design_code != "cross_sectional"
+                                                   and n_per_group and n_per_group != n_total else "."))
+            _roi = "không trả lời" if design_code == "cross_sectional" else "bỏ cuộc"
+            lines.append(f"Tính thêm {int(dropout*100)}% {_roi} dự kiến, cỡ mẫu cuối = {n_adjusted} người.")
         elif design_code == "diagnostic":
             lines.append(f"với AUC giả định = {effect_val:.2f} (nguồn: "
                          f"{nguon_mo_ta.get('effect_source') or '[CẦN — nghiên cứu chẩn đoán tương tự, PMID/DOI]'}) "
@@ -1949,9 +1958,10 @@ def main():
     elif args.effect_size is not None and args.effect_type:
         effect_val, effect_type = args.effect_size, args.effect_type
         print(f"  → Effect size (từ tham số): {effect_type} = {effect_val}")
-    elif design_code not in ("rct", "cohort", "case_control"):
+    elif design_code not in ("rct", "cohort", "case_control") or args.hypothesis_type == "descriptive_precision":
         # VÁ 04/10/2026 (soát từng cổng, G3-08): cắt ngang/chẩn đoán/thiết kế không dùng power KHÔNG được mượn thước đo
         # liên hệ (HR/OR/RR/ARR%) trích từ G1 làm tham số — một RR 0,80 từng thành «tỷ lệ hiện mắc 80%».
+        # 15/12/2026: cùng lẽ cho RCT/thuần tập PI khai «mô tả» (thí điểm/khả thi — ước lượng tỷ lệ theo độ chính xác).
         effect_val, effect_type = None, None
     else:
         effect_val, effect_type, effect_quality = extract_best_effect(effect_samples)
@@ -1975,7 +1985,9 @@ def main():
     # tests/test_g3_confirmed_n.py cũng phải làm vậy — dấu hiệu ô này sai ngữ
     # nghĩa cho thiết kế mô tả). Nhánh dưới đây nhận p từ --p0 đúng tên gọi của
     # nó, và KHÔNG đổi hành vi khi bác sĩ có truyền --effect-size.
-    if design_code == "cross_sectional" and effect_val is None:
+    if effect_val is None and (design_code == "cross_sectional"
+                               or (design_code in ("rct", "cohort")
+                                   and args.hypothesis_type == "descriptive_precision")):
         _p_est = args.prevalence if args.prevalence is not None else 0.5
         if not (0 < _p_est < 1):
             print(f"❌ LỖI: --prevalence={args.prevalence} phải trong khoảng (0,1) — đây là tỷ lệ "

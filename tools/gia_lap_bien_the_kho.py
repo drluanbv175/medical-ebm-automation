@@ -504,6 +504,7 @@ def kich_ban_kho() -> Dict[str, Dict[str, Any]]:  # noqa: PLR0915 — dữ liệ
     kb["cat_ngang_pls_sem"] = _pls_sem(GL.KICH_BAN["cat_ngang_mo_ta"], vi, tt, _ky_g2, _tra_loi_sap, _nhom_gioi)
     kb["rct_buoc_thang"] = _buoc_thang(kb["rct_cum"], vi)  # 04/12/2026: biến thể stepped-wedge
     kb["rct_bat_cheo"] = _bat_cheo(rct, vi, tt)  # 04/12/2026: biến thể bắt chéo 2 × 2 (Hills–Armitage)
+    kb["rct_thi_diem"] = _thi_diem(rct, vi)  # 15/12/2026: thí điểm/khả thi (CONSORT Pilot 2016)
     kb["thuan_tap_its"] = _chuoi_thoi_gian(coh, vi, tt)  # 04/12/2026: chuỗi thời gian ngắt quãng (hồi quy phân đoạn)
     kb["thuan_tap_truoc_sau"] = _truoc_sau(coh, vi, tt)  # 05/12/2026: trước–sau ghép cặp (McNemar, t ghép cặp)
     kb["thuan_tap_mot_nhanh"] = _mot_nhanh(kb["thuan_tap_truoc_sau"], vi)  # 08/12/2026: một nhánh Simon 5/15 → 18/46
@@ -1349,6 +1350,350 @@ def _bat_cheo(rct: Dict[str, Any], vi: Callable[[str], str], tt: str) -> Dict[st
                                  "biến cố cần biết, do PI quyết định và ghi biên bản (SPIRIT 24c)")}
     bt["ho_so_tron_vong"] = hs
     return bt
+
+
+#: 15/12/2026 — thử nghiệm ngẫu nhiên THÍ ĐIỂM/KHẢ THI trước thử nghiệm xác định của chính câu hỏi tin nhắn nhắc uống
+#: thuốc (kịch bản `rct_nhi_phan`). Cỡ mẫu theo độ chính xác của tỷ lệ giữ chân kỳ vọng 80%, nửa độ rộng KTC 95% Wilson
+#: ±10 điểm % (`co_mau_bien_the.co_mau_thi_diem`: 60 người, làm tròn chẵn cho phân bổ 1:1). Tỷ lệ giữ chân, tuân thủ, đủ
+#: dữ liệu và kiểm soát huyết áp theo nhóm là tham số MÔ PHỎNG; ngưỡng ba mức của tiêu chí chuyển tiếp là giá trị chủ
+#: nhiệm ấn định trước (giả lập) theo khung đèn giao thông của Avery 2017 (PMID 28213598).
+THI_DIEM = {"n": 60, "ty_le_ky_vong": 0.8, "nua_do_rong": 0.1, "giu_chan": 0.85, "tuan_thu": 0.75, "du_du_lieu": 0.92,
+            "p_nhom": {"1": 0.55, "0": 0.42}, "thang": 3}
+
+
+def _thi_diem(rct: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, Any]:  # noqa: PLR0915 — dữ liệu kịch bản
+    """THỬ NGHIỆM NGẪU NHIÊN THÍ ĐIỂM/KHẢ THI (15/12/2026 — bác sĩ: «Hãy hoàn chỉnh mọi vấn đề của mọi loại nghiên cứu y
+    khoa»: biến thể pilot_feasibility phải có kịch bản trọn vòng G0 → G10 trên CI).
+
+    Kế thừa RCT tin nhắn nhắc uống thuốc, nhưng mã đề tài, chủ đề, câu tìm và nền G0 RIÊNG (15/12/2026 — lượt giả lập
+    đầu dùng chung nền G0 của gốc làm Tóm tắt/Giới thiệu bản thảo in chủ đề «Hiệu quả … sau 6 tháng: thử nghiệm lâm sàng
+    ngẫu nhiên có đối chứng» cho một thí điểm khả thi 3 tháng; cùng luật với `cross_sectional_dong_thuan`): trước thử
+    nghiệm xác định, 60 người được phân bổ ngẫu nhiên 1:1 để ước lượng ba chỉ số khả thi —
+    giữ chân tới tháng 3, tuân thủ tin nhắn ở nhóm can thiệp, đủ dữ liệu kết cục — kèm KTC 95% Wilson, so với tiêu chí
+    chuyển tiếp ba mức ấn định trước. Kiểm soát huyết áp tháng 3 chỉ mô tả theo nhóm để ước lượng tham số cho thử
+    nghiệm xác định; không kiểm định giả thuyết hiệu quả (CONSORT Pilot 2016, PMID 27777223). Mọi số liệu là MÔ
+    PHỎNG."""
+    p = THI_DIEM
+    th = p["thang"]
+    import gia_lap_dinh_ky as GL  # noqa: PLC0415 — tránh nhập vòng (GL nhập kich_ban_them)
+
+    td = _sao(rct, study=f"{GL.TIEN_TO_DE_TAI}RCT-THI-DIEM", id_test="rct_thi_diem", goc="rct_nhi_phan",
+              mo_ta="RCT thí điểm/khả thi 1:1 (chỉ số giữ chân, tuân thủ, đủ dữ liệu kèm KTC Wilson)",
+              topic=("Tuyển chọn, giữ chân và tuân thủ tin nhắn nhắc uống thuốc ở người tăng huyết áp điều trị ngoại "
+                     "trú trước thử nghiệm xác định: thử nghiệm ngẫu nhiên thí điểm khả thi"),
+              tieu_de=("Tin nhắn nhắc uống thuốc ở người tăng huyết áp điều trị ngoại trú: thử nghiệm ngẫu nhiên thí "
+                       "điểm khả thi"),
+              query_en=('("text messaging"[tiab] OR "text message"[tiab] OR SMS[tiab] OR "short message"[tiab] OR '
+                        '"Text Messaging"[MeSH]) AND (hypertension[MeSH] OR hypertension[tiab] OR hypertensive[tiab]) '
+                        'AND (pilot[tiab] OR feasibility[tiab] OR "Pilot Projects"[MeSH] OR "Feasibility '
+                        'Studies"[MeSH])'),
+              bien_the={"thi_diem": {
+                  "cot_giu_chan": f"giu_chan_t{th}", "cot_tuan_thu": "tuan_thu_tin_nhan", "cot_nhom": "nhom",
+                  "cot_du_du_lieu": f"du_du_lieu_t{th}", "ket_cuc": f"kiem_soat_t{th}", "ha": f"ha_tt_t{th}",
+                  "nguong": 140, "giu_chan": p["giu_chan"], "tuan_thu": p["tuan_thu"],
+                  "du_du_lieu": p["du_du_lieu"], "p_nhom": p["p_nhom"],
+                  "mat_khi_khong_giu": ["tuan_thu_tin_nhan", f"kiem_soat_t{th}", f"ha_tt_t{th}"]}})
+    bc = ("0, Không | 1, Có", "", "", "")
+    td["bien_so"] = {
+        "bo_bien": [
+            ("record_id", "text", "Mã nghiên cứu", "", "", "", ""),
+            ("ngay_ngau_nhien", "text", "Ngày ngẫu nhiên hoá", "", "date_dmy", "", ""),
+            ("nhom", "radio", "Nhóm phân bổ", "1, Tin nhắn SMS nhắc uống thuốc | 0, Chăm sóc thường quy", "", "", ""),
+            ("tuoi", "text", "Tuổi (năm)", "", "integer", "18", "100"),
+            ("gioi", "radio", "Giới", "1, Nam | 2, Nữ", "", "", ""),
+            (f"giu_chan_t{th}", "radio", f"Còn ở lại nghiên cứu tới lần khám tháng {th} (giữ chân)", *bc),
+            ("tuan_thu_tin_nhan", "radio", "Tuân thủ can thiệp: xác nhận đã đọc ≥ 80% số tin nhắn nhắc trong "
+             f"{th} tháng (chỉ nhóm tin nhắn)", *bc),
+            (f"du_du_lieu_t{th}", "radio", f"Đủ dữ liệu kết cục lâm sàng ở tháng {th} (đo đủ 2 lần huyết áp chuẩn "
+             "hoá)", *bc),
+            (f"ha_tt_t{th}", "text", f"Huyết áp tâm thu tháng {th} (mmHg, trung bình 2 lần đo chuẩn hoá)", "",
+             "integer", "80", "220"),
+            (f"kiem_soat_t{th}", "radio", f"Kiểm soát huyết áp tháng {th} (< 140/90 mmHg)", *bc),
+            ("bien_co_bat_loi", "radio", f"Có biến cố bất lợi trong {th} tháng (phàn nàn, lo âu do tin nhắn hoặc cơn "
+             "tăng huyết áp)", *bc)],
+        "meta_bien": {"tuan_thu_tin_nhan": {"nhanh": f"[nhom] = '1' and [giu_chan_t{th}] = '1'"},
+                      f"du_du_lieu_t{th}": {"nhanh": f"[giu_chan_t{th}] = '1'"},
+                      f"ha_tt_t{th}": {"nhanh": f"[du_du_lieu_t{th}] = '1'"},
+                      f"kiem_soat_t{th}": {"nhanh": f"[du_du_lieu_t{th}] = '1'"}},
+        "ma_tran": [
+            ("1", f"Tỷ lệ giữ chân tới tháng {th}", "ket_cuc_chinh", f"giu_chan_t{th}", "nhi_phan", "KT1",
+             f"Người được ngẫu nhiên hoá còn ở lại và tới lần khám tháng {th}; mẫu số là mọi người được ngẫu nhiên hoá",
+             "SAP §4 chỉ số khả thi chính (tiêu chí chuyển tiếp)"),
+            ("3", "nhóm nhận tin nhắn SMS", "phoi_nhiem", "nhom", "nhi_phan", "R1", "danh sách ngẫu nhiên",
+             "SAP §4 nhóm phân bổ (mô tả theo nhóm)"),
+            ("2", "Tỷ lệ tuân thủ tin nhắn nhắc", "ket_cuc_phu", "tuan_thu_tin_nhan", "nhi_phan", "KT2",
+             "Xác nhận đọc ≥ 80% số tin nhắn (nhật ký hệ thống gửi tin + hỏi lại ở tháng 3); chỉ nhóm tin nhắn còn ở "
+             "lại", "SAP §4 chỉ số khả thi (tiêu chí chuyển tiếp)"),
+            ("2", "Tỷ lệ đủ dữ liệu kết cục lâm sàng", "ket_cuc_phu", f"du_du_lieu_t{th}", "nhi_phan", "KT3",
+             "Đo đủ 2 lần huyết áp chuẩn hoá ở tháng 3; mẫu số là người còn ở lại",
+             "SAP §4 chỉ số khả thi (tiêu chí chuyển tiếp)"),
+            ("3", f"Kiểm soát huyết áp tháng {th}", "ket_cuc_phu", f"kiem_soat_t{th}", "nhi_phan", "KC1",
+             "Huyết áp phòng khám trung bình 2 lần đo < 140/90 mmHg — mô tả theo nhóm, ước lượng tham số cho thử "
+             "nghiệm xác định", "SAP §4 mô tả theo nhóm (không kiểm định)"),
+            ("3", f"Huyết áp tâm thu tháng {th}", "ket_cuc_phu", f"ha_tt_t{th}", "lien_tuc", "KC2",
+             "Đo chuẩn hoá (mmHg), giữ dạng liên tục — độ lệch chuẩn cho tính cỡ mẫu thử nghiệm xác định",
+             "SAP §4 mô tả theo nhóm (không kiểm định)"),
+            ("1", "tuổi", "mo_ta", "tuoi", "lien_tuc", "A1", "phiếu", "Mô tả mẫu"),
+            ("1", "giới", "mo_ta", "gioi", "nhi_phan", "A2", "phiếu", "Mô tả mẫu"),
+            ("1", "biến cố bất lợi (tổn hại)", "ton_hai", "bien_co_bat_loi", "nhi_phan", "S1", "phiếu biến cố",
+             "SAP §15 tổn hại")]}
+    g0, g1, g3 = td["pi"]["G0"], td["pi"]["G1"], td["pi"]["G3"]
+    ket_cuc = f"Tỷ lệ giữ chân người tham gia tới tháng {th}"
+    do_kc = (f"Số người còn ở lại và tới lần khám tháng {th} chia cho số người được ngẫu nhiên hoá, kèm KTC 95% "
+             "Wilson")
+    moc = f"Tháng thứ {th} sau ngẫu nhiên hoá"
+    kha_thi = (f"tỷ lệ giữ chân tới tháng {th}, tỷ lệ tuân thủ tin nhắn nhắc ở nhóm can thiệp và tỷ lệ đủ dữ liệu kết "
+               "cục lâm sàng")
+    # Giá trị KHÔNG lặp nhãn mục «Tiêu chí chuyển tiếp ấn định trước» mà bộ sinh đã in (15/12/2026)
+    chuyen_tiep = ("khung đèn giao thông (Avery 2017): giữ chân ≥ 80% · tuân thủ "
+                   "tin nhắn ≥ 70% · đủ dữ liệu ≥ 85% ⇒ tiến hành thử nghiệm xác định; giữ chân 65–79% · tuân thủ "
+                   "50–69% · đủ dữ liệu 70–84% ⇒ tiến hành có sửa đổi (đổi cách nhắc, tăng gọi nhắc hẹn); giữ chân "
+                   "< 65% · tuân thủ < 50% · đủ dữ liệu < 70% ⇒ không tiến hành khi chưa thiết kế lại")
+    g0.update({
+        "outcomes": [ket_cuc, "Tỷ lệ tuân thủ tin nhắn nhắc ở nhóm can thiệp", "Tỷ lệ đủ dữ liệu kết cục lâm sàng",
+                     f"Kiểm soát huyết áp tháng {th} theo nhóm (mô tả, ước lượng tham số)"],
+        "primary_outcome": ket_cuc, "primary_outcome_measure": do_kc, "primary_outcome_timepoint": moc,
+        "test_type": "descriptive",
+        "descriptive_justification": vi("Thử nghiệm thí điểm/khả thi: mục tiêu là ước lượng các chỉ số khả thi kèm "
+                                        "KTC để quyết định có tiến hành thử nghiệm xác định, không kiểm định giả "
+                                        "thuyết hiệu quả (CONSORT Pilot 2016, PMID 27777223; Thabane 2010, PMID "
+                                        "20053272)"),
+        "hypothesis_h0": None, "hypothesis_h1": None,
+        "expected_direction": "Không áp dụng — thí điểm ước lượng chỉ số khả thi, không kiểm định hiệu quả",
+        "finer_feasible": vi(f"Đạt — chỉ cần {p['n']} người trong 3 tháng tuyển tại phòng khám"),
+        "finer_novel": vi("Đạt — chưa biết khả năng giữ chân và tuân thủ tin nhắn nhắc ở người tăng huyết áp ngoại "
+                          "trú tại Việt Nam trước khi làm thử nghiệm xác định (theo nền bằng chứng G0)"),
+        # 15/12/2026 (lượt giả lập rct_thi_diem): can thiệp và tính mới kế thừa «6 tháng»/«hiệu quả» của RCT gốc —
+        # thí điểm can thiệp và theo dõi đúng {th} tháng
+        "intervention": (f"Tin nhắn SMS tự động nhắc uống thuốc hạ áp hằng ngày kèm chăm sóc thường quy trong {th} "
+                         "tháng"),
+        "novelty_justification": vi("Các SR/MA hiện có (PMID 36828607, 35014147) báo hiệu quả tin nhắn không đồng "
+                                    "nhất và chưa có số liệu tuyển, giữ chân, tuân thủ tin nhắn tại phòng khám ngoại "
+                                    "trú Việt Nam — bất định cần trả lời trước thử nghiệm xác định")})
+    g1.update({
+        "design_rationale": vi("Thử nghiệm xác định về tin nhắn nhắc uống thuốc cần vài trăm người; trước khi đầu "
+                               "tư, còn bất định về tuyển, giữ chân và tuân thủ tin nhắn tại phòng khám ngoại trú "
+                               "Việt Nam. Chọn thử nghiệm ngẫu nhiên thí điểm khả thi song song 2 nhánh, tỷ lệ phân "
+                               "bổ 1:1, để thử đúng quy trình ngẫu nhiên hoá và ước lượng các chỉ số khả thi kèm KTC "
+                               "— không kiểm định hiệu quả"),
+        "research_question": ("Ở người tăng huyết áp điều trị ngoại trú, thử nghiệm ngẫu nhiên tin nhắn nhắc uống "
+                              f"thuốc có khả thi không — tỷ lệ giữ chân tới tháng {th}, tuân thủ tin nhắn và đủ "
+                              "dữ liệu kết cục có đạt tiêu chí chuyển tiếp sang thử nghiệm xác định không?"),
+        # 15/12/2026 (G10-AUTO-09, giả lập trọn vòng): ba mục tiêu cụ thể ⇒ G10 không suy được mục tiêu chung (chỉ suy
+        # khi G1 có MỘT mục tiêu) — PI chốt mục tiêu chung như rct_kinh_te/rct_hon_hop
+        "aim": ("Đánh giá tính khả thi của thử nghiệm ngẫu nhiên tin nhắn nhắc uống thuốc ở người tăng huyết áp "
+                "điều trị ngoại trú (giữ chân, tuân thủ can thiệp, đủ dữ liệu kết cục) để quyết định có tiến hành thử "
+                "nghiệm xác định"),
+        "objectives": [f"Ước lượng tỷ lệ giữ chân người tham gia tới tháng {th} kèm KTC 95%",
+                       "Ước lượng tỷ lệ tuân thủ tin nhắn nhắc ở nhóm can thiệp và tỷ lệ đủ dữ liệu kết cục lâm sàng "
+                       "kèm KTC 95%",
+                       "Mô tả kiểm soát huyết áp theo nhóm để ước lượng tham số cho cỡ mẫu thử nghiệm xác định"],
+        "primary_outcome": {"name": ket_cuc, "measure": do_kc, "timepoint": moc, "type": "nhị phân"},
+        "secondary_outcomes": ["Tỷ lệ tuân thủ tin nhắn nhắc ở nhóm can thiệp", "Tỷ lệ đủ dữ liệu kết cục lâm sàng",
+                               f"Kiểm soát huyết áp tháng {th} theo nhóm (mô tả)",
+                               f"Huyết áp tâm thu tháng {th} theo nhóm (mô tả, độ lệch chuẩn)"],
+        "estimand": {"population": "Người tăng huyết áp điều trị ngoại trú được ngẫu nhiên hoá",
+                     "treatment_condition": "Quy trình thử nghiệm tin nhắn nhắc uống thuốc so với chăm sóc thường quy",
+                     "variable": ket_cuc,
+                     "population_summary_measure": "Tỷ lệ kèm KTC 95% Wilson trên mọi người được ngẫu nhiên hoá",
+                     "intercurrent_events_strategy": ("Rút khỏi nghiên cứu hoặc mất liên lạc trước tháng 3 là sự kiện "
+                                                      "của chính chỉ số giữ chân (không điền khuyết)")},
+        "study_period": "2027-03 đến 2027-09",
+        # 15/12/2026 (lượt giả lập rct_thi_diem): sáu trường dưới kế thừa lịch 6 tháng của RCT hiệu quả gốc — mâu
+        # thuẫn kết cục khả thi đo ở tháng {th} và câu «kết thúc khi người cuối hoàn tất lần đánh giá tháng {th}»
+        "intervention_or_exposure": (f"Tin nhắn SMS tự động nhắc uống thuốc hạ áp mỗi ngày trong {th} tháng, kèm "
+                                     "chăm sóc thường quy"),
+        "follow_up_schedule": (f"Ban đầu và tháng {th} (lần đánh giá cuối: giữ chân, tuân thủ tin nhắn, đo huyết áp "
+                               "chuẩn hoá)"),
+        "study_schema_timeline": (f"Sàng lọc → ngẫu nhiên hoá 1:1 → tin nhắn nhắc {th} tháng hoặc chăm sóc thường "
+                                  f"quy → đánh giá tháng {th} → đối chiếu tiêu chí chuyển tiếp"),
+        "intervention_dose_adherence": (f"1 tin nhắn/ngày trong {th} tháng; tuân thủ là chỉ số khả thi — xác nhận đã "
+                                        "đọc ≥ 80% số tin nhắn (nhật ký hệ thống gửi tin + hỏi lại ở lần khám cuối)"),
+        "knowledge_gap": ("Chưa biết tỷ lệ giữ chân, mức tuân thủ tin nhắn nhắc và khả năng đo đủ huyết áp chuẩn hoá "
+                          "tại phòng khám ngoại trú Việt Nam — những bất định quyết định thử nghiệm xác định"),
+        "exclusion_criteria": ["Không đọc được tin nhắn", "Đang mang thai (theo khai báo của người bệnh)",
+                               f"Dự kiến chuyển nơi điều trị trong {th} tháng"],
+        "bien_the_thiet_ke": {
+            "ma": "pilot_feasibility",
+            "ly_do": vi("Còn bất định về tuyển, giữ chân và tuân thủ tin nhắn trước thử nghiệm xác định cần vài trăm "
+                        "người — thử nghiệm ngẫu nhiên thí điểm khả thi trả lời các bất định đó với cỡ mẫu nhỏ, cỡ mẫu "
+                        "theo độ chính xác của chỉ số khả thi"),
+            "ly_do_thi_diem": ("Thí điểm cần vì chưa biết tỷ lệ giữ chân tới tháng 3, mức tuân thủ tin nhắn nhắc và "
+                               "khả năng đo đủ huyết áp chuẩn hoá tại phòng khám — những bất định quyết định thử "
+                               "nghiệm xác định có làm được hay không"),
+            "muc_tieu_kha_thi": (f"Mục tiêu khả thi: ước lượng {kha_thi}, mỗi chỉ số đo ở lần khám tháng {th} và "
+                                 "báo kèm KTC 95% Wilson"),
+            "tieu_chi_chuyen_tiep": chuyen_tiep,
+            "khong_kiem_dinh_hieu_qua": ("Thí điểm không kiểm định giả thuyết hiệu quả và không báo giá trị p so sánh "
+                                         "giữa nhóm; kiểm soát huyết áp chỉ mô tả theo nhóm kèm KTC để ước lượng tham "
+                                         "số cho thử nghiệm xác định"),
+            # 15/12/2026: giá trị KHÔNG mang lại nhãn của mục — bộ sinh đã in nhãn ⇒ đề cương nộp và SAP từng in
+            # «Thử nghiệm xác định dự kiến: Thử nghiệm xác định dự kiến: …»
+            "thu_nghiem_xac_dinh": ("tin nhắn nhắc uống thuốc so với chăm sóc thường quy, kết cục chính kiểm "
+                                    "soát huyết áp tháng 6; thí điểm ước lượng tỷ lệ kiểm soát ở nhóm chứng và tỷ "
+                                    "lệ giữ chân để tính cỡ mẫu thử nghiệm xác định"),
+            "co_mau": {
+                "phuong_phap": ("Cỡ mẫu thí điểm theo độ chính xác (Cocks & Torgerson 2013): nửa độ rộng KTC 95% score "
+                                "Wilson của tỷ lệ giữ chân kỳ vọng"),
+                "nguon": ("PMID 23195919 (Cocks & Torgerson 2013); PMID 24993581 (Teare 2014); KTC Wilson — PMID "
+                          "9595616 (Newcombe 1998); tỷ lệ giữ chân kỳ vọng 80% và nửa độ rộng ±10 điểm % do chủ nhiệm "
+                          "ấn định"),
+                "ket_qua": (f"{p['n']} người được ngẫu nhiên hoá ({p['n'] // 2} mỗi nhóm): nửa độ rộng KTC 95% Wilson "
+                            "±9,98% quanh tỷ lệ giữ chân 80%; không bù bỏ cuộc vì người bỏ cuộc là dữ liệu của chính "
+                            "chỉ số giữ chân"),
+                "tham_so": {"ty_le_ky_vong": p["ty_le_ky_vong"], "nua_do_rong": p["nua_do_rong"], "alpha": 0.05}}}})
+    for k in ("p0", "p0_source", "effect_size", "effect_type", "effect_source", "power"):
+        g3.pop(k, None)
+    g3.update({"prevalence": p["ty_le_ky_vong"], "precision": p["nua_do_rong"], "dropout": 0.0,
+               "hypothesis_type": "descriptive_precision",
+               "prevalence_source": ("Tỷ lệ giữ chân kỳ vọng 80% do chủ nhiệm ấn định — mức tối thiểu để thử nghiệm "
+                                     "xác định khả thi"),
+               "dropout_source": ("Không bù bỏ cuộc — người bỏ cuộc là dữ liệu của chính chỉ số giữ chân (mẫu số là "
+                                  "mọi người được ngẫu nhiên hoá)"),
+               "powered_for_outcome": ket_cuc, "confirmed_n": p["n"],
+               "software": "run_g3_auto.py (bộ tính thí điểm — độ chính xác, KTC Wilson)",
+               "confirmed_n_method": vi(f"{p['n']} người theo bộ tính thí điểm (Cocks & Torgerson 2013, KTC Wilson — "
+                                        "khai ở gate_params.G1.bien_the_thiet_ke.co_mau), làm tròn chẵn cho phân bổ "
+                                        "1:1, không bù bỏ cuộc")})
+    td["ho_so_tron_vong"] = _ho_so_thi_diem(rct["ho_so_tron_vong"], th)
+    return td
+
+
+def _ho_so_thi_diem(goc: Dict[str, Any], th: int) -> Dict[str, Any]:  # noqa: PLR0915 — dữ liệu kịch bản
+    """Hồ sơ trọn vòng (G2 → G10) của thí điểm — sao từ hồ sơ RCT tin nhắn, ghi đè phần phân tích và diễn giải."""
+    hs = copy.deepcopy(goc)
+    gc, gk, du = f"giu_chan_t{th}", "tuan_thu_tin_nhan", f"du_du_lieu_t{th}"
+    kc = f"kiem_soat_t{th}"
+    hs["G2"] = {**hs["G2"], "public_title": "Tin nhắn nhắc uống thuốc: thử nghiệm thí điểm khả thi"}
+    hs["ky_G2"] = {**hs["ky_G2"], "--g2-registration-id": "NCT99999977"}
+    tl4 = dict(hs["tra_loi_G4"])
+    tl4.pop(r"bien co hiem", None)
+    tl4.update({
+        r"dag|ly do lam sang": ("Không hiệu chỉnh hiệp biến — thí điểm ước lượng chỉ số khả thi và mô tả kết cục theo "
+                                "nhóm, không ước lượng hiệu ứng nhân quả cần hiệu chỉnh"),
+        r"^gia dinh": "Tỷ lệ theo phân phối nhị thức; KTC score Wilson không cần giả định xấp xỉ chuẩn",
+        r"nhom nho tien dinh": ("Không có nhóm nhỏ tiền định — thí điểm không phân tích nhóm nhỏ (CONSORT Pilot 2016 "
+                                "mục 12b không áp dụng)"),
+        r"^dieu chinh": "Không điều chỉnh đa so sánh — không kiểm định giả thuyết, mọi ước lượng là mô tả kèm KTC",
+        r"kich ban cu the": "Tỷ lệ giữ chân theo từng nhóm phân bổ",
+        # 15/12/2026: lời đáp RCT gốc nói «tháng 3 và tháng 6» — thí điểm chỉ có lần đánh giá tháng {th}
+        r"cai thien va theo doi tuan thu": (f"Theo dõi tỷ lệ tin nhắn gửi thành công theo nhật ký hệ thống hằng tuần "
+                                            f"và xác nhận đọc tin nhắn ở lần khám tháng {th} (chỉ số tuân thủ khả "
+                                            "thi)")})
+    hs["tra_loi_G4"] = list(tl4.items())
+    hs["ke_hoach_an_toan"] = _an_toan_tin_nhan(
+        moc_cuoi=f"tái khám tháng {th}",
+        khong_dsmb=f"can thiệp hành vi nguy cơ tối thiểu, theo dõi {th} tháng, không phân tích giữa kỳ")
+    hs["g6"] = [
+        {"id": "MT1_kha_thi", "vai": "chinh", "sap_muc": "§4", "sap_neo": "<§4>",
+         "mo_ta": "Chỉ số khả thi: giữ chân, tuân thủ tin nhắn, đủ dữ liệu — tỷ lệ kèm KTC 95% Wilson",
+         "tham_so": {"ty_le": [gc, gk, du]}},
+        {"id": "KC_tin_nhan", "vai": "phu", "sap_muc": "§4", "sap_neo": "<§4>",
+         "mo_ta": f"Kiểm soát huyết áp tháng {th} — nhóm tin nhắn (mô tả)",
+         "tham_so": {"ty_le": [kc], "loc": "nhom == 1"}},
+        {"id": "KC_chung", "vai": "phu", "sap_muc": "§4", "sap_neo": "<§4>",
+         "mo_ta": f"Kiểm soát huyết áp tháng {th} — nhóm chăm sóc thường quy (mô tả)",
+         "tham_so": {"ty_le": [kc], "loc": "nhom == 0"}},
+        {"id": "DN_giu_tin_nhan", "vai": "do_nhay", "sap_muc": "§9", "sap_neo": "Tỷ lệ giữ chân theo từng nhóm",
+         "mo_ta": "Tỷ lệ giữ chân theo từng nhóm phân bổ — nhóm tin nhắn", "tham_so": {"ty_le": [gc],
+                                                                                         "loc": "nhom == 1"}},
+        {"id": "DN_giu_chung", "vai": "do_nhay", "sap_muc": "§9", "sap_neo": "Tỷ lệ giữ chân theo từng nhóm",
+         "mo_ta": "Tỷ lệ giữ chân theo từng nhóm phân bổ — nhóm chăm sóc thường quy",
+         "tham_so": {"ty_le": [gc], "loc": "nhom == 0"}}]
+    tl = "tl_{}"
+    hs["dien_giai"] = {
+        "bang": [_dong(f"Giữ chân tới tháng {th}", "Tỷ lệ, %, KTC 95% Wilson", f"ty_le:{gc}", "G6",
+                       "So với tiêu chí chuyển tiếp: ≥ 80% tiến hành, 65–79% tiến hành có sửa đổi"),
+                 _dong("Tuân thủ tin nhắn (nhóm tin nhắn)", "Tỷ lệ, %, KTC 95% Wilson", f"ty_le:{gk}", "G6",
+                       "So với tiêu chí chuyển tiếp: ≥ 70% tiến hành, 50–69% tiến hành có sửa đổi"),
+                 _dong("Đủ dữ liệu kết cục lâm sàng", "Tỷ lệ, %, KTC 95% Wilson", f"ty_le:{du}", "G6",
+                       "So với tiêu chí chuyển tiếp: ≥ 85% tiến hành, 70–84% tiến hành có sửa đổi"),
+                 _dong(f"Kiểm soát huyết áp tháng {th} — nhóm tin nhắn", "Tỷ lệ, %, KTC 95% Wilson", f"ty_le:{kc}",
+                       "G6_KC_tin_nhan", "Mô tả — ước lượng tham số, không kiểm định"),
+                 _dong(f"Kiểm soát huyết áp tháng {th} — nhóm chăm sóc thường quy", "Tỷ lệ, %, KTC 95% Wilson",
+                       f"ty_le:{kc}", "G6_KC_chung", "Tỷ lệ ở nhóm chứng — tham số cho cỡ mẫu thử nghiệm xác định")],
+        "muc_2": (f"Trong {{n}} người được ngẫu nhiên hoá, tỷ lệ giữ chân tới tháng {th} là {{{tl.format(gc)}}}% (KTC "
+                  f"95% Wilson {{{tl.format(gc)}_duoi}}–{{{tl.format(gc)}_tren}}%); tỷ lệ tuân thủ tin nhắn ở nhóm "
+                  f"tin nhắn là {{{tl.format(gk)}}}% (KTC 95% {{{tl.format(gk)}_duoi}}–{{{tl.format(gk)}_tren}}%) và "
+                  f"tỷ lệ đủ dữ liệu kết cục lâm sàng là {{{tl.format(du)}}}% (KTC 95% {{{tl.format(du)}_duoi}}–"
+                  f"{{{tl.format(du)}_tren}}%). Mỗi chỉ số được đặt cạnh tiêu chí chuyển tiếp ấn định trước; đây là "
+                  "ước lượng khả thi, không phải hiệu quả của tin nhắn, nên không có giá trị p so sánh giữa nhóm. "
+                  f"Kiểm soát huyết áp tháng {th} là {{tl_KC_tin_nhan_{kc}}}% ở nhóm tin nhắn và "
+                  f"{{tl_KC_chung_{kc}}}% ở nhóm chăm sóc thường quy — chỉ mô tả, dùng làm tham số cho cỡ mẫu thử "
+                  "nghiệm xác định."),
+        "muc_3": ("Phân tích gộp 16 thử nghiệm của Thakkar và cộng sự (2016) cho thấy tin nhắn làm tăng tuân thủ dùng "
+                  "thuốc ở bệnh mạn tính (PMID 26831740); thí điểm này không so hiệu quả mà kiểm tra quy trình tuyển, "
+                  "giữ chân và đo kết cục trước khi làm thử nghiệm xác định; tác giả chưa đọc toàn văn bài này."),
+        "muc_4": ("Điểm mạnh: ngẫu nhiên hoá đúng quy trình của thử nghiệm xác định, tiêu chí chuyển tiếp ấn định "
+                  "trước, chỉ số khả thi báo kèm KTC 95% Wilson, cỡ mẫu {n} người theo độ chính xác, kiểm chéo SPSS–R. "
+                  "Hạn chế: KTC của chỉ số khả thi còn rộng nên còn bất định về khả thi khi chuyển sang nhiều cơ sở; "
+                  "chỉ một cơ sở nên khả năng khái quát hoá các chỉ số khả thi sang cơ sở khác còn hạn chế; tuân "
+                  "thủ dựa một phần vào tự báo cáo nên có thể bị sai lệch theo hướng cao."),
+        "muc_5": ("Hàm ý: các chỉ số khả thi được đối chiếu với tiêu chí chuyển tiếp định trước để quyết định tiến "
+                  "hành thử nghiệm xác định, tiến hành có sửa đổi hay không tiến hành; sửa đổi đề xuất cho thử "
+                  "nghiệm xác định gồm gọi nhắc hẹn trước lần khám tháng 3 và nhật ký đọc tin nhắn tự động. "
+                  "Không kết luận hiệu quả của tin nhắn từ thí điểm.")}
+    tl7 = dict(hs["tra_loi_G7"])
+    tl7.update({
+        r"khong dien truoc khi phan tich": (f"Trong {{n}} người được ngẫu nhiên hoá, tỷ lệ giữ chân tới tháng {th} là "
+                                            f"{{{tl.format(gc)}}}% (KTC 95% {{{tl.format(gc)}_duoi}}–"
+                                            f"{{{tl.format(gc)}_tren}}%)."),
+        # 15/12/2026 (G7-AUTO-10, lượt giả lập rct_thi_diem): Kết luận gọi đủ tên kết cục chính đã chốt
+        r"^conclusions?$|2.3 cau tom tat": (f"Thử nghiệm ngẫu nhiên thí điểm tin nhắn nhắc uống thuốc cho tỷ lệ giữ "
+                                            f"chân người tham gia tới tháng {th} là {{{tl.format(gc)}}}% (KTC 95% "
+                                            f"{{{tl.format(gc)}_duoi}}–"
+                                            f"{{{tl.format(gc)}_tren}}%); quyết định tiến hành thử nghiệm xác định "
+                                            "theo tiêu chí chuyển tiếp định trước."),
+        r"khong chua ket cuc phu": (f"Tuân thủ tin nhắn, đủ dữ liệu và kiểm soát huyết áp tháng {th} theo nhóm được "
+                                    "báo cáo mô tả kèm KTC 95% Wilson theo SAP §4"),
+        r"mesh terms": "Hypertension; Text Messaging; Medication Adherence; Pilot Projects; Feasibility Studies"})
+    hs["tra_loi_G7"] = list(tl7.items())
+    hs["phan_bien_G8"] = {
+        **hs["phan_bien_G8"],
+        "ten_bai": "Tin nhắn nhắc uống thuốc ở người tăng huyết áp: thử nghiệm ngẫu nhiên thí điểm khả thi",
+        "thiet_ke": "Thử nghiệm ngẫu nhiên thí điểm khả thi song song hai nhánh 1:1",
+        "checklist": "CONSORT mở rộng cho thử nghiệm thí điểm và khả thi 2016 (PMID 27777223)",
+        "checklist_thieu": "mục 6c (tiêu chí chuyển tiếp nêu đủ ba mức ở phần tóm tắt), mục 22a (sửa đổi đề xuất)",
+        "cau_hoi": ["Tiêu chí chuyển tiếp có được ấn định và đăng ký trước khi tuyển không?",
+                    "Tuân thủ tin nhắn đo bằng tự báo cáo hay nhật ký hệ thống — sai lệch theo hướng nào?"],
+        "gop_y_nho": [("Từ khoá (trang đầu)", "Dòng từ khoá do máy tách từng chữ của tiêu đề — thay bằng thuật ngữ "
+                                              "MeSH"),
+                      ("Kết quả — chỉ số khả thi", "Đặt mỗi chỉ số cạnh ngưỡng tiêu chí chuyển tiếp trong cùng bảng "
+                                                    "(CONSORT Pilot mục 6c, 17a)")],
+        "ly_do": (f"Ngẫu nhiên hoá đúng quy trình, tiêu chí chuyển tiếp định trước, tỷ lệ giữ chân "
+                  f"{{{tl.format(gc)}}}% (KTC 95% {{{tl.format(gc)}_duoi}}–{{{tl.format(gc)}_tren}}%). Không suy luận "
+                  "hiệu quả — đúng mục tiêu thí điểm.")}
+    hs["dac_ta_G10"] = {
+        **hs["dac_ta_G10"],
+        "pilot": "Toàn bộ nghiên cứu là thử nghiệm thí điểm khả thi trước thử nghiệm xác định",
+        "summary": ("Bối cảnh: trước thử nghiệm xác định về tin nhắn nhắc uống thuốc còn bất định về giữ chân và tuân "
+                    "thủ. Mục tiêu: ước lượng tỷ lệ giữ chân, tuân thủ tin nhắn và đủ dữ liệu kèm KTC 95%. Phương "
+                    "pháp: thử nghiệm ngẫu nhiên thí điểm khả thi 1:1, tiêu chí chuyển tiếp ba mức định trước; không "
+                    "kiểm định hiệu quả."),
+        "limitations": ("Một cơ sở; KTC của chỉ số khả thi còn rộng; tuân thủ dựa một phần vào tự báo cáo; không "
+                        "suy luận hiệu quả"),
+        "timeline": "9 tháng: chuẩn bị và đạo đức 3 tháng; tuyển và theo dõi 3 tháng; phân tích và báo cáo 3 tháng",
+        # 15/12/2026 (lượt giả lập rct_thi_diem): hai trường kế thừa từ hồ sơ RCT hiệu quả mang câu sai mục tiêu thí
+        # điểm vào đề cương nộp («Thử nghiệm hiệu quả can thiệp…», «giá trị cộng thêm của tin nhắn»)
+        "theoretical_framework_not_applicable": ("Thử nghiệm thí điểm khả thi của can thiệp hành vi đơn giản — không "
+                                                 "dựa trên khung lý thuyết hành vi; logic can thiệp mô tả theo TIDieR"),
+        "comparator_rationale": ("Chăm sóc thường quy là nhóm chứng dự kiến của thử nghiệm xác định; thí điểm thử quy "
+                                 "trình phân bổ, giữ chân và đo kết cục ở cả hai nhánh, không ước lượng giá trị cộng "
+                                 "thêm của tin nhắn (SPIRIT 9b)")}
+    # 15/12/2026: CONSORT 2025 mục 29 (cân đối lợi ích và tác hại) và CONSORT Pilot 2016 mục 19a (hệ quả ngoài ý muốn
+    # quan trọng) — bản thảo lượt giả lập thiếu cả hai; người viết nêu trong Bàn luận
+    hs["dien_giai"]["muc_4"] += (" Trong thời gian thí điểm không ghi nhận vấn đề ngoài ý muốn nào của quy trình tin "
+                                 "nhắn (gửi nhầm người, lộ thông tin sức khoẻ); biến cố bất lợi được báo cáo theo nhóm "
+                                 "ở phần tác hại.")
+    hs["dien_giai"]["muc_5"] += (" Về cân đối lợi ích và tác hại: thí điểm không ước lượng hiệu quả nên chưa cân đối "
+                                 "được lợi ích với tác hại của tin nhắn; biến cố bất lợi theo nhóm được dùng để hoàn "
+                                 "thiện kế hoạch theo dõi an toàn của thử nghiệm xác định.")
+    # 15/12/2026: CONSORT Pilot 2016 mục 14b — lý do thí điểm kết thúc là lời khai tác giả sau khi kết thúc theo dõi
+    # (`run_g7_auto.KHOA_TAC_GIA_BAN_THAO`), khớp lịch tuyển và theo dõi 3 tháng của `dac_ta_G10.timeline`
+    hs["tac_gia_G7"] = {**(hs.get("tac_gia_G7") or {}), "trial_end_statement": (
+        f"thí điểm kết thúc theo kế hoạch khi người tham gia cuối cùng hoàn tất lần đánh giá tháng {th}; không dừng "
+        "sớm và không có phân tích giữa kỳ")}
+    return hs
 
 
 #: 04/12/2026 — chuỗi thời gian ngắt quãng (ITS): tỷ lệ kiểm soát huyết áp hằng tháng của phòng khám, 24 tháng trước +

@@ -180,7 +180,7 @@ _N = NormalDist()
 #: Biến thể có bộ tính ↔ hàm kiểm khối `co_mau.tham_so` (dùng ở bien_the_thiet_ke.kiem).
 BIEN_THE_CO_BO_TINH = ("stepped_wedge", "single_arm", "mendelian_randomization", "crossover", "interrupted_time_series",
                        "before_after", "repeated_measures", "competing_risks", "propensity_weighting",
-                       "count_outcome", "method_agreement", "case_series", "n_of_1")
+                       "pilot_feasibility", "count_outcome", "method_agreement", "case_series", "n_of_1")
 #: 11/12/2026 (YC-06): n_of_1 có bộ tính (Jiang 2025 + Senn 2019) ⇒ không còn biến thể «rieng» nào chưa có bộ tính.
 BIEN_THE_CHUA_CO_BO_TINH: tuple = ()
 SO_CUM_TOI_DA = 2000
@@ -198,7 +198,11 @@ NGUON_BO_TINH = {"stepped_wedge": "Hussey & Hughes 2007, PMID 16829207", "single
                  # 08/12/2026 (việc 3 — case_series trọn vòng): cỡ mẫu theo ĐỘ CHÍNH XÁC, KTC Wilson
                  "case_series": "Rothman & Greenland 2018, PMID 29912015; KTC Wilson — Newcombe 1998, PMID 9595616",
                  # 11/12/2026 (YC-06): mô hình hiệu trong chu kỳ (Jiang 2025) + tương tác điều trị × người (Senn 2019)
-                 "n_of_1": "Jiang 2025, PMID 40690192; Senn 2019, PMID 28882093"}
+                 "n_of_1": "Jiang 2025, PMID 40690192; Senn 2019, PMID 28882093",
+                 # 15/12/2026 — thí điểm/khả thi: cỡ mẫu theo ĐỘ CHÍNH XÁC của chỉ số khả thi, sàn Teare 2014 khi thí
+                 # điểm phải ước lượng độ lệch chuẩn của kết cục liên tục cho thử nghiệm xác định
+                 "pilot_feasibility": ("Cocks & Torgerson 2013, PMID 23195919; Teare 2014, PMID 24993581; KTC Wilson — "
+                                       "Newcombe 1998, PMID 9595616")}
 #: Trước–sau: nguồn theo LOẠI kết cục (G3 chép đúng nguồn của công thức đã chạy, không cả hai).
 NGUON_TRUOC_SAU = {"lien_tuc": "Dupont & Plummer 1990, PMID 2161310", "nhi_phan": "Connor 1987, PMID 3567305"}
 #: Số nhóm so sánh của N bộ tính trả về. Stepped-wedge chia đều cụm cho S bước: cụm của bước g can thiệp T − g giai đoạn
@@ -209,7 +213,9 @@ SO_NHOM = {"stepped_wedge": 2, "single_arm": 1, "mendelian_randomization": 1, "c
            "interrupted_time_series": 1, "before_after": 1, "repeated_measures": 2, "competing_risks": 2,
            "propensity_weighting": 2, "count_outcome": 2, "method_agreement": 1, "case_series": 1,
            # N-of-1: mỗi người nhận CẢ HAI điều kiện ở mọi chu kỳ — không có nhóm phân bổ
-           "n_of_1": 1}
+           "n_of_1": 1,
+           # thí điểm/khả thi: hai nhóm phân bổ ngẫu nhiên 1:1 — chỉ số khả thi ước lượng trên CẢ mẫu
+           "pilot_feasibility": 2}
 #: Đơn vị của `n` mà bộ tính trả — mặc định «nguoi»; G3 KHÔNG bù bỏ cuộc cho điểm thời gian của chuỗi tổng hợp.
 DON_VI = {"interrupted_time_series": "diem_thoi_gian"}
 #: 10/12/2026 (YC-06 — trọn vòng ngẫu nhiên Mendel): bộ tính quyết định N theo LỰC KIỂM ĐỊNH H0 (Brion 2013: lực phát
@@ -1348,6 +1354,74 @@ def _tinh_chuoi_ca(tham_so: Mapping[str, Any]) -> Dict[str, Any]:
     return {"loi": loi, "ket_qua": kq, "mo_ta": mo_ta, "can_co": [f"{_nghin(kq['n'])} ca"]}
 
 
+# ─────────────────────────────── thử nghiệm ngẫu nhiên thí điểm/khả thi (Cocks & Torgerson 2013; Teare 2014; Wilson)
+#: Teare 2014 (PMID 24993581): thí điểm ngoài cần ít nhất 70 người đo được (35 mỗi nhóm) để ước lượng độ lệch chuẩn gộp
+#: của kết cục liên tục — mỗi 5 người thêm vào mỗi nhóm sau mức này tăng độ chính xác dưới 10%.
+SAN_TEARE_SD = 70
+N_THI_DIEM_TOI_DA = 100_000
+
+
+def co_mau_thi_diem(p: float, nua_do_rong: float, alpha: float = 0.05, uoc_luong_sd: bool = False) -> Dict[str, Any]:
+    """N người NGẪU NHIÊN HOÁ nhỏ nhất cho thử nghiệm thí điểm/khả thi hai nhóm 1:1: nửa độ rộng KTC (1 − α) Wilson của
+    tỷ lệ khả thi kỳ vọng p (thường là tỷ lệ giữ chân ở mốc cuối, ước lượng trên CẢ mẫu) không quá `nua_do_rong` — cỡ
+    mẫu theo khoảng tin cậy thay vì lực (Cocks & Torgerson 2013, PMID 23195919): thí điểm không kiểm định giả thuyết
+    hiệu quả. KTC Wilson (Newcombe 1998, PMID 9595616) là khoảng G6 báo. Làm tròn LÊN số chẵn để chia đều hai nhóm.
+    `uoc_luong_sd` ⇒ không dưới SAN_TEARE_SD (Teare 2014, PMID 24993581). Trả n, n_moi_nhom, n_wilson, nua_do_rong,
+    khoang (KTC kỳ vọng tại n), san_teare (True khi sàn quyết định N)."""
+    kq = co_mau_chuoi_ca(p, nua_do_rong, alpha)
+    n_wilson = int(kq["n"])
+    n = n_wilson + (n_wilson % 2)
+    san = bool(uoc_luong_sd and n < SAN_TEARE_SD)
+    if san:
+        n = SAN_TEARE_SD
+    if n > N_THI_DIEM_TOI_DA:
+        raise ValueError(f"cần hơn {_nghin(N_THI_DIEM_TOI_DA)} người — nửa độ rộng quá hẹp")
+    return {"n": n, "n_moi_nhom": n // 2, "n_wilson": n_wilson, "nua_do_rong": nua_do_rong_wilson(n, p, alpha),
+            "khoang": khoang_wilson(n, p, alpha), "san_teare": san}
+
+
+def _tinh_thi_diem(tham_so: Mapping[str, Any]) -> Dict[str, Any]:
+    """Nhánh thí điểm/khả thi của `tinh`: ty_le_ky_vong (p của chỉ số khả thi quyết định cỡ mẫu — y văn, ghi nguồn),
+    nua_do_rong (d chủ nhiệm ấn định trước); tuỳ chọn uoc_luong_sd (thí điểm ước lượng độ lệch chuẩn cho thử nghiệm xác
+    định ⇒ sàn Teare 2014), n (số đã khai), alpha. Không có lực: `luc` do G3 truyền bị bỏ qua."""
+    loi: List[str] = []
+    so: Dict[str, Optional[float]] = {}
+    for khoa, nhan in (("ty_le_ky_vong", "tỷ lệ kỳ vọng của chỉ số khả thi quyết định cỡ mẫu (vd giữ chân — y văn, "
+                                         "ghi nguồn)"),
+                       ("nua_do_rong", "nửa độ rộng KTC chấp nhận được (vd 0,1 = ±10 điểm phần trăm), chủ nhiệm ấn "
+                                       "định trước")):
+        so[khoa] = _so(tham_so.get(khoa))
+        if so[khoa] is None:
+            loi.append(f"co_mau.tham_so thiếu/không phải số «{khoa}» — {nhan}")
+    if loi:
+        return {"loi": loi, "ket_qua": None, "mo_ta": "", "can_co": []}
+    alpha = _so(tham_so.get("alpha")) or 0.05
+    sd = bool(tham_so.get("uoc_luong_sd"))
+    n_khai = _so(tham_so.get("n"))
+    try:
+        kq = co_mau_thi_diem(so["ty_le_ky_vong"], so["nua_do_rong"], alpha, sd)
+        if n_khai is not None:
+            if int(n_khai) != n_khai or n_khai < 2 or int(n_khai) % 2:
+                raise ValueError("n (số người ngẫu nhiên hoá) phải là số nguyên chẵn ≥ 2 — hai nhóm 1:1")
+            if n_khai < kq["n"]:
+                loi.append(f"n={int(n_khai)} người < {_nghin(kq['n'])} người bộ tính cần "
+                           f"({'sàn Teare 2014' if kq['san_teare'] else 'nửa độ rộng KTC Wilson'})")
+            kq = {**kq, "n": int(n_khai), "n_moi_nhom": int(n_khai) // 2,
+                  "nua_do_rong": nua_do_rong_wilson(int(n_khai), so["ty_le_ky_vong"], alpha),
+                  "khoang": khoang_wilson(int(n_khai), so["ty_le_ky_vong"], alpha)}
+    except ValueError as exc:
+        return {"loi": [f"bộ tính không chạy được: {exc}"], "ket_qua": None, "mo_ta": "", "can_co": []}
+    duoi, tren = kq["khoang"]
+    mo_ta = (f"{_nghin(kq['n'])} người ngẫu nhiên hoá ({_nghin(kq['n_moi_nhom'])} mỗi nhóm); tính theo khoảng tin cậy "
+             f"(Cocks & Torgerson 2013) thay cho lực mẫu — thí điểm không kiểm định giả thuyết hiệu quả: nửa độ rộng "
+             f"KTC {_pt(1 - alpha, 0)} score Wilson (Newcombe 1998) của tỷ lệ khả thi kỳ vọng "
+             f"{_pt(so['ty_le_ky_vong'])} là ±{_pt(kq['nua_do_rong'], 2)}, không quá ±{_pt(so['nua_do_rong'], 2)} "
+             f"chấp nhận ⇒ KTC kỳ vọng {_pt(duoi)} đến {_pt(tren)}"
+             + (f"; nâng lên sàn {SAN_TEARE_SD} người để ước lượng độ lệch chuẩn gộp (Teare 2014)" if kq["san_teare"]
+                else ""))
+    return {"loi": loi, "ket_qua": kq, "mo_ta": mo_ta, "can_co": [f"{_nghin(kq['n'])} người"]}
+
+
 # ──────────────────────────────────────────────────────── loạt thử nghiệm N-of-1 (Jiang 2025, PMID 40690192; Senn 2019)
 def _kiem_n_cua_1(sd_trong: float, sd_tuong_tac: float, so_chu_ky: float, hieu_ung: float, alpha: float) -> None:
     if sd_trong <= 0 or sd_tuong_tac < 0 or hieu_ung == 0:
@@ -1513,6 +1587,8 @@ def tinh(ma: str, tham_so: Mapping[str, Any]) -> Dict[str, Any]:
         return _tinh_chuoi_ca(tham_so)
     if ma == "n_of_1":
         return _tinh_n_cua_1(tham_so)
+    if ma == "pilot_feasibility":
+        return _tinh_thi_diem(tham_so)
     if ma == "mendelian_randomization":
         ket_cuc = str(tham_so.get("ket_cuc") or "lien_tuc")
         if ket_cuc == "nhi_phan":
@@ -1664,13 +1740,14 @@ def _tinh_its(so: Mapping[str, Any], tham_so: Mapping[str, Any], alpha: float, l
 _KHOA_SO_KHAI = {"stepped_wedge": "so_cum", "mendelian_randomization": "n", "crossover": "n",
                  "interrupted_time_series": "n_sau", "before_after": "n", "repeated_measures": "n",
                  "competing_risks": "n", "propensity_weighting": "n", "count_outcome": "n", "method_agreement": "n",
-                 "case_series": "n", "n_of_1": "n"}
+                 "pilot_feasibility": "n", "case_series": "n", "n_of_1": "n"}
 _KHOA_HIEU_UNG = {"stepped_wedge": "hieu_ung", "mendelian_randomization": "beta_yx", "crossover": "hieu_ung",
                   "interrupted_time_series": "hieu_ung", "before_after": "hieu_ung", "repeated_measures": "hieu_ung",
                   "competing_risks": "shr", "propensity_weighting": "hieu_ung", "count_outcome": "irr",
                   "method_agreement": "nguong_lam_sang",
                   # chuỗi ca: «hiệu ứng» của cỡ mẫu theo độ chính xác là nửa độ rộng KTC — hệ số < 1 ⇒ KTC hẹp hơn
-                  # ⇒ N lớn hơn, cùng chiều với «hiệu ứng nhỏ hơn» của bộ tính theo lực
+                  # ⇒ N lớn hơn, cùng chiều với «hiệu ứng nhỏ hơn» của bộ tính theo lực (thí điểm cùng lý do)
+                  "pilot_feasibility": "nua_do_rong",
                   "case_series": "nua_do_rong", "n_of_1": "hieu_ung"}
 
 
