@@ -1,10 +1,10 @@
 {
   "schema": "de_tai/kiem_rut_bai_trich_dan/v1",
   "study": "hai-long-benh-nhan-C1a-BVQY175",
-  "checked_at": "2026-12-14T12:30:22+00:00",
+  "checked_at": "2026-12-14T23:14:03+00:00",
   "cong_cu": "tools/kiem_rut_bai_trich_dan.py — PMID: RetractionChain (Retraction Watch → NCBI → Europe PMC); DOI không PMID: Crossref updated-by + Retraction Watch theo DOI",
   "tong": {
-    "ok": 77
+    "ok": 78
   },
   "ket_qua": {
     "doi:10.51298/vmj.v540i1.10302": {
@@ -400,6 +400,12 @@
     "doi:10.55401/y8fmp830": {
       "status": "ok",
       "source": "crossref",
+      "reason": "",
+      "nguon": "luận cứ G0"
+    },
+    "pmid:10948789": {
+      "status": "ok",
+      "source": "pubmed",
       "reason": "",
       "nguon": "luận cứ G0"
     },

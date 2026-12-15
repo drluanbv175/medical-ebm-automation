@@ -1,7 +1,7 @@
 {
   "schema": "de_tai/toan_van_tltk/v1",
   "study": "hai-long-benh-nhan-C1a-BVQY175",
-  "luc": "2026-12-14T19:32:16",
+  "luc": "2026-12-15T06:15:32",
   "nguoi_do": "tools/nap_endnote_de_tai.py --ghi-bien-nhan-toan-van (đo trên thư viện EndNote thật)",
   "tai_lieu": [
     "DE_CUONG_NOP_HOI_DONG_hai-long-benh-nhan-C1a-BVQY175.md"
@@ -874,6 +874,23 @@
       "so": -1,
       "tai_lieu": "LUAN_CU_G0",
       "khoa": [
+        "pmid:10948789"
+      ],
+      "toan_van": false,
+      "nguon": null,
+      "tep": null,
+      "lan_da_thu": [
+        {
+          "lan": "truy_cap_mo",
+          "ngay": "2026-12-15",
+          "ket_qua": "--gom-toan-van (PMC + Unpaywall theo PMID): không có bản truy cập mở hợp lệ"
+        }
+      ]
+    },
+    {
+      "so": -1,
+      "tai_lieu": "LUAN_CU_G0",
+      "khoa": [
         "pmid:16162387"
       ],
       "toan_van": true,
@@ -977,6 +994,11 @@
         {
           "lan": "truy_cap_mo",
           "ngay": "2026-12-14",
+          "ket_qua": "--gom-toan-van (PMC + Unpaywall theo PMID): không có bản truy cập mở hợp lệ"
+        },
+        {
+          "lan": "truy_cap_mo",
+          "ngay": "2026-12-15",
           "ket_qua": "--gom-toan-van (PMC + Unpaywall theo PMID): không có bản truy cập mở hợp lệ"
         }
       ]
