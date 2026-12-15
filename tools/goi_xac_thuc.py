@@ -151,7 +151,9 @@ def phan_may_xong(tn: Dict[str, Any]) -> bool:
 
 
 def chot_truoc_ky(study: str, gate: str, out_dir: Path) -> List[str]:
-    """Ba chốt trước ký của approve_gate, CHỈ ĐỌC. Rỗng ⇒ ký được về thủ tục. Không đo được ⇒ một lý do (fail-closed)."""
+    """Ba chốt trước ký của approve_gate, CHỈ ĐỌC. Rỗng ⇒ ký được về thủ tục.
+
+    Không đo được ⇒ một lý do (fail-closed)."""
     ly: List[str] = []
     try:
         import buoc_dang_mo as BDM  # noqa: PLC0415
@@ -214,7 +216,8 @@ def lap_goi_cong(study: str, gate: str, out_dir: Path, so: Dict[str, Dict[str, A
         pc = H.phan_cong(gate, ma, tn.get("thiet_ke"), out_dir) or {}
         dong_so = so.get(ma) or {}
         m: Dict[str, Any] = {
-            "id": ma, "vai": pc.get("vai"), "nhiem_vu_lap_ho_so": pc.get("chuan_bi"), "agent_lap_ho_so": pc.get("agent"),
+            "id": ma, "vai": pc.get("vai"), "nhiem_vu_lap_ho_so": pc.get("chuan_bi"),
+            "agent_lap_ho_so": pc.get("agent"),
             "agent_ra_doc_lap": RA_DOC_LAP.get(gate, RA_MAC_DINH),
             "phan_nguoi": dong_so.get("phan_nguoi"), "cong_cu": list(dong_so.get("cong_cu") or []),
             "status": r.get("status") if r else None, "label": r.get("label") if r else None,
@@ -249,7 +252,8 @@ def lap_goi(study: str, gates: List[str], out_dir: Path, goc: Path = BASE, **kw:
              for c in cong for m in c["muc"] if m["trang_thai_goi"] == SAN_SANG]
     return {"schema": SCHEMA, "study": study, "cong": cong, "trinh_nguoi_xac_thuc": trinh,
             "khong_do_duoc": [c["gate"] for c in cong if c["trang_thai"] == KHONG_DO],
-            "luu_y": "Chỉ đọc — không ký, không ghi gate_params/sổ cái, không đổi loại tiêu chí. Cần bác sĩ kiểm chứng."}
+            "luu_y": ("Chỉ đọc — không ký, không ghi gate_params/sổ cái, không đổi loại tiêu chí. "
+                      "Cần bác sĩ kiểm chứng.")}
 
 
 def in_bao_cao(kq: Dict[str, Any]) -> str:
