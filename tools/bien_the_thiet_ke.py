@@ -174,6 +174,17 @@ _BLAND_ALTMAN_1999 = ("Bland & Altman 1999 (đo đồng thuận trong nghiên c�
                       "Bland JM, Altman DG. Stat Methods Med Res 1999;8(2):135-60", "10501650")
 _KOO_LI_2016 = ("Koo & Li 2016 (chọn và báo cáo hệ số tương quan nội lớp)",
                 "Koo TK, Li MY. J Chiropr Med 2016;15(2):155-63", "27330520")
+# 15/12/2026 (bác sĩ: «Hãy hoàn chỉnh mọi vấn đề của mọi loại nghiên cứu y khoa») — thử nghiệm ngẫu nhiên thí điểm/khả
+# thi. PMID tra PubMed 15/12/2026, tiêu đề khớp; bảng mục CONSORT Pilot đọc toàn văn PMC5076380 (Bảng 2).
+_CONSORT_PILOT = ("CONSORT Pilot 2016", "Eldridge SM và cs. BMJ 2016;355:i5239", "27777223")
+_THABANE_2010 = ("Thabane 2010 (hướng dẫn nghiên cứu thí điểm)", "Thabane L và cs. BMC Med Res Methodol 2010;10:1",
+                 "20053272")
+_AVERY_2017 = ("Avery 2017 (tiêu chí chuyển tiếp từ thí điểm sang thử nghiệm chính)",
+               "Avery KN và cs. BMJ Open 2017;7(2):e013537", "28213598")
+_COCKS_2013 = ("Cocks & Torgerson 2013 (cỡ mẫu thử nghiệm thí điểm theo khoảng tin cậy)",
+               "Cocks K, Torgerson DJ. J Clin Epidemiol 2013;66(2):197-201", "23195919")
+_TEARE_2014 = ("Teare 2014 (cỡ mẫu thí điểm để ước lượng tham số thiết kế)",
+               "Teare MD và cs. Trials 2014;15:264", "24993581")
 _LY_DO = ("ly_do", "Vì sao biến thể này hợp câu hỏi đã chốt")
 
 #: Sổ biến thể. `ma_chuoi`: mã chuỗi được phép (mã đầu là mã gợi ý). `muc`: (khoá, nhãn) bắt buộc khai — in nguyên vào
@@ -935,6 +946,89 @@ BIEN_THE: Dict[str, Dict[str, Any]] = {
             "do_luong": ("kết cục đáp ứng của mọi người đo bằng cùng một phiếu (Phụ lục C), cùng định nghĩa biến (Phụ "
                          "lục D) và cùng quy trình đo ở hai giai đoạn"),
         },
+    },
+    # 15/12/2026 — thử nghiệm ngẫu nhiên THÍ ĐIỂM/KHẢ THI trước một thử nghiệm xác định tương lai (CONSORT Pilot 2016):
+    # mục tiêu là các chỉ số khả thi, KHÔNG kiểm định giả thuyết hiệu quả ⇒ cỡ mẫu theo độ chính xác (KTC Wilson) chứ
+    # không theo lực; tiêu chí chuyển tiếp ba mức ấn định trước (Avery 2017).
+    "pilot_feasibility": {
+        "ten": "thử nghiệm ngẫu nhiên thí điểm/khả thi (pilot/feasibility RCT)",
+        "ma_chuoi": ("rct",),
+        "nhan_thiet_ke": "Thử nghiệm ngẫu nhiên thí điểm/khả thi (Randomised pilot and feasibility trial)",
+        "chuan_bao_cao": (_CONSORT_PILOT,),
+        "danh_gia_sai_lech": ("RoB 2 cho phần so sánh mô tả giữa nhóm (Sterne 2019, PMID 31462531) — mục tiêu chính "
+                              "là khả thi, không suy luận hiệu quả",),
+        "muc": (("ly_do_thi_diem", "Vì sao cần thí điểm trước thử nghiệm xác định — những bất định về khả thi cần trả "
+                                   "lời"),
+                ("muc_tieu_kha_thi", "Các mục tiêu khả thi và chỉ số đo từng mục tiêu (tuyển, giữ chân, tuân thủ, đầy "
+                                     "đủ dữ liệu, chấp nhận)"),
+                ("tieu_chi_chuyen_tiep", "Tiêu chí chuyển tiếp ấn định trước: ngưỡng tiến hành · tiến hành có sửa "
+                                         "đổi · không tiến hành thử nghiệm xác định"),
+                ("khong_kiem_dinh_hieu_qua", "Cam kết không kiểm định giả thuyết hiệu quả; kết cục lâm sàng chỉ mô tả "
+                                            "kèm KTC để ước lượng tham số cho thử nghiệm xác định"),
+                ("thu_nghiem_xac_dinh", "Thử nghiệm xác định dự kiến: câu hỏi, kết cục chính và tham số cỡ mẫu cần "
+                                        "ước lượng từ thí điểm")),
+        "co_mau": "rieng", "nguon_co_mau": (_COCKS_2013, _TEARE_2014, _NEWCOMBE_1998),
+        "nguon_phuong_phap": (_THABANE_2010, _AVERY_2017),
+        # 15/12/2026: sơ đồ luồng riêng (`ve_bieu_do.MAU_SO_DO_LUONG_BIEN_THE["thi_diem"]`) — người không nhận can thiệp
+        # hay mất theo dõi vẫn ở mẫu số chỉ số khả thi (hộp «ghi_nhan»), không trừ khỏi luồng như khuôn RCT chung
+        "mau_so_do_luong": "thi_diem",
+        # SAP §4 riêng: mã chuỗi RCT in §4 theo effect_type (hiệu nguy cơ/RR hai nhóm, kiểm định giả thuyết) — trái mục
+        # tiêu thí điểm (CONSORT Pilot 2016 mục 12a: phương pháp cho mục tiêu khả thi; Thabane 2010: không kiểm định
+        # hiệu quả). Họ «proportion» của hop_dong_sap — bộ máy G6 tham số `ty_le` (KTC score Wilson). KHÔNG viết
+        # «Newcombe», «hiệu nguy cơ», «độ nhạy», «logistic», «binomial», «t-test» ở §4 (khoá của họ khác).
+        "phuong_phap_sap4": ("Thử nghiệm ngẫu nhiên thí điểm/khả thi (CONSORT Pilot 2016, PMID 27777223): phân tích "
+                             "chính là ước lượng tỷ lệ của từng chỉ số khả thi — giữ chân, tuân thủ can thiệp, đủ dữ "
+                             "liệu kết cục — kèm KTC 95% score Wilson, mẫu số khai riêng cho từng chỉ số; mỗi ước "
+                             "lượng được đặt cạnh tiêu chí chuyển tiếp ba mức ấn định trước (tiến hành · tiến hành có"
+                             " sửa đổi · không tiến hành; Avery 2017, PMID 28213598). Kết cục lâm sàng chỉ được mô tả"
+                             " theo từng nhóm phân bổ bằng tỷ lệ kèm KTC 95% Wilson để ước lượng tham số cho thử "
+                             "nghiệm xác định; không kiểm định giả thuyết hiệu quả và không báo giá trị p so sánh "
+                             "giữa nhóm (Thabane 2010, PMID 20053272)"),
+        "sap_g4": {
+            # §4 «Quần thể»: mỗi chỉ số khả thi có mẫu số riêng (CONSORT Pilot mục 16 — số người trong mẫu số của
+            # từng phân tích theo mục tiêu)
+            "quan_the": ("Theo từng chỉ số khả thi: giữ chân — mọi người được ngẫu nhiên hoá (theo nhóm phân bổ); "
+                         "tuân thủ can thiệp — người nhóm can thiệp còn ở lại; đủ dữ liệu kết cục — người còn ở lại; "
+                         "kết cục lâm sàng mô tả trên người đủ dữ liệu, theo nhóm phân bổ"),
+            # «phân tích chính là complete case» — hop_dong_sap._du_lieu_thieu đọc câu này
+            "du_lieu_thieu": (
+                ("phân tích chính là complete case (ca đầy đủ) cho dữ liệu thiếu — người rút khỏi nghiên cứu hoặc mất "
+                 "liên lạc là dữ liệu của chính chỉ số giữ chân (mẫu số là mọi người được ngẫu nhiên hoá), thiếu kết "
+                 "cục là dữ liệu của chỉ số đủ dữ liệu; không điền khuyết vì mức thiếu là điều thí điểm cần ước lượng"),
+                ("chỉ số khả thi không cần giả định cơ chế thiếu — mức thiếu và lý do thiếu chính là kết quả được "
+                 "báo cáo; kết cục lâm sàng mô tả trên người đủ dữ liệu giả định MCAR (ca đầy đủ chỉ không lệch khi "
+                 "thiếu hoàn toàn ngẫu nhiên); nếu thiếu phụ thuộc nhóm hay giá trị đo (MAR/MNAR) thì ước lượng có "
+                 "thể lệch — bàn ở phần hạn chế"),
+            ),
+            # dòng «Quần thể phân tích CHÍNH» (§4) — 15/12/2026 (giả lập rct_thi_diem: ô [CẦN] hỏi lại estimand
+            # G1 đã chốt): khuôn RCT chỉ suy «ITT» từ chiến lược treatment-policy; thí điểm coi rút lui/mất liên lạc
+            # là sự kiện của chính chỉ số giữ chân ⇒ quần thể theo TỪNG chỉ số khả thi (CONSORT Pilot 2016 mục 12a, 16)
+            "quan_the_phan_tich": ("Mọi người được ngẫu nhiên hoá, theo nhóm được phân bổ — mẫu số chung của các "
+                                   "chỉ số khả thi (giữ chân, đủ dữ liệu); chỉ số chỉ đo ở nhóm can thiệp (tuân thủ "
+                                   "can thiệp) tính trên người được phân bổ nhóm đó; rút khỏi nghiên cứu hoặc mất "
+                                   "liên lạc trước mốc cuối là sự kiện của chính chỉ số giữ chân, không điền khuyết; "
+                                   "không có phân tích theo đề cương vì thí điểm không ước lượng hiệu quả"),
+            "quan_the_chinh": ("Người được ngẫu nhiên hoá 1:1 vào nhóm can thiệp hoặc nhóm chứng; đơn vị phân tích là"
+                               " từng người tham gia; chỉ số khả thi ước lượng trên toàn mẫu và theo nhóm khi phù hợp"),
+            "trinh_bay": ("tỷ lệ của từng chỉ số khả thi kèm KTC 95% score Wilson và mẫu số, đặt cạnh ngưỡng tiêu chí"
+                          " chuyển tiếp; kết cục lâm sàng: tỷ lệ theo từng nhóm kèm KTC 95% Wilson; không báo p-value"),
+            # §5: câu KHÔNG chứa EPV/VIF/EPP — G4-AUTO-04 miễn bằng nhánh đọc đúng câu này
+            "da_bien": ("không có mô hình đa biến — thí điểm ước lượng chỉ số khả thi và mô tả kết cục theo nhóm, "
+                        "không ước lượng hiệu ứng can thiệp cần hiệu chỉnh; không hiệu chỉnh hiệp biến, không chọn "
+                        "biến"),
+        },
+        # 15/12/2026 (giả lập rct_thi_diem): thí điểm nêu MỤC TIÊU/câu hỏi khả thi thay giả thuyết (CONSORT Pilot 2016
+        # mục 2b) — đề cương nộp Hội đồng từng gọi thử nghiệm ngẫu nhiên là «nghiên cứu mô tả», đề cương thống nhất G10
+        # để ô [CẦN] «Giả thuyết» (G10-AUTO-09 chặn gói)
+        "cau_gia_thuyet": ("thử nghiệm ngẫu nhiên thí điểm/khả thi, không kiểm định giả thuyết hiệu quả — mục tiêu và "
+                           "câu hỏi khả thi thay cho giả thuyết (CONSORT Pilot 2016 mục 2b); mục tiêu là ước lượng các "
+                           "chỉ số khả thi với độ chính xác định trước để quyết định có tiến hành thử nghiệm xác định "
+                           "theo tiêu chí chuyển tiếp ấn định trước"),
+        "tuong_tac_sap7": ("Không áp dụng — thí điểm không có mô hình đa biến nên không có số hạng tương tác; không "
+                           "có nhóm nhỏ tiền định (CONSORT Pilot 2016 mục 12b không áp dụng)"),
+        "nhieu_g10": ("Không áp dụng theo nghĩa hiệu chỉnh — phân bổ ngẫu nhiên cân bằng yếu tố nhiễu giữa hai nhóm "
+                      "và thí điểm không ước lượng hiệu quả can thiệp; chỉ số khả thi là tỷ lệ mô tả nên không có "
+                      "biến nhiễu để đưa vào mô hình; mất cân bằng ngẫu nhiên do cỡ mẫu nhỏ bàn ở phần hạn chế"),
     },
     "case_series": {
         "ten": "chuỗi ca (case series)",

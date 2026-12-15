@@ -1,0 +1,638 @@
+{
+  "sr_ma": [
+    {
+      "pmid": "40929717",
+      "title": "eHealth and Hypertensive Disorders of Pregnancy: Systematic Review.",
+      "year": "2025",
+      "journal": "Journal of medical Internet research",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/40929717/",
+      "authors": "Hu H, Noori N, Lee V, Chow C, Cheung NW"
+    },
+    {
+      "pmid": "36828607",
+      "title": "Effectiveness, reach, uptake, and feasibility of digital health interventions for adults with hypertension: a systematic review and meta-analysis of randomised controlled trials.",
+      "year": "2023",
+      "journal": "The Lancet. Digital health",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/36828607/",
+      "authors": "Siopis G, Moschonis G, Eweka E, Jung J, Kwasnicka D"
+    },
+    {
+      "pmid": "27111819",
+      "title": "Use of Short Messaging Service for Hypertension Management: A Systematic Review.",
+      "year": "2017",
+      "journal": "The Journal of cardiovascular nursing",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/27111819/",
+      "authors": "Vargas G, Cajita MI, Whitehouse E, Han HR"
+    }
+  ],
+  "rct": [
+    {
+      "pmid": "41188444",
+      "title": "Impact of behavioral economics to improve antihypertensive therapy adherence, a pilot randomized controlled trial in Los Angeles.",
+      "year": "2025",
+      "journal": "Scientific reports",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/41188444/",
+      "authors": "Linnemayr S, Ghai I, Palimaru A, Barajas D, Vallejo R"
+    },
+    {
+      "pmid": "39633105",
+      "title": "Automated Text Message-Based Program to Improve Uncontrolled Blood Pressure in Primary Care Patients: A Randomized Clinical Trial.",
+      "year": "2025",
+      "journal": "Journal of general internal medicine",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/39633105/",
+      "authors": "Bressman E, Profka K, Norton L, Clark K, Mahraj K"
+    },
+    {
+      "pmid": "37295501",
+      "title": "Educational Program with Text Messaging for Community-Dwelling Patients with Hypertension: A Pilot Randomized Controlled Trial.",
+      "year": "2023",
+      "journal": "Asian nursing research",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/37295501/",
+      "authors": "Tam HL, Wong EML, Cheung K"
+    },
+    {
+      "pmid": "37192282",
+      "title": "Reach Out Emergency Department: A Randomized Factorial Trial to Determine the Optimal Mobile Health Components to Reduce Blood Pressure.",
+      "year": "2023",
+      "journal": "Circulation. Cardiovascular quality and outcomes",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/37192282/",
+      "authors": "Skolarus LE, Dinh M, Kidwell KM, Lin CC, Buis LR"
+    },
+    {
+      "pmid": "36640862",
+      "title": "Feasibility and outcomes from using a commitment device and text message reminders to increase adherence to time-restricted eating: A randomized trial.",
+      "year": "2023",
+      "journal": "American heart journal",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/36640862/",
+      "authors": "Fanaroff AC, Coratti S, Halaby R, Sanghavi M, O'Quinn RP"
+    },
+    {
+      "pmid": "35342691",
+      "title": "Effectiveness and Acceptability of a Mobile Phone Text Messaging Intervention to Improve Blood Pressure Control (TEXT4BP) among Patients with Hypertension in Nepal: A Feasibility Randomised Controlled Trial.",
+      "year": "2022",
+      "journal": "Global heart",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/35342691/",
+      "authors": "Bhandari B, Narasimhan P, Jayasuriya R, Vaidya A, Schutte AE"
+    },
+    {
+      "pmid": "35195015",
+      "title": "Feasibility and Short-Term Effects of a Multi-Component Emergency Department Blood Pressure Intervention: A Pilot Randomized Trial.",
+      "year": "2022",
+      "journal": "Journal of the American Heart Association",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/35195015/",
+      "authors": "Spieker AJ, Nelson LA, Rothman RL, Roumie CL, Kripalani S"
+    },
+    {
+      "pmid": "34690012",
+      "title": "User preferences for and engagement with text messages to support antihypertensive medication adherence: Findings from a pilot study evaluating an emergency department-based behavioral intervention.",
+      "year": "2022",
+      "journal": "Patient education and counseling",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/34690012/",
+      "authors": "Nelson LA, Spieker AJ, Kripalani S, Rothman RL, Roumie CL"
+    },
+    {
+      "pmid": "34382648",
+      "title": "The Retail Outlet Health Kiosk Hypertension Trial (ROKHYT): Pilot Results.",
+      "year": "2022",
+      "journal": "American journal of hypertension",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/34382648/",
+      "authors": "Shea S, Thompson JLP, Schwartz JE, Chen Y, de Ferrante M"
+    },
+    {
+      "pmid": "34239050",
+      "title": "Randomized feasibility trial of a digital intervention for hypertension self-management.",
+      "year": "2022",
+      "journal": "Journal of human hypertension",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/34239050/",
+      "authors": "Muldoon MF, Einhorn J, Yabes JG, Burton D, Irizarry T"
+    },
+    {
+      "pmid": "34819115",
+      "title": "Supplement study update for Reach Out: a multi-arm randomized trial of behavioral interventions for hypertension initiated in the emergency department: Reach Out Cognition.",
+      "year": "2021",
+      "journal": "Trials",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/34819115/",
+      "authors": "Skolarus LE, Dinh M, Kidwell KM, Farhan Z, Whitfield C"
+    },
+    {
+      "pmid": "33993727",
+      "title": "Text Message Medication Adherence Reminders Automated and Delivered at Scale Across Two Institutions: Testing the Nudge System: Pilot Study.",
+      "year": "2021",
+      "journal": "Circulation. Cardiovascular quality and outcomes",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/33993727/",
+      "authors": "Luong P, Glorioso TJ, Grunwald GK, Peterson P, Allen LA"
+    },
+    {
+      "pmid": "33878341",
+      "title": "A Mobile Health Intervention to Increase Physical Activity in Pulmonary Arterial Hypertension.",
+      "year": "2021",
+      "journal": "Chest",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/33878341/",
+      "authors": "Hemnes AR, Silverman-Lloyd LG, Huang S, MacKinnon G, Annis J"
+    },
+    {
+      "pmid": "33284116",
+      "title": "Feasibility of a Digital Health Intervention to Improve Diet Quality Among Women With High Blood Pressure: Randomized Controlled Feasibility Trial.",
+      "year": "2020",
+      "journal": "JMIR mHealth and uHealth",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/33284116/",
+      "authors": "Steinberg DM, Kay MC, Svetkey LP, Askew S, Christy J"
+    },
+    {
+      "pmid": "32795983",
+      "title": "Text Messaging Adherence Intervention for Adolescents and Young Adults with Chronic Kidney Disease: Pilot Randomized Controlled Trial and Stakeholder Interviews.",
+      "year": "2020",
+      "journal": "Journal of medical Internet research",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/32795983/",
+      "authors": "Eaton C, Comer M, Pruette C, Psoter K, Riekert K"
+    }
+  ],
+  "guideline": [],
+  "recent": [
+    {
+      "pmid": "40929717",
+      "title": "eHealth and Hypertensive Disorders of Pregnancy: Systematic Review.",
+      "year": "2025",
+      "journal": "Journal of medical Internet research",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/40929717/",
+      "authors": "Hu H, Noori N, Lee V, Chow C, Cheung NW"
+    },
+    {
+      "pmid": "36828607",
+      "title": "Effectiveness, reach, uptake, and feasibility of digital health interventions for adults with hypertension: a systematic review and meta-analysis of randomised controlled trials.",
+      "year": "2023",
+      "journal": "The Lancet. Digital health",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/36828607/",
+      "authors": "Siopis G, Moschonis G, Eweka E, Jung J, Kwasnicka D"
+    },
+    {
+      "pmid": "41188444",
+      "title": "Impact of behavioral economics to improve antihypertensive therapy adherence, a pilot randomized controlled trial in Los Angeles.",
+      "year": "2025",
+      "journal": "Scientific reports",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/41188444/",
+      "authors": "Linnemayr S, Ghai I, Palimaru A, Barajas D, Vallejo R"
+    },
+    {
+      "pmid": "39633105",
+      "title": "Automated Text Message-Based Program to Improve Uncontrolled Blood Pressure in Primary Care Patients: A Randomized Clinical Trial.",
+      "year": "2025",
+      "journal": "Journal of general internal medicine",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/39633105/",
+      "authors": "Bressman E, Profka K, Norton L, Clark K, Mahraj K"
+    },
+    {
+      "pmid": "37295501",
+      "title": "Educational Program with Text Messaging for Community-Dwelling Patients with Hypertension: A Pilot Randomized Controlled Trial.",
+      "year": "2023",
+      "journal": "Asian nursing research",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/37295501/",
+      "authors": "Tam HL, Wong EML, Cheung K"
+    },
+    {
+      "pmid": "37192282",
+      "title": "Reach Out Emergency Department: A Randomized Factorial Trial to Determine the Optimal Mobile Health Components to Reduce Blood Pressure.",
+      "year": "2023",
+      "journal": "Circulation. Cardiovascular quality and outcomes",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/37192282/",
+      "authors": "Skolarus LE, Dinh M, Kidwell KM, Lin CC, Buis LR"
+    },
+    {
+      "pmid": "36640862",
+      "title": "Feasibility and outcomes from using a commitment device and text message reminders to increase adherence to time-restricted eating: A randomized trial.",
+      "year": "2023",
+      "journal": "American heart journal",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/36640862/",
+      "authors": "Fanaroff AC, Coratti S, Halaby R, Sanghavi M, O'Quinn RP"
+    },
+    {
+      "pmid": "35342691",
+      "title": "Effectiveness and Acceptability of a Mobile Phone Text Messaging Intervention to Improve Blood Pressure Control (TEXT4BP) among Patients with Hypertension in Nepal: A Feasibility Randomised Controlled Trial.",
+      "year": "2022",
+      "journal": "Global heart",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/35342691/",
+      "authors": "Bhandari B, Narasimhan P, Jayasuriya R, Vaidya A, Schutte AE"
+    },
+    {
+      "pmid": "35195015",
+      "title": "Feasibility and Short-Term Effects of a Multi-Component Emergency Department Blood Pressure Intervention: A Pilot Randomized Trial.",
+      "year": "2022",
+      "journal": "Journal of the American Heart Association",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/35195015/",
+      "authors": "Spieker AJ, Nelson LA, Rothman RL, Roumie CL, Kripalani S"
+    },
+    {
+      "pmid": "34690012",
+      "title": "User preferences for and engagement with text messages to support antihypertensive medication adherence: Findings from a pilot study evaluating an emergency department-based behavioral intervention.",
+      "year": "2022",
+      "journal": "Patient education and counseling",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/34690012/",
+      "authors": "Nelson LA, Spieker AJ, Kripalani S, Rothman RL, Roumie CL"
+    }
+  ],
+  "observational": [
+    {
+      "pmid": "42366411",
+      "title": "A prospective longitudinal interventional cohort study on maternal nutrition and pregnancy outcomes in urban Cameroon (CAMELIA): study protocol.",
+      "year": "2026",
+      "journal": "BMC pregnancy and childbirth",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42366411/",
+      "authors": "Zemsi S, Ekwoge D, Saha B, Kalla V, Minkam A"
+    },
+    {
+      "pmid": "35767327",
+      "title": "Identifying Medication-Related Intents From a Bidirectional Text Messaging Platform for Hypertension Management Using an Unsupervised Learning Approach: Retrospective Observational Pilot Study.",
+      "year": "2022",
+      "journal": "Journal of medical Internet research",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/35767327/",
+      "authors": "Davoudi A, Lee NS, Luong T, Delaney T, Asch E"
+    },
+    {
+      "pmid": "34329800",
+      "title": "Implementation of a text-based postpartum blood pressure monitoring program at 3 different academic sites.",
+      "year": "2021",
+      "journal": "American journal of obstetrics & gynecology MFM",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/34329800/",
+      "authors": "Janssen MK, Demers S, Srinivas SK, Bailey SC, Boggess KA"
+    }
+  ],
+  "khong_loc": [
+    {
+      "pmid": "42814674",
+      "title": "Erratum.",
+      "year": "2026",
+      "journal": "Kidney & blood pressure research",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42814674/"
+    },
+    {
+      "pmid": "42773923",
+      "title": "Development and Preliminary Feasibility Testing of PACERS, a Physical Activity-Centered Intervention for Rural Older Adults With Hypertension.",
+      "year": "2026",
+      "journal": "Journal of the American Geriatrics Society",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42773923/"
+    },
+    {
+      "pmid": "42599943",
+      "title": "Mobile health interventions for African adults with hypertension: Evidence from a systematic review of implementation research outcomes.",
+      "year": "2026",
+      "journal": "PLOS digital health",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42599943/"
+    },
+    {
+      "pmid": "42455783",
+      "title": "Non-communicable disease care in peri-urban Nepal: Potential for community-based interventions.",
+      "year": "2026",
+      "journal": "PLOS global public health",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42455783/"
+    },
+    {
+      "pmid": "42366411",
+      "title": "A prospective longitudinal interventional cohort study on maternal nutrition and pregnancy outcomes in urban Cameroon (CAMELIA): study protocol.",
+      "year": "2026",
+      "journal": "BMC pregnancy and childbirth",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42366411/"
+    },
+    {
+      "pmid": "41407287",
+      "title": "Piloting a Novel eHealth Technology for the Control and Management of Elevated Blood Pressure in Rwanda (HeartCare@Home Project): Protocol for a 2-Phase Crossover Study.",
+      "year": "2025",
+      "journal": "JMIR research protocols",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/41407287/"
+    },
+    {
+      "pmid": "41188444",
+      "title": "Impact of behavioral economics to improve antihypertensive therapy adherence, a pilot randomized controlled trial in Los Angeles.",
+      "year": "2025",
+      "journal": "Scientific reports",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/41188444/"
+    },
+    {
+      "pmid": "40929717",
+      "title": "eHealth and Hypertensive Disorders of Pregnancy: Systematic Review.",
+      "year": "2025",
+      "journal": "Journal of medical Internet research",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/40929717/"
+    },
+    {
+      "pmid": "40463987",
+      "title": "Facilitators and barriers of a subscriber identity module enabled, remote blood pressure monitoring system for residents of a low-income housing: A feasibility study.",
+      "year": "2025",
+      "journal": "Digital health",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/40463987/"
+    },
+    {
+      "pmid": "40308998",
+      "title": "Patient engagement pilot for uncontrolled hypertension: implications for quality, safety, and population health.",
+      "year": "2025",
+      "journal": "Frontiers in health services",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/40308998/"
+    },
+    {
+      "pmid": "40244981",
+      "title": "Text message reminders for visit adherence among non-communicable disease patients in Haiti: A pilot study.",
+      "year": "2025",
+      "journal": "PLOS global public health",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/40244981/"
+    },
+    {
+      "pmid": "39633105",
+      "title": "Automated Text Message-Based Program to Improve Uncontrolled Blood Pressure in Primary Care Patients: A Randomized Clinical Trial.",
+      "year": "2025",
+      "journal": "Journal of general internal medicine",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/39633105/"
+    },
+    {
+      "pmid": "39033994",
+      "title": "Rationale, Design and Baseline Characteristics of a Randomized Controlled Trial of a Cardiovascular Quality Improvement Strategy in India: The C-QIP Trial.",
+      "year": "2024",
+      "journal": "American heart journal",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/39033994/"
+    },
+    {
+      "pmid": "38954482",
+      "title": "Supporting Self-Management of Healthy Behaviors in Chronic Kidney Disease and Hypertension: The Supporting Self-Management of Healthy Behaviors Pilot Randomized Trial.",
+      "year": "2024",
+      "journal": "Clinical journal of the American Society of Nephrology : CJASN",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/38954482/"
+    },
+    {
+      "pmid": "38878995",
+      "title": "Shop-to-Stop Hypertension: A multicenter cluster-randomized controlled trial protocol to improve screening and text message follow-up of adults with high blood pressure at health kiosks in hardware retail stores.",
+      "year": "2024",
+      "journal": "Contemporary clinical trials",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/38878995/"
+    },
+    {
+      "pmid": "38848120",
+      "title": "mHealth Intervention for Elevated Blood Pressure Among College Students: Single-Arm Intervention Study.",
+      "year": "2024",
+      "journal": "JMIR formative research",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/38848120/"
+    },
+    {
+      "pmid": "38805251",
+      "title": "Exploring the Acceptability and Feasibility of Remote Blood Pressure Measurements and Cognition Assessments Among Participants Recruited From a Safety-Net Emergency Department (Reach Out Cognition): Nonrandomized Mobile Health Trial.",
+      "year": "2024",
+      "journal": "JMIR formative research",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/38805251/"
+    },
+    {
+      "pmid": "38349714",
+      "title": "Feasibility of Using Text Messaging to Identify and Assist Patients With Hypertension With Health-Related Social Needs: Cross-Sectional Study.",
+      "year": "2024",
+      "journal": "JMIR cardio",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/38349714/"
+    },
+    {
+      "pmid": "38171212",
+      "title": "An adaptive text message intervention to promote psychological well-being and reduce cardiac risk: The Text4Health controlled clinical pilot trial.",
+      "year": "2024",
+      "journal": "Journal of psychosomatic research",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/38171212/"
+    },
+    {
+      "pmid": "37712088",
+      "title": "TEXT MY BP MEDS NOLA: A pilot study of text-messaging and social support to increase hypertension medication adherence.",
+      "year": "2023",
+      "journal": "American heart journal plus : cardiology research and practice",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/37712088/"
+    },
+    {
+      "pmid": "37486745",
+      "title": "Digitally Based Blood Pressure Self-Monitoring Program That Promotes Hypertension Self-Management and Health Education Among Patients With Low-Income: Usability Study.",
+      "year": "2023",
+      "journal": "JMIR human factors",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/37486745/"
+    },
+    {
+      "pmid": "37295501",
+      "title": "Educational Program with Text Messaging for Community-Dwelling Patients with Hypertension: A Pilot Randomized Controlled Trial.",
+      "year": "2023",
+      "journal": "Asian nursing research",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/37295501/"
+    },
+    {
+      "pmid": "37192282",
+      "title": "Reach Out Emergency Department: A Randomized Factorial Trial to Determine the Optimal Mobile Health Components to Reduce Blood Pressure.",
+      "year": "2023",
+      "journal": "Circulation. Cardiovascular quality and outcomes",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/37192282/"
+    },
+    {
+      "pmid": "38887438",
+      "title": "Use of Short Message Service (SMS) in a Chronic Kidney Disease Screening Programme: A Feasibility Study.",
+      "year": "2023",
+      "journal": "Nigerian medical journal : journal of the Nigeria Medical Association",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/38887438/"
+    },
+    {
+      "pmid": "36828607",
+      "title": "Effectiveness, reach, uptake, and feasibility of digital health interventions for adults with hypertension: a systematic review and meta-analysis of randomised controlled trials.",
+      "year": "2023",
+      "journal": "The Lancet. Digital health",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/36828607/"
+    },
+    {
+      "pmid": "36741506",
+      "title": "Effective engagement of a stakeholder advisory board in severe mental illness (SMI) research: A case study of a clinical trial to improve adherence among people with SMI and hypertension.",
+      "year": "2022",
+      "journal": "International journal of healthcare",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/36741506/"
+    },
+    {
+      "pmid": "36640862",
+      "title": "Feasibility and outcomes from using a commitment device and text message reminders to increase adherence to time-restricted eating: A randomized trial.",
+      "year": "2023",
+      "journal": "American heart journal",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/36640862/"
+    },
+    {
+      "pmid": "36592765",
+      "title": "Exercise and motivational text messaging to support physical activity behaviour change in a population with obstructive sleep apnoea: a feasibility study.",
+      "year": "2022",
+      "journal": "Journal of primary health care",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/36592765/"
+    },
+    {
+      "pmid": "36563025",
+      "title": "Feasibility, Usability and Acceptability of a mHealth Intervention to Reduce Cardiovascular Risk in Rural Hispanic Adults: Descriptive Study.",
+      "year": "2022",
+      "journal": "JMIR formative research",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/36563025/"
+    }
+  ],
+  "true_counts": {
+    "sr_ma": 3,
+    "rct": 21,
+    "guideline": 0,
+    "observational": 4,
+    "recent": 15
+  },
+  "search_provenance": {
+    "co_so_du_lieu": "PubMed (MEDLINE và phần còn lại của PubMed)",
+    "giao_dien": "NCBI E-utilities (esearch/efetch) qua app.sources.pubmed.PubMedClient",
+    "ngay_tra": "2026-12-15T20:04:49",
+    "nguon_gia_lap": null,
+    "truy_van_goc": "(\"text messaging\"[tiab] OR \"text message\"[tiab] OR SMS[tiab] OR \"short message\"[tiab] OR \"Text Messaging\"[MeSH]) AND (hypertension[MeSH] OR hypertension[tiab] OR hypertensive[tiab]) AND (pilot[tiab] OR feasibility[tiab] OR \"Pilot Projects\"[MeSH] OR \"Feasibility Studies\"[MeSH])",
+    "query_en_do_nguoi_cung_cap": true,
+    "nhanh": {
+      "sr_ma": {
+        "nhom_ket_qua": "sr_ma",
+        "truy_van": "(\"text messaging\"[tiab] OR \"text message\"[tiab] OR SMS[tiab] OR \"short message\"[tiab] OR \"Text Messaging\"[MeSH]) AND (hypertension[MeSH] OR hypertension[tiab] OR hypertensive[tiab]) AND (pilot[tiab] OR feasibility[tiab] OR \"Pilot Projects\"[MeSH] OR \"Feasibility Studies\"[MeSH]) AND (systematic review[pt] OR meta-analysis[pt])",
+        "bo_loc": "(\"systematic review\"[Publication Type] OR \"meta-analysis\"[Publication Type] OR \"randomized controlled trial\"[Publication Type] OR \"guideline\"[Publication Type] OR \"practice guideline\"[Publication Type])",
+        "chuoi_hieu_luc": "((\"text messaging\"[tiab] OR \"text message\"[tiab] OR SMS[tiab] OR \"short message\"[tiab] OR \"Text Messaging\"[MeSH]) AND (hypertension[MeSH] OR hypertension[tiab] OR hypertensive[tiab]) AND (pilot[tiab] OR feasibility[tiab] OR \"Pilot Projects\"[MeSH] OR \"Feasibility Studies\"[MeSH]) AND (systematic review[pt] OR meta-analysis[pt])) AND (\"systematic review\"[Publication Type] OR \"meta-analysis\"[Publication Type] OR \"randomized controlled trial\"[Publication Type] OR \"guideline\"[Publication Type] OR \"practice guideline\"[Publication Type])",
+        "tran_so_bai": 15,
+        "loai_trung_pmid": true,
+        "so_hit_that": 3,
+        "so_bai_lay_ve": 3,
+        "pmid_lay_ve": [
+          "40929717",
+          "36828607",
+          "27111819"
+        ]
+      },
+      "rct": {
+        "nhom_ket_qua": "rct",
+        "truy_van": "(\"text messaging\"[tiab] OR \"text message\"[tiab] OR SMS[tiab] OR \"short message\"[tiab] OR \"Text Messaging\"[MeSH]) AND (hypertension[MeSH] OR hypertension[tiab] OR hypertensive[tiab]) AND (pilot[tiab] OR feasibility[tiab] OR \"Pilot Projects\"[MeSH] OR \"Feasibility Studies\"[MeSH]) AND randomized controlled trial[pt]",
+        "bo_loc": "(\"systematic review\"[Publication Type] OR \"meta-analysis\"[Publication Type] OR \"randomized controlled trial\"[Publication Type] OR \"guideline\"[Publication Type] OR \"practice guideline\"[Publication Type])",
+        "chuoi_hieu_luc": "((\"text messaging\"[tiab] OR \"text message\"[tiab] OR SMS[tiab] OR \"short message\"[tiab] OR \"Text Messaging\"[MeSH]) AND (hypertension[MeSH] OR hypertension[tiab] OR hypertensive[tiab]) AND (pilot[tiab] OR feasibility[tiab] OR \"Pilot Projects\"[MeSH] OR \"Feasibility Studies\"[MeSH]) AND randomized controlled trial[pt]) AND (\"systematic review\"[Publication Type] OR \"meta-analysis\"[Publication Type] OR \"randomized controlled trial\"[Publication Type] OR \"guideline\"[Publication Type] OR \"practice guideline\"[Publication Type])",
+        "tran_so_bai": 15,
+        "loai_trung_pmid": true,
+        "so_hit_that": 21,
+        "so_bai_lay_ve": 15,
+        "pmid_lay_ve": [
+          "41188444",
+          "39633105",
+          "37295501",
+          "37192282",
+          "36640862",
+          "35342691",
+          "35195015",
+          "34690012",
+          "34382648",
+          "34239050",
+          "34819115",
+          "33993727",
+          "33878341",
+          "33284116",
+          "32795983"
+        ]
+      },
+      "guideline": {
+        "nhom_ket_qua": "guideline",
+        "truy_van": "(\"text messaging\"[tiab] OR \"text message\"[tiab] OR SMS[tiab] OR \"short message\"[tiab] OR \"Text Messaging\"[MeSH]) AND (hypertension[MeSH] OR hypertension[tiab] OR hypertensive[tiab]) AND (pilot[tiab] OR feasibility[tiab] OR \"Pilot Projects\"[MeSH] OR \"Feasibility Studies\"[MeSH]) AND (guideline[pt] OR practice guideline[pt])",
+        "bo_loc": "(\"systematic review\"[Publication Type] OR \"meta-analysis\"[Publication Type] OR \"randomized controlled trial\"[Publication Type] OR \"guideline\"[Publication Type] OR \"practice guideline\"[Publication Type])",
+        "chuoi_hieu_luc": "((\"text messaging\"[tiab] OR \"text message\"[tiab] OR SMS[tiab] OR \"short message\"[tiab] OR \"Text Messaging\"[MeSH]) AND (hypertension[MeSH] OR hypertension[tiab] OR hypertensive[tiab]) AND (pilot[tiab] OR feasibility[tiab] OR \"Pilot Projects\"[MeSH] OR \"Feasibility Studies\"[MeSH]) AND (guideline[pt] OR practice guideline[pt])) AND (\"systematic review\"[Publication Type] OR \"meta-analysis\"[Publication Type] OR \"randomized controlled trial\"[Publication Type] OR \"guideline\"[Publication Type] OR \"practice guideline\"[Publication Type])",
+        "tran_so_bai": 5,
+        "loai_trung_pmid": true,
+        "so_hit_that": 0,
+        "so_bai_lay_ve": 0,
+        "pmid_lay_ve": []
+      },
+      "observational": {
+        "nhom_ket_qua": "observational",
+        "truy_van": "(\"text messaging\"[tiab] OR \"text message\"[tiab] OR SMS[tiab] OR \"short message\"[tiab] OR \"Text Messaging\"[MeSH]) AND (hypertension[MeSH] OR hypertension[tiab] OR hypertensive[tiab]) AND (pilot[tiab] OR feasibility[tiab] OR \"Pilot Projects\"[MeSH] OR \"Feasibility Studies\"[MeSH])",
+        "bo_loc": "(\"Cohort Studies\"[MeSH] OR \"Case-Control Studies\"[MeSH] OR \"Cross-Sectional Studies\"[MeSH] OR \"Observational Study\"[Publication Type] OR \"Prospective Studies\"[MeSH] OR \"Retrospective Studies\"[MeSH])",
+        "chuoi_hieu_luc": "((\"text messaging\"[tiab] OR \"text message\"[tiab] OR SMS[tiab] OR \"short message\"[tiab] OR \"Text Messaging\"[MeSH]) AND (hypertension[MeSH] OR hypertension[tiab] OR hypertensive[tiab]) AND (pilot[tiab] OR feasibility[tiab] OR \"Pilot Projects\"[MeSH] OR \"Feasibility Studies\"[MeSH])) AND (\"Cohort Studies\"[MeSH] OR \"Case-Control Studies\"[MeSH] OR \"Cross-Sectional Studies\"[MeSH] OR \"Observational Study\"[Publication Type] OR \"Prospective Studies\"[MeSH] OR \"Retrospective Studies\"[MeSH])",
+        "tran_so_bai": 15,
+        "loai_trung_pmid": true,
+        "so_hit_that": 4,
+        "so_bai_lay_ve": 4,
+        "pmid_lay_ve": [
+          "42366411",
+          "35767327",
+          "34819115",
+          "34329800"
+        ]
+      },
+      "recent_5yr": {
+        "nhom_ket_qua": "recent",
+        "truy_van": "(\"text messaging\"[tiab] OR \"text message\"[tiab] OR SMS[tiab] OR \"short message\"[tiab] OR \"Text Messaging\"[MeSH]) AND (hypertension[MeSH] OR hypertension[tiab] OR hypertensive[tiab]) AND (pilot[tiab] OR feasibility[tiab] OR \"Pilot Projects\"[MeSH] OR \"Feasibility Studies\"[MeSH]) AND 2021:2026[dp]",
+        "bo_loc": "(\"systematic review\"[Publication Type] OR \"meta-analysis\"[Publication Type] OR \"randomized controlled trial\"[Publication Type] OR \"guideline\"[Publication Type] OR \"practice guideline\"[Publication Type])",
+        "chuoi_hieu_luc": "((\"text messaging\"[tiab] OR \"text message\"[tiab] OR SMS[tiab] OR \"short message\"[tiab] OR \"Text Messaging\"[MeSH]) AND (hypertension[MeSH] OR hypertension[tiab] OR hypertensive[tiab]) AND (pilot[tiab] OR feasibility[tiab] OR \"Pilot Projects\"[MeSH] OR \"Feasibility Studies\"[MeSH]) AND 2021:2026[dp]) AND (\"systematic review\"[Publication Type] OR \"meta-analysis\"[Publication Type] OR \"randomized controlled trial\"[Publication Type] OR \"guideline\"[Publication Type] OR \"practice guideline\"[Publication Type])",
+        "tran_so_bai": 10,
+        "loai_trung_pmid": false,
+        "so_hit_that": 15,
+        "so_bai_lay_ve": 10,
+        "pmid_lay_ve": [
+          "40929717",
+          "36828607",
+          "41188444",
+          "39633105",
+          "37295501",
+          "37192282",
+          "36640862",
+          "35342691",
+          "35195015",
+          "34690012"
+        ]
+      },
+      "khong_loc": {
+        "nhom_ket_qua": null,
+        "truy_van": "(\"text messaging\"[tiab] OR \"text message\"[tiab] OR SMS[tiab] OR \"short message\"[tiab] OR \"Text Messaging\"[MeSH]) AND (hypertension[MeSH] OR hypertension[tiab] OR hypertensive[tiab]) AND (pilot[tiab] OR feasibility[tiab] OR \"Pilot Projects\"[MeSH] OR \"Feasibility Studies\"[MeSH])",
+        "bo_loc": null,
+        "chuoi_hieu_luc": "((\"text messaging\"[tiab] OR \"text message\"[tiab] OR SMS[tiab] OR \"short message\"[tiab] OR \"Text Messaging\"[MeSH]) AND (hypertension[MeSH] OR hypertension[tiab] OR hypertensive[tiab]) AND (pilot[tiab] OR feasibility[tiab] OR \"Pilot Projects\"[MeSH] OR \"Feasibility Studies\"[MeSH]))",
+        "tran_so_bai": 30,
+        "loai_trung_pmid": false,
+        "chi_ghi_lai": true,
+        "so_hit_that": 77,
+        "so_bai_lay_ve": 29,
+        "pmid_lay_ve": [
+          "42814674",
+          "42773923",
+          "42599943",
+          "42455783",
+          "42366411",
+          "41407287",
+          "41188444",
+          "40929717",
+          "40463987",
+          "40308998",
+          "40244981",
+          "39633105",
+          "39033994",
+          "38954482",
+          "38878995",
+          "38848120",
+          "38805251",
+          "38349714",
+          "38171212",
+          "37712088",
+          "37486745",
+          "37295501",
+          "37192282",
+          "38887438",
+          "36828607",
+          "36741506",
+          "36640862",
+          "36592765",
+          "36563025"
+        ],
+        "pmid_bo_loc_da_loai": [
+          "42814674",
+          "42773923",
+          "42599943",
+          "42455783",
+          "41407287",
+          "40463987",
+          "40308998",
+          "40244981",
+          "39033994",
+          "38954482",
+          "38878995",
+          "38848120",
+          "38805251",
+          "38349714",
+          "38171212",
+          "37712088",
+          "37486745",
+          "38887438",
+          "36741506",
+          "36592765",
+          "36563025"
+        ]
+      }
+    },
+    "loi_nhanh": {}
+  }
+}

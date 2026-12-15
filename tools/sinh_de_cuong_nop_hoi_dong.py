@@ -1125,6 +1125,9 @@ def chuong_muc_tieu(n: Nguon) -> List[str]:
         dong += [f"Đây là {BTTK.BIEN_THE[ma_bien_the(n)]['ten']}, mô tả, không kiểm định giả thuyết thống kê và không "
                  "tính cỡ mẫu nên không đặt độ chính xác định trước cho ước lượng nào; mục tiêu là lập bản đồ chứng cứ "
                  "theo câu hỏi ở mục 2.2.", ""]
+    elif gt.startswith("descriptive") and ma_bien_the(n) and BTTK.BIEN_THE[ma_bien_the(n)].get("cau_gia_thuyet"):
+        # 15/12/2026: thí điểm/khả thi là thử nghiệm ngẫu nhiên, không phải «nghiên cứu mô tả»
+        dong += [f"Đây là {BTTK.BIEN_THE[ma_bien_the(n)]['cau_gia_thuyet']}.", ""]
     elif (n.thiet_ke in ("cross_sectional", "qualitative") and not phan_tich_gt) or gt.startswith("descriptive"):
         dong += ["Đây là nghiên cứu " + ("định tính" if n.thiet_ke == "qualitative" else "mô tả") +
                  ", không kiểm định giả thuyết thống kê; mục tiêu là "
@@ -2329,7 +2332,12 @@ def ban_luan_du_kien(n: "Nguon", dong_chuong: Sequence[str], so: int) -> List[st
 # G7/G9 và lời khai của chủ nhiệm trong study_meta. Thiếu lời khai ở thiết kế mà chuẩn đòi ⇒ dòng nhãn + ô «………» (K17
 # vẫn báo thiếu đúng mục); thiết kế khác chỉ in khi đã khai. Không câu nào dựng thay quyết định của người.
 _KHUNG_SO_SANH = {"superiority": "vượt trội (superiority)", "non_inferiority": "không kém hơn (non-inferiority)",
-                  "equivalence": "tương đương (equivalence)"}
+                  "equivalence": "tương đương (equivalence)",
+                  # 15/12/2026 (thí điểm/khả thi — G3 khung `descriptive_precision`): thử nghiệm ước lượng chỉ số theo
+                  # độ chính xác, không kiểm định giả thuyết so sánh (SPIRIT 2025 mục 12; Thabane 2010, PMID 20053272).
+                  # Trước ngày này đề cương thí điểm in «- Khung so sánh: ………» ⇒ K17 SPIRIT 2025 mục 12 thiếu.
+                  "descriptive_precision": "thăm dò ước lượng (exploratory) — ước lượng theo độ chính xác, không kiểm "
+                                           "định giả thuyết so sánh giữa nhóm"}
 
 
 def _khai(n: "Nguon", *khoa: str) -> Any:

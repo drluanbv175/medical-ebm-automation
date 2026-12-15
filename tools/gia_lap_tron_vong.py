@@ -494,6 +494,9 @@ def _ap_bien_the(rows: List[Dict[str, Any]], bien_the: Mapping[str, Any], kc: Op
     mn = bien_the.get("mot_nhanh")
     if mn:
         _sinh_mot_nhanh(rows, mn, rng)
+    td = bien_the.get("thi_diem")
+    if td and pn:
+        _sinh_thi_diem(rows, td, pn, rng)
     btn = bien_the.get("ban_thuc_nghiem")
     if btn:
         _sinh_ban_thuc_nghiem(rows, btn, rng)
@@ -879,6 +882,41 @@ def _sinh_mot_nhanh(rows: List[Dict[str, Any]], mn: Mapping[str, Any], rng: rand
             r[mn["ngay_vao"]] = d
     if sum(int(r[mn["dap_ung"]]) for r in rows[:n1]) <= int(mn["r1"]):
         del rows[n1:]
+
+
+def _sinh_thi_diem(rows: List[Dict[str, Any]], td: Mapping[str, Any], pn: str, rng: random.Random) -> None:
+    """Dữ liệu MÔ PHỎNG cho thử nghiệm ngẫu nhiên THÍ ĐIỂM/KHẢ THI (15/12/2026), mỗi dòng MỘT người đã ngẫu nhiên hoá.
+
+    Nhóm phân bổ xen kẽ 1:1 rồi xáo (khối cân bằng). Đúng round(n × (1 − giu_chan)) người (chọn ngẫu nhiên) không ở lại
+    tới mốc đánh giá: cột giữ chân = 0, cột đủ dữ liệu và mọi cột của `mat_khi_khong_giu` để trống (logic nhánh chỉ hỏi
+    người ở lại — điền 0 làm cổng nhập liệu báo «có giá trị dù logic nhánh đang ẩn câu này»). Người ở
+    lại: tuân thủ ~ Bernoulli(`tuan_thu`) chỉ ở nhóm can thiệp (nhóm chứng không nhận can thiệp ⇒ trống); đủ dữ liệu
+    kết cục ~ Bernoulli(`du_du_lieu`), thiếu ⇒ cột kết cục trống. Kết cục lâm sàng ~ Bernoulli(p theo nhóm) và huyết áp
+    tâm thu khớp kết cục (< `nguong` khi đạt). Không dùng lâm sàng."""
+    n = len(rows)
+    nhom = [k % 2 for k in range(n)]
+    rng.shuffle(nhom)
+    mat = set(rng.sample(range(n), min(n, round((1 - float(td["giu_chan"])) * n))))
+    kc, ha, nguong = td["ket_cuc"], td.get("ha"), int(td.get("nguong") or 140)
+    for i, r in enumerate(rows):
+        r[pn] = nhom[i]
+        if i in mat:
+            r[td["cot_giu_chan"]], r[td["cot_du_du_lieu"]] = 0, None
+            for c in td.get("mat_khi_khong_giu") or ():
+                r[c] = None
+            continue
+        r[td["cot_giu_chan"]] = 1
+        r[td["cot_tuan_thu"]] = _bern(rng, float(td["tuan_thu"])) if r[pn] else None
+        du = _bern(rng, float(td["du_du_lieu"]))
+        r[td["cot_du_du_lieu"]] = du
+        if not du:
+            r[kc] = None
+            if ha:
+                r[ha] = None
+            continue
+        r[kc] = _bern(rng, float(td["p_nhom"][str(r[pn])]))
+        if ha:
+            r[ha] = rng.randint(112, nguong - 1) if r[kc] else rng.randint(nguong, 172)
 
 
 def _sinh_ban_thuc_nghiem(rows: List[Dict[str, Any]], bt: Mapping[str, Any], rng: random.Random) -> None:
@@ -2663,6 +2701,8 @@ class TronVong:
         def _dien(hop: List[Dict[str, str]], n_hop_cuoi: int, nhanh: str = "") -> int:
             """Điền ngược từ hộp chính cuối; trả n hộp chính ĐẦU của chuỗi."""
             cur = n_hop_cuoi
+            hoan: List[Dict[str, str]] = []
+            khong_nhan = 0
             for r in reversed(hop):
                 if r["loai"] == "chinh":
                     r["n"] = str(cur)
@@ -2670,9 +2710,20 @@ class TronVong:
                 ten = r["buoc"].casefold()
                 if its and r.get("nhanh") in its:
                     k = its[r["nhanh"]][1]  # tháng của giai đoạn có trong dữ liệu khoá nhưng thiếu kết cục
+                elif r["loai"] == "ghi_nhan" and ten.startswith("nhận can thiệp"):
+                    # 15/12/2026 (thí điểm — `ve_bieu_do.MAU_SO_DO_LUONG_BIEN_THE["thi_diem"]`): số nhận can thiệp =
+                    # số được phân bổ − số không nhận; hộp «không nhận» đứng TRƯỚC (điền sau trong vòng ngược) ⇒ hoãn
+                    hoan.append(r)
+                    continue
+                elif r["loai"] == "ghi_nhan" and "không nhận can thiệp" in ten:
+                    # 15/12/2026: người không nhận can thiệp vẫn ở mẫu số chỉ số khả thi — số mô phỏng nhỏ (3%)
+                    ty = next((t for khoa, t in self._TY_LE_LOAI_LUONG if khoa in ten), 0.03)
+                    k = min(cur, max(1, round(cur * ty * rng.uniform(0.8, 1.2))))
+                    khong_nhan = k
                 elif r["loai"] == "ghi_nhan":
                     # 06/12/2026 (đo lặp): bỏ cuộc trước lần đo cuối — ĐẾM TỪ DỮ LIỆU KHOÁ (người thiếu lần đo cuối,
-                    # theo nhóm như `_chia_nhanh_luong`: nhánh đầu = giá trị 1); KHÔNG cộng vào luồng (vẫn phân tích)
+                    # theo nhóm như `_chia_nhanh_luong`: nhánh đầu = giá trị 1); KHÔNG cộng vào luồng (vẫn phân tích).
+                    # 15/12/2026 (thí điểm): người mất theo dõi trước mốc cuối (cột giữ chân = 0), theo nhóm
                     k = min(cur, bo_cuoc.get(("1" if ten_nhanh.index(nhanh) == 0 else "0") if nhanh else "", 0))
                 elif (any(x in ten for x in self._HOP_LOAI_THEO_DU_LIEU) and not ten_nhanh and n_ds >= cur
                       and hop is truc):
@@ -2691,6 +2742,8 @@ class TronVong:
                     r["ly_do"] = "; ".join(f"{a}: {b}" for a, b in zip(ly, so))
                 r["n"] = str(k)
                 cur += 0 if r["loai"] == "ghi_nhan" else k
+            for r in hoan:  # hộp ghi nhận «Nhận can thiệp…» trên cùng hộp chính đầu (không có hộp loại xen giữa)
+                r["n"] = str(max(0, cur - khong_nhan))
             return cur
 
         truc = [r for r in dong if not r.get("nhanh")]
@@ -2723,6 +2776,20 @@ class TronVong:
             for tep in sorted((self.out / "05_clean_locked").glob("*.csv")) if td else []:
                 with tep.open(encoding="utf-8", newline="") as f:
                     ra[""] = sum(1 for r in csv.DictReader(f) if str(r.get(td) or "").strip() in ("0", "0.0"))
+                break
+            return ra
+        td = ((getattr(self, "kb", None) or {}).get("bien_the") or {}).get("thi_diem") or {}
+        if td.get("cot_giu_chan"):
+            # 15/12/2026 (thí điểm/khả thi): hộp ghi nhận «Mất theo dõi trước mốc cuối» = người có cột giữ chân = 0
+            # trong dữ liệu khoá, theo nhóm phân bổ (cột nhóm của kịch bản) — họ vẫn ở mẫu số chỉ số giữ chân
+            gc, nh, ra = td["cot_giu_chan"], td.get("cot_nhom"), {"": 0}
+            for tep in sorted((self.out / "05_clean_locked").glob("*.csv")):
+                with tep.open(encoding="utf-8", newline="") as f:
+                    for r in csv.DictReader(f):
+                        if str(r.get(gc) or "").strip() in ("0", "0.0"):
+                            g = str(r.get(nh) or "").strip().replace(".0", "") if nh else ""
+                            ra[g] = ra.get(g, 0) + 1
+                            ra[""] += 1 if g else 0
                 break
             return ra
         cot = ts.get("cot_lan_do") if ts.get("loai_dac_thu") == "do_lap" else None
@@ -2776,6 +2843,9 @@ class TronVong:
                   {})
         # 06/12/2026: phân tích đặc thù (đo lặp…) khai cột nhóm bằng «nhom»
         bien = ts.get("outcome") if self.thiet_ke == "case_control" else (ts.get("group") or ts.get("nhom"))
+        # 15/12/2026 (thí điểm): phân tích chính là tỷ lệ chỉ số khả thi trên cả mẫu (không khai nhóm) ⇒ chia nhánh theo
+        # cột nhóm phân bổ của kịch bản (trước đây chia đều — lệch số người mỗi nhóm của dữ liệu khoá khi không cân)
+        bien = bien or ((self.kb.get("bien_the") or {}).get("thi_diem") or {}).get("cot_nhom")
         dem1 = dem = 0
         for tep in sorted((self.out / "05_clean_locked").glob("*.csv")) if bien else []:
             with tep.open(encoding="utf-8", newline="") as f:
@@ -3323,6 +3393,21 @@ class TronVong:
         t = next(iter(tom.get("ty_le") or []), None) or {}
         if t:
             gt.update({"so_su_kien": t.get("so_su_kien"), "n_ty_le": t.get("n")})
+        # 15/12/2026 (biến thể pilot_feasibility): thí điểm báo NHIỀU chỉ số khả thi — mỗi cột tỷ lệ của phân tích chính
+        # một bộ «tl_<cột>» và của phân tích không phải chính có tham số tỷ lệ «tl_<id>_<cột>» (phần trăm, KTC Wilson),
+        # kèm «…_n» (mẫu số) và «…_sk» (số người có sự kiện) — đọc thẳng tệp tóm tắt của đúng phân tích
+        nguon_tl = [("G6", "tl_", tom)] + [
+            (f"G6_{pt['id']}", f"tl_{pt['id']}_", _doc_json(self.out / f"G6_{pt['id']}_analysis_summary.json"))
+            for pt in (self.kb.get("ho_so_tron_vong") or {}).get("g6") or []
+            if pt.get("vai") != "chinh" and (pt.get("tham_so") or {}).get("ty_le")]
+        for gate_, tien, tm in nguon_tl:
+            for x in tm.get("ty_le") or []:
+                c = x.get("cot") if isinstance(x, dict) else None
+                if not c:
+                    continue
+                them(f"{tien}{c}", self._uoc_luong(f"ty_le:{c}", gate_))
+                if f"{tien}{c}" in gt:
+                    gt.update({f"{tien}{c}_n": x.get("n"), f"{tien}{c}_sk": x.get("so_su_kien")})
         # biến thể khó (16/11/2026): không kém hơn · cụm · sống còn · dữ liệu thiếu
         if rd:
             gt.update({"hieu_so_phan_tram": self._so_vn(100 * rd["uoc"], 1),

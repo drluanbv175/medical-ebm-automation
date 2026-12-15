@@ -522,6 +522,21 @@ MAU_SO_DO_LUONG_BIEN_THE: Dict[str, List[Tuple[str, str, str, str]]] = {
             ("Mất theo dõi / ngừng", "loai", nh, "Mất liên lạc: ; Rút đồng ý: ; Lý do khác: "),
             ("Đưa vào phân tích", "chinh", nh, ""))],
 }
+# 15/12/2026: thử nghiệm ngẫu nhiên THÍ ĐIỂM/KHẢ THI — CONSORT Pilot 2016 mục 13a (Eldridge 2016, PMID 27777223): theo
+# từng nhóm, số được phân bổ, số nhận can thiệp dự định và số được đánh giá cho TỪNG mục tiêu khả thi. Các chỉ số khả
+# thi (giữ chân, tuân thủ, đủ dữ liệu) tính trên MỌI người được phân bổ — người không nhận can thiệp hay mất theo dõi
+# vẫn ở mẫu số (mất theo dõi chính là dữ kiện của chỉ số giữ chân) ⇒ các hộp đó là «ghi_nhan» (có số, không ra khỏi
+# luồng). Trước ngày này thí điểm dùng khuôn RCT chung (hộp «loai» trừ khỏi luồng) ⇒ đo trên lượt giả lập rct_thi_diem:
+# sơ đồ ghi «Phân bổ ngẫu nhiên: 65 người» trong khi dữ liệu khoá có 60 người được ngẫu nhiên hoá.
+_LY_DO_MAT_TD = "Mất liên lạc: ; Rút đồng ý: ; Lý do khác: "
+MAU_SO_DO_LUONG_BIEN_THE["thi_diem"] = MAU_SO_DO_LUONG["rct"][:3] + [
+    x for nh in ("Can thiệp", "Chứng") for x in (
+        (f"Được phân bổ nhóm {nh.lower()}", "chinh", nh, ""),
+        ("Không nhận can thiệp theo phân bổ (vẫn trong mẫu số các chỉ số khả thi)", "ghi_nhan", nh,
+         "Từ chối can thiệp: ; Lý do khác: "),
+        ("Nhận can thiệp theo phân bổ", "ghi_nhan", nh, ""),
+        ("Mất theo dõi trước mốc cuối (dữ kiện của chỉ số giữ chân, vẫn trong mẫu số)", "ghi_nhan", nh, _LY_DO_MAT_TD),
+        ("Đưa vào phân tích chỉ số khả thi (mọi người được phân bổ)", "chinh", nh, ""))]
 # 08/12/2026: thử nghiệm một nhánh — cùng khuôn với danh mục hình «mot_nhanh» (G6, khung đề cương và đề cương nộp đọc
 # chung một mẫu)
 MAU_SO_DO_LUONG_BIEN_THE["mot_nhanh"] = _TRUC_MN

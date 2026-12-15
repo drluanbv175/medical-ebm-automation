@@ -1418,8 +1418,11 @@ def dung_do_nhay_g6(out_dir: Path, sap: Optional[dict] = None, dinh_tinh: bool =
     return dung_ket_cuc_phu_g6(
         out_dir, vai="do_nhay", chon=lambda _pt: True,
         ten_loai="kiểm tra độ tin cậy" if dinh_tinh else "phân tích độ nhạy",
-        tieu_de_khoi=(f"*{'Kiểm tra độ tin cậy' if dinh_tinh else 'Phân tích độ nhạy'} theo SAP — chép từ chỉ mục SAP "
-                      f"G6 (`{TEP_SAP_KET_QUA_G6}`), mỗi phân tích một tóm tắt riêng*  "),
+        # 15/12/2026 (CONSORT 2025 mục 28 — phân biệt định trước với hậu kiểm; đo trên bản thảo thí điểm rct_thi_diem:
+        # mục 28 thiếu vì khối không nói phân tích là định trước): mọi phân tích vai «do_nhay» của đặc tả G6 bắt buộc
+        # có `sap_muc` + neo có trong SAP ĐÃ KHOÁ trước khi xem dữ liệu (`chay_sap_g6.kiem`) ⇒ là phân tích định trước
+        tieu_de_khoi=(("*Kiểm tra độ tin cậy theo SAP" if dinh_tinh else "*Phân tích độ nhạy định trước theo SAP đã khoá")
+                      + f" — chép từ chỉ mục SAP G6 (`{TEP_SAP_KET_QUA_G6}`), mỗi phân tích một tóm tắt riêng*  "),
         khoi_fn_dt=khoi)
 
 
@@ -4109,7 +4112,9 @@ def _sap_tom_tat(out_dir: Path, study: str) -> dict:
 
 
 _KHUNG_SO_SANH = {"superiority": "vượt trội", "non_inferiority": "không kém", "non-inferiority": "không kém",
-                  "equivalence": "tương đương"}
+                  "equivalence": "tương đương",
+                  # 15/12/2026 (thí điểm/khả thi — CONSORT 2025 mục 9): ước lượng theo độ chính xác, không kiểm định
+                  "descriptive_precision": "thăm dò ước lượng (exploratory), không kiểm định giả thuyết so sánh giữa nhóm"}
 
 
 def _g1_g2_g7(out_dir: Path) -> tuple[dict, dict]:
@@ -4498,6 +4503,9 @@ KHOA_TAC_GIA_BAN_THAO = ("data_sharing_statement", "funding_declared", "protocol
                          # thực hiện — chỉ nhóm thực hiện biết, theo nhật ký đo; đề cương chỉ có số đã định (khối biến
                          # thể G1 `nguoi_do_lap_lai`)
                          "measurement_conduct_actual",
+                         # 15/12/2026 (CONSORT Pilot 2016 mục 14b): lý do thí điểm kết thúc (đủ thời gian theo dõi,
+                         # đủ số người) hoặc bị dừng — chỉ nhóm thực hiện biết khi kết thúc; đề cương chỉ có lịch dự kiến
+                         "trial_end_statement",
                          # 10/12/2026 (PRIOR 2022 mục 18a): mức chất lượng AMSTAR 2 (hoặc ROBIS) của TỪNG tổng quan
                          # đưa vào — phán đoán của hai người đánh giá sau khi đọc tổng quan; đề cương chỉ có công cụ
                          "review_quality_ratings")
@@ -4731,6 +4739,16 @@ def khoi_consort_bo_sung_g7(out_dir: Path, study: str, design_code: str) -> dict
             kq = ["", f"**{ten[:1].upper() + ten[1:]}:**  ", *kq, ""]
         thuc_te = _can_thiep_thuc_te_g7(out_dir, study)
         kq += ([] if kq or not thuc_te else [""]) + thuc_te
+        # 15/12/2026 (CONSORT Pilot 2016 mục 14b — đo trên bản thảo giả lập rct_thi_diem): thí điểm phải nêu vì sao kết
+        # thúc hoặc bị dừng (CONSORT 2025 mục 23b chỉ đòi khi dừng sớm). Lời khai tác giả
+        # `gate_params.G7.trial_end_statement`; vắng ⇒ ô [CẦN] ở thí điểm, RCT khác chỉ in khi đã khai
+        import bien_the_thiet_ke as BTTK  # noqa: PLC0415
+
+        ket_thuc = _gia_tri_chot(g7.get("trial_end_statement"))
+        if ket_thuc or str(BTTK.khoi(meta).get("ma") or "") == "pilot_feasibility":
+            kq += ["", _dong_khai("Lý do thử nghiệm kết thúc", ket_thuc,
+                                  "thử nghiệm kết thúc theo kế hoạch (đủ thời gian theo dõi, đủ số người) hay bị dừng "
+                                  "sớm, kèm lý do — tác giả khai ở `gate_params.G7.trial_end_statement`"), ""]
     return {"phuong_phap": pp, "khai_bao": kb, "chia_se": _chia_se_du_lieu_g7(out_dir), "ket_qua": kq}
 
 
@@ -4751,7 +4769,11 @@ def _can_thiep_thuc_te_g7(out_dir: Path, study: str) -> list:
     phan: list = []
     for t in [x for x in nhanh if x]:
         chinh = [b for b in nhanh[t] if b["loai"] == "chinh"]
-        nhan = [b for b in chinh if b["buoc"].casefold().startswith(("nhận can thiệp", "nhận điều kiện"))]
+        # 15/12/2026 (thí điểm/khả thi — `ve_bieu_do.MAU_SO_DO_LUONG_BIEN_THE["thi_diem"]`): hộp «Nhận can thiệp theo
+        # phân bổ» là «ghi_nhan» (người không nhận vẫn ở mẫu số chỉ số khả thi, không ra khỏi luồng) — vẫn là số nhận
+        # can thiệp thực tế của CONSORT 2025 24a / CONSORT Pilot 13a
+        nhan = [b for b in nhanh[t] if b["loai"] in ("chinh", "ghi_nhan")
+                and b["buoc"].casefold().startswith(("nhận can thiệp", "nhận điều kiện"))]
         if not chinh or not nhan or nhan[0] is chinh[0]:
             phan = []
             break
@@ -4764,7 +4786,8 @@ def _can_thiep_thuc_te_g7(out_dir: Path, study: str) -> list:
     if len(phan) < 2:
         return []
     dieu_kien = all(b["buoc"].casefold().startswith("nhận điều kiện") for t in nhanh if t for b in nhanh[t]
-                    if b["loai"] == "chinh" and b["buoc"].casefold().startswith(("nhận can thiệp", "nhận điều kiện")))
+                    if b["loai"] in ("chinh", "ghi_nhan")
+                    and b["buoc"].casefold().startswith(("nhận can thiệp", "nhận điều kiện")))
     ten = "*Can thiệp và nhóm chứng như đã triển khai:* " if nn == "nhóm" else f"*Can thiệp theo từng {nn} như đã triển khai:* "
     return ["**Can thiệp như đã thực hiện:**  ", ten + (_noi_va(phan) if nn == "nhóm" else "; ".join(phan))
             + (" thực tế nhận đúng điều kiện theo lịch đã phân bổ" if dieu_kien else " thực tế nhận đúng can thiệp theo phân bổ")

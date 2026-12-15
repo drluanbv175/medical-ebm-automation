@@ -114,6 +114,9 @@ jobs:
           # 11/12/2026 — gộp mạng lưới (SGLT2i, GLP-1 RA, DPP-4i với giả dược): gộp tần suất theo đồ thị, không nhất
           # quán thiết kế × điều trị + tách nút, P-score kiểm chéo R/SPSS; PRISMA-NMA 2015, CINeMA
           - { kb: sr_ma_gop_mang_luoi, node: "test_gia_lap_bien_the_kho[sr_ma_gop_mang_luoi]" }
+          # 15/12/2026 — thử nghiệm ngẫu nhiên thí điểm/khả thi (60 người 1:1): chỉ số khả thi kèm KTC Wilson so tiêu
+          # chí chuyển tiếp ba mức, kết cục lâm sàng mô tả theo nhóm; G3 theo Cocks & Torgerson 2013; CONSORT Pilot 2016
+          - { kb: rct_thi_diem, node: "test_gia_lap_bien_the_kho[rct_thi_diem]" }
           # 17/11/2026 — 8 kịch bản CHÂN THỰC (phiếu nhiều phần, sàng lọc, nhánh, calc, dữ liệu sinh từ từ điển G5) +
           # phép kiểm độ chính xác: ước lượng chính phải tìm lại tham số dùng để sinh dữ liệu (tools/gia_lap_chan_thuc.py)
           - { kb: rct_chan_thuc, node: "test_gia_lap_chan_thuc[rct_chan_thuc]" }
