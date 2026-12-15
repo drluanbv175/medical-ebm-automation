@@ -59,7 +59,7 @@
    "viec": "cầu nối Claude API dùng chung cho kiểm máy của hệ nghiên cứu",
    "nguoi_dung_phu": [],
    "nguoi_kiem": [],
-   "chot_kiem": ["tools/duyet_kiem_may_api.py", "tests/test_a12_batch_20261121.py"],
+   "chot_kiem": ["tools/duyet_kiem_may_api.py", "tests/test_a12_batch_20261121.py", "tests/test_o_bang_in_dam_20261215.py"],
    "nguyen_tac": {
     "tong:kiem_chung": "người đọc máy thứ hai độc lập với agent soạn",
     "nt:trung_thuc": "ghi sổ chi phí thật; chỉ gọi khi được yêu cầu"
@@ -1353,7 +1353,7 @@
    "viec": "Hội đồng Khoa học máy chấm đề cương theo thể thức hội đồng",
    "nguoi_dung_phu": ["dieu-phoi-g10", "viet-ban-thao"],
    "nguoi_kiem": ["tham-dinh-dau-ra"],
-   "chot_kiem": ["tools/duyet_kiem_may_api.py", "tests/test_hoi_dong_khoa_hoc_20261122.py"],
+   "chot_kiem": ["tools/duyet_kiem_may_api.py", "tests/test_hoi_dong_khoa_hoc_20261122.py", "tests/test_o_bang_in_dam_20261215.py"],
    "nguyen_tac": {
     "nt:khach_quan": "nhiều ghế chấm độc lập theo thể thức Hội đồng Khoa học",
     "dct:gia_tri": "chấm tính cấp thiết, ý nghĩa của đề tài",
@@ -1543,7 +1543,7 @@
    "viec": "một lệnh kiểm API trước khi ký/nộp (phản biện + A12 + hội đồng)",
    "nguoi_dung_phu": ["binh-duyet", "kiem-chung-trich-dan"],
    "nguoi_kiem": [],
-   "chot_kiem": ["tools/duyet_kiem_may_api.py", "tests/test_kiem_api_truoc_ky_20261121.py"],
+   "chot_kiem": ["tools/duyet_kiem_may_api.py", "tests/test_kiem_api_truoc_ky_20261121.py", "tests/test_o_bang_in_dam_20261215.py"],
    "nguyen_tac": {
     "tong:dat_chuan": "kiểm phần thiếu/cũ trước khi PI ký",
     "tong:kiem_chung": "gộp các kiểm máy độc lập thành một phiếu"
@@ -1726,7 +1726,7 @@
    "viec": "kiểm nội dung trích dẫn A12 (câu khẳng định ↔ abstract) bằng API",
    "nguoi_dung_phu": ["viet-ban-thao"],
    "nguoi_kiem": [],
-   "chot_kiem": ["tools/duyet_kiem_may_api.py", "tests/test_a12_batch_20261121.py", "tests/test_kiem_noi_dung_agent_20261122.py"],
+   "chot_kiem": ["tools/duyet_kiem_may_api.py", "tests/test_a12_batch_20261121.py", "tests/test_kiem_noi_dung_agent_20261122.py", "tests/test_o_bang_in_dam_20261215.py"],
    "nguyen_tac": {
     "tong:kiem_chung": "từng câu có [n] đối chiếu với abstract của tài liệu [n]",
     "nt:trung_thuc": "bắt trích sai nội dung"
@@ -1779,7 +1779,7 @@
    "viec": "kiểm tổng quan G0 (G0-T3/T4) bằng Claude API",
    "nguoi_dung_phu": [],
    "nguoi_kiem": [],
-   "chot_kiem": ["tools/duyet_kiem_may_api.py", "tests/test_kiem_tong_quan_g0_api_20261118.py", "tests/test_kiem_tong_quan_g0_cat_doan_dau_dan_20261215.py", "tests/test_kiem_tong_quan_g0_toan_van_dieu_khoan_20261215.py", "tests/test_dieu_khoan_toan_van_api_20261215.py"],
+   "chot_kiem": ["tools/duyet_kiem_may_api.py", "tests/test_kiem_tong_quan_g0_api_20261118.py", "tests/test_kiem_tong_quan_g0_cat_doan_dau_dan_20261215.py", "tests/test_kiem_tong_quan_g0_toan_van_dieu_khoan_20261215.py", "tests/test_dieu_khoan_toan_van_api_20261215.py", "tests/test_o_bang_in_dam_20261215.py"],
    "nguyen_tac": {
     "tong:kiem_chung": "người đọc máy độc lập rà tổng hợp bằng chứng"
    }
@@ -1792,7 +1792,7 @@
    "viec": "xét lại cặp «cần xem» của A12 trên toàn văn",
    "nguoi_dung_phu": [],
    "nguoi_kiem": [],
-   "chot_kiem": ["tools/kiem_noi_dung_trich_dan.py", "tests/test_kiem_trich_dan_toan_van_20261121.py", "tests/test_dieu_khoan_toan_van_api_20261215.py"],
+   "chot_kiem": ["tools/kiem_noi_dung_trich_dan.py", "tests/test_kiem_trich_dan_toan_van_20261121.py", "tests/test_dieu_khoan_toan_van_api_20261215.py", "tests/test_o_bang_in_dam_20261215.py"],
    "nguyen_tac": {
     "tong:bang_chung": "quyết định dựa trên toàn văn, không chỉ abstract"
    }
@@ -2173,7 +2173,7 @@
    "viec": "phản biện độc lập trước nộp bằng Claude API (hai model + thẩm tra) — bác sĩ chủ nhiệm duyệt 13/12/2026",
    "nguoi_dung_phu": ["binh-duyet"],
    "nguoi_kiem": [],
-   "chot_kiem": ["tools/g8_quality_gate.py", "tests/test_phan_bien_doc_lap_api_20261213.py"],
+   "chot_kiem": ["tools/g8_quality_gate.py", "tests/test_phan_bien_doc_lap_api_20261213.py", "tests/test_o_bang_in_dam_20261215.py"],
    "nguyen_tac": {
     "nt:khach_quan": "hai người phản biện là hai model khác nhau, không đọc bảng tự kiểm A9; một lượt thẩm tra hoài nghi",
     "nt:trung_thuc": "phát hiện chỉ trình khi trích nguyên văn được bản thảo; chạy khô mặc định, ghi sổ chi phí thật"
@@ -2186,7 +2186,7 @@
    "viec": "phản biện máy đề cương nộp bằng Claude API",
    "nguoi_dung_phu": ["viet-ban-thao"],
    "nguoi_kiem": [],
-   "chot_kiem": ["tools/duyet_kiem_may_api.py", "tests/test_kiem_api_truoc_ky_20261121.py"],
+   "chot_kiem": ["tools/duyet_kiem_may_api.py", "tests/test_kiem_api_truoc_ky_20261121.py", "tests/test_o_bang_in_dam_20261215.py"],
    "nguyen_tac": {
     "nt:khach_quan": "người đọc độc lập với người soạn",
     "tong:kiem_chung": "phản biện có thẩm tra"

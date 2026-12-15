@@ -1,6 +1,6 @@
 # BÁO CÁO CHẤT LƯỢNG G0 — hai-long-benh-nhan-C1a-BVQY175
 
-**Trạng thái:** `PASS_G0_CONFIRMED`  ·  **Hợp đồng:** `G0-2026.2`
+**Trạng thái:** `DRAFT_READY_NEEDS_HUMAN_REVIEW`  ·  **Hợp đồng:** `G0-2026.2`
 
 > G0 = cổng CÂU HỎI NGHIÊN CỨU. `DRAFT_READY_NEEDS_HUMAN_REVIEW` là kết quả
 > ĐÚNG của một lần chạy tự động — không phải lỗi. Chỉ `PASS_G0_CONFIRMED`
@@ -29,9 +29,12 @@
 | G0-HUMAN-04 | Loại câu hỏi đã xác định | PASS | question_type=descriptive (chuẩn hoá: descriptive) |
 | G0-HUMAN-05 | FINER đánh giá đủ từng tiêu chí (5/5), kết luận ĐẠT và có lý do | PASS | 5/5 tiêu chí có kết luận đạt kèm lý do |
 | G0-HUMAN-06 | Đã đọc lại bằng chứng G0 và biện minh tính mới | PASS | evidence_reviewed_confirmed=True; novelty_justification=có |
-| G0-HUMAN-07 | Chủ nhiệm/nhà phương pháp chốt PICO (vai trò + thời điểm + gắn đúng nội dung) | PASS | pico_confirmed=True; vai trò=pi; reviewed_at=2026-12-14T19:28:00+07:00; xác nhận gắn đúng nội dung hiện tại |
+| G0-HUMAN-07 | Chủ nhiệm/nhà phương pháp chốt PICO (vai trò + thời điểm + gắn đúng nội dung) | REVIEW | pico_confirmed=True; vai trò=pi; reviewed_at=2026-12-14T19:28:00+07:00; nội dung đã đổi sau khi xác nhận (dấu lúc xác nhận e5da2ebb3bc8910f ≠ hiện tại 362676924e4e9433) — chủ nhiệm đọc lại rồi xác nhận lại |
 | G0-HUMAN-08 | PI đã tự tra WHO ICTRP (và PROSPERO cho tổng quan) + đánh giá chồng lấn khi có thử nghiệm đang tuyển | PASS | đã ghi ngày tra |
 | G0-HUMAN-09 | Kết cục chính đối chiếu bộ kết cục cốt lõi (COMET) và quan trọng với người bệnh | PASS | tra COMET 2026-12-08: có bộ kết cục cốt lõi nhưng không dùng (có lý do) — A core outcome set of patient-reported experience measures for primary care (Poitras và cs., J Patient Rep Outcomes 2026;10(1), PMID 43000582) |
+
+## Việc còn lại trước khi được ghi PASS_G0_CONFIRMED
+1. Đặt pico_confirmed=true, reviewed_by_role (PI/chủ nhiệm/methodologist), reviewed_at dạng ISO-8601 (không ở tương lai) và dau_van_tay_chot="362676924e4e9433" (dấu của nội dung đang chốt). Không cần lưu danh tính.
 
 ## Chuẩn báo cáo DỰ KIẾN (G1 quyết định chính thức)
 - Mã thiết kế suy từ gợi ý G0: `cross_sectional`
@@ -41,7 +44,7 @@
 ## Manifest artifact
 | Artifact | Đường dẫn | SHA-256 |
 |---|---|---|
-| A1 | exports/hai-long-benh-nhan-C1a-BVQY175/G0_A1_PICO_FINER_hai-long-benh-nhan-C1a-BVQY175.md | `5b9b4f1c0d751f98e834c5b6fbf0ad08617fbf0f31fe27da6af14598ea574ef9` |
+| A1 | exports/hai-long-benh-nhan-C1a-BVQY175/G0_A1_PICO_FINER_hai-long-benh-nhan-C1a-BVQY175.md | `a3c02e3081cf728f2fa849548579b356de45df05ef89b05d94b5179cbf559f42` |
 
 ## Nền chuẩn
 | Chuẩn | Phạm vi | PMID/DOI/URL |

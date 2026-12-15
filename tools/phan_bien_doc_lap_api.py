@@ -353,7 +353,7 @@ _GACH_TRONG_RE = re.compile(r"_{3,}")
 def _o(s: Any) -> str:
     """Chữ tự do của model vào ô bảng/dòng báo cáo: bỏ «|»/xuống dòng; nhãn ngoặc vuông và «___» (model nhắc tới ô
     trống CỦA BẢN THẢO) đặt trong «» để cổng không đọc nhầm thành ô mẫu chưa điền của bản nhận xét."""
-    t = str(s or "").replace("|", "/").replace("\n", " ").strip()
+    t = API.o_bang(s or "")  # dùng chung: không «|», không «**» lẻ (15/12/2026)
     t = _NHAN_NGOAC_RE.sub(lambda m: "«" + m.group(0) + "»", t)
     return _GACH_TRONG_RE.sub("«___»", t)
 

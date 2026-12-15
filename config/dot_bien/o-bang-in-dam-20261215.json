@@ -1,0 +1,101 @@
+{
+ "ghi_chu": "15/12/2026 — ô bảng của MỌI báo cáo máy bỏ «**» qua hàm dùng chung `api_claude_nc.o_bang` (đo thật: PHAN_BIEN_MAY C1a 3 dấu «**» ⇒ verify_exports_integrity EXP-MD-BOLD-UNBALANCED mã 1); `phan_bien_may_de_cuong --dung-lai` dựng lại báo cáo từ JSON không gọi API.",
+ "dot_bien": [
+  {
+   "ma": "OB-BO-XOA-IN-DAM",
+   "chot": "[api_claude_nc.o_bang] ô bảng báo cáo máy bỏ «**» — bỏ bước xoá ⇒ ô «Trích» cắt giữa cụm in đậm làm lẻ số «**» cả tệp (EXP-MD-BOLD-UNBALANCED C1a 15/12)",
+   "tep": "tools/api_claude_nc.py",
+   "cu": "    return _DAU_IN_DAM_RE.sub(\"\", t).strip()",
+   "moi": "    return t.strip()",
+   "test": "tests/test_o_bang_in_dam_20261215.py"
+  },
+  {
+   "ma": "OB-CHI-BA-SAO",
+   "chot": "[api_claude_nc.o_bang] mẫu bắt từ hai dấu sao — nâng thành ba ⇒ «**» lẻ lọt",
+   "tep": "tools/api_claude_nc.py",
+   "cu": "_DAU_IN_DAM_RE = re.compile(r\"\\*{2,}\")",
+   "moi": "_DAU_IN_DAM_RE = re.compile(r\"\\*{3,}\")",
+   "test": "tests/test_o_bang_in_dam_20261215.py"
+  },
+  {
+   "ma": "OB-PHAN-BIEN-MAY-O-CU",
+   "chot": "[phan_bien_may_de_cuong._o] quay về bản `_o` riêng chỉ thay «|»/xuống dòng — đúng lỗi gốc PHAN_BIEN_MAY C1a",
+   "tep": "tools/phan_bien_may_de_cuong.py",
+   "cu": "    return API.o_bang(s or \"\")",
+   "moi": "    return str(s or \"\").replace(\"|\", \"/\").replace(\"\\n\", \" \").strip()",
+   "test": "tests/test_o_bang_in_dam_20261215.py"
+  },
+  {
+   "ma": "OB-TONG-QUAN-G0-O-CU",
+   "chot": "[kiem_tong_quan_g0_api._o] quay về bản `_o` riêng — trích G0 cắt giữa in đậm lại làm lẻ «**»",
+   "tep": "tools/kiem_tong_quan_g0_api.py",
+   "cu": "    return API.o_bang(s or \"\")",
+   "moi": "    return str(s or \"\").replace(\"|\", \"/\").replace(\"\\n\", \" \").strip()",
+   "test": "tests/test_o_bang_in_dam_20261215.py"
+  },
+  {
+   "ma": "OB-TOAN-VAN-O-CU",
+   "chot": "[kiem_trich_dan_toan_van._o] quay về bản `_o` riêng — câu đề cương/toàn văn cắt [:160] giữa in đậm",
+   "tep": "tools/kiem_trich_dan_toan_van.py",
+   "cu": "    return API.o_bang(s or \"\")",
+   "moi": "    return str(s or \"\").replace(\"|\", \"/\").replace(\"\\n\", \" \").strip()",
+   "test": "tests/test_o_bang_in_dam_20261215.py"
+  },
+  {
+   "ma": "OB-DOC-LAP-O-CU",
+   "chot": "[phan_bien_doc_lap_api._o] bỏ hàm dùng chung — trích bản thảo G8 mang «**» lẻ",
+   "tep": "tools/phan_bien_doc_lap_api.py",
+   "cu": "    t = API.o_bang(s or \"\")",
+   "moi": "    t = str(s or \"\").replace(\"|\", \"/\").replace(\"\\n\", \" \").strip()",
+   "test": "tests/test_o_bang_in_dam_20261215.py"
+  },
+  {
+   "ma": "OB-TRUOC-KY-O-CU",
+   "chot": "[kiem_api_truoc_ky._o] quay về bản `_o` riêng — phiếu trước ký cắt trích [:120] giữa in đậm",
+   "tep": "tools/kiem_api_truoc_ky.py",
+   "cu": "    return API.o_bang(s)",
+   "moi": "    return str(s if s is not None else \"\").replace(\"|\", \"/\").replace(\"\\n\", \" \").strip()",
+   "test": "tests/test_o_bang_in_dam_20261215.py"
+  },
+  {
+   "ma": "OB-NOI-DUNG-O-CU",
+   "chot": "[kiem_noi_dung_trich_dan._o] quay về bản `_o` riêng — đoạn câu A12 cắt [:300] giữa in đậm",
+   "tep": "tools/kiem_noi_dung_trich_dan.py",
+   "cu": "    return API.o_bang(s or \"\")",
+   "moi": "    return (s or \"\").replace(\"|\", \"/\").replace(\"\\n\", \" \").strip()",
+   "test": "tests/test_o_bang_in_dam_20261215.py"
+  },
+  {
+   "ma": "OB-HDKH-O-CU",
+   "chot": "[hoi_dong_khoa_hoc._o_bang] quay về bản cắt độ dài trên chuỗi thô — biên bản thẩm tra cắt [:110] giữa in đậm",
+   "tep": "tools/hoi_dong_khoa_hoc.py",
+   "cu": "    return API.o_bang(x or \"\")[:toi_da]",
+   "moi": "    return str(x or \"\").replace(\"|\", \"/\").replace(\"\\n\", \" \")[:toi_da]",
+   "test": "tests/test_o_bang_in_dam_20261215.py"
+  },
+  {
+   "ma": "OB-DUNG-LAI-TAT",
+   "chot": "[phan_bien_may_de_cuong --dung-lai] bỏ nhánh dựng lại ⇒ muốn báo cáo theo luật trình bày mới phải gọi API lại (tính phí)",
+   "tep": "tools/phan_bien_may_de_cuong.py",
+   "cu": "    if a.dung_lai:\n",
+   "moi": "    if False and a.dung_lai:\n",
+   "test": "tests/test_o_bang_in_dam_20261215.py"
+  },
+  {
+   "ma": "OB-DUNG-LAI-KHONG-KIEM-KHUON",
+   "chot": "[phan_bien_may_de_cuong.dung_lai_bao_cao] bỏ kiểm khuôn/đề tài của JSON ⇒ dựng báo cáo từ JSON lạ",
+   "tep": "tools/phan_bien_may_de_cuong.py",
+   "cu": "    if not isinstance(d, dict) or d.get(\"schema\") != \"phan_bien_may_de_cuong/v1\" or d.get(\"study\") != study:",
+   "moi": "    if not isinstance(d, dict):",
+   "test": "tests/test_o_bang_in_dam_20261215.py"
+  },
+  {
+   "ma": "OB-DUNG-LAI-KEM-GOI-API",
+   "chot": "[phan_bien_may_de_cuong --dung-lai] nhận kèm --goi-api ⇒ người dùng tưởng đã gọi API mà chỉ dựng lại",
+   "tep": "tools/phan_bien_may_de_cuong.py",
+   "cu": "            print(\"❌ --dung-lai không gọi API — bỏ --goi-api\")\n            return 3",
+   "moi": "            print(\"❌ --dung-lai không gọi API — bỏ --goi-api\")",
+   "test": "tests/test_o_bang_in_dam_20261215.py"
+  }
+ ]
+}

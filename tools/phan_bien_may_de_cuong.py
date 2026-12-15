@@ -35,6 +35,7 @@ import os
 import re
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 REPO = Path(__file__).resolve().parents[1]
@@ -337,7 +338,8 @@ def kiem_phat_hien(dl: Any, van: str) -> Tuple[List[Dict[str, Any]], List[Dict[s
 
 
 def _o(s: Any) -> str:
-    return str(s or "").replace("|", "/").replace("\n", " ").strip()
+    """Ô bảng báo cáo — hàm dùng chung `API.o_bang` (không «|», không «**» lẻ)."""
+    return API.o_bang(s or "")
 
 
 def _dong_tham_tra(tt: Optional[Dict[str, Any]], loai: Optional[List[Dict[str, Any]]]) -> str:
@@ -408,6 +410,27 @@ def bao_cao_md(
     return "\n".join(dong)
 
 
+def dung_lai_bao_cao(ra_dir: Path, study: str) -> Path:
+    """Dựng lại `PHAN_BIEN_MAY_<mã>.md` từ JSON của lượt đã gọi — KHÔNG gọi API, không tốn phí, không đổi JSON.
+
+    15/12/2026: luật trình bày ô bảng đổi (bỏ «**» lẻ — `API.o_bang`) mà nội dung phản biện giữ nguyên; trước đây muốn
+    báo cáo Markdown theo luật mới thì phải gọi API lại (tính phí, cần bác sĩ duyệt). JSON sai khuôn/sai đề tài ⇒
+    `ValueError`, không ghi gì."""
+    js = ra_dir / f"PHAN_BIEN_MAY_{study}.json"
+    d = json.loads(js.read_text(encoding="utf-8"))
+    if not isinstance(d, dict) or d.get("schema") != "phan_bien_may_de_cuong/v1" or d.get("study") != study:
+        raise ValueError(f"{js.name} không phải báo cáo phản biện máy của {study}")
+    tok = d.get("token") or {}
+    kq = SimpleNamespace(token_vao=int(tok.get("vao") or 0), token_ra=int(tok.get("ra") or 0))
+    md = ra_dir / f"PHAN_BIEN_MAY_{study}.md"
+    md.write_text(
+        bao_cao_md(study, Path(str(d.get("tep") or "")), d.get("trich_dan_tat_dinh") or [], d.get("phat_hien") or [],
+                   d.get("khong_xac_minh") or [], str(d.get("model") or ""), kq, str(d.get("luc") or ""),  # type: ignore[arg-type]
+                   d.get("loai_sau_tham_tra") or [], d.get("tham_tra")),
+        encoding="utf-8", newline="\n")
+    return md
+
+
 def main(argv: Optional[Sequence[str]] = None, client: Any = None, goc: Path = REPO) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--study", required=True)
@@ -420,10 +443,24 @@ def main(argv: Optional[Sequence[str]] = None, client: Any = None, goc: Path = R
                     help=f"model thẩm tra (mặc định biến EBM_NC_API_MODEL_THAM_TRA hoặc {MODEL_THAM_TRA_MAC_DINH})")
     ap.add_argument("--ra", help="thư mục ghi báo cáo (mặc định exports/<mã>/kiem_may_api/)")
     ap.add_argument("--json", action="store_true")
+    ap.add_argument("--dung-lai", action="store_true",
+                    help="dựng lại báo cáo Markdown từ JSON của lượt trước (KHÔNG gọi API, không tốn phí)")
     a = ap.parse_args(argv)
     if not re.fullmatch(r"[A-Za-z0-9._-]+", a.study):
         print("❌ --study chỉ nhận chữ/số/._-")
         return 3
+    if a.dung_lai:
+        if a.goi_api:
+            print("❌ --dung-lai không gọi API — bỏ --goi-api")
+            return 3
+        ra_dir = Path(a.ra) if a.ra else goc / "exports" / a.study / "kiem_may_api"
+        try:
+            md = dung_lai_bao_cao(ra_dir, a.study)
+        except (OSError, ValueError) as exc:
+            print(f"❌ Không dựng lại được: {exc}")
+            return 3
+        print(f"✅ Đã dựng lại {md} từ JSON (không gọi API)")
+        return 0
     tep = Path(a.tep) if a.tep else goc / "exports" / a.study / f"DE_CUONG_NOP_HOI_DONG_{a.study}.md"
     if not tep.is_file():
         print(f"❌ Không thấy tệp {tep}")

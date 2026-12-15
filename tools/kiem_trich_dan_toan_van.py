@@ -466,7 +466,8 @@ def kiem_tai_lieu(so: int, cap: List[Dict[str, Any]], doan: str, model: str, cli
 
 
 def _o(s: Any) -> str:
-    return str(s or "").replace("|", "/").replace("\n", " ").strip()
+    """Ô bảng báo cáo — hàm dùng chung `API.o_bang` (không «|», không «**» lẻ)."""
+    return API.o_bang(s or "")
 
 
 def _tok_bc(tok: Dict[str, int]) -> Dict[str, int]:
