@@ -1381,7 +1381,8 @@ def _chay_buoc(st: Dict[str, Any], van: str, goi_api: bool, client: Any) -> int:
 
 # ── biên bản ────────────────────────────────────────────────────────────────────────────────────────────────────────
 def _o_bang(x: Any, toi_da: int = 160) -> str:
-    return str(x or "").replace("|", "/").replace("\n", " ")[:toi_da]
+    """Ô bảng biên bản — `API.o_bang` (không «|», không «**») rồi mới cắt độ dài: cắt sau không sinh dấu lẻ."""
+    return API.o_bang(x or "")[:toi_da]
 
 
 def bien_ban_tham_tra_md(st: Dict[str, Any]) -> str:

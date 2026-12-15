@@ -1087,4 +1087,20 @@ def chia_lo(ds: Sequence[Any], co: int) -> List[List[Any]]:
     return [list(ds[i : i + co]) for i in range(0, len(ds), co)]
 
 
+_DAU_IN_DAM_RE = re.compile(r"\*{2,}")
+
+
+def o_bang(s: Any) -> str:
+    """Ô bảng/dòng Markdown của MỌI báo cáo máy: một dòng, «|» ⇒ «/», KHÔNG mang dấu in đậm «**».
+
+    15/12/2026 (`verify_exports_integrity` EXP-MD-BOLD-UNBALANCED, mã 1, trên PHAN_BIEN_MAY C1a): ô «Trích» chép nguyên
+    văn một đoạn đề cương bị cắt GIỮA cụm in đậm («… theo lĩnh vực** (30 câu…») ⇒ số «**» của cả tệp lẻ, bản Word vỡ
+    định dạng từ chỗ đó trở đi. Bảy công cụ báo cáo máy từng tự viết bảy bản `_o` chỉ thay «|» và xuống dòng; nay gom
+    về đây. «**» chỉ là định dạng — `chuan_hoa` cũng bỏ nó khi so nguyên văn — nên bỏ hẳn trong ô (kể cả «***»); cắt độ
+    dài SAU hàm này không thể sinh dấu lẻ. None ⇒ chuỗi rỗng; 0 vẫn in «0» (công cụ nào muốn 0 ⇒ rỗng thì tự truyền
+    `s or ""`)."""
+    t = str(s if s is not None else "").replace("|", "/").replace("\n", " ")
+    return _DAU_IN_DAM_RE.sub("", t).strip()
+
+
 DISCLAIMER = "TƯ VẤN của máy (Claude API) — không mở, không chặn cổng, không thay người đọc. Cần bác sĩ kiểm chứng."

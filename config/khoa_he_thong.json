@@ -914,6 +914,40 @@
     "vai": "agent",
     "ma": "dieu-phoi-g0"
    }
+  },
+  {
+   "ma": "TD-20261215-v1-28",
+   "phien_ban": 1,
+   "luc": "2026-12-15T04:33:30Z",
+   "ly_do": "Ô bảng báo cáo máy bỏ dấu in đậm «**» lẻ (đo 15/12/2026: verify_exports_integrity mã 1, EXP-MD-BOLD-UNBALANCED trên PHAN_BIEN_MAY C1a — ô «Trích» cắt giữa cụm in đậm). Hàm dùng chung api_claude_nc.o_bang thay bảy bản _o riêng (phan_bien_may_de_cuong, kiem_tong_quan_g0_api, kiem_trich_dan_toan_van, phan_bien_doc_lap_api, kiem_api_truoc_ky, kiem_noi_dung_trich_dan, hoi_dong_khoa_hoc); phan_bien_may_de_cuong --dung-lai dựng lại báo cáo Markdown từ JSON lượt trước, không gọi API. 14 test mới + 912 test liên quan xanh; 12/12 đột biến OB-* bị bắt. Không đổi mã cổng, không đổi tệp đề tài.",
+   "tep": [
+    "tools/api_claude_nc.py",
+    "tools/phan_bien_may_de_cuong.py",
+    "tools/kiem_tong_quan_g0_api.py",
+    "tools/kiem_trich_dan_toan_van.py",
+    "tools/phan_bien_doc_lap_api.py",
+    "tools/kiem_api_truoc_ky.py",
+    "tools/kiem_noi_dung_trich_dan.py",
+    "tools/hoi_dong_khoa_hoc.py",
+    "tests/test_o_bang_in_dam_20261215.py",
+    "config/dot_bien/o-bang-in-dam-20261215.json",
+    "config/phan_cong_cong_cu.json"
+   ],
+   "can_cu": [
+    {
+     "loai": "commit",
+     "gia_tri": "c7eecda0"
+    },
+    {
+     "loai": "pr",
+     "gia_tri": "drluanbv175/medical-ebm-automation#664"
+    }
+   ],
+   "capa": null,
+   "tac_nhan": {
+    "vai": "he_thong",
+    "ma": "khoa_he_thong"
+   }
   }
  ]
 }

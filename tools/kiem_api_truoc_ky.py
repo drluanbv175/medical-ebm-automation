@@ -189,7 +189,8 @@ def _tran_chu(tran: Any) -> str:
 
 
 def _o(s: Any) -> str:
-    return str(s if s is not None else "").replace("|", "/").replace("\n", " ").strip()
+    """Ô bảng phiếu — hàm dùng chung `API.o_bang` (không «|», không «**» lẻ)."""
+    return API.o_bang(s)
 
 
 def phieu_md(p: Dict[str, Any], uoc: Dict[str, Any]) -> str:
