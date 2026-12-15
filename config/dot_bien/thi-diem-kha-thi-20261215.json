@@ -46,7 +46,7 @@
    "chot": "[Thí điểm] bảng K17 CONSORT Pilot 2016 được đăng ký (không còn «chưa có nguồn»)",
    "tep": "tools/tieu_chi_chuan_de_cuong.py",
    "cu": "    \"CONSORT Pilot 2016\": (_CONSORT_PILOT, lambda: _chi_chu_de(_CONSORT_PILOT_CHU_DE)),\n",
-   "moi": "",
+   "moi": "    # (đột biến) bảng CONSORT Pilot 2016 không đăng ký\n",
    "test": "tests/test_bien_the_thi_diem_20261215.py"
   },
   {
