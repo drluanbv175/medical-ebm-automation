@@ -121,9 +121,10 @@ def test_cau_o_dat_van_de_khong_kich_hoat() -> None:
 
 
 # ───────────────────────────── ⚪ không chặn, không bao giờ đạt ─────────────────────────────
+# 15/12/2026: CONSORT Pilot 2016 đã có bảng mục (`tieu_chi_chuan_de_cuong.BANG`, PR thí điểm/khả thi) — không còn ở
+# nhóm «chưa đo được»; chốt riêng ở `test_consort_pilot_co_bang_muc_duoc_do`
 @pytest.mark.parametrize("thiet_ke,van,chuan", [
     ("rct", "Kết cục chính là điểm EQ-5D-5L sau 12 tuần.", "SPIRIT-PRO 2018"),
-    ("rct", "Đây là thử nghiệm ngẫu nhiên thí điểm nhằm ước lượng tỷ lệ tuyển chọn.", "CONSORT Pilot 2016"),
     ("cross_sectional", "Mức kiểm soát huyết áp được so sánh theo giới tính.", "SAGER 2016"),
     ("cohort", "Patient and public involvement: a patient panel reviewed the protocol.", "GRIPP2 2017"),
     ("cross_sectional", "Đánh giá chatbot khi tư vấn sức khoẻ cho người bệnh.", "CHART 2025"),
@@ -143,8 +144,24 @@ def test_chua_co_bang_muc_thi_chua_do_nhung_khong_chan(thiet_ke: str, van: str, 
 def test_moi_chuan_dieu_kien_deu_co_ly_do_chua_do() -> None:
     ten = {t for t, *_ in K.CHUAN_DIEU_KIEN_THIET_KE}
     assert ten == set(MOI)
-    assert ten <= set(TC.CHUAN_CHUA_CO_NGUON), "chưa có bảng mục nguyên văn ⇒ phải có lý do «chưa đo được» kèm nguồn"
+    # mỗi chuẩn có điều kiện: hoặc có bảng mục (được đo), hoặc có lý do «chưa đo được» kèm nguồn — không bao giờ vắng cả
+    # hai; CONSORT Pilot 2016 có bảng mục từ 15/12/2026
+    co_bang = {t for t in ten if t in TC.BANG}
+    assert co_bang == {"CONSORT Pilot 2016"}, co_bang
+    assert ten - co_bang <= set(TC.CHUAN_CHUA_CO_NGUON), "chưa có bảng mục ⇒ phải có lý do «chưa đo được» kèm nguồn"
+    assert not co_bang & set(TC.CHUAN_CHUA_CO_NGUON), "đã có bảng mục thì không được còn lý do «chưa đo được»"
     assert "CONSORT-PRO 2013" in TC.CHUAN_CHUA_CO_NGUON
+
+
+def test_consort_pilot_co_bang_muc_duoc_do() -> None:
+    """CONSORT Pilot 2016 vẫn là chuẩn CÓ ĐIỀU KIỆN (kích hoạt theo câu thí điểm/khả thi, không phải chuẩn cơ sở của
+    thiết kế) nhưng nay được ĐO theo bảng mục — không rơi vào «chưa đo được»."""
+    md = _dc("Đây là thử nghiệm ngẫu nhiên thí điểm nhằm ước lượng tỷ lệ tuyển chọn.")
+    kq = K.doi_chieu(md, "rct")
+    chuan = "CONSORT Pilot 2016"
+    assert not dict(kq["chuan"])[chuan].startswith("thiết kế")
+    assert chuan not in dict(kq["chua_do"])
+    assert any(r.chuan == chuan for r in kq["ket_qua"])
 
 
 def test_khong_them_rieng_outcomes_2022() -> None:
