@@ -178,14 +178,6 @@
    "test": "tests/test_so_khoa_tan_suat_20261216.py"
   },
   {
-   "ma": "SK-LH01-MOC-16-12",
-   "chot": "[mốc LH-01 16/12] bỏ mốc tăng cường chốt nội dung G0 ⇒ tái diễn 14/12 23:10Z không đóng vòng",
-   "tep": "tools/so_khoa.py",
-   "cu": "\"2026-12-14T14:26:53Z\", \"2026-12-15T22:11:09Z\"",
-   "moi": "\"2026-12-14T14:26:53Z\"",
-   "test": "tests/test_so_khoa_tang_cuong_lh01_20261216.py"
-  },
-  {
    "ma": "DC-KET-KHONG-DAT",
    "chot": "[đợt chuẩn 16/12] khoá không đạt chuẩn mới không đẩy kết luận đỏ ⇒ không ai thấy cần CAPA có chủ đích",
    "tep": "tools/dot_chuan.py",

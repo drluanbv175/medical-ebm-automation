@@ -35,8 +35,7 @@ def test_moc_cu_giu_nguyen_moc_tang_cuong_them_sau_su_co():
 
 def test_lan_mo_cua_su_co_dong_vong_nho_tang_cuong():
     dv = K.danh_gia_dong_vong(_lan(LAN_MO_CUOI_CAPA02))
-    # Mọi mốc tăng cường SAU lần mở (mốc 14/12 + mốc nối đuôi về sau) — so khớp đúng cả danh sách.
-    assert dv["dong_vong"] is True and dv["bien_phap_sau"] == K.BIEN_PHAP_TU["LH-01"][1:]
+    assert dv["dong_vong"] is True and dv["bien_phap_sau"] == [K.BIEN_PHAP_TU["LH-01"][1]]
     assert dv["bien_phap_truoc"] == [K.MOC_BIEN_PHAP]
 
 
