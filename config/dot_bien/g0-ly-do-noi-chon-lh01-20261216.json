@@ -1,0 +1,109 @@
+{
+ "ghi_chu": "16/12/2026 — CAPA-20261214-02 C1a: tăng cường lần 2 biện pháp LH-01 — G0-AUTO-09 đo tất định lý do loại «không liên quan» chỉ nêu nơi chốn/quần thể (g0_tong_hop.ly_do_chi_noi_chon) + mốc BIEN_PHAP_TU 2026-12-15T21:52:52Z (commit 71cee3b1). Thêm mốc, không sửa mốc cũ.",
+ "dot_bien": [
+  {
+   "ma": "NC-G0-BO-BAT-KHONG-LOC",
+   "chot": "nhánh không lọc không đo lý do nơi chốn ⇒ đỏ",
+   "tep": "tools/g0_tong_hop.py",
+   "cu": "            loi_noi_chon = loi_ly_do_noi_chon(nhan, f\"sang_loc_khong_loc PMID {pmid}\", bai.get(\"ly_do\"))",
+   "moi": "            loi_noi_chon = None",
+   "test": "tests/test_g0_ly_do_noi_chon_20261216.py"
+  },
+  {
+   "ma": "NC-G0-BO-BAT-SANG-LOC",
+   "chot": "bảng sàng lọc nền không đo lý do nơi chốn ⇒ đỏ",
+   "tep": "tools/g0_tong_hop.py",
+   "cu": "            loi_noi_chon = loi_ly_do_noi_chon(nhan, f\"sang_loc PMID {pmid}\", bai.get(\"ly_do\"))",
+   "moi": "            loi_noi_chon = None",
+   "test": "tests/test_g0_ly_do_noi_chon_20261216.py"
+  },
+  {
+   "ma": "NC-G0-BO-BAT-BO-SUNG",
+   "chot": "nguồn bổ sung không đo lý do nơi chốn ⇒ đỏ",
+   "tep": "tools/g0_tong_hop.py",
+   "cu": "            loi_noi_chon = loi_ly_do_noi_chon(nhan, f\"nguon_bo_sung[{i}] {pmid or doi}\", bai.get(\"ly_do\"))",
+   "moi": "            loi_noi_chon = None",
+   "test": "tests/test_g0_ly_do_noi_chon_20261216.py"
+  },
+  {
+   "ma": "NC-G0-XET-CA-GIAN-TIEP",
+   "chot": "xét cả bài gián tiếp (nêu bối cảnh là đúng thang) ⇒ bắt nhầm ⇒ đỏ",
+   "tep": "tools/g0_tong_hop.py",
+   "cu": "        if bai.get(\"lien_quan\") == \"khong\":\n            loi_noi_chon = loi_ly_do_noi_chon(nhan, f\"nguon_bo_sung",
+   "moi": "        if bai.get(\"lien_quan\") in (\"khong\", \"gian_tiep\"):\n            loi_noi_chon = loi_ly_do_noi_chon(nhan, f\"nguon_bo_sung",
+   "test": "tests/test_g0_ly_do_noi_chon_20261216.py"
+  },
+  {
+   "ma": "NC-G0-HAM-LUON-NONE",
+   "chot": "hàm đo luôn trả None ⇒ đỏ",
+   "tep": "tools/g0_tong_hop.py",
+   "cu": "    if not s or _KHAC_KHAI_NIEM.search(s):\n        return None",
+   "moi": "    if True:\n        return None",
+   "test": "tests/test_g0_ly_do_noi_chon_20261216.py"
+  },
+  {
+   "ma": "NC-G0-BO-NOI-CHON-RIENG",
+   "chot": "bỏ từ điển danh từ riêng nơi chốn ⇒ «Hoa Kỳ/California» lọt ⇒ đỏ",
+   "tep": "tools/g0_tong_hop.py",
+   "cu": "    m = _NOI_CHON_RIENG.search(s) or _NOI_CHON_CHUNG.search(s)",
+   "moi": "    m = _NOI_CHON_CHUNG.search(s)",
+   "test": "tests/test_g0_ly_do_noi_chon_20261216.py"
+  },
+  {
+   "ma": "NC-G0-BO-NOI-CHON-CHUNG",
+   "chot": "bỏ từ điển cụm chung (quần thể/bối cảnh) ⇒ «phụ nữ sau sinh» lọt ⇒ đỏ",
+   "tep": "tools/g0_tong_hop.py",
+   "cu": "    m = _NOI_CHON_RIENG.search(s) or _NOI_CHON_CHUNG.search(s)",
+   "moi": "    m = _NOI_CHON_RIENG.search(s)",
+   "test": "tests/test_g0_ly_do_noi_chon_20261216.py"
+  },
+  {
+   "ma": "NC-G0-BO-KHAI-NIEM-LA",
+   "chot": "bỏ cụm «khái niệm chính là» ⇒ bắt nhầm lý do BTM đúng thang (vỡ khoá oan) ⇒ đỏ",
+   "tep": "tools/g0_tong_hop.py",
+   "cu": "    r\"|khái niệm(?:\\s+chính)?(?:\\s+của bài)?\\s+là|lạc đề",
+   "moi": "    r\"|lạc đề",
+   "test": "tests/test_g0_ly_do_noi_chon_20261216.py"
+  },
+  {
+   "ma": "NC-G0-BO-LAC-DE",
+   "chot": "bỏ cụm «lạc đề» ⇒ «Loãng xương ở nam cao tuổi — lạc đề» bị bắt nhầm ⇒ đỏ",
+   "tep": "tools/g0_tong_hop.py",
+   "cu": "|lạc đề|không\\s+(?:đo|phải",
+   "moi": "|không\\s+(?:đo|phải",
+   "test": "tests/test_g0_ly_do_noi_chon_20261216.py"
+  },
+  {
+   "ma": "NC-G0-MY-KHONG-PHAN-BIET-HOA",
+   "chot": "danh từ riêng không phân biệt hoa/thường ⇒ «mỹ phẩm» thành nước Mỹ ⇒ đỏ",
+   "tep": "tools/g0_tong_hop.py",
+   "cu": "    r\"|California|VHA|Medicare|Medicaid|NHS)\\b\")",
+   "moi": "    r\"|California|VHA|Medicare|Medicaid|NHS)\\b\", re.I)",
+   "test": "tests/test_g0_ly_do_noi_chon_20261216.py"
+  },
+  {
+   "ma": "TC2-LH01-BO-MOC-LAN-2",
+   "chot": "[R-28b · đóng vòng] lần mở 23:10Z chỉ đóng vòng nhờ mốc lần 2 — bỏ mốc ⇒ đỏ",
+   "tep": "tools/so_khoa.py",
+   "cu": "\"2026-12-14T14:26:53Z\", \"2026-12-15T21:52:52Z\"],",
+   "moi": "\"2026-12-14T14:26:53Z\"],",
+   "test": "tests/test_so_khoa_tang_cuong_lh01_noi_chon_20261216.py"
+  },
+  {
+   "ma": "TC2-LH01-MOC-TRUOC-LAN-MO",
+   "chot": "[R-28b · đóng vòng] mốc lần 2 đặt trước lần mở 23:10:47Z không đóng vòng ⇒ đỏ",
+   "tep": "tools/so_khoa.py",
+   "cu": "\"2026-12-14T14:26:53Z\", \"2026-12-15T21:52:52Z\"],",
+   "moi": "\"2026-12-14T14:26:53Z\", \"2026-12-14T23:10:00Z\"],",
+   "test": "tests/test_so_khoa_tang_cuong_lh01_noi_chon_20261216.py"
+  },
+  {
+   "ma": "TC2-LH01-MO-TA-KHONG-TRO-CHOT",
+   "chot": "mô tả biện pháp LH-01 không nêu chốt lần 2 ⇒ đỏ",
+   "tep": "tools/so_khoa.py",
+   "cu": "định lý do loại «không liên quan» chỉ nêu nơi chốn/quần thể (g0_tong_hop.ly_do_chi_noi_chon)\"),",
+   "moi": "định lý do loại «không liên quan»\"),",
+   "test": "tests/test_so_khoa_tang_cuong_lh01_noi_chon_20261216.py"
+  }
+ ]
+}

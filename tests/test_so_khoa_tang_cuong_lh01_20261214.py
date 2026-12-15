@@ -28,6 +28,8 @@ def _lan(luc: str) -> dict:
 def test_moc_cu_giu_nguyen_moc_tang_cuong_them_sau_su_co():
     moc = K.BIEN_PHAP_TU["LH-01"]
     assert moc[0] == K.MOC_BIEN_PHAP  # không sửa mốc cũ
+    # 16/12/2026: thêm mốc tăng cường lần 2 ⇒ ghim đúng giá trị mốc 14/12 (bỏ/đổi nó mà còn mốc sau vẫn phải đỏ)
+    assert moc[1] == "2026-12-14T14:26:53Z"
     assert len(moc) >= 2
     assert K._sau_hon(moc[1], LAN_MO_CUOI_CAPA02) is True
     assert all(K._sau_hon(b, a) is True for a, b in zip(moc, moc[1:]))  # mốc nối đuôi theo thời gian
@@ -35,7 +37,7 @@ def test_moc_cu_giu_nguyen_moc_tang_cuong_them_sau_su_co():
 
 def test_lan_mo_cua_su_co_dong_vong_nho_tang_cuong():
     dv = K.danh_gia_dong_vong(_lan(LAN_MO_CUOI_CAPA02))
-    assert dv["dong_vong"] is True and dv["bien_phap_sau"] == [K.BIEN_PHAP_TU["LH-01"][1]]
+    assert dv["dong_vong"] is True and dv["bien_phap_sau"] == K.BIEN_PHAP_TU["LH-01"][1:]
     assert dv["bien_phap_truoc"] == [K.MOC_BIEN_PHAP]
 
 
