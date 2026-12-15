@@ -306,6 +306,18 @@ def test_gs02_lech_co_pr_cap_la_cho_pr_cap(tmp_path):
     assert "dong_bo_agent_y_khoa" not in kq["lenh"]  # không xui mở PR cặp trùng
 
 
+def test_gs02_mot_lech_that_mot_cho_van_la_loi(tmp_path):
+    goc = tmp_path / "goc"
+    bg = PC.blob_sha(b"moi\n")
+    moi = dt.datetime.now(dt.timezone.utc).isoformat()
+    kq = _gs02(tmp_path, lambda g, d: [_pr(670, bg, tao=moi, tep="dieu-phoi-g5.md")] if g.name == "yk" else [])
+    assert kq["trang_thai"] == PC.CHO_PR_CAP
+    (goc / ".claude" / "agents" / "dieu-phoi-g6.md").write_bytes(b"khac\n")
+    kq = GS.gs02(tmp_path / "yk", goc,
+                 tra_pr=lambda g, d: [_pr(670, bg, tao=moi, tep="dieu-phoi-g5.md")] if g.name == "yk" else [])
+    assert kq["trang_thai"] == GS.LOI and any("dieu-phoi-g6" in c for c in kq["chi_tiet"])
+
+
 def test_gs02_khong_tra_duoc_la_loi(tmp_path):
     def tra(*_a):
         raise RuntimeError("gh vắng")
