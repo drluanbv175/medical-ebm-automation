@@ -48,6 +48,7 @@ import argparse
 import datetime as dt
 import hashlib
 import json
+import logging
 import re
 import sys
 import unicodedata
@@ -260,32 +261,83 @@ def cac_hang(bang: Dict[str, Any]) -> List[Tuple[str, Dict[str, Any]]]:
 
 
 # ── toàn văn trong kho đề tài ─────────────────────────────────────────────────────────────────────────────────────
-def _tep_toan_van(out_dir: Path, khoa: str) -> List[Path]:
-    import kiem_tong_quan_g0_api as KG  # noqa: PLC0415 — nạp muộn: mô-đun nặng
+# Chốt nội dung G0 nằm trong chuỗi cổng (`chuan_khoa.nguon_that`) ⇒ KHÔNG nạp `kiem_tong_quan_g0_api` /
+# `kiem_trich_dan_toan_van` (cả hai kéo `api_claude_nc` → thư viện `anthropic`, ngoài THU_VIEN_CHUOI_CONG). Ba hàm dưới
+# là bản ĐỌC NGOẠI TUYẾN cùng quy ước kho của hai mô-đun đó; test tương đương ghim chúng khớp nhau
+# (`tests/test_doi_chieu_nguon_g0_20261216.py::test_tro_giup_toan_van_khop_mo_dun_api`).
+THU_MUC_PDF = ("toan_van_tltk", "toan_van_trong_nuoc")
+TEP_TAP_CHI_TRONG_NUOC = REPO / "config" / "tap_chi_trong_nuoc_doi.json"
 
-    if khoa.startswith("PMID "):
-        return KG.tep_toan_van(out_dir, khoa[5:], None)
-    return KG.tep_toan_van(out_dir, None, khoa[4:])
+
+def _tep_toan_van(out_dir: Path, khoa: str) -> List[Path]:
+    """Tệp toàn văn ứng viên trong kho đề tài — cùng thứ tự ưu tiên `kiem_tong_quan_g0_api.tep_toan_van`."""
+    pmid = khoa[5:] if khoa.startswith("PMID ") else None
+    doi = khoa[4:] if khoa.startswith("doi:") else None
+    ung: List[Path] = []
+    if pmid:
+        ung += sorted((out_dir / "toan_van_oa").glob(f"PMID-{pmid}_*.xml"))
+        ung += sorted((out_dir / "toan_van_tltk").glob(f"PMID-{pmid}*.pdf"))
+    if doi:
+        goc = f"DOI-{doi.strip().lower().replace('/', '_')}"
+        for thu_muc in THU_MUC_PDF:
+            ung += [out_dir / thu_muc / f"{goc}_UPW.pdf", out_dir / thu_muc / f"{goc}.pdf"]
+    return [p for p in dict.fromkeys(ung) if p.is_file()]
+
+
+def _tien_to_doi(doi: Optional[str]) -> Optional[str]:
+    m = re.match(r"(10\.\d{4,9})[/_]", str(doi or "").strip().lower())
+    return m.group(1) if m else None
+
+
+def _tien_to_trong_nuoc() -> Dict[str, Dict[str, str]]:
+    try:
+        d = json.loads(TEP_TAP_CHI_TRONG_NUOC.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    return {str(k): v for k, v in (d.get("tien_to") or {}).items() if isinstance(v, dict)}
 
 
 def duoc_doc_ngoai_tuyen(p: Path, doi: Optional[str]) -> bool:
     """Tệp toàn văn được phép đọc theo lời duyệt điều khoản (`kiem_trich_dan_toan_van.duoc_gui_api`) — CHỈ các nhánh
     xác định được không cần mạng (PMC XML, Unpaywall, kho/tạp chí trong nước). Bản DOI khác cần tra Crossref ⇒ không đòi
     câu neo toàn văn (không bao giờ đòi điều không kiểm được ngoại tuyến)."""
-    import kiem_trich_dan_toan_van as KTV  # noqa: PLC0415
-
     if p.suffix.lower() == ".xml" and p.parent.name == "toan_van_oa":
         return True
     if p.stem.endswith("_UPW") or p.parent.name == "toan_van_trong_nuoc":
         return True
-    tt = KTV.tien_to_doi(doi) or (KTV.tien_to_doi(p.name[4:]) if p.name.startswith("DOI-") else None)
-    return bool(tt and KTV.tien_to_trong_nuoc().get(tt))
+    tt = _tien_to_doi(doi) or (_tien_to_doi(p.name[4:]) if p.name.startswith("DOI-") else None)
+    return bool(tt and _tien_to_trong_nuoc().get(tt))
+
+
+def _van_pmc_xml(p: Path) -> str:
+    import xml.etree.ElementTree as ET  # noqa: PLC0415
+
+    dong: List[str] = []
+    for the in ET.parse(p).getroot().iter():
+        if the.tag.rsplit("}", 1)[-1] in ("article-title", "title", "p", "td", "th", "caption"):
+            s = " ".join("".join(the.itertext()).split())
+            if s and (not dong or dong[-1] != s):
+                dong.append(s)
+    return "\n".join(dong)
 
 
 def _doc_van(p: Path) -> str:
-    import kiem_tong_quan_g0_api as KG  # noqa: PLC0415
-
-    return KG._doc_toan_van(p)
+    """Chữ của tệp toàn văn (NFKC) — cùng cách `kiem_tong_quan_g0_api._doc_toan_van`; hỏng/không đọc được ⇒ rỗng."""
+    try:
+        if p.suffix.lower() == ".xml":
+            van = _van_pmc_xml(p)
+        else:
+            if str(REPO) not in sys.path:
+                sys.path.insert(0, str(REPO))
+            logging.getLogger("pypdf").setLevel(logging.ERROR)  # PDF NXB hay có khoá trùng — cảnh báo vô hại
+            try:
+                from app.sources.guideline_fulltext_common import trich_van_ban_tu_pdf  # noqa: PLC0415
+            except Exception:  # thiếu pypdf/engine — không đọc được, không đoán
+                return ""
+            van = trich_van_ban_tu_pdf(p.read_bytes(), None) or ""
+    except Exception:  # XML hỏng / PDF không đọc được — không dùng, không đoán
+        return ""
+    return unicodedata.normalize("NFKC", van or "")
 
 
 # ── khẳng định trong ô bảng ───────────────────────────────────────────────────────────────────────────────────────

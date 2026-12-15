@@ -264,6 +264,30 @@
    "cu": "            if r.get(\"status\") != \"resolved\" or not co_noi_dung:",
    "moi": "            if r.get(\"status\") != \"resolved\":",
    "test": "tests/test_doi_chieu_nguon_g0_20261216.py::test_lay_tom_tat_nhan_bai_khong_tom_tat_nhung_tu_choi_ban_ghi_rong"
+  },
+  {
+   "ma": "DCN-TV-THU-TU-UPW",
+   "chot": "[nội dung G0 16/12] bản đọc ngoại tuyến đảo thứ tự ưu tiên Unpaywall ⇒ lệch quy ước kho của kiem_tong_quan_g0_api",
+   "tep": "tools/doi_chieu_nguon_g0.py",
+   "cu": "            ung += [out_dir / thu_muc / f\"{goc}_UPW.pdf\", out_dir / thu_muc / f\"{goc}.pdf\"]",
+   "moi": "            ung += [out_dir / thu_muc / f\"{goc}.pdf\", out_dir / thu_muc / f\"{goc}_UPW.pdf\"]",
+   "test": "tests/test_doi_chieu_nguon_g0_20261216.py"
+  },
+  {
+   "ma": "DCN-TV-TIEN-TO-DOI",
+   "chot": "[nội dung G0 16/12] nới mẫu tiền tố DOI (3 chữ số) ⇒ nhận nhầm tạp chí trong nước, lệch kiem_trich_dan_toan_van",
+   "tep": "tools/doi_chieu_nguon_g0.py",
+   "cu": "    m = re.match(r\"(10\\.\\d{4,9})[/_]\", str(doi or \"\").strip().lower())",
+   "moi": "    m = re.match(r\"(10\\.\\d{3,9})[/_]\", str(doi or \"\").strip().lower())",
+   "test": "tests/test_doi_chieu_nguon_g0_20261216.py"
+  },
+  {
+   "ma": "DCN-TV-XML-TRUNG",
+   "chot": "[nội dung G0 16/12] bỏ khử đoạn trùng khi đọc PMC XML ⇒ chữ toàn văn lệch bộ đọc của mô-đun API",
+   "tep": "tools/doi_chieu_nguon_g0.py",
+   "cu": "            if s and (not dong or dong[-1] != s):\n                dong.append(s)\n    return \"\\n\".join(dong)",
+   "moi": "            if s:\n                dong.append(s)\n    return \"\\n\".join(dong)",
+   "test": "tests/test_doi_chieu_nguon_g0_20261216.py"
   }
  ]
 }

@@ -22,6 +22,8 @@ sys.path.insert(0, str(ROOT / "tools"))
 import chuan_khoa as CK  # noqa: E402
 import doi_chieu_nguon_g0 as D  # noqa: E402
 
+_DOC_VAN_THAT = D._doc_van  # bộ đọc PDF/XML thật — fixture tự dùng thay bằng chữ thuần
+
 sys.path.insert(0, str(ROOT / "tests"))
 import ho_tro_nam_truc_20261210 as NT5  # noqa: E402
 
@@ -284,9 +286,7 @@ def test_ban_luu_that_khi_co_du_lieu(monkeypatch, st, ban, so_lech):
 
 
 def _doc_van_that(p):
-    import kiem_tong_quan_g0_api as KG
-
-    return KG._doc_toan_van(p)
+    return _DOC_VAN_THAT(p)
 
 
 def test_loi_doc_so_lam_chua_do_du_moi_hang_khop(tmp_path):
@@ -333,4 +333,43 @@ def test_tu_khai_cua_bai_bao_khong_phai_tu_bao_cao():
     assert D.khang_dinh_cach_do("người bệnh tự khai số lần tái khám") == ["tu_bao_cao"]
     assert D.khang_dinh_cach_do("bộ câu hỏi tự khai báo") == ["tu_bao_cao"]
     assert D.khang_dinh_cach_do("phiếu tự điền") == ["tu_bao_cao"]
+
+
+def test_tro_giup_toan_van_khop_mo_dun_api(tmp_path):
+    """Bản đọc ngoại tuyến (không kéo `anthropic` vào chuỗi cổng) phải khớp quy ước kho của hai mô-đun API."""
+    import kiem_tong_quan_g0_api as KG
+    import kiem_trich_dan_toan_van as KTV
+
+    oa, tltk, tn = tmp_path / "toan_van_oa", tmp_path / "toan_van_tltk", tmp_path / "toan_van_trong_nuoc"
+    for d in (oa, tltk, tn):
+        d.mkdir()
+    xml = ('<article><front><article-title>Waiting time</article-title></front><body><sec><title>Methods</title>'
+           '<p>We  measured\n waiting time.</p><p>We  measured\n waiting time.</p><table><tr><td>n = 120</td></tr>'
+           '</table></sec></body></article>')
+    (oa / "PMID-111_PMC9.xml").write_text(xml, encoding="utf-8", newline="\n")
+    (oa / "PMID-222_PMC8.xml").write_text("<article><p>", encoding="utf-8", newline="\n")  # XML hỏng
+    (tltk / "PMID-111.pdf").write_bytes(b"%PDF-1.4 rong")
+    (tltk / "DOI-10.1234_abc_UPW.pdf").write_bytes(b"%PDF-1.4 rong")
+    (tn / "DOI-10.51298_vmj.v1.pdf").write_bytes(b"%PDF-1.4 rong")
+    ca = (("PMID 111", "111", None), ("PMID 222", "222", None), ("doi:10.1234/ABC", None, "10.1234/ABC"),
+          ("doi:10.51298/vmj.v1", None, "10.51298/vmj.v1"), ("PMID 999", "999", None))
+    for khoa, pmid, doi in ca:
+        assert D._tep_toan_van(tmp_path, khoa) == KG.tep_toan_van(tmp_path, pmid, doi), khoa
+    for tep in sorted(tmp_path.rglob("*.*")):
+        assert _DOC_VAN_THAT(tep) == KG._doc_toan_van(tep), tep.name
+    assert _DOC_VAN_THAT(oa / "PMID-111_PMC9.xml").splitlines() == [
+        "Waiting time", "Methods", "We measured waiting time.", "n = 120"]
+    for doi in (None, "", "10.51298/vmj.v1", "10.51298_vmj.v1", "11.2/x", "10.123/x", "  10.1016/J.X "):
+        assert D._tien_to_doi(doi) == KTV.tien_to_doi(doi), doi
+    assert D._tien_to_trong_nuoc() == KTV.tien_to_trong_nuoc()
+    assert D.TEP_TAP_CHI_TRONG_NUOC == KTV.TEP_TAP_CHI_TRONG_NUOC
+    assert D.THU_MUC_PDF == KG.THU_MUC_PDF
+
+
+def test_chot_noi_dung_g0_khong_keo_thu_vien_api_vao_chuoi_cong():
+    """Chốt chạy trong `chuan_khoa.nguon_that` ⇒ thư viện bắc cầu phải nằm trong THU_VIEN_CHUOI_CONG."""
+    import moi_truong_venv as MV
+
+    ngoai = MV.thu_vien_cua_script(Path(D.__file__)) - set(MV.THU_VIEN_CHUOI_CONG)
+    assert not ngoai, sorted(ngoai)
 
