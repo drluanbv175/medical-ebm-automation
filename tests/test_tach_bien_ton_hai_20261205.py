@@ -137,6 +137,14 @@ def test_g4_khung_sap_tach_ton_hai_khoi_bien_mo_ta(tmp_path):
     assert "- **Biến tổn hại theo dõi:** `bien_co` (biến cố bất lợi) *(từ ma trận" in ra[m15:]
 
 
+
+def test_g4_khung_sap_mang_bien_phoi_nhiem_tu_ma_tran(tmp_path):
+    """15/12/2026 (MT-09, giả lập thí điểm): khung SAP mang biến nhóm phân bổ của ma trận ĐẠT để §4 gọi đúng tên khi
+    SAP chưa nhắc tên lẫn khái niệm của nó."""
+    d = _de_tai(tmp_path, "ton_hai")
+    k = RG4._khung_sap(d, json.loads((d / "study_meta.json").read_text(encoding="utf-8")))
+    assert k["bien_phoi_nhiem"] == ["nhom"]
+
 # ───────────────────────────── G6 giả lập: phân tích tổn hại theo vai, không theo tên ─────────────────────────────
 class _O:
     thiet_ke = "rct"

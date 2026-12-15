@@ -77,6 +77,10 @@ KICH_BAN = {
     # 11/12/2026 (YC-06) — gộp mạng lưới (SGLT2i, GLP-1 RA, DPP-4i với giả dược, nhập viện vì suy tim): gộp tần suất
     # theo đồ thị (Rücker 2012), không nhất quán thiết kế × điều trị + tách nút, P-score; PRISMA-NMA 2015, CINeMA
     "sr_ma_gop_mang_luoi": "tong_quan_gop_mang_luoi",
+    # 15/12/2026 — thử nghiệm ngẫu nhiên thí điểm/khả thi (tin nhắn nhắc uống thuốc, 60 người 1:1): chỉ số giữ chân,
+    # tuân thủ, đủ dữ liệu kèm KTC Wilson so tiêu chí chuyển tiếp ba mức (Avery 2017); G3 theo Cocks & Torgerson 2013;
+    # không kiểm định hiệu quả (Thabane 2010); CONSORT Pilot 2016
+    "rct_thi_diem": "rct_thi_diem",
 }
 # 17/11/2026 — kịch bản CHÂN THỰC (gia_lap_chan_thuc): cùng cổng phán + ước lượng chính phải tìm lại tham số thật.
 CHAN_THUC = {f"{t}_chan_thuc": f"{t}_chan_thuc" for t in ("rct", "cross_sectional", "cohort", "case_control",

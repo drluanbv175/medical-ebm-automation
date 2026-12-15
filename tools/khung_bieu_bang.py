@@ -771,6 +771,12 @@ def _so_do(nc: NguCanh) -> Khung:
                     loai.append(d)
     ghi = ["Số nguồn được sàng lọc, đánh giá đủ điều kiện và đưa vào ở từng bước, kèm lý do loại ở mỗi bước, được ghi "
            "đầy đủ khi kết thúc tìm kiếm." if nc.bien_the in BIEN_THE_BAN_DO else
+           # 15/12/2026 (CONSORT Pilot 2016 mục 13a — Eldridge 2016, PMID 27777223): thí điểm báo theo nhóm số được
+           # tiếp cận/đánh giá tiêu chuẩn, ngẫu nhiên hoá, nhận can thiệp và số được đánh giá cho TỪNG mục tiêu khả thi
+           # (mẫu số riêng của từng chỉ số). Câu chung cũ không nêu các số đó ⇒ K17 báo thiếu 13a ở đề cương thí điểm.
+           "Theo từng nhóm phân bổ: số người được tiếp cận và đánh giá tiêu chuẩn, số được ngẫu nhiên hoá, số nhận can "
+           "thiệp theo phân bổ và số người được đánh giá cho từng mục tiêu khả thi (mẫu số của từng chỉ số), kèm lý do "
+           "loại ở mỗi bước, được ghi đầy đủ khi kết thúc thu thập số liệu." if nc.bien_the == "pilot_feasibility" else
            "Số lượng ở từng bước và lý do loại được ghi đầy đủ khi kết thúc thu thập số liệu."]
     if loai:
         ghi.append(GHI_LY_DO_LOAI + " " + "; ".join(x[:1].lower() + x[1:] for x in loai) + ".")
