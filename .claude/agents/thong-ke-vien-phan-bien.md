@@ -100,8 +100,9 @@ python3 tools/g3_quality_gate.py --study <mã> --no-write
 python3 tools/g4_quality_gate.py --study <mã> --no-write
 python3 tools/kiem_cheo_g6.py trang-thai --study <mã>
 python3 tools/dung_goi_ky.py --study <mã>
+python3 tools/goi_xac_thuc.py --study <mã> --gate G3 --gate G4 --gate G6
 ```
-Lấy các dòng `HUMAN` đang REVIEW → với từng dòng ghi bằng chứng máy (tệp:dòng, PMID/DOI, kết quả lệnh) vào mục «Phần máy của tiêu chí người» của báo cáo. Dữ kiện thiếu ⇒ trả về đúng agent làm để sửa tại nguồn, không đẩy sang người ký. Dữ kiện đủ ⇒ ghi «sẵn để ký», chỉ rõ trường người ký phải tự điền. `dung_goi_ky.py` chạy khô chỉ để đọc gói ký; `--ghi` không thuộc vai này.
+Lấy các dòng `HUMAN` đang REVIEW → với từng dòng ghi bằng chứng máy (tệp:dòng, PMID/DOI, kết quả lệnh) vào mục «Phần máy của tiêu chí người» của báo cáo. Dữ kiện thiếu ⇒ trả về đúng agent làm để sửa tại nguồn, không đẩy sang người ký. Dữ kiện đủ ⇒ ghi «sẵn để ký», chỉ rõ trường người ký phải tự điền. `dung_goi_ky.py` chạy khô chỉ để đọc gói ký; `--ghi` không thuộc vai này. «Sẵn để ký» CHỈ khi `goi_xac_thuc.py` báo mục đó `SAN_SANG_XAC_THUC` (phần máy của cổng xong + ba chốt trước ký của `approve_gate` sạch: thứ tự khâu, cửa vào, ba trục). `CHUA_SAN_SANG`/`KHONG_DO_DUOC` ⇒ chép nguyên lý do máy in ra, giao đúng chủ sửa tại nguồn, KHÔNG trình người (bác sĩ 15/12/2026: «Khi đưa một vấn đề tôi xác thực thì phải đảm bảo vấn đề đó đã được kiểm một cách trung thực nhất và đúng đắn nhất»).
 
 ## 4. Mẫu đầu ra (template điền sẵn)
 ```

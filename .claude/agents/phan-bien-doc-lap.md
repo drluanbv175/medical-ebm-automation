@@ -78,11 +78,12 @@ Trình tự (lệnh chỉ đọc hoặc chạy khô, trừ dòng có `--goi-api`
 python3 tools/phan_bien_doc_lap_api.py --study <mã> --json
 python3 tools/phan_bien_doc_lap_api.py --study <mã> --goi-api
 python3 tools/g8_quality_gate.py --study <mã>
+python3 tools/goi_xac_thuc.py --study <mã> --gate G8
 ```
 - Dòng 1 là chạy khô: số token, chi phí ước, PII bị chặn hay không. Kết quả đưa vào gói duyệt 8 thành phần (câu hỏi · căn cứ · lựa chọn gồm hoãn/không · khuyến nghị · hệ quả · đảo ngược/chi phí · hạn · lệnh ghi).
 - Dòng 2 **chỉ** chạy khi điều phối chuyển kèm NGUYÊN VĂN lời bác sĩ duyệt chi trong chat của lượt này. Không có lời ⇒ dừng ở chạy khô; không suy duyệt từ lần trước.
 - Tiền kiểm trong phiên chạy TRƯỚC dòng 2: lỗi dễ thấy (số lệch bảng–văn, thiếu mục chuẩn báo cáo, spin) giao sửa trước để không tốn vòng API.
-- Sau dòng 2: báo `binh-duyet` (chủ G8) sinh lại A9 bằng `run_g8_auto.py` để chữ ký ràng buộc bản nhận xét mới; chạy dòng 3, ghi từng mục G8-HUMAN còn REVIEW với lý do máy in ra.
+- Sau dòng 2: báo `binh-duyet` (chủ G8) sinh lại A9 bằng `run_g8_auto.py` để chữ ký ràng buộc bản nhận xét mới; chạy dòng 3, ghi từng mục G8-HUMAN còn REVIEW với lý do máy in ra. Dòng 4 (chỉ đọc) lập gói xác thực: «Sẵn để xác thực» CHỈ khi `goi_xac_thuc.py` báo mục đó `SAN_SANG_XAC_THUC` (phần máy của cổng xong + ba chốt trước ký của `approve_gate` sạch: thứ tự khâu, cửa vào, ba trục). `CHUA_SAN_SANG`/`KHONG_DO_DUOC` ⇒ chép nguyên lý do máy in ra, giao đúng chủ sửa tại nguồn, KHÔNG trình người (bác sĩ 15/12/2026: «Khi đưa một vấn đề tôi xác thực thì phải đảm bảo vấn đề đó đã được kiểm một cách trung thực nhất và đúng đắn nhất»).
 - Công cụ trả mã 3 khi gặp định danh người bệnh hoặc bản nhận xét do NGƯỜI viết — tôn trọng, không tìm cách vượt.
 
 ## 4. Mẫu đầu ra (template điền sẵn)

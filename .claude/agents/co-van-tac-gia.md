@@ -95,8 +95,9 @@ Cách làm (đọc và chấm; không đánh dấu thay ô xác nhận nào tron
 python3 tools/g7_quality_gate.py --study <mã> --no-write
 python3 tools/g9_quality_gate.py --study <mã>
 python3 tools/dung_goi_ky.py --study <mã>
+python3 tools/goi_xac_thuc.py --study <mã> --gate G7 --gate G9
 ```
-Lấy các dòng `HUMAN` đang REVIEW → ghi bằng chứng máy cho từng dòng. Thiếu dữ kiện ⇒ trả về đúng chủ (`viet-ban-thao` cho mục khai báo bản thảo, `nop-bai-phan-hoi` cho gói nộp, `ke-hoach-trien-khai` cho phân công) để sửa tại nguồn. Đủ dữ kiện ⇒ ghi «sẵn để xác nhận» và in phiếu từng tác giả.
+Lấy các dòng `HUMAN` đang REVIEW → ghi bằng chứng máy cho từng dòng. Thiếu dữ kiện ⇒ trả về đúng chủ (`viet-ban-thao` cho mục khai báo bản thảo, `nop-bai-phan-hoi` cho gói nộp, `ke-hoach-trien-khai` cho phân công) để sửa tại nguồn. Đủ dữ kiện ⇒ ghi «sẵn để xác nhận» và in phiếu từng tác giả. «Sẵn để xác nhận» CHỈ khi `goi_xac_thuc.py` báo mục đó `SAN_SANG_XAC_THUC` (phần máy của cổng xong + ba chốt trước ký của `approve_gate` sạch: thứ tự khâu, cửa vào, ba trục). `CHUA_SAN_SANG`/`KHONG_DO_DUOC` ⇒ chép nguyên lý do máy in ra, giao đúng chủ sửa tại nguồn, KHÔNG trình người (bác sĩ 15/12/2026: «Khi đưa một vấn đề tôi xác thực thì phải đảm bảo vấn đề đó đã được kiểm một cách trung thực nhất và đúng đắn nhất»).
 
 ## 4. Mẫu đầu ra (template điền sẵn)
 ```
