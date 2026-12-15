@@ -215,6 +215,13 @@
    ],
    "source": "pubmed"
   },
+  "20053272": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
   "20213715": {
    "status": "ok",
    "sources_tried": [
@@ -328,6 +335,13 @@
    "source": "pubmed"
   },
   "23137151": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
+  "23195919": {
    "status": "ok",
    "sources_tried": [
     "pubmed"
@@ -454,6 +468,13 @@
    "source": "pubmed"
   },
   "24937265": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
+  "24993581": {
    "status": "ok",
    "sources_tried": [
     "pubmed"
@@ -691,6 +712,13 @@
    ],
    "source": "pubmed"
   },
+  "27777223": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
   "27838682": {
    "status": "ok",
    "sources_tried": [
@@ -699,6 +727,13 @@
    "source": "pubmed"
   },
   "27881078": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
+  "28213598": {
    "status": "ok",
    "sources_tried": [
     "pubmed"
@@ -1027,6 +1062,13 @@
    ],
    "source": "pubmed"
   },
+  "33993727": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
   "34001645": {
    "status": "ok",
    "sources_tried": [
@@ -1035,6 +1077,20 @@
    "source": "pubmed"
   },
   "34112122": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
+  "34239050": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
+  "34382648": {
    "status": "ok",
    "sources_tried": [
     "pubmed"
@@ -1070,6 +1126,13 @@
    "source": "pubmed"
   },
   "34622475": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
+  "34690012": {
    "status": "ok",
    "sources_tried": [
     "pubmed"
@@ -1174,6 +1237,13 @@
    ],
    "source": "pubmed"
   },
+  "35767327": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
   "35830032": {
    "status": "ok",
    "sources_tried": [
@@ -1252,6 +1322,13 @@
    "source": "pubmed"
   },
   "36607636": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
+  "36640862": {
    "status": "ok",
    "sources_tried": [
     "pubmed"
@@ -1342,6 +1419,13 @@
    ],
    "source": "pubmed"
   },
+  "37295501": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
   "37311173": {
    "status": "ok",
    "sources_tried": [
@@ -1364,6 +1448,13 @@
    "source": "pubmed"
   },
   "38262663": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
+  "38349714": {
    "status": "ok",
    "sources_tried": [
     "pubmed"
@@ -2721,6 +2812,27 @@
    "pages": "86",
    "pmcid": "PMC2809074"
   },
+  "20053272": {
+   "status": "resolved",
+   "title": "A tutorial on pilot studies: the what, why and how.",
+   "authors": "Thabane L, Ma J, Chu R, Cheng J, Ismaila A",
+   "journal": "BMC medical research methodology",
+   "year": "2010",
+   "doi": "10.1186/1471-2288-10-1",
+   "n_authors": 10,
+   "authors_6": [
+    "Thabane L",
+    "Ma J",
+    "Chu R",
+    "Cheng J",
+    "Ismaila A",
+    "Rios LP"
+   ],
+   "journal_abbr": "BMC Med Res Methodol",
+   "volume": "10",
+   "pages": "1",
+   "pmcid": "PMC2824145"
+  },
   "20213715": {
    "status": "resolved",
    "title": "Checking consistency in mixed treatment comparison meta-analysis.",
@@ -3013,6 +3125,23 @@
    "issue": "12",
    "pages": "1127-46",
    "pmcid": "PMC3714137"
+  },
+  "23195919": {
+   "status": "resolved",
+   "title": "Sample size calculations for pilot randomized trials: a confidence interval approach.",
+   "authors": "Cocks K, Torgerson DJ",
+   "journal": "Journal of clinical epidemiology",
+   "year": "2013",
+   "doi": "10.1016/j.jclinepi.2012.09.002",
+   "n_authors": 2,
+   "authors_6": [
+    "Cocks K",
+    "Torgerson DJ"
+   ],
+   "journal_abbr": "J Clin Epidemiol",
+   "volume": "66",
+   "issue": "2",
+   "pages": "197-201"
   },
   "23268269": {
    "status": "resolved",
@@ -3329,6 +3458,27 @@
    "volume": "147",
    "issue": "4",
    "pages": "784-792.e9; quiz e13-4"
+  },
+  "24993581": {
+   "status": "resolved",
+   "title": "Sample size requirements to estimate key design parameters from external pilot randomised controlled trials: a simulation study.",
+   "authors": "Teare MD, Dimairo M, Shephard N, Hayman A, Whitehead A",
+   "journal": "Trials",
+   "year": "2014",
+   "doi": "10.1186/1745-6215-15-264",
+   "n_authors": 6,
+   "authors_6": [
+    "Teare MD",
+    "Dimairo M",
+    "Shephard N",
+    "Hayman A",
+    "Whitehead A",
+    "Walters SJ"
+   ],
+   "journal_abbr": "Trials",
+   "volume": "15",
+   "pages": "264",
+   "pmcid": "PMC4227298"
   },
   "25194294": {
    "status": "resolved",
@@ -3909,6 +4059,30 @@
    "pages": "i4919",
    "pmcid": "PMC5062054"
   },
+  "27777223": {
+   "status": "resolved",
+   "title": "CONSORT 2010 statement: extension to randomised pilot and feasibility trials.",
+   "authors": "Eldridge SM, Chan CL, Campbell MJ, Bond CM, Hopewell S",
+   "journal": "BMJ (Clinical research ed.)",
+   "year": "2016",
+   "doi": "10.1136/bmj.i5239",
+   "n_authors": 7,
+   "authors_6": [
+    "Eldridge SM",
+    "Chan CL",
+    "Campbell MJ",
+    "Bond CM",
+    "Hopewell S",
+    "Thabane L"
+   ],
+   "nhom_tac_gia": [
+    "PAFS consensus group"
+   ],
+   "journal_abbr": "BMJ",
+   "volume": "355",
+   "pages": "i5239",
+   "pmcid": "PMC5076380"
+  },
   "27838682": {
    "status": "resolved",
    "title": "Sample Size for Assessing Agreement between Two Methods of Measurement by Bland-Altman Method.",
@@ -3951,6 +4125,31 @@
    "issue": "1",
    "pages": "163",
    "pmcid": "PMC5122171"
+  },
+  "28213598": {
+   "status": "resolved",
+   "title": "Informing efficient randomised controlled trials: exploration of challenges in developing progression criteria for internal pilot studies.",
+   "authors": "Avery KN, Williamson PR, Gamble C, O'Connell Francischetto E, Metcalfe C",
+   "journal": "BMJ open",
+   "year": "2017",
+   "doi": "10.1136/bmjopen-2016-013537",
+   "n_authors": 8,
+   "authors_6": [
+    "Avery KN",
+    "Williamson PR",
+    "Gamble C",
+    "O'Connell Francischetto E",
+    "Metcalfe C",
+    "Davidson P"
+   ],
+   "nhom_tac_gia": [
+    "members of the Internal Pilot Trials Workshop supported by the Hubs for Trials Methodology Research"
+   ],
+   "journal_abbr": "BMJ Open",
+   "volume": "7",
+   "issue": "2",
+   "pages": "e013537",
+   "pmcid": "PMC5318608"
   },
   "28301676": {
    "status": "resolved",
@@ -4778,6 +4977,28 @@
    "year": "2022",
    "doi": "10.1097/MCG.0000000000001517"
   },
+  "33993727": {
+   "status": "resolved",
+   "title": "Text Message Medication Adherence Reminders Automated and Delivered at Scale Across Two Institutions: Testing the Nudge System: Pilot Study.",
+   "authors": "Luong P, Glorioso TJ, Grunwald GK, Peterson P, Allen LA",
+   "journal": "Circulation. Cardiovascular quality and outcomes",
+   "year": "2021",
+   "doi": "10.1161/CIRCOUTCOMES.120.007015",
+   "n_authors": 10,
+   "authors_6": [
+    "Luong P",
+    "Glorioso TJ",
+    "Grunwald GK",
+    "Peterson P",
+    "Allen LA",
+    "Khanna A"
+   ],
+   "journal_abbr": "Circ Cardiovasc Qual Outcomes",
+   "volume": "14",
+   "issue": "5",
+   "pages": "e007015",
+   "pmcid": "PMC8153195"
+  },
   "34001645": {
    "status": "resolved",
    "title": "Diagnostic accuracy of non-invasive tests for advanced fibrosis in patients with NAFLD: an individual patient data meta-analysis.",
@@ -4806,6 +5027,49 @@
    "issue": "1",
    "pages": "1114",
    "pmcid": "PMC8194055"
+  },
+  "34239050": {
+   "status": "resolved",
+   "title": "Randomized feasibility trial of a digital intervention for hypertension self-management.",
+   "authors": "Muldoon MF, Einhorn J, Yabes JG, Burton D, Irizarry T",
+   "journal": "Journal of human hypertension",
+   "year": "2022",
+   "doi": "10.1038/s41371-021-00574-9",
+   "n_authors": 11,
+   "authors_6": [
+    "Muldoon MF",
+    "Einhorn J",
+    "Yabes JG",
+    "Burton D",
+    "Irizarry T",
+    "Basse J"
+   ],
+   "journal_abbr": "J Hum Hypertens",
+   "volume": "36",
+   "issue": "8",
+   "pages": "718-725"
+  },
+  "34382648": {
+   "status": "resolved",
+   "title": "The Retail Outlet Health Kiosk Hypertension Trial (ROKHYT): Pilot Results.",
+   "authors": "Shea S, Thompson JLP, Schwartz JE, Chen Y, de Ferrante M",
+   "journal": "American journal of hypertension",
+   "year": "2022",
+   "doi": "10.1093/ajh/hpab129",
+   "n_authors": 11,
+   "authors_6": [
+    "Shea S",
+    "Thompson JLP",
+    "Schwartz JE",
+    "Chen Y",
+    "de Ferrante M",
+    "Vanderbeek AM"
+   ],
+   "journal_abbr": "Am J Hypertens",
+   "volume": "35",
+   "issue": "1",
+   "pages": "103-110",
+   "pmcid": "PMC8730503"
   },
   "34432914": {
    "status": "resolved",
@@ -4878,6 +5142,28 @@
    "journal": "British journal of clinical pharmacology",
    "year": "2022",
    "doi": "10.1111/bcp.15103"
+  },
+  "34690012": {
+   "status": "resolved",
+   "title": "User preferences for and engagement with text messages to support antihypertensive medication adherence: Findings from a pilot study evaluating an emergency department-based behavioral intervention.",
+   "authors": "Nelson LA, Spieker AJ, Kripalani S, Rothman RL, Roumie CL",
+   "journal": "Patient education and counseling",
+   "year": "2022",
+   "doi": "10.1016/j.pec.2021.10.011",
+   "n_authors": 10,
+   "authors_6": [
+    "Nelson LA",
+    "Spieker AJ",
+    "Kripalani S",
+    "Rothman RL",
+    "Roumie CL",
+    "Coco J"
+   ],
+   "journal_abbr": "Patient Educ Couns",
+   "volume": "105",
+   "issue": "6",
+   "pages": "1606-1613",
+   "pmcid": "PMC9001748"
   },
   "34691394": {
    "status": "resolved",
@@ -5139,6 +5425,28 @@
    "issue": "5",
    "pages": "353-356"
   },
+  "35767327": {
+   "status": "resolved",
+   "title": "Identifying Medication-Related Intents From a Bidirectional Text Messaging Platform for Hypertension Management Using an Unsupervised Learning Approach: Retrospective Observational Pilot Study.",
+   "authors": "Davoudi A, Lee NS, Luong T, Delaney T, Asch E",
+   "journal": "Journal of medical Internet research",
+   "year": "2022",
+   "doi": "10.2196/36151",
+   "n_authors": 7,
+   "authors_6": [
+    "Davoudi A",
+    "Lee NS",
+    "Luong T",
+    "Delaney T",
+    "Asch E",
+    "Chaiyachati K"
+   ],
+   "journal_abbr": "J Med Internet Res",
+   "volume": "24",
+   "issue": "6",
+   "pages": "e36151",
+   "pmcid": "PMC9280462"
+  },
   "35830032": {
    "status": "resolved",
    "title": "SAFETY OF LONG-TERM PROTON PUMP INHIBITORS: FACTS AND MYTHS.",
@@ -5357,6 +5665,27 @@
    "pages": "e2249930",
    "pmcid": "PMC9856959"
   },
+  "36640862": {
+   "status": "resolved",
+   "title": "Feasibility and outcomes from using a commitment device and text message reminders to increase adherence to time-restricted eating: A randomized trial.",
+   "authors": "Fanaroff AC, Coratti S, Halaby R, Sanghavi M, O'Quinn RP",
+   "journal": "American heart journal",
+   "year": "2023",
+   "doi": "10.1016/j.ahj.2022.12.010",
+   "n_authors": 11,
+   "authors_6": [
+    "Fanaroff AC",
+    "Coratti S",
+    "Halaby R",
+    "Sanghavi M",
+    "O'Quinn RP",
+    "Krishnan S"
+   ],
+   "journal_abbr": "Am Heart J",
+   "volume": "258",
+   "pages": "85-95",
+   "pmcid": "PMC11010633"
+  },
   "36695297": {
    "status": "resolved",
    "title": "Improvement in Blood Pressure Control in Safety Net Clinics Receiving 2 Versions of a Scalable Quality Improvement Intervention: BP MAP A Pragmatic Cluster Randomized Trial.",
@@ -5558,6 +5887,24 @@
    "year": "2023",
    "doi": "10.1016/S2468-1253(23)00141-3"
   },
+  "37295501": {
+   "status": "resolved",
+   "title": "Educational Program with Text Messaging for Community-Dwelling Patients with Hypertension: A Pilot Randomized Controlled Trial.",
+   "authors": "Tam HL, Wong EML, Cheung K",
+   "journal": "Asian nursing research",
+   "year": "2023",
+   "doi": "10.1016/j.anr.2023.06.001",
+   "n_authors": 3,
+   "authors_6": [
+    "Tam HL",
+    "Wong EML",
+    "Cheung K"
+   ],
+   "journal_abbr": "Asian Nurs Res (Korean Soc Nurs Sci)",
+   "volume": "17",
+   "issue": "3",
+   "pages": "158-166"
+  },
   "37311173": {
    "status": "resolved",
    "title": "Postpartum Home Blood Pressure Monitoring: A Systematic Review.",
@@ -5601,6 +5948,26 @@
    "volume": "384",
    "pages": "e076316",
    "pmcid": "PMC10802140"
+  },
+  "38349714": {
+   "status": "resolved",
+   "title": "Feasibility of Using Text Messaging to Identify and Assist Patients With Hypertension With Health-Related Social Needs: Cross-Sectional Study.",
+   "authors": "Kormanis A, Quinones S, Obermiller C, Denizard-Thompson N, Palakshappa D",
+   "journal": "JMIR cardio",
+   "year": "2024",
+   "doi": "10.2196/54530",
+   "n_authors": 5,
+   "authors_6": [
+    "Kormanis A",
+    "Quinones S",
+    "Obermiller C",
+    "Denizard-Thompson N",
+    "Palakshappa D"
+   ],
+   "journal_abbr": "JMIR Cardio",
+   "volume": "8",
+   "pages": "e54530",
+   "pmcid": "PMC10900090"
   },
   "38353289": {
    "status": "resolved",

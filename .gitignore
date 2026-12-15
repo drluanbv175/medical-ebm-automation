@@ -154,6 +154,17 @@ runtime/pycache/
 /LEDGER_LESSONS.jsonl
 /LEDGER_HOI_TU.md
 
+# 16/12/2026 — sổ QMS phạm vi HỆ THỐNG: phiếu CAPA (`qms/CAPA/`) và vết kiểm toán append-only
+# (`qms/VET_KIEM_TOAN.jsonl`) là DỮ LIỆU sống ở OneDrive như sổ QMS đề tài (`exports/<mã>/qms/`, đã bỏ qua ở trên)
+# và LEDGER_LESSONS: chưa từng được theo dõi; `khoa_he_thong.py them-thay-doi` ghi vết ở CÂY CHÍNH. Theo dõi trong
+# git ⇒ mỗi PR nối dòng stt N+1 vào CÙNG một tệp ⇒ xung đột và gãy chuỗi băm khi gộp song song; repo lại CÔNG KHAI.
+# `qms/SO_RUI_RO_HE_THONG.json` (tài liệu, sửa có chủ đích) vẫn được theo dõi.
+/qms/CAPA/
+/qms/VET_KIEM_TOAN.jsonl
+# Nhật ký phiên tự ghi của claude-code-harness (mỗi phiên nối một khối) — nhiễu, không phải tri thức dự án;
+# decisions.md / patterns.md cùng thư mục vẫn được theo dõi.
+/.claude/memory/session-log.md
+
 # Clone bên thứ ba của WileyLabs/tdm-client (thư viện wiley-tdm chính chủ, dùng bởi
 # app/sources/wiley_tdm.py) — có .git riêng, KHÔNG commit vào repo này (2026-09-23).
 /tdm-client/
