@@ -72,8 +72,9 @@ def test_dinh_danh_luan_cu_g0_gom_moi_so_dong_trich_dan(tmp_path):
     study = "de-tai-thu"
     od = tmp_path / study
     od.mkdir()
-    (od / "study_meta.json").write_text(json.dumps({"gate_params": {}}), encoding="utf-8")
+    (od / "study_meta.json").write_text(json.dumps({"gate_params": {}}), encoding="utf-8", newline="\n")
     (od / f"G0_TONG_HOP_BANG_CHUNG_{study}.json").write_text(json.dumps(
-        {"tong_hop": "Nguồn gián tiếp PMID 10948789, 31013464 và 28558740."}, ensure_ascii=False), encoding="utf-8")
+        {"tong_hop": "Nguồn gián tiếp PMID 10948789, 31013464 và 28558740."}, ensure_ascii=False),
+        encoding="utf-8", newline="\n")
     g0 = {k for g, k in KRB.dinh_danh_luan_cu(od, study) if g == "G0"}
     assert g0 == {"pmid:10948789", "pmid:31013464", "pmid:28558740"}
