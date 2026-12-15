@@ -763,6 +763,157 @@
     "vai": "agent",
     "ma": "dong_bo_agent_y_khoa"
    }
+  },
+  {
+   "ma": "TD-20261214-v1-23",
+   "phien_ban": 1,
+   "luc": "2026-12-14T22:07:10Z",
+   "ly_do": "Ghi công cụ mới tools/han_bien_nhan_de_tai.py (TD-20261214-v1-20) vào sổ phân công công cụ: chủ kiem-chung-trich-dan, cổng *, chốt tests/test_han_bien_nhan_khoa_de_tai_20261214.py, hai nguyên tắc có lý do; agent chủ nhắc tệp chốt (C3); sinh lại manifest băm agent. CI #660 đỏ ở C1 «chưa vào sổ» — sửa tại nguồn, không nới chốt. Không đổi mã cổng, không đổi nội dung y khoa.",
+   "tep": [
+    "config/phan_cong_cong_cu.json",
+    ".claude/agents/kiem-chung-trich-dan.md",
+    "runtime/manifests/agent_source_manifest.csv"
+   ],
+   "can_cu": [
+    {
+     "loai": "commit",
+     "gia_tri": "0210aba8"
+    },
+    {
+     "loai": "pr",
+     "gia_tri": "drluanbv175/medical-ebm-automation#660"
+    }
+   ],
+   "capa": null,
+   "tac_nhan": {
+    "vai": "agent",
+    "ma": "dieu-phoi-nghien-cuu"
+   }
+  },
+  {
+   "ma": "TD-20261214-v1-24",
+   "phien_ban": 1,
+   "luc": "2026-12-14T22:31:46Z",
+   "ly_do": "Kiểm tổng quan G0 bằng API, phần B: bộ cắt đoạn gán đúng mệnh đề cho dấu [n] ĐỨNG ĐẦU mệnh đề («PMID n — mệnh đề»; «…, và [n] ở …»; «[n] và [m] chuyển …»). Phân xử kiểm máy 14/12/2026 đo được BTM mục 55–58 máy sai giả do đoạn của [m] bị chấm bằng bài [n]; C1a cùng dạng. Đo trên văn bản thật: BTM đổi 10/24 đoạn, C1a 7/37, dấu theo sau mệnh đề giữ nguyên. 9/9 đột biến bị bắt. Chỉ đổi công cụ kiểm tư vấn, không đổi tệp G0, không đổi mã cổng.",
+   "tep": [
+    "tools/kiem_tong_quan_g0_api.py",
+    "tests/test_kiem_tong_quan_g0_cat_doan_dau_dan_20261215.py",
+    "config/dot_bien/kiem-tong-quan-g0-cat-doan-dau-dan-20261215.json",
+    "config/phan_cong_cong_cu.json"
+   ],
+   "can_cu": [
+    {
+     "loai": "capa",
+     "gia_tri": "CAPA-20261214-02"
+    },
+    {
+     "loai": "lenh",
+     "gia_tri": "python3 tools/kiem_dot_bien_dinh_ky.py --chi CD-BO-GOI,CD-CHAM-PHAY,CD-NOI-NHOM,CD-PHAY-YEU,CD-PHAY-SAU-LA-CHU,CD-NGOAC-DONG,CD-SAU-NGOAC-KEP,CD-LSTRIP-NGOAC,CD-CHI-DAU-CAU"
+    }
+   ],
+   "capa": null,
+   "tac_nhan": {
+    "vai": "agent",
+    "ma": "dieu-phoi-g0"
+   }
+  },
+  {
+   "ma": "TD-20261214-v1-25",
+   "phien_ban": 1,
+   "luc": "2026-12-14T23:32:11Z",
+   "ly_do": "Bộ tách định danh dùng chung (danh_muc_trich_dan.dinh_danh, pmid_cua_van_ban) nhận MỌI PMID của danh sách đồng trích dẫn «PMID a, b, c» — trước chỉ số đầu ⇒ chuẩn khoá trích dẫn báo 🟢 giả (BTM G0: 37712156 chưa có biên nhận toàn văn/rút bài; C1a G0: 31013464, 28558740). Đo thật 789 tệp exports: thêm 29 PMID thật, mất 0; nhất quán xuyên cổng hai đề tài trùng khít. 7/7 đột biến DD-* bị bắt. Không đổi mã cổng, không đổi tệp đề tài.",
+   "tep": [
+    "tools/danh_muc_trich_dan.py",
+    "tests/test_dinh_danh_dong_trich_dan_20261215.py",
+    "config/dot_bien/dinh-danh-dong-trich-dan-20261215.json",
+    "config/phan_cong_cong_cu.json"
+   ],
+   "can_cu": [
+    {
+     "loai": "commit",
+     "gia_tri": "367bd1f6"
+    },
+    {
+     "loai": "pr",
+     "gia_tri": "drluanbv175/medical-ebm-automation#661"
+    },
+    {
+     "loai": "lenh",
+     "gia_tri": "python3 tools/kiem_dot_bien_dinh_ky.py --chi DD-CHI-SO-DAU,DD-BO-NOI-PHAY,DD-BO-NOI-VA,DD-BO-SO-NHIEU,DD-BO-CHAN-THAP-PHAN,DD-CHAN-PHAY-KHONG-CACH,DD-PCVB-CHI-SO-DAU"
+    }
+   ],
+   "capa": "CAPA-20261214-02",
+   "tac_nhan": {
+    "vai": "agent",
+    "ma": "kiem-chung-trich-dan"
+   }
+  },
+  {
+   "ma": "TD-20261214-v1-26",
+   "phien_ban": 1,
+   "luc": "2026-12-14T23:43:24Z",
+   "ly_do": "Công cụ kiểm tổng quan G0 bằng API (kiem_tong_quan_g0_api) đưa toàn văn đã có trong kho đề tài cho máy: quét toan_van_trong_nuoc/, nhận bản Unpaywall «_UPW», ghép PDF theo DOI của chính bài lấy từ PubMed khi bản ghi G0 chỉ có PMID (app/sources/pubmed thêm trường doi) — gốc của 41/42 «máy sai» trong phân xử lượt API 15/12. Ranh giới điều khoản NXB: PDF thuê bao «DOI-<doi>.pdf» ở toan_van_tltk/ KHÔNG gửi Claude API (uỷ quyền chỉ cho đọc qua Chrome), chỉ ghi lý do. Bỏ số giả của ký hiệu giấy phép CC; đánh số đủ đồng trích dẫn «PMID a, b». Đo thật: C1a 25→26, BTM 18→31 bài có toàn văn. 8/8 đột biến TQG0-* bị bắt. Không đổi mã cổng, không đổi tệp đề tài.",
+   "tep": [
+    "tools/kiem_tong_quan_g0_api.py",
+    "app/sources/pubmed.py",
+    "tests/test_kiem_tong_quan_g0_toan_van_dieu_khoan_20261215.py",
+    "config/dot_bien/kiem-tong-quan-g0-toan-van-dieu-khoan-20261215.json",
+    "config/phan_cong_cong_cu.json"
+   ],
+   "can_cu": [
+    {
+     "loai": "commit",
+     "gia_tri": "17139173"
+    },
+    {
+     "loai": "pr",
+     "gia_tri": "drluanbv175/medical-ebm-automation#661"
+    },
+    {
+     "loai": "lenh",
+     "gia_tri": "python3 tools/kiem_dot_bien_dinh_ky.py --chi TQG0-BO-TRONG-NUOC,TQG0-BO-UPW,TQG0-GUI-THUE-BAO,TQG0-KHONG-NEU-THUE-BAO,TQG0-BO-DOI-PUBMED,TQG0-BO-GIAY-PHEP,TQG0-BO-MO-RONG-DS,TQG0-PUBMED-BO-DOI"
+    }
+   ],
+   "capa": "CAPA-20261214-02",
+   "tac_nhan": {
+    "vai": "agent",
+    "ma": "dieu-phoi-g0"
+   }
+  },
+  {
+   "ma": "TD-20261215-v1-27",
+   "phien_ban": 1,
+   "luc": "2026-12-15T01:04:22Z",
+   "ly_do": "Chốt điều khoản gửi toàn văn sang Claude API (lời bác sĩ 15/12/2026 «Duyệt a,b và c», mục c): kiem_trich_dan_toan_van.duoc_gui_api() fail-closed — chỉ gửi PMC/Europe PMC XML truy cập mở, bản Unpaywall «_UPW», kho toan_van_trong_nuoc/, bài có tiền tố DOI tạp chí trong nước (config/tap_chi_trong_nuoc_doi.json, 11 tiền tố đã tra Crossref) hoặc Crossref ghi giấy phép creativecommons.org cho bản công bố (vor/unspecified, hết cấm vận, DOI khớp); không DOI hoặc thuê bao ⇒ «có trong kho nhưng không gửi Claude API», máy chỉ đối chiếu abstract. Áp cho cả kiem_tong_quan_g0_api (chia_dieu_khoan) và A12 toàn văn (PDF đặt tay + PDF EndNote). Đo thật chạy khô: A12 C1a 21→14 tệp gửi (7 bản thuê bao, chủ yếu J Clin Epidemiol), BTM 24→27; kiểm G0 C1a 25→31, BTM 18→46 bài có toàn văn gửi. 21/21 đột biến (TQG0-* + DK-*) bị bắt. Không đổi mã cổng, không đổi tệp đề tài.",
+   "tep": [
+    "tools/kiem_trich_dan_toan_van.py",
+    "tools/kiem_tong_quan_g0_api.py",
+    "config/tap_chi_trong_nuoc_doi.json",
+    "tests/test_dieu_khoan_toan_van_api_20261215.py",
+    "tests/test_kiem_trich_dan_toan_van_20261121.py",
+    "tests/test_kiem_tong_quan_g0_toan_van_dieu_khoan_20261215.py",
+    "config/dot_bien/kiem-tong-quan-g0-toan-van-dieu-khoan-20261215.json",
+    "config/phan_cong_cong_cu.json"
+   ],
+   "can_cu": [
+    {
+     "loai": "commit",
+     "gia_tri": "afa9b14e"
+    },
+    {
+     "loai": "pr",
+     "gia_tri": "drluanbv175/medical-ebm-automation#661"
+    },
+    {
+     "loai": "lenh",
+     "gia_tri": "python3 tools/kiem_dot_bien_dinh_ky.py --chi TQG0-BO-TRONG-NUOC,TQG0-BO-UPW,TQG0-GUI-THUE-BAO,TQG0-KHONG-NEU-THUE-BAO,TQG0-BO-DOI-PUBMED,TQG0-BO-GIAY-PHEP,TQG0-BO-MO-RONG-DS,TQG0-PUBMED-BO-DOI,DK-MO-TAT-CA,DK-KHONG-DOI-VAN-GUI,DK-BO-XML-OA,DK-BO-UPW,DK-BO-KHO-TRONG-NUOC,DK-BO-TIEN-TO-TRONG-NUOC,DK-BO-CROSSREF-CC,DK-CC-NHAN-TDM,DK-CC-NHAN-AM,DK-CC-NHAN-CAM-VAN,DK-CROSSREF-DOI-LECH,DK-A12-PDF-TAY-THUE-BAO,DK-A12-ENDNOTE-THUE-BAO"
+    }
+   ],
+   "capa": "CAPA-20261214-02",
+   "tac_nhan": {
+    "vai": "agent",
+    "ma": "dieu-phoi-g0"
+   }
   }
  ]
 }

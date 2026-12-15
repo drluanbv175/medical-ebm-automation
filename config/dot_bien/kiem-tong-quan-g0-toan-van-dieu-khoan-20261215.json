@@ -1,0 +1,173 @@
+{
+ "ghi_chu": "15/12/2026 — công cụ kiểm tổng quan G0 bằng API và A12 toàn văn: chỉ gửi Claude API toàn văn có giấy phép mở (PMC OA XML · bản «_UPW» · Crossref ghi CC cho bản công bố) hoặc bài tạp chí trong nước (kho toan_van_trong_nuoc/ · tiền tố DOI ở config/tap_chi_trong_nuoc_doi.json) — lời bác sĩ 15/12 «Duyệt a,b và c»; bản thuê bao chỉ ghi «có trong kho, không gửi». Kèm: ghép toàn văn theo DOI của chính bài từ PubMed, bỏ số giả của giấy phép CC, đánh số đủ đồng trích dẫn.",
+ "dot_bien": [
+  {
+   "ma": "TQG0-BO-TRONG-NUOC",
+   "chot": "[kiem_tong_quan_g0_api · kho toàn văn] không quét `toan_van_trong_nuoc/` — lỗi gốc BTM mục 44–46",
+   "tep": "tools/kiem_tong_quan_g0_api.py",
+   "cu": "THU_MUC_PDF = (\"toan_van_tltk\", \"toan_van_trong_nuoc\")",
+   "moi": "THU_MUC_PDF = (\"toan_van_tltk\",)",
+   "test": "tests/test_kiem_tong_quan_g0_toan_van_dieu_khoan_20261215.py"
+  },
+  {
+   "ma": "TQG0-BO-UPW",
+   "chot": "[kiem_tong_quan_g0_api · kho toàn văn] bỏ bản Unpaywall «_UPW» theo DOI của bản ghi G0",
+   "tep": "tools/kiem_tong_quan_g0_api.py",
+   "cu": "ung += [out_dir / thu_muc / f\"{goc}_UPW.pdf\", out_dir / thu_muc / f\"{goc}.pdf\"]",
+   "moi": "ung += [out_dir / thu_muc / f\"{goc}.pdf\"]",
+   "test": "tests/test_kiem_tong_quan_g0_toan_van_dieu_khoan_20261215.py"
+  },
+  {
+   "ma": "TQG0-GUI-THUE-BAO",
+   "chot": "[kiem_tong_quan_g0_api · điều khoản NXB] chia_dieu_khoan cho gửi mọi tệp — PDF thuê bao sang Claude API (vượt uỷ quyền, chỉ qua Chrome)",
+   "tep": "tools/kiem_tong_quan_g0_api.py",
+   "cu": "        if ok:\n            duoc.append(p)",
+   "moi": "        if True:\n            duoc.append(p)",
+   "test": "tests/test_kiem_tong_quan_g0_toan_van_dieu_khoan_20261215.py"
+  },
+  {
+   "ma": "TQG0-KHONG-NEU-THUE-BAO",
+   "chot": "[kiem_tong_quan_g0_api · điều khoản NXB] tệp không được gửi mà không ghi lý do «có trong kho, không gửi»",
+   "tep": "tools/kiem_tong_quan_g0_api.py",
+   "cu": "            khong.append(KTV.ly_do_khong_gui(p, ly_do))",
+   "moi": "            pass",
+   "test": "tests/test_kiem_tong_quan_g0_toan_van_dieu_khoan_20261215.py"
+  },
+  {
+   "ma": "TQG0-BO-DOI-PUBMED",
+   "chot": "[kiem_tong_quan_g0_api · ghép toàn văn] bài G0 chỉ có PMID không dùng DOI của chính bài từ PubMed — lỗi gốc BTM mục 28, 41",
+   "tep": "tools/kiem_tong_quan_g0_api.py",
+   "cu": "doi = str(r.get(\"doi\") or \"\").strip() or None",
+   "moi": "doi = None",
+   "test": "tests/test_kiem_tong_quan_g0_toan_van_dieu_khoan_20261215.py"
+  },
+  {
+   "ma": "TQG0-BO-GIAY-PHEP",
+   "chot": "[kiem_tong_quan_g0_api · số liệu ô tóm tắt] không bỏ ký hiệu giấy phép CC ⇒ «4.0» thành số liệu giả — lỗi gốc C1a mục 27",
+   "tep": "tools/kiem_tong_quan_g0_api.py",
+   "cu": "return _GIAY_PHEP.sub(\" \", str(van or \"\"))",
+   "moi": "return str(van or \"\")",
+   "test": "tests/test_kiem_tong_quan_g0_toan_van_dieu_khoan_20261215.py"
+  },
+  {
+   "ma": "TQG0-BO-MO-RONG-DS",
+   "chot": "[kiem_tong_quan_g0_api · đoạn tổng hợp] không tách danh sách «PMID a, b» ⇒ chỉ đánh số PMID đầu — lỗi gốc BTM mục 47",
+   "tep": "tools/kiem_tong_quan_g0_api.py",
+   "cu": "van = _REF.sub(_token, mo_rong_ds_pmid(van))",
+   "moi": "van = _REF.sub(_token, van)",
+   "test": "tests/test_kiem_tong_quan_g0_toan_van_dieu_khoan_20261215.py"
+  },
+  {
+   "ma": "TQG0-PUBMED-BO-DOI",
+   "chot": "[app/sources/pubmed · abstract] bản ghi PubMed không mang DOI của chính bài (đầu vào ghép toàn văn theo DOI)",
+   "tep": "app/sources/pubmed.py",
+   "cu": "\"doi\": _own_article_doi(art),",
+   "moi": "\"doi\": None,",
+   "test": "tests/test_kiem_tong_quan_g0_toan_van_dieu_khoan_20261215.py"
+  },
+  {
+   "ma": "DK-MO-TAT-CA",
+   "chot": "[điều khoản toàn văn API] tệp thuê bao (Crossref không ghi giấy phép CC) vẫn được gửi Claude API",
+   "tep": "tools/kiem_trich_dan_toan_van.py",
+   "cu": "    return False, \"Crossref không ghi giấy phép mở cho bản công bố",
+   "moi": "    return True, \"Crossref không ghi giấy phép mở cho bản công bố",
+   "test": "tests/test_dieu_khoan_toan_van_api_20261215.py"
+  },
+  {
+   "ma": "DK-KHONG-DOI-VAN-GUI",
+   "chot": "[điều khoản toàn văn API] tệp không có DOI (không xác định được giấy phép) vẫn được gửi",
+   "tep": "tools/kiem_trich_dan_toan_van.py",
+   "cu": "        return False, \"không có DOI để xác định giấy phép",
+   "moi": "        return True, \"không có DOI để xác định giấy phép",
+   "test": "tests/test_dieu_khoan_toan_van_api_20261215.py"
+  },
+  {
+   "ma": "DK-BO-XML-OA",
+   "chot": "[điều khoản toàn văn API] PMC/Europe PMC XML truy cập mở không còn được gửi",
+   "tep": "tools/kiem_trich_dan_toan_van.py",
+   "cu": "    if p.suffix.lower() == \".xml\" and p.parent.name == \"toan_van_oa\":",
+   "moi": "    if False:",
+   "test": "tests/test_dieu_khoan_toan_van_api_20261215.py"
+  },
+  {
+   "ma": "DK-BO-UPW",
+   "chot": "[điều khoản toàn văn API] bản Unpaywall giấy phép mở «_UPW» không còn được gửi",
+   "tep": "tools/kiem_trich_dan_toan_van.py",
+   "cu": "    if p.stem.endswith(\"_UPW\"):",
+   "moi": "    if False:",
+   "test": "tests/test_dieu_khoan_toan_van_api_20261215.py"
+  },
+  {
+   "ma": "DK-BO-KHO-TRONG-NUOC",
+   "chot": "[điều khoản toàn văn API] kho toan_van_trong_nuoc/ không còn được gửi",
+   "tep": "tools/kiem_trich_dan_toan_van.py",
+   "cu": "    if p.parent.name == \"toan_van_trong_nuoc\":",
+   "moi": "    if False:",
+   "test": "tests/test_dieu_khoan_toan_van_api_20261215.py"
+  },
+  {
+   "ma": "DK-BO-TIEN-TO-TRONG-NUOC",
+   "chot": "[điều khoản toàn văn API] bài tạp chí trong nước (tiền tố DOI) không còn được gửi",
+   "tep": "tools/kiem_trich_dan_toan_van.py",
+   "cu": "    if tap_chi:\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_dieu_khoan_toan_van_api_20261215.py"
+  },
+  {
+   "ma": "DK-BO-CROSSREF-CC",
+   "chot": "[điều khoản toàn văn API] bài có giấy phép CC theo Crossref không còn được gửi",
+   "tep": "tools/kiem_trich_dan_toan_van.py",
+   "cu": "    if gp:\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_dieu_khoan_toan_van_api_20261215.py"
+  },
+  {
+   "ma": "DK-CC-NHAN-TDM",
+   "chot": "[điều khoản toàn văn API] giấy phép TDM của NXB (không phải CC) bị coi là giấy phép mở",
+   "tep": "tools/kiem_trich_dan_toan_van.py",
+   "cu": "        if \"creativecommons.org\" not in url.lower():",
+   "moi": "        if not url:",
+   "test": "tests/test_dieu_khoan_toan_van_api_20261215.py"
+  },
+  {
+   "ma": "DK-CC-NHAN-AM",
+   "chot": "[điều khoản toàn văn API] giấy phép chỉ của bản thảo chấp nhận («am») bị áp cho PDF bản công bố",
+   "tep": "tools/kiem_trich_dan_toan_van.py",
+   "cu": "not in (\"vor\", \"unspecified\"):",
+   "moi": "not in (\"vor\", \"unspecified\", \"am\"):",
+   "test": "tests/test_dieu_khoan_toan_van_api_20261215.py"
+  },
+  {
+   "ma": "DK-CC-NHAN-CAM-VAN",
+   "chot": "[điều khoản toàn văn API] giấy phép CC còn cấm vận (ngày bắt đầu ở tương lai) bị coi là hiệu lực",
+   "tep": "tools/kiem_trich_dan_toan_van.py",
+   "cu": "        if bat_dau is not None and bat_dau > hom_nay:",
+   "moi": "        if False:",
+   "test": "tests/test_dieu_khoan_toan_van_api_20261215.py"
+  },
+  {
+   "ma": "DK-CROSSREF-DOI-LECH",
+   "chot": "[điều khoản toàn văn API] bản ghi Crossref của DOI KHÁC vẫn được dùng để xác định giấy phép",
+   "tep": "tools/kiem_trich_dan_toan_van.py",
+   "cu": "chon_giay_phep_cc(ban_ghi) if khop else None",
+   "moi": "chon_giay_phep_cc(ban_ghi)",
+   "test": "tests/test_dieu_khoan_toan_van_api_20261215.py"
+  },
+  {
+   "ma": "DK-A12-PDF-TAY-THUE-BAO",
+   "chot": "[A12 toàn văn] PDF đặt tay không qua duoc_gui_api — bản thuê bao bị gửi Claude API",
+   "tep": "tools/kiem_trich_dan_toan_van.py",
+   "cu": "            if not duoc:\n                ghi.append(ly_do_khong_gui(p, ly_do))",
+   "moi": "            if False:\n                ghi.append(ly_do_khong_gui(p, ly_do))",
+   "test": "tests/test_dieu_khoan_toan_van_api_20261215.py"
+  },
+  {
+   "ma": "DK-A12-ENDNOTE-THUE-BAO",
+   "chot": "[A12 toàn văn] PDF đính kèm EndNote của bài thuê bao bị gửi Claude API",
+   "tep": "tools/kiem_trich_dan_toan_van.py",
+   "cu": "    if p is not None and not duoc:",
+   "moi": "    if False:",
+   "test": "tests/test_dieu_khoan_toan_van_api_20261215.py"
+  }
+ ]
+}

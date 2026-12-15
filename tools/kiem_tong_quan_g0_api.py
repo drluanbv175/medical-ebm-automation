@@ -45,7 +45,7 @@ import json
 import re
 import sys
 import unicodedata
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
@@ -206,15 +206,43 @@ _DE_MUC_KQ = re.compile(_SO_DE_MUC + r"(?:results?|resultados|r[ée]sultats|kế
                         re.I | re.M)
 
 
+#: Thư mục kho toàn văn của đề tài chứa PDF đặt theo DOI — `toan_van_trong_nuoc/` là kho bài tạp chí trong nước (15/12/
+#: 2026: phân xử lượt API đo được BTM mục 44–46 «máy sai» vì công cụ không quét thư mục này).
+THU_MUC_PDF = ("toan_van_tltk", "toan_van_trong_nuoc")
+
+
 def tep_toan_van(out_dir: Path, pmid: Optional[str], doi: Optional[str]) -> List[Path]:
-    """Tệp toàn văn của bài trong kho đề tài, theo thứ tự ưu tiên: PMC XML → PDF đặt tay theo PMID → theo DOI."""
+    """Mọi tệp toàn văn ỨNG VIÊN của bài trong kho đề tài, theo thứ tự ưu tiên: PMC XML → PDF đặt tay theo PMID → theo
+    DOI (bản Unpaywall hậu tố «_UPW» trước, rồi bản thường) ở `THU_MUC_PDF`. Không trùng tệp. CHƯA xét điều khoản gửi
+    API — `chia_dieu_khoan` mới quyết định tệp nào được gửi."""
     ung: List[Path] = []
     if pmid:
         ung += sorted((out_dir / "toan_van_oa").glob(f"PMID-{pmid}_*.xml"))
         ung += sorted((out_dir / "toan_van_tltk").glob(f"PMID-{pmid}*.pdf"))
     if doi:
-        ung.append(out_dir / "toan_van_tltk" / f"DOI-{doi.lower().replace('/', '_')}.pdf")
-    return [p for p in ung if p.is_file()]
+        goc = _goc_doi(doi)
+        for thu_muc in THU_MUC_PDF:
+            ung += [out_dir / thu_muc / f"{goc}_UPW.pdf", out_dir / thu_muc / f"{goc}.pdf"]
+    return [p for p in dict.fromkeys(ung) if p.is_file()]
+
+
+def _goc_doi(doi: str) -> str:
+    return f"DOI-{doi.strip().lower().replace('/', '_')}"
+
+
+def chia_dieu_khoan(ung: Sequence[Path], doi: Optional[str]) -> Tuple[List[Path], List[str]]:
+    """(tệp ĐƯỢC gửi Claude API, lý do từng tệp KHÔNG được gửi) theo `KTV.duoc_gui_api` — lời duyệt của bác sĩ
+    15/12/2026 «Duyệt a,b và c»: chỉ gửi bản có giấy phép mở hoặc bài tạp chí trong nước; bản thuê bao (uỷ quyền NXB
+    chỉ cho đọc qua Chrome) chỉ ghi «có trong kho, không gửi» để agent phân xử biết máy chỉ đọc abstract."""
+    duoc: List[Path] = []
+    khong: List[str] = []
+    for p in ung:
+        ok, ly_do = KTV.duoc_gui_api(p, doi)
+        if ok:
+            duoc.append(p)
+        else:
+            khong.append(KTV.ly_do_khong_gui(p, ly_do))
+    return duoc, khong
 
 
 def doan_phuong_phap(van: str) -> str:
@@ -245,8 +273,14 @@ def nap_toan_van(out_dir: Path, bai: Sequence[Dict[str, Any]], tai_lieu: Dict[st
     for dd, r in list(tai_lieu.items()):
         pmid = dd[5:] if dd.startswith("PMID ") else None
         doi = dd[4:] if dd.startswith("doi:") else doi_cua.get(dd)
-        ghi: List[str] = []
-        for p in tep_toan_van(out_dir, pmid, doi):
+        ung = tep_toan_van(out_dir, pmid, doi)
+        if pmid and not doi:
+            # bản ghi G0 chỉ có PMID ⇒ DOI của chính bài từ PubMed (15/12/2026: BTM mục 28, 41, 44–46 «máy sai» vì
+            # toàn văn có trong kho mà không được ghép)
+            doi = str(r.get("doi") or "").strip() or None
+            ung += [x for x in tep_toan_van(out_dir, None, doi) if x not in ung]
+        ung, ghi = chia_dieu_khoan(ung, doi)
+        for p in ung:
             van = _doc_toan_van(p)
             if len(van) < KTV.CHU_TOI_THIEU:
                 ghi.append(f"{p.name}: không có lớp chữ")
@@ -319,11 +353,21 @@ def kiem_tra_a(lo: Sequence[Dict[str, Any]], dl: Any, tai_lieu: Dict[str, Dict])
                 kq["co"].append("can_cu_khong_khop")
                 kq["muc"] = "can_xem"
             if truong == "tom_tat" and kq["muc"] == "trung_thuc":
-                thieu = [s for s in KND.so_lieu(b["tom_tat"]) if not KND.so_co_trong(s, nguon)]
+                thieu = [s for s in KND.so_lieu(bo_giay_phep(b["tom_tat"])) if not KND.so_co_trong(s, nguon)]
                 if thieu:
                     kq["co"].append("so_khong_thay:" + ",".join(thieu))
             ra.append(kq)
     return ra
+
+
+#: Ký hiệu giấy phép Creative Commons («CC BY 4.0», «CC BY-NC-ND 4.0», «CC0 1.0») — không phải số liệu của bài
+#: (15/12/2026: C1a mục 27 «so_khong_thay:4.0» báo giả từ chú thích giấy phép trong ô tóm tắt).
+_GIAY_PHEP = re.compile(r"\bCC(?:0|[\s-]*BY(?:[\s-]*(?:NC|SA|ND))*)[\s-]*\d+(?:\.\d+)?\b", re.I)
+
+
+def bo_giay_phep(van: str) -> str:
+    """Văn bản bỏ ký hiệu giấy phép Creative Commons (kèm số phiên bản) trước khi tách số liệu."""
+    return _GIAY_PHEP.sub(" ", str(van or ""))
 
 
 def can_xem_a(k: Dict[str, Any]) -> bool:
@@ -333,6 +377,18 @@ def can_xem_a(k: Dict[str, Any]) -> bool:
 
 # ── phần B: đoạn tổng hợp (lời dặn + máy kiểm của A12) ─────────────────────────────────────────────────────────────
 _REF = re.compile(r"PMID[:\s]*(\d{6,9})|\bdoi:\s*(10\.\d{4,9}/[^\s;,)\]]+)", re.I)
+
+
+#: Danh sách đồng trích dẫn sau MỘT nhãn «PMID a, b và c» (cùng quy tắc `danh_muc_trich_dan.dinh_danh`) — 15/12/2026:
+#: `_REF` chỉ đánh số PMID đầu, các số sau dính vào chữ ⇒ phần của bài sau bị chấm bằng bài đầu (BTM mục 47).
+_SO_PMID = r"\d{6,9}\b(?![.,]\d{1,5}\b)"
+_DS_PMID = re.compile(rf"\bPMIDs?\s*:?\s*{_SO_PMID}(?:\s*(?:,|;|/|&|\bvà\b|\band\b)\s*(?:PMIDs?\s*:?\s*)?{_SO_PMID})+",
+                      re.I)
+
+
+def mo_rong_ds_pmid(van: str) -> str:
+    """«PMID a, b và c» → «PMID a, PMID b và PMID c» (giữ nguyên dấu nối) để mỗi số được đánh số riêng."""
+    return _DS_PMID.sub(lambda m: re.sub(r"(?:PMIDs?\s*:?\s*)?(\d{6,9})", r"PMID \1", m.group(0), flags=re.I), van)
 
 
 def doan_tong_hop(th: Dict[str, Any]) -> Tuple[str, Dict[str, int]]:
@@ -348,16 +404,104 @@ def doan_tong_hop(th: Dict[str, Any]) -> Tuple[str, Dict[str, int]]:
         so.setdefault(dd, len(so) + 1)
         return f"⟦{so[dd]}⟧"
 
-    van = _REF.sub(_token, van)
+    van = _REF.sub(_token, mo_rong_ds_pmid(van))
     van = re.sub(r"⟦\d+⟧(?:\s*[;,]\s*⟦\d+⟧)*",
                  lambda m: "[" + ", ".join(re.findall(r"⟦(\d+)⟧", m.group(0))) + "]", van)
     return van, so
 
 
+#: Phần chữ giữa ranh giới mệnh đề (hoặc dấu [n] dẫn trước) và một dấu [n] mà CHỈ có dấu câu, ngoặc, gạch nối hay liên
+#: từ ⇒ dấu đó có thể MỞ ĐẦU mệnh đề của nó («[n] — mệnh đề», «…: [n] và [m] chuyển …», «…, và [n] ở …»).
+_NOI_DAU_DAN = re.compile(r"^[\s\[\](),:;—–-]*(?:(?:và|hoặc|and|or)[\s\[\](),:;—–-]*)*$", re.I)
+
+
+def _ranh_gioi(s: str, den: int, yeu: bool = False) -> int:
+    """Vị trí ngay sau ranh giới mệnh đề ngoài ngoặc gần nhất trước `den` (không có ⇒ 0). Mạnh: «;» «:» «—» « – »;
+    `yeu` thêm «, » (dấu phẩy có khoảng trắng sau — phẩy thập phân «84,6» không tính)."""
+    muc, dau = 0, 0
+    for i, ch in enumerate(s[:den]):
+        if ch in "([":
+            muc += 1
+        elif ch in ")]":
+            muc = max(0, muc - 1)
+        elif muc == 0 and (ch in ";:—" or (ch == "–" and s[i - 1:i] == " " and s[i + 1:i + 2] == " ")
+                           or (yeu and ch == "," and s[i + 1:i + 2] == " ")):
+            dau = i + 1
+    return dau
+
+
+def _cham_phay(s: str, tu: int) -> int:
+    """Vị trí dấu «;» ngoài ngoặc đầu tiên từ `tu` (không có ⇒ hết câu)."""
+    muc = 0
+    for i in range(tu, len(s)):
+        ch = s[i]
+        if ch in "([":
+            muc += 1
+        elif ch in ")]":
+            muc = max(0, muc - 1)
+        elif ch == ";" and muc == 0:
+            return i
+    return len(s)
+
+
+def cat_doan_dau_dan(ds: Sequence[Any]) -> List[Any]:
+    """Sửa «đoạn khẳng định» cho dấu [n] ĐỨNG ĐẦU mệnh đề của nó (15/12/2026).
+
+    `tach_cau_khang_dinh` (A12) gán cho mỗi dấu phần chữ đứng TRƯỚC nó — đúng kiểu văn bản «mệnh đề [n]». Đoạn bổ sung
+    CAPA của `tong_hop` G0 lại viết «PMID n — mệnh đề; PMID m — mệnh đề»: máy chấm mệnh đề của [m] bằng bài [n] và
+    để [n] không có khẳng định nào — phân xử 14/12/2026 đo được ở BTM mục 55–58 (mục 56 thành «khong_ho_tro» giả);
+    C1a có cùng dạng («[9] ở người bệnh tim mạch…, và [10] ở người bệnh HIV»).
+
+    Dấu DẪN khi: (a) từ ranh giới mạnh («;» «:» «—») tới dấu chỉ có dấu câu/liên từ và dấu không nằm trong ngoặc tròn
+    (sau dấu không phải «)» — trích dẫn trong ngoặc luôn thuộc phần chữ trước nó); (b) từ dấu phẩy ngoài ngoặc gần
+    nhất tới dấu chỉ có liên từ và sau dấu là CHỮ; hoặc (c) nối liền sau một dấu dẫn, chỉ cách bằng liên từ («[n] và
+    [m] …»). Đoạn của nhóm dẫn = phần chữ SAU nhóm tới «;» kế tiếp hoặc tới đầu đoạn của nhóm dẫn sau, viết lại dạng
+    «mệnh đề [n]» để kiểm số liệu (`phan_cua_tai_lieu`) đọc đúng phần của bài; phần sau nhóm không có chữ/số ⇒ giữ
+    nguyên. Dấu theo sau mệnh đề giữ nguyên («([8] và [1] ngược với [9])» không đổi); số dấu không khớp số câu thì
+    không đổi gì (không đoán)."""
+    ra = list(ds)
+    i = 0
+    while i < len(ra):
+        j = i
+        while j < len(ra) and ra[j].cau == ra[i].cau and ra[j].vi_tri == ra[i].vi_tri:
+            j += 1
+        s = ra[i].cau
+        dau = [m for m in KND._DAU.finditer(s) if KND.mo_rong_dau(m.group(1))]
+        if len(dau) == j - i and len(dau) > 1:
+            moc: List[Optional[int]] = [None] * len(dau)  # đầu đoạn của dấu dẫn; None = dấu theo sau mệnh đề
+            for k, m in enumerate(dau):
+                sau = s[m.end():].lstrip(" ]")[:1]
+                if k and moc[k - 1] is not None and _NOI_DAU_DAN.match(s[dau[k - 1].end():m.start()]):
+                    moc[k] = moc[k - 1]
+                    continue
+                bd = _ranh_gioi(s, m.start())
+                if _NOI_DAU_DAN.match(s[bd:m.start()]) and sau != ")":
+                    moc[k] = bd
+                    continue
+                bp = _ranh_gioi(s, m.start(), yeu=True)
+                if bp > bd and _NOI_DAU_DAN.match(s[bp:m.start()]) and sau.isalpha():
+                    moc[k] = bp
+            for k, m in enumerate(dau):
+                if moc[k] is None:
+                    continue
+                cuoi = k
+                while cuoi + 1 < len(dau) and moc[cuoi + 1] == moc[k]:
+                    cuoi += 1
+                het = _cham_phay(s, dau[cuoi].end())
+                sau_nhom = [moc[x] for x in range(cuoi + 1, len(dau)) if moc[x] is not None and moc[x] != moc[k]]
+                if sau_nhom:
+                    het = min(het, sau_nhom[0])
+                noi = s[dau[cuoi].end():het].lstrip(" ]—–-:,").rstrip(" ;,")
+                if any(ch.isalnum() for ch in noi):
+                    ra[i + k] = replace(ra[i + k], doan=f"{noi} [{m.group(1)}]")
+        i = j
+    return ra
+
+
 def chay_b(th: Dict[str, Any], tai_lieu_dd: Dict[str, Dict], *, model: str, client: Any = None
            ) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]], Dict[str, Any]]:
     van, so = doan_tong_hop(th)
-    cau = KND.tach_cau_khang_dinh(van)
+    cau = cat_doan_dau_dan(KND.tach_cau_khang_dinh(van))
     theo_so = {k: dd for dd, k in so.items()}
     # A12 kiểm nguyên văn trên trường «abstract» ⇒ đoạn toàn văn nối vào đó, có nhãn nguồn (CAPA-20261214-01)
     tai_lieu = {k: {**tai_lieu_dd[dd], "pmid": dd[5:] if dd.startswith("PMID ") else None,

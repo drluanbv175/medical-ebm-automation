@@ -1,0 +1,77 @@
+{
+ "ghi_chu": "15/12/2026 — kiểm tổng quan G0 bằng API, phần B: dấu [n] ĐỨNG ĐẦU mệnh đề («PMID n — mệnh đề») được gán đúng mệnh đề của nó (phân xử 14/12/2026: BTM mục 55–58 máy sai giả).",
+ "dot_bien": [
+  {
+   "ma": "CD-BO-GOI",
+   "chot": "[kiem_tong_quan_g0_api · cắt đoạn dấu dẫn] phần B dùng bộ cắt dấu dẫn — bỏ lời gọi ⇒ mệnh đề của [m] lại bị chấm bằng bài [n]",
+   "tep": "tools/kiem_tong_quan_g0_api.py",
+   "cu": "cau = cat_doan_dau_dan(KND.tach_cau_khang_dinh(van))",
+   "moi": "cau = KND.tach_cau_khang_dinh(van)",
+   "test": "tests/test_kiem_tong_quan_g0_cat_doan_dau_dan_20261215.py"
+  },
+  {
+   "ma": "CD-CHAM-PHAY",
+   "chot": "[kiem_tong_quan_g0_api · cắt đoạn dấu dẫn] đoạn của dấu dẫn dừng ở «;» ngoài ngoặc — bỏ ⇒ nuốt mệnh đề sau",
+   "tep": "tools/kiem_tong_quan_g0_api.py",
+   "cu": "elif ch == \";\" and muc == 0:\n            return i",
+   "moi": "elif ch == \"\\x00\" and muc == 0:\n            return i",
+   "test": "tests/test_kiem_tong_quan_g0_cat_doan_dau_dan_20261215.py"
+  },
+  {
+   "ma": "CD-NOI-NHOM",
+   "chot": "[kiem_tong_quan_g0_api · cắt đoạn dấu dẫn] «[n] và [m] chuyển …»: dấu nối liền sau dấu dẫn cùng nhóm — bỏ ⇒ [n] nhận «và [m] …»",
+   "tep": "tools/kiem_tong_quan_g0_api.py",
+   "cu": "if k and moc[k - 1] is not None and _NOI_DAU_DAN.match",
+   "moi": "if False and moc[k - 1] is not None and _NOI_DAU_DAN.match",
+   "test": "tests/test_kiem_tong_quan_g0_cat_doan_dau_dan_20261215.py"
+  },
+  {
+   "ma": "CD-PHAY-YEU",
+   "chot": "[kiem_tong_quan_g0_api · cắt đoạn dấu dẫn] «…, và [n] ở …» là dấu dẫn sau dấu phẩy — bỏ ⇒ [n-1] nuốt mệnh đề của [n]",
+   "tep": "tools/kiem_tong_quan_g0_api.py",
+   "cu": "if bp > bd and _NOI_DAU_DAN.match(s[bp:m.start()])",
+   "moi": "if False and bp > bd and _NOI_DAU_DAN.match(s[bp:m.start()])",
+   "test": "tests/test_kiem_tong_quan_g0_cat_doan_dau_dan_20261215.py"
+  },
+  {
+   "ma": "CD-PHAY-SAU-LA-CHU",
+   "chot": "[kiem_tong_quan_g0_api · cắt đoạn dấu dẫn] dấu dẫn sau phẩy phải theo sau bằng CHỮ — «A 20% [1], [2], B …» giữ nguyên",
+   "tep": "tools/kiem_tong_quan_g0_api.py",
+   "cu": "and sau.isalpha():",
+   "moi": "and True:",
+   "test": "tests/test_kiem_tong_quan_g0_cat_doan_dau_dan_20261215.py"
+  },
+  {
+   "ma": "CD-NGOAC-DONG",
+   "chot": "[kiem_tong_quan_g0_api · cắt đoạn dấu dẫn] trích dẫn trong ngoặc tròn thuộc phần chữ trước — «— ([1]) …» giữ nguyên",
+   "tep": "tools/kiem_tong_quan_g0_api.py",
+   "cu": "if _NOI_DAU_DAN.match(s[bd:m.start()]) and sau != \")\":",
+   "moi": "if _NOI_DAU_DAN.match(s[bd:m.start()]):",
+   "test": "tests/test_kiem_tong_quan_g0_cat_doan_dau_dan_20261215.py"
+  },
+  {
+   "ma": "CD-SAU-NGOAC-KEP",
+   "chot": "[kiem_tong_quan_g0_api · cắt đoạn dấu dẫn] dấu kép [[n]] (doi trong ngoặc vuông): bỏ «]» khi xét ký tự sau dấu",
+   "tep": "tools/kiem_tong_quan_g0_api.py",
+   "cu": "sau = s[m.end():].lstrip(\" ]\")[:1]",
+   "moi": "sau = s[m.end():].lstrip(\" \")[:1]",
+   "test": "tests/test_kiem_tong_quan_g0_cat_doan_dau_dan_20261215.py"
+  },
+  {
+   "ma": "CD-LSTRIP-NGOAC",
+   "chot": "[kiem_tong_quan_g0_api · cắt đoạn dấu dẫn] đoạn của [[n]] không mang «]» thừa ở đầu",
+   "tep": "tools/kiem_tong_quan_g0_api.py",
+   "cu": ".lstrip(\" ]—–-:,\")",
+   "moi": ".lstrip(\" —–-:,\")",
+   "test": "tests/test_kiem_tong_quan_g0_cat_doan_dau_dan_20261215.py"
+  },
+  {
+   "ma": "CD-CHI-DAU-CAU",
+   "chot": "[kiem_tong_quan_g0_api · cắt đoạn dấu dẫn] phần sau nhóm chỉ có dấu câu ⇒ giữ nguyên đoạn A12",
+   "tep": "tools/kiem_tong_quan_g0_api.py",
+   "cu": "if any(ch.isalnum() for ch in noi):",
+   "moi": "if noi:",
+   "test": "tests/test_kiem_tong_quan_g0_cat_doan_dau_dan_20261215.py"
+  }
+ ]
+}

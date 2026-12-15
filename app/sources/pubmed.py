@@ -921,6 +921,9 @@ class PubMedClient(SourceClient):
                              "year": (art.findtext(".//PubDate/Year") or art.findtext(".//PubDate/MedlineDate")
                                       or "").strip() or None,
                              "publication_types": [pt.text for pt in art.findall(".//PublicationType") if pt.text],
+                             # DOI của CHÍNH bài (15/12/2026: công cụ kiểm G0 cần DOI để tìm toàn văn «DOI-<doi>.pdf»
+                             # trong kho khi bản ghi G0 chỉ có PMID) — None khi PubMed không có
+                             "doi": _own_article_doi(art),
                              # "retracted" | "eoc" (bày tỏ quan ngại) | None — None KHÔNG có nghĩa «đã kiểm, chưa rút»
                              "rut_bai": rut_bai, "thong_bao_rut_bai": thong_bao or None}
         for book in root.findall(".//PubmedBookArticle"):

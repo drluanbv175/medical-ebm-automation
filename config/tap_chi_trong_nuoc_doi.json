@@ -1,0 +1,62 @@
+{
+ "schema": "dieu_khoan_toan_van_api/tap_chi_trong_nuoc/v1",
+ "ghi_chu": "Tiền tố DOI của tạp chí trong nước — bài thuộc các tiền tố này được gửi toàn văn sang Claude API theo lời duyệt của bác sĩ 15/12/2026 «Duyệt a,b và c» (câu hỏi c: chỉ gửi API bản có giấy phép mở hoặc bài tạp chí trong nước; bản thuê bao chỉ ghi «có trong kho, không gửi»). Mỗi tiền tố đã tra Crossref (GET /works/<doi mẫu>) ngày 2026-12-15: trường publisher là nhà xuất bản Việt Nam. Thêm tiền tố mới phải tra Crossref và ghi đủ ba trường.",
+ "kiem_luc": "2026-12-15",
+ "tien_to": {
+  "10.32895": {
+   "tap_chi": "Y học TP. Hồ Chí Minh",
+   "publisher_crossref": "University of Medicine and Pharmacy at Ho Chi Minh City",
+   "doi_mau": "10.32895/hcjm.m.2025.11.21"
+  },
+  "10.34071": {
+   "tap_chi": "Tạp chí Y Dược Huế",
+   "publisher_crossref": "Hue University of Medicine and Pharmacy",
+   "doi_mau": "10.34071/jmp.2026.5.914"
+  },
+  "10.38148": {
+   "tap_chi": "Journal of Health and Development Studies",
+   "publisher_crossref": "Hanoi University of Public Health",
+   "doi_mau": "10.38148/jhds.0706skpt23-064"
+  },
+  "10.51298": {
+   "tap_chi": "Tạp chí Y học Việt Nam",
+   "publisher_crossref": "Vietnam Medical Journal, Vietnam Medical Association",
+   "doi_mau": "10.51298/vmj.v545i1.12165"
+  },
+  "10.51403": {
+   "tap_chi": "Tạp chí Y học Dự phòng",
+   "publisher_crossref": "Tap chi Y hoc du phong (Vietnam Journal of Preventive Medicine-VJPM)",
+   "doi_mau": "10.51403/0868-2836/2021/78"
+  },
+  "10.52163": {
+   "tap_chi": "Tạp chí Y học Cộng đồng",
+   "publisher_crossref": "Institute of Community Health",
+   "doi_mau": "10.52163/yhc.v64i1.573"
+  },
+  "10.52389": {
+   "tap_chi": "Journal of 108 - Clinical Medicine and Pharmacy",
+   "publisher_crossref": "108 Institute of Clinical Medical and Pharmaceutical Sciences",
+   "doi_mau": "10.52389/ydls.v20i0.2832"
+  },
+  "10.54436": {
+   "tap_chi": "Tạp chí Khoa học Điều dưỡng",
+   "publisher_crossref": "Nam Dinh University of Nursing",
+   "doi_mau": "10.54436/jns.2024.03.766"
+  },
+  "10.55401": {
+   "tap_chi": "Journal of Science and Technology (Trường ĐH Nguyễn Tất Thành)",
+   "publisher_crossref": "Truong Dai hoc Nguyen Tat Thanh",
+   "doi_mau": "10.55401/y8fmp830"
+  },
+  "10.56283": {
+   "tap_chi": "Tạp chí Dinh dưỡng và Thực phẩm",
+   "publisher_crossref": "Hoi Dinh duong VietNam",
+   "doi_mau": "10.56283/1859-0381/390"
+  },
+  "10.59354": {
+   "tap_chi": "Tạp chí Y Dược Thực hành 175",
+   "publisher_crossref": "Military Hospital 175",
+   "doi_mau": "10.59354/ydth175.2023.227"
+  }
+ }
+}

@@ -117,6 +117,99 @@ def van_pdf(du_lieu: bytes) -> str:
     return trich_van_ban_tu_pdf(du_lieu, None) or ""
 
 
+# ── Điều khoản gửi toàn văn sang Claude API ──────────────────────────────────────────────────────────────────────────
+#: Lời duyệt NGUYÊN VĂN của bác sĩ 15/12/2026 cho câu hỏi (c): «chỉ gửi API bản có giấy phép mở hoặc bài tạp chí trong
+#: nước, còn bản thuê bao chỉ ghi “có trong kho, không gửi”». Uỷ quyền NXB của bác sĩ (Elsevier, ADA, SAGE, Wiley…)
+#: chỉ cho Claude đọc QUA CHROME, không cho gửi tệp sang Claude API. Dùng chung cho A12 toàn văn và
+#: `kiem_tong_quan_g0_api.py` — hai công cụ duy nhất gửi đoạn toàn văn sang API.
+LOI_DUYET_DIEU_KHOAN = "Duyệt a,b và c"
+TEP_TAP_CHI_TRONG_NUOC = REPO / "config" / "tap_chi_trong_nuoc_doi.json"
+_GIAY_PHEP_DA_TRA: Dict[str, Optional[str]] = {}
+
+
+def tien_to_trong_nuoc() -> Dict[str, Dict[str, str]]:
+    """{tiền tố DOI: thông tin tạp chí} của tạp chí trong nước đã tra Crossref; tệp hỏng/vắng ⇒ rỗng (không gửi)."""
+    try:
+        d = json.loads(TEP_TAP_CHI_TRONG_NUOC.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    return {str(k): v for k, v in (d.get("tien_to") or {}).items() if isinstance(v, dict)}
+
+
+def tien_to_doi(doi: Optional[str]) -> Optional[str]:
+    """«10.51298/vmj…» hoặc tên tệp «10.51298_vmj…» → «10.51298»."""
+    m = re.match(r"(10\.\d{4,9})[/_]", str(doi or "").strip().lower())
+    return m.group(1) if m else None
+
+
+def chon_giay_phep_cc(ban_ghi: Dict[str, Any], hom_nay: Optional[dt.date] = None) -> Optional[str]:
+    """URL giấy phép Creative Commons của BẢN CÔNG BỐ trong bản ghi Crossref (content-version vor/unspecified, ngày bắt
+    đầu không ở tương lai) hoặc None. Giấy phép TDM của NXB (vd elsevier.com/tdm/userlicense) không phải giấy phép mở;
+    giấy phép chỉ của bản thảo chấp nhận («am») không áp cho PDF bản công bố."""
+    hom_nay = hom_nay or dt.date.today()
+    for lp in ban_ghi.get("license") or []:
+        url = str((lp or {}).get("URL") or "")
+        if "creativecommons.org" not in url.lower():
+            continue
+        if str(lp.get("content-version") or "unspecified").lower() not in ("vor", "unspecified"):
+            continue
+        ngay = ((lp.get("start") or {}).get("date-parts") or [[]])[0] or []
+        try:
+            bat_dau = dt.date(*(list(int(x) for x in ngay[:3]) + [1, 1, 1])[:3]) if ngay else None
+        except (TypeError, ValueError):
+            bat_dau = None
+        if bat_dau is not None and bat_dau > hom_nay:
+            continue
+        return url
+    return None
+
+
+def giay_phep_mo(doi: Optional[str]) -> Optional[str]:
+    """Giấy phép CC của bài theo Crossref (nhớ trong lượt chạy); không có DOI/không tra được ⇒ None (không gửi)."""
+    k = str(doi or "").strip().lower()
+    if not k:
+        return None
+    if k not in _GIAY_PHEP_DA_TRA:
+        try:
+            import toan_van_trich_dan as TVT  # noqa: PLC0415
+
+            ban_ghi = TVT.tra_crossref(k) or {}
+        except Exception:  # noqa: BLE001 — mạng/định dạng: không xác định được ⇒ không gửi
+            ban_ghi = {}
+        khop = str(ban_ghi.get("DOI") or "").strip().lower() == k
+        _GIAY_PHEP_DA_TRA[k] = chon_giay_phep_cc(ban_ghi) if khop else None
+    return _GIAY_PHEP_DA_TRA[k]
+
+
+def duoc_gui_api(p: Path, doi: Optional[str]) -> Tuple[bool, str]:
+    """(được gửi đoạn toàn văn của tệp `p` sang Claude API?, căn cứ/lý do) theo lời duyệt `LOI_DUYET_DIEU_KHOAN`.
+
+    Được: PMC/Europe PMC XML ở `toan_van_oa/` · bản Unpaywall hậu tố «_UPW» (kho chỉ lưu bản có giấy phép mở) · kho
+    `toan_van_trong_nuoc/` · DOI thuộc tạp chí trong nước (`TEP_TAP_CHI_TRONG_NUOC`) · Crossref ghi giấy phép CC cho
+    bản công bố. Còn lại (bản thuê bao chép từ EndNote, không DOI, Crossref không ghi giấy phép mở hoặc không tra được)
+    ⇒ KHÔNG gửi."""
+    if p.suffix.lower() == ".xml" and p.parent.name == "toan_van_oa":
+        return True, "PMC/Europe PMC truy cập mở"
+    if p.stem.endswith("_UPW"):
+        return True, "Unpaywall — bản có giấy phép mở"
+    if p.parent.name == "toan_van_trong_nuoc":
+        return True, "kho tạp chí trong nước"
+    tt = tien_to_doi(doi) or (tien_to_doi(p.name[4:]) if p.name.startswith("DOI-") else None)
+    tap_chi = tien_to_trong_nuoc().get(tt or "")
+    if tap_chi:
+        return True, f"tạp chí trong nước — {tap_chi.get('tap_chi', tt)}"
+    gp = giay_phep_mo(doi)
+    if gp:
+        return True, f"giấy phép mở theo Crossref ({gp})"
+    if not doi:
+        return False, "không có DOI để xác định giấy phép — coi như bản thuê bao"
+    return False, "Crossref không ghi giấy phép mở cho bản công bố — bản thuê bao: uỷ quyền NXB chỉ cho đọc qua Chrome"
+
+
+def ly_do_khong_gui(p: Path, ly_do: str) -> str:
+    return f"{p.name}: có trong kho nhưng không gửi Claude API ({ly_do}) ⇒ máy chỉ đối chiếu abstract"
+
+
 def _nap_endnote_goc() -> Any:
     """Mô-đun `endnote_suc_khoe` của repo gốc (repo y khoa nằm lồng trong workspace gốc, hoặc EBM_WORKSPACE_ROOT)."""
     for goc in filter(None, (os.environ.get("EBM_WORKSPACE_ROOT"), str(REPO.parent))):
@@ -193,16 +286,26 @@ def _tim_toan_van_tho(so: int, tl: Any, out_dir: Path, thu_vien: Optional[Path],
     if tl.pmid:
         ung += sorted(tay.glob(f"PMID-{tl.pmid}*.pdf"))
     if tl.doi:
-        ung.append(tay / f"DOI-{tl.doi.lower().replace('/', '_')}.pdf")
+        goc = f"DOI-{tl.doi.lower().replace('/', '_')}"
+        # 15/12/2026: thêm bản Unpaywall «_UPW» và kho tạp chí trong nước (trước chỉ thấy «DOI-<doi>.pdf» ở
+        # toan_van_tltk/); mọi tệp qua `duoc_gui_api` trước khi gửi
+        ung += [tay / f"{goc}_UPW.pdf", out_dir / "toan_van_trong_nuoc" / f"{goc}.pdf", tay / f"{goc}.pdf"]
     ghi = []
     for p in ung:
         if p.is_file():
+            duoc, ly_do = duoc_gui_api(p, tl.doi)
+            if not duoc:
+                ghi.append(ly_do_khong_gui(p, ly_do))
+                continue
             van = van_pdf(p.read_bytes())
             if len(van) >= CHU_TOI_THIEU:
                 return van, f"PDF đặt tay {p.name}"
             ghi.append(f"{p.name} không có lớp chữ")
     p, ly_do = pdf_endnote(tl, thu_vien, es)
-    if p is not None:
+    duoc, can_cu = duoc_gui_api(p, tl.doi) if p is not None else (False, "")
+    if p is not None and not duoc:
+        ghi.append(f"{ly_do} — " + ly_do_khong_gui(p, can_cu))
+    elif p is not None:
         van = van_pdf(p.read_bytes())
         if len(van) >= CHU_TOI_THIEU:
             return van, ly_do

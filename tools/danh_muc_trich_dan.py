@@ -22,7 +22,16 @@ from typing import Any, Dict, List, Mapping, Optional, Set, Tuple
 
 TEP = "DANH_MUC_TRICH_DAN_{study}.json"
 
-_PMID = re.compile(r"\bPMID\s*:?\s*(\d{6,9})\b", re.I)
+# «PMID a», «PMIDs a, b», «PMID a; PMID b», «PMID a, b và c» — 15/12/2026: trước bản vá chỉ bắt số ĐẦU của danh sách
+# đồng trích dẫn (`\bPMID\s*(\d+)`) ⇒ số thứ hai trở đi lọt khỏi mọi bộ đo dùng `dinh_danh` (toàn văn + rút bài của văn
+# bản luận cứ, chuẩn khoá). Đo trên dữ liệu thật: luận cứ G0 C1a bỏ sót PMID 31013464, 28558740; BTM bỏ sót 37712156;
+# 789 tệp exports: thêm 29 PMID thật, mất 0. Mỗi số: 6–9 chữ số, không dính chữ/số sau, không là phần nguyên của số
+# thập phân/số có dấu phân nhóm («12345678,5», «1234567.890») — nhưng «38922613,33722396» (phẩy không cách) vẫn là
+# hai số.
+_SO_PMID = r"\d{6,9}\b(?![.,]\d{1,5}\b)"
+_PMID = re.compile(rf"\bPMIDs?\s*:?\s*({_SO_PMID}(?:\s*(?:,|;|/|&|\bvà\b|\band\b)\s*(?:PMIDs?\s*:?\s*)?{_SO_PMID})*)",
+                   re.I)
+_SO = re.compile(r"\d{6,9}")
 _DOI = re.compile(r"\b(10\.\d{4,9}/[^\s|<>\"'\]]+)", re.I)
 _TIEU_DE_TLTK = re.compile(r"^(#+)\s*(?:\d+\.\s*)?(?:TÀI LIỆU THAM KHẢO|REFERENCES)\b", re.I)
 # «[3]», «[2, 3]», «[4–6]», «[1, 5–7]» — không nhận nhóm có số 0 (thang «[0–100]») hay số > 999.
@@ -34,9 +43,11 @@ def _doi_sach(d: str) -> str:
 
 
 def dinh_danh(text: str) -> Set[str]:
-    """Tập khoá «pmid:<số>» / «doi:<chữ thường>» có trong chuỗi."""
+    """Tập khoá «pmid:<số>» / «doi:<chữ thường>» có trong chuỗi — mọi số của một danh sách đồng trích dẫn sau nhãn
+    «PMID»/«PMIDs» (phân cách «,» «;» «/» «&» «và» «and»), không chỉ số đầu."""
     s = str(text or "")
-    return {f"pmid:{p}" for p in _PMID.findall(s)} | {f"doi:{_doi_sach(d)}" for d in _DOI.findall(s)}
+    pmid = {f"pmid:{p}" for nhom in _PMID.findall(s) for p in _SO.findall(nhom)}
+    return pmid | {f"doi:{_doi_sach(d)}" for d in _DOI.findall(s)}
 
 
 def khoa_cua(item: Mapping[str, Any]) -> Set[str]:
@@ -113,7 +124,7 @@ def pmid_cua_van_ban(*van: str) -> List[str]:
         cap = {}
     ra: List[str] = []
     for t in van:
-        ra += _PMID.findall(str(t or ""))
+        ra += [p for nhom in _PMID.findall(str(t or "")) for p in _SO.findall(nhom)]
         ra += [cap[_doi_sach(d)] for d in _DOI.findall(str(t or "")) if _doi_sach(d) in cap]
     return list(dict.fromkeys(ra))
 
