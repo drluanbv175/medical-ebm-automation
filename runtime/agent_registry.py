@@ -56,7 +56,7 @@ SCOPE_A_MANIFEST_PATH = IN_REPO_MANIFEST_PATH  # tương thích tên cũ; trỏ 
 # bảng chữ cái) gộp không xung đột văn bản. KHÔNG nối nhật ký vào tệp này (dùng lịch sử git).
 MANIFEST_HEADER = "path,sha256,size_bytes"
 
-MINIMUM_AGENT_COUNT = 64
+MINIMUM_AGENT_COUNT = 67
 # V4.2.1 (GAP-001): hard-enforce đủ 4 agent trọng yếu (2 nhạc trưởng + guardrail
 # chốt kiểm cuối + sổ cái). Thiếu bất kỳ agent nào → registry fail-closed.
 REQUIRED_AGENTS = frozenset({

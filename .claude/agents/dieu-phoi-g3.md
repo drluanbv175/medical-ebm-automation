@@ -47,7 +47,7 @@ Ngoài 8 nguyên tắc chung. Mỗi nguyên tắc đo bằng tiêu chí máy c�
 ## 3. Danh mục nhiệm vụ (nguồn sự thật: `python3 tools/hoi_dong_cong.py danh-muc --gate G3`)
 | Mã | Nhiệm vụ | Agent chuyên trách | Đầu ra (artifact/khoá — tên là HỢP ĐỒNG) | Chấm chéo chuyên môn + giám khảo |
 |---|---|---|---|---|
-| G3-T1 | Tính cỡ mẫu/lực mẫu theo thiết kế, nguồn tham số | `co-mau-nghien-cuu` | `G3_A4_SAMPLE_SIZE_<mã>.md`, `G3_checkpoint.json` | `phan-tich-thong-ke`, `thiet-ke-nghien-cuu` + `giam-khao-cong` |
+| G3-T1 | Tính cỡ mẫu/lực mẫu theo thiết kế, nguồn tham số | `co-mau-nghien-cuu` | `G3_A4_SAMPLE_SIZE_<mã>.md`, `G3_checkpoint.json` | `phan-tich-thong-ke`, `thiet-ke-nghien-cuu`, `thong-ke-vien-phan-bien` + `giam-khao-cong` |
 | G3-T2 | Đặc tả bộ biến số + ma trận mục tiêu–biến + bảng bộ biến cho PI duyệt | `bien-so-nghien-cuu` | `_bo-bien-rieng.csv` + `_ma-tran-muc-tieu-bien.csv` + (`G3_BO_BIEN_SO_<mã>.md` hoặc đề cương nộp có bảng «Mã biến») | `quan-ly-du-lieu` + `thiet-ke-nghien-cuu` + `giam-khao-cong` |
 | G3-T3 | CRF kỹ thuật, từ điển dữ liệu dự kiến, luật kiểm tra | `quan-ly-du-lieu` | `_bo-bien-rieng.csv` | `bien-so-nghien-cuu` + `giam-khao-cong` |
 

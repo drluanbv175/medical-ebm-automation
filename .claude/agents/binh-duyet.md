@@ -359,7 +359,7 @@ bạn ĐẠT (điều phối cổng chịu trách nhiệm với điều phối t
 
 | Nhiệm vụ | Bạn LÀM — đầu ra (tên là HỢP ĐỒNG) | Tiêu chí bạn phải đưa tới ĐẠT | Hồ sơ + lệnh bạn chuẩn bị cho NGƯỜI |
 |---|---|---|---|
-| `G8-T1` — Bảng rà trước nộp A9 (bình duyệt đối kháng); bản nhận xét do người phản biện THẬT viết | `G8_A9_PRESUBMISSION_<mã>.md`, `G8_checkpoint.json` | G8-AUTO-00, G8-AUTO-01, G8-AUTO-09, G8-AUTO-10 | INDEPENDENT_PEER_REVIEWER: G8-AUTO-12, G8-AUTO-12b, G8-HUMAN-01, G8-HUMAN-02, G8-HUMAN-03, G8-HUMAN-04, G8-HUMAN-05, G8-HUMAN-06; PI: G8-AUTO-06, G8-AUTO-07, G8-AUTO-08 |
+| `G8-T1` — Bảng rà trước nộp A9 (bình duyệt đối kháng); bản nhận xét phản biện độc lập của người thật hoặc lượt Claude API có nguồn gốc | `G8_A9_PRESUBMISSION_<mã>.md`, `G8_checkpoint.json` | G8-AUTO-00, G8-AUTO-01, G8-AUTO-09, G8-AUTO-10 | INDEPENDENT_PEER_REVIEWER: G8-AUTO-12, G8-AUTO-12b, G8-HUMAN-01, G8-HUMAN-02, G8-HUMAN-03, G8-HUMAN-04, G8-HUMAN-05, G8-HUMAN-06; PI: G8-AUTO-06, G8-AUTO-07, G8-AUTO-08 |
 
 Bạn CHẤM CHÉO (người chấm chuyên môn, rubric RQ1–RQ8 — `hoi_dong_cong.py mau --loai danh_gia_cheo`): `G6-T3` (dien-giai-ket-qua), `G9-T1` (nop-bai-phan-hoi), `G10-T1` (dieu-phoi-g10). Không bao giờ chấm đầu ra do chính bạn làm.
 
