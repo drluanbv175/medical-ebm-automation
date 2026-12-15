@@ -1066,6 +1066,34 @@
     "vai": "he_thong",
     "ma": "khoa_he_thong"
    }
+  },
+  {
+   "ma": "TD-20261215-v1-32",
+   "phien_ban": 1,
+   "luc": "2026-12-15T13:47:57Z",
+   "ly_do": "Bổ sung cho TD-20261215-v1-31 (ba vai rà độc lập, 64→67 agent): test_tieu_chuan_hoan_thien_20261010.py ghim cứng 64/64 và 63 ⇒ CI #668 đỏ 3 ca; đổi thành 67/67 và 66 (đúng số đo của tieu_chuan_hoan_thien.py sau khi thêm agent), không nới điều kiện nào khác.",
+   "tep": [
+    "tests/test_tieu_chuan_hoan_thien_20261010.py"
+   ],
+   "can_cu": [
+    {
+     "loai": "commit",
+     "gia_tri": "0dde1259"
+    },
+    {
+     "loai": "pr",
+     "gia_tri": "drluanbv175/medical-ebm-automation#668"
+    },
+    {
+     "loai": "tieu_chi",
+     "gia_tri": "tests/test_tieu_chuan_hoan_thien_20261010.py"
+    }
+   ],
+   "capa": null,
+   "tac_nhan": {
+    "vai": "he_thong",
+    "ma": "khoa_he_thong"
+   }
   }
  ]
 }
