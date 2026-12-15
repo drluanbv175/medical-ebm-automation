@@ -307,3 +307,42 @@ def test_pre_commit_tim_hook_goc_qua_cay_chinh_tu_worktree_ngoai_cay(tmp_path):
     r = subprocess.run(["sh", str(hook)], cwd=wt, capture_output=True, text=True, encoding="utf-8", env=env)
     assert "khong tim thay hook dong bo workspace" not in r.stderr
     assert dau.is_file() and dau.read_text(encoding="utf-8").strip() == "hook-goc"
+
+
+def _repo_y_khoa_gia_co_hook(tmp_path, ma_hook_goc):
+    """Cây y khoa giả lồng trong workspace gốc giả; stub hai chốt bắt buộc (manifest, governance) mã 0."""
+    ws = tmp_path / "ws"
+    cay = ws / "medical-ebm-automation"
+    cay.mkdir(parents=True)
+    if ma_hook_goc is not None:
+        _ghi(ws / ".githooks" / "pre-commit", f"#!/bin/sh\necho 'LECH AGENT cay chinh (gia)'\nexit {ma_hook_goc}\n")
+        (ws / ".githooks" / "pre-commit").chmod(0o755)
+    _git(cay, "init", "-q")
+    _ghi(cay / "scripts" / "regenerate_agent_manifest.py", "import sys\nsys.exit(0)\n")
+    _ghi(cay / "tools" / "agent_gate_governance.py", "import sys\nsys.exit(0)\n")
+    _commit(cay, "nền")
+    hook = cay / ".githooks" / "pre-commit"
+    _ghi(hook, (ROOT / ".githooks" / "pre-commit").read_text(encoding="utf-8"))
+    env = KN.moi_truong_sach()
+    env.pop("EBM_WORKSPACE_ROOT", None)
+    return subprocess.run(["sh", str(hook)], cwd=cay, capture_output=True, text=True, encoding="utf-8", env=env)
+
+
+@can_git
+@can_sh
+def test_pre_commit_hook_goc_do_chi_tham_khao_khong_chan_commit_y_khoa(tmp_path):
+    """Điều kiện 3 (phiên chủ 16/12): hook gốc chấm CÂY CHÍNH repo gốc, không chấm commit này ⇒ đỏ chỉ in 🟡."""
+    r = _repo_y_khoa_gia_co_hook(tmp_path, 1)
+    assert r.returncode == 0, r.stderr
+    assert "LECH AGENT cay chinh (gia)" in r.stderr and "CHI THAM KHAO" in r.stderr
+    assert "CHAN COMMIT repo y khoa" not in r.stderr
+    r_xanh = _repo_y_khoa_gia_co_hook(tmp_path / "xanh", 0)
+    assert r_xanh.returncode == 0 and "CHI THAM KHAO" not in r_xanh.stderr
+
+
+@can_git
+@can_sh
+def test_pre_commit_van_chan_khi_khong_tim_thay_repo_goc(tmp_path):
+    """Không nới cổng: thiếu hẳn repo gốc (chốt bí mật/PII của repo này dùng công cụ ở đó) ⇒ vẫn CHẶN."""
+    r = _repo_y_khoa_gia_co_hook(tmp_path, None)
+    assert r.returncode == 1 and "khong tim thay hook dong bo workspace" in r.stderr

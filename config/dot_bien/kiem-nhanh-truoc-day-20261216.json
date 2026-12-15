@@ -120,6 +120,22 @@
    "cu": "  if [ -n \"$CAY_CHINH\" ] && [ -x \"$CAY_CHINH/../.githooks/pre-commit\" ]; then",
    "moi": "  if false; then",
    "test": "tests/test_kiem_nhanh_truoc_day_20261216.py"
+  },
+  {
+   "ma": "KN-HOOK-GOC-CHAN-LAI",
+   "chot": "[pre-commit y khoa] hook gốc (chấm CÂY CHÍNH repo gốc) đỏ lại chặn commit y khoa không liên quan (điều kiện 3 bật lại hooksPath)",
+   "tep": ".githooks/pre-commit",
+   "cu": "xu ly o repo goc.\" >&2\nfi",
+   "moi": "xu ly o repo goc.\" >&2\n  exit 1\nfi",
+   "test": "tests/test_kiem_nhanh_truoc_day_20261216.py"
+  },
+  {
+   "ma": "KN-THIEU-GOC-CHO-QUA",
+   "chot": "[pre-commit y khoa] không tìm thấy repo gốc vẫn cho commit (mất chốt bí mật/PII)",
+   "tep": ".githooks/pre-commit",
+   "cu": "  echo \"  Dat EBM_WORKSPACE_ROOT toi thu muc repo goc (chua .claude/agents va .githooks/pre-commit).\" >&2\n  exit 1",
+   "moi": "  echo \"  Dat EBM_WORKSPACE_ROOT toi thu muc repo goc (chua .claude/agents va .githooks/pre-commit).\" >&2\n  exit 0",
+   "test": "tests/test_kiem_nhanh_truoc_day_20261216.py"
   }
  ]
 }

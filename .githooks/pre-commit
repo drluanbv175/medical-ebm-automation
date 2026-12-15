@@ -47,7 +47,13 @@ if [ ! -x "$ROOT_HOOK" ]; then
   exit 1
 fi
 
-(
+# 16/12/2026 (phien chu «He thong nghien cuu y khoa», dieu kien 3 de bat lai core.hooksPath): hook goc chay voi cwd = CAY
+# CHINH repo goc ⇒ no cham TRANG THAI CAY CHINH (agent chua stage, suc khoe agent, plugin, ca cay chinh y khoa) chu KHONG
+# cham commit dang lam. Lech tam do PR cap dang mo (vd yk #669/#670 ↔ goc #787/#788) hay mot phien khac dang sua cay chinh
+# se chan MOI commit khong lien quan ⇒ ket qua hook goc CHI THAM KHAO (in canh bao 🟡), khong chan. Moi chot cham CHINH
+# commit nay (manifest --check, governance, exports, so khoa, Scopus, ruff, newline, bi mat/PII) o duoi van CHAN nhu cu;
+# repo goc tu chan o pre-commit/CI cua chinh no. Van CAN tim thay repo goc (chot bi mat/PII cua repo nay dung cong cu o do).
+KQ_GOC=$( (
   # 12/09/2026: trong git worktree LIEN KET, git dat GIT_DIR/GIT_INDEX_FILE (va
   # cac bien GIT_* khac) tro vao thu muc quan tri cua CHINH worktree nay
   # (".../medical-ebm-automation/.git/worktrees/<ten>"). Cac bien do la bien moi
@@ -61,10 +67,11 @@ fi
   unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_COMMON_DIR GIT_PREFIX GIT_OBJECT_DIRECTORY
   cd "$WORKSPACE_ROOT" || exit 1
   "$ROOT_HOOK"
-)
-if [ "$?" -ne 0 ]; then
-  echo "CHAN COMMIT repo y khoa: chot workspace (repo goc) chua dat." >&2
-  exit 1
+) 2>&1 )
+MA_GOC=$?
+if [ "$MA_GOC" -ne 0 ]; then
+  printf '%s\n' "$KQ_GOC" | tail -n 8 >&2
+  echo "🟡 pre-commit: chot workspace repo goc (cay chinh $WORKSPACE_ROOT) chua dat (ma $MA_GOC) — CHI THAM KHAO, khong cham commit nay; xu ly o repo goc." >&2
 fi
 
 if ! command -v python3 >/dev/null 2>&1; then
