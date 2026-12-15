@@ -1,0 +1,36 @@
+{
+ "schema": "dot_chuan_cong/v1",
+ "mo_ta": "Sổ ĐỢT CHUẨN của cổng G0–G10 (16/12/2026). Mỗi lần chuẩn của cổng đổi (tiêu chí mới, phép đo mới, bản chuẩn mới) là MỘT đợt có mã, ngày hiệu lực, cổng áp dụng và phép đo máy (nếu có). `tools/dot_chuan.py tac-dong --dot <mã>` liệt kê MỌI khoá hiện hành của đề tài thật thuộc các cổng đó, đo NỘI DUNG ĐÃ KHOÁ (bản lưu bất biến) theo chuẩn mới và đề xuất xử lý từng khoá: đạt ⇒ giữ khoá, không mở; chưa đo được ⇒ việc hệ (hoàn tất phép đo), chưa có căn cứ mở; không đạt ⇒ CAPA có chủ đích do bác sĩ quyết (mở phiên bản mới với `so_khoa.py mo --nhom-mo chuan_doi`). Công cụ CHỈ ĐỌC — không mở, không khoá, không đổi chuẩn khoá. Gốc: `so_khoa.py tan-suat` 16/12/2026 — 6/25 lần mở cổng (24 %) là «chuẩn đổi» (CAPA-20261209-01) xảy ra không có bước đánh giá tác động trước. Áp hiệu lực TIẾN CỨU tổng quát (khoá trước ngày hiệu lực không tự đỏ) là quyết định thẩm quyền bác sĩ — gói TQ-11 ở repo gốc audit/GOI-QUYET-DINH-DOT-CHUAN-HIEU-LUC-TIEN-CUU_20261216.md; sổ này chưa làm đổi kết luận chuẩn khoá nào. Cần bác sĩ kiểm chứng.",
+ "trang_thai": {
+  "du_thao": "đợt đã dựng nhưng chưa có hiệu lực (chờ bác sĩ duyệt/gộp PR)",
+  "hieu_luc": "đợt đang có hiệu lực",
+  "da_xu_ly": "đợt đã có hiệu lực và tác động lên khoá cũ đã xử lý xong (ghi ở xu_ly)"
+ },
+ "dot": [
+  {
+   "ma": "DC-20261208-G0-2026.2",
+   "ten": "Chuẩn G0 bản 2026.2 — G0-AUTO-09 (khoảng trống T4 theo lược đồ g0/khoang_trong/v2) và các tiêu chí đi kèm",
+   "cong": ["G0"],
+   "hieu_luc": "2026-12-08",
+   "trang_thai": "da_xu_ly",
+   "duyet": "bác sĩ duyệt 08/12/2026 «(b) Duyệt (i)+(ii)+(iii)» (trích trong CAPA-20261209-01 của hai đề tài)",
+   "phep_do": null,
+   "xu_ly": [
+    {"study": "hai-long-benh-nhan-C1a-BVQY175", "capa": "CAPA-20261209-01", "ket_qua": "mở G0 v2 (khoá 2026-12-08T12:54:12Z) — kéo theo G1/G3"},
+    {"study": "btm-dtd2-ngoai-tru-BVQY175", "capa": "CAPA-20261209-01", "ket_qua": "mở G0 v1 (khoá 2026-12-02T12:35:31Z) — kéo theo G1/G3"}
+   ],
+   "ghi_chu": "Đợt hồi cứu: chuẩn 2026.2 có hiệu lực tiến cứu RIÊNG cho G0 (g0_quality_gate._mien_chuan_moi), nhưng tác động lên hai khoá cũ được xử lý bằng mở lại, không có bước đo tác động trước — 6 lần mở cổng nhóm «chuan_doi»."
+  },
+  {
+   "ma": "DC-20261216-G0-NOI-DUNG",
+   "ten": "Chốt NỘI DUNG G0 — bảng sàng lọc G0 đối chiếu bản ghi nguồn có câu neo nguyên văn (mức liên quan suy tất định theo thang 18/11 + 21/11, cách đo, «n = …», cặp «k nghiên cứu … N người»)",
+   "cong": ["G0"],
+   "hieu_luc": null,
+   "trang_thai": "du_thao",
+   "duyet": "chờ bác sĩ gộp PR khoá cổng ổn định (16/12/2026)",
+   "phep_do": {"mo_dun": "doi_chieu_nguon_g0", "ham": "do_tac_dong"},
+   "xu_ly": [],
+   "ghi_chu": "Gốc: 15/25 lần mở cổng là lỗi nội dung G0 lọt khoá (CAPA-20261214-01/-02). Phép đo đọc bản lưu bất biến của phiên bản G0 hiện hành; bản ghi nguồn nằm ngoài nội dung khoá G0 nên lập/sửa bản ghi không phá khoá."
+  }
+ ]
+}

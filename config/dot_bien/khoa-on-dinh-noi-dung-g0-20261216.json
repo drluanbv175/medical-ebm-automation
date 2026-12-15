@@ -1,5 +1,5 @@
 {
- "ghi_chu": "16/12/2026 — khoá cổng ổn định: chốt NỘI DUNG G0 đối chiếu bản ghi nguồn có câu neo (doi_chieu_nguon_g0, nối vào chuan_khoa trục trích dẫn của G0), phép đo tần suất & nguyên nhân gốc mở khoá (so_khoa.py tan-suat), mốc tăng cường LH-01 thứ hai.",
+ "ghi_chu": "16/12/2026 — khoá cổng ổn định: chốt NỘI DUNG G0 đối chiếu bản ghi nguồn có câu neo (doi_chieu_nguon_g0, nối vào chuan_khoa trục trích dẫn của G0), phép đo tần suất & nguyên nhân gốc mở khoá (so_khoa.py tan-suat), mốc tăng cường LH-01 thứ hai. Sổ đợt chuẩn + đánh giá tác động lên khoá hiện có (tools/dot_chuan.py).",
  "dot_bien": [
   {
    "ma": "DCN-N1-NHAN",
@@ -184,6 +184,78 @@
    "cu": "\"2026-12-14T14:26:53Z\", \"2026-12-15T22:11:09Z\"",
    "moi": "\"2026-12-14T14:26:53Z\"",
    "test": "tests/test_so_khoa_tang_cuong_lh01_20261216.py"
+  },
+  {
+   "ma": "DC-KET-KHONG-DAT",
+   "chot": "[đợt chuẩn 16/12] khoá không đạt chuẩn mới không đẩy kết luận đỏ ⇒ không ai thấy cần CAPA có chủ đích",
+   "tep": "tools/dot_chuan.py",
+   "cu": "    ket = KHONG_DAT if KHONG_DAT in kets else CHUA_DO if (CHUA_DO in kets or loi and not khoa) else DAT",
+   "moi": "    ket = CHUA_DO if (CHUA_DO in kets or loi and not khoa) else DAT",
+   "test": "tests/test_dot_chuan_20261216.py"
+  },
+  {
+   "ma": "DC-PHEP-DO-HONG",
+   "chot": "[đợt chuẩn 16/12] phép đo hỏng thành «đạt» ⇒ khoá cũ được giữ không căn cứ",
+   "tep": "tools/dot_chuan.py",
+   "cu": "                r = {\"ket\": CHUA_DO, \"chi_tiet\": [f\"phép đo hỏng: {type(exc).__name__}: {str(exc)[:160]}\"]}",
+   "moi": "                r = {\"ket\": DAT, \"chi_tiet\": [f\"phép đo hỏng: {type(exc).__name__}: {str(exc)[:160]}\"]}",
+   "test": "tests/test_dot_chuan_20261216.py"
+  },
+  {
+   "ma": "DC-KET-LA",
+   "chot": "[đợt chuẩn 16/12] kết luận lạ của phép đo được nhận nguyên ⇒ «đạt» giả",
+   "tep": "tools/dot_chuan.py",
+   "cu": "        ket = r.get(\"ket\") if r.get(\"ket\") in MA_THOAT else CHUA_DO",
+   "moi": "        ket = r.get(\"ket\") or DAT",
+   "test": "tests/test_dot_chuan_20261216.py"
+  },
+  {
+   "ma": "DC-MO-BOI-CAPA",
+   "chot": "[đợt chuẩn 16/12] cổng đang mở bởi CAPA bị tính là khoá hiện hành",
+   "tep": "tools/dot_chuan.py",
+   "cu": "            if not isinstance(e, dict) or not e.get(\"khoa_luc\") or e.get(\"mo_boi_capa\"):",
+   "moi": "            if not isinstance(e, dict) or not e.get(\"khoa_luc\"):",
+   "test": "tests/test_dot_chuan_20261216.py"
+  },
+  {
+   "ma": "DC-SO-TRUNG-MA",
+   "chot": "[đợt chuẩn 16/12] sổ đợt trùng mã không bị chặn",
+   "tep": "tools/dot_chuan.py",
+   "cu": "        if ma in thay:",
+   "moi": "        if False:",
+   "test": "tests/test_dot_chuan_20261216.py"
+  },
+  {
+   "ma": "DC-XU-LY",
+   "chot": "[đợt chuẩn 16/12] đợt «đã xử lý» không ghi xử lý từng khoá cũ vẫn hợp lệ",
+   "tep": "tools/dot_chuan.py",
+   "cu": "        if tt == \"da_xu_ly\" and not d.get(\"xu_ly\"):",
+   "moi": "        if False:",
+   "test": "tests/test_dot_chuan_20261216.py"
+  },
+  {
+   "ma": "DC-TRUOC-HIEU-LUC",
+   "chot": "[đợt chuẩn 16/12] khoá cùng ngày hiệu lực bị tính là «trước hiệu lực»",
+   "tep": "tools/dot_chuan.py",
+   "cu": "        truoc = None if not hl else str(k[\"khoa_luc\"])[:10] < str(hl)[:10]",
+   "moi": "        truoc = None if not hl else str(k[\"khoa_luc\"])[:10] <= str(hl)[:10]",
+   "test": "tests/test_dot_chuan_20261216.py"
+  },
+  {
+   "ma": "DCN-TAC-DONG-CHI-G0",
+   "chot": "[đợt chuẩn 16/12] phép đo nội dung G0 chạy cho cổng khác ⇒ tác động sai cổng",
+   "tep": "tools/doi_chieu_nguon_g0.py",
+   "cu": "    if gate != \"G0\":\n        return {\"ket\": CHUA_DO_KET, \"chi_tiet\": [f\"đợt nội dung G0 không có phép đo cho {gate}\"]}",
+   "moi": "    if False:\n        return {\"ket\": CHUA_DO_KET, \"chi_tiet\": [f\"đợt nội dung G0 không có phép đo cho {gate}\"]}",
+   "test": "tests/test_dot_chuan_20261216.py"
+  },
+  {
+   "ma": "DCN-TAC-DONG-BAN-LUU",
+   "chot": "[đợt chuẩn 16/12] đo tác động trên bản sống thay vì NỘI DUNG ĐÃ KHOÁ",
+   "tep": "tools/doi_chieu_nguon_g0.py",
+   "cu": "    kq = doi_chieu(study, Path(out_dir), ban_luu=ban_luu)",
+   "moi": "    kq = doi_chieu(study, Path(out_dir))",
+   "test": "tests/test_dot_chuan_20261216.py"
   }
  ]
 }

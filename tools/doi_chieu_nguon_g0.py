@@ -505,6 +505,18 @@ def muc_chan(study: str, gate: str, out_dir: Path, toi_da: int = 8) -> Tuple[Lis
     return _gon(chan, "lệch"), _gon(chua, "chưa đo")
 
 
+def do_tac_dong(study: str, gate: str, out_dir: Path, ban_luu: str) -> Dict[str, Any]:
+    """Phép đo của đợt chuẩn «nội dung G0» cho `dot_chuan.py tac-dong`: đối chiếu NỘI DUNG ĐÃ KHOÁ (bản lưu bất biến
+    `ban_luu`) với sổ bản ghi nguồn. Trả {ket: DAT · KHONG_DAT · CHUA_DO, chi_tiet}. Chỉ đọc."""
+    if gate != "G0":
+        return {"ket": CHUA_DO_KET, "chi_tiet": [f"đợt nội dung G0 không có phép đo cho {gate}"]}
+    kq = doi_chieu(study, Path(out_dir), ban_luu=ban_luu)
+    chi = [f"{kq.get('so_hang', 0)} nguồn · {kq.get('so_ban_ghi', 0)} có bản ghi · {kq.get('so_lech', 0)} lệch · "
+           f"{kq.get('so_chua_do', 0)} chưa đo"] + list(kq["loi"])
+    chi += [x for h in kq["hang"] for x in h["lech"]][:8]
+    return {"ket": kq["ket"], "chi_tiet": chi}
+
+
 # ── khung bản ghi và tóm tắt PubMed ───────────────────────────────────────────────────────────────────────────────
 def khung(study: str, out_dir: Path) -> Dict[str, Any]:
     kq = doi_chieu(study, out_dir)
