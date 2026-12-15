@@ -138,6 +138,26 @@ Kết: **"Cần bác sĩ kiểm chứng."**
 python tools/gen_research_docx.py --study "<TEN>" --artifact study-log
 ```
 
+## Giải trình sổ cái phê duyệt (16/12/2026)
+
+Sổ cái phê duyệt niêm phong chỉ NỐI THÊM, không bao giờ gọn lại. Khi khôi phục «đề tài đang ở đâu», đọc thêm
+`exports/<mã>/GIAI_TRINH_SO_CAI_<mã>.md` (bảng từng bản ghi, hiệu lực, lý do, commit đã ký):
+- Bộ sinh `tools/giai_trinh_so_cai.py` (`do` · `ghi` · `kiem --study <mã>`) đo TỪNG bản ghi sổ cái bằng chính bộ đọc
+  chuẩn `gate_contract`: hiệu lực (có hiệu lực · đang thu hồi · hết hiệu lực · không được tính), lý do (bị thay thế · nội
+  dung đã đổi · ký ngoài thứ tự khâu · thu hồi · chữ ký/vai sai…), commit git chứa đúng nội dung đã ký, và «sống lại nếu
+  khôi phục» (đặt lại đúng byte đã ký thì bộ đọc chuẩn có coi là đã duyệt không). Bản ghi hết hiệu lực hoặc ký ngoài thứ
+  tự ⇒ PHẢI giải trình trong gói gửi đi; đề tài chưa có sổ cái/giả lập ⇒ «không áp dụng».
+- Mục giải trình tự chèn — KHÔNG soạn tay: `run_g10_assemble.py` chèn vào `GOI_QUYET_DINH_<mã>.md` và
+  `DE_CUONG_THONG_NHAT_<mã>.md`; `ho_so_hdd_bvqy175.py dung` dựng `ho_so_hdd/PHU_LUC_GIAI_TRINH_PHE_DUYET_<mã>.docx`
+  (văn phong người đọc, không mã cổng/đường dẫn) kèm dòng «Kèm theo» ở danh mục hồ sơ. Gói ghi tiền tố «N bản ghi · dấu
+  chuỗi bản ghi cuối»: ký thêm SAU khi lập gói không làm gói cũ sai (không vòng ký lại); sổ cái khác/đổi ⇒ đỏ.
+- Chốt fail-closed: `giai_trinh_so_cai.py kiem` (mã 1 đỏ · 2 không đo được), `ho_so_hdd_bvqy175.py kiem` (dòng «GIẢI
+  TRÌNH SỔ CÁI: …») và mục «giải trình sổ cái» của `kiem_chi_tiet_he_nghien_cuu.py` (gói G10 chưa tới lượt ⇒ ⏸ trắng,
+  không báo đỏ giả). Bản ghi đã ghi là hết hiệu lực nay CÓ HIỆU LỰC trở lại (tài liệu quay về đúng bản đã ký — «chữ ký
+  ngủ») ⇒ ĐỎ, báo người ký ngay.
+- KHÔNG sửa/xoá `approval_ledger.json` hay dấu niêm phong để «gọn sổ». Thu hồi một phê duyệt cũ là MỘT CHỮ KÝ
+  (`approve_gate.py --decision REJECTED` của đúng vai trên tài liệu hiện hành) ⇒ chỉ soạn gói ký, người có vai tự ký.
+
 ## Ranh giới
 KHÔNG ra quyết định khoa học (chỉ ghi điều đã quyết); KHÔNG sửa nội dung artifact (chỉ lưu trữ + chỉ mục); KHÔNG tự duyệt thẻ EBM_MASTER (luôn hàng "chờ duyệt"). Là trí nhớ trung thực của đề tài, không phải người ra quyết định.
 

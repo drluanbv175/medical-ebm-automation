@@ -197,6 +197,28 @@ Phân công máy đọc ở `config/phan_cong_cong_cu.json` (repo y khoa), đo C
 
 **Phân xử kiểm máy «máy đúng — chưa sửa» chặn khoá (14/12/2026, CAPA-20261214-02).** Sổ `exports/<mã>/kiem_may_api/PHAN_XU_KIEM_MAY_<mã>.json` còn mục kết luận `may_dung` + hành động `chua_sua` thuộc khâu G10 (`duyet_kiem_may_api.CONG_CUA_LOAI`: báo cáo G0-T3/T4 → G0; A12 và phản biện máy → G10) ⇒ `chuan_khoa.py kiem` của khâu đó 🔴 CHUA_DAT và `so_khoa.py chup` từ chối khoá. Sửa nội dung TẠI NGUỒN khâu (khâu đã khoá ⇒ CAPA + `so_khoa.py mo`), rồi ghi lại phân xử đúng số phiếu với `hanh_dong: "da_sua"` và căn cứ (commit/PR) bằng `python3 tools/duyet_kiem_may_api.py phan-xu --study <mã> --tu <tệp> --ap-dung`; không đổi «chua_sua» thành «khong_can_sua» để qua chốt. Sổ hỏng ⇒ ⚪ (không bao giờ xanh). Mục `may_sai` + `chua_sua` (máy bỏ sót lỗi) chỉ được nêu ở ghi chú — vẫn phải sửa nội dung. Khoá lại một khâu sau CAPA có thêm/sửa công cụ kiểm: chạy công cụ đó trên NỘI DUNG THẬT của đề tài và phân xử xong TRƯỚC khi `so_khoa.py chup` (chi Claude API theo lời duyệt của bác sĩ) — test đơn vị xanh không thay cho lượt chạy thật (CAPA-20261214-01 khoá lại G0 trước lượt kiểm toàn văn 20:22, 5 nhãn sai lọt qua).
 
+## Giải trình sổ cái phê duyệt trong gói G10 (16/12/2026)
+
+Gói phát hành phải nói thật lịch sử phê duyệt: mọi bản ghi sổ cái hết hiệu lực hoặc ký ngoài thứ tự khâu (C1a: 11 bản
+ghi G4/G10 ký trước G2) được giải trình ngay trong gói, không để kiểm toán tự phát hiện.
+- Bộ sinh `tools/giai_trinh_so_cai.py` (`do` · `ghi` · `kiem --study <mã>`) đo TỪNG bản ghi sổ cái bằng chính bộ đọc
+  chuẩn `gate_contract`: hiệu lực (có hiệu lực · đang thu hồi · hết hiệu lực · không được tính), lý do (bị thay thế · nội
+  dung đã đổi · ký ngoài thứ tự khâu · thu hồi · chữ ký/vai sai…), commit git chứa đúng nội dung đã ký, và «sống lại nếu
+  khôi phục» (đặt lại đúng byte đã ký thì bộ đọc chuẩn có coi là đã duyệt không). Bản ghi hết hiệu lực hoặc ký ngoài thứ
+  tự ⇒ PHẢI giải trình trong gói gửi đi; đề tài chưa có sổ cái/giả lập ⇒ «không áp dụng».
+- Mục giải trình tự chèn — KHÔNG soạn tay: `run_g10_assemble.py` chèn vào `GOI_QUYET_DINH_<mã>.md` và
+  `DE_CUONG_THONG_NHAT_<mã>.md`; `ho_so_hdd_bvqy175.py dung` dựng `ho_so_hdd/PHU_LUC_GIAI_TRINH_PHE_DUYET_<mã>.docx`
+  (văn phong người đọc, không mã cổng/đường dẫn) kèm dòng «Kèm theo» ở danh mục hồ sơ. Gói ghi tiền tố «N bản ghi · dấu
+  chuỗi bản ghi cuối»: ký thêm SAU khi lập gói không làm gói cũ sai (không vòng ký lại); sổ cái khác/đổi ⇒ đỏ.
+- Chốt fail-closed: `giai_trinh_so_cai.py kiem` (mã 1 đỏ · 2 không đo được), `ho_so_hdd_bvqy175.py kiem` (dòng «GIẢI
+  TRÌNH SỔ CÁI: …») và mục «giải trình sổ cái» của `kiem_chi_tiet_he_nghien_cuu.py` (gói G10 chưa tới lượt ⇒ ⏸ trắng,
+  không báo đỏ giả). Bản ghi đã ghi là hết hiệu lực nay CÓ HIỆU LỰC trở lại (tài liệu quay về đúng bản đã ký — «chữ ký
+  ngủ») ⇒ ĐỎ, báo người ký ngay.
+- KHÔNG sửa/xoá `approval_ledger.json` hay dấu niêm phong để «gọn sổ». Thu hồi một phê duyệt cũ là MỘT CHỮ KÝ
+  (`approve_gate.py --decision REJECTED` của đúng vai trên tài liệu hiện hành) ⇒ chỉ soạn gói ký, người có vai tự ký.
+- Trước khi trình PI ký G10: `giai_trinh_so_cai.py kiem --study <mã>` mã 0. Gói lắp trước 16/12/2026 không có mục ⇒
+  lắp lại (`run_g10_assemble.py --study <mã>`), không chèn tay.
+
 ## BƯỚC TỰ KIỂM — trước khi bàn giao điều phối tổng
 1. Mọi nhiệm vụ áp dụng ở mục 3 đã có đầu ra THẬT (hoặc lý do không áp dụng) và biên bản đánh giá chéo hợp lệ (≥1 người
    chấm chuyên môn theo bảng + `giam-khao-cong`; tác giả không tự chấm).

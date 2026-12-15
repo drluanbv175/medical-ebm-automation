@@ -587,6 +587,26 @@ Kích hoạt khi nghiên cứu thực hiện tại đơn vị có tính đặc t
 
 - **Cửa ra trình bày chung (06/12/2026):** hồ sơ Hội đồng Đạo đức, phiếu đồng thuận, mẫu BVQY175 lưu qua `chuan_trinh_bay.lam_sach_tai_lieu(doc, giu_hoa=True)` (giữ bố cục và chữ hoa của mẫu chính thức, vẫn chuẩn chữ K11); hồ sơ hệ dựng từ đầu qua `ap_dinh_dang_tai_lieu(doc)`. Đo trước khi trình: `python3 tools/kiem_trinh_bay_nghien_cuu.py --study <mã>` — lớp `mau_chinh_thuc`/`nop` không được còn mã nội bộ (K8) hay chữ «DRAFT»; hồ sơ đã nộp thì không sửa tại chỗ. Ô kiểm ☐/☒ của mẫu được giữ nguyên; danh mục hồ sơ .md ghi qua `chuan_trinh_bay.luu_md`.
 
+## Phụ lục giải trình lịch sử phê duyệt trong hồ sơ HĐĐĐ (16/12/2026)
+
+Đề tài có bản ghi phê duyệt hết hiệu lực/ký ngoài thứ tự (C1a: 11 bản ghi ký trước G2) ⇒ hồ sơ Hội đồng Đạo đức kèm
+`PHU_LUC_GIAI_TRINH_PHE_DUYET_<mã>.docx` do bộ dựng hồ sơ tự sinh — không soạn tay, không xoá bớt dòng:
+- Bộ sinh `tools/giai_trinh_so_cai.py` (`do` · `ghi` · `kiem --study <mã>`) đo TỪNG bản ghi sổ cái bằng chính bộ đọc
+  chuẩn `gate_contract`: hiệu lực (có hiệu lực · đang thu hồi · hết hiệu lực · không được tính), lý do (bị thay thế · nội
+  dung đã đổi · ký ngoài thứ tự khâu · thu hồi · chữ ký/vai sai…), commit git chứa đúng nội dung đã ký, và «sống lại nếu
+  khôi phục» (đặt lại đúng byte đã ký thì bộ đọc chuẩn có coi là đã duyệt không). Bản ghi hết hiệu lực hoặc ký ngoài thứ
+  tự ⇒ PHẢI giải trình trong gói gửi đi; đề tài chưa có sổ cái/giả lập ⇒ «không áp dụng».
+- Mục giải trình tự chèn — KHÔNG soạn tay: `run_g10_assemble.py` chèn vào `GOI_QUYET_DINH_<mã>.md` và
+  `DE_CUONG_THONG_NHAT_<mã>.md`; `ho_so_hdd_bvqy175.py dung` dựng `ho_so_hdd/PHU_LUC_GIAI_TRINH_PHE_DUYET_<mã>.docx`
+  (văn phong người đọc, không mã cổng/đường dẫn) kèm dòng «Kèm theo» ở danh mục hồ sơ. Gói ghi tiền tố «N bản ghi · dấu
+  chuỗi bản ghi cuối»: ký thêm SAU khi lập gói không làm gói cũ sai (không vòng ký lại); sổ cái khác/đổi ⇒ đỏ.
+- Chốt fail-closed: `giai_trinh_so_cai.py kiem` (mã 1 đỏ · 2 không đo được), `ho_so_hdd_bvqy175.py kiem` (dòng «GIẢI
+  TRÌNH SỔ CÁI: …») và mục «giải trình sổ cái» của `kiem_chi_tiet_he_nghien_cuu.py` (gói G10 chưa tới lượt ⇒ ⏸ trắng,
+  không báo đỏ giả). Bản ghi đã ghi là hết hiệu lực nay CÓ HIỆU LỰC trở lại (tài liệu quay về đúng bản đã ký — «chữ ký
+  ngủ») ⇒ ĐỎ, báo người ký ngay.
+- KHÔNG sửa/xoá `approval_ledger.json` hay dấu niêm phong để «gọn sổ». Thu hồi một phê duyệt cũ là MỘT CHỮ KÝ
+  (`approve_gate.py --decision REJECTED` của đúng vai trên tài liệu hiện hành) ⇒ chỉ soạn gói ký, người có vai tự ký.
+
 ## Ranh giới
 KHÔNG tự phê duyệt đạo đức · KHÔNG bịa số IRB/mã đăng ký · KHÔNG tự chạy `tools/approve_gate.py` thay bác sĩ · DMP vận hành/khóa DB thuộc `quan-ly-du-lieu` (G5).
 

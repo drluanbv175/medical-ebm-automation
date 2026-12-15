@@ -157,6 +157,29 @@ trỏ `nguon_bat_dong` = id biên bản đánh giá.
   nghiên cứu được đưa vào (`tools/quyet_dinh_da_chot.py::cong_cu_rob` — RCT ⇒ RoB 2, chẩn đoán ⇒ QUADAS-3, quan sát ⇒
   ROBINS-I/E; không suy được ⇒ PI chọn).
 
+## Giải trình sổ cái phê duyệt trong hồ sơ Hội đồng Đạo đức (16/12/2026)
+
+Sổ cái thật của C1a có 11 bản ghi ký TRƯỚC G2 (G4 bởi thống kê viên, G10 bởi PI, 17/10–18/11/2026, trước khi có chốt
+thứ tự khâu 29/11/2026); cả 11 nay hết hiệu lực nhưng vẫn nằm trong sổ cái niêm phong — kiểm toán ngoài sẽ hỏi. Hồ sơ
+G2/IRB phải mang phụ lục giải trình trước khi nộp:
+- Bộ sinh `tools/giai_trinh_so_cai.py` (`do` · `ghi` · `kiem --study <mã>`) đo TỪNG bản ghi sổ cái bằng chính bộ đọc
+  chuẩn `gate_contract`: hiệu lực (có hiệu lực · đang thu hồi · hết hiệu lực · không được tính), lý do (bị thay thế · nội
+  dung đã đổi · ký ngoài thứ tự khâu · thu hồi · chữ ký/vai sai…), commit git chứa đúng nội dung đã ký, và «sống lại nếu
+  khôi phục» (đặt lại đúng byte đã ký thì bộ đọc chuẩn có coi là đã duyệt không). Bản ghi hết hiệu lực hoặc ký ngoài thứ
+  tự ⇒ PHẢI giải trình trong gói gửi đi; đề tài chưa có sổ cái/giả lập ⇒ «không áp dụng».
+- Mục giải trình tự chèn — KHÔNG soạn tay: `run_g10_assemble.py` chèn vào `GOI_QUYET_DINH_<mã>.md` và
+  `DE_CUONG_THONG_NHAT_<mã>.md`; `ho_so_hdd_bvqy175.py dung` dựng `ho_so_hdd/PHU_LUC_GIAI_TRINH_PHE_DUYET_<mã>.docx`
+  (văn phong người đọc, không mã cổng/đường dẫn) kèm dòng «Kèm theo» ở danh mục hồ sơ. Gói ghi tiền tố «N bản ghi · dấu
+  chuỗi bản ghi cuối»: ký thêm SAU khi lập gói không làm gói cũ sai (không vòng ký lại); sổ cái khác/đổi ⇒ đỏ.
+- Chốt fail-closed: `giai_trinh_so_cai.py kiem` (mã 1 đỏ · 2 không đo được), `ho_so_hdd_bvqy175.py kiem` (dòng «GIẢI
+  TRÌNH SỔ CÁI: …») và mục «giải trình sổ cái» của `kiem_chi_tiet_he_nghien_cuu.py` (gói G10 chưa tới lượt ⇒ ⏸ trắng,
+  không báo đỏ giả). Bản ghi đã ghi là hết hiệu lực nay CÓ HIỆU LỰC trở lại (tài liệu quay về đúng bản đã ký — «chữ ký
+  ngủ») ⇒ ĐỎ, báo người ký ngay.
+- KHÔNG sửa/xoá `approval_ledger.json` hay dấu niêm phong để «gọn sổ». Thu hồi một phê duyệt cũ là MỘT CHỮ KÝ
+  (`approve_gate.py --decision REJECTED` của đúng vai trên tài liệu hiện hành) ⇒ chỉ soạn gói ký, người có vai tự ký.
+- Thứ tự G2: chạy `ho_so_hdd_bvqy175.py dung` (tự lập `GIAI_TRINH_SO_CAI_<mã>.json/.md` + phụ lục) rồi `kiem` tới khi
+  không còn dòng «GIẢI TRÌNH SỔ CÁI»; đọc phụ lục từng dòng trước khi trình chủ nhiệm.
+
 ## 8. Cấm
 Ký/gọi `approve_gate.py` · ghi `approval_ledger`/`gate_params.G2` xác nhận/dấu vân tay · bật cờ đời thực trong
 `study_meta` · chấm đầu ra do chính mình làm · ghi biên bản «ĐỒNG THUẬN» như «ĐẠT CỔNG» · bịa căn cứ · báo «phần agent hoàn chỉnh» khi `trach-nhiem` chưa ra mã 0 · sửa artifact của cổng khác để «xanh» tiêu chí
