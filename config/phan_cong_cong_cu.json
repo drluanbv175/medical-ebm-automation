@@ -1779,7 +1779,7 @@
    "viec": "kiểm tổng quan G0 (G0-T3/T4) bằng Claude API",
    "nguoi_dung_phu": [],
    "nguoi_kiem": [],
-   "chot_kiem": ["tools/duyet_kiem_may_api.py", "tests/test_kiem_tong_quan_g0_api_20261118.py", "tests/test_kiem_tong_quan_g0_cat_doan_dau_dan_20261215.py", "tests/test_kiem_tong_quan_g0_toan_van_dieu_khoan_20261215.py"],
+   "chot_kiem": ["tools/duyet_kiem_may_api.py", "tests/test_kiem_tong_quan_g0_api_20261118.py", "tests/test_kiem_tong_quan_g0_cat_doan_dau_dan_20261215.py", "tests/test_kiem_tong_quan_g0_toan_van_dieu_khoan_20261215.py", "tests/test_dieu_khoan_toan_van_api_20261215.py"],
    "nguyen_tac": {
     "tong:kiem_chung": "người đọc máy độc lập rà tổng hợp bằng chứng"
    }
@@ -1792,7 +1792,7 @@
    "viec": "xét lại cặp «cần xem» của A12 trên toàn văn",
    "nguoi_dung_phu": [],
    "nguoi_kiem": [],
-   "chot_kiem": ["tools/kiem_noi_dung_trich_dan.py", "tests/test_kiem_trich_dan_toan_van_20261121.py"],
+   "chot_kiem": ["tools/kiem_noi_dung_trich_dan.py", "tests/test_kiem_trich_dan_toan_van_20261121.py", "tests/test_dieu_khoan_toan_van_api_20261215.py"],
    "nguyen_tac": {
     "tong:bang_chung": "quyết định dựa trên toàn văn, không chỉ abstract"
    }

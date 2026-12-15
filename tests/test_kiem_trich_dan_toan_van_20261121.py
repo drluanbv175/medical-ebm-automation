@@ -40,6 +40,17 @@ POLIT = (DAI + "We recommend an I-CVI of .78 or higher and an S-CVI/Ave of .90 o
          "validity. " + "Other unrelated discussion of scaling. " * 40)
 
 
+DOI_POLIT, DOI_ADAMS = "10.1002/nur.20199", "10.1016/j.jclinepi.2003.12.013"
+
+
+@pytest.fixture(autouse=True)
+def _giay_phep_mo_gia(monkeypatch):
+    """Fixture: bài giả của tệp này là bài có giấy phép CC (15/12/2026 — từ nay chỉ toàn văn có giấy phép mở/tạp chí
+    trong nước mới được gửi Claude API; điều khoản đó có test riêng ở test_dieu_khoan_toan_van_api_20261215.py).
+    Không gọi Crossref thật — test ngoại tuyến."""
+    monkeypatch.setattr(K, "giay_phep_mo", lambda doi: "https://creativecommons.org/licenses/by/4.0/" if doi else None)
+
+
 def _resp(text):
     return SimpleNamespace(content=[SimpleNamespace(text=text)], stop_reason="end_turn", model="claude-sonnet-5-5",
                            usage=SimpleNamespace(input_tokens=1000, output_tokens=100), stop_details=None)
@@ -155,15 +166,15 @@ def test_pdf_khong_co_lop_chu_va_ban_ghi_khong_tep(tmp_path, monkeypatch):
     ex = goc / "exports" / S
     es = EndNoteGia(tmp_path, pmid_co_pdf=["17654487"], pmid_khong_pdf=["15485730"])
     monkeypatch.setattr(K, "van_pdf", lambda b: "ảnh")  # ít chữ ⇒ quét ảnh
-    chu, ly = K.tim_toan_van(1, SimpleNamespace(pmid="17654487", doi="", van=""), ex, es.tv, es)
+    chu, ly = K.tim_toan_van(1, SimpleNamespace(pmid="17654487", doi=DOI_POLIT, van=""), ex, es.tv, es)
     assert chu == "" and "không có lớp chữ" in ly
-    chu, ly = K.tim_toan_van(2, SimpleNamespace(pmid="15485730", doi="", van=""), ex, es.tv, es)
+    chu, ly = K.tim_toan_van(2, SimpleNamespace(pmid="15485730", doi=DOI_ADAMS, van=""), ex, es.tv, es)
     assert chu == "" and "không có PDF đính kèm" in ly
     es2 = EndNoteGia(tmp_path / "r", pmid_thung_rac=["15485730"])
     monkeypatch.setattr(K, "van_pdf", lambda b: POLIT)
-    chu, ly = K.tim_toan_van(2, SimpleNamespace(pmid="15485730", doi="", van=""), ex, es2.tv, es2)
+    chu, ly = K.tim_toan_van(2, SimpleNamespace(pmid="15485730", doi=DOI_ADAMS, van=""), ex, es2.tv, es2)
     assert chu == "" and "không có bản ghi khớp" in ly
-    chu, ly = K.tim_toan_van(2, SimpleNamespace(pmid="15485730", doi="", van=""), ex, None, None)
+    chu, ly = K.tim_toan_van(2, SimpleNamespace(pmid="15485730", doi=DOI_ADAMS, van=""), ex, None, None)
     assert chu == "" and "không đo được" in ly
 
 
@@ -240,7 +251,7 @@ def test_chu_pdf_dang_to_hop_van_khop_trich_nfc(tmp_path, monkeypatch):
     monkeypatch.setattr(K, "van_pdf", lambda b: nfd)
     (ex / "toan_van_tltk").mkdir()
     (ex / "toan_van_tltk" / "TLTK-1.pdf").write_bytes(b"%PDF tay")
-    chu, _ng = K.tim_toan_van(1, SimpleNamespace(pmid="", doi="", van=VAN.splitlines()[-2]), ex, None, None)
+    chu, _ng = K.tim_toan_van(1, SimpleNamespace(pmid="", doi=DOI_POLIT, van=VAN.splitlines()[-2]), ex, None, None)
     assert unicodedata.is_normalized("NFC", chu)
     cap = [{"id": "C001", "so": 1, "muc": "can_xem", "cau": "x", "ly_do": ""}]
     kh = KhachGia(_tra(trich="Sự hài lòng của người bệnh ngoại trú"))
@@ -254,7 +265,7 @@ def test_toan_van_khong_khop_tieu_de_thi_khong_dung(tmp_path, monkeypatch):
     monkeypatch.setattr(K, "van_pdf", lambda b: "Completely different article about cardiology trials. " * 80)
     (ex / "toan_van_tltk").mkdir()
     (ex / "toan_van_tltk" / "TLTK-1.pdf").write_bytes(b"%PDF tay")
-    chu, ly = K.tim_toan_van(1, SimpleNamespace(pmid="", doi="", van=VAN.splitlines()[-2]), ex, None, None)
+    chu, ly = K.tim_toan_van(1, SimpleNamespace(pmid="", doi=DOI_POLIT, van=VAN.splitlines()[-2]), ex, None, None)
     assert chu == "" and "nghi gắn nhầm bài" in ly
 
 

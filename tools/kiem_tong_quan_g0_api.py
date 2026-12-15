@@ -212,8 +212,9 @@ THU_MUC_PDF = ("toan_van_tltk", "toan_van_trong_nuoc")
 
 
 def tep_toan_van(out_dir: Path, pmid: Optional[str], doi: Optional[str]) -> List[Path]:
-    """Tệp toàn văn của bài trong kho đề tài, theo thứ tự ưu tiên: PMC XML → PDF đặt tay theo PMID → theo DOI của bản
-    ghi G0 (cả bản Unpaywall hậu tố «_UPW»), ở `THU_MUC_PDF`. Không trùng tệp."""
+    """Mọi tệp toàn văn ỨNG VIÊN của bài trong kho đề tài, theo thứ tự ưu tiên: PMC XML → PDF đặt tay theo PMID → theo
+    DOI (bản Unpaywall hậu tố «_UPW» trước, rồi bản thường) ở `THU_MUC_PDF`. Không trùng tệp. CHƯA xét điều khoản gửi
+    API — `chia_dieu_khoan` mới quyết định tệp nào được gửi."""
     ung: List[Path] = []
     if pmid:
         ung += sorted((out_dir / "toan_van_oa").glob(f"PMID-{pmid}_*.xml"))
@@ -221,7 +222,7 @@ def tep_toan_van(out_dir: Path, pmid: Optional[str], doi: Optional[str]) -> List
     if doi:
         goc = _goc_doi(doi)
         for thu_muc in THU_MUC_PDF:
-            ung += [out_dir / thu_muc / f"{goc}.pdf", out_dir / thu_muc / f"{goc}_UPW.pdf"]
+            ung += [out_dir / thu_muc / f"{goc}_UPW.pdf", out_dir / thu_muc / f"{goc}.pdf"]
     return [p for p in dict.fromkeys(ung) if p.is_file()]
 
 
@@ -229,21 +230,19 @@ def _goc_doi(doi: str) -> str:
     return f"DOI-{doi.strip().lower().replace('/', '_')}"
 
 
-def tep_theo_doi_pubmed(out_dir: Path, doi: Optional[str]) -> Tuple[List[Path], List[Path]]:
-    """(được gửi API, KHÔNG được gửi) cho bài G0 chỉ có PMID, theo DOI của chính bài lấy từ PubMed (15/12/2026).
-
-    Được gửi: bản Unpaywall «DOI-<doi>_UPW.pdf» (kho chỉ lưu bản có giấy phép mở) và bài tạp chí trong nước ở
-    `toan_van_trong_nuoc/` (cùng loại PDF trong nước công cụ vẫn gửi). KHÔNG gửi: «DOI-<doi>.pdf» thường ở
-    `toan_van_tltk/` — bản chép từ EndNote của bài thuê bao; uỷ quyền NXB của bác sĩ (Elsevier, ADA, SAGE…) chỉ cho
-    Claude đọc QUA CHROME, không cho gửi tệp sang Claude API ⇒ chỉ báo «có trong kho, không gửi» để agent phân xử
-    biết máy đọc abstract."""
-    if not doi:
-        return [], []
-    goc = _goc_doi(doi)
-    duoc = [out_dir / "toan_van_tltk" / f"{goc}_UPW.pdf", out_dir / "toan_van_trong_nuoc" / f"{goc}.pdf",
-            out_dir / "toan_van_trong_nuoc" / f"{goc}_UPW.pdf"]
-    khong = [out_dir / "toan_van_tltk" / f"{goc}.pdf"]
-    return [p for p in duoc if p.is_file()], [p for p in khong if p.is_file()]
+def chia_dieu_khoan(ung: Sequence[Path], doi: Optional[str]) -> Tuple[List[Path], List[str]]:
+    """(tệp ĐƯỢC gửi Claude API, lý do từng tệp KHÔNG được gửi) theo `KTV.duoc_gui_api` — lời duyệt của bác sĩ
+    15/12/2026 «Duyệt a,b và c»: chỉ gửi bản có giấy phép mở hoặc bài tạp chí trong nước; bản thuê bao (uỷ quyền NXB
+    chỉ cho đọc qua Chrome) chỉ ghi «có trong kho, không gửi» để agent phân xử biết máy chỉ đọc abstract."""
+    duoc: List[Path] = []
+    khong: List[str] = []
+    for p in ung:
+        ok, ly_do = KTV.duoc_gui_api(p, doi)
+        if ok:
+            duoc.append(p)
+        else:
+            khong.append(KTV.ly_do_khong_gui(p, ly_do))
+    return duoc, khong
 
 
 def doan_phuong_phap(van: str) -> str:
@@ -274,15 +273,13 @@ def nap_toan_van(out_dir: Path, bai: Sequence[Dict[str, Any]], tai_lieu: Dict[st
     for dd, r in list(tai_lieu.items()):
         pmid = dd[5:] if dd.startswith("PMID ") else None
         doi = dd[4:] if dd.startswith("doi:") else doi_cua.get(dd)
-        ghi: List[str] = []
         ung = tep_toan_van(out_dir, pmid, doi)
         if pmid and not doi:
             # bản ghi G0 chỉ có PMID ⇒ DOI của chính bài từ PubMed (15/12/2026: BTM mục 28, 41, 44–46 «máy sai» vì
-            # toàn văn có trong kho mà không được ghép) — chỉ bản được phép gửi API; bản thuê bao chỉ được nêu
-            duoc, khong = tep_theo_doi_pubmed(out_dir, str(r.get("doi") or "").strip() or None)
-            ung += [x for x in duoc if x not in ung]
-            ghi += [f"{x.name}: có trong kho nhưng không gửi Claude API (bản thuê bao — uỷ quyền NXB chỉ cho đọc qua "
-                    "Chrome) ⇒ máy chỉ đối chiếu abstract" for x in khong]
+            # toàn văn có trong kho mà không được ghép)
+            doi = str(r.get("doi") or "").strip() or None
+            ung += [x for x in tep_toan_van(out_dir, None, doi) if x not in ung]
+        ung, ghi = chia_dieu_khoan(ung, doi)
         for p in ung:
             van = _doc_toan_van(p)
             if len(van) < KTV.CHU_TOI_THIEU:

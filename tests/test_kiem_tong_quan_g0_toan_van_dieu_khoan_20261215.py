@@ -3,8 +3,8 @@ lặp lại trong phân xử lượt API 15/12/2026, KHÔNG vượt điều kho�
 
 1. Toàn văn trong kho không được đưa cho máy: kho `toan_van_trong_nuoc/` không được quét (BTM mục 44–46), bản Unpaywall
    hậu tố «_UPW» không khớp tên, bài G0 chỉ có PMID không ghép được PDF đặt theo DOI (BTM mục 28, 41).
-   Ranh giới: PDF «DOI-<doi>.pdf» thường ở `toan_van_tltk/` là bản chép EndNote của bài thuê bao — uỷ quyền NXB
-   của bác sĩ chỉ cho đọc QUA CHROME ⇒ KHÔNG gửi Claude API, chỉ nêu «có trong kho, không gửi».
+   Ranh giới (bác sĩ duyệt 15/12 «Duyệt a,b và c»): chỉ gửi bản có giấy phép mở hoặc bài tạp chí trong nước; bản
+   thuê bao chép từ EndNote ⇒ KHÔNG gửi Claude API, chỉ nêu «có trong kho, không gửi» (`KTV.duoc_gui_api`).
 2. «4.0» trong «CC BY 4.0» bị coi là số liệu của ô tóm tắt (C1a mục 27).
 3. Đồng trích dẫn «PMID a, b» chỉ đánh số PMID đầu (BTM mục 47).
 4. Bản ghi abstract PubMed mang DOI của chính bài (đầu vào của mục 1).
@@ -41,19 +41,29 @@ def test_tep_toan_van_quet_kho_trong_nuoc_va_hau_to_upw(tmp_path):
     assert K.tep_toan_van(tmp_path, None, "10.54436/JNS.2024.03.766") == [b]
 
 
-def test_doi_pubmed_chi_gui_ban_duoc_phep(tmp_path):
+DOI_PCD = "10.1016/j.pcd.2026.02.007"
+
+
+def test_chia_dieu_khoan_ban_thue_bao_khong_gui(tmp_path, monkeypatch):
+    monkeypatch.setattr(K.KTV, "giay_phep_mo", lambda doi: None)  # Crossref không ghi giấy phép mở (Elsevier)
     thue_bao = _tep(tmp_path / "toan_van_tltk" / "DOI-10.1016_j.pcd.2026.02.007.pdf")
-    assert K.tep_theo_doi_pubmed(tmp_path, "10.1016/j.pcd.2026.02.007") == ([], [thue_bao])
+    duoc, khong = K.chia_dieu_khoan(K.tep_toan_van(tmp_path, None, DOI_PCD), DOI_PCD)
+    assert duoc == [] and len(khong) == 1 and khong[0].startswith(thue_bao.name)
+    assert "không gửi Claude API" in khong[0]
     upw = _tep(tmp_path / "toan_van_tltk" / "DOI-10.1016_j.pcd.2026.02.007_UPW.pdf")
-    assert K.tep_theo_doi_pubmed(tmp_path, "10.1016/j.pcd.2026.02.007") == ([upw], [thue_bao])
-    tn = _tep(tmp_path / "toan_van_trong_nuoc" / "DOI-10.52389_ydls.v0i0.879.pdf")
-    assert K.tep_theo_doi_pubmed(tmp_path, "10.52389/ydls.v0i0.879") == ([tn], [])
-    assert K.tep_theo_doi_pubmed(tmp_path, None) == ([], [])
+    duoc, khong = K.chia_dieu_khoan(K.tep_toan_van(tmp_path, None, DOI_PCD), DOI_PCD)
+    assert duoc == [upw] and len(khong) == 1
+    tn = _tep(tmp_path / "toan_van_tltk" / "DOI-10.51298_vmj.v540i1.10302.pdf")  # tạp chí trong nước chép từ EndNote
+    assert K.chia_dieu_khoan([tn], "10.51298/vmj.v540i1.10302") == ([tn], [])
+    pm = _tep(tmp_path / "toan_van_tltk" / "PMID-27094345.pdf")  # PDF đặt theo PMID, không DOI ⇒ không gửi
+    duoc, khong = K.chia_dieu_khoan(K.tep_toan_van(tmp_path, "27094345", None), None)
+    assert duoc == [] and khong[0].startswith(pm.name)
 
 
 def _nap(tmp_path, monkeypatch, ten_tep):
     _tep(tmp_path / "toan_van_tltk" / ten_tep)
     monkeypatch.setattr(K, "_doc_toan_van", lambda p: VAN_TOAN_VAN)
+    monkeypatch.setattr(K.KTV, "giay_phep_mo", lambda doi: None)  # bài thuê bao (Crossref không ghi giấy phép CC)
     bai = [{"id": "B001", "nhom": "sang_loc", "pmid": "41741270", "doi": None}]
     tai_lieu = {"PMID 41741270": {"status": "resolved", "title": TIEU_DE, "abstract": "a",
                                   "doi": "10.1016/j.pcd.2026.02.007"}}
