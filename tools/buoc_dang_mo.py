@@ -70,6 +70,14 @@ này ba công cụ kể ba chuyện khác nhau về BTM: `capa kiem` 🟡 đòi 
 báo G0 ✅ đã khoá và khâu đang mở G2 (`approve_gate` vì thế cho ký G2 trên G0 mà CAPA đã kết luận phải làm lại). Bản
 ghi CAPA hỏng hoặc vết kiểm toán hỏng ⇒ cổng chấm sống PASS thành «không đo được» (fail-closed). Trạng thái thô vẫn ở
 `da_khoa_song` (`so_khoa.chup` không đổi). Test: `tests/test_buoc_dang_mo_doc_capa_mo_lai_20261205.py`.
+GÓI KÝ CHỜ DỮ KIỆN (16/12/2026 — G2 BTM). Khâu cần hoàn thiện ở mức DRAFT mà bảng trách nhiệm kết luận
+AGENT_XONG_CHO_NGUOI và còn mục TỰ ĐỘNG chỉ chờ dữ kiện thật của người có vai (vd G2-AUTO-05: PI tự tra đăng ký trong
+nước) thì sản phẩm cổng đã hoàn thiện mọi thứ khác — trước ngày này công cụ in «GÓI KÝ: chưa có», người đọc không biết
+phải điền ô nào, ở đâu, rồi ký gì. Nay khoá `goi_ky_cho_du_kien` (danh_sach_khoa KHÔNG đổi nghĩa, mã thoát KHÔNG đổi)
+nêu đúng thứ tự: (1) dữ kiện cần điền — mục + vai + ô «[CẦN» ở `study_meta.json → gate_params.<cổng>` (bỏ ô chỉ điền
+được SAU phê duyệt/sau nghiên cứu theo phân loại của CHÍNH bộ chấm cổng; bộ chấm không phân loại ⇒ không đoán ô); (2)
+lệnh sinh lại + kiểm; (3) chữ ký (vai, mục ký, cách khoá).
+Test: `tests/test_buoc_dang_mo_goi_ky_cho_du_kien_20261216.py`.
 MÃ THOÁT: 0 mọi khâu đã khoá · 1 có khâu mở · 2 không đo được (trên đường quyết định có cổng/chữ ký/bảng trách nhiệm
 không đo được) · 3 tham số sai (thiếu/sai mã đề tài, thư mục không có).
 
@@ -111,6 +119,8 @@ _MUC_HOP_LE = ("PASS", "READY", "DRAFT", "BLOCKED", CS.KHONG_DO_DUOC, CHUA_CHAY)
 # Kết luận của hoi_dong_cong.trach_nhiem có mã 0 (mọi tiêu chí không cần chữ ký đã đạt) — khoá máy-đọc, giữ nguyên.
 _HOAN_THIEN_MA_0 = ("DAT_TIEU_CHI", "AGENT_XONG_CHO_NGUOI")
 _MA_DE_TAI = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
+_MUC_TU_DONG = re.compile(r"-AUTO-", re.I)   # mã tiêu chí tự động của bộ chấm (G2-AUTO-05…), khác -HUMAN-
+_CAN = re.compile(r"\[\s*C[ẦA]N", re.I)
 
 # Vị trí của một cổng trong chuỗi khoá.
 DA_KHOA = "DA_KHOA"                          # đã khoá, nằm trước khâu đang mở
@@ -376,10 +386,15 @@ def _tom_hoan_thien(phan: Optional[Dict[str, Any]]) -> Optional[Dict[str, Any]]:
         for g in m.get("cong") or []:
             if g not in cong_truoc:
                 cong_truoc.append(str(g))
+    cho_nguoi = phan.get("cho_nguoi") or []
     return {
         "ket_luan": phan.get("ket_luan") or CS.KHONG_DO_DUOC,
         "vai": vai,
-        "muc_ky": [str(m.get("id")) for m in phan.get("cho_nguoi") or []][:12],
+        "muc_ky": [str(m.get("id")) for m in cho_nguoi][:12],
+        # tiêu chí TỰ ĐỘNG chỉ còn chờ dữ kiện thật của vai (khác mục ký HUMAN) — nền của gói ký chờ dữ kiện
+        "muc_du_kien": [{"id": str(m.get("id")), "vai": str(m.get("vai") or ""), "label": str(m.get("label") or "")}
+                        for m in cho_nguoi if _MUC_TU_DONG.search(str(m.get("id") or ""))][:12],
+        "muc_ky_nguoi": [str(m.get("id")) for m in cho_nguoi if not _MUC_TU_DONG.search(str(m.get("id") or ""))][:12],
         "viec_he_lam_tiep": [f"{m.get('id')}: {str(m.get('viec') or '')[:140]}"
                              for m in phan.get("agent_con_viec") or []][:8],
         "so_viec_he_lam_tiep": len(phan.get("agent_con_viec") or []),
@@ -435,6 +450,70 @@ def _muc_khoa(gate: str, r: Dict[str, Any], tom: Optional[Dict[str, Any]]) -> Di
                           "nội dung hiện tại — agent không xác nhận thay")}
 
 
+def _chuan_dong(s: str) -> str:
+    return re.sub(r"\s+", " ", str(s or "")).strip().strip("\"'>«» ").strip()
+
+
+def o_can_dien(out_dir: Path, gate: str, bao_cao: Optional[Dict[str, Any]]) -> Optional[List[Dict[str, str]]]:
+    """Ô «[CẦN» của `study_meta.json → gate_params.<gate>` phải điền TRƯỚC khi nộp/ký.
+
+    Chỉ dựa vào phân loại của CHÍNH bộ chấm cổng (`pre_submission_placeholders` / `post_approval_placeholders` /
+    `post_study_placeholders` trong báo cáo chấm sống): dòng «[CẦN» nằm trong một dòng sau phê duyệt/sau nghiên cứu thì
+    bỏ (số IRB, ngày phê duyệt… điền khi có quyết định). Bộ chấm không phân loại hoặc study_meta không đọc được ⇒ None
+    (không đoán). Có ô trước nộp mà không ô gate_params nào khớp ⇒ trả nguyên các dòng bộ chấm báo (ô nằm trong tài liệu
+    cổng), không giấu."""
+    if not isinstance(bao_cao, dict) or "pre_submission_placeholders" not in bao_cao:
+        return None
+    try:
+        meta = json.loads((Path(out_dir) / "study_meta.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    sau = [_chuan_dong(x) for k in ("post_approval_placeholders", "post_study_placeholders")
+           for x in bao_cao.get(k) or [] if _chuan_dong(x)]
+    ra: List[Dict[str, str]] = []
+
+    def _di(o: Any, duong: str) -> None:
+        if isinstance(o, dict):
+            for k, v in o.items():
+                _di(v, f"{duong}.{k}")
+        elif isinstance(o, list):
+            for i, v in enumerate(o):
+                _di(v, f"{duong}[{i}]")
+        elif isinstance(o, str) and _CAN.search(o):
+            dong_can = [_chuan_dong(d) for d in o.splitlines() if _CAN.search(d)]
+            con = [d for d in dong_can if not any(len(d) >= 12 and (d in s or s in d) for s in sau)]
+            if con:
+                m = _CAN.search(con[0])
+                a = m.start() if m else 0
+                ra.append({"duong_dan": duong, "trich": ("…" if a > 90 else "") + con[0][max(0, a - 90):a + 70]})
+
+    gp = (meta.get("gate_params") or {}).get(gate) if isinstance(meta, dict) else None
+    _di(gp, f"gate_params.{gate}")
+    if not ra:
+        ra = [{"duong_dan": "", "trich": _chuan_dong(x)[:160]}
+              for x in bao_cao.get("pre_submission_placeholders") or []]
+    return ra
+
+
+def _cho_du_kien(r: Dict[str, Any], tom: Optional[Dict[str, Any]]) -> bool:
+    """Khâu cần hoàn thiện CHỈ còn dữ kiện thật của vai có thẩm quyền rồi tới chữ ký (mọi tiêu chí khác đã đạt)."""
+    return (r["muc"] == "DRAFT" and tom is not None and tom.get("ket_luan") == "AGENT_XONG_CHO_NGUOI"
+            and bool(tom.get("muc_du_kien")))
+
+
+def _goi_cho_du_kien(study: str, out_dir: Path, r: Dict[str, Any], tom: Dict[str, Any],
+                     bao_cao: Optional[Dict[str, Any]]) -> Dict[str, Any]:
+    """Gói ký của khâu chờ dữ kiện: dữ kiện cần điền → lệnh sinh lại + kiểm → chữ ký (đúng thứ tự)."""
+    g = r["gate"]
+    sinh = "run_g10_assemble.py" if g == "G10" else f"run_{g.lower()}_auto.py"
+    khoa = _muc_khoa(g, r, tom)
+    khoa["muc_ky"] = list(tom.get("muc_ky_nguoi") or [])
+    return {**khoa, "du_kien": list(tom.get("muc_du_kien") or []), "o_can_dien": o_can_dien(out_dir, g, bao_cao),
+            "lenh_kiem": [f"python tools/{sinh} --study {study}",
+                          f"python tools/{g.lower()}_quality_gate.py --study {study} --no-write"],
+            "muc_can_dat": "READY" if g in cong_cung() else "READY / DRAFT_READY_…"}
+
+
 def phan_tich(study: str, out_dir: Path, *, cham: Optional[Cham] = None, khoa_g2: Optional[KhoaG2] = None,
               trach_nhiem: Optional[TrachNhiem] = None, mo_khoa: Optional[MoKhoa] = None,
               tu_choi_khoa: Optional[MoKhoa] = None, phai_mo_lai: Optional[MoKhoa] = None) -> Dict[str, Any]:
@@ -448,8 +527,10 @@ def phan_tich(study: str, out_dir: Path, *, cham: Optional[Cham] = None, khoa_g2
     pm, loi_pm = _doc_mo_khoa(phai_mo_lai or _phai_mo_lai_that, study, out_dir)
     loi_so = loi_so or loi_tc or (f"CAPA: {loi_pm}" if loi_pm else None)
     hang: List[Dict[str, Any]] = []
+    bao_cao: Dict[str, Any] = {}  # báo cáo chấm sống từng cổng — chỉ để phân loại ô cần điền, không đưa ra JSON
     for gate in CONG:  # thứ tự SỐ — mọi kết luận phía dưới dựa vào thứ tự này
         co, song, muc = _do_cong(gate, study, out_dir, cham)
+        bao_cao[gate] = song.get("bao_cao")
         khoa_song, ly_song = _da_khoa(gate, muc, study, out_dir, khoa_g2)
         khoa, ly_khoa = _ap_so_khoa(gate, khoa_song, ly_song, mo, loi_so, tc, pm)
         hang.append({"gate": gate, "cung": gate in cong_cung(), "muc": muc,
@@ -466,6 +547,7 @@ def phan_tich(study: str, out_dir: Path, *, cham: Optional[Cham] = None, khoa_g2
     for r in hang[: i_mo if i_mo is not None else len(hang)]:
         r["vi_tri"] = DA_KHOA
     danh_sach: List[Dict[str, Any]] = []
+    goi_cho: Optional[Dict[str, Any]] = None
     i_chan: Optional[int] = None
     if i_mo is not None:
         for i in range(i_mo, len(hang)):
@@ -512,6 +594,8 @@ def phan_tich(study: str, out_dir: Path, *, cham: Optional[Cham] = None, khoa_g2
                 tom["cho_cong_chua_khoa"] = [g for g in tom["cho_cong"]
                                              if not any(x["gate"] == g and x["da_khoa"] is True for x in hang)]
             r["ghi_chu"] = f"{ly_muc} — {viec_tai_khau(r['gate'], r['muc'], tom)}"
+            if _cho_du_kien(r, tom):
+                goi_cho = _goi_cho_du_kien(study, out_dir, r, tom, bao_cao.get(r["gate"]))  # type: ignore[arg-type]
             break
     if i_chan is not None:
         for r in hang[i_chan + 1:]:
@@ -540,18 +624,19 @@ def phan_tich(study: str, out_dir: Path, *, cham: Optional[Cham] = None, khoa_g2
         "khau_dang_mo": khau_mo,
         "khau_can_hoan_thien": khau_ht["gate"] if khau_ht else None,
         "danh_sach_khoa": danh_sach,
+        "goi_ky_cho_du_kien": goi_cho,
         "khoa_ngoai_thu_tu": [r["gate"] for r in hang if r["vi_tri"] == KHOA_NGOAI_THU_TU],
         "chua_lam_tiep": [r["gate"] for r in hang if r["vi_tri"] == CHUA_LAM_TIEP],
         "cong_cung": list(cong_cung()),
         "cong": hang,
         "ma_thoat": ma,
-        "ket_luan": _ket_luan(ma, khau_mo, khau_ht, danh_sach),
+        "ket_luan": _ket_luan(ma, khau_mo, khau_ht, danh_sach, goi_cho),
         "luu_y": "Chỉ đọc — không ghi tệp, không ký, không đổi cờ. Cần bác sĩ kiểm chứng.",
     }
 
 
 def _ket_luan(ma: int, khau_mo: Optional[str], khau_ht: Optional[Dict[str, Any]],
-              danh_sach: List[Dict[str, Any]]) -> str:
+              danh_sach: List[Dict[str, Any]], goi_cho: Optional[Dict[str, Any]] = None) -> str:
     if ma == 0:
         return "Mọi khâu G0→G10 đã khoá."
     phan = []
@@ -559,6 +644,9 @@ def _ket_luan(ma: int, khau_mo: Optional[str], khau_ht: Optional[Dict[str, Any]]
         phan.append(f"Khâu đang mở: {khau_mo}.")
     if danh_sach:
         phan.append("Gói ký — khoá theo thứ tự: " + " → ".join(m["gate"] for m in danh_sach) + ".")
+    if goi_cho:
+        phan.append(f"Gói ký chờ dữ kiện: {goi_cho['gate']} — điền {len(goi_cho['du_kien'])} mục dữ kiện thật rồi "
+                    f"ký ({', '.join(goi_cho['muc_ky']) or 'xem báo cáo cổng'}).")
     if khau_ht:
         phan.append(f"Khâu cần hoàn thiện (chỗ duy nhất được sửa): {khau_ht['gate']} ({khau_ht['status']}).")
     if ma == 2:
@@ -575,6 +663,29 @@ _NHAN_VI_TRI = {
     CHUA_LAM_TIEP: f"⏸ {GHI_CHU_CHUA_LAM_TIEP}",
     CHUA_TOI_LUOT: "· chưa tới lượt (chưa có tài liệu)",
 }
+
+
+def _in_goi_cho_du_kien(goi: Dict[str, Any], study: str, *, sau: bool) -> List[str]:
+    """Bản người đọc của gói ký chờ dữ kiện — ba bước đúng thứ tự: dữ kiện → sinh lại + kiểm → ký/chốt."""
+    g = goi["gate"]
+    dau = "TIẾP THEO DANH SÁCH TRÊN — " if sau else ""
+    dong = [f"{dau}GÓI KÝ ĐÃ CHUẨN BỊ — CHỜ DỮ KIỆN THẬT ({g}: mọi tiêu chí khác đã đạt; làm đúng thứ tự):"]
+    for m in goi["du_kien"]:
+        nguon = f" · nguồn dữ kiện: {m['vai']}" if m.get("vai") else ""
+        dong.append(f"  1. Điền dữ kiện thật tại NGUỒN — mục {m['id']} ({m.get('label') or '—'}){nguon}:")
+    o = goi.get("o_can_dien")
+    if o is None:
+        dong.append(f"       · ô cụ thể: xem python tools/{g.lower()}_quality_gate.py --study {study} --no-write "
+                    "(bộ chấm không phân loại ô trước/sau phê duyệt — không đoán)")
+    for x in o or []:
+        noi = f"study_meta.json → {x['duong_dan']}" if x.get("duong_dan") else "tài liệu cổng"
+        dong.append(f"       · {noi}: «{x['trich']}»")
+    dong.append(f"  2. Sinh lại và kiểm: {' · '.join(goi['lenh_kiem'])} ⇒ phải đạt {goi['muc_can_dat']}")
+    loai = "KÝ" if goi["loai"] == "ky" else "CHỐT"
+    muc = f" · mục ký: {', '.join(goi['muc_ky'])}" if goi["muc_ky"] else ""
+    dong.append(f"  3. {loai} {g} · vai: {goi['goi_y_vai']}{muc}")
+    dong.append(f"     cách khoá: {goi['cach_khoa']}")
+    return dong
 
 
 def in_bao_cao(kq: Dict[str, Any]) -> str:
@@ -603,8 +714,10 @@ def in_bao_cao(kq: Dict[str, Any]) -> str:
                 muc = f" · mục ký: {', '.join(m['muc_ky'])}" if m["muc_ky"] else ""
                 dong.append(f"  {m['thu_tu']}. {m['gate']} — {loai} · vai: {m['goi_y_vai']} · {m['status']}{muc}")
                 dong.append(f"     cách khoá: {m['cach_khoa']}")
-        else:
+        elif not kq.get("goi_ky_cho_du_kien"):
             dong.append("GÓI KÝ: chưa có — chưa cổng nào ở khâu mở đạt chuẩn để khoá; hoàn thiện khâu dưới đây trước.")
+        if kq.get("goi_ky_cho_du_kien"):
+            dong += _in_goi_cho_du_kien(kq["goi_ky_cho_du_kien"], study, sau=bool(kq["danh_sach_khoa"]))
         ht = next((r for r in kq["cong"] if r["vi_tri"] == KHAU_CAN_HOAN_THIEN), None)
         if ht:
             g = ht["gate"]

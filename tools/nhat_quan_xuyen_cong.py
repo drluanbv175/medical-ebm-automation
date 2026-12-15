@@ -2114,7 +2114,7 @@ def _truc_kiem_soat_sai_lech(out_dir: Path, study: str, meta: Dict[str, Any]) ->
 # «hai người ngoài khoa mã hoá câu hỏi mở» nhưng DMP G5 chỉ có khuôn chung; (2) khối COSMIN của A2 ghi «[CẦN … CVI]»
 # trong khi đề cương 4.5 đã có CVI, EFA/CFA, Cronbach. Trục `cong_cu_tu_dien` cũ chỉ so phiếu ↔ từ điển nhập liệu.
 def _truc_quy_trinh_du_lieu(out_dir: Path, study: str, meta: Dict[str, Any]) -> Optional[Dict[str, Any]]:
-    """Quy trình thu thập/nhập liệu/lưu trữ đã chốt ↔ đề cương ↔ G2 ↔ DMP G5 (`quy_trinh_du_lieu.kiem`, QT-01…QT-07).
+    """Quy trình thu thập/nhập liệu/lưu trữ đã chốt ↔ đề cương ↔ G2 ↔ DMP G5 (`quy_trinh_du_lieu.kiem`, QT-01…QT-09).
     Số năm lưu trữ/số ngày hủy bảng nối mâu thuẫn ⇒ LỆCH CỨNG (hứa với người tham gia khác nhau); tài liệu không mang
     quyết định ⇒ LỆCH MỀM; quyết định còn chờ PI ⇒ CẦN XEM; chưa có bảng ⇒ CHƯA ĐỦ ĐỂ SO. Chưa chốt G1 ⇒ None."""
     import quy_trinh_du_lieu as QTD  # noqa: PLC0415

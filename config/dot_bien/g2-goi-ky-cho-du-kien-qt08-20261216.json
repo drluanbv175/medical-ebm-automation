@@ -1,0 +1,101 @@
+{
+  "ghi_chu": "G2 BTM 16/12/2026 — gói ký chờ dữ kiện (buoc_dang_mo) + QT-08/QT-09 mã giả danh chủ thể (quy_trinh_du_lieu). Mỗi đột biến phải bị test bắt.",
+  "dot_bien": [
+    {
+      "ma": "GKD-CHO-TAT",
+      "chot": "[gói ký chờ dữ kiện 16/12] tắt hẳn gói chờ dữ kiện ⇒ quay lại «GÓI KÝ: chưa có»",
+      "tep": "tools/buoc_dang_mo.py",
+      "cu": "    return (r[\"muc\"] == \"DRAFT\" and tom is not None and tom.get(\"ket_luan\") == \"AGENT_XONG_CHO_NGUOI\"",
+      "moi": "    return False and (r[\"muc\"] == \"DRAFT\" and tom is not None and tom.get(\"ket_luan\") == \"AGENT_XONG_CHO_NGUOI\"",
+      "test": "tests/test_buoc_dang_mo_goi_ky_cho_du_kien_20261216.py"
+    },
+    {
+      "ma": "GKD-BO-DIEU-KIEN-HE",
+      "chot": "[gói ký chờ dữ kiện 16/12] hệ còn việc (AGENT_CON_VIEC) mà vẫn trình gói chờ dữ kiện",
+      "tep": "tools/buoc_dang_mo.py",
+      "cu": "tom.get(\"ket_luan\") == \"AGENT_XONG_CHO_NGUOI\"\n            and bool(tom.get(\"muc_du_kien\")))",
+      "moi": "True\n            and bool(tom.get(\"muc_du_kien\")))",
+      "test": "tests/test_buoc_dang_mo_goi_ky_cho_du_kien_20261216.py"
+    },
+    {
+      "ma": "GKD-BLOCKED",
+      "chot": "[gói ký chờ dữ kiện 16/12] cổng BLOCKED bị coi là chỉ chờ dữ kiện",
+      "tep": "tools/buoc_dang_mo.py",
+      "cu": "    return (r[\"muc\"] == \"DRAFT\" and",
+      "moi": "    return (r[\"muc\"] in (\"DRAFT\", \"BLOCKED\") and",
+      "test": "tests/test_buoc_dang_mo_goi_ky_cho_du_kien_20261216.py"
+    },
+    {
+      "ma": "GKD-O-SAU-PHE-DUYET",
+      "chot": "[gói ký chờ dữ kiện 16/12] ô chỉ điền SAU phê duyệt (số IRB) lọt vào dữ kiện phải điền trước ký",
+      "tep": "tools/buoc_dang_mo.py",
+      "cu": "            con = [d for d in dong_can if not any(len(d) >= 12 and (d in s or s in d) for s in sau)]",
+      "moi": "            con = dong_can",
+      "test": "tests/test_buoc_dang_mo_goi_ky_cho_du_kien_20261216.py"
+    },
+    {
+      "ma": "GKD-DOAN-O",
+      "chot": "[gói ký chờ dữ kiện 16/12] bộ chấm không phân loại mà vẫn đoán ô cần điền",
+      "tep": "tools/buoc_dang_mo.py",
+      "cu": "    if not isinstance(bao_cao, dict) or \"pre_submission_placeholders\" not in bao_cao:\n        return None",
+      "moi": "    if not isinstance(bao_cao, dict):\n        return None",
+      "test": "tests/test_buoc_dang_mo_goi_ky_cho_du_kien_20261216.py"
+    },
+    {
+      "ma": "GKD-IN-CHUA-CO",
+      "chot": "[gói ký chờ dữ kiện 16/12] bản in vẫn nói «GÓI KÝ: chưa có» khi đã có gói chờ dữ kiện",
+      "tep": "tools/buoc_dang_mo.py",
+      "cu": "        elif not kq.get(\"goi_ky_cho_du_kien\"):",
+      "moi": "        else:",
+      "test": "tests/test_buoc_dang_mo_goi_ky_cho_du_kien_20261216.py"
+    },
+    {
+      "ma": "GKD-MUC-TU-DONG",
+      "chot": "[gói ký chờ dữ kiện 16/12] mục ký HUMAN bị trình như dữ kiện phải điền",
+      "tep": "tools/buoc_dang_mo.py",
+      "cu": "for m in cho_nguoi if _MUC_TU_DONG.search(str(m.get(\"id\") or \"\"))][:12],",
+      "moi": "for m in cho_nguoi][:12],",
+      "test": "tests/test_buoc_dang_mo_goi_ky_cho_du_kien_20261216.py"
+    },
+    {
+      "ma": "QT08-TAT",
+      "chot": "[QT-08 16/12] đề cương ghi mã giả danh bác sĩ mà bảng quy trình thiếu quyết định vẫn ĐẠT",
+      "tep": "tools/quy_trinh_du_lieu.py",
+      "cu": "            if not any(ct in r.get(\"gia_tri\", \"\").casefold() for r in m.get(muc, [])",
+      "moi": "            if False and not any(ct in r.get(\"gia_tri\", \"\").casefold() for r in m.get(muc, [])",
+      "test": "tests/test_quy_trinh_gia_danh_chu_the_20261216.py"
+    },
+    {
+      "ma": "QT08-DONG-CHO-PI",
+      "chot": "[QT-08 16/12] dòng «[CẦN PI QUYẾT…]» được tính như quyết định đã chốt",
+      "tep": "tools/quy_trinh_du_lieu.py",
+      "cu": "                       if r.get(\"gia_tri\") and not _CAN.search(r[\"gia_tri\"])):",
+      "moi": "                       if r.get(\"gia_tri\")):",
+      "test": "tests/test_quy_trinh_gia_danh_chu_the_20261216.py"
+    },
+    {
+      "ma": "QT09-TAT",
+      "chot": "[QT-09 16/12] hồ sơ ghi «không ghi mã bác sĩ» trái đề cương mà không báo mâu thuẫn",
+      "tep": "tools/quy_trinh_du_lieu.py",
+      "cu": "                if ct in gia_danh:\n                    trich",
+      "moi": "                if False:\n                    trich",
+      "test": "tests/test_quy_trinh_gia_danh_chu_the_20261216.py"
+    },
+    {
+      "ma": "QT09-BO-HO-SO",
+      "chot": "[QT-09 16/12] bỏ đối chiếu hồ sơ đơn vị HĐĐĐ (study_meta.ho_so_don_vi)",
+      "tep": "tools/quy_trinh_du_lieu.py",
+      "cu": "(\"hồ sơ đơn vị (study_meta.ho_so_don_vi)\", _chu_ho_so_don_vi(out_dir, meta))):",
+      "moi": "(\"hồ sơ đơn vị (study_meta.ho_so_don_vi)\", None)):",
+      "test": "tests/test_quy_trinh_gia_danh_chu_the_20261216.py"
+    },
+    {
+      "ma": "QT09-BO-META-TRUYEN",
+      "chot": "[QT-09 16/12] bỏ qua study_meta do nhat_quan_xuyen_cong truyền vào, đọc lại tệp",
+      "tep": "tools/quy_trinh_du_lieu.py",
+      "cu": "    if meta is None:\n        try:\n            meta = json.loads",
+      "moi": "    if True:\n        try:\n            meta = json.loads",
+      "test": "tests/test_quy_trinh_gia_danh_chu_the_20261216.py"
+    }
+  ]
+}
