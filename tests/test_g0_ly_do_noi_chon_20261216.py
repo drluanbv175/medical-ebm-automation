@@ -3,8 +3,9 @@
 Sự cố: G0 C1a v5 khoá khi ba bài nằm ở `sang_loc_khong_loc` với lý do chỉ là nơi chốn/quần thể — thang 18/11 + nguyên
 tắc 21/11 nói khác nước/khác bối cảnh vẫn là trực tiếp, quần thể con ⇒ gián tiếp. Lượt kiểm máy API 14/12 phán «hợp lý»,
 15/12 phán «không hợp lý» ⇒ mở G0 v6/G1 v5 (LH-01, 23:10Z). Biện pháp tăng cường: `g0_tong_hop.kiem_tong_hop`
-(G0-AUTO-09) đo quy tắc này MỖI lần chấm — không phụ thuộc lượt API. Test dùng NGUYÊN VĂN lý do cũ (git ea73e2c9…a7bf00ef) làm mẫu
-phải bắt, và nguyên văn lý do hiện hành của hai đề tài thật làm mẫu phải KHÔNG bắt (bắt nhầm ⇒ vỡ khoá G0 đang hợp lệ).
+(G0-AUTO-09) đo quy tắc này MỖI lần chấm — không phụ thuộc lượt API. Test dùng NGUYÊN VĂN lý do cũ
+(git ea73e2c9…a7bf00ef) làm mẫu phải bắt, và nguyên văn lý do hiện hành của hai đề tài thật làm mẫu phải
+KHÔNG bắt (bắt nhầm ⇒ vỡ khoá G0 đang hợp lệ).
 """
 from __future__ import annotations
 
