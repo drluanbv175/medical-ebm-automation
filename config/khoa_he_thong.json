@@ -1094,6 +1094,49 @@
     "vai": "he_thong",
     "ma": "khoa_he_thong"
    }
+  },
+  {
+   "ma": "TD-20261215-v1-36",
+   "phien_ban": 1,
+   "luc": "2026-12-15T21:56:00Z",
+   "ly_do": "Khoá hệ thống phân biệt bản sao agent lệch TẠM (PR cặp đang mở mang đúng byte nguồn) với lệch THẬT: công cụ mới tools/pr_cap_agent.py; điều kiện (6), GS-02 và lớp hệ Governor có trạng thái ⏳ CHO_PR_CAP (mã 4 — không phải đạt; ghi khoá vẫn chỉ khi DAT); lệch không PR cặp, PR xếp chồng mang byte khác, PR mở quá 72 giờ hay không tra được GitHub vẫn 🔴. 41 test + 25 đột biến mới; sửa chuỗi cu của 5 đột biến cũ giữ nguyên ý; khai sổ phân công; dạy dieu-phoi-nghien-cuu (gốc #790).",
+   "tep": [
+    "tools/pr_cap_agent.py",
+    "tools/khoa_he_thong.py",
+    "tools/giam_sat_agent.py",
+    "tools/governor_nghien_cuu.py",
+    "tests/test_pr_cap_agent_20261216.py",
+    "config/dot_bien/khoa-he-thong-pr-cap-20261216.json",
+    "config/dot_bien_dinh_ky.json",
+    "config/dot_bien/khoa-he-thong-20261210.json",
+    "config/dot_bien/nam-truc-khoa-he-thong-20261211.json",
+    "config/phan_cong_cong_cu.json",
+    ".claude/agents/dieu-phoi-nghien-cuu.md",
+    "runtime/manifests/agent_source_manifest.csv"
+   ],
+   "can_cu": [
+    {
+     "loai": "pr",
+     "gia_tri": "drluanbv175/medical-ebm-automation#671"
+    },
+    {
+     "loai": "pr",
+     "gia_tri": "drluanbv175/EBM-drluanbv175#790"
+    },
+    {
+     "loai": "commit",
+     "gia_tri": "ac4c337d"
+    },
+    {
+     "loai": "tieu_chi",
+     "gia_tri": "tests/test_pr_cap_agent_20261216.py"
+    }
+   ],
+   "capa": null,
+   "tac_nhan": {
+    "vai": "he_thong",
+    "ma": "khoa_he_thong"
+   }
   }
  ]
 }
