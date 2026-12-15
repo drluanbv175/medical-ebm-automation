@@ -350,6 +350,7 @@ def test_tro_giup_toan_van_khop_mo_dun_api(tmp_path):
     (oa / "PMID-222_PMC8.xml").write_text("<article><p>", encoding="utf-8", newline="\n")  # XML hỏng
     (tltk / "PMID-111.pdf").write_bytes(b"%PDF-1.4 rong")
     (tltk / "DOI-10.1234_abc_UPW.pdf").write_bytes(b"%PDF-1.4 rong")
+    (tltk / "DOI-10.1234_abc.pdf").write_bytes(b"%PDF-1.4 rong")  # cùng DOI ⇒ ghim thứ tự Unpaywall trước
     (tn / "DOI-10.51298_vmj.v1.pdf").write_bytes(b"%PDF-1.4 rong")
     ca = (("PMID 111", "111", None), ("PMID 222", "222", None), ("doi:10.1234/ABC", None, "10.1234/ABC"),
           ("doi:10.51298/vmj.v1", None, "10.51298/vmj.v1"), ("PMID 999", "999", None))
