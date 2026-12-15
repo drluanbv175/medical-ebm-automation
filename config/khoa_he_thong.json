@@ -1094,6 +1094,60 @@
     "vai": "he_thong",
     "ma": "khoa_he_thong"
    }
+  },
+  {
+   "ma": "TD-20261215-v1-37",
+   "phien_ban": 1,
+   "luc": "2026-12-15T21:57:34Z",
+   "ly_do": "Giác quan bình duyệt độc lập ↔ gói G10 chết với C1a 03–16/12/2026: không biết manifest G10 viết lúc nào (generated_at là mốc LẮP, giữ khi chấm lại; G10_QUALITY_REPORT.json bị git bỏ qua). g10_quality_gate.py ghi release_manifest_written_at (UTC có múi, cùng mốc báo cáo) NGOÀI khối release_manifest — không vào package_sha256, G10-AUTO-10 và mọi tiêu chí không đổi; test 6 ca + 3 đột biến KC-G10-LUC-VIET-MANIFEST-*; dạy binh-duyet/phan-bien-doc-lap/dieu-phoi-g8/dieu-phoi-g10 ghi và so vân tay gói đã đọc (bản sao byte từ repo gốc, sinh lại manifest agent). Kèm: khoa_he_thong.py đính chính vết kiểu ALCOA+ (lệnh dinh-chinh-vet; GHI_CHU khớp stt+bam loại sự kiện ghi trùng mã khỏi đối chiếu, không bao giờ làm mục mất bản ghi duy nhất) — đã đính chính sự kiện #71 (TD-20261215-v1-35 ghi nhầm, trùng #70) ở sự kiện #73; test 11 ca + 6 đột biến KC-KHT-DINH-CHINH-*.",
+   "tep": [
+    "tools/g10_quality_gate.py",
+    "tests/test_g10_luc_viet_manifest_20261216.py",
+    "config/dot_bien/luc-viet-manifest-g10-20261216.json",
+    ".claude/agents/binh-duyet.md",
+    ".claude/agents/phan-bien-doc-lap.md",
+    ".claude/agents/dieu-phoi-g8.md",
+    ".claude/agents/dieu-phoi-g10.md",
+    "runtime/manifests/agent_source_manifest.csv",
+    "tools/khoa_he_thong.py",
+    "tests/test_khoa_he_thong_dinh_chinh_vet_20261216.py",
+    "config/dot_bien/dinh-chinh-vet-khoa-he-thong-20261216.json"
+   ],
+   "can_cu": [
+    {
+     "loai": "commit",
+     "gia_tri": "e627dd76"
+    },
+    {
+     "loai": "commit",
+     "gia_tri": "d5791e23"
+    },
+    {
+     "loai": "commit",
+     "gia_tri": "84cdf30c"
+    },
+    {
+     "loai": "su_kien",
+     "gia_tri": "73"
+    },
+    {
+     "loai": "tieu_chi",
+     "gia_tri": "tests/test_g10_luc_viet_manifest_20261216.py"
+    },
+    {
+     "loai": "tieu_chi",
+     "gia_tri": "tests/test_khoa_he_thong_dinh_chinh_vet_20261216.py"
+    },
+    {
+     "loai": "lenh",
+     "gia_tri": "python3 tools/kiem_dot_bien_dinh_ky.py --chi KC-G10-LUC-VIET-MANIFEST-GHI,KC-G10-LUC-VIET-MANIFEST-MUI,KC-G10-LUC-VIET-MANIFEST-NGOAI-KHOI,KC-KHT-DINH-CHINH-LOAI-TRU,KC-KHT-DINH-CHINH-BAM,KC-KHT-DINH-CHINH-DUY-NHAT,KC-KHT-DINH-CHINH-LOAI-DICH,KC-KHT-DINH-CHINH-HAI-LAN,KC-KHT-DINH-CHINH-LY-DO"
+    }
+   ],
+   "capa": null,
+   "tac_nhan": {
+    "vai": "he_thong",
+    "ma": "khoa_he_thong"
+   }
   }
  ]
 }
