@@ -77,6 +77,7 @@ Lệnh:
   python3 tools/khoa_he_thong.py ghi --loi-bac-si "<nguyên văn>" [--vai he_thong --ma khoa_he_thong]
   python3 tools/khoa_he_thong.py kiem-thay-doi [--json]              # chỉ kiểm soát thay đổi (nhanh, ngoại tuyến)
   python3 tools/khoa_he_thong.py them-thay-doi --ly-do "<...>" --tep "<mẫu>" [--tep ...] --can-cu loai:giá-trị
+  python3 tools/khoa_he_thong.py dinh-chinh-vet --stt <n> --ly-do "<vì sao nhầm, mục đúng>"   # bản ghi TRÙNG MÃ (16/12)
 Cần bác sĩ kiểm chứng.
 """
 from __future__ import annotations
@@ -811,6 +812,33 @@ def bam_phien_ban(pb: Dict[str, Any]) -> str:
     return Q.bam(pb)
 
 
+def _dinh_chinh_vet(sk: List[Dict[str, Any]]) -> Tuple[set, List[str]]:
+    """(stt các sự kiện THAY_DOI_HE_THONG đã được ĐÍNH CHÍNH, ghi chú) — 16/12/2026.
+
+    Đính chính kiểu ALCOA+ (bản gốc giữ nguyên trong chuỗi băm; đính chính nối SAU kèm lý do · người · lúc): một
+    sự kiện GHI_CHU trên `config/khoa_he_thong.json` mang `chi_tiet.dinh_chinh = {"stt": n, "bam": <bam sự kiện n>}`
+    loại sự kiện n khỏi phép đối chiếu mục ↔ vết. Chỉ áp khi stt VÀ bam trỏ đúng một sự kiện THAY_DOI_HE_THONG; trỏ
+    sai ⇒ không áp, ghi chú. Đính chính không bao giờ che được một mục: mục còn 0 sự kiện vẫn là lỗi ở
+    `doi_chieu_vet`. Ghi bằng `dinh_chinh_vet` (từ chối khi sự kiện đích là bản ghi DUY NHẤT của mã đó)."""
+    theo_stt = {e.get("stt"): e for e in sk}
+    bo: set = set()
+    ghi: List[str] = []
+    for e in sk:
+        dc = (e.get("chi_tiet") or {}).get("dinh_chinh") if e.get("loai") == "GHI_CHU" else None
+        if dc is None:
+            continue
+        dich = theo_stt.get(dc.get("stt")) if isinstance(dc, dict) else None
+        if dich is None or dich.get("loai") != LOAI_THAY_DOI or dich.get("bam") != dc.get("bam"):
+            ghi.append(f"đính chính ở sự kiện #{e.get('stt')} trỏ sai (stt/bam không khớp một sự kiện {LOAI_THAY_DOI}) "
+                       "— không áp")
+            continue
+        bo.add(dich["stt"])
+        ma_dich = (dich.get("chi_tiet") or {}).get("ma")
+        ghi.append(f"sự kiện #{dich['stt']} ({ma_dich}) đã đính chính ở #{e.get('stt')}: "
+                   f"{str(e.get('ly_do') or '')[:140]}")
+    return bo, ghi
+
+
 def doi_chieu_vet(goc: Path, bk: Dict[str, Any], bat_buoc: bool) -> Tuple[List[str], List[str]]:
     """(lỗi, ghi chú) khi đối chiếu bản khoá với vết kiểm toán hệ thống. Mỗi phiên bản ↔ đúng MỘT sự kiện KHOA_HE_THONG
     (băm phiên bản + băm bảng kê); mỗi mục `thay_doi` ↔ đúng MỘT sự kiện THAY_DOI_HE_THONG (phiên bản · mẫu tệp · lý
@@ -825,6 +853,7 @@ def doi_chieu_vet(goc: Path, bk: Dict[str, Any], bat_buoc: bool) -> Tuple[List[s
     if not nguyen:
         return [f"vết kiểm toán hệ thống hỏng: {loi_chuoi[0]}"], []
     sk = V.su_kien_cua(qd, TEP_KHOA)
+    da_dinh_chinh, ghi_dc = _dinh_chinh_vet(sk)
     loi: List[str] = []
     pbs = list(bk.get("phien_ban") or [])
     for i, pb in enumerate(pbs, 1):
@@ -844,7 +873,8 @@ def doi_chieu_vet(goc: Path, bk: Dict[str, Any], bat_buoc: bool) -> Tuple[List[s
             loi.append(f"sự kiện khoá v{(e.get('chi_tiet') or {}).get('phien_ban')} không còn phiên bản trong bản khoá "
                        "— phiên bản bị xoá")
     for m in bk.get("thay_doi") or []:
-        ev = [e for e in sk if e.get("loai") == LOAI_THAY_DOI and (e.get("chi_tiet") or {}).get("ma") == m.get("ma")]
+        ev = [e for e in sk if e.get("loai") == LOAI_THAY_DOI and (e.get("chi_tiet") or {}).get("ma") == m.get("ma")
+              and e.get("stt") not in da_dinh_chinh]
         if len(ev) != 1:
             loi.append(f"mục thay đổi {m.get('ma')}: {len(ev)} sự kiện {LOAI_THAY_DOI} ở vết (phải đúng 1)")
             continue
@@ -852,7 +882,7 @@ def doi_chieu_vet(goc: Path, bk: Dict[str, Any], bat_buoc: bool) -> Tuple[List[s
         if (ct.get("phien_ban") != m.get("phien_ban") or ct.get("tep") != m.get("tep")
                 or ev[0].get("ly_do") != f"{m.get('ma')}: {str(m.get('ly_do') or '')[:160]}"):
             loi.append(f"mục thay đổi {m.get('ma')} khác vết kiểm toán — bị sửa sau khi ghi (phiên bản/mẫu tệp/lý do)")
-    return loi, []
+    return loi, ghi_dc
 
 
 def kiem_thay_doi(goc: Path = BASE, *, nguon: Optional[Nguon] = None, doi_vet_bat_buoc: bool = False) -> Dict[str, Any]:
@@ -930,6 +960,34 @@ def them_thay_doi(goc: Path, ly_do: str, mau: List[str], can_cu: List[Dict[str, 
     V.ghi_su_kien(qd, LOAI_THAY_DOI, TEP_KHOA, tac_nhan, f"{ma}: {ly_do.strip()[:160]}",
                   {"ma": ma, "phien_ban": so, "tep": mau})
     return muc
+
+
+def dinh_chinh_vet(goc: Path, stt: int, ly_do: str, tac_nhan: Dict[str, str]) -> Dict[str, Any]:
+    """Nối MỘT sự kiện GHI_CHU đính chính sự kiện THAY_DOI_HE_THONG #stt ghi nhầm (16/12/2026 — xem `_dinh_chinh_vet`).
+
+    Chỉ cho đính chính bản ghi TRÙNG MÃ: mã của sự kiện đích phải còn ≥ 2 sự kiện chưa đính chính (nên mục của mã đó vẫn
+    còn bản ghi). Không sửa/xoá sự kiện nào; lý do ≥ 20 ký tự, nêu vì sao nhầm và mục đúng là gì."""
+    loi = Q.kiem_tac_nhan(tac_nhan)
+    if loi:
+        raise ValueError("; ".join(loi))
+    if len(ly_do.strip()) < 20:
+        raise ValueError("lý do đính chính quá ngắn (≥ 20 ký tự) — nêu vì sao ghi nhầm và mục đúng")
+    qd = Q.thu_muc_qms(None, Path(goc))
+    sk = V.su_kien_cua(qd, TEP_KHOA)
+    dich = next((e for e in sk if e.get("stt") == stt), None)
+    if dich is None or dich.get("loai") != LOAI_THAY_DOI:
+        raise ValueError(f"sự kiện #{stt} không phải {LOAI_THAY_DOI} trên {TEP_KHOA}")
+    bo, _ = _dinh_chinh_vet(sk)
+    if stt in bo:
+        raise ValueError(f"sự kiện #{stt} đã được đính chính")
+    ma = (dich.get("chi_tiet") or {}).get("ma")
+    cung_ma = [e for e in sk if e.get("loai") == LOAI_THAY_DOI and (e.get("chi_tiet") or {}).get("ma") == ma
+               and e.get("stt") not in bo]
+    if len(cung_ma) < 2:
+        raise ValueError(f"{ma} chỉ còn MỘT sự kiện — đính chính sẽ làm mục mất bản ghi; "
+                         "chỉ đính chính bản ghi trùng mã")
+    return V.ghi_su_kien(qd, "GHI_CHU", TEP_KHOA, tac_nhan, f"ĐÍNH CHÍNH #{stt} ({ma}): {ly_do.strip()}"[:V.TRAN_LY_DO],
+                         {"dinh_chinh": {"stt": stt, "bam": dich.get("bam"), "ma": ma}})
 
 
 def ghi_khoa(kq: Dict[str, Any], goc: Path, loi_bac_si: str, tac_nhan: Dict[str, str], *,
@@ -1051,7 +1109,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap = argparse.ArgumentParser(description="Khoá hệ thống nghiên cứu (Research Lock) — chín điều kiện + kiểm soát "
                                              "thay đổi sau khoá.")
     ap.add_argument("lenh", nargs="?", default="kiem",
-                    choices=("kiem", "ghi", "kiem-thay-doi", "them-thay-doi", "nam-truc-rieng"))
+                    choices=("kiem", "ghi", "kiem-thay-doi", "them-thay-doi", "nam-truc-rieng", "dinh-chinh-vet"))
     ap.add_argument("--goc", default=str(BASE), help="repo y khoa (mặc định repo này)")
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--kem-de-tai", action="store_true", help="in kèm kết luận khoá đề tài (không tính vào kết luận)")
@@ -1060,6 +1118,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap.add_argument("--tep", action="append", default=[], help="them-thay-doi: mẫu tệp (fnmatch), lặp được")
     ap.add_argument("--can-cu", action="append", default=[], help="them-thay-doi: loai:giá-trị, lặp được")
     ap.add_argument("--capa", default=None, help="them-thay-doi: mã CAPA liên quan (nếu có)")
+    ap.add_argument("--stt", type=int, default=None, help="dinh-chinh-vet: stt sự kiện THAY_DOI_HE_THONG ghi nhầm")
     ap.add_argument("--vai", default="he_thong")
     ap.add_argument("--ma", default="khoa_he_thong")
     a = ap.parse_args(argv)
@@ -1081,6 +1140,17 @@ def main(argv: Optional[List[str]] = None) -> int:
             return 3
         print(json.dumps(muc, ensure_ascii=False, indent=1) if a.json
               else f"✍️ đã ghi {muc['ma']} ({', '.join(muc['tep'])})")
+        return 0
+
+    if a.lenh == "dinh-chinh-vet":
+        try:
+            if a.stt is None:
+                raise ValueError("cần --stt <số thứ tự sự kiện ghi nhầm>")
+            sk = dinh_chinh_vet(goc, a.stt, a.ly_do, tn)
+        except ValueError as exc:
+            print(f"không ghi — {exc}", file=sys.stderr)
+            return 3
+        print(f"✍️ đã ghi đính chính #{sk['stt']} cho sự kiện #{a.stt} ({sk['bam'][:16]})")
         return 0
 
     if a.lenh == "nam-truc-rieng":

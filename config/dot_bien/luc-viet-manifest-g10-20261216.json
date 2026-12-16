@@ -1,0 +1,29 @@
+{
+ "ghi_chu": "16/12/2026 — giác quan «bình duyệt độc lập ↔ gói G10» chết với C1a (03–16/12): không biết manifest G10 viết lúc nào vì generated_at là mốc LẮP (giữ khi chấm lại) và G10_QUALITY_REPORT.json bị git bỏ qua. Sửa tại nguồn: g10_quality_gate.py ghi release_manifest_written_at (UTC có múi, cùng mốc báo cáo) ngoài khối release_manifest. Cảm biến ở repo gốc (tools/tu_de_xuat_viec.py) nay phán theo vân tay sha256.",
+ "dot_bien": [
+  {
+   "ma": "KC-G10-LUC-VIET-MANIFEST-GHI",
+   "chot": "[G10 · manifest] lượt chấm có ghi phải ghi lúc VIẾT manifest (release_manifest_written_at)",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "            checkpoint[\"release_manifest_written_at\"] = report[\"generated_at\"]",
+   "moi": "            pass",
+   "test": "tests/test_g10_luc_viet_manifest_20261216.py"
+  },
+  {
+   "ma": "KC-G10-LUC-VIET-MANIFEST-MUI",
+   "chot": "[G10 · manifest] lúc viết manifest là giờ UTC CÓ múi, cùng mốc báo cáo của lượt (không giờ máy không múi)",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "            checkpoint[\"release_manifest_written_at\"] = report[\"generated_at\"]",
+   "moi": "            checkpoint[\"release_manifest_written_at\"] = datetime.now().isoformat()",
+   "test": "tests/test_g10_luc_viet_manifest_20261216.py"
+  },
+  {
+   "ma": "KC-G10-LUC-VIET-MANIFEST-NGOAI-KHOI",
+   "chot": "[G10 · manifest] lúc viết nằm NGOÀI khối release_manifest — G10-AUTO-10 so nguyên khối nên không được lẫn siêu dữ liệu",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "            checkpoint[\"release_manifest_written_at\"] = report[\"generated_at\"]",
+   "moi": "            checkpoint[\"release_manifest\"][\"written_at\"] = report[\"generated_at\"]",
+   "test": "tests/test_g10_luc_viet_manifest_20261216.py"
+  }
+ ]
+}
