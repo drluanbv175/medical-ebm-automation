@@ -1835,6 +1835,27 @@
    }
   },
   {
+   "ma": "TD-20261216-v1-55",
+   "phien_ban": 1,
+   "luc": "2026-12-16T11:45:27Z",
+   "ly_do": "Chốt tên người phân xử của duyet_kiem_may_api: regex «PI\\b» khớp đuôi chữ «API» nên chặn nhầm phân xử hợp lệ của agent ở lượt kiểm máy Claude API 16/12/2026 (bác sĩ: «Kiểm qua Claude API và bình duyệt độc lập như đã xây dựng dùng API Claude và giải quyết các vấn đề còn lại»); nay đòi «PI» là một từ riêng; test + đột biến trả lỗi gốc bị bắt",
+   "tep": [
+    "tools/duyet_kiem_may_api.py",
+    "tests/test_phan_xu_kiem_may_20261121.py"
+   ],
+   "can_cu": [
+    {
+     "loai": "commit",
+     "gia_tri": "7c14f3e2"
+    }
+   ],
+   "capa": null,
+   "tac_nhan": {
+    "vai": "agent",
+    "ma": "dieu-phoi-nghien-cuu"
+   }
+  },
+  {
    "ma": "TD-20261216-v1-57",
    "phien_ban": 1,
    "luc": "2026-12-16T11:57:33Z",
