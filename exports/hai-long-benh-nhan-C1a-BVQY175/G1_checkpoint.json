@@ -66,7 +66,7 @@
   "quality_gate": {
     "schema_version": "1.1",
     "contract_version": "G1-2026.1",
-    "status": "DRAFT_READY_NEEDS_HUMAN_REVIEW",
+    "status": "PASS_G1_CONFIRMED",
     "automated_checks_passed": true,
     "human_confirmation_complete": true,
     "automatic_criteria": [
@@ -80,8 +80,8 @@
       {
         "id": "G1-AUTO-01",
         "label": "Tiền đề G0 có checkpoint và guardrail sạch",
-        "status": "REVIEW",
-        "evidence": "G0 chấm sống=DRAFT_READY_NEEDS_HUMAN_REVIEW — câu hỏi nghiên cứu chưa được chốt",
+        "status": "PASS",
+        "evidence": "G0 chấm sống=PASS_G0_CONFIRMED",
         "action": "Hoàn thiện G0 trước khi xác nhận G1."
       },
       {
@@ -234,13 +234,11 @@
         "action": "Ghi reviewed_by_role, reviewed_at dạng ISO-8601 (không ở tương lai) và dau_van_tay_chot=\"290d121ede21ed84\" (dấu của các quyết định G1 đang chốt); không cần lưu danh tính."
       }
     ],
-    "pending_actions": [
-      "Hoàn thiện G0 trước khi xác nhận G1."
-    ],
+    "pending_actions": [],
     "artifact_manifest": {
       "A1b": {
         "path": "exports/hai-long-benh-nhan-C1a-BVQY175/G1_A1b_PROJECT_CHARTER_hai-long-benh-nhan-C1a-BVQY175.md",
-        "sha256": "3fd036bd3200fb9d696816dc8808f38836978bcda0e4c599fe2b503e6c4ccf5b"
+        "sha256": "4b76fe51d79a3628a4210cb53636c46f743933e7f99e0ff171eb0f256f19227c"
       },
       "A2": {
         "path": "exports/hai-long-benh-nhan-C1a-BVQY175/G1_A2_PROTOCOL_DESIGN_hai-long-benh-nhan-C1a-BVQY175.md",
@@ -248,7 +246,7 @@
       },
       "A2b": {
         "path": "exports/hai-long-benh-nhan-C1a-BVQY175/G1_A2b_EVIDENCE_LEDGER_hai-long-benh-nhan-C1a-BVQY175.md",
-        "sha256": "2f80f40bf2f5905878bfcc2ba34436f5f40675d8c2807c62e2f7eba81d438321"
+        "sha256": "33286ca8523234720b56c73b41da925dcecf996f6a0ff317fbd818d0574176eb"
       },
       "A13": {
         "path": "exports/hai-long-benh-nhan-C1a-BVQY175/G1_A13_IMPLEMENTATION_PLAN_hai-long-benh-nhan-C1a-BVQY175.md",
@@ -278,9 +276,21 @@
         "doi": "10.1136/bmj-2024-081123"
       },
       {
+        "standard": "CONSORT-Outcomes 2022",
+        "scope": "Kết cục chính thử nghiệm đủ biến đo · chỉ số phân tích · cách tổng hợp · thời điểm",
+        "pmid": "36511921",
+        "doi": "10.1001/jama.2022.21022"
+      },
+      {
         "standard": "ICH E6(R3) Annex 2 Step 4",
         "scope": "Thử nghiệm có yếu tố phi tập trung, pragmatic và/hoặc RWD",
         "url": "https://database.ich.org/sites/default/files/ICH_E6%28R3%29_Annex%202_Guideline_Step%204_2026_0603_0.pdf"
+      },
+      {
+        "standard": "PRECIS-2 2015",
+        "scope": "Mức thực dụng–giải thích của thiết kế thử nghiệm (chín miền) khi khai yếu tố pragmatic",
+        "pmid": "25956159",
+        "doi": "10.1136/bmj.h2147"
       },
       {
         "standard": "PRISMA-P 2015",
