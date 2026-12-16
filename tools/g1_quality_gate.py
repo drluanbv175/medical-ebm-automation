@@ -826,7 +826,9 @@ def collect_evidence_identifiers(
         for value in re.findall(r"(?i)\bPMID\s*:?\s*(\d{5,9})\b", content):
             add_unique(pmids, value)
         for value in re.findall(r"(?i)\b10\.\d{4,9}/[-._;()/:A-Z0-9]+", content):
-            add_unique(dois, value.rstrip(".,;)"))
+            # 16/12/2026 (BTM): «… doi:10.59354/ydth175.2023.227): …» trong tóm lược G0 sinh dòng sổ A2b
+            # «DOI:…):» thừa — bỏ cả dấu «:» cuối (DOI không kết thúc bằng «:»).
+            add_unique(dois, value.rstrip(".,;:)"))
 
     return {"pmids": pmids, "dois": dois}
 

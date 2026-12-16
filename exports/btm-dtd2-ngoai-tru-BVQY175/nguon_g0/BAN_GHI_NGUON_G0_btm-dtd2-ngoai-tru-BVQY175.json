@@ -2895,13 +2895,50 @@
   "doi:10.59354/ydth175.2023.227": {
    "thuc_nghiem": true,
    "doi_tuong_do": "nguoi_benh",
-   "khai_niem": "khac",
+   "khai_niem": "khac_thao_tac",
    "quan_the": "con",
-   "cach_do": [],
-   "co_mau": null,
+   "cach_do": [
+    "trich_ho_so"
+   ],
+   "co_mau": {
+    "tong": 102,
+    "nhom": {}
+   },
    "cap_so": [],
-   "neo": [],
-   "ghi_chu": "Không neo được: toàn văn bị cấm đọc (duoc_doc=False) và không có tóm tắt trong công cụ; phân loại tạm chỉ theo tiêu đề (sử dụng thuốc điều trị ĐTĐ típ 2 ở người cao tuổi ngoại trú BV Quân y 175 ⇒ khác khái niệm, quần thể con theo tuổi)."
+   "neo": [
+    {
+     "nguon": "toan_van",
+     "trich": "Nghiên cứu hồi cứu dựa trên thông tin thu thập từ bệnh án",
+     "ung_ho": [
+      "thuc_nghiem",
+      "doi_tuong_do",
+      "cach_do"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "Nghiên cứu hồi cứu trên 102 BN từ 60 tuổi trở lên",
+     "ung_ho": [
+      "co_mau",
+      "quan_the"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "bệnh nhân có chẩn đoán ĐTĐ trước tháng 01/2022",
+     "ung_ho": [
+      "quan_the"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "BN ĐTĐ kèm bệnh thận mạn (n = 16) Lựa chọn thuốc SGLT2-i hoặc đồng vận GLP-1",
+     "ung_ho": [
+      "khai_niem"
+     ]
+    }
+   ],
+   "ghi_chu": "[lập 2026-12-16 từ toàn văn — PDF lưu theo lời bác sĩ «Duyệt cả hai»; phiên lập bản ghi BIẾT nhãn bảng («khong») nên không mù — mọi trường quyết định nhãn đều có câu neo nguyên văn kiểm được] Khái niệm chính của bài là sử dụng thuốc hạ glucose và kiểm soát đường huyết, nhưng Bảng 3 đo tỷ lệ chọn SGLT2-i HOẶC đồng vận GLP-1 ở người ĐTĐ kèm BTM (16/16) — gần kết cục phụ 3 (SGLT2i ở người BTM đủ chỉ định KDIGO 2022) nhưng KHÁC CÁCH thao tác hoá (gộp hai nhóm thuốc, BTM theo chẩn đoán ghi hồ sơ, tại lần kê đầu) ⇒ khac_thao_tac. Quần thể con: từ 60 tuổi, ĐTĐ típ 2 mới chẩn đoán từ 01/2022, có tái khám sau 3 tháng (đề tài: từ 18 tuổi, mọi người ĐTĐ típ 2 ngoại trú)."
   }
  }
 }

@@ -277,11 +277,41 @@ def _tep_toan_van(out_dir: Path, khoa: str) -> List[Path]:
     if pmid:
         ung += sorted((out_dir / "toan_van_oa").glob(f"PMID-{pmid}_*.xml"))
         ung += sorted((out_dir / "toan_van_tltk").glob(f"PMID-{pmid}*.pdf"))
+        # 16/12/2026 (BTM PMID 41358900): `chep_toan_van_tltk.py` chép PDF của EndNote theo DOI (`DOI-<doi>.pdf`) dù bài
+        # có PMID — khoá PMID không thấy tệp đó nên câu neo toàn văn bị báo «kho không có tệp». Nối PMID ↔ tệp qua biên
+        # nhận chép (đã kiểm định danh DOI/PMID trong toàn văn trước khi chép); băm lệch biên nhận ⇒ không nhận tệp.
+        ung += _tep_theo_bien_nhan(out_dir, pmid)
     if doi:
         goc = f"DOI-{doi.strip().lower().replace('/', '_')}"
         for thu_muc in THU_MUC_PDF:
             ung += [out_dir / thu_muc / f"{goc}_UPW.pdf", out_dir / thu_muc / f"{goc}.pdf"]
     return [p for p in dict.fromkeys(ung) if p.is_file()]
+
+
+def _tep_theo_bien_nhan(out_dir: Path, pmid: str) -> List[Path]:
+    """Tệp toàn văn của PMID theo biên nhận `toan_van_tltk/CHEP_TU_ENDNOTE.jsonl` — chỉ nhận tệp còn đúng SHA-256 đã
+    ghi lúc chép (tệp bị thay/sửa sau đó không được tính là toàn văn của bài)."""
+    bn = Path(out_dir) / "toan_van_tltk" / "CHEP_TU_ENDNOTE.jsonl"
+    try:
+        dong = bn.read_text(encoding="utf-8").splitlines()
+    except OSError:
+        return []
+    ra: List[Path] = []
+    for d in dong:
+        try:
+            r = json.loads(d)
+        except ValueError:
+            continue
+        if not isinstance(r, dict) or str(r.get("pmid") or "") != pmid or not isinstance(r.get("tep"), str):
+            continue
+        tep = bn.parent / Path(r["tep"]).name
+        try:
+            bam = hashlib.sha256(tep.read_bytes()).hexdigest()
+        except OSError:
+            continue
+        if bam == r.get("sha256"):
+            ra.append(tep)
+    return ra
 
 
 def _tien_to_doi(doi: Optional[str]) -> Optional[str]:

@@ -320,6 +320,30 @@
    "cu": "_DOI_TRONG_VAN = re.compile(r\"(?:\\bdoi[:\\s]\\s*|doi\\.org/)(10\\.\\d{4,9}/[^\\s;,)\\]»]+)\", re.I)",
    "moi": "_DOI_TRONG_VAN = re.compile(r\"(?:)(10\\.\\d{4,9}/[^\\s;,)\\]»]+)\", re.I)",
    "test": "tests/test_g0_tong_hop_doi_truc_tiep_20261216.py"
+  },
+  {
+   "ma": "G1-TACH-DOI-HAI-CHAM",
+   "chot": "[nguồn BTM 16/12] bỏ cắt «:» cuối DOI ⇒ sổ A2b sinh dòng «DOI:…):» thừa",
+   "tep": "tools/g1_quality_gate.py",
+   "cu": "            add_unique(dois, value.rstrip(\".,;:)\"))",
+   "moi": "            add_unique(dois, value.rstrip(\".,;)\"))",
+   "test": "tests/test_tach_doi_bien_nhan_20261216.py"
+  },
+  {
+   "ma": "DCN-BIEN-NHAN-PMID-DOI",
+   "chot": "[nguồn BTM 16/12] bỏ nối PMID ↔ tệp DOI qua biên nhận chép ⇒ toàn văn ADA mục 9 trong kho bị coi là vắng",
+   "tep": "tools/doi_chieu_nguon_g0.py",
+   "cu": "        ung += _tep_theo_bien_nhan(out_dir, pmid)",
+   "moi": "        pass",
+   "test": "tests/test_tach_doi_bien_nhan_20261216.py"
+  },
+  {
+   "ma": "DCN-BIEN-NHAN-BAM",
+   "chot": "[nguồn BTM 16/12] bỏ so băm biên nhận ⇒ tệp bị thay sau khi chép vẫn được tính là toàn văn của bài",
+   "tep": "tools/doi_chieu_nguon_g0.py",
+   "cu": "        if bam == r.get(\"sha256\"):",
+   "moi": "        if True:",
+   "test": "tests/test_tach_doi_bien_nhan_20261216.py"
   }
  ]
 }
