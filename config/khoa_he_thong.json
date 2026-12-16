@@ -1337,6 +1337,37 @@
     "vai": "he_thong",
     "ma": "khoa_he_thong"
    }
+  },
+  {
+   "ma": "TD-20261215-v1-39",
+   "phien_ban": 1,
+   "luc": "2026-12-15T22:09:16Z",
+   "ly_do": "G2 BTM: quyết định mã giả danh bác sĩ phụ trách chính + bảng mã bác sĩ (SOP v1.1 §6.3/§8, Phụ lục F) không vào sổ quy trình dữ liệu ⇒ thêm chốt QT-08 (đề cương ghi mã giả danh chủ thể mà an_danh/huy_bang_noi thiếu quyết định) và QT-09 (G2/G5/hồ sơ đơn vị phủ nhận mã trái đề cương); buoc_dang_mo in GÓI KÝ ĐÃ CHUẨN BỊ — CHỜ DỮ KIỆN THẬT khi cổng cứng DRAFT chỉ còn mục AUTO chờ dữ kiện; dạy agent dieu-phoi-g2, dao-duc-dang-ky",
+   "tep": [
+    "tools/buoc_dang_mo.py",
+    "tools/quy_trinh_du_lieu.py",
+    "tools/nhat_quan_xuyen_cong.py",
+    "tests/test_buoc_dang_mo_goi_ky_cho_du_kien_20261216.py",
+    "tests/test_quy_trinh_gia_danh_chu_the_20261216.py",
+    "config/dot_bien/g2-goi-ky-cho-du-kien-qt08-20261216.json",
+    ".claude/agents/dieu-phoi-g2.md",
+    ".claude/agents/dao-duc-dang-ky.md"
+   ],
+   "can_cu": [
+    {
+     "loai": "pr",
+     "gia_tri": "medical-ebm-automation#674"
+    },
+    {
+     "loai": "lenh",
+     "gia_tri": "python3 tools/kiem_dot_bien_dinh_ky.py --tai-cho --chi g2-goi-ky-cho-du-kien-qt08-20261216 (12/12 bị bắt)"
+    }
+   ],
+   "capa": null,
+   "tac_nhan": {
+    "vai": "he_thong",
+    "ma": "khoa_he_thong"
+   }
   }
  ]
 }
