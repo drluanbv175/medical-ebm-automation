@@ -1,5 +1,5 @@
 # A3, HỒ SƠ ĐẠO ĐỨC & ĐĂNG KÝ NGHIÊN CỨU | btm-dtd2-ngoai-tru-BVQY175
-> Tạo tự động: 2026-11-30 17:23 | Theo Helsinki (WMA, bản sửa 2024) · ICH-GCP E6(R3) · TT43/2024/TT-BYT · Luật 91/2025/QH15
+> Tạo tự động: 2026-12-16 04:40 | Theo Helsinki (WMA, bản sửa 2024) · ICH-GCP E6(R3) · TT43/2024/TT-BYT · Luật 91/2025/QH15
 > [BẢN NHÁP TỰ ĐỘNG — DRAFT Phiên bản 1.0 chờ phê duyệt]
 > Cần bác sĩ/chủ nhiệm kiểm chứng, chỉnh sửa và ký trước khi nộp Hội đồng đạo đức.
 
@@ -42,7 +42,7 @@ THÔNG TIN TỔNG QUAN:
  Lộ trình xét duyệt đề nghị: EXPEDITED REVIEW (hoặc EXEMPT nếu không có PII và rủi ro tối thiểu)
  Dân số tham gia: Người từ 18 tuổi, chẩn đoán đái tháo đường típ 2 (ICD-10 E11), quản lý ngoại trú tại Khoa Khám bệnh BVQY175, có ít nhất 2 lượt khám trong cửa sổ hồi cứu 01/01/2026–31/12/2026; loại trừ: lọc máu hoặc ghép thận, có thai, đái tháo đường típ 1 hoặc thể khác.
  Cỡ mẫu dự kiến: 385
- Thời gian nghiên cứu: Cửa sổ dữ liệu hồi cứu 01/01/2026–31/12/2026. Thời gian thực hiện dự kiến 11/2026–09/2027 theo sổ tiến độ đề tài. Mọi truy cập dữ liệu người bệnh cho đề tài (lập khung mẫu, trích thử, trích hồ sơ) chỉ bắt đầu sau khi Hội đồng Đạo đức BVQY175 phê duyệt (T0), Bệnh viện đồng ý cho sử dụng hồ sơ bệnh án cho nghiên cứu, SAP đã khoá ở cổng G4 và cửa sổ đã khép (sớm nhất tháng 02/2027), dự kiến 16/02–02/04/2027, gồm trích thử phiếu 16–19/02/2027.
+ Thời gian nghiên cứu: Cửa sổ dữ liệu hồi cứu 01/01/2026–31/12/2026. Thời gian thực hiện dự kiến 11/2026–09/2027 theo sổ tiến độ đề tài. Mọi truy cập dữ liệu người bệnh cho đề tài (lập khung mẫu, trích thử, trích hồ sơ) chỉ bắt đầu sau khi Hội đồng Y đức Bệnh viện Quân y 175 phê duyệt (T0), Bệnh viện đồng ý cho sử dụng hồ sơ bệnh án cho nghiên cứu, SAP đã khoá ở cổng G4 và cửa sổ đã khép (sớm nhất tháng 02/2027), dự kiến 16/02–02/04/2027, gồm trích thử phiếu 16–19/02/2027.
  Nguồn tài trợ: Không có tài trợ bên ngoài — chủ nhiệm tự túc kinh phí
  Xung đột lợi ích (COI): Có xung đột lợi ích không tài chính — chủ nhiệm là bác sĩ của khoa được đánh giá và trực tiếp trích dữ liệu; kế hoạch quản lý ở đề cương mục 2.7; khai đầy đủ ở Tài liệu 8
  Đăng ký nghiên cứu: Không bắt buộc đăng ký thử nghiệm. Nghiên cứu hồi cứu trên dữ liệu thứ cấp, không tuyển mới người tham gia
@@ -101,7 +101,7 @@ TÓM TẮT ĐỀ CƯƠNG (DRAFT, ngôn ngữ hành chính)
  Thiết kế: Nghiên cứu Cắt ngang Mô tả có phân tích (Analytical cross-sectional)
  Chuẩn báo cáo: STROBE + RECORD
  Nơi thực hiện: Khoa Khám bệnh, Bệnh viện Quân y 175, Thành phố Hồ Chí Minh. Bệnh viện quân đội tuyến cuối; người bệnh gồm quân nhân, người có BHYT và người khám dịch vụ, theo dõi ĐTĐ ở phòng khám nội tiết hoặc nội chung. Nguồn dữ liệu: hồ sơ bệnh án điện tử trên phần mềm eHospital (HIS của BVQY175), lượt khám, mã ICD-10, kết quả xét nghiệm, đơn thuốc ngoại trú.
- Quy trình: T0 = ngày Hội đồng Đạo đức BVQY175 phê duyệt. Trình tự: chốt G1, cỡ mẫu G3 và codebook (11/2026) → hội đồng 5 chuyên gia chấm độ giá trị nội dung của phiếu trích, sửa và chấm lại nếu cần (23/11–11/12/2026) → hồ sơ đạo đức G2 và SAP sẵn sàng G4 (09/11–11/12/2026) → nộp Hội đồng Khoa học, Đạo đức (14/12/2026) và xét duyệt (14/12/2026–15/02/2027) → khoá SAP trước khi trích hồ sơ → cửa sổ dữ liệu khép 31/12/2026 → lập khung mẫu, xếp ngẫu nhiên, trích thử 10 hồ sơ tập, khoá phiên bản phiếu và quy trình trích hồ sơ (16–19/02/2027) → chủ nhiệm trích hồ sơ trên eHospital, người thứ hai trích lại mẫu kiểm chứng, khoá dữ liệu G5 (22/02–02/04/2027) → phân tích G6 (05–16/04/2027) → bản thảo G7 (19/04–07/05/2027) → bình duyệt và liêm chính G8–G9 (10–28/05/2027) → nộp Tạp chí Y Dược Thực hành 175 (G10, từ 31/05/2027).
+ Quy trình: T0 = ngày Hội đồng Y đức Bệnh viện Quân y 175 phê duyệt. Trình tự: chốt G1, cỡ mẫu G3 và codebook (11/2026) → hội đồng 5 chuyên gia chấm độ giá trị nội dung của phiếu trích, sửa và chấm lại nếu cần (23/11–11/12/2026) → hồ sơ đạo đức G2 và SAP sẵn sàng G4 (09/11–11/12/2026) → nộp Hội đồng Khoa học, Đạo đức (14/12/2026) và xét duyệt (14/12/2026–15/02/2027) → khoá SAP trước khi trích hồ sơ → cửa sổ dữ liệu khép 31/12/2026 → lập khung mẫu, xếp ngẫu nhiên, trích thử 10 hồ sơ tập, khoá phiên bản phiếu và quy trình trích hồ sơ (16–19/02/2027) → chủ nhiệm trích hồ sơ trên eHospital, người thứ hai trích lại mẫu kiểm chứng, khoá dữ liệu G5 (22/02–02/04/2027) → phân tích G6 (05–16/04/2027) → bản thảo G7 (19/04–07/05/2027) → bình duyệt và liêm chính G8–G9 (10–28/05/2027) → nộp Tạp chí Y Dược Thực hành 175 (G10, từ 31/05/2027).
 
 5. RỦI RO TIỀM TÀNG VÀ BIỆN PHÁP BẢO VỆ:
  Mức nguy cơ tổng thể: TỐI THIỂU
@@ -165,9 +165,11 @@ NOT APPLICABLE, informed consent waiver requested (see Document 9).
 
 - **Cách thu thập:** Chủ nhiệm mở từng hồ sơ được chọn trên eHospital và ghi vào phiếu thu thập dựng từ codebook, theo quy tắc trích viết trước _(nguồn: G1 data_collection_method; SOP trích hồ sơ)_
 - **Ẩn danh / định danh:** Phiếu chỉ mang mã nghiên cứu, không ghi trường định danh nào của người bệnh _(nguồn: G1 data_collection_method; SOP trích hồ sơ)_
+- **Ẩn danh / định danh:** Bác sĩ phụ trách chính chỉ ghi bằng mã giả danh (BS-01, BS-02…), không ghi họ tên hay mã nhân viên lên phiếu hoặc REDCap _(nguồn: SOP trích hồ sơ v1.1 mục 6.3 phần A (QĐ-2 của chủ nhiệm 12/12/2026); đề cương nộp Phụ lục C câu 22)_
 - **Nhập liệu:** Nhập vào REDCap theo từ điển của đề tài; bản trích lại 10% nhập vào một dự án REDCap riêng dùng chung từ điển, giữ nguyên mã nghiên cứu _(nguồn: G3 bộ biến (nguoi_trich); phiếu thu thập)_
 - **Kiểm chứng chất lượng thu thập:** Người thứ hai độc lập với chủ nhiệm trích lại 10% hồ sơ chọn ngẫu nhiên (39 hồ sơ, hai đợt) và sàng lọc lại 10 hồ sơ bị loại; đồng thuận tính trên bản trích trước hoà giải; tỷ lệ đồng thuận mọi biến, kappa cho biến phân loại chính, ICC cho biến đếm; ngưỡng đồng thuận kết cục chính xn_du từ 95%, biến phân loại khác dưới 90% thì xem lại quy tắc trích _(nguồn: G1 data_collection_method; SOP trích hồ sơ §7; quyết định chủ nhiệm 20/11/2026 (kiểm định phiếu trích Q5–Q7))_
 - **Bảng nối / đối chiếu mã:** Bảng nối mã nghiên cứu với mã người bệnh lưu riêng trong tệp mã hoá, chỉ chủ nhiệm giữ, huỷ sau khi khoá dữ liệu _(nguồn: G1 data_collection_method; SOP trích hồ sơ)_
+- **Bảng nối / đối chiếu mã:** Bảng mã bác sĩ nối mã giả danh với bác sĩ của Khoa Khám bệnh, lưu, giữ và huỷ như bảng nối mã người bệnh (tệp mã hoá riêng, chỉ chủ nhiệm giữ, huỷ sau khi khoá dữ liệu); không đưa vào REDCap hay tệp phân tích _(nguồn: SOP trích hồ sơ v1.1 mục 8 (QĐ-2, QĐ-4 của chủ nhiệm 12/12/2026); đề cương nộp Phụ lục F (chủ nhiệm duyệt 14/12/2026))_
 - **Thời hạn lưu trữ:** Số liệu điện tử (và phiếu giấy nếu có) lưu 2 năm sau khi kết thúc nghiên cứu _(nguồn: PI chọn 15/11/2026 (phiếu đề xuất B3: «2 năm, xoá an toàn có biên bản (Khuyên dùng)»))_
 - **Hủy dữ liệu:** Hết thời hạn lưu trữ: tệp điện tử xoá an toàn, phiếu giấy (nếu có) huỷ bằng máy huỷ tài liệu, có biên bản _(nguồn: PI chọn 15/11/2026 (phiếu đề xuất B3: «2 năm, xoá an toàn có biên bản (Khuyên dùng)»))_
 - **Khác:** Thử nghiệm phiếu: hai người trích mở tối đa 20 hồ sơ tập ngoài mẫu nghiên cứu (10 vị trí cuối danh sách đã xếp ngẫu nhiên, thêm 10 nếu cần vòng hai) để thử phiếu; dữ liệu hồ sơ tập không đưa vào phân tích _(nguồn: đề cương nộp 4.6; quyết định chủ nhiệm 20/11/2026 (kiểm định phiếu trích))_
@@ -216,7 +218,7 @@ KẾ HOẠCH QUẢN LÝ DỮ LIỆU, Cấp IRB
  ☐ Mở hoàn toàn sau ẩn danh hóa
  Lựa chọn của chủ nhiệm (20/11/2026): chia sẻ có kiểm soát theo yêu cầu — bộ dữ
  liệu đã khử định danh kèm từ điển biến, sau khi công bố, cho mục đích nghiên
- cứu hợp lý, khi Bệnh viện và Hội đồng Đạo đức cho phép; ký thoả thuận sử dụng
+ cứu hợp lý, khi Bệnh viện và Hội đồng Y đức cho phép; ký thoả thuận sử dụng
  dữ liệu (DTA) trước. Không mở công khai vì dữ liệu lấy từ hồ sơ bệnh án theo
  cơ chế miễn đồng thuận.
 
@@ -228,7 +230,7 @@ KẾ HOẠCH QUẢN LÝ DỮ LIỆU, Cấp IRB
  Quy trình: theo qui định của đơn vị
 
 7. CUỐI NGHIÊN CỨU:
- ∎ Dữ liệu nhận dạng: Bảng nối mã nghiên cứu với mã người bệnh lưu riêng trong tệp mã hoá, chỉ chủ nhiệm giữ, huỷ sau khi khoá dữ liệu.
+ ∎ Dữ liệu nhận dạng: Bảng nối mã nghiên cứu với mã người bệnh lưu riêng trong tệp mã hoá, chỉ chủ nhiệm giữ, huỷ sau khi khoá dữ liệu; Bảng mã bác sĩ nối mã giả danh với bác sĩ của Khoa Khám bệnh, lưu, giữ và huỷ như bảng nối mã người bệnh (tệp mã hoá riêng, chỉ chủ nhiệm giữ, huỷ sau khi khoá dữ liệu); không đưa vào REDCap hay tệp phân tích.
  ∎ Dữ liệu ẩn danh hóa: lưu theo quy định lưu trữ y tế
  ∎ Backup: xóa an toàn (overwrite 3 lần tiêu chuẩn DoD)
 ---
@@ -376,14 +378,14 @@ Ngày: 2026-11-18
  nhân, được giảm thiểu bằng các biện pháp bảo mật nêu dưới đây.
 
 ĐẶC ĐIỂM DỮ LIỆU VÀ CAN THIỆP (mô tả đúng để Hội đồng xét):
-☑ Dùng hồ sơ có sẵn, GIẢ DANH HOÁ (chưa ẩn danh hoàn toàn cho tới khi huỷ bảng nối): Phiếu chỉ mang mã nghiên cứu, không ghi trường định danh nào của người bệnh; Bảng nối mã nghiên cứu với mã người bệnh lưu riêng trong tệp mã hoá, chỉ chủ nhiệm giữ, huỷ sau khi khoá dữ liệu
+☑ Dùng hồ sơ có sẵn, GIẢ DANH HOÁ (chưa ẩn danh hoàn toàn cho tới khi huỷ bảng nối): Phiếu chỉ mang mã nghiên cứu, không ghi trường định danh nào của người bệnh; Bác sĩ phụ trách chính chỉ ghi bằng mã giả danh (BS-01, BS-02…), không ghi họ tên hay mã nhân viên lên phiếu hoặc REDCap; Bảng nối mã nghiên cứu với mã người bệnh lưu riêng trong tệp mã hoá, chỉ chủ nhiệm giữ, huỷ sau khi khoá dữ liệu; Bảng mã bác sĩ nối mã giả danh với bác sĩ của Khoa Khám bệnh, lưu, giữ và huỷ như bảng nối mã người bệnh (tệp mã hoá riêng, chỉ chủ nhiệm giữ, huỷ sau khi khoá dữ liệu); không đưa vào REDCap hay tệp phân tích
 ☑ Không có can thiệp/thủ thuật bổ sung lên người tham gia
 ☑ Rủi ro không vượt nguy cơ tối thiểu nhờ giả danh hoá và các biện pháp bảo mật nêu trên
 ☑ Không khả thi yêu cầu ICF đầy đủ (hồi cứu hồ sơ đã có sẵn, không tiếp xúc người bệnh)
 
 ĐẢM BẢO BẢO MẬT:
 Loại dữ liệu: Chủ nhiệm mở từng hồ sơ được chọn trên eHospital và ghi vào phiếu thu thập dựng từ codebook, theo quy tắc trích viết trước
-Mã hóa: Phiếu chỉ mang mã nghiên cứu, không ghi trường định danh nào của người bệnh; Bảng nối mã nghiên cứu với mã người bệnh lưu riêng trong tệp mã hoá, chỉ chủ nhiệm giữ, huỷ sau khi khoá dữ liệu
+Mã hóa: Phiếu chỉ mang mã nghiên cứu, không ghi trường định danh nào của người bệnh; Bác sĩ phụ trách chính chỉ ghi bằng mã giả danh (BS-01, BS-02…), không ghi họ tên hay mã nhân viên lên phiếu hoặc REDCap; Bảng nối mã nghiên cứu với mã người bệnh lưu riêng trong tệp mã hoá, chỉ chủ nhiệm giữ, huỷ sau khi khoá dữ liệu; Bảng mã bác sĩ nối mã giả danh với bác sĩ của Khoa Khám bệnh, lưu, giữ và huỷ như bảng nối mã người bệnh (tệp mã hoá riêng, chỉ chủ nhiệm giữ, huỷ sau khi khoá dữ liệu); không đưa vào REDCap hay tệp phân tích
 Quyền truy cập: Chỉ nhóm nghiên cứu
 Kế hoạch hủy: Số liệu điện tử (và phiếu giấy nếu có) lưu 2 năm sau khi kết thúc nghiên cứu; Hết thời hạn lưu trữ: tệp điện tử xoá an toàn, phiếu giấy (nếu có) huỷ bằng máy huỷ tài liệu, có biên bản
 
@@ -406,7 +408,7 @@ Chữ ký chủ nhiệm: [CẦN KÝ] | Ngày: ___/___/2026
 **Thời điểm:** TÙY CHỌN. Hồi cứu dữ liệu thứ cấp, không tuyển người tham gia mới (PI đã chốt, gate_params.G2.recruitment_mode)
 
 **Nghiên cứu tương tự đã đăng ký (prior art, tra thật trên ClinicalTrials.gov API v2):**
-> **ĐÃ TRA THẬT ngày 2026-11-30** trên ClinicalTrials.gov API v2 với truy vấn `("Diabetes Mellitus, Type 2"[Mesh] OR "type 2 diabetes"[tiab]) AND ("Renal Insufficiency, Chronic"[Mesh] OR "Diabetic Nephropathies"[Mesh] OR "chronic kidney disease"[tiab] OR albuminuria[tiab]) AND ("Guideline Adherence"[Mesh] OR "Practice Patterns, Physicians'"[Mesh] OR "care gap"[tiab] OR "albuminuria testing"[tiab] OR "albuminuria screening"[tiab] OR undiagnosed[tiab] OR underdiagnos*[tiab] OR underuse[tiab] OR underutili*[tiab]) AND (outpatient*[tiab] OR "Ambulatory Care"[Mesh] OR "Primary Health Care"[Mesh] OR "primary care"[tiab]) AND 2019:2026[dp]` — **0 hồ sơ khớp**, trong đó **0 đang/sắp tuyển**. Tra lại: https://clinicaltrials.gov/search?term=%28%22Diabetes+Mellitus%2C+Type+2%22+OR+%22type+2+diabetes%22+%29+AND+%28%22Renal+Insufficiency%2C+Chronic%22+OR+%22Diabetic+Nephropathies%22+OR+%22chronic+kidney+disease%22+OR+albuminuria+%29+AND+%28%22Guideline+Adherence%22+OR+%22Practice+Patterns%2C+Physicians%27%22+OR+%22care+gap%22+OR+%22albuminuria+testing%22+OR+%22albuminuria+screening%22+OR+undiagnosed+OR+underdiagnos%2A+OR+underuse+OR+underutili%2A+%29+AND+%28outpatient%2A+OR+%22Ambulatory+Care%22+OR+%22Primary+Health+Care%22+OR+%22primary+care%22+%29+AND+2019%3A2026
+> **ĐÃ TRA THẬT ngày 2026-12-16** trên ClinicalTrials.gov API v2 với truy vấn `("Diabetes Mellitus, Type 2"[Mesh] OR "type 2 diabetes"[tiab]) AND ("Renal Insufficiency, Chronic"[Mesh] OR "Diabetic Nephropathies"[Mesh] OR "chronic kidney disease"[tiab] OR albuminuria[tiab]) AND ("Guideline Adherence"[Mesh] OR "Practice Patterns, Physicians'"[Mesh] OR "care gap"[tiab] OR "albuminuria testing"[tiab] OR "albuminuria screening"[tiab] OR undiagnosed[tiab] OR underdiagnos*[tiab] OR underuse[tiab] OR underutili*[tiab]) AND (outpatient*[tiab] OR "Ambulatory Care"[Mesh] OR "Primary Health Care"[Mesh] OR "primary care"[tiab]) AND 2019:2026[dp]` — **0 hồ sơ khớp**, trong đó **0 đang/sắp tuyển**. Tra lại: https://clinicaltrials.gov/search?term=%28%22Diabetes+Mellitus%2C+Type+2%22+OR+%22type+2+diabetes%22+%29+AND+%28%22Renal+Insufficiency%2C+Chronic%22+OR+%22Diabetic+Nephropathies%22+OR+%22chronic+kidney+disease%22+OR+albuminuria+%29+AND+%28%22Guideline+Adherence%22+OR+%22Practice+Patterns%2C+Physicians%27%22+OR+%22care+gap%22+OR+%22albuminuria+testing%22+OR+%22albuminuria+screening%22+OR+undiagnosed+OR+underdiagnos%2A+OR+underuse+OR+underutili%2A+%29+AND+%28outpatient%2A+OR+%22Ambulatory+Care%22+OR+%22Primary+Health+Care%22+OR+%22primary+care%22+%29+AND+2019%3A2026
 > Đây là kết quả tra THẬT (khác hẳn "CHƯA TRA ĐƯỢC"): không có hồ sơ đăng ký nào khớp truy vấn này.
 > Lưu ý: ClinicalTrials.gov không bao phủ mọi đăng ký. WHO ICTRP, PROSPERO (nếu SR/MA) và đăng ký trong nước vẫn cần bác sĩ tự tra.
 

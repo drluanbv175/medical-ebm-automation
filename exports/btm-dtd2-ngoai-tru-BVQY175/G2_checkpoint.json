@@ -2,7 +2,7 @@
   "study": "btm-dtd2-ngoai-tru-BVQY175",
   "gate": "G2",
   "gate_status": "DRAFT_NEEDS_HUMAN_COMPLETION — G2 CHƯA ĐƯỢC KHÓA",
-  "generated_at": "2026-11-30T17:23:15.954041",
+  "generated_at": "2026-12-16T04:40:49.970835",
   "quality_contract_version": "G2-2026.1",
   "g2_status": "PENDING",
   "design_ambiguous": false,
@@ -19,7 +19,7 @@
     "n_trials": 0,
     "n_active": 0,
     "error": null,
-    "checked_at": "2026-11-30T17:23:14",
+    "checked_at": "2026-12-16T04:40:47",
     "search_url": "https://clinicaltrials.gov/search?term=%28%22Diabetes+Mellitus%2C+Type+2%22+OR+%22type+2+diabetes%22+%29+AND+%28%22Renal+Insufficiency%2C+Chronic%22+OR+%22Diabetic+Nephropathies%22+OR+%22chronic+kidney+disease%22+OR+albuminuria+%29+AND+%28%22Guideline+Adherence%22+OR+%22Practice+Patterns%2C+Physicians%27%22+OR+%22care+gap%22+OR+%22albuminuria+testing%22+OR+%22albuminuria+screening%22+OR+undiagnosed+OR+underdiagnos%2A+OR+underuse+OR+underutili%2A+%29+AND+%28outpatient%2A+OR+%22Ambulatory+Care%22+OR+%22Primary+Health+Care%22+OR+%22primary+care%22+%29+AND+2019%3A2026",
     "pending_action": null,
     "samples": []
@@ -60,7 +60,7 @@
   "sinh_lai": {
     "giu_ban_bien_tap": false,
     "trang_thai_dau": "KHONG_CO_DAU",
-    "ly_do": "sinh lại CÓ CHỦ ĐÍCH theo cờ --regenerate (bản cũ đã sao lưu .bak-*)",
+    "ly_do": "",
     "dau_vao_doi": "",
     "dau_vao_hien_hanh": {
       "design_code": "cross_sectional",
@@ -159,7 +159,7 @@
         "label": "Mục WHO TRDS tự điền đã được PI khai (9 tiêu đề công khai, 12 tình trạng sức khỏe, 15 masking của RCT)",
         "status": "PASS",
         "evidence": "mục 9/12 (và masking RCT) đã do PI khai",
-        "action": "Khai gate_params.G2.public_title (ngôn ngữ đại chúng), gate_params.G2.health_condition và — với RCT — gate_params.G1.blinding, rồi chạy lại run_g2_auto.py để làm mới bản đăng ký."
+        "action": "Khai gate_params.G2.public_title (ngôn ngữ đại chúng), gate_params.G2.health_condition; với thử nghiệm (RCT, một nhánh, can thiệp không ngẫu nhiên) khai gate_params.G1.blinding và — ngoài RCT — gate_params.G2.primary_purpose; biến thể trước–sau/chuỗi thời gian khai gate_params.G1.interventional; rồi chạy lại run_g2_auto.py để làm mới bản đăng ký."
       },
       {
         "id": "G2-AUTO-10",
@@ -174,6 +174,13 @@
         "status": "PASS",
         "evidence": "không thuộc diện bắt buộc đăng ký",
         "action": "PI sửa gate_params.G2: registration_required=true + registration_registry (ClinicalTrials.gov/WHO ICTRP; PROSPERO với SR/MA), đăng ký rồi mới tuyển — hoặc sửa recruitment_mode nếu thật ra là hồi cứu dữ liệu thứ cấp."
+      },
+      {
+        "id": "G2-AUTO-12",
+        "label": "Bảo vệ bổ sung cho nhóm dễ tổn thương có trong quần thể (CIOMS 2016 hướng dẫn 15–19)",
+        "status": "PASS",
+        "evidence": "quần thể/tiêu chí chọn G1 không chứa nhóm dễ tổn thương theo bộ sàng lọc CIOMS 15–19 (từ khoá — Hội đồng Đạo đức vẫn thẩm định)",
+        "action": "dao-duc-dang-ky soạn gate_params.G2.bao_ve_nhom_de_ton_thuong.<mã nhóm>.{ly_do_dua_vao, bien_phap_bao_ve[, nguy_co_thai_tre | nguoi_dai_dien_hop_phap]} theo CIOMS 2016 hướng dẫn 15–19 cho đúng đề tài, rồi chạy lại run_g2_auto.py (sinh Tài liệu 3b)."
       },
       {
         "id": "G2-AUTO-09",
@@ -242,14 +249,24 @@
         "url": "https://www.who.int/tools/clinical-trials-registry-platform/network/who-data-set"
       },
       {
+        "standard": "CIOMS International Ethical Guidelines for Health-related Research Involving Humans (2016)",
+        "scope": "Đánh giá đạo đức, đồng thuận, nhóm dễ tổn thương và chia sẻ lợi ích trong nghiên cứu sức khoẻ",
+        "url": "https://cioms.ch/wp-content/uploads/2017/01/WEB-CIOMS-EthicalGuidelines.pdf"
+      },
+      {
         "standard": "Thông tư 43/2024/TT-BYT",
         "scope": "Tổ chức và hoạt động Hội đồng Đạo đức trong nghiên cứu y sinh học tại Việt Nam",
-        "url": "https://vbpl.vn/TW/Pages/vbpq-van-ban-goc.aspx?ItemID=172919"
+        "url": "https://vbpl.vn/van-ban/chi-tiet/thong-tu-so-thong-tu-43-2024-tt-byt-quy-dinh-viec-thanh-lap-to-chuc-va-hoat-dong-cua-hoi-dong-dao-duc-trong-nghien-cuu-y-sinh-hoc-do-bo-truong-bo-y-te-ban-hanh--172919"
       },
       {
         "standard": "Luật 91/2025/QH15 và Nghị định 356/2025/NĐ-CP",
         "scope": "Bảo vệ dữ liệu cá nhân tại Việt Nam",
         "url": "https://vanban.chinhphu.vn/?classid=1&docid=214590&pageid=27160&typegroup="
+      },
+      {
+        "standard": "ICMJE Recommendations (Updated January 2026)",
+        "scope": "NTC-G2-3: đăng ký thử nghiệm trước khi tuyển người tham gia đầu tiên",
+        "url": "https://www.icmje.org/recommendations/"
       }
     ],
     "scope_statement": "PASS_G2_APPROVED chỉ xác nhận dấu vết IRB/IEC, phiên bản và đăng ký đã cung cấp cho hệ thống. HMAC cục bộ không tự chứng minh tính độc lập của Hội đồng; hồ sơ gốc và quyết định thật vẫn phải được kiểm tra.",
