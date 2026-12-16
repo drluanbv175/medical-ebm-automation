@@ -3901,8 +3901,8 @@
    "ma": "KC-ITS-BANG1-KHONG-KD",
    "chot": "[G6·Bảng 1] chuỗi thời gian không kiểm định hai giai đoạn",
    "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
-   "cu": "        t1 = RSA.table1_descriptive(df, nhom, _bien_bang1(df, loai, ts, nhom), kiem_dinh_nen=not (chuoi or rct))",
-   "moi": "        t1 = RSA.table1_descriptive(df, nhom, _bien_bang1(df, loai, ts, nhom), kiem_dinh_nen=not rct)",
+   "cu": "                                    kiem_dinh_nen=not (chuoi or rct or ct))",
+   "moi": "                                    kiem_dinh_nen=not (rct or ct))",
    "test": "tests/test_its_gia_lap_20261204.py"
   },
   {
@@ -7133,8 +7133,8 @@
    "ma": "COX-SK-R-NAP",
    "chot": "[Cox su_kien] bien_can_cho_r nạp cột biến cố",
    "tep": "tools/run_g6_auto.py",
-   "cu": "          v.get(\"su_kien_col\")]  # 06/12/2026: chỉ báo biến cố Cox",
-   "moi": "          None]  # 06/12/2026: chỉ báo biến cố Cox",
+   "cu": "          v.get(\"su_kien_col\"),  # 06/12/2026: chỉ báo biến cố Cox",
+   "moi": "          None,  # 06/12/2026: chỉ báo biến cố Cox",
    "test": "tests/test_g6_cox_su_kien_20261206.py"
   },
   {
@@ -7397,8 +7397,8 @@
    "ma": "M2-G6-GD-TL",
    "chot": "[nguy cơ cạnh tranh G6-AUTO-15] vi phạm tỷ lệ cần xử lý định trước cox_thoi_gian",
    "tep": "tools/gia_dinh_mo_hinh.py",
-   "cu": "\"vi_pham\", gt, \"cox_thoi_gian\", None,",
-   "moi": "\"vi_pham\", gt, None, None,",
+   "cu": "_kiem(\"canh_tranh\", \"ti_le_duoi_phan_phoi\", ten, \"vi_pham\", gt, \"cox_thoi_gian\", None,",
+   "moi": "_kiem(\"canh_tranh\", \"ti_le_duoi_phan_phoi\", ten, \"vi_pham\", gt, None, None,",
    "test": "tests/test_canh_tranh_g6_20261206.py"
   },
   {
@@ -7549,8 +7549,8 @@
    "ma": "M3-G6-BANG1-HB",
    "chot": "[điểm xu hướng Bảng 1] quần thể Bảng 1 đủ cả hiệp biến của mô hình điểm xu hướng",
    "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
-   "cu": "    if loai in (\"canh_tranh\", \"diem_xu_huong\"):  # quần thể Bảng 1",
-   "moi": "    if loai in (\"canh_tranh\",):  # quần thể Bảng 1",
+   "cu": "    if loai in (\"canh_tranh\", \"diem_xu_huong\", \"ca_thuan_tap\"):  # quần thể Bảng 1",
+   "moi": "    if loai in (\"canh_tranh\", \"ca_thuan_tap\"):  # quần thể Bảng 1",
    "test": "tests/test_diem_xu_huong_g6_20261206.py"
   },
   {
@@ -7837,8 +7837,8 @@
    "ma": "M4-G6-BANG1-NHOM",
    "chot": "Bảng 1 của nhị thức âm chia theo nhóm so sánh (nhom), không theo kết cục đếm",
    "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
-   "cu": "\"nhi_thuc_am\": ts.get(\"nhom\")}.get(loai)",
-   "moi": "\"nhi_thuc_am\": ts.get(\"outcome\")}.get(loai)",
+   "cu": "\"diem_xu_huong\": ts.get(\"nhom\"), \"nhi_thuc_am\": ts.get(\"nhom\"),",
+   "moi": "\"diem_xu_huong\": ts.get(\"nhom\"), \"nhi_thuc_am\": ts.get(\"outcome\"),",
    "test": "tests/test_nhi_thuc_am_g6_20261206.py"
   },
   {
@@ -8157,8 +8157,8 @@
    "ma": "M5-G6-BANG1-LOAI",
    "chot": "đồng thuận có Bảng 1 riêng (một cột «Toàn bộ»)",
    "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
-   "cu": "\"diem_xu_huong\", \"nhi_thuc_am\", \"dong_thuan\", \"mot_nhanh\", \"n_cua_1\", \"delphi\"):",
-   "moi": "\"diem_xu_huong\", \"nhi_thuc_am\", \"mot_nhanh\", \"n_cua_1\", \"delphi\"):",
+   "cu": "\"diem_xu_huong\", \"nhi_thuc_am\", \"dong_thuan\", \"mot_nhanh\", \"n_cua_1\", \"delphi\", \"ca_thuan_tap\"):",
+   "moi": "\"diem_xu_huong\", \"nhi_thuc_am\", \"mot_nhanh\", \"n_cua_1\", \"delphi\", \"ca_thuan_tap\"):",
    "test": "tests/test_dong_thuan_g6_20261206.py"
   },
   {
@@ -8805,8 +8805,8 @@
    "ma": "TV2-G7-16A",
    "chot": "[G7 STROBE 16a] nêu rõ «hiệu chỉnh theo» các hiệp biến",
    "tep": "tools/run_g7_auto.py",
-   "cu": "    hb_txt = (f\" hiệu chỉnh theo các hiệp biến định trước {_mot_dong(', '.join(hb), 200)} (biến và lý do chọn theo phần \"",
-   "moi": "    hb_txt = (f\" theo các hiệp biến định trước {_mot_dong(', '.join(hb), 200)} (biến và lý do chọn theo phần \"",
+   "cu": "    # biến nằm ở phần phân tích đa biến của SAP đã khoá — dẫn chiếu, không chép lại; không in chữ số (bộ tự kiểm số G6).\n    hb_txt = (f\" hiệu chỉnh theo các hiệp biến định trước {_mot_dong(', '.join(hb), 200)} (biến và lý do chọn theo phần \"",
+   "moi": "    # biến nằm ở phần phân tích đa biến của SAP đã khoá — dẫn chiếu, không chép lại; không in chữ số (bộ tự kiểm số G6).\n    hb_txt = (f\" theo các hiệp biến định trước {_mot_dong(', '.join(hb), 200)} (biến và lý do chọn theo phần \"",
    "test": "tests/test_tron_vong_canh_tranh_20261206.py"
   },
   {
