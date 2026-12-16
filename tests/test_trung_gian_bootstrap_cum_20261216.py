@@ -108,3 +108,45 @@ def test_bootstrap_cum_ktc_rong_hon_quasi_bayes_khi_co_gom_cum(ket_qua):
     # dữ liệu giả lập có hiệu ứng cụm ở cả phơi nhiễm và kết cục ⇒ KTC tính cụm phải rộng hơn KTC bỏ qua cụm
     qb, b = ket_qua["qb"]["uoc_luong"], ket_qua["b1"]["uoc_luong"]
     assert _rong(b["tong"]) > 1.15 * _rong(qb["tong"])
+
+
+# ── Chốt thuần Python trên DÒNG THI HÀNH của khối R (16/12/2026) ──────────────────────────────────────────────────────
+# Sổ đột biến định kỳ chạy trên CI không có R (hợp đồng `.github/workflows/dot-bien-dinh-ky.yml`: «test trong sổ là test
+# thuần Python»). Các test hành vi ở trên cần Rscript nên bị bỏ qua trên CI ⇒ bốn đột biến TGB-R-* «sống sót» ở tàu gộp
+# #682 dù trên máy có R đều bị bắt. Các chốt dưới đây đọc mã R của nhánh bootstrap_cum (bỏ dòng chú thích) và đòi đúng
+# bốn bất biến: lấy mẫu theo CỤM, ước lượng điểm từ mô hình toàn dữ liệu, độ nhạy áp ở từng lần lặp, đếm đủ lần hỏng.
+import re  # noqa: E402
+
+import cau_noi_r as CR  # noqa: E402
+
+
+def _ma_r_nhanh_bootstrap() -> list[str]:
+    """Các dòng mã R thi hành (đã bỏ chú thích) của khối `if (la_boot) { … } else {` trong R_TRUNG_GIAN."""
+    dong = [d.split("#", 1)[0].rstrip() for d in CR.R_TRUNG_GIAN.splitlines()]
+    dau = dong.index("if (la_boot) {")
+    cuoi = dong.index("} else {", dau)
+    return [d.strip() for d in dong[dau + 1:cuoi] if d.strip()]
+
+
+def test_r_bootstrap_lay_mau_lai_theo_cum_khong_theo_dong():
+    ma = _ma_r_nhanh_bootstrap()
+    assert "chon <- sample(ds_cum, length(ds_cum), replace = TRUE)" in ma
+    idx = [d for d in ma if d.startswith("idx <- ")]
+    assert idx == ["idx <- unlist(lapply(chon, function(cc) which(cum == cc)), use.names = FALSE)"], idx
+
+
+def test_r_bootstrap_uoc_luong_diem_tu_mo_hinh_toan_du_lieu():
+    ma = " ".join(_ma_r_nhanh_bootstrap())
+    assert re.search(r"uoc_luong = tom\(mau\[\[1\]\], mle\(K0, 1\)\)", ma), "ước lượng điểm phải là mle(K0, 1)"
+    assert re.search(r"acme = tom\(mau\[\[i \+ 1\]\], mle\(K0, HE_SO_NHAY\[i\]\)\)\$acme", ma)
+
+
+def test_r_bootstrap_do_nhay_ap_o_tung_lan_lap():
+    ma = _ma_r_nhanh_bootstrap()
+    assert "for (i in seq_along(he_so)) mau[[i]] <- rbind(mau[[i]], mle(K, he_so[i]))" in ma
+
+
+def test_r_bootstrap_dem_du_lan_lap_hong():
+    ma = _ma_r_nhanh_bootstrap()
+    assert "if (is.null(K)) { hong <- hong + 1L; next }" in ma
+    assert [d for d in ma if d.startswith("dung <- ")] == ["dung <- CH$so_lap - hong"]

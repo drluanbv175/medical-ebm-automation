@@ -1437,6 +1437,30 @@
     "vai": "he_thong",
     "ma": "khoa_he_thong"
    }
+  },
+  {
+   "ma": "TD-20261216-v1-45",
+   "phien_ban": 1,
+   "luc": "2026-12-16T02:46:48Z",
+   "ly_do": "Chốt thuần Python trên dòng thi hành của khối R bootstrap_cum (lấy mẫu theo cụm · ước lượng điểm mle(K0, 1) · độ nhạy từng lần lặp · đếm lần hỏng). CI đột biến không có R theo hợp đồng workflow dot-bien («test trong sổ là test thuần Python») ⇒ bốn đột biến TGB-R-* sống sót ở mảnh 2 của tàu gộp #682 dù máy có R đều bắt. Sửa test tại nguồn, không đổi workflow, không xoá đột biến.",
+   "tep": [
+    "tests/test_trung_gian_bootstrap_cum_20261216.py"
+   ],
+   "can_cu": [
+    {
+     "loai": "lenh",
+     "gia_tri": "python3 tools/kiem_dot_bien_dinh_ky.py --chi TGB-R-* (PATH không có Rscript)"
+    },
+    {
+     "loai": "pr",
+     "gia_tri": "drluanbv175/medical-ebm-automation#682"
+    }
+   ],
+   "capa": "CAPA-20261203-01",
+   "tac_nhan": {
+    "vai": "he_thong",
+    "ma": "khoa_he_thong"
+   }
   }
  ]
 }
