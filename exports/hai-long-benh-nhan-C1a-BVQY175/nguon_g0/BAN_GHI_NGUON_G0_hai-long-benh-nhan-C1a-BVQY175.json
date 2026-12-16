@@ -1698,7 +1698,7 @@
    "thuc_nghiem": true,
    "doi_tuong_do": "nguoi_benh",
    "khai_niem": "phu",
-   "quan_the": "cung",
+   "quan_the": "con",
    "cach_do": [
     "phong_van"
    ],
@@ -1741,9 +1741,23 @@
      "ung_ho": [
       "quan_the"
      ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "có thực hiện ít nhất 1 chỉ định cận lâm sàng (CLS) và đồng ý tham gia nghiên cứu",
+     "ung_ho": [
+      "quan_the"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "Không có chỉ định thực hiện CLS",
+     "ung_ho": [
+      "quan_the"
+     ]
     }
    ],
-   "ghi_chu": "Tỷ lệ hài lòng chung (điểm ≥ 4, nhị phân) và theo khía cạnh của bộ phiếu Bộ Y tế ở người bệnh khám dịch vụ yêu cầu tại Khoa Khám bệnh bệnh viện đa khoa tỉnh ⇒ kết cục phụ; khám yêu cầu chỉ là bối cảnh khác ⇒ cùng quần thể."
+   "ghi_chu": "Tỷ lệ hài lòng chung (điểm ≥ 4, nhị phân) và theo khía cạnh của bộ phiếu Bộ Y tế ở người bệnh khám dịch vụ yêu cầu tại Khoa Khám bệnh bệnh viện đa khoa tỉnh ⇒ kết cục phụ; tiêu chuẩn chọn chỉ nhận người bệnh có ít nhất một chỉ định cận lâm sàng và tiêu chuẩn loại trừ loại người không có chỉ định cận lâm sàng ⇒ QUẦN THỂ CON của quần thể đề tài (người bệnh hoàn thành lượt khám, có hoặc không làm cận lâm sàng) ⇒ gián tiếp theo thang 18/11 (sửa 2026-12-16, CAPA-20261216-01, mục 28 kiểm máy Claude API: bản ghi trước neo quần thể vào câu mục tiêu, bỏ sót tiêu chuẩn chọn)."
   },
   "doi:10.51298/vmj.v549i2.13771": {
    "thuc_nghiem": true,

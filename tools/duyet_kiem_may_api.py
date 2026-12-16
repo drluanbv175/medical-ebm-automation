@@ -594,7 +594,9 @@ def ghi_phan_xu(study: str, du_lieu: Any, ap_dung: bool, goc: Path = REPO) -> Di
     nguoi = str(du_lieu.get("nguoi_phan_xu") or "").strip()
     if not nguoi:
         raise ValueError("thiếu «nguoi_phan_xu» (vd «agent — đối chiếu toàn văn»)")
-    if re.search(r"bác sĩ|bac si|PI\b", nguoi, re.I):
+    # 16/12/2026: «PI\b» không có mốc đầu từ ⇒ khớp đuôi chữ «API» («lượt kiểm máy Claude API») và chặn nhầm phân xử
+    # hợp lệ của agent ⇒ đòi «PI» là MỘT TỪ riêng.
+    if re.search(r"bác sĩ|bac si|\bPI\b", nguoi, re.I):
         raise ValueError("phân xử của agent không được ghi tên vai bác sĩ/PI — nhãn bác sĩ đi qua `ghi --loi`")
     loai_cua = {m["khoa"]: loai for loai, x in bcs.items() if not x.get("hong") for m in x["muc"]}
     d = _doc_json(tep_phan_xu(study, goc))
