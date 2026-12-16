@@ -1702,6 +1702,40 @@
     "vai": "he_thong",
     "ma": "khoa_he_thong"
    }
+  },
+  {
+   "ma": "TD-20261216-v1-48",
+   "phien_ban": 1,
+   "luc": "2026-12-16T07:15:07Z",
+   "ly_do": "Luật G0-AUTO-09 nhận «tong_hop» dẫn nguồn trực tiếp bằng DOI (bài trực tiếp chỉ có DOI, vd tạp chí trong nước) — bác sĩ duyệt nguyên văn «Duyệt cả hai» 16/12/2026; đợt chuẩn DC-20261216-G0-DOI-TRUC-TIEP + phép đo tác động đọc bản lưu (10 bản lưu G0 thật đều DAT, 0 khoá hiện hành bị ảnh hưởng); test hành vi 10 ca + 4 mục đột biến; dạy tong-quan-y-van, dieu-phoi-g0; sinh lại manifest agent.",
+   "tep": [
+    "tools/g0_tong_hop.py",
+    "tests/test_g0_tong_hop_doi_truc_tiep_20261216.py",
+    "config/dot_chuan_cong.json",
+    "config/dot_bien/khoa-on-dinh-noi-dung-g0-20261216.json",
+    ".claude/agents/tong-quan-y-van.md",
+    ".claude/agents/dieu-phoi-g0.md",
+    "runtime/manifests/agent_source_manifest.csv"
+   ],
+   "can_cu": [
+    {
+     "loai": "commit",
+     "gia_tri": "6611a153"
+    },
+    {
+     "loai": "pr",
+     "gia_tri": "drluanbv175/medical-ebm-automation#677"
+    },
+    {
+     "loai": "tieu_chi",
+     "gia_tri": "tests/test_g0_tong_hop_doi_truc_tiep_20261216.py"
+    }
+   ],
+   "capa": "CAPA-20261216-01",
+   "tac_nhan": {
+    "vai": "he_thong",
+    "ma": "khoa_he_thong"
+   }
   }
  ]
 }
