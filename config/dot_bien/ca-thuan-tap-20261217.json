@@ -152,6 +152,30 @@
       "cu": "\"hr\": 1.33, \"n\": 1827, \"n_tieu\": 768,",
       "moi": "\"hr\": 1.33, \"n\": 1826, \"n_tieu\": 768,",
       "test": "tests/test_bien_the_ca_thuan_tap_20261217.py"
+    },
+    {
+      "ma": "CT-PP-KHONG-ALPHA",
+      "chot": "[Ca–thuần tập] Câu phương pháp vào bản thảo không viết «α = …» (G7-AUTO-06)",
+      "tep": "tools/mo_hinh_ca_thuan_tap.py",
+      "cu": "f\"tỷ lệ chọn tiểu thuần tập {d['n_tieu']}/{d['N']}\")}",
+      "moi": "f\"tỷ lệ chọn tiểu thuần tập α = {d['n_tieu']}/{d['N']}\")}",
+      "test": "tests/test_bien_the_ca_thuan_tap_20261217.py"
+    },
+    {
+      "ma": "CT-G6-NPV-PHAN-TANG",
+      "chot": "[Ca–thuần tập] G6 đòi lời gọi cch(stratum=…)/twophase(strata=…) cho tiểu thuần tập phân tầng",
+      "tep": "tools/g6_quality_gate.py",
+      "cu": "\"ca_thuan_tap_phan_tang\": (re.compile(r\"\\bcch\\s*\\(\" + _DOI_SO + r\"\\bstratum\\s*=|\\btwophase\\s*\\(\"",
+      "moi": "\"ca_thuan_tap_phan_tang\": (re.compile(r\"\\bcch\\s*\\(\" + r\"|\\btwophase\\s*\\(\"",
+      "test": "tests/test_bien_the_ca_thuan_tap_20261217.py"
+    },
+    {
+      "ma": "CT-G6-NPV-CANH-TRANH",
+      "chot": "[Ca–thuần tập] G6 đòi mô hình cạnh tranh có trọng số tiểu thuần tập (weights = …)",
+      "tep": "tools/g6_quality_gate.py",
+      "cu": "re.compile(r\"\\b(?:coxph|crr|FGR|CSC)\\s*\\(\" + _DOI_SO + r\"\\bweights\\s*=\")),",
+      "moi": "re.compile(r\"\\b(?:coxph|crr|FGR|CSC)\\s*\\(\")),",
+      "test": "tests/test_bien_the_ca_thuan_tap_20261217.py"
     }
   ]
 }

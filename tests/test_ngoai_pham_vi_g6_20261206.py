@@ -39,7 +39,7 @@ def _ma(sap4: str) -> list[str]:
 # ───────────────────────────── (a) bảng máy đọc nhất quán ─────────────────────────────
 def test_bang_ngoai_pham_vi_nhat_quan():
     ma = [m for m, _, _ in HD.NGOAI_PHAM_VI]
-    assert len(ma) == len(set(ma)) == 18
+    assert len(ma) == len(set(ma)) == 20  # 17/12/2026: + hai mục kết hợp ca–thuần tập
     assert set(HD.GOI_Y_NGOAI_PHAM_VI) == set(ma) and all(HD.GOI_Y_NGOAI_PHAM_VI.values())
     # mọi mục có mẫu nhận diện script (thiếu ⇒ G6-AUTO-09 đỏ vĩnh viễn kể cả khi thống kê viên chạy đúng)
     assert set(G6Q._NGOAI_PHAM_VI_SCRIPT) == set(ma)
@@ -49,7 +49,9 @@ def test_bang_ngoai_pham_vi_nhat_quan():
     ket_hop = {"chon_poisson_nb", "nb_hon_hop", "iptw_nb", "iptw_song_con", "iptw_do_lap", "bland_altman_lap",
                "dong_thuan_nhieu_pp", "mot_nhanh_nhieu_giai_doan",
                # 11/12/2026 (YC-06): gộp mạng lưới hai nhánh có bộ máy — chỉ «có thử nghiệm nhiều nhánh» còn ngoài
-               "gop_mang_luoi_nhieu_nhanh"}
+               "gop_mang_luoi_nhieu_nhanh",
+               # 17/12/2026 (ca–thuần tập, loại 8/23): tiểu thuần tập phân tầng · ca–thuần tập + nguy cơ cạnh tranh
+               "ca_thuan_tap_phan_tang", "ca_thuan_tap_canh_tranh"}
     assert set(HD._NPV_MAU) | ket_hop == set(ma) and not set(HD._NPV_MAU) & (ket_hop - {"nb_hon_hop"})
 
 

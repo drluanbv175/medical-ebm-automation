@@ -326,7 +326,9 @@ def phan_tich(hang: List[Dict[str, Any]], thoi_gian: str, bien_co: str, tieu_thu
         "phuong_phap": (f"Cox có trọng số cho thiết kế ca–thuần tập — {NHAN_PHUONG_PHAP[chinh]} (phân tích chính) và "
                         f"{NHAN_PHUONG_PHAP[next(x for x in PHUONG_PHAP if x != chinh)]} (độ nhạy); sai số chuẩn "
                         "vững theo người (Barlow 1994); trùng thời điểm Breslow; KTC 95% và p của HR theo z (Wald); "
-                        f"tỷ lệ chọn tiểu thuần tập α = {d['n_tieu']}/{d['N']}")}
+                        # câu này đi thẳng vào bản thảo G7 — KHÔNG viết «α = …»: ở đó α là mức ý nghĩa đã chốt
+                        # (G7-AUTO-06 đối chiếu mọi «α = số» với SAP §12)
+                        f"tỷ lệ chọn tiểu thuần tập {d['n_tieu']}/{d['N']}")}
 
 
 def so_doi_chieu(kq: Dict[str, Any]) -> Dict[str, float]:

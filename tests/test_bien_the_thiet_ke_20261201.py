@@ -112,6 +112,12 @@ THAM_SO_HOP_LE["consensus_delphi"] = {
 THAM_SO_HOP_LE["target_trial_emulation"] = THAM_SO_HOP_LE["propensity_weighting"]
 #: 17/12/2026 — dược dịch tễ học (RECORD-PE 2018) kế thừa bộ máy IPTW ⇒ cùng tham số, cùng số bộ tính ra
 THAM_SO_HOP_LE["pharmacoepi_rwd"] = THAM_SO_HOP_LE["propensity_weighting"]
+#: 17/12/2026 — ca–thuần tập (Hu 2014, PMID 24889145): thuần tập 14.000 người, p_D 0,08, γ 0,3, HR 1,33, lực 80 % ⇒
+#: 1827 người đo phơi nhiễm (tiểu thuần tập 768 + khoảng 1059 ca ngoài), khớp `co_mau_bien_the._tinh_ca_thuan_tap`
+THAM_SO_HOP_LE["case_cohort"] = {
+    "tham_so": {"n_thuan_tap": 14000, "p_d": 0.08, "ty_le_nhom": 0.3, "hr": 1.33, "n": 1827, "alpha": 0.05,
+                "luc": 0.8},
+    "ket_qua": "1827 người đo phơi nhiễm — tiểu thuần tập 768 người cùng khoảng 1059 ca ngoài tiểu thuần tập"}
 
 
 def _meta(khoi=None, design=None):

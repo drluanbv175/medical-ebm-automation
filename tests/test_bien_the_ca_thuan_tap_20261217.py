@@ -129,6 +129,27 @@ def test_bo_may_tim_lai_hr_sinh_tren_du_lieu_kich_ban():
         lo, hi = kq[cach]["nhom"]["hr_ci_95"]
         assert lo < 1.33 < hi and lo > 1.0, (cach, kq[cach]["nhom"])
     assert kq["n_ca_trong"] > 0 and kq["n_ca"] == kq["n_ca_trong"] + kq["n_ca_ngoai"]
+    # câu phương pháp đi thẳng vào bản thảo G7: «α = số» ở đó là mức ý nghĩa đã chốt (G7-AUTO-06) ⇒ tỷ lệ chọn tiểu
+    # thuần tập không được viết dạng «α = 768/14000» (giả lập trọn vòng 17/12 từng dừng G7 vì câu này)
+    assert "α" not in kq["phuong_phap"] and "tỷ lệ chọn tiểu thuần tập 768/14000" in kq["phuong_phap"]
+
+
+def test_g6_nhan_dien_script_ngoai_pham_vi_ca_thuan_tap():
+    """Hai mục ngoài phạm vi của ca–thuần tập (hợp đồng SAP) phải có mẫu nhận diện lời gọi trong script của thống kê
+    viên — thiếu mẫu ⇒ G6-AUTO-09 đỏ vĩnh viễn kể cả khi chạy đúng phương pháp (fail-closed)."""
+    import g6_quality_gate as G6Q  # noqa: PLC0415
+
+    f = G6Q.phuong_phap_npv_thieu_trong_script
+    pt, ct = [{"ma": "ca_thuan_tap_phan_tang", "ten": "pt"}], [{"ma": "ca_thuan_tap_canh_tranh", "ten": "ct"}]
+    assert f(pt, 'fit <- cch(Surv(t, d) ~ x, data = dl, subcoh = ~sub, id = ~id, stratum = ~tang, '
+                 'cohort.size = n_tang, method = "I.Borgan")') == []
+    assert f(pt, "d2 <- twophase(id = list(~id, ~id), strata = list(NULL, ~tang), subset = ~sub, data = dl)") == []
+    assert f(pt, 'fit <- cch(Surv(t, d) ~ x, data = dl, subcoh = ~sub, id = ~id, method = "Prentice")') == ["pt"]
+    assert f(ct, "fg <- finegray(Surv(t, ev) ~ ., data = dl)\n"
+                 "fit <- coxph(Surv(fgstart, fgstop, fgstatus) ~ x, data = fg, weights = fgwt * w, cluster = id)") == []
+    assert f(ct, "fit <- coxph(Surv(t, d) ~ x, data = dl, weights = w, cluster = id)") == ["ct"]
+    assert f(ct, "fg <- finegray(Surv(t, ev) ~ ., data = dl)\nfit <- coxph(Surv(fgstart, fgstop, fgstatus) ~ x, "
+                 "data = fg)") == ["ct"]
 
 
 def _mau_tham_chieu() -> list:
