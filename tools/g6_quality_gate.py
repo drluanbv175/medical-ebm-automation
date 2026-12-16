@@ -349,6 +349,9 @@ _HO_SCRIPT = (
     # 11/12/2026 (YC-06): LOẠT N-of-1 — hàm dùng chung của hệ `loat_n_cua_1(` (00_setup.R: trung bình từng người qua
     # chu kỳ + KTC t, gộp t một mẫu trên trung bình từng người). TRƯỚC linear: `t.test(` trần không phải loạt N-of-1.
     ("n_cua_1", re.compile(r"\bloat_n_cua_1\s*\(")),
+    # 16/12/2026 (loại 3/23): BÁO CÁO CA — hàm dùng chung của hệ `dien_tien_ca(` (00_setup.R: giá trị từng mốc, đầu,
+    # cuối, thay đổi, nhỏ nhất, lớn nhất của MỘT người bệnh). `binom.test(`/`lm(` trần KHÔNG qua.
+    ("mo_ta_ca", re.compile(r"\bdien_tien_ca\s*\(")),
     # 11/12/2026 (YC-06): GỘP MẠNG LƯỚI — hàm dùng chung `gop_mang_luoi(` (00_setup.R: bình phương tối thiểu có trọng
     # số trên các so sánh, τ² mô men, tách Q theo thiết kế). TRƯỚC meta: `metabin(`/`rma(` trần là gộp cặp đôi.
     ("gop_mang_luoi", re.compile(r"\bgop_mang_luoi\s*\(")),
@@ -673,7 +676,7 @@ _HO_DAC_THU = {"chan_doan": {"roc"}, "gop": {"meta"}, "dinh_tinh": {"qualitative
                "diem_xu_huong": {"diem_xu_huong"}, "nhi_thuc_am": {"nhi_thuc_am"},
                "dong_thuan": {"dong_thuan"}, "mot_nhanh": {"mot_nhanh"}, "mr": {"mr"},
                "ban_do": {"ban_do"}, "n_cua_1": {"n_cua_1"},
-               "gop_mang_luoi": {"gop_mang_luoi"}}
+               "gop_mang_luoi": {"gop_mang_luoi"}, "mo_ta_ca": {"mo_ta_ca"}}
 
 
 def ho_mo_hinh_tom_tat(tom: dict) -> set[str]:

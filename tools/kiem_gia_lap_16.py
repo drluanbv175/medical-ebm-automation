@@ -68,6 +68,9 @@ KICH_BAN = {
     # 10/12/2026 (YC-06) — ngẫu nhiên Mendel hai mẫu (BMI → huyết áp tâm thu) trên thống kê tóm tắt GWAS: IVW tác động
     # ngẫu nhiên nhân tính + MR-Egger + trung vị có trọng số (F, Q, I²GX); G3 theo Brion 2013; STROBE-MR 2021
     "cross_sectional_mr": "cat_ngang_mr",
+    # 16/12/2026 (loại 3/23) — báo cáo ca lâm sàng (tăng huyết áp kháng trị do cường aldosteron nguyên phát): một
+    # người bệnh, 4 mốc theo dõi, diễn tiến huyết áp tâm thu + kali máu (mô tả, không KTC); CARE 2013
+    "cross_sectional_bao_cao_ca": "cat_ngang_bao_cao_ca",
     # 11/12/2026 (YC-06) — tổng quan phạm vi: bản đồ chứng cứ (số nguồn theo loại nguồn, KTC Wilson, bảng chéo loại
     # nguồn × cách định nghĩa, ô trống = khoảng trống chứng cứ); không cỡ mẫu (JBI 2020); PRISMA-ScR 2018
     "sr_ma_tong_quan_pham_vi": "tong_quan_pham_vi",

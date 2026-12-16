@@ -336,7 +336,23 @@ def _dac_thu(loai: str, dt: dict, tom: dict) -> List[Dict[str, Any]]:
         return _n_cua_1(dt)
     if loai == "gop_mang_luoi":
         return _gop_mang_luoi(dt)
+    if loai == "mo_ta_ca":
+        return _mo_ta_ca(dt)
     return []
+
+
+def _mo_ta_ca(dt: dict) -> List[Dict[str, Any]]:
+    """Báo cáo ca (họ «mo_ta_ca», `mo_hinh_mo_ta_ca.phan_tich`, 16/12/2026 — loại 3/23). Bộ máy chỉ MÔ TẢ diễn tiến
+    của một người bệnh — không có giả định phân phối hay mô hình để kiểm. Hai mục thông tin: dòng thời gian đủ số đo ở
+    mọi mốc đã khai (bộ máy từ chối ô trống — không điền khuyết) và giới hạn suy luận (một người bệnh — Murad 2018).
+    Số liệu từ kết quả bộ máy — không tính lại."""
+    ra = [_kiem("mo_ta_ca", "dong_thoi_gian", "Dòng thời gian đủ số đo ở mọi mốc đã khai", "dat",
+                f"{dt.get('so_moc')} mốc, theo dõi {_so(dt.get('thoi_gian_theo_doi'), 1)} ngày",
+                ghi_chu="mốc không đo phải bỏ khỏi dòng thời gian ở G1 — bộ máy không điền khuyết")]
+    ra.append(_kiem("mo_ta_ca", "suy_luan", "Giới hạn suy luận của một người bệnh", "thong_tin",
+                    "mô tả, không kiểm định",
+                    ghi_chu="liên hệ can thiệp — diễn tiến là giả thuyết (Murad 2018, PMID 29420178)"))
+    return ra
 
 
 def _gop_mang_luoi(dt: dict) -> List[Dict[str, Any]]:

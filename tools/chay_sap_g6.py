@@ -211,6 +211,12 @@ THAM_SO = {
     # từng người — Jiang 2025) — `mo_hinh_n_cua_1.py`.
     "cot_chu_ky": ("--cot-chu-ky", "ds"),
     "nhan_nguoi": ("--nhan-nguoi", "s"),
+    # 16/12/2026 (loại 3/23 — biến thể case_report): BÁO CÁO CA — MỘT dòng: cột chỉ số chính theo thứ tự mốc của dòng
+    # thời gian + ngày của từng mốc (số ngày từ lần khám đầu, tăng ngặt — khai ở G1) + tuỳ chọn cột chỉ số phụ (danh
+    # sách phẳng, mỗi chỉ số đủ một cột mỗi mốc); mô tả diễn tiến, không KTC/kiểm định — `mo_hinh_mo_ta_ca.py`.
+    "cot_moc": ("--cot-moc", "ds"),
+    "ngay_moc": ("--ngay-moc", "ds_moc"),
+    "cot_phu": ("--cot-phu", "ds"),
     # 11/12/2026 (YC-06 — biến thể network_meta_analysis): GỘP MẠNG LƯỚI — mỗi dòng một nghiên cứu hai nhánh: hai cột
     # tên can thiệp, cột hiệu ứng (thang cộng được) và sai số chuẩn; tên can thiệp tham chiếu + hướng tốt là GIÁ TRỊ
     # (SAP khai) — `mo_hinh_gop_mang_luoi.py`.
@@ -261,7 +267,7 @@ MO_HINH_GOP = ("ngau_nhien", "co_dinh")  # gộp: ước lượng báo làm kế
 DAC_THU = ("chan_doan", "du_bao", "gop", "dinh_tinh", "kinh_te", "chuoi_thoi_gian",
            "truoc_sau", "do_lap", "canh_tranh", "diem_xu_huong",
            "nhi_thuc_am", "dong_thuan", "mot_nhanh", "mr", "ban_do",
-           "n_cua_1", "gop_mang_luoi")  # = phan_tich_thiet_ke_dac_thu.LOAI
+           "n_cua_1", "gop_mang_luoi", "mo_ta_ca")  # = phan_tich_thiet_ke_dac_thu.LOAI
 NHAN_TO = ("efa_cfa",)
 KHOA_NHAN_TO = ("phan_tich_nhan_to", "tang", "thieu", "loc")
 KHOA_PLS = ("pls_sem", "bootstrap_pls", "du_lieu_thieu", "loc")
@@ -1518,6 +1524,13 @@ def _tom_tat_uoc_luong(tom: dict) -> dict:
                 "phan_loai": dt_["phan_loai"],
                 "tung_nguoi": [{"nguoi": x["nguoi"], "k": x["k"], "tb": x["tb"], "ci_95": x["ci_95"]}
                                for x in dt_["tung_nguoi"]]}
+        elif loai == "mo_ta_ca":  # 16/12/2026 (loại 3/23): báo cáo ca — diễn tiến từng chỉ số theo dòng thời gian
+            ra["mo_ta_ca"] = {
+                "uoc_luong_chinh": "dien_tien_chi_so_chinh", "n": 1, "so_moc": dt_["so_moc"],
+                "thoi_gian_theo_doi": dt_["thoi_gian_theo_doi"],
+                "chi_so": [{"ten": c["ten"], "dau": c["dau"], "cuoi": c["cuoi"], "thay_doi": c["thay_doi"],
+                            "thay_doi_pt": c["thay_doi_pt"], "nho_nhat": c["nho_nhat"], "lon_nhat": c["lon_nhat"]}
+                           for c in dt_["chi_so"]]}
         elif loai == "dinh_tinh":
             ra["dinh_tinh"] = {"so_chu_de": dt_["so_chu_de"], "n": dt_["n_ban_go_bang"]}
             if dt_.get("dong_thuan_hai_nguoi"):  # 22/11/2026: kappa hai người mã hoá (SAP §9 confirmability)
@@ -2121,6 +2134,12 @@ def dinh_dang_uoc_luong(u: dict) -> str:
                 f"{_ktc(x.get('ci_95'))}, {_p(x.get('p'))}; ψ {_so(x.get('psi'))}, σ trong người {_so(x.get('sigma'))}"
                 f"; từng người theo KTC 95%: dưới 0 — {pl.get('duoi_0')}, trên 0 — {pl.get('tren_0')}, chứa 0 — "
                 f"{pl.get('chua_0')}")
+    if u.get("mo_ta_ca"):  # 16/12/2026 (loại 3/23)
+        x = u["mo_ta_ca"]
+        return (f"Báo cáo ca — {x.get('so_moc')} mốc, theo dõi {_so(x.get('thoi_gian_theo_doi'), 0)} ngày: "
+                + "; ".join(f"{c.get('ten')} {_so(c.get('dau'))} → {_so(c.get('cuoi'))} (thay đổi "
+                            f"{_so(c.get('thay_doi'))})" for c in x.get("chi_so") or [])
+                + " — mô tả, không kiểm định")
     if u.get("pls_sem"):
         x = u["pls_sem"]
         return "PLS-SEM: " + "; ".join(f"{str(d.get('duong_dan')).replace(' -> ', ' → ')} β {_so(d.get('he_so'))}"

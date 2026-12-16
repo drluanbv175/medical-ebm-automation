@@ -10,6 +10,7 @@
   "tests/test_bat_cheo_gia_lap_20261204.py": 2.8,
   "tests/test_bia_sap_g6_20261208.py": 2.0,
   "tests/test_bien_phai_sinh_20261114.py::test_dau_cong_thuc_gan_lan_duyet": 1.8,
+  "tests/test_bien_the_bao_cao_ca_20261216.py": 1.5,
   "tests/test_bien_the_cai_tien_chat_luong_20261216.py": 11.3,
   "tests/test_bien_the_trien_khai_20261216.py": 11.8,
   "tests/test_buoc_dang_mo_20261122.py": 1.3,

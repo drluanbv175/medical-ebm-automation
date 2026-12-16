@@ -144,6 +144,11 @@ tính lại:
     lực 1 − β₀/2 = 0,9, Δ 11,1 — α một phía 0,05). Đối chiếu ngoài: lực t một mẫu khớp
     `statsmodels.stats.power.TTestPower` (tests/test_co_mau_n_cua_1_20261211.py). Cần scipy (nạp trễ); thiếu ⇒ ⚪.
 
+  • case_report (16/12/2026, phạm vi mọi loại nghiên cứu) — BÁO CÁO CA: n = 1 theo định nghĩa thiết kế (CARE 2013,
+    Gagnier 2013, PMID 24228906), không lực, không độ chính xác. Bộ tính chỉ KIỂM khai báo: `n` (vắng ⇒ 1) phải đúng 1
+    và lịch `thoi_diem` (ngày các mốc theo dõi định trước, ≥ 2 mốc, ≥ 0, tăng ngặt — G6 dựng dòng thời gian trên đúng
+    lịch này). tests/test_bien_the_bao_cao_ca_20261216.py.
+
 CHƯA ĐO ĐƯỢC (⚪ — việc hệ phải xây tiếp, KHÔNG xanh): MR kết cục nhị phân, và trước–sau KHÔNG ghép cặp — chưa có bộ
 tính; `co_mau` của chúng vẫn do thống kê viên tính và khai nguồn.
 
@@ -181,6 +186,8 @@ _N = NormalDist()
 BIEN_THE_CO_BO_TINH = ("stepped_wedge", "single_arm", "mendelian_randomization", "crossover", "interrupted_time_series",
                        "before_after", "repeated_measures", "competing_risks", "propensity_weighting",
                        "pilot_feasibility", "count_outcome", "method_agreement", "case_series", "n_of_1")
+#: 16/12/2026: báo cáo ca — bộ tính chỉ kiểm n = 1 và lịch mốc theo dõi (không lực, không độ chính xác)
+BIEN_THE_CO_BO_TINH = BIEN_THE_CO_BO_TINH + ("case_report",)
 #: 16/12/2026: biến thể KẾ THỪA bộ máy (`bien_the_thiet_ke.bo_may`) dùng đúng bộ tính của gốc — cải tiến chất lượng
 #: (SQUIRE 2.0) đánh giá bằng chuỗi thời gian ngắt quãng ⇒ bộ tính ITS; `tinh`/`n_toi_thieu` đổi mã về gốc (`_goc`).
 BIEN_THE_CO_BO_TINH = BIEN_THE_CO_BO_TINH + ("quality_improvement",)
@@ -204,6 +211,8 @@ NGUON_BO_TINH = {"stepped_wedge": "Hussey & Hughes 2007, PMID 16829207", "single
                  "case_series": "Rothman & Greenland 2018, PMID 29912015; KTC Wilson — Newcombe 1998, PMID 9595616",
                  # 11/12/2026 (YC-06): mô hình hiệu trong chu kỳ (Jiang 2025) + tương tác điều trị × người (Senn 2019)
                  "n_of_1": "Jiang 2025, PMID 40690192; Senn 2019, PMID 28882093",
+                 # 16/12/2026: báo cáo ca — n = 1 theo định nghĩa thiết kế
+                 "case_report": "CARE 2013, PMID 24228906",
                  # 15/12/2026 — thí điểm/khả thi: cỡ mẫu theo ĐỘ CHÍNH XÁC của chỉ số khả thi, sàn Teare 2014 khi thí
                  # điểm phải ước lượng độ lệch chuẩn của kết cục liên tục cho thử nghiệm xác định
                  "pilot_feasibility": ("Cocks & Torgerson 2013, PMID 23195919; Teare 2014, PMID 24993581; KTC Wilson — "
@@ -219,6 +228,8 @@ SO_NHOM = {"stepped_wedge": 2, "single_arm": 1, "mendelian_randomization": 1, "c
            "propensity_weighting": 2, "count_outcome": 2, "method_agreement": 1, "case_series": 1,
            # N-of-1: mỗi người nhận CẢ HAI điều kiện ở mọi chu kỳ — không có nhóm phân bổ
            "n_of_1": 1,
+           # báo cáo ca: một người bệnh
+           "case_report": 1,
            # thí điểm/khả thi: hai nhóm phân bổ ngẫu nhiên 1:1 — chỉ số khả thi ước lượng trên CẢ mẫu
            "pilot_feasibility": 2}
 #: Đơn vị của `n` mà bộ tính trả — mặc định «nguoi»; G3 KHÔNG bù bỏ cuộc cho điểm thời gian của chuỗi tổng hợp.
@@ -1359,6 +1370,39 @@ def _tinh_chuoi_ca(tham_so: Mapping[str, Any]) -> Dict[str, Any]:
     return {"loi": loi, "ket_qua": kq, "mo_ta": mo_ta, "can_co": [f"{_nghin(kq['n'])} ca"]}
 
 
+# ─────────────────────────────── báo cáo ca lâm sàng (CARE 2013) ───────────────────────────────
+def moc_bao_cao_ca(thoi_diem: Any) -> List[float]:
+    """Ngày các mốc theo dõi của báo cáo ca: ≥ 2 số hữu hạn, không âm, tăng ngặt (mốc 0 = ngày khám đầu) — sai ⇒
+    ValueError. Cùng quy tắc với bộ máy G6 `mo_hinh_mo_ta_ca.phan_tich`."""
+    ts = _thoi_diem_do_lap(thoi_diem)
+    if ts[0] < 0:
+        raise ValueError("thoi_diem không được âm — ngày tính từ mốc 0 (lần khám đầu)")
+    return ts
+
+
+def _tinh_bao_cao_ca(tham_so: Mapping[str, Any]) -> Dict[str, Any]:
+    """Nhánh báo cáo ca của `tinh`: n (vắng ⇒ 1) phải đúng 1 người bệnh; thoi_diem — ngày các mốc theo dõi định trước.
+    Không lực, không độ chính xác: `luc`, `alpha` và hệ số độ nhạy do G3 truyền bị bỏ qua (không có hiệu ứng)."""
+    loi: List[str] = []
+    n = _so(tham_so.get("n", 1))
+    if n != 1:
+        loi.append(f"co_mau.tham_so.n = {tham_so.get('n')!r} — báo cáo ca là MỘT người bệnh (CARE 2013); nhiều người "
+                   "bệnh là chuỗi ca (biến thể case_series)")
+    try:
+        moc = moc_bao_cao_ca(tham_so.get("thoi_diem"))
+    except ValueError as exc:
+        loi.append(f"co_mau.tham_so.thoi_diem: {exc} — ngày các mốc theo dõi định trước, vd [0, 14, 90, 180]")
+        moc = []
+    if loi:
+        return {"loi": loi, "ket_qua": None, "mo_ta": "", "can_co": []}
+    ngay = ", ".join(_vs(x) for x in moc)
+    mo_ta = (f"1 người bệnh — báo cáo ca (CARE 2013): cỡ mẫu một người theo định nghĩa thiết kế, không tính theo lực "
+             f"hay độ chính xác vì không kiểm định giả thuyết và không ước lượng cho quần thể; {len(moc)} mốc theo dõi "
+             f"định trước ở ngày {ngay} tính từ lần khám đầu")
+    return {"loi": [], "ket_qua": {"n": 1, "so_moc": len(moc), "thoi_diem": moc}, "mo_ta": mo_ta,
+            "can_co": ["1 người bệnh"]}
+
+
 # ─────────────────────────────── thử nghiệm ngẫu nhiên thí điểm/khả thi (Cocks & Torgerson 2013; Teare 2014; Wilson)
 #: Teare 2014 (PMID 24993581): thí điểm ngoài cần ít nhất 70 người đo được (35 mỗi nhóm) để ước lượng độ lệch chuẩn gộp
 #: của kết cục liên tục — mỗi 5 người thêm vào mỗi nhóm sau mức này tăng độ chính xác dưới 10%.
@@ -1600,6 +1644,8 @@ def tinh(ma: str, tham_so: Mapping[str, Any]) -> Dict[str, Any]:
         return _tinh_chuoi_ca(tham_so)
     if ma == "n_of_1":
         return _tinh_n_cua_1(tham_so)
+    if ma == "case_report":
+        return _tinh_bao_cao_ca(tham_so)
     if ma == "pilot_feasibility":
         return _tinh_thi_diem(tham_so)
     if ma == "mendelian_randomization":
@@ -1762,6 +1808,10 @@ _KHOA_HIEU_UNG = {"stepped_wedge": "hieu_ung", "mendelian_randomization": "beta_
                   # ⇒ N lớn hơn, cùng chiều với «hiệu ứng nhỏ hơn» của bộ tính theo lực (thí điểm cùng lý do)
                   "pilot_feasibility": "nua_do_rong",
                   "case_series": "nua_do_rong", "n_of_1": "hieu_ung"}
+# 16/12/2026 — báo cáo ca: n luôn là 1 (không bỏ khi tính «tối thiểu» — bộ tính kiểm chính số này); không có hiệu
+# ứng nên hệ số độ nhạy G3 không đổi gì (khoá không tồn tại trong tham số)
+_KHOA_SO_KHAI["case_report"] = ""
+_KHOA_HIEU_UNG["case_report"] = "khong_ap_dung"
 
 
 def n_toi_thieu(ma: str, tham_so: Mapping[str, Any], he_so: float = 1.0, luc: Optional[float] = None,

@@ -260,7 +260,11 @@ CHUAN_BAN_THAO: Dict[str, str] = {"SPIRIT 2025": "CONSORT 2025", "PRISMA-P 2015"
 #: PRISMA-ScR 2018 là phần mở rộng của PRISMA dành riêng cho tổng quan phạm vi (Tricco 2018, PMID 30178033: 20 mục bắt
 #: buộc + 2 tuỳ chọn, bỏ các mục nguy cơ sai lệch/tổng hợp hiệu ứng/mức chắc chắn của PRISMA). Chấm cả PRISMA 2020 là
 #: đòi bài lập bản đồ báo cáo RoB, GRADE và gộp. Đề cương (K17) GIỮ PRISMA-P 2015 cộng PRISMA-ScR (mục kế hoạch).
-THAY_BAI_BAO_BOI_BIEN_THE: Dict[str, Tuple[str, ...]] = {"PRISMA-ScR 2018": ("PRISMA 2020",)}
+THAY_BAI_BAO_BOI_BIEN_THE: Dict[str, Tuple[str, ...]] = {
+    "PRISMA-ScR 2018": ("PRISMA 2020",),
+    # 16/12/2026 (loại 3/23 — biến thể case_report trên mã chuỗi cắt ngang): bài báo một ca báo cáo theo CARE 2013
+    # (Gagnier 2013, PMID 24228906), không theo STROBE — cùng bảng thay của K17 (`K._THAY_BOI_BIEN_THE`)
+    "CARE 2013": ("STROBE 2007", "RECORD 2015", "CROSS 2021")}
 NGUON_CHUAN_BAN_THAO: Dict[str, str] = {
     "CONSORT 2025": "Hopewell S et al. PLoS Med 2025;22(4):e1004587 (PMID 40228477; CC BY 4.0); cùng bản BMJ "
                     "2025;389:e081123 (PMID 40228833)",

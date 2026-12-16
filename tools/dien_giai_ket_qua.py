@@ -485,6 +485,9 @@ def _kiem_bang_chinh(out_dir: Path, bang: List[List[str]], ra: List[str]) -> Non
     if len(bang) < 2:
         ra.append("Bảng kết quả chính chưa có dòng kết quả nào")
     dau_tp = set()
+    # 16/12/2026 (loại 3/23 — biến thể case_report): báo cáo ca mô tả diễn tiến MỘT người bệnh — không có khoảng tin
+    # cậy (CARE 2013; Murad 2018, PMID 29420178) ⇒ cột KTC ghi «—»; mọi thiết kế khác vẫn phải ghi hai cận
+    mo_ta_mot_ca = bien_the_g1(out_dir) == "case_report"
     for k, h in enumerate(bang[1:], 1):
         if len(h) != len(tieu_de):
             continue  # đã báo ở kiểm bảng chung
@@ -495,13 +498,14 @@ def _kiem_bang_chinh(out_dir: Path, bang: List[List[str]], ra: List[str]) -> Non
             ra.append(f"{nhan}: ước lượng điểm không đọc được số")
             continue
         m = _KTC.search(ktc.replace("−", "-"))
-        if not m:
+        if not m and not (mo_ta_mot_ca and ktc.strip() == "—"):
             ra.append(f"{nhan}: KTC 95% phải ghi hai cận (vd «0,72–0,98»)")
             continue
-        duoi, tren = (float(x.replace(",", ".")) for x in m.groups())
-        if not duoi <= diem <= tren:
-            ra.append(f"{nhan}: ước lượng {uoc} nằm ngoài KTC 95% {ktc}")
-        for o in (uoc, m.group(1), m.group(2)):
+        if m:
+            duoi, tren = (float(x.replace(",", ".")) for x in m.groups())
+            if not duoi <= diem <= tren:
+                ra.append(f"{nhan}: ước lượng {uoc} nằm ngoài KTC 95% {ktc}")
+        for o in (uoc, *(m.groups() if m else ())):
             mm = re.search(r"\d([.,])\d", o)
             if mm:
                 dau_tp.add(mm.group(1))
@@ -530,7 +534,7 @@ def _kiem_bang_chinh(out_dir: Path, bang: List[List[str]], ra: List[str]) -> Non
         if van_nguon is None:
             ra.append(f"{nhan}: không đối chiếu được số với {duong} (chỉ đọc txt/csv/tsv/json/md/log/xlsx)")
             continue
-        for ten, o in (("ước lượng", uoc), ("cận dưới", m.group(1)), ("cận trên", m.group(2))):
+        for ten, o in (("ước lượng", uoc), *((("cận dưới", m.group(1)), ("cận trên", m.group(2))) if m else ())):
             gia = _so(o)
             if gia is not None and not _co_trong_nguon(gia, _so_le(o), van_nguon):
                 ra.append(f"{nhan}: {ten} {o} không có trong {duong} — số phải chép đúng tệp kết quả")

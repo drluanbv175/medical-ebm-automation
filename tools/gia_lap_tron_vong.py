@@ -1172,6 +1172,10 @@ def sinh_du_lieu(thiet_ke: str, bien_so: Mapping[str, Any], g3: Mapping[str, Any
         if bien_the and bien_the.get("tong_quan_o"):
             _ma_tran_trich_dan(rows, bien_the["tong_quan_o"])
         return rows
+    if bien_the and bien_the.get("mo_ta_ca"):
+        # 16/12/2026 (loại 3/23 — báo cáo ca): MỘT dòng, giá trị từng mốc do kịch bản khai sẵn (diễn tiến lâm sàng
+        # MÔ PHỎNG của một người bệnh) — không rút số ngẫu nhiên, không theo N của G3
+        return [dict(bien_the["mo_ta_ca"]["hang"])]
     if bien_the and bien_the.get("mr"):
         return _sinh_mr(bien_the["mr"])
     p0 = float(g3.get("p0") or g3.get("prevalence") or 0.3)
@@ -3121,6 +3125,16 @@ class TronVong:
                 return None
             t = dt.get({"mr_ivw": "ivw", "mr_egger": "egger", "mr_trung_vi": "trung_vi"}[lay]) or {}
             return kq(t.get("beta"), t.get("ci_95"), t.get("p"), tep_tom, 2)
+        if lay.startswith(("ca_cuoi:", "ca_thay_doi:")):
+            # 16/12/2026 (loại 3/23 — báo cáo ca): giá trị cuối/thay đổi của chỉ số thứ i (1 = chỉ số chính) theo dòng
+            # thời gian — mô tả MỘT người bệnh, không KTC, không p (bảng diễn giải ghi «—»). Chỉ đọc khi tóm tắt là
+            # lượt báo cáo ca.
+            if tom.get("loai_dac_thu") != "mo_ta_ca":
+                return None
+            ten, so = lay.split(":", 1)
+            c = next((x for x in dt.get("chi_so") or [] if str(x.get("chi_so")) == so), None) or {}
+            v = c.get({"ca_cuoi": "cuoi", "ca_thay_doi": "thay_doi"}[ten])
+            return None if v is None else {"uoc": v, "ci": None, "p": None, "nguon": tep_tom, "so_le": 1}
         if lay == "n1_gop":
             # 11/12/2026 (YC-06 — trọn vòng loạt N-of-1): hiệu B − A gộp = t một mẫu trên trung bình từng người (KTC
             # theo t, df = m − 1; Jiang 2025, PMID 40690192). Chỉ đọc khi tóm tắt là lượt N-of-1.
@@ -3260,8 +3274,12 @@ class TronVong:
                 continue
             p = u["p"]
             p_txt = "—" if p is None else ("< 0,001" if p < 0.001 else self._so_vn(p, 3))
+            # 16/12/2026 (báo cáo ca): thước đo mô tả không có KTC ⇒ ô «—» (bản diễn giải chỉ nhận «—» ở biến thể
+            # báo cáo ca — `dien_giai_ket_qua._kiem_bang_chinh`)
+            ktc = ("—" if not u.get("ci") else
+                   f"{self._so_vn(u['ci'][0], u['so_le'])}–{self._so_vn(u['ci'][1], u['so_le'])}")
             hang.append(f"| {r['ket_cuc'].format(**gt)} | {r['thuoc_do']} | {self._so_vn(u['uoc'], u['so_le'])} | "
-                        f"{self._so_vn(u['ci'][0], u['so_le'])}–{self._so_vn(u['ci'][1], u['so_le'])} | {p_txt} | "
+                        f"{ktc} | {p_txt} | "
                         f"{r['y_nghia'].format(**gt)} | `{u['nguon']}` |")
         bang = ("| " + " | ".join(DG.COT_BANG_CHINH) + " |\n|" + "---|" * len(DG.COT_BANG_CHINH) + "\n"
                 + "\n".join(hang) + "\n")
@@ -3480,6 +3498,8 @@ class TronVong:
             gt.update(self._gia_tri_mot_nhanh(dt))
         if tom.get("loai_dac_thu") == "mr":
             gt.update(self._gia_tri_mr(dt))
+        if tom.get("loai_dac_thu") == "mo_ta_ca":
+            gt.update(self._gia_tri_mo_ta_ca(dt))
         mi = tom.get("multiple_imputation") or {}
         if mi.get("pct_missing_rows") is not None:
             gt["pct_thieu"] = self._so_vn(float(mi["pct_missing_rows"]), 1)
@@ -3530,6 +3550,20 @@ class TronVong:
                                      "trước")
                 gt["dt_ket_luan_ngan"] = "không đạt (giới hạn đồng thuận vượt ngưỡng)"
         return gt
+
+    def _gia_tri_mo_ta_ca(self, dt: Mapping[str, Any]) -> Dict[str, Any]:
+        """16/12/2026 (loại 3/23): chỗ giữ lời văn của báo cáo ca — số mốc, thời gian theo dõi (ngày) và với chỉ số
+        thứ i (1 = chỉ số chính): đầu, cuối, thay đổi tuyệt đối, thay đổi %, nhỏ nhất, lớn nhất — đọc thẳng khoá engine
+        ghi (`mo_hinh_mo_ta_ca.phan_tich`), một chữ số lẻ. Số âm in dấu trừ «−» (U+2212) như bản thảo."""
+        def so(x: Any, le: int = 1) -> Optional[str]:
+            return self._so_vn(float(x), le).replace("-", "−") if isinstance(x, (int, float)) else None
+
+        gt: Dict[str, Any] = {"ca_so_moc": dt.get("so_moc"), "ca_theo_doi": so(dt.get("thoi_gian_theo_doi"), 0)}
+        for c in dt.get("chi_so") or []:
+            i = c.get("chi_so")
+            for k in ("dau", "cuoi", "thay_doi", "thay_doi_pt", "nho_nhat", "lon_nhat"):
+                gt[f"ca{i}_{k}"] = so(c.get(k))
+        return {k: v for k, v in gt.items() if v is not None}
 
     def _gia_tri_mr(self, dt: Mapping[str, Any]) -> Dict[str, Any]:
         """10/12/2026 (YC-06): chỗ giữ lời văn của ngẫu nhiên Mendel hai mẫu — số SNP, F (trung bình, thấp nhất, số SNP

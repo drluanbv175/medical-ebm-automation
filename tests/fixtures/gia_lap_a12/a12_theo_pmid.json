@@ -166,6 +166,13 @@
    ],
    "source": "pubmed"
   },
+  "18539224": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
   "18591336": {
    "status": "ok",
    "sources_tried": [
@@ -432,6 +439,13 @@
    ],
    "source": "pubmed"
   },
+  "24228906": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
   "24581293": {
    "status": "ok",
    "sources_tried": [
@@ -635,6 +649,13 @@
    ],
    "source": "pubmed"
   },
+  "26934393": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
   "26964707": {
    "status": "ok",
    "sources_tried": [
@@ -761,6 +782,13 @@
    ],
    "source": "pubmed"
   },
+  "28529185": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
   "28586172": {
    "status": "ok",
    "sources_tried": [
@@ -832,6 +860,13 @@
    "source": "pubmed"
   },
   "29386350": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
+  "29420178": {
    "status": "ok",
    "sources_tried": [
     "pubmed"
@@ -2702,6 +2737,27 @@
    "pages": "1114-7",
    "pmcid": "PMC2386633"
   },
+  "18539224": {
+   "status": "resolved",
+   "title": "Prevalence of primary hyperaldosteronism in resistant hypertension: a retrospective observational study.",
+   "authors": "Douma S, Petidis K, Doumas M, Papaefthimiou P, Triantafyllou A",
+   "journal": "Lancet (London, England)",
+   "year": "2008",
+   "doi": "10.1016/S0140-6736(08)60834-X",
+   "n_authors": 9,
+   "authors_6": [
+    "Douma S",
+    "Petidis K",
+    "Doumas M",
+    "Papaefthimiou P",
+    "Triantafyllou A",
+    "Kartali N"
+   ],
+   "journal_abbr": "Lancet",
+   "volume": "371",
+   "issue": "9628",
+   "pages": "1921-6"
+  },
   "18591336": {
    "status": "resolved",
    "title": "Statistical analysis of exacerbation rates in COPD: TRISTAN and ISOLDE revisited.",
@@ -3357,6 +3413,27 @@
    "issue": "6",
    "pages": "992-1000"
   },
+  "24228906": {
+   "status": "resolved",
+   "title": "The CARE guidelines: consensus-based clinical case reporting guideline development.",
+   "authors": "Gagnier JJ, Kienle G, Altman DG, Moher D, Sox H",
+   "journal": "Journal of medical case reports",
+   "year": "2013",
+   "doi": "10.1186/1752-1947-7-223",
+   "n_authors": 6,
+   "authors_6": [
+    "Gagnier JJ",
+    "Kienle G",
+    "Altman DG",
+    "Moher D",
+    "Sox H",
+    "Riley D"
+   ],
+   "journal_abbr": "J Med Case Rep",
+   "volume": "7",
+   "pages": "223",
+   "pmcid": "PMC3844611"
+  },
   "24581293": {
    "status": "resolved",
    "title": "Systematic review finds overlapping reviews were not mentioned in every other overview.",
@@ -3894,6 +3971,27 @@
    "pages": "601-9",
    "pmcid": "PMC4741409"
   },
+  "26934393": {
+   "status": "resolved",
+   "title": "The Management of Primary Aldosteronism: Case Detection, Diagnosis, and Treatment: An Endocrine Society Clinical Practice Guideline.",
+   "authors": "Funder JW, Carey RM, Mantero F, Murad MH, Reincke M",
+   "journal": "The Journal of clinical endocrinology and metabolism",
+   "year": "2016",
+   "doi": "10.1210/jc.2015-4061",
+   "n_authors": 8,
+   "authors_6": [
+    "Funder JW",
+    "Carey RM",
+    "Mantero F",
+    "Murad MH",
+    "Reincke M",
+    "Shibata H"
+   ],
+   "journal_abbr": "J Clin Endocrinol Metab",
+   "volume": "101",
+   "issue": "5",
+   "pages": "1889-916"
+  },
   "26964707": {
    "status": "resolved",
    "title": "Adequate sample size for developing prediction models is not simply related to events per variable.",
@@ -4217,6 +4315,26 @@
    "year": "2017",
    "doi": "10.1002/14651858.CD011969.pub2"
   },
+  "28529185": {
+   "status": "resolved",
+   "title": "CARE guidelines for case reports: explanation and elaboration document.",
+   "authors": "Riley DS, Barber MS, Kienle GS, Aronson JK, von Schoen-Angerer T",
+   "journal": "Journal of clinical epidemiology",
+   "year": "2017",
+   "doi": "10.1016/j.jclinepi.2017.04.026",
+   "n_authors": 21,
+   "authors_6": [
+    "Riley DS",
+    "Barber MS",
+    "Kienle GS",
+    "Aronson JK",
+    "von Schoen-Angerer T",
+    "Tugwell P"
+   ],
+   "journal_abbr": "J Clin Epidemiol",
+   "volume": "89",
+   "pages": "218-235"
+  },
   "28586172": {
    "status": "resolved",
    "title": "Comparison of laboratory tests, ultrasound, or magnetic resonance elastography to detect fibrosis in patients with nonalcoholic fatty liver disease: A meta-analysis.",
@@ -4414,6 +4532,26 @@
    "volume": "71",
    "issue": "3",
    "pages": "368-374"
+  },
+  "29420178": {
+   "status": "resolved",
+   "title": "Methodological quality and synthesis of case series and case reports.",
+   "authors": "Murad MH, Sultan S, Haffar S, Bazerbachi F",
+   "journal": "BMJ evidence-based medicine",
+   "year": "2018",
+   "doi": "10.1136/bmjebm-2017-110853",
+   "n_authors": 4,
+   "authors_6": [
+    "Murad MH",
+    "Sultan S",
+    "Haffar S",
+    "Bazerbachi F"
+   ],
+   "journal_abbr": "BMJ Evid Based Med",
+   "volume": "23",
+   "issue": "2",
+   "pages": "60-63",
+   "pmcid": "PMC6234235"
   },
   "29632222": {
    "status": "resolved",

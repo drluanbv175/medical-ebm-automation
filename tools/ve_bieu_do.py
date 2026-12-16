@@ -96,6 +96,9 @@ HINH: Dict[str, tuple] = {
     "ban_do_cheo": ("bieu_do_ban_do.py", "ban-do-cheo", "bản đồ chứng cứ: bảng chéo hai chiều, ô trống = khoảng trống"),
     # 11/12/2026 (YC-06 — loạt N-of-1): kết quả TỪNG người + gộp (CENT 2015 mục 17a; Vohra 2015, PMID 25976398)
     "n_cua_1_forest": ("bieu_do_n_cua_1.py", "n-cua-1-forest", "loạt N-of-1: hiệu B − A từng người + gộp (KTC 95%)"),
+    # 16/12/2026 (báo cáo ca): dòng thời gian của chỉ số lâm sàng (CARE 2013 mục 7, 10a; Gagnier 2013, PMID 24228906)
+    "dong_thoi_gian_ca": ("bieu_do_mo_ta_ca.py", "dong-thoi-gian-ca", "báo cáo ca: diễn tiến chỉ số lâm sàng theo các "
+                          "mốc của dòng thời gian (mô tả, không KTC)"),
     # 11/12/2026 (YC-06 — gộp mạng lưới): hình học mạng lưới (PRISMA-NMA S3) + so với tham chiếu (PRISMA-NMA mục 21)
     "nma_mang_luoi": ("bieu_do_gop_mang_luoi.py", "nma-mang-luoi", "gộp mạng lưới: nút = can thiệp, cạnh = so sánh "
                       "trực tiếp (độ dày theo số nghiên cứu)"),
@@ -232,6 +235,12 @@ DANH_MUC: Dict[str, Dict[str, Any]] = {
     "n_cua_1": {"chuan": "CENT 2015 (mục 13: luồng người tham gia qua từng chu kỳ; mục 17a: kết quả từng người và gộp "
                          "kèm độ chính xác — Vohra 2015, PMID 25976398)",
                 "bat_buoc": ["so_do_luong", "n_cua_1_forest"], "khuyen_nghi": [], "khi_phu_hop": {}},
+    # 16/12/2026 (báo cáo ca, biến thể case_report của `bien_the_thiet_ke`): CARE 2013 mục 7 đòi dòng thời gian bằng
+    # bảng hoặc hình; mục 10a đòi diễn tiến qua các lần theo dõi. MỘT người bệnh ⇒ KHÔNG có sơ đồ luồng (không tuyển,
+    # không loại trừ, không mất theo dõi của một mẫu — STROBE mục 13 không áp), không có dữ liệu thiếu để vẽ kiểu thiếu.
+    "mo_ta_ca": {"chuan": "CARE 2013 (mục 7: dòng thời gian bằng bảng/hình; mục 10a: diễn tiến qua các lần theo dõi — "
+                          "Gagnier 2013, PMID 24228906)",
+                 "bat_buoc": ["dong_thoi_gian_ca"], "khuyen_nghi": [], "khi_phu_hop": {}},
     # 11/12/2026 (YC-06 — gộp mạng lưới, biến thể network_meta_analysis của `bien_the_thiet_ke`): PRISMA-NMA 2015
     # (Hutton 2015, PMID 26030634) mục 17 (sơ đồ luồng chọn nghiên cứu — cùng các hộp PRISMA), S3 (trình bày hình học
     # mạng lưới) và 21 (kết quả tổng hợp kèm độ tin cậy). Nguy cơ sai lệch từng nghiên cứu (mục 19) là hình bắt buộc như

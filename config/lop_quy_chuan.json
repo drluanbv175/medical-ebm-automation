@@ -1390,13 +1390,42 @@
     {
      "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
      "chuoi": "CARE 2013"
+    },
+    {
+     "tep": "tools/bien_the_thiet_ke.py",
+     "chuoi": "CARE 2013"
     }
    ],
    "dieu_khoan": [],
-   "ngay_ra_soat": "2026-12-10",
-   "can_cu_ra_soat": "PubMed PMID 24228906 (siêu dữ liệu đọc 10/12/2026): J Med Case Rep 2013, Gagnier JJ và cs., DOI 10.1186/1752-1947-7-223 — khớp tên và phiên bản chuẩn mà mã thi hành («CARE 2013»).",
+   "ngay_ra_soat": "2026-12-16",
+   "can_cu_ra_soat": "PubMed PMID 24228906 (siêu dữ liệu đọc lại 16/12/2026): J Med Case Rep 2013;7:223, Gagnier JJ, Kienle G, Altman DG, Moher D, Sox H, Riley D; CARE Group, DOI 10.1186/1752-1947-7-223, PMC3844611 — khớp tên và phiên bản chuẩn mà mã thi hành («CARE 2013»; biến thể case_report của G1). Bản giải thích–minh hoạ: PMID 28529185 (Riley 2017, J Clin Epidemiol 89:218-235, DOI 10.1016/j.jclinepi.2017.04.026).",
    "khop_thi_hanh": "CARE(?: 2013)?",
    "bac_uu_tien": 4
+  },
+  {
+   "ma": "MURAD-2018",
+   "ten": "Murad 2018 — methodological quality and synthesis of case series and case reports",
+   "phien_ban": "Murad 2018",
+   "nguon": "https://doi.org/10.1136/bmjebm-2017-110853",
+   "ap_dung_cong": [
+    "G1"
+   ],
+   "khop_co_so": "Murad 2018",
+   "khop_can_cu": "\\bMurad\\b",
+   "pmid": [
+    "29420178"
+   ],
+   "phien_ban_trong_ma": [
+    {
+     "tep": "tools/bien_the_thiet_ke.py",
+     "chuoi": "Murad 2018 (PMID 29420178)"
+    }
+   ],
+   "dieu_khoan": [],
+   "ngay_ra_soat": "2026-12-16",
+   "can_cu_ra_soat": "PubMed PMID 29420178 (siêu dữ liệu đọc 16/12/2026): BMJ Evid Based Med 2018;23(2):60-63, Murad MH và cs., DOI 10.1136/bmjebm-2017-110853, PMC6234235 — khớp tên và phiên bản công cụ mà mã thi hành («Murad 2018 (PMID 29420178)», đánh giá chất lượng phương pháp của biến thể case_report).",
+   "khop_thi_hanh": "Murad(?: 2018)?",
+   "bac_uu_tien": 5
   },
   {
    "ma": "CONSORT-CLUSTER-2012",

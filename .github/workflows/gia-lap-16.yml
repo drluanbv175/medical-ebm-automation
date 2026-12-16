@@ -123,6 +123,9 @@ jobs:
           # 16/12/2026 — nghiên cứu triển khai (hai cột StaRI: chiến lược triển khai | can thiệp có bằng chứng):
           # biến thể kế thừa bộ máy ITS; StaRI 2017 + STROBE
           - { kb: cohort_trien_khai, node: "test_gia_lap_bien_the_kho[cohort_trien_khai]" }
+          # 16/12/2026 — báo cáo ca lâm sàng (một người bệnh, 4 mốc theo dõi): diễn tiến ca mô tả, không KTC/p;
+          # G3 theo định nghĩa thiết kế (n = 1); CARE 2013 thay STROBE
+          - { kb: cross_sectional_bao_cao_ca, node: "test_gia_lap_bien_the_kho[cross_sectional_bao_cao_ca]" }
           # 17/11/2026 — 8 kịch bản CHÂN THỰC (phiếu nhiều phần, sàng lọc, nhánh, calc, dữ liệu sinh từ từ điển G5) +
           # phép kiểm độ chính xác: ước lượng chính phải tìm lại tham số dùng để sinh dữ liệu (tools/gia_lap_chan_thuc.py)
           - { kb: rct_chan_thuc, node: "test_gia_lap_chan_thuc[rct_chan_thuc]" }

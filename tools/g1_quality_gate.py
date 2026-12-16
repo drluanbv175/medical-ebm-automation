@@ -301,6 +301,9 @@ _CHUAN_THI_HANH_DE_CUONG = (
      'công cụ thẩm định nguy cơ sai lệch/độ tin cậy ghi trong kế hoạch đề cương (biến thể thiết kế)'),
     ('AMSTAR 2 (2017)', '28935701', '10.1136/bmj.j4008',
      'công cụ thẩm định nguy cơ sai lệch/độ tin cậy ghi trong kế hoạch đề cương (biến thể thiết kế)'),
+    # 16/12/2026 (loại 3/23): chất lượng phương pháp của báo cáo ca (biến thể case_report)
+    ('Murad 2018', '29420178', '10.1136/bmjebm-2017-110853',
+     'công cụ thẩm định nguy cơ sai lệch/độ tin cậy ghi trong kế hoạch đề cương (biến thể thiết kế)'),
     ('ROBIS (2016)', '26092286', '10.1016/j.jclinepi.2015.06.005',
      'công cụ thẩm định nguy cơ sai lệch/độ tin cậy ghi trong kế hoạch đề cương (biến thể thiết kế)'),
     ('QUADAS-3 (2026)', '41698208', '10.7326/ANNALS-25-02104',

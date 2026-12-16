@@ -272,6 +272,11 @@ HO_SAP = (
     # đối tượng suy luận: CENT 2015 đòi kết quả TỪNG người) vẫn qua G6-AUTO-09. Dò bằng `_N_CUA_1_RE` trên §4 đã bỏ ô
     # «[CẦN …]».
     ("n_cua_1", ("n-of-1", "n of 1")),
+    # BÁO CÁO CA LÂM SÀNG (16/12/2026, loại 3/23 — biến thể case_report) — họ RIÊNG và ĐỘC QUYỀN: khối §4 nhắc «giá trị
+    # đầu, cuối, thay đổi» và «không kiểm định» — để họ mô tả tỷ lệ/tuyến tính lọt vào thì script KTC Wilson/hồi quy
+    # trên MỘT người bệnh (suy biến, sai đối tượng — CARE 2013 chỉ đòi trình bày ca) vẫn qua G6-AUTO-09. Dò bằng
+    # `_MO_TA_CA_RE` trên §4 đã bỏ ô «[CẦN …]».
+    ("mo_ta_ca", ("bao cao ca lam sang", "case report")),
     # GỘP MẠNG LƯỚI (11/12/2026, YC-06 — biến thể network_meta_analysis) — họ RIÊNG và ĐỘC QUYỀN: khối mạng lưới nhắc
     # «phân tích gộp», «hiệu ứng ngẫu nhiên» (meta cặp đôi) — để họ meta lọt vào thì script gộp cặp đôi (chỉ chứng cứ
     # trực tiếp, bỏ so sánh gián tiếp và kiểm tra không nhất quán — PRISMA-NMA S1–S5, Hutton 2015) vẫn qua G6-AUTO-09.
@@ -365,6 +370,9 @@ _BAN_DO_RE = re.compile(r"ban do chung cu|evidence map(?:ping)?|lap ban do")
 #: loạt thử nghiệm N-of-1 — tên thiết kế tường minh (đã bỏ dấu, chữ thường); «bắt chéo» trần KHÔNG tính (bắt chéo 2 × 2
 #: là bộ máy Hills–Armitage của mã chuỗi rct)
 _N_CUA_1_RE = re.compile(r"\bn-of-1\b|\bn of 1\b")
+#: báo cáo ca lâm sàng — tên thiết kế tường minh (đã bỏ dấu, chữ thường); «chuỗi ca» (case series) và «báo cáo cá nhân»
+#: KHÔNG tính
+_MO_TA_CA_RE = re.compile(r"\bbao cao ca lam sang\b|\bcase report\b")
 #: gộp mạng lưới — tên phương pháp tường minh (đã bỏ dấu, chữ thường); «gộp» trần là phân tích gộp cặp đôi
 _GOP_MANG_LUOI_RE = re.compile(r"gop mang luoi|network[- ]meta[- ]?analy|mixed[- ]treatment comparison")
 
@@ -389,6 +397,11 @@ def _co_n_cua_1(sap4: str) -> bool:
     return bool(_N_CUA_1_RE.search(re.sub(r"\[[^\]]*\]", " ", bo_dau_d(sap4 or ""))))
 
 
+def _co_mo_ta_ca(sap4: str) -> bool:
+    """SAP §4 khai báo cáo ca lâm sàng: bỏ mọi ô «[…]» chưa điền rồi dò `_MO_TA_CA_RE`."""
+    return bool(_MO_TA_CA_RE.search(re.sub(r"\[[^\]]*\]", " ", bo_dau_d(sap4 or ""))))
+
+
 def _co_mot_nhanh(sap4: str) -> bool:
     """SAP §4 khai phân tích thử nghiệm một nhánh: bỏ mọi ô «[…]» chưa điền rồi dò `_MOT_NHANH_RE`."""
     return bool(_MOT_NHANH_RE.search(re.sub(r"\[[^\]]*\]", " ", bo_dau_d(sap4 or ""))))
@@ -411,7 +424,7 @@ def ho_mo_hinh(sap4: str) -> set:
     # trùng nghĩa («độ nhạy» của phân tích độ nhạy ⇒ ROC, «biến định tính» ⇒ định tính)
     bd_d = bd.replace("đ", "d")
     ho = {ten for ten, tu in HO_SAP if ten not in ("do_lap", "canh_tranh", "diem_xu_huong", "nhi_thuc_am", "dong_thuan",
-                                                    "mot_nhanh", "mr", "ban_do", "n_cua_1",
+                                                    "mot_nhanh", "mr", "ban_do", "n_cua_1", "mo_ta_ca",
                                                     "gop_mang_luoi")
           and any(t in (bd_d if ten in ("logistic_dk", "its") else bd) for t in tu)}
     # PLS-SEM là phân tích chính DUY NHẤT của SAP khai nó — mọi họ khác mà từ khoá trong khối đó kích hoạt không phải
@@ -448,6 +461,11 @@ def ho_mo_hinh(sap4: str) -> set:
     # kiện, Cox) ⇒ giữ tập họ cũ.
     if _co_n_cua_1(sap4) and not (ho & {"roc", "logistic_dk", "cox"}):
         return {"n_cua_1"}
+    # 16/12/2026 (loại 3/23): mô tả diễn tiến của báo cáo ca là phân tích chính DUY NHẤT — «giá trị đầu, cuối, thay đổi»
+    # trong khối là thành phần của cùng bộ máy (`mo_hinh_mo_ta_ca`). Có họ chính khác (ROC, logistic có điều kiện, Cox)
+    # ⇒ giữ tập họ cũ.
+    if _co_mo_ta_ca(sap4) and not (ho & {"roc", "logistic_dk", "cox"}):
+        return {"mo_ta_ca"}
     # 11/12/2026 (YC-06): gộp mạng lưới là phân tích chính DUY NHẤT — «phân tích gộp», «hiệu ứng ngẫu nhiên», «REML»
     # trong khối là thành phần của cùng bộ máy (`mo_hinh_gop_mang_luoi`). Có họ chính khác (ROC, logistic có điều kiện,
     # Cox) ⇒ giữ tập họ cũ. Mạng lưới có thử nghiệm NHIỀU NHÁNH hay khung Bayes vẫn là phương pháp ngoài phạm vi

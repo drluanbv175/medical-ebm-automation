@@ -450,6 +450,26 @@ def hinh_cua_phan_tich(study: str, pt: Dict[str, Any], thu_muc: Path, nap: Calla
                 f"Mean B − A difference over {len(cot)} cycles per patient ({kq['n_nguoi']} patients, t-based 95% CI "
                 f"from that patient's cycles) and pooled difference (one-sample t on patient means, df = {g['df']}) — "
                 "CENT 2015 item 17a")), ngon_ngu)
+        elif dac_thu == "mo_ta_ca" and vai == "chinh":
+            # 16/12/2026 (báo cáo ca): CÙNG một dòng dữ liệu và CÙNG `mo_hinh_mo_ta_ca.phan_tich` (cùng cột mốc, ngày
+            # mốc, chỉ số phụ) ⇒ giá trị từng mốc, đầu–cuối và thay đổi trên hình trùng bảng dòng thời gian G6 (CARE
+            # 2013 mục 7, 10a). Không lọc dòng thiếu: bộ máy TỪ CHỐI ô trống ở một mốc đã khai.
+            import bieu_do_mo_ta_ca as BMC  # noqa: PLC0415
+            import mo_hinh_mo_ta_ca as MTC  # noqa: PLC0415
+
+            cot = [str(c) for c in ts.get("cot_moc") or []]
+            phu = [str(c) for c in ts.get("cot_phu") or []]
+            df = nap(study, cot + phu, loc)
+            kq = MTC.phan_tich(df[cot + phu].to_dict("records"), cot, ts.get("ngay_moc") or [], phu or None)
+            tu_dien = _nhan_tu_dien(thu_muc.parent, study)
+            vi = ngon_ngu == "vi"
+            BMC.ve_dong_thoi_gian(kq, _them("dong-thoi-gian-ca", (
+                f"Diễn tiến {kq['so_chi_so']} chỉ số lâm sàng qua {kq['so_moc']} mốc theo dõi trong "
+                f"{kq['thoi_gian_theo_doi']:g} ngày của người bệnh — báo cáo ca, chỉ mô tả, không KTC (CARE 2013 mục "
+                "7, 10a)") if vi else (
+                f"Course of {kq['so_chi_so']} clinical measures over {kq['so_moc']} follow-up time points across "
+                f"{kq['thoi_gian_theo_doi']:g} days — case report, descriptive only, no CI (CARE 2013 items 7, 10a)")),
+                ngon_ngu, {c: str((tu_dien.get(c) or {}).get("nhan") or c) for c in cot + phu})
         elif dac_thu == "gop_mang_luoi" and vai == "chinh":
             # 11/12/2026 (YC-06 — trọn vòng network_meta_analysis): CÙNG tập nghiên cứu của lượt G6 (đủ năm cột) và
             # CÙNG `mo_hinh_gop_mang_luoi.phan_tich` (cùng tham chiếu, hướng, thang) ⇒ hình học mạng lưới, hiệu ứng ngẫu
