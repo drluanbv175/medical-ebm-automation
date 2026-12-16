@@ -1821,6 +1821,30 @@
     "vai": "agent",
     "ma": "dieu-phoi-g8"
    }
+  },
+  {
+   "ma": "TD-20261216-v1-60",
+   "phien_ban": 1,
+   "luc": "2026-12-16T13:39:32Z",
+   "ly_do": "Bảng giờ cân mảnh đột biến phủ đúng 328/410 tệp test (ngưỡng 80%); PR #687 thêm tests/test_phan_bien_de_cuong_api_20261216.py nên test_can_manh_thoi_gian đỏ ở nền mảnh đột biến 4 — ghi 1,1 s cho tệp mới (Mac 1,5 s × 0,75 theo quy ước của bảng)",
+   "tep": [
+    "config/dot_bien_thoi_gian.json"
+   ],
+   "can_cu": [
+    {
+     "loai": "commit",
+     "gia_tri": "aa437bb0"
+    },
+    {
+     "loai": "pr",
+     "gia_tri": "#687"
+    }
+   ],
+   "capa": null,
+   "tac_nhan": {
+    "vai": "agent",
+    "ma": "dieu-phoi-nghien-cuu"
+   }
   }
  ]
 }
