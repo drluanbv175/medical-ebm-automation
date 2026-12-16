@@ -150,6 +150,16 @@ trỏ `nguon_bat_dong` = id biên bản đánh giá.
 
 - Phản biện vòng 1 «Sửa lớn» ⇒ không ký G8 (approve_gate từ chối — G8-HUMAN-06). Trình tự: tác giả sửa → PI xác nhận lại G7 (dấu vân tay mới) → người phản biện viết vòng 2 có đối chiếu lỗi vòng 1 → quét lại A12 → sinh lại A9 → ký.
 
+## Bình duyệt ứng với gói nào — so vân tay, không so ngày (16/12/2026)
+
+Trước khi trình G8 (và trước mốc nộp/khoá), hỏi «bản bình duyệt/nhận xét đã đọc ĐÚNG gói hiện hành chưa» bằng vân tay
+sha256, không bằng ngày: `python3 tools/tu_de_xuat_viec.py --van-tay-goi <mã>` (repo gốc) in băm gói hiện hành + dòng
+manifest G10; giác quan bình duyệt độc lập trong `tu_de_xuat_viec.py` (hòm việc 🛎) báo 🟠 «bình duyệt ĐÃ CŨ» khi băm
+đã đọc khác gói hiện hành, 🟡 «không ràng buộc được» khi bản bình duyệt không ghi vân tay. Bản G8 qua Claude API mang
+vân tay ở `G8_PEER_REVIEW_PROVENANCE_<mã>.json → ban_thao`. Giao `binh-duyet` ghi vân tay theo khối «Vân tay gói đã
+đọc» của agent đó; không coi bản không vân tay là đã phủ, không dùng mtime hay ngày tên tệp để kết luận. Không đổi
+tiêu chí G8.
+
 ## 8. Cấm
 Ký/gọi `approve_gate.py` · ghi `approval_ledger`/`gate_params.G8` xác nhận/dấu vân tay · bật cờ đời thực trong
 `study_meta` · chấm đầu ra do chính mình làm · ghi biên bản «ĐỒNG THUẬN» như «ĐẠT CỔNG» · bịa căn cứ · báo «phần agent hoàn chỉnh» khi `trach-nhiem` chưa ra mã 0 · sửa artifact của cổng khác để «xanh» tiêu chí

@@ -499,6 +499,10 @@
    "pham_vi": "ngoai_pham_vi",
    "ly_do": "hạ tầng CI dùng chung cho MỌI test của repo (lâm sàng + nghiên cứu): chia làn Windows của offline-ci thành mảnh, mỗi tệp test đúng một mảnh (bác sĩ 13/12/2026) — không phải công cụ một nhiệm vụ G0–G10; chốt: tests/test_chia_manh_ci_20261213.py + job ci-ok"
   },
+  "kiem_nhanh_truoc_day.py": {
+   "pham_vi": "ngoai_pham_vi",
+   "ly_do": "hạ tầng đẩy mã dùng chung cho MỌI thay đổi của repo (lâm sàng + nghiên cứu): kiểm nhanh lỗi cơ học (newline, sổ đột biến, ruff, manifest, kiểm soát thay đổi, test hệ thật) ở hook pre-push trước khi chờ CI (bác sĩ 16/12/2026) — không phải công cụ một nhiệm vụ G0–G10; chốt: tests/test_kiem_nhanh_truoc_day_20261216.py"
+  },
   "anh_xa_nist_ai.py": {
    "pham_vi": "ngoai_pham_vi",
    "ly_do": "khung quản trị AI của TOÀN HỆ (lâm sàng + nghiên cứu): đo ánh xạ NIST AI RMF 1.0 / NIST AI 600-1 / WHO LMM 2024 ↔ chốt của hệ và sổ kiểm kê mô hình AI quét cả tools/ lẫn app/ — không phải tiêu chí của một cổng G (văn bản tự khai, bản rà hệ 10 cổng 13/12/2026 §3.5); chốt: tests/test_anh_xa_nist_ai_20261213.py"
@@ -3482,6 +3486,20 @@
     "tong:dat_chuan": "hệ thống chỉ khoá khi MỌI lớp năng lực đạt — mục 👤 chờ bác sĩ hay ⚪ chưa đo không bao giờ khoá được (bác sĩ 09/12 + 10/12/2026)",
     "nt:kiem_soat_cl": "sau khoá, tệp vùng khoá đổi mà không có mục kiểm soát thay đổi ⇒ CI đỏ (ICH E6(R3) kiểm soát phiên bản hệ thống máy tính)",
     "nt:tai_lap": "mỗi phiên bản khoá ghi commit + bảng kê blob-sha + băm đánh giá — dựng lại đúng bộ máy đã dùng cho một đề tài"
+   }
+  },
+  "pr_cap_agent.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "dieu-phoi-nghien-cuu",
+   "cong": ["*"],
+   "viec": "phân biệt bản sao agent lệch TẠM (PR cặp đang mở mang đúng byte bên kia: gốc trước · y khoa trước · hội tụ — băm blob git qua một truy vấn GraphQL mỗi repo) với lệch THẬT (không PR cặp · PR xếp chồng mang byte khác · mở quá 72 giờ · không tra được GitHub) cho khoá hệ thống (6), GS-02 và lớp hệ Governor — ⏳ CHO_PR_CAP không bao giờ là đạt; chỉ đọc",
+   "nguoi_dung_phu": [],
+   "nguoi_kiem": [],
+   "chot_kiem": ["tests/test_pr_cap_agent_20261216.py"],
+   "nguyen_tac": {
+    "nt:khach_quan": "lệch tạm có tên riêng đo bằng dữ liệu GitHub thật — không xanh giả, không đỏ giả; không tra được ⇒ giữ đỏ (fail-closed)",
+    "nt:kiem_soat_cl": "trạng thái chờ có trần 72 giờ — không thành nơi trú vĩnh viễn của bản sao lệch",
+    "tong:kiem_chung": "so từng byte bằng băm blob git, không dựa lời khai của PR"
    }
   },
   "so_khoa.py": {

@@ -42,7 +42,10 @@ def _tong_hop(**them) -> dict:
                            "lien_quan": "gian_tiep", "tom_tat": "Người cao tuổi",
                            "cach_tim": "PubMed · nhánh khong_loc của truy vấn G0 · 2026-10-14"}],
         "sang_loc_khong_loc": [{"pmid": "40453044", "lien_quan": "khong", "ly_do": "telepharmacy, khác chủ đề"},
-                               {"pmid": "10948789", "lien_quan": "khong", "ly_do": "người Mỹ gốc Việt"}],
+                               # 16/12/2026: lý do cũ «người Mỹ gốc Việt» là đúng lỗi thang của CAPA-20261214-02 (chỉ
+                               # nơi chốn/quần thể) ⇒ fixture sửa cho hợp lệ: nêu khác khái niệm chính
+                               {"pmid": "10948789", "lien_quan": "khong",
+                                "ly_do": "người Mỹ gốc Việt — khác khái niệm chính (fixture)"}],
         "khong_loc_vuot_tran": {"ngay": "2026-10-17", "pmid": ["10948789"], "cach": "connector PubMed, 35/35"},
         "muc_bang_chung_sau_sang_loc": "Sau sàng lọc: chỉ có khảo sát cắt ngang (PMID 34445940; PMID 42582692).",
         "tong_hop": "Khảo sát cắt ngang (PMID 34445940; PMID 42582692).",

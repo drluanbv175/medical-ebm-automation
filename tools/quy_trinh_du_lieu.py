@@ -25,6 +25,13 @@ Luật (`loi` ⇒ trục `quy_trinh_du_lieu` LỆCH MỀM; `mau_thuan` ⇒ LỆC
   (ẩn danh, lưu trữ, huỷ bảng nối) thiếu neo G2 khi đã có gói G2 · QT-06 DMP G5 đã có mà không mang quyết định
 (`gia_tri`)
   QT-07 (mâu thuẫn) số năm lưu trữ / số ngày huỷ bảng nối ở đề cương, G2 hoặc G5 khác quyết định đã chốt
+  QT-08 đề cương nộp ghi «mã giả danh <chủ thể>» (bác sĩ, điều dưỡng, nhân viên…) mà mục `an_danh` hoặc `huy_bang_noi`
+        chưa có quyết định nào nói về chủ thể đó (gói G2 sinh từ bảng nên sẽ thiếu đúng điều hứa với Hội đồng)
+  QT-09 (mâu thuẫn) gói G2, DMP G5 hoặc hồ sơ đơn vị (`study_meta.ho_so_don_vi`) ghi «không ghi mã <chủ thể>» trong khi
+        đề cương nộp ghi mã giả danh của chính chủ thể đó
+  (QT-08/09 — 16/12/2026: BTM chốt «bảng mã bác sĩ» ở SOP v1.1 và đề cương Phụ lục F ngày 12–14/12 nhưng bảng quy trình,
+  gói G2 và hồ sơ HĐĐĐ không mang quyết định — Phụ lục 10 câu B10 còn ghi «phiếu không ghi mã bác sĩ điều trị» — trong
+  khi trục quy trình vẫn báo 🟢 «0 mâu thuẫn».)
 Chỉ ĐỌC và BÁO; `khoi_dmp`/`dong_luu_tru` để run_g5_auto in đúng quy trình của đề tài vào DMP.
 
 Lệnh:
@@ -67,6 +74,13 @@ TRANG_THAI_KHONG_CO = "KHONG_CO"
 _CAN = re.compile(r"\[\s*C[ẦA]N", re.I)
 _NAM = re.compile(r"l[ưu]u(?:\s+trữ|\s+giữ)?[^.\n]{0,40}?(\d+)\s*năm", re.I)
 _NGAY_HUY = re.compile(r"b[ảa]ng\s+(?:đối chiếu|đ[ốo]i\s+chi[ếe]u|n[ốo]i|gh[ée]p)[^.\n]{0,80}?(\d+)\s*ngày", re.I)
+# QT-08/09 — chủ thể (khác người bệnh) có thể được ghi bằng mã giả danh trên phiếu; người bệnh do QT-05 lo.
+CHU_THE_GIA_DANH = ("bác sĩ", "điều dưỡng", "dược sĩ", "kỹ thuật viên", "nhân viên", "điều tra viên", "người trích",
+                    "người phỏng vấn", "cơ sở", "phòng khám")
+_CHU_THE = "|".join(re.escape(c) for c in CHU_THE_GIA_DANH)
+_GIA_DANH = re.compile(rf"mã\s+giả\s+danh\s+(?:của\s+)?({_CHU_THE})\b", re.I)
+_PHU_NHAN_MA = re.compile(rf"không\s+(?:ghi|thu(?:\s+thập)?|lưu)\s+mã\s+({_CHU_THE})\b", re.I)
+MUC_GIA_DANH = ("an_danh", "huy_bang_noi")
 
 
 def _nfc(s: Any) -> str:
@@ -125,6 +139,42 @@ def _vd(ma: str, muc: str, noi_dung: str) -> Dict[str, str]:
     return {"ma": ma, "muc": muc, "noi_dung": noi_dung}
 
 
+def _chu_ho_so_don_vi(out_dir: Path, meta: Optional[Mapping[str, Any]]) -> Optional[str]:
+    """Mọi chuỗi trong `study_meta.ho_so_don_vi` (câu trả lời biểu mẫu HĐĐĐ/đề tài cơ sở) nối thành một văn bản; không
+    đọc được study_meta ⇒ None (QT-09 bỏ phần này, không đoán)."""
+    if meta is None:
+        try:
+            meta = json.loads((out_dir / "study_meta.json").read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return None
+    goc = meta.get("ho_so_don_vi") if isinstance(meta, Mapping) else None
+    if goc is None:
+        return None
+    chu: List[str] = []
+
+    def _di(o: Any) -> None:
+        if isinstance(o, str):
+            chu.append(unicodedata.normalize("NFC", o))
+        elif isinstance(o, Mapping):
+            for v in o.values():
+                _di(v)
+        elif isinstance(o, (list, tuple)):
+            for v in o:
+                _di(v)
+
+    _di(goc)
+    return "\n".join(chu)
+
+
+def _gia_danh_de_cuong(dc: Optional[str]) -> List[str]:
+    """Chủ thể mà đề cương nộp ghi bằng mã giả danh (chữ thường, sắp xếp, không trùng)."""
+    return sorted({unicodedata.normalize("NFC", c).casefold() for c in _GIA_DANH.findall(dc or "")})
+
+
+def _trich_quanh(vb: str, a: int, b: int, rong: int = 60) -> str:
+    return re.sub(r"\s+", " ", vb[max(0, a - rong):b + rong]).strip()
+
+
 def kiem(out_dir: Path, study: str, *, meta: Optional[Mapping[str, Any]] = None) -> Dict[str, Any]:
     """Chấm bảng quy trình. Trả {trang_thai, tom_tat, loi[], canh_bao[], mau_thuan[], so_dong}."""
     dong, cot, loi_doc = doc_bang(out_dir)
@@ -176,6 +226,25 @@ def kiem(out_dir: Path, study: str, *, meta: Optional[Mapping[str, Any]] = None)
             if khac:
                 mt.append(_vd("QT-07", "mau_thuan", f"{ten} ghi {', '.join(khac)} {don_vi} cho «{NHAN[muc]}» — đã "
                                                      f"chốt {chot} {don_vi}"))
+    # QT-08 — đề cương ghi mã giả danh của một chủ thể ⇒ bảng phải mang quyết định ẩn danh + bảng nối cho chủ thể đó
+    gia_danh = _gia_danh_de_cuong(dc)
+    for ct in gia_danh:
+        for muc in MUC_GIA_DANH:
+            if not any(ct in r.get("gia_tri", "").casefold() for r in m.get(muc, [])
+                       if r.get("gia_tri") and not _CAN.search(r["gia_tri"])):
+                loi.append(_vd("QT-08", "loi", f"đề cương nộp ghi mã giả danh {ct} nhưng «{muc}» ({NHAN[muc]}) chưa có "
+                                               f"quyết định nào về {ct} — chép quyết định đã chốt (SOP/đề cương) vào "
+                                               f"{TEP} rồi sinh lại gói G2"))
+    # QT-09 — tài liệu khác phủ nhận việc ghi mã của chính chủ thể đề cương ghi bằng mã giả danh
+    if gia_danh:
+        for ten, vb in (("gói đạo đức G2", g2), ("kế hoạch quản lý dữ liệu G5", g5),
+                        ("hồ sơ đơn vị (study_meta.ho_so_don_vi)", _chu_ho_so_don_vi(out_dir, meta))):
+            for khop in _PHU_NHAN_MA.finditer(vb or ""):
+                ct = unicodedata.normalize("NFC", khop.group(1)).casefold()
+                if ct in gia_danh:
+                    trich = _trich_quanh(vb or "", khop.start(), khop.end())
+                    mt.append(_vd("QT-09", "mau_thuan", f"{ten} ghi «…{trich}…» trong khi đề cương nộp ghi mã giả danh "
+                                                         f"{ct} — sửa {ten} tại nguồn cho khớp quyết định đã chốt"))
     return _ket(loi, cb, mt, dong, thieu_tai_lieu=[t for t, v in (("đề cương nộp", dc), ("gói G2", g2),
                                                                      ("DMP G5", g5)) if v is None])
 

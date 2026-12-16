@@ -77,7 +77,62 @@ def thang_lien_quan() -> str:
     """Thang mức liên quan dạng văn bản (cho lời dặn agent/máy chấm) + nguyên tắc áp dụng (21/11/2026)."""
     muc = "\n".join(f"- {k} ({NHAN_LIEN_QUAN[k]}): {v};" for k, v in DINH_NGHIA_LIEN_QUAN.items())
     return muc + "\nNguyên tắc áp dụng:\n" + "\n".join(f"  · {x};" for x in NGUYEN_TAC_AP_DUNG)
-LOAI_KHOANG_TRONG = ("bang_chung", "quan_the", "boi_canh", "phuong_phap", "cong_cu_do", "ket_cuc", "cap_nhat")
+
+
+# ── 16/12/2026 (CAPA-20261214-02 C1a, tăng cường biện pháp LH-01): ĐO TẤT ĐỊNH thang trên LÝ DO LOẠI ──────────────────
+# G0 C1a v5 khoá khi ba bài nằm ở `sang_loc_khong_loc` với lý do CHỈ là nơi chốn/quần thể («người Mỹ gốc Việt/Hoa tại
+# Hoa Kỳ», «nữ cựu binh Hoa Kỳ (VHA)», «hệ thống y tế Bắc California, Hoa Kỳ») — thang 18/11 nói KHÁC NƯỚC/khác bối
+# cảnh vẫn là trực tiếp, quần thể con ⇒ gián tiếp; chỉ «khác khái niệm chính» mới là không liên quan. Lượt kiểm máy
+# Claude API 14/12 phán «hợp lý», lượt 15/12 phán «không hợp lý»: một lượt kiểm ngữ nghĩa không đo hết nhãn ⇒ phần đo
+# được bằng quy tắc thì đo bằng quy tắc, mỗi lần chấm, không phụ thuộc lượt API.
+# Quy tắc: lý do của bài xếp «không liên quan» mà NÊU nơi chốn/hệ thống y tế/nhóm quần thể (từ điển dưới) và KHÔNG nêu
+# điểm khác khái niệm (cụm «khác khái niệm/chủ đề/kết cục», «khái niệm chính là …», «lạc đề», «không đo», «không
+# phải», «không liên quan»…)
+# ⇒ lỗi. Phạm vi đo có giới hạn và nói thẳng: lý do không chứa từ nào của từ điển nơi chốn/quần thể thì quy tắc này
+# không kết luận (nội dung đúng/sai vẫn do đánh giá chéo + kiểm máy G0-T3) — KHÔNG phải «đã đo là đúng».
+_KHAC_KHAI_NIEM = re.compile(
+    r"khác\s+(?:hẳn\s+)?(?:khái niệm|chủ đề|kết cục|lĩnh vực)|(?:khái niệm|chủ đề|kết cục)(?:\s+chính)?\s+khác"
+    r"|khái niệm(?:\s+chính)?(?:\s+của bài)?\s+là|lạc đề|không\s+(?:đo|phải|liên quan|bàn về|khảo sát)"
+    r"|khảo sát nhân viên", re.I)
+#: Danh từ riêng chỉ nơi chốn (phân biệt hoa/thường — «mỹ phẩm» không phải Mỹ).
+_NOI_CHON_RIENG = re.compile(
+    r"\b(?:Hoa Kỳ|Mỹ|Trung Quốc|Đài Loan|Hồng Kông|Hàn Quốc|Nhật Bản|Ấn Độ|Thái Lan|Singapore|Malaysia|Indonesia"
+    r"|Philippines|Lào|Campuchia|Myanmar|Úc|Canada|Pháp|Đức|Tây Ban Nha|Bồ Đào Nha|Hà Lan|Bỉ|Thụy Sĩ|Thụy Điển"
+    r"|Na Uy|Đan Mạch|Phần Lan|Ba Lan|Nga|Brazil|Mexico|Chile|Iran|Iraq|Ả Rập|Saudi|Pakistan|Bangladesh|Nepal"
+    r"|Ethiopia|Nigeria|Kenya|Ghana|Uganda|Nam Phi|Ai Cập|Thổ Nhĩ Kỳ|Israel|Anh Quốc|Vương quốc Anh|Scotland"
+    r"|California|VHA|Medicare|Medicaid|NHS)\b")
+#: Cụm chung chỉ nơi chốn/bối cảnh/hệ thống y tế/nhóm quần thể (không phân biệt hoa/thường).
+_NOI_CHON_CHUNG = re.compile(
+    r"\b(?:nước ngoài|quốc gia|châu (?:Âu|Á|Phi|Mỹ|Úc)|tiểu bang|bang|tỉnh|thành phố|nông thôn|thành thị|đô thị"
+    r"|miền (?:Bắc|Nam|Trung|núi)|khu vực|vùng|địa phương|tại|bối cảnh|hệ thống y tế|bệnh viện|cơ sở y tế"
+    r"|người (?:Mỹ|Việt|Hoa|châu|gốc|nhập cư|di cư|bản địa)|gốc (?:Việt|Hoa|Á|Phi|Latinh)|cựu (?:chiến )?binh"
+    r"|quân nhân|nam giới|phụ nữ|nữ|trẻ em|trẻ sơ sinh|thanh thiếu niên|học sinh|sinh viên|người cao tuổi"
+    r"|dân tộc|nhập cư|di dân)\b", re.I)
+
+
+def ly_do_chi_noi_chon(ly_do: Any) -> Optional[str]:
+    """Cụm nơi chốn/quần thể đầu tiên khi lý do loại KHÔNG nêu điểm khác khái niệm (None = quy tắc không bắt lỗi).
+
+    Lý do có cụm «khác khái niệm» ⇒ None dù có nêu nơi chốn (vd «cựu binh Hoa Kỳ (VHA) — khái niệm khác: …»)."""
+    s = _chuoi(ly_do)
+    if not s or _KHAC_KHAI_NIEM.search(s):
+        return None
+    m = _NOI_CHON_RIENG.search(s) or _NOI_CHON_CHUNG.search(s)
+    return m.group(0) if m else None
+
+
+def loi_ly_do_noi_chon(nhan: str, nhan_bai: str, ly_do: Any) -> Optional[str]:
+    """Câu lỗi thống nhất cho mọi bảng của G0-T3 (sàng lọc nền · nguồn bổ sung · nhánh không lọc)."""
+    cum = ly_do_chi_noi_chon(ly_do)
+    if cum is None:
+        return None
+    return (f"{nhan}: {nhan_bai} xếp «không liên quan» với lý do chỉ nêu nơi chốn/quần thể («{cum}») mà không nêu "
+            "điểm khác khái niệm chính — theo thang 18/11 + nguyên tắc 21/11, khác nước/khác bối cảnh vẫn là trực "
+            "tiếp, quần thể con ⇒ gián tiếp; chỉ khác khái niệm chính mới là không liên quan: ghi rõ bài đo khái niệm "
+            "gì khác (hoặc xếp lại «gián tiếp» vào «nguon_bo_sung»)")
+
+
+LOAI_KHOANG_TRONG =("bang_chung", "quan_the", "boi_canh", "phuong_phap", "cong_cu_do", "ket_cuc", "cap_nhat")
 #: Robinson KA, Saldanha IJ, McKoy NA. J Clin Epidemiol 2011;64(12):1325-30 (PMID 21937195,
 #: doi:10.1016/j.jclinepi.2011.06.009): khoảng trống được ĐẶC TRƯNG bằng các phần tử PICOS (kèm bối cảnh) và nêu
 #: LÝ DO nó tồn tại theo bốn nhóm.
@@ -243,6 +298,10 @@ def _kiem_khong_loc(du_lieu: Dict[str, Any], khong_loc: Dict[str, Any], da_doc: 
         if bai.get("lien_quan") != "khong" or not _chuoi(bai.get("ly_do")):
             loi.append(f"{nhan}: sang_loc_khong_loc PMID {pmid} chỉ dành cho bài lạc đề — cần lien_quan «khong» + "
                        "«ly_do»; bài liên quan đưa vào «nguon_bo_sung»")
+        else:
+            loi_noi_chon = loi_ly_do_noi_chon(nhan, f"sang_loc_khong_loc PMID {pmid}", bai.get("ly_do"))
+            if loi_noi_chon:
+                loi.append(loi_noi_chon)
     chua = [p for p in bo_loai if p not in da_doc and p not in sang]
     if chua:
         loi.append(f"{nhan}: nhánh KHÔNG lọc của truy vấn G0 còn {len(chua)}/{len(bo_loai)} PMID bộ lọc đã loại "
@@ -301,6 +360,10 @@ def kiem_tong_hop(du_lieu: Any, all_pmids: Iterable[Any], khong_loc: Optional[Di
                 loi.append(f"{nhan}: PMID {pmid} thiếu «{k}»")
         if lq == "khong" and not _chuoi(bai.get("ly_do")):
             loi.append(f"{nhan}: PMID {pmid} xếp «không liên quan» phải có «ly_do»")
+        elif lq == "khong":
+            loi_noi_chon = loi_ly_do_noi_chon(nhan, f"sang_loc PMID {pmid}", bai.get("ly_do"))
+            if loi_noi_chon:
+                loi.append(loi_noi_chon)
         da_loc[pmid] = lq if isinstance(lq, str) else ""
     thieu = sorted(nen - set(da_loc))
     if thieu:
@@ -327,6 +390,10 @@ def kiem_tong_hop(du_lieu: Any, all_pmids: Iterable[Any], khong_loc: Optional[Di
             if not _chuoi(bai.get(k)):
                 loi.append(f"{nhan}: nguon_bo_sung[{i}] thiếu «{k}»"
                            + (" (CSDL · truy vấn · ngày — PRISMA-S)" if k == "cach_tim" else ""))
+        if bai.get("lien_quan") == "khong":
+            loi_noi_chon = loi_ly_do_noi_chon(nhan, f"nguon_bo_sung[{i}] {pmid or doi}", bai.get("ly_do"))
+            if loi_noi_chon:
+                loi.append(loi_noi_chon)
         if bai.get("lien_quan") == "truc_tiep" and _PMID.match(pmid):
             truc_tiep.add(pmid)
     if isinstance(khong_loc, dict) and khong_loc:

@@ -22,7 +22,10 @@ thống máy tính; tương tự P-13 «cổng khoá chỉ thay bằng phiên b�
                   duyệt/lệch nơi áp dụng ⇒ 🔴; không đo được hoặc không thấy repo gốc ⇒ ⚪.
   (4) capa_he     sổ CAPA phạm vi HỆ THỐNG (`qms/` của repo này): mọi CAPA DONG/HUY và `capa.kiem_so` sạch.
   (5) dot_bien    sổ đột biến (tệp gốc + mảnh) hợp lệ: không trùng mã, mỗi đoạn «cu» xuất hiện đúng một lần.
-  (6) agent       bản sao agent ở repo này trùng TỪNG BYTE bản nguồn ở repo gốc (`.claude/agents/`).
+  (6) agent       bản sao agent ở repo này trùng TỪNG BYTE bản nguồn ở repo gốc (`.claude/agents/`). Lệch mà một PR
+                  cặp ĐANG MỞ mang đúng byte bên kia (`pr_cap_agent.py`, 16/12/2026) ⇒ ⏳ CHỜ PR CẶP — không xanh
+                  (khoá chỉ ghi khi trùng byte), không đỏ; không PR cặp / PR xếp chồng mang byte khác / quá 72 giờ /
+                  không tra được GitHub ⇒ 🔴.
   (7) git         cây làm việc sạch ở các vùng bị khoá và HEAD trùng nhánh theo dõi (khoá gắn với commit đã công bố).
                   VÙNG KHOÁ (11/12/2026 — kiểm toàn diện): tools · config · scripts · .claude/agents · runtime · tests +
                   workflow CI (định nghĩa `ci-ok`) · .githooks (pre-commit fail-closed) · requirements*.txt ·
@@ -41,7 +44,11 @@ thống máy tính; tương tự P-13 «cổng khoá chỉ thay bằng phiên b�
                   lệch. Điều kiện (1)–(8) PHẢN CHIẾU vào trục cùng nghĩa (quyết kết luận trục, không nhân lý do).
                   Trục không có phép đo riêng ⇒ ⚪ «hệ phải xây phép đo» — không bao giờ xanh.
   Mỗi điều kiện: phép đo hỏng ⇒ ⚪ «chưa đo được» — KHÔNG BAO GIỜ xanh.
-KẾT LUẬN: có 🔴 ⇒ CHUA_DAT (mã 1) · không 🔴 mà còn ⚪ ⇒ CHUA_DO (mã 2) · còn lại DAT (mã 0) · tham số sai ⇒ mã 3.
+KẾT LUẬN: có 🔴 ⇒ CHUA_DAT (mã 1) · không 🔴 mà còn ⚪ ⇒ CHUA_DO (mã 2) · không 🔴/⚪ mà còn ⏳ ⇒ CHO_PR_CAP (mã 4 —
+  chỉ còn bản sao agent chờ PR cặp gộp, tự hết khi gộp; KHÔNG BAO GIỜ ghi khoá được) · còn lại DAT (mã 0) · tham số
+  sai ⇒ mã 3.
+VÌ SAO CÓ ⏳ (16/12/2026): mỗi lần dạy agent, PR cặp gốc ↔ y khoa gộp lệch nhịp ⇒ (1) GS-02 · (6) · (9) đỏ cùng màu với
+  bản sao bị quên thật; người đọc không biết phải làm gì. Nay lệch tạm có tên riêng, lệch thật vẫn 🔴.
 
 BẢN KHOÁ (theo dõi bằng git, CI đọc được):
   `config/khoa_he_thong.json`        mỗi phiên bản: số, lúc khoá, commit, nhánh, số tệp + băm bảng kê, kết quả chín điều
@@ -70,6 +77,7 @@ Lệnh:
   python3 tools/khoa_he_thong.py ghi --loi-bac-si "<nguyên văn>" [--vai he_thong --ma khoa_he_thong]
   python3 tools/khoa_he_thong.py kiem-thay-doi [--json]              # chỉ kiểm soát thay đổi (nhanh, ngoại tuyến)
   python3 tools/khoa_he_thong.py them-thay-doi --ly-do "<...>" --tep "<mẫu>" [--tep ...] --can-cu loai:giá-trị
+  python3 tools/khoa_he_thong.py dinh-chinh-vet --stt <n> --ly-do "<vì sao nhầm, mục đúng>"   # bản ghi TRÙNG MÃ (16/12)
 Cần bác sĩ kiểm chứng.
 """
 from __future__ import annotations
@@ -80,12 +88,14 @@ import fnmatch
 import hashlib
 import json
 import os
+import re
 import subprocess
 import sys
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import pr_cap_agent as PC  # noqa: E402
 import qms_chung as Q  # noqa: E402
 import vet_kiem_toan as V  # noqa: E402
 
@@ -112,10 +122,11 @@ GOI_APP = "app"
 WORKFLOW_DOT_BIEN = "dot-bien-dinh-ky.yml"
 LOAI_CAN_CU = ("pr", "commit", "capa", "lenh", "tep", "tieu_chi", "su_kien")
 
-DAT, CHUA_DAT, CHUA_DO = "DAT", "CHUA_DAT", "CHUA_DO"
-XANH, DO, CHUA_DO_TT, KAD = "xanh", "do", "chua_do", "khong_ap_dung"
-BIEU_TUONG = {XANH: "🟢", DO: "🔴", CHUA_DO_TT: "⚪", KAD: "▫️", DAT: "🟢", CHUA_DAT: "🔴", CHUA_DO: "⚪"}
-MA_THOAT = {DAT: 0, CHUA_DAT: 1, CHUA_DO: 2}
+DAT, CHUA_DAT, CHUA_DO, CHO_PR_CAP = "DAT", "CHUA_DAT", "CHUA_DO", PC.CHO_PR_CAP
+XANH, DO, CHUA_DO_TT, KAD, CHO = "xanh", "do", "chua_do", "khong_ap_dung", "cho_pr_cap"
+BIEU_TUONG = {XANH: "🟢", DO: "🔴", CHUA_DO_TT: "⚪", KAD: "▫️", CHO: "⏳", DAT: "🟢", CHUA_DAT: "🔴", CHUA_DO: "⚪",
+              CHO_PR_CAP: "⏳"}
+MA_THOAT = {DAT: 0, CHUA_DAT: 1, CHUA_DO: 2, CHO_PR_CAP: 4}
 CAPA_XONG = ("DONG", "HUY")
 DIEU_KIEN: Tuple[Tuple[str, str], ...] = (
     ("lop_he", "(1) Bốn lớp hệ của Research Governor (kiểm chứng · agent · quy chuẩn · yêu cầu hoàn thiện)"),
@@ -335,7 +346,9 @@ def _agent_that(goc: Path) -> Optional[Dict[str, List[str]]]:
         so += 1
         if p.read_bytes() != q.read_bytes():
             lech.append(p.name)
-    return {"so": [str(so)], "lech": lech, "thieu_nguon": thieu}
+    pl = PC.phan_loai_song(lech, Path(goc), g)
+    return {"so": [str(so)], "lech": [x["tep"] for x in pl["that"]],
+            "ly_do": [f"{x['tep']}: {x['ly_do']}" for x in pl["that"]], "cho_cap": pl["cho"], "thieu_nguon": thieu}
 
 
 def _git_that(goc: Path) -> Dict[str, Any]:
@@ -625,17 +638,20 @@ def nguon_that() -> Nguon:
 
 # ═════════════════════════════════ chín điều kiện ══════════════════════════════════════════════
 def dieu_kien_lop_he(lh: Dict[str, Any]) -> Dict[str, Any]:
-    """🤖 cần sửa ⇒ 🔴 · 👤 chờ bác sĩ ⇒ 🔴 (chưa hoàn thiện) · chưa đo được ⇒ ⚪ · còn lại 🟢."""
-    viec_he, nguoi, chua = (list(lh.get(k) or []) for k in ("viec_he", "viec_nguoi", "khong_do"))
+    """🤖 cần sửa ⇒ 🔴 · 👤 chờ bác sĩ ⇒ 🔴 (chưa hoàn thiện) · chưa đo được ⇒ ⚪ · chỉ còn ⏳ chờ PR cặp (`viec_cho`,
+    16/12/2026) ⇒ ⏳ · còn lại 🟢."""
+    viec_he, nguoi, chua, cho = (list(lh.get(k) or []) for k in ("viec_he", "viec_nguoi", "khong_do", "viec_cho"))
     ct = [f"🤖 {v.get('mo_ta')} — `{v.get('lenh')}`" for v in viec_he]
     ct += [f"👤 {v.get('mo_ta')} — `{v.get('lenh')}`" for v in nguoi]
     ct += [f"⚪ {v.get('mo_ta')}" for v in chua]
+    ct += [f"⏳ {v.get('mo_ta')}" for v in cho]
     tom = lh.get("tom_tat") or {}
     if not tom:
         return _do("lop_he", CHUA_DO_TT, ct + ["không có lớp hệ nào được đo"])
-    tt = DO if (viec_he or nguoi) else (CHUA_DO_TT if chua else XANH)
+    tt = DO if (viec_he or nguoi) else (CHUA_DO_TT if chua else (CHO if cho else XANH))
     tom_dong = [f"{v.get('ten')}: 🟢 {v.get('dat', 0)} · 🤖 {v.get('can_sua', 0)} · 👤 {v.get('cho_bac_si', 0)} · "
-                f"⚪ {v.get('chua_do', 0)}" for v in tom.values() if isinstance(v, dict)]
+                f"⚪ {v.get('chua_do', 0)}" + (f" · ⏳ {v['cho_pr_cap']}" if v.get("cho_pr_cap") else "")
+                for v in tom.values() if isinstance(v, dict)]
     return _do("lop_he", tt, ct, tom_tat=tom_dong)
 
 
@@ -692,14 +708,26 @@ def dieu_kien_dot_bien(so: int, loi: List[str]) -> Dict[str, Any]:
     return _do("dot_bien", XANH, [f"{so} đột biến, không trùng mã, mỗi đoạn «cu» khớp đúng một chỗ"])
 
 
-def dieu_kien_agent(ag: Optional[Dict[str, List[str]]]) -> Dict[str, Any]:
+def dieu_kien_agent(ag: Optional[Dict[str, Any]]) -> Dict[str, Any]:
+    """Lệch thật / thiếu nguồn ⇒ 🔴 · chỉ còn lệch có PR cặp đang mở mang đúng byte (`cho_cap`) ⇒ ⏳ · còn lại 🟢.
+    Mục `cho_cap` khuôn lạ ⇒ coi là lệch thật (fail-closed)."""
     if ag is None:
         return _do("agent", CHUA_DO_TT, ["không thấy repo gốc — không so được bản sao agent với nguồn"])
     so = int((ag.get("so") or ["0"])[0])
-    ct = [f"lệch byte: {t}" for t in ag.get("lech") or []]
+    ly = {str(x).partition(":")[0]: str(x) for x in ag.get("ly_do") or []}
+    ct = [f"lệch byte: {ly.get(t, t)}" for t in ag.get("lech") or []]
     ct += [f"không có ở nguồn: {t}" for t in ag.get("thieu_nguon") or []]
+    cho: List[str] = []
+    for x in ag.get("cho_cap") or []:
+        try:
+            cho.append(PC.dong_cho(x))
+        except (KeyError, TypeError, ValueError, AttributeError):
+            ct.append(f"lệch byte: mục chờ PR cặp khuôn lạ {x!r}"[:200])
     if ct:
-        return _do("agent", DO, ct)
+        return _do("agent", DO, ct + cho)
+    if cho:
+        return _do("agent", CHO, cho + [f"{so - len(cho)}/{so} bản sao trùng byte; {len(cho)} chờ PR cặp gộp — tự hết "
+                                        "khi gộp, khoá chỉ ghi khi trùng byte"])
     if so == 0:
         return _do("agent", CHUA_DO_TT, ["không có bản sao agent nào để so"])
     return _do("agent", XANH, [f"{so}/{so} bản sao agent trùng byte nguồn"])
@@ -733,7 +761,8 @@ def dieu_kien_ci(ket: Optional[str]) -> Dict[str, Any]:
 # ═════════════════════════════════ bản khoá + kiểm soát thay đổi ═══════════════════════════════
 def dieu_kien_nam_truc(rieng: Any, dk: Dict[str, Dict[str, Any]]) -> Dict[str, Any]:
     """Trục: có phép đo riêng 🔴 hoặc điều kiện phản chiếu 🔴 ⇒ 🔴 · còn ⚪ (kể cả trục KHÔNG có phép đo riêng nào) ⇒ ⚪
-    · còn lại 🟢. Chỉ phép đo riêng chưa đạt nêu chi tiết; phản chiếu chỉ nêu tên điều kiện (lý do đã ở đó)."""
+    · còn ⏳ phản chiếu (chờ PR cặp, 16/12/2026) ⇒ ⏳ · còn lại 🟢. Chỉ phép đo riêng chưa đạt nêu chi tiết; phản
+    chiếu chỉ nêu tên điều kiện (lý do đã ở đó). Phép đo riêng không bao giờ được tự khai ⏳ (lạ ⇒ ⚪)."""
     if not isinstance(rieng, dict):
         return _do("nam_truc", CHUA_DO_TT, ["không đọc được phép đo năm trục của hệ"])
     ct: List[str] = []
@@ -747,7 +776,7 @@ def dieu_kien_nam_truc(rieng: Any, dk: Dict[str, Dict[str, Any]]) -> Dict[str, A
         tts = [x["tt"] for x in ds] + list(pc.values())
         if not ds:
             ct.append(f"⚪ {ten}: trục không có phép đo riêng của hệ — hệ phải xây phép đo")
-        ket = DO if DO in tts else (CHUA_DO_TT if (CHUA_DO_TT in tts or not ds) else XANH)
+        ket = DO if DO in tts else (CHUA_DO_TT if (CHUA_DO_TT in tts or not ds) else (CHO if CHO in tts else XANH))
         for x in ds:
             if x["tt"] != XANH:
                 ct.append(f"{BIEU_TUONG[x['tt']]} {ten} — {x.get('nguon')}: {'; '.join(x.get('chi_tiet') or [])}"[:240])
@@ -756,7 +785,7 @@ def dieu_kien_nam_truc(rieng: Any, dk: Dict[str, Dict[str, Any]]) -> Dict[str, A
             ct.append(f"{BIEU_TUONG[ket]} {ten} — phản chiếu điều kiện {', '.join(xau)}")
         nam[t] = {"ten": ten, "ket": ket, "rieng": ds, "phan_chieu": pc}
     kets = [v["ket"] for v in nam.values()]
-    tt = DO if DO in kets else (CHUA_DO_TT if CHUA_DO_TT in kets else XANH)
+    tt = DO if DO in kets else (CHUA_DO_TT if CHUA_DO_TT in kets else (CHO if CHO in kets else XANH))
     tom = " · ".join(f"{v['ten']} {BIEU_TUONG[v['ket']]}" for v in nam.values())
     return _do("nam_truc", tt, ct or ["mỗi trục có phép đo riêng của hệ và đều đạt"], nam=nam, tom_tat=[tom])
 
@@ -784,6 +813,33 @@ def bam_phien_ban(pb: Dict[str, Any]) -> str:
     return Q.bam(pb)
 
 
+def _dinh_chinh_vet(sk: List[Dict[str, Any]]) -> Tuple[set, List[str]]:
+    """(stt các sự kiện THAY_DOI_HE_THONG đã được ĐÍNH CHÍNH, ghi chú) — 16/12/2026.
+
+    Đính chính kiểu ALCOA+ (bản gốc giữ nguyên trong chuỗi băm; đính chính nối SAU kèm lý do · người · lúc): một
+    sự kiện GHI_CHU trên `config/khoa_he_thong.json` mang `chi_tiet.dinh_chinh = {"stt": n, "bam": <bam sự kiện n>}`
+    loại sự kiện n khỏi phép đối chiếu mục ↔ vết. Chỉ áp khi stt VÀ bam trỏ đúng một sự kiện THAY_DOI_HE_THONG; trỏ
+    sai ⇒ không áp, ghi chú. Đính chính không bao giờ che được một mục: mục còn 0 sự kiện vẫn là lỗi ở
+    `doi_chieu_vet`. Ghi bằng `dinh_chinh_vet` (từ chối khi sự kiện đích là bản ghi DUY NHẤT của mã đó)."""
+    theo_stt = {e.get("stt"): e for e in sk}
+    bo: set = set()
+    ghi: List[str] = []
+    for e in sk:
+        dc = (e.get("chi_tiet") or {}).get("dinh_chinh") if e.get("loai") == "GHI_CHU" else None
+        if dc is None:
+            continue
+        dich = theo_stt.get(dc.get("stt")) if isinstance(dc, dict) else None
+        if dich is None or dich.get("loai") != LOAI_THAY_DOI or dich.get("bam") != dc.get("bam"):
+            ghi.append(f"đính chính ở sự kiện #{e.get('stt')} trỏ sai (stt/bam không khớp một sự kiện {LOAI_THAY_DOI}) "
+                       "— không áp")
+            continue
+        bo.add(dich["stt"])
+        ma_dich = (dich.get("chi_tiet") or {}).get("ma")
+        ghi.append(f"sự kiện #{dich['stt']} ({ma_dich}) đã đính chính ở #{e.get('stt')}: "
+                   f"{str(e.get('ly_do') or '')[:140]}")
+    return bo, ghi
+
+
 def doi_chieu_vet(goc: Path, bk: Dict[str, Any], bat_buoc: bool) -> Tuple[List[str], List[str]]:
     """(lỗi, ghi chú) khi đối chiếu bản khoá với vết kiểm toán hệ thống. Mỗi phiên bản ↔ đúng MỘT sự kiện KHOA_HE_THONG
     (băm phiên bản + băm bảng kê); mỗi mục `thay_doi` ↔ đúng MỘT sự kiện THAY_DOI_HE_THONG (phiên bản · mẫu tệp · lý
@@ -798,6 +854,7 @@ def doi_chieu_vet(goc: Path, bk: Dict[str, Any], bat_buoc: bool) -> Tuple[List[s
     if not nguyen:
         return [f"vết kiểm toán hệ thống hỏng: {loi_chuoi[0]}"], []
     sk = V.su_kien_cua(qd, TEP_KHOA)
+    da_dinh_chinh, ghi_dc = _dinh_chinh_vet(sk)
     loi: List[str] = []
     pbs = list(bk.get("phien_ban") or [])
     for i, pb in enumerate(pbs, 1):
@@ -817,7 +874,8 @@ def doi_chieu_vet(goc: Path, bk: Dict[str, Any], bat_buoc: bool) -> Tuple[List[s
             loi.append(f"sự kiện khoá v{(e.get('chi_tiet') or {}).get('phien_ban')} không còn phiên bản trong bản khoá "
                        "— phiên bản bị xoá")
     for m in bk.get("thay_doi") or []:
-        ev = [e for e in sk if e.get("loai") == LOAI_THAY_DOI and (e.get("chi_tiet") or {}).get("ma") == m.get("ma")]
+        ev = [e for e in sk if e.get("loai") == LOAI_THAY_DOI and (e.get("chi_tiet") or {}).get("ma") == m.get("ma")
+              and e.get("stt") not in da_dinh_chinh]
         if len(ev) != 1:
             loi.append(f"mục thay đổi {m.get('ma')}: {len(ev)} sự kiện {LOAI_THAY_DOI} ở vết (phải đúng 1)")
             continue
@@ -825,7 +883,7 @@ def doi_chieu_vet(goc: Path, bk: Dict[str, Any], bat_buoc: bool) -> Tuple[List[s
         if (ct.get("phien_ban") != m.get("phien_ban") or ct.get("tep") != m.get("tep")
                 or ev[0].get("ly_do") != f"{m.get('ma')}: {str(m.get('ly_do') or '')[:160]}"):
             loi.append(f"mục thay đổi {m.get('ma')} khác vết kiểm toán — bị sửa sau khi ghi (phiên bản/mẫu tệp/lý do)")
-    return loi, []
+    return loi, ghi_dc
 
 
 def kiem_thay_doi(goc: Path = BASE, *, nguon: Optional[Nguon] = None, doi_vet_bat_buoc: bool = False) -> Dict[str, Any]:
@@ -873,6 +931,32 @@ def kiem_thay_doi(goc: Path = BASE, *, nguon: Optional[Nguon] = None, doi_vet_ba
                          *ghi_vet]}
 
 
+_MAU_SO_TD = re.compile(r"-v(\d+)-(\d+)$")
+
+
+def ma_thay_doi_moi(goc: Path, bk: Dict[str, Any], so: int) -> str:
+    """Mã mục kiểm soát thay đổi kế tiếp cho phiên bản khoá `so` — số thứ tự = số LỚN NHẤT đã dùng + 1, tính trên CẢ sổ
+    `thay_doi` của nhánh đang đứng LẪN vết kiểm toán hệ (hồ sơ chung ở cây chính, mọi phiên đều ghi vào đó).
+
+    Nguyên nhân gốc sự cố 15–16/12/2026: số cũ = ĐẾM mục trên nhánh + 1. Các phiên song song, mỗi phiên một nhánh chưa
+    gộp, cùng đếm ra một số ⇒ TD-20261215-v1-33, -35, -39 mỗi mã có HAI sự kiện ở vết, phải đính chính tay và hai PR
+    mang cùng mã không gộp chung được. Vết là điểm tuần tự hoá duy nhất giữa các phiên nên số phải lấy từ đó; không có
+    vết (bản checkout CI) thì lấy theo sổ. Dùng số lớn nhất chứ không đếm: sổ của nhánh có thể thiếu mục của PR khác."""
+    da_dung: List[int] = []
+    for m in bk.get("thay_doi") or []:
+        k = _MAU_SO_TD.search(str(m.get("ma") or ""))
+        if m.get("phien_ban") == so and k:
+            da_dung.append(int(k.group(2)))
+    qd = Q.thu_muc_qms(None, Path(goc))
+    if V.tep_so(qd).is_file():
+        for e in V.su_kien_cua(qd, TEP_KHOA):
+            ct = e.get("chi_tiet") or {}
+            k = _MAU_SO_TD.search(str(ct.get("ma") or ""))
+            if e.get("loai") == LOAI_THAY_DOI and ct.get("phien_ban") == so and k:
+                da_dung.append(int(k.group(2)))
+    return f"TD-{Q.bay_gio()[:10].replace('-', '')}-v{so}-{max(da_dung, default=0) + 1:02d}"
+
+
 def them_thay_doi(goc: Path, ly_do: str, mau: List[str], can_cu: List[Dict[str, str]], tac_nhan: Dict[str, str],
                   capa: Optional[str] = None) -> Dict[str, Any]:
     """Nối MỘT mục kiểm soát thay đổi vào phiên bản khoá cuối (+ sự kiện THAY_DOI_HE_THONG ở vết kiểm toán hệ)."""
@@ -893,8 +977,7 @@ def them_thay_doi(goc: Path, ly_do: str, mau: List[str], can_cu: List[Dict[str, 
     if bk is None or not bk.get("phien_ban"):
         raise ValueError("hệ thống chưa khoá — chưa cần kiểm soát thay đổi")
     so = bk["phien_ban"][-1]["so"]
-    cu = [m for m in bk.get("thay_doi") or [] if m.get("phien_ban") == so]
-    ma = f"TD-{Q.bay_gio()[:10].replace('-', '')}-v{so}-{len(cu) + 1:02d}"
+    ma = ma_thay_doi_moi(goc, bk, so)
     muc = {"ma": ma, "phien_ban": so, "luc": Q.bay_gio(), "ly_do": ly_do.strip(), "tep": mau, "can_cu": can_cu,
            "capa": capa, "tac_nhan": {"vai": tac_nhan["vai"], "ma": tac_nhan["ma"]}}
     bk["thay_doi"] = list(bk.get("thay_doi") or []) + [muc]
@@ -903,6 +986,34 @@ def them_thay_doi(goc: Path, ly_do: str, mau: List[str], can_cu: List[Dict[str, 
     V.ghi_su_kien(qd, LOAI_THAY_DOI, TEP_KHOA, tac_nhan, f"{ma}: {ly_do.strip()[:160]}",
                   {"ma": ma, "phien_ban": so, "tep": mau})
     return muc
+
+
+def dinh_chinh_vet(goc: Path, stt: int, ly_do: str, tac_nhan: Dict[str, str]) -> Dict[str, Any]:
+    """Nối MỘT sự kiện GHI_CHU đính chính sự kiện THAY_DOI_HE_THONG #stt ghi nhầm (16/12/2026 — xem `_dinh_chinh_vet`).
+
+    Chỉ cho đính chính bản ghi TRÙNG MÃ: mã của sự kiện đích phải còn ≥ 2 sự kiện chưa đính chính (nên mục của mã đó vẫn
+    còn bản ghi). Không sửa/xoá sự kiện nào; lý do ≥ 20 ký tự, nêu vì sao nhầm và mục đúng là gì."""
+    loi = Q.kiem_tac_nhan(tac_nhan)
+    if loi:
+        raise ValueError("; ".join(loi))
+    if len(ly_do.strip()) < 20:
+        raise ValueError("lý do đính chính quá ngắn (≥ 20 ký tự) — nêu vì sao ghi nhầm và mục đúng")
+    qd = Q.thu_muc_qms(None, Path(goc))
+    sk = V.su_kien_cua(qd, TEP_KHOA)
+    dich = next((e for e in sk if e.get("stt") == stt), None)
+    if dich is None or dich.get("loai") != LOAI_THAY_DOI:
+        raise ValueError(f"sự kiện #{stt} không phải {LOAI_THAY_DOI} trên {TEP_KHOA}")
+    bo, _ = _dinh_chinh_vet(sk)
+    if stt in bo:
+        raise ValueError(f"sự kiện #{stt} đã được đính chính")
+    ma = (dich.get("chi_tiet") or {}).get("ma")
+    cung_ma = [e for e in sk if e.get("loai") == LOAI_THAY_DOI and (e.get("chi_tiet") or {}).get("ma") == ma
+               and e.get("stt") not in bo]
+    if len(cung_ma) < 2:
+        raise ValueError(f"{ma} chỉ còn MỘT sự kiện — đính chính sẽ làm mục mất bản ghi; "
+                         "chỉ đính chính bản ghi trùng mã")
+    return V.ghi_su_kien(qd, "GHI_CHU", TEP_KHOA, tac_nhan, f"ĐÍNH CHÍNH #{stt} ({ma}): {ly_do.strip()}"[:V.TRAN_LY_DO],
+                         {"dinh_chinh": {"stt": stt, "bam": dich.get("bam"), "ma": ma}})
 
 
 def ghi_khoa(kq: Dict[str, Any], goc: Path, loi_bac_si: str, tac_nhan: Dict[str, str], *,
@@ -981,7 +1092,7 @@ def danh_gia(goc: Path = BASE, *, nguon: Optional[Nguon] = None) -> Dict[str, An
     td = kiem_thay_doi(goc, nguon=n, doi_vet_bat_buoc=True)
 
     tts = [x["tt"] for x in dk.values()] + ([td["tt"]] if td["tt"] != KAD else [])
-    ket = CHUA_DAT if DO in tts else (CHUA_DO if CHUA_DO_TT in tts else DAT)
+    ket = CHUA_DAT if DO in tts else (CHUA_DO if CHUA_DO_TT in tts else (CHO_PR_CAP if CHO in tts else DAT))
     kq = {"schema": SCHEMA, "luc": Q.bay_gio(), "ket": ket, "head": head, "theo_doi": (g or {}).get("theo_doi"),
           "dieu_kien": dk, "thay_doi": td,
           "luu_y": "Chỉ đọc — không ký, không đổi gate_params, không đổi nguyên tắc đã khoá. Cần bác sĩ kiểm chứng."}
@@ -1007,7 +1118,8 @@ def in_bao_cao(kq: Dict[str, Any], toi_da: int = 10) -> str:
         d.append("Đối chiếu tiến độ đề tài (KHÔNG tính vào kết luận khoá hệ thống):")
         for s in kq["de_tai"]:
             d.append(f"    {BIEU_TUONG.get(s.get('ket'), '?')} {s.get('study')}: {s.get('ket')}")
-    d.append("⚪ không bao giờ là đạt. Chỉ đọc — không ký, không đổi gate_params, không đổi nguyên tắc đã khoá. "
+    d.append("⚪ không bao giờ là đạt; ⏳ chờ PR cặp gộp cũng không — khoá chỉ ghi khi mọi bản sao trùng byte. "
+             "Chỉ đọc — không ký, không đổi gate_params, không đổi nguyên tắc đã khoá. "
              "Cần bác sĩ kiểm chứng.")
     return "\n".join(d)
 
@@ -1023,7 +1135,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap = argparse.ArgumentParser(description="Khoá hệ thống nghiên cứu (Research Lock) — chín điều kiện + kiểm soát "
                                              "thay đổi sau khoá.")
     ap.add_argument("lenh", nargs="?", default="kiem",
-                    choices=("kiem", "ghi", "kiem-thay-doi", "them-thay-doi", "nam-truc-rieng"))
+                    choices=("kiem", "ghi", "kiem-thay-doi", "them-thay-doi", "nam-truc-rieng", "dinh-chinh-vet"))
     ap.add_argument("--goc", default=str(BASE), help="repo y khoa (mặc định repo này)")
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--kem-de-tai", action="store_true", help="in kèm kết luận khoá đề tài (không tính vào kết luận)")
@@ -1032,6 +1144,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap.add_argument("--tep", action="append", default=[], help="them-thay-doi: mẫu tệp (fnmatch), lặp được")
     ap.add_argument("--can-cu", action="append", default=[], help="them-thay-doi: loai:giá-trị, lặp được")
     ap.add_argument("--capa", default=None, help="them-thay-doi: mã CAPA liên quan (nếu có)")
+    ap.add_argument("--stt", type=int, default=None, help="dinh-chinh-vet: stt sự kiện THAY_DOI_HE_THONG ghi nhầm")
     ap.add_argument("--vai", default="he_thong")
     ap.add_argument("--ma", default="khoa_he_thong")
     a = ap.parse_args(argv)
@@ -1053,6 +1166,17 @@ def main(argv: Optional[List[str]] = None) -> int:
             return 3
         print(json.dumps(muc, ensure_ascii=False, indent=1) if a.json
               else f"✍️ đã ghi {muc['ma']} ({', '.join(muc['tep'])})")
+        return 0
+
+    if a.lenh == "dinh-chinh-vet":
+        try:
+            if a.stt is None:
+                raise ValueError("cần --stt <số thứ tự sự kiện ghi nhầm>")
+            sk = dinh_chinh_vet(goc, a.stt, a.ly_do, tn)
+        except ValueError as exc:
+            print(f"không ghi — {exc}", file=sys.stderr)
+            return 3
+        print(f"✍️ đã ghi đính chính #{sk['stt']} cho sự kiện #{a.stt} ({sk['bam'][:16]})")
         return 0
 
     if a.lenh == "nam-truc-rieng":

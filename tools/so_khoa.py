@@ -1045,7 +1045,8 @@ LOI_HE_THONG = {
     "LH-01": ("khoá khi chuẩn của khâu chưa đạt hoặc chưa đo",
               "chuẩn khoá — bước 1+2 (chuan_khoa.py kiem/kiem-toan, so_khoa.py chup chỉ khoá khi DAT); tăng cường "
               "CAPA-20261214-02: chuẩn khoá đọc sổ phân xử kiểm máy — mục «máy đúng, nội dung chưa sửa» chặn khoá "
-              "(duyet_kiem_may_api.muc_chua_sua)"),
+              "(duyet_kiem_may_api.muc_chua_sua); tăng cường lần 2 (16/12, CAPA-20261214-02 C1a): G0-AUTO-09 đo tất "
+              "định lý do loại «không liên quan» chỉ nêu nơi chốn/quần thể (g0_tong_hop.ly_do_chi_noi_chon)"),
     "LH-02": ("nội dung đã khoá bị ghi đè ngoài quy trình (công cụ/phiên sửa thẳng)",
               "P-13 — chặn ghi cổng đang khoá (dung_neu_cong_khoa) + dự báo phá khoá ở pre-commit (so_khoa.py du-bao)"),
     "LH-03": ("thay đổi không kéo theo đủ khâu bị ảnh hưởng (sửa khâu sau trước khâu nguồn, danh sách tác động thiếu)",
@@ -1067,8 +1068,11 @@ MA_THOAT_HIEU_LUC = {"DAT": 0, "KHONG_DAT": 1, "KHONG_DO": 2}
 # (`so_khoa.py gan-co-che`, sự kiện GAN_CO_CHE nối đuôi — vết gốc không sửa). Mốc LH-05 = commit biện pháp b4360717.
 # Mốc tăng cường LH-01 = commit e2d99a0d (CAPA-20261214-02: G0/G1 khoá khi kiểm máy còn mục «máy đúng, chưa sửa» —
 # TÁI DIỄN LH-01 lúc 14:11Z; biện pháp: chuan_khoa đọc sổ phân xử 179727e2 + chốt đọc sổ thô e2d99a0d).
-BIEN_PHAP_TU = {"LH-01": [MOC_BIEN_PHAP, "2026-12-14T14:26:53Z"], "LH-02": [MOC_BIEN_PHAP], "LH-03": [MOC_BIEN_PHAP],
-                "LH-05": ["2026-12-14T11:32:59Z"]}
+# Mốc tăng cường lần 2 LH-01 = commit 71cee3b1 (CAPA-20261214-02 C1a: G0 v5 khoá khi lý do loại chỉ theo nơi chốn lọt
+# qua vì một lượt kiểm máy API không đo hết nhãn — TÁI DIỄN LH-01 lúc 23:10:47Z 14/12; biện pháp: G0-AUTO-09 đo tất
+# định lý do loại «không liên quan» chỉ nêu nơi chốn/quần thể, g0_tong_hop.ly_do_chi_noi_chon).
+BIEN_PHAP_TU = {"LH-01": [MOC_BIEN_PHAP, "2026-12-14T14:26:53Z", "2026-12-15T21:52:52Z"],
+                "LH-02": [MOC_BIEN_PHAP], "LH-03": [MOC_BIEN_PHAP], "LH-05": ["2026-12-14T11:32:59Z"]}
 MA_HUNG = "LH-04"
 CHI_TIEU_GOC = "0 lần mở khoá do lỗi hệ thống sau mốc (nguyên văn bác sĩ 03/12/2026)"
 

@@ -1,0 +1,53 @@
+{
+  "ghi_chu": "16/12/2026 — đính chính vết kiểm toán hệ thống kiểu ALCOA+ cho mục kiểm soát thay đổi ghi TRÙNG MÃ (sự cố thật: sự kiện #71 TD-20261215-v1-35 ghi nhầm khi bản sổ tạm thiếu TD của PR khác). Bản gốc giữ nguyên trong chuỗi băm; GHI_CHU đính chính khớp stt+bam loại sự kiện khỏi đối chiếu; không bao giờ làm mục mất bản ghi duy nhất.",
+  "dot_bien": [
+    {
+      "ma": "KC-KHT-DINH-CHINH-LOAI-TRU",
+      "chot": "[khoá hệ thống · vết] sự kiện đã đính chính hợp lệ bị loại khỏi đối chiếu mục ↔ vết (bản ghi trùng mã không làm mục thật HONG)",
+      "tep": "tools/khoa_he_thong.py",
+      "cu": "              and e.get(\"stt\") not in da_dinh_chinh]",
+      "moi": "              ]",
+      "test": "tests/test_khoa_he_thong_dinh_chinh_vet_20261216.py"
+    },
+    {
+      "ma": "KC-KHT-DINH-CHINH-BAM",
+      "chot": "[khoá hệ thống · vết] đính chính chỉ áp khi bam trỏ ĐÚNG sự kiện đích (ghi tay sai băm không che được)",
+      "tep": "tools/khoa_he_thong.py",
+      "cu": "        if dich is None or dich.get(\"loai\") != LOAI_THAY_DOI or dich.get(\"bam\") != dc.get(\"bam\"):",
+      "moi": "        if dich is None or dich.get(\"loai\") != LOAI_THAY_DOI:",
+      "test": "tests/test_khoa_he_thong_dinh_chinh_vet_20261216.py"
+    },
+    {
+      "ma": "KC-KHT-DINH-CHINH-DUY-NHAT",
+      "chot": "[khoá hệ thống · vết] không đính chính bản ghi DUY NHẤT của một mã (mục không được mất vết)",
+      "tep": "tools/khoa_he_thong.py",
+      "cu": "    if len(cung_ma) < 2:",
+      "moi": "    if len(cung_ma) < 1:",
+      "test": "tests/test_khoa_he_thong_dinh_chinh_vet_20261216.py"
+    },
+    {
+      "ma": "KC-KHT-DINH-CHINH-LOAI-DICH",
+      "chot": "[khoá hệ thống · vết] chỉ đính chính sự kiện THAY_DOI_HE_THONG (không đụng sự kiện khoá phiên bản)",
+      "tep": "tools/khoa_he_thong.py",
+      "cu": "    if dich is None or dich.get(\"loai\") != LOAI_THAY_DOI:\n        raise ValueError(f\"sự kiện #{stt} không phải",
+      "moi": "    if dich is None:\n        raise ValueError(f\"sự kiện #{stt} không phải",
+      "test": "tests/test_khoa_he_thong_dinh_chinh_vet_20261216.py"
+    },
+    {
+      "ma": "KC-KHT-DINH-CHINH-HAI-LAN",
+      "chot": "[khoá hệ thống · vết] một sự kiện chỉ đính chính một lần",
+      "tep": "tools/khoa_he_thong.py",
+      "cu": "    if stt in bo:",
+      "moi": "    if False:",
+      "test": "tests/test_khoa_he_thong_dinh_chinh_vet_20261216.py"
+    },
+    {
+      "ma": "KC-KHT-DINH-CHINH-LY-DO",
+      "chot": "[khoá hệ thống · vết] đính chính phải kèm lý do đủ dài (vì sao nhầm, mục đúng)",
+      "tep": "tools/khoa_he_thong.py",
+      "cu": "    if len(ly_do.strip()) < 20:",
+      "moi": "    if len(ly_do.strip()) < 2:",
+      "test": "tests/test_khoa_he_thong_dinh_chinh_vet_20261216.py"
+    }
+  ]
+}
