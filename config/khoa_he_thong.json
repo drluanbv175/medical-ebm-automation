@@ -1984,6 +1984,69 @@
     "vai": "he_thong",
     "ma": "khoa_he_thong"
    }
+  },
+  {
+   "ma": "TD-20261216-v1-63",
+   "phien_ban": 1,
+   "luc": "2026-12-16T15:19:49Z",
+   "ly_do": "Phạm vi mọi loại nghiên cứu 4/23 — đồng thuận chuyên gia Delphi (consensus_delphi) vào chuỗi G0–G10 theo ACCORD 2024 (Gattrell 2024, PMID 38261576): bộ máy riêng mo_hinh_delphi (phần trăm chấm 7–9 và 1–3, trung vị, tứ phân vị, độ ổn định, phân loại vòng cuối theo định nghĩa đồng thuận định trước — Diamond 2014, PMID 24581294); G3 số chuyên gia mời từ số phản hồi tối thiểu vòng cuối (Akins 2005, PMID 16321161); SAP §4 họ delphi độc quyền; không KTC/p (guardrail R6, G6.5); K17/K18 chấm ACCORD 2024 thay STROBE/RECORD/CROSS; kiểm chéo R + SPSS thật (gói dòng cú pháp ≤ 200 byte sau khi SPSS báo syntax incomplete); kịch bản cross_sectional_dong_thuan_delphi trọn vòng + dòng ma trận CI; mảnh đột biến 21 mục; dạy 3 agent PR cặp.",
+   "tep": [
+    ".claude/agents/dieu-phoi-nghien-cuu.md",
+    ".claude/agents/phan-tich-thong-ke.md",
+    ".claude/agents/thiet-ke-nghien-cuu.md",
+    ".github/workflows/gia-lap-16.yml",
+    "config/dot_bien/bao-cao-ca-20261216.json",
+    "config/dot_bien/delphi-20261216.json",
+    "config/dot_bien_dinh_ky.json",
+    "config/dot_bien_thoi_gian.json",
+    "config/lop_quy_chuan.json",
+    "config/pham_vi_loai_nghien_cuu.json",
+    "config/phan_cong_cong_cu.json",
+    "runtime/manifests/agent_source_manifest.csv",
+    "tests/fixtures/gia_lap_a12/a12_theo_pmid.json",
+    "tests/test_bien_the_delphi_20261216.py",
+    "tools/bien_the_thiet_ke.py",
+    "tools/bieu_do_delphi.py",
+    "tools/chay_sap_g6.py",
+    "tools/co_mau_bien_the.py",
+    "tools/dien_giai_ket_qua.py",
+    "tools/g1_quality_gate.py",
+    "tools/g6_quality_gate.py",
+    "tools/g7_quality_gate.py",
+    "tools/gia_dinh_mo_hinh.py",
+    "tools/gia_lap_bien_the_kho.py",
+    "tools/gia_lap_tron_vong.py",
+    "tools/hinh_g6.py",
+    "tools/hop_dong_sap.py",
+    "tools/kiem_chuan_de_cuong_theo_muc.py",
+    "tools/kiem_gia_lap_16.py",
+    "tools/mo_hinh_delphi.py",
+    "tools/phan_tich_thiet_ke_dac_thu.py",
+    "tools/run_g6_auto.py",
+    "tools/run_g7_auto.py",
+    "tools/tieu_chi_ban_thao.py",
+    "tools/tieu_chi_chuan_de_cuong.py",
+    "tools/ve_bieu_do.py"
+   ],
+   "can_cu": [
+    {
+     "loai": "commit",
+     "gia_tri": "48059a0c"
+    },
+    {
+     "loai": "tieu_chi",
+     "gia_tri": "tests/test_bien_the_delphi_20261216.py"
+    },
+    {
+     "loai": "tieu_chi",
+     "gia_tri": "tools/kiem_gia_lap_16.py"
+    }
+   ],
+   "capa": null,
+   "tac_nhan": {
+    "vai": "he_thong",
+    "ma": "khoa_he_thong"
+   }
   }
  ]
 }
