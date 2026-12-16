@@ -2137,6 +2137,55 @@
     "vai": "he_thong",
     "ma": "khoa_he_thong"
    }
+  },
+  {
+   "ma": "TD-20261216-v1-64",
+   "phien_ban": 1,
+   "luc": "2026-12-16T20:53:06Z",
+   "ly_do": "Phạm vi mọi loại nghiên cứu 5/23 — mô phỏng thử nghiệm đích (target_trial_emulation) vào chuỗi G0–G10 theo TARGET 2025 (Cashin 2025, BMJ PMID 40903028 · JAMA PMID 40899949) và khung Hernán–Robins 2016 (PMID 26994063): biến thể kế thừa trọng số xu hướng IPTW; đề cương nêu thử nghiệm đích (tiêu chuẩn, chiến lược điều trị, mốc 0 khớp đủ điều kiện–phân nhóm–khởi đầu, kết cục, tương phản ITT/per-protocol, giả định định danh); K17/K18 chấm TARGET 21 mục thay STROBE/RECORD, mục 1a/1b/1c/10/15 ghi đè bản thảo, bảng kiểm chính G7/G8 là TARGET; kịch bản cohort_mo_phong_thu_nghiem_dich trọn vòng khoá gói G10 (0 ô lỗi máy) + dòng ma trận CI; fixture A12 thêm 3 PMID đã tra PubMed; khâu 10 đếm 52 kịch bản; 28 test + 22 đột biến TT (24/24 bị bắt cùng 2 đột biến Delphi cập nhật); dạy 2 agent PR cặp.",
+   "tep": [
+    ".claude/agents/phan-tich-thong-ke.md",
+    ".claude/agents/thiet-ke-nghien-cuu.md",
+    ".github/workflows/gia-lap-16.yml",
+    "config/dot_bien/delphi-20261216.json",
+    "config/dot_bien/mo-phong-tn-dich-20261216.json",
+    "config/dot_bien_thoi_gian.json",
+    "config/lop_quy_chuan.json",
+    "config/pham_vi_loai_nghien_cuu.json",
+    "runtime/manifests/agent_source_manifest.csv",
+    "tests/fixtures/gia_lap_a12/a12_theo_pmid.json",
+    "tests/test_bien_the_mo_phong_tn_dich_20261216.py",
+    "tests/test_bien_the_thiet_ke_20261201.py",
+    "tests/test_chuan_khau_9_10_20261122.py",
+    "tools/bien_the_thiet_ke.py",
+    "tools/co_mau_bien_the.py",
+    "tools/g1_quality_gate.py",
+    "tools/g7_quality_gate.py",
+    "tools/gia_lap_bien_the_kho.py",
+    "tools/kiem_chuan_de_cuong_theo_muc.py",
+    "tools/kiem_gia_lap_16.py",
+    "tools/tieu_chi_ban_thao.py",
+    "tools/tieu_chi_chuan_de_cuong.py"
+   ],
+   "can_cu": [
+    {
+     "loai": "commit",
+     "gia_tri": "550c2e1c"
+    },
+    {
+     "loai": "tieu_chi",
+     "gia_tri": "tests/test_bien_the_mo_phong_tn_dich_20261216.py"
+    },
+    {
+     "loai": "tieu_chi",
+     "gia_tri": "tools/kiem_gia_lap_16.py"
+    }
+   ],
+   "capa": null,
+   "tac_nhan": {
+    "vai": "he_thong",
+    "ma": "khoa_he_thong"
+   }
   }
  ]
 }
