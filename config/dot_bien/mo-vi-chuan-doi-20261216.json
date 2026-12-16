@@ -1,0 +1,125 @@
+{
+ "ghi_chu": "16/12/2026 — chốt MỞ VÌ CHUẨN ĐỔI (so_khoa.py mo: --nhom-mo bắt buộc, chuan_doi ⇒ --dot + phép đo đợt trên bản lưu phải KHONG_DAT, khâu hạ nguồn không mở «kéo theo») + phép đo «mở thừa» trong tan-suat. Gốc: 29 lần mở cổng hai đề tài thật — 6 lần chuẩn đổi không đo tác động, 4 lần mở thừa.",
+ "dot_bien": [
+  {
+   "ma": "MCD-NHOM-BAT-BUOC",
+   "chot": "[mở vì chuẩn đổi 16/12] --nhom-mo thôi bắt buộc ⇒ mở không khai nhóm, chốt chuẩn đổi bị vòng qua",
+   "tep": "tools/so_khoa.py",
+   "cu": "    p.add_argument(\"--nhom-mo\", required=True,",
+   "moi": "    p.add_argument(\"--nhom-mo\", required=False,",
+   "test": "tests/test_so_khoa_mo_chuan_doi_20261216.py"
+  },
+  {
+   "ma": "MCD-DOT-BAT-BUOC",
+   "chot": "[mở vì chuẩn đổi 16/12] chuẩn đổi không cần nêu đợt ⇒ mở không đo tác động (CAPA-20261209-01, 6 lần)",
+   "tep": "tools/so_khoa.py",
+   "cu": "    if not dot:",
+   "moi": "    if False:",
+   "test": "tests/test_so_khoa_mo_chuan_doi_20261216.py"
+  },
+  {
+   "ma": "MCD-DOT-KHAC-NHOM",
+   "chot": "[mở vì chuẩn đổi 16/12] --dot đi kèm nhóm khác không bị từ chối ⇒ căn cứ đợt chuẩn bị gắn sai lần mở",
+   "tep": "tools/so_khoa.py",
+   "cu": "        if dot:",
+   "moi": "        if False:",
+   "test": "tests/test_so_khoa_mo_chuan_doi_20261216.py"
+  },
+  {
+   "ma": "MCD-GOI-CHOT",
+   "chot": "[mở vì chuẩn đổi 16/12] so_khoa.mo bỏ gọi chốt chuẩn đổi",
+   "tep": "tools/so_khoa.py",
+   "cu": "    do_chuan = _kiem_mo_chuan_doi(so, e, gate, out_dir, nhom_mo, dot, do_dot)",
+   "moi": "    do_chuan = None",
+   "test": "tests/test_so_khoa_mo_chuan_doi_20261216.py"
+  },
+  {
+   "ma": "MCD-GHI-VET",
+   "chot": "[mở vì chuẩn đổi 16/12] kết quả đo đợt chuẩn không vào vết MO_KHOA ⇒ không truy được căn cứ mở",
+   "tep": "tools/so_khoa.py",
+   "cu": "**({\"dot_chuan\": do_chuan} if do_chuan else {})})",
+   "moi": "**({})})",
+   "test": "tests/test_so_khoa_mo_chuan_doi_20261216.py"
+  },
+  {
+   "ma": "MCD-DU-THAO",
+   "chot": "[mở vì chuẩn đổi 16/12] đợt «du_thao» (chưa hiệu lực) vẫn là căn cứ mở",
+   "tep": "tools/dot_chuan.py",
+   "cu": "    if dot.get(\"trang_thai\") not in TRANG_THAI_MO_DUOC:",
+   "moi": "    if False:",
+   "test": "tests/test_so_khoa_mo_chuan_doi_20261216.py"
+  },
+  {
+   "ma": "MCD-HA-NGUON",
+   "chot": "[mở vì chuẩn đổi 16/12] khâu hạ nguồn không thuộc đợt vẫn mở «kéo theo» ⇒ 4 lần mở thừa G1/G3 tái diễn",
+   "tep": "tools/dot_chuan.py",
+   "cu": "    if gate not in dot[\"cong\"]:",
+   "moi": "    if False:",
+   "test": "tests/test_so_khoa_mo_chuan_doi_20261216.py"
+  },
+  {
+   "ma": "MCD-DAT-GIU-KHOA",
+   "chot": "[mở vì chuẩn đổi 16/12] khoá ĐẠT chuẩn mới vẫn được mở",
+   "tep": "tools/dot_chuan.py",
+   "cu": "    if ket == KHONG_DAT:",
+   "moi": "    if ket in (KHONG_DAT, DAT):",
+   "test": "tests/test_so_khoa_mo_chuan_doi_20261216.py"
+  },
+  {
+   "ma": "MCD-CHUA-CO-PHEP-DO",
+   "chot": "[mở vì chuẩn đổi 16/12] đợt chưa có phép đo không báo «việc HỆ: dựng phép đo»",
+   "tep": "tools/dot_chuan.py",
+   "cu": "    if do is None:\n        return {**ra, \"ly_do\": f\"đợt {ma_dot} chưa có phép đo máy",
+   "moi": "    if False:\n        return {**ra, \"ly_do\": f\"đợt {ma_dot} chưa có phép đo máy",
+   "test": "tests/test_so_khoa_mo_chuan_doi_20261216.py"
+  },
+  {
+   "ma": "MCD-KET-LA",
+   "chot": "[mở vì chuẩn đổi 16/12] kết lạ của phép đo không quy về CHƯA ĐO",
+   "tep": "tools/dot_chuan.py",
+   "cu": "    ket = r.get(\"ket\") if r.get(\"ket\") in MA_THOAT else CHUA_DO\n    ct = [str(x) for x in (r.get(\"chi_tiet\") or [])][:8]",
+   "moi": "    ket = r.get(\"ket\")\n    ct = [str(x) for x in (r.get(\"chi_tiet\") or [])][:8]",
+   "test": "tests/test_so_khoa_mo_chuan_doi_20261216.py"
+  },
+  {
+   "ma": "MCD-PHEP-DO-HONG",
+   "chot": "[mở vì chuẩn đổi 16/12] phép đo hỏng làm vỡ lệnh thay vì ra CHƯA ĐO (giữ khoá)",
+   "tep": "tools/dot_chuan.py",
+   "cu": "    except Exception as exc:  # noqa: BLE001 — phép đo hỏng = chưa đo được, không phải căn cứ mở",
+   "moi": "    except ZeroDivisionError as exc:  # noqa: BLE001 — phép đo hỏng = chưa đo được, không phải căn cứ mở",
+   "test": "tests/test_so_khoa_mo_chuan_doi_20261216.py"
+  },
+  {
+   "ma": "MCD-MO-THUA-CHAT",
+   "chot": "[mở thừa 16/12] phiên bản khoá cùng giây lần mở bị coi là bản sinh sau lần mở ⇒ mở thừa bị đếm thành có đổi",
+   "tep": "tools/so_khoa.py",
+   "cu": "> str(luc_mo)), key=lambda v: str(v[\"khoa_luc\"]))",
+   "moi": ">= str(luc_mo)), key=lambda v: str(v[\"khoa_luc\"]))",
+   "test": "tests/test_so_khoa_mo_chuan_doi_20261216.py"
+  },
+  {
+   "ma": "MCD-MO-THUA-CAPA",
+   "chot": "[mở thừa 16/12] bỏ nhận phiên bản gắn đúng CAPA ⇒ lần mở có đổi nội dung bị gán «thừa»",
+   "tep": "tools/so_khoa.py",
+   "cu": "    if any(v.get(\"capa\") == capa for v in pb):",
+   "moi": "    if False:",
+   "test": "tests/test_so_khoa_mo_chuan_doi_20261216.py"
+  },
+  {
+   "ma": "MCD-MO-THUA-DO",
+   "chot": "[mở thừa 16/12] tan-suat không đo «đổi nội dung sau mở» cho từng lần",
+   "tep": "tools/so_khoa.py",
+   "cu": "\"doi_noi_dung\": doi_noi_dung_sau_mo(cong_so.get(x[\"gate\"]), x[\"capa\"], x[\"luc\"])})",
+   "moi": "\"doi_noi_dung\": None})",
+   "test": "tests/test_so_khoa_mo_chuan_doi_20261216.py"
+  },
+  {
+   "ma": "MCD-MO-THUA-DEM",
+   "chot": "[mở thừa 16/12] tan-suat không liệt kê lần mở thừa",
+   "tep": "tools/so_khoa.py",
+   "cu": "for x in lan if x.get(\"doi_noi_dung\") is False]",
+   "moi": "for x in lan if False]",
+   "test": "tests/test_so_khoa_mo_chuan_doi_20261216.py"
+  }
+ ]
+}

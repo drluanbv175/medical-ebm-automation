@@ -173,7 +173,7 @@
   "artifact_manifest": {
     "A1b": {
       "path": "exports/hai-long-benh-nhan-C1a-BVQY175/G1_A1b_PROJECT_CHARTER_hai-long-benh-nhan-C1a-BVQY175.md",
-      "sha256": "4b76fe51d79a3628a4210cb53636c46f743933e7f99e0ff171eb0f256f19227c"
+      "sha256": "e434811cbe76f1c8eb53d057d8749bd77d548d6a1d785545e159758e3d7f3674"
     },
     "A2": {
       "path": "exports/hai-long-benh-nhan-C1a-BVQY175/G1_A2_PROTOCOL_DESIGN_hai-long-benh-nhan-C1a-BVQY175.md",
@@ -181,7 +181,7 @@
     },
     "A2b": {
       "path": "exports/hai-long-benh-nhan-C1a-BVQY175/G1_A2b_EVIDENCE_LEDGER_hai-long-benh-nhan-C1a-BVQY175.md",
-      "sha256": "33286ca8523234720b56c73b41da925dcecf996f6a0ff317fbd818d0574176eb"
+      "sha256": "cf529eae840c473a0bbd64213b6e695e24cfbaafbaa5659c98aacecc84e47e79"
     },
     "A13": {
       "path": "exports/hai-long-benh-nhan-C1a-BVQY175/G1_A13_IMPLEMENTATION_PLAN_hai-long-benh-nhan-C1a-BVQY175.md",
