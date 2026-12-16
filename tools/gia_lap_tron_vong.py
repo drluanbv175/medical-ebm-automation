@@ -2958,6 +2958,8 @@ class TronVong:
         meta.setdefault("gate_params", {})["G6"] = {
             "scripts_match_sap_confirmed": True, "reviewed_by_role": "STATISTICIAN", "reviewed_at": GL._bay_gio(),
             "dau_van_tay_chot": G6Q.dau_van_tay_script(self.out, self.study)}
+        # 15/12/2026: khai báo G6 riêng của kịch bản (vd ROB-ME của tổng quan gộp — G6-AUTO-18) do người tổng quan nhập
+        meta["gate_params"]["G6"].update((self.kb.get("ho_so_tron_vong") or {}).get("G6") or {})
         self._ghi_meta(meta)
         self.cong["G6"] = {"trang_thai": self.cham("G6"),
                            "chua_dat": GL.GiaLap._chua_dat(GL.cham_song("G6", self.study, self.out, self.repo))}

@@ -412,6 +412,8 @@ PHAN_CONG: Dict[str, Dict[str, str]] = {
         # 08/12/2026 (G5-2026.3, bác sĩ duyệt «duyệt A»): giữ mù — rà soát + khoá trước gỡ mù (NTC-G5-7) và thẩm định
         # hệ thống thu thập trước khi dùng (NTC-G5-8); người quản trị dữ liệu khai trong hồ sơ vận hành.
         "G5-AUTO-15": "DATA_MANAGER@G5-T1", "G5-AUTO-16": "DATA_MANAGER@G5-T1",
+        # 15/12/2026 (DAMOCLES 2005): sổ khuyến nghị DMC lưu trước khoá dữ liệu — người quản trị dữ liệu đối chiếu.
+        "G5-AUTO-17": "G5-T1",
         "G5-HUMAN-01": "DATA_MANAGER@G5-T1",
     },
     # 10/10/2026: G6-AUTO-09 (mô hình phân tích chính ↔ SAP §4) theo thiết kế — tổng quan hệ thống có gộp ⇒ G6-T2
@@ -435,6 +437,8 @@ PHAN_CONG: Dict[str, Dict[str, str]] = {
         # 05/12/2026 (NTC-G6-4, cùng lời duyệt — Đ5a): tái chạy tất định trọn SAP trên bản sao tạm — cùng chủ lượt chạy
         # theo thiết kế như G6-AUTO-13 (tai_chay_g6 chạy lại đúng chay_sap_g6 của task đó)
         "G6-AUTO-17": "G6-T2|G6-T4|G6-T5|G6-T1",
+        # 15/12/2026 (ROB-ME 2023): phán xét nguy cơ sai lệch do thiếu bằng chứng từng phép gộp — meta-phan-tich.
+        "G6-AUTO-18": "G6-T2",
         "G6-HUMAN-01": "STATISTICIAN@G6-T1",
     },
     "G7": {

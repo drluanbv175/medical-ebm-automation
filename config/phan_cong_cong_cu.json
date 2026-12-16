@@ -1249,6 +1249,48 @@
     "nt:trung_thuc": "đơn giá/utility có nguồn hoặc chủ nhiệm cung cấp"
    }
   },
+  "hien_chuong_dmc.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "an-toan-nghien-cuu",
+   "cong": ["G2"],
+   "nhiem_vu": ["G2-T2"],
+   "viec": "DAMOCLES 2005: mục 4 kế hoạch an toàn nói rõ có/không lập DSMB, hiến chương G2 7 mục, sổ khuyến nghị G5 3 mục",
+   "nguoi_dung_phu": ["dao-duc-dang-ky", "quan-ly-du-lieu"],
+   "nguoi_kiem": [],
+   "chot_kiem": ["tools/g2_quality_gate.py", "tools/g5_quality_gate.py", "tests/test_chuan_vong_doi_damocles_20261215.py"],
+   "nguyen_tac": {
+    "tong:dao_duc": "hội đồng giám sát dữ liệu độc lập bảo vệ người tham gia thử nghiệm can thiệp",
+    "nt:trung_thuc": "không suy «không lập» khi kế hoạch an toàn không nói rõ; không bịa phiên họp"
+   }
+  },
+  "ket_cuc_consort.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "thiet-ke-nghien-cuu",
+   "cong": ["G1"],
+   "nhiem_vu": ["G1-T1"],
+   "viec": "CONSORT-Outcomes 2022: chỉ số phân tích và cách tổng hợp của kết cục chính thử nghiệm",
+   "nguoi_dung_phu": ["viet-ban-thao"],
+   "nguoi_kiem": [],
+   "chot_kiem": ["tools/g1_quality_gate.py", "tools/tieu_chi_ban_thao.py", "tests/test_chuan_vong_doi_consort_outcomes_20261215.py"],
+   "nguyen_tac": {
+    "nt:khoa_hoc": "kết cục chính định nghĩa đủ để tái lập phân tích",
+    "nt:trung_thuc": "không viết câu thay khi G1 chưa khai"
+   }
+  },
+  "rob_me.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "meta-phan-tich",
+   "cong": ["G6"],
+   "nhiem_vu": ["G6-T2"],
+   "viec": "ROB-ME 2023: phán xét nguy cơ sai lệch do thiếu bằng chứng cho từng phép gộp (G6-AUTO-18, PRISMA 2020 mục 21)",
+   "nguoi_dung_phu": ["tong-quan-y-van", "viet-ban-thao"],
+   "nguoi_kiem": [],
+   "chot_kiem": ["tools/g6_quality_gate.py", "tests/test_chuan_vong_doi_rob_me_20261215.py"],
+   "nguyen_tac": {
+    "nt:khoa_hoc": "tổng quan có gộp phải đánh giá sai lệch do kết quả vắng",
+    "nt:trung_thuc": "phán xét là của nhóm tổng quan — máy không tự gán mức"
+   }
+  },
   "hinh_g6.py": {
    "pham_vi": "nghien_cuu",
    "chu": "phan-tich-thong-ke",

@@ -125,7 +125,10 @@ def _dung_chuoi_g0_g1(study_dir: Path, study: str) -> None:
 
 
 def _ke_hoach_an_toan_day_du(study: str) -> str:
-    return G2Q.khung_ke_hoach_an_toan(study).replace("[CẦN — chủ nhiệm điền]", "Nội dung chủ nhiệm đã điền và rà.")
+    # 15/12/2026 (DAMOCLES 2005): mục 4 phải khai rõ có/không lập DSMB/DMC — bản đủ dùng chung của fixture G5
+    from tests.g5_test_helpers import ke_hoach_an_toan_day_du  # noqa: PLC0415
+
+    return ke_hoach_an_toan_day_du(study)
 
 
 def _attestation(study: str, package_text: str, meta=None, out_dir=None, **overrides) -> dict:

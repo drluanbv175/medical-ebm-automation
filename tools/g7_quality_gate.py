@@ -214,6 +214,13 @@ _UNSUPPORTED_CLAIM_PATTERNS: Sequence[tuple[str, str, str]] = (
 
 _STANDARDS_BASIS = (
     {
+        # 15/12/2026: K18 CONSORT 2025 mục 14 đo chỉ số phân tích + cách tổng hợp; bộ sinh chép từ G1 (ket_cuc_consort)
+        "standard": "CONSORT-Outcomes 2022",
+        "scope": "Bản thảo thử nghiệm nêu chỉ số phân tích và cách tổng hợp của kết cục chính định trước",
+        "pmid": "36511921",
+        "doi": "10.1001/jama.2022.21022",
+    },
+    {
         "standard": "ICMJE Recommendations",
         "scope": "Tiêu chí tác giả, khai báo COI/tài trợ/chia sẻ dữ liệu/AI",
         "url": "https://www.icmje.org/recommendations/",

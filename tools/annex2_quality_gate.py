@@ -6,7 +6,8 @@ decentralised elements, pragmatic elements hoặc real-world data (RWD). Hệ kh
 đoán từ khóa để tránh gắn nhầm; PI/methodologist khai rõ tại
 ``study_meta.gate_params.G1.annex2``. Khi đã khai áp dụng, thiếu mục G1/G2 sẽ BLOCK.
 
-Nguồn: ICH E6(R3) Annex 2, Step 4, thông qua 03/06/2026.
+Nguồn: ICH E6(R3) Annex 2, Step 4, thông qua 03/06/2026. Yếu tố «pragmatic» tại G1 còn phải có bảng PRECIS-2
+(Loudon 2015, PMID 25956159) — chín miền chấm 1–5 kèm lý do (15/12/2026).
 """
 
 from __future__ import annotations
@@ -22,6 +23,24 @@ SOURCE_URL = (
     "ICH_E6%28R3%29_Annex%202_Guideline_Step%204_2026_0603_0.pdf"
 )
 METHODS = {"decentralised", "pragmatic", "rwd"}
+
+#: PRECIS-2 (Loudon 2015, BMJ 350:h2147, PMID 25956159): thử nghiệm khai yếu tố «pragmatic» phải đặt từng miền
+#: thiết kế trên thang 1 (rất giải thích) → 5 (rất thực dụng) KÈM lý do — để người đọc thấy thiết kế khớp mục đích
+#: (fit for purpose) ở miền nào, lệch ở miền nào. Annex 2 chỉ đòi mô tả hoạt động chăm sóc thường quy; nhãn
+#: «pragmatic» không có thang thì không kiểm chứng được. Khoá miền là định danh máy; nhãn tiếng Việt do hệ viết.
+PRECIS2_VERSION = "PRECIS-2 2015"
+PRECIS2_PMID = "25956159"
+PRECIS2_MIEN: dict[str, str] = {
+    "eligibility": "tiêu chuẩn chọn người tham gia",
+    "recruitment": "cách tuyển người tham gia",
+    "setting": "bối cảnh triển khai",
+    "organisation": "nguồn lực và tổ chức thực hiện can thiệp",
+    "flexibility_delivery": "độ linh hoạt khi thực hiện can thiệp",
+    "flexibility_adherence": "độ linh hoạt về tuân thủ của người tham gia",
+    "follow_up": "cường độ theo dõi",
+    "primary_outcome": "kết cục chính",
+    "primary_analysis": "phân tích chính",
+}
 
 COMMON_G1_FIELDS = {
     "fit_for_purpose_justification": "lý do và tính phù hợp mục đích của phương pháp",
@@ -83,6 +102,32 @@ def _present(value: Any) -> bool:
     return True
 
 
+def kiem_precis2(cfg: Mapping[str, Any]) -> list[str]:
+    """Đo bảng PRECIS-2 trong `gate_params.G1.annex2.precis2` — trả danh sách mục thiếu/sai (rỗng = đạt).
+
+    Mỗi miền phải có `diem` là SỐ NGUYÊN 1–5 (bool không tính) và `ly_do` có nội dung thật; khoá miền lạ ⇒ báo
+    (gõ nhầm khoá thì miền thật vẫn thiếu — không im lặng bỏ qua). Hệ không tự chấm điểm: điểm là phán đoán thiết
+    kế của chủ nhiệm/nhà phương pháp.
+    """
+    bang = cfg.get("precis2")
+    if not isinstance(bang, Mapping) or not bang:
+        return [f"precis2: bảng {PRECIS2_VERSION} 9 miền (điểm 1–5 + lý do) cho thử nghiệm có yếu tố pragmatic"]
+    loi: list[str] = []
+    for khoa in sorted(set(bang) - set(PRECIS2_MIEN)):
+        loi.append(f"precis2.{khoa}: miền không thuộc {PRECIS2_VERSION}")
+    for khoa, nhan in PRECIS2_MIEN.items():
+        o = bang.get(khoa)
+        if not isinstance(o, Mapping):
+            loi.append(f"precis2.{khoa}: thiếu miền «{nhan}» ({PRECIS2_VERSION})")
+            continue
+        diem = o.get("diem")
+        if isinstance(diem, bool) or not isinstance(diem, int) or not 1 <= diem <= 5:
+            loi.append(f"precis2.{khoa}.diem: phải là số nguyên 1 (rất giải thích) – 5 (rất thực dụng)")
+        if not _present(o.get("ly_do")):
+            loi.append(f"precis2.{khoa}.ly_do: thiếu lý do cho điểm miền «{nhan}»")
+    return loi
+
+
 def annex2_config(meta: Mapping[str, Any]) -> Mapping[str, Any]:
     params = meta.get("gate_params") if isinstance(meta, Mapping) else None
     g1 = params.get("G1") if isinstance(params, Mapping) else None
@@ -127,6 +172,8 @@ def evaluate(meta: Mapping[str, Any], design_code: str, stage: str) -> dict[str,
     for method in methods & METHODS:
         required.update(method_fields[method])
     missing = [f"{key}: {label}" for key, label in required.items() if not _present(cfg.get(key))]
+    if stage == "G1" and "pragmatic" in methods:
+        missing += kiem_precis2(cfg)
     errors = [f"methodology không hợp lệ: {item}" for item in unknown]
     return {
         "status": "BLOCK" if missing or errors else "PASS",
