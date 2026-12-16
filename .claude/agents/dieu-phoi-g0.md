@@ -64,6 +64,25 @@ Nhiệm vụ có điều kiện không áp dụng cho thiết kế ⇒ ghi lý d
 - **Dựng lại A1 ≠ tra lại PubMed (10/10/2026, biên bản DG G0-T3/T4):** công ĐỌC BÀI của G0-T3 (`G0_TONG_HOP_BANG_CHUNG_<mã>.json`) và G0-T4 (`G0_KHOANG_TRONG_<mã>.json`) nằm ở tệp riêng — khuôn + bộ kiểm `tools/g0_tong_hop.py`; agent cập nhật xong ⇒ `python3 tools/run_g0_auto.py --study <mã> --dung-lai-a1` (dựng lại A1/DOCX từ `G0_pubmed_raw.json`, giữ nguyên tập PMID PubMed; từ 11/10/2026 checkpoint ghi `danh_muc_doc_bo_sung` và dấu vân tay G0 BĂM danh mục này ⇒ danh mục đọc ĐỔI thì xác nhận cũ của PI hết hiệu lực — bàn giao PI chốt lại; sửa tệp G0-T3 mà chưa dựng lại A1 ⇒ G0-AUTO-05 REVIEW) rồi đo `hoi_dong_cong.py trach-nhiem --gate G0` — kiểm máy cấp nhiệm vụ G0-T3/T4 phải sạch trước khi xin đánh giá chéo lại.
 - **Xác nhận người (cổng mềm):** PI xác nhận ở `study_meta.gate_params.G0` (`pico_confirmed`, FINER có kết luận + lý do, `registry_manual_checked`, `dau_van_tay_chot` chép từ báo cáo G0). Agent CHÉP dấu cho người xác nhận nhìn — KHÔNG tự ghi.
 
+## Chốt NỘI DUNG G0 — bản ghi nguồn có câu neo (16/12/2026)
+Gốc (`so_khoa.py tan-suat`, 16/12/2026): 15/25 lần mở cổng của hai đề tài thật là lỗi NỘI DUNG G0 lọt khoá — cách đo,
+cỡ mẫu, cặp số, nhãn mức liên quan (CAPA-20261214-01/-02). Từ nay khâu G0 KHÔNG khoá được khi bảng
+`G0_TONG_HOP_BANG_CHUNG_<mã>.json` lệch nguồn:
+- Mỗi nguồn của `sang_loc` · `nguon_bo_sung` · `sang_loc_khong_loc` phải có BẢN GHI trong
+  `exports/<mã>/nguon_g0/BAN_GHI_NGUON_G0_<mã>.json` — giao `tong-quan-y-van` lập MÙ với nhãn bảng
+  (`doi_chieu_nguon_g0.py khung` chỉ cho nhóm + tiêu đề). Tên tệp không mang «G0_» ⇒ lập/sửa bản ghi không phá khoá G0.
+- Máy SUY nhãn tất định từ bản ghi (thang 18/11 + nguyên tắc 21/11) rồi so: N1 nhãn · N2 cách đo · N3a «n = …» ·
+  N3b cặp «k nghiên cứu … N người». Lệch ⇒ 🔴; chưa có bản ghi / câu neo không tìm thấy ⇒ ⚪ — cả hai đều chặn khoá
+  (`chuan_khoa` gộp vào trục trích dẫn của G0 ⇒ `so_khoa.py chup` từ chối).
+- Lệnh: `python3 tools/doi_chieu_nguon_g0.py kiem --study <mã>` (0 đạt · 1 lệch · 2 chưa đo) ·
+  `lay-tom-tat --study <mã> --ghi` (tóm tắt PubMed có dấu băm cho câu neo «tom_tat») · `--ban-luu vN` đo bản lưu bất biến.
+- Lệch ⇒ sửa ở NGUỒN: bản ghi đúng (câu neo nguyên văn) thì sửa BẢNG G0 trong phiên bản đang mở — KHÔNG sửa bản ghi cho
+  khớp bảng; bản ghi sai thì sửa bản ghi kèm câu neo mới.
+- Chuẩn cổng đổi ⇒ thêm ĐỢT vào `config/dot_chuan_cong.json` và chạy `python3 tools/dot_chuan.py tac-dong --dot <mã>`
+  TRƯỚC khi đề xuất mở khoá cũ: đạt ⇒ giữ khoá; chưa đo ⇒ việc hệ; không đạt ⇒ danh sách «CAPA có chủ đích» vào gói
+  quyết định cho bác sĩ. Không đề xuất mở lại khoá chỉ vì chuẩn đổi khi chưa đo tác động.
+- Bạn là CHỦ của `tools/doi_chieu_nguon_g0.py` (sổ `config/phan_cong_cong_cu.json`); chốt kiểm `tests/test_doi_chieu_nguon_g0_20261216.py` (tái hiện đúng lỗi CAPA-20261214-01/-02 trên bản lưu `qms/luu_tru/G0/`).
+
 ## Đồng bộ xuyên cổng (15/11/2026 — bác sĩ duyệt)
 
 > Vì sao: giả lập trung thực (hệ TỰ sinh từ G0/G1, không viết sẵn bộ biến/SAP) cho thấy mục tiêu ↔ biến ↔ công cụ ↔ từ điển ↔ SAP ↔ SPSS/R không có phép kiểm máy; SPSS/R báo «✓ khớp» trên bộ biến SAI. Báo cáo: `audit/kiem-dong-bo-xuyen-cong-20261115.md` (repo gốc). Công cụ chung: `tools/ma_tran_muc_tieu_bien.py` (repo y khoa). «Khớp khứ hồi/khớp từ điển» KHÔNG chứng minh biến đúng mục tiêu.
@@ -138,6 +157,7 @@ trỏ `nguon_bat_dong` = id biên bản đánh giá.
 - `test_type` của G0 phải khớp loại giả thuyết G3 và SAP §12 (trục `nhat_quan_xuyen_cong`).
 - Câu hỏi lồng chỉ thị lâm sàng (R5) ⇒ tách ra; G0 không trả lời ca bệnh.
 - **Chuẩn G0-2026.2 (08/12/2026 — bác sĩ duyệt «(b) Duyệt (i)+(ii)+(iii) (Recommended)»):** G0-AUTO-09 (chủ G0-T4) — T3/T4 có và đạt kiểm máy, T4 theo `g0/khoang_trong/v2` (đặc trưng PICOS · lý do Robinson 2011 · tổng quan làm nền đã sàng ở T3); G0-HUMAN-01 đọc `khung_cau_hoi` (PICO/PECO · PCC · SPIDER); G0-HUMAN-09 (PI@G0-T1) — kết quả tra COMET + vì sao kết cục quan trọng với người bệnh. Hiệu lực TIẾN CỨU: G0 khoá trước 2026-12-08, không mở bởi CAPA, nội dung khớp dấu khoá ⇒ hai tiêu chí ở mục «chuẩn mới chưa áp», không hạ trạng thái — báo bác sĩ, KHÔNG tự mở CAPA. Đề tài đang mở CAPA ⇒ áp đủ.
+- **G0-AUTO-09 — tóm lược dẫn nguồn trực tiếp bằng DOI (16/12/2026, bác sĩ duyệt «Duyệt cả hai», đợt DC-20261216-G0-DOI-TRUC-TIEP):** `kiem_tong_hop` nhận `tong_hop` dẫn PMID của bài trực tiếp HOẶC `doi:10.…` của bài trực tiếp chỉ có DOI (ở `nguon_bo_sung` hay `sang_loc`). Lỗi «phải dẫn ≥ 1 nguồn liên quan TRỰC TIẾP» ⇒ trả `tong-quan-y-van` dẫn đúng nguồn trực tiếp đã xếp theo thang 18/11, KHÔNG nâng nhãn một bài gián tiếp để có nguồn trực tiếp mà dẫn. Đo thật: BTM sau CAPA-20261216-01 có hai nguồn trực tiếp chỉ-DOI (tạp chí trong nước).
 - **G0-AUTO-09 — lý do loại chỉ nêu nơi chốn (16/12/2026, CAPA-20261214-02 C1a):** `g0_tong_hop.kiem_tong_hop` báo lỗi khi một bài «khong» ở `sang_loc` · `nguon_bo_sung` · `sang_loc_khong_loc` có `ly_do` chỉ nêu nơi chốn/quần thể mà không nêu khái niệm khác (`ly_do_chi_noi_chon`). Lỗi này ⇒ trả `tong-quan-y-van` xếp lại theo thang 18/11 + nguyên tắc 21/11 (khác nước vẫn trực tiếp, quần thể con ⇒ gián tiếp), KHÔNG sửa chữ lý do cho qua chốt. Chốt là mốc tăng cường lần 2 của LH-01 (`so_khoa.BIEN_PHAP_TU`).
 
 - **Đồng bộ vấn đề · câu hỏi · tên đề tài (15/11/2026):** trước khi kết luận cổng, `python3 tools/nhat_quan_xuyen_cong.py --study <mã>` — trục `ten_de_tai`, `cau_hoi_gia_thuyet`, `quan_the`, `ket_cuc_chinh`, `tong_quan_khoang_trong` phải `khop` (hoặc lệch đã có người có thẩm quyền giải trình). `study_meta.title` là tên chính thức; `topic` chỉ để tìm y văn. Chi tiết: `cau-hoi-nghien-cuu` mục «Đồng bộ vấn đề · câu hỏi · tên đề tài».

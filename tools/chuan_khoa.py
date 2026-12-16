@@ -29,6 +29,10 @@ CHUẨN KHOÁ của khâu GN = NĂM TRỤC (bốn trục đo + kiểm cuối nă
               ⇒ CHUA_DO — bác sĩ 14/12/2026, `han_bien_nhan_de_tai`.
               Sổ phân xử kiểm máy (Claude API) còn mục «máy đúng — chưa sửa» thuộc khâu ⇒ CHUA_DAT; sổ hỏng ⇒
               CHUA_DO (14/12/2026, CAPA-20261214-02 — `duyet_kiem_may_api.muc_chua_sua`).
+              Riêng G0: bảng sàng lọc G0 lệch BẢN GHI NGUỒN có câu neo nguyên văn (mức liên quan suy theo thang
+              18/11 + 21/11, cách đo, «n = …», cặp «k nghiên cứu … N người») ⇒ CHUA_DAT; nguồn chưa có bản ghi /
+              câu neo không tìm thấy ⇒ CHUA_DO (16/12/2026 — `doi_chieu_nguon_g0.muc_chan`; gốc: 15/25 lần mở
+              cổng là lỗi nội dung lọt khoá, CAPA-20261214-01/-02).
   nam_truc  — KIỂM CUỐI NĂM TRỤC (10/12/2026; bác sĩ: «Một cổng ,một hệ thống nghiên cứu y khoa và một nghiên cứu y khoa
               được khoá sau khi vượt qua kiểm tra cuối cùng về tính khoa học, đạo đức, chất lượng, truy vết và khả năng
               tái lập.»): gom phép đo ĐÃ CÓ của khâu vào khoa học · đạo đức · chất lượng · truy vết · tái lập — nguyên
@@ -588,6 +592,25 @@ def _kiem_may_that(study: str, gate: str, out_dir: Path) -> Tuple[List[str], Lis
     return KM.muc_chua_sua(study, gate, Path(out_dir).resolve().parent.parent)
 
 
+def _doi_chieu_nguon_that(study: str, gate: str, out_dir: Path) -> Tuple[List[str], List[str]]:
+    import doi_chieu_nguon_g0 as DCN  # noqa: PLC0415
+
+    return DCN.muc_chan(study, gate, Path(out_dir))
+
+
+def gop_doi_chieu_nguon(td: TrucKq, lech: Sequence[str] = (), chua_do: Sequence[str] = (),
+                        loi: Optional[str] = None) -> TrucKq:
+    """Gộp chốt NỘI DUNG G0 (16/12/2026, `doi_chieu_nguon_g0.muc_chan`) vào trục trích dẫn: ô bảng G0 lệch bản ghi
+    nguồn ⇒ 🔴; nguồn chưa có bản ghi / câu neo không tìm thấy / phép đo hỏng ⇒ ⚪ — không bao giờ «đạt» khi chưa đo.
+    Không có gì để gộp (khâu khác G0, không có bảng G0) ⇒ trả nguyên trục."""
+    if not lech and not chua_do and not loi:
+        return td
+    return _truc(list(td["do"]) + [f"nội dung G0: {x}" for x in lech],
+                 list(td["chua_do"]) + [f"nội dung G0: {x}" for x in chua_do]
+                 + ([f"nội dung G0: không đo được — {loi}"] if loi else []),
+                 list(td.get("ghi_chu") or []))
+
+
 def gop_kiem_may(td: TrucKq, chan: Sequence[str] = (), ghi: Sequence[str] = (),
                  loi: Optional[str] = None) -> TrucKq:
     """Gộp sổ phân xử kiểm máy vào trục trích dẫn (14/12/2026, CAPA-20261214-02 — xem
@@ -601,7 +624,8 @@ def gop_kiem_may(td: TrucKq, chan: Sequence[str] = (), ghi: Sequence[str] = (),
 
 
 def nguon_that() -> Nguon:
-    return {"ba_truc": _ba_truc_that, "ma_tran": _ma_tran_that, "thong_so": _thong_so_that,
+    return {"doi_chieu_nguon": _doi_chieu_nguon_that,
+            "ba_truc": _ba_truc_that, "ma_tran": _ma_tran_that, "thong_so": _thong_so_that,
             "trich_dan": truc_trich_dan, "kiem_may": _kiem_may_that}
 
 
@@ -652,6 +676,11 @@ def danh_gia(study: str, gate: str, out_dir: Path, *, capa_mo: Optional[str] = N
         truc["trich_dan"] = gop_kiem_may(truc["trich_dan"], chan_km, ghi_km)
     except Exception as exc:  # noqa: BLE001 — sổ phân xử hỏng = ⚪, không bao giờ «đạt»
         truc["trich_dan"] = gop_kiem_may(truc["trich_dan"], loi=f"{type(exc).__name__}: {str(exc)[:160]}")
+    try:
+        lech_ng, chua_ng = bd.nguon["doi_chieu_nguon"](study, gate, out_dir)
+        truc["trich_dan"] = gop_doi_chieu_nguon(truc["trich_dan"], lech_ng, chua_ng)
+    except Exception as exc:  # noqa: BLE001 — sổ bản ghi nguồn hỏng = ⚪, không bao giờ «đạt»
+        truc["trich_dan"] = gop_doi_chieu_nguon(truc["trich_dan"], loi=f"{type(exc).__name__}: {str(exc)[:160]}")
     try:
         truc["nam_truc"] = truc_nam_truc(gate, tk, mt_nam, truc, truoc_ky=truoc_ky)
     except Exception as exc:  # noqa: BLE001 — kiểm cuối hỏng = ⚪, không bao giờ «đạt»

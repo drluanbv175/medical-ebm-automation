@@ -960,13 +960,17 @@ def du_bao_repo(repo: Path, so_voi: Optional[str] = None,
 
 def mo(qms_dir: Path, gate: str, ma_capa: str, tac_nhan: Dict[str, str], ly_do: str,
        out_dir: Optional[Path] = None, *, tinh_tac_dong: Optional[Callable[..., Dict[str, Any]]] = None,
-       nguyen_nhan: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+       nguyen_nhan: Optional[Dict[str, Any]] = None, nhom_mo: Optional[str] = None) -> Dict[str, Any]:
     """MỞ PHIÊN BẢN MỚI v(N+1) của cổng đã khoá theo CAPA — phiên bản vN KHÔNG bị sửa: nó đã (hoặc được) lưu bất biến
     trước khi bản nháp mở. `out_dir` mặc định = thư mục cha của `qms_dir`. `nguyen_nhan` BẮT BUỘC (bước 4, 03/12/2026):
     {"loai": "quyet_dinh_bac_si", "loi_bac_si": nguyên văn} hoặc
-    {"loai": "loi_he_thong", "ma_loi": "LH-0x" (cơ chế hỏng), "mo_ta": hệ hỏng ở đâu}."""
+    {"loai": "loi_he_thong", "ma_loi": "LH-0x" (cơ chế hỏng), "mo_ta": hệ hỏng ở đâu}.
+    `nhom_mo` (tuỳ chọn, 16/12/2026): nhóm NGUYÊN NHÂN GỐC theo `config/nhom_nguyen_nhan_mo_khoa.json` — ghi kèm sự kiện
+    để `tan-suat` phân nhóm không cần hồi cứu; nhóm lạ ⇒ từ chối."""
     import capa as C  # noqa: PLC0415
 
+    if nhom_mo is not None and nhom_mo not in doc_nhom_mo()["nhom"]:
+        raise ValueError(f"nhóm nguyên nhân mở khoá lạ {nhom_mo!r} — xem config/nhom_nguyen_nhan_mo_khoa.json")
     if out_dir is None:
         out_dir = Path(qms_dir).parent
 
@@ -1019,7 +1023,8 @@ def mo(qms_dir: Path, gate: str, ma_capa: str, tac_nhan: Dict[str, str], ly_do: 
             f"mở phiên bản mới v{n + 1} của {gate} theo {ma_capa} (v{n} đã khoá giữ nguyên trong bản lưu) — nguyên "
             f"nhân: {NGUYEN_NHAN_MO[nn['loai']]}" + (f" {nn['ma_loi']}" if nn.get("ma_loi") else "")
             + f" (CAPA {nn['loai_van_de']}): {ly_do}",
-            {"capa": ma_capa, "khau_sau_da_khoa": sau, "ban_nhap": n + 1, "phien_ban_khoa": n, "nguyen_nhan": nn})
+            {"capa": ma_capa, "khau_sau_da_khoa": sau, "ban_nhap": n + 1, "phien_ban_khoa": n, "nguyen_nhan": nn,
+             **({"nhom_mo": nhom_mo} if nhom_mo else {})})
     return {"gate": gate, "capa": ma_capa, "khau_sau_da_khoa": sau, "ban_nhap": n + 1, "phien_ban_khoa": n,
             "nguyen_nhan": nn}
 
@@ -1365,6 +1370,197 @@ def hieu_luc(exports: Path, study: Optional[str] = None) -> Dict[str, Any]:
             "do": do, "viec_he": viec, "loi": loi, "lan": xet}
 
 
+# ── TẦN SUẤT & NGUYÊN NHÂN GỐC MỞ KHOÁ (16/12/2026) ──────────────────────────────────────────────────────────────
+# Vấn đề bác sĩ giao 16/12/2026: «khoá cổng chưa ổn định — cổng bị khoá rồi mở lại liên tục». `hieu-luc` đo ĐÓNG VÒNG
+# theo cơ chế LH (ai quyết, biện pháp nào); phép đo này trả lời câu khác: mỗi lần mở do NHÓM NGUYÊN NHÂN GỐC nào (chuẩn
+# đổi · lỗi nội dung lọt khoá · sửa sau khoá · khác), ở cổng nào, khoá được bao lâu thì bị mở, sửa mất bao lâu, và cổng
+# nào bị mở lặp. Chỉ đọc vết kiểm toán + CAPA + sổ phân nhóm `config/nhom_nguyen_nhan_mo_khoa.json`; không ghi gì.
+TEP_NHOM_MO = Q.BASE / "config" / "nhom_nguyen_nhan_mo_khoa.json"
+SCHEMA_NHOM_MO = "nhom_nguyen_nhan_mo_khoa/v1"
+CHUA_PHAN_LOAI = "chua_phan_loai"
+CUA_SO_MO_LAP_GIO = 7 * 24  # cùng cổng bị mở lại trong 7 ngày sau lần khoá trước ⇒ «mở lặp»
+MA_THOAT_TAN_SUAT = {"DO_DU": 0, "THIEU": 2}
+
+
+def doc_nhom_mo(tep: Path = TEP_NHOM_MO) -> Dict[str, Any]:
+    """Sổ phân nhóm nguyên nhân mở khoá; sai lược đồ/nhóm lạ ⇒ ValueError (không đo bừa)."""
+    du = json.loads(Path(tep).read_text(encoding="utf-8"))
+    if not isinstance(du, dict) or du.get("schema") != SCHEMA_NHOM_MO:
+        raise ValueError(f"{Path(tep).name}: lược đồ phải là {SCHEMA_NHOM_MO}")
+    nhom = du.get("nhom")
+    if not isinstance(nhom, dict) or not nhom:
+        raise ValueError(f"{Path(tep).name}: thiếu danh mục «nhom»")
+    for ma, n in (du.get("theo_ma_loi") or {}).items():
+        if n not in nhom or ma not in LOI_HE_THONG:
+            raise ValueError(f"{Path(tep).name}: theo_ma_loi {ma} → {n} không hợp lệ")
+    for i, h in enumerate(du.get("hoi_cuu") or [], 1):
+        if not isinstance(h, dict) or h.get("nhom") not in nhom or not all(
+                Q.co_noi_dung(h.get(k)) for k in ("study", "capa", "truong", "can_cu")):
+            raise ValueError(f"{Path(tep).name}: hoi_cuu[{i}] thiếu study/capa/truong/can_cu hoặc nhóm lạ")
+    return du
+
+
+def _van_ban_truong(capa: Dict[str, Any], truong: str) -> str:
+    """Mọi chuỗi trong trường `truong` của CAPA (đệ quy), gộp khoảng trắng — để khớp nguyên văn căn cứ."""
+    return re.sub(r"\s+", " ", " ".join(_chuoi_trong(capa.get(truong))))
+
+
+def phan_nhom(lan: Dict[str, Any], study: str, so_nhom: Dict[str, Any],
+              doc_capa_fn: Callable[[str], Dict[str, Any]]) -> Dict[str, Any]:
+    """Nhóm nguyên nhân gốc của MỘT lần mở (xem thứ tự ưu tiên ở sổ). Trả {nhom, nguon, ghi_chu}."""
+    nhom_hop_le = so_nhom["nhom"]
+    khai = lan.get("nhom_mo")
+    if khai in nhom_hop_le:
+        return {"nhom": khai, "nguon": "khai_luc_mo", "ghi_chu": ""}
+    for h in so_nhom.get("hoi_cuu") or []:
+        if h["study"] != study or h["capa"] != lan.get("capa"):
+            continue
+        try:
+            vb = _van_ban_truong(doc_capa_fn(str(lan.get("capa"))), str(h["truong"]))
+        except (OSError, ValueError) as exc:
+            return {"nhom": CHUA_PHAN_LOAI, "nguon": "hoi_cuu_khong_doc_duoc",
+                    "ghi_chu": f"không đọc được {lan.get('capa')}: {exc}"}
+        if re.sub(r"\s+", " ", str(h["can_cu"]).strip()) in vb:
+            return {"nhom": h["nhom"], "nguon": "hoi_cuu", "ghi_chu": str(h.get("ghi_chu") or "")}
+        return {"nhom": CHUA_PHAN_LOAI, "nguon": "hoi_cuu_lech_can_cu",
+                "ghi_chu": f"căn cứ hồi cứu không có nguyên văn trong {lan.get('capa')}.{h['truong']}"}
+    ma = co_che_hieu_luc(lan)
+    n = (so_nhom.get("theo_ma_loi") or {}).get(str(ma)) if ma else None
+    if n:
+        return {"nhom": n, "nguon": f"ma_loi:{ma}", "ghi_chu": ""}
+    return {"nhom": CHUA_PHAN_LOAI, "nguon": None,
+            "ghi_chu": "chưa có nhóm: khai `--nhom-mo` lúc mở hoặc thêm mục hồi cứu có căn cứ nguyên văn"}
+
+
+def _gio_giua(a: Any, b: Any) -> Optional[float]:
+    """Số giờ từ a đến b (None khi giờ không đọc được — không đoán)."""
+    try:
+        ta = dt.datetime.fromisoformat(str(a).replace("Z", "+00:00"))
+        tb = dt.datetime.fromisoformat(str(b).replace("Z", "+00:00"))
+        return round((tb - ta).total_seconds() / 3600, 1)
+    except (ValueError, TypeError):
+        return None
+
+
+def _trung_vi(ds: Sequence[float]) -> Optional[float]:
+    s = sorted(ds)
+    if not s:
+        return None
+    m = len(s) // 2
+    return round(s[m] if len(s) % 2 else (s[m - 1] + s[m]) / 2, 1)
+
+
+def tan_suat_de_tai(qms_dir: Path, study: str, so_nhom: Dict[str, Any]) -> List[Dict[str, Any]]:
+    """Mỗi lần mở khoá của một đề tài kèm nhóm nguyên nhân gốc + khoảng cách khoá→mở + thời gian sửa (chỉ đọc)."""
+    import capa as C  # noqa: PLC0415
+
+    sk = V.doc(qms_dir)
+    lan = lan_mo_khoa(qms_dir)  # vết hỏng ⇒ ValueError
+    nhom_khai = {s.get("stt"): (s.get("chi_tiet") or {}).get("nhom_mo") for s in sk if s.get("loai") == "MO_KHOA"}
+    ra = []
+    for x in lan:
+        x = dict(x, nhom_mo=nhom_khai.get(x["stt"]))
+        pn = phan_nhom(x, study, so_nhom, lambda ma: C.doc_capa(qms_dir, ma))
+        khoa_truoc = [s for s in sk if s.get("loai") == "KHOA" and s.get("doi_tuong") == x["gate"]
+                      and isinstance(s.get("stt"), int) and s["stt"] < int(x["stt"])]
+        khoa_sau = [s for s in sk if s.get("loai") == "KHOA" and s.get("doi_tuong") == x["gate"]
+                    and isinstance(s.get("stt"), int) and s["stt"] > int(x["stt"])]
+        kt = khoa_truoc[-1] if khoa_truoc else None
+        ks = khoa_sau[0] if khoa_sau else None
+        ra.append({"study": study, "stt": x["stt"], "luc": x["luc"], "gate": x["gate"], "capa": x["capa"],
+                   "ai_quyet": (x.get("nguyen_nhan") or {}).get("loai"),
+                   "ma_loi": co_che_hieu_luc(x), **pn,
+                   "khoa_truoc_luc": kt.get("luc") if kt else None,
+                   "gio_khoa_den_mo": _gio_giua(kt.get("luc"), x["luc"]) if kt else None,
+                   "khoa_lai_luc": ks.get("luc") if ks else None,
+                   "gio_sua": _gio_giua(x["luc"], ks.get("luc")) if ks else None})
+    return ra
+
+
+def tan_suat(exports: Path, study: Optional[str] = None, tep_nhom: Path = TEP_NHOM_MO) -> Dict[str, Any]:
+    """Tần suất và nguyên nhân gốc mở khoá trên mọi đề tài thật (hoặc một đề tài). Chỉ đọc.
+
+    `ket`: DO_DU khi mọi lần mở đã có nhóm và khoảng cách khoá→mở; THIEU khi còn lần mở chưa phân nhóm, không tìm được
+    lần khoá trước, hay vết/sổ không đọc được — «không đo được» không bao giờ là «đã đo đủ»."""
+    loi: List[str] = []
+    try:
+        so_nhom = doc_nhom_mo(tep_nhom)
+    except (OSError, ValueError) as exc:
+        return {"ket": "THIEU", "loi": [f"sổ phân nhóm: {exc}"], "lan": [], "study": study}
+    de_tai = [s for s in _de_tai_that(exports) if study is None or s == study]
+    if study is not None and not de_tai:
+        loi.append(f"{study}: không có vết kiểm toán QMS của đề tài thật")
+    lan: List[Dict[str, Any]] = []
+    for st in de_tai:
+        try:
+            lan += tan_suat_de_tai(Path(exports) / st / Q.THU_MUC_QMS, st, so_nhom)
+        except (OSError, ValueError) as exc:
+            loi.append(f"{st}: {exc}")
+    theo_nhom: Dict[str, Dict[str, Any]] = {}
+    for n in [*so_nhom["nhom"], CHUA_PHAN_LOAI]:
+        ds = [x for x in lan if x["nhom"] == n]
+        if not ds and n == CHUA_PHAN_LOAI:
+            continue
+        kc = [x["gio_khoa_den_mo"] for x in ds if x["gio_khoa_den_mo"] is not None]
+        sua = [x["gio_sua"] for x in ds if x["gio_sua"] is not None]
+        theo_nhom[n] = {"so_lan": len(ds), "ty_le": round(100 * len(ds) / len(lan), 1) if lan else 0.0,
+                        "so_capa": len({(x["study"], x["capa"]) for x in ds}),
+                        "cong": sorted({str(x["gate"]) for x in ds},
+                                       key=lambda g: int(g[1:]) if g[1:].isdigit() else 99),
+                        "gio_khoa_den_mo": {"trung_vi": _trung_vi(kc), "nho_nhat": min(kc) if kc else None,
+                                            "lon_nhat": max(kc) if kc else None},
+                        "gio_sua_trung_vi": _trung_vi(sua)}
+    theo_cong: Dict[str, Dict[str, int]] = {}
+    for x in lan:
+        theo_cong.setdefault(str(x["gate"]), {}).setdefault(x["nhom"], 0)
+        theo_cong[str(x["gate"])][x["nhom"]] += 1
+    mo_lap = [f"{x['study']} {x['gate']} mở lúc {x['luc']} chỉ {x['gio_khoa_den_mo']} giờ sau lần khoá trước "
+              f"({x['khoa_truoc_luc']}) — {x['capa']}, nhóm {x['nhom']}"
+              for x in lan if x["gio_khoa_den_mo"] is not None and x["gio_khoa_den_mo"] <= CUA_SO_MO_LAP_GIO]
+    # «đợt mở» = cùng đề tài + cùng CAPA (một quyết định mở nhiều cổng cùng lúc là MỘT sự kiện gốc)
+    dot: Dict[Tuple[str, str], List[str]] = {}
+    for x in lan:
+        dot.setdefault((x["study"], str(x["capa"])), []).append(str(x["gate"]))
+    # cùng mã CAPA ở nhiều đề tài CHỈ là một nguyên nhân gốc chung khi cùng nhóm (mã CAPA đánh theo ngày, trùng tình cờ)
+    lien_de_tai: Dict[str, Set[str]] = {}
+    nhom_dot = {(x["study"], str(x["capa"])): x["nhom"] for x in lan}
+    for (st, ma), _ in dot.items():
+        lien_de_tai.setdefault(f"{ma} · {nhom_dot[(st, ma)]}", set()).add(st)
+    thieu = [f"{x['study']} {x['gate']} (stt {x['stt']}, {x['capa']}): {x['ghi_chu'] or 'chưa phân nhóm'}"
+             for x in lan if x["nhom"] == CHUA_PHAN_LOAI]
+    thieu += [f"{x['study']} {x['gate']} (stt {x['stt']}, {x['capa']}): không tìm được lần KHOA trước lần mở"
+              for x in lan if x["gio_khoa_den_mo"] is None]
+    ket = "THIEU" if (loi or thieu) else "DO_DU"
+    return {"study": study, "ket": ket, "tong_lan_mo": len(lan), "so_dot_mo": len(dot),
+            "theo_nhom": theo_nhom, "theo_cong": theo_cong,
+            "capa_lien_de_tai": {ma: sorted(v) for ma, v in sorted(lien_de_tai.items()) if len(v) > 1},
+            "mo_lap": mo_lap, "cua_so_mo_lap_gio": CUA_SO_MO_LAP_GIO, "thieu": thieu, "loi": loi, "lan": lan,
+            "nhom_mo_ta": so_nhom["nhom"]}
+
+
+def _in_tan_suat(kq: Dict[str, Any]) -> None:
+    nhan = {"DO_DU": "🟢 ĐO ĐỦ", "THIEU": "⚪ CHƯA ĐO ĐỦ"}[kq["ket"]]
+    print(f"{nhan} — tần suất & nguyên nhân gốc mở khoá" + (f" · đề tài {kq['study']}" if kq.get("study") else "")
+          + f": {kq.get('tong_lan_mo', 0)} lần mở cổng trong {kq.get('so_dot_mo', 0)} đợt (đề tài × CAPA)")
+    mt = kq.get("nhom_mo_ta") or {}
+    for n, v in (kq.get("theo_nhom") or {}).items():
+        kc = v["gio_khoa_den_mo"]
+        print(f"  · {n} ({mt.get(n, 'chưa phân nhóm')}): {v['so_lan']} lần ({v['ty_le']}%) · {v['so_capa']} CAPA · "
+              f"cổng {', '.join(v['cong']) or '—'} · khoá→mở trung vị {kc['trung_vi']} giờ "
+              f"(ngắn nhất {kc['nho_nhat']}, dài nhất {kc['lon_nhat']}) · sửa trung vị {v['gio_sua_trung_vi']} giờ")
+    for g, d in sorted((kq.get("theo_cong") or {}).items(), key=lambda t: int(t[0][1:]) if t[0][1:].isdigit() else 99):
+        print(f"  {g}: " + ", ".join(f"{n} {c}" for n, c in sorted(d.items())))
+    for ma, ds in (kq.get("capa_lien_de_tai") or {}).items():
+        print(f"  ⇄ {ma}: cùng mã CAPA, cùng nhóm ở {len(ds)} đề tài: {', '.join(ds)}")
+    print(f"  Mở lặp (≤ {kq.get('cua_so_mo_lap_gio')} giờ sau lần khoá trước): {len(kq.get('mo_lap') or [])} lần")
+    for x in kq.get("mo_lap") or []:
+        print(f"    ↻ {x}")
+    for x in kq.get("thieu") or []:
+        print(f"  ⚪ {x}")
+    for x in kq.get("loi") or []:
+        print(f"  ⚪ {x}")
+
+
 def luu_tru(qms_dir: Path, out_dir: Path, tac_nhan: Dict[str, str], *, ghi: bool = False) -> Dict[str, Any]:
     """Chuyển sổ cũ: mục chưa có `phien_ban` ⇒ lập v1 + bản lưu bất biến (tệp làm việc nếu còn đúng dấu khoá, không
     thì lịch sử git). Trả {viec, khong_duoc}."""
@@ -1449,6 +1645,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     p.add_argument("--vai", required=True, choices=[v for v in Q.VAI if v != "PI"])
     p.add_argument("--ma", required=True)
     _them_nguyen_nhan(p)
+    p.add_argument("--nhom-mo", default=None,
+                   help="nhóm nguyên nhân GỐC (chuan_doi | loi_noi_dung | sua_sau_khoa | khac) — cho tan-suat")
     p = sub.add_parser("phan-loai-mo", help="phân loại HỒI CỨU nguyên nhân một lần mở khoá cũ (trước luật bước 4)")
     p.add_argument("--study", required=True)
     p.add_argument("--stt", type=int, required=True, help="số thứ tự sự kiện MO_KHOA trong vết kiểm toán")
@@ -1467,6 +1665,10 @@ def main(argv: Optional[List[str]] = None) -> int:
     p.add_argument("--ghi", action="store_true")
     p = sub.add_parser("hieu-luc", help="hiệu lực biện pháp khoá: mở khoá theo nguyên nhân, trước/sau mốc (chỉ đọc)")
     p.add_argument("--study", default=None, help="chỉ kết luận cho đề tài này (vẫn đếm tái diễn trên mọi đề tài)")
+    p.add_argument("--json", action="store_true")
+    p = sub.add_parser("tan-suat", help="tần suất + nhóm nguyên nhân gốc mở khoá, khoảng cách khoá→mở (chỉ đọc)")
+    p.add_argument("--study", default=None, help="chỉ một đề tài (mặc định: mọi đề tài thật)")
+    p.add_argument("--exports", default=None, help="thư mục exports có QMS (mặc định: exports của repo này)")
     p.add_argument("--json", action="store_true")
     p = sub.add_parser("luu-tru", help="chuyển sổ cũ: lưu bản bất biến cho phiên bản đang khoá")
     p.add_argument("--study", required=True)
@@ -1508,6 +1710,13 @@ def main(argv: Optional[List[str]] = None) -> int:
         else:
             _in_hieu_luc(kq)
         return MA_THOAT_HIEU_LUC[kq["ket"]]
+    if a.viec == "tan-suat":
+        kq = tan_suat(Path(a.exports) if a.exports else Path(Q.BASE) / "exports", a.study)
+        if a.json:
+            print(json.dumps(kq, ensure_ascii=False, indent=1))
+        else:
+            _in_tan_suat(kq)
+        return MA_THOAT_TAN_SUAT[kq["ket"]]
     out = Q.thu_muc_de_tai(a.study)
     if not out.is_dir():
         print(f"❌ không có exports/{a.study}", file=sys.stderr)
@@ -1589,7 +1798,7 @@ def main(argv: Optional[List[str]] = None) -> int:
                   + ("" if kq["da_ghi"] else " — thêm --ghi để ghi vết kiểm toán"))
             return 0
         kq = mo(qd, a.cong, a.capa, {"vai": a.vai, "ma": a.ma}, a.ly_do, out_dir=out,
-                nguyen_nhan=_nguyen_nhan_cli(a))
+                nguyen_nhan=_nguyen_nhan_cli(a), nhom_mo=a.nhom_mo)
         print(f"✅ đã mở phiên bản mới v{kq['ban_nhap']} của {kq['gate']} theo {kq['capa']} — v{kq['phien_ban_khoa']} "
               "đã khoá giữ nguyên trong bản lưu"
               + (f"; khâu sau đã khoá sẽ phải chấm lại khi {kq['gate']} khoá phiên bản mới: "

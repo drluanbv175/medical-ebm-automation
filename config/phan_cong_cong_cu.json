@@ -727,6 +727,20 @@
     "dct:kiem_chung": "mỗi biến đề cương có trong từ điển nhập liệu"
    }
   },
+  "doi_chieu_nguon_g0.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "dieu-phoi-g0",
+   "cong": ["G0"],
+   "viec": "đối chiếu NỘI DUNG bảng tổng hợp G0 với bản ghi nguồn có câu neo (nhãn liên quan · cách đo · cỡ mẫu · cặp số) — chuan_khoa gộp vào trục trích dẫn G0 nên so_khoa chup không khoá được khi lệch/chưa đo; khung (mù nhãn) cho người lập bản ghi; lay-tom-tat --ghi tóm tắt PubMed có băm",
+   "nguoi_dung_phu": ["tong-quan-y-van", "khoang-trong-nghien-cuu"],
+   "nguoi_kiem": [],
+   "chot_kiem": ["tests/test_doi_chieu_nguon_g0_20261216.py"],
+   "nguyen_tac": {
+    "tong:kiem_chung": "nhãn bảng so với nhãn MÁY SUY từ bản ghi lập mù — người soạn bảng không tự chấm bảng của mình",
+    "tong:bang_chung": "mỗi trường bản ghi phải có câu neo nguyên văn tìm thấy trong toàn văn được phép đọc hoặc tóm tắt có băm",
+    "nt:trung_thuc": "lệch ⇒ 🔴, chưa đo ⇒ ⚪ — cả hai chặn khoá, không bao giờ xanh giả"
+   }
+  },
   "doi_chieu_sai_lech_sap.py": {
    "pham_vi": "nghien_cuu",
    "chu": "thiet-ke-nghien-cuu",
@@ -753,6 +767,19 @@
    "nguyen_tac": {
     "nt:tai_lap": "tìm lại ước lượng đã công bố từ dữ liệu gốc trong sai số làm tròn",
     "tong:kiem_chung": "lệch chỉ được chấp nhận ở ô đã chứng minh nguyên nhân"
+   }
+  },
+  "dot_chuan.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "dieu-phoi-nghien-cuu",
+   "cong": ["*"],
+   "viec": "sổ ĐỢT chuẩn cổng (config/dot_chuan_cong.json: ngày hiệu lực · trạng thái · phép đo) + đo TÁC ĐỘNG một đợt lên mọi khoá hiện hành (đạt giữ khoá · chưa đo · không đạt ⇒ danh sách CAPA có chủ đích) — chỉ đọc, không mở khoá",
+   "nguoi_dung_phu": ["dieu-phoi-g0"],
+   "nguoi_kiem": [],
+   "chot_kiem": ["tests/test_dot_chuan_20261216.py"],
+   "nguyen_tac": {
+    "tong:dat_chuan": "chuẩn đổi thì đo tác động trước; mở khoá cũ chỉ bằng CAPA có chủ đích kèm danh sách",
+    "nt:kiem_soat_cl": "mỗi đợt chuẩn có ngày hiệu lực và phép đo đăng ký — thay đổi chuẩn được kiểm soát, không lộ dần qua từng lần mở"
    }
   },
   "dung_goi_ky.py": {

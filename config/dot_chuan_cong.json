@@ -1,0 +1,49 @@
+{
+ "schema": "dot_chuan_cong/v1",
+ "mo_ta": "Sổ ĐỢT CHUẨN của cổng G0–G10 (16/12/2026). Mỗi lần chuẩn của cổng đổi (tiêu chí mới, phép đo mới, bản chuẩn mới) là MỘT đợt có mã, ngày hiệu lực, cổng áp dụng và phép đo máy (nếu có). `tools/dot_chuan.py tac-dong --dot <mã>` liệt kê MỌI khoá hiện hành của đề tài thật thuộc các cổng đó, đo NỘI DUNG ĐÃ KHOÁ (bản lưu bất biến) theo chuẩn mới và đề xuất xử lý từng khoá: đạt ⇒ giữ khoá, không mở; chưa đo được ⇒ việc hệ (hoàn tất phép đo), chưa có căn cứ mở; không đạt ⇒ CAPA có chủ đích do bác sĩ quyết (mở phiên bản mới với `so_khoa.py mo --nhom-mo chuan_doi`). Công cụ CHỈ ĐỌC — không mở, không khoá, không đổi chuẩn khoá. Gốc: `so_khoa.py tan-suat` 16/12/2026 — 6/25 lần mở cổng (24 %) là «chuẩn đổi» (CAPA-20261209-01) xảy ra không có bước đánh giá tác động trước. Áp hiệu lực TIẾN CỨU tổng quát (khoá trước ngày hiệu lực không tự đỏ) là quyết định thẩm quyền bác sĩ — gói TQ-11 ở repo gốc audit/GOI-QUYET-DINH-DOT-CHUAN-HIEU-LUC-TIEN-CUU_20261216.md; sổ này chưa làm đổi kết luận chuẩn khoá nào. Cần bác sĩ kiểm chứng.",
+ "trang_thai": {
+  "du_thao": "đợt đã dựng nhưng chưa có hiệu lực (chờ bác sĩ duyệt/gộp PR)",
+  "hieu_luc": "đợt đang có hiệu lực",
+  "da_xu_ly": "đợt đã có hiệu lực và tác động lên khoá cũ đã xử lý xong (ghi ở xu_ly)"
+ },
+ "dot": [
+  {
+   "ma": "DC-20261208-G0-2026.2",
+   "ten": "Chuẩn G0 bản 2026.2 — G0-AUTO-09 (khoảng trống T4 theo lược đồ g0/khoang_trong/v2) và các tiêu chí đi kèm",
+   "cong": ["G0"],
+   "hieu_luc": "2026-12-08",
+   "trang_thai": "da_xu_ly",
+   "duyet": "bác sĩ duyệt 08/12/2026 «(b) Duyệt (i)+(ii)+(iii)» (trích trong CAPA-20261209-01 của hai đề tài)",
+   "phep_do": null,
+   "xu_ly": [
+    {"study": "hai-long-benh-nhan-C1a-BVQY175", "capa": "CAPA-20261209-01", "ket_qua": "mở G0 v2 (khoá 2026-12-08T12:54:12Z) — kéo theo G1/G3"},
+    {"study": "btm-dtd2-ngoai-tru-BVQY175", "capa": "CAPA-20261209-01", "ket_qua": "mở G0 v1 (khoá 2026-12-02T12:35:31Z) — kéo theo G1/G3"}
+   ],
+   "ghi_chu": "Đợt hồi cứu: chuẩn 2026.2 có hiệu lực tiến cứu RIÊNG cho G0 (g0_quality_gate._mien_chuan_moi), nhưng tác động lên hai khoá cũ được xử lý bằng mở lại, không có bước đo tác động trước — 6 lần mở cổng nhóm «chuan_doi»."
+  },
+  {
+   "ma": "DC-20261216-G0-NOI-DUNG",
+   "ten": "Chốt NỘI DUNG G0 — bảng sàng lọc G0 đối chiếu bản ghi nguồn có câu neo nguyên văn (mức liên quan suy tất định theo thang 18/11 + 21/11, cách đo, «n = …», cặp «k nghiên cứu … N người»)",
+   "cong": ["G0"],
+   "hieu_luc": "2026-12-16",
+   "trang_thai": "hieu_luc",
+   "duyet": "bác sĩ duyệt 2026-12-16 theo gói TQ-11 câu A (đường A1): «Phân xử nhãn trước» rồi «Duyệt theo đề xuất» (8 nhãn: 1, 2, 4–8 theo bản ghi; nhãn 3 giữ «gián tiếp»); kích hoạt = gộp PR drluanbv175/medical-ebm-automation#677 + gốc #794",
+   "phep_do": {"mo_dun": "doi_chieu_nguon_g0", "ham": "do_tac_dong"},
+   "xu_ly": [
+    {"study": "hai-long-benh-nhan-C1a-BVQY175", "capa": "CAPA-20261216-01", "ket_qua": "mở G0 v7 + G1 v6 (v6/v5 giữ trong bản lưu); 6 nhãn sửa theo phân xử; doi_chieu_nguon_g0 kiem mã 0; G0/G1 PASS — chờ khoá lại sau khi gộp PR"},
+    {"study": "btm-dtd2-ngoai-tru-BVQY175", "capa": "CAPA-20261216-01", "ket_qua": "mở G0 v5 + G1 v5 (v4/v4 giữ trong bản lưu); 2 nhãn sửa theo phân xử; còn 2 nguồn chưa đo (PMID 41358900, doi:10.59354/ydth175.2023.227) — chưa khoá lại"}
+   ],
+   "ghi_chu": "Gốc: 15/25 lần mở cổng là lỗi nội dung G0 lọt khoá (CAPA-20261214-01/-02). Phép đo đọc bản lưu bất biến của phiên bản G0 hiện hành; bản ghi nguồn nằm ngoài nội dung khoá G0 nên lập/sửa bản ghi không phá khoá."
+  },
+  {
+   "ma": "DC-20261216-G0-DOI-TRUC-TIEP",
+   "ten": "G0-AUTO-09 — «tong_hop» được dẫn nguồn liên quan TRỰC TIẾP bằng DOI (bài trực tiếp chỉ có DOI, vd tạp chí trong nước), không chỉ PMID",
+   "cong": ["G0"],
+   "hieu_luc": "2026-12-16",
+   "trang_thai": "hieu_luc",
+   "duyet": "bác sĩ duyệt nguyên văn «Duyệt cả hai» (2026-12-16) cho câu hỏi: duyệt (1) sửa luật G0-AUTO-09 để tính cả nguồn trực tiếp có DOI, và (2) cho phép lưu PDF bài doi:10.59354/ydth175.2023.227 để neo nguồn; kích hoạt = gộp PR drluanbv175/medical-ebm-automation#677 + gốc #794",
+   "phep_do": {"mo_dun": "g0_tong_hop", "ham": "do_tac_dong_doi_truc_tiep"},
+   "ghi_chu": "Luật NỚI (nhận thêm DOI của bài trực tiếp; PMID vẫn nhận như cũ) ⇒ khoá đạt luật cũ thì đạt luật mới; phép đo vẫn chấm lại bản lưu thật. Đo thật: BTM sau CAPA-20261216-01 có hai nguồn trực tiếp chỉ-DOI (doi:10.34071/jmp.2026.5.914, doi:10.32895/hcjm.m.2025.11.21)."
+  }
+ ]
+}

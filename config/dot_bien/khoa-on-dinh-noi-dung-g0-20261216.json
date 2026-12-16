@@ -1,0 +1,349 @@
+{
+ "ghi_chu": "16/12/2026 — khoá cổng ổn định: chốt NỘI DUNG G0 đối chiếu bản ghi nguồn có câu neo (doi_chieu_nguon_g0, nối vào chuan_khoa trục trích dẫn của G0), phép đo tần suất & nguyên nhân gốc mở khoá (so_khoa.py tan-suat). Sổ đợt chuẩn + đánh giá tác động lên khoá hiện có (tools/dot_chuan.py).",
+ "dot_bien": [
+  {
+   "ma": "DCN-N1-NHAN",
+   "chot": "[nội dung G0 16/12] bỏ so nhãn mức liên quan ⇒ lỗi nhãn CAPA-20261214-01/-02 lọt khoá",
+   "tep": "tools/doi_chieu_nguon_g0.py",
+   "cu": "    elif row.get(\"lien_quan\") != nhan:",
+   "moi": "    elif False:",
+   "test": "tests/test_doi_chieu_nguon_g0_20261216.py"
+  },
+  {
+   "ma": "DCN-N2-CACH-DO",
+   "chot": "[nội dung G0 16/12] bỏ so khẳng định cách đo ⇒ «đo trực tiếp, không từ mốc HIS» (C1a [7]) lọt khoá",
+   "tep": "tools/doi_chieu_nguon_g0.py",
+   "cu": "                sai = (\"trich_ho_so\" in cd) if phu_dinh else (ma not in cd)",
+   "moi": "                sai = False",
+   "test": "tests/test_doi_chieu_nguon_g0_20261216.py"
+  },
+  {
+   "ma": "DCN-N3A-CO-MAU",
+   "chot": "[nội dung G0 16/12] bỏ so «n = …» ⇒ n = 100 thay cho 300 (PMID 36613075) lọt khoá",
+   "tep": "tools/doi_chieu_nguon_g0.py",
+   "cu": "                if x not in hop:",
+   "moi": "                if False:",
+   "test": "tests/test_doi_chieu_nguon_g0_20261216.py"
+  },
+  {
+   "ma": "DCN-N3B-CAP-SO",
+   "chot": "[nội dung G0 16/12] so cặp số chỉ theo N, bỏ k ⇒ «30 nghiên cứu, 29 triệu người» (PMID 41345917) lọt khoá",
+   "tep": "tools/doi_chieu_nguon_g0.py",
+   "cu": "                if not any(c[\"k\"] == k and abs(c[\"n\"] - n) <= LECH_N_TOI_DA * c[\"n\"] for c in cs):",
+   "moi": "                if not any(abs(c[\"n\"] - n) <= LECH_N_TOI_DA * c[\"n\"] for c in cs):",
+   "test": "tests/test_doi_chieu_nguon_g0_20261216.py"
+  },
+  {
+   "ma": "DCN-SUY-NHAN-VIEN",
+   "chot": "[nội dung G0 16/12] bỏ luật 21/11 (4) khảo sát nhân viên ⇒ nhãn suy sai",
+   "tep": "tools/doi_chieu_nguon_g0.py",
+   "cu": "    if rec.get(\"doi_tuong_do\") == \"nhan_vien\":",
+   "moi": "    if False:",
+   "test": "tests/test_doi_chieu_nguon_g0_20261216.py"
+  },
+  {
+   "ma": "DCN-SUY-KHONG-THUC-NGHIEM",
+   "chot": "[nội dung G0 16/12] bỏ luật 21/11 (3) nguồn không thực nghiệm ⇒ hướng dẫn/tổng quan tường thuật thành trực tiếp",
+   "tep": "tools/doi_chieu_nguon_g0.py",
+   "cu": "    if rec.get(\"thuc_nghiem\") is False:",
+   "moi": "    if False:",
+   "test": "tests/test_doi_chieu_nguon_g0_20261216.py"
+  },
+  {
+   "ma": "DCN-NEO-TOAN-VAN",
+   "chot": "[nội dung G0 16/12] bỏ luật «có toàn văn được phép ⇒ phải neo toàn văn» (CAPA-20261214-01)",
+   "tep": "tools/doi_chieu_nguon_g0.py",
+   "cu": "    if phai_tv and not co_tv:",
+   "moi": "    if False:",
+   "test": "tests/test_doi_chieu_nguon_g0_20261216.py"
+  },
+  {
+   "ma": "DCN-NEO-BIA",
+   "chot": "[nội dung G0 16/12] câu neo không cần có thật trong nguồn ⇒ bản ghi bịa vẫn suy nhãn",
+   "tep": "tools/doi_chieu_nguon_g0.py",
+   "cu": "            thay = any(q in v for v in van_tv)",
+   "moi": "            thay = True",
+   "test": "tests/test_doi_chieu_nguon_g0_20261216.py"
+  },
+  {
+   "ma": "DCN-THIEU-BAN-GHI",
+   "chot": "[nội dung G0 16/12] nguồn chưa có bản ghi coi như khớp ⇒ «chưa đo» thành «đạt»",
+   "tep": "tools/doi_chieu_nguon_g0.py",
+   "cu": "        kq[\"chua_do\"].append(f\"{khoa} ({nhom}): chưa có bản ghi nguồn — lập bản ghi có câu neo trước khi khoá G0\")\n        kq[\"ket\"] = CHUA_DO",
+   "moi": "        kq[\"chua_do\"].append(f\"{khoa} ({nhom}): chưa có bản ghi nguồn — lập bản ghi có câu neo trước khi khoá G0\")\n        kq[\"ket\"] = KHOP",
+   "test": "tests/test_doi_chieu_nguon_g0_20261216.py"
+  },
+  {
+   "ma": "DCN-BO-TRICH",
+   "chot": "[nội dung G0 16/12] phần trích «…» trong ô bị tính là khẳng định cách đo ⇒ báo lệch giả",
+   "tep": "tools/doi_chieu_nguon_g0.py",
+   "cu": "    v = bo_trich(van)\n    return [ma for ma, mau in KHANG_DINH_CACH_DO if mau.search(v)]",
+   "moi": "    v = van\n    return [ma for ma, mau in KHANG_DINH_CACH_DO if mau.search(v)]",
+   "test": "tests/test_doi_chieu_nguon_g0_20261216.py"
+  },
+  {
+   "ma": "DCN-BAM-TOM-TAT",
+   "chot": "[nội dung G0 16/12] tóm tắt sửa tay không bị phát hiện ⇒ câu neo giả qua",
+   "tep": "tools/doi_chieu_nguon_g0.py",
+   "cu": "        if hashlib.sha256(van.encode(\"utf-8\")).hexdigest() != v.get(\"sha256\"):",
+   "moi": "        if False:",
+   "test": "tests/test_doi_chieu_nguon_g0_20261216.py"
+  },
+  {
+   "ma": "DCN-CHI-G0",
+   "chot": "[nội dung G0 16/12] chốt chạy cả khâu khác G0 ⇒ chặn sai khâu",
+   "tep": "tools/doi_chieu_nguon_g0.py",
+   "cu": "    if gate != \"G0\" or not tep_bang(Path(out_dir), study).exists():",
+   "moi": "    if not tep_bang(Path(out_dir), study).exists():",
+   "test": "tests/test_doi_chieu_nguon_g0_20261216.py"
+  },
+  {
+   "ma": "DCN-KET-LOI-SO",
+   "chot": "[nội dung G0 16/12] sổ bản ghi thiếu/hỏng không làm ⚪ ⇒ «chưa đo» thành «đạt»",
+   "tep": "tools/doi_chieu_nguon_g0.py",
+   "cu": "    kq[\"ket\"] = KHONG_DAT if lech else CHUA_DO_KET if (chua or kq[\"loi\"]) else DAT",
+   "moi": "    kq[\"ket\"] = KHONG_DAT if lech else CHUA_DO_KET if chua else DAT",
+   "test": "tests/test_doi_chieu_nguon_g0_20261216.py"
+  },
+  {
+   "ma": "CK-DCN-DANG-KY",
+   "chot": "[nội dung G0 16/12] chuẩn khoá không nối móc nội dung G0 thật ⇒ so_khoa chup khoá G0 khi bảng lệch nguồn",
+   "tep": "tools/chuan_khoa.py",
+   "cu": "    return {\"doi_chieu_nguon\": _doi_chieu_nguon_that,",
+   "moi": "    return {\"doi_chieu_nguon\": lambda s, g, o: ([], []),",
+   "test": "tests/test_doi_chieu_nguon_g0_20261216.py"
+  },
+  {
+   "ma": "CK-DCN-GOP",
+   "chot": "[nội dung G0 16/12] danh_gia gọi móc nhưng bỏ kết quả ⇒ lệch nội dung không chặn khoá",
+   "tep": "tools/chuan_khoa.py",
+   "cu": "        truc[\"trich_dan\"] = gop_doi_chieu_nguon(truc[\"trich_dan\"], lech_ng, chua_ng)",
+   "moi": "        truc[\"trich_dan\"] = truc[\"trich_dan\"]",
+   "test": "tests/test_doi_chieu_nguon_g0_20261216.py"
+  },
+  {
+   "ma": "CK-DCN-HONG",
+   "chot": "[nội dung G0 16/12] móc nội dung G0 hỏng bị nuốt ⇒ phép đo hỏng thành «đạt»",
+   "tep": "tools/chuan_khoa.py",
+   "cu": "        truc[\"trich_dan\"] = gop_doi_chieu_nguon(truc[\"trich_dan\"], loi=f\"{type(exc).__name__}: {str(exc)[:160]}\")",
+   "moi": "        truc[\"trich_dan\"] = gop_doi_chieu_nguon(truc[\"trich_dan\"])",
+   "test": "tests/test_doi_chieu_nguon_g0_20261216.py"
+  },
+  {
+   "ma": "CK-DCN-DO",
+   "chot": "[nội dung G0 16/12] gộp bỏ mục lệch ⇒ trục trích dẫn xanh khi bảng G0 lệch nguồn",
+   "tep": "tools/chuan_khoa.py",
+   "cu": "    return _truc(list(td[\"do\"]) + [f\"nội dung G0: {x}\" for x in lech],",
+   "moi": "    return _truc(list(td[\"do\"]),",
+   "test": "tests/test_doi_chieu_nguon_g0_20261216.py"
+  },
+  {
+   "ma": "SK-TS-KHAI",
+   "chot": "[tần suất mở khoá 16/12] bỏ ưu tiên nhóm khai lúc mở ⇒ phân nhóm sai",
+   "tep": "tools/so_khoa.py",
+   "cu": "    if khai in nhom_hop_le:",
+   "moi": "    if False:",
+   "test": "tests/test_so_khoa_tan_suat_20261216.py"
+  },
+  {
+   "ma": "SK-TS-CAN-CU",
+   "chot": "[tần suất mở khoá 16/12] hồi cứu không đòi căn cứ nguyên văn ⇒ phân nhóm theo lời khai",
+   "tep": "tools/so_khoa.py",
+   "cu": "        if re.sub(r\"\\s+\", \" \", str(h[\"can_cu\"]).strip()) in vb:",
+   "moi": "        if True:",
+   "test": "tests/test_so_khoa_tan_suat_20261216.py"
+  },
+  {
+   "ma": "SK-TS-THIEU",
+   "chot": "[tần suất mở khoá 16/12] lần mở chưa phân nhóm không làm THIEU ⇒ «chưa đo» thành «đo đủ»",
+   "tep": "tools/so_khoa.py",
+   "cu": "    ket = \"THIEU\" if (loi or thieu) else \"DO_DU\"",
+   "moi": "    ket = \"THIEU\" if loi else \"DO_DU\"",
+   "test": "tests/test_so_khoa_tan_suat_20261216.py"
+  },
+  {
+   "ma": "SK-TS-LIEN-DE-TAI",
+   "chot": "[tần suất mở khoá 16/12] gom CAPA liên đề tài chỉ theo mã ⇒ nguyên nhân gốc chung giả",
+   "tep": "tools/so_khoa.py",
+   "cu": "        lien_de_tai.setdefault(f\"{ma} · {nhom_dot[(st, ma)]}\", set()).add(st)",
+   "moi": "        lien_de_tai.setdefault(f\"{ma}\", set()).add(st)",
+   "test": "tests/test_so_khoa_tan_suat_20261216.py"
+  },
+  {
+   "ma": "SK-TS-MO-LAP",
+   "chot": "[tần suất mở khoá 16/12] cửa sổ mở lặp nới ⇒ đếm mở lặp sai",
+   "tep": "tools/so_khoa.py",
+   "cu": "              for x in lan if x[\"gio_khoa_den_mo\"] is not None and x[\"gio_khoa_den_mo\"] <= CUA_SO_MO_LAP_GIO]",
+   "moi": "              for x in lan if x[\"gio_khoa_den_mo\"] is not None and x[\"gio_khoa_den_mo\"] <= 10 * CUA_SO_MO_LAP_GIO]",
+   "test": "tests/test_so_khoa_tan_suat_20261216.py"
+  },
+  {
+   "ma": "DC-KET-KHONG-DAT",
+   "chot": "[đợt chuẩn 16/12] khoá không đạt chuẩn mới không đẩy kết luận đỏ ⇒ không ai thấy cần CAPA có chủ đích",
+   "tep": "tools/dot_chuan.py",
+   "cu": "    ket = KHONG_DAT if KHONG_DAT in kets else CHUA_DO if (CHUA_DO in kets or loi and not khoa) else DAT",
+   "moi": "    ket = CHUA_DO if (CHUA_DO in kets or loi and not khoa) else DAT",
+   "test": "tests/test_dot_chuan_20261216.py"
+  },
+  {
+   "ma": "DC-PHEP-DO-HONG",
+   "chot": "[đợt chuẩn 16/12] phép đo hỏng thành «đạt» ⇒ khoá cũ được giữ không căn cứ",
+   "tep": "tools/dot_chuan.py",
+   "cu": "                r = {\"ket\": CHUA_DO, \"chi_tiet\": [f\"phép đo hỏng: {type(exc).__name__}: {str(exc)[:160]}\"]}",
+   "moi": "                r = {\"ket\": DAT, \"chi_tiet\": [f\"phép đo hỏng: {type(exc).__name__}: {str(exc)[:160]}\"]}",
+   "test": "tests/test_dot_chuan_20261216.py"
+  },
+  {
+   "ma": "DC-KET-LA",
+   "chot": "[đợt chuẩn 16/12] kết luận lạ của phép đo được nhận nguyên ⇒ «đạt» giả",
+   "tep": "tools/dot_chuan.py",
+   "cu": "        ket = r.get(\"ket\") if r.get(\"ket\") in MA_THOAT else CHUA_DO",
+   "moi": "        ket = r.get(\"ket\") or DAT",
+   "test": "tests/test_dot_chuan_20261216.py"
+  },
+  {
+   "ma": "DC-MO-BOI-CAPA",
+   "chot": "[đợt chuẩn 16/12] cổng đang mở bởi CAPA bị tính là khoá hiện hành",
+   "tep": "tools/dot_chuan.py",
+   "cu": "            if not isinstance(e, dict) or not e.get(\"khoa_luc\") or e.get(\"mo_boi_capa\"):",
+   "moi": "            if not isinstance(e, dict) or not e.get(\"khoa_luc\"):",
+   "test": "tests/test_dot_chuan_20261216.py"
+  },
+  {
+   "ma": "DC-SO-TRUNG-MA",
+   "chot": "[đợt chuẩn 16/12] sổ đợt trùng mã không bị chặn",
+   "tep": "tools/dot_chuan.py",
+   "cu": "        if ma in thay:",
+   "moi": "        if False:",
+   "test": "tests/test_dot_chuan_20261216.py"
+  },
+  {
+   "ma": "DC-XU-LY",
+   "chot": "[đợt chuẩn 16/12] đợt «đã xử lý» không ghi xử lý từng khoá cũ vẫn hợp lệ",
+   "tep": "tools/dot_chuan.py",
+   "cu": "        if tt == \"da_xu_ly\" and not d.get(\"xu_ly\"):",
+   "moi": "        if False:",
+   "test": "tests/test_dot_chuan_20261216.py"
+  },
+  {
+   "ma": "DC-TRUOC-HIEU-LUC",
+   "chot": "[đợt chuẩn 16/12] khoá cùng ngày hiệu lực bị tính là «trước hiệu lực»",
+   "tep": "tools/dot_chuan.py",
+   "cu": "        truoc = None if not hl else str(k[\"khoa_luc\"])[:10] < str(hl)[:10]",
+   "moi": "        truoc = None if not hl else str(k[\"khoa_luc\"])[:10] <= str(hl)[:10]",
+   "test": "tests/test_dot_chuan_20261216.py"
+  },
+  {
+   "ma": "DCN-TAC-DONG-CHI-G0",
+   "chot": "[đợt chuẩn 16/12] phép đo nội dung G0 chạy cho cổng khác ⇒ tác động sai cổng",
+   "tep": "tools/doi_chieu_nguon_g0.py",
+   "cu": "    if gate != \"G0\":\n        return {\"ket\": CHUA_DO_KET, \"chi_tiet\": [f\"đợt nội dung G0 không có phép đo cho {gate}\"]}",
+   "moi": "    if False:\n        return {\"ket\": CHUA_DO_KET, \"chi_tiet\": [f\"đợt nội dung G0 không có phép đo cho {gate}\"]}",
+   "test": "tests/test_dot_chuan_20261216.py"
+  },
+  {
+   "ma": "DCN-TAC-DONG-BAN-LUU",
+   "chot": "[đợt chuẩn 16/12] đo tác động trên bản sống thay vì NỘI DUNG ĐÃ KHOÁ",
+   "tep": "tools/doi_chieu_nguon_g0.py",
+   "cu": "    kq = doi_chieu(study, Path(out_dir), ban_luu=ban_luu)",
+   "moi": "    kq = doi_chieu(study, Path(out_dir))",
+   "test": "tests/test_dot_chuan_20261216.py"
+  },
+  {
+   "ma": "DCN-TU-KHAI-MO-HO",
+   "chot": "«tự khai» của bài báo không bị đọc thành cách đo tự báo cáo (dương tính giả 39487060)",
+   "tep": "tools/doi_chieu_nguon_g0.py",
+   "cu": "    (\"tu_bao_cao\", re.compile(r\"\\btự\\s+(?:báo\\s+cáo|khai\\s+báo|điền)\\b|\\b(?:người\\s+bệnh|bệnh\\s+nhân|đối\\s+tượng|\"",
+   "moi": "    (\"tu_bao_cao\", re.compile(r\"\\btự\\s+(?:báo\\s+cáo|khai|điền)\\b|\\b(?:người\\s+bệnh|bệnh\\s+nhân|đối\\s+tượng|\"",
+   "test": "tests/test_doi_chieu_nguon_g0_20261216.py::test_tu_khai_cua_bai_bao_khong_phai_tu_bao_cao"
+  },
+  {
+   "ma": "DCN-TOM-TAT-RONG",
+   "chot": "lay-tom-tat không ghi bản lưu rỗng (không tiêu đề lẫn tóm tắt)",
+   "tep": "tools/doi_chieu_nguon_g0.py",
+   "cu": "            if r.get(\"status\") != \"resolved\" or not co_noi_dung:",
+   "moi": "            if r.get(\"status\") != \"resolved\":",
+   "test": "tests/test_doi_chieu_nguon_g0_20261216.py::test_lay_tom_tat_nhan_bai_khong_tom_tat_nhung_tu_choi_ban_ghi_rong"
+  },
+  {
+   "ma": "DCN-TV-THU-TU-UPW",
+   "chot": "[nội dung G0 16/12] bản đọc ngoại tuyến đảo thứ tự ưu tiên Unpaywall ⇒ lệch quy ước kho của kiem_tong_quan_g0_api",
+   "tep": "tools/doi_chieu_nguon_g0.py",
+   "cu": "            ung += [out_dir / thu_muc / f\"{goc}_UPW.pdf\", out_dir / thu_muc / f\"{goc}.pdf\"]",
+   "moi": "            ung += [out_dir / thu_muc / f\"{goc}.pdf\", out_dir / thu_muc / f\"{goc}_UPW.pdf\"]",
+   "test": "tests/test_doi_chieu_nguon_g0_20261216.py"
+  },
+  {
+   "ma": "DCN-TV-TIEN-TO-DOI",
+   "chot": "[nội dung G0 16/12] nới mẫu tiền tố DOI (3 chữ số) ⇒ nhận nhầm tạp chí trong nước, lệch kiem_trich_dan_toan_van",
+   "tep": "tools/doi_chieu_nguon_g0.py",
+   "cu": "    m = re.match(r\"(10\\.\\d{4,9})[/_]\", str(doi or \"\").strip().lower())",
+   "moi": "    m = re.match(r\"(10\\.\\d{3,9})[/_]\", str(doi or \"\").strip().lower())",
+   "test": "tests/test_doi_chieu_nguon_g0_20261216.py"
+  },
+  {
+   "ma": "DCN-TV-XML-TRUNG",
+   "chot": "[nội dung G0 16/12] bỏ khử đoạn trùng khi đọc PMC XML ⇒ chữ toàn văn lệch bộ đọc của mô-đun API",
+   "tep": "tools/doi_chieu_nguon_g0.py",
+   "cu": "            if s and (not dong or dong[-1] != s):\n                dong.append(s)\n    return \"\\n\".join(dong)",
+   "moi": "            if s:\n                dong.append(s)\n    return \"\\n\".join(dong)",
+   "test": "tests/test_doi_chieu_nguon_g0_20261216.py"
+  },
+  {
+   "ma": "G0T-DOI-NGUON-BO-SUNG",
+   "chot": "[G0-AUTO-09 DOI 16/12] bỏ thu DOI của nguồn bổ sung trực tiếp ⇒ BTM dẫn đúng doi:10.34071/jmp.2026.5.914 vẫn bị chặn",
+   "tep": "tools/g0_tong_hop.py",
+   "cu": "        if bai.get(\"lien_quan\") == \"truc_tiep\" and _DOI.match(doi):",
+   "moi": "        if False:",
+   "test": "tests/test_g0_tong_hop_doi_truc_tiep_20261216.py"
+  },
+  {
+   "ma": "G0T-DOI-SANG-LOC",
+   "chot": "[G0-AUTO-09 DOI 16/12] bỏ thu DOI của bài sàng lọc trực tiếp",
+   "tep": "tools/g0_tong_hop.py",
+   "cu": "if isinstance(b, dict) and b.get(\"lien_quan\") == \"truc_tiep\" and _DOI.match(_chuoi(b.get(\"doi\")))}",
+   "moi": "if False}",
+   "test": "tests/test_g0_tong_hop_doi_truc_tiep_20261216.py"
+  },
+  {
+   "ma": "G0T-DOI-CHI-TRUC-TIEP",
+   "chot": "[G0-AUTO-09 DOI 16/12] nhận MỌI DOI trong tóm lược ⇒ dẫn bài gián tiếp cũng qua",
+   "tep": "tools/g0_tong_hop.py",
+   "cu": "              or {_chuan_doi(x) for x in _DOI_TRONG_VAN.findall(tong)} & truc_tiep_doi):",
+   "moi": "              or _DOI_TRONG_VAN.findall(tong)):",
+   "test": "tests/test_g0_tong_hop_doi_truc_tiep_20261216.py"
+  },
+  {
+   "ma": "G0T-DOI-TIEN-TO",
+   "chot": "[G0-AUTO-09 DOI 16/12] bỏ đòi tiền tố «doi:» ⇒ chuỗi 10.x trần trong số liệu bị tính là trích dẫn",
+   "tep": "tools/g0_tong_hop.py",
+   "cu": "_DOI_TRONG_VAN = re.compile(r\"(?:\\bdoi[:\\s]\\s*|doi\\.org/)(10\\.\\d{4,9}/[^\\s;,)\\]»]+)\", re.I)",
+   "moi": "_DOI_TRONG_VAN = re.compile(r\"(?:)(10\\.\\d{4,9}/[^\\s;,)\\]»]+)\", re.I)",
+   "test": "tests/test_g0_tong_hop_doi_truc_tiep_20261216.py"
+  },
+  {
+   "ma": "G1-TACH-DOI-HAI-CHAM",
+   "chot": "[nguồn BTM 16/12] bỏ cắt «:» cuối DOI ⇒ sổ A2b sinh dòng «DOI:…):» thừa",
+   "tep": "tools/g1_quality_gate.py",
+   "cu": "            add_unique(dois, value.rstrip(\".,;:)\"))",
+   "moi": "            add_unique(dois, value.rstrip(\".,;)\"))",
+   "test": "tests/test_tach_doi_bien_nhan_20261216.py"
+  },
+  {
+   "ma": "DCN-BIEN-NHAN-PMID-DOI",
+   "chot": "[nguồn BTM 16/12] bỏ nối PMID ↔ tệp DOI qua biên nhận chép ⇒ toàn văn ADA mục 9 trong kho bị coi là vắng",
+   "tep": "tools/doi_chieu_nguon_g0.py",
+   "cu": "        ung += _tep_theo_bien_nhan(out_dir, pmid)",
+   "moi": "        pass",
+   "test": "tests/test_tach_doi_bien_nhan_20261216.py"
+  },
+  {
+   "ma": "DCN-BIEN-NHAN-BAM",
+   "chot": "[nguồn BTM 16/12] bỏ so băm biên nhận ⇒ tệp bị thay sau khi chép vẫn được tính là toàn văn của bài",
+   "tep": "tools/doi_chieu_nguon_g0.py",
+   "cu": "        if bam == r.get(\"sha256\"):",
+   "moi": "        if True:",
+   "test": "tests/test_tach_doi_bien_nhan_20261216.py"
+  }
+ ]
+}
