@@ -34,6 +34,16 @@
     {"study": "btm-dtd2-ngoai-tru-BVQY175", "capa": "CAPA-20261216-01", "ket_qua": "mở G0 v5 + G1 v5 (v4/v4 giữ trong bản lưu); 2 nhãn sửa theo phân xử; còn 2 nguồn chưa đo (PMID 41358900, doi:10.59354/ydth175.2023.227) — chưa khoá lại"}
    ],
    "ghi_chu": "Gốc: 15/25 lần mở cổng là lỗi nội dung G0 lọt khoá (CAPA-20261214-01/-02). Phép đo đọc bản lưu bất biến của phiên bản G0 hiện hành; bản ghi nguồn nằm ngoài nội dung khoá G0 nên lập/sửa bản ghi không phá khoá."
+  },
+  {
+   "ma": "DC-20261216-G0-DOI-TRUC-TIEP",
+   "ten": "G0-AUTO-09 — «tong_hop» được dẫn nguồn liên quan TRỰC TIẾP bằng DOI (bài trực tiếp chỉ có DOI, vd tạp chí trong nước), không chỉ PMID",
+   "cong": ["G0"],
+   "hieu_luc": "2026-12-16",
+   "trang_thai": "hieu_luc",
+   "duyet": "bác sĩ duyệt nguyên văn «Duyệt cả hai» (2026-12-16) cho câu hỏi: duyệt (1) sửa luật G0-AUTO-09 để tính cả nguồn trực tiếp có DOI, và (2) cho phép lưu PDF bài doi:10.59354/ydth175.2023.227 để neo nguồn; kích hoạt = gộp PR drluanbv175/medical-ebm-automation#677 + gốc #794",
+   "phep_do": {"mo_dun": "g0_tong_hop", "ham": "do_tac_dong_doi_truc_tiep"},
+   "ghi_chu": "Luật NỚI (nhận thêm DOI của bài trực tiếp; PMID vẫn nhận như cũ) ⇒ khoá đạt luật cũ thì đạt luật mới; phép đo vẫn chấm lại bản lưu thật. Đo thật: BTM sau CAPA-20261216-01 có hai nguồn trực tiếp chỉ-DOI (doi:10.34071/jmp.2026.5.914, doi:10.32895/hcjm.m.2025.11.21)."
   }
  ]
 }

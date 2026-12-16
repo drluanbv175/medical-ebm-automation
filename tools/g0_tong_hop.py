@@ -154,6 +154,11 @@ TIEN_TO_PI = "CẦN PI QUYẾT"
 _PMID = re.compile(r"^\d{6,9}$")
 _DOI = re.compile(r"^10\.\d{4,9}/\S+$")
 _PMID_TRONG_VAN = re.compile(r"PMID[:\s]*(\d{6,9})", re.I)
+#: 16/12/2026 (bác sĩ duyệt «Duyệt cả hai», đợt DC-20261216-G0-DOI-TRUC-TIEP): «tong_hop» được dẫn nguồn trực
+#: tiếp bằng DOI — bài tạp chí trong nước thường KHÔNG có PMID; trước đây luật chỉ đếm PMID nên đề tài có nguồn
+#: trực tiếp chỉ-DOI bị chặn dù tóm lược đã dẫn đúng. Chỉ nhận DOI có tiền tố «doi:»/«DOI» hoặc URL doi.org (không
+#: bắt chuỗi 10.x trần trong số liệu); so sánh không phân biệt hoa thường, bỏ dấu câu cuối.
+_DOI_TRONG_VAN = re.compile(r"(?:\bdoi[:\s]\s*|doi\.org/)(10\.\d{4,9}/[^\s;,)\]»]+)", re.I)
 # Khẳng định tuyệt đối mà không chiến lược tìm nào chứng minh được (đề cương C1a §3.5 tự hạ mức đúng vì lý do này).
 # Đúng mẫu «hình dạng ngày» của guardrail R2 trong run_g0_auto (nghi ngày sinh ⇒ A1 bị CHẶN): tệp agent viết ngày ISO.
 _NGAY_DD_MM = re.compile(r"\b\d{2}[/-]\d{2}[/-](19|20)\d{2}\b")
@@ -321,6 +326,28 @@ def _kiem_khong_loc(du_lieu: Dict[str, Any], khong_loc: Dict[str, Any], da_doc: 
                            f"{', '.join(thieu_vt[:5])})")
 
 
+def do_tac_dong_doi_truc_tiep(study: str, gate: str, out_dir: Path, ban_luu: str) -> Dict[str, Any]:
+    """Phép đo của đợt chuẩn DC-20261216-G0-DOI-TRUC-TIEP cho `dot_chuan.py tac-dong`: đọc tệp T3 của bản lưu bất
+    biến `qms/luu_tru/G0/<ban_luu>/` rồi chấm RIÊNG luật «tong_hop dẫn ≥ 1 nguồn trực tiếp» theo luật mới (PMID hoặc
+    DOI). Trả {ket: DAT · KHONG_DAT · CHUA_DO, chi_tiet}. Chỉ đọc; tệp vắng/hỏng ⇒ CHUA_DO, không đoán."""
+    if gate != "G0":
+        return {"ket": "CHUA_DO", "chi_tiet": [f"đợt DOI trực tiếp G0 không có phép đo cho {gate}"]}
+    tep = Path(out_dir) / "qms" / "luu_tru" / "G0" / ban_luu / TEP_TONG_HOP.format(study=study)
+    try:
+        du_lieu = json.loads(tep.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        return {"ket": "CHUA_DO", "chi_tiet": [f"không đọc được T3 của bản lưu {ban_luu}: {type(exc).__name__}"]}
+    loi = [x for x in kiem_tong_hop(du_lieu, []) if "«tong_hop»" in x]
+    if loi:
+        return {"ket": "KHONG_DAT", "chi_tiet": loi}
+    return {"ket": "DAT", "chi_tiet": [f"bản lưu {ban_luu}: «tong_hop» dẫn ≥ 1 nguồn trực tiếp (PMID hoặc DOI)"]}
+
+
+def _chuan_doi(doi: Any) -> str:
+    """DOI để so khớp: bỏ khoảng trắng và dấu câu cuối, chữ thường (DOI không phân biệt hoa thường)."""
+    return _chuoi(doi).rstrip(".:»\"'").lower()
+
+
 def muc_sau_sang_loc(du_lieu: Any) -> str:
     """Câu mức bằng chứng SAU sàng lọc do agent G0-T3 viết (rỗng nếu chưa có)."""
     return _chuoi((du_lieu or {}).get("muc_bang_chung_sau_sang_loc")) if isinstance(du_lieu, dict) else ""
@@ -370,6 +397,8 @@ def kiem_tong_hop(du_lieu: Any, all_pmids: Iterable[Any], khong_loc: Optional[Di
         loi.append(f"{nhan}: chưa sàng lọc {len(thieu)}/{len(nen)} PMID của nền G0 (vd {', '.join(thieu[:5])}) — "
                    "phải đọc ĐỦ, không chỉ bài đứng đầu")
     truc_tiep = {p for p, lq in da_loc.items() if lq == "truc_tiep"}
+    truc_tiep_doi = {_chuan_doi(b.get("doi")) for b in sang_loc
+                     if isinstance(b, dict) and b.get("lien_quan") == "truc_tiep" and _DOI.match(_chuoi(b.get("doi")))}
     bo_sung = du_lieu.get("nguon_bo_sung", [])
     if not isinstance(bo_sung, list):
         loi.append(f"{nhan}: «nguon_bo_sung» phải là danh sách (rỗng được)")
@@ -396,6 +425,8 @@ def kiem_tong_hop(du_lieu: Any, all_pmids: Iterable[Any], khong_loc: Optional[Di
                 loi.append(loi_noi_chon)
         if bai.get("lien_quan") == "truc_tiep" and _PMID.match(pmid):
             truc_tiep.add(pmid)
+        if bai.get("lien_quan") == "truc_tiep" and _DOI.match(doi):
+            truc_tiep_doi.add(_chuan_doi(doi))
     if isinstance(khong_loc, dict) and khong_loc:
         da_doc = set(da_loc) | {_chuoi(str(b.get("pmid") or "")) for b in bo_sung if isinstance(b, dict)}
         _kiem_khong_loc(du_lieu, khong_loc, da_doc, nhan, loi)
@@ -407,8 +438,10 @@ def kiem_tong_hop(du_lieu: Any, all_pmids: Iterable[Any], khong_loc: Optional[Di
     tong = _chuoi(du_lieu.get("tong_hop"))
     if not tong:
         loi.append(f"{nhan}: thiếu «tong_hop» (đoạn tóm lược bằng chứng)")
-    elif not set(_PMID_TRONG_VAN.findall(tong)) & truc_tiep:
-        loi.append(f"{nhan}: «tong_hop» phải dẫn ≥ 1 PMID của bài liên quan TRỰC TIẾP")
+    elif not (set(_PMID_TRONG_VAN.findall(tong)) & truc_tiep
+              or {_chuan_doi(x) for x in _DOI_TRONG_VAN.findall(tong)} & truc_tiep_doi):
+        loi.append(f"{nhan}: «tong_hop» phải dẫn ≥ 1 nguồn liên quan TRỰC TIẾP — PMID, hoặc «doi:10.…» với bài trực "
+                   "tiếp chỉ có DOI")
     rb = du_lieu.get("rut_bai")
     if not isinstance(rb, dict) or not _ngay_hop_le(rb.get("ngay")) or not _chuoi(rb.get("cong_cu")) \
             or not _chuoi(rb.get("ket_qua")):

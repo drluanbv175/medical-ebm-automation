@@ -288,6 +288,38 @@
    "cu": "            if s and (not dong or dong[-1] != s):\n                dong.append(s)\n    return \"\\n\".join(dong)",
    "moi": "            if s:\n                dong.append(s)\n    return \"\\n\".join(dong)",
    "test": "tests/test_doi_chieu_nguon_g0_20261216.py"
+  },
+  {
+   "ma": "G0T-DOI-NGUON-BO-SUNG",
+   "chot": "[G0-AUTO-09 DOI 16/12] bỏ thu DOI của nguồn bổ sung trực tiếp ⇒ BTM dẫn đúng doi:10.34071/jmp.2026.5.914 vẫn bị chặn",
+   "tep": "tools/g0_tong_hop.py",
+   "cu": "        if bai.get(\"lien_quan\") == \"truc_tiep\" and _DOI.match(doi):",
+   "moi": "        if False:",
+   "test": "tests/test_g0_tong_hop_doi_truc_tiep_20261216.py"
+  },
+  {
+   "ma": "G0T-DOI-SANG-LOC",
+   "chot": "[G0-AUTO-09 DOI 16/12] bỏ thu DOI của bài sàng lọc trực tiếp",
+   "tep": "tools/g0_tong_hop.py",
+   "cu": "if isinstance(b, dict) and b.get(\"lien_quan\") == \"truc_tiep\" and _DOI.match(_chuoi(b.get(\"doi\")))}",
+   "moi": "if False}",
+   "test": "tests/test_g0_tong_hop_doi_truc_tiep_20261216.py"
+  },
+  {
+   "ma": "G0T-DOI-CHI-TRUC-TIEP",
+   "chot": "[G0-AUTO-09 DOI 16/12] nhận MỌI DOI trong tóm lược ⇒ dẫn bài gián tiếp cũng qua",
+   "tep": "tools/g0_tong_hop.py",
+   "cu": "              or {_chuan_doi(x) for x in _DOI_TRONG_VAN.findall(tong)} & truc_tiep_doi):",
+   "moi": "              or _DOI_TRONG_VAN.findall(tong)):",
+   "test": "tests/test_g0_tong_hop_doi_truc_tiep_20261216.py"
+  },
+  {
+   "ma": "G0T-DOI-TIEN-TO",
+   "chot": "[G0-AUTO-09 DOI 16/12] bỏ đòi tiền tố «doi:» ⇒ chuỗi 10.x trần trong số liệu bị tính là trích dẫn",
+   "tep": "tools/g0_tong_hop.py",
+   "cu": "_DOI_TRONG_VAN = re.compile(r\"(?:\\bdoi[:\\s]\\s*|doi\\.org/)(10\\.\\d{4,9}/[^\\s;,)\\]»]+)\", re.I)",
+   "moi": "_DOI_TRONG_VAN = re.compile(r\"(?:)(10\\.\\d{4,9}/[^\\s;,)\\]»]+)\", re.I)",
+   "test": "tests/test_g0_tong_hop_doi_truc_tiep_20261216.py"
   }
  ]
 }
