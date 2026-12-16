@@ -283,6 +283,7 @@
   "tests/test_nhat_quan_ton_trong_khau_mo_20261205.py": 1.7,
   "tests/test_nhi_thuc_am_g6_20261206.py": 2.6,
   "tests/test_offline_ci_workflow_20261002.py": 1.3,
+  "tests/test_phan_bien_de_cuong_api_20261216.py": 1.1,
   "tests/test_phan_cong_cong_cu_20261122.py": 19.9,
   "tests/test_phan_tich_tac_dong_20261201.py": 1.2,
   "tests/test_phieu_trich_pha_cong_cu_20261208.py": 1.4,
