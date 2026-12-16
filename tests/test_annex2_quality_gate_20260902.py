@@ -30,6 +30,9 @@ def _complete(methods=("decentralised", "pragmatic", "rwd")):
         "training_and_record_sharing": "Đủ",
         "access_and_permissions": "Đủ",
         "data_governance": "Đủ",
+        # 15/12/2026: yếu tố pragmatic tại G1 đòi bảng PRECIS-2 chín miền (Loudon 2015, PMID 25956159) — fixture
+        # «đủ» phải mang bảng này, nếu không chính nó không còn đủ theo chuẩn.
+        "precis2": {k: {"diem": 4, "ly_do": "Đủ"} for k in A2X.PRECIS2_MIEN},
     }}}}
 
 

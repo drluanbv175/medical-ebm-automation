@@ -77,6 +77,9 @@ def _confirmed_meta():
                     "measure": "Thang điểm Y đã thẩm định, điểm số 0-100",
                     "timepoint": "12 tuần",
                     "type": "liên tục",
+                    # 15/12/2026 (CONSORT-Outcomes 2022): thử nghiệm chốt chỉ số phân tích + cách tổng hợp
+                    "analysis_metric": "thay đổi so với ban đầu tại tuần 12",
+                    "aggregation": "trung bình (độ lệch chuẩn) theo nhóm",
                 },
                 "population": "Người trưởng thành đủ tiêu chuẩn chọn mẫu",
                 "inclusion_criteria": ["Tuổi từ 18 trở lên", "Có bệnh Z"],

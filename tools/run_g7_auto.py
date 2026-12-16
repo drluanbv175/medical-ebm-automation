@@ -67,7 +67,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import g7_quality_gate as G7Q  # noqa: E402  (hợp đồng CHẤT LƯỢNG riêng G7)
 import gate_contract as GC  # noqa: E402  (hợp đồng DỪNG dùng chung)
 import hon_hop as HH  # noqa: E402  (thiết kế hỗn hợp, 17/11/2026)
+import ket_cuc_consort as KCC  # noqa: E402  (CONSORT-Outcomes 2022 — chỉ số phân tích/cách tổng hợp, 15/12/2026)
 import quet_dien_sai_kieu as QDSK  # noqa: E402  (quy ước số tiếng Việt — chốt «điền sai kiểu», 23/11/2026)
+import rob_me as ROBME  # noqa: E402  (ROB-ME 2023 — PRISMA 2020 mục 21, 15/12/2026)
 import skill_standards as S  # noqa: E402  (hằng chuẩn dùng chung — Helsinki, 04/10/2026)
 import tieu_chi_ban_thao as TB  # noqa: E402  (K18 — thuật ngữ tác hại CONSORT 2025 mục 27, 05/12/2026)
 
@@ -4273,6 +4275,20 @@ def _du_kien_tong_quan_g7(out_dir: Path, study: str) -> dict:
     }
 
 
+def _khoi_rob_me_g7(out_dir: Path) -> list[str]:
+    """PRISMA 2020 mục 21 (15/12/2026): nguy cơ sai lệch do thiếu bằng chứng cho TỪNG phép gộp — chép đúng phán xét
+    nhóm tổng quan đã khai ở `gate_params.G6.rob_me` (ROB-ME, cổng G6-AUTO-18), không thêm lời. Không áp dụng (tổng
+    quan phạm vi/ô/gộp mạng lưới, không gộp định lượng) ⇒ []. Áp dụng mà chưa khai đủ ⇒ một ô [CẦN…] (G6 đã chặn)."""
+    meta = _doc_meta_g7(Path(out_dir))
+    if not ROBME.ap_dung(meta, "sr_ma"):
+        return []
+    dong = ROBME.dong_ban_thao(meta)
+    if not dong:
+        return ["[CẦN NHÓM TỔNG QUAN — phán xét nguy cơ sai lệch do thiếu bằng chứng cho từng phép gộp "
+                "(gate_params.G6.rob_me, G6-AUTO-18)]  ", ""]
+    return ["**Nguy cơ sai lệch do thiếu bằng chứng (PRISMA 2020 mục 21):**  ", *[f"{d}  " for d in dong], ""]
+
+
 def _khoi_tong_quan_g7(out_dir: Path, study: str, redcap_vars: Optional[list]) -> list[str]:
     """Khối phương pháp riêng của tổng quan hệ thống/phân tích gộp (22/11/2026, K18 — PRISMA 2020 mục 5–15).
 
@@ -6707,6 +6723,8 @@ def generate_manuscript(
     khoi_rct: Optional[list] = None,  # 22/11/2026: khối CONSORT phương pháp (`_khoi_rct_g7`)
     khoi_doi_tuong: Optional[list] = None,  # 22/11/2026: dòng §2 từ G1/G2 (`_khoi_doi_tuong_g7`)
     khoi_chan_doan_du_bao: Optional[list] = None,  # 22/11/2026: STARD/TRIPOD (`_khoi_chan_doan_du_bao_g7`)
+    khoi_rob_me: Optional[list] = None,  # 15/12/2026: PRISMA 2020 mục 21 — ROB-ME (`_khoi_rob_me_g7`)
+    ket_cuc_consort: str = "",  # 15/12/2026: CONSORT 2025 mục 14 — `ket_cuc_consort.dong_ban_thao`
     khoi_tong_quan: Optional[list] = None,  # 22/11/2026: PRISMA 2020 mục 5–15 (`_khoi_tong_quan_g7`)
     tom_tat_tong_quan: Optional[list] = None,  # 22/11/2026: PRISMA 2020 for Abstracts A4/A6/A11 (`_tom_tat_tong_quan_g7`)
     khoi_tuyen_chon: Optional[list] = None,  # 22/11/2026: §1 Tuyển chọn từ sổ sàng lọc đã kiểm (`khoi_tuyen_chon_g7`)
@@ -7016,6 +7034,7 @@ def generate_manuscript(
             "",
             *([*kq6["phan_nhom"], ""] if kq6.get("phan_nhom") else []),
             *(kq6.get("tom_tat_phat_hien") or []),
+            *(khoi_rob_me or []),
             *(["**§4 Kết cục phụ — Bảng 3:**  ",
                *(kq6.get("s4") or ["[CẦN KẾT QUẢ THẬT — tóm tắt G6 không chứa kết cục phụ; phân tích theo SAP "
                                    "§2/§8]  "]),
@@ -7221,7 +7240,10 @@ def generate_manuscript(
         *(khoi_chan_doan_du_bao or []),
         *(khoi_tong_quan or []),
         *(_kt.get("phuong_phap_3") or []),
-        *khung_dt["muc_ket_cuc"](outcome_label, outcome_primary_block, outcome_secondary_block),
+        # 15/12/2026 (CONSORT-Outcomes 2022 ⇒ CONSORT 2025 mục 14): thử nghiệm nêu chỉ số phân tích + cách tổng hợp
+        # của kết cục chính đã chốt ở G1 (`ket_cuc_consort`), ngay dưới dòng biến kết cục chính
+        *khung_dt["muc_ket_cuc"](outcome_label, outcome_primary_block + (
+            f"\n*Kết cục chính định trước — {ket_cuc_consort}.*" if ket_cuc_consort else ""), outcome_secondary_block),
         "",
         "**§5 Cỡ mẫu:**  ",
         # ★ VÁ 2026-07-28 — KHẲNG ĐỊNH TRẦN VỀ VIỆC CHƯA LÀM.
@@ -8395,6 +8417,7 @@ def main() -> None:
         khoi_rct=(_khoi_rct_g7(out_dir, _sap_tom_tat(out_dir, study), hypothesis_type) if design_code == "rct" else None),
         khoi_doi_tuong=_khoi_doi_tuong_g7(out_dir),
         khoi_chan_doan_du_bao=_khoi_chan_doan_du_bao_g7(out_dir, design_code),
+        khoi_rob_me=(_khoi_rob_me_g7(out_dir) if design_code == "sr_ma" else None),
         khoi_tong_quan=(_khoi_tong_quan_g7(out_dir, study, redcap_vars) if design_code == "sr_ma" else None),
         tom_tat_tong_quan=(_tom_tat_tong_quan_g7(out_dir, study) if design_code == "sr_ma" else None),
         # 06/12/2026 (gộp #531 + K18 biến thể): đơn vị đếm và nhãn mặc định theo ITS (`don_vi_tuyen_chon_g7`); nhãn
@@ -8416,6 +8439,7 @@ def main() -> None:
         table1_shell=table1_shell,
         crf_blocks=crf_blocks,
         bias_controls=bias_controls,
+        ket_cuc_consort=KCC.dong_ban_thao(_doc_meta_g7(out_dir), design_code),
         # THÊM 2026-09-01: cùng thẩm quyền SAP với nhánh proportional odds
         # của G6 — hai cổng phải kể MỘT chuyện về mô hình phân tích chính.
         outcome_ordinal=(design_code == "cross_sectional"

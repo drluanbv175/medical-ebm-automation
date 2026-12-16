@@ -46,6 +46,7 @@ import can_cu_dao_duc as CCDD  # noqa: E402  (căn cứ miễn đồng thuận �
 import dau_may_sinh as DMS  # noqa: E402  (dấu SHA-256 bản máy sinh — K6, 14/11/2026)
 import g2_quality_gate as G2Q  # noqa: E402  (hợp đồng chất lượng riêng G2)
 import gate_contract as GC  # noqa: E402  (hợp đồng DỪNG dùng chung)
+import hien_chuong_dmc as DMC  # noqa: E402  (DAMOCLES 2005 — hiến chương DSMB/DMC)
 import ho_so_g2_da_soan as HSG  # noqa: E402  (văn bản G2 đã soạn — tái lập khi sinh lại, 22/11/2026)
 import hon_hop as HH  # noqa: E402  (thiết kế hỗn hợp — cấu phần định tính, 17/11/2026)
 import pii_van_ban as PII  # noqa: E402  (bộ dò PII dùng chung — CHUNG-G)
@@ -3046,6 +3047,13 @@ def main():
             print(f"  → Dựng khung kế hoạch an toàn (chủ nhiệm điền): {ke_hoach}")
         else:
             print(f"  → Giữ nguyên kế hoạch an toàn đã có: {ke_hoach.name}")
+        # 15/12/2026 — DAMOCLES 2005: mục 4 khai CÓ lập hội đồng giám sát dữ liệu ⇒ dựng khung hiến chương (chỉ khi
+        # chưa có tệp; không bao giờ ghi đè bản đã điền).
+        if DMC.lap_dmc_theo_ke_hoach(out_dir, study) is True:
+            hien_chuong = out_dir / DMC.ten_hien_chuong(study)
+            if not hien_chuong.exists():
+                hien_chuong.write_text(DMC.khung_hien_chuong(study), encoding="utf-8", newline="\n")
+                print(f"  → Dựng khung hiến chương hội đồng giám sát dữ liệu (chủ nhiệm điền): {hien_chuong}")
 
     # ── Bước 5: Guardrail ──
     print("\n🛡️  Bước 5/7: Kiểm guardrail R1-R7...")

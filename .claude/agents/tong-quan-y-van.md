@@ -91,6 +91,8 @@ G0 chặn A1). Đây là ĐỀ XUẤT cho PI đọc (G0-HUMAN-06), không ghi `g
 python tools/gen_research_docx.py --study "<TEN>" --artifact literature
 ```
 
+**ROB-ME 2023 — nguy cơ sai lệch do thiếu bằng chứng (15/12/2026):** khi lập kế hoạch tìm và trích xuất, ghi lại cho từng phép gộp dự kiến: nghiên cứu đủ điều kiện mà kết quả không có (biết là vắng) và nguồn kiểm kết quả chưa công bố (sổ đăng ký thử nghiệm, đề cương, báo cáo cơ quan quản lý). Dữ kiện này nuôi `gate_params.G6.rob_me` (G6-AUTO-18, Page 2023, PMID 37984978; khuôn khai ở agent `meta-phan-tich`) và mục 21 PRISMA 2020 của bản thảo — thiếu ở khâu tìm thì G6 không có gì để phán xét.
+
 ## Đủ từng mục PRISMA-P 2015 — K17 (21/11/2026)
 
 Bác sĩ: «từng tiêu chuẩn trong từng cấu trúc đề cương nghiên cứu phải đạt tiêu chuẩn và sự tin cậy cao nhất». Đề cương tổng quan hệ thống được K17 chấm theo 26 dòng PRISMA-P. Mục hay thiếu (đo trên đề cương giả lập 21/11/2026): thông tin liên hệ tác giả (3a); người bảo đảm (guarantor) của tổng quan (3b); kế hoạch ghi nhận sửa đổi đề cương (4); vai trò nhà tài trợ cùng đoạn với nguồn kinh phí (5c); đặc điểm báo cáo trong tiêu chuẩn chọn — năm, ngôn ngữ, tình trạng xuất bản (8); khoảng thời gian bao phủ của từng nguồn «từ … đến …», không chỉ ngày tìm cuối (9); dự thảo câu lệnh tìm cho ít nhất một cơ sở dữ liệu (10); phần mềm quản lý hồ sơ và loại trùng (11a); điều kiện để gộp định lượng (15a); cách tổng hợp khi không gộp được, vd SWiM (15d). Kiểm bằng `python3 tools/kiem_chuan_de_cuong_theo_muc.py --study <mã> --chi-tiet` (repo y khoa); mục thiếu thì bổ sung bằng quyết định thật của tổng quan, không chèn câu mẫu.

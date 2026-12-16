@@ -1341,9 +1341,17 @@ _CONSORT: Dict[str, tuple] = {
             _y("nhóm chứng", r"nhóm (đối )?chứng|nhánh chứng|control (group|arm)|comparator"),
             _y("liều/tần suất/thời gian", r"mỗi (ngày|tuần|tháng)|\d+\s*(lần|tin nhắn|buổi)\s*/|trong \d+ (ngày|tuần|"
                                           r"tháng)|hằng (ngày|tuần)|liều"))),
-    "14": (("phuong_phap",), "Nêu kết cục chính và phụ định trước: biến đo, thước đo, cách tổng hợp, thời điểm.",
+    # 15/12/2026 (CONSORT-Outcomes 2022, PMID 36511921 — đã gộp vào mục 14 CONSORT 2025): thêm chỉ số phân tích và
+    # cách tổng hợp; trước đây tiêu chí ghi «cách tổng hợp» mà yếu tố chỉ đo kết cục chính/phụ và thời điểm
+    "14": (("phuong_phap",), "Nêu kết cục chính và phụ định trước: biến đo, chỉ số phân tích, cách tổng hợp, "
+                             "thời điểm.",
            (_y("kết cục chính", r"kết cục chính|primary outcome"), _y("kết cục phụ", r"kết cục phụ|secondary outcome"),
-            _y("thời điểm đánh giá", r"(tại|sau|ở) (tháng|tuần|ngày|thời điểm)|tháng thứ \d+|at \d+ (weeks|months)"))),
+            _y("thời điểm đánh giá", r"(tại|sau|ở) (tháng|tuần|ngày|thời điểm)|tháng thứ \d+|at \d+ (weeks|months)"),
+            _y("chỉ số phân tích", r"chỉ số phân tích|analysis metric|giá trị cuối|final value|"
+                                   r"thay đổi so với (giá trị )?ban đầu|change from baseline|"
+                                   r"thời gian (đến|tới) (biến cố|sự kiện)|time[- ]to[- ](event|first)"),
+            _y("cách tổng hợp", r"cách tổng hợp|method of aggregation|aggregated? (as|by)|"
+                                r"tổng hợp (bằng|theo|dưới dạng)"))),
     "15": (("phuong_phap",), "Nêu cách định nghĩa và đánh giá tác hại.",
            (_y("tác hại/biến cố bất lợi", r"biến cố (bất lợi|không mong muốn)|tác dụng (phụ|không mong muốn)|tác hại|"
                                           r"adverse events?|harms?"),
