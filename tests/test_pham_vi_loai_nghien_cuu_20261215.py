@@ -47,10 +47,18 @@ def test_loai_da_co_duong_va_kich_ban_do_ra_tron_vong():
 
 
 def test_loai_chua_co_duong_luon_chua_phu():
-    kq = P.do(ROOT)
-    x = {x["ma"]: x for x in kq["loai"]}["case_report"]
+    """Mục khai `duong.loai = chua_co` luôn CHUA_PHU — kể cả khi kịch bản khai kèm đạt trọn vòng. 16/12/2026: dùng mục
+    giả thay một loại thật (trước là case_report), vì từng loại thật lần lượt được nối đường tới 55/55 — case_report
+    nối ở loại 3/23 làm test gắn tên loại thật đỏ dù hành vi đo không đổi."""
+    muc = {"ma": "gia", "ten": "giả", "duong": {"loai": "chua_co", "ma_chuoi_du_kien": "rct"}, "kich_ban": ["rct"]}
+    x = P.do_loai(muc, _n())
     assert x["trang_thai"] == P.CHUA_PHU
     assert any("chưa có đường" in dl for dl in x["ly_do"])
+    # sổ thật: mọi mục còn «chua_co» đều đo ra CHUA_PHU (không loại nào lọt xanh khi chưa có đường)
+    so = P._doc_json(ROOT / "config" / "pham_vi_loai_nghien_cuu.json")
+    chua_co = {m["ma"] for m in so["loai"] if m["duong"]["loai"] == "chua_co"}
+    tt = {r["ma"]: r["trang_thai"] for r in P.do(ROOT)["loai"]}
+    assert all(tt[ma] == P.CHUA_PHU for ma in chua_co), {ma: tt[ma] for ma in chua_co}
 
 
 def test_bien_the_khong_ton_tai_thi_chua_phu():
