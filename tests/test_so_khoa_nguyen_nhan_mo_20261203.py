@@ -327,9 +327,13 @@ def test_cli_mo_bat_buoc_nguyen_nhan_va_co_che(goc, monkeypatch, capsys):
     ma = _capa(q, ST1)
     monkeypatch.setattr(Q, "thu_muc_de_tai", lambda study: goc / "exports" / study)
     monkeypatch.setattr(Q, "thu_muc_qms", lambda study, *a: goc / "exports" / study / Q.THU_MUC_QMS)
-    goc_lenh = ["mo", "--study", ST1, "--cong", "G0", "--capa", ma, "--ly-do", "sửa", "--vai", "agent", "--ma", "x"]
+    goc_lenh = ["mo", "--study", ST1, "--cong", "G0", "--capa", ma, "--ly-do", "sửa", "--vai", "agent", "--ma", "x",
+                "--nhom-mo", "loi_noi_dung"]
     with pytest.raises(SystemExit) as e:
         K.main(goc_lenh)  # thiếu --nguyen-nhan ⇒ argparse từ chối
+    assert e.value.code == 2
+    with pytest.raises(SystemExit) as e:  # 16/12/2026: thiếu --nhom-mo ⇒ argparse từ chối (chốt chuẩn đổi bị vòng qua)
+        K.main(goc_lenh[:-2] + ["--nguyen-nhan", "loi_he_thong", "--ma-loi", "LH-01", "--mo-ta-loi", "khoá sớm"])
     assert e.value.code == 2
     assert K.main(goc_lenh + ["--nguyen-nhan", "loi_he_thong", "--mo-ta-loi", "khoá sớm"]) == 2
     assert "CƠ CHẾ HỎNG" in capsys.readouterr().err

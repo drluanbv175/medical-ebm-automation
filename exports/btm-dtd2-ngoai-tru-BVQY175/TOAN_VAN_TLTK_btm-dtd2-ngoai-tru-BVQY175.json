@@ -1,7 +1,7 @@
 {
   "schema": "de_tai/toan_van_tltk/v1",
   "study": "btm-dtd2-ngoai-tru-BVQY175",
-  "luc": "2026-12-14T19:48:20",
+  "luc": "2026-12-16T17:15:23",
   "nguoi_do": "tools/nap_endnote_de_tai.py --ghi-bien-nhan-toan-van (đo trên thư viện EndNote thật)",
   "tai_lieu": [
     "DE_CUONG_NOP_HOI_DONG_btm-dtd2-ngoai-tru-BVQY175.md"
@@ -761,6 +761,28 @@
       "so": -1,
       "tai_lieu": "LUAN_CU_G0",
       "khoa": [
+        "doi:10.52389/ydls.v0i0.879"
+      ],
+      "toan_van": true,
+      "nguon": "endnote",
+      "tep": null,
+      "lan_da_thu": []
+    },
+    {
+      "so": -1,
+      "tai_lieu": "LUAN_CU_G0",
+      "khoa": [
+        "doi:10.59354/ydth175.2023.227"
+      ],
+      "toan_van": true,
+      "nguon": "toan_van_tltk",
+      "tep": "DOI-10.59354_ydth175.2023.227.pdf",
+      "lan_da_thu": []
+    },
+    {
+      "so": -1,
+      "tai_lieu": "LUAN_CU_G0",
+      "khoa": [
         "pmid:30579710"
       ],
       "toan_van": true,
@@ -777,17 +799,6 @@
       "toan_van": true,
       "nguon": "kho_toan_van",
       "tep": "PMID-31908789_BANIN.pdf",
-      "lan_da_thu": []
-    },
-    {
-      "so": -1,
-      "tai_lieu": "LUAN_CU_G0",
-      "khoa": [
-        "pmid:38958872"
-      ],
-      "toan_van": true,
-      "nguon": "kho_toan_van",
-      "tep": "PMID-38958872_BANIN.pdf",
       "lan_da_thu": []
     },
     {

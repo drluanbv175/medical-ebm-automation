@@ -189,6 +189,8 @@ def test_bao_cao_chay_lai_thi_phan_xu_cu_het_hieu_luc(goc, tmp_path):
     ([{"so": 9, "ket_luan": "may_dung", "hanh_dong": "da_sua", "ly_do": "x", "can_cu": "y"}], "agent", "không có"),
     ([{"so": 1, "ket_luan": "dung", "hanh_dong": "da_sua", "ly_do": "x", "can_cu": "y"}], "agent", "ket_luan"),
     (MUC_HOP_LE, "bác sĩ Luận", "vai bác sĩ"),
+    (MUC_HOP_LE, "PI Nguyễn", "vai bác sĩ"),
+    (MUC_HOP_LE, "chủ nhiệm (PI)", "vai bác sĩ"),
     (MUC_HOP_LE, "", "nguoi_phan_xu"),
 ])
 def test_phan_xu_sai_luat_bi_tu_choi(goc, tmp_path, muc, nguoi, thong_bao):
@@ -203,3 +205,14 @@ def test_phieu_noi_ro_bac_si_khong_phai_tra_loi(goc):
     md, _, n = DKM.dung_phieu("S1", goc)
     noi_dung = md.read_text(encoding="utf-8")
     assert n == 3 and "Bác sĩ KHÔNG phải" in noi_dung and "phan-xu" in noi_dung
+
+
+def test_ten_nguoi_phan_xu_co_chu_api_khong_bi_chan_nham(goc, tmp_path):
+    """16/12/2026: chốt cũ «PI\\b» khớp đuôi «API» ⇒ chặn nhầm «agent — lượt kiểm máy Claude API».
+
+    «PI» phải là một từ riêng."""
+    DKM.dung_phieu("S1", goc)
+    du_lieu = json.loads(_tep_phan_xu(tmp_path, MUC_HOP_LE, "agent — phân xử lượt kiểm máy Claude API").read_text(
+        encoding="utf-8"))
+    DKM.ghi_phan_xu("S1", du_lieu, ap_dung=True, goc=goc)
+    assert DKM.tep_phan_xu("S1", goc).exists()

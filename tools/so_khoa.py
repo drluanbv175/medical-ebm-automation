@@ -60,6 +60,9 @@ Lệnh:
   python3 tools/so_khoa.py mo   --study <mã> --cong G4 --capa CAPA-YYYYMMDD-NN --ly-do "…" --vai agent \
         --ma dieu-phoi-g4 --nguyen-nhan quyet_dinh_bac_si --loi-bac-si "<nguyên văn>"
         # hoặc --nguyen-nhan loi_he_thong --ma-loi LH-0x --mo-ta-loi "<hệ hỏng ở đâu>"
+        # + BẮT BUỘC --nhom-mo chuan_doi|loi_noi_dung|sua_sau_khoa|khac (16/12/2026); chuan_doi ⇒ thêm --dot DC-…:
+        #   chỉ mở khi phép đo của đợt trên bản lưu phiên bản đang khoá ra KHÔNG ĐẠT (khoá đạt chuẩn mới / chưa đo
+        #   được / khâu không thuộc đợt ⇒ GIỮ khoá — gốc: 6/29 lần mở «chuẩn đổi» không đo tác động, 4 lần mở thừa)
         # = mo-phien-ban: mở phiên bản mới v(N+1), vN giữ nguyên
   python3 tools/so_khoa.py hieu-luc [--study <mã>] [--json]   # hiệu lực biện pháp khoá: mã 1 khi 🔴, 2 khi ⚪
   python3 tools/so_khoa.py phan-loai-mo --study <mã> --stt N --nguyen-nhan … [--ghi]   # hồi cứu lần mở trước luật
@@ -633,7 +636,7 @@ def chan_ghi_cong_khoa(out_dir: Path, gate: str) -> Optional[str]:
     return (f"{gate} đang KHOÁ trong sổ khoá (phiên bản v{e.get('phien_ban_hien_hanh') or 1}, khoá lúc "
             f"{e.get('khoa_luc') or '?'}) — cổng đã khoá không bao giờ bị sửa trực tiếp; công cụ không ghi đè. Muốn "
             f"thay đổi: mở CAPA (`capa.py mo`), rồi mở PHIÊN BẢN MỚI `so_khoa.py mo --study <mã> --cong {gate} "
-            f"--capa <mã CAPA> --ly-do … --nguyen-nhan …`; sửa xong khoá phiên bản mới bằng "
+            f"--capa <mã CAPA> --ly-do … --nguyen-nhan … --nhom-mo …`; sửa xong khoá phiên bản mới bằng "
             "`so_khoa.py chup --study <mã> --ghi`.")
 
 
@@ -701,7 +704,8 @@ def du_bao(so: Any, out_dir: Path, cham: Set[str], meta: Optional[Dict[str, Any]
             do.append(f"{gate}: đang KHOÁ ở cây chính (phiên bản v{e.get('phien_ban_hien_hanh') or 1}, lúc "
                       f"{e.get('khoa_luc') or '?'}) — thay đổi này sẽ PHÁ KHOÁ (sửa trực tiếp cổng đã khoá) khi vào "
                       f"cây chính. Mở CAPA trên CÂY CHÍNH trước: `capa.py mo --study <mã> …` rồi mở phiên bản mới "
-                      f"`so_khoa.py mo --study <mã> --cong {gate} --capa <mã CAPA> --ly-do … --nguyen-nhan …`")
+                      f"`so_khoa.py mo --study <mã> --cong {gate} --capa <mã CAPA> --ly-do … --nguyen-nhan … "
+                      "--nhom-mo …`")
     return {"do": do, "vang": vang}
 
 
@@ -871,7 +875,8 @@ def du_bao_nguon_bo(so: Any, out_dir: Path, study: str, bo: Set[str],
         do.append(f"{gate}: đang KHOÁ ở cây chính và còn dẫn {ma} trong văn bản luận cứ — thay đổi này bỏ các nguồn "
                   f"đó khỏi TLTK đề cương nộp, để lại khâu nguồn với trích dẫn ngoài danh mục. Sửa tại NGUỒN {gate} "
                   "trước (NGUYÊN TẮC TỔNG): mở CAPA trên CÂY CHÍNH, `so_khoa.py mo --study <mã> --cong "
-                  f"{gate} --capa <mã CAPA> --ly-do … --nguyen-nhan …`, sửa và khoá lại, rồi mới đổi đề cương nộp")
+                  f"{gate} --capa <mã CAPA> --ly-do … --nguyen-nhan … --nhom-mo …`, sửa và khoá lại, rồi mới đổi "
+                  "đề cương nộp")
     return {"do": do, "vang": vang}
 
 
@@ -958,15 +963,45 @@ def du_bao_repo(repo: Path, so_voi: Optional[str] = None,
     return {"do": do, "vang": vang, "xam": xam, "ghi_chu": ghi_chu}
 
 
+def _kiem_mo_chuan_doi(so: Dict[str, Any], e: Dict[str, Any], gate: str, out_dir: Path, nhom_mo: Optional[str],
+                       dot: Optional[str], do_dot: Optional[Callable[..., Dict[str, Any]]]) -> Optional[Dict[str, Any]]:
+    """Chốt MỞ VÌ CHUẨN ĐỔI (16/12/2026 — gốc: 6/29 lần mở cổng nhóm «chuẩn đổi» không có bước đo tác động, 4 lần là
+    khâu hạ nguồn mở thừa). Không phải chuẩn đổi ⇒ None (không có `dot`). Chuẩn đổi ⇒ phải nêu đợt và phép đo của đợt
+    trên bản lưu phiên bản ĐANG KHOÁ phải ra KHONG_DAT; còn lại ⇒ ValueError (giữ khoá). Trả bản ghi đo để ghi vào
+    vết."""
+    if nhom_mo != "chuan_doi":
+        if dot:
+            raise ValueError("--dot chỉ dùng với --nhom-mo chuan_doi (đợt chuẩn là căn cứ của lần mở vì chuẩn đổi)")
+        return None
+    if not dot:
+        raise ValueError(f"không mở khoá {gate}: mở vì CHUẨN ĐỔI phải nêu đợt chuẩn (--dot DC-…, sổ "
+                         "config/dot_chuan_cong.json) để đo khoá đang có theo chuẩn mới trước khi mở")
+    if not e.get("phien_ban"):
+        raise ValueError(f"không mở khoá {gate}: sổ chưa có bản lưu bất biến của phiên bản đang khoá — chạy "
+                         "`so_khoa.py luu-tru --ghi` trước để đo tác động của đợt chuẩn trên nội dung đã khoá")
+    import dot_chuan as DC  # noqa: PLC0415
+
+    kq = DC.kiem_mo_chuan_doi(dot, str(so.get("study") or Path(out_dir).name), gate, Path(out_dir),
+                              int(e.get("phien_ban_hien_hanh") or 1), ham_do=do_dot)
+    if not kq["cho_mo"]:
+        raise ValueError(f"không mở khoá {gate} vì chuẩn đổi: {kq['ly_do']}"
+                         + (f" — {'; '.join(kq['chi_tiet'][:3])}" if kq["chi_tiet"] else ""))
+    return {"ma": dot, "ket": kq["ket"], "ban_luu": kq["ban_luu"], "chi_tiet": kq["chi_tiet"][:6]}
+
+
 def mo(qms_dir: Path, gate: str, ma_capa: str, tac_nhan: Dict[str, str], ly_do: str,
        out_dir: Optional[Path] = None, *, tinh_tac_dong: Optional[Callable[..., Dict[str, Any]]] = None,
-       nguyen_nhan: Optional[Dict[str, Any]] = None, nhom_mo: Optional[str] = None) -> Dict[str, Any]:
+       nguyen_nhan: Optional[Dict[str, Any]] = None, nhom_mo: Optional[str] = None, dot: Optional[str] = None,
+       do_dot: Optional[Callable[..., Dict[str, Any]]] = None) -> Dict[str, Any]:
     """MỞ PHIÊN BẢN MỚI v(N+1) của cổng đã khoá theo CAPA — phiên bản vN KHÔNG bị sửa: nó đã (hoặc được) lưu bất biến
     trước khi bản nháp mở. `out_dir` mặc định = thư mục cha của `qms_dir`. `nguyen_nhan` BẮT BUỘC (bước 4, 03/12/2026):
     {"loai": "quyet_dinh_bac_si", "loi_bac_si": nguyên văn} hoặc
     {"loai": "loi_he_thong", "ma_loi": "LH-0x" (cơ chế hỏng), "mo_ta": hệ hỏng ở đâu}.
     `nhom_mo` (tuỳ chọn, 16/12/2026): nhóm NGUYÊN NHÂN GỐC theo `config/nhom_nguyen_nhan_mo_khoa.json` — ghi kèm sự kiện
-    để `tan-suat` phân nhóm không cần hồi cứu; nhóm lạ ⇒ từ chối."""
+    để `tan-suat` phân nhóm không cần hồi cứu; nhóm lạ ⇒ từ chối.
+    `nhom_mo="chuan_doi"` (16/12/2026) BẮT BUỘC `dot` = mã đợt chuẩn trong `config/dot_chuan_cong.json`, và chỉ mở được
+    khi `dot_chuan.kiem_mo_chuan_doi` cho mở: đợt đã hiệu lực, cổng thuộc đợt, phép đo của đợt trên bản lưu phiên bản
+    đang khoá ra KHONG_DAT (khoá đạt chuẩn mới hoặc chưa đo được ⇒ GIỮ khoá). `do_dot` thay phép đo (chỉ cho test)."""
     import capa as C  # noqa: PLC0415
 
     if nhom_mo is not None and nhom_mo not in doc_nhom_mo()["nhom"]:
@@ -1002,6 +1037,7 @@ def mo(qms_dir: Path, gate: str, ma_capa: str, tac_nhan: Dict[str, str], ly_do: 
     nn, loi_nn = chuan_nguyen_nhan(nguyen_nhan, capa)
     if loi_nn:
         raise ValueError(f"không mở khoá {gate}: " + "; ".join(loi_nn))
+    do_chuan = _kiem_mo_chuan_doi(so, e, gate, out_dir, nhom_mo, dot, do_dot)
     if not e.get("phien_ban"):
         # phiên bản đang khoá phải có bản lưu bất biến TRƯỚC khi mở bản nháp phiên bản mới
         if out_dir is None:
@@ -1024,7 +1060,7 @@ def mo(qms_dir: Path, gate: str, ma_capa: str, tac_nhan: Dict[str, str], ly_do: 
             f"nhân: {NGUYEN_NHAN_MO[nn['loai']]}" + (f" {nn['ma_loi']}" if nn.get("ma_loi") else "")
             + f" (CAPA {nn['loai_van_de']}): {ly_do}",
             {"capa": ma_capa, "khau_sau_da_khoa": sau, "ban_nhap": n + 1, "phien_ban_khoa": n, "nguyen_nhan": nn,
-             **({"nhom_mo": nhom_mo} if nhom_mo else {})})
+             **({"nhom_mo": nhom_mo} if nhom_mo else {}), **({"dot_chuan": do_chuan} if do_chuan else {})})
     return {"gate": gate, "capa": ma_capa, "khau_sau_da_khoa": sau, "ban_nhap": n + 1, "phien_ban_khoa": n,
             "nguyen_nhan": nn}
 
@@ -1450,6 +1486,32 @@ def _trung_vi(ds: Sequence[float]) -> Optional[float]:
     return round(s[m] if len(s) % 2 else (s[m - 1] + s[m]) / 2, 1)
 
 
+def doi_noi_dung_sau_mo(e_cong: Any, capa: Any, luc_mo: str) -> Optional[bool]:
+    """Lần mở cổng theo `capa` lúc `luc_mo` có SINH phiên bản mới không (16/12/2026 — đo «mở thừa»).
+
+    True  — sổ có phiên bản gắn đúng CAPA đó; hoặc (sổ cũ, phiên bản lưu hồi cứu không gắn CAPA) phiên bản ĐẦU TIÊN khoá
+            sau lần mở không gắn CAPA nào — coi là có đổi (đếm thận trọng: không bao giờ gán «thừa» khi chưa chắc).
+    False — cổng đã KHOÁ LẠI sau lần mở mà không có phiên bản nào của lần mở đó ⇒ nội dung không đổi ⇒ MỞ THỪA (đo
+            16/12/2026: 4/29 lần, đều là G1/G3 mở «kéo theo» chuẩn G0 đổi ở CAPA-20261209-01, và buộc bác sĩ «cho qua»
+            3 lần lúc khoá lại).
+    None  — đang mở theo chính lần đó, hoặc sổ không đủ để kết luận («không đo được» không bao giờ là «không thừa»)."""
+    if not isinstance(e_cong, dict):
+        return None
+    if e_cong.get("mo_boi_capa") == capa and str(e_cong.get("mo_luc") or "") >= str(luc_mo):
+        return None
+    pb = [v for v in e_cong.get("phien_ban") or [] if isinstance(v, dict)]
+    if any(v.get("capa") == capa for v in pb):
+        return True
+    # khoá SAU lần mở = khoa_luc > luc_mo (chặt): phiên bản khoá cùng giây với lần mở là phiên bản ĐANG KHOÁ bị mở
+    sau = sorted((v for v in pb if str(v.get("khoa_luc") or "") > str(luc_mo)), key=lambda v: str(v["khoa_luc"]))
+    if sau:
+        return sau[0].get("capa") is None
+    kl = str(e_cong.get("khoa_luc") or "")
+    if kl and kl > str(luc_mo) and not e_cong.get("mo_boi_capa"):
+        return False
+    return None
+
+
 def tan_suat_de_tai(qms_dir: Path, study: str, so_nhom: Dict[str, Any]) -> List[Dict[str, Any]]:
     """Mỗi lần mở khoá của một đề tài kèm nhóm nguyên nhân gốc + khoảng cách khoá→mở + thời gian sửa (chỉ đọc)."""
     import capa as C  # noqa: PLC0415
@@ -1457,6 +1519,10 @@ def tan_suat_de_tai(qms_dir: Path, study: str, so_nhom: Dict[str, Any]) -> List[
     sk = V.doc(qms_dir)
     lan = lan_mo_khoa(qms_dir)  # vết hỏng ⇒ ValueError
     nhom_khai = {s.get("stt"): (s.get("chi_tiet") or {}).get("nhom_mo") for s in sk if s.get("loai") == "MO_KHOA"}
+    try:
+        cong_so = (doc_so(qms_dir).get("cong") or {}) if tep_so(qms_dir).is_file() else {}
+    except (OSError, ValueError):
+        cong_so = {}  # sổ hỏng ⇒ «mở thừa» không đo được (None), không bao giờ là «không thừa»
     ra = []
     for x in lan:
         x = dict(x, nhom_mo=nhom_khai.get(x["stt"]))
@@ -1473,7 +1539,8 @@ def tan_suat_de_tai(qms_dir: Path, study: str, so_nhom: Dict[str, Any]) -> List[
                    "khoa_truoc_luc": kt.get("luc") if kt else None,
                    "gio_khoa_den_mo": _gio_giua(kt.get("luc"), x["luc"]) if kt else None,
                    "khoa_lai_luc": ks.get("luc") if ks else None,
-                   "gio_sua": _gio_giua(x["luc"], ks.get("luc")) if ks else None})
+                   "gio_sua": _gio_giua(x["luc"], ks.get("luc")) if ks else None,
+                   "doi_noi_dung": doi_noi_dung_sau_mo(cong_so.get(x["gate"]), x["capa"], x["luc"])})
     return ra
 
 
@@ -1526,6 +1593,9 @@ def tan_suat(exports: Path, study: Optional[str] = None, tep_nhom: Path = TEP_NH
     nhom_dot = {(x["study"], str(x["capa"])): x["nhom"] for x in lan}
     for (st, ma), _ in dot.items():
         lien_de_tai.setdefault(f"{ma} · {nhom_dot[(st, ma)]}", set()).add(st)
+    mo_thua = [f"{x['study']} {x['gate']} mở lúc {x['luc']} theo {x['capa']} (nhóm {x['nhom']}) — khoá lại KHÔNG sinh "
+               "phiên bản mới: nội dung không đổi"
+               for x in lan if x.get("doi_noi_dung") is False]
     thieu = [f"{x['study']} {x['gate']} (stt {x['stt']}, {x['capa']}): {x['ghi_chu'] or 'chưa phân nhóm'}"
              for x in lan if x["nhom"] == CHUA_PHAN_LOAI]
     thieu += [f"{x['study']} {x['gate']} (stt {x['stt']}, {x['capa']}): không tìm được lần KHOA trước lần mở"
@@ -1534,7 +1604,8 @@ def tan_suat(exports: Path, study: Optional[str] = None, tep_nhom: Path = TEP_NH
     return {"study": study, "ket": ket, "tong_lan_mo": len(lan), "so_dot_mo": len(dot),
             "theo_nhom": theo_nhom, "theo_cong": theo_cong,
             "capa_lien_de_tai": {ma: sorted(v) for ma, v in sorted(lien_de_tai.items()) if len(v) > 1},
-            "mo_lap": mo_lap, "cua_so_mo_lap_gio": CUA_SO_MO_LAP_GIO, "thieu": thieu, "loi": loi, "lan": lan,
+            "mo_lap": mo_lap, "cua_so_mo_lap_gio": CUA_SO_MO_LAP_GIO, "mo_thua": mo_thua,
+            "thieu": thieu, "loi": loi, "lan": lan,
             "nhom_mo_ta": so_nhom["nhom"]}
 
 
@@ -1555,6 +1626,9 @@ def _in_tan_suat(kq: Dict[str, Any]) -> None:
     print(f"  Mở lặp (≤ {kq.get('cua_so_mo_lap_gio')} giờ sau lần khoá trước): {len(kq.get('mo_lap') or [])} lần")
     for x in kq.get("mo_lap") or []:
         print(f"    ↻ {x}")
+    print(f"  Mở thừa (khoá lại không sinh phiên bản mới — nội dung không đổi): {len(kq.get('mo_thua') or [])} lần")
+    for x in kq.get("mo_thua") or []:
+        print(f"    ∅ {x}")
     for x in kq.get("thieu") or []:
         print(f"  ⚪ {x}")
     for x in kq.get("loi") or []:
@@ -1645,8 +1719,12 @@ def main(argv: Optional[List[str]] = None) -> int:
     p.add_argument("--vai", required=True, choices=[v for v in Q.VAI if v != "PI"])
     p.add_argument("--ma", required=True)
     _them_nguyen_nhan(p)
-    p.add_argument("--nhom-mo", default=None,
-                   help="nhóm nguyên nhân GỐC (chuan_doi | loi_noi_dung | sua_sau_khoa | khac) — cho tan-suat")
+    p.add_argument("--nhom-mo", required=True,
+                   help="nhóm nguyên nhân GỐC (chuan_doi | loi_noi_dung | sua_sau_khoa | khac) — bắt buộc từ "
+                        "16/12/2026: không khai thì chốt «mở vì chuẩn đổi» bị vòng qua và tan-suat phải hồi cứu")
+    p.add_argument("--dot", default=None,
+                   help="mã đợt chuẩn (config/dot_chuan_cong.json) — BẮT BUỘC khi --nhom-mo chuan_doi; chỉ mở khi "
+                        "phép đo của đợt trên bản lưu phiên bản đang khoá ra KHÔNG ĐẠT")
     p = sub.add_parser("phan-loai-mo", help="phân loại HỒI CỨU nguyên nhân một lần mở khoá cũ (trước luật bước 4)")
     p.add_argument("--study", required=True)
     p.add_argument("--stt", type=int, required=True, help="số thứ tự sự kiện MO_KHOA trong vết kiểm toán")
@@ -1798,7 +1876,7 @@ def main(argv: Optional[List[str]] = None) -> int:
                   + ("" if kq["da_ghi"] else " — thêm --ghi để ghi vết kiểm toán"))
             return 0
         kq = mo(qd, a.cong, a.capa, {"vai": a.vai, "ma": a.ma}, a.ly_do, out_dir=out,
-                nguyen_nhan=_nguyen_nhan_cli(a), nhom_mo=a.nhom_mo)
+                nguyen_nhan=_nguyen_nhan_cli(a), nhom_mo=a.nhom_mo, dot=a.dot)
         print(f"✅ đã mở phiên bản mới v{kq['ban_nhap']} của {kq['gate']} theo {kq['capa']} — v{kq['phien_ban_khoa']} "
               "đã khoá giữ nguyên trong bản lưu"
               + (f"; khâu sau đã khoá sẽ phải chấm lại khi {kq['gate']} khoá phiên bản mới: "
