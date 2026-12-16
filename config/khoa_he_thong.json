@@ -1770,9 +1770,9 @@
    }
   },
   {
-   "ma": "TD-20261216-v1-51",
+   "ma": "TD-20261216-v1-53",
    "phien_ban": 1,
-   "luc": "2026-12-16T11:09:22Z",
+   "luc": "2026-12-16T11:11:12Z",
    "ly_do": "Chế độ --de-cuong của phan_bien_doc_lap_api.py: bình duyệt độc lập đề cương nộp Hội đồng qua Claude API (bác sĩ 16/12/2026: «Kiểm qua Claude API và bình duyệt độc lập như đã xây dựng dùng API Claude và giải quyết các vấn đề còn lại»); test + sổ đột biến 10/10 bị bắt",
    "tep": [
     "tools/phan_bien_doc_lap_api.py",
