@@ -2556,6 +2556,9 @@ def sinh_danh_muc(ra_dir: Path, d: dict, quy_trinh: str, mau_dir: Path | None = 
     else:
         dong.append("8. Giấy chấp thuận đạo đức nơi khác — [CẦN BỔ SUNG: danh sách cơ quan tham gia trong khối"
                     " dữ kiện của biểu mẫu]")
+    if _tep_hien_co(ra_dir, _ten_phu_luc_giai_trinh(study)):
+        dong.append("Kèm theo: Phụ lục giải trình lịch sử phê duyệt của đề tài — "
+                    f"{tt(_ten_phu_luc_giai_trinh(study))}")
     if quy_trinh in ("rut_gon", "ca_hai"):
         dong += ["", f"Lưu ý quy trình rút gọn: {CCDD.CAN_CU_QUY_TRINH_RUT_GON}."]
 
@@ -2620,6 +2623,55 @@ def sinh_danh_muc(ra_dir: Path, d: dict, quy_trinh: str, mau_dir: Path | None = 
     ra = ra_dir / _ten_ra("danh_muc", study)
     CTB.luu_md(ra, "\n".join(dong) + "\n")  # cửa ra Markdown chung (06/12/2026)
     return ra
+
+
+# ---------------------------------------------------------------------------
+# Phụ lục giải trình sổ cái phê duyệt (16/12/2026)
+# ---------------------------------------------------------------------------
+
+
+def _ten_phu_luc_giai_trinh(study: str) -> str:
+    import giai_trinh_so_cai as GT  # noqa: PLC0415 — nạp muộn: chỉ cần khi dựng/kiểm
+    return GT.TEN_PHU_LUC_HDD.format(study=study)
+
+
+def _dung_phu_luc_giai_trinh(exports_root: Path, study: str, thu_muc_hdd: Path, bo_ghi: "BoGhiAnToan",
+                             da_sinh: list[str], van_de: list[str]) -> None:
+    """Đề tài THẬT có bản ghi sổ cái hết hiệu lực/ký ngoài thứ tự ⇒ dựng phụ lục Word giải trình (bộ sinh
+    `giai_trinh_so_cai`, bản lời người đọc). Không còn bản ghi cần giải trình ⇒ phụ lục cũ dời vào sao lưu. Không đo
+    được ⇒ ghi vấn đề (hồ sơ chưa đủ), KHÔNG im lặng bỏ qua."""
+    import giai_trinh_so_cai as GT  # noqa: PLC0415
+    ra = thu_muc_hdd / GT.TEN_PHU_LUC_HDD.format(study=study)
+    try:
+        kq = GT.ghi(study, exports_root.parent)
+    except Exception as exc:  # noqa: BLE001 — bộ đo hỏng ⇒ báo, không dựng hồ sơ thiếu giải trình như thể đủ
+        van_de.append(f"giải trình sổ cái: không đo được ({type(exc).__name__}: {exc})")
+        return
+    if kq.get("ap_dung") and not kq.get("do_duoc"):
+        van_de.append("giải trình sổ cái: KHÔNG ĐO ĐƯỢC — " + "; ".join(kq.get("ly_do_khong_do_duoc") or []))
+        return
+    if kq.get("ap_dung") and kq.get("can_giai_trinh"):
+        bo_ghi.ghi(ra, lambda o: GT.ghi_phu_luc_hdd(o, kq))
+        if ra.is_file():
+            da_sinh.append(ra.name)
+        return
+    if ra.is_file():
+        (thu_muc_hdd / THU_MUC_SAO_LUU).mkdir(parents=True, exist_ok=True)
+        dich = thu_muc_hdd / THU_MUC_SAO_LUU / f"{ra.stem}.bo-{bo_ghi.gio}{ra.suffix}"
+        shutil.move(str(ra), str(dich))
+        print(f"  [không còn bản ghi cần giải trình — dời phụ lục vào sao lưu] {dich}")
+
+
+def _kiem_giai_trinh_so_cai(exports_root: Path, study: str) -> list[str]:
+    """Vấn đề của phụ lục giải trình sổ cái trong hồ sơ Hội đồng Đạo đức (rỗng = đạt/không áp dụng)."""
+    import giai_trinh_so_cai as GT  # noqa: PLC0415
+    try:
+        kq = GT.kiem(study, exports_root.parent, pham_vi=("json", "hdd"))
+    except Exception as exc:  # noqa: BLE001 — không đo được ≠ đạt
+        return [f"GIẢI TRÌNH SỔ CÁI: không đo được ({type(exc).__name__}: {exc})"]
+    if kq["ma_thoat"] == 2:
+        return ["GIẢI TRÌNH SỔ CÁI: KHÔNG ĐO ĐƯỢC — " + "; ".join(kq.get("ghi_chu") or [])]
+    return [f"GIẢI TRÌNH SỔ CÁI: {x}" for x in kq.get("loi") or []]
 
 
 # ---------------------------------------------------------------------------
@@ -2745,6 +2797,7 @@ def lenh_dung(args: argparse.Namespace) -> int:
             van_de.append(f"{ten}: mẫu «{nhat_ky.ten_mau}» không có nhãn {nhat_ky.thieu}")
         if out.is_file():
             da_sinh.append(ten)
+    _dung_phu_luc_giai_trinh(exports_root, args.study, thu_muc_hdd, bo_ghi, da_sinh, van_de)
     bo_ghi.luu()
     danh_muc = bo_ghi.ghi(thu_muc_hdd / _ten_ra("danh_muc", args.study),
                           lambda o: sinh_danh_muc(thu_muc_hdd, d, quy_trinh, mau_dir, dau_theo_tep))
@@ -2934,6 +2987,7 @@ def lenh_kiem(args: argparse.Namespace) -> int:
                 van_de.append(f"{p.name}: còn {len(tho)} dòng cú pháp markdown thô (vd «{tho[0][:60]}»)")
     if dau_vet:
         van_de.append(f"DẤU VẾT MÁY trong văn bản nộp ({len(dau_vet)}): " + "; ".join(dau_vet[:8]))
+    van_de += _kiem_giai_trinh_so_cai(exports_root, study)
 
     print(f"=== Kiểm hồ sơ HĐĐĐ BVQY175 — {study} ===")
     print(f"Ô chưa điền trong JSON: (a) suy được từ nguồn đã chốt {len(ba['a'])} · (b) gói ký {len(ba['b'])}"

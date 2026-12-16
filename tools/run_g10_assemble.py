@@ -2374,6 +2374,26 @@ def title_page_dict(study: str, cps, meta) -> dict:
     }
 
 
+def _khoi_giai_trinh_so_cai(study: str, out_dir: Path) -> str:
+    """Khối «Giải trình sổ cái phê duyệt» cho gói quyết định G10 — rỗng khi không áp dụng (đề tài giả lập, chưa có sổ
+    cái, thư mục gói không nằm trong exports/<mã>). Bộ đo hỏng ⇒ khối nói KHÔNG ĐO ĐƯỢC (không có dòng tiền tố sổ cái
+    ⇒ `giai_trinh_so_cai.py kiem` đỏ) thay vì im lặng bỏ mục."""
+    import giai_trinh_so_cai as GT  # noqa: PLC0415 — nạp muộn
+
+    out_dir = Path(out_dir).resolve()
+    if out_dir.name != study or out_dir.parent.name != "exports":
+        return ""
+    root = out_dir.parent.parent
+    try:
+        kq = GT.ghi(study, root)
+    except Exception as exc:  # noqa: BLE001 — fail-closed: nói rõ, không bỏ mục
+        kq = {"ap_dung": True, "do_duoc": False, "study": study,
+              "ly_do_khong_do_duoc": [f"lỗi bộ đo {type(exc).__name__}: {exc}"]}
+    if not kq.get("ap_dung"):
+        return ""
+    return GT.khoi_md(kq, loi="noi_bo")
+
+
 def assemble(study: str, out_dir: Path) -> Dict[str, object]:
     existing_checkpoint = out_dir / G10Q.CHECKPOINT_JSON
     if existing_checkpoint.exists() and GC.ledger_approved(
@@ -2466,6 +2486,11 @@ def assemble(study: str, out_dir: Path) -> Dict[str, object]:
     parts.append(build_final_technical_completion(cps, meta))
     parts.append(build_missing_information(cps, meta, spec_evaluation))
     decision_md = RS.decision_package_markdown(study, study_spec, spec_evaluation)
+    # Giải trình sổ cái (16/12/2026): đề tài THẬT có bản ghi phê duyệt hết hiệu lực/ký ngoài thứ tự ⇒ gói phát hành
+    # tự mang lời giải trình đo được (tools/giai_trinh_so_cai.py), vào CẢ gói quyết định lẫn đề cương thống nhất.
+    khoi_gt = _khoi_giai_trinh_so_cai(study, out_dir)
+    if khoi_gt:
+        decision_md = decision_md.rstrip("\n") + "\n\n" + khoi_gt.rstrip("\n") + "\n"
     parts.append(decision_md)
     parts.append(build_legal_refs())
     parts.append(

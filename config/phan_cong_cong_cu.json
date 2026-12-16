@@ -1100,6 +1100,20 @@
     "nt:kiem_soat_cl": "lượt giả lập đỏ chặn CI"
    }
   },
+  "giai_trinh_so_cai.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "dieu-phoi-g10",
+   "cong": ["G2", "G10"],
+   "nhiem_vu": ["G10-T1"],
+   "viec": "giải trình bản ghi sổ cái phê duyệt hết hiệu lực hoặc ký trước khâu đứng trước; tự chèn vào gói quyết định G10 và phụ lục hồ sơ HĐĐĐ",
+   "nguoi_dung_phu": ["dieu-phoi-g2", "so-cai-ghi-nho", "dao-duc-dang-ky"],
+   "nguoi_kiem": [],
+   "chot_kiem": ["tools/kiem_chi_tiet_he_nghien_cuu.py", "tests/test_giai_trinh_so_cai_20261216.py"],
+   "nguyen_tac": {
+    "nt:trung_thuc": "mọi bản ghi đã ký được giải trình nguyên trạng, không sửa hay xoá sổ cái",
+    "nt:dao_duc": "phụ lục HĐĐĐ nói rõ phê duyệt nào được ký trước chấp thuận đạo đức"
+   }
+  },
   "gia_lap_chan_thuc.py": {
    "pham_vi": "nghien_cuu",
    "chu": "dieu-phoi-nghien-cuu",
