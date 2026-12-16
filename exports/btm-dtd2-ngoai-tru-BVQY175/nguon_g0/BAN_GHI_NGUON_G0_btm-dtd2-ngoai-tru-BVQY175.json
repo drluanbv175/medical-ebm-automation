@@ -1857,9 +1857,16 @@
       "thuc_nghiem",
       "doi_tuong_do"
      ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "In adults with type 2 diabetes who have chronic kidney disease",
+     "ung_ho": [
+      "khai_niem"
+     ]
     }
    ],
-   "ghi_chu": "[phân xử 16/12/2026 khi đối chiếu bảng sống] Hướng dẫn ADA mục 9 (thuốc hạ glucose). Tóm tắt PubMed chỉ là đoạn giới thiệu chung của bộ Standards; kho đề tài chưa có toàn văn được phép đọc ⇒ KHÔNG neo được phần khuyến cáo chọn thuốc theo BTM. Khái niệm ghi «khoang_trong» theo hiểu biết về mục 9 nhưng CỐ Ý không gắn câu neo cho «khai_niem» ⇒ nguồn này là ⚪ chưa đo tới khi gom được toàn văn (PMC/OA) và neo đoạn khuyến cáo SGLT2i ở BTM."
+   "ghi_chu": "[phân xử 16/12/2026 khi đối chiếu bảng sống] Hướng dẫn ADA mục 9 (thuốc hạ glucose). Tóm tắt PubMed chỉ là đoạn giới thiệu chung của bộ Standards; kho đề tài chưa có toàn văn được phép đọc ⇒ KHÔNG neo được phần khuyến cáo chọn thuốc theo BTM. Khái niệm ghi «khoang_trong» theo hiểu biết về mục 9 nhưng CỐ Ý không gắn câu neo cho «khai_niem» ⇒ nguồn này là ⚪ chưa đo tới khi gom được toàn văn (PMC/OA) và neo đoạn khuyến cáo SGLT2i ở BTM. [bổ sung 2026-12-16, CAPA-20261216-01] Đọc toàn văn mục 9 qua phiên uỷ quyền Chrome 20261216-144150 (bác sĩ: «Mở phiên Chrome»; điều khoản ADA: chỉ đọc qua Chrome của bác sĩ, trích ≤ 15 từ, không lưu toàn văn): khuyến cáo 9.10 dành riêng cho người lớn ĐTĐ típ 2 có bệnh thận mạn (SGLT2i hoặc GLP-1 RA có lợi ích đã chứng minh) ⇒ neo «khai_niem» (khoang_trong — hướng dẫn nêu chuẩn chăm sóc thận mà đề tài đo khoảng trống, nguồn không thực nghiệm); câu neo đối chiếu tất định với PDF bác sĩ chép từ EndNote trong toan_van_tltk/. Nhãn suy ra không đổi: gián tiếp."
   },
   "PMID 41494416": {
    "thuc_nghiem": true,
