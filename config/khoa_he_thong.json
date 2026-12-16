@@ -1291,6 +1291,52 @@
     "vai": "he_thong",
     "ma": "khoa_he_thong"
    }
+  },
+  {
+   "ma": "TD-20261215-v1-38",
+   "phien_ban": 1,
+   "luc": "2026-12-15T22:02:08Z",
+   "ly_do": "Tăng cường lần 2 biện pháp LH-01 (CAPA-20261214-02 C1a, lần mở G0 v6/G1 v5 lúc 2026-12-14T23:10:45/47Z sau mốc 14:26:53Z): G0-AUTO-09 đo TẤT ĐỊNH lý do loại «không liên quan» chỉ nêu nơi chốn/quần thể ở cả ba bảng sang_loc · nguon_bo_sung · sang_loc_khong_loc (g0_tong_hop.ly_do_chi_noi_chon/loi_ly_do_noi_chon; thang 18/11 + nguyên tắc 21/11: khác nước vẫn trực tiếp, quần thể con ⇒ gián tiếp) — trước đây chỉ lượt kiểm máy API phán, 14/12 «hợp lý» rồi 15/12 «không hợp lý». THÊM mốc BIEN_PHAP_TU LH-01 2026-12-15T21:52:52Z (commit 71cee3b1), không sửa mốc cũ; đột biến cũ cập nhật chuỗi cu + ghim mốc 14:26:53Z. Đo trên dữ liệu thật: C1a 0 · BTM 0 lỗi; bản lịch sử C1a ea73e2c9/a7bf00ef bị bắt 4 lý do. Fixture test 20261017 dùng đúng lý do lỗi «người Mỹ gốc Việt» ⇒ sửa fixture, không nới assertion. Dạy tong-quan-y-van + dieu-phoi-g0 (PR cặp gốc). 16/16 đột biến bị bắt.",
+   "tep": [
+    "tools/g0_tong_hop.py",
+    "tools/so_khoa.py",
+    "tests/test_g0_ly_do_noi_chon_20261216.py",
+    "tests/test_g0_t3_khong_loc_muc_sau_sang_loc_20261017.py",
+    "tests/test_so_khoa_tang_cuong_lh01_20261214.py",
+    "tests/test_so_khoa_tang_cuong_lh01_noi_chon_20261216.py",
+    "config/dot_bien/g0-ly-do-noi-chon-lh01-20261216.json",
+    "config/dot_bien/so-khoa-tang-cuong-lh01-20261214.json",
+    ".claude/agents/tong-quan-y-van.md",
+    ".claude/agents/dieu-phoi-g0.md",
+    "runtime/manifests/agent_source_manifest.csv"
+   ],
+   "can_cu": [
+    {
+     "loai": "commit",
+     "gia_tri": "71cee3b1"
+    },
+    {
+     "loai": "commit",
+     "gia_tri": "ef556c22"
+    },
+    {
+     "loai": "capa",
+     "gia_tri": "CAPA-20261214-02"
+    },
+    {
+     "loai": "lenh",
+     "gia_tri": "python3 tools/kiem_dot_bien_dinh_ky.py --chi NC-G0-*,TC2-LH01-*,TC-LH01-* (16/16 bắt)"
+    },
+    {
+     "loai": "tieu_chi",
+     "gia_tri": "so_khoa.py hieu-luc --study hai-long-benh-nhan-C1a-BVQY175 ⇒ do=[]"
+    }
+   ],
+   "capa": "CAPA-20261214-02",
+   "tac_nhan": {
+    "vai": "he_thong",
+    "ma": "khoa_he_thong"
+   }
   }
  ]
 }

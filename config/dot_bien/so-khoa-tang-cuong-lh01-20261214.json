@@ -5,24 +5,24 @@
    "ma": "TC-LH01-BO-MOC-TANG-CUONG",
    "chot": "[R-28b · đóng vòng] lần mở LH-01 của CAPA-20261214-02 chỉ đóng vòng nhờ mốc tăng cường SAU lần mở — bỏ mốc ⇒ đỏ",
    "tep": "tools/so_khoa.py",
-   "cu": "BIEN_PHAP_TU = {\"LH-01\": [MOC_BIEN_PHAP, \"2026-12-14T14:26:53Z\"],",
-   "moi": "BIEN_PHAP_TU = {\"LH-01\": [MOC_BIEN_PHAP],",
+   "cu": "\"LH-01\": [MOC_BIEN_PHAP, \"2026-12-14T14:26:53Z\", ",
+   "moi": "\"LH-01\": [MOC_BIEN_PHAP, ",
    "test": "tests/test_so_khoa_tang_cuong_lh01_20261214.py"
   },
   {
    "ma": "TC-LH01-MOC-TRUOC-LAN-MO",
    "chot": "[R-28b · đóng vòng] mốc tăng cường đặt TRƯỚC lần mở cuối của sự cố không đóng vòng được — phải đỏ",
    "tep": "tools/so_khoa.py",
-   "cu": "BIEN_PHAP_TU = {\"LH-01\": [MOC_BIEN_PHAP, \"2026-12-14T14:26:53Z\"],",
-   "moi": "BIEN_PHAP_TU = {\"LH-01\": [MOC_BIEN_PHAP, \"2026-12-14T14:11:00Z\"],",
+   "cu": "\"LH-01\": [MOC_BIEN_PHAP, \"2026-12-14T14:26:53Z\", ",
+   "moi": "\"LH-01\": [MOC_BIEN_PHAP, \"2026-12-14T14:11:00Z\", ",
    "test": "tests/test_so_khoa_tang_cuong_lh01_20261214.py"
   },
   {
    "ma": "TC-LH01-SUA-MOC-CU",
    "chot": "[R-28b · đóng vòng] tăng cường là THÊM mốc — thay mốc cũ bằng mốc mới phải đỏ",
    "tep": "tools/so_khoa.py",
-   "cu": "BIEN_PHAP_TU = {\"LH-01\": [MOC_BIEN_PHAP, \"2026-12-14T14:26:53Z\"],",
-   "moi": "BIEN_PHAP_TU = {\"LH-01\": [\"2026-12-14T14:26:53Z\"],",
+   "cu": "\"LH-01\": [MOC_BIEN_PHAP, \"2026-12-14T14:26:53Z\", ",
+   "moi": "\"LH-01\": [\"2026-12-14T14:26:53Z\", ",
    "test": "tests/test_so_khoa_tang_cuong_lh01_20261214.py"
   }
  ]
