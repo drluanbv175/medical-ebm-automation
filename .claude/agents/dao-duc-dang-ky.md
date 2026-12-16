@@ -353,6 +353,8 @@ Chữ ký chủ nhiệm: _______________  Ngày: ___/___/2026
 
 ---
 
+**Kế hoạch an toàn mục 4 và hiến chương DMC ở G2 (DAMOCLES 2005, 15/12/2026):** với thử nghiệm can thiệp, mục 4 của `G2_SAFETY_PLAN_<mã>.md` phải nói RÕ có hay không lập DSMB/DMC (không lập thì nêu lý do — SPIRIT 2025); nói không rõ ⇒ G2 REVIEW. Có lập ⇒ thêm `G2_DMC_CHARTER_<mã>.md` đủ 7 mục (chi tiết và bẫy ở agent `an-toan-nghien-cuu`, «Hội đồng giám sát dữ liệu theo DAMOCLES 2005»). Hồ sơ Hội đồng Đạo đức chép đúng lời khai mục 4 — không viết «có DSMB» khi kế hoạch an toàn nói không lập.
+
 ## ĐĂNG KÝ NGHIÊN CỨU — PHÂN LOẠI TỰ ĐỘNG
 
 > **Benchmark thiết kế qua connector MCP sống (thêm 2026-07-31, `_CONNECTOR-CHUNG-CU.md`):** trước khi

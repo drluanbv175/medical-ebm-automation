@@ -46,6 +46,7 @@ from tests.g5_test_helpers import (  # noqa: E402
     bat_mo_hinh_chinh_g6,
     configure_test_signing_key,
     ghi_ban_go_bang_tong_hop,
+    khai_rob_me_g6,
     prepare_locked_g5_study,
 )
 
@@ -88,6 +89,8 @@ def _de_tai_g6_that(tmp_path: Path, monkeypatch, thiet_ke: str, bat_mo_hinh: boo
         G6A.main()
     if bat_mo_hinh:
         bat_mo_hinh_chinh_g6(out)  # F15: thống kê viên bật dòng mô hình chính (G6-AUTO-09 chỉ đếm dòng thi hành)
+    if thiet_ke == "sr_ma":
+        khai_rob_me_g6(out)  # ROB-ME 2023 (G6-AUTO-18): nhóm tổng quan khai phán xét phép gộp chính
     CS.xoa_dem()
     return study, out, goc
 
@@ -147,9 +150,10 @@ def test_chung_h_dau_cuoi_g6_8_thiet_ke_toi_ready_va_xac_nhan_gan_dau(tmp_path, 
     # G6-10: xác nhận gắn dấu ⇒ PASS; sửa script sau xác nhận ⇒ hết hiệu lực.
     meta_p = out / "study_meta.json"
     meta = json.loads(meta_p.read_text(encoding="utf-8"))
-    meta.setdefault("gate_params", {})["G6"] = {
+    # gộp, không ghi đè: giữ lời khai khác của G6 (vd rob_me của tổng quan — ROB-ME 2023, 15/12/2026)
+    meta.setdefault("gate_params", {}).setdefault("G6", {}).update({
         "scripts_match_sap_confirmed": True, "reviewed_by_role": "STATISTICIAN",
-        "reviewed_at": datetime.now().date().isoformat(), "dau_van_tay_chot": G6Q.dau_van_tay_script(out, study)}
+        "reviewed_at": datetime.now().date().isoformat(), "dau_van_tay_chot": G6Q.dau_van_tay_script(out, study)})
     _ghi(meta_p, json.dumps(meta, ensure_ascii=False, indent=2))
     assert G6Q.evaluate_study(study, out, write=False, repo_root=goc)["status"] == "PASS_G6_SCRIPTS_CONFIRMED"
     p03 = out / "scripts" / "03_analysis.R"

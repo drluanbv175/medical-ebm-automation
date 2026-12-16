@@ -619,8 +619,13 @@ def _evaluate_g2(tmp_path: Path, package_text: Optional[str] = None) -> Dict[str
     package_path = g2_dir / f"G2_A3_ETHICS_PACKAGE_{STUDY}.md"
     package_path.write_text(signed, encoding="utf-8", newline="\n")
     # 04/10/2026 (G2-03): gói TỐT của RCT có kế hoạch an toàn riêng đủ 5 mục (nội dung tổng hợp).
+    # 15/12/2026 (DAMOCLES 2005): mục 4 khai rõ có/không lập DSMB/DMC (G2-AUTO-07)
+    tieu_de_4 = dict(G2Q.MUC_KE_HOACH_AN_TOAN)["4"]
     (g2_dir / G2Q.ten_ke_hoach_an_toan(STUDY)).write_text(
-        G2Q.khung_ke_hoach_an_toan(STUDY).replace("[CẦN — chủ nhiệm điền]", "Nội dung đã điền và rà."),
+        G2Q.khung_ke_hoach_an_toan(STUDY).replace(
+            f"## {tieu_de_4}\n\n[CẦN — chủ nhiệm điền]",
+            f"## {tieu_de_4}\n\nKhông lập DSMB/DMC: can thiệp nguy cơ thấp, theo dõi ngắn, không phân tích giữa kỳ.", 1,
+        ).replace("[CẦN — chủ nhiệm điền]", "Nội dung đã điền và rà."),
         encoding="utf-8", newline="\n")
     registration_path = G2Q.build_registration_draft(
         study=STUDY,

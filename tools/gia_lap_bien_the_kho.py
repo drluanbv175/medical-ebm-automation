@@ -1118,7 +1118,12 @@ def _bat_cheo(rct: Dict[str, Any], vi: Callable[[str], str], tt: str) -> Dict[st
                                "trong hồ sơ bệnh án",
                                "Đang mang thai (theo khai báo của người bệnh)",
                                "Dự kiến chuyển nơi điều trị trong 18 tuần"],
-        "primary_outcome": {"name": ket_cuc, "measure": do_kc, "timepoint": moc, "type": "liên tục"},
+        # 15/12/2026 (CONSORT-Outcomes 2022): chỉ số phân tích + cách tổng hợp của kết cục chính do PI chốt ở G1
+        "primary_outcome": {"name": ket_cuc, "measure": do_kc, "timepoint": moc, "type": "liên tục",
+                            "analysis_metric": ("giá trị cuối mỗi giai đoạn (lần khám cuối giai đoạn), so sánh hai "
+                                                "điều kiện trong cùng người"),
+                            "aggregation": ("trung bình (độ lệch chuẩn) theo điều kiện; hiệu trung bình trong cùng "
+                                            "người")},
         "secondary_outcomes": ["Huyết áp tâm thu phòng khám cuối mỗi giai đoạn",
                                "Biến cố bất lợi trong từng giai đoạn (chóng mặt, hạ huyết áp tư thế, tiểu đêm tăng)"],
         "estimand": {"population": "Người tăng huyết áp ổn định điều trị ngoại trú đủ tiêu chuẩn",
@@ -2968,7 +2973,11 @@ def _do_lap(rct: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, Any]:  #
                        "nhắn nhắc uống thuốc và nhóm chăm sóc thường quy"],
         "research_question": ("Ở người tăng huyết áp điều trị ngoại trú, tin nhắn nhắc uống thuốc có làm huyết áp tâm "
                               "thu giảm nhanh hơn trong 6 tháng so với chăm sóc thường quy không?"),
-        "primary_outcome": {"name": ket_cuc, "measure": do_kc, "timepoint": moc, "type": "liên tục"},
+        # 15/12/2026 (CONSORT-Outcomes 2022): chỉ số phân tích + cách tổng hợp của kết cục chính do PI chốt ở G1
+        "primary_outcome": {"name": ket_cuc, "measure": do_kc, "timepoint": moc, "type": "liên tục",
+                            "analysis_metric": ("thay đổi so với ban đầu theo thời gian — độ dốc huyết áp tâm thu từ "
+                                                "tháng 0 đến tháng 6"),
+                            "aggregation": "trung bình theo nhóm; hiệu độ dốc trung bình giữa hai nhóm"},
         "secondary_outcomes": ["Huyết áp tâm thu ở từng thời điểm đo (tháng 2, 4, 6) theo nhóm",
                                "Biến cố bất lợi trong 6 tháng (chóng mặt, hạ huyết áp tư thế, phiền vì tin nhắn)"],
         "follow_up_schedule": "Tháng 0 (lúc vào, trước ngẫu nhiên hoá), tháng 2, tháng 4 và tháng 6 (± 2 tuần)",
@@ -3586,7 +3595,11 @@ def _nhi_thuc_am(rct: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, Any
                        "nhắn nhắc uống thuốc và nhóm chăm sóc thường quy"],
         "research_question": ("Ở người tăng huyết áp điều trị ngoại trú, tin nhắn nhắc uống thuốc có làm giảm số liều "
                               "thuốc hạ áp bỏ lỡ trong 6 tháng so với chăm sóc thường quy không?"),
-        "primary_outcome": {"name": ket_cuc, "measure": do_kc, "timepoint": moc, "type": "đếm"},
+        # 15/12/2026 (CONSORT-Outcomes 2022): chỉ số phân tích + cách tổng hợp của kết cục chính do PI chốt ở G1
+        "primary_outcome": {"name": ket_cuc, "measure": do_kc, "timepoint": moc, "type": "đếm",
+                            "analysis_metric": ("giá trị cuối — số liều bỏ lỡ cộng dồn đến tháng 6 trên số ngày theo "
+                                                "dõi thực"),
+                            "aggregation": "tỷ suất liều bỏ lỡ mỗi ngày theo dõi, theo nhóm"},
         "secondary_outcomes": ["Tỷ lệ người không bỏ liều nào trong thời gian theo dõi",
                                "Biến cố bất lợi trong 6 tháng (chóng mặt, hạ huyết áp tư thế, phiền vì tin nhắn)"],
         "follow_up_schedule": ("Ngẫu nhiên hoá (phát hộp thuốc điện tử), đọc hộp ở tháng 2, tháng 4 và tháng 6 (± 2 "
@@ -6801,7 +6814,10 @@ def _n_cua_1(rct: Dict[str, Any], vi: Callable[[str], str], tt: str) -> Dict[str
                                "nghiên cứu",
                                "Đang mang thai (theo khai báo của người bệnh)",
                                "Dự kiến chuyển nơi điều trị trong 14 tuần"],
-        "primary_outcome": {"name": ket_cuc, "measure": do_kc, "timepoint": moc, "type": "liên tục"},
+        # 15/12/2026 (CONSORT-Outcomes 2022): chỉ số phân tích + cách tổng hợp của kết cục chính do PI chốt ở G1
+        "primary_outcome": {"name": ket_cuc, "measure": do_kc, "timepoint": moc, "type": "liên tục",
+                            "analysis_metric": "giá trị cuối mỗi giai đoạn; kết cục của chu kỳ là hiệu tối − sáng",
+                            "aggregation": "trung bình hiệu tối − sáng qua các chu kỳ"},
         "secondary_outcomes": [f"Biến cố bất lợi trong từng điều kiện (chóng mặt, hạ huyết áp tư thế, tiểu đêm tăng), "
                                f"đánh giá tại tuần "
                                f"{', '.join(str(j * tg) for j in range(1, 2 * k))} và {2 * k * tg} (lần khám cuối "

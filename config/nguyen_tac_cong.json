@@ -572,6 +572,7 @@
      "G5-AUTO-01",
      "G5-AUTO-03",
      "G5-AUTO-04b",
+     "G5-AUTO-17",
      "G5-HUMAN-01"
     ],
     "chung": [
@@ -698,7 +699,8 @@
     "noi_dung": "Báo ước lượng + KTC 95%, tách ý nghĩa thống kê với ý nghĩa lâm sàng; không suy nhân quả từ thiết kế quan sát; kết quả âm tính báo đúng.",
     "can_cu": "Tuyên bố ASA về giá trị p (2016); STROBE/CONSORT (diễn giải)",
     "tieu_chi": [
-     "G6-AUTO-12"
+     "G6-AUTO-12",
+     "G6-AUTO-18"
     ],
     "chung": [
      "TT",
@@ -1181,6 +1183,13 @@
    "hinh_thuc": "trả lời trong chat sau khi đọc gói GOI-QUYET-DINH-NTC-G8-1-PHAN-BIEN-API_20261213.md (TQ-11)",
    "pham_vi": "chữ nguyên tắc riêng NTC-G8-1 (ten + noi_dung) — phương án A, nguyên văn bảng §3 của gói: NTC-G8-1 ten + noi_dung (bản nhận xét phản biện độc lập của người hoặc của lượt phản biện Claude API có tệp nguồn gốc kiểm được; máy KHÔNG ký thay), khung_cong.G8.toi_cao, khung_cong.G8.huong_hoan_thien[0]. Giữ nguyên mã, căn cứ, tiêu chí, ánh xạ và mọi nguyên tắc khác.",
    "loi_bac_si": "TQ-11 G8 duyệt A"
+  },
+  {
+   "ngay": "2026-12-16",
+   "nguoi": "bac_si",
+   "hinh_thuc": "chọn trên thẻ hỏi trong chat sau gói GOI-QUYET-DINH-ANH-XA-G5-AUTO-17-G6-AUTO-18_20261216.md (TQ-11, repo gốc audit/)",
+   "pham_vi": "phương án A của gói: NTC-G5-5 += G5-AUTO-17 (DAMOCLES 2005, PMID 15721478 — sổ khuyến nghị hội đồng giám sát dữ liệu đủ 3 mục trước khi khoá dữ liệu; có dữ liệu thật mà thiếu ⇒ chặn) · NTC-G6-5 += G6-AUTO-18 (ROB-ME 2023, PMID 37984978 — tổng quan có gộp khai phán xét nguy cơ sai lệch do thiếu bằng chứng cho từng phép gộp); chỉ đổi tieu_chi, tên/nội dung/căn cứ giữ nguyên văn; 62 nguyên tắc riêng không đổi",
+   "loi_bac_si": "Duyệt nguyên văn (Recommended)"
   }
  ],
  "khung_cong": {

@@ -181,6 +181,8 @@ Phối hợp phan-tich-thong-ke cho phân tích giữa kỳ (alpha-spending).
 
 ---
 
+**Hội đồng giám sát dữ liệu theo DAMOCLES 2005 — chốt máy `tools/hien_chuong_dmc.py` (15/12/2026):** (1) Mục 4 của kế hoạch an toàn `G2_SAFETY_PLAN_<mã>.md` phải nói RÕ có hay không lập DSMB/DMC — câu «DSMB gồm…»/«thành lập hội đồng giám sát dữ liệu…» là có lập; «không lập/không cần lập DSMB vì <lý do>» là không lập (cụm «không lập» chỉ thắng khi đứng trước cụm «lập»). Mục 4 có chữ mà không nói rõ ⇒ G2 REVIEW («mục 4 chưa nói rõ…»), máy KHÔNG suy «không lập». (2) Có lập ⇒ G2 đòi hiến chương `G2_DMC_CHARTER_<mã>.md` đủ 7 mục có nội dung thật (mục tiêu/phạm vi · thành viên, độc lập, xung đột lợi ích · đường báo cáo với ban điều hành, nhà tài trợ, Hội đồng Đạo đức · lịch họp, phiên mở/kín · dữ liệu được xem, người chuẩn bị báo cáo, quyền xem dữ liệu chưa làm mù · hướng dẫn dừng và cách đi tới khuyến nghị · biên bản, bảo mật, công bố vai trò) — `run_g2_auto.py` dựng khung (`hien_chuong_dmc.khung_hien_chuong`), nội dung do chủ nhiệm/nhà tài trợ/hội đồng quyết. (3) Trước khoá dữ liệu, G5-AUTO-17 đòi sổ khuyến nghị `G5_DMC_RECOMMENDATIONS_<mã>.md` đủ 3 mục (phiên họp đã diễn ra · khuyến nghị sau mỗi phiên và căn cứ · phản hồi của ban điều hành) — BLOCK khi đã có dữ liệu thật, REVIEW khi chưa. Căn cứ: DAMOCLES Study Group, Lancet 2005;365:711-22, PMID 15721478. Agent soạn khung và đề xuất chữ; KHÔNG bịa phiên họp hay khuyến nghị chưa diễn ra.
+
 ### TÀI LIỆU 4 — ĐIỀU LỆ DSMB/DMC
 
 ```

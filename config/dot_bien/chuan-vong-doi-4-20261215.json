@@ -1,0 +1,197 @@
+{
+ "ghi_chu": "Mảnh của PR bốn chuẩn vòng đời (15/12/2026): PRECIS-2 2015 (PMID 25956159) ở G1 annex2, DAMOCLES 2005 (PMID 15721478) ở G2 kế hoạch an toàn + hiến chương và G5 sổ khuyến nghị, ROB-ME 2023 (PMID 37984978) ở G6-AUTO-18 + G7 PRISMA 21, CONSORT-Outcomes 2022 (PMID 36511921) ở G1-HUMAN-02 + K18 CONSORT 2025 mục 14 + bộ sinh G7.",
+ "dot_bien": [
+  {
+   "ma": "CVD-PRECIS-GOI",
+   "chot": "[PRECIS-2] G1 thử nghiệm pragmatic phải có bảng 9 miền",
+   "tep": "tools/annex2_quality_gate.py",
+   "cu": "    if stage == \"G1\" and \"pragmatic\" in methods:\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_chuan_vong_doi_precis2_20261215.py"
+  },
+  {
+   "ma": "CVD-PRECIS-MIEN-LA",
+   "chot": "[PRECIS-2] khoá miền lạ bị báo",
+   "tep": "tools/annex2_quality_gate.py",
+   "cu": "    for khoa in sorted(set(bang) - set(PRECIS2_MIEN)):\n",
+   "moi": "    for khoa in []:\n",
+   "test": "tests/test_chuan_vong_doi_precis2_20261215.py"
+  },
+  {
+   "ma": "CVD-PRECIS-DIEM",
+   "chot": "[PRECIS-2] điểm miền là số nguyên 1–5, không bool",
+   "tep": "tools/annex2_quality_gate.py",
+   "cu": "        if isinstance(diem, bool) or not isinstance(diem, int) or not 1 <= diem <= 5:\n",
+   "moi": "        if not isinstance(diem, int):\n",
+   "test": "tests/test_chuan_vong_doi_precis2_20261215.py"
+  },
+  {
+   "ma": "CVD-PRECIS-LY-DO",
+   "chot": "[PRECIS-2] lý do ô [CẦN] không tính là có",
+   "tep": "tools/annex2_quality_gate.py",
+   "cu": "        if not _present(o.get(\"ly_do\")):\n",
+   "moi": "        if o.get(\"ly_do\") is None:\n",
+   "test": "tests/test_chuan_vong_doi_precis2_20261215.py"
+  },
+  {
+   "ma": "CVD-DMC-G2-MO-HO",
+   "chot": "[DAMOCLES] G2 mục 4 không nói rõ có/không lập DSMB ⇒ REVIEW",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "    if \"4\" in phan and phan[\"4\"].strip() and not PC.co_o_trong(phan[\"4\"]) and lap is None:\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_chuan_vong_doi_damocles_20261215.py"
+  },
+  {
+   "ma": "CVD-DMC-G2-HIEN-CHUONG",
+   "chot": "[DAMOCLES] G2 có lập ⇒ hiến chương đủ 7 mục",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "    if lap is True:\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_chuan_vong_doi_damocles_20261215.py"
+  },
+  {
+   "ma": "CVD-DMC-THU-TU",
+   "chot": "[DAMOCLES] cụm «không lập» chỉ thắng khi đứng trước cụm «lập»",
+   "tep": "tools/hien_chuong_dmc.py",
+   "cu": "    if khong and (not co or khong.start() <= co.start()):\n",
+   "moi": "    if khong:\n",
+   "test": "tests/test_chuan_vong_doi_damocles_20261215.py"
+  },
+  {
+   "ma": "CVD-DMC-CO-LAP",
+   "chot": "[DAMOCLES] cụm «lập/gồm» ⇒ có lập",
+   "tep": "tools/hien_chuong_dmc.py",
+   "cu": "    if co:\n        return True\n",
+   "moi": "    if co:\n        return None\n",
+   "test": "tests/test_chuan_vong_doi_damocles_20261215.py"
+  },
+  {
+   "ma": "CVD-DMC-O-CAN",
+   "chot": "[DAMOCLES] mục hiến chương còn ô [CẦN] không tính là đủ",
+   "tep": "tools/hien_chuong_dmc.py",
+   "cu": "        elif not phan[so].strip() or PC.co_o_trong(phan[so]) or not PC.co_noi_dung_that(phan[so].strip()):\n",
+   "moi": "        elif not phan[so].strip():\n",
+   "test": "tests/test_chuan_vong_doi_damocles_20261215.py"
+  },
+  {
+   "ma": "CVD-DMC-G5-GOI",
+   "chot": "[DAMOCLES] G5 chấm sổ khuyến nghị DMC",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "    automatic.append(tieu_chi_dmc(study, out_dir, _thiet_ke, meta, has_real_data))\n",
+   "moi": "    pass\n",
+   "test": "tests/test_chuan_vong_doi_damocles_20261215.py"
+  },
+  {
+   "ma": "CVD-DMC-G5-CHAN",
+   "chot": "[DAMOCLES] G5 thiếu sổ khuyến nghị khi có dữ liệu thật ⇒ BLOCK",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "        return _criterion(\"G5-AUTO-17\", nhan, \"BLOCK\" if has_real_data else \"REVIEW\",\n",
+   "moi": "        return _criterion(\"G5-AUTO-17\", nhan, \"REVIEW\",\n",
+   "test": "tests/test_chuan_vong_doi_damocles_20261215.py"
+  },
+  {
+   "ma": "CVD-DMC-G5-KHONG-RO",
+   "chot": "[DAMOCLES] G5 mục 4 chưa rõ ⇒ REVIEW, không suy «không lập»",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "    if lap is None:\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_chuan_vong_doi_damocles_20261215.py"
+  },
+  {
+   "ma": "CVD-ROBME-GOI-G6",
+   "chot": "[ROB-ME] G6 chấm G6-AUTO-18",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "    trang_thai = _cham_rob_me(thu_muc, add, trang_thai)\n",
+   "moi": "    pass\n",
+   "test": "tests/test_chuan_vong_doi_rob_me_20261215.py"
+  },
+  {
+   "ma": "CVD-ROBME-G6-CHAN",
+   "chot": "[ROB-ME] khai sai mức phán xét ⇒ ❌ chặn",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "        add(\"G6-AUTO-18\", False, f\"{ROBME.VERSION}: \" + \"; \".join(van_de), True)\n",
+   "moi": "        add(\"G6-AUTO-18\", None, f\"{ROBME.VERSION}: \" + \"; \".join(van_de))\n",
+   "test": "tests/test_chuan_vong_doi_rob_me_20261215.py"
+  },
+  {
+   "ma": "CVD-ROBME-PHAN-DOAN",
+   "chot": "[ROB-ME] mức phán xét thuộc ba mức",
+   "tep": "tools/rob_me.py",
+   "cu": "        if muc.get(\"phan_doan\") not in PHAN_DOAN:\n",
+   "moi": "        if False:\n",
+   "test": "tests/test_chuan_vong_doi_rob_me_20261215.py"
+  },
+  {
+   "ma": "CVD-ROBME-O-CAN",
+   "chot": "[ROB-ME] trường còn ô [CẦN] không tính là có",
+   "tep": "tools/rob_me.py",
+   "cu": "            if not PC.co_noi_dung_that(muc.get(khoa)) or PC.co_o_trong(str(muc.get(khoa) or \"\")):\n",
+   "moi": "            if not muc.get(khoa):\n",
+   "test": "tests/test_chuan_vong_doi_rob_me_20261215.py"
+  },
+  {
+   "ma": "CVD-ROBME-BIEN-THE",
+   "chot": "[ROB-ME] tổng quan phạm vi/ô/gộp mạng lưới không áp dụng",
+   "tep": "tools/rob_me.py",
+   "cu": "    if BTTK.ma_bien_the(meta) in BIEN_THE_KHONG_AP_DUNG:\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_chuan_vong_doi_rob_me_20261215.py"
+  },
+  {
+   "ma": "CVD-ROBME-G7",
+   "chot": "[ROB-ME] G7 chép phán xét vào Kết quả (PRISMA 21)",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    if not ROBME.ap_dung(meta, \"sr_ma\"):\n",
+   "moi": "    if True:\n",
+   "test": "tests/test_chuan_vong_doi_rob_me_20261215.py"
+  },
+  {
+   "ma": "CVD-KCC-AP-DUNG",
+   "chot": "[CONSORT-Outcomes] chỉ áp chuỗi rct",
+   "tep": "tools/ket_cuc_consort.py",
+   "cu": "    if not ap_dung(design_code):\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_chuan_vong_doi_consort_outcomes_20261215.py"
+  },
+  {
+   "ma": "CVD-KCC-NHI-PHAN",
+   "chot": "[CONSORT-Outcomes] nhị phân có sẵn theo định nghĩa",
+   "tep": "tools/ket_cuc_consort.py",
+   "cu": "        elif la_nhi_phan(meta):\n",
+   "moi": "        elif False:\n",
+   "test": "tests/test_chuan_vong_doi_consort_outcomes_20261215.py"
+  },
+  {
+   "ma": "CVD-KCC-O-CAN",
+   "chot": "[CONSORT-Outcomes] lời khai còn ô [CẦN] không tính là có",
+   "tep": "tools/ket_cuc_consort.py",
+   "cu": "        if PC.co_noi_dung_that(v) and not PC.co_o_trong(str(v)):\n",
+   "moi": "        if v:\n",
+   "test": "tests/test_chuan_vong_doi_consort_outcomes_20261215.py"
+  },
+  {
+   "ma": "CVD-KCC-G1",
+   "chot": "[CONSORT-Outcomes] G1-HUMAN-02 thử nghiệm chưa khai ⇒ REVIEW",
+   "tep": "tools/g1_quality_gate.py",
+   "cu": "            and not consort_kc\n",
+   "moi": "            and True\n",
+   "test": "tests/test_chuan_vong_doi_consort_outcomes_20261215.py"
+  },
+  {
+   "ma": "CVD-KCC-K18",
+   "chot": "[CONSORT-Outcomes] K18 mục 14 đo cách tổng hợp",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "            _y(\"cách tổng hợp\", r\"cách tổng hợp|method of aggregation|aggregated? (as|by)|\"\n",
+   "moi": "            _y(\"cách tổng hợp\", r\"$^|\"\n",
+   "test": "tests/test_chuan_vong_doi_consort_outcomes_20261215.py"
+  },
+  {
+   "ma": "CVD-KCC-G7-CHEN",
+   "chot": "[CONSORT-Outcomes] G7 chép chỉ số phân tích/cách tổng hợp vào bản thảo",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "        ket_cuc_consort=KCC.dong_ban_thao(_doc_meta_g7(out_dir), design_code),\n",
+   "moi": "        ket_cuc_consort=\"\",\n",
+   "test": "tests/test_chuan_vong_doi_consort_outcomes_20261215.py"
+  }
+ ]
+}

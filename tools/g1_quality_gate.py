@@ -29,6 +29,7 @@ import bien_the_thiet_ke as _BT
 import cong_song as CS
 import g0_tong_hop as GT
 import hon_hop as _HH
+import ket_cuc_consort as KCC
 import khung_de_tai as KD
 import placeholder_contract as PC
 import skill_standards as S
@@ -123,9 +124,24 @@ _STANDARDS_BASIS = (
         "doi": "10.1136/bmj-2024-081123",
     },
     {
+        # 15/12/2026: thi hành ở ket_cuc_consort.kiem qua G1-HUMAN-02 (thử nghiệm)
+        "standard": "CONSORT-Outcomes 2022",
+        "scope": "Kết cục chính thử nghiệm đủ biến đo · chỉ số phân tích · cách tổng hợp · thời điểm",
+        "pmid": "36511921",
+        "doi": "10.1001/jama.2022.21022",
+    },
+    {
         "standard": A2X.VERSION,
         "scope": "Thử nghiệm có yếu tố phi tập trung, pragmatic và/hoặc RWD",
         "url": A2X.SOURCE_URL,
+    },
+    {
+        # 15/12/2026: thi hành ở annex2_quality_gate.kiem_precis2 — thử nghiệm khai yếu tố pragmatic phải có bảng
+        # chín miền 1–5 kèm lý do.
+        "standard": "PRECIS-2 2015",
+        "scope": "Mức thực dụng–giải thích của thiết kế thử nghiệm (chín miền) khi khai yếu tố pragmatic",
+        "pmid": "25956159",
+        "doi": "10.1136/bmj.h2147",
     },
     {
         "standard": "PRISMA-P 2015",
@@ -2061,11 +2077,15 @@ def evaluate_g1_quality(
             "qualitative_approach; không ép kết cục định lượng."
         )
     else:
+        # 15/12/2026 (CONSORT-Outcomes 2022 — CONSORT 2025 mục 14, SPIRIT 2025 mục 16): thử nghiệm chốt thêm chỉ số phân
+        # tích + cách tổng hợp của kết cục chính (nhị phân có sẵn theo định nghĩa)
+        consort_kc = KCC.kiem(meta, internal)
         objective_ok = (
             _list_complete(objectives)
             and outcome_complete
             and (internal != "sr_ma" or _filled(research_question))
             and not optional_residue
+            and not consort_kc
         )
         objective_evidence = (
             f"objectives={'đủ' if _list_complete(objectives) else 'thiếu'}; "
@@ -2080,10 +2100,14 @@ def evaluate_g1_quality(
             objective_evidence += (
                 f"; research_question={_mo_ta(research_question)}"
             )
+        if consort_kc:
+            objective_evidence += "; " + "; ".join(consort_kc)
         objective_evidence += optional_note
         objective_action = (
             "Điền objectives và primary_outcome gồm tên, định nghĩa/công cụ đo, "
             "thời điểm và loại dữ liệu."
+            + (" Thử nghiệm: khai thêm primary_outcome.analysis_metric (chỉ số phân tích) và "
+               "primary_outcome.aggregation (cách tổng hợp) — CONSORT-Outcomes 2022." if consort_kc else "")
         )
     human.append(_criterion(
         "G1-HUMAN-02",

@@ -98,9 +98,10 @@ def _xac_nhan_g6(out: Path, study: str) -> None:
     _G6LT.ghi_theo_g1(out, study)
     meta_p = out / "study_meta.json"
     meta = json.loads(meta_p.read_text(encoding="utf-8"))
-    meta.setdefault("gate_params", {})["G6"] = {
+    # gộp, không ghi đè: giữ lời khai khác của G6 (vd rob_me của tổng quan — ROB-ME 2023, 15/12/2026)
+    meta.setdefault("gate_params", {}).setdefault("G6", {}).update({
         "scripts_match_sap_confirmed": True, "reviewed_by_role": "STATISTICIAN",
-        "reviewed_at": datetime.now().date().isoformat(), "dau_van_tay_chot": G6Q.dau_van_tay_script(out, study)}
+        "reviewed_at": datetime.now().date().isoformat(), "dau_van_tay_chot": G6Q.dau_van_tay_script(out, study)})
     _ghi(meta_p, json.dumps(meta, ensure_ascii=False, indent=2))
     CS.xoa_dem()
 

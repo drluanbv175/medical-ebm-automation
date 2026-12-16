@@ -154,8 +154,10 @@ def _ho_so_g2_that(out: Path, thiet_ke: str) -> None:
     _ghi(cp_path, json.dumps(cp, ensure_ascii=False, indent=2))
     if thiet_ke == "rct":
         # G2-03: RCT có kế hoạch an toàn riêng (5 mục) + PI xác nhận ở gate_params.G2.safety_plan_confirmed.
-        _ghi(out / G2Q.ten_ke_hoach_an_toan(out.name), G2Q.khung_ke_hoach_an_toan(out.name).replace(
-            "[CẦN — chủ nhiệm điền]", "Nội dung chủ nhiệm đã điền và rà."))
+        # 15/12/2026 (DAMOCLES 2005): mục 4 khai rõ không lập DSMB/DMC
+        from tests.g5_test_helpers import ke_hoach_an_toan_day_du  # noqa: PLC0415
+
+        _ghi(out / G2Q.ten_ke_hoach_an_toan(out.name), ke_hoach_an_toan_day_du(out.name))
         meta_p = out / "study_meta.json"
         meta = json.loads(meta_p.read_text(encoding="utf-8"))
         meta["gate_params"].setdefault("G2", {})["safety_plan_confirmed"] = True

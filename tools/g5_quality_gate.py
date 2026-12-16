@@ -27,6 +27,7 @@ from pathlib import Path
 from typing import Any, Dict, Iterable, List, Mapping, Optional
 
 import gate_contract as GC
+import hien_chuong_dmc as DMC
 import import_real_dataset as RDI
 import pipeline_freshness as PF
 import placeholder_contract as PC
@@ -122,6 +123,13 @@ _DMP_NHAN_THAM_CHIEU = frozenset({"ICH E6(R3)"})
 _DMP_NHAN_KHOA = "KHÓA CƠ SỞ DỮ LIỆU"
 
 STANDARDS_BASIS = (
+    {
+        # 15/12/2026: thi hành ở hien_chuong_dmc (DAMOCLES Study Group, Lancet 2005;365:711-22).
+        "standard": "DAMOCLES 2005",
+        "scope": "Sổ khuyến nghị của hội đồng giám sát dữ liệu trước khi khoá dữ liệu (G5-AUTO-17)",
+        "pmid": "15721478",
+        "doi": "10.1016/S0140-6736(05)17965-3",
+    },
     {
         "standard": "ICH E6(R3), Principles and Annex 1",
         "scope": (
@@ -1190,6 +1198,35 @@ def go_mu_chua_ghi(study: str, repo_root: Optional[Path] = None) -> Optional[str
     return None
 
 
+def tieu_chi_dmc(study: str, out_dir: Path, design_code: str, meta: Optional[Mapping[str, Any]],
+                 has_real_data: bool) -> Dict[str, str]:
+    """G5-AUTO-17 (15/12/2026, DAMOCLES 2005 — PMID 15721478): thử nghiệm có hội đồng giám sát dữ liệu phải lưu sổ
+    khuyến nghị của hội đồng (phiên họp, khuyến nghị kèm căn cứ, phản hồi của ban điều hành) TRƯỚC khi khoá dữ liệu.
+
+    Có lập hay không đọc từ mục 4 kế hoạch an toàn G2 (`hien_chuong_dmc.lap_dmc_theo_ke_hoach`). Không phải thử nghiệm
+    can thiệp ⇒ không áp dụng; khai không lập ⇒ không áp dụng; chưa khai rõ ⇒ REVIEW (không suy «không lập»)."""
+    import g2_quality_gate as G2Q  # noqa: PLC0415 — nạp muộn: G2 nặng, chỉ cần khi chấm tiêu chí này
+
+    nhan = f"Hội đồng giám sát dữ liệu ({DMC.VERSION}): sổ khuyến nghị lưu trước khi khoá dữ liệu"
+    hanh = (f"Điền {DMC.ten_so_khuyen_nghi(study)} đủ 3 mục theo biên bản thật của hội đồng (phiên họp; khuyến nghị và "
+            "căn cứ; phản hồi của ban điều hành).")
+    if not G2Q.can_ke_hoach_an_toan(design_code, meta):
+        return _criterion("G5-AUTO-17", nhan, "PASS", "không áp dụng — không phải thử nghiệm can thiệp", hanh)
+    lap = DMC.lap_dmc_theo_ke_hoach(out_dir, study)
+    if lap is False:
+        return _criterion("G5-AUTO-17", nhan, "PASS", "không áp dụng — kế hoạch an toàn G2 khai không lập DSMB/DMC",
+                          hanh)
+    if lap is None:
+        return _criterion("G5-AUTO-17", nhan, "REVIEW",
+                          f"mục 4 của {DMC.ten_ke_hoach_an_toan(study)} chưa khai rõ có hay không lập DSMB/DMC — "
+                          "không đo được (G2-AUTO-07 chấm mục này)", hanh)
+    van_de = DMC.kiem_so_khuyen_nghi(out_dir, study)
+    if van_de:
+        return _criterion("G5-AUTO-17", nhan, "BLOCK" if has_real_data else "REVIEW",
+                          f"{DMC.ten_so_khuyen_nghi(study)}: " + "; ".join(van_de), hanh)
+    return _criterion("G5-AUTO-17", nhan, "PASS", f"{DMC.ten_so_khuyen_nghi(study)} đủ 3 mục", hanh)
+
+
 def evaluate_study(
     study: str,
     out_dir: Path,
@@ -1683,6 +1720,8 @@ def evaluate_study(
     _thiet_ke = str(GC.resolve_design_code(out_dir, default="")[0] or "").strip().lower()
     automatic.append(tieu_chi_giu_mu(study, out_dir, _thiet_ke, _ops_tho, lock, has_real_data, root))
     automatic.append(tieu_chi_tham_dinh_he_thong(_ops_tho, intake, has_real_data))
+    # THÊM 15/12/2026 (DAMOCLES 2005): thử nghiệm có DSMB/DMC lưu sổ khuyến nghị trước khoá dữ liệu.
+    automatic.append(tieu_chi_dmc(study, out_dir, _thiet_ke, meta, has_real_data))
 
     g5_approved = bool(
         checkpoint_path.exists()

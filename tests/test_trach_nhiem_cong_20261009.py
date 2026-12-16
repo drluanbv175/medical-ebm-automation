@@ -107,7 +107,9 @@ def test_tong_so_tieu_chi_da_gan():
     # 08/12/2026: 226 → 228 — thêm G0-AUTO-09 (T3/T4 có và đạt kiểm máy, G0-T4) và G0-HUMAN-09 (bộ kết cục cốt lõi
     # COMET, PI@G0-T1) — chuẩn G0-2026.2, bác sĩ duyệt phương án (b) phần (i)+(iii) của gói đánh giá cổng G0.
     # 08/12/2026: 228 → 230 — G5-AUTO-15 (giữ mù) + G5-AUTO-16 (thẩm định hệ thống), bác sĩ «duyệt A» gói NTD-00.
-    assert sum(len(v) for v in HD.PHAN_CONG.values()) == 230
+    # 15/12/2026: 230 → 232 — G5-AUTO-17 (sổ khuyến nghị DMC, DAMOCLES 2005, G5-T1) + G6-AUTO-18 (ROB-ME 2023, G6-T2) —
+    # bác sĩ 15/12 «Hãy hoàn chỉnh mọi vấn đề của mọi loại nghiên cứu y khoa».
+    assert sum(len(v) for v in HD.PHAN_CONG.values()) == 232
 
 
 @pytest.mark.parametrize("gate", HD.CONG)

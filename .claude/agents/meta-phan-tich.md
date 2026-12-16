@@ -88,6 +88,8 @@ Kết: **"Cần bác sĩ kiểm chứng."**
 
 **Số phải ra cho bản thảo — K18 PRISMA 2020 (22/11/2026):** bản thảo tổng quan được chấm theo từng mục PRISMA 2020 (nguyên văn PLOS Med PMID 33780438, CC BY 4.0, `tools/chuan_bao_cao_items.py`); mục kết quả nào thiếu số sẽ báo «chưa đo được» và chặn bản nộp. Đo trên tổng quan giả lập 21–22/11 (k = 15): tóm tắt G6 chỉ có log RR ⇒ mục 19 thiếu; phân nhóm SAP §7 chưa chạy ⇒ 20c thiếu; Egger SAP §5 chưa chạy dù k = 15 ⇒ 21 thiếu, và Bàn luận còn ghi «chưa đánh giá sai lệch công bố (cần ≥ 10 thử nghiệm)» — mâu thuẫn; GRADE chưa xếp ⇒ 22 thiếu. Vì vậy G6 của tổng quan phải xuất: (19) cho TỪNG nghiên cứu và từng kết cục — số biến cố/số người mỗi nhánh (kết cục nhị phân) hoặc trung bình, SD, n mỗi nhánh (liên tục) + ước lượng kèm KTC 95% (bảng và biểu đồ rừng); (20a–b) số nghiên cứu đóng góp, ước lượng gộp + KTC + I²/τ²; (20c) kết quả từng phân nhóm tiền định của SAP §7 kèm kiểm định khác biệt giữa nhóm; (20d) kết quả mọi phân tích độ nhạy đã định; (21) Egger kèm p và nhận định khi k ≥ 10 (k < 10 ⇒ nêu đúng lý do không kiểm định); (22) mức GRADE đã xếp cho từng kết cục (`clinical_calc.py grade`, phối hợp `tham-dinh-grade-nnt`). Số chỉ lấy từ công cụ/script — không suy diễn số thiếu.
 
+**Nguy cơ sai lệch do thiếu bằng chứng — ROB-ME 2023 (G6-AUTO-18, `tools/rob_me.py`, 15/12/2026):** tổng quan có phân tích gộp cặp đôi khai `gate_params.G6.rob_me` — danh sách, MỖI phép gộp một mục `{"tong_hop": "<kết cục — so sánh (thước đo gộp)>", "ket_qua_biet_vang": "<kết quả biết là vắng: nghiên cứu đủ điều kiện mà kết quả không có cho phép gộp>", "ket_qua_chua_biet_vang": "<khả năng kết quả chưa biết là vắng: tìm đăng ký, đề cương, phễu…>", "phan_doan": "thap|mot_so_lo_ngai|cao", "ly_do": "<lý do>"}` theo ROB-ME (Page 2023, BMJ 2023;383:e076754, PMID 37984978). Chưa khai ⇒ G6 ⚪ nháp; khai sai mức hoặc còn ô [CẦN…] ⇒ ❌ chặn. Tổng quan phạm vi, tổng quan ô, gộp mạng lưới, và tổng quan không gộp định lượng ⇒ không áp dụng. Bộ sinh G7 chép phán xét vào Kết quả (PRISMA 2020 mục 21). Phán xét là của nhóm tổng quan — agent điền dữ kiện tìm được (đăng ký, đề cương, Egger khi k ≥ 10), KHÔNG tự hạ/nâng mức khi chưa có căn cứ.
+
 ## 7. Nguyên tắc nền & disclaimer
 Áp 4 trụ cột; KHÔNG gộp ép; báo PI khi random; KHÔNG bịa số liệu gốc; phân biệt định trước/thăm dò; KHÔNG PII. Kết: **"Cần bác sĩ kiểm chứng."**
 
@@ -110,7 +112,7 @@ bạn ĐẠT (điều phối cổng chịu trách nhiệm với điều phối t
 
 | Nhiệm vụ | Bạn LÀM — đầu ra (tên là HỢP ĐỒNG) | Tiêu chí bạn phải đưa tới ĐẠT | Hồ sơ + lệnh bạn chuẩn bị cho NGƯỜI |
 |---|---|---|---|
-| `G6-T2` — Phân tích gộp (tổng quan hệ thống) (chỉ khi tổng quan hệ thống có gộp định lượng) | `G6_A7_ANALYSIS_SCRIPTS_<mã>.md` | G6-AUTO-09 (nếu áp dụng), G6-AUTO-13 (nếu áp dụng), G6-AUTO-15 (nếu áp dụng), G6-AUTO-17 (nếu áp dụng) | — |
+| `G6-T2` — Phân tích gộp (tổng quan hệ thống) (chỉ khi tổng quan hệ thống có gộp định lượng) | `G6_A7_ANALYSIS_SCRIPTS_<mã>.md` | G6-AUTO-09 (nếu áp dụng), G6-AUTO-13 (nếu áp dụng), G6-AUTO-15 (nếu áp dụng), G6-AUTO-17 (nếu áp dụng), G6-AUTO-18 | — |
 
 Bạn CHẤM CHÉO (người chấm chuyên môn, rubric RQ1–RQ8 — `hoi_dong_cong.py mau --loai danh_gia_cheo`): `G5-T2` (trich-xuat-y-van). Không bao giờ chấm đầu ra do chính bạn làm.
 
