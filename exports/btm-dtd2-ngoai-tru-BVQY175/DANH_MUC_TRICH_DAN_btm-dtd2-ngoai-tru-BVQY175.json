@@ -307,6 +307,25 @@
   },
   {
    "pmid": null,
+   "doi": "10.59354/ydth175.2023.227",
+   "vai": "bo_sung",
+   "lien_quan": "gian_tiep",
+   "id": "T61",
+   "dung_o": "G0 tổng hợp bằng chứng — bối cảnh trong nước (cùng bệnh viện): Bảng 3 lựa chọn SGLT2-i hoặc GLP-1 RA ở người kèm bệnh thận mạn",
+   "khoi_phuc": {
+    "ngay": "2026-12-16",
+    "can_cu": "Lý do loại «khong_lay_duoc_toan_van» (25/10/2026) hết hiệu lực: toàn văn đã lưu toan_van_trong_nuoc/DOI-10.59354_ydth175.2023.227.pdf theo lời bác sĩ «Duyệt cả hai» (16/12/2026); bài đạt tiêu chí giữ (3) bối cảnh trong nước của quyet_dinh_loai_bo; G0 tổng hợp dẫn bài này.",
+    "quy_trinh": "quyet_dinh_loai_bo.nguoi_de_xuat: «khôi phục mục nào thì chuyển từ loai_bo về trich_dan»",
+    "capa": "CAPA-20261216-01",
+    "loai_bo_truoc": {
+     "ngay": "2026-10-25",
+     "nhom_ly_do": "khong_lay_duoc_toan_van",
+     "ly_do": "Tạp chí Y Dược Thực hành 175: trang tạp chí bị chặn (chứng chỉ TLS sai miền), không lấy được PDF. Thêm lại được nếu bác sĩ có PDF từ toà soạn. Cập nhật 2026-12-16: ĐÃ có PDF — tải từ miền mới của tạp chí (jpmp175.vn; DOI còn trỏ miền cũ lỗi chứng chỉ) theo lời bác sĩ «Duyệt cả hai», lưu toan_van_trong_nuoc/DOI-10.59354_ydth175.2023.227.pdf; đọc toàn văn ⇒ G0 xếp gián tiếp (Bảng 3: chọn SGLT2-i hoặc GLP-1 RA ở người kèm bệnh thận mạn, quần thể con). Lý do loại «không lấy được toàn văn» hết hiệu lực — đưa lại vào TLTK hay không quyết khi sinh lại đề cương (G1)."
+    }
+   }
+  },
+  {
+   "pmid": null,
    "doi": "10.51298/vmj.v556i1.16273",
    "vai": "bo_sung",
    "lien_quan": "gian_tiep",
@@ -632,16 +651,6 @@
    "id": "T47",
    "nhom_ly_do": "it_phu_hop_voi_de_tai",
    "ly_do": "Nghiên cứu dấu ấn sinh học (homocystein) — không đo chuỗi phát hiện–ghi nhận–điều trị.",
-   "ngay": "2026-10-25"
-  },
-  {
-   "pmid": null,
-   "doi": "10.59354/ydth175.2023.227",
-   "vai": "bo_sung",
-   "lien_quan": "gian_tiep",
-   "id": "T61",
-   "nhom_ly_do": "khong_lay_duoc_toan_van",
-   "ly_do": "Tạp chí Y Dược Thực hành 175: trang tạp chí bị chặn (chứng chỉ TLS sai miền), không lấy được PDF. Thêm lại được nếu bác sĩ có PDF từ toà soạn.",
    "ngay": "2026-10-25"
   },
   {
