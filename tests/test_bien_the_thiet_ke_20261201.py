@@ -96,6 +96,8 @@ THAM_SO_HOP_LE = {
     "pilot_feasibility": {"tham_so": {"ty_le_ky_vong": 0.8, "nua_do_rong": 0.1},
                           "ket_qua": "60 người ngẫu nhiên hoá (30 mỗi nhóm); nửa độ rộng KTC 95% Wilson ±9,98%"},
 }
+#: 16/12/2026 — cải tiến chất lượng kế thừa bộ máy ITS (`bien_the_thiet_ke.bo_may`) ⇒ cùng tham số, cùng số bộ tính ra
+THAM_SO_HOP_LE["quality_improvement"] = THAM_SO_HOP_LE["interrupted_time_series"]
 
 
 def _meta(khoi=None, design=None):
@@ -110,8 +112,9 @@ def _meta(khoi=None, design=None):
 def test_so_bien_the_hop_le():
     # 06/12/2026: + repeated_measures (M1), + competing_risks (nguy cơ cạnh tranh, M2),
     # + propensity_weighting (IPTW, M3), + count_outcome (kết cục đếm nhị thức âm, M4),
-    # + method_agreement (đồng thuận hai phương pháp đo, M5); 15/12/2026: + pilot_feasibility (CONSORT Pilot 2016)
-    assert len(BT.BIEN_THE) == 18
+    # + method_agreement (đồng thuận hai phương pháp đo, M5); 15/12/2026: + pilot_feasibility (CONSORT Pilot 2016);
+    # 16/12/2026: + quality_improvement (SQUIRE 2.0, kế thừa bộ máy ITS)
+    assert len(BT.BIEN_THE) == 19
     for ma, bt in BT.BIEN_THE.items():
         assert set(bt["ma_chuoi"]) <= S.MA_THIET_KE_CHUOI, ma
         assert S.ma_thiet_ke_chuoi(ma) is None, f"{ma} trùng mã chuỗi — pin không bị G1-AUTO-02c chặn"

@@ -586,6 +586,13 @@
    ],
    "source": "pubmed"
   },
+  "26369893": {
+   "source": "pubmed",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "status": "ok"
+  },
   "26462494": {
    "status": "ok",
    "sources_tried": [
@@ -3763,6 +3770,28 @@
    "volume": "13",
    "issue": "3",
    "pages": "132-40"
+  },
+  "26369893": {
+   "authors": "Ogrinc G, Davies L, Goodman D, Batalden P, Davidoff F",
+   "authors_6": [
+    "Ogrinc G",
+    "Davies L",
+    "Goodman D",
+    "Batalden P",
+    "Davidoff F",
+    "Stevens D"
+   ],
+   "doi": "10.1136/bmjqs-2015-004411",
+   "issue": "12",
+   "journal": "BMJ quality & safety",
+   "journal_abbr": "BMJ Qual Saf",
+   "n_authors": 6,
+   "pages": "986-992",
+   "pmcid": "PMC5256233",
+   "status": "resolved",
+   "title": "SQUIRE 2.0 (Standards for QUality Improvement Reporting Excellence): revised publication guidelines from a detailed consensus process.",
+   "volume": "25",
+   "year": "2016"
   },
   "26462494": {
    "status": "resolved",

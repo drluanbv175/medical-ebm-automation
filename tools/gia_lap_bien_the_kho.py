@@ -506,6 +506,8 @@ def kich_ban_kho() -> Dict[str, Dict[str, Any]]:  # noqa: PLR0915 — dữ liệ
     kb["rct_bat_cheo"] = _bat_cheo(rct, vi, tt)  # 04/12/2026: biến thể bắt chéo 2 × 2 (Hills–Armitage)
     kb["rct_thi_diem"] = _thi_diem(rct, vi)  # 15/12/2026: thí điểm/khả thi (CONSORT Pilot 2016)
     kb["thuan_tap_its"] = _chuoi_thoi_gian(coh, vi, tt)  # 04/12/2026: chuỗi thời gian ngắt quãng (hồi quy phân đoạn)
+    # 16/12/2026: cải tiến chất lượng (SQUIRE 2.0) — cùng đề tài ITS, khai biến thể kế thừa bộ máy ITS
+    kb["thuan_tap_cai_tien_cl"] = _cai_tien_chat_luong(kb["thuan_tap_its"], vi)
     kb["thuan_tap_truoc_sau"] = _truoc_sau(coh, vi, tt)  # 05/12/2026: trước–sau ghép cặp (McNemar, t ghép cặp)
     kb["thuan_tap_mot_nhanh"] = _mot_nhanh(kb["thuan_tap_truoc_sau"], vi)  # 08/12/2026: một nhánh Simon 5/15 → 18/46
     kb["rct_do_lap"] = _do_lap(rct, vi)  # 06/12/2026: RCT đo lặp (mô hình hỗn hợp nhóm × thời gian)
@@ -2021,6 +2023,109 @@ def _ho_so_its(coh: Dict[str, Any], cc_dac_thu: Dict[str, Any], sd_khong_ap_dung
         "routine_database_access": ("Nhóm nghiên cứu được đơn vị cấp quyền truy vấn hồ sơ điện tử ngoại trú giai đoạn "
                                     "2023–2026; quản lý dữ liệu chạy truy vấn tổng hợp, người phân tích chỉ nhận chuỗi "
                                     "tổng hợp theo tháng")}
+    return hs
+
+
+def _cai_tien_chat_luong(its: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, Any]:
+    """CẢI TIẾN CHẤT LƯỢNG đánh giá bằng chuỗi thời gian ngắt quãng (16/12/2026 — phạm vi mọi loại nghiên cứu: loại
+    «quality_improvement», chuẩn SQUIRE 2.0, PMID 26369893, phải đi trọn G0 → G10 trên CI).
+
+    Kế thừa kịch bản ITS (cùng mã đề tài + chủ đề ⇒ đọc thẳng nền G0 của gốc, `nen_g0_tu`; tiêu đề riêng `tieu_de`):
+    cùng chương trình chuẩn hoá kiểm soát tăng huyết áp, nay được trình bày đúng bản chất là MỘT SÁNG KIẾN CẢI TIẾN do
+    tổ cải tiến của phòng khám thiết kế theo Mô hình cải tiến (chu trình PDSA) và triển khai từ tháng 25; đề tài khai
+    biến thể `quality_improvement` (kế thừa bộ máy ITS — hồi quy phân đoạn, bộ tính số điểm thời gian) cùng các yếu tố
+    SQUIRE 2.0: vấn đề tại chỗ (mục 3), khung lý thuyết (5), bối cảnh và đánh giá liên tục (7, 10b), can thiệp và đội
+    (8a, 8b), diễn tiến theo thời gian (13a), thước đo quá trình–kết cục–cân bằng (10a), hệ quả ngoài ý muốn và chi phí
+    (13e, 15e). Nhóm nghiên cứu đánh giá HỒI CỨU, không phân bổ người tham gia ⇒ không phải thử nghiệm theo ICMJE (PI
+    khai). Mọi số liệu là MÔ PHỎNG."""
+    ql = _sao(its, id_test="cohort_cai_tien_chat_luong", nen_g0_tu="thuan_tap_its",
+              mo_ta=("Cải tiến chất lượng (SQUIRE 2.0) đánh giá bằng chuỗi thời gian ngắt quãng 24 + 24 tháng (sáng "
+                     "kiến kiểm soát tăng huyết áp)"),
+              tieu_de=("Sáng kiến cải tiến chất lượng kiểm soát tăng huyết áp tại phòng khám ngoại trú: đánh giá bằng "
+                       "chuỗi thời gian ngắt quãng"))
+    g1 = ql["pi"]["G1"]
+    g1.update({
+        "design_rationale": vi("Sáng kiến cải tiến chất lượng do tổ cải tiến của phòng khám triển khai cho toàn phòng "
+                               "khám từ một tháng xác định nên không thể phân bổ ngẫu nhiên; dữ liệu thường quy theo "
+                               "tháng có sẵn trước và sau, nên tác động của sáng kiến được đánh giá bằng chuỗi thời "
+                               "gian ngắt quãng — so sánh với xu hướng trước kéo dài, kiểm soát được xu hướng nền mà "
+                               "đánh giá trước–sau đơn thuần bỏ qua; báo cáo theo SQUIRE 2.0"),
+        "background_problem": vi("Tại phòng khám ngoại trú, năm 2024 chỉ khoảng 45% người tăng huyết áp đạt huyết áp "
+                                 "< 140/90 mmHg ở lần khám cuối trong tháng; huyết áp không kiểm soát là gánh nặng "
+                                 "chính của phòng khám (tái khám, tăng liều chậm). Chương trình có sổ quản lý và "
+                                 "phác đồ chuẩn hoá đã nâng tỷ lệ kiểm soát ở hệ thống y tế lớn (PMID 23989679)"),
+    })
+    k = g1["bien_the_thiet_ke"]
+    k.update({
+        "ma": "quality_improvement",
+        "ly_do": ("Sáng kiến cải tiến do tổ cải tiến của phòng khám triển khai cho toàn phòng khám từ 01/2025; chuỗi "
+                  "tháng dài trước và sau cho phép tách tác động của sáng kiến khỏi xu hướng nền; báo cáo theo SQUIRE "
+                  "2.0"),
+        "van_de_tai_cho": ("Tại phòng khám ngoại trú, năm 2024 chỉ khoảng 45% người tăng huyết áp đạt huyết áp < "
+                           "140/90 mmHg ở lần khám cuối trong tháng; tầm quan trọng: huyết áp không kiểm soát làm "
+                           "tăng lượt tái khám và chậm tăng liều — vấn đề tại chỗ tổ cải tiến chọn ưu tiên"),
+        "khung_ly_thuyet": ("Mô hình cải tiến (Model for Improvement) với chu trình Lập kế hoạch–Thực hiện–Nghiên "
+                            "cứu–Hành động (PDSA); lý do kỳ vọng can thiệp có hiệu quả: sổ quản lý không bỏ sót người "
+                            "chưa đạt, phác đồ theo bậc rút ngắn thời gian tăng liều, điều dưỡng đo lại giảm phân loại "
+                            "sai — cùng các thành phần của chương trình Kaiser Permanente (PMID 23989679)"),
+        "boi_canh": ("Phòng khám ngoại trú một bệnh viện, 180–320 người tăng huyết áp có lần khám mỗi tháng, hồ sơ "
+                     "điện tử dùng từ 2022; yếu tố bối cảnh (số điều dưỡng, đổi phần mềm hồ sơ, đổi hướng dẫn quốc "
+                     "gia, thuốc sẵn có) được tổ cải tiến ghi nhận hằng tháng trong suốt dự án"),
+        "can_thiep_cai_tien": ("Ba thành phần triển khai đồng loạt từ tháng 25: sổ quản lý người tăng huyết áp rà soát "
+                               "hằng tuần, phác đồ điều trị theo bậc đặt tại bàn khám, điều dưỡng đo lại huyết áp "
+                               "sau 5 "
+                               "phút khi lần đo đầu ≥ 140/90 mmHg; đội cải tiến gồm 1 bác sĩ trưởng nhóm, 2 bác sĩ "
+                               "điều "
+                               "trị, 2 điều dưỡng và 1 nhân viên công nghệ thông tin"),
+        "chu_trinh_cai_tien": ("Trước mốc, đội thử quy trình trên giấy và với nhân viên (không áp dụng cho người bệnh) "
+                               "qua hai chu trình PDSA; tháng 25 triển khai cho mọi buồng khám; sau mốc, điều chỉnh "
+                               "nhỏ "
+                               "(giờ rà soát sổ, mẫu phiếu đo lại) ghi theo tháng trên dòng thời gian dự án, không đổi "
+                               "mốc phân tích"),
+        "thuoc_do": ("Thước đo kết cục: tỷ lệ người tăng huyết áp đạt < 140/90 mmHg ở lần khám cuối trong tháng; "
+                     "thước đo quá trình: tỷ lệ người có tên trong sổ quản lý, tỷ lệ lần khám được đo lại khi lần đầu "
+                     "chưa đạt (báo cáo mô tả theo tháng từ sổ cải tiến); thước đo cân bằng: số lần khám ghi hạ huyết "
+                     "áp có triệu chứng; định nghĩa vận hành thống nhất mọi tháng, độ tin cậy kiểm bằng đối chiếu 5% "
+                     "lần khám với hồ sơ giấy"),
+        "he_qua_ngoai_y_muon": ("Tổ cải tiến ghi hằng tháng hệ quả ngoài ý muốn (hạ huyết áp có triệu chứng, thời "
+                                "gian chờ khám, khối lượng việc của điều dưỡng) và chi phí (giờ công điều dưỡng, in "
+                                "phác đồ); báo cáo mô tả, không kiểm định")})
+    ql["ho_so_tron_vong"] = _ho_so_cai_tien_chat_luong(its["ho_so_tron_vong"])
+    return ql
+
+
+def _ho_so_cai_tien_chat_luong(goc: Dict[str, Any]) -> Dict[str, Any]:
+    """Hồ sơ trọn vòng (G2 → G10) của kịch bản cải tiến chất lượng — sao từ hồ sơ ITS, ghi đè lời trình bày SQUIRE 2.0
+    (bàn luận: điểm mạnh 14b, tác động lên con người và hệ thống 15c, khác biệt so với dự kiến 15d, tính hữu ích 17a,
+    bền vững 17b, khả năng lan rộng 17c, hàm ý 17d, bước tiếp theo 17e)."""
+    hs = copy.deepcopy(goc)
+    hs["G2"] = {**hs["G2"], "public_title": "Sáng kiến cải tiến chất lượng kiểm soát tăng huyết áp tại phòng khám"}
+    dg = hs["dien_giai"]
+    dg["muc_4"] = dg["muc_4"].replace(
+        "Điểm mạnh: chuỗi {n} tháng", "Điểm mạnh: sáng kiến được thiết kế theo Mô hình cải tiến và đánh giá bằng "
+                                      "chuỗi {n} tháng")
+    dg["muc_5"] = ("Thay đổi mức quan sát được ({its_muc} điểm %) được đặt cạnh mức kỳ vọng 10 điểm % dùng khi tính số "
+                   "điểm thời gian; khác biệt giữa hai con số, nếu có, cần đọc cùng bối cảnh của phòng khám (số điều "
+                   "dưỡng, đổi phần mềm hồ sơ). Tác động lên nhân viên và quy trình: điều dưỡng nhận thêm việc đo lại, "
+                   "sổ quản lý thành một bước cố định của buổi khám. Hàm ý cho thực hành: nếu thay đổi mức vững ở định "
+                   "nghĩa thay thế và độ nhạy, sáng kiến hữu ích cho phòng khám và có căn cứ duy trì; tính bền vững "
+                   "phụ thuộc nhân lực điều dưỡng; chưa đủ để kết luận về biến cố tim mạch. Khả năng nhân rộng sang "
+                   "phòng khám khác cần đánh giá bối cảnh tương tự. Bước tiếp theo: nghiên cứu tiếp bằng chuỗi có đối "
+                   "chứng ở phòng khám chưa triển khai và đánh giá chi phí.")
+    hs["phan_bien_G8"] = {
+        **hs["phan_bien_G8"],
+        "ten_bai": "Sáng kiến cải tiến chất lượng kiểm soát tăng huyết áp: chuỗi thời gian ngắt quãng",
+        "thiet_ke": "Cải tiến chất lượng đánh giá bằng chuỗi thời gian ngắt quãng (hồi cứu, chuỗi tổng hợp theo tháng)",
+        "checklist": "SQUIRE 2.0 + STROBE + RECORD (dữ liệu thu thập thường quy)"}
+    g10 = {k: v for k, v in hs["dac_ta_G10"].items() if k != "theoretical_framework_not_applicable"}
+    g10.update({
+        "theoretical_framework": ("Mô hình cải tiến (Model for Improvement) với chu trình PDSA; logic sáng kiến: sổ "
+                                  "quản lý, phác đồ theo bậc và đo lại huyết áp rút ngắn thời gian đạt kiểm soát"),
+        "summary": ("Bối cảnh: tỷ lệ kiểm soát huyết áp ở người tăng huyết áp tại phòng khám còn thấp. Mục tiêu: ước "
+                    "lượng thay đổi mức và độ dốc của tỷ lệ kiểm soát hằng tháng sau sáng kiến cải tiến chất lượng. "
+                    "Phương pháp: chuỗi thời gian ngắt quãng 24 + 24 tháng từ hồ sơ điện tử, hồi quy phân đoạn sai số "
+                    "AR(1), REML; báo cáo theo SQUIRE 2.0.")})
+    hs["dac_ta_G10"] = g10
     return hs
 
 

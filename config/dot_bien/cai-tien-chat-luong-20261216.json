@@ -1,0 +1,93 @@
+{
+ "ghi_chu": "Mảnh của PR biến thể cải tiến chất lượng (16/12/2026 — quality_improvement, SQUIRE 2.0, Ogrinc 2016 PMID 26369893): cơ chế biến thể KẾ THỪA BỘ MÁY (bo_may) — QI chạy bộ tính, khung biểu bảng, SAP/G6 của chuỗi thời gian ngắt quãng; SQUIRE 2.0 vào K17/K18; kịch bản giả lập trọn vòng cohort_cai_tien_chat_luong.",
+ "dot_bien": [
+  {
+   "ma": "QI-BO-MAY-GOC",
+   "chot": "[Cải tiến chất lượng] bo_may() trả mã gốc của biến thể kế thừa",
+   "tep": "tools/bien_the_thiet_ke.py",
+   "cu": "    return str(BIEN_THE.get(m, {}).get(\"bo_may\") or m)\n",
+   "moi": "    return m\n",
+   "test": "tests/test_bien_the_cai_tien_chat_luong_20261216.py"
+  },
+  {
+   "ma": "QI-KE-THUA-MUC",
+   "chot": "[Cải tiến chất lượng] Biến thể kế thừa vẫn phải khai đủ yếu tố thiết kế của bộ máy gốc (ITS)",
+   "tep": "tools/bien_the_thiet_ke.py",
+   "cu": "    ra[\"muc\"] = tuple(rieng.get(\"muc\") or ()) + tuple(BIEN_THE[goc][\"muc\"])\n",
+   "moi": "    ra[\"muc\"] = tuple(rieng.get(\"muc\") or ())\n",
+   "test": "tests/test_bien_the_cai_tien_chat_luong_20261216.py"
+  },
+  {
+   "ma": "QI-CHUAN-SQUIRE",
+   "chot": "[Cải tiến chất lượng] Sổ biến thể kéo SQUIRE 2.0 vào chuẩn báo cáo (K17/K18)",
+   "tep": "tools/bien_the_thiet_ke.py",
+   "cu": "    \"chuan_bao_cao\": (_SQUIRE,),\n",
+   "moi": "    \"chuan_bao_cao\": (),\n",
+   "test": "tests/test_bien_the_cai_tien_chat_luong_20261216.py"
+  },
+  {
+   "ma": "QI-BI-DANH-SQUIRE",
+   "chot": "[Cải tiến chất lượng] Bí danh «squire» trỏ về biến thể quality_improvement",
+   "tep": "tools/bien_the_thiet_ke.py",
+   "cu": "\"squire\": \"quality_improvement\"})",
+   "moi": "})",
+   "test": "tests/test_bien_the_cai_tien_chat_luong_20261216.py"
+  },
+  {
+   "ma": "QI-ICMJE",
+   "chot": "[Cải tiến chất lượng] Biến thể thuộc nhóm phải khai ICMJE như ITS",
+   "tep": "tools/bien_the_thiet_ke.py",
+   "cu": "BIEN_THE_CAN_KHAI_ICMJE = BIEN_THE_CAN_KHAI_ICMJE | {\"quality_improvement\"}",
+   "moi": "BIEN_THE_CAN_KHAI_ICMJE = BIEN_THE_CAN_KHAI_ICMJE | set()",
+   "test": "tests/test_bien_the_cai_tien_chat_luong_20261216.py"
+  },
+  {
+   "ma": "QI-THAM-SO-BO-MAY",
+   "chot": "[Cải tiến chất lượng] co_mau_cho_g3 đối chiếu so_diem_truoc/so_diem_sau theo bộ máy gốc",
+   "tep": "tools/bien_the_thiet_ke.py",
+   "cu": "_THAM_SO_TU_KHOI.get(bo_may(ma), ())",
+   "moi": "_THAM_SO_TU_KHOI.get(ma, ())",
+   "test": "tests/test_bien_the_cai_tien_chat_luong_20261216.py"
+  },
+  {
+   "ma": "QI-CMB-CO-BO-TINH",
+   "chot": "[Cải tiến chất lượng] Biến thể được kê là có bộ tính cỡ mẫu",
+   "tep": "tools/co_mau_bien_the.py",
+   "cu": "BIEN_THE_CO_BO_TINH = BIEN_THE_CO_BO_TINH + (\"quality_improvement\",)",
+   "moi": "BIEN_THE_CO_BO_TINH = BIEN_THE_CO_BO_TINH + ()",
+   "test": "tests/test_bien_the_cai_tien_chat_luong_20261216.py"
+  },
+  {
+   "ma": "QI-CMB-GOC-TINH",
+   "chot": "[Cải tiến chất lượng] tinh() tính biến thể kế thừa bằng bộ tính của gốc",
+   "tep": "tools/co_mau_bien_the.py",
+   "cu": "    ma = _goc(ma)\n",
+   "moi": "    ma = str(ma)\n",
+   "test": "tests/test_bien_the_cai_tien_chat_luong_20261216.py"
+  },
+  {
+   "ma": "QI-CMB-GOC-NTT",
+   "chot": "[Cải tiến chất lượng] n_toi_thieu() tính bằng bộ tính gốc, báo lại mã đã khai",
+   "tep": "tools/co_mau_bien_the.py",
+   "cu": "ma_khai, ma = ma, _goc(ma)",
+   "moi": "ma_khai, ma = ma, ma",
+   "test": "tests/test_bien_the_cai_tien_chat_luong_20261216.py"
+  },
+  {
+   "ma": "QI-KHUNG-BO-MAY",
+   "chot": "[Cải tiến chất lượng] Khung biểu bảng (sơ đồ luồng) theo bộ máy ITS",
+   "tep": "tools/khung_bieu_bang.py",
+   "cu": "bien_the=BTTK.bo_may(bt), ghep_cap=ghep,",
+   "moi": "bien_the=str(bt or \"\"), ghep_cap=ghep,",
+   "test": "tests/test_bien_the_cai_tien_chat_luong_20261216.py"
+  },
+  {
+   "ma": "QI-KB-DANG-KY",
+   "chot": "[Cải tiến chất lượng] Kịch bản cohort_cai_tien_chat_luong được đăng ký trong bộ giả lập",
+   "tep": "tools/gia_lap_bien_the_kho.py",
+   "cu": "kb[\"thuan_tap_cai_tien_cl\"] = _cai_tien_chat_luong(kb[\"thuan_tap_its\"], vi)",
+   "moi": "pass",
+   "test": "tests/test_bien_the_cai_tien_chat_luong_20261216.py"
+  }
+ ]
+}

@@ -181,6 +181,9 @@ _N = NormalDist()
 BIEN_THE_CO_BO_TINH = ("stepped_wedge", "single_arm", "mendelian_randomization", "crossover", "interrupted_time_series",
                        "before_after", "repeated_measures", "competing_risks", "propensity_weighting",
                        "pilot_feasibility", "count_outcome", "method_agreement", "case_series", "n_of_1")
+#: 16/12/2026: biến thể KẾ THỪA bộ máy (`bien_the_thiet_ke.bo_may`) dùng đúng bộ tính của gốc — cải tiến chất lượng
+#: (SQUIRE 2.0) đánh giá bằng chuỗi thời gian ngắt quãng ⇒ bộ tính ITS; `tinh`/`n_toi_thieu` đổi mã về gốc (`_goc`).
+BIEN_THE_CO_BO_TINH = BIEN_THE_CO_BO_TINH + ("quality_improvement",)
 #: 11/12/2026 (YC-06): n_of_1 có bộ tính (Jiang 2025 + Senn 2019) ⇒ không còn biến thể «rieng» nào chưa có bộ tính.
 BIEN_THE_CHUA_CO_BO_TINH: tuple = ()
 SO_CUM_TOI_DA = 2000
@@ -1567,9 +1570,17 @@ def _so(v: Any) -> Optional[float]:
         return None
 
 
+def _goc(ma: str) -> str:
+    """Mã biến thể gốc mà bộ tính hiểu (biến thể kế thừa bộ máy ⇒ gốc; còn lại ⇒ chính nó) — 16/12/2026."""
+    import bien_the_thiet_ke as BT  # noqa: PLC0415
+
+    return BT.bo_may(ma)
+
+
 def tinh(ma: str, tham_so: Mapping[str, Any]) -> Dict[str, Any]:
     """{loi: [..], ket_qua: dict|None, mo_ta: str, can_co: [chuỗi phải có trong co_mau.ket_qua]} — thêm
     `chua_do: True` khi tham số rơi ngoài phạm vi bộ tính (⚪: không chặn, không xanh)."""
+    ma = _goc(ma)
     loi: List[str] = []
     if ma == "before_after":
         return _tinh_truoc_sau(tham_so)
@@ -1763,9 +1774,11 @@ def n_toi_thieu(ma: str, tham_so: Mapping[str, Any], he_so: float = 1.0, luc: Op
     (vắng ⇒ theo tham_so) do G3 truyền — G3 là chủ của α/lực. `he_so` nhân hiệu ứng (stepped-wedge, bắt chéo:
     hieu_ung; MR: beta_yx; Simon: p1 − p0) cho bảng độ nhạy. `n` = None khi
     tham số lỗi (`loi`) hoặc nằm ngoài phạm vi bộ tính (`chua_do`)."""
+    ma_khai, ma = ma, _goc(ma)  # 16/12/2026: biến thể kế thừa tính bằng bộ tính của gốc, báo lại mã đã khai
     ra: Dict[str, Any] = {"ma": ma, "n": None, "so_nhom": SO_NHOM.get(ma, 1), "so_cum": None, "mo_ta": "",
                           "nguon": NGUON_BO_TINH.get(ma, ""), "loi": [], "chua_do": False,
                           "don_vi": DON_VI.get(ma, "nguoi")}
+    ra["ma"] = ma_khai
     if ma not in BIEN_THE_CO_BO_TINH:
         ra["chua_do"] = True
         return ra

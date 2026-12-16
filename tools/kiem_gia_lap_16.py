@@ -81,6 +81,9 @@ KICH_BAN = {
     # tuân thủ, đủ dữ liệu kèm KTC Wilson so tiêu chí chuyển tiếp ba mức (Avery 2017); G3 theo Cocks & Torgerson 2013;
     # không kiểm định hiệu quả (Thabane 2010); CONSORT Pilot 2016
     "rct_thi_diem": "rct_thi_diem",
+    # 16/12/2026 — cải tiến chất lượng đánh giá bằng chuỗi thời gian ngắt quãng (sáng kiến kiểm soát tăng huyết áp, Mô
+    # hình cải tiến/PDSA): biến thể kế thừa bộ máy ITS (bộ tính Turner 2021, hồi quy phân đoạn); SQUIRE 2.0 + STROBE
+    "cohort_cai_tien_chat_luong": "thuan_tap_cai_tien_cl",
 }
 # 17/11/2026 — kịch bản CHÂN THỰC (gia_lap_chan_thuc): cùng cổng phán + ước lượng chính phải tìm lại tham số thật.
 CHAN_THUC = {f"{t}_chan_thuc": f"{t}_chan_thuc" for t in ("rct", "cross_sectional", "cohort", "case_control",
