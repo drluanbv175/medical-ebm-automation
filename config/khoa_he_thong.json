@@ -1807,6 +1807,34 @@
     "vai": "he_thong",
     "ma": "khoa_he_thong"
    }
+  },
+  {
+   "ma": "TD-20261216-v1-57",
+   "phien_ban": 1,
+   "luc": "2026-12-16T11:57:33Z",
+   "ly_do": "Thêm giây một lượt của tests/test_dot_bien_song_song_20261216.py (Mac 16,7 s × 0,75 = 12,5 s) vào bảng cân mảnh đột biến: thiếu dòng này bộ chia tính bằng trung vị 1,6 s (dự báo thiếu ~2,4 phút ở một mảnh) và độ phủ bảng đúng sát ngưỡng 80 % của test_can_manh_thoi_gian (328/410 ⇒ 329/410)",
+   "tep": [
+    "config/dot_bien_thoi_gian.json"
+   ],
+   "can_cu": [
+    {
+     "loai": "commit",
+     "gia_tri": "3c0ad5a1"
+    },
+    {
+     "loai": "tieu_chi",
+     "gia_tri": "tests/test_can_manh_thoi_gian_20261210.py"
+    },
+    {
+     "loai": "su_kien",
+     "gia_tri": "bác sĩ 16/12/2026: «Tất cả vấn đề được thực hiện từng phiên riêng rẽ để hoàn thiện hệ thống tốt nhất» — phiên giảm thời gian chạy và tỉ lệ huỷ CI"
+    }
+   ],
+   "capa": null,
+   "tac_nhan": {
+    "vai": "he_thong",
+    "ma": "khoa_he_thong"
+   }
   }
  ]
 }
