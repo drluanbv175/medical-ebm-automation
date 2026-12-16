@@ -1352,6 +1352,36 @@
    "bac_uu_tien": 4
   },
   {
+   "ma": "RECORD-PE-2018",
+   "ten": "RECORD-PE — RECORD statement for pharmacoepidemiology",
+   "phien_ban": "RECORD-PE 2018",
+   "nguon": "https://doi.org/10.1136/bmj.k3532",
+   "ap_dung_cong": [
+    "G1",
+    "G7"
+   ],
+   "khop_co_so": "RECORD-PE 2018",
+   "khop_can_cu": "\\bRECORD-PE 2018\\b",
+   "pmid": [
+    "30429167"
+   ],
+   "phien_ban_trong_ma": [
+    {
+     "tep": "tools/tieu_chi_chuan_de_cuong.py",
+     "chuoi": "RECORD-PE 2018"
+    },
+    {
+     "tep": "tools/bien_the_thiet_ke.py",
+     "chuoi": "RECORD-PE 2018"
+    }
+   ],
+   "dieu_khoan": [],
+   "ngay_ra_soat": "2026-12-17",
+   "can_cu_ra_soat": "PubMed PMID 30429167 (BMJ 2018;363:k3532, DOI 10.1136/bmj.k3532, Langan SM và cs.; toàn văn PMC6234471 đọc 17/12/2026) — Bảng 1: 15 mục bổ sung cho RECORD 2015 (4.a, 4.b, 6.1.a, 7.1.a–g, 8.a, 12.1.a, 12.1.b, 19.1.a, 20.a), 13 mục ở Phương pháp; văn bản tự nhận là phần mở rộng của RECORD (vốn mở rộng STROBE) nên áp CỘNG, không thay; khớp tên và phiên bản chuẩn mà mã thi hành («RECORD-PE 2018»).",
+   "khop_thi_hanh": "RECORD-PE(?: 2018)?",
+   "bac_uu_tien": 4
+  },
+  {
    "ma": "ACCORD-2024",
    "ten": "ACCORD — ACcurate COnsensus Reporting Document",
    "phien_ban": "ACCORD 2024",

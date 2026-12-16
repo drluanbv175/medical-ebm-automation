@@ -230,6 +230,8 @@ _CHUAN_THI_HANH_DE_CUONG = (
      'chuẩn báo cáo hệ thi hành ở đề cương (K17 · biến thể thiết kế)'),
     ('TARGET 2025', '40903028', '10.1136/bmj-2025-087179',
      'chuẩn báo cáo hệ thi hành ở đề cương (K17 · biến thể thiết kế)'),
+    ('RECORD-PE 2018', '30429167', '10.1136/bmj.k3532',
+     'chuẩn báo cáo hệ thi hành ở đề cương (K17 · biến thể thiết kế)'),
     ('ACCORD 2024', '38261576', '10.1371/journal.pmed.1004326',
      'chuẩn báo cáo hệ thi hành ở đề cương (K17 · biến thể thiết kế)'),
     ('CHEERS 2022', '35017145', '10.1136/bmj-2021-067975',

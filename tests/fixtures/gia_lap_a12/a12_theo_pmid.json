@@ -2419,6 +2419,34 @@
     "pubmed"
    ],
    "source": "pubmed"
+  },
+  "30429167": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
+  "26440803": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
+  "14585769": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
+  "26954351": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
   }
  },
  "metadata": {
@@ -8356,6 +8384,82 @@
    "volume": "183",
    "issue": "8",
    "pages": "758-64"
+  },
+  "30429167": {
+   "status": "resolved",
+   "title": "The reporting of studies conducted using observational routinely collected health data statement for pharmacoepidemiology (RECORD-PE).",
+   "authors": "Langan SM, Schmidt SA, Wing K, Ehrenstein V, Nicholls SG",
+   "journal": "BMJ (Clinical research ed.)",
+   "year": "2018",
+   "doi": "10.1136/bmj.k3532",
+   "n_authors": 20,
+   "authors_6": [
+    "Langan SM",
+    "Schmidt SA",
+    "Wing K",
+    "Ehrenstein V",
+    "Nicholls SG",
+    "Filion KB"
+   ],
+   "journal_abbr": "BMJ",
+   "volume": "363",
+   "issue": "",
+   "pages": "k3532"
+  },
+  "26440803": {
+   "status": "resolved",
+   "title": "The REporting of studies Conducted using Observational Routinely-collected health Data (RECORD) statement.",
+   "authors": "Benchimol EI, Smeeth L, Guttmann A, Harron K, Moher D",
+   "journal": "PLoS medicine",
+   "year": "2015",
+   "doi": "10.1371/journal.pmed.1001885",
+   "n_authors": 9,
+   "authors_6": [
+    "Benchimol EI",
+    "Smeeth L",
+    "Guttmann A",
+    "Harron K",
+    "Moher D",
+    "Petersen I"
+   ],
+   "journal_abbr": "PLoS Med",
+   "volume": "12",
+   "issue": "10",
+   "pages": "e1001885"
+  },
+  "14585769": {
+   "status": "resolved",
+   "title": "Evaluating medication effects outside of clinical trials: new-user designs.",
+   "authors": "Ray WA",
+   "journal": "American journal of epidemiology",
+   "year": "2003",
+   "doi": "10.1093/aje/kwg231",
+   "n_authors": 1,
+   "authors_6": [
+    "Ray WA"
+   ],
+   "journal_abbr": "Am J Epidemiol",
+   "volume": "158",
+   "issue": "9",
+   "pages": "915-20"
+  },
+  "26954351": {
+   "status": "resolved",
+   "title": "The active comparator, new user study design in pharmacoepidemiology: historical foundations and contemporary application.",
+   "authors": "Lund JL, Richardson DB, Stürmer T",
+   "journal": "Current epidemiology reports",
+   "year": "2015",
+   "doi": "10.1007/s40471-015-0053-5",
+   "n_authors": 3,
+   "authors_6": [
+    "Lund JL",
+    "Richardson DB",
+    "Stürmer T"
+   ],
+   "journal_abbr": "Curr Epidemiol Rep",
+   "volume": "2",
+   "issue": "4",
+   "pages": "221-228"
   }
  }
 }

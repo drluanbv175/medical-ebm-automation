@@ -518,6 +518,7 @@ def kich_ban_kho() -> Dict[str, Dict[str, Any]]:  # noqa: PLR0915 — dữ liệ
     kb["thuan_tap_diem_xu_huong"] = _diem_xu_huong(coh, vi)  # 06/12/2026: thuần tập IPTW (điểm xu hướng, ATE)
     # 16/12/2026 (loại 5/23): mô phỏng thử nghiệm đích — cùng đề tài IPTW, người mới khởi trị, TARGET 2025
     kb["thuan_tap_mo_phong_tn_dich"] = _mo_phong_tn_dich(kb["thuan_tap_diem_xu_huong"], vi)
+    kb["thuan_tap_duoc_dich_te_rwd"] = _duoc_dich_te_rwd(kb["thuan_tap_diem_xu_huong"], vi)
     kb["rct_nhi_thuc_am"] = _nhi_thuc_am(rct, vi)  # 06/12/2026: RCT kết cục đếm (nhị thức âm, offset log thời gian)
     kb["cat_ngang_dong_thuan"] = _dong_thuan(GL.KICH_BAN["cat_ngang_mo_ta"], vi)  # 06/12/2026: đồng thuận 2 phép đo
     kb["cat_ngang_chuoi_ca"] = _chuoi_ca(GL.KICH_BAN["cat_ngang_mo_ta"], vi)  # 08/12/2026: chuỗi ca (độ chính xác)
@@ -3955,6 +3956,177 @@ def _mo_phong_tn_dich(dx: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str,
                                     "giả định không có nhiễu không đo được sau trọng số), thuốc mua ngoài không ghi "
                                     "trong hồ sơ, và chỉ ước lượng hiệu ứng theo ý định điều trị; thể trạng và nguy cơ "
                                     "té ngã chưa đo được có thể làm ước lượng cao hơn thực")}}
+    tt["ho_so_tron_vong"] = hs
+    return tt
+
+
+def _duoc_dich_te_rwd(dx: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, Any]:  # noqa: PLR0915 — dữ liệu
+    """DƯỢC DỊCH TỄ HỌC trên dữ liệu thu thập thường quy (17/12/2026 — phạm vi mọi loại nghiên cứu: loại
+    «pharmacoepi_rwd», chuẩn RECORD-PE 2018, PMID 30429167, phải đi trọn G0 → G10 trên CI).
+
+    Kế thừa kịch bản IPTW PPI–gãy xương (cùng mã đề tài + chủ đề ⇒ đọc thẳng nền G0 của thuần tập gốc, `nen_g0_tu`; tiêu
+    đề riêng `tieu_de`), nay dựng theo thiết kế chuẩn của ngành: người dùng MỚI thuốc ức chế bơm proton so với người
+    dùng mới thuốc kháng thụ thể H2 — nhóm SO SÁNH HOẠT CHẤT cùng chỉ định (Ray 2003, PMID 14585769; Lund 2015, PMID
+    26954351) — trên đơn cấp phát của hệ thống thông tin bệnh viện, hiệu chỉnh nhiễu còn lại bằng IPTW (bộ máy
+    `propensity_weighting`). Mỗi nhóm mục RECORD-PE (định nghĩa phơi nhiễm thuốc, cửa sổ phơi nhiễm, nhóm so sánh, hệ
+    thống sinh hồ sơ thuốc, kiểm giả định, nhiều cách phân tích) là một mục sổ biến thể, in ĐÚNG phần chuẩn chấm. Mọi
+    số liệu là MÔ PHỎNG."""
+    tt = _sao(dx, id_test="cohort_duoc_dich_te_rwd", nen_g0_tu="thuan_tap_phoi_nhiem",
+              mo_ta=("Dược dịch tễ học trên hồ sơ điện tử (người dùng mới PPI so với người dùng mới thuốc kháng H2, "
+                     "IPTW — RECORD-PE 2018)"),
+              tieu_de=("Người mới dùng thuốc ức chế bơm proton so với thuốc kháng thụ thể H2 và nguy cơ gãy xương ở "
+                       "người từ 60 tuổi điều trị ngoại trú: thuần tập dược dịch tễ học trên dữ liệu hồ sơ điện tử"))
+    bs = tt["bien_so"]
+    bs["ma_tran"] = _thay_ma_tran(bs["ma_tran"], "ppi_dai_han", (
+        "1", "Khởi trị thuốc ức chế bơm proton (so với khởi trị thuốc kháng H2) tại mốc 0", "phoi_nhiem",
+        "ppi_dai_han", "nhi_phan", "PN1", "Đơn cấp mã ATC A02BC (PPI) hoặc A02BA (kháng H2) tại lần cấp mốc 0", "§4"))
+    bs["ma_tran"] = _thay_ma_tran(bs["ma_tran"], "so_thang_ppi", (
+        "1", "Số tháng có thuốc khởi trị tính từ mốc 0 (mô tả thời gian dùng)", "mo_ta", "so_thang_ppi", "lien_tuc",
+        "PN2", "Đơn thuốc cấp phát", "Đặc điểm nền (Bảng 1)"))
+    bs["bo_bien"] = [(b[0], b[1], "Khởi trị PPI so với khởi trị thuốc kháng H2 tại mốc 0 (PHƠI NHIỄM)", *b[3:])
+                     if b[0] == "ppi_dai_han"
+                     else (b[0], b[1], "Số tháng có thuốc khởi trị tính từ mốc 0 (mô tả)", *b[3:])
+                     if b[0] == "so_thang_ppi" else b for b in bs["bo_bien"]]
+    g0, g1 = tt["pi"]["G0"], tt["pi"]["G1"]
+    g0.update({"intervention": "Khởi trị thuốc ức chế bơm proton (người dùng mới)",
+               "comparison": "Khởi trị thuốc kháng thụ thể H2 (người dùng mới, nhóm so sánh hoạt chất cùng chỉ định)",
+               "hypothesis_h0": ("Nguy cơ gãy xương 3 năm ở người mới dùng PPI bằng nguy cơ ở người mới dùng thuốc "
+                                 "kháng H2 (hiệu nguy cơ biên bằng 0)"),
+               "hypothesis_h1": ("Nguy cơ gãy xương 3 năm ở người mới dùng PPI khác nguy cơ ở người mới dùng thuốc "
+                                 "kháng H2 (hiệu nguy cơ biên khác 0)"),
+               "expected_direction": "Người mới dùng PPI có nguy cơ gãy xương cao hơn"})
+    g1.update({
+        "design_rationale": vi("Câu hỏi an toàn thuốc trong thực hành (G0 harm) trả lời bằng đơn cấp phát sẵn có "
+                               "của hệ thống thông tin bệnh viện; thiết kế người dùng mới – so sánh hoạt chất (người "
+                               "mới dùng thuốc kháng H2 cùng chỉ định) giảm nhiễu do chỉ định và sai lệch người đang "
+                               "dùng, nhiễu còn lại hiệu chỉnh bằng trọng số nghịch đảo xác suất điều trị; báo cáo "
+                               "theo STROBE, RECORD và RECORD-PE 2018"),
+        "research_question": ("Ở người từ 60 tuổi điều trị ngoại trú mới bắt đầu dùng thuốc giảm tiết acid, khởi trị "
+                              "thuốc ức chế bơm proton so với khởi trị thuốc kháng thụ thể H2 có làm tăng nguy cơ gãy "
+                              "xương trong 3 năm không?"),
+        "objectives": ["Ước lượng hiệu nguy cơ gãy xương mọi vị trí trong 3 năm giữa người mới dùng thuốc ức chế bơm "
+                       "proton và người mới dùng thuốc kháng thụ thể H2 ở người từ 60 tuổi điều trị ngoại trú, bằng "
+                       "thuần tập dược dịch tễ học trên dữ liệu hồ sơ điện tử"],
+        "inclusion_criteria": ["Tuổi ≥ 60 tại lần cấp thuốc đầu tiên (mốc 0)",
+                               "Có ≥ 2 lần khám ngoại trú trong 12 tháng trước mốc 0",
+                               "Được cấp thuốc ức chế bơm proton hoặc thuốc kháng H2 lần đầu, không có đơn thuốc giảm "
+                               "tiết acid nào trong 12 tháng trước mốc 0 (người dùng mới)"],
+        "exclusion_criteria": ["Gãy xương trong 12 tháng trước mốc 0", "Ung thư di căn xương hoặc đa u tuỷy",
+                               "Được cấp cả hai nhóm thuốc trong cùng ngày mốc 0"],
+        "intervention_or_exposure": ("Khởi trị thuốc ức chế bơm proton: lần cấp đầu tiên mã ATC A02BC trên hệ thống "
+                                     "thông tin bệnh viện"),
+        "comparator": ("Khởi trị thuốc kháng thụ thể H2: lần cấp đầu tiên mã ATC A02BA (nhóm so sánh hoạt chất cùng "
+                       "chỉ định)"),
+        "follow_up_schedule": "Theo dõi qua hồ sơ từ mốc 0 đến gãy xương, tử vong, mất dấu hoặc tròn 3 năm",
+        "study_schema_timeline": ("Khoảng rửa thuốc và cửa sổ đo hiệp biến 12 tháng trước mốc 0 → lần cấp thuốc đầu "
+                                  "tiên (mốc 0) → theo dõi 3 năm qua hồ sơ"),
+        "intervention_dose_adherence": ("Không can thiệp; nhóm xác định bằng thuốc khởi trị tại mốc 0; số tháng có "
+                                        "thuốc sau mốc 0 chỉ mô tả thời gian dùng, không dùng để phân nhóm"),
+        "knowledge_gap": vi("Thuần tập trước về PPI và gãy xương chủ yếu so người đang dùng với người không dùng nên "
+                            "dễ nhiễu do chỉ định; còn thiếu thuần tập người dùng mới có nhóm so sánh hoạt chất ở "
+                            "người cao tuổi ngoại trú")})
+    g1["estimand"] = {**g1["estimand"],
+                      "treatment_condition": ("Khởi trị thuốc ức chế bơm proton so với khởi trị thuốc kháng thụ thể "
+                                              "H2 tại mốc 0, theo nhóm khởi trị ban đầu"),
+                      "population_summary_measure": ("Hiệu nguy cơ biên gãy xương 3 năm có trọng số IPTW (ATE — cả "
+                                                     "quần thể người dùng mới), kèm tỷ số nguy cơ có trọng số")}
+    k = g1["bien_the_thiet_ke"]
+    k.update({
+        "ma": "pharmacoepi_rwd",
+        "ly_do": ("Câu hỏi an toàn của một thuốc đang dùng rộng rãi, trả lời bằng dữ liệu cấp phát thường quy; thiết "
+                  "kế người dùng mới – so sánh hoạt chất giảm nhiễu do chỉ định và sai lệch người đang dùng, phần "
+                  "nhiễu còn lại xử lý bằng IPTW; báo cáo theo RECORD-PE 2018"),
+        "thiet_ke_duoc_dich_te": ("Thuần tập hồi cứu người dùng mới – so sánh hoạt chất: người mới dùng thuốc ức chế "
+                                  "bơm proton so với người mới dùng thuốc kháng thụ thể H2, đều có khoảng rửa thuốc "
+                                  "12 tháng; đề tài chỉ dùng một thiết kế này"),
+        "so_do_thiet_ke": ("Hình 2 là sơ đồ thiết kế, minh hoạ khoảng rửa thuốc 12 tháng trước mốc 0, cửa sổ đo hiệp "
+                           "biến 12 tháng trước mốc 0, mốc 0 là ngày cấp thuốc đầu tiên, cửa sổ phơi nhiễm từ mốc 0, "
+                           "không dùng độ trễ, giai đoạn theo dõi 3 năm"),
+        "tieu_chuan_vao_nghien_cuu": ("Áp dụng lần lượt theo thứ tự: (1) có lần cấp thuốc ức chế bơm proton hoặc thuốc "
+                                      "kháng H2 trong giai đoạn 2020–2022; (2) tuổi ≥ 60 tại lần cấp đó; (3) không có "
+                                      "đơn thuốc giảm tiết acid nào trong 12 tháng trước; (4) có ≥ 2 lần khám trong 12 "
+                                      "tháng trước; (5) loại tiêu chuẩn loại trừ; không giới hạn theo chỉ định cụ thể "
+                                      "vì hai thuốc cùng chỉ định; chỉ lấy lần khởi trị đầu tiên — mỗi người vào "
+                                      "nghiên cứu một lần"),
+        "dinh_nghia_phoi_nhiem_thuoc": ("Phơi nhiễm được định nghĩa là nhóm thuốc của lần cấp đầu tiên tại mốc 0, "
+                                        "xây dựng từ danh mục mã ATC A02BC (ức chế bơm proton) và A02BA (kháng thụ "
+                                        "thể H2) do dược sĩ lâm sàng rà; nguồn thông tin dùng thuốc của từng người là "
+                                        "đơn cấp phát lưu trên hệ thống thông tin bệnh viện"),
+        "cua_so_phoi_nhiem": ("Mỗi người được coi là phơi nhiễm từ mốc 0 suốt 3 năm theo dõi theo nhóm khởi trị ban "
+                              "đầu (cửa sổ phơi nhiễm), vì câu hỏi là tác động của quyết định khởi trị; cắt trái (left "
+                              "truncation) được hạn chế nhờ khoảng rửa thuốc 12 tháng — người đã dùng thuốc từ trước "
+                              "bị loại; cách quy biến cố: mọi gãy xương sau mốc 0 quy cho thuốc khởi trị ban đầu (từng "
+                              "dùng kể từ mốc 0), không quy theo thuốc đang dùng tại thời điểm biến cố"),
+        "nhom_so_sanh_hoat_chat": ("Người mới dùng thuốc kháng thụ thể H2 là nhóm so sánh hoạt chất, chọn vì cùng chỉ "
+                                   "định (trào ngược, khó tiêu, dự phòng loét) nên giảm nhiễu do chỉ định so với nhóm "
+                                   "không dùng thuốc; người được cấp cả hai thuốc cùng ngày mốc 0 bị loại, đổi thuốc "
+                                   "hoặc thêm thuốc nhóm kia sau mốc 0 không đổi nhóm phân tích"),
+        "he_thong_y_te_nguon_don": ("Bác sĩ phòng khám ngoại trú kê đơn trên hệ thống thông tin bệnh viện (HIS), đơn "
+                                    "được cấp phát tại khoa dược theo bảo hiểm y tế và lưu tự động; dữ liệu thu thập "
+                                    "cho khám chữa bệnh và thanh toán, giai đoạn 2019–2025"),
+        "kiem_gia_dinh_phan_tich": ("Kiểm tính dương bằng phân bố điểm xu hướng chồng lấn giữa hai nhóm và cắt bỏ "
+                                    "vùng không chồng lấn nếu có; kiểm cân bằng các biến gây nhiễu bằng SMD < 0,1 sau "
+                                    "trọng số trước khi đọc kết cục"),
+        # câu chép NGUYÊN VĂN cụm neo của phân tích ATT ở SAP §9 (đặc tả G6 `DN_att`) — mệnh đề phân tích phụ ở SAP §18
+        # phải truy nguyên được về một mục đặc tả (`chay_sap_g6.kiem_phu_sap`), nếu không G6 từ chối chạy
+        "nhieu_cach_phan_tich": ("Định trước (SAP §9) — ước lượng ATT (trọng số 1 và e/(1 − e)) thay cho ATE, để "
+                                 "đánh giá độ vững của kết quả trước lựa chọn quần thể đích; nhóm nhỏ theo giới chỉ "
+                                 "mang tính thăm dò")})
+    hs = copy.deepcopy(dx["ho_so_tron_vong"])
+    hs["G2"] = {**hs["G2"], "public_title": "Người mới dùng PPI so với kháng H2 và gãy xương ở người cao tuổi"}
+    dg = hs["dien_giai"]
+    dg["muc_2"] = dg["muc_2"].replace("Nếu cả quần thể dùng PPI kéo dài", "Nếu cả quần thể người dùng mới khởi trị "
+                                                                         "PPI thay vì thuốc kháng H2")
+    dg["muc_4"] = ("Điểm mạnh: thiết kế người dùng mới – so sánh hoạt chất cùng chỉ định giảm nhiễu do chỉ định và "
+                   "tránh sai lệch người đang dùng; cân bằng các biến gây nhiễu định trước được kiểm trước khi đọc kết "
+                   "cục; cỡ mẫu {dx_n} người tính theo hệ số phóng đại phương sai của trọng số (Austin 2021); kiểm "
+                   "chéo R khớp. Hạn chế: thuốc mua ở nhà thuốc ngoài bệnh viện không ghi trong hồ sơ nên ghi nhận "
+                   "phơi nhiễm chưa đầy đủ; nhiễu do chỉ định còn lại (người bệnh nặng hơn được ưu tiên kê PPI) và "
+                   "hiệu ứng người tuân thủ khoẻ mạnh có thể làm ước lượng lệch về một hướng; kết quả khái quát cho "
+                   "người từ 60 tuổi khám ngoại trú ở cơ sở tương tự.")
+    tl = dict(hs["tra_loi_G7"])
+    tl.update({
+        r"khong dien truoc khi phan tich": ("Trong {dx_n} người dùng mới, sau trọng số IPTW (|SMD| lớn nhất "
+                                            "{dx_smd_max}), người mới dùng PPI có nguy cơ gãy xương 3 năm cao hơn "
+                                            "người mới dùng thuốc kháng H2 {dx_rd} điểm phần trăm (KTC 95% "
+                                            "{dx_rd_duoi}–{dx_rd_tren}); tỷ số nguy cơ có trọng số {dx_rr} (KTC 95% "
+                                            "{dx_rr_duoi}–{dx_rr_tren})."),
+        r"^conclusions?$|2.3 cau tom tat": ("Ở người từ 60 tuổi khám ngoại trú, thuần tập người dùng mới – so sánh "
+                                            "hoạt chất trên hồ sơ điện tử cho thấy khởi trị PPI liên quan với nguy cơ "
+                                            "gãy xương cao hơn khởi trị thuốc kháng H2, hiệu số tuyệt đối nhỏ. Cần rà "
+                                            "chỉ định trước khi chọn PPI."),
+        r"mesh terms": ("Proton Pump Inhibitors; Histamine H2 Antagonists; Fractures, Bone; Aged; "
+                        "Pharmacoepidemiology; Propensity Score")})
+    hs["tra_loi_G7"] = list(tl.items())
+    hs["phan_bien_G8"] = {
+        **hs["phan_bien_G8"],
+        "ten_bai": "Người mới dùng PPI so với kháng H2 và gãy xương — thuần tập dược dịch tễ học",
+        "thiet_ke": "Thuần tập dược dịch tễ học người dùng mới – so sánh hoạt chất trên hồ sơ điện tử (IPTW)",
+        "checklist": "STROBE 2007 + RECORD 2015 + RECORD-PE 2018"}
+    g10 = dict(hs["dac_ta_G10"])
+    g10.update({
+        # RECORD-PE 19.1.a, 20.a — kế hoạch bàn hạn chế ở đề cương (5.5): mức ghi nhận thuốc + nhiễu do chỉ định
+        "limitations": ("Một cơ sở ngoại trú; thuốc mua ở nhà thuốc ngoài bệnh viện không được ghi nên ghi nhận phơi "
+                        "nhiễm thuốc chưa đầy đủ và có thể phân loại sai nhóm; nhiễu do chỉ định còn lại (người bệnh "
+                        "nặng hơn được ưu tiên kê PPI) và hiệu ứng người tuân thủ khoẻ mạnh có thể còn sau trọng số; "
+                        "kết cục dựa hồ sơ có phim — có thể bỏ sót gãy không đi khám"),
+        "bias_controls": ("Người dùng mới (khoảng rửa thuốc 12 tháng); nhóm so sánh hoạt chất cùng chỉ định; quy biến "
+                          "cố theo thuốc khởi trị ban đầu; IPTW theo DAG, kiểm cân bằng trước khi đọc kết cục"),
+        "summary": ("Bối cảnh: thuần tập trước về PPI và gãy xương dễ nhiễu do chỉ định. Mục tiêu: ước lượng hiệu nguy "
+                    "cơ gãy xương 3 năm giữa người mới dùng PPI và người mới dùng thuốc kháng H2. Phương pháp: thuần "
+                    "tập dược dịch tễ học người dùng mới – so sánh hoạt chất trên đơn cấp phát của hồ sơ bệnh án điện "
+                    "tử, trọng số nghịch đảo xác suất điều trị theo điểm xu hướng; báo cáo theo RECORD-PE 2018.")})
+    hs["dac_ta_G10"] = g10
+    # RECORD-PE 19.1.a, 20.a — điều chỉ biết sau khi chạy dữ liệu: lời khai tác giả G7 theo khoá `bao_cao_tac_gia` của
+    # sổ biến thể (bộ giả lập chép trước lượt sinh bản thảo — `_khai_truoc_ban_thao`)
+    hs["tac_gia_G7"] = {**(hs.get("tac_gia_G7") or {}), "bien_the_bao_cao": {
+        "muc_ghi_nhan_thuoc": ("Cơ sở dữ liệu chỉ ghi nhận thuốc cấp phát tại bệnh viện; thuốc mua ở nhà thuốc ngoài "
+                               "bệnh viện không có trong hồ sơ, nên một phần người nhóm kháng H2 có thể đã tự dùng PPI "
+                               "— sai phân loại này nhiều khả năng kéo ước lượng về phía không"),
+        "nhieu_do_chi_dinh": ("Nhiễu do chỉ định còn lại là giải thích thay thế: người có triệu chứng nặng hơn được ưu "
+                              "tiên kê PPI và có thể yếu hơn; hiệu ứng người tuân thủ khoẻ mạnh ít khả năng vì phân "
+                              "tích theo nhóm khởi trị ban đầu; nhóm so sánh hoạt chất cùng chỉ định đã giảm phần lớn "
+                              "nhiễu này")}}
     tt["ho_so_tron_vong"] = hs
     return tt
 

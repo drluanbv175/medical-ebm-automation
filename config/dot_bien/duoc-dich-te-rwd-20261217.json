@@ -1,0 +1,149 @@
+{
+ "ghi_chu": "Mảnh của PR biến thể dược dịch tễ học trên dữ liệu thường quy (17/12/2026 — pharmacoepi_rwd, RECORD-PE 2018, Langan 2018 PMID 30429167): kế thừa bộ máy IPTW; RECORD-PE CỘNG vào STROBE + RECORD ở K17/K18 (không thay); 15 mục bảng 1, 7.1.e chỉ khi phân tích theo liều; tiêu chuẩn vào ở 4.x.1, phơi nhiễm thuốc ở 4.5; hệ thống y tế ở tóm tắt G7, lời khai 19.1.a/20.a ở Bàn luận; Q4 nhận số hiệu RECORD-PE «6.1.a»; kịch bản trọn vòng cohort_duoc_dich_te_rwd.",
+ "dot_bien": [
+  {
+   "ma": "RW-CHUAN-RECORD-PE",
+   "chot": "[Dược dịch tễ] Sổ biến thể kéo RECORD-PE 2018 vào chuẩn báo cáo",
+   "tep": "tools/bien_the_thiet_ke.py",
+   "cu": "    \"chuan_bao_cao\": (_RECORD_PE,),\n",
+   "moi": "    \"chuan_bao_cao\": (),\n",
+   "test": "tests/test_bien_the_duoc_dich_te_rwd_20261217.py"
+  },
+  {
+   "ma": "RW-DAT-CHO-TIEU-CHUAN",
+   "chot": "[Dược dịch tễ] Tiêu chuẩn vào theo thứ tự in ở 4.x.1 (RECORD-PE 6.1.a)",
+   "tep": "tools/bien_the_thiet_ke.py",
+   "cu": "    \"muc_tieu_chuan_chon\": (\"tieu_chuan_vao_nghien_cuu\",),\n",
+   "moi": "    \"muc_tieu_chuan_chon\": (),\n",
+   "test": "tests/test_bien_the_duoc_dich_te_rwd_20261217.py"
+  },
+  {
+   "ma": "RW-DAT-CHO-PHOI-NHIEM",
+   "chot": "[Dược dịch tễ] Định nghĩa phơi nhiễm thuốc, cửa sổ, nhóm so sánh in ở 4.5 (RECORD-PE 7.1.a–g)",
+   "tep": "tools/bien_the_thiet_ke.py",
+   "cu": "    \"muc_tai_phoi_nhiem\": (\"dinh_nghia_phoi_nhiem_thuoc\", \"cua_so_phoi_nhiem\", \"nhom_so_sanh_hoat_chat\"),\n",
+   "moi": "    \"muc_tai_phoi_nhiem\": (),\n",
+   "test": "tests/test_bien_the_duoc_dich_te_rwd_20261217.py"
+  },
+  {
+   "ma": "RW-G7-TOM-TAT",
+   "chot": "[Dược dịch tễ] Hệ thống y tế–nguồn đơn in ở tóm tắt bản thảo G7 (RECORD 1.1, RECORD-PE 8.a)",
+   "tep": "tools/bien_the_thiet_ke.py",
+   "cu": "    \"muc_tai_tom_tat\": (\"he_thong_y_te_nguon_don\",),\n",
+   "moi": "    \"muc_tai_tom_tat\": (),\n",
+   "test": "tests/test_bien_the_duoc_dich_te_rwd_20261217.py"
+  },
+  {
+   "ma": "RW-LOI-KHAI-BAN-LUAN",
+   "chot": "[Dược dịch tễ] Lời khai tác giả nhiễu do chỉ định ở Bàn luận (RECORD-PE 20.a)",
+   "tep": "tools/bien_the_thiet_ke.py",
+   "cu": "\"thích thay thế cho kết quả (RECORD-PE 20.a)\", \"ban_luan_ap_dung\")),",
+   "moi": "\"thích thay thế cho kết quả (RECORD-PE 20.a)\", \"ket_qua\")),",
+   "test": "tests/test_bien_the_duoc_dich_te_rwd_20261217.py"
+  },
+  {
+   "ma": "RW-SAP6-MAT-DAU",
+   "chot": "[Dược dịch tễ] SAP §6 của biến thể khai cách xử lý người mất dấu (STROBE 12d)",
+   "tep": "tools/bien_the_thiet_ke.py",
+   "cu": "    \"sap_g4\": {**BIEN_THE[\"propensity_weighting\"][\"sap_g4\"], \"du_lieu_thieu\": (\n",
+   "moi": "    \"sap_g4_bo\": {**BIEN_THE[\"propensity_weighting\"][\"sap_g4\"], \"du_lieu_thieu\": (\n",
+   "test": "tests/test_bien_the_duoc_dich_te_rwd_20261217.py"
+  },
+  {
+   "ma": "RW-BI-DANH",
+   "chot": "[Dược dịch tễ] Bí danh «acnu» trỏ về biến thể dược dịch tễ",
+   "tep": "tools/bien_the_thiet_ke.py",
+   "cu": "\"acnu\": \"pharmacoepi_rwd\"})",
+   "moi": "\"acnu\": \"propensity_weighting\"})",
+   "test": "tests/test_bien_the_duoc_dich_te_rwd_20261217.py"
+  },
+  {
+   "ma": "RW-CO-BO-TINH",
+   "chot": "[Dược dịch tễ] Biến thể có bộ tính G3 kế thừa IPTW",
+   "tep": "tools/co_mau_bien_the.py",
+   "cu": "BIEN_THE_CO_BO_TINH = BIEN_THE_CO_BO_TINH + (\"pharmacoepi_rwd\",)\n",
+   "moi": "BIEN_THE_CO_BO_TINH = BIEN_THE_CO_BO_TINH + ()\n",
+   "test": "tests/test_bien_the_duoc_dich_te_rwd_20261217.py"
+  },
+  {
+   "ma": "RW-K17-BANG",
+   "chot": "[Dược dịch tễ] Bảng K17 RECORD-PE 2018 đăng ký trong BANG",
+   "tep": "tools/tieu_chi_chuan_de_cuong.py",
+   "cu": "    \"RECORD-PE 2018\": (_RECORD_PE, lambda: _chi_chu_de(_RECORD_PE_CHU_DE)),\n",
+   "moi": "    # đột biến: bỏ đăng ký RECORD-PE 2018 khỏi BANG\n",
+   "test": "tests/test_bien_the_duoc_dich_te_rwd_20261217.py"
+  },
+  {
+   "ma": "RW-K17-CONG-KHONG-THAY",
+   "chot": "[Dược dịch tễ] RECORD-PE CỘNG vào STROBE + RECORD, không thay",
+   "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
+   "cu": "\"TARGET 2025\": (\"STROBE 2007\", \"RECORD 2015\")}",
+   "moi": "\"TARGET 2025\": (\"STROBE 2007\", \"RECORD 2015\"), \"RECORD-PE 2018\": (\"STROBE 2007\",)}",
+   "test": "tests/test_bien_the_duoc_dich_te_rwd_20261217.py"
+  },
+  {
+   "ma": "RW-K17-7-1-E-DIEU-KIEN",
+   "chot": "[Dược dịch tễ] Mục 7.1.e chỉ áp khi đề tài phân tích theo liều",
+   "tep": "tools/tieu_chi_chuan_de_cuong.py",
+   "cu": "XET_LIEU = (r\"(phân tích|",
+   "moi": "XET_LIEU = (r\"|(phân tích|",
+   "test": "tests/test_bien_the_duoc_dich_te_rwd_20261217.py"
+  },
+  {
+   "ma": "RW-K17-6-1-A-PHAN",
+   "chot": "[Dược dịch tễ] 6.1.a chỉ chấm ở phần Đối tượng/chọn mẫu, không ở 4.1",
+   "tep": "tools/tieu_chi_chuan_de_cuong.py",
+   "cu": "    \"6.1.a\": ((\"doi_tuong\", \"chon_mau\"), \"bat_buoc\", ",
+   "moi": "    \"6.1.a\": ((\"doi_tuong\", \"chon_mau\", \"thiet_ke\"), \"bat_buoc\", ",
+   "test": "tests/test_bien_the_duoc_dich_te_rwd_20261217.py"
+  },
+  {
+   "ma": "RW-K17-7-1-A-PHAN",
+   "chot": "[Dược dịch tễ] 7.1.a chỉ chấm ở phần Phơi nhiễm/biến số, không ở 4.1",
+   "tep": "tools/tieu_chi_chuan_de_cuong.py",
+   "cu": "    \"7.1.a\": ((\"phoi_nhiem\", \"bien_so\"), \"bat_buoc\", ",
+   "moi": "    \"7.1.a\": ((\"phoi_nhiem\", \"bien_so\", \"thiet_ke\"), \"bat_buoc\", ",
+   "test": "tests/test_bien_the_duoc_dich_te_rwd_20261217.py"
+  },
+  {
+   "ma": "RW-K17-19-1-A-PHAN",
+   "chot": "[Dược dịch tễ] 19.1.a là kế hoạch bàn ở phần Hạn chế/Bàn luận",
+   "tep": "tools/tieu_chi_chuan_de_cuong.py",
+   "cu": "    \"19.1.a\": ((\"han_che\", \"ban_luan\", \"sai_so\"), \"ke_hoach\", ",
+   "moi": "    \"19.1.a\": ((\"ket_qua\",), \"ke_hoach\", ",
+   "test": "tests/test_bien_the_duoc_dich_te_rwd_20261217.py"
+  },
+  {
+   "ma": "RW-KB-NEO-ATT",
+   "chot": "[Dược dịch tễ] Kịch bản: câu 12.1.b chép nguyên văn neo ATT của đặc tả G6",
+   "tep": "tools/gia_lap_bien_the_kho.py",
+   "cu": "\"nhieu_cach_phan_tich\": (\"Định trước (SAP §9) — ước lượng ATT (trọng số 1 và e/(1 − e)) thay cho ATE, để \"",
+   "moi": "\"nhieu_cach_phan_tich\": (\"Định trước (SAP §9) — ước lượng ATT thay cho ATE, để \"",
+   "test": "tests/test_bien_the_duoc_dich_te_rwd_20261217.py"
+  },
+  {
+   "ma": "RW-PHAM-VI",
+   "chot": "[Dược dịch tễ] Sổ phạm vi nối đường biến thể + kịch bản",
+   "tep": "config/pham_vi_loai_nghien_cuu.json",
+   "cu": "\"duong\": {\"loai\": \"bien_the\", \"ma\": \"pharmacoepi_rwd\"}",
+   "moi": "\"duong\": {\"loai\": \"chua_co\", \"ma_chuoi_du_kien\": \"cohort\"}",
+   "test": "tests/test_bien_the_duoc_dich_te_rwd_20261217.py"
+  },
+  {
+   "ma": "RW-Q4-RECORD-PE",
+   "chot": "[Dược dịch tễ] Q4 nhận «RECORD-PE 6.1.a» là số hiệu, không phải số đo",
+   "tep": "tools/quet_dien_sai_kieu.py",
+   "cu": "|v|RECORD(?:-PE)?|STROBE|",
+   "moi": "|v|RECORD|STROBE|",
+   "test": "tests/test_quet_dien_sai_kieu_20261123.py"
+  },
+  {
+   "ma": "RW-Q4-CHU-SAU-CHAM",
+   "chot": "[Dược dịch tễ] Q4 nhận dãy số hiệu có chữ sau dấu chấm («7.1.c, 7.1.d»)",
+   "tep": "tools/quet_dien_sai_kieu.py",
+   "cu": "(?:\\d+(?:\\.\\d+)*(?:\\.?[a-z])?\\s*\"",
+   "moi": "(?:\\d+(?:\\.\\d+)*[a-z]?\\s*\"",
+   "test": "tests/test_quet_dien_sai_kieu_20261123.py"
+  }
+ ]
+}

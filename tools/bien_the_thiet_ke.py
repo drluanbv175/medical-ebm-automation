@@ -101,6 +101,15 @@ _TARGET = ("TARGET 2025", "Cashin AG và cs. BMJ 2025;390:e087179 (đăng đồn
                           "40899949)", "40903028")
 _HERNAN_ROBINS_2016 = ("Hernán & Robins 2016 (khung mô phỏng thử nghiệm đích bằng dữ liệu lớn)",
                        "Hernán MA, Robins JM. Am J Epidemiol 2016;183(8):758-64", "26994063")
+#: 17/12/2026 (phạm vi mọi loại nghiên cứu — dược dịch tễ học trên dữ liệu thường quy): RECORD-PE 2018 (Langan 2018,
+#: PMID 30429167 · DOI 10.1136/bmj.k3532 · toàn văn PMC6234471 đọc 17/12/2026 — Bảng 1: 15 mục BỔ SUNG cho RECORD 2015,
+#: 13 mục ở Phương pháp + 19.1.a, 20.a) là phần MỞ RỘNG của RECORD (Benchimol 2015, PMID 26440803), vốn mở rộng STROBE
+#: ⇒ CỘNG chuẩn, không thay. Thiết kế người dùng mới (Ray 2003, PMID 14585769) với nhóm so sánh hoạt chất (Lund 2015,
+#: PMID 26954351) — siêu dữ liệu ba bài tra PubMed cùng ngày.
+_RECORD_PE = ("RECORD-PE 2018", "Langan SM và cs. BMJ 2018;363:k3532", "30429167")
+_RAY_2003 = ("Ray 2003 (thiết kế người dùng mới)", "Ray WA. Am J Epidemiol 2003;158(9):915-20", "14585769")
+_LUND_2015 = ("Lund 2015 (thiết kế người dùng mới – so sánh hoạt chất)",
+              "Lund JL, Richardson DB, Stürmer T. Curr Epidemiol Rep 2015;2(4):221-8", "26954351")
 #: 16/12/2026 (phạm vi mọi loại nghiên cứu — báo cáo ca): CARE 2013 (13 nhóm, 23 mục nguyên văn ở
 #: `chuan_bao_cao_items.CARE_2013_ITEMS`), bản giải thích CARE 2017 và công cụ chất lượng phương pháp của
 #: Murad 2018 — tra PubMed 16/12/2026 (PMID 24228906 · DOI 10.1186/1752-1947-7-223; PMID 28529185 · DOI
@@ -1646,6 +1655,72 @@ BIEN_THE["target_trial_emulation"] = _ke_thua("propensity_weighting", {
     "nguon_phuong_phap": (_TARGET, _HERNAN_ROBINS_2016, _AUSTIN_STUART_2015, _AUSTIN_2009, _LUNCEFORD_2004),
 })
 
+#: 17/12/2026 — DƯỢC DỊCH TỄ HỌC TRÊN DỮ LIỆU THU THẬP THƯỜNG QUY (pharmacoepidemiology, RECORD-PE 2018). Câu hỏi hiệu
+#: quả/an toàn của thuốc trong thực hành, trả lời bằng hồ sơ điện tử và đơn cấp phát. Thiết kế chuẩn của ngành là người
+#: dùng MỚI so với người dùng mới một thuốc SO SÁNH HOẠT CHẤT cùng chỉ định (Ray 2003; Lund 2015) — giảm nhiễu do chỉ
+#: định và sai lệch người đang dùng — hiệu chỉnh nhiễu còn lại bằng điểm xu hướng ⇒ kế thừa bộ máy IPTW
+#: (`propensity_weighting`). RECORD-PE là phần mở rộng của RECORD/STROBE ⇒ K17/K18 CỘNG 15 mục RECORD-PE, giữ STROBE
+#: 2007 và RECORD 2015 (RECORD bật theo điều kiện dữ liệu thường quy — mục sổ của biến thể luôn nêu nguồn đơn thuốc).
+#: Mỗi nhóm mục RECORD-PE in ĐÚNG phần mà K17 chấm (`sinh_de_cuong_nop_hoi_dong.NHOM_NGOAI_4_1`).
+BIEN_THE["pharmacoepi_rwd"] = _ke_thua("propensity_weighting", {
+    "ten": ("dược dịch tễ học trên dữ liệu thu thập thường quy — người dùng mới, so sánh hoạt chất (active comparator, "
+            "new user), phân tích bằng IPTW"),
+    "nhan_thiet_ke": ("Nghiên cứu thuần tập hồi cứu dược dịch tễ học trên dữ liệu thu thập thường quy, thiết kế người "
+                      "dùng mới – so sánh hoạt chất, hiệu chỉnh nhiễu bằng trọng số nghịch đảo xác suất điều trị "
+                      "(Pharmacoepidemiological active-comparator new-user cohort study using routinely collected "
+                      "health data)"),
+    "chuan_bao_cao": (_RECORD_PE,),
+    "ghi_chu_chuan": ("RECORD-PE 2018 CỘNG vào STROBE 2007 + RECORD 2015 (phần mở rộng, không thay): định nghĩa phơi "
+                      "nhiễm thuốc, cửa sổ phơi nhiễm, nhóm so sánh, hệ thống y tế sinh ra hồ sơ thuốc, kiểm giả định, "
+                      "nhiều thiết kế/cách phân tích, mức ghi nhận thuốc của cơ sở dữ liệu, nhiễu do chỉ định"),
+    "muc": (("thiet_ke_duoc_dich_te", "Thiết kế cụ thể và các đặc điểm thiết kế (người dùng mới, so sánh hoạt chất, "
+                                      "khoảng rửa thuốc), nêu rõ nếu dùng nhiều thiết kế (RECORD-PE 4.a)"),
+            ("so_do_thiet_ke", "Sơ đồ thiết kế minh hoạ khoảng rửa thuốc, mốc khởi đầu, cửa sổ đo hiệp biến, cửa sổ "
+                               "phơi nhiễm, độ trễ và giai đoạn theo dõi (RECORD-PE 4.b)"),
+            ("tieu_chuan_vao_nghien_cuu", "Tiêu chuẩn vào nghiên cứu theo thứ tự áp dụng để xác định quần thể; giới "
+                                          "hạn theo chỉ định; mỗi người vào một lần hay nhiều lần (RECORD-PE 6.1.a)"),
+            ("dinh_nghia_phoi_nhiem_thuoc", "Cách xây dựng định nghĩa phơi nhiễm thuốc và nguồn dữ liệu cung cấp thông "
+                                            "tin dùng thuốc của từng người (RECORD-PE 7.1.a, 7.1.b)"),
+            ("cua_so_phoi_nhiem", "Cửa sổ thời gian một người được coi là phơi nhiễm và lý do chọn; mức cắt trái hoặc "
+                                  "kiểm duyệt trái; cách quy biến cố cho phơi nhiễm hiện tại, trước đây, từng dùng "
+                                  "hay tích luỹ (RECORD-PE 7.1.c, 7.1.d, 7.1.e)"),
+            ("nhom_so_sanh_hoat_chat", "Nhóm so sánh và lý do chọn; cách xử lý người có hơn một phơi nhiễm thuốc liên "
+                                       "quan trong giai đoạn nghiên cứu (RECORD-PE 7.1.f, 7.1.g)"),
+            ("he_thong_y_te_nguon_don", "Hệ thống y tế và cơ chế sinh ra hồ sơ phơi nhiễm thuốc; nơi kê đơn thuốc "
+                                        "quan tâm (RECORD-PE 8.a)"),
+            ("kiem_gia_dinh_phan_tich", "Phương pháp kiểm các giả định của phân tích đã được thoả (RECORD-PE "
+                                        "12.1.a)"),
+            ("nhieu_cach_phan_tich", "Mô tả và biện minh việc dùng nhiều thiết kế, đặc điểm thiết kế hoặc cách phân "
+                                     "tích (RECORD-PE 12.1.b)")),
+    # mục in ĐÚNG phần mà RECORD-PE chấm (`sinh_de_cuong_nop_hoi_dong.NHOM_NGOAI_4_1`): tiêu chuẩn vào ở 4.x.1 (6.1.a),
+    # định nghĩa phơi nhiễm, cửa sổ và nhóm so sánh ở mục phơi nhiễm (7.1.a–g); thiết kế, sơ đồ, hệ thống y tế, kiểm giả
+    # định và nhiều cách phân tích giữ ở 4.1 Thiết kế
+    "muc_tieu_chuan_chon": ("tieu_chuan_vao_nghien_cuu",),
+    "muc_tai_phoi_nhiem": ("dinh_nghia_phoi_nhiem_thuoc", "cua_so_phoi_nhiem", "nhom_so_sanh_hoat_chat"),
+    # RECORD 1.1 (tóm tắt nêu loại dữ liệu và tên cơ sở dữ liệu) — dòng nhãn đậm ở tóm tắt bản thảo G7
+    "muc_tai_tom_tat": ("he_thong_y_te_nguon_don",),
+    # RECORD-PE 19.1.a, 20.a: bàn luận chỉ viết được SAU khi chạy dữ liệu — lời khai tác giả G7
+    # (`gate_params.G7.bien_the_bao_cao`)
+    "bao_cao_tac_gia": (("muc_ghi_nhan_thuoc", "Mức cơ sở dữ liệu ghi nhận đầy đủ phơi nhiễm thuốc quan tâm (thuốc "
+                                               "mua ngoài, cấp phát ngoài hệ thống) (RECORD-PE 19.1.a)",
+                         "ban_luan_ap_dung"),
+                        ("nhieu_do_chi_dinh", "Khả năng nhiễu do chỉ định, chống chỉ định, mức nặng của bệnh hoặc sai "
+                                              "lệch chọn (người tuân thủ khoẻ mạnh, người bệnh ngừng thuốc) là giải "
+                                              "thích thay thế cho kết quả (RECORD-PE 20.a)", "ban_luan_ap_dung")),
+    "nguon_phuong_phap": (_RECORD_PE, _RAY_2003, _LUND_2015, _AUSTIN_STUART_2015, _AUSTIN_2009, _LUNCEFORD_2004),
+    # SAP §6 của bộ máy IPTW + cách xử lý người MẤT DẤU (STROBE 12d; RECORD-PE 7.1.c kiểm duyệt): dữ liệu thường quy
+    # kết thúc theo dõi khi người bệnh không còn đến khám — kết cục ở mốc đánh giá không xác định được, bộ máy chạy ca
+    # đầy đủ ⇒ khai thẳng, báo số người mất dấu từng nhóm. Câu chiến lược giữ «phân tích chính là complete case»
+    # (`hop_dong_sap._du_lieu_thieu` đọc câu này)
+    "sap_g4": {**BIEN_THE["propensity_weighting"]["sap_g4"], "du_lieu_thieu": (
+        ("phân tích chính là complete case (ca đầy đủ) cho dữ liệu thiếu — mô hình điểm xu hướng và mô hình kết cục "
+         "có trọng số chạy trên người đủ kết cục, nhóm và các biến gây nhiễu, không điền khuyết; người mất dấu (không "
+         "còn lần khám nào trong 12 tháng) trước mốc đánh giá kết cục mà chưa có biến cố thì thiếu kết cục nên không "
+         "vào phân tích chính; báo cáo số người thiếu từng biến, số người mất dấu từng nhóm và so đặc điểm lúc vào "
+         "của người thiếu với người đủ dữ liệu"),
+        BIEN_THE["propensity_weighting"]["sap_g4"]["du_lieu_thieu"][1])},
+})
+
 #: 16/12/2026 — BÁO CÁO CA LÂM SÀNG (case report, CARE 2013). Một người bệnh, không nhóm so sánh, không kiểm định ⇒ bộ
 #: máy RIÊNG (`mo_hinh_mo_ta_ca.py`, họ «mo_ta_ca» độc quyền của hop_dong_sap): dòng thời gian của chỉ số lâm sàng qua
 #: các mốc định trước. Mã chuỗi «cross_sectional» (thiết kế mô tả gần nhất của chuỗi 8 mã); K17/K18 chấm theo CARE 2013
@@ -1900,6 +1975,9 @@ BI_DANH.update({"implementation": "implementation", "trien_khai": "implementatio
 BI_DANH.update({"target_trial_emulation": "target_trial_emulation", "target_trial": "target_trial_emulation",
                 "tte": "target_trial_emulation", "mo_phong_thu_nghiem_dich": "target_trial_emulation",
                 "thu_nghiem_dich": "target_trial_emulation"})
+BI_DANH.update({"pharmacoepi_rwd": "pharmacoepi_rwd", "pharmacoepidemiology": "pharmacoepi_rwd",
+                "duoc_dich_te": "pharmacoepi_rwd", "duoc_dich_te_hoc": "pharmacoepi_rwd",
+                "active_comparator_new_user": "pharmacoepi_rwd", "acnu": "pharmacoepi_rwd"})
 
 _KHUON_O_TRONG = re.compile(r"\[\s*C[ẦA]N|\[TBD\]|<\s*C[ẦA]N", re.IGNORECASE)
 
