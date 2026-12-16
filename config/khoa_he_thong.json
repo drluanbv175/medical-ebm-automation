@@ -1736,6 +1736,38 @@
     "vai": "he_thong",
     "ma": "khoa_he_thong"
    }
+  },
+  {
+   "ma": "TD-20261216-v1-49",
+   "phien_ban": 1,
+   "luc": "2026-12-16T07:34:14Z",
+   "ly_do": "Neo nguồn BTM CAPA-20261216-01: bài doi:10.59354/ydth175.2023.227 neo toàn văn (PDF lưu theo lời bác sĩ «Duyệt cả hai» 16/12/2026), nhãn suy gián tiếp; vá hai lỗi bộ đọc — doi_chieu_nguon_g0 nối PMID với PDF chép từ EndNote dưới tên DOI qua biên nhận có băm; g1_quality_gate tách DOI bỏ «:» cuối (dòng sổ A2b thừa). Đo C1a/BTM trước–sau không đổi kết quả; 4 test + 3 đột biến.",
+   "tep": [
+    "tools/doi_chieu_nguon_g0.py",
+    "tools/g1_quality_gate.py",
+    "tests/test_tach_doi_bien_nhan_20261216.py",
+    "config/dot_bien/khoa-on-dinh-noi-dung-g0-20261216.json",
+    "exports/*/nguon_g0/*.json"
+   ],
+   "can_cu": [
+    {
+     "loai": "commit",
+     "gia_tri": "0a07ed14"
+    },
+    {
+     "loai": "pr",
+     "gia_tri": "drluanbv175/medical-ebm-automation#677"
+    },
+    {
+     "loai": "tieu_chi",
+     "gia_tri": "tests/test_tach_doi_bien_nhan_20261216.py"
+    }
+   ],
+   "capa": "CAPA-20261216-01",
+   "tac_nhan": {
+    "vai": "he_thong",
+    "ma": "khoa_he_thong"
+   }
   }
  ]
 }
