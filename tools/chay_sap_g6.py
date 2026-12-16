@@ -217,6 +217,14 @@ THAM_SO = {
     "cot_moc": ("--cot-moc", "ds"),
     "ngay_moc": ("--ngay-moc", "ds_moc"),
     "cot_phu": ("--cot-phu", "ds"),
+    # 16/12/2026 (loại 4/23 — biến thể consensus_delphi): ĐỒNG THUẬN DELPHI — mỗi dòng một thành viên hội đồng: cột
+    # điểm 1–9 của từng mục ở từng vòng (danh sách phẳng theo mục rồi vòng: m1_v1, m1_v2, …, m2_v1, …; ô trống = không
+    # phản hồi vòng đó), số vòng, ngưỡng đồng thuận định trước (tỷ lệ trong (0,5; 1]) và số chuyên gia được mời (mẫu số
+    # phần trăm phản hồi — ACCORD mục R3) — `mo_hinh_delphi.py`.
+    "cot_muc": ("--cot-muc", "ds"),
+    "so_vong": ("--so-vong", "nguyen"),
+    "nguong_dong_thuan": ("--nguong-dong-thuan", "so"),
+    "n_moi": ("--n-moi", "nguyen"),
     # 11/12/2026 (YC-06 — biến thể network_meta_analysis): GỘP MẠNG LƯỚI — mỗi dòng một nghiên cứu hai nhánh: hai cột
     # tên can thiệp, cột hiệu ứng (thang cộng được) và sai số chuẩn; tên can thiệp tham chiếu + hướng tốt là GIÁ TRỊ
     # (SAP khai) — `mo_hinh_gop_mang_luoi.py`.
@@ -267,7 +275,7 @@ MO_HINH_GOP = ("ngau_nhien", "co_dinh")  # gộp: ước lượng báo làm kế
 DAC_THU = ("chan_doan", "du_bao", "gop", "dinh_tinh", "kinh_te", "chuoi_thoi_gian",
            "truoc_sau", "do_lap", "canh_tranh", "diem_xu_huong",
            "nhi_thuc_am", "dong_thuan", "mot_nhanh", "mr", "ban_do",
-           "n_cua_1", "gop_mang_luoi", "mo_ta_ca")  # = phan_tich_thiet_ke_dac_thu.LOAI
+           "n_cua_1", "gop_mang_luoi", "mo_ta_ca", "delphi")  # = phan_tich_thiet_ke_dac_thu.LOAI
 NHAN_TO = ("efa_cfa",)
 KHOA_NHAN_TO = ("phan_tich_nhan_to", "tang", "thieu", "loc")
 KHOA_PLS = ("pls_sem", "bootstrap_pls", "du_lieu_thieu", "loc")
@@ -340,7 +348,10 @@ KHOANG_NGUYEN = {"bootstrap": (0, 5000), "hat_giong": (0, 2**31 - 1),
                  "n1": (1, 1000), "r1": (0, 1000), "n_ke_hoach": (2, 1000), "r": (0, 1000),
                  # 10/12/2026 (ngẫu nhiên Mendel): bootstrap tham số trung vị có trọng số — dưới 100 lần sai số Monte
                  # Carlo quá lớn (bộ máy từ chối), trên 10.000 lần không thêm độ chính xác có ý nghĩa
-                 "so_lan_bootstrap": (100, 10000)}
+                 "so_lan_bootstrap": (100, 10000),
+                 # 16/12/2026 (loại 4/23 — Delphi): 2–10 vòng (một vòng không có phản hồi nhóm — không phải Delphi);
+                 # số được mời trần 5000 = trần của bộ tính G3 (`co_mau_bien_the.DELPHI_MOI_TOI_DA`)
+                 "so_vong": (2, 10), "n_moi": (1, 5000)}
 
 
 def _hiep_bien_rong_hop_le(ten: str, v, ts: dict) -> bool:
@@ -408,6 +419,9 @@ def _kiem_gia_tri(ten: str, kieu: str, v) -> list[str]:
             return [f"{ten}: cần một số > 0 (cùng đơn vị đo)"]
         if ten == "rmst_tau" and not (math.isfinite(v) and v > 0):
             return [f"{ten}: cần một số > 0 (đơn vị của cột thời gian)"]
+        # 16/12/2026 (loại 4/23): ngưỡng đồng thuận Delphi là tỷ lệ > 0,5 (dưới nửa hội đồng không phải đồng thuận)
+        if ten == "nguong_dong_thuan" and not (math.isfinite(v) and 0.5 < v <= 1):
+            return [f"{ten}: cần một tỷ lệ trong (0,5; 1] — vd 0.75 = 75% hội đồng"]
     elif kieu == "ty_le_mo":  # 08/12/2026 (một nhánh): p0 là tỷ lệ trong khoảng MỞ (0; 1) — 0 hay 1 vô nghĩa
         if isinstance(v, bool) or not isinstance(v, (int, float)) or not (math.isfinite(v) and 0 < v < 1):
             return [f"{ten}: cần một tỷ lệ trong khoảng (0; 1)"]
@@ -1531,6 +1545,17 @@ def _tom_tat_uoc_luong(tom: dict) -> dict:
                 "chi_so": [{"ten": c["ten"], "dau": c["dau"], "cuoi": c["cuoi"], "thay_doi": c["thay_doi"],
                             "thay_doi_pt": c["thay_doi_pt"], "nho_nhat": c["nho_nhat"], "lon_nhat": c["lon_nhat"]}
                            for c in dt_["chi_so"]]}
+        elif loai == "delphi":  # 16/12/2026 (loại 4/23): đồng thuận Delphi — phân loại từng mục ở vòng cuối
+            ra["delphi"] = {
+                "uoc_luong_chinh": "phan_loai_dong_thuan", "n": dt_["n_thanh_vien"], "n_moi": dt_["n_moi"],
+                "so_vong": dt_["so_vong"], "so_muc": dt_["so_muc"], "nguong": dt_["nguong"],
+                "phan_hoi": [{"vong": v["vong"], "n": v["n_phan_hoi"], "ty_le": v["ty_le_phan_hoi"]}
+                             for v in dt_["vong"]],
+                "so_dua_vao": dt_["so_dua_vao"], "so_loai": dt_["so_loai"],
+                "so_chua_dong_thuan": dt_["so_chua_dong_thuan"],
+                "muc": [{"muc": m["muc"], "ten": m["ten"], "trang_thai": m["trang_thai_cuoi"],
+                         "trung_vi": m["vong"][-1]["trung_vi"], "p_dong_y": m["vong"][-1]["p_dong_y"],
+                         "p_loai": m["vong"][-1]["p_loai"]} for m in dt_["muc"]]}
         elif loai == "dinh_tinh":
             ra["dinh_tinh"] = {"so_chu_de": dt_["so_chu_de"], "n": dt_["n_ban_go_bang"]}
             if dt_.get("dong_thuan_hai_nguoi"):  # 22/11/2026: kappa hai người mã hoá (SAP §9 confirmability)
@@ -2140,6 +2165,14 @@ def dinh_dang_uoc_luong(u: dict) -> str:
                 + "; ".join(f"{c.get('ten')} {_so(c.get('dau'))} → {_so(c.get('cuoi'))} (thay đổi "
                             f"{_so(c.get('thay_doi'))})" for c in x.get("chi_so") or [])
                 + " — mô tả, không kiểm định")
+    if u.get("delphi"):  # 16/12/2026 (loại 4/23)
+        x = u["delphi"]
+        moi = f"/{x['n_moi']}" if x.get("n_moi") else ""
+        return (f"Đồng thuận Delphi — {x.get('so_vong')} vòng, {x.get('so_muc')} mục, ngưỡng "
+                f"{_so((x.get('nguong') or 0) * 100, 0)}%: đưa vào {x.get('so_dua_vao')}, loại {x.get('so_loai')}, "
+                f"chưa đồng thuận {x.get('so_chua_dong_thuan')}; phản hồi "
+                + ", ".join(f"vòng {p.get('vong')} {p.get('n')}{moi}" for p in x.get("phan_hoi") or [])
+                + " — tổng hợp mô tả, không kiểm định")
     if u.get("pls_sem"):
         x = u["pls_sem"]
         return "PLS-SEM: " + "; ".join(f"{str(d.get('duong_dan')).replace(' -> ', ' → ')} β {_so(d.get('he_so'))}"

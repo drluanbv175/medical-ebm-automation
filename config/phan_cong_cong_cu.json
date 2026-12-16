@@ -312,6 +312,20 @@
     "nt:tai_lap": "vẽ lại tất định từ cùng dữ liệu đã khoá"
    }
   },
+  "bieu_do_delphi.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "phan-tich-thong-ke",
+   "cong": ["G6"],
+   "nhiem_vu": ["G6-T1"],
+   "viec": "hình phần trăm đồng ý của từng mục qua các vòng Delphi (đường ngưỡng đồng thuận định trước, màu theo phân loại vòng cuối — ACCORD 2024 mục R4), vẽ từ kết quả «mo_hinh_delphi» của lượt G6",
+   "nguoi_dung_phu": [],
+   "nguoi_kiem": [],
+   "chot_kiem": ["tools/ve_bieu_do.py", "tests/test_bien_the_delphi_20261216.py"],
+   "nguyen_tac": {
+    "nt:trung_thuc": "số trên hình là số của CÙNG kết quả mo_hinh_delphi.phan_tich (cùng cột mục × vòng, cùng ngưỡng), không tính lại",
+    "nt:tai_lap": "vẽ lại tất định từ cùng dữ liệu đã khoá"
+   }
+  },
   "bieu_do_gop_mang_luoi.py": {
    "pham_vi": "nghien_cuu",
    "chu": "phan-tich-thong-ke",
@@ -2159,6 +2173,20 @@
    "chot_kiem": ["tools/kiem_cheo_g6.py", "tests/test_bien_the_bao_cao_ca_20261216.py"],
    "nguyen_tac": {
     "nt:khoa_hoc": "mô tả một người bệnh theo CARE 2013 (PMID 24228906), không khoảng tin cậy hay kiểm định (Murad 2018, PMID 29420178); ô trống ở một mốc đã khai, mốc không tăng ngặt hoặc nhiều hơn một dòng ⇒ từ chối, không tự sửa",
+    "nt:tai_lap": "kiểm chéo độc lập bằng R base (kịch bản «kich_ban_r» chạy thật khi có Rscript) và cú pháp SPSS sinh theo đặc tả trên cùng dữ liệu"
+   }
+  },
+  "mo_hinh_delphi.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "phan-tich-thong-ke",
+   "cong": ["G6"],
+   "nhiem_vu": ["G6-T1"],
+   "viec": "đồng thuận chuyên gia Delphi: số và phần trăm phản hồi từng vòng, với từng mục ở từng vòng số điểm, trung vị, tứ phân vị, phần trăm chấm 7–9 và 1–3, phân loại đưa vào/loại/chưa đồng thuận theo ngưỡng định trước, vòng ổn định — một nguồn sự thật cho loại «delphi» của phân tích G6",
+   "nguoi_dung_phu": [],
+   "nguoi_kiem": [],
+   "chot_kiem": ["tools/kiem_cheo_g6.py", "tests/test_bien_the_delphi_20261216.py"],
+   "nguyen_tac": {
+    "nt:khoa_hoc": "báo cáo theo ACCORD 2024 (PMID 38261576), định nghĩa đồng thuận phần trăm đồng ý theo Diamond 2014 (PMID 24581294); mô tả ý kiến hội đồng chọn có chủ đích, không khoảng tin cậy hay kiểm định; điểm ngoài 1–9, ngưỡng ngoài (0,5; 1], số cột không chia hết số vòng hoặc mục không có điểm ở một vòng ⇒ từ chối, không tự sửa",
     "nt:tai_lap": "kiểm chéo độc lập bằng R base (kịch bản «kich_ban_r» chạy thật khi có Rscript) và cú pháp SPSS sinh theo đặc tả trên cùng dữ liệu"
    }
   },

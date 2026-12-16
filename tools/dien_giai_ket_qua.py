@@ -486,8 +486,11 @@ def _kiem_bang_chinh(out_dir: Path, bang: List[List[str]], ra: List[str]) -> Non
         ra.append("Bảng kết quả chính chưa có dòng kết quả nào")
     dau_tp = set()
     # 16/12/2026 (loại 3/23 — biến thể case_report): báo cáo ca mô tả diễn tiến MỘT người bệnh — không có khoảng tin
-    # cậy (CARE 2013; Murad 2018, PMID 29420178) ⇒ cột KTC ghi «—»; mọi thiết kế khác vẫn phải ghi hai cận
-    mo_ta_mot_ca = bien_the_g1(out_dir) == "case_report"
+    # cậy (CARE 2013; Murad 2018, PMID 29420178) ⇒ cột KTC ghi «—»; mọi thiết kế khác vẫn phải ghi hai cận.
+    # 16/12/2026 (loại 4/23 — consensus_delphi): hội đồng chuyên gia chọn có chủ đích — tỷ lệ đồng ý mô tả ý kiến của
+    # chính hội đồng, không suy rộng ra quần thể nên không có KTC (ACCORD 2024, PMID 38261576; Diamond 2014, PMID
+    # 24581294)
+    mo_ta_mot_ca = bien_the_g1(out_dir) in ("case_report", "consensus_delphi")
     for k, h in enumerate(bang[1:], 1):
         if len(h) != len(tieu_de):
             continue  # đã báo ở kiểm bảng chung

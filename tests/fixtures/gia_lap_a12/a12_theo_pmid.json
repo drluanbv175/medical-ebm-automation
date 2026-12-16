@@ -2370,6 +2370,34 @@
     "pubmed"
    ],
    "source": "pubmed"
+  },
+  "38261576": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
+  "24581294": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
+  "16321161": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
+  "30354828": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
   }
  },
  "metadata": {
@@ -8167,6 +8195,87 @@
    "volume": "11",
    "issue": "12",
    "pages": "1469-74"
+  },
+  "38261576": {
+   "status": "resolved",
+   "title": "ACCORD (ACcurate COnsensus Reporting Document): A reporting guideline for consensus methods in biomedicine developed via a modified Delphi.",
+   "authors": "Gattrell WT, Logullo P, van Zuuren EJ, Price A, Hughes EL",
+   "journal": "PLoS medicine",
+   "year": "2024",
+   "doi": "10.1371/journal.pmed.1004326",
+   "n_authors": 11,
+   "authors_6": [
+    "Gattrell WT",
+    "Logullo P",
+    "van Zuuren EJ",
+    "Price A",
+    "Hughes EL",
+    "Blazey P"
+   ],
+   "journal_abbr": "PLoS Med",
+   "volume": "21",
+   "issue": "1",
+   "pages": "e1004326"
+  },
+  "24581294": {
+   "status": "resolved",
+   "title": "Defining consensus: a systematic review recommends methodologic criteria for reporting of Delphi studies.",
+   "authors": "Diamond IR, Grant RC, Feldman BM, Pencharz PB, Ling SC",
+   "journal": "Journal of clinical epidemiology",
+   "year": "2014",
+   "doi": "10.1016/j.jclinepi.2013.12.002",
+   "n_authors": 7,
+   "authors_6": [
+    "Diamond IR",
+    "Grant RC",
+    "Feldman BM",
+    "Pencharz PB",
+    "Ling SC",
+    "Moore AM"
+   ],
+   "journal_abbr": "J Clin Epidemiol",
+   "volume": "67",
+   "issue": "4",
+   "pages": "401-9"
+  },
+  "16321161": {
+   "status": "resolved",
+   "title": "Stability of response characteristics of a Delphi panel: application of bootstrap data expansion.",
+   "authors": "Akins RB, Tolson H, Cole BR",
+   "journal": "BMC medical research methodology",
+   "year": "2005",
+   "doi": "10.1186/1471-2288-5-37",
+   "n_authors": 3,
+   "authors_6": [
+    "Akins RB",
+    "Tolson H",
+    "Cole BR"
+   ],
+   "journal_abbr": "BMC Med Res Methodol",
+   "volume": "5",
+   "issue": "",
+   "pages": "37"
+  },
+  "30354828": {
+   "status": "resolved",
+   "title": "Resistant Hypertension: Detection, Evaluation, and Management: A Scientific Statement From the American Heart Association.",
+   "authors": "Carey RM, Calhoun DA, Bakris GL, Brook RD, Daugherty SL",
+   "journal": "Hypertension (Dallas, Tex. : 1979)",
+   "year": "2018",
+   "doi": "10.1161/HYP.0000000000000084",
+   "n_authors": 18,
+   "authors_6": [
+    "Carey RM",
+    "Calhoun DA",
+    "Bakris GL",
+    "Brook RD",
+    "Daugherty SL",
+    "Dennison-Himmelfarb CR"
+   ],
+   "journal_abbr": "Hypertension",
+   "volume": "72",
+   "issue": "5",
+   "pages": "e53-e90"
   }
  }
 }

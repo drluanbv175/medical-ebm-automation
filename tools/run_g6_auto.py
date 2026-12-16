@@ -1208,6 +1208,16 @@ def _dac_thu(v: dict) -> Optional[dict]:
                                 "Eldridge 2016; Thabane 2010)"),
                 "thu_vien": "DescTools",
                 "bien": f"{v.get('outcome')} (0/1) theo nhóm `{v.get('exposure')}`; mỗi dòng một người"}
+    if v.get("delphi"):  # 16/12/2026 (loại 4/23 — trọn vòng đồng thuận Delphi)
+        return {"nhan": "đồng thuận chuyên gia Delphi — tổng hợp điểm chấm từng mục qua các vòng",
+                "phuong_phap": ("với từng mục ở từng vòng: số điểm, trung vị, tứ phân vị 1 và 3, phần trăm chấm 7–9 "
+                                "và 1–3 trên thang 1–9; phân loại đưa vào, loại hoặc chưa đồng thuận theo ngưỡng định "
+                                "trước, phân loại cuối theo vòng cuối; số và phần trăm phản hồi từng vòng so với số "
+                                "được mời (ACCORD 2024; Diamond 2014); hội đồng chọn có chủ đích nên không có khoảng "
+                                "tin cậy hay kiểm định"),
+                "thu_vien": "base",
+                "bien": (f"{len(v.get('dp_cot') or [])} cột điểm ({(len(v.get('dp_cot') or []) // max(int(v.get('dp_vong') or 1), 1))} "
+                         f"mục × {v.get('dp_vong')} vòng); mỗi dòng một thành viên hội đồng")}
     if v.get("mo_ta_ca"):  # 16/12/2026 (loại 3/23 — trọn vòng báo cáo ca)
         return {"nhan": "báo cáo ca lâm sàng — mô tả diễn tiến theo dòng thời gian",
                 "phuong_phap": ("giá trị từng chỉ số ở mỗi mốc của dòng thời gian, giá trị đầu và cuối, thay đổi tuyệt "
@@ -1398,7 +1408,7 @@ def ap_canh_tranh(v: dict) -> Optional[str]:
 def _nhan_hiep_bien(covars, design_code: str, its: bool = False, paired: bool = False, do_lap: bool = False,
                     dong_thuan: bool = False, mot_nhanh: bool = False, mr: bool = False,
                     ban_do: bool = False, n_cua_1: bool = False, gop_mang_luoi: bool = False,
-                    thi_diem: bool = False, mo_ta_ca: bool = False) -> str:
+                    thi_diem: bool = False, mo_ta_ca: bool = False, delphi: bool = False) -> str:
     """Nhãn hiệp biến trong script/A7 (16/11/2026): tổng hợp cấp nghiên cứu và định tính KHÔNG có hiệp biến cấp cá
     nhân — ghi «không áp dụng» thay ô «[xem SAP §5]» (G6-AUTO-07 từng đếm là tham số chờ điền).
 
@@ -1423,6 +1433,9 @@ def _nhan_hiep_bien(covars, design_code: str, its: bool = False, paired: bool = 
     if gop_mang_luoi:  # 11/12/2026 (YC-06): gộp mạng lưới — tổng hợp cấp nghiên cứu, không hiệp biến cá nhân
         return ("Không áp dụng — phân tích gộp mạng lưới tổng hợp cấp nghiên cứu (giả định bắc cầu đánh giá bằng so "
                 "sánh biến điều chỉnh hiệu ứng giữa các so sánh, không phải hiệp biến của mô hình)")
+    if delphi:  # 16/12/2026 (loại 4/23): đồng thuận Delphi — tổng hợp điểm chấm từng mục, không mô hình
+        return ("Không áp dụng — đồng thuận chuyên gia Delphi (tổng hợp mô tả điểm chấm từng mục theo vòng; không mô "
+                "hình hiệu chỉnh)")
     if mo_ta_ca:  # 16/12/2026 (loại 3/23): báo cáo ca — một người bệnh, mô tả diễn tiến, không mô hình
         return "Không áp dụng — báo cáo ca lâm sàng (một người bệnh; mô tả diễn tiến, không mô hình hiệu chỉnh)"
     if n_cua_1:  # 11/12/2026 (YC-06): loạt N-of-1 — so sánh trong người qua các chu kỳ, không mô hình hiệu chỉnh
@@ -1446,7 +1459,7 @@ def _nhan_hiep_bien_v(covars, design_code: str, v) -> str:
     return _nhan_hiep_bien(covars, design_code, bool(v.get("its")), bool(v.get("paired")), bool(v.get("do_lap")),
                            bool(v.get("dong_thuan")), bool(v.get("mot_nhanh")), bool(v.get("mr")),
                            bool(v.get("ban_do")), bool(v.get("n_cua_1")), bool(v.get("gop_mang_luoi")),
-                           bool(v.get("thi_diem_ty_le")), bool(v.get("mo_ta_ca")))
+                           bool(v.get("thi_diem_ty_le")), bool(v.get("mo_ta_ca")), bool(v.get("delphi")))
 
 
 #: Kiểu trường REDCap ⇒ biến PHÂN LOẠI trong R (factor theo mức có trong dữ liệu — không cứng nhãn/mã của một đề tài).
@@ -3821,6 +3834,11 @@ def guardrail(artifact: str, all_scripts_text: str) -> tuple:
         warnings_list.append("R6 ⚪ không áp dụng — thiết kế định tính không có suy luận thống kê (COREQ/SRQR)")
     # 16/12/2026 (loại 3/23 — báo cáo ca): MỘT người bệnh ⇒ không có khoảng tin cậy hay kiểm định (Murad 2018, PMID
     # 29420178); nhận từ dòng «**Phân tích chính:**» do _dac_thu sinh (nhãn «báo cáo ca lâm sàng — …»).
+    # 16/12/2026 (loại 4/23 — đồng thuận Delphi): hội đồng chọn có chủ đích ⇒ tổng hợp mô tả điểm chấm, không có khoảng
+    # tin cậy hay kiểm định (ACCORD 2024, PMID 38261576); nhận từ dòng «**Phân tích chính:**» do _dac_thu sinh.
+    elif re.search(r"^\*\*Phân tích chính:\*\*\s*Đồng thuận chuyên gia Delphi —", artifact, re.MULTILINE):
+        warnings_list.append("R6 ⚪ không áp dụng — đồng thuận chuyên gia Delphi tổng hợp mô tả điểm chấm của hội đồng "
+                             "chọn có chủ đích, không có suy luận thống kê (ACCORD 2024)")
     elif re.search(r"^\*\*Phân tích chính:\*\*\s*Báo cáo ca lâm sàng —", artifact, re.MULTILINE):
         warnings_list.append("R6 ⚪ không áp dụng — báo cáo ca lâm sàng một người bệnh, không có suy luận thống kê "
                              "(CARE 2013; Murad 2018)")
@@ -4039,6 +4057,20 @@ def _bang_gop_mang_luoi(v: dict) -> list:
             ("Q toàn mạng lưới · τ² · I²", "[chạy]", "[chạy]", "[chạy]"),
             ("Q giữa thiết kế (thiết kế × điều trị)", "[chạy]", "[chạy]", "[chạy]"),
             ("Tách nút: trực tiếp − gián tiếp (mỗi so sánh có cả hai nguồn)", "[chạy]", "—", "[chạy]"),
+        ]),
+    ]
+
+
+def _bang_delphi(v: dict) -> list:
+    """16/12/2026 (loại 4/23): bảng khung A7 của đồng thuận Delphi — cùng phân tích với 03_analysis.R thật."""
+    return [
+        ("Bảng 2 — Phản hồi của hội đồng từng vòng (SAP §4; ACCORD mục R3)", [
+            ("Vòng", "Số phản hồi", "% so với số được mời", "Giữ lại từ vòng trước"),
+            ("[mỗi vòng]", "[chạy 03_analysis.R]", "[chạy]", "[chạy]"),
+        ]),
+        ("Bảng 3 — Kết quả từng mục ở vòng cuối (SAP §4; ACCORD mục R4)", [
+            ("Mục", "n", "Trung vị [TPV 1–3]", "% chấm 7–9", "% chấm 1–3", "Phân loại"),
+            ("[mỗi mục]", "[chạy]", "[chạy]", "[chạy]", "[chạy]", "[ngưỡng định trước]"),
         ]),
     ]
 
@@ -4344,6 +4376,14 @@ def _dong_bien_a7(v: dict, exposure, outcome, time_col) -> list:
                 f"| Can thiệp 1 · can thiệp 2 | `{v.get('nm_can_thiep_1')}` · `{v.get('nm_can_thiep_2')}` | Ma trận, "
                 "hai dòng vai «phoi_nhiem» theo thứ tự |",
                 f"| Mã nghiên cứu | `{v.get('nm_nhan')}` | Mỗi dòng một nghiên cứu hai nhánh |"]
+    if v.get("delphi"):  # 16/12/2026 (loại 4/23): cột điểm từng mục × vòng theo vai ma trận + quy tắc G1 (ap_delphi)
+        cot, R = list(v.get("dp_cot") or []), max(int(v.get("dp_vong") or 1), 1)
+        return [f"| Mục chính — điểm từng vòng | {', '.join(f'`{c}`' for c in cot[:R])} | Ma trận, vai «lan_do» (vòng "
+                "sớm hơn, theo thứ tự) + «ket_cuc_chinh» (vòng cuối); mỗi dòng một thành viên |",
+                f"| Các mục còn lại — điểm từng vòng | {len(cot) // R - 1} mục × {R} vòng | Ma trận, vai «lan_do» + "
+                "«ket_cuc_phu» |",
+                f"| Ngưỡng đồng thuận · số được mời | {v.get('dp_nguong')} · {v.get('dp_moi')} | G1 "
+                "(bien_the_thiet_ke.co_mau.tham_so — định trước) |"]
     if v.get("mo_ta_ca"):  # 16/12/2026 (loại 3/23): cột từng mốc theo vai ma trận + ngày mốc G1 (ap_mo_ta_ca)
         return [f"| Chỉ số chính — giá trị từng mốc | {', '.join(f'`{c}`' for c in v.get('ca_cot') or [])} | Ma trận, "
                 "vai «lan_do» (mốc sớm hơn, theo thứ tự) + «ket_cuc_chinh» (mốc cuối); một dòng — một người bệnh |",
@@ -4446,6 +4486,8 @@ def generate_artifact(study, topic, design_code, reporting_std,
         tables = _bang_n_cua_1(v)
     elif v.get("mo_ta_ca"):  # 16/12/2026 (loại 3/23): SAP §4 khoá báo cáo ca — cùng cờ với R_ANALYSIS_MAP_FUNC
         tables = _bang_mo_ta_ca(v)
+    elif v.get("delphi"):  # 16/12/2026 (loại 4/23): SAP §4 khoá đồng thuận Delphi — cùng cờ với R_ANALYSIS_MAP_FUNC
+        tables = _bang_delphi(v)
     elif v.get("thi_diem_ty_le"):  # 15/12/2026: SAP §4 RCT thí điểm chỉ ước lượng tỷ lệ — cùng cờ với R_ANALYSIS_MAP_FUNC
         tables = _bang_thi_diem(v)
     elif v.get("gop_mang_luoi"):  # 11/12/2026 (YC-06): SAP §4 khoá gộp mạng lưới — cùng cờ với R_ANALYSIS_MAP_FUNC
@@ -4548,6 +4590,9 @@ def generate_artifact(study, topic, design_code, reporting_std,
     elif v.get("n_cua_1"):  # 11/12/2026 (YC-06): cùng cờ với R_ANALYSIS_MAP_FUNC
         analysis_name = (f"Loạt thử nghiệm N-of-1 — {dac_thu['phuong_phap']}; ước lượng chính là hiệu B − A gộp, kèm "
                          "ước lượng từng người")
+    elif v.get("delphi"):  # 16/12/2026 (loại 4/23): cùng cờ với R_ANALYSIS_MAP_FUNC
+        analysis_name = (f"Đồng thuận chuyên gia Delphi — {dac_thu['phuong_phap']}; đại lượng chính là phân loại "
+                         "từng mục ở vòng cuối theo định nghĩa đồng thuận định trước")
     elif v.get("mo_ta_ca"):  # 16/12/2026 (loại 3/23): cùng cờ với R_ANALYSIS_MAP_FUNC
         analysis_name = (f"Báo cáo ca lâm sàng — {dac_thu['phuong_phap']}; đại lượng chính là diễn tiến của chỉ số "
                          "chính từ mốc đầu tới mốc cuối")
@@ -4989,6 +5034,12 @@ def main():
     v["mo_ta_ca"] = not _loi_hd_pls and "mo_ta_ca" in (HD.truong(_hd_pls, "phan_tich_chinh", "ho_mo_hinh") or [])
     if v["mo_ta_ca"]:
         v["mo_ta_ty_le"] = False
+    # 16/12/2026 (loại 4/23 — trọn vòng đồng thuận Delphi): SAP §4 khoá họ «delphi» (độc quyền) ⇒ 03_analysis.R gọi
+    # dong_thuan_delphi() (hàm ở 00_setup.R) trên cột điểm từng mục × vòng theo vai ma trận + quy tắc G1 (ap_delphi).
+    # Không bản vá này khuôn mã chuỗi cắt ngang sinh tỷ lệ + KTC Wilson trên một hội đồng chọn có chủ đích.
+    v["delphi"] = not _loi_hd_pls and "delphi" in (HD.truong(_hd_pls, "phan_tich_chinh", "ho_mo_hinh") or [])
+    if v["delphi"]:
+        v["mo_ta_ty_le"] = False
     # 15/12/2026 (pilot_feasibility — trọn vòng rct_thi_diem): SAP §4 của thử nghiệm ngẫu nhiên THÍ ĐIỂM/KHẢ THI khoá DUY
     # NHẤT họ «proportion» (tỷ lệ chỉ số khả thi + KTC Wilson, không kiểm định — Thabane 2010, PMID 20053272) ⇒
     # 03_analysis.R ước lượng tỷ lệ, chung và theo nhóm. Không bản vá này khuôn RCT theo effect_type (PREVALENCE không
@@ -4996,7 +5047,7 @@ def main():
     v["thi_diem_ty_le"] = la_thi_diem_ty_le(
         design_code, None if _loi_hd_pls else HD.truong(_hd_pls, "phan_tich_chinh", "ho_mo_hinh"))
     if (v["mo_ta_ty_le"] or v["pls_sem"] or v["paired"] or v["dong_thuan"] or v["mot_nhanh"] or v["mr"]
-            or v["ban_do"] or v["n_cua_1"] or v["gop_mang_luoi"] or v["mo_ta_ca"]
+            or v["ban_do"] or v["n_cua_1"] or v["gop_mang_luoi"] or v["mo_ta_ca"] or v["delphi"]
             or design_code in ("sr_ma", "qualitative")):
         v["detection_log"] = [(("ℹ️  Thiết kế không có biến phơi nhiễm cấp cá nhân (trước–sau ghép cặp — mỗi người là "
                                 "đối chứng của chính mình)") if v["paired"] else
@@ -5014,6 +5065,8 @@ def main():
                                 "trực tiếp) — không có người tham gia trong dữ liệu") if v["gop_mang_luoi"] else
                                ("ℹ️  Thiết kế không có biến phơi nhiễm (báo cáo ca lâm sàng — một người bệnh, mô tả "
                                 "diễn tiến theo dòng thời gian)") if v["mo_ta_ca"] else
+                               ("ℹ️  Thiết kế không có biến phơi nhiễm (đồng thuận chuyên gia Delphi — hội đồng chấm "
+                                "từng mục qua các vòng)") if v["delphi"] else
                                "ℹ️  Thiết kế không có biến phơi nhiễm cấp cá nhân (mô tả/tổng hợp/định tính)"
                                if str(d).lstrip("⚠️ ").startswith("Không tự phát hiện exposure ") else d)
                               for d in v.get("detection_log") or []]
@@ -5075,6 +5128,8 @@ def main():
         _ly_do_vai_tro = ap_gop_mang_luoi(v)
     if not _ly_do_vai_tro and v.get("mo_ta_ca"):
         _ly_do_vai_tro = ap_mo_ta_ca(v, _study_meta_g6(out))
+    if not _ly_do_vai_tro and v.get("delphi"):
+        _ly_do_vai_tro = ap_delphi(v, _study_meta_g6(out))
     if not _ly_do_vai_tro:  # 06/12/2026: cột biến cố Cox theo ma trận (vai «su_kien») — không lấy biến thời gian
         _ly_do_vai_tro = ap_su_kien_cox(v, design_code, effect_type)
     if _ly_do_vai_tro:
@@ -5209,6 +5264,10 @@ def main():
             sps, cb_sps = {}, ["thử nghiệm thí điểm/khả thi: cú pháp SPSS (AGGREGATE số đạt và mẫu số từng chỉ số khả "
                                "thi, chung và theo nhóm; COMPUTE KTC Wilson) do chay_sap_g6 --kiem-cheo sinh theo đặc tả "
                                "SAP — không có bản xem trước theo mô hình hồi quy"]
+        elif v.get("delphi"):  # 16/12/2026 (loại 4/23): đồng thuận Delphi — cú pháp SPSS do kiểm chéo sinh theo đặc tả
+            sps, cb_sps = {}, ["đồng thuận Delphi: cú pháp SPSS (COMPUTE cờ chấm 7–9 và 1–3, AGGREGATE NU/MEAN/MEDIAN "
+                               "từng mục × vòng, đếm phân loại vòng cuối) do chay_sap_g6 --kiem-cheo sinh theo đặc tả SAP "
+                               "— không có bản xem trước theo mô hình hồi quy"]
         elif v.get("mo_ta_ca"):  # 16/12/2026 (loại 3/23): báo cáo ca — cú pháp SPSS do kiểm chéo sinh theo đặc tả
             sps, cb_sps = {}, ["báo cáo ca lâm sàng: cú pháp SPSS (COMPUTE giá trị đầu/cuối/thay đổi, MIN/MAX/NVALID "
                                "từng chỉ số trên một dòng) do chay_sap_g6 --kiem-cheo sinh theo đặc tả SAP — không có bản "
@@ -5335,6 +5394,11 @@ def main():
             "mo_ta_ca":        bool(v.get("mo_ta_ca")),
             "ca_cot":          ({"cot_moc": v.get("ca_cot"), "ngay_moc": v.get("ca_ngay"), "cot_phu": v.get("ca_phu")}
                                 if v.get("mo_ta_ca") else None),
+            # 16/12/2026 (loại 4/23): đồng thuận Delphi — cột điểm từng mục × vòng + quy tắc G1
+            "delphi":          bool(v.get("delphi")),
+            "dp_cot":          ({"cot_muc": v.get("dp_cot"), "so_vong": v.get("dp_vong"),
+                                 "nguong_dong_thuan": v.get("dp_nguong"), "n_moi": v.get("dp_moi")}
+                                if v.get("delphi") else None),
             # 15/12/2026: thử nghiệm ngẫu nhiên thí điểm/khả thi — SAP §4 chỉ ước lượng tỷ lệ chỉ số khả thi
             "thi_diem_ty_le":  bool(v.get("thi_diem_ty_le")),
             # 11/12/2026 (YC-06): gộp mạng lưới — năm cột theo vai ma trận
@@ -5660,6 +5724,67 @@ def ap_mo_ta_ca(v: dict, meta: Optional[dict]) -> Optional[str]:
     return None
 
 
+def ap_delphi(v: dict, meta: Optional[dict]) -> Optional[str]:
+    """16/12/2026 (loại 4/23 — trọn vòng đồng thuận Delphi): SAP §4 khoá họ «delphi» ⇒ cột điểm của mục chính ở từng
+    vòng = các dòng vai «lan_do» của kết cục chính (vòng sớm hơn, theo thứ tự dòng) rồi chính kết cục chính (vòng
+    cuối) — ghép cặp MT-14 (`ma_tran_muc_tieu_bien.cap_lan_do`); mỗi «ket_cuc_phu» là một mục khác, ghép cùng cách và
+    phải đủ một cột cho mỗi vòng; số vòng, ngưỡng đồng thuận và số được mời theo G1 (`bien_the_thiet_ke.quy_tac_delphi`).
+    G6 không đoán theo tên biến. Trả lý do DỪNG; None khi đi tiếp."""
+    import bien_the_thiet_ke as BT  # noqa: PLC0415
+
+    vt = v.get("vai_tro_ma_tran") or {}
+    kc = vt.get("ket_cuc") or v.get("outcome")
+    lan = {str(k).lower(): t for k, t in (vt.get("lan_do") or {}).items()}
+    cot = [*(lan.get(str(kc or "").lower()) or []), kc] if kc else []
+    if len(cot) < 2:
+        return ("đồng thuận Delphi cần cột điểm của mục chính ở từng vòng theo vai ma trận mục tiêu–biến (vai "
+                "«lan_do» cho vòng sớm hơn + «ket_cuc_chinh» cho vòng cuối) — G6 không đoán theo tên biến. Việc tiếp: "
+                "agent bien-so-nghien-cuu thêm vai rồi chạy python tools/ma_tran_muc_tieu_bien.py kiem")
+    nhom = [cot]
+    for kp in vt.get("ket_cuc_phu") or []:
+        cp = [*(lan.get(str(kp).lower()) or []), kp]
+        if len(cp) != len(cot):
+            return (f"đồng thuận Delphi: mục `{kp}` có {len(cp)} cột vòng nhưng mục chính có {len(cot)} vòng — mỗi "
+                    "mục đủ một cột cho mỗi vòng (vai «lan_do» + «ket_cuc_phu»)")
+        nhom.append(cp)
+    qt = BT.quy_tac_delphi(meta)
+    if not qt:
+        return ("đồng thuận Delphi: chưa đọc được quy tắc định trước ở G1 — khai gate_params.G1.bien_the_thiet_ke "
+                "(ma «consensus_delphi», co_mau.tham_so: n_toi_thieu, so_vong, p_phan_hoi, ty_le_giu, nguong_dong_thuan)")
+    if qt["so_vong"] != len(cot):
+        return (f"đồng thuận Delphi: G1 khai {qt['so_vong']} vòng nhưng ma trận có {len(cot)} cột vòng cho mục chính "
+                f"({', '.join(cot)}) — sửa một trong hai cho khớp")
+    phang = [c for g in nhom for c in g]
+    co = {str(x).lower() for x in v.get("all_vars") or []}
+    vang = [b for b in phang if co and str(b).lower() not in co]
+    if vang:
+        return f"cột điểm của đồng thuận Delphi KHÔNG có trong từ điển G5: {', '.join(vang)}"
+    v["dp_cot"], v["dp_vong"], v["dp_nguong"], v["dp_moi"] = phang, len(cot), qt["nguong"], qt["n_moi"]
+    v["outcome"], v["exposure"], v["covariates"] = kc, kc, []
+    v.setdefault("detection_log", []).append(
+        f"✅ Đồng thuận Delphi THEO MA TRẬN: {len(nhom)} mục × {len(cot)} vòng, ngưỡng {qt['nguong']:g}, "
+        f"{qt['n_moi']} chuyên gia được mời — mục chính " + ", ".join(f"`{c}`" for c in cot))
+    return None
+
+
+#: 16/12/2026 (loại 4/23): hàm đồng thuận Delphi nạp ở 00_setup.R khi SAP §4 khoá họ «delphi» — CÙNG công thức với
+#: bộ máy G6 (`mo_hinh_delphi.phan_tich`) và kịch bản kiểm chéo (`mo_hinh_delphi.kich_ban_r`). Đặt ở 00_setup.R để dòng
+#: mô hình chính của 03_analysis.R là lời gọi `dong_thuan_delphi(` (G6-AUTO-09 đối chiếu họ «delphi»).
+HAM_R_DELPHI = """\
+# ---- Đồng thuận chuyên gia Delphi (SAP §4 họ «delphi») — cùng công thức bộ máy G6 (mo_hinh_delphi.py) và kiểm chéo R ----
+dong_thuan_delphi <- function(df, nhom, nguong = 0.75) {
+  R <- length(nhom[[1]])   # mỗi mục một cột cho mỗi vòng; ô trống = thành viên không phản hồi vòng đó
+  muc <- lapply(nhom, function(g) do.call(rbind, lapply(seq_len(R), function(r) {
+    v <- as.numeric(df[[g[r]]]); v <- v[!is.na(v)]
+    data.frame(vong = r, n = length(v), trung_vi = median(v), q1 = unname(quantile(v, 0.25, type = 7)),
+               q3 = unname(quantile(v, 0.75, type = 7)), p_dong_y = mean(v >= 7), p_loai = mean(v <= 3)) })))
+  cuoi <- vapply(muc, function(m) { x <- m[R, ]
+    if (x$p_dong_y >= nguong) "dua_vao" else if (x$p_loai >= nguong) "loai" else "chua_dong_thuan" }, character(1))
+  list(muc = muc, phan_loai = cuoi)   # mô tả — hội đồng chọn có chủ đích, không KTC, không kiểm định
+}
+"""
+
+
 #: 16/12/2026 (loại 3/23): hàm báo cáo ca nạp ở 00_setup.R khi SAP §4 khoá họ «mo_ta_ca» — CÙNG công thức với bộ máy G6
 #: (`mo_hinh_mo_ta_ca.phan_tich`) và kịch bản kiểm chéo (`mo_hinh_mo_ta_ca.kich_ban_r`). Đặt ở 00_setup.R để dòng mô
 #: hình chính của 03_analysis.R là lời gọi `dien_tien_ca(` (G6-AUTO-09 đối chiếu họ «mo_ta_ca»).
@@ -5903,6 +6028,8 @@ def ham_r_setup(v: dict) -> str:
         return HAM_R_N_CUA_1
     if v.get("mo_ta_ca"):  # 16/12/2026 (loại 3/23): 03_analysis.R gọi `dien_tien_ca(`
         return HAM_R_MO_TA_CA
+    if v.get("delphi"):  # 16/12/2026 (loại 4/23): 03_analysis.R gọi `dong_thuan_delphi(`
+        return HAM_R_DELPHI
     if v.get("gop_mang_luoi"):  # 11/12/2026 (YC-06): 03_analysis.R gọi `gop_mang_luoi(`
         return HAM_R_GOP_MANG_LUOI
     return HAM_R_DIEM_XU_HUONG if v.get("diem_xu_huong") else ""
@@ -5949,6 +6076,8 @@ def R_ANALYSIS_MAP_FUNC(design_code: str, v: dict, n_adjusted: int,
         return _r03_n_cua_1_with_vars(v)
     if v.get("mo_ta_ca"):  # 16/12/2026 (loại 3/23): SAP §4 khoá báo cáo ca (họ «mo_ta_ca», độc quyền)
         return _r03_mo_ta_ca_with_vars(v)
+    if v.get("delphi"):  # 16/12/2026 (loại 4/23): SAP §4 khoá đồng thuận Delphi (họ «delphi», độc quyền)
+        return _r03_delphi_with_vars(v)
     if v.get("gop_mang_luoi"):  # 11/12/2026 (YC-06): SAP §4 khoá gộp mạng lưới (họ «gop_mang_luoi») — trước nhánh sr_ma
         return _r03_gop_mang_luoi_with_vars(v)
     if v.get("thi_diem_ty_le"):  # 15/12/2026: SAP §4 RCT thí điểm chỉ ước lượng tỷ lệ — trước nhánh effect_type/Cox
@@ -6476,6 +6605,24 @@ source(here::here("scripts", "00_setup.R"))
 # print(kq$so_voi_tham_chieu)                  # hiệu ứng ngẫu nhiên so với tham chiếu, 95%CI (ci_lo, ci_hi)
 # print(c(Q = kq$Q, df = kq$df, tau2 = kq$tau2, Q_giua = kq$Q_giua))   # không đồng nhất + không nhất quán
 message("03_analysis.R (gộp mạng lưới) | dữ liệu ĐÃ KHOÁ (G5)")
+"""
+
+
+def _r03_delphi_with_vars(v: dict) -> str:
+    """16/12/2026 (loại 4/23 — trọn vòng đồng thuận Delphi): tổng hợp điểm chấm từng mục ở từng vòng (SAP §4 họ
+    «delphi»). Dòng mô hình chính (◆) là lời gọi `dong_thuan_delphi(` (hàm nạp ở 00_setup.R — `HAM_R_DELPHI`) để
+    G6-AUTO-09 đối chiếu họ «delphi»; số chính thức do chay_sap_g6 chạy và kiểm chéo R/SPSS."""
+    cot, R = list(v["dp_cot"]), int(v["dp_vong"])
+    nhom = ", ".join("c(" + ", ".join(f'"{c}"' for c in cot[i:i + R]) + ")" for i in range(0, len(cot), R))
+    return f"""\
+# 03_analysis.R — ĐỒNG THUẬN CHUYÊN GIA DELPHI (SAP §4): tổng hợp điểm chấm 1–9 từng mục ở từng vòng
+# Biến: {len(cot) // R} mục × {R} vòng; ngưỡng đồng thuận {v.get('dp_nguong')}; {v.get('dp_moi')} chuyên gia được mời
+# Mỗi dòng một thành viên; ô trống = không phản hồi vòng đó (không điền khuyết — ACCORD 2024). Không KTC, không kiểm định.
+source(here::here("scripts", "00_setup.R"))
+# df <- readRDS(file.path(DATA_PROC, "df_clean.rds"))
+# kq <- dong_thuan_delphi(df, nhom = list({nhom}), nguong = {v.get('dp_nguong')})  # ◆ MÔ HÌNH CHÍNH (SAP §4) — Delphi
+# print(table(kq$phan_loai))                      # số mục đưa vào / loại / chưa đồng thuận ở vòng cuối
+message("03_analysis.R (đồng thuận Delphi) — {len(cot) // R} mục × {R} vòng | dữ liệu ĐÃ KHOÁ (G5)")
 """
 
 

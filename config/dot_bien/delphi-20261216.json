@@ -1,0 +1,173 @@
+{
+ "ghi_chu": "Mảnh của PR biến thể đồng thuận chuyên gia Delphi (16/12/2026 — consensus_delphi, ACCORD 2024 Gattrell 2024 PMID 38261576; định nghĩa đồng thuận Diamond 2014 PMID 24581294; cỡ hội đồng Akins 2005 PMID 16321161): G3 tính số MỜI từ số phản hồi tối thiểu ở vòng cuối; engine G6 mô tả phần trăm chấm 7–9/1–3, trung vị, tứ phân vị và phân loại theo ngưỡng định trước (không KTC/p); ACCORD thay STROBE/RECORD/CROSS ở K17/K18; G7 in phản hồi từng vòng + từng mục; kịch bản giả lập trọn vòng cross_sectional_dong_thuan_delphi.",
+ "dot_bien": [
+  {
+   "ma": "DP-CHUAN-ACCORD",
+   "chot": "[Delphi] Sổ biến thể kéo ACCORD 2024 vào chuẩn báo cáo",
+   "tep": "tools/bien_the_thiet_ke.py",
+   "cu": "    \"chuan_bao_cao\": (_ACCORD,),\n",
+   "moi": "    \"chuan_bao_cao\": (),\n",
+   "test": "tests/test_bien_the_delphi_20261216.py"
+  },
+  {
+   "ma": "DP-HINH-DELPHI",
+   "chot": "[Delphi] Thiết kế hình Delphi (không khuôn cắt ngang dịch tễ)",
+   "tep": "tools/bien_the_thiet_ke.py",
+   "cu": "    \"thiet_ke_hinh\": \"delphi\",\n",
+   "moi": "    \"thiet_ke_hinh\": \"\",\n",
+   "test": "tests/test_bien_the_delphi_20261216.py"
+  },
+  {
+   "ma": "DP-K17-THAY-STROBE",
+   "chot": "[Delphi] K17: ACCORD thay STROBE/RECORD/CROSS của mã chuỗi cắt ngang",
+   "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
+   "cu": "\"ACCORD 2024\": (\"STROBE 2007\", \"RECORD 2015\", \"CROSS 2021\")}",
+   "moi": "\"ACCORD 2024\": ()}",
+   "test": "tests/test_bien_the_delphi_20261216.py"
+  },
+  {
+   "ma": "DP-K18-THAY-STROBE",
+   "chot": "[Delphi] K18: ACCORD thay STROBE/RECORD/CROSS ở bản thảo",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "    \"ACCORD 2024\": (\"STROBE 2007\", \"RECORD 2015\", \"CROSS 2021\")}",
+   "moi": "    \"ACCORD 2024\": ()}",
+   "test": "tests/test_bien_the_delphi_20261216.py"
+  },
+  {
+   "ma": "DP-G3-BO-TINH",
+   "chot": "[Delphi] G3 định tuyến bộ tính đồng thuận Delphi",
+   "tep": "tools/co_mau_bien_the.py",
+   "cu": "    if ma == \"consensus_delphi\":\n        return _tinh_delphi(tham_so)\n",
+   "moi": "\n",
+   "test": "tests/test_bien_the_delphi_20261216.py"
+  },
+  {
+   "ma": "DP-G3-NGUONG",
+   "chot": "[Delphi] G3 từ chối ngưỡng đồng thuận ≤ 0,5",
+   "tep": "tools/co_mau_bien_the.py",
+   "cu": "    if not loi and not 0.5 < so[\"nguong_dong_thuan\"] <= 1:",
+   "moi": "    if not loi and not 0.4 < so[\"nguong_dong_thuan\"] <= 1:",
+   "test": "tests/test_bien_the_delphi_20261216.py"
+  },
+  {
+   "ma": "DP-G3-MOI-KHAI",
+   "chot": "[Delphi] G3 báo số mời đã khai thấp hơn bộ tính",
+   "tep": "tools/co_mau_bien_the.py",
+   "cu": "    if n_khai is not None and n_khai < kq[\"n_moi\"]:",
+   "moi": "    if n_khai is not None and n_khai < 0:",
+   "test": "tests/test_bien_the_delphi_20261216.py"
+  },
+  {
+   "ma": "DP-ENGINE-PHAN-LOAI",
+   "chot": "[Delphi] Bộ máy G6 phân loại «loại» theo ngưỡng 1–3",
+   "tep": "tools/mo_hinh_delphi.py",
+   "cu": "    if p_loai >= nguong:\n        return \"loai\"\n",
+   "moi": "    if p_loai > 1:\n        return \"loai\"\n",
+   "test": "tests/test_bien_the_delphi_20261216.py"
+  },
+  {
+   "ma": "DP-ENGINE-DIEM",
+   "chot": "[Delphi] Bộ máy G6 từ chối điểm ngoài thang hoặc không nguyên",
+   "tep": "tools/mo_hinh_delphi.py",
+   "cu": "    if not math.isfinite(x) or x != int(x) or not THANG_MIN <= x <= THANG_MAX:",
+   "moi": "    if not math.isfinite(x):",
+   "test": "tests/test_bien_the_delphi_20261216.py"
+  },
+  {
+   "ma": "DP-ENGINE-MAU-SO",
+   "chot": "[Delphi] Tỷ lệ phản hồi lấy số được mời làm mẫu số (ACCORD R3)",
+   "tep": "tools/mo_hinh_delphi.py",
+   "cu": "\"ty_le_phan_hoi\": (len(co) / n_moi) if n_moi else None,",
+   "moi": "\"ty_le_phan_hoi\": (len(co) / len(hang)) if n_moi else None,",
+   "test": "tests/test_bien_the_delphi_20261216.py"
+  },
+  {
+   "ma": "DP-ENGINE-ON-DINH",
+   "chot": "[Delphi] Vòng ổn định đếm lùi đúng",
+   "tep": "tools/mo_hinh_delphi.py",
+   "cu": "        while on_dinh > 1 and theo_vong[on_dinh - 2][\"trang_thai\"] == cuoi:",
+   "moi": "        while False:",
+   "test": "tests/test_bien_the_delphi_20261216.py"
+  },
+  {
+   "ma": "DP-G6-GHEP-VONG",
+   "chot": "[Delphi] G6 dừng khi một mục thiếu cột vòng",
+   "tep": "tools/run_g6_auto.py",
+   "cu": "        if len(cp) != len(cot):\n            return (f\"đồng thuận Delphi",
+   "moi": "        if False:\n            return (f\"đồng thuận Delphi",
+   "test": "tests/test_bien_the_delphi_20261216.py"
+  },
+  {
+   "ma": "DP-G6-VONG-G1",
+   "chot": "[Delphi] G6 dừng khi số vòng G1 lệch ma trận",
+   "tep": "tools/run_g6_auto.py",
+   "cu": "    if qt[\"so_vong\"] != len(cot):",
+   "moi": "    if False:",
+   "test": "tests/test_bien_the_delphi_20261216.py"
+  },
+  {
+   "ma": "DP-G6-R6",
+   "chot": "[Delphi] Guardrail R6 ⚪ chỉ khi phân tích chính là đồng thuận Delphi",
+   "tep": "tools/run_g6_auto.py",
+   "cu": "Đồng thuận chuyên gia Delphi —\", artifact",
+   "moi": "Đồng thuận chuyên gia XYZ —\", artifact",
+   "test": "tests/test_bien_the_delphi_20261216.py"
+  },
+  {
+   "ma": "DP-HD-DOC-QUYEN",
+   "chot": "[Delphi] Hợp đồng SAP: họ «delphi» độc quyền",
+   "tep": "tools/hop_dong_sap.py",
+   "cu": "    if _co_delphi(sap4) and not (ho & {\"roc\", \"logistic_dk\", \"cox\"}):\n        return {\"delphi\"}\n",
+   "moi": "    if False:\n        return {\"delphi\"}\n",
+   "test": "tests/test_bien_the_delphi_20261216.py"
+  },
+  {
+   "ma": "DP-G6Q-SCRIPT",
+   "chot": "[Delphi] Script phải gọi dong_thuan_delphi(",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "    (\"delphi\", re.compile(r\"\\bdong_thuan_delphi\\s*\\(\")),",
+   "moi": "    (\"delphi\", re.compile(r\"\\bdong_thuan_xyz\\s*\\(\")),",
+   "test": "tests/test_bien_the_delphi_20261216.py"
+  },
+  {
+   "ma": "DP-DG-KTC-GACH",
+   "chot": "[Delphi] Bảng diễn giải nhận «—» ở cột KTC cho Delphi",
+   "tep": "tools/dien_giai_ket_qua.py",
+   "cu": "    mo_ta_mot_ca = bien_the_g1(out_dir) in (\"case_report\", \"consensus_delphi\")",
+   "moi": "    mo_ta_mot_ca = bien_the_g1(out_dir) in (\"case_report\",)",
+   "test": "tests/test_bien_the_delphi_20261216.py"
+  },
+  {
+   "ma": "DP-G7-KHOI-G6",
+   "chot": "[Delphi] G7 định tuyến khối kết quả Delphi của G6",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    elif loai == \"delphi\":  # 16/12/2026 (loại 4/23): đồng thuận Delphi — phản hồi từng vòng + phân loại từng mục\n        ra += _khoi_delphi_g6(",
+   "moi": "    elif loai == \"xyz\":  # 16/12/2026 (loại 4/23): đồng thuận Delphi — phản hồi từng vòng + phân loại từng mục\n        ra += _khoi_delphi_g6(",
+   "test": "tests/test_bien_the_delphi_20261216.py"
+  },
+  {
+   "ma": "DP-KB-NHANH",
+   "chot": "[Delphi] Kịch bản: logic nhánh chỉ cho cột vòng sau",
+   "tep": "tools/gia_lap_bien_the_kho.py",
+   "cu": "for g in cot for r, c in enumerate(g, 1) if r > 1},",
+   "moi": "for g in cot for r, c in enumerate(g, 1) if r > 0},",
+   "test": "tests/test_bien_the_delphi_20261216.py"
+  },
+  {
+   "ma": "DP-SPSS-GOI-AGGREGATE",
+   "chot": "[Delphi] cú pháp SPSS gói dòng AGGREGATE ≤ 1024 byte (SPSS thật báo «syntax is incomplete»)",
+   "tep": "tools/mo_hinh_delphi.py",
+   "cu": "\"AGGREGATE /OUTFILE=dp_g /BREAK=dp_mot\\n    \" + CNS.goi_ds(gop) + \".\",",
+   "moi": "\"AGGREGATE /OUTFILE=dp_g /BREAK=dp_mot \" + \" \".join(gop) + \".\",",
+   "test": "tests/test_bien_the_delphi_20261216.py"
+  },
+  {
+   "ma": "DP-SPSS-GOI-GET-DATA",
+   "chot": "[Delphi] dòng GET DATA /VARIABLES chung gói ≤ 1024 byte khi nhiều biến",
+   "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+   "cu": "\"  /VARIABLES=\" + _goi_ds_spss([f\"{b} {f}\" for b, f in bien]) + \".\",",
+   "moi": "\"  /VARIABLES=\" + \" \".join(f\"{b} {f}\" for b, f in bien) + \".\",",
+   "test": "tests/test_bien_the_delphi_20261216.py"
+  }
+ ]
+}

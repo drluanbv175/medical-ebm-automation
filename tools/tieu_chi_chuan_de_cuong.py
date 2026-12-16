@@ -196,6 +196,7 @@ NGUON_CHUAN_THEM: Dict[str, str] = {
     "GRAMMS 2008": "O'Cathain A et al. J Health Serv Res Policy 2008;13(2):92-8 (PMID 18416914)",
     "SQUIRE 2.0": "Ogrinc G et al. BMJ Qual Saf 2016;25(12):986-992 (PMID 26369893)",
     "StaRI 2017": "Pinnock H et al. BMJ 2017;356:i6795, doi:10.1136/bmj.i6795 (PMID 28264797)",
+    "ACCORD 2024": "Gattrell WT et al. PLoS Med 2024;21(1):e1004326, doi:10.1371/journal.pmed.1004326 (PMID 38261576)",
     "CHEERS 2022": "Husereau D et al. BMJ 2022;376:e067975 (PMID 35017145)",
     "TREND 2004": "Des Jarlais DC et al. Am J Public Health 2004;94(3):361-6 (PMID 14998794)",
     "CARE 2013": "Gagnier JJ et al. J Med Case Rep 2013;7:223 (PMID 24228906)",
@@ -1403,6 +1404,138 @@ _TREND: Dict[str, tuple] = {
     "20": ((), "bao_cao", "Diễn giải kết quả so với giả thuyết.", ()),
     "21": (("han_che", "ban_luan"), "ke_hoach", "Bàn tính khái quát.", (_y("suy rộng", SUY_RONG),)),
     "22": ((), "bao_cao", "Diễn giải chung trong bối cảnh chứng cứ.", ()),
+}
+
+# ══════ ACCORD 2024 — báo cáo phương pháp đồng thuận (Gattrell 2024, PMID 38261576) — biến thể consensus_delphi ══════
+# 16/12/2026 (phạm vi mọi loại nghiên cứu — loại 4/23 «consensus_delphi»): Bảng 4 của Gattrell WT và cs. PLoS Med
+# 2024;21(1):e1004326 (PMID 38261576; PMC10805282; CC BY 4.0) đọc toàn văn qua PubMed Central 16/12/2026 — 35 mục: T1,
+# I1–I3, M1–M21, R1–R5, D1–D2, O1–O3. Chỉ lưu mã mục + tên phần tiếng Anh của bảng (khoá chủ đề) + tiêu chí tiếng Việt
+# do hệ viết. Đề cương chấm mục phương pháp (M) và kế hoạch báo cáo (R3, R4, D1); mục chỉ biết sau khi các vòng kết thúc
+# (R2, R5, D2) là «bao_cao» — bài báo chấm bằng tiêu chí riêng (`tieu_chi_ban_thao._GHI_DE`).
+_ACCORD_CHU_DE = {
+    "T1": "Title", "I1": "Introduction", "I2": "Introduction", "I3": "Introduction",
+    "M1": "Methods > Registration", **{f"M{i}": "Methods > Selection of SC and/or panelists" for i in range(2, 6)},
+    **{f"M{i}": "Methods > Preparatory research" for i in range(6, 9)},
+    **{f"M{i}": "Methods > Assessing consensus" for i in range(9, 20)},
+    "M20": "Methods > Participation", "M21": "Methods > Participation",
+    **{f"R{i}": "Results" for i in range(1, 6)}, "D1": "Discussion", "D2": "Discussion",
+    "O1": "Other information", "O2": "Other information", "O3": "Other information",
+}
+#: tên phương pháp đồng thuận (ACCORD M9: Delphi, RAND/UCLA, nhóm danh nghĩa)
+PP_DONG_THUAN = r"Delphi|RAND|UCLA|nhóm danh nghĩa|nominal group|đồng thuận chuyên gia"
+_ACCORD: Dict[str, tuple] = {
+    "T1": (("dau", "bia"), "bat_buoc", "Tên đề tài nêu đây là nghiên cứu đồng thuận và phương pháp đồng thuận.",
+           (_y("phương pháp đồng thuận", PP_DONG_THUAN),)),
+    "I1": (("dat_van_de", "tong_quan"), "bat_buoc", "Giải thích vì sao chọn phương pháp đồng thuận thay cho cách tiếp "
+                                                    "cận khác.",
+           (_y("phương pháp đồng thuận", PP_DONG_THUAN),
+            _y("lý do (thiếu bằng chứng trực tiếp)", r"thiếu (bằng chứng|chứng cứ|hướng dẫn|tiêu chí)|chưa có (bằng "
+                                                     r"chứng|chứng cứ|hướng dẫn|tiêu chí|bộ tiêu chí)|không (đủ|có) "
+                                                     r"(bằng chứng|chứng cứ|thử nghiệm)"))),
+    "I2": (("muc_tieu", "cau_hoi"), "bat_buoc", "Nêu mục đích của đồng thuận, đối tượng sử dụng và phạm vi địa lý.",
+           (_y("đối tượng sử dụng", r"dành cho|đối tượng sử dụng|người (dùng|sử dụng)|bác sĩ"),
+            _y("phạm vi địa lý", r"phạm vi|toàn quốc|quốc gia|khu vực|tỉnh|tuyến|bệnh viện|cơ sở"))),
+    "I3": (("dat_van_de", "tong_quan"), "bat_buoc", "Bản cập nhật của văn bản có trước: nêu vì sao cần cập nhật và dẫn "
+                                                    "văn bản gốc.",
+           (_y("trích dẫn văn bản gốc", TRICH_DAN),),
+           r"cập nhật (bộ|hướng dẫn|tiêu chí|văn bản|đồng thuận)",
+           "là bản cập nhật của một văn bản đồng thuận có trước"),
+    "M1": (("pho_bien", "thiet_ke", "dao_duc"), "bat_buoc", "Nêu nền tảng đăng ký đề cương (đường dẫn, ngày) hoặc nêu "
+                                                            "không đăng ký.",
+           (_y("đăng ký/không đăng ký", r"đăng ký|không đăng ký"),)),
+    "M2": (("thiet_ke", "nhan_luc", "nhom_nc"), "bat_buoc", "Mô tả vai trò và chuyên môn của người điều hành đồng "
+                                                            "thuận.",
+           (_y("ban điều hành", r"ban (điều hành|chỉ đạo)|chủ trì|nhóm điều phối"),)),
+    "M3": (("doi_tuong", "thiet_ke", "chon_mau", "co_mau"), "bat_buoc", "Nêu tiêu chuẩn chọn thành viên hội đồng, lý "
+                                                                        "do số thành viên và người chịu trách nhiệm "
+                                                                        "chọn.",
+           (_y("tiêu chuẩn chọn thành viên", r"tiêu chuẩn (lựa )?chọn|(chuyên gia|thành viên)[^.\n]{0,80}(kinh "
+                                             r"nghiệm|chuyên ngành)"),
+            _y("lý do số thành viên", r"\d+\s*(chuyên gia|thành viên|người phản hồi)|cỡ (mẫu|hội đồng)"))),
+    "M4": (("chon_mau", "thiet_ke", "quy_trinh"), "bat_buoc", "Mô tả quy trình mời và tuyển thành viên.",
+           (_y("cách mời", r"mời|thư mời|tuyển"),)),
+    "M5": (("thiet_ke", "dao_duc"), "bat_buoc", "Nêu vai trò của người bệnh, người chăm sóc hoặc công chúng (hoặc nêu "
+                                                "không có).",
+           (_y("người bệnh/công chúng", r"người bệnh|công chúng|người chăm sóc"),)),
+    "M6": (("thiet_ke", "tong_quan", "quy_trinh"), "bat_buoc", "Mô tả cách thu thông tin trước khi xây dựng danh sách "
+                                                               "mục.",
+           (_y("nguồn danh sách mục", r"tổng quan|y văn|phỏng vấn|khảo sát|hướng dẫn"),)),
+    "M7": (("thiet_ke", "tong_quan", "quy_trinh"), "bat_buoc", "Mô tả chi tiết tìm y văn có hệ thống: chiến lược tìm "
+                                                               "và ngày tìm.",
+           (_y("chiến lược tìm", r"chiến lược tìm|từ khoá|từ khóa|cơ sở dữ liệu|PubMed|MEDLINE"),
+            _y("ngày tìm", r"ngày tìm|tìm (đến|tới) (ngày|tháng)|\d{1,2}/\d{1,2}/\d{4}|tháng \d{1,2}/\d{4}")),
+           r"tìm (kiếm )?(y văn )?có hệ thống|tổng quan hệ thống", "có tìm y văn có hệ thống để xây dựng mục"),
+    "M8": (("thiet_ke", "tong_quan", "quy_trinh"), "bat_buoc", "Mô tả cách tóm tắt bằng chứng hiện có và có gửi cho "
+                                                               "thành viên hay không.",
+           (_y("tóm tắt bằng chứng", r"tóm tắt (bằng chứng|chứng cứ|y văn)|bản tóm tắt"),
+            _y("gửi thành viên", r"gửi|cung cấp|kèm (theo )?phiếu"))),
+    "M9": (("thiet_ke", "phan_tich", "quy_trinh"), "bat_buoc", "Mô tả phương pháp đồng thuận và điều chỉnh so với "
+                                                               "phương pháp gốc.",
+           (_y("phương pháp đồng thuận", PP_DONG_THUAN),
+            _y("điều chỉnh so với gốc", r"cải biên|điều chỉnh|sửa đổi|modified|giữ nguyên"))),
+    "M10": (("cong_cu", "thiet_ke"), "bat_buoc", "Mô tả cách trình bày từng mục, phương án trả lời, được giải thích "
+                                                 "hay đề xuất mục mới không.",
+            (_y("phương án trả lời", r"thang (điểm )?(\d|1[–-]9)|Likert|phương án trả lời"),
+             _y("giải thích/đề xuất mục mới", r"giải thích|bình luận|đề xuất (thêm )?(mục|tiêu chí)|ý kiến (tự do|"
+                                              r"thêm)"))),
+    "M11": (("thiet_ke", "quy_trinh"), "bat_buoc", "Nêu mục tiêu của từng bước (vòng) đồng thuận.",
+            (_y("mục tiêu từng vòng", r"(mỗi|từng) vòng|vòng (1|một|thứ nhất)[^.\n]{0,200}vòng (2|hai)"),)),
+    "M12": (("thiet_ke", "phan_tich"), "bat_buoc", "Nêu định nghĩa đồng thuận định trước và lý do chọn định nghĩa đó.",
+            (_y("định nghĩa đồng thuận", r"\d+\s*%[^.\n]{0,80}(chấm|đồng ý|7[–-]9)|đồng thuận (khi|là|được định "
+                                         r"nghĩa)"),
+             _y("lý do định nghĩa", r"Diamond|trung vị|theo (y văn|tổng quan)|lý do"))),
+    "M13": (("thiet_ke", "phan_tich"), "bat_buoc", "Nêu mục đã đạt đồng thuận có được chấm lại ở vòng sau hay không.",
+            (_y("chấm lại mục đã đạt", r"chấm lại|(không|vẫn) (được )?(đưa|chấm) lại|giữ (lại )?(ở|trong) vòng sau|"
+                                       r"loại khỏi vòng sau"),)),
+    "M14": (("thiet_ke", "quy_trinh", "cong_cu"), "bat_buoc", "Mô tả cách thu phản hồi ở từng vòng, cá nhân hay theo "
+                                                              "nhóm.",
+            (_y("hình thức thu", r"trực tuyến|phiếu (điện tử|giấy)|thư điện tử|email|họp"),
+             _y("cá nhân/nhóm", r"cá nhân|độc lập|riêng (từng|rẽ)|theo nhóm|họp nhóm"))),
+    "M15": (("phan_tich",), "bat_buoc", "Mô tả cách xử lý và tổng hợp phản hồi, kể cả bình luận tự do.",
+            (_y("tổng hợp định lượng", r"trung vị|tứ phân vị|phần trăm|tỷ lệ"),
+             _y("bình luận tự do", r"bình luận|ý kiến (tự do|mở)|phân tích (nội dung|chủ đề)"))),
+    "M16": (("cong_cu", "quy_trinh", "thiet_ke"), "bat_buoc", "Mô tả việc thử trước phiếu và tài liệu (hoặc nêu "
+                                                              "không thử).",
+            (_y("thử phiếu", r"thử (trước|nghiệm) (phiếu|bộ câu hỏi|tài liệu)|thử phiếu|pilot|không thử"),)),
+    "M17": (("thiet_ke", "quy_trinh", "phan_tich"), "bat_buoc", "Mô tả phản hồi cho thành viên sau mỗi vòng, định "
+                                                                "lượng và định tính.",
+            (_y("phản hồi nhóm", r"phản hồi (nhóm|cho (thành viên|hội đồng)|giữa các vòng)|kết quả (của )?vòng "
+                                 r"trước"),
+             _y("định lượng/định tính", r"phần trăm|trung vị|tỷ lệ|tóm tắt (bình luận|ý kiến)"))),
+    "M18": (("thiet_ke", "dao_duc"), "bat_buoc", "Nêu ẩn danh: áp dụng ở đâu, với ai và cách bảo đảm.",
+            (_y("ẩn danh", r"ẩn danh|không (công bố|biết) (danh tính|tên)"),)),
+    "M19": (("thiet_ke", "nhan_luc"), "bat_buoc", "Nêu ban điều hành có tham gia quyết định (chấm điểm) của hội đồng "
+                                                  "hay không.",
+            (_y("ban điều hành có chấm điểm", r"(ban (điều hành|chỉ đạo)|chủ trì)[^.\n]{0,120}(không|có) (tham gia )?"
+                                              r"(chấm|bỏ phiếu)"),)),
+    "M20": (("thiet_ke", "quy_trinh", "chon_mau"), "bat_buoc", "Mô tả biện pháp khuyến khích phản hồi (nhắc, thù "
+                                                               "lao).",
+            (_y("nhắc/thù lao", r"nhắc|thù lao|bồi dưỡng"),)),
+    "M21": (("thiet_ke", "cong_cu"), "bat_buoc", "Mô tả điều chỉnh để dễ tiếp cận (ngôn ngữ, bản dịch, tóm tắt dễ "
+                                                 "hiểu).",
+            (_y("ngôn ngữ/tiếp cận", r"tiếng Việt|ngôn ngữ|bản dịch|dễ (đọc|hiểu|tiếp cận)"),)),
+    "R1": (("tien_do", "thiet_ke"), "ke_hoach", "Lên kế hoạch thời gian thực hiện từng vòng.",
+           (_y("thời gian từng vòng", r"vòng[^.\n]{0,80}(tuần|tháng)|(tuần|tháng)[^.\n]{0,80}vòng"),)),
+    "R2": ((), "bao_cao", "Giải thích mọi sai khác so với đề cương và lý do.", ()),
+    "R3": (("du_kien_kq", "phan_tich"), "ke_hoach", "Lên kế hoạch báo cáo số thành viên, tỷ lệ phản hồi và đặc điểm "
+                                                    "thành viên ở từng vòng.",
+           (_y("phản hồi từng vòng", r"(tỷ lệ|phần trăm|số) (thành viên )?phản hồi|phản hồi (từng|mỗi) vòng"),
+            _y("đặc điểm thành viên", r"đặc điểm (thành viên|chuyên gia|hội đồng)|chuyên ngành|kinh nghiệm"))),
+    "R4": (("du_kien_kq", "phan_tich"), "ke_hoach", "Lên kế hoạch báo cáo kết quả cuối của quá trình đồng thuận "
+                                                    "(thống kê tóm tắt, chủ đề tổng hợp).",
+           (_y("thống kê tóm tắt", r"trung vị|tứ phân vị|phần trăm"),)),
+    "R5": ((), "bao_cao", "Liệt kê mục được sửa hoặc bỏ trong quá trình đồng thuận, lý do và thời điểm.", ()),
+    "D1": (("han_che", "ban_luan"), "ke_hoach", "Lên kế hoạch bàn điểm mạnh và hạn chế về phương pháp.",
+           (_y("hạn chế", r"hạn chế|điểm mạnh"),)),
+    "D2": ((), "bao_cao", "Bàn sự phù hợp của khuyến nghị với y văn sẵn có và lý do nếu khác.", ()),
+    "O1": (("dao_duc", "kinh_phi", "bia", "thiet_ke"), "bat_buoc", "Nêu tổ chức bảo trợ hoặc tán thành và vai trò "
+                                                                   "của họ (hoặc nêu không có).",
+           (_y("tổ chức bảo trợ", r"bảo trợ|tán thành|không có tổ chức"),)),
+    "O2": (("dao_duc", "kinh_phi", "bia"), "bat_buoc", "Nêu xung đột lợi ích của người điều hành và thành viên, cách "
+                                                       "quản lý.",
+           (_y("xung đột lợi ích", XUNG_DOT),)),
+    "O3": (("kinh_phi", "bia", "dao_duc"), "bat_buoc", "Nêu nguồn kinh phí và vai trò nhà tài trợ.",
+           (_y("nguồn kinh phí", KINH_PHI), _y("vai trò tài trợ", VAI_TRO_TAI_TRO)), None, "", True),
 }
 
 # ═════════════════════════════════════ CARE 2013 (case_report) ═════════════════════════════════════
@@ -3032,6 +3165,8 @@ BANG: Dict[str, tuple] = {
     "SQUIRE 2.0": (_SQUIRE, lambda: _nguon_4(CBC.SQUIRE_2_0_ITEMS)),
     # 16/12/2026 — biến thể implementation (phạm vi mọi loại nghiên cứu)
     "StaRI 2017": (_STARI, lambda: _chi_chu_de(_STARI_CHU_DE)),
+    # 16/12/2026 — biến thể consensus_delphi (phạm vi mọi loại nghiên cứu, loại 4/23)
+    "ACCORD 2024": (_ACCORD, lambda: _chi_chu_de(_ACCORD_CHU_DE)),
     "CHEERS 2022": (_CHEERS, lambda: _nguon_4(CBC.CHEERS_2022_ITEMS)),
     "TREND 2004": (_TREND, lambda: _chi_chu_de(_TREND_CHU_DE)),
     "CARE 2013": (_CARE, lambda: {x[0]: (x[1], x[2]) for x in CBC.CARE_2013_ITEMS}),

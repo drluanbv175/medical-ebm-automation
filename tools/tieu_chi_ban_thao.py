@@ -264,7 +264,10 @@ THAY_BAI_BAO_BOI_BIEN_THE: Dict[str, Tuple[str, ...]] = {
     "PRISMA-ScR 2018": ("PRISMA 2020",),
     # 16/12/2026 (loại 3/23 — biến thể case_report trên mã chuỗi cắt ngang): bài báo một ca báo cáo theo CARE 2013
     # (Gagnier 2013, PMID 24228906), không theo STROBE — cùng bảng thay của K17 (`K._THAY_BOI_BIEN_THE`)
-    "CARE 2013": ("STROBE 2007", "RECORD 2015", "CROSS 2021")}
+    "CARE 2013": ("STROBE 2007", "RECORD 2015", "CROSS 2021"),
+    # 16/12/2026 (loại 4/23 — biến thể consensus_delphi): bài báo đồng thuận báo cáo theo ACCORD 2024 (Gattrell 2024,
+    # PMID 38261576) — cùng bảng thay của K17
+    "ACCORD 2024": ("STROBE 2007", "RECORD 2015", "CROSS 2021")}
 NGUON_CHUAN_BAN_THAO: Dict[str, str] = {
     "CONSORT 2025": "Hopewell S et al. PLoS Med 2025;22(4):e1004587 (PMID 40228477; CC BY 4.0); cùng bản BMJ "
                     "2025;389:e081123 (PMID 40228833)",
@@ -410,6 +413,8 @@ BOI_CANH_QI = r"bối cảnh|yếu tố (tổ chức|môi trường)|context"
 TRIEN_KHAI_TD = r"nghiên cứu triển khai|implementation (study|research|science)"
 CHIEN_LUOC_TK_BT = r"chiến lược triển khai|implementation strateg"
 TUONG_TAC_BC = r"ảnh hưởng|tương tác|tác động|thuận lợi|cản trở|rào cản|interact"
+#: ACCORD 2024 (Gattrell 2024, PMID 38261576) — tên phương pháp đồng thuận
+DONG_THUAN_TD = r"Delphi|RAND|UCLA|nhóm danh nghĩa|nominal group|đồng thuận chuyên gia|consensus"
 #: «KTC 95%» phải kèm số — nhãn trơn không là ước lượng có độ bất định
 KTC_CO_SO_BT = r"(khoảng tin cậy|\bKTC\b|\bCI\b)(\s*95\s*%)?(?!\s*95\s*%)[^.\n\d]{0,30}\d"
 #: (GRRAS 2011 mục 15) kết quả chi tiết — số đo từng cặp/từng người đo — và nơi cung cấp: tài liệu bổ sung, trực tuyến
@@ -862,6 +867,24 @@ _GHI_DE: Dict[tuple, dict] = {
                                            "vụ bổ sung (hoặc nêu không có).",
                              (_y("nhóm nhỏ/tính đại diện", r"nhóm (nhỏ|phụ)|đại diện|nhiệm vụ (nghiên cứu )?bổ sung|"
                                                             r"nghiên cứu lồng|subgroup|representativ"),)),
+    # ACCORD 2024 (Gattrell 2024, PMID 38261576): T1 chấm tiêu đề bài báo; R1, R2, R5, D2 chỉ biết sau khi các vòng
+    # kết thúc (K17 «bao_cao» hoặc kế hoạch tiến độ) — bài báo in lời khai tác giả theo `bao_cao_tac_gia` của sổ biến
+    # thể (`run_g7_auto._khoi_delphi_g7`)
+    ("ACCORD 2024", "T1"): _g(("tieu_de",), "Tiêu đề nêu đây là nghiên cứu đồng thuận và phương pháp đồng thuận.",
+                              (_y("phương pháp đồng thuận", DONG_THUAN_TD),)),
+    ("ACCORD 2024", "R1"): _g(("ket_qua",), "Nêu thời gian thực hiện: ngày bắt đầu và thời gian của từng vòng.",
+                              (_y("thời gian từng vòng", r"vòng[^.\n]{0,80}(tuần|tháng|ngày)|(tuần|tháng|ngày)[^.\n]"
+                                                         r"{0,80}vòng"),)),
+    ("ACCORD 2024", "R2"): _g(("ket_qua", "phuong_phap"), "Giải thích mọi sai khác so với đề cương và lý do (hoặc nêu "
+                                                          "không có).",
+                              (_y("sai khác so với đề cương", r"(thay đổi|sai khác|khác) so với đề cương|đúng (theo )?"
+                                                              r"đề cương|không (có )?(thay đổi|sai khác)|deviation"),)),
+    ("ACCORD 2024", "R5"): _g(("ket_qua",), "Liệt kê mục được sửa, gộp hoặc bỏ trong quá trình đồng thuận, lý do và "
+                                            "vòng xảy ra (hoặc nêu không có).",
+                              (_y("mục sửa/bỏ", r"(sửa|gộp|bỏ|loại|thêm)[^.\n]{0,80}mục|mục[^.\n]{0,80}(sửa|gộp|bỏ|"
+                                                r"thêm)|không (có )?mục nào"),)),
+    ("ACCORD 2024", "D2"): _g(("ban_luan",), "Bàn sự phù hợp của khuyến nghị với y văn sẵn có và lý do nếu khác.",
+                              (_y("đối chiếu y văn", r"y văn|hướng dẫn|khuyến cáo|guideline|literature"),)),
     # CHEERS 2022 (Husereau 2022, nguyên văn `CBC.CHEERS_2022_ITEMS`)
     ("CHEERS 2022", "1"): _g(("tieu_de",), "Tiêu đề nêu đây là đánh giá kinh tế và các can thiệp được so sánh.",
                              (_y("đánh giá kinh tế", KINH_TE_TD), _y("các can thiệp được so sánh", SO_SANH_CT))),

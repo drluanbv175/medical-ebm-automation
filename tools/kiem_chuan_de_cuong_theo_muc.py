@@ -1079,8 +1079,12 @@ CHUAN_BIEN_THE_LA = "(biến thể không xác định)"
 #: dịch tễ trên một mẫu, đòi cỡ mẫu, phương pháp thống kê, sai lệch chọn mẫu… mà một ca không có. Biến thể case_report
 #: chạy trên mã chuỗi cắt ngang ⇒ chuẩn CƠ SỞ STROBE của mã chuỗi bị CARE thay (không chấm hai lần, không đòi mục vô
 #: nghĩa).
+#: 16/12/2026 (đồng thuận Delphi): ACCORD 2024 là chuẩn của nghiên cứu đồng thuận (Gattrell 2024, PMID 38261576) —
+#: hội đồng chuyên gia chọn có chủ đích, đơn vị phân tích là mục; STROBE/RECORD/CROSS (mẫu dịch tễ, khảo sát quần thể)
+#: không áp ⇒ ACCORD thay chuẩn cơ sở của mã chuỗi cắt ngang.
 _THAY_BOI_BIEN_THE: Dict[str, Tuple[str, ...]] = {"CONSORT-SW 2018": ("CONSORT Cluster 2012",),
-                                                   "CARE 2013": ("STROBE 2007", "RECORD 2015", "CROSS 2021")}
+                                                   "CARE 2013": ("STROBE 2007", "RECORD 2015", "CROSS 2021"),
+                                                   "ACCORD 2024": ("STROBE 2007", "RECORD 2015", "CROSS 2021")}
 
 
 def bien_the_tu_meta(meta: object) -> str:
