@@ -132,6 +132,25 @@ def test_mo_hinh_delphi_phan_hoi_va_phan_loai_dung_so():
     assert "library(" not in MDP.kich_ban_r({"cot_muc": COT, "so_vong": 2, "nguong_dong_thuan": 0.75})  # base R
 
 
+def test_vong_on_dinh_dem_lui_qua_nhieu_vong():
+    """Vòng ổn định = vòng SỚM NHẤT mà trạng thái đã bằng trạng thái cuối và giữ tới cuối (đếm lùi qua mọi vòng).
+
+    Mục x đồng thuận đưa vào từ vòng 1 ⇒ 1; mục y chỉ đạt từ vòng 2 ⇒ 2; mục z đổi ở vòng 3 ⇒ 3. Dữ liệu chỉ
+    2 vòng không phân biệt «đếm lùi» với «luôn lấy vòng cuối» (đột biến DP-ENGINE-ON-DINH sống sót 16/12).
+    """
+    cot = ["x1", "x2", "x3", "y1", "y2", "y3", "z1", "z2", "z3"]
+    hang = [{"x1": 8, "x2": 9, "x3": 9, "y1": 5, "y2": 8, "y3": 8, "z1": 8, "z2": 8, "z3": 2},
+            {"x1": 9, "x2": 8, "x3": 8, "y1": 4, "y2": 9, "y3": 9, "z1": 9, "z2": 9, "z3": 1},
+            {"x1": 7, "x2": 9, "x3": 9, "y1": 8, "y2": 7, "y3": 8, "z1": 7, "z2": 8, "z3": 3},
+            {"x1": 8, "x2": 7, "x3": 8, "y1": 2, "y2": 8, "y3": 9, "z1": 8, "z2": 7, "z3": 2}]
+    kq = MDP.phan_tich(hang, cot, 3, 0.75, 4)
+    x, y, z = kq["muc"]
+    assert [v["trang_thai"] for v in x["vong"]] == ["dua_vao"] * 3 and x["vong_on_dinh"] == 1
+    assert [v["trang_thai"] for v in y["vong"]] == ["chua_dong_thuan", "dua_vao", "dua_vao"]
+    assert y["vong_on_dinh"] == 2
+    assert z["trang_thai_cuoi"] == "loai" and z["vong_on_dinh"] == 3
+
+
 def test_cu_phap_spss_delphi_goi_dong_ngan_cho_hoi_dong_lon():
     """Đo 16/12/2026 trên IBM SPSS thật (lượt trọn vòng 12 mục × 3 vòng): dòng AGGREGATE/VARSTOCASES vài nghìn byte ⇒
     «Cannot complete this action while the syntax is incomplete» (R vẫn khớp). Mọi dòng cú pháp phải ≤ 1024 byte."""
