@@ -1281,7 +1281,7 @@
    "thuc_nghiem": true,
    "doi_tuong_do": "nguoi_benh",
    "khai_niem": "khai_niem_chinh",
-   "quan_the": "cung",
+   "quan_the": "rong_khong_so_rieng",
    "cach_do": [
     "phong_van"
    ],
@@ -1309,7 +1309,8 @@
      "trich": "Out of the 290 respondents included for analysis, the overall PS level was 63.8%",
      "ung_ho": [
       "co_mau",
-      "khai_niem"
+      "khai_niem",
+      "quan_the"
      ]
     },
     {
@@ -1320,7 +1321,7 @@
      ]
     }
    ],
-   "ghi_chu": "Hài lòng chung với dịch vụ ngoại trú đo bằng thang 11 câu, phân loại theo trung vị (không phải câu hỏi chung một câu) ⇒ đúng khái niệm chính; người bệnh ngoại trú tuyến cơ sở (có người chăm sóc trả lời thay trẻ) ⇒ cùng quần thể, khác nước."
+   "ghi_chu": "Hài lòng chung với dịch vụ ngoại trú đo bằng thang 11 câu, phân loại theo trung vị (không phải câu hỏi chung một câu) ⇒ đúng khái niệm chính; mẫu gồm người bệnh ngoại trú ≥ 18 tuổi VÀ người chăm sóc trả lời thay trẻ, tỷ lệ 63,8% tính chung 290 người, không có số riêng cho người lớn tự trả lời ⇒ quần thể rộng hơn không có số riêng (21/11). Sửa 16/12/2026 theo phân xử bác sĩ («Duyệt theo đề xuất», CAPA-20261216-01): trường quan_the trước ghi «cung» bỏ sót phần người chăm sóc trả lời thay — căn cứ là chính câu neo toàn văn đã có."
   },
   "PMID 40432693": {
    "thuc_nghiem": true,

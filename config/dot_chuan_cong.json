@@ -25,11 +25,14 @@
    "ma": "DC-20261216-G0-NOI-DUNG",
    "ten": "Chốt NỘI DUNG G0 — bảng sàng lọc G0 đối chiếu bản ghi nguồn có câu neo nguyên văn (mức liên quan suy tất định theo thang 18/11 + 21/11, cách đo, «n = …», cặp «k nghiên cứu … N người»)",
    "cong": ["G0"],
-   "hieu_luc": null,
-   "trang_thai": "du_thao",
-   "duyet": "chờ bác sĩ gộp PR khoá cổng ổn định (16/12/2026)",
+   "hieu_luc": "2026-12-16",
+   "trang_thai": "hieu_luc",
+   "duyet": "bác sĩ duyệt 2026-12-16 theo gói TQ-11 câu A (đường A1): «Phân xử nhãn trước» rồi «Duyệt theo đề xuất» (8 nhãn: 1, 2, 4–8 theo bản ghi; nhãn 3 giữ «gián tiếp»); kích hoạt = gộp PR drluanbv175/medical-ebm-automation#677 + gốc #794",
    "phep_do": {"mo_dun": "doi_chieu_nguon_g0", "ham": "do_tac_dong"},
-   "xu_ly": [],
+   "xu_ly": [
+    {"study": "hai-long-benh-nhan-C1a-BVQY175", "capa": "CAPA-20261216-01", "ket_qua": "mở G0 v7 + G1 v6 (v6/v5 giữ trong bản lưu); 6 nhãn sửa theo phân xử; doi_chieu_nguon_g0 kiem mã 0; G0/G1 PASS — chờ khoá lại sau khi gộp PR"},
+    {"study": "btm-dtd2-ngoai-tru-BVQY175", "capa": "CAPA-20261216-01", "ket_qua": "mở G0 v5 + G1 v5 (v4/v4 giữ trong bản lưu); 2 nhãn sửa theo phân xử; còn 2 nguồn chưa đo (PMID 41358900, doi:10.59354/ydth175.2023.227) — chưa khoá lại"}
+   ],
    "ghi_chu": "Gốc: 15/25 lần mở cổng là lỗi nội dung G0 lọt khoá (CAPA-20261214-01/-02). Phép đo đọc bản lưu bất biến của phiên bản G0 hiện hành; bản ghi nguồn nằm ngoài nội dung khoá G0 nên lập/sửa bản ghi không phá khoá."
   }
  ]
