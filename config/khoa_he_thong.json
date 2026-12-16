@@ -1768,6 +1768,45 @@
     "vai": "he_thong",
     "ma": "khoa_he_thong"
    }
+  },
+  {
+   "ma": "TD-20261216-v1-51",
+   "phien_ban": 1,
+   "luc": "2026-12-16T10:39:34Z",
+   "ly_do": "Giảm hàng đợi CI (đo 299 lượt 13–16/12/2026: trần 20 job đồng thời của tài khoản, chạm trần ~48% thời gian; dot-bien 31% phút-runner chạy 1 pytest/4 nhân; ci-ok chờ làn ubuntu đủ bộ một máy 48,5 phút trung vị). kiem_dot_bien_dinh_ky --song-song N: nhóm theo tệp test, mỗi luồng cây + thư mục tạm riêng, kết quả y hệt tuần tự; dot-bien-dinh-ky vẫn 6 mảnh, mỗi mảnh 4 luồng + concurrency huỷ lượt cũ cùng PR; offline-ci chia làn ubuntu 3 mảnh (cơ chế chia_manh_ci đã dùng cho windows), ci-ok kiểm phân hoạch từng nền — vẫn đủ bộ test mỗi nền, không bớt test, không nới trần. Sổ đột biến: +18 mã; TDB-TIEN-DO theo dòng mã mới; CHIA-MANH-UBUNTU-BI-CHIA thay bằng CI-UBUNTU-*.",
+   "tep": [
+    ".github/workflows/dot-bien-dinh-ky.yml",
+    ".github/workflows/offline-ci.yml",
+    "config/dot_bien/chia-manh-windows-20261213.json",
+    "config/dot_bien/ci-giam-hang-doi-20261216.json",
+    "config/dot_bien/tien-do-dot-bien-20261210.json",
+    "tests/test_dot_bien_song_song_20261216.py",
+    "tests/test_offline_ci_workflow_20261002.py",
+    "tools/kiem_dot_bien_dinh_ky.py"
+   ],
+   "can_cu": [
+    {
+     "loai": "commit",
+     "gia_tri": "df4861e1"
+    },
+    {
+     "loai": "tieu_chi",
+     "gia_tri": "tests/test_dot_bien_song_song_20261216.py"
+    },
+    {
+     "loai": "tieu_chi",
+     "gia_tri": "tests/test_offline_ci_workflow_20261002.py"
+    },
+    {
+     "loai": "su_kien",
+     "gia_tri": "bác sĩ 16/12/2026: «Tất cả vấn đề được thực hiện từng phiên riêng rẽ để hoàn thiện hệ thống tốt nhất» — phiên giảm thời gian chạy và tỉ lệ huỷ CI"
+    }
+   ],
+   "capa": null,
+   "tac_nhan": {
+    "vai": "he_thong",
+    "ma": "khoa_he_thong"
+   }
   }
  ]
 }
