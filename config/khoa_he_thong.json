@@ -2235,6 +2235,47 @@
     "vai": "he_thong",
     "ma": "khoa_he_thong"
    }
+  },
+  {
+   "ma": "TD-20261216-v1-66",
+   "phien_ban": 1,
+   "luc": "2026-12-16T22:19:20Z",
+   "ly_do": "Phạm vi mọi loại nghiên cứu, loại 7/23: biến thể nested_case_control (bệnh–chứng lồng trong thuần tập, chứng lấy theo tập nguy cơ — STROBE 2007 6a/6b/12d; Lubin & Gail 1984, Ernster 1994, Essebag 2003) + kịch bản trọn vòng case_control_long_thuan_tap khoá gói G10 + ma trận CI gia-lap-16; dạy agent thiet-ke-nghien-cuu/phan-tich-thong-ke (PR cặp gốc)",
+   "tep": [
+    ".claude/agents/phan-tich-thong-ke.md",
+    ".claude/agents/thiet-ke-nghien-cuu.md",
+    ".github/workflows/gia-lap-16.yml",
+    "config/dot_bien/benh-chung-long-20261217.json",
+    "config/dot_bien_thoi_gian.json",
+    "config/pham_vi_loai_nghien_cuu.json",
+    "runtime/manifests/agent_source_manifest.csv",
+    "tests/fixtures/gia_lap_a12/a12_theo_pmid.json",
+    "tests/test_bien_the_benh_chung_long_20261217.py",
+    "tests/test_bien_the_thiet_ke_20261201.py",
+    "tests/test_chuan_khau_9_10_20261122.py",
+    "tools/bien_the_thiet_ke.py",
+    "tools/gia_lap_bien_the_kho.py",
+    "tools/kiem_gia_lap_16.py"
+   ],
+   "can_cu": [
+    {
+     "loai": "commit",
+     "gia_tri": "b1cb65d1"
+    },
+    {
+     "loai": "tieu_chi",
+     "gia_tri": "tests/test_bien_the_benh_chung_long_20261217.py"
+    },
+    {
+     "loai": "tieu_chi",
+     "gia_tri": "tools/kiem_gia_lap_16.py"
+    }
+   ],
+   "capa": null,
+   "tac_nhan": {
+    "vai": "he_thong",
+    "ma": "khoa_he_thong"
+   }
   }
  ]
 }
