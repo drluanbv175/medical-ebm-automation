@@ -59,8 +59,8 @@ def test_mot_ma_tran_hai_nen_khong_con_hai_job_sao_chep():
     assert "offline-hermetic-tests-windows:" not in d, "quay lại job windows sao chép"
     assert re.findall(r"(?m)^  (offline-hermetic-tests|ci-ok):$", d) == ["offline-hermetic-tests", "ci-ok"]
     cac_os = re.findall(r"(?m)^          - os: ([\w.-]+)$", d)
-    assert cac_os[0] == "ubuntu-latest" and cac_os.count("ubuntu-latest") == 1, cac_os
-    assert set(cac_os) == {"ubuntu-latest", "windows-latest"}, "ma trận chỉ gồm ubuntu + các mảnh windows"
+    assert cac_os[0] == "ubuntu-latest", cac_os
+    assert set(cac_os) == {"ubuntu-latest", "windows-latest"}, "ma trận chỉ gồm các mảnh ubuntu + các mảnh windows"
 
 
 def test_windows_van_chay_du_bo_test_voi_python_va_utf8():
@@ -72,11 +72,17 @@ def test_windows_van_chay_du_bo_test_voi_python_va_utf8():
 
 
 def test_artifact_moi_nen_van_co_ten_rieng():
+    """16/12/2026: mọi mục ma trận là một mảnh ⇒ artifact mảnh k của nền X tên đúng `offline-ci-results-X-k` — khớp mẫu
+    ci-ok tải về TỪNG nền (`offline-ci-results-ubuntu-*`, `offline-ci-results-windows-*`), không trùng nhau."""
     d = _doc()
-    ten = [m.get("artifact") for m in _cac_muc_ma_tran()]
-    assert ten[0] == "offline-ci-results" and len(set(ten)) == len(ten), f"artifact trùng tên ⇒ mảnh ghi đè nhau: {ten}"
-    assert all(t.startswith("offline-ci-results-windows-") for t in ten[1:]), \
-        "artifact mảnh windows phải khớp mẫu ci-ok tải về (offline-ci-results-windows-*)"
+    muc = _cac_muc_ma_tran()
+    ten = [m.get("artifact") for m in muc]
+    assert len(set(ten)) == len(ten), f"artifact trùng tên ⇒ mảnh ghi đè nhau: {ten}"
+    for m in muc:
+        nen = m["os"].split("-")[0]
+        k = (m.get("manh") or "").split("/")[0]
+        assert m.get("artifact") == f"offline-ci-results-{nen}-{k}", \
+            f"artifact {m.get('artifact')} của {m['os']} {m.get('manh')} không khớp mẫu ci-ok tải về"
     assert "name: ${{ matrix.artifact }}" in d
 
 
@@ -133,15 +139,25 @@ def test_hanh_dong_van_ghim_sha():
 
 
 # ── Chia làn windows thành mảnh — 13/12/2026 (bác sĩ: «Đồng ý chia làn Windows CI thành 3 mảnh chạy song song») ──
-def test_windows_chia_du_manh_1_toi_n_ubuntu_chay_du_bo():
-    """Mảnh windows phải là đúng 1/N…N/N (N ≥ 2, mỗi mảnh một lần) — bỏ sót một mục ma trận ⇒ một phần bộ test không
-    chạy trên windows. Ubuntu không chia (chạy đủ bộ trên một máy)."""
+# 16/12/2026: ubuntu cũng chia mảnh (làn chạy đủ bộ một máy 48,5 phút trung vị thành làn chậm nhất mà ci-ok chờ). Mỗi
+# nền phải chia ĐỦ 1/N…N/N — bỏ sót một mục ma trận ⇒ một phần bộ test không chạy trên nền đó.
+def test_moi_nen_chia_du_manh_1_toi_n():
     muc = _cac_muc_ma_tran()
-    assert [m.get("manh") for m in muc if m.get("os") == "ubuntu-latest"] == [""], "ubuntu phải chạy đủ bộ, không chia"
-    manh = sorted(m.get("manh") or "" for m in muc if m.get("os") == "windows-latest")
-    n = len(manh)
-    assert n >= 2, "làn windows phải chia ít nhất 2 mảnh"
-    assert manh == sorted(f"{k}/{n}" for k in range(1, n + 1)), f"mảnh windows không đủ 1/{n}…{n}/{n}: {manh}"
+    for nen in ("ubuntu-latest", "windows-latest"):
+        manh = sorted(m.get("manh") or "" for m in muc if m.get("os") == nen)
+        n = len(manh)
+        assert n >= 2, f"làn {nen} phải chia ít nhất 2 mảnh (mục không chia lẫn với mục chia ⇒ chạy trùng/thiếu)"
+        assert manh == sorted(f"{k}/{n}" for k in range(1, n + 1)), f"mảnh {nen} không đủ 1/{n}…{n}/{n}: {manh}"
+
+
+def test_ci_ok_kiem_phan_hoach_rieng_tung_nen():
+    """ci-ok tải kết quả mảnh của TỪNG nền vào thư mục riêng và chạy `chia_manh_ci.py kiem` cho mỗi thư mục — thiếu một
+    nền là mất chốt «mỗi tệp test đúng một mảnh» của nền đó (kiem đòi mọi kết quả trong thư mục cùng N)."""
+    d = _doc()
+    ci_ok = d[d.index("\n  ci-ok:\n"):]
+    for nen, thu_muc in (("windows", "ket-qua-manh"), ("ubuntu", "ket-qua-manh-ubuntu")):
+        assert f"          pattern: offline-ci-results-{nen}-*\n          path: {thu_muc}\n" in ci_ok, nen
+        assert f"        run: python3 tools/chia_manh_ci.py kiem {thu_muc}\n" in ci_ok, nen
 
 
 def test_bien_chia_manh_noi_tu_ma_tran_vao_moi_truong():
