@@ -98,9 +98,9 @@ def test_phep_do_tac_dong_doc_ban_luu(tmp_path):
     luu = tmp_path / "qms" / "luu_tru" / "G0" / "v3"
     luu.mkdir(parents=True)
     tep = luu / GT.TEP_TONG_HOP.format(study="S-X")
-    tep.write_text(json.dumps(_du_lieu(f"Tỷ lệ BTM (doi:{DOI_TT})."), ensure_ascii=False), encoding="utf-8")
+    tep.write_text(json.dumps(_du_lieu(f"Tỷ lệ BTM (doi:{DOI_TT})."), ensure_ascii=False), encoding="utf-8", newline="\n")
     assert GT.do_tac_dong_doi_truc_tiep("S-X", "G0", tmp_path, "v3")["ket"] == "DAT"
-    tep.write_text(json.dumps(_du_lieu(f"Rộng hơn (doi:{DOI_GT})."), ensure_ascii=False), encoding="utf-8")
+    tep.write_text(json.dumps(_du_lieu(f"Rộng hơn (doi:{DOI_GT})."), ensure_ascii=False), encoding="utf-8", newline="\n")
     assert GT.do_tac_dong_doi_truc_tiep("S-X", "G0", tmp_path, "v3")["ket"] == "KHONG_DAT"
     assert GT.do_tac_dong_doi_truc_tiep("S-X", "G0", tmp_path, "v9")["ket"] == "CHUA_DO"
     assert GT.do_tac_dong_doi_truc_tiep("S-X", "G1", tmp_path, "v3")["ket"] == "CHUA_DO"
