@@ -1842,6 +1842,30 @@
     "vai": "he_thong",
     "ma": "khoa_he_thong"
    }
+  },
+  {
+   "ma": "TD-20261216-v1-59",
+   "phien_ban": 1,
+   "luc": "2026-12-16T13:26:05Z",
+   "ly_do": "Sửa nền đỏ mảnh đột biến của PR biến thể cải tiến chất lượng (yk #688): sổ cân mảnh thiếu giờ chạy của tests/test_bien_the_cai_tien_chat_luong_20261216.py nên độ phủ còn 328/411 (< 80%) — test_can_manh_thoi_gian đỏ ở lượt nền. Thêm đúng dòng giờ (11,3 s) mà nhánh StaRI đã có.",
+   "tep": [
+    "config/dot_bien_thoi_gian.json"
+   ],
+   "can_cu": [
+    {
+     "loai": "pr",
+     "gia_tri": "medical-ebm-automation#688"
+    },
+    {
+     "loai": "tieu_chi",
+     "gia_tri": "tests/test_can_manh_thoi_gian_20261210.py"
+    }
+   ],
+   "capa": null,
+   "tac_nhan": {
+    "vai": "he_thong",
+    "ma": "khoa_he_thong"
+   }
   }
  ]
 }
