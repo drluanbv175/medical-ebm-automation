@@ -1,12 +1,12 @@
 # BÁO CÁO CHẤT LƯỢNG G1 — hai-long-benh-nhan-C1a-BVQY175
 
-**Trạng thái:** `DRAFT_READY_NEEDS_HUMAN_REVIEW`
+**Trạng thái:** `PASS_G1_CONFIRMED`
 
 ## Kiểm tra tự động
 | Mã | Tiêu chí | Trạng thái | Bằng chứng |
 |---|---|---|---|
 | G1-AUTO-00 | Guardrail liêm chính G1 sạch | PASS | guardrail_passed=True |
-| G1-AUTO-01 | Tiền đề G0 có checkpoint và guardrail sạch | REVIEW | G0 chấm sống=DRAFT_READY_NEEDS_HUMAN_REVIEW — câu hỏi nghiên cứu chưa được chốt |
+| G1-AUTO-01 | Tiền đề G0 có checkpoint và guardrail sạch | PASS | G0 chấm sống=PASS_G0_CONFIRMED |
 | G1-AUTO-02 | Mã thiết kế thuộc vocabulary canonical | PASS | internal_code='cross_sectional' |
 | G1-AUTO-02c | Thiết kế bác sĩ đã ghim được chuỗi G0–G10 hỗ trợ (không bị thay bằng suy luận) | PASS | không có pin bị từ chối |
 | G1-AUTO-02d | Thiết kế hợp với loại câu hỏi đã chốt ở G0 | PASS | thiết kế «cross_sectional» hợp với loại câu hỏi G0 «descriptive» |
@@ -36,9 +36,9 @@
 ## Manifest artifact
 | Artifact | Đường dẫn | SHA-256 |
 |---|---|---|
-| A1b | exports/hai-long-benh-nhan-C1a-BVQY175/G1_A1b_PROJECT_CHARTER_hai-long-benh-nhan-C1a-BVQY175.md | `3fd036bd3200fb9d696816dc8808f38836978bcda0e4c599fe2b503e6c4ccf5b` |
+| A1b | exports/hai-long-benh-nhan-C1a-BVQY175/G1_A1b_PROJECT_CHARTER_hai-long-benh-nhan-C1a-BVQY175.md | `4b76fe51d79a3628a4210cb53636c46f743933e7f99e0ff171eb0f256f19227c` |
 | A2 | exports/hai-long-benh-nhan-C1a-BVQY175/G1_A2_PROTOCOL_DESIGN_hai-long-benh-nhan-C1a-BVQY175.md | `f67c2469eb74901f4ff4973661e542e7ac102cabdc4168c5f3e12b15a90ec982` |
-| A2b | exports/hai-long-benh-nhan-C1a-BVQY175/G1_A2b_EVIDENCE_LEDGER_hai-long-benh-nhan-C1a-BVQY175.md | `2f80f40bf2f5905878bfcc2ba34436f5f40675d8c2807c62e2f7eba81d438321` |
+| A2b | exports/hai-long-benh-nhan-C1a-BVQY175/G1_A2b_EVIDENCE_LEDGER_hai-long-benh-nhan-C1a-BVQY175.md | `33286ca8523234720b56c73b41da925dcecf996f6a0ff317fbd818d0574176eb` |
 | A13 | exports/hai-long-benh-nhan-C1a-BVQY175/G1_A13_IMPLEMENTATION_PLAN_hai-long-benh-nhan-C1a-BVQY175.md | `b5447450de68773cb6885835d25b55247f24293ae6b1caf21890f6d667e99b9d` |
 | A13b | exports/hai-long-benh-nhan-C1a-BVQY175/G1_A13b_RISK_REGISTER_hai-long-benh-nhan-C1a-BVQY175.md | `233a0584ae77bccb1a2ca20550f07dbb9084da631cb6b44b99f74a135100f2bb` |
 
@@ -48,7 +48,9 @@
 | EQUATOR Network | Bản đồ guideline theo loại nghiên cứu | https://www.equator-network.org/library/ |
 | SPIRIT 2025 | Protocol thử nghiệm ngẫu nhiên | PMID:40294593; DOI:10.1001/jama.2025.4486 |
 | CONSORT 2025 | Báo cáo kết quả thử nghiệm ngẫu nhiên | DOI:10.1136/bmj-2024-081123 |
+| CONSORT-Outcomes 2022 | Kết cục chính thử nghiệm đủ biến đo · chỉ số phân tích · cách tổng hợp · thời điểm | PMID:36511921; DOI:10.1001/jama.2022.21022 |
 | ICH E6(R3) Annex 2 Step 4 | Thử nghiệm có yếu tố phi tập trung, pragmatic và/hoặc RWD | https://database.ich.org/sites/default/files/ICH_E6%28R3%29_Annex%202_Guideline_Step%204_2026_0603_0.pdf |
+| PRECIS-2 2015 | Mức thực dụng–giải thích của thiết kế thử nghiệm (chín miền) khi khai yếu tố pragmatic | PMID:25956159; DOI:10.1136/bmj.h2147 |
 | PRISMA-P 2015 | Protocol tổng quan hệ thống | DOI:10.1186/2046-4053-4-1 |
 | ICH E6(R3) | Quality-by-design và GCP cho thử nghiệm lâm sàng | https://www.ema.europa.eu/en/ich-e6-good-clinical-practice-scientific-guideline |
 | ICH E8(R1) — General considerations for clinical studies | NTC-G1-1/2: thiết kế phù hợp mục đích, chất lượng từ khâu thiết kế | https://www.ema.europa.eu/en/scientific-guidelines/ich-e8-general-considerations-clinical-studies |

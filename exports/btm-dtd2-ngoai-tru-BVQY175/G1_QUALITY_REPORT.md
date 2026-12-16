@@ -1,12 +1,12 @@
 # BÁO CÁO CHẤT LƯỢNG G1 — btm-dtd2-ngoai-tru-BVQY175
 
-**Trạng thái:** `DRAFT_READY_NEEDS_HUMAN_REVIEW`
+**Trạng thái:** `PASS_G1_CONFIRMED`
 
 ## Kiểm tra tự động
 | Mã | Tiêu chí | Trạng thái | Bằng chứng |
 |---|---|---|---|
 | G1-AUTO-00 | Guardrail liêm chính G1 sạch | PASS | guardrail_passed=True |
-| G1-AUTO-01 | Tiền đề G0 có checkpoint và guardrail sạch | REVIEW | G0 chấm sống=DRAFT_READY_NEEDS_HUMAN_REVIEW — câu hỏi nghiên cứu chưa được chốt |
+| G1-AUTO-01 | Tiền đề G0 có checkpoint và guardrail sạch | PASS | G0 chấm sống=PASS_G0_CONFIRMED |
 | G1-AUTO-02 | Mã thiết kế thuộc vocabulary canonical | PASS | internal_code='cross_sectional' |
 | G1-AUTO-02c | Thiết kế bác sĩ đã ghim được chuỗi G0–G10 hỗ trợ (không bị thay bằng suy luận) | PASS | không có pin bị từ chối |
 | G1-AUTO-02d | Thiết kế hợp với loại câu hỏi đã chốt ở G0 | PASS | thiết kế «cross_sectional» hợp với loại câu hỏi G0 «descriptive» |
@@ -36,9 +36,9 @@
 ## Manifest artifact
 | Artifact | Đường dẫn | SHA-256 |
 |---|---|---|
-| A1b | exports/btm-dtd2-ngoai-tru-BVQY175/G1_A1b_PROJECT_CHARTER_btm-dtd2-ngoai-tru-BVQY175.md | `3f5bce9dc8f9d48a74473514c03cfc8ebcee006a773d4997bf2fc9d2df3a579e` |
+| A1b | exports/btm-dtd2-ngoai-tru-BVQY175/G1_A1b_PROJECT_CHARTER_btm-dtd2-ngoai-tru-BVQY175.md | `37a32e4cb13a9f84b944e07a75bf98d363819c4a2226f386e8df2170252476a5` |
 | A2 | exports/btm-dtd2-ngoai-tru-BVQY175/G1_A2_PROTOCOL_DESIGN_btm-dtd2-ngoai-tru-BVQY175.md | `e0d5e95c01f4545a0e85b3096cced84d4bbab6a0938d2a8bcfdba5c3d4730ac8` |
-| A2b | exports/btm-dtd2-ngoai-tru-BVQY175/G1_A2b_EVIDENCE_LEDGER_btm-dtd2-ngoai-tru-BVQY175.md | `a0806300eafab5afb12968c55dc8debfb0343580bf52abc685609f6c4225dfb9` |
+| A2b | exports/btm-dtd2-ngoai-tru-BVQY175/G1_A2b_EVIDENCE_LEDGER_btm-dtd2-ngoai-tru-BVQY175.md | `cb07a874bbf313b504567265a21eaf4123d8c1f3b1f612ceacccaacb8167e860` |
 | A13 | exports/btm-dtd2-ngoai-tru-BVQY175/G1_A13_IMPLEMENTATION_PLAN_btm-dtd2-ngoai-tru-BVQY175.md | `ef63c70837a654e7ab0828ef845aedeb682c19fe108fe19d4a343ec7da80ea58` |
 | A13b | exports/btm-dtd2-ngoai-tru-BVQY175/G1_A13b_RISK_REGISTER_btm-dtd2-ngoai-tru-BVQY175.md | `6f46de5463638a9bee7c196a9024311da9cb125d371202f0c0b31f40724c0764` |
 
@@ -48,7 +48,9 @@
 | EQUATOR Network | Bản đồ guideline theo loại nghiên cứu | https://www.equator-network.org/library/ |
 | SPIRIT 2025 | Protocol thử nghiệm ngẫu nhiên | PMID:40294593; DOI:10.1001/jama.2025.4486 |
 | CONSORT 2025 | Báo cáo kết quả thử nghiệm ngẫu nhiên | DOI:10.1136/bmj-2024-081123 |
+| CONSORT-Outcomes 2022 | Kết cục chính thử nghiệm đủ biến đo · chỉ số phân tích · cách tổng hợp · thời điểm | PMID:36511921; DOI:10.1001/jama.2022.21022 |
 | ICH E6(R3) Annex 2 Step 4 | Thử nghiệm có yếu tố phi tập trung, pragmatic và/hoặc RWD | https://database.ich.org/sites/default/files/ICH_E6%28R3%29_Annex%202_Guideline_Step%204_2026_0603_0.pdf |
+| PRECIS-2 2015 | Mức thực dụng–giải thích của thiết kế thử nghiệm (chín miền) khi khai yếu tố pragmatic | PMID:25956159; DOI:10.1136/bmj.h2147 |
 | PRISMA-P 2015 | Protocol tổng quan hệ thống | DOI:10.1186/2046-4053-4-1 |
 | ICH E6(R3) | Quality-by-design và GCP cho thử nghiệm lâm sàng | https://www.ema.europa.eu/en/ich-e6-good-clinical-practice-scientific-guideline |
 | ICH E8(R1) — General considerations for clinical studies | NTC-G1-1/2: thiết kế phù hợp mục đích, chất lượng từ khâu thiết kế | https://www.ema.europa.eu/en/scientific-guidelines/ich-e8-general-considerations-clinical-studies |
