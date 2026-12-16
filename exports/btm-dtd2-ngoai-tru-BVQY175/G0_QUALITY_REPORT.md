@@ -41,7 +41,7 @@
 ## Manifest artifact
 | Artifact | Đường dẫn | SHA-256 |
 |---|---|---|
-| A1 | exports/btm-dtd2-ngoai-tru-BVQY175/G0_A1_PICO_FINER_btm-dtd2-ngoai-tru-BVQY175.md | `ae7ba3cafaadc329eb5b65fe1a78da7d92bd66f8bcd4fe2022e8841fefce0bf3` |
+| A1 | exports/btm-dtd2-ngoai-tru-BVQY175/G0_A1_PICO_FINER_btm-dtd2-ngoai-tru-BVQY175.md | `b545e7c758e3603a6234304e68b1883cd03748e5025a50383f20faa9c2e1911f` |
 
 ## Nền chuẩn
 | Chuẩn | Phạm vi | PMID/DOI/URL |
