@@ -1,0 +1,53 @@
+{
+ "ghi_chu": "YC-12 / R-30 — vòng tự thi công Research Governor (16/12/2026): việc có lệnh chạy công cụ repo gốc («../») tách sang «ngoai_vong» — không chọn, không 👤, không chiếm suất một-việc-mỗi-lượt; hook được bảo vệ là vùng cấm. Mỗi đột biến phải bị test bắt.",
+ "dot_bien": [
+  {
+   "ma": "TTCNV-NHANH-BO",
+   "chot": "[YC-12] việc repo gốc không được chọn",
+   "tep": "tools/governor_nghien_cuu.py",
+   "cu": "        elif _ngoai_vong(v):\n",
+   "moi": "        elif False:\n",
+   "test": "tests/test_governor_tu_thi_cong_ngoai_vong_20261216.py"
+  },
+  {
+   "ma": "TTCNV-MAU-HONG",
+   "chot": "[YC-12] nhận diện lệnh «../» của repo gốc",
+   "tep": "tools/governor_nghien_cuu.py",
+   "cu": "MAU_NGOAI_VONG = re.compile(r\"\"\"(?:^|[\\s=(\"'`])\\.\\./\"\"\")",
+   "moi": "MAU_NGOAI_VONG = re.compile(r\"\"\"(?:^)\\.\\./\"\"\")",
+   "test": "tests/test_governor_tu_thi_cong_ngoai_vong_20261216.py"
+  },
+  {
+   "ma": "TTCNV-MAU-LONG",
+   "chot": "[YC-12] lệnh trong repo y khoa (tools/../x) không bị coi là ngoài vòng",
+   "tep": "tools/governor_nghien_cuu.py",
+   "cu": "MAU_NGOAI_VONG = re.compile(r\"\"\"(?:^|[\\s=(\"'`])\\.\\./\"\"\")",
+   "moi": "MAU_NGOAI_VONG = re.compile(r\"\"\"\\.\\./\"\"\")",
+   "test": "tests/test_governor_tu_thi_cong_ngoai_vong_20261216.py"
+  },
+  {
+   "ma": "TTCNV-HOOK-BO",
+   "chot": "[YC-12] hook được bảo vệ là vùng cấm",
+   "tep": "tools/governor_nghien_cuu.py",
+   "cu": "    \".claude/hooks/\",\n)",
+   "moi": "\n)",
+   "test": "tests/test_governor_tu_thi_cong_ngoai_vong_20261216.py"
+  },
+  {
+   "ma": "TTCNV-VET-BO",
+   "chot": "[YC-12] vết lượt ghi danh sách ngoài vòng",
+   "tep": "tools/governor_nghien_cuu.py",
+   "cu": "                              \"ngoai_vong\": [x[\"khoa\"] for x in kq[\"ngoai_vong\"]]},",
+   "moi": "                              },",
+   "test": "tests/test_governor_tu_thi_cong_ngoai_vong_20261216.py"
+  },
+  {
+   "ma": "TTCNV-IN-BO",
+   "chot": "[YC-12] báo cáo CLI in việc ngoài vòng",
+   "tep": "tools/governor_nghien_cuu.py",
+   "cu": "                print(f\"🤖 ngoài vòng (repo gốc): {x['mo_ta']} — `{x['lenh']}`\")\n",
+   "moi": "                pass\n",
+   "test": "tests/test_governor_tu_thi_cong_ngoai_vong_20261216.py"
+  }
+ ]
+}
