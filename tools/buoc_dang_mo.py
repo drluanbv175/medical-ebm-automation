@@ -268,7 +268,8 @@ def ghi_chu_phai_mo_lai(study: str, gate: str, ma_capa: str, muc: str) -> str:
     ma = ma_capa.split(",")[0].strip()
     return (f"PHẢI MỞ LẠI theo {ma_capa} nhưng chưa mở phiên bản mới (chấm sống hiện: {muc}) — việc HỆ: mở phiên bản "
             f"mới `python3 tools/so_khoa.py mo --study {study} --cong {gate} --capa {ma} --ly-do \"<vì sao>\" "
-            "--nguyen-nhan <quyet_dinh_bac_si|loi_he_thong> …` → sửa tại nguồn theo hành động khắc phục → kiểm bằng "
+            "--nguyen-nhan <quyet_dinh_bac_si|loi_he_thong> … --nhom-mo <nhóm gốc> [--dot DC-… khi chuẩn đổi]` → "
+            "sửa tại nguồn theo hành động khắc phục → kiểm bằng "
             f"chốt của {gate} → khoá vN+1 (`so_khoa.py chup --ghi`); khâu không phải làm lại thì người bỏ khỏi "
             f"anh_huong.khau_phai_mo_lai kèm ly_do_khong_mo[{gate}]; cổng sau chỉ trình ký khi khâu này đã khoá lại")
 
