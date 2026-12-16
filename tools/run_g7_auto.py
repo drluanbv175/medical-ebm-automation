@@ -6340,11 +6340,12 @@ def _khoi_bien_the_ke_thua_g7(meta: dict, design_code: str) -> dict:
     cương nộp in ở Tổng quan). Phương pháp (§3e riêng thiết kế): chuẩn báo cáo riêng của biến thể và mọi mục RIÊNG
     (`bien_the_thiet_ke.muc_rieng`, không chép lại mục của bộ máy gốc — khuôn gốc đã có), nhãn bỏ phần lời dặn; mục
     vắng ⇒ ô [CẦN]. Kết quả/Bàn luận: lời khai tác giả `gate_params.G7.bien_the_bao_cao[khoá]` theo `bao_cao_tac_gia`
-    của sổ (điều chỉ nhóm thực hiện biết sau triển khai); vắng ⇒ ô [CẦN] cùng dòng nhãn — K18 vẫn báo thiếu. Biến thể
-    không kế thừa ⇒ mọi khoá rỗng."""
+    của sổ (điều chỉ nhóm thực hiện biết sau triển khai); vắng ⇒ ô [CẦN] cùng dòng nhãn — K18 vẫn báo thiếu. Tóm tắt:
+    mục sổ khai `muc_tai_tom_tat` (StaRI 2017 mục 2 — chiến lược triển khai) thêm một dòng nhãn đậm. Biến thể không kế
+    thừa ⇒ mọi khoá rỗng."""
     import bien_the_thiet_ke as BTTK  # noqa: PLC0415
 
-    ra: dict = {k: [] for k in ("gioi_thieu", "phuong_phap_3", "ket_qua", "ban_luan_ap_dung")}
+    ra: dict = {k: [] for k in ("tom_tat", "gioi_thieu", "phuong_phap_3", "ket_qua", "ban_luan_ap_dung")}
     ma = BTTK.ma_bien_the(meta)
     rieng = BTTK.muc_rieng(ma)
     if not rieng:
@@ -6353,7 +6354,9 @@ def _khoi_bien_the_ke_thua_g7(meta: dict, design_code: str) -> dict:
     k = BTTK.khoi(meta)
     gp = meta.get("gate_params") if isinstance(meta.get("gate_params"), dict) else {}
     g7 = gp.get("G7") if isinstance(gp.get("G7"), dict) else {}
-    tai_gt = set(bt.get("muc_tai_tong_quan", ()))
+    # Giới thiệu: khung lý thuyết (`muc_tai_tong_quan`) và mục tiêu riêng của thiết kế đứng cạnh câu hỏi nghiên cứu
+    # (`muc_tai_cau_hoi` — StaRI 2017 mục 5 tách mục tiêu triển khai khỏi mục tiêu về can thiệp)
+    tai_gt = set(bt.get("muc_tai_tong_quan", ())) | set(bt.get("muc_tai_cau_hoi", ()))
 
     def _dong(khoa: str, nhan: str) -> list:
         ten = _nhan_muc_bien_the(nhan)
@@ -6363,6 +6366,12 @@ def _khoi_bien_the_ke_thua_g7(meta: dict, design_code: str) -> dict:
     for khoa, nhan in rieng:
         if khoa in tai_gt:
             ra["gioi_thieu"] += [x.replace("*", "") for x in _dong(khoa, nhan)]
+    # Tóm tắt (`muc_tai_tom_tat` — StaRI 2017 mục 2: chiến lược triển khai cạnh can thiệp): dòng nhãn đậm như các dòng
+    # khác của tóm tắt có cấu trúc; mục vẫn in ở Phương pháp
+    tai_tt = set(bt.get("muc_tai_tom_tat", ()))
+    for khoa, nhan in rieng:
+        if khoa in tai_tt:
+            ra["tom_tat"] += [_dong(khoa, nhan)[0].replace("*", "**", 2), ""]
     ra["phuong_phap_3"] += [f"**§3e Phương pháp riêng của thiết kế — {bt['ten']}:**  ", ""]
     for ten, nguon in chuan_bien_the_ban_thao(design_code, ma):
         ra["phuong_phap_3"] += [f"Báo cáo theo thêm {ten} — chuẩn báo cáo riêng của thiết kế"

@@ -402,6 +402,9 @@ CAI_TIEN_TD = (r"cải tiến (chất lượng|chăm sóc)|nâng cao chất lư�
 TU_KHOA_BT = r"Từ kh(?:oá|óa|oa)|Key ?words?|MeSH"
 BAO_CAO_CA = r"báo cáo (?:một )?(?:ca|trường hợp)|ca lâm sàng|case (?:report|study)"
 BOI_CANH_QI = r"bối cảnh|yếu tố (tổ chức|môi trường)|context"
+#: StaRI 2017 (Pinnock 2017, PMID 28264797) — thuật ngữ «nghiên cứu triển khai» và «chiến lược triển khai»
+TRIEN_KHAI_TD = r"nghiên cứu triển khai|implementation (study|research|science)"
+CHIEN_LUOC_TK_BT = r"chiến lược triển khai|implementation strateg"
 TUONG_TAC_BC = r"ảnh hưởng|tương tác|tác động|thuận lợi|cản trở|rào cản|interact"
 #: «KTC 95%» phải kèm số — nhãn trơn không là ước lượng có độ bất định
 KTC_CO_SO_BT = r"(khoảng tin cậy|\bKTC\b|\bCI\b)(\s*95\s*%)?(?!\s*95\s*%)[^.\n\d]{0,30}\d"
@@ -836,6 +839,25 @@ _GHI_DE: Dict[tuple, dict] = {
                                                      r"research)"))),
     ("SQUIRE 2.0", "17e"): _g(("ban_luan", "ket_luan"), "Bước tiếp theo được đề xuất.",
                               (_y("bước tiếp theo", r"bước (tiếp theo|kế tiếp)|giai đoạn tiếp|next steps?"),)),
+    # StaRI 2017 (Pinnock 2017, PMID 28264797): mục 1, 2, 21 chỉ có ở bài báo (K17 «bao_cao»); mục 5 — tiêu chí đề
+    # cương đòi DÒNG LIỆT KÊ mục tiêu, bài báo nêu bằng câu văn xuôi cuối Giới thiệu (cùng lẽ SQUIRE 6)
+    ("StaRI 2017", "1"): _g(("tieu_de",), "Tiêu đề nêu đây là nghiên cứu triển khai và phương pháp đánh giá.",
+                            (_y("nghiên cứu triển khai", TRIEN_KHAI_TD),
+                             _y("phương pháp đánh giá", r"chuỗi thời gian|thuần tập|thử nghiệm|trước[\s–-]*sau|hỗn "
+                                                        r"hợp|cắt ngang|time series|cohort|trial"))),
+    ("StaRI 2017", "2"): _g(("tom_tat",), "Tóm tắt nêu nghiên cứu triển khai, chiến lược triển khai, can thiệp được "
+                                          "triển khai, kết cục chính.",
+                            (_y("nghiên cứu triển khai", TRIEN_KHAI_TD), _y("chiến lược triển khai", CHIEN_LUOC_TK_BT),
+                             _y("phần phương pháp", NHAN_PP, nhan=True), _y("phần kết quả", NHAN_KQ, nhan=True),
+                             _y("phần kết luận", NHAN_KL, nhan=True))),
+    ("StaRI 2017", "5"): _g(("gioi_thieu", "tom_tat"), "Nêu mục tiêu, phân biệt mục tiêu triển khai với mục tiêu về "
+                                                       "can thiệp.",
+                            (_y("mục tiêu cụ thể", MUC_TIEU_CU_THE_BT),
+                             _y("mục tiêu triển khai", r"mục tiêu triển khai|implementation (objective|aim)"))),
+    ("StaRI 2017", "21"): _g(("ket_qua",), "Báo cáo tính đại diện và kết cục của nhóm nhỏ, kể cả nhóm tuyển cho nhiệm "
+                                           "vụ bổ sung (hoặc nêu không có).",
+                             (_y("nhóm nhỏ/tính đại diện", r"nhóm (nhỏ|phụ)|đại diện|nhiệm vụ (nghiên cứu )?bổ sung|"
+                                                            r"nghiên cứu lồng|subgroup|representativ"),)),
     # CHEERS 2022 (Husereau 2022, nguyên văn `CBC.CHEERS_2022_ITEMS`)
     ("CHEERS 2022", "1"): _g(("tieu_de",), "Tiêu đề nêu đây là đánh giá kinh tế và các can thiệp được so sánh.",
                              (_y("đánh giá kinh tế", KINH_TE_TD), _y("các can thiệp được so sánh", SO_SANH_CT))),

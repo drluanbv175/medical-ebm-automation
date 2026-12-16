@@ -747,6 +747,13 @@
    ],
    "source": "pubmed"
   },
+  "28264797": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
   "28301676": {
    "status": "ok",
    "sources_tried": [
@@ -4179,6 +4186,28 @@
    "issue": "2",
    "pages": "e013537",
    "pmcid": "PMC5318608"
+  },
+  "28264797": {
+   "authors": "Pinnock H, Barwick M, Carpenter CR, Eldridge S, Grandes G",
+   "authors_6": [
+    "Pinnock H",
+    "Barwick M",
+    "Carpenter CR",
+    "Eldridge S",
+    "Grandes G",
+    "Griffiths CJ"
+   ],
+   "doi": "10.1136/bmj.i6795",
+   "issue": "",
+   "journal": "BMJ (Clinical research ed.)",
+   "journal_abbr": "BMJ",
+   "n_authors": 12,
+   "pages": "i6795",
+   "pmcid": "PMC5421438",
+   "status": "resolved",
+   "title": "Standards for Reporting Implementation Studies (StaRI) Statement.",
+   "volume": "356",
+   "year": "2017"
   },
   "28301676": {
    "status": "resolved",
