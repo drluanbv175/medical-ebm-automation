@@ -130,6 +130,7 @@ def test_mo_hinh_mo_ta_ca_dien_tien_dung_so():
     (HANG * 2, COT, NGAY, None, "MỘT người bệnh"),
     ([{**HANG[0], "a2": ""}], COT, NGAY, None, "trống"),
     (HANG, COT, [0, 90, 14, 180], None, "TĂNG dần"),
+    (HANG, COT, [0, 14, 14, 180], None, "TĂNG dần"),  # hai mốc cùng ngày — không tăng NGẶT
     (HANG, COT, [0, 14, 90], None, "mỗi mốc một ngày"),
     (HANG, ["a0"], [0], None, "≥ 2 mốc"),
     (HANG, COT, NGAY, ["k0", "k1", "k2"], "không chia hết"),
@@ -302,3 +303,15 @@ def test_tong_quan_g10_bao_cao_ca_chi_dan_nguon_cua_ban_thao():
     assert "34450083" not in van
     for k in ("literature_review", "literature_consensus", "literature_disagreements"):
         assert "26934393" in g10[k] or "18539224" in g10[k], k
+
+
+def test_chuong_phuong_phap_that_in_trinh_bay_ca_va_dong_y_cong_bo_o_dao_duc(tmp_path):
+    g1 = {"design": "cross_sectional", "objectives": ["Mô tả diễn tiến"], BT.KHOA_G1: KHOI}
+    (tmp_path / "study_meta.json").write_text(json.dumps({"gate_params": {"G1": g1}}, ensure_ascii=False),
+                                              encoding="utf-8", newline="\n")
+    pp = "\n".join(SD.chuong_phuong_phap(SD.Nguon(tmp_path, "ZZ")))
+    assert "Trình bày ca" in pp, "thiếu tiểu mục «Trình bày ca» (CARE 5–10)"
+    trinh_bay = pp.split("Trình bày ca", 1)[1].split("Biến số và chỉ số nghiên cứu", 1)[0]
+    assert "Thông tin người bệnh" in trinh_bay and "Dòng thời gian" in trinh_bay
+    dao_duc = pp.split("Đạo đức trong nghiên cứu", 1)[1]
+    assert "Đồng ý cho công bố" in dao_duc and "Đồng ý cho công bố" not in trinh_bay
