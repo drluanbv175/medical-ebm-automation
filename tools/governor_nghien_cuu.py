@@ -1515,7 +1515,16 @@ VUNG_CAM_TU_THI_CONG = (
     "config/nguyen_tac_cong.json", "config/research_governor.json", "khoa-nguyen-tac", "nguyen-tac-duyet",
     "config/yeu_cau_hoan_thien.json", "app/core/feature_flags", "config/khoa_he_thong",
     "nguyen_tac_cong.py cho-qua", "capa.py xac-nhan-pi", "chay_sap_g6.py duyet",
+    # 16/12/2026: hook được bảo vệ (CLAUDE.md §0.5) — SKILL tự thi công đã cấm từ 12/12, nay bộ chọn cũng biết.
+    ".claude/hooks/",
 )
+# 16/12/2026 — việc mà LỆNH chạy công cụ ở REPO GỐC («../tools/…», «../.claude/…») thì phần sửa nằm ngoài
+# repo y khoa. SKILL tự thi công (bước 4) chỉ sửa medical-ebm-automation ⇒ trước đây bộ chọn vẫn CHỌN việc đó,
+# tác nhân từ chối ở bước 4, và vì «mỗi lượt tối đa một việc» nên mọi việc xếp sau nó bị «để lượt sau» MÃI
+# (đo 16/12: việc hệ DUY NHẤT là GS-02 «python3 ../tools/dong_bo_agent_y_khoa.py» ⇒ mỗi tuần chọn rồi bỏ).
+# Nay tách riêng «ngoai_vong»: không chọn, không 👤 (đó vẫn là việc 🤖 của hệ, phiên có người hoặc công cụ gốc
+# lo), không chiếm suất một-việc-mỗi-lượt.
+MAU_NGOAI_VONG = re.compile(r"""(?:^|[\s=("'`])\.\./""")
 RAO_TU_THI_CONG = (
     "Tối đa MỘT việc mỗi lượt, trên nhánh riêng claude/tu-thi-cong-<ngày>, không bao giờ trên nhánh mặc định.",
     "Mỗi thay đổi có test và đột biến bị bắt; không giảm độ khó test, không bỏ kiểm tra để đạt xanh.",
@@ -1536,6 +1545,11 @@ def _cham_vung_cam(v: Dict[str, Any]) -> List[str]:
     return [m for m in VUNG_CAM_TU_THI_CONG if m in van]
 
 
+def _ngoai_vong(v: Dict[str, Any]) -> bool:
+    """True khi lệnh của việc chạy công cụ ở repo gốc (đường dẫn tương đối bắt đầu bằng «../») — ngoài phạm vi vòng."""
+    return bool(MAU_NGOAI_VONG.search(str(v.get("lenh") or "")))
+
+
 def che_do_tu_thi_cong(cau_hinh: Dict[str, Any], hom_nay: dt.date) -> Optional[str]:
     """«pr_nhap» trong cửa sổ thử nghiệm; «theo_luat_gop» sau đó; None nếu cấu hình hỏng (⇒ không thi công)."""
     tn = cau_hinh.get("thu_nghiem") or {}
@@ -1551,8 +1565,11 @@ def che_do_tu_thi_cong(cau_hinh: Dict[str, Any], hom_nay: dt.date) -> Optional[s
 
 def chon_viec_tu_thi_cong(viec_he: List[Dict[str, Any]], cau_hinh: Optional[Dict[str, Any]],
                           lich_su_ci: Dict[str, Any], hom_nay: dt.date) -> Dict[str, Any]:
-    """Hàm THUẦN: chọn tối đa một việc 🤖 của hệ. Trả {chon, che_do, bo_qua, chuyen_nguoi, loi}."""
-    kq: Dict[str, Any] = {"chon": None, "che_do": None, "bo_qua": [], "chuyen_nguoi": [], "loi": []}
+    """Hàm THUẦN: chọn tối đa một việc 🤖 của hệ. Trả {chon, che_do, bo_qua, chuyen_nguoi, ngoai_vong, loi}.
+
+    Thứ tự xét mỗi việc: vùng cấm (⇒ 👤) → ngoài vòng/repo gốc (⇒ «ngoai_vong», không chọn, không 👤) → CI đỏ đủ ngưỡng
+    (⇒ 👤) → chọn (tối đa một) → để lượt sau."""
+    kq: Dict[str, Any] = {"chon": None, "che_do": None, "bo_qua": [], "chuyen_nguoi": [], "ngoai_vong": [], "loi": []}
     if not isinstance(cau_hinh, dict) or not cau_hinh:
         kq["loi"].append("hiến chương chưa khai nhip.tu_thi_cong — vòng tự thi công chưa bật")
         return kq
@@ -1576,6 +1593,9 @@ def chon_viec_tu_thi_cong(viec_he: List[Dict[str, Any]], cau_hinh: Optional[Dict
         do = int(((lich_su_ci or {}).get(k) or {}).get("do_lien_tiep") or 0)
         if cam:
             kq["chuyen_nguoi"].append({**v, "khoa": k, "ly_do": "chạm vùng cần bác sĩ duyệt: " + ", ".join(cam)})
+        elif _ngoai_vong(v):
+            kq["ngoai_vong"].append({**v, "khoa": k, "ly_do": "lệnh chạy công cụ ở repo gốc — vòng tự thi công chỉ sửa "
+                                                            "medical-ebm-automation; phiên có người làm"})
         elif do >= nguong:
             kq["chuyen_nguoi"].append({**v, "khoa": k, "ly_do": f"CI đỏ {do} lần liên tiếp (ngưỡng {nguong})"})
         elif kq["chon"] is None:
@@ -1629,7 +1649,8 @@ def tu_thi_cong(chay: Optional[ChayLenh] = None, *, hien_chuong: Any = None, thu
         _ghi_json_nguyen_tu(thu_muc / TEP_TU_THI_CONG.name, phieu)
         _ghi_vet_tu_thi_cong({"luc": phieu["luc"], "che_do": kq["che_do"],
                               "chon": (kq["chon"] or {}).get("khoa"),
-                              "chuyen_nguoi": [x["khoa"] for x in kq["chuyen_nguoi"]]},
+                              "chuyen_nguoi": [x["khoa"] for x in kq["chuyen_nguoi"]],
+                              "ngoai_vong": [x["khoa"] for x in kq["ngoai_vong"]]},
                              thu_muc / TEP_VET_TU_THI_CONG.name)
     return phieu
 
@@ -1715,6 +1736,8 @@ def main(argv: Optional[List[str]] = None) -> int:
                 print("🟢 không còn việc 🤖 nào hệ tự thi công được")
             for x in kq["chuyen_nguoi"]:
                 print(f"👤 chuyển người: {x['mo_ta']} — {x['ly_do']}")
+            for x in kq["ngoai_vong"]:
+                print(f"🤖 ngoài vòng (repo gốc): {x['mo_ta']} — `{x['lenh']}`")
             for x in kq["bo_qua"]:
                 print(f"⏳ để lượt sau: {x['mo_ta']}")
             print("Cần bác sĩ kiểm chứng.")

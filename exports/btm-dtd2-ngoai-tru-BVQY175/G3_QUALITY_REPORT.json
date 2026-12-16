@@ -41,7 +41,7 @@
       "label": "Có giá trị cỡ mẫu dùng được (hoặc N thay thế hợp lệ)",
       "status": "PASS",
       "evidence": "n_adjusted=385",
-      "action": "Cấp effect size có nguồn, hoặc N tính bằng phương pháp thay thế của thiết kế."
+      "action": "Cấp effect size có nguồn, hoặc N tính bằng phương pháp thay thế của thiết kế; biến thể G1 có bộ tính của hệ ⇒ N theo bộ tính (chạy lại run_g3_auto)."
     },
     {
       "id": "G3-AUTO-05",
@@ -373,6 +373,28 @@
       "scope": "Cỡ chùm không đều: cần hệ số biến thiên CV; CV < 0,23 thì ảnh hưởng không đáng kể, từ 0,23 trở lên phải hiệu chỉnh",
       "pmid": "16943232",
       "doi": "10.1093/ije/dyl129"
+    },
+    {
+      "standard": "Singapore Statement on Research Integrity (2010)",
+      "scope": "NTC-G3-1: trung thực về nguồn tham số cỡ mẫu",
+      "pmid": "21390871",
+      "doi": "10.1080/08989621.2011.557296"
+    },
+    {
+      "standard": "TOP Guidelines 2025 (Transparency and Openness Promotion)",
+      "scope": "NTC-G3-3: phép tính cỡ mẫu tái lập được",
+      "url": "https://www.cos.io/initiatives/top-guidelines"
+    },
+    {
+      "standard": "WMA Declaration of Helsinki 2024",
+      "scope": "NTC-G3-4: không đặt gánh nặng vô ích lên người tham gia",
+      "url": "https://www.wma.net/policies-post/wma-declaration-of-helsinki/"
+    },
+    {
+      "standard": "COSMIN (Mokkink và cs., 2010) — thuật ngữ, định nghĩa đo lường",
+      "scope": "NTC-G3-5: định nghĩa đo lường của biến số",
+      "pmid": "20494804",
+      "doi": "10.1016/j.jclinepi.2010.02.006"
     }
   ],
   "scope_statement": "PASS_G3_CONFIRMED chỉ xác nhận rằng từng giả định đưa vào phép tính cỡ mẫu đã có nguồn khai báo và đã được người nhận vai trò thống kê viên/chủ nhiệm xác nhận. G3 KHÔNG phải cổng ký mật mã: chữ ký sổ cái không áp dụng cho cổng này, nên đây là lời tự khai có dấu vết, không phải bằng chứng độc lập. Hợp đồng này cũng không kiểm được tính đúng đắn lâm sàng của effect size — việc đó thuộc thống kê viên và bác sĩ.",
