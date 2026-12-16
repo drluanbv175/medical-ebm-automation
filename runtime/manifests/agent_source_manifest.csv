@@ -28,7 +28,7 @@ path,sha256,size_bytes
 
 .claude/agents/dien-giai-ket-qua.md,03ef8c78612b7d3b3e24ac6ce40b85d75e4e90d29101a530e73dd69003ccd34e,35286
 
-.claude/agents/dieu-phoi-g0.md,41a713f7e08b8e7766f948a71d47e4a3d5ec47064770a4c439233b34133bc826,37481
+.claude/agents/dieu-phoi-g0.md,cd27a0adff0a0f567258f85decb25c1476737dc8ed87c2a8b3b801fa07071f61,38232
 
 .claude/agents/dieu-phoi-g1.md,5d6f04b4708b03e1ebc14422e65171541f076a7e2a6904e64485ec8b8ce537c3,39053
 
@@ -52,7 +52,7 @@ path,sha256,size_bytes
 
 .claude/agents/dieu-phoi-lam-sang.md,02820231f7dc6ce7505151d4a9e171f9608e21f25be43cebc8a3eb083a0dff00,41712
 
-.claude/agents/dieu-phoi-nghien-cuu.md,66a9ce10d6f8eb4e1ae0db322c4b5ba0f5bc7d52ca092df0c712a1670fb04ca4,173140
+.claude/agents/dieu-phoi-nghien-cuu.md,8f6eae09c7ad7369baecbcdde42662b239f7f9b7d076c8454f7a20368bc0dc4e,173814
 
 .claude/agents/du-phong-tam-soat.md,327b1f48fe71244f631bf2b9a804e463bc3ade68a860201e44d55d47ff2de983,21628
 
