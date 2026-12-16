@@ -2447,6 +2447,34 @@
     "pubmed"
    ],
    "source": "pubmed"
+  },
+  "7845919": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
+  "6375751": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
+  "14564310": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
+  "38555664": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
   }
  },
  "metadata": {
@@ -8460,6 +8488,79 @@
    "volume": "2",
    "issue": "4",
    "pages": "221-228"
+  },
+  "7845919": {
+   "status": "resolved",
+   "title": "Nested case-control studies.",
+   "authors": "Ernster VL",
+   "journal": "Preventive medicine",
+   "year": "1994",
+   "doi": "10.1006/pmed.1994.1093",
+   "n_authors": 1,
+   "authors_6": [
+    "Ernster VL"
+   ],
+   "journal_abbr": "Prev Med",
+   "volume": "23",
+   "issue": "5",
+   "pages": "587-90"
+  },
+  "6375751": {
+   "status": "resolved",
+   "title": "Biased selection of controls for case-control analyses of cohort studies.",
+   "authors": "Lubin JH, Gail MH",
+   "journal": "Biometrics",
+   "year": "1984",
+   "doi": null,
+   "n_authors": 2,
+   "authors_6": [
+    "Lubin JH",
+    "Gail MH"
+   ],
+   "journal_abbr": "Biometrics",
+   "volume": "40",
+   "issue": "1",
+   "pages": "63-75"
+  },
+  "14564310": {
+   "status": "resolved",
+   "title": "The nested case-control study in cardiology.",
+   "authors": "Essebag V, Genest J, Suissa S, Pilote L",
+   "journal": "American heart journal",
+   "year": "2003",
+   "doi": "10.1016/S0002-8703(03)00512-X",
+   "n_authors": 4,
+   "authors_6": [
+    "Essebag V",
+    "Genest J",
+    "Suissa S",
+    "Pilote L"
+   ],
+   "journal_abbr": "Am Heart J",
+   "volume": "146",
+   "issue": "4",
+   "pages": "581-90"
+  },
+  "38555664": {
+   "status": "resolved",
+   "title": "A tool to assess risk of bias in non-randomized follow-up studies of exposure effects (ROBINS-E).",
+   "authors": "Higgins JPT, Morgan RL, Rooney AA, Taylor KW, Thayer KA",
+   "journal": "Environment international",
+   "year": "2024",
+   "doi": "10.1016/j.envint.2024.108602",
+   "n_authors": 26,
+   "authors_6": [
+    "Higgins JPT",
+    "Morgan RL",
+    "Rooney AA",
+    "Taylor KW",
+    "Thayer KA",
+    "Silva RA"
+   ],
+   "journal_abbr": "Environ Int",
+   "volume": "186",
+   "pages": "108602",
+   "pmcid": "PMC11098530"
   }
  }
 }

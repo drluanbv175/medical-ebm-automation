@@ -96,6 +96,8 @@ KICH_BAN = {
     "cohort_mo_phong_thu_nghiem_dich": "thuan_tap_mo_phong_tn_dich",
     # 17/12/2026: dược dịch tễ học (RECORD-PE 2018) — biến thể pharmacoepi_rwd kế thừa bộ máy IPTW
     "cohort_duoc_dich_te_rwd": "thuan_tap_duoc_dich_te_rwd",
+    # 17/12/2026: bệnh–chứng lồng trong thuần tập (chứng theo tập nguy cơ) — biến thể nested_case_control
+    "case_control_long_thuan_tap": "benh_chung_long_thuan_tap",
 }
 # 17/11/2026 — kịch bản CHÂN THỰC (gia_lap_chan_thuc): cùng cổng phán + ước lượng chính phải tìm lại tham số thật.
 CHAN_THUC = {f"{t}_chan_thuc": f"{t}_chan_thuc" for t in ("rct", "cross_sectional", "cohort", "case_control",
