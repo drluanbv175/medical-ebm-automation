@@ -516,6 +516,8 @@ def kich_ban_kho() -> Dict[str, Dict[str, Any]]:  # noqa: PLR0915 — dữ liệ
     kb["rct_do_lap"] = _do_lap(rct, vi)  # 06/12/2026: RCT đo lặp (mô hình hỗn hợp nhóm × thời gian)
     # 06/12/2026: thuần tập có tử vong cạnh tranh (Fine–Gray) — kế thừa thuần tập sống còn đã có hồ sơ trọn vòng
     kb["thuan_tap_canh_tranh"] = _canh_tranh(kb["thuan_tap_song_con"], vi)
+    # 17/12/2026 (loại 8/23): ca–thuần tập — cùng đề tài sống còn, tiểu thuần tập ngẫu nhiên + mọi ca, Cox có trọng số
+    kb["thuan_tap_ca_thuan_tap"] = _ca_thuan_tap(kb["thuan_tap_song_con"], vi)
     kb["thuan_tap_diem_xu_huong"] = _diem_xu_huong(coh, vi)  # 06/12/2026: thuần tập IPTW (điểm xu hướng, ATE)
     # 16/12/2026 (loại 5/23): mô phỏng thử nghiệm đích — cùng đề tài IPTW, người mới khởi trị, TARGET 2025
     kb["thuan_tap_mo_phong_tn_dich"] = _mo_phong_tn_dich(kb["thuan_tap_diem_xu_huong"], vi)
@@ -3615,6 +3617,213 @@ def _canh_tranh(sc: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, Any]:
         "cau_hoi": ["Tử vong trước gãy xương có khác giữa hai nhóm không và điều đó ảnh hưởng SHR thế nào?",
                     "Vì sao chọn SHR làm ước lượng chính thay cho HR theo nguyên nhân?"]}
     hs["tham_so_G8"] = {**hs["tham_so_G8"], "primary_outcome": ket_cuc}
+    ct["ho_so_tron_vong"] = hs
+    return ct
+
+
+#: 17/12/2026 (loại 8/23 — ca–thuần tập): tham số MÔ PHỎNG. Thuần tập nguồn N = 14.000 người từ 60 tuổi; tỷ lệ gãy xương
+#: trong 36 tháng p_D = 0,08 (giả định, chưa có số liệu tại cơ sở); tỷ lệ dùng PPI kéo dài γ = 0,3 (giả định); HR 1,33
+#: lấy từ RR 1,33 của Zhou 2016 (PMID 26462494). Bộ tính `co_mau_bien_the.co_mau_ca_thuan_tap` (Hu 2014, PMID 24889145,
+#: L = 1; α 0,05; lực 0,80) ⇒ tiểu thuần tập 768 người (tỷ lệ chọn 5,5%) cùng khoảng 1059 ca ngoài tiểu thuần tập — 1827
+#: người đo phơi nhiễm, dự kiến 1120 ca. Bộ sinh `gia_lap_tron_vong._sinh_ca_thuan_tap`: hazard mũ theo phơi nhiễm và
+#: tuổi, corticoid, loãng xương (phơi nhiễm độc lập hiệp biến ⇒ HR có điều kiện 1,33), 5% mất dấu, kiểm duyệt
+#: ở 36 tháng.
+CA_THUAN_TAP = {"n_thuan_tap": 14000, "p_d": 0.08, "ty_le_nhom": 0.3, "hr": 1.33, "n": 1827, "n_tieu": 768,
+                "ca_ngoai": 1059, "so_ca": 1120, "toi_da": 36, "mat_dau": 0.05,
+                "he_so": {"tuoi": 0.03, "corticoid": 0.5, "loang_xuong": 0.6}}
+
+
+def _ca_thuan_tap(sc: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, Any]:  # noqa: PLR0915 — dữ liệu kịch bản
+    """CA–THUẦN TẬP (17/12/2026 — phạm vi mọi loại nghiên cứu: loại «case_cohort», STROBE 2007 của mã chuỗi thuần tập +
+    khuyến nghị báo cáo ca–thuần tập Sharp 2014 (PMID 24972092), phải đi trọn G0 → G10 trên CI).
+
+    Kế thừa thuần tập PPI–gãy xương phân tích sống còn (cùng mã đề tài + chủ đề ⇒ đọc thẳng nền G0 của gốc,
+    `nen_g0_tu`; tiêu đề riêng `tieu_de`). Bản gốc trích phơi nhiễm cho mọi người; ở đây thời lượng dùng PPI và tỷ lệ số
+    ngày có thuốc phải trích TAY từ đơn cấp phát nhiều năm — tốn kém nếu làm cho 14.000 người. Thuần tập nguồn xác định
+    ngày vào, ngày kết thúc theo dõi và MỌI ca gãy xương từ hồ sơ điện tử; phơi nhiễm và hiệp biến chỉ trích cho tiểu
+    thuần tập ngẫu nhiên đơn (chọn lúc vào, không phụ thuộc biến cố) cùng mọi ca. Phân tích chính Cox có trọng số
+    Prentice, độ nhạy Barlow, sai số chuẩn vững theo người (Barlow 1999, PMID 10580779; Therneau & Li 1999, PMID
+    10408179). Khối `gate_params.G1.bien_the_thiet_ke` mã «case_cohort» ⇒ G3 theo bộ tính Hu 2014. Số liệu MÔ PHỎNG."""
+    p = CA_THUAN_TAP
+    ct = _sao(sc, id_test="cohort_ca_thuan_tap", goc="thuan_tap_phoi_nhiem", nen_g0_tu="thuan_tap_song_con",
+              mo_ta=("Ca–thuần tập trong thuần tập hồi cứu (tiểu thuần tập ngẫu nhiên đơn cùng mọi ca, Cox có trọng số "
+                     "Prentice/Barlow)"),
+              tieu_de=("Sử dụng thuốc ức chế bơm proton kéo dài và thời gian đến gãy xương ở người từ 60 tuổi điều trị "
+                       "ngoại trú: nghiên cứu ca–thuần tập"),
+              bien_the={"ca_thuan_tap": {"thoi_gian": "thoi_gian_den_gay", "bien_co": "gay_xuong",
+                                         "tieu_thuan_tap": "tieu_thuan_tap", **{k: p[k] for k in (
+                                             "n_thuan_tap", "n_tieu", "p_d", "ty_le_nhom", "hr", "toi_da", "mat_dau",
+                                             "he_so")}}})
+    bs = ct["bien_so"]
+    bs["bo_bien"] = list(bs["bo_bien"]) + [
+        ("tieu_thuan_tap", "radio", "Thuộc tiểu thuần tập ngẫu nhiên (PHẦN MẪU)",
+         "0, Không — ca ngoài tiểu thuần tập | 1, Có — chọn ngẫu nhiên vào tiểu thuần tập lúc vào", "", "", "")]
+    bs["ma_tran"] = [d for d in bs["ma_tran"] if d[3] != "so_thang_ppi"] + [
+        ("1", "Số tháng dùng PPI liên tục trước ngày bắt đầu theo dõi", "mo_ta", "so_thang_ppi", "lien_tuc", "PN2",
+         "Đơn thuốc cấp phát (trích tay)", "Đặc điểm nền (Bảng 1)"),
+        ("1", "Thuộc tiểu thuần tập ngẫu nhiên (1 = tiểu thuần tập, 0 = ca ngoài tiểu thuần tập)", "tieu_thuan_tap",
+         "tieu_thuan_tap", "nhi_phan", "TT1", "Sổ chọn tiểu thuần tập (số ngẫu nhiên trên danh sách thuần tập)", "§4")]
+    bs["ma_tran"] = [(*d[:6], "Đơn thuốc cấp phát (trích tay)", *d[7:]) if d[3] == "ppi_dai_han" else d
+                     for d in bs["ma_tran"]]
+    g1, g3 = ct["pi"]["G1"], ct["pi"]["G3"]
+    g1.update({
+        "design_rationale": vi("Câu hỏi tác hại (G0 harm) trên hồ sơ ngoại trú có sẵn — thuần tập hồi cứu 14.000 "
+                               "người; thời lượng dùng PPI và tỷ lệ số ngày có thuốc phải trích tay từ đơn cấp phát "
+                               "nhiều năm nên làm cho toàn thuần tập tốn kém — thiết kế ca–thuần tập chỉ trích phơi "
+                               "nhiễm cho tiểu thuần tập ngẫu nhiên và mọi ca gãy xương, vẫn ước lượng tỷ số hazard "
+                               "của toàn thuần tập"),
+        "population": ("Thuần tập nguồn: người từ 60 tuổi điều trị ngoại trú, có ít nhất 2 lần khám trong năm trước "
+                       "ngày bắt đầu theo dõi; mẫu ca–thuần tập gồm tiểu thuần tập ngẫu nhiên và mọi ca gãy xương"),
+        "objectives": ["Ước lượng tỷ số hazard gãy xương của dùng thuốc ức chế bơm proton kéo dài so với không dùng ở "
+                       "người từ 60 tuổi điều trị ngoại trú, bằng thiết kế ca–thuần tập trong thuần tập hồi cứu"],
+        "data_collection_method": ("Trích hồ sơ bệnh án điện tử: ngày bắt đầu, kết thúc theo dõi và gãy xương xác định "
+                                   "cho toàn thuần tập nguồn; phơi nhiễm PPI và hiệp biến trích tay theo cùng phiếu, "
+                                   "cùng định nghĩa cho tiểu thuần tập và mọi ca, người trích không biết tình "
+                                   "trạng ca"),
+        "sampling_design": ["khac:tiểu thuần tập chọn ngẫu nhiên đơn từ toàn thuần tập nguồn lúc vào; mọi ca gãy xương "
+                            "của thuần tập"],
+        "study_schema_timeline": ("Xác định thuần tập nguồn và ngày bắt đầu theo dõi → chọn tiểu thuần tập ngẫu nhiên "
+                                  "lúc vào → theo dõi 3 năm qua hồ sơ, xác định mọi ca gãy xương → trích phơi nhiễm và "
+                                  "hiệp biến cho tiểu thuần tập và mọi ca"),
+        "bias_controls": [*g1["bias_controls"][:3], {
+            "sai_lech": ("Sai lệch chọn tiểu thuần tập (chọn phụ thuộc tình trạng bệnh hoặc loại người về sau thành "
+                         "ca)"),
+            "bien_phap": ("Chọn tiểu thuần tập bằng số ngẫu nhiên trên danh sách toàn thuần tập lúc vào, trước khi xác "
+                          "định ca; giữ cả người về sau thành ca; Cox có trọng số Prentice (chính) và Barlow (độ "
+                          "nhạy) với sai số chuẩn vững theo người"),
+            "chieu": "Chọn tiểu thuần tập không ngẫu nhiên làm tỷ số hazard lệch, chiều không xác định trước"}],
+        "bien_the_thiet_ke": {
+            "ma": "case_cohort",
+            "ly_do": ("Phơi nhiễm (thời lượng dùng PPI, tỷ lệ số ngày có thuốc) phải trích tay từ đơn cấp phát nhiều "
+                      "năm — làm cho toàn thuần tập 14.000 người tốn kém; ca–thuần tập chỉ trích cho tiểu thuần tập "
+                      "ngẫu nhiên và mọi ca, vẫn ước lượng tỷ số hazard của thuần tập nguồn"),
+            "thuan_tap_nguon": ("Người từ 60 tuổi điều trị ngoại trú tại phòng khám, có ít nhất 2 lần khám trong năm "
+                                "trước ngày bắt đầu theo dõi, dữ liệu 2020-01 đến 2025-12; theo dõi qua hồ sơ từ ngày "
+                                "bắt đầu đến gãy xương, tử vong, mất dấu hoặc 3 năm; số người trước và sau tiêu chí "
+                                "loại báo ở sơ đồ luồng"),
+            "dinh_nghia_ca": ("Ca là gãy xương mới có phim X-quang xác nhận trong thời gian theo dõi; xác định cho "
+                              "TOÀN thuần tập nguồn bằng mã chẩn đoán đối chiếu phim, cả trong lẫn ngoài tiểu "
+                              "thuần tập"),
+            "chon_tieu_thuan_tap": ("Mẫu ngẫu nhiên đơn 768 người (tỷ lệ chọn 5,5%) từ danh sách toàn thuần tập lúc "
+                                    "vào, bằng số ngẫu nhiên sinh trước khi xác định ca — gồm cả người về sau thành "
+                                    "ca; cỡ theo lực của Cox có trọng số (Hu 2014)"),
+            "phoi_nhiem_cung_cach_do": ("Phơi nhiễm PPI (≥ 80% số ngày có thuốc trong 12 tháng) và hiệp biến trích "
+                                        "tay từ đơn cấp phát trước ngày bắt đầu theo dõi, cùng phiếu, cùng người "
+                                        "trích cho tiểu thuần tập và mọi ca; người trích không biết tình trạng ca"),
+            "trong_so_sai_so_vung": ("Cox có trọng số Prentice cho phân tích chính và Barlow (nghịch đảo tỷ lệ chọn "
+                                     "768/14.000) cho độ nhạy; sai số chuẩn vững theo người (Barlow 1994; Therneau & "
+                                     "Li 1999); trùng thời điểm theo Breslow"),
+            "kiem_hazard_ti_le": ("Tương tác phơi nhiễm × log thời gian trong mô hình Cox có trọng số, kiểm Wald với "
+                                  "sai số chuẩn vững"),
+            "mo_ta_phan_mau": ("Báo số người của thuần tập nguồn, tiểu thuần tập, ca trong và ngoài tiểu thuần tập "
+                               "trước và sau tiêu chí loại, tỷ lệ chọn; đặc điểm nền theo nhóm phơi nhiễm trong "
+                               "tiểu thuần tập; tỷ suất gãy xương theo nhóm trên 1000 người–tháng"),
+            "co_mau": {
+                "phuong_phap": ("Hu 2014 — lực của Cox có trọng số cho thiết kế ca–thuần tập (L = 1 tầng): cỡ tiểu "
+                                "thuần tập theo N thuần tập nguồn, tỷ lệ biến cố p_D, tỷ lệ phơi nhiễm γ và HR"),
+                "nguon": ("PMID 24889145 (Hu 2014); PMID 15606422 (Cai & Zeng 2004); HR 1,33 lấy từ RR 1,33 của Zhou "
+                          "2016 (PMID 26462494); p_D 0,08 và γ 0,3 giả định, chưa có số liệu tại cơ sở"),
+                "ket_qua": (f"{p['n']} người đo phơi nhiễm — tiểu thuần tập {p['n_tieu']} người cùng khoảng "
+                            f"{p['ca_ngoai']} ca ngoài tiểu thuần tập; lực 80,0%"),
+                "tham_so": {"n_thuan_tap": p["n_thuan_tap"], "p_d": p["p_d"], "ty_le_nhom": p["ty_le_nhom"],
+                            "hr": p["hr"], "n": p["n"], "alpha": 0.05, "luc": 0.80}}}})
+    g1["estimand"] = {**g1["estimand"],
+                      "population": "Thuần tập nguồn người từ 60 tuổi điều trị ngoại trú tại cơ sở",
+                      "population_summary_measure": ("Tỷ số hazard (HR) hiệu chỉnh của thuần tập nguồn, ước lượng bằng "
+                                                     "Cox có trọng số Prentice")}
+    for k in ("p0", "p0_source"):
+        g3.pop(k, None)
+    g3.update({"effect_type": "HR", "effect_size": p["hr"], "p_event": p["p_d"], "dropout": 0.0,
+               "dropout_source": vi("Không bù bỏ cuộc — ngày theo dõi và gãy xương xác định từ hồ sơ điện tử cho toàn "
+                                    "thuần tập; người mất dấu được kiểm duyệt ở lần khám cuối, không rời mẫu"),
+               "p_event_source": vi("Giả định 8% người của thuần tập có gãy xương trong 36 tháng — chưa có số liệu tại "
+                                    "cơ sở"),
+               "confirmed_n": p["n"], "software": "run_g3_auto.py (bộ tính ca–thuần tập Hu 2014)",
+               "confirmed_n_method": vi(f"{p['n']} người đo phơi nhiễm theo Hu 2014 (khai ở "
+                                        "gate_params.G1.bien_the_thiet_ke.co_mau): tiểu thuần tập "
+                                        f"{p['n_tieu']} người cùng khoảng {p['ca_ngoai']} ca ngoài tiểu thuần tập")})
+    hs = copy.deepcopy(sc["ho_so_tron_vong"])
+    hs["G2"] = {**hs["G2"], "public_title": "PPI kéo dài và gãy xương ở người cao tuổi (ca–thuần tập)"}
+    hs["tra_loi_G4"] = [
+        (r"^gia dinh", "Hazard tỷ lệ của Cox có trọng số — kiểm bằng tương tác phơi nhiễm × log thời gian (Wald "
+                       "vững); EPV ≥ 10 tính trên số ca"),
+        (r"kich ban cu the", "Mô hình Cox có trọng số không hiệu chỉnh biến nhiễu (HR thô)"),
+        *[x for x in hs["tra_loi_G4"] if x[0] not in (r"^gia dinh", r"kich ban cu the")]]
+    ts_ct = {"loai_dac_thu": "ca_thuan_tap", "thoi_gian": "thoi_gian_den_gay", "bien_co": "gay_xuong",
+             "tieu_thuan_tap": "tieu_thuan_tap", "nhom": "ppi_dai_han", "n_thuan_tap": p["n_thuan_tap"],
+             "covariates": ["tuoi", "corticoid", "loang_xuong"], "phuong_phap_chinh": "prentice"}
+    hs["g6"] = [{"id": "MT1_chinh", "vai": "chinh", "sap_muc": "§4", "sap_neo": "<§4>",
+                 "mo_ta": "Thời gian đến gãy xương: HR hiệu chỉnh (Cox có trọng số Prentice)", "tham_so": ts_ct},
+                *[a for a in hs["g6"] if a["id"] in ("NC_nam", "NC_nu")],
+                {"id": "DN_tho", "vai": "do_nhay", "sap_muc": "§9",
+                 "sap_neo": "Mô hình Cox có trọng số không hiệu chỉnh biến nhiễu",
+                 "mo_ta": "Độ nhạy: HR thô (Cox có trọng số không hiệu chỉnh)", "ke_thua": True,
+                 "tham_so": {"covariates": []}}]
+    hs["dien_giai"] = {
+        "bang": [_dong("Thời gian đến gãy xương", "HR hiệu chỉnh (Cox có trọng số Prentice)", "ctt_hr", "G6",
+                       "Tăng nguy cơ tức thời — đọc cùng tỷ suất gãy xương theo nhóm"),
+                 _dong("Thời gian đến gãy xương", "HR hiệu chỉnh (Cox có trọng số Barlow — độ nhạy)", "ctt_hr_phu",
+                       "G6", "Gần HR Prentice khi cách đặt trọng số không đổi kết luận"),
+                 _dong("Nhóm nhỏ: nữ", "HR hiệu chỉnh", "ctt_hr", "G6_NC_nu", "Thăm dò"),
+                 _dong("Nhóm nhỏ: nam", "HR hiệu chỉnh", "ctt_hr", "G6_NC_nam", "Thăm dò"),
+                 _dong("Độ nhạy: HR thô", "HR (Cox có trọng số không hiệu chỉnh)", "ctt_hr", "G6_DN_tho",
+                       "Gần HR hiệu chỉnh khi nhiễu đo được ít")],
+        "muc_2": ("Dùng PPI kéo dài đi kèm nguy cơ tức thời gãy xương cao hơn (HR hiệu chỉnh {ctt_hr}; KTC 95% "
+                  "{ctt_hr_duoi}–{ctt_hr_tren}; p = {ctt_hr_p}), ước lượng trên tiểu thuần tập {ctt_n_tieu} người "
+                  "(tỷ lệ chọn {ctt_ty_le_chon}% của thuần tập {ctt_n_thuan_tap} người) cùng {ctt_n_ca} ca gãy xương. "
+                  "Tỷ suất gãy xương là {ctt_ty_suat1} so với {ctt_ty_suat0} trên 1000 người–tháng ở nhóm dùng và "
+                  "không dùng PPI kéo dài; trọng số Barlow cho HR {ctt_hr_phu} (KTC 95% {ctt_hr_phu_duoi}–"
+                  "{ctt_hr_phu_tren}). Hai trục được báo tách riêng: ý nghĩa thống kê không đồng nghĩa với độ lớn "
+                  "lâm sàng."),
+        "muc_3": ("Ước lượng cùng chiều với phân tích gộp quan sát của Zhou và cộng sự (2016): gãy xương mọi vị trí RR "
+                  "1,33 (KTC 95% 1,15–1,54) ở người dùng PPI (PMID 26462494). Thước đo khác (RR so với HR) nên chỉ đối "
+                  "chiếu chiều và độ lớn; tác giả chưa đọc toàn văn bài này."),
+        "muc_4": ("Điểm mạnh: ca xác định cho toàn thuần tập nguồn, tiểu thuần tập chọn ngẫu nhiên trước khi biết ca, "
+                  "phân tích Cox có trọng số với sai số chuẩn vững theo người và kiểm chéo R khớp; chỉ trích tay phơi "
+                  "nhiễm cho {n} người thay vì toàn thuần tập. Hạn chế: kém hiệu quả hơn phân tích toàn thuần tập; "
+                  "nhiễu do chỉ định và nhiễu tồn dư của thiết kế hồi cứu có thể làm HR cao hơn thực; tử vong là biến "
+                  "cố cạnh tranh chưa mô hình hoá; kết quả chỉ khái quát cho người từ 60 tuổi khám ngoại trú ở cơ sở "
+                  "tương tự."),
+        "muc_5": ("Hàm ý cho thực hành: cân nhắc rà soát chỉ định PPI kéo dài ở người cao tuổi có nguy cơ gãy xương; "
+                  "chưa đủ để đổi khuyến cáo khi chưa có thử nghiệm ngừng thuốc. Hướng tiếp: thuần tập nhiều cơ sở có "
+                  "dữ liệu mật độ xương.")}
+    tl = dict(hs["tra_loi_G7"])
+    tl.update({
+        r"khong dien truoc khi phan tich": ("Trong {ctt_n_ca} ca gãy xương và tiểu thuần tập {ctt_n_tieu} người của "
+                                            "thuần tập {ctt_n_thuan_tap} người, dùng PPI kéo dài đi kèm nguy cơ tức "
+                                            "thời gãy xương cao hơn: HR hiệu chỉnh {ctt_hr} (KTC 95% {ctt_hr_duoi}–"
+                                            "{ctt_hr_tren})."),
+        r"^conclusions?$|2.3 cau tom tat": ("Ở người từ 60 tuổi khám ngoại trú, dùng PPI kéo dài liên quan với nguy cơ "
+                                            "tức thời gãy xương cao hơn trong thiết kế ca–thuần tập."),
+        r"khong chua ket cuc phu": "Kết cục phụ (gãy cổ xương đùi) chưa phân tích ở đợt này — báo cáo riêng",
+        r"mesh terms": ("Proton Pump Inhibitors; Fractures, Bone; Aged; Case-Cohort Studies; Proportional Hazards "
+                         "Models")})
+    hs["tra_loi_G7"] = list(tl.items())
+    hs["phan_bien_G8"] = {
+        **hs["phan_bien_G8"], "thiet_ke": "Ca–thuần tập trong thuần tập hồi cứu",
+        "ten_bai": "PPI kéo dài và gãy xương ở người cao tuổi: nghiên cứu ca–thuần tập",
+        "ly_do": ("Phân tích ca–thuần tập theo SAP, HR hiệu chỉnh {ctt_hr} (KTC 95% {ctt_hr_duoi}–{ctt_hr_tren}) bằng "
+                  "Cox có trọng số Prentice; kiểm chéo R khớp. Còn vài điểm trình bày."),
+        "gop_y_nho": [("Từ khoá (trang đầu)", "Thay bằng thuật ngữ MeSH"),
+                      ("Kết quả — phần mẫu", "Thêm sơ đồ số người của thuần tập nguồn, tiểu thuần tập, ca trong và "
+                                             "ngoài tiểu thuần tập"),
+                      ("Phương pháp — giả định", "Báo kiểm định hazard tỷ lệ của mô hình có trọng số")],
+        "cau_hoi": ["Tiểu thuần tập được chọn trước hay sau khi xác định ca, và có gồm người về sau thành ca không?",
+                    "Vì sao chọn trọng số Prentice cho phân tích chính?"]}
+    hs["tham_so_G8"] = {**hs["tham_so_G8"], "primary_outcome": "Thời gian đến gãy xương đầu tiên"}
+    g10 = dict(hs["dac_ta_G10"])
+    g10.update({
+        "bias_risks": ("Nhiễu do chỉ định PPI; sai lệch phân loại phơi nhiễm từ đơn cấp phát; chọn tiểu thuần tập "
+                       "không ngẫu nhiên; mất theo dõi"),
+        "bias_controls": ("Tiểu thuần tập chọn ngẫu nhiên đơn lúc vào, gồm cả người về sau thành ca; phơi nhiễm trích "
+                          "cùng phiếu cho tiểu thuần tập và ca, người trích không biết tình trạng ca; Cox có trọng số "
+                          "Prentice hiệu chỉnh theo DAG, độ nhạy Barlow và HR thô"),
+        "summary": ("Bối cảnh: PPI được kê kéo dài phổ biến ở người cao tuổi. Mục tiêu: ước lượng tỷ số hazard gãy "
+                    "xương của dùng PPI kéo dài. Phương pháp: ca–thuần tập trong thuần tập hồi cứu 14.000 người, tiểu "
+                    "thuần tập ngẫu nhiên cùng mọi ca gãy xương, Cox có trọng số Prentice ước lượng HR hiệu chỉnh."),
+        "limitations": ("Một cơ sở ngoại trú; phơi nhiễm từ đơn cấp phát (không đo tuân thủ); kém hiệu quả hơn phân "
+                        "tích toàn thuần tập; tử vong cạnh tranh chưa mô hình hoá")})
+    hs["dac_ta_G10"] = g10
     ct["ho_so_tron_vong"] = hs
     return ct
 

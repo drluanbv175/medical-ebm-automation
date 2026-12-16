@@ -359,6 +359,10 @@ _HO_SCRIPT = (
     # 11/12/2026 (YC-06): GỘP MẠNG LƯỚI — hàm dùng chung `gop_mang_luoi(` (00_setup.R: bình phương tối thiểu có trọng
     # số trên các so sánh, τ² mô men, tách Q theo thiết kế). TRƯỚC meta: `metabin(`/`rma(` trần là gộp cặp đôi.
     ("gop_mang_luoi", re.compile(r"\bgop_mang_luoi\s*\(")),
+    # 17/12/2026 (loại 8/23): CA–THUẦN TẬP — hàm dùng chung của hệ `cox_ca_thuan_tap(` (00_setup.R: Cox có trọng số
+    # Prentice/Barlow trên tiểu thuần tập + mọi ca, sai số chuẩn vững theo người) hoặc survival::cch. Đứng TRƯỚC cox:
+    # `coxph(` trần trên mẫu ca–thuần tập coi ca bị chọn thừa như thuần tập đầy đủ ⇒ HR và KTC sai (Barlow 1999).
+    ("ca_thuan_tap", re.compile(r"\bcox_ca_thuan_tap\s*\(|\bcch\s*\(")),
     ("cox", re.compile(r"\bcoxph\s*\(|coxphfitter|\bsurv\s*\(", re.I)),
     ("ordinal", re.compile(r"\bpolr\s*\(|\bclmm?\s*\(|\borm\s*\(", re.I)),
     ("poisson", re.compile(r"family\s*=\s*poisson|\bpoisson\s*\(\s*link", re.I)),
@@ -681,7 +685,7 @@ _HO_DAC_THU = {"chan_doan": {"roc"}, "gop": {"meta"}, "dinh_tinh": {"qualitative
                "dong_thuan": {"dong_thuan"}, "mot_nhanh": {"mot_nhanh"}, "mr": {"mr"},
                "ban_do": {"ban_do"}, "n_cua_1": {"n_cua_1"},
                "gop_mang_luoi": {"gop_mang_luoi"}, "mo_ta_ca": {"mo_ta_ca"},
-               "delphi": {"delphi"}}
+               "delphi": {"delphi"}, "ca_thuan_tap": {"ca_thuan_tap"}}
 
 
 def ho_mo_hinh_tom_tat(tom: dict) -> set[str]:

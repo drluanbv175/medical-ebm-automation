@@ -90,10 +90,14 @@ COT_BAT_BUOC = ("muc_tieu", "khai_niem", "vai_tro", "bien", "kieu")
 #: «ma_bien_the» (mã SNP — khoá dòng, kiểm trùng), «sai_so_phoi_nhiem» (SE của β SNP–phơi nhiễm), «sai_so_ket_cuc» (SE
 #: của β SNP–kết cục). G6 lấy năm cột của IVW/MR-Egger/trung vị theo đúng các vai này, không đoán theo tên biến; không
 #: biến nào trong ba vai vào mô hình như hiệp biến hay vào Bảng 1.
+#: 17/12/2026 (loại 8/23 — trọn vòng ca–thuần tập): «tieu_thuan_tap» — CỜ TIỂU THUẦN TẬP 0/1 của thiết kế ca–thuần tập
+#: (1 = người được chọn ngẫu nhiên vào tiểu thuần tập lúc vào, không phụ thuộc tình trạng bệnh; 0 = ca phát sinh ngoài
+#: tiểu thuần tập). G6 dựng tập nguy cơ có trọng số Prentice/Barlow theo cột này (Barlow 1999, PMID 10580779); không đưa
+#: vào mô hình như hiệp biến, không vào Bảng 1 (Bảng 1 chỉ trình bày trong tiểu thuần tập — Sharp 2014, PMID 24972092).
 VAI_TRO = frozenset({"ket_cuc_chinh", "ket_cuc_phu", "phoi_nhiem", "yeu_to", "hiep_bien", "phan_tang", "thoi_gian",
                      "su_kien", "mo_ta", "cum", "trong_so", "dinh_nghia_thay_the", "tuan_thu_de_cuong", "bo_ghep",
                      "bien_ghep", "do_truoc", "ton_hai", "lan_do", "phep_do_so_sanh", "giai_doan", "ma_bien_the",
-                     "sai_so_phoi_nhiem", "sai_so_ket_cuc"})
+                     "sai_so_phoi_nhiem", "sai_so_ket_cuc", "tieu_thuan_tap"})
 KIEU = frozenset({"nhi_phan", "danh_dinh", "thu_tu", "lien_tuc", "dem", "ngay", "thoi_gian_den_su_kien", "van_ban"})
 
 #: Mốc luật (bác sĩ duyệt). Cổng đã KÝ trước mốc (G4 hoặc G10) không bị hạ cấp ở G3 — luật mới không hạ cấp quyết
@@ -765,7 +769,7 @@ def vai_tro_tu_dong(dong: Iterable[Mapping[str, str]]) -> Dict[str, Any]:
                           "trong_so": None, "mo_ta": [], "dinh_nghia_thay_the": [], "tuan_thu_de_cuong": None,
                           "bo_ghep": None, "bien_ghep": [], "do_truoc": {}, "ton_hai": [], "lan_do": {},
                           "phep_do_so_sanh": None, "giai_doan": None, "ma_bien_the": None, "sai_so_phoi_nhiem": None,
-                          "sai_so_ket_cuc": None}
+                          "sai_so_ket_cuc": None, "tieu_thuan_tap": None}
     dong = list(dong)
     for r in dong:
         v, b = r.get("vai_tro"), str(r.get("bien") or "").strip()
@@ -774,7 +778,7 @@ def vai_tro_tu_dong(dong: Iterable[Mapping[str, str]]) -> Dict[str, Any]:
         if v == "ket_cuc_chinh":
             ra["ket_cuc"], ra["ket_cuc_kieu"] = b, r.get("kieu")
         elif v in ("thoi_gian", "su_kien", "cum", "trong_so", "tuan_thu_de_cuong", "bo_ghep", "phep_do_so_sanh",
-                   "giai_doan", "ma_bien_the", "sai_so_phoi_nhiem", "sai_so_ket_cuc"):
+                   "giai_doan", "ma_bien_the", "sai_so_phoi_nhiem", "sai_so_ket_cuc", "tieu_thuan_tap"):
             ra[v] = ra[v] or b
         elif v in ra and isinstance(ra[v], list) and b not in ra[v]:
             ra[v].append(b)

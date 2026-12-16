@@ -1172,6 +1172,16 @@ def _dac_thu(v: dict) -> Optional[dict]:
                                 "trùng thời điểm theo Breslow"),
                 "thu_vien": "survival",
                 "bien": f"{v.get('time_col')}/{v.get('su_kien_col')} (0/1/2)/{v.get('exposure')}"}
+    if v.get("ca_thuan_tap"):  # 17/12/2026 (loại 8/23 — trọn vòng ca–thuần tập)
+        return {"nhan": "ca–thuần tập — Cox có trọng số",
+                "phuong_phap": ("Cox có trọng số trên tiểu thuần tập ngẫu nhiên cùng mọi ca — trọng số Prentice (chính) "
+                                "và Barlow (độ nhạy, nghịch đảo tỷ lệ chọn tiểu thuần tập), trùng thời điểm theo "
+                                "Breslow, sai số chuẩn vững theo người (Barlow 1999; Therneau & Li 1999); tỷ suất biến "
+                                "cố theo nhóm từ người–thời gian của tiểu thuần tập nhân nghịch đảo tỷ lệ chọn; kiểm "
+                                "hazard tỷ lệ bằng nhóm × log t"),
+                "thu_vien": "survival",
+                "bien": (f"{v.get('time_col')}/{v.get('su_kien_col')} (0/1)/{v.get('ctt_s')} (tiểu thuần tập 0/1)/"
+                         f"{v.get('exposure')}; N thuần tập nguồn = {v.get('ctt_N')}")}
     if v.get("diem_xu_huong"):  # 06/12/2026 (M3 — trọn vòng thuan_tap_diem_xu_huong)
         nhi = v.get("iptw_kieu") == "nhi_phan"
         return {"nhan": "điểm xu hướng — IPTW",
@@ -1405,6 +1415,57 @@ def ap_canh_tranh(v: dict) -> Optional[str]:
     return None
 
 
+def ap_ca_thuan_tap(v: dict, meta: Optional[dict]) -> Optional[str]:
+    """17/12/2026 (loại 8/23 — trọn vòng ca–thuần tập): SAP §4 khoá họ «ca_thuan_tap» ⇒ bốn cột THEO MA TRẬN mục
+    tiêu–biến: thời gian (kết cục chính kiểu «thoi_gian_den_su_kien», hoặc vai «thoi_gian»), chỉ báo biến cố (vai
+    «su_kien», 0/1 — có ở cả ca trong lẫn ngoài tiểu thuần tập), cờ tiểu thuần tập (vai «tieu_thuan_tap», 0/1 — 1 =
+    người được chọn ngẫu nhiên lúc vào) và nhóm phơi nhiễm; số người của thuần tập nguồn N lấy từ G1 ĐÃ CHỐT
+    (`bien_the_thiet_ke.co_mau.tham_so.n_thuan_tap`) cho tỷ lệ chọn α. G6 không đoán theo tên biến và không đếm lại N
+    từ dữ liệu (dữ liệu chỉ có tiểu thuần tập + ca). Không bản vá này khuôn mã chuỗi thuần tập sinh Cox không trọng số
+    trên mẫu ca–thuần tập — coi ca bị chọn thừa như thuần tập đầy đủ ⇒ HR và KTC sai (Barlow 1999, PMID 10580779).
+    Trả lý do DỪNG; None khi đi tiếp."""
+    vt = v.get("vai_tro_ma_tran") or {}
+    sk, s = vt.get("su_kien"), vt.get("tieu_thuan_tap")
+    kc = str(v.get("outcome") or "")
+    if vt.get("ket_cuc_kieu") == "thoi_gian_den_su_kien" and kc.lower() == str(vt.get("ket_cuc") or "").lower():
+        tg = kc
+    else:
+        tg = vt.get("thoi_gian")
+    thieu = [ten for ten, b in (("thời gian (kết cục chính kiểu «thoi_gian_den_su_kien» hoặc vai «thoi_gian»)", tg),
+                                ("chỉ báo biến cố (vai «su_kien»: 1 = ca, 0 = kiểm duyệt)", sk),
+                                ("cờ tiểu thuần tập (vai «tieu_thuan_tap»: 1 = trong tiểu thuần tập)", s)) if not b]
+    if thieu:
+        return ("SAP §4 khoá phân tích ca–thuần tập nhưng ma trận mục tiêu–biến thiếu biến " + "; ".join(thieu)
+                + " — G6 không đoán theo tên biến. Việc tiếp: agent bien-so-nghien-cuu thêm dòng rồi chạy python "
+                "tools/ma_tran_muc_tieu_bien.py kiem")
+    if not v.get("exposure"):
+        return ("SAP §4 khoá phân tích ca–thuần tập nhưng không xác định được biến phơi nhiễm (ma trận, vai "
+                "«phoi_nhiem»)")
+    co = {str(b).lower() for b in v.get("all_vars") or []}
+    vang = [str(b) for b in (tg, sk, s) if co and str(b).lower() not in co]
+    if vang:
+        return f"biến ca–thuần tập của ma trận KHÔNG có trong từ điển G5: {', '.join(vang)}"
+    lc = {str(k).lower(): c for k, c in (v.get("lua_chon_bien") or {}).items()}
+    for b in (sk, s):
+        ma = [p.split(",", 1)[0].strip() for p in str(lc.get(str(b).lower(), "")).split("|") if p.strip()]
+        if ma and set(ma) != {"0", "1"}:
+            return (f"biến `{b}` của từ điển G5 có mã {', '.join(ma)} — phân tích ca–thuần tập cần mã 0/1 (chỉ báo ca "
+                    "và cờ tiểu thuần tập); sửa Choices của biến ở G5")
+    bt = ((((meta or {}).get("gate_params") or {}).get("G1") or {}).get("bien_the_thiet_ke") or {})
+    ts = ((bt.get("co_mau") or {}).get("tham_so") or {}) if isinstance(bt, dict) else {}
+    N = ts.get("n_thuan_tap")
+    if isinstance(N, bool) or not isinstance(N, (int, float)) or N < 2 or int(N) != N:
+        return ("phân tích ca–thuần tập cần số người của thuần tập nguồn định trước ở G1 — khai "
+                "gate_params.G1.bien_the_thiet_ke (ma «case_cohort», co_mau.tham_so.n_thuan_tap, số nguyên ≥ 2); "
+                "G6 không đếm lại từ dữ liệu (dữ liệu chỉ gồm tiểu thuần tập và ca)")
+    v["time_col"], v["su_kien_col"], v["ctt_s"], v["ctt_N"] = tg, sk, s, int(N)
+    v.setdefault("detection_log", []).append(
+        f"✅ Ca–thuần tập THEO MA TRẬN: thời gian `{tg}`, chỉ báo ca `{sk}` (0/1), cờ tiểu thuần tập `{s}` (0/1), nhóm "
+        f"`{v.get('exposure')}`, thuần tập nguồn N = {int(N)} (G1 đã chốt) — Cox có trọng số Prentice (chính) và Barlow "
+        f"(độ nhạy) hiệu chỉnh {', '.join(v.get('covariates') or []) or 'không hiệp biến'} (SAP §4)")
+    return None
+
+
 def _nhan_hiep_bien(covars, design_code: str, its: bool = False, paired: bool = False, do_lap: bool = False,
                     dong_thuan: bool = False, mot_nhanh: bool = False, mr: bool = False,
                     ban_do: bool = False, n_cua_1: bool = False, gop_mang_luoi: bool = False,
@@ -1473,7 +1534,8 @@ def bien_can_cho_r(v: dict) -> list[str]:
     ds = [v.get("exposure"), v.get("outcome"), v.get("time_col"), *(v.get("covariates") or []), v.get("cluster_col"),
           v.get("cap_truoc"), *(v.get("bien_bang1") or []),  # 05/12/2026: lần đo trước + biến Bảng 1 (ghép cặp)
           *(v.get("cot_lan_do") or []),  # 06/12/2026: mọi lần đo (đo lặp dạng rộng)
-          v.get("su_kien_col")]  # 06/12/2026: chỉ báo biến cố Cox / mã sự kiện cạnh tranh theo ma trận (vai «su_kien»)
+          v.get("su_kien_col"),  # 06/12/2026: chỉ báo biến cố Cox / mã sự kiện cạnh tranh theo ma trận (vai «su_kien»)
+          v.get("ctt_s")]  # 17/12/2026 (loại 8/23): cờ tiểu thuần tập theo ma trận (vai «tieu_thuan_tap»)
     return [x for x in dict.fromkeys(str(t) for t in ds if t) if x in co]
 
 
@@ -3981,6 +4043,28 @@ def _bang_canh_tranh(v: dict) -> list:
     ]
 
 
+def _bang_ca_thuan_tap(v: dict) -> list:
+    """17/12/2026 (loại 8/23): bảng khung A7 của ca–thuần tập — cùng phân tích với 03_analysis.R thật (Sharp 2014:
+    số người từng phần mẫu, đặc điểm nền trong tiểu thuần tập theo nhóm phơi nhiễm, HR Prentice + Barlow)."""
+    nh = v.get("exposure") or "nhóm"
+    return [
+        (f"Bảng 1 — Đặc điểm nền trong TIỂU THUẦN TẬP theo {nh} (không kiểm định — Sharp 2014)", [
+            ("Biến", "Nhóm 1", "Nhóm 0"),
+            ("[hiệp biến + biến mô tả theo ma trận]", "[chạy chay_sap_g6]", "[chạy]"),
+        ]),
+        ("Bảng 2 — Phần mẫu theo nhóm: tiểu thuần tập · ca trong · ca ngoài tiểu thuần tập · tỷ suất biến cố", [
+            ("Nhóm", "Tiểu thuần tập", "Ca trong tiểu thuần tập", "Ca ngoài tiểu thuần tập", "Tỷ suất / 1000 người–năm"),
+            ("[mỗi nhóm một dòng]", "[chạy chay_sap_g6]", "[chạy]", "[chạy]", "[chạy]"),
+        ]),
+        ("Bảng 3 — Cox có trọng số (SAP §4): HR + KTC 95% từ sai số chuẩn vững theo người", [
+            ("Đại lượng", "Ước lượng", "95%CI", "p"),
+            (f"HR {nh} — trọng số Prentice, hiệu chỉnh (ước lượng CHÍNH)", "[chạy 03_analysis.R]", "[chạy]", "[chạy]"),
+            (f"HR {nh} — trọng số Barlow, hiệu chỉnh (độ nhạy)", "[chạy chay_sap_g6]", "[chạy]", "[chạy]"),
+            ("Kiểm hazard tỷ lệ (nhóm × log t, Wald vững)", "[chạy chay_sap_g6]", "—", "[chạy]"),
+        ]),
+    ]
+
+
 def _bang_diem_xu_huong(v: dict) -> list:
     """06/12/2026 (M3): bảng khung A7 của IPTW — cùng phân tích với 03_analysis.R thật."""
     nh = v.get("exposure") or "nhóm"
@@ -4421,6 +4505,14 @@ def _dong_bien_a7(v: dict, exposure, outcome, time_col) -> list:
                 f"| Kết cục chính — số biến cố | `{outcome}` | Số nguyên ≥ 0 mỗi người (ma trận, kiểu «dem») |",
                 (f"| Thời gian theo dõi (offset log) | `{tg}` | > 0, đơn vị theo từ điển G5 (ma trận, vai «thoi_gian») |"
                  if tg else "| Thời gian theo dõi | — | Không offset: mọi người cùng thời gian theo dõi (SAP §4) |")]
+    if v.get("ca_thuan_tap"):  # 17/12/2026 (loại 8/23): bốn cột theo ma trận + N thuần tập nguồn G1 (ap_ca_thuan_tap)
+        return [f"| Phơi nhiễm (exposure) | `{exposure}` | 0/1 từ G5 REDCap dictionary |",
+                f"| Kết cục chính — thời gian đến biến cố | `{time_col}` | Đơn vị theo từ điển G5 (SAP §2) |",
+                f"| Chỉ báo ca | `{v.get('su_kien_col')}` | 1 = ca, 0 = kiểm duyệt (ma trận, vai «su_kien») |",
+                f"| Cờ tiểu thuần tập | `{v.get('ctt_s')}` | 1 = chọn ngẫu nhiên vào tiểu thuần tập lúc vào, 0 = ca ngoài "
+                "tiểu thuần tập (ma trận, vai «tieu_thuan_tap») |",
+                f"| Thuần tập nguồn N | {v.get('ctt_N')} | gate_params.G1.bien_the_thiet_ke.co_mau.tham_so.n_thuan_tap "
+                "(định trước) |"]
     if v.get("canh_tranh"):  # 06/12/2026 (M2): thời gian + mã sự kiện 0/1/2 theo ma trận (ap_canh_tranh)
         return [f"| Phơi nhiễm (exposure) | `{exposure}` | Từ G5 REDCap dictionary |",
                 f"| Kết cục chính — thời gian đến sự kiện | `{time_col}` | Đơn vị theo từ điển G5 (SAP §2) |",
@@ -4470,6 +4562,8 @@ def generate_artifact(study, topic, design_code, reporting_std,
         tables = _bang_do_lap(v)
     elif v.get("canh_tranh"):  # 06/12/2026 (M2): SAP §4 khoá Fine–Gray — cùng cờ với R_ANALYSIS_MAP_FUNC
         tables = _bang_canh_tranh(v)
+    elif v.get("ca_thuan_tap"):  # 17/12/2026 (loại 8/23): SAP §4 khoá ca–thuần tập — cùng cờ với R_ANALYSIS_MAP_FUNC
+        tables = _bang_ca_thuan_tap(v)
     elif v.get("diem_xu_huong"):  # 06/12/2026 (M3): SAP §4 khoá IPTW — cùng cờ với R_ANALYSIS_MAP_FUNC
         tables = _bang_diem_xu_huong(v)
     elif v.get("nhi_thuc_am"):  # 06/12/2026 (M4): SAP §4 khoá nhị thức âm — cùng cờ với R_ANALYSIS_MAP_FUNC
@@ -4566,6 +4660,9 @@ def generate_artifact(study, topic, design_code, reporting_std,
     elif v.get("canh_tranh"):  # 06/12/2026 (M2): cùng cờ với R_ANALYSIS_MAP_FUNC
         analysis_name = (f"Nguy cơ cạnh tranh — {dac_thu['phuong_phap']}; ước lượng chính là SHR của nhóm cho biến cố "
                          "quan tâm")
+    elif v.get("ca_thuan_tap"):  # 17/12/2026 (loại 8/23): cùng cờ với R_ANALYSIS_MAP_FUNC
+        analysis_name = (f"Ca–thuần tập — {dac_thu['phuong_phap']}; ước lượng chính là HR của nhóm (trọng số "
+                         "Prentice, hiệu chỉnh)")
     elif v.get("diem_xu_huong"):  # 06/12/2026 (M3): cùng cờ với R_ANALYSIS_MAP_FUNC
         analysis_name = (f"Điểm xu hướng — {dac_thu['phuong_phap']}; ước lượng chính là "
                          + ("hiệu nguy cơ" if v.get("iptw_kieu") == "nhi_phan" else "hiệu trung bình")
@@ -4973,6 +5070,12 @@ def main():
     # — G6-AUTO-09 chặn vì họ «cox» không thuộc SAP.
     v["canh_tranh"] = (not _loi_hd_pls
                        and "canh_tranh" in (HD.truong(_hd_pls, "phan_tich_chinh", "ho_mo_hinh") or []))
+    # 17/12/2026 (loại 8/23 — trọn vòng ca–thuần tập): SAP §4 khoá họ «ca_thuan_tap» (độc quyền của hợp đồng SAP) ⇒
+    # 03_analysis.R gọi cox_ca_thuan_tap() (hàm ở 00_setup.R) trên bốn cột theo ma trận + N thuần tập nguồn G1
+    # (ap_ca_thuan_tap). Không bản vá này khuôn mã chuỗi (thuần tập + HR) sinh Cox không trọng số trên mẫu ca–thuần tập
+    # — G6-AUTO-09 chặn vì họ «cox» không thuộc SAP.
+    v["ca_thuan_tap"] = (not _loi_hd_pls
+                         and "ca_thuan_tap" in (HD.truong(_hd_pls, "phan_tich_chinh", "ho_mo_hinh") or []))
     # 06/12/2026 (M3 — trọn vòng thuan_tap_diem_xu_huong): SAP §4 khoá họ «diem_xu_huong» (IPTW, độc quyền của hợp đồng
     # SAP) ⇒ 03_analysis.R gọi diem_xu_huong() (hàm ở 00_setup.R) theo nhóm/hiệp biến của ma trận (ap_diem_xu_huong).
     # Trước bản vá khuôn theo mã chuỗi (thuần tập + RR) sinh Poisson hiệu chỉnh — G6-AUTO-09 chặn vì họ «poisson» không
@@ -5110,6 +5213,8 @@ def main():
         _ly_do_vai_tro = ap_do_lap(v, out)
     if not _ly_do_vai_tro and v.get("canh_tranh"):
         _ly_do_vai_tro = ap_canh_tranh(v)
+    if not _ly_do_vai_tro and v.get("ca_thuan_tap"):
+        _ly_do_vai_tro = ap_ca_thuan_tap(v, _study_meta_g6(out))
     if not _ly_do_vai_tro and v.get("diem_xu_huong"):
         _ly_do_vai_tro = ap_diem_xu_huong(v, out, effect_type)
     if not _ly_do_vai_tro and v.get("nhi_thuc_am"):
@@ -5239,6 +5344,10 @@ def main():
             sps, cb_sps = {}, ["nguy cơ cạnh tranh: cú pháp SPSS (COXREG theo nguyên nhân cho từng loại biến cố) do "
                                "chay_sap_g6 --kiem-cheo sinh theo đặc tả SAP; Fine–Gray và Aalen–Johansen chỉ R kiểm "
                                "chéo — không có bản xem trước theo mô hình hồi quy"]
+        elif v.get("ca_thuan_tap"):  # 17/12/2026 (loại 8/23): SPSS không có Cox có trọng số + vững gốc — MATRIX
+            sps, cb_sps = {}, ["ca–thuần tập: cú pháp SPSS (MATRIX — Newton–Raphson Cox Breslow có trọng số Prentice "
+                               "và Barlow, sai số chuẩn vững theo người) do chay_sap_g6 --kiem-cheo sinh theo đặc tả SAP; "
+                               "COXREG không nhận dạng đếm có trọng số — không có bản xem trước theo mô hình hồi quy"]
         elif v.get("diem_xu_huong"):  # 06/12/2026 (M3): IPTW — cú pháp SPSS do kiểm chéo sinh theo đặc tả
             sps, cb_sps = {}, ["điểm xu hướng IPTW: cú pháp SPSS (LOGISTIC REGRESSION cho điểm xu hướng + GENLIN có trọng "
                                "số, COVB=ROBUST) do chay_sap_g6 --kiem-cheo sinh theo đặc tả SAP — không có bản xem trước "
@@ -5395,6 +5504,10 @@ def main():
             "ca_cot":          ({"cot_moc": v.get("ca_cot"), "ngay_moc": v.get("ca_ngay"), "cot_phu": v.get("ca_phu")}
                                 if v.get("mo_ta_ca") else None),
             # 16/12/2026 (loại 4/23): đồng thuận Delphi — cột điểm từng mục × vòng + quy tắc G1
+            # 17/12/2026 (loại 8/23): ca–thuần tập — cờ tiểu thuần tập theo ma trận + N thuần tập nguồn G1
+            "ca_thuan_tap":    bool(v.get("ca_thuan_tap")),
+            "ctt_cot":         ({"tieu_thuan_tap": v.get("ctt_s"), "n_thuan_tap": v.get("ctt_N")}
+                                if v.get("ca_thuan_tap") else None),
             "delphi":          bool(v.get("delphi")),
             "dp_cot":          ({"cot_muc": v.get("dp_cot"), "so_vong": v.get("dp_vong"),
                                  "nguong_dong_thuan": v.get("dp_nguong"), "n_moi": v.get("dp_moi")}
@@ -5767,6 +5880,40 @@ def ap_delphi(v: dict, meta: Optional[dict]) -> Optional[str]:
     return None
 
 
+#: 17/12/2026 (loại 8/23): hàm ca–thuần tập nạp ở 00_setup.R khi SAP §4 khoá họ «ca_thuan_tap» — CÙNG công thức với bộ
+#: máy G6 (`mo_hinh_ca_thuan_tap.phan_tich`) và kịch bản kiểm chéo (`mo_hinh_ca_thuan_tap.kich_ban_r`): dữ liệu dạng đếm
+#: theo từng cách đặt trọng số (Therneau & Li 1999) + survival::coxph(weights, cluster = id), Breslow, không timefix.
+#: Đặt ở 00_setup.R để dòng mô hình chính của 03_analysis.R là lời gọi `cox_ca_thuan_tap(` (G6-AUTO-09 đối chiếu họ
+#: «ca_thuan_tap» — đứng trước «cox» trong bảng họ của cổng).
+HAM_R_CA_THUAN_TAP = """\
+# ---- Ca–thuần tập (SAP §4 họ «ca_thuan_tap») — cùng công thức bộ máy G6 (mo_hinh_ca_thuan_tap.py) và kiểm chéo R ----
+cox_ca_thuan_tap <- function(df, t, e, s, g, hb = character(0), N, cach = c("prentice", "barlow")) {
+  cach <- match.arg(cach)
+  cot <- c(t, e, s, g, hb)
+  d <- df[stats::complete.cases(df[, cot, drop = FALSE]), cot, drop = FALSE]   # ca đầy đủ (SAP §6)
+  d <- data.frame(id = seq_len(nrow(d)), ct_t = as.numeric(d[[t]]), ct_e = as.numeric(d[[e]]),
+                  ct_s = as.numeric(d[[s]]), lapply(d[, c(g, hb), drop = FALSE], as.numeric), check.names = FALSE)
+  a <- sum(d$ct_s) / N   # tỷ lệ chọn tiểu thuần tập (tiểu thuần tập phân tích được / thuần tập nguồn G1)
+  ut <- sort(unique(d$ct_t[d$ct_e == 1])); eps <- min(c(diff(ut), ut[1])) / 2
+  if (cach == "prentice") {   # ca ngoài tiểu thuần tập chỉ vào tập nguy cơ tại đúng thời điểm biến cố của mình
+    x <- d[d$ct_s == 1, ]; x$start <- 0; x$stop <- x$ct_t; x$ev <- x$ct_e; x$w <- 1
+    y <- d[d$ct_s == 0 & d$ct_e == 1, ]; y$start <- y$ct_t - eps; y$stop <- y$ct_t; y$ev <- 1; y$w <- 1
+    dd <- rbind(x, y)
+  } else {                    # Barlow: người–thời gian không biến cố của tiểu thuần tập nhân 1/α, ca trọng số 1
+    x <- d[d$ct_s == 1 & d$ct_e == 0, ]; x$start <- 0; x$stop <- x$ct_t; x$ev <- 0; x$w <- 1 / a
+    y1 <- d[d$ct_s == 1 & d$ct_e == 1, ]; y1$start <- 0; y1$stop <- y1$ct_t - eps; y1$ev <- 0; y1$w <- 1 / a
+    y2 <- d[d$ct_e == 1, ]; y2$start <- y2$ct_t - eps; y2$stop <- y2$ct_t; y2$ev <- 1; y2$w <- 1
+    dd <- rbind(x, y1, y2)
+  }
+  f <- stats::as.formula(paste("survival::Surv(start, stop, ev) ~", paste(sprintf("`%s`", c(g, hb)), collapse = " + ")))
+  m <- survival::coxph(f, data = dd, weights = w, cluster = id, ties = "breslow",
+                       control = survival::coxph.control(timefix = FALSE, eps = 1e-12, iter.max = 100))
+  list(mo_hinh = m, cach = cach, alpha = a, n = nrow(d), n_tieu = sum(d$ct_s), n_ca = sum(d$ct_e),
+       n_ca_ngoai = sum(d$ct_s == 0 & d$ct_e == 1))   # HR = exp(coef), KTC 95% từ sai số chuẩn vững theo người
+}
+"""
+
+
 #: 16/12/2026 (loại 4/23): hàm đồng thuận Delphi nạp ở 00_setup.R khi SAP §4 khoá họ «delphi» — CÙNG công thức với
 #: bộ máy G6 (`mo_hinh_delphi.phan_tich`) và kịch bản kiểm chéo (`mo_hinh_delphi.kich_ban_r`). Đặt ở 00_setup.R để dòng
 #: mô hình chính của 03_analysis.R là lời gọi `dong_thuan_delphi(` (G6-AUTO-09 đối chiếu họ «delphi»).
@@ -6030,6 +6177,8 @@ def ham_r_setup(v: dict) -> str:
         return HAM_R_MO_TA_CA
     if v.get("delphi"):  # 16/12/2026 (loại 4/23): 03_analysis.R gọi `dong_thuan_delphi(`
         return HAM_R_DELPHI
+    if v.get("ca_thuan_tap"):  # 17/12/2026 (loại 8/23): 03_analysis.R gọi `cox_ca_thuan_tap(`
+        return HAM_R_CA_THUAN_TAP
     if v.get("gop_mang_luoi"):  # 11/12/2026 (YC-06): 03_analysis.R gọi `gop_mang_luoi(`
         return HAM_R_GOP_MANG_LUOI
     return HAM_R_DIEM_XU_HUONG if v.get("diem_xu_huong") else ""
@@ -6060,6 +6209,8 @@ def R_ANALYSIS_MAP_FUNC(design_code: str, v: dict, n_adjusted: int,
         return _r03_do_lap_with_vars(v)
     if v.get("canh_tranh"):  # 06/12/2026 (M2): SAP §4 khoá Fine–Gray (họ «canh_tranh», độc quyền) — trước nhánh cohort
         return _r03_canh_tranh_with_vars(v)
+    if v.get("ca_thuan_tap"):  # 17/12/2026 (loại 8/23): SAP §4 khoá ca–thuần tập (họ «ca_thuan_tap», độc quyền) — trước cohort
+        return _r03_ca_thuan_tap_with_vars(v)
     if v.get("diem_xu_huong"):  # 06/12/2026 (M3): SAP §4 khoá IPTW (họ «diem_xu_huong», độc quyền) — trước nhánh effect_type
         return _r03_diem_xu_huong_with_vars(v)
     if v.get("nhi_thuc_am"):  # 06/12/2026 (M4): SAP §4 khoá nhị thức âm (họ «nhi_thuc_am», độc quyền) — trước nhánh RR
@@ -6605,6 +6756,32 @@ source(here::here("scripts", "00_setup.R"))
 # print(kq$so_voi_tham_chieu)                  # hiệu ứng ngẫu nhiên so với tham chiếu, 95%CI (ci_lo, ci_hi)
 # print(c(Q = kq$Q, df = kq$df, tau2 = kq$tau2, Q_giua = kq$Q_giua))   # không đồng nhất + không nhất quán
 message("03_analysis.R (gộp mạng lưới) | dữ liệu ĐÃ KHOÁ (G5)")
+"""
+
+
+def _r03_ca_thuan_tap_with_vars(v: dict) -> str:
+    """17/12/2026 (loại 8/23 — trọn vòng ca–thuần tập): Cox có trọng số trên tiểu thuần tập + mọi ca (SAP §4 họ
+    «ca_thuan_tap»). Dòng mô hình chính (◆) là lời gọi `cox_ca_thuan_tap(` (hàm nạp ở 00_setup.R —
+    `HAM_R_CA_THUAN_TAP`) với trọng số Prentice, để G6-AUTO-09 đối chiếu họ «ca_thuan_tap»; Barlow (độ nhạy) và kiểm
+    hazard tỷ lệ để dạng chú thích. Số chính thức do chay_sap_g6 chạy và kiểm chéo R/SPSS."""
+    t, e, s, g, N = v["time_col"], v["su_kien_col"], v["ctt_s"], v["exposure"], int(v["ctt_N"])
+    hb = list(v.get("covariates") or [])
+    hb_r = ", ".join(f'"{h}"' for h in hb)
+    return f"""\
+# 03_analysis.R — CA–THUẦN TẬP (SAP §4): Cox có trọng số trên tiểu thuần tập ngẫu nhiên cùng mọi ca
+# Biến: thời gian={t} | ca={e} (0/1) | tiểu thuần tập={s} (0/1) | nhóm={g} | thuần tập nguồn N={N} (G1)
+# Hiệp biến: {", ".join(hb) or "không (SAP §4)"}
+# Ca ngoài tiểu thuần tập chỉ vào tập nguy cơ tại thời điểm biến cố của mình; Cox không trọng số coi mẫu là thuần tập
+# đầy đủ ⇒ HR và KTC sai (Barlow 1999). Sai số chuẩn vững theo người (Therneau & Li 1999).
+source(here::here("scripts", "00_setup.R"))
+# df <- readRDS(file.path(DATA_PROC, "df_clean.rds"))
+# kq <- cox_ca_thuan_tap(df, t = "{t}", e = "{e}", s = "{s}", g = "{g}", hb = c({hb_r}), N = {N}, cach = "prentice")  # ◆ MÔ HÌNH CHÍNH (SAP §4) — ca–thuần tập
+# print(summary(kq$mo_hinh))
+# hr <- summary(kq$mo_hinh)$conf.int["{g}", ]   # HR = exp(coef) của {g} + 95%CI (sai số chuẩn vững theo người)
+# ci_lo <- hr[["lower .95"]]; ci_hi <- hr[["upper .95"]]   # ước lượng CHÍNH: HR Prentice (95%CI ci_lo; ci_hi)
+# kq_ba <- cox_ca_thuan_tap(df, t = "{t}", e = "{e}", s = "{s}", g = "{g}", hb = c({hb_r}), N = {N}, cach = "barlow")   # độ nhạy Barlow (SAP §9)
+# print(summary(kq_ba$mo_hinh)$conf.int["{g}", ]); print(c(alpha = kq$alpha, n_tieu = kq$n_tieu, n_ca = kq$n_ca))
+message("03_analysis.R (ca–thuần tập) — Biến: {t}/{e}/{s}/{g} | dữ liệu ĐÃ KHOÁ (G5)")
 """
 
 

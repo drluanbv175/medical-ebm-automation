@@ -130,8 +130,9 @@ def test_so_bien_the_hop_le():
     # 16/12/2026: + quality_improvement (SQUIRE 2.0, kế thừa bộ máy ITS), + implementation (StaRI 2017, kế thừa ITS),
     # + case_report (CARE 2013, một người bệnh), + consensus_delphi (ACCORD 2024),
     # + target_trial_emulation (TARGET 2025, kế thừa IPTW); 17/12/2026: + pharmacoepi_rwd (RECORD-PE 2018, kế thừa
-    # IPTW), + nested_case_control (bệnh–chứng lồng trong thuần tập, cỡ mẫu theo mã chuỗi)
-    assert len(BT.BIEN_THE) == 25
+    # IPTW), + nested_case_control (bệnh–chứng lồng trong thuần tập, cỡ mẫu theo mã chuỗi),
+    # + case_cohort (ca–thuần tập, Cox có trọng số Prentice/Barlow, cỡ mẫu Hu 2014)
+    assert len(BT.BIEN_THE) == 26
     for ma, bt in BT.BIEN_THE.items():
         assert set(bt["ma_chuoi"]) <= S.MA_THIET_KE_CHUOI, ma
         assert S.ma_thiet_ke_chuoi(ma) is None, f"{ma} trùng mã chuỗi — pin không bị G1-AUTO-02c chặn"

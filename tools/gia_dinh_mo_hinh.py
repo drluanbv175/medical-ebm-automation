@@ -320,6 +320,8 @@ def _dac_thu(loai: str, dt: dict, tom: dict) -> List[Dict[str, Any]]:
         return _do_lap(dt)
     if loai == "canh_tranh":
         return _canh_tranh(dt)
+    if loai == "ca_thuan_tap":  # 17/12/2026 (loại 8/23)
+        return _ca_thuan_tap(dt)
     if loai == "diem_xu_huong":
         return _diem_xu_huong(dt)
     if loai == "nhi_thuc_am":
@@ -685,6 +687,45 @@ def _canh_tranh(dt: dict) -> List[Dict[str, Any]]:
     if dem.get("canh_tranh") == 0:
         ra.append(_kiem("canh_tranh", "co_canh_tranh", "Có biến cố cạnh tranh", "thong_tin", "0 biến cố cạnh tranh",
                         ghi_chu="Fine–Gray trùng Cox thường — phân tích nguy cơ cạnh tranh không cần cho dữ liệu này"))
+    return ra
+
+
+def _ca_thuan_tap(dt: dict) -> List[Dict[str, Any]]:
+    """Ca–thuần tập (họ «ca_thuan_tap», `mo_hinh_ca_thuan_tap.phan_tich`) — 17/12/2026, loại 8/23. Số liệu từ tóm tắt —
+    không tính lại. Ba kiểm theo Sharp 2014 (PMID 24972092): hazard tỷ lệ của nhóm trong mô hình có trọng số, đủ ca
+    trên hệ số, và có ca ngoài tiểu thuần tập (mọi ca của thuần tập nguồn phải được xác định)."""
+    import mo_hinh_ca_thuan_tap as MCTT  # noqa: PLC0415
+
+    ra: List[Dict[str, Any]] = []
+    tl = dt.get("ti_le") if isinstance(dt.get("ti_le"), dict) else {}
+    ten = "Hazard tỷ lệ theo nhóm (nhóm × log t trong Cox có trọng số, Wald vững)"
+    p = _p(tl.get("p"))
+    if p is None:
+        ra.append(_kiem("ca_thuan_tap", "nguy_co_ty_le", ten, "chua_do",
+                        ghi_chu=str(tl.get("ly_do") or "tóm tắt không có kiểm định nhóm × log t")))
+    else:
+        gt = f"hệ số {_so(_p(tl.get('uoc')), 4)}, p = {_so(p)}"
+        ra.append(_kiem("ca_thuan_tap", "nguy_co_ty_le", ten, "dat", gt) if p >= NGUONG_P else
+                  _kiem("ca_thuan_tap", "nguy_co_ty_le", ten, "vi_pham", gt, "cox_thoi_gian", None,
+                        "HR của nhóm đổi theo thời gian — một HR là trung bình có trọng số; bộ máy G6 chưa chạy hệ số "
+                        "thay đổi theo thời gian cho ca–thuần tập"))
+    ten = f"Số ca trên hệ số (EPV ≥ {MCTT.EPV_TOI_THIEU}, Peduzzi 1995)"
+    epv = _p(dt.get("epv"))
+    if epv is None:
+        ra.append(_kiem("ca_thuan_tap", "epv", ten, "chua_do", ghi_chu="tóm tắt không ghi EPV"))
+    elif epv >= MCTT.EPV_TOI_THIEU:
+        ra.append(_kiem("ca_thuan_tap", "epv", ten, "dat", _so(epv, 1)))
+    else:
+        ra.append(_kiem("ca_thuan_tap", "epv", ten, "vi_pham", _so(epv, 1), None, None,
+                        "hệ số có thể lệch, KTC sai độ phủ — bộ máy không tự bỏ hiệp biến; SAP định quy tắc giảm"))
+    a, ngoai = _p(dt.get("ty_le_chon")), dt.get("n_ca_ngoai")
+    if ngoai == 0:
+        ra.append(_kiem("ca_thuan_tap", "ca_ngoai", "Có ca ngoài tiểu thuần tập", "thong_tin", "0 ca ngoài",
+                        ghi_chu="mẫu chỉ gồm tiểu thuần tập — kiểm lại việc xác định MỌI ca của thuần tập nguồn "
+                                "(Sharp 2014); Prentice và Barlow trùng Cox trên mẫu ngẫu nhiên"))
+    elif a is not None:
+        ra.append(_kiem("ca_thuan_tap", "ty_le_chon", "Tỷ lệ chọn tiểu thuần tập α", "thong_tin",
+                        f"{_so(100 * a, 1)}%", ghi_chu="trọng số Barlow = 1/α; tỷ suất biến cố theo nhóm nhân 1/α"))
     return ra
 
 

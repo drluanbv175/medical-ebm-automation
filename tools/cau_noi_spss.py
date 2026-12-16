@@ -1515,7 +1515,9 @@ _VAI_TRO_SPSS = {"ket_cuc_chinh": "TARGET", "ket_cuc_phu": "TARGET", "thoi_gian"
                  # 08/12/2026 (việc 3): giai đoạn tuyển Simon — biến thiết kế, không phải dự báo hay kết cục
                  "giai_doan": "NONE",
                  # 10/12/2026 (YC-06): ngẫu nhiên Mendel — mã SNP là khoá dòng; SE ghép cặp với β (không phải dự báo)
-                 "ma_bien_the": "NONE", "sai_so_phoi_nhiem": "NONE", "sai_so_ket_cuc": "NONE"}
+                 "ma_bien_the": "NONE", "sai_so_phoi_nhiem": "NONE", "sai_so_ket_cuc": "NONE",
+                 # 17/12/2026 (loại 8/23): cờ tiểu thuần tập — biến thiết kế lấy mẫu, không phải dự báo hay kết cục
+                 "tieu_thuan_tap": "NONE"}
 
 
 def _so_hay_none(x) -> float | None:
@@ -1590,7 +1592,7 @@ def thuoc_tinh_ky_vong(b: dict) -> dict[str, str]:
 UU_TIEN_VAI_TRO = ("ket_cuc_chinh", "ket_cuc_phu", "ton_hai", "lan_do", "do_truoc", "phep_do_so_sanh", "phoi_nhiem",
                    "yeu_to", "hiep_bien", "phan_tang", "cum", "thoi_gian", "su_kien", "trong_so",
                    "dinh_nghia_thay_the", "tuan_thu_de_cuong", "bo_ghep", "bien_ghep", "giai_doan", "ma_bien_the",
-                   "sai_so_phoi_nhiem", "sai_so_ket_cuc", "mo_ta")
+                   "sai_so_phoi_nhiem", "sai_so_ket_cuc", "tieu_thuan_tap", "mo_ta")
 
 
 def vai_tro_spss(b: dict) -> str:

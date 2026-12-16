@@ -236,6 +236,11 @@ HO_SAP = (
     # tích luỹ — Austin 2016, PMID 26858290) vẫn qua G6-AUTO-09. Dò bằng `_CANH_TRANH_RE` trên §4 đã bỏ ô «[CẦN …]».
     ("canh_tranh", ("fine-gray", "fine gray", "nguy co canh tranh", "bien co canh tranh", "competing risk",
                     "subdistribution", "aalen-johansen")),
+    # CA–THUẦN TẬP (17/12/2026, loại 8/23 — biến thể case_cohort) — họ RIÊNG và ĐỘC QUYỀN: §4 nhắc «Cox», «hazard»,
+    # «hazard tỷ lệ» (họ cox) — để họ cox lọt vào thì script Cox KHÔNG trọng số trên mẫu ca–thuần tập (ca bị chọn thừa
+    # ⇒ HR lệch, sai số chuẩn mô hình sai — Barlow 1999, PMID 10580779; Sharp 2014, PMID 24972092) vẫn qua G6-AUTO-09.
+    # Dò bằng `_CA_THUAN_TAP_RE` trên §4 đã bỏ ô «[CẦN …]».
+    ("ca_thuan_tap", ("ca-thuan tap", "ca–thuan tap", "case-cohort", "case cohort", "tieu thuan tap", "subcohort")),
     # ĐIỂM XU HƯỚNG — trọng số nghịch đảo xác suất điều trị (06/12/2026, M3) — họ RIÊNG và ĐỘC QUYỀN: khối IPTW nhắc
     # «hồi quy logistic» (mô hình điểm xu hướng), «hiệu nguy cơ»/«hiệu trung bình» (hiệu ứng) — để các họ đó lọt vào thì
     # script hồi quy KHÔNG trọng số (bỏ qua nhiễu do chỉ định mà SAP đã định xử lý) vẫn qua G6-AUTO-09. Dò bằng
@@ -322,6 +327,10 @@ _CANH_TRANH_RE = re.compile(r"\bfine\s*[-–—]?\s*(?:and |& )?gray\b|nguy co c
 #: thuan_tap_canh_tranh): trọng số nghịch đảo xác suất KIỂM DUYỆT (IPCW — trọng số của chính Fine–Gray giữ người có
 #: biến cố cạnh tranh trong tập nguy cơ) KHÔNG phải IPTW; trước bản vá câu phương pháp Fine–Gray chuẩn bị xếp «IPTW kết
 #: hợp sống còn — ngoài phạm vi» và G6 từ chối chạy.
+#: ca–thuần tập — tên thiết kế hoặc «tiểu thuần tập» tường minh (đã bỏ dấu, chữ thường); gạch nối dài «ca–thuần tập»
+#: (cách viết của khuôn SAP và sổ biến thể) khớp như gạch ngắn. «Thuần tập» trần KHÔNG tính.
+_CA_THUAN_TAP_RE = re.compile(r"\bca\s*[-–—]\s*thuan tap\b|\bcase\s*[-–—]?\s*cohort\b|\btieu thuan tap\b"
+                              r"|\bsub-?cohort\b")
 _DIEM_XU_HUONG_RE = re.compile(r"\biptw\b|trong so nghich dao (?:cua )?xac suat(?! (?:bi |cua |theo )?kiem duyet)"
                                r"|\binverse[- ]probability"
                                r"(?: of treatment)?[- ]weight|\bpropensity[- ]score[- ]weight|trong so (?:theo )?diem "
@@ -350,6 +359,11 @@ def _co_canh_tranh(sap4: str) -> bool:
     """SAP §4 khai phân tích nguy cơ cạnh tranh: bỏ mọi ô «[…]» chưa điền (khung in sẵn gợi ý chờ thống kê viên không
     phải phương pháp đã khai) rồi dò `_CANH_TRANH_RE`."""
     return bool(_CANH_TRANH_RE.search(re.sub(r"\[[^\]]*\]", " ", bo_dau_d(sap4 or ""))))
+
+
+def _co_ca_thuan_tap(sap4: str) -> bool:
+    """SAP §4 khai phân tích ca–thuần tập: bỏ mọi ô «[…]» chưa điền rồi dò `_CA_THUAN_TAP_RE`."""
+    return bool(_CA_THUAN_TAP_RE.search(re.sub(r"\[[^\]]*\]", " ", bo_dau_d(sap4 or ""))))
 
 
 def _co_diem_xu_huong(sap4: str) -> bool:
@@ -438,7 +452,7 @@ def ho_mo_hinh(sap4: str) -> set:
     bd_d = bd.replace("đ", "d")
     ho = {ten for ten, tu in HO_SAP if ten not in ("do_lap", "canh_tranh", "diem_xu_huong", "nhi_thuc_am", "dong_thuan",
                                                     "mot_nhanh", "mr", "ban_do", "n_cua_1", "mo_ta_ca",
-                                                    "delphi", "gop_mang_luoi")
+                                                    "delphi", "gop_mang_luoi", "ca_thuan_tap")
           and any(t in (bd_d if ten in ("logistic_dk", "its") else bd) for t in tu)}
     # PLS-SEM là phân tích chính DUY NHẤT của SAP khai nó — mọi họ khác mà từ khoá trong khối đó kích hoạt không phải
     # phương pháp thay thế
@@ -490,6 +504,13 @@ def ho_mo_hinh(sap4: str) -> set:
     # (`phuong_phap_ngoai_pham_vi`).
     if _co_gop_mang_luoi(sap4) and not (ho & {"roc", "logistic_dk", "cox"}):
         return {"gop_mang_luoi"}
+    # 17/12/2026 (loại 8/23): Cox có trọng số của ca–thuần tập là phân tích chính DUY NHẤT — «Cox», «hazard», «hazard tỷ
+    # lệ» trong khối là thành phần của cùng bộ máy (`mo_hinh_ca_thuan_tap`). Có họ chính khác (ROC, logistic có điều
+    # kiện), nguy cơ cạnh tranh (ca–thuần tập có biến cố cạnh tranh — ngoài phạm vi) hoặc phân tích gộp tường minh ⇒ giữ
+    # tập họ cũ.
+    if (_co_ca_thuan_tap(sap4) and not (ho & {"roc", "logistic_dk"}) and not _co_canh_tranh(sap4)
+            and not any(t in bd for t in _GOP_TUONG_MINH)):
+        return {"ca_thuan_tap"}
     # 06/12/2026 (M2): nguy cơ cạnh tranh là phân tích chính DUY NHẤT — «hazard», «Cox theo nguyên nhân» trong khối
     # Fine–Gray không phải phương pháp thay thế (HR theo nguyên nhân là ước lượng PHỤ của cùng bộ máy). Có họ chính khác
     # của thiết kế (ROC, logistic có điều kiện) hoặc phân tích gộp tường minh ⇒ giữ tập họ cũ.
@@ -564,6 +585,12 @@ NGOAI_PHAM_VI = (
     ("gop_mang_luoi_nhieu_nhanh", "phân tích gộp mạng lưới có thử nghiệm nhiều nhánh",
      "R netmeta::netmeta (pairwise() tạo hiệp phương sai trong nghiên cứu nhiều nhánh) hoặc multinma"),
     ("bayes", "phân tích Bayes", "R brms, rstanarm hoặc JAGS (khai phân phối tiên nghiệm)"),
+    # 17/12/2026 (loại 8/23): bộ máy ca–thuần tập (`mo_hinh_ca_thuan_tap`) chỉ có tiểu thuần tập chọn ngẫu nhiên ĐƠN —
+    # chọn phân tầng cần trọng số theo tầng (Borgan) và Fine–Gray trên mẫu ca–thuần tập cần trọng số kép
+    ("ca_thuan_tap_phan_tang", "ca–thuần tập có tiểu thuần tập chọn phân tầng",
+     'R survival::cch(method = "I.Borgan" hoặc "II.Borgan", stratum = …) với sai số chuẩn vững'),
+    ("ca_thuan_tap_canh_tranh", "ca–thuần tập kết hợp nguy cơ cạnh tranh",
+     "R survival::finegray trên dữ liệu có trọng số tiểu thuần tập + coxph(weights = …, cluster = id)"),
     # 08/12/2026 (việc 3): bộ máy một nhánh chỉ có một giai đoạn và hai giai đoạn Simon
     ("mot_nhanh_nhieu_giai_doan", "thử nghiệm một nhánh nhiều hơn hai giai đoạn (Fleming, Simon mở rộng)",
      "R clinfun::ph2simon chỉ cho hai giai đoạn — nhiều giai đoạn: suy luận theo thứ tự giai đoạn (Jennison & "
@@ -608,6 +635,11 @@ _NPV_DO_LAP_DONG_THUAN = re.compile(r"\brepeated[- ]measure|\bdo lap\b|nhieu lan
 _NPV_NHIEU_PP = re.compile(r"\b(?:ba|bon|nam|3|4|5)\s+(?:phuong phap|may|thiet bi|dung cu|nguoi do|ky thuat)\b"
                            r"|(?:hon|nhieu hon|tren)\s+(?:hai|2)\s+(?:phuong phap|may|thiet bi|nguoi do)"
                            r"|more than two (?:methods|devices|raters)|\b(?:three|four) (?:methods|devices|raters)")
+#: tiểu thuần tập chọn PHÂN TẦNG (đã bỏ dấu) — «phân tầng» trong cùng mệnh đề với tiểu thuần tập/lấy mẫu; «phân tích
+#: phân tầng» theo hiệp biến của mô hình Cox không tính
+_NPV_CA_THUAN_TAP_PHAN_TANG = re.compile(r"(?:tieu thuan tap|subcohort|lay mau|chon mau)[^.;\n]{0,40}?phan tang"
+                                         r"|phan tang[^.;\n]{0,40}?(?:tieu thuan tap|subcohort)"
+                                         r"|\bstratified (?:case[- ]cohort|sub-?cohort|random sampl)")
 _NPV_SONG_CON = re.compile(r"\bcox\b|hazard|log-?rank|kaplan|thoi gian den bien co|time-to-event|song con|survival")
 
 
@@ -634,6 +666,9 @@ def phuong_phap_ngoai_pham_vi(sap4: str) -> List[Dict[str, str]]:
     co["dong_thuan_nhieu_pp"] = dong_thuan and bool(_NPV_NHIEU_PP.search(bd))
     co["mot_nhanh_nhieu_giai_doan"] = _co_mot_nhanh(sap4) and bool(_NPV_MOT_NHANH_NHIEU_GD.search(bd))
     co["gop_mang_luoi_nhieu_nhanh"] = _co_gop_mang_luoi(sap4) and bool(_NPV_NMA_NHIEU_NHANH.search(bd))
+    ca_tt = _co_ca_thuan_tap(sap4)
+    co["ca_thuan_tap_phan_tang"] = ca_tt and bool(_NPV_CA_THUAN_TAP_PHAN_TANG.search(bd))
+    co["ca_thuan_tap_canh_tranh"] = ca_tt and _co_canh_tranh(sap4)
     return [{"ma": ma, "ten": ten} for ma, ten, _ in NGOAI_PHAM_VI if co.get(ma)]
 
 

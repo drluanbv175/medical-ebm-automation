@@ -98,6 +98,8 @@ KICH_BAN = {
     "cohort_duoc_dich_te_rwd": "thuan_tap_duoc_dich_te_rwd",
     # 17/12/2026: bệnh–chứng lồng trong thuần tập (chứng theo tập nguy cơ) — biến thể nested_case_control
     "case_control_long_thuan_tap": "benh_chung_long_thuan_tap",
+    # 17/12/2026: ca–thuần tập (tiểu thuần tập ngẫu nhiên + mọi ca, Cox có trọng số) — biến thể case_cohort
+    "cohort_ca_thuan_tap": "thuan_tap_ca_thuan_tap",
 }
 # 17/11/2026 — kịch bản CHÂN THỰC (gia_lap_chan_thuc): cùng cổng phán + ước lượng chính phải tìm lại tham số thật.
 CHAN_THUC = {f"{t}_chan_thuc": f"{t}_chan_thuc" for t in ("rct", "cross_sectional", "cohort", "case_control",
