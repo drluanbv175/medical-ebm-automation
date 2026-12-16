@@ -1370,9 +1370,9 @@
    }
   },
   {
-   "ma": "TD-20261215-v1-39",
+   "ma": "TD-20261216-v1-43",
    "phien_ban": 1,
-   "luc": "2026-12-15T23:45:08Z",
+   "luc": "2026-12-16T01:23:57Z",
    "ly_do": "Bộ máy G6: phân tích trung gian thêm cách lấy KTC «bootstrap_cum» — bootstrap phi tham số lấy mẫu lại theo cụm (cột cum), khớp lại hai mô hình polr mỗi lần lặp, ước lượng điểm từ toàn bộ dữ liệu, KTC bách phân vị, so_lap ≥ 200 (mặc định 1000), đếm lần lặp hỏng (> 5 % ⇒ cảnh báo). Áp quyết định Q5 = A của bác sĩ 14/12/2026 cho SAP C1a §5 («duyệt Q1, Q3, Q4, Q5 …»; audit/GOI-QUYET-DINH-LOI-RA-KHOA_20261214.md) — trước đó bộ máy chỉ có mô phỏng quasi-Bayes, không tính gom cụm bàn khám; với trung gian và kết cục cùng polr, mediation chỉ ước lượng bằng bootstrap phi tham số (Tingley 2014, doi:10.18637/jss.v059.i05, Bảng 1). Mặc định vẫn quasi_bayes để đề tài khác không đổi phương pháp âm thầm. Dạy phan-tich-thong-ke + thiet-ke-nghien-cuu (PR cặp gốc). 9/9 đột biến bị bắt; 137 test liên quan đạt.",
    "tep": [
     "tools/cau_noi_r.py",
@@ -1402,6 +1402,37 @@
     }
    ],
    "capa": "CAPA-20261203-01",
+   "tac_nhan": {
+    "vai": "he_thong",
+    "ma": "khoa_he_thong"
+   }
+  },
+  {
+   "ma": "TD-20261216-v1-44",
+   "phien_ban": 1,
+   "luc": "2026-12-16T01:23:57Z",
+   "ly_do": "Cấp số mục kiểm soát thay đổi TD = số lớn nhất trên sổ của nhánh LẪN vết kiểm toán hệ + 1 (trước: đếm mục trên nhánh + 1). Nguyên nhân gốc sự cố 15–16/12/2026: tám phiên song song, mỗi phiên một nhánh, cấp trùng TD-20261215-v1-33/-35/-39 ⇒ phải đính chính vết và PR #674 + #680 cùng mã v1-39 không gộp chung được. Tàu gộp hệ thống 16/12 gom #676 #671 #672 #675 #674 #680 thành một lượt CI. Sửa đồ gá test đính chính để tái hiện mã trùng kiểu cũ. 3/3 đột biến mới bị bắt; 48 test khoá hệ thống đạt.",
+   "tep": [
+    "tools/khoa_he_thong.py",
+    "tests/test_khoa_he_thong_cap_so_td_theo_vet_20261216.py",
+    "tests/test_khoa_he_thong_dinh_chinh_vet_20261216.py",
+    "config/dot_bien/cap-so-td-theo-vet-20261216.json"
+   ],
+   "can_cu": [
+    {
+     "loai": "tep",
+     "gia_tri": "tests/test_khoa_he_thong_cap_so_td_theo_vet_20261216.py"
+    },
+    {
+     "loai": "lenh",
+     "gia_tri": "python3 tools/kiem_dot_bien_dinh_ky.py --chi KC-KHT-CAP-SO-*"
+    },
+    {
+     "loai": "su_kien",
+     "gia_tri": "VET_KIEM_TOAN #81 đính chính"
+    }
+   ],
+   "capa": null,
    "tac_nhan": {
     "vai": "he_thong",
     "ma": "khoa_he_thong"

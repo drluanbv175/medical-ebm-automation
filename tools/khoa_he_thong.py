@@ -88,6 +88,7 @@ import fnmatch
 import hashlib
 import json
 import os
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -930,6 +931,32 @@ def kiem_thay_doi(goc: Path = BASE, *, nguon: Optional[Nguon] = None, doi_vet_ba
                          *ghi_vet]}
 
 
+_MAU_SO_TD = re.compile(r"-v(\d+)-(\d+)$")
+
+
+def ma_thay_doi_moi(goc: Path, bk: Dict[str, Any], so: int) -> str:
+    """Mã mục kiểm soát thay đổi kế tiếp cho phiên bản khoá `so` — số thứ tự = số LỚN NHẤT đã dùng + 1, tính trên CẢ sổ
+    `thay_doi` của nhánh đang đứng LẪN vết kiểm toán hệ (hồ sơ chung ở cây chính, mọi phiên đều ghi vào đó).
+
+    Nguyên nhân gốc sự cố 15–16/12/2026: số cũ = ĐẾM mục trên nhánh + 1. Các phiên song song, mỗi phiên một nhánh chưa
+    gộp, cùng đếm ra một số ⇒ TD-20261215-v1-33, -35, -39 mỗi mã có HAI sự kiện ở vết, phải đính chính tay và hai PR
+    mang cùng mã không gộp chung được. Vết là điểm tuần tự hoá duy nhất giữa các phiên nên số phải lấy từ đó; không có
+    vết (bản checkout CI) thì lấy theo sổ. Dùng số lớn nhất chứ không đếm: sổ của nhánh có thể thiếu mục của PR khác."""
+    da_dung: List[int] = []
+    for m in bk.get("thay_doi") or []:
+        k = _MAU_SO_TD.search(str(m.get("ma") or ""))
+        if m.get("phien_ban") == so and k:
+            da_dung.append(int(k.group(2)))
+    qd = Q.thu_muc_qms(None, Path(goc))
+    if V.tep_so(qd).is_file():
+        for e in V.su_kien_cua(qd, TEP_KHOA):
+            ct = e.get("chi_tiet") or {}
+            k = _MAU_SO_TD.search(str(ct.get("ma") or ""))
+            if e.get("loai") == LOAI_THAY_DOI and ct.get("phien_ban") == so and k:
+                da_dung.append(int(k.group(2)))
+    return f"TD-{Q.bay_gio()[:10].replace('-', '')}-v{so}-{max(da_dung, default=0) + 1:02d}"
+
+
 def them_thay_doi(goc: Path, ly_do: str, mau: List[str], can_cu: List[Dict[str, str]], tac_nhan: Dict[str, str],
                   capa: Optional[str] = None) -> Dict[str, Any]:
     """Nối MỘT mục kiểm soát thay đổi vào phiên bản khoá cuối (+ sự kiện THAY_DOI_HE_THONG ở vết kiểm toán hệ)."""
@@ -950,8 +977,7 @@ def them_thay_doi(goc: Path, ly_do: str, mau: List[str], can_cu: List[Dict[str, 
     if bk is None or not bk.get("phien_ban"):
         raise ValueError("hệ thống chưa khoá — chưa cần kiểm soát thay đổi")
     so = bk["phien_ban"][-1]["so"]
-    cu = [m for m in bk.get("thay_doi") or [] if m.get("phien_ban") == so]
-    ma = f"TD-{Q.bay_gio()[:10].replace('-', '')}-v{so}-{len(cu) + 1:02d}"
+    ma = ma_thay_doi_moi(goc, bk, so)
     muc = {"ma": ma, "phien_ban": so, "luc": Q.bay_gio(), "ly_do": ly_do.strip(), "tep": mau, "can_cu": can_cu,
            "capa": capa, "tac_nhan": {"vai": tac_nhan["vai"], "ma": tac_nhan["ma"]}}
     bk["thay_doi"] = list(bk.get("thay_doi") or []) + [muc]
