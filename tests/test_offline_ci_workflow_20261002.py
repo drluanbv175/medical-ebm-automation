@@ -28,11 +28,16 @@ def test_push_chi_o_nhanh_mac_dinh_de_khong_chay_trung_voi_pull_request():
     assert "pull_request:" in on and "workflow_dispatch:" in on
 
 
-def test_huy_luot_cu_cua_pr_nhung_khong_huy_nhanh_mac_dinh():
+def test_huy_luot_cu_cua_pr_va_push_nen_cu_nhung_khong_huy_luot_chay_tay():
+    """17/12/2026: PR (và lượt phát lại sau đổi base, theo SỐ PR) huỷ lượt cũ; push nền mới huỷ push nền cũ (đo
+    16–17/12: lượt push 17:46Z còn xếp hàng khi đã có commit 20:27Z; khoá hệ thống chỉ đọc `ci-ok` của HEAD); lượt
+    chạy tay nằm nhóm riêng theo loại sự kiện và không bị huỷ. Chi tiết: tests/test_ci_chuoi_xep_chong_20261217.py."""
     d = _doc()
-    nhom = r"(?m)^concurrency:\n  group: offline-ci-\$\{\{ github\.event\.pull_request\.number \|\| github\.ref \}\}"
+    nhom = (r"(?m)^concurrency:\n(  #.*\n)*  group: offline-ci-\$\{\{ github\.event\.pull_request\.number \|\| "
+            r"inputs\.pr \|\| format\('\{0\}-\{1\}', github\.ref, github\.event_name\) \}\}")
     assert re.search(nhom, d)
-    assert "cancel-in-progress: ${{ github.event_name == 'pull_request' }}" in d
+    assert ("cancel-in-progress: ${{ github.event_name == 'pull_request' || github.event_name == 'push' || "
+            "(github.event_name == 'workflow_dispatch' && inputs.pr != '') }}") in d
 
 
 def test_ten_job_ngan_va_on_dinh():

@@ -13,12 +13,36 @@ name: dot-bien-dinh-ky
 # (head d075d7af) bị HUỶ ở phút 60 khi mới chạy 708/918 (không đột biến nào sống sót). Chia SÁU mảnh, cân theo GIỜ
 # đo trên CI (config/dot_bien_thoi_gian.json — trung vị giây/đột biến từng tệp test): dự báo ~34 phút/mảnh.
 # Cùng hướng bác sĩ duyệt «A — 6 mảnh» (11/12/2026) khi mảnh 1 của PR #607 bị huỷ ở phút 60 (891/922 đã bắt).
+#
+# CHUỖI PR XẾP CHỒNG (17/12/2026, đo 06:25: 30 lượt xếp hàng, trần 20 job đồng thời; chuỗi 7 PR #688→#690→…→#697 chạy đủ
+#   ba workflow ở MỌI lần đẩy, và lượt push nền 17:46Z vẫn xếp hàng khi đã có commit 20:27Z): `pull_request` chỉ còn
+#   nhận PR nhắm nhánh nền; PR vừa được đổi base sang nền được `ci-doi-nen.yml` phát lại trên đúng bản gộp thử (đầu
+#   vào pr/merge_sha/head_sha, bước «Lượt phát lại sau đổi base» kiểm lại, lệch ⇒ ĐỎ); push nền mới huỷ push nền cũ.
 
 on:
   schedule:
     - cron: "0 20 * * 0"   # 03:00 sáng thứ Hai giờ Việt Nam
   workflow_dispatch:
+    # 17/12/2026: ba đầu vào CHỈ dùng khi `ci-doi-nen.yml` phát lại CI cho PR vừa được đổi base sang nhánh nền — để
+    # TRỐNG khi chạy tay (giữ hành vi cũ: chạy trên mã của nhánh được chọn).
+    inputs:
+      pr:
+        description: "Số PR (lượt phát lại sau đổi base) — để trống khi chạy tay"
+        required: false
+        default: ""
+      merge_sha:
+        description: "Bản gộp thử đã kiểm của PR — mã được lấy để thử"
+        required: false
+        default: ""
+      head_sha:
+        description: "Đầu PR đã kiểm — check phải gắn đúng vào commit này"
+        required: false
+        default: ""
   pull_request:
+    # 17/12/2026: CHỈ PR nhắm nhánh nền. PR xếp chồng (base = nhánh của PR khác) không chạy — bản gộp thử của nó là với
+    # nhánh của PR dưới, không dùng được để gộp vào nền. Khi PR dưới gộp, GitHub đổi base của nó sang nền (sự kiện
+    # `edited`) ⇒ `ci-doi-nen.yml` phát lại workflow này trên ĐÚNG bản gộp với nền (xem đầu tệp ci-doi-nen.yml).
+    branches: [ "feat/r1-1-2-design-gap-remediation" ]
     paths:
       - "config/dot_bien_dinh_ky.json"
       - "config/dot_bien/**"   # 08/12/2026: mảnh sổ — mỗi PR một tệp, hết xung đột dây chuyền ở tệp gốc
@@ -29,6 +53,13 @@ on:
 
 permissions:
   contents: read
+
+concurrency:
+  # 17/12/2026: PR và lượt phát lại của PR (sau đổi base) chung nhóm theo SỐ PR; lượt khác theo nhánh + LOẠI sự kiện.
+  # Huỷ lượt cũ: PR · lượt phát lại · push lên nền (commit mới hơn thay commit cũ — kiểm khoá hệ thống chỉ đọc `ci-ok`
+  # của HEAD). KHÔNG huỷ lượt định kỳ/chạy tay (nhóm riêng theo loại sự kiện, không bị push huỷ).
+  group: dot-bien-dinh-ky-${{ github.event.pull_request.number || inputs.pr || format('{0}-{1}', github.ref, github.event_name) }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' || github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.pr != '') }}
 
 jobs:
   manh:
@@ -45,6 +76,9 @@ jobs:
       USE_MOCK_SOURCES: "true"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # 17/12/2026: lượt phát lại sau đổi base lấy BẢN GỘP THỬ đã kiểm; trống ⇒ mặc định của sự kiện
+          ref: ${{ inputs.merge_sha }}
 
       - name: Set up Python
         uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
@@ -52,6 +86,17 @@ jobs:
           python-version: "3.12"
           cache: pip
           cache-dependency-path: requirements.lock.txt
+
+      # 17/12/2026: lượt phát lại sau đổi base (ci-doi-nen.yml): check gắn vào đầu PR nhưng mã thử là bản gộp thử — mã
+      # đã lấy phải ĐÚNG bản gộp của ĐÚNG đầu PR đó; lệch/thiếu đầu vào ⇒ ĐỎ (không để check xanh cho mã khác).
+      - name: Lượt phát lại sau đổi base — đúng bản gộp của đúng đầu PR (lệch ⇒ ĐỎ)
+        if: ${{ github.event_name == 'workflow_dispatch' && format('{0}{1}{2}', inputs.pr, inputs.merge_sha, inputs.head_sha) != '' }}
+        env:
+          SHA_LUOT: ${{ github.sha }}
+          SO_PR: ${{ inputs.pr }}
+          DAU_PR: ${{ inputs.head_sha }}
+          BAN_GOP: ${{ inputs.merge_sha }}
+        run: python tools/ci_doi_nen.py kiem-luot
 
       - name: Install dependencies
         run: |
