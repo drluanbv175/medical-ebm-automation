@@ -1,0 +1,53 @@
+#!/bin/sh
+# pre-push — KIEM NHANH loi CO HOC truoc khi day (16/12/2026). Ban nay GIONG TUNG BYTE o hai repo.
+#
+# Vi sao: CI repo y khoa ton 40–90 phut/PR va hay do vi loi co hoc bat duoc cuc bo trong vai giay (do 16/12 tren 60 luot
+# do: newline write_text 8 · so dot bien lech «cu» 5 · ruff 4 · manifest agent 3 · thieu muc kiem soat thay doi 1 · so
+# phan cong/so chuan chua ghi ≥ 15). Hook nay chay tools/kiem_nhanh_truoc_day.py tren DUNG commit sap day (worktree tam,
+# khong dung cay lam viec), ~45 giay repo y khoa, ~15 giay repo goc. KHONG thay CI — CI van la cong cuoi.
+#
+# Kich hoat 1 lan/may: git config core.hooksPath .githooks (cung lenh voi pre-commit; tools/bat_git_hook.py).
+# Ma cong cu: 0 xanh · 1 CO LOI ⇒ CHAN day · 2 chua do duoc (thieu ruff/pytest, commit cu chua co cong cu) ⇒ bao ⚪,
+# KHONG chan («khong do duoc» ≠ «loi»; CI van kiem). Khong co lenh bo qua rieng: sua loi roi day lai.
+
+# Git for Windows: stdout python mac dinh cp1252 — ep UTF-8 (cung ly do pre-commit 03/08/2026).
+export PYTHONUTF8=1
+export PYTHONIOENCODING=utf-8
+
+REPO_ROOT=$(git rev-parse --show-toplevel) || exit 1
+cd "$REPO_ROOT" || exit 1
+
+CONG_CU="tools/kiem_nhanh_truoc_day.py"
+if [ ! -f "$CONG_CU" ]; then
+  echo "⚪ pre-push: chua co $CONG_CU o cay nay — bo qua kiem nhanh (CI van kiem)." >&2
+  exit 0
+fi
+
+PY=""
+for ung in "$HOME/.ebm-venv/bin/python" "$HOME/.ebm-venv/Scripts/python.exe"; do
+  if [ -x "$ung" ]; then PY="$ung"; break; fi
+done
+if [ -z "$PY" ]; then
+  for ung in python3 python; do
+    if command -v "$ung" >/dev/null 2>&1; then PY="$ung"; break; fi
+  done
+fi
+if [ -z "$PY" ]; then
+  echo "CHAN PUSH: khong tim thay python de kiem nhanh truoc khi day." >&2
+  exit 1
+fi
+
+# stdin cua git (<ref> <sha> <ref dich> <sha dich>) chuyen thang cho cong cu.
+"$PY" "$CONG_CU" --pre-push
+MA=$?
+if [ "$MA" -eq 1 ]; then
+  echo "" >&2
+  echo "CHAN PUSH: kiem nhanh thay loi CO HOC (CI se do sau 40–90 phut). Sua theo dong «↳ sua» o tren, commit, roi day lai." >&2
+  echo "  Chay lai: $PY $CONG_CU            (commit HEAD)" >&2
+  echo "            $PY $CONG_CU --tai-cho  (cay lam viec, ca thay doi chua commit)" >&2
+  exit 1
+fi
+if [ "$MA" -ne 0 ]; then
+  echo "⚪ pre-push: kiem nhanh chua do duoc tron (ma $MA) — cho day; CI van kiem." >&2
+fi
+exit 0

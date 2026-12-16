@@ -182,6 +182,16 @@ trỏ `nguon_bat_dong` = id biên bản đánh giá.
   `randomization_type`, `allocation_access_control`, `unblinding_procedure`, `ppi_plan`), phản tư của định tính
   (`reflexivity_statement`), công cụ khi nguồn đo là phỏng vấn/bộ câu hỏi (`instrument`).
 
+## Manifest G10 ghi lúc VIẾT — và bình duyệt ứng với gói nào (16/12/2026)
+
+`G10_checkpoint.json → release_manifest_written_at` (UTC có múi) là lúc lượt `g10_quality_gate.py` có ghi viết manifest,
+cùng mốc `G10_QUALITY_REPORT.generated_at` của lượt đó. `generated_at` của checkpoint là mốc LẮP và được GIỮ khi chấm
+lại, còn `G10_QUALITY_REPORT.json` bị git bỏ qua — không dùng hai mốc đó để suy manifest viết lúc nào. Khoá mới nằm
+NGOÀI khối `release_manifest` (G10-AUTO-10 so nguyên khối) nên không đổi tiêu chí hay `package_sha256`; checkpoint cũ
+không có khoá vẫn hợp lệ. Trước khi trình PI ký G10: gói hiện hành phải được một bản bình duyệt độc lập đọc ĐÚNG — đo
+bằng giác quan bình duyệt độc lập của `tools/tu_de_xuat_viec.py` (repo gốc, so vân tay sha256): 🟠 «bình duyệt ĐÃ CŨ»
+hoặc 🟡 «không ràng buộc được» ⇒ chưa trình, giao `binh-duyet` đọc gói hiện hành kèm `--van-tay-goi <mã>`.
+
 ## 8. Cấm
 Ký/gọi `approve_gate.py` · ghi `approval_ledger`/`gate_params.G10` xác nhận/dấu vân tay · bật cờ đời thực trong
 `study_meta` · chấm đầu ra do chính mình làm · ghi biên bản «ĐỒNG THUẬN» như «ĐẠT CỔNG» · bịa căn cứ · báo «phần agent hoàn chỉnh» khi `trach-nhiem` chưa ra mã 0 · sửa artifact của cổng khác để «xanh» tiêu chí

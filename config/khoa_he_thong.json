@@ -1282,53 +1282,300 @@
    }
   },
   {
-   "ma": "TD-20261215-v1-41",
+   "ma": "TD-20261215-v1-40",
    "phien_ban": 1,
-   "luc": "2026-12-15T22:43:26Z",
-   "ly_do": "Khoá cổng ổn định 16/12/2026: (1) so_khoa.py tan-suat đo tần suất & nguyên nhân gốc mở khoá (25 lần: lỗi nội dung 60%, chuẩn đổi 24%); (2) chốt NỘI DUNG G0 doi_chieu_nguon_g0.py — bảng G0 đối chiếu bản ghi nguồn lập mù có câu neo, chuan_khoa gộp vào trục trích dẫn G0 (lệch/chưa đo ⇒ không khoá), tái hiện đúng CAPA-20261214-01/-02 trên bản lưu; (3) sổ đợt chuẩn cổng dot_chuan.py + config/dot_chuan_cong.json với phép đo tác động lên khoá hiện hành; sổ bản ghi nguồn phủ đủ hai đề tài; dạy 4 agent; 2 công cụ vào sổ phân công. Luật cổng — chờ bác sĩ (gói TQ-11 GOI-QUYET-DINH-DOT-CHUAN-HIEU-LUC-TIEN-CUU_20261216).",
+   "luc": "2026-12-15T22:12:45Z",
+   "ly_do": "Kiểm nhanh lỗi cơ học trước khi đẩy (bác sĩ 16/12/2026: CI 40–90 phút/PR đỏ vì lỗi cơ học bắt được cục bộ trong vài giây): tools/kiem_nhanh_truoc_day.py dựng worktree tạm cho ĐÚNG commit rồi chạy biên dịch · ruff · chốt newline · sổ đột biến · manifest · quản trị agent · kiểm soát thay đổi · 15 test hệ thật; .githooks/pre-push gọi nó (mã 1 chặn đẩy); .githooks/pre-commit tìm hook gốc qua git config ebm.cayChinh khi worktree nằm ngoài cây OneDrive (trước đó chặn MỌI commit ⇒ nguyên nhân core.hooksPath bị đặt /dev/null). Fail-closed; 21 test, 15/15 đột biến KN-*.",
    "tep": [
-    "tools/so_khoa.py",
-    "tools/chuan_khoa.py",
-    "tools/doi_chieu_nguon_g0.py",
-    "tools/dot_chuan.py",
-    "config/nhom_nguyen_nhan_mo_khoa.json",
-    "config/dot_chuan_cong.json",
+    ".githooks/pre-commit",
+    ".githooks/pre-push",
+    "tools/kiem_nhanh_truoc_day.py",
+    "tests/test_kiem_nhanh_truoc_day_20261216.py",
+    "config/dot_bien/kiem-nhanh-truoc-day-20261216.json",
+    "config/phan_cong_cong_cu.json"
+   ],
+   "can_cu": [
+    {
+     "loai": "pr",
+     "gia_tri": "drluanbv175/medical-ebm-automation#676"
+    },
+    {
+     "loai": "tieu_chi",
+     "gia_tri": "tests/test_kiem_nhanh_truoc_day_20261216.py"
+    },
+    {
+     "loai": "lenh",
+     "gia_tri": "python tools/kiem_dot_bien_dinh_ky.py --chi KN-* --tai-cho"
+    }
+   ],
+   "capa": null,
+   "tac_nhan": {
+    "vai": "he_thong",
+    "ma": "khoa_he_thong"
+   }
+  },
+  {
+   "ma": "TD-20261215-v1-36",
+   "phien_ban": 1,
+   "luc": "2026-12-15T21:56:00Z",
+   "ly_do": "Khoá hệ thống phân biệt bản sao agent lệch TẠM (PR cặp đang mở mang đúng byte nguồn) với lệch THẬT: công cụ mới tools/pr_cap_agent.py; điều kiện (6), GS-02 và lớp hệ Governor có trạng thái ⏳ CHO_PR_CAP (mã 4 — không phải đạt; ghi khoá vẫn chỉ khi DAT); lệch không PR cặp, PR xếp chồng mang byte khác, PR mở quá 72 giờ hay không tra được GitHub vẫn 🔴. 41 test + 25 đột biến mới; sửa chuỗi cu của 5 đột biến cũ giữ nguyên ý; khai sổ phân công; dạy dieu-phoi-nghien-cuu (gốc #790).",
+   "tep": [
+    "tools/pr_cap_agent.py",
+    "tools/khoa_he_thong.py",
+    "tools/giam_sat_agent.py",
+    "tools/governor_nghien_cuu.py",
+    "tests/test_pr_cap_agent_20261216.py",
+    "config/dot_bien/khoa-he-thong-pr-cap-20261216.json",
+    "config/dot_bien_dinh_ky.json",
+    "config/dot_bien/khoa-he-thong-20261210.json",
+    "config/dot_bien/nam-truc-khoa-he-thong-20261211.json",
     "config/phan_cong_cong_cu.json",
-    "config/dot_bien/khoa-on-dinh-noi-dung-g0-20261216.json",
-    "exports/*/nguon_g0/*.json",
-    ".claude/agents/dieu-phoi-g0.md",
     ".claude/agents/dieu-phoi-nghien-cuu.md",
-    ".claude/agents/tong-quan-y-van.md",
-    ".claude/agents/khoang-trong-nghien-cuu.md",
+    "runtime/manifests/agent_source_manifest.csv"
+   ],
+   "can_cu": [
+    {
+     "loai": "pr",
+     "gia_tri": "drluanbv175/medical-ebm-automation#671"
+    },
+    {
+     "loai": "pr",
+     "gia_tri": "drluanbv175/EBM-drluanbv175#790"
+    },
+    {
+     "loai": "commit",
+     "gia_tri": "ac4c337d"
+    },
+    {
+     "loai": "tieu_chi",
+     "gia_tri": "tests/test_pr_cap_agent_20261216.py"
+    }
+   ],
+   "capa": null,
+   "tac_nhan": {
+    "vai": "he_thong",
+    "ma": "khoa_he_thong"
+   }
+  },
+  {
+   "ma": "TD-20261215-v1-37",
+   "phien_ban": 1,
+   "luc": "2026-12-15T21:57:34Z",
+   "ly_do": "Giác quan bình duyệt độc lập ↔ gói G10 chết với C1a 03–16/12/2026: không biết manifest G10 viết lúc nào (generated_at là mốc LẮP, giữ khi chấm lại; G10_QUALITY_REPORT.json bị git bỏ qua). g10_quality_gate.py ghi release_manifest_written_at (UTC có múi, cùng mốc báo cáo) NGOÀI khối release_manifest — không vào package_sha256, G10-AUTO-10 và mọi tiêu chí không đổi; test 6 ca + 3 đột biến KC-G10-LUC-VIET-MANIFEST-*; dạy binh-duyet/phan-bien-doc-lap/dieu-phoi-g8/dieu-phoi-g10 ghi và so vân tay gói đã đọc (bản sao byte từ repo gốc, sinh lại manifest agent). Kèm: khoa_he_thong.py đính chính vết kiểu ALCOA+ (lệnh dinh-chinh-vet; GHI_CHU khớp stt+bam loại sự kiện ghi trùng mã khỏi đối chiếu, không bao giờ làm mục mất bản ghi duy nhất) — đã đính chính sự kiện #71 (TD-20261215-v1-35 ghi nhầm, trùng #70) ở sự kiện #73; test 11 ca + 6 đột biến KC-KHT-DINH-CHINH-*.",
+   "tep": [
+    "tools/g10_quality_gate.py",
+    "tests/test_g10_luc_viet_manifest_20261216.py",
+    "config/dot_bien/luc-viet-manifest-g10-20261216.json",
+    ".claude/agents/binh-duyet.md",
+    ".claude/agents/phan-bien-doc-lap.md",
+    ".claude/agents/dieu-phoi-g8.md",
+    ".claude/agents/dieu-phoi-g10.md",
     "runtime/manifests/agent_source_manifest.csv",
-    "tests/test_doi_chieu_nguon_g0_20261216.py",
-    "tests/test_dot_chuan_20261216.py",
-    "tests/test_so_khoa_tan_suat_20261216.py",
-    "tests/fixtures/doi_chieu_nguon_g0_lich_su.json"
+    "tools/khoa_he_thong.py",
+    "tests/test_khoa_he_thong_dinh_chinh_vet_20261216.py",
+    "config/dot_bien/dinh-chinh-vet-khoa-he-thong-20261216.json"
    ],
    "can_cu": [
     {
      "loai": "commit",
-     "gia_tri": "53a1cc6e"
+     "gia_tri": "e627dd76"
     },
     {
-     "loai": "pr",
-     "gia_tri": "drluanbv175/medical-ebm-automation#677"
+     "loai": "commit",
+     "gia_tri": "d5791e23"
+    },
+    {
+     "loai": "commit",
+     "gia_tri": "84cdf30c"
+    },
+    {
+     "loai": "su_kien",
+     "gia_tri": "73"
     },
     {
      "loai": "tieu_chi",
-     "gia_tri": "tests/test_doi_chieu_nguon_g0_20261216.py"
+     "gia_tri": "tests/test_g10_luc_viet_manifest_20261216.py"
     },
     {
      "loai": "tieu_chi",
-     "gia_tri": "tests/test_dot_chuan_20261216.py"
+     "gia_tri": "tests/test_khoa_he_thong_dinh_chinh_vet_20261216.py"
     },
     {
-     "loai": "tieu_chi",
-     "gia_tri": "tests/test_so_khoa_tan_suat_20261216.py"
+     "loai": "lenh",
+     "gia_tri": "python3 tools/kiem_dot_bien_dinh_ky.py --chi KC-G10-LUC-VIET-MANIFEST-GHI,KC-G10-LUC-VIET-MANIFEST-MUI,KC-G10-LUC-VIET-MANIFEST-NGOAI-KHOI,KC-KHT-DINH-CHINH-LOAI-TRU,KC-KHT-DINH-CHINH-BAM,KC-KHT-DINH-CHINH-DUY-NHAT,KC-KHT-DINH-CHINH-LOAI-DICH,KC-KHT-DINH-CHINH-HAI-LAN,KC-KHT-DINH-CHINH-LY-DO"
     }
    ],
    "capa": null,
+   "tac_nhan": {
+    "vai": "he_thong",
+    "ma": "khoa_he_thong"
+   }
+  },
+  {
+   "ma": "TD-20261215-v1-38",
+   "phien_ban": 1,
+   "luc": "2026-12-15T22:02:08Z",
+   "ly_do": "Tăng cường lần 2 biện pháp LH-01 (CAPA-20261214-02 C1a, lần mở G0 v6/G1 v5 lúc 2026-12-14T23:10:45/47Z sau mốc 14:26:53Z): G0-AUTO-09 đo TẤT ĐỊNH lý do loại «không liên quan» chỉ nêu nơi chốn/quần thể ở cả ba bảng sang_loc · nguon_bo_sung · sang_loc_khong_loc (g0_tong_hop.ly_do_chi_noi_chon/loi_ly_do_noi_chon; thang 18/11 + nguyên tắc 21/11: khác nước vẫn trực tiếp, quần thể con ⇒ gián tiếp) — trước đây chỉ lượt kiểm máy API phán, 14/12 «hợp lý» rồi 15/12 «không hợp lý». THÊM mốc BIEN_PHAP_TU LH-01 2026-12-15T21:52:52Z (commit 71cee3b1), không sửa mốc cũ; đột biến cũ cập nhật chuỗi cu + ghim mốc 14:26:53Z. Đo trên dữ liệu thật: C1a 0 · BTM 0 lỗi; bản lịch sử C1a ea73e2c9/a7bf00ef bị bắt 4 lý do. Fixture test 20261017 dùng đúng lý do lỗi «người Mỹ gốc Việt» ⇒ sửa fixture, không nới assertion. Dạy tong-quan-y-van + dieu-phoi-g0 (PR cặp gốc). 16/16 đột biến bị bắt.",
+   "tep": [
+    "tools/g0_tong_hop.py",
+    "tools/so_khoa.py",
+    "tests/test_g0_ly_do_noi_chon_20261216.py",
+    "tests/test_g0_t3_khong_loc_muc_sau_sang_loc_20261017.py",
+    "tests/test_so_khoa_tang_cuong_lh01_20261214.py",
+    "tests/test_so_khoa_tang_cuong_lh01_noi_chon_20261216.py",
+    "config/dot_bien/g0-ly-do-noi-chon-lh01-20261216.json",
+    "config/dot_bien/so-khoa-tang-cuong-lh01-20261214.json",
+    ".claude/agents/tong-quan-y-van.md",
+    ".claude/agents/dieu-phoi-g0.md",
+    "runtime/manifests/agent_source_manifest.csv"
+   ],
+   "can_cu": [
+    {
+     "loai": "commit",
+     "gia_tri": "71cee3b1"
+    },
+    {
+     "loai": "commit",
+     "gia_tri": "ef556c22"
+    },
+    {
+     "loai": "capa",
+     "gia_tri": "CAPA-20261214-02"
+    },
+    {
+     "loai": "lenh",
+     "gia_tri": "python3 tools/kiem_dot_bien_dinh_ky.py --chi NC-G0-*,TC2-LH01-*,TC-LH01-* (16/16 bắt)"
+    },
+    {
+     "loai": "tieu_chi",
+     "gia_tri": "so_khoa.py hieu-luc --study hai-long-benh-nhan-C1a-BVQY175 ⇒ do=[]"
+    }
+   ],
+   "capa": "CAPA-20261214-02",
+   "tac_nhan": {
+    "vai": "he_thong",
+    "ma": "khoa_he_thong"
+   }
+  },
+  {
+   "ma": "TD-20261215-v1-39",
+   "phien_ban": 1,
+   "luc": "2026-12-15T22:09:16Z",
+   "ly_do": "G2 BTM: quyết định mã giả danh bác sĩ phụ trách chính + bảng mã bác sĩ (SOP v1.1 §6.3/§8, Phụ lục F) không vào sổ quy trình dữ liệu ⇒ thêm chốt QT-08 (đề cương ghi mã giả danh chủ thể mà an_danh/huy_bang_noi thiếu quyết định) và QT-09 (G2/G5/hồ sơ đơn vị phủ nhận mã trái đề cương); buoc_dang_mo in GÓI KÝ ĐÃ CHUẨN BỊ — CHỜ DỮ KIỆN THẬT khi cổng cứng DRAFT chỉ còn mục AUTO chờ dữ kiện; dạy agent dieu-phoi-g2, dao-duc-dang-ky",
+   "tep": [
+    "tools/buoc_dang_mo.py",
+    "tools/quy_trinh_du_lieu.py",
+    "tools/nhat_quan_xuyen_cong.py",
+    "tests/test_buoc_dang_mo_goi_ky_cho_du_kien_20261216.py",
+    "tests/test_quy_trinh_gia_danh_chu_the_20261216.py",
+    "config/dot_bien/g2-goi-ky-cho-du-kien-qt08-20261216.json",
+    ".claude/agents/dieu-phoi-g2.md",
+    ".claude/agents/dao-duc-dang-ky.md"
+   ],
+   "can_cu": [
+    {
+     "loai": "pr",
+     "gia_tri": "medical-ebm-automation#674"
+    },
+    {
+     "loai": "lenh",
+     "gia_tri": "python3 tools/kiem_dot_bien_dinh_ky.py --tai-cho --chi g2-goi-ky-cho-du-kien-qt08-20261216 (12/12 bị bắt)"
+    }
+   ],
+   "capa": null,
+   "tac_nhan": {
+    "vai": "he_thong",
+    "ma": "khoa_he_thong"
+   }
+  },
+  {
+   "ma": "TD-20261216-v1-43",
+   "phien_ban": 1,
+   "luc": "2026-12-16T01:23:57Z",
+   "ly_do": "Bộ máy G6: phân tích trung gian thêm cách lấy KTC «bootstrap_cum» — bootstrap phi tham số lấy mẫu lại theo cụm (cột cum), khớp lại hai mô hình polr mỗi lần lặp, ước lượng điểm từ toàn bộ dữ liệu, KTC bách phân vị, so_lap ≥ 200 (mặc định 1000), đếm lần lặp hỏng (> 5 % ⇒ cảnh báo). Áp quyết định Q5 = A của bác sĩ 14/12/2026 cho SAP C1a §5 («duyệt Q1, Q3, Q4, Q5 …»; audit/GOI-QUYET-DINH-LOI-RA-KHOA_20261214.md) — trước đó bộ máy chỉ có mô phỏng quasi-Bayes, không tính gom cụm bàn khám; với trung gian và kết cục cùng polr, mediation chỉ ước lượng bằng bootstrap phi tham số (Tingley 2014, doi:10.18637/jss.v059.i05, Bảng 1). Mặc định vẫn quasi_bayes để đề tài khác không đổi phương pháp âm thầm. Dạy phan-tich-thong-ke + thiet-ke-nghien-cuu (PR cặp gốc). 9/9 đột biến bị bắt; 137 test liên quan đạt.",
+   "tep": [
+    "tools/cau_noi_r.py",
+    "tools/phan_tich_sap_bo_sung.py",
+    "tests/test_trung_gian_bootstrap_cum_20261216.py",
+    "config/dot_bien/trung-gian-bootstrap-cum-20261216.json",
+    ".claude/agents/phan-tich-thong-ke.md",
+    ".claude/agents/thiet-ke-nghien-cuu.md",
+    "runtime/manifests/agent_source_manifest.csv"
+   ],
+   "can_cu": [
+    {
+     "loai": "commit",
+     "gia_tri": "09adc4e8"
+    },
+    {
+     "loai": "capa",
+     "gia_tri": "CAPA-20261203-01"
+    },
+    {
+     "loai": "tep",
+     "gia_tri": "audit/GOI-QUYET-DINH-LOI-RA-KHOA_20261214.md"
+    },
+    {
+     "loai": "lenh",
+     "gia_tri": "python3 tools/kiem_dot_bien_dinh_ky.py --chi TGB-* (9/9 bắt)"
+    }
+   ],
+   "capa": "CAPA-20261203-01",
+   "tac_nhan": {
+    "vai": "he_thong",
+    "ma": "khoa_he_thong"
+   }
+  },
+  {
+   "ma": "TD-20261216-v1-44",
+   "phien_ban": 1,
+   "luc": "2026-12-16T01:23:57Z",
+   "ly_do": "Cấp số mục kiểm soát thay đổi TD = số lớn nhất trên sổ của nhánh LẪN vết kiểm toán hệ + 1 (trước: đếm mục trên nhánh + 1). Nguyên nhân gốc sự cố 15–16/12/2026: tám phiên song song, mỗi phiên một nhánh, cấp trùng TD-20261215-v1-33/-35/-39 ⇒ phải đính chính vết và PR #674 + #680 cùng mã v1-39 không gộp chung được. Tàu gộp hệ thống 16/12 gom #676 #671 #672 #675 #674 #680 thành một lượt CI. Sửa đồ gá test đính chính để tái hiện mã trùng kiểu cũ. 3/3 đột biến mới bị bắt; 48 test khoá hệ thống đạt.",
+   "tep": [
+    "tools/khoa_he_thong.py",
+    "tests/test_khoa_he_thong_cap_so_td_theo_vet_20261216.py",
+    "tests/test_khoa_he_thong_dinh_chinh_vet_20261216.py",
+    "config/dot_bien/cap-so-td-theo-vet-20261216.json"
+   ],
+   "can_cu": [
+    {
+     "loai": "tep",
+     "gia_tri": "tests/test_khoa_he_thong_cap_so_td_theo_vet_20261216.py"
+    },
+    {
+     "loai": "lenh",
+     "gia_tri": "python3 tools/kiem_dot_bien_dinh_ky.py --chi KC-KHT-CAP-SO-*"
+    },
+    {
+     "loai": "su_kien",
+     "gia_tri": "VET_KIEM_TOAN #81 đính chính"
+    }
+   ],
+   "capa": null,
+   "tac_nhan": {
+    "vai": "he_thong",
+    "ma": "khoa_he_thong"
+   }
+  },
+  {
+   "ma": "TD-20261216-v1-45",
+   "phien_ban": 1,
+   "luc": "2026-12-16T02:46:48Z",
+   "ly_do": "Chốt thuần Python trên dòng thi hành của khối R bootstrap_cum (lấy mẫu theo cụm · ước lượng điểm mle(K0, 1) · độ nhạy từng lần lặp · đếm lần hỏng). CI đột biến không có R theo hợp đồng workflow dot-bien («test trong sổ là test thuần Python») ⇒ bốn đột biến TGB-R-* sống sót ở mảnh 2 của tàu gộp #682 dù máy có R đều bắt. Sửa test tại nguồn, không đổi workflow, không xoá đột biến.",
+   "tep": [
+    "tests/test_trung_gian_bootstrap_cum_20261216.py"
+   ],
+   "can_cu": [
+    {
+     "loai": "lenh",
+     "gia_tri": "python3 tools/kiem_dot_bien_dinh_ky.py --chi TGB-R-* (PATH không có Rscript)"
+    },
+    {
+     "loai": "pr",
+     "gia_tri": "drluanbv175/medical-ebm-automation#682"
+    }
+   ],
+   "capa": "CAPA-20261203-01",
    "tac_nhan": {
     "vai": "he_thong",
     "ma": "khoa_he_thong"

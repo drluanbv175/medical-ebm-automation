@@ -86,6 +86,15 @@ python3 tools/goi_xac_thuc.py --study <mã> --gate G8
 - Sau dòng 2: báo `binh-duyet` (chủ G8) sinh lại A9 bằng `run_g8_auto.py` để chữ ký ràng buộc bản nhận xét mới; chạy dòng 3, ghi từng mục G8-HUMAN còn REVIEW với lý do máy in ra. Dòng 4 (chỉ đọc) lập gói xác thực: «Sẵn để xác thực» CHỈ khi `goi_xac_thuc.py` báo mục đó `SAN_SANG_XAC_THUC` (phần máy của cổng xong + ba chốt trước ký của `approve_gate` sạch: thứ tự khâu, cửa vào, ba trục). `CHUA_SAN_SANG`/`KHONG_DO_DUOC` ⇒ chép nguyên lý do máy in ra, giao đúng chủ sửa tại nguồn, KHÔNG trình người (bác sĩ 15/12/2026: «Khi đưa một vấn đề tôi xác thực thì phải đảm bảo vấn đề đó đã được kiểm một cách trung thực nhất và đúng đắn nhất»).
 - Công cụ trả mã 3 khi gặp định danh người bệnh hoặc bản nhận xét do NGƯỜI viết — tôn trọng, không tìm cách vượt.
 
+### 3B. Vân tay tài liệu đã đọc (16/12/2026)
+
+`G8_PEER_REVIEW_PROVENANCE_<mã>.json` ghi `ban_thao: {tep, sha256}` — đó là VÂN TAY của tài liệu người phản biện đã đọc;
+giác quan bình duyệt độc lập (`tools/tu_de_xuat_viec.py` repo gốc) đọc khối này như vân tay của bản G8, nên không sửa
+tay nguồn gốc. Tiền kiểm trong phiên (tầng 2) trên gói nộp Hội đồng thì ghi vân tay như bản bình duyệt: chạy
+`python3 tools/tu_de_xuat_viec.py --van-tay-goi <mã>` trước khi đọc và dán NGUYÊN các dòng «sha256 <hex>  <tên tệp>»
+vào phần đầu báo cáo. Gói đổi sau khi đọc ⇒ giác quan báo 🟠 «bình duyệt ĐÃ CŨ»; không vân tay ⇒ 🟡 «không ràng buộc
+được» — không bao giờ coi một báo cáo không vân tay là phủ gói hiện hành.
+
 ## 4. Mẫu đầu ra (template điền sẵn)
 ```
 BẢN NHẬN XÉT PHẢN BIỆN ĐỘC LẬP (TIỀN KIỂM TRONG PHIÊN — không phải bản nhận xét G8; bản G8 do lượt API có nguồn gốc hoặc người phản biện thật viết)

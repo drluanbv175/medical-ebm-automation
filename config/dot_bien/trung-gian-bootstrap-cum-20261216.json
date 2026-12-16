@@ -1,0 +1,77 @@
+{
+ "ghi_chu": "16/12/2026 — phân tích trung gian: KTC bằng bootstrap phi tham số lấy mẫu lại theo cụm (phuong_phap «bootstrap_cum»), áp quyết định Q5 = A của bác sĩ 14/12/2026 cho SAP C1a §5 (Tingley 2014 Bảng 1).",
+ "dot_bien": [
+  {
+   "ma": "TGB-R-LAY-MAU-THEO-DONG",
+   "chot": "bootstrap lấy mẫu lại theo DÒNG thay vì theo cụm ⇒ KTC bỏ qua gom cụm ⇒ đỏ",
+   "tep": "tools/cau_noi_r.py",
+   "cu": "    idx <- unlist(lapply(chon, function(cc) which(cum == cc)), use.names = FALSE)\n    K <- tryCatch(",
+   "moi": "    idx <- sample(seq_along(cum), length(cum), replace = TRUE)\n    K <- tryCatch(",
+   "test": "tests/test_trung_gian_bootstrap_cum_20261216.py"
+  },
+  {
+   "ma": "TGB-R-DIEM-LA-TRUNG-VI-BOOT",
+   "chot": "ước lượng điểm lấy trung vị bootstrap thay vì mô hình toàn dữ liệu ⇒ đổi theo hạt giống ⇒ đỏ",
+   "tep": "tools/cau_noi_r.py",
+   "cu": "uoc_luong = tom(mau[[1]], mle(K0, 1)),",
+   "moi": "uoc_luong = tom(mau[[1]]),",
+   "test": "tests/test_trung_gian_bootstrap_cum_20261216.py"
+  },
+  {
+   "ma": "TGB-R-DO-NHAY-KHONG-AP-TUNG-LAN",
+   "chot": "độ nhạy không áp vào từng lần lặp (mọi lần lặp dùng hệ số M đủ) ⇒ KTC 100 % ≠ 0 ⇒ đỏ",
+   "tep": "tools/cau_noi_r.py",
+   "cu": "for (i in seq_along(he_so)) mau[[i]] <- rbind(mau[[i]], mle(K, he_so[i]))",
+   "moi": "for (i in seq_along(he_so)) mau[[i]] <- rbind(mau[[i]], mle(K, 1))",
+   "test": "tests/test_trung_gian_bootstrap_cum_20261216.py"
+  },
+  {
+   "ma": "TGB-R-KHONG-DEM-HONG",
+   "chot": "lần lặp hỏng không được đếm ⇒ dung + hong ≠ so_lap khi có lần hỏng; dung sai ⇒ đỏ",
+   "tep": "tools/cau_noi_r.py",
+   "cu": "  dung <- CH$so_lap - hong\n",
+   "moi": "  dung <- CH$so_lap - hong - 1L\n",
+   "test": "tests/test_trung_gian_bootstrap_cum_20261216.py"
+  },
+  {
+   "ma": "TGB-PY-BO-CAN-CUM",
+   "chot": "bootstrap_cum không bắt buộc cột cụm ⇒ đỏ",
+   "tep": "tools/phan_tich_sap_bo_sung.py",
+   "cu": "            if not ch.get(\"cum\"):\n",
+   "moi": "            if False:\n",
+   "test": "tests/test_trung_gian_bootstrap_cum_20261216.py"
+  },
+  {
+   "ma": "TGB-PY-SAN-200",
+   "chot": "sàn 200 lần lặp bị hạ ⇒ so_lap 100 lọt ⇒ đỏ",
+   "tep": "tools/phan_tich_sap_bo_sung.py",
+   "cu": "isinstance(sl, bool) or sl < 200):  # vắng ⇒ 1000",
+   "moi": "isinstance(sl, bool) or sl < 2):  # vắng ⇒ 1000",
+   "test": "tests/test_trung_gian_bootstrap_cum_20261216.py"
+  },
+  {
+   "ma": "TGB-PY-PHUONG-PHAP-LA",
+   "chot": "nhận phuong_phap lạ ⇒ đỏ",
+   "tep": "tools/phan_tich_sap_bo_sung.py",
+   "cu": "        if ch[\"phuong_phap\"] not in PHUONG_PHAP_TRUNG_GIAN:",
+   "moi": "        if False:",
+   "test": "tests/test_trung_gian_bootstrap_cum_20261216.py"
+  },
+  {
+   "ma": "TGB-PY-MAC-DINH-BOOT",
+   "chot": "mặc định đổi sang bootstrap ⇒ đề tài cũ đổi phương pháp âm thầm ⇒ đỏ",
+   "tep": "tools/phan_tich_sap_bo_sung.py",
+   "cu": "ch.setdefault(\"phuong_phap\", \"quasi_bayes\")",
+   "moi": "ch.setdefault(\"phuong_phap\", \"bootstrap_cum\")",
+   "test": "tests/test_trung_gian_bootstrap_cum_20261216.py"
+  },
+  {
+   "ma": "TGB-PY-BO-MAC-DINH-1000",
+   "chot": "bootstrap vắng so_lap không có mặc định 1000 ⇒ đỏ",
+   "tep": "tools/phan_tich_sap_bo_sung.py",
+   "cu": "        if ch[\"phuong_phap\"] == \"bootstrap_cum\":\n            ch.setdefault(\"so_lap\", 1000)",
+   "moi": "        if ch[\"phuong_phap\"] == \"bootstrap_cum\":\n            ch.setdefault(\"so_lap\", 200)",
+   "test": "tests/test_trung_gian_bootstrap_cum_20261216.py"
+  }
+ ]
+}

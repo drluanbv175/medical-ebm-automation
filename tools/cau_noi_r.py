@@ -3492,78 +3492,135 @@ if (identical(CH$che_do, "gioi_han_bo_ve")) {
 ghi_kq(kq)
 """
 
-# ─────────────────────────────── trung gian thăm dò: mô phỏng quasi-Bayes ───────────────────────────────
+# ───────────────────────── trung gian thăm dò: quasi-Bayes hoặc bootstrap theo cụm ─────────────────────────
 # Thuật toán Imai, Keele, Tingley 2010 (PMID 20954780), biến trung gian và kết cục đều logistic thứ tự (MASS::polr):
-# rút tham số hai mô hình từ phân phối chuẩn nhiều chiều (ước lượng + ma trận hiệp phương sai), mỗi lần rút tính xác
-# suất hài lòng (Y ≥ ngưỡng) phản thực của từng người, tác động gián tiếp tự nhiên (ACME) và trực tiếp tự nhiên (ADE)
-# khi thời gian chờ tăng một đơn vị (x_don_vi phút) so với giá trị quan sát. Độ nhạy với nhiễu không đo giữa biến trung
-# gian và kết cục: thu nhỏ dần hệ số M → Y (0 %, 25 %, 50 %, 75 %, 100 % phần bị nhiễu giải thích) và tính lại ACME.
-# CH: outcome, m, x, x_don_vi, covariates, phan_loai, nguong_hai_long, so_mo_phong, hat_giong.
+# mỗi bộ tham số cho xác suất hài lòng (Y ≥ ngưỡng) phản thực của từng người, tác động gián tiếp tự nhiên (ACME) và trực
+# tiếp tự nhiên (ADE) khi thời gian chờ tăng một đơn vị (x_don_vi phút) so với giá trị quan sát. Độ nhạy với nhiễu không
+# đo giữa biến trung gian và kết cục: thu nhỏ dần hệ số M → Y (0 %, 25 %, 50 %, 75 %, 100 % phần bị nhiễu giải thích).
+# Hai cách lấy KTC (CH$phuong_phap):
+#   · "quasi_bayes" (mặc định, như trước 16/12/2026): rút tham số hai mô hình từ phân phối chuẩn nhiều chiều; ước lượng
+#     và KTC là trung vị và bách phân vị của so_mo_phong lần rút; KHÔNG tính gom cụm.
+#   · "bootstrap_cum" (16/12/2026 — bác sĩ duyệt Q5 = A ngày 14/12/2026 cho SAP C1a §5): bootstrap phi tham số lấy mẫu
+#     lại theo CỤM (CH$cum, vd bàn khám) — mỗi lần lặp chọn có hoàn lại đủ số cụm, giữ mọi dòng của cụm được chọn, khớp
+#     lại CẢ HAI mô hình và tính lại các đại lượng trên mẫu đó; ước lượng điểm từ mô hình khớp trên TOÀN BỘ dữ liệu, KTC
+#     95 % bách phân vị của so_lap lần lặp. Với trung gian và kết cục cùng là `polr`, gói `mediation` chỉ ước lượng được
+#     bằng bootstrap phi tham số (Tingley 2014, doi:10.18637/jss.v059.i05, Bảng 1) — nhánh này làm đúng cách đó ở mức
+#     cụm. Lần lặp không khớp được (thiếu mức, ma trận suy biến, lỗi hội tụ) bị loại và được ĐẾM (`bootstrap$hong`).
+# CH: outcome, m, x, x_don_vi, covariates, phan_loai, nguong_hai_long, phuong_phap, so_mo_phong, so_lap, hat_giong, cum.
 R_TRUNG_GIAN = r"""
 x <- CH$x
 bien <- c(x, CH$covariates)
-dm <- ca_du(D, unique(c(CH$outcome, CH$m, bien)))
+la_boot <- identical(CH$phuong_phap, "bootstrap_cum")
+dm <- ca_du(D, unique(c(CH$outcome, CH$m, bien, if (la_boot) CH$cum)))
 dm[[x]] <- suppressWarnings(as.numeric(dm[[x]])) / CH$x_don_vi
 Xc <- ma_tran(dm, bien, CH$phan_loai)
 kM <- khung(kq_thu_tu(dm[[CH$m]]), Xc)
-fm <- MASS::polr(stats::as.formula(paste(".y ~", kM$ve_phai)), data = kM$df, Hess = TRUE)
+fM <- stats::as.formula(paste(".y ~", kM$ve_phai))
 XcY <- c(Xc, stats::setNames(list(suppressWarnings(as.numeric(dm[[CH$m]]))), CH$m))
 kY <- khung(kq_thu_tu(dm[[CH$outcome]]), XcY)
-fy <- MASS::polr(stats::as.formula(paste(".y ~", kY$ve_phai)), data = kY$df, Hess = TRUE)
-muc_m <- as.numeric(levels(kM$df$.y))
-muc_y <- as.numeric(levels(kY$df$.y))
-j_hl <- which(muc_y >= CH$nguong_hai_long)[1]  # P(Y ≥ ngưỡng) = 1 − P(Y ≤ mức liền dưới)
-Zm <- as.matrix(kM$df[, names(kM$ten), drop = FALSE])
-Zy <- as.matrix(kY$df[, names(kY$ten), drop = FALSE])
+fY <- stats::as.formula(paste(".y ~", kY$ve_phai))
 ix_m <- which(kM$ten == x)
 ix_y <- which(kY$ten == x)
 ix_mm <- which(kY$ten == CH$m)
+# Khớp hai mô hình trên một bộ dữ liệu (toàn bộ hoặc một mẫu bootstrap — cùng dòng ở hai khung); NULL ⇒ không dùng.
+lam <- function(dfM, dfY) {
+  dfM$.y <- droplevels(dfM$.y)
+  dfY$.y <- droplevels(dfY$.y)
+  if (nlevels(dfM$.y) < 3 || nlevels(dfY$.y) < 3) return(NULL)
+  fm <- MASS::polr(fM, data = dfM, Hess = TRUE)
+  fy <- MASS::polr(fY, data = dfY, Hess = TRUE)
+  muc_y <- as.numeric(levels(dfY$.y))
+  j_hl <- which(muc_y >= CH$nguong_hai_long)[1]  # P(Y ≥ ngưỡng) = 1 − P(Y ≤ mức liền dưới)
+  if (is.na(j_hl) || j_hl < 2 || length(coef(fm)) != length(kM$ten) || length(coef(fy)) != length(kY$ten) ||
+      anyNA(coef(fm)) || anyNA(coef(fy))) return(NULL)
+  list(fm = fm, fy = fy, Zm = as.matrix(dfM[, names(kM$ten), drop = FALSE]),
+       Zy = as.matrix(dfY[, names(kY$ten), drop = FALSE]), muc_m = as.numeric(levels(dfM$.y)), j_hl = j_hl)
+}
 p_m <- function(beta, zeta, Z) {  # ma trận n × số mức của biến trung gian
   eta <- as.numeric(Z %*% beta)
   cu <- sapply(zeta, function(z) stats::plogis(z - eta))
   cu <- cbind(cu, 1)
   cbind(cu[, 1], cu[, -1, drop = FALSE] - cu[, -ncol(cu), drop = FALSE])
 }
-p_hl <- function(beta, zeta, Z) 1 - stats::plogis(zeta[j_hl - 1] - as.numeric(Z %*% beta))
-mot_lan <- function(bm, zm, by, zy, he_so_m = 1) {
+p_hl <- function(beta, zeta, Z, j_hl) 1 - stats::plogis(zeta[j_hl - 1] - as.numeric(Z %*% beta))
+mot_lan <- function(K, bm, zm, by, zy, he_so_m = 1) {
   by[ix_mm] <- by[ix_mm] * he_so_m
-  Z0 <- Zm; Z1 <- Zm; Z1[, ix_m] <- Z1[, ix_m] + 1
+  Z0 <- K$Zm; Z1 <- K$Zm; Z1[, ix_m] <- Z1[, ix_m] + 1
   P0 <- p_m(bm, zm, Z0); P1 <- p_m(bm, zm, Z1)
   E <- function(t, P) {  # E[Y(t, M(·))] cho mọi người, M lấy phân phối P
-    Y <- Zy; Y[, ix_y] <- Y[, ix_y] + t
+    Y <- K$Zy; Y[, ix_y] <- Y[, ix_y] + t
     tong <- 0
-    for (j in seq_along(muc_m)) { Y[, ix_mm] <- muc_m[j]; tong <- tong + P[, j] * p_hl(by, zy, Y) }
+    for (j in seq_along(K$muc_m)) { Y[, ix_mm] <- K$muc_m[j]; tong <- tong + P[, j] * p_hl(by, zy, Y, K$j_hl) }
     mean(tong)
   }
   e00 <- E(0, P0); e01 <- E(0, P1); e10 <- E(1, P0); e11 <- E(1, P1)
   c(acme0 = e01 - e00, acme1 = e11 - e10, ade0 = e10 - e00, ade1 = e11 - e01, tong = e11 - e00)
 }
-set.seed(CH$hat_giong)
-tham <- function(f) c(coef(f), f$zeta)
-rut_m <- MASS::mvrnorm(CH$so_mo_phong, tham(fm), stats::vcov(fm))
-rut_y <- MASS::mvrnorm(CH$so_mo_phong, tham(fy), stats::vcov(fy))
-nb_m <- length(coef(fm)); nb_y <- length(coef(fy))
-mo_phong <- function(he_so_m) t(sapply(seq_len(CH$so_mo_phong), function(s) {
-  rm <- rut_m[s, ]; ry <- rut_y[s, ]
-  mot_lan(rm[seq_len(nb_m)], sort(rm[-seq_len(nb_m)]), ry[seq_len(nb_y)], sort(ry[-seq_len(nb_y)]), he_so_m)
-}))
-tom <- function(S) {
-  acme <- (S[, "acme0"] + S[, "acme1"]) / 2
-  ade <- (S[, "ade0"] + S[, "ade1"]) / 2
-  bt <- function(v) list(uoc_luong = stats::median(v), ci_95 = unname(stats::quantile(v, c(0.025, 0.975))))
-  list(acme = bt(acme), ade = bt(ade), tong = bt(S[, "tong"]), ty_le_trung_gian = bt(acme / S[, "tong"]),
-       acme_dieu_kien_x0 = bt(S[, "acme0"]), acme_dieu_kien_x1 = bt(S[, "acme1"]))
+mle <- function(K, he_so_m) mot_lan(K, coef(K$fm), K$fm$zeta, coef(K$fy), K$fy$zeta, he_so_m)
+K0 <- lam(kM$df, kY$df)
+if (is.null(K0)) stop("không khớp được mô hình trung gian/kết cục trên toàn bộ dữ liệu")
+tom <- function(S, goc = NULL) {  # goc: ước lượng điểm (bootstrap); NULL ⇒ trung vị các lần rút (quasi-Bayes)
+  dai <- function(M) cbind(M, acme = (M[, "acme0"] + M[, "acme1"]) / 2, ade = (M[, "ade0"] + M[, "ade1"]) / 2)
+  S <- dai(S)
+  G <- if (is.null(goc)) NULL else dai(matrix(goc, 1, length(goc), dimnames = list(NULL, names(goc))))
+  bt <- function(v, g) list(uoc_luong = if (is.null(g)) stats::median(v) else unname(g),
+                            ci_95 = unname(stats::quantile(v, c(0.025, 0.975))))
+  tl <- function(M) M[, "acme"] / M[, "tong"]
+  g <- function(k) if (is.null(G)) NULL else G[, k]
+  list(acme = bt(S[, "acme"], g("acme")), ade = bt(S[, "ade"], g("ade")), tong = bt(S[, "tong"], g("tong")),
+       ty_le_trung_gian = bt(tl(S), if (is.null(G)) NULL else tl(G)),
+       acme_dieu_kien_x0 = bt(S[, "acme0"], g("acme0")), acme_dieu_kien_x1 = bt(S[, "acme1"], g("acme1")))
 }
-S <- mo_phong(1)
-kq <- list(n = nrow(dm), so_mo_phong = CH$so_mo_phong, hat_giong = CH$hat_giong, don_vi_x = CH$x_don_vi,
-           nguong_hai_long = CH$nguong_hai_long, thang = "chênh xác suất hài lòng (G1 ≥ ngưỡng)", uoc_luong = tom(S),
-           do_nhay = lapply(stats::setNames(c(0.75, 0.5, 0.25, 0), c("25%", "50%", "75%", "100%")), function(h) {
-             r <- tom(mo_phong(h))$acme
-             list(he_so_m_con_lai = h, acme = r)
-           }),
-           ghi_chu = paste("Mô phỏng quasi-Bayes (Imai 2010), mô hình trung gian và kết cục MASS::polr, biến",
-                           "trung gian dạng số trong mô hình kết cục; gom cụm theo bàn khám KHÔNG tính trong ước",
-                           "lượng trung gian"))
+HE_SO_NHAY <- stats::setNames(c(0.75, 0.5, 0.25, 0), c("25%", "50%", "75%", "100%"))
+if (la_boot) {
+  cum <- dm[[CH$cum]]
+  ds_cum <- unique(cum)
+  set.seed(CH$hat_giong)
+  he_so <- c(1, HE_SO_NHAY)
+  mau <- lapply(he_so, function(h) NULL)
+  hong <- 0L
+  for (r in seq_len(CH$so_lap)) {
+    chon <- sample(ds_cum, length(ds_cum), replace = TRUE)
+    idx <- unlist(lapply(chon, function(cc) which(cum == cc)), use.names = FALSE)
+    K <- tryCatch(suppressWarnings(lam(kM$df[idx, , drop = FALSE], kY$df[idx, , drop = FALSE])),
+                  error = function(e) NULL)
+    if (is.null(K)) { hong <- hong + 1L; next }
+    for (i in seq_along(he_so)) mau[[i]] <- rbind(mau[[i]], mle(K, he_so[i]))
+  }
+  dung <- CH$so_lap - hong
+  if (dung < 200) stop("bootstrap theo cụm chỉ còn ", dung, " lần lặp dùng được (< 200) — không báo KTC")
+  if (hong > 0.05 * CH$so_lap) CANH_BAO <- c(CANH_BAO, paste0("bootstrap trung gian: ", hong, "/", CH$so_lap,
+                                                             " lần lặp không khớp được (> 5 %)"))
+  kq <- list(n = nrow(dm), phuong_phap = "bootstrap_cum", so_lap = CH$so_lap, hat_giong = CH$hat_giong,
+             don_vi_x = CH$x_don_vi, nguong_hai_long = CH$nguong_hai_long,
+             thang = "chênh xác suất hài lòng (G1 ≥ ngưỡng)", uoc_luong = tom(mau[[1]], mle(K0, 1)),
+             do_nhay = lapply(seq_along(HE_SO_NHAY), function(i) {
+               list(he_so_m_con_lai = unname(HE_SO_NHAY[i]), acme = tom(mau[[i + 1]], mle(K0, HE_SO_NHAY[i]))$acme)
+             }),
+             bootstrap = list(cum = CH$cum, so_cum = length(ds_cum), so_lap = CH$so_lap, dung = dung, hong = hong,
+                              hat_giong = CH$hat_giong, ktc = "bách phân vị 2,5 %–97,5 %"),
+             ghi_chu = paste("Bootstrap phi tham số lấy mẫu lại theo cụm", CH$cum, "(Tingley 2014, Bảng 1), mô hình",
+                             "trung gian và kết cục MASS::polr khớp lại mỗi lần lặp; ước lượng điểm từ toàn bộ dữ",
+                             "liệu; biến trung gian dạng số trong mô hình kết cục"))
+  names(kq$do_nhay) <- names(HE_SO_NHAY)
+} else {
+  set.seed(CH$hat_giong)
+  tham <- function(f) c(coef(f), f$zeta)
+  rut_m <- MASS::mvrnorm(CH$so_mo_phong, tham(K0$fm), stats::vcov(K0$fm))
+  rut_y <- MASS::mvrnorm(CH$so_mo_phong, tham(K0$fy), stats::vcov(K0$fy))
+  nb_m <- length(coef(K0$fm)); nb_y <- length(coef(K0$fy))
+  mo_phong <- function(he_so_m) t(sapply(seq_len(CH$so_mo_phong), function(s) {
+    rm <- rut_m[s, ]; ry <- rut_y[s, ]
+    mot_lan(K0, rm[seq_len(nb_m)], sort(rm[-seq_len(nb_m)]), ry[seq_len(nb_y)], sort(ry[-seq_len(nb_y)]), he_so_m)
+  }))
+  kq <- list(n = nrow(dm), phuong_phap = "quasi_bayes", so_mo_phong = CH$so_mo_phong, hat_giong = CH$hat_giong,
+             don_vi_x = CH$x_don_vi, nguong_hai_long = CH$nguong_hai_long,
+             thang = "chênh xác suất hài lòng (G1 ≥ ngưỡng)", uoc_luong = tom(mo_phong(1)),
+             do_nhay = lapply(HE_SO_NHAY, function(h) list(he_so_m_con_lai = h, acme = tom(mo_phong(h))$acme)),
+             ghi_chu = paste("Mô phỏng quasi-Bayes (Imai 2010), mô hình trung gian và kết cục MASS::polr, biến",
+                             "trung gian dạng số trong mô hình kết cục; gom cụm theo bàn khám KHÔNG tính trong ước",
+                             "lượng trung gian"))
+}
 ghi_kq(kq)
 """
 

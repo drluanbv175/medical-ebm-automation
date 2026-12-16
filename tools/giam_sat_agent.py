@@ -13,7 +13,9 @@ ngoài rào; sổ cái phê duyệt bị cắt chuỗi. Mỗi lỗi đó đã c�
 BẢY PHÉP GIÁM SÁT (chỉ đọc)
 ===========================
   GS-01 Định nghĩa agent khớp bản kê băm: `scripts/regenerate_agent_manifest.py --check` mã 0.
-  GS-02 Bản sao agent nghiên cứu trong repo khớp NGUỒN ở repo gốc `.claude/agents/` (từng byte).
+  GS-02 Bản sao agent nghiên cứu trong repo khớp NGUỒN ở repo gốc `.claude/agents/` (từng byte). Lệch mà PR cặp ĐANG MỞ
+        mang đúng byte bên kia (`pr_cap_agent.py`, 16/12/2026) ⇒ CHO_PR_CAP (⏳ tự hết khi gộp — không đạt, không lỗi);
+        không PR cặp / PR xếp chồng mang byte khác / mở quá 72 giờ / không tra được GitHub ⇒ LOI.
   GS-03 Rào thẩm quyền có trong định nghĩa của MỌI agent nghiên cứu (cấm ký cổng).
   GS-04 Độc lập đánh giá: mọi biên bản đánh giá chéo của đề tài thật — tác giả không tự chấm, có giám khảo độc lập.
   GS-05 Lệnh governor đã THỰC THI (vết của lượt gần nhất) đều nằm trong rào `LENH_DUOC_GOI`, không cờ ghi.
@@ -24,8 +26,10 @@ BẢY PHÉP GIÁM SÁT (chỉ đọc)
         đúng lúc cần ký. Chỉ hỏi tệp CÓ MẶT
         (`gate_contract.ed25519_private_key_available`), KHÔNG mở, không đọc, không in khoá; không chứng minh khoá riêng
         khớp khoá công (việc đó chỉ lộ ra ở lần ký thật).
-Mỗi phép: DAT · LOI · KHONG_DO_DUOC (không có dữ liệu để đo — không bao giờ tính là đạt).
-Mã thoát (khớp `ma_thoat` trong JSON): 0 mọi phép đạt · 1 có phép LỖI · 2 có phép chưa đo được, không có lỗi.
+Mỗi phép: DAT · LOI · KHONG_DO_DUOC (không có dữ liệu để đo — không bao giờ tính là đạt) · CHO_PR_CAP (chỉ GS-02).
+Mã thoát (khớp `ma_thoat` trong JSON): 0 không có phép LỖI/chưa đo được · 1 có phép LỖI · 2 có phép chưa đo được,
+không có lỗi. CHO_PR_CAP KHÔNG đổi mã thoát (như CHO_BAC_SI của sổ yêu cầu — không phải lỗi hệ): governor gom nó
+vào `viec_cho`, khoá hệ thống đọc danh sách đó thành ⏳ và không bao giờ coi là đạt.
 Ranh giới: chỉ đọc; không sửa agent, không ghi sổ cái, không đọc/in khoá ký (GS-06 chỉ đối chiếu chuỗi băm + sự có mặt
 của con dấu, không xác minh chữ ký; GS-07 chỉ hỏi tệp khoá có mặt).
 
@@ -48,6 +52,7 @@ REPO = Path(__file__).resolve().parents[1]
 if str(REPO / "tools") not in sys.path:
     sys.path.insert(0, str(REPO / "tools"))
 import governor_nghien_cuu as G  # noqa: E402
+import pr_cap_agent as PC  # noqa: E402
 
 SCHEMA_KQ = "ebm.giam_sat_agent/1"
 DAT, LOI, KHONG_DO = "DAT", "LOI", "KHONG_DO_DUOC"
@@ -90,11 +95,12 @@ def gs01(repo: Path, chay: ChayLenh) -> Dict[str, Any]:
                 [f"bản kê băm agent lệch định nghĩa (mã {rc}): " + " · ".join(dong)], lenh=lenh)
 
 
-def gs02(repo: Path, goc: Optional[Path]) -> Dict[str, Any]:
+def gs02(repo: Path, goc: Optional[Path], tra_pr: Optional[PC.TraPr] = None) -> Dict[str, Any]:
     ten = "Bản sao agent nghiên cứu khớp nguồn ở repo gốc"
     if not goc or not (Path(goc) / ".claude" / "agents").is_dir():
         return _ket("GS-02", ten, [], ["thiếu repo gốc EBM (đặt EBM_WORKSPACE_ROOT) — chưa so được bản sao"])
     loi: List[str] = []
+    lech: List[str] = []
     for a in AGENT_NGHIEN_CUU:
         p, q = repo / ".claude" / "agents" / f"{a}.md", Path(goc) / ".claude" / "agents" / f"{a}.md"
         if not q.is_file():
@@ -102,8 +108,16 @@ def gs02(repo: Path, goc: Optional[Path]) -> Dict[str, Any]:
         elif not p.is_file():
             loi.append(f"{a}: thiếu bản sao trong repo này")
         elif p.read_bytes() != q.read_bytes():
-            loi.append(f"{a}: bản sao lệch nguồn")
-    return _ket("GS-02", ten, loi, lenh="python3 ../tools/dong_bo_agent_y_khoa.py")
+            lech.append(f"{a}.md")
+    # 16/12/2026: lệch có PR cặp đang mở mang đúng byte ⇒ chờ gộp (⏳), không phải lỗi; còn lại vẫn LOI.
+    pl = PC.phan_loai_song(lech, repo, Path(goc), tra_pr=tra_pr)
+    loi += [f"{x['tep'][:-3]}: bản sao lệch nguồn — {x['ly_do']}" for x in pl["that"]]
+    kq = _ket("GS-02", ten, loi, lenh="python3 ../tools/dong_bo_agent_y_khoa.py")
+    if not loi and pl["cho"]:
+        kq.update(trang_thai=PC.CHO_PR_CAP, chi_tiet=[PC.dong_cho(x) for x in pl["cho"]],
+                  lenh="gh pr list --state open  # chờ PR cặp gộp — không mở PR cặp trùng",
+                  ghi_chu="lệch tạm: PR cặp đang mở mang đúng byte — tự hết khi gộp")
+    return kq
 
 
 def gs03(repo: Path) -> Dict[str, Any]:
@@ -266,13 +280,13 @@ def kiem(repo: Path = REPO, goc: Optional[Path] = None, *, chay: ChayLenh = _cha
     goc = G.goc_ebm() if goc is None else goc
     ds = [gs01(repo, chay), gs02(repo, goc), gs03(repo), gs04(repo),
           gs05(tep_luot or repo / "state" / "governor" / "luot-gan-nhat.json"), gs06(repo), gs07()]
-    tong = {k: sum(1 for x in ds if x["trang_thai"] == k) for k in (DAT, LOI, KHONG_DO)}
+    tong = {k: sum(1 for x in ds if x["trang_thai"] == k) for k in (DAT, LOI, KHONG_DO, PC.CHO_PR_CAP)}
     ma = 1 if tong[LOI] else (2 if tong[KHONG_DO] else 0)
     return {"schema": SCHEMA_KQ, "luc": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
             "phep_giam_sat": ds, "tong": tong, "ma_thoat": ma}
 
 
-_NHAN = {DAT: "🟢 đạt", LOI: "🔴 lỗi", KHONG_DO: "⚪ chưa đo được"}
+_NHAN = {DAT: "🟢 đạt", LOI: "🔴 lỗi", KHONG_DO: "⚪ chưa đo được", PC.CHO_PR_CAP: "⏳ chờ PR cặp gộp"}
 
 
 def bao_cao_md(kq: Dict[str, Any]) -> str:
@@ -280,7 +294,7 @@ def bao_cao_md(kq: Dict[str, Any]) -> str:
     for x in kq["phep_giam_sat"]:
         d.append(f"- {x['ma']} {x['ten']} — {_NHAN[x['trang_thai']]}" + (f" ({x['ghi_chu']})" if x["ghi_chu"] else ""))
         d += [f"  - {c}" for c in x["chi_tiet"][:10]]
-    d += ["", "⚪ không bao giờ là đạt. Không sửa agent, không ghi sổ cái. Cần bác sĩ kiểm chứng."]
+    d += ["", "⚪ và ⏳ không bao giờ là đạt. Không sửa agent, không ghi sổ cái. Cần bác sĩ kiểm chứng."]
     return "\n".join(d)
 
 

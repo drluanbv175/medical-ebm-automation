@@ -1,0 +1,205 @@
+{
+ "ghi_chu": "16/12/2026 — khoá hệ thống phân biệt bản sao agent lệch TẠM (PR cặp đang mở mang đúng byte bên kia: gốc trước · y khoa trước · hội tụ) với lệch THẬT (không PR cặp · PR xếp chồng mang byte khác · quá 72 giờ · không tra được GitHub). ⏳ CHO_PR_CAP không bao giờ là đạt; GS-02 và governor mang trạng thái này tới (1)(6)(9).",
+ "dot_bien": [
+  {
+   "ma": "PRCAP-GOC-TRUOC-BYTE",
+   "chot": "[PR cặp 16/12] PR y khoa chạm tệp mà KHÁC byte nguồn vẫn được tính là cặp",
+   "tep": "tools/pr_cap_agent.py",
+   "cu": "            if bg and p[\"blob\"].get(d) == bg:",
+   "moi": "            if bg and p[\"blob\"].get(d):",
+   "test": "tests/test_pr_cap_agent_20261216.py"
+  },
+  {
+   "ma": "PRCAP-YK-TRUOC-BYTE",
+   "chot": "[PR cặp 16/12] PR gốc chạm tệp mà KHÁC byte bản sao vẫn được tính là cặp",
+   "tep": "tools/pr_cap_agent.py",
+   "cu": "            if by and q[\"blob\"].get(d) == by:",
+   "moi": "            if by and q[\"blob\"].get(d):",
+   "test": "tests/test_pr_cap_agent_20261216.py"
+  },
+  {
+   "ma": "PRCAP-HOI-TU-BYTE",
+   "chot": "[PR cặp 16/12] hai PR hai repo mang byte KHÁC nhau vẫn được tính là hội tụ",
+   "tep": "tools/pr_cap_agent.py",
+   "cu": "                if b and b == q[\"blob\"].get(d) and b not in (bg, by):",
+   "moi": "                if b:",
+   "test": "tests/test_pr_cap_agent_20261216.py"
+  },
+  {
+   "ma": "PRCAP-TRAN-72-GIO",
+   "chot": "[PR cặp 16/12] PR cặp mở quá 72 giờ vẫn là «tạm» — trạng thái chờ thành nơi trú vĩnh viễn",
+   "tep": "tools/pr_cap_agent.py",
+   "cu": "            elif max(tuoi) > tran_gio:",
+   "moi": "            elif max(tuoi) > tran_gio * 100:",
+   "test": "tests/test_pr_cap_agent_20261216.py"
+  },
+  {
+   "ma": "PRCAP-MOC-TAO-HONG",
+   "chot": "[PR cặp 16/12] mốc tạo PR không đọc được bị coi là 0 giờ ⇒ cặp hợp lệ",
+   "tep": "tools/pr_cap_agent.py",
+   "cu": "        return None\n    if t.tzinfo is None:",
+   "moi": "        return 0.0\n    if t.tzinfo is None:",
+   "test": "tests/test_pr_cap_agent_20261216.py"
+  },
+  {
+   "ma": "PRCAP-KHONG-TRA-FAIL-OPEN",
+   "chot": "[PR cặp 16/12] không tra được GitHub ⇒ coi mọi lệch là chờ (fail-open)",
+   "tep": "tools/pr_cap_agent.py",
+   "cu": "        return {\"cho\": [], \"that\": [{\"tep\": t, \"ly_do\": ly} for t in lech], \"khong_tra_duoc\": ly}",
+   "moi": "        return {\"cho\": [{\"tep\": t, \"chieu\": \"goc_truoc\", \"pr\": [], \"tuoi_gio\": 0} for t in lech], \"that\": [], \"khong_tra_duoc\": ly}",
+   "test": "tests/test_pr_cap_agent_20261216.py"
+  },
+  {
+   "ma": "PRCAP-THIEU-PR-MO",
+   "chot": "[PR cặp 16/12] còn PR mở chưa đọc được (quá trang) mà vẫn kết luận",
+   "tep": "tools/pr_cap_agent.py",
+   "cu": "    if int(prs.get(\"totalCount\") or 0) > len(prs[\"nodes\"]):",
+   "moi": "    if False:",
+   "test": "tests/test_pr_cap_agent_20261216.py"
+  },
+  {
+   "ma": "PRCAP-BLOB-GIT",
+   "chot": "[PR cặp 16/12] băm blob lệch git hash-object ⇒ không bao giờ khớp oid GitHub",
+   "tep": "tools/pr_cap_agent.py",
+   "cu": "    return hashlib.sha1(b\"blob %d\\0\" % len(du_lieu) + du_lieu)",
+   "moi": "    return hashlib.sha1(b\"blob %d \" % len(du_lieu) + du_lieu)",
+   "test": "tests/test_pr_cap_agent_20261216.py"
+  },
+  {
+   "ma": "PRCAP-CHI-PR-MO",
+   "chot": "[PR cặp 16/12] truy vấn đọc cả PR đã đóng/gộp làm PR cặp",
+   "tep": "tools/pr_cap_agent.py",
+   "cu": "f\"pullRequests(states: OPEN, first: {TRAN_PR})",
+   "moi": "f\"pullRequests(states: [OPEN, CLOSED], first: {TRAN_PR})",
+   "test": "tests/test_pr_cap_agent_20261216.py"
+  },
+  {
+   "ma": "KHPC-AGENT-CHO-XANH",
+   "chot": "[khoá hệ thống 16/12] (6) chỉ còn lệch chờ PR cặp mà báo 🟢 (xanh giả)",
+   "tep": "tools/khoa_he_thong.py",
+   "cu": "        return _do(\"agent\", CHO, cho + [",
+   "moi": "        return _do(\"agent\", XANH, cho + [",
+   "test": "tests/test_pr_cap_agent_20261216.py"
+  },
+  {
+   "ma": "KHPC-AGENT-DO-TRUOC-CHO",
+   "chot": "[khoá hệ thống 16/12] (6) có lệch thật mà bị che thành ⏳ vì còn mục chờ",
+   "tep": "tools/khoa_he_thong.py",
+   "cu": "        return _do(\"agent\", DO, ct + cho)",
+   "moi": "        return _do(\"agent\", CHO, ct + cho)",
+   "test": "tests/test_pr_cap_agent_20261216.py"
+  },
+  {
+   "ma": "KHPC-AGENT-KHUON-LA",
+   "chot": "[khoá hệ thống 16/12] mục chờ PR cặp khuôn lạ bị bỏ qua thay vì đỏ",
+   "tep": "tools/khoa_he_thong.py",
+   "cu": "            ct.append(f\"lệch byte: mục chờ PR cặp khuôn lạ {x!r}\"[:200])",
+   "moi": "            pass",
+   "test": "tests/test_pr_cap_agent_20261216.py"
+  },
+  {
+   "ma": "KHPC-AGENT-THAT-PHAN-LOAI",
+   "chot": "[khoá hệ thống 16/12] _agent_that bỏ danh sách lệch thật của phân loại",
+   "tep": "tools/khoa_he_thong.py",
+   "cu": "    return {\"so\": [str(so)], \"lech\": [x[\"tep\"] for x in pl[\"that\"]],",
+   "moi": "    return {\"so\": [str(so)], \"lech\": [],",
+   "test": "tests/test_pr_cap_agent_20261216.py"
+  },
+  {
+   "ma": "KHPC-KET-CHO-THANH-DAT",
+   "chot": "[khoá hệ thống 16/12] kết luận chỉ còn ⏳ thành DAT ⇒ ghi khoá khi bản sao lệch byte",
+   "tep": "tools/khoa_he_thong.py",
+   "cu": "(CHO_PR_CAP if CHO in tts else DAT))\n    kq = {\"schema\"",
+   "moi": "(DAT if CHO in tts else DAT))\n    kq = {\"schema\"",
+   "test": "tests/test_pr_cap_agent_20261216.py"
+  },
+  {
+   "ma": "KHPC-KET-UU-TIEN-CHUA-DO",
+   "chot": "[khoá hệ thống 16/12] ⏳ lấn ⚪ trong kết luận — mục chưa đo được bị giấu",
+   "tep": "tools/khoa_he_thong.py",
+   "cu": "    ket = CHUA_DAT if DO in tts else (CHUA_DO if CHUA_DO_TT in tts else (CHO_PR_CAP if CHO in tts else DAT))",
+   "moi": "    ket = CHUA_DAT if DO in tts else (CHO_PR_CAP if CHO in tts else (CHUA_DO if CHUA_DO_TT in tts else DAT))",
+   "test": "tests/test_pr_cap_agent_20261216.py"
+  },
+  {
+   "ma": "KHPC-MA-THOAT-CHO",
+   "chot": "[khoá hệ thống 16/12] mã thoát CHO_PR_CAP = 0 (như đạt)",
+   "tep": "tools/khoa_he_thong.py",
+   "cu": "MA_THOAT = {DAT: 0, CHUA_DAT: 1, CHUA_DO: 2, CHO_PR_CAP: 4}",
+   "moi": "MA_THOAT = {DAT: 0, CHUA_DAT: 1, CHUA_DO: 2, CHO_PR_CAP: 0}",
+   "test": "tests/test_pr_cap_agent_20261216.py"
+  },
+  {
+   "ma": "KHPC-LOP-HE-CHO-XANH",
+   "chot": "[khoá hệ thống 16/12] (1) viec_cho của governor bị coi là 🟢",
+   "tep": "tools/khoa_he_thong.py",
+   "cu": "tt = DO if (viec_he or nguoi) else (CHUA_DO_TT if chua else (CHO if cho else XANH))",
+   "moi": "tt = DO if (viec_he or nguoi) else (CHUA_DO_TT if chua else XANH)",
+   "test": "tests/test_pr_cap_agent_20261216.py"
+  },
+  {
+   "ma": "KHPC-NAM-TRUC-PHAN-CHIEU-CHO",
+   "chot": "[khoá hệ thống 16/12] (9) trục phản chiếu ⏳ thành 🟢",
+   "tep": "tools/khoa_he_thong.py",
+   "cu": "else (CHO if CHO in tts else XANH))\n",
+   "moi": "else XANH)\n",
+   "test": "tests/test_pr_cap_agent_20261216.py"
+  },
+  {
+   "ma": "KHPC-NAM-TRUC-TU-KHAI-CHO",
+   "chot": "[khoá hệ thống 16/12] phép đo riêng năm trục tự khai ⏳ được (lạ phải ⇒ ⚪)",
+   "tep": "tools/khoa_he_thong.py",
+   "cu": "            if x.get(\"tt\") not in (XANH, DO, CHUA_DO_TT):",
+   "moi": "            if x.get(\"tt\") not in (XANH, DO, CHUA_DO_TT, CHO):",
+   "test": "tests/test_pr_cap_agent_20261216.py"
+  },
+  {
+   "ma": "GSPC-CHO-CHE-LOI",
+   "chot": "[GS-02 16/12] còn lệch thật mà GS-02 vẫn báo chờ PR cặp",
+   "tep": "tools/giam_sat_agent.py",
+   "cu": "    if not loi and pl[\"cho\"]:",
+   "moi": "    if pl[\"cho\"]:",
+   "test": "tests/test_pr_cap_agent_20261216.py"
+  },
+  {
+   "ma": "GSPC-BO-LECH-THAT",
+   "chot": "[GS-02 16/12] lệch thật (không PR cặp / không tra được) bị bỏ khỏi lỗi",
+   "tep": "tools/giam_sat_agent.py",
+   "cu": "    loi += [f\"{x['tep'][:-3]}: bản sao lệch nguồn — {x['ly_do']}\" for x in pl[\"that\"]]",
+   "moi": "    loi += []",
+   "test": "tests/test_pr_cap_agent_20261216.py"
+  },
+  {
+   "ma": "GSPC-LENH-PR-TRUNG",
+   "chot": "[GS-02 16/12] lệch tạm vẫn xui chạy đồng bộ ⇒ mở PR cặp TRÙNG",
+   "tep": "tools/giam_sat_agent.py",
+   "cu": "                  lenh=\"gh pr list --state open  # chờ PR cặp gộp — không mở PR cặp trùng\",",
+   "moi": "                  lenh=\"python3 ../tools/dong_bo_agent_y_khoa.py\",",
+   "test": "tests/test_pr_cap_agent_20261216.py"
+  },
+  {
+   "ma": "GVPC-CHO-THANH-LA",
+   "chot": "[governor 16/12] CHO_PR_CAP rơi vào «trạng thái lạ» ⇒ ⚪ giả",
+   "tep": "tools/governor_nghien_cuu.py",
+   "cu": "_LOP_HE_CHO = frozenset({\"CHO_PR_CAP\"})",
+   "moi": "_LOP_HE_CHO = frozenset()",
+   "test": "tests/test_pr_cap_agent_20261216.py"
+  },
+  {
+   "ma": "GVPC-LUOT-MA-CHO",
+   "chot": "[governor 16/12] lượt tuần còn chờ PR cặp mà mã 0 (như sạch)",
+   "tep": "tools/governor_nghien_cuu.py",
+   "cu": "    elif viec_cho_chung or any(tong[k]",
+   "moi": "    elif any(tong[k]",
+   "test": "tests/test_pr_cap_agent_20261216.py"
+  },
+  {
+   "ma": "GVPC-LOP-HE-SONG-VIEC-CHO",
+   "chot": "[governor 16/12] lop-he sống bỏ viec_cho ⇒ khoá hệ thống không thấy ⏳",
+   "tep": "tools/governor_nghien_cuu.py",
+   "cu": "\"viec_nguoi\": lh[\"viec_nguoi\"], \"viec_cho\": lh[\"viec_cho\"],",
+   "moi": "\"viec_nguoi\": lh[\"viec_nguoi\"],",
+   "test": "tests/test_pr_cap_agent_20261216.py"
+  }
+ ]
+}
