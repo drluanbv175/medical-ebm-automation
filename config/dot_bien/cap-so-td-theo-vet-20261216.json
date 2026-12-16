@@ -1,0 +1,29 @@
+{
+  "ghi_chu": "16/12/2026 — cấp số mục kiểm soát thay đổi (TD) = số lớn nhất trên sổ của nhánh LẪN vết kiểm toán hệ + 1 (sự cố thật: các phiên song song đếm mục trên nhánh riêng ⇒ TD-20261215-v1-33/-35/-39 trùng mã, hai PR cùng mã v1-39 không gộp chung được).",
+  "dot_bien": [
+    {
+      "ma": "KC-KHT-CAP-SO-THEO-VET",
+      "chot": "[khoá hệ thống · TD] số TD tính cả sự kiện ở vết kiểm toán chung (nhánh thiếu mục của phiên khác không cấp trùng mã)",
+      "tep": "tools/khoa_he_thong.py",
+      "cu": "            if e.get(\"loai\") == LOAI_THAY_DOI and ct.get(\"phien_ban\") == so and k:",
+      "moi": "            if False:",
+      "test": "tests/test_khoa_he_thong_cap_so_td_theo_vet_20261216.py"
+    },
+    {
+      "ma": "KC-KHT-CAP-SO-LON-NHAT",
+      "chot": "[khoá hệ thống · TD] số TD = số lớn nhất đã dùng + 1, không phải đếm mục (sổ thiếu mục giữa không cấp lại số đã dùng)",
+      "tep": "tools/khoa_he_thong.py",
+      "cu": "max(da_dung, default=0) + 1:02d}",
+      "moi": "len(da_dung) + 1:02d}",
+      "test": "tests/test_khoa_he_thong_cap_so_td_theo_vet_20261216.py"
+    },
+    {
+      "ma": "KC-KHT-CAP-SO-DUNG-PHIEN-BAN",
+      "chot": "[khoá hệ thống · TD] chỉ tính số của ĐÚNG phiên bản khoá đang cấp (số của phiên bản khác không đẩy số)",
+      "tep": "tools/khoa_he_thong.py",
+      "cu": "        if m.get(\"phien_ban\") == so and k:",
+      "moi": "        if k:",
+      "test": "tests/test_khoa_he_thong_cap_so_td_theo_vet_20261216.py"
+    }
+  ]
+}

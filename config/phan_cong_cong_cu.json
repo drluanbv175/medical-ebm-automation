@@ -499,6 +499,10 @@
    "pham_vi": "ngoai_pham_vi",
    "ly_do": "hạ tầng CI dùng chung cho MỌI test của repo (lâm sàng + nghiên cứu): chia làn Windows của offline-ci thành mảnh, mỗi tệp test đúng một mảnh (bác sĩ 13/12/2026) — không phải công cụ một nhiệm vụ G0–G10; chốt: tests/test_chia_manh_ci_20261213.py + job ci-ok"
   },
+  "kiem_nhanh_truoc_day.py": {
+   "pham_vi": "ngoai_pham_vi",
+   "ly_do": "hạ tầng đẩy mã dùng chung cho MỌI thay đổi của repo (lâm sàng + nghiên cứu): kiểm nhanh lỗi cơ học (newline, sổ đột biến, ruff, manifest, kiểm soát thay đổi, test hệ thật) ở hook pre-push trước khi chờ CI (bác sĩ 16/12/2026) — không phải công cụ một nhiệm vụ G0–G10; chốt: tests/test_kiem_nhanh_truoc_day_20261216.py"
+  },
   "anh_xa_nist_ai.py": {
    "pham_vi": "ngoai_pham_vi",
    "ly_do": "khung quản trị AI của TOÀN HỆ (lâm sàng + nghiên cứu): đo ánh xạ NIST AI RMF 1.0 / NIST AI 600-1 / WHO LMM 2024 ↔ chốt của hệ và sổ kiểm kê mô hình AI quét cả tools/ lẫn app/ — không phải tiêu chí của một cổng G (văn bản tự khai, bản rà hệ 10 cổng 13/12/2026 §3.5); chốt: tests/test_anh_xa_nist_ai_20261213.py"
@@ -1069,6 +1073,20 @@
     "nt:kiem_soat_cl": "lượt giả lập đỏ chặn CI"
    }
   },
+  "giai_trinh_so_cai.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "dieu-phoi-g10",
+   "cong": ["G2", "G10"],
+   "nhiem_vu": ["G10-T1"],
+   "viec": "giải trình bản ghi sổ cái phê duyệt hết hiệu lực hoặc ký trước khâu đứng trước; tự chèn vào gói quyết định G10 và phụ lục hồ sơ HĐĐĐ",
+   "nguoi_dung_phu": ["dieu-phoi-g2", "so-cai-ghi-nho", "dao-duc-dang-ky"],
+   "nguoi_kiem": [],
+   "chot_kiem": ["tools/kiem_chi_tiet_he_nghien_cuu.py", "tests/test_giai_trinh_so_cai_20261216.py"],
+   "nguyen_tac": {
+    "nt:trung_thuc": "mọi bản ghi đã ký được giải trình nguyên trạng, không sửa hay xoá sổ cái",
+    "nt:dao_duc": "phụ lục HĐĐĐ nói rõ phê duyệt nào được ký trước chấp thuận đạo đức"
+   }
+  },
   "gia_lap_chan_thuc.py": {
    "pham_vi": "nghien_cuu",
    "chu": "dieu-phoi-nghien-cuu",
@@ -1247,6 +1265,48 @@
    "nguyen_tac": {
     "nt:tai_lap": "tính tất định, cùng tham số cho cùng kết quả",
     "nt:trung_thuc": "đơn giá/utility có nguồn hoặc chủ nhiệm cung cấp"
+   }
+  },
+  "hien_chuong_dmc.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "an-toan-nghien-cuu",
+   "cong": ["G2"],
+   "nhiem_vu": ["G2-T2"],
+   "viec": "DAMOCLES 2005: mục 4 kế hoạch an toàn nói rõ có/không lập DSMB, hiến chương G2 7 mục, sổ khuyến nghị G5 3 mục",
+   "nguoi_dung_phu": ["dao-duc-dang-ky", "quan-ly-du-lieu"],
+   "nguoi_kiem": [],
+   "chot_kiem": ["tools/g2_quality_gate.py", "tools/g5_quality_gate.py", "tests/test_chuan_vong_doi_damocles_20261215.py"],
+   "nguyen_tac": {
+    "tong:dao_duc": "hội đồng giám sát dữ liệu độc lập bảo vệ người tham gia thử nghiệm can thiệp",
+    "nt:trung_thuc": "không suy «không lập» khi kế hoạch an toàn không nói rõ; không bịa phiên họp"
+   }
+  },
+  "ket_cuc_consort.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "thiet-ke-nghien-cuu",
+   "cong": ["G1"],
+   "nhiem_vu": ["G1-T1"],
+   "viec": "CONSORT-Outcomes 2022: chỉ số phân tích và cách tổng hợp của kết cục chính thử nghiệm",
+   "nguoi_dung_phu": ["viet-ban-thao"],
+   "nguoi_kiem": [],
+   "chot_kiem": ["tools/g1_quality_gate.py", "tools/tieu_chi_ban_thao.py", "tests/test_chuan_vong_doi_consort_outcomes_20261215.py"],
+   "nguyen_tac": {
+    "nt:khoa_hoc": "kết cục chính định nghĩa đủ để tái lập phân tích",
+    "nt:trung_thuc": "không viết câu thay khi G1 chưa khai"
+   }
+  },
+  "rob_me.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "meta-phan-tich",
+   "cong": ["G6"],
+   "nhiem_vu": ["G6-T2"],
+   "viec": "ROB-ME 2023: phán xét nguy cơ sai lệch do thiếu bằng chứng cho từng phép gộp (G6-AUTO-18, PRISMA 2020 mục 21)",
+   "nguoi_dung_phu": ["tong-quan-y-van", "viet-ban-thao"],
+   "nguoi_kiem": [],
+   "chot_kiem": ["tools/g6_quality_gate.py", "tests/test_chuan_vong_doi_rob_me_20261215.py"],
+   "nguyen_tac": {
+    "nt:khoa_hoc": "tổng quan có gộp phải đánh giá sai lệch do kết quả vắng",
+    "nt:trung_thuc": "phán xét là của nhóm tổng quan — máy không tự gán mức"
    }
   },
   "hinh_g6.py": {
@@ -3440,6 +3500,20 @@
     "tong:dat_chuan": "hệ thống chỉ khoá khi MỌI lớp năng lực đạt — mục 👤 chờ bác sĩ hay ⚪ chưa đo không bao giờ khoá được (bác sĩ 09/12 + 10/12/2026)",
     "nt:kiem_soat_cl": "sau khoá, tệp vùng khoá đổi mà không có mục kiểm soát thay đổi ⇒ CI đỏ (ICH E6(R3) kiểm soát phiên bản hệ thống máy tính)",
     "nt:tai_lap": "mỗi phiên bản khoá ghi commit + bảng kê blob-sha + băm đánh giá — dựng lại đúng bộ máy đã dùng cho một đề tài"
+   }
+  },
+  "pr_cap_agent.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "dieu-phoi-nghien-cuu",
+   "cong": ["*"],
+   "viec": "phân biệt bản sao agent lệch TẠM (PR cặp đang mở mang đúng byte bên kia: gốc trước · y khoa trước · hội tụ — băm blob git qua một truy vấn GraphQL mỗi repo) với lệch THẬT (không PR cặp · PR xếp chồng mang byte khác · mở quá 72 giờ · không tra được GitHub) cho khoá hệ thống (6), GS-02 và lớp hệ Governor — ⏳ CHO_PR_CAP không bao giờ là đạt; chỉ đọc",
+   "nguoi_dung_phu": [],
+   "nguoi_kiem": [],
+   "chot_kiem": ["tests/test_pr_cap_agent_20261216.py"],
+   "nguyen_tac": {
+    "nt:khach_quan": "lệch tạm có tên riêng đo bằng dữ liệu GitHub thật — không xanh giả, không đỏ giả; không tra được ⇒ giữ đỏ (fail-closed)",
+    "nt:kiem_soat_cl": "trạng thái chờ có trần 72 giờ — không thành nơi trú vĩnh viễn của bản sao lệch",
+    "tong:kiem_chung": "so từng byte bằng băm blob git, không dựa lời khai của PR"
    }
   },
   "so_khoa.py": {

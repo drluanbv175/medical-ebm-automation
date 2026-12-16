@@ -172,6 +172,10 @@ _LOP_HE_VIEC = frozenset({"HONG", "THIEU_PHEP_KIEM", "LOI", "CAN_RA_SOAT"})
 _LOP_HE_KHONG_DO = frozenset({"CHUA_KIEM", "CAN_KIEM_LAI", "KHONG_DO_DUOC"})
 # 07/12/2026 — phần máy đã xong, chỉ còn lời duyệt nguyên văn của bác sĩ ⇒ việc 👤 (không phải đạt, không phải lỗi hệ).
 _LOP_HE_NGUOI = frozenset({"CHO_BAC_SI"})
+# 16/12/2026 — bản sao agent lệch TẠM vì PR cặp đang mở mang đúng byte (GS-02, `pr_cap_agent.py`) ⇒ ⏳ `viec_cho`: không
+# phải đạt, không phải việc của ai (tự hết khi PR cặp gộp; mở PR cặp nữa là TRÙNG). Không đổi mã thoát `lop-he`
+# (như việc người).
+_LOP_HE_CHO = frozenset({"CHO_PR_CAP"})
 
 ChayLenh = Callable[[List[str], int], Tuple[int, str, str]]
 
@@ -1263,20 +1267,25 @@ def luot(studies: Optional[List[str]] = None, chay: ChayLenh = _chay_that, *, re
     chung += lop_he["khong_do"]
     viec_he_chung += lop_he["viec_he"]
     viec_nguoi_chung: List[Dict[str, Any]] = list(lop_he["viec_nguoi"])
+    viec_cho_chung: List[Dict[str, Any]] = list(lop_he["viec_cho"])
     de_tai = [do_mot_de_tai(st, chay, cong_chan) for st in studies]
     tong = {k: sum(len(d[k]) for d in de_tai) for k in ("vo_khoa", "viec_he", "cho_toi_luot", "cho_nguoi", "goi_ky",
                                                           "cong_chan_bao", "khong_do")}
     tong["khong_do"] += len(chung)
     tong["viec_he"] += len(viec_he_chung)
     tong["cho_nguoi"] += len(viec_nguoi_chung)
+    # 16/12/2026: chờ PR cặp gộp tính như «chờ tới lượt» — còn việc đang dở (mã 1), không phải lỗi; trước đây GS-02 lệch
+    # vào `viec_he` cũng cho mã 1 ⇒ mã thoát của lượt không đổi. Không thêm khoá vào `tong` (khuôn đã có người đọc).
     if tong["khong_do"]:
         ma = 2
-    elif any(tong[k] for k in ("vo_khoa", "viec_he", "cho_toi_luot", "cho_nguoi", "goi_ky", "cong_chan_bao")):
+    elif viec_cho_chung or any(tong[k] for k in ("vo_khoa", "viec_he", "cho_toi_luot", "cho_nguoi", "goi_ky",
+                                                 "cong_chan_bao")):
         ma = 1
     else:
         ma = 0
     return {"schema": SCHEMA_LUOT, "luc": luc.isoformat(timespec="seconds"), "de_tai": de_tai,
             "khong_do_chung": chung, "viec_he_chung": viec_he_chung, "viec_nguoi_chung": viec_nguoi_chung,
+            "viec_cho_chung": viec_cho_chung,
             "vet_chung": vet, "lop_he": lop_he["tom_tat"], "tong": tong, "ma_thoat": ma}
 
 
@@ -1304,10 +1313,11 @@ def _nhom_theo_tham_quyen(ds: List[Dict[str, Any]]) -> List[Tuple[Tuple[str, ...
 
 def do_lop_he(chay: ChayLenh, vet: Optional[List[Dict[str, Any]]] = None) -> Dict[str, Any]:
     """⑬ Đo các lớp hệ thống (kiểm chứng · giám sát agent · quy chuẩn · yêu cầu hoàn thiện của bác sĩ) — chỉ đọc.
-    Trả {khong_do, viec_he, viec_nguoi, tom_tat}."""
+    Trả {khong_do, viec_he, viec_nguoi, viec_cho, tom_tat}."""
     khong_do: List[Dict[str, Any]] = []
     viec_he: List[Dict[str, Any]] = []
     viec_nguoi: List[Dict[str, Any]] = []
+    viec_cho: List[Dict[str, Any]] = []
     tom_tat: Dict[str, Any] = {}
     for tep, ten, khoa, lenh_md in _LOP_HE:
         nguon = tep[:-3]
@@ -1325,10 +1335,11 @@ def do_lop_he(chay: ChayLenh, vet: Optional[List[Dict[str, Any]]] = None) -> Dic
         hong = [x for x in muc if isinstance(x, dict) and x.get("trang_thai") in _LOP_HE_VIEC]
         chua = [x for x in muc if isinstance(x, dict) and x.get("trang_thai") in _LOP_HE_KHONG_DO]
         nguoi = [x for x in muc if isinstance(x, dict) and x.get("trang_thai") in _LOP_HE_NGUOI]
+        cho = [x for x in muc if isinstance(x, dict) and x.get("trang_thai") in _LOP_HE_CHO]
         chua += [{"ma": str(x.get("ma") if isinstance(x, dict) else "?"),
                   "chi_tiet": [f"trạng thái lạ {x.get('trang_thai') if isinstance(x, dict) else x!r}"]}
                  for x in muc if not (isinstance(x, dict) and x.get("trang_thai")
-                                      in _LOP_HE_VIEC | _LOP_HE_KHONG_DO | _LOP_HE_NGUOI | {"DAT"})]
+                                      in _LOP_HE_VIEC | _LOP_HE_KHONG_DO | _LOP_HE_NGUOI | _LOP_HE_CHO | {"DAT"})]
         loi_chung = [str(x) for x in kq.get("loi_chung") or []]
         # Đạt = đúng trạng thái DAT (07/12/2026: trước đây «còn lại» — mục chờ bác sĩ sẽ bị đếm nhầm là đạt).
         dat = sum(1 for x in muc if isinstance(x, dict) and x.get("trang_thai") == "DAT")
@@ -1360,11 +1371,16 @@ def do_lop_he(chay: ChayLenh, vet: Optional[List[Dict[str, Any]]] = None) -> Dic
             viec_nguoi.append(_viec(nguon, _gop_muc(ten, nhom, "chờ bác sĩ duyệt"),
                                     str(nhom[0].get("lenh") or lenh_md), tham_quyen=list(tq) or None,
                                     du_thao=du_thao or None))
+        if cho:
+            viec_cho.append(_viec(nguon, _gop_muc(ten, cho, "chờ PR cặp gộp"),
+                                  str(cho[0].get("lenh") or lenh_md)))
         if not muc:
             khong_do.append(_viec(nguon, f"{ten}: không có mục nào để đo", f"python3 tools/{tep} kiem"))
         tom_tat[nguon] = {"ten": ten, "ma_thoat": rc, "doc_duoc": True, "dat": dat, "can_sua": len(hong),
-                          "chua_do": len(chua), "cho_bac_si": len(nguoi), "loi_chung": len(loi_chung)}
-    return {"khong_do": khong_do, "viec_he": viec_he, "viec_nguoi": viec_nguoi, "tom_tat": tom_tat}
+                          "chua_do": len(chua), "cho_bac_si": len(nguoi), "loi_chung": len(loi_chung),
+                          **({"cho_pr_cap": len(cho)} if cho else {})}
+    return {"khong_do": khong_do, "viec_he": viec_he, "viec_nguoi": viec_nguoi, "viec_cho": viec_cho,
+            "tom_tat": tom_tat}
 
 
 def lop_he_song(chay: Optional[ChayLenh] = None, *, bay_gio: Optional[dt.datetime] = None) -> Dict[str, Any]:
@@ -1376,13 +1392,16 @@ def lop_he_song(chay: Optional[ChayLenh] = None, *, bay_gio: Optional[dt.datetim
     trong vài giây và không cần `cryptography` (không kiểm chữ ký sổ cái) ⇒ hòm việc gọi lệnh này mỗi lần làm mới
     thay cho phần tương ứng của ảnh chụp tuần. Phân loại DUY NHẤT ở `do_lop_he` — không chép logic sang repo gốc.
     Mã thoát: 2 còn mục chưa đo được · 1 còn việc hệ · 0 còn lại. `viec_nguoi` (👤 chờ bác sĩ duyệt, 07/12/2026) KHÔNG
-    đổi mã thoát — hòm việc ở repo gốc kiểm mã thoát theo `khong_do`/`viec_he` và đọc `viec_nguoi` riêng."""
+    đổi mã thoát — hòm việc ở repo gốc kiểm mã thoát theo `khong_do`/`viec_he` và đọc `viec_nguoi` riêng. `viec_cho`
+    (bản sao agent chờ PR cặp gộp, 16/12/2026) cũng không đổi mã thoát; khoá hệ thống đọc nó thành ⏳, không bao giờ
+    đạt."""
     luc = (bay_gio or dt.datetime.now(dt.timezone.utc)).astimezone(dt.timezone.utc)
     vet: List[Dict[str, Any]] = []
     lh = do_lop_he(chay or _chay_that, vet)
     ma = 2 if lh["khong_do"] else (1 if lh["viec_he"] else 0)
     return {"schema": SCHEMA_LOP_HE, "luc": luc.isoformat(timespec="seconds"), "khong_do": lh["khong_do"],
-            "viec_he": lh["viec_he"], "viec_nguoi": lh["viec_nguoi"], "tom_tat": lh["tom_tat"], "vet": vet,
+            "viec_he": lh["viec_he"], "viec_nguoi": lh["viec_nguoi"], "viec_cho": lh["viec_cho"],
+            "tom_tat": lh["tom_tat"], "vet": vet,
             "ma_thoat": ma}
 
 
@@ -1429,6 +1448,8 @@ def bao_cao_md(kq: Dict[str, Any], toi_da_ngay: Optional[int] = None,
         d.append(f"🤖 {x['mo_ta']} — `{x['lenh']}`")
     for x in kq.get("viec_nguoi_chung") or []:
         d.append(f"👤 {x['mo_ta']} — `{x['lenh']}`")
+    for x in kq.get("viec_cho_chung") or []:
+        d.append(f"⏳ {x['mo_ta']}")
     lh = kq.get("lop_he")
     if isinstance(lh, dict) and lh:
         d += ["", "## Các lớp hệ thống (kiểm chứng · giám sát agent · quy chuẩn · yêu cầu hoàn thiện của bác sĩ)"]
@@ -1438,6 +1459,7 @@ def bao_cao_md(kq: Dict[str, Any], toi_da_ngay: Optional[int] = None,
             else:
                 d.append(f"- {x.get('ten')}: 🟢 {x.get('dat', 0)} đạt · 🤖 {x.get('can_sua', 0)} cần sửa · "
                          + (f"👤 {x['cho_bac_si']} chờ bác sĩ duyệt · " if x.get("cho_bac_si") else "")
+                         + (f"⏳ {x['cho_pr_cap']} chờ PR cặp gộp · " if x.get("cho_pr_cap") else "")
                          + f"⚪ {x.get('chua_do', 0)} chưa đo được")
         d.append("")
     for st in kq.get("de_tai") or []:

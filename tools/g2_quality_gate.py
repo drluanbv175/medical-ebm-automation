@@ -30,6 +30,7 @@ import annex2_quality_gate as A2X
 import bien_the_thiet_ke as BTTK
 import cong_song as CS
 import gate_contract as GC
+import hien_chuong_dmc as DMC
 import pii_van_ban as PII
 import pipeline_freshness as PF
 import placeholder_contract as PC
@@ -83,6 +84,13 @@ WHO_TRDS_LABELS = {
 }
 
 STANDARDS_BASIS = (
+    {
+        # 15/12/2026: thi hành ở hien_chuong_dmc (DAMOCLES Study Group, Lancet 2005;365:711-22).
+        "standard": "DAMOCLES 2005",
+        "scope": "Hiến chương hội đồng giám sát dữ liệu khi kế hoạch an toàn khai CÓ lập DSMB/DMC (G2-AUTO-07)",
+        "pmid": "15721478",
+        "doi": "10.1016/S0140-6736(05)17965-3",
+    },
     {
         "standard": "WMA Declaration of Helsinki 2024",
         "scope": "Ethics review, consent, protocol amendments and registration before recruitment",
@@ -328,9 +336,20 @@ def kiem_ke_hoach_an_toan(out_dir: Path, study: str, design_code: str,
             van_de.append(f"thiếu mục «{tieu_de}»")
         elif not phan[so].strip() or PC.co_o_trong(phan[so]):
             van_de.append(f"mục {so} còn trống/ô [CẦN]")
+    # 15/12/2026 — DAMOCLES 2005 (PMID 15721478): mục 4 phải nói RÕ có hay không lập hội đồng giám sát dữ liệu; có lập
+    # ⇒ hiến chương riêng đủ bảy mục (hien_chuong_dmc). Trước đây «DSMB gồm 3 người» là đủ cho G2-AUTO-07.
+    lap = DMC.khai_lap_dmc(phan.get("4", "")) if "4" in phan else None
+    if "4" in phan and phan["4"].strip() and not PC.co_o_trong(phan["4"]) and lap is None:
+        van_de.append("mục 4 chưa nói rõ có hay không lập hội đồng giám sát dữ liệu (DSMB/DMC)")
+    if lap is True:
+        van_de += [f"{DMC.ten_hien_chuong(study)} ({DMC.VERSION}): {x}" for x in DMC.kiem_hien_chuong(out_dir, study)]
     if _g2_meta(meta or {}).get("safety_plan_confirmed") is not True:
         van_de.append("PI chưa ghi gate_params.G2.safety_plan_confirmed=true")
-    return ("REVIEW", f"{ten}: " + "; ".join(van_de)) if van_de else ("PASS", f"{ten} đủ 5 mục; PI đã xác nhận")
+    if van_de:
+        return "REVIEW", f"{ten}: " + "; ".join(van_de)
+    them = (f"; hiến chương {DMC.ten_hien_chuong(study)} đủ 7 mục {DMC.VERSION}" if lap
+            else "; mục 4 khai không lập DSMB/DMC")
+    return "PASS", f"{ten} đủ 5 mục{them}; PI đã xác nhận"
 
 
 # ── Liêm chính NỘI DUNG HIỆN HÀNH của hồ sơ (G2-02, CHUNG-G) ────────────────────────────────────────────────────────

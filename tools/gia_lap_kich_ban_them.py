@@ -1170,6 +1170,21 @@ def ho_so_tron_vong() -> Dict[str, Dict[str, Any]]:
             "ky_G2": {**_ky_g2("NOT_APPLICABLE", "REGISTERED", mien_icf=True,
                                quyet_dinh="EXEMPT", registry="PROSPERO", ma_dk="CRD42099999999"),
                       "--g2-first-search-date": "<+15>"},
+            # 15/12/2026 (ROB-ME 2023, PMID 37984978 — G6-AUTO-18): nhóm tổng quan khai phán xét nguy cơ sai lệch do
+            # thiếu bằng chứng cho phép gộp chính, đủ hai vế (kết quả đã biết vắng · chưa biết vắng) + mức + lý do.
+            # Văn bản mô tả QUY TRÌNH của đề tài giả lập, không khẳng định gì về thử nghiệm thật.
+            "G6": {"rob_me": [{
+                "tong_hop": "Nhập viện vì suy tim — thuốc ức chế SGLT2 so với giả dược hoặc điều trị chuẩn (RR gộp)",
+                "ket_qua_biet_vang": ("đối chiếu bản ghi đăng ký và đề cương của từng thử nghiệm đưa vào với phiếu "
+                                      "trích xuất: không thử nghiệm nào đo kết cục nhập viện vì suy tim mà không báo "
+                                      "cáo kết quả dùng được cho phép gộp"),
+                "ket_qua_chua_biet_vang": ("tìm cả sổ đăng ký thử nghiệm (ClinicalTrials.gov, WHO ICTRP) để phát hiện "
+                                           "thử nghiệm đã hoàn tất mà chưa công bố; hiệu ứng nghiên cứu nhỏ xét theo "
+                                           "kiểm định Egger khi đủ số thử nghiệm theo SAP §5"),
+                "phan_doan": "thap",
+                "ly_do": ("không có kết quả đã biết là vắng; tìm kiếm phủ sổ đăng ký thử nghiệm; các thử nghiệm "
+                          "lớn đa trung tâm chiếm phần lớn trọng số"),
+            }]},
             # 22/11/2026 (PRISMA 2020 mục 16b): nhóm sàng lọc ghi các báo cáo đọc toàn văn có vẻ đạt tiêu chí (thuốc ức
             # chế SGLT2, kết cục nhập viện vì suy tim, thử nghiệm ngẫu nhiên) nhưng bị loại — thử nghiệm THẬT, PMID và
             # tác giả đầu đã tra PubMed 22/11/2026, kiểm rút bài (check_citation_retraction.py: không rút); lý do loại

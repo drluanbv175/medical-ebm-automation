@@ -85,9 +85,9 @@
     {"ma_so": "GRIPP2-2017", "cong": ["G7"]},
     {"ma_so": "TIDIER-2014", "cong": ["G1"]},
     {"ma_so": "GRADE-2008", "cong": ["G7"]},
-    {"ma": "PRECIS-2-2015", "ten": "PRECIS-2 — mức thực dụng của thiết kế thử nghiệm", "trich": "Loudon K và cs. BMJ 2015;350:h2147", "pmid": "25956159", "doi": "10.1136/bmj.h2147", "cong": ["G1"]},
-    {"ma": "CONSORT-OUTCOMES-2022", "ten": "CONSORT-Outcomes 2022 — báo cáo kết cục trong thử nghiệm", "trich": "Butcher NJ và cs. JAMA 2022", "pmid": "36511921", "doi": "10.1001/jama.2022.21022", "cong": ["G7"]},
-    {"ma": "ROB-ME-2023", "ten": "ROB-ME — nguy cơ sai lệch do thiếu bằng chứng trong phân tích gộp", "trich": "Page MJ và cs. BMJ 2023", "pmid": "37984978", "doi": "10.1136/bmj-2023-076754", "cong": ["G6"]},
-    {"ma": "DAMOCLES-2005", "ten": "Hiến chương hội đồng giám sát dữ liệu (DAMOCLES)", "trich": "DAMOCLES Study Group. Lancet 2005", "pmid": "15721478", "doi": "10.1016/S0140-6736(05)17965-3", "cong": ["G2", "G5"]}
+    {"ma_so": "PRECIS-2-2015", "cong": ["G1"]},
+    {"ma_so": "CONSORT-OUTCOMES-2022", "cong": ["G1", "G7"]},
+    {"ma_so": "ROB-ME-2023", "cong": ["G6"]},
+    {"ma_so": "DAMOCLES-2005", "cong": ["G2", "G5"]}
   ]
 }

@@ -13,8 +13,8 @@
    "ma": "KHT9-KHONG-RIENG",
    "chot": "[khoá hệ thống] trục không có phép đo riêng ⇒ ⚪",
    "tep": "tools/khoa_he_thong.py",
-   "cu": "(CHUA_DO_TT if (CHUA_DO_TT in tts or not ds) else XANH)",
-   "moi": "(CHUA_DO_TT if CHUA_DO_TT in tts else XANH)",
+   "cu": "(CHUA_DO_TT if (CHUA_DO_TT in tts or not ds) else (CHO if CHO in tts else XANH))",
+   "moi": "(CHUA_DO_TT if CHUA_DO_TT in tts else (CHO if CHO in tts else XANH))",
    "test": "tests/test_khoa_he_thong_nam_truc_20261211.py"
   },
   {
