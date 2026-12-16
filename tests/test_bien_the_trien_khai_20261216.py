@@ -90,6 +90,9 @@ def test_bo_tinh_g3_trien_khai_ra_dung_so_cua_its():
     a, b = CMB.tinh(TK, TS_ITS), CMB.tinh(ITS, TS_ITS)
     assert a["ket_qua"] == b["ket_qua"] and a["ket_qua"] is not None
     assert CMB.n_toi_thieu(TK, TS_ITS)["n"] == CMB.n_toi_thieu(ITS, TS_ITS)["n"]
+    # cửa G3 (`_kiem_bo_tinh`): biến thể có bộ tính ⇒ thiếu tham số là lỗi, không im lặng qua (đột biến TK-CO-BO-TINH)
+    assert BT._kiem_bo_tinh(TK, {}) and BT._kiem_bo_tinh(TK, {}) == [
+        x.replace(ITS, TK) for x in BT._kiem_bo_tinh(ITS, {})]
 
 
 def test_k17_k18_ap_stari_cho_trien_khai_khong_keo_sang_its():
