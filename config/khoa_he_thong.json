@@ -1815,6 +1815,75 @@
     "vai": "agent",
     "ma": "dieu-phoi-nghien-cuu"
    }
+  },
+  {
+   "ma": "TD-20261216-v1-52",
+   "phien_ban": 1,
+   "luc": "2026-12-16T10:42:51Z",
+   "ly_do": "Chặn mở lại cổng đã khoá không căn cứ (đo 16/12/2026 so_khoa.py tan-suat: 29 lần mở cổng hai đề tài thật; 6 lần «chuẩn đổi» CAPA-20261209-01 mở không đo tác động, 4 lần G1/G3 mở thừa). so_khoa.py mo: --nhom-mo bắt buộc; chuan_doi ⇒ --dot + phép đo đợt trên bản lưu phải KHONG_DAT, khâu hạ nguồn không mở kéo theo; tan-suat đo «mở thừa»; dạy dieu-phoi-g0/dieu-phoi-nghien-cuu (PR cặp gốc).",
+   "tep": [
+    "tools/so_khoa.py",
+    "tools/dot_chuan.py",
+    "tools/buoc_dang_mo.py",
+    "tools/phan_tich_tac_dong.py",
+    "tests/test_so_khoa_mo_chuan_doi_20261216.py",
+    "tests/test_so_khoa_nguyen_nhan_mo_20261203.py",
+    "config/dot_bien/mo-vi-chuan-doi-20261216.json",
+    ".claude/agents/dieu-phoi-g0.md",
+    ".claude/agents/dieu-phoi-nghien-cuu.md",
+    "runtime/manifests/agent_source_manifest.csv"
+   ],
+   "can_cu": [
+    {
+     "loai": "commit",
+     "gia_tri": "2566540a"
+    },
+    {
+     "loai": "lenh",
+     "gia_tri": "python3 tools/so_khoa.py tan-suat"
+    },
+    {
+     "loai": "tieu_chi",
+     "gia_tri": "15/15 đột biến MCD-* bị bắt"
+    }
+   ],
+   "capa": null,
+   "tac_nhan": {
+    "vai": "he_thong",
+    "ma": "khoa_he_thong"
+   }
+  },
+  {
+   "ma": "TD-20261216-v1-62",
+   "phien_ban": 1,
+   "luc": "2026-12-16T14:44:27Z",
+   "ly_do": "Bảng giờ cân mảnh đột biến đứng yên từ 11/12 nên chỉ phủ 328/410 tệp test của sổ (đúng ngưỡng 80 %); PR #686 thêm một tệp test làm độ phủ tụt còn 79,8 %, hai job CI đỏ (test_bang_that_phu_so_va_bon_manh_can_theo_gio). Bổ sung giờ cho 83 tệp còn thiếu (đo Mac một lượt × 0,75 theo quy ước trong bảng, số cũ giữ nguyên) ⇒ phủ 411/411; ngưỡng và test không đổi.",
+   "tep": [
+    "config/dot_bien_thoi_gian.json"
+   ],
+   "can_cu": [
+    {
+     "loai": "commit",
+     "gia_tri": "0a3bb1b1"
+    },
+    {
+     "loai": "pr",
+     "gia_tri": "medical-ebm-automation#686"
+    },
+    {
+     "loai": "lenh",
+     "gia_tri": "python -m pytest tests/test_can_manh_thoi_gian_20261210.py"
+    },
+    {
+     "loai": "tieu_chi",
+     "gia_tri": "9/9 đột biến DB-MANH-TG-* bị bắt"
+    }
+   ],
+   "capa": null,
+   "tac_nhan": {
+    "vai": "he_thong",
+    "ma": "khoa_he_thong"
+   }
   }
  ]
 }

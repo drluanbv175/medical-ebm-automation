@@ -185,6 +185,58 @@ def tac_dong(dot: Dict[str, Any], exports: Path, study: Optional[str] = None, *,
             "capa_co_chu_dich": [f"{x['study']} {x['gate']} v{x['phien_ban']}" for x in khoa if x["ket"] == KHONG_DAT]}
 
 
+#: Trạng thái đợt cho phép MỞ khoá vì chuẩn đổi — đợt «du_thao» là chuẩn CHƯA có hiệu lực ⇒ không có căn cứ mở.
+TRANG_THAI_MO_DUOC = ("hieu_luc", "da_xu_ly")
+
+
+def kiem_mo_chuan_doi(ma_dot: str, study: str, gate: str, out_dir: Path, phien_ban: int, *,
+                      tep_so: Optional[Path] = None,
+                      ham_do: Optional[Callable[..., Dict[str, Any]]] = None) -> Dict[str, Any]:
+    """Điều kiện MỞ một khoá vì CHUẨN ĐỔI (`so_khoa.py mo --nhom-mo chuan_doi --dot <mã>`, 16/12/2026).
+
+    ★ VÌ SAO (đo 16/12/2026 trên vết QMS hai đề tài thật — `so_khoa.py tan-suat`): 6/29 lần mở cổng thuộc nhóm «chuẩn
+    đổi» (CAPA-20261209-01), mở KHÔNG có bước đo tác động; 4/6 lần là G1/G3 mở «kéo theo» chuẩn G0 rồi khoá lại KHÔNG
+    sinh phiên bản mới (nội dung không đổi) và còn buộc bác sĩ «cho qua» 3 lần lúc khoá lại. Chuẩn đổi chỉ là căn cứ mở
+    MỘT khoá khi chính khoá đó KHÔNG ĐẠT chuẩn mới, đo trên NỘI DUNG ĐÃ KHOÁ (bản lưu bất biến P-13):
+      · đợt không có trong sổ / sổ hỏng / đợt còn «du_thao» ⇒ không mở (chuẩn chưa hiệu lực);
+      · cổng KHÔNG thuộc «cong» của đợt ⇒ không mở — chuẩn của khâu khác không làm khoá này hết đạt; khâu hạ nguồn chỉ
+        mở khi nội dung của CHÍNH nó phải đổi (khai nhóm khác kèm căn cứ);
+      · phép đo của đợt trên bản lưu v<phien_ban>: DAT ⇒ không mở (khoá đạt chuẩn mới — giữ khoá); CHUA_DO (không có
+        phép đo, phép đo hỏng) ⇒ không mở (việc HỆ: hoàn tất phép đo trước); KHONG_DAT ⇒ được mở.
+    Trả {cho_mo, ket, ly_do, chi_tiet, ban_luu}. Chỉ đọc."""
+    ban_luu = f"v{int(phien_ban)}"
+    ra: Dict[str, Any] = {"cho_mo": False, "ket": CHUA_DO, "dot": ma_dot, "ban_luu": ban_luu, "chi_tiet": []}
+    try:
+        dot = tim_dot(doc_so(tep_so or TEP_SO), ma_dot)
+    except (OSError, ValueError) as exc:
+        return {**ra, "ly_do": f"không xác định được đợt chuẩn {ma_dot}: {exc}"}
+    if dot.get("trang_thai") not in TRANG_THAI_MO_DUOC:
+        return {**ra, "ly_do": f"đợt {ma_dot} đang «{dot.get('trang_thai')}» — chuẩn chưa có hiệu lực, chưa có căn cứ "
+                               "mở khoá nào"}
+    if gate not in dot["cong"]:
+        return {**ra, "ly_do": f"đợt {ma_dot} chỉ áp cho {', '.join(dot['cong'])}, không áp cho {gate} — chuẩn đổi của "
+                               f"khâu khác không làm khoá {gate} hết đạt. Khâu hạ nguồn chỉ mở khi nội dung của CHÍNH "
+                               f"nó phải đổi: khai nhóm nguyên nhân đúng (loi_noi_dung/khac) kèm căn cứ"}
+    try:
+        do = ham_do or _ham_do(dot.get("phep_do"))
+    except (ImportError, AttributeError) as exc:
+        return {**ra, "ly_do": f"không nạp được phép đo của đợt {ma_dot}: {exc} — việc HỆ: sửa phép đo trước"}
+    if do is None:
+        return {**ra, "ly_do": f"đợt {ma_dot} chưa có phép đo máy — chưa đo được khoá {gate} {ban_luu} có đạt "
+                               "chuẩn mới không; việc HỆ: dựng phép đo (phep_do) trước, chưa có căn cứ mở"}
+    try:
+        r = do(study, gate, Path(out_dir), ban_luu)
+    except Exception as exc:  # noqa: BLE001 — phép đo hỏng = chưa đo được, không phải căn cứ mở
+        r = {"ket": CHUA_DO, "chi_tiet": [f"phép đo hỏng: {type(exc).__name__}: {str(exc)[:160]}"]}
+    ket = r.get("ket") if r.get("ket") in MA_THOAT else CHUA_DO
+    ct = [str(x) for x in (r.get("chi_tiet") or [])][:8]
+    if ket == KHONG_DAT:
+        return {**ra, "cho_mo": True, "ket": ket, "chi_tiet": ct,
+                "ly_do": f"khoá {gate} {ban_luu} KHÔNG đạt chuẩn của đợt {ma_dot} (đo trên bản lưu bất biến)"}
+    return {**ra, "ket": ket, "chi_tiet": ct,
+            "ly_do": f"khoá {gate} {ban_luu} — {DE_XUAT[ket]} (phép đo đợt {ma_dot}: {ket})"}
+
+
 def in_tac_dong(kq: Dict[str, Any]) -> str:
     bt = {DAT: "🟢", KHONG_DAT: "🔴", CHUA_DO: "⚪"}
     dong = [f"{bt[kq['ket']]} Tác động đợt {kq['dot']} ({kq.get('trang_thai')}, hiệu lực {kq.get('hieu_luc') or 'chưa'}"
