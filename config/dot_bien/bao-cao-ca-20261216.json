@@ -45,8 +45,8 @@
    "ma": "BC-G3-MOT-NGUOI",
    "chot": "[Báo cáo ca] G3 từ chối n ≠ 1 (nhiều người là chuỗi ca)",
    "tep": "tools/co_mau_bien_the.py",
-   "cu": "    if n != 1:\n        loi.append(f\"co_mau.tham_so.n = ",
-   "moi": "    if n < 1:\n        loi.append(f\"co_mau.tham_so.n = ",
+   "cu": "    elif n != 1:\n        loi.append(f\"co_mau.tham_so.n = ",
+   "moi": "    elif n < 1:\n        loi.append(f\"co_mau.tham_so.n = ",
    "test": "tests/test_bien_the_bao_cao_ca_20261216.py"
   },
   {

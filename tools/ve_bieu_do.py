@@ -443,6 +443,11 @@ _TRUC_N1 = MAU_SO_DO_LUONG["rct"][:2] + [
     ("Đưa vào phân tích (từng người và gộp)", "chinh", "", "")]
 MAU_SO_DO_LUONG["n_cua_1"] = _TRUC_N1
 MAU_SO_DO_LUONG["gop_mang_luoi"] = MAU_SO_DO_LUONG["sr_ma"]   # PRISMA-NMA mục 17 dùng cùng các hộp PRISMA
+# 16/12/2026 (loại 3/23 — báo cáo ca): MỘT người bệnh chọn theo lý do báo cáo — không có khung mẫu, không ai bị loại;
+# luồng chỉ ghi người bệnh được xét và việc ký đồng ý cho công bố (CARE 2013 mục 13) trước khi trích hồ sơ. Hộp cuối =
+# 1 người phân tích của G6 (`n_total` của lượt mo_ta_ca).
+MAU_SO_DO_LUONG["mo_ta_ca"] = [("Người bệnh được xét báo cáo vì lý do báo cáo", "chinh", "", ""),
+                               ("Người bệnh ký đồng ý cho công bố — đưa vào báo cáo ca", "chinh", "", "")]
 MAU_SO_DO_LUONG_HAI_MAU: Dict[str, List[Tuple[str, str, str, str]]] = {"truoc_sau": [
     x for nh in ("Thời kỳ trước", "Thời kỳ sau") for x in (
         ("Đối tượng tiềm năng được tiếp cận", "chinh", nh, ""),

@@ -1935,6 +1935,7 @@
     "config/dot_bien_thoi_gian.json",
     "config/lop_quy_chuan.json",
     "config/pham_vi_loai_nghien_cuu.json",
+    "config/phan_cong_cong_cu.json",
     "runtime/manifests/agent_source_manifest.csv",
     "tests/fixtures/gia_lap_a12/a12_theo_pmid.json",
     "tests/test_bien_the_bao_cao_ca_20261216.py",

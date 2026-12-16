@@ -298,6 +298,20 @@
     "nt:tai_lap": "vẽ lại tất định từ cùng dữ liệu đã khoá"
    }
   },
+  "bieu_do_mo_ta_ca.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "phan-tich-thong-ke",
+   "cong": ["G6"],
+   "nhiem_vu": ["G6-T1"],
+   "viec": "hình dòng thời gian báo cáo ca: giá trị từng chỉ số lâm sàng ở mỗi mốc theo dõi (CARE 2013 mục 7, 10a), vẽ từ kết quả «mo_hinh_mo_ta_ca» của lượt G6",
+   "nguoi_dung_phu": [],
+   "nguoi_kiem": [],
+   "chot_kiem": ["tools/ve_bieu_do.py", "tests/test_bien_the_bao_cao_ca_20261216.py"],
+   "nguyen_tac": {
+    "nt:trung_thuc": "số trên hình là số của CÙNG kết quả mo_hinh_mo_ta_ca.phan_tich (cùng cột mốc, ngày mốc), không tính lại",
+    "nt:tai_lap": "vẽ lại tất định từ cùng dữ liệu đã khoá"
+   }
+  },
   "bieu_do_gop_mang_luoi.py": {
    "pham_vi": "nghien_cuu",
    "chu": "phan-tich-thong-ke",
@@ -2132,6 +2146,20 @@
    "nguyen_tac": {
     "nt:khoa_hoc": "mô hình hai tầng của loạt N-of-1 (Jiang 2025, PMID 40690192; Senn 2019, PMID 28882093), báo cáo theo CENT 2015 (PMID 25976398); dưới 2 người, cột chu kỳ thiếu hoặc không phải số ⇒ từ chối, không tự sửa",
     "nt:tai_lap": "kiểm chéo độc lập bằng R base (t.test, kịch bản «kich_ban_r» chạy thật khi có Rscript) và cú pháp SPSS sinh theo đặc tả trên cùng dữ liệu"
+   }
+  },
+  "mo_hinh_mo_ta_ca.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "phan-tich-thong-ke",
+   "cong": ["G6"],
+   "nhiem_vu": ["G6-T1"],
+   "viec": "báo cáo ca lâm sàng: giá trị từng chỉ số ở mỗi mốc của dòng thời gian, đầu, cuối, thay đổi tuyệt đối và tương đối, nhỏ nhất và lớn nhất — một nguồn sự thật cho loại «mo_ta_ca» của phân tích G6",
+   "nguoi_dung_phu": [],
+   "nguoi_kiem": [],
+   "chot_kiem": ["tools/kiem_cheo_g6.py", "tests/test_bien_the_bao_cao_ca_20261216.py"],
+   "nguyen_tac": {
+    "nt:khoa_hoc": "mô tả một người bệnh theo CARE 2013 (PMID 24228906), không khoảng tin cậy hay kiểm định (Murad 2018, PMID 29420178); ô trống ở một mốc đã khai, mốc không tăng ngặt hoặc nhiều hơn một dòng ⇒ từ chối, không tự sửa",
+    "nt:tai_lap": "kiểm chéo độc lập bằng R base (kịch bản «kich_ban_r» chạy thật khi có Rscript) và cú pháp SPSS sinh theo đặc tả trên cùng dữ liệu"
    }
   },
   "mo_hinh_gop_mang_luoi.py": {

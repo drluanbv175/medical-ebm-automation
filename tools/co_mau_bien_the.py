@@ -1385,7 +1385,9 @@ def _tinh_bao_cao_ca(tham_so: Mapping[str, Any]) -> Dict[str, Any]:
     Không lực, không độ chính xác: `luc`, `alpha` và hệ số độ nhạy do G3 truyền bị bỏ qua (không có hiệu ứng)."""
     loi: List[str] = []
     n = _so(tham_so.get("n", 1))
-    if n != 1:
+    if n is None:
+        loi.append(f"co_mau.tham_so.n = {tham_so.get('n')!r} không phải số — báo cáo ca là MỘT người bệnh (CARE 2013)")
+    elif n != 1:
         loi.append(f"co_mau.tham_so.n = {tham_so.get('n')!r} — báo cáo ca là MỘT người bệnh (CARE 2013); nhiều người "
                    "bệnh là chuỗi ca (biến thể case_series)")
     try:
