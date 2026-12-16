@@ -102,7 +102,7 @@
    "chot": "[Mô phỏng TT đích] Bảng K17 TARGET 2025 đăng ký trong BANG",
    "tep": "tools/tieu_chi_chuan_de_cuong.py",
    "cu": "    \"TARGET 2025\": (_TARGET, lambda: _chi_chu_de(_TARGET_CHU_DE)),\n",
-   "moi": "",
+   "moi": "    # đột biến: bỏ đăng ký TARGET 2025 khỏi BANG\n",
    "test": "tests/test_bien_the_mo_phong_tn_dich_20261216.py"
   },
   {
