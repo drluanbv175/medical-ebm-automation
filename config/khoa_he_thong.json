@@ -1831,6 +1831,38 @@
     "vai": "he_thong",
     "ma": "khoa_he_thong"
    }
+  },
+  {
+   "ma": "TD-20261216-v1-62",
+   "phien_ban": 1,
+   "luc": "2026-12-16T14:44:27Z",
+   "ly_do": "Bảng giờ cân mảnh đột biến đứng yên từ 11/12 nên chỉ phủ 328/410 tệp test của sổ (đúng ngưỡng 80 %); PR #686 thêm một tệp test làm độ phủ tụt còn 79,8 %, hai job CI đỏ (test_bang_that_phu_so_va_bon_manh_can_theo_gio). Bổ sung giờ cho 83 tệp còn thiếu (đo Mac một lượt × 0,75 theo quy ước trong bảng, số cũ giữ nguyên) ⇒ phủ 411/411; ngưỡng và test không đổi.",
+   "tep": [
+    "config/dot_bien_thoi_gian.json"
+   ],
+   "can_cu": [
+    {
+     "loai": "commit",
+     "gia_tri": "0a3bb1b1"
+    },
+    {
+     "loai": "pr",
+     "gia_tri": "medical-ebm-automation#686"
+    },
+    {
+     "loai": "lenh",
+     "gia_tri": "python -m pytest tests/test_can_manh_thoi_gian_20261210.py"
+    },
+    {
+     "loai": "tieu_chi",
+     "gia_tri": "9/9 đột biến DB-MANH-TG-* bị bắt"
+    }
+   ],
+   "capa": null,
+   "tac_nhan": {
+    "vai": "he_thong",
+    "ma": "khoa_he_thong"
+   }
   }
  ]
 }
