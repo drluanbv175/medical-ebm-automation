@@ -267,7 +267,10 @@ THAY_BAI_BAO_BOI_BIEN_THE: Dict[str, Tuple[str, ...]] = {
     "CARE 2013": ("STROBE 2007", "RECORD 2015", "CROSS 2021"),
     # 16/12/2026 (loại 4/23 — biến thể consensus_delphi): bài báo đồng thuận báo cáo theo ACCORD 2024 (Gattrell 2024,
     # PMID 38261576) — cùng bảng thay của K17
-    "ACCORD 2024": ("STROBE 2007", "RECORD 2015", "CROSS 2021")}
+    "ACCORD 2024": ("STROBE 2007", "RECORD 2015", "CROSS 2021"),
+    # 16/12/2026 (loại 5/23 — biến thể target_trial_emulation): TARGET 2025 là hướng dẫn độc lập (Cashin 2025, PMID
+    # 40903028) — cùng bảng thay của K17
+    "TARGET 2025": ("STROBE 2007", "RECORD 2015")}
 NGUON_CHUAN_BAN_THAO: Dict[str, str] = {
     "CONSORT 2025": "Hopewell S et al. PLoS Med 2025;22(4):e1004587 (PMID 40228477; CC BY 4.0); cùng bản BMJ "
                     "2025;389:e081123 (PMID 40228833)",
@@ -412,6 +415,10 @@ BOI_CANH_QI = r"bối cảnh|yếu tố (tổ chức|môi trường)|context"
 #: StaRI 2017 (Pinnock 2017, PMID 28264797) — thuật ngữ «nghiên cứu triển khai» và «chiến lược triển khai»
 TRIEN_KHAI_TD = r"nghiên cứu triển khai|implementation (study|research|science)"
 CHIEN_LUOC_TK_BT = r"chiến lược triển khai|implementation strateg"
+#: TARGET 2025 (Cashin 2025, PMID 40903028) — thuật ngữ «mô phỏng thử nghiệm đích» và nguồn dữ liệu quan sát
+TTE_BT = r"(mô phỏng|giả lập)[^.\n]{0,40}thử nghiệm đích|thử nghiệm đích|target trial"
+DL_QUAN_SAT_BT = (r"(dữ liệu|nghiên cứu) quan sát|không (được )?phân bổ ngẫu nhiên|hồ sơ (bệnh án )?điện tử|dữ liệu "
+                  r"thường quy|sổ đăng ký|observational")
 TUONG_TAC_BC = r"ảnh hưởng|tương tác|tác động|thuận lợi|cản trở|rào cản|interact"
 #: ACCORD 2024 (Gattrell 2024, PMID 38261576) — tên phương pháp đồng thuận
 DONG_THUAN_TD = r"Delphi|RAND|UCLA|nhóm danh nghĩa|nominal group|đồng thuận chuyên gia|consensus"
@@ -885,6 +892,26 @@ _GHI_DE: Dict[tuple, dict] = {
                                                 r"thêm)|không (có )?mục nào"),)),
     ("ACCORD 2024", "D2"): _g(("ban_luan",), "Bàn sự phù hợp của khuyến nghị với y văn sẵn có và lý do nếu khác.",
                               (_y("đối chiếu y văn", r"y văn|hướng dẫn|khuyến cáo|guideline|literature"),)),
+    # TARGET 2025 (Cashin 2025, PMID 40903028/40899949): mục 1a–c (tóm tắt), 10 (theo dõi thực tế), 15 (diễn giải) chỉ
+    # có ở bài báo (K17 «bao_cao»)
+    ("TARGET 2025", "1a"): _g(("tom_tat",), "Tóm tắt nêu đây là mô phỏng thử nghiệm đích bằng dữ liệu quan sát và "
+                                            "tóm tắt thử nghiệm đích.",
+                              (_y("mô phỏng thử nghiệm đích", TTE_BT), _y("dữ liệu quan sát", DL_QUAN_SAT_BT))),
+    ("TARGET 2025", "1b"): _g(("tom_tat",), "Tóm tắt nêu nguồn dữ liệu dùng để mô phỏng.",
+                              (_y("nguồn dữ liệu", r"hồ sơ (bệnh án )?điện tử|dữ liệu thường quy|sổ đăng ký|nguồn dữ "
+                                                   r"liệu|cơ sở dữ liệu"),)),
+    ("TARGET 2025", "1c"): _g(("tom_tat",), "Tóm tắt nêu giả định chính, phương pháp thống kê, kết quả và kết luận.",
+                              (_y("giả định chính", r"giả định|nhiễu không đo|hoán đổi|gây nhiễu"),
+                               _y("phương pháp thống kê", r"trọng số|IPTW|điểm xu hướng|hồi quy"),
+                               _y("phần kết quả", NHAN_KQ, nhan=True), _y("phần kết luận", NHAN_KL, nhan=True))),
+    ("TARGET 2025", "10"): _g(("ket_qua",), "Báo cáo thời gian theo dõi và lý do kết thúc theo dõi theo từng chiến "
+                                            "lược.",
+                              (_y("thời gian theo dõi", r"thời gian theo dõi|theo dõi[^.\n]{0,120}(trung vị|tháng|"
+                                                        r"năm)"),
+                               _y("lý do kết thúc theo dõi", r"mất dấu|tử vong|kết thúc theo dõi"))),
+    ("TARGET 2025", "15"): _g(("ban_luan", "ket_luan"), "Diễn giải kết quả chính theo độ chính xác, dưới các giả định "
+                                                        "định danh.",
+                              (_y("diễn giải dưới giả định", r"giả định|nhiễu không đo|không đo được"),)),
     # CHEERS 2022 (Husereau 2022, nguyên văn `CBC.CHEERS_2022_ITEMS`)
     ("CHEERS 2022", "1"): _g(("tieu_de",), "Tiêu đề nêu đây là đánh giá kinh tế và các can thiệp được so sánh.",
                              (_y("đánh giá kinh tế", KINH_TE_TD), _y("các can thiệp được so sánh", SO_SANH_CT))),

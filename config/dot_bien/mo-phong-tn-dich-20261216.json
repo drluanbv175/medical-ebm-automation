@@ -1,0 +1,181 @@
+{
+ "ghi_chu": "Mảnh của PR biến thể mô phỏng thử nghiệm đích (16/12/2026 — target_trial_emulation, TARGET 2025, Cashin 2025 PMID 40903028/40899949): kế thừa bộ máy IPTW; TARGET thay STROBE/RECORD ở K17/K18; 10 cặp đặc tả|mô phỏng in ĐÚNG phần chuẩn chấm; G7 nguồn dữ liệu ở tóm tắt + lời khai Kết quả/Bàn luận; K18 ghi đè TARGET 1a, 1b, 1c, 10, 15; kịch bản trọn vòng cohort_mo_phong_thu_nghiem_dich.",
+ "dot_bien": [
+  {
+   "ma": "TT-CHUAN-TARGET",
+   "chot": "[Mô phỏng TT đích] Sổ biến thể kéo TARGET 2025 vào chuẩn báo cáo",
+   "tep": "tools/bien_the_thiet_ke.py",
+   "cu": "    \"chuan_bao_cao\": (_TARGET,),\n",
+   "moi": "    \"chuan_bao_cao\": (),\n",
+   "test": "tests/test_bien_the_mo_phong_tn_dich_20261216.py"
+  },
+  {
+   "ma": "TT-DAT-CHO-TONG-QUAN",
+   "chot": "[Mô phỏng TT đích] Lý do mô phỏng in ở Tổng quan (TARGET 4)",
+   "tep": "tools/bien_the_thiet_ke.py",
+   "cu": "    \"muc_tai_tong_quan\": (\"ly_do_mo_phong\",),\n",
+   "moi": "    \"muc_tai_tong_quan\": (),\n",
+   "test": "tests/test_bien_the_mo_phong_tn_dich_20261216.py"
+  },
+  {
+   "ma": "TT-DAT-CHO-CAU-HOI",
+   "chot": "[Mô phỏng TT đích] Câu hỏi nhân quả in cạnh câu hỏi nghiên cứu (TARGET 3)",
+   "tep": "tools/bien_the_thiet_ke.py",
+   "cu": "    \"muc_tai_cau_hoi\": (\"cau_hoi_nhan_qua\",),\n",
+   "moi": "    \"muc_tai_cau_hoi\": (),\n",
+   "test": "tests/test_bien_the_mo_phong_tn_dich_20261216.py"
+  },
+  {
+   "ma": "TT-DAT-CHO-TIEU-CHUAN",
+   "chot": "[Mô phỏng TT đích] Tiêu chuẩn thử nghiệm đích in ở tiêu chuẩn chọn (TARGET 6a/7a)",
+   "tep": "tools/bien_the_thiet_ke.py",
+   "cu": "    \"muc_tieu_chuan_chon\": (\"tieu_chuan_thu_nghiem_dich\",),\n",
+   "moi": "    \"muc_tieu_chuan_chon\": (),\n",
+   "test": "tests/test_bien_the_mo_phong_tn_dich_20261216.py"
+  },
+  {
+   "ma": "TT-DAT-CHO-PHOI-NHIEM",
+   "chot": "[Mô phỏng TT đích] Chiến lược điều trị in ở 4.5 (TARGET 6b/7b)",
+   "tep": "tools/bien_the_thiet_ke.py",
+   "cu": "    \"muc_tai_phoi_nhiem\": (\"chien_luoc_dieu_tri\",),\n",
+   "moi": "    \"muc_tai_phoi_nhiem\": (),\n",
+   "test": "tests/test_bien_the_mo_phong_tn_dich_20261216.py"
+  },
+  {
+   "ma": "TT-DAT-CHO-BIEN-SO",
+   "chot": "[Mô phỏng TT đích] Kết cục + giả định định danh in ở Biến số (TARGET 6e/7e, 7g)",
+   "tep": "tools/bien_the_thiet_ke.py",
+   "cu": "    \"muc_tai_bien_so\": (\"ket_cuc_thu_nghiem_dich\", \"gia_dinh_dinh_danh\"),\n",
+   "moi": "    \"muc_tai_bien_so\": (),\n",
+   "test": "tests/test_bien_the_mo_phong_tn_dich_20261216.py"
+  },
+  {
+   "ma": "TT-G7-TOM-TAT",
+   "chot": "[Mô phỏng TT đích] Nguồn dữ liệu có dòng ở tóm tắt bản thảo (TARGET 1b)",
+   "tep": "tools/bien_the_thiet_ke.py",
+   "cu": "    \"muc_tai_tom_tat\": (\"nguon_du_lieu\",),\n",
+   "moi": "    \"muc_tai_tom_tat\": (),\n",
+   "test": "tests/test_bien_the_mo_phong_tn_dich_20261216.py"
+  },
+  {
+   "ma": "TT-LOI-KHAI-KET-QUA",
+   "chot": "[Mô phỏng TT đích] Lời khai theo dõi thực tế in ở Kết quả (TARGET 10)",
+   "tep": "tools/bien_the_thiet_ke.py",
+   "cu": "\"dấu, tử vong, hết hạn) ở mỗi chiến lược (TARGET 2025 mục 10)\", \"ket_qua\"),\n",
+   "moi": "\"dấu, tử vong, hết hạn) ở mỗi chiến lược (TARGET 2025 mục 10)\", \"ban_luan_ap_dung\"),\n",
+   "test": "tests/test_bien_the_mo_phong_tn_dich_20261216.py"
+  },
+  {
+   "ma": "TT-BI-DANH",
+   "chot": "[Mô phỏng TT đích] Bí danh «thu_nghiem_dich» trỏ về biến thể",
+   "tep": "tools/bien_the_thiet_ke.py",
+   "cu": "                \"thu_nghiem_dich\": \"target_trial_emulation\"})\n",
+   "moi": "                \"thu_nghiem_dich\": \"propensity_weighting\"})\n",
+   "test": "tests/test_bien_the_mo_phong_tn_dich_20261216.py"
+  },
+  {
+   "ma": "TT-CO-BO-TINH",
+   "chot": "[Mô phỏng TT đích] Biến thể có bộ tính G3 (kế thừa IPTW)",
+   "tep": "tools/co_mau_bien_the.py",
+   "cu": "BIEN_THE_CO_BO_TINH = BIEN_THE_CO_BO_TINH + (\"target_trial_emulation\",)\n",
+   "moi": "BIEN_THE_CO_BO_TINH = BIEN_THE_CO_BO_TINH + ()\n",
+   "test": "tests/test_bien_the_mo_phong_tn_dich_20261216.py"
+  },
+  {
+   "ma": "TT-K17-THAY-STROBE",
+   "chot": "[Mô phỏng TT đích] K17: TARGET thay STROBE/RECORD (hướng dẫn độc lập)",
+   "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
+   "cu": "\"TARGET 2025\": (\"STROBE 2007\", \"RECORD 2015\")}",
+   "moi": "\"TARGET 2025\": (\"RECORD 2015\",)}",
+   "test": "tests/test_bien_the_mo_phong_tn_dich_20261216.py"
+  },
+  {
+   "ma": "TT-K18-THAY-STROBE",
+   "chot": "[Mô phỏng TT đích] K18: TARGET thay STROBE/RECORD ở bản thảo",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "    \"TARGET 2025\": (\"STROBE 2007\", \"RECORD 2015\")}",
+   "moi": "    \"TARGET 2025\": ()}",
+   "test": "tests/test_bien_the_mo_phong_tn_dich_20261216.py"
+  },
+  {
+   "ma": "TT-K17-BANG",
+   "chot": "[Mô phỏng TT đích] Bảng K17 TARGET 2025 đăng ký trong BANG",
+   "tep": "tools/tieu_chi_chuan_de_cuong.py",
+   "cu": "    \"TARGET 2025\": (_TARGET, lambda: _chi_chu_de(_TARGET_CHU_DE)),\n",
+   "moi": "",
+   "test": "tests/test_bien_the_mo_phong_tn_dich_20261216.py"
+  },
+  {
+   "ma": "TT-K17-7A-PHAN",
+   "chot": "[Mô phỏng TT đích] K17 TARGET 7a chấm ở phần Đối tượng, không ở 4.1",
+   "tep": "tools/tieu_chi_chuan_de_cuong.py",
+   "cu": "    \"7a\": ((\"doi_tuong\",), \"bat_buoc\", \"Mô tả cách vận hành tiêu chuẩn chọn bằng dữ liệu.\",",
+   "moi": "    \"7a\": ((\"doi_tuong\", \"thiet_ke\"), \"bat_buoc\", \"Mô tả cách vận hành tiêu chuẩn chọn bằng dữ liệu.\",",
+   "test": "tests/test_bien_the_mo_phong_tn_dich_20261216.py"
+  },
+  {
+   "ma": "TT-K17-7E-PHAN",
+   "chot": "[Mô phỏng TT đích] K17 TARGET 7e chấm ở phần Biến số",
+   "tep": "tools/tieu_chi_chuan_de_cuong.py",
+   "cu": "    \"7e\": ((\"bien_so\",), \"bat_buoc\", \"Mô tả cách xác định kết cục từ dữ liệu",
+   "moi": "    \"7e\": ((\"bien_so\", \"thiet_ke\"), \"bat_buoc\", \"Mô tả cách xác định kết cục từ dữ liệu",
+   "test": "tests/test_bien_the_mo_phong_tn_dich_20261216.py"
+  },
+  {
+   "ma": "TT-K18-MUC-1A",
+   "chot": "[Mô phỏng TT đích] K18 TARGET 1a ở tóm tắt",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "    (\"TARGET 2025\", \"1a\"): _g((\"tom_tat\",), ",
+   "moi": "    (\"TARGET 2025\", \"1a\"): _g((\"ket_qua\",), ",
+   "test": "tests/test_bien_the_mo_phong_tn_dich_20261216.py"
+  },
+  {
+   "ma": "TT-K18-MUC-1B",
+   "chot": "[Mô phỏng TT đích] K18 TARGET 1b ở tóm tắt",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "    (\"TARGET 2025\", \"1b\"): _g((\"tom_tat\",), ",
+   "moi": "    (\"TARGET 2025\", \"1b\"): _g((\"ket_qua\",), ",
+   "test": "tests/test_bien_the_mo_phong_tn_dich_20261216.py"
+  },
+  {
+   "ma": "TT-K18-MUC-10",
+   "chot": "[Mô phỏng TT đích] K18 TARGET 10 ở Kết quả",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "    (\"TARGET 2025\", \"10\"): _g((\"ket_qua\",), ",
+   "moi": "    (\"TARGET 2025\", \"10\"): _g((\"ban_luan\",), ",
+   "test": "tests/test_bien_the_mo_phong_tn_dich_20261216.py"
+  },
+  {
+   "ma": "TT-K18-MUC-15",
+   "chot": "[Mô phỏng TT đích] K18 TARGET 15 ở Bàn luận/Kết luận",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "    (\"TARGET 2025\", \"15\"): _g((\"ban_luan\", \"ket_luan\"), ",
+   "moi": "    (\"TARGET 2025\", \"15\"): _g((\"ket_qua\",), ",
+   "test": "tests/test_bien_the_mo_phong_tn_dich_20261216.py"
+  },
+  {
+   "ma": "TT-KB-NEO-ATT",
+   "chot": "[Mô phỏng TT đích] Câu mục 7h chép nguyên văn cụm neo ATT của đặc tả G6",
+   "tep": "tools/gia_lap_bien_the_kho.py",
+   "cu": "\"Định trước (SAP §9) — ước lượng ATT (trọng số 1 và e/(1 − e)) thay cho \"",
+   "moi": "\"Định trước (SAP §9) — ước lượng ATT thay cho \"",
+   "test": "tests/test_bien_the_mo_phong_tn_dich_20261216.py"
+  },
+  {
+   "ma": "TT-KB-AN-HAN",
+   "chot": "[Mô phỏng TT đích] Kịch bản khai rõ không dùng khoảng ân hạn (TARGET 6b)",
+   "tep": "tools/gia_lap_bien_the_kho.py",
+   "cu": "nếu có chỉ định); không dùng khoảng \"",
+   "moi": "nếu có chỉ định); có dùng khoảng \"",
+   "test": "tests/test_bien_the_mo_phong_tn_dich_20261216.py"
+  },
+  {
+   "ma": "TT-PHAM-VI",
+   "chot": "[Mô phỏng TT đích] Sổ phạm vi nối đường biến thể + kịch bản",
+   "tep": "config/pham_vi_loai_nghien_cuu.json",
+   "cu": "\"duong\": {\"loai\": \"bien_the\", \"ma\": \"target_trial_emulation\"}",
+   "moi": "\"duong\": {\"loai\": \"chua_co\", \"ma_chuoi_du_kien\": \"cohort\"}",
+   "test": "tests/test_bien_the_mo_phong_tn_dich_20261216.py"
+  }
+ ]
+}

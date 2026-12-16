@@ -1321,6 +1321,37 @@
    "bac_uu_tien": 4
   },
   {
+   "ma": "TARGET-2025",
+   "ten": "TARGET — Transparent Reporting of Observational Studies Emulating a Target Trial",
+   "phien_ban": "TARGET 2025",
+   "nguon": "https://doi.org/10.1136/bmj-2025-087179",
+   "ap_dung_cong": [
+    "G1",
+    "G7"
+   ],
+   "khop_co_so": "TARGET 2025",
+   "khop_can_cu": "\\bTARGET 2025\\b",
+   "pmid": [
+    "40903028",
+    "40899949"
+   ],
+   "phien_ban_trong_ma": [
+    {
+     "tep": "tools/tieu_chi_chuan_de_cuong.py",
+     "chuoi": "TARGET 2025"
+    },
+    {
+     "tep": "tools/bien_the_thiet_ke.py",
+     "chuoi": "TARGET 2025"
+    }
+   ],
+   "dieu_khoan": [],
+   "ngay_ra_soat": "2026-12-16",
+   "can_cu_ra_soat": "PubMed PMID 40903028 (BMJ 2025;390:e087179, DOI 10.1136/bmj-2025-087179) và PMID 40899949 (JAMA 2025;334(12):1084-93, DOI 10.1001/jama.2025.13350; toàn văn PMC13084563 đọc 16/12/2026), Cashin AG và cs. — Bảng 2 21 mục, mục 6a–h đặc tả thử nghiệm đích đặt cạnh mục 7a–h mô phỏng bằng dữ liệu quan sát; văn bản tự nhận là hướng dẫn độc lập, phạm vi thử nghiệm đích song song phân bổ cá nhân có hiệu chỉnh nhiễu nền; khớp tên và phiên bản chuẩn mà mã thi hành («TARGET 2025»). Bản giải thích chi tiết (explanation and elaboration) được hẹn công bố riêng — chưa thấy trên PubMed 16/12/2026.",
+   "khop_thi_hanh": "TARGET(?: 2025)?",
+   "bac_uu_tien": 4
+  },
+  {
    "ma": "ACCORD-2024",
    "ten": "ACCORD — ACcurate COnsensus Reporting Document",
    "phien_ban": "ACCORD 2024",

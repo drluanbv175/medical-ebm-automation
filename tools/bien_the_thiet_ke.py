@@ -92,6 +92,15 @@ _SQUIRE = ("SQUIRE 2.0", "Ogrinc G và cs. BMJ Qual Saf 2016;25(12):986-92", "26
 #: 16/12/2026 (phạm vi mọi loại nghiên cứu — nghiên cứu triển khai): StaRI 2017, đọc toàn văn qua PubMed Central
 #: 16/12/2026 (PMID 28264797 · PMC5421438 · DOI 10.1136/bmj.i6795; 27 mục, hai cột chiến lược triển khai | can thiệp)
 _STARI = ("StaRI 2017", "Pinnock H và cs. BMJ 2017;356:i6795", "28264797")
+#: 16/12/2026 (phạm vi mọi loại nghiên cứu — mô phỏng thử nghiệm đích): TARGET 2025 đăng đồng thời ở BMJ (PMID
+#: 40903028 · DOI 10.1136/bmj-2025-087179) và JAMA (PMID 40899949 · PMC13084563 · DOI 10.1001/jama.2025.13350) —
+#: bản JAMA đọc toàn văn qua PubMed Central 16/12/2026 (Bảng 2: 21 mục, mục 6a–h đặc tả thử nghiệm đích đặt cạnh mục
+#: 7a–h mô phỏng bằng dữ liệu quan sát); siêu dữ liệu hai bản tra PubMed cùng ngày. Khung phương pháp: Hernán & Robins
+#: 2016 (PMID 26994063 · DOI 10.1093/aje/kwv254).
+_TARGET = ("TARGET 2025", "Cashin AG và cs. BMJ 2025;390:e087179 (đăng đồng thời JAMA 2025;334(12):1084-93, PMID "
+                          "40899949)", "40903028")
+_HERNAN_ROBINS_2016 = ("Hernán & Robins 2016 (khung mô phỏng thử nghiệm đích bằng dữ liệu lớn)",
+                       "Hernán MA, Robins JM. Am J Epidemiol 2016;183(8):758-64", "26994063")
 #: 16/12/2026 (phạm vi mọi loại nghiên cứu — báo cáo ca): CARE 2013 (13 nhóm, 23 mục nguyên văn ở
 #: `chuan_bao_cao_items.CARE_2013_ITEMS`), bản giải thích CARE 2017 và công cụ chất lượng phương pháp của
 #: Murad 2018 — tra PubMed 16/12/2026 (PMID 24228906 · DOI 10.1186/1752-1947-7-223; PMID 28529185 · DOI
@@ -1571,6 +1580,72 @@ BIEN_THE["implementation"] = _ke_thua("interrupted_time_series", {
     "nguon_phuong_phap": (_STARI, _ITS, _TURNER_ITS),
 })
 
+#: 16/12/2026 — MÔ PHỎNG THỬ NGHIỆM ĐÍCH (target trial emulation) bằng dữ liệu quan sát. Khung hai bước (Hernán & Robins
+#: 2016): (1) đặc tả đề cương của thử nghiệm ngẫu nhiên thực dụng giả định trả lời câu hỏi nhân quả, (2) ánh xạ từng
+#: thành phần sang dữ liệu quan sát. TARGET 2025 phạm vi «parallel group, individually randomized target trial, with
+#: adjustment for baseline confounders» ⇒ kế thừa bộ máy IPTW (`propensity_weighting`: điểm xu hướng, cân bằng, hiệu
+#: nguy cơ biên kèm tỷ số nguy cơ — đủ thước đo tuyệt đối và tương đối của TARGET 6f/13). TARGET tự nhận là hướng dẫn
+#: ĐỘC LẬP («intended as a standalone reporting guideline») ⇒ K17/K18 chấm TARGET THAY STROBE/RECORD của mã chuỗi
+#: (`kiem_chuan_de_cuong_theo_muc._THAY_BOI_BIEN_THE`), như CARE/ACCORD. Mỗi cặp «đặc tả | mô phỏng» là MỘT mục sổ —
+#: hai cột của TARGET mục 6–7 phải đứng cạnh nhau mới thấy chỗ ánh xạ chưa khớp.
+BIEN_THE["target_trial_emulation"] = _ke_thua("propensity_weighting", {
+    "ten": "mô phỏng thử nghiệm đích bằng dữ liệu quan sát (target trial emulation), phân tích bằng IPTW",
+    "nhan_thiet_ke": ("Nghiên cứu quan sát mô phỏng thử nghiệm đích, hiệu chỉnh nhiễu nền bằng trọng số nghịch đảo xác "
+                      "suất điều trị (Observational study emulating a target trial with inverse probability of "
+                      "treatment weighting)"),
+    "chuan_bao_cao": (_TARGET,),
+    "ghi_chu_chuan": ("TARGET 2025 cho toàn bộ báo cáo — hướng dẫn độc lập, thay STROBE/RECORD của mã chuỗi; đặc tả "
+                      "thử nghiệm đích (mục 6a–h) đặt cạnh mô phỏng bằng dữ liệu quan sát (mục 7a–h)"),
+    "muc": (("ly_do_mo_phong", "Lý do mô phỏng thử nghiệm đích bằng dữ liệu sẵn có và thử nghiệm ngẫu nhiên đã định "
+                               "hướng thiết kế thử nghiệm đích, nếu có (TARGET 2025 mục 4)"),
+            ("cau_hoi_nhan_qua", "Câu hỏi nhân quả theo đề cương thử nghiệm đích: quần thể đích, các chiến lược điều "
+                                 "trị so sánh, mốc kết thúc theo dõi, kết cục (TARGET 2025 mục 3)"),
+            ("nguon_du_lieu", "Nguồn dữ liệu: mục đích thu thập ban đầu, loại dữ liệu, địa bàn, bối cảnh, giai đoạn; "
+                              "cách liên kết hoặc gộp nguồn nếu có (TARGET 2025 mục 5)"),
+            ("tieu_chuan_thu_nghiem_dich", "Tiêu chuẩn chọn của thử nghiệm đích và cách vận hành bằng dữ liệu (mã chẩn "
+                                           "đoán, khoảng rửa thuốc), kể cả chỗ ánh xạ chưa khớp (TARGET 2025 mục 6a, "
+                                           "7a)"),
+            ("chien_luoc_dieu_tri", "Các chiến lược điều trị so sánh (thuốc, liều, thời gian, quy tắc khởi trị và "
+                                    "ngừng, khoảng ân hạn) và cách xác định từ dữ liệu (mã thuốc, đơn cấp) (TARGET "
+                                    "2025 mục 6b, 7b)"),
+            ("phan_nhom_moc_khoi_dau", "Phân nhóm và mốc khởi đầu theo dõi: thử nghiệm đích phân bổ ngẫu nhiên, người "
+                                       "tham gia biết chiến lược mình nhận; bản mô phỏng xếp mỗi người vào một chiến "
+                                       "lược tại mốc 0 trùng lúc đủ tiêu chuẩn; mốc và lý do kết thúc theo dõi "
+                                       "(TARGET 2025 mục 6c–6d, 7c–7d)"),
+            ("ket_cuc_thu_nghiem_dich", "Kết cục của thử nghiệm đích, thời điểm đo và cách xác định từ dữ liệu (mã, "
+                                        "thuật toán, kiểm định độ chính xác) (TARGET 2025 mục 6e, 7e)"),
+            ("tuong_phan_nhan_qua", "Tương phản nhân quả quan tâm (hiệu ứng theo ý định điều trị và/hoặc theo đề "
+                                    "cương) và cách vận hành, kèm thước đo hiệu ứng tuyệt đối và tương đối; cách xử lý "
+                                    "biến cố cạnh tranh (TARGET 2025 mục 6f, 7f)"),
+            ("gia_dinh_dinh_danh", "Giả định định danh từng ước lượng đích (hoán đổi có điều kiện theo biến nền — "
+                                   "không nhiễu không đo được, tính dương, chiến lược đủ rõ) và cách vận hành các biến "
+                                   "liên quan (TARGET 2025 mục 6g, 7g)"),
+            ("phan_tich_bo_sung_mo_phong", "Phân tích bổ sung đánh giá độ vững của kết quả trước cách vận hành, giả "
+                                           "định và phân tích (kết cục chứng âm, phân tích sai lệch định lượng) "
+                                           "(TARGET 2025 mục 7h)")),
+    # mục in ĐÚNG phần mà TARGET chấm (`sinh_de_cuong_nop_hoi_dong.NHOM_NGOAI_4_1`): lý do mô phỏng ở Tổng quan (mục 4),
+    # câu hỏi nhân quả cạnh câu hỏi nghiên cứu (3), tiêu chuẩn chọn ở 4.x.1 (6a/7a), chiến lược điều trị ở mục phơi
+    # nhiễm (6b/7b), kết cục và giả định định danh ở Biến số (6e/7e, 6g/7g); nguồn dữ liệu, phân nhóm–mốc 0, tương phản
+    # nhân quả, phân tích bổ sung giữ ở 4.1 Thiết kế
+    "muc_tai_tong_quan": ("ly_do_mo_phong",),
+    "muc_tai_cau_hoi": ("cau_hoi_nhan_qua",),
+    "muc_tieu_chuan_chon": ("tieu_chuan_thu_nghiem_dich",),
+    "muc_tai_phoi_nhiem": ("chien_luoc_dieu_tri",),
+    "muc_tai_bien_so": ("ket_cuc_thu_nghiem_dich", "gia_dinh_dinh_danh"),
+    # TARGET 2025 mục 1b (tóm tắt nêu nguồn dữ liệu dùng để mô phỏng) — dòng nhãn đậm ở tóm tắt bản thảo G7
+    "muc_tai_tom_tat": ("nguon_du_lieu",),
+    # TARGET 10, 11, 16: điều chỉ biết SAU khi chạy trên dữ liệu — lời khai tác giả G7
+    # (`gate_params.G7.bien_the_bao_cao`)
+    "bao_cao_tac_gia": (("theo_doi_thuc_te", "Thời gian theo dõi và số người kết thúc theo dõi theo từng lý do (mất "
+                                             "dấu, tử vong, hết hạn) ở mỗi chiến lược (TARGET 2025 mục 10)", "ket_qua"),
+                        ("du_lieu_thieu_thuc_te", "Tần suất dữ liệu thiếu ở mọi biến vận hành đề cương thử nghiệm "
+                                                  "đích, theo từng chiến lược (TARGET 2025 mục 11)", "ket_qua"),
+                        ("khac_biet_dich_mo_phong", "Khác biệt giữa thử nghiệm đích và bản mô phỏng, thành phần ánh xạ "
+                                                    "chưa trọn và mức hợp lý của giả định không nhiễu không đo được "
+                                                    "(TARGET 2025 mục 16)", "ban_luan_ap_dung")),
+    "nguon_phuong_phap": (_TARGET, _HERNAN_ROBINS_2016, _AUSTIN_STUART_2015, _AUSTIN_2009, _LUNCEFORD_2004),
+})
+
 #: 16/12/2026 — BÁO CÁO CA LÂM SÀNG (case report, CARE 2013). Một người bệnh, không nhóm so sánh, không kiểm định ⇒ bộ
 #: máy RIÊNG (`mo_hinh_mo_ta_ca.py`, họ «mo_ta_ca» độc quyền của hop_dong_sap): dòng thời gian của chỉ số lâm sàng qua
 #: các mốc định trước. Mã chuỗi «cross_sectional» (thiết kế mô tả gần nhất của chuỗi 8 mã); K17/K18 chấm theo CARE 2013
@@ -1822,6 +1897,9 @@ BI_DANH.update({"consensus_delphi": "consensus_delphi", "delphi": "consensus_del
                 "consensus_delphi", "accord": "consensus_delphi"})
 BI_DANH.update({"implementation": "implementation", "trien_khai": "implementation",
                 "nghien_cuu_trien_khai": "implementation", "stari": "implementation"})
+BI_DANH.update({"target_trial_emulation": "target_trial_emulation", "target_trial": "target_trial_emulation",
+                "tte": "target_trial_emulation", "mo_phong_thu_nghiem_dich": "target_trial_emulation",
+                "thu_nghiem_dich": "target_trial_emulation"})
 
 _KHUON_O_TRONG = re.compile(r"\[\s*C[ẦA]N|\[TBD\]|<\s*C[ẦA]N", re.IGNORECASE)
 

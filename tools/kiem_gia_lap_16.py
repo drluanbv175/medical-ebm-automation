@@ -92,6 +92,8 @@ KICH_BAN = {
     "cohort_cai_tien_chat_luong": "thuan_tap_cai_tien_cl",
     # 16/12/2026: nghiên cứu triển khai (StaRI 2017) — biến thể implementation kế thừa bộ máy ITS
     "cohort_trien_khai": "thuan_tap_trien_khai",
+    # 16/12/2026: mô phỏng thử nghiệm đích (TARGET 2025) — biến thể target_trial_emulation kế thừa bộ máy IPTW
+    "cohort_mo_phong_thu_nghiem_dich": "thuan_tap_mo_phong_tn_dich",
 }
 # 17/11/2026 — kịch bản CHÂN THỰC (gia_lap_chan_thuc): cùng cổng phán + ước lượng chính phải tìm lại tham số thật.
 CHAN_THUC = {f"{t}_chan_thuc": f"{t}_chan_thuc" for t in ("rct", "cross_sectional", "cohort", "case_control",

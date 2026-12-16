@@ -2398,6 +2398,27 @@
     "pubmed"
    ],
    "source": "pubmed"
+  },
+  "40903028": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
+  "40899949": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
+  "26994063": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
   }
  },
  "metadata": {
@@ -8276,6 +8297,65 @@
    "volume": "72",
    "issue": "5",
    "pages": "e53-e90"
+  },
+  "40903028": {
+   "status": "resolved",
+   "title": "Transparent reporting of observational studies emulating a target trial: the TARGET Statement.",
+   "authors": "Cashin AG, Hansford HJ, Hernán MA, Swanson SA, Lee H",
+   "journal": "BMJ (Clinical research ed.)",
+   "year": "2025",
+   "doi": "10.1136/bmj-2025-087179",
+   "n_authors": 20,
+   "authors_6": [
+    "Cashin AG",
+    "Hansford HJ",
+    "Hernán MA",
+    "Swanson SA",
+    "Lee H",
+    "Jones MD"
+   ],
+   "journal_abbr": "BMJ",
+   "volume": "390",
+   "issue": "",
+   "pages": "e087179"
+  },
+  "40899949": {
+   "status": "resolved",
+   "title": "Transparent Reporting of Observational Studies Emulating a Target Trial-The TARGET Statement.",
+   "authors": "Cashin AG, Hansford HJ, Hernán MA, Swanson SA, Lee H",
+   "journal": "JAMA",
+   "year": "2025",
+   "doi": "10.1001/jama.2025.13350",
+   "n_authors": 20,
+   "authors_6": [
+    "Cashin AG",
+    "Hansford HJ",
+    "Hernán MA",
+    "Swanson SA",
+    "Lee H",
+    "Jones MD"
+   ],
+   "journal_abbr": "JAMA",
+   "volume": "334",
+   "issue": "12",
+   "pages": "1084-1093"
+  },
+  "26994063": {
+   "status": "resolved",
+   "title": "Using Big Data to Emulate a Target Trial When a Randomized Trial Is Not Available.",
+   "authors": "Hernán MA, Robins JM",
+   "journal": "American journal of epidemiology",
+   "year": "2016",
+   "doi": "10.1093/aje/kwv254",
+   "n_authors": 2,
+   "authors_6": [
+    "Hernán MA",
+    "Robins JM"
+   ],
+   "journal_abbr": "Am J Epidemiol",
+   "volume": "183",
+   "issue": "8",
+   "pages": "758-64"
   }
  }
 }

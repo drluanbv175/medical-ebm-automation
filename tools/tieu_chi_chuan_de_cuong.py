@@ -196,6 +196,8 @@ NGUON_CHUAN_THEM: Dict[str, str] = {
     "GRAMMS 2008": "O'Cathain A et al. J Health Serv Res Policy 2008;13(2):92-8 (PMID 18416914)",
     "SQUIRE 2.0": "Ogrinc G et al. BMJ Qual Saf 2016;25(12):986-992 (PMID 26369893)",
     "StaRI 2017": "Pinnock H et al. BMJ 2017;356:i6795, doi:10.1136/bmj.i6795 (PMID 28264797)",
+    "TARGET 2025": ("Cashin AG et al. BMJ 2025;390:e087179, doi:10.1136/bmj-2025-087179 (PMID 40903028); "
+                    "JAMA 2025;334(12):1084-93 (PMID 40899949)"),
     "ACCORD 2024": "Gattrell WT et al. PLoS Med 2024;21(1):e1004326, doi:10.1371/journal.pmed.1004326 (PMID 38261576)",
     "CHEERS 2022": "Husereau D et al. BMJ 2022;376:e067975 (PMID 35017145)",
     "TREND 2004": "Des Jarlais DC et al. Am J Public Health 2004;94(3):361-6 (PMID 14998794)",
@@ -1230,6 +1232,150 @@ _STARI: Dict[str, tuple] = {
                                                        "cương, kinh phí và xung đột lợi ích.",
            (_y("phê duyệt đạo đức", HOI_DONG + r"|đạo đức"), _y("kinh phí", KINH_PHI),
             _y("xung đột lợi ích", XUNG_DOT))),
+}
+
+# ═══ TARGET 2025 — mô phỏng thử nghiệm đích (Cashin 2025, PMID 40903028/40899949) — biến thể target_trial_emulation ═══
+# 16/12/2026 (phạm vi mọi loại nghiên cứu — loại 5/23 «target_trial_emulation»): Bảng 2 của Cashin AG và cs. (đăng đồng
+# thời BMJ 2025;390:e087179, PMID 40903028 và JAMA 2025;334(12):1084-93, PMID 40899949; PMC13084563) đọc toàn văn qua
+# PubMed Central 16/12/2026 — 21 mục; mục 6a–h (đặc tả thử nghiệm đích) đặt cạnh mục 7a–h (mô phỏng bằng dữ liệu quan
+# sát; 7g, 7h tách i/ii). Chỉ lưu mã mục + tên phần tiếng Anh của bảng (khoá chủ đề) + tiêu chí tiếng Việt do hệ viết
+# — không chép nguyên văn cột mục (bảng cấp phép CC BY-ND 4.0). Đề cương chấm phần đặc tả, ánh xạ, kế hoạch phân tích
+# và kế hoạch báo cáo; mục chỉ biết sau khi chạy dữ liệu (tóm tắt 1a–c, theo dõi thực tế 10, diễn giải 15) là
+# «bao_cao» — bài báo chấm bằng tiêu chí riêng (`tieu_chi_ban_thao._GHI_DE`).
+_TARGET_CHU_DE = {
+    "1a": "Abstract", "1b": "Abstract", "1c": "Abstract", "2": "Introduction > Background",
+    "3": "Introduction > Causal question", "4": "Introduction > Rationale", "5": "Methods > Data sources",
+    **{f"6{c}": "Methods > Target trial specification" for c in "abcdefgh"},
+    **{f"7{c}": "Methods > Target trial emulation" for c in "abcdef"},
+    "7g.i": "Methods > Target trial emulation", "7g.ii": "Methods > Target trial emulation",
+    "7h.i": "Methods > Target trial emulation", "7h.ii": "Methods > Target trial emulation",
+    "8": "Results > Participant selection", "9": "Results > Baseline data", "10": "Results > Follow-up",
+    "11": "Results > Missing data", "12": "Results > Outcomes", "13": "Results > Effect estimates",
+    "14": "Results > Additional analyses", "15": "Discussion > Interpretation", "16": "Discussion > Limitations",
+    "17": "Other information > Ethics", "18": "Other information > Registration",
+    "19": "Other information > Sharing of study materials", "20": "Other information > Funding sources",
+    "21": "Other information > Conflicts of interest",
+}
+#: thuật ngữ «mô phỏng thử nghiệm đích» (target trial emulation) — TARGET 1a dặn tránh «thử nghiệm được mô phỏng»
+TTE_TD = r"(mô phỏng|giả lập)[^.\n]{0,40}thử nghiệm đích|thử nghiệm đích|target trial"
+#: chiến lược điều trị so sánh (khởi trị / không khởi trị / chăm sóc thường quy)
+CHIEN_LUOC_DT = r"chiến lược|khởi trị|không khởi trị|chăm sóc thường quy|so với"
+_TARGET: Dict[str, tuple] = {
+    "1a": ((), "bao_cao", "Tóm tắt nêu đây là mô phỏng thử nghiệm đích bằng dữ liệu quan sát, mục tiêu và tóm tắt thử "
+                          "nghiệm đích.", ()),
+    "1b": ((), "bao_cao", "Tóm tắt nêu nguồn dữ liệu dùng để mô phỏng.", ()),
+    "1c": ((), "bao_cao", "Tóm tắt nêu giả định chính, phương pháp thống kê, kết quả và kết luận.", ()),
+    "2": (("dat_van_de", "tong_quan"), "bat_buoc", "Mô tả nền khoa học và khoảng trống kiến thức.",
+          (_y("nền khoa học có trích dẫn", TRICH_DAN),
+           _y("khoảng trống kiến thức", r"khoảng trống|chưa (có|rõ)|thiếu (thuần tập|bằng chứng|chứng cứ|thử "
+                                        r"nghiệm|dữ liệu)|chưa được (trả lời|đánh giá)"))),
+    "3": (("muc_tieu", "cau_hoi"), "bat_buoc", "Tóm tắt câu hỏi nhân quả: quần thể đích, chiến lược điều trị so sánh, "
+                                               "mốc kết thúc theo dõi, kết cục.",
+          (_y("chiến lược điều trị so sánh", CHIEN_LUOC_DT),
+           _y("kết cục và mốc kết thúc theo dõi", r"(kết cục|biến cố|gãy|tử vong)[^.\n]{0,160}\d+\s*(năm|tháng|ngày)|"
+                                                  r"\d+\s*(năm|tháng|ngày)[^.\n]{0,160}(kết cục|biến cố|gãy|tử "
+                                                  r"vong)"))),
+    "4": (("tong_quan", "dat_van_de"), "bat_buoc", "Nêu lý do mô phỏng thử nghiệm đích bằng dữ liệu sẵn có; dẫn thử "
+                                                   "nghiệm ngẫu nhiên định hướng thiết kế nếu có.",
+          (_y("mô phỏng thử nghiệm đích", TTE_TD),
+           _y("lý do dùng dữ liệu sẵn có", r"không (thể|khả thi)|chưa có thử nghiệm|dữ liệu (sẵn có|thường quy)|đạo "
+                                           r"đức|tốn kém"))),
+    "5": (("thiet_ke", "dia_diem", "quan_ly_dl", "cong_cu"), "bat_buoc", "Nêu nguồn dữ liệu: mục đích thu thập ban "
+                                                                         "đầu, loại, địa bàn, bối cảnh, giai đoạn; "
+                                                                         "cách liên kết nếu có.",
+          (_y("loại và mục đích ban đầu của dữ liệu", r"hồ sơ (bệnh án )?điện tử|dữ liệu thường quy|sổ đăng ký|bảo "
+                                                       r"hiểm|thu thập (cho|vì|phục vụ)|mục đích (ban đầu|thu thập)"),
+           _y("giai đoạn dữ liệu", r"\d{4}\s*[–-]\s*\d{4}|\d{4}-\d{2}\s*(đến|–|-)\s*\d{4}|từ (năm|tháng) \d"))),
+    "6a": (("doi_tuong",), "bat_buoc", "Mô tả tiêu chuẩn chọn của thử nghiệm đích.",
+           (_y("tiêu chuẩn chọn", TIEU_CHUAN_CHON + r"|tuổi\s*≥|≥\s*\d+\s*tuổi"),)),
+    "7a": (("doi_tuong",), "bat_buoc", "Mô tả cách vận hành tiêu chuẩn chọn bằng dữ liệu.",
+           (_y("vận hành bằng dữ liệu", r"mã (ICD|chẩn đoán|thuốc)|\bICD\b|khoảng rửa|rửa thuốc|"
+                                        r"không có đơn[^.\n]{0,60}trong|trong \d+ (tháng|ngày) trước"),)),
+    "6b": (("phoi_nhiem", "can_thiep", "thiet_ke"), "bat_buoc", "Mô tả các chiến lược điều trị so sánh, kể cả quy tắc "
+                                                                "khởi trị/ngừng và khoảng ân hạn.",
+           (_y("chiến lược điều trị", CHIEN_LUOC_DT),
+            _y("quy tắc khởi trị/ngừng hoặc khoảng ân hạn", r"khoảng ân hạn|grace|trong \d+ ngày|ngừng|duy trì"))),
+    "7b": (("phoi_nhiem", "can_thiep", "thiet_ke"), "bat_buoc", "Mô tả cách xác định chiến lược điều trị từ dữ liệu.",
+           (_y("xác định từ dữ liệu", r"mã (thuốc|ATC)|\bATC\b|đơn (thuốc )?(cấp|kê)|đơn kê"),)),
+    "6c": (("thiet_ke", "ngau_nhien"), "bat_buoc", "Nêu thử nghiệm đích phân bổ ngẫu nhiên và người tham gia có thể "
+                                                   "biết chiến lược mình nhận.",
+           (_y("phân bổ ngẫu nhiên ở thử nghiệm đích", r"(phân bổ|chia) ngẫu nhiên"),
+            _y("biết chiến lược / không che dấu", r"biết (chiến lược|nhóm)|không (che|làm) (dấu|mù)|nhãn mở"))),
+    "7c": (("thiet_ke",), "bat_buoc", "Mô tả cách phân nhóm vào chiến lược tại mốc khởi đầu theo dõi bằng dữ liệu.",
+           (_y("phân nhóm tại mốc 0", r"(xếp|phân loại|phân nhóm)[^.\n]{0,120}(mốc 0|mốc khởi đầu|ngày (bắt đầu|"
+                                      r"khởi đầu))"),)),
+    "6d": (("thiet_ke", "quy_trinh"), "bat_buoc", "Nêu theo dõi bắt đầu lúc phân nhóm và mốc kết thúc theo dõi.",
+           (_y("theo dõi bắt đầu từ lúc phân nhóm", r"mốc (0|khởi đầu)|bắt đầu theo dõi"),
+            _y("mốc kết thúc theo dõi", r"kết thúc theo dõi"))),
+    "7d": (("thiet_ke", "quy_trinh"), "bat_buoc", "Nêu mốc 0 trùng lúc đủ tiêu chuẩn và lúc phân nhóm; cách xác định "
+                                                  "kết thúc theo dõi từ dữ liệu.",
+           (_y("mốc 0 trùng lúc đủ tiêu chuẩn và phân nhóm", r"trùng|cùng (lúc|thời điểm|ngày)"),
+            _y("xác định kết thúc theo dõi từ dữ liệu", r"(tử vong|mất dấu)[^.\n]{0,160}(hồ sơ|sổ|dữ liệu)|"
+                                                       r"(hồ sơ|sổ)[^.\n]{0,160}(tử vong|mất dấu)"))),
+    "6e": (("bien_so",), "bat_buoc", "Mô tả kết cục và thời điểm đo trong thử nghiệm đích.",
+           (_y("kết cục và thời điểm", r"(kết cục|gãy|biến cố)[^.\n]{0,160}\d+\s*(năm|tháng)"),)),
+    "7e": (("bien_so",), "bat_buoc", "Mô tả cách xác định kết cục từ dữ liệu và việc kiểm định cách xác định đó.",
+           (_y("cách xác định kết cục từ dữ liệu", r"mã (ICD|chẩn đoán)|\bICD\b|thuật toán|phim|X-quang"),
+            _y("kiểm định cách xác định", r"kiểm (định|tra|lại)[^.\n]{0,100}(độ chính xác|giá trị|hồ sơ|phim)|xác "
+                                          r"nhận|giá trị dự báo"))),
+    "6f": (("thiet_ke", "phan_tich"), "bat_buoc", "Mô tả tương phản nhân quả quan tâm kèm thước đo hiệu ứng tuyệt đối "
+                                                  "và tương đối.",
+           (_y("tương phản nhân quả", r"ý định điều trị|theo đề cương|intention|per-protocol|\bITT\b"),
+            _y("thước đo tuyệt đối và tương đối", r"hiệu nguy cơ[^\n]{0,300}tỷ số nguy cơ|tỷ số nguy cơ[^\n]{0,300}"
+                                                  r"hiệu nguy cơ"))),
+    "7f": (("thiet_ke", "phan_tich"), "bat_buoc", "Mô tả cách vận hành tương phản nhân quả bằng dữ liệu.",
+           (_y("vận hành tương phản", r"bất kể|dù (có|không)|(so sánh|tương phản)[^.\n]{0,160}mốc (0|khởi đầu)"),)),
+    "6g": (("bien_so", "phan_tich", "thiet_ke"), "bat_buoc", "Mô tả giả định định danh từng ước lượng đích và biến "
+                                                             "liên quan.",
+           (_y("giả định định danh", r"hoán đổi|nhiễu không đo|tính dương|exchangeab"),)),
+    "7g.i": (("bien_so", "phan_tich", "thiet_ke"), "bat_buoc", "Mô tả giả định về nhiễu nền do không phân bổ ngẫu "
+                                                               "nhiên.",
+             (_y("giả định nhiễu nền", r"(không (có )?nhiễu không đo|hoán đổi)[^.\n]{0,160}(nền|mốc 0|biến)|"
+                                       r"(biến (gây )?nhiễu|nhiễu)[^.\n]{0,120}(nền|mốc 0|lúc khởi đầu)"),)),
+    "7g.ii": (("bien_so", "phan_tich"), "bat_buoc", "Mô tả cách vận hành các biến liên quan giả định bằng dữ liệu.",
+              (_y("vận hành biến gây nhiễu", r"(biến gây nhiễu|hiệp biến|gây nhiễu)[^.\n]{0,200}(hồ sơ|mã|đơn|DAG|"
+                                             r"chẩn đoán)"),)),
+    "6h": (("phan_tich",), "bat_buoc", "Mô tả quy trình phân tích từng ước lượng đích, kể cả xử lý dữ liệu thiếu.",
+           (_y("quy trình phân tích", PP_THONG_KE + r"|trọng số|IPTW"), _y("xử lý dữ liệu thiếu", DU_LIEU_THIEU))),
+    "7h.i": (("phan_tich",), "bat_buoc", "Mô tả điều chỉnh phân tích do không phân bổ ngẫu nhiên và phần mềm dùng.",
+             (_y("điều chỉnh nhiễu", r"điểm xu hướng|trọng số|IPTW|chuẩn hoá|hiệu chỉnh"),
+              _y("phần mềm", r"\bR\b|SPSS|Stata|\bSAS\b|Python|phần mềm"))),
+    "7h.ii": (("phan_tich", "thiet_ke", "du_kien_kq"), "bat_buoc", "Mô tả phân tích bổ sung đánh giá độ vững "
+                                                                   "trước cách vận hành, giả định và phân tích.",
+              (_y("phân tích bổ sung", r"độ nhạy|phân tích bổ sung|chứng âm|E-value|sai lệch định lượng"),)),
+    "8": (("du_kien_kq", "doi_tuong", "chon_mau"), "ke_hoach", "Lên kế hoạch báo cáo số người được đánh giá, đủ tiêu "
+                                                              "chuẩn và được phân vào từng chiến lược, kèm sơ đồ "
+                                                              "luồng.",
+          (_y("sơ đồ luồng", SO_DO + r"|flow"),)),
+    "9": (("du_kien_kq", "phan_tich"), "ke_hoach", "Lên kế hoạch báo cáo đặc điểm nền theo chiến lược (trước và sau "
+                                                   "hiệu chỉnh).",
+          (_y("đặc điểm nền theo nhóm", r"(đặc điểm|Bảng 1)[^.\n]{0,160}(nhóm|chiến lược)|trước và sau (trọng số|"
+                                        r"hiệu chỉnh)"),)),
+    "10": ((), "bao_cao", "Báo cáo thời gian theo dõi và lý do kết thúc theo dõi theo từng chiến lược.", ()),
+    "11": (("phan_tich", "du_kien_kq", "quan_ly_dl"), "ke_hoach", "Lên kế hoạch báo cáo tần suất dữ liệu thiếu ở mọi "
+                                                                  "biến.",
+           (_y("dữ liệu thiếu", DU_LIEU_THIEU + r"|số người thiếu"),)),
+    "12": (("du_kien_kq", "phan_tich"), "ke_hoach", "Lên kế hoạch báo cáo tần suất từng kết cục theo chiến lược.",
+           (_y("tần suất kết cục theo nhóm", r"(tỷ lệ|nguy cơ|số (người|ca))[^.\n]{0,160}(nhóm|chiến lược)"),)),
+    "13": (("du_kien_kq", "phan_tich"), "ke_hoach", "Lên kế hoạch báo cáo ước lượng từng tương phản kèm độ chính xác, "
+                                                    "cả thước đo tuyệt đối lẫn tương đối.",
+           (_y("độ chính xác", r"khoảng tin cậy|\bKTC\b"),)),
+    "14": (("du_kien_kq", "phan_tich"), "ke_hoach", "Lên kế hoạch báo cáo kết quả mọi phân tích bổ sung.",
+           (_y("kết quả phân tích bổ sung", r"độ nhạy|phân tích bổ sung"),)),
+    "15": ((), "bao_cao", "Diễn giải kết quả chính dưới các giả định định danh.", ()),
+    "16": (("han_che", "ban_luan"), "ke_hoach", "Lên kế hoạch bàn hạn chế: khác biệt giữa thử nghiệm đích và bản mô "
+                                                "phỏng, mức hợp lý của giả định không nhiễu không đo được.",
+           (_y("hạn chế", HAN_CHE), _y("nhiễu không đo được", r"nhiễu không đo|không đo được"))),
+    "17": (("dao_duc",), "bat_buoc", "Nêu hội đồng đạo đức phê duyệt.", (_y("hội đồng đạo đức", HOI_DONG),)),
+    "18": (("pho_bien", "dao_duc", "thiet_ke"), "bat_buoc", "Nêu đề cương có đăng ký hay không, khi nào, ở đâu.",
+           (_y("đăng ký đề cương", DANG_KY + "|" + DANG_KY_SO + r"|không đăng ký"),)),
+    "19": (("pho_bien", "quan_ly_dl", "dao_duc"), "bat_buoc", "Nêu dữ liệu, mã phân tích và tài liệu có truy cập được "
+                                                              "không và cách truy cập.",
+           (_y("chia sẻ dữ liệu/mã", CHIA_SE_DU_LIEU + "|" + CHIA_SE_MA),)),
+    "20": (("kinh_phi", "bia"), "bat_buoc", "Nêu nguồn kinh phí và vai trò nhà tài trợ.",
+           (_y("nguồn kinh phí", KINH_PHI), _y("vai trò tài trợ", VAI_TRO_TAI_TRO)), None, "", True),
+    "21": (("dao_duc", "kinh_phi", "bia"), "bat_buoc", "Nêu xung đột lợi ích của mọi tác giả.",
+           (_y("xung đột lợi ích", XUNG_DOT),)),
 }
 
 # ═══════════════════════════════ CHEERS 2022 (economic hoặc có cấu phần kinh tế) ═══════════════════════════════
@@ -3165,6 +3311,8 @@ BANG: Dict[str, tuple] = {
     "SQUIRE 2.0": (_SQUIRE, lambda: _nguon_4(CBC.SQUIRE_2_0_ITEMS)),
     # 16/12/2026 — biến thể implementation (phạm vi mọi loại nghiên cứu)
     "StaRI 2017": (_STARI, lambda: _chi_chu_de(_STARI_CHU_DE)),
+    # 16/12/2026 — biến thể target_trial_emulation (loại 5/23)
+    "TARGET 2025": (_TARGET, lambda: _chi_chu_de(_TARGET_CHU_DE)),
     # 16/12/2026 — biến thể consensus_delphi (phạm vi mọi loại nghiên cứu, loại 4/23)
     "ACCORD 2024": (_ACCORD, lambda: _chi_chu_de(_ACCORD_CHU_DE)),
     "CHEERS 2022": (_CHEERS, lambda: _nguon_4(CBC.CHEERS_2022_ITEMS)),
