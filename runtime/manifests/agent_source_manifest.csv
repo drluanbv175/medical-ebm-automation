@@ -20,7 +20,7 @@ path,sha256,size_bytes
 
 .claude/agents/cong-cu-do-luong.md,d50c05a66262525e6925e80b66fc316cf3ce5fbf7dd6fded295e116a403f544b,45000
 
-.claude/agents/dao-duc-dang-ky.md,55c650a736f422c9b33ab9ea086a5e1ad43bec33a3f854b13a2ffaa2476509db,81080
+.claude/agents/dao-duc-dang-ky.md,e0cd02943d44713c8de0da5476d56324064db469d793f629614d8cd889aa42ce,83525
 
 .claude/agents/dau-man-tinh.md,8ca1e47dcf6a79aa093506e70db3af18db312e12e7828bdf6c5c264100634991,29567
 
@@ -32,9 +32,9 @@ path,sha256,size_bytes
 
 .claude/agents/dieu-phoi-g1.md,5d6f04b4708b03e1ebc14422e65171541f076a7e2a6904e64485ec8b8ce537c3,39053
 
-.claude/agents/dieu-phoi-g10.md,5616a81b82c7cf067a7327bd907794b8c864f1a114c9017c6bc8dcf6ae7878a0,46036
+.claude/agents/dieu-phoi-g10.md,fca8a932bda4ab0ec032db3272c59d9a5540915a0c3a39090782fd0b5fe233f0,48650
 
-.claude/agents/dieu-phoi-g2.md,119a231e8c6a86db203ea12cbe68b05571fc0f9ac08a5696b3e8e096be557da6,33028
+.claude/agents/dieu-phoi-g2.md,687061a7f375d9930148f84bf6a47626d06b0156f84d58c78ea652519a6b8eaa,35812
 
 .claude/agents/dieu-phoi-g3.md,5d7190729e8f1867d35eb7a7a87eb5bb51bbc620dcc2f40fdab41bbf13792aed,29399
 
@@ -102,7 +102,7 @@ path,sha256,size_bytes
 
 .claude/agents/sang-loc-co-do.md,72008e0f2cef6ce0bf71e2fbb3e3c40fca260df27d800e81bb7ed2346e89ecf9,32547
 
-.claude/agents/so-cai-ghi-nho.md,3e2f45c34e9b53a42951d3ec8614c24d5090812ed0b38445ba02100be5a78944,25933
+.claude/agents/so-cai-ghi-nho.md,f5f39d54bb959a63e788b8be512424fba61c38734d4c8a3c3399d1526b02ec04,28311
 
 .claude/agents/tham-dinh-dau-ra.md,45d9cc7326eb7b9b76eaead4321a7ea3344bbcc0e8b4ca395c885a3b2da3d8ff,55604
 

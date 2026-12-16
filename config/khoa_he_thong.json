@@ -1580,6 +1580,75 @@
     "vai": "he_thong",
     "ma": "khoa_he_thong"
    }
+  },
+  {
+   "ma": "TD-20261215-v1-42",
+   "phien_ban": 1,
+   "luc": "2026-12-15T23:34:01Z",
+   "ly_do": "Giải trình sổ cái phê duyệt: sổ cái thật C1a có 11 bản ghi ký TRƯỚC G2 (G4 thống kê viên ×4, G10 PI 4 duyệt + 3 từ chối; 17/10–18/11/2026, trước chốt thứ tự khâu 29/11) — nay hết hiệu lực nhưng nằm trong sổ cái niêm phong. Bộ sinh tools/giai_trinh_so_cai.py đo từng bản ghi bằng bộ đọc chuẩn gate_contract (hiệu lực, lý do, commit git chứa đúng nội dung đã ký, «sống lại nếu khôi phục»), tự chèn mục giải trình vào gói G10 (GOI_QUYET_DINH + DE_CUONG_THONG_NHAT, run_g10_assemble) và phụ lục Word hồ sơ Hội đồng Đạo đức (ho_so_hdd_bvqy175 dung); chốt fail-closed ở giai_trinh_so_cai kiem · ho_so_hdd_bvqy175 kiem · kiem_chi_tiet_he_nghien_cuu (gói thiếu/lệch tiền tố N bản ghi + dấu chuỗi ⇒ đỏ; bản ghi hết hiệu lực sống lại ⇒ đỏ; gói G10 chưa tới lượt ⇒ ⏸ trắng; không sổ cái ⇒ không áp dụng). KHÔNG đụng sổ cái/niêm phong, gate_contract, approve_gate hay quality gate; thu hồi là chữ ký ⇒ gói ký riêng. Test 19 ca + 12 đột biến GTSC-*; dạy dieu-phoi-g2/dieu-phoi-g10/so-cai-ghi-nho/dao-duc-dang-ky (bản sao byte từ repo gốc; dao-duc-dang-ky áp khối mới lên bản y khoa chờ #669).",
+   "tep": [
+    "tools/giai_trinh_so_cai.py",
+    "tools/ho_so_hdd_bvqy175.py",
+    "tools/run_g10_assemble.py",
+    "tools/kiem_chi_tiet_he_nghien_cuu.py",
+    "tests/test_giai_trinh_so_cai_20261216.py",
+    "config/dot_bien/giai-trinh-so-cai-20261216.json",
+    ".claude/agents/dieu-phoi-g2.md",
+    ".claude/agents/dieu-phoi-g10.md",
+    ".claude/agents/so-cai-ghi-nho.md",
+    ".claude/agents/dao-duc-dang-ky.md",
+    "runtime/manifests/agent_source_manifest.csv"
+   ],
+   "can_cu": [
+    {
+     "loai": "commit",
+     "gia_tri": "e34d84dd"
+    },
+    {
+     "loai": "commit",
+     "gia_tri": "6d796793"
+    },
+    {
+     "loai": "commit",
+     "gia_tri": "0d39f9d2"
+    },
+    {
+     "loai": "tieu_chi",
+     "gia_tri": "tests/test_giai_trinh_so_cai_20261216.py"
+    },
+    {
+     "loai": "lenh",
+     "gia_tri": "python3 tools/kiem_dot_bien_dinh_ky.py --chi GTSC-THU-TU,GTSC-THIEU-KHOI,GTSC-BO-SOT,GTSC-DAU-CHUOI,GTSC-SONG-LAI,GTSC-SAU-MOC,GTSC-TIEN-TO,GTSC-HDD-KIEM,GTSC-HDD-DUNG,GTSC-G10-CHEN,GTSC-KCT-NOI,GTSC-KCT-LUOT"
+    }
+   ],
+   "capa": null,
+   "tac_nhan": {
+    "vai": "he_thong",
+    "ma": "khoa_he_thong"
+   }
+  },
+  {
+   "ma": "TD-20261216-v1-47",
+   "phien_ban": 1,
+   "luc": "2026-12-16T04:42:29Z",
+   "ly_do": "Đăng ký tools/giai_trinh_so_cai.py vào sổ phân công công cụ (chủ dieu-phoi-g10; cổng G2, G10; chốt kiem_chi_tiet_he_nghien_cuu + test_giai_trinh_so_cai). PR #679 thêm công cụ mà chưa vào sổ ⇒ CI đỏ test_phan_cong_cong_cu (C1 «chưa vào sổ»). Sửa tại nguồn bằng một mục sổ, không nới chốt.",
+   "tep": [
+    "config/phan_cong_cong_cu.json"
+   ],
+   "can_cu": [
+    {
+     "loai": "lenh",
+     "gia_tri": "pytest tests/test_phan_cong_cong_cu_20261122.py tests/test_giai_trinh_so_cai_20261216.py"
+    },
+    {
+     "loai": "pr",
+     "gia_tri": "drluanbv175/medical-ebm-automation#679"
+    }
+   ],
+   "tac_nhan": {
+    "vai": "he_thong",
+    "ma": "khoa_he_thong"
+   }
   }
  ]
 }

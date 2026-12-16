@@ -900,6 +900,55 @@ def kiem_xuyen_cong(study: str, out_dir: Path) -> list[Muc]:
     return ra
 
 
+def kiem_giai_trinh_so_cai(study: str, out_dir: Path) -> list[Muc]:
+    """GIẢI TRÌNH SỔ CÁI (16/12/2026, `tools/giai_trinh_so_cai.py`): đề tài thật có bản ghi phê duyệt hết hiệu lực
+    hoặc ký ngoài thứ tự thì bản ghi giải trình + mọi gói gửi đi (hồ sơ Hội đồng Đạo đức, gói phát hành G10) phải mang
+    lời giải trình đủ bản ghi. Bất thường sổ cái (đứt chuỗi, niêm phong hỏng, ký ngoài thứ tự sau mốc chốt, bản ghi
+    hết hiệu lực sống lại) ⇒ 🔴 việc người (đối chiếu với người ký). Thiếu/lệch giải trình ⇒ 🔴 máy sinh lại được —
+    trừ gói G10 khi G10 CHƯA TỚI LƯỢT (sau khâu đang mở) ⇒ ⚪, sinh lại khi tới G10. Không đo được ⇒ ⚪ có lý do."""
+    nhan = "Giải trình sổ cái phê duyệt"
+    lenh = f"python3 tools/giai_trinh_so_cai.py kiem --study {study}"
+    out_dir = Path(out_dir).resolve()
+    if out_dir.parent.name != "exports":
+        return [Muc("XUYÊN", "X", TRANG, nhan, "thư mục đề tài không nằm trong exports/ — không đo", lenh)]
+    try:
+        import giai_trinh_so_cai as GT  # noqa: PLC0415
+        kq = GT.kiem(study, out_dir.parent.parent)
+    except Exception as exc:  # noqa: BLE001 — không đo được ≠ đạt
+        return [Muc("XUYÊN", "X", TRANG, nhan, f"không chạy được bộ đo: {type(exc).__name__}: {exc}", lenh)]
+    if kq["trang_thai"] == "KHONG_AP_DUNG":
+        return [Muc("XUYÊN", "X", XANH, nhan + " — không áp dụng", "; ".join(kq["ghi_chu"]))]
+    if kq["trang_thai"] == "KHONG_DO_DUOC":
+        return [Muc("XUYÊN", "X", TRANG, nhan, "KHÔNG ĐO ĐƯỢC — " + "; ".join(kq["ghi_chu"]), lenh)]
+    theo = kq["loi_theo"]
+    ra: list[Muc] = []
+    if theo["so_cai"]:
+        ra.append(Muc("XUYÊN", "X", DO, nhan + " — BẤT THƯỜNG sổ cái", "; ".join(theo["so_cai"]),
+                      "đối chiếu sổ cái với người đã ký — " + lenh))
+    ho_so = theo["json"] + theo["hdd"]
+    if ho_so:
+        ra.append(Muc("XUYÊN", "X", DO, nhan + " — thiếu/lệch ở bản ghi giải trình hoặc hồ sơ Hội đồng Đạo đức",
+                      "; ".join(ho_so), f"python3 tools/giai_trinh_so_cai.py ghi --study {study}; python3 "
+                      f"tools/ho_so_hdd_bvqy175.py dung --study {study} --quy-trinh <quy trình> --ghi", may_sua=True))
+    if theo["g10"]:
+        try:
+            import nhat_quan_xuyen_cong as NQ  # noqa: PLC0415
+            vi_tri = (NQ.doc_khau_mo(study, out_dir).get("vi_tri") or {}).get("G10")
+        except Exception:  # noqa: BLE001 — không đọc được khâu ⇒ không hoãn
+            vi_tri = None
+        if vi_tri in ("CHUA_LAM_TIEP", "CHUA_TOI_LUOT"):
+            ra.append(Muc("XUYÊN", "X", TRANG, nhan + " — gói G10 chưa có mục giải trình",
+                          f"⏸ CHƯA TỚI LƯỢT (G10 {vi_tri}) — " + "; ".join(theo["g10"]),
+                          "sinh lại gói G10 khi tới lượt (run_g10_assemble tự chèn mục giải trình)"))
+        else:
+            ra.append(Muc("XUYÊN", "X", DO, nhan + " — gói G10 thiếu/lệch mục giải trình", "; ".join(theo["g10"]),
+                          "python3 tools/run_g10_assemble.py --study " + study, may_sua=True))
+    if not ra:
+        ra.append(Muc("XUYÊN", "X", XANH, nhan,
+                      f"{kq['so_can']} bản ghi cần giải trình; đủ ở: {', '.join(kq['goi_da_kiem']) or 'bản ghi máy'}"))
+    return ra
+
+
 def _do_tuoi_theo_muc_dich_g10(tuoi: dict, out_dir: Path) -> dict:
     """Bỏ vấn đề độ tươi CỦA G10 mà nguyên nhân chỉ nằm ở G5–G9 khi gói phát hành là gói TRƯỚC dữ liệu.
 
@@ -928,6 +977,7 @@ def kiem_de_tai(study: str, out_dir: Path, *, canary: bool = True) -> dict[str, 
     for g in CONG:
         muc.extend(kiem_cong(g, study, out_dir, cps, ky, tuoi, dx_cong))
     muc.extend(kiem_xuyen_cong(study, out_dir))
+    muc.extend(kiem_giai_trinh_so_cai(study, out_dir))
     muc.extend(kiem_he_thong(canary))
     dem = Counter(x.muc for x in muc)
     exit_code = 2 if dem[DO] else (1 if dem[VANG] else 0)

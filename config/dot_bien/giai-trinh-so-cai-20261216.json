@@ -1,0 +1,101 @@
+{
+ "ghi_chu": "16/12/2026 — giải trình sổ cái phê duyệt: bộ sinh tools/giai_trinh_so_cai.py tự chèn mục giải trình bản ghi hết hiệu lực/ký ngoài thứ tự vào gói G10 (GOI_QUYET_DINH + DE_CUONG_THONG_NHAT) và phụ lục hồ sơ Hội đồng Đạo đức; chốt fail-closed đỏ khi gói thiếu/lệch giải trình, khi dấu chuỗi tiền tố lệch, khi bản ghi hết hiệu lực sống lại; gói G10 chưa tới lượt ⇒ ⏸ trắng.",
+ "dot_bien": [
+  {
+   "ma": "GTSC-THU-TU",
+   "chot": "[giải trình sổ cái 16/12] bỏ ghi cổng cứng đứng trước chưa duyệt ⇒ bản ghi ký ngoài thứ tự lọt",
+   "tep": "tools/giai_trinh_so_cai.py",
+   "cu": "                    thieu_truoc.append(c)",
+   "moi": "                    pass",
+   "test": "tests/test_giai_trinh_so_cai_20261216.py"
+  },
+  {
+   "ma": "GTSC-THIEU-KHOI",
+   "chot": "[giải trình sổ cái 16/12] gói thiếu hẳn mục giải trình mà chốt cho qua ⇒ đỏ",
+   "tep": "tools/giai_trinh_so_cai.py",
+   "cu": "        return [f\"{ten}: THIẾU mục giải trình sổ cái ({len(can_tat_ca)} bản ghi cần giải trình) — sinh lại gói\"] \\\n            if can_tat_ca else []",
+   "moi": "        return []",
+   "test": "tests/test_giai_trinh_so_cai_20261216.py"
+  },
+  {
+   "ma": "GTSC-BO-SOT",
+   "chot": "[giải trình sổ cái 16/12] gói bỏ sót bản ghi cần giải trình mà chốt không bắt ⇒ đỏ",
+   "tep": "tools/giai_trinh_so_cai.py",
+   "cu": "    thieu = sorted(_can_tren_tien_to(kq_nay, n) - ids)",
+   "moi": "    thieu = []",
+   "test": "tests/test_giai_trinh_so_cai_20261216.py"
+  },
+  {
+   "ma": "GTSC-DAU-CHUOI",
+   "chot": "[giải trình sổ cái 16/12] bỏ đối chiếu dấu chuỗi tiền tố ⇒ gói lập trên sổ cái khác vẫn đạt",
+   "tep": "tools/giai_trinh_so_cai.py",
+   "cu": "    if dau_that is None or not dau_that.startswith(dau):",
+   "moi": "    if dau_that is None:",
+   "test": "tests/test_giai_trinh_so_cai_20261216.py"
+  },
+  {
+   "ma": "GTSC-SONG-LAI",
+   "chot": "[giải trình sổ cái 16/12] bản ghi đã ghi hết hiệu lực nay có hiệu lực trở lại mà không báo ⇒ đỏ",
+   "tep": "tools/giai_trinh_so_cai.py",
+   "cu": "                if m[\"hieu_luc\"] == CO_HIEU_LUC and truoc.get(m[\"approval_id\"]) in (HET_HIEU_LUC, KHONG_DUOC_TINH):",
+   "moi": "                if False:",
+   "test": "tests/test_giai_trinh_so_cai_20261216.py"
+  },
+  {
+   "ma": "GTSC-SAU-MOC",
+   "chot": "[giải trình sổ cái 16/12] ký ngoài thứ tự SAU mốc chốt thứ tự khâu không thành bất thường ⇒ đỏ",
+   "tep": "tools/giai_trinh_so_cai.py",
+   "cu": "        if ngoai_thu_tu and not truoc_moc:",
+   "moi": "        if False:",
+   "test": "tests/test_giai_trinh_so_cai_20261216.py"
+  },
+  {
+   "ma": "GTSC-TIEN-TO",
+   "chot": "[giải trình sổ cái 16/12] bỏ giới hạn tiền tố N ⇒ ký thêm sau khi lập gói buộc lập lại gói đã ký (vòng ký lại)",
+   "tep": "tools/giai_trinh_so_cai.py",
+   "cu": "            if m[\"stt\"] <= n and m[\"approval_id\"] in set(kq_nay.get(\"can_giai_trinh\") or [])}",
+   "moi": "            if m[\"approval_id\"] in set(kq_nay.get(\"can_giai_trinh\") or [])}",
+   "test": "tests/test_giai_trinh_so_cai_20261216.py"
+  },
+  {
+   "ma": "GTSC-HDD-KIEM",
+   "chot": "[giải trình sổ cái 16/12] lệnh kiem hồ sơ HĐĐĐ không gọi chốt giải trình ⇒ hồ sơ thiếu phụ lục vẫn đạt",
+   "tep": "tools/ho_so_hdd_bvqy175.py",
+   "cu": "    van_de += _kiem_giai_trinh_so_cai(exports_root, study)",
+   "moi": "    pass",
+   "test": "tests/test_giai_trinh_so_cai_20261216.py"
+  },
+  {
+   "ma": "GTSC-HDD-DUNG",
+   "chot": "[giải trình sổ cái 16/12] lệnh dung hồ sơ HĐĐĐ không dựng phụ lục giải trình ⇒ đỏ",
+   "tep": "tools/ho_so_hdd_bvqy175.py",
+   "cu": "    _dung_phu_luc_giai_trinh(exports_root, args.study, thu_muc_hdd, bo_ghi, da_sinh, van_de)",
+   "moi": "    pass",
+   "test": "tests/test_giai_trinh_so_cai_20261216.py"
+  },
+  {
+   "ma": "GTSC-G10-CHEN",
+   "chot": "[giải trình sổ cái 16/12] gói G10 không chèn mục giải trình ⇒ đỏ",
+   "tep": "tools/run_g10_assemble.py",
+   "cu": "        decision_md = decision_md.rstrip(\"\\n\") + \"\\n\\n\" + khoi_gt.rstrip(\"\\n\") + \"\\n\"",
+   "moi": "        pass",
+   "test": "tests/test_giai_trinh_so_cai_20261216.py"
+  },
+  {
+   "ma": "GTSC-KCT-NOI",
+   "chot": "[giải trình sổ cái 16/12] kiem_chi_tiet bỏ mục giải trình sổ cái ⇒ đỏ",
+   "tep": "tools/kiem_chi_tiet_he_nghien_cuu.py",
+   "cu": "    muc.extend(kiem_giai_trinh_so_cai(study, out_dir))",
+   "moi": "    pass",
+   "test": "tests/test_giai_trinh_so_cai_20261216.py"
+  },
+  {
+   "ma": "GTSC-KCT-LUOT",
+   "chot": "[giải trình sổ cái 16/12] gói G10 chưa tới lượt bị tô ĐỎ thay vì ⏸ trắng (báo đỏ giả) ⇒ đỏ",
+   "tep": "tools/kiem_chi_tiet_he_nghien_cuu.py",
+   "cu": "        if vi_tri in (\"CHUA_LAM_TIEP\", \"CHUA_TOI_LUOT\"):",
+   "moi": "        if False:",
+   "test": "tests/test_giai_trinh_so_cai_20261216.py"
+  }
+ ]
+}
