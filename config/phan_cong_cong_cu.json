@@ -3446,6 +3446,20 @@
     "nt:tai_lap": "mỗi phiên bản khoá ghi commit + bảng kê blob-sha + băm đánh giá — dựng lại đúng bộ máy đã dùng cho một đề tài"
    }
   },
+  "pr_cap_agent.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "dieu-phoi-nghien-cuu",
+   "cong": ["*"],
+   "viec": "phân biệt bản sao agent lệch TẠM (PR cặp đang mở mang đúng byte bên kia: gốc trước · y khoa trước · hội tụ — băm blob git qua một truy vấn GraphQL mỗi repo) với lệch THẬT (không PR cặp · PR xếp chồng mang byte khác · mở quá 72 giờ · không tra được GitHub) cho khoá hệ thống (6), GS-02 và lớp hệ Governor — ⏳ CHO_PR_CAP không bao giờ là đạt; chỉ đọc",
+   "nguoi_dung_phu": [],
+   "nguoi_kiem": [],
+   "chot_kiem": ["tests/test_pr_cap_agent_20261216.py"],
+   "nguyen_tac": {
+    "nt:khach_quan": "lệch tạm có tên riêng đo bằng dữ liệu GitHub thật — không xanh giả, không đỏ giả; không tra được ⇒ giữ đỏ (fail-closed)",
+    "nt:kiem_soat_cl": "trạng thái chờ có trần 72 giờ — không thành nơi trú vĩnh viễn của bản sao lệch",
+    "tong:kiem_chung": "so từng byte bằng băm blob git, không dựa lời khai của PR"
+   }
+  },
   "so_khoa.py": {
    "pham_vi": "nghien_cuu",
    "chu": "dieu-phoi-nghien-cuu",

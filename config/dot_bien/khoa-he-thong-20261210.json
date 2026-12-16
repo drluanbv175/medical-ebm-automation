@@ -13,8 +13,8 @@
       "ma": "KHT-LOP-HE-CHUA-DO",
       "chot": "[khoá hệ thống] lớp hệ chưa đo được ⇒ ⚪, không xanh",
       "tep": "tools/khoa_he_thong.py",
-      "cu": "(CHUA_DO_TT if chua else XANH)",
-      "moi": "XANH",
+      "cu": "(CHUA_DO_TT if chua else (CHO if cho else XANH))",
+      "moi": "(CHO if cho else XANH)",
       "test": "tests/test_khoa_he_thong_20261210.py"
     },
     {
@@ -53,8 +53,8 @@
       "ma": "KHT-AGENT-LECH",
       "chot": "[khoá hệ thống] bản sao agent lệch byte ⇒ 🔴",
       "tep": "tools/khoa_he_thong.py",
-      "cu": "    if ct:\n        return _do(\"agent\", DO, ct)",
-      "moi": "    if False:\n        return _do(\"agent\", DO, ct)",
+      "cu": "    if ct:\n        return _do(\"agent\", DO, ct + cho)",
+      "moi": "    if False:\n        return _do(\"agent\", DO, ct + cho)",
       "test": "tests/test_khoa_he_thong_20261210.py"
     },
     {
@@ -101,7 +101,7 @@
       "ma": "KHT-KET-LUAN",
       "chot": "[khoá hệ thống] còn ⚪ ⇒ CHUA_DO, không DAT",
       "tep": "tools/khoa_he_thong.py",
-      "cu": "ket = CHUA_DAT if DO in tts else (CHUA_DO if CHUA_DO_TT in tts else DAT)",
+      "cu": "ket = CHUA_DAT if DO in tts else (CHUA_DO if CHUA_DO_TT in tts else (CHO_PR_CAP if CHO in tts else DAT))",
       "moi": "ket = CHUA_DAT if DO in tts else DAT",
       "test": "tests/test_khoa_he_thong_20261210.py"
     },

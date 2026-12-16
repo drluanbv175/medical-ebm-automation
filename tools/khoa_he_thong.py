@@ -22,7 +22,10 @@ thống máy tính; tương tự P-13 «cổng khoá chỉ thay bằng phiên b�
                   duyệt/lệch nơi áp dụng ⇒ 🔴; không đo được hoặc không thấy repo gốc ⇒ ⚪.
   (4) capa_he     sổ CAPA phạm vi HỆ THỐNG (`qms/` của repo này): mọi CAPA DONG/HUY và `capa.kiem_so` sạch.
   (5) dot_bien    sổ đột biến (tệp gốc + mảnh) hợp lệ: không trùng mã, mỗi đoạn «cu» xuất hiện đúng một lần.
-  (6) agent       bản sao agent ở repo này trùng TỪNG BYTE bản nguồn ở repo gốc (`.claude/agents/`).
+  (6) agent       bản sao agent ở repo này trùng TỪNG BYTE bản nguồn ở repo gốc (`.claude/agents/`). Lệch mà một PR
+                  cặp ĐANG MỞ mang đúng byte bên kia (`pr_cap_agent.py`, 16/12/2026) ⇒ ⏳ CHỜ PR CẶP — không xanh
+                  (khoá chỉ ghi khi trùng byte), không đỏ; không PR cặp / PR xếp chồng mang byte khác / quá 72 giờ /
+                  không tra được GitHub ⇒ 🔴.
   (7) git         cây làm việc sạch ở các vùng bị khoá và HEAD trùng nhánh theo dõi (khoá gắn với commit đã công bố).
                   VÙNG KHOÁ (11/12/2026 — kiểm toàn diện): tools · config · scripts · .claude/agents · runtime · tests +
                   workflow CI (định nghĩa `ci-ok`) · .githooks (pre-commit fail-closed) · requirements*.txt ·
@@ -41,7 +44,11 @@ thống máy tính; tương tự P-13 «cổng khoá chỉ thay bằng phiên b�
                   lệch. Điều kiện (1)–(8) PHẢN CHIẾU vào trục cùng nghĩa (quyết kết luận trục, không nhân lý do).
                   Trục không có phép đo riêng ⇒ ⚪ «hệ phải xây phép đo» — không bao giờ xanh.
   Mỗi điều kiện: phép đo hỏng ⇒ ⚪ «chưa đo được» — KHÔNG BAO GIỜ xanh.
-KẾT LUẬN: có 🔴 ⇒ CHUA_DAT (mã 1) · không 🔴 mà còn ⚪ ⇒ CHUA_DO (mã 2) · còn lại DAT (mã 0) · tham số sai ⇒ mã 3.
+KẾT LUẬN: có 🔴 ⇒ CHUA_DAT (mã 1) · không 🔴 mà còn ⚪ ⇒ CHUA_DO (mã 2) · không 🔴/⚪ mà còn ⏳ ⇒ CHO_PR_CAP (mã 4 —
+  chỉ còn bản sao agent chờ PR cặp gộp, tự hết khi gộp; KHÔNG BAO GIỜ ghi khoá được) · còn lại DAT (mã 0) · tham số
+  sai ⇒ mã 3.
+VÌ SAO CÓ ⏳ (16/12/2026): mỗi lần dạy agent, PR cặp gốc ↔ y khoa gộp lệch nhịp ⇒ (1) GS-02 · (6) · (9) đỏ cùng màu với
+  bản sao bị quên thật; người đọc không biết phải làm gì. Nay lệch tạm có tên riêng, lệch thật vẫn 🔴.
 
 BẢN KHOÁ (theo dõi bằng git, CI đọc được):
   `config/khoa_he_thong.json`        mỗi phiên bản: số, lúc khoá, commit, nhánh, số tệp + băm bảng kê, kết quả chín điều
@@ -86,6 +93,7 @@ from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import pr_cap_agent as PC  # noqa: E402
 import qms_chung as Q  # noqa: E402
 import vet_kiem_toan as V  # noqa: E402
 
@@ -112,10 +120,11 @@ GOI_APP = "app"
 WORKFLOW_DOT_BIEN = "dot-bien-dinh-ky.yml"
 LOAI_CAN_CU = ("pr", "commit", "capa", "lenh", "tep", "tieu_chi", "su_kien")
 
-DAT, CHUA_DAT, CHUA_DO = "DAT", "CHUA_DAT", "CHUA_DO"
-XANH, DO, CHUA_DO_TT, KAD = "xanh", "do", "chua_do", "khong_ap_dung"
-BIEU_TUONG = {XANH: "🟢", DO: "🔴", CHUA_DO_TT: "⚪", KAD: "▫️", DAT: "🟢", CHUA_DAT: "🔴", CHUA_DO: "⚪"}
-MA_THOAT = {DAT: 0, CHUA_DAT: 1, CHUA_DO: 2}
+DAT, CHUA_DAT, CHUA_DO, CHO_PR_CAP = "DAT", "CHUA_DAT", "CHUA_DO", PC.CHO_PR_CAP
+XANH, DO, CHUA_DO_TT, KAD, CHO = "xanh", "do", "chua_do", "khong_ap_dung", "cho_pr_cap"
+BIEU_TUONG = {XANH: "🟢", DO: "🔴", CHUA_DO_TT: "⚪", KAD: "▫️", CHO: "⏳", DAT: "🟢", CHUA_DAT: "🔴", CHUA_DO: "⚪",
+              CHO_PR_CAP: "⏳"}
+MA_THOAT = {DAT: 0, CHUA_DAT: 1, CHUA_DO: 2, CHO_PR_CAP: 4}
 CAPA_XONG = ("DONG", "HUY")
 DIEU_KIEN: Tuple[Tuple[str, str], ...] = (
     ("lop_he", "(1) Bốn lớp hệ của Research Governor (kiểm chứng · agent · quy chuẩn · yêu cầu hoàn thiện)"),
@@ -335,7 +344,9 @@ def _agent_that(goc: Path) -> Optional[Dict[str, List[str]]]:
         so += 1
         if p.read_bytes() != q.read_bytes():
             lech.append(p.name)
-    return {"so": [str(so)], "lech": lech, "thieu_nguon": thieu}
+    pl = PC.phan_loai_song(lech, Path(goc), g)
+    return {"so": [str(so)], "lech": [x["tep"] for x in pl["that"]],
+            "ly_do": [f"{x['tep']}: {x['ly_do']}" for x in pl["that"]], "cho_cap": pl["cho"], "thieu_nguon": thieu}
 
 
 def _git_that(goc: Path) -> Dict[str, Any]:
@@ -625,17 +636,20 @@ def nguon_that() -> Nguon:
 
 # ═════════════════════════════════ chín điều kiện ══════════════════════════════════════════════
 def dieu_kien_lop_he(lh: Dict[str, Any]) -> Dict[str, Any]:
-    """🤖 cần sửa ⇒ 🔴 · 👤 chờ bác sĩ ⇒ 🔴 (chưa hoàn thiện) · chưa đo được ⇒ ⚪ · còn lại 🟢."""
-    viec_he, nguoi, chua = (list(lh.get(k) or []) for k in ("viec_he", "viec_nguoi", "khong_do"))
+    """🤖 cần sửa ⇒ 🔴 · 👤 chờ bác sĩ ⇒ 🔴 (chưa hoàn thiện) · chưa đo được ⇒ ⚪ · chỉ còn ⏳ chờ PR cặp (`viec_cho`,
+    16/12/2026) ⇒ ⏳ · còn lại 🟢."""
+    viec_he, nguoi, chua, cho = (list(lh.get(k) or []) for k in ("viec_he", "viec_nguoi", "khong_do", "viec_cho"))
     ct = [f"🤖 {v.get('mo_ta')} — `{v.get('lenh')}`" for v in viec_he]
     ct += [f"👤 {v.get('mo_ta')} — `{v.get('lenh')}`" for v in nguoi]
     ct += [f"⚪ {v.get('mo_ta')}" for v in chua]
+    ct += [f"⏳ {v.get('mo_ta')}" for v in cho]
     tom = lh.get("tom_tat") or {}
     if not tom:
         return _do("lop_he", CHUA_DO_TT, ct + ["không có lớp hệ nào được đo"])
-    tt = DO if (viec_he or nguoi) else (CHUA_DO_TT if chua else XANH)
+    tt = DO if (viec_he or nguoi) else (CHUA_DO_TT if chua else (CHO if cho else XANH))
     tom_dong = [f"{v.get('ten')}: 🟢 {v.get('dat', 0)} · 🤖 {v.get('can_sua', 0)} · 👤 {v.get('cho_bac_si', 0)} · "
-                f"⚪ {v.get('chua_do', 0)}" for v in tom.values() if isinstance(v, dict)]
+                f"⚪ {v.get('chua_do', 0)}" + (f" · ⏳ {v['cho_pr_cap']}" if v.get("cho_pr_cap") else "")
+                for v in tom.values() if isinstance(v, dict)]
     return _do("lop_he", tt, ct, tom_tat=tom_dong)
 
 
@@ -692,14 +706,26 @@ def dieu_kien_dot_bien(so: int, loi: List[str]) -> Dict[str, Any]:
     return _do("dot_bien", XANH, [f"{so} đột biến, không trùng mã, mỗi đoạn «cu» khớp đúng một chỗ"])
 
 
-def dieu_kien_agent(ag: Optional[Dict[str, List[str]]]) -> Dict[str, Any]:
+def dieu_kien_agent(ag: Optional[Dict[str, Any]]) -> Dict[str, Any]:
+    """Lệch thật / thiếu nguồn ⇒ 🔴 · chỉ còn lệch có PR cặp đang mở mang đúng byte (`cho_cap`) ⇒ ⏳ · còn lại 🟢.
+    Mục `cho_cap` khuôn lạ ⇒ coi là lệch thật (fail-closed)."""
     if ag is None:
         return _do("agent", CHUA_DO_TT, ["không thấy repo gốc — không so được bản sao agent với nguồn"])
     so = int((ag.get("so") or ["0"])[0])
-    ct = [f"lệch byte: {t}" for t in ag.get("lech") or []]
+    ly = {str(x).partition(":")[0]: str(x) for x in ag.get("ly_do") or []}
+    ct = [f"lệch byte: {ly.get(t, t)}" for t in ag.get("lech") or []]
     ct += [f"không có ở nguồn: {t}" for t in ag.get("thieu_nguon") or []]
+    cho: List[str] = []
+    for x in ag.get("cho_cap") or []:
+        try:
+            cho.append(PC.dong_cho(x))
+        except (KeyError, TypeError, ValueError, AttributeError):
+            ct.append(f"lệch byte: mục chờ PR cặp khuôn lạ {x!r}"[:200])
     if ct:
-        return _do("agent", DO, ct)
+        return _do("agent", DO, ct + cho)
+    if cho:
+        return _do("agent", CHO, cho + [f"{so - len(cho)}/{so} bản sao trùng byte; {len(cho)} chờ PR cặp gộp — tự hết "
+                                        "khi gộp, khoá chỉ ghi khi trùng byte"])
     if so == 0:
         return _do("agent", CHUA_DO_TT, ["không có bản sao agent nào để so"])
     return _do("agent", XANH, [f"{so}/{so} bản sao agent trùng byte nguồn"])
@@ -733,7 +759,8 @@ def dieu_kien_ci(ket: Optional[str]) -> Dict[str, Any]:
 # ═════════════════════════════════ bản khoá + kiểm soát thay đổi ═══════════════════════════════
 def dieu_kien_nam_truc(rieng: Any, dk: Dict[str, Dict[str, Any]]) -> Dict[str, Any]:
     """Trục: có phép đo riêng 🔴 hoặc điều kiện phản chiếu 🔴 ⇒ 🔴 · còn ⚪ (kể cả trục KHÔNG có phép đo riêng nào) ⇒ ⚪
-    · còn lại 🟢. Chỉ phép đo riêng chưa đạt nêu chi tiết; phản chiếu chỉ nêu tên điều kiện (lý do đã ở đó)."""
+    · còn ⏳ phản chiếu (chờ PR cặp, 16/12/2026) ⇒ ⏳ · còn lại 🟢. Chỉ phép đo riêng chưa đạt nêu chi tiết; phản
+    chiếu chỉ nêu tên điều kiện (lý do đã ở đó). Phép đo riêng không bao giờ được tự khai ⏳ (lạ ⇒ ⚪)."""
     if not isinstance(rieng, dict):
         return _do("nam_truc", CHUA_DO_TT, ["không đọc được phép đo năm trục của hệ"])
     ct: List[str] = []
@@ -747,7 +774,7 @@ def dieu_kien_nam_truc(rieng: Any, dk: Dict[str, Dict[str, Any]]) -> Dict[str, A
         tts = [x["tt"] for x in ds] + list(pc.values())
         if not ds:
             ct.append(f"⚪ {ten}: trục không có phép đo riêng của hệ — hệ phải xây phép đo")
-        ket = DO if DO in tts else (CHUA_DO_TT if (CHUA_DO_TT in tts or not ds) else XANH)
+        ket = DO if DO in tts else (CHUA_DO_TT if (CHUA_DO_TT in tts or not ds) else (CHO if CHO in tts else XANH))
         for x in ds:
             if x["tt"] != XANH:
                 ct.append(f"{BIEU_TUONG[x['tt']]} {ten} — {x.get('nguon')}: {'; '.join(x.get('chi_tiet') or [])}"[:240])
@@ -756,7 +783,7 @@ def dieu_kien_nam_truc(rieng: Any, dk: Dict[str, Dict[str, Any]]) -> Dict[str, A
             ct.append(f"{BIEU_TUONG[ket]} {ten} — phản chiếu điều kiện {', '.join(xau)}")
         nam[t] = {"ten": ten, "ket": ket, "rieng": ds, "phan_chieu": pc}
     kets = [v["ket"] for v in nam.values()]
-    tt = DO if DO in kets else (CHUA_DO_TT if CHUA_DO_TT in kets else XANH)
+    tt = DO if DO in kets else (CHUA_DO_TT if CHUA_DO_TT in kets else (CHO if CHO in kets else XANH))
     tom = " · ".join(f"{v['ten']} {BIEU_TUONG[v['ket']]}" for v in nam.values())
     return _do("nam_truc", tt, ct or ["mỗi trục có phép đo riêng của hệ và đều đạt"], nam=nam, tom_tat=[tom])
 
@@ -981,7 +1008,7 @@ def danh_gia(goc: Path = BASE, *, nguon: Optional[Nguon] = None) -> Dict[str, An
     td = kiem_thay_doi(goc, nguon=n, doi_vet_bat_buoc=True)
 
     tts = [x["tt"] for x in dk.values()] + ([td["tt"]] if td["tt"] != KAD else [])
-    ket = CHUA_DAT if DO in tts else (CHUA_DO if CHUA_DO_TT in tts else DAT)
+    ket = CHUA_DAT if DO in tts else (CHUA_DO if CHUA_DO_TT in tts else (CHO_PR_CAP if CHO in tts else DAT))
     kq = {"schema": SCHEMA, "luc": Q.bay_gio(), "ket": ket, "head": head, "theo_doi": (g or {}).get("theo_doi"),
           "dieu_kien": dk, "thay_doi": td,
           "luu_y": "Chỉ đọc — không ký, không đổi gate_params, không đổi nguyên tắc đã khoá. Cần bác sĩ kiểm chứng."}
@@ -1007,7 +1034,8 @@ def in_bao_cao(kq: Dict[str, Any], toi_da: int = 10) -> str:
         d.append("Đối chiếu tiến độ đề tài (KHÔNG tính vào kết luận khoá hệ thống):")
         for s in kq["de_tai"]:
             d.append(f"    {BIEU_TUONG.get(s.get('ket'), '?')} {s.get('study')}: {s.get('ket')}")
-    d.append("⚪ không bao giờ là đạt. Chỉ đọc — không ký, không đổi gate_params, không đổi nguyên tắc đã khoá. "
+    d.append("⚪ không bao giờ là đạt; ⏳ chờ PR cặp gộp cũng không — khoá chỉ ghi khi mọi bản sao trùng byte. "
+             "Chỉ đọc — không ký, không đổi gate_params, không đổi nguyên tắc đã khoá. "
              "Cần bác sĩ kiểm chứng.")
     return "\n".join(d)
 
