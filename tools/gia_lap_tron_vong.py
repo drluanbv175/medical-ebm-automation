@@ -3611,9 +3611,13 @@ class TronVong:
         if tom.get("loai_dac_thu") == "ca_thuan_tap":
             # 17/12/2026 (loại 8/23): phần mẫu (thuần tập nguồn, tiểu thuần tập, ca trong/ngoài) và tỷ suất biến cố
             # theo nhóm trên 1000 người–tháng — đọc thẳng khoá engine ghi
-            gt.update({"ctt_n_thuan_tap": dt.get("n_thuan_tap"), "ctt_n_tieu": dt.get("n_tieu_thuan_tap"),
-                       "ctt_n_ca": dt.get("n_ca"), "ctt_n_ca_trong": dt.get("n_ca_trong"),
-                       "ctt_n_ca_ngoai": dt.get("n_ca_ngoai")})
+            # số đếm từ 5 chữ số nhóm nghìn bằng dấu chấm (K11 «14.000», không «14000»); 4 chữ số giữ nguyên
+            def _dem(x: Any) -> Any:
+                return f"{int(x):,}".replace(",", ".") if isinstance(x, int) and abs(x) >= 10000 else x
+
+            gt.update({"ctt_n_thuan_tap": _dem(dt.get("n_thuan_tap")), "ctt_n_tieu": _dem(dt.get("n_tieu_thuan_tap")),
+                       "ctt_n_ca": _dem(dt.get("n_ca")), "ctt_n_ca_trong": _dem(dt.get("n_ca_trong")),
+                       "ctt_n_ca_ngoai": _dem(dt.get("n_ca_ngoai"))})
             if isinstance(dt.get("ty_le_chon"), (int, float)):
                 gt["ctt_ty_le_chon"] = self._so_vn(100 * float(dt["ty_le_chon"]), 1)
             for g in ("0", "1"):

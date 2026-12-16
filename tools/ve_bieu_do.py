@@ -588,7 +588,9 @@ MAU_SO_DO_LUONG_BIEN_THE["thi_diem"] = MAU_SO_DO_LUONG["rct"][:3] + [
 # đầu các nhánh = hộp chính cuối của trục chung); hộp cuối mỗi nhánh cộng lại = n của lượt G6 (`n_total`). Cùng khuôn
 # cho hồ sơ có sẵn và tiến cứu (thuần tập nguồn đã có, phơi nhiễm trích từ nguồn lưu trữ).
 _TRUC_CT = [("Người của thuần tập nguồn trong khung thời gian theo dõi", "chinh", "", ""),
-            ("Không thuộc mẫu ca–thuần tập (ngoài tiểu thuần tập và không có biến cố)", "loai", "", ""),
+            # STROBE 2007 13b: câu §1 Tuyển chọn của G7 nêu LÝ DO người của thuần tập nguồn không vào mẫu
+            ("Không tham gia mẫu ca–thuần tập do không được chọn vào tiểu thuần tập và không có biến cố", "loai", "",
+             ""),
             ("Mẫu ca–thuần tập: tiểu thuần tập ngẫu nhiên cùng mọi ca", "chinh", "", "")] + [
     x for nh, dau in (("Tiểu thuần tập", "Chọn ngẫu nhiên vào tiểu thuần tập lúc vào (kể cả người về sau thành ca)"),
                       ("Ca ngoài tiểu thuần tập", "Ca có biến cố phát sinh ngoài tiểu thuần tập"))
