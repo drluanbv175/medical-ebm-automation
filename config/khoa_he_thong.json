@@ -1768,6 +1768,32 @@
     "vai": "he_thong",
     "ma": "khoa_he_thong"
    }
+  },
+  {
+   "ma": "TD-20261216-v1-50",
+   "phien_ban": 1,
+   "luc": "2026-12-16T10:27:37Z",
+   "ly_do": "Vòng tự thi công Research Governor (YC-12) kẹt: bộ chọn tu-thi-cong chọn việc GS-02 có lệnh chạy công cụ repo gốc (../tools/dong_bo_agent_y_khoa.py) mà SKILL bước 4 luôn từ chối, và vì mỗi lượt tối đa một việc nên mọi việc sau bị để lượt sau mãi. Tách việc repo gốc sang danh sách ngoai_vong (không chọn, không 👤, không chiếm suất), thêm .claude/hooks/ vào vùng cấm cho khớp rào SKILL; 17 test + 6 đột biến.",
+   "tep": [
+    "tools/governor_nghien_cuu.py",
+    "tests/test_governor_tu_thi_cong_ngoai_vong_20261216.py",
+    "config/dot_bien/governor-ngoai-vong-20261216.json"
+   ],
+   "can_cu": [
+    {
+     "loai": "commit",
+     "gia_tri": "9b2d5ec1"
+    },
+    {
+     "loai": "tieu_chi",
+     "gia_tri": "tests/test_governor_tu_thi_cong_ngoai_vong_20261216.py"
+    }
+   ],
+   "capa": null,
+   "tac_nhan": {
+    "vai": "he_thong",
+    "ma": "khoa_he_thong"
+   }
   }
  ]
 }
