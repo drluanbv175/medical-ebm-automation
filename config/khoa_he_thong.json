@@ -1794,6 +1794,28 @@
     "vai": "he_thong",
     "ma": "khoa_he_thong"
    }
+  },
+  {
+   "ma": "TD-20261216-v1-58",
+   "phien_ban": 1,
+   "luc": "2026-12-16T13:24:07Z",
+   "ly_do": "Phòng ngừa CAPA-20261216-01 (mục 28 kiểm máy Claude API C1a, bác sĩ «Duyệt mục 28» 16/12/2026): dạy tong-quan-y-van và dieu-phoi-g0 xếp quan_the của bản ghi nguồn G0 theo tiêu chuẩn chọn/loại trừ toàn văn, kèm câu neo; PR cặp của repo gốc (8eae3d58); sinh lại manifest agent",
+   "tep": [
+    ".claude/agents/dieu-phoi-g0.md",
+    ".claude/agents/tong-quan-y-van.md",
+    "runtime/manifests/agent_source_manifest.csv"
+   ],
+   "can_cu": [
+    {
+     "loai": "commit",
+     "gia_tri": "621d7205"
+    }
+   ],
+   "capa": "CAPA-20261216-01",
+   "tac_nhan": {
+    "vai": "agent",
+    "ma": "dieu-phoi-nghien-cuu"
+   }
   }
  ]
 }
