@@ -1779,11 +1779,11 @@
    "loai": "tieu_de"
   },
   "cau:1.4:1": {
-   "bam": "4fb7d518749a5f9e",
+   "bam": "bb597cb1bb46433b",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 141–300 (viết tắt, danh mục bảng/hình, Đặt vấn đề, Mục tiêu, Chương 1): chính tả/ngữ pháp; số quyết định/ngày (3869/QĐ-BYT 28/8/2019; 56/QĐ-BYT 08/01/2024) đúng; danh mục 27 bảng/hình khớp đủ chú thích thật (đối chiếu bằng máy); Hình 1.1 xem ảnh — đúng khung lý thuyết sáu lĩnh vực; số liệu trích dẫn khớp ngữ cảnh (nội dung nguồn do A12 kiểm)",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:23:13",
+   "can_cu": "Đọc lại cả câu 16/12/2026 sau sửa CAPA-20261216-01 (phân xử kiểm máy Claude API mục 28): toàn văn doi:10.51298/vmj.v540i1.10302 (PDF toan_van_tltk) — mẫu 309 người bệnh khám yêu cầu năm 2022, tiêu chuẩn chọn «có thực hiện ít nhất 1 chỉ định cận lâm sàng (CLS)», loại «Không có chỉ định thực hiện CLS» ⇒ thêm giới hạn quần thể vào ngoặc; OR = 2,59 (95%CI 1,3–5,1) nghề nghiệp, ngày khám; OR = 29,5 (95%CI 12,9–67,2) thời gian chờ từng phân đoạn khám — khớp tóm tắt và phần kết quả.",
+   "vai": "Claude (đọc K21, CAPA-20261216-01)",
+   "thoi_diem": "2026-12-16T20:20:08",
    "loai": "cau"
   },
   "cau:1.4:2": {
@@ -28596,6 +28596,15 @@
    "can_cu": "[7] toàn văn mục 2.5: thời gian chờ là tổng thời gian từ lấy số đến khi được khám, chờ cận lâm sàng và trả kết quả, hoàn tất quá trình khám, «được trích xuất trên hệ thống bệnh án điện tử»; [41] thời gian chờ thu thập qua phỏng vấn.",
    "vai": "Claude (đọc K21, CAPA-20261214-01)",
    "thoi_diem": "2026-12-14T17:50:46",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:1.4:1",
+   "bam": "bb597cb1bb46433b",
+   "ket_qua": "dat",
+   "can_cu": "Đọc lại cả câu 16/12/2026 sau sửa CAPA-20261216-01 (phân xử kiểm máy Claude API mục 28): toàn văn doi:10.51298/vmj.v540i1.10302 (PDF toan_van_tltk) — mẫu 309 người bệnh khám yêu cầu năm 2022, tiêu chuẩn chọn «có thực hiện ít nhất 1 chỉ định cận lâm sàng (CLS)», loại «Không có chỉ định thực hiện CLS» ⇒ thêm giới hạn quần thể vào ngoặc; OR = 2,59 (95%CI 1,3–5,1) nghề nghiệp, ngày khám; OR = 29,5 (95%CI 12,9–67,2) thời gian chờ từng phân đoạn khám — khớp tóm tắt và phần kết quả.",
+   "vai": "Claude (đọc K21, CAPA-20261216-01)",
+   "thoi_diem": "2026-12-16T20:20:08",
    "loai": "cau"
   }
  ]
