@@ -29,7 +29,7 @@ LÀM GÌ
      dùng bản chép của nó — `--tai-cho`: chép nguyên thư mục kể cả `.git`; mặc định: thêm worktree tạm của HEAD) với
      TMPDIR/TMP/TEMP riêng, nên đột biến của luồng này không bao giờ lọt vào test của luồng kia. Hợp các nhóm = đúng
      tập đột biến được yêu cầu, rời nhau (kiểm trước khi chạy, lệch ⇒ ValueError); lượt nền, tiêu chí bắt/sống sót và mã
-     thoát y hệt chạy tuần tự. Lý do: đo 13–16/12/2026, tài khoản GitHub có trần 20 job đồng thời và chạm trần ~48%
+     thoát y hệt chạy tuần tự. Lý do: đo 13–16/12/2026, tài khoản GitHub có trần 20 job đồng thời và chạm trần ~60%
      thời gian hoạt động; job đột biến chiếm 31% phút-runner mà chỉ dùng 1 trong 4 nhân của máy CI.
 
 SỔ = TỆP GỐC + THƯ MỤC MẢNH (08/12/2026)

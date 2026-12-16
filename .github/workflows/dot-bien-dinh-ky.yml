@@ -14,7 +14,7 @@ name: dot-bien-dinh-ky
 # đo trên CI (config/dot_bien_thoi_gian.json — trung vị giây/đột biến từng tệp test): dự báo ~34 phút/mảnh.
 # Cùng hướng bác sĩ duyệt «A — 6 mảnh» (11/12/2026) khi mảnh 1 của PR #607 bị huỷ ở phút 60 (891/922 đã bắt).
 #
-# 16/12/2026 — đo 299 lượt CI 13–16/12: tài khoản GitHub có trần 20 job ĐỒNG THỜI và chạm trần ~48% thời gian hoạt động
+# 16/12/2026 — đo 299 lượt CI 13–16/12: tài khoản GitHub có trần 20 job ĐỒNG THỜI và chạm trần ~60% thời gian hoạt động
 # (job xếp hàng tới 50 phút); workflow này chiếm 31% phút-runner (sổ 4599 mã, 6 mảnh × ~34 phút) mà mỗi job chỉ chạy MỘT
 # pytest một lúc trên máy 4 nhân. Nay mỗi mảnh chạy 4 luồng (`--song-song 4`: nhóm theo tệp test, mỗi luồng một bản chép
 # cây + thư mục tạm riêng, kết quả y hệt tuần tự — tests/test_dot_bien_song_song_20261216.py) — VẪN đủ 6 mảnh, đủ sổ.

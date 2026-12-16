@@ -1,5 +1,5 @@
 {
- "ghi_chu": "16/12/2026 — giảm hàng đợi CI (trần 20 job đồng thời của tài khoản, chạm trần ~48% thời gian): (1) kiểm đột biến chạy song song trong job (--song-song: nhóm theo tệp test, mỗi luồng cây + thư mục tạm riêng, kết quả y hệt tuần tự) + workflow dot-bien huỷ lượt cũ cùng PR; (2) offline-ci chia làn ubuntu 3 mảnh, ci-ok kiểm phân hoạch từng nền. Thay chốt CHIA-MANH-UBUNTU-BI-CHIA («ubuntu không chia») bằng CI-UBUNTU-* + CI-OK-*-UBUNTU.",
+ "ghi_chu": "16/12/2026 — giảm hàng đợi CI (trần 20 job đồng thời của tài khoản, chạm trần ~60% thời gian có job chạy): (1) kiểm đột biến chạy song song trong job (--song-song: nhóm theo tệp test, mỗi luồng cây + thư mục tạm riêng, kết quả y hệt tuần tự) + workflow dot-bien huỷ lượt cũ cùng PR; (2) offline-ci chia làn ubuntu 3 mảnh, ci-ok kiểm phân hoạch từng nền. Thay chốt CHIA-MANH-UBUNTU-BI-CHIA («ubuntu không chia») bằng CI-UBUNTU-* + CI-OK-*-UBUNTU.",
  "dot_bien": [
   {
    "ma": "KDB-SS-CHIA-LECH",

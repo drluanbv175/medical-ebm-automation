@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Kiểm đột biến SONG SONG — `tools/kiem_dot_bien_dinh_ky.py --song-song N` (16/12/2026). Repo tạm, ngoại tuyến.
 
-Vì sao: đo 13–16/12/2026 (299 lượt CI), tài khoản GitHub có trần 20 job đồng thời và chạm trần ~48% thời gian hoạt
+Vì sao: đo 13–16/12/2026 (299 lượt CI), tài khoản GitHub có trần 20 job đồng thời và chạm trần ~60% thời gian hoạt
 động; workflow `dot-bien-dinh-ky` chiếm 31% phút-runner mà mỗi job chỉ chạy một pytest một lúc trên máy 4 nhân.
 Chạy song song trong job chỉ được phép nếu KẾT QUẢ y hệt chạy tuần tự. Chốt:
   1. Chia luồng theo TỆP TEST, hợp các nhóm = đúng tập đột biến, rời nhau; lệch ⇒ ValueError (không chạy thiếu/trùng).
