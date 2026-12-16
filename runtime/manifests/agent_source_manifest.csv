@@ -116,7 +116,7 @@ path,sha256,size_bytes
 
 .claude/agents/theo-doi-benh-man.md,c24609e03deef88cf345d3de0d4121ec7c2b636526574034702b808ca305e2e4,25915
 
-.claude/agents/thiet-ke-nghien-cuu.md,8665aaa32ecf2304774ca2da3e2158d1957854d30d1d7e220a9ecada8488c2a6,129168
+.claude/agents/thiet-ke-nghien-cuu.md,ab435a29333c55854e56f21a295172df3f3e1a1570904297690219f80903b333,130015
 
 .claude/agents/thong-ke-vien-phan-bien.md,e08b7a746e71fe51409a11baff501cffe8b048655449e5b7fa155aac4cbae5b5,31616
 
@@ -132,4 +132,4 @@ path,sha256,size_bytes
 
 .claude/agents/trong-tai-tranh-bien.md,f1d2453110afe19d45aaf22a0cf67b0b6d30e48617019723fb54b67b9a8b7bd6,14071
 
-.claude/agents/viet-ban-thao.md,bdb85d57f8ae67e6a1572cb999c26f244d732d76a568b7d9ad2b621722f58b38,120012
+.claude/agents/viet-ban-thao.md,a13130e0c0e9aa4b556e0aa95ab648ab3fe9d7e0a59196f490e5419020cd0c9c,120738

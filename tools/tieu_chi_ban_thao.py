@@ -792,6 +792,11 @@ _GHI_DE: Dict[tuple, dict] = {
                                            "pháp, can thiệp, kết quả, kết luận).",
                              (_y("phần phương pháp", NHAN_PP, nhan=True), _y("can thiệp", r"can thiệp|intervention"),
                               _y("phần kết quả", NHAN_KQ, nhan=True), _y("phần kết luận", NHAN_KL, nhan=True))),
+    # 16/12/2026 (lượt trọn vòng `cohort_cai_tien_chat_luong` 1): mục 6 «Purpose of the project and of this report» —
+    # tiêu chí đề cương đòi DÒNG LIỆT KÊ mục tiêu (`TC.MUC_TIEU_CU_THE`); bài báo nêu mục đích bằng câu văn xuôi cuối
+    # Giới thiệu, cùng lẽ STROBE 3 và TREND 5 (`MUC_TIEU_CU_THE_BT`)
+    ("SQUIRE 2.0", "6"): _g(("gioi_thieu", "tom_tat"), "Nêu mục đích của dự án và của bài báo.",
+                            (_y("mục tiêu cụ thể", MUC_TIEU_CU_THE_BT),)),
     ("SQUIRE 2.0", "13c"): _g(("ket_qua",), "Báo cáo yếu tố bối cảnh tương tác với can thiệp.",
                               (_y("yếu tố bối cảnh tương tác với can thiệp", TC._cung_cau(BOI_CANH_QI, TUONG_TAC_BC,
                                                                                          160)),)),

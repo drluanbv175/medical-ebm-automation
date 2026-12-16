@@ -335,7 +335,8 @@ def test_k17_muc_gop_prisma_p_khong_ap_dung_chi_voi_tong_quan_pham_vi():
 def _n_gia(meta, thiet_ke="sr_ma"):
     import types  # noqa: PLC0415
 
-    return types.SimpleNamespace(meta=meta, thiet_ke=thiet_ke, td=types.SimpleNamespace(thay=lambda s: s))
+    return types.SimpleNamespace(meta=meta, thiet_ke=thiet_ke, g3cp={},
+                                 td=types.SimpleNamespace(thay=lambda s: s, so=lambda _p: None))
 
 
 def test_de_cuong_chuan_bao_cao_va_muc_bien_the_dung_cho():
@@ -354,8 +355,12 @@ def test_de_cuong_chuan_bao_cao_va_muc_bien_the_dung_cho():
     # khối 4.1 không chép lại hai mục đã in ở chỗ khác
     bt = BTTK.BIEN_THE["scoping_review"]
     assert set(bt["muc_tai_cau_hoi"]) | set(bt["muc_tai_cong_cu"]) <= {kh for kh, _ in bt["muc"]}
-    src = (ROOT / "tools" / "sinh_de_cuong_nop_hoi_dong.py").read_text(encoding="utf-8")
-    assert 'if khoa in bt.get("muc_tai_cau_hoi", ()) or khoa in bt.get("muc_tai_cong_cu", ()):' in src
+    # 16/12/2026: phép đo đổi từ khớp chuỗi nguồn sang HÀNH VI — điều kiện bỏ qua 4.1 nay đọc chung một tập nhóm đặt
+    # chỗ (`NHOM_NGOAI_4_1`); khối 4.1 thật không còn hai nhãn đã in ở 2.2 và mục công cụ
+    assert {"muc_tai_cau_hoi", "muc_tai_cong_cu"} <= set(SD.NHOM_NGOAI_4_1)
+    khoi41 = "\n".join(SD.khoi_bien_the_thiet_ke(n))
+    assert "Chuẩn báo cáo riêng của thiết kế: PRISMA-ScR" in khoi41, khoi41  # khối 4.1 của biến thể có in
+    assert "Khung câu hỏi Population" not in khoi41 and "Biểu mẫu lập bản đồ" not in khoi41, khoi41
 
 
 def test_hoi_dong_nhiem_vu_gop_khong_ap_dung_cho_bien_the_khong_gop(tmp_path):

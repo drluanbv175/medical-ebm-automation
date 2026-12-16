@@ -2050,10 +2050,13 @@ def _cai_tien_chat_luong(its: Dict[str, Any], vi: Callable[[str], str]) -> Dict[
                                "tháng có sẵn trước và sau, nên tác động của sáng kiến được đánh giá bằng chuỗi thời "
                                "gian ngắt quãng — so sánh với xu hướng trước kéo dài, kiểm soát được xu hướng nền mà "
                                "đánh giá trước–sau đơn thuần bỏ qua; báo cáo theo SQUIRE 2.0"),
-        "background_problem": vi("Tại phòng khám ngoại trú, năm 2024 chỉ khoảng 45% người tăng huyết áp đạt huyết áp "
-                                 "< 140/90 mmHg ở lần khám cuối trong tháng; huyết áp không kiểm soát là gánh nặng "
-                                 "chính của phòng khám (tái khám, tăng liều chậm). Chương trình có sổ quản lý và "
-                                 "phác đồ chuẩn hoá đã nâng tỷ lệ kiểm soát ở hệ thống y tế lớn (PMID 23989679)"),
+        # 16/12/2026: mức kiểm soát tại chỗ nêu bằng lời (rà soát nội bộ của tổ cải tiến không phải nguồn có thể trích
+        # dẫn — K10 loại con số không có nguồn thật trong danh mục)
+        "background_problem": vi("Tại phòng khám ngoại trú, rà soát của tổ cải tiến cho thấy chưa đến một nửa người "
+                                 "tăng huyết áp đạt huyết áp mục tiêu ở lần khám cuối trong tháng; huyết áp không kiểm "
+                                 "soát là gánh nặng chính của phòng khám (tái khám, tăng liều chậm). Chương trình có "
+                                 "sổ quản lý và phác đồ chuẩn hoá đã nâng tỷ lệ kiểm soát ở hệ thống y tế lớn (PMID "
+                                 "23989679)"),
     })
     k = g1["bien_the_thiet_ke"]
     k.update({
@@ -2061,9 +2064,10 @@ def _cai_tien_chat_luong(its: Dict[str, Any], vi: Callable[[str], str]) -> Dict[
         "ly_do": ("Sáng kiến cải tiến do tổ cải tiến của phòng khám triển khai cho toàn phòng khám từ 01/2025; chuỗi "
                   "tháng dài trước và sau cho phép tách tác động của sáng kiến khỏi xu hướng nền; báo cáo theo SQUIRE "
                   "2.0"),
-        "van_de_tai_cho": ("Tại phòng khám ngoại trú, năm 2024 chỉ khoảng 45% người tăng huyết áp đạt huyết áp < "
-                           "140/90 mmHg ở lần khám cuối trong tháng; tầm quan trọng: huyết áp không kiểm soát làm "
-                           "tăng lượt tái khám và chậm tăng liều — vấn đề tại chỗ tổ cải tiến chọn ưu tiên"),
+        "van_de_tai_cho": ("Tại phòng khám ngoại trú, rà soát của tổ cải tiến cho thấy chưa đến một nửa người tăng "
+                           "huyết áp đạt huyết áp mục tiêu ở lần khám cuối trong tháng; tầm quan trọng: huyết áp không "
+                           "kiểm soát làm tăng lượt tái khám và chậm tăng liều — vấn đề tại chỗ tổ cải tiến chọn ưu "
+                           "tiên"),
         "khung_ly_thuyet": ("Mô hình cải tiến (Model for Improvement) với chu trình Lập kế hoạch–Thực hiện–Nghiên "
                             "cứu–Hành động (PDSA); lý do kỳ vọng can thiệp có hiệu quả: sổ quản lý không bỏ sót người "
                             "chưa đạt, phác đồ theo bậc rút ngắn thời gian tăng liều, điều dưỡng đo lại giảm phân loại "
@@ -2089,7 +2093,10 @@ def _cai_tien_chat_luong(its: Dict[str, Any], vi: Callable[[str], str]) -> Dict[
                      "lần khám với hồ sơ giấy"),
         "he_qua_ngoai_y_muon": ("Tổ cải tiến ghi hằng tháng hệ quả ngoài ý muốn (hạ huyết áp có triệu chứng, thời "
                                 "gian chờ khám, khối lượng việc của điều dưỡng) và chi phí (giờ công điều dưỡng, in "
-                                "phác đồ); báo cáo mô tả, không kiểm định")})
+                                "phác đồ); báo cáo mô tả, không kiểm định"),
+        "ben_vung": ("Sau 24 tháng, sổ quản lý và phác đồ theo bậc được đưa vào quy trình thường quy của phòng khám, "
+                     "tổ cải tiến rà thước đo quá trình mỗi quý; phần bàn luận đánh giá tính bền vững qua độ dốc sau "
+                     "mốc và mức phụ thuộc vào nhân lực điều dưỡng")})
     ql["ho_so_tron_vong"] = _ho_so_cai_tien_chat_luong(its["ho_so_tron_vong"])
     return ql
 
@@ -2126,6 +2133,18 @@ def _ho_so_cai_tien_chat_luong(goc: Dict[str, Any]) -> Dict[str, Any]:
                     "Phương pháp: chuỗi thời gian ngắt quãng 24 + 24 tháng từ hồ sơ điện tử, hồi quy phân đoạn sai số "
                     "AR(1), REML; báo cáo theo SQUIRE 2.0.")})
     hs["dac_ta_G10"] = g10
+    # SQUIRE 2.0 mục 13c, 13d, 13e, 14a — điều nhóm thực hiện quan sát được sau triển khai: lời khai tác giả G7 theo
+    # khoá `bao_cao_tac_gia` của sổ biến thể (bộ giả lập chép trước lượt sinh bản thảo — `_khai_truoc_ban_thao`)
+    hs["tac_gia_G7"] = {**(hs.get("tac_gia_G7") or {}), "bien_the_bao_cao": {
+        "boi_canh_tuong_tac": ("Hai tháng phòng khám thiếu một điều dưỡng ở năm thứ hai sau mốc cản trở việc đo lại "
+                               "huyết áp; tỷ lệ lần khám được đo lại giảm trong hai tháng này, cùng lúc với tỷ lệ kiểm "
+                               "soát thấp hơn xu hướng sau mốc; đổi phần mềm hồ sơ không làm gián đoạn sổ quản lý"),
+        "he_qua_ngoai_y_muon_thuc_te": ("Thời gian chờ khám tăng trong ba tháng đầu triển khai rồi trở về mức trước; "
+                                        "không ghi nhận tăng số lần khám có hạ huyết áp triệu chứng; giờ công điều "
+                                        "dưỡng cho việc đo lại là chi phí chính"),
+        "lien_he_muc_tieu": ("Thay đổi mức sau mốc trả lời mục tiêu ước lượng tác động của sáng kiến, phù hợp lý do "
+                             "kỳ vọng là sổ quản lý và đo lại rút ngắn thời gian đạt kiểm soát; độ dốc sau mốc không "
+                             "khác xu hướng trước")}}
     return hs
 
 

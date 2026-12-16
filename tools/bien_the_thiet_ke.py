@@ -1459,7 +1459,26 @@ BIEN_THE["quality_improvement"] = _ke_thua("interrupted_time_series", {
             ("thuoc_do", "Thước đo quá trình, thước đo kết cục và thước đo cân bằng: định nghĩa vận hành, lý do chọn, "
                          "độ tin cậy (SQUIRE 2.0 mục 10a)"),
             ("he_qua_ngoai_y_muon", "Cách ghi nhận hệ quả ngoài ý muốn và chi phí của can thiệp (SQUIRE 2.0 mục 13e, "
-                                    "15e)")),
+                                    "15e)"),
+            ("ben_vung", "Kế hoạch duy trì cải tiến sau dự án và cách bàn tính bền vững (SQUIRE 2.0 mục 17b)")),
+    # 16/12/2026 (lượt trọn vòng `cohort_cai_tien_chat_luong` 1 — K17 báo SQUIRE 5, 8a, 10a, 10b, 13e, 15e, 17b thiếu dù
+    # PI đã khai đủ): SQUIRE chấm mỗi mục ở ĐÚNG phần của đề cương (khung lý thuyết ở Tổng quan, can thiệp ở mục can
+    # thiệp, thước đo và đánh giá bối cảnh ở Biến số, hệ quả ngoài ý muốn – chi phí – bền vững ở Dự kiến bàn luận); in
+    # dồn ở 4.1 «Thiết kế» thì không phần nào nhận ⇒ mỗi mục khai nơi in (`sinh_de_cuong_nop_hoi_dong.NHOM_NGOAI_4_1`)
+    "muc_tai_tong_quan": ("khung_ly_thuyet",),
+    "muc_tai_phoi_nhiem": ("can_thiep_cai_tien",),
+    "muc_tai_bien_so": ("thuoc_do", "boi_canh"),
+    "muc_tai_ban_luan": ("he_qua_ngoai_y_muon", "ben_vung"),
+    # mục SQUIRE chỉ có ở BÀI BÁO (kết quả, bàn luận) — điều nhóm thực hiện quan sát được sau triển khai, máy không viết
+    # thay: lời khai tác giả `gate_params.G7.bien_the_bao_cao[khoá]` (run_g7_auto `_khoi_bien_the_ke_thua_g7`); vắng ⇒ ô
+    # [CẦN] cùng dòng nhãn (K18 vẫn báo thiếu). (khoá, nhãn, chương của bản thảo)
+    "bao_cao_tac_gia": (
+        ("boi_canh_tuong_tac", "Yếu tố bối cảnh tương tác với can thiệp và liên quan quan sát được giữa kết cục, can "
+                               "thiệp và bối cảnh (SQUIRE 2.0 mục 13c, 13d)", "ket_qua"),
+        ("he_qua_ngoai_y_muon_thuc_te", "Hệ quả ngoài ý muốn đã ghi nhận: lợi ích, vấn đề, thất bại hoặc chi phí không "
+                                        "lường trước (SQUIRE 2.0 mục 13e)", "ket_qua"),
+        ("lien_he_muc_tieu", "Liên hệ phát hiện chính với lý do thực hiện và mục tiêu cụ thể của sáng kiến (SQUIRE "
+                             "2.0 mục 14a)", "ban_luan_ap_dung")),
     "nguon_phuong_phap": (_SQUIRE, _ITS, _TURNER_ITS),
 })
 
@@ -1468,6 +1487,17 @@ def bo_may(ma: Any) -> str:
     """Mã biến thể mà BỘ MÁY phân tích hiểu: biến thể kế thừa ⇒ mã gốc; còn lại (kể cả "" và mã lạ) ⇒ chính nó."""
     m = str(ma or "")
     return str(BIEN_THE.get(m, {}).get("bo_may") or m)
+
+
+def muc_rieng(ma: Any) -> Tuple[Tuple[str, str], ...]:
+    """Mục RIÊNG của biến thể kế thừa (không thuộc mục của bộ máy gốc) — phần bản thảo G7 phải chép thêm vì khuôn bài
+    báo của bộ máy gốc đã có phần của gốc. Biến thể không kế thừa (hoặc mã lạ) ⇒ ()."""
+    bt = BIEN_THE.get(str(ma or ""), {})
+    goc = bt.get("bo_may")
+    if not goc:
+        return ()
+    cua_goc = {k for k, _ in BIEN_THE[goc].get("muc", ())}
+    return tuple((k, n) for k, n in bt.get("muc", ()) if k not in cua_goc)
 
 #: Tên bác sĩ hay ghim (đã chuẩn hoá thường + gạch dưới) → khoá biến thể — để G1-AUTO-02c chỉ đúng đường.
 BI_DANH: Dict[str, str] = {

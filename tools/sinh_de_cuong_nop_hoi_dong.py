@@ -1453,9 +1453,12 @@ def chuong_tong_quan(n: Nguon, con_lai: Sequence[str] = ()) -> List[str]:
                  + (f" {_cau(n.g0.get('registry_overlap_assessment'))}" if _co(n.g0.get("registry_overlap_assessment"))
                     else ""), ""]
     ly_thuyet = n.s("theory", "framework") or n.s("theory", "not_applicable_rationale")
-    if _co(ly_thuyet):
+    # 16/12/2026 (SQUIRE 2.0 mục 5 — K17 chấm ở Tổng quan/Đặt vấn đề): mục biến thể khai `muc_tai_tong_quan` (khung lý
+    # thuyết của sáng kiến cải tiến và lý do kỳ vọng can thiệp có hiệu quả) in ở đây, không ở 4.1
+    bt_tq = [x for d in dong_muc_bien_the(n, "muc_tai_tong_quan", gach_dau=False) for x in (d, "")]
+    if _co(ly_thuyet) or bt_tq:
         muc("Khung lý thuyết của nghiên cứu")
-        dong += [_cau(td.thay(str(ly_thuyet))), ""]
+        dong += ([_cau(td.thay(str(ly_thuyet))), ""] if _co(ly_thuyet) else []) + bt_tq
     return dong
 
 
@@ -2323,6 +2326,11 @@ def ban_luan_du_kien(n: "Nguon", dong_chuong: Sequence[str], so: int) -> List[st
                                                                                      else "")
                + ", nêu điểm giống, điểm khác và lý giải sự khác biệt; diễn giải ý nghĩa của kết quả đối với thực hành "
                  "tại đơn vị.", "", f"Các ý bàn luận chính do chủ nhiệm bổ sung: {CHAM}", ""]
+    # 16/12/2026 (SQUIRE 2.0 mục 13e, 15e, 17b — K17 chấm ở Dự kiến kết quả/bàn luận): hệ quả ngoài ý muốn, chi phí và
+    # tính bền vững của biến thể khai `muc_tai_ban_luan` — một tiểu mục sau các mục tiêu
+    rieng = dong_muc_bien_the(n, "muc_tai_ban_luan")
+    if rieng:
+        ra += [f"### 5.{so}.{len(_muc_tieu(n)) + 1}. Nội dung bàn luận riêng của thiết kế", ""] + rieng + [""]
     return ra
 
 
@@ -2570,6 +2578,14 @@ def chuan_bao_cao_ket_qua(n: "Nguon", bao_cao: str) -> str:
     return bao_cao
 
 
+#: Nhóm khoá của sổ `bien_the_thiet_ke.BIEN_THE[ma]` khai mục biến thể in NGOÀI khối 4.1 «Thiết kế» — mỗi nhóm một
+#: phần của đề cương nơi chuẩn báo cáo chấm mục đó: tiêu chuẩn lựa chọn 4.x.1 (`dong_tieu_chuan_bien_the`), câu hỏi
+#: 2.2, mục công cụ (11/12/2026); khung lý thuyết 3.x của Tổng quan, mục phơi nhiễm/can thiệp, mục biến số, tiểu mục
+#: bàn luận riêng của 5.x (16/12/2026 — SQUIRE 2.0 của biến thể cải tiến chất lượng).
+NHOM_NGOAI_4_1 = ("muc_tieu_chuan_chon", "muc_tai_cau_hoi", "muc_tai_cong_cu", "muc_tai_tong_quan",
+                  "muc_tai_phoi_nhiem", "muc_tai_bien_so", "muc_tai_ban_luan")
+
+
 def dong_muc_bien_the(n: "Nguon", nhom: str, gach_dau: bool = True) -> List[str]:
     """Các mục của biến thể thiết kế mà sổ `bien_the_thiet_ke.BIEN_THE[ma][nhom]` đặt ngoài khối 4.1 (11/12/2026 —
     tổng quan phạm vi: khung PCC ở 2.2 cho PRISMA-ScR mục 4, biểu mẫu lập bản đồ ở mục công cụ cho PRISMA-ScR mục 10 và
@@ -2615,10 +2631,8 @@ def khoi_bien_the_thiet_ke(n: "Nguon") -> List[str]:
             continue  # in ở đoạn cỡ mẫu (CONSORT-SW 7a) — không chép hai lần
         if khoa in _muc_phan_tich(bt) and sap18:
             continue  # in ở phần phân tích qua bản chép §18 của SAP (`loc_muc_18_da_in`)
-        if khoa in bt.get("muc_tieu_chuan_chon", ()):
-            continue  # in ở 4.x.1 «Tiêu chuẩn lựa chọn» (`dong_tieu_chuan_bien_the`)
-        if khoa in bt.get("muc_tai_cau_hoi", ()) or khoa in bt.get("muc_tai_cong_cu", ()):
-            continue  # in ở 2.2 «Câu hỏi nghiên cứu» / mục «Công cụ…» (`dong_muc_bien_the`)
+        if any(khoa in bt.get(nhom, ()) for nhom in NHOM_NGOAI_4_1):
+            continue  # in ở 4.x.1 «Tiêu chuẩn lựa chọn» / 2.2 / 3.x / mục công cụ, can thiệp, biến số, bàn luận
         v = _gia_tri(k.get(khoa))
         if v:  # nhãn sổ là lời dặn PI («…: chi tiết», «…, kèm nguồn») — đề cương chỉ giữ phần tên mục
             ten_muc = re.sub(r",?\s*kèm nguồn$", "", nhan.split(":")[0]).strip()
@@ -2837,8 +2851,9 @@ def chuong_phuong_phap(n: Nguon) -> List[str]:
         muc("Phơi nhiễm và nhóm so sánh")
         pn = n.g1.get("intervention_or_exposure") or n.s("exposure_intervention", "description")
         ss = n.g1.get("comparator") or n.s("exposure_intervention", "comparator")
-        dong += [f"- Nhóm phơi nhiễm: {_cau(pn)}", f"- Nhóm không phơi nhiễm: {_cau(ss)}",
-                 ""]
+        dong += [f"- Nhóm phơi nhiễm: {_cau(pn)}", f"- Nhóm không phơi nhiễm: {_cau(ss)}"]
+        # 16/12/2026 (SQUIRE 2.0 mục 8a — K17 chấm ở mục can thiệp): mô tả can thiệp cải tiến của biến thể kế thừa
+        dong += dong_muc_bien_the(n, "muc_tai_phoi_nhiem") + [""]
     elif tk == "case_control":
         muc("Phơi nhiễm quan tâm")
         dong += [f"- Phơi nhiễm: {_cau(n.g1.get('intervention_or_exposure')) or CHAM}"]
@@ -2937,6 +2952,9 @@ def chuong_phuong_phap(n: Nguon) -> List[str]:
     if nhieu_bt:
         dong.append(f"- Yếu tố nhiễu: {_cau(nhieu_bt)}")
     dong += bien_dieu_chinh_tac_dong(n)
+    # 16/12/2026 (SQUIRE 2.0 mục 10a, 10b — K17 chấm ở Biến số): thước đo quá trình–kết cục–cân bằng và cách đánh giá
+    # bối cảnh liên tục của biến thể kế thừa
+    dong += dong_muc_bien_the(n, "muc_tai_bien_so")
     if tk == "prediction":
         dong += _dong_khai(n, "Điều trị của người tham gia và cách xử lý khi xây dựng mô hình",
                            _khai(n, "model_treatment_handling"), True)

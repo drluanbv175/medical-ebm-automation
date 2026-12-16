@@ -12,13 +12,18 @@ một hành vi:
     đã khai;
   · khung đề cương (sơ đồ luồng) theo bộ máy: cải tiến chất lượng dùng khuôn điểm thời gian của ITS;
   · K17/K18 áp SQUIRE 2.0 cho biến thể (không kéo sang ITS thường); ICMJE: PI phải khai có phân bổ tiến cứu hay không;
-  · kịch bản giả lập dùng chung nền G0 của ITS (cùng mã đề tài) với tiêu đề nêu sáng kiến cải tiến (SQUIRE 1).
+  · kịch bản giả lập dùng chung nền G0 của ITS (cùng mã đề tài) với tiêu đề nêu sáng kiến cải tiến (SQUIRE 1);
+  · (lượt trọn vòng 1 — K17 báo SQUIRE 5, 8a, 10a, 10b, 13e, 15e, 17b; K18 báo 5, 6, 10a, 10b, 13c, 13e, 14a) mục
+    biến thể in ở ĐÚNG phần đề cương mà SQUIRE chấm (Tổng quan, can thiệp, Biến số, Dự kiến bàn luận — không dồn ở
+    4.1); bản thảo G7 chép mục riêng của biến thể kế thừa và lời khai tác giả cho mục chỉ có ở bài báo; K18 SQUIRE 6
+    chấm câu mục tiêu văn xuôi của bài báo.
 """
 from __future__ import annotations
 
 import json
 import re
 import sys
+import types
 from pathlib import Path
 
 import pytest
@@ -32,6 +37,8 @@ import gia_lap_bien_the_kho as BTK  # noqa: E402
 import khung_bieu_bang as KBB  # noqa: E402
 import kiem_chuan_de_cuong_theo_muc as K  # noqa: E402
 import pham_vi_nghien_cuu as PV  # noqa: E402
+import run_g7_auto as G7  # noqa: E402
+import sinh_de_cuong_nop_hoi_dong as SD  # noqa: E402
 import tieu_chi_ban_thao as TBT  # noqa: E402
 
 QI, ITS = "quality_improvement", "interrupted_time_series"
@@ -52,10 +59,11 @@ def test_cai_tien_chat_luong_ke_thua_bo_may_its_va_them_yeu_to_squire():
     for khoa in ("phuong_phap_sap4", "tuong_tac_sap7", "nhieu_g10", "thiet_ke_hinh", "hinh_2_g10", "ban_thao_g7",
                  "so_diem", "co_mau", "nguon_co_mau", "danh_gia_sai_lech", "ma_chuoi"):
         assert qi[khoa] == its[khoa], khoa
-    rieng = [k for k, _ in qi["muc"][:7]]
+    rieng = [k for k, _ in qi["muc"][:8]]
     assert rieng == ["van_de_tai_cho", "khung_ly_thuyet", "boi_canh", "can_thiep_cai_tien", "chu_trinh_cai_tien",
-                     "thuoc_do", "he_qua_ngoai_y_muon"]
-    assert qi["muc"][7:] == its["muc"]  # vẫn phải khai đủ yếu tố thiết kế của bộ máy ITS
+                     "thuoc_do", "he_qua_ngoai_y_muon", "ben_vung"]
+    assert qi["muc"][8:] == its["muc"]  # vẫn phải khai đủ yếu tố thiết kế của bộ máy ITS
+    assert [k for k, _ in BT.muc_rieng(QI)] == rieng and BT.muc_rieng(ITS) == () and BT.muc_rieng("ma_la") == ()
     assert [c[0] for c in qi["chuan_bao_cao"]] == ["SQUIRE 2.0"]
     assert [c[2] for c in qi["chuan_bao_cao"]] == ["26369893"]
     assert "Quality improvement" in qi["nhan_thiet_ke"] and qi["nhan_thiet_ke"] != its["nhan_thiet_ke"]
@@ -155,3 +163,153 @@ def test_so_pham_vi_do_cai_tien_chat_luong_tron_vong():
     x = {r["ma"]: r for r in PV.do(BASE)["loai"]}[QI]
     assert x["trang_thai"] == PV.TRON_VONG, x["ly_do"]
     assert x["kich_ban_dat"] == ["cohort_cai_tien_chat_luong"]
+
+
+# ═══════════════════════════════════ đặt mục biến thể đúng phần đề cương (lượt trọn vòng 1)
+def _n_gia(kb: dict) -> types.SimpleNamespace:
+    g1 = kb["pi"]["G1"]
+    return types.SimpleNamespace(meta=_meta(kb), thiet_ke="cohort", g3cp={}, sap_text="",
+                                 g1={"objectives": ["Ước lượng thay đổi mức và độ dốc"]}, s=lambda *_a: None,
+                                 td=types.SimpleNamespace(thay=lambda x: x, so=lambda _p: 14, thu_tu=[]),
+                                 _g1=g1)
+
+
+def test_moi_nhom_dat_cho_tro_toi_muc_cua_bien_the_va_chuong_hop_le():
+    """Nhóm đặt chỗ trỏ tới khoá không có trong `muc` ⇒ mục im lặng biến khỏi đề cương; chương lời khai sai ⇒ bản thảo
+    thiếu dòng."""
+    for ma, bt in BT.BIEN_THE.items():
+        khoa = {k for k, _ in bt.get("muc", ())}
+        for nhom in SD.NHOM_NGOAI_4_1:
+            assert set(bt.get(nhom, ())) <= khoa, (ma, nhom)
+        for kh, nhan, chuong in bt.get("bao_cao_tac_gia", ()):
+            assert chuong in ("ket_qua", "ban_luan_ap_dung") and kh and nhan, (ma, kh)
+    qi = BT.BIEN_THE[QI]
+    assert qi["muc_tai_tong_quan"] == ("khung_ly_thuyet",) and qi["muc_tai_phoi_nhiem"] == ("can_thiep_cai_tien",)
+    assert qi["muc_tai_bien_so"] == ("thuoc_do", "boi_canh")
+    assert qi["muc_tai_ban_luan"] == ("he_qua_ngoai_y_muon", "ben_vung")
+
+
+def test_de_cuong_nop_bo_muc_dat_cho_khoi_4_1_va_in_dung_nhom():
+    n = _n_gia(KB_QI)
+    khoi41 = "\n".join(SD.khoi_bien_the_thiet_ke(n))
+    assert "Vấn đề chất lượng tại chỗ" in khoi41 and "Chuẩn báo cáo riêng của thiết kế: SQUIRE 2.0 [14]" in khoi41
+    for nhan in ("Khung lý thuyết hoặc mô hình cải tiến", "Can thiệp cải tiến mô tả", "Thước đo quá trình",
+                 "Yếu tố bối cảnh quan trọng", "Cách ghi nhận hệ quả ngoài ý muốn", "Kế hoạch duy trì"):
+        assert nhan not in khoi41, nhan
+    assert SD.dong_muc_bien_the(n, "muc_tai_tong_quan", gach_dau=False)[0].startswith(
+        "Khung lý thuyết hoặc mô hình cải tiến và lý do kỳ vọng can thiệp có hiệu quả")
+    assert SD.dong_muc_bien_the(n, "muc_tai_phoi_nhiem")[0].startswith("- Can thiệp cải tiến mô tả đủ chi tiết")
+    assert [x.split(":")[0] for x in SD.dong_muc_bien_the(n, "muc_tai_bien_so")] == [
+        "- Thước đo quá trình, thước đo kết cục và thước đo cân bằng",
+        "- Yếu tố bối cảnh quan trọng lúc bắt đầu và cách đánh giá bối cảnh liên tục trong suốt dự án "
+        "(SQUIRE 2.0 mục 7, 10b)"]
+
+
+def test_de_cuong_nop_ban_luan_co_tieu_muc_rieng_cua_thiet_ke():
+    n = _n_gia(KB_QI)
+    bl = SD.ban_luan_du_kien(n, [], 4)
+    assert "### 5.4.2. Nội dung bàn luận riêng của thiết kế" in bl
+    van = "\n".join(bl)
+    assert re.search(r"chi phí", van) and re.search(r"bền vững", van) and "ngoài ý muốn" in van
+    # biến thể không khai nhóm bàn luận ⇒ không có tiểu mục rỗng
+    assert not any("riêng của thiết kế" in x for x in SD.ban_luan_du_kien(_n_gia(KB_ITS), [], 4))
+
+
+def test_k17_squire_dat_khi_muc_o_dung_phan_va_thieu_khi_don_o_4_1():
+    """Khuôn đề cương nhỏ: cùng các câu, đặt ở phần đúng ⇒ SQUIRE 5/8a/10a/10b/13e/15e/17b đạt; dồn ở 4.1 ⇒ thiếu."""
+    k = KB_QI["pi"]["G1"]["bien_the_thiet_ke"]
+    n = _n_gia(KB_QI)
+    tq = SD.dong_muc_bien_the(n, "muc_tai_tong_quan", gach_dau=False)
+    pn = SD.dong_muc_bien_the(n, "muc_tai_phoi_nhiem")
+    bs = SD.dong_muc_bien_the(n, "muc_tai_bien_so")
+    bl = SD.dong_muc_bien_the(n, "muc_tai_ban_luan")
+
+    def md(o_41: bool) -> str:
+        dung = [] if o_41 else tq
+        return "\n".join(["# 1. ĐẶT VẤN ĐỀ", "", str(k["van_de_tai_cho"]), "", "# 3. TỔNG QUAN", "",
+                          "## 3.4. Khung lý thuyết của nghiên cứu", "", *dung, "", "# 4. ĐỐI TƯỢNG VÀ PHƯƠNG PHÁP", "",
+                          "## 4.1. Thiết kế nghiên cứu", "", *(tq + pn + bs + bl if o_41 else []), "",
+                          "## 4.5. Phơi nhiễm và nhóm so sánh", "", *([] if o_41 else pn), "",
+                          "## 4.6. Biến số và chỉ số nghiên cứu", "", *([] if o_41 else bs), "",
+                          "# 5. DỰ KIẾN KẾT QUẢ", "", "## 5.4. Dự kiến bàn luận", "", *([] if o_41 else bl), ""])
+
+    def trang_thai(van: str) -> dict:
+        kq = K.doi_chieu(van, "cohort", bien_the=QI)
+        return {r.ma: r.trang_thai for r in kq["ket_qua"] if r.chuan == "SQUIRE 2.0"}
+
+    dat, don = trang_thai(md(False)), trang_thai(md(True))
+    for ma in ("5", "8a", "10a", "10b", "13e", "15e", "17b"):
+        assert dat[ma] == "dat", (ma, dat[ma])
+        assert don[ma] == "thieu", (ma, don[ma])
+
+
+# ═══════════════════════════════════ bản thảo G7 + K18
+def _meta_g7(loi: dict | None = None) -> dict:
+    m = _meta(KB_QI)
+    if loi is not None:
+        m["gate_params"]["G7"] = {"bien_the_bao_cao": loi}
+    return m
+
+
+def test_g7_khoi_bien_the_ke_thua_chep_muc_rieng_va_loi_khai_tac_gia():
+    loi = KB_QI["ho_so_tron_vong"]["tac_gia_G7"]["bien_the_bao_cao"]
+    ra = G7._khoi_bien_the_ke_thua_g7(_meta_g7(loi), "cohort")
+    gt, pp = "\n".join(ra["gioi_thieu"]), "\n".join(ra["phuong_phap_3"])
+    assert gt.startswith("Khung lý thuyết hoặc mô hình cải tiến và lý do kỳ vọng can thiệp có hiệu quả: mô hình")
+    assert "Báo cáo theo thêm SQUIRE 2.0" in pp and "*Thước đo quá trình, thước đo kết cục" in pp
+    assert "*Kế hoạch duy trì cải tiến" in pp and "Khung lý thuyết" not in pp
+    assert "Tự tương quan" not in pp and "Nguồn dữ liệu và đơn vị thời gian" not in pp  # mục của bộ máy ITS không chép
+    kq, bl = "\n".join(ra["ket_qua"]), "\n".join(ra["ban_luan_ap_dung"])
+    assert "*Yếu tố bối cảnh tương tác với can thiệp" in kq and "*Hệ quả ngoài ý muốn đã ghi nhận:* thời gian" in kq
+    assert bl.startswith("*Liên hệ phát hiện chính với lý do thực hiện và mục tiêu cụ thể") and "[CẦN" not in bl
+
+
+def test_g7_thieu_loi_khai_thi_o_can_va_its_khong_co_khoi():
+    ra = G7._khoi_bien_the_ke_thua_g7(_meta_g7({}), "cohort")
+    assert all("[CẦN —" in x and "gate_params.G7.bien_the_bao_cao." in x for x in ra["ket_qua"] if x)
+    assert len([x for x in ra["ket_qua"] if x]) == 2
+    assert all(not v for v in G7._khoi_bien_the_ke_thua_g7(_meta(KB_ITS), "cohort").values())
+    assert "bien_the_bao_cao" in G7.KHOA_TAC_GIA_BAN_THAO  # bộ giả lập chép lời khai theo danh sách này
+
+
+def test_k18_squire_6_cham_cau_muc_tieu_van_xuoi_cua_bai_bao():
+    m = next(x for x in TBT.danh_sach_muc_ban_thao("SQUIRE 2.0", "cohort", QI) if x.ma == "6")
+    yt = m.yeu_to[0]
+    assert yt.mau == TBT.MUC_TIEU_CU_THE_BT and set(m.phan) == {"gioi_thieu", "tom_tat"}
+    assert re.search(yt.mau, "Nghiên cứu này nhằm ước lượng thay đổi mức của tỷ lệ kiểm soát", re.IGNORECASE)
+
+
+def _thu_muc_qi(tmp_path: Path, g7: dict | None = None) -> Path:
+    g1 = {"design": "cohort", "intervention_or_exposure": "Chương trình chuẩn hoá kiểm soát tăng huyết áp",
+          "comparator": "Xu hướng trước kéo dài", BT.KHOA_G1: KB_QI["pi"]["G1"]["bien_the_thiet_ke"]}
+    meta = {"gate_params": {"G1": g1, **({"G7": g7} if g7 is not None else {})}}
+    (tmp_path / "study_meta.json").write_text(json.dumps(meta, ensure_ascii=False), encoding="utf-8", newline="\n")
+    return tmp_path
+
+
+def _phan(van: str, tieu_de: str) -> str:
+    """Thân một mục «## x.y. <tiêu đề>» tới đề mục kế tiếp."""
+    m = re.search(rf"^## \d+\.\d+\. {re.escape(tieu_de)}$\n(.*?)(?=^#{{1,3}} |\Z)", van, re.M | re.S)
+    assert m, tieu_de
+    return m.group(1)
+
+
+def test_chuong_de_cuong_that_in_muc_squire_o_tong_quan_can_thiep_bien_so(tmp_path):
+    n = SD.Nguon(_thu_muc_qi(tmp_path), "ZZ")
+    tq = _phan("\n".join(SD.chuong_tong_quan(n)), "Khung lý thuyết của nghiên cứu")
+    assert "lý do kỳ vọng can thiệp có hiệu quả" in tq and "PDSA" in tq
+    pp = "\n".join(SD.chuong_phuong_phap(n))
+    assert "- Can thiệp cải tiến mô tả đủ chi tiết" in _phan(pp, "Phơi nhiễm và nhóm so sánh")
+    bs = _phan(pp, "Biến số và chỉ số nghiên cứu")
+    assert "- Thước đo quá trình, thước đo kết cục và thước đo cân bằng:" in bs
+    assert "- Yếu tố bối cảnh quan trọng lúc bắt đầu" in bs
+    tk = _phan(pp, "Thiết kế nghiên cứu")
+    assert "Vấn đề chất lượng tại chỗ" in tk and "Thước đo quá trình" not in tk and "Can thiệp cải tiến" not in tk
+
+
+def test_g7_noi_khoi_bien_the_ke_thua_vao_khoi_chuan_bao_cao(tmp_path):
+    loi = KB_QI["ho_so_tron_vong"]["tac_gia_G7"]["bien_the_bao_cao"]
+    ra = G7.khoi_chuan_bao_cao_g7(_thu_muc_qi(tmp_path, {"bien_the_bao_cao": loi}), "ZZ", "cohort")
+    assert any("Báo cáo theo thêm SQUIRE 2.0" in x for x in ra["phuong_phap_3"])
+    assert any(x.startswith("*Hệ quả ngoài ý muốn đã ghi nhận:* thời gian") for x in ra["ket_qua"])
+    assert any(x.startswith("*Liên hệ phát hiện chính") for x in ra["ban_luan_ap_dung"])

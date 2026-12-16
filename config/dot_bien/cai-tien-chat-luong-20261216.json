@@ -88,6 +88,94 @@
    "cu": "kb[\"thuan_tap_cai_tien_cl\"] = _cai_tien_chat_luong(kb[\"thuan_tap_its\"], vi)",
    "moi": "pass",
    "test": "tests/test_bien_the_cai_tien_chat_luong_20261216.py"
+  },
+  {
+   "ma": "QI-NGOAI-4-1",
+   "chot": "[Cải tiến chất lượng] Khối 4.1 bỏ mục biến thể đã khai nơi in khác (nhóm đặt chỗ)",
+   "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
+   "cu": "        if any(khoa in bt.get(nhom, ()) for nhom in NHOM_NGOAI_4_1):\n",
+   "moi": "        if False:\n",
+   "test": "tests/test_bien_the_cai_tien_chat_luong_20261216.py"
+  },
+  {
+   "ma": "QI-IN-TONG-QUAN",
+   "chot": "[Cải tiến chất lượng] Khung lý thuyết của biến thể in ở mục Khung lý thuyết của Tổng quan (SQUIRE 5)",
+   "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
+   "cu": "    bt_tq = [x for d in dong_muc_bien_the(n, \"muc_tai_tong_quan\", gach_dau=False) for x in (d, \"\")]\n",
+   "moi": "    bt_tq = []\n",
+   "test": "tests/test_bien_the_cai_tien_chat_luong_20261216.py"
+  },
+  {
+   "ma": "QI-IN-PHOI-NHIEM",
+   "chot": "[Cải tiến chất lượng] Can thiệp cải tiến in ở mục phơi nhiễm/can thiệp (SQUIRE 8a)",
+   "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
+   "cu": "        dong += dong_muc_bien_the(n, \"muc_tai_phoi_nhiem\") + [\"\"]\n",
+   "moi": "        dong += [\"\"]\n",
+   "test": "tests/test_bien_the_cai_tien_chat_luong_20261216.py"
+  },
+  {
+   "ma": "QI-IN-BIEN-SO",
+   "chot": "[Cải tiến chất lượng] Thước đo và đánh giá bối cảnh in ở mục Biến số (SQUIRE 10a, 10b)",
+   "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
+   "cu": "    dong += dong_muc_bien_the(n, \"muc_tai_bien_so\")\n",
+   "moi": "    dong += []\n",
+   "test": "tests/test_bien_the_cai_tien_chat_luong_20261216.py"
+  },
+  {
+   "ma": "QI-IN-BAN-LUAN",
+   "chot": "[Cải tiến chất lượng] Hệ quả ngoài ý muốn, chi phí, bền vững in ở tiểu mục bàn luận (SQUIRE 13e, 15e, 17b)",
+   "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
+   "cu": "    rieng = dong_muc_bien_the(n, \"muc_tai_ban_luan\")\n",
+   "moi": "    rieng = []\n",
+   "test": "tests/test_bien_the_cai_tien_chat_luong_20261216.py"
+  },
+  {
+   "ma": "QI-G7-NOI-KHOI",
+   "chot": "[Cải tiến chất lượng] Bản thảo G7 nối khối biến thể kế thừa vào khối chuẩn báo cáo",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    for k, v in _khoi_bien_the_ke_thua_g7(meta, design_code).items():\n",
+   "moi": "    for k, v in {}.items():\n",
+   "test": "tests/test_bien_the_cai_tien_chat_luong_20261216.py"
+  },
+  {
+   "ma": "QI-G7-MUC-RIENG",
+   "chot": "[Cải tiến chất lượng] Bản thảo G7 chỉ chép mục RIÊNG của biến thể kế thừa (khuôn gốc đã có mục gốc)",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    rieng = BTTK.muc_rieng(ma)\n",
+   "moi": "    rieng = tuple(BTTK.BIEN_THE.get(ma, {}).get(\"muc\", ()))\n",
+   "test": "tests/test_bien_the_cai_tien_chat_luong_20261216.py"
+  },
+  {
+   "ma": "QI-G7-LOI-KHAI",
+   "chot": "[Cải tiến chất lượng] Bản thảo G7 chép lời khai tác giả cho mục chỉ có ở bài báo (SQUIRE 13c, 13e, 14a)",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "        ra[chuong] += [_dong_khai(ten, _ha_dau(_gia_tri_chot(loi.get(khoa))).rstrip(\".\"),\n",
+   "moi": "        ra[chuong] += [_dong_khai(ten, \"\",\n",
+   "test": "tests/test_bien_the_cai_tien_chat_luong_20261216.py"
+  },
+  {
+   "ma": "QI-G7-KHOA-KHAI",
+   "chot": "[Cải tiến chất lượng] Giả lập chép lời khai bien_the_bao_cao trước lượt sinh G7",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "                         \"bien_the_bao_cao\")\n",
+   "moi": "                         )\n",
+   "test": "tests/test_bien_the_cai_tien_chat_luong_20261216.py"
+  },
+  {
+   "ma": "QI-K18-MUC-6",
+   "chot": "[Cải tiến chất lượng] K18 SQUIRE 6 chấm câu mục tiêu văn xuôi của bài báo",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "    (\"SQUIRE 2.0\", \"6\"): _g((\"gioi_thieu\", \"tom_tat\"), \"Nêu mục đích của dự án và của bài báo.\",\n",
+   "moi": "    (\"SQUIRE 2.0\", \"6-tat\"): _g((\"gioi_thieu\", \"tom_tat\"), \"Nêu mục đích của dự án và của bài báo.\",\n",
+   "test": "tests/test_bien_the_cai_tien_chat_luong_20261216.py"
+  },
+  {
+   "ma": "QI-MUC-RIENG",
+   "chot": "[Cải tiến chất lượng] muc_rieng bỏ mục của bộ máy gốc",
+   "tep": "tools/bien_the_thiet_ke.py",
+   "cu": "    return tuple((k, n) for k, n in bt.get(\"muc\", ()) if k not in cua_goc)\n",
+   "moi": "    return tuple(bt.get(\"muc\", ()))\n",
+   "test": "tests/test_bien_the_cai_tien_chat_luong_20261216.py"
   }
  ]
 }
