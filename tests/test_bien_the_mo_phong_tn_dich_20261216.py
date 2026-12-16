@@ -112,6 +112,14 @@ def test_k17_k18_ap_target_thay_strobe_record_khong_keo_sang_iptw():
     assert "TARGET 2025" not in k18_pw and "STROBE 2007" in k18_pw
 
 
+def test_bang_kiem_chinh_g7_cua_mo_phong_la_target_khong_phai_strobe():
+    """Bảng thay K18 (`THAY_BAI_BAO_BOI_BIEN_THE`) quyết định bảng kiểm CHÍNH đính kèm bản thảo G7/G8: K18 tự lọc
+    STROBE qua bảng K17 nên chỉ ở đây mới thấy bảng thay bài báo — thiếu nó, bản thảo mô phỏng kèm bảng kiểm STROBE."""
+    assert G7.CHUAN_K18_BANG_KIEM["cohort"] == "STROBE 2007"
+    assert G7.chuan_bai_bao_bien_the_g7("cohort", TT) == "TARGET 2025"
+    assert G7.chuan_bai_bao_bien_the_g7("cohort", PW) == ""
+
+
 def test_k17_target_du_21_muc_va_hai_cot_dac_ta_mo_phong():
     ma = list(TCD.BANG["TARGET 2025"][0])
     so = {re.match(r"\d+", x).group() for x in ma}
