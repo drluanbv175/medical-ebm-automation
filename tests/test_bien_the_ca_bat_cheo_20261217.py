@@ -149,6 +149,7 @@ def test_ten_thiet_ke_ca_bat_cheo_duoc_nhan_o_de_cuong_va_ban_thao():
     ten = BT.BIEN_THE[CC]["nhan_thiet_ke"]
     assert "tên thiết kế" in _yeu_to_dat("4", ten)
     assert "tên thiết kế" in _yeu_to_dat("4", "Thiết kế case-crossover, hồi cứu")
+    assert "tên thiết kế" in _yeu_to_dat("4", "Nghiên cứu ca bắt chéo, hồi cứu hồ sơ kê đơn")  # chỉ tên tiếng Việt
     assert re.search(TBT.THIET_KE_QS, "nghiên cứu ca bắt chéo", re.IGNORECASE)
     assert re.search(TBT.THIET_KE_QS, "a case–crossover study", re.IGNORECASE)
     assert not re.search(TBT.THIET_KE_QS, "thử nghiệm bắt chéo hai giai đoạn", re.IGNORECASE)
