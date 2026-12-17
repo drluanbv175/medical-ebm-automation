@@ -2560,6 +2560,34 @@
     "vai": "he_thong",
     "ma": "khoa_he_thong"
    }
+  },
+  {
+   "ma": "TD-20261217-v1-78",
+   "phien_ban": 1,
+   "luc": "2026-12-17T08:44:55Z",
+   "ly_do": "Bản vá loại 11/23 nghiên cứu sinh thái: chốt mô hình thô của kịch bản R kiểm chéo không cần Rscript — ST-MH-R-THO sống sót trên CI (mảnh 6, #703) vì máy CI đột biến không có R; đo lại khi ẩn Rscript 48/48 bị bắt",
+   "tep": [
+    "tests/test_bien_the_sinh_thai_20261217.py"
+   ],
+   "can_cu": [
+    {
+     "loai": "commit",
+     "gia_tri": "eb45462d"
+    },
+    {
+     "loai": "tieu_chi",
+     "gia_tri": "tests/test_bien_the_sinh_thai_20261217.py"
+    },
+    {
+     "loai": "tieu_chi",
+     "gia_tri": "tools/kiem_gia_lap_16.py"
+    }
+   ],
+   "capa": null,
+   "tac_nhan": {
+    "vai": "he_thong",
+    "ma": "khoa_he_thong"
+   }
   }
  ]
 }
