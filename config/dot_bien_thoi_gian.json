@@ -353,6 +353,7 @@
   "tests/test_pham_vi_loai_nghien_cuu_20261215.py": 1.0,
   "tests/test_phan_bien_de_cuong_api_20261216.py": 1.1,
   "tests/test_phan_bien_doc_lap_api_20261213.py": 1.6,
+  "tests/test_phan_bien_tran_token_stream_20261217.py": 1.1,
   "tests/test_phan_cong_cong_cu_20261122.py": 19.9,
   "tests/test_phan_tich_tac_dong_20261201.py": 1.2,
   "tests/test_phieu_trich_pha_cong_cu_20261208.py": 1.4,
