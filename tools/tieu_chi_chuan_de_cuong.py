@@ -3541,7 +3541,8 @@ _STREGA: Dict[str, tuple] = {
                                               r"kiểm tra (lặp|trùng lặp) (mù|ngẫu nhiên)"),
             _y("nơi làm xét nghiệm", r"(phòng xét nghiệm|labo|khoa (xét nghiệm|sinh hoá|huyết học)|trung tâm)"
                                      r"[^.]{0,120}(thực hiện|định kiểu gen|xét nghiệm)|định kiểu gen[^.]{0,120}"
-                                     r"(tại|ở) (phòng|khoa|trung tâm)"),
+                                     r"(tại|ở) (phòng|khoa|trung tâm)|nơi (làm|thực hiện) (xét nghiệm|định kiểu "
+                                     r"gen)"),
             _y("gán kiểu gen đồng thời hay theo lô", r"(đồng thời|cùng một lượt|một lần|theo lô|từng lô|theo mẻ)"
                                                      r"[^.]{0,120}(kiểu gen|mẫu)|kiểu gen[^.]{0,120}(đồng thời|theo "
                                                      r"lô|từng lô|theo mẻ)"))),
@@ -3620,7 +3621,7 @@ _STREGA: Dict[str, tuple] = {
            "(thuần tập, cắt ngang).",
            (_y("số hoặc kết cục theo từng nhóm kiểu gen",
                r"tần số kiểu gen|(số|kết cục)[^.]{0,80}(từng|mỗi|theo) (nhóm )?kiểu gen|"
-               r"\|\s*(Đồng hợp|Dị hợp)[^\n]*\|\s*…"),)),
+               r"\|\s*(Đồng hợp|Dị hợp)[^\n]*\|\s*(…|\d)"),)),
     "16d": (("phan_tich", "du_kien_kq"), "ke_hoach",
             "Lên kế hoạch báo cáo kết quả của các hiệu chỉnh cho nhiều so sánh (hoặc nêu không hiệu chỉnh và lý do).",
             (_y("kết quả hiệu chỉnh nhiều so sánh", _DT_NHIEU_SO_SANH),)),

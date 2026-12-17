@@ -1,5 +1,5 @@
 {
-  "ghi_chu": "17/12/2026 — STREGA 2009 Bảng 1 đã đối chiếu đủ 18 mục (PMC2764094) + mẫu script ngoài phạm vi giai thừa",
+  "ghi_chu": "17/12/2026 — STREGA 2009 Bảng 1 đã đối chiếu đủ 18 mục (PMC2764094) + mẫu script ngoài phạm vi giai thừa + khối G7 của biến thể di truyền (13a, 14a, 16d, 8b)",
   "dot_bien": [
     {
       "ma": "ST-BANG-RONG",
@@ -103,6 +103,70 @@
       "tep": "tools/g6_quality_gate.py",
       "cu": "|\\bcoxph\\s*\\([^~\\n]*~[^,\\n]*\\*\"",
       "moi": "|\\bcoxphx\\s*\\([^~\\n]*~[^,\\n]*\\*\"",
+      "test": "tests/test_strega_bang1_20261217.py"
+    },
+    {
+      "ma": "ST-G7-13A-SO-HOC",
+      "chot": "[STREGA] Câu 13a chỉ viết khi số thử − số không có kết quả = số thành công (sổ nhất quán)",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "if len(that) != 1 or b_thu[\"n\"] - that[0][\"n\"] != b_tc[\"n\"]:",
+      "moi": "if len(that) != 1:",
+      "test": "tests/test_strega_bang1_20261217.py"
+    },
+    {
+      "ma": "ST-G7-13A-NHANH",
+      "chot": "[STREGA] Câu 13a không suy diễn: nhánh thiếu bước định kiểu gen ⇒ khối rỗng",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "if thu is None or thu + 1 >= len(chinh):\n            return []",
+      "moi": "if thu is None or thu + 1 >= len(chinh):\n            continue",
+      "test": "tests/test_strega_bang1_20261217.py"
+    },
+    {
+      "ma": "ST-G7-13A-NHAN",
+      "chot": "[STREGA] Câu 13a mang nhãn mục 13a của STREGA",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "\"Định kiểu gen thành công (STREGA 2009 mục 13a), báo cáo riêng từng nhóm — \"",
+      "moi": "\"Định kiểu gen thành công (STREGA 2009 mục 13b), báo cáo riêng từng nhóm — \"",
+      "test": "tests/test_strega_bang1_20261217.py"
+    },
+    {
+      "ma": "ST-G7-16D-KHONG-BIA",
+      "chot": "[STREGA] Mục 16d chỉ nêu khi G1 đã khai cách xử lý nhiều so sánh",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "if isinstance(k.get(\"nhieu_so_sanh\"), str) and k[\"nhieu_so_sanh\"].strip():",
+      "moi": "if True:",
+      "test": "tests/test_strega_bang1_20261217.py"
+    },
+    {
+      "ma": "ST-G7-8B-CAT",
+      "chot": "[STREGA] Mục 8b chép nguyên văn G1 — không cắt cụt đuôi (tỷ lệ lỗi, lặp mù)",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "ra[\"phuong_phap_3\"].append(f\"{nhan}: {_mot_dong(v, 1500)}  \")",
+      "moi": "ra[\"phuong_phap_3\"].append(f\"{nhan}: {_mot_dong(v, 300)}  \")",
+      "test": "tests/test_strega_bang1_20261217.py"
+    },
+    {
+      "ma": "ST-G7-14A-NHAN",
+      "chot": "[STREGA] Nhãn bảng G6 nêu «theo từng kiểu gen» (14a)",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "số người theo từng kiểu gen (số bản sao alen thứ yếu) và tần số alen thứ yếu \"",
+      "moi": "số người theo mỗi kiểu gen (số bản sao alen thứ yếu) và tần số alen thứ yếu \"",
+      "test": "tests/test_strega_bang1_20261217.py"
+    },
+    {
+      "ma": "ST-8B-NOI-LAM",
+      "chot": "[STREGA] 8b nhận «Nơi làm/thực hiện xét nghiệm» là nơi làm xét nghiệm",
+      "tep": "tools/tieu_chi_chuan_de_cuong.py",
+      "cu": "nơi (làm|thực hiện) (xét nghiệm|định kiểu \"",
+      "moi": "nơi (làm) (xét nghiệm|định kiểu \"",
+      "test": "tests/test_strega_bang1_20261217.py"
+    },
+    {
+      "ma": "ST-15-HANG-SO",
+      "chot": "[STREGA] Mục 15 nhận hàng bảng kiểu gen có SỐ (bản thảo) chứ không chỉ ô «…» của đề cương",
+      "tep": "tools/tieu_chi_chuan_de_cuong.py",
+      "cu": "(Đồng hợp|Dị hợp)[^\\n]*\\|\\s*(…|\\d)",
+      "moi": "(Đồng hợp|Dị hợp)[^\\n]*\\|\\s*(…)",
       "test": "tests/test_strega_bang1_20261217.py"
     }
   ]

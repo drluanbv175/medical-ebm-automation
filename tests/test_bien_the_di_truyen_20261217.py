@@ -392,7 +392,7 @@ def test_g7_khoi_ket_qua_tan_so_kieu_gen_hwe_va_mo_hinh_bo_sung():
     kq = M.phan_tich(_mau_tham_chieu(), "nhom", "kieu_gen", ["tuoi", "gioi"])
     ra = "\n".join(G7._khoi_di_truyen_g6(kq, "sap.R", ""))
     assert "600 người có kiểu gen đọc được (240 ca, 360 chứng), 4 tham số hồi quy" in ra
-    assert "| 1 — dị hợp | 54 | 68 |" in ra and "Tần số alen thứ yếu" in ra
+    assert "| Dị hợp (1 bản sao alen thứ yếu) | 54 | 68 |" in ra and "Tần số alen thứ yếu" in ra
     assert "Hardy–Weinberg ở nhóm CHỨNG (kiểm định chính xác" in ra
     assert "Cochran–Armitage" in ra and "mô hình trội" in ra and "mô hình lặn" in ra
     assert "α" not in ra.replace("α của", "")
@@ -414,7 +414,7 @@ def test_g7_khoi_di_truyen_strega_va_gioi_han_mot_bien_the():
     assert "về phía giá trị không" in bl or "ước lượng thấp" in bl
     # biến thể khác ⇒ rỗng
     khac = G7._khoi_di_truyen_g7({"gate_params": {"G1": {"design": "case_control", BT.KHOA_G1: {"ma": "ecological"}}}})
-    assert khac == {"phuong_phap_3": [], "ban_luan_han_che": []}
+    assert khac == {"phuong_phap_3": [], "ban_luan_han_che": [], "ket_qua": []}
 
 
 # ═══════════════════════════════════ kịch bản giả lập & sổ phạm vi

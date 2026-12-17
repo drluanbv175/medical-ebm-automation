@@ -13,6 +13,7 @@ Mỗi test khoá một hành vi:
 """
 from __future__ import annotations
 
+import re
 import sys
 from pathlib import Path
 
@@ -176,3 +177,153 @@ def test_mau_nhan_dien_script_hai_muc_ngoai_pham_vi_giai_thua(ma, co, khong):
     # fail-closed: script rỗng ⇒ mục ngoài phạm vi bị báo THIẾU
     assert G6Q.phuong_phap_npv_thieu_trong_script([{"ma": ma, "ten": ma}], "") == [ma]
     assert G6Q.phuong_phap_npv_thieu_trong_script([{"ma": ma, "ten": ma}], co[0]) == []
+
+
+# ═══════════════════════════════════ bản thảo G7 của biến thể di truyền (K18 chặn STREGA Bảng 1)
+_LUONG_DT = [
+    {"buoc": "Ca bệnh tiềm năng", "n": "745", "loai": "chinh", "nhanh": "Ca bệnh", "ly_do": ""},
+    {"buoc": "Không tham gia", "n": "149", "loai": "loai", "nhanh": "Ca bệnh",
+     "ly_do": "Không đủ tiêu chuẩn: 87; Từ chối: 25; Lý do khác: 37"},
+    {"buoc": "Lấy mẫu sinh học và định kiểu gen", "n": "596", "loai": "chinh", "nhanh": "Ca bệnh", "ly_do": ""},
+    {"buoc": "Không có kết quả kiểu gen", "n": "116", "loai": "loai", "nhanh": "Ca bệnh",
+     "ly_do": "Định kiểu gen thất bại: 66; Không đủ mẫu ADN: 50"},
+    {"buoc": "Đưa vào phân tích", "n": "480", "loai": "chinh", "nhanh": "Ca bệnh", "ly_do": ""},
+    {"buoc": "Chứng tiềm năng", "n": "743", "loai": "chinh", "nhanh": "Chứng", "ly_do": ""},
+    {"buoc": "Không tham gia", "n": "137", "loai": "loai", "nhanh": "Chứng",
+     "ly_do": "Không đủ tiêu chuẩn: 67; Từ chối: 30; Lý do khác: 40"},
+    {"buoc": "Lấy mẫu sinh học và định kiểu gen", "n": "606", "loai": "chinh", "nhanh": "Chứng", "ly_do": ""},
+    {"buoc": "Không có kết quả kiểu gen", "n": "126", "loai": "loai", "nhanh": "Chứng",
+     "ly_do": "Định kiểu gen thất bại: 72; Không đủ mẫu ADN: 54"},
+    {"buoc": "Đưa vào phân tích", "n": "480", "loai": "chinh", "nhanh": "Chứng", "ly_do": ""},
+]
+
+
+def _luong(dong: list) -> dict:
+    import bieu_do_bao_cao as BB  # noqa: PLC0415
+
+    k = BB.kiem_so_hoc_luong(dong)
+    assert not k["loi"], k["loi"]
+    return k
+
+
+def test_khoi_dinh_kieu_gen_g7_chep_dung_so_so_do_luong():
+    """13a: câu Kết quả nêu số THỬ và số THÀNH CÔNG của từng nhóm, đúng số sổ sàng lọc; bản thảo đủ ý cho mục 13a."""
+    import run_g7_auto as G7  # noqa: PLC0415
+
+    cau = "\n".join(G7.khoi_dinh_kieu_gen_g7(_luong(_LUONG_DT)))
+    assert "STREGA 2009 mục 13a" in cau
+    assert "nhóm ca bệnh: số người được thử định kiểu gen là 596, số người định kiểu gen thành công là 480" in cau
+    assert "nhóm chứng: số người được thử định kiểu gen là 606, số người định kiểu gen thành công là 480" in cau
+    assert ("116 người không có kết quả kiểu gen vì định kiểu gen thất bại (66 người) và không đủ mẫu ADN "
+            "(50 người)") in cau
+    assert "126 người không có kết quả kiểu gen" in cau
+    # đủ ý của mục 13a của STREGA (số thử + số thành công)
+    muc = next(m for m in TC.danh_sach_muc_them("STREGA 2009") if m.ma == "13a")
+    assert all(re.search(y.mau, cau, re.I) for y in muc.yeu_to)
+
+
+@pytest.mark.parametrize("dong", [
+    # không có sổ ⇒ không viết
+    None,
+    # nhánh không có bước định kiểu gen ⇒ không suy diễn từ nhánh khác
+    [{"buoc": "Tiềm năng", "n": "100", "loai": "chinh", "nhanh": "A", "ly_do": ""},
+     {"buoc": "Mất theo dõi", "n": "10", "loai": "loai", "nhanh": "A", "ly_do": ""},
+     {"buoc": "Đưa vào phân tích", "n": "90", "loai": "chinh", "nhanh": "A", "ly_do": ""},
+     {"buoc": "Tiềm năng", "n": "100", "loai": "chinh", "nhanh": "B", "ly_do": ""}],
+])
+def test_khoi_dinh_kieu_gen_g7_khong_suy_dien(dong):
+    import run_g7_auto as G7  # noqa: PLC0415
+
+    assert G7.khoi_dinh_kieu_gen_g7(_luong(dong) if dong else None) == []
+
+
+def test_khoi_dinh_kieu_gen_g7_thieu_nhanh_thi_im():
+    """Chỉ MỘT nhánh có định kiểu gen, nhánh kia không có ⇒ khối rỗng (không báo số nhánh này thay nhánh kia)."""
+    import run_g7_auto as G7  # noqa: PLC0415
+
+    dong = [d for d in _LUONG_DT if d["nhanh"] == "Ca bệnh"] + [
+        {"buoc": "Chứng tiềm năng", "n": "743", "loai": "chinh", "nhanh": "Chứng", "ly_do": ""},
+        {"buoc": "Đưa vào phân tích", "n": "743", "loai": "chinh", "nhanh": "Chứng", "ly_do": ""}]
+    assert G7.khoi_dinh_kieu_gen_g7(_luong(dong)) == []
+
+
+def test_khoi_dinh_kieu_gen_g7_so_hoc_lech_thi_im():
+    """Số thử − số không có kết quả ≠ số vào phân tích (sổ không nhất quán) ⇒ không viết số dở dang."""
+    import run_g7_auto as G7  # noqa: PLC0415
+
+    k = _luong(_LUONG_DT)
+    k["nhanh"]["Ca bệnh"][-1]["n"] = 479
+    assert G7.khoi_dinh_kieu_gen_g7(k) == []
+
+
+def test_ban_thao_g7_di_truyen_chep_nguyen_van_muc_g1_cua_strega():
+    """K18: mục 3, 8b, 12i, 12j chép NGUYÊN VĂN từ G1 đã khoá vào Phương pháp (không tự viết lại thiết kế); mục 16d
+    chỉ có khi G1 đã khai cách xử lý nhiều so sánh."""
+    import bien_the_thiet_ke as BT  # noqa: PLC0415
+    import gia_lap_bien_the_kho as BTK  # noqa: PLC0415
+    import run_g7_auto as G7  # noqa: PLC0415
+
+    kb = BTK.kich_ban_kho()["benh_chung_di_truyen"]["pi"]["G1"]["bien_the_thiet_ke"]
+    meta = {"gate_params": {"G1": {"design": "case_control", BT.KHOA_G1: kb}}}
+    kh = G7._khoi_di_truyen_g7(meta)
+    pp, kq = "\n".join(kh["phuong_phap_3"]), "\n".join(kh["ket_qua"])
+    for mau in ("STREGA 2009 mục 3)", "STREGA 2009 mục 8b)", "STREGA 2009 mục 12i)", "STREGA 2009 mục 12j)"):
+        assert mau in pp, mau
+    assert "Nơi làm xét nghiệm: khoa sinh học phân tử" in pp  # nguyên văn G1, không cắt
+    assert "tỷ lệ bất đồng giữa hai lần chạy" in pp  # đuôi của mục 8b không bị cắt ngắn
+    assert "STREGA 2009 mục 16d" in kq and "kiểu gen hai bậc tự do" in kq
+    # mọi yếu tố của 8b, 3, 12i, 12j được đáp ứng BẰNG GIÁ TRỊ G1 (không dựa vào nhãn hướng dẫn của đề cương — nhãn
+    # không có trong bản thảo; 17/12/2026: «gán kiểu gen đồng thời hay theo lô» chỉ nằm ở nhãn nên bản thảo thiếu 8b)
+    for ma in ("3", "8b", "12i", "12j"):
+        muc = next(m for m in TC.danh_sach_muc_them("STREGA 2009") if m.ma == ma)
+        for y in muc.yeu_to:
+            assert re.search(y.mau, pp, re.I), (ma, y.ten)
+    # G1 không khai cách xử lý nhiều so sánh ⇒ KHÔNG nêu mục 16d (không bịa)
+    kb2 = {k: v for k, v in kb.items() if k != "nhieu_so_sanh"}
+    meta2 = {"gate_params": {"G1": {"design": "case_control", BT.KHOA_G1: kb2}}}
+    assert G7._khoi_di_truyen_g7(meta2)["ket_qua"] == []
+
+
+def test_ban_thao_g7_nhan_bang_kieu_gen_dap_ung_muc_14a():
+    """14a: nhãn bảng tần số kiểu gen của G6 nêu «theo từng kiểu gen» (số người theo kiểu gen); vẫn giữ «tần số kiểu
+    gen» cho mục 15."""
+    import run_g7_auto as G7  # noqa: PLC0415
+
+    kq = {"n": 960, "n_ca": 480, "n_chung": 480, "so_tham_so": 3, "phuong_phap": "logistic",
+          "dem_kieu_gen": {"ca": {"0": 300, "1": 150, "2": 30}, "chung": {"0": 340, "1": 120, "2": 20}}}
+    ra = "\n".join(G7._khoi_di_truyen_g6(kq, "x", ""))
+    assert "theo từng kiểu gen" in ra and "Tần số kiểu gen" in ra
+    # K18 không nhận dòng nhãn in nghiêng kết thúc bằng «:» làm bằng chứng ⇒ bằng chứng của 14a, 15 là HÀNG BẢNG
+    assert "| Đồng hợp alen chính (0 bản sao alen thứ yếu) | 300 | 340 |" in ra
+    assert "| Dị hợp (1 bản sao alen thứ yếu) | 150 | 120 |" in ra
+    hang = "\n".join(d for d in ra.splitlines() if d.startswith("|"))
+    for ma in ("14a", "15"):
+        muc = next(m for m in TC.danh_sach_muc_them("STREGA 2009") if m.ma == ma)
+        assert all(re.search(y.mau, hang, re.I) for y in muc.yeu_to), ma
+    # nhãn KHÔNG chứa số: bộ tự kiểm `kiem_so_trich_g6` bỏ cả bản nháp Kết quả nếu một số không có nguyên văn trong tóm
+    # tắt G6 (17/12/2026: «STREGA 2009 mục 14a, 15» từng làm mất cả khối kết quả của giả lập di truyền)
+    nhan = next(d for d in ra.splitlines() if d.startswith("*Tần số kiểu gen"))
+    assert not re.search(r"\d", nhan), nhan
+
+
+@pytest.mark.parametrize("van_ban, ky_vong", [
+    ("Nơi làm xét nghiệm: khoa sinh học phân tử của đơn vị chủ trì.", True),
+    ("Nơi thực hiện định kiểu gen là phòng nghiên cứu của trường.", True),
+    ("Việc này do một kỹ thuật viên phụ trách.", False),
+])
+def test_8b_nhan_dien_noi_lam_xet_nghiem(van_ban, ky_vong):
+    muc = next(m for m in TC.danh_sach_muc_them("STREGA 2009") if m.ma == "8b")
+    y = next(x for x in muc.yeu_to if x.ten == "nơi làm xét nghiệm")
+    assert bool(re.search(y.mau, van_ban, re.I)) is ky_vong
+
+
+def test_nhan_muc_nhieu_so_sanh_khong_kich_hoat_dieu_kien_nhieu_bien_the():
+    """Nhãn HƯỚNG DẪN của mục G1 in vào đề cương; chữ «nhiều biến thể» trong nhãn từng làm điều kiện của STREGA 17b/17c
+    (khảo sát nhiều biến thể) kích hoạt giả cho một nghiên cứu MỘT biến thể ⇒ K17 chặn «cách truy cập kết quả chi
+    tiết»."""
+    import bien_the_thiet_ke as BT  # noqa: PLC0415
+
+    muc = dict(BT.BIEN_THE["genetic_association"]["muc"])
+    for khoa, nhan in muc.items():
+        assert not re.search(TC._DT_NHIEU_BIEN_THE, nhan, re.I), (khoa, nhan)
+    assert "mục 12i, 16d, 17b" in muc["nhieu_so_sanh"]

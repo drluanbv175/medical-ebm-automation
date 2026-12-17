@@ -2181,8 +2181,9 @@ BIEN_THE["genetic_association"] = {
                                           "hai; nhân rộng thì nêu tiêu chí coi là nhân rộng thành công (STREGA 2009 "
                                           "mục 3)"),
             ("nhieu_so_sanh", "Nhiều so sánh và dương tính giả — cách kiểm soát nguy cơ dương tính giả khi có nhiều "
-                              "kiểm định (nhiều biến thể, nhiều mô hình di truyền), hoặc nêu rõ không hiệu chỉnh và lý "
-                              "do; kế hoạch báo cáo kết quả của MỌI mô hình đã chạy (STREGA 2009 mục 12i, 16d, 17b)"),
+                              "kiểm định (từ nhiều mô hình di truyền, hoặc từ việc khảo sát hơn một biến thể), "
+                              "hoặc nêu rõ không hiệu chỉnh và lý do; kế hoạch báo cáo kết quả của MỌI mô hình đã chạy "
+                              "(STREGA 2009 mục 12i, 16d, 17b)"),
             ("quan_he_ho_hang", "Quan hệ họ hàng giữa các đối tượng — cách đánh giá, hiệu chỉnh hoặc loại trừ người "
                                 "có quan hệ huyết thống với nhau, kèm lý do (STREGA 2009 mục 12j)")),
     # mục in ĐÚNG phần STROBE chấm: định kiểu gen và lý do chọn biến thể ở mục phơi nhiễm (7, 8)

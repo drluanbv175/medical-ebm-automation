@@ -10416,10 +10416,10 @@ def _di_truyen(bc: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, Any]: 
             "Mẫu: 2 mL máu tĩnh mạch ống EDTA lấy tại lần tuyển, bảo quản −20 °C tối đa 30 ngày trước khi tách DNA "
             "bằng bộ kit thương mại. Định kiểu gen bằng real-time PCR với đầu dò TaqMan cho rs1057910; gọi alen bằng "
             "thuật toán phân biệt alen của phần mềm máy, ghi tên và phiên bản phần mềm vào nhật ký xét nghiệm. Nơi "
-            "làm: khoa sinh học phân tử của đơn vị chủ trì. Mẫu của ca và của chứng gán vào CÙNG lô xét nghiệm theo "
-            "thứ tự ngẫu nhiên (không chạy ca và chứng theo lô riêng); kỹ thuật viên đọc kết quả không biết người đó "
-            "là ca hay chứng. Chất lượng: 5% số mẫu chạy lặp mù để đo tỷ lệ lỗi, báo tỷ lệ gọi được của từng nhóm và "
-            "tỷ lệ bất đồng giữa hai lần chạy"),
+            "làm xét nghiệm: khoa sinh học phân tử của đơn vị chủ trì. Kiểu gen của ca và của chứng được gán đồng "
+            "thời, trong CÙNG lô xét nghiệm theo thứ tự ngẫu nhiên (không chạy ca và chứng theo lô riêng); kỹ "
+            "thuật viên đọc kết quả không biết người đó là ca hay chứng. Chất lượng: 5% số mẫu chạy lặp mù để đo "
+            "tỷ lệ lỗi, báo tỷ lệ gọi được của từng nhóm và tỷ lệ bất đồng giữa hai lần chạy"),
         "hardy_weinberg": (
             "Xét ở nhóm CHỨNG bằng kiểm định CHÍNH XÁC (Wigginton 2005, PMID 15789306) — không dùng χ² vì alen thứ yếu "
             "hiếm (tần số dự kiến 0,068) làm χ² phồng sai lầm loại I. Ngưỡng p < 0,001 coi là lệch. Khi lệch: kiểm lại "

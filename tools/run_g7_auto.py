@@ -2049,6 +2049,40 @@ def khoi_so_sanh_chinh_giai_thua_g7(k: Optional[dict]) -> list:
             f"Mất hoặc bị loại sau ngẫu nhiên hoá theo từng so sánh chính (mục 13b): {'; '.join(mat)}.  "]
 
 
+def khoi_dinh_kieu_gen_g7(k: Optional[dict]) -> list:
+    """17/12/2026 (loại 12/23 — K18 chặn khi STREGA 2009 Bảng 1 đối chiếu đủ): mục 13a đòi báo cáo RIÊNG số người được
+    THỬ định kiểu gen và số định kiểu gen THÀNH CÔNG ở từng nhóm. Khối §1 chung chỉ in từng hộp của sổ sàng lọc («Lấy
+    mẫu sinh học và định kiểu gen: 596 người.», «Không có kết quả kiểu gen: …») nên người đọc phải tự suy ra tỷ lệ
+    thành công. Câu này chép ĐÚNG số của sổ đã kiểm — hộp chính có chữ «định kiểu gen» = số được thử; hộp loại liền
+    sau có chữ «kiểu gen» = không có kết quả (kèm lý do có số); hộp chính kế tiếp = số thành công (đưa vào phân tích).
+    Có nhánh nào không đủ ba hộp đó (hoặc số không khớp) ⇒ không viết gì: khối chỉ dành cho nghiên cứu có bước định
+    kiểu gen, không suy diễn từ số của nhánh khác."""
+    if not k:
+        return []
+    cau = []
+    for ten, buoc in (k.get("nhanh") or {}).items():
+        if not ten:
+            continue
+        chinh = [b for b in buoc if b["loai"] == "chinh"]
+        thu = next((i for i, b in enumerate(chinh) if "định kiểu gen" in b["buoc"].casefold()), None)
+        if thu is None or thu + 1 >= len(chinh):
+            return []
+        b_thu, b_tc = chinh[thu], chinh[thu + 1]
+        that = [b for b in buoc if b["loai"] == "loai" and "kiểu gen" in b["buoc"].casefold()
+                and buoc.index(b_thu) < buoc.index(b) < buoc.index(b_tc)]
+        if len(that) != 1 or b_thu["n"] - that[0]["n"] != b_tc["n"]:
+            return []
+        ly = [d for d in that[0].get("ly_do") or [] if d["n"] > 0]
+        cau.append(f"nhóm {_ha_chu_dau(ten)}: số người được thử định kiểu gen là {n_viet(b_thu['n'])}, số người định "
+                   f"kiểu gen thành công là {n_viet(b_tc['n'])}"
+                   + (f", {n_viet(that[0]['n'])} người không có kết quả kiểu gen vì "
+                      + _noi_va([f"{_ha_chu_dau(d['ly_do'])} ({n_viet(d['n'])} người)" for d in ly]) if ly else ""))
+    if not cau:
+        return []
+    return ["Định kiểu gen thành công (STREGA 2009 mục 13a), báo cáo riêng từng nhóm — " + "; ".join(cau)
+            + "; người không có kết quả kiểu gen không vào phân tích.  "]
+
+
 def chu_giai_bang1_g6(redcap_vars: list, bien_bang1: list, nhan_nhom: Optional[dict] = None) -> str:
     """Khối thay khung Bảng 1 khi bảng đã chép từ G6: chú giải tên biến ↔ nhãn từ điển G5 (ngoài khối tự kiểm số —
     nhãn có thể chứa số) + nhắc biến của từ điển không vào Bảng 1 (G6 chọn biến nền theo SAP)."""
@@ -2465,9 +2499,15 @@ def _khoi_di_truyen_g6(kq: dict, nguon: str, vai: str) -> list[str]:
     dem = kq.get("dem_kieu_gen") if isinstance(kq.get("dem_kieu_gen"), dict) else {}
     maf = kq.get("maf") if isinstance(kq.get("maf"), dict) else {}
     if dem:
-        nhan = {"0": "0 — đồng hợp alen chính", "1": "1 — dị hợp", "2": "2 — đồng hợp alen thứ yếu"}
+        # nhãn hàng mở bằng «Đồng hợp»/«Dị hợp» (STREGA 2009 mục 14a, 15: K18 nhận bảng theo từng kiểu gen từ chính hàng
+        # bảng — dòng nhãn in nghiêng kết thúc bằng «:» không phải bằng chứng); số 0, 1, 2 nằm trong tóm tắt G6
+        nhan = {"0": "Đồng hợp alen chính (0 bản sao alen thứ yếu)", "1": "Dị hợp (1 bản sao alen thứ yếu)",
+                "2": "Đồng hợp alen thứ yếu (2 bản sao alen thứ yếu)"}
         ca, ch = (dem.get("ca") or {}), (dem.get("chung") or {})
-        ra += ["", "*Tần số kiểu gen (số bản sao alen thứ yếu) và tần số alen thứ yếu theo nhóm:*  ", "",
+        # nhãn KHÔNG chứa số (năm, số mục): bộ tự kiểm `kiem_so_trich_g6` bỏ cả bản nháp Kết quả nếu một số không có
+        # nguyên văn trong tóm tắt G6 (17/12/2026: «STREGA 2009 mục 14a, 15» làm mất cả khối kết quả của giả lập)
+        ra += ["", "*Tần số kiểu gen — số người theo từng kiểu gen (số bản sao alen thứ yếu) và tần số alen thứ yếu "
+                   "theo nhóm:*  ", "",
                "| Kiểu gen | Nhóm bệnh | Nhóm chứng |", "|---|---|---|"]
         for g in ("0", "1", "2"):
             ra.append(f"| {nhan[g]} | {_so_g6(ca.get(g))} | {_so_g6(ch.get(g))} |")
@@ -7170,9 +7210,26 @@ def _khoi_di_truyen_g7(meta: dict) -> dict:
     16862161). Biến thể khác ⇒ rỗng."""
     import bien_the_thiet_ke as BTTK  # noqa: PLC0415
 
-    ra: dict = {"phuong_phap_3": [], "ban_luan_han_che": []}
+    ra: dict = {"phuong_phap_3": [], "ban_luan_han_che": [], "ket_qua": []}
     if BTTK.ma_bien_the(meta) != "genetic_association":
         return ra
+    # 17/12/2026 (STREGA 2009 Bảng 1 — K18 chặn): chép NGUYÊN VĂN các mục G1 đã khoá thay vì tự viết lại thiết kế —
+    # mục 3 (báo cáo đầu tiên hay nhân rộng), 8b (nguồn DNA, nền tảng, nơi làm, tỷ lệ lỗi/gọi được, lô), 12i (nhiều
+    # so sánh), 12j (quan hệ họ hàng)
+    k = BTTK.khoi(meta)
+    for khoa, nhan in (("bao_cao_dau_hay_nhan_rong", "Báo cáo đầu tiên hay nhân rộng (STREGA 2009 mục 3)"),
+                       ("dinh_kieu_gen", "Phương pháp định kiểu gen (STREGA 2009 mục 8b)"),
+                       ("nhieu_so_sanh", "Nhiều so sánh và dương tính giả (STREGA 2009 mục 12i)"),
+                       ("quan_he_ho_hang", "Quan hệ họ hàng giữa các đối tượng (STREGA 2009 mục 12j)")):
+        v = k.get(khoa)
+        if isinstance(v, str) and v.strip():
+            ra["phuong_phap_3"].append(f"{nhan}: {_mot_dong(v, 1500)}  ")
+    # mục 16d (kết quả hiệu chỉnh nhiều so sánh): chỉ nêu khi G1 đã khai cách xử lý (mục 12i) — không tự bịa
+    if isinstance(k.get("nhieu_so_sanh"), str) and k["nhieu_so_sanh"].strip():
+        ra["ket_qua"].append(
+            "Xử lý nhiều so sánh (STREGA 2009 mục 16d): theo kế hoạch đã nêu ở Phương pháp (mục 12i), kết quả của mọi "
+            "mô hình di truyền mà bộ máy phân tích đã chạy — cộng tính, trội, lặn và kiểu gen hai bậc tự do — được báo "
+            "cáo ở trên, kể cả mô hình không có ý nghĩa thống kê.  ")
     ra["phuong_phap_3"] += [
         "Chất lượng định kiểu gen (STREGA 2009 mục 8b): mẫu của nhóm bệnh và nhóm chứng được gán vào cùng lô xét "
         "nghiệm theo thứ tự ngẫu nhiên, người đọc kết quả không biết người đó thuộc nhóm nào; 5% số mẫu chạy lặp mù "
@@ -9254,7 +9311,8 @@ def main() -> None:
                                                       _don_vi_luong_g7(out_dir, don_vi_tuyen_chon_g7(g3)[0]),
                                                       _nhan_nhanh_luong_g7(out_dir, don_vi_tuyen_chon_g7(g3)[1]),
                                                       _cau_phan_bo_luong_g7(out_dir))
-                         + khoi_so_sanh_chinh_giai_thua_g7(k))(doc_so_do_luong_g7(out_dir, study)),
+                         + khoi_so_sanh_chinh_giai_thua_g7(k)
+                         + khoi_dinh_kieu_gen_g7(k))(doc_so_do_luong_g7(out_dir, study)),
         boi_canh_vn=_boi_canh_vn(out_dir),
         hon_hop_cau=_hon_hop_g7(out_dir),
         g3_n_chot=g3.get("confirmed_n"),
