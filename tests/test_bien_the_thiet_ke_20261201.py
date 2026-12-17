@@ -103,6 +103,11 @@ THAM_SO_HOP_LE["implementation"] = THAM_SO_HOP_LE["interrupted_time_series"]
 #: 16/12/2026 — báo cáo ca (CARE 2013): một người bệnh, lịch mốc theo dõi định trước
 THAM_SO_HOP_LE["case_report"] = {"tham_so": {"n": 1, "thoi_diem": [0, 14, 90, 180]},
                                  "ket_qua": "1 người bệnh, 4 mốc theo dõi định trước"}
+#: 16/12/2026 — đồng thuận Delphi (ACCORD 2024): 23 người phản hồi vòng cuối (Akins 2005), 3 vòng, phản hồi vòng 1
+#: 80 %, giữ lại 90 % mỗi vòng ⇒ mời 36 chuyên gia (khớp bộ tính `co_mau_bien_the._tinh_delphi`)
+THAM_SO_HOP_LE["consensus_delphi"] = {
+    "tham_so": {"n_toi_thieu": 23, "so_vong": 3, "p_phan_hoi": 0.8, "ty_le_giu": 0.9, "nguong_dong_thuan": 0.75},
+    "ket_qua": "36 chuyên gia được mời; 23 người phản hồi ở vòng cuối là mức tối thiểu"}
 
 
 def _meta(khoi=None, design=None):
@@ -119,8 +124,8 @@ def test_so_bien_the_hop_le():
     # + propensity_weighting (IPTW, M3), + count_outcome (kết cục đếm nhị thức âm, M4),
     # + method_agreement (đồng thuận hai phương pháp đo, M5); 15/12/2026: + pilot_feasibility (CONSORT Pilot 2016);
     # 16/12/2026: + quality_improvement (SQUIRE 2.0, kế thừa bộ máy ITS), + implementation (StaRI 2017, kế thừa ITS),
-    # + case_report (CARE 2013, một người bệnh)
-    assert len(BT.BIEN_THE) == 21
+    # + case_report (CARE 2013, một người bệnh), + consensus_delphi (ACCORD 2024)
+    assert len(BT.BIEN_THE) == 22
     for ma, bt in BT.BIEN_THE.items():
         assert set(bt["ma_chuoi"]) <= S.MA_THIET_KE_CHUOI, ma
         assert S.ma_thiet_ke_chuoi(ma) is None, f"{ma} trùng mã chuỗi — pin không bị G1-AUTO-02c chặn"

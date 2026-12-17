@@ -530,6 +530,8 @@ def kich_ban_kho() -> Dict[str, Dict[str, Any]]:  # noqa: PLR0915 — dữ liệ
     kb["cat_ngang_mr"] = _ngau_nhien_mendel(GL.KICH_BAN["cat_ngang_mo_ta"], vi)
     # 16/12/2026 (loại 3/23): báo cáo ca lâm sàng — một người bệnh, 4 mốc theo dõi, CARE 2013
     kb["cat_ngang_bao_cao_ca"] = _bao_cao_ca(GL.KICH_BAN["cat_ngang_mo_ta"], vi)
+    # 16/12/2026 (loại 4/23): đồng thuận chuyên gia Delphi — 12 tiêu chí × 3 vòng, thang 1–9, ACCORD 2024
+    kb["cat_ngang_delphi"] = _delphi(GL.KICH_BAN["cat_ngang_mo_ta"], vi)
     # 11/12/2026 (YC-06): loạt thử nghiệm N-of-1 — giờ uống thuốc hạ áp của từng người, 3 chu kỳ, nền G0 của bắt chéo
     kb["rct_n_cua_1"] = _n_cua_1(rct, vi, tt)
     # 06/12/2026: can thiệp có nhóm chứng đồng thời không ngẫu nhiên (phân nhóm xen kẽ theo tuần, RR hiệu chỉnh nhiễu)
@@ -5892,6 +5894,460 @@ def _ho_so_bao_cao_ca(goc: Dict[str, Any], cot_ha: List[str], cot_k: List[str], 
         "pilot": "Không áp dụng — báo cáo ca hồi cứu từ hồ sơ, không có công cụ thu thập cần thử trước",
         "safety_plan": ("Không có can thiệp nghiên cứu; điều trị theo thực hành thường quy; nguy cơ lộ danh tính được "
                         "kiểm soát bằng khử định danh và đồng ý công bố bằng văn bản")}
+    return hs
+
+
+#: 16/12/2026 — ĐỒNG THUẬN DELPHI (loại 4/23): hội đồng chuyên gia chấm 12 tiêu chí chuyển khám chuyên khoa tim mạch cho
+#: người tăng huyết áp ngoại trú qua 3 vòng, thang 1–9. Bộ tính G3 (`co_mau_bien_the._tinh_delphi`): cần ≥ 23 người
+#: phản hồi ở vòng cuối (Akins 2005, PMID 16321161), phản hồi vòng 1 kỳ vọng 80%, giữ lại 90% mỗi vòng sau ⇒ còn 64,8%
+#: số mời ⇒ mời 36. Dữ liệu MÔ PHỎNG tất định: 30 người phản hồi vòng 1, 27 vòng 2, 25 vòng 3 (bỏ cuộc đơn điệu); mỗi
+#: mục khai (tỷ lệ chấm 7–9, tỷ lệ chấm 1–3) theo vòng — ở vòng cuối 6 mục đạt đồng thuận đưa vào (ngưỡng 75%), 3 mục
+#: đạt đồng thuận loại, 3 mục chưa đồng thuận; ngưỡng 80% (độ nhạy) ⇒ 5 mục đưa vào.
+DELPHI = {
+    "n_moi": 36, "phan_hoi": [30, 27, 25], "so_vong": 3, "nguong": 0.75, "n_toi_thieu": 23, "p_phan_hoi": 0.8,
+    "ty_le_giu": 0.9,
+    "muc": [
+        ("Tăng huyết áp kháng trị: không đạt đích dù dùng đủ ba nhóm thuốc ở liều tối ưu, có lợi tiểu",
+         [(0.80, 0.07), (0.85, 0.04), (0.92, 0.04)]),
+        ("Nghi tăng huyết áp thứ phát: khởi phát trước 30 tuổi, hạ kali máu tự phát hoặc tăng huyết áp kịch phát",
+         [(0.70, 0.10), (0.78, 0.07), (0.88, 0.04)]),
+        ("Tăng huyết áp kèm suy tim mới phát hiện", [(0.67, 0.10), (0.74, 0.07), (0.80, 0.04)]),
+        ("Tăng huyết áp kèm đau ngực nghi hội chứng vành", [(0.77, 0.07), (0.85, 0.04), (0.88, 0.04)]),
+        ("Tăng huyết áp kèm rung nhĩ mới phát hiện", [(0.73, 0.10), (0.81, 0.07), (0.84, 0.04)]),
+        ("Phì đại thất trái trên điện tâm đồ", [(0.50, 0.20), (0.56, 0.15), (0.60, 0.12)]),
+        ("Bệnh thận mạn với mức lọc cầu thận ước tính 30–59 mL/phút/1,73 m²",
+         [(0.30, 0.40), (0.26, 0.48), (0.20, 0.56)]),
+        ("Phụ nữ tăng huyết áp đang có thai hoặc dự định có thai", [(0.60, 0.13), (0.70, 0.11), (0.76, 0.08)]),
+        ("Không đạt đích huyết áp sau 3 tháng dùng hai thuốc", [(0.47, 0.23), (0.48, 0.22), (0.52, 0.20)]),
+        ("Tăng huyết áp độ 1 mới phát hiện, chưa tổn thương cơ quan đích",
+         [(0.10, 0.63), (0.07, 0.74), (0.04, 0.84)]),
+        ("Đã đạt đích huyết áp ổn định với một thuốc", [(0.13, 0.70), (0.11, 0.78), (0.08, 0.88)]),
+        ("Người cao tuổi tăng huyết áp tâm thu đơn độc đã đạt đích", [(0.07, 0.77), (0.04, 0.85), (0.04, 0.92)])]}
+
+
+def _hang_delphi() -> List[Dict[str, Any]]:
+    """Dữ liệu G5 MÔ PHỎNG tất định của nghiên cứu Delphi: mỗi dòng một thành viên đã phản hồi vòng 1; với mỗi mục ở
+    mỗi vòng, `a` = làm tròn (tỷ lệ 7–9 × số phản hồi) người chấm 7–9, `b` người chấm 1–3, còn lại chấm 4–6, rồi xoay
+    vòng theo mục × vòng để điểm không dồn vào cùng người. Người thứ i phản hồi vòng r khi i < số phản hồi vòng r ⇒ bỏ
+    cuộc đơn điệu; cột `vong_cuoi` là vòng cuối cùng người đó phản hồi (logic nhánh của các cột vòng sau)."""
+    p = DELPHI
+    n, ph = p["phan_hoi"][0], p["phan_hoi"]
+    hang: List[Dict[str, Any]] = [
+        {"record_id": f"CG-{i + 1:02d}", "chuyen_nganh": i % 3 + 1, "noi_cong_tac": (i // 3) % 3 + 1,
+         "so_nam_kinh_nghiem": 5 + (i * 7) % 21, "vong_cuoi": max(r + 1 for r in range(len(ph)) if i < ph[r])}
+        for i in range(n)]
+    for j, (_, vong) in enumerate(p["muc"], 1):
+        for r, (p_dy, p_lo) in enumerate(vong, 1):
+            k = ph[r - 1]
+            a, b = int(p_dy * k + 0.5), int(p_lo * k + 0.5)
+            diem = [7 + x % 3 for x in range(a)] + [1 + x % 3 for x in range(b)] + [4 + x % 3 for x in range(k - a - b)]
+            lech = (j * 7 + r * 3) % k
+            diem = diem[lech:] + diem[:lech]
+            for i in range(n):
+                hang[i][f"m{j:02d}_v{r}"] = diem[i] if i < k else None
+    return hang
+
+
+def _delphi(cn: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, Any]:  # noqa: PLR0915 — dữ liệu kịch bản
+    """ĐỒNG THUẬN CHUYÊN GIA DELPHI (16/12/2026 — bác sĩ: «Tất cả vấn đề được thực hiện từng phiên riêng rẽ để hoàn
+    thiện hệ thống tốt nhất»; loại 4/23: biến thể consensus_delphi phải đi trọn G0 → G10 trên CI).
+
+    Kế thừa cắt ngang người tăng huyết áp điều trị ngoại trú (cùng mã đề tài + chủ đề ⇒ đọc thẳng nền G0 của gốc,
+    `nen_g0_tu`; tiêu đề riêng `tieu_de`); khác từ G1: đơn vị phân tích là TIÊU CHÍ, không phải người bệnh — hội đồng
+    chuyên gia (bác sĩ tim mạch, nội tổng quát, y học gia đình) chấm 12 tiêu chí chuyển khám chuyên khoa tim mạch cho
+    người tăng huyết áp ngoại trú qua 3 vòng Delphi cải biên, thang 1–9, phản hồi nhóm giữa các vòng. Dữ liệu G5: mỗi
+    dòng một thành viên, một cột mỗi mục × vòng (vòng sớm hơn là vai «lan_do» của ma trận, vòng cuối là kết cục); G6:
+    bộ máy `mo_hinh_delphi` (phần trăm chấm 7–9 và 1–3, trung vị, tứ phân vị; đồng thuận định trước ≥ 75% — Diamond
+    2014, PMID 24581294) — mô tả, không KTC, không kiểm định. Khối `gate_params.G1.bien_the_thiet_ke` mã
+    «consensus_delphi» ⇒ chuẩn báo cáo ACCORD 2024 (Gattrell 2024, PMID 38261576) thay STROBE. Bối cảnh lâm sàng dẫn
+    tuyên bố khoa học AHA 2018 về tăng huyết áp kháng trị (Carey 2018, PMID 30354828). Mọi số liệu là MÔ PHỎNG; hội
+    đồng là hư cấu."""
+    p = DELPHI
+    so_vong, muc = p["so_vong"], p["muc"]
+    cot = [[f"m{j:02d}_v{r}" for r in range(1, so_vong + 1)] for j in range(1, len(muc) + 1)]
+    hang = _hang_delphi()
+    nguong_pt = round(p["nguong"] * 100)
+    ten = ("Bộ tiêu chí chuyển khám chuyên khoa tim mạch cho người tăng huyết áp ngoại trú: nghiên cứu đồng thuận "
+           "Delphi cải biên")
+    kb = _sao(cn, id_test="cross_sectional_dong_thuan_delphi", goc="cat_ngang_mo_ta", nen_g0_tu="cat_ngang_mo_ta",
+              mo_ta=(f"Đồng thuận Delphi — {len(muc)} tiêu chí chuyển khám chấm qua {so_vong} vòng, thang 1–9 "
+                     "(ACCORD 2024)"),
+              tieu_de=ten, bien_the={"delphi": {"hang": hang, "n_moi": p["n_moi"]}})
+    bo_bien = [("record_id", "text", "Mã thành viên hội đồng (đã khử định danh)", "", "", "", ""),
+               ("chuyen_nganh", "radio", "Chuyên ngành", "1, Tim mạch | 2, Nội tổng quát | 3, Y học gia đình", "", "",
+                ""),
+               ("noi_cong_tac", "radio", "Nơi công tác", "1, Tuyến trung ương | 2, Tuyến tỉnh | 3, Tuyến cơ sở", "",
+                "", ""),
+               ("so_nam_kinh_nghiem", "text", "Số năm kinh nghiệm điều trị tăng huyết áp", "", "integer", "1", "50"),
+               ("vong_cuoi", "radio", "Vòng cuối cùng thành viên phản hồi", "1, Vòng 1 | 2, Vòng 2 | 3, Vòng 3", "",
+                "", "")]
+    for j, (ten_muc, _) in enumerate(muc, 1):
+        for r in range(1, so_vong + 1):
+            bo_bien.append((f"m{j:02d}_v{r}", "text", f"Tiêu chí {j} ({ten_muc}) — điểm vòng {r}, thang 1–9", "",
+                            "integer", "1", "9"))
+    ma_tran = []
+    for j, (ten_muc, _) in enumerate(muc, 1):
+        kn = f"mức đồng ý với tiêu chí {j}"
+        vai = "ket_cuc_chinh" if j == 1 else "ket_cuc_phu"
+        ma_tran.append(("1", kn, vai, cot[j - 1][-1], "lien_tuc", f"C{j}",
+                        f"Điểm chấm vòng {so_vong} (vòng cuối), thang 1–9, phiếu điện tử ẩn danh",
+                        f"SAP §4 phân loại vòng cuối — tiêu chí {j}"))
+        # vòng sớm hơn: vai «lan_do» theo THỨ TỰ vòng, cùng mục tiêu · khái niệm · kiểu với kết cục của mục
+        # (`run_g6_auto.ap_delphi` ghép cột vòng từ đây — G6 không đoán theo tên biến)
+        ma_tran += [("1", kn, "lan_do", c, "lien_tuc", f"C{j}{chr(65 + i)}", f"Điểm chấm vòng {i + 1}, thang 1–9",
+                     f"SAP §4 diễn tiến qua các vòng — tiêu chí {j}") for i, c in enumerate(cot[j - 1][:-1])]
+    ma_tran += [
+        ("1", "chuyên ngành", "mo_ta", "chuyen_nganh", "danh_dinh", "A1", "phiếu thông tin thành viên",
+         "Đặc điểm thành viên (ACCORD R3)"),
+        ("1", "nơi công tác", "mo_ta", "noi_cong_tac", "danh_dinh", "A2", "phiếu thông tin thành viên",
+         "Đặc điểm thành viên (ACCORD R3)"),
+        ("1", "số năm kinh nghiệm", "mo_ta", "so_nam_kinh_nghiem", "lien_tuc", "A3", "phiếu thông tin thành viên",
+         "Đặc điểm thành viên (ACCORD R3)"),
+        ("1", "vòng cuối cùng phản hồi", "mo_ta", "vong_cuoi", "thu_tu", "F1", "nhật ký phản hồi của thư ký",
+         "Phản hồi từng vòng (ACCORD R3)")]
+    kb["bien_so"] = {
+        "bo_bien": bo_bien,
+        # bỏ cuộc đơn điệu: cột của vòng sau vòng cuối cùng thành viên phản hồi ẩn theo logic nhánh (không phải ô trống
+        # bắt buộc)
+        "meta_bien": {c: {"nhanh": f"[vong_cuoi] >= {r}"} for g in cot for r, c in enumerate(g, 1) if r > 1},
+        "ma_tran": ma_tran}
+    g0, g1, g3 = kb["pi"]["G0"], kb["pi"]["G1"], kb["pi"]["G3"]
+    ket_cuc = "Đồng thuận của hội đồng chuyên gia về từng tiêu chí chuyển khám"
+    do_kc = (f"Phần trăm thành viên chấm 7–9 (và 1–3) trên thang 1–9 cho từng tiêu chí; đồng thuận khi ≥ {nguong_pt}% "
+             "chấm 7–9 (đưa vào) hoặc 1–3 (loại)")
+    moc = f"Vòng {so_vong} (vòng cuối) của quá trình Delphi"
+    quan_the = ("Hội đồng chuyên gia gồm bác sĩ tim mạch, nội tổng quát và y học gia đình điều trị người tăng huyết "
+                "áp ngoại trú")
+    g0.update({
+        "population": quan_the,
+        "intervention": "Không áp dụng — nghiên cứu đồng thuận chuyên gia, không có can thiệp",
+        "comparison": "Không áp dụng — nghiên cứu đồng thuận không có nhóm so sánh",
+        "outcomes": [f"Phân loại cuối của từng tiêu chí (đưa vào, loại, chưa đồng thuận) sau {so_vong} vòng",
+                     "Số thành viên và phần trăm phản hồi ở từng vòng"],
+        "primary_outcome": ket_cuc, "primary_outcome_measure": do_kc, "primary_outcome_timepoint": moc,
+        "expected_direction": "Không áp dụng — mô tả ý kiến của hội đồng, không kiểm định giả thuyết",
+        "descriptive_justification": vi("Mục tiêu là xây dựng bộ tiêu chí chuyển khám chuyên khoa tim mạch từ ý kiến "
+                                        "đồng thuận của hội đồng chuyên gia khi chưa có bộ tiêu chí áp được cho phòng "
+                                        "khám ngoại trú; hội đồng chọn có chủ đích, không kiểm định giả thuyết"),
+        "finer_feasible": vi(f"Đạt — mời {p['n_moi']} chuyên gia qua thư điện tử, phiếu điện tử trực tuyến, ba vòng "
+                             "trong khoảng 3 tháng"),
+        "finer_novel": vi("Đạt — chưa có bộ tiêu chí chuyển khám chuyên khoa tim mạch cho người tăng huyết áp ngoại "
+                          "trú được xây dựng bằng đồng thuận chuyên gia trong nước (theo nền bằng chứng G0)"),
+        "novelty_justification": vi("Chưa có nghiên cứu đồng thuận nào về tiêu chí chuyển khám chuyên khoa tim mạch "
+                                    "cho người tăng huyết áp ngoại trú tại cơ sở này"),
+        "registry_overlap_assessment": vi("Đã tra WHO ICTRP và ClinicalTrials.gov, không thấy đề tài trùng")})
+    g1.update({
+        "design_rationale": vi("Câu hỏi là tiêu chí nào nên chuyển người tăng huyết áp ngoại trú sang chuyên khoa tim "
+                               "mạch khi bằng chứng trực tiếp còn thiếu — nghiên cứu đồng thuận chuyên gia bằng kỹ "
+                               "thuật Delphi cải biên (ACCORD 2024); đơn vị phân tích là tiêu chí, hội đồng chọn có "
+                               "chủ "
+                               "đích nên chỉ mô tả, không suy rộng"),
+        # K10 (đề cương nộp): mục tiêu không mang con số không trích dẫn — ngưỡng và số vòng nằm ở định nghĩa đồng
+        # thuận (bien_the_thiet_ke, có nguồn Diamond 2014)
+        "objectives": ["Xác định các tiêu chí chuyển khám chuyên khoa tim mạch cho người tăng huyết áp ngoại trú đạt "
+                       "đồng thuận của hội đồng chuyên gia theo định nghĩa đồng thuận định trước qua các vòng Delphi"],
+        "research_question": ("Theo đồng thuận của hội đồng chuyên gia, những tiêu chí nào nên dùng để chuyển người "
+                              "tăng huyết áp điều trị ngoại trú sang khám chuyên khoa tim mạch?"),
+        "primary_outcome": {"name": ket_cuc, "measure": do_kc, "timepoint": moc, "type": "liên tục"},
+        "secondary_outcomes": ["Số thành viên và phần trăm phản hồi ở từng vòng (so với số được mời)",
+                               "Trung vị và tứ phân vị điểm chấm của từng tiêu chí ở từng vòng"],
+        "population": quan_the,
+        "inclusion_criteria": ["Bác sĩ tim mạch, nội tổng quát hoặc y học gia đình có ít nhất 5 năm kinh nghiệm điều "
+                               "trị tăng huyết áp ngoại trú",
+                               "Đang công tác tại bệnh viện tuyến trung ương, tuyến tỉnh hoặc tuyến cơ sở",
+                               "Đồng ý tham gia bằng phiếu đồng ý điện tử trước vòng 1"],
+        "exclusion_criteria": ["Thành viên ban điều hành (không tham gia chấm điểm)",
+                               "Bác sĩ đã tham gia thử phiếu"],
+        "study_period": "2027-03 đến 2027-08",
+        "intervention_or_exposure": "Không có can thiệp — thành viên chấm điểm từng tiêu chí qua các vòng Delphi",
+        "comparator": "Không áp dụng — nghiên cứu đồng thuận không có nhóm so sánh",
+        "recruitment_strategy": (f"Ban điều hành lập danh sách {p['n_moi']} chuyên gia đủ tiêu chuẩn từ hội chuyên "
+                                 "ngành và mạng lưới bệnh viện, mời qua thư điện tử kèm phiếu đồng ý điện tử"),
+        "follow_up_schedule": (f"{so_vong} vòng chấm điểm trực tuyến, mỗi vòng mở 2 tuần, cách nhau 2 tuần để ban điều "
+                               "hành tổng hợp phản hồi nhóm"),
+        "estimand": {"population": "Hội đồng chuyên gia đã phản hồi ít nhất một vòng",
+                     "treatment_condition": "Không áp dụng — không có can thiệp",
+                     "variable": "Phần trăm thành viên chấm 7–9 cho từng tiêu chí ở vòng cuối",
+                     "intercurrent_events_strategy": ("Thành viên không phản hồi một vòng bị bỏ khỏi mẫu số của vòng "
+                                                      "đó, không điền khuyết; số phản hồi từng vòng báo so với số "
+                                                      "được mời"),
+                     "population_summary_measure": ("Phần trăm chấm 7–9 và 1–3, trung vị và tứ phân vị — mô tả ý kiến "
+                                                    "của chính hội đồng, không suy rộng")},
+        # K15: không khái quát «thường được…» khi không có nguồn — nêu vấn đề của chính đơn vị
+        "background_problem": vi("Tại đơn vị, việc chuyển người tăng huyết áp điều trị ngoại trú sang chuyên khoa tim "
+                                 "mạch chưa theo một bộ tiêu chí thống nhất — người cần lại không được chuyển, người "
+                                 "không cần lại chiếm chỗ khám chuyên khoa"),
+        "knowledge_gap": vi("Chưa có bộ tiêu chí chuyển khám chuyên khoa tim mạch cho người tăng huyết áp ngoại trú áp "
+                            "được cho phòng khám tuyến cơ sở trong nước; thiếu thử nghiệm so sánh các bộ tiêu chí "
+                            "chuyển khám"),
+        "evidence_summary": ("Tuyên bố khoa học của Hội Tim mạch Hoa Kỳ định nghĩa tăng huyết áp kháng trị là huyết "
+                             "áp trên đích dù dùng đồng thời ba nhóm thuốc ở liều tối đa dung nạp, khuyến cáo tầm soát "
+                             "tăng huyết áp thứ phát và chuyển chuyên gia tăng huyết áp khi huyết áp vẫn không kiểm "
+                             "soát (Carey 2018, PMID 30354828). Trong 100 nghiên cứu Delphi, định nghĩa đồng thuận phổ "
+                             "biến nhất là phần trăm đồng ý với ngưỡng trung vị 75% (Diamond 2014, PMID 24581294)"),
+        "benefit_risk_rationale": ("Không có can thiệp; nguy cơ duy nhất là lộ ý kiến cá nhân của thành viên — chấm "
+                                   "ẩn danh, chỉ thư ký giữ khoá mã thành viên"),
+        "intervention_dose_adherence": "Không áp dụng — nghiên cứu đồng thuận, không có can thiệp",
+        "stopping_rescue_rules": (f"Dừng sau đúng {so_vong} vòng định trước, kể cả khi còn tiêu chí chưa đồng thuận "
+                                  "(báo cáo là chưa đồng thuận)"),
+        "critical_to_quality": ("Định nghĩa đồng thuận và số vòng khoá trước vòng 1; phiếu điện tử bắt buộc chấm đủ "
+                                "mọi "
+                                "tiêu chí trước khi gửi; phản hồi nhóm giữa các vòng do ban điều hành soạn theo mẫu cố "
+                                "định"),
+        "study_schema_timeline": ("Chuẩn bị (tháng 1): rà hướng dẫn, dựng danh sách tiêu chí, thử phiếu → vòng 1 (tuần "
+                                  "1–2) → tổng hợp, phản hồi nhóm (tuần 3–4) → vòng 2 (tuần 5–6) → tổng hợp (tuần 7–8) "
+                                  "→ vòng 3 (tuần 9–10) → phân tích và viết báo cáo"),
+        "data_collection_method": ("Phiếu điện tử trực tuyến: mỗi thành viên chấm cá nhân, độc lập từng tiêu chí trên "
+                                   "thang 1–9 và ghi bình luận tự do; thư ký xuất dữ liệu đã khử định danh (mã thành "
+                                   "viên CG-xx) sau mỗi vòng"),
+        "bias_controls": [
+            {"sai_lech": "Sai lệch chọn thành viên (hội đồng không đại diện cho người sẽ dùng bộ tiêu chí)",
+             "bien_phap": ("Mời cân đối ba chuyên ngành và ba tuyến; báo đặc điểm thành viên ở từng vòng"),
+             "chieu": "Bộ tiêu chí nghiêng theo quan điểm của chuyên ngành chiếm đa số trong hội đồng"},
+            {"sai_lech": "Sai lệch do bỏ cuộc giữa các vòng",
+             "bien_phap": ("Nhắc qua thư điện tử hai lần mỗi vòng; báo số và phần trăm phản hồi từng vòng; so đặc điểm "
+                           "người ở lại và người bỏ cuộc"),
+             "chieu": "Người bất đồng dễ bỏ cuộc hơn nên phần trăm đồng ý ở vòng cuối có thể cao giả"},
+            {"sai_lech": "Sai lệch theo số đông do phản hồi nhóm giữa các vòng",
+             "bien_phap": ("Ẩn danh hoàn toàn giữa các thành viên; phản hồi nhóm gồm cả phân bố điểm và tóm tắt bình "
+                           "luận trái chiều; phân tích độ nhạy với ngưỡng đồng thuận 80% thay cho 75%"),
+             "chieu": "Đồng thuận đạt được do áp lực theo số đông hơn là do đổi nhận định"}],
+        "sampling_design": ["khac:hội đồng chuyên gia chọn có chủ đích theo tiêu chuẩn định trước (Delphi)"],
+        "bien_the_thiet_ke": {
+            "ma": "consensus_delphi",
+            "ly_do": ("Câu hỏi về tiêu chí chuyển khám khi bằng chứng trực tiếp còn thiếu — đồng thuận chuyên gia bằng "
+                      "kỹ thuật Delphi cải biên là thiết kế đúng (ACCORD 2024); đơn vị phân tích là tiêu chí; cỡ hội "
+                      "đồng theo số người phản hồi tối thiểu ở vòng cuối, không theo lực"),
+            "ly_do_dong_thuan": vi("Chọn phương pháp đồng thuận chuyên gia (Delphi) vì chưa có bộ tiêu chí chuyển khám "
+                                   "chuyên khoa tim mạch cho người tăng huyết áp ngoại trú và thiếu thử nghiệm so sánh "
+                                   "các cách chuyển khám; Delphi cho phép chuyên gia ở nhiều tuyến góp ý ẩn danh mà "
+                                   "không cần họp trực tiếp"),
+            "muc_dich_pham_vi": vi("Bộ tiêu chí dành cho bác sĩ điều trị người tăng huyết áp tại phòng khám ngoại trú "
+                                   "tuyến tỉnh và tuyến cơ sở; phạm vi áp dụng: các cơ sở khám ngoại trú trong mạng "
+                                   "lưới bệnh viện"),
+            "dang_ky": ("Đề cương đăng ký trước trên ClinicalTrials.gov (mã NCT99999972) trước khi mở vòng 1; mọi thay "
+                        "đổi so với đề cương đăng ký được ghi kèm lý do"),
+            "ban_dieu_hanh": ("Ban điều hành gồm chủ nhiệm đề tài (bác sĩ nội tim mạch), một bác sĩ y học gia đình và "
+                              "một nhà phương pháp học; ban điều hành không tham gia chấm điểm, chỉ dựng danh sách "
+                              "tiêu "
+                              "chí, soạn phản hồi nhóm và phân tích"),
+            "tieu_chi_thanh_vien": (f"Tiêu chuẩn chọn thành viên: bác sĩ chuyên ngành tim mạch, nội tổng quát hoặc y "
+                                    "học gia đình có ít nhất 5 năm kinh nghiệm điều trị tăng huyết áp ngoại trú; cần ≥ "
+                                    f"{p['n_toi_thieu']} người phản hồi ở vòng cuối (Akins 2005) nên mời "
+                                    f"{p['n_moi']} chuyên gia; ban điều hành chịu trách nhiệm chọn"),
+            "tuyen_thanh_vien": (f"Ban điều hành gửi {p['n_moi']} thư mời qua thư điện tử kèm tóm tắt đề cương "
+                                 "và phiếu đồng ý điện tử; không tuyển thêm sau khi mở vòng 1"),
+            "vai_tro_nguoi_benh": ("Người bệnh không tham gia chấm điểm; hai người bệnh tăng huyết áp góp ý cách diễn "
+                                   "đạt các tiêu chí ở bước chuẩn bị"),
+            "xay_dung_muc": ("Danh sách tiêu chí ban đầu dựng từ các hướng dẫn và tuyên bố khoa học về tăng huyết áp "
+                             "hiện hành và ý kiến của ban điều hành; thành viên được đề xuất thêm tiêu chí ở vòng 1"),
+            "tom_tat_bang_chung": ("Ban điều hành soạn bản tóm tắt bằng chứng một trang cho từng tiêu chí và gửi kèm "
+                                   "phiếu vòng 1"),
+            "phuong_phap_dong_thuan": (f"Kỹ thuật Delphi cải biên {so_vong} vòng trực tuyến; điều chỉnh so với Delphi "
+                                       "gốc: vòng 1 dùng danh sách tiêu chí có sẵn thay cho câu hỏi mở. Mục tiêu từng "
+                                       "vòng: vòng 1 chấm điểm và đề xuất tiêu chí mới, vòng 2 chấm lại sau khi xem "
+                                       "phản hồi nhóm, vòng 3 chấm lần cuối để phân loại; mỗi vòng mở 2 tuần"),
+            "cach_trinh_bay_muc": ("Mỗi tiêu chí trình bày bằng một câu kèm định nghĩa ngắn; phương án trả lời là "
+                                   "thang "
+                                   "1–9 (1–3 không nên chuyển, 4–6 phân vân, 7–9 nên chuyển); thành viên ghi giải "
+                                   "thích cho điểm chấm và được đề xuất thêm tiêu chí ở vòng 1"),
+            "dinh_nghia_dong_thuan": (f"Đồng thuận đưa vào khi ≥ {nguong_pt}% thành viên chấm 7–9; đồng thuận loại khi "
+                                      f"≥ {nguong_pt}% thành viên chấm 1–3; còn lại là chưa đồng thuận. Lý do: "
+                                      f"{nguong_pt}% là trung vị ngưỡng của các nghiên cứu Delphi (Diamond 2014)"),
+            "cham_lai_muc": ("Tiêu chí đã đạt đồng thuận vẫn được chấm lại ở vòng sau để kiểm độ ổn định; phân loại "
+                             f"cuối lấy theo vòng {so_vong}"),
+            "thu_phan_hoi": ("Phiếu điện tử trực tuyến; mỗi thành viên chấm cá nhân, độc lập, không họp nhóm"),
+            "tong_hop_phan_hoi": ("Với từng tiêu chí ở từng vòng: số điểm, trung vị, tứ phân vị, phần trăm chấm 7–9 và "
+                                  "1–3; bình luận tự do được hai thành viên ban điều hành phân tích nội dung độc lập "
+                                  "rồi thống nhất"),
+            "thu_phieu": ("Ban điều hành thử phiếu và tài liệu trên ba bác sĩ không thuộc hội đồng (một mỗi chuyên "
+                          "ngành) để kiểm cách diễn đạt và thời gian trả lời; sửa câu chữ trước vòng 1"),
+            "phan_hoi_giua_vong": ("Sau mỗi vòng, phản hồi cho thành viên gồm phần trăm chấm 7–9, trung vị của nhóm, "
+                                   "điểm của chính người đó ở vòng trước và tóm tắt bình luận"),
+            "an_danh": ("Thành viên trả lời ẩn danh với nhau; chỉ thư ký giữ khoá mã thành viên, ban điều hành chỉ "
+                        "nhận dữ liệu đã khử định danh"),
+            "tham_gia": ("Nhắc qua thư điện tử ở ngày 7 và ngày 12 của mỗi vòng; không có thù lao; phiếu và tài liệu "
+                         "bằng tiếng Việt, câu ngắn dễ đọc"),
+            "to_chuc_bao_tro": "Không có tổ chức bảo trợ hay tán thành kết quả đồng thuận",
+            "co_mau": {
+                "phuong_phap": ("Đồng thuận Delphi: số người phản hồi tối thiểu ở vòng cuối (Akins 2005), bù phản hồi "
+                                "vòng 1 và giữ lại qua các vòng sau ra số chuyên gia cần mời"),
+                "nguon": ("PMID 16321161 (Akins 2005 — hội đồng 23 chuyên gia cho kết quả ổn định); PMID 38261576 "
+                          "(ACCORD 2024); phản hồi vòng 1 80% và giữ lại 90% mỗi vòng là giả định, chưa có số liệu "
+                          "tại cơ sở"),
+                "ket_qua": (f"{p['n_moi']} chuyên gia được mời; {p['n_toi_thieu']} người phản hồi ở vòng cuối là mức "
+                            "tối thiểu"),
+                "tham_so": {"n_toi_thieu": p["n_toi_thieu"], "so_vong": so_vong, "p_phan_hoi": p["p_phan_hoi"],
+                            "ty_le_giu": p["ty_le_giu"], "nguong_dong_thuan": p["nguong"], "n_moi": p["n_moi"]}}}})
+    con_lai = p["p_phan_hoi"] * p["ty_le_giu"] ** (so_vong - 1)
+    g3.update({"dropout": round(1 - con_lai, 3),
+               "prevalence_source": vi("Công thức ước lượng một tỷ lệ của mã chuỗi cắt ngang chỉ để đối chiếu — cỡ "
+                                       "hội đồng theo bộ tính đồng thuận Delphi (Akins 2005, PMID 16321161) khai ở "
+                                       "gate_params.G1.bien_the_thiet_ke.co_mau"),
+               # Q4: dấu phẩy thập phân trong văn bản đề cương
+               "dropout_source": (f"1 − {p['p_phan_hoi']:g} × {p['ty_le_giu']:g}² = ".replace(".", ",")
+                                  + f"{round(100 * (1 - con_lai), 1):g}".replace(".", ",")
+                                  + "% số mời không phản hồi vòng cuối — phản hồi vòng "
+                                  "1 80% và giữ lại 90% mỗi vòng là giả định, chưa có nguồn y văn tại cơ sở"),
+               "powered_for_outcome": ket_cuc, "confirmed_n": p["n_moi"],
+               "software": "run_g3_auto.py (bộ tính đồng thuận Delphi — Akins 2005)",
+               "confirmed_n_method": vi(f"{p['n_toi_thieu']} người phản hồi ở vòng cuối (Akins 2005, khai ở "
+                                        "gate_params.G1.bien_the_thiet_ke.co_mau), bù không phản hồi và bỏ cuộc qua "
+                                        f"{so_vong} vòng ⇒ mời {p['n_moi']} chuyên gia")})
+    kb["ho_so_tron_vong"] = _ho_so_delphi(kb["ho_so_tron_vong"], [c for g in cot for c in g], ten)
+    return kb
+
+
+def _ho_so_delphi(goc: Dict[str, Any], cot_muc: List[str], ten: str) -> Dict[str, Any]:
+    """Hồ sơ trọn vòng (G2 → G10) của nghiên cứu đồng thuận Delphi — sao từ hồ sơ cắt ngang mô tả, ghi đè phần nói về
+    thiết kế, hội đồng và kết quả."""
+    from gia_lap_kich_ban_them import _tra_loi_sap  # noqa: PLC0415 — tránh nhập vòng
+
+    p = DELPHI
+    nguong_pt = round(p["nguong"] * 100)
+    hs = copy.deepcopy(goc)
+    hs["G2"] = {**hs["G2"], "public_title": "Đồng thuận chuyên gia về tiêu chí chuyển khám tim mạch cho người tăng "
+                                            "huyết áp ngoại trú"}
+    hs["ky_G2"] = {**hs["ky_G2"], "--g2-registration-id": "NCT99999972"}
+    dn_80 = "Ngưỡng đồng thuận 80% thay cho 75%"
+    hs["tra_loi_G4"] = _tra_loi_sap(
+        ("Không áp dụng — nghiên cứu đồng thuận chuyên gia không có can thiệp nên không có kết cục an toàn; nguy cơ lộ "
+         "ý kiến cá nhân kiểm soát bằng chấm ẩn danh"),
+        ("Không áp dụng — nghiên cứu đồng thuận mô tả ý kiến hội đồng, không ước lượng tác động nên không có sơ đồ "
+         "nhân quả"),
+        "Không có giả định phân phối — phần trăm, trung vị và tứ phân vị của điểm chấm, không kiểm định",
+        "Không áp dụng — hội đồng chọn có chủ đích, đặc điểm thành viên chỉ mô tả theo vòng",
+        dn_80)
+    ts = {"loai_dac_thu": "delphi", "cot_muc": list(cot_muc), "so_vong": p["so_vong"],
+          "nguong_dong_thuan": p["nguong"], "n_moi": p["n_moi"],
+          "vars": ["chuyen_nganh", "noi_cong_tac", "so_nam_kinh_nghiem"]}
+    hs["g6"] = [{"id": "MT1_chinh", "vai": "chinh", "sap_muc": "§4", "sap_neo": "<§4>",
+                 "mo_ta": (f"Phân loại {len(p['muc'])} tiêu chí sau {p['so_vong']} vòng Delphi — phần trăm chấm 7–9 và "
+                           f"1–3, trung vị, tứ phân vị; đồng thuận ≥ {nguong_pt}%"),
+                 "tham_so": ts},
+                {"id": "DN_nguong_80", "vai": "do_nhay", "sap_muc": "§9", "sap_neo": dn_80,
+                 "mo_ta": "Độ nhạy: ngưỡng đồng thuận 80% — số tiêu chí đưa vào và loại thay đổi thế nào",
+                 "tham_so": {**ts, "nguong_dong_thuan": 0.8}}]
+    hs["dien_giai"] = {
+        "bang": [_dong("Tiêu chí 1 — tăng huyết áp kháng trị", "Tỷ lệ chấm 7–9 ở vòng cuối", "dp_muc:1", "G6",
+                       f"Đạt đồng thuận đưa vào (≥ {nguong_pt}%)"),
+                 _dong("Số tiêu chí đạt đồng thuận đưa vào", "Số tiêu chí", "dp_so:dua_vao", "G6",
+                       "Tạo thành bộ tiêu chí chuyển khám đề xuất"),
+                 _dong("Số tiêu chí đạt đồng thuận loại", "Số tiêu chí", "dp_so:loai", "G6",
+                       "Không nên là lý do chuyển khám chuyên khoa"),
+                 _dong("Phản hồi vòng cuối", "Tỷ lệ trên số chuyên gia được mời", "dp_phan_hoi", "G6",
+                       "Dưới 0,70 — bỏ cuộc giữa các vòng là nguồn sai lệch cần bàn"),
+                 _dong("Độ nhạy: số tiêu chí đưa vào ở ngưỡng 80%", "Số tiêu chí", "dp_so:dua_vao", "G6_DN_nguong_80",
+                       "Một tiêu chí sát ngưỡng rơi khỏi bộ tiêu chí khi nâng ngưỡng")],
+        "muc_2": ("Trong {dp_moi} chuyên gia được mời, {dp_ph1} người phản hồi vòng 1 ({dp_ph1_pt}%), {dp_ph2} người "
+                  "vòng 2 ({dp_ph2_pt}%) và {dp_ph_cuoi} người vòng cuối ({dp_ph_cuoi_pt}%). Sau {dp_vong} vòng, "
+                  "{dp_dua_vao} trong {dp_so_muc} tiêu chí đạt đồng thuận đưa vào (ít nhất {dp_nguong}% thành viên "
+                  "chấm "
+                  "7–9), {dp_loai} tiêu chí đạt đồng thuận loại và {dp_chua} tiêu chí chưa đồng thuận; {dp_doi} tiêu "
+                  "chí đổi phân loại ở vòng cuối. Tăng huyết áp kháng trị được {dp_m1}% thành viên chấm 7–9 ở vòng "
+                  "cuối. Đây là ý kiến của một hội đồng chọn có chủ đích nên không có khoảng tin cậy hay giá trị p và "
+                  "không suy rộng. Về ý nghĩa lâm sàng, {dp_dua_vao} tiêu chí đưa vào là bộ tiêu chí chuyển khám đề "
+                  "xuất cho phòng khám tuyến cơ sở — cần thử áp dụng và đo số ca chuyển phù hợp trước khi dùng rộng."),
+        "muc_3": ("Tiêu chí có đồng thuận cao nhất — tăng huyết áp kháng trị và nghi tăng huyết áp thứ phát — trùng "
+                  "với "
+                  "tình huống tuyên bố khoa học của Hội Tim mạch Hoa Kỳ khuyến cáo tầm soát tăng huyết áp thứ phát và "
+                  "chuyển chuyên gia khi huyết áp vẫn không kiểm soát (Carey 2018, PMID 30354828). Ngưỡng đồng thuận "
+                  f"{nguong_pt}% trùng trung vị ngưỡng của các nghiên cứu Delphi (Diamond 2014, PMID 24581294). Đối "
+                  "chiếu này dựa trên phần tóm tắt; tác giả chưa đọc toàn văn hai bài này."),
+        "muc_4": ("Điểm mạnh: định nghĩa đồng thuận, số vòng và ngưỡng khoá trước vòng 1; chấm ẩn danh; hội đồng cân "
+                  "đối ba chuyên ngành và ba tuyến; phân tích độ nhạy với ngưỡng 80%. Hạn chế: hội đồng chọn có chủ "
+                  "đích nên không suy rộng; phản hồi vòng cuối dưới 70% số được mời; người bất đồng có thể bỏ cuộc "
+                  "nhiều "
+                  "hơn (sai lệch do bỏ cuộc) nên phần trăm đồng ý ở vòng cuối có thể cao hơn thực; phản hồi nhóm giữa "
+                  "các vòng có thể tạo đồng thuận theo số đông. Đồng thuận không phải bằng chứng về hiệu quả của việc "
+                  "chuyển khám."),
+        "muc_5": ("Hướng tiếp: thử áp dụng bộ tiêu chí đạt đồng thuận tại phòng khám ngoại trú tuyến cơ sở và đánh giá "
+                  "tỷ lệ chuyển khám phù hợp; các tiêu chí chưa đồng thuận cần thêm bằng chứng trước khi đưa vào.")}
+    hs["tra_loi_G7"] = [
+        (r"khong dien truoc khi phan tich", ("{dp_ph_cuoi} trong {dp_moi} chuyên gia được mời ({dp_ph_cuoi_pt}%) phản "
+                                             "hồi vòng cuối; sau {dp_vong} vòng Delphi, {dp_dua_vao} trong "
+                                             "{dp_so_muc} tiêu chí đạt đồng thuận đưa vào, {dp_loai} tiêu chí đạt "
+                                             "đồng thuận loại và {dp_chua} tiêu chí chưa đồng thuận; tăng huyết áp "
+                                             "kháng trị được {dp_m1}% thành viên chấm 7–9.")),
+        (r"^conclusions?$|2.3 cau tom tat", ("Hội đồng chuyên gia đồng thuận {dp_dua_vao} tiêu chí chuyển khám chuyên "
+                                             "khoa tim mạch cho người tăng huyết áp ngoại trú, đứng đầu là tăng huyết "
+                                             "áp kháng trị; bộ tiêu chí cần được thử áp dụng trước khi khuyến cáo "
+                                             "rộng.")),
+        (r"khong chua ket cuc phu", ("Phần trăm chấm 7–9 của mọi tiêu chí ở từng vòng trình bày ở bảng kết quả theo "
+                                     "SAP §4")),
+        (r"giai thich sinh hoc", ("Không áp dụng cơ chế sinh học — kết quả là ý kiến của hội đồng chuyên gia; lý do "
+                                  "lâm sàng của từng tiêu chí tóm tắt từ bình luận tự do")),
+        (r"phan tich so sanh khi co ket qua", ("Đối chiếu với tuyên bố khoa học của Hội Tim mạch Hoa Kỳ về tăng huyết "
+                                               "áp kháng trị (PMID 30354828); tác giả chưa đọc toàn văn bài này")),
+        (r"mesh terms", "Delphi Technique; Consensus; Hypertension; Referral and Consultation"),
+        *[x for x in hs["tra_loi_G7"] if x[0] not in (
+            r"khong dien truoc khi phan tich", r"^conclusions?$|2.3 cau tom tat", r"khong chua ket cuc phu",
+            r"giai thich sinh hoc", r"phan tich so sanh khi co ket qua", r"mesh terms")]]
+    hs["tac_gia_G7"] = {
+        **hs.get("tac_gia_G7", {}),
+        "bien_the_bao_cao": {
+            "thoi_gian_thuc_hien": ("Vòng 1 mở từ tháng 3/2027, mỗi vòng mở 2 tuần, cách nhau 2 tuần; ba vòng hoàn tất "
+                                    "trong 10 tuần, phân tích trong 4 tuần; không gia hạn vòng nào"),
+            "sai_lech_de_cuong": "Không có thay đổi so với đề cương đăng ký",
+            "muc_sua_bo": ("Không bỏ tiêu chí nào; sau vòng 1, ban điều hành sửa câu chữ tiêu chí 2 (thêm «hạ kali máu "
+                           "tự phát») theo bình luận của thành viên; không có tiêu chí mới đủ điều kiện thêm vào vòng "
+                           "2"),
+            "doi_chieu_y_van": ("Các tiêu chí đạt đồng thuận đưa vào phù hợp với tuyên bố khoa học của Hội Tim mạch "
+                                "Hoa Kỳ về tăng huyết áp kháng trị (Carey 2018, PMID 30354828); tiêu chí bệnh thận mạn "
+                                "chưa đồng thuận vì thành viên cho rằng nên chuyển thận học hơn là tim mạch")}}
+    hs["phan_bien_G8"] = {
+        **hs["phan_bien_G8"],
+        "ten_bai": ten,
+        "thiet_ke": "Nghiên cứu đồng thuận chuyên gia — kỹ thuật Delphi cải biên ba vòng",
+        "ly_do": ("Định nghĩa đồng thuận khoá trước, báo cáo phản hồi từng vòng; {dp_dua_vao} tiêu chí đạt đồng thuận "
+                  "đưa vào, kiểm chéo SPSS/R khớp. Cần bàn rõ hơn ảnh hưởng của bỏ cuộc giữa các vòng."),
+        "gop_y_nho": [("Từ khoá (trang đầu)", "Dòng từ khoá do máy tách từng chữ của tiêu đề — thay bằng thuật ngữ "
+                                              "MeSH"),
+                      ("Kết quả — đặc điểm thành viên", "Trình bày đặc điểm thành viên theo từng vòng, so người ở lại "
+                                                        "và người bỏ cuộc (ACCORD R3)")],
+        "cau_hoi": ["Bình luận tự do được phân tích bằng phương pháp nào và ai làm?",
+                    "Có so đặc điểm thành viên bỏ cuộc với người ở lại không?"],
+        "checklist": "ACCORD 2024 (PMID 38261576)",
+        "checklist_dat": "33/35 mục ACCORD (94%)",
+        "checklist_thieu": "mục R3 (đặc điểm thành viên theo từng vòng), mục O2 (xung đột lợi ích từng thành viên)"}
+    hs["dac_ta_G10"] = {
+        **hs["dac_ta_G10"],
+        "team": "Chủ nhiệm đề tài (BS. Nguyễn Văn A), ban điều hành ba người, thư ký giữ khoá mã thành viên",
+        "bias_risks": "Sai lệch chọn thành viên; sai lệch do bỏ cuộc giữa các vòng; đồng thuận theo số đông",
+        "bias_controls": ("Hội đồng cân đối ba chuyên ngành và ba tuyến; nhắc hai lần mỗi vòng và báo phản hồi từng "
+                          "vòng; chấm ẩn danh; phân tích độ nhạy với ngưỡng 80%"),
+        "timeline": "6 tháng: chuẩn bị và đạo đức 1 tháng; ba vòng Delphi 2,5 tháng; phân tích và công bố 2,5 tháng",
+        "summary": ("Bối cảnh: chưa có bộ tiêu chí chuyển khám chuyên khoa tim mạch cho người tăng huyết áp ngoại trú. "
+                    "Mục tiêu: xác định tiêu chí đạt đồng thuận của hội đồng chuyên gia. Phương pháp: Delphi cải biên "
+                    f"ba vòng, thang 1–9, đồng thuận khi ≥ {nguong_pt}% chấm 7–9 (ACCORD 2024)."),
+        "limitations": ("Hội đồng chọn có chủ đích; bỏ cuộc giữa các vòng; đồng thuận không phải bằng chứng về hiệu "
+                        "quả"),
+        # 16/12/2026: tổng quan y văn của gói G10 chỉ dẫn nguồn bản thảo đã dẫn (bẫy A12 — xem `_ho_so_bao_cao_ca`)
+        "literature_review": ("Tuyên bố khoa học của Hội Tim mạch Hoa Kỳ khuyến cáo tầm soát tăng huyết áp thứ phát ở "
+                              "người tăng huyết áp kháng trị và chuyển chuyên gia khi huyết áp vẫn không kiểm soát "
+                              "(Carey 2018, PMID 30354828); định nghĩa đồng thuận phổ biến nhất trong nghiên cứu "
+                              "Delphi "
+                              "là phần trăm đồng ý với ngưỡng trung vị 75% (Diamond 2014, PMID 24581294)"),
+        "theoretical_framework_not_applicable": ("Nghiên cứu đồng thuận chuyên gia — không dựa trên khung lý thuyết; "
+                                                 "mục tiêu là tổng hợp ý kiến của hội đồng theo quy trình định trước"),
+        "literature_consensus": ("Tăng huyết áp kháng trị cần tầm soát nguyên nhân thứ phát và chuyển chuyên gia khi "
+                                 "không kiểm soát (Carey 2018, PMID 30354828)"),
+        "literature_disagreements": ("Định nghĩa đồng thuận trong nghiên cứu Delphi khác nhau nhiều và thường không "
+                                     "định trước (Diamond 2014, PMID 24581294)"),
+        "pilot": "Thử phiếu và tài liệu trên ba bác sĩ không thuộc hội đồng trước vòng 1",
+        "safety_plan": ("Không có can thiệp; nguy cơ lộ ý kiến cá nhân kiểm soát bằng chấm ẩn danh và chỉ thư ký giữ "
+                        "khoá mã thành viên"),
+        # phiếu chấm do ban điều hành soạn ⇒ hệ không tự điền công cụ (quyet_dinh_da_chot) — chủ nhiệm khai ở G10
+        # (G10-AUTO-09: «Công cụ đo lường» không còn ô chờ trong đề cương thống nhất)
+        "instrument": {
+            "name": (f"Phiếu chấm Delphi điện tử: {len(p['muc'])} tiêu chí chuyển khám, mỗi tiêu chí chấm thang 1–9 "
+                     "(1–3 không nên chuyển, 4–6 phân vân, 7–9 nên chuyển) kèm ô bình luận tự do; phiếu thông tin "
+                     "thành viên (chuyên ngành, nơi công tác, số năm kinh nghiệm)"),
+            "source": ("ban điều hành soạn danh sách tiêu chí từ tuyên bố khoa học của Hội Tim mạch Hoa Kỳ về tăng "
+                       "huyết áp kháng trị (Carey 2018, PMID 30354828); thử trên ba bác sĩ ngoài hội đồng trước "
+                       "vòng 1"),
+            "note": ("Phiếu chấm ý kiến chuyên gia, không phải thang đo tâm trắc; thang 1–9 và định nghĩa đồng thuận "
+                     "định trước theo Diamond 2014 (PMID 24581294).")}}
     return hs
 
 

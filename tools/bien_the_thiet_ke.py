@@ -102,6 +102,16 @@ _RILEY_2017 = ("Riley 2017 (giải thích và minh hoạ CARE)", "Riley DS và c
                "28529185")
 _MURAD_2018 = ("Murad 2018 (chất lượng phương pháp của báo cáo ca và chuỗi ca)",
                "Murad MH và cs. BMJ Evid Based Med 2018;23(2):60-3", "29420178")
+#: 16/12/2026 (phạm vi mọi loại nghiên cứu — đồng thuận chuyên gia Delphi): ACCORD 2024 đọc toàn văn qua PubMed Central
+#: (PMID 38261576 · PMC10805282 · DOI 10.1371/journal.pmed.1004326; Bảng 4: 35 mục T1, I1–I3, M1–M21, R1–R5, D1–D2,
+#: O1–O3); định nghĩa đồng thuận bằng phần trăm đồng ý, ngưỡng trung vị 75% (Diamond 2014, PMID 24581294 · DOI
+#: 10.1016/j.jclinepi.2013.12.002); hội đồng 23 chuyên gia cùng lĩnh vực cho đặc điểm phản hồi ổn định (Akins 2005, PMID
+#: 16321161 · DOI 10.1186/1471-2288-5-37) — tra PubMed 16/12/2026 (tiêu đề, tác giả, tập/số/trang khớp).
+_ACCORD = ("ACCORD 2024", "Gattrell WT và cs. PLoS Med 2024;21(1):e1004326", "38261576")
+_DIAMOND_2014 = ("Diamond 2014 (định nghĩa đồng thuận trong nghiên cứu Delphi)",
+                 "Diamond IR và cs. J Clin Epidemiol 2014;67(4):401-9", "24581294")
+_AKINS_2005 = ("Akins 2005 (độ ổn định của hội đồng Delphi)", "Akins RB và cs. BMC Med Res Methodol 2005;5:37",
+               "16321161")
 _JBI_CASE_SERIES = ("JBI — chuỗi ca", "Munn Z và cs. JBI Evid Synth 2020;18(10):2127-33", "33038125")
 #: 08/12/2026 (việc 3 — case_series trọn vòng): cỡ mẫu chuỗi ca theo ĐỘ CHÍNH XÁC (độ rộng KTC) thay cho lực; KTC score
 #: Wilson cho một tỷ lệ — bộ tính G3 `co_mau_bien_the.co_mau_chuoi_ca`. Tra PubMed 08/12/2026 (tiêu đề khớp).
@@ -1646,6 +1656,115 @@ BIEN_THE["case_report"] = {
 }
 
 
+#: 16/12/2026 — ĐỒNG THUẬN CHUYÊN GIA THEO KỸ THUẬT DELPHI (consensus study, ACCORD 2024). Đơn vị phân tích là MỤC được
+#: hội đồng chọn có chủ đích chấm qua nhiều vòng ⇒ bộ máy RIÊNG (`mo_hinh_delphi.py`, họ «delphi» độc quyền của
+#: hop_dong_sap): trung vị, tứ phân vị, phần trăm chấm 7–9 / 1–3 từng mục từng vòng và phân loại theo định nghĩa đồng
+#: thuận định trước. Mã chuỗi «cross_sectional» (thiết kế khảo sát gần nhất của chuỗi 8 mã); K17/K18 chấm theo ACCORD
+#: 2024 THAY STROBE 2007 (`kiem_chuan_de_cuong_theo_muc._THAY_BOI_BIEN_THE`) — STROBE dành cho nghiên cứu quan sát dịch
+#: tễ trên một mẫu, không cho hội đồng chuyên gia. Mỗi nhóm mục ACCORD in ĐÚNG phần mà K17 chấm
+#: (`sinh_de_cuong_nop_hoi_dong.NHOM_NGOAI_4_1`).
+BIEN_THE["consensus_delphi"] = {
+    "ten": "đồng thuận chuyên gia theo kỹ thuật Delphi",
+    "ma_chuoi": ("cross_sectional",),
+    "nhan_thiet_ke": "Nghiên cứu đồng thuận chuyên gia — kỹ thuật Delphi (Consensus study — Delphi technique)",
+    "chuan_bao_cao": (_ACCORD,),
+    "ghi_chu_chuan": ("ACCORD 2024 cho toàn bộ báo cáo (thay STROBE — chuẩn của nghiên cứu quan sát dịch tễ trên một "
+                      "mẫu, không áp cho hội đồng chuyên gia chọn có chủ đích)"),
+    "danh_gia_sai_lech": ("Không có công cụ nguy cơ sai lệch chuẩn cho nghiên cứu đồng thuận — chất lượng đánh giá qua "
+                          "độ đầy đủ báo cáo theo ACCORD 2024 (định nghĩa đồng thuận định trước, tỷ lệ phản hồi từng "
+                          "vòng, ẩn danh, phản hồi nhóm)",),
+    "muc": (("ly_do_dong_thuan", "Lý do chọn phương pháp đồng thuận thay cho cách tiếp cận khác (ACCORD 2024 mục I1)"),
+            ("muc_dich_pham_vi", "Mục đích, đối tượng sử dụng và phạm vi địa lý của kết quả đồng thuận (ACCORD 2024 "
+                                 "mục I2)"),
+            ("dang_ky", "Đăng ký đề cương trước (nền tảng, đường dẫn, ngày) hoặc nêu không đăng ký (ACCORD 2024 mục "
+                        "M1)"),
+            ("ban_dieu_hanh", "Ban điều hành: vai trò, chuyên môn, và ban điều hành có chấm điểm cùng hội đồng hay "
+                              "không (ACCORD 2024 mục M2, M19)"),
+            ("tieu_chi_thanh_vien", "Tiêu chuẩn chọn thành viên hội đồng, lý do số thành viên và người chịu trách "
+                                    "nhiệm chọn (ACCORD 2024 mục M3)"),
+            ("tuyen_thanh_vien", "Quy trình mời và tuyển thành viên: kênh mời, số thư mời (ACCORD 2024 mục M4)"),
+            ("vai_tro_nguoi_benh", "Vai trò của người bệnh, người chăm sóc hoặc công chúng ở từng bước (ACCORD 2024 "
+                                   "mục M5)"),
+            ("xay_dung_muc", "Nghiên cứu chuẩn bị: cách xây dựng danh sách mục ban đầu, kể cả tìm y văn có hệ thống "
+                             "(ACCORD 2024 mục M6, M7)"),
+            ("tom_tat_bang_chung", "Cách tóm tắt bằng chứng hiện có và có gửi cho thành viên hay không (ACCORD 2024 "
+                                   "mục M8)"),
+            ("phuong_phap_dong_thuan", "Phương pháp đồng thuận, mục tiêu của từng vòng và điều chỉnh so với phương "
+                                       "pháp gốc (ACCORD 2024 mục M9, M11)"),
+            ("cach_trinh_bay_muc", "Cách trình bày từng mục, phương án trả lời, được giải thích hay đề xuất mục mới "
+                                   "không (ACCORD 2024 mục M10)"),
+            ("dinh_nghia_dong_thuan", "Định nghĩa đồng thuận định trước và lý do chọn định nghĩa đó (ACCORD 2024 mục "
+                                      "M12)"),
+            ("cham_lai_muc", "Mục đã đạt đồng thuận có được chấm lại ở vòng sau hay không (ACCORD 2024 mục M13)"),
+            ("thu_phan_hoi", "Cách thu phản hồi ở từng vòng: hình thức, cá nhân hay theo nhóm (ACCORD 2024 mục M14)"),
+            ("tong_hop_phan_hoi", "Cách xử lý và tổng hợp phản hồi, kể cả bình luận tự do (ACCORD 2024 mục M15)"),
+            ("thu_phieu", "Thử trước phiếu và tài liệu: số người thử, lý do chọn, thay đổi sau thử (ACCORD 2024 mục "
+                          "M16)"),
+            ("phan_hoi_giua_vong", "Phản hồi cho thành viên sau mỗi vòng, định lượng và định tính (ACCORD 2024 mục "
+                                   "M17)"),
+            ("an_danh", "Ẩn danh: áp dụng ở đâu, với ai và cách bảo đảm (ACCORD 2024 mục M18)"),
+            ("tham_gia", "Khuyến khích tham gia và điều chỉnh để dễ tiếp cận: nhắc, thù lao, ngôn ngữ (ACCORD 2024 mục "
+                         "M20, M21)"),
+            ("to_chuc_bao_tro", "Tổ chức bảo trợ hoặc tán thành và vai trò của họ, hoặc nêu không có (ACCORD 2024 mục "
+                                "O1)")),
+    "muc_tai_tong_quan": ("ly_do_dong_thuan",),
+    "muc_tai_cau_hoi": ("muc_dich_pham_vi",),
+    "muc_tieu_chuan_chon": ("tieu_chi_thanh_vien",),
+    "muc_tai_cong_cu": ("cach_trinh_bay_muc", "thu_phieu"),
+    "muc_tai_dao_duc": ("to_chuc_bao_tro",),
+    # mục ACCORD chỉ có ở BÀI BÁO — điều chỉ biết sau khi các vòng kết thúc; lời khai tác giả G7
+    # `gate_params.G7.bien_the_bao_cao[khoá]`, vắng ⇒ ô [CẦN] (K18 báo thiếu)
+    "bao_cao_tac_gia": (
+        ("thoi_gian_thuc_hien", "Thời gian thực hiện: ngày bắt đầu và thời gian của từng vòng, phân tích và mọi gia "
+                                "hạn (ACCORD 2024 mục R1)", "ket_qua"),
+        ("sai_lech_de_cuong", "Thay đổi so với đề cương và lý do (ACCORD 2024 mục R2)", "ket_qua"),
+        ("muc_sua_bo", "Mục được sửa, gộp hoặc bỏ trong quá trình đồng thuận, lý do và vòng xảy ra (ACCORD 2024 mục "
+                       "R5)", "ket_qua"),
+        ("doi_chieu_y_van", "Đối chiếu kết quả đồng thuận với y văn sẵn có và lý do nếu khác (ACCORD 2024 mục D2)",
+         "ban_luan_ap_dung")),
+    # cỡ mẫu: số người MỜI để vòng cuối còn ≥ n_toi_thieu thành viên (Akins 2005) — bộ tính
+    # `co_mau_bien_the._tinh_delphi`
+    "co_mau": "rieng", "nguon_co_mau": (_AKINS_2005, _ACCORD),
+    "thiet_ke_hinh": "delphi",
+    "nguon_phuong_phap": (_ACCORD, _DIAMOND_2014, _AKINS_2005),
+    # §4: KHÔNG viết «độ nhạy», «Cox», «hazard», «logistic có điều kiện», «ROC» (khoá họ khác phá nhánh độc quyền),
+    # không «giới hạn đồng thuận» (họ Bland–Altman của biến thể method_agreement)
+    "phuong_phap_sap4": ("Nghiên cứu đồng thuận chuyên gia theo kỹ thuật Delphi cải biên (ACCORD 2024, Gattrell 2024, "
+                         "PMID 38261576): hội đồng chuyên gia chấm từng mục trên thang 1–9 qua các vòng định trước, có "
+                         "phản hồi nhóm giữa các vòng; đơn vị phân tích là mục. Phân tích chính: với từng mục ở từng "
+                         "vòng — số điểm, trung vị, tứ phân vị 1 và 3, phần trăm chấm 7–9 và phần trăm chấm 1–3; phân "
+                         "loại theo định nghĩa đồng thuận định trước: phần trăm chấm 7–9 đạt ngưỡng thì đưa vào, phần "
+                         "trăm chấm 1–3 đạt ngưỡng thì loại, còn lại chưa đồng thuận (Diamond 2014, PMID 24581294); "
+                         "phân loại cuối theo vòng cuối. Số thành viên phản hồi và phần trăm phản hồi từng vòng so với "
+                         "số được mời (ACCORD mục R3). Bình luận tự do của thành viên được hai người phân tích nội "
+                         "dung độc lập rồi thống nhất, tóm tắt vào phản hồi nhóm (ACCORD mục M15). Hội đồng chọn có "
+                         "chủ đích nên không báo khoảng tin cậy hay p-value và không suy rộng"),
+    "sap_g4": {
+        "quan_the": ("Mọi thành viên hội đồng chuyên gia đã phản hồi ít nhất một vòng; đơn vị phân tích là từng mục ở "
+                     "từng vòng"),
+        "du_lieu_thieu": (
+            ("không điền khuyết: thành viên không phản hồi một vòng bị bỏ khỏi mẫu số của các mục ở vòng đó; phần trăm "
+             "phản hồi từng vòng báo so với số được mời — bộ máy G6 từ chối mục không có điểm nào ở một vòng"),
+            ("MAR theo vòng — bỏ cuộc giữa các vòng có thể liên quan ý kiến (thành viên bất đồng rời hội đồng); bàn ở "
+             "phần hạn chế và báo đặc điểm người phản hồi từng vòng"),
+        ),
+        "quan_the_phan_tich": "Thành viên hội đồng phản hồi ở từng vòng; mẫu số của mỗi mục là số điểm của vòng đó",
+        "quan_the_chinh": ("Các mục được chấm ở vòng cuối; mỗi mục phân loại theo định nghĩa đồng thuận định trước"),
+        "trinh_bay": ("bảng số thành viên và phần trăm phản hồi từng vòng; bảng từng mục ở vòng cuối (trung vị, tứ "
+                      "phân vị 1–3, phần trăm chấm 7–9 và 1–3, phân loại, vòng bắt đầu ổn định); hình phần trăm chấm "
+                      "7–9 từng mục qua các vòng kèm đường ngưỡng; không báo khoảng tin cậy hay p-value"),
+        "mo_ta": ("Mô tả đặc điểm thành viên hội đồng (chuyên ngành, số năm kinh nghiệm, nơi công tác) theo từng vòng "
+                  "bằng số lượng và phần trăm; không có nhóm so sánh"),
+        "da_bien": "không có mô hình đa biến — tổng hợp mô tả điểm chấm theo mục, không hiệu chỉnh, không chọn biến",
+    },
+    "tuong_tac_sap7": ("Không áp dụng — nghiên cứu đồng thuận tổng hợp mô tả điểm chấm từng mục, không có mô hình đa "
+                       "biến nên không có số hạng tương tác; đặc điểm thành viên chỉ mô tả theo vòng"),
+    "nhieu_g10": ("Không áp dụng theo nghĩa hiệu chỉnh — nghiên cứu đồng thuận không ước lượng tác động; nguồn sai "
+                  "lệch là thành phần hội đồng (tính đại diện), bỏ cuộc giữa các vòng và ảnh hưởng của phản hồi nhóm — "
+                  "bàn ở phần hạn chế (ACCORD 2024 mục D1)"),
+}
+
+
 def bo_may(ma: Any) -> str:
     """Mã biến thể mà BỘ MÁY phân tích hiểu: biến thể kế thừa ⇒ mã gốc; còn lại (kể cả "" và mã lạ) ⇒ chính nó."""
     m = str(ma or "")
@@ -1699,6 +1818,8 @@ BI_DANH.update({"quality_improvement": "quality_improvement", "qi": "quality_imp
                 "cai_tien_chat_luong": "quality_improvement", "squire": "quality_improvement"})
 BI_DANH.update({"case_report": "case_report", "bao_cao_ca": "case_report", "bao_cao_ca_lam_sang": "case_report",
                 "care": "case_report"})
+BI_DANH.update({"consensus_delphi": "consensus_delphi", "delphi": "consensus_delphi", "dong_thuan_delphi":
+                "consensus_delphi", "accord": "consensus_delphi"})
 BI_DANH.update({"implementation": "implementation", "trien_khai": "implementation",
                 "nghien_cuu_trien_khai": "implementation", "stari": "implementation"})
 
@@ -2082,6 +2203,21 @@ def moc_thoi_gian_ca(meta: Optional[Mapping[str, Any]]) -> Optional[List[float]]
         return [float(x) for x in CMB.moc_bao_cao_ca(_tham_so_khoi(meta).get("thoi_diem"))]
     except (TypeError, ValueError):
         return None
+
+
+def quy_tac_delphi(meta: Optional[Mapping[str, Any]]) -> Optional[Dict[str, Any]]:
+    """16/12/2026 (đồng thuận Delphi): số vòng, ngưỡng đồng thuận và số người mời — `co_mau.tham_so` (CÙNG tham số bộ
+    tính G3 `co_mau_bien_the._tinh_delphi` kiểm; số người mời = N bộ tính ra). MỘT chỗ cho G6 (cột mục ↔ vòng, mẫu số
+    phần trăm phản hồi). Không khai biến thể Delphi hoặc tham số không hợp lệ ⇒ None."""
+    import co_mau_bien_the as CMB  # noqa: PLC0415
+
+    if str(khoi(meta).get("ma") or "") != "consensus_delphi":
+        return None
+    kq = CMB.tinh("consensus_delphi", dict(_tham_so_khoi(meta)))
+    if kq["loi"] or not kq["ket_qua"]:
+        return None
+    r = kq["ket_qua"]
+    return {"so_vong": int(r["so_vong"]), "nguong": float(r["nguong_dong_thuan"]), "n_moi": int(r["n_moi"])}
 
 
 def _theo_ghep(meta: Optional[Mapping[str, Any]], v: Any) -> Any:

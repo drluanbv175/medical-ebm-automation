@@ -97,6 +97,13 @@ qua G6 mà KHÔNG có một con số nào (chay_sap_g6 ghi «không tự động
              tuỳ chọn cột chỉ số phụ `--cot-phu` (danh sách phẳng, chỉ số này nối chỉ số kia, đủ một cột mỗi mốc).
              Mô tả diễn tiến (đầu, cuối, thay đổi, nhỏ nhất, lớn nhất — CARE 2013 mục 7 và 10), không KTC, không kiểm
              định. Bộ máy ở `mo_hinh_mo_ta_ca.py`. Kiểm chéo: R base và SPSS COMPUTE/MIN/MAX (dạng dài khoá–giá trị).
+  delphi (16/12/2026, loại 4/23) ĐỒNG THUẬN CHUYÊN GIA DELPHI: mỗi dòng một thành viên hội đồng đã phản hồi vòng 1 —
+             cột điểm chấm 1–9 `--cot-muc` (danh sách phẳng: mục 1 vòng 1…R, mục 2 vòng 1…R, …), số vòng `--so-vong`,
+             tuỳ chọn ngưỡng đồng thuận `--nguong-dong-thuan` (mặc định 0,75 — Diamond 2014) và số người được mời
+             `--n-moi` (mẫu số tỷ lệ phản hồi). KHÔNG loại listwise: ô trống là không phản hồi vòng đó. Trung vị, tứ
+             phân vị, phần trăm chấm 7–9 và 1–3 từng mục từng vòng, phân loại theo ngưỡng (ACCORD 2024 M12, R3, R4),
+             không KTC, không kiểm định. Bộ máy ở `mo_hinh_delphi.py`. Kiểm chéo: R base và SPSS AGGREGATE (dạng dài
+             khoá–giá trị).
   gop_mang_luoi (11/12/2026, YC-06) PHÂN TÍCH GỘP MẠNG LƯỚI tần suất: một dòng mỗi nghiên cứu hai nhánh — mã nghiên
              cứu `--nhan-nghien-cuu`, can thiệp 1/2 `--can-thiep-1/2`, hiệu ứng 1 so với 2 trên thang cộng được
              `--hieu-ung` (log OR/log RR/MD) và sai số chuẩn `--sai-so`; tuỳ chọn can thiệp tham chiếu
@@ -178,6 +185,8 @@ LOAI = {
     "n_cua_1": ("cot_chu_ky",),
     # 16/12/2026 (loại 3/23): báo cáo ca — MỘT dòng: cột chỉ số chính theo thứ tự mốc + ngày của từng mốc (số)
     "mo_ta_ca": ("cot_moc", "ngay_moc"),
+    # 16/12/2026 (loại 4/23): đồng thuận Delphi — danh sách cột điểm chấm (mục × vòng, phẳng) + số vòng (số)
+    "delphi": ("cot_muc", "so_vong"),
     # 11/12/2026 (YC-06): gộp mạng lưới — mỗi dòng một nghiên cứu hai nhánh: mã nghiên cứu, can thiệp 1, can thiệp 2,
     # hiệu ứng 1 so với 2 (thang cộng được) và sai số chuẩn — cùng tên `mo_hinh_gop_mang_luoi.COT`
     "gop_mang_luoi": ("nhan_nghien_cuu", "can_thiep_1", "can_thiep_2", "hieu_ung", "sai_so"),
@@ -230,6 +239,9 @@ LOAI_TUY_CHON = {"gop": ("phan_nhom", "mo_hinh", "cot_tong_quan"),
                  "n_cua_1": ("nhan_nguoi", "vars"),
                  # báo cáo ca: cột chỉ số phụ (danh sách phẳng, mỗi chỉ số đủ một cột cho mỗi mốc)
                  "mo_ta_ca": ("cot_phu",),
+                 # đồng thuận Delphi: ngưỡng phần trăm đồng ý (số) + số người được mời (số, mẫu số tỷ lệ phản hồi —
+                 # khai ở G1 co_mau) + «vars» = đặc điểm thành viên hội đồng của Bảng 1 (ACCORD R3)
+                 "delphi": ("nguong_dong_thuan", "n_moi", "vars"),
                  # gộp mạng lưới: tên can thiệp tham chiếu (GIÁ TRỊ — mặc định can thiệp đầu theo thứ tự chữ) +
                  # hướng «tốt» của hiệu ứng cho P-score (SAP khai); 11/12/2026: bốn cột số người/số biến cố từng nhánh
                  # (khai đủ bốn hoặc không cột nào — `mo_hinh_gop_mang_luoi.COT_NHANH`) chỉ để trình bày bảng từng
@@ -254,6 +266,8 @@ THAM_SO_KHONG_PHAI_COT = frozenset({"bootstrap", "mo_hinh", "hat_giong", "kieu_k
                                     "cot_chu_ky",
                                     # báo cáo ca: danh sách cột mốc/chỉ số phụ (đọc riêng) + ngày mốc (số)
                                     "cot_moc", "ngay_moc", "cot_phu",
+                                    # đồng thuận Delphi: danh sách cột điểm chấm (đọc riêng) + số vòng, ngưỡng, số mời
+                                    "cot_muc", "so_vong", "nguong_dong_thuan", "n_moi",
                                     # gộp mạng lưới: tên can thiệp tham chiếu và hướng tốt là GIÁ TRỊ, không phải cột
                                     "can_thiep_tham_chieu", "huong_tot", "thang_hieu_ung", "ten_hieu_ung"})
 #: trước–sau: kiểu kết cục — liên tục (t ghép cặp) | nhị phân 0/1 (McNemar + KTC Newcombe)
@@ -923,6 +937,17 @@ def mo_ta_ca(hang: List[Dict[str, Any]], ts: Dict[str, Any]) -> Dict[str, Any]:
         raise TuChoi(str(e)) from e
 
 
+def delphi(hang: List[Dict[str, Any]], ts: Dict[str, Any]) -> Dict[str, Any]:
+    """Đồng thuận Delphi — ĐÚNG hàm `mo_hinh_delphi.phan_tich` (một nguồn sự thật); lỗi ⇒ TuChoi."""
+    import mo_hinh_delphi as MDP  # noqa: PLC0415
+
+    try:
+        return MDP.phan_tich(hang, list(ts["cot_muc"]), ts["so_vong"], ts.get("nguong_dong_thuan") or 0.75,
+                             ts.get("n_moi"))
+    except MDP.TuChoi as e:
+        raise TuChoi(str(e)) from e
+
+
 def dinh_tinh(hang: List[Dict[str, Any]], chu_de: str, chu_de_nguoi_2: Optional[str] = None) -> Dict[str, Any]:
     dem: Dict[str, int] = {}
     for r in hang:
@@ -1043,6 +1068,8 @@ def tinh(loai: str, hang: List[Dict[str, Any]], ts: Dict[str, Any],
         return n_cua_1(hang, ts)
     if loai == "mo_ta_ca":
         return mo_ta_ca(hang, ts)
+    if loai == "delphi":
+        return delphi(hang, ts)
     if loai == "gop_mang_luoi":
         return gop_mang_luoi(hang, ts)
     return dinh_tinh(hang, ts["chu_de"], ts.get("chu_de_nguoi_2") or None)
@@ -1155,6 +1182,10 @@ def cac_so_doi_chieu(loai: str, kq: Dict[str, Any]) -> Dict[str, float]:
         import mo_hinh_mo_ta_ca as MTC  # noqa: PLC0415
 
         return MTC.so_doi_chieu(kq)
+    if loai == "delphi":  # khoá do bộ máy quy định (mục × vòng theo thứ tự khai — cùng R và CSV dài của SPSS)
+        import mo_hinh_delphi as MDP  # noqa: PLC0415
+
+        return MDP.so_doi_chieu(kq)
     ra = {f"n_{i}": c["n"] for i, c in enumerate(kq["chu_de"])}
     dt = kq.get("dong_thuan_hai_nguoi") or {}
     return ra | ({"kappa": dt["kappa"]} if dt.get("kappa") is not None else {})
@@ -1217,6 +1248,25 @@ def doc_du_lieu_dem_thieu(study: str, can: Sequence[str],
     du = bang.dropna()
     return (du.to_dict("records"), csv_khoa, len(df) - len(du),
             {str(c): int(bang[c].isna().sum()) for c in bang.columns})
+
+
+def doc_du_lieu_delphi(study: str, ts: Dict[str, Any]) -> tuple[List[Dict[str, Any]], Path, int, Dict[str, int]]:
+    """16/12/2026 (loại 4/23): dữ liệu Delphi — mỗi dòng một thành viên, ô trống = KHÔNG PHẢN HỒI vòng đó. Đọc như
+    `doc_du_lieu_dem_thieu` nhưng KHÔNG loại listwise (loại listwise bỏ mọi thành viên vắng một vòng sau ⇒ tỷ lệ phản
+    hồi vòng 1 sai và trung vị chỉ tính trên người ở lại tới cuối); chỉ bỏ dòng không có điểm nào. Trả (hàng — ô trống
+    là None, tệp khoá, số dòng bỏ, số ô trống theo cột)."""
+    import pandas as pd  # noqa: PLC0415
+
+    can = [str(c) for c in ts.get("cot_muc") or []]
+    df, csv_khoa, _man = _doc_df_khoa(study, can, ts.get("loc"))
+    thieu = [c for c in can if c not in df.columns]
+    if thieu:
+        raise TuChoi(f"dữ liệu khoá thiếu cột (không có công thức phái sinh đã duyệt): {', '.join(thieu)}")
+    bang = df[list(dict.fromkeys(can))].replace("", pd.NA)
+    co = bang.notna().any(axis=1)
+    du = bang[co].astype(object)
+    du = du.where(du.notna(), None)
+    return (du.to_dict("records"), csv_khoa, int((~co).sum()), {str(c): int(n) for c, n in bang.isna().sum().items()})
 
 
 def dang_rong_do_lap(ts: Dict[str, Any]) -> bool:
@@ -1435,7 +1485,7 @@ def bang1_dac_thu(study: str, loai: str, ts: Dict[str, Any]) -> Optional[Dict[st
             "chuoi_thoi_gian": ts.get("sau_can_thiep"), "do_lap": ts.get("nhom") or None,
             "canh_tranh": ts.get("nhom"), "diem_xu_huong": ts.get("nhom"), "nhi_thuc_am": ts.get("nhom")}.get(loai)
     if loai not in ("du_bao", "chan_doan", "dinh_tinh", "gop", "chuoi_thoi_gian", "truoc_sau", "do_lap", "canh_tranh",
-                    "diem_xu_huong", "nhi_thuc_am", "dong_thuan", "mot_nhanh", "n_cua_1"):
+                    "diem_xu_huong", "nhi_thuc_am", "dong_thuan", "mot_nhanh", "n_cua_1", "delphi"):
         return None
     can = [str(x) for x in (ts.get(k) for k in LOAI[loai]
                             if k not in ("nguong", "covariates") and k not in THAM_SO_KHONG_PHAI_COT) if x]
@@ -1465,6 +1515,10 @@ def bang1_dac_thu(study: str, loai: str, ts: Dict[str, Any]) -> Optional[Dict[st
             df = (df.assign(_t_bang1=pd.to_numeric(df[ts["thoi_diem"]], errors="coerce"))
                   .sort_values([ts["ma_nguoi"], "_t_bang1"], kind="stable")
                   .drop_duplicates(subset=[ts["ma_nguoi"]], keep="first").drop(columns=["_t_bang1"]))
+        elif loai == "delphi":  # 16/12/2026: cùng quần thể với phân tích — thành viên có ít nhất một điểm chấm
+            cot = [str(c) for c in ts.get("cot_muc") or [] if str(c) in df.columns]
+            if cot:
+                df = df[df[cot].replace("", pd.NA).notna().any(axis=1)]
         elif loai == "n_cua_1":  # 11/12/2026 (YC-06): cùng quần thể với phân tích — đủ hiệu ở MỌI chu kỳ
             # (lượt trọn vòng 7: Bảng 1 N = 35 cạnh «Phân tích: N = 33» — người thiếu kết cục một chu kỳ vẫn được đếm)
             df = df.replace("", pd.NA).dropna(subset=[c for c in can if c in df.columns])
@@ -2018,6 +2072,10 @@ def kich_ban_r(loai: str, ts: Dict[str, Any], csv_p: Path, ra: Path) -> str:
         import mo_hinh_mo_ta_ca as MTC  # noqa: PLC0415
 
         than = MTC.kich_ban_r(ts)
+    elif loai == "delphi":
+        import mo_hinh_delphi as MDP  # noqa: PLC0415
+
+        than = MDP.kich_ban_r(ts)
     elif loai == "gop_mang_luoi":
         import mo_hinh_gop_mang_luoi as MNM  # noqa: PLC0415
 
@@ -2079,8 +2137,17 @@ def _gia_tri_spss(loai: str, ts: Dict[str, Any]) -> List[tuple[str, str]]:
         return [(str(c), "F20.10") for c in ts["cot_chu_ky"]]
     if loai == "mo_ta_ca":  # giá trị chỉ số ở từng mốc (số thực) — mọi chỉ số, chỉ số chính trước
         return [(str(c), "F20.10") for c in [*ts["cot_moc"], *(ts.get("cot_phu") or [])]]
+    if loai == "delphi":  # điểm chấm nguyên 1–9; ô trống ⇒ không phản hồi vòng đó (thiếu hệ thống)
+        return [(str(c), "F8.0") for c in ts["cot_muc"]]
     # định tính: cột người mã hoá thứ hai (tuỳ chọn) cũng vào tệp dữ liệu — R tính kappa trên chính tệp này
     return [(ts["chu_de"], "A400"), *([(ts["chu_de_nguoi_2"], "A400")] if ts.get("chu_de_nguoi_2") else [])]
+
+
+def _goi_ds_spss(ds: List[str]) -> str:
+    """Danh sách mục cú pháp gói nhiều dòng ≤ 200 byte (cùng hàm `cau_noi_spss.goi_ds`)."""
+    import cau_noi_spss as S  # noqa: PLC0415
+
+    return S.goi_ds(ds)
 
 
 def kich_ban_spss(loai: str, ts: Dict[str, Any], csv_p: Path, ra: Path) -> str:
@@ -2089,7 +2156,9 @@ def kich_ban_spss(loai: str, ts: Dict[str, Any], csv_p: Path, ra: Path) -> str:
            *(["SET OLANG=ENGLISH."] if loai in LOAI_OXML else []),  # nhãn OMS
            f"GET DATA /TYPE=TXT /FILE='{csv_p}' /ENCODING='UTF8' /DELIMITERS=',' /QUALIFIER='\"' "
            "/ARRANGEMENT=DELIMITED /FIRSTCASE=2",
-           "  /VARIABLES=" + " ".join(f"{b} {f}" for b, f in bien) + ".", "DATASET NAME dl."]
+           # 16/12/2026 (Delphi 12 mục × 3 vòng = 36 biến): gói dòng ≤ 200 byte — SPSS báo «syntax is incomplete»
+           # khi một dòng cú pháp quá ~1024 byte (`cau_noi_spss.goi_ds`); danh sách ngắn vẫn ra một dòng như cũ
+           "  /VARIABLES=" + _goi_ds_spss([f"{b} {f}" for b, f in bien]) + ".", "DATASET NAME dl."]
     if loai == "chan_doan":
         y, x, ng = ts["tham_chieu"], ts["chi_so"], float(ts["nguong"])
         than = [f"RANK VARIABLES={x} (A) /RANK INTO r_x /TIES=MEAN /PRINT=NO.",
@@ -2293,6 +2362,10 @@ def kich_ban_spss(loai: str, ts: Dict[str, Any], csv_p: Path, ra: Path) -> str:
         import mo_hinh_mo_ta_ca as MTC  # noqa: PLC0415
 
         than = MTC.kich_ban_spss(ts, str(ra))
+    elif loai == "delphi":  # cờ 7–9 / 1–3 + AGGREGATE NU/MEAN/MEDIAN, đếm phân loại vòng cuối ⇒ CSV dạng dài
+        import mo_hinh_delphi as MDP  # noqa: PLC0415
+
+        than = MDP.kich_ban_spss(ts, str(ra))
     elif loai == "truoc_sau":
         xt, yt = ts["truoc"], ts["sau"]
         luu = (f"SAVE TRANSLATE /OUTFILE='{ra}' /TYPE=CSV /ENCODING='UTF8' /FIELDNAMES /CELLS=VALUES /REPLACE "
@@ -2568,6 +2641,10 @@ def _doc_kq_spss(p: Path, loai: str) -> Dict[str, float]:
         import mo_hinh_mo_ta_ca as MTC  # noqa: PLC0415
 
         return MTC.doc_kq_spss(p)
+    if loai == "delphi":
+        import mo_hinh_delphi as MDP  # noqa: PLC0415
+
+        return MDP.doc_kq_spss(p)
     with p.open(encoding="utf-8-sig", newline="") as f:
         dong = list(csv.DictReader(f))
     if loai == "dinh_tinh":
@@ -2622,6 +2699,10 @@ def dai_luong_spss(loai: str, py: Dict[str, float]) -> Optional[List[str]]:
         import mo_hinh_mo_ta_ca as MTC  # noqa: PLC0415
 
         return MTC.khoa_spss(py)
+    if loai == "delphi":  # SPSS: mọi khoá (phản hồi từng vòng, mục × vòng, đếm phân loại cuối)
+        import mo_hinh_delphi as MDP  # noqa: PLC0415
+
+        return MDP.khoa_spss(py)
     return list(DAI_LUONG_SPSS[loai]) if loai in DAI_LUONG_SPSS else None
 
 
@@ -2928,6 +3009,8 @@ def md_ket_qua(study: str, gate: str, loai: str, kq: Dict[str, Any], kc: Optiona
         dl += md_n_cua_1(kq, so)
     elif loai == "mo_ta_ca":
         dl += md_mo_ta_ca(kq, so)
+    elif loai == "delphi":
+        dl += md_delphi(kq, so)
     elif loai == "gop_mang_luoi":
         dl += md_gop_mang_luoi(kq, so)
     else:
@@ -3180,6 +3263,36 @@ def md_mo_ta_ca(kq: Dict[str, Any], so: Any) -> List[str]:
     return dl
 
 
+def md_delphi(kq: Dict[str, Any], so: Any) -> List[str]:
+    """Phần kết quả đồng thuận Delphi của `<gate>_ket_qua.md`: phản hồi từng vòng (ACCORD R3) + bảng từng mục ở vòng
+    cuối (R4) + diễn tiến phần trăm chấm 7–9 qua các vòng."""
+    import mo_hinh_delphi as MDP  # noqa: PLC0415
+
+    ng = so(100 * kq["nguong"], 0)
+    dl = [f"- {kq['n_thanh_vien']} thành viên hội đồng phản hồi ít nhất một vòng"
+          + (f" trên {kq['n_moi']} người được mời" if kq.get("n_moi") else "")
+          + f"; {kq['so_vong']} vòng; {kq['so_muc']} mục; đồng thuận định trước ≥ {ng}% chấm 7–9 (đưa vào) hoặc ≥ "
+          f"{ng}% chấm 1–3 (loại)",
+          "- Phản hồi từng vòng: " + "; ".join(
+              f"vòng {v['vong']} — {v['n_phan_hoi']} người"
+              + (f" ({so(100 * v['ty_le_phan_hoi'], 1)}% số mời)" if v.get("ty_le_phan_hoi") is not None else "")
+              + (f", giữ lại {v['giu_lai']} người của vòng trước" if v.get("giu_lai") is not None else "")
+              for v in kq["vong"]),
+          f"- Vòng cuối: {kq['so_dua_vao']} mục đưa vào, {kq['so_loai']} mục loại, {kq['so_chua_dong_thuan']} mục "
+          f"chưa đồng thuận; {kq['so_doi_trang_thai_cuoi']} mục đổi phân loại giữa hai vòng cuối", "",
+          "| Mục | n | Trung vị [TPV 1–3] | % chấm 7–9 | % chấm 1–3 | Phân loại | Ổn định từ vòng |",
+          "|---|---|---|---|---|---|---|"]
+    for m in kq["muc"]:
+        c = m["vong"][-1]
+        dl.append(f"| {m['muc']} (`{m['ten']}`) | {c['n']} | {so(c['trung_vi'], 1)} "
+                  f"[{so(c['q1'], 1)}–{so(c['q3'], 1)}] | {so(100 * c['p_dong_y'], 1)} | {so(100 * c['p_loai'], 1)} | "
+                  f"{MDP.NHAN_TRANG_THAI[m['trang_thai_cuoi']]} | {m['vong_on_dinh']} |")
+    dl += ["", "Phần trăm chấm 7–9 qua các vòng: " + "; ".join(
+        f"mục {m['muc']} — " + " → ".join(so(100 * x["p_dong_y"], 1) for x in m["vong"]) for m in kq["muc"])]
+    dl += ["", f"_Phương pháp: {kq['phuong_phap']} — {'; '.join(kq['nguon'])}._", f"_{kq['ghi_chu']}._"]
+    return dl
+
+
 def md_n_cua_1(kq: Dict[str, Any], so: Any) -> List[str]:
     """Phần kết quả loạt N-of-1 của `<gate>_ket_qua.md`: gộp + thành phần phương sai + bảng TỪNG người (CENT 17a)."""
     g, ps, pl = kq["gop"], kq["phuong_sai"], kq["phan_loai"]
@@ -3262,10 +3375,15 @@ def chay(study: str, gate: str, loai: str, ts: Dict[str, Any], kiem_cheo_bat: bo
            + list(ts.get("covariates") or []) + [str(x) for x in ts.get("cot_tong_quan") or []]
            + [str(x) for x in ts.get("cot_chu_ky") or []]
            + [str(x) for x in [*(ts.get("cot_moc") or []), *(ts.get("cot_phu") or [])]]
+           + [str(x) for x in ts.get("cot_muc") or []]
            + [ts[k] for k in LOAI_TUY_CHON.get(loai, ()) if ts.get(k) and k not in THAM_SO_KHONG_PHAI_COT])
     tk_rong = None
     thieu_theo_bien: Optional[Dict[str, int]] = None  # dạng rộng đo lặp đếm theo người/lần đo — không có số theo cột
-    if loai == "do_lap" and dang_rong_do_lap(ts):  # 06/12/2026: dạng rộng ⇒ bảng dài, giữ mọi lần đo sẵn có
+    if loai == "delphi":  # 16/12/2026: KHÔNG loại listwise — ô trống là không phản hồi vòng đó, vẫn là thành viên
+        hang, csv_khoa, bo, thieu_theo_bien = doc_du_lieu_delphi(study, ts)
+        print(f"✓ Đọc dữ liệu khoá {csv_khoa.name}: {len(hang)} thành viên có ít nhất một điểm chấm (bỏ {bo} dòng "
+              "không có điểm nào)")
+    elif loai == "do_lap" and dang_rong_do_lap(ts):  # 06/12/2026: dạng rộng ⇒ bảng dài, giữ mọi lần đo sẵn có
         hang, csv_khoa, bo, tk_rong = doc_du_lieu_do_lap_rong(study, ts)
         print(f"✓ Đọc dữ liệu khoá {csv_khoa.name} (dạng rộng): {len(hang)} lần đo của "
               f"{tk_rong['n_nguoi_rong'] - bo} người (loại {bo} người không có mã/nhóm hoặc không có lần đo nào)")
@@ -3417,6 +3535,13 @@ def main(argv: Optional[List[str]] = None) -> int:
                     help="mo_ta_ca: ngày của từng mốc (số ngày từ lần khám đầu), cách nhau dấu phẩy")
     ap.add_argument("--cot-phu", dest="cot_phu", default="",
                     help="mo_ta_ca: cột chỉ số phụ (tuỳ chọn) — chỉ số này nối chỉ số kia, mỗi chỉ số một cột mỗi mốc")
+    ap.add_argument("--cot-muc", dest="cot_muc", default="",
+                    help="delphi: cột điểm chấm 1–9, mục 1 vòng 1…R rồi mục 2 vòng 1…R…, cách nhau dấu phẩy")
+    ap.add_argument("--so-vong", dest="so_vong", type=int, default=None, help="delphi: số vòng định trước (≥ 2)")
+    ap.add_argument("--nguong-dong-thuan", dest="nguong_dong_thuan", type=float, default=None,
+                    help="delphi: ngưỡng phần trăm đồng ý định nghĩa đồng thuận (vắng ⇒ 0,75 — Diamond 2014)")
+    ap.add_argument("--n-moi", dest="n_moi", type=int, default=None,
+                    help="delphi: số người được mời (mẫu số tỷ lệ phản hồi — tuỳ chọn)")
     for k, mo_ta in (("can_thiep_1", "cột can thiệp 1"), ("can_thiep_2", "cột can thiệp 2"),
                      ("hieu_ung", "cột hiệu ứng can thiệp 1 so với 2 (log OR/log RR/MD)"),
                      ("sai_so", "cột sai số chuẩn của hiệu ứng"),
@@ -3449,11 +3574,14 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap.add_argument("--loc", default=None, help="biểu thức lọc quần thể (nhóm con/độ nhạy) — như run_stats_analysis")
     ap.add_argument("--kiem-cheo", action="store_true")
     a = ap.parse_args(argv)
-    ts = {k: getattr(a, k) for k in LOAI[a.loai] if k not in ("covariates", "cot_chu_ky", "cot_moc", "ngay_moc")}
+    ts = {k: getattr(a, k) for k in LOAI[a.loai] if k not in ("covariates", "cot_chu_ky", "cot_moc", "ngay_moc",
+                                                             "cot_muc")}
     ts |= {k: getattr(a, k) for k in LOAI_TUY_CHON.get(a.loai, ()) if getattr(a, k, None)
            and k not in ("covariates", "moc_cif", "cot_lan_do", "moc_lan_do", "vars", "cot_tong_quan", "cot_phu")}
     if a.loai == "n_cua_1":
         ts["cot_chu_ky"] = [c.strip() for c in a.cot_chu_ky.split(",") if c.strip()]
+    if a.loai == "delphi":
+        ts["cot_muc"] = [c.strip() for c in a.cot_muc.split(",") if c.strip()]
     if a.loai == "mo_ta_ca":
         ts["cot_moc"] = [c.strip() for c in a.cot_moc.split(",") if c.strip()]
         ts["cot_phu"] = [c.strip() for c in a.cot_phu.split(",") if c.strip()]

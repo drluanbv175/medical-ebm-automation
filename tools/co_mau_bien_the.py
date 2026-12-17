@@ -149,6 +149,14 @@ tính lại:
     và lịch `thoi_diem` (ngày các mốc theo dõi định trước, ≥ 2 mốc, ≥ 0, tăng ngặt — G6 dựng dòng thời gian trên đúng
     lịch này). tests/test_bien_the_bao_cao_ca_20261216.py.
 
+  • consensus_delphi (16/12/2026, phạm vi mọi loại nghiên cứu) — ĐỒNG THUẬN DELPHI: không kiểm định giả thuyết nên
+    không tính theo lực; N là số thành viên PHẢN HỒI tối thiểu ở VÒNG CUỐI (`n_toi_thieu` — Akins 2005, PMID 16321161:
+    hội đồng 23 chuyên gia cùng lĩnh vực cho đặc điểm phản hồi ổn định) và số người MỜI để còn đủ chừng ấy sau tỷ lệ
+    phản hồi vòng 1 `p_phan_hoi` và tỷ lệ giữ lại mỗi vòng sau `ty_le_giu` qua `so_vong` vòng: n_moi = ⌈n_toi_thieu /
+    (p_phan_hoi · ty_le_giu^(so_vong − 1))⌉ — đúng biểu thức bù bỏ cuộc của G3 với tỷ lệ bỏ cuộc 1 − p_phan_hoi ·
+    ty_le_giu^(so_vong − 1). `nguong_dong_thuan` (định nghĩa đồng thuận định trước, Diamond 2014, PMID 24581294) chỉ
+    được kiểm phạm vi (0,5; 1] — G6 phân loại mục theo đúng ngưỡng này. tests/test_bien_the_delphi_20261216.py.
+
 CHƯA ĐO ĐƯỢC (⚪ — việc hệ phải xây tiếp, KHÔNG xanh): MR kết cục nhị phân, và trước–sau KHÔNG ghép cặp — chưa có bộ
 tính; `co_mau` của chúng vẫn do thống kê viên tính và khai nguồn.
 
@@ -167,6 +175,7 @@ tính không bịa tham số.
     python3 tools/co_mau_bien_the.py iptw --p0 0.08 --p1 0.1064 --ty-le-dieu-tri 0.3 --c 0.70
     python3 tools/co_mau_bien_the.py nhi-thuc-am --r0 0.10 --irr 0.80 --k 1.0 --mu-t 170
     python3 tools/co_mau_bien_the.py dong-thuan --nguong 0.5 --sd-hieu 0.20 --chech 0.05
+    python3 tools/co_mau_bien_the.py delphi --n-toi-thieu 23 --so-vong 3 --p-phan-hoi 0.8 --ty-le-giu 0.9
 """
 
 from __future__ import annotations
@@ -193,6 +202,8 @@ BIEN_THE_CO_BO_TINH = BIEN_THE_CO_BO_TINH + ("case_report",)
 BIEN_THE_CO_BO_TINH = BIEN_THE_CO_BO_TINH + ("quality_improvement",)
 #: 16/12/2026: nghiên cứu triển khai — kế thừa bộ tính chuỗi thời gian ngắt quãng (`bien_the_thiet_ke.bo_may`)
 BIEN_THE_CO_BO_TINH = BIEN_THE_CO_BO_TINH + ("implementation",)
+#: 16/12/2026: đồng thuận Delphi — N phản hồi tối thiểu ở vòng cuối + số người mời (Akins 2005; ACCORD 2024)
+BIEN_THE_CO_BO_TINH = BIEN_THE_CO_BO_TINH + ("consensus_delphi",)
 #: 11/12/2026 (YC-06): n_of_1 có bộ tính (Jiang 2025 + Senn 2019) ⇒ không còn biến thể «rieng» nào chưa có bộ tính.
 BIEN_THE_CHUA_CO_BO_TINH: tuple = ()
 SO_CUM_TOI_DA = 2000
@@ -213,6 +224,9 @@ NGUON_BO_TINH = {"stepped_wedge": "Hussey & Hughes 2007, PMID 16829207", "single
                  "n_of_1": "Jiang 2025, PMID 40690192; Senn 2019, PMID 28882093",
                  # 16/12/2026: báo cáo ca — n = 1 theo định nghĩa thiết kế
                  "case_report": "CARE 2013, PMID 24228906",
+                 # 16/12/2026: đồng thuận Delphi — hội đồng tối thiểu ổn định (Akins 2005) + báo phản hồi từng vòng
+                 # (ACCORD 2024 mục R3)
+                 "consensus_delphi": "Akins 2005, PMID 16321161; ACCORD 2024, PMID 38261576",
                  # 15/12/2026 — thí điểm/khả thi: cỡ mẫu theo ĐỘ CHÍNH XÁC của chỉ số khả thi, sàn Teare 2014 khi thí
                  # điểm phải ước lượng độ lệch chuẩn của kết cục liên tục cho thử nghiệm xác định
                  "pilot_feasibility": ("Cocks & Torgerson 2013, PMID 23195919; Teare 2014, PMID 24993581; KTC Wilson — "
@@ -230,6 +244,8 @@ SO_NHOM = {"stepped_wedge": 2, "single_arm": 1, "mendelian_randomization": 1, "c
            "n_of_1": 1,
            # báo cáo ca: một người bệnh
            "case_report": 1,
+           # đồng thuận Delphi: một hội đồng chuyên gia, không có nhóm so sánh
+           "consensus_delphi": 1,
            # thí điểm/khả thi: hai nhóm phân bổ ngẫu nhiên 1:1 — chỉ số khả thi ước lượng trên CẢ mẫu
            "pilot_feasibility": 2}
 #: Đơn vị của `n` mà bộ tính trả — mặc định «nguoi»; G3 KHÔNG bù bỏ cuộc cho điểm thời gian của chuỗi tổng hợp.
@@ -1405,6 +1421,77 @@ def _tinh_bao_cao_ca(tham_so: Mapping[str, Any]) -> Dict[str, Any]:
             "can_co": ["1 người bệnh"]}
 
 
+# ─────────────────────────────── đồng thuận chuyên gia Delphi (Akins 2005; ACCORD 2024; Diamond 2014)
+#: Biên của tham số bộ tính Delphi — dưới 5 thành viên phản hồi ở vòng cuối thì phần trăm đồng ý nhảy bậc 20% (không
+#: phân loại được theo ngưỡng 75%); số vòng 2–10 (Diamond 2014: phần lớn nghiên cứu dừng sau số vòng định trước).
+DELPHI_N_TOI_THIEU_MIN = 5
+DELPHI_VONG_TOI_DA = 10
+DELPHI_MOI_TOI_DA = 5000
+
+
+def co_mau_delphi(n_toi_thieu: int, so_vong: int, p_phan_hoi: float, ty_le_giu: float) -> Dict[str, Any]:
+    """Số người MỜI tham gia hội đồng Delphi để vòng cuối còn ít nhất `n_toi_thieu` người phản hồi: vòng 1 phản hồi
+    tỷ lệ `p_phan_hoi`, mỗi vòng sau giữ lại tỷ lệ `ty_le_giu` của người phản hồi vòng trước ⇒ tỷ lệ còn lại ở vòng
+    cuối c = p_phan_hoi · ty_le_giu^(so_vong − 1), n_moi = ⌈n_toi_thieu / c⌉ (cùng biểu thức bù bỏ cuộc của G3 với
+    tỷ lệ bỏ cuộc 1 − c). Trả n_moi, con_lai (c), ky_vong_vong (số người phản hồi kỳ vọng từng vòng, làm tròn xuống —
+    thận trọng). ValueError khi tham số ngoài phạm vi."""
+    if int(n_toi_thieu) != n_toi_thieu or n_toi_thieu < DELPHI_N_TOI_THIEU_MIN:
+        raise ValueError(f"n_toi_thieu phải là số nguyên ≥ {DELPHI_N_TOI_THIEU_MIN}")
+    if int(so_vong) != so_vong or not 2 <= so_vong <= DELPHI_VONG_TOI_DA:
+        raise ValueError(f"so_vong phải là số nguyên trong [2; {DELPHI_VONG_TOI_DA}] — Delphi cần ít nhất 2 vòng có "
+                         "phản hồi nhóm giữa các vòng")
+    for ten, x in (("p_phan_hoi", p_phan_hoi), ("ty_le_giu", ty_le_giu)):
+        if not 0 < x <= 1:
+            raise ValueError(f"{ten} phải trong (0; 1]")
+    con_lai = p_phan_hoi * ty_le_giu ** (int(so_vong) - 1)
+    n_moi = math.ceil(n_toi_thieu / con_lai - 1e-9)
+    if n_moi > DELPHI_MOI_TOI_DA:
+        raise ValueError(f"cần mời hơn {_nghin(DELPHI_MOI_TOI_DA)} người — tỷ lệ phản hồi/giữ lại quá thấp")
+    ky_vong = [math.floor(n_moi * p_phan_hoi * ty_le_giu ** v + 1e-9) for v in range(int(so_vong))]
+    return {"n_moi": n_moi, "con_lai": con_lai, "ky_vong_vong": ky_vong}
+
+
+def _tinh_delphi(tham_so: Mapping[str, Any]) -> Dict[str, Any]:
+    """Nhánh đồng thuận Delphi của `tinh`: N = `n_toi_thieu` người phản hồi ở vòng cuối (người phân tích được — G3 bù
+    bỏ cuộc 1 − c ra số mời); số mời đã khai `n_moi` (nếu có) không được dưới số bộ tính ra. Không lực: `luc`/`alpha`
+    do G3 truyền bị bỏ qua; `nguong_dong_thuan` chỉ kiểm phạm vi (0,5; 1]."""
+    loi: List[str] = []
+    so = {}
+    for khoa, nhan in (("n_toi_thieu", "số thành viên phản hồi tối thiểu ở vòng cuối (Akins 2005: 23)"),
+                       ("so_vong", "số vòng Delphi định trước"),
+                       ("p_phan_hoi", "tỷ lệ phản hồi vòng 1 kỳ vọng"),
+                       ("ty_le_giu", "tỷ lệ giữ lại mỗi vòng sau kỳ vọng"),
+                       ("nguong_dong_thuan", "ngưỡng phần trăm đồng ý định nghĩa đồng thuận (Diamond 2014: 75%)")):
+        x = _so(tham_so.get(khoa))
+        if x is None:
+            loi.append(f"co_mau.tham_so thiếu/không phải số «{khoa}» — {nhan}")
+        so[khoa] = x
+    if not loi and not 0.5 < so["nguong_dong_thuan"] <= 1:
+        loi.append(f"co_mau.tham_so.nguong_dong_thuan = {_vs(so['nguong_dong_thuan'])} — phải trong (0,5; 1]: ngưỡng "
+                   "không quá một nửa cho phép một mục vừa «đưa vào» vừa «loại»")
+    if loi:
+        return {"loi": loi, "ket_qua": None, "mo_ta": "", "can_co": []}
+    try:
+        kq = co_mau_delphi(so["n_toi_thieu"], so["so_vong"], so["p_phan_hoi"], so["ty_le_giu"])
+    except ValueError as exc:
+        return {"loi": [f"co_mau.tham_so: {exc}"], "ket_qua": None, "mo_ta": "", "can_co": []}
+    n_khai = _so(tham_so.get("n_moi"))
+    if n_khai is not None and n_khai < kq["n_moi"]:
+        loi.append(f"co_mau.tham_so.n_moi = {_vs(n_khai)} < {kq['n_moi']} người cần mời để vòng cuối còn ≥ "
+                   f"{int(so['n_toi_thieu'])} người phản hồi")
+    n, vong = int(so["n_toi_thieu"]), int(so["so_vong"])
+    ket_qua = {"n": n, "n_moi": kq["n_moi"], "so_vong": vong, "nguong_dong_thuan": so["nguong_dong_thuan"],
+               "p_phan_hoi": so["p_phan_hoi"], "ty_le_giu": so["ty_le_giu"], "con_lai": kq["con_lai"],
+               "ky_vong_vong": kq["ky_vong_vong"]}
+    mo_ta = (f"Mời {kq['n_moi']} chuyên gia để vòng cuối còn ≥ {n} người phản hồi (Akins 2005): phản hồi vòng 1 "
+             f"{_pt(so['p_phan_hoi'], 0)}, giữ lại {_pt(so['ty_le_giu'], 0)} mỗi vòng sau, {vong} vòng ⇒ còn "
+             f"{_pt(kq['con_lai'])} số mời ở vòng cuối; kỳ vọng phản hồi từng vòng "
+             + ", ".join(str(x) for x in kq["ky_vong_vong"])
+             + f"; đồng thuận khi ≥ {_pt(so['nguong_dong_thuan'], 0)} chấm 7–9 (Diamond 2014) — không tính theo lực")
+    return {"loi": loi, "ket_qua": ket_qua, "mo_ta": mo_ta,
+            "can_co": [f"{kq['n_moi']} chuyên gia được mời", f"{n} người phản hồi ở vòng cuối"]}
+
+
 # ─────────────────────────────── thử nghiệm ngẫu nhiên thí điểm/khả thi (Cocks & Torgerson 2013; Teare 2014; Wilson)
 #: Teare 2014 (PMID 24993581): thí điểm ngoài cần ít nhất 70 người đo được (35 mỗi nhóm) để ước lượng độ lệch chuẩn gộp
 #: của kết cục liên tục — mỗi 5 người thêm vào mỗi nhóm sau mức này tăng độ chính xác dưới 10%.
@@ -1648,6 +1735,8 @@ def tinh(ma: str, tham_so: Mapping[str, Any]) -> Dict[str, Any]:
         return _tinh_n_cua_1(tham_so)
     if ma == "case_report":
         return _tinh_bao_cao_ca(tham_so)
+    if ma == "consensus_delphi":
+        return _tinh_delphi(tham_so)
     if ma == "pilot_feasibility":
         return _tinh_thi_diem(tham_so)
     if ma == "mendelian_randomization":
@@ -1814,6 +1903,10 @@ _KHOA_HIEU_UNG = {"stepped_wedge": "hieu_ung", "mendelian_randomization": "beta_
 # ứng nên hệ số độ nhạy G3 không đổi gì (khoá không tồn tại trong tham số)
 _KHOA_SO_KHAI["case_report"] = ""
 _KHOA_HIEU_UNG["case_report"] = "khong_ap_dung"
+# 16/12/2026 — đồng thuận Delphi: «số đã khai» là số mời (bỏ khi tính tối thiểu); N tối thiểu (Akins 2005) không đổi
+# theo «hiệu ứng» nên hệ số độ nhạy G3 không áp (không kiểm định giả thuyết)
+_KHOA_SO_KHAI["consensus_delphi"] = "n_moi"
+_KHOA_HIEU_UNG["consensus_delphi"] = "khong_ap_dung"
 
 
 def n_toi_thieu(ma: str, tham_so: Mapping[str, Any], he_so: float = 1.0, luc: Optional[float] = None,
@@ -1988,9 +2081,22 @@ def main(argv: Optional[List[str]] = None) -> int:
     dt.add_argument("--luc", type=float, default=0.80)
     dt.add_argument("--se-gioi-han", choices=sorted(SE_GIOI_HAN), default="bland_altman_1999",
                     help="SE của giới hạn đồng thuận trong quy tắc kết luận (mặc định: công thức G6 tính)")
+    de = sub.add_parser("delphi", help="đồng thuận chuyên gia Delphi — số mời để vòng cuối đủ hội đồng (Akins 2005)")
+    de.add_argument("--n-toi-thieu", type=int, default=23, help="số người phản hồi tối thiểu ở vòng cuối")
+    de.add_argument("--so-vong", type=int, required=True)
+    de.add_argument("--p-phan-hoi", type=float, required=True, help="tỷ lệ phản hồi vòng 1 kỳ vọng")
+    de.add_argument("--ty-le-giu", type=float, required=True, help="tỷ lệ giữ lại mỗi vòng sau kỳ vọng")
+    de.add_argument("--nguong", type=float, default=0.75, help="ngưỡng phần trăm đồng ý (Diamond 2014: 0,75)")
     a = ap.parse_args(argv)
     try:
-        if a.lenh == "dong-thuan":
+        if a.lenh == "delphi":
+            kq = tinh("consensus_delphi", {"n_toi_thieu": a.n_toi_thieu, "so_vong": a.so_vong,
+                                           "p_phan_hoi": a.p_phan_hoi, "ty_le_giu": a.ty_le_giu,
+                                           "nguong_dong_thuan": a.nguong})
+            if kq["loi"]:
+                raise ValueError("; ".join(kq["loi"]))
+            print(f"Đồng thuận Delphi: {kq['mo_ta']}")
+        elif a.lenh == "dong-thuan":
             kq = tinh("method_agreement", {"nguong_lam_sang": a.nguong, "sd_hieu": a.sd_hieu, "chech": a.chech,
                                            "muc_dong_thuan": a.muc_dong_thuan, "alpha": a.alpha, "luc": a.luc,
                                            "se_gioi_han": a.se_gioi_han})

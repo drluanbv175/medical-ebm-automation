@@ -338,6 +338,8 @@ def _dac_thu(loai: str, dt: dict, tom: dict) -> List[Dict[str, Any]]:
         return _gop_mang_luoi(dt)
     if loai == "mo_ta_ca":
         return _mo_ta_ca(dt)
+    if loai == "delphi":
+        return _delphi(dt)
     return []
 
 
@@ -352,6 +354,32 @@ def _mo_ta_ca(dt: dict) -> List[Dict[str, Any]]:
     ra.append(_kiem("mo_ta_ca", "suy_luan", "Giới hạn suy luận của một người bệnh", "thong_tin",
                     "mô tả, không kiểm định",
                     ghi_chu="liên hệ can thiệp — diễn tiến là giả thuyết (Murad 2018, PMID 29420178)"))
+    return ra
+
+
+def _delphi(dt: dict) -> List[Dict[str, Any]]:
+    """Đồng thuận Delphi (họ «delphi», `mo_hinh_delphi.phan_tich`, 16/12/2026 — loại 4/23). Bộ máy chỉ TỔNG HỢP điểm
+    chấm theo định nghĩa đồng thuận định trước — không có mô hình để kiểm giả định. Ba mục: phần trăm phản hồi vòng cuối
+    so với số được mời (ACCORD mục R3 — dưới 70% ⇒ «can_nhac»: người rời hội đồng có thể khác ý kiến), mục đổi phân
+    loại ở vòng cuối (chưa ổn định — Diamond 2014 coi ổn định là tiêu chí dừng) và giới hạn suy luận (hội đồng chọn có
+    chủ đích). Số liệu từ kết quả bộ máy — không tính lại."""
+    vong = dt.get("vong") or []
+    cuoi = vong[-1] if vong else {}
+    tl = cuoi.get("ty_le_phan_hoi")
+    ra = [_kiem("delphi", "phan_hoi_vong_cuoi", "Phần trăm phản hồi vòng cuối so với số được mời",
+                "chua_do" if tl is None else ("dat" if tl >= 0.70 else "thong_tin"),
+                "chưa có số được mời" if tl is None
+                else f"{cuoi.get('n_phan_hoi')}/{dt.get('n_moi')} ({tl * 100:.1f}%)",
+                ghi_chu="mốc thường dùng ≥ 70%; dưới mốc ⇒ bàn sai lệch do bỏ cuộc ở phần hạn chế (ACCORD 2024 mục "
+                        "R3 — Gattrell 2024, PMID 38261576)")]
+    doi = int(dt.get("so_doi_trang_thai_cuoi") or 0)
+    ra.append(_kiem("delphi", "on_dinh", "Mục đổi phân loại ở vòng cuối", "dat" if doi == 0 else "thong_tin",
+                    f"{doi}/{dt.get('so_muc')} mục",
+                    ghi_chu="mục đổi phân loại giữa hai vòng cuối là chưa ổn định ⇒ báo cáo rõ, không coi là đồng "
+                            "thuận vững (Diamond 2014, PMID 24581294)"))
+    ra.append(_kiem("delphi", "suy_luan", "Giới hạn suy luận của hội đồng chọn có chủ đích", "thong_tin",
+                    "tổng hợp mô tả, không kiểm định",
+                    ghi_chu="đồng thuận là ý kiến chuyên gia, không phải chứng cứ hiệu quả (ACCORD 2024)"))
     return ra
 
 

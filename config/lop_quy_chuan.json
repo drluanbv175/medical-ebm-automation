@@ -1321,6 +1321,36 @@
    "bac_uu_tien": 4
   },
   {
+   "ma": "ACCORD-2024",
+   "ten": "ACCORD — ACcurate COnsensus Reporting Document",
+   "phien_ban": "ACCORD 2024",
+   "nguon": "https://doi.org/10.1371/journal.pmed.1004326",
+   "ap_dung_cong": [
+    "G1",
+    "G7"
+   ],
+   "khop_co_so": "ACCORD 2024",
+   "khop_can_cu": "\\bACCORD\\b",
+   "pmid": [
+    "38261576"
+   ],
+   "phien_ban_trong_ma": [
+    {
+     "tep": "tools/tieu_chi_chuan_de_cuong.py",
+     "chuoi": "ACCORD 2024"
+    },
+    {
+     "tep": "tools/bien_the_thiet_ke.py",
+     "chuoi": "ACCORD 2024"
+    }
+   ],
+   "dieu_khoan": [],
+   "ngay_ra_soat": "2026-12-16",
+   "can_cu_ra_soat": "PubMed PMID 38261576 (siêu dữ liệu + toàn văn PMC10805282 đọc 16/12/2026): PLoS Med 2024;21(1):e1004326, Gattrell WT và cs., DOI 10.1371/journal.pmed.1004326 — Bảng 4 35 mục (T1, I1–I3, M1–M21, R1–R5, D1–D2, O1–O3); khớp tên và phiên bản chuẩn mà mã thi hành («ACCORD 2024»). Tra PubMed 16/12/2026 (tiêu đề ACCORD + consensus, 2024–2026): chưa có phiên bản kế nhiệm — chỉ bài giải thích và minh hoạ (PMID 38709851) và xã luận (PMID 38775026).",
+   "khop_thi_hanh": "ACCORD(?: 2024)?",
+   "bac_uu_tien": 4
+  },
+  {
    "ma": "CHEERS-2022",
    "ten": "CHEERS 2022 — Consolidated Health Economic Evaluation Reporting Standards",
    "phien_ban": "CHEERS 2022",

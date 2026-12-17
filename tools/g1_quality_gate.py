@@ -228,6 +228,8 @@ _CHUAN_THI_HANH_DE_CUONG = (
      'chuẩn báo cáo hệ thi hành ở đề cương (K17 · biến thể thiết kế)'),
     ('StaRI 2017', '28264797', '10.1136/bmj.i6795',
      'chuẩn báo cáo hệ thi hành ở đề cương (K17 · biến thể thiết kế)'),
+    ('ACCORD 2024', '38261576', '10.1371/journal.pmed.1004326',
+     'chuẩn báo cáo hệ thi hành ở đề cương (K17 · biến thể thiết kế)'),
     ('CHEERS 2022', '35017145', '10.1136/bmj-2021-067975',
      'chuẩn báo cáo hệ thi hành ở đề cương (K17 · biến thể thiết kế)'),
     ('TREND 2004', '14998794', '10.2105/ajph.94.3.361',

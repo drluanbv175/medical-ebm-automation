@@ -470,6 +470,28 @@ def hinh_cua_phan_tich(study: str, pt: Dict[str, Any], thu_muc: Path, nap: Calla
                 f"Course of {kq['so_chi_so']} clinical measures over {kq['so_moc']} follow-up time points across "
                 f"{kq['thoi_gian_theo_doi']:g} days — case report, descriptive only, no CI (CARE 2013 items 7, 10a)")),
                 ngon_ngu, {c: str((tu_dien.get(c) or {}).get("nhan") or c) for c in cot + phu})
+        elif dac_thu == "delphi" and vai == "chinh":
+            # 16/12/2026 (đồng thuận Delphi): CÙNG dữ liệu hội đồng và CÙNG `mo_hinh_delphi.phan_tich` (cùng cột mục ×
+            # vòng, ngưỡng, số được mời) ⇒ phần trăm chấm 7–9 trên hình trùng bảng kết quả từng mục của G6 (ACCORD 2024
+            # mục R4). Không lọc dòng thiếu: ô trống = không phản hồi vòng đó (bộ máy chỉ bỏ người chưa chấm vòng nào).
+            import bieu_do_delphi as BDP  # noqa: PLC0415
+            import mo_hinh_delphi as MDP  # noqa: PLC0415
+
+            cot = [str(c) for c in ts.get("cot_muc") or []]
+            df = nap(study, cot, loc)
+            hang = [{k: (None if v != v else v) for k, v in r.items()} for r in df[cot].to_dict("records")]
+            kq = MDP.phan_tich(hang, cot, int(ts.get("so_vong") or 0), float(ts.get("nguong_dong_thuan") or 0.75),
+                               n_moi=ts.get("n_moi"))
+            tu_dien = _nhan_tu_dien(thu_muc.parent, study)
+            vi = ngon_ngu == "vi"
+            BDP.ve_phan_tram(kq, _them("delphi-phan-tram", (
+                f"Phần trăm thành viên hội đồng chấm 7–9 của {kq['so_muc']} mục qua {kq['so_vong']} vòng Delphi "
+                f"(đường đứt: ngưỡng đồng thuận {kq['nguong'] * 100:g}%) — chỉ mô tả, không KTC (ACCORD 2024 mục R4)")
+                if vi else (
+                f"Percentage of panellists rating 7–9 for {kq['so_muc']} items over {kq['so_vong']} Delphi rounds "
+                f"(dashed: {kq['nguong'] * 100:g}% consensus threshold) — descriptive only, no CI (ACCORD 2024 item "
+                "R4)")), ngon_ngu, {str(m["ten"]): str((tu_dien.get(m["cot"][-1]) or {}).get("nhan") or m["ten"])
+                                    for m in kq["muc"]})
         elif dac_thu == "gop_mang_luoi" and vai == "chinh":
             # 11/12/2026 (YC-06 — trọn vòng network_meta_analysis): CÙNG tập nghiên cứu của lượt G6 (đủ năm cột) và
             # CÙNG `mo_hinh_gop_mang_luoi.phan_tich` (cùng tham chiếu, hướng, thang) ⇒ hình học mạng lưới, hiệu ứng ngẫu

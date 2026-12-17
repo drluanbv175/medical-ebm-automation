@@ -2123,6 +2123,8 @@ def _khoi_dac_thu_g6(loai: Any, kq: Any, nguon: str, chinh: Optional[str] = None
         ra += _khoi_n_cua_1_g6(kq, nguon, f" — {nhan[0]}" if chinh == "n_cua_1" else "", tom)
     elif loai == "mo_ta_ca":  # 16/12/2026 (loại 3/23): báo cáo ca — diễn tiến từng chỉ số theo dòng thời gian
         ra += _khoi_mo_ta_ca_g6(kq, nguon, f" — {nhan[0]}" if chinh == "mo_ta_ca" else "")
+    elif loai == "delphi":  # 16/12/2026 (loại 4/23): đồng thuận Delphi — phản hồi từng vòng + phân loại từng mục
+        ra += _khoi_delphi_g6(kq, nguon, f" — {nhan[0]}" if chinh == "delphi" else "")
     elif loai == "gop_mang_luoi":  # 11/12/2026 (YC-06): gộp mạng lưới — đặc điểm mạng lưới, so với tham chiếu, đấu cặp,
         # từng thử nghiệm, không đồng nhất, không nhất quán; phân tích độ nhạy (nhãn §5) ⇒ dạng gọn «mạng lưới thay thế»
         ra += _khoi_gop_mang_luoi_g6(kq, nguon, f" — {nhan[0]}" if chinh == "gop_mang_luoi" else "", tom,
@@ -2722,6 +2724,49 @@ def _khoi_mo_ta_ca_g6(kq: dict, nguon: str, vai: str) -> list[str]:
                "| Chỉ số | Mốc | Ngày | Biến | Giá trị |", "|---|---|---|---|---|",
                *[f"| `{_mot_dong(c.get('ten'), 40)}` | {_so_g6(x.get('moc'))} | {_so_g6(x.get('ngay'))} | "
                  f"`{_mot_dong(x.get('cot'), 40)}` | {_so_g6(x.get('gia_tri'))} |" for c, x in hang]]
+    ra += [f"Ghi chú của G6: {_mot_dong(kq.get('ghi_chu'), 320)} {N}  "] if kq.get("ghi_chu") else []
+    return ra
+
+
+#: nhãn phân loại cuối của một mục Delphi (`mo_hinh_delphi.TRANG_THAI`)
+_NHAN_TRANG_THAI_DELPHI = {"dua_vao": "đồng thuận đưa vào", "loai": "đồng thuận loại",
+                           "chua_dong_thuan": "chưa đồng thuận"}
+
+
+def _khoi_delphi_g6(kq: dict, nguon: str, vai: str) -> list[str]:
+    """Đồng thuận chuyên gia Delphi (`phan_tich_thiet_ke_dac_thu.delphi` = `mo_hinh_delphi.phan_tich`) — 16/12/2026
+    (loại 4/23 của «Phạm vi mọi loại nghiên cứu», biến thể consensus_delphi): G7 không đọc họ này nên §3 Kết cục chính in
+    «chưa có thông tin» dù G6 đã tổng hợp đủ các vòng. Bảng số thành viên phản hồi từng vòng (tỷ lệ so với số được mời,
+    số giữ lại từ vòng trước — ACCORD 2024 mục R3) và bảng từng mục ở vòng cuối (số điểm, trung vị, tứ phân vị, tỷ lệ
+    chấm 7–9 và 1–3, phân loại, vòng bắt đầu ổn định — mục R4). Mô tả ý kiến của hội đồng chọn có chủ đích, không
+    khoảng tin cậy, không kiểm định — không in «95% CI» hay p. Chỉ chép số nguyên văn của tóm tắt (tỷ lệ giữ thang
+    0–1 như tệp — bộ tự kiểm `kiem_so_trich_g6`)."""
+    N = NHAN_DOI_CHIEU_G6
+    vong = [v for v in kq.get("vong") or [] if isinstance(v, dict)]
+    muc = [m for m in kq.get("muc") or [] if isinstance(m, dict)]
+    ra = [f"Đồng thuận Delphi (G6, `{nguon}`): {_so_g6(kq.get('n_moi'))} chuyên gia được mời; "
+          f"{_so_g6(kq.get('n_thanh_vien'))} thành viên chấm ít nhất một vòng; {_so_g6(kq.get('so_vong'))} vòng; "
+          f"{_so_g6(kq.get('so_muc'))} mục; ngưỡng đồng thuận {_so_g6(kq.get('nguong'))} (tỷ lệ). Phân loại cuối: "
+          f"{_so_g6(kq.get('so_dua_vao'))} mục đồng thuận đưa vào, {_so_g6(kq.get('so_loai'))} mục đồng thuận loại, "
+          f"{_so_g6(kq.get('so_chua_dong_thuan'))} mục chưa đồng thuận; {_so_g6(kq.get('so_doi_trang_thai_cuoi'))} "
+          f"mục đổi phân loại ở vòng cuối. {_mot_dong(kq.get('phuong_phap'), 360)} {N}  ", "",
+          f"*Phản hồi của hội đồng theo vòng{vai} (ACCORD 2024 mục R3)* {N}  ", "",
+          "| Vòng | Số phản hồi | Tỷ lệ phản hồi (so với số mời) | Giữ lại từ vòng trước |", "|---|---|---|---|",
+          *[f"| {_so_g6(v.get('vong'))} | {_so_g6(v.get('n_phan_hoi'))} | "
+            + (f"{_so_g6(v.get('ty_le_phan_hoi'))} | " if v.get("ty_le_phan_hoi") is not None else "— | ")
+            + (f"{_so_g6(v.get('giu_lai'))} |" if v.get("giu_lai") is not None else "— |") for v in vong]]
+    if muc:
+        # không dùng «:» trong chú thích — bộ đếm ô lấy phần sau dấu hai chấm làm nhãn
+        ra += ["", f"*Từng mục ở vòng cuối{vai} — mô tả, không kiểm định (ACCORD 2024 mục R4)* {N}  ", "",
+               "| Mục | Tên cột | Số điểm | Trung vị | Tứ phân vị 1–3 | Tỷ lệ chấm 7–9 | Tỷ lệ chấm 1–3 | Phân loại | "
+               "Ổn định từ vòng |", "|---|---|---|---|---|---|---|---|---|"]
+        for m in muc:
+            x = (m.get("vong") or [{}])[-1] if isinstance((m.get("vong") or [{}])[-1], dict) else {}
+            ra.append(f"| {_so_g6(m.get('muc'))} | `{_mot_dong(m.get('ten'), 40)}` | {_so_g6(x.get('n'))} | "
+                      f"{_so_g6(x.get('trung_vi'))} | {_so_g6(x.get('q1'))}–{_so_g6(x.get('q3'))} | "
+                      f"{_so_g6(x.get('p_dong_y'))} | {_so_g6(x.get('p_loai'))} | "
+                      f"{_NHAN_TRANG_THAI_DELPHI.get(str(m.get('trang_thai_cuoi')), _mot_dong(m.get('trang_thai_cuoi')))}"
+                      f" | {_so_g6(m.get('vong_on_dinh'))} |")
     ra += [f"Ghi chú của G6: {_mot_dong(kq.get('ghi_chu'), 320)} {N}  "] if kq.get("ghi_chu") else []
     return ra
 
@@ -3342,6 +3387,21 @@ def _phan_tich_chinh_g6(tt: dict, dac_ta: Optional[dict], sap: Optional[dict] = 
         cung = (_ds(dt_ca.get("cot_moc")) == _ds(dac_ta.get("cot_moc"))
                 and str(dt_g6.get("loc") or "") == str(dac_ta.get("loc") or ""))
         return "mo_ta_ca" if cung else None
+    # 16/12/2026 (loại 4/23 — đồng thuận Delphi): SAP §4 khoá các cột điểm từng mục ở từng vòng; tóm tắt phải cùng danh
+    # sách cột (cùng thứ tự mục × vòng), cùng số vòng, cùng ngưỡng và cùng điều kiện lọc với đặc tả vai «chinh»
+    if dac_ta.get("loai_dac_thu") == "delphi" and tt.get("loai_dac_thu") == "delphi":
+        dt_dp = tt.get("dac_thu") if isinstance(tt.get("dac_thu"), dict) else {}
+        cot_kq = [str(c) for m in dt_dp.get("muc") or [] if isinstance(m, dict) for c in m.get("cot") or []]
+        cot_dt = dac_ta.get("cot_muc")
+        cot_dt = ([x.strip() for x in cot_dt.split(",") if x.strip()] if isinstance(cot_dt, str)
+                  else [str(x) for x in cot_dt or []])
+        try:
+            cung = (cot_kq == cot_dt and int(dt_dp.get("so_vong")) == int(dac_ta.get("so_vong"))
+                    and float(dt_dp.get("nguong")) == float(dac_ta.get("nguong_dong_thuan") or 0.75)
+                    and str(dt_g6.get("loc") or "") == str(dac_ta.get("loc") or ""))
+        except (TypeError, ValueError):
+            cung = False
+        return "delphi" if cung else None
     if dac_ta.get("loai_dac_thu") == "mr" and tt.get("loai_dac_thu") == "mr":
         dt_mr = tt.get("dac_thu") if isinstance(tt.get("dac_thu"), dict) else {}
         cot = dt_mr.get("cot") if isinstance(dt_mr.get("cot"), dict) else {}
@@ -6513,6 +6573,55 @@ def _khoi_bao_cao_ca_g7(meta: dict) -> dict:
     return ra
 
 
+def _khoi_delphi_g7(meta: dict) -> dict:
+    """Đồng thuận chuyên gia Delphi — ACCORD 2024 (Gattrell 2024, PMID 38261576). 16/12/2026 (loại 4/23 của «Phạm vi
+    mọi loại nghiên cứu»): khuôn bài báo của mã chuỗi cắt ngang không có chỗ cho các mục phương pháp đồng thuận (ban
+    điều hành, chọn và mời thành viên, xây dựng mục, định nghĩa đồng thuận, phản hồi giữa vòng, ẩn danh…) nên K18 báo
+    ACCORD M1–M21 thiếu dù G1 đã khai đủ khối biến thể.
+
+    Gợi ý tiêu đề: ACCORD T1 (tên phương pháp đồng thuận) — tiêu đề là lời tác giả. Giới thiệu (ACCORD I1, I2): mục sổ
+    `muc_tai_tong_quan` và `muc_tai_cau_hoi`. Phương pháp (§3e): chuẩn ACCORD và MỌI mục còn lại của sổ, nhãn bỏ phần lời
+    dặn PI; mục vắng ⇒ ô [CẦN]. Kết quả/Bàn luận: lời khai tác giả `gate_params.G7.bien_the_bao_cao` theo
+    `bao_cao_tac_gia` của sổ (R1 thời gian thực hiện, R2 sai khác đề cương, R5 mục sửa/bỏ, D2 đối chiếu y văn). Biến thể
+    khác ⇒ rỗng."""
+    import bien_the_thiet_ke as BTTK  # noqa: PLC0415
+
+    ra: dict = {k: [] for k in ("goi_y_tieu_de", "gioi_thieu", "phuong_phap_3", "ket_qua", "ban_luan_ap_dung")}
+    ma = BTTK.ma_bien_the(meta)
+    if ma != "consensus_delphi":
+        return ra
+    bt = BTTK.BIEN_THE[ma]
+    k = BTTK.khoi(meta) or {}
+    gp = meta.get("gate_params") if isinstance(meta.get("gate_params"), dict) else {}
+    g7 = gp.get("G7") if isinstance(gp.get("G7"), dict) else {}
+
+    def _dong(khoa: str, nhan: str) -> list:
+        ten = _nhan_muc_bien_the(nhan)
+        return [_dong_khai(ten, _ha_dau(_gia_tri_chot(k.get(khoa))).rstrip("."), ten.lower() + " (khối biến thể G1)"),
+                ""]
+
+    ra["goi_y_tieu_de"].append("> *(nghiên cứu đồng thuận — ACCORD 2024 mục T1: tiêu đề nêu đây là nghiên cứu đồng "
+                               "thuận và tên phương pháp, vd «Delphi cải biên»)*  ")
+    tai_gt = {*bt.get("muc_tai_tong_quan", ()), *bt.get("muc_tai_cau_hoi", ())}
+    for khoa, nhan in bt.get("muc", ()):
+        if khoa in tai_gt:
+            ra["gioi_thieu"] += [x.replace("*", "") for x in _dong(khoa, nhan)]
+    ra["phuong_phap_3"] += [f"**§3e Phương pháp riêng của thiết kế — {bt['ten']}:**  ", ""]
+    for chuan, nguon in chuan_bien_the_ban_thao("cross_sectional", ma):
+        ra["phuong_phap_3"] += [f"Báo cáo theo {chuan} — chuẩn báo cáo riêng của thiết kế"
+                                + (f" ({nguon})" if nguon else "") + " — bảng kiểm ở Phụ lục.  ", ""]
+    for khoa, nhan in bt.get("muc", ()):
+        if khoa not in tai_gt:
+            ra["phuong_phap_3"] += _dong(khoa, nhan)
+    loi = g7.get("bien_the_bao_cao") if isinstance(g7.get("bien_the_bao_cao"), dict) else {}
+    for khoa, nhan_tg, chuong in bt.get("bao_cao_tac_gia", ()):
+        ten = _nhan_muc_bien_the(nhan_tg)
+        gia_tri = _ha_dau(_gia_tri_chot(loi.get(khoa))).rstrip(".")
+        ra[chuong] += [_dong_khai(ten, gia_tri,
+                                  f"{ten.lower()} — lời khai tác giả (gate_params.G7.bien_the_bao_cao.{khoa})"), ""]
+    return ra
+
+
 def _khoi_mr_g7(out_dir: Path, meta: dict) -> dict:
     """Ngẫu nhiên Mendel hai mẫu — 10/12/2026, trọn vòng `cat_ngang_mr` (YC-06): bản thảo thiếu STROBE-MR 2021 mục 3,
     4d, 5, 10d, 16b dù G1 đã khai đủ khối biến thể — khuôn của mã chuỗi cắt ngang không có chỗ cho ba giả định biến
@@ -6824,6 +6933,9 @@ def khoi_chuan_bao_cao_g7(out_dir: Path, study: str, design_code: str, redcap_va
         ra[k] += v
     # 16/12/2026 (loại 3/23): CARE 2013 của biến thể báo cáo ca (mục 3a, 4, 5–10, 12, 11d, 13)
     for k, v in _khoi_bao_cao_ca_g7(meta).items():
+        ra[k] += v
+    # 16/12/2026 (loại 4/23): ACCORD 2024 của biến thể đồng thuận Delphi (mục I1, I2, M1–M21, R1, R2, R5, D2, O1)
+    for k, v in _khoi_delphi_g7(meta).items():
         ra[k] += v
     # 22/11/2026 (COREQ 2007, SRQR 2014): đề tài định tính hoặc đề tài hỗn hợp có cấu phần định tính
     nguon_dt = HH.nguon_dinh_tinh(meta)

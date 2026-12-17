@@ -21,16 +21,16 @@
    "ma": "BC-K17-THAY-STROBE",
    "chot": "[Báo cáo ca] K17: CARE thay STROBE/RECORD/CROSS của mã chuỗi cắt ngang",
    "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
-   "cu": "\"CARE 2013\": (\"STROBE 2007\", \"RECORD 2015\", \"CROSS 2021\")}",
-   "moi": "\"CARE 2013\": ()}",
+   "cu": "\"CARE 2013\": (\"STROBE 2007\", \"RECORD 2015\", \"CROSS 2021\"),",
+   "moi": "\"CARE 2013\": (),",
    "test": "tests/test_bien_the_bao_cao_ca_20261216.py"
   },
   {
    "ma": "BC-K18-THAY-STROBE",
    "chot": "[Báo cáo ca] K18: CARE thay STROBE/RECORD/CROSS ở bản thảo",
    "tep": "tools/tieu_chi_ban_thao.py",
-   "cu": "    \"CARE 2013\": (\"STROBE 2007\", \"RECORD 2015\", \"CROSS 2021\")}",
-   "moi": "    \"CARE 2013\": ()}",
+   "cu": "    \"CARE 2013\": (\"STROBE 2007\", \"RECORD 2015\", \"CROSS 2021\"),",
+   "moi": "    \"CARE 2013\": (),",
    "test": "tests/test_bien_the_bao_cao_ca_20261216.py"
   },
   {
@@ -133,7 +133,7 @@
    "ma": "BC-DIEN-GIAI-CHI-CA",
    "chot": "[Báo cáo ca] G6.5 chỉ miễn KTC cho đúng biến thể báo cáo ca",
    "tep": "tools/dien_giai_ket_qua.py",
-   "cu": "    mo_ta_mot_ca = bien_the_g1(out_dir) == \"case_report\"",
+   "cu": "    mo_ta_mot_ca = bien_the_g1(out_dir) in (\"case_report\", \"consensus_delphi\")",
    "moi": "    mo_ta_mot_ca = True",
    "test": "tests/test_bien_the_bao_cao_ca_20261216.py"
   },

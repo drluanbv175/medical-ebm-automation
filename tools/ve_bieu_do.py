@@ -99,6 +99,10 @@ HINH: Dict[str, tuple] = {
     # 16/12/2026 (báo cáo ca): dòng thời gian của chỉ số lâm sàng (CARE 2013 mục 7, 10a; Gagnier 2013, PMID 24228906)
     "dong_thoi_gian_ca": ("bieu_do_mo_ta_ca.py", "dong-thoi-gian-ca", "báo cáo ca: diễn tiến chỉ số lâm sàng theo các "
                           "mốc của dòng thời gian (mô tả, không KTC)"),
+    # 16/12/2026 (đồng thuận Delphi): % chấm 7–9 từng mục qua các vòng + ngưỡng (ACCORD 2024 mục R4; Gattrell 2024,
+    # PMID 38261576)
+    "delphi_phan_tram": ("bieu_do_delphi.py", "delphi-phan-tram", "đồng thuận Delphi: phần trăm chấm 7–9 từng mục qua "
+                         "các vòng, đường ngưỡng đồng thuận (mô tả, không KTC)"),
     # 11/12/2026 (YC-06 — gộp mạng lưới): hình học mạng lưới (PRISMA-NMA S3) + so với tham chiếu (PRISMA-NMA mục 21)
     "nma_mang_luoi": ("bieu_do_gop_mang_luoi.py", "nma-mang-luoi", "gộp mạng lưới: nút = can thiệp, cạnh = so sánh "
                       "trực tiếp (độ dày theo số nghiên cứu)"),
@@ -241,6 +245,12 @@ DANH_MUC: Dict[str, Dict[str, Any]] = {
     "mo_ta_ca": {"chuan": "CARE 2013 (mục 7: dòng thời gian bằng bảng/hình; mục 10a: diễn tiến qua các lần theo dõi — "
                           "Gagnier 2013, PMID 24228906)",
                  "bat_buoc": ["dong_thoi_gian_ca"], "khuyen_nghi": [], "khi_phu_hop": {}},
+    # 16/12/2026 (đồng thuận chuyên gia Delphi, biến thể consensus_delphi của `bien_the_thiet_ke`): ACCORD 2024 mục R3
+    # đòi số người tham gia TỪNG vòng (sơ đồ luồng hội đồng: mời → phản hồi vòng 1 → không phản hồi các vòng sau) và
+    # mục R4 kết quả định lượng cuối từng mục (hình phần trăm chấm 7–9 qua các vòng kèm ngưỡng).
+    "delphi": {"chuan": "ACCORD 2024 (mục R3: người tham gia từng vòng; mục R4: kết quả định lượng từng mục — "
+                        "Gattrell 2024, PMID 38261576)",
+               "bat_buoc": ["so_do_luong", "delphi_phan_tram"], "khuyen_nghi": [], "khi_phu_hop": {}},
     # 11/12/2026 (YC-06 — gộp mạng lưới, biến thể network_meta_analysis của `bien_the_thiet_ke`): PRISMA-NMA 2015
     # (Hutton 2015, PMID 26030634) mục 17 (sơ đồ luồng chọn nghiên cứu — cùng các hộp PRISMA), S3 (trình bày hình học
     # mạng lưới) và 21 (kết quả tổng hợp kèm độ tin cậy). Nguy cơ sai lệch từng nghiên cứu (mục 19) là hình bắt buộc như
@@ -448,6 +458,18 @@ MAU_SO_DO_LUONG["gop_mang_luoi"] = MAU_SO_DO_LUONG["sr_ma"]   # PRISMA-NMA mục
 # 1 người phân tích của G6 (`n_total` của lượt mo_ta_ca).
 MAU_SO_DO_LUONG["mo_ta_ca"] = [("Người bệnh được xét báo cáo vì lý do báo cáo", "chinh", "", ""),
                                ("Người bệnh ký đồng ý cho công bố — đưa vào báo cáo ca", "chinh", "", "")]
+
+# 16/12/2026 (loại 4/23 — đồng thuận chuyên gia Delphi): ACCORD 2024 mục R3 — số chuyên gia được mời, số phản hồi
+# vòng 1 và số không phản hồi các vòng sau. Người đã chấm ≥ 1 vòng VẪN ở phân tích của các vòng đã chấm (mẫu số mỗi
+# vòng là số phản hồi vòng đó — `mo_hinh_delphi`) ⇒ hộp bỏ cuộc giữa vòng là «ghi_nhan» (có số, không ra khỏi luồng);
+# hộp cuối = số thành viên phân tích của G6 (`n_total` của lượt delphi).
+_TRUC_DP = [("Chuyên gia được mời tham gia hội đồng", "chinh", "", ""),
+            ("Không phản hồi vòng 1", "loai", "", "Không trả lời thư mời: ; Từ chối tham gia: ; Lý do khác: "),
+            ("Phản hồi vòng 1", "chinh", "", ""),
+            ("Không phản hồi vòng cuối (vẫn trong phân tích các vòng đã chấm)", "ghi_nhan", "",
+             "Không trả lời vòng sau: ; Rút khỏi hội đồng: ; Lý do khác: "),
+            ("Đưa vào phân tích (mẫu số mỗi vòng là số phản hồi vòng đó)", "chinh", "", "")]
+MAU_SO_DO_LUONG["delphi"] = _TRUC_DP
 MAU_SO_DO_LUONG_HAI_MAU: Dict[str, List[Tuple[str, str, str, str]]] = {"truoc_sau": [
     x for nh in ("Thời kỳ trước", "Thời kỳ sau") for x in (
         ("Đối tượng tiềm năng được tiếp cận", "chinh", nh, ""),

@@ -1176,6 +1176,11 @@ def sinh_du_lieu(thiet_ke: str, bien_so: Mapping[str, Any], g3: Mapping[str, Any
         # 16/12/2026 (loại 3/23 — báo cáo ca): MỘT dòng, giá trị từng mốc do kịch bản khai sẵn (diễn tiến lâm sàng
         # MÔ PHỎNG của một người bệnh) — không rút số ngẫu nhiên, không theo N của G3
         return [dict(bien_the["mo_ta_ca"]["hang"])]
+    if bien_the and bien_the.get("delphi"):
+        # 16/12/2026 (loại 4/23 — đồng thuận Delphi): mỗi dòng một thành viên hội đồng, điểm chấm từng mục ở từng vòng
+        # do kịch bản khai sẵn (tất định — không rút số ngẫu nhiên, không theo N của G3: G3 là số người MỜI, dữ liệu
+        # là người đã chấm ≥ 1 vòng)
+        return [dict(r) for r in bien_the["delphi"]["hang"]]
     if bien_the and bien_the.get("mr"):
         return _sinh_mr(bien_the["mr"])
     p0 = float(g3.get("p0") or g3.get("prevalence") or 0.3)
@@ -2701,6 +2706,7 @@ class TronVong:
         its = self._dem_giai_doan_its(ten_nhanh, n_cuoi, dt)
         cuoi = {t: v[0] for t, v in its.items()} if its else self._chia_nhanh_luong(ten_nhanh, n_cuoi, dt)
         bo_cuoc = self._bo_cuoc_do_lap(dt)
+        n_moi_dp = int(((self.kb.get("bien_the") or {}).get("delphi") or {}).get("n_moi") or 0)
 
         def _dien(hop: List[Dict[str, str]], n_hop_cuoi: int, nhanh: str = "") -> int:
             """Điền ngược từ hộp chính cuối; trả n hộp chính ĐẦU của chuỗi."""
@@ -2729,6 +2735,10 @@ class TronVong:
                     # theo nhóm như `_chia_nhanh_luong`: nhánh đầu = giá trị 1); KHÔNG cộng vào luồng (vẫn phân tích).
                     # 15/12/2026 (thí điểm): người mất theo dõi trước mốc cuối (cột giữ chân = 0), theo nhóm
                     k = min(cur, bo_cuoc.get(("1" if ten_nhanh.index(nhanh) == 0 else "0") if nhanh else "", 0))
+                elif r["loai"] == "loai" and ten.startswith("không phản hồi vòng 1") and n_moi_dp >= cur:
+                    # 16/12/2026 (loại 4/23 — Delphi, ACCORD 2024 mục R3): số người được mời (khoá ở G1) trừ số phản
+                    # hồi vòng 1 (= hộp chính kế sau) — không phải tỷ lệ mô phỏng
+                    k = n_moi_dp - cur
                 elif (any(x in ten for x in self._HOP_LOAI_THEO_DU_LIEU) and not ten_nhanh and n_ds >= cur
                       and hop is truc):
                     k = n_ds - cur  # số người tham gia có trong dữ liệu khoá nhưng không vào phân tích chính
@@ -2780,6 +2790,24 @@ class TronVong:
             for tep in sorted((self.out / "05_clean_locked").glob("*.csv")) if td else []:
                 with tep.open(encoding="utf-8", newline="") as f:
                     ra[""] = sum(1 for r in csv.DictReader(f) if str(r.get(td) or "").strip() in ("0", "0.0"))
+                break
+            return ra
+        if ts.get("loai_dac_thu") == "delphi":
+            # 16/12/2026 (loại 4/23): hộp ghi nhận «Không phản hồi vòng cuối» = thành viên đã chấm ≥ 1 vòng nhưng trống
+            # MỌI cột vòng cuối (cột thứ `so_vong` của mỗi mục — `mo_hinh_delphi.nhom_muc`) trong dữ liệu khoá; họ vẫn
+            # ở mẫu số các vòng đã chấm nên không trừ khỏi luồng
+            import mo_hinh_delphi as MDP  # noqa: PLC0415
+
+            try:
+                nhom = MDP.nhom_muc(list(ts.get("cot_muc") or []), int(ts.get("so_vong") or 0))
+            except (MDP.TuChoi, TypeError, ValueError):
+                return {}
+            cuoi, ra = [g[-1] for g in nhom], {"": 0}
+            for tep in sorted((self.out / "05_clean_locked").glob("*.csv")):
+                with tep.open(encoding="utf-8", newline="") as f:
+                    ra[""] = sum(1 for r in csv.DictReader(f)
+                                 if any(str(r.get(c) or "").strip() for g in nhom for c in g)
+                                 and not any(str(r.get(c) or "").strip() for c in cuoi))
                 break
             return ra
         td = ((getattr(self, "kb", None) or {}).get("bien_the") or {}).get("thi_diem") or {}
@@ -3135,6 +3163,25 @@ class TronVong:
             c = next((x for x in dt.get("chi_so") or [] if str(x.get("chi_so")) == so), None) or {}
             v = c.get({"ca_cuoi": "cuoi", "ca_thay_doi": "thay_doi"}[ten])
             return None if v is None else {"uoc": v, "ci": None, "p": None, "nguon": tep_tom, "so_le": 1}
+        if lay.startswith(("dp_muc:", "dp_so:")) or lay == "dp_phan_hoi":
+            # 16/12/2026 (loại 4/23 — đồng thuận Delphi): % chấm 7–9 ở vòng cuối của mục j («dp_muc:j»), số mục theo
+            # phân loại cuối («dp_so:dua_vao|loai|chua_dong_thuan»), % phản hồi vòng cuối trên số được mời
+            # («dp_phan_hoi») — mô tả ý kiến của hội đồng chọn có chủ đích, không KTC, không p (bảng ghi «—»). Chỉ
+            # đọc khi tóm tắt là lượt Delphi. Tỷ lệ giữ ĐÚNG thang 0–1 của tệp kết quả (bảng chính G6.5 đối chiếu số
+            # với G6_analysis_summary.json — nhân 100 thì «92,0» không có trong tệp); lời văn vẫn in phần trăm.
+            if tom.get("loai_dac_thu") != "delphi":
+                return None
+            if lay == "dp_phan_hoi":
+                v_ = ((dt.get("vong") or [{}])[-1]).get("ty_le_phan_hoi")
+                return None if v_ is None else {"uoc": v_, "ci": None, "p": None, "nguon": tep_tom, "so_le": 3}
+            ten, so = lay.split(":", 1)
+            if ten == "dp_so":
+                v_ = dt.get({"dua_vao": "so_dua_vao", "loai": "so_loai",
+                             "chua_dong_thuan": "so_chua_dong_thuan"}.get(so, ""))
+                return None if v_ is None else {"uoc": v_, "ci": None, "p": None, "nguon": tep_tom, "so_le": 0}
+            m_ = next((x for x in dt.get("muc") or [] if str(x.get("muc")) == so), None) or {}
+            v_ = ((m_.get("vong") or [{}])[-1]).get("p_dong_y")
+            return None if v_ is None else {"uoc": v_, "ci": None, "p": None, "nguon": tep_tom, "so_le": 3}
         if lay == "n1_gop":
             # 11/12/2026 (YC-06 — trọn vòng loạt N-of-1): hiệu B − A gộp = t một mẫu trên trung bình từng người (KTC
             # theo t, df = m − 1; Jiang 2025, PMID 40690192). Chỉ đọc khi tóm tắt là lượt N-of-1.
@@ -3500,6 +3547,8 @@ class TronVong:
             gt.update(self._gia_tri_mr(dt))
         if tom.get("loai_dac_thu") == "mo_ta_ca":
             gt.update(self._gia_tri_mo_ta_ca(dt))
+        if tom.get("loai_dac_thu") == "delphi":
+            gt.update(self._gia_tri_delphi(dt))
         mi = tom.get("multiple_imputation") or {}
         if mi.get("pct_missing_rows") is not None:
             gt["pct_thieu"] = self._so_vn(float(mi["pct_missing_rows"]), 1)
@@ -3563,6 +3612,35 @@ class TronVong:
             i = c.get("chi_so")
             for k in ("dau", "cuoi", "thay_doi", "thay_doi_pt", "nho_nhat", "lon_nhat"):
                 gt[f"ca{i}_{k}"] = so(c.get(k))
+        return {k: v for k, v in gt.items() if v is not None}
+
+    def _gia_tri_delphi(self, dt: Mapping[str, Any]) -> Dict[str, Any]:
+        """16/12/2026 (loại 4/23): chỗ giữ lời văn của đồng thuận Delphi — số mời, số thành viên, số vòng, ngưỡng (%),
+        số phản hồi + % từng vòng (`dp_ph<r>`, `dp_ph<r>_pt`; `dp_ph_cuoi*` cho vòng cuối), số mục theo phân loại cuối,
+        số mục đổi trạng thái ở vòng cuối và % chấm 7–9 vòng cuối của từng mục (`dp_m<j>`) — đọc thẳng khoá engine ghi
+        (`mo_hinh_delphi.phan_tich`), một chữ số lẻ."""
+        def so(x: Any, le: int = 1) -> Optional[str]:
+            return self._so_vn(float(x), le) if isinstance(x, (int, float)) else None
+
+        gt: Dict[str, Any] = {"dp_moi": dt.get("n_moi"), "dp_n": dt.get("n_thanh_vien"), "dp_vong": dt.get("so_vong"),
+                              "dp_so_muc": dt.get("so_muc"), "dp_dua_vao": dt.get("so_dua_vao"),
+                              "dp_loai": dt.get("so_loai"), "dp_chua": dt.get("so_chua_dong_thuan"),
+                              "dp_doi": dt.get("so_doi_trang_thai_cuoi"),
+                              "dp_nguong": so(100 * dt["nguong"], 0) if isinstance(dt.get("nguong"), (int, float))
+                              else None}
+        vong = dt.get("vong") or []
+        for v in vong:
+            gt[f"dp_ph{v.get('vong')}"] = v.get("n_phan_hoi")
+            if isinstance(v.get("ty_le_phan_hoi"), (int, float)):
+                gt[f"dp_ph{v.get('vong')}_pt"] = so(100 * v["ty_le_phan_hoi"])
+        if vong:
+            gt["dp_ph_cuoi"] = vong[-1].get("n_phan_hoi")
+            if isinstance(vong[-1].get("ty_le_phan_hoi"), (int, float)):
+                gt["dp_ph_cuoi_pt"] = so(100 * vong[-1]["ty_le_phan_hoi"])
+        for m in dt.get("muc") or []:
+            x = ((m.get("vong") or [{}])[-1]).get("p_dong_y")
+            if isinstance(x, (int, float)):
+                gt[f"dp_m{m.get('muc')}"] = so(100 * x)
         return {k: v for k, v in gt.items() if v is not None}
 
     def _gia_tri_mr(self, dt: Mapping[str, Any]) -> Dict[str, Any]:

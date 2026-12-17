@@ -277,6 +277,11 @@ HO_SAP = (
     # trên MỘT người bệnh (suy biến, sai đối tượng — CARE 2013 chỉ đòi trình bày ca) vẫn qua G6-AUTO-09. Dò bằng
     # `_MO_TA_CA_RE` trên §4 đã bỏ ô «[CẦN …]».
     ("mo_ta_ca", ("bao cao ca lam sang", "case report")),
+    # ĐỒNG THUẬN CHUYÊN GIA DELPHI (16/12/2026, loại 4/23 — biến thể consensus_delphi) — họ RIÊNG và ĐỘC QUYỀN: khối §4
+    # nhắc «trung vị, tứ phân vị», «phần trăm chấm 7–9» — để họ mô tả tỷ lệ (KTC Wilson) hay so sánh hai nhóm lọt vào
+    # thì script suy luận trên một hội đồng chọn có chủ đích (sai đối tượng — ACCORD 2024 chỉ đòi tổng hợp điểm chấm
+    # từng mục theo định nghĩa đồng thuận định trước) vẫn qua G6-AUTO-09. Dò bằng `_DELPHI_RE` trên §4 bỏ ô «[CẦN …]».
+    ("delphi", ("delphi",)),
     # GỘP MẠNG LƯỚI (11/12/2026, YC-06 — biến thể network_meta_analysis) — họ RIÊNG và ĐỘC QUYỀN: khối mạng lưới nhắc
     # «phân tích gộp», «hiệu ứng ngẫu nhiên» (meta cặp đôi) — để họ meta lọt vào thì script gộp cặp đôi (chỉ chứng cứ
     # trực tiếp, bỏ so sánh gián tiếp và kiểm tra không nhất quán — PRISMA-NMA S1–S5, Hutton 2015) vẫn qua G6-AUTO-09.
@@ -373,6 +378,9 @@ _N_CUA_1_RE = re.compile(r"\bn-of-1\b|\bn of 1\b")
 #: báo cáo ca lâm sàng — tên thiết kế tường minh (đã bỏ dấu, chữ thường); «chuỗi ca» (case series) và «báo cáo cá nhân»
 #: KHÔNG tính
 _MO_TA_CA_RE = re.compile(r"\bbao cao ca lam sang\b|\bcase report\b")
+#: đồng thuận chuyên gia theo kỹ thuật Delphi — tên kỹ thuật tường minh (đã bỏ dấu, chữ thường); «đồng thuận» trần
+#: (giới hạn đồng thuận Bland–Altman, ICC đồng thuận) và nhóm danh nghĩa KHÔNG tính
+_DELPHI_RE = re.compile(r"\bdelphi\b")
 #: gộp mạng lưới — tên phương pháp tường minh (đã bỏ dấu, chữ thường); «gộp» trần là phân tích gộp cặp đôi
 _GOP_MANG_LUOI_RE = re.compile(r"gop mang luoi|network[- ]meta[- ]?analy|mixed[- ]treatment comparison")
 
@@ -402,6 +410,11 @@ def _co_mo_ta_ca(sap4: str) -> bool:
     return bool(_MO_TA_CA_RE.search(re.sub(r"\[[^\]]*\]", " ", bo_dau_d(sap4 or ""))))
 
 
+def _co_delphi(sap4: str) -> bool:
+    """SAP §4 khai đồng thuận chuyên gia Delphi: bỏ mọi ô «[…]» chưa điền rồi dò `_DELPHI_RE`."""
+    return bool(_DELPHI_RE.search(re.sub(r"\[[^\]]*\]", " ", bo_dau_d(sap4 or ""))))
+
+
 def _co_mot_nhanh(sap4: str) -> bool:
     """SAP §4 khai phân tích thử nghiệm một nhánh: bỏ mọi ô «[…]» chưa điền rồi dò `_MOT_NHANH_RE`."""
     return bool(_MOT_NHANH_RE.search(re.sub(r"\[[^\]]*\]", " ", bo_dau_d(sap4 or ""))))
@@ -425,7 +438,7 @@ def ho_mo_hinh(sap4: str) -> set:
     bd_d = bd.replace("đ", "d")
     ho = {ten for ten, tu in HO_SAP if ten not in ("do_lap", "canh_tranh", "diem_xu_huong", "nhi_thuc_am", "dong_thuan",
                                                     "mot_nhanh", "mr", "ban_do", "n_cua_1", "mo_ta_ca",
-                                                    "gop_mang_luoi")
+                                                    "delphi", "gop_mang_luoi")
           and any(t in (bd_d if ten in ("logistic_dk", "its") else bd) for t in tu)}
     # PLS-SEM là phân tích chính DUY NHẤT của SAP khai nó — mọi họ khác mà từ khoá trong khối đó kích hoạt không phải
     # phương pháp thay thế
@@ -466,6 +479,11 @@ def ho_mo_hinh(sap4: str) -> set:
     # ⇒ giữ tập họ cũ.
     if _co_mo_ta_ca(sap4) and not (ho & {"roc", "logistic_dk", "cox"}):
         return {"mo_ta_ca"}
+    # 16/12/2026 (loại 4/23): tổng hợp điểm chấm Delphi là phân tích chính DUY NHẤT — «trung vị, tứ phân vị», «phần trăm
+    # chấm 7–9» trong khối là thành phần của cùng bộ máy (`mo_hinh_delphi`). Có họ chính khác (ROC, logistic có điều
+    # kiện, Cox) ⇒ giữ tập họ cũ.
+    if _co_delphi(sap4) and not (ho & {"roc", "logistic_dk", "cox"}):
+        return {"delphi"}
     # 11/12/2026 (YC-06): gộp mạng lưới là phân tích chính DUY NHẤT — «phân tích gộp», «hiệu ứng ngẫu nhiên», «REML»
     # trong khối là thành phần của cùng bộ máy (`mo_hinh_gop_mang_luoi`). Có họ chính khác (ROC, logistic có điều kiện,
     # Cox) ⇒ giữ tập họ cũ. Mạng lưới có thử nghiệm NHIỀU NHÁNH hay khung Bayes vẫn là phương pháp ngoài phạm vi
