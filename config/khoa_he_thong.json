@@ -2618,6 +2618,35 @@
     "vai": "he_thong",
     "ma": "khoa_he_thong"
    }
+  },
+  {
+   "ma": "TD-20261217-v1-77",
+   "phien_ban": 1,
+   "luc": "2026-12-17T08:26:26Z",
+   "ly_do": "Sổ đột biến loại 12/23 (liên quan di truyền): sửa sổ cùng lúc sửa chốt — 4 mục M3-G6-BANG1-HB, M5-G6-BANG1-LOAI, ST-SAP7-PHU-DINH, ST-K18-TEN-THIET-KE lệch mã sau khi thêm nhánh di_truyen; giữ nguyên ngữ nghĩa đột biến, đo lại 4/4 bị bắt",
+   "tep": [
+    "config/dot_bien/sinh-thai-20261217.json",
+    "config/dot_bien_dinh_ky.json"
+   ],
+   "can_cu": [
+    {
+     "loai": "commit",
+     "gia_tri": "7b30663d"
+    },
+    {
+     "loai": "tieu_chi",
+     "gia_tri": "tests/test_diem_xu_huong_g6_20261206.py"
+    },
+    {
+     "loai": "tieu_chi",
+     "gia_tri": "tools/kiem_gia_lap_16.py"
+    }
+   ],
+   "capa": null,
+   "tac_nhan": {
+    "vai": "he_thong",
+    "ma": "khoa_he_thong"
+   }
   }
  ]
 }
