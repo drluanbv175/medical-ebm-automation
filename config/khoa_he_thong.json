@@ -2435,6 +2435,39 @@
     "vai": "he_thong",
     "ma": "khoa_he_thong"
    }
+  },
+  {
+   "ma": "TD-20261217-v1-72",
+   "phien_ban": 1,
+   "luc": "2026-12-17T03:50:11Z",
+   "ly_do": "Phạm vi mọi loại nghiên cứu — loại 10/23 chuỗi ca tự đối chứng, bản vá sau lượt test liên quan: mẫu script G6-AUTO-09 cho ba mục ngoài phạm vi SCCS; sổ đột biến không còn mục lệch",
+   "tep": [
+    "config/dot_bien/sccs-20261217.json",
+    "config/dot_bien_dinh_ky.json",
+    "tests/test_ngoai_pham_vi_g6_20261206.py",
+    "tools/co_mau_bien_the.py",
+    "tools/g6_quality_gate.py",
+    "tools/run_g7_auto.py"
+   ],
+   "can_cu": [
+    {
+     "loai": "commit",
+     "gia_tri": "17fd829b"
+    },
+    {
+     "loai": "tieu_chi",
+     "gia_tri": "tests/test_ngoai_pham_vi_g6_20261206.py"
+    },
+    {
+     "loai": "tieu_chi",
+     "gia_tri": "tools/kiem_gia_lap_16.py"
+    }
+   ],
+   "capa": null,
+   "tac_nhan": {
+    "vai": "he_thong",
+    "ma": "khoa_he_thong"
+   }
   }
  ]
 }
