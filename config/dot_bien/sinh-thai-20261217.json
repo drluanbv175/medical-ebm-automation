@@ -29,8 +29,8 @@
       "ma": "ST-SAP7-PHU-DINH",
       "chot": "[Sinh thái] SAP §7 mở đầu «Không áp dụng — …» (K17 STROBE 7 đọc là phủ định)",
       "tep": "tools/bien_the_thiet_ke.py",
-      "cu": "\"tuong_tac_sap7\": (\"Không áp dụng — mô hình chính không có số hạng tương tác",
-      "moi": "\"tuong_tac_sap7\": (\"Mô hình chính không có số hạng tương tác",
+      "cu": "\"tuong_tac_sap7\": (\"Không áp dụng — mô hình chính không có số hạng tương tác và không phân tích nhóm nhỏ",
+      "moi": "\"tuong_tac_sap7\": (\"Mô hình chính không có số hạng tương tác và không phân tích nhóm nhỏ",
       "test": "tests/test_bien_the_sinh_thai_20261217.py"
     },
     {
@@ -365,8 +365,8 @@
       "ma": "ST-K18-TEN-THIET-KE",
       "chot": "[Sinh thái] K18 STROBE 1a nhận tên «nghiên cứu sinh thái»",
       "tep": "tools/tieu_chi_ban_thao.py",
-      "cu": "r\"(nghiên cứu|thiết kế|phân tích) sinh thái|ecologic(al)? (study|design|analysis)\")",
-      "moi": "r\"(nghiên cứu|thiết kế|phân tích) sinh thái_tat|ecologic(al)? (study|design|analysis)\")",
+      "cu": "r\"(nghiên cứu|thiết kế|phân tích) sinh thái|ecologic(al)? (study|design|analysis)|\"",
+      "moi": "r\"(nghiên cứu|thiết kế|phân tích) sinh thái_tat|ecologic(al)? (study|design|analysis)|\"",
       "test": "tests/test_bien_the_sinh_thai_20261217.py"
     },
     {
