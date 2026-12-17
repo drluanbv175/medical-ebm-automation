@@ -196,6 +196,14 @@ DANH_MUC: Dict[str, Dict[str, Any]] = {
     # luồng hai phần mẫu; ước lượng HR từ Cox có trọng số (Prentice chính, Barlow độ nhạy; thô và hiệu chỉnh) là forest
     # bắt buộc của thuần tập (STROBE 16a). Không đòi Kaplan–Meier: KM thường trên mẫu ca–thuần tập lệch vì ca bị chọn
     # thừa (Sharp 2014: KM phải tính tới việc chọn thừa ca — bộ máy chưa có).
+    # 17/12/2026 (loại 10/23 — chuỗi ca tự đối chứng, biến thể self_controlled_case_series của `bien_the_thiet_ke`):
+    # STROBE 13a + Petersen 2016 (PMID 27618829) đòi số ca xác định, số ca có phơi nhiễm trong giai đoạn quan sát (mẫu)
+    # và số ca phân tích ⇒ sơ đồ luồng một trục; IRR cửa sổ nguy cơ (chính · nhóm nhỏ · độ nhạy) là forest bắt buộc
+    # (STROBE 16a); phân bố ngày biến cố quanh ngày phơi nhiễm là hình kiểm cửa sổ và phơi nhiễm phụ thuộc biến cố.
+    "sccs": {"chuan": _STROBE_LUONG + " · chuỗi ca tự đối chứng: số ca xác định, số ca có phơi nhiễm trong giai đoạn "
+                                      "quan sát và số ca phân tích (Petersen 2016, PMID 27618829)",
+             "bat_buoc": ["so_do_luong", "forest_uoc_luong"], "khuyen_nghi": ["thieu"],
+             "khi_phu_hop": {"nhom_nho": "có phân tích nhóm nhỏ định trước"}},
     "ca_thuan_tap": {"chuan": _STROBE_LUONG + " · ca–thuần tập: số người thuần tập nguồn, tiểu thuần tập, ca trong và "
                                              "ngoài tiểu thuần tập (Sharp 2014, PMID 24972092)",
                      "bat_buoc": ["so_do_luong", "forest_uoc_luong"], "khuyen_nghi": ["thieu"],
@@ -598,6 +606,20 @@ _TRUC_CT = [("Người của thuần tập nguồn trong khung thời gian theo 
               ("Bị loại khỏi phân tích", "loai", nh, "Không trích được phơi nhiễm: ; Thiếu hiệp biến: "),
               ("Đưa vào phân tích", "chinh", nh, ""))]
 MAU_SO_DO_LUONG["ca_thuan_tap"] = _TRUC_CT
+# 17/12/2026 (loại 10/23 — chuỗi ca tự đối chứng): STROBE 13a + Petersen 2016 (PMID 27618829): số ca có biến cố được
+# xác định trong khung thời gian, số ca KHÔNG có phơi nhiễm bắt đầu trong giai đoạn quan sát (không thuộc mẫu — không
+# mang thông tin về IRR), số ca thuộc mẫu, số ca bị loại khỏi phân tích (thiếu ngày) và số ca phân tích. Một trục — mỗi
+# người là đối chứng của chính mình, không có nhóm so sánh. Cùng khuôn cho hồ sơ có sẵn và tiến cứu.
+_TRUC_SCCS = [("Ca có biến cố được xác định trong khung thời gian nghiên cứu", "chinh", "", ""),
+              # STROBE 2007 13b: câu §1 Tuyển chọn của G7 nêu LÝ DO ca không vào mẫu
+              ("Không tham gia mẫu chuỗi ca tự đối chứng do không có phơi nhiễm bắt đầu trong giai đoạn quan sát",
+               "loai", "", ""),
+              ("Mẫu chuỗi ca tự đối chứng: ca có phơi nhiễm bắt đầu trong giai đoạn quan sát", "chinh", "", ""),
+              ("Bị loại khỏi phân tích", "loai", "", "Thiếu ngày biến cố hoặc ngày phơi nhiễm: "),
+              ("Đưa vào phân tích", "chinh", "", "")]
+MAU_SO_DO_LUONG["sccs"] = _TRUC_SCCS
+MAU_SO_DO_LUONG_HOI_CUU["sccs"] = _TRUC_SCCS
+MAU_SO_DO_LUONG_BIEN_THE["sccs"] = _TRUC_SCCS
 MAU_SO_DO_LUONG_HOI_CUU["ca_thuan_tap"] = _TRUC_CT
 MAU_SO_DO_LUONG_BIEN_THE["ca_thuan_tap"] = _TRUC_CT
 # 08/12/2026: thử nghiệm một nhánh — cùng khuôn với danh mục hình «mot_nhanh» (G6, khung đề cương và đề cương nộp đọc

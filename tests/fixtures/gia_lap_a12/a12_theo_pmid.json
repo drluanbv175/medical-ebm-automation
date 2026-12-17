@@ -2552,6 +2552,27 @@
     "pubmed"
    ],
    "source": "pubmed"
+  },
+  "7766778": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
+  "16220518": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
+  "27618829": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
   }
  },
  "metadata": {
@@ -8833,6 +8854,59 @@
    "volume": "16",
    "issue": "6",
    "pages": "717-26"
+  },
+  "7766778": {
+   "status": "resolved",
+   "title": "Relative incidence estimation from case series for vaccine safety evaluation.",
+   "authors": "Farrington CP",
+   "journal": "Biometrics",
+   "year": "1995",
+   "doi": null,
+   "n_authors": 1,
+   "authors_6": [
+    "Farrington CP"
+   ],
+   "journal_abbr": "Biometrics",
+   "volume": "51",
+   "issue": "1",
+   "pages": "228-35"
+  },
+  "16220518": {
+   "status": "resolved",
+   "title": "Tutorial in biostatistics: the self-controlled case series method.",
+   "authors": "Whitaker HJ, Farrington CP, Spiessens B, Musonda P",
+   "journal": "Statistics in medicine",
+   "year": "2006",
+   "doi": "10.1002/sim.2302",
+   "n_authors": 4,
+   "authors_6": [
+    "Whitaker HJ",
+    "Farrington CP",
+    "Spiessens B",
+    "Musonda P"
+   ],
+   "journal_abbr": "Stat Med",
+   "volume": "25",
+   "issue": "10",
+   "pages": "1768-97"
+  },
+  "27618829": {
+   "status": "resolved",
+   "title": "Self controlled case series methods: an alternative to standard epidemiological study designs.",
+   "authors": "Petersen I, Douglas I, Whitaker H",
+   "journal": "BMJ (Clinical research ed.)",
+   "year": "2016",
+   "doi": "10.1136/bmj.i4515",
+   "n_authors": 3,
+   "authors_6": [
+    "Petersen I",
+    "Douglas I",
+    "Whitaker H"
+   ],
+   "journal_abbr": "BMJ",
+   "volume": "354",
+   "issue": "",
+   "pages": "i4515"
   }
  }
 }

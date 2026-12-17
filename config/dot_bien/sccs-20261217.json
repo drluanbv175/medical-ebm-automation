@@ -1,0 +1,253 @@
+{
+  "ghi_chu": "Mảnh của PR biến thể chuỗi ca tự đối chứng (17/12/2026 — self_controlled_case_series, STROBE 2007 của mã chuỗi thuần tập; Farrington 1995 PMID 7766778, Whitaker 2006 PMID 16220518, Petersen 2016 PMID 27618829): bộ máy Poisson có điều kiện theo người `mo_hinh_sccs` khớp R coxph phân tầng tới 1e-8; bộ tính lực chính xác (nhị thức) khớp mô phỏng; họ SAP «sccs» độc quyền; G6 đọc cửa sổ nguy cơ từ G1; ba kiểm giả định; kịch bản trọn vòng cohort_sccs.",
+  "dot_bien": [
+    {
+      "ma": "SC-MA-CHUOI",
+      "chot": "[SCCS] Biến thể ghim mã chuỗi thuần tập",
+      "tep": "tools/bien_the_thiet_ke.py",
+      "cu": "một đợt phơi nhiễm mỗi ca\",\n    \"ma_chuoi\": (\"cohort\",),",
+      "moi": "một đợt phơi nhiễm mỗi ca\",\n    \"ma_chuoi\": (\"case_control\",),",
+      "test": "tests/test_bien_the_sccs_20261217.py"
+    },
+    {
+      "ma": "SC-BI-DANH",
+      "chot": "[SCCS] Bí danh chuoi_ca_tu_doi_chung trỏ về biến thể",
+      "tep": "tools/bien_the_thiet_ke.py",
+      "cu": "\"chuoi_ca_tu_doi_chung\": \"self_controlled_case_series\",",
+      "moi": "",
+      "test": "tests/test_bien_the_sccs_20261217.py"
+    },
+    {
+      "ma": "SC-MH-CUA-SO-NGUY-CO",
+      "chot": "[SCCS] Độ dài cửa sổ nguy cơ tính cả hai đầu (ngày a…b)",
+      "tep": "tools/mo_hinh_sccs.py",
+      "cu": "lr = max(0, min(T, e + b) - max(1, e + a) + 1)",
+      "moi": "lr = max(0, min(T, e + b) - max(1, e + a))",
+      "test": "tests/test_bien_the_sccs_20261217.py"
+    },
+    {
+      "ma": "SC-MH-BIEN-CO-CUA-SO",
+      "chot": "[SCCS] Biến cố ngày cuối cửa sổ thuộc cửa sổ nguy cơ",
+      "tep": "tools/mo_hinh_sccs.py",
+      "cu": "vr = int(e + a <= d <= e + b)",
+      "moi": "vr = int(e + a <= d < e + b)",
+      "test": "tests/test_bien_the_sccs_20261217.py"
+    },
+    {
+      "ma": "SC-MH-CUA-SO-TRUOC",
+      "chot": "[SCCS] Cửa sổ trước phơi nhiễm dừng ở ngày e − 1",
+      "tep": "tools/mo_hinh_sccs.py",
+      "cu": "vp = int(e - w <= d <= e - 1)",
+      "moi": "vp = int(e - w <= d <= e)",
+      "test": "tests/test_bien_the_sccs_20261217.py"
+    },
+    {
+      "ma": "SC-MH-CA-THONG-TIN",
+      "chot": "[SCCS] Ca mang thông tin cần ≥ 2 loại khoảng",
+      "tep": "tools/mo_hinh_sccs.py",
+      "cu": "tt = (L > 0).sum(axis=1) >= 2",
+      "moi": "tt = (L > 0).sum(axis=1) >= 1",
+      "test": "tests/test_bien_the_sccs_20261217.py"
+    },
+    {
+      "ma": "SC-MH-NGOAI-QUAN-SAT",
+      "chot": "[SCCS] Từ chối ngày biến cố sau giai đoạn quan sát",
+      "tep": "tools/mo_hinh_sccs.py",
+      "cu": "if not 1 <= d <= T:",
+      "moi": "if not 1 <= d:",
+      "test": "tests/test_bien_the_sccs_20261217.py"
+    },
+    {
+      "ma": "SC-MH-TACH-HOAN-TOAN",
+      "chot": "[SCCS] Từ chối khoảng không có biến cố (tách hoàn toàn)",
+      "tep": "tools/mo_hinh_sccs.py",
+      "cu": "if V[tt, k].sum() == 0:",
+      "moi": "if V[tt, k].sum() < 0:",
+      "test": "tests/test_bien_the_sccs_20261217.py"
+    },
+    {
+      "ma": "SC-MH-SAI-SO-CHUAN",
+      "chot": "[SCCS] SE là căn của phương sai",
+      "tep": "tools/mo_hinh_sccs.py",
+      "cu": "b, sd = float(beta[k]), float(math.sqrt(Vb[k, k]))",
+      "moi": "b, sd = float(beta[k]), float(Vb[k, k])",
+      "test": "tests/test_bien_the_sccs_20261217.py"
+    },
+    {
+      "ma": "SC-MH-PP-KHONG-ALPHA",
+      "chot": "[SCCS] Câu phương pháp không viết «α = …» (G7-AUTO-06)",
+      "tep": "tools/mo_hinh_sccs.py",
+      "cu": "\"KTC 95% và p theo z (Wald); đặc điểm",
+      "moi": "\"KTC 95% và p theo z (Wald), α = 0,05; đặc điểm",
+      "test": "tests/test_bien_the_sccs_20261217.py"
+    },
+    {
+      "ma": "SC-CM-PI",
+      "chot": "[SCCS] π = rρ/(rρ + 1 − r)",
+      "tep": "tools/co_mau_bien_the.py",
+      "cu": "return r * irr / (r * irr + 1 - r)",
+      "moi": "return r * irr / (r * irr + 1)",
+      "test": "tests/test_bien_the_sccs_20261217.py"
+    },
+    {
+      "ma": "SC-CM-SE-WALD",
+      "chot": "[SCCS] Lực theo đúng SE Wald √(1/K + 1/(n − K))",
+      "tep": "tools/co_mau_bien_the.py",
+      "cu": "if abs(b) / math.sqrt(1 / k + 1 / (n - k)) > z:",
+      "moi": "if abs(b) / math.sqrt(1 / k) > z:",
+      "test": "tests/test_bien_the_sccs_20261217.py"
+    },
+    {
+      "ma": "SC-CM-TY-LE-PHOI-NHIEM",
+      "chot": "[SCCS] Tổng số ca chia tỷ lệ ca phơi nhiễm",
+      "tep": "tools/co_mau_bien_the.py",
+      "cu": "\"n\": math.ceil(n / ty_le_phoi_nhiem - 1e-9), \"n_phoi_nhiem\": n,",
+      "moi": "\"n\": n, \"n_phoi_nhiem\": n,",
+      "test": "tests/test_bien_the_sccs_20261217.py"
+    },
+    {
+      "ma": "SC-HD-HO-DOC-QUYEN",
+      "chot": "[SCCS] §4 SCCS chỉ ra MỘT họ «sccs» (không lọt Poisson giữa người)",
+      "tep": "tools/hop_dong_sap.py",
+      "cu": "    if (_co_sccs(sap4) and not (ho & {\"roc\", \"logistic_dk\"})",
+      "moi": "    if (False and _co_sccs(sap4) and not (ho & {\"roc\", \"logistic_dk\"})",
+      "test": "tests/test_bien_the_sccs_20261217.py"
+    },
+    {
+      "ma": "SC-HD-CHUOI-CA-TRAN",
+      "chot": "[SCCS] «chuỗi ca» trần không phải SCCS",
+      "tep": "tools/hop_dong_sap.py",
+      "cu": "_SCCS_RE = re.compile(r\"chuoi ca tu doi chung|",
+      "moi": "_SCCS_RE = re.compile(r\"chuoi ca|",
+      "test": "tests/test_bien_the_sccs_20261217.py"
+    },
+    {
+      "ma": "SC-G6-HO-SCRIPT",
+      "chot": "[SCCS] Cổng G6 nhận sccs_poisson_dk trên dòng thi hành",
+      "tep": "tools/g6_quality_gate.py",
+      "cu": "(\"sccs\", re.compile(r\"\\bsccs_poisson_dk\\s*\\(|\\bstandardsccs\\s*\\(\")),",
+      "moi": "(\"sccs\", re.compile(r\"\\bstandardsccs\\s*\\(\")),",
+      "test": "tests/test_bien_the_sccs_20261217.py"
+    },
+    {
+      "ma": "SC-G6-CUA-SO-G1",
+      "chot": "[SCCS] G6 đọc cửa sổ nguy cơ từ G1 (đầu…đầu + w − 1)",
+      "tep": "tools/run_g6_auto.py",
+      "cu": "v[\"time_col\"], v[\"sccs_cs\"] = qs, (int(a), int(a) + int(w) - 1)",
+      "moi": "v[\"time_col\"], v[\"sccs_cs\"] = qs, (int(a), int(a) + int(w))",
+      "test": "tests/test_bien_the_sccs_20261217.py"
+    },
+    {
+      "ma": "SC-GD-NGUONG-BIEN-CO",
+      "chot": "[SCCS] Giả định: < 10 biến cố trong cửa sổ là vi phạm",
+      "tep": "tools/gia_dinh_mo_hinh.py",
+      "cu": "elif bc >= MSC.BIEN_CO_TOI_THIEU:",
+      "moi": "elif bc >= 0:",
+      "test": "tests/test_bien_the_sccs_20261217.py"
+    },
+    {
+      "ma": "SC-GD-PHOI-NHIEM-PHU-THUOC",
+      "chot": "[SCCS] Giả định: IRR cửa sổ trước có ý nghĩa là vi phạm",
+      "tep": "tools/gia_dinh_mo_hinh.py",
+      "cu": "ra.append(_kiem(\"sccs\", \"phoi_nhiem_phu_thuoc\", ten, \"dat\", gt) if p >= NGUONG_P else",
+      "moi": "ra.append(_kiem(\"sccs\", \"phoi_nhiem_phu_thuoc\", ten, \"dat\", gt) if True else",
+      "test": "tests/test_bien_the_sccs_20261217.py"
+    },
+    {
+      "ma": "SC-SINH-NGAY-PHOI-NHIEM",
+      "chot": "[SCCS] Bộ sinh: ngày phơi nhiễm trong [e_min, e_max]",
+      "tep": "tools/gia_lap_tron_vong.py",
+      "cu": "        e = rng.randint(lo, hi)\n        trong = [rho if",
+      "moi": "        e = rng.randint(1, T)\n        trong = [rho if",
+      "test": "tests/test_bien_the_sccs_20261217.py"
+    },
+    {
+      "ma": "SC-KB-P0-THIET-KE",
+      "chot": "[SCCS] p0 G3 = w/T theo thiết kế",
+      "tep": "tools/gia_lap_bien_the_kho.py",
+      "cu": "\"p0\": round(p[\"cua_so\"] / p[\"quan_sat\"], 4),",
+      "moi": "\"p0\": 0.15,",
+      "test": "tests/test_bien_the_sccs_20261217.py"
+    },
+    {
+      "ma": "SC-MH-NGUY-CO-CHINH",
+      "chot": "[SCCS] Kiểm cửa sổ trước (mô hình chính) trả IRR cửa sổ nguy cơ của chính mô hình đó",
+      "tep": "tools/mo_hinh_sccs.py",
+      "cu": "h, hn = kq_chinh[\"truoc\"], kq_chinh[\"nguy_co\"]",
+      "moi": "h, hn = kq_chinh[\"truoc\"], kq_chinh[\"truoc\"]",
+      "test": "tests/test_bien_the_sccs_20261217.py"
+    },
+    {
+      "ma": "SC-MH-NGUY-CO-PHU",
+      "chot": "[SCCS] Mô hình phụ có cửa sổ trước trả IRR cửa sổ nguy cơ (cách xử lý khi vi phạm)",
+      "tep": "tools/mo_hinh_sccs.py",
+      "cu": "h, hn = b2[\"truoc\"], b2[\"nguy_co\"]",
+      "moi": "h, hn = b2[\"truoc\"], b2[\"truoc\"]",
+      "test": "tests/test_bien_the_sccs_20261217.py"
+    },
+    {
+      "ma": "SC-SAP-CUA-SO-TRUOC",
+      "chot": "[SCCS] SAP §5 nhận câu «tách cửa sổ trước phơi nhiễm» là cách xử lý định trước",
+      "tep": "tools/hop_dong_sap.py",
+      "cu": "\"sccs_cua_so_truoc\": re.compile(",
+      "moi": "\"sccs_cua_so_truoc_tat\": re.compile(",
+      "test": "tests/test_bien_the_sccs_20261217.py"
+    },
+    {
+      "ma": "SC-GD-DA-CHAY",
+      "chot": "[SCCS] Vi phạm phụ thuộc biến cố: bộ máy đã chạy mô hình có cửa sổ trước",
+      "tep": "tools/gia_dinh_mo_hinh.py",
+      "cu": "da = \"sccs_cua_so_truoc\" if _p(hn.get(\"irr\")) is not None else None",
+      "moi": "da = None",
+      "test": "tests/test_bien_the_sccs_20261217.py"
+    },
+    {
+      "ma": "SC-VE-13B",
+      "chot": "[SCCS] Sơ đồ luồng có ô lý do ca không vào mẫu (STROBE 13b)",
+      "tep": "tools/ve_bieu_do.py",
+      "cu": "              (\"Không tham gia mẫu chuỗi ca tự đối chứng do không có phơi nhiễm bắt đầu trong giai đoạn quan sát\",\n               \"loai\", \"\", \"\"),\n",
+      "moi": "",
+      "test": "tests/test_bien_the_sccs_20261217.py"
+    },
+    {
+      "ma": "SC-G7-14C",
+      "chot": "[SCCS] Bản thảo nêu thời gian theo dõi = giai đoạn quan sát (STROBE 14c)",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "f\"Thời gian theo dõi (giai đoạn quan sát) mỗi ca: trung vị",
+      "moi": "f\"Giai đoạn quan sát mỗi ca: trung vị",
+      "test": "tests/test_bien_the_sccs_20261217.py"
+    },
+    {
+      "ma": "SC-G7-IRR-PHU",
+      "chot": "[SCCS] Bản thảo chép IRR cửa sổ nguy cơ của mô hình có cửa sổ trước",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "if hn and hn.get(\"irr\") is not None:",
+      "moi": "if False:",
+      "test": "tests/test_bien_the_sccs_20261217.py"
+    },
+    {
+      "ma": "SC-KB-RECORD-12-1",
+      "chot": "[SCCS] Kịch bản khai kiểm định mã chọn ca (RECORD 6.2/12.1)",
+      "tep": "tools/gia_lap_bien_the_kho.py",
+      "cu": "\"routine_code_validation\": (\"Chưa có nghiên cứu kiểm định mã ICD-10",
+      "moi": "\"routine_code_validation_tat\": (\"Chưa có nghiên cứu kiểm định mã ICD-10",
+      "test": "tests/test_bien_the_sccs_20261217.py"
+    },
+    {
+      "ma": "SC-NHIEU-G10",
+      "chot": "[SCCS] Đề cương G10 nêu lý do không hiệu chỉnh hiệp biến giữa người",
+      "tep": "tools/bien_the_thiet_ke.py",
+      "cu": "\"nhieu_g10\": (\"Không hiệu chỉnh hiệp biến giữa người",
+      "moi": "\"nhieu_g10_tat\": (\"Không hiệu chỉnh hiệp biến giữa người",
+      "test": "tests/test_bien_the_sccs_20261217.py"
+    },
+    {
+      "ma": "SC-PV-KICH-BAN",
+      "chot": "[SCCS] Sổ phạm vi khai kịch bản trọn vòng cohort_sccs",
+      "tep": "config/pham_vi_loai_nghien_cuu.json",
+      "cu": "\"ma\": \"self_controlled_case_series\"}, \"kich_ban\": [\"cohort_sccs\"]}",
+      "moi": "\"ma\": \"self_controlled_case_series\"}, \"kich_ban\": []}",
+      "test": "tests/test_bien_the_sccs_20261217.py"
+    }
+  ]
+}

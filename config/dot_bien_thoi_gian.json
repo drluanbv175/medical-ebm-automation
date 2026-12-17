@@ -25,6 +25,7 @@
   "tests/test_bien_the_benh_chung_long_20261217.py": 2.0,
   "tests/test_bien_the_ca_thuan_tap_20261217.py": 6.1,
   "tests/test_bien_the_ca_bat_cheo_20261217.py": 6.0,
+  "tests/test_bien_the_sccs_20261217.py": 2.0,
   "tests/test_bien_the_mo_phong_tn_dich_20261216.py": 1.6,
   "tests/test_bien_the_thi_diem_20261215.py": 4.6,
   "tests/test_bien_the_trien_khai_20261216.py": 11.8,

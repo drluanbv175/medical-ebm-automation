@@ -363,6 +363,10 @@ _HO_SCRIPT = (
     # Prentice/Barlow trên tiểu thuần tập + mọi ca, sai số chuẩn vững theo người) hoặc survival::cch. Đứng TRƯỚC cox:
     # `coxph(` trần trên mẫu ca–thuần tập coi ca bị chọn thừa như thuần tập đầy đủ ⇒ HR và KTC sai (Barlow 1999).
     ("ca_thuan_tap", re.compile(r"\bcox_ca_thuan_tap\s*\(|\bcch\s*\(")),
+    # 17/12/2026 (loại 10/23): CHUỖI CA TỰ ĐỐI CHỨNG — hàm dùng chung của hệ `sccs_poisson_dk(` (00_setup.R: Poisson có
+    # điều kiện theo người, offset log số ngày từng khoảng) hoặc SCCS::standardsccs. Đứng TRƯỚC cox/poisson: Poisson
+    # giữa người trên mẫu chỉ có ca không so được gì (Whitaker 2006, PMID 16220518).
+    ("sccs", re.compile(r"\bsccs_poisson_dk\s*\(|\bstandardsccs\s*\(")),
     ("cox", re.compile(r"\bcoxph\s*\(|coxphfitter|\bsurv\s*\(", re.I)),
     ("ordinal", re.compile(r"\bpolr\s*\(|\bclmm?\s*\(|\borm\s*\(", re.I)),
     ("poisson", re.compile(r"family\s*=\s*poisson|\bpoisson\s*\(\s*link", re.I)),
@@ -692,7 +696,8 @@ _HO_DAC_THU = {"chan_doan": {"roc"}, "gop": {"meta"}, "dinh_tinh": {"qualitative
                "dong_thuan": {"dong_thuan"}, "mot_nhanh": {"mot_nhanh"}, "mr": {"mr"},
                "ban_do": {"ban_do"}, "n_cua_1": {"n_cua_1"},
                "gop_mang_luoi": {"gop_mang_luoi"}, "mo_ta_ca": {"mo_ta_ca"},
-               "delphi": {"delphi"}, "ca_thuan_tap": {"ca_thuan_tap"}}
+               "delphi": {"delphi"}, "ca_thuan_tap": {"ca_thuan_tap"},
+               "sccs": {"sccs"}}
 
 
 def ho_mo_hinh_tom_tat(tom: dict) -> set[str]:

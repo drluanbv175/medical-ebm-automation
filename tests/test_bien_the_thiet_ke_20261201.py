@@ -118,6 +118,11 @@ THAM_SO_HOP_LE["case_cohort"] = {
     "tham_so": {"n_thuan_tap": 14000, "p_d": 0.08, "ty_le_nhom": 0.3, "hr": 1.33, "n": 1827, "alpha": 0.05,
                 "luc": 0.8},
     "ket_qua": "1827 người đo phơi nhiễm — tiểu thuần tập 768 người cùng khoảng 1059 ca ngoài tiểu thuần tập"}
+#: 17/12/2026 — chuỗi ca tự đối chứng (Farrington 1995, PMID 7766778): IRR 1,84, cửa sổ nguy cơ 30 ngày trong giai đoạn
+#: quan sát 365 ngày, lực 80 % ⇒ 188 ca có phơi nhiễm, khớp `co_mau_bien_the._tinh_sccs`
+THAM_SO_HOP_LE["self_controlled_case_series"] = {
+    "tham_so": {"irr": 1.84, "cua_so": 30, "quan_sat": 365, "n": 188, "alpha": 0.05, "luc": 0.8},
+    "ket_qua": "188 ca có bắt đầu đợt NSAID trong giai đoạn quan sát, khoảng 27 biến cố trong cửa sổ nguy cơ"}
 
 
 def _meta(khoi=None, design=None):
@@ -138,8 +143,9 @@ def test_so_bien_the_hop_le():
     # + target_trial_emulation (TARGET 2025, kế thừa IPTW); 17/12/2026: + pharmacoepi_rwd (RECORD-PE 2018, kế thừa
     # IPTW), + nested_case_control (bệnh–chứng lồng trong thuần tập, cỡ mẫu theo mã chuỗi),
     # + case_cohort (ca–thuần tập, Cox có trọng số Prentice/Barlow, cỡ mẫu Hu 2014),
-    # + case_crossover (ca bắt chéo, mỗi ca tự đối chứng qua cửa sổ thời gian, cỡ mẫu theo mã chuỗi)
-    assert len(BT.BIEN_THE) == 27
+    # + case_crossover (ca bắt chéo, mỗi ca tự đối chứng qua cửa sổ thời gian, cỡ mẫu theo mã chuỗi),
+    # + self_controlled_case_series (chuỗi ca tự đối chứng, Poisson có điều kiện theo người, cỡ mẫu Farrington)
+    assert len(BT.BIEN_THE) == 28
     for ma, bt in BT.BIEN_THE.items():
         assert set(bt["ma_chuoi"]) <= S.MA_THIET_KE_CHUOI, ma
         assert S.ma_thiet_ke_chuoi(ma) is None, f"{ma} trùng mã chuỗi — pin không bị G1-AUTO-02c chặn"

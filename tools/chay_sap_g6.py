@@ -177,6 +177,15 @@ THAM_SO = {
     "tieu_thuan_tap": ("--tieu-thuan-tap", "s"),
     "n_thuan_tap": ("--n-thuan-tap", "nguyen"),
     "phuong_phap_chinh": ("--phuong-phap-chinh", "s"),
+    # 17/12/2026 (loại 10/23 — biến thể self_controlled_case_series): CHUỖI CA TỰ ĐỐI CHỨNG — một dòng mỗi ca: cột độ
+    # dài giai đoạn quan sát (ngày) + cột ngày biến cố (`bien_co`) + cột ngày bắt đầu phơi nhiễm; cửa sổ nguy cơ ngày
+    # cua_so_dau…cua_so_cuoi sau phơi nhiễm (0 = ngày bắt đầu), tuỳ chọn cửa sổ trước phơi nhiễm — Poisson có điều kiện
+    # theo người (`mo_hinh_sccs.py`).
+    "quan_sat": ("--quan-sat", "s"),
+    "phoi_nhiem": ("--phoi-nhiem", "s"),
+    "cua_so_dau": ("--cua-so-dau", "nguyen"),
+    "cua_so_cuoi": ("--cua-so-cuoi", "nguyen"),
+    "cua_so_truoc": ("--cua-so-truoc", "nguyen"),
     # 06/12/2026 (M3): ĐIỂM XU HƯỚNG (IPTW) — `outcome` + `nhom` 0/1 + `covariates` (bắt buộc, mô hình điểm xu hướng);
     # uoc_luong ATE (mặc định) | ATT; kieu_ket_cuc lien_tuc | nhi_phan (`mo_hinh_diem_xu_huong.py`).
     "uoc_luong": ("--uoc-luong", "s"),
@@ -283,7 +292,8 @@ MO_HINH_GOP = ("ngau_nhien", "co_dinh")  # gộp: ước lượng báo làm kế
 DAC_THU = ("chan_doan", "du_bao", "gop", "dinh_tinh", "kinh_te", "chuoi_thoi_gian",
            "truoc_sau", "do_lap", "canh_tranh", "diem_xu_huong",
            "nhi_thuc_am", "dong_thuan", "mot_nhanh", "mr", "ban_do",
-           "n_cua_1", "gop_mang_luoi", "mo_ta_ca", "delphi", "ca_thuan_tap")  # = phan_tich_thiet_ke_dac_thu.LOAI
+           "n_cua_1", "gop_mang_luoi", "mo_ta_ca", "delphi", "ca_thuan_tap",
+           "sccs")  # = phan_tich_thiet_ke_dac_thu.LOAI
 NHAN_TO = ("efa_cfa",)
 KHOA_NHAN_TO = ("phan_tich_nhan_to", "tang", "thieu", "loc")
 KHOA_PLS = ("pls_sem", "bootstrap_pls", "du_lieu_thieu", "loc")
@@ -362,7 +372,10 @@ KHOANG_NGUYEN = {"bootstrap": (0, 5000), "hat_giong": (0, 2**31 - 1),
                  "so_vong": (2, 10), "n_moi": (1, 5000),
                  # 17/12/2026 (loại 8/23 — ca–thuần tập): cỡ thuần tập nguồn — trần = trần bộ tính G3
                  # (`co_mau_bien_the.N_CA_THUAN_TAP_TOI_DA`)
-                 "n_thuan_tap": (2, 100_000_000)}
+                 "n_thuan_tap": (2, 100_000_000),
+                 # 17/12/2026 (loại 10/23 — chuỗi ca tự đối chứng): ngày của cửa sổ tính từ ngày bắt đầu phơi nhiễm —
+                 # 0 là ngày đó (hợp lệ); trần 10 năm
+                 "cua_so_dau": (0, 3650), "cua_so_cuoi": (0, 3650), "cua_so_truoc": (0, 3650)}
 
 
 def _hiep_bien_rong_hop_le(ten: str, v, ts: dict) -> bool:
@@ -1480,6 +1493,17 @@ def _tom_tat_uoc_luong(tom: dict) -> dict:
                 # hiệp biến của lượt — để hình forest tách HR thô (không hiệp biến) với HR hiệu chỉnh (hinh_g6)
                 "hiep_bien": list((dt_.get("cot") or {}).get("hiep_bien") or []),
                 "p_ti_le": (dt_.get("ti_le") or {}).get("p")}
+        elif loai == "sccs":  # 17/12/2026 (loại 10/23): IRR của cửa sổ nguy cơ + cửa sổ trước / kiểm phụ
+            h = dt_["bang"][dt_["uoc_luong_chinh"]]
+            tr = dt_["bang"].get("truoc") or {}
+            kt = dt_.get("kiem_truoc") or {}
+            ra["sccs"] = {
+                "uoc_luong_chinh": dt_["uoc_luong_chinh"], "irr": h["irr"], "irr_ci_95": h["irr_ci_95"], "p": h["p"],
+                "irr_truoc": tr.get("irr"), "irr_truoc_ci_95": tr.get("irr_ci_95"),
+                "kiem_truoc": {k: kt.get(k) for k in ("do_dai", "mo_hinh", "irr", "irr_ci_95", "p")},
+                "n": dt_["n"], "n_thong_tin": dt_["n_thong_tin"], "cua_so": dt_["cua_so"],
+                "bien_co": {k: v["bien_co"] for k, v in dt_["dem"].items()},
+                "nguoi_ngay": {k: v["nguoi_ngay"] for k, v in dt_["dem"].items()}}
         elif loai == "diem_xu_huong":  # 06/12/2026 (M3): hiệu ứng chính IPTW (md | rd) + tỷ số + cân bằng
             k = dt_["uoc_luong_chinh"]
             h, rr, or_ = (dt_["hieu_qua"].get(x) or {} for x in (k, "rr", "or"))
@@ -2109,6 +2133,16 @@ def dinh_dang_uoc_luong(u: dict) -> str:
                 f"{_ktc(x.get('hr_phu_ci_95'))}{ty} · tiểu thuần tập {x.get('n_tieu_thuan_tap')}/"
                 f"{x.get('n_thuan_tap')} ({_so(None if x.get('ty_le_chon') is None else 100 * x['ty_le_chon'], 1)}%), "
                 f"{x.get('n_ca')} ca ({x.get('n_ca_ngoai')} ngoài tiểu thuần tập), n = {x.get('n')}")
+    if u.get("sccs"):  # 17/12/2026 (loại 10/23)
+        x = u["sccs"]
+        cs, bc, kt = x.get("cua_so") or {}, x.get("bien_co") or {}, x.get("kiem_truoc") or {}
+        tr = (f" · cửa sổ trước phơi nhiễm IRR {_so(x.get('irr_truoc'))}{_ktc(x.get('irr_truoc_ci_95'))}"
+              if x.get("irr_truoc") is not None else
+              f" · kiểm phụ cửa sổ trước {kt.get('do_dai')} ngày IRR {_so(kt.get('irr'))}{_ktc(kt.get('irr_ci_95'))}"
+              if kt.get("irr") is not None else "")
+        return (f"IRR cửa sổ nguy cơ (ngày {cs.get('dau')}–{cs.get('cuoi')}) {_so(x.get('irr'))}"
+                f"{_ktc(x.get('irr_ci_95'))}; {_p(x.get('p'))}{tr} · {bc.get('nguy_co')} biến cố trong cửa sổ nguy "
+                f"cơ, {bc.get('doi_chung')} trong thời gian đối chứng · n = {x.get('n')} ca")
     if u.get("diem_xu_huong"):  # 06/12/2026 (M3)
         x = u["diem_xu_huong"]
         nn, ess = x.get("n_nhom") or {}, x.get("ess") or {}

@@ -152,6 +152,20 @@ _MITTLEMAN_1995 = ("Mittleman 1995 (chiến lược lấy mẫu thời gian đ�
                    "Mittleman MA, Maclure M, Robins JM. Am J Epidemiol 1995;142(1):91-8", "7785679")
 _JANES_2005 = ("Janes 2005 (chọn thời gian đối chứng và sai lệch của ca bắt chéo)",
                "Janes H, Sheppard L, Lumley T. Epidemiology 2005;16(6):717-26", "16222160")
+#: 17/12/2026 (phạm vi mọi loại nghiên cứu — chuỗi ca tự đối chứng, loại 10/23): tra PubMed 17/12/2026 (tiêu đề, tác
+#: giả, tạp chí, tập/trang khớp). PMID 7766778 (PubMed không ghi DOI) — Farrington 1995: ước lượng tỷ suất tương đối
+#: trong các khoảng sau phơi nhiễm so với thời gian đối chứng CHỈ từ dữ liệu ca, dẫn từ mô hình thuần tập Poisson bằng
+#: cách lấy điều kiện theo việc biến cố xảy ra và lịch sử phơi nhiễm; có bàn lịch sử phơi nhiễm phụ thuộc biến cố;
+#: PMID 16220518 · DOI 10.1002/sim.2302 — Whitaker 2006: kết cục cấp, phơi nhiễm thoáng qua, suy luận trong cá thể nên
+#: hiệu ứng hiệp biến cố định tự kiểm soát trong khung tỷ suất tỷ lệ; nguồn gốc, giả định, giới hạn, dẫn hợp lý;
+#: PMID 27618829 · DOI 10.1136/bmj.i4515 — Petersen 2016: tổng quan phương pháp (PubMed không có tóm tắt — chỉ trích ở
+#: mức tổng quan, không gán khẳng định cụ thể).
+_FARRINGTON_1995 = ("Farrington 1995 (ước lượng tỷ suất tương đối từ chuỗi ca — nền của chuỗi ca tự đối chứng)",
+                    "Farrington CP. Biometrics 1995;51(1):228-35", "7766778")
+_WHITAKER_2006 = ("Whitaker 2006 (hướng dẫn phương pháp chuỗi ca tự đối chứng)",
+                  "Whitaker HJ, Farrington CP, Spiessens B, Musonda P. Stat Med 2006;25(10):1768-97", "16220518")
+_PETERSEN_2016 = ("Petersen 2016 (tổng quan phương pháp chuỗi ca tự đối chứng)",
+                  "Petersen I, Douglas I, Whitaker H. BMJ 2016;354:i4515", "27618829")
 #: 16/12/2026 (phạm vi mọi loại nghiên cứu — báo cáo ca): CARE 2013 (13 nhóm, 23 mục nguyên văn ở
 #: `chuan_bao_cao_items.CARE_2013_ITEMS`), bản giải thích CARE 2017 và công cụ chất lượng phương pháp của
 #: Murad 2018 — tra PubMed 16/12/2026 (PMID 24228906 · DOI 10.1186/1752-1947-7-223; PMID 28529185 · DOI
@@ -1846,6 +1860,108 @@ BIEN_THE["case_crossover"] = {
     "nguon_phuong_phap": (_MACLURE_1991, _MACLURE_MITTLEMAN_2000, _MITTLEMAN_1995, _JANES_2005),
 }
 
+#: 17/12/2026 — CHUỖI CA TỰ ĐỐI CHỨNG (self-controlled case series, loại 10/23). Chỉ gồm CA — người có biến cố trong
+#: giai đoạn quan sát định trước; tỷ suất biến cố trong CỬA SỔ NGUY CƠ sau ngày bắt đầu phơi nhiễm được so với tỷ suất ở
+#: mọi thời gian còn lại của CHÍNH người đó (Farrington 1995; Whitaker 2006). Khác ca bắt chéo (so PHƠI NHIỄM giữa các
+#: cửa sổ trước biến cố, logistic có điều kiện): ở đây so BIẾN CỐ giữa các khoảng thời gian đã biết phơi nhiễm ⇒ bộ máy
+#: RIÊNG (`mo_hinh_sccs.py`, họ «sccs» độc quyền của hop_dong_sap): Poisson có điều kiện theo người, offset log độ dài
+#: khoảng; cửa sổ trước phơi nhiễm để kiểm phơi nhiễm phụ thuộc biến cố. Mã chuỗi «cohort» (dẫn từ mô hình thuần tập
+#: Poisson — Farrington 1995) — báo cáo theo STROBE 2007 của mã chuỗi; mỗi mục in ĐÚNG phần K17 chấm
+#: (`sinh_de_cuong_nop_hoi_dong.NHOM_NGOAI_4_1`).
+BIEN_THE["self_controlled_case_series"] = {
+    "ten": "chuỗi ca tự đối chứng (self-controlled case series), một đợt phơi nhiễm mỗi ca",
+    "ma_chuoi": ("cohort",),
+    "nhan_thiet_ke": "Nghiên cứu chuỗi ca tự đối chứng (Self-controlled case series)",
+    "chuan_bao_cao": (),
+    "ghi_chu_chuan": ("STROBE 2007 của mã chuỗi thuần tập (mục 6a nguồn ca và giai đoạn quan sát, 7 cửa sổ nguy cơ, "
+                      "12a/12d phân tích có điều kiện theo người, 13a số ca) cùng hướng dẫn phương pháp của Whitaker "
+                      "2006 (PMID 16220518)"),
+    # ROBINS-E viết cho thuần tập; chưa có bản cho thiết kế chỉ gồm ca ⇒ nói rõ phạm vi, nêu các giả định riêng
+    "danh_gia_sai_lech": ("ROBINS-E (PMID 38555664) — công cụ viết cho thuần tập, chưa có bản riêng cho thiết kế chỉ "
+                          "gồm ca; đánh giá thêm sai lệch do vi phạm giả định riêng của chuỗi ca tự đối chứng — phơi "
+                          "nhiễm phụ thuộc biến cố, giai đoạn quan sát bị biến cố cắt ngắn (Whitaker 2006)",),
+    "muc": (("nguon_ca_giai_doan_quan_sat", "Nguồn ca và giai đoạn quan sát — biến cố cấp, tiêu chí chẩn đoán và ngày "
+                                            "biến cố của mỗi ca; giai đoạn quan sát định trước theo lịch, không phụ "
+                                            "thuộc biến cố; chỉ gồm ca có biến cố trong giai đoạn quan sát (Whitaker "
+                                            "2006; STROBE 2007 mục 5, 6a)"),
+            ("cua_so_nguy_co", "Phơi nhiễm và cửa sổ nguy cơ — ngày bắt đầu phơi nhiễm, độ dài và vị trí cửa sổ nguy "
+                               "cơ sau phơi nhiễm, căn cứ cơ chế và thời gian tác dụng (Whitaker 2006; STROBE 2007 "
+                               "mục 7)"),
+            ("thoi_gian_doi_chung", "Thời gian đối chứng — mọi ngày quan sát ngoài cửa sổ nguy cơ của chính ca, cả "
+                                    "trước và sau phơi nhiễm; cửa sổ ngay trước phơi nhiễm tách riêng khi phơi nhiễm "
+                                    "có thể bị hoãn hay bị thúc đẩy vì biến cố (Farrington 1995; STROBE 2007 mục 6a)"),
+            ("do_cung_cach", "Xác định phơi nhiễm và biến cố từ cùng nguồn dữ liệu, cùng định nghĩa cho mọi khoảng "
+                             "thời gian của cùng ca (STROBE 2007 mục 7, 8)"),
+            ("gia_dinh_thiet_ke", "Giả định của thiết kế — biến cố không làm đổi phơi nhiễm về sau, biến cố không rút "
+                                  "ngắn giai đoạn quan sát, chỉ lấy biến cố đầu tiên; tỷ suất nền coi như không đổi "
+                                  "trong giai đoạn quan sát ngắn; cách kiểm và phân tích độ nhạy (Whitaker 2006)"),
+            ("phan_tich_tu_doi_chung", "Phân tích tự đối chứng — Poisson có điều kiện theo người, offset log độ dài "
+                                       "khoảng, tỷ số tỷ suất (IRR) của cửa sổ nguy cơ so với thời gian đối chứng; "
+                                       "đặc điểm không đổi của người bệnh tự triệt tiêu (Farrington 1995; STROBE "
+                                       "2007 mục 12a, 12d)"),
+            ("mo_ta_chuoi_ca", "Báo cáo số ca trước và sau tiêu chí loại, số ca có phơi nhiễm trong giai đoạn quan "
+                               "sát, số biến cố và người–ngày theo từng khoảng (STROBE 2007 mục 13a, 14a)")),
+    # mục in ĐÚNG phần STROBE chấm: nguồn ca, giai đoạn quan sát và thời gian đối chứng ở 4.x.1 «Tiêu chuẩn lựa chọn»
+    # (6a); cửa sổ nguy cơ và cách đo ở mục phơi nhiễm (7, 8); giả định, phân tích và mô tả chuỗi ca ở 4.1
+    "muc_tieu_chuan_chon": ("nguon_ca_giai_doan_quan_sat", "thoi_gian_doi_chung"),
+    "muc_tai_phoi_nhiem": ("cua_so_nguy_co", "do_cung_cach"),
+    # cỡ mẫu: số ca theo lực của kiểm định Wald trên log IRR, số biến cố trong cửa sổ nguy cơ ~ nhị thức (Whitaker 2006;
+    # Farrington 1995) — bộ tính `co_mau_bien_the._tinh_sccs`
+    "co_mau": "rieng", "nguon_co_mau": (_WHITAKER_2006, _FARRINGTON_1995),
+    "nguon_phuong_phap": (_FARRINGTON_1995, _WHITAKER_2006, _PETERSEN_2016),
+    # §4: KHÔNG viết «logistic có điều kiện» (họ logistic_dk — ca bắt chéo), «Cox»/«hazard», «nhị thức âm», «hỗn hợp»,
+    # «ngẫu nhiên theo người», «độ nhạy», «tuổi»/«mùa» (ngoài phạm vi), «phân tích gộp». Chữ «chuỗi ca tự đối chứng» là
+    # khoá nhận diện họ «sccs» (HO_SAP); «Poisson» trong khối là thành phần của cùng bộ máy.
+    "phuong_phap_sap4": ("Phân tích chuỗi ca tự đối chứng (Farrington 1995, PMID 7766778; Whitaker 2006, PMID "
+                         "16220518): chỉ dùng dữ liệu ca; hồi quy Poisson có điều kiện theo người với offset log số "
+                         "ngày của từng khoảng — cửa sổ nguy cơ sau ngày bắt đầu phơi nhiễm so với thời gian đối chứng "
+                         "của chính ca (mọi ngày quan sát còn lại); ước lượng chính là tỷ số tỷ suất (IRR) của cửa sổ "
+                         "nguy cơ kèm KTC 95% Wald; đặc điểm không đổi theo thời gian của người bệnh tự triệt tiêu nên "
+                         "không đưa vào mô hình. Kiểm phơi nhiễm phụ thuộc biến cố bằng cửa sổ ngay trước phơi nhiễm "
+                         "ước lượng thành tham số riêng (Farrington 1995)"),
+    "thiet_ke_hinh": "sccs",
+    "mau_so_do_luong": "sccs",
+    # 17/12/2026 (lượt trọn vòng 3): mã chuỗi «cohort» không có hiệp biến ở ma trận G3 ⇒ đề cương thống nhất G10 in
+    # «Yếu tố nhiễu: [CẦN BỔ SUNG]» ⇒ G10-AUTO-09 + AUTO-06 REVIEW. Mỗi ca là đối chứng của chính mình — đặc điểm không
+    # đổi tự triệt tiêu trong Poisson có điều kiện theo người (Whitaker 2006) — sự thật cấu trúc, như nhieu_g10 của ITS.
+    "nhieu_g10": ("Không hiệu chỉnh hiệp biến giữa người — mỗi ca là đối chứng của chính mình nên mọi đặc điểm không "
+                  "đổi trong giai đoạn quan sát tự triệt tiêu trong Poisson có điều kiện theo người; yếu tố thay đổi "
+                  "theo thời gian (tuổi, mùa, phơi nhiễm phụ thuộc biến cố) kiểm soát bằng giai đoạn quan sát ngắn và "
+                  "cửa sổ trước phơi nhiễm, trình bày ở mục sai lệch"),
+    "hinh_2_g10": ("Phân bố ngày biến cố quanh ngày bắt đầu phơi nhiễm và biểu đồ rừng tỷ số tỷ suất (IRR)",
+                   "Cột số biến cố theo khoảng 15 ngày tính từ ngày bắt đầu phơi nhiễm (cửa sổ nguy cơ tô đậm); biểu "
+                   "đồ rừng IRR của cửa sổ nguy cơ (và cửa sổ trước phơi nhiễm khi có) kèm KTC 95%, trục log; số ca, "
+                   "biến cố và người–ngày theo khoảng ghi ở chú thích theo SAP."),
+    "sap_g4": {
+        # ca không phơi nhiễm trong giai đoạn quan sát chỉ có thời gian đối chứng ⇒ số hạng hợp lý của ca đó bằng 1
+        # (không mang thông tin về IRR khi không hiệu chỉnh tuổi) ⇒ mẫu là ca CÓ phơi nhiễm; ô ngày phơi nhiễm trống
+        # là dữ liệu thiếu (loại listwise ở G6), không phải «không phơi nhiễm»
+        "quan_the": ("Mọi ca có biến cố và có ngày bắt đầu phơi nhiễm trong giai đoạn quan sát định trước, có đủ ngày "
+                     "biến cố và độ dài giai đoạn quan sát (ca không phơi nhiễm chỉ có thời gian đối chứng nên không "
+                     "mang thông tin về IRR và không thuộc mẫu); ca thiếu mô tả riêng theo SAP §6"),
+        "du_lieu_thieu": (
+            ("phân tích chính là complete case (ca đầy đủ) cho dữ liệu thiếu — Poisson có điều kiện chạy trên ca có "
+             "đủ ngày biến cố, độ dài giai đoạn quan sát và ngày bắt đầu phơi nhiễm, không điền khuyết; báo cáo số "
+             "ca thiếu từng biến; giai đoạn quan sát định trước nên không có mất theo dõi theo nghĩa thuần tập — ca "
+             "có giai đoạn quan sát ngắn hơn chỉ đóng góp số ngày đã quan sát"),
+            ("MAR theo đặc điểm của ca — thiếu không phụ thuộc thời điểm biến cố so với ngày phơi nhiễm; thiếu ngày "
+             "phơi nhiễm phụ thuộc biến cố (MNAR) làm IRR có thể lệch — bàn ở phần hạn chế"),
+        ),
+        "mo_ta": ("Đặc điểm của chuỗi ca trình bày chung — mỗi ca tự đối chứng nên không có nhóm so sánh — kèm số biến "
+                  "cố và người–ngày theo khoảng; KHÔNG kiểm định ý nghĩa trong bảng mô tả"),
+    },
+    # K18 STROBE 6a «cách theo dõi», 12d «mất theo dõi»; sơ đồ luồng một trục (không nhánh)
+    "ban_thao_g7": {
+        "nhan_nhanh_luong": "chuỗi ca",
+        "theo_doi": ("mỗi ca được quan sát trong giai đoạn quan sát định trước theo lịch, không phụ thuộc biến cố; "
+                     "ngày biến cố và ngày bắt đầu phơi nhiễm trích từ cùng nguồn dữ liệu"),
+        "mat_theo_doi": ("giai đoạn quan sát định trước nên không có mất theo dõi theo nghĩa thuần tập; ca có giai "
+                         "đoạn quan sát ngắn hơn chỉ đóng góp số ngày đã quan sát, và giả định kết thúc quan sát "
+                         "không phụ thuộc biến cố được bàn ở phần hạn chế; số ca trước và sau tiêu chí loại báo cáo ở "
+                         "sơ đồ luồng"),
+    },
+}
+
 #: 17/12/2026 — CA–THUẦN TẬP (case–cohort, loại 8/23). Tiểu thuần tập chọn ngẫu nhiên từ toàn thuần tập nguồn lúc vào —
 #: KHÔNG phụ thuộc tình trạng bệnh — cùng MỌI ca phát sinh trong thuần tập; phơi nhiễm chỉ đo trên mẫu đó (Sharp 2014).
 #: Ca bị chọn thừa nên Cox thường cho HR lệch và sai số chuẩn sai ⇒ bộ máy RIÊNG (`mo_hinh_ca_thuan_tap.py`, họ
@@ -2201,6 +2317,11 @@ BI_DANH.update({"nested_case_control": "nested_case_control", "nested_case_contr
 BI_DANH.update({"case_crossover": "case_crossover", "case_crossover_study": "case_crossover",
                 "ca_bat_cheo": "case_crossover", "nghien_cuu_ca_bat_cheo": "case_crossover",
                 "benh_chung_ca_bat_cheo": "case_crossover"})
+BI_DANH.update({"self_controlled_case_series": "self_controlled_case_series", "sccs": "self_controlled_case_series",
+                "chuoi_ca_tu_doi_chung": "self_controlled_case_series",
+                "nghien_cuu_chuoi_ca_tu_doi_chung": "self_controlled_case_series",
+                "self_controlled_case_series_study": "self_controlled_case_series",
+                "benh_chung_sccs": "self_controlled_case_series"})
 
 _KHUON_O_TRONG = re.compile(r"\[\s*C[ẦA]N|\[TBD\]|<\s*C[ẦA]N", re.IGNORECASE)
 

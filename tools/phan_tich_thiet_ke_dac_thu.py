@@ -58,6 +58,13 @@ qua G6 mà KHÔNG có một con số nào (chay_sap_g6 ghi «không tự động
              trùng thời điểm Breslow, tỷ suất theo nhóm (người–thời gian tiểu thuần tập ÷ tỷ lệ chọn), kiểm hazard tỷ
              lệ bằng nhóm × log t. Bộ máy ở `mo_hinh_ca_thuan_tap.py`. Kiểm chéo: R survival::coxph dạng đếm (weights,
              cluster) và SPSS MATRIX (Newton–Raphson cùng công thức — SPSS không có Cox có trọng số + vững gốc).
+  sccs (17/12/2026, loại 10/23) CHUỖI CA TỰ ĐỐI CHỨNG (self-controlled case series): một dòng mỗi ca — độ dài giai đoạn
+             quan sát (ngày nguyên ≥ 1), ngày biến cố (1…T), ngày bắt đầu phơi nhiễm; cửa sổ nguy cơ `--cua-so-dau`
+             … `--cua-so-cuoi` ngày sau phơi nhiễm (ngày 0 = ngày bắt đầu), tuỳ chọn cửa sổ trước phơi nhiễm
+             `--cua-so-truoc` ngày ước lượng riêng. IRR của Poisson có điều kiện theo người, offset log độ dài khoảng
+             (Farrington 1995 PMID 7766778; Whitaker 2006 PMID 16220518), KTC Wald; kiểm phơi nhiễm phụ thuộc biến cố
+             bằng cửa sổ trước phơi nhiễm. Bộ máy ở `mo_hinh_sccs.py`. Kiểm chéo: R glm Poisson hiệu ứng cố định theo
+             người trên dữ liệu dạng khoảng dựng độc lập và SPSS MATRIX (Newton–Raphson cùng công thức).
   diem_xu_huong (06/12/2026, phần B M3) ĐIỂM XU HƯỚNG — trọng số nghịch đảo xác suất điều trị (IPTW): một dòng mỗi
              người — kết cục (`--kieu-ket-cuc` lien_tuc | nhi_phan 0/1), nhóm 0/1, hiệp biến nền số `--covariates`
              (bắt buộc), ước lượng `--uoc-luong` ATE (mặc định) | ATT. Điểm xu hướng bằng hồi quy logistic; hiệu ứng là
@@ -180,6 +187,9 @@ LOAI = {
     # 17/12/2026 (loại 8/23): ca–thuần tập — cột thời gian, cột biến cố 0/1, cột cờ tiểu thuần tập 0/1, cột nhóm 0/1 +
     # số người của thuần tập nguồn (số, không phải cột — mẫu số tỷ lệ chọn)
     "ca_thuan_tap": ("thoi_gian", "bien_co", "tieu_thuan_tap", "nhom", "n_thuan_tap"),
+    # 17/12/2026 (loại 10/23): chuỗi ca tự đối chứng — cột độ dài giai đoạn quan sát, cột ngày biến cố, cột ngày bắt đầu
+    # phơi nhiễm + ngày đầu và ngày cuối của cửa sổ nguy cơ (số, không phải cột; 0 là giá trị hợp lệ)
+    "sccs": ("quan_sat", "bien_co", "phoi_nhiem", "cua_so_dau", "cua_so_cuoi"),
     # 06/12/2026 (M3): điểm xu hướng — cột kết cục, cột nhóm 0/1, danh sách hiệp biến nền (bắt buộc)
     "diem_xu_huong": ("outcome", "nhom", "covariates"),
     # 06/12/2026 (M4): kết cục đếm — cột số biến cố (nguyên ≥ 0), cột nhóm 0/1
@@ -231,6 +241,8 @@ LOAI_TUY_CHON = {"gop": ("phan_nhom", "mo_hinh", "cot_tong_quan"),
                  # ca–thuần tập: hiệp biến số (danh sách cột) + cách đặt trọng số của phân tích chính (prentice mặc
                  # định | barlow — SAP §4 khai; cách còn lại là độ nhạy)
                  "ca_thuan_tap": ("covariates", "phuong_phap_chinh"),
+                 # chuỗi ca tự đối chứng: số ngày của cửa sổ ngay trước phơi nhiễm ước lượng riêng (vắng/0 ⇒ không)
+                 "sccs": ("cua_so_truoc",),
                  # điểm xu hướng: kiểu kết cục (lien_tuc mặc định | nhi_phan 0/1) + ước lượng (ATE mặc định | ATT)
                  "diem_xu_huong": ("kieu_ket_cuc", "uoc_luong"),
                  # kết cục đếm: hiệp biến số (danh sách cột) + cột thời gian phơi nhiễm/theo dõi (> 0, offset log);
@@ -271,6 +283,8 @@ THAM_SO_KHONG_PHAI_COT = frozenset({"bootstrap", "mo_hinh", "hat_giong", "kieu_k
                                     "covariates", "moc_cif", "uoc_luong", "nguong_lam_sang",
                                     # ca–thuần tập: cỡ thuần tập nguồn (số) + cách đặt trọng số chính (giá trị)
                                     "n_thuan_tap", "phuong_phap_chinh",
+                                    # chuỗi ca tự đối chứng: ngày của các cửa sổ (số)
+                                    "cua_so_dau", "cua_so_cuoi", "cua_so_truoc",
                                     # một nhánh: ngưỡng và tham số thiết kế là SỐ
                                     "p0", "n1", "r1", "n_ke_hoach", "r",
                                     # đo lặp dạng rộng: danh sách cột (đọc riêng) + danh sách thời điểm (số);
@@ -861,6 +875,17 @@ def ca_thuan_tap(hang: List[Dict[str, Any]], ts: Dict[str, Any]) -> Dict[str, An
         raise TuChoi(str(e)) from e
 
 
+def sccs(hang: List[Dict[str, Any]], ts: Dict[str, Any]) -> Dict[str, Any]:
+    """Chuỗi ca tự đối chứng — ĐÚNG hàm `mo_hinh_sccs.phan_tich` (một nguồn sự thật); lỗi dữ liệu/đặc tả ⇒ TuChoi."""
+    import mo_hinh_sccs as MSC  # noqa: PLC0415
+
+    try:
+        return MSC.phan_tich(hang, ts["quan_sat"], ts["bien_co"], ts["phoi_nhiem"], ts["cua_so_dau"],
+                             ts["cua_so_cuoi"], ts.get("cua_so_truoc") or 0)
+    except MSC.TuChoi as e:
+        raise TuChoi(str(e)) from e
+
+
 def diem_xu_huong(hang: List[Dict[str, Any]], outcome: str, nhom: str, covariates: List[str],
                   kieu_ket_cuc: Optional[str] = None, uoc_luong: Optional[str] = None) -> Dict[str, Any]:
     """Điểm xu hướng (IPTW) — ĐÚNG hàm `mo_hinh_diem_xu_huong.phan_tich` (một nguồn sự thật); lỗi ⇒ TuChoi."""
@@ -1078,6 +1103,8 @@ def tinh(loai: str, hang: List[Dict[str, Any]], ts: Dict[str, Any],
                           list(ts.get("moc_cif") or []) or None)
     if loai == "ca_thuan_tap":
         return ca_thuan_tap(hang, ts)
+    if loai == "sccs":
+        return sccs(hang, ts)
     if loai == "diem_xu_huong":
         return diem_xu_huong(hang, ts["outcome"], ts["nhom"], list(ts.get("covariates") or []),
                              ts.get("kieu_ket_cuc") or None, ts.get("uoc_luong") or None)
@@ -1179,6 +1206,10 @@ def cac_so_doi_chieu(loai: str, kq: Dict[str, Any]) -> Dict[str, float]:
         import mo_hinh_ca_thuan_tap as MCTT  # noqa: PLC0415
 
         return MCTT.so_doi_chieu(kq)
+    if loai == "sccs":  # tên khoá do bộ máy quy định (cùng kịch bản R và CSV một dòng của SPSS MATRIX)
+        import mo_hinh_sccs as MSC  # noqa: PLC0415
+
+        return MSC.so_doi_chieu(kq)
     if loai == "diem_xu_huong":  # tên khoá do bộ máy quy định (cùng kịch bản R và bộ đọc OXML của SPSS)
         import mo_hinh_diem_xu_huong as MDX  # noqa: PLC0415
 
@@ -1450,6 +1481,9 @@ KHONG_KIEM_DINH_CHUOI = "không kiểm định (chuỗi thời gian — so hai g
 # nguồn) theo nhóm phơi nhiễm, quần thể = tiểu thuần tập phân tích được (đủ mọi cột phân tích); bỏ thời gian, biến cố,
 # cờ tiểu thuần tập; KHÔNG kiểm định (Sharp 2014 PMID 24972092; STROBE mục 14a — mô tả, không suy luận)
 KHONG_KIEM_DINH_CT = "không kiểm định (tiểu thuần tập — mô tả nền theo nhóm phơi nhiễm)"  # ≤ 80 ký tự
+# 17/12/2026 (loại 10/23): chuỗi ca tự đối chứng — Bảng 1 là đặc điểm của CHUỖI CA (một nhóm — mỗi ca tự đối chứng),
+# quần thể = ca phân tích được (đủ mọi cột phân tích); bỏ giai đoạn quan sát, ngày biến cố, ngày phơi nhiễm (là dữ liệu
+# phân tích, mô tả ở bảng số biến cố theo khoảng)
 
 
 def _bien_bang1(df: Any, loai: str, ts: Dict[str, Any], nhom: Optional[str]) -> List[str]:
@@ -1469,6 +1503,7 @@ def _bien_bang1(df: Any, loai: str, ts: Dict[str, Any], nhom: Optional[str]) -> 
                 if loai == "do_lap" else
                 (ts.get("thoi_gian"), ts.get("su_kien")) if loai == "canh_tranh" else
                 (ts.get("thoi_gian"), ts.get("bien_co"), ts.get("tieu_thuan_tap")) if loai == "ca_thuan_tap" else
+                (ts.get("quan_sat"), ts.get("bien_co"), ts.get("phoi_nhiem")) if loai == "sccs" else
                 (ts.get("outcome"),) if loai == "diem_xu_huong" else
                 (ts.get("outcome"),) if loai == "nhi_thuc_am" else
                 (ts.get("phuong_phap_a"), ts.get("phuong_phap_b")) if loai == "dong_thuan" else
@@ -1524,7 +1559,8 @@ def bang1_dac_thu(study: str, loai: str, ts: Dict[str, Any]) -> Optional[Dict[st
             "canh_tranh": ts.get("nhom"), "diem_xu_huong": ts.get("nhom"), "nhi_thuc_am": ts.get("nhom"),
             "ca_thuan_tap": ts.get("nhom")}.get(loai)
     if loai not in ("du_bao", "chan_doan", "dinh_tinh", "gop", "chuoi_thoi_gian", "truoc_sau", "do_lap", "canh_tranh",
-                    "diem_xu_huong", "nhi_thuc_am", "dong_thuan", "mot_nhanh", "n_cua_1", "delphi", "ca_thuan_tap"):
+                    "diem_xu_huong", "nhi_thuc_am", "dong_thuan", "mot_nhanh", "n_cua_1", "delphi", "ca_thuan_tap",
+                    "sccs"):
         return None
     can = [str(x) for x in (ts.get(k) for k in LOAI[loai]
                             if k not in ("nguong", "covariates") and k not in THAM_SO_KHONG_PHAI_COT) if x]
@@ -1554,6 +1590,8 @@ def bang1_dac_thu(study: str, loai: str, ts: Dict[str, Any]) -> Optional[Dict[st
             df = (df.assign(_t_bang1=pd.to_numeric(df[ts["thoi_diem"]], errors="coerce"))
                   .sort_values([ts["ma_nguoi"], "_t_bang1"], kind="stable")
                   .drop_duplicates(subset=[ts["ma_nguoi"]], keep="first").drop(columns=["_t_bang1"]))
+        elif loai == "sccs":  # 17/12/2026: ca phân tích được (đủ mọi cột phân tích), như phân tích
+            df = df.replace("", pd.NA).dropna(subset=[c for c in can if c in df.columns])
         elif loai == "ca_thuan_tap":  # 17/12/2026: tiểu thuần tập phân tích được (đủ mọi cột phân tích), như phân tích
             df = df.replace("", pd.NA).dropna(subset=[c for c in can if c in df.columns])
             df = df[pd.to_numeric(df[ts["tieu_thuan_tap"]], errors="coerce") == 1]
@@ -2081,6 +2119,10 @@ def kich_ban_r(loai: str, ts: Dict[str, Any], csv_p: Path, ra: Path) -> str:
         import mo_hinh_ca_thuan_tap as MCTT  # noqa: PLC0415
 
         than = MCTT.kich_ban_r(ts)
+    elif loai == "sccs":
+        import mo_hinh_sccs as MSC  # noqa: PLC0415
+
+        than = MSC.kich_ban_r(ts)
     elif loai == "diem_xu_huong":
         cv = list(ts.get("covariates") or [])
         than = R_DIEM_XU_HUONG.format(
@@ -2168,6 +2210,8 @@ def _gia_tri_spss(loai: str, ts: Dict[str, Any]) -> List[tuple[str, str]]:
     if loai == "ca_thuan_tap":
         return [(ts["thoi_gian"], "F20.10"), (ts["bien_co"], "F8.0"), (ts["tieu_thuan_tap"], "F8.0"),
                 (ts["nhom"], "F8.0"), *[(c, "F20.10") for c in ts.get("covariates") or []]]
+    if loai == "sccs":
+        return [(ts["quan_sat"], "F8.0"), (ts["bien_co"], "F8.0"), (ts["phoi_nhiem"], "F8.0")]
     if loai == "diem_xu_huong":
         return [(ts["outcome"], "F20.10"), (ts["nhom"], "F8.0"), *[(c, "F20.10") for c in ts.get("covariates") or []]]
     if loai == "nhi_thuc_am":
@@ -2421,6 +2465,10 @@ def kich_ban_spss(loai: str, ts: Dict[str, Any], csv_p: Path, ra: Path) -> str:
         import mo_hinh_ca_thuan_tap as MCTT  # noqa: PLC0415
 
         than = MCTT.kich_ban_spss(ts, str(ra))
+    elif loai == "sccs":  # MATRIX: ma trận độ dài/biến cố theo khoảng + Newton–Raphson ⇒ CSV một dòng
+        import mo_hinh_sccs as MSC  # noqa: PLC0415
+
+        than = MSC.kich_ban_spss(ts, str(ra))
     elif loai == "truoc_sau":
         xt, yt = ts["truoc"], ts["sau"]
         luu = (f"SAVE TRANSLATE /OUTFILE='{ra}' /TYPE=CSV /ENCODING='UTF8' /FIELDNAMES /CELLS=VALUES /REPLACE "
@@ -2731,6 +2779,10 @@ def dai_luong_spss(loai: str, py: Dict[str, float]) -> Optional[List[str]]:
         import mo_hinh_ca_thuan_tap as MCTT  # noqa: PLC0415
 
         return MCTT.khoa_spss(py)
+    if loai == "sccs":  # SPSS: số đếm, người–ngày, log IRR và SE; mô hình phụ cửa sổ trước chỉ R
+        import mo_hinh_sccs as MSC  # noqa: PLC0415
+
+        return MSC.khoa_spss(py)
     if loai == "diem_xu_huong":  # SPSS: hệ số điểm xu hướng + hiệu ứng; hiệu chuẩn hoá, cỡ mẫu hiệu dụng, n chỉ R
         return [k for k in py if k.startswith(("ps_", "md_", "rd_", "rr_", "or_"))]
     if loai == "nhi_thuc_am":  # SPSS: hệ số, SE quan sát đồng thời, α/θ; SE glm.nb, log hợp lý, n chỉ R
@@ -3054,6 +3106,8 @@ def md_ket_qua(study: str, gate: str, loai: str, kq: Dict[str, Any], kc: Optiona
         dl += [f"- Cảnh báo: {c_}" for c_ in kq.get("canh_bao") or []]
     elif loai == "ca_thuan_tap":
         dl += md_ca_thuan_tap(kq, so)
+    elif loai == "sccs":
+        dl += md_sccs(kq, so)
     elif loai == "diem_xu_huong":
         dl += md_diem_xu_huong(kq, so)
     elif loai == "nhi_thuc_am":
@@ -3356,6 +3410,42 @@ def md_ca_thuan_tap(kq: Dict[str, Any], so: Any) -> List[str]:
     return dl
 
 
+def md_sccs(kq: Dict[str, Any], so: Any) -> List[str]:
+    """Phần kết quả chuỗi ca tự đối chứng của `<gate>_ket_qua.md`: số ca, cửa sổ, biến cố và người–ngày theo khoảng
+    (STROBE 13a), IRR theo tham số (ước lượng chính đánh dấu), kiểm phơi nhiễm phụ thuộc biến cố."""
+    import mo_hinh_sccs as MSC  # noqa: PLC0415
+
+    c, cs, dm = kq["cot"], kq["cua_so"], kq["dem"]
+    dl = [f"- Chuỗi ca: {kq['n']} ca ({kq['n_thong_tin']} ca mang thông tin — có cả cửa sổ nguy cơ lẫn thời gian đối "
+          f"chứng; {kq['n_khong_phoi_nhiem']} ca không phơi nhiễm trong giai đoạn quan sát); giai đoạn quan sát "
+          f"«{c['quan_sat']}» {so(kq['quan_sat_khoang'][0], 0)}–{so(kq['quan_sat_khoang'][1], 0)} ngày (trung vị "
+          f"{so(kq['quan_sat_trung_vi'], 0)}); cửa sổ nguy cơ ngày {cs['dau']}–{cs['cuoi']} sau ngày bắt đầu phơi "
+          f"nhiễm «{c['phoi_nhiem']}» ({cs['do_dai']} ngày)"
+          + (f"; cửa sổ trước phơi nhiễm {cs['truoc']} ngày" if cs["truoc"] else ""), "",
+          "| Khoảng | Số biến cố | Người–ngày | Tỷ suất /1000 người–ngày |", "|---|---|---|---|"]
+    for nm in (*MSC.KHOANG, "tong"):
+        if nm not in dm:
+            continue
+        x = dm[nm]
+        ts_ = 1000 * x["bien_co"] / x["nguoi_ngay"] if x["nguoi_ngay"] else None
+        dl.append(f"| {MSC.NHAN_KHOANG.get(nm, 'Tổng').capitalize()} | {x['bien_co']} | {so(x['nguoi_ngay'], 0)} | "
+                  f"{so(ts_, 3)} |")
+    dl += ["", "**Poisson có điều kiện theo người — tỷ số tỷ suất (IRR) so với thời gian đối chứng**", "",
+           "| Khoảng | IRR | KTC 95% | p |", "|---|---|---|---|"]
+    for nm, h in kq["bang"].items():
+        dau = " **(ước lượng chính)**" if nm == kq["uoc_luong_chinh"] else ""
+        dl.append(f"| {MSC.NHAN_KHOANG[nm].capitalize()}{dau} | {so(h['irr'])} | {so(h['irr_ci_95'][0])}–"
+                  f"{so(h['irr_ci_95'][1])} | {so(h['p'], 4)} |")
+    kt = kq.get("kiem_truoc") or {}
+    dl += ["", f"- Kiểm phơi nhiễm phụ thuộc biến cố (cửa sổ {kt.get('do_dai')} ngày ngay trước phơi nhiễm, "
+               f"{'mô hình chính' if kt.get('mo_hinh') == 'chinh' else 'mô hình phụ'}): IRR = {so(kt['irr'])} (KTC "
+               f"95% {so(kt['irr_ci_95'][0])}–{so(kt['irr_ci_95'][1])}), p = {so(kt['p'], 4)}"
+           if kt.get("irr") is not None else f"- Kiểm phơi nhiễm phụ thuộc biến cố: chưa kiểm được — {kt.get('ly_do')}"]
+    dl += ["", f"_Phương pháp: {kq['phuong_phap']} — {'; '.join(kq['nguon'])}._"]
+    dl += [f"- Cảnh báo: {c_}" for c_ in kq.get("canh_bao") or []]
+    return dl
+
+
 def md_delphi(kq: Dict[str, Any], so: Any) -> List[str]:
     """Phần kết quả đồng thuận Delphi của `<gate>_ket_qua.md`: phản hồi từng vòng (ACCORD R3) + bảng từng mục ở vòng
     cuối (R4) + diễn tiến phần trăm chấm 7–9 qua các vòng."""
@@ -3591,7 +3681,8 @@ def main(argv: Optional[List[str]] = None) -> int:
                                              "· kinh tế · chuỗi thời gian ngắt quãng · trước–sau ghép cặp · đo lặp "
                                              "· nguy cơ cạnh tranh · điểm xu hướng (IPTW) · kết cục đếm (nhị "
                                              "thức âm) · đồng thuận hai phương pháp đo · thử nghiệm một nhánh "
-                                             "(Simon) · ca–thuần tập (Cox có trọng số)")
+                                             "(Simon) · ca–thuần tập (Cox có trọng số) · chuỗi ca tự đối "
+                                             "chứng (Poisson có điều kiện)")
     ap.add_argument("--study", required=True)
     ap.add_argument("--gate", default="G6")
     ap.add_argument("--data", default=None, help="(bỏ qua — luôn dùng dữ liệu ĐÃ KHOÁ của đề tài)")
@@ -3599,12 +3690,16 @@ def main(argv: Optional[List[str]] = None) -> int:
     for k in ("tham_chieu", "chi_so", "outcome", "nhan_nghien_cuu", "su_kien_can_thiep", "n_can_thiep",
               "su_kien_chung", "n_chung", "chu_de", "nhom", "chi_phi", "hieu_qua", "thoi_diem", "sau_can_thiep",
               "truoc", "sau", "ma_nguoi", "thoi_gian", "su_kien", "phuong_phap_a", "phuong_phap_b", "bien_co",
-              "tieu_thuan_tap"):
+              "tieu_thuan_tap", "quan_sat", "phoi_nhiem"):
         ap.add_argument("--" + k.replace("_", "-"), dest=k, default=None)
     ap.add_argument("--n-thuan-tap", dest="n_thuan_tap", type=int, default=None,
                     help="ca_thuan_tap: số người của thuần tập nguồn (mẫu số tỷ lệ chọn tiểu thuần tập)")
     ap.add_argument("--phuong-phap-chinh", dest="phuong_phap_chinh", default=None, choices=("prentice", "barlow"),
                     help="ca_thuan_tap: cách đặt trọng số của phân tích chính (SAP §4; vắng ⇒ prentice)")
+    for k, mo_ta in (("cua_so_dau", "ngày đầu của cửa sổ nguy cơ tính từ ngày bắt đầu phơi nhiễm (0 = ngày đó)"),
+                     ("cua_so_cuoi", "ngày cuối của cửa sổ nguy cơ (≥ ngày đầu)"),
+                     ("cua_so_truoc", "số ngày của cửa sổ ngay trước phơi nhiễm ước lượng riêng (tuỳ chọn)")):
+        ap.add_argument("--" + k.replace("_", "-"), dest=k, type=int, default=None, help=f"sccs: {mo_ta}")
     ap.add_argument("--cot-lan-do", dest="cot_lan_do", default="",
                     help="do_lap dạng rộng: cột các lần đo theo thứ tự lịch, phân tách bằng dấu phẩy "
                          "(với --moc-lan-do)")
