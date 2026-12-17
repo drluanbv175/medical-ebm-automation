@@ -575,7 +575,8 @@ def test_ten_thiet_ke_k17_k18_va_buoc_dinh_kieu_gen():
     import ve_bieu_do as VB  # noqa: PLC0415
 
     m4 = {y.ten: y.mau for y in K._STROBE_TIEU_CHI[("4", "chung")][3]}
-    assert re.search(m4["tên thiết kế"], "Thiết kế: nghiên cứu liên quan di truyền bệnh–chứng", re.I)
-    assert re.search(TCB.THIET_KE_QS, "Nghiên cứu liên quan di truyền bệnh–chứng tại một bệnh viện", re.I)
+    # chuỗi KHÔNG chứa «bệnh–chứng»/«case–control» (nhánh khác của cùng mẫu) — chốt đúng nhánh tên biến thể
+    assert re.search(m4["tên thiết kế"], "Thiết kế: nghiên cứu liên quan di truyền một biến thể định trước", re.I)
+    assert re.search(TCB.THIET_KE_QS, "Nghiên cứu liên quan di truyền một biến thể tại một bệnh viện", re.I)
     buoc = [b[0] for b in VB.MAU_SO_DO_LUONG_BIEN_THE["di_truyen"]]
     assert buoc.count("Lấy mẫu sinh học và định kiểu gen") == 2 and buoc.count("Không có kết quả kiểu gen") == 2
