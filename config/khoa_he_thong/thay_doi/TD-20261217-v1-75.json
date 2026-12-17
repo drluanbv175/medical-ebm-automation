@@ -1,0 +1,30 @@
+{
+ "ma": "TD-20261217-v1-75",
+ "phien_ban": 1,
+ "luc": "2026-12-17T06:36:55Z",
+ "ly_do": "Lượt bình duyệt đề cương API thật 17/12/2026 bị CẮT CỤT ở trần 16.000 token ra (≈2,02 USD không ra bản nhận xét): api_claude_nc.goi đi stream khi max_tokens > NGUONG_STREAM; phan_bien_doc_lap_api nâng trần người phản biện 64.000/thẩm tra 32.000, lưu và dùng lại lượt đã trả tiền, ước chạy khô theo số đo; test + sổ đột biến 10/10 bị bắt",
+ "tep": [
+  "tools/api_claude_nc.py",
+  "tools/phan_bien_doc_lap_api.py",
+  "tests/test_phan_bien_tran_token_stream_20261217.py",
+  "tests/test_phan_bien_de_cuong_api_20261216.py",
+  "tests/test_phan_bien_doc_lap_api_20261213.py",
+  "config/dot_bien/phan-bien-tran-token-stream-20261217.json",
+  "config/dot_bien_thoi_gian.json"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "8a3afb64"
+  },
+  {
+   "loai": "lenh",
+   "gia_tri": "python tools/kiem_dot_bien_dinh_ky.py --chi KC-PBTT-*"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "agent",
+  "ma": "phan-bien-doc-lap"
+ }
+}

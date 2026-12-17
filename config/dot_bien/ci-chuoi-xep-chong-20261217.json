@@ -1,0 +1,173 @@
+{
+ "ghi_chu": "17/12/2026 — CI chuỗi PR xếp chồng: ba workflow CI chỉ nhận PR nhắm nhánh nền, không nghe `edited`; ci-doi-nen.yml phát lại trên đúng bản gộp thử khi base đổi; lượt phát lại tự kiểm lại; push nền mới huỷ push cũ.",
+ "dot_bien": [
+  {
+   "ma": "CXC-GOP-BO-KIEM-CHA",
+   "chot": "[CI xếp chồng] bản gộp thử phải có cha = [base.sha, đầu PR]",
+   "tep": "tools/ci_doi_nen.py",
+   "cu": "    if list(cha_me) != [nen, dau_sha]:\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_ci_chuoi_xep_chong_20261217.py"
+  },
+  {
+   "ma": "CXC-GOP-NHAN-NHANH-CU",
+   "chot": "[CI xếp chồng] cha thứ nhất ngoài đường first-parent của nền (bản gộp với nhánh cũ) ⇒ chờ",
+   "tep": "tools/ci_doi_nen.py",
+   "cu": "    if not tren_nen:\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_ci_chuoi_xep_chong_20261217.py"
+  },
+  {
+   "ma": "CXC-GOP-XUNG-DOT-CHO",
+   "chot": "[CI xếp chồng] PR xung đột ⇒ HỎNG (không chờ vô ích, không phát)",
+   "tep": "tools/ci_doi_nen.py",
+   "cu": "        return HONG, \"PR xung đột với nhánh nền",
+   "moi": "        return CHO, \"PR xung đột với nhánh nền",
+   "test": "tests/test_ci_chuoi_xep_chong_20261217.py"
+  },
+  {
+   "ma": "CXC-GOP-SAI-BASE",
+   "chot": "[CI xếp chồng] PR chưa nhắm nhánh nền ⇒ không phát lại",
+   "tep": "tools/ci_doi_nen.py",
+   "cu": "    if base.get(\"ref\") != NHANH_NEN:\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_ci_chuoi_xep_chong_20261217.py"
+  },
+  {
+   "ma": "CXC-GOP-FORK",
+   "chot": "[CI xếp chồng] nhánh từ fork ⇒ không phát lại",
+   "tep": "tools/ci_doi_nen.py",
+   "cu": "    if ((dau.get(\"repo\") or {}).get(\"full_name\") or \"\") != repo:\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_ci_chuoi_xep_chong_20261217.py"
+  },
+  {
+   "ma": "CXC-DUONG-NEN-MOI-CHA",
+   "chot": "[CI xếp chồng] đỉnh nền chỉ tính trên đường first-parent (đầu PR dưới vào nền qua cha thứ hai)",
+   "tep": "tools/ci_doi_nen.py",
+   "cu": "\"rev-list\", \"--first-parent\", ",
+   "moi": "\"rev-list\", ",
+   "test": "tests/test_ci_chuoi_xep_chong_20261217.py"
+  },
+  {
+   "ma": "CXC-GLOB-SAO-QUA-GACH",
+   "chot": "[CI xếp chồng] glob «*» của GitHub không vượt «/»",
+   "tep": "tools/ci_doi_nen.py",
+   "cu": "            ra.append(\"[^/]*\")\n",
+   "moi": "            ra.append(\".*\")\n",
+   "test": "tests/test_ci_chuoi_xep_chong_20261217.py"
+  },
+  {
+   "ma": "CXC-CHAY-HONG-VAN-PHAT",
+   "chot": "[CI xếp chồng] kết luận HỎNG ⇒ không phát workflow nào",
+   "tep": "tools/ci_doi_nen.py",
+   "cu": "        if kq == OK:\n            break\n",
+   "moi": "        if kq in (OK, HONG):\n            break\n",
+   "test": "tests/test_ci_chuoi_xep_chong_20261217.py"
+  },
+  {
+   "ma": "CXC-CHAY-BO-LOC-PATHS",
+   "chot": "[CI xếp chồng] chỉ phát workflow có `paths` khớp tệp PR đổi",
+   "tep": "tools/ci_doi_nen.py",
+   "cu": "        if not co:\n",
+   "moi": "        if False:\n",
+   "test": "tests/test_ci_chuoi_xep_chong_20261217.py"
+  },
+  {
+   "ma": "CXC-LUOT-BO-SHA-LUOT",
+   "chot": "[CI xếp chồng] lượt phát lại: check phải gắn đúng đầu PR đã kiểm",
+   "tep": "tools/ci_doi_nen.py",
+   "cu": "    if sha_luot != dau_pr:\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_ci_chuoi_xep_chong_20261217.py"
+  },
+  {
+   "ma": "CXC-LUOT-BO-HEAD",
+   "chot": "[CI xếp chồng] lượt phát lại: mã đã lấy phải là bản gộp đã kiểm",
+   "tep": "tools/ci_doi_nen.py",
+   "cu": "    if head != ban_gop:\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_ci_chuoi_xep_chong_20261217.py"
+  },
+  {
+   "ma": "CXC-LUOT-BO-CHA-HAI",
+   "chot": "[CI xếp chồng] lượt phát lại: bản gộp có cha thứ hai là đầu PR",
+   "tep": "tools/ci_doi_nen.py",
+   "cu": "    if len(cha_me) != 2 or cha_me[1] != dau_pr:\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_ci_chuoi_xep_chong_20261217.py"
+  },
+  {
+   "ma": "CXC-LUOT-THIEU-DAU-VAO",
+   "chot": "[CI xếp chồng] lượt phát lại điền thiếu đầu vào ⇒ đỏ",
+   "tep": "tools/ci_doi_nen.py",
+   "cu": "    if not (so_pr and dau_pr and ban_gop):\n",
+   "moi": "    if not (dau_pr and ban_gop):\n",
+   "test": "tests/test_ci_chuoi_xep_chong_20261217.py"
+  },
+  {
+   "ma": "CXC-LUOT-MA-THOAT",
+   "chot": "[CI xếp chồng] kiem-luot lệch ⇒ mã thoát 1 (job đỏ)",
+   "tep": "tools/ci_doi_nen.py",
+   "cu": "    return 0 if hop_le else 1\n",
+   "moi": "    return 0\n",
+   "test": "tests/test_ci_chuoi_xep_chong_20261217.py"
+  },
+  {
+   "ma": "CXC-WF-OFFLINE-MOI-NHANH",
+   "chot": "[CI xếp chồng] offline-ci chỉ nhận PR nhắm nhánh nền",
+   "tep": ".github/workflows/offline-ci.yml",
+   "cu": "    branches: [ \"feat/r1-1-2-design-gap-remediation\" ]\n  workflow_dispatch:\n",
+   "moi": "  workflow_dispatch:\n",
+   "test": "tests/test_ci_chuoi_xep_chong_20261217.py"
+  },
+  {
+   "ma": "CXC-WF-GIA-LAP-NGHE-EDITED",
+   "chot": "[CI xếp chồng] gia-lap không nghe `edited` (lượt sửa tiêu đề toàn job bỏ qua)",
+   "tep": ".github/workflows/gia-lap-16.yml",
+   "cu": "    branches: [ \"feat/r1-1-2-design-gap-remediation\" ]\n    paths:\n",
+   "moi": "    branches: [ \"feat/r1-1-2-design-gap-remediation\" ]\n    types: [ opened, synchronize, reopened, edited ]\n    paths:\n",
+   "test": "tests/test_ci_chuoi_xep_chong_20261217.py"
+  },
+  {
+   "ma": "CXC-WF-DOT-BIEN-CHECKOUT",
+   "chot": "[CI xếp chồng] dot-bien lấy bản gộp thử khi phát lại",
+   "tep": ".github/workflows/dot-bien-dinh-ky.yml",
+   "cu": "          ref: ${{ inputs.merge_sha }}\n",
+   "moi": "          ref: ''\n",
+   "test": "tests/test_ci_chuoi_xep_chong_20261217.py"
+  },
+  {
+   "ma": "CXC-WF-GIA-LAP-BO-CANH",
+   "chot": "[CI xếp chồng] gia-lap kiểm lại lượt phát lại trước khi chạy",
+   "tep": ".github/workflows/gia-lap-16.yml",
+   "cu": "        run: python tools/ci_doi_nen.py kiem-luot\n",
+   "moi": "        run: echo bo-qua\n",
+   "test": "tests/test_ci_chuoi_xep_chong_20261217.py"
+  },
+  {
+   "ma": "CXC-WF-OFFLINE-PUSH-KHONG-HUY",
+   "chot": "[CI xếp chồng] push nền mới huỷ push nền cũ",
+   "tep": ".github/workflows/offline-ci.yml",
+   "cu": "github.event_name == 'pull_request' || github.event_name == 'push' || ",
+   "moi": "github.event_name == 'pull_request' || ",
+   "test": "tests/test_ci_chuoi_xep_chong_20261217.py"
+  },
+  {
+   "ma": "CXC-WF-DOI-NEN-MOI-SUA",
+   "chot": "[CI xếp chồng] ci-doi-nen chỉ làm khi base đổi (sửa tiêu đề/mô tả ⇒ bỏ qua)",
+   "tep": ".github/workflows/ci-doi-nen.yml",
+   "cu": "    if: ${{ github.event_name == 'workflow_dispatch' || github.event.changes.base }}\n",
+   "moi": "    if: ${{ always() }}\n",
+   "test": "tests/test_ci_chuoi_xep_chong_20261217.py"
+  },
+  {
+   "ma": "CXC-WF-DOI-NEN-LAY-MA-PR",
+   "chot": "[CI xếp chồng] ci-doi-nen chạy công cụ của nhánh nền (quyền actions:write)",
+   "tep": ".github/workflows/ci-doi-nen.yml",
+   "cu": "        with:\n          ref: feat/r1-1-2-design-gap-remediation\n",
+   "moi": "        with:\n          fetch-depth: 1\n",
+   "test": "tests/test_ci_chuoi_xep_chong_20261217.py"
+  }
+ ]
+}
