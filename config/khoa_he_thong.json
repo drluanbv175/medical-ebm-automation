@@ -1906,6 +1906,57 @@
     "vai": "agent",
     "ma": "dieu-phoi-nghien-cuu"
    }
+  },
+  {
+   "ma": "TD-20261216-v1-53",
+   "phien_ban": 1,
+   "luc": "2026-12-16T11:11:12Z",
+   "ly_do": "Chế độ --de-cuong của phan_bien_doc_lap_api.py: bình duyệt độc lập đề cương nộp Hội đồng qua Claude API (bác sĩ 16/12/2026: «Kiểm qua Claude API và bình duyệt độc lập như đã xây dựng dùng API Claude và giải quyết các vấn đề còn lại»); test + sổ đột biến 10/10 bị bắt",
+   "tep": [
+    "tools/phan_bien_doc_lap_api.py",
+    "tests/test_phan_bien_de_cuong_api_20261216.py",
+    "config/dot_bien/phan-bien-de-cuong-api-20261216.json",
+    "config/dot_bien/g8-tham-tra-lo-20261214.json"
+   ],
+   "can_cu": [
+    {
+     "loai": "commit",
+     "gia_tri": "1a37d959"
+    },
+    {
+     "loai": "lenh",
+     "gia_tri": "python tools/kiem_dot_bien_dinh_ky.py --chi KC-PBDC-*"
+    }
+   ],
+   "capa": null,
+   "tac_nhan": {
+    "vai": "agent",
+    "ma": "dieu-phoi-g8"
+   }
+  },
+  {
+   "ma": "TD-20261216-v1-60",
+   "phien_ban": 1,
+   "luc": "2026-12-16T13:39:32Z",
+   "ly_do": "Bảng giờ cân mảnh đột biến phủ đúng 328/410 tệp test (ngưỡng 80%); PR #687 thêm tests/test_phan_bien_de_cuong_api_20261216.py nên test_can_manh_thoi_gian đỏ ở nền mảnh đột biến 4 — ghi 1,1 s cho tệp mới (Mac 1,5 s × 0,75 theo quy ước của bảng)",
+   "tep": [
+    "config/dot_bien_thoi_gian.json"
+   ],
+   "can_cu": [
+    {
+     "loai": "commit",
+     "gia_tri": "aa437bb0"
+    },
+    {
+     "loai": "pr",
+     "gia_tri": "#687"
+    }
+   ],
+   "capa": null,
+   "tac_nhan": {
+    "vai": "agent",
+    "ma": "dieu-phoi-nghien-cuu"
+   }
   }
  ]
 }
