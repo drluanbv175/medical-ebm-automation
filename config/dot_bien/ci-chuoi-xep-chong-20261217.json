@@ -134,7 +134,7 @@
    "chot": "[CI xếp chồng] dot-bien lấy bản gộp thử khi phát lại",
    "tep": ".github/workflows/dot-bien-dinh-ky.yml",
    "cu": "          ref: ${{ inputs.merge_sha }}\n",
-   "moi": "",
+   "moi": "          ref: ''\n",
    "test": "tests/test_ci_chuoi_xep_chong_20261217.py"
   },
   {
@@ -166,7 +166,7 @@
    "chot": "[CI xếp chồng] ci-doi-nen chạy công cụ của nhánh nền (quyền actions:write)",
    "tep": ".github/workflows/ci-doi-nen.yml",
    "cu": "        with:\n          ref: feat/r1-1-2-design-gap-remediation\n",
-   "moi": "",
+   "moi": "        with:\n          fetch-depth: 1\n",
    "test": "tests/test_ci_chuoi_xep_chong_20261217.py"
   }
  ]
