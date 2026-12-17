@@ -1,0 +1,125 @@
+{
+  "ghi_chu": "17/12/2026 — mục kiểm soát thay đổi (TD) mỗi mục một tệp config/khoa_he_thong/thay_doi/<mã>.json: nối vào cuối mảng thay_doi làm mọi PR đang mở xung đột khi một PR gộp (yk #685 gộp lại nền 3 lần trong một đêm). Sổ đầy đủ = mảng cũ (đóng băng) + tệp mục; worktree ghi/cấp số ở vết chung của cây chính.",
+  "dot_bien": [
+    {
+      "ma": "KC-KHT-TD-GHI-TEP-RIENG",
+      "chot": "[khoá hệ thống · TD] them-thay-doi ghi mục thành MỘT TỆP riêng, không nối vào mảng của tệp khoá (hai nhánh cùng thêm mục ⇒ git gộp sạch)",
+      "tep": "tools/khoa_he_thong.py",
+      "cu": "    Q.ghi_json(p, muc)\n    return muc",
+      "moi": "    bk[\"thay_doi\"] = list(bk.get(\"thay_doi\") or []) + [muc]\n    Q.ghi_json(Path(goc) / TEP_KHOA, bk)\n    return muc",
+      "test": "tests/test_khoa_he_thong_td_tep_rieng_20261217.py"
+    },
+    {
+      "ma": "KC-KHT-TD-DOC-TEP",
+      "chot": "[khoá hệ thống · TD] sổ đầy đủ gồm cả tệp mục (mục ghi kiểu mới phủ được thay đổi)",
+      "tep": "tools/khoa_he_thong.py",
+      "cu": "    ra[\"thay_doi\"] = cu + sorted(tep, key=_khoa_sap_muc)",
+      "moi": "    ra[\"thay_doi\"] = cu",
+      "test": "tests/test_khoa_he_thong_td_tep_rieng_20261217.py"
+    },
+    {
+      "ma": "KC-KHT-TD-TRUNG-MA",
+      "chot": "[khoá hệ thống · TD] một mã xuất hiện quá một lần trong sổ (mảng cũ + tệp mục) ⇒ HONG",
+      "tep": "tools/khoa_he_thong.py",
+      "cu": "for k, v in sorted(dem.items()) if v > 1]",
+      "moi": "for k, v in sorted(dem.items()) if v > 99]",
+      "test": "tests/test_khoa_he_thong_td_tep_rieng_20261217.py"
+    },
+    {
+      "ma": "KC-KHT-TD-TEN-TEP",
+      "chot": "[khoá hệ thống · TD] tên tệp mục phải bằng mã mục (đổi tên/bản sao OneDrive ⇒ HONG)",
+      "tep": "tools/khoa_he_thong.py",
+      "cu": "        if not isinstance(m, dict) or m.get(\"ma\") != p.stem:",
+      "moi": "        if not isinstance(m, dict):",
+      "test": "tests/test_khoa_he_thong_td_tep_rieng_20261217.py"
+    },
+    {
+      "ma": "KC-KHT-TD-DUOI-JSON",
+      "chot": "[khoá hệ thống · TD] tệp lạ (không phải .json) trong sổ thay đổi ⇒ HONG",
+      "tep": "tools/khoa_he_thong.py",
+      "cu": "        if p.suffix != \".json\" or not p.is_file():",
+      "moi": "        if not p.is_file():",
+      "test": "tests/test_khoa_he_thong_td_tep_rieng_20261217.py"
+    },
+    {
+      "ma": "KC-KHT-TD-JSON-HONG",
+      "chot": "[khoá hệ thống · TD] tệp mục đọc hỏng ⇒ HONG, không bị bỏ qua âm thầm",
+      "tep": "tools/khoa_he_thong.py",
+      "cu": "            loi.append(f\"{ten}: tệp mục đọc hỏng — {type(exc).__name__}\")\n",
+      "moi": "            pass\n",
+      "test": "tests/test_khoa_he_thong_td_tep_rieng_20261217.py"
+    },
+    {
+      "ma": "KC-KHT-TD-TEP-AN",
+      "chot": "[khoá hệ thống · TD] tệp ẩn (.DS_Store, tệp tạm ghi nguyên tử) bị bỏ qua, không làm sổ hỏng",
+      "tep": "tools/khoa_he_thong.py",
+      "cu": "        if p.name.startswith(\".\"):\n            continue\n",
+      "moi": "        if False:\n            continue\n",
+      "test": "tests/test_khoa_he_thong_td_tep_rieng_20261217.py"
+    },
+    {
+      "ma": "KC-KHT-TD-CAP-SO-TEP",
+      "chot": "[khoá hệ thống · TD] cấp số TD tính cả số của tệp mục trên nhánh",
+      "tep": "tools/khoa_he_thong.py",
+      "cu": "    for m in list(bk.get(\"thay_doi\") or []) + doc_muc_tep_rieng(goc)[0]:",
+      "moi": "    for m in list(bk.get(\"thay_doi\") or []):",
+      "test": "tests/test_khoa_he_thong_td_tep_rieng_20261217.py"
+    },
+    {
+      "ma": "KC-KHT-TD-VET-CAY-CHINH",
+      "chot": "[khoá hệ thống · TD] worktree không có vết ⇒ cấp số + ghi sự kiện ở vết chung của cây chính (ebm.cayChinh)",
+      "tep": "tools/khoa_he_thong.py",
+      "cu": "    if cay is not None and V.tep_so(Q.thu_muc_qms(None, cay)).is_file():",
+      "moi": "    if False:",
+      "test": "tests/test_khoa_he_thong_td_tep_rieng_20261217.py"
+    },
+    {
+      "ma": "KC-KHT-TD-DINH-CHINH-CAY-CHINH",
+      "chot": "[khoá hệ thống · TD] đính chính vết chạy từ worktree ghi vào vết chung của cây chính",
+      "tep": "tools/khoa_he_thong.py",
+      "cu": "    qd = thu_muc_vet_ghi(goc)\n    sk = V.su_kien_cua(qd, TEP_KHOA)",
+      "moi": "    qd = Q.thu_muc_qms(None, Path(goc))\n    sk = V.su_kien_cua(qd, TEP_KHOA)",
+      "test": "tests/test_khoa_he_thong_td_tep_rieng_20261217.py"
+    },
+    {
+      "ma": "KC-KHT-TD-KHONG-GHI-DE",
+      "chot": "[khoá hệ thống · TD] không ghi đè tệp mục đã có",
+      "tep": "tools/khoa_he_thong.py",
+      "cu": "    if p.exists():\n        raise ValueError(f\"{THU_MUC_THAY_DOI}/{p.name} đã có",
+      "moi": "    if False:\n        raise ValueError(f\"{THU_MUC_THAY_DOI}/{p.name} đã có",
+      "test": "tests/test_khoa_he_thong_td_tep_rieng_20261217.py"
+    },
+    {
+      "ma": "KC-KHT-TD-SO-HONG-KHONG-GHI",
+      "chot": "[khoá hệ thống · TD] sổ thay đổi hỏng ⇒ them-thay-doi từ chối ghi thêm",
+      "tep": "tools/khoa_he_thong.py",
+      "cu": "    if loi_so:\n        raise ValueError(\"sổ thay đổi đang hỏng",
+      "moi": "    if False:\n        raise ValueError(\"sổ thay đổi đang hỏng",
+      "test": "tests/test_khoa_he_thong_td_tep_rieng_20261217.py"
+    },
+    {
+      "ma": "KC-KHT-TD-KIEM-SO-HONG",
+      "chot": "[khoá hệ thống · TD] kiem-thay-doi báo HONG khi sổ thay đổi hỏng/trùng mã",
+      "tep": "tools/khoa_he_thong.py",
+      "cu": "    if loi_so:\n        return {\"trang_thai\": \"HONG\"",
+      "moi": "    if False:\n        return {\"trang_thai\": \"HONG\"",
+      "test": "tests/test_khoa_he_thong_td_tep_rieng_20261217.py"
+    },
+    {
+      "ma": "KC-KHT-TD-DOI-CHIEU-TEP",
+      "chot": "[khoá hệ thống · TD] tệp mục cũng phải khớp đúng một sự kiện ở vết (mục ghi tay không có vết ⇒ HONG)",
+      "tep": "tools/khoa_he_thong.py",
+      "cu": "    for m in gop_thay_doi(goc, bk)[0][\"thay_doi\"]:",
+      "moi": "    for m in bk.get(\"thay_doi\") or []:",
+      "test": "tests/test_khoa_he_thong_td_tep_rieng_20261217.py"
+    },
+    {
+      "ma": "KC-KHT-TD-NGOAI-BANG-KE",
+      "chot": "[khoá hệ thống · TD] thư mục tệp mục nằm dưới thư mục bản khoá ⇒ ngoài bảng kê (thêm mục không tự sinh thay đổi)",
+      "tep": "tools/khoa_he_thong.py",
+      "cu": "THU_MUC_THAY_DOI = THU_MUC_BANG_KE + \"/thay_doi\"",
+      "moi": "THU_MUC_THAY_DOI = \"config/khoa_he_thong_thay_doi\"",
+      "test": "tests/test_khoa_he_thong_td_tep_rieng_20261217.py"
+    }
+  ]
+}

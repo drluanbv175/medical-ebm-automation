@@ -337,6 +337,23 @@ def _kiem_stop(stop_reason: Optional[str], nhom: Optional[str], max_tokens: int)
         raise KetQuaHong(f"Model từ chối (refusal, nhóm {nhom or 'không rõ'}).")
 
 
+# 17/12/2026 — lượt bình duyệt đề cương bằng API thật đầu tiên (bác sĩ duyệt chi): đề cương 1.210–1.628 dòng, effort
+# high ⇒ người phản biện cần > 16.000 token ra (token ra gồm cả phần suy nghĩ) ⇒ CẮT CỤT hai lượt, ≈2,02 USD không ra
+# bản nhận xét. Nâng trần thì gặp luật SDK: lượt KHÔNG stream bị từ chối khi có thể dài quá 10 phút
+# (60·60·max_tokens/128.000 > 600 ⇔ max_tokens > 21.333). Trên ngưỡng này `goi` tự đi đường STREAM rồi đọc thông điệp
+# cuối — văn bản, token, sổ chi phí và kiểm stop_reason y hệt đường thường; dưới ngưỡng giữ nguyên `create`.
+NGUONG_STREAM = 21_000
+
+
+def _tao_phan_hoi(dich: Any, stream: bool, **kw: Any) -> Any:
+    """MỘT lượt gọi qua `dich` (`messages` hoặc `beta.messages`): `stream` ⇒ mở luồng và trả thông điệp cuối
+    (`get_final_message`); không ⇒ `create` như cũ."""
+    if not stream:
+        return dich.create(**kw)
+    with dich.stream(**kw) as luong:
+        return luong.get_final_message()
+
+
 def goi(
     noi_dung: NoiDung,
     *,
@@ -366,12 +383,13 @@ def goi(
     # theo `nguon` để so hai lượt liên tiếp của CÙNG công cụ; lượt đầu gửi None = khai báo tham gia, chưa có gì để so.
     khoa_cd = str(nguon or "_khong_ten")
     dung_cd = chan_doan_cache_bat() and p["model"] in MODEL_HIEN_HANH
+    stream = int(p["max_tokens"]) > NGUONG_STREAM
     try:
         if p["model"] in MODEL_HIEN_HANH:
             them = {"diagnostics": {"previous_message_id": _ID_LUOT_TRUOC.get(khoa_cd)}} if dung_cd else {}
-            resp = kh.beta.messages.create(betas=[BETA_DU_PHONG], fallbacks="default", **p, **them)
+            resp = _tao_phan_hoi(kh.beta.messages, stream, betas=[BETA_DU_PHONG], fallbacks="default", **p, **them)
         else:
-            resp = kh.messages.create(**p)
+            resp = _tao_phan_hoi(kh.messages, stream, **p)
     except LoiApi:
         raise
     except TypeError as exc:
@@ -384,7 +402,7 @@ def goi(
         os.environ[BIEN_CHAN_DOAN_CACHE] = "0"
         dung_cd = False
         try:
-            resp = kh.beta.messages.create(betas=[BETA_DU_PHONG], fallbacks="default", **p)
+            resp = _tao_phan_hoi(kh.beta.messages, stream, betas=[BETA_DU_PHONG], fallbacks="default", **p)
         except Exception as exc2:
             # Cùng luật hết tín dụng như đường gọi chính (nhánh gốc thêm 21/11/2026) — nếu không, một lượt hết tín
             # dụng đi qua đường gọi lại này sẽ bị báo thành LoiApi chung và cờ tự dừng không được ghi.

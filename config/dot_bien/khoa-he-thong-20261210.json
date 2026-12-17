@@ -133,8 +133,8 @@
       "ma": "KHT-PHIEN-BAN-CU",
       "chot": "[khoá hệ thống] mục của phiên bản cũ không phủ phiên bản mới",
       "tep": "tools/khoa_he_thong.py",
-      "cu": "muc = [m for m in bk.get(\"thay_doi\") or [] if m.get(\"phien_ban\") == so]",
-      "moi": "muc = list(bk.get(\"thay_doi\") or [])",
+      "cu": "muc = [m for m in day_du[\"thay_doi\"] if m.get(\"phien_ban\") == so]",
+      "moi": "muc = list(day_du[\"thay_doi\"])",
       "test": "tests/test_khoa_he_thong_20261210.py"
     },
     {
