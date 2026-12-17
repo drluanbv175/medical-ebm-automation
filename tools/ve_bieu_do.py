@@ -200,6 +200,14 @@ DANH_MUC: Dict[str, Dict[str, Any]] = {
     # STROBE 13a + Petersen 2016 (PMID 27618829) đòi số ca xác định, số ca có phơi nhiễm trong giai đoạn quan sát (mẫu)
     # và số ca phân tích ⇒ sơ đồ luồng một trục; IRR cửa sổ nguy cơ (chính · nhóm nhỏ · độ nhạy) là forest bắt buộc
     # (STROBE 16a); phân bố ngày biến cố quanh ngày phơi nhiễm là hình kiểm cửa sổ và phơi nhiễm phụ thuộc biến cố.
+    # 17/12/2026 (loại 11/23 — nghiên cứu sinh thái, biến thể ecological của `bien_the_thiet_ke`): STROBE 13a ở mức
+    # KHU VỰC — số khu vực của khung mẫu, số bị loại (thiếu số ca kỳ vọng/phơi nhiễm) và số phân tích ⇒ sơ đồ luồng một
+    # trục; tỷ số tỷ suất mỗi Δ đơn vị phơi nhiễm (nhị thức âm chính · quasi-Poisson) là forest bắt buộc (STROBE 16a);
+    # phân bố SMR khu vực cho thấy biến thiên giữa khu vực mà mô hình phải giải thích (Morgenstern 1995, PMID 7639884).
+    "sinh_thai": {"chuan": _STROBE_LUONG + " · nghiên cứu sinh thái: số khu vực của khung mẫu, số khu vực bị loại và "
+                                           "số khu vực phân tích (đơn vị là khu vực — Morgenstern 1995, PMID 7639884)",
+                  "bat_buoc": ["so_do_luong", "forest_uoc_luong"], "khuyen_nghi": ["thieu", "phan_bo"],
+                  "khi_phu_hop": {}},
     "sccs": {"chuan": _STROBE_LUONG + " · chuỗi ca tự đối chứng: số ca xác định, số ca có phơi nhiễm trong giai đoạn "
                                       "quan sát và số ca phân tích (Petersen 2016, PMID 27618829)",
              "bat_buoc": ["so_do_luong", "forest_uoc_luong"], "khuyen_nghi": ["thieu"],
@@ -618,6 +626,17 @@ _TRUC_SCCS = [("Ca có biến cố được xác định trong khung thời gian
               ("Bị loại khỏi phân tích", "loai", "", "Thiếu ngày biến cố hoặc ngày phơi nhiễm: "),
               ("Đưa vào phân tích", "chinh", "", "")]
 MAU_SO_DO_LUONG["sccs"] = _TRUC_SCCS
+# 17/12/2026 (loại 11/23 — nghiên cứu sinh thái): STROBE 13a ở mức khu vực — khu vực của khung mẫu (đơn vị hành chính
+# trong địa bàn), khu vực bị loại (không có số ca kỳ vọng hoặc mức phơi nhiễm), khu vực phân tích. Một trục — không
+# nhóm so sánh; không có người tham gia. Cùng khuôn cho hồ sơ có sẵn và tiến cứu.
+_TRUC_SINH_THAI = [("Khu vực trong khung mẫu (đơn vị hành chính của địa bàn nghiên cứu)", "chinh", "", ""),
+                   # STROBE 2007 13b: câu §1 Tuyển chọn của G7 nêu LÝ DO khu vực bị loại
+                   ("Bị loại khỏi phân tích", "loai", "",
+                    "Thiếu số ca kỳ vọng (dân số theo tuổi–giới): ; Thiếu mức phơi nhiễm: "),
+                   ("Khu vực đưa vào phân tích", "chinh", "", "")]
+MAU_SO_DO_LUONG["sinh_thai"] = _TRUC_SINH_THAI
+MAU_SO_DO_LUONG_HOI_CUU["sinh_thai"] = _TRUC_SINH_THAI
+MAU_SO_DO_LUONG_BIEN_THE["sinh_thai"] = _TRUC_SINH_THAI
 MAU_SO_DO_LUONG_HOI_CUU["sccs"] = _TRUC_SCCS
 MAU_SO_DO_LUONG_BIEN_THE["sccs"] = _TRUC_SCCS
 MAU_SO_DO_LUONG_HOI_CUU["ca_thuan_tap"] = _TRUC_CT

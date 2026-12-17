@@ -505,6 +505,9 @@ def kich_ban_kho() -> Dict[str, Dict[str, Any]]:  # noqa: PLR0915 — dữ liệ
     kb["benh_chung_ca_bat_cheo"] = _ca_bat_cheo(kb["benh_chung_ghep_cap"], vi)  # 17/12/2026: ca bắt chéo (9/23)
     # 17/12/2026 (loại 10/23): chuỗi ca tự đối chứng — cùng đề tài NSAID–xuất huyết, chỉ gồm ca, Poisson có điều kiện
     kb["benh_chung_sccs"] = _sccs(GL.KICH_BAN["benh_chung"], vi)
+    # 17/12/2026 (loại 11/23): nghiên cứu sinh thái — đề tài PPI–gãy xương của thuần tập, đơn vị là xã/phường, khung
+    # mã chuỗi cắt ngang; nhị thức âm offset log số ca kỳ vọng
+    kb["cat_ngang_sinh_thai"] = _sinh_thai(GL.KICH_BAN["cat_ngang_mo_ta"], coh, vi)
     kb["cat_ngang_pls_sem"] = _pls_sem(GL.KICH_BAN["cat_ngang_mo_ta"], vi, tt, _ky_g2, _tra_loi_sap, _nhom_gioi)
     kb["rct_buoc_thang"] = _buoc_thang(kb["rct_cum"], vi)  # 04/12/2026: biến thể stepped-wedge
     kb["rct_bat_cheo"] = _bat_cheo(rct, vi, tt)  # 04/12/2026: biến thể bắt chéo 2 × 2 (Hills–Armitage)
@@ -9528,3 +9531,406 @@ def _sccs(bc: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, Any]:  # no
     hs["dac_ta_G10"] = g10
     cs["ho_so_tron_vong"] = hs
     return cs
+
+
+#: 17/12/2026 (loại 11/23 — nghiên cứu sinh thái): tham số MÔ PHỎNG. Mỗi dòng một xã/phường; số ca kỳ vọng = dân số
+#: từ 60 tuổi × 3 năm × tỷ suất chuẩn 13,3/1000 người–năm (GIẢ ĐỊNH của kịch bản — chưa có số liệu tại địa bàn); tỷ lệ
+#: dùng PPI kéo dài của khu vực ~ N(20; 12) điểm %, cắt trong 1–60. Tỷ số tỷ suất cần phát hiện 1,031 cho mỗi 10 điểm %
+#: lấy từ RR cá thể 1,33 của gãy xương mọi vị trí (Zhou 2016, PMID 26462494) quy đổi theo mô hình tuyến tính của tỷ suất
+#: khu vực (Morgenstern 1995, PMID 7639884): tỷ suất = tỷ suất nền × (1 + (RR − 1) × tỷ lệ phơi nhiễm) ⇒ từ 20% lên 30%:
+#: 1,099/1,066 = 1,031. Bộ tính `co_mau_bien_the.co_mau_sinh_thai` (Lyles 2007, PMID 16817148; Hsieh 1998, PMID 9699234;
+#: α 0,05; lực 0,80; α quá phân tán 0,02; R² hiệp biến 0,25) ⇒ tối thiểu 287 khu vực; khung mẫu 302 xã/phường, đủ số
+#: liệu 290 (lực 80,5%). Hai hiệp biến khu vực tương quan dương với phơi nhiễm (corticoid kéo dài, hộ nghèo).
+SINH_THAI = {"rr": 1.031, "delta": 10, "sd_x": 12, "ky_vong": 60, "qua_phan_tan": 0.02, "r2_hiep_bien": 0.25,
+             "n": 290, "n_khung": 302}
+
+
+def _sinh_thai(cn: Dict[str, Any], coh: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, Any]:  # noqa: PLR0915
+    """NGHIÊN CỨU SINH THÁI (17/12/2026 — phạm vi mọi loại nghiên cứu: loại «ecological», STROBE 2007 của mã chuỗi cắt
+    ngang; khái niệm và phương pháp theo Morgenstern 1995, phải đi trọn G0 → G10 trên CI).
+
+    Khung mã chuỗi cắt ngang (G1 «cross_sectional» của kịch bản cắt ngang mô tả) nhưng ĐỀ TÀI của thuần tập PPI–gãy
+    xương (cùng mã đề tài + chủ đề + câu tìm ⇒ đọc thẳng nền G0 đã lưu của thuần tập gốc, `nen_g0_tu`; tiêu đề riêng
+    `tieu_de`). Đơn vị phân tích là KHU VỰC (xã/phường): số ca gãy xương mới ở người từ 60 tuổi trong 3 năm so với số ca
+    kỳ vọng chuẩn hoá gián tiếp theo tuổi–giới, theo tỷ lệ dùng PPI kéo dài của khu vực, hiệu chỉnh hai hiệp biến khu
+    vực. Dữ liệu G5 là số liệu GỘP (không có dữ liệu cá thể) ⇒ G2 miễn xét (EXEMPT), miễn phiếu đồng ý, không tuyển
+    người. G3 theo bộ tính sinh thái (Lyles 2007 + Hsieh 1998). G6: bộ máy `mo_hinh_sinh_thai.py` (nhị thức âm offset
+    log E — họ «sinh_thai» độc quyền; quasi-Poisson bổ sung; VIF; SMR theo tam phân vị). Kết luận dừng ở mức khu vực
+    (Greenland & Robins 1994, PMID 8178788). Mọi số liệu là MÔ PHỎNG."""
+    from gia_lap_kich_ban_them import _ky_g2, _tra_loi_sap  # noqa: PLC0415 — tránh nhập vòng
+
+    p = SINH_THAI
+    ten = ("Mức sử dụng thuốc ức chế bơm proton theo xã/phường và tỷ suất gãy xương ở người từ 60 tuổi: nghiên cứu "
+           "sinh thái")
+    kb = _sao(cn, study=coh["study"], topic=coh["topic"], query_en=coh["query_en"],
+              id_test="cross_sectional_sinh_thai", goc="cat_ngang_mo_ta", nen_g0_tu="thuan_tap_phoi_nhiem",
+              mo_ta=("Nghiên cứu sinh thái (đơn vị là xã/phường; nhị thức âm offset log số ca kỳ vọng, tỷ số tỷ suất "
+                     "mỗi 10 điểm % dùng PPI kéo dài)"),
+              tieu_de=ten,
+              bien_the={"sinh_thai": {
+                  "cot_dan_so": "dan_so_60", "cot_ky_vong": "so_ca_ky_vong", "cot_phoi_nhiem": "pt_ppi_keo_dai",
+                  "cot_ket_cuc": "so_ca_gay_xuong", "rr": p["rr"], "delta": p["delta"], "tb_x": 20, "sd_x": p["sd_x"],
+                  "x_min": 1, "x_max": 60, "qua_phan_tan": p["qua_phan_tan"], "dan_min": 800, "dan_max": 2500,
+                  "so_nam": 3, "ty_suat_chuan": 0.0133, "n_khung": p["n_khung"],
+                  "he_so_hiep_bien": {"pt_corticoid": (5, 0.08, 2, 0.2), "pt_ho_ngheo": (8, 0.15, 4, 0.5)},
+                  "he_so_ket_cuc": {"pt_corticoid": 0.02, "pt_ho_ngheo": 0.01}}})
+    kb["xac_nhan"] = copy.deepcopy(coh.get("xac_nhan") or kb.get("xac_nhan"))
+    kb["bien_so"] = {
+        "bo_bien": [
+            ("record_id", "text", "Mã khu vực (mỗi dòng một xã/phường — mã nghiên cứu, không dùng mã hành chính)", "",
+             "", "", ""),
+            ("dan_so_60", "text", "Dân số từ 60 tuổi của khu vực (người, giữa giai đoạn 2023–2025)", "", "integer",
+             "100", "20000"),
+            ("so_ca_gay_xuong", "text", "Số ca gãy xương mới ở người từ 60 tuổi của khu vực trong 2023–2025 (KẾT CỤC "
+             "CHÍNH)", "", "integer", "0", "3000"),
+            ("so_ca_ky_vong", "text", "Số ca gãy xương kỳ vọng chuẩn hoá gián tiếp theo tuổi–giới (2023–2025)", "",
+             "number", "0", "3000"),
+            ("pt_ppi_keo_dai", "text", "Tỷ lệ người từ 60 tuổi dùng thuốc ức chế bơm proton kéo dài của khu vực (%, "
+             "PHƠI NHIỄM)", "", "number", "0", "100"),
+            ("pt_corticoid", "text", "Tỷ lệ người từ 60 tuổi dùng corticoid toàn thân kéo dài của khu vực (%)", "",
+             "number", "0", "100"),
+            ("pt_ho_ngheo", "text", "Tỷ lệ hộ nghèo của khu vực (%)", "", "number", "0", "100")],
+        "ma_tran": [
+            ("1", "tỷ suất gãy xương của khu vực (số ca gãy xương mới ở người từ 60 tuổi)", "ket_cuc_chinh",
+             "so_ca_gay_xuong", "dem", "KC1",
+             "Hồ sơ khám chữa bệnh: chẩn đoán gãy xương mới có phim X-quang, theo xã/phường cư trú", "SAP §4"),
+            ("1", "số ca gãy xương kỳ vọng chuẩn hoá gián tiếp theo tuổi–giới", "thoi_gian", "so_ca_ky_vong",
+             "lien_tuc", "TG1", "Dân số khu vực theo nhóm tuổi–giới × tỷ suất chuẩn của toàn địa bàn",
+             "SAP §4 offset log số ca kỳ vọng"),
+            ("1", "mức sử dụng thuốc ức chế bơm proton kéo dài của khu vực", "phoi_nhiem", "pt_ppi_keo_dai",
+             "lien_tuc", "PN1", "Cơ sở dữ liệu kê đơn: người từ 60 tuổi có đơn PPI ≥ 12 tháng liên tục, chia dân "
+             "số từ 60 tuổi", "SAP §4"),
+            ("1", "tỷ lệ dùng corticoid toàn thân kéo dài của khu vực", "hiep_bien", "pt_corticoid", "lien_tuc",
+             "HB1", "Cơ sở dữ liệu kê đơn, cùng định nghĩa ≥ 12 tháng", "SAP §5 hiệp biến khu vực"),
+            ("1", "tỷ lệ hộ nghèo của khu vực", "hiep_bien", "pt_ho_ngheo", "lien_tuc", "HB2",
+             "Danh sách hộ nghèo của chính quyền xã/phường", "SAP §5 hiệp biến khu vực"),
+            ("1", "dân số từ 60 tuổi của khu vực", "mo_ta", "dan_so_60", "lien_tuc", "MT1", "Thống kê dân số",
+             "Bảng 1 đặc điểm khu vực")]}
+    pi = kb["pi"]
+    pi["G0"] = copy.deepcopy(coh["pi"]["G0"])
+    g0, g1, g3 = pi["G0"], pi["G1"], pi["G3"]
+    ket_cuc = "Tỷ suất gãy xương ở người từ 60 tuổi theo khu vực"
+    do_kc = ("Số ca gãy xương mới (chẩn đoán gãy xương có phim X-quang trong hồ sơ, theo xã/phường cư trú) ở người từ "
+             "60 tuổi của khu vực, so với số ca kỳ vọng chuẩn hoá gián tiếp theo tuổi–giới")
+    moc = "Cộng dồn 3 năm 2023–2025"
+    quan_the = ("Các xã/phường của địa bàn nghiên cứu — số liệu gộp về người từ 60 tuổi cư trú tại mỗi khu vực, không "
+                "có dữ liệu cá thể")
+    g0.update({
+        "population": quan_the,
+        "intervention": ("Phơi nhiễm khu vực: tỷ lệ người từ 60 tuổi dùng thuốc ức chế bơm proton kéo dài (≥ 12 tháng "
+                         "liên tục)"),
+        "comparison": "Khu vực có tỷ lệ dùng PPI kéo dài thấp hơn (so sánh theo mỗi 10 điểm phần trăm)",
+        "outcomes": ["Tỷ suất gãy xương ở người từ 60 tuổi theo khu vực (số ca quan sát so với số ca kỳ vọng)",
+                     "Tỷ suất gãy cổ xương đùi theo khu vực"],
+        "primary_outcome": ket_cuc, "primary_outcome_measure": do_kc, "primary_outcome_timepoint": moc,
+        "hypothesis_h0": ("Tỷ suất gãy xương của khu vực không liên quan với tỷ lệ dùng PPI kéo dài (tỷ số tỷ suất "
+                          "mỗi 10 điểm phần trăm bằng 1)"),
+        "hypothesis_h1": ("Tỷ suất gãy xương của khu vực liên quan với tỷ lệ dùng PPI kéo dài (tỷ số tỷ suất mỗi 10 "
+                          "điểm phần trăm khác 1)"),
+        "expected_direction": "Khu vực dùng PPI kéo dài nhiều hơn có tỷ suất gãy xương cao hơn",
+        "finer_feasible": vi("Đạt — số liệu gộp theo xã/phường có sẵn trong thống kê dân số, cơ sở dữ liệu kê đơn và "
+                             "hồ sơ khám chữa bệnh; trích và phân tích trong 6 tháng"),
+        "finer_novel": vi("Đạt — chưa có số liệu mức quần thể về sử dụng PPI kéo dài và gãy xương tại địa bàn (theo "
+                          "nền bằng chứng G0)"),
+        "finer_ethical": vi("Đạt — chỉ dùng số liệu gộp theo khu vực, không có dữ liệu cá thể, không can thiệp"),
+        "finer_relevant": vi("Đạt — chỉ ra khu vực cần ưu tiên rà soát kê PPI kéo dài ở người cao tuổi"),
+        "novelty_justification": vi("Các phân tích gộp nghiên cứu quan sát cá thể (PMID 26462494) báo nguy cơ gãy "
+                                    "xương tăng vừa phải ở người dùng PPI; chưa có mô tả mức quần thể theo xã/phường "
+                                    "tại địa bàn"),
+        "registry_overlap_assessment": vi("Đã tra WHO ICTRP và ClinicalTrials.gov, không thấy đề tài trùng; nghiên cứu "
+                                          "sinh thái trên số liệu gộp, không tuyển người"),
+        "ket_cuc_quan_trong_voi_nguoi_benh": (f"Kết cục chính «{ket_cuc}» gắn trực tiếp với gánh nặng gãy xương của "
+                                              "người cao tuổi tại địa bàn (nhận định của PI giả lập)")})
+    muc_bt = {
+        "don_vi_khu_vuc": (
+            "Đơn vị phân tích là xã/phường. Khung mẫu: mọi xã/phường của địa bàn nghiên cứu (302 khu vực). Đưa vào khu "
+            "vực có đủ dân số theo nhóm tuổi–giới, số ca gãy xương và tỷ lệ dùng PPI kéo dài của 2023–2025; loại khu "
+            "vực thiếu dân số theo tuổi–giới (không tính được số ca kỳ vọng) hoặc thiếu số liệu kê đơn. Đơn vị phân "
+            "tích là khu vực, không phải người"),
+        "phoi_nhiem_khu_vuc": (
+            "Tỷ lệ người từ 60 tuổi của khu vực có đơn thuốc ức chế bơm proton ≥ 12 tháng liên tục (≥ 80% số ngày có "
+            "thuốc) trong 2022, chia dân số từ 60 tuổi — đo trước giai đoạn kết cục 2023–2025 (độ trễ 1 năm); tỷ số "
+            "tỷ suất trình bày cho mỗi Δ = 10 điểm phần trăm"),
+        "ket_cuc_ky_vong": (
+            "Ca gãy xương mới: chẩn đoán gãy xương (ICD-10 S22, S32, S42, S52, S62, S72, S82, M48.4, M80) có phim "
+            "X-quang trong hồ sơ, đếm theo xã/phường cư trú. Số ca kỳ vọng chuẩn hoá gián tiếp: dân số khu vực theo 8 "
+            "nhóm tuổi–giới × tỷ suất gãy xương chuẩn của toàn địa bàn cùng nhóm, cộng 3 năm; dân số chuẩn là toàn địa "
+            "bàn nghiên cứu, tỷ suất chuẩn tính trên chính số liệu 2023–2025 (Dufault & Klar 2011)"),
+        "hiep_bien_khu_vuc": (
+            "Hai hiệp biến khu vực chọn theo sơ đồ nhân quả cấp khu vực: tỷ lệ dùng corticoid toàn thân kéo dài "
+            "(liên quan cả kê PPI lẫn loãng xương) và tỷ lệ hộ nghèo (liên quan tiếp cận khám và nguy cơ ngã); tuổi và "
+            "giới kiểm soát qua số ca kỳ vọng; đa cộng tuyến đánh giá bằng hệ số phóng đại phương sai (Morgenstern "
+            "1995)"),
+        "nguy_bien_sinh_thai": (
+            "Kết luận chỉ ở mức khu vực: liên quan giữa tỷ lệ dùng PPI và tỷ suất gãy xương của xã/phường không cho "
+            "biết người dùng PPI có nguy cơ cao hơn người không dùng; sai lệch sinh thái và nhiễu cấp cá thể không "
+            "kiểm soát được bằng dữ liệu gộp — nêu ở phần hạn chế (Greenland & Robins 1994)"),
+        "phan_tich_sinh_thai": (
+            "Hồi quy nhị thức âm NB2 theo khu vực, offset log số ca kỳ vọng, hiệu chỉnh hai hiệp biến khu vực; tỷ số "
+            "tỷ suất mỗi 10 điểm phần trăm dùng PPI kéo dài kèm KTC 95%; kiểm định tỷ số hợp lý so với Poisson; "
+            "quasi-Poisson bổ sung; SMR theo tam phân vị phơi nhiễm (Gardner 1995)")}
+    g1.update({
+        "design_rationale": vi("Câu hỏi về liên quan mức quần thể giữa kê PPI kéo dài và gánh nặng gãy xương của từng "
+                               "khu vực, nhằm chỉ ra nơi cần ưu tiên rà soát kê đơn; số liệu gộp theo xã/phường có sẵn "
+                               "trong thống kê thường quy, không cần trích hồ sơ từng người — nghiên cứu sinh thái "
+                               "nhiều khu vực, một giai đoạn (Morgenstern 1995)"),
+        "objectives": ["Ước lượng tỷ số tỷ suất gãy xương ở người từ 60 tuổi theo mỗi 10 điểm phần trăm dùng thuốc ức "
+                       "chế bơm proton kéo dài của khu vực, bằng nghiên cứu sinh thái trên các xã/phường của địa bàn"],
+        "research_question": ("Ở các xã/phường của địa bàn, khu vực có tỷ lệ người từ 60 tuổi dùng thuốc ức chế bơm "
+                              "proton kéo dài cao hơn có tỷ suất gãy xương ở người từ 60 tuổi cao hơn không, sau khi "
+                              "chuẩn hoá theo tuổi–giới và hiệu chỉnh hiệp biến khu vực?"),
+        "primary_outcome": {"name": ket_cuc, "measure": do_kc, "timepoint": moc,
+                            "type": "đếm (số ca theo khu vực, phân tích bằng tỷ suất so với số ca kỳ vọng)"},
+        "secondary_outcomes": ["Tỷ suất gãy cổ xương đùi theo khu vực"],
+        "population": quan_the,
+        "inclusion_criteria": ["Xã/phường thuộc địa bàn nghiên cứu trong suốt 2022–2025 (không sáp nhập, chia tách)",
+                               "Có dân số từ 60 tuổi theo nhóm tuổi–giới của giai đoạn 2023–2025",
+                               "Có số liệu kê đơn PPI năm 2022 và số ca gãy xương 2023–2025"],
+        "exclusion_criteria": ["Khu vực thiếu dân số từ 60 tuổi theo nhóm tuổi–giới (không tính được số ca kỳ vọng)",
+                               "Khu vực thiếu số liệu kê đơn PPI"],
+        "setting": ("Các xã/phường của địa bàn một tỉnh — đơn vị chủ trì: phòng khám ngoại trú bệnh viện; số liệu từ "
+                    "thống kê dân số, cơ sở dữ liệu kê đơn và hồ sơ khám chữa bệnh"),
+        "study_period": "Dữ liệu 2022-01 đến 2025-12; trích số liệu gộp và phân tích 2027-03 đến 2027-08",
+        "intervention_or_exposure": ("Tỷ lệ người từ 60 tuổi dùng thuốc ức chế bơm proton kéo dài của khu vực (%, năm "
+                                     "2022)"),
+        "comparator": "Khu vực có tỷ lệ dùng PPI kéo dài thấp hơn (so sánh theo mỗi 10 điểm phần trăm)",
+        "recruitment_strategy": ("Không tuyển người — lấy toàn bộ xã/phường của địa bàn có đủ số liệu gộp theo tiêu "
+                                 "chuẩn chọn"),
+        "follow_up_schedule": "Không theo dõi người — số ca đếm cộng dồn 2023–2025 của mỗi khu vực",
+        "estimand": {"population": "Các xã/phường của địa bàn nghiên cứu có đủ số liệu",
+                     "treatment_condition": ("Tỷ lệ dùng PPI kéo dài của khu vực cao hơn 10 điểm phần trăm so với "
+                                             "thấp hơn"),
+                     "variable": "Số ca gãy xương ở người từ 60 tuổi so với số ca kỳ vọng chuẩn hoá (2023–2025)",
+                     "intercurrent_events_strategy": "Không áp dụng (số liệu gộp theo khu vực, không theo dõi người)",
+                     "population_summary_measure": ("Tỷ số tỷ suất mỗi 10 điểm phần trăm (nhị thức âm, hiệu chỉnh "
+                                                    "hiệp biến khu vực)")},
+        "background_problem": vi("Dùng thuốc ức chế bơm proton đi kèm nguy cơ gãy xương cao hơn (PMID 26462494); mức "
+                                 "kê PPI kéo dài và gánh nặng gãy xương khác nhau giữa các xã/phường, nhưng chưa có số "
+                                 "liệu mức quần thể để ưu tiên rà soát kê đơn"),
+        "evidence_summary": copy.deepcopy(coh["pi"]["G1"]["evidence_summary"]),
+        "knowledge_gap": vi("Khoảng trống cần lấp: chưa có mô tả mức quần thể (theo xã/phường) về liên quan giữa tỷ lệ "
+                            "dùng PPI kéo dài và tỷ suất gãy xương ở người cao tuổi tại địa bàn"),
+        "benefit_risk_rationale": ("Không có người tham gia, không can thiệp — chỉ dùng số liệu gộp theo khu vực, nguy "
+                                   "cơ tối thiểu"),
+        "study_schema_timeline": ("Lập khung 302 xã/phường → trích dân số theo tuổi–giới, số ca gãy xương 2023–2025 và "
+                                  "tỷ lệ dùng PPI kéo dài 2022 → tính số ca kỳ vọng chuẩn hoá gián tiếp → hồi quy nhị "
+                                  "thức âm theo khu vực"),
+        "intervention_dose_adherence": "N/A — không có can thiệp, không có người tham gia",
+        "stopping_rescue_rules": "N/A — không có người tham gia, không can thiệp",
+        "critical_to_quality": vi("Cùng định nghĩa ca gãy xương và phơi nhiễm cho mọi khu vực; dân số chuẩn và tỷ suất "
+                                  "chuẩn khai trước khi trích số liệu"),
+        "monitoring_plan": vi("Hai người kiểm độc lập bảng số liệu khu vực trước khi khoá dữ liệu"),
+        "data_collection_method": ("Trích số liệu gộp theo xã/phường từ thống kê dân số (dân số theo tuổi–giới), cơ sở "
+                                   "dữ liệu kê đơn (tỷ lệ dùng PPI và corticoid kéo dài) và hồ sơ khám chữa bệnh (số "
+                                   "ca gãy xương theo nơi cư trú); không thu thập dữ liệu trên người"),
+        "sampling_design": ["khac:mọi xã/phường của địa bàn có đủ số liệu gộp — không chọn mẫu người"],
+        "bias_controls": [
+            {"sai_lech": "Ngụy biện sinh thái (sai lệch giữa cấp khu vực và cấp cá thể)",
+             "bien_phap": ("Kết luận dừng ở mức khu vực, không suy ra nguy cơ của người dùng PPI; nêu ở phần hạn chế "
+                           "(Greenland & Robins 1994)"),
+             "chieu": ("Liên quan khu vực có thể lớn hơn, nhỏ hơn hoặc ngược chiều liên quan cá thể — không dự đoán "
+                       "được chiều")},
+            {"sai_lech": "Nhiễu cấp khu vực",
+             # «hiệp biến cấp khu vực định trước» cùng chữ SAP §4 ⇒ thống kê viên nối được dòng đối chiếu (SL-05)
+             "bien_phap": ("Hiệu chỉnh hai hiệp biến cấp khu vực định trước (corticoid kéo dài, hộ nghèo); tuổi và "
+                           "giới kiểm soát qua số ca kỳ vọng chuẩn hoá; báo hệ số phóng đại phương sai"),
+             "chieu": "Khu vực dùng nhiều PPI cũng dùng nhiều corticoid ⇒ tỷ số tỷ suất chưa hiệu chỉnh lệch lên"},
+            {"sai_lech": "Phân loại sai phơi nhiễm trong khu vực",
+             "bien_phap": ("Phơi nhiễm từ cơ sở dữ liệu kê đơn, cùng định nghĩa ≥ 12 tháng cho mọi khu vực, đo năm "
+                           "2022 trước giai đoạn kết cục"),
+             "chieu": "PPI tự mua không có trong dữ liệu kê đơn; với dữ liệu gộp, sai lệch có thể theo cả hai chiều"}],
+        "risk_register": [
+            {"id": "R1", "loai": "Nguồn dữ liệu", "rui_ro": "Thiếu số liệu kê đơn hoặc dân số theo tuổi–giới ở một số "
+             "khu vực", "giam_thieu": "Đối chiếu sớm danh sách khu vực có đủ số liệu với khung mẫu",
+             "capa": "Báo số khu vực bị loại kèm lý do ở sơ đồ luồng", "chu_nhan": "Quản lý dữ liệu",
+             "xac_suat": "Trung bình", "tac_dong": "Trung bình", "trang_thai": "Mở"},
+            {"id": "R2", "loai": "Sai lệch", "rui_ro": "Nhiễu cấp khu vực và ngụy biện sinh thái",
+             "giam_thieu": "Áp dụng đúng các biện pháp trong bảng kiểm soát sai lệch của đề cương",
+             "capa": "Nêu chiều sai lệch ở phần hạn chế; không suy luận cấp cá thể", "chu_nhan": "Nhà phương pháp",
+             "xac_suat": "Trung bình", "tac_dong": "Trung bình", "trang_thai": "Mở"},
+            {"id": "R3", "loai": "Phân tích số liệu", "rui_ro": "Tính sai số ca kỳ vọng do lệch nhóm tuổi–giới",
+             "giam_thieu": "Hai người kiểm độc lập bảng dân số và tỷ suất chuẩn",
+             "capa": "Chạy lại phân tích sau khi sửa; ghi vào nhật ký sai lệch", "chu_nhan": "Thống kê viên",
+             "xac_suat": "Thấp", "tac_dong": "Trung bình", "trang_thai": "Mở"}],
+        "bien_the_thiet_ke": {
+            "ma": "ecological",
+            "ly_do": ("Câu hỏi ở mức quần thể (gánh nặng gãy xương của từng xã/phường theo mức kê PPI kéo dài), số "
+                      "liệu gộp có sẵn từ thống kê thường quy — nghiên cứu sinh thái nhiều khu vực, không cần dữ liệu "
+                      "cá thể (Morgenstern 1995)"),
+            **muc_bt,
+            "co_mau": {
+                "phuong_phap": ("Lực Wald của hệ số phơi nhiễm trong hồi quy nhị thức âm có offset (Lyles 2007), hiệu "
+                                "chỉnh hiệp biến bằng hệ số phóng đại phương sai 1/(1 − R²) (Hsieh 1998); α hai phía "
+                                "0,05"),
+                "nguon": ("PMID 16817148 (Lyles 2007); PMID 9699234 (Hsieh 1998); tỷ số tỷ suất 1,031 mỗi 10 điểm % "
+                          "quy đổi từ RR cá thể 1,33 (Zhou 2016, PMID 26462494) theo mô hình tuyến tính của tỷ suất "
+                          "khu vực (Morgenstern 1995, PMID 7639884) quanh tỷ lệ dùng PPI 20%; độ lệch chuẩn phơi "
+                          "nhiễm 12 điểm %, 60 ca kỳ vọng mỗi khu vực, α quá phân tán 0,02 và R² hiệp biến 0,25 là giả "
+                          "định của chủ nhiệm, chưa có số liệu tại địa bàn"),
+                "ket_qua": (f"{p['n']} khu vực có đủ số liệu (tối thiểu 287 khu vực); lực 80,5% phát hiện tỷ số tỷ "
+                            "suất 1,031 mỗi 10 điểm phần trăm"),
+                "tham_so": {k: p[k] for k in ("rr", "delta", "sd_x", "ky_vong", "qua_phan_tan", "r2_hiep_bien", "n")}
+                | {"alpha": 0.05, "luc": 0.80}}}})
+    g3.update({"dropout": 0.0, "powered_for_outcome": ket_cuc, "confirmed_n": p["n"],
+               "hypothesis_type": "superiority",
+               "prevalence_source": vi("Công thức ước lượng một tỷ lệ của mã chuỗi cắt ngang chỉ để đối chiếu — lực "
+                                       "theo bộ tính nghiên cứu sinh thái (Lyles 2007, PMID 16817148; Hsieh 1998, "
+                                       "PMID 9699234) khai ở gate_params.G1.bien_the_thiet_ke.co_mau"),
+               "dropout_source": ("Không áp dụng — số liệu gộp theo khu vực, không mất người tham gia; khu vực thiếu "
+                                  "số liệu báo ở sơ đồ luồng"),
+               "software": "run_g3_auto.py (bộ tính nghiên cứu sinh thái — Lyles 2007; Hsieh 1998)",
+               "confirmed_n_method": vi(f"{p['n']} khu vực theo lực Wald của hồi quy nhị thức âm có offset (khai ở "
+                                        "gate_params.G1.bien_the_thiet_ke.co_mau)")})
+    kb["ho_so_tron_vong"] = _ho_so_sinh_thai(cn["ho_so_tron_vong"], vi, _ky_g2, _tra_loi_sap)
+    return kb
+
+
+def _ho_so_sinh_thai(goc: Dict[str, Any], vi: Callable[[str], str], ky_g2: Callable,
+                     tra_loi_sap: Callable) -> Dict[str, Any]:  # noqa: PLR0915 — dữ liệu kịch bản
+    """Hồ sơ trọn vòng (G2 → G10) của nghiên cứu sinh thái — sao từ hồ sơ cắt ngang mô tả, ghi đè phần nói về thiết kế,
+    người tham gia và kết quả."""
+    hs = copy.deepcopy(goc)
+    hs["G2"] = {"protocol_version": "1.0",
+                "public_title": "Sử dụng thuốc ức chế bơm proton và gãy xương theo xã/phường (nghiên cứu sinh thái)",
+                "health_condition": "Gãy xương ở người cao tuổi (ICD-10 S72, M80)",
+                "recruitment_mode": "RETROSPECTIVE_SECONDARY_DATA", "registration_required": False,
+                "icf_waiver_requested": True}
+    # hồi cứu số liệu thứ cấp đã gộp (STROBE 4 «hướng thời gian» của đề cương nộp lấy từ G2)
+    hs["ky_G2"] = ky_g2("RETROSPECTIVE_SECONDARY_DATA", "NOT_REQUIRED", mien_icf=True, quyet_dinh="EXEMPT")
+    dan_so = "Chỉ khu vực có từ 1000 người từ 60 tuổi trở lên"
+    hs["tra_loi_G4"] = tra_loi_sap(
+        "Không áp dụng — nghiên cứu sinh thái trên số liệu gộp, không có người tham gia, không có can thiệp",
+        vi("Hiệp biến khu vực chọn theo sơ đồ nhân quả cấp khu vực: tỷ lệ dùng corticoid toàn thân kéo dài và tỷ lệ "
+           "hộ nghèo liên quan cả mức kê PPI lẫn tỷ suất gãy xương; tuổi và giới kiểm soát qua số ca kỳ vọng chuẩn "
+           "hoá gián tiếp"),
+        ("Số ca theo khu vực tuân phân phối nhị thức âm với offset log số ca kỳ vọng; log tỷ suất tuyến tính theo phơi "
+         "nhiễm khu vực; báo kiểm định tỷ số hợp lý so với Poisson; hệ số phóng đại phương sai dưới 5; ít nhất 10 khu "
+         "vực cho mỗi tham số của mô hình"),
+        "Không áp dụng — số liệu gộp theo khu vực không có đặc điểm từng người để phân nhóm",
+        dan_so)
+    ts_st = {"loai_dac_thu": "sinh_thai", "outcome": "so_ca_gay_xuong", "ky_vong": "so_ca_ky_vong",
+             "phoi_nhiem": "pt_ppi_keo_dai", "delta": 10, "covariates": ["pt_corticoid", "pt_ho_ngheo"]}
+    hs["g6"] = [{"id": "MT1_chinh", "vai": "chinh", "sap_muc": "§4", "sap_neo": "<§4>",
+                 "mo_ta": ("Nghiên cứu sinh thái: tỷ số tỷ suất gãy xương mỗi 10 điểm % dùng PPI kéo dài (nhị thức "
+                           "âm offset log số ca kỳ vọng) + quasi-Poisson + SMR theo tam phân vị"), "tham_so": ts_st},
+                {"id": "DN_dan_so", "vai": "do_nhay", "sap_muc": "§9", "sap_neo": dan_so,
+                 "mo_ta": "Độ nhạy: chỉ khu vực có từ 1000 người từ 60 tuổi", "ke_thua": True,
+                 "tham_so": {"loc": "dan_so_60 >= 1000"}},
+                # SAP §4 hứa «phân tích bổ sung quasi-Poisson» trong câu ⇒ mục riêng neo đúng mệnh đề (chay_sap_g6
+                # chặn phân tích phụ viết trong câu mà đặc tả không có); cùng bộ máy, đọc khối quasi_poisson
+                {"id": "PP_quasi_poisson", "vai": "phu", "sap_muc": "§4", "sap_neo": "phân tích bổ sung quasi-Poisson",
+                 "mo_ta": "Phân tích bổ sung quasi-Poisson (sai số chuẩn nhân căn φ Pearson)", "ke_thua": True}]
+    dv = "Tỷ số tỷ suất mỗi 10 điểm % dùng PPI kéo dài (KTC 95%)"
+    hs["dien_giai"] = {
+        "bang": [_dong("Gãy xương ở người từ 60 tuổi — nhị thức âm (phân tích chính)", dv, "st_rr", "G6",
+                       "Liên quan mức khu vực sau chuẩn hoá tuổi–giới và hiệu chỉnh hiệp biến khu vực"),
+                 _dong("Gãy xương — quasi-Poisson (phân tích bổ sung)", dv, "st_rr_qp", "G6_PP_quasi_poisson",
+                       "Cùng chiều với phân tích chính khi kết luận không phụ thuộc giả định phân phối"),
+                 _dong("Độ nhạy: khu vực có từ 1000 người từ 60 tuổi", dv, "st_rr", "G6_DN_dan_so",
+                       "Gần ước lượng chính khi khu vực nhỏ không chi phối kết quả")],
+        "muc_2": ("Trên {st_n} xã/phường, mỗi 10 điểm phần trăm người từ 60 tuổi dùng thuốc ức chế bơm proton kéo dài "
+                  "cao hơn đi kèm tỷ suất gãy xương ở người từ 60 tuổi gấp {st_rr} lần (KTC 95% {st_rr_duoi}–"
+                  "{st_rr_tren}; p = {st_rr_p}), sau chuẩn hoá tuổi–giới và hiệu chỉnh hai hiệp biến khu vực. Phân "
+                  "tích bổ sung quasi-Poisson cho {st_rr_qp} (KTC 95% {st_rr_qp_duoi}–{st_rr_qp_tren}). SMR của tam "
+                  "phân vị phơi nhiễm thấp nhất là {st_smr_1} và cao nhất là {st_smr_3}. Đây là liên quan ở mức khu "
+                  "vực: không suy ra được người dùng PPI có nguy cơ cao hơn người không dùng. Hai trục được báo tách "
+                  "riêng: ý nghĩa thống kê không đồng nghĩa với độ lớn lâm sàng."),
+        "muc_3": ("Phân tích gộp 18 nghiên cứu quan sát cá thể (Zhou 2016, PMID 26462494) báo RR 1,33 (KTC 95% "
+                  "1,15–1,54) cho gãy xương mọi vị trí ở người dùng PPI. Hai con số không so trực tiếp được: RR của "
+                  "phân tích gộp so người dùng với người không dùng, còn tỷ số tỷ suất ở đây so khu vực theo mỗi 10 "
+                  "điểm phần trăm dùng PPI và chịu sai lệch sinh thái; tác giả chưa đọc toàn văn bài này."),
+        "muc_4": ("Điểm mạnh: mọi xã/phường của địa bàn có đủ số liệu, số ca kỳ vọng chuẩn hoá gián tiếp theo "
+                  "tuổi–giới, phơi nhiễm đo trước giai đoạn kết cục, phân tích theo SAP đã khoá, kiểm chéo R và SPSS "
+                  "khớp. Hạn chế: ngụy biện sinh thái — liên quan khu vực không cho biết nguy cơ của từng người "
+                  "(Greenland & Robins 1994); nhiễu cấp cá thể (loãng xương, ngã, thể trạng) không đo được bằng dữ "
+                  "liệu gộp; PPI tự mua không có trong dữ liệu kê đơn nên phơi nhiễm đo thiếu không đều giữa khu "
+                  "vực, với dữ liệu gộp sai lệch có thể lệch theo cả hai hướng; nhiễu cấp khu vực còn sót (tỷ lệ "
+                  "loãng xương, mức tiếp cận đo mật độ xương) có thể phóng đại liên quan; di cư giữa khu vực làm "
+                  "lệch mẫu số; một tỉnh, một giai đoạn."),
+        "muc_5": ("Hàm ý cho thực hành: kết quả giúp chọn xã/phường cần ưu tiên rà soát kê PPI kéo dài ở người cao "
+                  "tuổi, không dùng để đánh giá nguy cơ của từng người bệnh. Kết quả chỉ khái quát cho các xã/phường "
+                  "của địa bàn và người từ 60 tuổi trong giai đoạn 2023–2025. Hướng tiếp: thuần tập có dữ liệu cá "
+                  "thể tại các khu vực có SMR cao.")}
+    tl = dict(hs["tra_loi_G7"])
+    tl.update({
+        r"khong dien truoc khi phan tich": ("Trên {st_n} xã/phường, mỗi 10 điểm phần trăm dùng PPI kéo dài cao hơn đi "
+                                            "kèm tỷ suất gãy xương ở người từ 60 tuổi gấp {st_rr} lần (KTC 95% "
+                                            "{st_rr_duoi}–{st_rr_tren})."),
+        r"^conclusions?$|2.3 cau tom tat": ("Tỷ suất gãy xương ở người từ 60 tuổi theo khu vực tăng theo tỷ lệ dùng "
+                                            "PPI kéo dài của xã/phường; kết luận ở mức khu vực, không suy ra nguy cơ "
+                                            "của từng người."),
+        r"khong chua ket cuc phu": ("Kết cục phụ (tỷ suất gãy cổ xương đùi theo khu vực) chưa phân tích ở đợt này — "
+                                    "báo cáo riêng theo SAP §2"),
+        r"khong chay gan da tri": ("Không gán đa trị — phân tích chỉ gồm khu vực có đủ số liệu (khu vực đầy đủ), khu "
+                                   "vực thiếu số liệu báo ở sơ đồ luồng, khớp SAP §6"),
+        r"giai thich sinh hoc": ("PPI giảm hấp thu canxi; nghiên cứu này ở mức khu vực nên không đánh giá cơ chế ở "
+                                 "từng người"),
+        r"diem manh khac": "Ước lượng nhị thức âm và quasi-Poisson được kiểm chéo độc lập bằng R và SPSS, khớp bộ máy "
+                           "chính",
+        r"phan tich so sanh khi co ket qua": ("Đối chiếu ở đoạn so sánh với Zhou 2016 (PMID 26462494); tác giả chưa "
+                                              "đọc toàn văn bài này"),
+        r"mesh terms": "Proton Pump Inhibitors; Fractures, Bone; Aged; Ecological Studies; Small-Area Analysis"})
+    hs["tra_loi_G7"] = list(tl.items())
+    hs["tac_gia_G7"] = {**hs["tac_gia_G7"],
+                        "author_contributions": ("Tác giả 1: ý tưởng, thiết kế, trích số liệu gộp, viết bản thảo; Tác "
+                                                 "giả 2: kế hoạch phân tích, phân tích số liệu, duyệt bản thảo "
+                                                 "(CRediT)"),
+                        "data_sharing_statement": ("Bảng số liệu gộp theo khu vực (đã thay mã hành chính bằng mã "
+                                                   "nghiên cứu), mã phân tích R và từ điển dữ liệu được cung cấp theo "
+                                                   "yêu cầu gửi tác giả liên lạc; không có dữ liệu cá thể")}
+    hs["phan_bien_G8"] = {
+        **hs["phan_bien_G8"],
+        "ten_bai": ("Sử dụng thuốc ức chế bơm proton theo xã/phường và gãy xương ở người từ 60 tuổi: nghiên cứu sinh "
+                    "thái"),
+        "thiet_ke": "Nghiên cứu sinh thái (dữ liệu gộp theo khu vực)",
+        "ly_do": ("Phân tích sinh thái theo SAP, tỷ số tỷ suất {st_rr} (KTC 95% {st_rr_duoi}–{st_rr_tren}) mỗi 10 điểm "
+                  "phần trăm bằng nhị thức âm có offset; kiểm chéo R và SPSS khớp. Cần nói rõ hơn giới hạn suy luận "
+                  "mức khu vực."),
+        "gop_y_nho": [("Từ khoá (trang đầu)", "Dòng từ khoá do máy tách từng chữ của tiêu đề — thay bằng thuật ngữ "
+                                              "MeSH"),
+                      ("Phương pháp — số ca kỳ vọng", "Ghi rõ dân số chuẩn và tỷ suất chuẩn của chuẩn hoá gián tiếp "
+                                                      "(STROBE mục 8)")],
+        "cau_hoi": ["Di cư giữa các xã/phường trong 2022–2025 có làm lệch mẫu số không?",
+                    "Độ trễ 1 năm giữa phơi nhiễm và kết cục dựa trên căn cứ nào?"],
+        "checklist": "STROBE (cắt ngang — nghiên cứu sinh thái)",
+        "checklist_dat": "20/22 mục (91%)",
+        "checklist_thieu": "mục 12b (tương tác — không áp dụng), mục 13a (số khu vực ở từng bước)"}
+    hs["dac_ta_G10"] = {
+        **hs["dac_ta_G10"],
+        "team": "Chủ nhiệm đề tài (BS. Nguyễn Văn A), thống kê viên, quản lý dữ liệu",
+        "budget": "Kinh phí đơn vị cấp cho trích số liệu gộp và phân tích",
+        "bias_risks": ("Ngụy biện sinh thái; nhiễu cấp khu vực và cấp cá thể; phân loại sai phơi nhiễm do PPI tự mua; "
+                       "di cư giữa khu vực"),
+        "bias_controls": ("Kết luận dừng ở mức khu vực; chuẩn hoá gián tiếp theo tuổi–giới; hiệu chỉnh hai hiệp biến "
+                          "khu vực, báo VIF; phơi nhiễm đo trước giai đoạn kết cục; độ nhạy bỏ khu vực nhỏ"),
+        "timeline": ("8 tháng: chuẩn bị và đạo đức 2 tháng; trích số liệu gộp 2 tháng; phân tích 2 tháng; viết 2 "
+                     "tháng"),
+        "literature_review": ("Phân tích gộp nghiên cứu quan sát cá thể (Zhou 2016, PMID 26462494) ghi nhận nguy cơ "
+                              "gãy xương tăng ở người dùng PPI; nguyên lý và giới hạn của nghiên cứu sinh thái theo "
+                              "Morgenstern 1995 (PMID 7639884) và Greenland & Robins 1994 (PMID 8178788)"),
+        "theoretical_framework_not_applicable": ("Nghiên cứu sinh thái dịch tễ học — không dựa trên khung lý thuyết "
+                                                 "hành vi; mô hình nhân quả cấp khu vực trình bày bằng sơ đồ"),
+        "literature_consensus": ("Các nghiên cứu quan sát cá thể cùng chiều: dùng PPI đi kèm nguy cơ gãy xương tăng "
+                                 "nhẹ–vừa (PMID 26462494)"),
+        "literature_disagreements": ("Độ lớn liên quan khác nhau theo vị trí gãy và thời gian dùng; liên quan mức quần "
+                                     "thể có thể khác liên quan cá thể"),
+        "summary": ("Bối cảnh: mức kê PPI kéo dài và gánh nặng gãy xương khác nhau giữa các xã/phường. Mục tiêu: ước "
+                    "lượng tỷ số tỷ suất gãy xương ở người từ 60 tuổi theo tỷ lệ dùng PPI kéo dài của khu vực. Phương "
+                    "pháp: nghiên cứu sinh thái trên các xã/phường, hồi quy nhị thức âm với offset log số ca kỳ vọng "
+                    "chuẩn hoá gián tiếp."),
+        "pilot": "Thử phiếu trích số liệu gộp trên số liệu năm 2021 của 10 xã/phường trước khi trích chính thức",
+        "safety_plan": "Không có người tham gia, không can thiệp — không có kế hoạch an toàn cho người tham gia",
+        "instrument": {"name": "Phiếu trích số liệu gộp theo khu vực (soạn cho đề tài)",
+                       "source": "Thống kê dân số, cơ sở dữ liệu kê đơn và hồ sơ khám chữa bệnh (ma trận G3)",
+                       "note": ("Không phải thang đo/PROM — phiếu trích số liệu gộp theo xã/phường; thử trên số liệu "
+                                "năm 2021 của 10 xã/phường")},
+        "limitations": ("Ngụy biện sinh thái — không suy luận nguy cơ cá thể; nhiễu cấp cá thể không đo được; PPI tự "
+                        "mua không có trong dữ liệu kê đơn; di cư giữa khu vực; một tỉnh, một giai đoạn"),
+        "routine_code_validation": ("Chưa có nghiên cứu kiểm định mã ICD-10 gãy xương tại địa bàn; nhóm tự kiểm định "
+                                    "bằng cách đối chiếu mã chẩn đoán với phim X-quang trên mẫu hồ sơ của đợt thử "
+                                    "phiếu và đối chiếu tỷ lệ dùng PPI tính từ cơ sở dữ liệu kê đơn với số liệu cấp "
+                                    "phát của 10 xã/phường"),
+        "routine_database_access": ("Nhóm nghiên cứu được đơn vị và cơ quan quản lý cấp quyền nhận bảng số liệu gộp "
+                                    "theo xã/phường (dân số theo tuổi–giới, số ca gãy xương, tỷ lệ dùng PPI và "
+                                    "corticoid kéo dài) — không nhận dữ liệu cá thể")}
+    return hs

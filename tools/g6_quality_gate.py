@@ -367,6 +367,10 @@ _HO_SCRIPT = (
     # điều kiện theo người, offset log số ngày từng khoảng) hoặc SCCS::standardsccs. Đứng TRƯỚC cox/poisson: Poisson
     # giữa người trên mẫu chỉ có ca không so được gì (Whitaker 2006, PMID 16220518).
     ("sccs", re.compile(r"\bsccs_poisson_dk\s*\(|\bstandardsccs\s*\(")),
+    # 17/12/2026 (loại 11/23): NGHIÊN CỨU SINH THÁI — hàm dùng chung của hệ `sinh_thai_nb(` (00_setup.R: nhị thức âm
+    # theo khu vực, offset log số ca kỳ vọng, kèm Poisson + quasi-Poisson + VIF + SMR). Đứng TRƯỚC nhi_thuc_am/poisson:
+    # `glm.nb(` trần theo người không phải phân tích theo khu vực với chuẩn hoá gián tiếp (Morgenstern 1995).
+    ("sinh_thai", re.compile(r"\bsinh_thai_nb\s*\(")),
     ("cox", re.compile(r"\bcoxph\s*\(|coxphfitter|\bsurv\s*\(", re.I)),
     ("ordinal", re.compile(r"\bpolr\s*\(|\bclmm?\s*\(|\borm\s*\(", re.I)),
     ("poisson", re.compile(r"family\s*=\s*poisson|\bpoisson\s*\(\s*link", re.I)),
@@ -429,6 +433,13 @@ _NGOAI_PHAM_VI_SCRIPT = {
     "sccs_tuoi_mua": (re.compile(r"\bstandardsccs\s*\(" + _DOI_SO + r"\b(?:agegrp|seasongrp)\s*="),),
     "sccs_nhieu_dot": (re.compile(r"\bstandardsccs\s*\(" + _DOI_SO + r"\ba?e?drug\s*=\s*cbind\s*\("),),
     "sccs_ket_thuc_phu_thuoc": (re.compile(r"\beventdepenobs\s*\("),),
+    # 17/12/2026 (nghiên cứu sinh thái, loại 11/23) — khớp gợi ý `hop_dong_sap.GOI_Y_NGOAI_PHAM_VI`: không gian ⇒
+    # spdep/CARBayes (S.CARbym, moran.test, nb2listw); đa mức ⇒ glmer.nb/glmmTMB có hiệu ứng ngẫu nhiên theo khu vực;
+    # chuỗi thời gian ⇒ dlnm::crossbasis
+    "sinh_thai_khong_gian": (re.compile(r"\bS\.CAR\w*\s*\(|\bmoran\.(?:test|mc)\s*\(|\blm\.morantest\s*\("
+                                        r"|\bnb2listw\s*\(|\bbym2?\s*\("),),
+    "sinh_thai_da_muc": (re.compile(r"\bglmer\.nb\s*\(|\bglmmTMB\s*\(" + _DOI_SO + r"\(\s*1\s*\|"),),
+    "sinh_thai_chuoi_thoi_gian": (re.compile(r"\bcrossbasis\s*\(|\bcrosspred\s*\("),),
 }
 
 
@@ -703,7 +714,7 @@ _HO_DAC_THU = {"chan_doan": {"roc"}, "gop": {"meta"}, "dinh_tinh": {"qualitative
                "ban_do": {"ban_do"}, "n_cua_1": {"n_cua_1"},
                "gop_mang_luoi": {"gop_mang_luoi"}, "mo_ta_ca": {"mo_ta_ca"},
                "delphi": {"delphi"}, "ca_thuan_tap": {"ca_thuan_tap"},
-               "sccs": {"sccs"}}
+               "sccs": {"sccs"}, "sinh_thai": {"sinh_thai"}}
 
 
 def ho_mo_hinh_tom_tat(tom: dict) -> set[str]:

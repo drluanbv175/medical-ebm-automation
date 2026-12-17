@@ -1193,6 +1193,17 @@ def _dac_thu(v: dict) -> Optional[dict]:
                 "thu_vien": "stats",
                 "bien": (f"{v.get('time_col')} (giai đoạn quan sát, ngày)/{v.get('outcome')} (ngày biến cố)/"
                          f"{v.get('exposure')} (ngày bắt đầu phơi nhiễm)")}
+    if v.get("sinh_thai"):  # 17/12/2026 (loại 11/23 — trọn vòng nghiên cứu sinh thái)
+        d_ = v.get("st_delta")
+        return {"nhan": "nghiên cứu sinh thái — nhị thức âm theo khu vực",
+                "phuong_phap": ("hồi quy nhị thức âm NB2 trên số ca của từng khu vực với offset log số ca kỳ vọng (chuẩn "
+                                f"hoá gián tiếp) — tỷ số tỷ suất mỗi {d_:g} đơn vị phơi nhiễm khu vực, KTC 95% Wald; "
+                                "kiểm quá phân tán bằng tỷ số hợp lý so với Poisson; quasi-Poisson là phân tích bổ sung; "
+                                "VIF của phơi nhiễm và hiệp biến khu vực; SMR theo tam phân vị phơi nhiễm (Morgenstern "
+                                "1995; Lyles 2007)"),
+                "thu_vien": "MASS",
+                "bien": (f"{v.get('outcome')} (số ca)/{v.get('st_ky_vong')} (số ca kỳ vọng)/{v.get('exposure')} "
+                         "(phơi nhiễm khu vực)" + "".join(f" + {h}" for h in v.get("covariates") or []))}
     if v.get("diem_xu_huong"):  # 06/12/2026 (M3 — trọn vòng thuan_tap_diem_xu_huong)
         nhi = v.get("iptw_kieu") == "nhi_phan"
         return {"nhan": "điểm xu hướng — IPTW",
@@ -1510,6 +1521,42 @@ def ap_sccs(v: dict, meta: Optional[dict]) -> Optional[str]:
         f"✅ Chuỗi ca tự đối chứng THEO MA TRẬN: giai đoạn quan sát `{qs}` (ngày), ngày biến cố `{bc}`, ngày bắt đầu "
         f"phơi nhiễm `{pn}` — cửa sổ nguy cơ ngày {int(a)}–{int(a) + int(w) - 1} sau ngày bắt đầu (G1 đã chốt); Poisson "
         "có điều kiện theo người, không hiệp biến cấp người (đặc điểm không đổi tự triệt tiêu — SAP §4)")
+    return None
+
+
+def ap_sinh_thai(v: dict, meta: Optional[dict]) -> Optional[str]:
+    """17/12/2026 (loại 11/23 — trọn vòng nghiên cứu sinh thái): SAP §4 khoá họ «sinh_thai» ⇒ cột THEO MA TRẬN mục
+    tiêu–biến, đơn vị là KHU VỰC: số ca (kết cục chính), số ca kỳ vọng chuẩn hoá gián tiếp (vai «thoi_gian» — vào mô
+    hình qua offset log, cùng cách khai với offset của nhị thức âm), phơi nhiễm khu vực (vai «phoi_nhiem») và hiệp biến
+    khu vực (vai «hiep_bien»). Δ của tỷ số tỷ suất lấy từ G1 ĐÃ CHỐT (`bien_the_thiet_ke.co_mau.tham_so.delta`) — G6
+    không tự chọn thang sau khi thấy dữ liệu. Không bản vá này khuôn mã chuỗi cắt ngang sinh ước lượng một tỷ lệ trên dữ
+    liệu khu vực — G6-AUTO-09 chặn vì họ của script không thuộc SAP. Trả lý do DỪNG; None khi đi tiếp."""
+    vt = v.get("vai_tro_ma_tran") or {}
+    o, e, x = v.get("outcome"), vt.get("thoi_gian"), v.get("exposure")
+    hb = list(v.get("covariates") or [])
+    thieu = [ten for ten, b in (("số ca của khu vực (kết cục chính)", o),
+                                ("số ca kỳ vọng chuẩn hoá (vai «thoi_gian» — offset log)", e),
+                                ("phơi nhiễm khu vực (vai «phoi_nhiem»)", x)) if not b]
+    if thieu:
+        return ("SAP §4 khoá nghiên cứu sinh thái nhưng ma trận mục tiêu–biến thiếu biến " + "; ".join(thieu)
+                + " — G6 không đoán theo tên biến. Việc tiếp: agent bien-so-nghien-cuu thêm dòng rồi chạy python "
+                "tools/ma_tran_muc_tieu_bien.py kiem")
+    co = {str(b).lower() for b in v.get("all_vars") or []}
+    vang = [str(b) for b in (o, e, x, *hb) if co and str(b).lower() not in co]
+    if vang:
+        return f"biến nghiên cứu sinh thái của ma trận KHÔNG có trong từ điển G5: {', '.join(vang)}"
+    bt = ((((meta or {}).get("gate_params") or {}).get("G1") or {}).get("bien_the_thiet_ke") or {})
+    ts = ((bt.get("co_mau") or {}).get("tham_so") or {}) if isinstance(bt, dict) else {}
+    d_ = ts.get("delta")
+    if isinstance(d_, bool) or not isinstance(d_, (int, float)) or not d_ > 0:
+        return ("nghiên cứu sinh thái cần Δ của tỷ số tỷ suất định trước ở G1 — khai gate_params.G1.bien_the_thiet_ke "
+                "(ma «ecological», co_mau.tham_so.delta số > 0, cùng đơn vị với phơi nhiễm khu vực); G6 không chọn "
+                "thang sau khi thấy dữ liệu")
+    v["st_ky_vong"], v["st_delta"] = e, float(d_)
+    v.setdefault("detection_log", []).append(
+        f"✅ Nghiên cứu sinh thái THEO MA TRẬN: số ca `{o}`, offset log số ca kỳ vọng `{e}`, phơi nhiễm khu vực `{x}` "
+        f"(tỷ số tỷ suất mỗi {float(d_):g} đơn vị — G1 đã chốt) — hiệu chỉnh {', '.join(hb) or 'không hiệp biến'} "
+        "(SAP §4–§5); đơn vị phân tích là khu vực")
     return None
 
 
@@ -4139,6 +4186,31 @@ def _bang_sccs(v: dict) -> list:
     ]
 
 
+def _bang_sinh_thai(v: dict) -> list:
+    """17/12/2026 (loại 11/23): bảng khung A7 của nghiên cứu sinh thái — cùng phân tích với 03_analysis.R thật
+    (đặc điểm khu vực; O, E và SMR theo tam phân vị phơi nhiễm; nhị thức âm + quasi-Poisson bổ sung)."""
+    d_ = v.get("st_delta")
+    dd = f"{d_:g}" if isinstance(d_, (int, float)) else "[Δ]"
+    return [
+        ("Bảng 1 — Đặc điểm các khu vực (đơn vị phân tích là khu vực, không phải người)", [
+            ("Biến", "Toàn bộ khu vực"),
+            ("[biến khu vực theo ma trận]", "[chạy chay_sap_g6]"),
+        ]),
+        ("Bảng 2 — Số ca quan sát (O), số ca kỳ vọng (E) và SMR = O/E theo tam phân vị phơi nhiễm", [
+            ("Tam phân vị", "Số khu vực", "O", "E", "SMR (KTC 95%)"),
+            ("[mỗi tam phân vị một dòng]", "[chạy chay_sap_g6]", "[chạy]", "[chạy]", "[chạy]"),
+        ]),
+        ("Bảng 3 — Hồi quy nhị thức âm theo khu vực, offset log E (SAP §4): tỷ số tỷ suất + KTC 95% Wald", [
+            ("Đại lượng", "Ước lượng", "95%CI", "p"),
+            (f"Tỷ số tỷ suất mỗi {dd} đơn vị phơi nhiễm (ước lượng CHÍNH)", "[chạy 03_analysis.R]", "[chạy]",
+             "[chạy]"),
+            *[(f"{h} (hiệp biến khu vực định trước)", "[chạy]", "[chạy]", "[chạy]") for h in v.get("covariates") or []],
+            (f"Tỷ số tỷ suất mỗi {dd} đơn vị — quasi-Poisson (phân tích bổ sung)", "[chạy chay_sap_g6]", "[chạy]",
+             "[chạy]"),
+        ]),
+    ]
+
+
 def _bang_diem_xu_huong(v: dict) -> list:
     """06/12/2026 (M3): bảng khung A7 của IPTW — cùng phân tích với 03_analysis.R thật."""
     nh = v.get("exposure") or "nhóm"
@@ -4579,6 +4651,12 @@ def _dong_bien_a7(v: dict, exposure, outcome, time_col) -> list:
                 f"| Kết cục chính — số biến cố | `{outcome}` | Số nguyên ≥ 0 mỗi người (ma trận, kiểu «dem») |",
                 (f"| Thời gian theo dõi (offset log) | `{tg}` | > 0, đơn vị theo từ điển G5 (ma trận, vai «thoi_gian») |"
                  if tg else "| Thời gian theo dõi | — | Không offset: mọi người cùng thời gian theo dõi (SAP §4) |")]
+    if v.get("sinh_thai"):  # 17/12/2026 (loại 11/23): cột khu vực theo ma trận + Δ G1 (ap_sinh_thai)
+        return [f"| Kết cục chính — số ca của khu vực | `{outcome}` | Số nguyên ≥ 0 mỗi khu vực (ma trận, kiểu «dem») |",
+                f"| Số ca kỳ vọng (offset log) | `{v.get('st_ky_vong')}` | > 0, chuẩn hoá gián tiếp theo tuổi–giới "
+                "(ma trận, vai «thoi_gian») |",
+                f"| Phơi nhiễm khu vực | `{exposure}` | Tỷ số tỷ suất mỗi {v.get('st_delta'):g} đơn vị "
+                "(gate_params.G1.bien_the_thiet_ke.co_mau.tham_so.delta — định trước) |"]
     if v.get("sccs"):  # 17/12/2026 (loại 10/23): ba cột ngày theo ma trận + cửa sổ nguy cơ G1 (ap_sccs)
         a, b = v.get("sccs_cs") or (None, None)
         return [f"| Giai đoạn quan sát | `{time_col}` | Số ngày nguyên ≥ 1, định trước, không phụ thuộc biến cố (ma trận, vai "
@@ -4648,6 +4726,8 @@ def generate_artifact(study, topic, design_code, reporting_std,
         tables = _bang_ca_thuan_tap(v)
     elif v.get("sccs"):  # 17/12/2026 (loại 10/23): SAP §4 khoá chuỗi ca tự đối chứng — cùng cờ với R_ANALYSIS_MAP_FUNC
         tables = _bang_sccs(v)
+    elif v.get("sinh_thai"):  # 17/12/2026 (loại 11/23): SAP §4 khoá nghiên cứu sinh thái — cùng cờ với R_ANALYSIS_MAP_FUNC
+        tables = _bang_sinh_thai(v)
     elif v.get("diem_xu_huong"):  # 06/12/2026 (M3): SAP §4 khoá IPTW — cùng cờ với R_ANALYSIS_MAP_FUNC
         tables = _bang_diem_xu_huong(v)
     elif v.get("nhi_thuc_am"):  # 06/12/2026 (M4): SAP §4 khoá nhị thức âm — cùng cờ với R_ANALYSIS_MAP_FUNC
@@ -4750,6 +4830,9 @@ def generate_artifact(study, topic, design_code, reporting_std,
     elif v.get("sccs"):  # 17/12/2026 (loại 10/23): cùng cờ với R_ANALYSIS_MAP_FUNC
         analysis_name = (f"Chuỗi ca tự đối chứng — {dac_thu['phuong_phap']}; ước lượng chính là IRR của cửa sổ nguy "
                          "cơ")
+    elif v.get("sinh_thai"):  # 17/12/2026 (loại 11/23): cùng cờ với R_ANALYSIS_MAP_FUNC
+        analysis_name = (f"Nghiên cứu sinh thái — {dac_thu['phuong_phap']}; ước lượng chính là tỷ số tỷ suất mỗi "
+                         f"{v.get('st_delta'):g} đơn vị phơi nhiễm khu vực")
     elif v.get("diem_xu_huong"):  # 06/12/2026 (M3): cùng cờ với R_ANALYSIS_MAP_FUNC
         analysis_name = (f"Điểm xu hướng — {dac_thu['phuong_phap']}; ước lượng chính là "
                          + ("hiệu nguy cơ" if v.get("iptw_kieu") == "nhi_phan" else "hiệu trung bình")
@@ -5168,6 +5251,11 @@ def main():
     # (ap_sccs). Không bản vá này khuôn mã chuỗi thuần tập sinh hồi quy giữa người trên mẫu chỉ có ca — G6-AUTO-09 chặn
     # vì họ của script không thuộc SAP.
     v["sccs"] = not _loi_hd_pls and "sccs" in (HD.truong(_hd_pls, "phan_tich_chinh", "ho_mo_hinh") or [])
+    # 17/12/2026 (loại 11/23 — trọn vòng nghiên cứu sinh thái): SAP §4 khoá họ «sinh_thai» (độc quyền của hợp đồng SAP)
+    # ⇒ 03_analysis.R gọi sinh_thai_nb() (hàm ở 00_setup.R) trên cột khu vực theo ma trận + Δ G1 (ap_sinh_thai). Không
+    # bản vá này khuôn mã chuỗi cắt ngang ước lượng một tỷ lệ trên dữ liệu khu vực — G6-AUTO-09 chặn vì họ không thuộc SAP.
+    v["sinh_thai"] = (not _loi_hd_pls
+                      and "sinh_thai" in (HD.truong(_hd_pls, "phan_tich_chinh", "ho_mo_hinh") or []))
     # 06/12/2026 (M3 — trọn vòng thuan_tap_diem_xu_huong): SAP §4 khoá họ «diem_xu_huong» (IPTW, độc quyền của hợp đồng
     # SAP) ⇒ 03_analysis.R gọi diem_xu_huong() (hàm ở 00_setup.R) theo nhóm/hiệp biến của ma trận (ap_diem_xu_huong).
     # Trước bản vá khuôn theo mã chuỗi (thuần tập + RR) sinh Poisson hiệu chỉnh — G6-AUTO-09 chặn vì họ «poisson» không
@@ -5309,6 +5397,8 @@ def main():
         _ly_do_vai_tro = ap_ca_thuan_tap(v, _study_meta_g6(out))
     if not _ly_do_vai_tro and v.get("sccs"):
         _ly_do_vai_tro = ap_sccs(v, _study_meta_g6(out))
+    if not _ly_do_vai_tro and v.get("sinh_thai"):
+        _ly_do_vai_tro = ap_sinh_thai(v, _study_meta_g6(out))
     if not _ly_do_vai_tro and v.get("diem_xu_huong"):
         _ly_do_vai_tro = ap_diem_xu_huong(v, out, effect_type)
     if not _ly_do_vai_tro and v.get("nhi_thuc_am"):
@@ -5446,6 +5536,10 @@ def main():
             sps, cb_sps = {}, ["chuỗi ca tự đối chứng: cú pháp SPSS (MATRIX — Newton–Raphson hợp lý đa thức trong từng "
                                "người, tương đương Poisson có điều kiện với offset log số ngày) do chay_sap_g6 "
                                "--kiem-cheo sinh theo đặc tả SAP — không có bản xem trước theo mô hình hồi quy"]
+        elif v.get("sinh_thai"):  # 17/12/2026 (loại 11/23): GENLIN NEGBIN có offset — cú pháp do kiểm chéo sinh
+            sps, cb_sps = {}, ["nghiên cứu sinh thái: cú pháp SPSS (GENLIN DISTRIBUTION=NEGBIN(MLE) LINK=LOG, OFFSET = "
+                               "log số ca kỳ vọng, INITIAL từ bộ máy) do chay_sap_g6 --kiem-cheo sinh theo đặc tả SAP — "
+                               "không có bản xem trước theo mô hình hồi quy"]
         elif v.get("diem_xu_huong"):  # 06/12/2026 (M3): IPTW — cú pháp SPSS do kiểm chéo sinh theo đặc tả
             sps, cb_sps = {}, ["điểm xu hướng IPTW: cú pháp SPSS (LOGISTIC REGRESSION cho điểm xu hướng + GENLIN có trọng "
                                "số, COVB=ROBUST) do chay_sap_g6 --kiem-cheo sinh theo đặc tả SAP — không có bản xem trước "
@@ -5611,6 +5705,11 @@ def main():
             "sccs_cot":        ({"quan_sat": v.get("time_col"), "bien_co": v.get("outcome"),
                                  "phoi_nhiem": v.get("exposure"), "cua_so": list(v.get("sccs_cs") or ())}
                                 if v.get("sccs") else None),
+            # 17/12/2026 (loại 11/23): nghiên cứu sinh thái — cột khu vực theo ma trận + Δ G1
+            "sinh_thai":       bool(v.get("sinh_thai")),
+            "st_cot":          ({"outcome": v.get("outcome"), "ky_vong": v.get("st_ky_vong"),
+                                 "phoi_nhiem": v.get("exposure"), "covariates": list(v.get("covariates") or []),
+                                 "delta": v.get("st_delta")} if v.get("sinh_thai") else None),
             "delphi":          bool(v.get("delphi")),
             "dp_cot":          ({"cot_muc": v.get("dp_cot"), "so_vong": v.get("dp_vong"),
                                  "nguong_dong_thuan": v.get("dp_nguong"), "n_moi": v.get("dp_moi")}
@@ -6284,6 +6383,8 @@ def ham_r_setup(v: dict) -> str:
         return HAM_R_CA_THUAN_TAP
     if v.get("sccs"):  # 17/12/2026 (loại 10/23): 03_analysis.R gọi `sccs_poisson_dk(`
         return HAM_R_SCCS
+    if v.get("sinh_thai"):  # 17/12/2026 (loại 11/23): 03_analysis.R gọi `sinh_thai_nb(`
+        return HAM_R_SINH_THAI
     if v.get("gop_mang_luoi"):  # 11/12/2026 (YC-06): 03_analysis.R gọi `gop_mang_luoi(`
         return HAM_R_GOP_MANG_LUOI
     return HAM_R_DIEM_XU_HUONG if v.get("diem_xu_huong") else ""
@@ -6319,6 +6420,32 @@ sccs_poisson_dk <- function(df, qs, bc, pn, a, b, w = 0) {
 """
 
 
+#: 17/12/2026 (loại 11/23): hàm nghiên cứu sinh thái nạp ở 00_setup.R khi SAP §4 khoá họ «sinh_thai» — CÙNG công thức
+#: với bộ máy G6 (`mo_hinh_sinh_thai.phan_tich`) và kịch bản kiểm chéo (`mo_hinh_sinh_thai.kich_ban_r`): MASS::glm.nb với
+#: offset log số ca kỳ vọng; Poisson cùng công thức cho tỷ số hợp lý quá phân tán; quasi-Poisson là phân tích bổ sung.
+#: Đặt ở 00_setup.R để dòng mô hình chính của 03_analysis.R là lời gọi `sinh_thai_nb(` (G6-AUTO-09 đối chiếu họ
+#: «sinh_thai» — 03_analysis.R không có `glm.nb(` của họ nhị thức âm cá thể).
+HAM_R_SINH_THAI = """\
+# ---- Nghiên cứu sinh thái (SAP §4 họ «sinh_thai») — cùng công thức bộ máy G6 (mo_hinh_sinh_thai.py) và kiểm chéo R ----
+sinh_thai_nb <- function(df, o, e, x, d, cv = character(0)) {
+  cot <- c(o, e, x, cv)
+  d0 <- df[stats::complete.cases(df[, cot, drop = FALSE]), cot, drop = FALSE]   # khu vực đầy đủ (SAP §6)
+  fo <- stats::as.formula(paste(o, "~", paste(c(x, cv), collapse = " + "), "+ offset(log(", e, "))"))
+  ctl <- stats::glm.control(epsilon = 1e-14, maxit = 200)
+  m <- MASS::glm.nb(fo, data = d0, control = ctl)
+  po <- stats::glm(fo, data = d0, family = stats::poisson(), control = ctl)
+  qp <- stats::glm(fo, data = d0, family = stats::quasipoisson(), control = ctl)
+  z <- stats::qnorm(0.975)
+  b_ <- stats::coef(m)[[x]]; se <- sqrt(stats::vcov(m)[x, x])
+  bq <- stats::coef(qp)[[x]]; sq <- sqrt(stats::vcov(qp)[x, x])
+  list(mo_hinh = m, n = nrow(d0), rr = exp(d * b_), ci = exp(d * (b_ + c(-1, 1) * z * se)),
+       rr_qp = exp(d * bq), ci_qp = exp(d * (bq + c(-1, 1) * z * sq)), theta = m$theta,
+       lr = 2 * (as.numeric(stats::logLik(m)) - as.numeric(stats::logLik(po))),
+       smr = sum(d0[[o]]) / sum(d0[[e]]))
+}
+"""
+
+
 def R_ANALYSIS_MAP_FUNC(design_code: str, v: dict, n_adjusted: int,
                          alpha: float, power: float,
                          effect_val, effect_type: str) -> str:
@@ -6348,6 +6475,8 @@ def R_ANALYSIS_MAP_FUNC(design_code: str, v: dict, n_adjusted: int,
         return _r03_ca_thuan_tap_with_vars(v)
     if v.get("sccs"):  # 17/12/2026 (loại 10/23): SAP §4 khoá chuỗi ca tự đối chứng (họ «sccs», độc quyền) — trước cohort
         return _r03_sccs_with_vars(v)
+    if v.get("sinh_thai"):  # 17/12/2026 (loại 11/23): SAP §4 khoá nghiên cứu sinh thái (họ «sinh_thai», độc quyền)
+        return _r03_sinh_thai_with_vars(v)
     if v.get("diem_xu_huong"):  # 06/12/2026 (M3): SAP §4 khoá IPTW (họ «diem_xu_huong», độc quyền) — trước nhánh effect_type
         return _r03_diem_xu_huong_with_vars(v)
     if v.get("nhi_thuc_am"):  # 06/12/2026 (M4): SAP §4 khoá nhị thức âm (họ «nhi_thuc_am», độc quyền) — trước nhánh RR
@@ -6943,6 +7072,29 @@ source(here::here("scripts", "00_setup.R"))
 # kq_tr <- sccs_poisson_dk(df, qs = "{qs}", bc = "{bc}", pn = "{pn}", a = {a}, b = {b}, w = {w2})   # kiểm phơi nhiễm phụ thuộc biến cố (cửa sổ trước {w2} ngày)
 # print(c(IRR = kq$irr, lo = ci_lo, hi = ci_hi, n = kq$n))
 message("03_analysis.R (chuỗi ca tự đối chứng) — Biến: {qs}/{bc}/{pn} | dữ liệu ĐÃ KHOÁ (G5)")
+"""
+
+
+def _r03_sinh_thai_with_vars(v: dict) -> str:
+    """17/12/2026 (loại 11/23 — trọn vòng nghiên cứu sinh thái): hồi quy nhị thức âm theo KHU VỰC với offset log số ca kỳ
+    vọng (SAP §4 họ «sinh_thai»). Dòng mô hình chính (◆) là lời gọi `sinh_thai_nb(` (hàm nạp ở 00_setup.R —
+    `HAM_R_SINH_THAI`) để G6-AUTO-09 đối chiếu họ «sinh_thai». Số chính thức do chay_sap_g6 chạy và kiểm chéo R/SPSS."""
+    o, e, x, d_ = v["outcome"], v["st_ky_vong"], v["exposure"], v["st_delta"]
+    hb = list(v.get("covariates") or [])
+    cv = "c(" + ", ".join(f'"{h}"' for h in hb) + ")"
+    return f"""\
+# 03_analysis.R — NGHIÊN CỨU SINH THÁI (SAP §4): hồi quy nhị thức âm theo khu vực, offset log số ca kỳ vọng
+# Biến: số ca={o} | số ca kỳ vọng={e} (chuẩn hoá gián tiếp) | phơi nhiễm khu vực={x} (tỷ số tỷ suất mỗi {d_:g} đơn vị)
+# Hiệp biến khu vực định trước (SAP §5): {", ".join(hb) or "không"}
+# Đơn vị phân tích là KHU VỰC: tỷ số tỷ suất mô tả liên quan giữa các khu vực, không suy ra nguy cơ của từng người
+# (ngụy biện sinh thái — Morgenstern 1995).
+source(here::here("scripts", "00_setup.R"))
+# df <- readRDS(file.path(DATA_PROC, "df_clean.rds"))
+# kq <- sinh_thai_nb(df, o = "{o}", e = "{e}", x = "{x}", d = {d_:g}, cv = {cv})  # ◆ MÔ HÌNH CHÍNH (SAP §4) — nghiên cứu sinh thái
+# ci_lo <- kq$ci[1]; ci_hi <- kq$ci[2]   # ước lượng CHÍNH: tỷ số tỷ suất mỗi {d_:g} đơn vị (95%CI ci_lo; ci_hi)
+# print(c(RR = kq$rr, lo = ci_lo, hi = ci_hi, theta = kq$theta, LR = kq$lr, SMR = kq$smr, n = kq$n))
+# print(c(RR_bo_sung = kq$rr_qp, lo = kq$ci_qp[1], hi = kq$ci_qp[2]))   # phân tích bổ sung quasi-Poisson (SAP §4)
+message("03_analysis.R (nghiên cứu sinh thái) — Biến: {o}/{e}/{x} | dữ liệu ĐÃ KHOÁ (G5)")
 """
 
 

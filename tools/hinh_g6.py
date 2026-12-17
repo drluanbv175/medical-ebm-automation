@@ -346,6 +346,26 @@ def hinh_cua_phan_tich(study: str, pt: Dict[str, Any], thu_muc: Path, nap: Calla
                 SC.ve_loglog(t_, e_, g_nhan, _them("loglog", "log(−log S) trong tiểu thuần tập — giả định nguy cơ tỷ "
                                                              "lệ" if vi else "log(−log S) within the subcohort — "
                                                              "proportional hazards"), ngon_ngu=ngon_ngu)
+        elif dac_thu == "sinh_thai" and vai == "chinh":
+            # 17/12/2026 (loại 11/23 — trọn vòng nghiên cứu sinh thái): CÙNG quần thể của lượt G6 (khu vực đủ số ca,
+            # số ca kỳ vọng, phơi nhiễm và hiệp biến — kiểm bằng ĐÚNG `mo_hinh_sinh_thai.chuan_bi`, cùng luật từ chối).
+            # Phân bố SMR (O/E) của từng khu vực: biến thiên giữa khu vực mà mô hình phải giải thích; tỷ số tỷ suất mỗi
+            # Δ và KTC ở bảng G6 + forest (`_bang_tho_hieu_chinh`). Chỉ lượt chính.
+            import bieu_do_mo_ta as MT  # noqa: PLC0415
+            import mo_hinh_sinh_thai as MST  # noqa: PLC0415
+
+            o_, e_, x_ = ts["outcome"], ts["ky_vong"], ts["phoi_nhiem"]
+            cv_ = [str(c) for c in ts.get("covariates") or []]
+            cot_ = [o_, e_, x_, *cv_]
+            hang = nap(study, cot_, loc)[cot_].dropna().to_dict("records")
+            MST.chuan_bi(hang, o_, e_, x_, cv_)
+            ten_cot = "smr_khu_vuc"
+            dong = [{ten_cot: repr(float(r[o_]) / float(r[e_]))} for r in hang]
+            ten = (f"Tỷ số tử vong/mắc chuẩn hoá (SMR = O/E) của từng khu vực (n = {len(dong)} khu vực); tỷ số tỷ suất "
+                   "theo phơi nhiễm và KTC 95% ở bảng G6") if ngon_ngu == "vi" else (
+                f"Standardized ratio (SMR = O/E) by area (n = {len(dong)} areas); rate ratio by exposure and 95% CI "
+                "in the G6 table")
+            MT.ve_phan_bo(dong, ten_cot, _them("phan-bo-smr", ten), kieu="hist", ngon_ngu=ngon_ngu)
         elif dac_thu == "sccs" and vai == "chinh":
             # 17/12/2026 (loại 10/23 — trọn vòng chuỗi ca tự đối chứng): CÙNG quần thể của lượt G6 (ca đầy đủ trên ba
             # cột ngày, kiểm bằng ĐÚNG `mo_hinh_sccs.chuan_bi` — cùng luật từ chối). Phân bố ngày biến cố tính từ ngày
@@ -798,6 +818,16 @@ def _bang_tho_hieu_chinh(chi_muc: Dict[str, Any]) -> Dict[str, List[Dict[str, st
         # thô = lượt không hiệp biến
         # 17/12/2026 (loại 10/23 — trọn vòng chuỗi ca tự đối chứng): IRR cửa sổ nguy cơ của từng lượt SAP (chính ·
         # nhóm nhỏ · độ nhạy) — cùng trục IRR (tỷ số TỶ SUẤT); so sánh trong người, không hiệp biến
+        # 17/12/2026 (loại 11/23 — trọn vòng nghiên cứu sinh thái): tỷ số tỷ suất mỗi Δ đơn vị phơi nhiễm (nhị thức âm
+        # chính) và quasi-Poisson (phân tích bổ sung) — cùng trục IRR (tỷ số TỶ SUẤT giữa khu vực)
+        st = u.get("sinh_thai") or {}
+        if isinstance(st, dict) and st.get("rr") is not None:
+            d_ = f"mỗi {float(st['delta']):g} đơn vị phơi nhiễm" if st.get("delta") is not None else "mỗi Δ"
+            _them("IRR", ten, x.get("vai") or "", st["rr"], st.get("rr_ci_95"), st.get("p"),
+                  f"Sinh thái — nhị thức âm ({d_})")
+            if st.get("rr_qp") is not None:
+                _them("IRR", ten, x.get("vai") or "", st["rr_qp"], st.get("rr_qp_ci_95"), None,
+                      f"Sinh thái — quasi-Poisson, phân tích bổ sung ({d_})")
         sc = u.get("sccs") or {}
         if isinstance(sc, dict) and sc.get("irr") is not None:
             cs = sc.get("cua_so") or {}
@@ -930,6 +960,9 @@ def sinh(study: str, d: Path, phan_tich: Sequence[Dict[str, Any]], chi_muc: Opti
         if ts.get("loai_dac_thu") == "canh_tranh":
             # 06/12/2026: nguy cơ cạnh tranh — biến phân tích chính là thời gian, mã sự kiện, nhóm và hiệp biến
             can = [ts.get("thoi_gian"), ts.get("su_kien"), ts.get("nhom"), *(ts.get("covariates") or [])]
+        if ts.get("loai_dac_thu") == "sinh_thai":
+            # 17/12/2026 (loại 11/23): nghiên cứu sinh thái — số ca, số ca kỳ vọng, phơi nhiễm và hiệp biến khu vực
+            can = [ts.get("outcome"), ts.get("ky_vong"), ts.get("phoi_nhiem"), *(ts.get("covariates") or [])]
         if ts.get("loai_dac_thu") == "sccs":
             # 17/12/2026 (loại 10/23): chuỗi ca tự đối chứng — giai đoạn quan sát, ngày biến cố, ngày phơi nhiễm
             can = [ts.get("quan_sat"), ts.get("bien_co"), ts.get("phoi_nhiem")]

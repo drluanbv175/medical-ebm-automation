@@ -229,8 +229,8 @@
       "ma": "SC-KB-RECORD-12-1",
       "chot": "[SCCS] Kịch bản khai kiểm định mã chọn ca (RECORD 6.2/12.1)",
       "tep": "tools/gia_lap_bien_the_kho.py",
-      "cu": "\"routine_code_validation\": (\"Chưa có nghiên cứu kiểm định mã ICD-10",
-      "moi": "\"routine_code_validation_tat\": (\"Chưa có nghiên cứu kiểm định mã ICD-10",
+      "cu": "\"routine_code_validation\": (\"Chưa có nghiên cứu kiểm định mã ICD-10 xuất huyết",
+      "moi": "\"routine_code_validation_tat\": (\"Chưa có nghiên cứu kiểm định mã ICD-10 xuất huyết",
       "test": "tests/test_bien_the_sccs_20261217.py"
     },
     {

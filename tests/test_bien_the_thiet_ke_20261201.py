@@ -123,6 +123,13 @@ THAM_SO_HOP_LE["case_cohort"] = {
 THAM_SO_HOP_LE["self_controlled_case_series"] = {
     "tham_so": {"irr": 1.84, "cua_so": 30, "quan_sat": 365, "n": 188, "alpha": 0.05, "luc": 0.8},
     "ket_qua": "188 ca có bắt đầu đợt NSAID trong giai đoạn quan sát, khoảng 27 biến cố trong cửa sổ nguy cơ"}
+#: 17/12/2026 — nghiên cứu sinh thái (Lyles 2007, PMID 16817148; Hsieh 1998, PMID 9699234): tỷ số tỷ suất 1,031 mỗi 10
+#: điểm %, độ lệch chuẩn phơi nhiễm 12, 60 ca kỳ vọng mỗi khu vực, α quá phân tán 0,02, R² hiệp biến 0,25, lực 80 % ⇒
+#: 290 khu vực (tối thiểu 287), khớp `co_mau_bien_the._tinh_sinh_thai`
+THAM_SO_HOP_LE["ecological"] = {
+    "tham_so": {"rr": 1.031, "delta": 10, "sd_x": 12, "ky_vong": 60, "qua_phan_tan": 0.02, "r2_hiep_bien": 0.25,
+                "n": 290, "alpha": 0.05, "luc": 0.8},
+    "ket_qua": "290 khu vực có đủ số liệu; lực 80,5%"}
 
 
 def _meta(khoi=None, design=None):
@@ -144,8 +151,9 @@ def test_so_bien_the_hop_le():
     # IPTW), + nested_case_control (bệnh–chứng lồng trong thuần tập, cỡ mẫu theo mã chuỗi),
     # + case_cohort (ca–thuần tập, Cox có trọng số Prentice/Barlow, cỡ mẫu Hu 2014),
     # + case_crossover (ca bắt chéo, mỗi ca tự đối chứng qua cửa sổ thời gian, cỡ mẫu theo mã chuỗi),
-    # + self_controlled_case_series (chuỗi ca tự đối chứng, Poisson có điều kiện theo người, cỡ mẫu Farrington)
-    assert len(BT.BIEN_THE) == 28
+    # + self_controlled_case_series (chuỗi ca tự đối chứng, Poisson có điều kiện theo người, cỡ mẫu Farrington),
+    # + ecological (nghiên cứu sinh thái, nhị thức âm offset log số ca kỳ vọng, cỡ mẫu Lyles 2007 + Hsieh 1998)
+    assert len(BT.BIEN_THE) == 29
     for ma, bt in BT.BIEN_THE.items():
         assert set(bt["ma_chuoi"]) <= S.MA_THIET_KE_CHUOI, ma
         assert S.ma_thiet_ke_chuoi(ma) is None, f"{ma} trùng mã chuỗi — pin không bị G1-AUTO-02c chặn"

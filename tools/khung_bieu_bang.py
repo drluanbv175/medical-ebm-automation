@@ -684,6 +684,16 @@ def _so_do(nc: NguCanh) -> Khung:
         mau_bt = [] if nc.luong else VB.mau_so_do_luong("its", nc.hoi_cuu)
         buoc, tach = [], []
         ten = "Sơ đồ chọn điểm thời gian của chuỗi trước và sau can thiệp (theo STROBE/RECORD)"
+    elif nc.bien_the == "ecological":
+        # 17/12/2026 (loại 11/23 — nghiên cứu sinh thái): khu vực của khung mẫu → bị loại → phân tích, MỘT trục, đơn vị
+        # là KHU VỰC — khuôn cắt ngang (người được mời, từ chối, tham gia) không có thật. Hộp lấy ĐÚNG khuôn G6 tạo
+        # (`ve_bieu_do.MAU_SO_DO_LUONG_BIEN_THE["sinh_thai"]`).
+        import ve_bieu_do as VB  # noqa: PLC0415
+
+        mau_bt = [] if nc.luong else VB.mau_so_do_luong("cross_sectional", nc.hoi_cuu, bien_the="sinh_thai")
+        buoc, tach = [], []
+        # tên giữ cụm «chọn đối tượng» — hình bắt buộc của mã chuỗi cắt ngang (`BAT_BUOC["cross_sectional"]`, K9)
+        ten = "Sơ đồ chọn đối tượng nghiên cứu sinh thái: khu vực của khung mẫu, khu vực bị loại và khu vực phân tích"
     elif nc.bien_the == "self_controlled_case_series":
         # 17/12/2026 (loại 10/23 — chuỗi ca tự đối chứng): ca xác định → ca có phơi nhiễm trong giai đoạn quan sát →
         # phân tích, MỘT trục (không nhóm so sánh) — khuôn thuần tập «nhóm phơi nhiễm / không phơi nhiễm» sai cho thiết

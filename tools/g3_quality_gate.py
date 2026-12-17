@@ -779,7 +779,9 @@ def kiem_bien_the_co_mau(meta: Mapping[str, Any], checkpoint: Mapping[str, Any],
     n = int(song["n"])
     diem = song.get("don_vi") == "diem_thoi_gian"  # ITS: điểm thời gian, không bù bỏ cuộc (04/12/2026)
     n_adj = n if diem else math.ceil(n / (1 - (dropout or 0.0)))  # đúng biểu thức của run_g3_auto
-    don_vi = "điểm thời gian" if diem else "người phân tích được"
+    # 17/12/2026 (nghiên cứu sinh thái): đơn vị phân tích là khu vực
+    don_vi = "điểm thời gian" if diem else ("khu vực phân tích được" if song.get("don_vi") == "khu_vuc"
+                                            else "người phân tích được")
     ts = (BTTK.khoi(meta).get("co_mau") or {}).get("tham_so") or {}
     lech = []
     luc_khai = ts.get("luc") if ma != "single_arm" else (1 - float(ts["beta"]) if _as_float(ts.get("beta")) is not None

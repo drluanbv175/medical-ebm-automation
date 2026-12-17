@@ -2573,6 +2573,41 @@
     "pubmed"
    ],
    "source": "pubmed"
+  },
+  "7639884": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
+  "8178788": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
+  "21940800": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
+  "16817148": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
+  "9699234": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
   }
  },
  "metadata": {
@@ -8907,6 +8942,92 @@
    "volume": "354",
    "issue": "",
    "pages": "i4515"
+  },
+  "7639884": {
+   "status": "resolved",
+   "title": "Ecologic studies in epidemiology: concepts, principles, and methods.",
+   "authors": "Morgenstern H",
+   "journal": "Annual review of public health",
+   "year": "1995",
+   "doi": "10.1146/annurev.pu.16.050195.000425",
+   "n_authors": 1,
+   "authors_6": [
+    "Morgenstern H"
+   ],
+   "journal_abbr": "Annu Rev Public Health",
+   "volume": "16",
+   "issue": null,
+   "pages": "61-81"
+  },
+  "8178788": {
+   "status": "resolved",
+   "title": "Invited commentary: ecologic studies--biases, misconceptions, and counterexamples.",
+   "authors": "Greenland S, Robins J",
+   "journal": "American journal of epidemiology",
+   "year": "1994",
+   "doi": "10.1093/oxfordjournals.aje.a117069",
+   "n_authors": 2,
+   "authors_6": [
+    "Greenland S",
+    "Robins J"
+   ],
+   "journal_abbr": "Am J Epidemiol",
+   "volume": "139",
+   "issue": "8",
+   "pages": "747-60"
+  },
+  "21940800": {
+   "status": "resolved",
+   "title": "The quality of modern cross-sectional ecologic studies: a bibliometric review.",
+   "authors": "Dufault B, Klar N",
+   "journal": "American journal of epidemiology",
+   "year": "2011",
+   "doi": "10.1093/aje/kwr241",
+   "n_authors": 2,
+   "authors_6": [
+    "Dufault B",
+    "Klar N"
+   ],
+   "journal_abbr": "Am J Epidemiol",
+   "volume": "174",
+   "issue": "10",
+   "pages": "1101-7"
+  },
+  "16817148": {
+   "status": "resolved",
+   "title": "A practical approach to computing power for generalized linear models with nominal, count, or ordinal responses.",
+   "authors": "Lyles RH, Lin HM, Williamson JM",
+   "journal": "Statistics in medicine",
+   "year": "2007",
+   "doi": "10.1002/sim.2617",
+   "n_authors": 3,
+   "authors_6": [
+    "Lyles RH",
+    "Lin HM",
+    "Williamson JM"
+   ],
+   "journal_abbr": "Stat Med",
+   "volume": "26",
+   "issue": "7",
+   "pages": "1632-48"
+  },
+  "9699234": {
+   "status": "resolved",
+   "title": "A simple method of sample size calculation for linear and logistic regression.",
+   "authors": "Hsieh FY, Bloch DA, Larsen MD",
+   "journal": "Statistics in medicine",
+   "year": "1998",
+   "doi": "10.1002/(sici)1097-0258(19980730)17:14<1623::aid-sim871>3.0.co;2-s",
+   "n_authors": 3,
+   "authors_6": [
+    "Hsieh FY",
+    "Bloch DA",
+    "Larsen MD"
+   ],
+   "journal_abbr": "Stat Med",
+   "volume": "17",
+   "issue": "14",
+   "pages": "1623-34"
   }
  }
 }

@@ -378,7 +378,11 @@ _STROBE_TIEU_CHI: Dict[Tuple[str, str], tuple] = {
                                          r"ngẫu nhiên Mendel|mendelian randomi[sz]ation|"
                                          # 17/12/2026 (loại 9/23, trọn vòng `case_control_ca_bat_cheo`): ca bắt chéo
                                          # chạy trên khuôn bệnh–chứng — tên đúng là tên biến thể (STROBE 2007)
-                                         r"ca bắt chéo|case[\s–-]*crossover"),
+                                         r"ca bắt chéo|case[\s–-]*crossover|"
+                                         # 17/12/2026 (loại 11/23, trọn vòng `cross_sectional_sinh_thai`): đơn vị
+                                         # phân tích là khu vực — tên đúng là tên biến thể (STROBE 2007)
+                                         r"(nghiên cứu|thiết kế|phân tích) sinh thái|"
+                                         r"ecologic(al)? (study|design|analysis)"),
                       _y("hướng thời gian", r"hồi cứu|tiến cứu|(một|cùng) thời điểm|theo dõi"))),
     ("5", "chung"): (("dia_diem", "thiet_ke"), "bat_buoc",
                      "Nêu nơi thực hiện và các mốc ngày cụ thể, gồm giai đoạn tuyển chọn/thu thập.",
@@ -454,8 +458,9 @@ _STROBE_TIEU_CHI: Dict[Tuple[str, str], tuple] = {
                        _y("tham số có nguồn", r"\[\d+|tham khảo|nghiên cứu (trước|thử|của)|"
                                               r"p\s*=\s*0[,.]5\b.{0,100}(lớn nhất|tối đa|thận trọng)"),
                        # «điểm thời gian» (04/12/2026): đơn vị cỡ mẫu của chuỗi thời gian ngắt quãng (Turner 2021)
+                       # «khu vực» (17/12/2026): đơn vị cỡ mẫu của nghiên cứu sinh thái
                        _y("cỡ mẫu cuối cùng", r"\d[\d.,]*\s*(người|bệnh nhân|đối tượng|hồ sơ|lượt|trường hợp|"
-                                              r"điểm thời gian)"))),
+                                              r"điểm thời gian|khu vực)"))),
     ("11", "chung"): (("phan_tich", "bien_so", "bang_bien"), "bat_buoc",
                       "Nêu cách xử lý biến định lượng trong phân tích (giữ liên tục hay phân nhóm, ngưỡng và lý do).",
                       (_y("biến định lượng", r"định lượng|liên tục"),

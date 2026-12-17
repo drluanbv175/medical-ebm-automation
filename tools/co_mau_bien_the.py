@@ -180,6 +180,20 @@ tính lại:
     quan sát (hiệu chỉnh tuổi/mùa — ngoài phạm vi bộ máy G6). Kiểm ĐỘC LẬP: xấp xỉ chuẩn và mô phỏng
     (tests/test_bien_the_sccs_20261217.py).
 
+  • ecological (17/12/2026, phạm vi mọi loại nghiên cứu — loại 11/23) — NGHIÊN CỨU SINH THÁI: đơn vị là KHU VỰC, số
+    ca quan sát Oᵢ ~ nhị thức âm NB2 với trung bình μᵢ = Eᵢ·exp(β₀ + β₁xᵢ) (offset log số ca kỳ vọng — phân tích
+    chính của bộ máy G6 `mo_hinh_sinh_thai`), β₁ = log(RR)/Δ với RR là tỷ số tỷ suất cho mỗi Δ đơn vị phơi nhiễm. Số
+    khu vực theo lực của kiểm định Wald trên β₁, phương sai lấy từ thông tin Fisher KỲ VỌNG dưới giả thuyết đối
+    (Lyles, Lin & Williamson 2007, PMID 16817148): phơi nhiễm x ~ N(0, σ²) giữa các khu vực, mọi khu vực cùng số ca
+    kỳ vọng E, trọng số w(x) = μ/(1 + αμ) (α = hệ số quá phân tán, α = 0 là Poisson);
+        I₁₁ = E[w·x²] − E[w·x]²/E[w]   (tích phân hình thang trên x = σz, z ∈ [−9; 9], bước 0,01)
+        n = ⌈(z₁₋α/₂ + z₁₋β)² / (β₁²·I₁₁·(1 − R²))⌉
+    Hiệp biến cấp khu vực thu nhỏ thông tin của phơi nhiễm theo hệ số phóng đại phương sai 1/(1 − R²), R² của phơi
+    nhiễm hồi quy trên hiệp biến (Hsieh, Bloch & Larsen 1998, PMID 9699234 — đề xuất cho hồi quy tuyến tính và
+    logistic; ở đây dùng như xấp xỉ cho mô hình log-tuyến tính). Khi α = 0, I₁₁ có dạng đóng E·σ²·exp(β₁²σ²/2) —
+    kiểm ĐỘC LẬP cùng mô phỏng (tests/test_bien_the_sinh_thai_20261217.py). Bộ tính KHÔNG xử lý tự tương quan không
+    gian (ngoài phạm vi bộ máy G6).
+
 CHƯA ĐO ĐƯỢC (⚪ — việc hệ phải xây tiếp, KHÔNG xanh): MR kết cục nhị phân, và trước–sau KHÔNG ghép cặp — chưa có bộ
 tính; `co_mau` của chúng vẫn do thống kê viên tính và khai nguồn.
 
@@ -201,6 +215,8 @@ tính không bịa tham số.
     python3 tools/co_mau_bien_the.py delphi --n-toi-thieu 23 --so-vong 3 --p-phan-hoi 0.8 --ty-le-giu 0.9
     python3 tools/co_mau_bien_the.py ca-thuan-tap --n-thuan-tap 12000 --p-d 0.08 --ty-le-nhom 0.3 --hr 1.33
     python3 tools/co_mau_bien_the.py sccs --irr 1.43 --cua-so 45 --quan-sat 450
+    python3 tools/co_mau_bien_the.py sinh-thai --rr 1.031 --delta 10 --sd-x 12 --ky-vong 60 --qua-phan-tan 0.02 \
+        --r2 0.25
 """
 
 from __future__ import annotations
@@ -238,6 +254,8 @@ BIEN_THE_CO_BO_TINH = BIEN_THE_CO_BO_TINH + ("case_cohort",)
 #: 17/12/2026: chuỗi ca tự đối chứng — số ca theo lực chính xác của kiểm định Wald trên log IRR (Farrington 1995;
 #: Whitaker 2006)
 BIEN_THE_CO_BO_TINH = BIEN_THE_CO_BO_TINH + ("self_controlled_case_series",)
+#: 17/12/2026: nghiên cứu sinh thái — số khu vực theo lực Wald của nhị thức âm (Lyles 2007; Hsieh 1998)
+BIEN_THE_CO_BO_TINH = BIEN_THE_CO_BO_TINH + ("ecological",)
 #: 11/12/2026 (YC-06): n_of_1 có bộ tính (Jiang 2025 + Senn 2019) ⇒ không còn biến thể «rieng» nào chưa có bộ tính.
 BIEN_THE_CHUA_CO_BO_TINH: tuple = ()
 SO_CUM_TOI_DA = 2000
@@ -265,6 +283,8 @@ NGUON_BO_TINH = {"stepped_wedge": "Hussey & Hughes 2007, PMID 16829207", "single
                  "case_cohort": "Hu 2014, PMID 24889145; Cai & Zeng 2004, PMID 15606422",
                  # 17/12/2026: chuỗi ca tự đối chứng — hợp lý có điều kiện một biến cố mỗi ca ⇒ nhị thức
                  "self_controlled_case_series": "Farrington 1995, PMID 7766778; Whitaker 2006, PMID 16220518",
+                 # 17/12/2026: nghiên cứu sinh thái — thông tin Fisher kỳ vọng của nhị thức âm, hiệp biến qua 1/(1 − R²)
+                 "ecological": "Lyles 2007, PMID 16817148; Hsieh 1998, PMID 9699234",
                  # 15/12/2026 — thí điểm/khả thi: cỡ mẫu theo ĐỘ CHÍNH XÁC của chỉ số khả thi, sàn Teare 2014 khi thí
                  # điểm phải ước lượng độ lệch chuẩn của kết cục liên tục cho thử nghiệm xác định
                  "pilot_feasibility": ("Cocks & Torgerson 2013, PMID 23195919; Teare 2014, PMID 24993581; KTC Wilson — "
@@ -288,16 +308,19 @@ SO_NHOM = {"stepped_wedge": 2, "single_arm": 1, "mendelian_randomization": 1, "c
            "case_cohort": 2,
            # chuỗi ca tự đối chứng: một chuỗi ca, mỗi ca tự đối chứng — không có nhóm so sánh
            "self_controlled_case_series": 1,
+           # nghiên cứu sinh thái: một tập khu vực, phơi nhiễm liên tục — không có nhóm so sánh
+           "ecological": 1,
            # thí điểm/khả thi: hai nhóm phân bổ ngẫu nhiên 1:1 — chỉ số khả thi ước lượng trên CẢ mẫu
            "pilot_feasibility": 2}
 #: Đơn vị của `n` mà bộ tính trả — mặc định «nguoi»; G3 KHÔNG bù bỏ cuộc cho điểm thời gian của chuỗi tổng hợp.
-DON_VI = {"interrupted_time_series": "diem_thoi_gian"}
+DON_VI = {"interrupted_time_series": "diem_thoi_gian", "ecological": "khu_vuc"}
 #: 10/12/2026 (YC-06 — trọn vòng ngẫu nhiên Mendel): bộ tính quyết định N theo LỰC KIỂM ĐỊNH H0 (Brion 2013: lực phát
 #: hiện hiệu ứng nhân quả β) dù mã chuỗi là thiết kế MÔ TẢ (cắt ngang tính theo độ chính xác). G3 giữ khung vượt trội
 #: G0 đã khai (không ép «mô tả theo độ chính xác»), SAP §12 ký alpha + power — bản cũ ký «d = ±0,05» của một tỷ lệ
 #: hiện mắc không ai ước lượng và chặn ký G4 vì loại giả thuyết G0 ≠ G3. Bộ tính đồng thuận (Lu 2016) vẫn đi khung độ
 #: chính xác của chuỗi (G0 mô tả, không giả thuyết).
-BO_TINH_THEO_LUC_TREN_CHUOI_MO_TA = frozenset({"mendelian_randomization"})
+#: 17/12/2026: nghiên cứu sinh thái (mã chuỗi cắt ngang) — N theo LỰC phát hiện tỷ số tỷ suất giữa khu vực, cùng lẽ.
+BO_TINH_THEO_LUC_TREN_CHUOI_MO_TA = frozenset({"mendelian_randomization", "ecological"})
 N_SIMON_TOI_DA = 400
 N_MR_TOI_DA = 100_000_000
 N_BAT_CHEO_TOI_DA = 100_000
@@ -308,6 +331,8 @@ N_CANH_TRANH_TOI_DA = 10_000_000
 N_CA_THUAN_TAP_TOI_DA = 100_000_000
 #: số ca phơi nhiễm của chuỗi ca tự đối chứng (dò tuần tự — trần giữ thời gian tính dưới vài giây)
 N_SCCS_TOI_DA = 200_000
+#: số khu vực của nghiên cứu sinh thái (Việt Nam ~10⁴ xã/phường; thế giới ~10⁶ đơn vị hành chính cấp thấp)
+N_SINH_THAI_TOI_DA = 1_000_000
 N_CHUOI_CA_TOI_DA = 100_000
 N_CUA_1_TOI_DA = 100_000
 
@@ -1074,6 +1099,114 @@ def _tinh_sccs(tham_so: Mapping[str, Any]) -> Dict[str, Any]:
              f"biến cố trong cửa sổ nguy cơ; lấy điều kiện theo một biến cố mỗi ca (Farrington 1995; Whitaker 2006), "
              f"giả định tỷ suất nền không đổi trong giai đoạn quan sát, α hai phía {_vs(alpha)}")
     return {"loi": loi, "ket_qua": kq, "mo_ta": mo_ta, "can_co": [_nghin(kq["n"]) + " ca"]}
+
+
+# ─────────────────────────────── nghiên cứu sinh thái (Lyles, Lin & Williamson 2007; Hsieh, Bloch & Larsen 1998)
+_ST_BUOC = 0.01
+_ST_Z = tuple(-9 + i * _ST_BUOC for i in range(int(round(18 / _ST_BUOC)) + 1))
+_ST_W = tuple(_N.pdf(z) * _ST_BUOC * (0.5 if i in (0, len(_ST_Z) - 1) else 1.0) for i, z in enumerate(_ST_Z))
+
+
+def _kiem_sinh_thai(rr: float, delta: float, sd_x: float, ky_vong: float, qua_phan_tan: float, r2: float,
+                    alpha: float, luc: float) -> None:
+    if not (rr > 0 and math.isfinite(rr)) or rr == 1:
+        raise ValueError("rr phải > 0 và ≠ 1")
+    for ten, v in (("delta", delta), ("sd_x", sd_x), ("ky_vong", ky_vong)):
+        if not (v > 0 and math.isfinite(v)):
+            raise ValueError(f"{ten} phải là số > 0")
+    if not (qua_phan_tan >= 0 and math.isfinite(qua_phan_tan)):
+        raise ValueError("qua_phan_tan (α của nhị thức âm) phải ≥ 0")
+    if not 0 <= r2 < 1:
+        raise ValueError("r2_hiep_bien phải trong [0; 1)")
+    if not 0 < alpha < 1 or not 0 < luc < 1:
+        raise ValueError("0 < alpha < 1 và 0 < luc < 1")
+
+
+def thong_tin_sinh_thai(rr: float, delta: float, sd_x: float, ky_vong: float, qua_phan_tan: float = 0.0) -> float:
+    """Thông tin Fisher kỳ vọng của β₁ trên MỘT khu vực (Lyles 2007): I₁₁ = E[w·x²] − E[w·x]²/E[w], x ~ N(0, σ²),
+    μ = E·exp(β₁x), w = μ/(1 + αμ); tích phân hình thang trên x = σz."""
+    b1 = math.log(rr) / delta
+    s0 = s1 = s2 = 0.0
+    for z, tr in zip(_ST_Z, _ST_W):
+        x = sd_x * z
+        mu = ky_vong * math.exp(b1 * x)
+        w = tr * mu / (1 + qua_phan_tan * mu)
+        s0 += w
+        s1 += w * x
+        s2 += w * x * x
+    return s2 - s1 * s1 / s0
+
+
+def luc_sinh_thai(n: int, rr: float, delta: float, sd_x: float, ky_vong: float, qua_phan_tan: float = 0.0,
+                  r2: float = 0.0, alpha: float = 0.05) -> float:
+    """Lực xấp xỉ chuẩn của kiểm định Wald hai phía trên β₁ với n khu vực: Φ(|β₁|·√(n·I₁₁·(1 − R²)) − z₁₋α/₂)."""
+    _kiem_sinh_thai(rr, delta, sd_x, ky_vong, qua_phan_tan, r2, alpha, 0.5)
+    if n < 1:
+        return 0.0
+    b1 = math.log(rr) / delta
+    i11 = thong_tin_sinh_thai(rr, delta, sd_x, ky_vong, qua_phan_tan)
+    return _N.cdf(abs(b1) * math.sqrt(n * i11 * (1 - r2)) - _N.inv_cdf(1 - alpha / 2))
+
+
+def co_mau_sinh_thai(rr: float, delta: float, sd_x: float, ky_vong: float, qua_phan_tan: float = 0.0,
+                     r2: float = 0.0, alpha: float = 0.05, luc: float = 0.80) -> Dict[str, Any]:
+    """Số khu vực nhỏ nhất đạt lực: n = ⌈(z₁₋α/₂ + z₁₋β)²/(β₁²·I₁₁·(1 − R²))⌉."""
+    _kiem_sinh_thai(rr, delta, sd_x, ky_vong, qua_phan_tan, r2, alpha, luc)
+    b1 = math.log(rr) / delta
+    i11 = thong_tin_sinh_thai(rr, delta, sd_x, ky_vong, qua_phan_tan)
+    can = (_N.inv_cdf(1 - alpha / 2) + _N.inv_cdf(luc)) ** 2 / (b1 * b1 * i11 * (1 - r2))
+    if can > N_SINH_THAI_TOI_DA:
+        raise ValueError(f"cần khoảng {_nghin(math.ceil(can))} khu vực > trần {_nghin(N_SINH_THAI_TOI_DA)} — RR quá "
+                         "gần 1 hoặc phơi nhiễm quá ít thay đổi giữa khu vực")
+    n = max(2, math.ceil(can - 1e-9))
+    return {"n": n, "beta1": b1, "thong_tin": i11, "n_lien_tuc": can,
+            "luc": luc_sinh_thai(n, rr, delta, sd_x, ky_vong, qua_phan_tan, r2, alpha)}
+
+
+def _tinh_sinh_thai(tham_so: Mapping[str, Any]) -> Dict[str, Any]:
+    """Nhánh nghiên cứu sinh thái của `tinh`: rr (tỷ số tỷ suất cho mỗi Δ đơn vị phơi nhiễm, ≠ 1), delta (Δ), sd_x
+    (độ lệch chuẩn của phơi nhiễm giữa các khu vực), ky_vong (số ca kỳ vọng trung bình mỗi khu vực); tuỳ chọn
+    qua_phan_tan (α của nhị thức âm, mặc định 0 = Poisson), r2_hiep_bien (R² của phơi nhiễm theo hiệp biến, mặc định
+    0), n (số khu vực đã khai), alpha, luc."""
+    loi: List[str] = []
+    so = {}
+    for khoa, nhan in (("rr", "tỷ số tỷ suất cho mỗi Δ đơn vị phơi nhiễm cần phát hiện, ≠ 1"),
+                       ("delta", "đơn vị chênh phơi nhiễm Δ của tỷ số tỷ suất"),
+                       ("sd_x", "độ lệch chuẩn của phơi nhiễm giữa các khu vực"),
+                       ("ky_vong", "số ca kỳ vọng trung bình mỗi khu vực trong giai đoạn nghiên cứu")):
+        so[khoa] = _so(tham_so.get(khoa))
+        if so[khoa] is None:
+            loi.append(f"co_mau.tham_so thiếu/không phải số «{khoa}» — {nhan}")
+    if loi:
+        return {"loi": loi, "ket_qua": None, "mo_ta": "", "can_co": []}
+    alpha = _so(tham_so.get("alpha")) or 0.05
+    luc = _so(tham_so.get("luc")) or 0.80
+    a_nb = _so(tham_so.get("qua_phan_tan"))
+    a_nb = 0.0 if a_nb is None else a_nb
+    r2 = _so(tham_so.get("r2_hiep_bien"))
+    r2 = 0.0 if r2 is None else r2
+    n_khai = _so(tham_so.get("n"))
+    rr, d, sx, e = so["rr"], so["delta"], so["sd_x"], so["ky_vong"]
+    try:
+        kq = co_mau_sinh_thai(rr, d, sx, e, a_nb, r2, alpha, luc)
+        if n_khai is not None:
+            if int(n_khai) != n_khai or not 2 <= n_khai <= N_SINH_THAI_TOI_DA:
+                raise ValueError("n (số khu vực) phải là số nguyên ≥ 2 và trong trần của bộ tính")
+            luc_khai = luc_sinh_thai(int(n_khai), rr, d, sx, e, a_nb, r2, alpha)
+            if luc_khai < luc:
+                loi.append(f"n={int(n_khai)} khu vực chỉ đạt lực {_pt(luc_khai)} < {_pt(luc, 0)} — cần ≥ "
+                           f"{_nghin(kq['n'])} khu vực")
+            kq = {**kq, "n": int(n_khai), "luc": luc_khai}
+    except ValueError as exc:
+        return {"loi": [f"bộ tính không chạy được: {exc}"], "ket_qua": None, "mo_ta": "", "can_co": []}
+    # «lực mẫu», «công thức» (17/12/2026): STROBE 2007 mục 10 của đề cương nộp đòi nêu tên phương pháp tính
+    mo_ta = (f"{_nghin(kq['n'])} khu vực cho nghiên cứu sinh thái — lực mẫu {_pt(kq['luc'])} của kiểm định Wald trên "
+             f"hệ số phơi nhiễm của hồi quy nhị thức âm (offset log số ca kỳ vọng, như phân tích chính) phát hiện tỷ "
+             f"số tỷ suất {_vs(rr)} cho mỗi {_vs(d)} đơn vị phơi nhiễm; phơi nhiễm giữa khu vực có độ lệch chuẩn "
+             f"{_vs(sx)}, trung bình {_vs(e)} ca kỳ vọng mỗi khu vực, hệ số quá phân tán α {_vs(a_nb)}, hiệp biến "
+             f"giải thích R² {_vs(r2)} của phơi nhiễm; công thức thông tin Fisher kỳ vọng dưới giả thuyết đối "
+             f"(Lyles 2007), hiệu chỉnh hiệp biến bằng 1/(1 − R²) (Hsieh 1998), α hai phía {_vs(alpha)}")
+    return {"loi": loi, "ket_qua": kq, "mo_ta": mo_ta, "can_co": [_nghin(kq["n"]) + " khu vực"]}
 
 
 # ───────────────────────────────────────────────── trọng số nghịch đảo xác suất điều trị theo điểm xu hướng (Austin
@@ -1985,6 +2118,8 @@ def tinh(ma: str, tham_so: Mapping[str, Any]) -> Dict[str, Any]:
         return _tinh_ca_thuan_tap(tham_so)
     if ma == "self_controlled_case_series":
         return _tinh_sccs(tham_so)
+    if ma == "ecological":
+        return _tinh_sinh_thai(tham_so)
     if ma == "pilot_feasibility":
         return _tinh_thi_diem(tham_so)
     if ma == "mendelian_randomization":
@@ -2162,6 +2297,9 @@ _KHOA_HIEU_UNG["case_cohort"] = "hr"
 # 17/12/2026 — chuỗi ca tự đối chứng: «số đã khai» là tổng số ca; IRR nhân hệ số trên thang log như HR
 _KHOA_SO_KHAI["self_controlled_case_series"] = "n"
 _KHOA_HIEU_UNG["self_controlled_case_series"] = "irr"
+# 17/12/2026 — nghiên cứu sinh thái: «số đã khai» là số khu vực; tỷ số tỷ suất mỗi Δ nhân hệ số trên thang log
+_KHOA_SO_KHAI["ecological"] = "n"
+_KHOA_HIEU_UNG["ecological"] = "rr"
 
 
 def n_toi_thieu(ma: str, tham_so: Mapping[str, Any], he_so: float = 1.0, luc: Optional[float] = None,
@@ -2209,7 +2347,7 @@ def n_toi_thieu(ma: str, tham_so: Mapping[str, Any], he_so: float = 1.0, luc: Op
                 p1 = p0 * _so(ts["rr"])
             if p0 is not None and p1 is not None:
                 ts["p1"] = p0 + (p1 - p0) * he_so
-        elif ma in ("competing_risks", "case_cohort", "self_controlled_case_series"):
+        elif ma in ("competing_risks", "case_cohort", "self_controlled_case_series", "ecological"):
             # tỷ số: nhân hệ số trên thang LOG (SHR × 0,8 không phải «hiệu ứng nhỏ hơn» khi SHR < 1)
             k_hr = _KHOA_HIEU_UNG[ma]
             shr = _so(ts.get(k_hr))
@@ -2357,9 +2495,25 @@ def main(argv: Optional[List[str]] = None) -> int:
     sc.add_argument("--ty-le-phoi-nhiem", type=float, default=1.0, help="tỷ lệ ca có phơi nhiễm trong quan sát")
     sc.add_argument("--alpha", type=float, default=0.05)
     sc.add_argument("--luc", type=float, default=0.80)
+    st = sub.add_parser("sinh-thai", help="nghiên cứu sinh thái — số khu vực theo lực Wald nhị thức âm (Lyles 2007)")
+    st.add_argument("--rr", type=float, required=True, help="tỷ số tỷ suất cho mỗi Δ đơn vị phơi nhiễm cần phát hiện")
+    st.add_argument("--delta", type=float, required=True, help="đơn vị chênh phơi nhiễm Δ của tỷ số tỷ suất")
+    st.add_argument("--sd-x", type=float, required=True, help="độ lệch chuẩn của phơi nhiễm giữa các khu vực")
+    st.add_argument("--ky-vong", type=float, required=True, help="số ca kỳ vọng trung bình mỗi khu vực")
+    st.add_argument("--qua-phan-tan", type=float, default=0.0, help="α của nhị thức âm (0 = Poisson)")
+    st.add_argument("--r2", type=float, default=0.0, help="R² của phơi nhiễm hồi quy trên hiệp biến")
+    st.add_argument("--alpha", type=float, default=0.05)
+    st.add_argument("--luc", type=float, default=0.80)
     a = ap.parse_args(argv)
     try:
-        if a.lenh == "sccs":
+        if a.lenh == "sinh-thai":
+            kq = tinh("ecological", {"rr": a.rr, "delta": a.delta, "sd_x": a.sd_x, "ky_vong": a.ky_vong,
+                                     "qua_phan_tan": a.qua_phan_tan, "r2_hiep_bien": a.r2, "alpha": a.alpha,
+                                     "luc": a.luc})
+            if kq["loi"]:
+                raise ValueError("; ".join(kq["loi"]))
+            print(f"Nghiên cứu sinh thái: {kq['mo_ta']}")
+        elif a.lenh == "sccs":
             kq = tinh("self_controlled_case_series", {"irr": a.irr, "cua_so": a.cua_so, "quan_sat": a.quan_sat,
                                                       "ty_le_phoi_nhiem": a.ty_le_phoi_nhiem, "alpha": a.alpha,
                                                       "luc": a.luc})
