@@ -93,7 +93,7 @@
    "ma": "KC-G8-THAM-TRA-LAI-VONG-TRUOC",
    "chot": "[G8 · phản biện API] thẩm tra lại vòng ≥2 giữ đối chiếu vòng trước",
    "tep": "tools/phan_bien_doc_lap_api.py",
-   "cu": "    cu = sorted((out_dir / NG.THU_MUC_VONG).glob(f\"VONG_{vong - 1}_*\"))",
+   "cu": "    cu = sorted((out_dir / che_do.thu_muc_vong).glob(f\"VONG_{vong - 1}_*\"))",
    "moi": "    cu = []",
    "test": "tests/test_phan_bien_doc_lap_api_20261213.py"
   }

@@ -1,0 +1,149 @@
+{
+ "ghi_chu": "16/12/2026 — giảm hàng đợi CI (trần 20 job đồng thời của tài khoản, chạm trần ~60% thời gian có job chạy): (1) kiểm đột biến chạy song song trong job (--song-song: nhóm theo tệp test, mỗi luồng cây + thư mục tạm riêng, kết quả y hệt tuần tự) + workflow dot-bien huỷ lượt cũ cùng PR; (2) offline-ci chia làn ubuntu 3 mảnh, ci-ok kiểm phân hoạch từng nền. Thay chốt CHIA-MANH-UBUNTU-BI-CHIA («ubuntu không chia») bằng CI-UBUNTU-* + CI-OK-*-UBUNTU.",
+ "dot_bien": [
+  {
+   "ma": "KDB-SS-CHIA-LECH",
+   "chot": "[đột biến song song] chia luồng lệch (thiếu/trùng) ⇒ ValueError",
+   "tep": "tools/kiem_dot_bien_dinh_ky.py",
+   "cu": "    if len(da_chia) != len(set(da_chia)) or set(da_chia) != set(theo_ma):",
+   "moi": "    if False:",
+   "test": "tests/test_dot_bien_song_song_20261216.py"
+  },
+  {
+   "ma": "KDB-SS-CUNG-CAY",
+   "chot": "[đột biến song song] mỗi nhóm chạy trên cây RIÊNG",
+   "tep": "tools/kiem_dot_bien_dinh_ky.py",
+   "cu": "_chay_ds(cay[i], nhom[i], moi_truong_luong(tam[i]), xong)",
+   "moi": "_chay_ds(cay[0], nhom[i], moi_truong_luong(tam[i]), xong)",
+   "test": "tests/test_dot_bien_song_song_20261216.py"
+  },
+  {
+   "ma": "KDB-SS-CUNG-TMP",
+   "chot": "[đột biến song song] mỗi luồng thư mục tạm RIÊNG",
+   "tep": "tools/kiem_dot_bien_dinh_ky.py",
+   "cu": "_chay_ds(cay[i], nhom[i], moi_truong_luong(tam[i]), xong)",
+   "moi": "_chay_ds(cay[i], nhom[i], moi_truong_luong(tam[0]), xong)",
+   "test": "tests/test_dot_bien_song_song_20261216.py"
+  },
+  {
+   "ma": "KDB-SS-TMP-BIEN",
+   "chot": "[đột biến song song] môi trường luồng đặt TMPDIR/TMP/TEMP",
+   "tep": "tools/kiem_dot_bien_dinh_ky.py",
+   "cu": "    for k in (\"TMPDIR\", \"TMP\", \"TEMP\"):",
+   "moi": "    for k in ():",
+   "test": "tests/test_dot_bien_song_song_20261216.py"
+  },
+  {
+   "ma": "KDB-SS-BO-NEN-DO",
+   "chot": "[đột biến song song] nền đỏ ở một luồng vẫn ⇒ mã 1",
+   "tep": "tools/kiem_dot_bien_dinh_ky.py",
+   "cu": "    return {\"nen_do\": [d for p in phan for d in p[\"nen_do\"]],",
+   "moi": "    return {\"nen_do\": [],",
+   "test": "tests/test_dot_bien_song_song_20261216.py"
+  },
+  {
+   "ma": "KDB-SS-THU-TU",
+   "chot": "[đột biến song song] kết quả gộp theo thứ tự sổ",
+   "tep": "tools/kiem_dot_bien_dinh_ky.py",
+   "cu": "\"ket_qua\": sorted((x for p in phan for x in p[\"ket_qua\"]), key=lambda x: thu_tu[x[\"ma\"]]),",
+   "moi": "\"ket_qua\": [x for p in phan for x in p[\"ket_qua\"]],",
+   "test": "tests/test_dot_bien_song_song_20261216.py"
+  },
+  {
+   "ma": "KDB-SS-TAT",
+   "chot": "[đột biến song song] có cây luồng thì chạy song song",
+   "tep": "tools/kiem_dot_bien_dinh_ky.py",
+   "cu": "    if cay_luong is not None and len(cay_luong) >= 2:",
+   "moi": "    if False:",
+   "test": "tests/test_dot_bien_song_song_20261216.py"
+  },
+  {
+   "ma": "KDB-SS-CLI-LUONG",
+   "chot": "[đột biến song song] CLI tạo cây cho luồng 1…N-1",
+   "tep": "tools/kiem_dot_bien_dinh_ky.py",
+   "cu": "        for i in range(1, a.song_song):",
+   "moi": "        for i in range(1, 1):",
+   "test": "tests/test_dot_bien_song_song_20261216.py"
+  },
+  {
+   "ma": "KDB-SS-CLI-DON",
+   "chot": "[đột biến song song] CLI dọn bản chép cây --tai-cho",
+   "tep": "tools/kiem_dot_bien_dinh_ky.py",
+   "cu": "                shutil.rmtree(cay.parent, ignore_errors=True)",
+   "moi": "                pass",
+   "test": "tests/test_dot_bien_song_song_20261216.py"
+  },
+  {
+   "ma": "KDB-SS-CHEP-PYC",
+   "chot": "[đột biến song song] bản chép cây bỏ bộ đệm bytecode",
+   "tep": "tools/kiem_dot_bien_dinh_ky.py",
+   "cu": "ignore=shutil.ignore_patterns(\"__pycache__\", \".pytest_cache\"))",
+   "moi": "ignore=None)",
+   "test": "tests/test_dot_bien_song_song_20261216.py"
+  },
+  {
+   "ma": "KDB-SS-CLI-0",
+   "chot": "[đột biến song song] --song-song < 1 ⇒ mã 2",
+   "tep": "tools/kiem_dot_bien_dinh_ky.py",
+   "cu": "    if a.song_song < 1:",
+   "moi": "    if False:",
+   "test": "tests/test_dot_bien_song_song_20261216.py"
+  },
+  {
+   "ma": "WF-DB-SONG-SONG",
+   "chot": "[CI đột biến] mỗi mảnh chạy 4 luồng",
+   "tep": ".github/workflows/dot-bien-dinh-ky.yml",
+   "cu": "--chi \"$MA\" --song-song 4   #",
+   "moi": "--chi \"$MA\"   #",
+   "test": "tests/test_dot_bien_song_song_20261216.py"
+  },
+  {
+   "ma": "WF-DB-CONCURRENCY",
+   "chot": "[CI đột biến] huỷ lượt cũ của cùng PR",
+   "tep": ".github/workflows/dot-bien-dinh-ky.yml",
+   "cu": "  cancel-in-progress: ${{ github.event_name == 'pull_request' || github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.pr != '') }}\n",
+   "moi": "  cancel-in-progress: false\n",
+   "test": "tests/test_dot_bien_song_song_20261216.py"
+  },
+  {
+   "ma": "CI-UBUNTU-MANH-BO-3",
+   "chot": "[chia mảnh CI] ubuntu đủ 1/N…N/N",
+   "tep": ".github/workflows/offline-ci.yml",
+   "cu": "          - os: ubuntu-latest\n            python_cmd: python3\n            artifact: offline-ci-results-ubuntu-3\n            timeout_minutes: 90\n            manh: \"3/3\"\n",
+   "moi": "          # (đột biến: bỏ mảnh ubuntu 3/3 khỏi ma trận)\n",
+   "test": "tests/test_offline_ci_workflow_20261002.py"
+  },
+  {
+   "ma": "CI-UBUNTU-MANH-RONG",
+   "chot": "[chia mảnh CI] ubuntu không lẫn mục chạy đủ bộ với mục chia",
+   "tep": ".github/workflows/offline-ci.yml",
+   "cu": "            artifact: offline-ci-results-ubuntu-2\n            timeout_minutes: 90\n            manh: \"2/3\"\n",
+   "moi": "            artifact: offline-ci-results-ubuntu-2\n            timeout_minutes: 90\n            manh: \"\"\n",
+   "test": "tests/test_offline_ci_workflow_20261002.py"
+  },
+  {
+   "ma": "CI-UBUNTU-ARTIFACT-TRUNG",
+   "chot": "[chia mảnh CI] artifact mảnh ubuntu riêng tên",
+   "tep": ".github/workflows/offline-ci.yml",
+   "cu": "            artifact: offline-ci-results-ubuntu-3\n",
+   "moi": "            artifact: offline-ci-results-ubuntu-1\n",
+   "test": "tests/test_offline_ci_workflow_20261002.py"
+  },
+  {
+   "ma": "CI-OK-BO-KIEM-UBUNTU",
+   "chot": "[chia mảnh CI] ci-ok kiểm phân hoạch mảnh ubuntu",
+   "tep": ".github/workflows/offline-ci.yml",
+   "cu": "        run: python3 tools/chia_manh_ci.py kiem ket-qua-manh-ubuntu\n",
+   "moi": "        run: echo bo-qua-kiem-manh-ubuntu\n",
+   "test": "tests/test_offline_ci_workflow_20261002.py"
+  },
+  {
+   "ma": "CI-OK-BO-TAI-UBUNTU",
+   "chot": "[chia mảnh CI] ci-ok tải kết quả mảnh ubuntu",
+   "tep": ".github/workflows/offline-ci.yml",
+   "cu": "          pattern: offline-ci-results-ubuntu-*\n",
+   "moi": "          pattern: offline-ci-results-windows-*\n",
+   "test": "tests/test_offline_ci_workflow_20261002.py"
+  }
+ ]
+}

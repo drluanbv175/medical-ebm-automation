@@ -52,16 +52,25 @@ VÌ SAO CÓ ⏳ (16/12/2026): mỗi lần dạy agent, PR cặp gốc ↔ y khoa
 
 BẢN KHOÁ (theo dõi bằng git, CI đọc được):
   `config/khoa_he_thong.json`        mỗi phiên bản: số, lúc khoá, commit, nhánh, số tệp + băm bảng kê, kết quả chín điều
-                                     kiện, băm đánh giá, lời bác sĩ nguyên văn, tác nhân; danh sách `thay_doi`.
+                                     kiện, băm đánh giá, lời bác sĩ nguyên văn, tác nhân; mảng `thay_doi` = SỔ CŨ (đóng
+                                     băng từ 17/12/2026, chỉ đọc — không nối thêm).
   `config/khoa_he_thong/v<N>.tsv`    bảng kê `đường-dẫn<TAB>blob-sha` của mọi tệp git theo dõi trong VUNG_KHOA (lấy từ
                                      `git ls-files -s`, chạy được cả trên bản checkout nông của CI).
-  Hai tệp này không nằm trong bảng kê (tránh vòng). `--ghi` chỉ khi DAT; nối phiên bản mới, phiên bản cũ giữ nguyên.
+  `config/khoa_he_thong/thay_doi/<mã>.json`  MỖI mục kiểm soát thay đổi MỘT TỆP (17/12/2026).
+  Các tệp này không nằm trong bảng kê (tránh vòng). `--ghi` chỉ khi DAT; nối phiên bản mới, phiên bản cũ giữ nguyên.
+VÌ SAO MỖI MỤC MỘT TỆP (17/12/2026): `them-thay-doi` từng nối mục vào CUỐI mảng `thay_doi` ⇒ hai PR bất kỳ cùng thêm mục
+  đều sửa cùng một khúc tệp; PR nào gộp trước làm MỌI PR đang mở khác xung đột, phải gộp lại nền và chạy lại CI từ đầu
+  (yk #685 phải gộp lại nền 3 lần trong đêm 16–17/12 chỉ vì tệp này). Hai tệp MỚI khác tên thì git gộp sạch — cả máy gộp
+  của GitHub (merge driver tự khai trong `.gitattributes` không chạy ở phía GitHub nên không giải được). Mảng cũ giữ
+  nguyên để không bắt các PR đang mở xung đột thêm một lần; sổ đầy đủ = mảng cũ + mọi tệp mục (`gop_thay_doi`).
 
 KIỂM SOÁT THAY ĐỔI SAU KHOÁ (`kiem-thay-doi`, chạy trong CI qua tests/test_khoa_he_thong_rang_buoc_20261210.py):
   so bảng kê hiện tại với bảng kê phiên bản cuối ⇒ tệp thêm/sửa/xoá trong VUNG_KHOA phải được phủ bởi một mục
   `thay_doi` của đúng phiên bản đó (mẫu fnmatch + lý do + căn cứ). Tệp không được phủ ⇒ 🔴 «thay đổi ngoài kiểm soát».
-  Ghi mục: `khoa_he_thong.py them-thay-doi --ly-do ... --tep <mẫu> --can-cu pr:<...>`. Gom đủ thay đổi, đạt lại chín
-  điều kiện thì `--ghi` phiên bản mới (bảng kê mới làm mốc).
+  Ghi mục: `khoa_he_thong.py them-thay-doi --ly-do ... --tep <mẫu> --can-cu pr:<...>` ⇒ một tệp mục mới trong
+  `config/khoa_he_thong/thay_doi/` của cây đang đứng (worktree của PR) + một sự kiện ở vết CHUNG: chạy trong worktree
+  không có vết thì vết là của cây chính (`git config ebm.cayChinh`) — cũng là nơi cấp số TD (`thu_muc_vet_ghi`). Gom đủ
+  thay đổi, đạt lại chín điều kiện thì `--ghi` phiên bản mới (bảng kê mới làm mốc).
   ĐỐI CHIẾU VẾT (11/12/2026): mỗi phiên bản khoá phải khớp ĐÚNG MỘT sự kiện KHOA_HE_THONG của vết kiểm toán hệ thống
   (băm phiên bản + băm bảng kê), mỗi mục `thay_doi` khớp đúng một sự kiện THAY_DOI_HE_THONG (mã · phiên bản · mẫu tệp ·
   lý do) — sửa tay lời bác sĩ, kết quả điều kiện, mục thay đổi hay xoá phiên bản sau khi ghi ⇒ HONG 🔴 (21 CFR Part 11
@@ -91,6 +100,7 @@ import os
 import re
 import subprocess
 import sys
+from collections import Counter
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
@@ -103,6 +113,9 @@ BASE = Path(__file__).resolve().parents[1]
 SCHEMA = "khoa_he_thong/v1"
 TEP_KHOA = "config/khoa_he_thong.json"
 THU_MUC_BANG_KE = "config/khoa_he_thong"
+# Mỗi mục kiểm soát thay đổi một tệp `<mã>.json` (17/12/2026). Nằm DƯỚI THU_MUC_BANG_KE nên `la_tep_khoa` đã loại khỏi
+# bảng kê và khỏi phép đo cây sạch (7): thêm mục không tự sinh ra «thay đổi cần mục».
+THU_MUC_THAY_DOI = THU_MUC_BANG_KE + "/thay_doi"
 LOAI_SU_KIEN = "KHOA_HE_THONG"
 LOAI_THAY_DOI = "THAY_DOI_HE_THONG"
 CHECK_BAT_BUOC = "ci-ok"
@@ -805,6 +818,92 @@ def doc_bang_ke(goc: Path, so: int) -> Dict[str, str]:
     return ra
 
 
+def doc_muc_tep_rieng(goc: Path) -> Tuple[List[Dict[str, Any]], List[str]]:
+    """(mục, lỗi) của sổ thay đổi dạng MỖI MỤC MỘT TỆP `config/khoa_he_thong/thay_doi/<mã>.json` (17/12/2026).
+
+    Mỗi tệp đúng MỘT mục (đối tượng JSON) và tên tệp = mã mục — bản sao xung đột của OneDrive («… 2.json»), tệp đổi tên
+    hay tệp lạ (không phải .json) đều là lỗi, không bị bỏ qua âm thầm. Bỏ qua tệp ẩn (tệp tạm của ghi nguyên tử,
+    .DS_Store): tệp ẩn không bao giờ được tính là mục nên không phủ được thay đổi nào."""
+    d = Path(goc) / THU_MUC_THAY_DOI
+    muc: List[Dict[str, Any]] = []
+    loi: List[str] = []
+    if not d.is_dir():
+        return muc, loi
+    for p in sorted(d.iterdir()):
+        if p.name.startswith("."):
+            continue
+        ten = f"{THU_MUC_THAY_DOI}/{p.name}"
+        if p.suffix != ".json" or not p.is_file():
+            loi.append(f"{ten}: tệp lạ trong sổ thay đổi — chỉ nhận tệp mục <mã>.json")
+            continue
+        try:
+            m = json.loads(p.read_text(encoding="utf-8"))
+        except (OSError, ValueError) as exc:
+            loi.append(f"{ten}: tệp mục đọc hỏng — {type(exc).__name__}")
+            continue
+        if not isinstance(m, dict) or m.get("ma") != p.stem:
+            ma = m.get("ma") if isinstance(m, dict) else None
+            loi.append(f"{ten}: mã mục {ma!r} khác tên tệp — mỗi tệp đúng một mục, tên tệp = mã")
+            continue
+        muc.append(m)
+    return muc, loi
+
+
+def _khoa_sap_muc(m: Dict[str, Any]) -> Tuple[int, int, str]:
+    ma = str(m.get("ma") or "")
+    k = _MAU_SO_TD.search(ma)
+    return (int(k.group(1)), int(k.group(2)), ma) if k else (10 ** 9, 10 ** 9, ma)
+
+
+def gop_thay_doi(goc: Path, bk: Dict[str, Any]) -> Tuple[Dict[str, Any], List[str]]:
+    """(bản sao `bk` mang SỔ THAY ĐỔI ĐẦY ĐỦ, lỗi) — nguồn đọc DUY NHẤT của mọi phép kiểm mục thay đổi (17/12/2026).
+
+    Sổ đầy đủ = mảng cũ `thay_doi` trong tệp khoá (đóng băng, giữ thứ tự) + mọi tệp mục (`doc_muc_tep_rieng`, sắp theo
+    phiên bản · số). Lỗi khi tệp mục hỏng/lạ hoặc một mã xuất hiện quá một lần (giữa hai nguồn hay trong một nguồn) —
+    hai mục cùng mã cùng khớp MỘT sự kiện vết nên đối chiếu vết không tự bắt được. Không bao giờ ghi lại `bk`."""
+    tep, loi = doc_muc_tep_rieng(goc)
+    cu = [m for m in bk.get("thay_doi") or [] if isinstance(m, dict)]
+    dem = Counter(str(m.get("ma")) for m in cu + tep)
+    loi += [f"mục thay đổi {k}: {v} bản ghi trong sổ (mảng cũ + tệp mục) — mỗi mã đúng một mục"
+            for k, v in sorted(dem.items()) if v > 1]
+    ra = dict(bk)
+    ra["thay_doi"] = cu + sorted(tep, key=_khoa_sap_muc)
+    return ra, loi
+
+
+def _cay_chinh(goc: Path) -> Optional[Path]:
+    """Cây chính của repo (`git config --local ebm.cayChinh`, .git ngoài cây) khi `goc` là MỘT worktree KHÁC nó."""
+    try:
+        r = subprocess.run(["git", "-C", str(goc), "config", "--local", "--get", "ebm.cayChinh"], capture_output=True,
+                           text=True, encoding="utf-8", errors="replace", timeout=30)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    duong = (r.stdout or "").strip()
+    if r.returncode != 0 or not duong:
+        return None
+    cay = Path(duong)
+    if not cay.is_dir() or cay.resolve() == Path(goc).resolve():
+        return None
+    return cay
+
+
+def thu_muc_vet_ghi(goc: Path) -> Path:
+    """Thư mục QMS mang vết kiểm toán hệ thống để GHI sự kiện và CẤP SỐ TD (17/12/2026).
+
+    Vết là hồ sơ chung (gitignored) ở CÂY CHÍNH; worktree của một PR không có vết. Trước đây `them-thay-doi` chạy trong
+    worktree sẽ cấp số chỉ theo sổ của nhánh (trùng số với PR khác) và tạo một chuỗi vết MỚI trong worktree ⇒ các phiên
+    phải đặt tạm sổ của PR vào cây chính để ghi (gốc sự cố trùng mã 16/12). Nay: `goc` có vết ⇒ vết đó; không có mà cây
+    chính (`ebm.cayChinh`) có ⇒ vết cây chính; không có nơi nào ⇒ `<goc>/qms` như cũ. Chỉ dùng cho GHI/CẤP SỐ — phép
+    KIỂM vẫn đọc vết của chính `goc` (bản checkout CI không có vết chỉ ghi chú)."""
+    qd = Q.thu_muc_qms(None, Path(goc))
+    if V.tep_so(qd).is_file():
+        return qd
+    cay = _cay_chinh(goc)
+    if cay is not None and V.tep_so(Q.thu_muc_qms(None, cay)).is_file():
+        return Q.thu_muc_qms(None, cay)
+    return qd
+
+
 def bam_bang_ke(bk: Dict[str, str]) -> str:
     return hashlib.sha256("".join(f"{k}\t{bk[k]}\n" for k in sorted(bk)).encode("utf-8")).hexdigest()
 
@@ -844,7 +943,8 @@ def doi_chieu_vet(goc: Path, bk: Dict[str, Any], bat_buoc: bool) -> Tuple[List[s
     """(lỗi, ghi chú) khi đối chiếu bản khoá với vết kiểm toán hệ thống. Mỗi phiên bản ↔ đúng MỘT sự kiện KHOA_HE_THONG
     (băm phiên bản + băm bảng kê); mỗi mục `thay_doi` ↔ đúng MỘT sự kiện THAY_DOI_HE_THONG (phiên bản · mẫu tệp · lý
     do); sự kiện khoá không còn phiên bản tương ứng ⇒ phiên bản bị xoá. Không có tệp vết: `bat_buoc` ⇒ lỗi, không thì
-    ghi chú (bản checkout CI — vết là hồ sơ OneDrive ngoài git)."""
+    ghi chú (bản checkout CI — vết là hồ sơ OneDrive ngoài git). Mục đối chiếu = sổ ĐẦY ĐỦ (`gop_thay_doi`: mảng cũ
+    của `bk` + tệp mục của `goc`, 17/12/2026) — truyền `bk` thô như đọc từ tệp khoá."""
     qd = Q.thu_muc_qms(None, Path(goc))
     if not V.tep_so(qd).is_file():
         if bat_buoc:
@@ -873,7 +973,7 @@ def doi_chieu_vet(goc: Path, bk: Dict[str, Any], bat_buoc: bool) -> Tuple[List[s
         if e.get("loai") == LOAI_SU_KIEN and (e.get("chi_tiet") or {}).get("phien_ban") not in so_co:
             loi.append(f"sự kiện khoá v{(e.get('chi_tiet') or {}).get('phien_ban')} không còn phiên bản trong bản khoá "
                        "— phiên bản bị xoá")
-    for m in bk.get("thay_doi") or []:
+    for m in gop_thay_doi(goc, bk)[0]["thay_doi"]:
         ev = [e for e in sk if e.get("loai") == LOAI_THAY_DOI and (e.get("chi_tiet") or {}).get("ma") == m.get("ma")
               and e.get("stt") not in da_dinh_chinh]
         if len(ev) != 1:
@@ -901,6 +1001,9 @@ def kiem_thay_doi(goc: Path = BASE, *, nguon: Optional[Nguon] = None, doi_vet_ba
         return {"trang_thai": "HONG", "tt": DO, "chi_tiet": ["bản khoá sai lược đồ hoặc không có phiên bản"]}
     cuoi = pbs[-1]
     so = cuoi.get("so")
+    day_du, loi_so = gop_thay_doi(goc, bk)
+    if loi_so:
+        return {"trang_thai": "HONG", "tt": DO, "so": so, "chi_tiet": loi_so[:12]}
     loi_vet, ghi_vet = doi_chieu_vet(goc, bk, doi_vet_bat_buoc)
     if loi_vet:
         return {"trang_thai": "HONG", "tt": DO, "so": so, "chi_tiet": loi_vet[:12]}
@@ -918,7 +1021,7 @@ def kiem_thay_doi(goc: Path = BASE, *, nguon: Optional[Nguon] = None, doi_vet_ba
     if not doi:
         return {"trang_thai": "SACH", "tt": XANH, "so": so, "doi": [],
                 "chi_tiet": [f"khoá hệ thống v{so} ({cuoi.get('khoa_luc')}): vùng khoá không đổi"] + ghi_vet}
-    muc = [m for m in bk.get("thay_doi") or [] if m.get("phien_ban") == so]
+    muc = [m for m in day_du["thay_doi"] if m.get("phien_ban") == so]
     ngoai = [t for t in doi if not any(fnmatch.fnmatch(t, mau) for m in muc for mau in m.get("tep") or [])]
     if ngoai:
         return {"trang_thai": "NGOAI_KIEM_SOAT", "tt": DO, "so": so, "doi": doi, "ngoai": ngoai,
@@ -941,13 +1044,14 @@ def ma_thay_doi_moi(goc: Path, bk: Dict[str, Any], so: int) -> str:
     Nguyên nhân gốc sự cố 15–16/12/2026: số cũ = ĐẾM mục trên nhánh + 1. Các phiên song song, mỗi phiên một nhánh chưa
     gộp, cùng đếm ra một số ⇒ TD-20261215-v1-33, -35, -39 mỗi mã có HAI sự kiện ở vết, phải đính chính tay và hai PR
     mang cùng mã không gộp chung được. Vết là điểm tuần tự hoá duy nhất giữa các phiên nên số phải lấy từ đó; không có
-    vết (bản checkout CI) thì lấy theo sổ. Dùng số lớn nhất chứ không đếm: sổ của nhánh có thể thiếu mục của PR khác."""
+    vết (bản checkout CI) thì lấy theo sổ. Dùng số lớn nhất chứ không đếm: sổ của nhánh có thể thiếu mục của PR khác.
+    17/12/2026: sổ = mảng cũ trong `bk` + tệp mục của `goc`; vết = `thu_muc_vet_ghi` (worktree ⇒ vết cây chính)."""
     da_dung: List[int] = []
-    for m in bk.get("thay_doi") or []:
+    for m in list(bk.get("thay_doi") or []) + doc_muc_tep_rieng(goc)[0]:
         k = _MAU_SO_TD.search(str(m.get("ma") or ""))
         if m.get("phien_ban") == so and k:
             da_dung.append(int(k.group(2)))
-    qd = Q.thu_muc_qms(None, Path(goc))
+    qd = thu_muc_vet_ghi(goc)
     if V.tep_so(qd).is_file():
         for e in V.su_kien_cua(qd, TEP_KHOA):
             ct = e.get("chi_tiet") or {}
@@ -959,7 +1063,10 @@ def ma_thay_doi_moi(goc: Path, bk: Dict[str, Any], so: int) -> str:
 
 def them_thay_doi(goc: Path, ly_do: str, mau: List[str], can_cu: List[Dict[str, str]], tac_nhan: Dict[str, str],
                   capa: Optional[str] = None) -> Dict[str, Any]:
-    """Nối MỘT mục kiểm soát thay đổi vào phiên bản khoá cuối (+ sự kiện THAY_DOI_HE_THONG ở vết kiểm toán hệ)."""
+    """Ghi MỘT mục kiểm soát thay đổi cho phiên bản khoá cuối: MỘT TỆP MỚI `config/khoa_he_thong/thay_doi/<mã>.json`
+    (+ sự kiện THAY_DOI_HE_THONG ở vết chung `thu_muc_vet_ghi`). Không sửa tệp khoá: hai nhánh cùng thêm mục chỉ thêm
+    hai tệp khác tên ⇒ git gộp không xung đột (17/12/2026). Vết ghi TRƯỚC tệp: sự kiện giữ chỗ số TD ở hồ sơ chung;
+    tệp mục ghi hỏng chỉ để lại một sự kiện thừa vô hại, không bao giờ một mục không có vết."""
     loi = Q.kiem_tac_nhan(tac_nhan)
     if loi:
         raise ValueError("; ".join(loi))
@@ -976,15 +1083,19 @@ def them_thay_doi(goc: Path, ly_do: str, mau: List[str], can_cu: List[Dict[str, 
     bk = doc_ban_khoa(goc)
     if bk is None or not bk.get("phien_ban"):
         raise ValueError("hệ thống chưa khoá — chưa cần kiểm soát thay đổi")
+    _, loi_so = gop_thay_doi(goc, bk)
+    if loi_so:
+        raise ValueError("sổ thay đổi đang hỏng — xử lý trước, không ghi thêm: " + "; ".join(loi_so[:3]))
     so = bk["phien_ban"][-1]["so"]
     ma = ma_thay_doi_moi(goc, bk, so)
+    p = Path(goc) / THU_MUC_THAY_DOI / f"{ma}.json"
+    if p.exists():
+        raise ValueError(f"{THU_MUC_THAY_DOI}/{p.name} đã có — không ghi đè mục đã ghi")
     muc = {"ma": ma, "phien_ban": so, "luc": Q.bay_gio(), "ly_do": ly_do.strip(), "tep": mau, "can_cu": can_cu,
            "capa": capa, "tac_nhan": {"vai": tac_nhan["vai"], "ma": tac_nhan["ma"]}}
-    bk["thay_doi"] = list(bk.get("thay_doi") or []) + [muc]
-    Q.ghi_json(Path(goc) / TEP_KHOA, bk)
-    qd = Q.thu_muc_qms(None, Path(goc))
-    V.ghi_su_kien(qd, LOAI_THAY_DOI, TEP_KHOA, tac_nhan, f"{ma}: {ly_do.strip()[:160]}",
+    V.ghi_su_kien(thu_muc_vet_ghi(goc), LOAI_THAY_DOI, TEP_KHOA, tac_nhan, f"{ma}: {ly_do.strip()[:160]}",
                   {"ma": ma, "phien_ban": so, "tep": mau})
+    Q.ghi_json(p, muc)
     return muc
 
 
@@ -998,7 +1109,7 @@ def dinh_chinh_vet(goc: Path, stt: int, ly_do: str, tac_nhan: Dict[str, str]) ->
         raise ValueError("; ".join(loi))
     if len(ly_do.strip()) < 20:
         raise ValueError("lý do đính chính quá ngắn (≥ 20 ký tự) — nêu vì sao ghi nhầm và mục đúng")
-    qd = Q.thu_muc_qms(None, Path(goc))
+    qd = thu_muc_vet_ghi(goc)
     sk = V.su_kien_cua(qd, TEP_KHOA)
     dich = next((e for e in sk if e.get("stt") == stt), None)
     if dich is None or dich.get("loai") != LOAI_THAY_DOI:
@@ -1165,7 +1276,8 @@ def main(argv: Optional[List[str]] = None) -> int:
             print(f"không ghi — {exc}", file=sys.stderr)
             return 3
         print(json.dumps(muc, ensure_ascii=False, indent=1) if a.json
-              else f"✍️ đã ghi {muc['ma']} ({', '.join(muc['tep'])})")
+              else f"✍️ đã ghi {muc['ma']} ⇒ {THU_MUC_THAY_DOI}/{muc['ma']}.json ({', '.join(muc['tep'])}) · vết: "
+                   f"{V.tep_so(thu_muc_vet_ghi(goc))}")
         return 0
 
     if a.lenh == "dinh-chinh-vet":
