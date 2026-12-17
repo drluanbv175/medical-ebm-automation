@@ -1,0 +1,28 @@
+{
+ "ma": "TD-20261217-v1-80",
+ "phien_ban": 1,
+ "luc": "2026-12-17T13:08:01Z",
+ "ly_do": "Sự cố 17/12/2026: 4d9496ab sửa tại chỗ TD-20261216-v1-61 sau khi ghi vết; chốt vết chỉ chạy ở cây chính nên CI #693 xanh, khoá hệ thống đỏ sau gộp. Thêm chốt bất biến mục TD theo lịch sử git (khoa_he_thong.py bat-bien-td): so mục với bản gốc ở lần đầu vào nhánh nền, lệch phien_ban/tep/ly_do hoặc xoá ⇒ đỏ; gắn CI (làn ubuntu 1/3 lịch sử đầy đủ) + pre-commit (--staged); 28 test + sổ đột biến 10/10 bị bắt",
+ "tep": [
+  "tools/khoa_he_thong.py",
+  "tests/test_khoa_he_thong_td_bat_bien_20261217.py",
+  ".githooks/pre-commit",
+  ".github/workflows/offline-ci.yml",
+  "config/dot_bien/td-bat-bien-20261217.json"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "2bebb6c3"
+  },
+  {
+   "loai": "lenh",
+   "gia_tri": "python tools/khoa_he_thong.py bat-bien-td --rev HEAD"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}
