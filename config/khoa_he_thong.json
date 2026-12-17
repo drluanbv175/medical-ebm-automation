@@ -2532,6 +2532,34 @@
     "vai": "he_thong",
     "ma": "khoa_he_thong"
    }
+  },
+  {
+   "ma": "TD-20261217-v1-74",
+   "phien_ban": 1,
+   "luc": "2026-12-17T05:50:29Z",
+   "ly_do": "Bản vá loại 11/23 nghiên cứu sinh thái: don_vi_khu_vuc an toàn với nguồn không có checkpoint G3",
+   "tep": [
+    "tools/sinh_de_cuong_nop_hoi_dong.py"
+   ],
+   "can_cu": [
+    {
+     "loai": "commit",
+     "gia_tri": "1deba415"
+    },
+    {
+     "loai": "tieu_chi",
+     "gia_tri": "tests/test_record_de_tai_hon_hop_20261208.py"
+    },
+    {
+     "loai": "tieu_chi",
+     "gia_tri": "tools/kiem_gia_lap_16.py"
+    }
+   ],
+   "capa": null,
+   "tac_nhan": {
+    "vai": "he_thong",
+    "ma": "khoa_he_thong"
+   }
   }
  ]
 }
