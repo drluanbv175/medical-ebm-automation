@@ -242,6 +242,14 @@
       "test": "tests/test_bien_the_sccs_20261217.py"
     },
     {
+      "ma": "SC-G6-NPV-SCRIPT",
+      "chot": "[SCCS] G6-AUTO-09 nhận lời gọi eventdepenobs cho giai đoạn quan sát phụ thuộc biến cố",
+      "tep": "tools/g6_quality_gate.py",
+      "cu": "\"sccs_ket_thuc_phu_thuoc\": (re.compile(r\"\\beventdepenobs\\s*\\(\"),),",
+      "moi": "\"sccs_ket_thuc_phu_thuoc\": (re.compile(r\"\\bkhong_co_loi_goi\\s*\\(\"),),",
+      "test": "tests/test_ngoai_pham_vi_g6_20261206.py"
+    },
+    {
       "ma": "SC-PV-KICH-BAN",
       "chot": "[SCCS] Sổ phạm vi khai kịch bản trọn vòng cohort_sccs",
       "tep": "config/pham_vi_loai_nghien_cuu.json",

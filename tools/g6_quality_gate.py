@@ -423,6 +423,12 @@ _NGOAI_PHAM_VI_SCRIPT = {
                                           + _DOI_SO + r"\bstrata\s*="),),
     "ca_thuan_tap_canh_tranh": (re.compile(r"\b(?:finegray|crr|FGR|CSC)\s*\("),
                                 re.compile(r"\b(?:coxph|crr|FGR|CSC)\s*\(" + _DOI_SO + r"\bweights\s*=")),
+    # 17/12/2026 (chuỗi ca tự đối chứng, loại 10/23) — khớp gợi ý `hop_dong_sap.GOI_Y_NGOAI_PHAM_VI`: khoảng tuổi/mùa
+    # ⇒ SCCS::standardsccs(…, agegrp = …/seasongrp = …); nhiều đợt phơi nhiễm ⇒ adrug/aedrug = cbind(…); giai đoạn
+    # quan sát kết thúc phụ thuộc biến cố ⇒ SCCS::eventdepenobs(…)
+    "sccs_tuoi_mua": (re.compile(r"\bstandardsccs\s*\(" + _DOI_SO + r"\b(?:agegrp|seasongrp)\s*="),),
+    "sccs_nhieu_dot": (re.compile(r"\bstandardsccs\s*\(" + _DOI_SO + r"\ba?e?drug\s*=\s*cbind\s*\("),),
+    "sccs_ket_thuc_phu_thuoc": (re.compile(r"\beventdepenobs\s*\("),),
 }
 
 

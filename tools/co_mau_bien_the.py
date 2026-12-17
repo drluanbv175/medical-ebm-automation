@@ -1073,7 +1073,7 @@ def _tinh_sccs(tham_so: Mapping[str, Any]) -> Dict[str, Any]:
              f"(như phân tích chính) phát hiện IRR {_vs(irr)}, dự kiến khoảng {_nghin(round(kq['bien_co_nguy_co']))} "
              f"biến cố trong cửa sổ nguy cơ; lấy điều kiện theo một biến cố mỗi ca (Farrington 1995; Whitaker 2006), "
              f"giả định tỷ suất nền không đổi trong giai đoạn quan sát, α hai phía {_vs(alpha)}")
-    return {"loi": loi, "ket_qua": kq, "mo_ta": mo_ta, "can_co": [f"{_nghin(kq['n'])} ca"]}
+    return {"loi": loi, "ket_qua": kq, "mo_ta": mo_ta, "can_co": [_nghin(kq["n"]) + " ca"]}
 
 
 # ───────────────────────────────────────────────── trọng số nghịch đảo xác suất điều trị theo điểm xu hướng (Austin

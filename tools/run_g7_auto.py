@@ -2347,7 +2347,7 @@ def _khoi_sccs_g6(kq: dict, nguon: str, vai: str) -> list[str]:
     bang = kq.get("bang") if isinstance(kq.get("bang"), dict) else {}
     c = bang.get("nguy_co") if isinstance(bang.get("nguy_co"), dict) else None
     if isinstance(c, dict):
-        ra += ["", f"Ước lượng chính{vai}: tỷ số tỷ suất (IRR) của cửa sổ nguy cơ so với thời gian đối chứng của chính "
+        ra += ["", f"Ước lượng chính{vai}: " "tỷ số tỷ suất (IRR) của cửa sổ nguy cơ so với thời gian đối chứng của chính "
                    f"các ca = {_so_g6(c.get('irr'))} (95% CI {_ci_g6(c.get('irr_ci_95'))}), p = {_p_g6(c.get('p'))} "
                    f"{N}  "]
     t = bang.get("truoc") if isinstance(bang.get("truoc"), dict) else None

@@ -8157,8 +8157,8 @@
    "ma": "M5-G6-BANG1-LOAI",
    "chot": "đồng thuận có Bảng 1 riêng (một cột «Toàn bộ»)",
    "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
-   "cu": "\"diem_xu_huong\", \"nhi_thuc_am\", \"dong_thuan\", \"mot_nhanh\", \"n_cua_1\", \"delphi\", \"ca_thuan_tap\"):",
-   "moi": "\"diem_xu_huong\", \"nhi_thuc_am\", \"mot_nhanh\", \"n_cua_1\", \"delphi\", \"ca_thuan_tap\"):",
+   "cu": "\"diem_xu_huong\", \"nhi_thuc_am\", \"dong_thuan\", \"mot_nhanh\", \"n_cua_1\", \"delphi\", \"ca_thuan_tap\",\n                    \"sccs\"):",
+   "moi": "\"diem_xu_huong\", \"nhi_thuc_am\", \"mot_nhanh\", \"n_cua_1\", \"delphi\", \"ca_thuan_tap\",\n                    \"sccs\"):",
    "test": "tests/test_dong_thuan_g6_20261206.py"
   },
   {

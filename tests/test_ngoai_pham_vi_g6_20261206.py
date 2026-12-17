@@ -39,7 +39,7 @@ def _ma(sap4: str) -> list[str]:
 # ───────────────────────────── (a) bảng máy đọc nhất quán ─────────────────────────────
 def test_bang_ngoai_pham_vi_nhat_quan():
     ma = [m for m, _, _ in HD.NGOAI_PHAM_VI]
-    assert len(ma) == len(set(ma)) == 20  # 17/12/2026: + hai mục kết hợp ca–thuần tập
+    assert len(ma) == len(set(ma)) == 23  # 17/12/2026: + hai mục kết hợp ca–thuần tập, + ba mục chuỗi ca tự đối chứng
     assert set(HD.GOI_Y_NGOAI_PHAM_VI) == set(ma) and all(HD.GOI_Y_NGOAI_PHAM_VI.values())
     # mọi mục có mẫu nhận diện script (thiếu ⇒ G6-AUTO-09 đỏ vĩnh viễn kể cả khi thống kê viên chạy đúng)
     assert set(G6Q._NGOAI_PHAM_VI_SCRIPT) == set(ma)
@@ -51,7 +51,10 @@ def test_bang_ngoai_pham_vi_nhat_quan():
                # 11/12/2026 (YC-06): gộp mạng lưới hai nhánh có bộ máy — chỉ «có thử nghiệm nhiều nhánh» còn ngoài
                "gop_mang_luoi_nhieu_nhanh",
                # 17/12/2026 (ca–thuần tập, loại 8/23): tiểu thuần tập phân tầng · ca–thuần tập + nguy cơ cạnh tranh
-               "ca_thuan_tap_phan_tang", "ca_thuan_tap_canh_tranh"}
+               "ca_thuan_tap_phan_tang", "ca_thuan_tap_canh_tranh",
+               # 17/12/2026 (chuỗi ca tự đối chứng, loại 10/23): chỉ dò khi §4 là SCCS (tuổi/mùa · nhiều đợt · kết thúc
+               # quan sát phụ thuộc biến cố)
+               "sccs_tuoi_mua", "sccs_nhieu_dot", "sccs_ket_thuc_phu_thuoc"}
     assert set(HD._NPV_MAU) | ket_hop == set(ma) and not set(HD._NPV_MAU) & (ket_hop - {"nb_hon_hop"})
 
 
@@ -93,6 +96,12 @@ def test_bang_ngoai_pham_vi_nhat_quan():
     ("Phân tích gộp mạng lưới (network meta-analysis) theo tần suất", []),
     ("Phân tích gộp mạng lưới tần suất, gồm cả thử nghiệm ba nhánh", ["gop_mang_luoi_nhieu_nhanh"]),
     ("Network meta-analysis including multi-arm trials", ["gop_mang_luoi_nhieu_nhanh"]),
+    # 17/12/2026 (loại 10/23): bộ máy chuỗi ca tự đối chứng — một đợt phơi nhiễm, tỷ suất nền không đổi, giai đoạn quan
+    # sát độc lập với biến cố; ngoài ba điều đó là ngoài phạm vi
+    ("Chuỗi ca tự đối chứng — Poisson có điều kiện theo người, cửa sổ nguy cơ 0–29 ngày", []),
+    ("Chuỗi ca tự đối chứng (Poisson có điều kiện theo người), hiệu chỉnh theo nhóm tuổi 5 năm", ["sccs_tuoi_mua"]),
+    ("Self-controlled case series with recurrent events and multiple exposure episodes", ["sccs_nhieu_dot"]),
+    ("Chuỗi ca tự đối chứng; kết thúc quan sát phụ thuộc biến cố", ["sccs_ket_thuc_phu_thuoc"]),
     ("Mô hình Bayes phân cấp; phân phối tiên nghiệm yếu; MCMC 4 chuỗi", ["bayes"]),
     ("Bayesian logistic regression (brms) with weakly informative priors; 95% credible interval", ["bayes"]),
 ])
@@ -212,6 +221,12 @@ def test_kiem_dac_ta_chay_sap_g6_goi_kiem_ngoai_pham_vi():
     ("ccc_lin", "kq <- epiR::epi.ccc(d$a, d$b)"),
     ("gop_mang_luoi_nhieu_nhanh", 'p <- pairwise(treat, event, n, studlab = id)\nkq <- netmeta(p, sm = "OR")'),
     ("bayes", "m <- brm(y ~ t, family = bernoulli(), data = d)"),
+    ("sccs_tuoi_mua", "kq <- standardsccs(event ~ adrug + age, indiv = id, astart = a, aend = b, aevent = d, "
+                      "adrug = e, aedrug = e + 29, agegrp = c(365, 730), data = s)"),
+    ("sccs_nhieu_dot", "kq <- standardsccs(event ~ adrug, indiv = id, astart = a, aend = b, aevent = d, "
+                       "adrug = cbind(e1, e2), aedrug = cbind(e1 + 29, e2 + 29), data = s)"),
+    ("sccs_ket_thuc_phu_thuoc", "kq <- eventdepenobs(event ~ adrug, indiv = id, astart = a, aend = b, aevent = d, "
+                                "adrug = e, aedrug = e + 29, censor = cen, data = s)"),
 ])
 def test_script_co_loi_goi_dung_phuong_phap(ma, script):
     ten = dict((m, t) for m, t, _ in HD.NGOAI_PHAM_VI)[ma]
@@ -229,6 +244,12 @@ def test_script_co_loi_goi_dung_phuong_phap(ma, script):
     ("bayes", "m <- glm(y ~ t, family = binomial, data = d)"),
     # bộ máy hai nhánh của hệ chạy trên mạng lưới có thử nghiệm nhiều nhánh (bộ máy từ chối — script phải tự viết)
     ("gop_mang_luoi_nhieu_nhanh", "kq <- gop_mang_luoi(d, \"study\", \"t1\", \"t2\", \"te\", \"se\")"),
+    # bộ máy của hệ (một đợt, tỷ suất nền không đổi) thay cho cách SAP đã khoá
+    ("sccs_tuoi_mua", "kq <- sccs_poisson_dk(s, \"qs\", \"ngay\", \"pn\", 0, 29)"),
+    ("sccs_nhieu_dot", "kq <- standardsccs(event ~ adrug, indiv = id, astart = a, aend = b, aevent = d, adrug = e, "
+                       "aedrug = e + 29, data = s)"),
+    ("sccs_ket_thuc_phu_thuoc", "kq <- standardsccs(event ~ adrug, indiv = id, astart = a, aend = b, aevent = d, "
+                                "adrug = e, aedrug = e + 29, data = s)"),
 ])
 def test_script_phuong_phap_gan_nhat_la_thieu(ma, script):
     ten = dict((m, t) for m, t, _ in HD.NGOAI_PHAM_VI)[ma]
