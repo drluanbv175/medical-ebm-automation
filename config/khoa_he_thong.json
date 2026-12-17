@@ -2379,6 +2379,62 @@
     "vai": "he_thong",
     "ma": "khoa_he_thong"
    }
+  },
+  {
+   "ma": "TD-20261217-v1-71",
+   "phien_ban": 1,
+   "luc": "2026-12-17T03:26:54Z",
+   "ly_do": "Phạm vi mọi loại nghiên cứu — loại 10/23 chuỗi ca tự đối chứng (self_controlled_case_series): bộ máy Poisson có điều kiện theo người mo_hinh_sccs, G3 lực chính xác, họ SAP sccs độc quyền, xử lý định trước sccs_cua_so_truoc ở G6-AUTO-15, kịch bản trọn vòng cohort_sccs khoá G10, 31 đột biến bị bắt",
+   "tep": [
+    ".claude/agents/phan-tich-thong-ke.md",
+    ".claude/agents/thiet-ke-nghien-cuu.md",
+    ".github/workflows/gia-lap-16.yml",
+    "config/dot_bien/sccs-20261217.json",
+    "config/dot_bien_thoi_gian.json",
+    "config/pham_vi_loai_nghien_cuu.json",
+    "config/phan_cong_cong_cu.json",
+    "runtime/manifests/agent_source_manifest.csv",
+    "tests/fixtures/gia_lap_a12/a12_theo_pmid.json",
+    "tests/test_bien_the_sccs_20261217.py",
+    "tests/test_bien_the_thiet_ke_20261201.py",
+    "tests/test_chuan_khau_9_10_20261122.py",
+    "tests/test_g6_auto_15_gia_dinh_mo_hinh_20261205.py",
+    "tools/bien_the_thiet_ke.py",
+    "tools/chay_sap_g6.py",
+    "tools/co_mau_bien_the.py",
+    "tools/g6_quality_gate.py",
+    "tools/gia_dinh_mo_hinh.py",
+    "tools/gia_lap_bien_the_kho.py",
+    "tools/gia_lap_tron_vong.py",
+    "tools/hinh_g6.py",
+    "tools/hop_dong_sap.py",
+    "tools/khung_bieu_bang.py",
+    "tools/kiem_gia_lap_16.py",
+    "tools/mo_hinh_sccs.py",
+    "tools/phan_tich_thiet_ke_dac_thu.py",
+    "tools/run_g6_auto.py",
+    "tools/run_g7_auto.py",
+    "tools/ve_bieu_do.py"
+   ],
+   "can_cu": [
+    {
+     "loai": "commit",
+     "gia_tri": "6519e4b1"
+    },
+    {
+     "loai": "tieu_chi",
+     "gia_tri": "tests/test_bien_the_sccs_20261217.py"
+    },
+    {
+     "loai": "tieu_chi",
+     "gia_tri": "tools/kiem_gia_lap_16.py"
+    }
+   ],
+   "capa": null,
+   "tac_nhan": {
+    "vai": "he_thong",
+    "ma": "khoa_he_thong"
+   }
   }
  ]
 }
