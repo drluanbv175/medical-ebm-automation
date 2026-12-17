@@ -2434,7 +2434,10 @@ def co_mau_bien_the_dung(n: "Nguon") -> bool:
 
 def don_vi_khu_vuc(n: "Nguon") -> bool:
     """17/12/2026 (loại 11/23, nghiên cứu sinh thái): G3 tính N bằng bộ tính biến thể với đơn vị là KHU VỰC (`don_vi`
-    «khu_vuc») — cỡ mẫu, sơ đồ chọn nói «khu vực», không «người»."""
+    «khu_vuc») — cỡ mẫu, sơ đồ chọn nói «khu vực», không «người». Nguồn rút gọn không có checkpoint G3 (gọi từ
+    `dem_khong_tham_gia` với nguồn chỉ có thiết kế) ⇒ không phải khu vực."""
+    if not isinstance(getattr(n, "g3cp", None), dict):
+        return False
     return co_mau_bien_the_dung(n) and n.g3cp["bien_the_co_mau"].get("don_vi") == "khu_vuc"
 
 
