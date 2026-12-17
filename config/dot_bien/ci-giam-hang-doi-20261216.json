@@ -101,7 +101,7 @@
    "ma": "WF-DB-CONCURRENCY",
    "chot": "[CI đột biến] huỷ lượt cũ của cùng PR",
    "tep": ".github/workflows/dot-bien-dinh-ky.yml",
-   "cu": "  cancel-in-progress: ${{ github.event_name == 'pull_request' }}\n",
+   "cu": "  cancel-in-progress: ${{ github.event_name == 'pull_request' || github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.pr != '') }}\n",
    "moi": "  cancel-in-progress: false\n",
    "test": "tests/test_dot_bien_song_song_20261216.py"
   },

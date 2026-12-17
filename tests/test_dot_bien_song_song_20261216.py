@@ -213,5 +213,10 @@ def test_workflow_bon_luong_moi_manh_van_du_sau_manh():
 
 def test_workflow_huy_luot_cu_cung_pr_khong_huy_luot_dinh_ky():
     d = _wf()
-    assert "\nconcurrency:\n  group: dot-bien-dinh-ky-${{ github.event.pull_request.number || github.ref }}\n" in d
-    assert "  cancel-in-progress: ${{ github.event_name == 'pull_request' }}\n" in d
+    # 17/12/2026: nhóm mở rộng cho lượt phát lại sau đổi base (theo SỐ PR) — chi tiết ở
+    # tests/test_ci_chuoi_xep_chong_20261217.py
+    assert "\nconcurrency:\n" in d
+    assert ("\n  group: dot-bien-dinh-ky-${{ github.event.pull_request.number || inputs.pr || "
+            "format('{0}-{1}', github.ref, github.event_name) }}\n") in d
+    assert ("  cancel-in-progress: ${{ github.event_name == 'pull_request' || github.event_name == 'push' || "
+            "(github.event_name == 'workflow_dispatch' && inputs.pr != '') }}\n") in d
