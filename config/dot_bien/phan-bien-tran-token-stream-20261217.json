@@ -1,0 +1,85 @@
+{
+ "ghi_chu": "17/12/2026 — lượt bình duyệt đề cương bằng API thật đầu tiên (bác sĩ: «Kiểm qua Claude API và bình duyệt độc lập như đã xây dựng dùng API Claude và giải quyết các vấn đề còn lại») bị CẮT CỤT ở trần 16.000 token ra (≈2,02 USD không ra bản nhận xét): stream trên NGUONG_STREAM, trần người phản biện 64.000, lưu/dùng lại lượt đã trả tiền, ước chạy khô theo số đo.",
+ "dot_bien": [
+  {
+   "ma": "KC-PBTT-STREAM-TREN-NGUONG",
+   "chot": "[API Claude] max_tokens > NGUONG_STREAM ⇒ đi đường stream (SDK chặn gọi thường > 21.333)",
+   "tep": "tools/api_claude_nc.py",
+   "cu": "stream = int(p[\"max_tokens\"]) > NGUONG_STREAM",
+   "moi": "stream = False",
+   "test": "tests/test_phan_bien_tran_token_stream_20261217.py"
+  },
+  {
+   "ma": "KC-PBTT-CREATE-DUOI-NGUONG",
+   "chot": "[API Claude] max_tokens ≤ NGUONG_STREAM ⇒ giữ create như cũ",
+   "tep": "tools/api_claude_nc.py",
+   "cu": "stream = int(p[\"max_tokens\"]) > NGUONG_STREAM",
+   "moi": "stream = True",
+   "test": "tests/test_phan_bien_tran_token_stream_20261217.py"
+  },
+  {
+   "ma": "KC-PBTT-TRAN-PHAN-BIEN",
+   "chot": "[phản biện API] trần token ra của người phản biện rộng (> 21.333, qua stream) — 16.000 bị cắt cụt trên đề cương thật 17/12",
+   "tep": "tools/phan_bien_doc_lap_api.py",
+   "cu": "MAX_TOKENS_PHAN_BIEN = 64000",
+   "moi": "MAX_TOKENS_PHAN_BIEN = 16000",
+   "test": "tests/test_phan_bien_tran_token_stream_20261217.py"
+  },
+  {
+   "ma": "KC-PBTT-LUU-LUOT-XONG",
+   "chot": "[phản biện API] người phản biện trả lời hợp lệ được lưu NGAY vào thư mục chờ",
+   "tep": "tools/phan_bien_doc_lap_api.py",
+   "cu": "                _ghi_luot_cho(cho, vai, khoa[vai], kq, luc)",
+   "moi": "                pass",
+   "test": "tests/test_phan_bien_tran_token_stream_20261217.py"
+  },
+  {
+   "ma": "KC-PBTT-DUNG-LAI",
+   "chot": "[phản biện API] lượt sau cùng khoá dùng lại câu trả lời đã trả tiền, không gọi lại",
+   "tep": "tools/phan_bien_doc_lap_api.py",
+   "cu": "            cu = da_co[vai]\n",
+   "moi": "            cu = None\n",
+   "test": "tests/test_phan_bien_tran_token_stream_20261217.py"
+  },
+  {
+   "ma": "KC-PBTT-KHOA-GOM-VAN-BAN",
+   "chot": "[phản biện API] khoá lượt chờ gồm lời nhắn đầy đủ (đề cương đổi ⇒ gọi mới)",
+   "tep": "tools/phan_bien_doc_lap_api.py",
+   "cu": "khoa = {vai: _khoa_luot(models[vai], a.effort, he_thong, loi_nhan) for vai in (\"A\", \"B\")}",
+   "moi": "khoa = {vai: _khoa_luot(models[vai], a.effort, he_thong, \"\") for vai in (\"A\", \"B\")}",
+   "test": "tests/test_phan_bien_tran_token_stream_20261217.py"
+  },
+  {
+   "ma": "KC-PBTT-XOA-CHO-SAU-GHI",
+   "chot": "[phản biện API] bản nhận xét đã ghi ⇒ xoá lượt chờ (không dùng lại cho lượt chạy cố ý sau đó)",
+   "tep": "tools/phan_bien_doc_lap_api.py",
+   "cu": "    _xoa_luot_cho(cho)  # bản nhận xét đã ghi",
+   "moi": "    pass  # bản nhận xét đã ghi",
+   "test": "tests/test_phan_bien_tran_token_stream_20261217.py"
+  },
+  {
+   "ma": "KC-PBTT-NGUON-GOC-DUNG-LAI",
+   "chot": "[phản biện API] nguồn gốc ghi dung_lai_tu_luc cho người phản biện dùng lại",
+   "tep": "tools/phan_bien_doc_lap_api.py",
+   "cu": "**({\"dung_lai_tu_luc\": da_co[vai].get(\"luc\")} if da_co[vai] else {})",
+   "moi": "**({})",
+   "test": "tests/test_phan_bien_tran_token_stream_20261217.py"
+  },
+  {
+   "ma": "KC-PBTT-UOC-SO-DO",
+   "chot": "[phản biện API] chạy khô ước token ra theo số đo TOKEN_RA_UOC_PHAN_BIEN, không 8.000",
+   "tep": "tools/phan_bien_doc_lap_api.py",
+   "cu": "API.uoc_chi_phi(vao, TOKEN_RA_UOC_PHAN_BIEN, models[k])",
+   "moi": "API.uoc_chi_phi(vao, 8000, models[k])",
+   "test": "tests/test_phan_bien_tran_token_stream_20261217.py"
+  },
+  {
+   "ma": "KC-PBTT-UOC-DUNG-LAI-0",
+   "chot": "[phản biện API] chạy khô báo 0 USD cho người phản biện dùng lại",
+   "tep": "tools/phan_bien_doc_lap_api.py",
+   "cu": "uoc = {k: (0.0 if da_co[k] else API.uoc_chi_phi(",
+   "moi": "uoc = {k: (API.uoc_chi_phi(",
+   "test": "tests/test_phan_bien_tran_token_stream_20261217.py"
+  }
+ ]
+}

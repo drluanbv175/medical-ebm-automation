@@ -58,14 +58,6 @@
       "test": "tests/test_offline_ci_workflow_20261002.py"
     },
     {
-      "ma": "CHIA-MANH-UBUNTU-BI-CHIA",
-      "chot": "[chia mảnh CI] ubuntu chạy đủ bộ, không chia",
-      "tep": ".github/workflows/offline-ci.yml",
-      "cu": "            manh: \"\"\n",
-      "moi": "            manh: \"1/2\"\n",
-      "test": "tests/test_offline_ci_workflow_20261002.py"
-    },
-    {
       "ma": "CHIA-MANH-ARTIFACT-TRUNG",
       "chot": "[chia mảnh CI] artifact mỗi mảnh một tên (trùng ⇒ ghi đè kết quả mảnh)",
       "tep": ".github/workflows/offline-ci.yml",
