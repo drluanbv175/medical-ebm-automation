@@ -481,3 +481,101 @@ def test_so_pham_vi_do_di_truyen_tron_vong():
     x = {r["ma"]: r for r in PV.do(BASE)["loai"]}[DT]
     assert x["trang_thai"] == PV.TRON_VONG, x["ly_do"]
     assert x["kich_ban_dat"] == ["case_control_di_truyen"]
+
+
+# ═══════════════════════════════════ chốt bổ sung sau kiểm đột biến (17/12/2026)
+def _hwe_doc_lap(n_aa: int, n_ab: int, n_bb: int) -> float:
+    """p hai phía của kiểm định chính xác Hardy–Weinberg tính ĐỘC LẬP: liệt kê mọi số dị hợp có thể với số alen cố
+    định, xác suất theo công thức đóng (Wigginton 2005, công thức 1), cộng các cấu hình có xác suất ≤ cấu hình quan
+    sát."""
+    n, n_b = n_aa + n_ab + n_bb, n_ab + 2 * n_bb
+    n_a = 2 * n - n_b
+
+    def lp(h: int) -> float:
+        aa, bb = (n_a - h) // 2, (n_b - h) // 2
+        return (math.lgamma(n + 1) - math.lgamma(aa + 1) - math.lgamma(h + 1) - math.lgamma(bb + 1) + h * math.log(2)
+                + math.lgamma(n_a + 1) + math.lgamma(n_b + 1) - math.lgamma(2 * n + 1))
+
+    ds = {h: math.exp(lp(h)) for h in range(n_b % 2, min(n_a, n_b) + 1, 2)}
+    return sum(v for v in ds.values() if v <= ds[n_ab] * (1 + 1e-9))
+
+
+def test_hwe_doi_xung_hai_alen_va_bang_khong_hop_le():
+    # alen «thứ yếu» theo cột có thể là alen PHỔ BIẾN (bảng 3/10/40): p không đổi khi đảo hai đồng hợp
+    for bang in ((3, 10, 40), (40, 10, 3), (90, 8, 2), (2, 8, 90), (0, 0, 7)):
+        assert M.hwe_chinh_xac(*bang)["p_chinh_xac"] == pytest.approx(_hwe_doc_lap(*bang), rel=1e-9), bang
+    # bảng không thể có (đếm âm) ⇒ từ chối, không trả p
+    with pytest.raises(M.TuChoi, match="không nhất quán"):
+        M.hwe_chinh_xac(-1, 3, 0)
+
+
+def test_xu_huong_mot_kieu_gen_khong_ra_chi_binh_phuong():
+    kq = M.xu_huong_armitage({"ca": {"0": 5, "1": 0, "2": 0}, "chung": {"0": 7, "1": 0, "2": 0}})
+    assert kq["var_0"] == 0 and kq["chi_binh_phuong"] is None and kq["p"] is None
+
+
+def test_logistic_tach_hoan_toan_va_khong_hoi_tu(monkeypatch):
+    hang = [{"nhom": 0, "kieu_gen": 0}] * 40 + [{"nhom": 1, "kieu_gen": g} for g in [1] * 25 + [2] * 5]
+    with pytest.raises(M.TuChoi, match="hệ số phân kỳ"):
+        M.phan_tich(hang, "nhom", "kieu_gen")
+    np_ = pytest.importorskip("numpy")
+
+    class _Np:
+        """numpy thật, trừ `linalg.solve` trả bước hằng 10⁻³: hệ số trôi chậm (không phân kỳ) nhưng không hội tụ."""
+
+        def __getattr__(self, k):
+            return getattr(np_, k)
+
+        class linalg:  # noqa: N801 — bắt chước không gian tên numpy.linalg
+            LinAlgError = np_.linalg.LinAlgError
+            inv = staticmethod(np_.linalg.inv)
+            matrix_rank = staticmethod(np_.linalg.matrix_rank)
+
+            @staticmethod
+            def solve(a, b):
+                return np_.full(a.shape[0], 1e-3)
+
+    X = np_.column_stack([np_.ones(6), np_.array([0, 1, 2, 0, 1, 2], float)])
+    monkeypatch.setattr(M, "_np", lambda: _Np())
+    with pytest.raises(M.TuChoi, match="không hội tụ"):
+        M.khop_logistic(X, np_.array([0, 1, 1, 0, 0, 1], float))
+
+
+def test_wright_va_so_chung_lam_tron_len():
+    q = CM.tan_so_kieu_gen_chung(0.2, 0.1)  # F ≠ 0: q₂ = f² + F·f(1 − f), q₁ = 2f(1 − f)(1 − F)
+    assert q == pytest.approx((0.8 ** 2 + 0.016, 2 * 0.2 * 0.8 * 0.9, 0.2 ** 2 + 0.016)) and sum(q) == pytest.approx(1)
+    kq = CM.co_mau_di_truyen(0.068, 1.74, 2.5, 0.0, 0.05, 0.90)
+    assert (kq["n_ca"], kq["n_chung"]) == (297, 743)  # 2,5 × 297 = 742,5 ⇒ làm tròn LÊN
+
+
+def test_khai_bien_the_chuan_va_muc_phoi_nhiem():
+    bt = BT.BIEN_THE[DT]
+    assert [c[0] for c in bt["chuan_bao_cao"]] == ["STREGA 2009"]
+    assert bt["muc_tai_phoi_nhiem"] == ("chon_gen_bien_the", "dinh_kieu_gen")
+    import tieu_chi_chuan_de_cuong as TCC  # noqa: PLC0415
+
+    assert "STREGA 2009" in TCC.NGUON_CHUAN_THEM and "STREGA 2009" in TCC.CHUAN_CHUA_DOI_CHIEU_GOC
+    # α/lực của G3 (chủ) trùng khai ở G1, nếu không G3-AUTO-04 REVIEW và bộ tính tính lại theo lực mặc định
+    ts = KB_DT["pi"]["G1"]["bien_the_thiet_ke"]["co_mau"]["tham_so"]
+    assert (KB_DT["pi"]["G3"]["alpha"], KB_DT["pi"]["G3"]["power"]) == (ts["alpha"], ts["luc"]) == (0.05, 0.90)
+
+
+def test_ho_di_truyen_khong_nhan_di_truyen_tran_va_o_trong():
+    assert HD._co_di_truyen("Phân tích nghiên cứu liên quan di truyền theo mô hình cộng tính")
+    assert HD._co_di_truyen("genetic association study")
+    assert not HD._co_di_truyen("bệnh di truyền, tư vấn di truyền")
+    assert not HD._co_di_truyen("[liên quan di truyền — mô tả]")
+
+
+def test_ten_thiet_ke_k17_k18_va_buoc_dinh_kieu_gen():
+    import re  # noqa: PLC0415
+
+    import kiem_chuan_de_cuong_theo_muc as K  # noqa: PLC0415
+    import tieu_chi_ban_thao as TCB  # noqa: PLC0415
+    import ve_bieu_do as VB  # noqa: PLC0415
+
+    m4 = {y.ten: y.mau for y in K._STROBE_TIEU_CHI[("4", "chung")][3]}
+    assert re.search(m4["tên thiết kế"], "Thiết kế: nghiên cứu liên quan di truyền bệnh–chứng", re.I)
+    assert re.search(TCB.THIET_KE_QS, "Nghiên cứu liên quan di truyền bệnh–chứng tại một bệnh viện", re.I)
+    buoc = [b[0] for b in VB.MAU_SO_DO_LUONG_BIEN_THE["di_truyen"]]
+    assert buoc.count("Lấy mẫu sinh học và định kiểu gen") == 2 and buoc.count("Không có kết quả kiểu gen") == 2

@@ -75,10 +75,10 @@
     },
     {
       "ma": "DT-HWE-ALEN-HIEM",
-      "chot": "[Di truyền] Hoán vai để tham số hoá theo alen HIẾM",
+      "chot": "[Di truyền] Hoán vai hai alen (bảng có alen «thứ yếu» theo cột là alen phổ biến)",
       "tep": "tools/mo_hinh_lien_quan_di_truyen.py",
-      "cu": "if n_b > n_a:                  # bài báo tham số hoá theo alen HIẾM; hoán vai khi cần (p không đổi)",
-      "moi": "if n_b < n_a:                  # bài báo tham số hoá theo alen HIẾM; hoán vai khi cần (p không đổi)",
+      "cu": "    if n_b > n_a:                  # bài báo tham số hoá theo alen HIẾM; hoán vai khi cần (p không đổi)\n        n_a, n_b = n_b, n_a",
+      "moi": "    if n_b > n_a:                  # bài báo tham số hoá theo alen HIẾM; hoán vai khi cần (p không đổi)\n        n_a, n_b = n_b, n_b",
       "test": "tests/test_bien_the_di_truyen_20261217.py"
     },
     {
@@ -107,10 +107,10 @@
     },
     {
       "ma": "DT-HWE-HAI-PHIA",
-      "chot": "[Di truyền] p hai phía cộng MỌI cấu hình xác suất ≤ cấu hình quan sát",
+      "chot": "[Di truyền] p hai phía cộng cả CẤU HÌNH QUAN SÁT (xác suất ≤ quan sát)",
       "tep": "tools/mo_hinh_lien_quan_di_truyen.py",
       "cu": "p = sum(v / tong for v in w.values() if v / tong <= nguong)",
-      "moi": "p = sum(v / tong for v in w.values() if v / tong < nguong)",
+      "moi": "p = sum(v / tong for v in w.values() if v / tong < pq / tong)",
       "test": "tests/test_bien_the_di_truyen_20261217.py"
     },
     {
@@ -155,10 +155,10 @@
     },
     {
       "ma": "DT-LG-FISHER",
-      "chot": "[Di truyền] Thông tin Fisher = Xᵀ·diag(p(1−p))·X (khớp glm binomial của R)",
+      "chot": "[Di truyền] Ma trận hiệp phương sai từ thông tin Fisher Xᵀ·diag(p(1−p))·X (SE như R glm)",
       "tep": "tools/mo_hinh_lien_quan_di_truyen.py",
-      "cu": "        info = (X * (p * (1 - p))[:, None]).T @ X\n        try:",
-      "moi": "        info = (X * p[:, None]).T @ X\n        try:",
+      "cu": "    info = (X * (p * (1 - p))[:, None]).T @ X\n    ll = float(",
+      "moi": "    info = (X * p[:, None]).T @ X\n    ll = float(",
       "test": "tests/test_bien_the_di_truyen_20261217.py"
     },
     {
