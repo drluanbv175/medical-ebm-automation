@@ -1,0 +1,34 @@
+{
+ "ma": "TD-20261216-v1-67",
+ "phien_ban": 1,
+ "luc": "2026-12-16T22:55:54Z",
+ "ly_do": "Mục kiểm soát thay đổi (TD) ghi thành MỘT TỆP riêng config/khoa_he_thong/thay_doi/<mã>.json thay vì nối vào cuối mảng thay_doi của config/khoa_he_thong.json — gốc của xung đột dây chuyền giữa các PR (yk #685 phải gộp lại nền 3 lần đêm 16–17/12). Sổ đầy đủ = mảng cũ đóng băng + tệp mục (gop_thay_doi, nguồn đọc duy nhất của đối chiếu vết, kiem-thay-doi và cấp số); tệp hỏng/lạ/đổi tên/bản sao OneDrive/trùng mã ⇒ HONG. Chạy từ worktree: cấp số + ghi sự kiện ở vết chung của cây chính (git config ebm.cayChinh). Phép thử git thật: hai nhánh cùng thêm mục gộp sạch; đối chứng cách cũ xung đột. Không nới chốt, không bỏ test.",
+ "tep": [
+  "tools/khoa_he_thong.py",
+  "tests/test_khoa_he_thong_td_tep_rieng_20261217.py",
+  "tests/test_khoa_he_thong_toan_dien_20261211.py",
+  "tests/test_khoa_he_thong_cap_so_td_theo_vet_20261216.py",
+  "tests/test_khoa_he_thong_dinh_chinh_vet_20261216.py",
+  "config/dot_bien/td-tep-rieng-20261217.json",
+  "config/dot_bien/khoa-he-thong-20261210.json"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "913e3a9c"
+  },
+  {
+   "loai": "lenh",
+   "gia_tri": "python -m pytest tests/test_khoa_he_thong_*.py"
+  },
+  {
+   "loai": "tieu_chi",
+   "gia_tri": "23/23 đột biến bị bắt (15 mới KC-KHT-TD-* + 8 chốt liên quan)"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

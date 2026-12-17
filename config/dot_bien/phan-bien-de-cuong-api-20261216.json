@@ -1,0 +1,77 @@
+{
+ "ghi_chu": "16/12/2026 — chế độ --de-cuong của phan_bien_doc_lap_api.py (bác sĩ: «Kiểm qua Claude API và bình duyệt độc lập như đã xây dựng dùng API Claude và giải quyết các vấn đề còn lại»): bình duyệt độc lập đề cương nộp Hội đồng, ghi PHAN_BIEN_DE_CUONG_NOP_<ngày>_<mã>.md kèm vân tay byte, không đụng sản phẩm G8.",
+ "dot_bien": [
+  {
+   "ma": "KC-PBDC-VAN-TAY-BYTE",
+   "chot": "[phản biện đề cương API] vân tay băm TỪNG BYTE tệp đề cương đã gửi (CRLF), không băm văn bản đã đọc",
+   "tep": "tools/phan_bien_doc_lap_api.py",
+   "cu": "van_tay = (tep.name, _bam_tep(tep)) if che_do.de_cuong else None",
+   "moi": "van_tay = (tep.name, NG.bam(van)) if che_do.de_cuong else None",
+   "test": "tests/test_phan_bien_de_cuong_api_20261216.py"
+  },
+  {
+   "ma": "KC-PBDC-TEN-TEP",
+   "chot": "[phản biện đề cương API] ghi PHAN_BIEN_DE_CUONG_NOP_<ngày>_<mã>.md, không ghi đè G8_PEER_REVIEW_REPORT",
+   "tep": "tools/phan_bien_doc_lap_api.py",
+   "cu": "return out_dir / f\"PHAN_BIEN_DE_CUONG_NOP_{luc:%Y%m%d}_{study}.md\"",
+   "moi": "return out_dir / f\"G8_PEER_REVIEW_REPORT_{study}.md\"",
+   "test": "tests/test_phan_bien_de_cuong_api_20261216.py"
+  },
+  {
+   "ma": "KC-PBDC-LOI-DAN",
+   "chot": "[phản biện đề cương API] người phản biện nhận lời dặn ĐỀ CƯƠNG, không phải lời dặn bản thảo nộp tạp chí",
+   "tep": "tools/phan_bien_doc_lap_api.py",
+   "cu": "CHE_DO_DE_CUONG = CheDo(True, HE_THONG_PHAN_BIEN_DE_CUONG,",
+   "moi": "CHE_DO_DE_CUONG = CheDo(True, HE_THONG_PHAN_BIEN,",
+   "test": "tests/test_phan_bien_de_cuong_api_20261216.py"
+  },
+  {
+   "ma": "KC-PBDC-LOI-DAN-THAM-TRA",
+   "chot": "[phản biện đề cương API] người thẩm tra nhận lời dặn đề cương",
+   "tep": "tools/phan_bien_doc_lap_api.py",
+   "cu": "tham_tra(phat_hien, van, model_tt, client, che_do.he_thong_tham_tra)",
+   "moi": "tham_tra(phat_hien, van, model_tt, client)",
+   "test": "tests/test_phan_bien_de_cuong_api_20261216.py"
+  },
+  {
+   "ma": "KC-PBDC-NGUON-GOC-RIENG",
+   "chot": "[phản biện đề cương API] nguồn gốc đề cương nằm trong phan_bien_api_de_cuong/, không đè/không đọc nguồn gốc G8",
+   "tep": "tools/phan_bien_doc_lap_api.py",
+   "cu": "return (out_dir / self.thu_muc_vong if self.de_cuong else out_dir) / self.ten_nguon_goc(study)",
+   "moi": "return out_dir / NG.ten_nguon_goc(study)",
+   "test": "tests/test_phan_bien_de_cuong_api_20261216.py"
+  },
+  {
+   "ma": "KC-PBDC-DONG-VAN-TAY",
+   "chot": "[phản biện đề cương API] bản ra có dòng «sha256 <hex>  <tệp>» trong 40 dòng đầu",
+   "tep": "tools/phan_bien_doc_lap_api.py",
+   "cu": "        f\"sha256 {van_tay[1]}  {van_tay[0]}\",",
+   "moi": "        f\"van tay {van_tay[0]}\",",
+   "test": "tests/test_phan_bien_de_cuong_api_20261216.py"
+  },
+  {
+   "ma": "KC-PBDC-MUC-DO",
+   "chot": "[phản biện đề cương API] đề mục 🔴 để goi_bao_ve_hoi_dong gán mức lỗi nghiêm trọng",
+   "tep": "tools/phan_bien_doc_lap_api.py",
+   "cu": "\"## 🔴 Lỗi nghiêm trọng (phải sửa trước khi nộp Hội đồng)\",",
+   "moi": "\"## Lỗi nghiêm trọng (phải sửa trước khi nộp Hội đồng)\",",
+   "test": "tests/test_phan_bien_de_cuong_api_20261216.py"
+  },
+  {
+   "ma": "KC-PBDC-BAN-NGUOI-VIET",
+   "chot": "[phản biện đề cương API] không ghi đè bản bình duyệt do người/agent viết cùng ngày",
+   "tep": "tools/phan_bien_doc_lap_api.py",
+   "cu": "    if bc_path.is_file() and not NG.la_ban_api(bc_path.read_text(encoding=\"utf-8\")):",
+   "moi": "    if False:",
+   "test": "tests/test_phan_bien_de_cuong_api_20261216.py"
+  },
+  {
+   "ma": "KC-PBDC-NHAN-LOI-NHAN",
+   "chot": "[phản biện đề cương API] lời nhắn gửi API gắn nhãn «ĐỀ CƯƠNG» và vòng trước «đề cương CŨ»",
+   "tep": "tools/phan_bien_doc_lap_api.py",
+   "cu": "    loi_nhan = _loi_nhan(van, vong_truoc, che_do.nhan_van_ban)",
+   "moi": "    loi_nhan = _loi_nhan(van, vong_truoc)",
+   "test": "tests/test_phan_bien_de_cuong_api_20261216.py"
+  }
+ ]
+}

@@ -1817,6 +1817,45 @@
    }
   },
   {
+   "ma": "TD-20261216-v1-51",
+   "phien_ban": 1,
+   "luc": "2026-12-16T10:39:34Z",
+   "ly_do": "Giảm hàng đợi CI (đo 299 lượt 13–16/12/2026: trần 20 job đồng thời của tài khoản, chạm trần ~48% thời gian; dot-bien 31% phút-runner chạy 1 pytest/4 nhân; ci-ok chờ làn ubuntu đủ bộ một máy 48,5 phút trung vị). kiem_dot_bien_dinh_ky --song-song N: nhóm theo tệp test, mỗi luồng cây + thư mục tạm riêng, kết quả y hệt tuần tự; dot-bien-dinh-ky vẫn 6 mảnh, mỗi mảnh 4 luồng + concurrency huỷ lượt cũ cùng PR; offline-ci chia làn ubuntu 3 mảnh (cơ chế chia_manh_ci đã dùng cho windows), ci-ok kiểm phân hoạch từng nền — vẫn đủ bộ test mỗi nền, không bớt test, không nới trần. Sổ đột biến: +18 mã; TDB-TIEN-DO theo dòng mã mới; CHIA-MANH-UBUNTU-BI-CHIA thay bằng CI-UBUNTU-*.",
+   "tep": [
+    ".github/workflows/dot-bien-dinh-ky.yml",
+    ".github/workflows/offline-ci.yml",
+    "config/dot_bien/chia-manh-windows-20261213.json",
+    "config/dot_bien/ci-giam-hang-doi-20261216.json",
+    "config/dot_bien/tien-do-dot-bien-20261210.json",
+    "tests/test_dot_bien_song_song_20261216.py",
+    "tests/test_offline_ci_workflow_20261002.py",
+    "tools/kiem_dot_bien_dinh_ky.py"
+   ],
+   "can_cu": [
+    {
+     "loai": "commit",
+     "gia_tri": "df4861e1"
+    },
+    {
+     "loai": "tieu_chi",
+     "gia_tri": "tests/test_dot_bien_song_song_20261216.py"
+    },
+    {
+     "loai": "tieu_chi",
+     "gia_tri": "tests/test_offline_ci_workflow_20261002.py"
+    },
+    {
+     "loai": "su_kien",
+     "gia_tri": "bác sĩ 16/12/2026: «Tất cả vấn đề được thực hiện từng phiên riêng rẽ để hoàn thiện hệ thống tốt nhất» — phiên giảm thời gian chạy và tỉ lệ huỷ CI"
+    }
+   ],
+   "capa": null,
+   "tac_nhan": {
+    "vai": "he_thong",
+    "ma": "khoa_he_thong"
+   }
+  },
+  {
    "ma": "TD-20261216-v1-52",
    "phien_ban": 1,
    "luc": "2026-12-16T10:42:51Z",
@@ -1845,6 +1884,34 @@
     {
      "loai": "tieu_chi",
      "gia_tri": "15/15 đột biến MCD-* bị bắt"
+    }
+   ],
+   "capa": null,
+   "tac_nhan": {
+    "vai": "he_thong",
+    "ma": "khoa_he_thong"
+   }
+  },
+  {
+   "ma": "TD-20261216-v1-57",
+   "phien_ban": 1,
+   "luc": "2026-12-16T11:57:33Z",
+   "ly_do": "Thêm giây một lượt của tests/test_dot_bien_song_song_20261216.py (Mac 16,7 s × 0,75 = 12,5 s) vào bảng cân mảnh đột biến: thiếu dòng này bộ chia tính bằng trung vị 1,6 s (dự báo thiếu ~2,4 phút ở một mảnh) và độ phủ bảng đúng sát ngưỡng 80 % của test_can_manh_thoi_gian (328/410 ⇒ 329/410)",
+   "tep": [
+    "config/dot_bien_thoi_gian.json"
+   ],
+   "can_cu": [
+    {
+     "loai": "commit",
+     "gia_tri": "3c0ad5a1"
+    },
+    {
+     "loai": "tieu_chi",
+     "gia_tri": "tests/test_can_manh_thoi_gian_20261210.py"
+    },
+    {
+     "loai": "su_kien",
+     "gia_tri": "bác sĩ 16/12/2026: «Tất cả vấn đề được thực hiện từng phiên riêng rẽ để hoàn thiện hệ thống tốt nhất» — phiên giảm thời gian chạy và tỉ lệ huỷ CI"
     }
    ],
    "capa": null,
@@ -1883,6 +1950,79 @@
    "tac_nhan": {
     "vai": "he_thong",
     "ma": "khoa_he_thong"
+   }
+  },
+  {
+   "ma": "TD-20261216-v1-58",
+   "phien_ban": 1,
+   "luc": "2026-12-16T13:24:07Z",
+   "ly_do": "Phòng ngừa CAPA-20261216-01 (mục 28 kiểm máy Claude API C1a, bác sĩ «Duyệt mục 28» 16/12/2026): dạy tong-quan-y-van và dieu-phoi-g0 xếp quan_the của bản ghi nguồn G0 theo tiêu chuẩn chọn/loại trừ toàn văn, kèm câu neo; PR cặp của repo gốc (8eae3d58); sinh lại manifest agent",
+   "tep": [
+    ".claude/agents/dieu-phoi-g0.md",
+    ".claude/agents/tong-quan-y-van.md",
+    "runtime/manifests/agent_source_manifest.csv"
+   ],
+   "can_cu": [
+    {
+     "loai": "commit",
+     "gia_tri": "621d7205"
+    }
+   ],
+   "capa": "CAPA-20261216-01",
+   "tac_nhan": {
+    "vai": "agent",
+    "ma": "dieu-phoi-nghien-cuu"
+   }
+  },
+  {
+   "ma": "TD-20261216-v1-53",
+   "phien_ban": 1,
+   "luc": "2026-12-16T11:11:12Z",
+   "ly_do": "Chế độ --de-cuong của phan_bien_doc_lap_api.py: bình duyệt độc lập đề cương nộp Hội đồng qua Claude API (bác sĩ 16/12/2026: «Kiểm qua Claude API và bình duyệt độc lập như đã xây dựng dùng API Claude và giải quyết các vấn đề còn lại»); test + sổ đột biến 10/10 bị bắt",
+   "tep": [
+    "tools/phan_bien_doc_lap_api.py",
+    "tests/test_phan_bien_de_cuong_api_20261216.py",
+    "config/dot_bien/phan-bien-de-cuong-api-20261216.json",
+    "config/dot_bien/g8-tham-tra-lo-20261214.json"
+   ],
+   "can_cu": [
+    {
+     "loai": "commit",
+     "gia_tri": "1a37d959"
+    },
+    {
+     "loai": "lenh",
+     "gia_tri": "python tools/kiem_dot_bien_dinh_ky.py --chi KC-PBDC-*"
+    }
+   ],
+   "capa": null,
+   "tac_nhan": {
+    "vai": "agent",
+    "ma": "dieu-phoi-g8"
+   }
+  },
+  {
+   "ma": "TD-20261216-v1-60",
+   "phien_ban": 1,
+   "luc": "2026-12-16T13:39:32Z",
+   "ly_do": "Bảng giờ cân mảnh đột biến phủ đúng 328/410 tệp test (ngưỡng 80%); PR #687 thêm tests/test_phan_bien_de_cuong_api_20261216.py nên test_can_manh_thoi_gian đỏ ở nền mảnh đột biến 4 — ghi 1,1 s cho tệp mới (Mac 1,5 s × 0,75 theo quy ước của bảng)",
+   "tep": [
+    "config/dot_bien_thoi_gian.json"
+   ],
+   "can_cu": [
+    {
+     "loai": "commit",
+     "gia_tri": "aa437bb0"
+    },
+    {
+     "loai": "pr",
+     "gia_tri": "#687"
+    }
+   ],
+   "capa": null,
+   "tac_nhan": {
+    "vai": "agent",
+    "ma": "dieu-phoi-nghien-cuu"
    }
   },
   {
