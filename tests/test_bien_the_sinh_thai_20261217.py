@@ -284,6 +284,17 @@ def test_bo_may_tu_choi_du_lieu_sai():
         M.phan_tich(mau[:4], *ph)
 
 
+def test_kich_ban_r_mo_hinh_tho_dung_cong_thuc_khong_can_rscript():
+    """Máy CI không có Rscript ⇒ test chạy R thật bị bỏ qua. Chốt này soi THẲNG dòng thi hành của kịch bản R: mô hình
+    thô (STROBE 16a) giữ phơi nhiễm và offset, đọc hàng 2 (phơi nhiễm); không hiệp biến thì không chạy mô hình thô."""
+    ts = {"outcome": "so_ca", "ky_vong": "ky_vong", "phoi_nhiem": "pt", "delta": 10, "covariates": ["hb"]}
+    dong = [x for x in M.kich_ban_r(ts).splitlines() if x.startswith("m0 <- glm.nb(")]
+    assert len(dong) == 1
+    assert dong[0].split("glm.nb(", 1)[1].split(", data", 1)[0] == "st_y ~ st_x + offset(log(st_E))"
+    assert 'ghi("tho_b_phoi_nhiem_uoc", s0[2, 1])' in M.kich_ban_r(ts)
+    assert not [x for x in M.kich_ban_r({**ts, "covariates": []}).splitlines() if x.startswith("m0 <- ")]
+
+
 @pytest.mark.skipif(shutil.which("Rscript") is None, reason="cần Rscript")
 def test_ham_r_g6_khop_python(tmp_path):
     """Hàm R G6 chép vào 00_setup.R (`sinh_thai_nb`) cho tỷ số tỷ suất, KTC, quasi-Poisson, θ, LR và SMR như bộ máy."""

@@ -527,6 +527,10 @@
    "pham_vi": "ngoai_pham_vi",
    "ly_do": "hạ tầng CI dùng chung cho MỌI test của repo (lâm sàng + nghiên cứu): chia làn Windows của offline-ci thành mảnh, mỗi tệp test đúng một mảnh (bác sĩ 13/12/2026) — không phải công cụ một nhiệm vụ G0–G10; chốt: tests/test_chia_manh_ci_20261213.py + job ci-ok"
   },
+  "ci_doi_nen.py": {
+   "pham_vi": "ngoai_pham_vi",
+   "ly_do": "hạ tầng CI dùng chung cho MỌI PR của repo (lâm sàng + nghiên cứu): PR xếp chồng chỉ chạy CI khi nhắm nhánh nền; GitHub đổi base sang nền ⇒ workflow ci-doi-nen phát lại ba workflow CI trên đúng bản gộp thử, lượt phát lại tự kiểm lại (17/12/2026, việc bác sĩ giao 16/12 «Tất cả vấn đề được thực hiện từng phiên riêng rẽ để hoàn thiện hệ thống tốt nhất») — không phải công cụ một nhiệm vụ G0–G10; chốt: tests/test_ci_chuoi_xep_chong_20261217.py + .github/workflows/ci-doi-nen.yml"
+  },
   "kiem_nhanh_truoc_day.py": {
    "pham_vi": "ngoai_pham_vi",
    "ly_do": "hạ tầng đẩy mã dùng chung cho MỌI thay đổi của repo (lâm sàng + nghiên cứu): kiểm nhanh lỗi cơ học (newline, sổ đột biến, ruff, manifest, kiểm soát thay đổi, test hệ thật) ở hook pre-push trước khi chờ CI (bác sĩ 16/12/2026) — không phải công cụ một nhiệm vụ G0–G10; chốt: tests/test_kiem_nhanh_truoc_day_20261216.py"

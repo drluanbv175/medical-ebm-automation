@@ -1,0 +1,61 @@
+name: ci-doi-nen
+
+# 17/12/2026 — PHÁT LẠI CI KHI PR XẾP CHỒNG ĐƯỢC ĐỔI BASE SANG NHÁNH NỀN.
+#
+# Ba workflow CI (offline-ci.yml — check bắt buộc `ci-ok`, gia-lap-16.yml, dot-bien-dinh-ky.yml) chỉ nhận `pull_request`
+# của PR nhắm nhánh nền, nên PR xếp chồng không chạy CI cho tới khi PR dưới nó gộp. Lúc đó GitHub xoá nhánh của PR dưới
+# và đổi base của PR trên sang nền, báo bằng sự kiện `pull_request` loại `edited` có `changes.base`.
+#
+# Ba workflow CI KHÔNG nghe `edited`: sự kiện này cũng bắn khi chỉ sửa tiêu đề/mô tả, và một lượt «mọi job bị bỏ qua» ở
+# đầu PR đã được ghi nhận làm luật bảo vệ nhánh coi check bắt buộc là «expected» (chặn gộp) — còn lượt đó vào cùng nhóm
+# concurrency thì huỷ lượt thật. Workflow nhỏ này nghe `edited` thay cho chúng: sửa tiêu đề/mô tả ⇒ job bị bỏ qua, chỉ
+# để lại check «ci-doi-nen» (không bắt buộc, không đụng `ci-ok`); base thực sự đổi ⇒ `tools/ci_doi_nen.py chay`:
+#   1. chờ GitHub tính xong bản gộp thử MỚI — cha = [một đỉnh trên đường first-parent của nhánh nền, đầu PR] (ngay sau khi
+#      đổi base, bản gộp thử có thể vẫn là với nhánh cũ);
+#   2. chọn workflow theo `paths` của chính tệp workflow (đúng luật glob của GitHub);
+#   3. `gh workflow run <wf> --ref <nhánh PR> -f pr -f merge_sha -f head_sha` — check gắn vào ĐÚNG đầu PR, mã thử là bản
+#      gộp thử; bước «Lượt phát lại sau đổi base» trong từng job kiểm lại, lệch ⇒ ĐỎ.
+# Hỏng/hết giờ/xung đột ⇒ job này ĐỎ và KHÔNG phát gì: PR vẫn THIẾU `ci-ok` (bị chặn gộp), không bao giờ được coi là xanh.
+#
+# Đường dự phòng (GitHub không bắn `edited`, hoặc job này đỏ vì mạng): `gh workflow run ci-doi-nen.yml -f pr=<số>` — cùng
+# đường kiểm. Hoặc gộp nền vào nhánh PR rồi đẩy (sự kiện synchronize chạy CI như mọi PR).
+
+on:
+  pull_request:
+    branches: [ "feat/r1-1-2-design-gap-remediation" ]
+    types: [ edited ]
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: "Số PR (đã nhắm nhánh nền) cần phát lại CI"
+        required: true
+
+# `actions: write` để phát workflow_dispatch (lượt do GITHUB_TOKEN phát qua workflow_dispatch VẪN chạy — ngoại lệ GitHub
+# ghi rõ); chỉ đọc mã và PR.
+permissions:
+  contents: read
+  actions: write
+  pull-requests: read
+
+# Không có nhóm concurrency: hai lượt cùng PR (đổi base rồi chạy tay) cùng phát thì nhóm concurrency của chính ba workflow
+# CI (theo số PR) giữ lượt mới nhất. Một nhóm chung ở đây lại để lượt «chỉ sửa mô tả» đang chờ huỷ lượt đổi base đang chờ.
+
+jobs:
+  phat-lai-ci:
+    name: phát lại CI sau đổi base
+    # sửa tiêu đề/mô tả ⇒ bỏ qua (không phát, không đụng check `ci-ok`)
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.changes.base }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      # Lấy mã NHÁNH NỀN (không lấy mã của PR): công cụ chạy với quyền `actions: write` phải là bản đã gộp.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: feat/r1-1-2-design-gap-remediation
+
+      - name: Chờ bản gộp thử mới rồi phát lại CI
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PYTHONUTF8: "1"
+          SO_PR: ${{ github.event.pull_request.number || inputs.pr }}
+        run: python3 tools/ci_doi_nen.py chay --pr "$SO_PR" --repo "$GITHUB_REPOSITORY"
