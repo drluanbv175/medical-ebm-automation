@@ -41,14 +41,14 @@ def test_hai_nhanh_song_song_khong_con_trung_ma(goc):
     tep = goc / KH.TEP_KHOA
     truoc = tep.read_bytes()
     a = KH.them_thay_doi(goc, "mục A của nhánh thứ nhất", ["tools/a.py"], CC, TN)
-    sau_a = json.loads(tep.read_text(encoding="utf-8"))
-    tep.write_bytes(truoc)
+    assert tep.read_bytes() == truoc                       # 17/12/2026: ghi mục không sửa tệp khoá
+    tep_a = goc / KH.THU_MUC_THAY_DOI / f"{a['ma']}.json"
+    noi_dung_a = tep_a.read_bytes()
+    tep_a.unlink()                                         # nhánh B không có mục A
     b = KH.them_thay_doi(goc, "mục B của nhánh thứ hai", ["tools/*"], CC, TN)
     assert a["ma"] != b["ma"] and _so(b["ma"]) == _so(a["ma"]) + 1
     # Gộp hai nhánh: sổ có cả hai mục ⇒ mỗi mã đúng một sự kiện ⇒ đối chiếu sạch.
-    bk = json.loads(tep.read_text(encoding="utf-8"))
-    bk["thay_doi"] = [m for m in sau_a["thay_doi"] if m["ma"] == a["ma"]] + bk["thay_doi"]
-    tep.write_text(json.dumps(bk, ensure_ascii=False), encoding="utf-8", newline="\n")
+    tep_a.write_bytes(noi_dung_a)
     td = _td(goc, g)
     assert td["trang_thai"] == "CO_KIEM_SOAT", td["chi_tiet"]
 

@@ -275,15 +275,33 @@ def test_muc_thay_doi_ghi_tay_khong_co_vet_la_hong(goc):
     assert td["trang_thai"] == "HONG" and any("TD-GIA-v1-01: 0 sự kiện" in c for c in td["chi_tiet"])
 
 
+def _doi_ve_mang_cu(goc, ma):
+    """Dời mục `ma` từ tệp mục riêng về mảng cũ `thay_doi` của tệp khoá = dạng sổ trước 17/12/2026."""
+    p = goc / KH.THU_MUC_THAY_DOI / f"{ma}.json"
+    m = json.loads(p.read_text(encoding="utf-8"))
+    p.unlink()
+    _sua_ban_khoa(goc, lambda bk: bk["thay_doi"].append(m))
+
+
+@pytest.mark.parametrize("noi", ["tep_rieng", "mang_cu"])
 @pytest.mark.parametrize("truong, gia_tri", [("ly_do", "lý do khác hẳn lý do đã ghi vào vết"),
                                              ("tep", ["tools/*"])])
-def test_sua_muc_thay_doi_sau_khi_ghi_la_hong(goc, truong, gia_tri):
+def test_sua_muc_thay_doi_sau_khi_ghi_la_hong(goc, truong, gia_tri, noi):
+    # Sửa mục sau khi ghi ⇒ HONG ở CẢ hai nơi lưu: tệp mục riêng (17/12/2026) lẫn mảng cũ trong tệp khoá.
     g = Gia()
     _khoa(goc, g)
     g.bk["tools/a.py"] = "9" * 40
-    KH.them_thay_doi(goc, "sửa lỗi phân loại của công cụ a", ["tools/a.py"], [{"loai": "pr", "gia_tri": "x#1"}], TN)
+    m = KH.them_thay_doi(goc, "sửa lỗi phân loại của công cụ a", ["tools/a.py"], [{"loai": "pr", "gia_tri": "x#1"}], TN)
+    if noi == "mang_cu":
+        _doi_ve_mang_cu(goc, m["ma"])
     assert _td(goc, g)["trang_thai"] == "CO_KIEM_SOAT"
-    _sua_ban_khoa(goc, lambda bk: bk["thay_doi"][0].__setitem__(truong, gia_tri))
+    if noi == "mang_cu":
+        _sua_ban_khoa(goc, lambda bk: bk["thay_doi"][0].__setitem__(truong, gia_tri))
+    else:
+        p = goc / KH.THU_MUC_THAY_DOI / f"{m['ma']}.json"
+        x = json.loads(p.read_text(encoding="utf-8"))
+        x[truong] = gia_tri
+        p.write_text(json.dumps(x, ensure_ascii=False), encoding="utf-8", newline="\n")
     td = _td(goc, g)
     assert td["trang_thai"] == "HONG" and any("khác vết kiểm toán" in c for c in td["chi_tiet"])
 
