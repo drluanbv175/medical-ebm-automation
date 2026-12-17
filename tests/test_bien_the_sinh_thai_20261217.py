@@ -212,7 +212,8 @@ def test_bo_may_khop_tham_chieu_r_glm_nb():
     # α = 0 nằm trên biên ⇒ phân phối trộn ½χ²₀ + ½χ²₁: p = ½·P(χ²₁ > LR), tính từ log hợp lý của R
     from scipy.stats import chi2  # noqa: PLC0415
 
-    assert q["p"] == pytest.approx(0.5 * chi2.sf(2 * (r["ll"][0] - r["ll"][1]), 1), rel=1e-5)
+    # p ở đây ~1e-46: approx mặc định có abs=1e-12 sẽ cho qua mọi p nhỏ ⇒ so TƯƠNG ĐỐI, abs=0 (đột biến ST-MH-LR-BIEN)
+    assert q["p"] == pytest.approx(0.5 * chi2.sf(2 * (r["ll"][0] - r["ll"][1]), 1), rel=1e-5, abs=0)
     qp = kq["quasi_poisson"]
     assert (qp["he_so"]["phoi_nhiem"]["uoc"], qp["he_so"]["phoi_nhiem"]["se"], qp["phi"]) == pytest.approx(r["qp"],
                                                                                                          abs=1e-8)

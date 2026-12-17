@@ -94,7 +94,7 @@
       "chot": "[Sinh thái] Điểm cắt tam phân vị loại 7 (như R)",
       "tep": "tools/mo_hinh_sinh_thai.py",
       "cu": "np.quantile(x, [1 / 3, 2 / 3])",
-      "moi": "np.quantile(x, [1 / 3, 2 / 3], method=\"lower\")",
+      "moi": "np.quantile(x, [1 / 3, 2 / 3], method=\"higher\")",
       "test": "tests/test_bien_the_sinh_thai_20261217.py"
     },
     {
