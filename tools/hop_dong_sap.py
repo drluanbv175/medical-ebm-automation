@@ -252,6 +252,13 @@ HO_SAP = (
     # theo dõi) vẫn qua G6-AUTO-09 (Morgenstern 1995, PMID 7639884). Dò bằng `_SINH_THAI_RE` trên §4 bỏ ô «[…]».
     ("sinh_thai", ("nghien cuu sinh thai", "phan tich sinh thai", "hoi quy sinh thai", "thiet ke sinh thai",
                    "ecological study", "ecological regression", "ecological analysis", "ecological design")),
+    # LIÊN QUAN DI TRUYỀN (17/12/2026, loại 12/23 — biến thể genetic_association) — họ RIÊNG và ĐỘC QUYỀN: §4 nhắc «hồi
+    # quy logistic» (họ logistic) và «tỷ số chênh» — phơi nhiễm là SỐ BẢN SAO ALEN của một biến thể, kèm cân bằng
+    # Hardy–Weinberg, xu hướng Cochran–Armitage và các mô hình di truyền thay thế; để họ logistic lọt vào thì logistic
+    # theo phơi nhiễm thường (không kiểu gen) vẫn qua G6-AUTO-09 (STREGA 2009, PMID 19189221). Dò bằng `_DI_TRUYEN_RE`
+    # trên §4 bỏ ô «[…]».
+    ("di_truyen", ("lien quan di truyen", "nghien cuu di truyen", "phan tich di truyen", "genetic association",
+                   "gene-disease association", "genotype-phenotype association")),
     # ĐIỂM XU HƯỚNG — trọng số nghịch đảo xác suất điều trị (06/12/2026, M3) — họ RIÊNG và ĐỘC QUYỀN: khối IPTW nhắc
     # «hồi quy logistic» (mô hình điểm xu hướng), «hiệu nguy cơ»/«hiệu trung bình» (hiệu ứng) — để các họ đó lọt vào thì
     # script hồi quy KHÔNG trọng số (bỏ qua nhiễu do chỉ định mà SAP đã định xử lý) vẫn qua G6-AUTO-09. Dò bằng
@@ -349,6 +356,10 @@ _SCCS_RE = re.compile(r"chuoi ca tu doi chung|\bself[- ]controlled case[- ]serie
 #: thái dữ liệu») KHÔNG tính
 _SINH_THAI_RE = re.compile(r"\b(?:nghien cuu|hoi quy|phan tich|thiet ke)\s+sinh thai\b"
                            r"|\becological (?:study|regression|analysis|design)\b")
+#: liên quan di truyền — tên thiết kế/phân tích tiếng Việt/Anh (đã bỏ dấu, chữ thường); «di truyền» trần (vd
+#: «bệnh di truyền», «tư vấn di truyền») KHÔNG tính
+_DI_TRUYEN_RE = re.compile(r"\b(?:lien quan|nghien cuu|phan tich|hoi quy|thiet ke)\s+di truyen\b"
+                           r"|\bgenetic association\b|\bgen\w*\s*[-–—]\s*disease association\b")
 _DIEM_XU_HUONG_RE = re.compile(r"\biptw\b|trong so nghich dao (?:cua )?xac suat(?! (?:bi |cua |theo )?kiem duyet)"
                                r"|\binverse[- ]probability"
                                r"(?: of treatment)?[- ]weight|\bpropensity[- ]score[- ]weight|trong so (?:theo )?diem "
@@ -392,6 +403,11 @@ def _co_sccs(sap4: str) -> bool:
 def _co_sinh_thai(sap4: str) -> bool:
     """SAP §4 khai nghiên cứu/phân tích sinh thái: bỏ mọi ô «[…]» chưa điền rồi dò `_SINH_THAI_RE`."""
     return bool(_SINH_THAI_RE.search(re.sub(r"\[[^\]]*\]", " ", bo_dau_d(sap4 or ""))))
+
+
+def _co_di_truyen(sap4: str) -> bool:
+    """SAP §4 khai nghiên cứu/phân tích liên quan di truyền: bỏ mọi ô «[…]» chưa điền rồi dò `_DI_TRUYEN_RE`."""
+    return bool(_DI_TRUYEN_RE.search(re.sub(r"\[[^\]]*\]", " ", bo_dau_d(sap4 or ""))))
 
 
 def _co_diem_xu_huong(sap4: str) -> bool:
@@ -480,7 +496,8 @@ def ho_mo_hinh(sap4: str) -> set:
     bd_d = bd.replace("đ", "d")
     ho = {ten for ten, tu in HO_SAP if ten not in ("do_lap", "canh_tranh", "diem_xu_huong", "nhi_thuc_am", "dong_thuan",
                                                     "mot_nhanh", "mr", "ban_do", "n_cua_1", "mo_ta_ca",
-                                                    "delphi", "gop_mang_luoi", "ca_thuan_tap", "sccs", "sinh_thai")
+                                                    "delphi", "gop_mang_luoi", "ca_thuan_tap", "sccs", "sinh_thai",
+                                                    "di_truyen")
           and any(t in (bd_d if ten in ("logistic_dk", "its") else bd) for t in tu)}
     # PLS-SEM là phân tích chính DUY NHẤT của SAP khai nó — mọi họ khác mà từ khoá trong khối đó kích hoạt không phải
     # phương pháp thay thế
@@ -552,6 +569,13 @@ def ho_mo_hinh(sap4: str) -> set:
     if (_co_sinh_thai(sap4) and not (ho & {"roc", "logistic_dk", "cox"}) and not _co_do_lap(sap4)
             and not any(t in bd for t in _GOP_TUONG_MINH)):
         return {"sinh_thai"}
+    # 17/12/2026 (loại 12/23): logistic theo SỐ BẢN SAO ALEN là phân tích chính DUY NHẤT của nghiên cứu liên quan
+    # di truyền — «hồi quy logistic», «tỷ số chênh», «kiểm định xu hướng» trong khối là thành phần của cùng bộ máy
+    # (`mo_hinh_lien_quan_di_truyen`). Có họ chính khác (ROC, logistic có điều kiện — ca bắt chéo, Cox), mô hình đo
+    # lặp hoặc phân tích gộp tường minh ⇒ giữ tập họ cũ.
+    if (_co_di_truyen(sap4) and not (ho & {"roc", "logistic_dk", "cox"}) and not _co_do_lap(sap4)
+            and not any(t in bd for t in _GOP_TUONG_MINH)):
+        return {"di_truyen"}
     # 06/12/2026 (M2): nguy cơ cạnh tranh là phân tích chính DUY NHẤT — «hazard», «Cox theo nguyên nhân» trong khối
     # Fine–Gray không phải phương pháp thay thế (HR theo nguyên nhân là ước lượng PHỤ của cùng bộ máy). Có họ chính khác
     # của thiết kế (ROC, logistic có điều kiện) hoặc phân tích gộp tường minh ⇒ giữ tập họ cũ.
@@ -649,6 +673,18 @@ NGOAI_PHAM_VI = (
      "R lme4::glmer.nb hoặc glmmTMB(family = nbinom2) với hiệu ứng ngẫu nhiên theo khu vực trên dữ liệu cá thể"),
     ("sinh_thai_chuoi_thoi_gian", "nghiên cứu sinh thái chuỗi thời gian (trễ phân phối theo ngày/tháng)",
      "R dlnm::crossbasis + glm(family = quasipoisson) với hàm trễ định trước"),
+    # 17/12/2026 (loại 12/23): bộ máy liên quan di truyền (`mo_hinh_lien_quan_di_truyen`) chạy MỘT biến thể, trên những
+    # người ĐỘC LẬP, với kiểu gen đo trực tiếp — toàn hệ gen, đơn bội, gán kiểu gen và gia đình là ngoài phạm vi
+    ("di_truyen_toan_he_gen", "liên quan di truyền toàn hệ gen (nhiều biến thể, hiệu chỉnh đa so sánh toàn hệ gen)",
+     "R/PLINK cho hồi quy từng biến thể trên toàn hệ gen + hiệu chỉnh ngưỡng toàn hệ gen và biểu đồ phân vị–phân vị; "
+     "bộ máy của hệ chỉ chạy một biến thể định trước"),
+    ("di_truyen_don_boi", "suy luận đơn bội và mất cân bằng liên kết (haplotype, LD)",
+     "R haplo.stats::haplo.glm hoặc PLINK/PHASE để suy luận đơn bội và ước lượng mất cân bằng liên kết"),
+    ("di_truyen_gan_kieu_gen", "gán kiểu gen thiếu (imputation) từ bộ tham chiếu",
+     "IMPUTE2/Minimac với bộ tham chiếu (HapMap, 1000 Genomes) rồi phân tích theo liều alen kèm ngưỡng chất lượng"),
+    ("di_truyen_gia_dinh", "phân tích gia đình hoặc người có họ hàng (TDT, mô hình hỗn hợp theo quan hệ họ hàng)",
+     "R: kiểm định truyền đạt mất cân bằng (TDT) cho bộ ba, hoặc mô hình hỗn hợp có ma trận quan hệ họ hàng "
+     "(GCTA/GEMMA) khi mẫu có người cùng huyết thống"),
     # 08/12/2026 (việc 3): bộ máy một nhánh chỉ có một giai đoạn và hai giai đoạn Simon
     ("mot_nhanh_nhieu_giai_doan", "thử nghiệm một nhánh nhiều hơn hai giai đoạn (Fleming, Simon mở rộng)",
      "R clinfun::ph2simon chỉ cho hai giai đoạn — nhiều giai đoạn: suy luận theo thứ tự giai đoạn (Jennison & "
@@ -714,6 +750,16 @@ _NPV_SINH_THAI_DA_MUC = re.compile(r"\bda muc\b|\bmultilevel\b|\bhierarchical\b|
                                    r"|\bcontextual effect|ket hop du lieu ca the|du lieu ca the long trong")
 _NPV_SINH_THAI_CHUOI_TG = re.compile(r"\bdlnm\b|tre phan (?:phoi|bo)|\bdistributed lag|\bcrossbasis\b"
                                      r"|\btime[- ]series\b|chuoi thoi gian (?:sinh thai|theo ngay|theo thang)")
+#: liên quan di truyền (đã bỏ dấu): toàn hệ gen; đơn bội/mất cân bằng liên kết; gán kiểu gen; gia đình/họ hàng
+_NPV_DI_TRUYEN_TOAN_HE_GEN = re.compile(r"\btoan he gen\b|\bgenome[- ]wide\b|\bgwas\b|\bmanhattan\b"
+                                        r"|\bbonferroni\b|nguong 5\s*[x×]\s*10|phan vi\s*[-–—]\s*phan vi"
+                                        r"|\bq\s*[-–—]\s*q plot\b")
+_NPV_DI_TRUYEN_DON_BOI = re.compile(r"\bdon boi\b|\bhaplotype|\bhaplo\b|mat can bang lien ket"
+                                    r"|\blinkage disequilibrium\b|\bld\b r2")
+_NPV_DI_TRUYEN_GAN_KIEU_GEN = re.compile(r"\bimputation\b|gan kieu gen|suy luan kieu gen thieu|\bimpute\w*"
+                                         r"|\bminimac\b|lieu alen|\bdosage\b")
+_NPV_DI_TRUYEN_GIA_DINH = re.compile(r"\btdt\b|truyen dat mat can bang|\bbo ba\b|\btrio\b|quan he ho hang"
+                                     r"|\brelatedness\b|\bkinship\b|cung huyet thong")
 _NPV_SONG_CON = re.compile(r"\bcox\b|hazard|log-?rank|kaplan|thoi gian den bien co|time-to-event|song con|survival")
 
 
@@ -754,6 +800,11 @@ def phuong_phap_ngoai_pham_vi(sap4: str) -> List[Dict[str, str]]:
     co["sinh_thai_khong_gian"] = sinh_thai and bool(_NPV_SINH_THAI_KHONG_GIAN.search(bd))
     co["sinh_thai_da_muc"] = sinh_thai and bool(_NPV_SINH_THAI_DA_MUC.search(bd))
     co["sinh_thai_chuoi_thoi_gian"] = sinh_thai and bool(_NPV_SINH_THAI_CHUOI_TG.search(bd))
+    di_truyen = _co_di_truyen(sap4)
+    co["di_truyen_toan_he_gen"] = di_truyen and bool(_NPV_DI_TRUYEN_TOAN_HE_GEN.search(bd))
+    co["di_truyen_don_boi"] = di_truyen and bool(_NPV_DI_TRUYEN_DON_BOI.search(bd))
+    co["di_truyen_gan_kieu_gen"] = di_truyen and bool(_NPV_DI_TRUYEN_GAN_KIEU_GEN.search(bd))
+    co["di_truyen_gia_dinh"] = di_truyen and bool(_NPV_DI_TRUYEN_GIA_DINH.search(bd))
     return [{"ma": ma, "ten": ten} for ma, ten, _ in NGOAI_PHAM_VI if co.get(ma)]
 
 

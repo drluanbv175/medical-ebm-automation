@@ -1193,6 +1193,16 @@ def _dac_thu(v: dict) -> Optional[dict]:
                 "thu_vien": "stats",
                 "bien": (f"{v.get('time_col')} (giai đoạn quan sát, ngày)/{v.get('outcome')} (ngày biến cố)/"
                          f"{v.get('exposure')} (ngày bắt đầu phơi nhiễm)")}
+    if v.get("di_truyen"):  # 17/12/2026 (loại 12/23 — trọn vòng nghiên cứu liên quan di truyền)
+        return {"nhan": "liên quan di truyền — logistic cộng tính theo số bản sao alen",
+                "phuong_phap": ("hồi quy logistic không điều kiện với số bản sao alen thứ yếu (0, 1, 2) là biến số — "
+                                "tỷ số chênh cho mỗi bản sao alen, KTC 95% Wald trên thang log; tần số kiểu gen và tần "
+                                "số alen hai nhóm; cân bằng Hardy–Weinberg ở nhóm chứng bằng kiểm định CHÍNH XÁC "
+                                "(Wigginton 2005); kiểm định xu hướng Cochran–Armitage trên bảng kiểu gen (Sasieni "
+                                "1997); mô hình bổ sung trội, lặn và kiểu gen 2 bậc tự do kèm kiểm định tỷ số hợp lý"),
+                "thu_vien": "stats",
+                "bien": (f"{v.get('outcome')} (nhóm bệnh–chứng)/{v.get('exposure')} (số bản sao alen thứ yếu)"
+                         + "".join(f" + {h}" for h in v.get("covariates") or []))}
     if v.get("sinh_thai"):  # 17/12/2026 (loại 11/23 — trọn vòng nghiên cứu sinh thái)
         d_ = v.get("st_delta")
         return {"nhan": "nghiên cứu sinh thái — nhị thức âm theo khu vực",
@@ -1521,6 +1531,41 @@ def ap_sccs(v: dict, meta: Optional[dict]) -> Optional[str]:
         f"✅ Chuỗi ca tự đối chứng THEO MA TRẬN: giai đoạn quan sát `{qs}` (ngày), ngày biến cố `{bc}`, ngày bắt đầu "
         f"phơi nhiễm `{pn}` — cửa sổ nguy cơ ngày {int(a)}–{int(a) + int(w) - 1} sau ngày bắt đầu (G1 đã chốt); Poisson "
         "có điều kiện theo người, không hiệp biến cấp người (đặc điểm không đổi tự triệt tiêu — SAP §4)")
+    return None
+
+
+def ap_di_truyen(v: dict, meta: Optional[dict]) -> Optional[str]:
+    """17/12/2026 (loại 12/23 — trọn vòng nghiên cứu liên quan di truyền): SAP §4 khoá họ «di_truyen» ⇒ cột THEO MA
+    TRẬN mục tiêu–biến: nhóm bệnh–chứng (kết cục chính) và KIỂU GEN — số bản sao alen thứ yếu (vai «phoi_nhiem»), cùng
+    hiệp biến định trước. Mô hình di truyền của phân tích chính phải do G1 CHỐT TRƯỚC (mục `mo_hinh_di_truyen` của khối
+    biến thể nói rõ cộng tính) — G6 không chọn mô hình sau khi thấy bảng kiểu gen, vì chọn mô hình theo dữ liệu làm
+    phồng sai lầm loại I (STREGA 2009 mục 12a; Sasieni 1997). Không bản vá này khuôn mã chuỗi bệnh–chứng sinh logistic
+    theo biến nhị phân «có/không phơi nhiễm» trên cột kiểu gen ba mức — G6-AUTO-09 chặn vì họ của script không thuộc
+    SAP. Trả lý do DỪNG; None khi đi tiếp."""
+    o, x = v.get("outcome"), v.get("exposure")
+    hb = list(v.get("covariates") or [])
+    thieu = [ten for ten, b in (("nhóm bệnh–chứng (kết cục chính)", o),
+                                ("kiểu gen — số bản sao alen thứ yếu (vai «phoi_nhiem»)", x)) if not b]
+    if thieu:
+        return ("SAP §4 khoá nghiên cứu liên quan di truyền nhưng ma trận mục tiêu–biến thiếu biến "
+                + "; ".join(thieu) + " — G6 không đoán theo tên biến. Việc tiếp: agent bien-so-nghien-cuu thêm dòng "
+                "rồi chạy python tools/ma_tran_muc_tieu_bien.py kiem")
+    co = {str(b).lower() for b in v.get("all_vars") or []}
+    vang = [str(b) for b in (o, x, *hb) if co and str(b).lower() not in co]
+    if vang:
+        return f"biến nghiên cứu liên quan di truyền của ma trận KHÔNG có trong từ điển G5: {', '.join(vang)}"
+    bt = ((((meta or {}).get("gate_params") or {}).get("G1") or {}).get("bien_the_thiet_ke") or {})
+    mh = str((bt.get("mo_hinh_di_truyen") or "") if isinstance(bt, dict) else "")
+    if "cộng tính" not in mh.lower():
+        return ("nghiên cứu liên quan di truyền cần mô hình di truyền ĐỊNH TRƯỚC ở G1 — khai gate_params.G1."
+                "bien_the_thiet_ke (ma «genetic_association», mục `mo_hinh_di_truyen` nói rõ mô hình chính là CỘNG "
+                "TÍNH theo số bản sao alen thứ yếu, các mô hình trội/lặn/2 bậc tự do là bổ sung); G6 không chọn mô "
+                "hình di truyền sau khi thấy bảng kiểu gen")
+    v["dt_kieu_gen"] = x
+    v.setdefault("detection_log", []).append(
+        f"✅ Nghiên cứu liên quan di truyền THEO MA TRẬN: nhóm bệnh–chứng `{o}`, kiểu gen `{x}` (số bản sao alen thứ "
+        f"yếu 0/1/2, mô hình CỘNG TÍNH — G1 đã chốt) — hiệu chỉnh {', '.join(hb) or 'không hiệp biến'} (SAP §4–§5); "
+        "phân tích theo KIỂU GEN, không theo alen")
     return None
 
 
@@ -4186,6 +4231,38 @@ def _bang_sccs(v: dict) -> list:
     ]
 
 
+def _bang_di_truyen(v: dict) -> list:
+    """17/12/2026 (loại 12/23): bảng khung A7 của nghiên cứu liên quan di truyền — cùng phân tích với 03_analysis.R
+    thật (đặc điểm hai nhóm; tần số kiểu gen và tần số alen + cân bằng Hardy–Weinberg; logistic cộng tính + mô hình
+    bổ sung)."""
+    kg = v.get("dt_kieu_gen") or v.get("exposure") or "kiểu gen"
+    return [
+        ("Bảng 1 — Đặc điểm nhóm bệnh và nhóm chứng", [
+            ("Biến", "Nhóm bệnh", "Nhóm chứng"),
+            ("[biến theo ma trận mục tiêu–biến]", "[chạy chay_sap_g6]", "[chạy]"),
+        ]),
+        (f"Bảng 2 — Tần số kiểu gen `{kg}` và tần số alen theo nhóm; cân bằng Hardy–Weinberg ở nhóm chứng", [
+            ("Kiểu gen (số bản sao alen thứ yếu)", "Nhóm bệnh n (%)", "Nhóm chứng n (%)"),
+            ("0 — đồng hợp alen chính", "[chạy chay_sap_g6]", "[chạy]"),
+            ("1 — dị hợp", "[chạy]", "[chạy]"),
+            ("2 — đồng hợp alen thứ yếu", "[chạy]", "[chạy]"),
+            ("Tần số alen thứ yếu (KTC 95%)", "[chạy]", "[chạy]"),
+            ("Kiểm định chính xác Hardy–Weinberg ở nhóm chứng (p)", "—", "[chạy]"),
+        ]),
+        ("Bảng 3 — Liên quan kiểu gen và bệnh (SAP §4): tỷ số chênh + KTC 95% Wald", [
+            ("Đại lượng", "Ước lượng", "95%CI", "p"),
+            ("Tỷ số chênh mỗi bản sao alen thứ yếu — cộng tính, hiệu chỉnh (ước lượng CHÍNH)",
+             "[chạy 03_analysis.R]", "[chạy]", "[chạy]"),
+            ("Tỷ số chênh mỗi bản sao alen thứ yếu — cộng tính, thô", "[chạy]", "[chạy]", "[chạy]"),
+            *[(f"{h} (hiệp biến định trước)", "[chạy]", "[chạy]", "[chạy]") for h in v.get("covariates") or []],
+            ("Kiểm định xu hướng Cochran–Armitage (χ², 1 bậc tự do)", "[chạy]", "—", "[chạy]"),
+            ("Mô hình trội — mang ít nhất một bản sao (bổ sung)", "[chạy chay_sap_g6]", "[chạy]", "[chạy]"),
+            ("Mô hình lặn — đồng hợp alen thứ yếu (bổ sung)", "[chạy]", "[chạy]", "[chạy]"),
+            ("Mô hình kiểu gen 2 bậc tự do — kiểm định tỷ số hợp lý (bổ sung)", "[chạy]", "—", "[chạy]"),
+        ]),
+    ]
+
+
 def _bang_sinh_thai(v: dict) -> list:
     """17/12/2026 (loại 11/23): bảng khung A7 của nghiên cứu sinh thái — cùng phân tích với 03_analysis.R thật
     (đặc điểm khu vực; O, E và SMR theo tam phân vị phơi nhiễm; nhị thức âm + quasi-Poisson bổ sung)."""
@@ -4651,6 +4728,10 @@ def _dong_bien_a7(v: dict, exposure, outcome, time_col) -> list:
                 f"| Kết cục chính — số biến cố | `{outcome}` | Số nguyên ≥ 0 mỗi người (ma trận, kiểu «dem») |",
                 (f"| Thời gian theo dõi (offset log) | `{tg}` | > 0, đơn vị theo từ điển G5 (ma trận, vai «thoi_gian») |"
                  if tg else "| Thời gian theo dõi | — | Không offset: mọi người cùng thời gian theo dõi (SAP §4) |")]
+    if v.get("di_truyen"):  # 17/12/2026 (loại 12/23): nhóm + kiểu gen theo ma trận (ap_di_truyen)
+        return [f"| Kết cục chính — nhóm bệnh–chứng | `{outcome}` | 0 = chứng, 1 = ca (từ điển G5) |",
+                f"| Phơi nhiễm — kiểu gen | `{exposure}` | Số bản sao alen thứ yếu 0/1/2; mô hình CỘNG TÍNH định "
+                "trước (gate_params.G1.bien_the_thiet_ke.mo_hinh_di_truyen) |"]
     if v.get("sinh_thai"):  # 17/12/2026 (loại 11/23): cột khu vực theo ma trận + Δ G1 (ap_sinh_thai)
         return [f"| Kết cục chính — số ca của khu vực | `{outcome}` | Số nguyên ≥ 0 mỗi khu vực (ma trận, kiểu «dem») |",
                 f"| Số ca kỳ vọng (offset log) | `{v.get('st_ky_vong')}` | > 0, chuẩn hoá gián tiếp theo tuổi–giới "
@@ -4728,6 +4809,8 @@ def generate_artifact(study, topic, design_code, reporting_std,
         tables = _bang_sccs(v)
     elif v.get("sinh_thai"):  # 17/12/2026 (loại 11/23): SAP §4 khoá nghiên cứu sinh thái — cùng cờ với R_ANALYSIS_MAP_FUNC
         tables = _bang_sinh_thai(v)
+    elif v.get("di_truyen"):  # 17/12/2026 (loại 12/23): SAP §4 khoá liên quan di truyền — cùng cờ với R_ANALYSIS_MAP_FUNC
+        tables = _bang_di_truyen(v)
     elif v.get("diem_xu_huong"):  # 06/12/2026 (M3): SAP §4 khoá IPTW — cùng cờ với R_ANALYSIS_MAP_FUNC
         tables = _bang_diem_xu_huong(v)
     elif v.get("nhi_thuc_am"):  # 06/12/2026 (M4): SAP §4 khoá nhị thức âm — cùng cờ với R_ANALYSIS_MAP_FUNC
@@ -4833,6 +4916,9 @@ def generate_artifact(study, topic, design_code, reporting_std,
     elif v.get("sinh_thai"):  # 17/12/2026 (loại 11/23): cùng cờ với R_ANALYSIS_MAP_FUNC
         analysis_name = (f"Nghiên cứu sinh thái — {dac_thu['phuong_phap']}; ước lượng chính là tỷ số tỷ suất mỗi "
                          f"{v.get('st_delta'):g} đơn vị phơi nhiễm khu vực")
+    elif v.get("di_truyen"):  # 17/12/2026 (loại 12/23): cùng cờ với R_ANALYSIS_MAP_FUNC
+        analysis_name = (f"Nghiên cứu liên quan di truyền — {dac_thu['phuong_phap']}; ước lượng chính là tỷ số chênh "
+                         "cho mỗi bản sao alen thứ yếu")
     elif v.get("diem_xu_huong"):  # 06/12/2026 (M3): cùng cờ với R_ANALYSIS_MAP_FUNC
         analysis_name = (f"Điểm xu hướng — {dac_thu['phuong_phap']}; ước lượng chính là "
                          + ("hiệu nguy cơ" if v.get("iptw_kieu") == "nhi_phan" else "hiệu trung bình")
@@ -5256,6 +5342,12 @@ def main():
     # bản vá này khuôn mã chuỗi cắt ngang ước lượng một tỷ lệ trên dữ liệu khu vực — G6-AUTO-09 chặn vì họ không thuộc SAP.
     v["sinh_thai"] = (not _loi_hd_pls
                       and "sinh_thai" in (HD.truong(_hd_pls, "phan_tich_chinh", "ho_mo_hinh") or []))
+    # 17/12/2026 (loại 12/23 — trọn vòng liên quan di truyền): SAP §4 khoá họ «di_truyen» (độc quyền của hợp đồng SAP)
+    # ⇒ 03_analysis.R gọi di_truyen_logistic() (hàm ở 00_setup.R) trên cột nhóm + kiểu gen theo ma trận (ap_di_truyen).
+    # Không bản vá này khuôn mã chuỗi bệnh–chứng coi kiểu gen ba mức như biến nhị phân — G6-AUTO-09 chặn vì họ của
+    # script không thuộc SAP.
+    v["di_truyen"] = (not _loi_hd_pls
+                      and "di_truyen" in (HD.truong(_hd_pls, "phan_tich_chinh", "ho_mo_hinh") or []))
     # 06/12/2026 (M3 — trọn vòng thuan_tap_diem_xu_huong): SAP §4 khoá họ «diem_xu_huong» (IPTW, độc quyền của hợp đồng
     # SAP) ⇒ 03_analysis.R gọi diem_xu_huong() (hàm ở 00_setup.R) theo nhóm/hiệp biến của ma trận (ap_diem_xu_huong).
     # Trước bản vá khuôn theo mã chuỗi (thuần tập + RR) sinh Poisson hiệu chỉnh — G6-AUTO-09 chặn vì họ «poisson» không
@@ -5399,6 +5491,8 @@ def main():
         _ly_do_vai_tro = ap_sccs(v, _study_meta_g6(out))
     if not _ly_do_vai_tro and v.get("sinh_thai"):
         _ly_do_vai_tro = ap_sinh_thai(v, _study_meta_g6(out))
+    if not _ly_do_vai_tro and v.get("di_truyen"):
+        _ly_do_vai_tro = ap_di_truyen(v, _study_meta_g6(out))
     if not _ly_do_vai_tro and v.get("diem_xu_huong"):
         _ly_do_vai_tro = ap_diem_xu_huong(v, out, effect_type)
     if not _ly_do_vai_tro and v.get("nhi_thuc_am"):
@@ -5536,6 +5630,11 @@ def main():
             sps, cb_sps = {}, ["chuỗi ca tự đối chứng: cú pháp SPSS (MATRIX — Newton–Raphson hợp lý đa thức trong từng "
                                "người, tương đương Poisson có điều kiện với offset log số ngày) do chay_sap_g6 "
                                "--kiem-cheo sinh theo đặc tả SAP — không có bản xem trước theo mô hình hồi quy"]
+        elif v.get("di_truyen"):  # 17/12/2026 (loại 12/23): LOGISTIC REGRESSION theo số bản sao alen + kiểm HWE
+            sps, cb_sps = {}, ["nghiên cứu liên quan di truyền: cú pháp SPSS (LOGISTIC REGRESSION với số bản sao alen "
+                               "thứ yếu là hiệp biến liên tục, CROSSTABS tần số kiểu gen và kiểm định xu hướng "
+                               "Cochran–Armitage) do chay_sap_g6 --kiem-cheo sinh theo đặc tả SAP — không có bản xem "
+                               "trước theo mô hình hồi quy"]
         elif v.get("sinh_thai"):  # 17/12/2026 (loại 11/23): GENLIN NEGBIN có offset — cú pháp do kiểm chéo sinh
             sps, cb_sps = {}, ["nghiên cứu sinh thái: cú pháp SPSS (GENLIN DISTRIBUTION=NEGBIN(MLE) LINK=LOG, OFFSET = "
                                "log số ca kỳ vọng, INITIAL từ bộ máy) do chay_sap_g6 --kiem-cheo sinh theo đặc tả SAP — "
@@ -5705,6 +5804,10 @@ def main():
             "sccs_cot":        ({"quan_sat": v.get("time_col"), "bien_co": v.get("outcome"),
                                  "phoi_nhiem": v.get("exposure"), "cua_so": list(v.get("sccs_cs") or ())}
                                 if v.get("sccs") else None),
+            # 17/12/2026 (loại 12/23): liên quan di truyền — nhóm bệnh–chứng + cột kiểu gen theo ma trận
+            "di_truyen":       bool(v.get("di_truyen")),
+            "dt_cot":          ({"nhom": v.get("outcome"), "kieu_gen": v.get("dt_kieu_gen"),
+                                 "covariates": list(v.get("covariates") or [])} if v.get("di_truyen") else None),
             # 17/12/2026 (loại 11/23): nghiên cứu sinh thái — cột khu vực theo ma trận + Δ G1
             "sinh_thai":       bool(v.get("sinh_thai")),
             "st_cot":          ({"outcome": v.get("outcome"), "ky_vong": v.get("st_ky_vong"),
@@ -6385,6 +6488,8 @@ def ham_r_setup(v: dict) -> str:
         return HAM_R_SCCS
     if v.get("sinh_thai"):  # 17/12/2026 (loại 11/23): 03_analysis.R gọi `sinh_thai_nb(`
         return HAM_R_SINH_THAI
+    if v.get("di_truyen"):  # 17/12/2026 (loại 12/23): 03_analysis.R gọi `di_truyen_logistic(`
+        return HAM_R_DI_TRUYEN
     if v.get("gop_mang_luoi"):  # 11/12/2026 (YC-06): 03_analysis.R gọi `gop_mang_luoi(`
         return HAM_R_GOP_MANG_LUOI
     return HAM_R_DIEM_XU_HUONG if v.get("diem_xu_huong") else ""
@@ -6446,6 +6551,44 @@ sinh_thai_nb <- function(df, o, e, x, d, cv = character(0)) {
 """
 
 
+#: 17/12/2026 (loại 12/23): hàm nghiên cứu liên quan di truyền nạp ở 00_setup.R khi SAP §4 khoá họ «di_truyen» —
+#: CÙNG công thức với bộ máy G6 (`mo_hinh_lien_quan_di_truyen.phan_tich`) và kịch bản kiểm chéo (`kich_ban_r`): logistic
+#: nhị thức với số bản sao alen thứ yếu là biến số (mô hình CỘNG TÍNH), mô hình kiểu gen 2 bậc tự do để so bằng tỷ số
+#: hợp lý, và kiểm định xu hướng Cochran–Armitage trên bảng kiểu gen. Đặt ở 00_setup.R để dòng mô hình chính của
+#: 03_analysis.R là lời gọi `di_truyen_logistic(` (G6-AUTO-09 đối chiếu họ «di_truyen» — 03_analysis.R không có `glm(`
+#: của họ logistic cá thể thông thường).
+HAM_R_DI_TRUYEN = """\
+# ---- Liên quan di truyền (SAP §4 họ «di_truyen») — cùng công thức bộ máy G6 (mo_hinh_lien_quan_di_truyen.py) ----
+di_truyen_logistic <- function(df, nh, kg, cv = character(0)) {
+  cot <- c(nh, kg, cv)
+  d0 <- df[stats::complete.cases(df[, cot, drop = FALSE]), cot, drop = FALSE]   # người có kiểu gen đọc được (SAP §6)
+  d0[[nh]] <- as.integer(d0[[nh]]); d0[[kg]] <- as.numeric(d0[[kg]])
+  ctl <- stats::glm.control(epsilon = 1e-14, maxit = 200)
+  fo <- stats::as.formula(paste(nh, "~", paste(c(kg, cv), collapse = " + ")))
+  m <- stats::glm(fo, data = d0, family = stats::binomial(), control = ctl)          # CỘNG TÍNH, hiệu chỉnh
+  m0 <- stats::glm(stats::as.formula(paste(nh, "~", kg)), data = d0,
+                   family = stats::binomial(), control = ctl)                        # CỘNG TÍNH, thô
+  rhs2 <- paste(c(paste0("factor(", kg, ")"), cv), collapse = " + ")
+  g2 <- stats::glm(stats::as.formula(paste(nh, "~", rhs2)), data = d0,
+                   family = stats::binomial(), control = ctl)                        # kiểu gen 2 bậc tự do
+  mhb <- stats::glm(stats::as.formula(paste(nh, "~", if (length(cv)) paste(cv, collapse = " + ") else "1")),
+                    data = d0, family = stats::binomial(), control = ctl)            # nền: chỉ hiệp biến
+  z <- stats::qnorm(0.975)
+  b_ <- stats::coef(m)[[kg]]; se <- sqrt(stats::vcov(m)[kg, kg])
+  bt <- stats::coef(m0)[[kg]]; st <- sqrt(stats::vcov(m0)[kg, kg])
+  tb <- table(factor(d0[[kg]], levels = 0:2), d0[[nh]])
+  n_ <- rowSums(tb); a_ <- tb[, "1"]; x_ <- 0:2; N <- sum(n_); R <- sum(a_)
+  u <- sum(x_ * (a_ - n_ * R / N))
+  v0 <- R * (N - R) / N^3 * (N * sum(x_^2 * n_) - sum(x_ * n_)^2)
+  list(mo_hinh = m, n = nrow(d0), or = exp(b_), ci = exp(b_ + c(-1, 1) * z * se),
+       or_tho = exp(bt), ci_tho = exp(bt + c(-1, 1) * z * st),
+       chi_xu_huong = u^2 / v0,
+       lr_2df = 2 * (as.numeric(stats::logLik(g2)) - as.numeric(stats::logLik(mhb))),
+       bang = tb)
+}
+"""
+
+
 def R_ANALYSIS_MAP_FUNC(design_code: str, v: dict, n_adjusted: int,
                          alpha: float, power: float,
                          effect_val, effect_type: str) -> str:
@@ -6477,6 +6620,8 @@ def R_ANALYSIS_MAP_FUNC(design_code: str, v: dict, n_adjusted: int,
         return _r03_sccs_with_vars(v)
     if v.get("sinh_thai"):  # 17/12/2026 (loại 11/23): SAP §4 khoá nghiên cứu sinh thái (họ «sinh_thai», độc quyền)
         return _r03_sinh_thai_with_vars(v)
+    if v.get("di_truyen"):  # 17/12/2026 (loại 12/23): SAP §4 khoá liên quan di truyền (họ «di_truyen», độc quyền)
+        return _r03_di_truyen_with_vars(v)
     if v.get("diem_xu_huong"):  # 06/12/2026 (M3): SAP §4 khoá IPTW (họ «diem_xu_huong», độc quyền) — trước nhánh effect_type
         return _r03_diem_xu_huong_with_vars(v)
     if v.get("nhi_thuc_am"):  # 06/12/2026 (M4): SAP §4 khoá nhị thức âm (họ «nhi_thuc_am», độc quyền) — trước nhánh RR
@@ -7072,6 +7217,30 @@ source(here::here("scripts", "00_setup.R"))
 # kq_tr <- sccs_poisson_dk(df, qs = "{qs}", bc = "{bc}", pn = "{pn}", a = {a}, b = {b}, w = {w2})   # kiểm phơi nhiễm phụ thuộc biến cố (cửa sổ trước {w2} ngày)
 # print(c(IRR = kq$irr, lo = ci_lo, hi = ci_hi, n = kq$n))
 message("03_analysis.R (chuỗi ca tự đối chứng) — Biến: {qs}/{bc}/{pn} | dữ liệu ĐÃ KHOÁ (G5)")
+"""
+
+
+def _r03_di_truyen_with_vars(v: dict) -> str:
+    """17/12/2026 (loại 12/23 — trọn vòng nghiên cứu liên quan di truyền): hồi quy logistic CỘNG TÍNH theo số bản sao
+    alen thứ yếu (SAP §4 họ «di_truyen»). Dòng mô hình chính (◆) là lời gọi `di_truyen_logistic(` (hàm nạp ở
+    00_setup.R — `HAM_R_DI_TRUYEN`) để G6-AUTO-09 đối chiếu họ «di_truyen». Số chính thức do chay_sap_g6 chạy và kiểm
+    chéo R/SPSS."""
+    o, x = v["outcome"], v.get("dt_kieu_gen") or v["exposure"]
+    hb = list(v.get("covariates") or [])
+    cv = "c(" + ", ".join(f'"{h}"' for h in hb) + ")"
+    return f"""\
+# 03_analysis.R — LIÊN QUAN DI TRUYỀN (SAP §4): logistic cộng tính theo số bản sao alen thứ yếu
+# Biến: nhóm bệnh–chứng={o} | kiểu gen={x} (0, 1, 2 bản sao alen thứ yếu — mô hình CỘNG TÍNH do G1 chốt trước)
+# Hiệp biến định trước (SAP §5): {", ".join(hb) or "không"}
+# Phân tích theo KIỂU GEN, không theo alen: bảng alen coi mỗi người là hai quan sát độc lập nên sai khi quần thể lệch
+# cân bằng Hardy–Weinberg (Sasieni 1997). Liên quan tìm được không nói về cơ chế ở mức phân tử (Price 2006).
+source(here::here("scripts", "00_setup.R"))
+# df <- readRDS(file.path(DATA_PROC, "df_clean.rds"))
+# kq <- di_truyen_logistic(df, nh = "{o}", kg = "{x}", cv = {cv})  # ◆ MÔ HÌNH CHÍNH (SAP §4) — liên quan di truyền
+# ci_lo <- kq$ci[1]; ci_hi <- kq$ci[2]   # ước lượng CHÍNH: OR mỗi bản sao alen thứ yếu (95%CI ci_lo; ci_hi)
+# print(c(OR = kq$or, lo = ci_lo, hi = ci_hi, OR_tho = kq$or_tho, n = kq$n))
+# print(c(xu_huong_chi = kq$chi_xu_huong, LR_2df = kq$lr_2df))   # Cochran–Armitage + mô hình kiểu gen 2 bậc tự do
+message("03_analysis.R (liên quan di truyền) — Biến: {o}/{x} | dữ liệu ĐÃ KHOÁ (G5)")
 """
 
 

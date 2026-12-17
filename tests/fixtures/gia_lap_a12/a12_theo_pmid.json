@@ -2608,6 +2608,55 @@
     "pubmed"
    ],
    "source": "pubmed"
+  },
+  "19189221": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
+  "15789306": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
+  "9423247": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
+  "11588398": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
+  "16862161": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
+  "26544900": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
+  "19422321": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
   }
  },
  "metadata": {
@@ -9028,6 +9077,138 @@
    "volume": "17",
    "issue": "14",
    "pages": "1623-34"
+  },
+  "19189221": {
+   "status": "resolved",
+   "title": "Strengthening the reporting of genetic association studies (STREGA): an extension of the STROBE statement.",
+   "authors": "Little J, Higgins JP, Ioannidis JP, Moher D, Gagnon F, von Elm E, Khoury MJ, Cohen B, Davey-Smith G, Grimshaw J, Scheet P, Gwinn M, Williamson RE, Zou GY, Hutchings K, Johnson CY, Tait V, Wiens M, Golding J, van Duijn C, McLaughlin J, Paterson A, Wells G, Fortier I, Freedman M, Zecevic M, King R, Infante-Rivard C, Stewart A, Birkett N",
+   "journal": "European journal of epidemiology",
+   "year": "2009",
+   "doi": "10.1007/s10654-008-9302-y",
+   "n_authors": 30,
+   "authors_6": [
+    "Little J",
+    "Higgins JP",
+    "Ioannidis JP",
+    "Moher D",
+    "Gagnon F",
+    "von Elm E"
+   ],
+   "journal_abbr": "Eur J Epidemiol",
+   "volume": "24",
+   "issue": "1",
+   "pages": "37-55"
+  },
+  "15789306": {
+   "status": "resolved",
+   "title": "A note on exact tests of Hardy-Weinberg equilibrium.",
+   "authors": "Wigginton JE, Cutler DJ, Abecasis GR",
+   "journal": "American journal of human genetics",
+   "year": "2005",
+   "doi": "10.1086/429864",
+   "n_authors": 3,
+   "authors_6": [
+    "Wigginton JE",
+    "Cutler DJ",
+    "Abecasis GR"
+   ],
+   "journal_abbr": "Am J Hum Genet",
+   "volume": "76",
+   "issue": "5",
+   "pages": "887-93"
+  },
+  "9423247": {
+   "status": "resolved",
+   "title": "From genotypes to genes: doubling the sample size.",
+   "authors": "Sasieni PD",
+   "journal": "Biometrics",
+   "year": "1997",
+   "doi": null,
+   "n_authors": 1,
+   "authors_6": [
+    "Sasieni PD"
+   ],
+   "journal_abbr": "Biometrics",
+   "volume": "53",
+   "issue": "4",
+   "pages": "1253-61"
+  },
+  "11588398": {
+   "status": "resolved",
+   "title": "Case-control studies of genetic markers: power and sample size approximations for Armitage's test for trend.",
+   "authors": "Slager SL, Schaid DJ",
+   "journal": "Human heredity",
+   "year": "2001",
+   "doi": "10.1159/000053370",
+   "n_authors": 2,
+   "authors_6": [
+    "Slager SL",
+    "Schaid DJ"
+   ],
+   "journal_abbr": "Hum Hered",
+   "volume": "52",
+   "issue": "3",
+   "pages": "149-53"
+  },
+  "16862161": {
+   "status": "resolved",
+   "title": "Principal components analysis corrects for stratification in genome-wide association studies.",
+   "authors": "Price AL, Patterson NJ, Plenge RM, Weinblatt ME, Shadick NA, Reich D",
+   "journal": "Nature genetics",
+   "year": "2006",
+   "doi": "10.1038/ng1847",
+   "n_authors": 6,
+   "authors_6": [
+    "Price AL",
+    "Patterson NJ",
+    "Plenge RM",
+    "Weinblatt ME",
+    "Shadick NA",
+    "Reich D"
+   ],
+   "journal_abbr": "Nat Genet",
+   "volume": "38",
+   "issue": "8",
+   "pages": "904-9"
+  },
+  "26544900": {
+   "status": "resolved",
+   "title": "CYP2C9 variants as a risk modifier of NSAID-related gastrointestinal bleeding: a case-control study.",
+   "authors": "Figueiras A, Estany-Gestal A, Aguirre C, Ruiz B, Vidal X, Carvajal A, Salado I, Salgado-Barreira A, Rodella L, Moretti U, Ibáñez L",
+   "journal": "Pharmacogenetics and genomics",
+   "year": "2016",
+   "doi": "10.1097/FPC.0000000000000186",
+   "n_authors": 11,
+   "authors_6": [
+    "Figueiras A",
+    "Estany-Gestal A",
+    "Aguirre C",
+    "Ruiz B",
+    "Vidal X",
+    "Carvajal A"
+   ],
+   "journal_abbr": "Pharmacogenet Genomics",
+   "volume": "26",
+   "issue": "2",
+   "pages": "66-73"
+  },
+  "19422321": {
+   "status": "resolved",
+   "title": "Genetically based impairment in CYP2C8- and CYP2C9-dependent NSAID metabolism as a risk factor for gastrointestinal bleeding: is a combination of pharmacogenomics and metabolomics required to improve personalized medicine?",
+   "authors": "Agúndez JA, García-Martín E, Martínez C",
+   "journal": "Expert opinion on drug metabolism & toxicology",
+   "year": "2009",
+   "doi": "10.1517/17425250902970998",
+   "n_authors": 3,
+   "authors_6": [
+    "Agúndez JA",
+    "García-Martín E",
+    "Martínez C"
+   ],
+   "journal_abbr": "Expert Opin Drug Metab Toxicol",
+   "volume": "5",
+   "issue": "6",
+   "pages": "607-20"
   }
  }
 }

@@ -445,7 +445,8 @@ def _ap_bien_the(rows: List[Dict[str, Any]], bien_the: Mapping[str, Any], kc: Op
     thuần tập ngẫu nhiên cùng mọi ca, xem `_sinh_ca_thuan_tap`. sccs (17/12/2026, loại 10/23): chuỗi ca tự đối chứng —
     mỗi dòng MỘT ca, ba cột ngày theo mô hình Farrington, xem `_sinh_sccs`. sinh_thai (17/12/2026, loại 11/23):
     nghiên cứu sinh thái — mỗi dòng MỘT khu vực, số ca theo nhị thức âm với offset số ca kỳ vọng, xem
-    `_sinh_sinh_thai`."""
+    `_sinh_sinh_thai`. di_truyen (17/12/2026, loại 12/23): liên quan di truyền — mỗi dòng MỘT người, kiểu gen rút
+    theo tần số của nhóm ca và nhóm chứng, xem `_sinh_di_truyen`."""
     p0 = float(g3.get("p0") or 0.3)
     eff = float(g3.get("effect_size") or 1.0)
     if bien_the.get("khong_kem") and kc and pn:
@@ -495,6 +496,9 @@ def _ap_bien_the(rows: List[Dict[str, Any]], bien_the: Mapping[str, Any], kc: Op
     sth = bien_the.get("sinh_thai")
     if sth:  # 17/12/2026 (loại 11/23): mỗi dòng một KHU VỰC — số ca, số ca kỳ vọng, phơi nhiễm và hiệp biến khu vực
         _sinh_sinh_thai(rows, sth, rng)
+    dtr = bien_the.get("di_truyen")
+    if dtr:  # 17/12/2026 (loại 12/23): mỗi dòng một NGƯỜI — kiểu gen theo tần số của nhóm ca và nhóm chứng
+        _sinh_di_truyen(rows, dtr, rng)
     dx = bien_the.get("diem_xu_huong")
     if dx:
         _sinh_diem_xu_huong(rows, dx, rng)
@@ -885,6 +889,29 @@ def _sinh_sinh_thai(rows: List[Dict[str, Any]], st: Mapping[str, Any], rng: rand
         r[st["cot_ky_vong"]] = e
         r[st["cot_phoi_nhiem"]] = round(x, 1)
         r[st["cot_ket_cuc"]] = _poisson(rng, e * math.exp(lp) * gamma)
+
+
+def _sinh_di_truyen(rows: List[Dict[str, Any]], dt: Mapping[str, Any], rng: random.Random) -> None:
+    """Dữ liệu MÔ PHỎNG cho NGHIÊN CỨU LIÊN QUAN DI TRUYỀN (17/12/2026 — phạm vi mọi loại nghiên cứu, loại 12/23).
+    Sửa tại chỗ.
+
+    Mỗi dòng MỘT người đã có sẵn nhóm bệnh–chứng (`cot_nhom`: 1 = ca, 0 = chứng) do khuôn bệnh–chứng sinh. Kiểu gen
+    (`cot_kieu_gen`: số bản sao alen thứ yếu 0/1/2) rút theo ĐÚNG phân bố mà bộ tính G3
+    (`co_mau_bien_the.co_mau_di_truyen`, Slager & Schaid 2001) giả định — một nguồn sự thật cho cả hai: tần số kiểu gen
+    ở nhóm CHỨNG theo Wright với hệ số nội phối F (`hwe_f`; 0 ⇒ đúng cân bằng Hardy–Weinberg), ở nhóm CA tỷ lệ với
+    qᵢ·OR^i (mô hình log-cộng tính, `or_moi_alen`). Không dùng lâm sàng."""
+    import co_mau_bien_the as CM  # noqa: PLC0415 — bộ tính G3 là nguồn của tần số kiểu gen
+
+    q = CM.tan_so_kieu_gen_chung(float(dt["maf"]), float(dt.get("hwe_f") or 0.0))
+    pc = CM.tan_so_kieu_gen_ca(q, float(dt["or_moi_alen"]))
+    nh, cot = str(dt["cot_nhom"]), str(dt["cot_kieu_gen"])
+    cot_dt, ty_le = dt.get("cot_dan_toc"), float(dt.get("ty_le_kinh") or 0.0)
+    for r in rows:
+        v = str(r.get(nh, "")).strip()
+        ca = v in ("1", "1.0") or v.lower() in ("ca", "case")
+        r[cot] = rng.choices((0, 1, 2), weights=(pc if ca else q))[0]
+        if cot_dt:  # dân tộc tự khai — rút ĐỘC LẬP với nhóm và với kiểu gen (ghép theo dân tộc ⇒ cùng phân bố hai nhóm)
+            r[str(cot_dt)] = 1 if rng.random() < ty_le else 0
 
 
 def _sinh_diem_xu_huong(rows: List[Dict[str, Any]], dx: Mapping[str, Any], rng: random.Random) -> None:
@@ -1954,6 +1981,11 @@ class TronVong:
         # phóng đại phương sai (cùng chữ ở SAP §4 của biến thể)
         ("hiệp biến cấp khu vực", ("hiệp biến cấp khu vực định trước", "hiệp biến cấp khu vực")),
         ("hệ số phóng đại phương sai", ("hệ số phóng đại phương sai",)),
+        # 17/12/2026 (loại 12/23, liên quan di truyền): lỗi định kiểu gen ⇒ mẫu lặp mù và cân bằng Hardy–Weinberg
+        # ở nhóm chứng; phân tầng quần thể ⇒ cùng quần thể nguồn và ghép theo dân tộc (cùng chữ ở SAP §5)
+        ("mẫu lặp mù", ("mẫu lặp mù",)),
+        ("cân bằng Hardy–Weinberg", ("cân bằng Hardy–Weinberg",)),
+        ("ghép theo dân tộc", ("ghép theo dân tộc",)),
     )
 
     @staticmethod
@@ -3178,7 +3210,7 @@ class TronVong:
                 "its_doc_truoc", "ts_hieu_ty_le", "ts_hieu_tb", "dl_hieu_doc", "ct_shr", "ct_hr_nn", "dx_rd", "dx_rr",
                 "nb_irr", "dt_chech", "dt_loa_duoi", "dt_loa_tren", "dt_icc", "mn_ty_le", "mr_ivw", "mr_egger",
                 "mr_trung_vi", "n1_gop", "ctt_hr", "ctt_hr_phu", "sccs_irr", "sccs_irr_truoc", "st_rr",
-                "st_rr_qp")
+                "st_rr_qp", "dtr_or", "dtr_or_tho", "dtr_or_troi")
 
     def _uoc_luong(self, lay: str, gate: str) -> Optional[Dict[str, Any]]:
         tom = _doc_json(self.out / f"{gate}_analysis_summary.json")
@@ -3297,6 +3329,18 @@ class TronVong:
             t = bang.get("nguy_co" if lay == "sccs_irr" else "truoc") or (
                 {} if lay == "sccs_irr" else dt.get("kiem_truoc") or {})
             return kq(t.get("irr"), t.get("irr_ci_95"), t.get("p"), tep_tom, 2)
+        if lay in ("dtr_or", "dtr_or_tho", "dtr_or_troi"):
+            # 17/12/2026 (loại 12/23 — trọn vòng benh_chung_di_truyen): liên quan di truyền — tỷ số chênh mỗi bản
+            # sao alen thứ yếu của mô hình CỘNG TÍNH hiệu chỉnh (dtr_or, ước lượng chính), của mô hình thô chỉ
+            # kiểu gen (dtr_or_tho, STROBE 16a) hoặc của mô hình TRỘI (dtr_or_troi, phân tích bổ sung); thang tỷ
+            # số.
+            # Chỉ đọc khi tóm tắt là lượt liên quan di truyền.
+            if tom.get("loai_dac_thu") != "di_truyen":
+                return None
+            t = (dt.get("or_moi_alen") if lay == "dtr_or" else
+                 (dt.get("tho") or {}).get("or") if lay == "dtr_or_tho" else
+                 ((dt.get("mo_hinh_khac") or {}).get("troi") or {}).get("or"))
+            return kq((t or {}).get("uoc"), (t or {}).get("ci_95"), (t or {}).get("p"), tep_tom, 2)
         if lay in ("st_rr", "st_rr_qp"):
             # 17/12/2026 (loại 11/23 — trọn vòng cat_ngang_sinh_thai): nghiên cứu sinh thái — tỷ số tỷ suất mỗi Δ
             # đơn vị phơi nhiễm của nhị thức âm (st_rr, ước lượng chính) hoặc quasi-Poisson (st_rr_qp, phân tích bổ

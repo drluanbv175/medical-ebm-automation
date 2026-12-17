@@ -108,6 +108,7 @@ KICH_BAN = {
     # 17/12/2026: nghiên cứu sinh thái (đơn vị là xã/phường, nhị thức âm offset log số ca kỳ vọng) — biến thể
     # ecological
     "cross_sectional_sinh_thai": "cat_ngang_sinh_thai",
+    "case_control_di_truyen": "benh_chung_di_truyen",
 }
 # 17/11/2026 — kịch bản CHÂN THỰC (gia_lap_chan_thuc): cùng cổng phán + ước lượng chính phải tìm lại tham số thật.
 CHAN_THUC = {f"{t}_chan_thuc": f"{t}_chan_thuc" for t in ("rct", "cross_sectional", "cohort", "case_control",

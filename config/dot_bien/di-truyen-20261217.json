@@ -1,0 +1,413 @@
+{
+  "ghi_chu": "Mảnh của PR biến thể nghiên cứu liên quan di truyền (17/12/2026 — genetic_association, loại 12/23; STROBE 2007 của mã chuỗi bệnh–chứng CỘNG phần bổ sung STREGA 2009 PMID 19189221, Wigginton 2005 PMID 15789306 kiểm định CHÍNH XÁC Hardy–Weinberg, Sasieni 1997 PMID 9423247 phân tích theo kiểu gen, Slager & Schaid 2001 PMID 11588398 cỡ mẫu theo lực kiểm định xu hướng, Price 2006 PMID 16862161 phân tầng quần thể): bộ máy `mo_hinh_lien_quan_di_truyen` (logistic cộng tính Newton–Raphson khớp R glm binomial tới 1e-12, Hardy–Weinberg chính xác, Cochran–Armitage, mô hình trội/lặn/2 bậc tự do), bộ tính số ca–chứng, họ SAP «di_truyen» độc quyền, kịch bản trọn vòng case_control_di_truyen.",
+  "dot_bien": [
+    {
+      "ma": "DT-MA-CHUOI",
+      "chot": "[Di truyền] Biến thể ghim mã chuỗi bệnh–chứng",
+      "tep": "tools/bien_the_thiet_ke.py",
+      "cu": "\"ten\": \"nghiên cứu liên quan di truyền (genetic association), bệnh–chứng, một biến thể định trước\",\n    \"ma_chuoi\": (\"case_control\",),",
+      "moi": "\"ten\": \"nghiên cứu liên quan di truyền (genetic association), bệnh–chứng, một biến thể định trước\",\n    \"ma_chuoi\": (\"cohort\",),",
+      "test": "tests/test_bien_the_di_truyen_20261217.py"
+    },
+    {
+      "ma": "DT-BI-DANH",
+      "chot": "[Di truyền] Bí danh benh_chung_di_truyen trỏ về biến thể",
+      "tep": "tools/bien_the_thiet_ke.py",
+      "cu": "\"benh_chung_di_truyen\": \"genetic_association\"})",
+      "moi": "\"benh_chung_di_truyen_tat\": \"genetic_association\"})",
+      "test": "tests/test_bien_the_di_truyen_20261217.py"
+    },
+    {
+      "ma": "DT-CO-MAU-RIENG",
+      "chot": "[Di truyền] Biến thể khai cỡ mẫu RIÊNG (Slager & Schaid 2001)",
+      "tep": "tools/bien_the_thiet_ke.py",
+      "cu": "\"co_mau\": \"rieng\", \"nguon_co_mau\": (_SLAGER_SCHAID_2001, _SASIENI_1997),",
+      "moi": "\"co_mau\": \"ma_chuoi\", \"nguon_co_mau\": (_SLAGER_SCHAID_2001, _SASIENI_1997),",
+      "test": "tests/test_bien_the_di_truyen_20261217.py"
+    },
+    {
+      "ma": "DT-CHUAN-STREGA",
+      "chot": "[Di truyền] Khoá chuẩn báo cáo là «STREGA 2009»",
+      "tep": "tools/bien_the_thiet_ke.py",
+      "cu": "_STREGA = (\"STREGA 2009\", \"Little J và cs. Eur J Epidemiol 2009;24(1):37-55\", \"19189221\")",
+      "moi": "_STREGA = (\"STREGA 2009b\", \"Little J và cs. Eur J Epidemiol 2009;24(1):37-55\", \"19189221\")",
+      "test": "tests/test_bien_the_di_truyen_20261217.py"
+    },
+    {
+      "ma": "DT-MUC-PHOI-NHIEM",
+      "chot": "[Di truyền] Mục định kiểu gen in ở phần phơi nhiễm (STROBE 7, 8)",
+      "tep": "tools/bien_the_thiet_ke.py",
+      "cu": "\"muc_tai_phoi_nhiem\": (\"chon_gen_bien_the\", \"dinh_kieu_gen\"),",
+      "moi": "\"muc_tai_phoi_nhiem\": (),",
+      "test": "tests/test_bien_the_di_truyen_20261217.py"
+    },
+    {
+      "ma": "DT-MH-KIEU-GEN-012",
+      "chot": "[Di truyền] Từ chối kiểu gen ngoài 0/1/2",
+      "tep": "tools/mo_hinh_lien_quan_di_truyen.py",
+      "cu": "raise TuChoi(f\"liên quan di truyền — dòng {i}: kiểu gen «{kieu_gen}» = {r.get(kieu_gen)!r} phải là số bản ",
+      "moi": "pass  # raise TuChoi(f\"liên quan di truyền — dòng {i}: kiểu gen «{kieu_gen}» = {r.get(kieu_gen)!r} phải là số bản ",
+      "test": "tests/test_bien_the_di_truyen_20261217.py"
+    },
+    {
+      "ma": "DT-MH-DON-HINH",
+      "chot": "[Di truyền] Từ chối biến thể đơn hình trong mẫu",
+      "tep": "tools/mo_hinh_lien_quan_di_truyen.py",
+      "cu": "if float(np.ptp(g)) == 0.0:",
+      "moi": "if float(np.ptp(g)) < 0.0:",
+      "test": "tests/test_bien_the_di_truyen_20261217.py"
+    },
+    {
+      "ma": "DT-MH-HAI-NHOM",
+      "chot": "[Di truyền] Từ chối mẫu thiếu một nhóm (chỉ ca hoặc chỉ chứng)",
+      "tep": "tools/mo_hinh_lien_quan_di_truyen.py",
+      "cu": "raise TuChoi(f\"liên quan di truyền — thiếu một nhóm (ca {n_ca}, chứng {n_chung}): cần cả ca và chứng\")",
+      "moi": "pass  # thiếu một nhóm",
+      "test": "tests/test_bien_the_di_truyen_20261217.py"
+    },
+    {
+      "ma": "DT-MH-MAF-2N",
+      "chot": "[Di truyền] Tần số alen thứ yếu = (n₁ + 2n₂)/(2n)",
+      "tep": "tools/mo_hinh_lien_quan_di_truyen.py",
+      "cu": "k, m = d[\"1\"] + 2 * d[\"2\"], 2 * n",
+      "moi": "k, m = d[\"1\"] + d[\"2\"], 2 * n",
+      "test": "tests/test_bien_the_di_truyen_20261217.py"
+    },
+    {
+      "ma": "DT-HWE-ALEN-HIEM",
+      "chot": "[Di truyền] Hoán vai để tham số hoá theo alen HIẾM",
+      "tep": "tools/mo_hinh_lien_quan_di_truyen.py",
+      "cu": "if n_b > n_a:                  # bài báo tham số hoá theo alen HIẾM; hoán vai khi cần (p không đổi)",
+      "moi": "if n_b < n_a:                  # bài báo tham số hoá theo alen HIẾM; hoán vai khi cần (p không đổi)",
+      "test": "tests/test_bien_the_di_truyen_20261217.py"
+    },
+    {
+      "ma": "DT-HWE-NEO-CHAN-LE",
+      "chot": "[Di truyền] Neo đệ quy cùng tính chẵn lẻ với số alen thứ yếu",
+      "tep": "tools/mo_hinh_lien_quan_di_truyen.py",
+      "cu": "if (n_b - giua) % 2 != 0:\n        giua += 1",
+      "moi": "if (n_b - giua) % 2 == 0:\n        giua += 1",
+      "test": "tests/test_bien_the_di_truyen_20261217.py"
+    },
+    {
+      "ma": "DT-HWE-DE-QUY-XUONG",
+      "chot": "[Di truyền] Đệ quy xuống: hệ số 4·(n_bb+1)(n_aa+1)",
+      "tep": "tools/mo_hinh_lien_quan_di_truyen.py",
+      "cu": "w[h - 2] = w[h] * h * (h - 1.0) / (4.0 * (n_bb_h + 1.0) * (n_aa_h + 1.0))",
+      "moi": "w[h - 2] = w[h] * h * (h - 1.0) / (2.0 * (n_bb_h + 1.0) * (n_aa_h + 1.0))",
+      "test": "tests/test_bien_the_di_truyen_20261217.py"
+    },
+    {
+      "ma": "DT-HWE-DE-QUY-LEN",
+      "chot": "[Di truyền] Đệ quy lên: hệ số 4·n_bb·n_aa",
+      "tep": "tools/mo_hinh_lien_quan_di_truyen.py",
+      "cu": "w[h + 2] = w[h] * 4.0 * n_bb_h * n_aa_h / ((h + 2.0) * (h + 1.0))",
+      "moi": "w[h + 2] = w[h] * 2.0 * n_bb_h * n_aa_h / ((h + 2.0) * (h + 1.0))",
+      "test": "tests/test_bien_the_di_truyen_20261217.py"
+    },
+    {
+      "ma": "DT-HWE-HAI-PHIA",
+      "chot": "[Di truyền] p hai phía cộng MỌI cấu hình xác suất ≤ cấu hình quan sát",
+      "tep": "tools/mo_hinh_lien_quan_di_truyen.py",
+      "cu": "p = sum(v / tong for v in w.values() if v / tong <= nguong)",
+      "moi": "p = sum(v / tong for v in w.values() if v / tong < nguong)",
+      "test": "tests/test_bien_the_di_truyen_20261217.py"
+    },
+    {
+      "ma": "DT-HWE-BANG-KHONG-NHAT-QUAN",
+      "chot": "[Di truyền] Từ chối bảng kiểu gen không nhất quán",
+      "tep": "tools/mo_hinh_lien_quan_di_truyen.py",
+      "cu": "raise TuChoi(f\"Hardy–Weinberg — bảng kiểu gen không nhất quán (dị hợp {n_ab}, alen thứ yếu {n_b})\")",
+      "moi": "return {\"n\": n, \"p_chinh_xac\": 1.0}",
+      "test": "tests/test_bien_the_di_truyen_20261217.py"
+    },
+    {
+      "ma": "DT-HWE-YATES",
+      "chot": "[Di truyền] χ² đối chiếu hiệu chỉnh Yates",
+      "tep": "tools/mo_hinh_lien_quan_di_truyen.py",
+      "cu": "x2 = (sum((abs(o - e) - 0.5) ** 2 / e for o, e in zip(qs, kv) if e > 0) if min(kv) > 0 else None)",
+      "moi": "x2 = (sum((o - e) ** 2 / e for o, e in zip(qs, kv) if e > 0) if min(kv) > 0 else None)",
+      "test": "tests/test_bien_the_di_truyen_20261217.py"
+    },
+    {
+      "ma": "DT-CA-U-CO-DIEM",
+      "chot": "[Di truyền] U = Σ xᵢ(aᵢ − nᵢR/N) — có nhân điểm kiểu gen",
+      "tep": "tools/mo_hinh_lien_quan_di_truyen.py",
+      "cu": "u = sum(x[k] * (a[k] - nn[k] * R / N) for k in range(3))",
+      "moi": "u = sum((a[k] - nn[k] * R / N) for k in range(3))",
+      "test": "tests/test_bien_the_di_truyen_20261217.py"
+    },
+    {
+      "ma": "DT-CA-VAR-N3",
+      "chot": "[Di truyền] Var₀(U) = R(N − R)/N³ · (N Σ xᵢ²nᵢ − (Σ xᵢnᵢ)²)",
+      "tep": "tools/mo_hinh_lien_quan_di_truyen.py",
+      "cu": "var0 = R * (N - R) / (N ** 3) * (N * s2 - s1 * s1)",
+      "moi": "var0 = R * (N - R) / (N ** 2) * (N * s2 - s1 * s1)",
+      "test": "tests/test_bien_the_di_truyen_20261217.py"
+    },
+    {
+      "ma": "DT-CA-VAR-DUONG",
+      "chot": "[Di truyền] Phương sai 0 (một kiểu gen) ⇒ không ra χ²",
+      "tep": "tools/mo_hinh_lien_quan_di_truyen.py",
+      "cu": "    if var0 <= 0:\n        return {\"u\": u, \"var_0\": var0, \"chi_binh_phuong\": None, \"p\": None,",
+      "moi": "    if var0 < 0:\n        return {\"u\": u, \"var_0\": var0, \"chi_binh_phuong\": None, \"p\": None,",
+      "test": "tests/test_bien_the_di_truyen_20261217.py"
+    },
+    {
+      "ma": "DT-LG-FISHER",
+      "chot": "[Di truyền] Thông tin Fisher = Xᵀ·diag(p(1−p))·X (khớp glm binomial của R)",
+      "tep": "tools/mo_hinh_lien_quan_di_truyen.py",
+      "cu": "        info = (X * (p * (1 - p))[:, None]).T @ X\n        try:",
+      "moi": "        info = (X * p[:, None]).T @ X\n        try:",
+      "test": "tests/test_bien_the_di_truyen_20261217.py"
+    },
+    {
+      "ma": "DT-LG-HOI-TU",
+      "chot": "[Di truyền] Newton–Raphson không hội tụ ⇒ từ chối",
+      "tep": "tools/mo_hinh_lien_quan_di_truyen.py",
+      "cu": "    if np.max(np.abs(buoc)) > 1e-8:\n        raise TuChoi(\"liên quan di truyền — Newton–Raphson không hội tụ sau 100 vòng\")",
+      "moi": "    if np.max(np.abs(buoc)) > 1e8:\n        raise TuChoi(\"liên quan di truyền — Newton–Raphson không hội tụ sau 100 vòng\")",
+      "test": "tests/test_bien_the_di_truyen_20261217.py"
+    },
+    {
+      "ma": "DT-LG-TACH-HOAN-TOAN",
+      "chot": "[Di truyền] Hệ số phân kỳ (tách hoàn toàn) ⇒ từ chối",
+      "tep": "tools/mo_hinh_lien_quan_di_truyen.py",
+      "cu": "if not np.all(np.isfinite(b)) or np.max(np.abs(b)) > BETA_PHAN_KY:",
+      "moi": "if not np.all(np.isfinite(b)):",
+      "test": "tests/test_bien_the_di_truyen_20261217.py"
+    },
+    {
+      "ma": "DT-LG-SE-CHEO",
+      "chot": "[Di truyền] SE lấy căn phần tử CHÉO của ma trận hiệp phương sai",
+      "tep": "tools/mo_hinh_lien_quan_di_truyen.py",
+      "cu": "b, s = float(beta[k]), float(math.sqrt(var[k, k]))",
+      "moi": "b, s = float(beta[k]), float(math.sqrt(var[0, 0]))",
+      "test": "tests/test_bien_the_di_truyen_20261217.py"
+    },
+    {
+      "ma": "DT-LG-OR-MU",
+      "chot": "[Di truyền] Tỷ số chênh = exp(β), KTC đổi từ thang log",
+      "tep": "tools/mo_hinh_lien_quan_di_truyen.py",
+      "cu": "return {\"uoc\": math.exp(h[\"uoc\"]), \"ci_95\": [math.exp(h[\"ci_95\"][0]), math.exp(h[\"ci_95\"][1])], \"p\": h[\"p\"],",
+      "moi": "return {\"uoc\": h[\"uoc\"], \"ci_95\": [math.exp(h[\"ci_95\"][0]), math.exp(h[\"ci_95\"][1])], \"p\": h[\"p\"],",
+      "test": "tests/test_bien_the_di_truyen_20261217.py"
+    },
+    {
+      "ma": "DT-MH-TROI-LAN",
+      "chot": "[Di truyền] Mô hình trội g ≥ 1, lặn g ≥ 2",
+      "tep": "tools/mo_hinh_lien_quan_di_truyen.py",
+      "cu": "z = (g >= 1).astype(float) if dang == \"troi\" else (g >= 2).astype(float)",
+      "moi": "z = (g >= 2).astype(float) if dang == \"troi\" else (g >= 2).astype(float)",
+      "test": "tests/test_bien_the_di_truyen_20261217.py"
+    },
+    {
+      "ma": "DT-MH-2DF-LR",
+      "chot": "[Di truyền] LR 2 bậc tự do = 2·(ll − ll nền)",
+      "tep": "tools/mo_hinh_lien_quan_di_truyen.py",
+      "cu": "lr = 2.0 * (m[\"ll\"] - ll_hang_so)",
+      "moi": "lr = (m[\"ll\"] - ll_hang_so)",
+      "test": "tests/test_bien_the_di_truyen_20261217.py"
+    },
+    {
+      "ma": "DT-MH-2DF-NEN-HIEP-BIEN",
+      "chot": "[Di truyền] Nền của LR 2 bậc tự do GỒM hiệp biến",
+      "tep": "tools/mo_hinh_lien_quan_di_truyen.py",
+      "cu": "X0 = np.column_stack([np.ones(len(y)), *(H.T if hb else [])])",
+      "moi": "X0 = np.ones((len(y), 1))",
+      "test": "tests/test_bien_the_di_truyen_20261217.py"
+    },
+    {
+      "ma": "DT-MH-THO-CHI-KIEU-GEN",
+      "chot": "[Di truyền] Ước lượng thô chỉ có kiểu gen (STROBE 16a)",
+      "tep": "tools/mo_hinh_lien_quan_di_truyen.py",
+      "cu": "m_tho = khop_logistic(X[:, :2], y)",
+      "moi": "m_tho = khop_logistic(X, y)",
+      "test": "tests/test_bien_the_di_truyen_20261217.py"
+    },
+    {
+      "ma": "DT-CM-BO-TINH",
+      "chot": "[Di truyền] Loại khai có bộ tính cỡ mẫu riêng",
+      "tep": "tools/co_mau_bien_the.py",
+      "cu": "BIEN_THE_CO_BO_TINH = BIEN_THE_CO_BO_TINH + (\"genetic_association\",)",
+      "moi": "BIEN_THE_CO_BO_TINH = BIEN_THE_CO_BO_TINH + (\"genetic_association_tat\",)",
+      "test": "tests/test_bien_the_di_truyen_20261217.py"
+    },
+    {
+      "ma": "DT-CM-NGUON",
+      "chot": "[Di truyền] Bộ tính khai nguồn có PMID (đề cương nộp chép thành trích dẫn — STROBE 10)",
+      "tep": "tools/co_mau_bien_the.py",
+      "cu": "\"genetic_association\": \"Slager & Schaid 2001, PMID 11588398; Sasieni 1997, PMID 9423247\",",
+      "moi": "\"genetic_association_tat\": \"Slager & Schaid 2001, PMID 11588398; Sasieni 1997, PMID 9423247\",",
+      "test": "tests/test_bien_the_di_truyen_20261217.py"
+    },
+    {
+      "ma": "DT-CM-KHOA-HIEU-UNG",
+      "chot": "[Di truyền] Khoá hiệu ứng của loại là or_moi_alen (độ nhạy hệ số)",
+      "tep": "tools/co_mau_bien_the.py",
+      "cu": "_KHOA_HIEU_UNG[\"genetic_association\"] = \"or_moi_alen\"",
+      "moi": "_KHOA_HIEU_UNG[\"genetic_association\"] = \"hieu_ung\"",
+      "test": "tests/test_bien_the_di_truyen_20261217.py"
+    },
+    {
+      "ma": "DT-CM-HE-SO-LOG",
+      "chot": "[Di truyền] Hệ số độ nhạy nhân trên thang LOG của tỷ số chênh",
+      "tep": "tools/co_mau_bien_the.py",
+      "cu": "    elif ma in (\"competing_risks\", \"case_cohort\", \"self_controlled_case_series\", \"ecological\",\n                    \"genetic_association\"):",
+      "moi": "    elif ma in (\"competing_risks\", \"case_cohort\", \"self_controlled_case_series\", \"ecological\"):",
+      "test": "tests/test_bien_the_di_truyen_20261217.py"
+    },
+    {
+      "ma": "DT-CM-WRIGHT",
+      "chot": "[Di truyền] Tần số kiểu gen nhóm chứng theo Wright (hệ số nội phối F)",
+      "tep": "tools/co_mau_bien_the.py",
+      "cu": "q = ((1 - maf) ** 2 + h, 2 * maf * (1 - maf) - 2 * h, maf * maf + h)",
+      "moi": "q = ((1 - maf) ** 2 + h, 2 * maf * (1 - maf) - h, maf * maf + h)",
+      "test": "tests/test_bien_the_di_truyen_20261217.py"
+    },
+    {
+      "ma": "DT-CM-CA-OR-MU",
+      "chot": "[Di truyền] Tần số kiểu gen nhóm ca pᵢ ∝ qᵢ·OR^xᵢ",
+      "tep": "tools/co_mau_bien_the.py",
+      "cu": "w = [q[i] * or_moi_alen ** GEN_DIEM[i] for i in range(3)]",
+      "moi": "w = [q[i] * or_moi_alen * GEN_DIEM[i] for i in range(3)]",
+      "test": "tests/test_bien_the_di_truyen_20261217.py"
+    },
+    {
+      "ma": "DT-CM-V0-GOP",
+      "chot": "[Di truyền] Phương sai dưới giả thuyết không tính trên tần số GỘP",
+      "tep": "tools/co_mau_bien_the.py",
+      "cu": "\"v0\": c * var_g, \"v1\": (k * k * var_p + k * var_q) / ((1 + k) ** 2)}",
+      "moi": "\"v0\": c * var_q, \"v1\": (k * k * var_p + k * var_q) / ((1 + k) ** 2)}",
+      "test": "tests/test_bien_the_di_truyen_20261217.py"
+    },
+    {
+      "ma": "DT-CM-CAN-HAI-PHIA",
+      "chot": "[Di truyền] Cỡ mẫu dùng z₁₋α/₂ (hai phía) và z₁₋β",
+      "tep": "tools/co_mau_bien_the.py",
+      "cu": "can = ((_N.inv_cdf(1 - alpha / 2) * math.sqrt(d[\"v0\"]) + _N.inv_cdf(luc) * math.sqrt(d[\"v1\"]))",
+      "moi": "can = ((_N.inv_cdf(1 - alpha) * math.sqrt(d[\"v0\"]) + _N.inv_cdf(luc) * math.sqrt(d[\"v1\"]))",
+      "test": "tests/test_bien_the_di_truyen_20261217.py"
+    },
+    {
+      "ma": "DT-CM-C-TY-LE",
+      "chot": "[Di truyền] Mẫu số có c = k/(1 + k) của tỷ lệ chứng trên ca",
+      "tep": "tools/co_mau_bien_the.py",
+      "cu": "           / (d[\"c\"] * d[\"chenh\"])) ** 2",
+      "moi": "           / (d[\"chenh\"])) ** 2",
+      "test": "tests/test_bien_the_di_truyen_20261217.py"
+    },
+    {
+      "ma": "DT-CM-CHUNG-TRAN",
+      "chot": "[Di truyền] Số chứng làm tròn LÊN theo tỷ lệ chứng trên ca",
+      "tep": "tools/co_mau_bien_the.py",
+      "cu": "n_chung = max(2, math.ceil(ty_le_chung * n_ca - 1e-9))",
+      "moi": "n_chung = max(2, math.floor(ty_le_chung * n_ca + 1e-9))",
+      "test": "tests/test_bien_the_di_truyen_20261217.py"
+    },
+    {
+      "ma": "DT-CM-LUC-TU",
+      "chot": "[Di truyền] Lực = Φ((√R·c·chênh − z₁₋α/₂√v₀)/√v₁)",
+      "tep": "tools/co_mau_bien_the.py",
+      "cu": "tu = math.sqrt(n_ca) * d[\"c\"] * d[\"chenh\"] - _N.inv_cdf(1 - alpha / 2) * math.sqrt(d[\"v0\"])",
+      "moi": "tu = math.sqrt(n_ca) * d[\"chenh\"] - _N.inv_cdf(1 - alpha / 2) * math.sqrt(d[\"v0\"])",
+      "test": "tests/test_bien_the_di_truyen_20261217.py"
+    },
+    {
+      "ma": "DT-HD-HO-DOC-QUYEN",
+      "chot": "[Di truyền] SAP §4 liên quan di truyền chỉ ra MỘT họ «di_truyen»",
+      "tep": "tools/hop_dong_sap.py",
+      "cu": "    if (_co_di_truyen(sap4) and not (ho & {\"roc\", \"logistic_dk\", \"cox\"}) and not _co_do_lap(sap4)\n            and not any(t in bd for t in _GOP_TUONG_MINH)):\n        return {\"di_truyen\"}",
+      "moi": "    if False:\n        return {\"di_truyen\"}",
+      "test": "tests/test_bien_the_di_truyen_20261217.py"
+    },
+    {
+      "ma": "DT-HD-DI-TRUYEN-TRAN",
+      "chot": "[Di truyền] «di truyền» trần không đủ để nhận họ di_truyen",
+      "tep": "tools/hop_dong_sap.py",
+      "cu": "_DI_TRUYEN_RE = re.compile(r\"\\b(?:lien quan|nghien cuu|phan tich|hoi quy|thiet ke)\\s+di truyen\\b\"",
+      "moi": "_DI_TRUYEN_RE = re.compile(r\"\\bdi truyen\\b\"",
+      "test": "tests/test_bien_the_di_truyen_20261217.py"
+    },
+    {
+      "ma": "DT-HD-BO-O-TRONG",
+      "chot": "[Di truyền] Dò họ sau khi bỏ ô «[…]» chưa điền của SAP §4",
+      "tep": "tools/hop_dong_sap.py",
+      "cu": "return bool(_DI_TRUYEN_RE.search(re.sub(r\"\\[[^\\]]*\\]\", \" \", bo_dau_d(sap4 or \"\"))))",
+      "moi": "return bool(_DI_TRUYEN_RE.search(bo_dau_d(sap4 or \"\")))",
+      "test": "tests/test_bien_the_di_truyen_20261217.py"
+    },
+    {
+      "ma": "DT-G6-HAM-CHUNG",
+      "chot": "[Di truyền] Cổng G6 nhận di_truyen_logistic( trên dòng thi hành",
+      "tep": "tools/g6_quality_gate.py",
+      "cu": "(\"di_truyen\", re.compile(r\"\\bdi_truyen_logistic\\s*\\(\")),",
+      "moi": "(\"di_truyen\", re.compile(r\"\\bdi_truyen_logistic_tat\\s*\\(\")),",
+      "test": "tests/test_bien_the_di_truyen_20261217.py"
+    },
+    {
+      "ma": "DT-G6-HO-SAP",
+      "chot": "[Di truyền] Họ script «di_truyen» khớp họ SAP «di_truyen»",
+      "tep": "tools/g6_quality_gate.py",
+      "cu": "               \"di_truyen\": {\"di_truyen\"}}",
+      "moi": "               \"di_truyen\": {\"logistic\"}}",
+      "test": "tests/test_bien_the_di_truyen_20261217.py"
+    },
+    {
+      "ma": "DT-G6-CHOT-O-G1",
+      "chot": "[Di truyền] G6 đòi mô hình cộng tính chốt ở G1 (không chọn theo dữ liệu)",
+      "tep": "tools/run_g6_auto.py",
+      "cu": "    thieu = [ten for ten, b in ((\"nhóm bệnh–chứng (kết cục chính)\", o),\n                                (\"kiểu gen — số bản sao alen thứ yếu (vai «phoi_nhiem»)\", x)) if not b]",
+      "moi": "    thieu = []\n    _ = (o, x)",
+      "test": "tests/test_bien_the_di_truyen_20261217.py"
+    },
+    {
+      "ma": "DT-GD-HWE",
+      "chot": "[Di truyền] Giả định: lệch Hardy–Weinberg ở nhóm chứng là VI PHẠM",
+      "tep": "tools/gia_dinh_mo_hinh.py",
+      "cu": "ra.append(_kiem(\"di_truyen\", \"hardy_weinberg\", ten, \"dat\", gt) if p >= MLDT.HWE_CANH_BAO else",
+      "moi": "ra.append(_kiem(\"di_truyen\", \"hardy_weinberg\", ten, \"dat\", gt) if p >= 0.0 else",
+      "test": "tests/test_bien_the_di_truyen_20261217.py"
+    },
+    {
+      "ma": "DT-SINH-TAN-SO-G3",
+      "chot": "[Di truyền] Bộ sinh dùng ĐÚNG tần số kiểu gen của bộ tính G3",
+      "tep": "tools/gia_lap_tron_vong.py",
+      "cu": "pc = CM.tan_so_kieu_gen_ca(q, float(dt[\"or_moi_alen\"]))",
+      "moi": "pc = q",
+      "test": "tests/test_bien_the_di_truyen_20261217.py"
+    },
+    {
+      "ma": "DT-VE-13A",
+      "chot": "[Di truyền] Sơ đồ luồng có bước định kiểu gen (STREGA 13a)",
+      "tep": "tools/ve_bieu_do.py",
+      "cu": "(\"Lấy mẫu sinh học và định kiểu gen\", \"chinh\", nh, \"\"),",
+      "moi": "(\"Lấy mẫu sinh học\", \"chinh\", nh, \"\"),",
+      "test": "tests/test_bien_the_di_truyen_20261217.py"
+    },
+    {
+      "ma": "DT-K17-TEN-THIET-KE",
+      "chot": "[Di truyền] K17 nhận tên thiết kế «liên quan di truyền» (STREGA 4)",
+      "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
+      "cu": "r\"liên quan di truyền|genetic[\\s–-]*association\"),",
+      "moi": "r\"lien quan di truyen|genetic[\\s–-]*association\"),",
+      "test": "tests/test_bien_the_di_truyen_20261217.py"
+    },
+    {
+      "ma": "DT-K18-TEN-THIET-KE",
+      "chot": "[Di truyền] K18 bản thảo nhận tên «liên quan di truyền»",
+      "tep": "tools/tieu_chi_ban_thao.py",
+      "cu": "r\"liên quan di truyền|genetic[\\s–-]*association\")",
+      "moi": "r\"lien quan di truyen|genetic[\\s–-]*association\")",
+      "test": "tests/test_bien_the_di_truyen_20261217.py"
+    },
+    {
+      "ma": "DT-KB-G3-LUC",
+      "chot": "[Di truyền] Kịch bản khai α/lực ở G3 trùng khai ở G1 co_mau.tham_so",
+      "tep": "tools/gia_lap_bien_the_kho.py",
+      "cu": "        \"alpha\": 0.05, \"power\": p[\"luc\"],",
+      "moi": "        \"alpha\": 0.05, \"power\": 0.80,",
+      "test": "tests/test_bien_the_di_truyen_20261217.py"
+    }
+  ]
+}

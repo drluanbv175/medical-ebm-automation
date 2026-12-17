@@ -186,6 +186,26 @@ _LYLES_2007 = ("Lyles 2007 (lực mẫu cho mô hình tuyến tính tổng quát
                "Lyles RH, Lin HM, Williamson JM. Stat Med 2007;26(7):1632-48", "16817148")
 _HSIEH_1998 = ("Hsieh 1998 (hiệu chỉnh cỡ mẫu theo hệ số phóng đại phương sai)",
                "Hsieh FY, Bloch DA, Larsen MD. Stat Med 1998;17(14):1623-34", "9699234")
+#: 17/12/2026 (phạm vi mọi loại nghiên cứu — liên quan di truyền, loại 12/23): tra PubMed 17/12/2026 (tiêu đề, tác giả,
+#: tạp chí, tập/số/trang khớp). PMID 19189221 · DOI 10.1007/s10654-008-9302-y — Little 2009 (STREGA): phần bổ sung của
+#: STROBE cho nghiên cứu liên quan di truyền, thêm dữ kiện ở 12/22 mục STROBE (phân tầng quần thể, lỗi định kiểu gen,
+#: mô hình di truyền, Hardy–Weinberg, haplotype, nhân rộng); PMID 15789306 · DOI 10.1086/429864 — Wigginton 2005: kiểm
+#: định CHÍNH XÁC Hardy–Weinberg, χ² làm phồng sai lầm loại I khi alen thứ yếu hiếm; PMID 9423247 — Sasieni 1997: phân
+#: tích theo KIỂU GEN, không theo alen (kiểm định theo alen chỉ hợp lệ khi có Hardy–Weinberg); PMID 11588398 · DOI
+#: 10.1159/000053370 — Slager & Schaid 2001: lực và cỡ mẫu cho kiểm định xu hướng Armitage, KHÔNG giả định
+#: Hardy–Weinberg (bộ tính cỡ mẫu); PMID 16862161 · DOI 10.1038/ng1847 — Price 2006: hiệu chỉnh phân tầng quần thể bằng
+#: thành phần chính (hệ KHÔNG tự tính thành phần chính — chỉ nhận cột đã có).
+#: tên «STREGA 2009» là KHOÁ chuẩn báo cáo (khớp `config/lop_quy_chuan.json` mã STREGA-2009 và bảng tiêu chí
+#: `tieu_chi_chuan_de_cuong.BANG`) — đổi chữ ở đây là gãy cả hai nơi
+_STREGA = ("STREGA 2009", "Little J và cs. Eur J Epidemiol 2009;24(1):37-55", "19189221")
+_WIGGINTON_2005 = ("Wigginton 2005 (kiểm định chính xác cân bằng Hardy–Weinberg)",
+                   "Wigginton JE, Cutler DJ, Abecasis GR. Am J Hum Genet 2005;76(5):887-93", "15789306")
+_SASIENI_1997 = ("Sasieni 1997 (phân tích theo kiểu gen, không theo alen)",
+                 "Sasieni PD. Biometrics 1997;53(4):1253-61", "9423247")
+_SLAGER_SCHAID_2001 = ("Slager & Schaid 2001 (lực và cỡ mẫu cho kiểm định xu hướng Armitage)",
+                       "Slager SL, Schaid DJ. Hum Hered 2001;52(3):149-53", "11588398")
+_PRICE_2006 = ("Price 2006 (hiệu chỉnh phân tầng quần thể bằng thành phần chính)",
+               "Price AL và cs. Nat Genet 2006;38(8):904-9", "16862161")
 #: 16/12/2026 (phạm vi mọi loại nghiên cứu — báo cáo ca): CARE 2013 (13 nhóm, 23 mục nguyên văn ở
 #: `chuan_bao_cao_items.CARE_2013_ITEMS`), bản giải thích CARE 2017 và công cụ chất lượng phương pháp của
 #: Murad 2018 — tra PubMed 16/12/2026 (PMID 24228906 · DOI 10.1186/1752-1947-7-223; PMID 28529185 · DOI
@@ -2101,6 +2121,117 @@ BIEN_THE["ecological"] = {
     },
 }
 
+#: 17/12/2026 — LIÊN QUAN DI TRUYỀN (genetic association, loại 12/23). Phơi nhiễm là KIỂU GEN của một biến thể định
+#: trước, đo bằng xét nghiệm trên mẫu sinh học: mã chuỗi bệnh–chứng phân tích phơi nhiễm nhị phân hoặc liên tục nên
+#: không có đường cho bảng kiểu gen 2 × 3, cân bằng Hardy–Weinberg, mô hình di truyền và kiểm định xu hướng ⇒ bộ máy
+#: RIÊNG (`mo_hinh_lien_quan_di_truyen.py`, họ «di_truyen» độc quyền của hop_dong_sap): logistic cộng tính theo số bản
+#: sao alen thứ yếu, tần số kiểu gen và alen hai nhóm, kiểm định CHÍNH XÁC Hardy–Weinberg ở nhóm chứng (Wigginton 2005),
+#: xu hướng Cochran–Armitage (Sasieni 1997), mô hình trội/lặn/2 bậc tự do. Báo cáo theo STROBE 2007 của mã chuỗi
+#: bệnh–chứng CỘNG phần bổ sung STREGA 2009 (Little 2009) — STREGA thêm dữ kiện vào 12/22 mục, không thay chuẩn.
+BIEN_THE["genetic_association"] = {
+    "ten": "nghiên cứu liên quan di truyền (genetic association), bệnh–chứng, một biến thể định trước",
+    "ma_chuoi": ("case_control",),
+    "nhan_thiet_ke": "Nghiên cứu liên quan di truyền bệnh–chứng (Genetic association case–control study)",
+    "chuan_bao_cao": (_STREGA,),
+    "ghi_chu_chuan": ("STROBE 2007 của mã chuỗi bệnh–chứng CỘNG phần bổ sung STREGA 2009 (Little 2009, PMID 19189221): "
+                      "mục 3 nêu nghiên cứu là báo cáo đầu tiên hay nhân rộng, 8b phương pháp và chất lượng định kiểu "
+                      "gen, 12f cân bằng Hardy–Weinberg, 12g suy luận kiểu gen/đơn bội, 12h phân tầng quần thể, 13a số "
+                      "người định kiểu gen thành công"),
+    "danh_gia_sai_lech": ("ROBINS-E (PMID 38555664) cho ước lượng của quần thể nguồn — công cụ viết cho thuần tập, bản "
+                          "riêng cho bệnh–chứng chưa phát hành; đánh giá thêm phân loại sai do lỗi định kiểu gen và "
+                          "nhiễu do phân tầng quần thể (STREGA 2009; Wigginton 2005; Price 2006 — nguồn ở mục phương "
+                          "pháp)",),
+    "muc": (("chon_gen_bien_the", "Lý do chọn gen và biến thể — cơ sở sinh học hoặc bằng chứng liên quan trước đó cho "
+                                  "biến thể được khảo sát, tên biến thể theo danh pháp chuẩn (rs… hoặc tên alen) và "
+                                  "tần số alen thứ yếu dự kiến ở quần thể nghiên cứu (STREGA 2009; STROBE 2007 mục 7)"),
+            ("dinh_kieu_gen", "Định kiểu gen — nguồn và cách bảo quản mẫu, phương pháp và nền tảng định kiểu gen kèm "
+                              "thuật toán gọi alen và phiên bản, nơi làm xét nghiệm, tỷ lệ gọi được và tỷ lệ lỗi đo "
+                              "bằng mẫu lặp mù, gán kiểu gen đồng thời cho cả hai nhóm hay theo lô, người đọc kết quả "
+                              "không biết tình trạng ca–chứng (STREGA 2009 mục 8b; STROBE 2007 mục 8, 9)"),
+            ("hardy_weinberg", "Cân bằng Hardy–Weinberg — xét ở nhóm CHỨNG bằng kiểm định chính xác (Wigginton 2005, "
+                               "PMID 15789306; χ² làm phồng sai lầm loại I khi alen thứ yếu hiếm), ngưỡng p và cách xử "
+                               "lý khi lệch: kiểm lại chất lượng định kiểu gen và phân tầng quần thể trước khi diễn "
+                               "giải liên quan (STREGA 2009 mục 12f)"),
+            ("mo_hinh_di_truyen", "Mô hình di truyền định trước — cộng tính theo số bản sao alen thứ yếu là mô hình "
+                                  "chính; trội, lặn và kiểu gen 2 bậc tự do là phân tích bổ sung, nêu rõ trước khi xem "
+                                  "dữ liệu; phân tích theo KIỂU GEN, không theo alen (Sasieni 1997, PMID 9423247; "
+                                  "STREGA 2009 mục 12a)"),
+            ("phan_tang_quan_the", "Phân tầng quần thể — cách đánh giá hoặc xử lý (chọn ca và chứng cùng quần thể, "
+                                   "ghép theo dân tộc, hoặc hiệu chỉnh bằng thành phần chính), hoặc nêu rõ là không "
+                                   "dùng phương pháp nào (STREGA 2009 mục 12h; Price 2006, PMID 16862161)"),
+            ("suy_luan_kieu_gen", "Suy luận kiểu gen hoặc đơn bội — nêu phương pháp nếu có dùng, hoặc nêu rõ là chỉ "
+                                  "dùng kiểu gen đo trực tiếp của một biến thể, không suy luận và không điền khuyết "
+                                  "(STREGA 2009 mục 12g)")),
+    # mục in ĐÚNG phần STROBE chấm: định kiểu gen và lý do chọn biến thể ở mục phơi nhiễm (7, 8)
+    "muc_tai_phoi_nhiem": ("chon_gen_bien_the", "dinh_kieu_gen"),
+    # cỡ mẫu: số ca và số chứng theo lực của kiểm định xu hướng Armitage (Slager & Schaid 2001), phân tích theo kiểu gen
+    # (Sasieni 1997) — bộ tính `co_mau_bien_the._tinh_di_truyen`
+    "co_mau": "rieng", "nguon_co_mau": (_SLAGER_SCHAID_2001, _SASIENI_1997),
+    "nguon_phuong_phap": (_STREGA, _WIGGINTON_2005, _SASIENI_1997, _PRICE_2006),
+    # §4: KHÔNG viết «Cox», «đa mức», «không gian», «chuỗi thời gian», «phân tích gộp», «đo lặp», «điểm xu hướng»
+    # (khoá họ khác/ngoài phạm vi — hop_dong_sap). Cụm «liên quan di truyền» là khoá nhận diện họ «di_truyen» (HO_SAP).
+    "phuong_phap_sap4": ("Phân tích nghiên cứu liên quan di truyền (STREGA 2009, PMID 19189221): đơn vị phân tích là "
+                         "từng người, phơi nhiễm là số bản sao alen thứ yếu của biến thể định trước (0, 1, 2). Mô hình "
+                         "di truyền định trước là CỘNG TÍNH trên thang log-odds: hồi quy logistic không điều kiện với "
+                         "số bản sao alen thứ yếu là biến số, hiệu chỉnh hiệp biến định trước; ước lượng chính là tỷ "
+                         "số chênh cho mỗi bản sao alen thứ yếu kèm KTC 95% Wald trên thang log. Báo kèm tần số kiểu "
+                         "gen và tần số alen của nhóm bệnh và nhóm chứng, cân bằng Hardy–Weinberg ở nhóm chứng bằng "
+                         "kiểm định chính xác (Wigginton 2005, PMID 15789306), kiểm định xu hướng Cochran–Armitage "
+                         "trên bảng kiểu gen với điểm 0, 1, 2 — phân tích theo kiểu gen, không theo alen (Sasieni "
+                         "1997, PMID 9423247), và các mô hình bổ sung trội, lặn, kiểu gen 2 bậc tự do kèm kiểm định tỷ "
+                         "số hợp lý. Khi có hiệp biến, báo thêm ước lượng thô của cùng mô hình cộng tính. Phân tầng "
+                         "quần thể xử lý theo mục phương pháp; liên quan tìm được không suy ra cơ chế nhân quả ở mức "
+                         "phân tử (Price 2006, PMID 16862161)"),
+    "thiet_ke_hinh": "di_truyen",
+    "mau_so_do_luong": "di_truyen",
+    "nhieu_g10": ("Hiệp biến định trước (tuổi, giới và yếu tố nguy cơ của bệnh) đưa vào mô hình logistic cộng tính; "
+                  "phân tầng quần thể kiểm soát bằng chọn ca và chứng cùng quần thể nguồn và ghép theo dân tộc, hoặc "
+                  "hiệu chỉnh bằng thành phần chính khi có; lỗi định kiểu gen kiểm bằng mẫu lặp mù và cân bằng "
+                  "Hardy–Weinberg ở nhóm chứng"),
+    "hinh_2_g10": ("Tần số kiểu gen theo nhóm và biểu đồ rừng tỷ số chênh",
+                   "Biểu đồ cột tần số kiểu gen (0, 1, 2 bản sao alen thứ yếu) của nhóm bệnh và nhóm chứng; biểu đồ "
+                   "rừng tỷ số chênh mỗi bản sao alen (mô hình cộng tính chính, thô và hiệu chỉnh) cùng mô hình trội, "
+                   "lặn và kiểu gen 2 bậc tự do kèm KTC 95%, trục log."),
+    "tuong_tac_sap7": ("Không áp dụng — mô hình chính không có số hạng tương tác; tương tác gen–môi trường và gen–gen "
+                       "nằm ngoài phạm vi đề tài vì cỡ mẫu được tính cho hiệu ứng chính của một biến thể"),
+    "sap_g4": {
+        "quan_the": ("Mọi người của nhóm bệnh và nhóm chứng có kiểu gen của biến thể định trước đọc được và đủ hiệp "
+                     "biến định trước; người không định được kiểu gen báo ở sơ đồ luồng kèm lý do"),
+        "du_lieu_thieu": (
+            ("phân tích chính là complete case (người có kiểu gen đọc được) cho dữ liệu thiếu — không suy luận và "
+             "không điền khuyết kiểu gen; báo cáo số người được thử định kiểu gen và số người định kiểu gen thành "
+             "công ở từng nhóm (STREGA 2009 mục 13a)"),
+            ("MCAR — mẫu không định được kiểu gen do chất lượng DNA của từng mẫu, không phụ thuộc tình trạng bệnh hay "
+             "kiểu gen; kiểm bằng cách so tỷ lệ gọi được giữa hai nhóm và bàn ở phần hạn chế"),
+        ),
+        "quan_the_chinh": ("Mọi người có kiểu gen đọc được của cả hai nhóm; đơn vị phân tích là từng người, phơi nhiễm "
+                           "là số bản sao alen thứ yếu"),
+        "trinh_bay": ("tần số kiểu gen và tần số alen theo nhóm; tỷ số chênh mỗi bản sao alen thứ yếu kèm KTC 95% (thô "
+                      "và hiệu chỉnh đặt cạnh); p của kiểm định xu hướng Cochran–Armitage và p của kiểm định chính xác "
+                      "Hardy–Weinberg ở nhóm chứng; không báo p-value đơn độc"),
+        "mo_ta": ("Mô tả đặc điểm người tham gia theo nhóm bệnh và nhóm chứng (tuổi, giới, dân tộc, yếu tố nguy cơ "
+                  "định trước) cùng tỷ lệ định kiểu gen thành công của từng nhóm"),
+        "bang_gia": (
+            "**Bảng 2 — Tần số kiểu gen và tần số alen theo nhóm:**",
+            "| Kiểu gen / alen | Nhóm bệnh n (%) | Nhóm chứng n (%) |", "|---|---|---|",
+            "| [mỗi kiểu gen và alen một dòng] | [CẦN KẾT QUẢ THẬT] | |", "",
+            "**Bảng 3 — Tỷ số chênh theo mô hình di truyền:**",
+            "| Mô hình | Tỷ số chênh | 95%CI | p |", "|---|---|---|---|",
+            "| Cộng tính mỗi bản sao alen thứ yếu, hiệu chỉnh — chính | [CẦN KẾT QUẢ THẬT] | | |",
+            "| Cộng tính mỗi bản sao alen thứ yếu, thô | [CẦN KẾT QUẢ THẬT] | | |",
+            "| Trội (mang ít nhất một alen thứ yếu) — bổ sung | [CẦN KẾT QUẢ THẬT] | | |",
+            "| Lặn (đồng hợp alen thứ yếu) — bổ sung | [CẦN KẾT QUẢ THẬT] | | |",
+            "| Kiểu gen 2 bậc tự do — bổ sung | [CẦN KẾT QUẢ THẬT] | | |"),
+    },
+    "de_cuong": {
+        "phan_bo": ("không phân bổ — kiểu gen là đặc điểm sẵn có của từng người; nghiên cứu chọn ca và chứng rồi định "
+                    "kiểu gen cho cả hai nhóm bằng cùng một quy trình"),
+        "do_luong": ("kiểu gen của biến thể định trước đo bằng xét nghiệm trên mẫu sinh học, cùng phương pháp và cùng "
+                     "nơi làm cho ca và chứng, người đọc kết quả không biết tình trạng bệnh; tỷ lệ lỗi đo bằng mẫu "
+                     "lặp mù"),
+    },
+}
+
 #: 17/12/2026 — CA–THUẦN TẬP (case–cohort, loại 8/23). Tiểu thuần tập chọn ngẫu nhiên từ toàn thuần tập nguồn lúc vào —
 #: KHÔNG phụ thuộc tình trạng bệnh — cùng MỌI ca phát sinh trong thuần tập; phơi nhiễm chỉ đo trên mẫu đó (Sharp 2014).
 #: Ca bị chọn thừa nên Cox thường cho HR lệch và sai số chuẩn sai ⇒ bộ máy RIÊNG (`mo_hinh_ca_thuan_tap.py`, họ
@@ -2464,6 +2595,12 @@ BI_DANH.update({"self_controlled_case_series": "self_controlled_case_series", "s
 BI_DANH.update({"ecological": "ecological", "sinh_thai": "ecological", "nghien_cuu_sinh_thai": "ecological",
                 "ecologic": "ecological", "ecological_study": "ecological", "ecologic_study": "ecological",
                 "cat_ngang_sinh_thai": "ecological"})
+#: 17/12/2026 (loại 12/23) — liên quan di truyền: bí danh theo tên tiếng Việt, tên chuẩn STREGA và tên kịch bản
+BI_DANH.update({"genetic_association": "genetic_association", "di_truyen": "genetic_association",
+                "lien_quan_di_truyen": "genetic_association", "nghien_cuu_lien_quan_di_truyen": "genetic_association",
+                "genetic_association_study": "genetic_association", "gene_disease_association": "genetic_association",
+                "case_control_di_truyen": "genetic_association",
+                "benh_chung_di_truyen": "genetic_association"})
 
 _KHUON_O_TRONG = re.compile(r"\[\s*C[ẦA]N|\[TBD\]|<\s*C[ẦA]N", re.IGNORECASE)
 

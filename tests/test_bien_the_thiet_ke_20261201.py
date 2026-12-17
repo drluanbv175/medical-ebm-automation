@@ -130,6 +130,13 @@ THAM_SO_HOP_LE["ecological"] = {
     "tham_so": {"rr": 1.031, "delta": 10, "sd_x": 12, "ky_vong": 60, "qua_phan_tan": 0.02, "r2_hiep_bien": 0.25,
                 "n": 290, "alpha": 0.05, "luc": 0.8},
     "ket_qua": "290 khu vực có đủ số liệu; lực 80,5%"}
+#: 17/12/2026 — liên quan di truyền (Slager & Schaid 2001, PMID 11588398): tỷ số chênh 1,74 cho mỗi bản sao alen thứ
+#: yếu, tần số alen thứ yếu 0,068 ở nhóm chứng, 2 chứng mỗi ca, cân bằng Hardy–Weinberg (F = 0), lực 90 % ⇒ 320 ca và
+#: 640 chứng (960 người), khớp `co_mau_bien_the._tinh_di_truyen`
+THAM_SO_HOP_LE["genetic_association"] = {
+    "tham_so": {"or_moi_alen": 1.74, "maf_chung": 0.068, "ty_le_chung": 2, "hwe_f": 0.0, "n": 960, "alpha": 0.05,
+                "luc": 0.9},
+    "ket_qua": "320 ca và 640 chứng có kiểu gen đọc được; lực 90,0%"}
 
 
 def _meta(khoi=None, design=None):
@@ -152,8 +159,9 @@ def test_so_bien_the_hop_le():
     # + case_cohort (ca–thuần tập, Cox có trọng số Prentice/Barlow, cỡ mẫu Hu 2014),
     # + case_crossover (ca bắt chéo, mỗi ca tự đối chứng qua cửa sổ thời gian, cỡ mẫu theo mã chuỗi),
     # + self_controlled_case_series (chuỗi ca tự đối chứng, Poisson có điều kiện theo người, cỡ mẫu Farrington),
-    # + ecological (nghiên cứu sinh thái, nhị thức âm offset log số ca kỳ vọng, cỡ mẫu Lyles 2007 + Hsieh 1998)
-    assert len(BT.BIEN_THE) == 29
+    # + ecological (nghiên cứu sinh thái, nhị thức âm offset log số ca kỳ vọng, cỡ mẫu Lyles 2007 + Hsieh 1998),
+    # + genetic_association (liên quan di truyền, logistic cộng tính theo số bản sao alen, cỡ mẫu Slager & Schaid 2001)
+    assert len(BT.BIEN_THE) == 30
     for ma, bt in BT.BIEN_THE.items():
         assert set(bt["ma_chuoi"]) <= S.MA_THIET_KE_CHUOI, ma
         assert S.ma_thiet_ke_chuoi(ma) is None, f"{ma} trùng mã chuỗi — pin không bị G1-AUTO-02c chặn"

@@ -382,7 +382,11 @@ _STROBE_TIEU_CHI: Dict[Tuple[str, str], tuple] = {
                                          # 17/12/2026 (loại 11/23, trọn vòng `cross_sectional_sinh_thai`): đơn vị
                                          # phân tích là khu vực — tên đúng là tên biến thể (STROBE 2007)
                                          r"(nghiên cứu|thiết kế|phân tích) sinh thái|"
-                                         r"ecologic(al)? (study|design|analysis)"),
+                                         r"ecologic(al)? (study|design|analysis)|"
+                                         # 17/12/2026 (loại 12/23, trọn vòng `case_control_di_truyen`):
+                                         # liên quan di truyền chạy trên khuôn bệnh–chứng — tên đúng là tên
+                                         # biến thể (STREGA 2009 mục 4)
+                                         r"liên quan di truyền|genetic[\s–-]*association"),
                       _y("hướng thời gian", r"hồi cứu|tiến cứu|(một|cùng) thời điểm|theo dõi"))),
     ("5", "chung"): (("dia_diem", "thiet_ke"), "bat_buoc",
                      "Nêu nơi thực hiện và các mốc ngày cụ thể, gồm giai đoạn tuyển chọn/thu thập.",

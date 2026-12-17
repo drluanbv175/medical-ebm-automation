@@ -2107,6 +2107,8 @@ def _khoi_dac_thu_g6(loai: Any, kq: Any, nguon: str, chinh: Optional[str] = None
         ra += _khoi_do_lap_g6(kq, nguon, f" — {nhan[0]}" if chinh == "do_lap" else "")
     elif loai == "canh_tranh":
         ra += _khoi_canh_tranh_g6(kq, nguon, f" — {nhan[0]}" if chinh == "canh_tranh" else "")
+    elif loai == "di_truyen":  # 17/12/2026 (loại 12/23): liên quan di truyền — logistic cộng tính theo kiểu gen
+        ra += _khoi_di_truyen_g6(kq, nguon, f" — {nhan[0]}" if chinh == "di_truyen" else "")
     elif loai == "sinh_thai":  # 17/12/2026 (loại 11/23): nghiên cứu sinh thái — nhị thức âm theo khu vực
         ra += _khoi_sinh_thai_g6(kq, nguon, f" — {nhan[0]}" if chinh == "sinh_thai" else "")
     elif loai == "sccs":  # 17/12/2026 (loại 10/23): chuỗi ca tự đối chứng — Poisson có điều kiện theo người
@@ -2315,6 +2317,76 @@ def _khoi_ca_thuan_tap_g6(kq: dict, nguon: str, vai: str) -> list[str]:
                    f"z = {_so_g6(tl.get('z'))}, p = {_p_g6(tl.get('p'))} {N}  "]
     if kq.get("epv") is not None:
         ra.append(f"Số ca mỗi hệ số của mô hình (EPV) = {_so_g6(kq.get('epv'))} {N}  ")
+    ra += [f"Cảnh báo của G6: {_mot_dong(x, 200)} {N}  " for x in kq.get("canh_bao") or [] if isinstance(x, str)]
+    return ra
+
+
+def _khoi_di_truyen_g6(kq: dict, nguon: str, vai: str) -> list[str]:
+    """Liên quan di truyền — logistic cộng tính theo số bản sao alen thứ yếu
+    (`phan_tich_thiet_ke_dac_thu.di_truyen` = `mo_hinh_lien_quan_di_truyen.phan_tich`) — 17/12/2026 (loại 12/23 của
+    «Phạm vi mọi loại nghiên cứu»): G7 không đọc họ này nên §3 kết cục chính chỉ là ô chờ dù G6 đã tính đủ. Chép số
+    nguyên văn (bộ tự kiểm `kiem_so_trich_g6`), không tự cộng/trừ, không lấy mũ hệ số. STREGA 2009: mục 13a số người
+    định kiểu gen thành công ở từng nhóm, 12f cân bằng Hardy–Weinberg ở nhóm chứng (kiểm định chính xác), 12a mô hình
+    di truyền; STROBE 2007 mục 16a tỷ số chênh kèm KTC 95% và ước lượng thô đặt cạnh ước lượng hiệu chỉnh. Không viết
+    «α = …» (G7-AUTO-06 đối chiếu mọi «α = số» với SAP §12)."""
+    N = NHAN_DOI_CHIEU_G6
+    ra = [f"Nghiên cứu liên quan di truyền (G6, `{nguon}`): {_so_g6(kq.get('n'))} người có kiểu gen đọc được "
+          f"({_so_g6(kq.get('n_ca'))} ca, {_so_g6(kq.get('n_chung'))} chứng), {_so_g6(kq.get('so_tham_so'))} tham số "
+          f"hồi quy; {_mot_dong(kq.get('phuong_phap'), 360)} {N}  "]
+    dem = kq.get("dem_kieu_gen") if isinstance(kq.get("dem_kieu_gen"), dict) else {}
+    maf = kq.get("maf") if isinstance(kq.get("maf"), dict) else {}
+    if dem:
+        nhan = {"0": "0 — đồng hợp alen chính", "1": "1 — dị hợp", "2": "2 — đồng hợp alen thứ yếu"}
+        ca, ch = (dem.get("ca") or {}), (dem.get("chung") or {})
+        ra += ["", "*Tần số kiểu gen (số bản sao alen thứ yếu) và tần số alen thứ yếu theo nhóm:*  ", "",
+               "| Kiểu gen | Nhóm bệnh | Nhóm chứng |", "|---|---|---|"]
+        for g in ("0", "1", "2"):
+            ra.append(f"| {nhan[g]} | {_so_g6(ca.get(g))} | {_so_g6(ch.get(g))} |")
+        if maf:
+            mc, mh = (maf.get("ca") or {}), (maf.get("chung") or {})
+            ra.append(f"| Tần số alen thứ yếu (95% CI) | {_so_g6(mc.get('maf'))} ({_ci_g6(mc.get('ci_95'))}) | "
+                      f"{_so_g6(mh.get('maf'))} ({_ci_g6(mh.get('ci_95'))}) |")
+    hwe = kq.get("hwe_chung") if isinstance(kq.get("hwe_chung"), dict) else {}
+    if hwe:
+        ra += ["", f"Cân bằng Hardy–Weinberg ở nhóm CHỨNG (kiểm định chính xác, Wigginton 2005): p = "
+                   f"{_p_g6(hwe.get('p_chinh_xac'))}; dị hợp quan sát {_so_g6(hwe.get('di_hop_quan_sat'))} so với kỳ "
+                   f"vọng {_so_g6(hwe.get('di_hop_ky_vong'))} {N}  "]
+    orr = kq.get("or_moi_alen") if isinstance(kq.get("or_moi_alen"), dict) else None
+    cot = kq.get("cot") if isinstance(kq.get("cot"), dict) else {}
+    hb = [str(c) for c in cot.get("hiep_bien") or []]
+    theo = ("; hiệu chỉnh theo " + ", ".join(f"`{c}`" for c in hb)) if hb else "; không hiệp biến"
+    if orr:
+        ra += ["", f"Ước lượng chính{vai}: tỷ số chênh cho mỗi bản sao alen thứ yếu (mô hình CỘNG TÍNH định trước) = "
+                   f"{_so_g6(orr.get('uoc'))} (95% CI {_ci_g6(orr.get('ci_95'))}), p = {_p_g6(orr.get('p'))}{theo} "
+                   f"{N}  "]
+    tho = kq.get("tho") if isinstance(kq.get("tho"), dict) else {}
+    tr = tho.get("or") if isinstance(tho.get("or"), dict) else None
+    if tr:
+        ra.append(f"Ước lượng thô (chỉ kiểu gen, chưa hiệu chỉnh hiệp biến): tỷ số chênh mỗi bản sao alen = "
+                  f"{_so_g6(tr.get('uoc'))} (95% CI {_ci_g6(tr.get('ci_95'))}), p = {_p_g6(tr.get('p'))} {N}  ")
+    xh = kq.get("xu_huong") if isinstance(kq.get("xu_huong"), dict) else {}
+    if xh:
+        ra.append(f"Kiểm định xu hướng Cochran–Armitage trên bảng kiểu gen (Sasieni 1997): χ² = "
+                  f"{_so_g6(xh.get('chi_binh_phuong'))}, p = {_p_g6(xh.get('p'))} {N}  ")
+    mk = kq.get("mo_hinh_khac") if isinstance(kq.get("mo_hinh_khac"), dict) else {}
+    for ma_, nhan_ in (("troi", "mô hình trội (mang ít nhất một bản sao alen thứ yếu)"),
+                       ("lan", "mô hình lặn (đồng hợp alen thứ yếu)")):
+        m_ = mk.get(ma_) if isinstance(mk.get(ma_), dict) else {}
+        o_ = m_.get("or") if isinstance(m_.get("or"), dict) else None
+        if o_:
+            ra.append(f"Phân tích bổ sung — {nhan_}: tỷ số chênh = {_so_g6(o_.get('uoc'))} (95% CI "
+                      f"{_ci_g6(o_.get('ci_95'))}), p = {_p_g6(o_.get('p'))} {N}  ")
+    g2 = mk.get("kieu_gen_2df") if isinstance(mk.get("kieu_gen_2df"), dict) else {}
+    if g2:
+        od = g2.get("or_di_hop") if isinstance(g2.get("or_di_hop"), dict) else {}
+        oh = g2.get("or_dong_hop") if isinstance(g2.get("or_dong_hop"), dict) else {}
+        ra.append(f"Phân tích bổ sung — mô hình kiểu gen 2 bậc tự do: dị hợp so với đồng hợp alen chính "
+                  f"{_so_g6(od.get('uoc'))} (95% CI {_ci_g6(od.get('ci_95'))}); đồng hợp alen thứ yếu "
+                  f"{_so_g6(oh.get('uoc'))} (95% CI {_ci_g6(oh.get('ci_95'))}); kiểm định tỷ số hợp lý so với mô hình "
+                  f"chỉ hằng số χ² = {_so_g6(g2.get('lr'))} ({_so_g6(g2.get('df'))} bậc tự do), p = "
+                  f"{_p_g6(g2.get('p'))} {N}  ")
+    if kq.get("luu_y"):
+        ra.append(f"Lưu ý diễn giải của G6: {_mot_dong(kq.get('luu_y'), 320)}  ")
     ra += [f"Cảnh báo của G6: {_mot_dong(x, 200)} {N}  " for x in kq.get("canh_bao") or [] if isinstance(x, str)]
     return ra
 
@@ -3513,6 +3585,15 @@ def _phan_tich_chinh_g6(tt: dict, dac_ta: Optional[dict], sap: Optional[dict] = 
     # cùng cửa sổ (đầu, cuối, cửa sổ trước) với đặc tả vai «chinh» (lượt độ nhạy cửa sổ khác ⇒ không gắn nhãn chính)
     # 17/12/2026 (loại 11/23 — nghiên cứu sinh thái): SAP §4 khoá một Δ và một tập hiệp biến khu vực; tóm tắt phải cùng
     # ba cột (số ca · kỳ vọng · phơi nhiễm), cùng tập hiệp biến VÀ cùng Δ với đặc tả vai «chinh»
+    # 17/12/2026 (loại 12/23 — liên quan di truyền): SAP §4 khoá một cột kiểu gen và một tập hiệp biến; tóm tắt phải
+    # cùng cột nhóm, cùng cột kiểu gen VÀ cùng tập hiệp biến với đặc tả vai «chinh» (lượt thô, lượt nhóm nhỏ ⇒ không
+    # gắn nhãn chính)
+    if dac_ta.get("loai_dac_thu") == "di_truyen" and tt.get("loai_dac_thu") == "di_truyen":
+        dt_dt = tt.get("dac_thu") if isinstance(tt.get("dac_thu"), dict) else {}
+        cot = dt_dt.get("cot") if isinstance(dt_dt.get("cot"), dict) else {}
+        cung = all(str(cot.get(k)) == str(dac_ta.get(k)) for k in ("nhom", "kieu_gen"))
+        cung_hb = sorted(map(str, cot.get("hiep_bien") or [])) == sorted(map(str, dac_ta.get("covariates") or []))
+        return "di_truyen" if cung and cung_hb else None
     if dac_ta.get("loai_dac_thu") == "sinh_thai" and tt.get("loai_dac_thu") == "sinh_thai":
         dt_st = tt.get("dac_thu") if isinstance(tt.get("dac_thu"), dict) else {}
         cot = dt_st.get("cot") if isinstance(dt_st.get("cot"), dict) else {}
@@ -6904,6 +6985,40 @@ def _khoi_mr_g7(out_dir: Path, meta: dict) -> dict:
     return ra
 
 
+def _khoi_di_truyen_g7(meta: dict) -> dict:
+    """Nghiên cứu liên quan di truyền — 17/12/2026 (loại 12/23, trọn vòng `benh_chung_di_truyen`): bản thảo thiếu phần
+    bổ sung STREGA 2009 ở Phương pháp (mục 8b chất lượng định kiểu gen, 12f cân bằng Hardy–Weinberg, 12g không suy
+    luận kiểu gen) và K18 Việt Nam DLCN cho dữ liệu di truyền — khuôn bệnh–chứng viết cho phơi nhiễm hỏi bằng phỏng
+    vấn, không nói gì về xét nghiệm gen.
+
+    Phương pháp: câu về quy trình định kiểu gen mù nhóm, mẫu lặp mù, kiểm định chính xác Hardy–Weinberg ở nhóm chứng,
+    và bảo vệ dữ liệu di truyền (dữ liệu cá nhân nhạy cảm theo Luật 91/2025/QH15 — lưu tách bảng nối mã). Bàn luận:
+    giới hạn của liên quan một biến thể (mất cân bằng liên kết, phân tầng quần thể còn sót — Price 2006, PMID
+    16862161). Biến thể khác ⇒ rỗng."""
+    import bien_the_thiet_ke as BTTK  # noqa: PLC0415
+
+    ra: dict = {"phuong_phap_3": [], "ban_luan_han_che": []}
+    if BTTK.ma_bien_the(meta) != "genetic_association":
+        return ra
+    ra["phuong_phap_3"] += [
+        "Chất lượng định kiểu gen (STREGA 2009 mục 8b): mẫu của nhóm bệnh và nhóm chứng được gán vào cùng lô xét "
+        "nghiệm theo thứ tự ngẫu nhiên, người đọc kết quả không biết người đó thuộc nhóm nào; 5% số mẫu chạy lặp mù "
+        "để đo tỷ lệ bất đồng; tỷ lệ gọi được kiểu gen báo riêng cho từng nhóm. Cân bằng Hardy–Weinberg được xét ở "
+        "nhóm chứng bằng kiểm định chính xác (STREGA 2009 mục 12f). Không suy luận kiểu gen, không dựng đơn bội và "
+        "không điền khuyết kiểu gen (mục 12g).  ",
+        "Bảo vệ dữ liệu cá nhân: kiểu gen là dữ liệu cá nhân nhạy cảm — bảng nối mã nghiên cứu với danh tính lưu tách "
+        "riêng và chỉ chủ nhiệm giữ, bộ dữ liệu phân tích chỉ gồm mã nghiên cứu, kiểu gen của biến thể định trước và "
+        "các biến đã khai; không giải trình tự toàn bộ và không trả kết quả di truyền cho từng cá nhân.  ", ""]
+    ra["ban_luan_han_che"] += [
+        "Diễn giải thận trọng: liên quan của một biến thể không nói về cơ chế nhân quả ở mức phân tử — biến thể được "
+        "báo có thể chỉ là chỉ điểm của một biến thể gây bệnh ở gần do mất cân bằng liên kết, và phân tầng quần thể "
+        "còn sót có thể sinh liên quan giả dù ca và chứng đã ghép theo dân tộc (Price 2006).  ",
+        "Hướng của sai lệch: lỗi định kiểu gen xảy ra như nhau ở hai nhóm (mẫu trộn chung lô, người đọc mù nhóm) nên "
+        "sai lệch do phân loại sai kéo ước lượng về phía giá trị không chứ không phóng đại mối liên quan; nếu tần số "
+        "alen của nhóm chứng cao hơn quần thể sinh ra ca thì tỷ số chênh bị ước lượng thấp.  ", ""]
+    return ra
+
+
 def _khoi_sinh_thai_g7(meta: dict) -> dict:
     """Nghiên cứu sinh thái — 17/12/2026 (loại 11/23, trọn vòng `cross_sectional_sinh_thai`): bản thảo thiếu K18 Việt
     Nam DLCN và STROBE 2007 mục 20 (giới hạn suy nhân quả) — khuôn cắt ngang viết cho dữ liệu cá thể (mã hoá, khử định
@@ -7183,6 +7298,9 @@ def khoi_chuan_bao_cao_g7(out_dir: Path, study: str, design_code: str, redcap_va
         ra[k] += v
     # 17/12/2026 (loại 11/23): nghiên cứu sinh thái — K18 Việt Nam DLCN, STROBE 2007 mục 20 (giới hạn nhân quả)
     for k, v in _khoi_sinh_thai_g7(meta).items():
+        ra[k] += v
+    # 17/12/2026 (loại 12/23): liên quan di truyền — STREGA 2009 mục 8b, 12f, 12g + K18 Việt Nam DLCN
+    for k, v in _khoi_di_truyen_g7(meta).items():
         ra[k] += v
     # 16/12/2026 (loại 3/23): CARE 2013 của biến thể báo cáo ca (mục 3a, 4, 5–10, 12, 11d, 13)
     for k, v in _khoi_bao_cao_ca_g7(meta).items():

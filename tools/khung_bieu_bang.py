@@ -694,6 +694,16 @@ def _so_do(nc: NguCanh) -> Khung:
         buoc, tach = [], []
         # tên giữ cụm «chọn đối tượng» — hình bắt buộc của mã chuỗi cắt ngang (`BAT_BUOC["cross_sectional"]`, K9)
         ten = "Sơ đồ chọn đối tượng nghiên cứu sinh thái: khu vực của khung mẫu, khu vực bị loại và khu vực phân tích"
+    elif nc.bien_the == "genetic_association":
+        # 17/12/2026 (loại 12/23 — liên quan di truyền): khuôn bệnh–chứng THÊM bước lấy mẫu sinh học và định
+        # kiểu gen (STREGA 2009 mục 13a). Hộp lấy ĐÚNG khuôn G6 tạo
+        # (`ve_bieu_do.MAU_SO_DO_LUONG_BIEN_THE["di_truyen"]`).
+        import ve_bieu_do as VB  # noqa: PLC0415
+
+        mau_bt = [] if nc.luong else VB.mau_so_do_luong("case_control", nc.hoi_cuu, bien_the="di_truyen")
+        buoc, tach = [], []
+        ten = ("Sơ đồ chọn đối tượng nghiên cứu liên quan di truyền: ca bệnh và chứng tiềm năng, người định "
+               "kiểu gen được và người đưa vào phân tích")
     elif nc.bien_the == "self_controlled_case_series":
         # 17/12/2026 (loại 10/23 — chuỗi ca tự đối chứng): ca xác định → ca có phơi nhiễm trong giai đoạn quan sát →
         # phân tích, MỘT trục (không nhóm so sánh) — khuôn thuần tập «nhóm phơi nhiễm / không phơi nhiễm» sai cho thiết

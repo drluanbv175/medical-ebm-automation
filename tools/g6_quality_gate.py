@@ -371,6 +371,11 @@ _HO_SCRIPT = (
     # theo khu vực, offset log số ca kỳ vọng, kèm Poisson + quasi-Poisson + VIF + SMR). Đứng TRƯỚC nhi_thuc_am/poisson:
     # `glm.nb(` trần theo người không phải phân tích theo khu vực với chuẩn hoá gián tiếp (Morgenstern 1995).
     ("sinh_thai", re.compile(r"\bsinh_thai_nb\s*\(")),
+    # 17/12/2026 (loại 12/23): LIÊN QUAN DI TRUYỀN — hàm dùng chung của hệ `di_truyen_logistic(` (00_setup.R:
+    # logistic cộng tính theo số bản sao alen thứ yếu, kèm Hardy–Weinberg chính xác ở nhóm chứng, xu hướng
+    # Cochran–Armitage và mô hình trội/lặn/2 bậc tự do). Đứng TRƯỚC logistic: `glm(family = binomial)` trần
+    # không chứng minh được phần Hardy–Weinberg và mô hình di truyền mà STREGA 2009 đòi.
+    ("di_truyen", re.compile(r"\bdi_truyen_logistic\s*\(")),
     ("cox", re.compile(r"\bcoxph\s*\(|coxphfitter|\bsurv\s*\(", re.I)),
     ("ordinal", re.compile(r"\bpolr\s*\(|\bclmm?\s*\(|\borm\s*\(", re.I)),
     ("poisson", re.compile(r"family\s*=\s*poisson|\bpoisson\s*\(\s*link", re.I)),
@@ -440,6 +445,15 @@ _NGOAI_PHAM_VI_SCRIPT = {
                                         r"|\bnb2listw\s*\(|\bbym2?\s*\("),),
     "sinh_thai_da_muc": (re.compile(r"\bglmer\.nb\s*\(|\bglmmTMB\s*\(" + _DOI_SO + r"\(\s*1\s*\|"),),
     "sinh_thai_chuoi_thoi_gian": (re.compile(r"\bcrossbasis\s*\(|\bcrosspred\s*\("),),
+    # 17/12/2026 (liên quan di truyền, loại 12/23) — khớp gợi ý `hop_dong_sap.GOI_Y_NGOAI_PHAM_VI`: toàn hệ
+    # gen ⇒ PLINK --assoc/--logistic hoặc GWAS trong R (qqman); đơn bội ⇒ haplo.stats; gán kiểu gen ⇒
+    # IMPUTE2/Minimac; gia đình ⇒ TDT hoặc mô hình hỗn hợp theo quan hệ họ hàng (GCTA/GEMMA)
+    "di_truyen_toan_he_gen": (re.compile(r"--(?:assoc|logistic|linear)\b|\bqqman\b|\bmanhattan\s*\("
+                                         r"|\bGenomeWideAssociation\w*\s*\("),),
+    "di_truyen_don_boi": (re.compile(r"\bhaplo\.(?:glm|em|score)\s*\(|\bhaplo\.stats\b|\bPHASE\b"
+                                     r"|\b(?:LD|ld)\.?(?:heatmap|plot)\s*\("),),
+    "di_truyen_gan_kieu_gen": (re.compile(r"\bIMPUTE2?\b|\b[Mm]inimac\d*\b|\bimpute2?\s*\(|\bdosage\b"),),
+    "di_truyen_gia_dinh": (re.compile(r"\btdt\s*\(|--tdt\b|\bGCTA\b|\bGEMMA\b|\bgrm\b|\bkinship2?\b"),),
 }
 
 
@@ -714,7 +728,8 @@ _HO_DAC_THU = {"chan_doan": {"roc"}, "gop": {"meta"}, "dinh_tinh": {"qualitative
                "ban_do": {"ban_do"}, "n_cua_1": {"n_cua_1"},
                "gop_mang_luoi": {"gop_mang_luoi"}, "mo_ta_ca": {"mo_ta_ca"},
                "delphi": {"delphi"}, "ca_thuan_tap": {"ca_thuan_tap"},
-               "sccs": {"sccs"}, "sinh_thai": {"sinh_thai"}}
+               "sccs": {"sccs"}, "sinh_thai": {"sinh_thai"},
+               "di_truyen": {"di_truyen"}}
 
 
 def ho_mo_hinh_tom_tat(tom: dict) -> set[str]:

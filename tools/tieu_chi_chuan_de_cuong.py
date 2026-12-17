@@ -144,7 +144,17 @@ DINH_LUONG_CP = (r"hồi quy|kiểm định (thống kê|chi bình phương|t\b)
                  r"cỡ mẫu được tính")
 
 # ───────────────────────── chuẩn chưa đối chiếu bảng gốc (chỉ cảnh báo) ─────────────────────────
-CHUAN_CHUA_DOI_CHIEU_GOC: Dict[str, str] = {}
+#: 17/12/2026 — STREGA 2009: Bảng 1 (bảng kiểm đầy đủ) và Bảng 2 của bài gốc là ẢNH trong PMC2634792 (bản PLoS Med
+#: CC BY, đọc 17/12/2026) nên chưa đối chiếu được trọn bảng. Hệ mới có tiêu chí cho SÁU mục mà bài in nguyên văn
+#: khuyến cáo trong thân bài (3, 8b, 12f, 12g, 12h, 13a) — đo thật, thiếu thì CẢNH BÁO; sáu mục bổ sung còn lại
+#: (chọn người tham gia, lý do chọn gen và biến thể, hiệu ứng điều trị với tính trạng định lượng, phương pháp thống
+#: kê, quan hệ họ hàng, khối lượng dữ liệu) chưa có tiêu chí. Mở chặn khi đọc được Bảng 1/Bảng S1 bản gốc (làn
+#: Chrome của bác sĩ hoặc bản in lại toàn văn trong một bài CC BY).
+CHUAN_CHUA_DOI_CHIEU_GOC: Dict[str, str] = {
+    "STREGA 2009": ("Bảng 1 và Bảng 2 bản gốc là ảnh trong PMC2634792 — mới đối chiếu 6/12 mục có nguyên văn khuyến "
+                    "cáo in trong thân bài (3, 8b, 12f, 12g, 12h, 13a); 6 mục bổ sung còn lại chưa có tiêu chí nên "
+                    "chuẩn chỉ cảnh báo, không chặn"),
+}
 #: (22/11/2026) Chuẩn ĐÃ có tiêu chí nhưng CHƯA kiểm chứng trên văn bản nào của hệ — không có đề cương (giả lập hay văn
 #: bản mẫu kiểm chứng trong bộ test) nào thuộc thiết kế đó để chạy tiêu chí. K17 báo mọi mục «chưa đo được» (⚪, KHÔNG
 #: tính là đạt); chuẩn cơ sở của thiết kế chưa đo ⇒ `loi_k17` không báo đạt. Mỗi dòng ghi văn bản hệ cần để đo.
@@ -199,6 +209,9 @@ NGUON_CHUAN_THEM: Dict[str, str] = {
     "TARGET 2025": ("Cashin AG et al. BMJ 2025;390:e087179, doi:10.1136/bmj-2025-087179 (PMID 40903028); "
                     "JAMA 2025;334(12):1084-93 (PMID 40899949)"),
     "RECORD-PE 2018": "Langan SM et al. BMJ 2018;363:k3532, doi:10.1136/bmj.k3532 (PMID 30429167)",
+    "STREGA 2009": ("Little J et al. Eur J Epidemiol 2009;24(1):37-55, doi:10.1007/s10654-008-9302-y (PMID 19189221); "
+                    "bản đồng xuất bản PLoS Med 2009;6(2):e22, doi:10.1371/journal.pmed.1000022 (PMID 19192942, "
+                    "CC BY)"),
     "ACCORD 2024": "Gattrell WT et al. PLoS Med 2024;21(1):e1004326, doi:10.1371/journal.pmed.1004326 (PMID 38261576)",
     "CHEERS 2022": "Husereau D et al. BMJ 2022;376:e067975 (PMID 35017145)",
     "TREND 2004": "Des Jarlais DC et al. Am J Public Health 2004;94(3):361-6 (PMID 14998794)",
@@ -3363,6 +3376,75 @@ _PRISMA_NMA: Dict[str, tuple] = {
 #: chuẩn → (bảng tiêu chí, {mã: (chủ đề, nguyên văn|None)})
 
 
+#: 17/12/2026 (phạm vi mọi loại nghiên cứu — biến thể genetic_association, loại 12/23). STREGA 2009 bổ sung dữ kiện vào
+#: 12 trong 22 mục của STROBE (Little 2009, PMID 19189221; bản đồng xuất bản PLoS Med 2009;6(2):e22, PMID 19192942, DOI
+#: 10.1371/journal.pmed.1000022, CC BY — đọc toàn văn qua PubMed Central PMC2634792 ngày 17/12/2026). Bảng 1 (bảng kiểm
+#: đầy đủ) và Bảng 2 của bài là ẢNH trong PMC nên CHƯA đọc được; sáu mục dưới đây là các khuyến cáo mà bài in NGUYÊN
+#: VĂN trong thân bài, mỗi mục một vùng đặc biệt của STREGA: lỗi định kiểu gen (8b, 13a), phân tầng quần thể (12h), suy
+#: luận kiểu gen/đơn bội (12g), cân bằng Hardy–Weinberg (12f), nhân rộng (3). Sáu mục bổ sung còn lại (chọn người tham
+#: gia, lý do chọn gen và biến thể, hiệu ứng điều trị với tính trạng định lượng, phương pháp thống kê, quan hệ họ hàng,
+#: khối lượng dữ liệu) nằm trong Bảng 1 ⇒ CHƯA có tiêu chí ⇒ chuẩn vào `CHUAN_CHUA_DOI_CHIEU_GOC` (chỉ cảnh báo).
+#: Chủ đề giữ nhãn tiếng Anh của mục STROBE tương ứng; KHÔNG lưu nguyên văn bảng gốc.
+_STREGA_CHU_DE = {
+    "3": "Objectives (STREGA: first report or replication)",
+    "8b": "Data sources/measurement (STREGA: genotyping methods and errors)",
+    "12f": "Statistical methods (STREGA: Hardy–Weinberg equilibrium)",
+    "12g": "Statistical methods (STREGA: inferring genotypes or haplotypes)",
+    "12h": "Statistical methods (STREGA: population stratification)",
+    "13a": "Participants (STREGA: genotyping attempted and successful)",
+}
+_STREGA: Dict[str, tuple] = {
+    "3": (("muc_tieu", "cau_hoi", "thiet_ke"), "bat_buoc",
+          "Nêu rõ nghiên cứu là báo cáo ĐẦU TIÊN về liên quan di truyền này, một nỗ lực NHÂN RỘNG, hay cả hai.",
+          (_y("báo cáo đầu tiên hay nhân rộng",
+              r"(báo cáo|công bố) đầu tiên|lần đầu (được )?(báo cáo|công bố|khảo sát)|nhân rộng|lặp lại (kết quả|phát "
+              r"hiện)|khẳng định lại (kết quả|phát hiện|liên quan)|replication"),)),
+    "8b": (("cong_cu", "quy_trinh", "bien_so", "quan_ly_dl"), "bat_buoc",
+           "Mô tả phương pháp phòng xét nghiệm: nguồn và cách bảo quản DNA, phương pháp và nền tảng định kiểu gen "
+           "(kèm thuật toán gọi alen và phiên bản), tỷ lệ lỗi và tỷ lệ gọi được; nêu nơi làm xét nghiệm; so sánh "
+           "được giữa các nhóm nếu có hơn một nơi; gán kiểu gen đồng thời cho toàn bộ mẫu hay theo lô.",
+           (_y("nguồn và bảo quản DNA", r"\bDNA\b[^.]{0,160}(tách chiết|bảo quản|lưu|máu toàn phần|mẫu)|"
+                                        r"(tách chiết|bảo quản|lưu)[^.]{0,80}\bDNA\b"),
+            _y("phương pháp/nền tảng định kiểu gen", r"định kiểu gen|kiểu gen hoá|genotyp|\bTaqMan\b|\bPCR\b|"
+                                                     r"giải trình tự|nền tảng[^.]{0,60}kiểu gen"),
+            _y("tỷ lệ lỗi và tỷ lệ gọi được", r"tỷ lệ (lỗi|gọi được|gọi kiểu gen)|call rate|lặp mù|mẫu lặp|"
+                                              r"kiểm tra (lặp|trùng lặp) (mù|ngẫu nhiên)"),
+            _y("nơi làm xét nghiệm", r"(phòng xét nghiệm|labo|khoa (xét nghiệm|sinh hoá|huyết học)|trung tâm)"
+                                     r"[^.]{0,120}(thực hiện|định kiểu gen|xét nghiệm)|định kiểu gen[^.]{0,120}"
+                                     r"(tại|ở) (phòng|khoa|trung tâm)"),
+            _y("gán kiểu gen đồng thời hay theo lô", r"(đồng thời|cùng một lượt|một lần|theo lô|từng lô|theo mẻ)"
+                                                     r"[^.]{0,120}(kiểu gen|mẫu)|kiểu gen[^.]{0,120}(đồng thời|theo "
+                                                     r"lô|từng lô|theo mẻ)"))),
+    "12f": (("phan_tich",), "bat_buoc",
+            "Nêu có xét cân bằng Hardy–Weinberg hay không, và nếu có thì bằng phương pháp nào.",
+            (_y("cân bằng Hardy–Weinberg", r"Hardy[–\-\s]?Weinberg"),
+             _y("phương pháp kiểm cân bằng", r"Hardy[–\-\s]?Weinberg[^.]{0,200}(kiểm định (chính xác|exact)|chính xác|"
+                                             r"khi bình phương|chi bình phương|χ²|ngưỡng p|Wigginton)|"
+                                             r"(kiểm định (chính xác|exact)|Wigginton)[^.]{0,200}Hardy"))),
+    "12g": (("phan_tich", "bien_so"), "bat_buoc",
+            "Nêu phương pháp suy luận kiểu gen hoặc đơn bội (nếu có dùng), hoặc nói rõ là không suy luận.",
+            (_y("suy luận kiểu gen/đơn bội hay không", r"(không|chưa) (suy luận|ước lượng|gán|điền khuyết)[^.]{0,80}"
+                                                       r"(kiểu gen|đơn bội|haplotype)|"
+                                                       r"(suy luận|ước lượng|điền khuyết|imputation)[^.]{0,80}"
+                                                       r"(kiểu gen|đơn bội|haplotype)|"
+                                                       r"(đơn bội|haplotype)[^.]{0,120}(phương pháp|suy luận|"
+                                                       r"không)"),)),
+    "12h": (("phan_tich", "sai_so"), "bat_buoc",
+            "Nêu phương pháp dùng để đánh giá hoặc xử lý phân tầng quần thể, hoặc nói rõ là không dùng phương pháp "
+            "nào.",
+            (_y("phân tầng quần thể", r"phân tầng quần thể|population stratification|cấu trúc quần thể"),
+             _y("cách đánh giá/xử lý hoặc nêu rõ không dùng",
+                r"phân tầng quần thể[^.]{0,240}(thành phần chính|genomic control|kiểm soát bộ gen|"
+                r"(không|chưa) (dùng|áp dụng|sử dụng)|cùng dân tộc|cùng (một )?quần thể|ghép theo dân tộc)|"
+                r"(thành phần chính|genomic control)[^.]{0,200}phân tầng"))),
+    "13a": (("du_kien_kq", "quy_trinh", "chon_mau"), "ke_hoach",
+            "Lên kế hoạch báo cáo số người được THỬ định kiểu gen và số người định kiểu gen THÀNH CÔNG.",
+            (_y("số người thử và số người thành công",
+                r"(số (người|mẫu|đối tượng))[^.]{0,160}(định kiểu gen (thành công|được|thất bại)|không định được kiểu "
+                r"gen)|định kiểu gen[^.]{0,160}(thành công|thất bại|không (định )?được)[^.]{0,80}(số|báo cáo|ghi)"),)),
+}
+
+
 def _nguon_spirit() -> Dict[str, Tuple[str, Optional[str]]]:
     return {ma: (ma, van) for ma, van, _vt in PCI.SPIRIT_2025_ITEMS}
 
@@ -3416,6 +3498,8 @@ BANG: Dict[str, tuple] = {
     "PRISMA-NMA 2015": (_PRISMA_NMA, lambda: _chi_chu_de(_PRISMA_NMA_CHU_DE)),
     # 06/12/2026 — biến thể method_agreement (M5 trọn vòng)
     "GRRAS 2011": (_GRRAS, lambda: _chi_chu_de(_GRRAS_CHU_DE)),
+    # 17/12/2026 — biến thể genetic_association (loại 12/23): phần mở rộng của STROBE, CỘNG chứ không thay
+    "STREGA 2009": (_STREGA, lambda: _chi_chu_de(_STREGA_CHU_DE)),
 }
 
 

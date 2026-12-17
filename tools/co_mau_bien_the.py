@@ -194,6 +194,20 @@ tính lại:
     kiểm ĐỘC LẬP cùng mô phỏng (tests/test_bien_the_sinh_thai_20261217.py). Bộ tính KHÔNG xử lý tự tương quan không
     gian (ngoài phạm vi bộ máy G6).
 
+  • genetic_association (17/12/2026, phạm vi mọi loại nghiên cứu — loại 12/23) — LIÊN QUAN DI TRUYỀN bệnh–chứng: cỡ
+    mẫu theo lực của KIỂM ĐỊNH XU HƯỚNG Cochran–Armitage trên bảng kiểu gen 2 × 3 với điểm 0, 1, 2 bản sao alen thứ
+    yếu (phân tích chính của bộ máy G6 `mo_hinh_lien_quan_di_truyen` là hồi quy logistic cộng tính — cùng điểm, cùng
+    1 bậc tự do). Phân tích theo KIỂU GEN, không theo alen: kiểm định theo alen coi hai alen của một người là hai
+    quan sát độc lập nên chỉ hợp lệ khi có cân bằng Hardy–Weinberg (Sasieni 1997, PMID 9423247). Tần số kiểu gen ở
+    chứng q từ tần số alen thứ yếu f và hệ số nội phối F của Wright (F = 0 là cân bằng), ở ca theo mô hình
+    log-cộng-tính pᵢ ∝ qᵢ·OR^xᵢ; với R ca, S = k·R chứng, N = R + S và U = Σxᵢ(aᵢ − nᵢR/N) (Slager & Schaid 2001,
+    PMID 11588398 — KHÔNG giả định cân bằng Hardy–Weinberg):
+        E[U] = (RS/N)(μ_p − μ_q),  Var₀(U) = (RS/N)·σ²_g,  Var₁(U) = (S/N)²Rσ²_p + (R/N)²Sσ²_q
+        R = ⌈((z₁₋α/₂√v₀ + z₁₋β√v₁)/(c·|μ_p − μ_q|))²⌉, c = k/(1 + k), v₀ = Var₀/R, v₁ = Var₁/R
+    với g = (p + k·q)/(1 + k) là tần số gộp kỳ vọng dưới giả thuyết không. Kiểm ĐỘC LẬP cùng mô phỏng đa thức
+    (tests/test_bien_the_di_truyen_20261217.py). Bộ tính KHÔNG hiệu chỉnh đa so sánh nhiều biến thể (toàn hệ gen),
+    KHÔNG xử lý phân tầng quần thể, haplotype, kiểu gen thiếu hay người có họ hàng — ngoài phạm vi bộ máy G6.
+
 CHƯA ĐO ĐƯỢC (⚪ — việc hệ phải xây tiếp, KHÔNG xanh): MR kết cục nhị phân, và trước–sau KHÔNG ghép cặp — chưa có bộ
 tính; `co_mau` của chúng vẫn do thống kê viên tính và khai nguồn.
 
@@ -217,6 +231,7 @@ tính không bịa tham số.
     python3 tools/co_mau_bien_the.py sccs --irr 1.43 --cua-so 45 --quan-sat 450
     python3 tools/co_mau_bien_the.py sinh-thai --rr 1.031 --delta 10 --sd-x 12 --ky-vong 60 --qua-phan-tan 0.02 \
         --r2 0.25
+    python3 tools/co_mau_bien_the.py di-truyen --or-moi-alen 1.6 --maf 0.12 --ty-le-chung 3
 """
 
 from __future__ import annotations
@@ -225,7 +240,7 @@ import argparse
 import math
 import sys
 from statistics import NormalDist
-from typing import Any, Dict, List, Mapping, Optional
+from typing import Any, Dict, List, Mapping, Optional, Sequence
 
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
@@ -256,6 +271,9 @@ BIEN_THE_CO_BO_TINH = BIEN_THE_CO_BO_TINH + ("case_cohort",)
 BIEN_THE_CO_BO_TINH = BIEN_THE_CO_BO_TINH + ("self_controlled_case_series",)
 #: 17/12/2026: nghiên cứu sinh thái — số khu vực theo lực Wald của nhị thức âm (Lyles 2007; Hsieh 1998)
 BIEN_THE_CO_BO_TINH = BIEN_THE_CO_BO_TINH + ("ecological",)
+#: 17/12/2026: liên quan di truyền — số ca/chứng theo lực của kiểm định xu hướng Cochran–Armitage trên bảng kiểu gen
+#: (Slager & Schaid 2001; Sasieni 1997)
+BIEN_THE_CO_BO_TINH = BIEN_THE_CO_BO_TINH + ("genetic_association",)
 #: 11/12/2026 (YC-06): n_of_1 có bộ tính (Jiang 2025 + Senn 2019) ⇒ không còn biến thể «rieng» nào chưa có bộ tính.
 BIEN_THE_CHUA_CO_BO_TINH: tuple = ()
 SO_CUM_TOI_DA = 2000
@@ -285,6 +303,9 @@ NGUON_BO_TINH = {"stepped_wedge": "Hussey & Hughes 2007, PMID 16829207", "single
                  "self_controlled_case_series": "Farrington 1995, PMID 7766778; Whitaker 2006, PMID 16220518",
                  # 17/12/2026: nghiên cứu sinh thái — thông tin Fisher kỳ vọng của nhị thức âm, hiệp biến qua 1/(1 − R²)
                  "ecological": "Lyles 2007, PMID 16817148; Hsieh 1998, PMID 9699234",
+                 # 17/12/2026: liên quan di truyền — lực của kiểm định xu hướng Armitage KHÔNG giả định Hardy–Weinberg,
+                 # phân tích theo kiểu gen (điểm 0, 1, 2)
+                 "genetic_association": "Slager & Schaid 2001, PMID 11588398; Sasieni 1997, PMID 9423247",
                  # 15/12/2026 — thí điểm/khả thi: cỡ mẫu theo ĐỘ CHÍNH XÁC của chỉ số khả thi, sàn Teare 2014 khi thí
                  # điểm phải ước lượng độ lệch chuẩn của kết cục liên tục cho thử nghiệm xác định
                  "pilot_feasibility": ("Cocks & Torgerson 2013, PMID 23195919; Teare 2014, PMID 24993581; KTC Wilson — "
@@ -333,6 +354,8 @@ N_CA_THUAN_TAP_TOI_DA = 100_000_000
 N_SCCS_TOI_DA = 200_000
 #: số khu vực của nghiên cứu sinh thái (Việt Nam ~10⁴ xã/phường; thế giới ~10⁶ đơn vị hành chính cấp thấp)
 N_SINH_THAI_TOI_DA = 1_000_000
+#: số ca của nghiên cứu liên quan di truyền (biến thể hiếm với OR gần 1 cần cỡ ngân hàng sinh học)
+N_DI_TRUYEN_TOI_DA = 10_000_000
 N_CHUOI_CA_TOI_DA = 100_000
 N_CUA_1_TOI_DA = 100_000
 
@@ -1207,6 +1230,143 @@ def _tinh_sinh_thai(tham_so: Mapping[str, Any]) -> Dict[str, Any]:
              f"giải thích R² {_vs(r2)} của phơi nhiễm; công thức thông tin Fisher kỳ vọng dưới giả thuyết đối "
              f"(Lyles 2007), hiệu chỉnh hiệp biến bằng 1/(1 − R²) (Hsieh 1998), α hai phía {_vs(alpha)}")
     return {"loi": loi, "ket_qua": kq, "mo_ta": mo_ta, "can_co": [_nghin(kq["n"]) + " khu vực"]}
+
+
+# ─────────────────────────── nghiên cứu liên quan di truyền (Slager & Schaid 2001; Sasieni 1997; Wigginton 2005)
+#: điểm của kiểm định xu hướng Cochran–Armitage theo số bản sao alen thứ yếu (mô hình cộng tính định trước)
+GEN_DIEM = (0.0, 1.0, 2.0)
+
+
+def tan_so_kieu_gen_chung(maf: float, hwe_f: float = 0.0) -> tuple:
+    """Tần số kiểu gen (0, 1, 2 bản sao alen thứ yếu) ở nhóm CHỨNG theo tần số alen thứ yếu f và hệ số nội phối F
+    (Wright): q₂ = f² + F·f(1 − f), q₁ = 2f(1 − f)(1 − F), q₀ = (1 − f)² + F·f(1 − f). F = 0 là cân bằng
+    Hardy–Weinberg; cho phép F ≠ 0 vì kiểm định xu hướng KHÔNG đòi cân bằng (Slager & Schaid 2001)."""
+    h = maf * (1 - maf) * hwe_f
+    q = ((1 - maf) ** 2 + h, 2 * maf * (1 - maf) - 2 * h, maf * maf + h)
+    if min(q) < 0:
+        raise ValueError(f"hwe_f={hwe_f} cho tần số kiểu gen âm ở maf={maf} — F phải trong khoảng hợp lệ của Wright")
+    return q
+
+
+def tan_so_kieu_gen_ca(q: Sequence[float], or_moi_alen: float) -> tuple:
+    """Tần số kiểu gen ở nhóm CA dưới mô hình log-cộng-tính: pᵢ ∝ qᵢ·OR^xᵢ (xᵢ = số bản sao alen thứ yếu)."""
+    w = [q[i] * or_moi_alen ** GEN_DIEM[i] for i in range(3)]
+    t = sum(w)
+    return tuple(v / t for v in w)
+
+
+def _moment(f: Sequence[float]) -> tuple:
+    """(trung bình, phương sai) của điểm kiểu gen dưới phân phối đa thức f."""
+    m = sum(GEN_DIEM[i] * f[i] for i in range(3))
+    return m, sum(GEN_DIEM[i] * GEN_DIEM[i] * f[i] for i in range(3)) - m * m
+
+
+def _kiem_di_truyen(maf: float, or_moi_alen: float, ty_le_chung: float, hwe_f: float, alpha: float,
+                    luc: float) -> None:
+    if not (0 < maf < 1):
+        raise ValueError("maf_chung (tần số alen thứ yếu ở nhóm chứng) phải trong (0; 1)")
+    if not (or_moi_alen > 0 and math.isfinite(or_moi_alen)) or or_moi_alen == 1:
+        raise ValueError("or_moi_alen phải > 0 và ≠ 1")
+    if not (ty_le_chung > 0 and math.isfinite(ty_le_chung)):
+        raise ValueError("ty_le_chung (số chứng trên mỗi ca) phải là số > 0")
+    if not (math.isfinite(hwe_f) and -1 <= hwe_f <= 1):
+        raise ValueError("hwe_f (hệ số nội phối của nhóm chứng) phải trong [−1; 1]")
+    if not 0 < alpha < 1 or not 0 < luc < 1:
+        raise ValueError("0 < alpha < 1 và 0 < luc < 1")
+
+
+def _phan_di_truyen(maf: float, or_moi_alen: float, ty_le_chung: float, hwe_f: float) -> Dict[str, Any]:
+    """Các đại lượng không phụ thuộc cỡ mẫu của kiểm định xu hướng: tần số kiểu gen hai nhóm, chênh trung bình điểm
+    |μ_p − μ_q|, phương sai của U trên MỖI ca dưới giả thuyết không (v0) và dưới giả thuyết đối (v1)."""
+    q = tan_so_kieu_gen_chung(maf, hwe_f)
+    p = tan_so_kieu_gen_ca(q, or_moi_alen)
+    k = ty_le_chung
+    g = tuple((p[i] + k * q[i]) / (1 + k) for i in range(3))  # tần số gộp kỳ vọng dưới giả thuyết không
+    mu_p, var_p = _moment(p)
+    mu_q, var_q = _moment(q)
+    _, var_g = _moment(g)
+    c = k / (1 + k)
+    return {"p_ca": p, "q_chung": q, "g_gop": g, "chenh": abs(mu_p - mu_q), "c": c,
+            "v0": c * var_g, "v1": (k * k * var_p + k * var_q) / ((1 + k) ** 2)}
+
+
+def luc_di_truyen(n_ca: int, maf: float, or_moi_alen: float, ty_le_chung: float = 1.0, hwe_f: float = 0.0,
+                  alpha: float = 0.05) -> float:
+    """Lực của kiểm định xu hướng Cochran–Armitage hai phía với n_ca ca và ty_le_chung·n_ca chứng (Slager & Schaid
+    2001, PMID 11588398): Φ((|E[U]| − z₁₋α/₂·√Var₀(U))/√Var₁(U)), U = Σxᵢ(aᵢ − nᵢR/N)."""
+    _kiem_di_truyen(maf, or_moi_alen, ty_le_chung, hwe_f, alpha, 0.5)
+    if n_ca < 1:
+        return 0.0
+    d = _phan_di_truyen(maf, or_moi_alen, ty_le_chung, hwe_f)
+    if d["v1"] <= 0 or d["v0"] <= 0:
+        raise ValueError("phương sai của thống kê xu hướng bằng 0 — biến thể đơn hình trong mẫu kỳ vọng")
+    tu = math.sqrt(n_ca) * d["c"] * d["chenh"] - _N.inv_cdf(1 - alpha / 2) * math.sqrt(d["v0"])
+    return _N.cdf(tu / math.sqrt(d["v1"]))
+
+
+def co_mau_di_truyen(maf: float, or_moi_alen: float, ty_le_chung: float = 1.0, hwe_f: float = 0.0,
+                     alpha: float = 0.05, luc: float = 0.80) -> Dict[str, Any]:
+    """Số ca nhỏ nhất đạt lực cho kiểm định xu hướng: R ≥ ((z₁₋α/₂·√v₀ + z₁₋β·√v₁)/(c·|μ_p − μ_q|))², c = k/(1 + k);
+    số chứng = ⌈k·R⌉ (Slager & Schaid 2001 — KHÔNG giả định cân bằng Hardy–Weinberg)."""
+    _kiem_di_truyen(maf, or_moi_alen, ty_le_chung, hwe_f, alpha, luc)
+    d = _phan_di_truyen(maf, or_moi_alen, ty_le_chung, hwe_f)
+    if d["v1"] <= 0 or d["v0"] <= 0 or d["chenh"] <= 0:
+        raise ValueError("phương sai hoặc chênh trung bình điểm bằng 0 — biến thể đơn hình trong mẫu kỳ vọng")
+    can = ((_N.inv_cdf(1 - alpha / 2) * math.sqrt(d["v0"]) + _N.inv_cdf(luc) * math.sqrt(d["v1"]))
+           / (d["c"] * d["chenh"])) ** 2
+    if can > N_DI_TRUYEN_TOI_DA:
+        raise ValueError(f"cần khoảng {_nghin(math.ceil(can))} ca > trần {_nghin(N_DI_TRUYEN_TOI_DA)} — OR quá gần 1 "
+                         "hoặc alen thứ yếu quá hiếm")
+    n_ca = max(2, math.ceil(can - 1e-9))
+    n_chung = max(2, math.ceil(ty_le_chung * n_ca - 1e-9))
+    return {"n": n_ca + n_chung, "n_ca": n_ca, "n_chung": n_chung, "n_ca_lien_tuc": can,
+            "p_ca": d["p_ca"], "q_chung": d["q_chung"], "chenh_diem": d["chenh"],
+            "luc": luc_di_truyen(n_ca, maf, or_moi_alen, ty_le_chung, hwe_f, alpha)}
+
+
+def _tinh_di_truyen(tham_so: Mapping[str, Any]) -> Dict[str, Any]:
+    """Nhánh nghiên cứu liên quan di truyền của `tinh`: or_moi_alen (tỷ số chênh cho mỗi bản sao alen thứ yếu, ≠ 1),
+    maf_chung (tần số alen thứ yếu ở nhóm chứng); tuỳ chọn ty_le_chung (số chứng trên mỗi ca, mặc định 1), hwe_f (hệ
+    số nội phối của nhóm chứng, mặc định 0 = cân bằng Hardy–Weinberg), n (tổng số người đã khai), alpha, luc."""
+    loi: List[str] = []
+    so = {}
+    for khoa, nhan in (("or_moi_alen", "tỷ số chênh cho mỗi bản sao alen thứ yếu cần phát hiện, ≠ 1"),
+                       ("maf_chung", "tần số alen thứ yếu ở nhóm chứng")):
+        so[khoa] = _so(tham_so.get(khoa))
+        if so[khoa] is None:
+            loi.append(f"co_mau.tham_so thiếu/không phải số «{khoa}» — {nhan}")
+    if loi:
+        return {"loi": loi, "ket_qua": None, "mo_ta": "", "can_co": []}
+    alpha = _so(tham_so.get("alpha")) or 0.05
+    luc = _so(tham_so.get("luc")) or 0.80
+    k = _so(tham_so.get("ty_le_chung"))
+    k = 1.0 if k is None else k
+    f = _so(tham_so.get("hwe_f"))
+    f = 0.0 if f is None else f
+    n_khai = _so(tham_so.get("n"))
+    orr, maf = so["or_moi_alen"], so["maf_chung"]
+    try:
+        kq = co_mau_di_truyen(maf, orr, k, f, alpha, luc)
+        if n_khai is not None:
+            if int(n_khai) != n_khai or not 4 <= n_khai <= N_DI_TRUYEN_TOI_DA:
+                raise ValueError("n (tổng số người) phải là số nguyên ≥ 4 và trong trần của bộ tính")
+            n_ca_khai = max(1, math.floor(n_khai / (1 + k)))
+            luc_khai = luc_di_truyen(n_ca_khai, maf, orr, k, f, alpha)
+            if luc_khai < luc:
+                loi.append(f"n={int(n_khai)} người ({_nghin(n_ca_khai)} ca) chỉ đạt lực {_pt(luc_khai)} < "
+                           f"{_pt(luc, 0)} — cần ≥ {_nghin(kq['n_ca'])} ca và {_nghin(kq['n_chung'])} chứng")
+            kq = {**kq, "n": int(n_khai), "n_ca": n_ca_khai, "n_chung": int(n_khai) - n_ca_khai, "luc": luc_khai}
+    except ValueError as exc:
+        return {"loi": [f"bộ tính không chạy được: {exc}"], "ket_qua": None, "mo_ta": "", "can_co": []}
+    # «lực mẫu», «công thức» (17/12/2026): STROBE 2007 mục 10 của đề cương nộp đòi nêu tên phương pháp tính
+    mo_ta = (f"{_nghin(kq['n_ca'])} ca và {_nghin(kq['n_chung'])} chứng (tổng {_nghin(kq['n'])} người) cho nghiên cứu "
+             f"liên quan di truyền — lực mẫu {_pt(kq['luc'])} của kiểm định xu hướng Cochran–Armitage trên bảng kiểu "
+             f"gen (điểm 0, 1, 2 bản sao alen thứ yếu, như phân tích chính) phát hiện tỷ số chênh {_vs(orr)} cho mỗi "
+             f"bản sao alen; tần số alen thứ yếu ở nhóm chứng {_vs(maf)}, {_vs(k)} chứng mỗi ca, hệ số nội phối F "
+             f"{_vs(f)}; công thức phương sai dưới giả thuyết không và giả thuyết đối của thống kê xu hướng (Slager & "
+             f"Schaid 2001, KHÔNG giả định cân bằng Hardy–Weinberg), α hai phía {_vs(alpha)}")
+    return {"loi": loi, "ket_qua": kq, "mo_ta": mo_ta,
+            "can_co": [_nghin(kq["n_ca"]) + " ca", _nghin(kq["n_chung"]) + " chứng"]}
 
 
 # ───────────────────────────────────────────────── trọng số nghịch đảo xác suất điều trị theo điểm xu hướng (Austin
@@ -2120,6 +2280,8 @@ def tinh(ma: str, tham_so: Mapping[str, Any]) -> Dict[str, Any]:
         return _tinh_sccs(tham_so)
     if ma == "ecological":
         return _tinh_sinh_thai(tham_so)
+    if ma == "genetic_association":
+        return _tinh_di_truyen(tham_so)
     if ma == "pilot_feasibility":
         return _tinh_thi_diem(tham_so)
     if ma == "mendelian_randomization":
@@ -2300,6 +2462,10 @@ _KHOA_HIEU_UNG["self_controlled_case_series"] = "irr"
 # 17/12/2026 — nghiên cứu sinh thái: «số đã khai» là số khu vực; tỷ số tỷ suất mỗi Δ nhân hệ số trên thang log
 _KHOA_SO_KHAI["ecological"] = "n"
 _KHOA_HIEU_UNG["ecological"] = "rr"
+# 17/12/2026 — liên quan di truyền: «số đã khai» là tổng số người (ca + chứng); tỷ số chênh cho mỗi bản sao alen thứ
+# yếu nhân hệ số trên thang log như HR (OR 0,6 × 0,8 không phải «hiệu ứng nhỏ hơn» khi OR < 1)
+_KHOA_SO_KHAI["genetic_association"] = "n"
+_KHOA_HIEU_UNG["genetic_association"] = "or_moi_alen"
 
 
 def n_toi_thieu(ma: str, tham_so: Mapping[str, Any], he_so: float = 1.0, luc: Optional[float] = None,
@@ -2347,7 +2513,8 @@ def n_toi_thieu(ma: str, tham_so: Mapping[str, Any], he_so: float = 1.0, luc: Op
                 p1 = p0 * _so(ts["rr"])
             if p0 is not None and p1 is not None:
                 ts["p1"] = p0 + (p1 - p0) * he_so
-        elif ma in ("competing_risks", "case_cohort", "self_controlled_case_series", "ecological"):
+        elif ma in ("competing_risks", "case_cohort", "self_controlled_case_series", "ecological",
+                    "genetic_association"):
             # tỷ số: nhân hệ số trên thang LOG (SHR × 0,8 không phải «hiệu ứng nhỏ hơn» khi SHR < 1)
             k_hr = _KHOA_HIEU_UNG[ma]
             shr = _so(ts.get(k_hr))
@@ -2504,6 +2671,13 @@ def main(argv: Optional[List[str]] = None) -> int:
     st.add_argument("--r2", type=float, default=0.0, help="R² của phơi nhiễm hồi quy trên hiệp biến")
     st.add_argument("--alpha", type=float, default=0.05)
     st.add_argument("--luc", type=float, default=0.80)
+    dt = sub.add_parser("di-truyen", help="liên quan di truyền — số ca theo lực xu hướng Armitage (Slager 2001)")
+    dt.add_argument("--or-moi-alen", type=float, required=True, help="tỷ số chênh cho mỗi bản sao alen thứ yếu")
+    dt.add_argument("--maf", type=float, required=True, help="tần số alen thứ yếu ở nhóm chứng")
+    dt.add_argument("--ty-le-chung", type=float, default=1.0, help="số chứng trên mỗi ca")
+    dt.add_argument("--hwe-f", type=float, default=0.0, help="hệ số nội phối F của nhóm chứng (0 = Hardy–Weinberg)")
+    dt.add_argument("--alpha", type=float, default=0.05)
+    dt.add_argument("--luc", type=float, default=0.80)
     a = ap.parse_args(argv)
     try:
         if a.lenh == "sinh-thai":
@@ -2513,6 +2687,13 @@ def main(argv: Optional[List[str]] = None) -> int:
             if kq["loi"]:
                 raise ValueError("; ".join(kq["loi"]))
             print(f"Nghiên cứu sinh thái: {kq['mo_ta']}")
+        elif a.lenh == "di-truyen":
+            kq = tinh("genetic_association", {"or_moi_alen": a.or_moi_alen, "maf_chung": a.maf,
+                                              "ty_le_chung": a.ty_le_chung, "hwe_f": a.hwe_f, "alpha": a.alpha,
+                                              "luc": a.luc})
+            if kq["loi"]:
+                raise ValueError("; ".join(kq["loi"]))
+            print(f"Liên quan di truyền: {kq['mo_ta']}")
         elif a.lenh == "sccs":
             kq = tinh("self_controlled_case_series", {"irr": a.irr, "cua_so": a.cua_so, "quan_sat": a.quan_sat,
                                                       "ty_le_phoi_nhiem": a.ty_le_phoi_nhiem, "alpha": a.alpha,

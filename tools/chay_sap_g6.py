@@ -192,6 +192,11 @@ THAM_SO = {
     # (`mo_hinh_sinh_thai.py`).
     "ky_vong": ("--ky-vong", "s"),
     "delta": ("--delta", "so"),
+    # 17/12/2026 (loại 12/23 — biến thể genetic_association): LIÊN QUAN DI TRUYỀN — một dòng mỗi người:
+    # `nhom` (0 chứng / 1 ca) + cột KIỂU GEN (số bản sao alen thứ yếu 0/1/2), tuỳ chọn `covariates` (tuổi,
+    # giới, thành phần chính của phân tầng quần thể) — logistic cộng tính
+    # (`mo_hinh_lien_quan_di_truyen.py`).
+    "kieu_gen": ("--kieu-gen", "s"),
     # 06/12/2026 (M3): ĐIỂM XU HƯỚNG (IPTW) — `outcome` + `nhom` 0/1 + `covariates` (bắt buộc, mô hình điểm xu hướng);
     # uoc_luong ATE (mặc định) | ATT; kieu_ket_cuc lien_tuc | nhi_phan (`mo_hinh_diem_xu_huong.py`).
     "uoc_luong": ("--uoc-luong", "s"),
@@ -299,7 +304,7 @@ DAC_THU = ("chan_doan", "du_bao", "gop", "dinh_tinh", "kinh_te", "chuoi_thoi_gia
            "truoc_sau", "do_lap", "canh_tranh", "diem_xu_huong",
            "nhi_thuc_am", "dong_thuan", "mot_nhanh", "mr", "ban_do",
            "n_cua_1", "gop_mang_luoi", "mo_ta_ca", "delphi", "ca_thuan_tap",
-           "sccs", "sinh_thai")  # = phan_tich_thiet_ke_dac_thu.LOAI
+           "sccs", "sinh_thai", "di_truyen")  # = phan_tich_thiet_ke_dac_thu.LOAI
 NHAN_TO = ("efa_cfa",)
 KHOA_NHAN_TO = ("phan_tich_nhan_to", "tang", "thieu", "loc")
 KHOA_PLS = ("pls_sem", "bootstrap_pls", "du_lieu_thieu", "loc")
@@ -1507,6 +1512,22 @@ def _tom_tat_uoc_luong(tom: dict) -> dict:
                 "theta": dt_["theta"]["uoc"], "lr": qpt["lr"], "p_lr": qpt["p"], "n": dt_["n"],
                 "smr_tong": dt_["tong"]["smr"], "vif": dict(dt_["vif"]),
                 "smr_tam_phan_vi": {g: t["smr"] for g, t in dt_["tam_phan_vi"].items()}}
+        elif loai == "di_truyen":  # 17/12/2026 (loại 12/23): OR mỗi bản sao alen thứ yếu + Hardy–Weinberg +
+            # xu hướng + mô hình di truyền khác
+            o_ = dt_["or_moi_alen"]
+            mh_ = dt_.get("mo_hinh_khac") or {}
+            g2_ = mh_.get("kieu_gen_2df") or {}
+            ra["di_truyen"] = {
+                "or_moi_alen": o_["uoc"], "or_ci_95": o_["ci_95"], "p": o_["p"],
+                "or_tho": ((dt_.get("tho") or {}).get("or") or {}).get("uoc"),
+                "maf_ca": dt_["maf"]["ca"]["maf"], "maf_chung": dt_["maf"]["chung"]["maf"],
+                "hwe_p": dt_["hwe_chung"]["p_chinh_xac"],
+                "xh_chi": dt_["xu_huong"].get("chi_binh_phuong"), "xh_p": dt_["xu_huong"].get("p"),
+                "or_troi": ((mh_.get("troi") or {}).get("or") or {}).get("uoc"),
+                "or_lan": ((mh_.get("lan") or {}).get("or") or {}).get("uoc"),
+                "g2_lr": g2_.get("lr"), "g2_p": g2_.get("p"),
+                "n": dt_["n"], "n_ca": dt_["n_ca"], "n_chung": dt_["n_chung"],
+                "hiep_bien": list((dt_.get("cot") or {}).get("hiep_bien") or [])}
         elif loai == "sccs":  # 17/12/2026 (loại 10/23): IRR của cửa sổ nguy cơ + cửa sổ trước / kiểm phụ
             h = dt_["bang"][dt_["uoc_luong_chinh"]]
             tr = dt_["bang"].get("truoc") or {}
@@ -2154,6 +2175,16 @@ def dinh_dang_uoc_luong(u: dict) -> str:
                 f"{_ktc(x.get('rr_qp_ci_95'))} · θ {_so(x.get('theta'))}, tỷ số hợp lý so với Poisson "
                 f"{_so(x.get('lr'))} ({_p(x.get('p_lr'))}) · SMR toàn bộ {_so(x.get('smr_tong'), 3)} · n = "
                 f"{x.get('n')} khu vực")
+    if u.get("di_truyen"):  # 17/12/2026 (loại 12/23)
+        x = u["di_truyen"]
+        return (f"Tỷ số chênh mỗi bản sao alen thứ yếu {_so(x.get('or_moi_alen'), 3)}"
+                f"{_ktc(x.get('or_ci_95'))}; {_p(x.get('p'))} · tần số alen thứ yếu ở chứng "
+                f"{_so(x.get('maf_chung'), 4)} (ca {_so(x.get('maf_ca'), 4)}), Hardy–Weinberg ở chứng "
+                f"{_p(x.get('hwe_p'))} · xu hướng Cochran–Armitage {_so(x.get('xh_chi'))} "
+                f"({_p(x.get('xh_p'))}) · trội {_so(x.get('or_troi'), 3)}, lặn "
+                f"{_so(x.get('or_lan'), 3)}, kiểu gen 2 bậc tự do {_so(x.get('g2_lr'))} "
+                f"({_p(x.get('g2_p'))}) · n = {x.get('n')} ({x.get('n_ca')} ca, "
+                f"{x.get('n_chung')} chứng)")
     if u.get("sccs"):  # 17/12/2026 (loại 10/23)
         x = u["sccs"]
         cs, bc, kt = x.get("cua_so") or {}, x.get("bien_co") or {}, x.get("kiem_truoc") or {}
