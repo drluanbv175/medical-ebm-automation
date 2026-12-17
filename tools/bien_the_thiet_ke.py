@@ -110,6 +110,17 @@ _RECORD_PE = ("RECORD-PE 2018", "Langan SM và cs. BMJ 2018;363:k3532", "3042916
 _RAY_2003 = ("Ray 2003 (thiết kế người dùng mới)", "Ray WA. Am J Epidemiol 2003;158(9):915-20", "14585769")
 _LUND_2015 = ("Lund 2015 (thiết kế người dùng mới – so sánh hoạt chất)",
               "Lund JL, Richardson DB, Stürmer T. Curr Epidemiol Rep 2015;2(4):221-8", "26954351")
+#: 17/12/2026 (phạm vi mọi loại nghiên cứu — bệnh–chứng lồng trong thuần tập): tài liệu phương pháp tra PubMed
+#: 17/12/2026 (PMID 7845919 · DOI 10.1006/pmed.1994.1093 — Ernster: chứng chọn trong số người của thuần tập chưa mắc
+#: bệnh tại thời điểm ca xảy ra; PMID 6375751 — Lubin & Gail: so mỗi ca với mẫu ngẫu nhiên người còn nguy cơ tại thời
+#: điểm ca mắc cho ước lượng không lệch nguy cơ tương đối, loại ca tương lai khỏi chứng gây lệch; PMID 14564310 · DOI
+#: 10.1016/S0002-8703(03)00512-X — Essebag: thiết kế lồng trong thuần tập tiến cứu, thử nghiệm, cơ sở dữ liệu).
+_ERNSTER_1994 = ("Ernster 1994 (bệnh–chứng lồng trong thuần tập)", "Ernster VL. Prev Med 1994;23(5):587-90",
+                 "7845919")
+_LUBIN_GAIL_1984 = ("Lubin & Gail 1984 (lấy mẫu chứng theo tập nguy cơ)",
+                    "Lubin JH, Gail MH. Biometrics 1984;40(1):63-75", "6375751")
+_ESSEBAG_2003 = ("Essebag 2003 (bệnh–chứng lồng trong thuần tập)",
+                 "Essebag V, Genest J, Suissa S, Pilote L. Am Heart J 2003;146(4):581-90", "14564310")
 #: 16/12/2026 (phạm vi mọi loại nghiên cứu — báo cáo ca): CARE 2013 (13 nhóm, 23 mục nguyên văn ở
 #: `chuan_bao_cao_items.CARE_2013_ITEMS`), bản giải thích CARE 2017 và công cụ chất lượng phương pháp của
 #: Murad 2018 — tra PubMed 16/12/2026 (PMID 24228906 · DOI 10.1186/1752-1947-7-223; PMID 28529185 · DOI
@@ -1721,6 +1732,45 @@ BIEN_THE["pharmacoepi_rwd"] = _ke_thua("propensity_weighting", {
         BIEN_THE["propensity_weighting"]["sap_g4"]["du_lieu_thieu"][1])},
 })
 
+#: 17/12/2026 — BỆNH–CHỨNG LỒNG TRONG THUẦN TẬP (nested case–control). Ca là mọi biến cố mới phát sinh trong một
+#: thuần tập nguồn đã xác định; với mỗi ca, chứng được chọn ngẫu nhiên trong số người của thuần tập CÒN NGUY CƠ tại ngày
+#: biến cố của ca (lấy mẫu tập nguy cơ — incidence density sampling), kể cả người về sau thành ca (Ernster 1994; Lubin &
+#: Gail 1984). Mỗi ca cùng các chứng của nó là một bộ ghép ⇒ chạy NGUYÊN bộ máy bệnh–chứng ghép cặp cá thể của mã chuỗi
+#: (cỡ mẫu Dupont 1988, hồi quy logistic có điều kiện theo `ma_bo_ghep`) — không bộ tính, không SAP §4 riêng. Báo cáo
+#: theo STROBE 2007 của mã chuỗi (mục 6a nguồn ca và cách chọn chứng, 6b tiêu chí ghép và số chứng mỗi ca, 12d cách xử
+#: lý ghép); mỗi mục in ĐÚNG phần K17 chấm (`sinh_de_cuong_nop_hoi_dong.NHOM_NGOAI_4_1`).
+BIEN_THE["nested_case_control"] = {
+    "ten": "bệnh–chứng lồng trong thuần tập (nested case–control), chứng lấy theo tập nguy cơ",
+    "ma_chuoi": ("case_control",),
+    "nhan_thiet_ke": "Nghiên cứu bệnh–chứng lồng trong thuần tập (Nested case–control study)",
+    "chuan_bao_cao": (),
+    "ghi_chu_chuan": ("STROBE 2007 của mã chuỗi bệnh–chứng (mục 6a nguồn ca và cách chọn chứng trong thuần tập nguồn, "
+                      "6b tiêu chí ghép và số chứng mỗi ca, 12d cách xử lý ghép trong phân tích)"),
+    # ROBINS-E viết cho thuần tập; bản riêng cho bệnh–chứng chưa phát hành (tóm tắt Higgins 2024) ⇒ nói rõ phạm vi
+    "danh_gia_sai_lech": ("ROBINS-E (PMID 38555664) cho ước lượng của thuần tập nguồn — công cụ viết cho thuần tập, "
+                          "bản riêng cho bệnh–chứng chưa phát hành",),
+    "muc": (("thuan_tap_nguon", "Thuần tập nguồn sinh ra ca và chứng — quần thể, cách vào thuần tập, giai đoạn và cách "
+                                "theo dõi; dữ liệu phơi nhiễm được ghi trong thuần tập (STROBE 2007 mục 5, 6a)"),
+            ("dinh_nghia_ca_ngay_chi_diem", "Xác định ca trong thuần tập — mọi biến cố mới trong giai đoạn theo dõi, "
+                                            "tiêu chí chẩn đoán và ngày chỉ điểm của mỗi ca (STROBE 2007 mục 6a)"),
+            ("lay_mau_tap_nguy_co", "Chọn chứng theo tập nguy cơ — người của thuần tập chưa có biến cố tại ngày chỉ "
+                                    "điểm của ca, kể cả người về sau thành ca; một người có thể làm chứng cho hơn một "
+                                    "ca (STROBE 2007 mục 6a)"),
+            ("tieu_chi_ghep_so_chung", "Tiêu chí ghép và số chứng cho mỗi ca — thời gian theo dõi hoặc thời điểm lịch "
+                                       "cùng các biến ghép khác (STROBE 2007 mục 6b)"),
+            ("phoi_nhiem_truoc_ngay_chi_diem", "Đo phơi nhiễm trước ngày chỉ điểm — từ dữ liệu thuần tập ghi trước "
+                                               "biến cố, cùng cửa sổ và cùng cách đo cho ca và các chứng của ca "
+                                               "(STROBE 2007 mục 7, 8)"),
+            ("phan_tich_tap_nguy_co", "Phân tích theo tập nguy cơ — phân tích có điều kiện theo bộ ghép và ý nghĩa "
+                                      "của tỷ số chênh với thuần tập nguồn (STROBE 2007 mục 12d)")),
+    # mục in ĐÚNG phần mà STROBE chấm: xác định ca, chọn chứng theo tập nguy cơ và tiêu chí ghép ở 4.x.1 «Tiêu chuẩn
+    # lựa chọn» (6a/6b); đo phơi nhiễm ở mục phơi nhiễm (7, 8); thuần tập nguồn và phân tích theo tập nguy cơ ở 4.1
+    "muc_tieu_chuan_chon": ("dinh_nghia_ca_ngay_chi_diem", "lay_mau_tap_nguy_co", "tieu_chi_ghep_so_chung"),
+    "muc_tai_phoi_nhiem": ("phoi_nhiem_truoc_ngay_chi_diem",),
+    "co_mau": "chuoi", "nguon_co_mau": (),
+    "nguon_phuong_phap": (_ERNSTER_1994, _LUBIN_GAIL_1984, _ESSEBAG_2003),
+}
+
 #: 16/12/2026 — BÁO CÁO CA LÂM SÀNG (case report, CARE 2013). Một người bệnh, không nhóm so sánh, không kiểm định ⇒ bộ
 #: máy RIÊNG (`mo_hinh_mo_ta_ca.py`, họ «mo_ta_ca» độc quyền của hop_dong_sap): dòng thời gian của chỉ số lâm sàng qua
 #: các mốc định trước. Mã chuỗi «cross_sectional» (thiết kế mô tả gần nhất của chuỗi 8 mã); K17/K18 chấm theo CARE 2013
@@ -1978,6 +2028,9 @@ BI_DANH.update({"target_trial_emulation": "target_trial_emulation", "target_tria
 BI_DANH.update({"pharmacoepi_rwd": "pharmacoepi_rwd", "pharmacoepidemiology": "pharmacoepi_rwd",
                 "duoc_dich_te": "pharmacoepi_rwd", "duoc_dich_te_hoc": "pharmacoepi_rwd",
                 "active_comparator_new_user": "pharmacoepi_rwd", "acnu": "pharmacoepi_rwd"})
+BI_DANH.update({"nested_case_control": "nested_case_control", "nested_case_control_study": "nested_case_control",
+                "benh_chung_long": "nested_case_control", "benh_chung_long_thuan_tap": "nested_case_control",
+                "ncc": "nested_case_control"})
 
 _KHUON_O_TRONG = re.compile(r"\[\s*C[ẦA]N|\[TBD\]|<\s*C[ẦA]N", re.IGNORECASE)
 

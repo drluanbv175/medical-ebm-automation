@@ -501,6 +501,7 @@ def kich_ban_kho() -> Dict[str, Dict[str, Any]]:  # noqa: PLR0915 — dữ liệ
     kb["benh_chung_ghep_cap"] = _ghep_cap(GL.KICH_BAN["benh_chung"], _ky_g2, _tra_loi_sap)
     kb["benh_chung_ghep_cap_thieu"] = _ghep_cap_thieu(kb["benh_chung_ghep_cap"])
     kb["benh_chung_ghep_cap_hiem"] = _ghep_cap_hiem(kb["benh_chung_ghep_cap"])
+    kb["benh_chung_long_thuan_tap"] = _benh_chung_long(kb["benh_chung_ghep_cap"], vi)  # 17/12/2026: bệnh–chứng lồng
     kb["cat_ngang_pls_sem"] = _pls_sem(GL.KICH_BAN["cat_ngang_mo_ta"], vi, tt, _ky_g2, _tra_loi_sap, _nhom_gioi)
     kb["rct_buoc_thang"] = _buoc_thang(kb["rct_cum"], vi)  # 04/12/2026: biến thể stepped-wedge
     kb["rct_bat_cheo"] = _bat_cheo(rct, vi, tt)  # 04/12/2026: biến thể bắt chéo 2 × 2 (Hills–Armitage)
@@ -4129,6 +4130,186 @@ def _duoc_dich_te_rwd(dx: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str,
                               "nhiễu này")}}
     tt["ho_so_tron_vong"] = hs
     return tt
+
+
+def _benh_chung_long(gc: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, Any]:  # noqa: PLR0915 — dữ liệu
+    """BỆNH–CHỨNG LỒNG TRONG THUẦN TẬP (17/12/2026 — phạm vi mọi loại nghiên cứu: loại «nested_case_control», STROBE
+    2007 của mã chuỗi bệnh–chứng, phải đi trọn G0 → G10 trên CI).
+
+    Kế thừa kịch bản bệnh–chứng ghép cặp cá thể 1:2 (cùng mã đề tài + chủ đề ⇒ đọc thẳng nền G0 đã lưu của bệnh–chứng
+    gốc, `nen_g0_tu`; tiêu đề riêng `tieu_de`), nay đặt trong một THUẦN TẬP NGUỒN tiến cứu: người từ 60 tuổi quản lý
+    ngoại trú được ghi đơn thuốc ở mỗi lần khám; ca là mọi xuất huyết tiêu hoá trên lần đầu phát sinh trong 2 năm theo
+    dõi; với mỗi ca, 2 chứng được chọn ngẫu nhiên trong TẬP NGUY CƠ tại ngày chỉ điểm (thành viên còn theo dõi và chưa
+    xuất huyết), ghép giới và tuổi ± 2 năm, kể cả người về sau thành ca (Ernster 1994, PMID 7845919; Lubin & Gail 1984,
+    PMID 6375751). Phơi nhiễm lấy từ đơn thuốc ghi TRƯỚC biến cố — không phỏng vấn hồi tưởng. Bộ máy giữ nguyên: cỡ mẫu
+    Dupont 1988, hồi quy logistic có điều kiện theo mã bộ ghép. Mọi số liệu là MÔ PHỎNG."""
+    nc = _sao(gc, id_test="case_control_long_thuan_tap",
+              mo_ta=("Bệnh–chứng lồng trong thuần tập tiến cứu (chứng lấy theo tập nguy cơ tại ngày chỉ điểm, ghép 1:2 "
+                     "theo giới và tuổi, logistic có điều kiện)"),
+              tieu_de=("Sử dụng thuốc chống viêm không steroid và xuất huyết tiêu hoá trên ở người từ 60 tuổi quản lý "
+                       "ngoại trú: nghiên cứu bệnh–chứng lồng trong thuần tập"))
+    bs = nc["bien_so"]
+    nguon_ho_so = {"Phỏng vấn có hình thuốc + hồ sơ": "Đơn thuốc ghi ở các lần khám thuần tập trước ngày chỉ điểm",
+                   "Phỏng vấn + hồ sơ": "Phiếu khám thuần tập trước ngày chỉ điểm",
+                   "Phỏng vấn": "Phiếu vào thuần tập"}
+    bs["ma_tran"] = [(*d[:6], nguon_ho_so.get(d[6], d[6]), *d[7:]) for d in bs["ma_tran"]]
+    bs["ma_tran"] = _thay_ma_tran(bs["ma_tran"], "ma_bo_ghep", (
+        "1", "Bộ ghép (một ca cùng 2 chứng lấy từ tập nguy cơ tại ngày chỉ điểm, ghép giới và tuổi ± 2 năm)", "bo_ghep",
+        "ma_bo_ghep", "lien_tuc", "BG1", "Sổ lấy mẫu tập nguy cơ", "§4"))
+    bs["bo_bien"] = [(b[0], b[1], "Mã bộ ghép (một ca và 2 chứng lấy từ tập nguy cơ tại ngày chỉ điểm của ca)", *b[3:])
+                     if b[0] == "ma_bo_ghep" else b for b in bs["bo_bien"]]
+    g0, g1 = nc["pi"]["G0"], nc["pi"]["G1"]
+    thoi_diem = "Tại ngày chỉ điểm (ngày nhập viện của ca; cùng ngày đó cho các chứng của ca)"
+    g0.update({"population": ("Người từ 60 tuổi trong thuần tập quản lý ngoại trú: ca xuất huyết tiêu hoá trên phát "
+                              "sinh trong thời gian theo dõi và chứng lấy từ tập nguy cơ của cùng thuần tập"),
+               "primary_outcome_timepoint": thoi_diem,
+               "finer_feasible": "Đạt — thuần tập ngoại trú người từ 60 tuổi đủ lớn để sinh đủ ca trong 2 năm",
+               "finer_ethical": ("Đạt — dùng dữ liệu thuần tập đã có đồng ý, không can thiệp, nguy cơ tối thiểu")})
+    g1["primary_outcome"] = {**g1["primary_outcome"], "timepoint": thoi_diem}
+    g1.update({
+        "design_rationale": vi("Biến cố tương đối hiếm trong một thuần tập ngoại trú đang theo dõi; trích chi tiết đơn "
+                               "thuốc (loại, liều NSAID và thuốc phối hợp) cho toàn thuần tập tốn kém — bệnh–chứng "
+                               "lồng trong thuần tập chỉ trích cho ca và các chứng lấy theo tập nguy cơ, giữ ưu điểm "
+                               "phơi nhiễm được ghi trước biến cố"),
+        "objectives": ["Ước lượng liên quan giữa dùng NSAID trong 30 ngày trước ngày chỉ điểm và xuất huyết tiêu hoá "
+                       "trên ở người từ 60 tuổi quản lý ngoại trú, bằng nghiên cứu bệnh–chứng lồng trong thuần tập"],
+        "research_question": ("Trong thuần tập người từ 60 tuổi quản lý ngoại trú, dùng NSAID trong 30 ngày trước có "
+                              "liên quan với xuất huyết tiêu hoá trên không?"),
+        "population": ("Người từ 60 tuổi trong thuần tập quản lý ngoại trú: ca xuất huyết tiêu hoá trên phát sinh "
+                       "trong theo dõi; chứng là thành viên thuần tập chưa xuất huyết tại ngày chỉ điểm của ca"),
+        "inclusion_criteria": ["Tuổi ≥ 60 khi vào thuần tập",
+                               "Thành viên thuần tập quản lý ngoại trú, có đơn thuốc ghi ở mỗi lần khám",
+                               "Ca: xuất huyết tiêu hoá trên lần đầu xác nhận qua nội soi trong thời gian theo dõi",
+                               "Chứng: thành viên thuần tập còn theo dõi, chưa xuất huyết tiêu hoá trên tại ngày chỉ "
+                               "điểm của ca"],
+        "exclusion_criteria": ["Xơ gan có giãn tĩnh mạch thực quản", "Ung thư đường tiêu hoá trên",
+                               "Xuất huyết tiêu hoá trên trước khi vào thuần tập"],
+        "setting": "Phòng khám ngoại trú và khoa tiêu hoá bệnh viện",
+        "study_period": "2027-03 đến 2029-02",
+        "intervention_or_exposure": ("Phơi nhiễm NSAID trong 30 ngày trước ngày chỉ điểm, lấy từ đơn thuốc ghi ở các "
+                                     "lần khám thuần tập"),
+        "case_definition": ("Thành viên thuần tập nhập viện lần đầu vì nôn máu hoặc đi ngoài phân đen trong thời gian "
+                            "theo dõi, nội soi xác định tổn thương chảy máu ở thực quản, dạ dày hoặc tá tràng"),
+        # STROBE 6a/6b (K17): nguồn chứng trong thuần tập, lý do chọn, tiêu chí ghép và số chứng mỗi ca
+        "control_source": ("Thuần tập người từ 60 tuổi quản lý ngoại trú: với mỗi ca, chọn ngẫu nhiên 2 chứng trong số "
+                           "thành viên thuần tập còn theo dõi và chưa xuất huyết tiêu hoá trên tại ngày chỉ điểm của "
+                           "ca (tập nguy cơ), ghép cặp theo đúng giới và tuổi chênh không quá 2 năm (2 chứng cho mỗi "
+                           "ca); người về sau thành ca vẫn được chọn làm chứng trước đó và một người có thể làm chứng "
+                           "cho hơn một ca; mỗi ca cùng 2 chứng của mình là một bộ ghép có mã riêng — để nhóm chứng "
+                           "đại diện cho phân bố phơi nhiễm NSAID của thuần tập nguồn tại thời điểm ca xảy ra"),
+        "recruitment_strategy": ("Tuyển liên tiếp người từ 60 tuổi đến khám vào thuần tập; xác định mọi ca phát sinh "
+                                 "trong theo dõi; chọn chứng bằng chương trình lấy mẫu tập nguy cơ từ danh sách thuần "
+                                 "tập"),
+        "follow_up_schedule": ("Thuần tập theo dõi qua các lần tái khám định kỳ 3 tháng trong 2 năm; ca và chứng không "
+                               "cần lần khám thêm"),
+        "study_schema_timeline": ("Vào thuần tập, ghi đơn thuốc ở mỗi lần khám → theo dõi 2 năm → ca xuất huyết tiêu "
+                                  "hoá trên (ngày chỉ điểm) → chọn 2 chứng từ tập nguy cơ cùng ngày, ghép giới và tuổi "
+                                  "± 2 năm, ghi mã bộ ghép → trích đơn thuốc 30 ngày trước ngày chỉ điểm cho ca và "
+                                  "chứng"),
+        "intervention_dose_adherence": ("Không can thiệp; phơi nhiễm đo bằng đơn thuốc ghi trong thuần tập trước biến "
+                                        "cố"),
+        "critical_to_quality": vi("Người trích đơn thuốc không biết bộ ghép nào là ca, nào là chứng; cùng cửa sổ 30 "
+                                  "ngày trước ngày chỉ điểm cho ca và chứng"),
+        "monitoring_plan": vi("Kiểm chất lượng trích đơn thuốc hằng tháng trên 10% số bộ ghép"),
+        "benefit_risk_rationale": vi("Không can thiệp; chỉ dùng dữ liệu thuần tập của người đã đồng ý tham gia"),
+        "data_collection_method": ("Thu mới: người vào thuần tập ký phiếu đồng ý, đơn thuốc và chẩn đoán được ghi theo "
+                                   "phiếu thu thập ở mỗi lần khám; ca và chứng của nghiên cứu lồng lấy từ dữ liệu "
+                                   "thuần tập, phơi nhiễm trích theo cùng phiếu, cùng định nghĩa và cùng cửa sổ 30 "
+                                   "ngày trước ngày chỉ điểm cho cả hai nhóm"),
+        "sampling_design": ["khac:chọn mẫu liên tiếp vào thuần tập; chứng lấy ngẫu nhiên theo tập nguy cơ"],
+        "bias_controls": [
+            {"sai_lech": "Sai lệch thông tin về phơi nhiễm NSAID giữa ca và chứng",
+             "bien_phap": ("Phơi nhiễm lấy từ đơn thuốc ghi ở các lần khám thuần tập TRƯỚC biến cố, cùng cửa sổ 30 "
+                           "ngày trước ngày chỉ điểm cho ca và chứng; người trích không biết tình trạng ca/chứng"),
+             "chieu": ("Thuốc tự mua không có trong đơn làm phân loại sai không khác biệt, kéo tỷ số chênh về phía "
+                       "không")},
+            {"sai_lech": "Sai lệch chọn chứng (loại người về sau thành ca hoặc chọn chứng ngoài tập nguy cơ)",
+             "bien_phap": ("Chọn chứng ngẫu nhiên trong tập nguy cơ tại ngày chỉ điểm của ca, giữ cả người về sau "
+                           "thành ca; ghép cặp cá thể 2 chứng : 1 ca theo giới và tuổi (± 2 năm), ghi mã bộ ghép"),
+             "chieu": ("Loại người về sau thành ca khỏi nhóm chứng làm tỷ số chênh lệch xa giá trị thuần tập (Lubin & "
+                       "Gail 1984)")},
+            {**g1["bias_controls"][2]}],
+        "bien_the_thiet_ke": {
+            "ma": "nested_case_control",
+            "ly_do": ("Câu hỏi nguyên nhân của một biến cố tương đối hiếm trong thuần tập ngoại trú đang theo dõi; "
+                      "trích chi tiết đơn thuốc chỉ cho ca và mẫu chứng theo tập nguy cơ thay vì toàn thuần tập, giữ "
+                      "phơi nhiễm ghi trước biến cố"),
+            "thuan_tap_nguon": ("Người từ 60 tuổi quản lý ngoại trú tại phòng khám, vào thuần tập liên tiếp từ "
+                                "2027-03 và theo dõi qua tái khám định kỳ 3 tháng trong 2 năm; đơn thuốc và chẩn đoán "
+                                "ghi theo phiếu thu thập ở mỗi lần khám"),
+            "dinh_nghia_ca_ngay_chi_diem": ("Mọi thành viên thuần tập nhập viện lần đầu vì xuất huyết tiêu hoá trên "
+                                            "trong theo dõi, xác nhận qua nội soi; ngày chỉ điểm là ngày nhập viện"),
+            "lay_mau_tap_nguy_co": ("Với mỗi ca, chương trình lấy mẫu chọn ngẫu nhiên chứng trong số thành viên còn "
+                                    "theo dõi và chưa xuất huyết tại ngày chỉ điểm; người về sau thành ca vẫn được "
+                                    "chọn làm chứng trước đó, một người có thể làm chứng cho hơn một ca"),
+            "tieu_chi_ghep_so_chung": ("Ghép theo thời gian theo dõi (cùng ngày chỉ điểm), đúng giới và tuổi chênh "
+                                       "không quá 2 năm; 2 chứng cho mỗi ca"),
+            "phoi_nhiem_truoc_ngay_chi_diem": ("Có ít nhất một đơn NSAID bao phủ một ngày trong 30 ngày trước ngày chỉ "
+                                               "điểm, trích từ đơn thuốc ghi trước biến cố bằng cùng phiếu trích cho "
+                                               "ca và 2 chứng của ca"),
+            "phan_tich_tap_nguy_co": ("Hồi quy logistic có điều kiện theo mã bộ ghép; vì chứng lấy theo tập nguy cơ, "
+                                      "tỷ số chênh có điều kiện ước lượng tỷ số nguy cơ tương đối của thuần tập nguồn "
+                                      "theo mô hình hazard tỷ lệ (Lubin & Gail 1984)")}})
+    g1["estimand"] = {**g1["estimand"], "population": "Thuần tập người từ 60 tuổi quản lý ngoại trú tại cơ sở",
+                      "intercurrent_events_strategy": ("Không áp dụng (phơi nhiễm đo một lần trong cửa sổ 30 ngày "
+                                                       "trước ngày chỉ điểm)"),
+                      "population_summary_measure": ("Tỷ số chênh có điều kiện hiệu chỉnh — ước lượng tỷ số nguy cơ "
+                                                     "tương đối của thuần tập nguồn")}
+    hs = nc["ho_so_tron_vong"]
+    hs["G2"] = {**hs["G2"], "public_title": "NSAID và xuất huyết tiêu hoá trên ở người cao tuổi (bệnh–chứng lồng)"}
+    hs["ky_G2"] = {**hs["ky_G2"], "--g2-registration-id": "NCT99999984"}
+    dg = copy.deepcopy(hs["dien_giai"])
+    dg["muc_2"] = ("Dùng NSAID trong 30 ngày trước đi kèm odds xuất huyết tiêu hoá trên cao hơn có ý nghĩa thống kê "
+                   "(OR có điều kiện hiệu chỉnh {or_hieu_chinh}; KTC 95% {or_hieu_chinh_duoi}–{or_hieu_chinh_tren}; p "
+                   "= {or_hieu_chinh_p}). Vì chứng lấy theo tập nguy cơ trong thuần tập, tỷ số chênh này ước lượng tỷ "
+                   "số nguy cơ tương đối của thuần tập nguồn. Về ý nghĩa lâm sàng, nguy cơ tuyệt đối và số người dùng "
+                   "NSAID thêm cho một ca xuất huyết cần tỷ lệ biến cố của toàn thuần tập, không suy ra từ riêng ca và "
+                   "chứng.")
+    dg["muc_4"] = ("Điểm mạnh: ca xác định bằng nội soi trong một thuần tập đã xác định, chứng lấy theo tập nguy cơ, "
+                   "phơi nhiễm lấy từ đơn thuốc ghi trước biến cố nên không có sai lệch nhớ lại; cỡ mẫu {n} người, "
+                   "phân tích theo SAP đã khoá và kiểm chéo SPSS–R khớp. Hạn chế: thuốc tự mua không có trong đơn làm "
+                   "phân loại sai phơi nhiễm, thường kéo ước lượng về phía không; nhiễu tồn dư (rượu, Helicobacter "
+                   "pylori, aspirin liều thấp) có thể lệch theo cả hai hướng; một cơ sở, chỉ khái quát cho người từ 60 "
+                   "tuổi quản lý ngoại trú.")
+    hs["dien_giai"] = dg
+    tl = dict(hs["tra_loi_G7"])
+    tl.update({
+        r"khong dien truoc khi phan tich": ("Trong {n} người của các bộ ghép lấy từ thuần tập ({su_kien1} ca có phơi "
+                                            "nhiễm, {su_kien0} ca không phơi nhiễm), dùng NSAID 30 ngày đi kèm odds "
+                                            "xuất huyết tiêu hoá trên cao hơn: OR có điều kiện hiệu chỉnh "
+                                            "{or_hieu_chinh} (KTC 95% {or_hieu_chinh_duoi}–{or_hieu_chinh_tren})."),
+        r"^conclusions?$|2.3 cau tom tat": ("Trong thuần tập người từ 60 tuổi quản lý ngoại trú, dùng NSAID trong 30 "
+                                            "ngày trước liên quan với xuất huyết tiêu hoá trên; cần cân nhắc chỉ định "
+                                            "và bảo vệ dạ dày."),
+        r"diem manh khac": ("Ca xác định bằng nội soi trong thuần tập; phơi nhiễm ghi trước biến cố; kết quả kiểm chéo "
+                            "độc lập bằng SPSS và R"),
+        r"mesh terms": ("Anti-Inflammatory Agents, Non-Steroidal; Gastrointestinal Hemorrhage; Aged; Case-Control "
+                        "Studies; Cohort Studies")})
+    hs["tra_loi_G7"] = list(tl.items())
+    hs["phan_bien_G8"] = {**hs["phan_bien_G8"], "thiet_ke": "Bệnh–chứng lồng trong thuần tập",
+                          "cau_hoi": ["Chứng lấy theo tập nguy cơ tại ngày chỉ điểm hay từ người chưa từng là ca?",
+                                      "Aspirin liều thấp được xử lý thế nào trong định nghĩa phơi nhiễm?"]}
+    g10 = dict(hs["dac_ta_G10"])
+    g10.update({
+        "bias_risks": "Phân loại sai phơi nhiễm do thuốc tự mua; nhiễu tồn dư; chọn chứng ngoài tập nguy cơ",
+        "bias_controls": ("Phơi nhiễm lấy từ đơn thuốc ghi trước biến cố; chứng lấy ngẫu nhiên theo tập nguy cơ tại "
+                          "ngày chỉ điểm, ghép giới và tuổi (± 2 năm), mỗi bộ ghép có mã riêng; hồi quy logistic có "
+                          "điều kiện theo bộ ghép hiệu chỉnh chống đông, tiền sử loét; độ nhạy loại người dùng chống "
+                          "đông"),
+        "timeline": ("36 tháng: chuẩn bị và đạo đức 3 tháng; tuyển và theo dõi thuần tập 24 tháng; trích đơn thuốc "
+                     "và phân tích 4 tháng; viết và công bố 5 tháng"),
+        "limitations": ("Một cơ sở; thuốc tự mua không có trong đơn nên phân loại sai phơi nhiễm; không đo liều NSAID; "
+                        "nhiễu tồn dư"),
+        "summary": ("Bối cảnh: NSAID dùng phổ biến ở người cao tuổi. Mục tiêu: đánh giá liên quan giữa dùng NSAID 30 "
+                    "ngày và xuất huyết tiêu hoá trên. Phương pháp: bệnh–chứng lồng trong thuần tập ngoại trú, chứng "
+                    "lấy theo tập nguy cơ, hồi quy logistic có điều kiện theo bộ ghép ước lượng OR hiệu chỉnh."),
+        "instrument": {"name": ("Phiếu trích đơn thuốc 30 ngày trước ngày chỉ điểm từ dữ liệu thuần tập (soạn cho đề "
+                                "tài)"),
+                       "source": "Đơn thuốc ghi ở các lần khám thuần tập (ma trận G3)",
+                       "note": ("Không phải thang đo/PROM — phiếu trích sự kiện dùng thuốc; thử trên 20 hồ sơ ngoài "
+                                "mẫu trước khi trích")}})
+    hs["dac_ta_G10"] = g10
+    return nc
 
 
 #: 06/12/2026 (phần B M4 — kịch bản trọn vòng kết cục ĐẾM): tham số MÔ PHỎNG. Tỷ suất nền r0 = 0,10 liều bỏ lỡ mỗi ngày

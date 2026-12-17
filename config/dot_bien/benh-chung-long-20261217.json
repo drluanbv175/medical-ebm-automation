@@ -1,0 +1,133 @@
+{
+  "ghi_chu": "Mảnh của PR biến thể bệnh–chứng lồng trong thuần tập (17/12/2026 — nested_case_control, STROBE 2007 của mã chuỗi; Ernster 1994 PMID 7845919, Lubin & Gail 1984 PMID 6375751): chạy nguyên bộ máy bệnh–chứng ghép cặp cá thể (Dupont, logistic có điều kiện); chứng theo tập nguy cơ giữ người về sau thành ca; mục 6a/6b ở 4.x.1, phơi nhiễm ghi trước biến cố ở mục phơi nhiễm; kịch bản trọn vòng case_control_long_thuan_tap.",
+  "dot_bien": [
+    {
+      "ma": "NC-MA-CHUOI",
+      "chot": "[Bệnh–chứng lồng] Biến thể ghim mã chuỗi bệnh–chứng",
+      "tep": "tools/bien_the_thiet_ke.py",
+      "cu": "    \"ma_chuoi\": (\"case_control\",),\n    \"nhan_thiet_ke\": \"Nghiên cứu bệnh–chứng lồng trong thuần tập",
+      "moi": "    \"ma_chuoi\": (\"cohort\",),\n    \"nhan_thiet_ke\": \"Nghiên cứu bệnh–chứng lồng trong thuần tập",
+      "test": "tests/test_bien_the_benh_chung_long_20261217.py"
+    },
+    {
+      "ma": "NC-DAT-CHO-TIEU-CHUAN",
+      "chot": "[Bệnh–chứng lồng] Xác định ca, chọn chứng theo tập nguy cơ, tiêu chí ghép in ở 4.x.1 (STROBE 6a/6b)",
+      "tep": "tools/bien_the_thiet_ke.py",
+      "cu": "    \"muc_tieu_chuan_chon\": (\"dinh_nghia_ca_ngay_chi_diem\", \"lay_mau_tap_nguy_co\", \"tieu_chi_ghep_so_chung\"),\n",
+      "moi": "    \"muc_tieu_chuan_chon\": (\"dinh_nghia_ca_ngay_chi_diem\",),\n",
+      "test": "tests/test_bien_the_benh_chung_long_20261217.py"
+    },
+    {
+      "ma": "NC-DAT-CHO-PHOI-NHIEM",
+      "chot": "[Bệnh–chứng lồng] Đo phơi nhiễm trước ngày chỉ điểm in ở mục phơi nhiễm (STROBE 7, 8)",
+      "tep": "tools/bien_the_thiet_ke.py",
+      "cu": "    \"muc_tai_phoi_nhiem\": (\"phoi_nhiem_truoc_ngay_chi_diem\",),\n",
+      "moi": "    \"muc_tai_phoi_nhiem\": (),\n",
+      "test": "tests/test_bien_the_benh_chung_long_20261217.py"
+    },
+    {
+      "ma": "NC-CO-MAU-CHUOI",
+      "chot": "[Bệnh–chứng lồng] Cỡ mẫu theo mã chuỗi (Dupont 1988 khi ghép cặp cá thể)",
+      "tep": "tools/bien_the_thiet_ke.py",
+      "cu": "    \"co_mau\": \"chuoi\", \"nguon_co_mau\": (),\n    \"nguon_phuong_phap\": (_ERNSTER_1994,",
+      "moi": "    \"co_mau\": \"rieng\", \"nguon_co_mau\": (),\n    \"nguon_phuong_phap\": (_ERNSTER_1994,",
+      "test": "tests/test_bien_the_benh_chung_long_20261217.py"
+    },
+    {
+      "ma": "NC-NGUON-LUBIN-GAIL",
+      "chot": "[Bệnh–chứng lồng] Nguồn phương pháp lấy mẫu tập nguy cơ (Lubin & Gail 1984)",
+      "tep": "tools/bien_the_thiet_ke.py",
+      "cu": "    \"nguon_phuong_phap\": (_ERNSTER_1994, _LUBIN_GAIL_1984, _ESSEBAG_2003),\n",
+      "moi": "    \"nguon_phuong_phap\": (_ERNSTER_1994, _ESSEBAG_2003),\n",
+      "test": "tests/test_bien_the_benh_chung_long_20261217.py"
+    },
+    {
+      "ma": "NC-BI-DANH",
+      "chot": "[Bệnh–chứng lồng] Bí danh «ncc»",
+      "tep": "tools/bien_the_thiet_ke.py",
+      "cu": "                \"ncc\": \"nested_case_control\"})\n",
+      "moi": "                })\n",
+      "test": "tests/test_bien_the_benh_chung_long_20261217.py"
+    },
+    {
+      "ma": "NC-KB-GIU-CA-TUONG-LAI",
+      "chot": "[Bệnh–chứng lồng] Kịch bản giữ người về sau thành ca trong tập nguy cơ (Lubin & Gail 1984)",
+      "tep": "tools/gia_lap_bien_the_kho.py",
+      "cu": "\"theo dõi và chưa xuất huyết tại ngày chỉ điểm; người về sau thành ca vẫn được \"",
+      "moi": "\"theo dõi và chưa xuất huyết tại ngày chỉ điểm; người về sau thành ca không được \"",
+      "test": "tests/test_bien_the_benh_chung_long_20261217.py"
+    },
+    {
+      "ma": "NC-KB-SO-CHUNG",
+      "chot": "[Bệnh–chứng lồng] Số chứng mỗi ca khai ở mục sổ khớp bộ ghép dữ liệu (STROBE 6b)",
+      "tep": "tools/gia_lap_bien_the_kho.py",
+      "cu": "\"không quá 2 năm; 2 chứng cho mỗi ca\"),",
+      "moi": "\"không quá 2 năm; 3 chứng cho mỗi ca\"),",
+      "test": "tests/test_bien_the_benh_chung_long_20261217.py"
+    },
+    {
+      "ma": "NC-KB-PHONG-VAN",
+      "chot": "[Bệnh–chứng lồng] Ma trận biến bỏ nguồn phỏng vấn hồi tưởng",
+      "tep": "tools/gia_lap_bien_the_kho.py",
+      "cu": "                   \"Phỏng vấn + hồ sơ\": \"Phiếu khám thuần tập trước ngày chỉ điểm\",\n",
+      "moi": "                   \"Phỏng vấn + hồ sơ \": \"Phiếu khám thuần tập trước ngày chỉ điểm\",\n",
+      "test": "tests/test_bien_the_benh_chung_long_20261217.py"
+    },
+    {
+      "ma": "NC-KB-THU-THAP",
+      "chot": "[Bệnh–chứng lồng] Cách thu thập theo lộ trình đồng ý của thuần tập, không phỏng vấn",
+      "tep": "tools/gia_lap_bien_the_kho.py",
+      "cu": "\"data_collection_method\": (\"Thu mới: người vào thuần tập ký phiếu đồng ý,",
+      "moi": "\"data_collection_method\": (\"Thu mới: phỏng vấn người vào thuần tập ký phiếu đồng ý,",
+      "test": "tests/test_bien_the_benh_chung_long_20261217.py"
+    },
+    {
+      "ma": "NC-KB-OR-TY-SO-NGUY-CO",
+      "chot": "[Bệnh–chứng lồng] Diễn giải OR là tỷ số nguy cơ tương đối của thuần tập nguồn",
+      "tep": "tools/gia_lap_bien_the_kho.py",
+      "cu": "\"số nguy cơ tương đối của thuần tập nguồn. Về ý nghĩa lâm sàng, nguy cơ tuyệt đối và số người dùng \"",
+      "moi": "\"số chênh của biến cố hiếm. Về ý nghĩa lâm sàng, nguy cơ tuyệt đối và số người dùng \"",
+      "test": "tests/test_bien_the_benh_chung_long_20261217.py"
+    },
+    {
+      "ma": "NC-KB-DANG-KY-RIENG",
+      "chot": "[Bệnh–chứng lồng] Số đăng ký riêng, không trùng kịch bản gốc",
+      "tep": "tools/gia_lap_bien_the_kho.py",
+      "cu": "\"--g2-registration-id\": \"NCT99999984\"}",
+      "moi": "\"--g2-registration-id\": \"NCT99999983\"}",
+      "test": "tests/test_bien_the_benh_chung_long_20261217.py"
+    },
+    {
+      "ma": "NC-PHAM-VI-DUONG",
+      "chot": "[Bệnh–chứng lồng] Sổ phạm vi khai đường biến thể",
+      "tep": "config/pham_vi_loai_nghien_cuu.json",
+      "cu": "\"duong\": {\"loai\": \"bien_the\", \"ma\": \"nested_case_control\"}",
+      "moi": "\"duong\": {\"loai\": \"chua_co\", \"ma_chuoi_du_kien\": \"case_control\"}",
+      "test": "tests/test_bien_the_benh_chung_long_20261217.py"
+    },
+    {
+      "ma": "NC-KIEM-16",
+      "chot": "[Bệnh–chứng lồng] Bộ kiểm giả lập 16 chấm kịch bản bệnh–chứng lồng",
+      "tep": "tools/kiem_gia_lap_16.py",
+      "cu": "    \"case_control_long_thuan_tap\": \"benh_chung_long_thuan_tap\",\n",
+      "moi": "    \"case_control_long_thuan_tap_cu\": \"benh_chung_long_thuan_tap\",\n",
+      "test": "tests/test_bien_the_benh_chung_long_20261217.py"
+    },
+    {
+      "ma": "NC-KB-STROBE-6B",
+      "chot": "[Bệnh–chứng lồng] Nguồn chứng G1 nêu tiêu chí ghép và số chứng mỗi ca (STROBE 6b ở bản thảo G7)",
+      "tep": "tools/gia_lap_bien_the_kho.py",
+      "cu": "\"ca (tập nguy cơ), ghép cặp theo đúng giới và tuổi chênh không quá 2 năm (2 chứng cho mỗi \"",
+      "moi": "\"ca (tập nguy cơ), ghép đúng giới và tuổi chênh không quá 2 năm (2 chứng mỗi \"",
+      "test": "tests/test_bien_the_benh_chung_long_20261217.py"
+    },
+    {
+      "ma": "NC-KB-STROBE-8",
+      "chot": "[Bệnh–chứng lồng] Cách thu thập G1 nêu cách đo như nhau cho ca và chứng (STROBE 8 ở bản thảo G7)",
+      "tep": "tools/gia_lap_bien_the_kho.py",
+      "cu": "\"thuần tập, phơi nhiễm trích theo cùng phiếu, cùng định nghĩa và cùng cửa sổ 30 \"",
+      "moi": "\"thuần tập, phơi nhiễm trích theo phiếu, định nghĩa và cửa sổ 30 \"",
+      "test": "tests/test_bien_the_benh_chung_long_20261217.py"
+    }
+  ]
+}
