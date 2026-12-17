@@ -5,8 +5,8 @@
    "ma": "TDB-TIEN-DO",
    "chot": "[tiến độ đột biến] in một dòng tiến độ ngay khi mỗi đột biến xong",
    "tep": "tools/kiem_dot_bien_dinh_ky.py",
-   "cu": "        in_tien_do(i, len(ds), x)",
-   "moi": "        pass",
+   "cu": "            in_tien_do(dem[0], len(ds), x)",
+   "moi": "            pass",
    "test": "tests/test_tien_do_dot_bien_20261210.py"
   },
   {

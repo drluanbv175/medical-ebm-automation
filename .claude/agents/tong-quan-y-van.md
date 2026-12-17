@@ -170,6 +170,11 @@ Khi soạn/sửa bảng tổng hợp G0, lập cho MỖI nguồn một bản ghi
   và cặp «k nghiên cứu … N người» trong ô bảng với các trường này (CAPA-20261214-01: C1a [7] «đo trực tiếp» trong khi
   toàn văn trích bệnh án điện tử; PMID 36613075 n = 100 thay cho 300; BTM PMID 41345917 ghép 30 nghiên cứu với
   29.008.890 người của 6 đoàn hệ).
+- `quan_the` xếp theo TIÊU CHUẨN CHỌN/LOẠI TRỪ của toàn văn (mục Đối tượng/Phương pháp), KHÔNG theo câu mục tiêu hay
+  tiêu đề, và kèm ≥ 1 câu neo trích nguyên văn tiêu chuẩn đó (`ung_ho: ["quan_the"]`). Tiêu chuẩn thu hẹp quần thể đề
+  tài (vd chỉ nhận người có chỉ định cận lâm sàng, chỉ một nhóm bệnh) ⇒ `con` (CAPA-20261216-01, mục 28 kiểm máy C1a:
+  doi:10.51298/vmj.v540i1.10302 ghi `cung` theo câu mục tiêu trong khi toàn văn chỉ nhận người bệnh «có thực hiện ít
+  nhất 1 chỉ định cận lâm sàng (CLS)» ⇒ bảng ghi «trực tiếp» thay cho «gián tiếp»).
 - KHÔNG ghi nhãn trong bản ghi — máy suy nhãn theo thang rồi so với bảng; lệch ⇒ sửa bảng (hoặc bản ghi nếu chính nó
   sai, kèm câu neo mới). `python3 tools/doi_chieu_nguon_g0.py kiem --study <mã>` mã 0 mới được trình khoá G0.
 
