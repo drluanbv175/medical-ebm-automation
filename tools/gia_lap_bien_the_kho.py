@@ -503,6 +503,8 @@ def kich_ban_kho() -> Dict[str, Dict[str, Any]]:  # noqa: PLR0915 — dữ liệ
     kb["benh_chung_ghep_cap_hiem"] = _ghep_cap_hiem(kb["benh_chung_ghep_cap"])
     kb["benh_chung_long_thuan_tap"] = _benh_chung_long(kb["benh_chung_ghep_cap"], vi)  # 17/12/2026: bệnh–chứng lồng
     kb["benh_chung_ca_bat_cheo"] = _ca_bat_cheo(kb["benh_chung_ghep_cap"], vi)  # 17/12/2026: ca bắt chéo (9/23)
+    # 17/12/2026 (loại 10/23): chuỗi ca tự đối chứng — cùng đề tài NSAID–xuất huyết, chỉ gồm ca, Poisson có điều kiện
+    kb["benh_chung_sccs"] = _sccs(GL.KICH_BAN["benh_chung"], vi)
     kb["cat_ngang_pls_sem"] = _pls_sem(GL.KICH_BAN["cat_ngang_mo_ta"], vi, tt, _ky_g2, _tra_loi_sap, _nhom_gioi)
     kb["rct_buoc_thang"] = _buoc_thang(kb["rct_cum"], vi)  # 04/12/2026: biến thể stepped-wedge
     kb["rct_bat_cheo"] = _bat_cheo(rct, vi, tt)  # 04/12/2026: biến thể bắt chéo 2 × 2 (Hills–Armitage)
@@ -9188,3 +9190,341 @@ def _n_cua_1(rct: Dict[str, Any], vi: Callable[[str], str], tt: str) -> Dict[str
                                  "biến cố cần biết, do PI quyết định và ghi biên bản (SPIRIT 24c)")}
     bt["ho_so_tron_vong"] = hs
     return bt
+
+
+#: 17/12/2026 (loại 10/23 — chuỗi ca tự đối chứng): tham số MÔ PHỎNG. Giai đoạn quan sát 365 ngày như nhau mọi ca (năm
+#: lịch 2025); cửa sổ nguy cơ 30 ngày đầu của đợt NSAID (ngày 0–29); IRR 1,84 lấy từ RR 1,84 của ibuprofen
+#: (Castellsague 2012, PMID 23137151 — mức thấp nhất trong các NSAID thông dụng). Bộ tính
+#: `co_mau_bien_the.co_mau_sccs` (Farrington 1995, PMID 7766778; Whitaker 2006, PMID 16220518; α 0,05; lực 0,80) ⇒ 188
+#: ca có bắt đầu đợt NSAID trong giai đoạn quan sát (lực chính xác 80,3%, khoảng 27 biến cố trong cửa sổ nguy cơ). Bộ
+#: sinh `gia_lap_tron_vong._sinh_sccs`: ngày bắt đầu NSAID đều trong ngày 31–336 (cửa sổ nguy cơ và cửa sổ 30 ngày trước
+#: phơi nhiễm nằm trọn trong giai đoạn quan sát), ngày biến cố rút theo mô hình Farrington với IRR 1,84 và không có
+#: phơi nhiễm phụ thuộc biến cố (IRR cửa sổ trước = 1). 1520 ca xuất huyết xác định trong năm (giả định — chưa có số
+#: liệu tại cơ sở) ⇒ hộp «không có phơi nhiễm bắt đầu trong giai đoạn quan sát» của sơ đồ luồng.
+SCCS = {"irr": 1.84, "cua_so": 30, "quan_sat": 365, "n": 188, "e_min": 31, "e_max": 336, "n_ca_xac_dinh": 1520,
+        "bien_co_nguy_co": 27}
+
+
+def _sccs(bc: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, Any]:  # noqa: PLR0915 — dữ liệu kịch bản
+    """CHUỖI CA TỰ ĐỐI CHỨNG (17/12/2026 — phạm vi mọi loại nghiên cứu: loại «self_controlled_case_series», STROBE 2007
+    của mã chuỗi thuần tập + hướng dẫn phương pháp Whitaker 2006, phải đi trọn G0 → G10 trên CI).
+
+    Kế thừa kịch bản bệnh–chứng NSAID–xuất huyết tiêu hoá trên (cùng mã đề tài + chủ đề ⇒ đọc thẳng nền G0 đã lưu của
+    gốc, `nen_g0_tu`; tiêu đề riêng `tieu_de`), nay CHỈ GỒM CA: người từ 60 tuổi nhập viện lần đầu vì xuất huyết tiêu
+    hoá trên trong năm 2025 và có bắt đầu một đợt NSAID trong cùng năm. Khác ca bắt chéo (so PHƠI NHIỄM giữa các cửa sổ
+    trước biến cố, logistic có điều kiện): ở đây so TỶ SUẤT BIẾN CỐ trong 30 ngày đầu đợt NSAID với mọi thời gian còn
+    lại của chính người đó (Farrington 1995, PMID 7766778; Whitaker 2006, PMID 16220518; Petersen 2016, PMID 27618829) —
+    Poisson có điều kiện theo người, offset log độ dài khoảng (bộ máy `mo_hinh_sccs`, họ «sccs» độc quyền). Thiết kế G1
+    «cohort» (mã chuỗi của biến thể — dẫn từ mô hình thuần tập Poisson); hồi cứu, miễn phiếu đồng ý như thuần tập hồi
+    cứu. Phân tích chính có mô hình phụ kiểm phơi nhiễm phụ thuộc biến cố (cửa sổ 30 ngày trước); độ nhạy tách cửa sổ
+    trước thành tham số riêng và thu ngắn cửa sổ nguy cơ còn 14 ngày. Mọi số liệu là MÔ PHỎNG."""
+    from gia_lap_kich_ban_them import _ky_g2, _nhom_gioi, _tra_loi_sap  # noqa: PLC0415 — tránh nhập vòng
+
+    p = SCCS
+    cuoi = p["cua_so"] - 1
+    cs = _sao(bc, id_test="cohort_sccs", nen_g0_tu="benh_chung", thiet_ke="cohort",
+              mo_ta=("Chuỗi ca tự đối chứng (chỉ gồm ca; cửa sổ nguy cơ 30 ngày đầu đợt NSAID so với thời gian đối "
+                     "chứng của chính người bệnh, Poisson có điều kiện theo người)"),
+              tieu_de=("Khởi dùng thuốc chống viêm không steroid và xuất huyết tiêu hoá trên ở người từ 60 tuổi: "
+                       "nghiên cứu chuỗi ca tự đối chứng"),
+              bien_the={"sccs": {"cot_quan_sat": "so_ngay_quan_sat", "cot_bien_co": "ngay_xhth",
+                                 "cot_phoi_nhiem": "ngay_khoi_nsaid", "quan_sat": p["quan_sat"], "cua_so_dau": 0,
+                                 "cua_so_cuoi": cuoi, "irr": p["irr"], "irr_truoc": 1.0, "truoc": 30,
+                                 "e_min": p["e_min"], "e_max": p["e_max"], "n_ca_xac_dinh": p["n_ca_xac_dinh"]}})
+    ngay = str(p["quan_sat"])
+    cs["bien_so"] = {
+        "bo_bien": [
+            ("record_id", "text", "Mã nghiên cứu", "", "", "", ""),
+            ("so_ngay_quan_sat", "text", "Số ngày của giai đoạn quan sát (01/01/2025–31/12/2025, định trước như nhau "
+             "mọi ca)", "", "integer", "1", ngay),
+            ("ngay_xhth", "text", "Ngày xuất huyết tiêu hoá trên (KẾT CỤC CHÍNH — ngày thứ mấy của giai đoạn quan "
+             "sát, ngày khởi phát triệu chứng)", "", "integer", "1", ngay),
+            ("ngay_khoi_nsaid", "text", "Ngày bắt đầu đợt NSAID (PHƠI NHIỄM — ngày thứ mấy của giai đoạn quan sát, "
+             "ngày của đơn NSAID đầu tiên)", "", "integer", "1", ngay),
+            ("tuoi", "text", "Tuổi (năm) vào đầu giai đoạn quan sát", "", "integer", "60", "110"),
+            ("gioi", "radio", "Giới", "0, Nữ | 1, Nam", "", "", ""),
+            ("tien_su_loet", "yesno", "Tiền sử loét dạ dày–tá tràng", "", "", "", "")],
+        "ma_tran": [
+            ("1", "Xuất huyết tiêu hoá trên (ngày biến cố trong giai đoạn quan sát)", "ket_cuc_chinh", "ngay_xhth",
+             "dem", "KC1", "Bệnh án nội trú: ngày khởi phát triệu chứng, nội soi xác nhận tổn thương chảy máu", "§4"),
+            ("1", "Số ngày của giai đoạn quan sát", "thoi_gian", "so_ngay_quan_sat", "lien_tuc", "TG1",
+             "Lịch giai đoạn quan sát định trước (năm lịch 2025)", "§4 offset log độ dài khoảng"),
+            ("1", "Ngày bắt đầu đợt NSAID", "phoi_nhiem", "ngay_khoi_nsaid", "dem", "PN1",
+             "Hồ sơ kê đơn: ngày của đơn NSAID đầu tiên trong giai đoạn quan sát", "§4"),
+            ("1", "Tuổi vào đầu giai đoạn quan sát", "mo_ta", "tuoi", "lien_tuc", "MT1", "Bệnh án",
+             "Đặc điểm của chuỗi ca (Bảng 1)"),
+            ("1", "Giới", "mo_ta", "gioi", "nhi_phan", "MT2", "Bệnh án", "Đặc điểm của chuỗi ca (Bảng 1)"),
+            ("1", "Tiền sử loét dạ dày–tá tràng", "mo_ta", "tien_su_loet", "nhi_phan", "MT3",
+             "Hồ sơ kê đơn và bệnh án", "Đặc điểm của chuỗi ca (Bảng 1)")]}
+    g0, g1, g3 = cs["pi"]["G0"], cs["pi"]["G1"], cs["pi"]["G3"]
+    thoi_diem = ("Trong giai đoạn quan sát 365 ngày (năm lịch 2025): 30 ngày đầu đợt NSAID so với thời gian đối chứng "
+                 "của chính người bệnh")
+    do_kc = ("Nôn máu hoặc đi ngoài phân đen kèm nội soi xác định tổn thương chảy máu ở thực quản, dạ dày hoặc tá "
+             "tràng; ngày biến cố là ngày khởi phát triệu chứng, tính theo ngày thứ của giai đoạn quan sát")
+    g0.update({
+        "population": ("Người từ 60 tuổi nhập viện lần đầu vì xuất huyết tiêu hoá trên và có bắt đầu một đợt NSAID "
+                       "trong cùng giai đoạn quan sát — chỉ gồm ca, mỗi người tự đối chứng qua thời gian"),
+        "intervention": "Bắt đầu một đợt NSAID — cửa sổ nguy cơ 30 ngày đầu kể từ ngày bắt đầu",
+        "comparison": "Thời gian đối chứng của chính người bệnh: mọi ngày quan sát ngoài cửa sổ nguy cơ",
+        "outcomes": ["Xuất huyết tiêu hoá trên (tỷ suất trong cửa sổ nguy cơ so với thời gian đối chứng)",
+                     "Liên quan theo từng loại NSAID"],
+        "primary_outcome_measure": do_kc,
+        "primary_outcome_timepoint": thoi_diem,
+        "hypothesis_h0": ("Tỷ suất xuất huyết tiêu hoá trên trong 30 ngày đầu đợt NSAID bằng tỷ suất ở thời gian đối "
+                          "chứng của cùng người (IRR = 1)"),
+        "hypothesis_h1": ("Tỷ suất xuất huyết tiêu hoá trên trong 30 ngày đầu đợt NSAID khác tỷ suất ở thời gian đối "
+                          "chứng của cùng người (IRR ≠ 1)"),
+        "expected_direction": "Tỷ suất xuất huyết trong 30 ngày đầu đợt NSAID cao hơn thời gian đối chứng",
+        "finer_feasible": "Đạt — hồ sơ bệnh án và hồ sơ kê đơn năm 2025 có sẵn, đủ ca không cần tuyển người chứng",
+        "finer_ethical": "Đạt — dữ liệu hồi cứu đã khử định danh, không can thiệp, nguy cơ tối thiểu"})
+    for k in ("case_definition", "control_source", "matching_type"):
+        g1.pop(k, None)
+    g1.update({
+        "design": "cohort",
+        "design_rationale": vi("NSAID thường dùng từng đợt; nguy cơ xuất huyết tăng nhanh trong những tuần đầu dùng "
+                               "thuốc; biến cố khởi phát đột ngột, ngày biến cố và ngày bắt đầu đơn thuốc có sẵn trong "
+                               "hồ sơ — chuỗi ca tự đối chứng so tỷ suất biến cố của mỗi người giữa cửa sổ nguy cơ và "
+                               "thời gian còn lại của chính người đó, loại nhiễu do đặc điểm không đổi (tiền sử loét, "
+                               "thể trạng, nhiễm Helicobacter pylori mạn) và không cần người chứng (Whitaker 2006)"),
+        "objectives": ["Ước lượng tỷ số tỷ suất xuất huyết tiêu hoá trên trong 30 ngày đầu đợt NSAID so với thời gian "
+                       "đối chứng ở người từ 60 tuổi, bằng thiết kế chuỗi ca tự đối chứng"],
+        "research_question": ("Ở người từ 60 tuổi, 30 ngày đầu của một đợt NSAID có làm tăng tỷ suất xuất huyết tiêu "
+                              "hoá trên so với thời gian không dùng của chính người đó không?"),
+        "primary_outcome": {"name": "Xuất huyết tiêu hoá trên", "measure": do_kc, "timepoint": thoi_diem,
+                            "type": "đếm (số biến cố theo khoảng thời gian của từng ca, phân tích bằng tỷ suất)"},
+        "secondary_outcomes": ["Xuất huyết tiêu hoá trên theo từng loại NSAID",
+                               "Xuất huyết tiêu hoá trên khi dùng đồng thời NSAID và thuốc chống đông"],
+        "population": ("Người từ 60 tuổi nhập viện lần đầu vì xuất huyết tiêu hoá trên xác nhận qua nội soi trong năm "
+                       "2025, có bắt đầu một đợt NSAID trong cùng năm (chỉ gồm ca; mỗi người tự đối chứng qua thời "
+                       "gian)"),
+        "inclusion_criteria": ["Tuổi ≥ 60 vào đầu giai đoạn quan sát",
+                               "Nhập viện lần đầu vì xuất huyết tiêu hoá trên trong giai đoạn quan sát, xác nhận qua "
+                               "nội soi",
+                               "Có đơn NSAID đầu tiên trong giai đoạn quan sát và không có đơn NSAID trong 12 tháng "
+                               "trước đó",
+                               "Có hồ sơ kê đơn tại cơ sở suốt giai đoạn quan sát"],
+        "exclusion_criteria": ["Xơ gan có giãn tĩnh mạch thực quản", "Ung thư đường tiêu hoá trên",
+                               "Xuất huyết tiêu hoá trên trước giai đoạn quan sát"],
+        "setting": "Khoa tiêu hoá bệnh viện và phòng khám ngoại trú kê đơn",
+        "study_period": "Dữ liệu 2025-01 đến 2025-12; trích hồ sơ và phân tích 2027-03 đến 2027-08",
+        "intervention_or_exposure": ("Bắt đầu một đợt NSAID (đơn NSAID đầu tiên trong giai đoạn quan sát); cửa sổ nguy "
+                                     "cơ là ngày 0–29 kể từ ngày bắt đầu"),
+        "comparator": ("Thời gian đối chứng của chính ca: mọi ngày quan sát ngoài cửa sổ nguy cơ, cả trước và sau đợt "
+                       "NSAID"),
+        "recruitment_strategy": "Trích toàn bộ ca đủ tiêu chuẩn từ cơ sở dữ liệu bệnh viện năm 2025",
+        "follow_up_schedule": ("Không theo dõi tiến cứu — mỗi ca được quan sát qua hồ sơ trong giai đoạn quan sát định "
+                               "trước 01/01/2025–31/12/2025"),
+        "estimand": {"population": ("Người từ 60 tuổi có xuất huyết tiêu hoá trên và bắt đầu đợt NSAID trong giai "
+                                    "đoạn quan sát tại cơ sở"),
+                     "treatment_condition": "30 ngày đầu đợt NSAID so với thời gian đối chứng của cùng người",
+                     "variable": "Xuất huyết tiêu hoá trên (ngày biến cố đầu tiên)",
+                     "intercurrent_events_strategy": ("Chính sách điều trị — ngừng NSAID sớm không đổi cửa sổ nguy cơ "
+                                                      "định trước; chỉ lấy biến cố đầu tiên"),
+                     "population_summary_measure": ("Tỷ số tỷ suất (IRR) có điều kiện theo người của cửa sổ nguy cơ "
+                                                    "so với thời gian đối chứng")},
+        "study_schema_timeline": ("Xác định giai đoạn quan sát (năm lịch 2025) → xác định mọi ca xuất huyết tiêu hoá "
+                                  "trên qua bệnh án và nội soi → trích ngày đơn NSAID đầu tiên trong giai đoạn quan "
+                                  "sát → chia thời gian mỗi ca thành cửa sổ nguy cơ và thời gian đối chứng"),
+        "intervention_dose_adherence": "Không can thiệp; phơi nhiễm là ngày của đơn NSAID đầu tiên trong hồ sơ kê đơn",
+        "critical_to_quality": vi("Người trích ngày đơn NSAID không biết ngày biến cố (hai người trích hai nguồn); "
+                                  "cùng phiếu, cùng định nghĩa cho mọi ca"),
+        "monitoring_plan": vi("Kiểm lại 10% hồ sơ bằng người trích thứ hai"),
+        "benefit_risk_rationale": vi("Không can thiệp; dữ liệu hồi cứu đã khử định danh trước phân tích"),
+        "data_collection_method": ("Trích hồ sơ bệnh án điện tử hồi cứu: ngày khởi phát xuất huyết (bệnh án nội trú, "
+                                   "nội soi xác nhận) và ngày đơn NSAID đầu tiên trong giai đoạn quan sát (hồ sơ kê "
+                                   "đơn), cùng phiếu trích cho mọi ca"),
+        "sampling_design": ["khac:mọi ca xuất huyết tiêu hoá trên trong giai đoạn quan sát có bắt đầu đợt NSAID trong "
+                            "giai đoạn đó; không chọn người chứng"],
+        "bias_controls": [
+            {"sai_lech": "Phơi nhiễm phụ thuộc biến cố (xuất huyết làm hoãn hoặc tránh kê NSAID về sau)",
+             # biện pháp viết «phân tích độ nhạy <điều nó làm>» đúng chữ SAP §9 ⇒ bảng nối sai lệch–SAP neo được
+             # (lượt giả lập 17/12/2026: «… ở phân tích độ nhạy (Farrington 1995)» neo nhầm vào chữ trích dẫn ở §4)
+             "bien_phap": ("Chỉ lấy đợt NSAID đầu tiên; ước lượng IRR của cửa sổ 30 ngày ngay trước ngày bắt đầu NSAID "
+                           "ở mô hình phụ của phân tích chính (Farrington 1995); phân tích độ nhạy tách cửa sổ 30 "
+                           "ngày ngay trước ngày bắt đầu NSAID thành tham số riêng"),
+             "chieu": ("Bác sĩ tránh kê NSAID sau xuất huyết nên ít biến cố rơi vào thời gian ngay trước phơi nhiễm, "
+                       "tỷ suất đối chứng thấp đi ⇒ IRR lệch lên")},
+            {"sai_lech": "Sai lệch thông tin về ngày bắt đầu NSAID",
+             "bien_phap": ("Ngày bắt đầu lấy từ hồ sơ kê đơn ghi trước biến cố, cùng phiếu cho mọi ca; người trích "
+                           "ngày đơn thuốc không biết ngày biến cố"),
+             "chieu": "Thuốc tự mua không có trong hồ sơ làm phân loại sai không khác biệt, kéo IRR về phía 1"},
+            {"sai_lech": "Nhiễu đổi theo thời gian trong giai đoạn quan sát",
+             "bien_phap": ("Giai đoạn quan sát ngắn 365 ngày như nhau mọi ca; đặc điểm không đổi của người bệnh tự "
+                           "triệt tiêu do so trong cùng người; phân tích độ nhạy thu ngắn cửa sổ nguy cơ còn 14 ngày "
+                           "đầu"),
+             "chieu": ("Đợt đau cấp (lý do kê NSAID) hoặc aspirin liều thấp tự mua trùng thời điểm có thể kéo IRR theo "
+                       "cả hai hướng")}],
+        "bien_the_thiet_ke": {
+            "ma": "self_controlled_case_series",
+            "ly_do": ("Phơi nhiễm ngắn ngày, gián đoạn, có ngày bắt đầu rõ trong hồ sơ kê đơn; biến cố cấp, khởi phát "
+                      "đột ngột; chỉ cần dữ liệu ca — so mỗi người với chính mình loại nhiễu do đặc điểm không đổi và "
+                      "tránh sai lệch chọn người chứng (Whitaker 2006)"),
+            "nguon_ca_giai_doan_quan_sat": ("Mọi người từ 60 tuổi nhập viện lần đầu vì xuất huyết tiêu hoá trên trong "
+                                            "năm 2025, xác nhận qua nội soi; ngày biến cố là ngày khởi phát triệu "
+                                            "chứng; giai đoạn quan sát định trước theo lịch 01/01/2025–31/12/2025 (365 "
+                                            "ngày) như nhau mọi ca, không phụ thuộc biến cố; chỉ gồm ca có bắt đầu "
+                                            "đợt NSAID trong giai đoạn quan sát"),
+            "cua_so_nguy_co": ("Ngày 0–29 kể từ ngày của đơn NSAID đầu tiên — nguy cơ xuất huyết do NSAID tăng từ "
+                               "những tuần đầu dùng thuốc"),
+            "thoi_gian_doi_chung": ("Mọi ngày quan sát ngoài cửa sổ nguy cơ của chính ca, cả trước và sau đợt NSAID; "
+                                    "cửa sổ 30 ngày ngay trước ngày bắt đầu NSAID ước lượng riêng ở mô hình phụ để "
+                                    "kiểm phơi nhiễm phụ thuộc biến cố"),
+            "do_cung_cach": ("Ngày bắt đầu NSAID từ hồ sơ kê đơn và ngày biến cố từ bệnh án nội trú, cùng phiếu trích, "
+                             "cùng định nghĩa cho mọi khoảng thời gian của cùng ca"),
+            "gia_dinh_thiet_ke": ("Biến cố không làm đổi phơi nhiễm về sau — kiểm bằng IRR cửa sổ trước phơi nhiễm, "
+                                  "vi phạm thì tách cửa sổ trước phơi nhiễm thành tham số riêng; biến cố không rút "
+                                  "ngắn giai đoạn quan sát; chỉ lấy biến cố đầu tiên; tỷ suất nền coi như không đổi "
+                                  "trong giai đoạn quan sát 365 ngày; vi phạm khác thì nêu ở hạn chế"),
+            "phan_tich_tu_doi_chung": ("Poisson có điều kiện theo người, offset log số ngày của từng khoảng; tỷ số tỷ "
+                                       "suất (IRR) của cửa sổ nguy cơ so với thời gian đối chứng kèm KTC 95% Wald; "
+                                       "tuổi, giới, tiền sử loét không đổi trong người nên tự triệt tiêu (Farrington "
+                                       "1995)"),
+            "mo_ta_chuoi_ca": ("Báo số ca xác định, số ca có bắt đầu NSAID trong giai đoạn quan sát, số ca bị loại và "
+                               "phân tích; số biến cố và người–ngày theo từng khoảng; phân bố ngày biến cố quanh ngày "
+                               "bắt đầu NSAID"),
+            "co_mau": {
+                "phuong_phap": ("Farrington 1995; Whitaker 2006 — lực chính xác của kiểm định Wald trên log IRR, lấy "
+                                "điều kiện một biến cố mỗi ca: số biến cố trong cửa sổ nguy cơ theo nhị thức với xác "
+                                "suất π = rρ/(rρ + 1 − r), r là tỷ lệ độ dài cửa sổ nguy cơ trên giai đoạn quan sát"),
+                "nguon": ("PMID 7766778 (Farrington 1995); PMID 16220518 (Whitaker 2006); IRR 1,84 lấy từ RR 1,84 của "
+                          "ibuprofen (Castellsague 2012, PMID 23137151) — mức thấp nhất trong các NSAID thông dụng; "
+                          "cửa sổ 30 ngày và giai đoạn quan sát 365 ngày theo thiết kế"),
+                "ket_qua": (f"{p['n']} ca có bắt đầu đợt NSAID trong giai đoạn quan sát (khoảng "
+                            f"{p['bien_co_nguy_co']} biến cố trong cửa sổ nguy cơ); lực 80,3%"),
+                "tham_so": {"irr": p["irr"], "cua_so": p["cua_so"], "cua_so_dau": 0, "quan_sat": p["quan_sat"],
+                            "n": p["n"], "alpha": 0.05, "luc": 0.80}}}})
+    # p0 của khuôn RR (G3-AUTO-08 đòi nguồn): ở chuỗi ca tự đối chứng KHÔNG phải tỷ lệ ước lượng mà là đại lượng THEO
+    # THIẾT KẾ — xác suất một biến cố rơi vào cửa sổ nguy cơ khi IRR = 1, r = độ dài cửa sổ / giai đoạn quan sát (vào π
+    # của bộ tính)
+    g3.update({"effect_type": "RR", "effect_size": p["irr"], "dropout": 0.0,
+               "p0": round(p["cua_so"] / p["quan_sat"], 4),
+               "p0_source": vi("Không phải tỷ lệ ước lượng — theo thiết kế: khi IRR = 1, xác suất một biến cố rơi vào "
+                               "cửa sổ nguy cơ bằng tỷ lệ độ dài cửa sổ trên giai đoạn quan sát, r = 30/365 "
+                               "(Farrington 1995; Whitaker 2006)"),
+               "effect_source": ("PMID: 23137151 (Castellsague 2012, Drug Saf) — ibuprofen và biến chứng tiêu hoá "
+                                 "trên RR 1,84 (KTC 95% 1,54–2,20), mức thấp nhất trong các NSAID thông dụng; dùng làm "
+                                 "IRR cần phát hiện của cửa sổ nguy cơ"),
+               "dropout_source": vi("Không bù bỏ cuộc — ngày biến cố, ngày đơn NSAID và giai đoạn quan sát trích từ hồ "
+                                    "sơ có sẵn; ca thiếu ngày báo ở sơ đồ luồng"),
+               "confirmed_n": p["n"],
+               "software": "run_g3_auto.py (bộ tính chuỗi ca tự đối chứng — Farrington 1995; Whitaker 2006)",
+               "confirmed_n_method": vi(f"{p['n']} ca có bắt đầu đợt NSAID trong giai đoạn quan sát theo lực chính xác "
+                                        "của kiểm định Wald trên log IRR (khai ở gate_params.G1.bien_the_thiet_ke."
+                                        "co_mau)")})
+    hs = copy.deepcopy(bc["ho_so_tron_vong"])
+    hs["G2"] = {**{k: v for k, v in hs["G2"].items() if k != "registration_registry"},
+                "public_title": "NSAID và xuất huyết tiêu hoá trên ở người cao tuổi (chuỗi ca tự đối chứng)",
+                "recruitment_mode": "RETROSPECTIVE_SECONDARY_DATA", "registration_required": False,
+                "icf_waiver_requested": True}
+    hs["ky_G2"] = _ky_g2("RETROSPECTIVE_SECONDARY_DATA", "NOT_REQUIRED", mien_icf=True)
+    truoc = "Tách cửa sổ 30 ngày ngay trước ngày bắt đầu NSAID thành tham số riêng"
+    ngan = "Thu ngắn cửa sổ nguy cơ còn 14 ngày đầu"
+    hs["tra_loi_G4"] = _tra_loi_sap(
+        "Không áp dụng — nghiên cứu chuỗi ca tự đối chứng, không có can thiệp", "Không áp dụng — đặc điểm không đổi "
+        "của người bệnh (giới, tiền sử loét, thể trạng) tự triệt tiêu do so trong cùng người; không đưa hiệp biến vào "
+        "mô hình Poisson có điều kiện", "Tỷ suất nền không đổi trong giai đoạn quan sát 365 ngày; biến cố không làm "
+        "đổi phơi nhiễm về sau — kiểm bằng IRR cửa sổ 30 ngày trước phơi nhiễm, vi phạm thì tách cửa sổ trước phơi "
+        "nhiễm thành tham số riêng và báo IRR cửa sổ nguy cơ của mô hình đó; ít nhất 10 biến cố trong cửa sổ nguy cơ",
+        "Giới (nam/nữ) — ghi trước khi xem dữ liệu", f"{truoc}. {ngan} (ngày 0–13)")
+    ts_sc = {"loai_dac_thu": "sccs", "quan_sat": "so_ngay_quan_sat", "bien_co": "ngay_xhth",
+             "phoi_nhiem": "ngay_khoi_nsaid", "cua_so_dau": 0, "cua_so_cuoi": cuoi}
+    hs["g6"] = [{"id": "MT1_chinh", "vai": "chinh", "sap_muc": "§4", "sap_neo": "<§4>",
+                 "mo_ta": ("Xuất huyết tiêu hoá trên trong 30 ngày đầu đợt NSAID: IRR (Poisson có điều kiện theo "
+                           "người) + mô hình phụ cửa sổ trước phơi nhiễm"), "tham_so": ts_sc},
+                *_nhom_gioi(1, 0),
+                {"id": "DN_truoc", "vai": "do_nhay", "sap_muc": "§9", "sap_neo": truoc,
+                 "mo_ta": "Độ nhạy: cửa sổ 30 ngày trước phơi nhiễm là tham số riêng trong mô hình chính",
+                 "ke_thua": True, "tham_so": {"cua_so_truoc": 30}},
+                {"id": "DN_ngan", "vai": "do_nhay", "sap_muc": "§9", "sap_neo": ngan,
+                 "mo_ta": "Độ nhạy: cửa sổ nguy cơ ngày 0–13", "ke_thua": True, "tham_so": {"cua_so_cuoi": 13}}]
+    dg = copy.deepcopy(hs["dien_giai"])
+    dg["bang"] = [
+        _dong("Xuất huyết tiêu hoá trên", "IRR cửa sổ nguy cơ ngày 0–29 (Poisson có điều kiện theo người)", "sccs_irr",
+              "G6", "Tỷ suất xuất huyết trong 30 ngày đầu đợt NSAID cao hơn thời gian đối chứng của cùng người"),
+        _dong("Kiểm phơi nhiễm phụ thuộc biến cố", "IRR cửa sổ 30 ngày trước ngày bắt đầu NSAID (mô hình phụ)",
+              "sccs_irr_truoc", "G6", "Gần 1 khi xuất huyết không làm hoãn hay thúc đẩy việc bắt đầu NSAID"),
+        _dong("Nhóm nhỏ: nữ", "IRR cửa sổ nguy cơ", "sccs_irr", "G6_NC_nu", "Thăm dò"),
+        _dong("Nhóm nhỏ: nam", "IRR cửa sổ nguy cơ", "sccs_irr", "G6_NC_nam", "Thăm dò"),
+        _dong("Độ nhạy: tách cửa sổ trước phơi nhiễm", "IRR cửa sổ nguy cơ", "sccs_irr", "G6_DN_truoc",
+              "Gần IRR chính khi thời gian ngay trước phơi nhiễm không lệch tỷ suất đối chứng"),
+        _dong("Độ nhạy: cửa sổ nguy cơ 14 ngày", "IRR cửa sổ nguy cơ ngày 0–13", "sccs_irr", "G6_DN_ngan",
+              "Cùng chiều khi nguy cơ tập trung ở những tuần đầu dùng thuốc")]
+    dg["muc_2"] = ("Bắt đầu một đợt NSAID đi kèm tỷ suất xuất huyết tiêu hoá trên cao hơn trong 30 ngày đầu so với "
+                   "thời gian đối chứng của chính người bệnh (IRR {sccs_irr}; KTC 95% {sccs_irr_duoi}–{sccs_irr_tren}; "
+                   "p = {sccs_irr_p}), ước lượng trên {sccs_n} ca với {sccs_bc_nc} biến cố trong cửa sổ nguy cơ và "
+                   "{sccs_bc_dc} biến cố ở thời gian đối chứng. Vì mỗi ca tự đối chứng, IRR đã loại nhiễu do đặc điểm "
+                   "không đổi của người bệnh; thiết kế chỉ gồm ca nên không cho nguy cơ tuyệt đối. Hai trục được báo "
+                   "tách riêng: ý nghĩa thống kê không đồng nghĩa với độ lớn lâm sàng.")
+    dg["muc_4"] = ("Điểm mạnh: mỗi ca tự làm chứng nên đặc điểm không đổi (tiền sử loét, thể trạng, nhiễm Helicobacter "
+                   "pylori mạn) không gây nhiễu, không có sai lệch chọn người chứng; ngày đơn NSAID và ngày biến cố "
+                   "lấy từ hồ sơ ghi trước; phân tích theo SAP đã khoá, kiểm chéo R khớp; phơi nhiễm phụ thuộc biến cố "
+                   "được kiểm bằng cửa sổ trước phơi nhiễm (IRR {sccs_irr_truoc}). Hạn chế: thuốc tự mua không có "
+                   "trong hồ sơ làm phân loại sai phơi nhiễm, thường kéo IRR về phía 1; tỷ suất nền được giả định "
+                   "không đổi trong 365 ngày, chưa tách theo khoảng thời gian trong năm; tử vong sau xuất huyết có thể "
+                   "rút ngắn giai đoạn quan sát; nhiễu đổi theo thời gian chưa đo (đợt đau cấp, aspirin liều thấp tự "
+                   "mua) có thể lệch theo cả hai hướng; một cơ sở, chỉ khái quát cho người từ 60 tuổi.")
+    dg["muc_5"] = ("Hàm ý cho thực hành: cân nhắc kỹ chỉ định và bảo vệ dạ dày ngay từ những ngày đầu của đợt NSAID ở "
+                   "người cao tuổi. Hướng tiếp: chuỗi ca tự đối chứng nhiều cơ sở, tách theo loại NSAID và theo khoảng "
+                   "thời gian trong năm.")
+    hs["dien_giai"] = dg
+    tl = dict(hs["tra_loi_G7"])
+    tl.update({
+        r"khong dien truoc khi phan tich": ("Trong {sccs_n} ca xuất huyết tiêu hoá trên có bắt đầu đợt NSAID trong "
+                                            "giai đoạn quan sát, tỷ suất xuất huyết trong 30 ngày đầu đợt NSAID cao "
+                                            "hơn thời gian đối chứng của chính người bệnh: IRR {sccs_irr} (KTC 95% "
+                                            "{sccs_irr_duoi}–{sccs_irr_tren})."),
+        r"^conclusions?$|2.3 cau tom tat": ("Ở người từ 60 tuổi, 30 ngày đầu của một đợt NSAID liên quan với tỷ suất "
+                                            "xuất huyết tiêu hoá trên cao hơn; cần cân nhắc chỉ định và bảo vệ dạ dày "
+                                            "ngay từ đầu đợt dùng."),
+        r"khong chua ket cuc phu": ("Kết cục phụ (theo từng loại NSAID, khi dùng kèm thuốc chống đông) chưa phân tích "
+                                    "ở đợt này — báo cáo riêng theo SAP §2"),
+        r"diem manh khac": ("Mỗi ca tự làm chứng; ngày phơi nhiễm và ngày biến cố lấy từ hồ sơ ghi trước; kết quả kiểm "
+                            "chéo độc lập bằng R"),
+        r"mesh terms": ("Anti-Inflammatory Agents, Non-Steroidal; Gastrointestinal Hemorrhage; Aged; Research Design; "
+                        "Poisson Distribution")})
+    hs["tra_loi_G7"] = list(tl.items())
+    hs["phan_bien_G8"] = {
+        **hs["phan_bien_G8"], "thiet_ke": "Chuỗi ca tự đối chứng",
+        "ten_bai": "Khởi dùng NSAID và xuất huyết tiêu hoá trên ở người từ 60 tuổi: chuỗi ca tự đối chứng",
+        "ly_do": ("Phân tích chuỗi ca tự đối chứng theo SAP, IRR {sccs_irr} (KTC 95% {sccs_irr_duoi}–{sccs_irr_tren}) "
+                  "bằng Poisson có điều kiện theo người; kiểm chéo R khớp. Còn vài điểm trình bày theo STROBE."),
+        "gop_y_nho": [("Từ khoá (trang đầu)", "Thay bằng thuật ngữ MeSH"),
+                      ("Kết quả — chuỗi ca", "Thêm số biến cố và người–ngày theo từng khoảng (STROBE mục 13a, 14a)"),
+                      ("Phương pháp — giả định", "Nêu rõ cách kiểm phơi nhiễm phụ thuộc biến cố bằng cửa sổ trước "
+                                                 "phơi nhiễm")],
+        "cau_hoi": ["Giai đoạn quan sát có bị rút ngắn ở người tử vong sau xuất huyết không?",
+                    "Độ dài cửa sổ nguy cơ 30 ngày dựa trên căn cứ nào?"],
+        "checklist": "STROBE (thuần tập — chuỗi ca tự đối chứng)",
+        "checklist_thieu": ("mục 12d (giai đoạn quan sát ngắn hơn định trước), mục 13a (số ca ở từng bước chọn chuỗi "
+                            "ca)")}
+    g10 = dict(hs["dac_ta_G10"])
+    g10.update({
+        "bias_risks": ("Phơi nhiễm phụ thuộc biến cố; phân loại sai phơi nhiễm do thuốc tự mua; nhiễu đổi theo thời "
+                       "gian chưa đo; giai đoạn quan sát bị biến cố rút ngắn"),
+        "bias_controls": ("Mỗi ca tự đối chứng qua thời gian ngoài cửa sổ nguy cơ; ngày đơn NSAID và ngày biến cố lấy "
+                          "từ hồ sơ bằng cùng phiếu; Poisson có điều kiện theo người; kiểm phơi nhiễm phụ thuộc biến "
+                          "cố bằng cửa sổ trước phơi nhiễm; độ nhạy cửa sổ nguy cơ 14 ngày"),
+        "timeline": ("12 tháng: chuẩn bị và đạo đức 3 tháng; trích hồ sơ 4 tháng; phân tích 2 tháng; viết và công bố "
+                     "3 tháng"),
+        "limitations": ("Một cơ sở; thuốc tự mua không có trong hồ sơ nên phân loại sai phơi nhiễm; tỷ suất nền giả "
+                        "định không đổi trong năm; giai đoạn quan sát có thể bị tử vong rút ngắn"),
+        "summary": ("Bối cảnh: NSAID dùng từng đợt phổ biến ở người cao tuổi. Mục tiêu: ước lượng tỷ số tỷ suất xuất "
+                    "huyết tiêu hoá trên trong 30 ngày đầu đợt NSAID. Phương pháp: chuỗi ca tự đối chứng, mỗi ca so "
+                    "cửa sổ nguy cơ với thời gian đối chứng của chính mình, Poisson có điều kiện theo người "
+                    "ước lượng IRR."),
+        "pilot": "Thử phiếu trích hồ sơ trên 20 hồ sơ ngoài mẫu nghiên cứu",
+        "instrument": {"name": "Phiếu trích ngày biến cố và ngày đơn NSAID đầu tiên (soạn cho đề tài)",
+                       "source": "Bệnh án nội trú và hồ sơ kê đơn tại cơ sở (ma trận G3)",
+                       "note": ("Không phải thang đo/PROM — phiếu trích sự kiện theo ngày của giai đoạn quan sát; thử "
+                                "trên 20 hồ sơ ngoài mẫu trước khi trích")},
+        # RECORD 2015 6.2 + 12.1 (dữ liệu thu thập thường quy): cách kiểm định mã chọn ca và mức truy cập cơ sở dữ
+        # liệu — khớp định nghĩa biến cố đã chốt (nội soi xác nhận) và phiếu thử trên 20 hồ sơ ở trên
+        "routine_code_validation": ("Chưa có nghiên cứu kiểm định mã ICD-10 xuất huyết tiêu hoá trên tại cơ sở; nhóm "
+                                    "tự kiểm định bằng cách đối chiếu mã chẩn đoán với biên bản nội soi cho mọi ca và "
+                                    "đối chiếu ngày đơn NSAID với hồ sơ kê đơn của 20 hồ sơ đợt thử phiếu"),
+        "routine_database_access": ("Nhóm nghiên cứu được đơn vị cấp quyền truy xuất bệnh án nội trú và hồ sơ kê đơn "
+                                    "điện tử của ca đủ tiêu chuẩn năm 2025; 2 người trích hồ sơ truy xuất, người phân "
+                                    "tích chỉ nhận bộ dữ liệu đã khử định danh")})
+    hs["dac_ta_G10"] = g10
+    cs["ho_so_tron_vong"] = hs
+    return cs

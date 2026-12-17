@@ -169,6 +169,17 @@ tính lại:
     Xấp xỉ chuẩn ĐÚNG như bài; kiểm ĐỘC LẬP bằng nghịch đảo hàm lực và Bảng 1 của bài
     (tests/test_bien_the_ca_thuan_tap_20261217.py).
 
+  • self_controlled_case_series (17/12/2026, phạm vi mọi loại nghiên cứu — loại 10/23) — CHUỖI CA TỰ ĐỐI CHỨNG: mỗi
+    ca có phơi nhiễm quan sát trọn cửa sổ nguy cơ dài w ngày trong giai đoạn quan sát T ngày (r = w/T), tỷ suất nền
+    không đổi trong giai đoạn quan sát, IRR ρ cần phát hiện. Lấy điều kiện theo một biến cố mỗi ca (Farrington 1995,
+    PMID 7766778; Whitaker 2006, PMID 16220518): số biến cố trong cửa sổ nguy cơ K ~ Nhị thức(n, π), π = rρ/(rρ + 1 −
+    r). Lực tính CHÍNH XÁC bằng liệt kê K với ĐÚNG kiểm định của phân tích (Wald trên log IRR: β̂ = log(K(1 − r)/((n −
+    K)r)), SE = √(1/K + 1/(n − K)); K = 0 hoặc K = n ⇒ không bác bỏ). `n_phoi_nhiem` = n nhỏ nhất đạt lực, dò tuần tự
+    từ dưới xấp xỉ chuẩn n ≈ (z₁₋α/₂ + z₁₋β)²/(log²ρ·π(1 − π)); tổng số ca `n` = ⌈n_phoi_nhiem / ty_le_phoi_nhiem⌉ (ca
+    không phơi nhiễm trong giai đoạn quan sát không mang thông tin). Giả định không hiệu ứng tuổi/mùa trong giai đoạn
+    quan sát (hiệu chỉnh tuổi/mùa — ngoài phạm vi bộ máy G6). Kiểm ĐỘC LẬP: xấp xỉ chuẩn và mô phỏng
+    (tests/test_bien_the_sccs_20261217.py).
+
 CHƯA ĐO ĐƯỢC (⚪ — việc hệ phải xây tiếp, KHÔNG xanh): MR kết cục nhị phân, và trước–sau KHÔNG ghép cặp — chưa có bộ
 tính; `co_mau` của chúng vẫn do thống kê viên tính và khai nguồn.
 
@@ -189,6 +200,7 @@ tính không bịa tham số.
     python3 tools/co_mau_bien_the.py dong-thuan --nguong 0.5 --sd-hieu 0.20 --chech 0.05
     python3 tools/co_mau_bien_the.py delphi --n-toi-thieu 23 --so-vong 3 --p-phan-hoi 0.8 --ty-le-giu 0.9
     python3 tools/co_mau_bien_the.py ca-thuan-tap --n-thuan-tap 12000 --p-d 0.08 --ty-le-nhom 0.3 --hr 1.33
+    python3 tools/co_mau_bien_the.py sccs --irr 1.43 --cua-so 45 --quan-sat 450
 """
 
 from __future__ import annotations
@@ -223,6 +235,9 @@ BIEN_THE_CO_BO_TINH = BIEN_THE_CO_BO_TINH + ("pharmacoepi_rwd",)
 BIEN_THE_CO_BO_TINH = BIEN_THE_CO_BO_TINH + ("consensus_delphi",)
 #: 17/12/2026: ca–thuần tập — cỡ tiểu thuần tập theo lực của Cox có trọng số (Hu 2014; Cai & Zeng 2004)
 BIEN_THE_CO_BO_TINH = BIEN_THE_CO_BO_TINH + ("case_cohort",)
+#: 17/12/2026: chuỗi ca tự đối chứng — số ca theo lực chính xác của kiểm định Wald trên log IRR (Farrington 1995;
+#: Whitaker 2006)
+BIEN_THE_CO_BO_TINH = BIEN_THE_CO_BO_TINH + ("self_controlled_case_series",)
 #: 11/12/2026 (YC-06): n_of_1 có bộ tính (Jiang 2025 + Senn 2019) ⇒ không còn biến thể «rieng» nào chưa có bộ tính.
 BIEN_THE_CHUA_CO_BO_TINH: tuple = ()
 SO_CUM_TOI_DA = 2000
@@ -248,6 +263,8 @@ NGUON_BO_TINH = {"stepped_wedge": "Hussey & Hughes 2007, PMID 16829207", "single
                  "consensus_delphi": "Akins 2005, PMID 16321161; ACCORD 2024, PMID 38261576",
                  # 17/12/2026: ca–thuần tập — lực của Cox có trọng số theo cỡ tiểu thuần tập (công thức (4), (6), L = 1)
                  "case_cohort": "Hu 2014, PMID 24889145; Cai & Zeng 2004, PMID 15606422",
+                 # 17/12/2026: chuỗi ca tự đối chứng — hợp lý có điều kiện một biến cố mỗi ca ⇒ nhị thức
+                 "self_controlled_case_series": "Farrington 1995, PMID 7766778; Whitaker 2006, PMID 16220518",
                  # 15/12/2026 — thí điểm/khả thi: cỡ mẫu theo ĐỘ CHÍNH XÁC của chỉ số khả thi, sàn Teare 2014 khi thí
                  # điểm phải ước lượng độ lệch chuẩn của kết cục liên tục cho thử nghiệm xác định
                  "pilot_feasibility": ("Cocks & Torgerson 2013, PMID 23195919; Teare 2014, PMID 24993581; KTC Wilson — "
@@ -269,6 +286,8 @@ SO_NHOM = {"stepped_wedge": 2, "single_arm": 1, "mendelian_randomization": 1, "c
            "consensus_delphi": 1,
            # ca–thuần tập: phơi nhiễm hai mức (tỷ lệ γ, không cân bằng) — như nguy cơ cạnh tranh
            "case_cohort": 2,
+           # chuỗi ca tự đối chứng: một chuỗi ca, mỗi ca tự đối chứng — không có nhóm so sánh
+           "self_controlled_case_series": 1,
            # thí điểm/khả thi: hai nhóm phân bổ ngẫu nhiên 1:1 — chỉ số khả thi ước lượng trên CẢ mẫu
            "pilot_feasibility": 2}
 #: Đơn vị của `n` mà bộ tính trả — mặc định «nguoi»; G3 KHÔNG bù bỏ cuộc cho điểm thời gian của chuỗi tổng hợp.
@@ -287,6 +306,8 @@ N_DO_LAP_TOI_DA = 1_000_000
 N_CANH_TRANH_TOI_DA = 10_000_000
 #: thuần tập nguồn của ca–thuần tập (Hu 2014 mô phỏng tới 10⁵; sổ đăng ký quốc gia cỡ 10⁷)
 N_CA_THUAN_TAP_TOI_DA = 100_000_000
+#: số ca phơi nhiễm của chuỗi ca tự đối chứng (dò tuần tự — trần giữ thời gian tính dưới vài giây)
+N_SCCS_TOI_DA = 200_000
 N_CHUOI_CA_TOI_DA = 100_000
 N_CUA_1_TOI_DA = 100_000
 
@@ -948,6 +969,111 @@ def _tinh_ca_thuan_tap(tham_so: Mapping[str, Any]) -> Dict[str, Any]:
              f"(thuần tập đầy đủ đạt lực {_pt(kq['luc_day_du'])}; xấp xỉ chuẩn của bài, α hai phía {_vs(alpha)})")
     return {"loi": loi, "ket_qua": kq, "mo_ta": mo_ta,
             "can_co": [f"{_nghin(kq['n'])} người", f"tiểu thuần tập {_nghin(kq['n_tieu_thuan_tap'])}"]}
+
+
+# ─────────────────────────────── chuỗi ca tự đối chứng (Farrington 1995; Whitaker 2006)
+def _kiem_sccs(irr: float, r: float, alpha: float, luc: float) -> None:
+    if not (irr > 0 and math.isfinite(irr)) or irr == 1:
+        raise ValueError("irr phải > 0 và ≠ 1")
+    if not 0 < r < 1:
+        raise ValueError("cửa sổ nguy cơ phải ngắn hơn giai đoạn quan sát (0 < cua_so < quan_sat)")
+    if not 0 < alpha < 1 or not 0 < luc < 1:
+        raise ValueError("0 < alpha < 1 và 0 < luc < 1")
+
+
+def _pi_sccs(irr: float, r: float) -> float:
+    """Xác suất biến cố (một biến cố mỗi ca) rơi vào cửa sổ nguy cơ: π = rρ/(rρ + 1 − r)."""
+    return r * irr / (r * irr + 1 - r)
+
+
+def luc_sccs(n: int, irr: float, r: float, alpha: float = 0.05) -> float:
+    """Lực CHÍNH XÁC của kiểm định Wald hai phía trên log IRR với n ca phơi nhiễm (liệt kê K ~ Nhị thức(n, π), chỉ
+    trong π·n ± 12 độ lệch chuẩn — phần ngoài < 1e-30): β̂ = log(K(1 − r)/((n − K)r)), SE = √(1/K + 1/(n − K)), bác
+    bỏ khi |β̂/SE| > z₁₋α/₂; K = 0 hoặc K = n ⇒ không ước lượng được ⇒ không bác bỏ (bộ máy G6 từ chối)."""
+    _kiem_sccs(irr, r, alpha, 0.5)
+    n = int(n)
+    if n < 2:
+        return 0.0
+    pi = _pi_sccs(irr, r)
+    z = _N.inv_cdf(1 - alpha / 2)
+    sd = math.sqrt(n * pi * (1 - pi))
+    tu, den = max(1, int(n * pi - 12 * sd) - 1), min(n - 1, int(n * pi + 12 * sd) + 1)
+    lg = math.lgamma(n + 1)
+    lp, lq = math.log(pi), math.log1p(-pi)
+    tong = 0.0
+    for k in range(tu, den + 1):
+        b = math.log(k * (1 - r) / ((n - k) * r))
+        if abs(b) / math.sqrt(1 / k + 1 / (n - k)) > z:
+            tong += math.exp(lg - math.lgamma(k + 1) - math.lgamma(n - k + 1) + k * lp + (n - k) * lq)
+    return min(1.0, tong)
+
+
+def co_mau_sccs(irr: float, cua_so: float, quan_sat: float, alpha: float = 0.05, luc: float = 0.80,
+                ty_le_phoi_nhiem: float = 1.0) -> Dict[str, Any]:
+    """Số ca phơi nhiễm nhỏ nhất đạt lực (dò tuần tự từ một điểm có lực < `luc` dưới xấp xỉ chuẩn) và tổng số ca."""
+    if not (cua_so > 0 and quan_sat > 0):
+        raise ValueError("cua_so và quan_sat (ngày) phải > 0")
+    r = cua_so / quan_sat
+    _kiem_sccs(irr, r, alpha, luc)
+    if not 0 < ty_le_phoi_nhiem <= 1:
+        raise ValueError("ty_le_phoi_nhiem phải trong (0; 1]")
+    pi = _pi_sccs(irr, r)
+    xap_xi = (_N.inv_cdf(1 - alpha / 2) + _N.inv_cdf(luc)) ** 2 / (math.log(irr) ** 2 * pi * (1 - pi))
+    if xap_xi > N_SCCS_TOI_DA:
+        raise ValueError(f"cần khoảng {_nghin(math.ceil(xap_xi))} ca phơi nhiễm > trần {_nghin(N_SCCS_TOI_DA)} — "
+                         "IRR quá gần 1 hoặc cửa sổ nguy cơ quá ngắn so với giai đoạn quan sát")
+    n = max(2, int(0.8 * xap_xi))
+    while n > 2 and luc_sccs(n, irr, r, alpha) >= luc:
+        n = max(2, n // 2)
+    while luc_sccs(n, irr, r, alpha) < luc:
+        n += 1
+        if n > N_SCCS_TOI_DA:
+            raise ValueError(f"không đạt lực {_pt(luc, 0)} dưới trần {_nghin(N_SCCS_TOI_DA)} ca phơi nhiễm")
+    return {"n": math.ceil(n / ty_le_phoi_nhiem - 1e-9), "n_phoi_nhiem": n, "ty_le_phoi_nhiem": ty_le_phoi_nhiem,
+            "r": r, "pi": pi, "bien_co_nguy_co": n * pi, "n_xap_xi": xap_xi,
+            "luc": luc_sccs(n, irr, r, alpha)}
+
+
+def _tinh_sccs(tham_so: Mapping[str, Any]) -> Dict[str, Any]:
+    """Nhánh chuỗi ca tự đối chứng của `tinh`: irr (IRR cần phát hiện), cua_so (số ngày cửa sổ nguy cơ), quan_sat (số
+    ngày giai đoạn quan sát); tuỳ chọn ty_le_phoi_nhiem (tỷ lệ ca có phơi nhiễm trong giai đoạn quan sát, mặc định 1),
+    n (tổng số ca đã khai), alpha, luc."""
+    loi: List[str] = []
+    so = {}
+    for khoa, nhan in (("irr", "tỷ số tỷ suất (IRR) của cửa sổ nguy cơ cần phát hiện, ≠ 1"),
+                       ("cua_so", "số ngày của cửa sổ nguy cơ sau ngày bắt đầu phơi nhiễm"),
+                       ("quan_sat", "số ngày của giai đoạn quan sát mỗi ca")):
+        so[khoa] = _so(tham_so.get(khoa))
+        if so[khoa] is None:
+            loi.append(f"co_mau.tham_so thiếu/không phải số «{khoa}» — {nhan}")
+    if loi:
+        return {"loi": loi, "ket_qua": None, "mo_ta": "", "can_co": []}
+    alpha = _so(tham_so.get("alpha")) or 0.05
+    luc = _so(tham_so.get("luc")) or 0.80
+    tl = _so(tham_so.get("ty_le_phoi_nhiem"))
+    tl = 1.0 if tl is None else tl
+    n_khai = _so(tham_so.get("n"))
+    irr, w, t = so["irr"], so["cua_so"], so["quan_sat"]
+    try:
+        kq = co_mau_sccs(irr, w, t, alpha, luc, tl)
+        if n_khai is not None:
+            if int(n_khai) != n_khai or not 2 <= n_khai <= N_SCCS_TOI_DA / tl:
+                raise ValueError("n (tổng số ca) phải là số nguyên ≥ 2 và trong trần của bộ tính")
+            n_pn = int(n_khai * tl + 1e-9)
+            luc_khai = luc_sccs(n_pn, irr, kq["r"], alpha)
+            if luc_khai < luc:
+                loi.append(f"n={int(n_khai)} ca ({n_pn} ca phơi nhiễm) chỉ đạt lực {_pt(luc_khai)} < {_pt(luc, 0)} — "
+                           f"cần ≥ {_nghin(kq['n'])} ca")
+            kq = {**kq, "n": int(n_khai), "n_phoi_nhiem": n_pn, "bien_co_nguy_co": n_pn * kq["pi"], "luc": luc_khai}
+    except ValueError as exc:
+        return {"loi": [f"bộ tính không chạy được: {exc}"], "ket_qua": None, "mo_ta": "", "can_co": []}
+    them = "" if tl == 1 else f" ({_nghin(kq['n_phoi_nhiem'])} ca có phơi nhiễm, tỷ lệ {_vs(tl)})"
+    mo_ta = (f"{_nghin(kq['n'])} ca{them} cho thiết kế chuỗi ca tự đối chứng — cửa sổ nguy cơ {_vs(w)} ngày trong giai "
+             f"đoạn quan sát {_vs(t)} ngày mỗi ca; lực chính xác {_pt(kq['luc'])} của kiểm định Wald trên log IRR "
+             f"(như phân tích chính) phát hiện IRR {_vs(irr)}, dự kiến khoảng {_nghin(round(kq['bien_co_nguy_co']))} "
+             f"biến cố trong cửa sổ nguy cơ; lấy điều kiện theo một biến cố mỗi ca (Farrington 1995; Whitaker 2006), "
+             f"giả định tỷ suất nền không đổi trong giai đoạn quan sát, α hai phía {_vs(alpha)}")
+    return {"loi": loi, "ket_qua": kq, "mo_ta": mo_ta, "can_co": [_nghin(kq["n"]) + " ca"]}
 
 
 # ───────────────────────────────────────────────── trọng số nghịch đảo xác suất điều trị theo điểm xu hướng (Austin
@@ -1857,6 +1983,8 @@ def tinh(ma: str, tham_so: Mapping[str, Any]) -> Dict[str, Any]:
         return _tinh_delphi(tham_so)
     if ma == "case_cohort":
         return _tinh_ca_thuan_tap(tham_so)
+    if ma == "self_controlled_case_series":
+        return _tinh_sccs(tham_so)
     if ma == "pilot_feasibility":
         return _tinh_thi_diem(tham_so)
     if ma == "mendelian_randomization":
@@ -2031,6 +2159,9 @@ _KHOA_HIEU_UNG["consensus_delphi"] = "khong_ap_dung"
 # số thiết kế); hiệu ứng HR nhân hệ số trên thang log như SHR
 _KHOA_SO_KHAI["case_cohort"] = "n"
 _KHOA_HIEU_UNG["case_cohort"] = "hr"
+# 17/12/2026 — chuỗi ca tự đối chứng: «số đã khai» là tổng số ca; IRR nhân hệ số trên thang log như HR
+_KHOA_SO_KHAI["self_controlled_case_series"] = "n"
+_KHOA_HIEU_UNG["self_controlled_case_series"] = "irr"
 
 
 def n_toi_thieu(ma: str, tham_so: Mapping[str, Any], he_so: float = 1.0, luc: Optional[float] = None,
@@ -2078,7 +2209,7 @@ def n_toi_thieu(ma: str, tham_so: Mapping[str, Any], he_so: float = 1.0, luc: Op
                 p1 = p0 * _so(ts["rr"])
             if p0 is not None and p1 is not None:
                 ts["p1"] = p0 + (p1 - p0) * he_so
-        elif ma in ("competing_risks", "case_cohort"):
+        elif ma in ("competing_risks", "case_cohort", "self_controlled_case_series"):
             # tỷ số: nhân hệ số trên thang LOG (SHR × 0,8 không phải «hiệu ứng nhỏ hơn» khi SHR < 1)
             k_hr = _KHOA_HIEU_UNG[ma]
             shr = _so(ts.get(k_hr))
@@ -2219,9 +2350,23 @@ def main(argv: Optional[List[str]] = None) -> int:
     cc.add_argument("--hr", type=float, required=True, help="tỷ số hazard cần phát hiện")
     cc.add_argument("--alpha", type=float, default=0.05)
     cc.add_argument("--luc", type=float, default=0.80)
+    sc = sub.add_parser("sccs", help="chuỗi ca tự đối chứng — số ca theo lực chính xác (Farrington 1995)")
+    sc.add_argument("--irr", type=float, required=True, help="tỷ số tỷ suất của cửa sổ nguy cơ cần phát hiện")
+    sc.add_argument("--cua-so", type=float, required=True, help="số ngày của cửa sổ nguy cơ")
+    sc.add_argument("--quan-sat", type=float, required=True, help="số ngày của giai đoạn quan sát mỗi ca")
+    sc.add_argument("--ty-le-phoi-nhiem", type=float, default=1.0, help="tỷ lệ ca có phơi nhiễm trong quan sát")
+    sc.add_argument("--alpha", type=float, default=0.05)
+    sc.add_argument("--luc", type=float, default=0.80)
     a = ap.parse_args(argv)
     try:
-        if a.lenh == "ca-thuan-tap":
+        if a.lenh == "sccs":
+            kq = tinh("self_controlled_case_series", {"irr": a.irr, "cua_so": a.cua_so, "quan_sat": a.quan_sat,
+                                                      "ty_le_phoi_nhiem": a.ty_le_phoi_nhiem, "alpha": a.alpha,
+                                                      "luc": a.luc})
+            if kq["loi"]:
+                raise ValueError("; ".join(kq["loi"]))
+            print(f"Chuỗi ca tự đối chứng: {kq['mo_ta']}")
+        elif a.lenh == "ca-thuan-tap":
             kq = tinh("case_cohort", {"n_thuan_tap": a.n_thuan_tap, "p_d": a.p_d, "ty_le_nhom": a.ty_le_nhom,
                                       "hr": a.hr, "alpha": a.alpha, "luc": a.luc})
             if kq["loi"]:

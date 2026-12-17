@@ -241,6 +241,11 @@ HO_SAP = (
     # ⇒ HR lệch, sai số chuẩn mô hình sai — Barlow 1999, PMID 10580779; Sharp 2014, PMID 24972092) vẫn qua G6-AUTO-09.
     # Dò bằng `_CA_THUAN_TAP_RE` trên §4 đã bỏ ô «[CẦN …]».
     ("ca_thuan_tap", ("ca-thuan tap", "ca–thuan tap", "case-cohort", "case cohort", "tieu thuan tap", "subcohort")),
+    # CHUỖI CA TỰ ĐỐI CHỨNG (17/12/2026, loại 10/23 — biến thể self_controlled_case_series) — họ RIÊNG và ĐỘC QUYỀN: §4
+    # nhắc «Poisson» (họ poisson) — để họ đó lọt vào thì script Poisson GIỮA người (so tỷ suất giữa người phơi nhiễm và
+    # không — mọi người trong mẫu đều là ca, không có người không biến cố) vẫn qua G6-AUTO-09; phương pháp lấy điều kiện
+    # theo người (Farrington 1995, PMID 7766778; Whitaker 2006, PMID 16220518). Dò bằng `_SCCS_RE` trên §4 bỏ ô «[…]».
+    ("sccs", ("chuoi ca tu doi chung", "self-controlled case series", "self controlled case series", "sccs")),
     # ĐIỂM XU HƯỚNG — trọng số nghịch đảo xác suất điều trị (06/12/2026, M3) — họ RIÊNG và ĐỘC QUYỀN: khối IPTW nhắc
     # «hồi quy logistic» (mô hình điểm xu hướng), «hiệu nguy cơ»/«hiệu trung bình» (hiệu ứng) — để các họ đó lọt vào thì
     # script hồi quy KHÔNG trọng số (bỏ qua nhiễu do chỉ định mà SAP đã định xử lý) vẫn qua G6-AUTO-09. Dò bằng
@@ -331,6 +336,9 @@ _CANH_TRANH_RE = re.compile(r"\bfine\s*[-–—]?\s*(?:and |& )?gray\b|nguy co c
 #: (cách viết của khuôn SAP và sổ biến thể) khớp như gạch ngắn. «Thuần tập» trần KHÔNG tính.
 _CA_THUAN_TAP_RE = re.compile(r"\bca\s*[-–—]\s*thuan tap\b|\bcase\s*[-–—]?\s*cohort\b|\btieu thuan tap\b"
                               r"|\bsub-?cohort\b")
+#: chuỗi ca tự đối chứng — tên thiết kế tiếng Việt/Anh hoặc viết tắt (đã bỏ dấu, chữ thường); «chuỗi ca» trần (case
+#: series mô tả) KHÔNG tính
+_SCCS_RE = re.compile(r"chuoi ca tu doi chung|\bself[- ]controlled case[- ]series\b|\bsccs\b")
 _DIEM_XU_HUONG_RE = re.compile(r"\biptw\b|trong so nghich dao (?:cua )?xac suat(?! (?:bi |cua |theo )?kiem duyet)"
                                r"|\binverse[- ]probability"
                                r"(?: of treatment)?[- ]weight|\bpropensity[- ]score[- ]weight|trong so (?:theo )?diem "
@@ -364,6 +372,11 @@ def _co_canh_tranh(sap4: str) -> bool:
 def _co_ca_thuan_tap(sap4: str) -> bool:
     """SAP §4 khai phân tích ca–thuần tập: bỏ mọi ô «[…]» chưa điền rồi dò `_CA_THUAN_TAP_RE`."""
     return bool(_CA_THUAN_TAP_RE.search(re.sub(r"\[[^\]]*\]", " ", bo_dau_d(sap4 or ""))))
+
+
+def _co_sccs(sap4: str) -> bool:
+    """SAP §4 khai phân tích chuỗi ca tự đối chứng: bỏ mọi ô «[…]» chưa điền rồi dò `_SCCS_RE`."""
+    return bool(_SCCS_RE.search(re.sub(r"\[[^\]]*\]", " ", bo_dau_d(sap4 or ""))))
 
 
 def _co_diem_xu_huong(sap4: str) -> bool:
@@ -452,7 +465,7 @@ def ho_mo_hinh(sap4: str) -> set:
     bd_d = bd.replace("đ", "d")
     ho = {ten for ten, tu in HO_SAP if ten not in ("do_lap", "canh_tranh", "diem_xu_huong", "nhi_thuc_am", "dong_thuan",
                                                     "mot_nhanh", "mr", "ban_do", "n_cua_1", "mo_ta_ca",
-                                                    "delphi", "gop_mang_luoi", "ca_thuan_tap")
+                                                    "delphi", "gop_mang_luoi", "ca_thuan_tap", "sccs")
           and any(t in (bd_d if ten in ("logistic_dk", "its") else bd) for t in tu)}
     # PLS-SEM là phân tích chính DUY NHẤT của SAP khai nó — mọi họ khác mà từ khoá trong khối đó kích hoạt không phải
     # phương pháp thay thế
@@ -511,6 +524,12 @@ def ho_mo_hinh(sap4: str) -> set:
     if (_co_ca_thuan_tap(sap4) and not (ho & {"roc", "logistic_dk"}) and not _co_canh_tranh(sap4)
             and not any(t in bd for t in _GOP_TUONG_MINH)):
         return {"ca_thuan_tap"}
+    # 17/12/2026 (loại 10/23): Poisson có điều kiện theo người của chuỗi ca tự đối chứng là phân tích chính DUY NHẤT —
+    # «Poisson», «tỷ số tỷ suất» trong khối là thành phần của cùng bộ máy (`mo_hinh_sccs`). Có họ chính khác (ROC,
+    # logistic có điều kiện — ca bắt chéo), mô hình đo lặp/nhị thức âm hoặc phân tích gộp tường minh ⇒ giữ tập họ cũ.
+    if (_co_sccs(sap4) and not (ho & {"roc", "logistic_dk"}) and not _co_do_lap(sap4) and not _co_nhi_thuc_am(sap4)
+            and not any(t in bd for t in _GOP_TUONG_MINH)):
+        return {"sccs"}
     # 06/12/2026 (M2): nguy cơ cạnh tranh là phân tích chính DUY NHẤT — «hazard», «Cox theo nguyên nhân» trong khối
     # Fine–Gray không phải phương pháp thay thế (HR theo nguyên nhân là ước lượng PHỤ của cùng bộ máy). Có họ chính khác
     # của thiết kế (ROC, logistic có điều kiện) hoặc phân tích gộp tường minh ⇒ giữ tập họ cũ.
@@ -591,6 +610,15 @@ NGOAI_PHAM_VI = (
      'R survival::cch(method = "I.Borgan" hoặc "II.Borgan", stratum = …) với sai số chuẩn vững'),
     ("ca_thuan_tap_canh_tranh", "ca–thuần tập kết hợp nguy cơ cạnh tranh",
      "R survival::finegray trên dữ liệu có trọng số tiểu thuần tập + coxph(weights = …, cluster = id)"),
+    # 17/12/2026 (loại 10/23): bộ máy chuỗi ca tự đối chứng (`mo_hinh_sccs`) chỉ có MỘT đợt phơi nhiễm và MỘT cửa sổ
+    # nguy cơ mỗi ca, tỷ suất nền không đổi trong giai đoạn quan sát, giai đoạn quan sát độc lập với biến cố
+    ("sccs_tuoi_mua", "chuỗi ca tự đối chứng hiệu chỉnh tuổi hoặc mùa theo khoảng",
+     "R SCCS::standardsccs(…, agegrp = …, seasongrp = …) — khoảng tuổi/mùa định trước"),
+    ("sccs_nhieu_dot", "chuỗi ca tự đối chứng có nhiều đợt phơi nhiễm mỗi ca hoặc biến cố tái diễn",
+     "R SCCS::standardsccs với nhiều cột ngày bắt đầu/kết thúc phơi nhiễm (adrug, aedrug); biến cố tái diễn chỉ khi "
+     "các lần độc lập"),
+    ("sccs_ket_thuc_phu_thuoc", "chuỗi ca tự đối chứng có giai đoạn quan sát bị biến cố cắt ngắn",
+     "R SCCS::eventdepenobs (giai đoạn quan sát kết thúc phụ thuộc biến cố)"),
     # 08/12/2026 (việc 3): bộ máy một nhánh chỉ có một giai đoạn và hai giai đoạn Simon
     ("mot_nhanh_nhieu_giai_doan", "thử nghiệm một nhánh nhiều hơn hai giai đoạn (Fleming, Simon mở rộng)",
      "R clinfun::ph2simon chỉ cho hai giai đoạn — nhiều giai đoạn: suy luận theo thứ tự giai đoạn (Jennison & "
@@ -640,6 +668,14 @@ _NPV_NHIEU_PP = re.compile(r"\b(?:ba|bon|nam|3|4|5)\s+(?:phuong phap|may|thiet b
 _NPV_CA_THUAN_TAP_PHAN_TANG = re.compile(r"(?:tieu thuan tap|subcohort|lay mau|chon mau)[^.;\n]{0,40}?phan tang"
                                          r"|phan tang[^.;\n]{0,40}?(?:tieu thuan tap|subcohort)"
                                          r"|\bstratified (?:case[- ]cohort|sub-?cohort|random sampl)")
+#: chuỗi ca tự đối chứng (đã bỏ dấu): hiệu chỉnh tuổi/mùa theo khoảng; nhiều đợt phơi nhiễm hoặc biến cố tái diễn; kết
+#: thúc quan sát phụ thuộc biến cố. «Kiểm phơi nhiễm phụ thuộc biến cố» (cửa sổ trước phơi nhiễm) là của bộ máy
+_NPV_SCCS_TUOI_MUA = re.compile(r"(?:hieu chinh|dieu chinh|khoang|nhom|theo)\s+(?:theo\s+)?(?:nhom\s+|khoang\s+)?"
+                                r"(?:tuoi|mua)\b|\bage[- ]?(?:group|band|adjust\w*)|\bagegrp\b|\bseason\w*")
+_NPV_SCCS_NHIEU_DOT = re.compile(r"nhieu dot (?:phoi nhiem|dieu tri|dung thuoc)|phoi nhiem lap lai|bien co tai dien"
+                                 r"|bien co lap lai|\brecurrent event|\b(?:multiple|repeated) exposure")
+_NPV_SCCS_KET_THUC = re.compile(r"ket thuc quan sat phu thuoc bien co|\bevent[- ]dependent observation"
+                                r"|quan sat (?:bi )?cat ngan (?:do|vi|boi) (?:bien co|tu vong)")
 _NPV_SONG_CON = re.compile(r"\bcox\b|hazard|log-?rank|kaplan|thoi gian den bien co|time-to-event|song con|survival")
 
 
@@ -669,6 +705,10 @@ def phuong_phap_ngoai_pham_vi(sap4: str) -> List[Dict[str, str]]:
     ca_tt = _co_ca_thuan_tap(sap4)
     co["ca_thuan_tap_phan_tang"] = ca_tt and bool(_NPV_CA_THUAN_TAP_PHAN_TANG.search(bd))
     co["ca_thuan_tap_canh_tranh"] = ca_tt and _co_canh_tranh(sap4)
+    sccs = _co_sccs(sap4)
+    co["sccs_tuoi_mua"] = sccs and bool(_NPV_SCCS_TUOI_MUA.search(bd))
+    co["sccs_nhieu_dot"] = sccs and bool(_NPV_SCCS_NHIEU_DOT.search(bd))
+    co["sccs_ket_thuc_phu_thuoc"] = sccs and bool(_NPV_SCCS_KET_THUC.search(bd))
     return [{"ma": ma, "ten": ten} for ma, ten, _ in NGOAI_PHAM_VI if co.get(ma)]
 
 
@@ -1013,6 +1053,10 @@ XU_LY_GIA_DINH: Dict[str, re.Pattern] = {
                                 r"|time[\s-]?varying|thay\s+đổi\s+theo\s+thời\s+gian|(?<![a-z])rmst(?![a-z])"),
     # quá phân tán khi KHÔNG dùng sai số vững ⇒ nhị thức âm / quasi-Poisson
     "nhi_thuc_am": re.compile(r"nhị\s+thức\s+âm|negative\s+binomial|quasi[\s-]?poisson"),
+    # 17/12/2026 (loại 10/23): chuỗi ca tự đối chứng — phơi nhiễm phụ thuộc biến cố ⇒ tách cửa sổ ngay trước phơi
+    # nhiễm thành tham số riêng và báo IRR của mô hình đó (Farrington 1995, PMID 7766778; Whitaker 2006, PMID 16220518)
+    "sccs_cua_so_truoc": re.compile(r"tách\s+(?:riêng\s+)?cửa\s+sổ[^.;]{0,60}?trước\s+(?:ngày\s+bắt\s+đầu\s+)?"
+                                    r"(?:phơi\s+nhiễm|đợt)|pre[\s-]?exposure\s+(?:risk\s+)?(?:window|period)"),
 }
 
 

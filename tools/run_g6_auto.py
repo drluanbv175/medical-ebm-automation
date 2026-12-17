@@ -1182,6 +1182,17 @@ def _dac_thu(v: dict) -> Optional[dict]:
                 "thu_vien": "survival",
                 "bien": (f"{v.get('time_col')}/{v.get('su_kien_col')} (0/1)/{v.get('ctt_s')} (tiểu thuần tập 0/1)/"
                          f"{v.get('exposure')}; N thuần tập nguồn = {v.get('ctt_N')}")}
+    if v.get("sccs"):  # 17/12/2026 (loại 10/23 — trọn vòng chuỗi ca tự đối chứng)
+        a, b = v.get("sccs_cs") or (None, None)
+        return {"nhan": "chuỗi ca tự đối chứng — Poisson có điều kiện",
+                "phuong_phap": ("hồi quy Poisson có điều kiện theo người với offset log số ngày của từng khoảng — tỷ số "
+                                f"tỷ suất (IRR) của cửa sổ nguy cơ ngày {a}–{b} sau ngày bắt đầu phơi nhiễm so với thời "
+                                "gian đối chứng của CHÍNH người đó, KTC 95% Wald (Farrington 1995; Whitaker 2006); kiểm "
+                                "phơi nhiễm phụ thuộc biến cố bằng cửa sổ ngay trước phơi nhiễm ước lượng thành tham "
+                                "số riêng"),
+                "thu_vien": "stats",
+                "bien": (f"{v.get('time_col')} (giai đoạn quan sát, ngày)/{v.get('outcome')} (ngày biến cố)/"
+                         f"{v.get('exposure')} (ngày bắt đầu phơi nhiễm)")}
     if v.get("diem_xu_huong"):  # 06/12/2026 (M3 — trọn vòng thuan_tap_diem_xu_huong)
         nhi = v.get("iptw_kieu") == "nhi_phan"
         return {"nhan": "điểm xu hướng — IPTW",
@@ -1466,10 +1477,46 @@ def ap_ca_thuan_tap(v: dict, meta: Optional[dict]) -> Optional[str]:
     return None
 
 
+def ap_sccs(v: dict, meta: Optional[dict]) -> Optional[str]:
+    """17/12/2026 (loại 10/23 — trọn vòng chuỗi ca tự đối chứng): SAP §4 khoá họ «sccs» ⇒ ba cột THEO MA TRẬN mục
+    tiêu–biến, đơn vị NGÀY nguyên đánh số từ ngày đầu giai đoạn quan sát: độ dài giai đoạn quan sát (vai «thoi_gian»),
+    ngày biến cố (kết cục chính) và ngày bắt đầu phơi nhiễm (vai «phoi_nhiem»). Cửa sổ nguy cơ lấy từ G1 ĐÃ CHỐT
+    (`bien_the_thiet_ke.co_mau.tham_so`: `cua_so` số ngày, tuỳ chọn `cua_so_dau` ngày bắt đầu tính từ ngày phơi nhiễm,
+    mặc định 0) — G6 không tự chọn cửa sổ sau khi thấy dữ liệu. Không bản vá này khuôn mã chuỗi thuần tập sinh hồi quy
+    giữa người trên mẫu chỉ có ca — không có người «không biến cố» để so (Whitaker 2006, PMID 16220518).
+    Trả lý do DỪNG; None khi đi tiếp."""
+    vt = v.get("vai_tro_ma_tran") or {}
+    qs, bc, pn = vt.get("thoi_gian"), v.get("outcome"), v.get("exposure")
+    thieu = [ten for ten, b in (("độ dài giai đoạn quan sát (vai «thoi_gian», số ngày)", qs),
+                                ("ngày biến cố (kết cục chính)", bc),
+                                ("ngày bắt đầu phơi nhiễm (vai «phoi_nhiem»)", pn)) if not b]
+    if thieu:
+        return ("SAP §4 khoá phân tích chuỗi ca tự đối chứng nhưng ma trận mục tiêu–biến thiếu biến " + "; ".join(thieu)
+                + " — G6 không đoán theo tên biến. Việc tiếp: agent bien-so-nghien-cuu thêm dòng rồi chạy python "
+                "tools/ma_tran_muc_tieu_bien.py kiem")
+    co = {str(b).lower() for b in v.get("all_vars") or []}
+    vang = [str(b) for b in (qs, bc, pn) if co and str(b).lower() not in co]
+    if vang:
+        return f"biến chuỗi ca tự đối chứng của ma trận KHÔNG có trong từ điển G5: {', '.join(vang)}"
+    bt = ((((meta or {}).get("gate_params") or {}).get("G1") or {}).get("bien_the_thiet_ke") or {})
+    ts = ((bt.get("co_mau") or {}).get("tham_so") or {}) if isinstance(bt, dict) else {}
+    w, a = ts.get("cua_so"), ts.get("cua_so_dau", 0)
+    if any(isinstance(x, bool) or not isinstance(x, (int, float)) or int(x) != x for x in (w, a)) or w < 1 or a < 0:
+        return ("phân tích chuỗi ca tự đối chứng cần cửa sổ nguy cơ định trước ở G1 — khai "
+                "gate_params.G1.bien_the_thiet_ke (ma «self_controlled_case_series», co_mau.tham_so.cua_so số ngày "
+                "nguyên ≥ 1, tuỳ chọn cua_so_dau nguyên ≥ 0); G6 không chọn cửa sổ sau khi thấy dữ liệu")
+    v["time_col"], v["sccs_cs"] = qs, (int(a), int(a) + int(w) - 1)
+    v.setdefault("detection_log", []).append(
+        f"✅ Chuỗi ca tự đối chứng THEO MA TRẬN: giai đoạn quan sát `{qs}` (ngày), ngày biến cố `{bc}`, ngày bắt đầu "
+        f"phơi nhiễm `{pn}` — cửa sổ nguy cơ ngày {int(a)}–{int(a) + int(w) - 1} sau ngày bắt đầu (G1 đã chốt); Poisson "
+        "có điều kiện theo người, không hiệp biến cấp người (đặc điểm không đổi tự triệt tiêu — SAP §4)")
+    return None
+
+
 def _nhan_hiep_bien(covars, design_code: str, its: bool = False, paired: bool = False, do_lap: bool = False,
                     dong_thuan: bool = False, mot_nhanh: bool = False, mr: bool = False,
                     ban_do: bool = False, n_cua_1: bool = False, gop_mang_luoi: bool = False,
-                    thi_diem: bool = False, mo_ta_ca: bool = False, delphi: bool = False) -> str:
+                    thi_diem: bool = False, mo_ta_ca: bool = False, delphi: bool = False, sccs: bool = False) -> str:
     """Nhãn hiệp biến trong script/A7 (16/11/2026): tổng hợp cấp nghiên cứu và định tính KHÔNG có hiệp biến cấp cá
     nhân — ghi «không áp dụng» thay ô «[xem SAP §5]» (G6-AUTO-07 từng đếm là tham số chờ điền).
 
@@ -1497,6 +1544,9 @@ def _nhan_hiep_bien(covars, design_code: str, its: bool = False, paired: bool = 
     if delphi:  # 16/12/2026 (loại 4/23): đồng thuận Delphi — tổng hợp điểm chấm từng mục, không mô hình
         return ("Không áp dụng — đồng thuận chuyên gia Delphi (tổng hợp mô tả điểm chấm từng mục theo vòng; không mô "
                 "hình hiệu chỉnh)")
+    if sccs:  # 17/12/2026 (loại 10/23): chuỗi ca tự đối chứng — so sánh trong người, đặc điểm cố định tự triệt tiêu
+        return ("Không áp dụng — chuỗi ca tự đối chứng (mỗi ca là đối chứng của chính mình; đặc điểm không đổi theo thời "
+                "gian tự triệt tiêu trong hợp lý có điều kiện — SAP §4)")
     if mo_ta_ca:  # 16/12/2026 (loại 3/23): báo cáo ca — một người bệnh, mô tả diễn tiến, không mô hình
         return "Không áp dụng — báo cáo ca lâm sàng (một người bệnh; mô tả diễn tiến, không mô hình hiệu chỉnh)"
     if n_cua_1:  # 11/12/2026 (YC-06): loạt N-of-1 — so sánh trong người qua các chu kỳ, không mô hình hiệu chỉnh
@@ -1520,7 +1570,8 @@ def _nhan_hiep_bien_v(covars, design_code: str, v) -> str:
     return _nhan_hiep_bien(covars, design_code, bool(v.get("its")), bool(v.get("paired")), bool(v.get("do_lap")),
                            bool(v.get("dong_thuan")), bool(v.get("mot_nhanh")), bool(v.get("mr")),
                            bool(v.get("ban_do")), bool(v.get("n_cua_1")), bool(v.get("gop_mang_luoi")),
-                           bool(v.get("thi_diem_ty_le")), bool(v.get("mo_ta_ca")), bool(v.get("delphi")))
+                           bool(v.get("thi_diem_ty_le")), bool(v.get("mo_ta_ca")), bool(v.get("delphi")),
+                           bool(v.get("sccs")))
 
 
 #: Kiểu trường REDCap ⇒ biến PHÂN LOẠI trong R (factor theo mức có trong dữ liệu — không cứng nhãn/mã của một đề tài).
@@ -4065,6 +4116,29 @@ def _bang_ca_thuan_tap(v: dict) -> list:
     ]
 
 
+def _bang_sccs(v: dict) -> list:
+    """17/12/2026 (loại 10/23): bảng khung A7 của chuỗi ca tự đối chứng — cùng phân tích với 03_analysis.R thật
+    (Petersen 2016: đặc điểm ca, số biến cố và người–ngày theo khoảng, IRR cửa sổ nguy cơ + kiểm cửa sổ trước)."""
+    a, b = v.get("sccs_cs") or ("[a]", "[b]")
+    return [
+        ("Bảng 1 — Đặc điểm các ca (chỉ dữ liệu ca; mỗi người là đối chứng của chính mình — không có nhóm so sánh)", [
+            ("Biến", "Toàn bộ ca"),
+            ("[biến mô tả theo ma trận]", "[chạy chay_sap_g6]"),
+        ]),
+        (f"Bảng 2 — Số biến cố và người–ngày theo khoảng: cửa sổ nguy cơ ngày {a}–{b} · thời gian đối chứng", [
+            ("Khoảng", "Số biến cố", "Người–ngày"),
+            ("[mỗi khoảng một dòng]", "[chạy chay_sap_g6]", "[chạy]"),
+        ]),
+        ("Bảng 3 — Poisson có điều kiện theo người (SAP §4): IRR + KTC 95% Wald", [
+            ("Đại lượng", "Ước lượng", "95%CI", "p"),
+            ("IRR cửa sổ nguy cơ so với thời gian đối chứng (ước lượng CHÍNH)", "[chạy 03_analysis.R]", "[chạy]",
+             "[chạy]"),
+            ("IRR cửa sổ trước phơi nhiễm (kiểm phơi nhiễm phụ thuộc biến cố)", "[chạy chay_sap_g6]", "[chạy]",
+             "[chạy]"),
+        ]),
+    ]
+
+
 def _bang_diem_xu_huong(v: dict) -> list:
     """06/12/2026 (M3): bảng khung A7 của IPTW — cùng phân tích với 03_analysis.R thật."""
     nh = v.get("exposure") or "nhóm"
@@ -4505,6 +4579,14 @@ def _dong_bien_a7(v: dict, exposure, outcome, time_col) -> list:
                 f"| Kết cục chính — số biến cố | `{outcome}` | Số nguyên ≥ 0 mỗi người (ma trận, kiểu «dem») |",
                 (f"| Thời gian theo dõi (offset log) | `{tg}` | > 0, đơn vị theo từ điển G5 (ma trận, vai «thoi_gian») |"
                  if tg else "| Thời gian theo dõi | — | Không offset: mọi người cùng thời gian theo dõi (SAP §4) |")]
+    if v.get("sccs"):  # 17/12/2026 (loại 10/23): ba cột ngày theo ma trận + cửa sổ nguy cơ G1 (ap_sccs)
+        a, b = v.get("sccs_cs") or (None, None)
+        return [f"| Giai đoạn quan sát | `{time_col}` | Số ngày nguyên ≥ 1, định trước, không phụ thuộc biến cố (ma trận, vai "
+                "«thoi_gian») |",
+                f"| Kết cục chính — ngày biến cố | `{outcome}` | Ngày thứ 1…T của giai đoạn quan sát (ma trận) |",
+                f"| Ngày bắt đầu phơi nhiễm | `{exposure}` | Ngày thứ của giai đoạn quan sát (ma trận, vai «phoi_nhiem») |",
+                f"| Cửa sổ nguy cơ | ngày {a}–{b} sau ngày bắt đầu | gate_params.G1.bien_the_thiet_ke.co_mau.tham_so "
+                "(cua_so, cua_so_dau — định trước) |"]
     if v.get("ca_thuan_tap"):  # 17/12/2026 (loại 8/23): bốn cột theo ma trận + N thuần tập nguồn G1 (ap_ca_thuan_tap)
         return [f"| Phơi nhiễm (exposure) | `{exposure}` | 0/1 từ G5 REDCap dictionary |",
                 f"| Kết cục chính — thời gian đến biến cố | `{time_col}` | Đơn vị theo từ điển G5 (SAP §2) |",
@@ -4564,6 +4646,8 @@ def generate_artifact(study, topic, design_code, reporting_std,
         tables = _bang_canh_tranh(v)
     elif v.get("ca_thuan_tap"):  # 17/12/2026 (loại 8/23): SAP §4 khoá ca–thuần tập — cùng cờ với R_ANALYSIS_MAP_FUNC
         tables = _bang_ca_thuan_tap(v)
+    elif v.get("sccs"):  # 17/12/2026 (loại 10/23): SAP §4 khoá chuỗi ca tự đối chứng — cùng cờ với R_ANALYSIS_MAP_FUNC
+        tables = _bang_sccs(v)
     elif v.get("diem_xu_huong"):  # 06/12/2026 (M3): SAP §4 khoá IPTW — cùng cờ với R_ANALYSIS_MAP_FUNC
         tables = _bang_diem_xu_huong(v)
     elif v.get("nhi_thuc_am"):  # 06/12/2026 (M4): SAP §4 khoá nhị thức âm — cùng cờ với R_ANALYSIS_MAP_FUNC
@@ -4663,6 +4747,9 @@ def generate_artifact(study, topic, design_code, reporting_std,
     elif v.get("ca_thuan_tap"):  # 17/12/2026 (loại 8/23): cùng cờ với R_ANALYSIS_MAP_FUNC
         analysis_name = (f"Ca–thuần tập — {dac_thu['phuong_phap']}; ước lượng chính là HR của nhóm (trọng số "
                          "Prentice, hiệu chỉnh)")
+    elif v.get("sccs"):  # 17/12/2026 (loại 10/23): cùng cờ với R_ANALYSIS_MAP_FUNC
+        analysis_name = (f"Chuỗi ca tự đối chứng — {dac_thu['phuong_phap']}; ước lượng chính là IRR của cửa sổ nguy "
+                         "cơ")
     elif v.get("diem_xu_huong"):  # 06/12/2026 (M3): cùng cờ với R_ANALYSIS_MAP_FUNC
         analysis_name = (f"Điểm xu hướng — {dac_thu['phuong_phap']}; ước lượng chính là "
                          + ("hiệu nguy cơ" if v.get("iptw_kieu") == "nhi_phan" else "hiệu trung bình")
@@ -5076,6 +5163,11 @@ def main():
     # — G6-AUTO-09 chặn vì họ «cox» không thuộc SAP.
     v["ca_thuan_tap"] = (not _loi_hd_pls
                          and "ca_thuan_tap" in (HD.truong(_hd_pls, "phan_tich_chinh", "ho_mo_hinh") or []))
+    # 17/12/2026 (loại 10/23 — trọn vòng chuỗi ca tự đối chứng): SAP §4 khoá họ «sccs» (độc quyền của hợp đồng SAP) ⇒
+    # 03_analysis.R gọi sccs_poisson_dk() (hàm ở 00_setup.R) trên ba cột ngày theo ma trận + cửa sổ nguy cơ G1
+    # (ap_sccs). Không bản vá này khuôn mã chuỗi thuần tập sinh hồi quy giữa người trên mẫu chỉ có ca — G6-AUTO-09 chặn
+    # vì họ của script không thuộc SAP.
+    v["sccs"] = not _loi_hd_pls and "sccs" in (HD.truong(_hd_pls, "phan_tich_chinh", "ho_mo_hinh") or [])
     # 06/12/2026 (M3 — trọn vòng thuan_tap_diem_xu_huong): SAP §4 khoá họ «diem_xu_huong» (IPTW, độc quyền của hợp đồng
     # SAP) ⇒ 03_analysis.R gọi diem_xu_huong() (hàm ở 00_setup.R) theo nhóm/hiệp biến của ma trận (ap_diem_xu_huong).
     # Trước bản vá khuôn theo mã chuỗi (thuần tập + RR) sinh Poisson hiệu chỉnh — G6-AUTO-09 chặn vì họ «poisson» không
@@ -5215,6 +5307,8 @@ def main():
         _ly_do_vai_tro = ap_canh_tranh(v)
     if not _ly_do_vai_tro and v.get("ca_thuan_tap"):
         _ly_do_vai_tro = ap_ca_thuan_tap(v, _study_meta_g6(out))
+    if not _ly_do_vai_tro and v.get("sccs"):
+        _ly_do_vai_tro = ap_sccs(v, _study_meta_g6(out))
     if not _ly_do_vai_tro and v.get("diem_xu_huong"):
         _ly_do_vai_tro = ap_diem_xu_huong(v, out, effect_type)
     if not _ly_do_vai_tro and v.get("nhi_thuc_am"):
@@ -5348,6 +5442,10 @@ def main():
             sps, cb_sps = {}, ["ca–thuần tập: cú pháp SPSS (MATRIX — Newton–Raphson Cox Breslow có trọng số Prentice "
                                "và Barlow, sai số chuẩn vững theo người) do chay_sap_g6 --kiem-cheo sinh theo đặc tả SAP; "
                                "COXREG không nhận dạng đếm có trọng số — không có bản xem trước theo mô hình hồi quy"]
+        elif v.get("sccs"):  # 17/12/2026 (loại 10/23): SPSS không có Poisson có điều kiện theo người gốc — MATRIX
+            sps, cb_sps = {}, ["chuỗi ca tự đối chứng: cú pháp SPSS (MATRIX — Newton–Raphson hợp lý đa thức trong từng "
+                               "người, tương đương Poisson có điều kiện với offset log số ngày) do chay_sap_g6 "
+                               "--kiem-cheo sinh theo đặc tả SAP — không có bản xem trước theo mô hình hồi quy"]
         elif v.get("diem_xu_huong"):  # 06/12/2026 (M3): IPTW — cú pháp SPSS do kiểm chéo sinh theo đặc tả
             sps, cb_sps = {}, ["điểm xu hướng IPTW: cú pháp SPSS (LOGISTIC REGRESSION cho điểm xu hướng + GENLIN có trọng "
                                "số, COVB=ROBUST) do chay_sap_g6 --kiem-cheo sinh theo đặc tả SAP — không có bản xem trước "
@@ -5508,6 +5606,11 @@ def main():
             "ca_thuan_tap":    bool(v.get("ca_thuan_tap")),
             "ctt_cot":         ({"tieu_thuan_tap": v.get("ctt_s"), "n_thuan_tap": v.get("ctt_N")}
                                 if v.get("ca_thuan_tap") else None),
+            # 17/12/2026 (loại 10/23): chuỗi ca tự đối chứng — ba cột ngày theo ma trận + cửa sổ nguy cơ G1
+            "sccs":            bool(v.get("sccs")),
+            "sccs_cot":        ({"quan_sat": v.get("time_col"), "bien_co": v.get("outcome"),
+                                 "phoi_nhiem": v.get("exposure"), "cua_so": list(v.get("sccs_cs") or ())}
+                                if v.get("sccs") else None),
             "delphi":          bool(v.get("delphi")),
             "dp_cot":          ({"cot_muc": v.get("dp_cot"), "so_vong": v.get("dp_vong"),
                                  "nguong_dong_thuan": v.get("dp_nguong"), "n_moi": v.get("dp_moi")}
@@ -6179,9 +6282,41 @@ def ham_r_setup(v: dict) -> str:
         return HAM_R_DELPHI
     if v.get("ca_thuan_tap"):  # 17/12/2026 (loại 8/23): 03_analysis.R gọi `cox_ca_thuan_tap(`
         return HAM_R_CA_THUAN_TAP
+    if v.get("sccs"):  # 17/12/2026 (loại 10/23): 03_analysis.R gọi `sccs_poisson_dk(`
+        return HAM_R_SCCS
     if v.get("gop_mang_luoi"):  # 11/12/2026 (YC-06): 03_analysis.R gọi `gop_mang_luoi(`
         return HAM_R_GOP_MANG_LUOI
     return HAM_R_DIEM_XU_HUONG if v.get("diem_xu_huong") else ""
+
+
+#: 17/12/2026 (loại 10/23): hàm chuỗi ca tự đối chứng nạp ở 00_setup.R khi SAP §4 khoá họ «sccs» — CÙNG công thức với
+#: bộ máy G6 (`mo_hinh_sccs.phan_tich`) và kịch bản kiểm chéo (`mo_hinh_sccs.kich_ban_r`): dữ liệu dạng khoảng (thời
+#: gian đối chứng · cửa sổ nguy cơ · cửa sổ trước) + glm Poisson với factor(id) và offset log độ dài (Poisson hiệu ứng cố
+#: định theo người = hợp lý có điều kiện). Đặt ở 00_setup.R để dòng mô hình chính của 03_analysis.R là lời gọi
+#: `sccs_poisson_dk(` (G6-AUTO-09 đối chiếu họ «sccs» — đứng trước «poisson» trong bảng họ của cổng).
+HAM_R_SCCS = """\
+# ---- Chuỗi ca tự đối chứng (SAP §4 họ «sccs») — cùng công thức bộ máy G6 (mo_hinh_sccs.py) và kiểm chéo R ----
+sccs_poisson_dk <- function(df, qs, bc, pn, a, b, w = 0) {
+  cot <- c(qs, bc, pn)
+  d0 <- df[stats::complete.cases(df[, cot, drop = FALSE]), cot, drop = FALSE]   # ca đầy đủ (SAP §6)
+  d <- data.frame(id = seq_len(nrow(d0)), T = as.numeric(d0[[qs]]), D = as.numeric(d0[[bc]]),
+                  E = as.numeric(d0[[pn]]))
+  lo <- pmax(1, d$E + a); hi <- pmin(d$T, d$E + b)
+  Lr <- pmax(0, hi - lo + 1)   # số ngày cửa sổ nguy cơ cắt theo giai đoạn quan sát
+  Lp <- if (w > 0) pmax(0, pmin(d$T, d$E - 1) - pmax(1, d$E - w) + 1) else 0 * Lr   # cửa sổ trước phơi nhiễm
+  er <- d$D >= d$E + a & d$D <= d$E + b
+  ep <- if (w > 0) d$D >= d$E - w & d$D <= d$E - 1 else rep(FALSE, nrow(d))
+  x <- rbind(data.frame(id = d$id, nc = 0, tr = 0, len = d$T - Lr - Lp, ev = as.numeric(!er & !ep)),
+             data.frame(id = d$id, nc = 1, tr = 0, len = Lr, ev = as.numeric(er)),
+             data.frame(id = d$id, nc = 0, tr = 1, len = Lp, ev = as.numeric(ep)))
+  x <- x[x$len > 0, ]
+  f <- if (w > 0) ev ~ factor(id) + nc + tr + offset(log(len)) else ev ~ factor(id) + nc + offset(log(len))
+  m <- stats::glm(f, family = poisson, data = x, control = stats::glm.control(epsilon = 1e-12, maxit = 100))
+  b_ <- stats::coef(m)[["nc"]]; se <- sqrt(stats::vcov(m)["nc", "nc"])
+  list(mo_hinh = m, n = nrow(d), irr = exp(b_), ci = exp(b_ + c(-1, 1) * stats::qnorm(0.975) * se),
+       bien_co_nguy_co = sum(x$ev[x$nc == 1]), nguoi_ngay_nguy_co = sum(x$len[x$nc == 1]))
+}
+"""
 
 
 def R_ANALYSIS_MAP_FUNC(design_code: str, v: dict, n_adjusted: int,
@@ -6211,6 +6346,8 @@ def R_ANALYSIS_MAP_FUNC(design_code: str, v: dict, n_adjusted: int,
         return _r03_canh_tranh_with_vars(v)
     if v.get("ca_thuan_tap"):  # 17/12/2026 (loại 8/23): SAP §4 khoá ca–thuần tập (họ «ca_thuan_tap», độc quyền) — trước cohort
         return _r03_ca_thuan_tap_with_vars(v)
+    if v.get("sccs"):  # 17/12/2026 (loại 10/23): SAP §4 khoá chuỗi ca tự đối chứng (họ «sccs», độc quyền) — trước cohort
+        return _r03_sccs_with_vars(v)
     if v.get("diem_xu_huong"):  # 06/12/2026 (M3): SAP §4 khoá IPTW (họ «diem_xu_huong», độc quyền) — trước nhánh effect_type
         return _r03_diem_xu_huong_with_vars(v)
     if v.get("nhi_thuc_am"):  # 06/12/2026 (M4): SAP §4 khoá nhị thức âm (họ «nhi_thuc_am», độc quyền) — trước nhánh RR
@@ -6782,6 +6919,30 @@ source(here::here("scripts", "00_setup.R"))
 # kq_ba <- cox_ca_thuan_tap(df, t = "{t}", e = "{e}", s = "{s}", g = "{g}", hb = c({hb_r}), N = {N}, cach = "barlow")   # độ nhạy Barlow (SAP §9)
 # print(summary(kq_ba$mo_hinh)$conf.int["{g}", ]); print(c(alpha = kq$alpha, n_tieu = kq$n_tieu, n_ca = kq$n_ca))
 message("03_analysis.R (ca–thuần tập) — Biến: {t}/{e}/{s}/{g} | dữ liệu ĐÃ KHOÁ (G5)")
+"""
+
+
+def _r03_sccs_with_vars(v: dict) -> str:
+    """17/12/2026 (loại 10/23 — trọn vòng chuỗi ca tự đối chứng): Poisson có điều kiện theo người với offset log số ngày
+    từng khoảng (SAP §4 họ «sccs»). Dòng mô hình chính (◆) là lời gọi `sccs_poisson_dk(` (hàm nạp ở 00_setup.R —
+    `HAM_R_SCCS`) để G6-AUTO-09 đối chiếu họ «sccs»; kiểm cửa sổ trước phơi nhiễm để dạng chú thích. Số chính thức do
+    chay_sap_g6 chạy và kiểm chéo R/SPSS."""
+    qs, bc, pn = v["time_col"], v["outcome"], v["exposure"]
+    a, b = v["sccs_cs"]
+    w2 = b - a + 1
+    return f"""\
+# 03_analysis.R — CHUỖI CA TỰ ĐỐI CHỨNG (SAP §4): Poisson có điều kiện theo người, offset log số ngày của từng khoảng
+# Biến: giai đoạn quan sát={qs} (ngày) | ngày biến cố={bc} | ngày bắt đầu phơi nhiễm={pn} | cửa sổ nguy cơ ngày {a}–{b}
+# Chỉ dữ liệu ca; mỗi người là đối chứng của chính mình — đặc điểm không đổi theo thời gian tự triệt tiêu (Farrington
+# 1995). Hồi quy giữa người không dùng được: mọi người trong mẫu đều là ca (Whitaker 2006).
+source(here::here("scripts", "00_setup.R"))
+# df <- readRDS(file.path(DATA_PROC, "df_clean.rds"))
+# kq <- sccs_poisson_dk(df, qs = "{qs}", bc = "{bc}", pn = "{pn}", a = {a}, b = {b})  # ◆ MÔ HÌNH CHÍNH (SAP §4) — chuỗi ca tự đối chứng
+# print(summary(kq$mo_hinh)$coefficients["nc", ])   # hệ số log IRR của cửa sổ nguy cơ
+# ci_lo <- kq$ci[1]; ci_hi <- kq$ci[2]   # ước lượng CHÍNH: IRR cửa sổ nguy cơ (95%CI ci_lo; ci_hi)
+# kq_tr <- sccs_poisson_dk(df, qs = "{qs}", bc = "{bc}", pn = "{pn}", a = {a}, b = {b}, w = {w2})   # kiểm phơi nhiễm phụ thuộc biến cố (cửa sổ trước {w2} ngày)
+# print(c(IRR = kq$irr, lo = ci_lo, hi = ci_hi, n = kq$n))
+message("03_analysis.R (chuỗi ca tự đối chứng) — Biến: {qs}/{bc}/{pn} | dữ liệu ĐÃ KHOÁ (G5)")
 """
 
 

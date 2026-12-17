@@ -77,6 +77,8 @@ XU_LY: Dict[str, Tuple[str, bool]] = {
     "partial_po": ("tỷ lệ odds từng phần / logit thứ tự tổng quát", True),
     "cox_thoi_gian": ("Cox phân tầng / hệ số thay đổi theo thời gian / RMST", True),
     "bien_co_hiem": ("phương pháp biến cố hiếm SAP §5", True),
+    # 17/12/2026 (loại 10/23): `mo_hinh_sccs` luôn ước lượng mô hình có cửa sổ trước tách riêng (mô hình phụ hoặc chính)
+    "sccs_cua_so_truoc": ("mô hình có cửa sổ trước phơi nhiễm tách thành tham số riêng", True),
 }
 #: 07/12/2026 — mã cách xử lý truyền tới bộ máy qua cờ `run_stats_analysis --xu-ly-gia-dinh` (đặc tả chay_sap_g6
 #: khoá `tham_so.xu_ly_gia_dinh`). hc3 bộ máy luôn tính; bien_co_hiem có cờ riêng `--bien-co-hiem`.
@@ -322,6 +324,8 @@ def _dac_thu(loai: str, dt: dict, tom: dict) -> List[Dict[str, Any]]:
         return _canh_tranh(dt)
     if loai == "ca_thuan_tap":  # 17/12/2026 (loại 8/23)
         return _ca_thuan_tap(dt)
+    if loai == "sccs":  # 17/12/2026 (loại 10/23)
+        return _sccs(dt)
     if loai == "diem_xu_huong":
         return _diem_xu_huong(dt)
     if loai == "nhi_thuc_am":
@@ -726,6 +730,51 @@ def _ca_thuan_tap(dt: dict) -> List[Dict[str, Any]]:
     elif a is not None:
         ra.append(_kiem("ca_thuan_tap", "ty_le_chon", "Tỷ lệ chọn tiểu thuần tập α", "thong_tin",
                         f"{_so(100 * a, 1)}%", ghi_chu="trọng số Barlow = 1/α; tỷ suất biến cố theo nhóm nhân 1/α"))
+    return ra
+
+
+def _sccs(dt: dict) -> List[Dict[str, Any]]:
+    """Chuỗi ca tự đối chứng (họ «sccs», `mo_hinh_sccs.phan_tich`) — 17/12/2026, loại 10/23. Số liệu từ tóm tắt —
+    không tính lại. Ba kiểm theo Whitaker 2006 (PMID 16220518) và Petersen 2016 (PMID 27618829): phơi nhiễm không phụ
+    thuộc biến cố (IRR cửa sổ trước phơi nhiễm), đủ biến cố trong cửa sổ nguy cơ cho KTC Wald, và số ca mang thông tin
+    (ca không phơi nhiễm trong giai đoạn quan sát không góp vào IRR)."""
+    import mo_hinh_sccs as MSC  # noqa: PLC0415
+
+    ra: List[Dict[str, Any]] = []
+    kt = dt.get("kiem_truoc") if isinstance(dt.get("kiem_truoc"), dict) else {}
+    ten = (f"Phơi nhiễm không phụ thuộc biến cố (IRR cửa sổ {kt.get('do_dai')} ngày trước phơi nhiễm, Farrington "
+           "1995)")
+    p = _p(kt.get("p"))
+    if p is None:
+        ra.append(_kiem("sccs", "phoi_nhiem_phu_thuoc", ten, "chua_do",
+                        ghi_chu=str(kt.get("ly_do") or "tóm tắt không có kiểm cửa sổ trước phơi nhiễm")))
+    else:
+        ci = kt.get("irr_ci_95") or [None, None]
+        gt = f"IRR {_so(_p(kt.get('irr')))} (KTC 95% {_so(_p(ci[0]))}–{_so(_p(ci[1]))}), p = {_so(p)}"
+        hn = kt.get("nguy_co") if isinstance(kt.get("nguy_co"), dict) else {}
+        hci = hn.get("irr_ci_95") or [None, None]
+        da = "sccs_cua_so_truoc" if _p(hn.get("irr")) is not None else None
+        ra.append(_kiem("sccs", "phoi_nhiem_phu_thuoc", ten, "dat", gt) if p >= NGUONG_P else
+                  _kiem("sccs", "phoi_nhiem_phu_thuoc", ten, "vi_pham", gt, "sccs_cua_so_truoc", da,
+                        "tỷ suất ngay trước phơi nhiễm khác thời gian đối chứng — gợi ý biến cố làm hoãn hoặc thúc đẩy "
+                        "phơi nhiễm; ước lượng dùng là IRR cửa sổ nguy cơ của mô hình có cửa sổ trước tách riêng"
+                        + (f": {_so(_p(hn.get('irr')))} (KTC 95% {_so(_p(hci[0]))}–{_so(_p(hci[1]))})" if da else
+                           " — mô hình đó không ước lượng được")))
+    bc = ((dt.get("dem") or {}).get("nguy_co") or {}).get("bien_co") if isinstance(dt.get("dem"), dict) else None
+    ten = f"Số biến cố trong cửa sổ nguy cơ (≥ {MSC.BIEN_CO_TOI_THIEU} cho KTC Wald)"
+    if not isinstance(bc, (int, float)):
+        ra.append(_kiem("sccs", "bien_co_cua_so", ten, "chua_do", ghi_chu="tóm tắt không ghi số biến cố theo khoảng"))
+    elif bc >= MSC.BIEN_CO_TOI_THIEU:
+        ra.append(_kiem("sccs", "bien_co_cua_so", ten, "dat", str(int(bc))))
+    else:
+        ra.append(_kiem("sccs", "bien_co_cua_so", ten, "vi_pham", str(int(bc)), None, None,
+                        "ít biến cố trong cửa sổ — KTC Wald có thể sai độ phủ; báo kèm số biến cố, không diễn giải "
+                        "mạnh"))
+    n, ntt = dt.get("n"), dt.get("n_thong_tin")
+    if isinstance(n, int) and isinstance(ntt, int):
+        ra.append(_kiem("sccs", "ca_mang_thong_tin", "Ca mang thông tin về IRR", "thong_tin", f"{ntt}/{n} ca",
+                        ghi_chu="ca không có cả cửa sổ nguy cơ lẫn thời gian đối chứng trong giai đoạn quan sát không "
+                                "góp vào IRR (Whitaker 2006)"))
     return ra
 
 

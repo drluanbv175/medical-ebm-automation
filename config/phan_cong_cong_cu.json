@@ -2040,6 +2040,20 @@
     "nt:tai_lap": "kiểm chéo độc lập bằng R survival (coxph dạng đếm có trọng số, cluster theo người) và cú pháp SPSS MATRIX trên cùng dữ liệu"
    }
   },
+  "mo_hinh_sccs.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "phan-tich-thong-ke",
+   "cong": ["G6"],
+   "nhiem_vu": ["G6-T1"],
+   "viec": "chuỗi ca tự đối chứng (SCCS): hồi quy Poisson có điều kiện theo từng ca (độ dài khoảng làm offset) so tỷ suất biến cố trong cửa sổ nguy cơ sau phơi nhiễm với thời gian đối chứng của chính người đó, tuỳ chọn tách cửa sổ trước phơi nhiễm, đếm biến cố và người-ngày theo khoảng — một nguồn sự thật cho loại «sccs» của phân tích G6",
+   "nguoi_dung_phu": [],
+   "nguoi_kiem": [],
+   "chot_kiem": ["tools/kiem_cheo_g6.py", "tests/test_bien_the_sccs_20261217.py"],
+   "nguyen_tac": {
+    "nt:khoa_hoc": "mô hình Poisson có điều kiện của Farrington 1995 (PMID 7766778) theo hướng dẫn Whitaker 2006 (DOI 10.1002/sim.2302) và Petersen 2016 (DOI 10.1136/bmj.i4515): báo IRR + KTC 95% cùng số biến cố và người-ngày theo khoảng; ngày biến cố hay phơi nhiễm ngoài giai đoạn quan sát, giá trị không nguyên, cửa sổ sai thứ tự, không ca nào có thông tin hay tách hoàn toàn ⇒ từ chối, không tự sửa",
+    "nt:tai_lap": "kiểm chéo độc lập bằng R survival (coxph có strata theo ca, offset log độ dài khoảng, method breslow — tương đương Poisson có điều kiện) và cú pháp SPSS MATRIX trên cùng dữ liệu"
+   }
+  },
   "mo_hinh_canh_tranh.py": {
    "pham_vi": "nghien_cuu",
    "chu": "phan-tich-thong-ke",

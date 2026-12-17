@@ -2107,6 +2107,8 @@ def _khoi_dac_thu_g6(loai: Any, kq: Any, nguon: str, chinh: Optional[str] = None
         ra += _khoi_do_lap_g6(kq, nguon, f" — {nhan[0]}" if chinh == "do_lap" else "")
     elif loai == "canh_tranh":
         ra += _khoi_canh_tranh_g6(kq, nguon, f" — {nhan[0]}" if chinh == "canh_tranh" else "")
+    elif loai == "sccs":  # 17/12/2026 (loại 10/23): chuỗi ca tự đối chứng — Poisson có điều kiện theo người
+        ra += _khoi_sccs_g6(kq, nguon, f" — {nhan[0]}" if chinh == "sccs" else "")
     elif loai == "ca_thuan_tap":  # 17/12/2026 (loại 8/23): ca–thuần tập — Cox có trọng số Prentice/Barlow
         ra += _khoi_ca_thuan_tap_g6(kq, nguon, f" — {nhan[0]}" if chinh == "ca_thuan_tap" else "")
     elif loai == "diem_xu_huong":
@@ -2311,6 +2313,58 @@ def _khoi_ca_thuan_tap_g6(kq: dict, nguon: str, vai: str) -> list[str]:
                    f"z = {_so_g6(tl.get('z'))}, p = {_p_g6(tl.get('p'))} {N}  "]
     if kq.get("epv") is not None:
         ra.append(f"Số ca mỗi hệ số của mô hình (EPV) = {_so_g6(kq.get('epv'))} {N}  ")
+    ra += [f"Cảnh báo của G6: {_mot_dong(x, 200)} {N}  " for x in kq.get("canh_bao") or [] if isinstance(x, str)]
+    return ra
+
+
+def _khoi_sccs_g6(kq: dict, nguon: str, vai: str) -> list[str]:
+    """Chuỗi ca tự đối chứng — Poisson có điều kiện theo người (`phan_tich_thiet_ke_dac_thu.sccs` =
+    `mo_hinh_sccs.phan_tich`) — 17/12/2026 (loại 10/23 của «Phạm vi mọi loại nghiên cứu»): G7 không đọc họ này nên §3
+    kết cục chính chỉ là ô chờ dù G6 đã tính đủ. Chép số nguyên văn (bộ tự kiểm `kiem_so_trich_g6`), không tự cộng/trừ.
+    STROBE 13a + Petersen 2016 (PMID 27618829): số ca, số ca mang thông tin, cửa sổ nguy cơ định trước; 14c: độ dài giai
+    đoạn quan sát; 15: số biến cố và người–ngày theo khoảng; 16a: IRR kèm KTC 95% và kiểm phơi nhiễm phụ thuộc biến cố
+    (Whitaker 2006, PMID 16220518)."""
+    N = NHAN_DOI_CHIEU_G6
+    cs = kq.get("cua_so") if isinstance(kq.get("cua_so"), dict) else {}
+    ra = [f"Chuỗi ca tự đối chứng (G6, `{nguon}`): {_so_g6(kq.get('n'))} ca, trong đó {_so_g6(kq.get('n_thong_tin'))} "
+          f"ca mang thông tin về IRR; cửa sổ nguy cơ ngày {_so_g6(cs.get('dau'))}–{_so_g6(cs.get('cuoi'))} sau ngày bắt "
+          f"đầu phơi nhiễm ({_so_g6(cs.get('do_dai'))} ngày); {_mot_dong(kq.get('phuong_phap'), 320)} {N}  "]
+    dem = kq.get("dem") if isinstance(kq.get("dem"), dict) else {}
+    if dem:
+        ra += ["", "*Số biến cố và người–ngày theo khoảng thời gian (mọi ca):*  ", "",
+               "| Khoảng | Số biến cố | Người–ngày |", "|---|---|---|"]
+        for khoa, ten in (("nguy_co", "Cửa sổ nguy cơ"), ("truoc", "Cửa sổ trước phơi nhiễm"),
+                          ("doi_chung", "Thời gian đối chứng"), ("tong", "Toàn bộ giai đoạn quan sát")):
+            x = dem.get(khoa) if isinstance(dem.get(khoa), dict) else None
+            if x is not None:
+                ra.append(f"| {ten} | {_so_g6(x.get('bien_co'))} | {_so_g6(x.get('nguoi_ngay'))} |")
+    if kq.get("quan_sat_trung_vi") is not None:
+        # STROBE 2007 14c: thời gian theo dõi của chuỗi ca là giai đoạn quan sát định trước của từng ca
+        kh = kq.get("quan_sat_khoang") if isinstance(kq.get("quan_sat_khoang"), list) else []
+        ra += ["", f"Thời gian theo dõi (giai đoạn quan sát) mỗi ca: trung vị {_so_g6(kq.get('quan_sat_trung_vi'))} ngày"
+                   + (f" (thấp nhất {_so_g6(kh[0])}, cao nhất {_so_g6(kh[1])} ngày)" if len(kh) == 2 else "")
+                   + f" {N}  "]
+    bang = kq.get("bang") if isinstance(kq.get("bang"), dict) else {}
+    c = bang.get("nguy_co") if isinstance(bang.get("nguy_co"), dict) else None
+    if isinstance(c, dict):
+        ra += ["", f"Ước lượng chính{vai}: " "tỷ số tỷ suất (IRR) của cửa sổ nguy cơ so với thời gian đối chứng của chính "
+                   f"các ca = {_so_g6(c.get('irr'))} (95% CI {_ci_g6(c.get('irr_ci_95'))}), p = {_p_g6(c.get('p'))} "
+                   f"{N}  "]
+    t = bang.get("truoc") if isinstance(bang.get("truoc"), dict) else None
+    if isinstance(t, dict):
+        ra.append(f"Cửa sổ trước phơi nhiễm (tham số riêng của mô hình): IRR = {_so_g6(t.get('irr'))} (95% CI "
+                  f"{_ci_g6(t.get('irr_ci_95'))}), p = {_p_g6(t.get('p'))} {N}  ")
+    kt = kq.get("kiem_truoc") if isinstance(kq.get("kiem_truoc"), dict) else {}
+    if kt.get("irr") is not None and kt.get("mo_hinh") == "phu":
+        ra += ["", f"Kiểm phơi nhiễm phụ thuộc biến cố (mô hình phụ có cửa sổ {_so_g6(kt.get('do_dai'))} ngày trước phơi "
+                   f"nhiễm): IRR = {_so_g6(kt.get('irr'))} (95% CI {_ci_g6(kt.get('irr_ci_95'))}), "
+                   f"p = {_p_g6(kt.get('p'))} {N}  "]
+        hn = kt.get("nguy_co") if isinstance(kt.get("nguy_co"), dict) else None
+        if hn and hn.get("irr") is not None:
+            # cách xử lý định trước khi phơi nhiễm phụ thuộc biến cố (Farrington 1995): IRR cửa sổ nguy cơ của chính mô
+            # hình có cửa sổ trước tách riêng — chép để người đọc so với ước lượng chính
+            ra.append(f"IRR cửa sổ nguy cơ trong mô hình có cửa sổ trước phơi nhiễm tách riêng = {_so_g6(hn.get('irr'))} "
+                      f"(95% CI {_ci_g6(hn.get('irr_ci_95'))}), p = {_p_g6(hn.get('p'))} {N}  ")
     ra += [f"Cảnh báo của G6: {_mot_dong(x, 200)} {N}  " for x in kq.get("canh_bao") or [] if isinstance(x, str)]
     return ra
 
@@ -3395,6 +3449,16 @@ def _phan_tich_chinh_g6(tt: dict, dac_ta: Optional[dict], sap: Optional[dict] = 
     # 17/12/2026 (loại 8/23 — ca–thuần tập): SAP §4 khoá Cox có trọng số với một cách đặt trọng số chính; tóm tắt phải
     # cùng bộ bốn cột (thời gian · biến cố · cờ tiểu thuần tập · nhóm), cùng tập hiệp biến VÀ cùng cách đặt trọng số
     # chính với đặc tả vai «chinh» (lượt thô không hiệu chỉnh ⇒ không gắn nhãn chính)
+    # 17/12/2026 (loại 10/23 — chuỗi ca tự đối chứng): SAP §4 khoá một cửa sổ nguy cơ; tóm tắt phải cùng ba cột ngày VÀ
+    # cùng cửa sổ (đầu, cuối, cửa sổ trước) với đặc tả vai «chinh» (lượt độ nhạy cửa sổ khác ⇒ không gắn nhãn chính)
+    if dac_ta.get("loai_dac_thu") == "sccs" and tt.get("loai_dac_thu") == "sccs":
+        dt_sc = tt.get("dac_thu") if isinstance(tt.get("dac_thu"), dict) else {}
+        cot = dt_sc.get("cot") if isinstance(dt_sc.get("cot"), dict) else {}
+        cs = dt_sc.get("cua_so") if isinstance(dt_sc.get("cua_so"), dict) else {}
+        cung = all(str(cot.get(k)) == str(dac_ta.get(k)) for k in ("quan_sat", "bien_co", "phoi_nhiem"))
+        cung_cs = all(str(cs.get(k1)) == str(dac_ta.get(k2, 0 if k2 == "cua_so_truoc" else None))
+                      for k1, k2 in (("dau", "cua_so_dau"), ("cuoi", "cua_so_cuoi"), ("truoc", "cua_so_truoc")))
+        return "sccs" if cung and cung_cs else None
     if dac_ta.get("loai_dac_thu") == "ca_thuan_tap" and tt.get("loai_dac_thu") == "ca_thuan_tap":
         dt_cc = tt.get("dac_thu") if isinstance(tt.get("dac_thu"), dict) else {}
         cot = dt_cc.get("cot") if isinstance(dt_cc.get("cot"), dict) else {}

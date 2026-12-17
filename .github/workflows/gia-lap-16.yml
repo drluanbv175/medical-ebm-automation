@@ -166,6 +166,8 @@ jobs:
           - { kb: cohort_ca_thuan_tap, node: "test_gia_lap_bien_the_kho[cohort_ca_thuan_tap]" }
           # 17/12/2026 (loại 9/23): ca bắt chéo, mỗi ca tự đối chứng qua 2 cửa sổ thời gian (STROBE 2007)
           - { kb: case_control_ca_bat_cheo, node: "test_gia_lap_bien_the_kho[case_control_ca_bat_cheo]" }
+          # 17/12/2026 (loại 10/23): chuỗi ca tự đối chứng, Poisson có điều kiện theo người (STROBE 2007 + Whitaker 2006)
+          - { kb: cohort_sccs, node: "test_gia_lap_bien_the_kho[cohort_sccs]" }
           # 17/11/2026 — 8 kịch bản CHÂN THỰC (phiếu nhiều phần, sàng lọc, nhánh, calc, dữ liệu sinh từ từ điển G5) +
           # phép kiểm độ chính xác: ước lượng chính phải tìm lại tham số dùng để sinh dữ liệu (tools/gia_lap_chan_thuc.py)
           - { kb: rct_chan_thuc, node: "test_gia_lap_chan_thuc[rct_chan_thuc]" }

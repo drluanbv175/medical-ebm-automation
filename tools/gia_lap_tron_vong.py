@@ -442,7 +442,8 @@ def _ap_bien_the(rows: List[Dict[str, Any]], bien_the: Mapping[str, Any], kc: Op
     ban_thuc_nghiem (06/12/2026): can thiệp có nhóm chứng không ngẫu nhiên, phân nhóm theo tuần — xem
     `_sinh_ban_thuc_nghiem`. n_cua_1 (11/12/2026, YC-06): loạt thử nghiệm N-of-1, mỗi dòng MỘT người qua k chu kỳ — xem
     `_sinh_n_cua_1`. ca_thuan_tap (17/12/2026, loại 8/23): ca–thuần tập — sinh toàn thuần tập nguồn rồi chỉ giữ tiểu
-    thuần tập ngẫu nhiên cùng mọi ca, xem `_sinh_ca_thuan_tap`."""
+    thuần tập ngẫu nhiên cùng mọi ca, xem `_sinh_ca_thuan_tap`. sccs (17/12/2026, loại 10/23): chuỗi ca tự đối chứng —
+    mỗi dòng MỘT ca, ba cột ngày theo mô hình Farrington, xem `_sinh_sccs`."""
     p0 = float(g3.get("p0") or 0.3)
     eff = float(g3.get("effect_size") or 1.0)
     if bien_the.get("khong_kem") and kc and pn:
@@ -486,6 +487,9 @@ def _ap_bien_the(rows: List[Dict[str, Any]], bien_the: Mapping[str, Any], kc: Op
     ctt = bien_the.get("ca_thuan_tap")
     if ctt and pn:  # 17/12/2026 (loại 8/23): thuần tập nguồn → tiểu thuần tập ∪ mọi ca
         _sinh_ca_thuan_tap(rows, ctt, pn, rng)
+    scs = bien_the.get("sccs")
+    if scs:  # 17/12/2026 (loại 10/23): mỗi dòng một ca — giai đoạn quan sát, ngày phơi nhiễm, ngày biến cố
+        _sinh_sccs(rows, scs, rng)
     dx = bien_the.get("diem_xu_huong")
     if dx:
         _sinh_diem_xu_huong(rows, dx, rng)
@@ -823,6 +827,28 @@ def _sinh_ca_thuan_tap(rows: List[Dict[str, Any]], ctt: Mapping[str, Any], pn: s
         for ten in ("record_id", "ma_nguoi_tham_gia"):
             if ten in r:
                 r[ten] = f"R{i + 1:04d}"
+
+
+def _sinh_sccs(rows: List[Dict[str, Any]], sc: Mapping[str, Any], rng: random.Random) -> None:
+    """Dữ liệu MÔ PHỎNG cho CHUỖI CA TỰ ĐỐI CHỨNG (17/12/2026 — phạm vi mọi loại nghiên cứu, loại 10/23). Sửa tại chỗ.
+
+    Mỗi dòng MỘT ca có phơi nhiễm bắt đầu trong giai đoạn quan sát. Giai đoạn quan sát T = `quan_sat` ngày (định trước,
+    như nhau mọi ca, không phụ thuộc biến cố); ngày bắt đầu phơi nhiễm e đều trong [`e_min`, `e_max`] (khai sao cho
+    cửa sổ nguy cơ và cửa sổ trước nằm trọn trong giai đoạn quan sát); ngày biến cố d rút theo đúng mô hình SCCS lấy
+    điều kiện một biến cố mỗi ca (Farrington 1995): P(d) ∝ `irr` nếu e + `cua_so_dau` ≤ d ≤ e + `cua_so_cuoi`, ∝
+    `irr_truoc` nếu d thuộc `truoc` ngày ngay trước e, ∝ 1 ở ngày khác (tỷ suất nền không đổi trong giai đoạn quan
+    sát). Không dùng lâm sàng."""
+    T = int(sc["quan_sat"])
+    a, b = int(sc["cua_so_dau"]), int(sc["cua_so_cuoi"])
+    rho, rho_tr, w = float(sc["irr"]), float(sc.get("irr_truoc") or 1.0), int(sc.get("truoc") or 0)
+    lo, hi = int(sc["e_min"]), int(sc["e_max"])
+    ngay = range(1, T + 1)
+    for r in rows:
+        e = rng.randint(lo, hi)
+        trong = [rho if e + a <= d <= e + b else rho_tr if e - w <= d <= e - 1 else 1.0 for d in ngay]
+        r[sc["cot_quan_sat"]] = T
+        r[sc["cot_phoi_nhiem"]] = e
+        r[sc["cot_bien_co"]] = rng.choices(ngay, weights=trong)[0]
 
 
 def _sinh_diem_xu_huong(rows: List[Dict[str, Any]], dx: Mapping[str, Any], rng: random.Random) -> None:
@@ -2775,6 +2801,9 @@ class TronVong:
         # 17/12/2026 (loại 8/23 — ca–thuần tập): N thuần tập nguồn (kịch bản = G1 co_mau) và số người của TỪNG phần mẫu
         # trong dữ liệu khoá ⇒ hộp «không thuộc mẫu» = N − mẫu, hộp «bị loại khỏi phân tích» = phần mẫu − phân tích
         n_ctt = int(((self.kb.get("bien_the") or {}).get("ca_thuan_tap") or {}).get("n_thuan_tap") or 0)
+        # 17/12/2026 (loại 10/23 — chuỗi ca tự đối chứng): số ca xác định trong khung thời gian (kịch bản) ⇒ hộp «không
+        # có phơi nhiễm bắt đầu trong giai đoạn quan sát» = số ca xác định − mẫu
+        n_sccs = int(((self.kb.get("bien_the") or {}).get("sccs") or {}).get("n_ca_xac_dinh") or 0)
         ctt_dau = self._dem_phan_mau_ctt(ten_nhanh, dt) if n_ctt else {}
 
         def _dien(hop: List[Dict[str, str]], n_hop_cuoi: int, nhanh: str = "") -> int:
@@ -2810,6 +2839,8 @@ class TronVong:
                     k = n_moi_dp - cur
                 elif r["loai"] == "loai" and ten.startswith("không thuộc mẫu ca–thuần tập") and n_ctt >= cur:
                     k = n_ctt - cur
+                elif r["loai"] == "loai" and ten.startswith("không có phơi nhiễm bắt đầu") and n_sccs >= cur:
+                    k = n_sccs - cur
                 elif r["loai"] == "loai" and nhanh in ctt_dau:
                     k = max(0, ctt_dau[nhanh] - cur)
                 elif (any(x in ten for x in self._HOP_LOAI_THEO_DU_LIEU) and not ten_nhanh and n_ds >= cur
@@ -3101,7 +3132,7 @@ class TronVong:
                 "hr_tho", "pr_mi", "or_tho_dk", "or_firth", "pls_beta", "md_hieu_chinh", "its_muc", "its_doc",
                 "its_doc_truoc", "ts_hieu_ty_le", "ts_hieu_tb", "dl_hieu_doc", "ct_shr", "ct_hr_nn", "dx_rd", "dx_rr",
                 "nb_irr", "dt_chech", "dt_loa_duoi", "dt_loa_tren", "dt_icc", "mn_ty_le", "mr_ivw", "mr_egger",
-                "mr_trung_vi", "n1_gop", "ctt_hr", "ctt_hr_phu")
+                "mr_trung_vi", "n1_gop", "ctt_hr", "ctt_hr_phu", "sccs_irr", "sccs_irr_truoc")
 
     def _uoc_luong(self, lay: str, gate: str) -> Optional[Dict[str, Any]]:
         tom = _doc_json(self.out / f"{gate}_analysis_summary.json")
@@ -3210,6 +3241,16 @@ class TronVong:
             khoi = dt.get("fine_gray") if lay == "ct_shr" else (dt.get("nguyen_nhan") or {}).get("quan_tam")
             t = (khoi or {}).get("nhom") or {}
             return kq(t.get("hr"), t.get("hr_ci_95"), t.get("p"), tep_tom, 2)
+        if lay in ("sccs_irr", "sccs_irr_truoc"):
+            # 17/12/2026 (loại 10/23 — trọn vòng benh_chung_sccs): chuỗi ca tự đối chứng — IRR cửa sổ nguy cơ (sccs_irr)
+            # hoặc IRR cửa sổ trước phơi nhiễm (sccs_irr_truoc: tham số của mô hình chính khi có cửa sổ trước, không
+            # thì mô hình phụ kiểm phơi nhiễm phụ thuộc biến cố). Chỉ đọc khi tóm tắt là lượt chuỗi ca tự đối chứng.
+            if tom.get("loai_dac_thu") != "sccs":
+                return None
+            bang = dt.get("bang") or {}
+            t = bang.get("nguy_co" if lay == "sccs_irr" else "truoc") or (
+                {} if lay == "sccs_irr" else dt.get("kiem_truoc") or {})
+            return kq(t.get("irr"), t.get("irr_ci_95"), t.get("p"), tep_tom, 2)
         if lay in ("ctt_hr", "ctt_hr_phu"):
             # 17/12/2026 (loại 8/23 — trọn vòng thuan_tap_ca_thuan_tap): ca–thuần tập — HR Cox có trọng số của NHÓM
             # theo cách CHÍNH khai ở SAP §4 (ctt_hr) hoặc cách còn lại (ctt_hr_phu, độ nhạy); sai số chuẩn vững theo
@@ -3608,6 +3649,16 @@ class TronVong:
                 u = (cuoi.get("quan_tam") or {}).get("uoc")
                 if u is not None:
                     gt[f"ct_cif{g}_cuoi"] = self._so_vn(100 * u, 1)
+        if tom.get("loai_dac_thu") == "sccs":
+            # 17/12/2026 (loại 10/23): số ca, ca mang thông tin, cửa sổ, số biến cố và người–ngày theo khoảng — đọc
+            # thẳng khoá engine ghi
+            dem = dt.get("dem") or {}
+            cs = dt.get("cua_so") or {}
+            gt.update({"sccs_n": dt.get("n"), "sccs_n_tt": dt.get("n_thong_tin"), "sccs_dau": cs.get("dau"),
+                       "sccs_cuoi": cs.get("cuoi"), "sccs_do_dai": cs.get("do_dai"),
+                       "sccs_bc_nc": (dem.get("nguy_co") or {}).get("bien_co"),
+                       "sccs_bc_dc": (dem.get("doi_chung") or {}).get("bien_co"),
+                       "sccs_kt_do_dai": (dt.get("kiem_truoc") or {}).get("do_dai")})
         if tom.get("loai_dac_thu") == "ca_thuan_tap":
             # 17/12/2026 (loại 8/23): phần mẫu (thuần tập nguồn, tiểu thuần tập, ca trong/ngoài) và tỷ suất biến cố
             # theo nhóm trên 1000 người–tháng — đọc thẳng khoá engine ghi

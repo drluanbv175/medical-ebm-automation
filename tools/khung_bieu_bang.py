@@ -684,6 +684,16 @@ def _so_do(nc: NguCanh) -> Khung:
         mau_bt = [] if nc.luong else VB.mau_so_do_luong("its", nc.hoi_cuu)
         buoc, tach = [], []
         ten = "Sơ đồ chọn điểm thời gian của chuỗi trước và sau can thiệp (theo STROBE/RECORD)"
+    elif nc.bien_the == "self_controlled_case_series":
+        # 17/12/2026 (loại 10/23 — chuỗi ca tự đối chứng): ca xác định → ca có phơi nhiễm trong giai đoạn quan sát →
+        # phân tích, MỘT trục (không nhóm so sánh) — khuôn thuần tập «nhóm phơi nhiễm / không phơi nhiễm» sai cho thiết
+        # kế chỉ có ca. Hộp lấy ĐÚNG khuôn G6 tạo (`ve_bieu_do.MAU_SO_DO_LUONG_BIEN_THE["sccs"]`).
+        import ve_bieu_do as VB  # noqa: PLC0415
+
+        mau_bt = [] if nc.luong else VB.mau_so_do_luong("cohort", nc.hoi_cuu, bien_the="sccs")
+        buoc, tach = [], []
+        # tên giữ cụm «chọn đối tượng» — hình bắt buộc của mã chuỗi thuần tập (`BAT_BUOC["cohort"]`, K9)
+        ten = "Sơ đồ chọn đối tượng nghiên cứu chuỗi ca tự đối chứng: ca xác định, ca có phơi nhiễm và ca phân tích"
     elif nc.bien_the == "case_cohort":
         # 17/12/2026 (loại 8/23 — ca–thuần tập): thuần tập nguồn → mẫu ca–thuần tập → hai PHẦN MẪU (tiểu thuần tập ngẫu
         # nhiên, ca ngoài tiểu thuần tập) — khuôn thuần tập «nhóm phơi nhiễm / không phơi nhiễm» không cho thấy số người
