@@ -14,6 +14,13 @@ name: dot-bien-dinh-ky
 # đo trên CI (config/dot_bien_thoi_gian.json — trung vị giây/đột biến từng tệp test): dự báo ~34 phút/mảnh.
 # Cùng hướng bác sĩ duyệt «A — 6 mảnh» (11/12/2026) khi mảnh 1 của PR #607 bị huỷ ở phút 60 (891/922 đã bắt).
 #
+# 16/12/2026 — đo 299 lượt CI 13–16/12: tài khoản GitHub có trần 20 job ĐỒNG THỜI và chạm trần ~60% thời gian hoạt động
+# (job xếp hàng tới 50 phút); workflow này chiếm 31% phút-runner (sổ 4599 mã, 6 mảnh × ~34 phút) mà mỗi job chỉ chạy MỘT
+# pytest một lúc trên máy 4 nhân. Nay mỗi mảnh chạy 4 luồng (`--song-song 4`: nhóm theo tệp test, mỗi luồng một bản chép
+# cây + thư mục tạm riêng, kết quả y hệt tuần tự — tests/test_dot_bien_song_song_20261216.py) — VẪN đủ 6 mảnh, đủ sổ.
+# Lượt cũ của CÙNG PR bị huỷ khi PR có commit mới (trước đây không có nhóm concurrency: lượt lỗi thời chạy tiếp, giữ 6
+# chỗ × ~40 phút); lượt định kỳ/chạy tay trên nhánh mặc định không bao giờ bị huỷ.
+#
 # CHUỖI PR XẾP CHỒNG (17/12/2026, đo 06:25: 30 lượt xếp hàng, trần 20 job đồng thời; chuỗi 7 PR #688→#690→…→#697 chạy đủ
 #   ba workflow ở MỌI lần đẩy, và lượt push nền 17:46Z vẫn xếp hàng khi đã có commit 20:27Z): `pull_request` chỉ còn
 #   nhận PR nhắm nhánh nền; PR vừa được đổi base sang nền được `ci-doi-nen.yml` phát lại trên đúng bản gộp thử (đầu
@@ -106,7 +113,7 @@ jobs:
       - name: Kiểm đột biến theo sổ (một mảnh)
         run: |
           MA=$(python tools/chia_manh_dot_bien.py --so-manh ${{ strategy.job-total }} --manh ${{ strategy.job-index }})
-          python tools/kiem_dot_bien_dinh_ky.py --tai-cho --chi "$MA"   # bản checkout CI dùng một lần
+          python tools/kiem_dot_bien_dinh_ky.py --tai-cho --chi "$MA" --song-song 4   # checkout CI dùng một lần; 4 nhân
 
   dot-bien:
     name: dot-bien
