@@ -147,6 +147,9 @@ jobs:
           # 16/12/2026 — cải tiến chất lượng đánh giá bằng chuỗi thời gian ngắt quãng (Mô hình cải tiến/PDSA): biến thể kế
           # thừa bộ máy ITS (hồi quy phân đoạn, bộ tính Turner 2021); SQUIRE 2.0 + STROBE
           - { kb: cohort_cai_tien_chat_luong, node: "test_gia_lap_bien_the_kho[cohort_cai_tien_chat_luong]" }
+          # 16/12/2026 — nghiên cứu triển khai (hai cột StaRI: chiến lược triển khai | can thiệp có bằng chứng):
+          # biến thể kế thừa bộ máy ITS; StaRI 2017 + STROBE
+          - { kb: cohort_trien_khai, node: "test_gia_lap_bien_the_kho[cohort_trien_khai]" }
           # 17/11/2026 — 8 kịch bản CHÂN THỰC (phiếu nhiều phần, sàng lọc, nhánh, calc, dữ liệu sinh từ từ điển G5) +
           # phép kiểm độ chính xác: ước lượng chính phải tìm lại tham số dùng để sinh dữ liệu (tools/gia_lap_chan_thuc.py)
           - { kb: rct_chan_thuc, node: "test_gia_lap_chan_thuc[rct_chan_thuc]" }

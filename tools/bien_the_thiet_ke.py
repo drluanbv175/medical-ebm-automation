@@ -89,6 +89,9 @@ _TURNER_ITS = ("Phương pháp phân tích chuỗi thời gian ngắt quãng (so
 #: DOI 10.1136/bmjqs-2015-004411 · PMC5256233; tiêu đề, tác giả, tập/số/trang khớp); 40 mục nguyên văn đã có ở
 #: `chuan_bao_cao_items.SQUIRE_2_0_ITEMS` (Europe PMC fullTextXML, CC BY-NC — dùng phi thương mại).
 _SQUIRE = ("SQUIRE 2.0", "Ogrinc G và cs. BMJ Qual Saf 2016;25(12):986-92", "26369893")
+#: 16/12/2026 (phạm vi mọi loại nghiên cứu — nghiên cứu triển khai): StaRI 2017, đọc toàn văn qua PubMed Central
+#: 16/12/2026 (PMID 28264797 · PMC5421438 · DOI 10.1136/bmj.i6795; 27 mục, hai cột chiến lược triển khai | can thiệp)
+_STARI = ("StaRI 2017", "Pinnock H và cs. BMJ 2017;356:i6795", "28264797")
 _JBI_CASE_SERIES = ("JBI — chuỗi ca", "Munn Z và cs. JBI Evid Synth 2020;18(10):2127-33", "33038125")
 #: 08/12/2026 (việc 3 — case_series trọn vòng): cỡ mẫu chuỗi ca theo ĐỘ CHÍNH XÁC (độ rộng KTC) thay cho lực; KTC score
 #: Wilson cho một tỷ lệ — bộ tính G3 `co_mau_bien_the.co_mau_chuoi_ca`. Tra PubMed 08/12/2026 (tiêu đề khớp).
@@ -1483,6 +1486,71 @@ BIEN_THE["quality_improvement"] = _ke_thua("interrupted_time_series", {
 })
 
 
+#: 16/12/2026 — NGHIÊN CỨU TRIỂN KHAI (implementation study) đánh giá bằng chuỗi thời gian ngắt quãng. StaRI 2017 áp cho
+#: mọi thiết kế của khoa học triển khai và dẫn người viết sang chuẩn của thiết kế đánh giá (mục 6) ⇒ kế thừa bộ máy ITS
+#: (thiết kế đánh giá phổ biến của chiến lược triển khai ở cấp cơ sở); trọng tâm là HAI CỘT — chiến lược triển khai
+#: (cách đưa can thiệp có bằng chứng vào thực hành) và chính can thiệp được triển khai.
+BIEN_THE["implementation"] = _ke_thua("interrupted_time_series", {
+    "ten": "nghiên cứu triển khai (implementation study) đánh giá bằng chuỗi thời gian ngắt quãng",
+    "nhan_thiet_ke": ("Nghiên cứu triển khai đánh giá chiến lược triển khai bằng chuỗi thời gian ngắt quãng "
+                      "(Implementation study with interrupted time series evaluation)"),
+    "chuan_bao_cao": (_STARI,),
+    "ghi_chu_chuan": ("StaRI 2017 cho phần đặc thù triển khai (hai cột chiến lược | can thiệp); thiết kế đánh giá báo "
+                      "cáo theo chuẩn của mã chuỗi (STROBE; RECORD khi dùng dữ liệu thu thập thường quy)"),
+    "muc": (("khung_trien_khai", "Khung/lý thuyết khoa học triển khai (CFIR, RE-AIM…) và cơ chế mà chiến lược được "
+                                 "kỳ vọng tác động (StaRI 2017 mục 4)"),
+            ("muc_tieu_trien_khai", "Mục tiêu triển khai định trước, tách khỏi mục tiêu về can thiệp (StaRI 2017 mục "
+                                    "5)"),
+            ("chien_luoc_trien_khai", "Chiến lược triển khai (đào tạo, nhắc việc, kiểm toán–phản hồi, hỗ trợ…) đưa "
+                                      "can thiệp vào thực hành (StaRI 2017 mục 9)"),
+            ("can_thiep_bang_chung", "Can thiệp có bằng chứng được triển khai và bằng chứng hiệu quả của nó (StaRI "
+                                     "2017 mục 4, 9)"),
+            ("boi_canh_trien_khai", "Bối cảnh triển khai: rào cản và thuận lợi về chính sách, tổ chức, nhân lực "
+                                    "(StaRI 2017 mục 7)"),
+            ("diem_trien_khai", "Đặc điểm điểm triển khai (nơi, nhân sự, nguồn lực) và quần thể đích của can thiệp "
+                                "(StaRI 2017 mục 8)"),
+            ("nghien_cuu_long", "Nhóm được tuyển cho nhiệm vụ nghiên cứu bổ sung/nghiên cứu lồng (phỏng vấn, khảo "
+                                "sát), hoặc nêu không có (StaRI 2017 mục 10)"),
+            ("ket_cuc_trien_khai", "Kết cục triển khai định trước (tiếp nhận, bao phủ, trung thành, chấp nhận…) tách "
+                                   "khỏi kết cục sức khoẻ của can thiệp, kèm mục tiêu định trước và cách đo (StaRI "
+                                   "2017 mục 11)"),
+            ("danh_gia_qua_trinh", "Mục tiêu và thước đo đánh giá quá trình gắn với cơ chế mà chiến lược được kỳ vọng "
+                                   "tác động (StaRI 2017 mục 12)"),
+            ("trung_thanh_thich_ung", "Kế hoạch báo cáo dữ liệu quá trình, trung thành với chiến lược/can thiệp và "
+                                      "thích ứng theo bối cảnh (StaRI 2017 mục 19, 22)"),
+            ("tac_hai_ngoai_y_muon", "Kế hoạch ghi nhận tác hại và hệ quả ngoài ý muốn của chiến lược và can thiệp "
+                                     "(StaRI 2017 mục 24)"),
+            ("mo_rong_ben_vung", "Kế hoạch bàn khả năng mở rộng quy mô của chiến lược, tính bền vững của can thiệp "
+                                 "và nguồn lực/chi phí cần để duy trì (StaRI 2017 mục 20, 26)")),
+    # 16/12/2026 — mục in ĐÚNG phần mà StaRI chấm (`sinh_de_cuong_nop_hoi_dong.NHOM_NGOAI_4_1`), không dồn ở 4.1:
+    # khung ở Tổng quan (mục 4), mục tiêu triển khai cạnh câu hỏi nghiên cứu (5), điểm triển khai ở tiêu chuẩn chọn
+    # (8), chiến lược + can thiệp ở 4.5 (9), kết cục triển khai + đánh giá quá trình ở Biến số (11, 12), dữ liệu quá
+    # trình/trung thành/tác hại/mở rộng–bền vững ở Dự kiến bàn luận (19, 20, 22, 24, 26); bối cảnh (7) và nghiên cứu
+    # lồng (10) giữ ở 4.1 Thiết kế
+    "muc_tai_tong_quan": ("khung_trien_khai",),
+    "muc_tai_cau_hoi": ("muc_tieu_trien_khai",),
+    "muc_tieu_chuan_chon": ("diem_trien_khai",),
+    "muc_tai_phoi_nhiem": ("chien_luoc_trien_khai", "can_thiep_bang_chung"),
+    "muc_tai_bien_so": ("ket_cuc_trien_khai", "danh_gia_qua_trinh"),
+    "muc_tai_ban_luan": ("trung_thanh_thich_ung", "tac_hai_ngoai_y_muon", "mo_rong_ben_vung"),
+    # StaRI 2017 mục 2 (tóm tắt nêu chiến lược triển khai cạnh can thiệp) — chỉ bản thảo G7 (`run_g7_auto`): mục vẫn in
+    # ở 4.5 đề cương, thêm một dòng ở tóm tắt bài báo. Lượt trọn vòng `cohort_trien_khai` 1: G10 BLOCKED vì tóm tắt bản
+    # thảo và báo cáo tổng hợp (chép tóm tắt bản thảo) thiếu StaRI 2
+    "muc_tai_tom_tat": ("chien_luoc_trien_khai",),
+    # StaRI 2017 mục 18–24: điều chỉ nhóm thực hiện biết SAU triển khai — lời khai tác giả G7
+    # (`gate_params.G7.bien_the_bao_cao`), in ở Kết quả bản thảo; vắng ⇒ ô [CẦN], K18 báo thiếu
+    "bao_cao_tac_gia": (("ket_qua_trien_khai", "Kết cục triển khai quan sát được (tiếp nhận, bao phủ) so với mục tiêu "
+                                               "định trước (StaRI 2017 mục 18)", "ket_qua"),
+                        ("qua_trinh_trung_thanh", "Dữ liệu quá trình theo cơ chế kỳ vọng, trung thành và thích ứng "
+                                                  "đã thực hiện (StaRI 2017 mục 19, 22)", "ket_qua"),
+                        ("boi_canh_tac_hai", "Thay đổi bối cảnh, tác hại và hệ quả ngoài ý muốn ghi nhận được (StaRI "
+                                             "2017 mục 23, 24)", "ket_qua"),
+                        ("nguon_luc_nhom_nho", "Nguồn lực/chi phí thực tế của chiến lược và can thiệp; tính đại diện "
+                                               "và kết cục của nhóm nhỏ, kể cả nhóm nghiên cứu lồng (StaRI 2017 mục "
+                                               "20, 21)", "ket_qua")),
+    "nguon_phuong_phap": (_STARI, _ITS, _TURNER_ITS),
+})
+
 def bo_may(ma: Any) -> str:
     """Mã biến thể mà BỘ MÁY phân tích hiểu: biến thể kế thừa ⇒ mã gốc; còn lại (kể cả "" và mã lạ) ⇒ chính nó."""
     m = str(ma or "")
@@ -1534,6 +1602,8 @@ BI_DANH: Dict[str, str] = {
 #: 16/12/2026 — cải tiến chất lượng (SQUIRE 2.0)
 BI_DANH.update({"quality_improvement": "quality_improvement", "qi": "quality_improvement",
                 "cai_tien_chat_luong": "quality_improvement", "squire": "quality_improvement"})
+BI_DANH.update({"implementation": "implementation", "trien_khai": "implementation",
+                "nghien_cuu_trien_khai": "implementation", "stari": "implementation"})
 
 _KHUON_O_TRONG = re.compile(r"\[\s*C[ẦA]N|\[TBD\]|<\s*C[ẦA]N", re.IGNORECASE)
 
@@ -1596,6 +1666,9 @@ BIEN_THE_CAN_KHAI_ICMJE = frozenset({"before_after", "interrupted_time_series"})
 #: nghiên
 #: cứu PHÂN BỔ TIẾN CỨU; đánh giá hồi cứu một sáng kiến do đơn vị triển khai thì không ⇒ PI khai, như ITS
 BIEN_THE_CAN_KHAI_ICMJE = BIEN_THE_CAN_KHAI_ICMJE | {"quality_improvement"}
+#: 16/12/2026: nghiên cứu triển khai — cùng lý do với ITS/cải tiến chất lượng: chiến lược phân bổ cho CƠ SỞ theo thời
+#: gian; thử nghiệm hay không theo ICMJE là lời khai của PI (phân bổ tiến cứu người tham gia)
+BIEN_THE_CAN_KHAI_ICMJE = BIEN_THE_CAN_KHAI_ICMJE | {"implementation"}
 #: Lời khai «nhóm nghiên cứu có PHÂN BỔ TIẾN CỨU người tham gia vào can thiệp không» là QUYẾT ĐỊNH THIẾT KẾ ⇒ khoá
 #: chuẩn ở G1 (có trước khi lập hồ sơ đăng ký G2). ``gate_params.G8.interventional`` là khoá CŨ (trước 08/12/2026
 #: chỉ G8 đọc) — vẫn đọc làm nguồn lùi để đề tài đã khai ở G8 không phải khai lại.

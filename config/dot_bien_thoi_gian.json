@@ -20,6 +20,7 @@
   "tests/test_bien_phai_sinh_dang_dai_20261212.py": 2.2,
   "tests/test_bien_the_cai_tien_chat_luong_20261216.py": 11.3,
   "tests/test_bien_the_thi_diem_20261215.py": 4.6,
+  "tests/test_bien_the_trien_khai_20261216.py": 11.8,
   "tests/test_buoc_dang_mo_20261122.py": 1.3,
   "tests/test_buoc_dang_mo_doc_capa_mo_lai_20261205.py": 1.3,
   "tests/test_buoc_dang_mo_goi_ky_cho_du_kien_20261216.py": 1.0,

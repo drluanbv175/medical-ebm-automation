@@ -1,6 +1,6 @@
 {
  "schema": "ebm.lop_quy_chuan/1",
- "cap_nhat": "13/12/2026",
+ "cap_nhat": "2026-12-16",
  "mo_ta": "SỔ QUY CHUẨN (Regulatory Layer) — bác sĩ yêu cầu 03/12/2026 «gắn chặt với các chuẩn quốc tế». Mỗi chuẩn: phiên bản, nguồn chính thức, cổng áp dụng, chuỗi phiên bản trong mã (Q4), điều khoản được mã trích dẫn (Q3), ngày + căn cứ rà soát nguồn chính thức (Q5 — chỉ ghi khi ĐÃ đọc được nguồn; chưa đọc được ⇒ null + ghi chú). Kiểm: python3 tools/lop_quy_chuan.py kiem. Không phải ý kiến pháp lý.",
  "han_ra_soat_ngay": 365,
  "chuan": [
@@ -1288,6 +1288,36 @@
    "ngay_ra_soat": "2026-12-16",
    "can_cu_ra_soat": "PubMed PMID 26369893 (siêu dữ liệu đọc lại 16/12/2026): BMJ Qual Saf 2016;25(12):986-92, Ogrinc G và cs., DOI 10.1136/bmjqs-2015-004411, PMC5256233 — khớp tên và phiên bản chuẩn mà mã thi hành («SQUIRE 2.0»). Tra PubMed 16/12/2026 (tiêu đề SQUIRE, 2022–2026): chưa có phiên bản kế nhiệm; chỉ có phần mở rộng SQUIRE-SIM 2024 (PMID 39162794) cho dự án cải tiến dùng mô phỏng — không áp cho biến thể quality_improvement (tools/bien_the_thiet_ke.py).",
    "khop_thi_hanh": "SQUIRE(?: 2\\.0)?",
+   "bac_uu_tien": 4
+  },
+  {
+   "ma": "StaRI-2017",
+   "ten": "StaRI — Standards for Reporting Implementation Studies",
+   "phien_ban": "StaRI 2017",
+   "nguon": "https://doi.org/10.1136/bmj.i6795",
+   "ap_dung_cong": [
+    "G1",
+    "G7"
+   ],
+   "khop_co_so": "StaRI 2017",
+   "khop_can_cu": "\\bStaRI\\b",
+   "pmid": [
+    "28264797"
+   ],
+   "phien_ban_trong_ma": [
+    {
+     "tep": "tools/tieu_chi_chuan_de_cuong.py",
+     "chuoi": "StaRI 2017"
+    },
+    {
+     "tep": "tools/bien_the_thiet_ke.py",
+     "chuoi": "StaRI 2017"
+    }
+   ],
+   "dieu_khoan": [],
+   "ngay_ra_soat": "2026-12-16",
+   "can_cu_ra_soat": "PubMed PMID 28264797 (siêu dữ liệu + toàn văn PMC5421438 đọc 16/12/2026): BMJ 2017;356:i6795, Pinnock H và cs., DOI 10.1136/bmj.i6795 — Bảng 1 27 mục, hai cột chiến lược triển khai | can thiệp; khớp tên và phiên bản chuẩn mà mã thi hành («StaRI 2017»). Tra PubMed 16/12/2026 (tiêu đề StaRI, mọi năm): chưa có phiên bản kế nhiệm — chỉ bài bình luận (PMID 28649785, 28574631) và bài áp dụng.",
+   "khop_thi_hanh": "StaRI(?: 2017)?",
    "bac_uu_tien": 4
   },
   {

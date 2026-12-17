@@ -184,6 +184,8 @@ BIEN_THE_CO_BO_TINH = ("stepped_wedge", "single_arm", "mendelian_randomization",
 #: 16/12/2026: biến thể KẾ THỪA bộ máy (`bien_the_thiet_ke.bo_may`) dùng đúng bộ tính của gốc — cải tiến chất lượng
 #: (SQUIRE 2.0) đánh giá bằng chuỗi thời gian ngắt quãng ⇒ bộ tính ITS; `tinh`/`n_toi_thieu` đổi mã về gốc (`_goc`).
 BIEN_THE_CO_BO_TINH = BIEN_THE_CO_BO_TINH + ("quality_improvement",)
+#: 16/12/2026: nghiên cứu triển khai — kế thừa bộ tính chuỗi thời gian ngắt quãng (`bien_the_thiet_ke.bo_may`)
+BIEN_THE_CO_BO_TINH = BIEN_THE_CO_BO_TINH + ("implementation",)
 #: 11/12/2026 (YC-06): n_of_1 có bộ tính (Jiang 2025 + Senn 2019) ⇒ không còn biến thể «rieng» nào chưa có bộ tính.
 BIEN_THE_CHUA_CO_BO_TINH: tuple = ()
 SO_CUM_TOI_DA = 2000

@@ -84,6 +84,8 @@ KICH_BAN = {
     # 16/12/2026 — cải tiến chất lượng đánh giá bằng chuỗi thời gian ngắt quãng (sáng kiến kiểm soát tăng huyết áp, Mô
     # hình cải tiến/PDSA): biến thể kế thừa bộ máy ITS (bộ tính Turner 2021, hồi quy phân đoạn); SQUIRE 2.0 + STROBE
     "cohort_cai_tien_chat_luong": "thuan_tap_cai_tien_cl",
+    # 16/12/2026: nghiên cứu triển khai (StaRI 2017) — biến thể implementation kế thừa bộ máy ITS
+    "cohort_trien_khai": "thuan_tap_trien_khai",
 }
 # 17/11/2026 — kịch bản CHÂN THỰC (gia_lap_chan_thuc): cùng cổng phán + ước lượng chính phải tìm lại tham số thật.
 CHAN_THUC = {f"{t}_chan_thuc": f"{t}_chan_thuc" for t in ("rct", "cross_sectional", "cohort", "case_control",

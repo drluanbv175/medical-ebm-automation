@@ -195,6 +195,7 @@ NGUON_CHUAN_THEM: Dict[str, str] = {
     "SRQR 2014": "O'Brien BC et al. Acad Med 2014;89(9):1245-51 (PMID 24979285)",
     "GRAMMS 2008": "O'Cathain A et al. J Health Serv Res Policy 2008;13(2):92-8 (PMID 18416914)",
     "SQUIRE 2.0": "Ogrinc G et al. BMJ Qual Saf 2016;25(12):986-992 (PMID 26369893)",
+    "StaRI 2017": "Pinnock H et al. BMJ 2017;356:i6795, doi:10.1136/bmj.i6795 (PMID 28264797)",
     "CHEERS 2022": "Husereau D et al. BMJ 2022;376:e067975 (PMID 35017145)",
     "TREND 2004": "Des Jarlais DC et al. Am J Public Health 2004;94(3):361-6 (PMID 14998794)",
     "CARE 2013": "Gagnier JJ et al. J Med Case Rep 2013;7:223 (PMID 24228906)",
@@ -1120,6 +1121,114 @@ _SQUIRE: Dict[str, tuple] = {
     "17e": ((), "bao_cao", "Bước tiếp theo.", ()),
     "18": (("kinh_phi", "bia", "dao_duc"), "bat_buoc", "Nêu nguồn kinh phí và vai trò nhà tài trợ.",
            (_y("nguồn kinh phí", KINH_PHI), _y("vai trò tài trợ", VAI_TRO_TAI_TRO)), None, "", True),
+}
+
+# ═══════════ StaRI 2017 — nghiên cứu triển khai (Pinnock 2017, PMID 28264797) — biến thể implementation ═══════════
+# 16/12/2026 (phạm vi mọi loại nghiên cứu — loại «implementation»): Bảng 1 của Pinnock H và cs. BMJ 2017;356:i6795
+# (PMID 28264797; PMC5421438) đọc toàn văn qua PubMed Central 16/12/2026 — 27 mục, HAI CỘT: (a) chiến lược triển khai
+# (cách đưa can thiệp vào thực hành) và (b) can thiệp được triển khai (mục 4, 8, 9, 11, 13, 17, 18, 20, 22, 26 đòi cả
+# hai cột). Chỉ lưu mã mục + tên phần tiếng Anh của bảng (khoá chủ đề) + tiêu chí tiếng Việt do hệ viết — không chép
+# nguyên văn cột mục. StaRI tự dẫn người viết sang chuẩn của thiết kế đánh giá (mục 6) ⇒ phần thiết kế vẫn do chuẩn mã
+# chuỗi (STROBE) chấm; ở đây chấm phần ĐẶC THÙ triển khai: hai cột, bối cảnh, trung thành–thích ứng, khả năng mở rộng.
+_STARI_CHU_DE = {
+    "1": "Title", "2": "Abstract", "3": "Introduction", "4": "Introduction", "5": "Aims and objectives",
+    "6": "Methods: description", "7": "Methods: description", "8": "Methods: description",
+    "9": "Methods: description", "10": "Methods: description", "11": "Methods: evaluation",
+    "12": "Methods: evaluation", "13": "Methods: evaluation", "14": "Methods: evaluation",
+    "15": "Methods: evaluation", "16": "Methods: evaluation", "17": "Results", "18": "Results", "19": "Results",
+    "20": "Results", "21": "Results", "22": "Results", "23": "Results", "24": "Results", "25": "Discussion",
+    "26": "Discussion", "27": "General",
+}
+#: chiến lược triển khai (implementation strategy — StaRI bảng 2: đào tạo, nhắc, kiểm toán–phản hồi, hỗ trợ…)
+CHIEN_LUOC_TK = (r"chiến lược triển khai|implementation strateg|(đào tạo|tập huấn)[^.\n]{0,120}(nhắc|kiểm toán|"
+                 r"phản hồi|hỗ trợ|giám sát)|kiểm toán[^.\n]{0,20}phản hồi")
+#: khung/lý thuyết khoa học triển khai (CFIR, RE-AIM, PARIHS, TDF, mô hình logic…)
+KHUNG_TK = (r"CFIR|RE-?AIM|PARIHS|i-PARIHS|\bTDF\b|EPIS|NPT|khung (lý thuyết|khái niệm|triển khai)|mô hình logic|"
+            r"lý thuyết")
+#: kết cục TRIỂN KHAI (Proctor 2011: chấp nhận, tiếp nhận, phù hợp, chi phí, khả thi, trung thành, độ bao phủ, bền vững)
+KET_CUC_TK = (r"kết cục triển khai|(mức|tỷ lệ) (tiếp nhận|áp dụng|bao phủ|chấp nhận)|độ bao phủ|tính chấp nhận|"
+              r"tuân thủ (phác đồ|quy trình)|implementation outcome")
+_STARI: Dict[str, tuple] = {
+    "1": ((), "bao_cao", "Tiêu đề/từ khoá nêu đây là nghiên cứu triển khai và phương pháp đánh giá.", ()),
+    "2": ((), "bao_cao", "Tóm tắt nêu nghiên cứu triển khai, chiến lược triển khai, can thiệp có bằng chứng được triển "
+                         "khai, kết cục triển khai và kết cục sức khoẻ chính.", ()),
+    "3": (("dat_van_de",), "bat_buoc", "Mô tả vấn đề/thiếu hụt trong chăm sóc mà can thiệp được triển khai nhằm giải "
+                                       "quyết.",
+          (_y("vấn đề trong chăm sóc", r"khoảng (trống|cách)|thiếu hụt|chưa (đạt|được (áp dụng|thực hiện))|tỷ lệ "
+                                       r"(thấp|chưa)|\d+[,.]?\d*\s*%"),)),
+    "4": (("tong_quan", "dat_van_de"), "bat_buoc", "Nêu cơ sở và lý do của CẢ chiến lược triển khai (khung/lý thuyết, "
+                                                   "cơ chế, thí điểm) LẪN can thiệp (bằng chứng hiệu quả).",
+          (_y("khung/lý thuyết của chiến lược triển khai", KHUNG_TK),
+           _y("bằng chứng hiệu quả của can thiệp", TRICH_DAN))),
+    "5": (("muc_tieu",), "bat_buoc", "Nêu mục tiêu, phân biệt mục tiêu triển khai với mục tiêu về can thiệp.",
+          (_y("mục tiêu cụ thể", MUC_TIEU_CU_THE),
+           _y("mục tiêu triển khai", r"triển khai|tiếp nhận|áp dụng|bao phủ|chấp nhận"))),
+    "6": (("thiet_ke",), "bat_buoc", "Nêu thiết kế và đặc điểm chính của đánh giá, dẫn chuẩn phương pháp phù hợp.",
+          (_y("thiết kế đánh giá", r"chuỗi thời gian|thuần tập|thử nghiệm|trước[\s–-]*sau|hỗn hợp|cắt ngang|"
+                                   r"bệnh chứng"),
+           _y("chuẩn phương pháp tham chiếu", r"STROBE|CONSORT|TREND|RECORD|chuẩn báo cáo"))),
+    "7": (("dia_diem", "thiet_ke"), "bat_buoc", "Mô tả bối cảnh triển khai và rào cản/thuận lợi có thể ảnh hưởng "
+                                                "khi triển khai nơi khác.",
+          (_y("bối cảnh", NOI), _y("rào cản/thuận lợi", r"rào cản|thuận lợi|yếu tố (bối cảnh|tổ chức)|bối cảnh"))),
+    "8": (("dia_diem", "doi_tuong"), "bat_buoc", "Nêu đặc điểm điểm triển khai (nơi, nhân sự, nguồn lực) và quần thể "
+                                                 "đích của can thiệp kèm tiêu chuẩn chọn.",
+          (_y("điểm triển khai", r"(điểm|đơn vị|cơ sở|phòng khám|khoa)[^.\n]{0,120}(nhân (sự|lực)|bác sĩ|điều dưỡng|"
+                                 r"nguồn lực)"),
+           _y("quần thể đích", r"tiêu chuẩn (chọn|lựa chọn)|người (bệnh|tăng huyết áp|đái tháo đường)|đối tượng"))),
+    "9": (("can_thiep",), "bat_buoc", "Mô tả chiến lược triển khai VÀ can thiệp được triển khai.",
+          (_y("chiến lược triển khai", CHIEN_LUOC_TK), _y("can thiệp", r"can thiệp|phác đồ|quy trình"))),
+    "10": (("thiet_ke", "doi_tuong"), "ke_hoach", "Mô tả nhóm được tuyển cho nhiệm vụ nghiên cứu bổ sung/nghiên cứu "
+                                                  "lồng (hoặc nêu không có).",
+           (_y("nghiên cứu lồng/nhóm phụ", r"nghiên cứu lồng|nhóm (phụ|nhỏ)|nhiệm vụ (nghiên cứu )?bổ sung|phỏng vấn|"
+                                           r"không (có )?nghiên cứu lồng"),)),
+    "11": (("bien_so",), "bat_buoc", "Nêu kết cục định trước của chiến lược triển khai (và của can thiệp nếu đánh "
+                                     "giá), cách đo, mục tiêu định trước.",
+           (_y("kết cục triển khai", KET_CUC_TK),
+            _y("kết cục của can thiệp", r"kết cục (sức khoẻ|lâm sàng|chính)|kiểm soát|tỷ lệ đạt"))),
+    "12": (("bien_so", "phan_tich", "quy_trinh"), "bat_buoc", "Nêu mục tiêu và thước đo đánh giá quá trình gắn với "
+                                                              "cơ chế mà chiến lược được kỳ vọng tác động.",
+           (_y("đánh giá quá trình", r"đánh giá quá trình|(chỉ số|thước đo) quá trình|process evaluation"),)),
+    "13": (("kinh_phi", "phan_tich"), "ke_hoach", "Nêu cách đo nguồn lực/chi phí của chiến lược triển khai và của can "
+                                                  "thiệp.",
+           (_y("nguồn lực/chi phí", r"chi phí|nguồn lực|kinh phí"),)),
+    "14": (("co_mau",), "bat_buoc", "Nêu lý do cỡ mẫu (tính toán, giới hạn ngân sách, thực tế, bão hoà).",
+           (_y("lý do cỡ mẫu", r"cỡ mẫu|số điểm thời gian|lực thống kê|bão hoà"),)),
+    "15": (("phan_tich",), "bat_buoc", "Nêu phương pháp phân tích kèm lý do chọn.",
+           (_y("phương pháp phân tích", PP_THONG_KE + r"|hồi quy phân đoạn"),)),
+    "16": (("phan_tich",), "ke_hoach", "Nêu phân tích nhóm nhỏ định trước (giữa các điểm, quần thể) hoặc nêu không "
+                                       "có.",
+           (_y("phân nhóm định trước", r"nhóm (nhỏ|phụ)|phân tầng|theo (từng )?(điểm|đơn vị|cơ sở)|không (có )?phân "
+                                       r"tích nhóm"),)),
+    "17": (("du_kien_kq",), "ke_hoach", "Lên kế hoạch báo cáo tỷ lệ tuyển và đặc điểm quần thể nhận chiến lược và can "
+                                        "thiệp.",
+           (_y("tỷ lệ tuyển/đặc điểm", r"tỷ lệ (tuyển|tham gia)|đặc điểm|số (điểm|đơn vị|người)"),)),
+    "18": (("du_kien_kq",), "ke_hoach", "Lên kế hoạch báo cáo kết cục chính và kết cục khác của chiến lược triển khai "
+                                        "và của can thiệp.",
+           (_y("kết cục triển khai/can thiệp", r"kết cục|tiếp nhận|bao phủ|kiểm soát"),)),
+    "19": (("du_kien_kq", "quy_trinh"), "ke_hoach", "Lên kế hoạch báo cáo dữ liệu quá trình gắn cơ chế của chiến lược.",
+           (_y("dữ liệu quá trình", r"quá trình|cơ chế"),)),
+    "20": (("du_kien_kq", "kinh_phi"), "ke_hoach", "Lên kế hoạch báo cáo nguồn lực/chi phí của chiến lược và can "
+                                                   "thiệp.",
+           (_y("chi phí", r"chi phí|nguồn lực"),)),
+    "21": ((), "bao_cao", "Báo cáo tính đại diện và kết cục của nhóm nhỏ, kể cả nhóm tuyển cho nhiệm vụ bổ sung.", ()),
+    "22": (("giam_sat", "quy_trinh", "du_kien_kq"), "ke_hoach", "Lên kế hoạch đo trung thành với chiến lược/can thiệp "
+                                                                "và thích ứng theo bối cảnh.",
+           (_y("trung thành", r"trung thành|tuân thủ (phác đồ|quy trình|kế hoạch)|fidelity"),
+            _y("thích ứng", r"thích ứng|điều chỉnh|adaptation"))),
+    "23": (("du_kien_kq", "giam_sat"), "ke_hoach", "Lên kế hoạch ghi nhận thay đổi bối cảnh có thể ảnh hưởng kết cục.",
+           (_y("thay đổi bối cảnh", r"(thay đổi|biến động)[^.\n]{0,80}bối cảnh|bối cảnh[^.\n]{0,80}(thay đổi|biến "
+                                    r"động)|sự kiện (đồng thời|bên ngoài)"),)),
+    "24": (("du_kien_kq", "giam_sat"), "ke_hoach", "Lên kế hoạch báo cáo mọi tác hại/hệ quả ngoài ý muốn.",
+           (_y("tác hại/hệ quả ngoài ý muốn", r"tác hại|ngoài ý muốn|không mong muốn|bất lợi"),)),
+    "25": (("han_che", "ban_luan"), "ke_hoach", "Lên kế hoạch bàn điểm mạnh, hạn chế, so sánh với nghiên cứu khác.",
+           (_y("hạn chế", r"hạn chế"),)),
+    "26": (("ban_luan", "pho_bien", "du_kien_kq"), "ke_hoach", "Lên kế hoạch bàn hàm ý chính sách–thực hành: khả năng "
+                                                               "mở rộng của chiến lược, tính bền vững của can thiệp.",
+           (_y("mở rộng quy mô", r"mở rộng|nhân rộng|quy mô|scal"), _y("bền vững", r"bền vững|duy trì"))),
+    "27": (("dao_duc", "kinh_phi", "bia"), "bat_buoc", "Nêu phê duyệt (đạo đức, dùng dữ liệu thường quy), đăng ký/đề "
+                                                       "cương, kinh phí và xung đột lợi ích.",
+           (_y("phê duyệt đạo đức", HOI_DONG + r"|đạo đức"), _y("kinh phí", KINH_PHI),
+            _y("xung đột lợi ích", XUNG_DOT))),
 }
 
 # ═══════════════════════════════ CHEERS 2022 (economic hoặc có cấu phần kinh tế) ═══════════════════════════════
@@ -2921,6 +3030,8 @@ BANG: Dict[str, tuple] = {
     "SRQR 2014": (_SRQR, lambda: _chi_chu_de(_SRQR_CHU_DE)),
     "GRAMMS 2008": (_GRAMMS, lambda: _chi_chu_de(_GRAMMS_CHU_DE)),
     "SQUIRE 2.0": (_SQUIRE, lambda: _nguon_4(CBC.SQUIRE_2_0_ITEMS)),
+    # 16/12/2026 — biến thể implementation (phạm vi mọi loại nghiên cứu)
+    "StaRI 2017": (_STARI, lambda: _chi_chu_de(_STARI_CHU_DE)),
     "CHEERS 2022": (_CHEERS, lambda: _nguon_4(CBC.CHEERS_2022_ITEMS)),
     "TREND 2004": (_TREND, lambda: _chi_chu_de(_TREND_CHU_DE)),
     "CARE 2013": (_CARE, lambda: {x[0]: (x[1], x[2]) for x in CBC.CARE_2013_ITEMS}),

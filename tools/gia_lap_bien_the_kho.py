@@ -508,6 +508,8 @@ def kich_ban_kho() -> Dict[str, Dict[str, Any]]:  # noqa: PLR0915 — dữ liệ
     kb["thuan_tap_its"] = _chuoi_thoi_gian(coh, vi, tt)  # 04/12/2026: chuỗi thời gian ngắt quãng (hồi quy phân đoạn)
     # 16/12/2026: cải tiến chất lượng (SQUIRE 2.0) — cùng đề tài ITS, khai biến thể kế thừa bộ máy ITS
     kb["thuan_tap_cai_tien_cl"] = _cai_tien_chat_luong(kb["thuan_tap_its"], vi)
+    # 16/12/2026: nghiên cứu triển khai (StaRI 2017) — cùng đề tài ITS, khai biến thể kế thừa bộ máy ITS
+    kb["thuan_tap_trien_khai"] = _trien_khai(kb["thuan_tap_its"], vi)
     kb["thuan_tap_truoc_sau"] = _truoc_sau(coh, vi, tt)  # 05/12/2026: trước–sau ghép cặp (McNemar, t ghép cặp)
     kb["thuan_tap_mot_nhanh"] = _mot_nhanh(kb["thuan_tap_truoc_sau"], vi)  # 08/12/2026: một nhánh Simon 5/15 → 18/46
     kb["rct_do_lap"] = _do_lap(rct, vi)  # 06/12/2026: RCT đo lặp (mô hình hỗn hợp nhóm × thời gian)
@@ -2145,6 +2147,139 @@ def _ho_so_cai_tien_chat_luong(goc: Dict[str, Any]) -> Dict[str, Any]:
         "lien_he_muc_tieu": ("Thay đổi mức sau mốc trả lời mục tiêu ước lượng tác động của sáng kiến, phù hợp lý do "
                              "kỳ vọng là sổ quản lý và đo lại rút ngắn thời gian đạt kiểm soát; độ dốc sau mốc không "
                              "khác xu hướng trước")}}
+    return hs
+
+
+def _trien_khai(its: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, Any]:
+    """NGHIÊN CỨU TRIỂN KHAI đánh giá bằng chuỗi thời gian ngắt quãng (16/12/2026 — phạm vi mọi loại nghiên cứu: loại
+    «implementation», chuẩn StaRI 2017, PMID 28264797, phải đi trọn G0 → G10 trên CI).
+
+    Kế thừa kịch bản ITS (cùng mã đề tài + chủ đề ⇒ đọc thẳng nền G0 của gốc, `nen_g0_tu`; tiêu đề riêng `tieu_de`):
+    cùng chương trình kiểm soát tăng huyết áp, nay trình bày theo HAI CỘT của StaRI — can thiệp có bằng chứng (phác đồ
+    theo bậc + sổ quản lý + đo lại huyết áp, theo chương trình Kaiser Permanente, PMID 23989679) và CHIẾN LƯỢC TRIỂN
+    KHAI đưa nó vào thực hành (tập huấn, nhắc việc trên hồ sơ điện tử, kiểm toán–phản hồi hằng tháng, người hỗ trợ tại
+    chỗ) theo khung CFIR. Đề tài khai biến thể `implementation` (kế thừa bộ máy ITS — hồi quy phân đoạn, bộ tính số
+    điểm thời gian) cùng 12 yếu tố StaRI, mỗi yếu tố in ĐÚNG phần chuẩn chấm: khung CFIR/RE-AIM ở Tổng quan (mục 4),
+    mục tiêu triển khai cạnh câu hỏi (5), bối cảnh + nghiên cứu lồng ở Thiết kế (7, 10), điểm triển khai ở tiêu chuẩn
+    chọn (8), chiến lược + can thiệp ở 4.5 (9), kết cục triển khai + đánh giá quá trình ở Biến số (11, 12), dữ liệu
+    quá trình/trung thành/tác hại/mở rộng–bền vững ở Dự kiến bàn luận (19, 20, 22, 24, 26). Đặt vấn đề nêu khoảng cách
+    bằng chứng–thực hành KHÔNG kèm con số không nguồn (K10). Nhóm nghiên cứu đánh giá HỒI CỨU, không phân bổ người tham
+    gia ⇒ không phải thử nghiệm theo ICMJE (PI khai). Mọi số liệu là MÔ PHỎNG."""
+    tk = _sao(its, id_test="cohort_trien_khai", nen_g0_tu="thuan_tap_its",
+              mo_ta=("Nghiên cứu triển khai (StaRI 2017) đánh giá bằng chuỗi thời gian ngắt quãng 24 + 24 tháng (triển "
+                     "khai phác đồ kiểm soát tăng huyết áp)"),
+              tieu_de=("Triển khai phác đồ kiểm soát tăng huyết áp dựa trên bằng chứng tại phòng khám ngoại trú: "
+                       "nghiên cứu triển khai đánh giá bằng chuỗi thời gian ngắt quãng"))
+    g1 = tk["pi"]["G1"]
+    g1.update({
+        "design_rationale": vi("Chiến lược triển khai được áp cho toàn phòng khám từ một tháng xác định nên không thể "
+                               "phân bổ ngẫu nhiên; dữ liệu thường quy theo tháng có sẵn trước và sau, nên tác động "
+                               "của việc triển khai được đánh giá bằng chuỗi thời gian ngắt quãng — so với xu hướng "
+                               "trước kéo dài, kiểm soát xu hướng nền; phần đặc thù triển khai báo cáo theo StaRI "
+                               "2017, phần thiết kế đánh giá theo STROBE"),
+        "background_problem": vi("Phác đồ theo bậc kèm sổ quản lý đã nâng tỷ lệ kiểm soát huyết áp ở hệ thống y tế "
+                                 "lớn (PMID 23989679), nhưng tại phòng khám ngoại trú phác đồ chưa được áp dụng đầy "
+                                 "đủ: rà soát nội bộ cho thấy nhiều lần khám có huyết áp chưa đạt không được đo lại "
+                                 "hay tăng bậc điều trị — khoảng cách giữa bằng chứng và thực hành mà nghiên cứu triển "
+                                 "khai nhằm thu hẹp"),
+    })
+    k = g1["bien_the_thiet_ke"]
+    k.update({
+        "ma": "implementation",
+        "ly_do": ("Chiến lược triển khai áp cho toàn phòng khám từ 01/2025; chuỗi tháng dài trước và sau cho phép tách "
+                  "tác động của việc triển khai khỏi xu hướng nền; báo cáo theo StaRI 2017"),
+        "khung_trien_khai": ("Khung CFIR (đặc điểm can thiệp, bối cảnh bên trong, cá nhân, quá trình triển khai) định "
+                             "hướng chọn chiến lược, RE-AIM định hướng kết cục triển khai; cơ chế kỳ vọng: nhắc việc "
+                             "và kiểm toán–phản hồi rút ngắn thời gian tăng bậc điều trị, từ đó tăng tỷ lệ đạt kiểm "
+                             "soát"),
+        "muc_tieu_trien_khai": ("Sau sáu tháng triển khai, ít nhất 80% lần khám có huyết áp lần đầu chưa đạt được đo "
+                                "lại (tiếp nhận) và ít nhất 90% người tăng huyết áp có tên trong sổ quản lý (bao phủ); "
+                                "mục tiêu về can thiệp là mục tiêu 1 — thay đổi mức và độ dốc của tỷ lệ kiểm soát "
+                                "huyết áp"),
+        "chien_luoc_trien_khai": ("Gồm tập huấn bác sĩ và điều dưỡng về phác đồ (2 buổi), nhắc việc trên hồ sơ điện tử "
+                                  "khi huyết áp lần đo đầu ≥ 140/90 mmHg, kiểm toán–phản hồi hằng tháng tỷ lệ kiểm "
+                                  "soát theo buồng khám và một người hỗ trợ tại chỗ"),
+        "can_thiep_bang_chung": ("Phác đồ điều trị theo bậc đặt tại bàn khám, sổ quản lý người tăng huyết áp rà soát "
+                                 "hằng tuần và đo lại huyết áp sau 5 phút khi lần đầu chưa đạt — các thành phần của "
+                                 "chương trình Kaiser Permanente đã nâng tỷ lệ kiểm soát (PMID 23989679)"),
+        "boi_canh_trien_khai": ("Phòng khám ngoại trú một bệnh viện, hồ sơ điện tử từ 2022; rào cản: thiếu điều dưỡng "
+                                "giờ cao điểm, thời gian khám ngắn; thuận lợi: lãnh đạo khoa ủng hộ, phác đồ quốc gia "
+                                "cùng chiều; thay đổi bối cảnh (nhân lực, phần mềm, hướng dẫn) ghi nhận hằng tháng"),
+        "diem_trien_khai": ("Một điểm triển khai: 6 buồng khám, 8 bác sĩ, 6 điều dưỡng, 1 nhân viên công nghệ thông "
+                            "tin; quần thể đích của can thiệp là người tăng huyết áp ≥ 18 tuổi có lần khám trong tháng "
+                            "(180–320 người mỗi tháng)"),
+        "nghien_cuu_long": ("Không có nghiên cứu lồng hay nhóm tuyển cho nhiệm vụ bổ sung; ý kiến nhân viên chỉ ghi "
+                            "qua biên bản các buổi kiểm toán–phản hồi thường kỳ"),
+        "ket_cuc_trien_khai": ("Tỷ lệ lần khám có thực hiện đo lại khi lần đầu chưa đạt (tiếp nhận phác đồ, mục tiêu "
+                               "định trước ≥ 80%) và tỷ lệ người có tên trong sổ quản lý (độ bao phủ, mục tiêu ≥ 90%), "
+                               "lấy từ nhật ký hồ sơ điện tử; kết cục sức khoẻ của can thiệp: tỷ lệ người đạt < 140/90 "
+                               "mmHg ở lần khám cuối trong tháng — phân tích chính bằng chuỗi thời gian"),
+        "danh_gia_qua_trinh": ("Số lượt nhắc việc được hiển thị và được phản hồi, số buổi kiểm toán–phản hồi đã tổ "
+                               "chức, tỷ lệ buồng khám nhận phản hồi đúng hạn (chỉ số quá trình từ nhật ký hệ thống); "
+                               "mô tả theo tháng"),
+        "trung_thanh_thich_ung": ("Mô tả theo tháng chỉ số quá trình (nhắc việc, kiểm toán–phản hồi) đặt cạnh cơ chế "
+                                  "kỳ vọng; trung thành: đối chiếu hằng tháng các thành phần cốt lõi (đo lại, rà sổ, "
+                                  "phác đồ) với kế hoạch; thích ứng: thay đổi giờ rà soát sổ, mẫu phiếu đo lại theo "
+                                  "góp ý nhân viên, ghi trên dòng thời gian dự án — không đổi thành phần cốt lõi, "
+                                  "không đổi mốc phân tích"),
+        "tac_hai_ngoai_y_muon": ("Hằng tháng: hạ huyết áp có triệu chứng, thời gian chờ khám, tải việc của điều dưỡng; "
+                                 "báo cáo cùng kết cục chính"),
+        "mo_rong_ben_vung": ("Mở rộng quy mô chiến lược sang các phòng khám khác của bệnh viện và tính bền vững của "
+                             "can thiệp sau khi dừng người hỗ trợ tại chỗ; báo cáo nguồn lực và chi phí của chiến lược "
+                             "(giờ tập huấn, giờ công kiểm toán–phản hồi) và của can thiệp (giờ công đo lại)")})
+    tk["ho_so_tron_vong"] = _ho_so_trien_khai(its["ho_so_tron_vong"])
+    return tk
+
+
+def _ho_so_trien_khai(goc: Dict[str, Any]) -> Dict[str, Any]:
+    """Hồ sơ trọn vòng (G2 → G10) của kịch bản nghiên cứu triển khai — sao từ hồ sơ ITS, ghi đè lời trình bày StaRI 2017
+    (bàn luận: tóm tắt, điểm mạnh–hạn chế, so sánh 25; hàm ý chính sách–thực hành, khả năng mở rộng, bền vững 26)."""
+    hs = copy.deepcopy(goc)
+    hs["G2"] = {**hs["G2"], "public_title": "Triển khai phác đồ kiểm soát tăng huyết áp tại phòng khám ngoại trú"}
+    dg = hs["dien_giai"]
+    dg["muc_4"] = dg["muc_4"].replace(
+        "Điểm mạnh: chuỗi {n} tháng", "Điểm mạnh: chiến lược triển khai xây theo khung CFIR và được đánh giá bằng "
+                                      "chuỗi {n} tháng")
+    dg["muc_5"] = ("Thay đổi mức quan sát được ({its_muc} điểm %) được đặt cạnh mức kỳ vọng 10 điểm % dùng khi tính số "
+                   "điểm thời gian; đọc cùng trung thành với các thành phần cốt lõi và thay đổi bối cảnh (nhân lực "
+                   "điều dưỡng, đổi phần mềm hồ sơ). Hàm ý cho chính sách và thực hành: nếu thay đổi mức vững ở định "
+                   "nghĩa thay thế và độ nhạy, chiến lược triển khai có căn cứ mở rộng quy mô sang các phòng khám khác "
+                   "của bệnh viện; tính bền vững của can thiệp phụ thuộc duy trì kiểm toán–phản hồi và nhân lực điều "
+                   "dưỡng; chưa đủ để kết luận về biến cố tim mạch. Nghiên cứu tiếp: chuỗi có đối chứng ở phòng khám "
+                   "chưa triển khai và đánh giá chi phí của chiến lược.")
+    hs["phan_bien_G8"] = {
+        **hs["phan_bien_G8"],
+        "ten_bai": "Triển khai phác đồ kiểm soát tăng huyết áp: nghiên cứu triển khai, chuỗi thời gian ngắt quãng",
+        "thiet_ke": ("Nghiên cứu triển khai đánh giá bằng chuỗi thời gian ngắt quãng (hồi cứu, chuỗi tổng hợp theo "
+                     "tháng)"),
+        "checklist": "StaRI 2017 + STROBE + RECORD (dữ liệu thu thập thường quy)"}
+    g10 = {k: v for k, v in hs["dac_ta_G10"].items() if k != "theoretical_framework_not_applicable"}
+    g10.update({
+        "theoretical_framework": ("Khung CFIR cho chiến lược triển khai; logic: tập huấn, nhắc việc và kiểm toán–phản "
+                                  "hồi tăng tiếp nhận phác đồ theo bậc, phác đồ rút ngắn thời gian đạt kiểm soát"),
+        "summary": ("Bối cảnh: phác đồ kiểm soát tăng huyết áp có bằng chứng chưa được áp dụng đầy đủ tại phòng khám. "
+                    "Mục tiêu: ước lượng thay đổi mức và độ dốc của tỷ lệ kiểm soát hằng tháng sau khi triển khai "
+                    "phác đồ bằng chiến lược nhiều thành phần. Phương pháp: nghiên cứu triển khai, chuỗi thời gian "
+                    "ngắt quãng 24 + 24 tháng từ hồ sơ điện tử, hồi quy phân đoạn sai số AR(1), REML; báo cáo theo "
+                    "StaRI 2017.")})
+    hs["dac_ta_G10"] = g10
+    # StaRI 2017 mục 18–24 — điều nhóm thực hiện quan sát được sau triển khai: lời khai tác giả G7 theo khoá
+    # `bao_cao_tac_gia` của sổ biến thể (bộ giả lập chép trước lượt sinh bản thảo — `_khai_truoc_ban_thao`)
+    hs["tac_gia_G7"] = {**(hs.get("tac_gia_G7") or {}), "bien_the_bao_cao": {
+        "ket_qua_trien_khai": ("Tỷ lệ lần khám được đo lại khi lần đầu chưa đạt và tỷ lệ người có tên trong sổ quản lý "
+                               "tăng dần trong sáu tháng đầu rồi giữ ở mức mục tiêu định trước; kết cục triển khai báo "
+                               "cáo tách khỏi kết cục sức khoẻ của can thiệp"),
+        "qua_trinh_trung_thanh": ("Nhắc việc được hiển thị ở phần lớn lần khám có huyết áp chưa đạt và kiểm toán–phản "
+                                  "hồi được tổ chức đủ hằng tháng, phù hợp cơ chế kỳ vọng; trung thành: ba thành phần "
+                                  "cốt lõi được duy trì đúng kế hoạch; thích ứng: đổi giờ rà sổ và mẫu phiếu đo lại, "
+                                  "không đổi thành phần cốt lõi"),
+        "boi_canh_tac_hai": ("Thay đổi bối cảnh: hai tháng thiếu một điều dưỡng ở năm thứ hai và đổi phần mềm hồ sơ "
+                             "điện tử; tác hại và hệ quả ngoài ý muốn: thời gian chờ khám tăng trong ba tháng đầu rồi "
+                             "trở về mức trước, không ghi nhận tăng hạ huyết áp có triệu chứng"),
+        "nguon_luc_nhom_nho": ("Nguồn lực của chiến lược gồm giờ tập huấn, giờ công kiểm toán–phản hồi và người hỗ trợ "
+                               "tại chỗ; chi phí chính của can thiệp là giờ công điều dưỡng cho việc đo lại; không có "
+                               "nhóm tuyển cho nhiệm vụ bổ sung, đặc điểm người tăng huyết áp các tháng sau mốc tương "
+                               "tự trước mốc nên chuỗi đại diện cho quần thể đích")}}
     return hs
 
 
