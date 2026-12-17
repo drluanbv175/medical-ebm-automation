@@ -1,0 +1,42 @@
+{
+ "ma": "TD-20261217-v1-68",
+ "phien_ban": 1,
+ "luc": "2026-12-17T00:03:24Z",
+ "ly_do": "CI chuỗi PR xếp chồng (đo 17/12/2026 06:25: 30 lượt xếp hàng, trần 20 job đồng thời; chuỗi 7 PR #688→…→#697 chạy đủ ba workflow ở mọi lần đẩy; push nền 17:46Z còn xếp hàng khi đã có 20:27Z). offline-ci/gia-lap-16/dot-bien-dinh-ky chỉ nhận pull_request có base = nhánh nền, KHÔNG nghe edited (lượt sửa tiêu đề toàn job bỏ qua làm check bắt buộc thành expected / huỷ lượt thật). Đổi base sang nền ⇒ ci-doi-nen.yml + tools/ci_doi_nen.py chờ bản gộp thử mới (cha thứ nhất trên đường first-parent của nền, cha thứ hai = đầu PR) rồi workflow_dispatch ba workflow theo paths, check gắn đúng đầu PR; mỗi job thử tự kiểm lại (kiem-luot) lệch ⇒ ĐỎ. concurrency theo số PR (cả lượt phát lại); push nền mới huỷ push nền cũ (khoá hệ thống chỉ đọc ci-ok của HEAD; hòm việc bỏ lượt huỷ); định kỳ/chạy tay không bị huỷ. Chốt concurrency/đột biến của #685 cập nhật theo biểu thức mới. Không nới chốt ci-ok, không bỏ test.",
+ "tep": [
+  ".github/workflows/offline-ci.yml",
+  ".github/workflows/gia-lap-16.yml",
+  ".github/workflows/dot-bien-dinh-ky.yml",
+  ".github/workflows/ci-doi-nen.yml",
+  "tools/ci_doi_nen.py",
+  "tests/test_ci_chuoi_xep_chong_20261217.py",
+  "tests/test_offline_ci_workflow_20261002.py",
+  "tests/test_dot_bien_song_song_20261216.py",
+  "config/dot_bien/ci-chuoi-xep-chong-20261217.json",
+  "config/dot_bien/ci-giam-hang-doi-20261216.json",
+  "config/phan_cong_cong_cu.json"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "09c3c432"
+  },
+  {
+   "loai": "lenh",
+   "gia_tri": "python -m pytest tests/test_ci_chuoi_xep_chong_20261217.py tests/test_offline_ci_workflow_20261002.py tests/test_dot_bien_song_song_20261216.py"
+  },
+  {
+   "loai": "tieu_chi",
+   "gia_tri": "21/21 đột biến CXC-* bị bắt (kiem_dot_bien_dinh_ky --chi)"
+  },
+  {
+   "loai": "tieu_chi",
+   "gia_tri": "tools/ci_doi_nen.py chay --thu trên PR thật: #698/#685 OK, PR xếp chồng #690/#697 HONG, đầu #688 không nằm trên đường first-parent của nền"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}
