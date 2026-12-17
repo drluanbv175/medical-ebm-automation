@@ -14,7 +14,7 @@
       "chot": "[SCCS] Bí danh chuoi_ca_tu_doi_chung trỏ về biến thể",
       "tep": "tools/bien_the_thiet_ke.py",
       "cu": "\"chuoi_ca_tu_doi_chung\": \"self_controlled_case_series\",",
-      "moi": "",
+      "moi": "\"chuoi_ca_tu_doi_chung_tat\": \"self_controlled_case_series\",",
       "test": "tests/test_bien_the_sccs_20261217.py"
     },
     {
@@ -206,7 +206,7 @@
       "chot": "[SCCS] Sơ đồ luồng có ô lý do ca không vào mẫu (STROBE 13b)",
       "tep": "tools/ve_bieu_do.py",
       "cu": "              (\"Không tham gia mẫu chuỗi ca tự đối chứng do không có phơi nhiễm bắt đầu trong giai đoạn quan sát\",\n               \"loai\", \"\", \"\"),\n",
-      "moi": "",
+      "moi": "              # ô lý do không vào mẫu bị bỏ\n",
       "test": "tests/test_bien_the_sccs_20261217.py"
     },
     {
