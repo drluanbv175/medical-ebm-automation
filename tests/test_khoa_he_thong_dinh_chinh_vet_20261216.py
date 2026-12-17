@@ -42,6 +42,7 @@ def _trung_ma(goc: Path) -> tuple[Gia, dict, dict]:
     truoc = tep.read_bytes()
     a = KH.them_thay_doi(goc, "mục A ghi nhầm số ở cây chính", ["tools/a.py"], [{"loai": "pr", "gia_tri": "x#1"}], TN)
     tep.write_bytes(truoc)
+    (goc / KH.THU_MUC_THAY_DOI / f"{a['ma']}.json").unlink()   # 17/12/2026: mục là tệp riêng — trả về trước A
     # Từ 16/12/2026 số TD lấy theo vết (ma_thay_doi_moi) nên không còn tự trùng; tái hiện bản ghi trùng KIỂU CŨ (vết đã
     # có từ trước bản vá) bằng cách ép cấp lại đúng mã của A.
     cap_so = KH.ma_thay_doi_moi
