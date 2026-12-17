@@ -1,0 +1,64 @@
+{
+ "ma": "TD-20261217-v1-79",
+ "phien_ban": 1,
+ "luc": "2026-12-17T11:20:59Z",
+ "ly_do": "Loại 13/23 factorial_rct (thử nghiệm ngẫu nhiên giai thừa 2×2, CONSORT giai thừa 2023 PMID 38051324) trọn vòng G0–G10: bộ máy mo_hinh_giai_thua.py, biến thể, kịch bản giả lập rct_giai_thua; STREGA 2009 đối chiếu đủ Bảng 1 (18 mục, PMC2764094) và bật chặn K17/K18; bản thảo G7 di truyền đủ mục 3, 8b, 12i, 12j, 13a, 14a, 15, 16d. Đột biến 126/126 (ẩn R), giả lập loại 12 và 13 khoá G10, 2681 test liên quan đạt.",
+ "tep": [
+  ".claude/agents/phan-tich-thong-ke.md",
+  ".claude/agents/thiet-ke-nghien-cuu.md",
+  ".github/workflows/gia-lap-16.yml",
+  "config/dot_bien/di-truyen-20261217.json",
+  "config/dot_bien/giai-thua-20261217.json",
+  "config/dot_bien/strega-bang1-20261217.json",
+  "config/lop_quy_chuan.json",
+  "config/pham_vi_loai_nghien_cuu.json",
+  "config/phan_cong_cong_cu.json",
+  "runtime/manifests/agent_source_manifest.csv",
+  "tests/fixtures/gia_lap_a12/a12_theo_pmid.json",
+  "tests/test_bien_the_di_truyen_20261217.py",
+  "tests/test_bien_the_giai_thua_20261217.py",
+  "tests/test_bien_the_thiet_ke_20261201.py",
+  "tests/test_chuan_khau_9_10_20261122.py",
+  "tests/test_ngoai_pham_vi_g6_20261206.py",
+  "tests/test_strega_bang1_20261217.py",
+  "tools/bien_the_thiet_ke.py",
+  "tools/chay_sap_g6.py",
+  "tools/co_mau_bien_the.py",
+  "tools/g1_quality_gate.py",
+  "tools/g6_quality_gate.py",
+  "tools/g7_quality_gate.py",
+  "tools/gia_dinh_mo_hinh.py",
+  "tools/gia_lap_bien_the_kho.py",
+  "tools/gia_lap_tron_vong.py",
+  "tools/hinh_g6.py",
+  "tools/hop_dong_sap.py",
+  "tools/khung_bieu_bang.py",
+  "tools/kiem_gia_lap_16.py",
+  "tools/mo_hinh_giai_thua.py",
+  "tools/phan_tich_thiet_ke_dac_thu.py",
+  "tools/run_g6_auto.py",
+  "tools/run_g7_auto.py",
+  "tools/tieu_chi_ban_thao.py",
+  "tools/tieu_chi_chuan_de_cuong.py",
+  "tools/ve_bieu_do.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "bb820401"
+  },
+  {
+   "loai": "tieu_chi",
+   "gia_tri": "tests/test_bien_the_giai_thua_20261217.py"
+  },
+  {
+   "loai": "tieu_chi",
+   "gia_tri": "tools/kiem_gia_lap_16.py"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}
