@@ -129,6 +129,23 @@ if [ -f tools/so_khoa.py ]; then
   fi
 fi
 
+# Them 17/12/2026 (su co TD-20261216-v1-61, yk #693 → #707): commit 4d9496ab sua TAI CHO mot muc kiem soat thay doi
+# (TD) da ghi vet; chot doi chieu vet chi chay o cay chinh (vet ngoai git) nen CI cua #693 xanh, khoa he thong do sau khi
+# gop. Muc TD da commit KHONG duoc sua/xoa — thay doi sau phai di bang TD MOI. Chuan so lay tu lich su git (khong can
+# vet). Ma 2 = khong do duoc ⇒ ⚪ bao, KHONG chan (CI chay cung chot tren lich su day du va CHAN).
+if [ -f tools/khoa_he_thong.py ]; then
+  python3 tools/khoa_he_thong.py bat-bien-td --staged
+  MA_TD=$?
+  if [ "$MA_TD" -eq 1 ]; then
+    echo "" >&2
+    echo "CHAN COMMIT: muc kiem soat thay doi (TD) da commit bi sua/xoa tai cho (xem 🔴 o tren)." >&2
+    echo "  Tra muc ve dung ban goc; thay doi moi ghi bang TD MOI: python3 tools/khoa_he_thong.py them-thay-doi --ly-do ... --tep ... --can-cu ..." >&2
+    exit 1
+  elif [ "$MA_TD" -ne 0 ]; then
+    echo "⚪ pre-commit: khong do duoc bat bien muc TD (ma $MA_TD) — CI van chan; kiem tay: python3 tools/khoa_he_thong.py bat-bien-td --staged" >&2
+  fi
+fi
+
 # Them 03/10/2026: repo nay CONG KHAI; Routine Cloud commit reports/giam-sat-cloud/<ngay>/ (commit 7fc55a2 da dang 79 lien
 # ket scopus.com). Dieu khoan Elsevier cam phat tan du lieu Scopus ⇒ CHAN phan da stage duoi reports/ con lien ket/EID
 # Scopus. Ma 2 = khong do duoc ⇒ ⚪ bao, KHONG chan (CI van quet moi tep da track duoi reports/).
