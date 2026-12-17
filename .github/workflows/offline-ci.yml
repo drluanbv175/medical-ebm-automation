@@ -91,6 +91,8 @@ jobs:
             artifact: offline-ci-results-ubuntu-1
             timeout_minutes: 90
             manh: "1/3"
+            # 17/12/2026: làn DUY NHẤT lấy lịch sử git đầy đủ để chạy chốt bất biến mục TD (bước bên dưới)
+            lich_su_day_du: true
           - os: ubuntu-latest
             python_cmd: python3
             artifact: offline-ci-results-ubuntu-2
@@ -135,6 +137,8 @@ jobs:
         with:
           # 17/12/2026: lượt phát lại sau đổi base lấy BẢN GỘP THỬ đã kiểm; trống ⇒ mặc định của sự kiện
           ref: ${{ inputs.merge_sha }}
+          # 17/12/2026: chốt bất biến mục TD so với lịch sử ⇒ làn `lich_su_day_du` lấy đủ lịch sử; làn khác giữ nông
+          fetch-depth: ${{ matrix.lich_su_day_du && '0' || '1' }}
 
       - name: Set up Python
         uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
@@ -175,6 +179,14 @@ jobs:
       # workspace ngoài repo); máy/người khác đẩy code là mù.
       - name: Bất biến newline vùng chuỗi-ký (chống CRLF phá hash trên Windows)
         run: python tools/kiem_newline_vung_ky.py
+
+      # 17/12/2026 (sự cố TD-20261216-v1-61, yk #693 → #707): commit 4d9496ab sửa TẠI CHỖ một mục kiểm soát thay đổi đã
+      # ghi vết; chốt đối chiếu vết chỉ chạy ở cây chính (vết ngoài git) nên CI #693 xanh, khoá hệ thống đỏ sau gộp. Chốt
+      # này so mỗi mục TD với bản gốc ở lần đầu vào nhánh nền, lấy từ lịch sử git ⇒ sửa/xoá mục đã commit ĐỎ ngay ở PR.
+      # Lịch sử nông ⇒ mã 2 ⇒ bước đỏ (không bao giờ xanh khi không đo được).
+      - name: Bất biến mục kiểm soát thay đổi — TD đã commit không sửa/xoá tại chỗ
+        if: ${{ matrix.lich_su_day_du }}
+        run: $PYTHON tools/khoa_he_thong.py bat-bien-td --rev HEAD
 
       - name: Run hermetic offline tests (network blocked)
         run: bash scripts/run_offline_ci.sh

@@ -87,6 +87,7 @@ Lệnh:
   python3 tools/khoa_he_thong.py kiem-thay-doi [--json]              # chỉ kiểm soát thay đổi (nhanh, ngoại tuyến)
   python3 tools/khoa_he_thong.py them-thay-doi --ly-do "<...>" --tep "<mẫu>" [--tep ...] --can-cu loai:giá-trị
   python3 tools/khoa_he_thong.py dinh-chinh-vet --stt <n> --ly-do "<vì sao nhầm, mục đúng>"   # bản ghi TRÙNG MÃ (16/12)
+  python3 tools/khoa_he_thong.py bat-bien-td [--staged | --rev HEAD] [--json]   # mục TD đã commit không sửa tại chỗ
 Cần bác sĩ kiểm chứng.
 """
 from __future__ import annotations
@@ -1169,6 +1170,239 @@ def ghi_khoa(kq: Dict[str, Any], goc: Path, loi_bac_si: str, tac_nhan: Dict[str,
     return {"ghi": True, "phien_ban": so, "tep": [TEP_KHOA, p_bk.relative_to(goc).as_posix()]}
 
 
+# ═════════════════════════════════ bất biến mục TD theo lịch sử git (17/12/2026) ═══════════════════
+# Sự cố thật 17/12/2026: commit 4d9496ab (nhánh yk #693) sửa TẠI CHỖ mục TD-20261216-v1-61 sau khi mục đã ghi vết —
+# thêm `config/phan_cong_cong_cu.json` vào `tep` (sổ 38 tệp, vết 37). Chốt duy nhất bắt được là đối chiếu vết
+# (`doi_chieu_vet`), mà vết là hồ sơ OneDrive ngoài git ⇒ chỉ chạy được ở cây chính, SAU khi gộp (a0373cda): CI của #693
+# xanh, khoá hệ thống 🔴 sau gộp. Chốt này lấy chuẩn so từ chính LỊCH SỬ GIT nên chạy được ở CI (lịch sử đầy đủ) và
+# pre-commit, không cần vết.
+TRUONG_BAT_BIEN: Tuple[str, ...] = ("phien_ban", "tep", "ly_do")
+DUONG_SO_TD: Tuple[str, ...] = (TEP_KHOA, THU_MUC_THAY_DOI)
+NGUON_UNG_VIEN = ("cay", "chi_muc", "rev")
+
+
+class LoiLichSu(RuntimeError):
+    """Không đọc được lịch sử git đủ để đo (không có git, lịch sử nông, tệp sổ hỏng ở một commit) ⇒ ⚪ chưa đo được."""
+
+
+def _muc_tu_noi_dung(duong: str, noi_dung: str, kiem_ten: bool) -> List[Dict[str, Any]]:
+    """Mục TD trong MỘT tệp sổ: tệp khoá ⇒ mảng cũ `thay_doi`; tệp mục ⇒ đúng một mục. `kiem_ten`: tên tệp phải = mã
+    (luật của `doc_muc_tep_rieng`, áp cho bản ứng viên); lịch sử chỉ đọc mã ghi trong tệp. Hỏng ⇒ ValueError."""
+    d = json.loads(noi_dung)
+    if duong == TEP_KHOA:
+        if not isinstance(d, dict):
+            raise ValueError(f"{duong}: không phải đối tượng JSON")
+        return [m for m in d.get("thay_doi") or [] if isinstance(m, dict)]
+    ten = duong.rsplit("/", 1)[-1]
+    if not isinstance(d, dict) or not d.get("ma") or (kiem_ten and d.get("ma") != ten[:-len(".json")]):
+        raise ValueError(f"{duong}: mã mục {d.get('ma') if isinstance(d, dict) else None!r} khác tên tệp")
+    return [d]
+
+
+def _la_tep_muc(duong: str) -> bool:
+    ten = duong.rsplit("/", 1)[-1]
+    return duong.startswith(THU_MUC_THAY_DOI + "/") and ten.endswith(".json") and not ten.startswith(".")
+
+
+class LichSuTD:
+    """Ảnh chụp sổ thay đổi (mảng cũ + tệp mục) ở từng commit, đọc thẳng từ đối tượng git (đệm theo commit và blob).
+
+    Không cần cây làm việc, không cần vết kiểm toán: mọi thứ lấy từ `git ls-tree` / `git cat-file` của repo `goc`."""
+
+    def __init__(self, goc: Path) -> None:
+        self.goc = Path(goc)
+        self._anh: Dict[str, Dict[str, Dict[str, Any]]] = {}
+        self._blob: Dict[str, List[Dict[str, Any]]] = {}
+        self._do_thi: Dict[Tuple[str, Optional[str]], Dict[str, List[str]]] = {}
+
+    def git(self, *args: str) -> str:
+        try:
+            return _git(self.goc, *args)
+        except (OSError, RuntimeError, subprocess.SubprocessError) as exc:
+            raise LoiLichSu(str(exc)[:200]) from exc
+
+    def _doc_blob(self, sha: str, duong: str) -> List[Dict[str, Any]]:
+        if sha not in self._blob:
+            try:
+                self._blob[sha] = _muc_tu_noi_dung(duong, self.git("cat-file", "blob", sha), kiem_ten=False)
+            except ValueError as exc:
+                raise LoiLichSu(f"{duong} ở blob {sha[:8]} đọc hỏng — {str(exc)[:120]}") from exc
+        return self._blob[sha]
+
+    def anh(self, commit: str) -> Dict[str, Dict[str, Any]]:
+        """{mã: mục} của sổ ở `commit` (mục cùng mã xuất hiện hai lần trong một commit: giữ bản đầu)."""
+        if commit not in self._anh:
+            ra: Dict[str, Dict[str, Any]] = {}
+            for dong in self.git("ls-tree", "-r", "-z", commit, "--", *DUONG_SO_TD).split("\0"):
+                dau, _, duong = dong.partition("\t")
+                phan = dau.split()
+                if len(phan) != 3 or phan[1] != "blob" or not (duong == TEP_KHOA or _la_tep_muc(duong)):
+                    continue
+                for m in self._doc_blob(phan[2], duong):
+                    ra.setdefault(str(m.get("ma")), m)
+            self._anh[commit] = ra
+        return self._anh[commit]
+
+    def do_thi(self, dau: str, loai_tru: Optional[str]) -> Dict[str, List[str]]:
+        """{commit: cha đã viết lại} của các commit trong `dau ^loai_tru` chạm sổ TD (`--full-history --parents`: cha
+        được viết lại về commit chạm sổ gần nhất; commit gộp luôn có mặt)."""
+        if (dau, loai_tru) not in self._do_thi:
+            args = ["rev-list", "--full-history", "--parents", dau] + ([f"^{loai_tru}"] if loai_tru else [])
+            ra: Dict[str, List[str]] = {}
+            for dong in self.git(*args, "--", *DUONG_SO_TD).splitlines():
+                phan = dong.split()
+                if phan:
+                    ra[phan[0]] = phan[1:]
+            self._do_thi[(dau, loai_tru)] = ra
+        return self._do_thi[(dau, loai_tru)]
+
+
+def _nd(m: Dict[str, Any]) -> Tuple[str, ...]:
+    """Nội dung bất biến của một mục (so khớp chính xác, `tep` giữ thứ tự)."""
+    return tuple(json.dumps(m.get(k), ensure_ascii=False, sort_keys=True) for k in TRUONG_BAT_BIEN)
+
+
+def _dong_doi(ls: LichSuTD, dau: str, loai_tru: Optional[str], ma: str) -> Tuple[Dict[Tuple[str, ...], str], List[str]]:
+    """Dòng dõi của mục `ma` trong khoảng `dau ^loai_tru`: đi lùi từ `dau` qua các cha CÓ mục đó.
+
+    Trả (gốc, sửa): gốc = {nội dung: commit} của các commit đưa mục vào mà không cha nào có nó; sửa = commit có nội dung
+    khác cha (sửa tại chỗ). Commit GỘP mà nội dung trùng ít nhất một cha ⇒ chỉ đi theo các cha trùng: bên kia là một
+    mục KHÁC mang cùng mã (trùng số giữa hai nhánh, đã giải khi gộp — TD-20261215-v1-39 ở 2f8e2671, bản kia cấp lại
+    thành TD-20261216-v1-43), không phải dòng dõi của mục này; gộp ra nội dung mới không trùng cha nào ⇒ là sửa. Mục bị
+    đổi tên/xoá trên nhánh phụ trước khi về nhánh nền (TD-20261215-v1-41 → 46, TD-20261216-v1-51 → 53) không nằm trên
+    dòng dõi nên không bị tính."""
+    g = ls.do_thi(dau, loai_tru)
+    goc_: Dict[Tuple[str, ...], str] = {}
+    sua: List[str] = []
+    da: set = set()
+    cho = [dau]
+    while cho:
+        c = cho.pop()
+        if c in da:
+            continue
+        da.add(c)
+        m = ls.anh(c)[ma]
+        cha = [q for q in g.get(c, []) if ma in ls.anh(q)]
+        if not cha:
+            goc_.setdefault(_nd(m), c)
+            continue
+        trung = [q for q in cha if _nd(ls.anh(q)[ma]) == _nd(m)]
+        if len(cha) > 1 and trung:
+            cha = trung
+        elif len(trung) < len(cha):
+            sua.append(c)
+        cho.extend(q for q in cha if q in g)
+        for q in cha:
+            if q not in g:                       # cha nằm ngoài khoảng (biên) mà có mục: gốc nằm trước khoảng
+                goc_.setdefault(_nd(ls.anh(q)[ma]), q)
+    return goc_, sua
+
+
+def _ung_vien(ls: LichSuTD, nguon: str, rev: str) -> Tuple[List[Dict[str, Any]], List[str]]:
+    """(mục, lỗi) của bản đang kiểm: `cay` = cây làm việc, `chi_muc` = chỉ mục (pre-commit), `rev` = cây của commit."""
+    muc: List[Dict[str, Any]] = []
+    loi: List[str] = []
+    if nguon == "rev":
+        return list(ls.anh(rev).values()), loi
+    if nguon == "chi_muc":
+        tep = []
+        for dong in ls.git("ls-files", "-s", "-z", "--", *DUONG_SO_TD).split("\0"):
+            dau, _, duong = dong.partition("\t")
+            phan = dau.split()
+            if len(phan) == 3:
+                tep.append((duong, lambda sha=phan[1]: ls.git("cat-file", "blob", sha)))
+    else:
+        tep = []
+        p = ls.goc / TEP_KHOA
+        if p.is_file():
+            tep.append((TEP_KHOA, lambda p=p: p.read_text(encoding="utf-8")))
+        d = ls.goc / THU_MUC_THAY_DOI
+        if d.is_dir():
+            tep += [(f"{THU_MUC_THAY_DOI}/{x.name}", lambda x=x: x.read_text(encoding="utf-8"))
+                    for x in sorted(d.iterdir()) if x.is_file()]
+    for duong, doc in tep:
+        if duong != TEP_KHOA and not _la_tep_muc(duong):
+            if not duong.rsplit("/", 1)[-1].startswith("."):
+                loi.append(f"{duong}: tệp lạ trong sổ thay đổi — chỉ nhận tệp mục <mã>.json")
+            continue
+        try:
+            muc += _muc_tu_noi_dung(duong, doc(), kiem_ten=True)
+        except (OSError, ValueError) as exc:
+            loi.append(f"{duong}: đọc hỏng — {str(exc)[:160]}")
+    return muc, loi
+
+
+def kiem_bat_bien_td(goc: Path = BASE, *, nguon: str = "cay", rev: str = "HEAD") -> Dict[str, Any]:
+    """Mỗi mục TD đã commit KHÔNG được sửa tại chỗ (17/12/2026) — SACH · HONG · CHUA_DO.
+
+    Chuẩn so của một mục = nội dung của nó tại lần ĐẦU nó vào nhánh nền: commit đầu tiên trên chuỗi cha-đầu
+    (`--first-parent`) của `rev`/HEAD có mục đó, rồi lùi theo dòng dõi trong khoảng commit đó mang vào (các commit của
+    PR, `_dong_doi`) tới commit đã viết ra mục. Nhờ vậy sửa TRONG PR trước khi gộp (sự cố 4d9496ab) cũng bị bắt: CI chạy
+    trên commit gộp thử của PR, khoảng của nó là mọi commit của PR. Bản đang kiểm (`nguon`) lệch chuẩn so ở `phien_ban`,
+    `tep` (kể cả thứ tự) hay `ly_do` ⇒ 🔴 kèm mã TD, commit gốc và commit đã sửa; mục đã vào chuỗi mà nay vắng ⇒ 🔴 (xoá
+    cũng là sửa); mục chưa từng vào chuỗi là mục MỚI ⇒ hợp lệ. Lịch sử nông / không có git / sổ hỏng ở một commit ⇒ ⚪
+    CHUA_DO (không bao giờ xanh). Không cần vết kiểm toán (`qms/VET_KIEM_TOAN.jsonl` chỉ có ở cây chính)."""
+    if nguon not in NGUON_UNG_VIEN:
+        raise ValueError(f"nguồn ứng viên phải thuộc {NGUON_UNG_VIEN}")
+    ls = LichSuTD(goc)
+    try:
+        if ls.git("rev-parse", "--is-shallow-repository").strip() == "true":
+            raise LoiLichSu("bản checkout có lịch sử NÔNG — cần lịch sử đầy đủ (actions/checkout fetch-depth: 0)")
+        dinh = ls.git("rev-parse", "--verify", "--quiet", f"{rev if nguon == 'rev' else 'HEAD'}^{{commit}}").strip()
+        ung_vien, loi_uv = _ung_vien(ls, nguon, dinh)
+        chuoi = [d.split() for d in ls.git("log", "--first-parent", "--reverse", "--format=%H %P", dinh, "--",
+                                            *DUONG_SO_TD).splitlines() if d.strip()]
+        vao: Dict[str, Tuple[str, Optional[str]]] = {}
+        for c in chuoi:
+            for ma in ls.anh(c[0]):
+                vao.setdefault(ma, (c[0], c[1] if len(c) > 1 else None))
+        loi: List[str] = list(loi_uv)
+        lech: List[Dict[str, Any]] = []
+        moi = 0
+        dau_cuoi = ls.anh(dinh)
+        for m in ung_vien:
+            ma = str(m.get("ma"))
+            if ma not in vao:
+                moi += 1
+                continue
+            bk, p = vao[ma]
+            goc_, sua = _dong_doi(ls, bk, p, ma)
+            if len(goc_) != 1:
+                loi.append(f"{ma}: {len(goc_)} bản gốc khác nhau cùng vào nhánh nền ở {bk[:8]} "
+                           f"({', '.join(c[:8] for c in goc_.values())}) — một bản đã bị thay khi gộp")
+                lech.append({"ma": ma, "goc": sorted(c[:8] for c in goc_.values()), "sua": [bk[:8]], "truong": []})
+                continue
+            nd_goc, c_goc = next(iter(goc_.items()))
+            if _nd(m) == nd_goc:
+                continue
+            truong = [k for k, a, b in zip(TRUONG_BAT_BIEN, nd_goc, _nd(m)) if a != b]
+            # commit đã sửa: trong khoảng mục vào nhánh nền, rồi mọi commit chuỗi sau đó làm đổi nội dung của mục
+            truoc = nd_goc
+            for c in chuoi[next(i for i, x in enumerate(chuoi) if x[0] == bk) + 1:]:
+                mc = ls.anh(c[0]).get(ma)
+                if mc is not None and _nd(mc) != truoc:
+                    sua += _dong_doi(ls, c[0], c[1] if len(c) > 1 else None, ma)[1] or [c[0]]
+                    truoc = _nd(mc)
+            if nguon != "rev" and (ma not in dau_cuoi or _nd(dau_cuoi[ma]) != _nd(m)):
+                sua.append("chi_muc" if nguon == "chi_muc" else "cay_lam_viec")
+            sua_ngan = list(dict.fromkeys(s if s in ("chi_muc", "cay_lam_viec") else s[:8] for s in sua))
+            lech.append({"ma": ma, "goc": [c_goc[:8]], "sua": sua_ngan or ["?"], "truong": truong})
+            loi.append(f"{ma} bị sửa tại chỗ ({', '.join(truong)}) — bản gốc ở {c_goc[:8]}, sửa ở "
+                       f"{', '.join(sua_ngan) or '?'}; thay đổi sau phải đi bằng TD MỚI (them-thay-doi)")
+        co = {str(m.get("ma")) for m in ung_vien}
+        for ma in sorted(set(vao) - co):
+            lech.append({"ma": ma, "goc": [vao[ma][0][:8]], "sua": [], "truong": ["xoa"]})
+            loi.append(f"{ma} đã vào nhánh nền ở {vao[ma][0][:8]} mà nay vắng khỏi sổ — mục đã commit không được xoá")
+    except LoiLichSu as exc:
+        return {"trang_thai": "CHUA_DO", "tt": CHUA_DO_TT, "chi_tiet": [f"chưa đo được bất biến mục TD — {exc}"]}
+    tong = len(ung_vien)
+    if loi:
+        return {"trang_thai": "HONG", "tt": DO, "lech": lech, "tong": tong, "moi": moi,
+                "chi_tiet": loi[:20] + ([f"… +{len(loi) - 20} lỗi"] if len(loi) > 20 else [])}
+    return {"trang_thai": "SACH", "tt": XANH, "lech": [], "tong": tong, "moi": moi,
+            "chi_tiet": [f"{tong} mục TD khớp bản gốc ở lần đầu vào nhánh nền ({moi} mục mới chưa vào nhánh nền)"]}
+
+
 # ═════════════════════════════════ đánh giá ════════════════════════════════════════════════════
 def danh_gia(goc: Path = BASE, *, nguon: Optional[Nguon] = None) -> Dict[str, Any]:
     n = nguon or nguon_that()
@@ -1246,7 +1480,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap = argparse.ArgumentParser(description="Khoá hệ thống nghiên cứu (Research Lock) — chín điều kiện + kiểm soát "
                                              "thay đổi sau khoá.")
     ap.add_argument("lenh", nargs="?", default="kiem",
-                    choices=("kiem", "ghi", "kiem-thay-doi", "them-thay-doi", "nam-truc-rieng", "dinh-chinh-vet"))
+                    choices=("kiem", "ghi", "kiem-thay-doi", "them-thay-doi", "nam-truc-rieng", "dinh-chinh-vet",
+                             "bat-bien-td"))
     ap.add_argument("--goc", default=str(BASE), help="repo y khoa (mặc định repo này)")
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--kem-de-tai", action="store_true", help="in kèm kết luận khoá đề tài (không tính vào kết luận)")
@@ -1256,6 +1491,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap.add_argument("--can-cu", action="append", default=[], help="them-thay-doi: loai:giá-trị, lặp được")
     ap.add_argument("--capa", default=None, help="them-thay-doi: mã CAPA liên quan (nếu có)")
     ap.add_argument("--stt", type=int, default=None, help="dinh-chinh-vet: stt sự kiện THAY_DOI_HE_THONG ghi nhầm")
+    ap.add_argument("--staged", action="store_true", help="bat-bien-td: kiểm bản ở CHỈ MỤC (pre-commit)")
+    ap.add_argument("--rev", default=None, help="bat-bien-td: kiểm cây của một commit (CI: --rev HEAD)")
     ap.add_argument("--vai", default="he_thong")
     ap.add_argument("--ma", default="khoa_he_thong")
     a = ap.parse_args(argv)
@@ -1290,6 +1527,16 @@ def main(argv: Optional[List[str]] = None) -> int:
             return 3
         print(f"✍️ đã ghi đính chính #{sk['stt']} cho sự kiện #{a.stt} ({sk['bam'][:16]})")
         return 0
+
+    if a.lenh == "bat-bien-td":
+        if a.staged and a.rev:
+            print("--staged và --rev loại trừ nhau", file=sys.stderr)
+            return 3
+        bb = kiem_bat_bien_td(goc, nguon="chi_muc" if a.staged else ("rev" if a.rev else "cay"), rev=a.rev or "HEAD")
+        print(json.dumps(bb, ensure_ascii=False, indent=1) if a.json
+              else "\n".join([f"{BIEU_TUONG[bb['tt']]} bất biến mục TD: {bb['trang_thai']}"]
+                              + [f"    • {c}" for c in bb["chi_tiet"]]))
+        return 1 if bb["tt"] == DO else (2 if bb["tt"] == CHUA_DO_TT else 0)
 
     if a.lenh == "nam-truc-rieng":
         print(json.dumps(do_nam_truc_rieng(goc), ensure_ascii=False, indent=1))
