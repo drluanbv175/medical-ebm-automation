@@ -157,6 +157,18 @@ tính lại:
     ty_le_giu^(so_vong − 1). `nguong_dong_thuan` (định nghĩa đồng thuận định trước, Diamond 2014, PMID 24581294) chỉ
     được kiểm phạm vi (0,5; 1] — G6 phân loại mục theo đúng ngưỡng này. tests/test_bien_the_delphi_20261216.py.
 
+  • case_cohort (17/12/2026, phạm vi mọi loại nghiên cứu — loại 8/23) — CA–THUẦN TẬP: một thuần tập nguồn N người đã
+    xác định, tiểu thuần tập chọn ngẫu nhiên tỷ lệ p lúc vào cùng MỌI ca; phơi nhiễm hai mức (tỷ lệ phơi nhiễm γ),
+    tỷ lệ biến cố p_D trong thuần tập, hiệu ứng HR (θ = log HR). Công thức của Hu, Cai & Zeng (Stat Med
+    2014;33:3973–85, PMID 24889145, toàn văn PMC4159408 — công thức (4) và (6) với L = 1 tầng; gốc Cai & Zeng 2004,
+    PMID 15606422), c = γ(1 − γ)p_D, k = p_D/(1 − p_D/2):
+        lực = Φ(√N·|θ|·√c / √(1 + k(1 − p)/p) − z₁₋α/₂)        (p = 1 ⇒ lực của thuần tập đầy đủ)
+        ñ = N·p = N·c·k / (B² − c(1 − k)),  B = √N·|θ|·c / (z₁₋α/₂ + z₁₋β)
+    Cỡ mẫu (`n`) là số người phải đo phơi nhiễm = ñ + (N − ñ)·p_D (tiểu thuần tập cùng các ca nằm ngoài); `n` đã khai
+    đổi ra p = (n/N − p_D)/(1 − p_D). Thuần tập đầy đủ không đạt lực ⇒ báo lỗi (không tiểu thuần tập nào cứu được).
+    Xấp xỉ chuẩn ĐÚNG như bài; kiểm ĐỘC LẬP bằng nghịch đảo hàm lực và Bảng 1 của bài
+    (tests/test_bien_the_ca_thuan_tap_20261217.py).
+
 CHƯA ĐO ĐƯỢC (⚪ — việc hệ phải xây tiếp, KHÔNG xanh): MR kết cục nhị phân, và trước–sau KHÔNG ghép cặp — chưa có bộ
 tính; `co_mau` của chúng vẫn do thống kê viên tính và khai nguồn.
 
@@ -176,6 +188,7 @@ tính không bịa tham số.
     python3 tools/co_mau_bien_the.py nhi-thuc-am --r0 0.10 --irr 0.80 --k 1.0 --mu-t 170
     python3 tools/co_mau_bien_the.py dong-thuan --nguong 0.5 --sd-hieu 0.20 --chech 0.05
     python3 tools/co_mau_bien_the.py delphi --n-toi-thieu 23 --so-vong 3 --p-phan-hoi 0.8 --ty-le-giu 0.9
+    python3 tools/co_mau_bien_the.py ca-thuan-tap --n-thuan-tap 12000 --p-d 0.08 --ty-le-nhom 0.3 --hr 1.33
 """
 
 from __future__ import annotations
@@ -208,6 +221,8 @@ BIEN_THE_CO_BO_TINH = BIEN_THE_CO_BO_TINH + ("target_trial_emulation",)
 BIEN_THE_CO_BO_TINH = BIEN_THE_CO_BO_TINH + ("pharmacoepi_rwd",)
 #: 16/12/2026: đồng thuận Delphi — N phản hồi tối thiểu ở vòng cuối + số người mời (Akins 2005; ACCORD 2024)
 BIEN_THE_CO_BO_TINH = BIEN_THE_CO_BO_TINH + ("consensus_delphi",)
+#: 17/12/2026: ca–thuần tập — cỡ tiểu thuần tập theo lực của Cox có trọng số (Hu 2014; Cai & Zeng 2004)
+BIEN_THE_CO_BO_TINH = BIEN_THE_CO_BO_TINH + ("case_cohort",)
 #: 11/12/2026 (YC-06): n_of_1 có bộ tính (Jiang 2025 + Senn 2019) ⇒ không còn biến thể «rieng» nào chưa có bộ tính.
 BIEN_THE_CHUA_CO_BO_TINH: tuple = ()
 SO_CUM_TOI_DA = 2000
@@ -231,6 +246,8 @@ NGUON_BO_TINH = {"stepped_wedge": "Hussey & Hughes 2007, PMID 16829207", "single
                  # 16/12/2026: đồng thuận Delphi — hội đồng tối thiểu ổn định (Akins 2005) + báo phản hồi từng vòng
                  # (ACCORD 2024 mục R3)
                  "consensus_delphi": "Akins 2005, PMID 16321161; ACCORD 2024, PMID 38261576",
+                 # 17/12/2026: ca–thuần tập — lực của Cox có trọng số theo cỡ tiểu thuần tập (công thức (4), (6), L = 1)
+                 "case_cohort": "Hu 2014, PMID 24889145; Cai & Zeng 2004, PMID 15606422",
                  # 15/12/2026 — thí điểm/khả thi: cỡ mẫu theo ĐỘ CHÍNH XÁC của chỉ số khả thi, sàn Teare 2014 khi thí
                  # điểm phải ước lượng độ lệch chuẩn của kết cục liên tục cho thử nghiệm xác định
                  "pilot_feasibility": ("Cocks & Torgerson 2013, PMID 23195919; Teare 2014, PMID 24993581; KTC Wilson — "
@@ -250,6 +267,8 @@ SO_NHOM = {"stepped_wedge": 2, "single_arm": 1, "mendelian_randomization": 1, "c
            "case_report": 1,
            # đồng thuận Delphi: một hội đồng chuyên gia, không có nhóm so sánh
            "consensus_delphi": 1,
+           # ca–thuần tập: phơi nhiễm hai mức (tỷ lệ γ, không cân bằng) — như nguy cơ cạnh tranh
+           "case_cohort": 2,
            # thí điểm/khả thi: hai nhóm phân bổ ngẫu nhiên 1:1 — chỉ số khả thi ước lượng trên CẢ mẫu
            "pilot_feasibility": 2}
 #: Đơn vị của `n` mà bộ tính trả — mặc định «nguoi»; G3 KHÔNG bù bỏ cuộc cho điểm thời gian của chuỗi tổng hợp.
@@ -266,6 +285,8 @@ N_BAT_CHEO_TOI_DA = 100_000
 N_TRUOC_SAU_TOI_DA = 100_000
 N_DO_LAP_TOI_DA = 1_000_000
 N_CANH_TRANH_TOI_DA = 10_000_000
+#: thuần tập nguồn của ca–thuần tập (Hu 2014 mô phỏng tới 10⁵; sổ đăng ký quốc gia cỡ 10⁷)
+N_CA_THUAN_TAP_TOI_DA = 100_000_000
 N_CHUOI_CA_TOI_DA = 100_000
 N_CUA_1_TOI_DA = 100_000
 
@@ -834,6 +855,99 @@ def _tinh_canh_tranh(tham_so: Mapping[str, Any]) -> Dict[str, Any]:
              f"{_vs(so['shr'])} với tỷ lệ quan sát được biến cố quan tâm {_vs(so['psi'])} và tỷ lệ nhóm phơi nhiễm "
              f"{_vs(p)} (xấp xỉ chuẩn của bài, α hai phía {_vs(alpha)})")
     return {"loi": loi, "ket_qua": kq, "mo_ta": mo_ta, "can_co": [f"{_nghin(kq['n'])} người"]}
+
+
+# ─────────────────────────────── ca–thuần tập, Cox có trọng số (Hu, Cai & Zeng 2014; Cai & Zeng 2004)
+def _kiem_ca_thuan_tap(n_thuan_tap: float, p_d: float, ty_le_nhom: float, hr: float, alpha: float) -> None:
+    if int(n_thuan_tap) != n_thuan_tap or not 2 <= n_thuan_tap <= N_CA_THUAN_TAP_TOI_DA:
+        raise ValueError(f"n_thuan_tap phải là số nguyên trong [2; {_nghin(N_CA_THUAN_TAP_TOI_DA)}]")
+    if not (hr > 0 and math.isfinite(hr)) or hr == 1 or not 0 < p_d < 1 or not 0 < ty_le_nhom < 1 \
+            or not 0 < alpha < 1:
+        raise ValueError("hr phải > 0 và ≠ 1, 0 < p_d < 1, 0 < ty_le_nhom < 1 và 0 < alpha < 1")
+
+
+def _ck_ca_thuan_tap(p_d: float, ty_le_nhom: float) -> tuple:
+    """(c, k) của Hu 2014 với L = 1 tầng: c = γ(1 − γ)p_D, k = p_D/(1 − p_D/2)."""
+    return ty_le_nhom * (1 - ty_le_nhom) * p_d, p_d / (1 - p_d / 2)
+
+
+def luc_ca_thuan_tap(n_thuan_tap: int, p_d: float, ty_le_nhom: float, hr: float, ty_le_tieu: float,
+                     alpha: float = 0.05) -> float:
+    """Lực hai phía của Cox có trọng số khi tiểu thuần tập chiếm tỷ lệ `ty_le_tieu` (p) của thuần tập N người —
+    công thức (4) của Hu 2014 với L = 1: Φ(√N·|θ|·√c / √(1 + k(1 − p)/p) − z₁₋α/₂); p = 1 ⇒ thuần tập đầy đủ."""
+    _kiem_ca_thuan_tap(n_thuan_tap, p_d, ty_le_nhom, hr, alpha)
+    if not 0 < ty_le_tieu <= 1:
+        raise ValueError("tỷ lệ tiểu thuần tập phải trong (0; 1]")
+    c, k = _ck_ca_thuan_tap(p_d, ty_le_nhom)
+    return _N.cdf(math.sqrt(n_thuan_tap * c) * abs(math.log(hr)) / math.sqrt(1 + k * (1 - ty_le_tieu) / ty_le_tieu)
+                  - _N.inv_cdf(1 - alpha / 2))
+
+
+def co_mau_ca_thuan_tap(n_thuan_tap: int, p_d: float, ty_le_nhom: float, hr: float, alpha: float = 0.05,
+                        luc: float = 0.80) -> Dict[str, Any]:
+    """Cỡ tiểu thuần tập ñ = ⌈N·c·k/(B² − c(1 − k))⌉, B = √N·|θ|·c/(z₁₋α/₂ + z₁₋β) (công thức (6) của Hu 2014, L = 1);
+    `n` = số người phải đo phơi nhiễm = ñ + ⌈(N − ñ)·p_D⌉ (tiểu thuần tập + ca ngoài tiểu thuần tập)."""
+    if not 0 < luc < 1:
+        raise ValueError("luc phải trong (0, 1)")
+    _kiem_ca_thuan_tap(n_thuan_tap, p_d, ty_le_nhom, hr, alpha)
+    c, k = _ck_ca_thuan_tap(p_d, ty_le_nhom)
+    luc_day_du = luc_ca_thuan_tap(n_thuan_tap, p_d, ty_le_nhom, hr, 1.0, alpha)
+    if luc_day_du < luc:
+        raise ValueError(f"cả thuần tập {_nghin(n_thuan_tap)} người chỉ đạt lực {_pt(luc_day_du)} < {_pt(luc, 0)} — "
+                         "không tiểu thuần tập nào đạt lực; cần thuần tập nguồn lớn hơn hoặc thiết kế khác")
+    b2 = n_thuan_tap * math.log(hr) ** 2 * c ** 2 / (_N.inv_cdf(1 - alpha / 2) + _N.inv_cdf(luc)) ** 2
+    thuc = n_thuan_tap * c * k / (b2 - c * (1 - k))
+    n_tieu = min(int(n_thuan_tap), max(2, math.ceil(thuc - 1e-9)))
+    ca_ngoai = math.ceil((n_thuan_tap - n_tieu) * p_d - 1e-9)
+    return {"n": n_tieu + ca_ngoai, "n_tieu_thuan_tap": n_tieu, "n_tieu_thuc": thuc, "ca_ngoai": ca_ngoai,
+            "ty_le_tieu": n_tieu / n_thuan_tap, "n_thuan_tap": int(n_thuan_tap),
+            "so_ca": math.ceil(n_thuan_tap * p_d - 1e-9), "luc_day_du": luc_day_du,
+            "luc": luc_ca_thuan_tap(n_thuan_tap, p_d, ty_le_nhom, hr, n_tieu / n_thuan_tap, alpha)}
+
+
+def _tinh_ca_thuan_tap(tham_so: Mapping[str, Any]) -> Dict[str, Any]:
+    """Nhánh ca–thuần tập của `tinh` (Hu 2014): n_thuan_tap (N thuần tập nguồn), p_d (tỷ lệ biến cố trong thuần tập
+    suốt thời gian theo dõi), ty_le_nhom (tỷ lệ phơi nhiễm γ), hr; tuỳ chọn n (TỔNG số người đo phơi nhiễm đã khai —
+    tiểu thuần tập + ca ngoài), alpha, luc."""
+    loi: List[str] = []
+    so = {}
+    for khoa, nhan in (("n_thuan_tap", "số người của thuần tập nguồn (N) — nơi chọn tiểu thuần tập và xác định ca"),
+                       ("p_d", "tỷ lệ người có biến cố trong thuần tập nguồn suốt thời gian theo dõi"),
+                       ("ty_le_nhom", "tỷ lệ người phơi nhiễm trong thuần tập nguồn (γ)"),
+                       ("hr", "tỷ số hazard cần phát hiện, ≠ 1")):
+        so[khoa] = _so(tham_so.get(khoa))
+        if so[khoa] is None:
+            loi.append(f"co_mau.tham_so thiếu/không phải số «{khoa}» — {nhan}")
+    if loi:
+        return {"loi": loi, "ket_qua": None, "mo_ta": "", "can_co": []}
+    alpha = _so(tham_so.get("alpha")) or 0.05
+    luc = _so(tham_so.get("luc")) or 0.80
+    n_khai = _so(tham_so.get("n"))
+    big_n, p_d, gam, hr = so["n_thuan_tap"], so["p_d"], so["ty_le_nhom"], so["hr"]
+    try:
+        kq = co_mau_ca_thuan_tap(big_n, p_d, gam, hr, alpha, luc)
+        if n_khai is not None:
+            if int(n_khai) != n_khai or not big_n * p_d < n_khai <= big_n:
+                raise ValueError(f"n (tiểu thuần tập + ca ngoài) phải là số nguyên trong ({_vs(big_n * p_d)}; "
+                                 f"{_nghin(int(big_n))}] — ít nhất là mọi ca của thuần tập")
+            p_khai = (n_khai / big_n - p_d) / (1 - p_d)
+            luc_khai = luc_ca_thuan_tap(int(big_n), p_d, gam, hr, p_khai, alpha)
+            if luc_khai < luc:
+                loi.append(f"n={int(n_khai)} chỉ đạt lực {_pt(luc_khai)} < {_pt(luc, 0)} (Hu 2014) — cần ≥ "
+                           f"{_nghin(kq['n'])} người đo phơi nhiễm")
+            n_tieu = round(p_khai * big_n)
+            kq = {**kq, "n": int(n_khai), "n_tieu_thuan_tap": n_tieu, "ca_ngoai": int(n_khai) - n_tieu,
+                  "ty_le_tieu": p_khai, "luc": luc_khai}
+    except ValueError as exc:
+        return {"loi": [f"bộ tính không chạy được: {exc}"], "ket_qua": None, "mo_ta": "", "can_co": []}
+    mo_ta = (f"{_nghin(kq['n'])} người đo phơi nhiễm — tiểu thuần tập {_nghin(kq['n_tieu_thuan_tap'])} người (tỷ lệ "
+             f"chọn {_pt(kq['ty_le_tieu'])} của thuần tập {_nghin(kq['n_thuan_tap'])} người) cùng khoảng "
+             f"{_nghin(kq['ca_ngoai'])} ca ngoài tiểu thuần tập (dự kiến {_nghin(kq['so_ca'])} ca trong thuần tập), "
+             f"tính theo công thức của Hu 2014 cho mô hình Cox có trọng số của thiết kế ca–thuần tập; lực mẫu "
+             f"{_pt(kq['luc'])} phát hiện HR {_vs(hr)} với tỷ lệ biến cố {_vs(p_d)} và tỷ lệ phơi nhiễm {_vs(gam)} "
+             f"(thuần tập đầy đủ đạt lực {_pt(kq['luc_day_du'])}; xấp xỉ chuẩn của bài, α hai phía {_vs(alpha)})")
+    return {"loi": loi, "ket_qua": kq, "mo_ta": mo_ta,
+            "can_co": [f"{_nghin(kq['n'])} người", f"tiểu thuần tập {_nghin(kq['n_tieu_thuan_tap'])}"]}
 
 
 # ───────────────────────────────────────────────── trọng số nghịch đảo xác suất điều trị theo điểm xu hướng (Austin
@@ -1741,6 +1855,8 @@ def tinh(ma: str, tham_so: Mapping[str, Any]) -> Dict[str, Any]:
         return _tinh_bao_cao_ca(tham_so)
     if ma == "consensus_delphi":
         return _tinh_delphi(tham_so)
+    if ma == "case_cohort":
+        return _tinh_ca_thuan_tap(tham_so)
     if ma == "pilot_feasibility":
         return _tinh_thi_diem(tham_so)
     if ma == "mendelian_randomization":
@@ -1911,6 +2027,10 @@ _KHOA_HIEU_UNG["case_report"] = "khong_ap_dung"
 # theo «hiệu ứng» nên hệ số độ nhạy G3 không áp (không kiểm định giả thuyết)
 _KHOA_SO_KHAI["consensus_delphi"] = "n_moi"
 _KHOA_HIEU_UNG["consensus_delphi"] = "khong_ap_dung"
+# 17/12/2026 — ca–thuần tập: «số đã khai» là tổng người đo phơi nhiễm (bỏ khi tính tối thiểu; N thuần tập GIỮ — tham
+# số thiết kế); hiệu ứng HR nhân hệ số trên thang log như SHR
+_KHOA_SO_KHAI["case_cohort"] = "n"
+_KHOA_HIEU_UNG["case_cohort"] = "hr"
 
 
 def n_toi_thieu(ma: str, tham_so: Mapping[str, Any], he_so: float = 1.0, luc: Optional[float] = None,
@@ -1958,11 +2078,12 @@ def n_toi_thieu(ma: str, tham_so: Mapping[str, Any], he_so: float = 1.0, luc: Op
                 p1 = p0 * _so(ts["rr"])
             if p0 is not None and p1 is not None:
                 ts["p1"] = p0 + (p1 - p0) * he_so
-        elif ma == "competing_risks":
+        elif ma in ("competing_risks", "case_cohort"):
             # tỷ số: nhân hệ số trên thang LOG (SHR × 0,8 không phải «hiệu ứng nhỏ hơn» khi SHR < 1)
-            shr = _so(ts.get("shr"))
+            k_hr = _KHOA_HIEU_UNG[ma]
+            shr = _so(ts.get(k_hr))
             if shr is not None and shr > 0:
-                ts["shr"] = math.exp(math.log(shr) * he_so)
+                ts[k_hr] = math.exp(math.log(shr) * he_so)
         elif ma == "count_outcome":
             # tỷ số tỷ suất: nhân hệ số trên thang LOG như SHR; «r1» đổi về irr trước
             irr, r0 = _so(ts.get("irr")), _so(ts.get("r0"))
@@ -2091,9 +2212,22 @@ def main(argv: Optional[List[str]] = None) -> int:
     de.add_argument("--p-phan-hoi", type=float, required=True, help="tỷ lệ phản hồi vòng 1 kỳ vọng")
     de.add_argument("--ty-le-giu", type=float, required=True, help="tỷ lệ giữ lại mỗi vòng sau kỳ vọng")
     de.add_argument("--nguong", type=float, default=0.75, help="ngưỡng phần trăm đồng ý (Diamond 2014: 0,75)")
+    cc = sub.add_parser("ca-thuan-tap", help="ca–thuần tập — cỡ tiểu thuần tập cho Cox có trọng số (Hu 2014)")
+    cc.add_argument("--n-thuan-tap", type=int, required=True, help="số người của thuần tập nguồn (N)")
+    cc.add_argument("--p-d", type=float, required=True, help="tỷ lệ biến cố trong thuần tập suốt thời gian theo dõi")
+    cc.add_argument("--ty-le-nhom", type=float, required=True, help="tỷ lệ người phơi nhiễm (γ)")
+    cc.add_argument("--hr", type=float, required=True, help="tỷ số hazard cần phát hiện")
+    cc.add_argument("--alpha", type=float, default=0.05)
+    cc.add_argument("--luc", type=float, default=0.80)
     a = ap.parse_args(argv)
     try:
-        if a.lenh == "delphi":
+        if a.lenh == "ca-thuan-tap":
+            kq = tinh("case_cohort", {"n_thuan_tap": a.n_thuan_tap, "p_d": a.p_d, "ty_le_nhom": a.ty_le_nhom,
+                                      "hr": a.hr, "alpha": a.alpha, "luc": a.luc})
+            if kq["loi"]:
+                raise ValueError("; ".join(kq["loi"]))
+            print(f"Ca–thuần tập: {kq['mo_ta']}")
+        elif a.lenh == "delphi":
             kq = tinh("consensus_delphi", {"n_toi_thieu": a.n_toi_thieu, "so_vong": a.so_vong,
                                            "p_phan_hoi": a.p_phan_hoi, "ty_le_giu": a.ty_le_giu,
                                            "nguong_dong_thuan": a.nguong})

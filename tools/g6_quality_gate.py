@@ -359,6 +359,10 @@ _HO_SCRIPT = (
     # 11/12/2026 (YC-06): GỘP MẠNG LƯỚI — hàm dùng chung `gop_mang_luoi(` (00_setup.R: bình phương tối thiểu có trọng
     # số trên các so sánh, τ² mô men, tách Q theo thiết kế). TRƯỚC meta: `metabin(`/`rma(` trần là gộp cặp đôi.
     ("gop_mang_luoi", re.compile(r"\bgop_mang_luoi\s*\(")),
+    # 17/12/2026 (loại 8/23): CA–THUẦN TẬP — hàm dùng chung của hệ `cox_ca_thuan_tap(` (00_setup.R: Cox có trọng số
+    # Prentice/Barlow trên tiểu thuần tập + mọi ca, sai số chuẩn vững theo người) hoặc survival::cch. Đứng TRƯỚC cox:
+    # `coxph(` trần trên mẫu ca–thuần tập coi ca bị chọn thừa như thuần tập đầy đủ ⇒ HR và KTC sai (Barlow 1999).
+    ("ca_thuan_tap", re.compile(r"\bcox_ca_thuan_tap\s*\(|\bcch\s*\(")),
     ("cox", re.compile(r"\bcoxph\s*\(|coxphfitter|\bsurv\s*\(", re.I)),
     ("ordinal", re.compile(r"\bpolr\s*\(|\bclmm?\s*\(|\borm\s*\(", re.I)),
     ("poisson", re.compile(r"family\s*=\s*poisson|\bpoisson\s*\(\s*link", re.I)),
@@ -408,6 +412,13 @@ _NGOAI_PHAM_VI_SCRIPT = {
     # 08/12/2026: thử nghiệm một nhánh > 2 giai đoạn — gsDesign::gsBinomialExact (biên nhị thức chính xác nhiều giai
     # đoạn) hoặc gói ph2mult; bộ máy mot_nhanh chỉ suy luận 1–2 giai đoạn (Koyama & Chen 2008, PMID 17960777)
     "mot_nhanh_nhieu_giai_doan": (re.compile(r"\bgsBinomialExact\s*\(|\bph2mult\w*\s*\("),),
+    # 17/12/2026 (ca–thuần tập, loại 8/23) — khớp gợi ý `hop_dong_sap.GOI_Y_NGOAI_PHAM_VI`: tiểu thuần tập phân tầng
+    # ⇒ survival::cch(…, stratum = …) (Borgan 2000) hoặc survey::twophase(strata = …) rồi svycoxph; nguy cơ cạnh tranh
+    # ⇒ finegray/crr/CSC kèm coxph/crr/FGR/CSC có trọng số tiểu thuần tập (weights = …)
+    "ca_thuan_tap_phan_tang": (re.compile(r"\bcch\s*\(" + _DOI_SO + r"\bstratum\s*=|\btwophase\s*\("
+                                          + _DOI_SO + r"\bstrata\s*="),),
+    "ca_thuan_tap_canh_tranh": (re.compile(r"\b(?:finegray|crr|FGR|CSC)\s*\("),
+                                re.compile(r"\b(?:coxph|crr|FGR|CSC)\s*\(" + _DOI_SO + r"\bweights\s*=")),
 }
 
 
@@ -681,7 +692,7 @@ _HO_DAC_THU = {"chan_doan": {"roc"}, "gop": {"meta"}, "dinh_tinh": {"qualitative
                "dong_thuan": {"dong_thuan"}, "mot_nhanh": {"mot_nhanh"}, "mr": {"mr"},
                "ban_do": {"ban_do"}, "n_cua_1": {"n_cua_1"},
                "gop_mang_luoi": {"gop_mang_luoi"}, "mo_ta_ca": {"mo_ta_ca"},
-               "delphi": {"delphi"}}
+               "delphi": {"delphi"}, "ca_thuan_tap": {"ca_thuan_tap"}}
 
 
 def ho_mo_hinh_tom_tat(tom: dict) -> set[str]:

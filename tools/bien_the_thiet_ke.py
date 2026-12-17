@@ -121,6 +121,21 @@ _LUBIN_GAIL_1984 = ("Lubin & Gail 1984 (lấy mẫu chứng theo tập nguy cơ)
                     "Lubin JH, Gail MH. Biometrics 1984;40(1):63-75", "6375751")
 _ESSEBAG_2003 = ("Essebag 2003 (bệnh–chứng lồng trong thuần tập)",
                  "Essebag V, Genest J, Suissa S, Pilote L. Am Heart J 2003;146(4):581-90", "14564310")
+#: 17/12/2026 (phạm vi mọi loại nghiên cứu — ca–thuần tập, loại 8/23): tài liệu tra PubMed và ĐÃ ĐỌC toàn văn Sharp
+#: 2014 (PMC4074158 — Bảng 3: năm khuyến nghị báo cáo dùng cùng STROBE) và Hu 2014 (PMC4159408 — công thức (4), (6) với
+#: L = 1, Bảng 1); Barlow 1994/1999, Therneau & Li 1999, Cai & Zeng 2004 tra PubMed (tiêu đề, tạp chí, năm khớp).
+_SHARP_2014 = ("Sharp 2014 (khuyến nghị báo cáo nghiên cứu ca–thuần tập, dùng cùng STROBE)",
+               "Sharp SJ, Poulaliou M, Thompson SG, White IR, Wood AM. PLoS One 2014;9(6):e101176", "24972092")
+_BARLOW_1994 = ("Barlow 1994 (trọng số và sai số chuẩn vững của Cox cho ca–thuần tập)",
+                "Barlow WE. Biometrics 1994;50(4):1064-72", "7786988")
+_BARLOW_1999 = ("Barlow 1999 (phân tích nghiên cứu ca–thuần tập)",
+                "Barlow WE, Ichikawa L, Rosner D, Izumi S. J Clin Epidemiol 1999;52(12):1165-72", "10580779")
+_THERNEAU_LI_1999 = ("Therneau & Li 1999 (tính toán Cox cho ca–thuần tập bằng phần mềm thông dụng)",
+                     "Therneau TM, Li H. Lifetime Data Anal 1999;5(2):99-112", "10408179")
+_CAI_ZENG_2004 = ("Cai & Zeng 2004 (cỡ mẫu và lực của thiết kế ca–thuần tập)",
+                  "Cai J, Zeng D. Biometrics 2004;60(4):1015-24", "15606422")
+_HU_2014 = ("Hu 2014 (công thức cỡ tiểu thuần tập và lực, ca–thuần tập phân tầng — L = 1 là ca–thuần tập thường)",
+            "Hu W, Cai J, Zeng D. Stat Med 2014;33(23):3973-85", "24889145")
 #: 16/12/2026 (phạm vi mọi loại nghiên cứu — báo cáo ca): CARE 2013 (13 nhóm, 23 mục nguyên văn ở
 #: `chuan_bao_cao_items.CARE_2013_ITEMS`), bản giải thích CARE 2017 và công cụ chất lượng phương pháp của
 #: Murad 2018 — tra PubMed 16/12/2026 (PMID 24228906 · DOI 10.1186/1752-1947-7-223; PMID 28529185 · DOI
@@ -1771,6 +1786,96 @@ BIEN_THE["nested_case_control"] = {
     "nguon_phuong_phap": (_ERNSTER_1994, _LUBIN_GAIL_1984, _ESSEBAG_2003),
 }
 
+#: 17/12/2026 — CA–THUẦN TẬP (case–cohort, loại 8/23). Tiểu thuần tập chọn ngẫu nhiên từ toàn thuần tập nguồn lúc vào —
+#: KHÔNG phụ thuộc tình trạng bệnh — cùng MỌI ca phát sinh trong thuần tập; phơi nhiễm chỉ đo trên mẫu đó (Sharp 2014).
+#: Ca bị chọn thừa nên Cox thường cho HR lệch và sai số chuẩn sai ⇒ bộ máy RIÊNG (`mo_hinh_ca_thuan_tap.py`, họ
+#: «ca_thuan_tap» độc quyền của hop_dong_sap): Cox có trọng số Prentice (chính) và Barlow (độ nhạy), sai số chuẩn vững
+#: theo người (Barlow 1994; Therneau & Li 1999), kiểm hazard tỷ lệ bằng tương tác nhóm × log thời gian. Mã chuỗi
+#: «cohort» — báo cáo theo STROBE 2007 cùng năm khuyến nghị của Sharp 2014; mỗi mục in ĐÚNG phần K17 chấm
+#: (`sinh_de_cuong_nop_hoi_dong.NHOM_NGOAI_4_1`).
+BIEN_THE["case_cohort"] = {
+    "ten": "ca–thuần tập (case–cohort), tiểu thuần tập chọn ngẫu nhiên đơn",
+    "ma_chuoi": ("cohort",),
+    "nhan_thiet_ke": "Nghiên cứu ca–thuần tập (Case–cohort study)",
+    "chuan_bao_cao": (),
+    "ghi_chu_chuan": ("STROBE 2007 của mã chuỗi thuần tập (mục 6a nguồn ca và cách chọn tiểu thuần tập, 12a/12d phân "
+                      "tích có trọng số, 13a số người từng phần mẫu) cùng năm khuyến nghị báo cáo ca–thuần tập của "
+                      "Sharp 2014 (PMID 24972092)"),
+    "danh_gia_sai_lech": ("ROBINS-E (PMID 38555664) — thiết kế lấy mẫu trong một thuần tập nguồn",),
+    "muc": (("thuan_tap_nguon", "Thuần tập nguồn sinh ra tiểu thuần tập và ca — quần thể, cách vào thuần tập, ngày "
+                                "bắt đầu và kết thúc theo dõi, số người trước và sau tiêu chí loại (Sharp 2014; STROBE "
+                                "2007 mục 5, 6a)"),
+            ("dinh_nghia_ca", "Định nghĩa ca và cách xác định MỌI ca phát sinh trong toàn thuần tập nguồn suốt thời "
+                              "gian theo dõi, cả trong lẫn ngoài tiểu thuần tập (Sharp 2014; STROBE 2007 mục 6a)"),
+            ("chon_tieu_thuan_tap", "Chọn tiểu thuần tập — mẫu ngẫu nhiên đơn từ toàn thuần tập nguồn lúc vào, "
+                                    "không phụ thuộc tình trạng bệnh, nên gồm cả người về sau thành ca; cỡ và tỷ lệ "
+                                    "chọn định trước kèm lý do chọn tỷ lệ đó (Sharp 2014; STROBE 2007 mục 6a)"),
+            ("phoi_nhiem_cung_cach_do", "Đo phơi nhiễm và hiệp biến lúc vào cho tiểu thuần tập và các ca bằng cùng "
+                                        "nguồn dữ liệu, cùng quy trình, người trích không biết tình trạng ca (STROBE "
+                                        "2007 mục 7, 8)"),
+            ("trong_so_sai_so_vung", "Phân tích có tính tới việc chọn thừa ca — Cox có trọng số Prentice (chính) và "
+                                     "Barlow với tỷ lệ chọn tiểu thuần tập nêu rõ (độ nhạy), sai số chuẩn vững theo "
+                                     "người (Sharp 2014; STROBE 2007 mục 12a)"),
+            ("kiem_hazard_ti_le", "Kiểm giả định hazard tỷ lệ của mô hình Cox có trọng số bằng tương tác phơi nhiễm × "
+                                  "log thời gian (Sharp 2014; STROBE 2007 mục 12a)"),
+            ("mo_ta_phan_mau", "Báo cáo số người của thuần tập nguồn, tiểu thuần tập, ca trong và ngoài tiểu thuần "
+                               "tập trước và sau tiêu chí loại, tỷ lệ chọn; đặc điểm nền theo nhóm phơi nhiễm trong "
+                               "tiểu thuần tập (Sharp 2014; STROBE 2007 mục 13a, 14a)")),
+    # mục in ĐÚNG phần STROBE chấm: xác định ca và chọn tiểu thuần tập ở 4.x.1 «Tiêu chuẩn lựa chọn» (6a); đo phơi nhiễm
+    # ở mục phơi nhiễm (7, 8); thuần tập nguồn, phân tích có trọng số và báo cáo số người ở 4.1
+    "muc_tieu_chuan_chon": ("dinh_nghia_ca", "chon_tieu_thuan_tap"),
+    "muc_tai_phoi_nhiem": ("phoi_nhiem_cung_cach_do",),
+    # cỡ mẫu: cỡ tiểu thuần tập theo lực của Cox có trọng số (Hu 2014, L = 1) — bộ tính
+    # `co_mau_bien_the._tinh_ca_thuan_tap`
+    "co_mau": "rieng", "nguon_co_mau": (_HU_2014, _CAI_ZENG_2004),
+    "nguon_phuong_phap": (_SHARP_2014, _BARLOW_1999, _BARLOW_1994, _THERNEAU_LI_1999),
+    # §4: KHÔNG viết «Fine–Gray»/«biến cố cạnh tranh» (họ canh_tranh — ca–thuần tập có nguy cơ cạnh tranh ngoài phạm
+    # vi), «nghịch đảo xác suất» (họ IPTW), «phân tầng» cạnh «tiểu thuần tập» (chọn phân tầng ngoài phạm vi), «logistic
+    # có điều kiện», «ROC». Chữ «ca–thuần tập»/«tiểu thuần tập» là khoá nhận diện họ «ca_thuan_tap» (HO_SAP).
+    "phuong_phap_sap4": ("Phân tích ca–thuần tập (Barlow 1999, PMID 10580779; Sharp 2014, PMID 24972092): mô hình Cox "
+                         "có trọng số trên tiểu thuần tập ngẫu nhiên cùng mọi ca — ca nằm ngoài tiểu thuần tập chỉ vào "
+                         "tập nguy cơ tại đúng thời điểm biến cố của mình; ước lượng chính là tỷ số hazard (HR) của "
+                         "phơi nhiễm kèm KTC 95% từ sai số chuẩn vững theo người (Therneau & Li 1999, PMID 10408179), "
+                         "hiệu chỉnh các biến nhiễu định trước, trọng số Prentice cho phân tích chính và trọng số "
+                         "Barlow (nghịch đảo tỷ lệ chọn tiểu thuần tập) cho phân tích độ nhạy; trùng thời điểm theo "
+                         "Breslow. Tỷ suất biến cố theo nhóm = số ca chia người–thời gian của tiểu thuần tập nhân "
+                         "nghịch đảo tỷ lệ chọn. Kiểm hazard tỷ lệ bằng tương tác phơi nhiễm × log thời gian (Wald "
+                         "vững)"),
+    "thiet_ke_hinh": "ca_thuan_tap",
+    "mau_so_do_luong": "ca_thuan_tap",
+    "hinh_2_g10": ("Biểu đồ rừng tỷ số hazard của phơi nhiễm từ Cox có trọng số (Prentice, Barlow; thô và hiệu chỉnh)",
+                   "Mỗi dòng một ước lượng HR kèm KTC 95% từ sai số chuẩn vững theo người, trục log; ước lượng chính "
+                   "(Prentice, hiệu chỉnh) đứng đầu; số ca và tỷ lệ chọn tiểu thuần tập ghi ở chú thích theo SAP."),
+    "sap_g4": {
+        "quan_the": ("Tiểu thuần tập ngẫu nhiên cùng mọi ca của thuần tập nguồn có đủ thời gian theo dõi, tình trạng "
+                     "biến cố, phơi nhiễm và các hiệp biến định trước (ca đầy đủ — Cox có trọng số); số người của "
+                     "thuần tập nguồn cho tỷ lệ chọn; người thiếu mô tả riêng theo SAP §6"),
+        "du_lieu_thieu": (
+            ("phân tích chính là complete case (ca đầy đủ) cho dữ liệu thiếu — Cox có trọng số chạy trên người của "
+             "tiểu thuần tập và ca có đủ thời gian, biến cố, phơi nhiễm và hiệp biến, không điền khuyết; tỷ lệ chọn "
+             "tính trên tiểu thuần tập phân tích được; báo cáo số người thiếu ở tiểu thuần tập và ở ca"),
+            ("MAR theo hiệp biến — thiếu chỉ phụ thuộc phơi nhiễm và các hiệp biến có trong mô hình, không phụ thuộc "
+             "tình trạng ca (Sharp 2014); khi đó ước lượng ca đủ không lệch. Thiếu phụ thuộc kết cục (MNAR) làm HR có "
+             "thể lệch — bàn ở phần hạn chế"),
+        ),
+        # Sharp 2014: mục tiêu là liên quan phơi nhiễm–kết cục ⇒ đặc điểm nền trình bày trong tiểu thuần tập theo nhóm
+        # phơi nhiễm, không kiểm định ý nghĩa trong bảng mô tả (STROBE)
+        "mo_ta": ("Đặc điểm nền trình bày trong tiểu thuần tập theo nhóm phơi nhiễm (Sharp 2014), kèm số ca trong và "
+                  "ngoài tiểu thuần tập theo nhóm; KHÔNG kiểm định ý nghĩa khác biệt trong bảng mô tả"),
+    },
+    # K18 STROBE 6a «cách theo dõi», 12d «mất theo dõi»; nhánh của sổ sàng lọc là PHẦN MẪU (tiểu thuần tập / ca ngoài
+    # tiểu thuần tập), không phải nhóm phơi nhiễm
+    "ban_thao_g7": {
+        "nhan_nhanh_luong": "phần mẫu",
+        "theo_doi": ("mỗi người của thuần tập nguồn được theo dõi từ lúc vào tới khi có biến cố hoặc kết thúc theo dõi "
+                     "bằng cùng quy trình xác định ca; phơi nhiễm và hiệp biến chỉ trích cho tiểu thuần tập và các ca "
+                     "bằng cùng nguồn dữ liệu"),
+        "mat_theo_doi": ("người của tiểu thuần tập mất theo dõi trước khi có biến cố được kiểm duyệt ở lần liên lạc "
+                         "cuối và vẫn đóng góp thời gian quan sát tới lúc đó; số người của thuần tập nguồn, tiểu thuần "
+                         "tập, ca trong và ngoài tiểu thuần tập được báo cáo trước và sau tiêu chí loại"),
+    },
+}
+
 #: 16/12/2026 — BÁO CÁO CA LÂM SÀNG (case report, CARE 2013). Một người bệnh, không nhóm so sánh, không kiểm định ⇒ bộ
 #: máy RIÊNG (`mo_hinh_mo_ta_ca.py`, họ «mo_ta_ca» độc quyền của hop_dong_sap): dòng thời gian của chỉ số lâm sàng qua
 #: các mốc định trước. Mã chuỗi «cross_sectional» (thiết kế mô tả gần nhất của chuỗi 8 mã); K17/K18 chấm theo CARE 2013
@@ -2028,6 +2133,8 @@ BI_DANH.update({"target_trial_emulation": "target_trial_emulation", "target_tria
 BI_DANH.update({"pharmacoepi_rwd": "pharmacoepi_rwd", "pharmacoepidemiology": "pharmacoepi_rwd",
                 "duoc_dich_te": "pharmacoepi_rwd", "duoc_dich_te_hoc": "pharmacoepi_rwd",
                 "active_comparator_new_user": "pharmacoepi_rwd", "acnu": "pharmacoepi_rwd"})
+BI_DANH.update({"case_cohort": "case_cohort", "case_cohort_study": "case_cohort", "ca_thuan_tap": "case_cohort",
+                "nghien_cuu_ca_thuan_tap": "case_cohort", "thuan_tap_ca_thuan_tap": "case_cohort"})
 BI_DANH.update({"nested_case_control": "nested_case_control", "nested_case_control_study": "nested_case_control",
                 "benh_chung_long": "nested_case_control", "benh_chung_long_thuan_tap": "nested_case_control",
                 "ncc": "nested_case_control"})

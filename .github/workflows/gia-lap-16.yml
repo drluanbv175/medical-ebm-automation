@@ -162,6 +162,8 @@ jobs:
           - { kb: cohort_duoc_dich_te_rwd, node: "test_gia_lap_bien_the_kho[cohort_duoc_dich_te_rwd]" }
           # 17/12/2026 (loại 7/23): bệnh–chứng lồng trong thuần tập, chứng lấy theo tập nguy cơ (STROBE 2007)
           - { kb: case_control_long_thuan_tap, node: "test_gia_lap_bien_the_kho[case_control_long_thuan_tap]" }
+          # 17/12/2026 (loại 8/23): ca–thuần tập, Cox có trọng số Prentice/Barlow (STROBE 2007 + Sharp 2014)
+          - { kb: cohort_ca_thuan_tap, node: "test_gia_lap_bien_the_kho[cohort_ca_thuan_tap]" }
           # 17/11/2026 — 8 kịch bản CHÂN THỰC (phiếu nhiều phần, sàng lọc, nhánh, calc, dữ liệu sinh từ từ điển G5) +
           # phép kiểm độ chính xác: ước lượng chính phải tìm lại tham số dùng để sinh dữ liệu (tools/gia_lap_chan_thuc.py)
           - { kb: rct_chan_thuc, node: "test_gia_lap_chan_thuc[rct_chan_thuc]" }

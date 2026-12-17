@@ -169,6 +169,14 @@ THAM_SO = {
     "thoi_gian": ("--thoi-gian", "s"),
     "su_kien": ("--su-kien", "s"),
     "moc_cif": ("--moc-cif", "ds_so"),
+    # 17/12/2026 (loại 8/23 — biến thể case_cohort): CA–THUẦN TẬP — một dòng mỗi người của mẫu ca–thuần tập: `thoi_gian`
+    # (> 0) + cột biến cố 0/1 + cột cờ tiểu thuần tập 0/1 + `nhom` 0/1 (+ tuỳ chọn `covariates`), số người của thuần tập
+    # nguồn (mẫu số tỷ lệ chọn) và cách đặt trọng số của phân tích chính prentice | barlow (SAP §4) — Cox có trọng số,
+    # sai số chuẩn vững theo người (`mo_hinh_ca_thuan_tap.py`).
+    "bien_co": ("--bien-co", "s"),
+    "tieu_thuan_tap": ("--tieu-thuan-tap", "s"),
+    "n_thuan_tap": ("--n-thuan-tap", "nguyen"),
+    "phuong_phap_chinh": ("--phuong-phap-chinh", "s"),
     # 06/12/2026 (M3): ĐIỂM XU HƯỚNG (IPTW) — `outcome` + `nhom` 0/1 + `covariates` (bắt buộc, mô hình điểm xu hướng);
     # uoc_luong ATE (mặc định) | ATT; kieu_ket_cuc lien_tuc | nhi_phan (`mo_hinh_diem_xu_huong.py`).
     "uoc_luong": ("--uoc-luong", "s"),
@@ -275,7 +283,7 @@ MO_HINH_GOP = ("ngau_nhien", "co_dinh")  # gộp: ước lượng báo làm kế
 DAC_THU = ("chan_doan", "du_bao", "gop", "dinh_tinh", "kinh_te", "chuoi_thoi_gian",
            "truoc_sau", "do_lap", "canh_tranh", "diem_xu_huong",
            "nhi_thuc_am", "dong_thuan", "mot_nhanh", "mr", "ban_do",
-           "n_cua_1", "gop_mang_luoi", "mo_ta_ca", "delphi")  # = phan_tich_thiet_ke_dac_thu.LOAI
+           "n_cua_1", "gop_mang_luoi", "mo_ta_ca", "delphi", "ca_thuan_tap")  # = phan_tich_thiet_ke_dac_thu.LOAI
 NHAN_TO = ("efa_cfa",)
 KHOA_NHAN_TO = ("phan_tich_nhan_to", "tang", "thieu", "loc")
 KHOA_PLS = ("pls_sem", "bootstrap_pls", "du_lieu_thieu", "loc")
@@ -351,7 +359,10 @@ KHOANG_NGUYEN = {"bootstrap": (0, 5000), "hat_giong": (0, 2**31 - 1),
                  "so_lan_bootstrap": (100, 10000),
                  # 16/12/2026 (loại 4/23 — Delphi): 2–10 vòng (một vòng không có phản hồi nhóm — không phải Delphi);
                  # số được mời trần 5000 = trần của bộ tính G3 (`co_mau_bien_the.DELPHI_MOI_TOI_DA`)
-                 "so_vong": (2, 10), "n_moi": (1, 5000)}
+                 "so_vong": (2, 10), "n_moi": (1, 5000),
+                 # 17/12/2026 (loại 8/23 — ca–thuần tập): cỡ thuần tập nguồn — trần = trần bộ tính G3
+                 # (`co_mau_bien_the.N_CA_THUAN_TAP_TOI_DA`)
+                 "n_thuan_tap": (2, 100_000_000)}
 
 
 def _hiep_bien_rong_hop_le(ten: str, v, ts: dict) -> bool:
@@ -1454,6 +1465,21 @@ def _tom_tat_uoc_luong(tom: dict) -> dict:
                 "cif": {gg: [{"moc": m["moc"], "quan_tam": m["quan_tam"]["uoc"],
                               "quan_tam_ci_95": m["quan_tam"]["ci_95"]} for m in dt_["cif"]["nhom"][gg]]
                         for gg in ("0", "1")}}
+        elif loai == "ca_thuan_tap":  # 17/12/2026 (loại 8/23): HR Cox có trọng số — chính + cách còn lại (độ nhạy)
+            chinh = dt_["phuong_phap_chinh"]
+            phu = "barlow" if chinh == "prentice" else "prentice"
+            h, h2 = dt_[chinh]["nhom"], dt_[phu]["nhom"]
+            ra["ca_thuan_tap"] = {
+                "uoc_luong_chinh": dt_["uoc_luong_chinh"], "phuong_phap_chinh": chinh, "hr": h["hr"],
+                "hr_ci_95": h["hr_ci_95"], "p": h["p"], "phuong_phap_phu": phu, "hr_phu": h2["hr"],
+                "hr_phu_ci_95": h2["hr_ci_95"], "n": dt_["n"], "n_thuan_tap": dt_["n_thuan_tap"],
+                "n_tieu_thuan_tap": dt_["n_tieu_thuan_tap"], "ty_le_chon": dt_["ty_le_chon"], "n_ca": dt_["n_ca"],
+                "n_ca_trong": dt_["n_ca_trong"], "n_ca_ngoai": dt_["n_ca_ngoai"], "epv": dt_["epv"],
+                "ty_suat": {gg: dt_["ty_suat"][gg]["ty_suat"] for gg in ("0", "1")},
+                "he_so_ty_suat": dt_["he_so_ty_suat"],
+                # hiệp biến của lượt — để hình forest tách HR thô (không hiệp biến) với HR hiệu chỉnh (hinh_g6)
+                "hiep_bien": list((dt_.get("cot") or {}).get("hiep_bien") or []),
+                "p_ti_le": (dt_.get("ti_le") or {}).get("p")}
         elif loai == "diem_xu_huong":  # 06/12/2026 (M3): hiệu ứng chính IPTW (md | rd) + tỷ số + cân bằng
             k = dt_["uoc_luong_chinh"]
             h, rr, or_ = (dt_["hieu_qua"].get(x) or {} for x in (k, "rr", "or"))
@@ -2071,6 +2097,18 @@ def dinh_dang_uoc_luong(u: dict) -> str:
         return (f"sHR Fine–Gray nhóm {_so(x.get('shr'))}{_ktc(x.get('shr_ci_95'))}; {_p(x.get('p'))} · HR theo "
                 f"nguyên nhân: biến cố quan tâm {_so(x.get('hr_quan_tam'))}{_ktc(x.get('hr_quan_tam_ci_95'))}{cs2}"
                 f"{moc} · n = {x.get('n')}, {bc.get('quan_tam')} biến cố quan tâm, {bc.get('canh_tranh')} cạnh tranh")
+    if u.get("ca_thuan_tap"):  # 17/12/2026 (loại 8/23)
+        x = u["ca_thuan_tap"]
+        ten = {"prentice": "Prentice", "barlow": "Barlow"}
+        ts_ = x.get("ty_suat") or {}
+        ty = (f"; tỷ suất /{_so(x.get('he_so_ty_suat'), 0)} người–thời gian: nhóm 0 {_so(ts_.get('0'))} · nhóm 1 "
+              f"{_so(ts_.get('1'))}") if ts_ else ""
+        return (f"HR Cox có trọng số {ten.get(x.get('phuong_phap_chinh'), x.get('phuong_phap_chinh'))} nhóm "
+                f"{_so(x.get('hr'))}{_ktc(x.get('hr_ci_95'))}; {_p(x.get('p'))} · độ nhạy "
+                f"{ten.get(x.get('phuong_phap_phu'), x.get('phuong_phap_phu'))} {_so(x.get('hr_phu'))}"
+                f"{_ktc(x.get('hr_phu_ci_95'))}{ty} · tiểu thuần tập {x.get('n_tieu_thuan_tap')}/"
+                f"{x.get('n_thuan_tap')} ({_so(None if x.get('ty_le_chon') is None else 100 * x['ty_le_chon'], 1)}%), "
+                f"{x.get('n_ca')} ca ({x.get('n_ca_ngoai')} ngoài tiểu thuần tập), n = {x.get('n')}")
     if u.get("diem_xu_huong"):  # 06/12/2026 (M3)
         x = u["diem_xu_huong"]
         nn, ess = x.get("n_nhom") or {}, x.get("ess") or {}

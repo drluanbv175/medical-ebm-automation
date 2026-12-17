@@ -315,6 +315,37 @@ def hinh_cua_phan_tich(study: str, pt: Dict[str, Any], thu_muc: Path, nap: Calla
                 "censored); Fine–Gray SHR and 95% CI in the G6 table")
             SC.ve_cif(d_["t"], d_["ev"], g_nhan, _them("cif", ten), nhan_su_kien=nhan_sk,
                       moc=[float(m) for m in ts.get("moc_cif") or []] or None, ngon_ngu=ngon_ngu)
+        elif dac_thu == "ca_thuan_tap":
+            # 17/12/2026 (loại 8/23 — trọn vòng ca–thuần tập): CÙNG quần thể của lượt G6 (ca đầy đủ trên thời gian ·
+            # biến cố · cờ tiểu thuần tập · nhóm · hiệp biến, kiểm bằng ĐÚNG `mo_hinh_ca_thuan_tap.chuan_bi`).
+            # Kaplan–Meier theo nhóm CHỈ TRONG TIỂU THUẦN TẬP — mẫu ngẫu nhiên của thuần tập nguồn nên đường sống còn
+            # không chệch; ca ngoài tiểu thuần tập bị chọn thừa, đưa vào sẽ kéo đường xuống (Sharp 2014). HR có trọng
+            # số và KTC ở bảng G6 + forest HR (`_bang_tho_hieu_chinh`), không đọc từ đường.
+            import bieu_do_song_con as SC  # noqa: PLC0415
+            import mo_hinh_ca_thuan_tap as MCTT  # noqa: PLC0415
+
+            tg, bc, s_, nh = ts["thoi_gian"], ts["bien_co"], ts["tieu_thuan_tap"], ts["nhom"]
+            hb = list(ts.get("covariates") or [])
+            cot = [tg, bc, s_, nh, *hb]
+            d_ = MCTT.chuan_bi(nap(study, cot, loc)[cot].dropna().to_dict("records"), tg, bc, s_, nh,
+                               ts["n_thuan_tap"], hb)
+            m_ = d_["s"] == 1
+            tu_dien = _nhan_tu_dien(thu_muc.parent, study)
+            ma_nhom = (tu_dien.get(nh) or {}).get("ma") or {}
+            nhan_nh = str((tu_dien.get(nh) or {}).get("nhan") or nh)
+            g_nhan = np.array([f"{nhan_nh}: {ma_nhom.get(str(int(x)), int(x))}" for x in d_["Z"][m_, 0]], dtype=object)
+            vi = ngon_ngu == "vi"
+            ten = (f"Kaplan–Meier theo nhóm trong tiểu thuần tập (n = {int(m_.sum())} người chọn ngẫu nhiên; "
+                   f"{d_['n_ca_ngoai']} ca ngoài tiểu thuần tập không vào đường); HR có trọng số và KTC 95% ở bảng G6"
+                   ) if vi else (
+                f"Kaplan–Meier by group within the subcohort (n = {int(m_.sum())} randomly sampled; "
+                f"{d_['n_ca_ngoai']} cases outside the subcohort not plotted); weighted HR and 95% CI in the G6 table")
+            t_, e_ = d_["t"][m_], d_["e"][m_].astype(int)
+            SC.ve_km(t_, e_, g_nhan, _them("km-tieu-thuan-tap", ten), ngon_ngu=ngon_ngu)
+            if vai == "chinh":
+                SC.ve_loglog(t_, e_, g_nhan, _them("loglog", "log(−log S) trong tiểu thuần tập — giả định nguy cơ tỷ "
+                                                             "lệ" if vi else "log(−log S) within the subcohort — "
+                                                             "proportional hazards"), ngon_ngu=ngon_ngu)
         elif dac_thu == "diem_xu_huong":
             # 06/12/2026 (G6 phương án b — trọn vòng thuan_tap_diem_xu_huong): CÙNG quần thể của lượt G6 (ca đầy đủ trên
             # kết cục · nhóm · hiệp biến, kiểm bằng ĐÚNG `mo_hinh_diem_xu_huong.chuan_bi`) và CÙNG hàm của G6 ⇒ cùng số.
@@ -719,6 +750,17 @@ def _bang_tho_hieu_chinh(chi_muc: Dict[str, Any]) -> Dict[str, List[Dict[str, st
         if isinstance(ct, dict) and ct.get("shr") is not None:
             _them("SHR", ten, x.get("vai") or "", ct["shr"], ct.get("shr_ci_95"), ct.get("p"),
                   "Hiệu chỉnh (Fine–Gray)" if ct.get("hiep_bien") else "Thô (Fine–Gray)")
+        # 17/12/2026 (loại 8/23 — trọn vòng ca–thuần tập): HR Cox có trọng số của từng lượt SAP — cùng trục HR với Cox
+        # (cùng đại lượng ước lượng); ước lượng chính (Prentice) và độ nhạy (Barlow) hai dòng; thô = lượt không hiệp
+        # biến
+        cc = u.get("ca_thuan_tap") or {}
+        if isinstance(cc, dict) and cc.get("hr") is not None:
+            kieu = "Hiệu chỉnh" if cc.get("hiep_bien") else "Thô"
+            _them("HR", ten, x.get("vai") or "", cc["hr"], cc.get("hr_ci_95"), cc.get("p"),
+                  f"{kieu} (ca–thuần tập, {cc.get('phuong_phap_chinh') or 'prentice'})")
+            if cc.get("hr_phu") is not None:
+                _them("HR", ten, x.get("vai") or "", cc["hr_phu"], cc.get("hr_phu_ci_95"), None,
+                      f"{kieu} (ca–thuần tập, {cc.get('phuong_phap_phu') or 'barlow'})")
         # 06/12/2026 (trọn vòng thuan_tap_diem_xu_huong): hiệu ứng có trọng số IPTW của từng lượt SAP (chính · nhóm nhỏ
         # · độ nhạy ATT) — RD (nhị phân) hoặc MD (liên tục) trên trục cộng, RR có trọng số trên trục log; cột theo ước
         # lượng đích (ATE và ATT là hai đại lượng khác nhau, không gộp một cột)
@@ -859,6 +901,10 @@ def sinh(study: str, d: Path, phan_tich: Sequence[Dict[str, Any]], chi_muc: Opti
         if ts.get("loai_dac_thu") == "canh_tranh":
             # 06/12/2026: nguy cơ cạnh tranh — biến phân tích chính là thời gian, mã sự kiện, nhóm và hiệp biến
             can = [ts.get("thoi_gian"), ts.get("su_kien"), ts.get("nhom"), *(ts.get("covariates") or [])]
+        if ts.get("loai_dac_thu") == "ca_thuan_tap":
+            # 17/12/2026 (loại 8/23): ca–thuần tập — thời gian, biến cố, cờ tiểu thuần tập, nhóm và hiệp biến
+            can = [ts.get("thoi_gian"), ts.get("bien_co"), ts.get("tieu_thuan_tap"), ts.get("nhom"),
+                   *(ts.get("covariates") or [])]
         if ts.get("loai_dac_thu") == "do_lap" and ts.get("cot_lan_do"):
             # 06/12/2026: đo lặp dạng rộng — «outcome» là tên cột của dạng DÀI dựng ra, không có trong dữ liệu khoá;
             # kiểu thiếu là của cột nhóm + từng lần đo (thấy rõ bỏ cuộc đơn điệu theo lịch) + biến nền

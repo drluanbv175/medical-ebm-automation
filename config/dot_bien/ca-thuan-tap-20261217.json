@@ -1,0 +1,181 @@
+{
+  "ghi_chu": "Mảnh của PR biến thể ca–thuần tập (17/12/2026 — case_cohort, STROBE 2007 của mã chuỗi thuần tập + khuyến nghị Sharp 2014 PMID 24972092): bộ máy riêng mo_hinh_ca_thuan_tap (Cox có trọng số Prentice chính, Barlow độ nhạy, sai số chuẩn vững — Barlow 1999 PMID 10580779; Therneau & Li 1999 PMID 10408179), cỡ mẫu Hu 2014 (PMID 24889145), nhóm con giữ α chung, bộ sinh tiểu thuần tập ∪ ca; kịch bản trọn vòng cohort_ca_thuan_tap.",
+  "dot_bien": [
+    {
+      "ma": "CT-MA-CHUOI",
+      "chot": "[Ca–thuần tập] Biến thể ghim mã chuỗi thuần tập",
+      "tep": "tools/bien_the_thiet_ke.py",
+      "cu": "    \"ten\": \"ca–thuần tập (case–cohort), tiểu thuần tập chọn ngẫu nhiên đơn\",\n    \"ma_chuoi\": (\"cohort\",),",
+      "moi": "    \"ten\": \"ca–thuần tập (case–cohort), tiểu thuần tập chọn ngẫu nhiên đơn\",\n    \"ma_chuoi\": (\"case_control\",),",
+      "test": "tests/test_bien_the_ca_thuan_tap_20261217.py"
+    },
+    {
+      "ma": "CT-BI-DANH",
+      "chot": "[Ca–thuần tập] Bí danh mã kịch bản thuan_tap_ca_thuan_tap ⇒ case_cohort",
+      "tep": "tools/bien_the_thiet_ke.py",
+      "cu": "\"nghien_cuu_ca_thuan_tap\": \"case_cohort\", \"thuan_tap_ca_thuan_tap\": \"case_cohort\"})",
+      "moi": "\"nghien_cuu_ca_thuan_tap\": \"case_cohort\"})",
+      "test": "tests/test_bien_the_ca_thuan_tap_20261217.py"
+    },
+    {
+      "ma": "CT-CO-MAU-RIENG",
+      "chot": "[Ca–thuần tập] Cỡ mẫu RIÊNG theo bộ tính Hu 2014",
+      "tep": "tools/bien_the_thiet_ke.py",
+      "cu": "    \"co_mau\": \"rieng\", \"nguon_co_mau\": (_HU_2014, _CAI_ZENG_2004),",
+      "moi": "    \"co_mau\": \"chuoi\", \"nguon_co_mau\": (_HU_2014, _CAI_ZENG_2004),",
+      "test": "tests/test_bien_the_ca_thuan_tap_20261217.py"
+    },
+    {
+      "ma": "CT-NGUON-SHARP",
+      "chot": "[Ca–thuần tập] Nguồn phương pháp gồm khuyến nghị báo cáo Sharp 2014",
+      "tep": "tools/bien_the_thiet_ke.py",
+      "cu": "    \"nguon_phuong_phap\": (_SHARP_2014, _BARLOW_1999, _BARLOW_1994, _THERNEAU_LI_1999),",
+      "moi": "    \"nguon_phuong_phap\": (_BARLOW_1999, _BARLOW_1994, _THERNEAU_LI_1999),",
+      "test": "tests/test_bien_the_ca_thuan_tap_20261217.py"
+    },
+    {
+      "ma": "CT-G3-LUC-DAY-DU",
+      "chot": "[Ca–thuần tập] Bộ tính từ chối khi cả thuần tập chưa đạt lực đích",
+      "tep": "tools/co_mau_bien_the.py",
+      "cu": "    if luc_day_du < luc:\n        raise ValueError(f\"cả thuần tập",
+      "moi": "    if luc_day_du < 0:\n        raise ValueError(f\"cả thuần tập",
+      "test": "tests/test_bien_the_ca_thuan_tap_20261217.py"
+    },
+    {
+      "ma": "CT-G3-NHO-NHAT",
+      "chot": "[Ca–thuần tập] Cỡ tiểu thuần tập là số NHỎ NHẤT đạt lực (Hu 2014 công thức 6)",
+      "tep": "tools/co_mau_bien_the.py",
+      "cu": "    n_tieu = min(int(n_thuan_tap), max(2, math.ceil(thuc - 1e-9)))",
+      "moi": "    n_tieu = min(int(n_thuan_tap), max(2, math.ceil(thuc - 1e-9) + 1))",
+      "test": "tests/test_bien_the_ca_thuan_tap_20261217.py"
+    },
+    {
+      "ma": "CT-G3-CA-NGOAI",
+      "chot": "[Ca–thuần tập] Ca ngoài tiểu thuần tập tính trên N − ñ",
+      "tep": "tools/co_mau_bien_the.py",
+      "cu": "    ca_ngoai = math.ceil((n_thuan_tap - n_tieu) * p_d - 1e-9)",
+      "moi": "    ca_ngoai = math.ceil(n_thuan_tap * p_d - 1e-9)",
+      "test": "tests/test_bien_the_ca_thuan_tap_20261217.py"
+    },
+    {
+      "ma": "CT-PRENTICE-TAP-NGUY-CO",
+      "chot": "[Ca–thuần tập] Prentice: ca ngoài tiểu thuần tập chỉ vào tập nguy cơ tại thời điểm biến cố của mình",
+      "tep": "tools/mo_hinh_ca_thuan_tap.py",
+      "cu": "        return ((tieu & (sau | bang)) | (~tieu & ca & bang)).astype(float)",
+      "moi": "        return ((tieu & (sau | bang)) | (~tieu & ca & (sau | bang))).astype(float)",
+      "test": "tests/test_bien_the_ca_thuan_tap_20261217.py"
+    },
+    {
+      "ma": "CT-BARLOW-TRONG-SO",
+      "chot": "[Ca–thuần tập] Barlow: trọng số 1/α cho tiểu thuần tập chưa thành ca",
+      "tep": "tools/mo_hinh_ca_thuan_tap.py",
+      "cu": "        return (tieu & (sau | (bang & ~ca))) / alpha + (bang & ca).astype(float)",
+      "moi": "        return (tieu & (sau | (bang & ~ca))) / 1.0 + (bang & ca).astype(float)",
+      "test": "tests/test_bien_the_ca_thuan_tap_20261217.py"
+    },
+    {
+      "ma": "CT-SE-VUNG",
+      "chot": "[Ca–thuần tập] Sai số chuẩn VỮNG DᵀD, không dùng I⁻¹ dựa mô hình",
+      "tep": "tools/mo_hinh_ca_thuan_tap.py",
+      "cu": "    return {\"beta\": b, \"var_vung\": D.T @ D, \"var_mo_hinh\": Ii, \"n_ca\": m}",
+      "moi": "    return {\"beta\": b, \"var_vung\": Ii, \"var_mo_hinh\": Ii, \"n_ca\": m}",
+      "test": "tests/test_bien_the_ca_thuan_tap_20261217.py"
+    },
+    {
+      "ma": "CT-ALPHA",
+      "chot": "[Ca–thuần tập] α = cỡ tiểu thuần tập / N thuần tập nguồn",
+      "tep": "tools/mo_hinh_ca_thuan_tap.py",
+      "cu": "\"N\": int(N), \"alpha\": n_tieu / N,",
+      "moi": "\"N\": int(N), \"alpha\": n_tieu / (N - n_ca_ngoai),",
+      "test": "tests/test_bien_the_ca_thuan_tap_20261217.py"
+    },
+    {
+      "ma": "CT-TU-CHOI-NGOAI-MAU",
+      "chot": "[Ca–thuần tập] Từ chối người ngoài tiểu thuần tập mà không phải ca",
+      "tep": "tools/mo_hinh_ca_thuan_tap.py",
+      "cu": "        if si == 0 and ei == 0:\n",
+      "moi": "        if si == 0 and ei == 0 and False:\n",
+      "test": "tests/test_bien_the_ca_thuan_tap_20261217.py"
+    },
+    {
+      "ma": "CT-NHOM-CON-ALPHA",
+      "chot": "[Ca–thuần tập] Nhóm con giữ tỷ lệ chọn tiểu thuần tập chung",
+      "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+      "cu": "    n_con = max(s_con, round(n_chung * s_con / s_chung))",
+      "moi": "    n_con = n_chung",
+      "test": "tests/test_bien_the_ca_thuan_tap_20261217.py"
+    },
+    {
+      "ma": "CT-G6-N-TU-G1",
+      "chot": "[Ca–thuần tập] G6 dừng khi G1 chưa chốt N thuần tập nguồn",
+      "tep": "tools/run_g6_auto.py",
+      "cu": "    N = ts.get(\"n_thuan_tap\")\n    if isinstance(N, bool) or not isinstance(N, (int, float)) or N < 2 or int(N) != N:",
+      "moi": "    N = ts.get(\"n_thuan_tap\") or 2\n    if isinstance(N, bool) or not isinstance(N, (int, float)) or N < 2 or int(N) != N:",
+      "test": "tests/test_bien_the_ca_thuan_tap_20261217.py"
+    },
+    {
+      "ma": "CT-SINH-CA-NGOAI",
+      "chot": "[Ca–thuần tập] Bộ sinh giữ tiểu thuần tập ∪ MỌI ca",
+      "tep": "tools/gia_lap_tron_vong.py",
+      "cu": "        if i in tieu or su_kien[i]:\n            giu.append(r)",
+      "moi": "        if i in tieu:\n            giu.append(r)",
+      "test": "tests/test_bien_the_ca_thuan_tap_20261217.py"
+    },
+    {
+      "ma": "CT-CONG-G6-HO",
+      "chot": "[Ca–thuần tập] Cổng G6 nhận họ «ca_thuan_tap» trên dòng thi hành",
+      "tep": "tools/g6_quality_gate.py",
+      "cu": "    (\"ca_thuan_tap\", re.compile(r\"\\bcox_ca_thuan_tap\\s*\\(|\\bcch\\s*\\(\")),",
+      "moi": "    (\"ca_thuan_tap\", re.compile(r\"\\bcox_ca_thuan_tap_x\\s*\\(|\\bcch\\s*\\(\")),",
+      "test": "tests/test_bien_the_ca_thuan_tap_20261217.py"
+    },
+    {
+      "ma": "CT-GD-PH",
+      "chot": "[Ca–thuần tập] Giả định hazard tỷ lệ vi phạm khi p < ngưỡng",
+      "tep": "tools/gia_dinh_mo_hinh.py",
+      "cu": "        ra.append(_kiem(\"ca_thuan_tap\", \"nguy_co_ty_le\", ten, \"dat\", gt) if p >= NGUONG_P else",
+      "moi": "        ra.append(_kiem(\"ca_thuan_tap\", \"nguy_co_ty_le\", ten, \"dat\", gt) if p >= 0 else",
+      "test": "tests/test_bien_the_ca_thuan_tap_20261217.py"
+    },
+    {
+      "ma": "CT-VAI-MA-TRAN",
+      "chot": "[Ca–thuần tập] Vai «tieu_thuan_tap» của ma trận mục tiêu–biến",
+      "tep": "tools/ma_tran_muc_tieu_bien.py",
+      "cu": "                     \"sai_so_phoi_nhiem\", \"sai_so_ket_cuc\", \"tieu_thuan_tap\"})",
+      "moi": "                     \"sai_so_phoi_nhiem\", \"sai_so_ket_cuc\"})",
+      "test": "tests/test_bien_the_ca_thuan_tap_20261217.py"
+    },
+    {
+      "ma": "CT-KB-CO-MAU",
+      "chot": "[Ca–thuần tập] Kịch bản khai đúng cỡ mẫu bộ tính ra",
+      "tep": "tools/gia_lap_bien_the_kho.py",
+      "cu": "\"hr\": 1.33, \"n\": 1827, \"n_tieu\": 768,",
+      "moi": "\"hr\": 1.33, \"n\": 1826, \"n_tieu\": 768,",
+      "test": "tests/test_bien_the_ca_thuan_tap_20261217.py"
+    },
+    {
+      "ma": "CT-PP-KHONG-ALPHA",
+      "chot": "[Ca–thuần tập] Câu phương pháp vào bản thảo không viết «α = …» (G7-AUTO-06)",
+      "tep": "tools/mo_hinh_ca_thuan_tap.py",
+      "cu": "f\"tỷ lệ chọn tiểu thuần tập {d['n_tieu']}/{d['N']}\")}",
+      "moi": "f\"tỷ lệ chọn tiểu thuần tập α = {d['n_tieu']}/{d['N']}\")}",
+      "test": "tests/test_bien_the_ca_thuan_tap_20261217.py"
+    },
+    {
+      "ma": "CT-G6-NPV-PHAN-TANG",
+      "chot": "[Ca–thuần tập] G6 đòi lời gọi cch(stratum=…)/twophase(strata=…) cho tiểu thuần tập phân tầng",
+      "tep": "tools/g6_quality_gate.py",
+      "cu": "\"ca_thuan_tap_phan_tang\": (re.compile(r\"\\bcch\\s*\\(\" + _DOI_SO + r\"\\bstratum\\s*=|\\btwophase\\s*\\(\"",
+      "moi": "\"ca_thuan_tap_phan_tang\": (re.compile(r\"\\bcch\\s*\\(\" + r\"|\\btwophase\\s*\\(\"",
+      "test": "tests/test_bien_the_ca_thuan_tap_20261217.py"
+    },
+    {
+      "ma": "CT-G6-NPV-CANH-TRANH",
+      "chot": "[Ca–thuần tập] G6 đòi mô hình cạnh tranh có trọng số tiểu thuần tập (weights = …)",
+      "tep": "tools/g6_quality_gate.py",
+      "cu": "re.compile(r\"\\b(?:coxph|crr|FGR|CSC)\\s*\\(\" + _DOI_SO + r\"\\bweights\\s*=\")),",
+      "moi": "re.compile(r\"\\b(?:coxph|crr|FGR|CSC)\\s*\\(\")),",
+      "test": "tests/test_bien_the_ca_thuan_tap_20261217.py"
+    }
+  ]
+}

@@ -2475,6 +2475,55 @@
     "pubmed"
    ],
    "source": "pubmed"
+  },
+  "10408179": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
+  "10580779": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
+  "15606422": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
+  "24889145": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
+  "24972092": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
+  "7786988": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
+  "8543964": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
   }
  },
  "metadata": {
@@ -8561,6 +8610,132 @@
    "volume": "186",
    "pages": "108602",
    "pmcid": "PMC11098530"
+  },
+  "10408179": {
+   "status": "resolved",
+   "title": "Computing the Cox model for case cohort designs.",
+   "authors": "Therneau TM, Li H",
+   "journal": "Lifetime data analysis",
+   "year": "1999",
+   "doi": "10.1023/a:1009691327335",
+   "n_authors": 2,
+   "authors_6": [
+    "Therneau TM",
+    "Li H"
+   ],
+   "journal_abbr": "Lifetime Data Anal",
+   "volume": "5",
+   "issue": "2",
+   "pages": "99-112"
+  },
+  "10580779": {
+   "status": "resolved",
+   "title": "Analysis of case-cohort designs.",
+   "authors": "Barlow WE, Ichikawa L, Rosner D, Izumi S",
+   "journal": "Journal of clinical epidemiology",
+   "year": "1999",
+   "doi": "10.1016/s0895-4356(99)00102-x",
+   "n_authors": 4,
+   "authors_6": [
+    "Barlow WE",
+    "Ichikawa L",
+    "Rosner D",
+    "Izumi S"
+   ],
+   "journal_abbr": "J Clin Epidemiol",
+   "volume": "52",
+   "issue": "12",
+   "pages": "1165-72"
+  },
+  "15606422": {
+   "status": "resolved",
+   "title": "Sample size/power calculation for case-cohort studies.",
+   "authors": "Cai J, Zeng D",
+   "journal": "Biometrics",
+   "year": "2004",
+   "doi": "10.1111/j.0006-341X.2004.00257.x",
+   "n_authors": 2,
+   "authors_6": [
+    "Cai J",
+    "Zeng D"
+   ],
+   "journal_abbr": "Biometrics",
+   "volume": "60",
+   "issue": "4",
+   "pages": "1015-24"
+  },
+  "24889145": {
+   "status": "resolved",
+   "title": "Sample size/power calculation for stratified case-cohort design.",
+   "authors": "Hu W, Cai J, Zeng D",
+   "journal": "Statistics in medicine",
+   "year": "2014",
+   "doi": "10.1002/sim.6215",
+   "n_authors": 3,
+   "authors_6": [
+    "Hu W",
+    "Cai J",
+    "Zeng D"
+   ],
+   "journal_abbr": "Stat Med",
+   "volume": "33",
+   "issue": "23",
+   "pages": "3973-85"
+  },
+  "24972092": {
+   "status": "resolved",
+   "title": "A review of published analyses of case-cohort studies and recommendations for future reporting.",
+   "authors": "Sharp SJ, Poulaliou M, Thompson SG, White IR, Wood AM",
+   "journal": "PloS one",
+   "year": "2014",
+   "doi": "10.1371/journal.pone.0101176",
+   "n_authors": 5,
+   "authors_6": [
+    "Sharp SJ",
+    "Poulaliou M",
+    "Thompson SG",
+    "White IR",
+    "Wood AM"
+   ],
+   "journal_abbr": "PLoS One",
+   "volume": "9",
+   "issue": "6",
+   "pages": "e101176"
+  },
+  "7786988": {
+   "status": "resolved",
+   "title": "Robust variance estimation for the case-cohort design.",
+   "authors": "Barlow WE",
+   "journal": "Biometrics",
+   "year": "1994",
+   "doi": null,
+   "n_authors": 1,
+   "authors_6": [
+    "Barlow WE"
+   ],
+   "journal_abbr": "Biometrics",
+   "volume": "50",
+   "issue": "4",
+   "pages": "1064-72"
+  },
+  "8543964": {
+   "status": "resolved",
+   "title": "Importance of events per independent variable in proportional hazards regression analysis. II. Accuracy and precision of regression estimates.",
+   "authors": "Peduzzi P, Concato J, Feinstein AR, Holford TR",
+   "journal": "Journal of clinical epidemiology",
+   "year": "1995",
+   "doi": "10.1016/0895-4356(95)00048-8",
+   "n_authors": 4,
+   "authors_6": [
+    "Peduzzi P",
+    "Concato J",
+    "Feinstein AR",
+    "Holford TR"
+   ],
+   "journal_abbr": "J Clin Epidemiol",
+   "volume": "48",
+   "issue": "12",
+   "pages": "1503-10"
   }
  }
 }

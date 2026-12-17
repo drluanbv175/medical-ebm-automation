@@ -1397,7 +1397,9 @@ _NHAN_VAI_TRO_CAU_TRUC = (("cum", "biến cụm"), ("thoi_gian", "biến thời 
                           # 11/12/2026 (YC-06, gộp mạng lưới): vai «sai_so_ket_cuc» dùng chung cho MR (SE của β SNP–kết
                           # cục) và gộp mạng lưới (SE của log HR) ⇒ nhãn nói đúng vai, khái niệm trong ngoặc nói đúng cột;
                           # nhãn cũ «β SNP–kết cục» in vào SAP/đề cương của mạng lưới là chữ của thiết kế khác
-                          ("sai_so_ket_cuc", "sai số chuẩn của kết cục chính"))
+                          ("sai_so_ket_cuc", "sai số chuẩn của kết cục chính"),
+                          # 17/12/2026 (loại 8/23): cờ tiểu thuần tập 0/1 của thiết kế ca–thuần tập
+                          ("tieu_thuan_tap", "biến cờ tiểu thuần tập (0/1)"))
 
 
 def _them_bien_vai_tro(sap: str, khung) -> str:

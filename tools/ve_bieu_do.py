@@ -191,6 +191,15 @@ DANH_MUC: Dict[str, Dict[str, Any]] = {
                             "Aalen–Johansen theo nhóm (Austin 2016, PMID 26858290)",
                    "bat_buoc": ["so_do_luong", "cif"], "khuyen_nghi": ["thieu", "forest_uoc_luong"],
                    "khi_phu_hop": {"nhom_nho": "có phân tích nhóm nhỏ định trước"}},
+    # 17/12/2026 (loại 8/23 — ca–thuần tập, biến thể case_cohort của `bien_the_thiet_ke`): STROBE 13a + Sharp 2014
+    # (PMID 24972092, Bảng 3) đòi số người của thuần tập nguồn, tiểu thuần tập, ca trong và ngoài tiểu thuần tập ⇒ sơ đồ
+    # luồng hai phần mẫu; ước lượng HR từ Cox có trọng số (Prentice chính, Barlow độ nhạy; thô và hiệu chỉnh) là forest
+    # bắt buộc của thuần tập (STROBE 16a). Không đòi Kaplan–Meier: KM thường trên mẫu ca–thuần tập lệch vì ca bị chọn
+    # thừa (Sharp 2014: KM phải tính tới việc chọn thừa ca — bộ máy chưa có).
+    "ca_thuan_tap": {"chuan": _STROBE_LUONG + " · ca–thuần tập: số người thuần tập nguồn, tiểu thuần tập, ca trong và "
+                                             "ngoài tiểu thuần tập (Sharp 2014, PMID 24972092)",
+                     "bat_buoc": ["so_do_luong", "forest_uoc_luong"], "khuyen_nghi": ["thieu"],
+                     "khi_phu_hop": {"nhom_nho": "có phân tích nhóm nhỏ định trước"}},
     # 06/12/2026 (G6 phương án b — M3 điểm xu hướng, biến thể propensity_weighting của `bien_the_thiet_ke`): phân tích
     # IPTW phải trình bày chẩn đoán trọng số — cân bằng hiệp biến trước/sau trọng số so ngưỡng định trước (love plot) và
     # phân bố điểm xu hướng theo nhóm (chồng lấn/tính dương) — Austin & Stuart 2015, PMID 26238958; hiệu ứng có trọng
@@ -573,6 +582,24 @@ MAU_SO_DO_LUONG_BIEN_THE["thi_diem"] = MAU_SO_DO_LUONG["rct"][:3] + [
         ("Nhận can thiệp theo phân bổ", "ghi_nhan", nh, ""),
         ("Mất theo dõi trước mốc cuối (dữ kiện của chỉ số giữ chân, vẫn trong mẫu số)", "ghi_nhan", nh, _LY_DO_MAT_TD),
         ("Đưa vào phân tích chỉ số khả thi (mọi người được phân bổ)", "chinh", nh, ""))]
+# 17/12/2026 (loại 8/23 — ca–thuần tập): STROBE 13a + Sharp 2014 (PMID 24972092): số người của thuần tập nguồn, mẫu
+# ca–thuần tập và TỪNG phần mẫu — tiểu thuần tập chọn ngẫu nhiên lúc vào (kể cả người về sau thành ca) và ca phát sinh
+# ngoài tiểu thuần tập — trước và sau tiêu chí loại. Tổng hai phần mẫu = mẫu ca–thuần tập (`kiem_so_hoc_luong`: tổng
+# đầu các nhánh = hộp chính cuối của trục chung); hộp cuối mỗi nhánh cộng lại = n của lượt G6 (`n_total`). Cùng khuôn
+# cho hồ sơ có sẵn và tiến cứu (thuần tập nguồn đã có, phơi nhiễm trích từ nguồn lưu trữ).
+_TRUC_CT = [("Người của thuần tập nguồn trong khung thời gian theo dõi", "chinh", "", ""),
+            # STROBE 2007 13b: câu §1 Tuyển chọn của G7 nêu LÝ DO người của thuần tập nguồn không vào mẫu
+            ("Không tham gia mẫu ca–thuần tập do không được chọn vào tiểu thuần tập và không có biến cố", "loai", "",
+             ""),
+            ("Mẫu ca–thuần tập: tiểu thuần tập ngẫu nhiên cùng mọi ca", "chinh", "", "")] + [
+    x for nh, dau in (("Tiểu thuần tập", "Chọn ngẫu nhiên vào tiểu thuần tập lúc vào (kể cả người về sau thành ca)"),
+                      ("Ca ngoài tiểu thuần tập", "Ca có biến cố phát sinh ngoài tiểu thuần tập"))
+    for x in ((dau, "chinh", nh, ""),
+              ("Bị loại khỏi phân tích", "loai", nh, "Không trích được phơi nhiễm: ; Thiếu hiệp biến: "),
+              ("Đưa vào phân tích", "chinh", nh, ""))]
+MAU_SO_DO_LUONG["ca_thuan_tap"] = _TRUC_CT
+MAU_SO_DO_LUONG_HOI_CUU["ca_thuan_tap"] = _TRUC_CT
+MAU_SO_DO_LUONG_BIEN_THE["ca_thuan_tap"] = _TRUC_CT
 # 08/12/2026: thử nghiệm một nhánh — cùng khuôn với danh mục hình «mot_nhanh» (G6, khung đề cương và đề cương nộp đọc
 # chung một mẫu)
 MAU_SO_DO_LUONG_BIEN_THE["mot_nhanh"] = _TRUC_MN
