@@ -4508,7 +4508,11 @@ KHOA_TAC_GIA_BAN_THAO = ("data_sharing_statement", "funding_declared", "protocol
                          "trial_end_statement",
                          # 10/12/2026 (PRIOR 2022 mục 18a): mức chất lượng AMSTAR 2 (hoặc ROBIS) của TỪNG tổng quan
                          # đưa vào — phán đoán của hai người đánh giá sau khi đọc tổng quan; đề cương chỉ có công cụ
-                         "review_quality_ratings")
+                         "review_quality_ratings",
+                         # 16/12/2026 (SQUIRE 2.0 mục 13c, 13d, 13e, 14a — biến thể kế thừa): {khoá: lời} cho các mục
+                         # chỉ có ở bài báo mà sổ biến thể khai ở `bao_cao_tac_gia` — điều nhóm thực hiện quan sát được
+                         # sau triển khai (bối cảnh tương tác, hệ quả ngoài ý muốn đã ghi nhận…), máy không viết thay
+                         "bien_the_bao_cao")
 #: 22/11/2026 (PRISMA 2020 mục 22): mức chắc chắn GRADE của kết cục chính — PHÁN ĐOÁN của nhóm tác giả (5 lĩnh vực), khai ở
 #: `gate_params.G7.grade_certainty` (một trong bốn mức) + `grade_rationale` (lý do theo từng lĩnh vực); máy KHÔNG xếp
 MUC_GRADE = ("cao", "trung bình", "thấp", "rất thấp")
@@ -6327,6 +6331,53 @@ def _khoi_grras_g7(meta: dict, design_code: str) -> dict:
     return ra
 
 
+def _khoi_bien_the_ke_thua_g7(meta: dict, design_code: str) -> dict:
+    """Biến thể KẾ THỪA bộ máy của biến thể gốc (`bien_the_thiet_ke._ke_thua` — 16/12/2026, cải tiến chất lượng SQUIRE
+    2.0 ← chuỗi thời gian ngắt quãng). Lượt trọn vòng `cohort_cai_tien_chat_luong` 1: bản thảo chỉ có khuôn của bộ máy
+    gốc ⇒ K18 báo SQUIRE 5, 10a, 10b, 13c, 13e, 14a thiếu dù G1 đã khai đủ khối biến thể.
+
+    Giới thiệu: mục sổ khai `muc_tai_tong_quan` (khung lý thuyết, lý do kỳ vọng can thiệp có hiệu quả — cùng nơi đề
+    cương nộp in ở Tổng quan). Phương pháp (§3e riêng thiết kế): chuẩn báo cáo riêng của biến thể và mọi mục RIÊNG
+    (`bien_the_thiet_ke.muc_rieng`, không chép lại mục của bộ máy gốc — khuôn gốc đã có), nhãn bỏ phần lời dặn; mục
+    vắng ⇒ ô [CẦN]. Kết quả/Bàn luận: lời khai tác giả `gate_params.G7.bien_the_bao_cao[khoá]` theo `bao_cao_tac_gia`
+    của sổ (điều chỉ nhóm thực hiện biết sau triển khai); vắng ⇒ ô [CẦN] cùng dòng nhãn — K18 vẫn báo thiếu. Biến thể
+    không kế thừa ⇒ mọi khoá rỗng."""
+    import bien_the_thiet_ke as BTTK  # noqa: PLC0415
+
+    ra: dict = {k: [] for k in ("gioi_thieu", "phuong_phap_3", "ket_qua", "ban_luan_ap_dung")}
+    ma = BTTK.ma_bien_the(meta)
+    rieng = BTTK.muc_rieng(ma)
+    if not rieng:
+        return ra
+    bt = BTTK.BIEN_THE[ma]
+    k = BTTK.khoi(meta)
+    gp = meta.get("gate_params") if isinstance(meta.get("gate_params"), dict) else {}
+    g7 = gp.get("G7") if isinstance(gp.get("G7"), dict) else {}
+    tai_gt = set(bt.get("muc_tai_tong_quan", ()))
+
+    def _dong(khoa: str, nhan: str) -> list:
+        ten = _nhan_muc_bien_the(nhan)
+        return [_dong_khai(ten, _ha_dau(_gia_tri_chot(k.get(khoa))).rstrip("."), ten.lower() + " (khối biến thể G1)"),
+                ""]
+
+    for khoa, nhan in rieng:
+        if khoa in tai_gt:
+            ra["gioi_thieu"] += [x.replace("*", "") for x in _dong(khoa, nhan)]
+    ra["phuong_phap_3"] += [f"**§3e Phương pháp riêng của thiết kế — {bt['ten']}:**  ", ""]
+    for ten, nguon in chuan_bien_the_ban_thao(design_code, ma):
+        ra["phuong_phap_3"] += [f"Báo cáo theo thêm {ten} — chuẩn báo cáo riêng của thiết kế"
+                                + (f" ({nguon})" if nguon else "") + " — bảng kiểm ở Phụ lục.  ", ""]
+    for khoa, nhan in rieng:
+        if khoa not in tai_gt:
+            ra["phuong_phap_3"] += _dong(khoa, nhan)
+    loi = g7.get("bien_the_bao_cao") if isinstance(g7.get("bien_the_bao_cao"), dict) else {}
+    for khoa, nhan, chuong in bt.get("bao_cao_tac_gia", ()):
+        ten = _nhan_muc_bien_the(nhan)
+        ra[chuong] += [_dong_khai(ten, _ha_dau(_gia_tri_chot(loi.get(khoa))).rstrip("."),
+                                  f"{ten.lower()} — lời khai tác giả (gate_params.G7.bien_the_bao_cao.{khoa})"), ""]
+    return ra
+
+
 def _nhan_muc_bien_the(nhan: str) -> str:
     """Tên mục của sổ biến thể bỏ phần lời dặn PI («(vd …)», «: chi tiết», «, kèm nguồn») — cùng cách đề cương nộp."""
     return re.sub(r",?\s*kèm nguồn$", "", nhan.split(":")[0].split("(")[0]).strip()
@@ -6651,6 +6702,9 @@ def khoi_chuan_bao_cao_g7(out_dir: Path, study: str, design_code: str, redcap_va
             ra[k_] += v_
     # 06/12/2026 (CI #534): TREND 2004 của biến thể can thiệp không ngẫu nhiên (trước–sau…) — mọi mã chuỗi
     for k, v in _khoi_trend_g7(out_dir, study, meta, g1, design_code).items():
+        ra[k] += v
+    # 16/12/2026: biến thể KẾ THỪA bộ máy (cải tiến chất lượng ← ITS…) — mục riêng và lời khai bài báo của sổ biến thể
+    for k, v in _khoi_bien_the_ke_thua_g7(meta, design_code).items():
         ra[k] += v
     # 07/12/2026: GRRAS 2011 của biến thể đồng thuận hai phương pháp đo (mục 2, 11, 12)
     for k, v in _khoi_grras_g7(meta, design_code).items():

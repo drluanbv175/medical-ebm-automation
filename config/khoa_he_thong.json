@@ -2024,6 +2024,78 @@
     "vai": "agent",
     "ma": "dieu-phoi-nghien-cuu"
    }
+  },
+  {
+   "ma": "TD-20261216-v1-54",
+   "phien_ban": 1,
+   "luc": "2026-12-16T11:23:52Z",
+   "ly_do": "Phạm vi mọi loại nghiên cứu 1/23 — cải tiến chất lượng (quality_improvement) vào chuỗi G0–G10 theo SQUIRE 2.0 (Ogrinc 2016, PMID 26369893): biến thể kế thừa bộ máy chuỗi thời gian ngắt quãng; nhóm đặt chỗ mới (muc_tai_tong_quan 3.x, muc_tai_phoi_nhiem 4.5, muc_tai_bien_so 4.6, muc_tai_ban_luan) để mục in đúng phần chuẩn chấm; khối §3e G7 + lời khai tác giả gate_params.G7.bien_the_bao_cao cho mục chỉ có ở bài báo; K18 ghi đè SQUIRE 6; kịch bản trọn vòng cohort_cai_tien_chat_luong đạt 1/1 (kiem mã 0); 31 test, 22 đột biến QI + cập nhật 2 chuỗi đột biến tổng quan ô theo mã mới.",
+   "tep": [
+    ".claude/agents/co-mau-nghien-cuu.md",
+    ".claude/agents/thiet-ke-nghien-cuu.md",
+    ".claude/agents/viet-ban-thao.md",
+    ".github/workflows/gia-lap-16.yml",
+    "config/dot_bien/cai-tien-chat-luong-20261216.json",
+    "config/dot_bien/tong-quan-o-20261210.json",
+    "config/lop_quy_chuan.json",
+    "config/pham_vi_loai_nghien_cuu.json",
+    "runtime/manifests/agent_source_manifest.csv",
+    "tests/fixtures/gia_lap_a12/a12_theo_pmid.json",
+    "tests/test_ban_do_chung_cu_20261211.py",
+    "tests/test_bien_the_cai_tien_chat_luong_20261216.py",
+    "tests/test_bien_the_thiet_ke_20261201.py",
+    "tools/bien_the_thiet_ke.py",
+    "tools/co_mau_bien_the.py",
+    "tools/gia_lap_bien_the_kho.py",
+    "tools/khung_bieu_bang.py",
+    "tools/kiem_gia_lap_16.py",
+    "tools/run_g7_auto.py",
+    "tools/sinh_de_cuong_nop_hoi_dong.py",
+    "tools/tieu_chi_ban_thao.py"
+   ],
+   "can_cu": [
+    {
+     "loai": "commit",
+     "gia_tri": "cfb5d13e"
+    },
+    {
+     "loai": "tieu_chi",
+     "gia_tri": "tests/test_bien_the_cai_tien_chat_luong_20261216.py"
+    },
+    {
+     "loai": "lenh",
+     "gia_tri": "pytest tests/test_gia_lap_tron_vong_20261115.py::test_gia_lap_bien_the_kho[cohort_cai_tien_chat_luong]"
+    }
+   ],
+   "capa": null,
+   "tac_nhan": {
+    "vai": "he_thong",
+    "ma": "khoa_he_thong"
+   }
+  },
+  {
+   "ma": "TD-20261216-v1-59",
+   "phien_ban": 1,
+   "luc": "2026-12-16T13:26:05Z",
+   "ly_do": "Sửa nền đỏ mảnh đột biến của PR biến thể cải tiến chất lượng (yk #688): sổ cân mảnh thiếu giờ chạy của tests/test_bien_the_cai_tien_chat_luong_20261216.py nên độ phủ còn 328/411 (< 80%) — test_can_manh_thoi_gian đỏ ở lượt nền. Thêm đúng dòng giờ (11,3 s) mà nhánh StaRI đã có.",
+   "tep": [
+    "config/dot_bien_thoi_gian.json"
+   ],
+   "can_cu": [
+    {
+     "loai": "pr",
+     "gia_tri": "medical-ebm-automation#688"
+    },
+    {
+     "loai": "tieu_chi",
+     "gia_tri": "tests/test_can_manh_thoi_gian_20261210.py"
+    }
+   ],
+   "capa": null,
+   "tac_nhan": {
+    "vai": "he_thong",
+    "ma": "khoa_he_thong"
+   }
   }
  ]
 }

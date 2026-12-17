@@ -85,6 +85,10 @@ _ITS = ("Hồi quy chuỗi thời gian ngắt quãng (hướng dẫn)", "Bernal 
 #: KTC ≥ danh nghĩa (đọc toàn văn PMC8403376); bộ tính cỡ mẫu ITS của hệ mô phỏng đúng phương pháp này.
 _TURNER_ITS = ("Phương pháp phân tích chuỗi thời gian ngắt quãng (so sánh mô phỏng)",
                "Turner SL và cs. BMC Med Res Methodol 2021;21(1):181", "34454418")
+#: 16/12/2026 (phạm vi mọi loại nghiên cứu — cải tiến chất lượng): SQUIRE 2.0, tra PubMed 16/12/2026 (PMID 26369893 ·
+#: DOI 10.1136/bmjqs-2015-004411 · PMC5256233; tiêu đề, tác giả, tập/số/trang khớp); 40 mục nguyên văn đã có ở
+#: `chuan_bao_cao_items.SQUIRE_2_0_ITEMS` (Europe PMC fullTextXML, CC BY-NC — dùng phi thương mại).
+_SQUIRE = ("SQUIRE 2.0", "Ogrinc G và cs. BMJ Qual Saf 2016;25(12):986-92", "26369893")
 _JBI_CASE_SERIES = ("JBI — chuỗi ca", "Munn Z và cs. JBI Evid Synth 2020;18(10):2127-33", "33038125")
 #: 08/12/2026 (việc 3 — case_series trọn vòng): cỡ mẫu chuỗi ca theo ĐỘ CHÍNH XÁC (độ rộng KTC) thay cho lực; KTC score
 #: Wilson cho một tỷ lệ — bộ tính G3 `co_mau_bien_the.co_mau_chuoi_ca`. Tra PubMed 08/12/2026 (tiêu đề khớp).
@@ -1418,6 +1422,83 @@ BIEN_THE: Dict[str, Dict[str, Any]] = {
     },
 }
 
+
+# ─────────────── Biến thể KẾ THỪA bộ máy của biến thể gốc (16/12/2026 — phạm vi mọi loại nghiên cứu) ───────────────
+# VÌ SAO: nhiều loại nghiên cứu khác biến thể đã có ở CHUẨN BÁO CÁO và các yếu tố phải khai, nhưng phần phân tích là
+# của một bộ máy đã trọn vòng — cải tiến chất lượng (SQUIRE 2.0) đánh giá bằng chuỗi thời gian ngắt quãng dùng đúng hồi
+# quy phân đoạn, bộ tính số điểm thời gian, khuôn SAP §4/§7, sơ đồ luồng điểm thời gian của ITS. Chép tay một bản thứ
+# hai của mục ITS sẽ lệch dần khi bộ máy được sửa ⇒ mục của biến thể kế thừa = mọi khoá của gốc + phần riêng, và mọi
+# nơi rẽ nhánh theo BỘ MÁY (bộ tính G3, tham số từ khối, khung sơ đồ luồng) đọc `bo_may(ma)` thay cho mã khai.
+def _ke_thua(goc: str, rieng: Mapping[str, Any]) -> Dict[str, Any]:
+    """Mục sổ của biến thể kế thừa bộ máy biến thể ``goc``: mọi khoá của gốc, ghi đè bằng ``rieng``, thêm khoá
+    ``bo_may``; ``muc`` = mục riêng TRƯỚC mục của gốc (biến thể vẫn phải khai đủ yếu tố thiết kế của bộ máy nó chạy)."""
+    ra = {**BIEN_THE[goc], **rieng, "bo_may": goc}
+    ra["muc"] = tuple(rieng.get("muc") or ()) + tuple(BIEN_THE[goc]["muc"])
+    return ra
+
+
+BIEN_THE["quality_improvement"] = _ke_thua("interrupted_time_series", {
+    "ten": "cải tiến chất lượng (quality improvement) đánh giá bằng chuỗi thời gian ngắt quãng",
+    "nhan_thiet_ke": ("Nghiên cứu cải tiến chất lượng đánh giá bằng chuỗi thời gian ngắt quãng (Quality improvement "
+                      "study with interrupted time series evaluation)"),
+    # SQUIRE 2.0 là chuẩn của BÁO CÁO sáng kiến cải tiến; phần đánh giá vẫn theo chuẩn mã chuỗi (Ogrinc 2016: SQUIRE
+    # dùng kèm hướng dẫn của thiết kế nghiên cứu) ⇒ K17/K18 chấm cả SQUIRE 2.0 lẫn STROBE
+    "chuan_bao_cao": (_SQUIRE,),
+    "ghi_chu_chuan": ("SQUIRE 2.0 cho báo cáo sáng kiến cải tiến; thiết kế đánh giá báo cáo theo chuẩn của mã chuỗi "
+                      "(STROBE; RECORD khi dùng dữ liệu thu thập thường quy)"),
+    "muc": (("van_de_tai_cho", "Vấn đề chất lượng tại chỗ: bản chất, mức độ hiện tại và tầm quan trọng (SQUIRE 2.0 mục "
+                               "3)"),
+            ("khung_ly_thuyet", "Khung lý thuyết hoặc mô hình cải tiến và lý do kỳ vọng can thiệp có hiệu quả (vd Mô "
+                                "hình cải tiến với chu trình PDSA; SQUIRE 2.0 mục 5)"),
+            ("boi_canh", "Yếu tố bối cảnh quan trọng lúc bắt đầu và cách đánh giá bối cảnh liên tục trong suốt dự án "
+                         "(SQUIRE 2.0 mục 7, 10b)"),
+            ("can_thiep_cai_tien", "Can thiệp cải tiến mô tả đủ chi tiết để nơi khác lặp lại, kèm thành phần đội cải "
+                                   "tiến (SQUIRE 2.0 mục 8a, 8b)"),
+            ("chu_trinh_cai_tien", "Các bước triển khai và diễn tiến can thiệp theo thời gian, kể cả điều chỉnh qua "
+                                   "từng chu trình (SQUIRE 2.0 mục 13a)"),
+            ("thuoc_do", "Thước đo quá trình, thước đo kết cục và thước đo cân bằng: định nghĩa vận hành, lý do chọn, "
+                         "độ tin cậy (SQUIRE 2.0 mục 10a)"),
+            ("he_qua_ngoai_y_muon", "Cách ghi nhận hệ quả ngoài ý muốn và chi phí của can thiệp (SQUIRE 2.0 mục 13e, "
+                                    "15e)"),
+            ("ben_vung", "Kế hoạch duy trì cải tiến sau dự án và cách bàn tính bền vững (SQUIRE 2.0 mục 17b)")),
+    # 16/12/2026 (lượt trọn vòng `cohort_cai_tien_chat_luong` 1 — K17 báo SQUIRE 5, 8a, 10a, 10b, 13e, 15e, 17b thiếu dù
+    # PI đã khai đủ): SQUIRE chấm mỗi mục ở ĐÚNG phần của đề cương (khung lý thuyết ở Tổng quan, can thiệp ở mục can
+    # thiệp, thước đo và đánh giá bối cảnh ở Biến số, hệ quả ngoài ý muốn – chi phí – bền vững ở Dự kiến bàn luận); in
+    # dồn ở 4.1 «Thiết kế» thì không phần nào nhận ⇒ mỗi mục khai nơi in (`sinh_de_cuong_nop_hoi_dong.NHOM_NGOAI_4_1`)
+    "muc_tai_tong_quan": ("khung_ly_thuyet",),
+    "muc_tai_phoi_nhiem": ("can_thiep_cai_tien",),
+    "muc_tai_bien_so": ("thuoc_do", "boi_canh"),
+    "muc_tai_ban_luan": ("he_qua_ngoai_y_muon", "ben_vung"),
+    # mục SQUIRE chỉ có ở BÀI BÁO (kết quả, bàn luận) — điều nhóm thực hiện quan sát được sau triển khai, máy không viết
+    # thay: lời khai tác giả `gate_params.G7.bien_the_bao_cao[khoá]` (run_g7_auto `_khoi_bien_the_ke_thua_g7`); vắng ⇒ ô
+    # [CẦN] cùng dòng nhãn (K18 vẫn báo thiếu). (khoá, nhãn, chương của bản thảo)
+    "bao_cao_tac_gia": (
+        ("boi_canh_tuong_tac", "Yếu tố bối cảnh tương tác với can thiệp và liên quan quan sát được giữa kết cục, can "
+                               "thiệp và bối cảnh (SQUIRE 2.0 mục 13c, 13d)", "ket_qua"),
+        ("he_qua_ngoai_y_muon_thuc_te", "Hệ quả ngoài ý muốn đã ghi nhận: lợi ích, vấn đề, thất bại hoặc chi phí không "
+                                        "lường trước (SQUIRE 2.0 mục 13e)", "ket_qua"),
+        ("lien_he_muc_tieu", "Liên hệ phát hiện chính với lý do thực hiện và mục tiêu cụ thể của sáng kiến (SQUIRE "
+                             "2.0 mục 14a)", "ban_luan_ap_dung")),
+    "nguon_phuong_phap": (_SQUIRE, _ITS, _TURNER_ITS),
+})
+
+
+def bo_may(ma: Any) -> str:
+    """Mã biến thể mà BỘ MÁY phân tích hiểu: biến thể kế thừa ⇒ mã gốc; còn lại (kể cả "" và mã lạ) ⇒ chính nó."""
+    m = str(ma or "")
+    return str(BIEN_THE.get(m, {}).get("bo_may") or m)
+
+
+def muc_rieng(ma: Any) -> Tuple[Tuple[str, str], ...]:
+    """Mục RIÊNG của biến thể kế thừa (không thuộc mục của bộ máy gốc) — phần bản thảo G7 phải chép thêm vì khuôn bài
+    báo của bộ máy gốc đã có phần của gốc. Biến thể không kế thừa (hoặc mã lạ) ⇒ ()."""
+    bt = BIEN_THE.get(str(ma or ""), {})
+    goc = bt.get("bo_may")
+    if not goc:
+        return ()
+    cua_goc = {k for k, _ in BIEN_THE[goc].get("muc", ())}
+    return tuple((k, n) for k, n in bt.get("muc", ()) if k not in cua_goc)
+
 #: Tên bác sĩ hay ghim (đã chuẩn hoá thường + gạch dưới) → khoá biến thể — để G1-AUTO-02c chỉ đúng đường.
 BI_DANH: Dict[str, str] = {
     "stepped_wedge": "stepped_wedge", "steppedwedge": "stepped_wedge", "sw_crt": "stepped_wedge",
@@ -1449,6 +1530,10 @@ BI_DANH: Dict[str, str] = {
     "method_comparison": "method_agreement", "so_sanh_phuong_phap": "method_agreement",
     "dong_thuan_phuong_phap_do": "method_agreement", "agreement": "method_agreement",
 }
+
+#: 16/12/2026 — cải tiến chất lượng (SQUIRE 2.0)
+BI_DANH.update({"quality_improvement": "quality_improvement", "qi": "quality_improvement",
+                "cai_tien_chat_luong": "quality_improvement", "squire": "quality_improvement"})
 
 _KHUON_O_TRONG = re.compile(r"\[\s*C[ẦA]N|\[TBD\]|<\s*C[ẦA]N", re.IGNORECASE)
 
@@ -1507,6 +1592,10 @@ BIEN_THE_THU_NGHIEM_ICMJE = frozenset({"single_arm", "quasi_experimental"})
 #: đánh giá hồi cứu một can thiệp không do nhóm phân bổ = không) ⇒ máy KHÔNG đoán, PI khai
 #: gate_params.G1.interventional (đọc qua ``khai_can_thiep``).
 BIEN_THE_CAN_KHAI_ICMJE = frozenset({"before_after", "interrupted_time_series"})
+#: 16/12/2026: cải tiến chất lượng — ICMJE kể «quality improvement interventions» là can thiệp, nhưng chỉ khi nhóm
+#: nghiên
+#: cứu PHÂN BỔ TIẾN CỨU; đánh giá hồi cứu một sáng kiến do đơn vị triển khai thì không ⇒ PI khai, như ITS
+BIEN_THE_CAN_KHAI_ICMJE = BIEN_THE_CAN_KHAI_ICMJE | {"quality_improvement"}
 #: Lời khai «nhóm nghiên cứu có PHÂN BỔ TIẾN CỨU người tham gia vào can thiệp không» là QUYẾT ĐỊNH THIẾT KẾ ⇒ khoá
 #: chuẩn ở G1 (có trước khi lập hồ sơ đăng ký G2). ``gate_params.G8.interventional`` là khoá CŨ (trước 08/12/2026
 #: chỉ G8 đọc) — vẫn đọc làm nguồn lùi để đề tài đã khai ở G8 không phải khai lại.
@@ -1688,7 +1777,7 @@ def _tham_so_bo_tinh(ma: str, k: Optional[Mapping[str, Any]],
     n_truoc/n_sau — tham_so khai số khác ⇒ lỗi (không để bộ tính chứng lực cho một chuỗi khác chuỗi đề tài khai). Số
     điểm không hợp lệ đã bị `kiem` báo ⇒ không tiêm."""
     ra, loi = dict(ts), []
-    for khoa_khoi, khoa_ts in _THAM_SO_TU_KHOI.get(ma, ()):
+    for khoa_khoi, khoa_ts in _THAM_SO_TU_KHOI.get(bo_may(ma), ()):
         v = (k or {}).get(khoa_khoi)
         if isinstance(v, bool) or not isinstance(v, int) or v < SO_DIEM_TOI_THIEU_ITS:
             continue

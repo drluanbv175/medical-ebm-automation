@@ -1,6 +1,6 @@
 {
   "schema": "pham_vi_loai_nghien_cuu/v1",
-  "cap_nhat": "2026-12-15",
+  "cap_nhat": "2026-12-16",
   "mo_ta": "SỔ PHẠM VI LOẠI NGHIÊN CỨU — bác sĩ 15/12/2026: «Hãy đối chiếu lại tất cả cổng của hệ thống nghiên cứu và các hướng dẫn hoàn thiện một nghiên cứu y khoa chuẩn quốc tế; Hãy hoàn chỉnh mọi vấn đề của mọi loại nghiên cứu y khoa.» Mỗi loại nghiên cứu khai: chuẩn báo cáo quốc tế, đường đi trong chuỗi G0–G10 (mã chuỗi hoặc biến thể) và kịch bản giả lập trọn vòng trong CI. Sổ KHÔNG tự khai trạng thái: tools/pham_vi_nghien_cuu.py ĐO trên mã sống (skill_standards.MA_THIET_KE_CHUOI, bien_the_thiet_ke.BIEN_THE, kiem_gia_lap_16.KICH_BAN, ma trận .github/workflows/gia-lap-16.yml, config/lop_quy_chuan.json). Loại chưa có đường ⇒ CHUA_PHU, không bao giờ tính là đạt. PMID mới thêm đã tra PubMed và kiểm rút bài (check_citation_retraction.py) ngày 15/12/2026.",
   "loai": [
     {"ma": "rct", "ten": "Thử nghiệm ngẫu nhiên có đối chứng song song", "nhom": "can_thiep", "chuan_so": ["CONSORT-2025", "SPIRIT-2025"], "duong": {"loai": "ma_chuoi", "ma": "rct"}, "kich_ban": ["rct", "rct_chan_thuc"]},
@@ -36,7 +36,7 @@
     {"ma": "network_meta_analysis", "ten": "Phân tích gộp mạng lưới", "nhom": "tong_hop", "duong": {"loai": "bien_the", "ma": "network_meta_analysis"}, "kich_ban": ["sr_ma_gop_mang_luoi"]},
 
     {"ma": "pilot_feasibility", "ten": "Nghiên cứu thí điểm và khả thi", "nhom": "can_thiep", "duong": {"loai": "bien_the", "ma": "pilot_feasibility"}, "kich_ban": ["rct_thi_diem"]},
-    {"ma": "quality_improvement", "ten": "Nghiên cứu cải tiến chất lượng", "nhom": "can_thiep", "chuan_so": ["SQUIRE-2.0"], "duong": {"loai": "chua_co", "ma_chuoi_du_kien": "cohort"}, "kich_ban": []},
+    {"ma": "quality_improvement", "ten": "Nghiên cứu cải tiến chất lượng", "nhom": "can_thiep", "chuan_so": ["SQUIRE-2.0"], "duong": {"loai": "bien_the", "ma": "quality_improvement"}, "kich_ban": ["cohort_cai_tien_chat_luong"]},
     {"ma": "case_report", "ten": "Báo cáo ca lâm sàng", "nhom": "quan_sat", "chuan_so": ["CARE-2013"], "duong": {"loai": "chua_co", "ma_chuoi_du_kien": "cross_sectional"}, "kich_ban": []},
     {"ma": "consensus_delphi", "ten": "Đồng thuận chuyên gia (Delphi, nhóm danh nghĩa)", "nhom": "dong_thuan", "chuan_moi": [{"ten": "ACCORD 2024", "trich": "Gattrell WT và cs. PLoS Med 2024;21(1):e1004326", "pmid": "38261576", "doi": "10.1371/journal.pmed.1004326"}], "duong": {"loai": "chua_co", "ma_chuoi_du_kien": "cross_sectional"}, "kich_ban": []},
     {"ma": "target_trial_emulation", "ten": "Mô phỏng thử nghiệm đích bằng dữ liệu quan sát", "nhom": "quan_sat", "chuan_moi": [{"ten": "TARGET 2025", "trich": "Cashin AG và cs. BMJ 2025;390:e087179", "pmid": "40903028", "doi": "10.1136/bmj-2025-087179"}, {"ten": "TARGET 2025 (bản JAMA)", "trich": "Cashin AG và cs. JAMA 2025;334:1084-93", "pmid": "40899949", "doi": "10.1001/jama.2025.13350"}], "duong": {"loai": "chua_co", "ma_chuoi_du_kien": "cohort"}, "kich_ban": []},

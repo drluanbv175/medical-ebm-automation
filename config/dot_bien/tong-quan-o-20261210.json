@@ -141,16 +141,16 @@
       "ma": "TQO-G7-KHOA-AMSTAR",
       "chot": "[YC-06] PRIOR 18a: lời khai chất lượng từng tổng quan nằm trong khoá tác giả bộ giả lập chép",
       "tep": "tools/run_g7_auto.py",
-      "cu": "                         \"review_quality_ratings\")",
-      "moi": "                         )",
+      "cu": "                         \"review_quality_ratings\",\n",
+      "moi": "\n",
       "test": "tests/test_tong_quan_o_chong_lan_20261210.py"
     },
     {
       "ma": "TQO-DC-KHONG-IN-HAI-LAN",
       "chot": "[YC-06] đề cương: mục tiêu chuẩn chọn biến thể không in lại ở 4.1",
       "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
-      "cu": "        if khoa in bt.get(\"muc_tieu_chuan_chon\", ()):\n            continue",
-      "moi": "        pass",
+      "cu": "NHOM_NGOAI_4_1 = (\"muc_tieu_chuan_chon\", \"muc_tai_cau_hoi\",",
+      "moi": "NHOM_NGOAI_4_1 = (\"muc_tai_cau_hoi\",",
       "test": "tests/test_tong_quan_o_chong_lan_20261210.py"
     },
     {

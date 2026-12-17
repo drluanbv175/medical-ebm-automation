@@ -364,7 +364,8 @@ def nap_ngu_canh(out_dir: Path, study: str, thiet_ke: str = "", muc_tieu: Option
         nguong = float(nl) if isinstance(nl, (int, float)) and not isinstance(nl, bool) and nl > 0 else None
     mn = _tham_so_mot_nhanh(BTTK.khoi(meta)) if bt == "single_arm" else None
     return NguCanh(tk, list(muc_tieu or []), bien, list(ma_tran or []), pt, n, hoi_cuu, luong,
-                   tin_cay=tin_cay, nhan_to=nhan_to, pls=pls, bien_the=str(bt or ""), ghep_cap=ghep,
+                   # 16/12/2026: khung bảng/sơ đồ theo BỘ MÁY — biến thể kế thừa (QI ← ITS) dùng khuôn gốc
+                   tin_cay=tin_cay, nhan_to=nhan_to, pls=pls, bien_the=BTTK.bo_may(bt), ghep_cap=ghep,
                    nguong_dong_thuan=nguong, mot_nhanh=mn)
 
 

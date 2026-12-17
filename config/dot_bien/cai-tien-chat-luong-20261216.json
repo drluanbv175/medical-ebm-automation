@@ -1,0 +1,181 @@
+{
+ "ghi_chu": "Mảnh của PR biến thể cải tiến chất lượng (16/12/2026 — quality_improvement, SQUIRE 2.0, Ogrinc 2016 PMID 26369893): cơ chế biến thể KẾ THỪA BỘ MÁY (bo_may) — QI chạy bộ tính, khung biểu bảng, SAP/G6 của chuỗi thời gian ngắt quãng; SQUIRE 2.0 vào K17/K18; kịch bản giả lập trọn vòng cohort_cai_tien_chat_luong.",
+ "dot_bien": [
+  {
+   "ma": "QI-BO-MAY-GOC",
+   "chot": "[Cải tiến chất lượng] bo_may() trả mã gốc của biến thể kế thừa",
+   "tep": "tools/bien_the_thiet_ke.py",
+   "cu": "    return str(BIEN_THE.get(m, {}).get(\"bo_may\") or m)\n",
+   "moi": "    return m\n",
+   "test": "tests/test_bien_the_cai_tien_chat_luong_20261216.py"
+  },
+  {
+   "ma": "QI-KE-THUA-MUC",
+   "chot": "[Cải tiến chất lượng] Biến thể kế thừa vẫn phải khai đủ yếu tố thiết kế của bộ máy gốc (ITS)",
+   "tep": "tools/bien_the_thiet_ke.py",
+   "cu": "    ra[\"muc\"] = tuple(rieng.get(\"muc\") or ()) + tuple(BIEN_THE[goc][\"muc\"])\n",
+   "moi": "    ra[\"muc\"] = tuple(rieng.get(\"muc\") or ())\n",
+   "test": "tests/test_bien_the_cai_tien_chat_luong_20261216.py"
+  },
+  {
+   "ma": "QI-CHUAN-SQUIRE",
+   "chot": "[Cải tiến chất lượng] Sổ biến thể kéo SQUIRE 2.0 vào chuẩn báo cáo (K17/K18)",
+   "tep": "tools/bien_the_thiet_ke.py",
+   "cu": "    \"chuan_bao_cao\": (_SQUIRE,),\n",
+   "moi": "    \"chuan_bao_cao\": (),\n",
+   "test": "tests/test_bien_the_cai_tien_chat_luong_20261216.py"
+  },
+  {
+   "ma": "QI-BI-DANH-SQUIRE",
+   "chot": "[Cải tiến chất lượng] Bí danh «squire» trỏ về biến thể quality_improvement",
+   "tep": "tools/bien_the_thiet_ke.py",
+   "cu": "\"squire\": \"quality_improvement\"})",
+   "moi": "})",
+   "test": "tests/test_bien_the_cai_tien_chat_luong_20261216.py"
+  },
+  {
+   "ma": "QI-ICMJE",
+   "chot": "[Cải tiến chất lượng] Biến thể thuộc nhóm phải khai ICMJE như ITS",
+   "tep": "tools/bien_the_thiet_ke.py",
+   "cu": "BIEN_THE_CAN_KHAI_ICMJE = BIEN_THE_CAN_KHAI_ICMJE | {\"quality_improvement\"}",
+   "moi": "BIEN_THE_CAN_KHAI_ICMJE = BIEN_THE_CAN_KHAI_ICMJE | set()",
+   "test": "tests/test_bien_the_cai_tien_chat_luong_20261216.py"
+  },
+  {
+   "ma": "QI-THAM-SO-BO-MAY",
+   "chot": "[Cải tiến chất lượng] co_mau_cho_g3 đối chiếu so_diem_truoc/so_diem_sau theo bộ máy gốc",
+   "tep": "tools/bien_the_thiet_ke.py",
+   "cu": "_THAM_SO_TU_KHOI.get(bo_may(ma), ())",
+   "moi": "_THAM_SO_TU_KHOI.get(ma, ())",
+   "test": "tests/test_bien_the_cai_tien_chat_luong_20261216.py"
+  },
+  {
+   "ma": "QI-CMB-CO-BO-TINH",
+   "chot": "[Cải tiến chất lượng] Biến thể được kê là có bộ tính cỡ mẫu",
+   "tep": "tools/co_mau_bien_the.py",
+   "cu": "BIEN_THE_CO_BO_TINH = BIEN_THE_CO_BO_TINH + (\"quality_improvement\",)",
+   "moi": "BIEN_THE_CO_BO_TINH = BIEN_THE_CO_BO_TINH + ()",
+   "test": "tests/test_bien_the_cai_tien_chat_luong_20261216.py"
+  },
+  {
+   "ma": "QI-CMB-GOC-TINH",
+   "chot": "[Cải tiến chất lượng] tinh() tính biến thể kế thừa bằng bộ tính của gốc",
+   "tep": "tools/co_mau_bien_the.py",
+   "cu": "    ma = _goc(ma)\n",
+   "moi": "    ma = str(ma)\n",
+   "test": "tests/test_bien_the_cai_tien_chat_luong_20261216.py"
+  },
+  {
+   "ma": "QI-CMB-GOC-NTT",
+   "chot": "[Cải tiến chất lượng] n_toi_thieu() tính bằng bộ tính gốc, báo lại mã đã khai",
+   "tep": "tools/co_mau_bien_the.py",
+   "cu": "ma_khai, ma = ma, _goc(ma)",
+   "moi": "ma_khai, ma = ma, ma",
+   "test": "tests/test_bien_the_cai_tien_chat_luong_20261216.py"
+  },
+  {
+   "ma": "QI-KHUNG-BO-MAY",
+   "chot": "[Cải tiến chất lượng] Khung biểu bảng (sơ đồ luồng) theo bộ máy ITS",
+   "tep": "tools/khung_bieu_bang.py",
+   "cu": "bien_the=BTTK.bo_may(bt), ghep_cap=ghep,",
+   "moi": "bien_the=str(bt or \"\"), ghep_cap=ghep,",
+   "test": "tests/test_bien_the_cai_tien_chat_luong_20261216.py"
+  },
+  {
+   "ma": "QI-KB-DANG-KY",
+   "chot": "[Cải tiến chất lượng] Kịch bản cohort_cai_tien_chat_luong được đăng ký trong bộ giả lập",
+   "tep": "tools/gia_lap_bien_the_kho.py",
+   "cu": "kb[\"thuan_tap_cai_tien_cl\"] = _cai_tien_chat_luong(kb[\"thuan_tap_its\"], vi)",
+   "moi": "pass",
+   "test": "tests/test_bien_the_cai_tien_chat_luong_20261216.py"
+  },
+  {
+   "ma": "QI-NGOAI-4-1",
+   "chot": "[Cải tiến chất lượng] Khối 4.1 bỏ mục biến thể đã khai nơi in khác (nhóm đặt chỗ)",
+   "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
+   "cu": "        if any(khoa in bt.get(nhom, ()) for nhom in NHOM_NGOAI_4_1):\n",
+   "moi": "        if False:\n",
+   "test": "tests/test_bien_the_cai_tien_chat_luong_20261216.py"
+  },
+  {
+   "ma": "QI-IN-TONG-QUAN",
+   "chot": "[Cải tiến chất lượng] Khung lý thuyết của biến thể in ở mục Khung lý thuyết của Tổng quan (SQUIRE 5)",
+   "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
+   "cu": "    bt_tq = [x for d in dong_muc_bien_the(n, \"muc_tai_tong_quan\", gach_dau=False) for x in (d, \"\")]\n",
+   "moi": "    bt_tq = []\n",
+   "test": "tests/test_bien_the_cai_tien_chat_luong_20261216.py"
+  },
+  {
+   "ma": "QI-IN-PHOI-NHIEM",
+   "chot": "[Cải tiến chất lượng] Can thiệp cải tiến in ở mục phơi nhiễm/can thiệp (SQUIRE 8a)",
+   "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
+   "cu": "        dong += dong_muc_bien_the(n, \"muc_tai_phoi_nhiem\") + [\"\"]\n",
+   "moi": "        dong += [\"\"]\n",
+   "test": "tests/test_bien_the_cai_tien_chat_luong_20261216.py"
+  },
+  {
+   "ma": "QI-IN-BIEN-SO",
+   "chot": "[Cải tiến chất lượng] Thước đo và đánh giá bối cảnh in ở mục Biến số (SQUIRE 10a, 10b)",
+   "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
+   "cu": "    dong += dong_muc_bien_the(n, \"muc_tai_bien_so\")\n",
+   "moi": "    dong += []\n",
+   "test": "tests/test_bien_the_cai_tien_chat_luong_20261216.py"
+  },
+  {
+   "ma": "QI-IN-BAN-LUAN",
+   "chot": "[Cải tiến chất lượng] Hệ quả ngoài ý muốn, chi phí, bền vững in ở tiểu mục bàn luận (SQUIRE 13e, 15e, 17b)",
+   "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
+   "cu": "    rieng = dong_muc_bien_the(n, \"muc_tai_ban_luan\")\n",
+   "moi": "    rieng = []\n",
+   "test": "tests/test_bien_the_cai_tien_chat_luong_20261216.py"
+  },
+  {
+   "ma": "QI-G7-NOI-KHOI",
+   "chot": "[Cải tiến chất lượng] Bản thảo G7 nối khối biến thể kế thừa vào khối chuẩn báo cáo",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    for k, v in _khoi_bien_the_ke_thua_g7(meta, design_code).items():\n",
+   "moi": "    for k, v in {}.items():\n",
+   "test": "tests/test_bien_the_cai_tien_chat_luong_20261216.py"
+  },
+  {
+   "ma": "QI-G7-MUC-RIENG",
+   "chot": "[Cải tiến chất lượng] Bản thảo G7 chỉ chép mục RIÊNG của biến thể kế thừa (khuôn gốc đã có mục gốc)",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    rieng = BTTK.muc_rieng(ma)\n",
+   "moi": "    rieng = tuple(BTTK.BIEN_THE.get(ma, {}).get(\"muc\", ()))\n",
+   "test": "tests/test_bien_the_cai_tien_chat_luong_20261216.py"
+  },
+  {
+   "ma": "QI-G7-LOI-KHAI",
+   "chot": "[Cải tiến chất lượng] Bản thảo G7 chép lời khai tác giả cho mục chỉ có ở bài báo (SQUIRE 13c, 13e, 14a)",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "        ra[chuong] += [_dong_khai(ten, _ha_dau(_gia_tri_chot(loi.get(khoa))).rstrip(\".\"),\n",
+   "moi": "        ra[chuong] += [_dong_khai(ten, \"\",\n",
+   "test": "tests/test_bien_the_cai_tien_chat_luong_20261216.py"
+  },
+  {
+   "ma": "QI-G7-KHOA-KHAI",
+   "chot": "[Cải tiến chất lượng] Giả lập chép lời khai bien_the_bao_cao trước lượt sinh G7",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "                         \"bien_the_bao_cao\")\n",
+   "moi": "                         )\n",
+   "test": "tests/test_bien_the_cai_tien_chat_luong_20261216.py"
+  },
+  {
+   "ma": "QI-K18-MUC-6",
+   "chot": "[Cải tiến chất lượng] K18 SQUIRE 6 chấm câu mục tiêu văn xuôi của bài báo",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "    (\"SQUIRE 2.0\", \"6\"): _g((\"gioi_thieu\", \"tom_tat\"), \"Nêu mục đích của dự án và của bài báo.\",\n",
+   "moi": "    (\"SQUIRE 2.0\", \"6-tat\"): _g((\"gioi_thieu\", \"tom_tat\"), \"Nêu mục đích của dự án và của bài báo.\",\n",
+   "test": "tests/test_bien_the_cai_tien_chat_luong_20261216.py"
+  },
+  {
+   "ma": "QI-MUC-RIENG",
+   "chot": "[Cải tiến chất lượng] muc_rieng bỏ mục của bộ máy gốc",
+   "tep": "tools/bien_the_thiet_ke.py",
+   "cu": "    return tuple((k, n) for k, n in bt.get(\"muc\", ()) if k not in cua_goc)\n",
+   "moi": "    return tuple(bt.get(\"muc\", ()))\n",
+   "test": "tests/test_bien_the_cai_tien_chat_luong_20261216.py"
+  }
+ ]
+}
