@@ -208,6 +208,19 @@ tính lại:
     (tests/test_bien_the_di_truyen_20261217.py). Bộ tính KHÔNG hiệu chỉnh đa so sánh nhiều biến thể (toàn hệ gen),
     KHÔNG xử lý phân tầng quần thể, haplotype, kiểu gen thiếu hay người có họ hàng — ngoài phạm vi bộ máy G6.
 
+  • factorial_rct (17/12/2026, phạm vi mọi loại nghiên cứu — loại 13/23) — THỬ NGHIỆM GIAI THỪA 2 × 2, kết cục
+    liên tục: cỡ mẫu theo lực của phân tích GIAI THỪA («at-the-margins» — phân tích chính của bộ máy G6
+    `mo_hinh_giai_thua`: hồi quy tuyến tính hiệu chỉnh yếu tố kia). Mỗi so sánh chính dùng MỌI người: N/2 được
+    phân A so với N/2 không được phân A, nên với bốn ô bằng nhau Var(β̂_A) = 4σ²(1 − ρ²)/N và
+        N = 4(z₁₋α/₂ + z₁₋β)²σ²(1 − ρ²)/Δ²   cho MỖI yếu tố, lấy N lớn hơn, làm tròn lên bội số của 4
+    (ρ = tương quan kết cục với giá trị nền khi phân tích ANCOVA — mặc định 0, tức không tính lợi ích ANCOVA).
+    GIẢ ĐỊNH KHÔNG TƯƠNG TÁC (CONSORT giai thừa 2023 mục 7a đòi nêu): khi có tương tác, β_A là hiệu ứng TRUNG BÌNH
+    và lực ở trên không còn đúng. Ước lượng tương tác β_AB có Var = 16σ²(1 − ρ²)/N — gấp 4 lần — nên phát hiện
+    tương tác cùng độ lớn cần khoảng 4N (Montgomery, Peters & Little 2003, PMID 14633287); khai
+    `delta_tuong_tac` thì bộ tính BÁO lực cho tương tác (không dùng để quyết định N). Kiểm ĐỘC LẬP cùng mô phỏng
+    (tests/test_bien_the_giai_thua_20261217.py). Ngoài phạm vi: kết cục nhị phân/thời gian đến biến cố, giai
+    thừa một phần/bộ phận, hơn hai yếu tố, ngẫu nhiên theo cụm, hiệu chỉnh đa so sánh giữa hai yếu tố.
+
 CHƯA ĐO ĐƯỢC (⚪ — việc hệ phải xây tiếp, KHÔNG xanh): MR kết cục nhị phân, và trước–sau KHÔNG ghép cặp — chưa có bộ
 tính; `co_mau` của chúng vẫn do thống kê viên tính và khai nguồn.
 
@@ -232,6 +245,7 @@ tính không bịa tham số.
     python3 tools/co_mau_bien_the.py sinh-thai --rr 1.031 --delta 10 --sd-x 12 --ky-vong 60 --qua-phan-tan 0.02 \
         --r2 0.25
     python3 tools/co_mau_bien_the.py di-truyen --or-moi-alen 1.6 --maf 0.12 --ty-le-chung 3
+    python3 tools/co_mau_bien_the.py giai-thua --delta-a 5 --delta-b 5 --sd 22
 """
 
 from __future__ import annotations
@@ -274,6 +288,8 @@ BIEN_THE_CO_BO_TINH = BIEN_THE_CO_BO_TINH + ("ecological",)
 #: 17/12/2026: liên quan di truyền — số ca/chứng theo lực của kiểm định xu hướng Cochran–Armitage trên bảng kiểu gen
 #: (Slager & Schaid 2001; Sasieni 1997)
 BIEN_THE_CO_BO_TINH = BIEN_THE_CO_BO_TINH + ("genetic_association",)
+#: 17/12/2026: thử nghiệm giai thừa 2 × 2 — N theo lực của phân tích giai thừa cho từng yếu tố (Montgomery 2003)
+BIEN_THE_CO_BO_TINH = BIEN_THE_CO_BO_TINH + ("factorial_rct",)
 #: 11/12/2026 (YC-06): n_of_1 có bộ tính (Jiang 2025 + Senn 2019) ⇒ không còn biến thể «rieng» nào chưa có bộ tính.
 BIEN_THE_CHUA_CO_BO_TINH: tuple = ()
 SO_CUM_TOI_DA = 2000
@@ -306,6 +322,9 @@ NGUON_BO_TINH = {"stepped_wedge": "Hussey & Hughes 2007, PMID 16829207", "single
                  # 17/12/2026: liên quan di truyền — lực của kiểm định xu hướng Armitage KHÔNG giả định Hardy–Weinberg,
                  # phân tích theo kiểu gen (điểm 0, 1, 2)
                  "genetic_association": "Slager & Schaid 2001, PMID 11588398; Sasieni 1997, PMID 9423247",
+                 # 17/12/2026: thử nghiệm giai thừa — lực của phân tích giai thừa (at-the-margins), giả định không
+                 # tương tác; báo cáo theo CONSORT giai thừa 2023
+                 "factorial_rct": "Montgomery 2003, PMID 14633287; Kahan 2023, PMID 38051324",
                  # 15/12/2026 — thí điểm/khả thi: cỡ mẫu theo ĐỘ CHÍNH XÁC của chỉ số khả thi, sàn Teare 2014 khi thí
                  # điểm phải ước lượng độ lệch chuẩn của kết cục liên tục cho thử nghiệm xác định
                  "pilot_feasibility": ("Cocks & Torgerson 2013, PMID 23195919; Teare 2014, PMID 24993581; KTC Wilson — "
@@ -332,7 +351,9 @@ SO_NHOM = {"stepped_wedge": 2, "single_arm": 1, "mendelian_randomization": 1, "c
            # nghiên cứu sinh thái: một tập khu vực, phơi nhiễm liên tục — không có nhóm so sánh
            "ecological": 1,
            # thí điểm/khả thi: hai nhóm phân bổ ngẫu nhiên 1:1 — chỉ số khả thi ước lượng trên CẢ mẫu
-           "pilot_feasibility": 2}
+           "pilot_feasibility": 2,
+           # thử nghiệm giai thừa 2 × 2: BỐN nhóm điều trị (chứng kép, chỉ A, chỉ B, A + B), N chia đều bốn ô
+           "factorial_rct": 4}
 #: Đơn vị của `n` mà bộ tính trả — mặc định «nguoi»; G3 KHÔNG bù bỏ cuộc cho điểm thời gian của chuỗi tổng hợp.
 DON_VI = {"interrupted_time_series": "diem_thoi_gian", "ecological": "khu_vuc"}
 #: 10/12/2026 (YC-06 — trọn vòng ngẫu nhiên Mendel): bộ tính quyết định N theo LỰC KIỂM ĐỊNH H0 (Brion 2013: lực phát
@@ -356,6 +377,8 @@ N_SCCS_TOI_DA = 200_000
 N_SINH_THAI_TOI_DA = 1_000_000
 #: số ca của nghiên cứu liên quan di truyền (biến thể hiếm với OR gần 1 cần cỡ ngân hàng sinh học)
 N_DI_TRUYEN_TOI_DA = 10_000_000
+#: tổng số người của thử nghiệm giai thừa (các thử nghiệm giai thừa lớn nhất ~10⁵ người)
+N_GIAI_THUA_TOI_DA = 1_000_000
 N_CHUOI_CA_TOI_DA = 100_000
 N_CUA_1_TOI_DA = 100_000
 
@@ -1369,6 +1392,106 @@ def _tinh_di_truyen(tham_so: Mapping[str, Any]) -> Dict[str, Any]:
             "can_co": [_nghin(kq["n_ca"]) + " ca", _nghin(kq["n_chung"]) + " chứng"]}
 
 
+# ─────────────────────────────────────────── thử nghiệm giai thừa 2 × 2 (Montgomery 2003; CONSORT giai thừa 2023)
+def _kiem_giai_thua(delta_a: float, delta_b: float, sd: float, rho: float, alpha: float, luc: float) -> None:
+    for ten, d in (("delta_a", delta_a), ("delta_b", delta_b)):
+        if not (math.isfinite(d) and d != 0):
+            raise ValueError(f"{ten} (hiệu số trung bình cần phát hiện của yếu tố) phải là số hữu hạn ≠ 0")
+    if not (math.isfinite(sd) and sd > 0):
+        raise ValueError("sd (độ lệch chuẩn của kết cục) phải > 0")
+    if not (math.isfinite(rho) and 0 <= rho < 1):
+        raise ValueError("tuong_quan_nen (tương quan kết cục–giá trị nền cho ANCOVA) phải trong [0; 1)")
+    if not 0 < alpha < 1 or not 0 < luc < 1:
+        raise ValueError("0 < alpha < 1 và 0 < luc < 1")
+
+
+def luc_giai_thua(n: int, delta: float, sd: float, tuong_quan_nen: float = 0.0, alpha: float = 0.05,
+                  he_so_var: float = 4.0) -> float:
+    """Lực hai phía (xấp xỉ chuẩn) của một hệ số trong thử nghiệm giai thừa 2 × 2 cân bằng với tổng n người:
+    Φ(|Δ|·√n/(σ√(he_so_var·(1 − ρ²))) − z₁₋α/₂). he_so_var = 4 cho hiệu ứng CHÍNH của một yếu tố (phân tích giai
+    thừa: N/2 so với N/2), 16 cho TƯƠNG TÁC β_AB (Montgomery 2003)."""
+    _kiem_giai_thua(delta, delta, sd, tuong_quan_nen, alpha, 0.5)
+    if n < 4:
+        return 0.0
+    se = sd * math.sqrt(he_so_var * (1 - tuong_quan_nen ** 2) / n)
+    return _N.cdf(abs(delta) / se - _N.inv_cdf(1 - alpha / 2))
+
+
+def co_mau_giai_thua(delta_a: float, delta_b: float, sd: float, tuong_quan_nen: float = 0.0, alpha: float = 0.05,
+                     luc: float = 0.80) -> Dict[str, Any]:
+    """N nhỏ nhất (bội số của 4, bốn ô bằng nhau) để phân tích giai thừa đạt lực cho CẢ HAI yếu tố:
+    N_x = 4(z₁₋α/₂ + z₁₋β)²σ²(1 − ρ²)/Δ_x², N = ⌈max(N_A, N_B)/4⌉·4 — giả định không tương tác."""
+    _kiem_giai_thua(delta_a, delta_b, sd, tuong_quan_nen, alpha, luc)
+    z = _N.inv_cdf(1 - alpha / 2) + _N.inv_cdf(luc)
+    can = {k: 4 * z * z * sd * sd * (1 - tuong_quan_nen ** 2) / (d * d)
+           for k, d in (("a", delta_a), ("b", delta_b))}
+    lon = max(can.values())
+    if lon > N_GIAI_THUA_TOI_DA:
+        raise ValueError(f"cần khoảng {_nghin(math.ceil(lon))} người > trần {_nghin(N_GIAI_THUA_TOI_DA)} — hiệu số "
+                         "cần phát hiện quá nhỏ so với độ lệch chuẩn")
+    n = max(8, 4 * math.ceil(lon / 4 - 1e-9))
+    return {"n": n, "moi_o": n // 4, "moi_nhanh_bien": n // 2, "n_a_lien_tuc": can["a"], "n_b_lien_tuc": can["b"],
+            "yeu_to_quyet_dinh": "a" if can["a"] >= can["b"] else "b",
+            "luc_a": luc_giai_thua(n, delta_a, sd, tuong_quan_nen, alpha),
+            "luc_b": luc_giai_thua(n, delta_b, sd, tuong_quan_nen, alpha),
+            "luc": min(luc_giai_thua(n, delta_a, sd, tuong_quan_nen, alpha),
+                       luc_giai_thua(n, delta_b, sd, tuong_quan_nen, alpha))}
+
+
+def _tinh_giai_thua(tham_so: Mapping[str, Any]) -> Dict[str, Any]:
+    """Nhánh thử nghiệm giai thừa 2 × 2 của `tinh`: delta_a, delta_b (hiệu số trung bình cần phát hiện của từng yếu
+    tố, đơn vị kết cục), sd (độ lệch chuẩn kết cục); tuỳ chọn tuong_quan_nen (ρ, ANCOVA; mặc định 0), delta_tuong_tac
+    (chỉ để BÁO lực cho tương tác), n (tổng số người đã khai, bội số của 4), alpha, luc."""
+    loi: List[str] = []
+    so = {}
+    for khoa, nhan in (("delta_a", "hiệu số trung bình cần phát hiện của yếu tố A"),
+                       ("delta_b", "hiệu số trung bình cần phát hiện của yếu tố B"),
+                       ("sd", "độ lệch chuẩn của kết cục")):
+        so[khoa] = _so(tham_so.get(khoa))
+        if so[khoa] is None:
+            loi.append(f"co_mau.tham_so thiếu/không phải số «{khoa}» — {nhan}")
+    if loi:
+        return {"loi": loi, "ket_qua": None, "mo_ta": "", "can_co": []}
+    alpha = _so(tham_so.get("alpha")) or 0.05
+    luc = _so(tham_so.get("luc")) or 0.80
+    rho = _so(tham_so.get("tuong_quan_nen"))
+    rho = 0.0 if rho is None else rho
+    d_tt = _so(tham_so.get("delta_tuong_tac"))
+    n_khai = _so(tham_so.get("n"))
+    da, db, sd = so["delta_a"], so["delta_b"], so["sd"]
+    try:
+        kq = co_mau_giai_thua(da, db, sd, rho, alpha, luc)
+        if n_khai is not None:
+            if int(n_khai) != n_khai or n_khai < 8 or int(n_khai) % 4 or n_khai > N_GIAI_THUA_TOI_DA:
+                raise ValueError("n (tổng số người) phải là số nguyên ≥ 8, bội số của 4 — bốn ô bằng nhau")
+            n_ = int(n_khai)
+            la, lb = (luc_giai_thua(n_, d, sd, rho, alpha) for d in (da, db))
+            if min(la, lb) < luc:
+                loi.append(f"n={n_} chỉ đạt lực {_pt(la)} (yếu tố A) và {_pt(lb)} (yếu tố B) — cần ≥ "
+                           f"{_nghin(kq['n'])} người cho lực {_pt(luc, 0)} ở cả hai yếu tố")
+            kq = {**kq, "n": n_, "moi_o": n_ // 4, "moi_nhanh_bien": n_ // 2, "luc_a": la, "luc_b": lb,
+                  "luc": min(la, lb)}
+        if d_tt is not None:
+            if not (math.isfinite(d_tt) and d_tt != 0):
+                raise ValueError("delta_tuong_tac phải là số hữu hạn ≠ 0")
+            kq["luc_tuong_tac"] = luc_giai_thua(kq["n"], d_tt, sd, rho, alpha, he_so_var=16.0)
+    except ValueError as exc:
+        return {"loi": [f"bộ tính không chạy được: {exc}"], "ket_qua": None, "mo_ta": "", "can_co": []}
+    ancova = (f", tương quan kết cục–giá trị nền ρ {_vs(rho)} (ANCOVA, nhân phương sai với 1 − ρ²)" if rho else
+              " (không tính lợi ích của hiệu chỉnh giá trị nền)")
+    tuong_tac = (f"; lực cho TƯƠNG TÁC cỡ {_vs(abs(d_tt))} chỉ {_pt(kq['luc_tuong_tac'])} — thử nghiệm KHÔNG đủ lực "
+                 "phát hiện tương tác" if d_tt is not None else "")
+    # «lực mẫu», «công thức» (17/12/2026): CONSORT giai thừa 2023 mục 7a đòi nêu cách tính cỡ mẫu và giả định tương tác
+    mo_ta = (f"{_nghin(kq['n'])} người ({_nghin(kq['moi_o'])} mỗi nhóm điều trị trong bốn nhóm, "
+             f"{_nghin(kq['moi_nhanh_bien'])} mỗi nhánh của từng so sánh chính) cho thử nghiệm giai thừa 2 × 2 — "
+             f"lực mẫu {_pt(kq['luc_a'])} phát hiện hiệu số {_vs(abs(da))} của yếu tố A và {_pt(kq['luc_b'])} "
+             f"phát hiện hiệu số {_vs(abs(db))} của yếu tố B trong phân tích giai thừa (hiệu chỉnh yếu tố kia), "
+             f"độ lệch chuẩn {_vs(sd)}{ancova}; công thức N = 4(z₁₋α/₂ + z₁₋β)²σ²(1 − ρ²)/Δ² cho mỗi yếu tố, lấy "
+             f"N lớn hơn (Montgomery 2003), α hai phía {_vs(alpha)} cho mỗi so sánh chính; GIẢ ĐỊNH KHÔNG TƯƠNG "
+             f"TÁC giữa hai yếu tố — phát hiện tương tác cùng độ lớn cần khoảng 4 lần cỡ mẫu{tuong_tac}")
+    return {"loi": loi, "ket_qua": kq, "mo_ta": mo_ta, "can_co": [_nghin(kq["n"]) + " người"]}
+
+
 # ───────────────────────────────────────────────── trọng số nghịch đảo xác suất điều trị theo điểm xu hướng (Austin
 #2021) : 06/12/2026 (phần B M3 đánh giá cổng G6 — kịch bản trọn vòng thuan_tap_diem_xu_huong). Lưới tích phân hình thang
 #trên : X ~ N(0, 1), [−9; 9], bước 0,01 (đo 06/12/2026: VIF lệch < 1e-5 tương đối so với bước 0,005 khi c ≤ 0,83).
@@ -2282,6 +2405,8 @@ def tinh(ma: str, tham_so: Mapping[str, Any]) -> Dict[str, Any]:
         return _tinh_sinh_thai(tham_so)
     if ma == "genetic_association":
         return _tinh_di_truyen(tham_so)
+    if ma == "factorial_rct":
+        return _tinh_giai_thua(tham_so)
     if ma == "pilot_feasibility":
         return _tinh_thi_diem(tham_so)
     if ma == "mendelian_randomization":
@@ -2466,6 +2591,10 @@ _KHOA_HIEU_UNG["ecological"] = "rr"
 # yếu nhân hệ số trên thang log như HR (OR 0,6 × 0,8 không phải «hiệu ứng nhỏ hơn» khi OR < 1)
 _KHOA_SO_KHAI["genetic_association"] = "n"
 _KHOA_HIEU_UNG["genetic_association"] = "or_moi_alen"
+# 17/12/2026 — thử nghiệm giai thừa: «số đã khai» là tổng số người; HAI hiệu ứng (delta_a, delta_b) cùng nhân hệ số
+# trong bảng độ nhạy (nhánh riêng ở n_toi_thieu) — khoá hiệu ứng ghi delta_a cho nhánh chung
+_KHOA_SO_KHAI["factorial_rct"] = "n"
+_KHOA_HIEU_UNG["factorial_rct"] = "delta_a"
 
 
 def n_toi_thieu(ma: str, tham_so: Mapping[str, Any], he_so: float = 1.0, luc: Optional[float] = None,
@@ -2520,6 +2649,11 @@ def n_toi_thieu(ma: str, tham_so: Mapping[str, Any], he_so: float = 1.0, luc: Op
             shr = _so(ts.get(k_hr))
             if shr is not None and shr > 0:
                 ts[k_hr] = math.exp(math.log(shr) * he_so)
+        elif ma == "factorial_rct":
+            # hai so sánh chính — nhân CẢ HAI hiệu số (nhân mỗi delta_a thì yếu tố B vẫn quyết định N khi Δ_B nhỏ hơn)
+            for k_d in ("delta_a", "delta_b", "delta_tuong_tac"):
+                if _so(ts.get(k_d)) is not None:
+                    ts[k_d] = _so(ts[k_d]) * he_so
         elif ma == "count_outcome":
             # tỷ số tỷ suất: nhân hệ số trên thang LOG như SHR; «r1» đổi về irr trước
             irr, r0 = _so(ts.get("irr")), _so(ts.get("r0"))
@@ -2642,6 +2776,14 @@ def main(argv: Optional[List[str]] = None) -> int:
     dt.add_argument("--luc", type=float, default=0.80)
     dt.add_argument("--se-gioi-han", choices=sorted(SE_GIOI_HAN), default="bland_altman_1999",
                     help="SE của giới hạn đồng thuận trong quy tắc kết luận (mặc định: công thức G6 tính)")
+    gt = sub.add_parser("giai-thua", help="thử nghiệm giai thừa 2 × 2 — lực phân tích giai thừa (Montgomery 2003)")
+    gt.add_argument("--delta-a", type=float, required=True, help="hiệu số trung bình cần phát hiện của yếu tố A")
+    gt.add_argument("--delta-b", type=float, required=True, help="hiệu số trung bình cần phát hiện của yếu tố B")
+    gt.add_argument("--sd", type=float, required=True, help="độ lệch chuẩn của kết cục")
+    gt.add_argument("--tuong-quan-nen", type=float, default=0.0, help="ρ kết cục–giá trị nền (ANCOVA)")
+    gt.add_argument("--delta-tuong-tac", type=float, default=None, help="chỉ để báo lực cho tương tác")
+    gt.add_argument("--alpha", type=float, default=0.05)
+    gt.add_argument("--luc", type=float, default=0.80)
     de = sub.add_parser("delphi", help="đồng thuận chuyên gia Delphi — số mời để vòng cuối đủ hội đồng (Akins 2005)")
     de.add_argument("--n-toi-thieu", type=int, default=23, help="số người phản hồi tối thiểu ở vòng cuối")
     de.add_argument("--so-vong", type=int, required=True)
@@ -2694,6 +2836,15 @@ def main(argv: Optional[List[str]] = None) -> int:
             if kq["loi"]:
                 raise ValueError("; ".join(kq["loi"]))
             print(f"Liên quan di truyền: {kq['mo_ta']}")
+        elif a.lenh == "giai-thua":
+            ts_gt = {"delta_a": a.delta_a, "delta_b": a.delta_b, "sd": a.sd, "tuong_quan_nen": a.tuong_quan_nen,
+                     "alpha": a.alpha, "luc": a.luc}
+            if a.delta_tuong_tac is not None:
+                ts_gt["delta_tuong_tac"] = a.delta_tuong_tac
+            kq = tinh("factorial_rct", ts_gt)
+            if kq["loi"]:
+                raise ValueError("; ".join(kq["loi"]))
+            print(f"Thử nghiệm giai thừa: {kq['mo_ta']}")
         elif a.lenh == "sccs":
             kq = tinh("self_controlled_case_series", {"irr": a.irr, "cua_so": a.cua_so, "quan_sat": a.quan_sat,
                                                       "ty_le_phoi_nhiem": a.ty_le_phoi_nhiem, "alpha": a.alpha,

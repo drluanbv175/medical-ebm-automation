@@ -206,6 +206,17 @@ _SLAGER_SCHAID_2001 = ("Slager & Schaid 2001 (lực và cỡ mẫu cho kiểm đ
                        "Slager SL, Schaid DJ. Hum Hered 2001;52(3):149-53", "11588398")
 _PRICE_2006 = ("Price 2006 (hiệu chỉnh phân tầng quần thể bằng thành phần chính)",
                "Price AL và cs. Nat Genet 2006;38(8):904-9", "16862161")
+#: 17/12/2026 (phạm vi mọi loại nghiên cứu — thử nghiệm ngẫu nhiên giai thừa, loại 13/23): tra PubMed 17/12/2026 (tiêu
+#: đề, tác giả, tạp chí, tập/số/trang khớp). PMID 38051324 · DOI 10.1001/jama.2023.19793 — Kahan 2023 (CONSORT mở rộng
+#: cho thử nghiệm ngẫu nhiên giai thừa): sửa 16 mục và thêm mục 18b của CONSORT 2010 (đọc toàn văn PMC7617336, Bảng 2;
+#: bảng kiểm mang giấy phép CC BY-NC-ND 4.0 ⇒ hệ chỉ lưu mã mục + chủ đề, tiêu chí do hệ viết). PMID 14633287 · DOI
+#: 10.1186/1471-2288-3-26 — Montgomery 2003: thiết kế, phân tích và trình bày thử nghiệm giai thừa (phân tích giai
+#: thừa «ở biên» khi giả định không tương tác; phát hiện tương tác cùng độ lớn cần cỡ mẫu khoảng gấp bốn).
+#: tên «CONSORT factorial 2023» là KHOÁ chuẩn báo cáo (khớp `config/lop_quy_chuan.json` mã CONSORT-FACTORIAL-2023 và
+#: bảng tiêu chí `tieu_chi_chuan_de_cuong.BANG`) — đổi chữ ở đây là gãy cả hai nơi
+_CONSORT_GIAI_THUA = ("CONSORT factorial 2023", "Kahan BC và cs. JAMA 2023;330(21):2106-14", "38051324")
+_MONTGOMERY_2003 = ("Montgomery 2003 (thiết kế, phân tích và trình bày thử nghiệm ngẫu nhiên giai thừa)",
+                    "Montgomery AA, Peters TJ, Little P. BMC Med Res Methodol 2003;3:26", "14633287")
 #: 16/12/2026 (phạm vi mọi loại nghiên cứu — báo cáo ca): CARE 2013 (13 nhóm, 23 mục nguyên văn ở
 #: `chuan_bao_cao_items.CARE_2013_ITEMS`), bản giải thích CARE 2017 và công cụ chất lượng phương pháp của
 #: Murad 2018 — tra PubMed 16/12/2026 (PMID 24228906 · DOI 10.1186/1752-1947-7-223; PMID 28529185 · DOI
@@ -2232,6 +2243,115 @@ BIEN_THE["genetic_association"] = {
     },
 }
 
+#: 17/12/2026 — THỬ NGHIỆM NGẪU NHIÊN GIAI THỪA 2 × 2 (factorial RCT, loại 13/23). Hai can thiệp A và B được đánh giá
+#: trong CÙNG một thử nghiệm: mỗi người được phân ngẫu nhiên vào một trong bốn nhóm điều trị (chứng kép · chỉ A · chỉ B
+#: · A + B). Mã chuỗi RCT so sánh HAI nhóm song song theo một biến nhóm nên không có đường cho hai so sánh chính trên
+#: cùng người tham gia, ước lượng tương tác và báo cáo theo bốn nhóm điều trị ⇒ bộ máy RIÊNG (`mo_hinh_giai_thua.py`,
+#: họ «giai_thua» độc quyền của hop_dong_sap): hồi quy tuyến tính theo A + B (phân tích giai thừa, hiệu chỉnh yếu tố
+#: kia), mô hình có số hạng tương tác, phân tích nhiều nhánh so với chứng kép. Báo cáo theo CONSORT mở rộng cho thử
+#: nghiệm giai thừa 2023 (Kahan 2023) — sửa 16 mục và thêm mục 18b (dữ liệu theo nhóm điều trị).
+BIEN_THE["factorial_rct"] = {
+    "ten": "thử nghiệm ngẫu nhiên giai thừa 2 × 2 (factorial), hai can thiệp, kết cục liên tục",
+    "ma_chuoi": ("rct",),
+    "nhan_thiet_ke": "Thử nghiệm ngẫu nhiên giai thừa 2 × 2 (2 × 2 factorial randomised trial)",
+    "chuan_bao_cao": (_CONSORT_GIAI_THUA,),
+    "ghi_chu_chuan": ("CONSORT mở rộng cho thử nghiệm ngẫu nhiên giai thừa 2023 (Kahan 2023, PMID 38051324): tiêu đề "
+                      "nêu thiết kế giai thừa (1a), lý do dùng thiết kế và có nhằm đánh giá tương tác hay không (2a), "
+                      "các so sánh chính (2b), loại giai thừa, số yếu tố và mức (3a), cỡ mẫu cho từng so sánh chính "
+                      "(7a), ngẫu nhiên hoá (8b), đích ước lượng và cách đánh giá tương tác (12a), báo cáo theo từng "
+                      "so sánh chính (13a, 15, 16, 17a, 19) và theo từng nhóm điều trị (18b mới)"),
+    "danh_gia_sai_lech": ("RoB 2 (Sterne 2019, PMID 31462531) cho TỪNG so sánh chính — mỗi yếu tố là một so sánh ngẫu "
+                          "nhiên riêng; đánh giá thêm sai lệch do tương tác giữa hai can thiệp và do nhóm A + B nhận "
+                          "nhiều tiếp xúc hơn (Kahan 2023, PMID 38051324)",),
+    "muc": (("ly_do_giai_thua", "Lý do dùng thiết kế giai thừa — vì sao đánh giá hai can thiệp trong cùng thử nghiệm, "
+                                "và thử nghiệm có nhằm đánh giá tương tác giữa hai can thiệp hay không (CONSORT giai "
+                                "thừa 2023 mục 2a)"),
+            ("yeu_to_muc", "Loại thiết kế giai thừa (đầy đủ hay bộ phận), số yếu tố, các mức của từng yếu tố, các nhóm "
+                           "điều trị tạo thành và tỷ lệ phân bổ (CONSORT giai thừa 2023 mục 3a)"),
+            ("so_sanh_chinh", "Các so sánh chính — với mỗi yếu tố, những nhóm điều trị nào tạo thành so sánh và mục "
+                              "tiêu cụ thể của từng so sánh (CONSORT giai thừa 2023 mục 2b)"),
+            ("gia_dinh_tuong_tac", "Giả định về tương tác giữa hai yếu tố khi tính cỡ mẫu — có giả định không tương "
+                                   "tác hay không, căn cứ, và lực phát hiện tương tác của cỡ mẫu đã chọn (CONSORT giai "
+                                   "thừa 2023 mục 7a; Montgomery 2003, PMID 14633287)"),
+            ("dich_uoc_luong", "Đích ước lượng và cách ước lượng của từng so sánh chính — phân tích giai thừa (mọi "
+                               "người được phân yếu tố so với mọi người không được phân, hiệu chỉnh yếu tố kia) hay "
+                               "phân tích nhiều nhánh, chọn định trước hay theo kiểm định tương tác, cách đánh giá và "
+                               "báo cáo tương tác (CONSORT giai thừa 2023 mục 12a)"),
+            ("ngau_nhien_giai_thua", "Ngẫu nhiên hoá — một lần vào bốn nhóm điều trị hay theo từng yếu tố, cùng thời "
+                                     "điểm hay khác thời điểm, loại ngẫu nhiên hoá và các hạn chế như khối, phân tầng "
+                                     "(CONSORT giai thừa 2023 mục 8b)")),
+    # cỡ mẫu: hiệu số trung bình của từng yếu tố trong phân tích giai thừa (giả định KHÔNG tương tác), phương sai
+    # 4σ²(1 − ρ²)/N; lực phát hiện tương tác cùng độ lớn kèm theo (hệ số 16) — bộ tính `co_mau_bien_the._tinh_giai_thua`
+    "co_mau": "rieng", "nguon_co_mau": (_MONTGOMERY_2003,),
+    "nguon_phuong_phap": (_CONSORT_GIAI_THUA, _MONTGOMERY_2003),
+    # §4: KHÔNG viết «độ nhạy» (họ roc), «logistic»/«tỷ số chênh», «Cox»/«hazard», «hỗn hợp»/«đo lặp», «phân tích gộp»,
+    # «Poisson», «một nhánh», «chủ đề» (khoá họ khác — hop_dong_sap). Cụm «thử nghiệm ngẫu nhiên giai thừa»/«phân tích
+    # giai thừa» là khoá nhận diện họ «giai_thua» (HO_SAP).
+    "phuong_phap_sap4": ("Phân tích thử nghiệm ngẫu nhiên giai thừa 2 × 2 (CONSORT giai thừa 2023, PMID 38051324): đơn "
+                         "vị phân tích là từng người, theo nhóm được phân bổ. Phân tích chính là phân tích GIAI THỪA "
+                         "định trước — hồi quy tuyến tính của kết cục chính theo hai biến chỉ báo yếu tố A và yếu tố B "
+                         "(mã 0/1), hiệu chỉnh giá trị nền của kết cục (ANCOVA) và các hiệp biến định trước; mỗi so "
+                         "sánh chính là mọi người được phân yếu tố đó so với mọi người không được phân, lấy trung bình "
+                         "trên hai mức của yếu tố kia; ước lượng chính là hiệu số trung bình của từng yếu tố kèm KTC "
+                         "95% theo t. Báo kèm ước lượng tương tác A × B trên thang cộng (mô hình có thêm số hạng tích) "
+                         "và KTC 95%, hiệu ứng của mỗi yếu tố khi không có và khi có yếu tố kia, phân tích nhiều nhánh "
+                         "so sánh từng nhóm điều trị với nhóm chứng kép, và ước lượng thô của cùng mô hình chỉ gồm hai "
+                         "yếu tố. Không chọn cách phân tích theo kết quả kiểm định tương tác; thử nghiệm không đủ lực "
+                         "để phát hiện tương tác cùng độ lớn (Montgomery 2003, PMID 14633287)"),
+    "thiet_ke_hinh": "giai_thua",
+    "mau_so_do_luong": "giai_thua",
+    "nhieu_g10": ("Không áp dụng theo nghĩa hiệu chỉnh — phân bổ ngẫu nhiên cả hai yếu tố cân bằng yếu tố nhiễu giữa "
+                  "các nhóm điều trị; giá trị nền của kết cục và hiệp biến định trước đưa vào mô hình để tăng độ chính "
+                  "xác; tương tác giữa hai can thiệp là nguồn sai lệch riêng của thiết kế — báo ước lượng tương tác "
+                  "kèm KTC 95% và hiệu ứng mỗi yếu tố theo mức của yếu tố kia"),
+    "hinh_2_g10": ("Biểu đồ rừng hiệu số trung bình của hai yếu tố, tương tác và từng nhóm điều trị so với chứng kép",
+                   "Mỗi dòng một ước lượng hiệu số trung bình kèm KTC 95%: yếu tố A và yếu tố B của phân tích giai "
+                   "thừa (ước lượng chính, thô và hiệu chỉnh), tương tác A × B, hiệu ứng mỗi yếu tố khi không có và "
+                   "khi có yếu tố kia, ba nhóm điều trị so với chứng kép."),
+    "tuong_tac_sap7": ("Tương tác A × B định trước giữa hai can thiệp: ước lượng trên thang cộng (hiệu số trung bình) "
+                       "kèm KTC 95% cho kết cục chính dù không có ý nghĩa thống kê (CONSORT giai thừa 2023 mục 17a); "
+                       "cỡ mẫu không đủ lực phát hiện tương tác nên kết quả tương tác chỉ mang tính thăm dò và không "
+                       "dùng để chọn cách phân tích"),
+    "sap_g4": {
+        "quan_the": ("Mọi người được ngẫu nhiên hoá vào một trong bốn nhóm điều trị, phân tích theo nhóm được phân bổ "
+                     "(ITT) với kết cục chính, giá trị nền và hiệp biến định trước đo được; người thiếu kết cục báo ở "
+                     "sơ đồ luồng theo từng nhóm điều trị"),
+        "du_lieu_thieu": (
+            ("phân tích chính là complete case (ca đầy đủ) cho dữ liệu thiếu — người có kết cục chính, giá trị nền và "
+             "hiệp biến định trước; số người thiếu kết cục báo theo từng nhóm điều trị và từng so sánh chính (CONSORT "
+             "giai thừa 2023 mục 13b, 16)"),
+            ("MCAR — thiếu kết cục do chuyển nơi ở hoặc lỡ hẹn khám, không phụ thuộc nhóm điều trị hay giá trị huyết "
+             "áp; so tỷ lệ thiếu giữa bốn nhóm điều trị và bàn ở phần hạn chế"),
+        ),
+        "quan_the_phan_tich": ("Mọi người được ngẫu nhiên hoá, phân tích theo nhóm điều trị được phân bổ (ITT) bất kể "
+                               "tuân thủ; mỗi so sánh chính gồm toàn bộ người tham gia — nhóm có yếu tố so với nhóm "
+                               "không có yếu tố, trên hai mức của yếu tố kia"),
+        "quan_the_chinh": ("Người được ngẫu nhiên hoá vào bốn nhóm điều trị theo tỷ lệ 1:1:1:1; đơn vị phân tích là "
+                           "từng người tham gia; hai so sánh chính dùng chung toàn bộ mẫu"),
+        "trinh_bay": ("hiệu số trung bình của yếu tố A và yếu tố B (phân tích giai thừa, hiệu chỉnh) kèm KTC 95% theo "
+                      "t và ước lượng thô đặt cạnh; ước lượng tương tác A × B kèm KTC 95%; trung bình kết cục theo "
+                      "từng nhóm điều trị và theo từng so sánh chính; không báo p-value đơn độc"),
+        "mo_ta": ("Mô tả đặc điểm nền theo BỐN nhóm điều trị (chứng kép, chỉ A, chỉ B, A + B — CONSORT giai thừa 2023 "
+                  "mục 18b); không kiểm định đặc điểm nền giữa các nhóm đã ngẫu nhiên hoá"),
+        "bang_gia": (
+            "**Bảng 2 — Kết cục chính theo nhóm điều trị và theo so sánh chính:**",
+            "| Nhóm | n | Trung bình | Độ lệch chuẩn |", "|---|---|---|---|",
+            "| [bốn nhóm điều trị và hai so sánh chính, mỗi nhóm một dòng] | [CẦN KẾT QUẢ THẬT] | | |", "",
+            "**Bảng 3 — Phân tích giai thừa và tương tác:**",
+            "| Đại lượng | Hiệu số trung bình | 95%CI | p |", "|---|---|---|---|",
+            "| Yếu tố A, hiệu chỉnh — ước lượng chính | [CẦN KẾT QUẢ THẬT] | | |",
+            "| Yếu tố B, hiệu chỉnh — ước lượng chính | [CẦN KẾT QUẢ THẬT] | | |",
+            "| Tương tác A × B | [CẦN KẾT QUẢ THẬT] | | |",
+            "| Từng nhóm điều trị so với chứng kép — bổ sung | [CẦN KẾT QUẢ THẬT] | | |"),
+    },
+    "de_cuong": {
+        "phan_bo": ("ngẫu nhiên MỘT lần vào bốn nhóm điều trị (chứng kép, chỉ A, chỉ B, A + B) theo tỷ lệ 1:1:1:1, "
+                    "khối hoán vị, danh sách sinh trước bằng phần mềm"),
+        "do_luong": ("kết cục đo bằng cùng một quy trình ở cả bốn nhóm điều trị, người đo không biết nhóm điều trị"),
+    },
+    "ban_thao_g7": {"nhan_nhanh_luong": "nhóm điều trị"},
+}
+
 #: 17/12/2026 — CA–THUẦN TẬP (case–cohort, loại 8/23). Tiểu thuần tập chọn ngẫu nhiên từ toàn thuần tập nguồn lúc vào —
 #: KHÔNG phụ thuộc tình trạng bệnh — cùng MỌI ca phát sinh trong thuần tập; phơi nhiễm chỉ đo trên mẫu đó (Sharp 2014).
 #: Ca bị chọn thừa nên Cox thường cho HR lệch và sai số chuẩn sai ⇒ bộ máy RIÊNG (`mo_hinh_ca_thuan_tap.py`, họ
@@ -2601,6 +2721,10 @@ BI_DANH.update({"genetic_association": "genetic_association", "di_truyen": "gene
                 "genetic_association_study": "genetic_association", "gene_disease_association": "genetic_association",
                 "case_control_di_truyen": "genetic_association",
                 "benh_chung_di_truyen": "genetic_association"})
+#: 17/12/2026 (loại 13/23) — thử nghiệm ngẫu nhiên giai thừa: bí danh theo tên tiếng Việt, tên CONSORT và tên kịch bản
+BI_DANH.update({"factorial_rct": "factorial_rct", "factorial": "factorial_rct", "factorial_trial": "factorial_rct",
+                "giai_thua": "factorial_rct", "thu_nghiem_giai_thua": "factorial_rct",
+                "thu_nghiem_ngau_nhien_giai_thua": "factorial_rct", "rct_giai_thua": "factorial_rct"})
 
 _KHUON_O_TRONG = re.compile(r"\[\s*C[ẦA]N|\[TBD\]|<\s*C[ẦA]N", re.IGNORECASE)
 

@@ -366,6 +366,36 @@ def hinh_cua_phan_tich(study: str, pt: Dict[str, Any], thu_muc: Path, nap: Calla
                 f"Standardized ratio (SMR = O/E) by area (n = {len(dong)} areas); rate ratio by exposure and 95% CI "
                 "in the G6 table")
             MT.ve_phan_bo(dong, ten_cot, _them("phan-bo-smr", ten), kieu="hist", ngon_ngu=ngon_ngu)
+        elif dac_thu == "giai_thua" and vai == "chinh":
+            # 17/12/2026 (loại 13/23 — trọn vòng thử nghiệm ngẫu nhiên giai thừa 2 × 2): CÙNG quần thể của lượt G6
+            # (người đủ kết cục, hai yếu tố và hiệp biến — kiểm bằng ĐÚNG `mo_hinh_giai_thua.chuan_bi`, cùng luật từ
+            # chối). Phân bố kết cục theo BỐN nhóm điều trị (chứng kép · chỉ A · chỉ B · A + B): CONSORT giai thừa
+            # 2023 mục 17a đòi kết quả cho từng nhóm; hiệu ứng chính và tương tác cùng KTC ở bảng G6 + forest
+            # (`_bang_tho_hieu_chinh`). Chỉ lượt chính.
+            import bieu_do_mo_ta as MT  # noqa: PLC0415
+            import mo_hinh_giai_thua as MGT  # noqa: PLC0415
+
+            y_, a_, b_ = ts["outcome"], ts["yeu_to_a"], ts["yeu_to_b"]
+            cv_ = [str(c) for c in ts.get("covariates") or []]
+            cot_ = list(dict.fromkeys([y_, a_, b_, *cv_]))
+            hang = nap(study, cot_, loc)[cot_].dropna().to_dict("records")
+            MGT.chuan_bi(hang, y_, a_, b_, cv_)
+            la_vi = ngon_ngu == "vi"
+            thu_tu = [m for m, _ in MGT.NHOM_DIEU_TRI]
+            nhan_ = ({"00": "Chứng kép", "10": "Chỉ A", "01": "Chỉ B", "11": "A + B"} if la_vi else
+                     {"00": "Double control", "10": "A only", "01": "B only", "11": "A + B"})
+
+            def _ma(r: Dict[str, Any]) -> str:
+                return f"{int(float(r[a_]))}{int(float(r[b_]))}"
+
+            hang = sorted(hang, key=lambda r: thu_tu.index(_ma(r)))
+            dong = [{y_: repr(float(r[y_])), "_nhom": nhan_[_ma(r)]} for r in hang]
+            ten = (f"Phân bố kết cục «{y_}» theo bốn nhóm điều trị của thiết kế giai thừa 2 × 2 (n = {len(dong)} "
+                   "người); hiệu ứng chính của từng yếu tố, tương tác và KTC 95% ở bảng G6" if la_vi else
+                   f"Distribution of outcome «{y_}» by the four arms of the 2 × 2 factorial design (n = {len(dong)}); "
+                   "main effect of each factor, interaction and 95% CI in the G6 table")
+            MT.ve_phan_bo(dong, y_, _them("phan-bo-giai-thua", ten), cot_nhom="_nhom", kieu="hop",
+                          ngon_ngu=ngon_ngu)
         elif dac_thu == "di_truyen" and vai == "chinh":
             # 17/12/2026 (loại 12/23 — trọn vòng liên quan di truyền): CÙNG quần thể của lượt G6 (người đủ
             # nhóm, kiểu gen và hiệp biến — kiểm bằng ĐÚNG `mo_hinh_lien_quan_di_truyen.chuan_bi`, cùng luật
@@ -846,6 +876,18 @@ def _bang_tho_hieu_chinh(chi_muc: Dict[str, Any]) -> Dict[str, List[Dict[str, st
         # chính) và quasi-Poisson (phân tích bổ sung) — cùng trục IRR (tỷ số TỶ SUẤT giữa khu vực)
         # 17/12/2026 (loại 12/23 — trọn vòng liên quan di truyền): tỷ số chênh mỗi bản sao alen thứ yếu (cộng
         # tính, ước lượng chính) và mô hình trội/lặn (phân tích bổ sung) — cùng trục OR
+        # 17/12/2026 (loại 13/23 — trọn vòng thử nghiệm giai thừa 2 × 2): hiệu ứng chính của yếu tố A, của yếu tố B
+        # (mô hình hiệu ứng chính có hiệu chỉnh — ước lượng chính, «at the margins») và tương tác A × B (mô hình có
+        # số hạng tương tác) — cùng trục MD (hiệu trung bình)
+        gtt = u.get("giai_thua") or {}
+        if isinstance(gtt, dict) and gtt.get("hieu_a") is not None:
+            _them("MD", f"{ten} — yếu tố A", x.get("vai") or "", gtt["hieu_a"], gtt.get("ci_a"), gtt.get("p_a"),
+                  "Giai thừa 2 × 2 — hiệu ứng chính yếu tố A (hồi quy tuyến tính, hiệu chỉnh nền)")
+            _them("MD", f"{ten} — yếu tố B", x.get("vai") or "", gtt.get("hieu_b"), gtt.get("ci_b"), gtt.get("p_b"),
+                  "Giai thừa 2 × 2 — hiệu ứng chính yếu tố B (hồi quy tuyến tính, hiệu chỉnh nền)")
+            _them("MD", f"{ten} — tương tác A × B", x.get("vai") or "", gtt.get("tuong_tac"),
+                  gtt.get("ci_tuong_tac"), gtt.get("p_tuong_tac"),
+                  "Giai thừa 2 × 2 — tương tác A × B (mô hình có số hạng tương tác)")
         gt = u.get("di_truyen") or {}
         if isinstance(gt, dict) and gt.get("or_moi_alen") is not None:
             _them("OR", ten, x.get("vai") or "", gt["or_moi_alen"], gt.get("or_ci_95"), gt.get("p"),
@@ -993,6 +1035,9 @@ def sinh(study: str, d: Path, phan_tich: Sequence[Dict[str, Any]], chi_muc: Opti
         if ts.get("loai_dac_thu") == "sinh_thai":
             # 17/12/2026 (loại 11/23): nghiên cứu sinh thái — số ca, số ca kỳ vọng, phơi nhiễm và hiệp biến khu vực
             can = [ts.get("outcome"), ts.get("ky_vong"), ts.get("phoi_nhiem"), *(ts.get("covariates") or [])]
+        if ts.get("loai_dac_thu") == "giai_thua":
+            # 17/12/2026 (loại 13/23): thử nghiệm giai thừa 2 × 2 — kết cục, hai yếu tố và hiệp biến
+            can = [ts.get("outcome"), ts.get("yeu_to_a"), ts.get("yeu_to_b"), *(ts.get("covariates") or [])]
         if ts.get("loai_dac_thu") == "di_truyen":
             # 17/12/2026 (loại 12/23): liên quan di truyền — nhóm bệnh–chứng, kiểu gen và hiệp biến
             can = [ts.get("nhom"), ts.get("kieu_gen"), *(ts.get("covariates") or [])]

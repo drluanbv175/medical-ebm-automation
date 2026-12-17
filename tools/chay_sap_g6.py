@@ -197,6 +197,11 @@ THAM_SO = {
     # giới, thành phần chính của phân tầng quần thể) — logistic cộng tính
     # (`mo_hinh_lien_quan_di_truyen.py`).
     "kieu_gen": ("--kieu-gen", "s"),
+    # 17/12/2026 (loại 13/23 — biến thể factorial_rct): THỬ NGHIỆM GIAI THỪA 2 × 2 — một dòng mỗi người: `outcome`
+    # (kết cục liên tục) + hai cột YẾU TỐ 0/1, tuỳ chọn `covariates` (giá trị nền — ANCOVA) — hồi quy tuyến tính theo
+    # hai yếu tố (`mo_hinh_giai_thua.py`).
+    "yeu_to_a": ("--yeu-to-a", "s"),
+    "yeu_to_b": ("--yeu-to-b", "s"),
     # 06/12/2026 (M3): ĐIỂM XU HƯỚNG (IPTW) — `outcome` + `nhom` 0/1 + `covariates` (bắt buộc, mô hình điểm xu hướng);
     # uoc_luong ATE (mặc định) | ATT; kieu_ket_cuc lien_tuc | nhi_phan (`mo_hinh_diem_xu_huong.py`).
     "uoc_luong": ("--uoc-luong", "s"),
@@ -304,7 +309,7 @@ DAC_THU = ("chan_doan", "du_bao", "gop", "dinh_tinh", "kinh_te", "chuoi_thoi_gia
            "truoc_sau", "do_lap", "canh_tranh", "diem_xu_huong",
            "nhi_thuc_am", "dong_thuan", "mot_nhanh", "mr", "ban_do",
            "n_cua_1", "gop_mang_luoi", "mo_ta_ca", "delphi", "ca_thuan_tap",
-           "sccs", "sinh_thai", "di_truyen")  # = phan_tich_thiet_ke_dac_thu.LOAI
+           "sccs", "sinh_thai", "di_truyen", "giai_thua")  # = phan_tich_thiet_ke_dac_thu.LOAI
 NHAN_TO = ("efa_cfa",)
 KHOA_NHAN_TO = ("phan_tich_nhan_to", "tang", "thieu", "loc")
 KHOA_PLS = ("pls_sem", "bootstrap_pls", "du_lieu_thieu", "loc")
@@ -1512,6 +1517,18 @@ def _tom_tat_uoc_luong(tom: dict) -> dict:
                 "theta": dt_["theta"]["uoc"], "lr": qpt["lr"], "p_lr": qpt["p"], "n": dt_["n"],
                 "smr_tong": dt_["tong"]["smr"], "vif": dict(dt_["vif"]),
                 "smr_tam_phan_vi": {g: t["smr"] for g, t in dt_["tam_phan_vi"].items()}}
+        elif loai == "giai_thua":  # 17/12/2026 (loại 13/23): hiệu số trung bình từng yếu tố + tương tác + nhóm
+            a_, b_, t_ = dt_["hieu_ung_a"], dt_["hieu_ung_b"], dt_["tuong_tac"]["uoc"]
+            th_ = (dt_.get("tho") or {}).get("he_so") or {}
+            ra["giai_thua"] = {
+                "hieu_a": a_["uoc"], "ci_a": a_["ci_95"], "p_a": a_["p"],
+                "hieu_b": b_["uoc"], "ci_b": b_["ci_95"], "p_b": b_["p"],
+                "tuong_tac": t_["uoc"], "ci_tuong_tac": t_["ci_95"], "p_tuong_tac": t_["p"],
+                "tho_a": (th_.get("yeu_to_a") or {}).get("uoc"), "tho_b": (th_.get("yeu_to_b") or {}).get("uoc"),
+                "nhieu_nhanh": {k: v["uoc"] for k, v in (dt_.get("nhieu_nhanh") or {}).items()
+                                if k in ("chi_a", "chi_b", "ca_hai")},
+                "nhom": {m: {"n": g["n"], "trung_binh": g["trung_binh"]} for m, g in (dt_.get("nhom") or {}).items()},
+                "n": dt_["n"], "hiep_bien": list((dt_.get("cot") or {}).get("hiep_bien") or [])}
         elif loai == "di_truyen":  # 17/12/2026 (loại 12/23): OR mỗi bản sao alen thứ yếu + Hardy–Weinberg +
             # xu hướng + mô hình di truyền khác
             o_ = dt_["or_moi_alen"]
@@ -2175,6 +2192,12 @@ def dinh_dang_uoc_luong(u: dict) -> str:
                 f"{_ktc(x.get('rr_qp_ci_95'))} · θ {_so(x.get('theta'))}, tỷ số hợp lý so với Poisson "
                 f"{_so(x.get('lr'))} ({_p(x.get('p_lr'))}) · SMR toàn bộ {_so(x.get('smr_tong'), 3)} · n = "
                 f"{x.get('n')} khu vực")
+    if u.get("giai_thua"):  # 17/12/2026 (loại 13/23)
+        x = u["giai_thua"]
+        return (f"Yếu tố A: hiệu số trung bình {_so(x.get('hieu_a'))}{_ktc(x.get('ci_a'))}; {_p(x.get('p_a'))} · "
+                f"yếu tố B: {_so(x.get('hieu_b'))}{_ktc(x.get('ci_b'))}; {_p(x.get('p_b'))} · tương tác A × B "
+                f"{_so(x.get('tuong_tac'))}{_ktc(x.get('ci_tuong_tac'))}; {_p(x.get('p_tuong_tac'))} · thô A "
+                f"{_so(x.get('tho_a'))}, B {_so(x.get('tho_b'))} · n = {x.get('n')}")
     if u.get("di_truyen"):  # 17/12/2026 (loại 12/23)
         x = u["di_truyen"]
         return (f"Tỷ số chênh mỗi bản sao alen thứ yếu {_so(x.get('or_moi_alen'), 3)}"

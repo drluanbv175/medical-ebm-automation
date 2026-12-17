@@ -371,6 +371,10 @@ _HO_SCRIPT = (
     # theo khu vực, offset log số ca kỳ vọng, kèm Poisson + quasi-Poisson + VIF + SMR). Đứng TRƯỚC nhi_thuc_am/poisson:
     # `glm.nb(` trần theo người không phải phân tích theo khu vực với chuẩn hoá gián tiếp (Morgenstern 1995).
     ("sinh_thai", re.compile(r"\bsinh_thai_nb\s*\(")),
+    # 17/12/2026 (loại 13/23): THỬ NGHIỆM GIAI THỪA — hàm dùng chung của hệ `giai_thua_lm(` (00_setup.R: hồi quy
+    # tuyến tính theo hai yếu tố, mô hình thô và mô hình có số hạng tích A × B). Đứng TRƯỚC linear: `lm(` trần theo một
+    # biến nhóm không chứng minh được hai so sánh chính và ước lượng tương tác mà CONSORT giai thừa 2023 đòi.
+    ("giai_thua", re.compile(r"\bgiai_thua_lm\s*\(")),
     # 17/12/2026 (loại 12/23): LIÊN QUAN DI TRUYỀN — hàm dùng chung của hệ `di_truyen_logistic(` (00_setup.R:
     # logistic cộng tính theo số bản sao alen thứ yếu, kèm Hardy–Weinberg chính xác ở nhóm chứng, xu hướng
     # Cochran–Armitage và mô hình trội/lặn/2 bậc tự do). Đứng TRƯỚC logistic: `glm(family = binomial)` trần
@@ -454,6 +458,10 @@ _NGOAI_PHAM_VI_SCRIPT = {
                                      r"|\b(?:LD|ld)\.?(?:heatmap|plot)\s*\("),),
     "di_truyen_gan_kieu_gen": (re.compile(r"\bIMPUTE2?\b|\b[Mm]inimac\d*\b|\bimpute2?\s*\(|\bdosage\b"),),
     "di_truyen_gia_dinh": (re.compile(r"\btdt\s*\(|--tdt\b|\bGCTA\b|\bGEMMA\b|\bgrm\b|\bkinship2?\b"),),
+    # 17/12/2026 (thử nghiệm giai thừa, loại 13/23) — khớp gợi ý `hop_dong_sap.GOI_Y_NGOAI_PHAM_VI`: bộ phận ⇒ FrF2;
+    # theo cụm ⇒ lmer; kết cục khác ⇒ glm/coxph với hai yếu tố (nhiều yếu tố chỉ dò được trên SAP)
+    "giai_thua_bo_phan": (re.compile(r"\bFrF2\b|\bfrac\.design\s*\(|\bFrF2\s*\("),),
+    "giai_thua_cum": (re.compile(r"\blmer\s*\(" + _DOI_SO + r"\(\s*1\s*\|"),),
 }
 
 
@@ -729,7 +737,7 @@ _HO_DAC_THU = {"chan_doan": {"roc"}, "gop": {"meta"}, "dinh_tinh": {"qualitative
                "gop_mang_luoi": {"gop_mang_luoi"}, "mo_ta_ca": {"mo_ta_ca"},
                "delphi": {"delphi"}, "ca_thuan_tap": {"ca_thuan_tap"},
                "sccs": {"sccs"}, "sinh_thai": {"sinh_thai"},
-               "di_truyen": {"di_truyen"}}
+               "di_truyen": {"di_truyen"}, "giai_thua": {"giai_thua"}}
 
 
 def ho_mo_hinh_tom_tat(tom: dict) -> set[str]:

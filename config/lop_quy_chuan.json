@@ -1830,6 +1830,36 @@
    "bac_uu_tien": 4
   },
   {
+   "ma": "CONSORT-FACTORIAL-2023",
+   "ten": "Reporting factorial randomized trials: extension of the CONSORT 2010 statement",
+   "phien_ban": "CONSORT factorial extension 2023",
+   "nguon": "https://doi.org/10.1001/jama.2023.19793",
+   "ap_dung_cong": [
+    "G1",
+    "G7"
+   ],
+   "khop_co_so": "CONSORT factorial 2023",
+   "khop_can_cu": "CONSORT factorial",
+   "pmid": [
+    "38051324"
+   ],
+   "phien_ban_trong_ma": [
+    {
+     "tep": "tools/tieu_chi_chuan_de_cuong.py",
+     "chuoi": "CONSORT factorial 2023"
+    },
+    {
+     "tep": "tools/bien_the_thiet_ke.py",
+     "chuoi": "CONSORT factorial 2023"
+    }
+   ],
+   "dieu_khoan": [],
+   "ngay_ra_soat": "2026-12-17",
+   "can_cu_ra_soat": "PubMed PMID 38051324 (JAMA 2023;330(21):2106-14, DOI 10.1001/jama.2023.19793, Kahan BC và cs.; siêu dữ liệu và toàn văn PMC7617336 đọc 17/12/2026, giấy phép CC BY-NC-ND 4.0 ⇒ chỉ lưu mã mục và chủ đề) — phần mở rộng CONSORT 2010 cho thử nghiệm ngẫu nhiên giai thừa: sửa 16 mục (1a, 1b, 2a, 2b, 3a, 4a, 7a, 7b, 8b, 12a, 13a, 13b, 14a, 15, 16, 17a, 19) và thêm mục 18b (dữ liệu theo từng nhóm điều trị); áp CỘNG vào CONSORT 2025 của mã chuỗi RCT; khớp tên và phiên bản chuẩn mà mã thi hành («CONSORT factorial 2023»).",
+   "khop_thi_hanh": "CONSORT(?: factorial 2023|_GIAI_THUA)",
+   "bac_uu_tien": 4
+  },
+  {
    "ma": "STROBE-MR-2021",
    "ten": "STROBE-MR — reporting of observational studies using Mendelian randomisation",
    "phien_ban": "STROBE-MR 2021 (+ E&E BMJ 2021)",

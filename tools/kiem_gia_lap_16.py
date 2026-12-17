@@ -109,6 +109,9 @@ KICH_BAN = {
     # ecological
     "cross_sectional_sinh_thai": "cat_ngang_sinh_thai",
     "case_control_di_truyen": "benh_chung_di_truyen",
+    # 17/12/2026: thử nghiệm giai thừa 2 × 2 (bốn nhóm điều trị, phân tích giai thừa + tương tác) — biến thể
+    # factorial_rct
+    "rct_giai_thua": "rct_giai_thua",
 }
 # 17/11/2026 — kịch bản CHÂN THỰC (gia_lap_chan_thuc): cùng cổng phán + ước lượng chính phải tìm lại tham số thật.
 CHAN_THUC = {f"{t}_chan_thuc": f"{t}_chan_thuc" for t in ("rct", "cross_sectional", "cohort", "case_control",

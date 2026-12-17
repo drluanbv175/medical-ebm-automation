@@ -2657,6 +2657,27 @@
     "pubmed"
    ],
    "source": "pubmed"
+  },
+  "38051324": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
+  "14633287": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
+  "28926573": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
   }
  },
  "metadata": {
@@ -9209,6 +9230,68 @@
    "volume": "5",
    "issue": "6",
    "pages": "607-20"
+  },
+  "38051324": {
+   "status": "resolved",
+   "title": "Reporting of Factorial Randomized Trials: Extension of the CONSORT 2010 Statement.",
+   "authors": "Kahan BC, Hall SS, Beller EM, Birchenall M, Chan AW, Elbourne D, Little P, Fletcher J, Golub RM, Goulao B, Hopewell S, Islam N, Zwarenstein M, Juszczak E, Montgomery AA",
+   "journal": "JAMA",
+   "year": "2023",
+   "doi": "10.1001/jama.2023.19793",
+   "n_authors": 15,
+   "authors_6": [
+    "Kahan BC",
+    "Hall SS",
+    "Beller EM",
+    "Birchenall M",
+    "Chan AW",
+    "Elbourne D"
+   ],
+   "journal_abbr": "JAMA",
+   "volume": "330",
+   "issue": "21",
+   "pages": "2106-2114",
+   "pmcid": "PMC7617336"
+  },
+  "14633287": {
+   "status": "resolved",
+   "title": "Design, analysis and presentation of factorial randomised controlled trials.",
+   "authors": "Montgomery AA, Peters TJ, Little P",
+   "journal": "BMC medical research methodology",
+   "year": "2003",
+   "doi": "10.1186/1471-2288-3-26",
+   "n_authors": 3,
+   "authors_6": [
+    "Montgomery AA",
+    "Peters TJ",
+    "Little P"
+   ],
+   "journal_abbr": "BMC Med Res Methodol",
+   "volume": "3",
+   "pages": "26",
+   "pmcid": "PMC305359"
+  },
+  "28926573": {
+   "status": "resolved",
+   "title": "Self-monitoring of blood pressure in hypertension: A systematic review and individual patient data meta-analysis.",
+   "authors": "Tucker KL, Sheppard JP, Stevens R, Bosworth HB, Bove A, Bray EP, Earle K, George J, Godwin M, Green BB, Hebert P, Hobbs FDR, Kantola I, Kerry SM, Leiva A, Magid DJ, Mant J, Margolis KL, McKinstry B, McLaughlin MA, Omboni S, Ogedegbe O, Parati G, Qamar N, Tabaei BP, Varis J, Verberk WJ, Wakefield BJ, McManus RJ",
+   "journal": "PLoS medicine",
+   "year": "2017",
+   "doi": "10.1371/journal.pmed.1002389",
+   "n_authors": 29,
+   "authors_6": [
+    "Tucker KL",
+    "Sheppard JP",
+    "Stevens R",
+    "Bosworth HB",
+    "Bove A",
+    "Bray EP"
+   ],
+   "journal_abbr": "PLoS Med",
+   "volume": "14",
+   "issue": "9",
+   "pages": "e1002389",
+   "pmcid": "PMC5604965"
   }
  }
 }

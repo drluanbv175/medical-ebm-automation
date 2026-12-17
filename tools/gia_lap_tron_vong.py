@@ -446,7 +446,9 @@ def _ap_bien_the(rows: List[Dict[str, Any]], bien_the: Mapping[str, Any], kc: Op
     mỗi dòng MỘT ca, ba cột ngày theo mô hình Farrington, xem `_sinh_sccs`. sinh_thai (17/12/2026, loại 11/23):
     nghiên cứu sinh thái — mỗi dòng MỘT khu vực, số ca theo nhị thức âm với offset số ca kỳ vọng, xem
     `_sinh_sinh_thai`. di_truyen (17/12/2026, loại 12/23): liên quan di truyền — mỗi dòng MỘT người, kiểu gen rút
-    theo tần số của nhóm ca và nhóm chứng, xem `_sinh_di_truyen`."""
+    theo tần số của nhóm ca và nhóm chứng, xem `_sinh_di_truyen`. giai_thua (17/12/2026, loại 13/23): thử nghiệm
+    giai thừa 2 × 2 — mỗi dòng MỘT người, hai yếu tố phân bổ ngẫu nhiên 1:1:1:1, kết cục liên tục có giá trị nền, xem
+    `_sinh_giai_thua`."""
     p0 = float(g3.get("p0") or 0.3)
     eff = float(g3.get("effect_size") or 1.0)
     if bien_the.get("khong_kem") and kc and pn:
@@ -499,6 +501,9 @@ def _ap_bien_the(rows: List[Dict[str, Any]], bien_the: Mapping[str, Any], kc: Op
     dtr = bien_the.get("di_truyen")
     if dtr:  # 17/12/2026 (loại 12/23): mỗi dòng một NGƯỜI — kiểu gen theo tần số của nhóm ca và nhóm chứng
         _sinh_di_truyen(rows, dtr, rng)
+    gtt = bien_the.get("giai_thua")
+    if gtt:  # 17/12/2026 (loại 13/23): mỗi dòng một NGƯỜI — hai yếu tố 0/1 cân bằng 1:1:1:1, giá trị nền, kết cục
+        _sinh_giai_thua(rows, gtt, rng)
     dx = bien_the.get("diem_xu_huong")
     if dx:
         _sinh_diem_xu_huong(rows, dx, rng)
@@ -912,6 +917,34 @@ def _sinh_di_truyen(rows: List[Dict[str, Any]], dt: Mapping[str, Any], rng: rand
         r[cot] = rng.choices((0, 1, 2), weights=(pc if ca else q))[0]
         if cot_dt:  # dân tộc tự khai — rút ĐỘC LẬP với nhóm và với kiểu gen (ghép theo dân tộc ⇒ cùng phân bố hai nhóm)
             r[str(cot_dt)] = 1 if rng.random() < ty_le else 0
+
+
+def _sinh_giai_thua(rows: List[Dict[str, Any]], gt: Mapping[str, Any], rng: random.Random) -> None:
+    """Dữ liệu MÔ PHỎNG cho THỬ NGHIỆM GIAI THỪA 2 × 2 (17/12/2026 — phạm vi mọi loại nghiên cứu, loại 13/23). Sửa
+    tại chỗ.
+
+    Mỗi dòng MỘT người. Bốn nhóm điều trị (A, B) ∈ {0, 1}² cân bằng 1:1:1:1 rồi xáo (phân bổ MỘT lần cho cả hai yếu
+    tố). Giá trị nền X ~ N(`nen_tb`, `nen_sd`) cắt cụt trong `khoang_nen` bằng rút lại (không dồn ở biên). Kết cục
+    Y = `kq_tb` + ρ(X − `nen_tb`) + βA·A + βB·B + βAB·A·B + e, e ~ N(0, `sd_du`) — đúng mô hình tuyến tính có tương
+    tác mà bộ máy G6 (`mo_hinh_giai_thua`) ước lượng; βAB = `tuong_tac` (0 ⇒ đúng giả định không tương tác của cỡ mẫu
+    G3 `co_mau_bien_the.co_mau_giai_thua`). Làm tròn số nguyên, ép vào `khoang_kq`. Không dùng lâm sàng."""
+    ca, cb, cn, ck = (str(gt[k]) for k in ("cot_a", "cot_b", "cot_nen", "cot_kq"))
+    nen_tb, nen_sd = float(gt["nen_tb"]), float(gt["nen_sd"])
+    lo_n, hi_n = (float(x) for x in gt["khoang_nen"])
+    lo_k, hi_k = (float(x) for x in gt["khoang_kq"])
+    rho, sd_du = float(gt["rho"]), float(gt["sd_du"])
+    ba, bb, bab = float(gt["hieu_a"]), float(gt["hieu_b"]), float(gt.get("tuong_tac") or 0.0)
+    o = [k % 4 for k in range(len(rows))]
+    rng.shuffle(o)
+    for r, m in zip(rows, o):
+        a, b = m // 2, m % 2
+        r[ca], r[cb] = a, b
+        x0 = rng.gauss(nen_tb, nen_sd)
+        while not lo_n <= x0 <= hi_n:
+            x0 = rng.gauss(nen_tb, nen_sd)
+        r[cn] = int(round(x0))
+        y = float(gt["kq_tb"]) + rho * (r[cn] - nen_tb) + ba * a + bb * b + bab * a * b + rng.gauss(0, sd_du)
+        r[ck] = int(min(max(round(y), lo_k), hi_k))
 
 
 def _sinh_diem_xu_huong(rows: List[Dict[str, Any]], dx: Mapping[str, Any], rng: random.Random) -> None:
@@ -3082,6 +3115,9 @@ class TronVong:
         if ts.get("loai_dac_thu") == "ca_thuan_tap":
             # 17/12/2026 (loại 8/23): nhánh là PHẦN MẪU — tiểu thuần tập (cờ 1) · ca ngoài tiểu thuần tập (cờ 0)
             bien = ts.get("tieu_thuan_tap")
+        if ts.get("loai_dac_thu") == "giai_thua":
+            # 17/12/2026 (loại 13/23): BỐN nhánh theo `ve_bieu_do.NHANH_GIAI_THUA` — đếm ca đầy đủ từng nhóm điều trị
+            return self._chia_nhanh_giai_thua(ten_nhanh, n_cuoi, ts)
         dem1 = dem = 0
         for tep in sorted((self.out / "05_clean_locked").glob("*.csv")) if bien else []:
             with tep.open(encoding="utf-8", newline="") as f:
@@ -3096,6 +3132,40 @@ class TronVong:
         con = [t for t in ten_nhanh[1:]]
         for i, t in enumerate(con):
             ra[t] = (n_cuoi - n1) // len(con) + (1 if i < (n_cuoi - n1) % len(con) else 0)
+        return ra
+
+    def _chia_nhanh_giai_thua(self, ten_nhanh: Sequence[str], n_cuoi: int,
+                              ts: Mapping[str, Any]) -> Dict[str, int]:
+        """Thử nghiệm giai thừa 2 × 2 (17/12/2026, loại 13/23): n phân tích của TỪNG nhóm điều trị = số người đủ dữ liệu
+        (kết cục, hai yếu tố, mọi hiệp biến của phân tích chính) có tổ hợp (A, B) của nhánh trong dữ liệu khoá — mã
+        nhánh theo `ve_bieu_do.NHANH_GIAI_THUA` (hợp đồng). Tổng lệch n phân tích chính (dữ liệu chưa khoá…) ⇒ chia
+        lại theo phần dư lớn nhất để tổng luôn = n phân tích chính; nhánh lạ ⇒ chia đều."""
+        import ve_bieu_do as VB  # noqa: PLC0415
+
+        ma = dict(VB.NHANH_GIAI_THUA)
+        if any(t not in ma for t in ten_nhanh):
+            return {t: n_cuoi // len(ten_nhanh) + (1 if i < n_cuoi % len(ten_nhanh) else 0)
+                    for i, t in enumerate(ten_nhanh)}
+        cot = [str(ts.get(k) or "") for k in ("outcome", "yeu_to_a", "yeu_to_b")] + [
+            str(c) for c in ts.get("covariates") or []]
+        dem = {t: 0 for t in ten_nhanh}
+        for tep in sorted((self.out / "05_clean_locked").glob("*.csv")):
+            with tep.open(encoding="utf-8", newline="") as f:
+                for r in csv.DictReader(f):
+                    if any(not str(r.get(c) or "").strip() for c in cot):
+                        continue
+                    to_hop = "".join(str(int(float(r[c]))) for c in cot[1:3])
+                    t = next((x for x in ten_nhanh if ma[x] == to_hop), None)
+                    if t is not None:
+                        dem[t] += 1
+            break
+        tong = sum(dem.values())
+        if tong == n_cuoi:
+            return dem
+        goc = {t: n_cuoi * (dem[t] / tong if tong else 1 / len(ten_nhanh)) for t in ten_nhanh}
+        ra = {t: int(v) for t, v in goc.items()}
+        for t in sorted(ten_nhanh, key=lambda x: goc[x] - ra[x], reverse=True)[:n_cuoi - sum(ra.values())]:
+            ra[t] += 1
         return ra
 
     def _ghi_bang_chung_dinh_tinh(self) -> None:
@@ -3210,7 +3280,7 @@ class TronVong:
                 "its_doc_truoc", "ts_hieu_ty_le", "ts_hieu_tb", "dl_hieu_doc", "ct_shr", "ct_hr_nn", "dx_rd", "dx_rr",
                 "nb_irr", "dt_chech", "dt_loa_duoi", "dt_loa_tren", "dt_icc", "mn_ty_le", "mr_ivw", "mr_egger",
                 "mr_trung_vi", "n1_gop", "ctt_hr", "ctt_hr_phu", "sccs_irr", "sccs_irr_truoc", "st_rr",
-                "st_rr_qp", "dtr_or", "dtr_or_tho", "dtr_or_troi")
+                "st_rr_qp", "dtr_or", "dtr_or_tho", "dtr_or_troi", "gt_a", "gt_b", "gt_tt", "gt_a_tho", "gt_b_tho")
 
     def _uoc_luong(self, lay: str, gate: str) -> Optional[Dict[str, Any]]:
         tom = _doc_json(self.out / f"{gate}_analysis_summary.json")
@@ -3340,6 +3410,18 @@ class TronVong:
             t = (dt.get("or_moi_alen") if lay == "dtr_or" else
                  (dt.get("tho") or {}).get("or") if lay == "dtr_or_tho" else
                  ((dt.get("mo_hinh_khac") or {}).get("troi") or {}).get("or"))
+            return kq((t or {}).get("uoc"), (t or {}).get("ci_95"), (t or {}).get("p"), tep_tom, 2)
+        if lay in ("gt_a", "gt_b", "gt_tt", "gt_a_tho", "gt_b_tho"):
+            # 17/12/2026 (loại 13/23 — trọn vòng rct_giai_thua): thử nghiệm giai thừa 2 × 2 — hiệu số trung bình của
+            # yếu tố A / B «at the margins» trong mô hình CHÍNH hiệu chỉnh (gt_a, gt_b; ước lượng chính), hệ số tương
+            # tác A × B của mô hình có tương tác (gt_tt) hoặc hiệu ứng từng yếu tố của mô hình thô chỉ hai yếu tố
+            # (gt_a_tho, gt_b_tho); đúng đơn vị kết cục. Chỉ đọc khi tóm tắt là lượt giai thừa.
+            if tom.get("loai_dac_thu") != "giai_thua":
+                return None
+            yt = "yeu_to_a" if lay in ("gt_a", "gt_a_tho") else "yeu_to_b"
+            t = (dt.get(f"hieu_ung_{yt[-1]}") if lay in ("gt_a", "gt_b") else
+                 (dt.get("tuong_tac") or {}).get("uoc") if lay == "gt_tt" else
+                 ((dt.get("tho") or {}).get("he_so") or {}).get(yt))
             return kq((t or {}).get("uoc"), (t or {}).get("ci_95"), (t or {}).get("p"), tep_tom, 2)
         if lay in ("st_rr", "st_rr_qp"):
             # 17/12/2026 (loại 11/23 — trọn vòng cat_ngang_sinh_thai): nghiên cứu sinh thái — tỷ số tỷ suất mỗi Δ

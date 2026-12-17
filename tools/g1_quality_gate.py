@@ -273,6 +273,8 @@ _CHUAN_THI_HANH_DE_CUONG = (
      'chuẩn báo cáo hệ thi hành ở đề cương (K17 · biến thể thiết kế)'),
     ('CONSORT crossover 2019', '31366597', '10.1136/bmj.l4378',
      'chuẩn báo cáo hệ thi hành ở đề cương (K17 · biến thể thiết kế)'),
+    ('CONSORT factorial 2023', '38051324', '10.1001/jama.2023.19793',
+     'chuẩn báo cáo hệ thi hành ở đề cương (K17 · biến thể thiết kế)'),
     ('STROBE-MR 2021', '34698778', '10.1001/jama.2021.18236',
      'chuẩn báo cáo hệ thi hành ở đề cương (K17 · biến thể thiết kế)'),
     ('GRRAS 2011', '21130355', '10.1016/j.jclinepi.2010.03.002',

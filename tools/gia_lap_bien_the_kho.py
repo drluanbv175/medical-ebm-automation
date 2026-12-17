@@ -514,6 +514,8 @@ def kich_ban_kho() -> Dict[str, Dict[str, Any]]:  # noqa: PLR0915 — dữ liệ
     kb["cat_ngang_pls_sem"] = _pls_sem(GL.KICH_BAN["cat_ngang_mo_ta"], vi, tt, _ky_g2, _tra_loi_sap, _nhom_gioi)
     kb["rct_buoc_thang"] = _buoc_thang(kb["rct_cum"], vi)  # 04/12/2026: biến thể stepped-wedge
     kb["rct_bat_cheo"] = _bat_cheo(rct, vi, tt)  # 04/12/2026: biến thể bắt chéo 2 × 2 (Hills–Armitage)
+    # 17/12/2026 (loại 13/23): thử nghiệm giai thừa 2 × 2 — cùng đề tài tin nhắn, thêm yếu tố B tự đo huyết áp tại nhà
+    kb["rct_giai_thua"] = _giai_thua(rct, vi)
     kb["rct_thi_diem"] = _thi_diem(rct, vi)  # 15/12/2026: thí điểm/khả thi (CONSORT Pilot 2016)
     kb["thuan_tap_its"] = _chuoi_thoi_gian(coh, vi, tt)  # 04/12/2026: chuỗi thời gian ngắt quãng (hồi quy phân đoạn)
     # 16/12/2026: cải tiến chất lượng (SQUIRE 2.0) — cùng đề tài ITS, khai biến thể kế thừa bộ máy ITS
@@ -1378,6 +1380,362 @@ def _bat_cheo(rct: Dict[str, Any], vi: Callable[[str], str], tt: str) -> Dict[st
                                  "biến cố cần biết, do PI quyết định và ghi biên bản (SPIRIT 24c)")}
     bt["ho_so_tron_vong"] = hs
     return bt
+
+
+#: 17/12/2026 (phạm vi mọi loại nghiên cứu — loại 13/23, thử nghiệm giai thừa 2 × 2): tham số MÔ PHỎNG. Hiệu 5 mmHg
+#: tâm thu cho mỗi yếu tố — thận trọng hơn −6,50 mmHg của TEXT4BP sau 3 tháng (PMID 35342691, yếu tố A) và −6,1 mmHg
+#: của tự đo huyết áp kèm hỗ trợ tích cực sau 12 tháng (Tucker 2017, PMID 28926573, yếu tố B); độ lệch chuẩn 22 mmHg
+#: là giả định thận trọng chưa có nguồn y văn; bộ tính Montgomery 2003 (PMID 14633287) giả định KHÔNG tương tác, ρ = 0
+#: (không tính lợi ích ANCOVA): 608 người (152 mỗi nhóm điều trị), lực 80,0%; bù bỏ cuộc 10% ⇒ 676 (169 mỗi nhóm).
+GIAI_THUA = {"n_phan_tich": 608, "n_tuyen": 676, "hieu": 5, "sd": 22, "bo_cuoc": 0.1}
+
+
+def _giai_thua(rct: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, Any]:  # noqa: PLR0915 — dữ liệu kịch bản
+    """THỬ NGHIỆM NGẪU NHIÊN GIAI THỪA 2 × 2 (17/12/2026 — phạm vi mọi loại nghiên cứu, loại 13/23 factorial_rct).
+
+    Kế thừa RCT tin nhắn nhắc uống thuốc (cùng mã đề tài + chủ đề ⇒ đọc thẳng nền G0 của gốc, `nen_g0_tu`; tiêu đề
+    riêng `tieu_de`); khác từ G0: HAI can thiệp được đánh giá trong cùng thử nghiệm — yếu tố A tin nhắn nhắc uống thuốc,
+    yếu tố B tự đo huyết áp tại nhà có hỗ trợ của điều dưỡng — mỗi người được ngẫu nhiên hoá MỘT lần vào một trong bốn
+    nhóm điều trị (chứng kép · chỉ A · chỉ B · A + B) tỷ lệ 1:1:1:1. Kết cục chính là huyết áp tâm thu tháng 6 (liên
+    tục), giá trị nền đo trước ngẫu nhiên hoá. Phân tích chính: phân tích giai thừa định trước — hồi quy tuyến tính theo
+    hai yếu tố, hiệu chỉnh giá trị nền, tuổi, giới (bộ máy `mo_hinh_giai_thua`); báo kèm tương tác A × B, hiệu ứng mỗi
+    yếu tố theo mức của yếu tố kia, nhiều nhánh so với chứng kép. Khối `gate_params.G1.bien_the_thiet_ke` mã
+    «factorial_rct» ⇒ G3 theo bộ tính Montgomery 2003, chuẩn CONSORT mở rộng cho thử nghiệm giai thừa 2023 (PMID
+    38051324). Mọi số liệu là MÔ PHỎNG."""
+    p = GIAI_THUA
+    nt = p["n_tuyen"] // 4
+    gt = _sao(rct, id_test="rct_giai_thua", goc="rct_nhi_phan", nen_g0_tu="rct_nhi_phan",
+              mo_ta="RCT giai thừa 2 × 2: tin nhắn nhắc uống thuốc × tự đo huyết áp tại nhà — phân tích giai thừa",
+              tieu_de=("Tin nhắn nhắc uống thuốc và tự đo huyết áp tại nhà có hỗ trợ ở người tăng huyết áp điều trị "
+                       "ngoại trú: thử nghiệm ngẫu nhiên giai thừa 2 × 2"),
+              bien_the={"giai_thua": {"cot_a": "tin_nhan", "cot_b": "tu_do_ha", "cot_nen": "ha_tt_nen",
+                                      "cot_kq": "ha_tt_t6", "nen_tb": 155, "nen_sd": 10, "khoang_nen": [140, 179],
+                                      "kq_tb": 146, "rho": 0.5, "sd_du": 19, "hieu_a": -5, "hieu_b": -4,
+                                      "tuong_tac": 1.5, "khoang_kq": [80, 220]}})
+    bc = ("0, Không | 1, Có", "", "", "")
+    gt["bien_so"] = {
+        "bo_bien": [
+            ("record_id", "text", "Mã nghiên cứu", "", "", "", ""),
+            ("ngay_ngau_nhien", "text", "Ngày ngẫu nhiên hoá", "", "date_dmy", "", ""),
+            ("tin_nhan", "radio", "Yếu tố A — tin nhắn nhắc uống thuốc", "1, Có tin nhắn | 0, Không có tin nhắn", "",
+             "", ""),
+            ("tu_do_ha", "radio", "Yếu tố B — tự đo huyết áp tại nhà có hỗ trợ",
+             "1, Có tự đo huyết áp tại nhà | 0, Không tự đo", "", "", ""),
+            ("tuoi", "text", "Tuổi (năm)", "", "integer", "18", "100"),
+            ("gioi", "radio", "Giới", "1, Nam | 2, Nữ", "", "", ""),
+            ("ha_tt_nen", "text", "Huyết áp tâm thu phòng khám lúc vào, trước ngẫu nhiên hoá (mmHg)", "", "integer",
+             "140", "179"),
+            ("ha_tt_t6", "text", "Huyết áp tâm thu phòng khám tháng 6 (mmHg)", "", "integer", "80", "220"),
+            ("tuan_thu_de_cuong", "radio", "Tuân thủ đề cương (≥ 80% số lần can thiệp theo nhóm điều trị, không vi "
+             "phạm đề cương chính)", *bc),
+            ("bien_co_bat_loi", "radio", "Có biến cố bất lợi trong 6 tháng (lo âu do tin nhắn hoặc do tự đo huyết áp, "
+             "cơn tăng huyết áp từ 180/110 mmHg trở lên)", *bc)],
+        "ma_tran": [
+            ("1", "huyết áp tâm thu tháng 6", "ket_cuc_chinh", "ha_tt_t6", "lien_tuc", "C1",
+             "Đo chuẩn hoá tháng 6: trung bình 2 lần đo sau 5 phút nghỉ, máy đo tự động đã hiệu chuẩn",
+             "SAP §4 kết cục chính"),
+            ("1", "tin nhắn nhắc uống thuốc (yếu tố A)", "phoi_nhiem", "tin_nhan", "nhi_phan", "R1",
+             "danh sách ngẫu nhiên", "SAP §4 yếu tố A"),
+            # mục tiêu 2 = so sánh chính B (G3-AUTO-19 / MT-03: mỗi mục tiêu G1 có dòng của nó)
+            ("2", "tự đo huyết áp tại nhà có hỗ trợ (yếu tố B)", "phoi_nhiem", "tu_do_ha", "nhi_phan", "R2",
+             "danh sách ngẫu nhiên", "SAP §4 yếu tố B"),
+            ("1", "tuân thủ đề cương", "tuan_thu_de_cuong", "tuan_thu_de_cuong", "nhi_phan", "C3",
+             "Tuân thủ đề cương: nhận ≥ 80% số lần can thiệp theo nhóm điều trị được phân bổ và không vi phạm đề cương "
+             "chính", "SAP §9 phân tích theo đề cương"),
+            ("1", "huyết áp tâm thu lúc vào", "hiep_bien", "ha_tt_nen", "lien_tuc", "A1",
+             "Đo chuẩn hoá trước ngẫu nhiên hoá — cùng máy, cùng quy trình", "SAP §5 hiệp biến"),
+            ("1", "tuổi", "hiep_bien", "tuoi", "lien_tuc", "A2", "phiếu", "SAP §5 hiệp biến"),
+            ("1", "giới", "hiep_bien", "gioi", "nhi_phan", "A3", "phiếu", "SAP §5 hiệp biến"),
+            ("1", "biến cố bất lợi (tổn hại)", "ton_hai", "bien_co_bat_loi", "nhi_phan", "S1", "phiếu biến cố",
+             "SAP §15 tổn hại")]}
+    g0, g1, g3 = gt["pi"]["G0"], gt["pi"]["G1"], gt["pi"]["G3"]
+    yt_a = "Tin nhắn SMS tự động nhắc uống thuốc hạ áp mỗi ngày trong 6 tháng"
+    yt_b = ("Tự đo huyết áp tại nhà 2 lần mỗi sáng 3 ngày mỗi tuần bằng máy đo đã kiểm định, gửi trị số qua điện "
+            "thoại; điều dưỡng gọi điện tư vấn khi trị số trung bình tuần từ 135/85 mmHg trở lên")
+    ket_cuc = "Huyết áp tâm thu phòng khám"
+    do_kc = "Trung bình 2 lần đo huyết áp tâm thu phòng khám chuẩn hoá (mmHg)"
+    moc = "Tháng thứ 6 sau ngẫu nhiên hoá"
+    g0.update({
+        "intervention": (f"Yếu tố A: {yt_a.lower()}; yếu tố B: tự đo huyết áp tại nhà có hỗ trợ của điều dưỡng — "
+                         "phân bổ theo thiết kế giai thừa 2 × 2, kèm chăm sóc thường quy"),
+        "comparison": ("Không tin nhắn nhắc và không tự đo huyết áp (nhóm chứng kép, chăm sóc thường quy); mỗi so sánh "
+                       "chính là có so với không có một yếu tố"),
+        "outcomes": [f"{ket_cuc} tháng 6 — hiệu số trung bình của từng yếu tố (hai so sánh chính)",
+                     "Tương tác giữa tin nhắn và tự đo huyết áp", "Biến cố bất lợi trong 6 tháng"],
+        "primary_outcome": ket_cuc, "primary_outcome_measure": do_kc, "primary_outcome_timepoint": moc,
+        "hypothesis_h0": ("Huyết áp tâm thu tháng 6 ở người được phân tin nhắn bằng người không được phân; tương tự "
+                          "với tự đo huyết áp tại nhà"),
+        "hypothesis_h1": ("Huyết áp tâm thu tháng 6 ở người được phân tin nhắn khác người không được phân; tương tự "
+                          "với tự đo huyết áp tại nhà"),
+        "expected_direction": "Huyết áp tâm thu thấp hơn ở người được phân mỗi can thiệp",
+        "novelty_justification": vi("TEXT4BP (PMID 35342691) chỉ đánh giá tin nhắn; phân tích gộp dữ liệu từng người "
+                                    "(PMID 28926573) cho thấy tự đo huyết áp chỉ hạ huyết áp khi có hỗ trợ đi kèm; "
+                                    "chưa có thử nghiệm tại Việt Nam đánh giá cả hai can thiệp và tương tác của chúng "
+                                    "trong cùng một thử nghiệm"),
+        "finer_feasible": (f"Đạt — {p['n_tuyen']} người tuyển liên tiếp tại phòng khám ngoại trú trong 12 tháng; "
+                           "thiết kế giai thừa trả lời hai câu hỏi với cùng cỡ mẫu")})
+    ly_do_gt = ("Chọn thiết kế giai thừa 2 × 2 vì cho phép đánh giá hai can thiệp khác cơ chế (tin nhắn nhắc uống "
+                "thuốc tác động lên quên liều, tự đo huyết áp có hỗ trợ tác động lên điều chỉnh điều trị) trong cùng "
+                "một thử nghiệm với cỡ mẫu của một thử nghiệm hai nhánh. Thử nghiệm không đặt giả thuyết về tương tác "
+                "giữa hai can thiệp — tương tác được ước lượng kèm KTC 95% và chỉ mang tính thăm dò")
+    g1.update({
+        "design_rationale": vi("Câu hỏi điều trị (G0 treatment/superiority) cho HAI can thiệp — thử nghiệm ngẫu nhiên "
+                               "giai thừa đầy đủ 2 × 2, bốn nhóm điều trị tỷ lệ 1:1:1:1; hai so sánh chính dùng chung "
+                               "toàn bộ mẫu"),
+        "objectives": ["So sánh huyết áp tâm thu tháng 6 giữa người được phân tin nhắn nhắc uống thuốc và người không "
+                       "được phân (so sánh chính A)",
+                       "So sánh huyết áp tâm thu tháng 6 giữa người được phân tự đo huyết áp tại nhà có hỗ trợ và "
+                       "người không được phân (so sánh chính B)"],
+        "research_question": ("Ở người tăng huyết áp điều trị ngoại trú, tin nhắn nhắc uống thuốc và tự đo huyết áp "
+                              "tại nhà có hỗ trợ — mỗi can thiệp — có làm huyết áp tâm thu sau 6 tháng thấp hơn "
+                              "không?"),
+        "primary_outcome": {"name": ket_cuc, "measure": do_kc, "timepoint": moc, "type": "liên tục",
+                            "analysis_metric": "giá trị tại tháng 6, hiệu chỉnh giá trị nền (ANCOVA)",
+                            "aggregation": ("trung bình theo nhóm điều trị; hiệu số trung bình của từng yếu tố (phân "
+                                            "tích giai thừa)")},
+        "secondary_outcomes": ["Tương tác giữa tin nhắn và tự đo huyết áp đối với huyết áp tâm thu tháng 6",
+                               "Biến cố bất lợi trong 6 tháng (lo âu do tin nhắn hoặc do tự đo huyết áp, cơn tăng "
+                               "huyết áp)"],
+        "inclusion_criteria": ["Tuổi ≥ 18", "Chẩn đoán tăng huyết áp, đang dùng ≥ 1 thuốc hạ áp",
+                               "Huyết áp tâm thu phòng khám lúc vào 140–179 mmHg",
+                               "Có điện thoại di động nhận được tin nhắn và gọi được"],
+        "exclusion_criteria": ["Không đọc được tin nhắn", "Đang tự đo huyết áp tại nhà đều đặn",
+                               "Đang mang thai (theo khai báo của người bệnh)",
+                               "Dự kiến chuyển nơi điều trị trong 6 tháng"],
+        "intervention_or_exposure": f"Yếu tố A: {yt_a}; yếu tố B: {yt_b}",
+        "comparator": ("Mỗi so sánh chính: không được phân yếu tố đó (chăm sóc thường quy về yếu tố đó); nhóm chứng "
+                       "kép không nhận can thiệp nào"),
+        "follow_up_schedule": "Ban đầu (trước ngẫu nhiên hoá), tháng 3 và tháng 6",
+        "study_schema_timeline": ("Sàng lọc → đo huyết áp lúc vào → ngẫu nhiên hoá MỘT lần vào bốn nhóm điều trị → "
+                                  "can thiệp 6 tháng → đánh giá tháng 3 và tháng 6"),
+        "intervention_dose_adherence": ("Yếu tố A: 1 tin nhắn mỗi ngày, tuân thủ đo bằng tỷ lệ tin gửi thành công; "
+                                        "yếu tố B: số ngày gửi trị số tự đo trên số ngày theo lịch"),
+        "evidence_summary": ("TEXT4BP: 200 người tăng huyết áp ở Nepal, tin nhắn 3 lần mỗi tuần trong 3 tháng, hiệu "
+                             "huyết áp tâm thu điều chỉnh −6,50 mmHg (KTC 95% −12,6 đến −0,33) sau 3 tháng (PMID "
+                             "35342691); phân tích gộp dữ liệu từng người của 15 thử nghiệm: tự đo huyết áp hạ huyết "
+                             "áp tâm thu −3,2 mmHg (KTC 95% −4,9 đến −1,6) sau 12 tháng, −6,1 mmHg (KTC 95% −9,0 đến "
+                             "−3,2) khi kèm hỗ trợ tích cực (PMID 28926573)"),
+        "knowledge_gap": ("Thiếu thử nghiệm tại Việt Nam đánh giá đồng thời tin nhắn nhắc uống thuốc và tự đo huyết áp "
+                          "tại nhà có hỗ trợ, kèm ước lượng tương tác của hai can thiệp"),
+        "estimand": {"population": "Người tăng huyết áp điều trị ngoại trú đủ tiêu chuẩn",
+                     "treatment_condition": ("Mỗi so sánh chính: được phân so với không được phân một yếu tố, lấy "
+                                             "trung bình trên hai mức của yếu tố kia"),
+                     "variable": "Huyết áp tâm thu phòng khám tháng 6",
+                     "intercurrent_events_strategy": "Treatment-policy cho ngừng can thiệp hoặc đổi thuốc hạ áp",
+                     "population_summary_measure": "Hiệu số trung bình hiệu chỉnh của từng yếu tố (mmHg)"},
+        "randomisation": vi("Danh sách ngẫu nhiên khối hoán vị cỡ 4 và 8 sinh bằng phần mềm, phân bổ MỘT lần vào bốn "
+                            "nhóm điều trị tỷ lệ 1:1:1:1, không phân tầng"),
+        "blinding": ("Người đo huyết áp và thống kê viên không biết nhóm điều trị; người tham gia không làm mù được "
+                     "(tự biết mình nhận tin nhắn, tự đo huyết áp)"),
+        "critical_to_quality": ("Đo huyết áp chuẩn hoá (máy đã hiệu chuẩn, 2 lần đo) ở cả bốn nhóm điều trị; mất theo "
+                                "dõi < 10%"),
+        "bien_the_thiet_ke": {
+            "ma": "factorial_rct",
+            "ly_do": ly_do_gt,
+            "ly_do_giai_thua": ly_do_gt,
+            "yeu_to_muc": ("Thiết kế giai thừa đầy đủ 2 × 2: hai yếu tố, mỗi yếu tố hai mức (có/không). Yếu tố A: tin "
+                           "nhắn nhắc uống thuốc; yếu tố B: tự đo huyết áp tại nhà có hỗ trợ. Bốn nhóm điều trị: chứng "
+                           "kép (không A, không B), chỉ A, chỉ B, A + B, tỷ lệ phân bổ 1:1:1:1. Một bộ tiêu chuẩn chọn "
+                           "chung cho cả hai yếu tố (giai thừa đầy đủ, mọi người đủ điều kiện nhận cả hai can thiệp)"),
+            "so_sanh_chinh": ("Hai so sánh chính. So sánh chính A: mọi người được phân tin nhắn (nhóm chỉ A và nhóm A "
+                              "+ B) so với mọi người không được phân tin nhắn (nhóm chứng kép và nhóm chỉ B). So sánh "
+                              "chính B: mọi người được phân tự đo huyết áp (nhóm chỉ B và nhóm A + B) so với mọi người "
+                              "không được phân (nhóm chứng kép và nhóm chỉ A)"),
+            "gia_dinh_tuong_tac": ("Cỡ mẫu tính cho mỗi so sánh chính (từng yếu tố) với giả định không có tương tác "
+                                   "giữa hai can thiệp — hai can thiệp tác động lên hai khâu khác nhau nên hiệu ứng "
+                                   "được giả định cộng gộp; cỡ mẫu này không đủ lực để phát hiện tương tác cùng độ lớn "
+                                   "với hiệu ứng chính (Montgomery 2003, PMID 14633287)"),
+            "dich_uoc_luong": ("Đích ước lượng của mỗi so sánh chính là hiệu ứng của một yếu tố lấy trung bình trên "
+                               "hai mức của yếu tố kia. Phân tích giai thừa định trước (at the margins): hồi quy tuyến "
+                               "tính theo hai yếu tố, hiệu chỉnh yếu tố kia, giá trị nền, tuổi và giới; không chọn hay "
+                               "đổi cách phân tích theo kết quả kiểm định tương tác. Tương tác A × B được ước lượng "
+                               "bằng số hạng tích trong mô hình, báo hệ số kèm KTC 95%. Số người được phân bổ, nhận "
+                               "can thiệp dự định và được phân tích kết cục chính được báo cáo cho từng so sánh chính "
+                               "và theo bốn nhóm điều trị. Bảng đặc điểm nền nhân khẩu và lâm sàng trình bày theo bốn "
+                               "nhóm điều trị và theo từng so sánh chính. Mỗi phân tích nêu số người (mẫu số) trong "
+                               "từng phân tích, phân tích theo nhóm đã phân bổ ban đầu. Biến cố bất lợi báo cáo theo "
+                               "từng so sánh chính và theo bốn nhóm điều trị"),
+            "ngau_nhien_giai_thua": ("Ngẫu nhiên hoá MỘT lần vào bốn nhóm điều trị, cùng một thời điểm cho cả hai yếu "
+                                     "tố; khối hoán vị cỡ 4 và 8, không phân tầng; danh sách sinh trước bằng phần "
+                                     "mềm, giữ bởi thống kê viên độc lập"),
+            "co_mau": {
+                "phuong_phap": ("Montgomery 2003 — thử nghiệm giai thừa 2 × 2, kết cục liên tục, phân tích giai thừa "
+                                "giả định không tương tác: phương sai hiệu ứng của một yếu tố 4σ²/N; t không trung "
+                                "tâm; lực phát hiện tương tác cùng độ lớn kèm theo"),
+                "nguon": ("PMID 14633287 (Montgomery 2003); hiệu 5 mmHg mỗi yếu tố — thận trọng hơn −6,50 mmHg của "
+                          "TEXT4BP (PMID 35342691) và −6,1 mmHg của tự đo huyết áp kèm hỗ trợ (PMID 28926573); độ lệch "
+                          "chuẩn 22 mmHg là giả định thận trọng"),
+                "ket_qua": (f"{p['n_phan_tich']} người phân tích được ({p['n_phan_tich'] // 4} mỗi nhóm điều trị); "
+                            "lực 80,0% cho mỗi so sánh chính"),
+                "tham_so": {"delta_a": p["hieu"], "delta_b": p["hieu"], "sd": p["sd"], "n": p["n_phan_tich"],
+                            "alpha": 0.05, "luc": 0.80}}}})
+    for k in ("p0", "p0_source"):
+        g3.pop(k, None)
+    g3.update({"effect_type": "MD", "effect_size": p["hieu"], "sd": p["sd"], "dropout": p["bo_cuoc"],
+               "dropout_source": "Giả định thận trọng 10% cho thử nghiệm 6 tháng — chưa có nguồn y văn",
+               "sd_source": ("Giả định: độ lệch chuẩn của huyết áp tâm thu tháng 6 là 22 mmHg ở người tăng huyết áp "
+                             "ngoại trú — chưa có nguồn y văn; dùng cho bộ tính giai thừa Montgomery 2003 (PMID "
+                             "14633287)"),
+               "effect_source": ("PMID: 35342691 (TEXT4BP) — hiệu huyết áp tâm thu điều chỉnh −6,50 mmHg sau 3 tháng "
+                                 "nhận tin nhắn; PMID: 28926573 (Tucker 2017) — tự đo huyết áp kèm hỗ trợ tích cực "
+                                 "−6,1 mmHg sau 12 tháng; chọn thận trọng 5 mmHg cho mỗi yếu tố"),
+               "powered_for_outcome": ket_cuc, "confirmed_n": p["n_tuyen"],
+               "software": "run_g3_auto.py (bộ tính giai thừa Montgomery 2003)",
+               "confirmed_n_method": vi(f"{p['n_phan_tich']} người phân tích được theo Montgomery 2003 (khai ở "
+                                        "gate_params.G1.bien_the_thiet_ke.co_mau), bù bỏ cuộc 10% ⇒ "
+                                        f"{p['n_tuyen']} người ({nt} mỗi nhóm điều trị)")})
+    hs = copy.deepcopy(rct["ho_so_tron_vong"])
+    hs["G2"] = {**hs["G2"], "public_title": "Tin nhắn nhắc uống thuốc và tự đo huyết áp tại nhà: thử nghiệm giai thừa"}
+    hs["ky_G2"] = {**hs["ky_G2"], "--g2-registration-id": "NCT99999962"}
+    bien_co = "lo âu do tin nhắn, lo âu do tự đo huyết áp và cơn tăng huyết áp từ 180/110 mmHg trở lên"
+    hs["ke_hoach_an_toan"] = _an_toan_tin_nhan(
+        can_thiep="tin nhắn nhắc uống thuốc hoặc tự đo huyết áp tại nhà", bien_co=bien_co,
+        khong_susar=("hai can thiệp là hành vi (tin nhắn nhắc, tự đo huyết áp), thuốc hạ huyết áp do bác sĩ điều trị "
+                     "kê theo phác đồ chuẩn; không có sản phẩm thử nghiệm"),
+        ngung_tung_nguoi=("ngừng can thiệp tương ứng khi người tham gia xin dừng, khi tin nhắn hoặc việc tự đo gây lo "
+                          "âu ảnh hưởng sinh hoạt, hoặc khi có biến cố nghiêm trọng liên quan can thiệp"),
+        khong_dsmb="hai can thiệp hành vi nguy cơ tối thiểu, theo dõi 6 tháng, không phân tích giữa kỳ",
+        phan_tich="nhóm điều trị được phân bổ",
+        phieu_them=("nhóm điều trị được phân bổ (một trong bốn nhóm điều trị) để tổng hợp biến cố theo từng so sánh "
+                    "chính"))
+    hs["tra_loi_G4"] = [
+        (r"ket cuc an toan", f"Biến cố bất lợi trong 6 tháng ({bien_co}) ghi theo phiếu biến cố, tổng hợp theo từng "
+                             "so sánh chính và theo bốn nhóm điều trị"),
+        (r"dag|ly do lam sang", "Thử nghiệm ngẫu nhiên — ngẫu nhiên hoá cân bằng đặc điểm nền giữa bốn nhóm điều trị; "
+                                "giá trị nền của huyết áp, tuổi và giới đưa vào mô hình để tăng độ chính xác (không "
+                                "phải hiệu chỉnh gây nhiễu)"),
+        (r"^gia dinh", "Phần dư xấp xỉ chuẩn (biểu đồ Q–Q), phương sai bằng nhau giữa bốn nhóm điều trị, quan hệ "
+                       "tuyến tính với giá trị nền; VIF < 5"),
+        *[x for x in hs["tra_loi_G4"] if x[0] in (r"nhom nho tien dinh", r"^dieu chinh", r"bien co hiem")],
+        (r"kich ban cu the", "Mô hình không hiệu chỉnh hiệp biến (phân tích giai thừa thô chỉ gồm hai yếu tố)"),
+        (r"dinh nghia ton hai|harms", f"Biến cố bất lợi trong 6 tháng theo dõi: {bien_co}"),
+        (r"^cach phan tich ton hai", "Số và tỷ lệ người có ít nhất một biến cố bất lợi theo từng so sánh chính (được "
+                                     "phân so với không được phân mỗi yếu tố) và theo bốn nhóm điều trị; hiệu số nguy "
+                                     "cơ kèm KTC 95%, mang tính mô tả"),
+        (r"cai thien va theo doi tuan thu", "Theo dõi tỷ lệ tin nhắn gửi thành công và tỷ lệ ngày gửi trị số tự đo "
+                                            "theo lịch tại mỗi lần tái khám tháng 3 và 6")]
+    ts_gt = {"loai_dac_thu": "giai_thua", "outcome": "ha_tt_t6", "yeu_to_a": "tin_nhan", "yeu_to_b": "tu_do_ha",
+             "covariates": ["ha_tt_nen", "tuoi", "gioi"]}
+    hs["g6"] = [{"id": "MT1_chinh", "vai": "chinh", "sap_muc": "§4", "sap_neo": "<§4>",
+                 "mo_ta": ("Huyết áp tâm thu tháng 6: phân tích giai thừa — hiệu số trung bình của tin nhắn và của tự "
+                           "đo huyết áp, hiệu chỉnh giá trị nền, tuổi, giới; tương tác A × B"), "tham_so": ts_gt},
+                *[a for a in hs["g6"] if a["id"] in ("NC_nam", "NC_nu")],
+                {"id": "DN_tho", "vai": "do_nhay", "sap_muc": "§9", "sap_neo": "Mô hình không hiệu chỉnh hiệp biến",
+                 "mo_ta": "Độ nhạy: phân tích giai thừa thô — chỉ hai yếu tố, không hiệu chỉnh hiệp biến",
+                 "ke_thua": True, "tham_so": {"covariates": []}},
+                *[{"id": f"TH_{ma}", "vai": "phu", "sap_muc": "§15", "sap_neo": "Cách phân tích tổn hại",
+                   "mo_ta": f"Tác hại: người có ít nhất một biến cố bất lợi, so sánh chính {ma.upper()}",
+                   "tham_so": {"outcome": "bien_co_bat_loi", "group": cot, "outcome_type": "binary"}}
+                  for ma, cot in (("a", "tin_nhan"), ("b", "tu_do_ha"))]]
+    don_vi = "Hiệu số trung bình (được phân − không được phân), mmHg"
+    hs["dien_giai"] = {
+        "bang": [_dong(f"{ket_cuc} tháng 6 — so sánh chính A (tin nhắn)", don_vi, "gt_a", "G6",
+                       "Ước lượng chính — trung bình trên hai mức của tự đo huyết áp, đã hiệu chỉnh"),
+                 _dong(f"{ket_cuc} tháng 6 — so sánh chính B (tự đo huyết áp)", don_vi, "gt_b", "G6",
+                       "Ước lượng chính — trung bình trên hai mức của tin nhắn, đã hiệu chỉnh"),
+                 _dong("Tương tác tin nhắn × tự đo huyết áp", "Hệ số tương tác (thang cộng), mmHg", "gt_tt", "G6",
+                       "Thăm dò — thử nghiệm không đủ lực phát hiện tương tác"),
+                 _dong("So sánh chính A — ước lượng thô", don_vi, "gt_a_tho", "G6",
+                       "Mô hình chỉ gồm hai yếu tố, đặt cạnh ước lượng hiệu chỉnh"),
+                 _dong("Nhóm nhỏ: nữ — so sánh chính A", don_vi, "gt_a", "G6_NC_nu", "Thăm dò"),
+                 _dong("Nhóm nhỏ: nam — so sánh chính A", don_vi, "gt_a", "G6_NC_nam", "Thăm dò"),
+                 _dong("Độ nhạy: không hiệu chỉnh — so sánh chính B", don_vi, "gt_b", "G6_DN_tho",
+                       "Ước lượng thô gần ước lượng hiệu chỉnh — ngẫu nhiên hoá đã cân bằng đặc điểm nền")],
+        "muc_2": ("Trong phân tích giai thừa, hiệu số trung bình huyết áp tâm thu tháng 6 giữa người được phân và "
+                  "không được phân tin nhắn là {gt_a} mmHg (KTC 95% {gt_a_duoi} đến {gt_a_tren}; p = {gt_a_p}); giữa "
+                  "người được phân và không được phân tự đo huyết áp tại nhà là {gt_b} mmHg (KTC 95% {gt_b_duoi} đến "
+                  "{gt_b_tren}; p = {gt_b_p}). Ước lượng tương tác là {gt_tt} mmHg (KTC 95% {gt_tt_duoi} đến "
+                  "{gt_tt_tren}); KTC rộng vì thử nghiệm không đủ lực phát hiện tương tác, nên không phải bằng chứng "
+                  "KHÔNG có tương tác. Về ý nghĩa lâm sàng, mỗi mức chênh cần đặt cạnh mốc 10 mmHg tâm thu mà phân "
+                  "tích gộp Law 2009 gắn với giảm khoảng 22% biến cố mạch vành và 41% đột quỵ (PMID 19454737). Hai "
+                  "trục được báo tách riêng: ý nghĩa thống kê không đồng nghĩa với độ lớn lâm sàng."),
+        "muc_3": ("Thử nghiệm TEXT4BP của Bhandari và cộng sự (2022) ở 200 người tăng huyết áp tại Nepal báo hiệu "
+                  "huyết áp tâm thu điều chỉnh −6,50 mmHg (KTC 95% −12,6 đến −0,33) sau 3 tháng nhận tin nhắn (PMID "
+                  "35342691). Phân tích gộp dữ liệu từng người của Tucker và cộng sự (2017) cho thấy tự đo huyết áp hạ "
+                  "huyết áp tâm thu −6,1 mmHg (KTC 95% −9,0 đến −3,2) khi kèm hỗ trợ tích cực nhưng không rõ tác dụng "
+                  "khi tự đo đơn thuần (PMID 28926573). Hai nghiên cứu đó đo ở thời điểm và quần thể khác nên chỉ đối "
+                  "chiếu được chiều và độ lớn tương đối; tác giả chưa đọc toàn văn hai bài này."),
+        "muc_4": ("Điểm mạnh: ngẫu nhiên hoá một lần vào bốn nhóm điều trị, phân tích giai thừa định trước có hiệu "
+                  "chỉnh giá trị nền, hai câu hỏi trả lời với cùng cỡ mẫu {n} người, kiểm chéo SPSS–R. Hạn chế: không "
+                  "làm mù người tham gia; thử nghiệm không đủ lực phát hiện tương tác — nếu hai can thiệp tương tác "
+                  "thật, hiệu ứng của mỗi yếu tố lấy trung bình trên hai mức của yếu tố kia không phản ánh hiệu ứng "
+                  "khi dùng riêng lẻ; chỉ đo huyết áp phòng khám; một cơ sở, nên kết quả chỉ khái quát cho người tăng "
+                  "huyết áp có điện thoại di động khám ngoại trú ở cơ sở tương tự."),
+        "muc_5": ("Hàm ý cho thực hành: hai can thiệp chi phí thấp có thể triển khai riêng hoặc phối hợp tuỳ nguồn "
+                  "lực; chưa đủ để đổi khuyến cáo khi chưa có kết cục tim mạch. Hướng tiếp: thử nghiệm nhiều cơ sở đủ "
+                  "lực cho tương tác, theo dõi dài hơn.")}
+    tl = dict(hs["tra_loi_G7"])
+    tl.update({
+        r"ai thuc hien can thiep": ("Điều dưỡng phụ trách chương trình (không tham gia đo huyết áp) cài lịch gửi tin "
+                                    "nhắn tự động cho người được phân yếu tố A, hướng dẫn tự đo và gọi điện tư vấn cho "
+                                    "người được phân yếu tố B"),
+        # CONSORT giai thừa 2023 Bảng 3 (tóm tắt): số người, kết quả TỪNG so sánh chính kèm KTC, ước lượng tương tác
+        r"khong dien truoc khi phan tich": ("Trong {n} người được phân tích, so sánh chính A (tin nhắn nhắc uống "
+                                            "thuốc) cho hiệu số trung bình huyết áp tâm thu tháng 6 là {gt_a} mmHg "
+                                            "(KTC 95% {gt_a_duoi} đến {gt_a_tren}) và so sánh chính B (tự đo huyết áp "
+                                            "tại nhà có hỗ trợ) là {gt_b} mmHg (KTC 95% {gt_b_duoi} đến {gt_b_tren}); "
+                                            "tương tác A × B là {gt_tt} mmHg (KTC 95% {gt_tt_duoi} đến "
+                                            "{gt_tt_tren})."),
+        r"^conclusions?$|2.3 cau tom tat": ("Ở người tăng huyết áp điều trị ngoại trú, tin nhắn nhắc uống thuốc cho "
+                                            "hiệu huyết áp tâm thu tháng 6 {gt_a} mmHg (KTC 95% {gt_a_duoi} đến "
+                                            "{gt_a_tren}) và tự đo huyết áp tại nhà có hỗ trợ cho {gt_b} mmHg (KTC "
+                                            "95% {gt_b_duoi} đến {gt_b_tren})."),
+        r"khong chua ket cuc phu": ("Tương tác giữa hai can thiệp được ước lượng kèm KTC 95% (thăm dò); biến cố bất "
+                                    "lợi báo cáo mô tả theo từng so sánh chính và theo bốn nhóm điều trị (SAP §15)"),
+        r"giai thich sinh hoc": ("Cơ chế giả định: tin nhắn giảm quên liều, tự đo huyết áp có hỗ trợ giúp phát hiện "
+                                 "sớm trị số cao để điều chỉnh điều trị; nghiên cứu này không đo tuân thủ khách quan"),
+        r"phan tich so sanh khi co ket qua": ("Đối chiếu chi tiết ở đoạn so sánh với TEXT4BP (PMID 35342691) và phân "
+                                              "tích gộp Tucker 2017 (PMID 28926573); tác giả chưa đọc toàn văn hai bài "
+                                              "này"),
+        r"mesh terms": ("Hypertension; Text Messaging; Blood Pressure Monitoring, Ambulatory; Medication Adherence; "
+                        "Factorial Design")})
+    hs["tra_loi_G7"] = list(tl.items())
+    hs["phan_bien_G8"] = {
+        **hs["phan_bien_G8"],
+        "ten_bai": ("Tin nhắn nhắc uống thuốc và tự đo huyết áp tại nhà có hỗ trợ: thử nghiệm ngẫu nhiên giai thừa "
+                    "2 × 2"),
+        "thiet_ke": "Thử nghiệm ngẫu nhiên giai thừa đầy đủ 2 × 2, bốn nhóm điều trị",
+        "checklist": "CONSORT mở rộng cho thử nghiệm giai thừa 2023 (PMID 38051324)",
+        "ly_do": ("Ngẫu nhiên hoá một lần vào bốn nhóm điều trị và phân tích giai thừa theo SAP đã khoá; hiệu tin nhắn "
+                  "{gt_a} mmHg (KTC 95% {gt_a_duoi} đến {gt_a_tren}), hiệu tự đo huyết áp {gt_b} mmHg (KTC 95% "
+                  "{gt_b_duoi} đến {gt_b_tren}) kiểm chéo SPSS/R khớp. Còn vài điểm trình bày theo CONSORT giai "
+                  "thừa."),
+        "gop_y_nho": [("Từ khoá (trang đầu)", "Dòng từ khoá do máy tách từng chữ của tiêu đề — thay bằng thuật ngữ "
+                                              "MeSH"),
+                      ("Kết quả — từng nhóm điều trị", "Bổ sung trung bình huyết áp tâm thu của từng nhóm điều trị "
+                                                       "(CONSORT giai thừa 2023 mục 18b)"),
+                      ("Phương pháp — tương tác", "Nêu rõ thang đánh giá tương tác (cộng) và việc không chọn mô hình "
+                                                  "theo kiểm định tương tác (mục 12a)")],
+        "cau_hoi": ["Hiệu ứng của mỗi can thiệp khi dùng riêng lẻ (chỉ A, chỉ B so với chứng kép) có khác hiệu ứng lấy "
+                    "trung bình trên hai mức của yếu tố kia không?",
+                    "Nhóm A + B có nhận nhiều tiếp xúc với nhân viên y tế hơn và điều này có làm lệch so sánh không?"],
+        "checklist_thieu": ("mục dữ liệu theo từng nhóm điều trị (18b), mục tác hại theo từng so sánh chính, mục tiếp "
+                            "cận đề cương")}
+    hs["dac_ta_G10"] = {
+        **hs["dac_ta_G10"],
+        "bias_risks": ("Không làm mù người tham gia; nhiễm chéo (nhóm không được phân tự mua máy đo hoặc tự cài nhắc "
+                       "thuốc); nhóm A + B nhận nhiều tiếp xúc hơn; tương tác giữa hai can thiệp"),
+        "bias_controls": ("Ngẫu nhiên hoá một lần vào bốn nhóm điều trị theo khối, giấu phân bổ; người đo huyết áp "
+                          "không biết nhóm; phân tích giai thừa định trước theo nhóm được phân bổ, báo kèm ước lượng "
+                          "tương tác và hiệu ứng từng nhóm điều trị so với chứng kép"),
+        "randomization_type": ("Ngẫu nhiên khối hoán vị cỡ 4 và 8 vào bốn nhóm điều trị, tỷ lệ 1:1:1:1, không phân "
+                               "tầng (SPIRIT 21b)"),
+        "literature_review": ("TEXT4BP (Bhandari 2022, PMID 35342691) báo hiệu huyết áp tâm thu −6,50 mmHg sau 3 tháng "
+                              "nhận tin nhắn; phân tích gộp Tucker 2017 (PMID 28926573) cho thấy tự đo huyết áp hiệu "
+                              "quả khi kèm hỗ trợ; chưa có thử nghiệm giai thừa hai can thiệp này tại Việt Nam"),
+        "literature_disagreements": ("Hiệu quả tự đo huyết áp khác nhau theo mức hỗ trợ đi kèm; hiệu quả tin nhắn khác "
+                                     "nhau theo tần suất và thời gian theo dõi"),
+        "summary": ("Bối cảnh: kiểm soát huyết áp ngoại trú còn thấp. Mục tiêu: đánh giá tin nhắn nhắc uống thuốc và "
+                    "tự đo huyết áp tại nhà có hỗ trợ trong cùng một thử nghiệm. Phương pháp: thử nghiệm ngẫu nhiên "
+                    "giai thừa 2 × 2, bốn nhóm điều trị tỷ lệ 1:1:1:1; phân tích giai thừa hiệu chỉnh giá trị nền, báo "
+                    "kèm tương tác."),
+        "safety_plan": (f"Ghi biến cố bất lợi ({bien_co}) theo phiếu biến cố kèm nhóm điều trị được phân bổ; tổng hợp "
+                        "theo từng so sánh chính; huyết áp ≥ 180/110 mmHg ở bất kỳ lần đo nào chuyển khám ngay; người "
+                        "tham gia rút khỏi nghiên cứu bất kỳ lúc nào"),
+        "limitations": ("Một cơ sở; không làm mù người tham gia; không đủ lực phát hiện tương tác; theo dõi 6 tháng; "
+                        "chỉ người có điện thoại di động")}
+    gt["ho_so_tron_vong"] = hs
+    return gt
 
 
 #: 15/12/2026 — thử nghiệm ngẫu nhiên THÍ ĐIỂM/KHẢ THI trước thử nghiệm xác định của chính câu hỏi tin nhắn nhắc uống

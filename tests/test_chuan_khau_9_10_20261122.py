@@ -101,10 +101,11 @@ def test_khau10_moi_kich_ban_gia_lap_dat_chuan_han_che():
     thử nghiệm N-of-1 và tổng quan gộp mạng lưới; 15/12/2026 thử nghiệm ngẫu nhiên thí điểm/khả thi; 16/12/2026
     cải tiến chất lượng, nghiên cứu triển khai, báo cáo ca lâm sàng, đồng thuận Delphi, mô phỏng thử nghiệm
     đích; 17/12/2026 dược dịch tễ học trên dữ liệu thường quy, bệnh–chứng lồng trong thuần tập, ca–thuần
-    tập, ca bắt chéo, chuỗi ca tự đối chứng, nghiên cứu sinh thái, liên quan di truyền) phải viết mục 4–5
+    tập, ca bắt chéo, chuỗi ca tự đối chứng, nghiên cứu sinh thái, liên quan di truyền, thử nghiệm giai thừa
+    2×2) phải viết mục 4–5
     đạt chuẩn của thiết kế — văn bản này chảy vào ô «hạn chế»/«tác động thực hành» của bản thảo G7."""
     kb = {**TV.GL.KICH_BAN, **TV._kich_ban_kho()}
-    assert len(kb) == 59 and "cat_ngang_sinh_thai" in kb and "benh_chung_di_truyen" in kb
+    assert len(kb) == 60 and "cat_ngang_sinh_thai" in kb and "benh_chung_di_truyen" in kb and "rct_giai_thua" in kb
     assert "thuan_tap_duoc_dich_te_rwd" in kb and "benh_chung_long_thuan_tap" in kb
     assert "thuan_tap_ca_thuan_tap" in kb and "benh_chung_ca_bat_cheo" in kb and "benh_chung_sccs" in kb
     assert "cat_ngang_pls_sem" in kb and "rct_buoc_thang" in kb and "cat_ngang_doi_chung_qft" in kb

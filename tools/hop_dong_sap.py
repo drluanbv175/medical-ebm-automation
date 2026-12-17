@@ -259,6 +259,13 @@ HO_SAP = (
     # trên §4 bỏ ô «[…]».
     ("di_truyen", ("lien quan di truyen", "nghien cuu di truyen", "phan tich di truyen", "genetic association",
                    "gene-disease association", "genotype-phenotype association")),
+    # THỬ NGHIỆM NGẪU NHIÊN GIAI THỪA (17/12/2026, loại 13/23 — biến thể factorial_rct) — họ RIÊNG và ĐỘC QUYỀN: §4 nhắc
+    # «hồi quy tuyến tính», «ANCOVA», «hiệu số trung bình» (họ linear) — hai so sánh chính trên CÙNG người tham gia, kèm
+    # ước lượng tương tác và phân tích nhiều nhánh; để họ linear lọt vào thì hồi quy theo MỘT biến nhóm (bỏ yếu tố kia)
+    # vẫn qua G6-AUTO-09 (CONSORT giai thừa 2023, PMID 38051324). Dò bằng `_GIAI_THUA_RE` trên §4 bỏ ô «[…]».
+    ("giai_thua", ("thu nghiem ngau nhien giai thua", "thu nghiem giai thua", "phan tich giai thua",
+                   "thiet ke giai thua", "factorial trial", "factorial design", "factorial randomi",
+                   "factorial analysis")),
     # ĐIỂM XU HƯỚNG — trọng số nghịch đảo xác suất điều trị (06/12/2026, M3) — họ RIÊNG và ĐỘC QUYỀN: khối IPTW nhắc
     # «hồi quy logistic» (mô hình điểm xu hướng), «hiệu nguy cơ»/«hiệu trung bình» (hiệu ứng) — để các họ đó lọt vào thì
     # script hồi quy KHÔNG trọng số (bỏ qua nhiễu do chỉ định mà SAP đã định xử lý) vẫn qua G6-AUTO-09. Dò bằng
@@ -360,6 +367,10 @@ _SINH_THAI_RE = re.compile(r"\b(?:nghien cuu|hoi quy|phan tich|thiet ke)\s+sinh 
 #: «bệnh di truyền», «tư vấn di truyền») KHÔNG tính
 _DI_TRUYEN_RE = re.compile(r"\b(?:lien quan|nghien cuu|phan tich|hoi quy|thiet ke)\s+di truyen\b"
                            r"|\bgenetic association\b|\bgen\w*\s*[-–—]\s*disease association\b")
+#: thử nghiệm ngẫu nhiên giai thừa — tên thiết kế/phân tích tiếng Việt/Anh (đã bỏ dấu, chữ thường); «giai thừa» trần
+#: (vd «n giai thừa» trong công thức) KHÔNG tính
+_GIAI_THUA_RE = re.compile(r"\b(?:thu nghiem(?: ngau nhien)?|phan tich|thiet ke)\s+giai thua\b"
+                           r"|\bfactorial (?:trial|design|analysis|randomi[sz]ed)\b")
 _DIEM_XU_HUONG_RE = re.compile(r"\biptw\b|trong so nghich dao (?:cua )?xac suat(?! (?:bi |cua |theo )?kiem duyet)"
                                r"|\binverse[- ]probability"
                                r"(?: of treatment)?[- ]weight|\bpropensity[- ]score[- ]weight|trong so (?:theo )?diem "
@@ -408,6 +419,11 @@ def _co_sinh_thai(sap4: str) -> bool:
 def _co_di_truyen(sap4: str) -> bool:
     """SAP §4 khai nghiên cứu/phân tích liên quan di truyền: bỏ mọi ô «[…]» chưa điền rồi dò `_DI_TRUYEN_RE`."""
     return bool(_DI_TRUYEN_RE.search(re.sub(r"\[[^\]]*\]", " ", bo_dau_d(sap4 or ""))))
+
+
+def _co_giai_thua(sap4: str) -> bool:
+    """SAP §4 khai thử nghiệm/phân tích giai thừa: bỏ mọi ô «[…]» chưa điền rồi dò `_GIAI_THUA_RE`."""
+    return bool(_GIAI_THUA_RE.search(re.sub(r"\[[^\]]*\]", " ", bo_dau_d(sap4 or ""))))
 
 
 def _co_diem_xu_huong(sap4: str) -> bool:
@@ -497,7 +513,7 @@ def ho_mo_hinh(sap4: str) -> set:
     ho = {ten for ten, tu in HO_SAP if ten not in ("do_lap", "canh_tranh", "diem_xu_huong", "nhi_thuc_am", "dong_thuan",
                                                     "mot_nhanh", "mr", "ban_do", "n_cua_1", "mo_ta_ca",
                                                     "delphi", "gop_mang_luoi", "ca_thuan_tap", "sccs", "sinh_thai",
-                                                    "di_truyen")
+                                                    "di_truyen", "giai_thua")
           and any(t in (bd_d if ten in ("logistic_dk", "its") else bd) for t in tu)}
     # PLS-SEM là phân tích chính DUY NHẤT của SAP khai nó — mọi họ khác mà từ khoá trong khối đó kích hoạt không phải
     # phương pháp thay thế
@@ -576,6 +592,13 @@ def ho_mo_hinh(sap4: str) -> set:
     if (_co_di_truyen(sap4) and not (ho & {"roc", "logistic_dk", "cox"}) and not _co_do_lap(sap4)
             and not any(t in bd for t in _GOP_TUONG_MINH)):
         return {"di_truyen"}
+    # 17/12/2026 (loại 13/23): phân tích GIAI THỪA (hồi quy tuyến tính theo hai yếu tố) là phân tích chính DUY NHẤT của
+    # thử nghiệm giai thừa — «hồi quy tuyến tính», «ANCOVA», «hiệu số trung bình», «tương tác» trong khối là thành
+    # phần của cùng bộ máy (`mo_hinh_giai_thua`). Có họ chính khác (ROC, logistic có điều kiện, Cox), mô hình đo lặp
+    # hoặc phân tích gộp tường minh ⇒ giữ tập họ cũ.
+    if (_co_giai_thua(sap4) and not (ho & {"roc", "logistic_dk", "cox"}) and not _co_do_lap(sap4)
+            and not any(t in bd for t in _GOP_TUONG_MINH)):
+        return {"giai_thua"}
     # 06/12/2026 (M2): nguy cơ cạnh tranh là phân tích chính DUY NHẤT — «hazard», «Cox theo nguyên nhân» trong khối
     # Fine–Gray không phải phương pháp thay thế (HR theo nguyên nhân là ước lượng PHỤ của cùng bộ máy). Có họ chính khác
     # của thiết kế (ROC, logistic có điều kiện) hoặc phân tích gộp tường minh ⇒ giữ tập họ cũ.
@@ -685,6 +708,18 @@ NGOAI_PHAM_VI = (
     ("di_truyen_gia_dinh", "phân tích gia đình hoặc người có họ hàng (TDT, mô hình hỗn hợp theo quan hệ họ hàng)",
      "R: kiểm định truyền đạt mất cân bằng (TDT) cho bộ ba, hoặc mô hình hỗn hợp có ma trận quan hệ họ hàng "
      "(GCTA/GEMMA) khi mẫu có người cùng huyết thống"),
+    # 17/12/2026 (loại 13/23): bộ máy giai thừa (`mo_hinh_giai_thua`) chạy giai thừa ĐẦY ĐỦ 2 × 2, kết cục LIÊN TỤC,
+    # ngẫu nhiên hoá theo người — giai thừa bộ phận, nhiều hơn hai yếu tố/hai mức, theo cụm và kết cục khác là ngoài
+    # phạm vi
+    ("giai_thua_bo_phan", "thiết kế giai thừa bộ phận (fractional factorial)",
+     "R FrF2 hoặc lm() trên các nhóm điều trị của thiết kế bộ phận, khai rõ hiệu ứng bị gộp lẫn (aliasing)"),
+    ("giai_thua_nhieu_yeu_to",
+     "thiết kế giai thừa nhiều hơn hai yếu tố hoặc yếu tố nhiều hơn hai mức (2 × 2 × 2, 3 × 2)",
+     "R lm() với đủ các biến chỉ báo của mọi yếu tố/mức và các số hạng tương tác định trước"),
+    ("giai_thua_cum", "thử nghiệm giai thừa ngẫu nhiên theo cụm",
+     "R lme4::lmer với hiệu ứng ngẫu nhiên theo cụm và hai biến yếu tố (CONSORT mở rộng cho thử nghiệm cụm)"),
+    ("giai_thua_ket_cuc_khac", "thử nghiệm giai thừa với kết cục nhị phân, số đếm hoặc thời gian đến biến cố",
+     "R glm(family = binomial/poisson) hoặc survival::coxph với hai biến yếu tố và số hạng tương tác"),
     # 08/12/2026 (việc 3): bộ máy một nhánh chỉ có một giai đoạn và hai giai đoạn Simon
     ("mot_nhanh_nhieu_giai_doan", "thử nghiệm một nhánh nhiều hơn hai giai đoạn (Fleming, Simon mở rộng)",
      "R clinfun::ph2simon chỉ cho hai giai đoạn — nhiều giai đoạn: suy luận theo thứ tự giai đoạn (Jennison & "
@@ -760,6 +795,13 @@ _NPV_DI_TRUYEN_GAN_KIEU_GEN = re.compile(r"\bimputation\b|gan kieu gen|suy luan 
                                          r"|\bminimac\b|lieu alen|\bdosage\b")
 _NPV_DI_TRUYEN_GIA_DINH = re.compile(r"\btdt\b|truyen dat mat can bang|\bbo ba\b|\btrio\b|quan he ho hang"
                                      r"|\brelatedness\b|\bkinship\b|cung huyet thong")
+#: thử nghiệm giai thừa (đã bỏ dấu): bộ phận; nhiều yếu tố/mức; theo cụm; kết cục không liên tục
+_NPV_GIAI_THUA_BO_PHAN = re.compile(r"giai thua bo phan|\bfractional factorial\b|\baliasing\b|gop lan hieu ung")
+_NPV_GIAI_THUA_NHIEU_YT = re.compile(r"\b2\s*[x×]\s*2\s*[x×]\s*2\b|\b3\s*[x×]\s*[23]\b|\b2\s*[x×]\s*3\b"
+                                     r"|ba yeu to|bon yeu to|\bthree[- ]factor|\b2\^[3-9]\b")
+_NPV_GIAI_THUA_CUM = re.compile(r"ngau nhien (?:hoa )?theo cum|\bcluster[- ]randomi[sz]ed\b|\bcluster factorial\b")
+_NPV_GIAI_THUA_KET_CUC = re.compile(r"\bbinomial\b|\bpoisson\b|\bcox\b|\bhazard\b|ty so chenh|\bodds\b"
+                                    r"|thoi gian den bien co|\btime[- ]to[- ]event\b")
 _NPV_SONG_CON = re.compile(r"\bcox\b|hazard|log-?rank|kaplan|thoi gian den bien co|time-to-event|song con|survival")
 
 
@@ -805,6 +847,11 @@ def phuong_phap_ngoai_pham_vi(sap4: str) -> List[Dict[str, str]]:
     co["di_truyen_don_boi"] = di_truyen and bool(_NPV_DI_TRUYEN_DON_BOI.search(bd))
     co["di_truyen_gan_kieu_gen"] = di_truyen and bool(_NPV_DI_TRUYEN_GAN_KIEU_GEN.search(bd))
     co["di_truyen_gia_dinh"] = di_truyen and bool(_NPV_DI_TRUYEN_GIA_DINH.search(bd))
+    giai_thua = _co_giai_thua(sap4)
+    co["giai_thua_bo_phan"] = giai_thua and bool(_NPV_GIAI_THUA_BO_PHAN.search(bd))
+    co["giai_thua_nhieu_yeu_to"] = giai_thua and bool(_NPV_GIAI_THUA_NHIEU_YT.search(bd))
+    co["giai_thua_cum"] = giai_thua and bool(_NPV_GIAI_THUA_CUM.search(bd))
+    co["giai_thua_ket_cuc_khac"] = giai_thua and bool(_NPV_GIAI_THUA_KET_CUC.search(bd))
     return [{"ma": ma, "ten": ten} for ma, ten, _ in NGOAI_PHAM_VI if co.get(ma)]
 
 

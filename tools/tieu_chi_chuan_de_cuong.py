@@ -2188,6 +2188,8 @@ NGUON_CHUAN_THEM.update({
 NGUON_CHUAN_THEM.update({
     "CONSORT-SW 2018": "Hemming K et al. BMJ 2018;363:k1614 (PMID 30413417)",
     "PRIOR 2022": "Gates M et al. BMJ 2022;378:e070849 (PMID 35944924)",
+    "CONSORT factorial 2023": ("Kahan BC et al. JAMA 2023;330(21):2106-14, doi:10.1001/jama.2023.19793 "
+                               "(PMID 38051324; PMC7617336)"),
     "CONSORT crossover 2019": "Dwan K et al. BMJ 2019;366:l4378 (PMID 31366597)",
     "STROBE-MR 2021": "Skrivankova VW et al. JAMA 2021;326(16):1614-21 (PMID 34698778); E&E BMJ 2021 (PMID 34702754)",
 })
@@ -3373,6 +3375,116 @@ _PRISMA_NMA: Dict[str, tuple] = {
 
 
 # ───────────────────────────── lắp mục kiểm ─────────────────────────────
+# ─────────────── CONSORT factorial 2023 (thử nghiệm ngẫu nhiên giai thừa — biến thể factorial_rct) ───────────────
+#: 17/12/2026 (phạm vi mọi loại nghiên cứu — loại 13/23). Kahan BC et al. JAMA 2023;330(21):2106-14 (PMID 38051324;
+#: DOI 10.1001/jama.2023.19793; đọc toàn văn qua PubMed Central PMC7617336 ngày 17/12/2026): sửa 16 mục của CONSORT 2010
+#: và THÊM mục 18b (dữ liệu theo từng nhóm điều trị). Bài mang giấy phép CC BY-NC-ND 4.0 ⇒ KHÔNG lưu nguyên văn bảng
+#: kiểm: chỉ mã mục và chủ đề (nhãn mục của CONSORT 2010), tiêu chí do hệ tự viết. Mục chuẩn của thử nghiệm (đăng ký,
+#: làm mù, giám sát…) do SPIRIT 2025 đo. Mục kết quả là `ke_hoach` (đề cương lên kế hoạch báo cáo theo từng so sánh
+#: chính VÀ theo từng nhóm điều trị); mục chỉ có ở bài báo (1b, 13b, 14a) là `bao_cao`.
+GIAI_THUA_RE = r"giai thừa|factorial"
+SO_SANH_CHINH = r"so sánh chính|(hai|2|mỗi|từng) so sánh"
+NHOM_DIEU_TRI_GT = (r"(bốn|4|từng|mỗi) nhóm điều trị|chứng kép|chỉ (A|B)\b|A \+ B|nhóm (A|B) đơn thuần|"
+                    r"double[\s-]?control")
+_CONSORT_GIAI_THUA_CHU_DE = {
+    "1a": "Title (factorial)", "1b": "Abstract (factorial)", "2a": "Background and rationale for factorial design",
+    "2b": "Objectives and main comparisons", "3a": "Trial design (type of factorial)",
+    "4a": "Eligibility criteria for each factor", "7a": "Sample size for each main comparison",
+    "7b": "Interim analyses for each main comparison", "8b": "Type of randomization (factors)",
+    "12a": "Statistical methods for each main comparison", "13a": "Participant flow by main comparison",
+    "13b": "Losses and exclusions by main comparison", "14a": "Recruitment periods for each factor",
+    "15": "Baseline data by main comparison", "16": "Numbers analysed by main comparison",
+    "17a": "Outcomes, estimation and interaction", "18b": "Additional data summaries by treatment group (new)",
+    "19": "Harms by main comparison",
+}
+_CONSORT_GIAI_THUA: Dict[str, tuple] = {
+    "1a": (("dau",), "bat_buoc", "Tiêu đề nêu rõ thử nghiệm ngẫu nhiên giai thừa.",
+           (_y("thiết kế giai thừa trong tiêu đề", GIAI_THUA_RE, de_muc=True),)),
+    "1b": ((), "bao_cao", "Tóm tắt bài báo theo bảng kiểm tóm tắt riêng của thử nghiệm giai thừa (Bảng 3).", ()),
+    "2a": (("dat_van_de", "tong_quan", "thiet_ke", "phan_tich"), "bat_buoc",
+           "Nêu lý do dùng thiết kế giai thừa, gồm việc có đặt giả thuyết về tương tác giữa các can thiệp hay không.",
+           (_y("lý do chọn thiết kế giai thừa", _cung_cau(GIAI_THUA_RE, r"vì|do|nhằm|để|cho phép|phù hợp|tiết kiệm",
+                                                            240)),
+            _y("có/không giả thuyết tương tác", r"tương tác|interaction"))),
+    "2b": (("muc_tieu", "thiet_ke", "phan_tich"), "bat_buoc",
+           "Nêu những nhóm điều trị nào tạo thành từng so sánh chính.",
+           (_y("các so sánh chính", SO_SANH_CHINH),
+            _y("nhóm tạo thành so sánh", r"(mọi|tất cả|toàn bộ) (người|đối tượng|bệnh nhân)[^.]{0,160}(được phân|nhận)"
+                                         r"[^.]{0,160}so (sánh )?với|" + NHOM_DIEU_TRI_GT))),
+    "3a": (("thiet_ke", "ngau_nhien", "phan_tich"), "bat_buoc",
+           "Mô tả loại thiết kế giai thừa (đầy đủ hay bộ phận), số yếu tố, các mức của từng yếu tố và tỷ lệ phân bổ.",
+           (_y("loại giai thừa", r"giai thừa (đầy đủ|bộ phận|toàn phần|một phần)|(đầy đủ|bộ phận)[^.]{0,40}giai thừa|"
+                                  r"\b2\s*[×x]\s*2\b"),
+            _y("số yếu tố và mức", r"(hai|2|ba|3) (yếu tố|can thiệp)|(hai|2) mức|\b2\s*[×x]\s*2\b"),
+            _y("tỷ lệ phân bổ", r"\d+\s*:\s*\d+|tỷ lệ (phân bổ )?(ngang nhau|bằng nhau|cân bằng)"))),
+    "4a": (("doi_tuong", "thiet_ke", "phan_tich"), "bat_buoc",
+           "Nêu tiêu chuẩn chọn cho từng yếu tố, ghi rõ khác biệt nếu có (giai thừa đầy đủ: một bộ tiêu chuẩn chung).",
+           (_y("tiêu chuẩn chọn theo yếu tố",
+               _cung_cau(r"tiêu chuẩn (chọn|lựa chọn|tham gia)|đủ điều kiện",
+                         r"(cả )?hai yếu tố|(mỗi|từng) yếu tố|cả hai can thiệp", 200)),)),
+    "7a": (("co_mau", "phan_tich"), "bat_buoc",
+           "Nêu cách xác định cỡ mẫu cho từng so sánh chính, gồm việc có giả định tương tác khi tính hay không.",
+           (_y("cỡ mẫu theo so sánh chính", _cung_cau(r"cỡ mẫu|\bn\s*=", SO_SANH_CHINH + r"|(mỗi|từng) yếu tố|"
+                                                       r"hiệu ứng chính", 240)),
+            _y("giả định về tương tác khi tính cỡ mẫu", _cung_cau(r"giả định|giả thiết|không có", r"tương tác", 120)))),
+    "7b": ((), "bao_cao", "Khi có phân tích giữa kỳ: giải thích và quy tắc dừng, nêu khác biệt giữa các so sánh chính.",
+           ()),
+    "8b": (("ngau_nhien", "thiet_ke", "phan_tich"), "bat_buoc",
+           "Nêu loại ngẫu nhiên hoá và các hạn chế (khối, phân tầng), và người tham gia được ngẫu nhiên hoá vào các "
+           "yếu tố cùng hay khác thời điểm.",
+           (_y("loại ngẫu nhiên hoá và hạn chế", r"khối|phân tầng|block|ngẫu nhiên (đơn|hoá đơn giản)"),
+            _y("cùng/khác thời điểm cho các yếu tố", r"(một|cùng một) lần|cùng (một )?(thời điểm|lúc)|khác thời điểm|"
+                                                     r"theo từng yếu tố|đồng thời"))),
+    "12a": (("phan_tich",), "bat_buoc",
+            "Nêu phương pháp thống kê cho từng so sánh chính: đích ước lượng có/không có yếu tố kia, cách phân tích "
+            "(giai thừa hay nhiều nhánh), cách chọn (định trước hay theo tương tác), cách đánh giá tương tác, và có "
+            "hiệu chỉnh yếu tố kia không.",
+            (_y("cách phân tích giai thừa/nhiều nhánh", r"phân tích (giai thừa|nhiều nhánh)|at[\s-]the[\s-]margins|"
+                                                        r"inside[\s-]the[\s-]table"),
+             _y("chọn định trước, không theo kiểm định tương tác", r"định trước|không (chọn|đổi)[^.]{0,80}(theo|dựa)"
+                                                                   r"[^.]{0,40}(kiểm định )?tương tác"),
+             _y("phương pháp đánh giá tương tác", _cung_cau(r"tương tác", r"số hạng|ước lượng|thang|khoảng tin cậy|"
+                                                                          r"\bKTC\b", 160)),
+             _y("hiệu chỉnh yếu tố kia", r"hiệu chỉnh (cho |theo )?yếu tố kia|hiệu chỉnh[^.]{0,60}yếu tố (A|B|còn "
+                                         r"lại)"))),
+    "13a": (("du_kien_kq", "phan_tich", "quy_trinh"), "ke_hoach",
+            "Lên kế hoạch báo cáo, cho từng so sánh chính, số người được phân bổ, nhận can thiệp dự định và được phân "
+            "tích kết cục chính.",
+            (_y("số người phân bổ/nhận/phân tích", r"số (người( tham gia)?|bệnh nhân|đối tượng)[^.]{0,200}(phân bổ|"
+                                                   r"nhận|phân tích)"),
+             _y("theo so sánh chính hoặc nhóm điều trị", SO_SANH_CHINH + "|" + NHOM_DIEU_TRI_GT))),
+    "13b": ((), "bao_cao", "Báo cáo mất theo dõi và loại khỏi nghiên cứu sau ngẫu nhiên hoá theo từng so sánh chính, "
+                           "kèm lý do.", ()),
+    "14a": ((), "bao_cao", "Báo cáo thời gian tuyển và theo dõi cho từng yếu tố, nêu khác biệt kèm lý do.", ()),
+    "15": (("du_kien_kq", "phan_tich"), "ke_hoach",
+           "Lên kế hoạch bảng đặc điểm nền nhân khẩu và lâm sàng theo từng so sánh chính hoặc nhóm điều trị.",
+           (_y("đặc điểm nền theo so sánh chính/nhóm điều trị",
+               _cung_cau(r"đặc điểm (nền|ban đầu)", SO_SANH_CHINH + "|" + NHOM_DIEU_TRI_GT, 200)),)),
+    "16": (("du_kien_kq", "phan_tich"), "ke_hoach",
+           "Lên kế hoạch báo cáo, cho từng so sánh chính, số người (mẫu số) trong từng phân tích và phân tích có theo "
+           "nhóm đã phân bổ ban đầu không.",
+           (_y("số người trong từng phân tích", r"số (người( tham gia)?|bệnh nhân|đối tượng)[^.]{0,200}(mỗi|"
+                                                r"từng) (phân tích|so sánh)|mẫu số"),
+            _y("theo nhóm đã phân bổ", r"(theo|đúng) nhóm (điều trị )?(đã )?(được )?phân bổ|phân bổ ban đầu|ý định "
+                                       r"điều trị|\bITT\b"))),
+    "17a": (("du_kien_kq", "phan_tich"), "ke_hoach",
+            "Lên kế hoạch báo cáo, cho từng so sánh chính, hiệu ứng ước tính kèm độ chính xác, và ước lượng tương tác "
+            "kèm độ chính xác cho kết cục chính.",
+            (_y("hiệu ứng từng so sánh chính kèm độ chính xác",
+                _cung_cau(r"khoảng tin cậy|\bKTC\b|\bCI\b|độ chính xác", SO_SANH_CHINH + r"|(mỗi|từng) yếu tố|"
+                                                                          r"yếu tố (A|B)", 240)),
+             _y("ước lượng tương tác kèm độ chính xác",
+                _cung_cau(r"tương tác", r"khoảng tin cậy|\bKTC\b|\bCI\b|độ chính xác", 160)))),
+    "18b": (("du_kien_kq", "phan_tich", "quy_trinh"), "ke_hoach",
+            "Lên kế hoạch trình bày luồng người tham gia, mất/loại, đặc điểm nền và kết cục (chính, phụ, tác hại, tuân "
+            "thủ) theo TỪNG nhóm điều trị, bên cạnh theo so sánh chính.",
+            (_y("dữ liệu theo từng nhóm điều trị", NHOM_DIEU_TRI_GT),)),
+    "19": (("giam_sat", "du_kien_kq", "quy_trinh"), "ke_hoach",
+           "Lên kế hoạch báo cáo mọi tác hại quan trọng theo từng so sánh chính.",
+           (_y("tác hại theo so sánh chính/nhóm điều trị",
+               _cung_cau(r"biến cố|tác dụng (không mong muốn|phụ)|tác hại", SO_SANH_CHINH + "|" + NHOM_DIEU_TRI_GT
+                         + r"|(mỗi|từng) yếu tố", 240)),)),
+}
 #: chuẩn → (bảng tiêu chí, {mã: (chủ đề, nguyên văn|None)})
 
 
@@ -3488,6 +3600,7 @@ BANG: Dict[str, tuple] = {
     # 02/12/2026 — chuẩn báo cáo của biến thể thiết kế (`bien_the_thiet_ke.BIEN_THE`)
     "CONSORT-SW 2018": (_CONSORT_SW, lambda: _nguon_4(CBT.CONSORT_SW_2018_ITEMS)),
     "PRIOR 2022": (_PRIOR, lambda: _nguon_4(CBT.PRIOR_2022_ITEMS)),
+    "CONSORT factorial 2023": (_CONSORT_GIAI_THUA, lambda: _chi_chu_de(_CONSORT_GIAI_THUA_CHU_DE)),
     "CONSORT crossover 2019": (_CONSORT_CROSSOVER, lambda: _nguon_4(CBT.CONSORT_CROSSOVER_2019_ITEMS)),
     "STROBE-MR 2021": (_STROBE_MR, lambda: _chi_chu_de(_STROBE_MR_CHU_DE)),
     # 11/12/2026 — TQ-10 «A»: bảng mục gốc đọc bằng Chrome của bác sĩ (chỉ mã + chủ đề, không nguyên văn)

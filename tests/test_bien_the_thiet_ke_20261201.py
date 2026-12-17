@@ -137,6 +137,12 @@ THAM_SO_HOP_LE["genetic_association"] = {
     "tham_so": {"or_moi_alen": 1.74, "maf_chung": 0.068, "ty_le_chung": 2, "hwe_f": 0.0, "n": 960, "alpha": 0.05,
                 "luc": 0.9},
     "ket_qua": "320 ca và 640 chứng có kiểu gen đọc được; lực 90,0%"}
+#: 17/12/2026 — thử nghiệm giai thừa 2 × 2 (Montgomery 2003, PMID 14633287; CONSORT giai thừa 2023, PMID 38051324):
+#: hiệu số cần phát hiện 5 mmHg cho cả hai yếu tố, σ 22, ρ 0, lực 80 % ⇒ 608 người (152 mỗi nhóm điều trị), khớp
+#: `co_mau_bien_the._tinh_giai_thua`
+THAM_SO_HOP_LE["factorial_rct"] = {
+    "tham_so": {"delta_a": 5, "delta_b": 5, "sd": 22, "n": 608, "alpha": 0.05, "luc": 0.8},
+    "ket_qua": "608 người (152 mỗi nhóm điều trị trong bốn nhóm); lực 80,0%"}
 
 
 def _meta(khoi=None, design=None):
@@ -160,8 +166,9 @@ def test_so_bien_the_hop_le():
     # + case_crossover (ca bắt chéo, mỗi ca tự đối chứng qua cửa sổ thời gian, cỡ mẫu theo mã chuỗi),
     # + self_controlled_case_series (chuỗi ca tự đối chứng, Poisson có điều kiện theo người, cỡ mẫu Farrington),
     # + ecological (nghiên cứu sinh thái, nhị thức âm offset log số ca kỳ vọng, cỡ mẫu Lyles 2007 + Hsieh 1998),
-    # + genetic_association (liên quan di truyền, logistic cộng tính theo số bản sao alen, cỡ mẫu Slager & Schaid 2001)
-    assert len(BT.BIEN_THE) == 30
+    # + genetic_association (liên quan di truyền, logistic cộng tính theo số bản sao alen, cỡ mẫu Slager & Schaid 2001),
+    # + factorial_rct (thử nghiệm giai thừa 2×2, OLS hai hiệu ứng chính «at the margins», CONSORT giai thừa 2023)
+    assert len(BT.BIEN_THE) == 31
     for ma, bt in BT.BIEN_THE.items():
         assert set(bt["ma_chuoi"]) <= S.MA_THIET_KE_CHUOI, ma
         assert S.ma_thiet_ke_chuoi(ma) is None, f"{ma} trùng mã chuỗi — pin không bị G1-AUTO-02c chặn"
