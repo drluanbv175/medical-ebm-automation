@@ -93,6 +93,17 @@ def test_q4_ngoai_le_so_hieu_phien_ban_cong_thuc_tieng_anh():
         assert _ma(cau) == [], cau
 
 
+def test_q4_so_hieu_muc_record_pe_co_chu_cai_sau_dau_cham():
+    """17/12/2026 (lượt trọn vòng 1 của kịch bản dược dịch tễ): SAP G4 in nhãn mục «(RECORD-PE 6.1.a)», «(RECORD-PE
+    7.1.c, 7.1.d, 7.1.e)» — Q4 báo «dấu chấm thập phân 6.1» và chặn khoá G4. Từ dẫn «RECORD-PE» và số hiệu có chữ
+    cái sau dấu chấm trong dãy tham chiếu là số hiệu; số đo cạnh đó vẫn bị bắt."""
+    for cau in ("- **Tiêu chuẩn vào (RECORD-PE 6.1.a):** áp dụng lần lượt", "kiểm giả định (RECORD-PE 12.1.a)",
+                "- **Cửa sổ phơi nhiễm (RECORD-PE 7.1.c, 7.1.d, 7.1.e):** từ mốc 0", "theo mục 6.1.a và 7.1.b"):
+        assert _ma(cau) == [], cau
+    assert _ma("RECORD-PE 2018; tỷ số nguy cơ 1.33") == ["Q4"]
+    assert _ma("nồng độ 6.1 mmol/L (RECORD-PE 4.a)") == ["Q4"]
+
+
 def test_q4_o_van_ban_co_dau_so_sanh_khong_phai_cong_thuc():
     """Ô «0.0 [… «p < 0,001» …]» từng bị coi là ô công thức (dấu «<») ⇒ số dấu chấm trong ô bị bỏ qua."""
     assert _ma("| `nhom` | 2,651 | 0.0 [báo cáo «p < 0,001» theo chuẩn tạp chí] |") == ["Q4"]

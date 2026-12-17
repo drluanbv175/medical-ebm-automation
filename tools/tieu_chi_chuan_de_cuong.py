@@ -198,6 +198,7 @@ NGUON_CHUAN_THEM: Dict[str, str] = {
     "StaRI 2017": "Pinnock H et al. BMJ 2017;356:i6795, doi:10.1136/bmj.i6795 (PMID 28264797)",
     "TARGET 2025": ("Cashin AG et al. BMJ 2025;390:e087179, doi:10.1136/bmj-2025-087179 (PMID 40903028); "
                     "JAMA 2025;334(12):1084-93 (PMID 40899949)"),
+    "RECORD-PE 2018": "Langan SM et al. BMJ 2018;363:k3532, doi:10.1136/bmj.k3532 (PMID 30429167)",
     "ACCORD 2024": "Gattrell WT et al. PLoS Med 2024;21(1):e1004326, doi:10.1371/journal.pmed.1004326 (PMID 38261576)",
     "CHEERS 2022": "Husereau D et al. BMJ 2022;376:e067975 (PMID 35017145)",
     "TREND 2004": "Des Jarlais DC et al. Am J Public Health 2004;94(3):361-6 (PMID 14998794)",
@@ -1232,6 +1233,84 @@ _STARI: Dict[str, tuple] = {
                                                        "cương, kinh phí và xung đột lợi ích.",
            (_y("phê duyệt đạo đức", HOI_DONG + r"|đạo đức"), _y("kinh phí", KINH_PHI),
             _y("xung đột lợi ích", XUNG_DOT))),
+}
+
+# ═══ RECORD-PE 2018 — dược dịch tễ học, dữ liệu thường quy (Langan 2018, PMID 30429167) — biến thể pharmacoepi_rwd ═══
+# 17/12/2026 (phạm vi mọi loại nghiên cứu — loại 6/23 «pharmacoepi_rwd»): Bảng 1 của Langan SM và cs. (BMJ
+# 2018;363:k3532, PMC6234471) đọc toàn văn qua PubMed Central 17/12/2026 — 15 mục BỔ SUNG cho RECORD 2015 (13 ở Phương
+# pháp, 19.1.a hạn chế, 20.a diễn giải); mục STROBE/RECORD giữ nguyên ở bảng của chúng. Chỉ lưu mã mục + tên phần tiếng
+# Anh của bảng (khoá chủ đề) + tiêu chí tiếng Việt do hệ viết — không chép nguyên văn cột mục. 7.1.e chỉ áp khi đề tài
+# xét liều thuốc («When examining drug dose…»).
+_RECORD_PE_CHU_DE = {
+    "4.a": "Methods > Study design", "4.b": "Methods > Study design", "6.1.a": "Methods > Participants",
+    **{f"7.1.{c}": "Methods > Variables" for c in "abcdefg"}, "8.a": "Methods > Data sources/measurement",
+    "12.1.a": "Methods > Statistical methods", "12.1.b": "Methods > Statistical methods",
+    "19.1.a": "Discussion > Limitations", "20.a": "Discussion > Interpretation",
+}
+#: thiết kế người dùng mới / so sánh hoạt chất (Ray 2003, PMID 14585769; Lund 2015, PMID 26954351)
+NGUOI_DUNG_MOI = r"người dùng mới|người mới (khởi trị|dùng)|so sánh hoạt chất|new[- ]user|active comparator"
+#: 7.1.e — đề tài xét liều thuốc và quy nguy cơ theo liều
+XET_LIEU = (r"(phân tích|ước lượng|đánh giá)[^.\n]{0,60}theo liều|đáp ứng (theo )?liều|liều tích (luỹ|lũy)|"
+            r"liều xác định hằng ngày|\bDDD\b")
+_RECORD_PE: Dict[str, tuple] = {
+    "4.a": (("thiet_ke",), "bat_buoc", "Nêu thiết kế cụ thể và các đặc điểm thiết kế; nêu rõ nếu dùng nhiều thiết kế.",
+            (_y("thiết kế dược dịch tễ cụ thể", NGUOI_DUNG_MOI),)),
+    "4.b": (("thiet_ke",), "bat_buoc", "Có sơ đồ minh hoạ thiết kế: phơi nhiễm, khoảng rửa thuốc, độ trễ, giai đoạn "
+                                       "quan sát, cửa sổ đo hiệp biến.",
+            (_y("sơ đồ thiết kế", r"sơ đồ (thiết kế|nghiên cứu)|hình[^.\n]{0,40}thiết kế"),
+             _y("khoảng rửa thuốc / cửa sổ", r"khoảng rửa|rửa thuốc|cửa sổ (đo )?(hiệp biến|phơi nhiễm)|washout"))),
+    "6.1.a": (("doi_tuong", "chon_mau"), "bat_buoc", "Nêu tiêu chuẩn vào theo thứ tự áp dụng; giới hạn theo chỉ định "
+                                                     "hay không; mỗi người vào một lần hay nhiều lần.",
+              (_y("thứ tự áp dụng tiêu chuẩn", r"thứ tự|lần lượt|theo trình tự"),
+               _y("vào một lần hay nhiều lần", r"(một|1) lần|nhiều lần|lần (khởi trị|dùng) đầu tiên"))),
+    "7.1.a": (("phoi_nhiem", "bien_so"), "bat_buoc", "Mô tả cách xây dựng định nghĩa phơi nhiễm thuốc.",
+              (_y("định nghĩa phơi nhiễm thuốc", r"(định nghĩa|xác định) phơi nhiễm|phơi nhiễm (thuốc )?được (định "
+                                                 r"nghĩa|xác định)"),)),
+    "7.1.b": (("phoi_nhiem", "bien_so", "cong_cu"), "bat_buoc", "Nêu nguồn dữ liệu cung cấp thông tin dùng thuốc của "
+                                                                "từng người.",
+              (_y("nguồn dữ liệu thuốc", r"đơn (thuốc )?(cấp|kê)|cấp phát|mã (thuốc|ATC)|\bATC\b"),)),
+    "7.1.c": (("phoi_nhiem", "bien_so", "thiet_ke"), "bat_buoc", "Mô tả cửa sổ thời gian coi là phơi nhiễm và lý do "
+                                                                 "chọn; nêu mức cắt trái hoặc kiểm duyệt trái.",
+              (_y("cửa sổ phơi nhiễm", r"cửa sổ phơi nhiễm|coi là (đang )?(dùng|phơi nhiễm)|số ngày (cấp )?thuốc"),
+               _y("cắt trái / kiểm duyệt trái", r"cắt trái|kiểm duyệt trái|left truncation|người đã dùng (thuốc )?từ "
+                                                r"trước"))),
+    "7.1.d": (("phoi_nhiem", "bien_so", "phan_tich"), "bat_buoc", "Biện minh cách quy biến cố cho phơi nhiễm hiện tại, "
+                                                                  "trước đây, từng dùng hay tích luỹ.",
+              (_y("quy biến cố cho phơi nhiễm", r"quy (biến cố|kết cục)|(hiện tại|đang dùng|trước đây|từng dùng|tích "
+                                                r"(luỹ|lũy))[^.\n]{0,120}(biến cố|kết cục)"),)),
+    "7.1.e": (("phoi_nhiem", "bien_so", "phan_tich"), "bat_buoc", "Khi xét liều thuốc và quy nguy cơ, mô tả cách tính "
+                                                                  "dùng hiện tại, quá khứ hay thời gian dùng.",
+              (_y("liều và thời gian dùng", r"liều[^.\n]{0,120}(hiện tại|quá khứ|thời gian dùng|tích (luỹ|lũy))"),),
+              XET_LIEU, "khi đề tài phân tích theo liều thuốc"),
+    "7.1.f": (("phoi_nhiem", "bien_so", "thiet_ke"), "bat_buoc", "Nêu và biện minh nhóm so sánh.",
+              (_y("nhóm so sánh", r"nhóm so sánh|thuốc so sánh|so sánh hoạt chất"),
+               _y("lý do chọn nhóm so sánh", r"cùng chỉ định|nhiễu do chỉ định|chỉ định tương tự"))),
+    "7.1.g": (("phoi_nhiem", "bien_so", "phan_tich"), "bat_buoc", "Nêu cách xử lý người có hơn một phơi nhiễm thuốc "
+                                                                  "liên quan trong giai đoạn nghiên cứu.",
+              (_y("xử lý nhiều phơi nhiễm", r"(cả hai|hai) thuốc[^.\n]{0,80}(cùng|đồng thời)|đổi (thuốc|nhóm)|chuyển "
+                                            r"(thuốc|sang)|thêm thuốc|dùng đồng thời"),)),
+    "8.a": (("dia_diem", "quan_ly_dl", "cong_cu", "thiet_ke"), "bat_buoc", "Mô tả hệ thống y tế và cơ chế sinh ra hồ "
+                                                                           "sơ phơi nhiễm thuốc; nêu nơi kê đơn.",
+            (_y("cơ chế sinh hồ sơ thuốc", r"(kê|cấp phát)[^.\n]{0,120}(hệ thống|HIS|phần mềm|bảo hiểm|khoa dược)|hệ "
+                                           r"thống (y tế|thông tin bệnh viện)"),
+             _y("nơi kê đơn", r"kê (đơn )?[^.\n]{0,80}(ngoại trú|phòng khám)|(ngoại trú|phòng khám)[^.\n]{0,80}kê "
+                              r"đơn"))),
+    "12.1.a": (("phan_tich", "thiet_ke"), "bat_buoc", "Mô tả phương pháp kiểm các giả định của phân tích.",
+               (_y("kiểm giả định", r"kiểm (tra )?(giả định|tính dương|cân bằng|chồng lấn)|giả định[^.\n]{0,80}(kiểm|"
+                                    r"đánh giá)|chồng lấn điểm xu hướng"),)),
+    "12.1.b": (("phan_tich", "thiet_ke"), "bat_buoc", "Mô tả và biện minh việc dùng nhiều thiết kế, đặc điểm thiết kế "
+                                                      "hoặc cách phân tích.",
+               (_y("nhiều cách phân tích có biện minh", r"(phân tích độ nhạy|phân tích bổ sung|ước lượng ATT)[^.\n]{0,"
+                                                        r"200}(để|nhằm|đánh giá)|(để|nhằm) đánh giá độ vững"),)),
+    "19.1.a": (("han_che", "ban_luan", "sai_so"), "ke_hoach", "Lên kế hoạch bàn mức cơ sở dữ liệu ghi nhận đầy đủ phơi "
+                                                              "nhiễm thuốc quan tâm.",
+               (_y("mức ghi nhận thuốc của cơ sở dữ liệu", r"thuốc mua (ngoài|ở nhà thuốc)|ghi nhận (đầy đủ )?(phơi "
+                                                           r"nhiễm|thuốc)|cấp phát ngoài"),)),
+    "20.a": (("han_che", "ban_luan", "sai_so"), "ke_hoach", "Lên kế hoạch bàn nhiễu do chỉ định, chống chỉ định, mức "
+                                                            "nặng hoặc sai lệch chọn (người tuân thủ khoẻ mạnh) như "
+                                                            "giải thích thay thế.",
+             (_y("nhiễu do chỉ định / người tuân thủ khoẻ mạnh",
+                 r"nhiễu do (chỉ định|chống chỉ định|mức nặng)|tuân thủ khoẻ mạnh|healthy (adherer|user)"),)),
 }
 
 # ═══ TARGET 2025 — mô phỏng thử nghiệm đích (Cashin 2025, PMID 40903028/40899949) — biến thể target_trial_emulation ═══
@@ -3313,6 +3392,8 @@ BANG: Dict[str, tuple] = {
     "StaRI 2017": (_STARI, lambda: _chi_chu_de(_STARI_CHU_DE)),
     # 16/12/2026 — biến thể target_trial_emulation (loại 5/23)
     "TARGET 2025": (_TARGET, lambda: _chi_chu_de(_TARGET_CHU_DE)),
+    # 17/12/2026 — biến thể pharmacoepi_rwd (loại 6/23): phần mở rộng của RECORD, CỘNG chứ không thay
+    "RECORD-PE 2018": (_RECORD_PE, lambda: _chi_chu_de(_RECORD_PE_CHU_DE)),
     # 16/12/2026 — biến thể consensus_delphi (phạm vi mọi loại nghiên cứu, loại 4/23)
     "ACCORD 2024": (_ACCORD, lambda: _chi_chu_de(_ACCORD_CHU_DE)),
     "CHEERS 2022": (_CHEERS, lambda: _nguon_4(CBC.CHEERS_2022_ITEMS)),

@@ -158,6 +158,8 @@ jobs:
           - { kb: cross_sectional_dong_thuan_delphi, node: "test_gia_lap_bien_the_kho[cross_sectional_dong_thuan_delphi]" }
           # 16/12/2026 (loại 5/23): mô phỏng thử nghiệm đích (TARGET 2025) — biến thể target_trial_emulation
           - { kb: cohort_mo_phong_thu_nghiem_dich, node: "test_gia_lap_bien_the_kho[cohort_mo_phong_thu_nghiem_dich]" }
+          # 17/12/2026 (loại 6/23): dược dịch tễ học người dùng mới – so sánh hoạt chất (RECORD-PE 2018)
+          - { kb: cohort_duoc_dich_te_rwd, node: "test_gia_lap_bien_the_kho[cohort_duoc_dich_te_rwd]" }
           # 17/11/2026 — 8 kịch bản CHÂN THỰC (phiếu nhiều phần, sàng lọc, nhánh, calc, dữ liệu sinh từ từ điển G5) +
           # phép kiểm độ chính xác: ước lượng chính phải tìm lại tham số dùng để sinh dữ liệu (tools/gia_lap_chan_thuc.py)
           - { kb: rct_chan_thuc, node: "test_gia_lap_chan_thuc[rct_chan_thuc]" }

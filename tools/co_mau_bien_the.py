@@ -204,6 +204,8 @@ BIEN_THE_CO_BO_TINH = BIEN_THE_CO_BO_TINH + ("quality_improvement",)
 BIEN_THE_CO_BO_TINH = BIEN_THE_CO_BO_TINH + ("implementation",)
 #: 16/12/2026: mô phỏng thử nghiệm đích — kế thừa bộ tính IPTW (Austin 2021; `bien_the_thiet_ke.bo_may`)
 BIEN_THE_CO_BO_TINH = BIEN_THE_CO_BO_TINH + ("target_trial_emulation",)
+#: 17/12/2026: dược dịch tễ học người dùng mới – so sánh hoạt chất — kế thừa bộ tính IPTW (Austin 2021)
+BIEN_THE_CO_BO_TINH = BIEN_THE_CO_BO_TINH + ("pharmacoepi_rwd",)
 #: 16/12/2026: đồng thuận Delphi — N phản hồi tối thiểu ở vòng cuối + số người mời (Akins 2005; ACCORD 2024)
 BIEN_THE_CO_BO_TINH = BIEN_THE_CO_BO_TINH + ("consensus_delphi",)
 #: 11/12/2026 (YC-06): n_of_1 có bộ tính (Jiang 2025 + Senn 2019) ⇒ không còn biến thể «rieng» nào chưa có bộ tính.

@@ -215,13 +215,16 @@ _PHIEN_BAN_RE = re.compile(r"(?:phiên bản|version|\bbản số|\bver\.?)[^;|]
 #: tiền tố DOI) — kể cả dãy tham chiếu «mục 2.6.1, 2.6.4, 2.7», «§3.4–3.5», «R ≥ 4.3» — là số hiệu, không phải số đo
 #: 06/12/2026 (đo Word dựng lại của C1a): phiên bản giấy phép «CC BY 4.0» và dãy tham chiếu có ghi chú sửa
 #: «dẫn mục 2.4.2 (trước ghi 2.3 — …)» là số hiệu — trước đây bị báo «dấu chấm thập phân».
+#: 17/12/2026 (biến thể dược dịch tễ, RECORD-PE 2018): mục của RECORD-PE đánh số «6.1.a», «7.1.c, 7.1.d, 7.1.e» —
+#: từ dẫn «RECORD-PE» và số hiệu có chữ cái sau dấu chấm («6.1.a») trong dãy tham chiếu cũng là số hiệu.
 _THAM_CHIEU_TRUOC_RE = re.compile(
     r"(?:(?<!\w)(?:mục tiêu|mục|phần|bảng|hình|biểu đồ|chương|phụ lục|tiểu mục|điều|khoản|câu|bước|giai đoạn|"
     r"công việc|nội dung|nhiệm vụ|hoạt động|"
     r"đề cương(?: nộp)?|khuyến cáo|table|figure|section|item|recommendation|R|SPSS|Stata|SAS|Python|RStudio|"
-    r"R Studio|REDCap|Excel|SAP|DOI|phiên bản|version|bản|ICH|E6|GPP|II|v|RECORD|STROBE|CONSORT|SPIRIT|STARD|TRIPOD|"
-    r"PRISMA|CHEERS|COREQ|SRQR|CARE|SQUIRE|CROSS|AGREE|RIGHT|CC BY(?:-(?:NC|ND|SA))*)|§)"
-    r"\s*(?:[≥≤<>=]+\s*)?\(?\s*(?:\d+(?:\.\d+)*[a-z]?\s*(?:[–,-]|và|and|\(\s*(?:trước(?: đây)? ghi|trước là|thay cho))"
+    r"R Studio|REDCap|Excel|SAP|DOI|phiên bản|version|bản|ICH|E6|GPP|II|v|RECORD(?:-PE)?|STROBE|CONSORT|SPIRIT|"
+    r"STARD|TRIPOD|PRISMA|CHEERS|COREQ|SRQR|CARE|SQUIRE|CROSS|AGREE|RIGHT|CC BY(?:-(?:NC|ND|SA))*)|§)"
+    r"\s*(?:[≥≤<>=]+\s*)?\(?\s*(?:\d+(?:\.\d+)*(?:\.?[a-z])?\s*"
+    r"(?:[–,-]|và|and|\(\s*(?:trước(?: đây)? ghi|trước là|thay cho))"
     r"\s*§?\s*)*$",
     re.IGNORECASE)
 
