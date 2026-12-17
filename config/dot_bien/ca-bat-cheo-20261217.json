@@ -136,6 +136,30 @@
       "cu": "    \"case_control_ca_bat_cheo\": \"benh_chung_ca_bat_cheo\",\n",
       "moi": "    \"case_control_ca_bat_cheo_cu\": \"benh_chung_ca_bat_cheo\",\n",
       "test": "tests/test_bien_the_ca_bat_cheo_20261217.py"
+    },
+    {
+      "ma": "CB-K17-TEN-THIET-KE",
+      "chot": "[Ca bắt chéo] K17 STROBE mục 4 nhận tên thiết kế ca bắt chéo",
+      "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
+      "cu": "                                         r\"ca bắt chéo|case[\\s–-]*crossover\"),\n",
+      "moi": "                                         r\"case[\\s–-]*crossover\"),\n",
+      "test": "tests/test_bien_the_ca_bat_cheo_20261217.py"
+    },
+    {
+      "ma": "CB-BAN-THAO-TEN-THIET-KE",
+      "chot": "[Ca bắt chéo] Bản thảo nhận tên thiết kế ca bắt chéo",
+      "tep": "tools/tieu_chi_ban_thao.py",
+      "cu": "               r\"ca bắt chéo|case[\\s–-]*crossover\")",
+      "moi": "               r\"case[\\s–-]*crossover\")",
+      "test": "tests/test_bien_the_ca_bat_cheo_20261217.py"
+    },
+    {
+      "ma": "CB-KB-NHIEU-NOI-SAP",
+      "chot": "[Ca bắt chéo] Biện pháp nhiễu nêu đúng cụm phương pháp SAP §4",
+      "tep": "tools/gia_lap_bien_the_kho.py",
+      "cu": "\"đông theo từng cửa sổ được hiệu chỉnh trong hồi quy logistic có điều kiện theo người\")}],",
+      "moi": "\"đông theo từng cửa sổ được hiệu chỉnh trong logistic có điều kiện theo người\")}],",
+      "test": "tests/test_bien_the_ca_bat_cheo_20261217.py"
     }
   ]
 }

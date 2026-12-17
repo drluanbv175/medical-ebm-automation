@@ -141,6 +141,18 @@ def test_kich_ban_gia_tri_muc_khong_lap_nhan():
         assert gia_tri and not gia_tri.startswith(dau), (khoa, gia_tri[:80])
 
 
+
+def test_ten_thiet_ke_ca_bat_cheo_duoc_nhan_o_de_cuong_va_ban_thao():
+    """Lượt giả lập 17/12/2026: đề cương ghi đúng «Nghiên cứu ca bắt chéo (Case-crossover study)» mà K17 STROBE mục 4
+    báo thiếu tên thiết kế (mẫu chỉ có «bệnh–chứng») — tên biến thể là tên thiết kế đúng, như chuỗi ca, ngẫu nhiên
+    Mendel; bản thảo dùng cùng danh sách tên."""
+    ten = BT.BIEN_THE[CC]["nhan_thiet_ke"]
+    assert "tên thiết kế" in _yeu_to_dat("4", ten)
+    assert "tên thiết kế" in _yeu_to_dat("4", "Thiết kế case-crossover, hồi cứu")
+    assert re.search(TBT.THIET_KE_QS, "nghiên cứu ca bắt chéo", re.IGNORECASE)
+    assert re.search(TBT.THIET_KE_QS, "a case–crossover study", re.IGNORECASE)
+    assert not re.search(TBT.THIET_KE_QS, "thử nghiệm bắt chéo hai giai đoạn", re.IGNORECASE)
+
 # ═══════════════════════════════════ kịch bản
 def test_kich_ban_khong_chon_nguoi_chung_so_cua_so_khop_bo_ghep_va_co_mau():
     """Chỉ gồm ca: số cửa sổ đối chứng mỗi ca là M của Dupont 1988 và là số dòng chứng của mỗi bộ ghép dữ liệu."""
@@ -189,6 +201,19 @@ def test_mo_hinh_chi_hiep_bien_doi_theo_cua_so_do_nhay_giu_tron_bo():
     vai = {d[3]: d[2] for d in KB_CC["bien_so"]["ma_tran"]}
     assert all(vai[b] == "bien_ghep" for b in KHONG_DOI) and vai["chong_dong"] == "hiep_bien"
 
+
+
+def test_bien_phap_sai_lech_noi_duoc_sap_va_khong_hua_phan_tich_khong_chay():
+    """Lượt giả lập 17/12/2026: biện pháp kiểm soát nhiễu viết «hiệu chỉnh trong logistic có điều kiện» (thiếu «hồi
+    quy») nên không nối được SAP §4 (DC-SAI-LECH SL-05); biện pháp xu hướng phơi nhiễm hứa «phân tích độ nhạy đổi độ dài
+    cửa sổ» mà G6 không chạy. Khoá: nhiễu nêu đúng cụm phương pháp của SAP; không còn lời hứa độ nhạy không chạy."""
+    g1 = KB_CC["pi"]["G1"]
+    bc = {x["sai_lech"]: x["bien_phap"] for x in g1["bias_controls"]}
+    nhieu = next(v for k, v in bc.items() if k.startswith("Nhiễu"))
+    assert "hồi quy logistic có điều kiện" in nhieu
+    van = " ".join([*bc.values(), g1[BT.KHOA_G1]["gia_dinh_thiet_ke"]])
+    assert "độ dài cửa sổ" not in van
+    assert "so tần suất dùng" in g1[BT.KHOA_G1]["gia_dinh_thiet_ke"]
 
 def test_kich_ban_or_la_ty_so_nguy_co_tuc_thoi():
     khoi = KB_CC["pi"]["G1"][BT.KHOA_G1]

@@ -4631,12 +4631,15 @@ def _ca_bat_cheo(gc: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, Any]
              "chieu": ("Thuốc tự mua không có trong hồ sơ làm phân loại sai không khác biệt, kéo tỷ số chênh về phía "
                        "không")},
             {"sai_lech": "Sai lệch do xu hướng phơi nhiễm theo thời gian và do chọn thời gian đối chứng",
-             "bien_phap": ("Cửa sổ đối chứng cùng độ dài, cách đều và có khoảng rửa trôi; phân tích độ nhạy đổi độ dài "
-                           "cửa sổ; chọn một chiều về quá khứ vì biến cố làm ngừng NSAID (Janes 2005)"),
+             # không hứa «phân tích độ nhạy đổi độ dài cửa sổ»: G6 của kịch bản không chạy phân tích đó (lượt giả lập
+             # 17/12/2026 nối lời hứa vào bản chép G1 ở SAP §18 — có chữ mà không có phân tích)
+             "bien_phap": ("Cửa sổ đối chứng cùng độ dài, cách đều và có khoảng rửa trôi; so tần suất dùng NSAID "
+                           "giữa 2 cửa sổ đối chứng để phát hiện xu hướng phơi nhiễm; chọn một chiều về quá khứ vì "
+                           "biến cố làm ngừng NSAID (Janes 2005)"),
              "chieu": ("Dùng NSAID tăng dần trước biến cố (ví dụ do đau tăng) kéo tỷ số chênh ra xa giá trị không")},
             {**g1["bias_controls"][2],
              "bien_phap": ("Đặc điểm không đổi của người bệnh tự triệt tiêu do so trong cùng người; dùng thuốc chống "
-                           "đông theo từng cửa sổ được hiệu chỉnh trong logistic có điều kiện theo người")}],
+                           "đông theo từng cửa sổ được hiệu chỉnh trong hồi quy logistic có điều kiện theo người")}],
         "bien_the_thiet_ke": {
             "ma": "case_crossover",
             "ly_do": ("Phơi nhiễm gián đoạn, ngắn ngày; hiệu ứng tức thời và thoáng qua; biến cố khởi phát đột ngột — "
@@ -4654,7 +4657,7 @@ def _ca_bat_cheo(gc: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, Any]
                                      "cùng phiếu cho cả 3 cửa sổ của cùng người"),
             "gia_dinh_thiet_ke": ("NSAID dùng từng đợt, hiệu ứng lên niêm mạc xuất hiện nhanh và giảm sau ngừng, xuất "
                                   "huyết khởi phát đột ngột; kiểm giả định không có xu hướng phơi nhiễm bằng so tần "
-                                  "suất dùng giữa 2 cửa sổ đối chứng và phân tích độ nhạy đổi độ dài cửa sổ"),
+                                  "suất dùng giữa 2 cửa sổ đối chứng, khác biệt rõ thì nêu ở hạn chế"),
             "phan_tich_tu_doi_chung": ("Hồi quy logistic có điều kiện theo người (bộ ghép), hiệu chỉnh dùng thuốc "
                                        "chống đông theo cửa sổ; tuổi, giới, tiền sử loét không đổi trong người nên tự "
                                        "triệt tiêu; tỷ số chênh có điều kiện ước lượng tỷ số nguy cơ tức thời khi đang "
