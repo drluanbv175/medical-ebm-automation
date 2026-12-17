@@ -2524,6 +2524,34 @@
     "pubmed"
    ],
    "source": "pubmed"
+  },
+  "1985444": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
+  "10884952": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
+  "7785679": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
+  "16222160": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
   }
  },
  "metadata": {
@@ -8736,6 +8764,75 @@
    "volume": "48",
    "issue": "12",
    "pages": "1503-10"
+  },
+  "1985444": {
+   "status": "resolved",
+   "title": "The case-crossover design: a method for studying transient effects on the risk of acute events.",
+   "authors": "Maclure M",
+   "journal": "American journal of epidemiology",
+   "year": "1991",
+   "doi": "10.1093/oxfordjournals.aje.a115853",
+   "n_authors": 1,
+   "authors_6": [
+    "Maclure M"
+   ],
+   "journal_abbr": "Am J Epidemiol",
+   "volume": "133",
+   "issue": "2",
+   "pages": "144-53"
+  },
+  "10884952": {
+   "status": "resolved",
+   "title": "Should we use a case-crossover design?",
+   "authors": "Maclure M, Mittleman MA",
+   "journal": "Annual review of public health",
+   "year": "2000",
+   "doi": "10.1146/annurev.publhealth.21.1.193",
+   "n_authors": 2,
+   "authors_6": [
+    "Maclure M",
+    "Mittleman MA"
+   ],
+   "journal_abbr": "Annu Rev Public Health",
+   "volume": "21",
+   "issue": null,
+   "pages": "193-221"
+  },
+  "7785679": {
+   "status": "resolved",
+   "title": "Control sampling strategies for case-crossover studies: an assessment of relative efficiency.",
+   "authors": "Mittleman MA, Maclure M, Robins JM",
+   "journal": "American journal of epidemiology",
+   "year": "1995",
+   "doi": "10.1093/oxfordjournals.aje.a117550",
+   "n_authors": 3,
+   "authors_6": [
+    "Mittleman MA",
+    "Maclure M",
+    "Robins JM"
+   ],
+   "journal_abbr": "Am J Epidemiol",
+   "volume": "142",
+   "issue": "1",
+   "pages": "91-8"
+  },
+  "16222160": {
+   "status": "resolved",
+   "title": "Case-crossover analyses of air pollution exposure data: referent selection strategies and their implications for bias.",
+   "authors": "Janes H, Sheppard L, Lumley T",
+   "journal": "Epidemiology (Cambridge, Mass.)",
+   "year": "2005",
+   "doi": "10.1097/01.ede.0000181315.18836.9d",
+   "n_authors": 3,
+   "authors_6": [
+    "Janes H",
+    "Sheppard L",
+    "Lumley T"
+   ],
+   "journal_abbr": "Epidemiology",
+   "volume": "16",
+   "issue": "6",
+   "pages": "717-26"
   }
  }
 }

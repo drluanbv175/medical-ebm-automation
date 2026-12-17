@@ -136,6 +136,22 @@ _CAI_ZENG_2004 = ("Cai & Zeng 2004 (cỡ mẫu và lực của thiết kế ca�
                   "Cai J, Zeng D. Biometrics 2004;60(4):1015-24", "15606422")
 _HU_2014 = ("Hu 2014 (công thức cỡ tiểu thuần tập và lực, ca–thuần tập phân tầng — L = 1 là ca–thuần tập thường)",
             "Hu W, Cai J, Zeng D. Stat Med 2014;33(23):3973-85", "24889145")
+#: 17/12/2026 (phạm vi mọi loại nghiên cứu — ca bắt chéo, loại 9/23): tra PubMed 17/12/2026 (tiêu đề, tác giả, tạp
+#: chí, tập/trang khớp). PMID 1985444 · DOI 10.1093/oxfordjournals.aje.a115853 — Maclure 1991: thiết kế chỉ gồm ca cho
+#: phơi nhiễm ngắn làm đổi nguy cơ thoáng qua của biến cố cấp hiếm, ca tự ghép với chính mình nên không có sai lệch chọn
+#: chứng; PMID 10884952 · DOI 10.1146/annurev.publhealth.21.1.193 — Maclure & Mittleman 2000: hợp nhất khi phơi nhiễm
+#: gián đoạn, hiệu ứng tức thời và thoáng qua, biến cố khởi phát đột ngột; so tần suất phơi nhiễm trong cửa sổ ngay
+#: trước biến cố với thời gian đối chứng của chính ca, kiểm soát nhiễu do đặc điểm không đổi; PMID 7785679 · DOI
+#: 10.1093/oxfordjournals.aje.a117550 — Mittleman 1995: chiến lược lấy mẫu thời gian đối chứng, hiệu quả tăng theo số
+#: cửa sổ đối chứng; PMID 16222160 · DOI 10.1097/01.ede.0000181315.18836.9d — Janes 2005: thiết kế giả định không có xu
+#: hướng phơi nhiễm qua các thời gian đối chứng; logistic có điều kiện chỉ không lệch với một số chiến lược chọn.
+_MACLURE_1991 = ("Maclure 1991 (thiết kế ca bắt chéo)", "Maclure M. Am J Epidemiol 1991;133(2):144-53", "1985444")
+_MACLURE_MITTLEMAN_2000 = ("Maclure & Mittleman 2000 (khi nào dùng thiết kế ca bắt chéo)",
+                           "Maclure M, Mittleman MA. Annu Rev Public Health 2000;21:193-221", "10884952")
+_MITTLEMAN_1995 = ("Mittleman 1995 (chiến lược lấy mẫu thời gian đối chứng của ca bắt chéo)",
+                   "Mittleman MA, Maclure M, Robins JM. Am J Epidemiol 1995;142(1):91-8", "7785679")
+_JANES_2005 = ("Janes 2005 (chọn thời gian đối chứng và sai lệch của ca bắt chéo)",
+               "Janes H, Sheppard L, Lumley T. Epidemiology 2005;16(6):717-26", "16222160")
 #: 16/12/2026 (phạm vi mọi loại nghiên cứu — báo cáo ca): CARE 2013 (13 nhóm, 23 mục nguyên văn ở
 #: `chuan_bao_cao_items.CARE_2013_ITEMS`), bản giải thích CARE 2017 và công cụ chất lượng phương pháp của
 #: Murad 2018 — tra PubMed 16/12/2026 (PMID 24228906 · DOI 10.1186/1752-1947-7-223; PMID 28529185 · DOI
@@ -1786,6 +1802,50 @@ BIEN_THE["nested_case_control"] = {
     "nguon_phuong_phap": (_ERNSTER_1994, _LUBIN_GAIL_1984, _ESSEBAG_2003),
 }
 
+#: 17/12/2026 — CA BẮT CHÉO (case-crossover, loại 9/23). Chỉ gồm CA: phơi nhiễm trong cửa sổ nguy cơ ngay trước biến
+#: cố của mỗi ca được so với phơi nhiễm của CHÍNH người đó ở các cửa sổ đối chứng cùng độ dài trước đó (Maclure 1991).
+#: Hợp khi phơi nhiễm gián đoạn, hiệu ứng tức thời và thoáng qua, biến cố khởi phát đột ngột (Maclure & Mittleman
+#: 2000). Mỗi người là một bộ ghép (một cửa sổ nguy cơ + M cửa sổ đối chứng) ⇒ chạy NGUYÊN bộ máy bệnh–chứng ghép cặp cá
+#: thể của mã chuỗi (cỡ mẫu Dupont 1988 với M cửa sổ đối chứng mỗi ca, hồi quy logistic có điều kiện theo `ma_bo_ghep`
+#: = mã người) — không bộ tính, không SAP §4 riêng. Đặc điểm không đổi theo thời gian của người bệnh tự triệt tiêu; hiệp
+#: biến trong mô hình chỉ là đặc điểm ĐỔI theo cửa sổ. Báo cáo theo STROBE 2007 của mã chuỗi (6a nguồn ca và cách chọn
+#: thời gian đối chứng, 6b tiêu chí ghép và số cửa sổ đối chứng mỗi ca, 12d cách xử lý ghép); mỗi mục in ĐÚNG phần K17
+#: chấm (`sinh_de_cuong_nop_hoi_dong.NHOM_NGOAI_4_1`).
+BIEN_THE["case_crossover"] = {
+    "ten": "ca bắt chéo (case-crossover), mỗi ca tự đối chứng qua các cửa sổ thời gian",
+    "ma_chuoi": ("case_control",),
+    "nhan_thiet_ke": "Nghiên cứu ca bắt chéo (Case-crossover study)",
+    "chuan_bao_cao": (),
+    "ghi_chu_chuan": ("STROBE 2007 của mã chuỗi bệnh–chứng (mục 6a nguồn ca và cách chọn thời gian đối chứng, 6b tiêu "
+                      "chí ghép và số cửa sổ đối chứng mỗi ca, 12d cách xử lý ghép trong phân tích)"),
+    # ROBINS-E viết cho thuần tập; chưa có bản cho thiết kế chỉ gồm ca ⇒ nói rõ phạm vi, nêu hai sai lệch riêng
+    "danh_gia_sai_lech": ("ROBINS-E (PMID 38555664) — công cụ viết cho thuần tập, chưa có bản riêng cho thiết kế chỉ "
+                          "gồm ca; đánh giá thêm sai lệch do xu hướng phơi nhiễm theo thời gian và do chọn thời gian "
+                          "đối chứng (Janes 2005)",),
+    "muc": (("nguon_ca_ngay_chi_diem", "Nguồn ca và ngày chỉ điểm — biến cố khởi phát đột ngột, tiêu chí chẩn đoán và "
+                                       "ngày khởi phát của mỗi ca; nghiên cứu chỉ gồm ca, không chọn người chứng "
+                                       "(STROBE 2007 mục 5, 6a)"),
+            ("cua_so_nguy_co", "Cửa sổ nguy cơ — độ dài và vị trí ngay trước ngày chỉ điểm, căn cứ thời gian cảm ứng "
+                               "và thời gian tác dụng của phơi nhiễm (STROBE 2007 mục 7)"),
+            ("cua_so_doi_chung", "Thời gian đối chứng — số cửa sổ đối chứng mỗi ca, cùng độ dài với cửa sổ nguy cơ, vị "
+                                 "trí và khoảng rửa trôi, chiến lược chọn một chiều hay phân tầng thời gian (STROBE "
+                                 "2007 mục 6a, 6b)"),
+            ("phoi_nhiem_cung_cach", "Đo phơi nhiễm cùng nguồn, cùng định nghĩa cho cửa sổ nguy cơ và mọi cửa sổ đối "
+                                     "chứng của cùng người (STROBE 2007 mục 7, 8)"),
+            ("gia_dinh_thiet_ke", "Giả định của thiết kế — phơi nhiễm gián đoạn, hiệu ứng thoáng qua, biến cố khởi "
+                                  "phát đột ngột, không có xu hướng phơi nhiễm qua các cửa sổ; cách kiểm và phân tích "
+                                  "độ nhạy"),
+            ("phan_tich_tu_doi_chung", "Phân tích tự đối chứng — logistic có điều kiện theo người (bộ ghép), chỉ "
+                                       "hiệu chỉnh đặc điểm đổi theo cửa sổ; đặc điểm không đổi của người bệnh tự "
+                                       "triệt tiêu (STROBE 2007 mục 12d)")),
+    # mục in ĐÚNG phần mà STROBE chấm: nguồn ca và thời gian đối chứng ở 4.x.1 «Tiêu chuẩn lựa chọn» (6a/6b); cửa sổ
+    # nguy cơ và cách đo phơi nhiễm ở mục phơi nhiễm (7, 8); giả định và phân tích tự đối chứng ở 4.1
+    "muc_tieu_chuan_chon": ("nguon_ca_ngay_chi_diem", "cua_so_doi_chung"),
+    "muc_tai_phoi_nhiem": ("cua_so_nguy_co", "phoi_nhiem_cung_cach"),
+    "co_mau": "chuoi", "nguon_co_mau": (),
+    "nguon_phuong_phap": (_MACLURE_1991, _MACLURE_MITTLEMAN_2000, _MITTLEMAN_1995, _JANES_2005),
+}
+
 #: 17/12/2026 — CA–THUẦN TẬP (case–cohort, loại 8/23). Tiểu thuần tập chọn ngẫu nhiên từ toàn thuần tập nguồn lúc vào —
 #: KHÔNG phụ thuộc tình trạng bệnh — cùng MỌI ca phát sinh trong thuần tập; phơi nhiễm chỉ đo trên mẫu đó (Sharp 2014).
 #: Ca bị chọn thừa nên Cox thường cho HR lệch và sai số chuẩn sai ⇒ bộ máy RIÊNG (`mo_hinh_ca_thuan_tap.py`, họ
@@ -2138,6 +2198,9 @@ BI_DANH.update({"case_cohort": "case_cohort", "case_cohort_study": "case_cohort"
 BI_DANH.update({"nested_case_control": "nested_case_control", "nested_case_control_study": "nested_case_control",
                 "benh_chung_long": "nested_case_control", "benh_chung_long_thuan_tap": "nested_case_control",
                 "ncc": "nested_case_control"})
+BI_DANH.update({"case_crossover": "case_crossover", "case_crossover_study": "case_crossover",
+                "ca_bat_cheo": "case_crossover", "nghien_cuu_ca_bat_cheo": "case_crossover",
+                "benh_chung_ca_bat_cheo": "case_crossover"})
 
 _KHUON_O_TRONG = re.compile(r"\[\s*C[ẦA]N|\[TBD\]|<\s*C[ẦA]N", re.IGNORECASE)
 
