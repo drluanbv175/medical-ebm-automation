@@ -1,0 +1,85 @@
+{
+ "ghi_chu": "17/12/2026 — sự cố TD-20261216-v1-61 (commit 4d9496ab sửa tại chỗ mục TD đã ghi vết; chốt vết chỉ chạy ở cây chính nên CI #693 xanh, khoá hệ thống đỏ sau gộp a0373cda): chốt bất biến mục TD theo lịch sử git `khoa_he_thong.py bat-bien-td`, gắn CI + pre-commit.",
+ "dot_bien": [
+  {
+   "ma": "KC-TDBB-SO-BAN-GOC",
+   "chot": "[bất biến TD] mục lệch bản gốc ⇒ đỏ (không được coi như khớp)",
+   "tep": "tools/khoa_he_thong.py",
+   "cu": "            if _nd(m) == nd_goc:\n                continue\n",
+   "moi": "            if True:\n                continue\n",
+   "test": "tests/test_khoa_he_thong_td_bat_bien_20261217.py"
+  },
+  {
+   "ma": "KC-TDBB-TRUONG-TEP",
+   "chot": "[bất biến TD] `tep` (kể cả thứ tự) thuộc ba trường bất biến",
+   "tep": "tools/khoa_he_thong.py",
+   "cu": "TRUONG_BAT_BIEN: Tuple[str, ...] = (\"phien_ban\", \"tep\", \"ly_do\")",
+   "moi": "TRUONG_BAT_BIEN: Tuple[str, ...] = (\"phien_ban\", \"ly_do\")",
+   "test": "tests/test_khoa_he_thong_td_bat_bien_20261217.py"
+  },
+  {
+   "ma": "KC-TDBB-DONG-DOI-TRONG-PR",
+   "chot": "[bất biến TD] bản gốc lấy theo dòng dõi trong khoảng PR — sửa trong PR trước khi gộp (4d9496ab) bị bắt",
+   "tep": "tools/khoa_he_thong.py",
+   "cu": "            goc_, sua = _dong_doi(ls, bk, p, ma)\n",
+   "moi": "            goc_, sua = {_nd(ls.anh(bk)[ma]): bk}, []\n",
+   "test": "tests/test_khoa_he_thong_td_bat_bien_20261217.py"
+  },
+  {
+   "ma": "KC-TDBB-GOP-CHON-MOT-BEN",
+   "chot": "[bất biến TD] gộp chọn một bản của mã trùng (TD-39) không báo đỏ giả",
+   "tep": "tools/khoa_he_thong.py",
+   "cu": "        if len(cha) > 1 and trung:\n",
+   "moi": "        if False and trung:\n",
+   "test": "tests/test_khoa_he_thong_td_bat_bien_20261217.py"
+  },
+  {
+   "ma": "KC-TDBB-XOA",
+   "chot": "[bất biến TD] mục đã vào nhánh nền mà nay vắng ⇒ đỏ",
+   "tep": "tools/khoa_he_thong.py",
+   "cu": "        for ma in sorted(set(vao) - co):\n",
+   "moi": "        for ma in sorted(set()):\n",
+   "test": "tests/test_khoa_he_thong_td_bat_bien_20261217.py"
+  },
+  {
+   "ma": "KC-TDBB-NONG",
+   "chot": "[bất biến TD] lịch sử nông ⇒ ⚪ chưa đo được, không xanh",
+   "tep": "tools/khoa_he_thong.py",
+   "cu": "        if ls.git(\"rev-parse\", \"--is-shallow-repository\").strip() == \"true\":\n",
+   "moi": "        if ls.git(\"rev-parse\", \"--is-shallow-repository\").strip() == \"khong-bao-gio\":\n",
+   "test": "tests/test_khoa_he_thong_td_bat_bien_20261217.py"
+  },
+  {
+   "ma": "KC-TDBB-CHI-MUC",
+   "chot": "[bất biến TD] --staged đọc CHỈ MỤC (pre-commit), không đọc cây làm việc",
+   "tep": "tools/khoa_he_thong.py",
+   "cu": "    if nguon == \"chi_muc\":\n        tep = []\n",
+   "moi": "    if False:\n        tep = []\n",
+   "test": "tests/test_khoa_he_thong_td_bat_bien_20261217.py"
+  },
+  {
+   "ma": "KC-TDBB-PRECOMMIT-CHAN",
+   "chot": "[pre-commit] mã 1 của chốt bất biến TD CHẶN commit",
+   "tep": ".githooks/pre-commit",
+   "cu": "  if [ \"$MA_TD\" -eq 1 ]; then\n",
+   "moi": "  if [ \"$MA_TD\" -eq 99 ]; then\n",
+   "test": "tests/test_khoa_he_thong_td_bat_bien_20261217.py"
+  },
+  {
+   "ma": "KC-TDBB-CI-BUOC",
+   "chot": "[CI] làn lịch sử đầy đủ chạy bat-bien-td --rev HEAD",
+   "tep": ".github/workflows/offline-ci.yml",
+   "cu": "        run: $PYTHON tools/khoa_he_thong.py bat-bien-td --rev HEAD\n",
+   "moi": "        run: echo bo-qua\n",
+   "test": "tests/test_khoa_he_thong_td_bat_bien_20261217.py"
+  },
+  {
+   "ma": "KC-TDBB-CI-LICH-SU",
+   "chot": "[CI] làn chạy chốt lấy lịch sử đầy đủ (fetch-depth 0)",
+   "tep": ".github/workflows/offline-ci.yml",
+   "cu": "          fetch-depth: ${{ matrix.lich_su_day_du && '0' || '1' }}\n",
+   "moi": "          fetch-depth: 1\n",
+   "test": "tests/test_khoa_he_thong_td_bat_bien_20261217.py"
+  }
+ ]
+}
