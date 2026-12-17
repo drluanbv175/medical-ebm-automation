@@ -1,0 +1,165 @@
+{
+  "ghi_chu": "Mảnh của PR biến thể ca bắt chéo (17/12/2026 — case_crossover, STROBE 2007 của mã chuỗi; Maclure 1991 PMID 1985444, Maclure & Mittleman 2000 PMID 10884952, Mittleman 1995 PMID 7785679, Janes 2005 PMID 16222160): chạy nguyên bộ máy bệnh–chứng ghép cặp cá thể (Dupont, logistic có điều kiện) với mỗi người là một bộ ghép (cửa sổ nguy cơ + 2 cửa sổ đối chứng); đặc điểm không đổi trùng trong bộ, chỉ hiệp biến đổi theo cửa sổ vào mô hình; mục 6a/6b ở 4.x.1, cửa sổ nguy cơ ở mục phơi nhiễm; kịch bản trọn vòng case_control_ca_bat_cheo.",
+  "dot_bien": [
+    {
+      "ma": "CB-MA-CHUOI",
+      "chot": "[Ca bắt chéo] Biến thể ghim mã chuỗi bệnh–chứng",
+      "tep": "tools/bien_the_thiet_ke.py",
+      "cu": "    \"ma_chuoi\": (\"case_control\",),\n    \"nhan_thiet_ke\": \"Nghiên cứu ca bắt chéo",
+      "moi": "    \"ma_chuoi\": (\"cohort\",),\n    \"nhan_thiet_ke\": \"Nghiên cứu ca bắt chéo",
+      "test": "tests/test_bien_the_ca_bat_cheo_20261217.py"
+    },
+    {
+      "ma": "CB-DAT-CHO-TIEU-CHUAN",
+      "chot": "[Ca bắt chéo] Nguồn ca và thời gian đối chứng in ở 4.x.1 (STROBE 6a/6b)",
+      "tep": "tools/bien_the_thiet_ke.py",
+      "cu": "    \"muc_tieu_chuan_chon\": (\"nguon_ca_ngay_chi_diem\", \"cua_so_doi_chung\"),\n",
+      "moi": "    \"muc_tieu_chuan_chon\": (\"nguon_ca_ngay_chi_diem\",),\n",
+      "test": "tests/test_bien_the_ca_bat_cheo_20261217.py"
+    },
+    {
+      "ma": "CB-DAT-CHO-PHOI-NHIEM",
+      "chot": "[Ca bắt chéo] Cửa sổ nguy cơ in ở mục phơi nhiễm (STROBE 7)",
+      "tep": "tools/bien_the_thiet_ke.py",
+      "cu": "    \"muc_tai_phoi_nhiem\": (\"cua_so_nguy_co\", \"phoi_nhiem_cung_cach\"),\n",
+      "moi": "    \"muc_tai_phoi_nhiem\": (\"phoi_nhiem_cung_cach\",),\n",
+      "test": "tests/test_bien_the_ca_bat_cheo_20261217.py"
+    },
+    {
+      "ma": "CB-CO-MAU-CHUOI",
+      "chot": "[Ca bắt chéo] Cỡ mẫu theo mã chuỗi (Dupont 1988, M = số cửa sổ đối chứng)",
+      "tep": "tools/bien_the_thiet_ke.py",
+      "cu": "    \"co_mau\": \"chuoi\", \"nguon_co_mau\": (),\n    \"nguon_phuong_phap\": (_MACLURE_1991,",
+      "moi": "    \"co_mau\": \"rieng\", \"nguon_co_mau\": (),\n    \"nguon_phuong_phap\": (_MACLURE_1991,",
+      "test": "tests/test_bien_the_ca_bat_cheo_20261217.py"
+    },
+    {
+      "ma": "CB-NGUON-JANES",
+      "chot": "[Ca bắt chéo] Nguồn phương pháp gồm Janes 2005 (chọn thời gian đối chứng)",
+      "tep": "tools/bien_the_thiet_ke.py",
+      "cu": "    \"nguon_phuong_phap\": (_MACLURE_1991, _MACLURE_MITTLEMAN_2000, _MITTLEMAN_1995, _JANES_2005),\n",
+      "moi": "    \"nguon_phuong_phap\": (_MACLURE_1991, _MACLURE_MITTLEMAN_2000, _MITTLEMAN_1995),\n",
+      "test": "tests/test_bien_the_ca_bat_cheo_20261217.py"
+    },
+    {
+      "ma": "CB-KB-SO-CUA-SO",
+      "chot": "[Ca bắt chéo] Số cửa sổ đối chứng của dữ liệu khớp M của cỡ mẫu",
+      "tep": "tools/gia_lap_bien_the_kho.py",
+      "cu": "\"so_chung\": 2, \"dung\": [\"gioi\", \"tuoi\", \"tien_su_loet\"]}})",
+      "moi": "\"so_chung\": 3, \"dung\": [\"gioi\", \"tuoi\", \"tien_su_loet\"]}})",
+      "test": "tests/test_bien_the_ca_bat_cheo_20261217.py"
+    },
+    {
+      "ma": "CB-KB-DAC-DIEM-KHONG-DOI",
+      "chot": "[Ca bắt chéo] Tuổi, giới, tiền sử loét trùng trong bộ (một người)",
+      "tep": "tools/gia_lap_bien_the_kho.py",
+      "cu": "\"dung\": [\"gioi\", \"tuoi\", \"tien_su_loet\"]}})",
+      "moi": "\"dung\": [\"gioi\"]}})",
+      "test": "tests/test_bien_the_ca_bat_cheo_20261217.py"
+    },
+    {
+      "ma": "CB-KB-HIEP-BIEN-CUA-SO",
+      "chot": "[Ca bắt chéo] Chỉ hiệp biến đổi theo cửa sổ vào mô hình có điều kiện",
+      "tep": "tools/gia_lap_bien_the_kho.py",
+      "cu": "pt[\"tham_so\"] = {**ts, \"covariates\": [c for c in ts[\"covariates\"] if c == \"chong_dong\"]}",
+      "moi": "pt[\"tham_so\"] = {**ts, \"covariates\": list(ts[\"covariates\"])}",
+      "test": "tests/test_bien_the_ca_bat_cheo_20261217.py"
+    },
+    {
+      "ma": "CB-KB-DO-NHAY-TRON-BO",
+      "chot": "[Ca bắt chéo] Độ nhạy lọc theo đặc điểm không đổi, còn hiệp biến (đặc tả G6)",
+      "tep": "tools/gia_lap_bien_the_kho.py",
+      "cu": "\"tham_so\": {\"loc\": \"tien_su_loet == 0\", \"covariates\": [\"chong_dong\"]}})",
+      "moi": "\"tham_so\": {\"loc\": \"chong_dong == 0\", \"covariates\": []}})",
+      "test": "tests/test_bien_the_ca_bat_cheo_20261217.py"
+    },
+    {
+      "ma": "CB-KB-DIEN-GIAI-GATE",
+      "chot": "[Ca bắt chéo] Bảng diễn giải G6.5 trỏ đúng phân tích độ nhạy",
+      "tep": "tools/gia_lap_bien_the_kho.py",
+      "cu": "r.update({\"ket_cuc\": \"Độ nhạy: loại người có tiền sử loét\", \"gate\": \"G6_DN_khong_tien_su_loet\",",
+      "moi": "r.update({\"ket_cuc\": \"Độ nhạy: loại người có tiền sử loét\", \"gate\": \"G6_DN_khong_chong_dong\",",
+      "test": "tests/test_bien_the_ca_bat_cheo_20261217.py"
+    },
+    {
+      "ma": "CB-KB-STROBE-6B",
+      "chot": "[Ca bắt chéo] Nguồn chứng nêu tỷ lệ cửa sổ đối chứng mỗi ca (STROBE 6b)",
+      "tep": "tools/gia_lap_bien_the_kho.py",
+      "cu": "\"theo chính người bệnh với 2 cửa sổ đối chứng 30 ngày (tỷ lệ 1:2) ở ngày 61–90 và 121–150 \"",
+      "moi": "\"theo chính người bệnh với các cửa sổ đối chứng 30 ngày ở ngày 61–90 và 121–150 \"",
+      "test": "tests/test_bien_the_ca_bat_cheo_20261217.py"
+    },
+    {
+      "ma": "CB-KB-STROBE-6A-LY-DO",
+      "chot": "[Ca bắt chéo] Nguồn chứng nêu lý do chọn (STROBE 6a)",
+      "tep": "tools/gia_lap_bien_the_kho.py",
+      "cu": "\"mình là một bộ ghép có mã riêng — để cửa sổ đối chứng đại diện cho phân bố phơi nhiễm \"",
+      "moi": "\"mình là một bộ ghép có mã riêng; cửa sổ đối chứng phản ánh phơi nhiễm \"",
+      "test": "tests/test_bien_the_ca_bat_cheo_20261217.py"
+    },
+    {
+      "ma": "CB-KB-STROBE-8",
+      "chot": "[Ca bắt chéo] Cách thu thập nêu cách đo phơi nhiễm (STROBE 8)",
+      "tep": "tools/gia_lap_bien_the_kho.py",
+      "cu": "\"Thu mới: người bệnh ký phiếu đồng ý khi nhập viện; phơi nhiễm đo bằng phương pháp \"",
+      "moi": "\"Thu mới: người bệnh ký phiếu đồng ý khi nhập viện; phơi nhiễm lấy từ \"",
+      "test": "tests/test_bien_the_ca_bat_cheo_20261217.py"
+    },
+    {
+      "ma": "CB-KB-TY-SO-TUC-THOI",
+      "chot": "[Ca bắt chéo] Diễn giải OR là tỷ số nguy cơ tức thời",
+      "tep": "tools/gia_lap_bien_the_kho.py",
+      "cu": "\"tỷ số chênh này ước lượng tỷ số nguy cơ tức thời khi đang dùng so với khi không dùng NSAID. Về ý \"",
+      "moi": "\"tỷ số chênh này ước lượng tỷ số chênh khi đang dùng so với khi không dùng NSAID. Về ý \"",
+      "test": "tests/test_bien_the_ca_bat_cheo_20261217.py"
+    },
+    {
+      "ma": "CB-KB-DANG-KY-RIENG",
+      "chot": "[Ca bắt chéo] Mã đăng ký G2 riêng, không trùng kịch bản gốc",
+      "tep": "tools/gia_lap_bien_the_kho.py",
+      "cu": "\"--g2-registration-id\": \"NCT99999985\"}",
+      "moi": "\"--g2-registration-id\": \"NCT99999983\"}",
+      "test": "tests/test_bien_the_ca_bat_cheo_20261217.py"
+    },
+    {
+      "ma": "CB-PHAM-VI-DUONG",
+      "chot": "[Ca bắt chéo] Sổ phạm vi ghi đường biến thể",
+      "tep": "config/pham_vi_loai_nghien_cuu.json",
+      "cu": "\"duong\": {\"loai\": \"bien_the\", \"ma\": \"case_crossover\"}",
+      "moi": "\"duong\": {\"loai\": \"chua_co\", \"ma_chuoi_du_kien\": \"case_control\"}",
+      "test": "tests/test_bien_the_ca_bat_cheo_20261217.py"
+    },
+    {
+      "ma": "CB-KIEM-16",
+      "chot": "[Ca bắt chéo] Kịch bản đăng ký ở bộ kiểm giả lập CI",
+      "tep": "tools/kiem_gia_lap_16.py",
+      "cu": "    \"case_control_ca_bat_cheo\": \"benh_chung_ca_bat_cheo\",\n",
+      "moi": "    \"case_control_ca_bat_cheo_cu\": \"benh_chung_ca_bat_cheo\",\n",
+      "test": "tests/test_bien_the_ca_bat_cheo_20261217.py"
+    },
+    {
+      "ma": "CB-K17-TEN-THIET-KE",
+      "chot": "[Ca bắt chéo] K17 STROBE mục 4 nhận tên thiết kế ca bắt chéo",
+      "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
+      "cu": "                                         r\"ca bắt chéo|case[\\s–-]*crossover\"),\n",
+      "moi": "                                         r\"case[\\s–-]*crossover\"),\n",
+      "test": "tests/test_bien_the_ca_bat_cheo_20261217.py"
+    },
+    {
+      "ma": "CB-BAN-THAO-TEN-THIET-KE",
+      "chot": "[Ca bắt chéo] Bản thảo nhận tên thiết kế ca bắt chéo",
+      "tep": "tools/tieu_chi_ban_thao.py",
+      "cu": "               r\"ca bắt chéo|case[\\s–-]*crossover\")",
+      "moi": "               r\"case[\\s–-]*crossover\")",
+      "test": "tests/test_bien_the_ca_bat_cheo_20261217.py"
+    },
+    {
+      "ma": "CB-KB-NHIEU-NOI-SAP",
+      "chot": "[Ca bắt chéo] Biện pháp nhiễu nêu đúng cụm phương pháp SAP §4",
+      "tep": "tools/gia_lap_bien_the_kho.py",
+      "cu": "\"đông theo từng cửa sổ được hiệu chỉnh trong hồi quy logistic có điều kiện theo người\")}],",
+      "moi": "\"đông theo từng cửa sổ được hiệu chỉnh trong logistic có điều kiện theo người\")}],",
+      "test": "tests/test_bien_the_ca_bat_cheo_20261217.py"
+    }
+  ]
+}

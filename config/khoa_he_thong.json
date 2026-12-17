@@ -2475,6 +2475,49 @@
     "vai": "he_thong",
     "ma": "khoa_he_thong"
    }
+  },
+  {
+   "ma": "TD-20261217-v1-70",
+   "phien_ban": 1,
+   "luc": "2026-12-17T00:50:12Z",
+   "ly_do": "Phạm vi mọi loại nghiên cứu — loại 9/23 ca bắt chéo (case_crossover): biến thể trên mã chuỗi bệnh–chứng, kịch bản trọn vòng case_control_ca_bat_cheo, tên thiết kế ở K17/bản thảo, dạy agent",
+   "tep": [
+    ".claude/agents/phan-tich-thong-ke.md",
+    ".claude/agents/thiet-ke-nghien-cuu.md",
+    ".github/workflows/gia-lap-16.yml",
+    "config/dot_bien/ca-bat-cheo-20261217.json",
+    "config/dot_bien_thoi_gian.json",
+    "config/pham_vi_loai_nghien_cuu.json",
+    "runtime/manifests/agent_source_manifest.csv",
+    "tests/fixtures/gia_lap_a12/a12_theo_pmid.json",
+    "tests/test_bien_the_ca_bat_cheo_20261217.py",
+    "tests/test_bien_the_thiet_ke_20261201.py",
+    "tests/test_chuan_khau_9_10_20261122.py",
+    "tools/bien_the_thiet_ke.py",
+    "tools/gia_lap_bien_the_kho.py",
+    "tools/kiem_chuan_de_cuong_theo_muc.py",
+    "tools/kiem_gia_lap_16.py",
+    "tools/tieu_chi_ban_thao.py"
+   ],
+   "can_cu": [
+    {
+     "loai": "commit",
+     "gia_tri": "b12fa360"
+    },
+    {
+     "loai": "tieu_chi",
+     "gia_tri": "tests/test_bien_the_ca_bat_cheo_20261217.py"
+    },
+    {
+     "loai": "tieu_chi",
+     "gia_tri": "tools/kiem_gia_lap_16.py"
+    }
+   ],
+   "capa": null,
+   "tac_nhan": {
+    "vai": "he_thong",
+    "ma": "khoa_he_thong"
+   }
   }
  ]
 }

@@ -375,7 +375,10 @@ _STROBE_TIEU_CHI: Dict[Tuple[str, str], tuple] = {
                                          # «chuỗi ca (case series)» mà mục 4 báo thiếu tên thiết kế
                                          r"chuỗi ca|case[\s–-]*series|"
                                          # 10/12/2026 (YC-06, trọn vòng `cross_sectional_mr`): tên biến thể
-                                         r"ngẫu nhiên Mendel|mendelian randomi[sz]ation"),
+                                         r"ngẫu nhiên Mendel|mendelian randomi[sz]ation|"
+                                         # 17/12/2026 (loại 9/23, trọn vòng `case_control_ca_bat_cheo`): ca bắt chéo
+                                         # chạy trên khuôn bệnh–chứng — tên đúng là tên biến thể (STROBE 2007)
+                                         r"ca bắt chéo|case[\s–-]*crossover"),
                       _y("hướng thời gian", r"hồi cứu|tiến cứu|(một|cùng) thời điểm|theo dõi"))),
     ("5", "chung"): (("dia_diem", "thiet_ke"), "bat_buoc",
                      "Nêu nơi thực hiện và các mốc ngày cụ thể, gồm giai đoạn tuyển chọn/thu thập.",
