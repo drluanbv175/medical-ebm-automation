@@ -2276,6 +2276,66 @@
     "vai": "he_thong",
     "ma": "khoa_he_thong"
    }
+  },
+  {
+   "ma": "TD-20261217-v1-69",
+   "phien_ban": 1,
+   "luc": "2026-12-17T00:08:17Z",
+   "ly_do": "Phạm vi mọi loại nghiên cứu 8/23 — ca–thuần tập (case_cohort) vào chuỗi G0–G10 theo STROBE 2007 của mã chuỗi thuần tập + khuyến nghị báo cáo Sharp 2014 (PMID 24972092): bộ máy riêng mo_hinh_ca_thuan_tap (Cox có trọng số Prentice chính, Barlow độ nhạy, sai số chuẩn vững — Barlow 1999 PMID 10580779; Therneau & Li 1999 PMID 10408179; khớp R survival tới 1e-8), cỡ mẫu Hu 2014 (PMID 24889145), hai mục ngoài phạm vi (tiểu thuần tập phân tầng · nguy cơ cạnh tranh) có mẫu nhận diện script ở G6; kịch bản giả lập trọn vòng cohort_ca_thuan_tap khoá gói G10; dạy phan-tich-thong-ke + thiet-ke-nghien-cuu (PR cặp gốc #822)",
+   "tep": [
+    ".claude/agents/phan-tich-thong-ke.md",
+    ".claude/agents/thiet-ke-nghien-cuu.md",
+    ".github/workflows/gia-lap-16.yml",
+    "config/dot_bien/ca-thuan-tap-20261217.json",
+    "config/dot_bien_dinh_ky.json",
+    "config/dot_bien_thoi_gian.json",
+    "config/pham_vi_loai_nghien_cuu.json",
+    "config/phan_cong_cong_cu.json",
+    "runtime/manifests/agent_source_manifest.csv",
+    "tests/fixtures/gia_lap_a12/a12_theo_pmid.json",
+    "tests/test_bien_the_ca_thuan_tap_20261217.py",
+    "tests/test_bien_the_thiet_ke_20261201.py",
+    "tests/test_chuan_khau_9_10_20261122.py",
+    "tests/test_ngoai_pham_vi_g6_20261206.py",
+    "tools/bien_the_thiet_ke.py",
+    "tools/cau_noi_spss.py",
+    "tools/chay_sap_g6.py",
+    "tools/co_mau_bien_the.py",
+    "tools/g6_quality_gate.py",
+    "tools/gia_dinh_mo_hinh.py",
+    "tools/gia_lap_bien_the_kho.py",
+    "tools/gia_lap_tron_vong.py",
+    "tools/hinh_g6.py",
+    "tools/hop_dong_sap.py",
+    "tools/khung_bieu_bang.py",
+    "tools/kiem_gia_lap_16.py",
+    "tools/ma_tran_muc_tieu_bien.py",
+    "tools/mo_hinh_ca_thuan_tap.py",
+    "tools/phan_tich_thiet_ke_dac_thu.py",
+    "tools/run_g4_auto.py",
+    "tools/run_g6_auto.py",
+    "tools/run_g7_auto.py",
+    "tools/ve_bieu_do.py"
+   ],
+   "can_cu": [
+    {
+     "loai": "commit",
+     "gia_tri": "a6ef0a02"
+    },
+    {
+     "loai": "tieu_chi",
+     "gia_tri": "tests/test_bien_the_ca_thuan_tap_20261217.py"
+    },
+    {
+     "loai": "tieu_chi",
+     "gia_tri": "tools/kiem_gia_lap_16.py"
+    }
+   ],
+   "capa": null,
+   "tac_nhan": {
+    "vai": "he_thong",
+    "ma": "khoa_he_thong"
+   }
   }
  ]
 }
