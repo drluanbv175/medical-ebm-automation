@@ -16,6 +16,7 @@ Không gọi mạng, không đọc khoá thật: khách API giả, sổ chi phí
 
 from __future__ import annotations
 
+import contextlib
 import datetime as dt
 import hashlib
 import json
@@ -85,8 +86,19 @@ class Khach:
         self.goi = []
         self.a = a if a is not None else _tra_loi()
         self.b = b if b is not None else _tra_loi()
-        self.messages = SimpleNamespace(create=self._tao)
+        self.messages = SimpleNamespace(create=self._tao_thuong, stream=self._luong)
         self.beta = SimpleNamespace(messages=self.messages)
+
+    def _tao_thuong(self, **kw):
+        # Như SDK thật (17/12/2026): gọi KHÔNG stream với max_tokens > 21.333 bị từ chối.
+        if kw.get("max_tokens", 0) > 21_333:
+            raise ValueError("Streaming is required for operations that may take longer than 10 minutes.")
+        return self._tao(**kw)
+
+    def _luong(self, **kw):
+        kq = self._tao(**kw)
+        self.goi[-1]["_stream"] = True
+        return contextlib.nullcontext(SimpleNamespace(get_final_message=lambda: kq))
 
     def _tao(self, **kw):
         self.goi.append(kw)
