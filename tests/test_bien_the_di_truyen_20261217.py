@@ -7,7 +7,7 @@ Hardy–Weinberg ở nhóm chứng bằng kiểm định CHÍNH XÁC (Wigginton 
 (PMID 19189221) ⇒ bộ máy RIÊNG `mo_hinh_lien_quan_di_truyen.py` (logistic Newton–Raphson, thông tin Fisher), họ SAP
 «di_truyen». Mỗi test khoá một hành vi:
 
-  · mục sổ: mã chuỗi bệnh–chứng, cỡ mẫu RIÊNG có bộ tính, 6 mục, nguồn đã tra, chuẩn riêng STREGA 2009; bí danh;
+  · mục sổ: mã chuỗi bệnh–chứng, cỡ mẫu RIÊNG có bộ tính, 9 mục, nguồn đã tra, chuẩn riêng STREGA 2009; bí danh;
     KHÔNG vào tập ICMJE;
   · bộ tính: lực khớp mô phỏng ĐỘC LẬP của kiểm định xu hướng; số ca là số nhỏ nhất đạt lực; n khai thiếu lực ⇒ lỗi;
   · bộ máy: khớp tham chiếu R `glm(binomial)` + HWE chính xác + Cochran–Armitage tính ĐỘC LẬP; kịch bản R của G6 và
@@ -46,7 +46,7 @@ import run_g6_auto as G6  # noqa: E402
 DT = "genetic_association"
 KB_DT = BTK.kich_ban_kho()["benh_chung_di_truyen"]
 RIENG = ["chon_gen_bien_the", "dinh_kieu_gen", "hardy_weinberg", "mo_hinh_di_truyen", "phan_tang_quan_the",
-         "suy_luan_kieu_gen"]
+         "suy_luan_kieu_gen", "bao_cao_dau_hay_nhan_rong", "nhieu_so_sanh", "quan_he_ho_hang"]
 
 
 def _goc() -> dict:
@@ -554,7 +554,12 @@ def test_khai_bien_the_chuan_va_muc_phoi_nhiem():
     assert bt["muc_tai_phoi_nhiem"] == ("chon_gen_bien_the", "dinh_kieu_gen")
     import tieu_chi_chuan_de_cuong as TCC  # noqa: PLC0415
 
-    assert "STREGA 2009" in TCC.NGUON_CHUAN_THEM and "STREGA 2009" in TCC.CHUAN_CHUA_DOI_CHIEU_GOC
+    # 17/12/2026: Bảng 1 đã đối chiếu ở bản Eur J Epidemiol (PMC2764094) ⇒ STREGA CHẶN, không còn «chỉ cảnh báo»
+    assert "STREGA 2009" in TCC.NGUON_CHUAN_THEM and "STREGA 2009" not in TCC.CHUAN_CHUA_DOI_CHIEU_GOC
+    assert {m.ma for m in TCC.danh_sach_muc_them("STREGA 2009")} == {
+        "3", "6a", "7b", "8b", "9b", "11", "12a", "12f", "12g", "12h", "12i", "12j", "13a", "14a", "15", "16d", "17b",
+        "17c"}
+    assert all(m.chan for m in TCC.danh_sach_muc_them("STREGA 2009"))
     # α/lực của G3 (chủ) trùng khai ở G1, nếu không G3-AUTO-04 REVIEW và bộ tính tính lại theo lực mặc định
     ts = KB_DT["pi"]["G1"]["bien_the_thiet_ke"]["co_mau"]["tham_so"]
     assert (KB_DT["pi"]["G3"]["alpha"], KB_DT["pi"]["G3"]["power"]) == (ts["alpha"], ts["luc"]) == (0.05, 0.90)

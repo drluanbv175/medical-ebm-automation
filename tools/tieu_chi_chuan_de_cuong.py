@@ -144,17 +144,10 @@ DINH_LUONG_CP = (r"hồi quy|kiểm định (thống kê|chi bình phương|t\b)
                  r"cỡ mẫu được tính")
 
 # ───────────────────────── chuẩn chưa đối chiếu bảng gốc (chỉ cảnh báo) ─────────────────────────
-#: 17/12/2026 — STREGA 2009: Bảng 1 (bảng kiểm đầy đủ) và Bảng 2 của bài gốc là ẢNH trong PMC2634792 (bản PLoS Med
-#: CC BY, đọc 17/12/2026) nên chưa đối chiếu được trọn bảng. Hệ mới có tiêu chí cho SÁU mục mà bài in nguyên văn
-#: khuyến cáo trong thân bài (3, 8b, 12f, 12g, 12h, 13a) — đo thật, thiếu thì CẢNH BÁO; sáu mục bổ sung còn lại
-#: (chọn người tham gia, lý do chọn gen và biến thể, hiệu ứng điều trị với tính trạng định lượng, phương pháp thống
-#: kê, quan hệ họ hàng, khối lượng dữ liệu) chưa có tiêu chí. Mở chặn khi đọc được Bảng 1/Bảng S1 bản gốc (làn
-#: Chrome của bác sĩ hoặc bản in lại toàn văn trong một bài CC BY).
-CHUAN_CHUA_DOI_CHIEU_GOC: Dict[str, str] = {
-    "STREGA 2009": ("Bảng 1 và Bảng 2 bản gốc là ảnh trong PMC2634792 — mới đối chiếu 6/12 mục có nguyên văn khuyến "
-                    "cáo in trong thân bài (3, 8b, 12f, 12g, 12h, 13a); 6 mục bổ sung còn lại chưa có tiêu chí nên "
-                    "chuẩn chỉ cảnh báo, không chặn"),
-}
+#: 17/12/2026 — STREGA 2009 đã RỜI bảng này: Bảng 1 và Bảng 2 là ảnh trong PMC2634792 (bản PLoS Med) nhưng là BẢNG
+#: CHỮ trong bản đồng xuất bản Eur J Epidemiol (PMC2764094, đọc toàn văn ngày 17/12/2026) ⇒ đã đối chiếu đủ 12 mục
+#: STROBE được STREGA bổ sung (18 mục con) và bật chặn. Bảng phải RỖNG — không còn mức «chỉ cảnh báo» nào.
+CHUAN_CHUA_DOI_CHIEU_GOC: Dict[str, str] = {}
 #: (22/11/2026) Chuẩn ĐÃ có tiêu chí nhưng CHƯA kiểm chứng trên văn bản nào của hệ — không có đề cương (giả lập hay văn
 #: bản mẫu kiểm chứng trong bộ test) nào thuộc thiết kế đó để chạy tiêu chí. K17 báo mọi mục «chưa đo được» (⚪, KHÔNG
 #: tính là đạt); chuẩn cơ sở của thiết kế chưa đo ⇒ `loi_k17` không báo đạt. Mỗi dòng ghi văn bản hệ cần để đo.
@@ -209,9 +202,9 @@ NGUON_CHUAN_THEM: Dict[str, str] = {
     "TARGET 2025": ("Cashin AG et al. BMJ 2025;390:e087179, doi:10.1136/bmj-2025-087179 (PMID 40903028); "
                     "JAMA 2025;334(12):1084-93 (PMID 40899949)"),
     "RECORD-PE 2018": "Langan SM et al. BMJ 2018;363:k3532, doi:10.1136/bmj.k3532 (PMID 30429167)",
-    "STREGA 2009": ("Little J et al. Eur J Epidemiol 2009;24(1):37-55, doi:10.1007/s10654-008-9302-y (PMID 19189221); "
-                    "bản đồng xuất bản PLoS Med 2009;6(2):e22, doi:10.1371/journal.pmed.1000022 (PMID 19192942, "
-                    "CC BY)"),
+    "STREGA 2009": ("Little J et al. Eur J Epidemiol 2009;24(1):37-55, doi:10.1007/s10654-008-9302-y (PMID 19189221; "
+                    "PMC2764094 — Bảng 1 đã đối chiếu); bản đồng xuất bản PLoS Med 2009;6(2):e22, "
+                    "doi:10.1371/journal.pmed.1000022 (PMID 19192942, CC BY)"),
     "ACCORD 2024": "Gattrell WT et al. PLoS Med 2024;21(1):e1004326, doi:10.1371/journal.pmed.1004326 (PMID 38261576)",
     "CHEERS 2022": "Husereau D et al. BMJ 2022;376:e067975 (PMID 35017145)",
     "TREND 2004": "Des Jarlais DC et al. Am J Public Health 2004;94(3):361-6 (PMID 14998794)",
@@ -3491,12 +3484,14 @@ _CONSORT_GIAI_THUA: Dict[str, tuple] = {
 #: 17/12/2026 (phạm vi mọi loại nghiên cứu — biến thể genetic_association, loại 12/23). STREGA 2009 bổ sung dữ kiện vào
 #: 12 trong 22 mục của STROBE (Little 2009, PMID 19189221; bản đồng xuất bản PLoS Med 2009;6(2):e22, PMID 19192942, DOI
 #: 10.1371/journal.pmed.1000022, CC BY — đọc toàn văn qua PubMed Central PMC2634792 ngày 17/12/2026). Bảng 1 (bảng kiểm
-#: đầy đủ) và Bảng 2 của bài là ẢNH trong PMC nên CHƯA đọc được; sáu mục dưới đây là các khuyến cáo mà bài in NGUYÊN
-#: VĂN trong thân bài, mỗi mục một vùng đặc biệt của STREGA: lỗi định kiểu gen (8b, 13a), phân tầng quần thể (12h), suy
-#: luận kiểu gen/đơn bội (12g), cân bằng Hardy–Weinberg (12f), nhân rộng (3). Sáu mục bổ sung còn lại (chọn người tham
-#: gia, lý do chọn gen và biến thể, hiệu ứng điều trị với tính trạng định lượng, phương pháp thống kê, quan hệ họ hàng,
-#: khối lượng dữ liệu) nằm trong Bảng 1 ⇒ CHƯA có tiêu chí ⇒ chuẩn vào `CHUAN_CHUA_DOI_CHIEU_GOC` (chỉ cảnh báo).
-#: Chủ đề giữ nhãn tiếng Anh của mục STROBE tương ứng; KHÔNG lưu nguyên văn bảng gốc.
+#: đầy đủ) và Bảng 2 là ẢNH trong PMC2634792 nhưng là BẢNG CHỮ trong bản Eur J Epidemiol (PMC2764094, đọc toàn văn
+#: ngày 17/12/2026) ⇒ đối chiếu đủ 18 mục con mà STREGA thêm vào 12 mục STROBE (3, 6, 7, 8, 9, 11, 12, 13, 14, 15, 16,
+#: 17). Sáu mục đầu (3, 8b, 12f, 12g, 12h, 13a) là năm vùng đặc biệt của STREGA (lỗi định kiểu gen, phân tầng quần
+#: thể, suy luận đơn bội, Hardy–Weinberg, nhân rộng); mười hai mục sau theo Bảng 1: chọn tập con (6a), danh pháp biến
+#: thể và biến liên quan phân tầng (7b), sai lệch do điều trị khi kết cục định lượng (9b, 11), phần mềm và tuỳ chọn
+#: (12a), nhiều so sánh (12i, 16d), quan hệ họ hàng (12j), thông tin theo kiểu gen (14a, 15), nhiều biến thể (17b,
+#: 17c). Mục chỉ đúng với một tình huống (tập con, kết cục định lượng, nhiều biến thể) có điều kiện áp dụng ở mức mục.
+#: Chủ đề giữ nhãn tiếng Anh của mục STROBE tương ứng; tiêu chí do hệ tự viết — KHÔNG lưu nguyên văn bảng gốc.
 _STREGA_CHU_DE = {
     "3": "Objectives (STREGA: first report or replication)",
     "8b": "Data sources/measurement (STREGA: genotyping methods and errors)",
@@ -3504,19 +3499,42 @@ _STREGA_CHU_DE = {
     "12g": "Statistical methods (STREGA: inferring genotypes or haplotypes)",
     "12h": "Statistical methods (STREGA: population stratification)",
     "13a": "Participants (STREGA: genotyping attempted and successful)",
+    "6a": "Participants (STREGA: selection of subsets from a larger study)",
+    "7b": "Variables (STREGA: genetic variant nomenclature and stratification variables)",
+    "9b": "Bias (STREGA: pharmacotherapy bias for quantitative outcomes)",
+    "11": "Quantitative variables (STREGA: effects of treatment)",
+    "12a": "Statistical methods (STREGA: software version and options)",
+    "12i": "Statistical methods (STREGA: multiple comparisons and false positives)",
+    "12j": "Statistical methods (STREGA: relatedness among subjects)",
+    "14a": "Descriptive data (STREGA: information by genotype)",
+    "15": "Outcome data (STREGA: numbers or outcomes by genotype category)",
+    "16d": "Main results (STREGA: adjustments for multiple comparisons)",
+    "17b": "Other analyses (STREGA: summary of all analyses of numerous variants)",
+    "17c": "Other analyses (STREGA: access to detailed results)",
 }
+#: Điều kiện áp dụng ở mức mục (văn bản không có điều kiện ⇒ mục «không áp dụng», không phải đạt)
+_DT_TAP_CON = (r"(tập con|mẫu con)[^.]{0,120}(nghiên cứu|thuần tập|ngân hàng)|(ngân hàng (mẫu|sinh học)|biobank|"
+               r"nghiên cứu (gốc|mẹ))[^.]{0,120}(có sẵn|đã có|lấy (từ|ra)|chọn)")
+_DT_KET_CUC_DINH_LUONG = (r"tính trạng định lượng|kiểu hình định lượng|quantitative trait|"
+                          r"kết cục (chính )?(là )?(biến )?(định lượng|liên tục)")
+_DT_NHIEU_BIEN_THE = (r"(liên quan|nghiên cứu) toàn (hệ|bộ) gen|genome[\s-]?wide|\bGWAS\b|chip (SNP|gen)|"
+                      r"(hàng (trăm|nghìn)|nhiều) (biến thể|SNP|đa hình)")
+_DT_NHIEU_SO_SANH = (r"(nhiều|đa) so sánh|so sánh bội|dương tính giả|Bonferroni|tỷ lệ phát hiện sai|"
+                     r"false discovery|\bFDR\b")
 _STREGA: Dict[str, tuple] = {
     "3": (("muc_tieu", "cau_hoi", "thiet_ke"), "bat_buoc",
           "Nêu rõ nghiên cứu là báo cáo ĐẦU TIÊN về liên quan di truyền này, một nỗ lực NHÂN RỘNG, hay cả hai.",
           (_y("báo cáo đầu tiên hay nhân rộng",
               r"(báo cáo|công bố) đầu tiên|lần đầu (được )?(báo cáo|công bố|khảo sát)|nhân rộng|lặp lại (kết quả|phát "
               r"hiện)|khẳng định lại (kết quả|phát hiện|liên quan)|replication"),)),
-    "8b": (("cong_cu", "quy_trinh", "bien_so", "quan_ly_dl"), "bat_buoc",
+    # phần chấm 8b gồm cả phơi nhiễm và phân tích: đề cương nộp của mã chuỗi bệnh–chứng in mục biến thể đo phơi nhiễm
+    # (định kiểu gen) ở khối «Yếu tố riêng của biến thể thiết kế» của 4.10 (17/12/2026, khi STREGA bật chặn)
+    "8b": (("cong_cu", "quy_trinh", "bien_so", "quan_ly_dl", "phoi_nhiem", "phan_tich"), "bat_buoc",
            "Mô tả phương pháp phòng xét nghiệm: nguồn và cách bảo quản DNA, phương pháp và nền tảng định kiểu gen "
            "(kèm thuật toán gọi alen và phiên bản), tỷ lệ lỗi và tỷ lệ gọi được; nêu nơi làm xét nghiệm; so sánh "
            "được giữa các nhóm nếu có hơn một nơi; gán kiểu gen đồng thời cho toàn bộ mẫu hay theo lô.",
-           (_y("nguồn và bảo quản DNA", r"\bDNA\b[^.]{0,160}(tách chiết|bảo quản|lưu|máu toàn phần|mẫu)|"
-                                        r"(tách chiết|bảo quản|lưu)[^.]{0,80}\bDNA\b"),
+           (_y("nguồn và bảo quản DNA", r"\b(DNA|ADN)\b[^.]{0,160}(tách chiết|bảo quản|lưu|máu toàn phần|mẫu)|"
+                                        r"(tách chiết|bảo quản|lưu)[^.]{0,80}\b(DNA|ADN)\b"),
             _y("phương pháp/nền tảng định kiểu gen", r"định kiểu gen|kiểu gen hoá|genotyp|\bTaqMan\b|\bPCR\b|"
                                                      r"giải trình tự|nền tảng[^.]{0,60}kiểu gen"),
             _y("tỷ lệ lỗi và tỷ lệ gọi được", r"tỷ lệ (lỗi|gọi được|gọi kiểu gen)|call rate|lặp mù|mẫu lặp|"
@@ -3554,6 +3572,69 @@ _STREGA: Dict[str, tuple] = {
             (_y("số người thử và số người thành công",
                 r"(số (người|mẫu|đối tượng))[^.]{0,160}(định kiểu gen (thành công|được|thất bại)|không định được kiểu "
                 r"gen)|định kiểu gen[^.]{0,160}(thành công|thất bại|không (định )?được)[^.]{0,80}(số|báo cáo|ghi)"),)),
+    # ── mười hai mục con còn lại của Bảng 1 (đối chiếu PMC2764094 ngày 17/12/2026) ──
+    "6a": (("doi_tuong", "chon_mau"), "bat_buoc",
+           "Khi người tham gia là một TẬP CON của một nghiên cứu lớn hơn: nêu tiêu chí và cách chọn tập con.",
+           (_y("tiêu chí và cách chọn tập con", r"(tập con|mẫu con)[^.]{0,200}(chọn|tiêu chí|lấy|gồm)|"
+                                                r"(chọn|lấy)[^.]{0,160}(tập con|mẫu con)"),),
+           _DT_TAP_CON, "người tham gia lấy từ một nghiên cứu hoặc ngân hàng mẫu lớn hơn"),
+    "7b": (("bien_so", "phoi_nhiem", "bang_bien"), "bat_buoc",
+           "Định nghĩa phơi nhiễm di truyền (biến thể) theo một hệ danh pháp thông dụng; nêu các biến có thể liên quan "
+           "tới phân tầng quần thể (nhiễu do nguồn gốc dân tộc).",
+           (_y("danh pháp biến thể", r"\brs\d{3,}\b|danh pháp|HGVS|\b[A-Z][A-Z0-9]{2,}\*\d+\b"),
+            _y("biến liên quan phân tầng quần thể", r"dân tộc|tổ tiên|nguồn gốc (địa lý|dân tộc)|thành phần chính"))),
+    "9b": (("sai_so", "phan_tich"), "bat_buoc",
+           "Khi kết cục là biến định lượng: nêu có khảo sát sai lệch do điều trị bằng thuốc hay không (ví dụ người "
+           "đang dùng thuốc làm thay đổi chính tính trạng đo), độ lớn và cách xử lý.",
+           (_y("sai lệch do điều trị bằng thuốc",
+               r"(điều trị|dùng thuốc|thuốc)[^.]{0,200}(sai lệch|hiệu chỉnh|cộng (thêm|lại)|loại|xử lý|thay đổi)"
+               r"[^.]{0,120}(kết cục|tính trạng|trị số|giá trị)"),),
+           _DT_KET_CUC_DINH_LUONG, "kết cục là tính trạng định lượng"),
+    "11": (("phan_tich", "bien_so"), "bat_buoc",
+           "Khi kết cục là biến định lượng chịu ảnh hưởng của điều trị: mô tả cách xử lý hiệu ứng điều trị trong phân "
+           "tích.",
+           (_y("cách xử lý hiệu ứng điều trị",
+               r"(hiệu ứng|tác động|ảnh hưởng) (của )?(điều trị|thuốc)[^.]{0,200}(hiệu chỉnh|cộng|thay thế|loại|mô "
+               r"hình|xử lý|kiểm duyệt)|(hiệu chỉnh|cộng|thay thế)[^.]{0,120}(giá trị|trị số)[^.]{0,120}"
+               r"(điều trị|thuốc)"),),
+           _DT_KET_CUC_DINH_LUONG, "kết cục là tính trạng định lượng"),
+    "12a": (("phan_tich",), "bat_buoc",
+            "Nêu phần mềm và phiên bản dùng để phân tích, cùng các tuỳ chọn (thiết lập) đã chọn.",
+            (_y("phần mềm và phiên bản", r"(phần mềm|\bR\b|SPSS|Stata|PLINK|\bSAS\b|Python)[^.]{0,240}"
+                                         r"(phiên bản|version|\b\d+\.\d+)"),
+             _y("tuỳ chọn/thiết lập", r"tuỳ chọn|tùy chọn|thiết lập|cấu hình|nhật ký phân tích"))),
+    "12i": (("phan_tich",), "bat_buoc",
+            "Mô tả cách xử lý nhiều so sánh hoặc kiểm soát nguy cơ dương tính giả (kể cả khi quyết định không hiệu "
+            "chỉnh, nêu lý do).",
+            (_y("nhiều so sánh / dương tính giả", _DT_NHIEU_SO_SANH),)),
+    "12j": (("phan_tich", "doi_tuong", "chon_mau"), "bat_buoc",
+            "Mô tả cách xử lý quan hệ họ hàng giữa các đối tượng (đánh giá, hiệu chỉnh, hoặc loại trừ khi tuyển và lý "
+            "do).",
+            (_y("quan hệ họ hàng", r"quan hệ (họ hàng|huyết thống)|họ hàng|cùng (một )?(gia đình|huyết thống)|"
+                                   r"relatedness"),)),
+    "14a": (("du_kien_kq",), "ke_hoach",
+            "Cân nhắc trình bày thông tin theo kiểu gen (đặc điểm hoặc số người theo từng kiểu gen).",
+            (_y("thông tin theo kiểu gen", r"theo (từng )?kiểu gen|\|\s*(Đồng hợp|Dị hợp)"),)),
+    "15": (("du_kien_kq",), "ke_hoach",
+           "Lên kế hoạch báo cáo số người trong từng nhóm kiểu gen (bệnh–chứng) hoặc kết cục theo từng nhóm kiểu gen "
+           "(thuần tập, cắt ngang).",
+           (_y("số hoặc kết cục theo từng nhóm kiểu gen",
+               r"tần số kiểu gen|(số|kết cục)[^.]{0,80}(từng|mỗi|theo) (nhóm )?kiểu gen|"
+               r"\|\s*(Đồng hợp|Dị hợp)[^\n]*\|\s*…"),)),
+    "16d": (("phan_tich", "du_kien_kq"), "ke_hoach",
+            "Lên kế hoạch báo cáo kết quả của các hiệu chỉnh cho nhiều so sánh (hoặc nêu không hiệu chỉnh và lý do).",
+            (_y("kết quả hiệu chỉnh nhiều so sánh", _DT_NHIEU_SO_SANH),)),
+    "17b": (("phan_tich", "du_kien_kq"), "ke_hoach",
+            "Khi khảo sát nhiều biến thể di truyền: lên kế hoạch tóm tắt kết quả của MỌI phân tích đã làm.",
+            (_y("tóm tắt mọi phân tích", r"(mọi|tất cả|toàn bộ) (các )?(phân tích|biến thể|mô hình)[^.]{0,160}"
+                                         r"(báo cáo|tóm tắt|trình bày)|(báo cáo|tóm tắt|trình bày)[^.]{0,160}"
+                                         r"(mọi|tất cả|toàn bộ) (các )?(phân tích|biến thể|mô hình)"),),
+            _DT_NHIEU_BIEN_THE, "khảo sát nhiều biến thể di truyền"),
+    "17c": (("pho_bien", "quan_ly_dl", "du_kien_kq", "phan_tich"), "ke_hoach",
+            "Khi kết quả chi tiết đặt ở nơi khác (phụ lục điện tử, kho dữ liệu công khai): nêu cách truy cập.",
+            (_y("cách truy cập kết quả chi tiết", r"(kết quả|số liệu|thống kê) (chi tiết|tóm tắt|đầy đủ)[^.]{0,200}"
+                                                 r"(truy cập|kho|phụ lục|công bố|đăng)"),),
+            _DT_NHIEU_BIEN_THE, "khảo sát nhiều biến thể di truyền (kết quả chi tiết thường đặt ở nơi khác)"),
 }
 
 

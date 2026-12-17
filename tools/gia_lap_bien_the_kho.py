@@ -1482,6 +1482,10 @@ def _giai_thua(rct: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, Any]:
         "design_rationale": vi("Câu hỏi điều trị (G0 treatment/superiority) cho HAI can thiệp — thử nghiệm ngẫu nhiên "
                                "giai thừa đầy đủ 2 × 2, bốn nhóm điều trị tỷ lệ 1:1:1:1; hai so sánh chính dùng chung "
                                "toàn bộ mẫu"),
+        # mục tiêu chung (G10 §5.1 đọc `aim`; thiếu ⇒ ô «[CẦN BỔ SUNG]» trong đề cương cuối, G10-AUTO-09 REVIEW)
+        "aim": ("Đánh giá hiệu quả riêng của tin nhắn nhắc uống thuốc và của tự đo huyết áp tại nhà có hỗ trợ lên "
+                "huyết áp tâm thu sau 6 tháng ở người tăng huyết áp điều trị ngoại trú, trong một thử nghiệm ngẫu "
+                "nhiên giai thừa 2 × 2"),
         "objectives": ["So sánh huyết áp tâm thu tháng 6 giữa người được phân tin nhắn nhắc uống thuốc và người không "
                        "được phân (so sánh chính A)",
                        "So sánh huyết áp tâm thu tháng 6 giữa người được phân tự đo huyết áp tại nhà có hỗ trợ và "
@@ -10436,7 +10440,21 @@ def _di_truyen(bc: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, Any]: 
         "suy_luan_kieu_gen": (
             "Chỉ dùng kiểu gen ĐO TRỰC TIẾP của một biến thể; không suy luận kiểu gen từ dấu ấn lân cận, không dựng "
             "đơn bội và không điền khuyết kiểu gen. Mẫu không đọc được kiểu gen báo ở sơ đồ luồng kèm lý do (STREGA "
-            "2009 mục 12g, 13a)")}
+            "2009 mục 12g, 13a)"),
+        "bao_cao_dau_hay_nhan_rong": (
+            "Nỗ lực NHÂN RỘNG: liên quan CYP2C9*3 với xuất huyết tiêu hoá trên khi dùng NSAID đã được báo cáo ở quần "
+            "thể châu Âu (Figueiras 2016, PMID 26544900); đề tài kiểm lại liên quan đó ở người Việt Nam từ 60 tuổi, "
+            "không phải báo cáo đầu tiên. Coi là nhân rộng thành công khi tỷ số chênh mỗi bản sao alen cùng chiều "
+            "(> 1) và KTC 95% không chứa 1"),
+        "nhieu_so_sanh": (
+            "Một biến thể định trước với MỘT mô hình chính (cộng tính) nên kiểm định chính KHÔNG hiệu chỉnh nhiều so "
+            "sánh; ba mô hình bổ sung (trội, lặn, kiểu gen 2 bậc tự do) và nhóm nhỏ là phân tích thăm dò, không dùng "
+            "để khẳng định liên quan, nên không tạo dương tính giả cho kết luận chính. Báo cáo kết quả của mọi mô "
+            "hình đã chạy, kể cả mô hình không có ý nghĩa"),
+        "quan_he_ho_hang": (
+            "Khi tuyển, hỏi quan hệ họ hàng: người có quan hệ huyết thống bậc 1 (cha mẹ, anh chị em ruột, con) với "
+            "một người đã vào nghiên cứu thì không tuyển, để các đối tượng độc lập; không ước lượng quan hệ họ hàng "
+            "từ dữ liệu gen vì chỉ định kiểu gen một biến thể")}
     g1.update({
         "design_rationale": vi("Câu hỏi về liên quan giữa một biến thể di truyền định trước và một biến cố tương đối "
                                "hiếm ở người dùng NSAID — bệnh–chứng là thiết kế hiệu quả nhất; phơi nhiễm là kiểu "

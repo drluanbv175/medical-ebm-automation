@@ -349,8 +349,8 @@
       "ma": "DT-G6-HO-SAP",
       "chot": "[Di truyền] Họ script «di_truyen» khớp họ SAP «di_truyen»",
       "tep": "tools/g6_quality_gate.py",
-      "cu": "               \"di_truyen\": {\"di_truyen\"}}",
-      "moi": "               \"di_truyen\": {\"logistic\"}}",
+      "cu": "\"di_truyen\": {\"di_truyen\"}, \"giai_thua\": {\"giai_thua\"}}",
+      "moi": "\"di_truyen\": {\"logistic\"}, \"giai_thua\": {\"giai_thua\"}}",
       "test": "tests/test_bien_the_di_truyen_20261217.py"
     },
     {

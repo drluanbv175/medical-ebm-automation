@@ -459,9 +459,14 @@ _NGOAI_PHAM_VI_SCRIPT = {
     "di_truyen_gan_kieu_gen": (re.compile(r"\bIMPUTE2?\b|\b[Mm]inimac\d*\b|\bimpute2?\s*\(|\bdosage\b"),),
     "di_truyen_gia_dinh": (re.compile(r"\btdt\s*\(|--tdt\b|\bGCTA\b|\bGEMMA\b|\bgrm\b|\bkinship2?\b"),),
     # 17/12/2026 (thử nghiệm giai thừa, loại 13/23) — khớp gợi ý `hop_dong_sap.GOI_Y_NGOAI_PHAM_VI`: bộ phận ⇒ FrF2;
-    # theo cụm ⇒ lmer; kết cục khác ⇒ glm/coxph với hai yếu tố (nhiều yếu tố chỉ dò được trên SAP)
+    # theo cụm ⇒ lmer; nhiều yếu tố ⇒ lm/glm có công thức nối ≥ ba yếu tố bằng «*»; kết cục khác ⇒ glm(family =
+    # binomial/poisson) hoặc coxph có số hạng tương tác «*»
     "giai_thua_bo_phan": (re.compile(r"\bFrF2\b|\bfrac\.design\s*\(|\bFrF2\s*\("),),
     "giai_thua_cum": (re.compile(r"\blmer\s*\(" + _DOI_SO + r"\(\s*1\s*\|"),),
+    "giai_thua_nhieu_yeu_to": (re.compile(r"\b(?:lm|glm)\s*\([^~\n]*~[^,\n]*\*[^,\n]*\*"),),
+    "giai_thua_ket_cuc_khac": (re.compile(r"\bglm\s*\([^~\n]*~[^,\n]*\*" + _DOI_SO
+                                          + r"\bfamily\s*=\s*(?:\w+::)?(?:binomial|poisson|quasipoisson)"
+                                          r"|\bcoxph\s*\([^~\n]*~[^,\n]*\*"),),
 }
 
 

@@ -39,8 +39,9 @@ def _ma(sap4: str) -> list[str]:
 # ───────────────────────────── (a) bảng máy đọc nhất quán ─────────────────────────────
 def test_bang_ngoai_pham_vi_nhat_quan():
     ma = [m for m, _, _ in HD.NGOAI_PHAM_VI]
-    # 17/12/2026: + hai mục kết hợp ca–thuần tập, + ba mục chuỗi ca tự đối chứng, + ba mục nghiên cứu sinh thái
-    assert len(ma) == len(set(ma)) == 26
+    # 17/12/2026: + hai mục kết hợp ca–thuần tập, + ba mục chuỗi ca tự đối chứng, + ba mục nghiên cứu sinh thái,
+    # + bốn mục liên quan di truyền (loại 12), + bốn mục thử nghiệm giai thừa (loại 13)
+    assert len(ma) == len(set(ma)) == 34
     assert set(HD.GOI_Y_NGOAI_PHAM_VI) == set(ma) and all(HD.GOI_Y_NGOAI_PHAM_VI.values())
     # mọi mục có mẫu nhận diện script (thiếu ⇒ G6-AUTO-09 đỏ vĩnh viễn kể cả khi thống kê viên chạy đúng)
     assert set(G6Q._NGOAI_PHAM_VI_SCRIPT) == set(ma)
@@ -58,7 +59,11 @@ def test_bang_ngoai_pham_vi_nhat_quan():
                "sccs_tuoi_mua", "sccs_nhieu_dot", "sccs_ket_thuc_phu_thuoc",
                # 17/12/2026 (nghiên cứu sinh thái, loại 11/23): chỉ dò khi §4 là sinh thái (không gian · đa mức ·
                # chuỗi thời gian)
-               "sinh_thai_khong_gian", "sinh_thai_da_muc", "sinh_thai_chuoi_thoi_gian"}
+               "sinh_thai_khong_gian", "sinh_thai_da_muc", "sinh_thai_chuoi_thoi_gian",
+               # 17/12/2026 (liên quan di truyền, loại 12/23 · thử nghiệm giai thừa, loại 13/23): chỉ dò khi §4 là
+               # họ đó
+               "di_truyen_toan_he_gen", "di_truyen_don_boi", "di_truyen_gan_kieu_gen", "di_truyen_gia_dinh",
+               "giai_thua_bo_phan", "giai_thua_nhieu_yeu_to", "giai_thua_cum", "giai_thua_ket_cuc_khac"}
     assert set(HD._NPV_MAU) | ket_hop == set(ma) and not set(HD._NPV_MAU) & (ket_hop - {"nb_hon_hop"})
 
 

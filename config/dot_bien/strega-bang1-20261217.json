@@ -1,0 +1,109 @@
+{
+  "ghi_chu": "17/12/2026 — STREGA 2009 Bảng 1 đã đối chiếu đủ 18 mục (PMC2764094) + mẫu script ngoài phạm vi giai thừa",
+  "dot_bien": [
+    {
+      "ma": "ST-BANG-RONG",
+      "chot": "[STREGA] Bảng chuẩn chưa đối chiếu phải RỖNG (không còn mức «chỉ cảnh báo»)",
+      "tep": "tools/tieu_chi_chuan_de_cuong.py",
+      "cu": "CHUAN_CHUA_DOI_CHIEU_GOC: Dict[str, str] = {}",
+      "moi": "CHUAN_CHUA_DOI_CHIEU_GOC: Dict[str, str] = {\"STREGA 2009\": \"x\"}",
+      "test": "tests/test_strega_bang1_20261217.py"
+    },
+    {
+      "ma": "ST-DK-DINH-LUONG",
+      "chot": "[STREGA] 9b/11 chỉ áp dụng khi kết cục là tính trạng định lượng",
+      "tep": "tools/tieu_chi_chuan_de_cuong.py",
+      "cu": "_DT_KET_CUC_DINH_LUONG = (r\"tính trạng định lượng|",
+      "moi": "_DT_KET_CUC_DINH_LUONG = (r\"khong-co-gi|",
+      "test": "tests/test_strega_bang1_20261217.py"
+    },
+    {
+      "ma": "ST-DK-NHIEU-BIEN-THE",
+      "chot": "[STREGA] 17b/17c chỉ áp dụng khi khảo sát nhiều biến thể",
+      "tep": "tools/tieu_chi_chuan_de_cuong.py",
+      "cu": "_DT_NHIEU_BIEN_THE = (r\"(liên quan|nghiên cứu) toàn (hệ|bộ) gen|",
+      "moi": "_DT_NHIEU_BIEN_THE = (r\"khong-co-gi|",
+      "test": "tests/test_strega_bang1_20261217.py"
+    },
+    {
+      "ma": "ST-DK-TAP-CON",
+      "chot": "[STREGA] 6a chỉ áp dụng khi người tham gia là tập con của nghiên cứu lớn",
+      "tep": "tools/tieu_chi_chuan_de_cuong.py",
+      "cu": "|(ngân hàng (mẫu|sinh học)|biobank|",
+      "moi": "|(ngân hàng (zzz|sinh học)|biobank|",
+      "test": "tests/test_strega_bang1_20261217.py"
+    },
+    {
+      "ma": "ST-12I-NHIEU-SO-SANH",
+      "chot": "[STREGA] 12i/16d nhận «đa/nhiều so sánh» khi đã nêu cách xử lý",
+      "tep": "tools/tieu_chi_chuan_de_cuong.py",
+      "cu": "_DT_NHIEU_SO_SANH = (r\"(nhiều|đa) so sánh|",
+      "moi": "_DT_NHIEU_SO_SANH = (r\"(zzz) so sánh|",
+      "test": "tests/test_strega_bang1_20261217.py"
+    },
+    {
+      "ma": "ST-12A-TUY-CHON",
+      "chot": "[STREGA] 12a đòi nêu tuỳ chọn/thiết lập phần mềm",
+      "tep": "tools/tieu_chi_chuan_de_cuong.py",
+      "cu": "_y(\"tuỳ chọn/thiết lập\", r\"tuỳ chọn|tùy chọn|thiết lập|cấu hình|nhật ký phân tích\")",
+      "moi": "_y(\"tuỳ chọn/thiết lập\", r\"zzz\")",
+      "test": "tests/test_strega_bang1_20261217.py"
+    },
+    {
+      "ma": "ST-14A-KIEU-GEN",
+      "chot": "[STREGA] 14a đòi thông tin theo kiểu gen",
+      "tep": "tools/tieu_chi_chuan_de_cuong.py",
+      "cu": "_y(\"thông tin theo kiểu gen\", r\"theo (từng )?kiểu gen|\\|\\s*(Đồng hợp|Dị hợp)\")",
+      "moi": "_y(\"thông tin theo kiểu gen\", r\"zzz\")",
+      "test": "tests/test_strega_bang1_20261217.py"
+    },
+    {
+      "ma": "ST-G1-QUAN-HE-HO-HANG",
+      "chot": "[STREGA] Mục G1 quan hệ họ hàng nằm trong sổ biến thể",
+      "tep": "tools/bien_the_thiet_ke.py",
+      "cu": "(\"quan_he_ho_hang\", \"Quan hệ họ hàng giữa các đối tượng",
+      "moi": "(\"quan_he_ho_hang_x\", \"Quan hệ họ hàng giữa các đối tượng",
+      "test": "tests/test_strega_bang1_20261217.py"
+    },
+    {
+      "ma": "ST-G1-NHIEU-SO-SANH",
+      "chot": "[STREGA] Mục G1 nhiều so sánh nằm trong sổ biến thể",
+      "tep": "tools/bien_the_thiet_ke.py",
+      "cu": "(\"nhieu_so_sanh\", \"Nhiều so sánh và dương tính giả",
+      "moi": "(\"nhieu_so_sanh_x\", \"Nhiều so sánh và dương tính giả",
+      "test": "tests/test_strega_bang1_20261217.py"
+    },
+    {
+      "ma": "ST-KB-NHAN-RONG",
+      "chot": "[STREGA] Kịch bản di truyền khai mục báo cáo đầu tiên/nhân rộng",
+      "tep": "tools/gia_lap_bien_the_kho.py",
+      "cu": "\"bao_cao_dau_hay_nhan_rong\": (\n            \"Nỗ lực NHÂN RỘNG",
+      "moi": "\"bao_cao_dau_hay_nhan_rong_x\": (\n            \"Nỗ lực NHÂN RỘNG",
+      "test": "tests/test_strega_bang1_20261217.py"
+    },
+    {
+      "ma": "ST-G6-NPV-NHIEU-YT-GLM",
+      "chot": "[Giai thừa] Mẫu script nhiều yếu tố nhận cả glm",
+      "tep": "tools/g6_quality_gate.py",
+      "cu": "r\"\\b(?:lm|glm)\\s*\\([^~\\n]*~[^,\\n]*\\*[^,\\n]*\\*\"",
+      "moi": "r\"\\b(?:lm)\\s*\\([^~\\n]*~[^,\\n]*\\*[^,\\n]*\\*\"",
+      "test": "tests/test_strega_bang1_20261217.py"
+    },
+    {
+      "ma": "ST-G6-NPV-KC-POISSON",
+      "chot": "[Giai thừa] Mẫu script kết cục khác nhận family poisson",
+      "tep": "tools/g6_quality_gate.py",
+      "cu": "(?:binomial|poisson|quasipoisson)",
+      "moi": "(?:binomial)",
+      "test": "tests/test_strega_bang1_20261217.py"
+    },
+    {
+      "ma": "ST-G6-NPV-KC-COX",
+      "chot": "[Giai thừa] Mẫu script kết cục khác nhận coxph có tương tác",
+      "tep": "tools/g6_quality_gate.py",
+      "cu": "|\\bcoxph\\s*\\([^~\\n]*~[^,\\n]*\\*\"",
+      "moi": "|\\bcoxphx\\s*\\([^~\\n]*~[^,\\n]*\\*\"",
+      "test": "tests/test_strega_bang1_20261217.py"
+    }
+  ]
+}

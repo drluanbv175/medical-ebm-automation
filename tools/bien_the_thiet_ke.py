@@ -2147,7 +2147,8 @@ BIEN_THE["genetic_association"] = {
     "ghi_chu_chuan": ("STROBE 2007 của mã chuỗi bệnh–chứng CỘNG phần bổ sung STREGA 2009 (Little 2009, PMID 19189221): "
                       "mục 3 nêu nghiên cứu là báo cáo đầu tiên hay nhân rộng, 8b phương pháp và chất lượng định kiểu "
                       "gen, 12f cân bằng Hardy–Weinberg, 12g suy luận kiểu gen/đơn bội, 12h phân tầng quần thể, 13a số "
-                      "người định kiểu gen thành công"),
+                      "người định kiểu gen thành công, 7b danh pháp biến thể, 12a phần mềm, 12i/16d nhiều so sánh, 12j "
+                      "quan hệ họ hàng, 14a/15 số theo kiểu gen (6a, 9b, 11, 17b, 17c khi áp dụng)"),
     "danh_gia_sai_lech": ("ROBINS-E (PMID 38555664) cho ước lượng của quần thể nguồn — công cụ viết cho thuần tập, bản "
                           "riêng cho bệnh–chứng chưa phát hành; đánh giá thêm phân loại sai do lỗi định kiểu gen và "
                           "nhiễu do phân tầng quần thể (STREGA 2009; Wigginton 2005; Price 2006 — nguồn ở mục phương "
@@ -2172,7 +2173,18 @@ BIEN_THE["genetic_association"] = {
                                    "dùng phương pháp nào (STREGA 2009 mục 12h; Price 2006, PMID 16862161)"),
             ("suy_luan_kieu_gen", "Suy luận kiểu gen hoặc đơn bội — nêu phương pháp nếu có dùng, hoặc nêu rõ là chỉ "
                                   "dùng kiểu gen đo trực tiếp của một biến thể, không suy luận và không điền khuyết "
-                                  "(STREGA 2009 mục 12g)")),
+                                  "(STREGA 2009 mục 12g)"),
+            # 17/12/2026 — ba mục của Bảng 1 STREGA đối chiếu ở bản Eur J Epidemiol (PMC2764094): mục 3, 12i/16d/17b,
+            # 12j (STREGA rời mức «chỉ cảnh báo», K17 chặn)
+            ("bao_cao_dau_hay_nhan_rong", "Báo cáo đầu tiên hay nhân rộng — nêu rõ nghiên cứu là báo cáo ĐẦU TIÊN về "
+                                          "liên quan di truyền này, một nỗ lực NHÂN RỘNG liên quan đã công bố, hay cả "
+                                          "hai; nhân rộng thì nêu tiêu chí coi là nhân rộng thành công (STREGA 2009 "
+                                          "mục 3)"),
+            ("nhieu_so_sanh", "Nhiều so sánh và dương tính giả — cách kiểm soát nguy cơ dương tính giả khi có nhiều "
+                              "kiểm định (nhiều biến thể, nhiều mô hình di truyền), hoặc nêu rõ không hiệu chỉnh và lý "
+                              "do; kế hoạch báo cáo kết quả của MỌI mô hình đã chạy (STREGA 2009 mục 12i, 16d, 17b)"),
+            ("quan_he_ho_hang", "Quan hệ họ hàng giữa các đối tượng — cách đánh giá, hiệu chỉnh hoặc loại trừ người "
+                                "có quan hệ huyết thống với nhau, kèm lý do (STREGA 2009 mục 12j)")),
     # mục in ĐÚNG phần STROBE chấm: định kiểu gen và lý do chọn biến thể ở mục phơi nhiễm (7, 8)
     "muc_tai_phoi_nhiem": ("chon_gen_bien_the", "dinh_kieu_gen"),
     # cỡ mẫu: số ca và số chứng theo lực của kiểm định xu hướng Armitage (Slager & Schaid 2001), phân tích theo kiểu gen

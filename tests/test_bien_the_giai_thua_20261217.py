@@ -210,6 +210,10 @@ def test_do_nhay_nhan_ca_hai_hieu_so():
     assert nho["loi"] == lon["loi"] == goc["loi"] == []
     assert nho["n"] > goc["n"] > lon["n"]
     assert lon["n"] == CM.co_mau_giai_thua(6.25, 6.25, 22, 0.0, 0.05, 0.80)["n"]
+    # N luôn là bội số NHỎ NHẤT của 4 đủ lực (bốn ô bằng nhau) — sd = 22 cho đúng 608 nên phải thử nhiều sd
+    for sd in (19, 20, 21, 23, 24):
+        n = CM.co_mau_giai_thua(5, 5, sd, 0.0, 0.05, 0.80)["n"]
+        assert n % 4 == 0 and CM.luc_giai_thua(n, 5, sd) >= 0.80 > CM.luc_giai_thua(n - 4, 5, sd), (sd, n)
     assert CM._KHOA_HIEU_UNG[GT] == "delta_a" and CM._KHOA_SO_KHAI[GT] == "n"
 
 
