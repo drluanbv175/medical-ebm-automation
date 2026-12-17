@@ -1208,6 +1208,13 @@ def _dac_thu(v: dict) -> Optional[dict]:
                                 "Eldridge 2016; Thabane 2010)"),
                 "thu_vien": "DescTools",
                 "bien": f"{v.get('outcome')} (0/1) theo nhóm `{v.get('exposure')}`; mỗi dòng một người"}
+    if v.get("mo_ta_ca"):  # 16/12/2026 (loại 3/23 — trọn vòng báo cáo ca)
+        return {"nhan": "báo cáo ca lâm sàng — mô tả diễn tiến theo dòng thời gian",
+                "phuong_phap": ("giá trị từng chỉ số ở mỗi mốc của dòng thời gian, giá trị đầu và cuối, thay đổi tuyệt "
+                                "đối và tương đối, nhỏ nhất và lớn nhất kèm mốc xảy ra (CARE 2013 mục 7 và 10); một "
+                                "người bệnh nên không có khoảng tin cậy hay kiểm định (Murad 2018)"),
+                "thu_vien": "base",
+                "bien": ", ".join(v.get("ca_cot") or []) + "; một dòng — một người bệnh"}
     if v.get("n_cua_1"):  # 11/12/2026 (YC-06 — trọn vòng loạt thử nghiệm N-of-1)
         return {"nhan": "loạt thử nghiệm N-of-1 — ước lượng từng người và gộp",
                 "phuong_phap": ("trung bình hiệu B − A qua các chu kỳ cho TỪNG người kèm KTC 95% theo t (CENT 2015 mục "
@@ -1391,7 +1398,7 @@ def ap_canh_tranh(v: dict) -> Optional[str]:
 def _nhan_hiep_bien(covars, design_code: str, its: bool = False, paired: bool = False, do_lap: bool = False,
                     dong_thuan: bool = False, mot_nhanh: bool = False, mr: bool = False,
                     ban_do: bool = False, n_cua_1: bool = False, gop_mang_luoi: bool = False,
-                    thi_diem: bool = False) -> str:
+                    thi_diem: bool = False, mo_ta_ca: bool = False) -> str:
     """Nhãn hiệp biến trong script/A7 (16/11/2026): tổng hợp cấp nghiên cứu và định tính KHÔNG có hiệp biến cấp cá
     nhân — ghi «không áp dụng» thay ô «[xem SAP §5]» (G6-AUTO-07 từng đếm là tham số chờ điền).
 
@@ -1416,6 +1423,8 @@ def _nhan_hiep_bien(covars, design_code: str, its: bool = False, paired: bool = 
     if gop_mang_luoi:  # 11/12/2026 (YC-06): gộp mạng lưới — tổng hợp cấp nghiên cứu, không hiệp biến cá nhân
         return ("Không áp dụng — phân tích gộp mạng lưới tổng hợp cấp nghiên cứu (giả định bắc cầu đánh giá bằng so "
                 "sánh biến điều chỉnh hiệu ứng giữa các so sánh, không phải hiệp biến của mô hình)")
+    if mo_ta_ca:  # 16/12/2026 (loại 3/23): báo cáo ca — một người bệnh, mô tả diễn tiến, không mô hình
+        return "Không áp dụng — báo cáo ca lâm sàng (một người bệnh; mô tả diễn tiến, không mô hình hiệu chỉnh)"
     if n_cua_1:  # 11/12/2026 (YC-06): loạt N-of-1 — so sánh trong người qua các chu kỳ, không mô hình hiệu chỉnh
         return ("Không áp dụng — loạt thử nghiệm N-of-1 (mỗi người là đối chứng của chính mình qua các chu kỳ; không mô "
                 "hình hiệu chỉnh)")
@@ -1437,7 +1446,7 @@ def _nhan_hiep_bien_v(covars, design_code: str, v) -> str:
     return _nhan_hiep_bien(covars, design_code, bool(v.get("its")), bool(v.get("paired")), bool(v.get("do_lap")),
                            bool(v.get("dong_thuan")), bool(v.get("mot_nhanh")), bool(v.get("mr")),
                            bool(v.get("ban_do")), bool(v.get("n_cua_1")), bool(v.get("gop_mang_luoi")),
-                           bool(v.get("thi_diem_ty_le")))
+                           bool(v.get("thi_diem_ty_le")), bool(v.get("mo_ta_ca")))
 
 
 #: Kiểu trường REDCap ⇒ biến PHÂN LOẠI trong R (factor theo mức có trong dữ liệu — không cứng nhãn/mã của một đề tài).
@@ -3810,6 +3819,11 @@ def guardrail(artifact: str, all_scripts_text: str) -> tuple:
     # được chỉ nhờ khuôn Cox của CLI (nay là tệp dẫn đường); thiết kế đọc từ dòng cấu trúc «**Thiết kế:**» của A7.
     if re.search(r"^\*\*Thiết kế:\*\*\s*qualitative\b", artifact, re.MULTILINE):
         warnings_list.append("R6 ⚪ không áp dụng — thiết kế định tính không có suy luận thống kê (COREQ/SRQR)")
+    # 16/12/2026 (loại 3/23 — báo cáo ca): MỘT người bệnh ⇒ không có khoảng tin cậy hay kiểm định (Murad 2018, PMID
+    # 29420178); nhận từ dòng «**Phân tích chính:**» do _dac_thu sinh (nhãn «báo cáo ca lâm sàng — …»).
+    elif re.search(r"^\*\*Phân tích chính:\*\*\s*Báo cáo ca lâm sàng —", artifact, re.MULTILINE):
+        warnings_list.append("R6 ⚪ không áp dụng — báo cáo ca lâm sàng một người bệnh, không có suy luận thống kê "
+                             "(CARE 2013; Murad 2018)")
     elif ci_n >= 3:
         warnings_list.append(f"R6 ✅ {ci_n} lần yêu cầu 95%CI")
     else:
@@ -4025,6 +4039,20 @@ def _bang_gop_mang_luoi(v: dict) -> list:
             ("Q toàn mạng lưới · τ² · I²", "[chạy]", "[chạy]", "[chạy]"),
             ("Q giữa thiết kế (thiết kế × điều trị)", "[chạy]", "[chạy]", "[chạy]"),
             ("Tách nút: trực tiếp − gián tiếp (mỗi so sánh có cả hai nguồn)", "[chạy]", "—", "[chạy]"),
+        ]),
+    ]
+
+
+def _bang_mo_ta_ca(v: dict) -> list:
+    """16/12/2026 (loại 3/23): bảng khung A7 của báo cáo ca — cùng phân tích với 03_analysis.R thật."""
+    return [
+        ("Bảng 2 — Dòng thời gian của ca (SAP §4; CARE 2013 mục 7)", [
+            ("Mốc", "Ngày (từ lần khám đầu)", "Chỉ số chính", "Chỉ số phụ"),
+            ("[mỗi mốc]", "[G1 khai]", "[chạy 03_analysis.R]", "[chạy]"),
+        ]),
+        ("Bảng 3 — Diễn tiến từng chỉ số (SAP §4; CARE 2013 mục 10)", [
+            ("Chỉ số", "Đầu → cuối", "Thay đổi (%)", "Nhỏ nhất · lớn nhất (ngày)"),
+            ("[mỗi chỉ số]", "[chạy]", "[chạy]", "[chạy]"),
         ]),
     ]
 
@@ -4316,6 +4344,13 @@ def _dong_bien_a7(v: dict, exposure, outcome, time_col) -> list:
                 f"| Can thiệp 1 · can thiệp 2 | `{v.get('nm_can_thiep_1')}` · `{v.get('nm_can_thiep_2')}` | Ma trận, "
                 "hai dòng vai «phoi_nhiem» theo thứ tự |",
                 f"| Mã nghiên cứu | `{v.get('nm_nhan')}` | Mỗi dòng một nghiên cứu hai nhánh |"]
+    if v.get("mo_ta_ca"):  # 16/12/2026 (loại 3/23): cột từng mốc theo vai ma trận + ngày mốc G1 (ap_mo_ta_ca)
+        return [f"| Chỉ số chính — giá trị từng mốc | {', '.join(f'`{c}`' for c in v.get('ca_cot') or [])} | Ma trận, "
+                "vai «lan_do» (mốc sớm hơn, theo thứ tự) + «ket_cuc_chinh» (mốc cuối); một dòng — một người bệnh |",
+                f"| Ngày của từng mốc | {', '.join(f'{x:g}' for x in v.get('ca_ngay') or [])} | G1 "
+                "(co_mau.tham_so.thoi_diem — ngày ghi trong hồ sơ) |",
+                f"| Chỉ số phụ — giá trị từng mốc | {', '.join(f'`{c}`' for c in v.get('ca_phu') or []) or '—'} | Ma "
+                "trận, vai «lan_do» + «ket_cuc_phu» |"]
     if v.get("n_cua_1"):  # 11/12/2026 (YC-06): cột hiệu từng chu kỳ theo vai ma trận (ap_n_cua_1)
         return [f"| Kết cục chính — hiệu B − A từng chu kỳ | {', '.join(f'`{c}`' for c in v.get('n1_cot') or [])} | Ma "
                 "trận, vai «lan_do» (chu kỳ sớm hơn, theo thứ tự) + «ket_cuc_chinh» (chu kỳ cuối); mỗi dòng một người |",
@@ -4409,6 +4444,8 @@ def generate_artifact(study, topic, design_code, reporting_std,
         tables = _bang_ban_do(v)
     elif v.get("n_cua_1"):  # 11/12/2026 (YC-06): SAP §4 khoá loạt N-of-1 — cùng cờ với R_ANALYSIS_MAP_FUNC
         tables = _bang_n_cua_1(v)
+    elif v.get("mo_ta_ca"):  # 16/12/2026 (loại 3/23): SAP §4 khoá báo cáo ca — cùng cờ với R_ANALYSIS_MAP_FUNC
+        tables = _bang_mo_ta_ca(v)
     elif v.get("thi_diem_ty_le"):  # 15/12/2026: SAP §4 RCT thí điểm chỉ ước lượng tỷ lệ — cùng cờ với R_ANALYSIS_MAP_FUNC
         tables = _bang_thi_diem(v)
     elif v.get("gop_mang_luoi"):  # 11/12/2026 (YC-06): SAP §4 khoá gộp mạng lưới — cùng cờ với R_ANALYSIS_MAP_FUNC
@@ -4511,6 +4548,9 @@ def generate_artifact(study, topic, design_code, reporting_std,
     elif v.get("n_cua_1"):  # 11/12/2026 (YC-06): cùng cờ với R_ANALYSIS_MAP_FUNC
         analysis_name = (f"Loạt thử nghiệm N-of-1 — {dac_thu['phuong_phap']}; ước lượng chính là hiệu B − A gộp, kèm "
                          "ước lượng từng người")
+    elif v.get("mo_ta_ca"):  # 16/12/2026 (loại 3/23): cùng cờ với R_ANALYSIS_MAP_FUNC
+        analysis_name = (f"Báo cáo ca lâm sàng — {dac_thu['phuong_phap']}; đại lượng chính là diễn tiến của chỉ số "
+                         "chính từ mốc đầu tới mốc cuối")
     elif v.get("thi_diem_ty_le"):  # 15/12/2026: cùng cờ với R_ANALYSIS_MAP_FUNC
         analysis_name = (f"Thử nghiệm ngẫu nhiên thí điểm/khả thi — {dac_thu['phuong_phap']}; ước lượng chính là tỷ lệ "
                          "chỉ số khả thi chính kèm KTC 95% Wilson")
@@ -4943,6 +4983,12 @@ def main():
                                                                 or [])
     if v["gop_mang_luoi"]:
         v["mo_ta_ty_le"] = False
+    # 16/12/2026 (loại 3/23 — trọn vòng báo cáo ca): SAP §4 khoá họ «mo_ta_ca» (độc quyền) ⇒ 03_analysis.R gọi
+    # dien_tien_ca() (hàm ở 00_setup.R) trên các cột từng mốc theo vai ma trận + ngày mốc G1 (ap_mo_ta_ca). Không bản vá
+    # này khuôn mã chuỗi cắt ngang sinh tỷ lệ + KTC Wilson trên MỘT người bệnh (1/1 = 100%, KTC 20,7–100%).
+    v["mo_ta_ca"] = not _loi_hd_pls and "mo_ta_ca" in (HD.truong(_hd_pls, "phan_tich_chinh", "ho_mo_hinh") or [])
+    if v["mo_ta_ca"]:
+        v["mo_ta_ty_le"] = False
     # 15/12/2026 (pilot_feasibility — trọn vòng rct_thi_diem): SAP §4 của thử nghiệm ngẫu nhiên THÍ ĐIỂM/KHẢ THI khoá DUY
     # NHẤT họ «proportion» (tỷ lệ chỉ số khả thi + KTC Wilson, không kiểm định — Thabane 2010, PMID 20053272) ⇒
     # 03_analysis.R ước lượng tỷ lệ, chung và theo nhóm. Không bản vá này khuôn RCT theo effect_type (PREVALENCE không
@@ -4950,7 +4996,8 @@ def main():
     v["thi_diem_ty_le"] = la_thi_diem_ty_le(
         design_code, None if _loi_hd_pls else HD.truong(_hd_pls, "phan_tich_chinh", "ho_mo_hinh"))
     if (v["mo_ta_ty_le"] or v["pls_sem"] or v["paired"] or v["dong_thuan"] or v["mot_nhanh"] or v["mr"]
-            or v["ban_do"] or v["n_cua_1"] or v["gop_mang_luoi"] or design_code in ("sr_ma", "qualitative")):
+            or v["ban_do"] or v["n_cua_1"] or v["gop_mang_luoi"] or v["mo_ta_ca"]
+            or design_code in ("sr_ma", "qualitative")):
         v["detection_log"] = [(("ℹ️  Thiết kế không có biến phơi nhiễm cấp cá nhân (trước–sau ghép cặp — mỗi người là "
                                 "đối chứng của chính mình)") if v["paired"] else
                                ("ℹ️  Thiết kế không có biến phơi nhiễm cấp cá nhân (đồng thuận hai phương pháp đo — mỗi "
@@ -4965,6 +5012,8 @@ def main():
                                 "nhận cả A và B qua các chu kỳ, là đối chứng của chính mình)") if v["n_cua_1"] else
                                ("ℹ️  Đơn vị phân tích là NGHIÊN CỨU hai nhánh (gộp mạng lưới — mỗi dòng một so sánh "
                                 "trực tiếp) — không có người tham gia trong dữ liệu") if v["gop_mang_luoi"] else
+                               ("ℹ️  Thiết kế không có biến phơi nhiễm (báo cáo ca lâm sàng — một người bệnh, mô tả "
+                                "diễn tiến theo dòng thời gian)") if v["mo_ta_ca"] else
                                "ℹ️  Thiết kế không có biến phơi nhiễm cấp cá nhân (mô tả/tổng hợp/định tính)"
                                if str(d).lstrip("⚠️ ").startswith("Không tự phát hiện exposure ") else d)
                               for d in v.get("detection_log") or []]
@@ -5024,6 +5073,8 @@ def main():
         _ly_do_vai_tro = ap_n_cua_1(v)
     if not _ly_do_vai_tro and v.get("gop_mang_luoi"):
         _ly_do_vai_tro = ap_gop_mang_luoi(v)
+    if not _ly_do_vai_tro and v.get("mo_ta_ca"):
+        _ly_do_vai_tro = ap_mo_ta_ca(v, _study_meta_g6(out))
     if not _ly_do_vai_tro:  # 06/12/2026: cột biến cố Cox theo ma trận (vai «su_kien») — không lấy biến thời gian
         _ly_do_vai_tro = ap_su_kien_cox(v, design_code, effect_type)
     if _ly_do_vai_tro:
@@ -5158,6 +5209,10 @@ def main():
             sps, cb_sps = {}, ["thử nghiệm thí điểm/khả thi: cú pháp SPSS (AGGREGATE số đạt và mẫu số từng chỉ số khả "
                                "thi, chung và theo nhóm; COMPUTE KTC Wilson) do chay_sap_g6 --kiem-cheo sinh theo đặc tả "
                                "SAP — không có bản xem trước theo mô hình hồi quy"]
+        elif v.get("mo_ta_ca"):  # 16/12/2026 (loại 3/23): báo cáo ca — cú pháp SPSS do kiểm chéo sinh theo đặc tả
+            sps, cb_sps = {}, ["báo cáo ca lâm sàng: cú pháp SPSS (COMPUTE giá trị đầu/cuối/thay đổi, MIN/MAX/NVALID "
+                               "từng chỉ số trên một dòng) do chay_sap_g6 --kiem-cheo sinh theo đặc tả SAP — không có bản "
+                               "xem trước theo mô hình hồi quy"]
         elif v.get("n_cua_1"):  # 11/12/2026 (YC-06): loạt N-of-1 — cú pháp SPSS do kiểm chéo sinh theo đặc tả
             sps, cb_sps = {}, ["loạt thử nghiệm N-of-1: cú pháp SPSS (MEAN/SD/NVALID từng người, IDF.T cho KTC, "
                                "AGGREGATE gộp sang tập đã DATASET DECLARE, CDF.T cho p) do chay_sap_g6 --kiem-cheo sinh "
@@ -5276,6 +5331,10 @@ def main():
             "n_cua_1":         bool(v.get("n_cua_1")),
             "n1_cot":          ({"cot_chu_ky": v.get("n1_cot"), "nhan_nguoi": v.get("n1_nhan")}
                                 if v.get("n_cua_1") else None),
+            # 16/12/2026 (loại 3/23): báo cáo ca — cột từng mốc + ngày mốc G1 + cột chỉ số phụ
+            "mo_ta_ca":        bool(v.get("mo_ta_ca")),
+            "ca_cot":          ({"cot_moc": v.get("ca_cot"), "ngay_moc": v.get("ca_ngay"), "cot_phu": v.get("ca_phu")}
+                                if v.get("mo_ta_ca") else None),
             # 15/12/2026: thử nghiệm ngẫu nhiên thí điểm/khả thi — SAP §4 chỉ ước lượng tỷ lệ chỉ số khả thi
             "thi_diem_ty_le":  bool(v.get("thi_diem_ty_le")),
             # 11/12/2026 (YC-06): gộp mạng lưới — năm cột theo vai ma trận
@@ -5560,6 +5619,63 @@ def ap_gop_mang_luoi(v: dict) -> Optional[str]:
     return None
 
 
+def ap_mo_ta_ca(v: dict, meta: Optional[dict]) -> Optional[str]:
+    """16/12/2026 (loại 3/23 — trọn vòng báo cáo ca): SAP §4 khoá họ «mo_ta_ca» ⇒ cột chỉ số chính ở từng mốc = các
+    dòng vai «lan_do» của kết cục chính (mốc sớm hơn, theo thứ tự dòng) rồi chính kết cục chính (mốc cuối) — ghép cặp
+    MT-14 (`ma_tran_muc_tieu_bien.cap_lan_do`); ngày của từng mốc theo G1 (`bien_the_thiet_ke.moc_thoi_gian_ca`); chỉ số
+    phụ = mỗi «ket_cuc_phu» có đủ cột ở mọi mốc theo cùng cách ghép. G6 không đoán theo tên biến. Trả lý do DỪNG; None
+    khi đi tiếp."""
+    import bien_the_thiet_ke as BT  # noqa: PLC0415
+
+    vt = v.get("vai_tro_ma_tran") or {}
+    kc = vt.get("ket_cuc") or v.get("outcome")
+    lan = {str(k).lower(): t for k, t in (vt.get("lan_do") or {}).items()}
+    cot = [*(lan.get(str(kc or "").lower()) or []), kc] if kc else []
+    if len(cot) < 2:
+        return ("báo cáo ca cần cột chỉ số chính ở từng mốc theo vai ma trận mục tiêu–biến (vai «lan_do» cho mốc sớm "
+                "hơn + «ket_cuc_chinh» cho mốc cuối) — G6 không đoán theo tên biến. Việc tiếp: agent bien-so-nghien-cuu "
+                "thêm vai rồi chạy python tools/ma_tran_muc_tieu_bien.py kiem")
+    ngay = BT.moc_thoi_gian_ca(meta)
+    if not ngay or len(ngay) != len(cot):
+        return (f"báo cáo ca: dòng thời gian G1 ({ngay or 'chưa khai'}) không khớp {len(cot)} cột mốc của ma trận "
+                f"({', '.join(cot)}) — khai gate_params.G1.bien_the_thiet_ke (ma «case_report», co_mau.tham_so."
+                "thoi_diem) đúng một ngày cho mỗi mốc, tăng dần")
+    phu: list = []
+    for kp in vt.get("ket_cuc_phu") or []:
+        cp = [*(lan.get(str(kp).lower()) or []), kp]
+        if len(cp) == len(cot):
+            phu += cp
+        elif len(cp) > 1:
+            return (f"báo cáo ca: chỉ số phụ `{kp}` có {len(cp)} cột mốc nhưng dòng thời gian có {len(cot)} mốc — mỗi "
+                    "chỉ số đủ một cột cho mỗi mốc")
+    co = {str(x).lower() for x in v.get("all_vars") or []}
+    vang = [b for b in [*cot, *phu] if co and str(b).lower() not in co]
+    if vang:
+        return f"cột mốc của báo cáo ca KHÔNG có trong từ điển G5: {', '.join(vang)}"
+    v["ca_cot"], v["ca_ngay"], v["ca_phu"] = cot, list(ngay), phu
+    v["outcome"], v["exposure"], v["covariates"] = kc, kc, []
+    v.setdefault("detection_log", []).append(
+        f"✅ Báo cáo ca THEO MA TRẬN: {len(cot)} mốc (ngày {', '.join(f'{x:g}' for x in ngay)}) — "
+        + ", ".join(f"`{c}`" for c in cot) + (f"; chỉ số phụ {len(phu) // len(cot)}" if phu else ""))
+    return None
+
+
+#: 16/12/2026 (loại 3/23): hàm báo cáo ca nạp ở 00_setup.R khi SAP §4 khoá họ «mo_ta_ca» — CÙNG công thức với bộ máy G6
+#: (`mo_hinh_mo_ta_ca.phan_tich`) và kịch bản kiểm chéo (`mo_hinh_mo_ta_ca.kich_ban_r`). Đặt ở 00_setup.R để dòng mô
+#: hình chính của 03_analysis.R là lời gọi `dien_tien_ca(` (G6-AUTO-09 đối chiếu họ «mo_ta_ca»).
+HAM_R_MO_TA_CA = """\
+# ---- Báo cáo ca lâm sàng (SAP §4 họ «mo_ta_ca») — cùng công thức bộ máy G6 (mo_hinh_mo_ta_ca.py) và kiểm chéo R ----
+dien_tien_ca <- function(df, cot_moc, ngay_moc, cot_phu = character(0)) {
+  stopifnot(nrow(df) == 1, length(cot_moc) == length(ngay_moc))   # một người bệnh; mỗi mốc một ngày (CARE 2013 mục 7)
+  k <- length(cot_moc)
+  nhom <- c(list(cot_moc), if (length(cot_phu)) split(cot_phu, ceiling(seq_along(cot_phu) / k)) else list())
+  lapply(nhom, function(cot) { v <- as.numeric(unlist(df[1, cot]))
+    list(chi_so = cot[k], chuoi = data.frame(ngay = ngay_moc, gia_tri = v), dau = v[1], cuoi = v[k],
+         thay_doi = v[k] - v[1], nho_nhat = min(v), lon_nhat = max(v)) })   # mô tả — không KTC, không kiểm định
+}
+"""
+
+
 def ap_n_cua_1(v: dict) -> Optional[str]:
     """11/12/2026 (YC-06 — trọn vòng loạt N-of-1): SAP §4 khoá họ «n_cua_1» ⇒ cột hiệu B − A từng chu kỳ = các dòng vai
     «lan_do» của kết cục chính (chu kỳ sớm hơn, theo thứ tự dòng) rồi chính kết cục chính (chu kỳ cuối) — cùng ghép cặp
@@ -5785,6 +5901,8 @@ def ham_r_setup(v: dict) -> str:
         return HAM_R_BAN_DO
     if v.get("n_cua_1"):  # 11/12/2026 (YC-06): 03_analysis.R gọi `loat_n_cua_1(`
         return HAM_R_N_CUA_1
+    if v.get("mo_ta_ca"):  # 16/12/2026 (loại 3/23): 03_analysis.R gọi `dien_tien_ca(`
+        return HAM_R_MO_TA_CA
     if v.get("gop_mang_luoi"):  # 11/12/2026 (YC-06): 03_analysis.R gọi `gop_mang_luoi(`
         return HAM_R_GOP_MANG_LUOI
     return HAM_R_DIEM_XU_HUONG if v.get("diem_xu_huong") else ""
@@ -5829,6 +5947,8 @@ def R_ANALYSIS_MAP_FUNC(design_code: str, v: dict, n_adjusted: int,
         return _r03_ban_do_with_vars(v)
     if v.get("n_cua_1"):  # 11/12/2026 (YC-06): SAP §4 khoá loạt N-of-1 (họ «n_cua_1», độc quyền) — trước nhánh MD rct
         return _r03_n_cua_1_with_vars(v)
+    if v.get("mo_ta_ca"):  # 16/12/2026 (loại 3/23): SAP §4 khoá báo cáo ca (họ «mo_ta_ca», độc quyền)
+        return _r03_mo_ta_ca_with_vars(v)
     if v.get("gop_mang_luoi"):  # 11/12/2026 (YC-06): SAP §4 khoá gộp mạng lưới (họ «gop_mang_luoi») — trước nhánh sr_ma
         return _r03_gop_mang_luoi_with_vars(v)
     if v.get("thi_diem_ty_le"):  # 15/12/2026: SAP §4 RCT thí điểm chỉ ước lượng tỷ lệ — trước nhánh effect_type/Cox
@@ -6356,6 +6476,26 @@ source(here::here("scripts", "00_setup.R"))
 # print(kq$so_voi_tham_chieu)                  # hiệu ứng ngẫu nhiên so với tham chiếu, 95%CI (ci_lo, ci_hi)
 # print(c(Q = kq$Q, df = kq$df, tau2 = kq$tau2, Q_giua = kq$Q_giua))   # không đồng nhất + không nhất quán
 message("03_analysis.R (gộp mạng lưới) | dữ liệu ĐÃ KHOÁ (G5)")
+"""
+
+
+def _r03_mo_ta_ca_with_vars(v: dict) -> str:
+    """16/12/2026 (loại 3/23 — trọn vòng báo cáo ca): diễn tiến từng chỉ số theo dòng thời gian (SAP §4 họ
+    «mo_ta_ca»). Dòng mô hình chính (◆) là lời gọi `dien_tien_ca(` (hàm nạp ở 00_setup.R — `HAM_R_MO_TA_CA`) để
+    G6-AUTO-09 đối chiếu họ «mo_ta_ca»; số chính thức do chay_sap_g6 chạy và kiểm chéo R/SPSS."""
+    cot, ngay, phu = list(v["ca_cot"]), list(v["ca_ngay"]), list(v.get("ca_phu") or [])
+    ds = ", ".join(f'"{c}"' for c in cot)
+    dn = ", ".join(f"{x:g}" for x in ngay)
+    dp = ", ".join(f'"{c}"' for c in phu)
+    return f"""\
+# 03_analysis.R — BÁO CÁO CA LÂM SÀNG (SAP §4): diễn tiến từng chỉ số theo dòng thời gian của MỘT người bệnh
+# Biến: chỉ số chính từng mốc = {', '.join(cot)}; ngày mốc = {dn}
+# Một dòng — một người bệnh; mỗi cột một mốc (CARE 2013 mục 7 và 10). Mô tả — không KTC, không kiểm định.
+source(here::here("scripts", "00_setup.R"))
+# df <- readRDS(file.path(DATA_PROC, "df_clean.rds"))
+# kq <- dien_tien_ca(df, cot_moc = c({ds}), ngay_moc = c({dn}), cot_phu = c({dp}))  # ◆ MÔ HÌNH CHÍNH (SAP §4) — báo cáo ca
+# for (x in kq) print(x$chuoi)                  # dòng thời gian từng chỉ số
+message("03_analysis.R (báo cáo ca) — {len(cot)} mốc | dữ liệu ĐÃ KHOÁ (G5)")
 """
 
 

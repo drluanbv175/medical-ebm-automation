@@ -92,6 +92,11 @@ qua G6 mà KHÔNG có một con số nào (chay_sap_g6 ghi «không tự động
              chu kỳ, KTC 95% t bậc tự do k − 1 — CENT 17a) và GỘP (t một mẫu trên trung bình từng người, bậc tự do
              m − 1 — Jiang 2025), thành phần tương tác điều trị × người ψ (Senn 2019). Bộ máy ở `mo_hinh_n_cua_1.py`.
              Kiểm chéo: R base (qt/pt) và SPSS MEAN/SD/IDF.T + AGGREGATE (dạng dài khoá–giá trị).
+  mo_ta_ca (16/12/2026, loại 3/23) BÁO CÁO CA LÂM SÀNG: MỘT dòng (một người bệnh) — các cột chỉ số chính theo thứ tự
+             mốc của dòng thời gian `--cot-moc`, ngày của từng mốc `--ngay-moc` (số ngày từ lần khám đầu, khai ở G1),
+             tuỳ chọn cột chỉ số phụ `--cot-phu` (danh sách phẳng, chỉ số này nối chỉ số kia, đủ một cột mỗi mốc).
+             Mô tả diễn tiến (đầu, cuối, thay đổi, nhỏ nhất, lớn nhất — CARE 2013 mục 7 và 10), không KTC, không kiểm
+             định. Bộ máy ở `mo_hinh_mo_ta_ca.py`. Kiểm chéo: R base và SPSS COMPUTE/MIN/MAX (dạng dài khoá–giá trị).
   gop_mang_luoi (11/12/2026, YC-06) PHÂN TÍCH GỘP MẠNG LƯỚI tần suất: một dòng mỗi nghiên cứu hai nhánh — mã nghiên
              cứu `--nhan-nghien-cuu`, can thiệp 1/2 `--can-thiep-1/2`, hiệu ứng 1 so với 2 trên thang cộng được
              `--hieu-ung` (log OR/log RR/MD) và sai số chuẩn `--sai-so`; tuỳ chọn can thiệp tham chiếu
@@ -171,6 +176,8 @@ LOAI = {
     "ban_do": ("cot",),
     # 11/12/2026 (YC-06): loạt thử nghiệm N-of-1 — mỗi dòng một người: danh sách cột hiệu B − A theo thứ tự chu kỳ
     "n_cua_1": ("cot_chu_ky",),
+    # 16/12/2026 (loại 3/23): báo cáo ca — MỘT dòng: cột chỉ số chính theo thứ tự mốc + ngày của từng mốc (số)
+    "mo_ta_ca": ("cot_moc", "ngay_moc"),
     # 11/12/2026 (YC-06): gộp mạng lưới — mỗi dòng một nghiên cứu hai nhánh: mã nghiên cứu, can thiệp 1, can thiệp 2,
     # hiệu ứng 1 so với 2 (thang cộng được) và sai số chuẩn — cùng tên `mo_hinh_gop_mang_luoi.COT`
     "gop_mang_luoi": ("nhan_nghien_cuu", "can_thiep_1", "can_thiep_2", "hieu_ung", "sai_so"),
@@ -221,6 +228,8 @@ LOAI_TUY_CHON = {"gop": ("phan_nhom", "mo_hinh", "cot_tong_quan"),
                  # Bảng 1 (CENT 15: đặc điểm lúc vào) như đo lặp — mặc định mọi cột từng đưa lần đo từng giai đoạn,
                  # thứ tự phân bổ và biến cố bất lợi (đo SAU phân bổ) vào bảng đặc điểm nền
                  "n_cua_1": ("nhan_nguoi", "vars"),
+                 # báo cáo ca: cột chỉ số phụ (danh sách phẳng, mỗi chỉ số đủ một cột cho mỗi mốc)
+                 "mo_ta_ca": ("cot_phu",),
                  # gộp mạng lưới: tên can thiệp tham chiếu (GIÁ TRỊ — mặc định can thiệp đầu theo thứ tự chữ) +
                  # hướng «tốt» của hiệu ứng cho P-score (SAP khai); 11/12/2026: bốn cột số người/số biến cố từng nhánh
                  # (khai đủ bốn hoặc không cột nào — `mo_hinh_gop_mang_luoi.COT_NHANH`) chỉ để trình bày bảng từng
@@ -243,6 +252,8 @@ THAM_SO_KHONG_PHAI_COT = frozenset({"bootstrap", "mo_hinh", "hat_giong", "kieu_k
                                     "so_lan_bootstrap",
                                     # loạt N-of-1: danh sách cột chu kỳ (đọc riêng như cot_tong_quan)
                                     "cot_chu_ky",
+                                    # báo cáo ca: danh sách cột mốc/chỉ số phụ (đọc riêng) + ngày mốc (số)
+                                    "cot_moc", "ngay_moc", "cot_phu",
                                     # gộp mạng lưới: tên can thiệp tham chiếu và hướng tốt là GIÁ TRỊ, không phải cột
                                     "can_thiep_tham_chieu", "huong_tot", "thang_hieu_ung", "ten_hieu_ung"})
 #: trước–sau: kiểu kết cục — liên tục (t ghép cặp) | nhị phân 0/1 (McNemar + KTC Newcombe)
@@ -902,6 +913,16 @@ def n_cua_1(hang: List[Dict[str, Any]], ts: Dict[str, Any]) -> Dict[str, Any]:
         raise TuChoi(str(e)) from e
 
 
+def mo_ta_ca(hang: List[Dict[str, Any]], ts: Dict[str, Any]) -> Dict[str, Any]:
+    """Báo cáo ca — ĐÚNG hàm `mo_hinh_mo_ta_ca.phan_tich` (một nguồn sự thật); lỗi ⇒ TuChoi."""
+    import mo_hinh_mo_ta_ca as MTC  # noqa: PLC0415
+
+    try:
+        return MTC.phan_tich(hang, list(ts["cot_moc"]), list(ts["ngay_moc"]), list(ts.get("cot_phu") or []))
+    except MTC.TuChoi as e:
+        raise TuChoi(str(e)) from e
+
+
 def dinh_tinh(hang: List[Dict[str, Any]], chu_de: str, chu_de_nguoi_2: Optional[str] = None) -> Dict[str, Any]:
     dem: Dict[str, int] = {}
     for r in hang:
@@ -1020,6 +1041,8 @@ def tinh(loai: str, hang: List[Dict[str, Any]], ts: Dict[str, Any],
         return ban_do(hang, ts, nhan_nhom)
     if loai == "n_cua_1":
         return n_cua_1(hang, ts)
+    if loai == "mo_ta_ca":
+        return mo_ta_ca(hang, ts)
     if loai == "gop_mang_luoi":
         return gop_mang_luoi(hang, ts)
     return dinh_tinh(hang, ts["chu_de"], ts.get("chu_de_nguoi_2") or None)
@@ -1128,6 +1151,10 @@ def cac_so_doi_chieu(loai: str, kq: Dict[str, Any]) -> Dict[str, float]:
         import mo_hinh_n_cua_1 as MN1  # noqa: PLC0415
 
         return MN1.so_doi_chieu(kq)
+    if loai == "mo_ta_ca":  # khoá do bộ máy quy định (chỉ số theo thứ tự khai — cùng R và CSV dài của SPSS)
+        import mo_hinh_mo_ta_ca as MTC  # noqa: PLC0415
+
+        return MTC.so_doi_chieu(kq)
     ra = {f"n_{i}": c["n"] for i, c in enumerate(kq["chu_de"])}
     dt = kq.get("dong_thuan_hai_nguoi") or {}
     return ra | ({"kappa": dt["kappa"]} if dt.get("kappa") is not None else {})
@@ -1987,6 +2014,10 @@ def kich_ban_r(loai: str, ts: Dict[str, Any], csv_p: Path, ra: Path) -> str:
         import mo_hinh_n_cua_1 as MN1  # noqa: PLC0415
 
         than = MN1.kich_ban_r(ts)
+    elif loai == "mo_ta_ca":
+        import mo_hinh_mo_ta_ca as MTC  # noqa: PLC0415
+
+        than = MTC.kich_ban_r(ts)
     elif loai == "gop_mang_luoi":
         import mo_hinh_gop_mang_luoi as MNM  # noqa: PLC0415
 
@@ -2046,6 +2077,8 @@ def _gia_tri_spss(loai: str, ts: Dict[str, Any]) -> List[tuple[str, str]]:
                 (ts["hieu_ung"], "F20.10"), (ts["sai_so"], "F20.10")]
     if loai == "n_cua_1":  # hiệu B − A từng chu kỳ (số thực); ô trống ⇒ chu kỳ không hoàn thành (thiếu hệ thống)
         return [(str(c), "F20.10") for c in ts["cot_chu_ky"]]
+    if loai == "mo_ta_ca":  # giá trị chỉ số ở từng mốc (số thực) — mọi chỉ số, chỉ số chính trước
+        return [(str(c), "F20.10") for c in [*ts["cot_moc"], *(ts.get("cot_phu") or [])]]
     # định tính: cột người mã hoá thứ hai (tuỳ chọn) cũng vào tệp dữ liệu — R tính kappa trên chính tệp này
     return [(ts["chu_de"], "A400"), *([(ts["chu_de_nguoi_2"], "A400")] if ts.get("chu_de_nguoi_2") else [])]
 
@@ -2256,6 +2289,10 @@ def kich_ban_spss(loai: str, ts: Dict[str, Any], csv_p: Path, ra: Path) -> str:
         import mo_hinh_n_cua_1 as MN1  # noqa: PLC0415
 
         than = MN1.kich_ban_spss(ts, str(ra))
+    elif loai == "mo_ta_ca":  # COMPUTE đầu/cuối/thay đổi + MIN/MAX/NVALID từng chỉ số ⇒ CSV dạng dài khoá–giá trị
+        import mo_hinh_mo_ta_ca as MTC  # noqa: PLC0415
+
+        than = MTC.kich_ban_spss(ts, str(ra))
     elif loai == "truoc_sau":
         xt, yt = ts["truoc"], ts["sau"]
         luu = (f"SAVE TRANSLATE /OUTFILE='{ra}' /TYPE=CSV /ENCODING='UTF8' /FIELDNAMES /CELLS=VALUES /REPLACE "
@@ -2527,6 +2564,10 @@ def _doc_kq_spss(p: Path, loai: str) -> Dict[str, float]:
         import mo_hinh_n_cua_1 as MN1  # noqa: PLC0415
 
         return MN1.doc_kq_spss(p)
+    if loai == "mo_ta_ca":
+        import mo_hinh_mo_ta_ca as MTC  # noqa: PLC0415
+
+        return MTC.doc_kq_spss(p)
     with p.open(encoding="utf-8-sig", newline="") as f:
         dong = list(csv.DictReader(f))
     if loai == "dinh_tinh":
@@ -2577,6 +2618,10 @@ def dai_luong_spss(loai: str, py: Dict[str, float]) -> Optional[List[str]]:
         import mo_hinh_n_cua_1 as MN1  # noqa: PLC0415
 
         return MN1.khoa_spss(py)
+    if loai == "mo_ta_ca":  # SPSS: mọi khoá theo chỉ số; số mốc và thời gian theo dõi (khai báo G1) chỉ R
+        import mo_hinh_mo_ta_ca as MTC  # noqa: PLC0415
+
+        return MTC.khoa_spss(py)
     return list(DAI_LUONG_SPSS[loai]) if loai in DAI_LUONG_SPSS else None
 
 
@@ -2881,6 +2926,8 @@ def md_ket_qua(study: str, gate: str, loai: str, kq: Dict[str, Any], kc: Optiona
         dl += md_ban_do(kq, so)
     elif loai == "n_cua_1":
         dl += md_n_cua_1(kq, so)
+    elif loai == "mo_ta_ca":
+        dl += md_mo_ta_ca(kq, so)
     elif loai == "gop_mang_luoi":
         dl += md_gop_mang_luoi(kq, so)
     else:
@@ -3112,6 +3159,27 @@ def md_gop_mang_luoi(kq: Dict[str, Any], so: Any) -> List[str]:
     return dl
 
 
+def md_mo_ta_ca(kq: Dict[str, Any], so: Any) -> List[str]:
+    """Phần kết quả báo cáo ca của `<gate>_ket_qua.md`: dòng thời gian từng chỉ số + tóm tắt diễn tiến (CARE 7, 10)."""
+    ngay = ", ".join(so(x, 0) for x in kq["ngay_moc"])
+    tg = so(kq["thoi_gian_theo_doi"], 0)
+    dl = [f"- Một người bệnh; {kq['so_moc']} mốc trên dòng thời gian (ngày {ngay}); thời gian theo dõi {tg} ngày; "
+          f"{kq['so_chi_so']} chỉ số", "",
+          "| Chỉ số | Đầu (ngày) | Cuối (ngày) | Thay đổi (%) | Nhỏ nhất (ngày) | Lớn nhất (ngày) |",
+          "|---|---|---|---|---|---|"]
+    for c in kq["chi_so"]:
+        pt = f" ({so(c['thay_doi_pt'], 1)}%)" if c.get("thay_doi_pt") is not None else ""
+        dl.append(f"| `{c['ten']}` | {so(c['dau'])} ({so(c['ngay_dau'], 0)}) | "
+                  f"{so(c['cuoi'])} ({so(c['ngay_cuoi'], 0)}) "
+                  f"| {so(c['thay_doi'])}{pt} | {so(c['nho_nhat'])} ({so(c['ngay_nho_nhat'], 0)}) | "
+                  f"{so(c['lon_nhat'])} ({so(c['ngay_lon_nhat'], 0)}) |")
+    for c in kq["chi_so"]:
+        dl += ["", f"Dòng thời gian `{c['ten']}`: "
+               + "; ".join(f"ngày {so(x['ngay'], 0)} — {so(x['gia_tri'])}" for x in c["chuoi"])]
+    dl += ["", f"_Phương pháp: {kq['phuong_phap']} — {'; '.join(kq['nguon'])}._", f"_{kq['ghi_chu']}._"]
+    return dl
+
+
 def md_n_cua_1(kq: Dict[str, Any], so: Any) -> List[str]:
     """Phần kết quả loạt N-of-1 của `<gate>_ket_qua.md`: gộp + thành phần phương sai + bảng TỪNG người (CENT 17a)."""
     g, ps, pl = kq["gop"], kq["phuong_sai"], kq["phan_loai"]
@@ -3193,6 +3261,7 @@ def chay(study: str, gate: str, loai: str, ts: Dict[str, Any], kiem_cheo_bat: bo
             and k not in THAM_SO_KHONG_PHAI_COT]
            + list(ts.get("covariates") or []) + [str(x) for x in ts.get("cot_tong_quan") or []]
            + [str(x) for x in ts.get("cot_chu_ky") or []]
+           + [str(x) for x in [*(ts.get("cot_moc") or []), *(ts.get("cot_phu") or [])]]
            + [ts[k] for k in LOAI_TUY_CHON.get(loai, ()) if ts.get(k) and k not in THAM_SO_KHONG_PHAI_COT])
     tk_rong = None
     thieu_theo_bien: Optional[Dict[str, int]] = None  # dạng rộng đo lặp đếm theo người/lần đo — không có số theo cột
@@ -3342,6 +3411,12 @@ def main(argv: Optional[List[str]] = None) -> int:
                     help="n_cua_1: các cột hiệu B − A theo thứ tự chu kỳ, cách nhau dấu phẩy (mỗi dòng một người)")
     ap.add_argument("--nhan-nguoi", dest="nhan_nguoi", default=None,
                     help="n_cua_1: cột mã người (tuỳ chọn — bảng từng người, CENT 17a)")
+    ap.add_argument("--cot-moc", dest="cot_moc", default="",
+                    help="mo_ta_ca: cột chỉ số chính theo thứ tự mốc của dòng thời gian, cách nhau dấu phẩy")
+    ap.add_argument("--ngay-moc", dest="ngay_moc", default="",
+                    help="mo_ta_ca: ngày của từng mốc (số ngày từ lần khám đầu), cách nhau dấu phẩy")
+    ap.add_argument("--cot-phu", dest="cot_phu", default="",
+                    help="mo_ta_ca: cột chỉ số phụ (tuỳ chọn) — chỉ số này nối chỉ số kia, mỗi chỉ số một cột mỗi mốc")
     for k, mo_ta in (("can_thiep_1", "cột can thiệp 1"), ("can_thiep_2", "cột can thiệp 2"),
                      ("hieu_ung", "cột hiệu ứng can thiệp 1 so với 2 (log OR/log RR/MD)"),
                      ("sai_so", "cột sai số chuẩn của hiệu ứng"),
@@ -3374,11 +3449,19 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap.add_argument("--loc", default=None, help="biểu thức lọc quần thể (nhóm con/độ nhạy) — như run_stats_analysis")
     ap.add_argument("--kiem-cheo", action="store_true")
     a = ap.parse_args(argv)
-    ts = {k: getattr(a, k) for k in LOAI[a.loai] if k not in ("covariates", "cot_chu_ky")}
+    ts = {k: getattr(a, k) for k in LOAI[a.loai] if k not in ("covariates", "cot_chu_ky", "cot_moc", "ngay_moc")}
     ts |= {k: getattr(a, k) for k in LOAI_TUY_CHON.get(a.loai, ()) if getattr(a, k, None)
-           and k not in ("covariates", "moc_cif", "cot_lan_do", "moc_lan_do", "vars", "cot_tong_quan")}
+           and k not in ("covariates", "moc_cif", "cot_lan_do", "moc_lan_do", "vars", "cot_tong_quan", "cot_phu")}
     if a.loai == "n_cua_1":
         ts["cot_chu_ky"] = [c.strip() for c in a.cot_chu_ky.split(",") if c.strip()]
+    if a.loai == "mo_ta_ca":
+        ts["cot_moc"] = [c.strip() for c in a.cot_moc.split(",") if c.strip()]
+        ts["cot_phu"] = [c.strip() for c in a.cot_phu.split(",") if c.strip()]
+        try:
+            ts["ngay_moc"] = [float(x) for x in a.ngay_moc.split(",") if x.strip()]
+        except ValueError:
+            print(f"✗ DỪNG: --ngay-moc phải là các số cách nhau bằng dấu phẩy ({a.ngay_moc!r})\n{CAN_KIEM}")
+            return 2
     if a.loai == "gop" and a.cot_tong_quan.strip():
         ts["cot_tong_quan"] = [c.strip() for c in a.cot_tong_quan.split(",") if c.strip()]
     if "vars" in LOAI_TUY_CHON.get(a.loai, ()) and a.vars.strip():

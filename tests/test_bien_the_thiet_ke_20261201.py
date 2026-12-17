@@ -100,6 +100,9 @@ THAM_SO_HOP_LE = {
 THAM_SO_HOP_LE["quality_improvement"] = THAM_SO_HOP_LE["interrupted_time_series"]
 #: 16/12/2026 — nghiên cứu triển khai (StaRI 2017) cũng kế thừa bộ máy ITS
 THAM_SO_HOP_LE["implementation"] = THAM_SO_HOP_LE["interrupted_time_series"]
+#: 16/12/2026 — báo cáo ca (CARE 2013): một người bệnh, lịch mốc theo dõi định trước
+THAM_SO_HOP_LE["case_report"] = {"tham_so": {"n": 1, "thoi_diem": [0, 14, 90, 180]},
+                                 "ket_qua": "1 người bệnh, 4 mốc theo dõi định trước"}
 
 
 def _meta(khoi=None, design=None):
@@ -115,8 +118,9 @@ def test_so_bien_the_hop_le():
     # 06/12/2026: + repeated_measures (M1), + competing_risks (nguy cơ cạnh tranh, M2),
     # + propensity_weighting (IPTW, M3), + count_outcome (kết cục đếm nhị thức âm, M4),
     # + method_agreement (đồng thuận hai phương pháp đo, M5); 15/12/2026: + pilot_feasibility (CONSORT Pilot 2016);
-    # 16/12/2026: + quality_improvement (SQUIRE 2.0, kế thừa bộ máy ITS), + implementation (StaRI 2017, kế thừa ITS)
-    assert len(BT.BIEN_THE) == 20
+    # 16/12/2026: + quality_improvement (SQUIRE 2.0, kế thừa bộ máy ITS), + implementation (StaRI 2017, kế thừa ITS),
+    # + case_report (CARE 2013, một người bệnh)
+    assert len(BT.BIEN_THE) == 21
     for ma, bt in BT.BIEN_THE.items():
         assert set(bt["ma_chuoi"]) <= S.MA_THIET_KE_CHUOI, ma
         assert S.ma_thiet_ke_chuoi(ma) is None, f"{ma} trùng mã chuỗi — pin không bị G1-AUTO-02c chặn"

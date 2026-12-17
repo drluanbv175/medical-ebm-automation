@@ -1074,7 +1074,13 @@ CHUAN_BIEN_THE_LA = "(biến thể không xác định)"
 #: Chuẩn của biến thể THAY cho chuẩn điều kiện của mã chuỗi: CONSORT-SW 2018 là phần mở rộng riêng cho thử nghiệm cụm
 #: bậc thang và lệch khỏi phần mở rộng cụm (Campbell 2012) ở mục 2b và 9 (Hemming 2018, Box 1) — đề cương stepped-wedge
 #: không bị đòi đồng thời hai bộ mục cụm khác nhau.
-_THAY_BOI_BIEN_THE: Dict[str, Tuple[str, ...]] = {"CONSORT-SW 2018": ("CONSORT Cluster 2012",)}
+#: 16/12/2026 (báo cáo ca): CARE 2013 là chuẩn của báo cáo MỘT ca (Gagnier 2013, PMID 24228906; EQUATOR xếp riêng) —
+#: STROBE 2007 và các phần mở rộng của nó (RECORD: dữ liệu thường quy; CROSS: khảo sát) dành cho nghiên cứu quan sát
+#: dịch tễ trên một mẫu, đòi cỡ mẫu, phương pháp thống kê, sai lệch chọn mẫu… mà một ca không có. Biến thể case_report
+#: chạy trên mã chuỗi cắt ngang ⇒ chuẩn CƠ SỞ STROBE của mã chuỗi bị CARE thay (không chấm hai lần, không đòi mục vô
+#: nghĩa).
+_THAY_BOI_BIEN_THE: Dict[str, Tuple[str, ...]] = {"CONSORT-SW 2018": ("CONSORT Cluster 2012",),
+                                                   "CARE 2013": ("STROBE 2007", "RECORD 2015", "CROSS 2021")}
 
 
 def bien_the_tu_meta(meta: object) -> str:
@@ -1125,6 +1131,7 @@ def chuan_ap_dung(thiet_ke: str, md: str, bien_the: Optional[str] = None) -> Lis
     da_co = {c for c, _ in ra}
     ra += [(c, ly) for c, ly in chuan_cua_bien_the(ma, bien_the) if c not in da_co]
     bi_thay = {x for c, _ in ra for x in _THAY_BOI_BIEN_THE.get(c, ())}
+    ra = [(c, ly) for c, ly in ra if c not in bi_thay]  # 16/12/2026: chuẩn cơ sở bị chuẩn biến thể thay (CARE ⇒ STROBE)
     if ma in _KHONG_NGUOI_THAM_GIA:
         # Tổng quan hệ thống: dữ liệu là các nghiên cứu đã công bố — không có người tham gia, không dữ liệu thường quy.
         return ra

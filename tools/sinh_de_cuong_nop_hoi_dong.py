@@ -2582,8 +2582,11 @@ def chuan_bao_cao_ket_qua(n: "Nguon", bao_cao: str) -> str:
 #: phần của đề cương nơi chuẩn báo cáo chấm mục đó: tiêu chuẩn lựa chọn 4.x.1 (`dong_tieu_chuan_bien_the`), câu hỏi
 #: 2.2, mục công cụ (11/12/2026); khung lý thuyết 3.x của Tổng quan, mục phơi nhiễm/can thiệp, mục biến số, tiểu mục
 #: bàn luận riêng của 5.x (16/12/2026 — SQUIRE 2.0 của biến thể cải tiến chất lượng).
+#: 16/12/2026 (báo cáo ca — CARE 2013): «Trình bày ca» là tiểu mục riêng của chương 4 (CARE 5a–10a, 12 chấm ở phần
+#: trình bày ca) và đồng ý cho công bố ở mục Đạo đức (CARE 13).
 NHOM_NGOAI_4_1 = ("muc_tieu_chuan_chon", "muc_tai_cau_hoi", "muc_tai_cong_cu", "muc_tai_tong_quan",
-                  "muc_tai_phoi_nhiem", "muc_tai_bien_so", "muc_tai_ban_luan")
+                  "muc_tai_phoi_nhiem", "muc_tai_bien_so", "muc_tai_ban_luan", "muc_tai_trinh_bay_ca",
+                  "muc_tai_dao_duc")
 
 
 def dong_muc_bien_the(n: "Nguon", nhom: str, gach_dau: bool = True) -> List[str]:
@@ -2900,6 +2903,12 @@ def chuong_phuong_phap(n: Nguon) -> List[str]:
             if _co(th.get(k))]
         dong += khoi_quy_trinh_dinh_tinh(HH.dinh_tinh(n.meta), f"4.{so[0]}", cham=False, them_cuoi=tich_hop)
         dong += ["Hướng dẫn phỏng vấn trình bày ở Phụ lục C; khung bảng tích hợp kết quả trình bày ở mục 5.", ""]
+    # 16/12/2026 (báo cáo ca — CARE 2013 mục 5a–10a, 12): thông tin người bệnh, khám, dòng thời gian, chẩn đoán, điều
+    # trị và theo dõi là một tiểu mục riêng — K17 chấm các mục này ở phần «Trình bày ca»
+    ca = dong_muc_bien_the(n, "muc_tai_trinh_bay_ca")
+    if ca:
+        muc("Trình bày ca")
+        dong += ca + [""]
     # Biến số
     muc("Biến số và chỉ số nghiên cứu")
     kc = n.g1.get("primary_outcome") if isinstance(n.g1.get("primary_outcome"), dict) else {}
@@ -3008,7 +3017,8 @@ def chuong_phuong_phap(n: Nguon) -> List[str]:
         dong += kt + [""]
     # Đạo đức
     muc("Đạo đức trong nghiên cứu")
-    dong += dao_duc(n) + [""]
+    # 16/12/2026 (CARE 2013 mục 13): đồng ý cho công bố của báo cáo ca in ở mục Đạo đức
+    dong += dao_duc(n) + dong_muc_bien_the(n, "muc_tai_dao_duc") + [""]
     # Hạn chế: chuyển sang chương 5 cùng phạm vi suy rộng (21/11/2026 — STROBE 19/21 thuộc phần bàn luận)
     return dong
 

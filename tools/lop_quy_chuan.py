@@ -540,7 +540,7 @@ DANH_MUC_THI_HANH: Tuple[Tuple[str, str, str], ...] = (
 _RX_CONG_CU = re.compile(
     r"(?<![\w-])(RoB 2|RoB-ME|ROBINS-I(?: V2)?|ROBINS-E|ROBIS|AMSTAR[ -]?2|QUADAS-(?:2|3|C)|PROBAST(?:\+AI)?|"
     r"CINeMA|GRADE|TIDieR|ICH-GCP|EPOC|COSMIN Risk of Bias|JBI|Newcastle[- ]Ottawa|MINORS|CASP|MMAT|AGREE(?: II|-REX)?|"
-    r"ROBUST-RCT|RoB-SPEO|NOS|AXIS)(?![\w+])")
+    r"ROBUST-RCT|RoB-SPEO|NOS|AXIS|Murad)(?![\w+])")  # 16/12/2026: + Murad 2018 (báo cáo ca/chuỗi ca)
 _RX_PMID = re.compile(r"PMID[:\s]*(\d{6,9})")
 _RX_PMID_TRAN = re.compile(r"\d{6,9}")
 

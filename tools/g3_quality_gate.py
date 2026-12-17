@@ -123,6 +123,9 @@ EFFECT_TYPES_BY_DESIGN: Mapping[str, frozenset[str]] = {
 # VÁ 04/10/2026 (soát từng cổng, G3-07): loại hiệu quả của non-inferiority/equivalence hai tỷ lệ (p_test là tỷ lệ
 # kết cục nhóm thử nghiệm). «p_test» là tên cũ của bộ sinh — vẫn nhận để checkpoint cũ không kẹt.
 NI_EFFECT_TYPES = frozenset({"NI_PROPORTION", "p_test"})
+#: 16/12/2026 — biến thể G1 có cỡ mẫu THEO ĐỊNH NGHĨA THIẾT KẾ (không lực, không độ chính xác): báo cáo ca = đúng 1
+#: người bệnh (CARE 2013, PMID 24228906). Đã áp (khớp bộ tính) ⇒ G3 không đòi nguồn/ghim tham số của công thức mã chuỗi.
+BIEN_THE_N_THEO_DINH_NGHIA = frozenset({"case_report"})
 NI_HYPOTHESES = frozenset({"non_inferiority", "equivalence"})
 
 # Thước đo LIÊN HỆ (association) — không bao giờ là một tỷ lệ/xác suất tuyệt đối.
@@ -1015,6 +1018,11 @@ def evaluate_g3_quality(
     # MỘT chuỗi đếm ĐIỂM THỜI GIAN (không bù bỏ cuộc), MR/Simon một nhóm (dùng ở G3-AUTO-08/09).
     bt_cp = checkpoint.get("bien_the_co_mau") if isinstance(checkpoint.get("bien_the_co_mau"), Mapping) else {}
     diem_tg = bool(bien_the_ap and bt_cp.get("don_vi") == "diem_thoi_gian")
+    # 16/12/2026 (loại 3/23): biến thể có N THEO ĐỊNH NGHĨA THIẾT KẾ (báo cáo ca: đúng 1 người bệnh, CARE 2013) —
+    # không effect size, không tỷ lệ ước lượng p, không sai số d: tham số của công thức mã chuỗi (chỉ để đối chiếu)
+    # KHÔNG vào N nên không đòi nguồn/ghim chúng (G3-AUTO-05/08/14, G3-HUMAN-01); thứ phải có nguồn là chính định
+    # nghĩa thiết kế.
+    n_dinh_nghia = bool(bien_the_ap and bt_cp.get("ma") in BIEN_THE_N_THEO_DINH_NGHIA)
     if bt_van_de:
         core_status = "REVIEW" if core_status == "PASS" else core_status
         core_evidence += f"; {bt_van_de}"
@@ -1035,7 +1043,12 @@ def evaluate_g3_quality(
     effect_source = g3.get("effect_source") or g3.get("effect_size_source")
     kind = source_kind(effect_source)
     needs_effect = bool(effect_val) or (effect_type and not n_not_applicable)
-    if effect_type == "PREVALENCE":
+    if n_dinh_nghia:
+        source_status = "PASS"
+        source_evidence = (f"biến thể «{bt_cp.get('ma')}»: N theo định nghĩa thiết kế ({bt_cp.get('n')} người) — "
+                           "không dùng effect size hay tỷ lệ ước lượng; nguồn của định nghĩa: "
+                           f"{bt_cp.get('nguon') or 'thiếu'}")
+    elif effect_type == "PREVALENCE":
         # THÊM 2026-07-31: thiết kế MÔ TẢ không có effect size — cỡ mẫu tính theo
         # ĐỘ CHÍNH XÁC, nên "nguồn của tham số cỡ mẫu" chính là nguồn của tỷ lệ
         # ước lượng p (đã kiểm riêng ở G3-AUTO-08 qua prevalence_source). Trước
@@ -1144,7 +1157,8 @@ def evaluate_g3_quality(
     if (effect_type in {"OR", "RR", "ARR%"} or effect_type in NI_EFFECT_TYPES) and not _present(g3.get("p0_source")):
         nuisance_missing.append("p0 (tỷ lệ kết cục nhóm chứng)")
     if design_code == "cross_sectional" and effect_type != "PLS_PATH" and not _present(g3.get("prevalence_source")):
-        nuisance_missing.append("tỷ lệ hiện mắc p (quy ước thận trọng là p=0,5)")
+        if not n_dinh_nghia:  # 16/12/2026: báo cáo ca — tỷ lệ p chỉ vào công thức mã chuỗi để đối chiếu, không vào N
+            nuisance_missing.append("tỷ lệ hiện mắc p (quy ước thận trọng là p=0,5)")
     if design_code == "diagnostic" and not _present(g3.get("prevalence_source")):
         nuisance_missing.append("tỷ lệ hiện mắc để quy Se/Sp ra tổng N")
     # 23/11/2026: bệnh–chứng ghép cặp cá thể (Dupont 1988) — φ vào công thức nên phải có nguồn
@@ -1654,7 +1668,12 @@ def evaluate_g3_quality(
     # VÁ 04/10/2026 (soát từng cổng — lộ khi dựng chuỗi G0→G4 tổng hợp cho 8 thiết kế): thiết kế theo ĐỘ CHÍNH XÁC
     # (PREVALENCE) không có effect size — tham số quyết định N là tỷ lệ ước lượng p và sai số d. Bản cũ đòi ghim
     # effect_size/effect_type mà run_g3_auto không bao giờ ghim cho nhánh này ⇒ đề tài mô tả (như C1a) kẹt REVIEW mãi.
-    if effect_type == "PREVALENCE":
+    if n_dinh_nghia:
+        # N theo định nghĩa: tham số quyết định là chính khai báo biến thể ở G1 (vd n = 1 và ngày các mốc theo dõi)
+        tham_so_bt = ((((meta.get("gate_params") or {}).get("G1") or {}).get("bien_the_thiet_ke") or {})
+                      .get("co_mau") or {}).get("tham_so")
+        pin_missing = [] if tham_so_bt else ["gate_params.G1.bien_the_thiet_ke.co_mau.tham_so"]
+    elif effect_type == "PREVALENCE":
         # p ghim dạng mới (prevalence) HOẶC dạng cũ (effect_size + effect_type=PREVALENCE — C1a ghim kiểu này) đều
         # là ghim.
         p_da_ghim = _present(g3.get("prevalence")) or (
@@ -1716,7 +1735,11 @@ def evaluate_g3_quality(
     # ── Tầng NGƯỜI THẬT ────────────────────────────────────────────────────
     # VÁ 04/10/2026 (soát từng cổng, G3-07): nguồn đòi hỏi THEO THIẾT KẾ — trước đây đòi PMID/DOI cho effect size kể cả
     # thiết kế không có effect size (mô tả, định tính, SR/MA, tiên lượng) ⇒ ép điền chữ «pilot» cho có.
-    if effect_type == "PREVALENCE":
+    if n_dinh_nghia:
+        nguon_chinh_ok = _present(g3.get("confirmed_n_method"))
+        mo_ta_nguon = (f"N theo định nghĩa thiết kế={'có' if nguon_chinh_ok else 'thiếu'} (confirmed_n_method; "
+                       f"biến thể {bt_cp.get('ma')})")
+    elif effect_type == "PREVALENCE":
         nguon_chinh_ok = _present(g3.get("prevalence_source"))
         mo_ta_nguon = f"nguồn tỷ lệ ước lượng={'có' if nguon_chinh_ok else 'thiếu'} (prevalence_source)"
     elif n_not_applicable:

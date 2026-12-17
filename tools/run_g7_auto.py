@@ -2121,6 +2121,8 @@ def _khoi_dac_thu_g6(loai: Any, kq: Any, nguon: str, chinh: Optional[str] = None
         ra += _khoi_ban_do_g6(kq, nguon, f" — {nhan[0]}" if chinh == "ban_do" else "", tom)
     elif loai == "n_cua_1":  # 11/12/2026 (YC-06): loạt thử nghiệm N-of-1 — hiệu từng người + gộp + thành phần phương sai
         ra += _khoi_n_cua_1_g6(kq, nguon, f" — {nhan[0]}" if chinh == "n_cua_1" else "", tom)
+    elif loai == "mo_ta_ca":  # 16/12/2026 (loại 3/23): báo cáo ca — diễn tiến từng chỉ số theo dòng thời gian
+        ra += _khoi_mo_ta_ca_g6(kq, nguon, f" — {nhan[0]}" if chinh == "mo_ta_ca" else "")
     elif loai == "gop_mang_luoi":  # 11/12/2026 (YC-06): gộp mạng lưới — đặc điểm mạng lưới, so với tham chiếu, đấu cặp,
         # từng thử nghiệm, không đồng nhất, không nhất quán; phân tích độ nhạy (nhãn §5) ⇒ dạng gọn «mạng lưới thay thế»
         ra += _khoi_gop_mang_luoi_g6(kq, nguon, f" — {nhan[0]}" if chinh == "gop_mang_luoi" else "", tom,
@@ -2688,6 +2690,38 @@ def _khoi_n_cua_1_g6(kq: dict, nguon: str, vai: str, tom: Optional[dict] = None)
                   + " · ".join(f"`{_mot_dong(k, 60)}` thiếu ở {_so_g6(v)} người" for k, v in tb.items())
                   + (f"; {_so_g6(tom.get('n_loai_thieu'))} người thiếu bị loại khỏi phân tích (ca đầy đủ, không điền "
                      "khuyết)" if (tom or {}).get("n_loai_thieu") is not None else "") + f" {N}  ")
+    ra += [f"Ghi chú của G6: {_mot_dong(kq.get('ghi_chu'), 320)} {N}  "] if kq.get("ghi_chu") else []
+    return ra
+
+
+def _khoi_mo_ta_ca_g6(kq: dict, nguon: str, vai: str) -> list[str]:
+    """Báo cáo ca lâm sàng (`phan_tich_thiet_ke_dac_thu.mo_ta_ca` = `mo_hinh_mo_ta_ca.phan_tich`) — 16/12/2026 (loại
+    3/23 của «Phạm vi mọi loại nghiên cứu», biến thể case_report): G7 không đọc họ này nên §3 Kết cục chính in «chưa có
+    thông tin» dù G6 đã mô tả đủ diễn tiến. Một người bệnh: bảng tóm tắt diễn tiến từng chỉ số (đầu, cuối, thay đổi
+    tuyệt đối và tương đối, nhỏ nhất và lớn nhất kèm ngày xảy ra) và bảng dòng thời gian giá trị ở từng mốc (CARE 2013
+    mục 7 và 10a). Mô tả, không khoảng tin cậy, không kiểm định — không in «95% CI» hay p. Chỉ chép số nguyên văn của
+    tóm tắt (bộ tự kiểm `kiem_so_trich_g6`)."""
+    N = NHAN_DOI_CHIEU_G6
+    cs = [c for c in kq.get("chi_so") or [] if isinstance(c, dict)]
+    ra = [f"Báo cáo ca (G6, `{nguon}`): {_so_g6(kq.get('n_nguoi'))} người bệnh; {_so_g6(kq.get('so_moc'))} mốc trên "
+          f"dòng thời gian; thời gian theo dõi {_so_g6(kq.get('thoi_gian_theo_doi'))} ngày kể từ lần khám đầu; "
+          f"{_so_g6(kq.get('so_chi_so'))} chỉ số; {_mot_dong(kq.get('phuong_phap'), 320)} {N}  ", "",
+          f"*Diễn tiến từng chỉ số{vai} (mô tả, không kiểm định)* {N}  ", "",
+          "| Chỉ số | Đầu (ngày) | Cuối (ngày) | Thay đổi | Thay đổi (%) | Nhỏ nhất (ngày) | Lớn nhất (ngày) |",
+          "|---|---|---|---|---|---|---|",
+          *[f"| `{_mot_dong(c.get('ten'), 40)}` | {_so_g6(c.get('dau'))} ({_so_g6(c.get('ngay_dau'))}) | "
+            f"{_so_g6(c.get('cuoi'))} ({_so_g6(c.get('ngay_cuoi'))}) | {_so_g6(c.get('thay_doi'))} | "
+            + (f"{_so_g6(c.get('thay_doi_pt'))} | " if c.get("thay_doi_pt") is not None else "— | ")
+            + f"{_so_g6(c.get('nho_nhat'))} ({_so_g6(c.get('ngay_nho_nhat'))}) | "
+            f"{_so_g6(c.get('lon_nhat'))} ({_so_g6(c.get('ngay_lon_nhat'))}) |" for c in cs]]
+    hang = [(c, x) for c in cs for x in c.get("chuoi") or [] if isinstance(x, dict)]
+    if hang:
+        # không dùng «:» trong chú thích — bộ đếm ô lấy phần sau dấu hai chấm làm nhãn, hai bảng (chính + độ nhạy) cùng
+        # nhãn sẽ bị tính là hỏi lặp
+        ra += ["", f"*Dòng thời gian — giá trị từng chỉ số ở từng mốc{vai}* {N}  ", "",
+               "| Chỉ số | Mốc | Ngày | Biến | Giá trị |", "|---|---|---|---|---|",
+               *[f"| `{_mot_dong(c.get('ten'), 40)}` | {_so_g6(x.get('moc'))} | {_so_g6(x.get('ngay'))} | "
+                 f"`{_mot_dong(x.get('cot'), 40)}` | {_so_g6(x.get('gia_tri'))} |" for c, x in hang]]
     ra += [f"Ghi chú của G6: {_mot_dong(kq.get('ghi_chu'), 320)} {N}  "] if kq.get("ghi_chu") else []
     return ra
 
@@ -3297,6 +3331,17 @@ def _phan_tich_chinh_g6(tt: dict, dac_ta: Optional[dict], sap: Optional[dict] = 
                                                                       "hieu_ung", "sai_so", "can_thiep_tham_chieu"))
                 and str(dt_g6.get("loc") or "") == str(dac_ta.get("loc") or ""))
         return "gop_mang_luoi" if cung else None
+    # 16/12/2026 (loại 3/23 — báo cáo ca): SAP §4 khoá diễn tiến chỉ số chính trên các cột mốc định trước; tóm tắt phải
+    # cùng danh sách cột mốc (cùng thứ tự) và cùng điều kiện lọc với đặc tả vai «chinh»
+    if dac_ta.get("loai_dac_thu") == "mo_ta_ca" and tt.get("loai_dac_thu") == "mo_ta_ca":
+        dt_ca = tt.get("dac_thu") if isinstance(tt.get("dac_thu"), dict) else {}
+
+        def _ds(v: Any) -> list:
+            return [s.strip() for s in v.split(",") if s.strip()] if isinstance(v, str) else [str(x) for x in v or []]
+
+        cung = (_ds(dt_ca.get("cot_moc")) == _ds(dac_ta.get("cot_moc"))
+                and str(dt_g6.get("loc") or "") == str(dac_ta.get("loc") or ""))
+        return "mo_ta_ca" if cung else None
     if dac_ta.get("loai_dac_thu") == "mr" and tt.get("loai_dac_thu") == "mr":
         dt_mr = tt.get("dac_thu") if isinstance(tt.get("dac_thu"), dict) else {}
         cot = dt_mr.get("cot") if isinstance(dt_mr.get("cot"), dict) else {}
@@ -6412,6 +6457,62 @@ def _cau_gia_thuyet_g7(out_dir: Path) -> Optional[str]:
     return f"{ten[:1].upper() + ten[1:]} là thiết kế mô tả nên không đặt giả thuyết thống kê."
 
 
+def _khoi_bao_cao_ca_g7(meta: dict) -> dict:
+    """Báo cáo ca lâm sàng — CARE 2013 (Gagnier 2013, PMID 24228906). 16/12/2026 (loại 3/23 của «Phạm vi mọi loại
+    nghiên cứu»): khuôn bài báo của mã chuỗi cắt ngang không có chỗ cho phần trình bày ca (thông tin người bệnh, khám,
+    dòng thời gian, chẩn đoán, can thiệp, theo dõi) nên K18 báo CARE 4–10a, 12, 13 thiếu dù G1 đã khai đủ khối biến thể.
+
+    Gợi ý tiêu đề: CARE 1–2 (chữ «báo cáo ca» + hiện tượng quan tâm nhất; 2–5 từ khoá) — tiêu đề là lời tác giả. Tóm tắt
+    (CARE 3a): dòng «Điều ca này bổ sung» chép lý do báo cáo của G1. Giới thiệu (CARE 4): lý do báo cáo kèm y văn. Phương
+    pháp (§3e): chuẩn CARE và đồng ý công bố của người bệnh (CARE 13). Kết quả — Trình bày ca (CARE 5–10a): mỗi mục sổ
+    `muc_tai_trinh_bay_ca` PI đã khai, nhãn bỏ phần lời dặn; số đo theo mốc ở bảng dòng thời gian của G6. Kết quả/Bàn
+    luận: lời khai tác giả `gate_params.G7.bien_the_bao_cao` theo `bao_cao_tac_gia` của sổ (quan điểm người bệnh đã chia
+    sẻ — CARE 12; bài học chính — CARE 11d). Mục vắng ⇒ ô [CẦN] cùng dòng nhãn (K18 vẫn báo thiếu); biến thể khác ⇒
+    rỗng."""
+    import bien_the_thiet_ke as BTTK  # noqa: PLC0415
+
+    ra: dict = {k: [] for k in ("goi_y_tieu_de", "tom_tat", "gioi_thieu", "phuong_phap_3", "ket_qua",
+                                "ban_luan_ap_dung")}
+    ma = BTTK.ma_bien_the(meta)
+    if ma != "case_report":
+        return ra
+    bt = BTTK.BIEN_THE[ma]
+    k = BTTK.khoi(meta) or {}
+    nhan = dict(bt.get("muc", ()))
+    gp = meta.get("gate_params") if isinstance(meta.get("gate_params"), dict) else {}
+    g7 = gp.get("G7") if isinstance(gp.get("G7"), dict) else {}
+
+    def _dong(khoa: str) -> list:
+        ten = _nhan_muc_bien_the(nhan[khoa])
+        return [_dong_khai(ten, _ha_dau(_gia_tri_chot(k.get(khoa))).rstrip("."), ten.lower() + " (khối biến thể G1)"),
+                ""]
+
+    ra["goi_y_tieu_de"].append("> *(báo cáo ca — CARE 2013 mục 1: tiêu đề có chữ «báo cáo ca» và hiện tượng quan tâm "
+                               "nhất; mục 2: 2–5 từ khoá nêu các yếu tố then chốt của ca)*  ")
+    ly_do = _ha_dau(_gia_tri_chot(k.get("ly_do_bao_cao"))).rstrip(".")
+    ra["tom_tat"] += [f"**Điều ca này bổ sung:** {ly_do}.  " if ly_do else
+                      "**Điều ca này bổ sung:** " + _o_can("ca này bổ sung điều gì cho y văn (CARE 2013 mục 3a)")
+                      + "  ", ""]
+    for khoa in bt.get("muc_tai_tong_quan", ()):
+        ra["gioi_thieu"] += [x.replace("*", "") for x in _dong(khoa)]
+    ra["phuong_phap_3"] += [f"**§3e Phương pháp riêng của thiết kế — {bt['ten']}:**  ", ""]
+    for chuan, nguon in chuan_bien_the_ban_thao("cross_sectional", ma):
+        ra["phuong_phap_3"] += [f"Báo cáo theo {chuan} — chuẩn báo cáo riêng của thiết kế"
+                                + (f" ({nguon})" if nguon else "") + " — bảng kiểm ở Phụ lục.  ", ""]
+    for khoa in bt.get("muc_tai_dao_duc", ()):
+        ra["phuong_phap_3"] += _dong(khoa)
+    ra["ket_qua"] += ["**Trình bày ca (CARE 2013 mục 5–10):**  ", ""]
+    for khoa in bt.get("muc_tai_trinh_bay_ca", ()):
+        ra["ket_qua"] += _dong(khoa)
+    loi = g7.get("bien_the_bao_cao") if isinstance(g7.get("bien_the_bao_cao"), dict) else {}
+    for khoa, nhan_tg, chuong in bt.get("bao_cao_tac_gia", ()):
+        ten = _nhan_muc_bien_the(nhan_tg)
+        gia_tri = _ha_dau(_gia_tri_chot(loi.get(khoa))).rstrip(".")
+        ra[chuong] += [_dong_khai(ten, gia_tri,
+                                  f"{ten.lower()} — lời khai tác giả (gate_params.G7.bien_the_bao_cao.{khoa})"), ""]
+    return ra
+
+
 def _khoi_mr_g7(out_dir: Path, meta: dict) -> dict:
     """Ngẫu nhiên Mendel hai mẫu — 10/12/2026, trọn vòng `cat_ngang_mr` (YC-06): bản thảo thiếu STROBE-MR 2021 mục 3,
     4d, 5, 10d, 16b dù G1 đã khai đủ khối biến thể — khuôn của mã chuỗi cắt ngang không có chỗ cho ba giả định biến
@@ -6720,6 +6821,9 @@ def khoi_chuan_bao_cao_g7(out_dir: Path, study: str, design_code: str, redcap_va
         ra[k] += v
     # 10/12/2026 (YC-06): STROBE-MR 2021 của biến thể ngẫu nhiên Mendel (mục 3, 4d, 5, 10d, 16b)
     for k, v in _khoi_mr_g7(out_dir, meta).items():
+        ra[k] += v
+    # 16/12/2026 (loại 3/23): CARE 2013 của biến thể báo cáo ca (mục 3a, 4, 5–10, 12, 11d, 13)
+    for k, v in _khoi_bao_cao_ca_g7(meta).items():
         ra[k] += v
     # 22/11/2026 (COREQ 2007, SRQR 2014): đề tài định tính hoặc đề tài hỗn hợp có cấu phần định tính
     nguon_dt = HH.nguon_dinh_tinh(meta)

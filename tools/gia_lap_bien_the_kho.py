@@ -528,6 +528,8 @@ def kich_ban_kho() -> Dict[str, Dict[str, Any]]:  # noqa: PLR0915 — dữ liệ
     kb["tong_quan_gop_mang_luoi"] = _gop_mang_luoi(GL.KICH_BAN["tong_quan_gop"], vi)
     # 10/12/2026 (YC-06): ngẫu nhiên Mendel hai mẫu — bảng thống kê tóm tắt GWAS (mỗi dòng một SNP), nền G0 riêng
     kb["cat_ngang_mr"] = _ngau_nhien_mendel(GL.KICH_BAN["cat_ngang_mo_ta"], vi)
+    # 16/12/2026 (loại 3/23): báo cáo ca lâm sàng — một người bệnh, 4 mốc theo dõi, CARE 2013
+    kb["cat_ngang_bao_cao_ca"] = _bao_cao_ca(GL.KICH_BAN["cat_ngang_mo_ta"], vi)
     # 11/12/2026 (YC-06): loạt thử nghiệm N-of-1 — giờ uống thuốc hạ áp của từng người, 3 chu kỳ, nền G0 của bắt chéo
     kb["rct_n_cua_1"] = _n_cua_1(rct, vi, tt)
     # 06/12/2026: can thiệp có nhóm chứng đồng thời không ngẫu nhiên (phân nhóm xen kẽ theo tuần, RR hiệu chỉnh nhiễu)
@@ -5518,6 +5520,378 @@ def _ho_so_chuoi_ca(goc: Dict[str, Any]) -> Dict[str, Any]:
                     "tiêu: mô tả tỷ lệ kiểm soát huyết áp sau 12 tuần khởi trị. Phương pháp: chuỗi ca tuyển liên tiếp, "
                     "tỷ lệ và KTC 95% Wilson; cỡ mẫu theo độ chính xác."),
         "limitations": "Một cơ sở; không có nhóm so sánh; một mốc đánh giá (tuần 12); mất theo dõi"}
+    return hs
+
+
+# ══ BÁO CÁO CA LÂM SÀNG (16/12/2026 — loại 3/23 «Phạm vi mọi loại nghiên cứu», biến thể case_report) ══════════════════
+#: Một người bệnh, bốn mốc theo dõi định trước (ngày tính từ lần khám đầu) — cùng lịch khai ở
+#: `gate_params.G1.bien_the_thiet_ke.co_mau.tham_so.thoi_diem` (bộ tính G3 `co_mau_bien_the._tinh_bao_cao_ca` kiểm, G6
+#: `bien_the_thiet_ke.moc_thoi_gian_ca` đọc). Huyết áp tâm thu phòng khám (mmHg) và kali máu (mmol/L) ở từng mốc.
+#: Mọi số liệu là MÔ PHỎNG.
+BAO_CAO_CA = {"ngay": [0, 14, 90, 180], "ha_tt": [168, 158, 134, 128], "kali": [3.1, 3.6, 4.3, 4.4]}
+
+
+def _bao_cao_ca(cn: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, Any]:  # noqa: PLR0915 — dữ liệu kịch bản
+    """BÁO CÁO CA LÂM SÀNG (16/12/2026 — bác sĩ: «Tất cả vấn đề được thực hiện từng phiên riêng rẽ để hoàn thiện hệ
+    thống tốt nhất»; loại 3/23: biến thể case_report phải đi trọn G0 → G10 trên CI).
+
+    Kế thừa cắt ngang người tăng huyết áp điều trị ngoại trú (cùng mã đề tài + chủ đề ⇒ đọc thẳng nền G0 của gốc,
+    `nen_g0_tu`; tiêu đề riêng `tieu_de`); khác từ G1: MỘT người bệnh — tăng huyết áp kháng trị kèm hạ kali máu, chẩn
+    đoán cường aldosteron nguyên phát tại phòng khám ngoại trú, điều trị spironolacton rồi cắt tuyến thượng thận trái
+    nội soi. Dữ liệu G5 là MỘT dòng (số đo ở 4 mốc định trước); G6: diễn tiến huyết áp tâm thu (chỉ số chính)
+    và kali máu (chỉ số phụ) theo dòng thời gian — bộ máy `mo_hinh_mo_ta_ca` (mô tả, không KTC, không kiểm định). Khối
+    `gate_params.G1.bien_the_thiet_ke` mã «case_report» ⇒ chuẩn báo cáo CARE 2013 (Gagnier 2013, PMID 24228906) thay
+    STROBE; chất lượng phương pháp theo Murad 2018 (PMID 29420178). Hướng dẫn tầm soát dẫn Funder 2016 (PMID
+    26934393). Mọi số liệu là MÔ PHỎNG; ca là hư cấu."""
+    p = BAO_CAO_CA
+    ngay = p["ngay"]
+    cot_ha = [f"ha_tt_n{d}" for d in ngay]
+    cot_k = [f"kali_n{d}" for d in ngay]
+    hang = {"record_id": "CA-001", "tuoi": 46, "gioi": 2, "so_thuoc_vao": 3, "so_thuoc_cuoi": 1, "dong_y_cong_bo": 1,
+            **dict(zip(cot_ha, p["ha_tt"])), **dict(zip(cot_k, p["kali"]))}
+    ten = ("Tăng huyết áp kháng trị do cường aldosteron nguyên phát phát hiện khi khám ngoại trú: báo cáo ca")
+    kb = _sao(cn, id_test="cross_sectional_bao_cao_ca", goc="cat_ngang_mo_ta", nen_g0_tu="cat_ngang_mo_ta",
+              mo_ta="Báo cáo ca — diễn tiến huyết áp tâm thu và kali máu qua 4 mốc theo dõi (CARE 2013)",
+              tieu_de=ten, bien_the={"mo_ta_ca": {"hang": hang}})
+    bo_bien = [("record_id", "text", "Mã ca (đã khử định danh)", "", "", "", ""),
+               ("tuoi", "text", "Tuổi lúc khám đầu (năm)", "", "integer", "18", "110"),
+               ("gioi", "radio", "Giới", "1, Nam | 2, Nữ", "", "", ""),
+               ("so_thuoc_vao", "text", "Số thuốc hạ áp đang dùng lúc khám đầu", "", "integer", "0", "6"),
+               ("so_thuoc_cuoi", "text", "Số thuốc hạ áp ở mốc ngày 180", "", "integer", "0", "6"),
+               ("dong_y_cong_bo", "radio", "Người bệnh đã ký đồng ý cho công bố ca (CARE 2013 mục 13)",
+                "0, Không | 1, Có", "", "", "")]
+    for d in ngay:
+        bo_bien += [
+            (f"ha_tt_n{d}", "text", f"Huyết áp tâm thu phòng khám ngày {d}, trung bình 2 lần đo (mmHg)", "", "integer",
+             "80", "260"),
+            (f"kali_n{d}", "text", f"Kali máu ngày {d} (mmol/L)", "", "number", "2", "7")]
+    kn_ha, kn_k = "huyết áp tâm thu phòng khám", "kali máu"
+    kb["bien_so"] = {
+        "bo_bien": bo_bien,
+        "ma_tran": [
+            ("1", kn_ha, "ket_cuc_chinh", cot_ha[-1], "lien_tuc", "C1",
+             f"Huyết áp tâm thu phòng khám ngày {ngay[-1]} (mốc cuối): máy đo tự động đã hiệu chuẩn, ngồi nghỉ 5 phút, "
+             "trung bình 2 lần đo", f"SAP §4 diễn tiến — mốc ngày {ngay[-1]}"),
+            # mốc sớm hơn: vai «lan_do» theo THỨ TỰ mốc, cùng mục tiêu · khái niệm · kiểu với kết cục chính
+            # (`run_g6_auto.ap_mo_ta_ca` ghép cột mốc từ đây — G6 không đoán theo tên biến)
+            *[("1", kn_ha, "lan_do", c, "lien_tuc", f"C1{chr(65 + i)}", f"Huyết áp tâm thu phòng khám ngày {d}",
+               f"SAP §4 diễn tiến — mốc ngày {d}") for i, (c, d) in enumerate(zip(cot_ha[:-1], ngay[:-1]))],
+            ("1", kn_k, "ket_cuc_phu", cot_k[-1], "lien_tuc", "C2", f"Kali máu ngày {ngay[-1]} (mốc cuối)",
+             f"SAP §4 chỉ số phụ — mốc ngày {ngay[-1]}"),
+            *[("1", kn_k, "lan_do", c, "lien_tuc", f"C2{chr(65 + i)}", f"Kali máu ngày {d}",
+               f"SAP §4 chỉ số phụ — mốc ngày {d}") for i, (c, d) in enumerate(zip(cot_k[:-1], ngay[:-1]))],
+            ("1", "tuổi", "mo_ta", "tuoi", "lien_tuc", "A1", "hồ sơ khám đầu", "Thông tin người bệnh (CARE 5a)"),
+            ("1", "giới", "mo_ta", "gioi", "nhi_phan", "A2", "hồ sơ khám đầu", "Thông tin người bệnh (CARE 5a)"),
+            ("1", "số thuốc hạ áp lúc khám đầu", "mo_ta", "so_thuoc_vao", "dem", "B1", "đơn thuốc lúc khám đầu",
+             "Điều trị trước (CARE 5c)"),
+            ("1", "số thuốc hạ áp ở mốc cuối", "mo_ta", "so_thuoc_cuoi", "dem", "B2", "đơn thuốc ngày 180",
+             "Theo dõi và kết cục (CARE 10a)"),
+            ("1", "đồng ý cho công bố", "mo_ta", "dong_y_cong_bo", "nhi_phan", "E1", "phiếu đồng ý công bố",
+             "CARE 13")]}
+    g0, g1, g3 = kb["pi"]["G0"], kb["pi"]["G1"], kb["pi"]["G3"]
+    ket_cuc = "Huyết áp tâm thu phòng khám"
+    do_kc = "Trung bình 2 lần đo huyết áp tâm thu phòng khám (mmHg) ở mỗi mốc theo dõi"
+    moc = "Ngày " + ", ".join(str(d) for d in ngay[:-1]) + f" và {ngay[-1]} tính từ lần khám đầu"
+    quan_the = ("Một người bệnh tăng huyết áp kháng trị kèm hạ kali máu khám tại phòng khám ngoại trú, chẩn đoán cường "
+                "aldosteron nguyên phát")
+    g0.update({
+        "population": quan_the,
+        "intervention": ("Không áp dụng — báo cáo ca mô tả; chẩn đoán và điều trị theo thực hành thường quy "
+                         "(spironolacton, cắt tuyến thượng thận nội soi) được trình bày, không phải can thiệp "
+                         "nghiên cứu"),
+        "comparison": "Không áp dụng — báo cáo ca không có nhóm so sánh",
+        "outcomes": [f"Diễn tiến huyết áp tâm thu phòng khám qua {len(ngay)} mốc theo dõi định trước",
+                     "Diễn tiến kali máu qua cùng các mốc"],
+        "primary_outcome": ket_cuc, "primary_outcome_measure": do_kc, "primary_outcome_timepoint": moc,
+        "expected_direction": "Không áp dụng — mô tả diễn tiến của một người bệnh, không kiểm định giả thuyết",
+        "descriptive_justification": vi("Mục tiêu là trình bày một ca tăng huyết áp kháng trị do cường aldosteron "
+                                        "nguyên phát phát hiện tại phòng khám ngoại trú để nhắc tầm soát; một người "
+                                        "bệnh, không có nhóm so sánh nên không kiểm định giả thuyết"),
+        "finer_feasible": vi("Đạt — hồ sơ ngoại trú và hồ sơ phẫu thuật của người bệnh có đủ số đo ở cả bốn mốc; "
+                             "người bệnh đã đồng ý cho công bố"),
+        "finer_novel": vi("Đạt — ca cường aldosteron nguyên phát phát hiện từ tăng huyết áp kháng trị tại phòng khám "
+                          "ngoại trú ít được báo cáo trong nước (theo nền bằng chứng G0)"),
+        "novelty_justification": vi("Chưa có báo cáo ca tại phòng khám ngoại trú này về tầm soát cường aldosteron "
+                                    "nguyên phát ở người tăng huyết áp kháng trị kèm hạ kali máu"),
+        "registry_overlap_assessment": vi("Đã tra WHO ICTRP và ClinicalTrials.gov, không thấy đề tài trùng; báo cáo "
+                                          "ca hồi cứu một người bệnh không cần đăng ký thử nghiệm")})
+    g1.update({
+        "design_rationale": vi("Câu hỏi mô tả (G0 descriptive) về diễn tiến của MỘT người bệnh có biểu hiện đáng chú ý "
+                               "— báo cáo ca theo CARE 2013; không có nhóm so sánh nên chỉ mô tả, không ước lượng tác "
+                               "động của điều trị cho quần thể"),
+        "objectives": ["Mô tả diễn tiến huyết áp tâm thu và kali máu của một người bệnh tăng huyết áp kháng trị do "
+                       f"cường aldosteron nguyên phát từ lần khám đầu tới ngày {ngay[-1]} qua chẩn đoán và điều trị"],
+        "research_question": ("Ở một người bệnh tăng huyết áp kháng trị kèm hạ kali máu phát hiện tại phòng khám ngoại "
+                              "trú, huyết áp tâm thu và kali máu diễn tiến thế nào qua chẩn đoán và điều trị cường "
+                              "aldosteron nguyên phát?"),
+        "primary_outcome": {"name": ket_cuc, "measure": do_kc, "timepoint": moc, "type": "liên tục"},
+        "secondary_outcomes": ["Kali máu (mmol/L) ở cùng các mốc theo dõi"],
+        "population": quan_the,
+        "inclusion_criteria": ["Người bệnh của báo cáo ca: tăng huyết áp kháng trị kèm hạ kali máu, chẩn đoán cường "
+                               "aldosteron nguyên phát và theo dõi tại phòng khám ngoại trú",
+                               "Người bệnh đồng ý bằng văn bản cho công bố ca"],
+        "exclusion_criteria": ["Không áp dụng — báo cáo một ca chọn theo lý do báo cáo, không có tiêu chuẩn loại trừ"],
+        "study_period": "2027-03 đến 2027-06",
+        "intervention_or_exposure": ("Không có can thiệp nghiên cứu — chẩn đoán và điều trị cường aldosteron "
+                                     "nguyên phát "
+                                     "theo thực hành thường quy được mô tả"),
+        "comparator": "Không áp dụng — báo cáo ca không có nhóm so sánh",
+        "recruitment_strategy": ("Không tuyển — người bệnh được chọn vì lý do báo cáo (cường aldosteron nguyên phát "
+                                 "phát hiện từ tăng huyết áp kháng trị tại phòng khám ngoại trú); ký đồng ý cho công "
+                                 "bố trước khi trích hồ sơ"),
+        "follow_up_schedule": ("Bốn mốc theo dõi thường quy: ngày " + ", ".join(str(d) for d in ngay[:-1])
+                               + f" và {ngay[-1]} tính từ lần khám đầu"),
+        "estimand": {"population": "Một người bệnh của báo cáo ca",
+                     "treatment_condition": ("Chẩn đoán và điều trị cường aldosteron nguyên phát theo thực hành "
+                                             "thường quy"),
+                     "variable": "Huyết áp tâm thu phòng khám ở từng mốc theo dõi",
+                     "intercurrent_events_strategy": ("Mọi thay đổi thuốc trong theo dõi ghi trên dòng thời gian "
+                                                      "(mô tả, không hiệu chỉnh); không có mốc thiếu"),
+                     "population_summary_measure": ("Giá trị từng mốc, thay đổi tuyệt đối và tương đối so với ngày 0 "
+                                                    "— mô tả một người bệnh, không suy rộng")},
+        "background_problem": vi("Cường aldosteron nguyên phát là nguyên nhân tăng huyết áp thứ phát chữa được nhưng "
+                                 "thường bị bỏ sót ở người tăng huyết áp kháng trị điều trị ngoại trú"),
+        "knowledge_gap": vi("Thiếu báo cáo ca tại phòng khám ngoại trú trong nước minh hoạ đường tầm soát từ "
+                            "tăng huyết "
+                            "áp kháng trị kèm hạ kali máu"),
+        "evidence_summary": ("Hướng dẫn của Hội Nội tiết Hoa Kỳ khuyến cáo tầm soát cường aldosteron nguyên phát ở "
+                             "người tăng huyết áp kháng trị hoặc kèm hạ kali máu bằng tỷ số aldosteron/renin, xác định "
+                             "bằng nghiệm pháp, rồi lấy máu tĩnh mạch thượng thận trước phẫu thuật (Funder 2016, PMID "
+                             "26934393). Trong 1.616 người bệnh tăng huyết áp kháng trị khám ngoại trú, 182 người "
+                             "(11,3%) có cường aldosteron nguyên phát và chỉ 45,6% trong số đó hạ kali máu (Douma "
+                             "2008, PMID 18539224)"),
+        "benefit_risk_rationale": ("Không có can thiệp nghiên cứu; nguy cơ duy nhất là lộ danh tính — khử định danh và "
+                                   "đồng ý cho công bố bằng văn bản"),
+        "intervention_dose_adherence": ("Không áp dụng — liều, thay đổi liều và tuân thủ của điều trị thường quy được "
+                                        "mô tả trong phần trình bày ca"),
+        "stopping_rescue_rules": "Không áp dụng — báo cáo ca hồi cứu, không có can thiệp nghiên cứu",
+        "critical_to_quality": ("Số đo huyết áp lấy từ hồ sơ có quy trình đo chuẩn hoá (máy tự động đã hiệu chuẩn, "
+                                "ngồi nghỉ 5 phút, trung bình 2 lần đo); kali máu từ phòng xét nghiệm của bệnh viện; "
+                                "khử định danh trước khi trích"),
+        "study_schema_timeline": ("Khám đầu (ngày 0): hạ kali máu, lấy máu tầm soát, ngừng lợi tiểu thiazid → ngày 14: "
+                                  "chẩn đoán xác định, khởi trị spironolacton → lấy máu tĩnh mạch thượng thận → ngày "
+                                  "60: cắt tuyến thượng thận trái nội soi → tái khám ngày 90 và 180"),
+        "data_collection_method": ("Nghiên cứu viên trích hồ sơ bệnh án ngoại trú và hồ sơ phẫu thuật của người bệnh "
+                                   "vào phiếu thu thập đã khử định danh (chỉ ghi số ngày tính từ lần khám đầu, không "
+                                   "ghi ngày thật) sau khi người bệnh ký đồng ý cho công bố"),
+        "bias_controls": [
+            {"sai_lech": "Sai lệch chọn ca để báo cáo (chỉ báo ca có kết cục tốt)",
+             "bien_phap": ("Nêu lý do báo cáo là đường tầm soát và chẩn đoán, không phải kết cục; trình bày cả biến cố "
+                           "bất lợi và các mốc chưa đạt đích"),
+             "chieu": "Phóng đại lợi ích của chẩn đoán và điều trị khi chỉ ca thành công được công bố"},
+            {"sai_lech": "Sai lệch thông tin khi trích hồ sơ",
+             "bien_phap": ("Lấy số đo từ hồ sơ có ngày và quy trình đo chuẩn hoá; hai người trích độc lập, đối chiếu "
+                           "chênh lệch"),
+             "chieu": "Không xác định — phụ thuộc mốc bị ghi sai"},
+            {"sai_lech": "Nhiễu do thay đổi thuốc đồng thời (ngừng lợi tiểu thiazid, bù kali)",
+             "bien_phap": ("Ghi đủ mọi thay đổi thuốc trên dòng thời gian; phân tích độ nhạy lấy mốc ngày 14 làm gốc "
+                           "(sau khi ngừng thiazid và bù kali)"),
+             "chieu": "Quy toàn bộ cải thiện huyết áp và kali máu cho điều trị đặc hiệu"}],
+        "sampling_design": ["khac:một người bệnh chọn theo lý do báo cáo (báo cáo ca)"],
+        "bien_the_thiet_ke": {
+            "ma": "case_report",
+            "ly_do": ("Câu hỏi G0 mô tả diễn tiến của một người bệnh có biểu hiện đáng chú ý tại phòng khám ngoại trú "
+                      "— báo cáo ca theo CARE 2013 là thiết kế đúng; một người bệnh theo định nghĩa, không tính cỡ mẫu "
+                      "theo lực hay độ chính xác"),
+            "ly_do_bao_cao": vi("Ca này bổ sung cho y văn một đường tầm soát cường aldosteron nguyên phát bắt đầu ngay "
+                                "tại phòng khám ngoại trú từ tăng huyết áp kháng trị kèm hạ kali máu do lợi tiểu; bối "
+                                "cảnh: hướng dẫn khuyến cáo tầm soát ở nhóm người này bằng tỷ số aldosteron/renin "
+                                "(Funder 2016, PMID 26934393) nhưng thực hành ngoại trú thường bỏ sót"),
+            "thong_tin_nguoi_benh": ("Nữ, 46 tuổi, nhân viên văn phòng (đã khử định danh); lý do khám: đau đầu, mệt, "
+                                     "chuột rút về đêm; triệu chứng chính là huyết áp không kiểm soát dù dùng ba "
+                                     "thuốc"),
+            "tien_su_benh_kem": ("Tiền sử tăng huyết áp 5 năm; gia đình không có người tăng huyết áp trẻ hay đột quỵ "
+                                 "sớm; không hút thuốc, không uống rượu, tâm lý–xã hội ổn định; không bệnh kèm khác; "
+                                 "điều trị trước: amlodipin 10 mg, losartan 100 mg và hydroclorothiazid 25 mg mỗi ngày "
+                                 "trong 2 năm, huyết áp vẫn ≥ 160/100 mmHg"),
+            "kham_lam_sang": ("Khám: huyết áp 168/102 mmHg (trung bình 2 lần đo), mạch 78 lần/phút, chỉ số khối cơ "
+                              "thể 23 kg/m², không có dấu hiệu Cushing, không có tiếng thổi động mạch thận"),
+            "dong_thoi_gian": ("Dòng thời gian trình bày bằng bảng và hình: ngày 0 khám đầu, lấy máu tầm soát, ngừng "
+                               "hydroclorothiazid; ngày 14 chẩn đoán xác định, khởi trị spironolacton; ngày 40 lấy máu "
+                               "tĩnh mạch thượng thận; ngày 60 phẫu thuật; ngày 90 và 180 tái khám"),
+            "danh_gia_chan_doan": ("Xét nghiệm: kali máu 3,1 mmol/L, tỷ số aldosteron/renin tăng, nghiệm pháp truyền "
+                                   "muối dương tính; chẩn đoán hình ảnh: cắt lớp vi tính thấy u tuyến thượng thận trái "
+                                   "1,5 cm; lấy máu tĩnh mạch thượng thận xác định tiết một bên. Khó khăn: lợi tiểu "
+                                   "thiazid và thuốc chẹn thụ thể angiotensin làm sai lệch tỷ số aldosteron/renin. "
+                                   "Chẩn đoán phân biệt: tăng huyết áp kháng trị giả (không tuân thủ, đo sai), "
+                                   "hẹp động "
+                                   "mạch thận, hội chứng Cushing, u tuỷ thượng thận. Tiên lượng: tiết một bên, phẫu "
+                                   "thuật được — tiên lượng tốt"),
+            "can_thiep_dieu_tri": ("Điều trị nội khoa rồi phẫu thuật: ngày 0 ngừng hydroclorothiazid, bù kali clorid "
+                                   "uống; ngày 14 khởi trị spironolacton liều 50 mg uống mỗi ngày, thời gian dùng 46 "
+                                   "ngày tới khi phẫu thuật; ngày 60 cắt tuyến thượng thận trái nội soi rồi ngừng "
+                                   "spironolacton; điều chỉnh sau mổ (lý do: huyết áp đạt đích): giảm liều amlodipin "
+                                   "còn 5 mg, ngừng losartan"),
+            "theo_doi_ket_cuc": ("Huyết áp tâm thu và kali máu ở bốn mốc tái khám (bảng dòng thời gian của ca); "
+                                 "tuân thủ thuốc đánh giá bằng đếm viên mỗi lần tái khám, dung nạp tốt; "
+                                 "biến cố bất lợi: đau tức vú khi dùng spironolacton, hết sau khi ngừng thuốc; "
+                                 "không có "
+                                 "biến chứng phẫu thuật"),
+            "quan_diem_nguoi_benh": ("Quan điểm và trải nghiệm của người bệnh thu bằng một câu hỏi mở ở lần tái khám "
+                                     "ngày 180, ghi nguyên văn vào hồ sơ"),
+            "ke_hoach_ban_luan": ("Điểm mạnh và hạn chế của cách xử trí ca, đối chiếu y văn về tầm soát cường "
+                                  "aldosteron nguyên phát, lập luận nhân quả giữa phẫu thuật và diễn tiến huyết áp "
+                                  "(trình tự thời gian, loại trừ nguyên nhân khác), bài học chính cho phòng khám "
+                                  "ngoại trú"),
+            "dong_y_cong_bo": ("Người bệnh đã ký đồng ý bằng văn bản cho công bố ca và hình ảnh; khử định danh bằng "
+                               "cách bỏ tên, mã hồ sơ, ngày thật và mọi chi tiết nhận diện"),
+            "co_mau": {
+                "phuong_phap": "Báo cáo ca (CARE 2013): một người bệnh theo định nghĩa thiết kế",
+                "nguon": "PMID 24228906 (Gagnier 2013, CARE); PMID 28529185 (Riley 2017)",
+                "ket_qua": (f"1 người bệnh, {len(ngay)} mốc theo dõi định trước (ngày "
+                            + ", ".join(str(d) for d in ngay) + ")"),
+                "tham_so": {"n": 1, "thoi_diem": list(ngay)}}}})
+    for kk in ("prevalence", "precision", "prevalence_source"):
+        g3.pop(kk, None)
+    g3.update({"dropout": 0,
+               "dropout_source": "Không áp dụng — một người bệnh, hồ sơ có đủ số đo ở mọi mốc định trước",
+               "powered_for_outcome": ket_cuc, "confirmed_n": 1,
+               "software": "run_g3_auto.py (bộ tính báo cáo ca — CARE 2013)",
+               "confirmed_n_method": vi("1 người bệnh theo định nghĩa báo cáo ca (CARE 2013 — khai ở "
+                                        "gate_params.G1.bien_the_thiet_ke.co_mau); không bù bỏ cuộc")})
+    kb["ho_so_tron_vong"] = _ho_so_bao_cao_ca(kb["ho_so_tron_vong"], cot_ha, cot_k, ngay)
+    return kb
+
+
+def _ho_so_bao_cao_ca(goc: Dict[str, Any], cot_ha: List[str], cot_k: List[str], ngay: List[int]) -> Dict[str, Any]:
+    """Hồ sơ trọn vòng (G2 → G10) của báo cáo ca — sao từ hồ sơ cắt ngang mô tả, ghi đè phần nói về thiết kế, người
+    bệnh và kết quả."""
+    from gia_lap_kich_ban_them import _ky_g2, _tra_loi_sap  # noqa: PLC0415 — tránh nhập vòng
+
+    hs = copy.deepcopy(goc)
+    hs["G2"] = {"protocol_version": "1.0", "icf_version": "1.0",
+                "public_title": "Tăng huyết áp kháng trị do cường aldosteron nguyên phát: báo cáo ca",
+                "health_condition": "Cường aldosteron nguyên phát (ICD-10 E26.0); tăng huyết áp thứ phát "
+                                    "(ICD-10 I15.2)",
+                "recruitment_mode": "RETROSPECTIVE_SECONDARY_DATA", "registration_required": False}
+    # phiếu đồng ý cho công bố (CARE 13) là ICF của báo cáo ca — không xin miễn
+    hs["ky_G2"] = _ky_g2("RETROSPECTIVE_SECONDARY_DATA", "NOT_REQUIRED")
+    goc_14 = "Lấy mốc ngày 14 làm gốc (sau khi ngừng lợi tiểu thiazid và bù kali)"
+    hs["tra_loi_G4"] = _tra_loi_sap(
+        ("Không áp dụng — báo cáo ca hồi cứu, không có can thiệp nghiên cứu; biến cố bất lợi của điều trị "
+         "thường quy mô "
+         "tả trong phần trình bày ca (CARE 10a)"),
+        ("Không áp dụng — báo cáo ca một người bệnh không ước lượng hiệu ứng nhân quả bằng mô hình; lập luận nhân quả "
+         "theo Murad 2018 ở phần bàn luận"),
+        "Không có giả định phân phối — mô tả giá trị từng mốc, không kiểm định",
+        "Không áp dụng — một người bệnh, không có nhóm nhỏ",
+        goc_14)
+    ts = {"loai_dac_thu": "mo_ta_ca", "cot_moc": list(cot_ha), "ngay_moc": [float(d) for d in ngay],
+          "cot_phu": list(cot_k)}
+    hs["g6"] = [{"id": "MT1_chinh", "vai": "chinh", "sap_muc": "§4", "sap_neo": "<§4>",
+                 "mo_ta": (f"Diễn tiến huyết áp tâm thu (chỉ số chính) và kali máu (chỉ số phụ) qua {len(ngay)} mốc "
+                           "— mô tả một người bệnh"),
+                 "tham_so": ts},
+                {"id": "DN_moc_14", "vai": "do_nhay", "sap_muc": "§9", "sap_neo": goc_14,
+                 "mo_ta": "Độ nhạy: bỏ mốc ngày 0, lấy ngày 14 làm gốc — tách phần do ngừng thiazid và bù kali",
+                 "tham_so": {**ts, "cot_moc": list(cot_ha[1:]), "ngay_moc": [float(d) for d in ngay[1:]],
+                             "cot_phu": list(cot_k[1:])}}]
+    hs["dien_giai"] = {
+        "bang": [_dong("Huyết áp tâm thu phòng khám — ngày 180", "mmHg", "ca_cuoi:1", "G6",
+                       "Đạt đích dưới 130 mmHg sau phẫu thuật"),
+                 _dong("Huyết áp tâm thu — thay đổi so với ngày 0", "mmHg", "ca_thay_doi:1", "G6",
+                       "Giảm rõ sau chẩn đoán và điều trị đặc hiệu, với ít thuốc hạ áp hơn"),
+                 _dong("Kali máu — ngày 180", "mmol/L", "ca_cuoi:2", "G6", "Về giới hạn bình thường, không cần "
+                                                                           "bù kali"),
+                 _dong("Độ nhạy: thay đổi huyết áp tâm thu so với ngày 14", "mmHg", "ca_thay_doi:1", "G6_DN_moc_14",
+                       "Phần lớn mức giảm xảy ra sau điều trị đặc hiệu, không chỉ do ngừng thiazid và bù kali")],
+        "muc_2": ("Huyết áp tâm thu phòng khám giảm từ {ca1_dau} mmHg ở lần khám đầu xuống {ca1_cuoi} mmHg ở ngày 180 "
+                  "(thay đổi {ca1_thay_doi} mmHg, {ca1_thay_doi_pt}%), qua {ca_so_moc} mốc theo dõi trong "
+                  "{ca_theo_doi} "
+                  "ngày; kali máu tăng từ {ca2_dau} lên {ca2_cuoi} mmol/L. Đây là mô tả một người bệnh, không "
+                  "có nhóm so "
+                  "sánh nên không có khoảng tin cậy hay giá trị p và không suy rộng cho quần thể. Về ý nghĩa lâm sàng: "
+                  "người bệnh đạt đích huyết áp với một thuốc thay vì ba và hết hạ kali máu."),
+        "muc_3": ("Hướng dẫn của Hội Nội tiết Hoa Kỳ khuyến cáo tầm soát cường aldosteron nguyên phát ở người tăng "
+                  "huyết áp kháng trị hoặc kèm hạ kali máu và lấy máu tĩnh mạch thượng thận để chọn người được phẫu "
+                  "thuật (Funder 2016, PMID 26934393); diễn tiến của ca này phù hợp với đường xử trí đó. Đối chiếu "
+                  "này dựa trên phần tóm tắt; tác giả chưa đọc toàn văn hướng dẫn."),
+        "muc_4": ("Điểm mạnh: số đo theo quy trình chuẩn hoá ở bốn mốc định trước, dòng thời gian ghi đủ mọi thay đổi "
+                  "thuốc, chẩn đoán xác định có lấy máu tĩnh mạch thượng thận. Hạn chế: một người bệnh nên không suy "
+                  "rộng; không có nhóm so sánh; nhiều thay đổi thuốc đồng thời (ngừng thiazid, bù kali, spironolacton "
+                  "rồi phẫu thuật) nên không tách hẳn phần đóng góp của từng bước — phân tích độ nhạy lấy ngày 14 làm "
+                  "gốc vẫn cho mức giảm rõ. Nguồn sai lệch: gây nhiễu do thay đổi thuốc đồng thời và hồi quy về "
+                  "trung bình có thể phóng đại mức giảm quy cho phẫu thuật (ước lượng cao hơn thực). Lập luận nhân "
+                  "quả: huyết áp giảm theo đúng trình tự sau phẫu thuật, "
+                  "đã loại "
+                  "trừ các nguyên nhân tăng huyết áp thứ phát khác."),
+        "muc_5": ("Bài học chính: người tăng huyết áp kháng trị kèm hạ kali máu, nhất là hạ kali khi dùng lợi "
+                  "tiểu, nên "
+                  "được tầm soát cường aldosteron nguyên phát ngay tại phòng khám ngoại trú. Hướng tiếp: rà hồ sơ "
+                  "người tăng huyết áp kháng trị của phòng khám để ước lượng tỷ lệ đã được tầm soát.")}
+    hs["tra_loi_G7"] = [
+        (r"khong dien truoc khi phan tich", ("Người bệnh nữ 46 tuổi đến khám vì triệu chứng đau đầu, mệt; khám thấy "
+                                             "huyết áp {ca1_dau} mmHg dù dùng ba thuốc, kali máu {ca2_dau} mmol/L; "
+                                             "chẩn đoán cường aldosteron nguyên phát, điều trị spironolacton rồi cắt "
+                                             "tuyến thượng thận trái nội soi; kết cục ở ngày 180: huyết áp {ca1_cuoi} "
+                                             "mmHg (thay đổi {ca1_thay_doi} mmHg), kali máu {ca2_cuoi} mmol/L.")),
+        (r"^conclusions?$|2.3 cau tom tat", ("Bài học: tăng huyết áp kháng trị kèm hạ kali máu là gợi ý tầm soát cường "
+                                             "aldosteron nguyên phát ngay tại phòng khám ngoại trú; ở ca này chẩn "
+                                             "đoán và phẫu thuật đưa huyết áp tâm thu về {ca1_cuoi} mmHg với một "
+                                             "thuốc.")),
+        (r"khong chua ket cuc phu", ("Kali máu ở các mốc theo dõi trình bày ở bảng dòng thời gian theo SAP §4")),
+        (r"giai thich sinh hoc", ("Aldosteron tiết tự chủ từ u tuyến thượng thận gây giữ natri, mất kali và tăng huyết "
+                                  "áp; cắt bỏ nguồn tiết một bên chữa được nguyên nhân")),
+        (r"phan tich so sanh khi co ket qua", ("Đối chiếu với hướng dẫn tầm soát của Hội Nội tiết Hoa Kỳ (PMID "
+                                               "26934393); tác giả chưa đọc toàn văn bài này")),
+        (r"mesh terms", "Hyperaldosteronism; Hypertension; Hypokalemia; Adrenalectomy"),
+        *[x for x in hs["tra_loi_G7"] if x[0] not in (
+            r"khong dien truoc khi phan tich", r"^conclusions?$|2.3 cau tom tat", r"khong chua ket cuc phu",
+            r"giai thich sinh hoc", r"phan tich so sanh khi co ket qua", r"mesh terms")]]
+    hs["tac_gia_G7"] = {
+        **hs.get("tac_gia_G7", {}),
+        "bien_the_bao_cao": {
+            "quan_diem_thuc_te": ("Người bệnh chia sẻ đã nhiều năm uống ba loại thuốc mà huyết áp vẫn cao; sau mổ "
+                                  "chỉ còn một thuốc, hết chuột rút về đêm và thấy bớt mệt"),
+            "bai_hoc_chinh": ("Bài học chính: tăng huyết áp kháng trị kèm hạ kali máu, nhất là hạ kali khi dùng lợi "
+                              "tiểu, là thông điệp để tầm soát cường aldosteron nguyên phát bằng tỷ số "
+                              "aldosteron/renin ngay tại phòng khám ngoại trú")}}
+    hs["phan_bien_G8"] = {
+        **hs["phan_bien_G8"],
+        "ten_bai": "Tăng huyết áp kháng trị do cường aldosteron nguyên phát phát hiện khi khám ngoại trú: "
+                   "báo cáo ca",
+        "thiet_ke": "Báo cáo ca lâm sàng (hồi cứu, một người bệnh)",
+        "ly_do": ("Lý do báo cáo rõ, dòng thời gian đủ mốc, huyết áp tâm thu giảm từ {ca1_dau} xuống {ca1_cuoi} mmHg "
+                  "kiểm chéo SPSS/R khớp. Cần bàn rõ hơn giới hạn của nhiều thay đổi thuốc đồng thời."),
+        "gop_y_nho": [("Từ khoá (trang đầu)", "Dòng từ khoá do máy tách từng chữ của tiêu đề — thay bằng thuật ngữ "
+                                              "MeSH"),
+                      ("Trình bày ca — chẩn đoán", "Ghi giá trị tỷ số aldosteron/renin và ngưỡng của phòng xét "
+                                                   "nghiệm (CARE 8a)")],
+        "cau_hoi": ["Tỷ số aldosteron/renin được lấy khi còn dùng losartan — đã hiệu chỉnh cách diễn giải chưa?",
+                    "Có theo dõi kali máu sớm sau mổ để phát hiện tăng kali máu không?"],
+        "checklist": "CARE 2013 (PMID 24228906)",
+        "checklist_dat": "28/30 mục CARE (93%)",
+        "checklist_thieu": "mục 8a (giá trị xét nghiệm cụ thể kèm ngưỡng), mục 10c (tác dụng ngoài dự kiến sau mổ)"}
+    hs["dac_ta_G10"] = {
+        **hs["dac_ta_G10"],
+        "team": "Chủ nhiệm đề tài (BS. Nguyễn Văn A), bác sĩ phẫu thuật, người trích hồ sơ thứ hai",
+        "bias_risks": "Sai lệch chọn ca để báo cáo; sai lệch thông tin khi trích hồ sơ; nhiều thay đổi thuốc đồng thời",
+        "bias_controls": ("Trình bày cả biến cố bất lợi và mốc chưa đạt đích; hai người trích hồ sơ độc lập; "
+                          "ghi đủ mọi "
+                          "thay đổi thuốc trên dòng thời gian; phân tích độ nhạy lấy ngày 14 làm gốc"),
+        "timeline": "4 tháng: đồng ý công bố và đạo đức 1 tháng; trích hồ sơ 1 tháng; viết và công bố 2 tháng",
+        "summary": ("Bối cảnh: cường aldosteron nguyên phát thường bị bỏ sót ở người tăng huyết áp kháng trị "
+                    "ngoại trú. "
+                    "Mục tiêu: trình bày một ca phát hiện tại phòng khám ngoại trú. Phương pháp: báo cáo ca theo CARE "
+                    "2013, diễn tiến huyết áp tâm thu và kali máu qua bốn mốc theo dõi."),
+        "limitations": "Một người bệnh; không có nhóm so sánh; nhiều thay đổi thuốc đồng thời; hồi cứu từ hồ sơ",
+        # 16/12/2026: tổng quan y văn của gói G10 phải nói về ĐÚNG chủ đề ca và chỉ dẫn nguồn bản thảo đã dẫn — trường
+        # kế thừa từ cắt ngang mô tả dẫn NCD-RisC (PMID 34450083) chỉ có ở đề cương G10 ⇒ lượt quét A12 lúc lắp gói
+        # ghi lại biên nhận SAU khi G9 khoá ⇒ manifest G9 vỡ ⇒ G10 bị chặn.
+        "literature_review": ("Hướng dẫn của Hội Nội tiết Hoa Kỳ khuyến cáo tầm soát cường aldosteron nguyên phát ở "
+                              "người tăng huyết áp kháng trị hoặc kèm hạ kali máu bằng tỷ số aldosteron/renin (Funder "
+                              "2016, PMID 26934393); trong 1.616 người bệnh tăng huyết áp kháng trị khám ngoại trú, "
+                              "182 người (11,3%) có cường aldosteron nguyên phát (Douma 2008, PMID 18539224)"),
+        "theoretical_framework_not_applicable": ("Báo cáo ca lâm sàng mô tả một người bệnh — không dựa trên khung lý "
+                                                 "thuyết; mục tiêu là trình bày diễn tiến và bài học lâm sàng"),
+        "literature_consensus": ("Cường aldosteron nguyên phát không hiếm ở người tăng huyết áp kháng trị và nên được "
+                                 "tầm soát ở nhóm này (Funder 2016, PMID 26934393)"),
+        "literature_disagreements": ("Hạ kali máu không phải dấu hiệu bắt buộc: chỉ 45,6% người cường aldosteron "
+                                     "nguyên phát trong một nhóm tăng huyết áp kháng trị có hạ kali máu (Douma 2008, "
+                                     "PMID 18539224)"),
+        "pilot": "Không áp dụng — báo cáo ca hồi cứu từ hồ sơ, không có công cụ thu thập cần thử trước",
+        "safety_plan": ("Không có can thiệp nghiên cứu; điều trị theo thực hành thường quy; nguy cơ lộ danh tính được "
+                        "kiểm soát bằng khử định danh và đồng ý công bố bằng văn bản")}
     return hs
 
 

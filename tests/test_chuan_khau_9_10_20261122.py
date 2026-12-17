@@ -99,10 +99,11 @@ def test_khau10_moi_kich_ban_gia_lap_dat_chuan_han_che():
     cắt ngang đồng thuận hai phương pháp đo; 08/12/2026 thử nghiệm can thiệp một nhánh hai giai đoạn Simon và
     chuỗi ca tiến cứu; 10/12/2026 tổng quan ô và ngẫu nhiên Mendel hai mẫu; 11/12/2026 tổng quan phạm vi, loạt
     thử nghiệm N-of-1 và tổng quan gộp mạng lưới; 15/12/2026 thử nghiệm ngẫu nhiên thí điểm/khả thi; 16/12/2026
-    cải tiến chất lượng, nghiên cứu triển khai) phải viết mục 4–5 đạt chuẩn của thiết kế — văn bản này chảy vào
-    ô «hạn chế»/«tác động thực hành» của bản thảo G7."""
+    cải tiến chất lượng, nghiên cứu triển khai, báo cáo ca lâm sàng) phải viết mục 4–5 đạt chuẩn của thiết kế — văn
+    bản này chảy vào ô «hạn chế»/«tác động thực hành» của bản thảo G7."""
     kb = {**TV.GL.KICH_BAN, **TV._kich_ban_kho()}
-    assert len(kb) == 49 and "cat_ngang_pls_sem" in kb and "rct_buoc_thang" in kb and "cat_ngang_doi_chung_qft" in kb
+    assert len(kb) == 50 and "cat_ngang_bao_cao_ca" in kb
+    assert "cat_ngang_pls_sem" in kb and "rct_buoc_thang" in kb and "cat_ngang_doi_chung_qft" in kb
     assert "rct_bat_cheo" in kb and "thuan_tap_its" in kb and "thuan_tap_truoc_sau" in kb and "rct_do_lap" in kb
     assert "thuan_tap_canh_tranh" in kb and "thuan_tap_diem_xu_huong" in kb and "rct_nhi_thuc_am" in kb
     assert "cat_ngang_dong_thuan" in kb and "thuan_tap_ban_thuc_nghiem" in kb and "thuan_tap_mot_nhanh" in kb

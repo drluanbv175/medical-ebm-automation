@@ -2149,6 +2149,71 @@
     "vai": "he_thong",
     "ma": "khoa_he_thong"
    }
+  },
+  {
+   "ma": "TD-20261216-v1-61",
+   "phien_ban": 1,
+   "luc": "2026-12-16T13:41:25Z",
+   "ly_do": "Phạm vi mọi loại nghiên cứu 3/23 — báo cáo ca lâm sàng (case_report) vào chuỗi G0–G10 theo CARE 2013 (Gagnier 2013, PMID 24228906; giải thích Riley 2017, PMID 28529185): bộ máy riêng mo_hinh_mo_ta_ca (một người bệnh, mô tả diễn tiến theo dòng thời gian, không KTC/p); G3 n = 1 theo định nghĩa thiết kế + lịch mốc định trước (BIEN_THE_N_THEO_DINH_NGHIA); SAP §4 họ mo_ta_ca độc quyền; G6 guardrail R6 không áp dụng cho một người bệnh (Murad 2018, PMID 29420178 — thêm vào lop_quy_chuan); K17/K18 chấm CARE 2013 thay STROBE/RECORD/CROSS; 11 yếu tố CARE in đúng phần chuẩn chấm; kịch bản cross_sectional_bao_cao_ca trọn vòng + dòng ma trận CI; mảnh đột biến 26 mục; dạy 4 agent PR cặp.",
+   "tep": [
+    ".claude/agents/co-mau-nghien-cuu.md",
+    ".claude/agents/phan-tich-thong-ke.md",
+    ".claude/agents/thiet-ke-nghien-cuu.md",
+    ".claude/agents/viet-ban-thao.md",
+    ".github/workflows/gia-lap-16.yml",
+    "config/dot_bien/bao-cao-ca-20261216.json",
+    "config/dot_bien_thoi_gian.json",
+    "config/lop_quy_chuan.json",
+    "config/pham_vi_loai_nghien_cuu.json",
+    "config/phan_cong_cong_cu.json",
+    "runtime/manifests/agent_source_manifest.csv",
+    "tests/fixtures/gia_lap_a12/a12_theo_pmid.json",
+    "tests/test_bien_the_bao_cao_ca_20261216.py",
+    "tests/test_bien_the_thiet_ke_20261201.py",
+    "tests/test_chuan_khau_9_10_20261122.py",
+    "tools/bien_the_thiet_ke.py",
+    "tools/bieu_do_mo_ta_ca.py",
+    "tools/chay_sap_g6.py",
+    "tools/co_mau_bien_the.py",
+    "tools/dien_giai_ket_qua.py",
+    "tools/g1_quality_gate.py",
+    "tools/g3_quality_gate.py",
+    "tools/g6_quality_gate.py",
+    "tools/gia_dinh_mo_hinh.py",
+    "tools/gia_lap_bien_the_kho.py",
+    "tools/gia_lap_tron_vong.py",
+    "tools/hinh_g6.py",
+    "tools/hop_dong_sap.py",
+    "tools/kiem_chuan_de_cuong_theo_muc.py",
+    "tools/kiem_gia_lap_16.py",
+    "tools/lop_quy_chuan.py",
+    "tools/mo_hinh_mo_ta_ca.py",
+    "tools/phan_tich_thiet_ke_dac_thu.py",
+    "tools/run_g6_auto.py",
+    "tools/run_g7_auto.py",
+    "tools/sinh_de_cuong_nop_hoi_dong.py",
+    "tools/tieu_chi_ban_thao.py",
+    "tools/ve_bieu_do.py"
+   ],
+   "can_cu": [
+    {
+     "loai": "commit",
+     "gia_tri": "aa2663dd"
+    },
+    {
+     "loai": "tieu_chi",
+     "gia_tri": "tests/test_bien_the_bao_cao_ca_20261216.py"
+    },
+    {
+     "loai": "tieu_chi",
+     "gia_tri": "tools/kiem_gia_lap_16.py"
+    }
+   ],
+   "capa": null,
+   "tac_nhan": {
+    "vai": "he_thong",
+    "ma": "khoa_he_thong"
+   }
   }
  ]
 }

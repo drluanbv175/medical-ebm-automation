@@ -92,6 +92,16 @@ _SQUIRE = ("SQUIRE 2.0", "Ogrinc G và cs. BMJ Qual Saf 2016;25(12):986-92", "26
 #: 16/12/2026 (phạm vi mọi loại nghiên cứu — nghiên cứu triển khai): StaRI 2017, đọc toàn văn qua PubMed Central
 #: 16/12/2026 (PMID 28264797 · PMC5421438 · DOI 10.1136/bmj.i6795; 27 mục, hai cột chiến lược triển khai | can thiệp)
 _STARI = ("StaRI 2017", "Pinnock H và cs. BMJ 2017;356:i6795", "28264797")
+#: 16/12/2026 (phạm vi mọi loại nghiên cứu — báo cáo ca): CARE 2013 (13 nhóm, 23 mục nguyên văn ở
+#: `chuan_bao_cao_items.CARE_2013_ITEMS`), bản giải thích CARE 2017 và công cụ chất lượng phương pháp của
+#: Murad 2018 — tra PubMed 16/12/2026 (PMID 24228906 · DOI 10.1186/1752-1947-7-223; PMID 28529185 · DOI
+#: 10.1016/j.jclinepi.2017.04.026; PMID 29420178 · DOI 10.1136/bmjebm-2017-110853 — tiêu đề, tác giả,
+#: tập/số/trang khớp).
+_CARE = ("CARE 2013", "Gagnier JJ và cs. J Med Case Rep 2013;7:223", "24228906")
+_RILEY_2017 = ("Riley 2017 (giải thích và minh hoạ CARE)", "Riley DS và cs. J Clin Epidemiol 2017;89:218-35",
+               "28529185")
+_MURAD_2018 = ("Murad 2018 (chất lượng phương pháp của báo cáo ca và chuỗi ca)",
+               "Murad MH và cs. BMJ Evid Based Med 2018;23(2):60-3", "29420178")
 _JBI_CASE_SERIES = ("JBI — chuỗi ca", "Munn Z và cs. JBI Evid Synth 2020;18(10):2127-33", "33038125")
 #: 08/12/2026 (việc 3 — case_series trọn vòng): cỡ mẫu chuỗi ca theo ĐỘ CHÍNH XÁC (độ rộng KTC) thay cho lực; KTC score
 #: Wilson cho một tỷ lệ — bộ tính G3 `co_mau_bien_the.co_mau_chuoi_ca`. Tra PubMed 08/12/2026 (tiêu đề khớp).
@@ -1551,6 +1561,91 @@ BIEN_THE["implementation"] = _ke_thua("interrupted_time_series", {
     "nguon_phuong_phap": (_STARI, _ITS, _TURNER_ITS),
 })
 
+#: 16/12/2026 — BÁO CÁO CA LÂM SÀNG (case report, CARE 2013). Một người bệnh, không nhóm so sánh, không kiểm định ⇒ bộ
+#: máy RIÊNG (`mo_hinh_mo_ta_ca.py`, họ «mo_ta_ca» độc quyền của hop_dong_sap): dòng thời gian của chỉ số lâm sàng qua
+#: các mốc định trước. Mã chuỗi «cross_sectional» (thiết kế mô tả gần nhất của chuỗi 8 mã); K17/K18 chấm theo CARE 2013
+#: THAY STROBE 2007 (`kiem_chuan_de_cuong_theo_muc._THAY_BOI_BIEN_THE`) — STROBE dành cho nghiên cứu quan sát dịch tễ,
+#: không cho một ca. Mỗi nhóm mục CARE in ĐÚNG phần mà K17 chấm (`sinh_de_cuong_nop_hoi_dong.NHOM_NGOAI_4_1`).
+BIEN_THE["case_report"] = {
+    "ten": "báo cáo ca lâm sàng (case report)",
+    "ma_chuoi": ("cross_sectional",),
+    "nhan_thiet_ke": "Báo cáo ca lâm sàng (Case report)",
+    "chuan_bao_cao": (_CARE,),
+    "ghi_chu_chuan": ("CARE 2013 cho toàn bộ báo cáo (thay STROBE — chuẩn của nghiên cứu quan sát dịch tễ, không áp "
+                      "cho một ca); bản giải thích Riley 2017"),
+    "danh_gia_sai_lech": ("Công cụ chất lượng phương pháp của báo cáo ca và chuỗi ca — Murad 2018 (PMID 29420178): "
+                          "chọn ca, xác định phơi nhiễm/kết cục, nhân quả, báo cáo",),
+    "muc": (("ly_do_bao_cao", "Lý do báo cáo ca: điều ca này bổ sung cho y văn (hiếm gặp, biểu hiện không điển hình, "
+                              "đáp ứng bất thường…), tóm tắt bối cảnh kèm y văn liên quan (CARE 2013 mục 4)"),
+            ("thong_tin_nguoi_benh", "Thông tin người bệnh đã khử định danh: tuổi, giới, nghề nghiệp; triệu chứng "
+                                     "chính hoặc lý do khám (CARE 2013 mục 5a, 5b)"),
+            ("tien_su_benh_kem", "Tiền sử bệnh, gia đình, tâm lý–xã hội và lối sống; bệnh kèm và điều trị trước "
+                                 "kèm kết quả (CARE 2013 mục 5c)"),
+            ("kham_lam_sang", "Phát hiện khám lâm sàng quan trọng (CARE 2013 mục 6)"),
+            ("dong_thoi_gian", "Dòng thời gian: các mốc quan trọng của bệnh sử, chẩn đoán, can thiệp và theo dõi, "
+                               "trình bày bằng bảng và hình (CARE 2013 mục 7)"),
+            ("danh_gia_chan_doan", "Đánh giá chẩn đoán: xét nghiệm và chẩn đoán hình ảnh đã dùng, khó khăn chẩn "
+                                   "đoán, lập luận và chẩn đoán phân biệt, đặc điểm tiên lượng (CARE 2013 mục 8a–8d)"),
+            ("can_thiep_dieu_tri", "Can thiệp điều trị: loại can thiệp, liều và cách dùng, thời gian, các thay đổi "
+                                   "hoặc điều chỉnh kèm lý do (CARE 2013 mục 9a)"),
+            ("theo_doi_ket_cuc", "Theo dõi và kết cục: diễn tiến qua các lần tái khám, kết cục do bác sĩ và người "
+                                 "bệnh đánh giá, xét nghiệm theo dõi, tuân thủ và dung nạp, biến cố bất lợi hoặc "
+                                 "ngoài dự kiến (CARE 2013 mục 10a)"),
+            ("quan_diem_nguoi_benh", "Cách thu nhận quan điểm và trải nghiệm của người bệnh (CARE 2013 mục 12)"),
+            ("ke_hoach_ban_luan", "Kế hoạch bàn luận: điểm mạnh và hạn chế trong xử trí ca, đối chiếu y văn, lập luận "
+                                  "nhân quả, bài học chính (CARE 2013 mục 11a–11d)"),
+            ("dong_y_cong_bo", "Đồng ý cho công bố: người bệnh (hoặc người đại diện hợp pháp) đồng ý bằng văn bản cho "
+                               "công bố ca và hình ảnh; cách khử định danh (CARE 2013 mục 13)")),
+    "muc_tai_tong_quan": ("ly_do_bao_cao",),
+    "muc_tai_trinh_bay_ca": ("thong_tin_nguoi_benh", "tien_su_benh_kem", "kham_lam_sang", "dong_thoi_gian",
+                             "danh_gia_chan_doan", "can_thiep_dieu_tri", "theo_doi_ket_cuc", "quan_diem_nguoi_benh"),
+    "muc_tai_ban_luan": ("ke_hoach_ban_luan",),
+    "muc_tai_dao_duc": ("dong_y_cong_bo",),
+    # mục CARE chỉ có ở BÀI BÁO — điều chỉ biết sau khi theo dõi xong; lời khai tác giả G7
+    # `gate_params.G7.bien_the_bao_cao[khoá]`, vắng ⇒ ô [CẦN] (K18 báo thiếu)
+    "bao_cao_tac_gia": (
+        ("quan_diem_thuc_te", "Quan điểm và trải nghiệm người bệnh đã chia sẻ (CARE 2013 mục 12)", "ket_qua"),
+        ("bai_hoc_chinh", "Bài học chính rút ra từ ca (CARE 2013 mục 11d, 3c)", "ban_luan_ap_dung")),
+    # cỡ mẫu: n = 1 theo định nghĩa — bộ tính `co_mau_bien_the._tinh_bao_cao_ca` kiểm n và lịch mốc theo dõi
+    "co_mau": "rieng", "nguon_co_mau": (_CARE,),
+    "thiet_ke_hinh": "mo_ta_ca",
+    "nguon_phuong_phap": (_CARE, _RILEY_2017, _MURAD_2018),
+    # §4: KHÔNG viết «độ nhạy», «Cox», «hazard», «logistic có điều kiện» (khoá họ khác phá nhánh độc quyền), không
+    # «tỷ lệ hiện mắc»/«Wilson» (họ ước lượng tỷ lệ của mã chuỗi cắt ngang)
+    "phuong_phap_sap4": ("Báo cáo ca lâm sàng (CARE 2013, Gagnier 2013, PMID 24228906): một người bệnh, không có "
+                         "nhóm so sánh, không kiểm định giả thuyết và không ước lượng cho quần thể. Phân tích chính "
+                         "là trình bày diễn tiến của chỉ số lâm sàng chính qua các mốc theo dõi định trước trên dòng "
+                         "thời gian (CARE mục 7, 10a): giá trị ở từng mốc kèm số ngày tính từ mốc 0, giá trị đầu và "
+                         "cuối, thay đổi tuyệt đối và tương đối so với mốc 0, giá trị nhỏ nhất và lớn nhất kèm ngày "
+                         "đạt; chỉ số phụ trình bày cùng cách. Số liệu chỉ mô tả ca này, không suy rộng (Riley 2017, "
+                         "PMID 28529185); chất lượng phương pháp đánh giá theo Murad 2018 (PMID 29420178)"),
+    "sap_g4": {
+        "quan_the": ("Một người bệnh là đối tượng của báo cáo ca; mọi lần đo chỉ số lâm sàng của người bệnh ở các mốc "
+                     "theo dõi định trước"),
+        "du_lieu_thieu": (
+            ("phân tích chính là complete case (ca đầy đủ): chỉ số chính phải có số đo ở mọi mốc định trước — bộ máy "
+             "G6 từ chối ô trống; lần đo lệch lịch ghi đúng ngày thật trên dòng thời gian, không điền khuyết"),
+            ("MCAR — mốc lỡ hẹn vì lý do không liên quan diễn tiến bệnh; bàn ở phần hạn chế"),
+        ),
+        "quan_the_phan_tich": "Người bệnh của báo cáo ca (n = 1); không có quần thể phân tích theo nhóm",
+        "quan_the_chinh": ("Một người bệnh được trình bày trong báo cáo ca; đơn vị phân tích là các mốc theo dõi của "
+                           "người bệnh đó"),
+        "trinh_bay": ("bảng dòng thời gian các mốc (ngày tính từ mốc 0, giá trị chỉ số chính và chỉ số phụ) và hình "
+                      "diễn tiến chỉ số chính theo ngày; giá trị đầu, cuối, thay đổi tuyệt đối và tương đối; không báo "
+                      "khoảng tin cậy hay p-value"),
+        "mo_ta": ("Mô tả đặc điểm người bệnh (tuổi, giới, nghề nghiệp đã khử định danh; bệnh kèm; điều trị trước) bằng "
+                  "lời trong phần trình bày ca; không có nhóm so sánh nên không có bảng so sánh đặc điểm ban đầu"),
+        "da_bien": ("không có mô hình đa biến — báo cáo ca một người bệnh không hiệu chỉnh hiệp biến, không chọn "
+                    "biến"),
+    },
+    "tuong_tac_sap7": ("Không áp dụng — báo cáo ca một người bệnh không có mô hình đa biến nên không có số hạng tương "
+                       "tác và không có nhóm nhỏ"),
+    "nhieu_g10": ("Không áp dụng theo nghĩa hiệu chỉnh — báo cáo ca một người bệnh không so sánh nhóm; lập luận nhân "
+                  "quả giữa can thiệp và diễn tiến (trình tự thời gian, đáp ứng khi điều chỉnh liều, loại trừ nguyên "
+                  "nhân khác) bàn ở phần hạn chế theo Murad 2018"),
+}
+
+
 def bo_may(ma: Any) -> str:
     """Mã biến thể mà BỘ MÁY phân tích hiểu: biến thể kế thừa ⇒ mã gốc; còn lại (kể cả "" và mã lạ) ⇒ chính nó."""
     m = str(ma or "")
@@ -1602,6 +1697,8 @@ BI_DANH: Dict[str, str] = {
 #: 16/12/2026 — cải tiến chất lượng (SQUIRE 2.0)
 BI_DANH.update({"quality_improvement": "quality_improvement", "qi": "quality_improvement",
                 "cai_tien_chat_luong": "quality_improvement", "squire": "quality_improvement"})
+BI_DANH.update({"case_report": "case_report", "bao_cao_ca": "case_report", "bao_cao_ca_lam_sang": "case_report",
+                "care": "case_report"})
 BI_DANH.update({"implementation": "implementation", "trien_khai": "implementation",
                 "nghien_cuu_trien_khai": "implementation", "stari": "implementation"})
 
@@ -1969,6 +2066,20 @@ def lich_do_lap(meta: Optional[Mapping[str, Any]]) -> Optional[List[float]]:
         return None
     try:
         return [float(x) for x in CMB._thoi_diem_do_lap(_tham_so_khoi(meta).get("thoi_diem"))]
+    except (TypeError, ValueError):
+        return None
+
+
+def moc_thoi_gian_ca(meta: Optional[Mapping[str, Any]]) -> Optional[List[float]]:
+    """16/12/2026 (báo cáo ca): ngày các mốc theo dõi định trước — `co_mau.tham_so.thoi_diem` (CÙNG tham số bộ tính G3
+    `co_mau_bien_the._tinh_bao_cao_ca` kiểm). MỘT chỗ cho G6 (cột chỉ số ↔ ngày của dòng thời gian). Không khai biến thể
+    báo cáo ca hoặc lịch không hợp lệ (< 2 mốc, âm, không tăng ngặt) ⇒ None."""
+    import co_mau_bien_the as CMB  # noqa: PLC0415
+
+    if str(khoi(meta).get("ma") or "") != "case_report":
+        return None
+    try:
+        return [float(x) for x in CMB.moc_bao_cao_ca(_tham_so_khoi(meta).get("thoi_diem"))]
     except (TypeError, ValueError):
         return None
 

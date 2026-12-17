@@ -1,0 +1,213 @@
+{
+ "ghi_chu": "Mảnh của PR biến thể báo cáo ca lâm sàng (16/12/2026 — case_report, CARE 2013, Gagnier 2013 PMID 24228906; bản giải thích Riley 2017 PMID 28529185; chất lượng phương pháp Murad 2018 PMID 29420178): N = 1 theo định nghĩa thiết kế (G3 không đòi nguồn tỷ lệ p của mã chuỗi); engine G6 mô tả diễn tiến theo dòng thời gian (không KTC/p); CARE thay STROBE/RECORD/CROSS ở K17/K18; đề cương in «Trình bày ca» + đồng ý công bố; kịch bản giả lập trọn vòng cross_sectional_bao_cao_ca.",
+ "dot_bien": [
+  {
+   "ma": "BC-CHUAN-CARE",
+   "chot": "[Báo cáo ca] Sổ biến thể kéo CARE 2013 vào chuẩn báo cáo",
+   "tep": "tools/bien_the_thiet_ke.py",
+   "cu": "    \"chuan_bao_cao\": (_CARE,),\n",
+   "moi": "    \"chuan_bao_cao\": (),\n",
+   "test": "tests/test_bien_the_bao_cao_ca_20261216.py"
+  },
+  {
+   "ma": "BC-HINH-MO-TA-CA",
+   "chot": "[Báo cáo ca] Thiết kế hình mô tả ca (không khuôn cắt ngang dịch tễ)",
+   "tep": "tools/bien_the_thiet_ke.py",
+   "cu": "    \"thiet_ke_hinh\": \"mo_ta_ca\",\n",
+   "moi": "    \"thiet_ke_hinh\": \"\",\n",
+   "test": "tests/test_bien_the_bao_cao_ca_20261216.py"
+  },
+  {
+   "ma": "BC-K17-THAY-STROBE",
+   "chot": "[Báo cáo ca] K17: CARE thay STROBE/RECORD/CROSS của mã chuỗi cắt ngang",
+   "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
+   "cu": "\"CARE 2013\": (\"STROBE 2007\", \"RECORD 2015\", \"CROSS 2021\")}",
+   "moi": "\"CARE 2013\": ()}",
+   "test": "tests/test_bien_the_bao_cao_ca_20261216.py"
+  },
+  {
+   "ma": "BC-K18-THAY-STROBE",
+   "chot": "[Báo cáo ca] K18: CARE thay STROBE/RECORD/CROSS ở bản thảo",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "    \"CARE 2013\": (\"STROBE 2007\", \"RECORD 2015\", \"CROSS 2021\")}",
+   "moi": "    \"CARE 2013\": ()}",
+   "test": "tests/test_bien_the_bao_cao_ca_20261216.py"
+  },
+  {
+   "ma": "BC-G3-BO-TINH",
+   "chot": "[Báo cáo ca] G3 định tuyến bộ tính báo cáo ca",
+   "tep": "tools/co_mau_bien_the.py",
+   "cu": "    if ma == \"case_report\":\n        return _tinh_bao_cao_ca(tham_so)\n",
+   "moi": "\n",
+   "test": "tests/test_bien_the_bao_cao_ca_20261216.py"
+  },
+  {
+   "ma": "BC-G3-MOT-NGUOI",
+   "chot": "[Báo cáo ca] G3 từ chối n ≠ 1 (nhiều người là chuỗi ca)",
+   "tep": "tools/co_mau_bien_the.py",
+   "cu": "    elif n != 1:\n        loi.append(f\"co_mau.tham_so.n = ",
+   "moi": "    elif n < 1:\n        loi.append(f\"co_mau.tham_so.n = ",
+   "test": "tests/test_bien_the_bao_cao_ca_20261216.py"
+  },
+  {
+   "ma": "BC-G3-MOC-AM",
+   "chot": "[Báo cáo ca] G3 từ chối ngày mốc âm",
+   "tep": "tools/co_mau_bien_the.py",
+   "cu": "    if ts[0] < 0:\n        raise ValueError(\"thoi_diem không được âm",
+   "moi": "    if ts[0] < -1e9:\n        raise ValueError(\"thoi_diem không được âm",
+   "test": "tests/test_bien_the_bao_cao_ca_20261216.py"
+  },
+  {
+   "ma": "BC-G3Q-N-DINH-NGHIA",
+   "chot": "[Báo cáo ca] Cổng G3 không đòi nguồn/ghim tỷ lệ p khi N theo định nghĩa thiết kế",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "BIEN_THE_N_THEO_DINH_NGHIA = frozenset({\"case_report\"})",
+   "moi": "BIEN_THE_N_THEO_DINH_NGHIA = frozenset()",
+   "test": "tests/test_bien_the_bao_cao_ca_20261216.py"
+  },
+  {
+   "ma": "BC-ENGINE-MOT-DONG",
+   "chot": "[Báo cáo ca] Engine G6 từ chối dữ liệu nhiều dòng",
+   "tep": "tools/mo_hinh_mo_ta_ca.py",
+   "cu": "    if len(hang) != 1:\n",
+   "moi": "    if not hang:\n",
+   "test": "tests/test_bien_the_bao_cao_ca_20261216.py"
+  },
+  {
+   "ma": "BC-ENGINE-HAI-MOC",
+   "chot": "[Báo cáo ca] Engine G6 đòi ≥ 2 mốc",
+   "tep": "tools/mo_hinh_mo_ta_ca.py",
+   "cu": "    if len(cot_moc) < 2:\n",
+   "moi": "    if len(cot_moc) < 1:\n",
+   "test": "tests/test_bien_the_bao_cao_ca_20261216.py"
+  },
+  {
+   "ma": "BC-ENGINE-TANG-NGAT",
+   "chot": "[Báo cáo ca] Engine G6 đòi ngày mốc tăng ngặt",
+   "tep": "tools/mo_hinh_mo_ta_ca.py",
+   "cu": "any(b <= a for a, b in zip(ngay, ngay[1:]))",
+   "moi": "any(b < a for a, b in zip(ngay, ngay[1:]))",
+   "test": "tests/test_bien_the_bao_cao_ca_20261216.py"
+  },
+  {
+   "ma": "BC-ENGINE-COT-TRUNG",
+   "chot": "[Báo cáo ca] Engine G6 từ chối cột khai trùng",
+   "tep": "tools/mo_hinh_mo_ta_ca.py",
+   "cu": "    if trung:\n        raise TuChoi(",
+   "moi": "    if False:\n        raise TuChoi(",
+   "test": "tests/test_bien_the_bao_cao_ca_20261216.py"
+  },
+  {
+   "ma": "BC-G6-GHEP-COT",
+   "chot": "[Báo cáo ca] G6 ghép cột mốc theo vai ma trận phải khớp ngày G1",
+   "tep": "tools/run_g6_auto.py",
+   "cu": "    if not ngay or len(ngay) != len(cot):\n",
+   "moi": "    if not ngay:\n",
+   "test": "tests/test_bien_the_bao_cao_ca_20261216.py"
+  },
+  {
+   "ma": "BC-G6Q-SCRIPT",
+   "chot": "[Báo cáo ca] Cổng G6 đòi script gọi dien_tien_ca(",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "    (\"mo_ta_ca\", re.compile(r\"\\bdien_tien_ca\\s*\\(\")),",
+   "moi": "    (\"mo_ta_ca\", re.compile(r\"\\bKHONG_CO_HAM_NAY\\s*\\(\")),",
+   "test": "tests/test_bien_the_bao_cao_ca_20261216.py"
+  },
+  {
+   "ma": "BC-HOP-DONG-HO",
+   "chot": "[Báo cáo ca] Hợp đồng SAP: họ mô hình mo_ta_ca độc quyền",
+   "tep": "tools/hop_dong_sap.py",
+   "cu": "    if _co_mo_ta_ca(sap4) and not (ho & {\"roc\", \"logistic_dk\", \"cox\"}):",
+   "moi": "    if False:",
+   "test": "tests/test_bien_the_bao_cao_ca_20261216.py"
+  },
+  {
+   "ma": "BC-DIEN-GIAI-GACH",
+   "chot": "[Báo cáo ca] G6.5 nhận KTC «—» cho báo cáo ca",
+   "tep": "tools/dien_giai_ket_qua.py",
+   "cu": "        if not m and not (mo_ta_mot_ca and ktc.strip() == \"—\"):",
+   "moi": "        if not m:",
+   "test": "tests/test_bien_the_bao_cao_ca_20261216.py"
+  },
+  {
+   "ma": "BC-DIEN-GIAI-CHI-CA",
+   "chot": "[Báo cáo ca] G6.5 chỉ miễn KTC cho đúng biến thể báo cáo ca",
+   "tep": "tools/dien_giai_ket_qua.py",
+   "cu": "    mo_ta_mot_ca = bien_the_g1(out_dir) == \"case_report\"",
+   "moi": "    mo_ta_mot_ca = True",
+   "test": "tests/test_bien_the_bao_cao_ca_20261216.py"
+  },
+  {
+   "ma": "BC-G7-DINH-TUYEN",
+   "chot": "[Báo cáo ca] G7 định tuyến khối kết quả G6 mô tả ca",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    elif loai == \"mo_ta_ca\":",
+   "moi": "    elif loai == \"__mo_ta_ca\":",
+   "test": "tests/test_bien_the_bao_cao_ca_20261216.py"
+  },
+  {
+   "ma": "BC-G7-CARE-CHI-CA",
+   "chot": "[Báo cáo ca] G7 khối CARE chỉ cho biến thể báo cáo ca",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    if ma != \"case_report\":\n        return ra\n",
+   "moi": "    if ma == \"__khong__\":\n        return ra\n",
+   "test": "tests/test_bien_the_bao_cao_ca_20261216.py"
+  },
+  {
+   "ma": "BC-DE-CUONG-TRINH-BAY",
+   "chot": "[Báo cáo ca] Đề cương in tiểu mục «Trình bày ca»",
+   "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
+   "cu": "    ca = dong_muc_bien_the(n, \"muc_tai_trinh_bay_ca\")\n",
+   "moi": "    ca = []\n",
+   "test": "tests/test_bien_the_bao_cao_ca_20261216.py"
+  },
+  {
+   "ma": "BC-DE-CUONG-DAO-DUC",
+   "chot": "[Báo cáo ca] Đề cương in đồng ý công bố ở «Đạo đức»",
+   "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
+   "cu": "    dong += dao_duc(n) + dong_muc_bien_the(n, \"muc_tai_dao_duc\") + [\"\"]\n",
+   "moi": "    dong += dao_duc(n) + [\"\"]\n",
+   "test": "tests/test_bien_the_bao_cao_ca_20261216.py"
+  },
+  {
+   "ma": "BC-GIA-LAP-MOT-DONG",
+   "chot": "[Báo cáo ca] Bộ sinh giả lập trả đúng một dòng hồ sơ ca",
+   "tep": "tools/gia_lap_tron_vong.py",
+   "cu": "    if bien_the and bien_the.get(\"mo_ta_ca\"):\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_bien_the_bao_cao_ca_20261216.py"
+  },
+  {
+   "ma": "BC-GIA-LAP-GIA-TRI",
+   "chot": "[Báo cáo ca] Giá trị chỗ giữ lời văn đọc thẳng khoá engine",
+   "tep": "tools/gia_lap_tron_vong.py",
+   "cu": "                gt[f\"ca{i}_{k}\"] = so(c.get(k))\n",
+   "moi": "                gt[f\"ca{i}_{k}\"] = None\n",
+   "test": "tests/test_bien_the_bao_cao_ca_20261216.py"
+  },
+  {
+   "ma": "BC-Q8-MURAD",
+   "chot": "[Báo cáo ca] Q8 nhận diện công cụ Murad 2018 trong danh mục thi hành",
+   "tep": "tools/lop_quy_chuan.py",
+   "cu": "AXIS|Murad)(?![\\w+])\")",
+   "moi": "AXIS)(?![\\w+])\")",
+   "test": "tests/test_lop_quy_chuan_q8_20261210.py"
+  },
+  {
+   "ma": "BC-G6-R6-CA",
+   "chot": "[Báo cáo ca] Guardrail G6 R6 không đòi 95%CI cho báo cáo ca một người bệnh",
+   "tep": "tools/run_g6_auto.py",
+   "cu": "    elif re.search(r\"^\\*\\*Phân tích chính:\\*\\*\\s*Báo cáo ca lâm sàng —\", artifact, re.MULTILINE):\n",
+   "moi": "    elif False:\n",
+   "test": "tests/test_bien_the_bao_cao_ca_20261216.py"
+  },
+  {
+   "ma": "BC-GIA-LAP-TQ-G10",
+   "chot": "[Báo cáo ca] Tổng quan G10 của kịch bản chỉ dẫn nguồn bản thảo đã dẫn",
+   "tep": "tools/gia_lap_bien_the_kho.py",
+   "cu": "        \"literature_review\": (\"Hướng dẫn của Hội Nội tiết Hoa Kỳ khuyến cáo tầm soát cường aldosteron nguyên phát ở \"\n",
+   "moi": "        \"literature_review\": (\"NCD-RisC 2021 (PMID 34450083); Hướng dẫn của Hội Nội tiết Hoa Kỳ khuyến cáo tầm soát cường aldosteron nguyên phát ở \"\n",
+   "test": "tests/test_bien_the_bao_cao_ca_20261216.py"
+  }
+ ]
+}
