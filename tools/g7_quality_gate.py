@@ -312,6 +312,8 @@ _CHUAN_THI_HANH_BAN_THAO = (
      'chuẩn báo cáo hệ thi hành ở bản thảo (K18 · biến thể thiết kế)'),
     ('StaRI 2017', '28264797', '10.1136/bmj.i6795',
      'chuẩn báo cáo hệ thi hành ở bản thảo (K18 · biến thể thiết kế)'),
+    ('TARGET 2025', '40903028', '10.1136/bmj-2025-087179',
+     'chuẩn báo cáo hệ thi hành ở bản thảo (K18 · biến thể thiết kế)'),
     ('ACCORD 2024', '38261576', '10.1371/journal.pmed.1004326',
      'chuẩn báo cáo hệ thi hành ở bản thảo (K18 · biến thể thiết kế)'),
     ('CHEERS 2022', '35017145', '10.1136/bmj-2021-067975',

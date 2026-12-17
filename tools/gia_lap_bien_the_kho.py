@@ -516,6 +516,8 @@ def kich_ban_kho() -> Dict[str, Dict[str, Any]]:  # noqa: PLR0915 — dữ liệ
     # 06/12/2026: thuần tập có tử vong cạnh tranh (Fine–Gray) — kế thừa thuần tập sống còn đã có hồ sơ trọn vòng
     kb["thuan_tap_canh_tranh"] = _canh_tranh(kb["thuan_tap_song_con"], vi)
     kb["thuan_tap_diem_xu_huong"] = _diem_xu_huong(coh, vi)  # 06/12/2026: thuần tập IPTW (điểm xu hướng, ATE)
+    # 16/12/2026 (loại 5/23): mô phỏng thử nghiệm đích — cùng đề tài IPTW, người mới khởi trị, TARGET 2025
+    kb["thuan_tap_mo_phong_tn_dich"] = _mo_phong_tn_dich(kb["thuan_tap_diem_xu_huong"], vi)
     kb["rct_nhi_thuc_am"] = _nhi_thuc_am(rct, vi)  # 06/12/2026: RCT kết cục đếm (nhị thức âm, offset log thời gian)
     kb["cat_ngang_dong_thuan"] = _dong_thuan(GL.KICH_BAN["cat_ngang_mo_ta"], vi)  # 06/12/2026: đồng thuận 2 phép đo
     kb["cat_ngang_chuoi_ca"] = _chuoi_ca(GL.KICH_BAN["cat_ngang_mo_ta"], vi)  # 08/12/2026: chuỗi ca (độ chính xác)
@@ -3764,6 +3766,197 @@ def _diem_xu_huong(coh: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, A
                     "Vì sao chọn ATE làm ước lượng chính thay cho ATT?"]}
     ct["ho_so_tron_vong"] = hs
     return ct
+
+
+def _mo_phong_tn_dich(dx: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, Any]:  # noqa: PLR0915 — dữ liệu
+    """MÔ PHỎNG THỬ NGHIỆM ĐÍCH bằng dữ liệu quan sát (16/12/2026 — phạm vi mọi loại nghiên cứu: loại
+    «target_trial_emulation», chuẩn TARGET 2025, PMID 40903028/40899949, phải đi trọn G0 → G10 trên CI).
+
+    Kế thừa kịch bản IPTW PPI–gãy xương (cùng mã đề tài + chủ đề ⇒ đọc thẳng nền G0 của thuần tập gốc, `nen_g0_tu`; tiêu
+    đề riêng `tieu_de`), nay đặt câu hỏi dưới dạng ĐỀ CƯƠNG của một thử nghiệm ngẫu nhiên thực dụng giả định (Hernán &
+    Robins 2016, PMID 26994063) rồi ánh xạ từng thành phần sang hồ sơ điện tử: người MỚI khởi trị (khoảng rửa thuốc 12
+    tháng) thay cho người đang dùng, mốc 0 trùng lúc đủ tiêu chuẩn – phân nhóm – bắt đầu theo dõi (tránh sai lệch thời
+    gian bất tử), bỏ tiêu chuẩn loại dựa trên thông tin sau mốc 0 («theo dõi < 6 tháng» của gốc), hai chiến lược phân
+    biệt được ngay tại mốc 0 (không khoảng ân hạn, không cần nhân bản), tương phản theo ý định điều trị đo bằng hiệu
+    nguy cơ và tỷ số nguy cơ có trọng số IPTW (bộ máy `propensity_weighting`). Mỗi cặp «đặc tả | mô phỏng» của TARGET
+    mục 6–7 là một mục sổ biến thể, in ĐÚNG phần chuẩn chấm. Mọi số liệu là MÔ PHỎNG."""
+    tt = _sao(dx, id_test="cohort_mo_phong_thu_nghiem_dich", nen_g0_tu="thuan_tap_phoi_nhiem",
+              mo_ta=("Mô phỏng thử nghiệm đích bằng hồ sơ điện tử (người mới khởi trị PPI, tương phản theo ý định điều "
+                     "trị, IPTW — TARGET 2025)"),
+              tieu_de=("Khởi trị thuốc ức chế bơm proton và nguy cơ gãy xương ở người từ 60 tuổi điều trị ngoại trú: "
+                       "mô phỏng thử nghiệm đích bằng dữ liệu hồ sơ điện tử"))
+    # phơi nhiễm = chiến lược tại mốc 0; số tháng có thuốc SAU mốc 0 chỉ mô tả tuân thủ (TARGET 7b), không phân nhóm
+    bs = tt["bien_so"]
+    bs["ma_tran"] = _thay_ma_tran(bs["ma_tran"], "ppi_dai_han", (
+        "1", "Khởi trị thuốc ức chế bơm proton tại mốc 0", "phoi_nhiem", "ppi_dai_han", "nhi_phan", "PN1",
+        "Đơn cấp mã ATC A02BC tại lần khám mốc 0", "§4"))
+    bs["ma_tran"] = _thay_ma_tran(bs["ma_tran"], "so_thang_ppi", (
+        "1", "Số tháng có thuốc ức chế bơm proton tính từ mốc 0 (mô tả tuân thủ chiến lược)", "mo_ta", "so_thang_ppi",
+        "lien_tuc", "PN2", "Đơn thuốc cấp phát", "Đặc điểm nền (Bảng 1)"))
+    bs["bo_bien"] = [(b[0], b[1], "Khởi trị PPI tại lần khám mốc 0 (PHƠI NHIỄM)", *b[3:]) if b[0] == "ppi_dai_han"
+                     else (b[0], b[1], "Số tháng có thuốc PPI tính từ mốc 0 (mô tả tuân thủ)", *b[3:])
+                     if b[0] == "so_thang_ppi" else b for b in bs["bo_bien"]]
+    g0, g1 = tt["pi"]["G0"], tt["pi"]["G1"]
+    g0.update({"intervention": ("Khởi trị thuốc ức chế bơm proton tại lần khám đủ tiêu chuẩn (chiến lược 1 của thử "
+                                "nghiệm đích)"),
+               "comparison": "Không khởi trị thuốc ức chế bơm proton tại lần khám đó (chiến lược 2)",
+               "hypothesis_h0": ("Nguy cơ gãy xương 3 năm nếu cả quần thể được khởi trị PPI bằng nguy cơ nếu cả quần "
+                                 "thể không khởi trị (hiệu nguy cơ biên bằng 0)"),
+               "hypothesis_h1": ("Nguy cơ gãy xương 3 năm nếu cả quần thể được khởi trị PPI khác nguy cơ nếu cả quần "
+                                 "thể không khởi trị (hiệu nguy cơ biên khác 0)"),
+               "expected_direction": "Chiến lược khởi trị PPI có nguy cơ gãy xương cao hơn"})
+    g1.update({
+        "design_rationale": vi("Câu hỏi tác hại (G0 harm) cần câu trả lời nhân quả, nhưng thử nghiệm ngẫu nhiên phân "
+                               "bổ khởi trị PPI để đo gãy xương không khả thi; câu hỏi được đặc tả thành đề cương của "
+                               "một thử nghiệm đích thực dụng rồi mô phỏng bằng hồ sơ điện tử sẵn có — người mới khởi "
+                               "trị, mốc 0 trùng lúc đủ tiêu chuẩn và phân nhóm, hiệu chỉnh nhiễu nền bằng trọng số "
+                               "nghịch đảo xác suất điều trị; báo cáo theo TARGET 2025"),
+        "research_question": ("Ở người từ 60 tuổi điều trị ngoại trú chưa dùng thuốc ức chế bơm proton trong 12 tháng "
+                              "trước, khởi trị thuốc ức chế bơm proton so với không khởi trị có làm tăng nguy cơ gãy "
+                              "xương trong 3 năm không?"),
+        "objectives": ["Ước lượng hiệu nguy cơ gãy xương mọi vị trí trong 3 năm giữa chiến lược khởi trị thuốc ức chế "
+                       "bơm proton và chiến lược không khởi trị ở người từ 60 tuổi điều trị ngoại trú, bằng mô phỏng "
+                       "thử nghiệm đích"],
+        "inclusion_criteria": ["Tuổi ≥ 60 tại lần khám đủ tiêu chuẩn (mốc 0)",
+                               "Có ≥ 2 lần khám ngoại trú trong 12 tháng trước mốc 0",
+                               "Không có đơn thuốc ức chế bơm proton trong 12 tháng trước mốc 0 (người mới khởi trị)"],
+        # bỏ «Theo dõi < 6 tháng» của thuần tập gốc: loại theo thông tin SAU mốc 0 là sai lệch chọn (TARGET 7d)
+        "exclusion_criteria": ["Gãy xương trong 12 tháng trước mốc 0", "Ung thư di căn xương hoặc đa u tuỷy"],
+        "intervention_or_exposure": ("Chiến lược 1: khởi trị thuốc ức chế bơm proton tại lần khám mốc 0 (đơn cấp mã "
+                                     "ATC A02BC) và duy trì theo chỉ định của bác sĩ điều trị"),
+        "comparator": ("Chiến lược 2: không khởi trị thuốc ức chế bơm proton tại lần khám mốc 0 (chăm sóc thường quy)"),
+        "follow_up_schedule": "Theo dõi qua hồ sơ từ mốc 0 đến gãy xương, tử vong, mất dấu hoặc tròn 3 năm",
+        "study_schema_timeline": ("Lần khám đủ tiêu chuẩn (mốc 0 — đủ tiêu chuẩn, phân nhóm và bắt đầu theo dõi cùng "
+                                  "lúc) → theo dõi 3 năm qua hồ sơ"),
+        "intervention_dose_adherence": ("Không can thiệp; chiến lược xác định bằng đơn cấp tại mốc 0; số tháng có "
+                                        "thuốc sau mốc 0 chỉ mô tả tuân thủ, không dùng để phân nhóm"),
+        "knowledge_gap": vi("Chưa có thử nghiệm ngẫu nhiên về khởi trị PPI và gãy xương; thuần tập trước chủ yếu so "
+                            "người đang dùng thuốc nên dễ sai lệch thời gian bất tử")})
+    g1["estimand"] = {**g1["estimand"],
+                      "treatment_condition": ("Khởi trị so với không khởi trị thuốc ức chế bơm proton tại mốc 0, theo "
+                                              "ý định điều trị"),
+                      "population_summary_measure": ("Hiệu nguy cơ biên gãy xương 3 năm có trọng số IPTW (ATE — cả "
+                                                     "quần thể đích), kèm tỷ số nguy cơ có trọng số")}
+    k = g1["bien_the_thiet_ke"]
+    k.update({
+        "ma": "target_trial_emulation",
+        "ly_do": ("Câu hỏi nhân quả về khởi trị một thuốc, chưa có và khó có thử nghiệm ngẫu nhiên; đặc tả thử nghiệm "
+                  "đích trước rồi mô phỏng bằng hồ sơ điện tử giúp tránh sai lệch do thiết kế (thời gian bất tử, chọn "
+                  "người đang dùng), để còn lại chủ yếu nhiễu nền — xử lý bằng IPTW; báo cáo theo TARGET 2025"),
+        "ly_do_mo_phong": ("Chưa có thử nghiệm ngẫu nhiên nào phân bổ khởi trị thuốc ức chế bơm proton để đo gãy "
+                           "xương, và một thử nghiệm như vậy không khả thi vì tác hại hiếm, cần theo dõi nhiều năm; "
+                           "dữ liệu hồ sơ điện tử sẵn có đủ để đặc tả rồi mô phỏng thử nghiệm đích thực dụng, thay "
+                           "cho thiết kế so người đang dùng thuốc dễ sai lệch thời gian bất tử"),
+        "cau_hoi_nhan_qua": ("Ở người từ 60 tuổi điều trị ngoại trú chưa dùng thuốc ức chế bơm proton trong 12 tháng "
+                             "trước, chiến lược khởi trị so với không khởi trị tại lần khám đủ tiêu chuẩn làm thay đổi "
+                             "nguy cơ gãy xương mọi vị trí trong 3 năm kể từ mốc 0 bao nhiêu"),
+        "nguon_du_lieu": ("Hồ sơ bệnh án điện tử ngoại trú của một bệnh viện, thu thập cho mục đích khám chữa bệnh và "
+                          "thanh toán, không vì nghiên cứu; gồm chẩn đoán mã ICD-10, đơn thuốc cấp phát và kết quả "
+                          "chẩn đoán hình ảnh, giai đoạn 2020–2025; không liên kết nguồn khác"),
+        "tieu_chuan_thu_nghiem_dich": ("Thử nghiệm đích tuyển người ≥ 60 tuổi khám ngoại trú, chưa dùng thuốc ức chế "
+                                       "bơm proton trong 12 tháng trước, không gãy xương trong 12 tháng trước, không "
+                                       "ung thư di căn xương hay đa u tuỷ; vận hành bằng dữ liệu: tuổi từ ngày sinh "
+                                       "trong hồ sơ, khoảng rửa thuốc 12 tháng không có đơn mã ATC A02BC, gãy xương và "
+                                       "ung thư theo mã ICD-10 trong 12 tháng trước mốc 0; chỗ chưa khớp: hồ sơ không "
+                                       "ghi thuốc mua ngoài nên người tự mua thuốc có thể lọt vào"),
+        "chien_luoc_dieu_tri": ("Chiến lược 1: khởi trị thuốc ức chế bơm proton liều chuẩn tại lần khám mốc 0 và duy "
+                                "trì theo chỉ định của bác sĩ điều trị; chiến lược 2: không khởi trị tại lần khám mốc "
+                                "0 (chăm sóc thường quy, vẫn được khởi trị về sau nếu có chỉ định); không dùng khoảng "
+                                "ân hạn — hai chiến lược phân biệt được ngay tại mốc 0; ngừng hay đổi thuốc sau mốc 0 "
+                                "không đổi nhóm; vận hành bằng dữ liệu: đơn cấp mã ATC A02BC tại lần khám mốc 0, số "
+                                "tháng có thuốc sau mốc 0 chỉ để mô tả tuân thủ"),
+        "phan_nhom_moc_khoi_dau": ("Thử nghiệm đích phân bổ ngẫu nhiên người đủ tiêu chuẩn vào một trong hai chiến "
+                                   "lược, nhãn mở — người tham gia và bác sĩ biết chiến lược nhận; bản mô phỏng xếp "
+                                   "mỗi người vào một chiến lược tại mốc 0 theo đơn cấp ở lần khám đủ tiêu chuẩn đầu "
+                                   "tiên trong giai đoạn dữ liệu; mốc 0 trùng lúc đủ tiêu chuẩn, lúc phân nhóm và lúc "
+                                   "bắt đầu theo dõi; kết thúc theo dõi ở gãy xương, tử vong, mất dấu (không còn lần "
+                                   "khám nào trong 12 tháng) hoặc tròn 3 năm — tử vong và mất dấu xác định từ hồ sơ "
+                                   "bệnh viện"),
+        "ket_cuc_thu_nghiem_dich": ("Gãy xương mọi vị trí trong 3 năm kể từ mốc 0 là kết cục chính của thử nghiệm "
+                                    "đích; xác định bằng mã ICD-10 nhóm S22, S32, S42, S52, S72, S82 kèm phim X-quang "
+                                    "trong hồ sơ; kiểm lại 10% hồ sơ có mã gãy xương bằng đọc phim để ước lượng giá "
+                                    "trị dự báo dương của cách xác định"),
+        "tuong_phan_nhan_qua": ("Hiệu ứng theo ý định điều trị (ITT) là tương phản chính: so sánh nguy cơ gãy xương 3 "
+                                "năm giữa hai nhóm xếp tại mốc 0, bất kể tuân thủ chiến lược về sau; thước đo tuyệt "
+                                "đối là hiệu nguy cơ, thước đo tương đối là tỷ số nguy cơ có trọng số; hiệu ứng theo "
+                                "đề cương (tuân thủ trọn chiến lược) cần trọng số theo thời gian cho nhiễu thay đổi "
+                                "theo thời gian nên không ước lượng ở đề tài này"),
+        "gia_dinh_dinh_danh": ("Hiệu ứng theo ý định điều trị được định danh khi hai nhóm hoán đổi được có điều kiện "
+                               "theo biến gây nhiễu đo tại mốc 0 (không có nhiễu không đo được — thay cho phân bổ ngẫu "
+                               "nhiên), có tính dương (mọi tổ hợp biến nền đều có người ở cả hai chiến lược) và chiến "
+                               "lược đủ rõ; biến gây nhiễu chọn theo DAG: tuổi từ hồ sơ, corticoid toàn thân từ đơn "
+                               "cấp trong 12 tháng trước mốc 0, loãng xương từ mã chẩn đoán ICD-10 M80–M81 trước mốc "
+                               "0; mất dấu giả định không phụ thuộc kết cục khi đã biết các biến này"),
+        # câu chép NGUYÊN VĂN cụm neo của phân tích ATT ở SAP §9 (đặc tả G6 `DN_att`) — mệnh đề phân tích phụ ở SAP §18
+        # phải truy nguyên được về một mục đặc tả (`chay_sap_g6.kiem_phu_sap`), nếu không G6 từ chối chạy
+        "phan_tich_bo_sung_mo_phong": ("Định trước (SAP §9) — ước lượng ATT (trọng số 1 và e/(1 − e)) thay cho "
+                                       "ATE, để đánh giá độ vững của kết quả trước lựa chọn quần "
+                                       "thể đích; nhóm nhỏ theo giới chỉ mang tính thăm dò")})
+    hs = copy.deepcopy(dx["ho_so_tron_vong"])
+    hs["G2"] = {**hs["G2"], "public_title": "Khởi trị PPI và gãy xương ở người cao tuổi — mô phỏng thử nghiệm đích"}
+    dg = hs["dien_giai"]
+    dg["bang"] = [{**d, "ket_cuc": d["ket_cuc"].replace("Gãy xương mọi vị trí trong 3 năm",
+                                                          "Gãy xương mọi vị trí trong 3 năm (ý định điều trị)")}
+                  for d in dg["bang"]]
+    dg["muc_2"] = dg["muc_2"].replace("Nếu cả quần thể dùng PPI kéo dài", "Theo ý định điều trị, nếu cả quần thể "
+                                                                         "được khởi trị PPI")
+    dg["muc_4"] = ("Điểm mạnh: câu hỏi được đặc tả thành đề cương thử nghiệm đích trước khi phân tích — người mới khởi "
+                   "trị, mốc 0 trùng lúc đủ tiêu chuẩn và phân nhóm nên tránh được sai lệch thời gian bất tử; cân bằng "
+                   "các biến gây nhiễu định trước được kiểm trước khi đọc kết cục; cỡ mẫu {dx_n} người tính theo hệ số "
+                   "phóng đại phương sai của trọng số (Austin 2021); kiểm chéo R khớp. Hạn chế: khác biệt giữa thử "
+                   "nghiệm đích và bản mô phỏng — không phân bổ ngẫu nhiên nên kết quả chỉ nhân quả khi giả định không "
+                   "có nhiễu không đo được đúng (thể trạng, té ngã chưa đo); thuốc mua ngoài không ghi trong hồ sơ; "
+                   "chỉ ước lượng hiệu ứng theo ý định điều trị; kết quả khái quát cho người từ 60 tuổi khám ngoại trú "
+                   "ở cơ sở tương tự.")
+    tl = dict(hs["tra_loi_G7"])
+    tl.update({
+        r"khong dien truoc khi phan tich": ("Trong {dx_n} người mới khởi trị hoặc không khởi trị, sau trọng số IPTW "
+                                            "(|SMD| lớn nhất {dx_smd_max}), chiến lược khởi trị PPI đi kèm nguy cơ gãy "
+                                            "xương 3 năm cao hơn {dx_rd} điểm phần trăm theo ý định điều trị (KTC 95% "
+                                            "{dx_rd_duoi}–{dx_rd_tren}); tỷ số nguy cơ có trọng số {dx_rr} (KTC 95% "
+                                            "{dx_rr_duoi}–{dx_rr_tren})."),
+        r"^conclusions?$|2.3 cau tom tat": ("Ở người từ 60 tuổi khám ngoại trú, mô phỏng thử nghiệm đích bằng hồ sơ "
+                                            "điện tử cho thấy khởi trị PPI liên quan với nguy cơ gãy xương cao hơn, "
+                                            "hiệu số tuyệt đối nhỏ, nếu giả định không có nhiễu không đo được là "
+                                            "đúng. Cần rà chỉ định trước khi khởi trị PPI."),
+        r"mesh terms": ("Proton Pump Inhibitors; Fractures, Bone; Aged; Propensity Score; Cohort Studies; Causality")})
+    hs["tra_loi_G7"] = list(tl.items())
+    hs["phan_bien_G8"] = {
+        **hs["phan_bien_G8"],
+        "ten_bai": "Khởi trị PPI và gãy xương ở người từ 60 tuổi — mô phỏng thử nghiệm đích",
+        "thiet_ke": "Nghiên cứu quan sát mô phỏng thử nghiệm đích (hồ sơ điện tử, người mới khởi trị, IPTW)",
+        "checklist": "TARGET 2025"}
+    g10 = dict(hs["dac_ta_G10"])
+    g10.update({
+        # TARGET 2025 mục 16 — kế hoạch bàn hạn chế ở đề cương (5.5): khác biệt đích–mô phỏng + nhiễu không đo được
+        "limitations": ("Một cơ sở ngoại trú; khác biệt giữa thử nghiệm đích và bản mô phỏng — hồ sơ không ghi thuốc "
+                        "mua ngoài nên chiến lược khởi trị có thể bị phân loại sai, và không ước lượng hiệu ứng theo "
+                        "đề cương; nhiễu không đo được (thể trạng, nguy cơ té ngã) có thể còn sau trọng số vì giả định "
+                        "hoán đổi có điều kiện không kiểm được bằng dữ liệu; kết cục dựa hồ sơ có phim — có thể bỏ sót "
+                        "gãy không đi khám"),
+        "bias_controls": ("Đặc tả thử nghiệm đích trước khi phân tích; người mới khởi trị (khoảng rửa thuốc 12 tháng); "
+                          "mốc 0 trùng lúc đủ tiêu chuẩn và phân nhóm; IPTW theo DAG, kiểm cân bằng trước khi đọc kết "
+                          "cục"),
+        "summary": ("Bối cảnh: chưa có thử nghiệm ngẫu nhiên về khởi trị PPI và gãy xương ở người cao tuổi. Mục tiêu: "
+                    "ước lượng hiệu nguy cơ gãy xương 3 năm giữa khởi trị và không khởi trị PPI. Phương pháp: mô phỏng "
+                    "thử nghiệm đích bằng hồ sơ bệnh án điện tử (người mới khởi trị, tương phản theo ý định điều trị), "
+                    "trọng số nghịch đảo xác suất điều trị theo điểm xu hướng; báo cáo theo TARGET 2025.")})
+    hs["dac_ta_G10"] = g10
+    # TARGET 2025 mục 10, 11, 16 — điều chỉ biết sau khi chạy dữ liệu: lời khai tác giả G7 theo khoá `bao_cao_tac_gia`
+    # của sổ biến thể (bộ giả lập chép trước lượt sinh bản thảo — `_khai_truoc_ban_thao`)
+    hs["tac_gia_G7"] = {**(hs.get("tac_gia_G7") or {}), "bien_the_bao_cao": {
+        "theo_doi_thuc_te": ("Thời gian theo dõi trung vị gần 3 năm ở cả hai chiến lược; người kết thúc theo dõi trước "
+                             "3 năm chủ yếu do mất dấu (không còn lần khám), tỷ lệ tương tự giữa hai nhóm; tử vong "
+                             "trước gãy xương được ghi nhận riêng theo từng chiến lược"),
+        "du_lieu_thieu_thuc_te": ("Tuổi, đơn thuốc và mã chẩn đoán đủ ở mọi người đủ tiêu chuẩn vì lấy từ trường bắt "
+                                  "buộc của hồ sơ; người thiếu kết cục 3 năm được mô tả theo từng chiến lược và loại "
+                                  "khỏi phân tích ca đầy đủ theo SAP §6"),
+        "khac_biet_dich_mo_phong": ("Bản mô phỏng khác thử nghiệm đích ở ba điểm: không phân bổ ngẫu nhiên (thay bằng "
+                                    "giả định không có nhiễu không đo được sau trọng số), thuốc mua ngoài không ghi "
+                                    "trong hồ sơ, và chỉ ước lượng hiệu ứng theo ý định điều trị; thể trạng và nguy cơ "
+                                    "té ngã chưa đo được có thể làm ước lượng cao hơn thực")}}
+    tt["ho_so_tron_vong"] = hs
+    return tt
 
 
 #: 06/12/2026 (phần B M4 — kịch bản trọn vòng kết cục ĐẾM): tham số MÔ PHỎNG. Tỷ suất nền r0 = 0,10 liều bỏ lỡ mỗi ngày

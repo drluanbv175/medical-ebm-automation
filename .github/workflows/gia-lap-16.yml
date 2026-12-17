@@ -156,6 +156,8 @@ jobs:
           # 16/12/2026 — đồng thuận chuyên gia Delphi (3 vòng, 12 mục, ngưỡng 75%): phân loại theo vòng, độ ổn định;
           # G3 theo số chuyên gia mời / phản hồi tối thiểu; ACCORD 2024 thay STROBE
           - { kb: cross_sectional_dong_thuan_delphi, node: "test_gia_lap_bien_the_kho[cross_sectional_dong_thuan_delphi]" }
+          # 16/12/2026 (loại 5/23): mô phỏng thử nghiệm đích (TARGET 2025) — biến thể target_trial_emulation
+          - { kb: cohort_mo_phong_thu_nghiem_dich, node: "test_gia_lap_bien_the_kho[cohort_mo_phong_thu_nghiem_dich]" }
           # 17/11/2026 — 8 kịch bản CHÂN THỰC (phiếu nhiều phần, sàng lọc, nhánh, calc, dữ liệu sinh từ từ điển G5) +
           # phép kiểm độ chính xác: ước lượng chính phải tìm lại tham số dùng để sinh dữ liệu (tools/gia_lap_chan_thuc.py)
           - { kb: rct_chan_thuc, node: "test_gia_lap_chan_thuc[rct_chan_thuc]" }

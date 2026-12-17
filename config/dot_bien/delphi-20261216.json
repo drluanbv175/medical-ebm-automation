@@ -21,16 +21,16 @@
    "ma": "DP-K17-THAY-STROBE",
    "chot": "[Delphi] K17: ACCORD thay STROBE/RECORD/CROSS của mã chuỗi cắt ngang",
    "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
-   "cu": "\"ACCORD 2024\": (\"STROBE 2007\", \"RECORD 2015\", \"CROSS 2021\")}",
-   "moi": "\"ACCORD 2024\": ()}",
+   "cu": "\"ACCORD 2024\": (\"STROBE 2007\", \"RECORD 2015\", \"CROSS 2021\"),",
+   "moi": "\"ACCORD 2024\": (),",
    "test": "tests/test_bien_the_delphi_20261216.py"
   },
   {
    "ma": "DP-K18-THAY-STROBE",
    "chot": "[Delphi] K18: ACCORD thay STROBE/RECORD/CROSS ở bản thảo",
    "tep": "tools/tieu_chi_ban_thao.py",
-   "cu": "    \"ACCORD 2024\": (\"STROBE 2007\", \"RECORD 2015\", \"CROSS 2021\")}",
-   "moi": "    \"ACCORD 2024\": ()}",
+   "cu": "    \"ACCORD 2024\": (\"STROBE 2007\", \"RECORD 2015\", \"CROSS 2021\"),",
+   "moi": "    \"ACCORD 2024\": (),",
    "test": "tests/test_bien_the_delphi_20261216.py"
   },
   {

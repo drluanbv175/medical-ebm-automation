@@ -1007,6 +1007,8 @@ NGUON_CHUAN: Dict[str, str] = {
     "GRAMMS 2008": "O'Cathain A et al. J Health Serv Res Policy 2008;13(2):92-8 (PMID 18416914)",
     "SQUIRE 2.0": "Ogrinc G et al. BMJ Qual Saf 2016;25(12):986-992 (PMID 26369893)",
     "StaRI 2017": "Pinnock H et al. BMJ 2017;356:i6795, doi:10.1136/bmj.i6795 (PMID 28264797)",
+    "TARGET 2025": ("Cashin AG et al. BMJ 2025;390:e087179, doi:10.1136/bmj-2025-087179 (PMID 40903028); "
+                    "JAMA 2025;334(12):1084-93 (PMID 40899949)"),
     "CHEERS 2022": "Husereau D et al. BMJ 2022;376:e067975 (PMID 35017145)",
     "TREND 2004": "Des Jarlais DC et al. Am J Public Health 2004;94(3):361-6 (PMID 14998794)",
     "CARE 2013": "Gagnier JJ et al. J Med Case Rep 2013;7:223 (PMID 24228906)",
@@ -1082,9 +1084,13 @@ CHUAN_BIEN_THE_LA = "(biến thể không xác định)"
 #: 16/12/2026 (đồng thuận Delphi): ACCORD 2024 là chuẩn của nghiên cứu đồng thuận (Gattrell 2024, PMID 38261576) —
 #: hội đồng chuyên gia chọn có chủ đích, đơn vị phân tích là mục; STROBE/RECORD/CROSS (mẫu dịch tễ, khảo sát quần thể)
 #: không áp ⇒ ACCORD thay chuẩn cơ sở của mã chuỗi cắt ngang.
+#: 16/12/2026 (mô phỏng thử nghiệm đích): TARGET 2025 tự nhận là hướng dẫn ĐỘC LẬP cho nghiên cứu quan sát mô phỏng
+#: thử nghiệm đích (Cashin 2025, PMID 40903028/40899949 — «intended as a standalone reporting guideline») ⇒ thay
+#: STROBE/RECORD của mã chuỗi thuần tập; nguồn dữ liệu thường quy đã có ở TARGET mục 5, 7a, 7e.
 _THAY_BOI_BIEN_THE: Dict[str, Tuple[str, ...]] = {"CONSORT-SW 2018": ("CONSORT Cluster 2012",),
                                                    "CARE 2013": ("STROBE 2007", "RECORD 2015", "CROSS 2021"),
-                                                   "ACCORD 2024": ("STROBE 2007", "RECORD 2015", "CROSS 2021")}
+                                                   "ACCORD 2024": ("STROBE 2007", "RECORD 2015", "CROSS 2021"),
+                                                   "TARGET 2025": ("STROBE 2007", "RECORD 2015")}
 
 
 def bien_the_tu_meta(meta: object) -> str:
