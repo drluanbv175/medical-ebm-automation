@@ -7549,8 +7549,8 @@
    "ma": "M3-G6-BANG1-HB",
    "chot": "[điểm xu hướng Bảng 1] quần thể Bảng 1 đủ cả hiệp biến của mô hình điểm xu hướng",
    "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
-   "cu": "    if loai in (\"canh_tranh\", \"diem_xu_huong\", \"ca_thuan_tap\", \"sinh_thai\"):  # quần thể Bảng 1",
-   "moi": "    if loai in (\"canh_tranh\", \"ca_thuan_tap\", \"sinh_thai\"):  # quần thể Bảng 1",
+   "cu": "    if loai in (\"canh_tranh\", \"diem_xu_huong\", \"ca_thuan_tap\", \"sinh_thai\", \"di_truyen\"):\n        # quần thể Bảng 1",
+   "moi": "    if loai in (\"canh_tranh\", \"ca_thuan_tap\", \"sinh_thai\", \"di_truyen\"):\n        # quần thể Bảng 1",
    "test": "tests/test_diem_xu_huong_g6_20261206.py"
   },
   {
@@ -8157,8 +8157,8 @@
    "ma": "M5-G6-BANG1-LOAI",
    "chot": "đồng thuận có Bảng 1 riêng (một cột «Toàn bộ»)",
    "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
-   "cu": "\"diem_xu_huong\", \"nhi_thuc_am\", \"dong_thuan\", \"mot_nhanh\", \"n_cua_1\", \"delphi\", \"ca_thuan_tap\",\n                    \"sccs\", \"sinh_thai\"):",
-   "moi": "\"diem_xu_huong\", \"nhi_thuc_am\", \"mot_nhanh\", \"n_cua_1\", \"delphi\", \"ca_thuan_tap\",\n                    \"sccs\", \"sinh_thai\"):",
+   "cu": "\"diem_xu_huong\", \"nhi_thuc_am\", \"dong_thuan\", \"mot_nhanh\", \"n_cua_1\", \"delphi\", \"ca_thuan_tap\",\n                    \"sccs\", \"sinh_thai\", \"di_truyen\"):",
+   "moi": "\"diem_xu_huong\", \"nhi_thuc_am\", \"mot_nhanh\", \"n_cua_1\", \"delphi\", \"ca_thuan_tap\",\n                    \"sccs\", \"sinh_thai\", \"di_truyen\"):",
    "test": "tests/test_dong_thuan_g6_20261206.py"
   },
   {

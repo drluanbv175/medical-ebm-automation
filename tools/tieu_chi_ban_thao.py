@@ -296,7 +296,10 @@ THIET_KE_QS = (r"cắt ngang|thuần tập|đoàn hệ|bệnh[\s–-]*chứng|cr
                # 17/12/2026 (loại 9/23, trọn vòng `case_control_ca_bat_cheo`): ca bắt chéo chạy trên khuôn bệnh–chứng
                r"ca bắt chéo|case[\s–-]*crossover|"
                # 17/12/2026 (loại 11/23, trọn vòng `cross_sectional_sinh_thai`): sinh thái chạy trên khuôn cắt ngang
-               r"(nghiên cứu|thiết kế|phân tích) sinh thái|ecologic(al)? (study|design|analysis)")
+               r"(nghiên cứu|thiết kế|phân tích) sinh thái|ecologic(al)? (study|design|analysis)|"
+               # 17/12/2026 (loại 12/23, trọn vòng `case_control_di_truyen`): liên quan di truyền chạy trên
+               # khuôn bệnh–chứng
+               r"liên quan di truyền|genetic[\s–-]*association")
 #: tên sai lệch tiếng Việt và tiếng Anh (bảng sai lệch của bộ sinh G7 ghi «Selection bias», «Recall bias»…)
 NGUON_SAI_LECH = (r"(sai số|sai lệch) (chọn|thông tin|nhớ lại|đo lường|phân loại|do không trả lời|kỳ vọng xã hội)|"
                   r"nhiễu|(selection|information|recall|measurement|misclassification|non-?response|reporting|"
@@ -1553,6 +1556,64 @@ _CONSORT: Dict[str, tuple] = {
                khi=r"phân tích (phân nhóm|nhóm nhỏ)|nhiều kết cục phụ|subgroup"))),
 }
 
+
+# ─────────── CONSORT factorial 2023 (bản thảo thử nghiệm ngẫu nhiên giai thừa — biến thể factorial_rct) ───────────
+# 17/12/2026 (loại 13/23, trọn vòng `rct_giai_thua`): Kahan 2023 (JAMA 2023;330(21):2106-14, PMID 38051324). Mục 1b,
+# 7b, 13b, 14a ở đề cương là «bao_cao» không có tiêu chí ⇒ bản thảo giai thừa luôn «chưa đo được»; mục kết quả 13a,
+# 16, 17a, 18b chỉ có biểu thức KẾ HOẠCH của K17 ⇒ câu kế hoạch chép sang Kết quả đã đủ đạt dù không có con số. Ghi
+# đè: 1b theo Bảng 3 của Kahan 2023 (thiết kế giai thừa, các so sánh chính, số người phân bổ, kết quả mỗi so sánh chính
+# kèm độ chính xác, tương tác); 7b chỉ áp khi bản thảo nói có phân tích giữa kỳ; mục kết quả giữ yếu tố K17 và đòi SỐ.
+_yt_gt = lambda ma: TC._CONSORT_GIAI_THUA[ma][3]  # noqa: E731 — yếu tố K17 của mục (dùng lại, không chép biểu thức)
+_SO_NGUOI_GT = r"\d+\s*người[^.\n]{0,60}(được phân bổ|được (ngẫu nhiên|chia)|nhận can thiệp|được (đưa vào )?phân tích)"
+_KTC_SO_GT = TC._cung_cau(KTC_CO_SO_BT, TC.SO_SANH_CHINH + r"|(mỗi|từng) yếu tố|yếu tố (A|B)", 240)
+_KTC_SO_TUONG_TAC = TC._cung_cau(r"tương tác", KTC_CO_SO_BT, 200)
+_MAT_SO_GT = (r"(\d+\s*người|không có người nào)[^.\n]{0,60}(không nhận|mất theo dõi|bị loại|rút|ngừng|thiếu kết cục)")
+_GHI_DE.update({
+    ("CONSORT factorial 2023", "1b"): _g(
+        ("tom_tat",), "Tóm tắt theo Bảng 3 của Kahan 2023: thiết kế giai thừa, các so sánh chính, số người được "
+                      "phân bổ, kết quả của mỗi so sánh chính kèm độ chính xác và ước lượng tương tác.",
+        (_y("thiết kế giai thừa", TC.GIAI_THUA_RE),
+         _y("số người được phân bổ hoặc phân tích", _SO_NGUOI_GT, so_lieu=True),
+         _y("kết quả so sánh chính kèm KTC có số", _KTC_SO_GT, so_lieu=True),
+         _y("tương tác", r"tương tác|interaction"))),
+    ("CONSORT factorial 2023", "7b"): _g(
+        ("phuong_phap",), "Khi có phân tích giữa kỳ: giải thích và quy tắc dừng cho từng so sánh chính.",
+        (_y("quy tắc dừng theo so sánh chính", TC._cung_cau(r"quy tắc dừng|dừng sớm|ngưỡng dừng",
+                                                         TC.SO_SANH_CHINH + r"|(mỗi|từng) yếu tố", 200)),),
+        # «có phân tích giữa kỳ: không» (nhãn–giá trị bản thảo G7) KHÔNG phải có phân tích giữa kỳ — cùng điều kiện
+        # với mục quy tắc dừng của thử nghiệm không kém hơn (tieu_chi_chuan_de_cuong, 22/11/2026)
+        khi=r"(có|tiến hành|thực hiện|dự kiến) phân tích giữa kỳ(?!\s*:\s*(không|chưa))|interim analys",
+        ly_do="thử nghiệm không có phân tích giữa kỳ"),
+    ("CONSORT factorial 2023", "13a"): _g(
+        ("ket_qua",), "Cho từng so sánh chính (hoặc từng nhóm điều trị): số người được phân bổ ngẫu nhiên, nhận can "
+                      "thiệp dự định và được phân tích kết cục chính — có số.",
+        (*_yt_gt("13a"), _y("số người theo so sánh chính hoặc nhóm điều trị", _SO_NGUOI_GT, so_lieu=True))),
+    ("CONSORT factorial 2023", "13b"): _g(
+        ("ket_qua",), "Cho từng so sánh chính (hoặc từng nhóm điều trị): số người mất theo dõi hoặc bị loại sau ngẫu "
+                      "nhiên hoá, kèm lý do — có số.",
+        (_y("mất/loại theo so sánh chính hoặc nhóm điều trị", TC._cung_cau(
+            r"loại|mất|rút|ngừng|thiếu kết cục", TC.SO_SANH_CHINH + "|" + TC.NHOM_DIEU_TRI_GT + r"|(mỗi|từng) nhóm",
+            240)),
+         _y("số người mất/loại", _MAT_SO_GT, so_lieu=True))),
+    ("CONSORT factorial 2023", "14a"): _g(
+        ("phuong_phap", "ket_qua"), "Thời gian tuyển và theo dõi (cho từng yếu tố khi khác nhau) — có ngày tháng.",
+        (_y("thời gian tuyển và theo dõi", K.NGAY),)),
+    ("CONSORT factorial 2023", "16"): _g(
+        ("ket_qua",), "Cho từng so sánh chính: số người (mẫu số) trong từng phân tích và phân tích theo nhóm đã "
+                      "phân bổ ban đầu — có số.",
+        (*_yt_gt("16"), _y("số người của phân tích", r"\d+\s*người[^.\n]{0,80}(phân tích|mẫu số)|(phân tích|mẫu số)"
+                                                     r"[^.\n]{0,80}\d+\s*người", so_lieu=True))),
+    ("CONSORT factorial 2023", "17a"): _g(
+        ("ket_qua",), "Cho từng so sánh chính: hiệu ứng ước tính kèm độ chính xác (KTC 95%), và ước lượng tương tác "
+                      "kèm độ chính xác cho kết cục chính — có số.",
+        (_y("hiệu ứng so sánh chính kèm KTC có số", _KTC_SO_GT, so_lieu=True),
+         _y("tương tác kèm KTC có số", _KTC_SO_TUONG_TAC, so_lieu=True))),
+    ("CONSORT factorial 2023", "18b"): _g(
+        ("ket_qua",), "Luồng người tham gia và kết cục trình bày theo TỪNG nhóm điều trị (chứng kép, chỉ A, chỉ B, "
+                      "A + B), bên cạnh theo so sánh chính — có số.",
+        (*_yt_gt("18b"), _y("số liệu theo nhóm điều trị", TC._cung_cau(TC.NHOM_DIEU_TRI_GT, r"\d", 120),
+                            so_lieu=True))),
+})
 
 #: 05/12/2026 (chip «K18 bản thảo áp chuẩn của biến thể», trọn vòng `rct_buoc_thang`): CONSORT 2025 22a/25 đòi số và
 #: bảng nền «theo từng NHÓM» — thử nghiệm bậc thang và bắt chéo không có nhóm song song. Chuẩn của biến thể thay đơn vị

@@ -694,6 +694,16 @@ def _so_do(nc: NguCanh) -> Khung:
         buoc, tach = [], []
         # tên giữ cụm «chọn đối tượng» — hình bắt buộc của mã chuỗi cắt ngang (`BAT_BUOC["cross_sectional"]`, K9)
         ten = "Sơ đồ chọn đối tượng nghiên cứu sinh thái: khu vực của khung mẫu, khu vực bị loại và khu vực phân tích"
+    elif nc.bien_the == "genetic_association":
+        # 17/12/2026 (loại 12/23 — liên quan di truyền): khuôn bệnh–chứng THÊM bước lấy mẫu sinh học và định
+        # kiểu gen (STREGA 2009 mục 13a). Hộp lấy ĐÚNG khuôn G6 tạo
+        # (`ve_bieu_do.MAU_SO_DO_LUONG_BIEN_THE["di_truyen"]`).
+        import ve_bieu_do as VB  # noqa: PLC0415
+
+        mau_bt = [] if nc.luong else VB.mau_so_do_luong("case_control", nc.hoi_cuu, bien_the="di_truyen")
+        buoc, tach = [], []
+        ten = ("Sơ đồ chọn đối tượng nghiên cứu liên quan di truyền: ca bệnh và chứng tiềm năng, người định "
+               "kiểu gen được và người đưa vào phân tích")
     elif nc.bien_the == "self_controlled_case_series":
         # 17/12/2026 (loại 10/23 — chuỗi ca tự đối chứng): ca xác định → ca có phơi nhiễm trong giai đoạn quan sát →
         # phân tích, MỘT trục (không nhóm so sánh) — khuôn thuần tập «nhóm phơi nhiễm / không phơi nhiễm» sai cho thiết
@@ -715,6 +725,17 @@ def _so_do(nc: NguCanh) -> Khung:
         buoc, tach = [], []
         # tên giữ cụm «chọn đối tượng» — hình bắt buộc của mã chuỗi thuần tập (`BAT_BUOC["cohort"]`, K9)
         ten = "Sơ đồ chọn đối tượng nghiên cứu ca–thuần tập: thuần tập nguồn, tiểu thuần tập và ca (theo STROBE)"
+    elif nc.bien_the == "factorial_rct":
+        # 17/12/2026 (loại 13/23 — thử nghiệm giai thừa 2 × 2): khuôn CONSORT với BỐN nhánh, một nhánh cho mỗi nhóm
+        # điều trị (CONSORT giai thừa 2023, PMID 38051324, mục 13a theo từng nhóm) — khuôn RCT hai nhánh không cho
+        # thấy số được phân bổ, nhận can thiệp và phân tích của từng tổ hợp yếu tố. Hộp lấy ĐÚNG khuôn G6 tạo
+        # (`ve_bieu_do.MAU_SO_DO_LUONG_BIEN_THE["giai_thua"]`).
+        import ve_bieu_do as VB  # noqa: PLC0415
+
+        mau_bt = [] if nc.luong else VB.mau_so_do_luong("rct", nc.hoi_cuu, bien_the="giai_thua")
+        buoc, tach = [], []
+        ten = ("Sơ đồ tuyển chọn, phân bổ, theo dõi và phân tích người tham gia theo bốn nhóm điều trị của thiết kế "
+               "giai thừa 2 × 2 (theo CONSORT)")
     elif tk == "rct":
         nhom = [c.split(" (n =")[0] for c in _cot_nhom(nc, _bien_nhom(nc), ("Nhóm can thiệp", "Nhóm chứng"))]
         buoc = [("Đánh giá tính đủ điều kiện " + n,
@@ -2120,6 +2141,27 @@ def _khung_an_toan(nc: NguCanh) -> List[Khung]:
                       _ghi_chu(cot, dong, ["Mỗi biến cố được quy về điều kiện đang nhận, chu kỳ và giai đoạn xảy ra. "
                                            "Mẫu số của mỗi cột là số người có theo dõi trong điều kiện đó; mỗi người "
                                            "được tính một lần cho mỗi loại biến cố trong mỗi cột."]))]
+    if nc.bien_the == "factorial_rct":
+        # 17/12/2026 (loại 13/23 — giả lập trọn vòng rct_giai_thua): CONSORT giai thừa 2023 mục 19 đòi tác hại theo
+        # TỪNG so sánh chính và mục 18b theo TỪNG nhóm điều trị. Khuôn song song lấy hai cột của MỘT biến nhóm (yếu tố
+        # A) ⇒ bảng im lặng bỏ mất yếu tố B. Cột theo bốn nhóm điều trị: mỗi so sánh chính cộng được từ hai cặp cột.
+        pn = [str(r.get("khai_niem") or r.get("bien") or "").strip() for r in nc.ma_tran
+              if (r.get("vai_tro") or "") == "phoi_nhiem"][:2]
+        ten_a, ten_b = (pn + ["yếu tố A", "yếu tố B"])[0], (pn + ["yếu tố A", "yếu tố B"])[1]
+        bc = [r for r in nc.ma_tran if (r.get("vai_tro") or "") == "ton_hai"]
+        nhom4 = ("Chứng kép", "Chỉ A", "Chỉ B", "A + B")
+        dong = [[_nhan_bien(nc, r["bien"].strip(), r.get("khai_niem") or ""), *[f"{X} ({X})"] * 4] for r in bc]
+        da_co = {d[0].casefold() for d in dong}
+        mac_dinh = ("Biến cố bất lợi nghiêm trọng", "Ngừng can thiệp do biến cố bất lợi")
+        dong += [[t, *[f"{X} ({X})"] * 4] for t in mac_dinh if t.casefold() not in da_co]
+        cot = ["Biến cố"] + [f"{g}: n (%)" for g in nhom4]
+        return [Khung("bang", "Biến cố bất lợi theo bốn nhóm điều trị", cot, dong,
+                      _ghi_chu(cot, dong, [f"Biến cố bất lợi được báo theo từng so sánh chính — yếu tố A ({ten_a}): "
+                                           "cột «Chỉ A» và «A + B» so với «Chứng kép» và «Chỉ B»; yếu tố B "
+                                           f"({ten_b}): cột «Chỉ B» và «A + B» so với «Chứng kép» và «Chỉ A» — và "
+                                           "theo từng nhóm điều trị (CONSORT giai thừa 2023 mục 18b, 19). Mỗi người "
+                                           "được tính một lần cho mỗi loại biến cố; phân độ mức nặng theo định nghĩa ở "
+                                           "mục an toàn."]))]
     nhom = [c.split(" (n =")[0] for c in _cot_nhom(nc, _bien_nhom(nc), ("Nhóm can thiệp", "Nhóm chứng"))[:2]]
     # 05/12/2026: biến vai «ton_hai» của ma trận (SAP §15) là nguồn chính của bảng tác hại; dò khái niệm theo từ khoá
     # chỉ còn cho ma trận cũ chưa có vai này. Hàng mặc định trùng tên với một biến đã khai thì không lặp lại.

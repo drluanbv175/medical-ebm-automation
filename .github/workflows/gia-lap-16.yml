@@ -170,6 +170,10 @@ jobs:
           - { kb: cohort_sccs, node: "test_gia_lap_bien_the_kho[cohort_sccs]" }
           # 17/12/2026 (loại 11/23): nghiên cứu sinh thái, nhị thức âm offset log số ca kỳ vọng (STROBE 2007)
           - { kb: cross_sectional_sinh_thai, node: "test_gia_lap_bien_the_kho[cross_sectional_sinh_thai]" }
+          # 17/12/2026 (loại 12/23): liên quan di truyền, logistic cộng tính theo kiểu gen (STREGA 2009)
+          - { kb: case_control_di_truyen, node: "test_gia_lap_bien_the_kho[case_control_di_truyen]" }
+          # 17/12/2026 (loại 13/23): thử nghiệm giai thừa 2 × 2, phân tích giai thừa + tương tác (CONSORT giai thừa 2023)
+          - { kb: rct_giai_thua, node: "test_gia_lap_bien_the_kho[rct_giai_thua]" }
           # 17/11/2026 — 8 kịch bản CHÂN THỰC (phiếu nhiều phần, sàng lọc, nhánh, calc, dữ liệu sinh từ từ điển G5) +
           # phép kiểm độ chính xác: ước lượng chính phải tìm lại tham số dùng để sinh dữ liệu (tools/gia_lap_chan_thuc.py)
           - { kb: rct_chan_thuc, node: "test_gia_lap_chan_thuc[rct_chan_thuc]" }

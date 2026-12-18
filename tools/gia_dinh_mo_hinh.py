@@ -328,6 +328,10 @@ def _dac_thu(loai: str, dt: dict, tom: dict) -> List[Dict[str, Any]]:
         return _sccs(dt)
     if loai == "sinh_thai":  # 17/12/2026 (loại 11/23)
         return _sinh_thai(dt)
+    if loai == "di_truyen":  # 17/12/2026 (loại 12/23)
+        return _di_truyen(dt)
+    if loai == "giai_thua":  # 17/12/2026 (loại 13/23)
+        return _giai_thua(dt)
     if loai == "diem_xu_huong":
         return _diem_xu_huong(dt)
     if loai == "nhi_thuc_am":
@@ -820,6 +824,114 @@ def _sinh_thai(dt: dict) -> List[Dict[str, Any]]:
         ra.append(_kiem("sinh_thai", "khu_vuc_moi_tham_so", "Số khu vực trên mỗi tham số của mô hình", "thong_tin",
                         f"{n} khu vực / {k} tham số = {_so(n / k, 1)}",
                         ghi_chu="chỉ báo — ít khu vực trên mỗi tham số làm hệ số kém ổn định"))
+    return ra
+
+
+def _giai_thua(dt: dict) -> List[Dict[str, Any]]:
+    """Thử nghiệm giai thừa (họ «giai_thua», `mo_hinh_giai_thua.phan_tich`) — 17/12/2026, loại 13/23. Số liệu từ tóm
+    tắt — không tính lại. Phần dư phân phối chuẩn (Shapiro–Wilk), phương sai bốn nhóm điều trị đồng nhất
+    (Brown–Forsythe), mỗi nhóm điều trị đủ người, và giả định KHÔNG tương tác của phân tích giai thừa đặt cạnh ước lượng
+    tương tác (CONSORT giai thừa 2023 mục 12a, 17a — Kahan 2023, PMID 38051324; Montgomery 2003, PMID 14633287)."""
+    ra: List[Dict[str, Any]] = []
+    gd = dt.get("gia_dinh") if isinstance(dt.get("gia_dinh"), dict) else {}
+    for khoa, ma, ten, loi in (
+            ("shapiro_p", "phan_du_chuan", "Phần dư mô hình giai thừa phân phối chuẩn (Shapiro–Wilk)",
+             "phần dư lệch chuẩn — với cỡ mẫu lớn hiệu số trung bình vẫn vững; xử lý theo SAP §5"),
+            ("bf_p", "dong_nhat_phuong_sai", "Phương sai kết cục bốn nhóm điều trị đồng nhất (Brown–Forsythe)",
+             "phương sai khác nhau giữa các nhóm điều trị — xử lý theo SAP §5, bộ máy không tự đổi phương pháp")):
+        p = _p(gd.get(khoa))
+        if p is None:
+            ra.append(_kiem("giai_thua", ma, ten, "chua_do",
+                            ghi_chu="tóm tắt không có kiểm định này (quá 5000 người hoặc thiếu nhóm)"))
+        else:
+            gt = f"p {'< 0,0001' if p < 1e-4 else '= ' + _so(p)}"
+            ra.append(_kiem("giai_thua", ma, ten, "dat", gt) if p >= NGUONG_P else
+                      _kiem("giai_thua", ma, ten, "vi_pham", gt, None, None, loi))
+    tt = ((dt.get("tuong_tac") or {}).get("uoc") or {}) if isinstance(dt.get("tuong_tac"), dict) else {}
+    ten = "Giả định không tương tác của phân tích giai thừa đặt cạnh ước lượng tương tác A × B"
+    ci = tt.get("ci_95") if isinstance(tt, dict) else None
+    if not isinstance(ci, (list, tuple)) or len(ci) != 2:
+        ra.append(_kiem("giai_thua", "khong_tuong_tac", ten, "chua_do", ghi_chu="tóm tắt không có ước lượng tương tác"))
+    else:
+        gt = f"tương tác {_so(_p(tt.get('uoc')), 3)} (KTC 95% {_so(_p(ci[0]), 3)} đến {_so(_p(ci[1]), 3)})"
+        co_tt = (_p(ci[0]) or 0) > 0 or (_p(ci[1]) or 0) < 0
+        ra.append(_kiem("giai_thua", "khong_tuong_tac", ten, "thong_tin", gt, None, None,
+                        ("KTC của tương tác không chứa 0 — hiệu ứng của mỗi yếu tố phụ thuộc mức của yếu tố kia; bộ "
+                         "máy GIỮ phân tích giai thừa định trước và báo kèm hiệu ứng theo mức của yếu tố kia")
+                        if co_tt else ("KTC của tương tác chứa 0 nhưng thử nghiệm không đủ lực phát hiện tương tác — "
+                                       "không kết luận là không có tương tác")))
+    dem = dt.get("dem_nhom") if isinstance(dt.get("dem_nhom"), dict) else {}
+    ten3 = "Mỗi nhóm điều trị đủ người (≥ 2 để ước lượng phương sai trong nhóm)"
+    if not dem:
+        ra.append(_kiem("giai_thua", "o_nhom", ten3, "chua_do", ghi_chu="tóm tắt không có số người theo nhóm điều trị"))
+    else:
+        gt = " · ".join(f"{m} = {dem[m]}" for m in ("00", "10", "01", "11") if m in dem)
+        ra.append(_kiem("giai_thua", "o_nhom", ten3, "dat", gt))
+    n, k = dt.get("n"), dt.get("so_tham_so")
+    if isinstance(n, int) and isinstance(k, int) and k > 0:
+        ra.append(_kiem("giai_thua", "nguoi_moi_tham_so", "Số người trên mỗi tham số của mô hình giai thừa",
+                        "thong_tin", f"{n} người / {k} tham số = {_so(n / k, 1)}",
+                        ghi_chu="chỉ báo — ít người trên mỗi tham số làm hệ số kém ổn định"))
+    return ra
+
+
+def _di_truyen(dt: dict) -> List[Dict[str, Any]]:
+    """Liên quan di truyền (họ «di_truyen», `mo_hinh_lien_quan_di_truyen.phan_tich`) — 17/12/2026, loại 12/23. Số liệu
+    từ tóm tắt — không tính lại. Cân bằng Hardy–Weinberg ở nhóm CHỨNG (STREGA 2009 mục 9c, PMID 19189221: lệch là dấu
+    hiệu lỗi định kiểu gen hoặc phân tầng quần thể — kiểm định CHÍNH XÁC, Wigginton 2005), mô hình di truyền định trước
+    (cộng tính) so với mô hình kiểu gen 2 bậc tự do, ô kiểu gen × nhóm nhỏ (xấp xỉ Wald) và số người trên mỗi tham
+    số."""
+    import mo_hinh_lien_quan_di_truyen as MLDT  # noqa: PLC0415
+
+    ra: List[Dict[str, Any]] = []
+    hwe = dt.get("hwe_chung") if isinstance(dt.get("hwe_chung"), dict) else {}
+    ten = (f"Cân bằng Hardy–Weinberg ở nhóm chứng (kiểm định chính xác, p ≥ {MLDT.HWE_CANH_BAO:g} — STREGA 9c)")
+    p = _p(hwe.get("p_chinh_xac"))
+    if p is None:
+        ra.append(_kiem("di_truyen", "hardy_weinberg", ten, "chua_do",
+                        ghi_chu="tóm tắt không có kiểm định cân bằng Hardy–Weinberg ở nhóm chứng"))
+    else:
+        gt = (f"p {'< 0,0001' if p < 1e-4 else '= ' + _so(p)}; dị hợp quan sát "
+              f"{hwe.get('di_hop_quan_sat')} so với kỳ vọng {_so(_p(hwe.get('di_hop_ky_vong')), 1)}")
+        ra.append(_kiem("di_truyen", "hardy_weinberg", ten, "dat", gt) if p >= MLDT.HWE_CANH_BAO else
+                  _kiem("di_truyen", "hardy_weinberg", ten, "vi_pham", gt, None, None,
+                        "lệch cân bằng ở nhóm chứng — kiểm lỗi định kiểu gen và phân tầng quần thể; bộ máy KHÔNG tự "
+                        "loại biến thể, SAP §5 định quy tắc xử lý"))
+    mh = dt.get("mo_hinh_khac") if isinstance(dt.get("mo_hinh_khac"), dict) else {}
+    g2 = mh.get("kieu_gen_2df") if isinstance(mh.get("kieu_gen_2df"), dict) else None
+    ll, ten2 = _p(dt.get("ll")), "Mô hình cộng tính định trước so với mô hình kiểu gen 2 bậc tự do (tỷ số hợp lý)"
+    if g2 is None or ll is None or _p(g2.get("ll")) is None:
+        ra.append(_kiem("di_truyen", "mo_hinh_di_truyen", ten2, "chua_do",
+                        ghi_chu="không ước lượng được mô hình kiểu gen 2 bậc tự do (một ô kiểu gen rỗng) — chỉ có mô "
+                                "hình cộng tính" if g2 is None else "tóm tắt không có log hợp lý của hai mô hình"))
+    else:
+        from scipy.stats import chi2  # noqa: PLC0415
+
+        lr = max(2.0 * (float(g2["ll"]) - float(ll)), 0.0)
+        pl = float(chi2.sf(lr, 1))
+        gt = f"LR = {_so(lr, 2)}, 1 bậc tự do, p {'< 0,0001' if pl < 1e-4 else '= ' + _so(pl)}"
+        ra.append(_kiem("di_truyen", "mo_hinh_di_truyen", ten2, "dat", gt) if pl >= NGUONG_P else
+                  _kiem("di_truyen", "mo_hinh_di_truyen", ten2, "thong_tin", gt, None, None,
+                        "mô hình kiểu gen hợp dữ liệu hơn cộng tính — bộ máy GIỮ ước lượng chính theo SAP định trước, "
+                        "mô hình kiểu gen báo ở phân tích bổ sung"))
+    dem = dt.get("dem_kieu_gen") if isinstance(dt.get("dem_kieu_gen"), dict) else {}
+    o_nho = [f"{nh} × kiểu gen {k} = {dem[nh][k]}" for nh in ("ca", "chung") if isinstance(dem.get(nh), dict)
+             for k in ("0", "1", "2") if isinstance(dem[nh].get(k), int) and dem[nh][k] < 5]
+    ten3 = "Mỗi ô kiểu gen × nhóm ≥ 5 người (xấp xỉ Wald của tỷ số chênh)"
+    if not dem:
+        ra.append(_kiem("di_truyen", "o_kieu_gen", ten3, "chua_do", ghi_chu="tóm tắt không có bảng tần số kiểu gen"))
+    else:
+        gt = " · ".join(f"{nh} {dem[nh]['0']}/{dem[nh]['1']}/{dem[nh]['2']}" for nh in ("ca", "chung")
+                        if isinstance(dem.get(nh), dict))
+        ra.append(_kiem("di_truyen", "o_kieu_gen", ten3, "dat", gt) if not o_nho else
+                  _kiem("di_truyen", "o_kieu_gen", ten3, "thong_tin", gt + " — ô nhỏ: " + "; ".join(o_nho), None, None,
+                        "ô nhỏ làm KTC Wald kém chính xác; kiểm định xu hướng Cochran–Armitage và mô hình trội/lặn "
+                        "đứng cạnh để đối chiếu"))
+    n, k = dt.get("n"), dt.get("so_tham_so")
+    if isinstance(n, int) and isinstance(k, int) and k > 0:
+        ra.append(_kiem("di_truyen", "nguoi_moi_tham_so", "Số người trên mỗi tham số của mô hình cộng tính",
+                        "thong_tin", f"{n} người / {k} tham số = {_so(n / k, 1)}",
+                        ghi_chu="chỉ báo — ít người trên mỗi tham số làm hệ số kém ổn định"))
     return ra
 
 

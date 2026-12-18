@@ -2727,6 +2727,93 @@
     "vai": "he_thong",
     "ma": "khoa_he_thong"
    }
+  },
+  {
+   "ma": "TD-20261217-v1-76",
+   "phien_ban": 1,
+   "luc": "2026-12-17T08:16:15Z",
+   "ly_do": "Phạm vi mọi loại nghiên cứu, loại 12/23: biến thể nghiên cứu liên quan di truyền (genetic_association) trọn vòng G0→G10 — bộ máy logistic cộng tính + Hardy–Weinberg chính xác + xu hướng Cochran–Armitage (khớp R glm tới 1e-12), họ SAP di_truyen độc quyền, bộ tính số ca–chứng Slager & Schaid 2001, chuẩn STREGA 2009 cộng vào STROBE 2007; kịch bản case_control_di_truyen khoá gói G10; 51/51 đột biến bị bắt",
+   "tep": [
+    ".claude/agents/phan-tich-thong-ke.md",
+    ".claude/agents/thiet-ke-nghien-cuu.md",
+    ".github/workflows/gia-lap-16.yml",
+    "config/dot_bien/di-truyen-20261217.json",
+    "config/lop_quy_chuan.json",
+    "config/pham_vi_loai_nghien_cuu.json",
+    "config/phan_cong_cong_cu.json",
+    "runtime/manifests/agent_source_manifest.csv",
+    "tests/fixtures/gia_lap_a12/a12_theo_pmid.json",
+    "tests/test_bien_the_di_truyen_20261217.py",
+    "tests/test_bien_the_thiet_ke_20261201.py",
+    "tests/test_chuan_khau_9_10_20261122.py",
+    "tools/bien_the_thiet_ke.py",
+    "tools/chay_sap_g6.py",
+    "tools/co_mau_bien_the.py",
+    "tools/g6_quality_gate.py",
+    "tools/gia_dinh_mo_hinh.py",
+    "tools/gia_lap_bien_the_kho.py",
+    "tools/gia_lap_tron_vong.py",
+    "tools/hinh_g6.py",
+    "tools/hop_dong_sap.py",
+    "tools/khung_bieu_bang.py",
+    "tools/kiem_chuan_de_cuong_theo_muc.py",
+    "tools/kiem_gia_lap_16.py",
+    "tools/mo_hinh_lien_quan_di_truyen.py",
+    "tools/phan_tich_thiet_ke_dac_thu.py",
+    "tools/run_g6_auto.py",
+    "tools/run_g7_auto.py",
+    "tools/tieu_chi_ban_thao.py",
+    "tools/tieu_chi_chuan_de_cuong.py",
+    "tools/ve_bieu_do.py"
+   ],
+   "can_cu": [
+    {
+     "loai": "commit",
+     "gia_tri": "98f3a522"
+    },
+    {
+     "loai": "tieu_chi",
+     "gia_tri": "tests/test_bien_the_di_truyen_20261217.py"
+    },
+    {
+     "loai": "tieu_chi",
+     "gia_tri": "tools/kiem_gia_lap_16.py"
+    }
+   ],
+   "capa": null,
+   "tac_nhan": {
+    "vai": "he_thong",
+    "ma": "khoa_he_thong"
+   }
+  },
+  {
+   "ma": "TD-20261217-v1-77",
+   "phien_ban": 1,
+   "luc": "2026-12-17T08:26:26Z",
+   "ly_do": "Sổ đột biến loại 12/23 (liên quan di truyền): sửa sổ cùng lúc sửa chốt — 4 mục M3-G6-BANG1-HB, M5-G6-BANG1-LOAI, ST-SAP7-PHU-DINH, ST-K18-TEN-THIET-KE lệch mã sau khi thêm nhánh di_truyen; giữ nguyên ngữ nghĩa đột biến, đo lại 4/4 bị bắt",
+   "tep": [
+    "config/dot_bien/sinh-thai-20261217.json",
+    "config/dot_bien_dinh_ky.json"
+   ],
+   "can_cu": [
+    {
+     "loai": "commit",
+     "gia_tri": "7b30663d"
+    },
+    {
+     "loai": "tieu_chi",
+     "gia_tri": "tests/test_diem_xu_huong_g6_20261206.py"
+    },
+    {
+     "loai": "tieu_chi",
+     "gia_tri": "tools/kiem_gia_lap_16.py"
+    }
+   ],
+   "capa": null,
+   "tac_nhan": {
+    "vai": "he_thong",
+    "ma": "khoa_he_thong"
+   }
   }
  ]
 }

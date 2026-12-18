@@ -2068,6 +2068,34 @@
     "nt:tai_lap": "kiểm chéo độc lập bằng R (MASS::glm.nb, glm poisson và quasipoisson với offset log số ca kỳ vọng) và cú pháp SPSS GENLIN NEGBIN (khởi đầu từ ước lượng của bộ máy, θ ước lượng) trên cùng dữ liệu"
    }
   },
+  "mo_hinh_giai_thua.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "phan-tich-thong-ke",
+   "cong": ["G6"],
+   "nhiem_vu": ["G6-T1"],
+   "viec": "thử nghiệm ngẫu nhiên giai thừa 2 × 2: phân tích GIAI THỪA định trước (hồi quy tuyến tính kết cục theo hai biến chỉ báo yếu tố, hiệu chỉnh yếu tố kia và hiệp biến nền), ước lượng tương tác A × B và hiệu ứng mỗi yếu tố khi không có/khi có yếu tố kia, phân tích nhiều nhánh so với chứng kép, ước lượng thô, mô tả theo bốn nhóm điều trị và theo từng so sánh chính — một nguồn sự thật cho loại «giai_thua» của phân tích G6",
+   "nguoi_dung_phu": [],
+   "nguoi_kiem": [],
+   "chot_kiem": ["tools/kiem_cheo_g6.py", "tests/test_bien_the_giai_thua_20261217.py"],
+   "nguyen_tac": {
+    "nt:khoa_hoc": "cách phân tích ĐỊNH TRƯỚC là phân tích giai thừa có hiệu chỉnh yếu tố kia (CONSORT giai thừa 2023, PMID 38051324, mục 12a); tương tác luôn được ước lượng và báo kèm KTC 95% nhưng KHÔNG dùng để đổi cách phân tích (Montgomery 2003, PMID 14633287); yếu tố ngoài {0,1}, thiếu một trong bốn nhóm điều trị, ô dưới ngưỡng tối thiểu, vai trùng cột ⇒ từ chối, không tự sửa",
+    "nt:tai_lap": "kiểm chéo độc lập bằng R (lm cho mô hình chính, mô hình có số hạng tương tác, mô hình nhiều nhánh và mô hình thô; trung bình bốn nhóm điều trị) và cú pháp SPSS REGRESSION cho hệ số và sai số chuẩn của mô hình chính và mô hình tương tác trên cùng dữ liệu"
+   }
+  },
+  "mo_hinh_lien_quan_di_truyen.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "phan-tich-thong-ke",
+   "cong": ["G6"],
+   "nhiem_vu": ["G6-T1"],
+   "viec": "liên quan di truyền: hồi quy logistic theo mô hình CỘNG TÍNH (số bản sao alen thứ yếu), tỷ số chênh mỗi bản sao alen kèm KTC 95% Wald, kiểm định CHÍNH XÁC cân bằng Hardy–Weinberg ở nhóm chứng, kiểm định xu hướng Cochran–Armitage trên bảng kiểu gen, mô hình trội/lặn/kiểu gen 2 bậc tự do và ước lượng thô — một nguồn sự thật cho loại «di_truyen» của phân tích G6",
+   "nguoi_dung_phu": [],
+   "nguoi_kiem": [],
+   "chot_kiem": ["tools/kiem_cheo_g6.py", "tests/test_bien_the_di_truyen_20261217.py"],
+   "nguyen_tac": {
+    "nt:khoa_hoc": "mô hình di truyền ĐỊNH TRƯỚC là cộng tính, không chọn theo dữ liệu (STREGA 2009, PMID 19189221); cân bằng Hardy–Weinberg ở nhóm CHỨNG bằng kiểm định chính xác chứ không phải χ² (Wigginton 2005, PMID 15789306), lệch chỉ là CẢNH BÁO — bộ máy không tự loại biến thể; kiểm định xu hướng tính trên bảng kiểu gen, không theo alen (Sasieni 1997, PMID 9423247); kiểu gen ngoài {0,1,2}, nhóm ngoài {0,1}, biến thể đơn hình, mẫu thiếu một nhóm hay tách hoàn toàn ⇒ từ chối, không tự sửa",
+    "nt:tai_lap": "kiểm chéo độc lập bằng R (glm binomial cho mô hình cộng tính, thô, trội, lặn và 2 bậc tự do; kiểm định chính xác Hardy–Weinberg cài lại theo công thức đệ quy Wigginton 2005; xu hướng Cochran–Armitage tính thẳng từ bảng 2 × 3) và cú pháp SPSS GENLIN BINOMIAL LINK=LOGIT trên cùng dữ liệu"
+   }
+  },
   "mo_hinh_canh_tranh.py": {
    "pham_vi": "nghien_cuu",
    "chu": "phan-tich-thong-ke",

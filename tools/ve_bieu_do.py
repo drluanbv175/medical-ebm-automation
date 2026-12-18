@@ -208,6 +208,24 @@ DANH_MUC: Dict[str, Dict[str, Any]] = {
                                            "số khu vực phân tích (đơn vị là khu vực — Morgenstern 1995, PMID 7639884)",
                   "bat_buoc": ["so_do_luong", "forest_uoc_luong"], "khuyen_nghi": ["thieu", "phan_bo"],
                   "khi_phu_hop": {}},
+    # 17/12/2026 (loại 12/23 — liên quan di truyền, biến thể genetic_association): STROBE 13a + STREGA 2009
+    # mục 13a đòi thêm số người ĐỊNH KIỂU GEN ĐƯỢC ở từng nhóm ⇒ sơ đồ luồng hai trục có bước định kiểu gen;
+    # tỷ số chênh mỗi bản sao alen thứ yếu (cộng tính chính · trội · lặn) là forest bắt buộc (STROBE 16a);
+    # phân bố kiểu gen theo nhóm cho thấy bảng tần số mà STREGA đòi.
+    "di_truyen": {"chuan": _STROBE_LUONG + " · liên quan di truyền: thêm số người định kiểu gen được và số "
+                                           "người không có kết quả kiểu gen ở từng nhóm (STREGA 2009, PMID "
+                                           "19189221)",
+                  "bat_buoc": ["so_do_luong", "forest_uoc_luong"], "khuyen_nghi": ["thieu", "phan_bo"],
+                  "khi_phu_hop": {}},
+    # 17/12/2026 (loại 13/23 — thử nghiệm ngẫu nhiên giai thừa, biến thể factorial_rct): CONSORT giai thừa 2023 mục
+    # 13a đòi số người theo TỪNG so sánh chính và mục mới 18b theo TỪNG NHÓM ĐIỀU TRỊ ⇒ sơ đồ luồng bốn nhánh (chứng
+    # kép · chỉ A · chỉ B · A + B); hiệu số trung bình của hai yếu tố, tương tác và từng nhóm so với chứng kép là forest
+    # bắt buộc (mục 17a); phân bố kết cục theo nhóm điều trị khuyến nghị.
+    "giai_thua": {"chuan": "CONSORT giai thừa 2023 (Kahan 2023, PMID 38051324): luồng người tham gia theo từng nhóm "
+                           "điều trị — số được phân bổ, nhận can thiệp dự định, mất theo dõi và được phân tích (mục "
+                           "13a, 18b)",
+                  "bat_buoc": ["so_do_luong", "forest_uoc_luong"], "khuyen_nghi": ["thieu", "phan_bo"],
+                  "khi_phu_hop": {}},
     "sccs": {"chuan": _STROBE_LUONG + " · chuỗi ca tự đối chứng: số ca xác định, số ca có phơi nhiễm trong giai đoạn "
                                       "quan sát và số ca phân tích (Petersen 2016, PMID 27618829)",
              "bat_buoc": ["so_do_luong", "forest_uoc_luong"], "khuyen_nghi": ["thieu"],
@@ -635,6 +653,32 @@ _TRUC_SINH_THAI = [("Khu vực trong khung mẫu (đơn vị hành chính của 
                     "Thiếu số ca kỳ vọng (dân số theo tuổi–giới): ; Thiếu mức phơi nhiễm: "),
                    ("Khu vực đưa vào phân tích", "chinh", "", "")]
 MAU_SO_DO_LUONG["sinh_thai"] = _TRUC_SINH_THAI
+# 17/12/2026 (loại 12/23 — liên quan di truyền): khuôn bệnh–chứng (hai trục) THÊM bước lấy mẫu sinh học và
+# định kiểu gen — STREGA 2009 mục 13a đòi số người định kiểu gen được ở từng nhóm; người không có kết quả
+# kiểu gen bị loại khỏi phân tích. Cùng khuôn cho hồ sơ có sẵn (mẫu sinh học lưu trữ) và tiến cứu.
+_TRUC_DI_TRUYEN = [x for nh in ("Ca bệnh", "Chứng") for x in (
+    (f"{nh} tiềm năng", "chinh", nh, ""),
+    ("Không tham gia", "loai", nh, "Không đủ tiêu chuẩn: ; Từ chối: ; Lý do khác: "),
+    ("Lấy mẫu sinh học và định kiểu gen", "chinh", nh, ""),
+    ("Không có kết quả kiểu gen", "loai", nh, "Định kiểu gen thất bại: ; Không đủ mẫu ADN: "),
+    ("Đưa vào phân tích", "chinh", nh, ""))]
+MAU_SO_DO_LUONG["di_truyen"] = _TRUC_DI_TRUYEN
+MAU_SO_DO_LUONG_HOI_CUU["di_truyen"] = _TRUC_DI_TRUYEN
+MAU_SO_DO_LUONG_BIEN_THE["di_truyen"] = _TRUC_DI_TRUYEN
+# 17/12/2026 (loại 13/23 — thử nghiệm giai thừa 2 × 2): khuôn RCT với BỐN nhánh — một nhánh cho mỗi nhóm điều trị
+# (CONSORT giai thừa 2023 mục 18b mới; mục 13a theo từng so sánh chính đọc được bằng cộng hai cặp nhánh). Thứ tự nhánh
+# là HỢP ĐỒNG với `gia_lap_tron_vong._chia_nhanh_luong`: «A + B» (A = 1, B = 1) · «Chỉ A» · «Chỉ B» · «Chứng kép».
+NHANH_GIAI_THUA = (("A + B", "11"), ("Chỉ A", "10"), ("Chỉ B", "01"), ("Chứng kép", "00"))
+MAU_SO_DO_LUONG_BIEN_THE["giai_thua"] = MAU_SO_DO_LUONG["rct"][:3] + [
+    x for nh, _ma in NHANH_GIAI_THUA for x in (
+        (f"Được phân bổ nhóm {nh}", "chinh", nh, ""),
+        ("Không nhận can thiệp theo phân bổ", "loai", nh, "Từ chối can thiệp: ; Lý do khác: "),
+        ("Nhận can thiệp theo phân bổ", "chinh", nh, ""),
+        ("Mất theo dõi / ngừng can thiệp", "loai", nh, "Mất liên lạc: ; Rút đồng ý: ; Lý do khác: "),
+        ("Đưa vào phân tích", "chinh", nh, ""))]
+# hình G6 (`hinh_g6._so_do_luong`) dò thiết kế hình «giai_thua» trong MAU_SO_DO_LUONG — vắng ⇒ không tạo mẫu, thiếu
+# hình bắt buộc «so_do_luong» (giả lập trọn vòng rct_giai_thua 17/12/2026)
+MAU_SO_DO_LUONG["giai_thua"] = MAU_SO_DO_LUONG_BIEN_THE["giai_thua"]
 MAU_SO_DO_LUONG_HOI_CUU["sinh_thai"] = _TRUC_SINH_THAI
 MAU_SO_DO_LUONG_BIEN_THE["sinh_thai"] = _TRUC_SINH_THAI
 MAU_SO_DO_LUONG_HOI_CUU["sccs"] = _TRUC_SCCS

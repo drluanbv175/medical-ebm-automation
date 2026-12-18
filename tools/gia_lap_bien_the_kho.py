@@ -505,12 +505,17 @@ def kich_ban_kho() -> Dict[str, Dict[str, Any]]:  # noqa: PLR0915 — dữ liệ
     kb["benh_chung_ca_bat_cheo"] = _ca_bat_cheo(kb["benh_chung_ghep_cap"], vi)  # 17/12/2026: ca bắt chéo (9/23)
     # 17/12/2026 (loại 10/23): chuỗi ca tự đối chứng — cùng đề tài NSAID–xuất huyết, chỉ gồm ca, Poisson có điều kiện
     kb["benh_chung_sccs"] = _sccs(GL.KICH_BAN["benh_chung"], vi)
+    # 17/12/2026 (loại 12/23): liên quan di truyền — cùng đề tài NSAID–xuất huyết tiêu hoá trên, nhưng mọi người
+    # tham gia đều dùng NSAID và phơi nhiễm khảo sát là KIỂU GEN CYP2C9*3 (logistic cộng tính theo số bản sao alen)
+    kb["benh_chung_di_truyen"] = _di_truyen(GL.KICH_BAN["benh_chung"], vi)
     # 17/12/2026 (loại 11/23): nghiên cứu sinh thái — đề tài PPI–gãy xương của thuần tập, đơn vị là xã/phường, khung
     # mã chuỗi cắt ngang; nhị thức âm offset log số ca kỳ vọng
     kb["cat_ngang_sinh_thai"] = _sinh_thai(GL.KICH_BAN["cat_ngang_mo_ta"], coh, vi)
     kb["cat_ngang_pls_sem"] = _pls_sem(GL.KICH_BAN["cat_ngang_mo_ta"], vi, tt, _ky_g2, _tra_loi_sap, _nhom_gioi)
     kb["rct_buoc_thang"] = _buoc_thang(kb["rct_cum"], vi)  # 04/12/2026: biến thể stepped-wedge
     kb["rct_bat_cheo"] = _bat_cheo(rct, vi, tt)  # 04/12/2026: biến thể bắt chéo 2 × 2 (Hills–Armitage)
+    # 17/12/2026 (loại 13/23): thử nghiệm giai thừa 2 × 2 — cùng đề tài tin nhắn, thêm yếu tố B tự đo huyết áp tại nhà
+    kb["rct_giai_thua"] = _giai_thua(rct, vi)
     kb["rct_thi_diem"] = _thi_diem(rct, vi)  # 15/12/2026: thí điểm/khả thi (CONSORT Pilot 2016)
     kb["thuan_tap_its"] = _chuoi_thoi_gian(coh, vi, tt)  # 04/12/2026: chuỗi thời gian ngắt quãng (hồi quy phân đoạn)
     # 16/12/2026: cải tiến chất lượng (SQUIRE 2.0) — cùng đề tài ITS, khai biến thể kế thừa bộ máy ITS
@@ -1375,6 +1380,366 @@ def _bat_cheo(rct: Dict[str, Any], vi: Callable[[str], str], tt: str) -> Dict[st
                                  "biến cố cần biết, do PI quyết định và ghi biên bản (SPIRIT 24c)")}
     bt["ho_so_tron_vong"] = hs
     return bt
+
+
+#: 17/12/2026 (phạm vi mọi loại nghiên cứu — loại 13/23, thử nghiệm giai thừa 2 × 2): tham số MÔ PHỎNG. Hiệu 5 mmHg
+#: tâm thu cho mỗi yếu tố — thận trọng hơn −6,50 mmHg của TEXT4BP sau 3 tháng (PMID 35342691, yếu tố A) và −6,1 mmHg
+#: của tự đo huyết áp kèm hỗ trợ tích cực sau 12 tháng (Tucker 2017, PMID 28926573, yếu tố B); độ lệch chuẩn 22 mmHg
+#: là giả định thận trọng chưa có nguồn y văn; bộ tính Montgomery 2003 (PMID 14633287) giả định KHÔNG tương tác, ρ = 0
+#: (không tính lợi ích ANCOVA): 608 người (152 mỗi nhóm điều trị), lực 80,0%; bù bỏ cuộc 10% ⇒ 676 (169 mỗi nhóm).
+GIAI_THUA = {"n_phan_tich": 608, "n_tuyen": 676, "hieu": 5, "sd": 22, "bo_cuoc": 0.1}
+
+
+def _giai_thua(rct: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, Any]:  # noqa: PLR0915 — dữ liệu kịch bản
+    """THỬ NGHIỆM NGẪU NHIÊN GIAI THỪA 2 × 2 (17/12/2026 — phạm vi mọi loại nghiên cứu, loại 13/23 factorial_rct).
+
+    Kế thừa RCT tin nhắn nhắc uống thuốc (cùng mã đề tài + chủ đề ⇒ đọc thẳng nền G0 của gốc, `nen_g0_tu`; tiêu đề
+    riêng `tieu_de`); khác từ G0: HAI can thiệp được đánh giá trong cùng thử nghiệm — yếu tố A tin nhắn nhắc uống thuốc,
+    yếu tố B tự đo huyết áp tại nhà có hỗ trợ của điều dưỡng — mỗi người được ngẫu nhiên hoá MỘT lần vào một trong bốn
+    nhóm điều trị (chứng kép · chỉ A · chỉ B · A + B) tỷ lệ 1:1:1:1. Kết cục chính là huyết áp tâm thu tháng 6 (liên
+    tục), giá trị nền đo trước ngẫu nhiên hoá. Phân tích chính: phân tích giai thừa định trước — hồi quy tuyến tính theo
+    hai yếu tố, hiệu chỉnh giá trị nền, tuổi, giới (bộ máy `mo_hinh_giai_thua`); báo kèm tương tác A × B, hiệu ứng mỗi
+    yếu tố theo mức của yếu tố kia, nhiều nhánh so với chứng kép. Khối `gate_params.G1.bien_the_thiet_ke` mã
+    «factorial_rct» ⇒ G3 theo bộ tính Montgomery 2003, chuẩn CONSORT mở rộng cho thử nghiệm giai thừa 2023 (PMID
+    38051324). Mọi số liệu là MÔ PHỎNG."""
+    p = GIAI_THUA
+    nt = p["n_tuyen"] // 4
+    gt = _sao(rct, id_test="rct_giai_thua", goc="rct_nhi_phan", nen_g0_tu="rct_nhi_phan",
+              mo_ta="RCT giai thừa 2 × 2: tin nhắn nhắc uống thuốc × tự đo huyết áp tại nhà — phân tích giai thừa",
+              tieu_de=("Tin nhắn nhắc uống thuốc và tự đo huyết áp tại nhà có hỗ trợ ở người tăng huyết áp điều trị "
+                       "ngoại trú: thử nghiệm ngẫu nhiên giai thừa 2 × 2"),
+              bien_the={"giai_thua": {"cot_a": "tin_nhan", "cot_b": "tu_do_ha", "cot_nen": "ha_tt_nen",
+                                      "cot_kq": "ha_tt_t6", "nen_tb": 155, "nen_sd": 10, "khoang_nen": [140, 179],
+                                      "kq_tb": 146, "rho": 0.5, "sd_du": 19, "hieu_a": -5, "hieu_b": -4,
+                                      "tuong_tac": 1.5, "khoang_kq": [80, 220]}})
+    bc = ("0, Không | 1, Có", "", "", "")
+    gt["bien_so"] = {
+        "bo_bien": [
+            ("record_id", "text", "Mã nghiên cứu", "", "", "", ""),
+            ("ngay_ngau_nhien", "text", "Ngày ngẫu nhiên hoá", "", "date_dmy", "", ""),
+            ("tin_nhan", "radio", "Yếu tố A — tin nhắn nhắc uống thuốc", "1, Có tin nhắn | 0, Không có tin nhắn", "",
+             "", ""),
+            ("tu_do_ha", "radio", "Yếu tố B — tự đo huyết áp tại nhà có hỗ trợ",
+             "1, Có tự đo huyết áp tại nhà | 0, Không tự đo", "", "", ""),
+            ("tuoi", "text", "Tuổi (năm)", "", "integer", "18", "100"),
+            ("gioi", "radio", "Giới", "1, Nam | 2, Nữ", "", "", ""),
+            ("ha_tt_nen", "text", "Huyết áp tâm thu phòng khám lúc vào, trước ngẫu nhiên hoá (mmHg)", "", "integer",
+             "140", "179"),
+            ("ha_tt_t6", "text", "Huyết áp tâm thu phòng khám tháng 6 (mmHg)", "", "integer", "80", "220"),
+            ("tuan_thu_de_cuong", "radio", "Tuân thủ đề cương (≥ 80% số lần can thiệp theo nhóm điều trị, không vi "
+             "phạm đề cương chính)", *bc),
+            ("bien_co_bat_loi", "radio", "Có biến cố bất lợi trong 6 tháng (lo âu do tin nhắn hoặc do tự đo huyết áp, "
+             "cơn tăng huyết áp từ 180/110 mmHg trở lên)", *bc)],
+        "ma_tran": [
+            ("1", "huyết áp tâm thu tháng 6", "ket_cuc_chinh", "ha_tt_t6", "lien_tuc", "C1",
+             "Đo chuẩn hoá tháng 6: trung bình 2 lần đo sau 5 phút nghỉ, máy đo tự động đã hiệu chuẩn",
+             "SAP §4 kết cục chính"),
+            ("1", "tin nhắn nhắc uống thuốc (yếu tố A)", "phoi_nhiem", "tin_nhan", "nhi_phan", "R1",
+             "danh sách ngẫu nhiên", "SAP §4 yếu tố A"),
+            # mục tiêu 2 = so sánh chính B (G3-AUTO-19 / MT-03: mỗi mục tiêu G1 có dòng của nó)
+            ("2", "tự đo huyết áp tại nhà có hỗ trợ (yếu tố B)", "phoi_nhiem", "tu_do_ha", "nhi_phan", "R2",
+             "danh sách ngẫu nhiên", "SAP §4 yếu tố B"),
+            ("1", "tuân thủ đề cương", "tuan_thu_de_cuong", "tuan_thu_de_cuong", "nhi_phan", "C3",
+             "Tuân thủ đề cương: nhận ≥ 80% số lần can thiệp theo nhóm điều trị được phân bổ và không vi phạm đề cương "
+             "chính", "SAP §9 phân tích theo đề cương"),
+            ("1", "huyết áp tâm thu lúc vào", "hiep_bien", "ha_tt_nen", "lien_tuc", "A1",
+             "Đo chuẩn hoá trước ngẫu nhiên hoá — cùng máy, cùng quy trình", "SAP §5 hiệp biến"),
+            ("1", "tuổi", "hiep_bien", "tuoi", "lien_tuc", "A2", "phiếu", "SAP §5 hiệp biến"),
+            ("1", "giới", "hiep_bien", "gioi", "nhi_phan", "A3", "phiếu", "SAP §5 hiệp biến"),
+            ("1", "biến cố bất lợi (tổn hại)", "ton_hai", "bien_co_bat_loi", "nhi_phan", "S1", "phiếu biến cố",
+             "SAP §15 tổn hại")]}
+    g0, g1, g3 = gt["pi"]["G0"], gt["pi"]["G1"], gt["pi"]["G3"]
+    yt_a = "Tin nhắn SMS tự động nhắc uống thuốc hạ áp mỗi ngày trong 6 tháng"
+    yt_b = ("Tự đo huyết áp tại nhà 2 lần mỗi sáng 3 ngày mỗi tuần bằng máy đo đã kiểm định, gửi trị số qua điện "
+            "thoại; điều dưỡng gọi điện tư vấn khi trị số trung bình tuần từ 135/85 mmHg trở lên")
+    ket_cuc = "Huyết áp tâm thu phòng khám"
+    do_kc = "Trung bình 2 lần đo huyết áp tâm thu phòng khám chuẩn hoá (mmHg)"
+    moc = "Tháng thứ 6 sau ngẫu nhiên hoá"
+    g0.update({
+        "intervention": (f"Yếu tố A: {yt_a.lower()}; yếu tố B: tự đo huyết áp tại nhà có hỗ trợ của điều dưỡng — "
+                         "phân bổ theo thiết kế giai thừa 2 × 2, kèm chăm sóc thường quy"),
+        "comparison": ("Không tin nhắn nhắc và không tự đo huyết áp (nhóm chứng kép, chăm sóc thường quy); mỗi so sánh "
+                       "chính là có so với không có một yếu tố"),
+        "outcomes": [f"{ket_cuc} tháng 6 — hiệu số trung bình của từng yếu tố (hai so sánh chính)",
+                     "Tương tác giữa tin nhắn và tự đo huyết áp", "Biến cố bất lợi trong 6 tháng"],
+        "primary_outcome": ket_cuc, "primary_outcome_measure": do_kc, "primary_outcome_timepoint": moc,
+        "hypothesis_h0": ("Huyết áp tâm thu tháng 6 ở người được phân tin nhắn bằng người không được phân; tương tự "
+                          "với tự đo huyết áp tại nhà"),
+        "hypothesis_h1": ("Huyết áp tâm thu tháng 6 ở người được phân tin nhắn khác người không được phân; tương tự "
+                          "với tự đo huyết áp tại nhà"),
+        "expected_direction": "Huyết áp tâm thu thấp hơn ở người được phân mỗi can thiệp",
+        "novelty_justification": vi("TEXT4BP (PMID 35342691) chỉ đánh giá tin nhắn; phân tích gộp dữ liệu từng người "
+                                    "(PMID 28926573) cho thấy tự đo huyết áp chỉ hạ huyết áp khi có hỗ trợ đi kèm; "
+                                    "chưa có thử nghiệm tại Việt Nam đánh giá cả hai can thiệp và tương tác của chúng "
+                                    "trong cùng một thử nghiệm"),
+        "finer_feasible": (f"Đạt — {p['n_tuyen']} người tuyển liên tiếp tại phòng khám ngoại trú trong 12 tháng; "
+                           "thiết kế giai thừa trả lời hai câu hỏi với cùng cỡ mẫu")})
+    ly_do_gt = ("Chọn thiết kế giai thừa 2 × 2 vì cho phép đánh giá hai can thiệp khác cơ chế (tin nhắn nhắc uống "
+                "thuốc tác động lên quên liều, tự đo huyết áp có hỗ trợ tác động lên điều chỉnh điều trị) trong cùng "
+                "một thử nghiệm với cỡ mẫu của một thử nghiệm hai nhánh. Thử nghiệm không đặt giả thuyết về tương tác "
+                "giữa hai can thiệp — tương tác được ước lượng kèm KTC 95% và chỉ mang tính thăm dò")
+    g1.update({
+        "design_rationale": vi("Câu hỏi điều trị (G0 treatment/superiority) cho HAI can thiệp — thử nghiệm ngẫu nhiên "
+                               "giai thừa đầy đủ 2 × 2, bốn nhóm điều trị tỷ lệ 1:1:1:1; hai so sánh chính dùng chung "
+                               "toàn bộ mẫu"),
+        # mục tiêu chung (G10 §5.1 đọc `aim`; thiếu ⇒ ô «[CẦN BỔ SUNG]» trong đề cương cuối, G10-AUTO-09 REVIEW)
+        "aim": ("Đánh giá hiệu quả riêng của tin nhắn nhắc uống thuốc và của tự đo huyết áp tại nhà có hỗ trợ lên "
+                "huyết áp tâm thu sau 6 tháng ở người tăng huyết áp điều trị ngoại trú, trong một thử nghiệm ngẫu "
+                "nhiên giai thừa 2 × 2"),
+        "objectives": ["So sánh huyết áp tâm thu tháng 6 giữa người được phân tin nhắn nhắc uống thuốc và người không "
+                       "được phân (so sánh chính A)",
+                       "So sánh huyết áp tâm thu tháng 6 giữa người được phân tự đo huyết áp tại nhà có hỗ trợ và "
+                       "người không được phân (so sánh chính B)"],
+        "research_question": ("Ở người tăng huyết áp điều trị ngoại trú, tin nhắn nhắc uống thuốc và tự đo huyết áp "
+                              "tại nhà có hỗ trợ — mỗi can thiệp — có làm huyết áp tâm thu sau 6 tháng thấp hơn "
+                              "không?"),
+        "primary_outcome": {"name": ket_cuc, "measure": do_kc, "timepoint": moc, "type": "liên tục",
+                            "analysis_metric": "giá trị tại tháng 6, hiệu chỉnh giá trị nền (ANCOVA)",
+                            "aggregation": ("trung bình theo nhóm điều trị; hiệu số trung bình của từng yếu tố (phân "
+                                            "tích giai thừa)")},
+        "secondary_outcomes": ["Tương tác giữa tin nhắn và tự đo huyết áp đối với huyết áp tâm thu tháng 6",
+                               "Biến cố bất lợi trong 6 tháng (lo âu do tin nhắn hoặc do tự đo huyết áp, cơn tăng "
+                               "huyết áp)"],
+        "inclusion_criteria": ["Tuổi ≥ 18", "Chẩn đoán tăng huyết áp, đang dùng ≥ 1 thuốc hạ áp",
+                               "Huyết áp tâm thu phòng khám lúc vào 140–179 mmHg",
+                               "Có điện thoại di động nhận được tin nhắn và gọi được"],
+        "exclusion_criteria": ["Không đọc được tin nhắn", "Đang tự đo huyết áp tại nhà đều đặn",
+                               "Đang mang thai (theo khai báo của người bệnh)",
+                               "Dự kiến chuyển nơi điều trị trong 6 tháng"],
+        "intervention_or_exposure": f"Yếu tố A: {yt_a}; yếu tố B: {yt_b}",
+        "comparator": ("Mỗi so sánh chính: không được phân yếu tố đó (chăm sóc thường quy về yếu tố đó); nhóm chứng "
+                       "kép không nhận can thiệp nào"),
+        "follow_up_schedule": "Ban đầu (trước ngẫu nhiên hoá), tháng 3 và tháng 6",
+        "study_schema_timeline": ("Sàng lọc → đo huyết áp lúc vào → ngẫu nhiên hoá MỘT lần vào bốn nhóm điều trị → "
+                                  "can thiệp 6 tháng → đánh giá tháng 3 và tháng 6"),
+        "intervention_dose_adherence": ("Yếu tố A: 1 tin nhắn mỗi ngày, tuân thủ đo bằng tỷ lệ tin gửi thành công; "
+                                        "yếu tố B: số ngày gửi trị số tự đo trên số ngày theo lịch"),
+        "evidence_summary": ("TEXT4BP: 200 người tăng huyết áp ở Nepal, tin nhắn 3 lần mỗi tuần trong 3 tháng, hiệu "
+                             "huyết áp tâm thu điều chỉnh −6,50 mmHg (KTC 95% −12,6 đến −0,33) sau 3 tháng (PMID "
+                             "35342691); phân tích gộp dữ liệu từng người của 15 thử nghiệm: tự đo huyết áp hạ huyết "
+                             "áp tâm thu −3,2 mmHg (KTC 95% −4,9 đến −1,6) sau 12 tháng, −6,1 mmHg (KTC 95% −9,0 đến "
+                             "−3,2) khi kèm hỗ trợ tích cực (PMID 28926573)"),
+        "knowledge_gap": ("Thiếu thử nghiệm tại Việt Nam đánh giá đồng thời tin nhắn nhắc uống thuốc và tự đo huyết áp "
+                          "tại nhà có hỗ trợ, kèm ước lượng tương tác của hai can thiệp"),
+        "estimand": {"population": "Người tăng huyết áp điều trị ngoại trú đủ tiêu chuẩn",
+                     "treatment_condition": ("Mỗi so sánh chính: được phân so với không được phân một yếu tố, lấy "
+                                             "trung bình trên hai mức của yếu tố kia"),
+                     "variable": "Huyết áp tâm thu phòng khám tháng 6",
+                     "intercurrent_events_strategy": "Treatment-policy cho ngừng can thiệp hoặc đổi thuốc hạ áp",
+                     "population_summary_measure": "Hiệu số trung bình hiệu chỉnh của từng yếu tố (mmHg)"},
+        "randomisation": vi("Danh sách ngẫu nhiên khối hoán vị cỡ 4 và 8 sinh bằng phần mềm, phân bổ MỘT lần vào bốn "
+                            "nhóm điều trị tỷ lệ 1:1:1:1, không phân tầng"),
+        "blinding": ("Người đo huyết áp và thống kê viên không biết nhóm điều trị; người tham gia không làm mù được "
+                     "(tự biết mình nhận tin nhắn, tự đo huyết áp)"),
+        "critical_to_quality": ("Đo huyết áp chuẩn hoá (máy đã hiệu chuẩn, 2 lần đo) ở cả bốn nhóm điều trị; mất theo "
+                                "dõi < 10%"),
+        "bien_the_thiet_ke": {
+            "ma": "factorial_rct",
+            "ly_do": ly_do_gt,
+            "ly_do_giai_thua": ly_do_gt,
+            "yeu_to_muc": ("Thiết kế giai thừa đầy đủ 2 × 2: hai yếu tố, mỗi yếu tố hai mức (có/không). Yếu tố A: tin "
+                           "nhắn nhắc uống thuốc; yếu tố B: tự đo huyết áp tại nhà có hỗ trợ. Bốn nhóm điều trị: chứng "
+                           "kép (không A, không B), chỉ A, chỉ B, A + B, tỷ lệ phân bổ 1:1:1:1. Một bộ tiêu chuẩn chọn "
+                           "chung cho cả hai yếu tố (giai thừa đầy đủ, mọi người đủ điều kiện nhận cả hai can thiệp)"),
+            "so_sanh_chinh": ("Hai so sánh chính. So sánh chính A: mọi người được phân tin nhắn (nhóm chỉ A và nhóm A "
+                              "+ B) so với mọi người không được phân tin nhắn (nhóm chứng kép và nhóm chỉ B). So sánh "
+                              "chính B: mọi người được phân tự đo huyết áp (nhóm chỉ B và nhóm A + B) so với mọi người "
+                              "không được phân (nhóm chứng kép và nhóm chỉ A)"),
+            "gia_dinh_tuong_tac": ("Cỡ mẫu tính cho mỗi so sánh chính (từng yếu tố) với giả định không có tương tác "
+                                   "giữa hai can thiệp — hai can thiệp tác động lên hai khâu khác nhau nên hiệu ứng "
+                                   "được giả định cộng gộp; cỡ mẫu này không đủ lực để phát hiện tương tác cùng độ lớn "
+                                   "với hiệu ứng chính (Montgomery 2003, PMID 14633287)"),
+            "dich_uoc_luong": ("Đích ước lượng của mỗi so sánh chính là hiệu ứng của một yếu tố lấy trung bình trên "
+                               "hai mức của yếu tố kia. Phân tích giai thừa định trước (at the margins): hồi quy tuyến "
+                               "tính theo hai yếu tố, hiệu chỉnh yếu tố kia, giá trị nền, tuổi và giới; không chọn hay "
+                               "đổi cách phân tích theo kết quả kiểm định tương tác. Tương tác A × B được ước lượng "
+                               "bằng số hạng tích trong mô hình, báo hệ số kèm KTC 95%. Số người được phân bổ, nhận "
+                               "can thiệp dự định và được phân tích kết cục chính được báo cáo cho từng so sánh chính "
+                               "và theo bốn nhóm điều trị. Bảng đặc điểm nền nhân khẩu và lâm sàng trình bày theo bốn "
+                               "nhóm điều trị và theo từng so sánh chính. Mỗi phân tích nêu số người (mẫu số) trong "
+                               "từng phân tích, phân tích theo nhóm đã phân bổ ban đầu. Biến cố bất lợi báo cáo theo "
+                               "từng so sánh chính và theo bốn nhóm điều trị"),
+            "ngau_nhien_giai_thua": ("Ngẫu nhiên hoá MỘT lần vào bốn nhóm điều trị, cùng một thời điểm cho cả hai yếu "
+                                     "tố; khối hoán vị cỡ 4 và 8, không phân tầng; danh sách sinh trước bằng phần "
+                                     "mềm, giữ bởi thống kê viên độc lập"),
+            "co_mau": {
+                "phuong_phap": ("Montgomery 2003 — thử nghiệm giai thừa 2 × 2, kết cục liên tục, phân tích giai thừa "
+                                "giả định không tương tác: phương sai hiệu ứng của một yếu tố 4σ²/N; t không trung "
+                                "tâm; lực phát hiện tương tác cùng độ lớn kèm theo"),
+                "nguon": ("PMID 14633287 (Montgomery 2003); hiệu 5 mmHg mỗi yếu tố — thận trọng hơn −6,50 mmHg của "
+                          "TEXT4BP (PMID 35342691) và −6,1 mmHg của tự đo huyết áp kèm hỗ trợ (PMID 28926573); độ lệch "
+                          "chuẩn 22 mmHg là giả định thận trọng"),
+                "ket_qua": (f"{p['n_phan_tich']} người phân tích được ({p['n_phan_tich'] // 4} mỗi nhóm điều trị); "
+                            "lực 80,0% cho mỗi so sánh chính"),
+                "tham_so": {"delta_a": p["hieu"], "delta_b": p["hieu"], "sd": p["sd"], "n": p["n_phan_tich"],
+                            "alpha": 0.05, "luc": 0.80}}}})
+    for k in ("p0", "p0_source"):
+        g3.pop(k, None)
+    g3.update({"effect_type": "MD", "effect_size": p["hieu"], "sd": p["sd"], "dropout": p["bo_cuoc"],
+               "dropout_source": "Giả định thận trọng 10% cho thử nghiệm 6 tháng — chưa có nguồn y văn",
+               "sd_source": ("Giả định: độ lệch chuẩn của huyết áp tâm thu tháng 6 là 22 mmHg ở người tăng huyết áp "
+                             "ngoại trú — chưa có nguồn y văn; dùng cho bộ tính giai thừa Montgomery 2003 (PMID "
+                             "14633287)"),
+               "effect_source": ("PMID: 35342691 (TEXT4BP) — hiệu huyết áp tâm thu điều chỉnh −6,50 mmHg sau 3 tháng "
+                                 "nhận tin nhắn; PMID: 28926573 (Tucker 2017) — tự đo huyết áp kèm hỗ trợ tích cực "
+                                 "−6,1 mmHg sau 12 tháng; chọn thận trọng 5 mmHg cho mỗi yếu tố"),
+               "powered_for_outcome": ket_cuc, "confirmed_n": p["n_tuyen"],
+               "software": "run_g3_auto.py (bộ tính giai thừa Montgomery 2003)",
+               "confirmed_n_method": vi(f"{p['n_phan_tich']} người phân tích được theo Montgomery 2003 (khai ở "
+                                        "gate_params.G1.bien_the_thiet_ke.co_mau), bù bỏ cuộc 10% ⇒ "
+                                        f"{p['n_tuyen']} người ({nt} mỗi nhóm điều trị)")})
+    hs = copy.deepcopy(rct["ho_so_tron_vong"])
+    hs["G2"] = {**hs["G2"], "public_title": "Tin nhắn nhắc uống thuốc và tự đo huyết áp tại nhà: thử nghiệm giai thừa"}
+    hs["ky_G2"] = {**hs["ky_G2"], "--g2-registration-id": "NCT99999962"}
+    bien_co = "lo âu do tin nhắn, lo âu do tự đo huyết áp và cơn tăng huyết áp từ 180/110 mmHg trở lên"
+    hs["ke_hoach_an_toan"] = _an_toan_tin_nhan(
+        can_thiep="tin nhắn nhắc uống thuốc hoặc tự đo huyết áp tại nhà", bien_co=bien_co,
+        khong_susar=("hai can thiệp là hành vi (tin nhắn nhắc, tự đo huyết áp), thuốc hạ huyết áp do bác sĩ điều trị "
+                     "kê theo phác đồ chuẩn; không có sản phẩm thử nghiệm"),
+        ngung_tung_nguoi=("ngừng can thiệp tương ứng khi người tham gia xin dừng, khi tin nhắn hoặc việc tự đo gây lo "
+                          "âu ảnh hưởng sinh hoạt, hoặc khi có biến cố nghiêm trọng liên quan can thiệp"),
+        khong_dsmb="hai can thiệp hành vi nguy cơ tối thiểu, theo dõi 6 tháng, không phân tích giữa kỳ",
+        phan_tich="nhóm điều trị được phân bổ",
+        phieu_them=("nhóm điều trị được phân bổ (một trong bốn nhóm điều trị) để tổng hợp biến cố theo từng so sánh "
+                    "chính"))
+    hs["tra_loi_G4"] = [
+        (r"ket cuc an toan", f"Biến cố bất lợi trong 6 tháng ({bien_co}) ghi theo phiếu biến cố, tổng hợp theo từng "
+                             "so sánh chính và theo bốn nhóm điều trị"),
+        (r"dag|ly do lam sang", "Thử nghiệm ngẫu nhiên — ngẫu nhiên hoá cân bằng đặc điểm nền giữa bốn nhóm điều trị; "
+                                "giá trị nền của huyết áp, tuổi và giới đưa vào mô hình để tăng độ chính xác (không "
+                                "phải hiệu chỉnh gây nhiễu)"),
+        (r"^gia dinh", "Phần dư xấp xỉ chuẩn (biểu đồ Q–Q), phương sai bằng nhau giữa bốn nhóm điều trị, quan hệ "
+                       "tuyến tính với giá trị nền; VIF < 5"),
+        *[x for x in hs["tra_loi_G4"] if x[0] in (r"nhom nho tien dinh", r"^dieu chinh", r"bien co hiem")],
+        (r"kich ban cu the", "Mô hình không hiệu chỉnh hiệp biến (phân tích giai thừa thô chỉ gồm hai yếu tố)"),
+        (r"dinh nghia ton hai|harms", f"Biến cố bất lợi trong 6 tháng theo dõi: {bien_co}"),
+        (r"^cach phan tich ton hai", "Số và tỷ lệ người có ít nhất một biến cố bất lợi theo từng so sánh chính (được "
+                                     "phân so với không được phân mỗi yếu tố) và theo bốn nhóm điều trị; hiệu số nguy "
+                                     "cơ kèm KTC 95%, mang tính mô tả"),
+        (r"cai thien va theo doi tuan thu", "Theo dõi tỷ lệ tin nhắn gửi thành công và tỷ lệ ngày gửi trị số tự đo "
+                                            "theo lịch tại mỗi lần tái khám tháng 3 và 6")]
+    ts_gt = {"loai_dac_thu": "giai_thua", "outcome": "ha_tt_t6", "yeu_to_a": "tin_nhan", "yeu_to_b": "tu_do_ha",
+             "covariates": ["ha_tt_nen", "tuoi", "gioi"]}
+    hs["g6"] = [{"id": "MT1_chinh", "vai": "chinh", "sap_muc": "§4", "sap_neo": "<§4>",
+                 "mo_ta": ("Huyết áp tâm thu tháng 6: phân tích giai thừa — hiệu số trung bình của tin nhắn và của tự "
+                           "đo huyết áp, hiệu chỉnh giá trị nền, tuổi, giới; tương tác A × B"), "tham_so": ts_gt},
+                *[a for a in hs["g6"] if a["id"] in ("NC_nam", "NC_nu")],
+                {"id": "DN_tho", "vai": "do_nhay", "sap_muc": "§9", "sap_neo": "Mô hình không hiệu chỉnh hiệp biến",
+                 "mo_ta": "Độ nhạy: phân tích giai thừa thô — chỉ hai yếu tố, không hiệu chỉnh hiệp biến",
+                 "ke_thua": True, "tham_so": {"covariates": []}},
+                *[{"id": f"TH_{ma}", "vai": "phu", "sap_muc": "§15", "sap_neo": "Cách phân tích tổn hại",
+                   "mo_ta": f"Tác hại: người có ít nhất một biến cố bất lợi, so sánh chính {ma.upper()}",
+                   "tham_so": {"outcome": "bien_co_bat_loi", "group": cot, "outcome_type": "binary"}}
+                  for ma, cot in (("a", "tin_nhan"), ("b", "tu_do_ha"))]]
+    don_vi = "Hiệu số trung bình (được phân − không được phân), mmHg"
+    hs["dien_giai"] = {
+        "bang": [_dong(f"{ket_cuc} tháng 6 — so sánh chính A (tin nhắn)", don_vi, "gt_a", "G6",
+                       "Ước lượng chính — trung bình trên hai mức của tự đo huyết áp, đã hiệu chỉnh"),
+                 _dong(f"{ket_cuc} tháng 6 — so sánh chính B (tự đo huyết áp)", don_vi, "gt_b", "G6",
+                       "Ước lượng chính — trung bình trên hai mức của tin nhắn, đã hiệu chỉnh"),
+                 _dong("Tương tác tin nhắn × tự đo huyết áp", "Hệ số tương tác (thang cộng), mmHg", "gt_tt", "G6",
+                       "Thăm dò — thử nghiệm không đủ lực phát hiện tương tác"),
+                 _dong("So sánh chính A — ước lượng thô", don_vi, "gt_a_tho", "G6",
+                       "Mô hình chỉ gồm hai yếu tố, đặt cạnh ước lượng hiệu chỉnh"),
+                 _dong("Nhóm nhỏ: nữ — so sánh chính A", don_vi, "gt_a", "G6_NC_nu", "Thăm dò"),
+                 _dong("Nhóm nhỏ: nam — so sánh chính A", don_vi, "gt_a", "G6_NC_nam", "Thăm dò"),
+                 _dong("Độ nhạy: không hiệu chỉnh — so sánh chính B", don_vi, "gt_b", "G6_DN_tho",
+                       "Ước lượng thô gần ước lượng hiệu chỉnh — ngẫu nhiên hoá đã cân bằng đặc điểm nền")],
+        "muc_2": ("Trong phân tích giai thừa, hiệu số trung bình huyết áp tâm thu tháng 6 giữa người được phân và "
+                  "không được phân tin nhắn là {gt_a} mmHg (KTC 95% {gt_a_duoi} đến {gt_a_tren}; p = {gt_a_p}); giữa "
+                  "người được phân và không được phân tự đo huyết áp tại nhà là {gt_b} mmHg (KTC 95% {gt_b_duoi} đến "
+                  "{gt_b_tren}; p = {gt_b_p}). Ước lượng tương tác là {gt_tt} mmHg (KTC 95% {gt_tt_duoi} đến "
+                  "{gt_tt_tren}); KTC rộng vì thử nghiệm không đủ lực phát hiện tương tác, nên không phải bằng chứng "
+                  "KHÔNG có tương tác. Về ý nghĩa lâm sàng, mỗi mức chênh cần đặt cạnh mốc 10 mmHg tâm thu mà phân "
+                  "tích gộp Law 2009 gắn với giảm khoảng 22% biến cố mạch vành và 41% đột quỵ (PMID 19454737). Hai "
+                  "trục được báo tách riêng: ý nghĩa thống kê không đồng nghĩa với độ lớn lâm sàng."),
+        "muc_3": ("Thử nghiệm TEXT4BP của Bhandari và cộng sự (2022) ở 200 người tăng huyết áp tại Nepal báo hiệu "
+                  "huyết áp tâm thu điều chỉnh −6,50 mmHg (KTC 95% −12,6 đến −0,33) sau 3 tháng nhận tin nhắn (PMID "
+                  "35342691). Phân tích gộp dữ liệu từng người của Tucker và cộng sự (2017) cho thấy tự đo huyết áp hạ "
+                  "huyết áp tâm thu −6,1 mmHg (KTC 95% −9,0 đến −3,2) khi kèm hỗ trợ tích cực nhưng không rõ tác dụng "
+                  "khi tự đo đơn thuần (PMID 28926573). Hai nghiên cứu đó đo ở thời điểm và quần thể khác nên chỉ đối "
+                  "chiếu được chiều và độ lớn tương đối; tác giả chưa đọc toàn văn hai bài này."),
+        "muc_4": ("Điểm mạnh: ngẫu nhiên hoá một lần vào bốn nhóm điều trị, phân tích giai thừa định trước có hiệu "
+                  "chỉnh giá trị nền, hai câu hỏi trả lời với cùng cỡ mẫu {n} người, kiểm chéo SPSS–R. Hạn chế: không "
+                  "làm mù người tham gia; thử nghiệm không đủ lực phát hiện tương tác — nếu hai can thiệp tương tác "
+                  "thật, hiệu ứng của mỗi yếu tố lấy trung bình trên hai mức của yếu tố kia không phản ánh hiệu ứng "
+                  "khi dùng riêng lẻ; chỉ đo huyết áp phòng khám; một cơ sở, nên kết quả chỉ khái quát cho người tăng "
+                  "huyết áp có điện thoại di động khám ngoại trú ở cơ sở tương tự."),
+        "muc_5": ("Hàm ý cho thực hành: hai can thiệp chi phí thấp có thể triển khai riêng hoặc phối hợp tuỳ nguồn "
+                  "lực; chưa đủ để đổi khuyến cáo khi chưa có kết cục tim mạch. Hướng tiếp: thử nghiệm nhiều cơ sở đủ "
+                  "lực cho tương tác, theo dõi dài hơn.")}
+    tl = dict(hs["tra_loi_G7"])
+    tl.update({
+        r"ai thuc hien can thiep": ("Điều dưỡng phụ trách chương trình (không tham gia đo huyết áp) cài lịch gửi tin "
+                                    "nhắn tự động cho người được phân yếu tố A, hướng dẫn tự đo và gọi điện tư vấn cho "
+                                    "người được phân yếu tố B"),
+        # CONSORT giai thừa 2023 Bảng 3 (tóm tắt): số người, kết quả TỪNG so sánh chính kèm KTC, ước lượng tương tác
+        r"khong dien truoc khi phan tich": ("Trong {n} người được phân tích, so sánh chính A (tin nhắn nhắc uống "
+                                            "thuốc) cho hiệu số trung bình huyết áp tâm thu tháng 6 là {gt_a} mmHg "
+                                            "(KTC 95% {gt_a_duoi} đến {gt_a_tren}) và so sánh chính B (tự đo huyết áp "
+                                            "tại nhà có hỗ trợ) là {gt_b} mmHg (KTC 95% {gt_b_duoi} đến {gt_b_tren}); "
+                                            "tương tác A × B là {gt_tt} mmHg (KTC 95% {gt_tt_duoi} đến "
+                                            "{gt_tt_tren})."),
+        r"^conclusions?$|2.3 cau tom tat": ("Ở người tăng huyết áp điều trị ngoại trú, tin nhắn nhắc uống thuốc cho "
+                                            "hiệu huyết áp tâm thu tháng 6 {gt_a} mmHg (KTC 95% {gt_a_duoi} đến "
+                                            "{gt_a_tren}) và tự đo huyết áp tại nhà có hỗ trợ cho {gt_b} mmHg (KTC "
+                                            "95% {gt_b_duoi} đến {gt_b_tren})."),
+        r"khong chua ket cuc phu": ("Tương tác giữa hai can thiệp được ước lượng kèm KTC 95% (thăm dò); biến cố bất "
+                                    "lợi báo cáo mô tả theo từng so sánh chính và theo bốn nhóm điều trị (SAP §15)"),
+        r"giai thich sinh hoc": ("Cơ chế giả định: tin nhắn giảm quên liều, tự đo huyết áp có hỗ trợ giúp phát hiện "
+                                 "sớm trị số cao để điều chỉnh điều trị; nghiên cứu này không đo tuân thủ khách quan"),
+        r"phan tich so sanh khi co ket qua": ("Đối chiếu chi tiết ở đoạn so sánh với TEXT4BP (PMID 35342691) và phân "
+                                              "tích gộp Tucker 2017 (PMID 28926573); tác giả chưa đọc toàn văn hai bài "
+                                              "này"),
+        r"mesh terms": ("Hypertension; Text Messaging; Blood Pressure Monitoring, Ambulatory; Medication Adherence; "
+                        "Factorial Design")})
+    hs["tra_loi_G7"] = list(tl.items())
+    hs["phan_bien_G8"] = {
+        **hs["phan_bien_G8"],
+        "ten_bai": ("Tin nhắn nhắc uống thuốc và tự đo huyết áp tại nhà có hỗ trợ: thử nghiệm ngẫu nhiên giai thừa "
+                    "2 × 2"),
+        "thiet_ke": "Thử nghiệm ngẫu nhiên giai thừa đầy đủ 2 × 2, bốn nhóm điều trị",
+        "checklist": "CONSORT mở rộng cho thử nghiệm giai thừa 2023 (PMID 38051324)",
+        "ly_do": ("Ngẫu nhiên hoá một lần vào bốn nhóm điều trị và phân tích giai thừa theo SAP đã khoá; hiệu tin nhắn "
+                  "{gt_a} mmHg (KTC 95% {gt_a_duoi} đến {gt_a_tren}), hiệu tự đo huyết áp {gt_b} mmHg (KTC 95% "
+                  "{gt_b_duoi} đến {gt_b_tren}) kiểm chéo SPSS/R khớp. Còn vài điểm trình bày theo CONSORT giai "
+                  "thừa."),
+        "gop_y_nho": [("Từ khoá (trang đầu)", "Dòng từ khoá do máy tách từng chữ của tiêu đề — thay bằng thuật ngữ "
+                                              "MeSH"),
+                      ("Kết quả — từng nhóm điều trị", "Bổ sung trung bình huyết áp tâm thu của từng nhóm điều trị "
+                                                       "(CONSORT giai thừa 2023 mục 18b)"),
+                      ("Phương pháp — tương tác", "Nêu rõ thang đánh giá tương tác (cộng) và việc không chọn mô hình "
+                                                  "theo kiểm định tương tác (mục 12a)")],
+        "cau_hoi": ["Hiệu ứng của mỗi can thiệp khi dùng riêng lẻ (chỉ A, chỉ B so với chứng kép) có khác hiệu ứng lấy "
+                    "trung bình trên hai mức của yếu tố kia không?",
+                    "Nhóm A + B có nhận nhiều tiếp xúc với nhân viên y tế hơn và điều này có làm lệch so sánh không?"],
+        "checklist_thieu": ("mục dữ liệu theo từng nhóm điều trị (18b), mục tác hại theo từng so sánh chính, mục tiếp "
+                            "cận đề cương")}
+    hs["dac_ta_G10"] = {
+        **hs["dac_ta_G10"],
+        "bias_risks": ("Không làm mù người tham gia; nhiễm chéo (nhóm không được phân tự mua máy đo hoặc tự cài nhắc "
+                       "thuốc); nhóm A + B nhận nhiều tiếp xúc hơn; tương tác giữa hai can thiệp"),
+        "bias_controls": ("Ngẫu nhiên hoá một lần vào bốn nhóm điều trị theo khối, giấu phân bổ; người đo huyết áp "
+                          "không biết nhóm; phân tích giai thừa định trước theo nhóm được phân bổ, báo kèm ước lượng "
+                          "tương tác và hiệu ứng từng nhóm điều trị so với chứng kép"),
+        "randomization_type": ("Ngẫu nhiên khối hoán vị cỡ 4 và 8 vào bốn nhóm điều trị, tỷ lệ 1:1:1:1, không phân "
+                               "tầng (SPIRIT 21b)"),
+        "literature_review": ("TEXT4BP (Bhandari 2022, PMID 35342691) báo hiệu huyết áp tâm thu −6,50 mmHg sau 3 tháng "
+                              "nhận tin nhắn; phân tích gộp Tucker 2017 (PMID 28926573) cho thấy tự đo huyết áp hiệu "
+                              "quả khi kèm hỗ trợ; chưa có thử nghiệm giai thừa hai can thiệp này tại Việt Nam"),
+        "literature_disagreements": ("Hiệu quả tự đo huyết áp khác nhau theo mức hỗ trợ đi kèm; hiệu quả tin nhắn khác "
+                                     "nhau theo tần suất và thời gian theo dõi"),
+        "summary": ("Bối cảnh: kiểm soát huyết áp ngoại trú còn thấp. Mục tiêu: đánh giá tin nhắn nhắc uống thuốc và "
+                    "tự đo huyết áp tại nhà có hỗ trợ trong cùng một thử nghiệm. Phương pháp: thử nghiệm ngẫu nhiên "
+                    "giai thừa 2 × 2, bốn nhóm điều trị tỷ lệ 1:1:1:1; phân tích giai thừa hiệu chỉnh giá trị nền, báo "
+                    "kèm tương tác."),
+        "safety_plan": (f"Ghi biến cố bất lợi ({bien_co}) theo phiếu biến cố kèm nhóm điều trị được phân bổ; tổng hợp "
+                        "theo từng so sánh chính; huyết áp ≥ 180/110 mmHg ở bất kỳ lần đo nào chuyển khám ngay; người "
+                        "tham gia rút khỏi nghiên cứu bất kỳ lúc nào"),
+        "limitations": ("Một cơ sở; không làm mù người tham gia; không đủ lực phát hiện tương tác; theo dõi 6 tháng; "
+                        "chỉ người có điện thoại di động")}
+    gt["ho_so_tron_vong"] = hs
+    return gt
 
 
 #: 15/12/2026 — thử nghiệm ngẫu nhiên THÍ ĐIỂM/KHẢ THI trước thử nghiệm xác định của chính câu hỏi tin nhắn nhắc uống
@@ -9933,4 +10298,494 @@ def _ho_so_sinh_thai(goc: Dict[str, Any], vi: Callable[[str], str], ky_g2: Calla
         "routine_database_access": ("Nhóm nghiên cứu được đơn vị và cơ quan quản lý cấp quyền nhận bảng số liệu gộp "
                                     "theo xã/phường (dân số theo tuổi–giới, số ca gãy xương, tỷ lệ dùng PPI và "
                                     "corticoid kéo dài) — không nhận dữ liệu cá thể")}
+    return hs
+
+
+#: 17/12/2026 (loại 12/23 — nghiên cứu liên quan di truyền): tham số MÔ PHỎNG của kịch bản. Biến thể định trước là
+#: CYP2C9*3 (rs1057910) — alen chuyển hoá kém của enzym chuyển hoá phần lớn NSAID; cả ca lẫn chứng đều là người từ 60
+#: tuổi CÓ dùng NSAID trong 30 ngày trước ngày chỉ điểm, nên phơi nhiễm khảo sát là KIỂU GEN. Tỷ số chênh cần phát hiện
+#: 1,74 cho mỗi bản sao alen *3 và tần số alen thứ yếu 0,068 ở nhóm chứng quy từ Figueiras 2016 (PMID 26544900,
+#: bệnh–chứng đa trung tâm 577 ca / 1343 chứng: người mang *3 dùng NSAID > 0,5 DDD có OR 16,92 (KTC 95% 4,96–57,59) so
+#: với 9,72 (4,55–20,76) ở người không mang ⇒ OR mỗi bản sao alen ≈ 1,74; 177/1343 người nhóm chứng mang *3 ⇒ tần số
+#: alen thứ yếu ≈ 0,068). Bộ tính `co_mau_bien_the._tinh_di_truyen` (Slager & Schaid 2001, PMID 11588398; α 0,05; lực
+#: 0,90; 2 chứng mỗi ca; hệ số nội phối F = 0) ⇒ 320 ca và 640 chứng; lấy mẫu máu 984 người để trừ hao mẫu không đọc
+#: được kiểu gen. Tỷ lệ người dân tộc Kinh 93% là GIẢ ĐỊNH của kịch bản (dùng cho độ nhạy phân tầng quần thể).
+DI_TRUYEN = {"or_moi_alen": 1.74, "maf": 0.068, "hwe_f": 0.0, "ty_le_chung": 2, "luc": 0.90, "n": 960, "n_ca": 320,
+             "n_chung": 640, "n_lay_mau": 984, "p0_mang": 0.1314, "ty_le_kinh": 0.93}
+
+
+def _di_truyen(bc: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, Any]:  # noqa: PLR0915 — dữ liệu kịch bản
+    """NGHIÊN CỨU LIÊN QUAN DI TRUYỀN (17/12/2026 — phạm vi mọi loại nghiên cứu: loại «genetic_association», STROBE
+    2007 của mã chuỗi bệnh–chứng CỘNG phần bổ sung STREGA 2009, phải đi trọn G0 → G10 trên CI).
+
+    Kế thừa kịch bản bệnh–chứng NSAID–xuất huyết tiêu hoá trên (cùng mã đề tài + chủ đề + câu tìm ⇒ đọc thẳng nền G0 đã
+    lưu của gốc, `nen_g0_tu`; tiêu đề riêng `tieu_de`), nay THU HẸP quần thể: cả ca lẫn chứng đều là người từ 60 tuổi CÓ
+    dùng NSAID trong 30 ngày trước ngày chỉ điểm, và phơi nhiễm khảo sát là KIỂU GEN CYP2C9*3 (rs1057910) — số bản sao
+    alen thứ yếu 0/1/2. Khác bệnh–chứng gốc (phơi nhiễm là thuốc, hỏi bằng phỏng vấn): ở đây phơi nhiễm có từ lúc sinh,
+    đo bằng xét nghiệm, nên không có sai lệch nhớ lại và không bị bệnh tác động ngược; đổi lại có hai nguy cơ riêng —
+    lỗi định kiểu gen và nhiễu do phân tầng quần thể (STREGA 2009, PMID 19189221; Wigginton 2005, PMID 15789306; Price
+    2006, PMID 16862161). Mô hình chính là hồi quy logistic CỘNG TÍNH theo số bản sao alen, hiệu chỉnh tuổi và giới
+    (bộ máy `mo_hinh_lien_quan_di_truyen.py`, họ SAP «di_truyen» độc quyền); báo kèm tần số kiểu gen và tần số alen hai
+    nhóm, cân bằng Hardy–Weinberg ở nhóm chứng bằng kiểm định CHÍNH XÁC, kiểm định xu hướng Cochran–Armitage trên bảng
+    kiểu gen (Sasieni 1997, PMID 9423247) và các mô hình bổ sung trội, lặn, kiểu gen 2 bậc tự do. G3 theo bộ tính liên
+    quan di truyền (Slager & Schaid 2001). G2 KHÔNG miễn phiếu đồng ý: có lấy mẫu máu để định kiểu gen. Mọi số liệu là
+    MÔ PHỎNG."""
+    from gia_lap_kich_ban_them import _ky_g2, _nhom_gioi, _tra_loi_sap  # noqa: PLC0415 — tránh nhập vòng
+
+    p = DI_TRUYEN
+    ten = ("Đa hình CYP2C9*3 và xuất huyết tiêu hoá trên ở người từ 60 tuổi dùng thuốc chống viêm không steroid: "
+           "nghiên cứu bệnh–chứng liên quan di truyền")
+    dt = _sao(bc, id_test="case_control_di_truyen", nen_g0_tu="benh_chung", tieu_de=ten,
+              mo_ta=("Nghiên cứu liên quan di truyền bệnh–chứng (phơi nhiễm là kiểu gen CYP2C9*3; hồi quy logistic "
+                     "cộng tính theo số bản sao alen thứ yếu, tỷ số chênh mỗi bản sao alen)"),
+              bien_the={"di_truyen": {
+                  "cot_nhom": "nhom_ca", "cot_kieu_gen": "kieu_gen", "cot_dan_toc": "dan_toc_kinh",
+                  "ty_le_kinh": p["ty_le_kinh"], "maf": p["maf"], "hwe_f": p["hwe_f"],
+                  "or_moi_alen": p["or_moi_alen"]}})
+    kieu_gen = ("0, Đồng hợp alen chính (*1/*1) | 1, Dị hợp (*1/*3) | 2, Đồng hợp alen thứ yếu (*3/*3)")
+    dt["bien_so"] = {
+        "bo_bien": [
+            ("record_id", "text", "Mã nghiên cứu", "", "", "", ""),
+            ("nhom_ca", "radio", "Nhóm (KẾT CỤC CHÍNH: xuất huyết tiêu hoá trên)",
+             "0, Chứng | 1, Ca xuất huyết tiêu hoá trên", "", "", ""),
+            ("kieu_gen", "radio", "Kiểu gen CYP2C9*3 (rs1057910) — số bản sao alen thứ yếu (PHƠI NHIỄM)", kieu_gen,
+             "", "", ""),
+            ("tuoi", "text", "Tuổi (năm)", "", "integer", "60", "110"),
+            ("gioi", "radio", "Giới", "0, Nữ | 1, Nam", "", "", ""),
+            ("dan_toc_kinh", "yesno", "Dân tộc Kinh (tự khai — dùng cho ghép theo dân tộc và độ nhạy phân tầng quần "
+             "thể)", "", "", "", ""),
+            ("tien_su_loet", "yesno", "Tiền sử loét dạ dày–tá tràng", "", "", "", "")],
+        "ma_tran": [
+            ("1", "Xuất huyết tiêu hoá trên", "ket_cuc_chinh", "nhom_ca", "nhi_phan", "TC1",
+             "Định nghĩa ca qua nội soi", "SAP §4"),
+            ("1", "Kiểu gen CYP2C9*3 (số bản sao alen thứ yếu)", "phoi_nhiem", "kieu_gen", "thu_tu", "PN1",
+             "Định kiểu gen bằng real-time PCR đầu dò TaqMan trên mẫu máu tĩnh mạch EDTA, người đọc không biết nhóm",
+             "SAP §4"),
+            ("1", "Tuổi (biến ghép theo tần suất)", "hiep_bien", "tuoi", "lien_tuc", "HB1", "Phỏng vấn + hồ sơ",
+             "SAP §5 hiệp biến định trước"),
+            ("1", "Giới (biến ghép theo tần suất)", "hiep_bien", "gioi", "nhi_phan", "HB2", "Phỏng vấn",
+             "SAP §5 hiệp biến định trước"),
+            ("1", "Dân tộc tự khai (biến ghép theo tần suất)", "mo_ta", "dan_toc_kinh", "nhi_phan", "MT1",
+             "Phỏng vấn", "Bảng 1 và độ nhạy SAP §9"),
+            ("1", "Tiền sử loét dạ dày–tá tràng", "mo_ta", "tien_su_loet", "nhi_phan", "MT2", "Phỏng vấn + hồ sơ",
+             "Bảng 1 đặc điểm hai nhóm")]}
+    g0, g1, g3 = dt["pi"]["G0"], dt["pi"]["G1"], dt["pi"]["G3"]
+    ket_cuc = "Xuất huyết tiêu hoá trên (ca so với chứng)"
+    do_kc = ("Nôn máu hoặc đi ngoài phân đen kèm nội soi xác định tổn thương chảy máu ở thực quản, dạ dày hoặc tá "
+             "tràng; nhóm chứng là người khám ngoại trú cùng cơ sở không có xuất huyết tiêu hoá")
+    moc = "Tại lần tuyển (ngày chỉ điểm là ngày nhập viện của ca và ngày khám của chứng tương ứng)"
+    quan_the = ("Người từ 60 tuổi có dùng thuốc chống viêm không steroid trong 30 ngày trước ngày chỉ điểm: ca là "
+                "người nhập viện vì xuất huyết tiêu hoá trên, chứng là người khám ngoại trú cùng cơ sở không xuất "
+                "huyết")
+    g0.update({
+        "population": quan_the,
+        "intervention": "Kiểu gen CYP2C9*3 (rs1057910) — mang 1 hoặc 2 bản sao alen thứ yếu",
+        "comparison": "Không mang alen *3 (đồng hợp alen chính) — so sánh theo mỗi bản sao alen thứ yếu",
+        "outcomes": ["Xuất huyết tiêu hoá trên theo số bản sao alen CYP2C9*3",
+                     "Liên quan theo mô hình trội và mô hình lặn"],
+        "primary_outcome": ket_cuc, "primary_outcome_measure": do_kc, "primary_outcome_timepoint": moc,
+        "hypothesis_h0": ("Tỷ số chênh xuất huyết tiêu hoá trên cho mỗi bản sao alen CYP2C9*3 bằng 1 (tần số kiểu gen "
+                          "ở nhóm ca như nhóm chứng)"),
+        "hypothesis_h1": "Tỷ số chênh xuất huyết tiêu hoá trên cho mỗi bản sao alen CYP2C9*3 khác 1",
+        "expected_direction": "Người mang alen *3 có odds xuất huyết tiêu hoá trên cao hơn",
+        "finer_feasible": vi("Đạt — khoa tiêu hoá tiếp nhận đủ ca mỗi năm; khoa sinh học phân tử của đơn vị đã chạy "
+                             "thường quy real-time PCR đầu dò TaqMan"),
+        "finer_novel": vi("Đạt — chưa có số liệu về kiểu gen CYP2C9*3 và xuất huyết tiêu hoá trên ở người cao tuổi "
+                          "dùng NSAID tại Việt Nam (theo nền bằng chứng G0)"),
+        "finer_ethical": vi("Đạt — lấy thêm 2 mL máu tĩnh mạch khi người tham gia đồng ý; chỉ định kiểu gen một biến "
+                            "thể định trước, không giải trình tự toàn bộ, không trả kết quả di truyền cho cá nhân"),
+        "finer_relevant": vi("Đạt — nếu liên quan rõ, có thể cân nhắc thận trọng hơn khi kê NSAID cho người mang alen "
+                             "chuyển hoá kém"),
+        "novelty_justification": vi("Bệnh–chứng đa trung tâm ở Tây Ban Nha (PMID 26544900) ghi nhận nguy cơ xuất huyết "
+                                    "tiêu hoá trên ở người dùng NSAID cao hơn rõ khi mang CYP2C9*3; tần số alen và bối "
+                                    "cảnh kê đơn ở người Việt Nam chưa được mô tả"),
+        "registry_overlap_assessment": vi("Đã tra WHO ICTRP và ClinicalTrials.gov, không thấy đề tài trùng; nghiên cứu "
+                                          "quan sát có lấy mẫu sinh học tại một cơ sở"),
+        "ket_cuc_quan_trong_voi_nguoi_benh": (f"Kết cục chính «{ket_cuc}» là biến cố nhập viện, đe doạ tính mạng ở "
+                                              "người cao tuổi (nhận định của PI giả lập)")})
+    muc_bt = {
+        "chon_gen_bien_the": (
+            "Biến thể định trước: CYP2C9*3 (rs1057910; c.1075A>C, p.Ile359Leu), danh pháp theo dbSNP. Cơ sở sinh học: "
+            "CYP2C9 chuyển hoá phần lớn NSAID; alen *3 làm giảm hoạt tính enzym nên nồng độ thuốc và mức ức chế "
+            "prostaglandin bảo vệ niêm mạc cao hơn ở cùng liều. Bằng chứng liên quan trước đó: bệnh–chứng đa trung tâm "
+            "577 ca và 1343 chứng (Figueiras 2016, PMID 26544900) báo nguy cơ xuất huyết tiêu hoá trên khi dùng NSAID "
+            "> 0,5 DDD là OR 16,92 (KTC 95% 4,96–57,59) ở người mang *3 so với 9,72 (4,55–20,76) ở người không mang. "
+            "Tần số alen thứ yếu dự kiến ở quần thể nghiên cứu khoảng 0,068, suy từ 177/1343 người nhóm chứng mang "
+            "alen *3 của chính nghiên cứu đó — chưa có số liệu tại địa bàn, nêu là giả định ở phần hạn chế"),
+        "dinh_kieu_gen": (
+            "Mẫu: 2 mL máu tĩnh mạch ống EDTA lấy tại lần tuyển, bảo quản −20 °C tối đa 30 ngày trước khi tách DNA "
+            "bằng bộ kit thương mại. Định kiểu gen bằng real-time PCR với đầu dò TaqMan cho rs1057910; gọi alen bằng "
+            "thuật toán phân biệt alen của phần mềm máy, ghi tên và phiên bản phần mềm vào nhật ký xét nghiệm. Nơi "
+            "làm xét nghiệm: khoa sinh học phân tử của đơn vị chủ trì. Kiểu gen của ca và của chứng được gán đồng "
+            "thời, trong CÙNG lô xét nghiệm theo thứ tự ngẫu nhiên (không chạy ca và chứng theo lô riêng); kỹ "
+            "thuật viên đọc kết quả không biết người đó là ca hay chứng. Chất lượng: 5% số mẫu chạy lặp mù để đo "
+            "tỷ lệ lỗi, báo tỷ lệ gọi được của từng nhóm và tỷ lệ bất đồng giữa hai lần chạy"),
+        "hardy_weinberg": (
+            "Xét ở nhóm CHỨNG bằng kiểm định CHÍNH XÁC (Wigginton 2005, PMID 15789306) — không dùng χ² vì alen thứ yếu "
+            "hiếm (tần số dự kiến 0,068) làm χ² phồng sai lầm loại I. Ngưỡng p < 0,001 coi là lệch. Khi lệch: kiểm lại "
+            "chất lượng định kiểu gen (đọc lại đường khuếch đại, chạy lại mẫu nghi ngờ, đối chiếu mẫu lặp mù) và xét "
+            "phân tầng quần thể TRƯỚC khi diễn giải liên quan; không loại người tham gia chỉ vì kết quả kiểm định"),
+        "mo_hinh_di_truyen": (
+            "Mô hình di truyền định trước là CỘNG TÍNH trên thang log-odds: số bản sao alen thứ yếu (0, 1, 2) vào hồi "
+            "quy logistic không điều kiện, hiệu chỉnh tuổi và giới; ước lượng chính là tỷ số chênh cho mỗi bản sao "
+            "alen. Mô hình trội, mô hình lặn và mô hình kiểu gen 2 bậc tự do là phân tích BỔ SUNG, nêu rõ trước khi "
+            "xem dữ liệu. Phân tích theo KIỂU GEN trên bảng 3 × 2, không theo alen — bảng alen coi mỗi người là hai "
+            "quan sát độc lập nên sai khi quần thể lệch cân bằng (Sasieni 1997, PMID 9423247)"),
+        "phan_tang_quan_the": (
+            "Ca và chứng chọn từ CÙNG quần thể nguồn (người từ 60 tuổi dùng NSAID khám và điều trị tại cơ sở), chứng "
+            "ghép theo tần suất theo dân tộc tự khai cùng giới và nhóm tuổi 5 năm. KHÔNG hiệu chỉnh bằng thành phần "
+            "chính vì chỉ định kiểu gen một biến thể, không có dấu ấn toàn hệ gen để ước lượng thành phần — nêu rõ là "
+            "không dùng phương pháp nào ngoài ghép theo dân tộc (STREGA 2009 mục 12h; Price 2006, PMID 16862161); độ "
+            "nhạy giới hạn ở người dân tộc Kinh"),
+        "suy_luan_kieu_gen": (
+            "Chỉ dùng kiểu gen ĐO TRỰC TIẾP của một biến thể; không suy luận kiểu gen từ dấu ấn lân cận, không dựng "
+            "đơn bội và không điền khuyết kiểu gen. Mẫu không đọc được kiểu gen báo ở sơ đồ luồng kèm lý do (STREGA "
+            "2009 mục 12g, 13a)"),
+        "bao_cao_dau_hay_nhan_rong": (
+            "Nỗ lực NHÂN RỘNG: liên quan CYP2C9*3 với xuất huyết tiêu hoá trên khi dùng NSAID đã được báo cáo ở quần "
+            "thể châu Âu (Figueiras 2016, PMID 26544900); đề tài kiểm lại liên quan đó ở người Việt Nam từ 60 tuổi, "
+            "không phải báo cáo đầu tiên. Coi là nhân rộng thành công khi tỷ số chênh mỗi bản sao alen cùng chiều "
+            "(> 1) và KTC 95% không chứa 1"),
+        "nhieu_so_sanh": (
+            "Một biến thể định trước với MỘT mô hình chính (cộng tính) nên kiểm định chính KHÔNG hiệu chỉnh nhiều so "
+            "sánh; ba mô hình bổ sung (trội, lặn, kiểu gen 2 bậc tự do) và nhóm nhỏ là phân tích thăm dò, không dùng "
+            "để khẳng định liên quan, nên không tạo dương tính giả cho kết luận chính. Báo cáo kết quả của mọi mô "
+            "hình đã chạy, kể cả mô hình không có ý nghĩa"),
+        "quan_he_ho_hang": (
+            "Khi tuyển, hỏi quan hệ họ hàng: người có quan hệ huyết thống bậc 1 (cha mẹ, anh chị em ruột, con) với "
+            "một người đã vào nghiên cứu thì không tuyển, để các đối tượng độc lập; không ước lượng quan hệ họ hàng "
+            "từ dữ liệu gen vì chỉ định kiểu gen một biến thể")}
+    g1.update({
+        "design_rationale": vi("Câu hỏi về liên quan giữa một biến thể di truyền định trước và một biến cố tương đối "
+                               "hiếm ở người dùng NSAID — bệnh–chứng là thiết kế hiệu quả nhất; phơi nhiễm là kiểu "
+                               "gen nên đo bằng xét nghiệm trên mẫu máu, không phụ thuộc trí nhớ của người tham gia "
+                               "(STREGA 2009, PMID 19189221)"),
+        "objectives": ["So sánh tần số kiểu gen CYP2C9*3 giữa người từ 60 tuổi dùng NSAID bị xuất huyết tiêu hoá trên "
+                       "và người cùng tuổi dùng NSAID không xuất huyết, ước lượng tỷ số chênh cho mỗi bản sao alen "
+                       "thứ yếu"],
+        "research_question": ("Ở người từ 60 tuổi có dùng NSAID, mang alen CYP2C9*3 có liên quan với odds xuất huyết "
+                              "tiêu hoá trên cao hơn không?"),
+        "primary_outcome": {"name": ket_cuc, "measure": do_kc, "timepoint": moc,
+                            "type": "nhị phân (ca so với chứng; phơi nhiễm là số bản sao alen thứ yếu)"},
+        "secondary_outcomes": ["Liên quan theo mô hình trội (mang ít nhất một bản sao alen *3)",
+                               "Liên quan theo mô hình lặn (đồng hợp alen thứ yếu)"],
+        "population": quan_the,
+        "inclusion_criteria": ["Tuổi ≥ 60", "Có dùng thuốc chống viêm không steroid trong 30 ngày trước ngày chỉ điểm",
+                               "Ca: xuất huyết tiêu hoá trên xác nhận qua nội soi",
+                               "Chứng: khám ngoại trú cùng cơ sở trong cùng tuần, không xuất huyết tiêu hoá",
+                               "Đồng ý tham gia và đồng ý lấy mẫu máu để định kiểu gen"],
+        "exclusion_criteria": ["Xơ gan có giãn tĩnh mạch thực quản", "Ung thư đường tiêu hoá trên",
+                               "Đã truyền máu khối lượng lớn trong 30 ngày trước khi lấy mẫu, vì DNA của người hiến "
+                               "máu có thể lẫn vào mẫu và làm sai kiểu gen",
+                               "Không lấy được mẫu máu hoặc không đọc được kiểu gen"],
+        "setting": ("Khoa tiêu hoá và phòng khám ngoại trú bệnh viện; định kiểu gen tại khoa sinh học phân tử của đơn "
+                    "vị chủ trì"),
+        "study_period": "2027-03 đến 2028-08",
+        "intervention_or_exposure": "Kiểu gen CYP2C9*3 (rs1057910) — số bản sao alen thứ yếu 0, 1 hoặc 2",
+        "comparator": "Đồng hợp alen chính (*1/*1) — so sánh theo mỗi bản sao alen thứ yếu",
+        "case_definition": ("Người từ 60 tuổi dùng NSAID trong 30 ngày, nhập viện vì nôn máu hoặc đi ngoài phân đen, "
+                            "nội soi xác định tổn thương chảy máu ở thực quản, dạ dày hoặc tá tràng"),
+        "control_source": ("Người từ 60 tuổi dùng NSAID trong 30 ngày, khám ngoại trú cùng cơ sở trong cùng tuần với "
+                           "ca, ghép theo tần suất theo dân tộc tự khai, giới và nhóm tuổi 5 năm (không ghép cặp cá "
+                           "thể), tỷ lệ 2 chứng : 1 ca, để nhóm chứng đại diện cho phân bố kiểu gen của quần thể "
+                           "nguồn sinh ra ca"),
+        "matching_type": "frequency",
+        "recruitment_strategy": ("Tuyển liên tiếp ca đủ tiêu chuẩn; chọn chứng theo danh sách khám cùng tuần, ghép "
+                                 "theo tần suất dân tộc – giới – nhóm tuổi"),
+        "follow_up_schedule": "Không theo dõi — phỏng vấn một lần, lấy mẫu máu một lần và trích hồ sơ",
+        "estimand": {"population": "Người từ 60 tuổi dùng NSAID tại cơ sở, có kiểu gen đọc được",
+                     "treatment_condition": "Thêm một bản sao alen CYP2C9*3 (0 → 1 → 2)",
+                     "variable": "Xuất huyết tiêu hoá trên (ca so với chứng)",
+                     "intercurrent_events_strategy": "Không áp dụng (kiểu gen có từ lúc sinh, không đổi theo thời "
+                                                     "gian)",
+                     "population_summary_measure": "Tỷ số chênh cho mỗi bản sao alen thứ yếu (hiệu chỉnh tuổi, giới)"},
+        "background_problem": vi("Nguy cơ xuất huyết tiêu hoá trên khi dùng NSAID khác nhau giữa người bệnh; một phần "
+                                 "khác biệt đến từ kiểu gen enzym chuyển hoá thuốc (PMID 26544900)"),
+        "evidence_summary": vi("Bệnh–chứng đa trung tâm 577 ca và 1343 chứng (Figueiras 2016, PMID 26544900) báo nguy "
+                               "cơ xuất huyết tiêu hoá trên khi dùng NSAID > 0,5 DDD là OR 16,92 (KTC 95% 4,96–57,59) "
+                               "ở người mang CYP2C9*3 so với 9,72 (KTC 95% 4,55–20,76) ở người không mang; phân tích "
+                               "gộp trước đó (Agúndez 2009, PMID 19422321) cũng ghi nhận liên quan giữa alen chuyển "
+                               "hoá kém của CYP2C9 và biến chứng tiêu hoá do NSAID"),
+        "knowledge_gap": vi("Khoảng trống cần lấp: chưa có số liệu về tần số alen CYP2C9*3 và liên quan với xuất huyết "
+                            "tiêu hoá trên ở người cao tuổi dùng NSAID tại Việt Nam"),
+        "benefit_risk_rationale": ("Không can thiệp điều trị; nguy cơ của việc lấy thêm 2 mL máu là tối thiểu (đau, "
+                                   "bầm tại chỗ); dữ liệu di truyền là dữ liệu cá nhân nhạy cảm nên lưu tách mã và chỉ "
+                                   "dùng cho biến thể định trước"),
+        "study_schema_timeline": ("Xác định ca đủ tiêu chuẩn → chọn 2 chứng ghép theo tần suất dân tộc – giới – nhóm "
+                                  "tuổi → phỏng vấn và lấy mẫu máu → định kiểu gen mù nhóm theo lô trộn → phân tích "
+                                  "logistic cộng tính"),
+        "intervention_dose_adherence": "Không can thiệp; phơi nhiễm là kiểu gen, đo một lần bằng xét nghiệm",
+        "stopping_rescue_rules": "Không áp dụng — nghiên cứu quan sát",
+        "critical_to_quality": vi("Mẫu ca và chứng chạy cùng lô, người đọc kết quả không biết nhóm; tỷ lệ gọi được và "
+                                  "tỷ lệ lỗi của mẫu lặp mù báo trước khi phân tích liên quan"),
+        "monitoring_plan": vi("Kiểm nhật ký xét nghiệm và đối chiếu mẫu lặp mù hằng tháng"),
+        "data_collection_method": ("Thu mới từ người tham gia sau khi ký phiếu đồng thuận: phỏng vấn trực tiếp theo "
+                                   "phiếu (tuổi, giới, dân tộc tự khai, thuốc dùng 30 ngày) và lấy 2 mL máu tĩnh mạch "
+                                   "để định kiểu gen; tiền sử loét dạ dày–tá tràng ghi theo lời khai, đối chiếu đơn "
+                                   "thuốc người bệnh mang theo; chẩn đoán ca do bác sĩ nội soi ghi thẳng vào phiếu "
+                                   "nghiên cứu; bảng phân tích chỉ mang mã nghiên cứu"),
+        "sampling_design": ["khac:tuyển liên tiếp ca; chứng ghép theo tần suất dân tộc – giới – nhóm tuổi, 2 chứng "
+                            "mỗi ca"],
+        "bias_controls": [
+            {"sai_lech": "Phân loại sai phơi nhiễm do lỗi định kiểu gen",
+             "bien_phap": ("Mẫu ca và chứng chạy CÙNG lô theo thứ tự ngẫu nhiên, người đọc kết quả không biết nhóm; "
+                           "5% mẫu lặp mù đo tỷ lệ lỗi; cân bằng Hardy–Weinberg ở nhóm chứng bằng kiểm định chính "
+                           "xác; báo tỷ lệ gọi được của từng nhóm"),
+             "chieu": ("Lỗi không phụ thuộc nhóm kéo tỷ số chênh về phía 1; lỗi theo lô riêng cho ca và chứng có thể "
+                       "lệch theo cả hai chiều")},
+            {"sai_lech": "Nhiễu do phân tầng quần thể",
+             "bien_phap": ("Ca và chứng từ cùng quần thể nguồn, ghép theo dân tộc tự khai (ghép theo tần suất), cùng "
+                           "giới và nhóm tuổi 5 năm; hiệp biến định trước (tuổi, giới) trong mô hình; độ nhạy giới "
+                           "hạn ở người dân tộc Kinh"),
+             "chieu": ("Nếu nhóm dân tộc có cả tần số alen và nguy cơ nền khác nhau, tỷ số chênh chưa ghép có thể lệch "
+                       "theo cả hai chiều")},
+            {"sai_lech": "Chọn nhóm chứng không đại diện cho quần thể nguồn",
+             "bien_phap": ("Chứng là người khám ngoại trú cùng cơ sở, cùng tuần, cùng tiêu chuẩn dùng NSAID; tiêu "
+                           "chuẩn loại trừ như nhau cho hai nhóm"),
+             "chieu": ("Nếu người khám ngoại trú có tần số alen khác quần thể sinh ra ca, tỷ số chênh lệch theo chiều "
+                       "không dự đoán được")},
+            {"sai_lech": "Sai lệch do sống sót chọn lọc",
+             "bien_phap": ("Tuyển ca liên tiếp ngay khi nhập viện, kể cả ca nặng; ca tử vong trước khi lấy mẫu báo ở "
+                           "sơ đồ luồng"),
+             "chieu": ("Nếu người mang alen *3 có biến cố nặng hơn và tử vong trước khi tuyển, tỷ số chênh lệch xuống "
+                       "thấp")}],
+        "risk_register": [
+            {"id": "R1", "loai": "Xét nghiệm", "rui_ro": "Tỷ lệ mẫu không đọc được kiểu gen cao hơn dự kiến",
+             "giam_thieu": "Lấy mẫu 984 người cho mục tiêu 960 người có kiểu gen đọc được; chạy lại mẫu hỏng một lần",
+             "capa": "Báo số mẫu không đọc được kèm lý do ở sơ đồ luồng; so tỷ lệ gọi được giữa hai nhóm",
+             "chu_nhan": "Quản lý dữ liệu", "xac_suat": "Trung bình", "tac_dong": "Trung bình", "trang_thai": "Mở"},
+            {"id": "R2", "loai": "Sai lệch", "rui_ro": "Lỗi định kiểu gen khác nhau giữa ca và chứng",
+             "giam_thieu": "Trộn mẫu hai nhóm vào cùng lô, người đọc mù nhóm, 5% mẫu lặp mù",
+             "capa": "Chạy lại toàn bộ lô khi tỷ lệ bất đồng của mẫu lặp vượt 1%", "chu_nhan": "Nhà phương pháp",
+             "xac_suat": "Thấp", "tac_dong": "Cao", "trang_thai": "Mở"},
+            {"id": "R3", "loai": "Đạo đức – bảo mật", "rui_ro": "Lộ dữ liệu di truyền của người tham gia",
+             "giam_thieu": "Lưu bảng nối mã tách khỏi dữ liệu phân tích, chỉ chủ nhiệm giữ; mẫu huỷ sau khi hoàn tất",
+             "capa": "Báo sự cố theo quy trình an toàn thông tin của bệnh viện", "chu_nhan": "Chủ nhiệm đề tài",
+             "xac_suat": "Thấp", "tac_dong": "Cao", "trang_thai": "Mở"},
+            {"id": "R4", "loai": "Phân tích số liệu",
+             "rui_ro": ("Ô đồng hợp thứ yếu quá ít người nên mô hình kiểu gen 2 bậc tự do không hội tụ, và dữ liệu "
+                        "kiểu gen thiếu không ngẫu nhiên làm lệch ước lượng"),
+             "giam_thieu": ("Mô hình chính là cộng tính theo số bản sao alen (không cần ô đồng hợp đủ lớn); mô hình 2 "
+                            "bậc tự do chỉ là phân tích độ nhạy, báo kèm cỡ từng ô; so đặc điểm nền giữa người có và "
+                            "không có kiểu gen đọc được trước khi phân tích chính"),
+             "capa": ("Khi ô đồng hợp thứ yếu dưới 5 người thì chỉ báo mô hình cộng tính và nêu rõ ở hạn chế; khi tỷ "
+                      "lệ kiểu gen thiếu lệch giữa hai nhóm thì chạy thêm phân tích đa quy nạp theo SAP"),
+             "chu_nhan": "Thống kê viên", "xac_suat": "Trung bình", "tac_dong": "Trung bình", "trang_thai": "Mở"}],
+        "bien_the_thiet_ke": {
+            "ma": "genetic_association",
+            "ly_do": ("Phơi nhiễm khảo sát là một biến thể di truyền định trước (CYP2C9*3), đo bằng xét nghiệm trên "
+                      "mẫu máu; phân tích theo kiểu gen với mô hình cộng tính và các mục bổ sung của STREGA 2009 "
+                      "(cân bằng Hardy–Weinberg, phân tầng quần thể, chất lượng định kiểu gen) — nghiên cứu liên quan "
+                      "di truyền bệnh–chứng một biến thể"),
+            **muc_bt,
+            "co_mau": {
+                "phuong_phap": ("Lực của kiểm định xu hướng Cochran–Armitage trên bảng kiểu gen với điểm 0, 1, 2 bản "
+                                "sao alen thứ yếu — cùng thang điểm với mô hình cộng tính của phân tích chính; phương "
+                                "sai của thống kê xu hướng tính riêng dưới giả thuyết không và giả thuyết đối, KHÔNG "
+                                "giả định cân bằng Hardy–Weinberg (Slager & Schaid 2001); α hai phía 0,05, lực 0,90, "
+                                "2 chứng mỗi ca"),
+                "nguon": ("PMID 11588398 (Slager & Schaid 2001); PMID 9423247 (Sasieni 1997 — phân tích theo kiểu "
+                          "gen, không theo alen); tỷ số chênh 1,74 cho mỗi bản sao alen và tần số alen thứ yếu 0,068 ở "
+                          "nhóm chứng quy từ Figueiras 2016 (PMID 26544900): người mang CYP2C9*3 dùng NSAID > 0,5 DDD "
+                          "có OR 16,92 (KTC 95% 4,96–57,59) so với 9,72 (4,55–20,76) ở người không mang, và 177/1343 "
+                          "người nhóm chứng mang alen *3; hệ số nội phối F = 0 (cân bằng Hardy–Weinberg) là giả định "
+                          "của chủ nhiệm, chưa có số liệu tại địa bàn"),
+                "ket_qua": (f"{p['n_ca']} ca và {p['n_chung']} chứng (tổng {p['n']} người có kiểu gen đọc được); lực "
+                            "90,0% phát hiện tỷ số chênh 1,74 cho mỗi bản sao alen thứ yếu; lấy mẫu máu "
+                            f"{p['n_lay_mau']} người để trừ hao mẫu không đọc được kiểu gen"),
+                "tham_so": {"or_moi_alen": p["or_moi_alen"], "maf_chung": p["maf"], "ty_le_chung": p["ty_le_chung"],
+                            "hwe_f": p["hwe_f"], "alpha": 0.05, "luc": p["luc"], "n": p["n"]}}}})
+    g3.update({
+        "effect_size": p["or_moi_alen"], "effect_type": "OR", "p0": p["p0_mang"], "dropout": 0.0,
+        # α và lực là của G3 (chủ) — phải TRÙNG khai ở G1 co_mau.tham_so, nếu không G3-AUTO-04 báo lệch và bộ tính
+        # tính lại N theo lực mặc định 0,80 (708) thay vì 0,90 (960)
+        "alpha": 0.05, "power": p["luc"],
+        "confirmed_n": p["n"], "hypothesis_type": "superiority", "powered_for_outcome": ket_cuc,
+        "effect_source": ("PMID: 26544900 (Figueiras 2016, Pharmacogenet Genomics) — bệnh–chứng 577 ca và 1343 "
+                          "chứng: xuất huyết tiêu hoá trên khi dùng NSAID > 0,5 DDD có OR 16,92 (KTC 95% 4,96–57,59) "
+                          "ở người mang CYP2C9*3 so với 9,72 (4,55–20,76) ở người không mang, tương ứng tỷ số chênh "
+                          "khoảng 1,74 cho mỗi bản sao alen thứ yếu trên thang log-cộng tính"),
+        "p0_source": vi("Tỷ lệ người mang ít nhất một bản sao alen CYP2C9*3 ở nhóm chứng 13,1% suy từ 177/1343 người "
+                        "nhóm chứng của Figueiras 2016 (PMID 26544900); công thức OR của mã chuỗi bệnh–chứng chỉ để "
+                        "đối chiếu — cỡ mẫu theo bộ tính nghiên cứu liên quan di truyền (Slager & Schaid 2001, PMID "
+                        "11588398) khai ở gate_params.G1.bien_the_thiet_ke.co_mau"),
+        "dropout_source": ("Không bù bỏ cuộc — phỏng vấn và lấy mẫu một lần; lấy mẫu máu 984 người để còn 960 người "
+                           "có kiểu gen đọc được, mẫu không đọc được báo ở sơ đồ luồng kèm lý do"),
+        "software": "run_g3_auto.py (bộ tính nghiên cứu liên quan di truyền — Slager & Schaid 2001)",
+        "confirmed_n_method": vi(f"{p['n']} người ({p['n_ca']} ca và {p['n_chung']} chứng) theo lực của kiểm định xu "
+                                 "hướng Cochran–Armitage trên bảng kiểu gen (khai ở gate_params.G1.bien_the_thiet_ke."
+                                 "co_mau)")})
+    dt["ho_so_tron_vong"] = _ho_so_di_truyen(bc["ho_so_tron_vong"], vi, _ky_g2, _tra_loi_sap, _nhom_gioi)
+    return dt
+
+
+def _ho_so_di_truyen(goc: Dict[str, Any], vi: Callable[[str], str], ky_g2: Callable, tra_loi_sap: Callable,
+                     nhom_gioi: Callable) -> Dict[str, Any]:  # noqa: PLR0915 — dữ liệu kịch bản
+    """Hồ sơ trọn vòng (G2 → G10) của nghiên cứu liên quan di truyền — sao từ hồ sơ bệnh–chứng, ghi đè phần nói về
+    phơi nhiễm (kiểu gen), xét nghiệm định kiểu gen và kết quả."""
+    hs = copy.deepcopy(goc)
+    hs["G2"] = {**hs["G2"],
+                "public_title": "Kiểu gen CYP2C9*3 và xuất huyết tiêu hoá trên ở người cao tuổi dùng NSAID",
+                "health_condition": "Xuất huyết tiêu hoá trên (ICD-10 K92.2)"}
+    # Tiến cứu, CÓ lấy mẫu máu để định kiểu gen ⇒ KHÔNG miễn phiếu đồng ý (khác chuỗi ca tự đối chứng hồi cứu)
+    hs["ky_G2"] = ky_g2("PROSPECTIVE_NEW_PARTICIPANTS", "REGISTERED", registry="ClinicalTrials.gov",
+                        ma_dk="NCT99999912")
+    kinh = "Chỉ người dân tộc Kinh"
+    hs["tra_loi_G4"] = tra_loi_sap(
+        ("Không áp dụng cho điều trị — nghiên cứu quan sát, không can thiệp; biến cố tại chỗ lấy máu (đau, bầm, ngất "
+         "do lấy máu) ghi vào hồ sơ và báo theo quy trình của đơn vị"),
+        vi("Hiệp biến định trước: tuổi và giới — hai yếu tố liên quan cả nguy cơ xuất huyết tiêu hoá trên lẫn cấu trúc "
+           "tuổi–giới của quần thể nguồn, và là biến ghép theo tần suất nên phải vào mô hình logistic không điều "
+           "kiện. Vì ghép theo tần suất (theo dân tộc, giới và nhóm tuổi) chứ không ghép từng cặp, phân tích tính đến "
+           "ghép bằng cách hiệu chỉnh theo các biến ghép trong mô hình, không dùng hồi quy logistic có điều kiện theo "
+           "cặp; kiểu gen có từ lúc sinh nên không chịu tác động ngược của bệnh hay của thuốc"),
+        ("Log-odds tuyến tính theo số bản sao alen thứ yếu — kiểm bằng cách so mô hình cộng tính với mô hình kiểu gen "
+         "2 bậc tự do (kiểm định tỷ số hợp lý 1 bậc tự do); cân bằng Hardy–Weinberg ở nhóm chứng bằng kiểm định chính "
+         "xác, ngưỡng p < 0,001; mỗi ô kiểu gen × nhóm có ít nhất 5 người; ít nhất 10 người mỗi tham số của mô hình"),
+        "Giới (nam/nữ) — ghi trước khi xem dữ liệu",
+        f"{kinh} (ghép theo dân tộc — mục phân tầng quần thể của đề cương)")
+    ts_dt = {"loai_dac_thu": "di_truyen", "nhom": "nhom_ca", "kieu_gen": "kieu_gen",
+             "covariates": ["tuoi", "gioi"]}
+    hs["g6"] = [{"id": "MT1_chinh", "vai": "chinh", "sap_muc": "§4", "sap_neo": "<§4>",
+                 "mo_ta": ("Liên quan di truyền: tỷ số chênh xuất huyết tiêu hoá trên cho mỗi bản sao alen CYP2C9*3 "
+                           "(logistic cộng tính, hiệu chỉnh tuổi và giới) + tần số kiểu gen, cân bằng Hardy–Weinberg, "
+                           "xu hướng Cochran–Armitage, mô hình trội/lặn/2 bậc tự do"), "tham_so": ts_dt},
+                *nhom_gioi(1, 0),
+                {"id": "DN_kinh", "vai": "do_nhay", "sap_muc": "§9", "sap_neo": kinh,
+                 "mo_ta": "Độ nhạy: chỉ người dân tộc Kinh (ghép theo dân tộc, phân tầng quần thể)", "ke_thua": True,
+                 "tham_so": {"loc": "dan_toc_kinh == 1"}},
+                # hai phân tích BỔ SUNG của cùng một lượt (engine trả sẵn trong `dac_thu`): ước lượng thô ở SAP §4 và
+                # ba mô hình di truyền khác ở SAP §18 — neo phải nằm TRONG mệnh đề SAP viết ra chúng
+                {"id": "PP_tho", "vai": "phu", "sap_muc": "§4",
+                 "sap_neo": "ước lượng thô của cùng mô hình cộng tính",
+                 "mo_ta": "Phân tích bổ sung: ước lượng thô của mô hình cộng tính (chỉ kiểu gen, STROBE 16a)",
+                 "ke_thua": True},
+                {"id": "PP_mo_hinh_khac", "vai": "phu", "sap_muc": "§18",
+                 "sap_neo": "là phân tích bổ sung, nêu rõ trước khi xem dữ liệu",
+                 "mo_ta": ("Phân tích bổ sung: mô hình trội, mô hình lặn và mô hình kiểu gen 2 bậc tự do (kiểm tỷ số "
+                           "khả dĩ so với mô hình chỉ hiệp biến)"),
+                 "ke_thua": True}]
+    dv = "OR cho mỗi bản sao alen CYP2C9*3 (KTC 95%)"
+    dg = copy.deepcopy(hs["dien_giai"])
+    dg["bang"] = [
+        _dong("Xuất huyết tiêu hoá trên — mô hình cộng tính (phân tích chính)", dv + ", hiệu chỉnh tuổi và giới",
+              "dtr_or", "G6", "Odds xuất huyết tăng theo mỗi bản sao alen chuyển hoá kém"),
+        _dong("Xuất huyết tiêu hoá trên — mô hình cộng tính thô", dv + ", chỉ kiểu gen", "dtr_or_tho", "G6",
+              "Gần ước lượng hiệu chỉnh khi tuổi và giới không gây nhiễu nhiều"),
+        _dong("Mô hình trội (mang ít nhất một bản sao alen *3)", "OR so với đồng hợp alen chính (KTC 95%)",
+              "dtr_or_troi", "G6", "Phân tích bổ sung, không thay ước lượng chính"),
+        _dong("Nhóm nhỏ: nữ", dv, "dtr_or", "G6_NC_nu", "Thăm dò"),
+        _dong("Nhóm nhỏ: nam", dv, "dtr_or", "G6_NC_nam", "Thăm dò"),
+        _dong("Độ nhạy: chỉ người dân tộc Kinh", dv, "dtr_or", "G6_DN_kinh",
+              "Gần ước lượng chính khi phân tầng quần thể không chi phối kết quả")]
+    dg["muc_2"] = ("Trên {n} người có kiểu gen đọc được, mỗi bản sao alen CYP2C9*3 đi kèm odds xuất huyết tiêu hoá "
+                   "trên gấp {dtr_or} lần (KTC 95% {dtr_or_duoi}–{dtr_or_tren}; p = {dtr_or_p}) sau hiệu chỉnh tuổi "
+                   "và giới; ước lượng thô là {dtr_or_tho} (KTC 95% {dtr_or_tho_duoi}–{dtr_or_tho_tren}). Mô hình "
+                   "trội cho {dtr_or_troi} (KTC 95% {dtr_or_troi_duoi}–{dtr_or_troi_tren}). Về ý nghĩa lâm sàng, "
+                   "thiết kế bệnh–chứng không ước lượng được nguy cơ tuyệt đối; kiểu gen không đổi được nên con số "
+                   "này nói về phân tầng nguy cơ khi cân nhắc kê NSAID, không nói về một can thiệp. Hai trục được báo "
+                   "tách riêng: ý nghĩa thống kê không đồng nghĩa với độ lớn lâm sàng.")
+    dg["muc_3"] = ("Bệnh–chứng đa trung tâm 577 ca và 1343 chứng (Figueiras 2016, PMID 26544900) báo nguy cơ xuất "
+                   "huyết tiêu hoá trên khi dùng NSAID > 0,5 DDD là OR 16,92 (KTC 95% 4,96–57,59) ở người mang "
+                   "CYP2C9*3 so với 9,72 (4,55–20,76) ở người không mang. Hai con số không so trực tiếp được: bài đó "
+                   "so người dùng NSAID với người không dùng trong từng nhóm kiểu gen, còn ở đây mọi người tham gia "
+                   "đều dùng NSAID và so theo số bản sao alen; tác giả chưa đọc toàn văn bài này.")
+    dg["muc_4"] = ("Điểm mạnh: phơi nhiễm là kiểu gen nên không có sai lệch nhớ lại và không bị bệnh tác động ngược; "
+                   "mẫu của ca và chứng chạy cùng lô, người đọc kết quả không biết nhóm, có mẫu lặp mù; cân bằng "
+                   "Hardy–Weinberg ở nhóm chứng được kiểm bằng kiểm định chính xác; phân tích theo kiểu gen đúng SAP "
+                   "đã khoá, kiểm chéo R khớp. Hạn chế: chỉ một biến thể định trước nên không loại trừ vai trò của "
+                   "biến thể khác trong cùng gen hay của CYP2C8; phân tầng quần thể chỉ kiểm soát bằng ghép theo dân "
+                   "tộc tự khai, không có dấu ấn toàn hệ gen để hiệu chỉnh bằng thành phần chính; alen thứ yếu hiếm "
+                   "nên ô đồng hợp alen thứ yếu rất ít người và KTC của mô hình lặn rộng; chứng chọn tại bệnh viện có "
+                   "thể không đại diện cho quần thể nguồn; một cơ sở, chỉ khái quát cho người từ 60 tuổi dùng NSAID. "
+                   "Hướng của sai lệch: nếu người khám ngoại trú làm chứng có tần số alen *3 cao hơn quần thể sinh ra "
+                   "ca thì tỷ số chênh bị ước lượng thấp, kéo ước lượng về phía giá trị không; ngược lại, nếu người "
+                   "mang alen *3 có biến cố nặng và tử vong trước khi lấy mẫu thì nhóm ca thiếu người mang alen, cũng "
+                   "làm giảm mối liên quan; lỗi định kiểu gen không phụ thuộc nhóm (mẫu trộn lô, đọc mù) nên sai lệch "
+                   "do phân loại sai cũng kéo về phía không chứ không phóng đại; độ lớn của các sai lệch này chưa "
+                   "lượng hoá được vì không có số liệu tần số alen của quần thể nguồn tại địa bàn.")
+    dg["muc_5"] = ("Hàm ý cho thực hành: kết quả gợi ý cân nhắc thận trọng hơn và bảo vệ dạ dày khi kê NSAID cho "
+                   "người mang alen chuyển hoá kém, nhưng chưa đủ để khuyến cáo xét nghiệm kiểu gen trước khi kê — "
+                   "điều đó cần nghiên cứu về hiệu quả và chi phí của chiến lược xét nghiệm. Hướng tiếp: nghiên cứu "
+                   "nhiều cơ sở, thêm biến thể CYP2C9*2 và CYP2C8*3, có đo liều và thời gian dùng NSAID.")
+    hs["dien_giai"] = dg
+    tl = dict(hs["tra_loi_G7"])
+    tl.update({
+        r"khong dien truoc khi phan tich": ("Trên {n} người có kiểu gen đọc được, mỗi bản sao alen CYP2C9*3 đi kèm "
+                                            "odds xuất huyết tiêu hoá trên gấp {dtr_or} lần (KTC 95% {dtr_or_duoi}–"
+                                            "{dtr_or_tren})."),
+        r"^conclusions?$|2.3 cau tom tat": ("Ở người từ 60 tuổi dùng NSAID, mang alen CYP2C9*3 liên quan với odds "
+                                            "xuất huyết tiêu hoá trên cao hơn; cần thận trọng hơn khi kê NSAID cho "
+                                            "người mang alen chuyển hoá kém."),
+        r"khong chua ket cuc phu": ("Kết cục phụ (mô hình trội và mô hình lặn) trình bày ở bảng kết quả bổ sung theo "
+                                    "SAP §2"),
+        r"khong chay gan da tri": ("Không gán đa trị — phân tích gồm người có kiểu gen đọc được (ca đầy đủ), mẫu "
+                                   "không đọc được kiểu gen báo ở sơ đồ luồng kèm lý do, khớp SAP §6"),
+        r"giai thich sinh hoc": ("Alen CYP2C9*3 làm giảm hoạt tính enzym chuyển hoá NSAID nên nồng độ thuốc và mức ức "
+                                 "chế prostaglandin bảo vệ niêm mạc cao hơn ở cùng liều; nghiên cứu này không đo nồng "
+                                 "độ thuốc nên không kiểm được cơ chế"),
+        r"diem manh khac": ("Phơi nhiễm đo bằng xét nghiệm, mẫu hai nhóm chạy cùng lô và người đọc mù nhóm; kết quả "
+                            "kiểm chéo độc lập bằng R"),
+        r"phan tich so sanh khi co ket qua": ("Đối chiếu ở đoạn so sánh với Figueiras 2016 (PMID 26544900); tác giả "
+                                              "chưa đọc toàn văn bài này"),
+        r"mesh terms": ("Cytochrome P-450 CYP2C9; Anti-Inflammatory Agents, Non-Steroidal; Gastrointestinal "
+                        "Hemorrhage; Aged; Polymorphism, Single Nucleotide; Case-Control Studies")})
+    hs["tra_loi_G7"] = list(tl.items())
+    hs["tac_gia_G7"] = {**hs["tac_gia_G7"],
+                        "data_sharing_statement": ("Bảng dữ liệu đã khử định danh (kiểu gen, nhóm, tuổi, giới) và mã "
+                                                   "phân tích R được cung cấp theo yêu cầu gửi tác giả liên lạc, sau "
+                                                   "khi có thoả thuận sử dụng dữ liệu; không chia sẻ mẫu sinh học và "
+                                                   "không công bố dữ liệu di truyền ở mức cá nhân")}
+    hs["phan_bien_G8"] = {
+        **hs["phan_bien_G8"],
+        "ten_bai": ("Đa hình CYP2C9*3 và xuất huyết tiêu hoá trên ở người từ 60 tuổi dùng NSAID: nghiên cứu "
+                    "bệnh–chứng liên quan di truyền"),
+        "thiet_ke": "Nghiên cứu liên quan di truyền bệnh–chứng (một biến thể định trước)",
+        "ly_do": ("Phân tích theo kiểu gen đúng SAP, tỷ số chênh {dtr_or} (KTC 95% {dtr_or_duoi}–{dtr_or_tren}) cho "
+                  "mỗi bản sao alen bằng logistic cộng tính; cân bằng Hardy–Weinberg ở nhóm chứng và chất lượng định "
+                  "kiểu gen được báo; kiểm chéo R khớp. Cần nói rõ hơn giới hạn của việc chỉ xét một biến thể."),
+        "gop_y_nho": [("Từ khoá (trang đầu)", "Dòng từ khoá do máy tách từng chữ của tiêu đề — thay bằng thuật ngữ "
+                                              "MeSH"),
+                      ("Phương pháp — định kiểu gen", "Ghi rõ phiên bản phần mềm gọi alen và tỷ lệ bất đồng của mẫu "
+                                                      "lặp mù (STREGA 2009 mục 8b)"),
+                      ("Kết quả — số người định kiểu gen", "Thêm số người được thử và số người định kiểu gen thành "
+                                                           "công ở từng nhóm (STREGA 2009 mục 13a)")],
+        "cau_hoi": ["Mẫu của ca và của chứng có được chạy xen kẽ trong cùng lô không, hay theo lô riêng?",
+                    "Vì sao chọn CYP2C9*3 mà không xét đồng thời CYP2C9*2 và CYP2C8*3?"],
+        "checklist": "STROBE (bệnh–chứng) + STREGA 2009",
+        "checklist_dat": "20/22 mục (91%)",
+        "checklist_thieu": ("mục 6b (tiêu chí ghép nhóm chứng), mục 12d (xử lý ghép theo tần suất trong phân tích)")}
+    hs["dac_ta_G10"] = {
+        **hs["dac_ta_G10"],
+        "bias_risks": ("Phân loại sai do lỗi định kiểu gen; nhiễu do phân tầng quần thể; chọn nhóm chứng không đại "
+                       "diện; sống sót chọn lọc ở ca nặng"),
+        "bias_controls": ("Mẫu hai nhóm chạy cùng lô theo thứ tự ngẫu nhiên, người đọc mù nhóm, 5% mẫu lặp mù; cân "
+                          "bằng Hardy–Weinberg ở nhóm chứng bằng kiểm định chính xác; ghép theo tần suất dân tộc – "
+                          "giới – nhóm tuổi và hiệu chỉnh tuổi, giới; độ nhạy giới hạn ở người dân tộc Kinh"),
+        "timeline": ("18 tháng: chuẩn bị và đạo đức 3 tháng; tuyển và lấy mẫu 8 tháng; định kiểu gen 2 tháng; phân "
+                     "tích 2 tháng; viết và công bố 3 tháng"),
+        "literature_review": ("Figueiras 2016 (PMID 26544900) ghi nhận nguy cơ xuất huyết tiêu hoá trên do NSAID cao "
+                              "hơn rõ ở người mang CYP2C9*3; phân tích gộp Agúndez 2009 (PMID 19422321) cùng chiều; "
+                              "chuẩn báo cáo theo STREGA 2009 (PMID 19189221)"),
+        "theoretical_framework_not_applicable": ("Nghiên cứu dịch tễ học di truyền — không dựa trên khung lý thuyết "
+                                                 "hành vi; mô hình nhân quả trình bày bằng sơ đồ, kiểu gen là phơi "
+                                                 "nhiễm có từ lúc sinh"),
+        "literature_consensus": ("Các nghiên cứu cùng chiều: alen chuyển hoá kém của CYP2C9 đi kèm nguy cơ biến chứng "
+                                 "tiêu hoá do NSAID cao hơn"),
+        "literature_disagreements": ("Độ lớn khác nhau theo quần thể và theo loại NSAID; vai trò của CYP2C9*2 và "
+                                     "CYP2C8*3 chưa thống nhất"),
+        "summary": ("Bối cảnh: nguy cơ xuất huyết tiêu hoá trên khi dùng NSAID khác nhau giữa người bệnh, một phần do "
+                    "kiểu gen enzym chuyển hoá thuốc. Mục tiêu: ước lượng tỷ số chênh xuất huyết tiêu hoá trên cho "
+                    "mỗi bản sao alen CYP2C9*3 ở người từ 60 tuổi dùng NSAID. Phương pháp: bệnh–chứng liên quan di "
+                    "truyền, định kiểu gen rs1057910, hồi quy logistic cộng tính theo số bản sao alen."),
+        "pilot": "Chạy thử định kiểu gen trên 20 mẫu ngoài nghiên cứu để chốt quy trình và ngưỡng gọi alen",
+        "safety_plan": ("Không có can thiệp điều trị; biến cố tại chỗ lấy máu xử trí theo quy trình điều dưỡng; sự cố "
+                        "bảo mật dữ liệu di truyền báo theo quy trình an toàn thông tin của bệnh viện"),
+        "limitations": ("Chỉ một biến thể định trước; phân tầng quần thể chỉ kiểm soát bằng ghép theo dân tộc tự "
+                        "khai; ô đồng hợp alen thứ yếu rất ít người; chứng chọn tại bệnh viện; một cơ sở"),
+        "instrument": {"name": ("Bộ câu hỏi phỏng vấn cấu trúc (thuốc dùng 30 ngày, dân tộc tự khai) kèm phiếu trích "
+                                "hồ sơ và nhật ký định kiểu gen (soạn cho đề tài)"),
+                       "source": "Phỏng vấn trực tiếp + hồ sơ bệnh án + kết quả xét nghiệm (ma trận G3)",
+                       "note": ("Không phải thang đo/PROM — bộ câu hỏi sự kiện dùng thuốc và phiếu trích kết quả xét "
+                                "nghiệm; thử trên 10 người và 20 mẫu ngoài nghiên cứu trước khi thu thập")}}
     return hs

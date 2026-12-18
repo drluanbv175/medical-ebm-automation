@@ -1,0 +1,437 @@
+{
+  "ghi_chu": "Mảnh của PR biến thể thử nghiệm ngẫu nhiên giai thừa 2 × 2 (17/12/2026 — factorial_rct, loại 13/23; CONSORT mở rộng cho thử nghiệm giai thừa 2023, Kahan 2023 PMID 38051324; Montgomery 2003 PMID 14633287 cỡ mẫu và đích ước lượng). Mỗi đột biến làm đỏ đúng một chốt của tests/test_bien_the_giai_thua_20261217.py: bộ máy OLS (khớp R lm), bộ tính cỡ mẫu, hợp đồng SAP, cổng G6, kiểm giả định, sơ đồ luồng bốn nhánh, bảng tác hại bốn nhóm, K17/K18, khối G7 theo từng so sánh chính, bộ sinh và kịch bản giả lập trọn vòng.",
+  "dot_bien": [
+    {
+      "ma": "GT-MA-CHUOI",
+      "chot": "[Giai thừa] Biến thể ghim mã chuỗi RCT",
+      "tep": "tools/bien_the_thiet_ke.py",
+      "cu": "\"ten\": \"thử nghiệm ngẫu nhiên giai thừa 2 × 2 (factorial), hai can thiệp, kết cục liên tục\",\n    \"ma_chuoi\": (\"rct\",),",
+      "moi": "\"ten\": \"thử nghiệm ngẫu nhiên giai thừa 2 × 2 (factorial), hai can thiệp, kết cục liên tục\",\n    \"ma_chuoi\": (\"cohort\",),",
+      "test": "tests/test_bien_the_giai_thua_20261217.py"
+    },
+    {
+      "ma": "GT-BI-DANH",
+      "chot": "[Giai thừa] Bí danh giai_thua trỏ về biến thể",
+      "tep": "tools/bien_the_thiet_ke.py",
+      "cu": "\"giai_thua\": \"factorial_rct\", \"thu_nghiem_giai_thua\": \"factorial_rct\",",
+      "moi": "\"giai_thua_x\": \"factorial_rct\", \"thu_nghiem_giai_thua\": \"factorial_rct\",",
+      "test": "tests/test_bien_the_giai_thua_20261217.py"
+    },
+    {
+      "ma": "GT-MUC-TUONG-TAC",
+      "chot": "[Giai thừa] Mục riêng «gia_dinh_tuong_tac» (CONSORT giai thừa 2023 mục 7a)",
+      "tep": "tools/bien_the_thiet_ke.py",
+      "cu": "(\"gia_dinh_tuong_tac\", \"Giả định về tương tác giữa hai yếu tố khi tính cỡ mẫu",
+      "moi": "(\"gia_dinh_tuong_tac_x\", \"Giả định về tương tác giữa hai yếu tố khi tính cỡ mẫu",
+      "test": "tests/test_bien_the_giai_thua_20261217.py"
+    },
+    {
+      "ma": "GT-CO-MAU-RIENG",
+      "chot": "[Giai thừa] Biến thể khai cỡ mẫu RIÊNG (Montgomery 2003)",
+      "tep": "tools/bien_the_thiet_ke.py",
+      "cu": "\"co_mau\": \"rieng\", \"nguon_co_mau\": (_MONTGOMERY_2003,),",
+      "moi": "\"co_mau\": \"chuoi\", \"nguon_co_mau\": (_MONTGOMERY_2003,),",
+      "test": "tests/test_bien_the_giai_thua_20261217.py"
+    },
+    {
+      "ma": "GT-MH-YEU-TO-01",
+      "chot": "[Giai thừa] Từ chối yếu tố ngoài 0/1",
+      "tep": "tools/mo_hinh_giai_thua.py",
+      "cu": "if v not in (0.0, 1.0):",
+      "moi": "if v not in (0.0, 1.0, 2.0):",
+      "test": "tests/test_bien_the_giai_thua_20261217.py"
+    },
+    {
+      "ma": "GT-MH-BON-NHOM",
+      "chot": "[Giai thừa] Từ chối thiết kế thiếu một trong bốn nhóm điều trị (giai thừa ĐẦY ĐỦ)",
+      "tep": "tools/mo_hinh_giai_thua.py",
+      "cu": "for m, nhan in NHOM_DIEU_TRI if dem[m] < N_O_TOI_THIEU]",
+      "moi": "for m, nhan in NHOM_DIEU_TRI if dem[m] < 0]",
+      "test": "tests/test_bien_the_giai_thua_20261217.py"
+    },
+    {
+      "ma": "GT-MH-VAI-TRUNG",
+      "chot": "[Giai thừa] Từ chối vai trùng cột",
+      "tep": "tools/mo_hinh_giai_thua.py",
+      "cu": "if len(set(vai)) != len(vai):",
+      "moi": "if len(set(vai)) < 0:",
+      "test": "tests/test_bien_the_giai_thua_20261217.py"
+    },
+    {
+      "ma": "GT-MH-KHOA-RIENG",
+      "chot": "[Giai thừa] Từ chối hiệp biến trùng khoá dành riêng",
+      "tep": "tools/mo_hinh_giai_thua.py",
+      "cu": "trung = [c for c in hb if c in KHOA_RIENG]",
+      "moi": "trung = []",
+      "test": "tests/test_bien_the_giai_thua_20261217.py"
+    },
+    {
+      "ma": "GT-MH-N-P",
+      "chot": "[Giai thừa] Từ chối n − p < 2 cho mô hình tương tác",
+      "tep": "tools/mo_hinh_giai_thua.py",
+      "cu": "if n - p < 2:",
+      "moi": "if n - p < 0:",
+      "test": "tests/test_bien_the_giai_thua_20261217.py"
+    },
+    {
+      "ma": "GT-MH-DF",
+      "chot": "[Giai thừa] Bậc tự do phần dư n − p (SE như R lm)",
+      "tep": "tools/mo_hinh_giai_thua.py",
+      "cu": "df = n - p\n    s2 = rss / df",
+      "moi": "df = n - p + 1\n    s2 = rss / df",
+      "test": "tests/test_bien_the_giai_thua_20261217.py"
+    },
+    {
+      "ma": "GT-MH-KTC-T",
+      "chot": "[Giai thừa] KTC 95% theo phân phối t (không theo z)",
+      "tep": "tools/mo_hinh_giai_thua.py",
+      "cu": "q = float(st.t.ppf(0.975, df))",
+      "moi": "q = 1.959963984540054",
+      "test": "tests/test_bien_the_giai_thua_20261217.py"
+    },
+    {
+      "ma": "GT-MH-HIEU-CHINH",
+      "chot": "[Giai thừa] Mô hình chính KHÔNG có số hạng tương tác (phân tích giai thừa «at the margins»)",
+      "tep": "tools/mo_hinh_giai_thua.py",
+      "cu": "m_c = khop_ols(np.column_stack([mot, a, b, H]), y)",
+      "moi": "m_c = khop_ols(np.column_stack([mot, a, b, a * b, H]), y)",
+      "test": "tests/test_bien_the_giai_thua_20261217.py"
+    },
+    {
+      "ma": "GT-MH-A-KHI-CO-B",
+      "chot": "[Giai thừa] Hiệu ứng A khi có B = β_A + β_AB (hộp 2)",
+      "tep": "tools/mo_hinh_giai_thua.py",
+      "cu": "\"a_khi_co_b\": _to_hop(m_t, [0, 1, 0, 1, *[0] * k])",
+      "moi": "\"a_khi_co_b\": _to_hop(m_t, [0, 1, 0, 0, *[0] * k])",
+      "test": "tests/test_bien_the_giai_thua_20261217.py"
+    },
+    {
+      "ma": "GT-MH-TO-HOP-VAR",
+      "chot": "[Giai thừa] Phương sai tổ hợp wᵀ·Var(β)·w gồm hiệp phương sai",
+      "tep": "tools/mo_hinh_giai_thua.py",
+      "cu": "math.sqrt(float(w @ m[\"var\"] @ w))",
+      "moi": "math.sqrt(float((w * w) @ np.diag(m[\"var\"])))",
+      "test": "tests/test_bien_the_giai_thua_20261217.py"
+    },
+    {
+      "ma": "GT-MH-NHIEU-NHANH",
+      "chot": "[Giai thừa] Phân tích nhiều nhánh: chỉ A = A(1 − B), chỉ B = (1 − A)B",
+      "tep": "tools/mo_hinh_giai_thua.py",
+      "cu": "chi_a, chi_b, ca_hai = a * (1 - b), (1 - a) * b, a * b",
+      "moi": "chi_a, chi_b, ca_hai = a, b, a * b",
+      "test": "tests/test_bien_the_giai_thua_20261217.py"
+    },
+    {
+      "ma": "GT-MH-THO",
+      "chot": "[Giai thừa] Ước lượng thô chỉ có hai yếu tố (không hiệp biến)",
+      "tep": "tools/mo_hinh_giai_thua.py",
+      "cu": "m0 = khop_ols(np.column_stack([mot, a, b]), y)",
+      "moi": "m0 = khop_ols(np.column_stack([mot, a, b, H]), y)",
+      "test": "tests/test_bien_the_giai_thua_20261217.py"
+    },
+    {
+      "ma": "GT-MH-CANH-BAO-TT",
+      "chot": "[Giai thừa] KTC tương tác không chứa 0 ⇒ cảnh báo diễn giải",
+      "tep": "tools/mo_hinh_giai_thua.py",
+      "cu": "if tt[\"ci_95\"][0] > 0 or tt[\"ci_95\"][1] < 0:",
+      "moi": "if tt[\"ci_95\"][0] > 1e9:",
+      "test": "tests/test_bien_the_giai_thua_20261217.py"
+    },
+    {
+      "ma": "GT-CM-BO-TINH",
+      "chot": "[Giai thừa] Loại khai có bộ tính cỡ mẫu riêng",
+      "tep": "tools/co_mau_bien_the.py",
+      "cu": "BIEN_THE_CO_BO_TINH = BIEN_THE_CO_BO_TINH + (\"factorial_rct\",)",
+      "moi": "BIEN_THE_CO_BO_TINH = BIEN_THE_CO_BO_TINH + ()",
+      "test": "tests/test_bien_the_giai_thua_20261217.py"
+    },
+    {
+      "ma": "GT-CM-NGUON",
+      "chot": "[Giai thừa] Bộ tính khai nguồn có PMID",
+      "tep": "tools/co_mau_bien_the.py",
+      "cu": "\"factorial_rct\": \"Montgomery 2003, PMID 14633287; Kahan 2023, PMID 38051324\",",
+      "moi": "\"factorial_rct\": \"Montgomery 2003; Kahan 2023\",",
+      "test": "tests/test_bien_the_giai_thua_20261217.py"
+    },
+    {
+      "ma": "GT-CM-HE-SO-4",
+      "chot": "[Giai thừa] N = 4(z₁₋α/₂ + z₁₋β)²σ²(1 − ρ²)/Δ²",
+      "tep": "tools/co_mau_bien_the.py",
+      "cu": "can = {k: 4 * z * z * sd * sd * (1 - tuong_quan_nen ** 2) / (d * d)",
+      "moi": "can = {k: 2 * z * z * sd * sd * (1 - tuong_quan_nen ** 2) / (d * d)",
+      "test": "tests/test_bien_the_giai_thua_20261217.py"
+    },
+    {
+      "ma": "GT-CM-RHO-BINH-PHUONG",
+      "chot": "[Giai thừa] Lực ANCOVA nhân phương sai với 1 − ρ²",
+      "tep": "tools/co_mau_bien_the.py",
+      "cu": "se = sd * math.sqrt(he_so_var * (1 - tuong_quan_nen ** 2) / n)",
+      "moi": "se = sd * math.sqrt(he_so_var * (1 - tuong_quan_nen) / n)",
+      "test": "tests/test_bien_the_giai_thua_20261217.py"
+    },
+    {
+      "ma": "GT-CM-MAX",
+      "chot": "[Giai thừa] Yếu tố có hiệu số nhỏ hơn quyết định N (lực cho CẢ HAI yếu tố)",
+      "tep": "tools/co_mau_bien_the.py",
+      "cu": "lon = max(can.values())",
+      "moi": "lon = min(can.values())",
+      "test": "tests/test_bien_the_giai_thua_20261217.py"
+    },
+    {
+      "ma": "GT-CM-BOI-4",
+      "chot": "[Giai thừa] N là bội số của 4 (bốn ô bằng nhau)",
+      "tep": "tools/co_mau_bien_the.py",
+      "cu": "n = max(8, 4 * math.ceil(lon / 4 - 1e-9))",
+      "moi": "n = max(8, math.ceil(lon - 1e-9))",
+      "test": "tests/test_bien_the_giai_thua_20261217.py"
+    },
+    {
+      "ma": "GT-CM-N-KHAI-BOI-4",
+      "chot": "[Giai thừa] Từ chối n khai không phải bội số của 4",
+      "tep": "tools/co_mau_bien_the.py",
+      "cu": "or n_khai < 8 or int(n_khai) % 4 or n_khai > N_GIAI_THUA_TOI_DA:",
+      "moi": "or n_khai < 8 or n_khai > N_GIAI_THUA_TOI_DA:",
+      "test": "tests/test_bien_the_giai_thua_20261217.py"
+    },
+    {
+      "ma": "GT-CM-TUONG-TAC-16",
+      "chot": "[Giai thừa] Lực tương tác dùng phương sai gấp bốn hiệu ứng chính (he_so_var 16)",
+      "tep": "tools/co_mau_bien_the.py",
+      "cu": "kq[\"luc_tuong_tac\"] = luc_giai_thua(kq[\"n\"], d_tt, sd, rho, alpha, he_so_var=16.0)",
+      "moi": "kq[\"luc_tuong_tac\"] = luc_giai_thua(kq[\"n\"], d_tt, sd, rho, alpha, he_so_var=4.0)",
+      "test": "tests/test_bien_the_giai_thua_20261217.py"
+    },
+    {
+      "ma": "GT-CM-DO-NHAY-HAI",
+      "chot": "[Giai thừa] Bảng độ nhạy nhân CẢ HAI hiệu số",
+      "tep": "tools/co_mau_bien_the.py",
+      "cu": "for k_d in (\"delta_a\", \"delta_b\", \"delta_tuong_tac\"):",
+      "moi": "for k_d in (\"delta_a\",):",
+      "test": "tests/test_bien_the_giai_thua_20261217.py"
+    },
+    {
+      "ma": "GT-HD-DOC-QUYEN",
+      "chot": "[Giai thừa] SAP §4 giai thừa chỉ ra MỘT họ «giai_thua»",
+      "tep": "tools/hop_dong_sap.py",
+      "cu": "            and not any(t in bd for t in _GOP_TUONG_MINH)):\n        return {\"giai_thua\"}",
+      "moi": "            and not any(t in bd for t in _GOP_TUONG_MINH)):\n        return ho | {\"giai_thua\"}",
+      "test": "tests/test_bien_the_giai_thua_20261217.py"
+    },
+    {
+      "ma": "GT-HD-GIAI-THUA-TRAN",
+      "chot": "[Giai thừa] «giai thừa» trần (n giai thừa) không nhận họ giai_thua",
+      "tep": "tools/hop_dong_sap.py",
+      "cu": "_GIAI_THUA_RE = re.compile(r\"\\b(?:thu nghiem(?: ngau nhien)?|phan tich|thiet ke)\\s+giai thua\\b\"",
+      "moi": "_GIAI_THUA_RE = re.compile(r\"\\b(?:thu nghiem(?: ngau nhien)?|phan tich|thiet ke|tinh n)\\s+giai thua\\b\"",
+      "test": "tests/test_bien_the_giai_thua_20261217.py"
+    },
+    {
+      "ma": "GT-HD-BO-O-TRONG",
+      "chot": "[Giai thừa] Dò họ sau khi bỏ ô «[…]» chưa điền của SAP §4",
+      "tep": "tools/hop_dong_sap.py",
+      "cu": "return bool(_GIAI_THUA_RE.search(re.sub(r\"\\[[^\\]]*\\]\", \" \", bo_dau_d(sap4 or \"\"))))",
+      "moi": "return bool(_GIAI_THUA_RE.search(bo_dau_d(sap4 or \"\")))",
+      "test": "tests/test_bien_the_giai_thua_20261217.py"
+    },
+    {
+      "ma": "GT-HD-NPV-BO-PHAN",
+      "chot": "[Giai thừa] Giai thừa bộ phận là ngoài phạm vi bộ máy",
+      "tep": "tools/hop_dong_sap.py",
+      "cu": "_NPV_GIAI_THUA_BO_PHAN = re.compile(r\"giai thua bo phan|\\bfractional factorial\\b|\\baliasing\\b|gop lan hieu ung\")",
+      "moi": "_NPV_GIAI_THUA_BO_PHAN = re.compile(r\"(?!)\")",
+      "test": "tests/test_bien_the_giai_thua_20261217.py"
+    },
+    {
+      "ma": "GT-HD-NPV-CUM",
+      "chot": "[Giai thừa] Giai thừa ngẫu nhiên theo cụm là ngoài phạm vi bộ máy",
+      "tep": "tools/hop_dong_sap.py",
+      "cu": "_NPV_GIAI_THUA_CUM = re.compile(r\"ngau nhien (?:hoa )?theo cum|",
+      "moi": "_NPV_GIAI_THUA_CUM = re.compile(r\"(?!)|",
+      "test": "tests/test_bien_the_giai_thua_20261217.py"
+    },
+    {
+      "ma": "GT-G6-HAM-CHUNG",
+      "chot": "[Giai thừa] Cổng G6 nhận giai_thua_lm( trên dòng thi hành",
+      "tep": "tools/g6_quality_gate.py",
+      "cu": "(\"giai_thua\", re.compile(r\"\\bgiai_thua_lm\\s*\\(\")),",
+      "moi": "(\"giai_thua\", re.compile(r\"\\bgiai_thua_lm_x\\s*\\(\")),",
+      "test": "tests/test_bien_the_giai_thua_20261217.py"
+    },
+    {
+      "ma": "GT-G6-HO-SAP",
+      "chot": "[Giai thừa] Họ script «giai_thua» khớp họ SAP «giai_thua»",
+      "tep": "tools/g6_quality_gate.py",
+      "cu": "\"di_truyen\": {\"di_truyen\"}, \"giai_thua\": {\"giai_thua\"}}",
+      "moi": "\"di_truyen\": {\"di_truyen\"}, \"giai_thua\": {\"linear\"}}",
+      "test": "tests/test_bien_the_giai_thua_20261217.py"
+    },
+    {
+      "ma": "GT-G6-CHOT-O-G1",
+      "chot": "[Giai thừa] G6 đòi thiết kế giai thừa chốt ở G1 (không tự đổi RCT hai nhánh)",
+      "tep": "tools/run_g6_auto.py",
+      "cu": "if not isinstance(bt, dict) or str(bt.get(\"ma\") or \"\") != \"factorial_rct\":",
+      "moi": "if not isinstance(bt, dict):",
+      "test": "tests/test_bien_the_giai_thua_20261217.py"
+    },
+    {
+      "ma": "GT-G6-B-KHONG-HIEP-BIEN",
+      "chot": "[Giai thừa] Yếu tố B rút khỏi danh sách hiệp biến (là so sánh chính thứ hai)",
+      "tep": "tools/run_g6_auto.py",
+      "cu": "hb = [h for h in v.get(\"covariates\") or [] if str(h) not in (str(a), str(b))]",
+      "moi": "hb = list(v.get(\"covariates\") or [])",
+      "test": "tests/test_bien_the_giai_thua_20261217.py"
+    },
+    {
+      "ma": "GT-G6-THIEU-B",
+      "chot": "[Giai thừa] Ma trận thiếu phơi nhiễm thứ hai ⇒ G6 dừng (không đoán yếu tố B)",
+      "tep": "tools/run_g6_auto.py",
+      "cu": "b = next((x for x in pn if x != str(a)), None)",
+      "moi": "b = next((x for x in pn if x != str(a)), \"tu_do_ha\")",
+      "test": "tests/test_bien_the_giai_thua_20261217.py"
+    },
+    {
+      "ma": "GT-GD-TT-CHUA-0",
+      "chot": "[Giai thừa] Giả định: KTC tương tác không chứa 0 ⇒ ghi thông tin «không chứa 0»",
+      "tep": "tools/gia_dinh_mo_hinh.py",
+      "cu": "co_tt = (_p(ci[0]) or 0) > 0 or (_p(ci[1]) or 0) < 0",
+      "moi": "co_tt = False",
+      "test": "tests/test_bien_the_giai_thua_20261217.py"
+    },
+    {
+      "ma": "GT-GD-BF-VI-PHAM",
+      "chot": "[Giai thừa] Giả định: Brown–Forsythe p < 0,05 ⇒ vi phạm",
+      "tep": "tools/gia_dinh_mo_hinh.py",
+      "cu": "ra.append(_kiem(\"giai_thua\", ma, ten, \"dat\", gt) if p >= NGUONG_P else",
+      "moi": "ra.append(_kiem(\"giai_thua\", ma, ten, \"dat\", gt) if p >= 0 else",
+      "test": "tests/test_bien_the_giai_thua_20261217.py"
+    },
+    {
+      "ma": "GT-VE-MAU-HINH",
+      "chot": "[Giai thừa] MAU_SO_DO_LUONG có thiết kế hình «giai_thua» (G6 tạo mẫu sơ đồ luồng)",
+      "tep": "tools/ve_bieu_do.py",
+      "cu": "MAU_SO_DO_LUONG[\"giai_thua\"] = MAU_SO_DO_LUONG_BIEN_THE[\"giai_thua\"]",
+      "moi": "MAU_SO_DO_LUONG[\"giai_thua_x\"] = MAU_SO_DO_LUONG_BIEN_THE[\"giai_thua\"]",
+      "test": "tests/test_bien_the_giai_thua_20261217.py"
+    },
+    {
+      "ma": "GT-VE-MA-NHANH",
+      "chot": "[Giai thừa] Mã nhánh theo (A, B): chỉ A = 10, chỉ B = 01",
+      "tep": "tools/ve_bieu_do.py",
+      "cu": "NHANH_GIAI_THUA = ((\"A + B\", \"11\"), (\"Chỉ A\", \"10\"), (\"Chỉ B\", \"01\"), (\"Chứng kép\", \"00\"))",
+      "moi": "NHANH_GIAI_THUA = ((\"A + B\", \"11\"), (\"Chỉ A\", \"01\"), (\"Chỉ B\", \"10\"), (\"Chứng kép\", \"00\"))",
+      "test": "tests/test_bien_the_giai_thua_20261217.py"
+    },
+    {
+      "ma": "GT-KB-AN-TOAN-BON-NHOM",
+      "chot": "[Giai thừa] Bảng tác hại theo BỐN nhóm điều trị (CONSORT giai thừa 2023 mục 18b, 19)",
+      "tep": "tools/khung_bieu_bang.py",
+      "cu": "    if nc.bien_the == \"factorial_rct\":\n        # 17/12/2026 (loại 13/23 — giả lập trọn vòng rct_giai_thua)",
+      "moi": "    if nc.bien_the == \"factorial_rct_x\":\n        # 17/12/2026 (loại 13/23 — giả lập trọn vòng rct_giai_thua)",
+      "test": "tests/test_bien_the_giai_thua_20261217.py"
+    },
+    {
+      "ma": "GT-K18-7B",
+      "chot": "[Giai thừa] K18 mục 7b: «có phân tích giữa kỳ: không» không bật mục",
+      "tep": "tools/tieu_chi_ban_thao.py",
+      "cu": "khi=r\"(có|tiến hành|thực hiện|dự kiến) phân tích giữa kỳ(?!\\s*:\\s*(không|chưa))|interim analys\",",
+      "moi": "khi=r\"(có|tiến hành|thực hiện|dự kiến) phân tích giữa kỳ|interim analys\",",
+      "test": "tests/test_bien_the_giai_thua_20261217.py"
+    },
+    {
+      "ma": "GT-K17-19",
+      "chot": "[Giai thừa] K17 mục 19: tác hại theo so sánh chính/nhóm điều trị",
+      "tep": "tools/tieu_chi_chuan_de_cuong.py",
+      "cu": "_cung_cau(r\"biến cố|tác dụng (không mong muốn|phụ)|tác hại\", SO_SANH_CHINH + \"|\" + NHOM_DIEU_TRI_GT",
+      "moi": "_cung_cau(r\"biến cố_x|tác dụng (không mong muốn|phụ)|tác hại\", SO_SANH_CHINH + \"|\" + NHOM_DIEU_TRI_GT",
+      "test": "tests/test_bien_the_giai_thua_20261217.py"
+    },
+    {
+      "ma": "GT-G7-SO-SANH-A",
+      "chot": "[Giai thừa] Nhánh được phân A = nhóm A + B và nhóm chỉ A",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "_SO_SANH_GIAI_THUA = ((\"A\", (\"A + B\", \"Chỉ A\"), (\"Chỉ B\", \"Chứng kép\")),",
+      "moi": "_SO_SANH_GIAI_THUA = ((\"A\", (\"A + B\", \"Chỉ B\"), (\"Chỉ A\", \"Chứng kép\")),",
+      "test": "tests/test_bien_the_giai_thua_20261217.py"
+    },
+    {
+      "ma": "GT-G7-BON-NHOM",
+      "chot": "[Giai thừa] Khối so sánh chính chỉ viết khi sổ có đủ bốn nhóm điều trị",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "if set(nhanh) != {\"A + B\", \"Chỉ A\", \"Chỉ B\", \"Chứng kép\"}:",
+      "moi": "if not nhanh:",
+      "test": "tests/test_bien_the_giai_thua_20261217.py"
+    },
+    {
+      "ma": "GT-G7-LY-DO-CONG",
+      "chot": "[Giai thừa] Lý do mất/loại cộng qua hai nhóm của nhánh",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "ly[_ha_chu_dau(d[\"ly_do\"])] = ly.get(_ha_chu_dau(d[\"ly_do\"]), 0) + int(d[\"n\"])",
+      "moi": "ly[_ha_chu_dau(d[\"ly_do\"])] = int(d[\"n\"])",
+      "test": "tests/test_bien_the_giai_thua_20261217.py"
+    },
+    {
+      "ma": "GT-G7-PHAN-TICH-CUOI",
+      "chot": "[Giai thừa] Số được phân tích lấy hộp chính CUỐI của nhánh",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "\"phan_tich\": sum(int(c[-1][\"n\"]) for c in chinh),",
+      "moi": "\"phan_tich\": sum(int(c[0][\"n\"]) for c in chinh),",
+      "test": "tests/test_bien_the_giai_thua_20261217.py"
+    },
+    {
+      "ma": "GT-G7-THEO-NHOM-PHAN-BO",
+      "chot": "[Giai thừa] Nói rõ phân tích theo nhóm đã phân bổ ban đầu (mục 16)",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "mỗi so sánh chính phân tích theo nhóm đã phân bổ ban đầu, trên những người có ",
+      "moi": "mỗi so sánh chính được phân tích, trên những người có ",
+      "test": "tests/test_bien_the_giai_thua_20261217.py"
+    },
+    {
+      "ma": "GT-SINH-BON-O",
+      "chot": "[Giai thừa] Bộ sinh dựng đủ bốn tổ hợp (A, B)",
+      "tep": "tools/gia_lap_tron_vong.py",
+      "cu": "        a, b = m // 2, m % 2\n        r[ca], r[cb] = a, b",
+      "moi": "        a, b = m // 2, m // 2\n        r[ca], r[cb] = a, b",
+      "test": "tests/test_bien_the_giai_thua_20261217.py"
+    },
+    {
+      "ma": "GT-SINH-TUONG-TAC",
+      "chot": "[Giai thừa] Bộ sinh có số hạng tương tác βAB·A·B",
+      "tep": "tools/gia_lap_tron_vong.py",
+      "cu": "+ ba * a + bb * b + bab * a * b + rng.gauss(0, sd_du)",
+      "moi": "+ ba * a + bb * b + rng.gauss(0, sd_du)",
+      "test": "tests/test_bien_the_giai_thua_20261217.py"
+    },
+    {
+      "ma": "GT-CHIA-PHAN-DU",
+      "chot": "[Giai thừa] Chia lại theo phần dư lớn nhất (tổng luôn = n phân tích)",
+      "tep": "tools/gia_lap_tron_vong.py",
+      "cu": "for t in sorted(ten_nhanh, key=lambda x: goc[x] - ra[x], reverse=True)[:n_cuoi - sum(ra.values())]:",
+      "moi": "for t in sorted(ten_nhanh, key=lambda x: goc[x] - ra[x], reverse=True)[:0]:",
+      "test": "tests/test_bien_the_giai_thua_20261217.py"
+    },
+    {
+      "ma": "GT-UOC-LUONG-THO",
+      "chot": "[Giai thừa] gt_*_tho đọc mô hình THÔ (không đọc mô hình chính)",
+      "tep": "tools/gia_lap_tron_vong.py",
+      "cu": "((dt.get(\"tho\") or {}).get(\"he_so\") or {}).get(yt))",
+      "moi": "(dt.get(\"he_so\") or {}).get(yt))",
+      "test": "tests/test_bien_the_giai_thua_20261217.py"
+    },
+    {
+      "ma": "GT-KB-MT2",
+      "chot": "[Giai thừa] Kịch bản: so sánh chính B là mục tiêu 2 (G3-AUTO-19 / MT-03)",
+      "tep": "tools/gia_lap_bien_the_kho.py",
+      "cu": "(\"2\", \"tự đo huyết áp tại nhà có hỗ trợ (yếu tố B)\", \"phoi_nhiem\", \"tu_do_ha\", \"nhi_phan\", \"R2\",",
+      "moi": "(\"1\", \"tự đo huyết áp tại nhà có hỗ trợ (yếu tố B)\", \"phoi_nhiem\", \"tu_do_ha\", \"nhi_phan\", \"R2\",",
+      "test": "tests/test_bien_the_giai_thua_20261217.py"
+    },
+    {
+      "ma": "GT-KB-TOM-TAT-TT",
+      "chot": "[Giai thừa] Câu tóm tắt nêu ước lượng tương tác (CONSORT giai thừa 1b)",
+      "tep": "tools/gia_lap_bien_the_kho.py",
+      "cu": "\"tương tác A × B là {gt_tt} mmHg (KTC 95% {gt_tt_duoi} đến \"",
+      "moi": "\"hiệu số A × B là {gt_tt} mmHg (KTC 95% {gt_tt_duoi} đến \"",
+      "test": "tests/test_bien_the_giai_thua_20261217.py"
+    }
+  ]
+}
