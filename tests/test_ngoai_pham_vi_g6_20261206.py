@@ -39,7 +39,8 @@ def _ma(sap4: str) -> list[str]:
 # ───────────────────────────── (a) bảng máy đọc nhất quán ─────────────────────────────
 def test_bang_ngoai_pham_vi_nhat_quan():
     ma = [m for m, _, _ in HD.NGOAI_PHAM_VI]
-    assert len(ma) == len(set(ma)) == 23  # 17/12/2026: + hai mục kết hợp ca–thuần tập, + ba mục chuỗi ca tự đối chứng
+    # 17/12/2026: + hai mục kết hợp ca–thuần tập, + ba mục chuỗi ca tự đối chứng, + ba mục nghiên cứu sinh thái
+    assert len(ma) == len(set(ma)) == 26
     assert set(HD.GOI_Y_NGOAI_PHAM_VI) == set(ma) and all(HD.GOI_Y_NGOAI_PHAM_VI.values())
     # mọi mục có mẫu nhận diện script (thiếu ⇒ G6-AUTO-09 đỏ vĩnh viễn kể cả khi thống kê viên chạy đúng)
     assert set(G6Q._NGOAI_PHAM_VI_SCRIPT) == set(ma)
@@ -54,7 +55,10 @@ def test_bang_ngoai_pham_vi_nhat_quan():
                "ca_thuan_tap_phan_tang", "ca_thuan_tap_canh_tranh",
                # 17/12/2026 (chuỗi ca tự đối chứng, loại 10/23): chỉ dò khi §4 là SCCS (tuổi/mùa · nhiều đợt · kết thúc
                # quan sát phụ thuộc biến cố)
-               "sccs_tuoi_mua", "sccs_nhieu_dot", "sccs_ket_thuc_phu_thuoc"}
+               "sccs_tuoi_mua", "sccs_nhieu_dot", "sccs_ket_thuc_phu_thuoc",
+               # 17/12/2026 (nghiên cứu sinh thái, loại 11/23): chỉ dò khi §4 là sinh thái (không gian · đa mức ·
+               # chuỗi thời gian)
+               "sinh_thai_khong_gian", "sinh_thai_da_muc", "sinh_thai_chuoi_thoi_gian"}
     assert set(HD._NPV_MAU) | ket_hop == set(ma) and not set(HD._NPV_MAU) & (ket_hop - {"nb_hon_hop"})
 
 
@@ -102,6 +106,13 @@ def test_bang_ngoai_pham_vi_nhat_quan():
     ("Chuỗi ca tự đối chứng (Poisson có điều kiện theo người), hiệu chỉnh theo nhóm tuổi 5 năm", ["sccs_tuoi_mua"]),
     ("Self-controlled case series with recurrent events and multiple exposure episodes", ["sccs_nhieu_dot"]),
     ("Chuỗi ca tự đối chứng; kết thúc quan sát phụ thuộc biến cố", ["sccs_ket_thuc_phu_thuoc"]),
+    # 17/12/2026 (loại 11/23): bộ máy nghiên cứu sinh thái — khu vực độc lập, một mức, một giai đoạn; quasi-Poisson là
+    # thành phần bổ sung của cùng bộ máy (không còn là ngoài phạm vi khi §4 là sinh thái)
+    ("Phân tích nghiên cứu sinh thái: hồi quy nhị thức âm theo khu vực, offset log số ca kỳ vọng; quasi-Poisson bổ "
+     "sung", []),
+    ("Nghiên cứu sinh thái; mô hình không gian BYM cho tự tương quan giữa khu vực kề nhau", ["sinh_thai_khong_gian"]),
+    ("Nghiên cứu sinh thái đa mức: cá thể lồng trong khu vực, hiệu ứng ngữ cảnh", ["sinh_thai_da_muc"]),
+    ("Nghiên cứu sinh thái chuỗi thời gian theo ngày với trễ phân phối", ["sinh_thai_chuoi_thoi_gian"]),
     ("Mô hình Bayes phân cấp; phân phối tiên nghiệm yếu; MCMC 4 chuỗi", ["bayes"]),
     ("Bayesian logistic regression (brms) with weakly informative priors; 95% credible interval", ["bayes"]),
 ])

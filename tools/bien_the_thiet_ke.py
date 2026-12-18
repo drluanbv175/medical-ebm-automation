@@ -166,6 +166,26 @@ _WHITAKER_2006 = ("Whitaker 2006 (hướng dẫn phương pháp chuỗi ca tự 
                   "Whitaker HJ, Farrington CP, Spiessens B, Musonda P. Stat Med 2006;25(10):1768-97", "16220518")
 _PETERSEN_2016 = ("Petersen 2016 (tổng quan phương pháp chuỗi ca tự đối chứng)",
                   "Petersen I, Douglas I, Whitaker H. BMJ 2016;354:i4515", "27618829")
+#: 17/12/2026 (phạm vi mọi loại nghiên cứu — nghiên cứu sinh thái, loại 11/23): tra PubMed 17/12/2026 (tiêu đề, tác
+#: giả, tạp chí, tập/trang khớp). PMID 7639884 · DOI 10.1146/annurev.pu.16.050195.000425 — Morgenstern 1995: so sánh
+#: NHÓM thay vì cá thể; thiết kế nhiều nhóm/xu hướng thời gian/hỗn hợp; sai lệch sinh thái và giữa các cấp, kiểm soát
+#: nhiễu, phân loại sai trong nhóm, đa cộng tuyến, di cư; PMID 8178788 · DOI 10.1093/oxfordjournals.aje.a117069 —
+#: Greenland & Robins 1994: ước lượng nguy cơ tương đối từ dữ liệu sinh thái chịu sai lệch không có ở dữ liệu cá thể,
+#: nhất là kiểm soát nhiễu khi nguy cơ cá thể phi tuyến; PMID 21940800 · DOI 10.1093/aje/kwr241 — Dufault & Klar 2011:
+#: 125 nghiên cứu sinh thái cắt ngang — chuẩn hoá tuổi/giới sai (64%), bỏ bàn ngụy biện sinh thái (49%), kêu gọi hướng
+#: dẫn báo cáo riêng (CHƯA có chuẩn báo cáo EQUATOR riêng ⇒ STROBE 2007 của mã chuỗi); PMID 16817148 · DOI
+#: 10.1002/sim.2617 — Lyles 2007: lực Wald cho GLM số đếm có hiệp biến liên tục (bộ tính cỡ mẫu); PMID 9699234 —
+#: Hsieh 1998: hiệu chỉnh cỡ mẫu theo hệ số phóng đại phương sai khi có hiệp biến.
+_MORGENSTERN_1995 = ("Morgenstern 1995 (nghiên cứu sinh thái: khái niệm, nguyên lý, phương pháp)",
+                     "Morgenstern H. Annu Rev Public Health 1995;16:61-81", "7639884")
+_GREENLAND_ROBINS_1994 = ("Greenland & Robins 1994 (sai lệch và ngộ nhận của nghiên cứu sinh thái)",
+                          "Greenland S, Robins J. Am J Epidemiol 1994;139(8):747-60", "8178788")
+_DUFAULT_KLAR_2011 = ("Dufault & Klar 2011 (chất lượng báo cáo nghiên cứu sinh thái cắt ngang)",
+                      "Dufault B, Klar N. Am J Epidemiol 2011;174(10):1101-7", "21940800")
+_LYLES_2007 = ("Lyles 2007 (lực mẫu cho mô hình tuyến tính tổng quát với kết cục đếm)",
+               "Lyles RH, Lin HM, Williamson JM. Stat Med 2007;26(7):1632-48", "16817148")
+_HSIEH_1998 = ("Hsieh 1998 (hiệu chỉnh cỡ mẫu theo hệ số phóng đại phương sai)",
+               "Hsieh FY, Bloch DA, Larsen MD. Stat Med 1998;17(14):1623-34", "9699234")
 #: 16/12/2026 (phạm vi mọi loại nghiên cứu — báo cáo ca): CARE 2013 (13 nhóm, 23 mục nguyên văn ở
 #: `chuan_bao_cao_items.CARE_2013_ITEMS`), bản giải thích CARE 2017 và công cụ chất lượng phương pháp của
 #: Murad 2018 — tra PubMed 16/12/2026 (PMID 24228906 · DOI 10.1186/1752-1947-7-223; PMID 28529185 · DOI
@@ -1962,6 +1982,125 @@ BIEN_THE["self_controlled_case_series"] = {
     },
 }
 
+#: 17/12/2026 — NGHIÊN CỨU SINH THÁI (ecological study, loại 11/23). Đơn vị phân tích là KHU VỰC (xã/phường, quận,
+#: tỉnh) — dữ liệu gộp theo quần thể, không có dữ liệu cá thể: số ca quan sát của khu vực so với số ca KỲ VỌNG chuẩn hoá
+#: gián tiếp theo tuổi–giới, theo MỨC phơi nhiễm của khu vực (Morgenstern 1995). Mã chuỗi cắt ngang phân tích theo NGƯỜI
+#: (tỷ lệ, hồi quy trên từng người) ⇒ bộ máy RIÊNG (`mo_hinh_sinh_thai.py`, họ «sinh_thai» độc quyền của hop_dong_sap):
+#: nhị thức âm với offset log số ca kỳ vọng, tỷ số tỷ suất mỗi Δ đơn vị phơi nhiễm, quasi-Poisson bổ sung, VIF, SMR theo
+#: tam phân vị. Chưa có chuẩn báo cáo riêng cho nghiên cứu sinh thái (Dufault & Klar 2011 kêu gọi xây dựng) ⇒ báo cáo
+#: theo STROBE 2007 của mã chuỗi cắt ngang; suy luận dừng ở mức khu vực (ngụy biện sinh thái — Greenland & Robins 1994).
+BIEN_THE["ecological"] = {
+    "ten": "nghiên cứu sinh thái (ecological study), nhiều khu vực, một giai đoạn",
+    "ma_chuoi": ("cross_sectional",),
+    "nhan_thiet_ke": "Nghiên cứu sinh thái (Ecological study)",
+    "chuan_bao_cao": (),
+    "ghi_chu_chuan": ("STROBE 2007 của mã chuỗi cắt ngang (mục 5 bối cảnh, 6a khung khu vực, 7–8 phơi nhiễm, kết cục "
+                      "và số ca kỳ vọng, 12a mô hình, 13a số khu vực) — chưa có chuẩn báo cáo riêng cho nghiên cứu "
+                      "sinh thái (Dufault & Klar 2011, PMID 21940800); khái niệm và phương pháp theo Morgenstern "
+                      "1995 (PMID 7639884)"),
+    # ROBINS-E viết cho nghiên cứu có dữ liệu cá thể ⇒ nói rõ phạm vi, nêu sai lệch riêng của dữ liệu gộp
+    "danh_gia_sai_lech": ("ROBINS-E (PMID 38555664) — công cụ viết cho nghiên cứu quan sát có dữ liệu cá thể, chưa có "
+                          "bản riêng cho dữ liệu gộp; đánh giá thêm sai lệch sinh thái và giữa các cấp, nhiễu cấp khu "
+                          "vực, phân loại sai phơi nhiễm trong khu vực, đa cộng tuyến (Morgenstern 1995; Greenland & "
+                          "Robins 1994)",),
+    "muc": (("don_vi_khu_vuc", "Đơn vị khu vực và khung mẫu — cấp hành chính, số khu vực của địa bàn, tiêu chí đưa "
+                               "vào và loại khu vực (thiếu dân số hay số liệu phơi nhiễm); đơn vị phân tích là khu "
+                               "vực, không phải người (Morgenstern 1995; STROBE 2007 mục 5, 6a)"),
+            ("phoi_nhiem_khu_vuc", "Phơi nhiễm khu vực — định nghĩa, nguồn dữ liệu gộp, giai đoạn đo so với giai đoạn "
+                                   "kết cục (độ trễ), đơn vị Δ dùng để trình bày tỷ số tỷ suất (STROBE 2007 mục 7, 8)"),
+            ("ket_cuc_ky_vong", "Kết cục và số ca kỳ vọng — định nghĩa ca và nguồn đếm; số ca kỳ vọng chuẩn hoá gián "
+                                "tiếp theo tuổi–giới (dân số khu vực theo nhóm tuổi–giới × tỷ suất chuẩn), nêu rõ dân "
+                                "số chuẩn và nguồn tỷ suất chuẩn (Dufault & Klar 2011; STROBE 2007 mục 7, 8)"),
+            ("hiep_bien_khu_vuc", "Hiệp biến cấp khu vực — chọn theo sơ đồ nhân quả cấp khu vực, nguồn số liệu, đánh "
+                                  "giá đa cộng tuyến bằng hệ số phóng đại phương sai (Morgenstern 1995; STROBE "
+                                  "2007 mục 7, 12a)"),
+            ("nguy_bien_sinh_thai", "Ngụy biện sinh thái và sai lệch giữa các cấp — kết luận dừng ở mức khu vực; liên "
+                                    "quan khu vực không suy ra nguy cơ của từng người; nêu ở phần hạn chế (Greenland & "
+                                    "Robins 1994; Dufault & Klar 2011)"),
+            ("phan_tich_sinh_thai", "Phân tích — hồi quy nhị thức âm theo khu vực với offset log số ca kỳ vọng, tỷ số "
+                                    "tỷ suất mỗi Δ đơn vị phơi nhiễm, kiểm quá phân tán so với Poisson, quasi-Poisson "
+                                    "bổ sung; SMR theo tam phân vị phơi nhiễm (Gardner 1995; STROBE 2007 mục 12a)")),
+    # mục in ĐÚNG phần STROBE chấm: khung khu vực ở 4.x.1 «Tiêu chuẩn lựa chọn» (6a)
+    "muc_tieu_chuan_chon": ("don_vi_khu_vuc",),
+    # cỡ mẫu: số khu vực theo lực Wald của nhị thức âm (Lyles 2007), hiệu chỉnh hiệp biến 1/(1 − R²) (Hsieh 1998) — bộ
+    # tính `co_mau_bien_the._tinh_sinh_thai`
+    "co_mau": "rieng", "nguon_co_mau": (_LYLES_2007, _HSIEH_1998),
+    "nguon_phuong_phap": (_MORGENSTERN_1995, _GREENLAND_ROBINS_1994, _DUFAULT_KLAR_2011, _GARDNER_1995),
+    # đơn miễn đồng thuận (TT43/2024 Điều 7 khoản 1 điểm b) — số liệu gộp theo khu vực, không có dữ liệu cá thể
+    "ly_do_mien_dong_thuan": ("Đề tài chỉ dùng số liệu gộp theo khu vực (số ca, dân số theo tuổi–giới, tỷ lệ phơi "
+                              "nhiễm của khu vực) từ thống kê thường quy — không có dữ liệu cá thể, không liên hệ và "
+                              "không can thiệp trên người nào. Lấy đồng thuận là không khả thi và nguy cơ là tối "
+                              "thiểu."),
+    # §4: KHÔNG viết «độ nhạy», «nếu/khi … quá phân tán» trong câu có Poisson + nhị thức âm (mẫu chọn mô hình theo quá
+    # phân tán — NGOÀI phạm vi), «Cox», «logistic», «đa mức», «không gian», «chuỗi thời gian», «phân tích gộp», «đo lặp»
+    # (khoá họ khác/ngoài phạm vi — hop_dong_sap). Cụm «nghiên cứu sinh thái» là khoá nhận diện họ «sinh_thai» (HO_SAP).
+    "phuong_phap_sap4": ("Phân tích nghiên cứu sinh thái (Morgenstern 1995, PMID 7639884): đơn vị phân tích là khu "
+                         "vực, mỗi khu vực một dòng dữ liệu gộp. Hồi quy nhị thức âm NB2 liên kết log trên số ca quan "
+                         "sát của khu vực với offset log số ca kỳ vọng chuẩn hoá gián tiếp theo tuổi–giới; ước lượng "
+                         "chính là tỷ số tỷ suất cho mỗi Δ đơn vị phơi nhiễm khu vực (Δ định trước), kèm KTC 95% Wald "
+                         "trên thang log, hiệu chỉnh hiệp biến cấp khu vực định trước; θ ước lượng hợp lý cực đại. Báo "
+                         "kèm kiểm định tỷ số hợp lý nhị thức âm so với Poisson, phân tích bổ sung quasi-Poisson (sai "
+                         "số chuẩn nhân căn φ Pearson — Gardner 1995, PMID 7501743), hệ số phóng đại phương sai của "
+                         "phơi nhiễm và hiệp biến, và SMR (số ca quan sát chia số ca kỳ vọng) theo tam phân vị phơi "
+                         "nhiễm kèm KTC 95% chính xác. Kết luận dừng ở mức khu vực — không suy ra nguy cơ cá thể "
+                         "(Greenland & Robins 1994, PMID 8178788)"),
+    "thiet_ke_hinh": "sinh_thai",
+    "mau_so_do_luong": "sinh_thai",
+    "nhieu_g10": ("Hiệp biến cấp khu vực định trước đưa vào mô hình nhị thức âm, kiểm đa cộng tuyến bằng hệ số phóng "
+                  "đại phương sai; tuổi và giới kiểm soát qua số ca kỳ vọng chuẩn hoá gián tiếp; nhiễu cấp cá thể và "
+                  "sai lệch sinh thái không kiểm soát được bằng dữ liệu gộp — trình bày ở mục sai lệch và hạn chế"),
+    "hinh_2_g10": ("Phân bố SMR khu vực và biểu đồ rừng tỷ số tỷ suất",
+                   "Biểu đồ cột phân bố SMR (số ca quan sát chia số ca kỳ vọng) của từng khu vực; biểu đồ rừng tỷ số "
+                   "tỷ suất mỗi Δ đơn vị phơi nhiễm (nhị thức âm và quasi-Poisson) kèm KTC 95%, trục log; SMR theo tam "
+                   "phân vị phơi nhiễm ghi ở bảng theo SAP."),
+    # «Không áp dụng — …» mở đầu: bộ kiểm K17 đọc là phủ định (STROBE 7 không đòi biến điều chỉnh tác động)
+    "tuong_tac_sap7": ("Không áp dụng — mô hình chính không có số hạng tương tác và không phân tích nhóm nhỏ cấp cá "
+                       "thể vì dữ liệu gộp theo khu vực không có đặc điểm từng người"),
+    "sap_g4": {
+        "quan_the": ("Mọi khu vực trong khung mẫu của địa bàn nghiên cứu có đủ số ca quan sát, số ca kỳ vọng, mức phơi "
+                     "nhiễm và hiệp biến khu vực; khu vực thiếu số liệu báo ở sơ đồ luồng kèm lý do"),
+        "du_lieu_thieu": (
+            ("phân tích chính là complete case (khu vực đầy đủ) cho dữ liệu thiếu — mô hình chạy trên khu vực có đủ số "
+             "ca, số ca kỳ vọng, phơi nhiễm và hiệp biến, không điền khuyết; báo cáo số khu vực thiếu từng biến"),
+            ("MCAR — khu vực thiếu số liệu do lịch báo cáo thống kê, không phụ thuộc mức bệnh của khu vực; bàn ở phần "
+             "hạn chế"),
+        ),
+        "quan_the_chinh": ("Mọi khu vực đủ số liệu trong khung mẫu; đơn vị phân tích là từng khu vực — dữ liệu gộp, "
+                           "không có dữ liệu cá thể"),
+        "trinh_bay": ("tỷ số tỷ suất mỗi Δ đơn vị phơi nhiễm kèm KTC 95% (nhị thức âm, quasi-Poisson đặt cạnh); SMR "
+                      "theo tam phân vị phơi nhiễm kèm KTC 95%; không báo p-value đơn độc"),
+        "mo_ta": ("Mô tả các khu vực (dân số, số ca quan sát, số ca kỳ vọng, SMR, phơi nhiễm và hiệp biến khu vực: "
+                  "trung vị, khoảng tứ phân vị, giá trị nhỏ nhất và lớn nhất); không có bảng đặc điểm người tham gia"),
+        # §11: khung của mã chuỗi cắt ngang là «Tỷ lệ (%)» theo NGƯỜI — dữ liệu khu vực cần bảng riêng. Ô kết quả là
+        # [CẦN KẾT QUẢ THẬT] — không bịa số.
+        "bang_gia": (
+            "**Bảng 1 — Đặc điểm các khu vực (đơn vị phân tích là khu vực):**",
+            "| Biến khu vực | Trung vị (khoảng tứ phân vị) | Nhỏ nhất – lớn nhất |", "|---|---|---|",
+            "| [mỗi biến khu vực một dòng] | [CẦN KẾT QUẢ THẬT] | |", "",
+            "**Bảng 2 — Số ca quan sát, số ca kỳ vọng và SMR theo tam phân vị phơi nhiễm:**",
+            "| Tam phân vị | Số khu vực | Số ca quan sát | Số ca kỳ vọng | SMR (KTC 95%) |", "|---|---|---|---|---|",
+            "| [mỗi tam phân vị một dòng] | [CẦN KẾT QUẢ THẬT] | | | |", "",
+            "**Bảng 3 — Tỷ số tỷ suất mỗi Δ đơn vị phơi nhiễm khu vực:**",
+            "| Mô hình | Tỷ số tỷ suất | 95%CI | p |", "|---|---|---|---|",
+            "| Nhị thức âm, hiệu chỉnh hiệp biến khu vực — chính | [CẦN KẾT QUẢ THẬT] | | |",
+            "| Quasi-Poisson (phân tích bổ sung) | [CẦN KẾT QUẢ THẬT] | | |"),
+    },
+    "de_cuong": {
+        "phan_bo": ("không phân bổ — mức phơi nhiễm là đặc điểm sẵn có của từng khu vực; nghiên cứu lấy mọi khu vực "
+                    "trong khung mẫu"),
+        "do_luong": ("số ca, dân số theo nhóm tuổi–giới và mức phơi nhiễm của khu vực lấy từ thống kê thường quy cùng "
+                     "giai đoạn; số ca kỳ vọng tính bằng chuẩn hoá gián tiếp với tỷ suất chuẩn khai trước"),
+    },
+    "ban_thao_g7": {
+        # §1 Tuyển chọn của bản thảo G7 đếm KHU VỰC (hộp sơ đồ luồng khu vực), không đếm người
+        "don_vi_luong": "khu vực",
+        "mat_theo_doi": ("không áp dụng — dữ liệu gộp theo khu vực, không theo dõi người; khu vực thiếu số liệu được "
+                         "báo cáo ở sơ đồ luồng kèm lý do"),
+        "thoi_gian_theo_doi": ("không áp dụng — số ca đếm trong một giai đoạn định trước của mỗi khu vực, không có "
+                               "thời gian theo dõi người tham gia"),
+    },
+}
+
 #: 17/12/2026 — CA–THUẦN TẬP (case–cohort, loại 8/23). Tiểu thuần tập chọn ngẫu nhiên từ toàn thuần tập nguồn lúc vào —
 #: KHÔNG phụ thuộc tình trạng bệnh — cùng MỌI ca phát sinh trong thuần tập; phơi nhiễm chỉ đo trên mẫu đó (Sharp 2014).
 #: Ca bị chọn thừa nên Cox thường cho HR lệch và sai số chuẩn sai ⇒ bộ máy RIÊNG (`mo_hinh_ca_thuan_tap.py`, họ
@@ -2322,6 +2461,9 @@ BI_DANH.update({"self_controlled_case_series": "self_controlled_case_series", "s
                 "nghien_cuu_chuoi_ca_tu_doi_chung": "self_controlled_case_series",
                 "self_controlled_case_series_study": "self_controlled_case_series",
                 "benh_chung_sccs": "self_controlled_case_series"})
+BI_DANH.update({"ecological": "ecological", "sinh_thai": "ecological", "nghien_cuu_sinh_thai": "ecological",
+                "ecologic": "ecological", "ecological_study": "ecological", "ecologic_study": "ecological",
+                "cat_ngang_sinh_thai": "ecological"})
 
 _KHUON_O_TRONG = re.compile(r"\[\s*C[ẦA]N|\[TBD\]|<\s*C[ẦA]N", re.IGNORECASE)
 

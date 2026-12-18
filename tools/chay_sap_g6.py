@@ -186,6 +186,12 @@ THAM_SO = {
     "cua_so_dau": ("--cua-so-dau", "nguyen"),
     "cua_so_cuoi": ("--cua-so-cuoi", "nguyen"),
     "cua_so_truoc": ("--cua-so-truoc", "nguyen"),
+    # 17/12/2026 (loại 11/23 — biến thể ecological): NGHIÊN CỨU SINH THÁI — một dòng mỗi khu vực: `outcome` (số ca quan
+    # sát) + cột số ca KỲ VỌNG (chuẩn hoá gián tiếp, offset log) + `phoi_nhiem` (mức phơi nhiễm của khu vực) + Δ (đơn vị
+    # chênh phơi nhiễm của tỷ số tỷ suất, SAP §4/G1), tuỳ chọn `covariates` cấp khu vực — nhị thức âm theo khu vực
+    # (`mo_hinh_sinh_thai.py`).
+    "ky_vong": ("--ky-vong", "s"),
+    "delta": ("--delta", "so"),
     # 06/12/2026 (M3): ĐIỂM XU HƯỚNG (IPTW) — `outcome` + `nhom` 0/1 + `covariates` (bắt buộc, mô hình điểm xu hướng);
     # uoc_luong ATE (mặc định) | ATT; kieu_ket_cuc lien_tuc | nhi_phan (`mo_hinh_diem_xu_huong.py`).
     "uoc_luong": ("--uoc-luong", "s"),
@@ -293,7 +299,7 @@ DAC_THU = ("chan_doan", "du_bao", "gop", "dinh_tinh", "kinh_te", "chuoi_thoi_gia
            "truoc_sau", "do_lap", "canh_tranh", "diem_xu_huong",
            "nhi_thuc_am", "dong_thuan", "mot_nhanh", "mr", "ban_do",
            "n_cua_1", "gop_mang_luoi", "mo_ta_ca", "delphi", "ca_thuan_tap",
-           "sccs")  # = phan_tich_thiet_ke_dac_thu.LOAI
+           "sccs", "sinh_thai")  # = phan_tich_thiet_ke_dac_thu.LOAI
 NHAN_TO = ("efa_cfa",)
 KHOA_NHAN_TO = ("phan_tich_nhan_to", "tang", "thieu", "loc")
 KHOA_PLS = ("pls_sem", "bootstrap_pls", "du_lieu_thieu", "loc")
@@ -1493,6 +1499,14 @@ def _tom_tat_uoc_luong(tom: dict) -> dict:
                 # hiệp biến của lượt — để hình forest tách HR thô (không hiệp biến) với HR hiệu chỉnh (hinh_g6)
                 "hiep_bien": list((dt_.get("cot") or {}).get("hiep_bien") or []),
                 "p_ti_le": (dt_.get("ti_le") or {}).get("p")}
+        elif loai == "sinh_thai":  # 17/12/2026 (loại 11/23): tỷ số tỷ suất mỗi Δ + quasi-Poisson + quá phân tán
+            rr, qp, qpt = dt_["rr"], dt_["quasi_poisson"]["rr"], dt_["qua_phan_tan"]
+            ra["sinh_thai"] = {
+                "uoc_luong_chinh": dt_["uoc_luong_chinh"], "delta": dt_["delta"], "rr": rr["uoc"],
+                "rr_ci_95": rr["ci_95"], "p": rr["p"], "rr_qp": qp["uoc"], "rr_qp_ci_95": qp["ci_95"],
+                "theta": dt_["theta"]["uoc"], "lr": qpt["lr"], "p_lr": qpt["p"], "n": dt_["n"],
+                "smr_tong": dt_["tong"]["smr"], "vif": dict(dt_["vif"]),
+                "smr_tam_phan_vi": {g: t["smr"] for g, t in dt_["tam_phan_vi"].items()}}
         elif loai == "sccs":  # 17/12/2026 (loại 10/23): IRR của cửa sổ nguy cơ + cửa sổ trước / kiểm phụ
             h = dt_["bang"][dt_["uoc_luong_chinh"]]
             tr = dt_["bang"].get("truoc") or {}
@@ -2133,6 +2147,13 @@ def dinh_dang_uoc_luong(u: dict) -> str:
                 f"{_ktc(x.get('hr_phu_ci_95'))}{ty} · tiểu thuần tập {x.get('n_tieu_thuan_tap')}/"
                 f"{x.get('n_thuan_tap')} ({_so(None if x.get('ty_le_chon') is None else 100 * x['ty_le_chon'], 1)}%), "
                 f"{x.get('n_ca')} ca ({x.get('n_ca_ngoai')} ngoài tiểu thuần tập), n = {x.get('n')}")
+    if u.get("sinh_thai"):  # 17/12/2026 (loại 11/23) — không viết «α» (G7-AUTO-06 đối chiếu «α = số» với SAP §12)
+        x = u["sinh_thai"]
+        return (f"Tỷ số tỷ suất mỗi {_so(x.get('delta'), 0)} đơn vị phơi nhiễm {_so(x.get('rr'), 3)}"
+                f"{_ktc(x.get('rr_ci_95'))}; {_p(x.get('p'))} · quasi-Poisson {_so(x.get('rr_qp'), 3)}"
+                f"{_ktc(x.get('rr_qp_ci_95'))} · θ {_so(x.get('theta'))}, tỷ số hợp lý so với Poisson "
+                f"{_so(x.get('lr'))} ({_p(x.get('p_lr'))}) · SMR toàn bộ {_so(x.get('smr_tong'), 3)} · n = "
+                f"{x.get('n')} khu vực")
     if u.get("sccs"):  # 17/12/2026 (loại 10/23)
         x = u["sccs"]
         cs, bc, kt = x.get("cua_so") or {}, x.get("bien_co") or {}, x.get("kiem_truoc") or {}

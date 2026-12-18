@@ -940,6 +940,9 @@ def ap_co_mau_bien_the(meta, design_code, alpha, power, dropout, n_adjusted_chuo
     ghi.update(n_adjusted=n_adjusted, n_adjusted_chuoi=n_adjusted_chuoi or None)
     so_luong = (f"Tổng {QDSK.viet_so(n_total)} điểm thời gian ({kq.get('n_truoc')} trước + {kq.get('n_sau')} sau can "
                 "thiệp; đơn vị là điểm của chuỗi tổng hợp, không phải người — không bù bỏ cuộc)." if diem else
+                # 17/12/2026 (nghiên cứu sinh thái): đơn vị phân tích là KHU VỰC — không đếm người
+                f"N phân tích được {QDSK.viet_so(n_total)} khu vực (đơn vị phân tích là khu vực, không phải người; "
+                "trước bù khu vực thiếu dữ liệu)." if kq.get("don_vi") == "khu_vuc" else
                 f"N phân tích được {QDSK.viet_so(n_total)} người (trước bù bỏ cuộc).")
     return {"ket_qua": ghi, "loi": [], "n_total": n_total, "n_per_group": -(-n_total // int(kq["so_nhom"] or 1)),
             "n_adjusted": n_adjusted, "n_clusters": kq.get("so_cum"),
@@ -1114,7 +1117,8 @@ def generate_artifact(study, topic, design_code, design_primary, alpha, power, e
     # không có người bỏ cuộc khỏi một điểm nên N không bù bỏ cuộc (ap_co_mau_bien_the). Trước bản vá A4 vẫn in «Tỷ lệ bỏ
     # cuộc 20% [CẦN BÁC SĨ XÁC NHẬN]», «cỡ mẫu cuối = 40 người», «40 người mỗi nhóm» và đòi xác nhận tỷ lệ bỏ cuộc.
     diem_tg = bool(bien_the and not bien_the.get("loi") and bien_the.get("don_vi") == "diem_thoi_gian")
-    don_vi_n = "điểm thời gian" if diem_tg else "người"
+    khu_vuc = bool(bien_the and not bien_the.get("loi") and bien_the.get("don_vi") == "khu_vuc")  # sinh thái 17/12
+    don_vi_n = "điểm thời gian" if diem_tg else "khu vực" if khu_vuc else "người"
 
     def _nguon(ten, mac_dinh="[CẦN XÁC NHẬN — mặc định máy]"):
         goc = nguon_tham_so.get(ten)
@@ -1301,7 +1305,7 @@ def generate_artifact(study, topic, design_code, design_primary, alpha, power, e
             "",
             "## PHẦN 2b — CỠ MẪU THỰC TẾ ĐÃ CHỐT (bác sĩ/chủ nhiệm quyết định)",
             "",
-            f"**N thực tế đã chốt:** **{confirmed_n}** {'điểm thời gian' if diem_tg else 'người tham gia'} — "
+            f"**N thực tế đã chốt:** **{confirmed_n}** {'người tham gia' if don_vi_n == 'người' else don_vi_n} — "
             "quyết định của "
             "bác sĩ/chủ nhiệm đề tài (vd theo khả năng thu thập/thời gian/hành chính), "
             "KHÔNG thay thế công thức tính N tối thiểu ở PHẦN 2, chỉ ghi SONG SONG để "

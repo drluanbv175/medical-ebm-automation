@@ -149,8 +149,8 @@
       "ma": "MR-SO-BO-TINH-THEO-LUC",
       "chot": "[ngẫu nhiên Mendel] sổ bộ tính theo lực có Brion 2013",
       "tep": "tools/co_mau_bien_the.py",
-      "cu": "BO_TINH_THEO_LUC_TREN_CHUOI_MO_TA = frozenset({\"mendelian_randomization\"})",
-      "moi": "BO_TINH_THEO_LUC_TREN_CHUOI_MO_TA = frozenset()",
+      "cu": "BO_TINH_THEO_LUC_TREN_CHUOI_MO_TA = frozenset({\"mendelian_randomization\", \"ecological\"})",
+      "moi": "BO_TINH_THEO_LUC_TREN_CHUOI_MO_TA = frozenset({\"ecological\"})",
       "test": "tests/test_ngau_nhien_mendel_20261210.py"
     },
     {

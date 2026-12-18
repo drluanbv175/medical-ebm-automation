@@ -326,6 +326,8 @@ def _dac_thu(loai: str, dt: dict, tom: dict) -> List[Dict[str, Any]]:
         return _ca_thuan_tap(dt)
     if loai == "sccs":  # 17/12/2026 (loại 10/23)
         return _sccs(dt)
+    if loai == "sinh_thai":  # 17/12/2026 (loại 11/23)
+        return _sinh_thai(dt)
     if loai == "diem_xu_huong":
         return _diem_xu_huong(dt)
     if loai == "nhi_thuc_am":
@@ -775,6 +777,49 @@ def _sccs(dt: dict) -> List[Dict[str, Any]]:
         ra.append(_kiem("sccs", "ca_mang_thong_tin", "Ca mang thông tin về IRR", "thong_tin", f"{ntt}/{n} ca",
                         ghi_chu="ca không có cả cửa sổ nguy cơ lẫn thời gian đối chứng trong giai đoạn quan sát không "
                                 "góp vào IRR (Whitaker 2006)"))
+    return ra
+
+
+def _sinh_thai(dt: dict) -> List[Dict[str, Any]]:
+    """Nghiên cứu sinh thái (họ «sinh_thai», `mo_hinh_sinh_thai.phan_tich`) — 17/12/2026, loại 11/23. Số liệu từ tóm
+    tắt — không tính lại. Quá phân tán giữa khu vực (tỷ số hợp lý nhị thức âm so với Poisson — Gardner 1995, PMID
+    7501743), đa cộng tuyến giữa phơi nhiễm và hiệp biến khu vực (VIF — Morgenstern 1995, PMID 7639884: phơi nhiễm và
+    nhiễu cấp khu vực thường tương quan chặt) và số khu vực trên mỗi tham số (chỉ báo). Không viết «α = …» (G7-AUTO-06
+    đối chiếu «α = số» với SAP §12) — báo θ."""
+    import mo_hinh_sinh_thai as MST  # noqa: PLC0415
+
+    ra: List[Dict[str, Any]] = []
+    qpt = dt.get("qua_phan_tan") if isinstance(dt.get("qua_phan_tan"), dict) else {}
+    ten = "Quá phân tán giữa khu vực so với Poisson (tỷ số hợp lý, tham số phân tán trên biên — ½χ²₁)"
+    p, lr = _p(qpt.get("p")), _p(qpt.get("lr"))
+    th = _p((dt.get("theta") or {}).get("uoc")) if isinstance(dt.get("theta"), dict) else None
+    if p is None or lr is None:
+        ra.append(_kiem("sinh_thai", "qua_phan_tan", ten, "chua_do",
+                        ghi_chu="tóm tắt không có kiểm định nhị thức âm so với Poisson"))
+    else:
+        gt = (f"LR = {_so(lr, 2)}, p {'< 0,0001' if p < 1e-4 else '= ' + _so(p)}"
+              + (f"; θ = {_so(th, 2)}" if th is not None else ""))
+        ra.append(_kiem("sinh_thai", "qua_phan_tan", ten, "dat", gt) if p < NGUONG_P else
+                  _kiem("sinh_thai", "qua_phan_tan", ten, "thong_tin", gt,
+                        ghi_chu="quá phân tán giữa khu vực nhỏ — nhị thức âm chứa Poisson nên ước lượng vẫn đúng"))
+    vifs = dt.get("vif") if isinstance(dt.get("vif"), dict) else {}
+    ten = f"Đa cộng tuyến giữa phơi nhiễm và hiệp biến khu vực (VIF < {MST.VIF_CANH_BAO:g})"
+    so_vif = {k: _p(v) for k, v in vifs.items() if _p(v) is not None}
+    if not so_vif:
+        ra.append(_kiem("sinh_thai", "vif", ten, "thong_tin" if not vifs else "chua_do",
+                        ghi_chu="không có hiệp biến khu vực — mô hình một biến phơi nhiễm" if not vifs else
+                        "tóm tắt không ghi VIF"))
+    else:
+        gt = " · ".join(f"{k} {_so(v, 2)}" for k, v in so_vif.items())
+        cao = [k for k, v in so_vif.items() if v >= MST.VIF_CANH_BAO]
+        ra.append(_kiem("sinh_thai", "vif", ten, "dat", gt) if not cao else
+                  _kiem("sinh_thai", "vif", ten, "vi_pham", gt, None, None,
+                        "sai số chuẩn của hệ số phơi nhiễm phình to; bộ máy không tự bỏ hiệp biến — SAP định quy tắc"))
+    n, k = dt.get("n"), dt.get("so_tham_so")
+    if isinstance(n, int) and isinstance(k, int) and k > 0:
+        ra.append(_kiem("sinh_thai", "khu_vuc_moi_tham_so", "Số khu vực trên mỗi tham số của mô hình", "thong_tin",
+                        f"{n} khu vực / {k} tham số = {_so(n / k, 1)}",
+                        ghi_chu="chỉ báo — ít khu vực trên mỗi tham số làm hệ số kém ổn định"))
     return ra
 
 

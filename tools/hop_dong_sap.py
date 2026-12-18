@@ -246,6 +246,12 @@ HO_SAP = (
     # không — mọi người trong mẫu đều là ca, không có người không biến cố) vẫn qua G6-AUTO-09; phương pháp lấy điều kiện
     # theo người (Farrington 1995, PMID 7766778; Whitaker 2006, PMID 16220518). Dò bằng `_SCCS_RE` trên §4 bỏ ô «[…]».
     ("sccs", ("chuoi ca tu doi chung", "self-controlled case series", "self controlled case series", "sccs")),
+    # NGHIÊN CỨU SINH THÁI (17/12/2026, loại 11/23 — biến thể ecological) — họ RIÊNG và ĐỘC QUYỀN: §4 nhắc «nhị thức
+    # âm» (họ nhi_thuc_am), «Poisson» (họ poisson) — đơn vị phân tích là KHU VỰC với offset log số ca KỲ VỌNG (chuẩn hoá
+    # gián tiếp); để các họ đó lọt vào thì script nhị thức âm theo NGƯỜI (kết cục đếm của từng người, offset thời gian
+    # theo dõi) vẫn qua G6-AUTO-09 (Morgenstern 1995, PMID 7639884). Dò bằng `_SINH_THAI_RE` trên §4 bỏ ô «[…]».
+    ("sinh_thai", ("nghien cuu sinh thai", "phan tich sinh thai", "hoi quy sinh thai", "thiet ke sinh thai",
+                   "ecological study", "ecological regression", "ecological analysis", "ecological design")),
     # ĐIỂM XU HƯỚNG — trọng số nghịch đảo xác suất điều trị (06/12/2026, M3) — họ RIÊNG và ĐỘC QUYỀN: khối IPTW nhắc
     # «hồi quy logistic» (mô hình điểm xu hướng), «hiệu nguy cơ»/«hiệu trung bình» (hiệu ứng) — để các họ đó lọt vào thì
     # script hồi quy KHÔNG trọng số (bỏ qua nhiễu do chỉ định mà SAP đã định xử lý) vẫn qua G6-AUTO-09. Dò bằng
@@ -339,6 +345,10 @@ _CA_THUAN_TAP_RE = re.compile(r"\bca\s*[-–—]\s*thuan tap\b|\bcase\s*[-–—
 #: chuỗi ca tự đối chứng — tên thiết kế tiếng Việt/Anh hoặc viết tắt (đã bỏ dấu, chữ thường); «chuỗi ca» trần (case
 #: series mô tả) KHÔNG tính
 _SCCS_RE = re.compile(r"chuoi ca tu doi chung|\bself[- ]controlled case[- ]series\b|\bsccs\b")
+#: nghiên cứu sinh thái — tên thiết kế/phân tích tiếng Việt/Anh (đã bỏ dấu, chữ thường); «sinh thái» trần (vd «hệ sinh
+#: thái dữ liệu») KHÔNG tính
+_SINH_THAI_RE = re.compile(r"\b(?:nghien cuu|hoi quy|phan tich|thiet ke)\s+sinh thai\b"
+                           r"|\becological (?:study|regression|analysis|design)\b")
 _DIEM_XU_HUONG_RE = re.compile(r"\biptw\b|trong so nghich dao (?:cua )?xac suat(?! (?:bi |cua |theo )?kiem duyet)"
                                r"|\binverse[- ]probability"
                                r"(?: of treatment)?[- ]weight|\bpropensity[- ]score[- ]weight|trong so (?:theo )?diem "
@@ -377,6 +387,11 @@ def _co_ca_thuan_tap(sap4: str) -> bool:
 def _co_sccs(sap4: str) -> bool:
     """SAP §4 khai phân tích chuỗi ca tự đối chứng: bỏ mọi ô «[…]» chưa điền rồi dò `_SCCS_RE`."""
     return bool(_SCCS_RE.search(re.sub(r"\[[^\]]*\]", " ", bo_dau_d(sap4 or ""))))
+
+
+def _co_sinh_thai(sap4: str) -> bool:
+    """SAP §4 khai nghiên cứu/phân tích sinh thái: bỏ mọi ô «[…]» chưa điền rồi dò `_SINH_THAI_RE`."""
+    return bool(_SINH_THAI_RE.search(re.sub(r"\[[^\]]*\]", " ", bo_dau_d(sap4 or ""))))
 
 
 def _co_diem_xu_huong(sap4: str) -> bool:
@@ -465,7 +480,7 @@ def ho_mo_hinh(sap4: str) -> set:
     bd_d = bd.replace("đ", "d")
     ho = {ten for ten, tu in HO_SAP if ten not in ("do_lap", "canh_tranh", "diem_xu_huong", "nhi_thuc_am", "dong_thuan",
                                                     "mot_nhanh", "mr", "ban_do", "n_cua_1", "mo_ta_ca",
-                                                    "delphi", "gop_mang_luoi", "ca_thuan_tap", "sccs")
+                                                    "delphi", "gop_mang_luoi", "ca_thuan_tap", "sccs", "sinh_thai")
           and any(t in (bd_d if ten in ("logistic_dk", "its") else bd) for t in tu)}
     # PLS-SEM là phân tích chính DUY NHẤT của SAP khai nó — mọi họ khác mà từ khoá trong khối đó kích hoạt không phải
     # phương pháp thay thế
@@ -530,6 +545,13 @@ def ho_mo_hinh(sap4: str) -> set:
     if (_co_sccs(sap4) and not (ho & {"roc", "logistic_dk"}) and not _co_do_lap(sap4) and not _co_nhi_thuc_am(sap4)
             and not any(t in bd for t in _GOP_TUONG_MINH)):
         return {"sccs"}
+    # 17/12/2026 (loại 11/23): nhị thức âm theo khu vực với offset log số ca kỳ vọng là phân tích chính DUY NHẤT của
+    # nghiên cứu sinh thái — «nhị thức âm», «Poisson» (tỷ số hợp lý), «quasi-Poisson» (phân tích bổ sung) trong khối là
+    # thành phần của cùng bộ máy (`mo_hinh_sinh_thai`). Có họ chính khác (ROC, logistic có điều kiện, Cox), mô hình đo
+    # lặp/đa mức hoặc phân tích gộp tường minh ⇒ giữ tập họ cũ.
+    if (_co_sinh_thai(sap4) and not (ho & {"roc", "logistic_dk", "cox"}) and not _co_do_lap(sap4)
+            and not any(t in bd for t in _GOP_TUONG_MINH)):
+        return {"sinh_thai"}
     # 06/12/2026 (M2): nguy cơ cạnh tranh là phân tích chính DUY NHẤT — «hazard», «Cox theo nguyên nhân» trong khối
     # Fine–Gray không phải phương pháp thay thế (HR theo nguyên nhân là ước lượng PHỤ của cùng bộ máy). Có họ chính khác
     # của thiết kế (ROC, logistic có điều kiện) hoặc phân tích gộp tường minh ⇒ giữ tập họ cũ.
@@ -619,6 +641,14 @@ NGOAI_PHAM_VI = (
      "các lần độc lập"),
     ("sccs_ket_thuc_phu_thuoc", "chuỗi ca tự đối chứng có giai đoạn quan sát bị biến cố cắt ngắn",
      "R SCCS::eventdepenobs (giai đoạn quan sát kết thúc phụ thuộc biến cố)"),
+    # 17/12/2026 (loại 11/23): bộ máy nghiên cứu sinh thái (`mo_hinh_sinh_thai`) coi các khu vực ĐỘC LẬP, một mức (chỉ
+    # dữ liệu gộp), một thời kỳ — tự tương quan không gian, kết hợp dữ liệu cá thể và chuỗi thời gian là ngoài phạm vi
+    ("sinh_thai_khong_gian", "nghiên cứu sinh thái có mô hình không gian (tự tương quan giữa khu vực kề nhau)",
+     "R spdep (I Moran trên phần dư) + CARBayes::S.CARbym hoặc mô hình BYM có ma trận kề định trước"),
+    ("sinh_thai_da_muc", "nghiên cứu sinh thái đa mức (cá thể lồng trong khu vực, hiệu ứng ngữ cảnh)",
+     "R lme4::glmer.nb hoặc glmmTMB(family = nbinom2) với hiệu ứng ngẫu nhiên theo khu vực trên dữ liệu cá thể"),
+    ("sinh_thai_chuoi_thoi_gian", "nghiên cứu sinh thái chuỗi thời gian (trễ phân phối theo ngày/tháng)",
+     "R dlnm::crossbasis + glm(family = quasipoisson) với hàm trễ định trước"),
     # 08/12/2026 (việc 3): bộ máy một nhánh chỉ có một giai đoạn và hai giai đoạn Simon
     ("mot_nhanh_nhieu_giai_doan", "thử nghiệm một nhánh nhiều hơn hai giai đoạn (Fleming, Simon mở rộng)",
      "R clinfun::ph2simon chỉ cho hai giai đoạn — nhiều giai đoạn: suy luận theo thứ tự giai đoạn (Jennison & "
@@ -676,6 +706,14 @@ _NPV_SCCS_NHIEU_DOT = re.compile(r"nhieu dot (?:phoi nhiem|dieu tri|dung thuoc)|
                                  r"|bien co lap lai|\brecurrent event|\b(?:multiple|repeated) exposure")
 _NPV_SCCS_KET_THUC = re.compile(r"ket thuc quan sat phu thuoc bien co|\bevent[- ]dependent observation"
                                 r"|quan sat (?:bi )?cat ngan (?:do|vi|boi) (?:bien co|tu vong)")
+#: nghiên cứu sinh thái (đã bỏ dấu): mô hình không gian; đa mức/kết hợp dữ liệu cá thể; chuỗi thời gian trễ phân phối.
+#: «Khu vực kề nhau» chỉ tính khi nói tới tự tương quan/mô hình — mô tả địa bàn trần không tính
+_NPV_SINH_THAI_KHONG_GIAN = re.compile(r"tu tuong quan khong gian|\bspatial\w*|\bmoran\b|\bbym\b|\bbesag\b"
+                                       r"|\bcar\b (?:model|prior)|mo hinh khong gian|\bcarbayes\b|\bspdep\b")
+_NPV_SINH_THAI_DA_MUC = re.compile(r"\bda muc\b|\bmultilevel\b|\bhierarchical\b|hieu ung ngu canh"
+                                   r"|\bcontextual effect|ket hop du lieu ca the|du lieu ca the long trong")
+_NPV_SINH_THAI_CHUOI_TG = re.compile(r"\bdlnm\b|tre phan (?:phoi|bo)|\bdistributed lag|\bcrossbasis\b"
+                                     r"|\btime[- ]series\b|chuoi thoi gian (?:sinh thai|theo ngay|theo thang)")
 _NPV_SONG_CON = re.compile(r"\bcox\b|hazard|log-?rank|kaplan|thoi gian den bien co|time-to-event|song con|survival")
 
 
@@ -709,6 +747,13 @@ def phuong_phap_ngoai_pham_vi(sap4: str) -> List[Dict[str, str]]:
     co["sccs_tuoi_mua"] = sccs and bool(_NPV_SCCS_TUOI_MUA.search(bd))
     co["sccs_nhieu_dot"] = sccs and bool(_NPV_SCCS_NHIEU_DOT.search(bd))
     co["sccs_ket_thuc_phu_thuoc"] = sccs and bool(_NPV_SCCS_KET_THUC.search(bd))
+    sinh_thai = _co_sinh_thai(sap4)
+    # 17/12/2026 (loại 11/23): quasi-Poisson là phân tích BỔ SUNG do chính bộ máy sinh thái chạy (Gardner 1995, PMID
+    # 7501743) — chỉ còn ngoài phạm vi khi §4 không phải nghiên cứu sinh thái
+    co["quasi_poisson"] = co["quasi_poisson"] and not sinh_thai
+    co["sinh_thai_khong_gian"] = sinh_thai and bool(_NPV_SINH_THAI_KHONG_GIAN.search(bd))
+    co["sinh_thai_da_muc"] = sinh_thai and bool(_NPV_SINH_THAI_DA_MUC.search(bd))
+    co["sinh_thai_chuoi_thoi_gian"] = sinh_thai and bool(_NPV_SINH_THAI_CHUOI_TG.search(bd))
     return [{"ma": ma, "ten": ten} for ma, ten, _ in NGOAI_PHAM_VI if co.get(ma)]
 
 

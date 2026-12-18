@@ -65,6 +65,13 @@ qua G6 mà KHÔNG có một con số nào (chay_sap_g6 ghi «không tự động
              (Farrington 1995 PMID 7766778; Whitaker 2006 PMID 16220518), KTC Wald; kiểm phơi nhiễm phụ thuộc biến cố
              bằng cửa sổ trước phơi nhiễm. Bộ máy ở `mo_hinh_sccs.py`. Kiểm chéo: R glm Poisson hiệu ứng cố định theo
              người trên dữ liệu dạng khoảng dựng độc lập và SPSS MATRIX (Newton–Raphson cùng công thức).
+  sinh_thai (17/12/2026, loại 11/23) NGHIÊN CỨU SINH THÁI (dữ liệu gộp theo khu vực): một dòng mỗi khu vực — số ca
+             quan sát (nguyên ≥ 0), số ca kỳ vọng (> 0, chuẩn hoá gián tiếp theo tuổi/giới), phơi nhiễm khu vực (số),
+             bậc `--delta` của tỷ số tỷ suất (RR mỗi Δ đơn vị phơi nhiễm), tuỳ chọn hiệp biến khu vực `--covariates`.
+             Hồi quy nhị thức âm NB2 với offset log số ca kỳ vọng (Gardner 1995 PMID 7501743), độ nhạy quasi-Poisson,
+             kiểm định so với Poisson, VIF, SMR theo tam phân vị phơi nhiễm; lưu ý ngụy biện sinh thái (Morgenstern
+             1995 PMID 7639884; Greenland & Robins 1994 PMID 8178788). Bộ máy ở `mo_hinh_sinh_thai.py`. Kiểm chéo: R
+             MASS::glm.nb + glm quasipoisson và SPSS GENLIN (NEGBIN(MLE) và POISSON SCALE=PEARSON).
   diem_xu_huong (06/12/2026, phần B M3) ĐIỂM XU HƯỚNG — trọng số nghịch đảo xác suất điều trị (IPTW): một dòng mỗi
              người — kết cục (`--kieu-ket-cuc` lien_tuc | nhi_phan 0/1), nhóm 0/1, hiệp biến nền số `--covariates`
              (bắt buộc), ước lượng `--uoc-luong` ATE (mặc định) | ATT. Điểm xu hướng bằng hồi quy logistic; hiệu ứng là
@@ -190,6 +197,9 @@ LOAI = {
     # 17/12/2026 (loại 10/23): chuỗi ca tự đối chứng — cột độ dài giai đoạn quan sát, cột ngày biến cố, cột ngày bắt đầu
     # phơi nhiễm + ngày đầu và ngày cuối của cửa sổ nguy cơ (số, không phải cột; 0 là giá trị hợp lệ)
     "sccs": ("quan_sat", "bien_co", "phoi_nhiem", "cua_so_dau", "cua_so_cuoi"),
+    # 17/12/2026 (loại 11/23): nghiên cứu sinh thái — cột số ca quan sát, cột số ca kỳ vọng (offset log), cột phơi
+    # nhiễm khu vực + bậc Δ của tỷ số tỷ suất (số, không phải cột)
+    "sinh_thai": ("outcome", "ky_vong", "phoi_nhiem", "delta"),
     # 06/12/2026 (M3): điểm xu hướng — cột kết cục, cột nhóm 0/1, danh sách hiệp biến nền (bắt buộc)
     "diem_xu_huong": ("outcome", "nhom", "covariates"),
     # 06/12/2026 (M4): kết cục đếm — cột số biến cố (nguyên ≥ 0), cột nhóm 0/1
@@ -243,6 +253,8 @@ LOAI_TUY_CHON = {"gop": ("phan_nhom", "mo_hinh", "cot_tong_quan"),
                  "ca_thuan_tap": ("covariates", "phuong_phap_chinh"),
                  # chuỗi ca tự đối chứng: số ngày của cửa sổ ngay trước phơi nhiễm ước lượng riêng (vắng/0 ⇒ không)
                  "sccs": ("cua_so_truoc",),
+                 # nghiên cứu sinh thái: hiệp biến khu vực (danh sách cột)
+                 "sinh_thai": ("covariates",),
                  # điểm xu hướng: kiểu kết cục (lien_tuc mặc định | nhi_phan 0/1) + ước lượng (ATE mặc định | ATT)
                  "diem_xu_huong": ("kieu_ket_cuc", "uoc_luong"),
                  # kết cục đếm: hiệp biến số (danh sách cột) + cột thời gian phơi nhiễm/theo dõi (> 0, offset log);
@@ -285,6 +297,8 @@ THAM_SO_KHONG_PHAI_COT = frozenset({"bootstrap", "mo_hinh", "hat_giong", "kieu_k
                                     "n_thuan_tap", "phuong_phap_chinh",
                                     # chuỗi ca tự đối chứng: ngày của các cửa sổ (số)
                                     "cua_so_dau", "cua_so_cuoi", "cua_so_truoc",
+                                    # nghiên cứu sinh thái: bậc Δ của tỷ số tỷ suất (số)
+                                    "delta",
                                     # một nhánh: ngưỡng và tham số thiết kế là SỐ
                                     "p0", "n1", "r1", "n_ke_hoach", "r",
                                     # đo lặp dạng rộng: danh sách cột (đọc riêng) + danh sách thời điểm (số);
@@ -325,7 +339,7 @@ DUNG_SAI_R = {"chuoi_thoi_gian": {"df_muc": 0.02, "df_doc": 0.02, "df_doc_truoc"
 #: thời điểm cách đều: sai số tương đối cho phép giữa các khoảng (số thực đọc từ CSV)
 DUNG_SAI_KHOANG = 1e-9
 #: loại mà SPSS trả kết quả qua OMS dạng OXML (đặt SET OLANG=ENGLISH để nhãn bảng/hàng ổn định) — còn lại xuất CSV
-LOAI_OXML = ("chuoi_thoi_gian", "do_lap", "canh_tranh", "diem_xu_huong", "nhi_thuc_am", "dong_thuan")
+LOAI_OXML = ("chuoi_thoi_gian", "do_lap", "canh_tranh", "diem_xu_huong", "nhi_thuc_am", "dong_thuan", "sinh_thai")
 #: GENLIN nhị thức âm: phương pháp ước lượng NEWTON (đo 06/12/2026, SPSS 31). Sai số chuẩn = thông tin QUAN SÁT đồng
 #: thời (β, α) — Python `mo_hinh_nhi_thuc_am.se_quan_sat_dong_thoi` khớp tới 1e-12; β, α khớp tới 1e-13. KHÔNG dùng
 #: mặc định FISHER(1): mô hình chỉ có biến nhóm (μ = trung bình nhóm) ⇒ sau bước Fisher đầu SPSS không cập nhật α nữa và
@@ -886,6 +900,18 @@ def sccs(hang: List[Dict[str, Any]], ts: Dict[str, Any]) -> Dict[str, Any]:
         raise TuChoi(str(e)) from e
 
 
+def sinh_thai(hang: List[Dict[str, Any]], ts: Dict[str, Any]) -> Dict[str, Any]:
+    """Nghiên cứu sinh thái — ĐÚNG hàm `mo_hinh_sinh_thai.phan_tich` (một nguồn sự thật); lỗi dữ liệu/đặc tả ⇒
+    TuChoi."""
+    import mo_hinh_sinh_thai as MST  # noqa: PLC0415
+
+    try:
+        return MST.phan_tich(hang, ts["outcome"], ts["ky_vong"], ts["phoi_nhiem"], ts["delta"],
+                             list(ts.get("covariates") or []))
+    except MST.TuChoi as e:
+        raise TuChoi(str(e)) from e
+
+
 def diem_xu_huong(hang: List[Dict[str, Any]], outcome: str, nhom: str, covariates: List[str],
                   kieu_ket_cuc: Optional[str] = None, uoc_luong: Optional[str] = None) -> Dict[str, Any]:
     """Điểm xu hướng (IPTW) — ĐÚNG hàm `mo_hinh_diem_xu_huong.phan_tich` (một nguồn sự thật); lỗi ⇒ TuChoi."""
@@ -1105,6 +1131,8 @@ def tinh(loai: str, hang: List[Dict[str, Any]], ts: Dict[str, Any],
         return ca_thuan_tap(hang, ts)
     if loai == "sccs":
         return sccs(hang, ts)
+    if loai == "sinh_thai":
+        return sinh_thai(hang, ts)
     if loai == "diem_xu_huong":
         return diem_xu_huong(hang, ts["outcome"], ts["nhom"], list(ts.get("covariates") or []),
                              ts.get("kieu_ket_cuc") or None, ts.get("uoc_luong") or None)
@@ -1210,6 +1238,10 @@ def cac_so_doi_chieu(loai: str, kq: Dict[str, Any]) -> Dict[str, float]:
         import mo_hinh_sccs as MSC  # noqa: PLC0415
 
         return MSC.so_doi_chieu(kq)
+    if loai == "sinh_thai":  # tên khoá do bộ máy quy định (cùng kịch bản R và bộ đọc OXML của SPSS)
+        import mo_hinh_sinh_thai as MST  # noqa: PLC0415
+
+        return MST.so_doi_chieu(kq)
     if loai == "diem_xu_huong":  # tên khoá do bộ máy quy định (cùng kịch bản R và bộ đọc OXML của SPSS)
         import mo_hinh_diem_xu_huong as MDX  # noqa: PLC0415
 
@@ -1484,6 +1516,9 @@ KHONG_KIEM_DINH_CT = "không kiểm định (tiểu thuần tập — mô tả n
 # 17/12/2026 (loại 10/23): chuỗi ca tự đối chứng — Bảng 1 là đặc điểm của CHUỖI CA (một nhóm — mỗi ca tự đối chứng),
 # quần thể = ca phân tích được (đủ mọi cột phân tích); bỏ giai đoạn quan sát, ngày biến cố, ngày phơi nhiễm (là dữ liệu
 # phân tích, mô tả ở bảng số biến cố theo khoảng)
+# 17/12/2026 (loại 11/23): nghiên cứu sinh thái — Bảng 1 là đặc điểm của các KHU VỰC (đơn vị phân tích; một nhóm), quần
+# thể = khu vực phân tích được (đủ mọi cột phân tích); bỏ số ca quan sát và số ca kỳ vọng (là dữ liệu phân tích, mô tả ở
+# bảng SMR theo tam phân vị); phơi nhiễm và hiệp biến khu vực GIỮ (STROBE 14a — đặc điểm đơn vị nghiên cứu)
 
 
 def _bien_bang1(df: Any, loai: str, ts: Dict[str, Any], nhom: Optional[str]) -> List[str]:
@@ -1504,6 +1539,7 @@ def _bien_bang1(df: Any, loai: str, ts: Dict[str, Any], nhom: Optional[str]) -> 
                 (ts.get("thoi_gian"), ts.get("su_kien")) if loai == "canh_tranh" else
                 (ts.get("thoi_gian"), ts.get("bien_co"), ts.get("tieu_thuan_tap")) if loai == "ca_thuan_tap" else
                 (ts.get("quan_sat"), ts.get("bien_co"), ts.get("phoi_nhiem")) if loai == "sccs" else
+                (ts.get("outcome"), ts.get("ky_vong")) if loai == "sinh_thai" else
                 (ts.get("outcome"),) if loai == "diem_xu_huong" else
                 (ts.get("outcome"),) if loai == "nhi_thuc_am" else
                 (ts.get("phuong_phap_a"), ts.get("phuong_phap_b")) if loai == "dong_thuan" else
@@ -1560,7 +1596,7 @@ def bang1_dac_thu(study: str, loai: str, ts: Dict[str, Any]) -> Optional[Dict[st
             "ca_thuan_tap": ts.get("nhom")}.get(loai)
     if loai not in ("du_bao", "chan_doan", "dinh_tinh", "gop", "chuoi_thoi_gian", "truoc_sau", "do_lap", "canh_tranh",
                     "diem_xu_huong", "nhi_thuc_am", "dong_thuan", "mot_nhanh", "n_cua_1", "delphi", "ca_thuan_tap",
-                    "sccs"):
+                    "sccs", "sinh_thai"):
         return None
     can = [str(x) for x in (ts.get(k) for k in LOAI[loai]
                             if k not in ("nguong", "covariates") and k not in THAM_SO_KHONG_PHAI_COT) if x]
@@ -1571,7 +1607,8 @@ def bang1_dac_thu(study: str, loai: str, ts: Dict[str, Any]) -> Optional[Dict[st
         can = [str(ts["ma_nguoi"])]
     if loai == "do_lap" and ts.get("nhom"):
         can.append(str(ts["nhom"]))
-    if loai in ("canh_tranh", "diem_xu_huong", "ca_thuan_tap"):  # quần thể Bảng 1 = quần thể phân tích: đủ hiệp biến
+    if loai in ("canh_tranh", "diem_xu_huong", "ca_thuan_tap", "sinh_thai"):  # quần thể Bảng 1 = quần thể phân tích:
+        # đủ hiệp biến
         can += [str(c) for c in ts.get("covariates") or []]
     if loai == "nhi_thuc_am":  # quần thể Bảng 1 = quần thể phân tích: đủ hiệp biến + thời gian phơi nhiễm (STROBE 14c —
         # thời gian theo dõi là biến MÔ TẢ của Bảng 1, chỉ số biến cố là kết cục)
@@ -1590,7 +1627,8 @@ def bang1_dac_thu(study: str, loai: str, ts: Dict[str, Any]) -> Optional[Dict[st
             df = (df.assign(_t_bang1=pd.to_numeric(df[ts["thoi_diem"]], errors="coerce"))
                   .sort_values([ts["ma_nguoi"], "_t_bang1"], kind="stable")
                   .drop_duplicates(subset=[ts["ma_nguoi"]], keep="first").drop(columns=["_t_bang1"]))
-        elif loai == "sccs":  # 17/12/2026: ca phân tích được (đủ mọi cột phân tích), như phân tích
+        elif loai in ("sccs", "sinh_thai"):  # 17/12/2026: ca/khu vực phân tích được (đủ mọi cột phân tích), như
+            # phân tích
             df = df.replace("", pd.NA).dropna(subset=[c for c in can if c in df.columns])
         elif loai == "ca_thuan_tap":  # 17/12/2026: tiểu thuần tập phân tích được (đủ mọi cột phân tích), như phân tích
             df = df.replace("", pd.NA).dropna(subset=[c for c in can if c in df.columns])
@@ -2123,6 +2161,10 @@ def kich_ban_r(loai: str, ts: Dict[str, Any], csv_p: Path, ra: Path) -> str:
         import mo_hinh_sccs as MSC  # noqa: PLC0415
 
         than = MSC.kich_ban_r(ts)
+    elif loai == "sinh_thai":
+        import mo_hinh_sinh_thai as MST  # noqa: PLC0415
+
+        than = MST.kich_ban_r(ts)
     elif loai == "diem_xu_huong":
         cv = list(ts.get("covariates") or [])
         than = R_DIEM_XU_HUONG.format(
@@ -2212,6 +2254,9 @@ def _gia_tri_spss(loai: str, ts: Dict[str, Any]) -> List[tuple[str, str]]:
                 (ts["nhom"], "F8.0"), *[(c, "F20.10") for c in ts.get("covariates") or []]]
     if loai == "sccs":
         return [(ts["quan_sat"], "F8.0"), (ts["bien_co"], "F8.0"), (ts["phoi_nhiem"], "F8.0")]
+    if loai == "sinh_thai":  # số ca nguyên; kỳ vọng, phơi nhiễm, hiệp biến số thực
+        return [(ts["outcome"], "F8.0"), (ts["ky_vong"], "F20.10"), (ts["phoi_nhiem"], "F20.10"),
+                *[(c, "F20.10") for c in ts.get("covariates") or []]]
     if loai == "diem_xu_huong":
         return [(ts["outcome"], "F20.10"), (ts["nhom"], "F8.0"), *[(c, "F20.10") for c in ts.get("covariates") or []]]
     if loai == "nhi_thuc_am":
@@ -2469,6 +2514,14 @@ def kich_ban_spss(loai: str, ts: Dict[str, Any], csv_p: Path, ra: Path) -> str:
         import mo_hinh_sccs as MSC  # noqa: PLC0415
 
         than = MSC.kich_ban_spss(ts, str(ra))
+    elif loai == "sinh_thai":  # GENLIN nhị thức âm (NEWTON) + Poisson SCALE=PEARSON; OMS hai bảng hệ số ⇒ OXML
+        import mo_hinh_sinh_thai as MST  # noqa: PLC0415
+
+        kd = None
+        if csv_p.is_file():  # khởi đầu α, hằng số từ tổng dữ liệu của chính tệp SPSS đọc (xem MST.khoi_dau_spss)
+            with csv_p.open(encoding="utf-8", newline="") as f:
+                kd = MST.khoi_dau_spss(list(csv.DictReader(f)), ts)
+        than = MST.kich_ban_spss(ts, str(ra), SPSS_NB_PHUONG_PHAP, kd)
     elif loai == "truoc_sau":
         xt, yt = ts["truoc"], ts["sau"]
         luu = (f"SAVE TRANSLATE /OUTFILE='{ra}' /TYPE=CSV /ENCODING='UTF8' /FIELDNAMES /CELLS=VALUES /REPLACE "
@@ -2730,6 +2783,10 @@ def _doc_kq_spss(p: Path, loai: str) -> Dict[str, float]:
         return _doc_oxml_diem_xu_huong(p)
     if loai == "nhi_thuc_am":
         return _doc_oxml_nhi_thuc_am(p)
+    if loai == "sinh_thai":
+        import mo_hinh_sinh_thai as MST  # noqa: PLC0415
+
+        return MST.doc_kq_spss(p)
     if loai == "dong_thuan":
         return _doc_oxml_dong_thuan(p)
     if loai == "ban_do":
@@ -2783,6 +2840,10 @@ def dai_luong_spss(loai: str, py: Dict[str, float]) -> Optional[List[str]]:
         import mo_hinh_sccs as MSC  # noqa: PLC0415
 
         return MSC.khoa_spss(py)
+    if loai == "sinh_thai":  # SPSS: hệ số + SE quan sát đồng thời, α/θ, quasi-Poisson; VIF, SMR, log hợp lý, n chỉ R
+        import mo_hinh_sinh_thai as MST  # noqa: PLC0415
+
+        return MST.khoa_spss(py)
     if loai == "diem_xu_huong":  # SPSS: hệ số điểm xu hướng + hiệu ứng; hiệu chuẩn hoá, cỡ mẫu hiệu dụng, n chỉ R
         return [k for k in py if k.startswith(("ps_", "md_", "rd_", "rr_", "or_"))]
     if loai == "nhi_thuc_am":  # SPSS: hệ số, SE quan sát đồng thời, α/θ; SE glm.nb, log hợp lý, n chỉ R
@@ -3108,6 +3169,8 @@ def md_ket_qua(study: str, gate: str, loai: str, kq: Dict[str, Any], kc: Optiona
         dl += md_ca_thuan_tap(kq, so)
     elif loai == "sccs":
         dl += md_sccs(kq, so)
+    elif loai == "sinh_thai":
+        dl += md_sinh_thai(kq, so)
     elif loai == "diem_xu_huong":
         dl += md_diem_xu_huong(kq, so)
     elif loai == "nhi_thuc_am":
@@ -3410,6 +3473,53 @@ def md_ca_thuan_tap(kq: Dict[str, Any], so: Any) -> List[str]:
     return dl
 
 
+def md_sinh_thai(kq: Dict[str, Any], so: Any) -> List[str]:
+    """Phần kết quả nghiên cứu sinh thái của `<gate>_ket_qua.md`: số khu vực, phơi nhiễm, SMR toàn bộ và theo tam phân
+    vị phơi nhiễm (STROBE 15) · hệ số + tỷ số tỷ suất mỗi Δ (ước lượng chính đánh dấu) · quá phân tán · phân tích bổ
+    sung quasi-Poisson · VIF · lưu ý ngụy biện sinh thái."""
+    import math as _m  # noqa: PLC0415
+
+    c, pm, tg, d = kq["cot"], kq["phoi_nhiem_mo_ta"], kq["tong"], kq["delta"]
+    dl = [f"- {kq['n']} khu vực; số ca quan sát «{c['outcome']}» {tg['o']}, kỳ vọng «{c['ky_vong']}» "
+          f"{so(tg['e'], 1)} — SMR toàn bộ {so(tg['smr'], 3)} (KTC 95% {so(tg['ci_95'][0], 3)} đến "
+          f"{so(tg['ci_95'][1], 3)}); phơi nhiễm «{c['phoi_nhiem']}» trung vị {so(pm['trung_vi'], 2)} (khoảng "
+          f"{so(pm['min'], 2)}–{so(pm['max'], 2)}; trung bình {so(pm['trung_binh'], 2)}, ĐLC {so(pm['dlc'], 2)})", "",
+          "| Tam phân vị phơi nhiễm | Khoảng phơi nhiễm | Số khu vực | Ca quan sát | Ca kỳ vọng | SMR | KTC 95% |",
+          "|---|---|---|---|---|---|---|"]
+    for g, t_ in kq["tam_phan_vi"].items():
+        kh = t_.get("phoi_nhiem")
+        if not kh:  # tam phân vị rỗng (nhiều khu vực trùng giá trị phơi nhiễm ở điểm cắt)
+            dl.append(f"| {g} | — | 0 | — | — | — | — |")
+            continue
+        dl.append(f"| {g} | {so(kh[0], 2)}–{so(kh[1], 2)} | {t_['n']} | {t_['o']} | {so(t_['e'], 1)} | "
+                  f"{so(t_['smr'], 3)} | {so(t_['ci_95'][0], 3)} đến {so(t_['ci_95'][1], 3)} |")
+    dl += ["", f"**Hồi quy nhị thức âm (NB2, liên kết log, offset log số ca kỳ vọng) — tỷ số tỷ suất mỗi {d:g} đơn vị "
+               "phơi nhiễm**", "",
+           f"| Hệ số | β | SE | RR mỗi {d:g} đơn vị | KTC 95% RR | p |", "|---|---|---|---|---|---|"]
+    for k, h in kq["he_so"].items():
+        nhan = {"hang_so": "Hằng số", "phoi_nhiem": f"{c['phoi_nhiem']} **(ước lượng chính)**"}.get(k, k)
+        rr = "—" if k == "hang_so" else so(_m.exp(d * h["uoc"]), 3)
+        ktc = ("—" if k == "hang_so" else
+               f"{so(_m.exp(d * h['ci_95'][0]), 3)} đến {so(_m.exp(d * h['ci_95'][1]), 3)}")
+        dl.append(f"| {nhan} | {so(h['uoc'], 5)} | {so(h['se'], 5)} | {rr} | {ktc} | {so(h['p'], 4)} |")
+    qp, qr = kq["qua_phan_tan"], kq["quasi_poisson"]["rr"]
+    dl += ["", f"- Tham số quá phân tán: θ = {so(kq['theta']['uoc'], 3)}, α = 1/θ = {so(kq['alpha'], 4)}; kiểm định tỷ "
+               f"số hợp lý nhị thức âm so với Poisson LR = {so(qp['lr'], 2)}, p = {so(qp['p'], 4)} (α = 0 trên biên, "
+               "½χ²₁)",
+           f"- Phân tích bổ sung quasi-Poisson (φ Pearson = {so(kq['quasi_poisson']['phi'], 3)}): RR mỗi {d:g} đơn vị "
+           f"{so(qr['uoc'], 3)} (KTC 95% {so(qr['ci_95'][0], 3)} đến {so(qr['ci_95'][1], 3)}), p = {so(qr['p'], 4)}",
+           # STROBE 2007 mục 16a: ước lượng thô (chỉ phơi nhiễm, cùng offset) cạnh ước lượng hiệu chỉnh
+           *([f"- Ước lượng thô (chưa hiệu chỉnh hiệp biến khu vực, tuổi–giới vẫn chuẩn hoá qua số ca kỳ vọng): RR mỗi "
+              f"{d:g} đơn vị {so(kq['tho']['rr']['uoc'], 3)} (KTC 95% {so(kq['tho']['rr']['ci_95'][0], 3)} đến "
+              f"{so(kq['tho']['rr']['ci_95'][1], 3)}), p = {so(kq['tho']['rr']['p'], 4)}; hiệu chỉnh theo "
+              + ", ".join(c["covariates"])] if kq.get("tho") else []),
+           "- Hệ số phóng đại phương sai (VIF): " + "; ".join(f"{k} {so(v, 2)}" for k, v in kq["vif"].items()),
+           f"- Số khu vực mỗi tham số: {so(kq['don_vi_moi_tham_so'], 1)}",
+           f"- Lưu ý: {kq['luu_y']}",
+           "", f"_Phương pháp: {kq['phuong_phap']} — {'; '.join(kq['nguon'])}._"]
+    return dl + [f"- Cảnh báo: {c_}" for c_ in kq.get("canh_bao") or []]
+
+
 def md_sccs(kq: Dict[str, Any], so: Any) -> List[str]:
     """Phần kết quả chuỗi ca tự đối chứng của `<gate>_ket_qua.md`: số ca, cửa sổ, biến cố và người–ngày theo khoảng
     (STROBE 13a), IRR theo tham số (ước lượng chính đánh dấu), kiểm phơi nhiễm phụ thuộc biến cố."""
@@ -3682,7 +3792,8 @@ def main(argv: Optional[List[str]] = None) -> int:
                                              "· nguy cơ cạnh tranh · điểm xu hướng (IPTW) · kết cục đếm (nhị "
                                              "thức âm) · đồng thuận hai phương pháp đo · thử nghiệm một nhánh "
                                              "(Simon) · ca–thuần tập (Cox có trọng số) · chuỗi ca tự đối "
-                                             "chứng (Poisson có điều kiện)")
+                                             "chứng (Poisson có điều kiện) · nghiên cứu sinh thái (nhị thức âm "
+                                             "theo khu vực)")
     ap.add_argument("--study", required=True)
     ap.add_argument("--gate", default="G6")
     ap.add_argument("--data", default=None, help="(bỏ qua — luôn dùng dữ liệu ĐÃ KHOÁ của đề tài)")
@@ -3690,7 +3801,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     for k in ("tham_chieu", "chi_so", "outcome", "nhan_nghien_cuu", "su_kien_can_thiep", "n_can_thiep",
               "su_kien_chung", "n_chung", "chu_de", "nhom", "chi_phi", "hieu_qua", "thoi_diem", "sau_can_thiep",
               "truoc", "sau", "ma_nguoi", "thoi_gian", "su_kien", "phuong_phap_a", "phuong_phap_b", "bien_co",
-              "tieu_thuan_tap", "quan_sat", "phoi_nhiem"):
+              "tieu_thuan_tap", "quan_sat", "phoi_nhiem", "ky_vong"):
         ap.add_argument("--" + k.replace("_", "-"), dest=k, default=None)
     ap.add_argument("--n-thuan-tap", dest="n_thuan_tap", type=int, default=None,
                     help="ca_thuan_tap: số người của thuần tập nguồn (mẫu số tỷ lệ chọn tiểu thuần tập)")
@@ -3700,6 +3811,8 @@ def main(argv: Optional[List[str]] = None) -> int:
                      ("cua_so_cuoi", "ngày cuối của cửa sổ nguy cơ (≥ ngày đầu)"),
                      ("cua_so_truoc", "số ngày của cửa sổ ngay trước phơi nhiễm ước lượng riêng (tuỳ chọn)")):
         ap.add_argument("--" + k.replace("_", "-"), dest=k, type=int, default=None, help=f"sccs: {mo_ta}")
+    ap.add_argument("--delta", dest="delta", type=float, default=None,
+                    help="sinh_thai: bậc Δ của tỷ số tỷ suất — RR cho mỗi Δ đơn vị phơi nhiễm (SAP §5 định trước)")
     ap.add_argument("--cot-lan-do", dest="cot_lan_do", default="",
                     help="do_lap dạng rộng: cột các lần đo theo thứ tự lịch, phân tách bằng dấu phẩy "
                          "(với --moc-lan-do)")
@@ -3828,7 +3941,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         ts["hat_giong"] = a.hat_giong
     if a.loai == "mot_nhanh":  # r1 = 0 là ngưỡng Simon hợp lệ — không lọc theo truthiness
         ts |= {k: getattr(a, k) for k in ("n1", "r1", "n_ke_hoach", "r") if getattr(a, k) is not None}
-    if a.loai in ("du_bao", "canh_tranh", "diem_xu_huong", "nhi_thuc_am", "ca_thuan_tap"):
+    if a.loai in ("du_bao", "canh_tranh", "diem_xu_huong", "nhi_thuc_am", "ca_thuan_tap", "sinh_thai"):
         ts["covariates"] = [c.strip() for c in a.covariates.split(",") if c.strip()]
     if a.loai == "canh_tranh" and a.moc_cif.strip():
         try:

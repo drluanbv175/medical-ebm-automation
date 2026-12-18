@@ -294,7 +294,9 @@ THIET_KE_QS = (r"cắt ngang|thuần tập|đoàn hệ|bệnh[\s–-]*chứng|cr
                # đúng là tên biến thể
                r"ngẫu nhiên Mendel|mendelian randomi[sz]ation|"
                # 17/12/2026 (loại 9/23, trọn vòng `case_control_ca_bat_cheo`): ca bắt chéo chạy trên khuôn bệnh–chứng
-               r"ca bắt chéo|case[\s–-]*crossover")
+               r"ca bắt chéo|case[\s–-]*crossover|"
+               # 17/12/2026 (loại 11/23, trọn vòng `cross_sectional_sinh_thai`): sinh thái chạy trên khuôn cắt ngang
+               r"(nghiên cứu|thiết kế|phân tích) sinh thái|ecologic(al)? (study|design|analysis)")
 #: tên sai lệch tiếng Việt và tiếng Anh (bảng sai lệch của bộ sinh G7 ghi «Selection bias», «Recall bias»…)
 NGUON_SAI_LECH = (r"(sai số|sai lệch) (chọn|thông tin|nhớ lại|đo lường|phân loại|do không trả lời|kỳ vọng xã hội)|"
                   r"nhiễu|(selection|information|recall|measurement|misclassification|non-?response|reporting|"

@@ -1,0 +1,389 @@
+{
+  "ghi_chu": "Mảnh của PR biến thể nghiên cứu sinh thái (17/12/2026 — ecological, STROBE 2007 của mã chuỗi cắt ngang; Morgenstern 1995 PMID 7639884, Greenland & Robins 1994 PMID 8178788, Dufault & Klar 2011 PMID 21940800, Gardner 1995 PMID 7501743; cỡ mẫu Lyles 2007 PMID 16817148, Hsieh 1998 PMID 9699234): bộ máy nhị thức âm theo khu vực `mo_hinh_sinh_thai` (offset log số ca kỳ vọng, LR so Poisson, quasi-Poisson, VIF, SMR tam phân vị, ước lượng thô) khớp R MASS::glm.nb tới 1e-8; bộ tính số khu vực khớp tích phân độc lập và mô phỏng; họ SAP «sinh_thai» độc quyền; kịch bản trọn vòng cross_sectional_sinh_thai.",
+  "dot_bien": [
+    {
+      "ma": "ST-MA-CHUOI",
+      "chot": "[Sinh thái] Biến thể ghim mã chuỗi cắt ngang",
+      "tep": "tools/bien_the_thiet_ke.py",
+      "cu": "\"ten\": \"nghiên cứu sinh thái (ecological study), nhiều khu vực, một giai đoạn\",\n    \"ma_chuoi\": (\"cross_sectional\",),",
+      "moi": "\"ten\": \"nghiên cứu sinh thái (ecological study), nhiều khu vực, một giai đoạn\",\n    \"ma_chuoi\": (\"cohort\",),",
+      "test": "tests/test_bien_the_sinh_thai_20261217.py"
+    },
+    {
+      "ma": "ST-BI-DANH",
+      "chot": "[Sinh thái] Bí danh sinh_thai trỏ về biến thể",
+      "tep": "tools/bien_the_thiet_ke.py",
+      "cu": "\"sinh_thai\": \"ecological\",",
+      "moi": "\"sinh_thai_tat\": \"ecological\",",
+      "test": "tests/test_bien_the_sinh_thai_20261217.py"
+    },
+    {
+      "ma": "ST-NHIEU-G10",
+      "chot": "[Sinh thái] Đề cương G10 nêu cách kiểm soát nhiễu cấp khu vực",
+      "tep": "tools/bien_the_thiet_ke.py",
+      "cu": "\"nhieu_g10\": (\"Hiệp biến cấp khu vực định trước",
+      "moi": "\"nhieu_g10_tat\": (\"Hiệp biến cấp khu vực định trước",
+      "test": "tests/test_bien_the_sinh_thai_20261217.py"
+    },
+    {
+      "ma": "ST-SAP7-PHU-DINH",
+      "chot": "[Sinh thái] SAP §7 mở đầu «Không áp dụng — …» (K17 STROBE 7 đọc là phủ định)",
+      "tep": "tools/bien_the_thiet_ke.py",
+      "cu": "\"tuong_tac_sap7\": (\"Không áp dụng — mô hình chính không có số hạng tương tác",
+      "moi": "\"tuong_tac_sap7\": (\"Mô hình chính không có số hạng tương tác",
+      "test": "tests/test_bien_the_sinh_thai_20261217.py"
+    },
+    {
+      "ma": "ST-MH-OFFSET",
+      "chot": "[Sinh thái] Offset là log số ca kỳ vọng",
+      "tep": "tools/mo_hinh_sinh_thai.py",
+      "cu": "\"off\": np.log(E),",
+      "moi": "\"off\": E,",
+      "test": "tests/test_bien_the_sinh_thai_20261217.py"
+    },
+    {
+      "ma": "ST-MH-SO-NGUYEN",
+      "chot": "[Sinh thái] Từ chối số ca không nguyên",
+      "tep": "tools/mo_hinh_sinh_thai.py",
+      "cu": "if o < 0 or o != int(o):",
+      "moi": "if o < 0:",
+      "test": "tests/test_bien_the_sinh_thai_20261217.py"
+    },
+    {
+      "ma": "ST-MH-KY-VONG-DUONG",
+      "chot": "[Sinh thái] Từ chối số ca kỳ vọng ≤ 0",
+      "tep": "tools/mo_hinh_sinh_thai.py",
+      "cu": "        if e <= 0:\n            raise TuChoi(",
+      "moi": "        if e < 0:\n            raise TuChoi(",
+      "test": "tests/test_bien_the_sinh_thai_20261217.py"
+    },
+    {
+      "ma": "ST-MH-PHOI-NHIEM-HANG",
+      "chot": "[Sinh thái] Từ chối phơi nhiễm không đổi giữa khu vực",
+      "tep": "tools/mo_hinh_sinh_thai.py",
+      "cu": "if float(np.ptp(x)) == 0.0:",
+      "moi": "if False:",
+      "test": "tests/test_bien_the_sinh_thai_20261217.py"
+    },
+    {
+      "ma": "ST-MH-LR-BIEN",
+      "chot": "[Sinh thái] p của LR nhị thức âm vs Poisson = ½·P(χ²₁ > LR) (α = 0 trên biên)",
+      "tep": "tools/mo_hinh_sinh_thai.py",
+      "cu": "p_lr = float(0.5 * stats.chi2.sf(lr, 1))",
+      "moi": "p_lr = float(stats.chi2.sf(lr, 1))",
+      "test": "tests/test_bien_the_sinh_thai_20261217.py"
+    },
+    {
+      "ma": "ST-MH-PHI-BAC-TU-DO",
+      "chot": "[Sinh thái] φ Pearson chia n − p",
+      "tep": "tools/mo_hinh_sinh_thai.py",
+      "cu": "phi = float(np.sum((y - mu_p) ** 2 / mu_p)) / (n - p)",
+      "moi": "phi = float(np.sum((y - mu_p) ** 2 / mu_p)) / n",
+      "test": "tests/test_bien_the_sinh_thai_20261217.py"
+    },
+    {
+      "ma": "ST-MH-QP-NHAN-PHI",
+      "chot": "[Sinh thái] Quasi-Poisson nhân phương sai với φ",
+      "tep": "tools/mo_hinh_sinh_thai.py",
+      "cu": "qp = _bang_he_so(ten, _bp, np.linalg.inv(info_p) * phi)",
+      "moi": "qp = _bang_he_so(ten, _bp, np.linalg.inv(info_p))",
+      "test": "tests/test_bien_the_sinh_thai_20261217.py"
+    },
+    {
+      "ma": "ST-MH-PHAN-VI-7",
+      "chot": "[Sinh thái] Điểm cắt tam phân vị loại 7 (như R)",
+      "tep": "tools/mo_hinh_sinh_thai.py",
+      "cu": "np.quantile(x, [1 / 3, 2 / 3])",
+      "moi": "np.quantile(x, [1 / 3, 2 / 3], method=\"higher\")",
+      "test": "tests/test_bien_the_sinh_thai_20261217.py"
+    },
+    {
+      "ma": "ST-MH-RR-DELTA",
+      "chot": "[Sinh thái] Tỷ số tỷ suất cho mỗi Δ = exp(Δ·β)",
+      "tep": "tools/mo_hinh_sinh_thai.py",
+      "cu": "return {\"uoc\": math.exp(d * h[\"uoc\"]),",
+      "moi": "return {\"uoc\": math.exp(h[\"uoc\"]),",
+      "test": "tests/test_bien_the_sinh_thai_20261217.py"
+    },
+    {
+      "ma": "ST-MH-VIF",
+      "chot": "[Sinh thái] VIF = chéo của nghịch đảo ma trận tương quan",
+      "tep": "tools/mo_hinh_sinh_thai.py",
+      "cu": "v = np.diag(np.linalg.inv(np.corrcoef(Z, rowvar=False)))",
+      "moi": "v = np.diag(np.corrcoef(Z, rowvar=False))",
+      "test": "tests/test_bien_the_sinh_thai_20261217.py"
+    },
+    {
+      "ma": "ST-MH-PP-KHONG-ALPHA",
+      "chot": "[Sinh thái] Câu phương pháp không viết «α = …» (G7-AUTO-06)",
+      "tep": "tools/mo_hinh_sinh_thai.py",
+      "cu": "\"đại (= MASS::glm.nb); phân tích bổ sung quasi-Poisson",
+      "moi": "\"đại (= MASS::glm.nb), α = 0,05; phân tích bổ sung quasi-Poisson",
+      "test": "tests/test_bien_the_sinh_thai_20261217.py"
+    },
+    {
+      "ma": "ST-MH-THO-CHI-PHOI-NHIEM",
+      "chot": "[Sinh thái] Ước lượng thô chỉ có phơi nhiễm (STROBE 16a)",
+      "tep": "tools/mo_hinh_sinh_thai.py",
+      "cu": "m0 = MNA.khop(y, X[:, :2], off)",
+      "moi": "m0 = MNA.khop(y, X, off)",
+      "test": "tests/test_bien_the_sinh_thai_20261217.py"
+    },
+    {
+      "ma": "ST-MH-THO-KHI-CO-HIEP-BIEN",
+      "chot": "[Sinh thái] Không hiệp biến ⇒ không ước lượng thô riêng",
+      "tep": "tools/mo_hinh_sinh_thai.py",
+      "cu": "    tho = None\n    if d[\"hiep_bien\"]:",
+      "moi": "    tho = None\n    if True:",
+      "test": "tests/test_bien_the_sinh_thai_20261217.py"
+    },
+    {
+      "ma": "ST-MH-R-THO",
+      "chot": "[Sinh thái] Kịch bản R kiểm chéo chạy mô hình thô",
+      "tep": "tools/mo_hinh_sinh_thai.py",
+      "cu": "\"m0 <- glm.nb(st_y ~ st_x + offset(log(st_E))",
+      "moi": "\"m0 <- glm.nb(st_y ~ offset(log(st_E))",
+      "test": "tests/test_bien_the_sinh_thai_20261217.py"
+    },
+    {
+      "ma": "ST-CM-TRONG-SO",
+      "chot": "[Sinh thái] Trọng số thông tin w = μ/(1 + αμ)",
+      "tep": "tools/co_mau_bien_the.py",
+      "cu": "w = tr * mu / (1 + qua_phan_tan * mu)",
+      "moi": "w = tr * mu",
+      "test": "tests/test_bien_the_sinh_thai_20261217.py"
+    },
+    {
+      "ma": "ST-CM-THONG-TIN",
+      "chot": "[Sinh thái] I₁₁ = S₂ − S₁²/S₀ (thông tin của β₁ sau khi trừ hằng số)",
+      "tep": "tools/co_mau_bien_the.py",
+      "cu": "        s2 += w * x * x\n    return s2 - s1 * s1 / s0",
+      "moi": "        s2 += w * x * x\n    return s2",
+      "test": "tests/test_bien_the_sinh_thai_20261217.py"
+    },
+    {
+      "ma": "ST-CM-LUC-R2",
+      "chot": "[Sinh thái] Lực nhân (1 − R²) của hiệp biến",
+      "tep": "tools/co_mau_bien_the.py",
+      "cu": "return _N.cdf(abs(b1) * math.sqrt(n * i11 * (1 - r2)) - _N.inv_cdf(1 - alpha / 2))",
+      "moi": "return _N.cdf(abs(b1) * math.sqrt(n * i11) - _N.inv_cdf(1 - alpha / 2))",
+      "test": "tests/test_bien_the_sinh_thai_20261217.py"
+    },
+    {
+      "ma": "ST-CM-N-R2",
+      "chot": "[Sinh thái] Số khu vực chia (1 − R²)",
+      "tep": "tools/co_mau_bien_the.py",
+      "cu": "(b1 * b1 * i11 * (1 - r2))",
+      "moi": "(b1 * b1 * i11)",
+      "test": "tests/test_bien_the_sinh_thai_20261217.py"
+    },
+    {
+      "ma": "ST-CM-N-TRAN",
+      "chot": "[Sinh thái] Số khu vực làm tròn LÊN",
+      "tep": "tools/co_mau_bien_the.py",
+      "cu": "    n = max(2, math.ceil(can - 1e-9))\n    return {\"n\": n, \"beta1\": b1,",
+      "moi": "    n = max(2, round(can))\n    return {\"n\": n, \"beta1\": b1,",
+      "test": "tests/test_bien_the_sinh_thai_20261217.py"
+    },
+    {
+      "ma": "ST-CM-N-KHAI-THIEU-LUC",
+      "chot": "[Sinh thái] n khai thiếu lực ⇒ lỗi «cần ≥ … khu vực»",
+      "tep": "tools/co_mau_bien_the.py",
+      "cu": "            if luc_khai < luc:\n                loi.append(f\"n={int(n_khai)} khu vực",
+      "moi": "            if False:\n                loi.append(f\"n={int(n_khai)} khu vực",
+      "test": "tests/test_bien_the_sinh_thai_20261217.py"
+    },
+    {
+      "ma": "ST-HD-HO-DOC-QUYEN",
+      "chot": "[Sinh thái] SAP §4 sinh thái chỉ ra MỘT họ «sinh_thai»",
+      "tep": "tools/hop_dong_sap.py",
+      "cu": "    if (_co_sinh_thai(sap4) and not (ho & {\"roc\", \"logistic_dk\", \"cox\"})",
+      "moi": "    if (False and _co_sinh_thai(sap4) and not (ho & {\"roc\", \"logistic_dk\", \"cox\"})",
+      "test": "tests/test_bien_the_sinh_thai_20261217.py"
+    },
+    {
+      "ma": "ST-HD-NPV-KHONG-GIAN",
+      "chot": "[Sinh thái] Mô hình không gian là ngoài phạm vi",
+      "tep": "tools/hop_dong_sap.py",
+      "cu": "co[\"sinh_thai_khong_gian\"] = sinh_thai and bool(_NPV_SINH_THAI_KHONG_GIAN.search(bd))",
+      "moi": "co[\"sinh_thai_khong_gian\"] = False",
+      "test": "tests/test_bien_the_sinh_thai_20261217.py"
+    },
+    {
+      "ma": "ST-G6-HO-SCRIPT",
+      "chot": "[Sinh thái] Cổng G6 nhận sinh_thai_nb trên dòng thi hành",
+      "tep": "tools/g6_quality_gate.py",
+      "cu": "(\"sinh_thai\", re.compile(r\"\\bsinh_thai_nb\\s*\\(\")),",
+      "moi": "(\"sinh_thai\", re.compile(r\"\\bsinh_thai_nb_tat\\s*\\(\")),",
+      "test": "tests/test_bien_the_sinh_thai_20261217.py"
+    },
+    {
+      "ma": "ST-G6-KY-VONG",
+      "chot": "[Sinh thái] G6 đọc số ca kỳ vọng (offset) theo vai «thoi_gian» của ma trận",
+      "tep": "tools/run_g6_auto.py",
+      "cu": "v[\"st_ky_vong\"], v[\"st_delta\"] = e, float(d_)",
+      "moi": "v[\"st_ky_vong\"], v[\"st_delta\"] = x, float(d_)",
+      "test": "tests/test_bien_the_sinh_thai_20261217.py"
+    },
+    {
+      "ma": "ST-G6-DELTA",
+      "chot": "[Sinh thái] G6 dừng khi Δ của G1 không > 0",
+      "tep": "tools/run_g6_auto.py",
+      "cu": "or not d_ > 0:\n        return (\"nghiên cứu sinh thái cần Δ",
+      "moi": "or not d_ >= 0:\n        return (\"nghiên cứu sinh thái cần Δ",
+      "test": "tests/test_bien_the_sinh_thai_20261217.py"
+    },
+    {
+      "ma": "ST-GD-QUA-PHAN-TAN",
+      "chot": "[Sinh thái] Giả định quá phân tán: LR không ý nghĩa ⇒ thông tin",
+      "tep": "tools/gia_dinh_mo_hinh.py",
+      "cu": "ra.append(_kiem(\"sinh_thai\", \"qua_phan_tan\", ten, \"dat\", gt) if p < NGUONG_P else",
+      "moi": "ra.append(_kiem(\"sinh_thai\", \"qua_phan_tan\", ten, \"dat\", gt) if True else",
+      "test": "tests/test_bien_the_sinh_thai_20261217.py"
+    },
+    {
+      "ma": "ST-GD-VIF",
+      "chot": "[Sinh thái] Giả định đa cộng tuyến: VIF ≥ 5 là vi phạm",
+      "tep": "tools/gia_dinh_mo_hinh.py",
+      "cu": "cao = [k for k, v in so_vif.items() if v >= MST.VIF_CANH_BAO]",
+      "moi": "cao = []",
+      "test": "tests/test_bien_the_sinh_thai_20261217.py"
+    },
+    {
+      "ma": "ST-SINH-GAMMA",
+      "chot": "[Sinh thái] Bộ sinh: quá phân tán gamma giữa khu vực",
+      "tep": "tools/gia_lap_tron_vong.py",
+      "cu": "gamma = rng.gammavariate(1 / a, a) if a > 0 else 1.0",
+      "moi": "gamma = 1.0",
+      "test": "tests/test_bien_the_sinh_thai_20261217.py"
+    },
+    {
+      "ma": "ST-NEO-HIEP-BIEN",
+      "chot": "[Sinh thái] Đối chiếu sai lệch neo «hiệp biến cấp khu vực» vào SAP §4",
+      "tep": "tools/gia_lap_tron_vong.py",
+      "cu": "(\"hiệp biến cấp khu vực\", (\"hiệp biến cấp khu vực định trước\", \"hiệp biến cấp khu vực\")),",
+      "moi": "(\"hiệp biến khu vực_tat\", (\"hiệp biến cấp khu vực định trước\", \"hiệp biến cấp khu vực\")),",
+      "test": "tests/test_bien_the_sinh_thai_20261217.py"
+    },
+    {
+      "ma": "ST-KB-NEO-QUASI",
+      "chot": "[Sinh thái] Mục G6 phụ neo đúng mệnh đề «phân tích bổ sung quasi-Poisson» của §4",
+      "tep": "tools/gia_lap_bien_the_kho.py",
+      "cu": "\"sap_neo\": \"phân tích bổ sung quasi-Poisson\",",
+      "moi": "\"sap_neo\": \"quasi-Poisson bổ sung\",",
+      "test": "tests/test_bien_the_sinh_thai_20261217.py"
+    },
+    {
+      "ma": "ST-KB-HOI-CUU",
+      "chot": "[Sinh thái] G2 hồi cứu số liệu thứ cấp (STROBE 4 hướng thời gian)",
+      "tep": "tools/gia_lap_bien_the_kho.py",
+      "cu": "\"icf_waiver_requested\": True}\n    # hồi cứu số liệu thứ cấp đã gộp",
+      "moi": "\"icf_waiver_requested\": True, \"recruitment_mode\": \"NOT_APPLICABLE\"}\n    # hồi cứu số liệu thứ cấp đã gộp",
+      "test": "tests/test_bien_the_sinh_thai_20261217.py"
+    },
+    {
+      "ma": "ST-KB-TUOI-NGUONG",
+      "chot": "[Sinh thái] Tiêu chuẩn loại có tuổi kèm ngưỡng số (K20 TN-HL-07)",
+      "tep": "tools/gia_lap_bien_the_kho.py",
+      "cu": "\"Khu vực thiếu dân số từ 60 tuổi theo nhóm tuổi–giới",
+      "moi": "\"Khu vực thiếu dân số theo nhóm tuổi–giới",
+      "test": "tests/test_bien_the_sinh_thai_20261217.py"
+    },
+    {
+      "ma": "ST-KB-HAI-HUONG",
+      "chot": "[Sinh thái] Hạn chế nêu chiều sai lệch phơi nhiễm gộp (STROBE 19)",
+      "tep": "tools/gia_lap_bien_the_kho.py",
+      "cu": "\"vực, với dữ liệu gộp sai lệch có thể lệch theo cả hai hướng; nhiễu",
+      "moi": "\"vực; nhiễu",
+      "test": "tests/test_bien_the_sinh_thai_20261217.py"
+    },
+    {
+      "ma": "ST-VE-13B",
+      "chot": "[Sinh thái] Sơ đồ luồng có ô khu vực bị loại kèm lý do (STROBE 13b)",
+      "tep": "tools/ve_bieu_do.py",
+      "cu": "                   (\"Bị loại khỏi phân tích\", \"loai\", \"\",\n                    \"Thiếu số ca kỳ vọng (dân số theo tuổi–giới): ; Thiếu mức phơi nhiễm: \"),\n",
+      "moi": "                   # ô khu vực bị loại bị bỏ\n",
+      "test": "tests/test_bien_the_sinh_thai_20261217.py"
+    },
+    {
+      "ma": "ST-G7-QUASI",
+      "chot": "[Sinh thái] Bản thảo chép phân tích bổ sung quasi-Poisson",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "ra.append(f\"Phân tích bổ sung quasi-Poisson: tỷ số tỷ suất = ",
+      "moi": "ra.append(f\"Bổ sung: tỷ số tỷ suất = ",
+      "test": "tests/test_bien_the_sinh_thai_20261217.py"
+    },
+    {
+      "ma": "ST-G7-HIEU-CHINH-THEO",
+      "chot": "[Sinh thái] Ước lượng chính nêu biến đã hiệu chỉnh (STROBE 16a)",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "theo = (\"; hiệu chỉnh theo hiệp biến khu vực \"",
+      "moi": "theo = (\"; với hiệp biến khu vực \"",
+      "test": "tests/test_bien_the_sinh_thai_20261217.py"
+    },
+    {
+      "ma": "ST-G7-THO",
+      "chot": "[Sinh thái] Bản thảo đặt ước lượng thô cạnh ước lượng hiệu chỉnh (STROBE 16a)",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "    if tr:\n        ra.append(f\"Ước lượng thô (chưa hiệu chỉnh",
+      "moi": "    if False:\n        ra.append(f\"Ước lượng thô (chưa hiệu chỉnh",
+      "test": "tests/test_bien_the_sinh_thai_20261217.py"
+    },
+    {
+      "ma": "ST-G7-DLCN",
+      "chot": "[Sinh thái] Bản thảo nêu dữ liệu ẩn danh (K18 Việt Nam DLCN)",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "mức phơi nhiễm của khu vực) — dữ liệu ẩn danh, không gắn với người nào; nhóm",
+      "moi": "mức phơi nhiễm của khu vực) — không gắn với người nào; nhóm",
+      "test": "tests/test_bien_the_sinh_thai_20261217.py"
+    },
+    {
+      "ma": "ST-G7-KHOI-BIEN-THE",
+      "chot": "[Sinh thái] Khối G7 riêng chỉ cho biến thể ecological",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "    if BTTK.ma_bien_the(meta) != \"ecological\":\n        return ra\n    ra[\"phuong_phap_3\"] += [\"Bảo vệ dữ liệu",
+      "moi": "    if BTTK.ma_bien_the(meta) != \"ecological_tat\":\n        return ra\n    ra[\"phuong_phap_3\"] += [\"Bảo vệ dữ liệu",
+      "test": "tests/test_bien_the_sinh_thai_20261217.py"
+    },
+    {
+      "ma": "ST-K17-TEN-THIET-KE",
+      "chot": "[Sinh thái] K17 STROBE 4 nhận tên «nghiên cứu sinh thái»",
+      "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
+      "cu": "r\"(nghiên cứu|thiết kế|phân tích) sinh thái|\"",
+      "moi": "r\"(nghiên cứu|thiết kế|phân tích) sinh thái_tat|\"",
+      "test": "tests/test_bien_the_sinh_thai_20261217.py"
+    },
+    {
+      "ma": "ST-K17-KHU-VUC",
+      "chot": "[Sinh thái] K17 STROBE 10 nhận cỡ mẫu cuối cùng đếm «khu vực»",
+      "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
+      "cu": "r\"điểm thời gian|khu vực)\"))),",
+      "moi": "r\"điểm thời gian)\"))),",
+      "test": "tests/test_bien_the_sinh_thai_20261217.py"
+    },
+    {
+      "ma": "ST-K18-TEN-THIET-KE",
+      "chot": "[Sinh thái] K18 STROBE 1a nhận tên «nghiên cứu sinh thái»",
+      "tep": "tools/tieu_chi_ban_thao.py",
+      "cu": "r\"(nghiên cứu|thiết kế|phân tích) sinh thái|ecologic(al)? (study|design|analysis)\")",
+      "moi": "r\"(nghiên cứu|thiết kế|phân tích) sinh thái_tat|ecologic(al)? (study|design|analysis)\")",
+      "test": "tests/test_bien_the_sinh_thai_20261217.py"
+    },
+    {
+      "ma": "ST-SD-KHU-VUC",
+      "chot": "[Sinh thái] Đề cương nộp đếm «khu vực» khi G3 tính theo đơn vị khu vực",
+      "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
+      "cu": "return co_mau_bien_the_dung(n) and n.g3cp[\"bien_the_co_mau\"].get(\"don_vi\") == \"khu_vuc\"",
+      "moi": "return co_mau_bien_the_dung(n) and n.g3cp[\"bien_the_co_mau\"].get(\"don_vi\") == \"nguoi\"",
+      "test": "tests/test_bien_the_sinh_thai_20261217.py"
+    },
+    {
+      "ma": "ST-PV-KICH-BAN",
+      "chot": "[Sinh thái] Sổ phạm vi khai kịch bản trọn vòng cross_sectional_sinh_thai",
+      "tep": "config/pham_vi_loai_nghien_cuu.json",
+      "cu": "\"kich_ban\": [\"cross_sectional_sinh_thai\"]",
+      "moi": "\"kich_ban\": []",
+      "test": "tests/test_bien_the_sinh_thai_20261217.py"
+    }
+  ]
+}

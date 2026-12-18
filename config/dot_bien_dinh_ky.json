@@ -2549,8 +2549,8 @@
    "ma": "KC-ITS-DE-CUONG-MAT-THEO-DOI",
    "chot": "[ITS·đề cương] không dự trù mất theo dõi cho điểm thời gian",
    "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
-   "cu": "    if bo and n_dc and not diem:",
-   "moi": "    if bo and n_dc:",
+   "cu": "    elif bo and n_dc and not diem:",
+   "moi": "    elif bo and n_dc:",
    "test": "tests/test_its_gia_lap_20261204.py"
   },
   {
@@ -2653,8 +2653,8 @@
    "ma": "KC-ITS-K17-CO-MAU",
    "chot": "[K17·STROBE 10] cỡ mẫu cuối đếm «điểm thời gian»",
    "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
-   "cu": "                                              r\"điểm thời gian)\"))),",
-   "moi": "                                              r\"ngày)\"))),",
+   "cu": "                                              r\"điểm thời gian|khu vực)\"))),",
+   "moi": "                                              r\"ngày|khu vực)\"))),",
    "test": "tests/test_its_gia_lap_20261204.py"
   },
   {
@@ -7549,8 +7549,8 @@
    "ma": "M3-G6-BANG1-HB",
    "chot": "[điểm xu hướng Bảng 1] quần thể Bảng 1 đủ cả hiệp biến của mô hình điểm xu hướng",
    "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
-   "cu": "    if loai in (\"canh_tranh\", \"diem_xu_huong\", \"ca_thuan_tap\"):  # quần thể Bảng 1",
-   "moi": "    if loai in (\"canh_tranh\", \"ca_thuan_tap\"):  # quần thể Bảng 1",
+   "cu": "    if loai in (\"canh_tranh\", \"diem_xu_huong\", \"ca_thuan_tap\", \"sinh_thai\"):  # quần thể Bảng 1",
+   "moi": "    if loai in (\"canh_tranh\", \"ca_thuan_tap\", \"sinh_thai\"):  # quần thể Bảng 1",
    "test": "tests/test_diem_xu_huong_g6_20261206.py"
   },
   {
@@ -7933,8 +7933,8 @@
    "ma": "M4-G6-GD-QPT",
    "chot": "[nhị thức âm G6-AUTO-15] quá phân tán không có ý nghĩa ⇒ thông tin, không phải đạt",
    "tep": "tools/gia_dinh_mo_hinh.py",
-   "cu": "ten, \"dat\", gt) if p < NGUONG_P else",
-   "moi": "ten, \"dat\", gt) if True else",
+   "cu": "_kiem(\"nhi_thuc_am\", \"qua_phan_tan\", ten, \"dat\", gt) if p < NGUONG_P else",
+   "moi": "_kiem(\"nhi_thuc_am\", \"qua_phan_tan\", ten, \"dat\", gt) if True else",
    "test": "tests/test_nhi_thuc_am_g6_20261206.py"
   },
   {
@@ -8157,8 +8157,8 @@
    "ma": "M5-G6-BANG1-LOAI",
    "chot": "đồng thuận có Bảng 1 riêng (một cột «Toàn bộ»)",
    "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
-   "cu": "\"diem_xu_huong\", \"nhi_thuc_am\", \"dong_thuan\", \"mot_nhanh\", \"n_cua_1\", \"delphi\", \"ca_thuan_tap\",\n                    \"sccs\"):",
-   "moi": "\"diem_xu_huong\", \"nhi_thuc_am\", \"mot_nhanh\", \"n_cua_1\", \"delphi\", \"ca_thuan_tap\",\n                    \"sccs\"):",
+   "cu": "\"diem_xu_huong\", \"nhi_thuc_am\", \"dong_thuan\", \"mot_nhanh\", \"n_cua_1\", \"delphi\", \"ca_thuan_tap\",\n                    \"sccs\", \"sinh_thai\"):",
+   "moi": "\"diem_xu_huong\", \"nhi_thuc_am\", \"mot_nhanh\", \"n_cua_1\", \"delphi\", \"ca_thuan_tap\",\n                    \"sccs\", \"sinh_thai\"):",
    "test": "tests/test_dong_thuan_g6_20261206.py"
   },
   {

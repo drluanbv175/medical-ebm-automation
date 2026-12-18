@@ -2051,7 +2051,21 @@
    "chot_kiem": ["tools/kiem_cheo_g6.py", "tests/test_bien_the_sccs_20261217.py"],
    "nguyen_tac": {
     "nt:khoa_hoc": "mô hình Poisson có điều kiện của Farrington 1995 (PMID 7766778) theo hướng dẫn Whitaker 2006 (DOI 10.1002/sim.2302) và Petersen 2016 (DOI 10.1136/bmj.i4515): báo IRR + KTC 95% cùng số biến cố và người-ngày theo khoảng; ngày biến cố hay phơi nhiễm ngoài giai đoạn quan sát, giá trị không nguyên, cửa sổ sai thứ tự, không ca nào có thông tin hay tách hoàn toàn ⇒ từ chối, không tự sửa",
-    "nt:tai_lap": "kiểm chéo độc lập bằng R survival (coxph có strata theo ca, offset log độ dài khoảng, method breslow — tương đương Poisson có điều kiện) và cú pháp SPSS MATRIX trên cùng dữ liệu"
+    "nt:tai_lap": "kiểm chéo độc lập bằng R glm Poisson với hiệu ứng cố định theo ca (factor(id), offset log độ dài khoảng — tương đương Poisson có điều kiện) trên dữ liệu khoảng dựng lại độc lập, và cú pháp SPSS MATRIX (Newton–Raphson) trên cùng dữ liệu"
+   }
+  },
+  "mo_hinh_sinh_thai.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "phan-tich-thong-ke",
+   "cong": ["G6"],
+   "nhiem_vu": ["G6-T1"],
+   "viec": "nghiên cứu sinh thái: hồi quy nhị thức âm NB2 theo khu vực với offset log số ca kỳ vọng chuẩn hoá gián tiếp, tỷ số tỷ suất mỗi Δ đơn vị phơi nhiễm khu vực, kiểm định tỷ số hợp lý so với Poisson, quasi-Poisson bổ sung, hệ số phóng đại phương sai, SMR theo tam phân vị phơi nhiễm — một nguồn sự thật cho loại «sinh_thai» của phân tích G6",
+   "nguoi_dung_phu": [],
+   "nguoi_kiem": [],
+   "chot_kiem": ["tools/kiem_cheo_g6.py", "tests/test_bien_the_sinh_thai_20261217.py"],
+   "nguyen_tac": {
+    "nt:khoa_hoc": "đơn vị phân tích là khu vực, kết luận dừng ở mức khu vực (ngụy biện sinh thái — Greenland & Robins 1994, PMID 8178788; Morgenstern 1995, PMID 7639884); số ca kỳ vọng chuẩn hoá gián tiếp (Dufault & Klar 2011, PMID 21940800); quasi-Poisson theo Gardner 1995 (PMID 7501743); số ca âm hay không nguyên, số ca kỳ vọng ≤ 0, Δ ≤ 0, phơi nhiễm hằng hay ít khu vực hơn số tham số ⇒ từ chối, không tự sửa",
+    "nt:tai_lap": "kiểm chéo độc lập bằng R (MASS::glm.nb, glm poisson và quasipoisson với offset log số ca kỳ vọng) và cú pháp SPSS GENLIN NEGBIN (khởi đầu từ ước lượng của bộ máy, θ ước lượng) trên cùng dữ liệu"
    }
   },
   "mo_hinh_canh_tranh.py": {

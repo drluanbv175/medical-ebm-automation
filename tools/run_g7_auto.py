@@ -2107,6 +2107,8 @@ def _khoi_dac_thu_g6(loai: Any, kq: Any, nguon: str, chinh: Optional[str] = None
         ra += _khoi_do_lap_g6(kq, nguon, f" — {nhan[0]}" if chinh == "do_lap" else "")
     elif loai == "canh_tranh":
         ra += _khoi_canh_tranh_g6(kq, nguon, f" — {nhan[0]}" if chinh == "canh_tranh" else "")
+    elif loai == "sinh_thai":  # 17/12/2026 (loại 11/23): nghiên cứu sinh thái — nhị thức âm theo khu vực
+        ra += _khoi_sinh_thai_g6(kq, nguon, f" — {nhan[0]}" if chinh == "sinh_thai" else "")
     elif loai == "sccs":  # 17/12/2026 (loại 10/23): chuỗi ca tự đối chứng — Poisson có điều kiện theo người
         ra += _khoi_sccs_g6(kq, nguon, f" — {nhan[0]}" if chinh == "sccs" else "")
     elif loai == "ca_thuan_tap":  # 17/12/2026 (loại 8/23): ca–thuần tập — Cox có trọng số Prentice/Barlow
@@ -2313,6 +2315,64 @@ def _khoi_ca_thuan_tap_g6(kq: dict, nguon: str, vai: str) -> list[str]:
                    f"z = {_so_g6(tl.get('z'))}, p = {_p_g6(tl.get('p'))} {N}  "]
     if kq.get("epv") is not None:
         ra.append(f"Số ca mỗi hệ số của mô hình (EPV) = {_so_g6(kq.get('epv'))} {N}  ")
+    ra += [f"Cảnh báo của G6: {_mot_dong(x, 200)} {N}  " for x in kq.get("canh_bao") or [] if isinstance(x, str)]
+    return ra
+
+
+def _khoi_sinh_thai_g6(kq: dict, nguon: str, vai: str) -> list[str]:
+    """Nghiên cứu sinh thái — nhị thức âm theo khu vực, offset log số ca kỳ vọng (`phan_tich_thiet_ke_dac_thu.sinh_thai`
+    = `mo_hinh_sinh_thai.phan_tich`) — 17/12/2026 (loại 11/23 của «Phạm vi mọi loại nghiên cứu»): G7 không đọc họ này
+    nên §3 kết cục chính chỉ là ô chờ dù G6 đã tính đủ. Chép số nguyên văn (bộ tự kiểm `kiem_so_trich_g6`), không tự
+    cộng/trừ, không lấy mũ hệ số. STROBE 13a: số khu vực phân tích; 15: số ca quan sát, kỳ vọng và SMR theo tam phân vị
+    phơi nhiễm; 16a: tỷ số tỷ suất kèm KTC 95%; lưu ý ngụy biện sinh thái của bộ máy (Morgenstern 1995, PMID 7639884).
+    Không viết «α = …» (G7-AUTO-06 đối chiếu mọi «α = số» với SAP §12) — quá phân tán báo bằng θ."""
+    N = NHAN_DOI_CHIEU_G6
+    ra = [f"Nghiên cứu sinh thái (G6, `{nguon}`): {_so_g6(kq.get('n'))} khu vực phân tích, "
+          f"{_so_g6(kq.get('so_tham_so'))} tham số hồi quy; {_mot_dong(kq.get('phuong_phap'), 360)} {N}  "]
+    tam = kq.get("tam_phan_vi") if isinstance(kq.get("tam_phan_vi"), dict) else {}
+    tong = kq.get("tong") if isinstance(kq.get("tong"), dict) else {}
+    if tam or tong:
+        ra += ["", "*Số ca quan sát (O), số ca kỳ vọng (E) và SMR = O/E theo tam phân vị phơi nhiễm khu vực:*  ", "",
+               "| Tam phân vị | Khoảng phơi nhiễm | Số khu vực | O | E | SMR (95% CI) |", "|---|---|---|---|---|---|"]
+        for g in sorted(tam):
+            t = tam[g] if isinstance(tam[g], dict) else {}
+            kh = t.get("phoi_nhiem") if isinstance(t.get("phoi_nhiem"), list) else []
+            ra.append(f"| {g} | {_ci_g6(kh) if len(kh) == 2 else '—'} | {_so_g6(t.get('n'))} | {_so_g6(t.get('o'))} | "
+                      f"{_so_g6(t.get('e'))} | {_so_g6(t.get('smr'))} ({_ci_g6(t.get('ci_95'))}) |")
+        if tong:
+            ra.append(f"| Toàn bộ | — | {_so_g6(kq.get('n'))} | {_so_g6(tong.get('o'))} | {_so_g6(tong.get('e'))} | "
+                      f"{_so_g6(tong.get('smr'))} ({_ci_g6(tong.get('ci_95'))}) |")
+    rr = kq.get("rr") if isinstance(kq.get("rr"), dict) else None
+    cot = kq.get("cot") if isinstance(kq.get("cot"), dict) else {}
+    hb = [str(c) for c in cot.get("covariates") or []]
+    # STROBE 2007 mục 16a: nêu biến đã hiệu chỉnh và đặt ước lượng thô cạnh ước lượng hiệu chỉnh
+    theo = ("; hiệu chỉnh theo hiệp biến khu vực " + ", ".join(f"`{c}`" for c in hb) if hb else
+            "; không hiệp biến khu vực") + ", tuổi–giới chuẩn hoá qua số ca kỳ vọng"
+    if rr:
+        ra += ["", f"Ước lượng chính{vai}: tỷ số tỷ suất mỗi {_so_g6(kq.get('delta'))} đơn vị phơi nhiễm khu vực = "
+                   f"{_so_g6(rr.get('uoc'))} (95% CI {_ci_g6(rr.get('ci_95'))}), p = {_p_g6(rr.get('p'))}{theo} {N}  "]
+    tho = kq.get("tho") if isinstance(kq.get("tho"), dict) else {}
+    tr = tho.get("rr") if isinstance(tho.get("rr"), dict) else None
+    if tr:
+        ra.append(f"Ước lượng thô (chưa hiệu chỉnh hiệp biến khu vực; tuổi–giới vẫn chuẩn hoá qua số ca kỳ vọng): tỷ số "
+                  f"tỷ suất = {_so_g6(tr.get('uoc'))} (95% CI {_ci_g6(tr.get('ci_95'))}), p = {_p_g6(tr.get('p'))} "
+                  f"{N}  ")
+    qp = kq.get("quasi_poisson") if isinstance(kq.get("quasi_poisson"), dict) else {}
+    qr = qp.get("rr") if isinstance(qp.get("rr"), dict) else None
+    if qr:
+        ra.append(f"Phân tích bổ sung quasi-Poisson: tỷ số tỷ suất = {_so_g6(qr.get('uoc'))} (95% CI "
+                  f"{_ci_g6(qr.get('ci_95'))}), p = {_p_g6(qr.get('p'))}; φ Pearson = {_so_g6(qp.get('phi'))} {N}  ")
+    th = kq.get("theta") if isinstance(kq.get("theta"), dict) else {}
+    qpt = kq.get("qua_phan_tan") if isinstance(kq.get("qua_phan_tan"), dict) else {}
+    if th or qpt:
+        ra.append(f"Quá phân tán giữa khu vực: θ = {_so_g6(th.get('uoc'))}; tỷ số hợp lý nhị thức âm so với Poisson = "
+                  f"{_so_g6(qpt.get('lr'))}, p = {_p_g6(qpt.get('p'))} {N}  ")
+    vf = kq.get("vif") if isinstance(kq.get("vif"), dict) else {}
+    if vf:
+        ra.append("Hệ số phóng đại phương sai (VIF): " + "; ".join(f"`{k}` {_so_g6(v)}" for k, v in vf.items())
+                  + f" {N}  ")
+    if kq.get("luu_y"):
+        ra.append(f"Lưu ý diễn giải của G6: {_mot_dong(kq.get('luu_y'), 320)}  ")
     ra += [f"Cảnh báo của G6: {_mot_dong(x, 200)} {N}  " for x in kq.get("canh_bao") or [] if isinstance(x, str)]
     return ra
 
@@ -3451,6 +3511,18 @@ def _phan_tich_chinh_g6(tt: dict, dac_ta: Optional[dict], sap: Optional[dict] = 
     # chính với đặc tả vai «chinh» (lượt thô không hiệu chỉnh ⇒ không gắn nhãn chính)
     # 17/12/2026 (loại 10/23 — chuỗi ca tự đối chứng): SAP §4 khoá một cửa sổ nguy cơ; tóm tắt phải cùng ba cột ngày VÀ
     # cùng cửa sổ (đầu, cuối, cửa sổ trước) với đặc tả vai «chinh» (lượt độ nhạy cửa sổ khác ⇒ không gắn nhãn chính)
+    # 17/12/2026 (loại 11/23 — nghiên cứu sinh thái): SAP §4 khoá một Δ và một tập hiệp biến khu vực; tóm tắt phải cùng
+    # ba cột (số ca · kỳ vọng · phơi nhiễm), cùng tập hiệp biến VÀ cùng Δ với đặc tả vai «chinh»
+    if dac_ta.get("loai_dac_thu") == "sinh_thai" and tt.get("loai_dac_thu") == "sinh_thai":
+        dt_st = tt.get("dac_thu") if isinstance(tt.get("dac_thu"), dict) else {}
+        cot = dt_st.get("cot") if isinstance(dt_st.get("cot"), dict) else {}
+        cung = all(str(cot.get(k)) == str(dac_ta.get(k)) for k in ("outcome", "ky_vong", "phoi_nhiem"))
+        cung_hb = sorted(map(str, cot.get("covariates") or [])) == sorted(map(str, dac_ta.get("covariates") or []))
+        try:
+            cung_d = float(dt_st.get("delta")) == float(dac_ta.get("delta"))
+        except (TypeError, ValueError):
+            cung_d = False
+        return "sinh_thai" if cung and cung_hb and cung_d else None
     if dac_ta.get("loai_dac_thu") == "sccs" and tt.get("loai_dac_thu") == "sccs":
         dt_sc = tt.get("dac_thu") if isinstance(tt.get("dac_thu"), dict) else {}
         cot = dt_sc.get("cot") if isinstance(dt_sc.get("cot"), dict) else {}
@@ -6832,6 +6904,30 @@ def _khoi_mr_g7(out_dir: Path, meta: dict) -> dict:
     return ra
 
 
+def _khoi_sinh_thai_g7(meta: dict) -> dict:
+    """Nghiên cứu sinh thái — 17/12/2026 (loại 11/23, trọn vòng `cross_sectional_sinh_thai`): bản thảo thiếu K18 Việt
+    Nam DLCN và STROBE 2007 mục 20 (giới hạn suy nhân quả) — khuôn cắt ngang viết cho dữ liệu cá thể (mã hoá, khử định
+    danh người tham gia) và giới hạn «cùng thời điểm» của khảo sát cắt ngang.
+
+    Phương pháp: câu bảo vệ dữ liệu cá nhân đúng với thiết kế — đơn vị phân tích là khu vực, bộ máy G6
+    (`mo_hinh_sinh_thai`) chỉ nhận số liệu gộp mỗi khu vực một dòng, nên dữ liệu là ẩn danh theo cấu trúc (Luật
+    91/2025/QH15). Bàn luận: giới hạn suy nhân quả của dữ liệu gộp (Greenland & Robins 1994, PMID 8178788). Biến thể
+    khác ⇒ rỗng."""
+    import bien_the_thiet_ke as BTTK  # noqa: PLC0415
+
+    ra: dict = {"phuong_phap_3": [], "ban_luan_han_che": []}
+    if BTTK.ma_bien_the(meta) != "ecological":
+        return ra
+    ra["phuong_phap_3"] += ["Bảo vệ dữ liệu cá nhân: nghiên cứu chỉ dùng số liệu gộp theo khu vực (số ca, dân số theo "
+                            "tuổi–giới, mức phơi nhiễm của khu vực) — dữ liệu ẩn danh, không gắn với người nào; nhóm "
+                            "nghiên cứu không truy cập dữ liệu cá nhân của người bệnh.  ", ""]
+    ra["ban_luan_han_che"] += ["Diễn giải thận trọng: dữ liệu gộp theo khu vực không cho suy luận nhân quả — liên quan "
+                               "giữa khu vực có thể do nhiễu cấp khu vực còn sót, và trình tự thời gian (phơi nhiễm đo "
+                               "trước giai đoạn kết cục) chỉ đúng ở mức khu vực, không ở từng người "
+                               "(Greenland & Robins 1994).  ", ""]
+    return ra
+
+
 def _khoi_tong_quan_bien_the_g7(out_dir: Path, meta: dict, g7: dict) -> dict:
     """Biến thể của chuỗi tổng quan hệ thống (tổng quan ô…) — 10/12/2026, trọn vòng `sr_ma_tong_quan_o` (YC-06): bản
     thảo tổng quan ô thiếu PRIOR 2022 mục 5a, 5b, 8b, 9b, 9c, 11b, 13, 14, 17, 18a, 18b dù G1 đã khai đủ khối biến thể —
@@ -7084,6 +7180,9 @@ def khoi_chuan_bao_cao_g7(out_dir: Path, study: str, design_code: str, redcap_va
         ra[k] += v
     # 10/12/2026 (YC-06): STROBE-MR 2021 của biến thể ngẫu nhiên Mendel (mục 3, 4d, 5, 10d, 16b)
     for k, v in _khoi_mr_g7(out_dir, meta).items():
+        ra[k] += v
+    # 17/12/2026 (loại 11/23): nghiên cứu sinh thái — K18 Việt Nam DLCN, STROBE 2007 mục 20 (giới hạn nhân quả)
+    for k, v in _khoi_sinh_thai_g7(meta).items():
         ra[k] += v
     # 16/12/2026 (loại 3/23): CARE 2013 của biến thể báo cáo ca (mục 3a, 4, 5–10, 12, 11d, 13)
     for k, v in _khoi_bao_cao_ca_g7(meta).items():
