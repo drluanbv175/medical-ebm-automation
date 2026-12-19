@@ -248,6 +248,12 @@ def test_nhap_kep_ghep_theo_ngay_khong_theo_thu_tu_va_giai_quyet(kho, phien):
     tt = kho.doi_chieu(ql, "BN-002")
     assert {x["cot"] for x in tt["lech"]} == {"so_lan_xn", "xn_ngay#2", "xn_gt#2", "xn_loai___1#2",
                                              "xn_loai___2#2"}  # cả «0» của checkbox: lần vắng là ô trống
+    # lần vắng là lần SỚM hơn ⇒ ghép theo ngày giữ lần 02/06 khớp nhau; ghép theo vị trí sẽ đẩy lệch sang cả lần 2
+    kho.tao_phieu(n1, "BN-003")
+    _nhap_luot(kho, n1, "BN-003", "lan1", xn=[("2026-04-11", "40", "1"), ("2026-06-02", "41", "1")])
+    _nhap_luot(kho, n2, "BN-003", "lan2", xn=[("2026-06-02", "41", "1")])
+    tt = kho.doi_chieu(ql, "BN-003")
+    assert {x["cot"] for x in tt["lech"]} == {"so_lan_xn", "xn_ngay#1", "xn_gt#1", "xn_loai___1#1", "xn_loai___2#1"}
     bc = kho.bao_cao_lech()
     assert bc["so_o_lech"] >= 4
 

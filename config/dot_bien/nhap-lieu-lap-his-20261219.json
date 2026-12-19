@@ -1,0 +1,149 @@
+{
+ "ghi_chu": "19/12/2026 — biểu mẫu lặp (BTM ket_qua_creat/ket_qua_uacr) và lớp HIS ghép qua bảng nối (C1a, SOP-DL-01 §8.4) cho hệ nhập liệu cục bộ + đường Excel. Chốt: cấu trúc lặp (ngày, so_o, trường đếm), nhập kép ghép theo ngày, xuất dạng dài tự kiểm qua xoay; HIS không nhập tay, tất cả-hoặc-không, khoá HIS không vào kho, huỷ bảng nối có biên bản, phát lại nhật ký.",
+ "dot_bien": [
+  {
+   "ma": "NLL-DEM-KHAC-SO-LAN",
+   "chot": "[lặp] trường đếm ≠ số lần lặp là LỖI cấu trúc",
+   "tep": "tools/nhap_lieu_lap.py",
+   "cu": "        elif int(float(v)) != n:",
+   "moi": "        elif False:",
+   "test": "tests/test_nhap_lieu_lap_his_20261219.py::test_hoan_tat_luot_doi_chieu_truong_dem_voi_so_lan"
+  },
+  {
+   "ma": "NLL-SO-SANH-O-LECH",
+   "chot": "[lặp] nhập kép so TỪNG ô của từng lần lặp",
+   "tep": "tools/nhap_lieu_lap.py",
+   "cu": "            if v1 != v2:",
+   "moi": "            if False:",
+   "test": "tests/test_nhap_lieu_lap_his_20261219.py::test_nhap_kep_ghep_theo_ngay_khong_theo_thu_tu_va_giai_quyet"
+  },
+  {
+   "ma": "NLL-XEP-THEO-NGAY",
+   "chot": "[lặp] lần lặp xếp theo NGÀY (thứ tự hiển thị, ô j của bản chốt)",
+   "tep": "tools/nhap_lieu_lap.py",
+   "cu": "    return sorted(range(len(ds)), key=lambda i: (ds[i].get(nl.truong_ngay, \"\"), _khoa_phu(nl, ds[i])))",
+   "moi": "    return list(range(len(ds)))",
+   "test": "tests/test_nhap_lieu_lap_his_20261219.py::test_lan_lap_luu_kiem_sua_xoa_tran_so_o"
+  },
+  {
+   "ma": "NLL-GHEP-THEO-NGAY",
+   "chot": "[lặp] nhập kép ghép hai lượt theo NGÀY, không theo vị trí",
+   "tep": "tools/nhap_lieu_lap.py",
+   "cu": "            g.setdefault(ds[i].get(nl.truong_ngay, \"\"), []).append(i)",
+   "moi": "            g.setdefault(\"\", []).append(i)",
+   "test": "tests/test_nhap_lieu_lap_his_20261219.py::test_nhap_kep_ghep_theo_ngay_khong_theo_thu_tu_va_giai_quyet"
+  },
+  {
+   "ma": "NLL-THIEU-NGAY",
+   "chot": "[lặp] lần lặp thiếu ngày là LỖI (xoay không xếp được ô)",
+   "tep": "tools/nhap_lieu_lap.py",
+   "cu": "    if (gt.get(nl.truong_ngay) or \"\") == \"\":",
+   "moi": "    if False:",
+   "test": "tests/test_nhap_lieu_lap_his_20261219.py::test_excel_lap_kiem_gia_tri_tung_lan"
+  },
+  {
+   "ma": "NLL-TU-KIEM-SAU-XOAY",
+   "chot": "[lặp] xuất dạng dài tự kiểm so từng ô sau xoay với bảng rộng",
+   "tep": "tools/nhap_lieu_lap.py",
+   "cu": "            if khac:",
+   "moi": "            if False:",
+   "test": "tests/test_nhap_lieu_lap_his_20261219.py::test_tu_kiem_dang_dai_bat_ban_xuat_lech_du_lieu"
+  },
+  {
+   "ma": "NLL-VUOT-SO-O",
+   "chot": "[lặp] số lần vượt so_o là LỖI, không cắt bớt",
+   "tep": "tools/nhap_lieu_lap.py",
+   "cu": "    if n > nl.so_o:",
+   "moi": "    if False:",
+   "test": "tests/test_nhap_lieu_lap_his_20261219.py::test_excel_lap_vuot_so_o_la_loi_khong_cat_bot"
+  },
+  {
+   "ma": "NLCB-LY-DO-LAP",
+   "chot": "[lặp] đổi ô đã lưu của lần lặp bắt buộc lý do",
+   "tep": "tools/nhap_lieu_cuc_bo.py",
+   "cu": "                    if len(ly_do_lan) < 2:",
+   "moi": "                    if False:",
+   "test": "tests/test_nhap_lieu_lap_his_20261219.py::test_lan_lap_luu_kiem_sua_xoa_tran_so_o"
+  },
+  {
+   "ma": "NLCB-HIS-KHONG-NHAP-TAY",
+   "chot": "[HIS] biểu mẫu lớp HIS không nhập/sửa tay",
+   "tep": "tools/nhap_lieu_cuc_bo.py",
+   "cu": "        if form in self._forms_his(cn):\n            raise TuChoi(f\"«{form}» là LỚP HIS",
+   "moi": "        if False:\n            raise TuChoi(f\"«{form}» là LỚP HIS",
+   "test": "tests/test_nhap_lieu_lap_his_20261219.py::test_his_khong_nhap_tay_khong_sua_chot_khong_khai_lai"
+  },
+  {
+   "ma": "NLCB-KHOA-DOI-HIS",
+   "chot": "[HIS] khoá phiếu đòi lớp HIS đã nạp",
+   "tep": "tools/nhap_lieu_cuc_bo.py",
+   "cu": "            if self._forms_his(gd.cn) and not self._gia_tri(gd.cn, record_id, HIS):",
+   "moi": "            if False:",
+   "test": "tests/test_nhap_lieu_lap_his_20261219.py::test_dau_cuoi_lap_his_khoa_xuat_dang_dai_qua_xoay_va_cong_tiep_nhan"
+  },
+  {
+   "ma": "NLCB-KHOA-DOI-CAU-TRUC-LAP",
+   "chot": "[lặp] khoá phiếu đòi cấu trúc lặp hợp lệ ở bản chốt",
+   "tep": "tools/nhap_lieu_cuc_bo.py",
+   "cu": "            if cau_truc:",
+   "moi": "            if False:",
+   "test": "tests/test_nhap_lieu_lap_his_20261219.py::test_khoa_tu_choi_khi_cau_truc_lap_ban_chot_sai"
+  },
+  {
+   "ma": "NLCB-HIS-TAT-CA-HOAC-KHONG",
+   "chot": "[HIS] một dòng lỗi ⇒ không nạp ô nào",
+   "tep": "tools/nhap_lieu_cuc_bo.py",
+   "cu": "            if loi:\n                raise TuChoi(f\"KHÔNG nạp ô nào",
+   "moi": "            if False:\n                raise TuChoi(f\"KHÔNG nạp ô nào",
+   "test": "tests/test_nhap_lieu_lap_his_20261219.py::test_his_tat_ca_hoac_khong_va_nap_lai_can_ly_do"
+  },
+  {
+   "ma": "NLCB-HUY-BANG-NOI-TEP-CON",
+   "chot": "[HIS] ghi huỷ bảng nối chỉ khi tệp đã không còn",
+   "tep": "tools/nhap_lieu_cuc_bo.py",
+   "cu": "        if tep is not None and Path(tep).expanduser().exists():",
+   "moi": "        if False:",
+   "test": "tests/test_nhap_lieu_lap_his_20261219.py::test_huy_bang_noi_can_bien_ban_va_tep_da_huy"
+  },
+  {
+   "ma": "NLCB-PHAT-LAI-FORMS-HIS",
+   "chot": "[HIS] phát lại nhật ký bắt sửa ngầm khai báo lớp HIS",
+   "tep": "tools/nhap_lieu_cuc_bo.py",
+   "cu": "    if (m[0] if m else None) != (khai_his[-1] if khai_his else None):",
+   "moi": "    if False:",
+   "test": "tests/test_nhap_lieu_lap_his_20261219.py::test_his_phat_lai_nhat_ky_bat_sua_ngam"
+  },
+  {
+   "ma": "NLCB-HIS-KHOA-KHONG-NOI",
+   "chot": "[HIS] khoá HIS không có trong bảng nối là lỗi, không bỏ qua",
+   "tep": "tools/nhap_lieu_cuc_bo.py",
+   "cu": "                if kk not in noi:\n                    khong_noi += 1",
+   "moi": "                if kk not in noi:\n                    continue",
+   "test": "tests/test_nhap_lieu_lap_his_20261219.py::test_his_tat_ca_hoac_khong_va_nap_lai_can_ly_do"
+  },
+  {
+   "ma": "NLE-TRANG-LAP-KHONG-COUNTIF",
+   "chot": "[Excel lặp] trang lặp không kiểm trùng mã nghiên cứu",
+   "tep": "tools/nhap_lieu_excel.py",
+   "cu": "if c.kieu == \"id\" and not la_lap else None",
+   "moi": "if c.kieu == \"id\" else None",
+   "test": "tests/test_nhap_lieu_lap_his_20261219.py::test_excel_mau_co_trang_lap_khong_kiem_trung_ma"
+  },
+  {
+   "ma": "NLE-LAP-MO-COI",
+   "chot": "[Excel lặp] hàng lặp không có hàng gốc là LỖI",
+   "tep": "tools/nhap_lieu_excel.py",
+   "cu": "            if ma_nc not in hang:\n                trang_o",
+   "moi": "            if False:\n                trang_o",
+   "test": "tests/test_nhap_lieu_lap_his_20261219.py::test_excel_nhap_lap_xuat_dang_dai_qua_xoay"
+  },
+  {
+   "ma": "NLE-TRANG-LAP-GOM-RIENG",
+   "chot": "[Excel lặp] hàng trang lặp gom thành lần lặp, không kiểm trùng như hàng gốc",
+   "tep": "tools/nhap_lieu_excel.py",
+   "cu": "            if form_lap is not None:  # trang lặp",
+   "moi": "            if False:  # trang lặp",
+   "test": "tests/test_nhap_lieu_lap_his_20261219.py::test_excel_nhap_lap_xuat_dang_dai_qua_xoay"
+  }
+ ]
+}

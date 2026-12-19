@@ -1097,10 +1097,10 @@ class Kho:
                 kq.so_thay_doi += 1
                 if luu.get(ten, "") != "":
                     kq.can_ly_do.append(ten)
-                    ld = (ly_do.get(ten) or "").strip()
-                    if len(ld) < 2:
+                    ly_do_lan = (ly_do.get(ten) or "").strip()
+                    if len(ly_do_lan) < 2:
                         _them(kq.loi, ten, "đổi giá trị ĐÃ LƯU phải ghi lý do sửa (vd «gõ nhầm, đối chiếu phiếu gốc»)")
-                    elif quet_pii_van_ban(ld):
+                    elif quet_pii_van_ban(ly_do_lan):
                         _them(kq.loi, ten, "lý do sửa chứa chuỗi giống định danh — không ghi định danh vào hệ")
             if kq.hien_thi.get(ten) is None and c.nhanh:
                 _them(kq.canh_bao, ten, f"máy không đánh giá được logic nhánh «{c.nhanh}» — câu được hiện để nhập; "
