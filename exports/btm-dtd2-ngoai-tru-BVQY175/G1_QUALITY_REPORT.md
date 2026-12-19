@@ -31,7 +31,7 @@
 | G1-HUMAN-05 | Estimand đủ 5 thuộc tính khi là RCT | PASS | N/A cho thiết kế không phải RCT |
 | G1-HUMAN-06 | Đề cương lõi, kiểm soát sai lệch và tính khả thi được xác nhận | PASS | protocol_core_confirmed=True; bias_controls_confirmed=True; feasibility_confirmed=True |
 | G1-HUMAN-07 | Khoảng trống và nội dung trích dẫn đã được người thật đọc lại | PASS | evidence_review_confirmed=True; identifiers=92 |
-| G1-HUMAN-08 | Có vai trò, thời điểm rà phương pháp và xác nhận gắn đúng nội dung | PASS | reviewed_by_role=chủ nhiệm; reviewed_at=2026-12-05T08:14:15+07:00; xác nhận gắn đúng nội dung hiện tại |
+| G1-HUMAN-08 | Có vai trò, thời điểm rà phương pháp và xác nhận gắn đúng nội dung | PASS | reviewed_by_role=chủ nhiệm; reviewed_at=2026-12-19T15:10:29+07:00; xác nhận gắn đúng nội dung hiện tại |
 
 ## Manifest artifact
 | Artifact | Đường dẫn | SHA-256 |
@@ -39,8 +39,8 @@
 | A1b | exports/btm-dtd2-ngoai-tru-BVQY175/G1_A1b_PROJECT_CHARTER_btm-dtd2-ngoai-tru-BVQY175.md | `37a32e4cb13a9f84b944e07a75bf98d363819c4a2226f386e8df2170252476a5` |
 | A2 | exports/btm-dtd2-ngoai-tru-BVQY175/G1_A2_PROTOCOL_DESIGN_btm-dtd2-ngoai-tru-BVQY175.md | `e0d5e95c01f4545a0e85b3096cced84d4bbab6a0938d2a8bcfdba5c3d4730ac8` |
 | A2b | exports/btm-dtd2-ngoai-tru-BVQY175/G1_A2b_EVIDENCE_LEDGER_btm-dtd2-ngoai-tru-BVQY175.md | `cb07a874bbf313b504567265a21eaf4123d8c1f3b1f612ceacccaacb8167e860` |
-| A13 | exports/btm-dtd2-ngoai-tru-BVQY175/G1_A13_IMPLEMENTATION_PLAN_btm-dtd2-ngoai-tru-BVQY175.md | `ef63c70837a654e7ab0828ef845aedeb682c19fe108fe19d4a343ec7da80ea58` |
-| A13b | exports/btm-dtd2-ngoai-tru-BVQY175/G1_A13b_RISK_REGISTER_btm-dtd2-ngoai-tru-BVQY175.md | `6f46de5463638a9bee7c196a9024311da9cb125d371202f0c0b31f40724c0764` |
+| A13 | exports/btm-dtd2-ngoai-tru-BVQY175/G1_A13_IMPLEMENTATION_PLAN_btm-dtd2-ngoai-tru-BVQY175.md | `fbc39d04d9e976203ceff6349eb99659e5b250360ad756d61eef15d686f4eabb` |
+| A13b | exports/btm-dtd2-ngoai-tru-BVQY175/G1_A13b_RISK_REGISTER_btm-dtd2-ngoai-tru-BVQY175.md | `e71f2468cba8ee7a218505184c79f15cbc37b9c8c034ef2e1423c2ea58589434` |
 
 ## Nền chuẩn
 | Chuẩn | Phạm vi | PMID/DOI/URL |
@@ -69,6 +69,10 @@
 | COREQ 2007 | chuẩn báo cáo hệ thi hành ở đề cương (K17 · biến thể thiết kế) | PMID:17872937; DOI:10.1093/intqhc/mzm042 |
 | SRQR 2014 | chuẩn báo cáo hệ thi hành ở đề cương (K17 · biến thể thiết kế) | PMID:24979285; DOI:10.1097/ACM.0000000000000388 |
 | SQUIRE 2.0 | chuẩn báo cáo hệ thi hành ở đề cương (K17 · biến thể thiết kế) | PMID:26369893; DOI:10.1136/bmjqs-2015-004411 |
+| StaRI 2017 | chuẩn báo cáo hệ thi hành ở đề cương (K17 · biến thể thiết kế) | PMID:28264797; DOI:10.1136/bmj.i6795 |
+| TARGET 2025 | chuẩn báo cáo hệ thi hành ở đề cương (K17 · biến thể thiết kế) | PMID:40903028; DOI:10.1136/bmj-2025-087179 |
+| RECORD-PE 2018 | chuẩn báo cáo hệ thi hành ở đề cương (K17 · biến thể thiết kế) | PMID:30429167; DOI:10.1136/bmj.k3532 |
+| ACCORD 2024 | chuẩn báo cáo hệ thi hành ở đề cương (K17 · biến thể thiết kế) | PMID:38261576; DOI:10.1371/journal.pmed.1004326 |
 | CHEERS 2022 | chuẩn báo cáo hệ thi hành ở đề cương (K17 · biến thể thiết kế) | PMID:35017145; DOI:10.1136/bmj-2021-067975 |
 | TREND 2004 | chuẩn báo cáo hệ thi hành ở đề cương (K17 · biến thể thiết kế) | PMID:14998794; DOI:10.2105/ajph.94.3.361 |
 | CARE 2013 | chuẩn báo cáo hệ thi hành ở đề cương (K17 · biến thể thiết kế) | PMID:24228906; DOI:10.1186/1752-1947-7-223 |
@@ -88,6 +92,7 @@
 | CONSORT-SW 2018 | chuẩn báo cáo hệ thi hành ở đề cương (K17 · biến thể thiết kế) | PMID:30413417; DOI:10.1136/bmj.k1614 |
 | PRIOR 2022 | chuẩn báo cáo hệ thi hành ở đề cương (K17 · biến thể thiết kế) | PMID:35944924; DOI:10.1136/bmj-2022-070849 |
 | CONSORT crossover 2019 | chuẩn báo cáo hệ thi hành ở đề cương (K17 · biến thể thiết kế) | PMID:31366597; DOI:10.1136/bmj.l4378 |
+| CONSORT factorial 2023 | chuẩn báo cáo hệ thi hành ở đề cương (K17 · biến thể thiết kế) | PMID:38051324; DOI:10.1001/jama.2023.19793 |
 | STROBE-MR 2021 | chuẩn báo cáo hệ thi hành ở đề cương (K17 · biến thể thiết kế) | PMID:34698778; DOI:10.1001/jama.2021.18236 |
 | GRRAS 2011 | chuẩn báo cáo hệ thi hành ở đề cương (K17 · biến thể thiết kế) | PMID:21130355; DOI:10.1016/j.jclinepi.2010.03.002 |
 | CENT 2015 | chuẩn báo cáo hệ thi hành ở đề cương (K17 · biến thể thiết kế) | PMID:25976398; DOI:10.1136/bmj.h1738 |
@@ -105,6 +110,7 @@
 | ROBINS-I (2016) | công cụ thẩm định nguy cơ sai lệch/độ tin cậy ghi trong kế hoạch đề cương (biến thể thiết kế) | PMID:27733354; DOI:10.1136/bmj.i4919 |
 | ROBINS-E (2024) | công cụ thẩm định nguy cơ sai lệch/độ tin cậy ghi trong kế hoạch đề cương (biến thể thiết kế) | PMID:38555664; DOI:10.1016/j.envint.2024.108602 |
 | AMSTAR 2 (2017) | công cụ thẩm định nguy cơ sai lệch/độ tin cậy ghi trong kế hoạch đề cương (biến thể thiết kế) | PMID:28935701; DOI:10.1136/bmj.j4008 |
+| Murad 2018 | công cụ thẩm định nguy cơ sai lệch/độ tin cậy ghi trong kế hoạch đề cương (biến thể thiết kế) | PMID:29420178; DOI:10.1136/bmjebm-2017-110853 |
 | ROBIS (2016) | công cụ thẩm định nguy cơ sai lệch/độ tin cậy ghi trong kế hoạch đề cương (biến thể thiết kế) | PMID:26092286; DOI:10.1016/j.jclinepi.2015.06.005 |
 | QUADAS-3 (2026) | công cụ thẩm định nguy cơ sai lệch/độ tin cậy ghi trong kế hoạch đề cương (biến thể thiết kế) | PMID:41698208; DOI:10.7326/ANNALS-25-02104 |
 | QUADAS-2 (2011) | công cụ thẩm định nguy cơ sai lệch/độ tin cậy ghi trong kế hoạch đề cương (biến thể thiết kế) | PMID:22007046; DOI:10.7326/0003-4819-155-8-201110180-00009 |
