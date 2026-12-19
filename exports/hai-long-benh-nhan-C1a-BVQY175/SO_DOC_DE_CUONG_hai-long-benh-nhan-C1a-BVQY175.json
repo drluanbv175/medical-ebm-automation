@@ -12515,123 +12515,123 @@
    "loai": "cau"
   },
   "cau:ke-hoach-quan-ly-du-lieu:9": {
-   "bam": "9359caa95b7ed431",
+   "bam": "d9223897a513107b",
    "ket_qua": "dat",
-   "can_cu": "Đọc từng câu Phụ lục F (F.1–F.4, kế hoạch quản lý dữ liệu, phổ biến) và G: vai trò khớp Bảng 2.8; tiến độ khớp mục 2.2 (12/2026–12/2028); số phiếu in ≈ 1.300 khớp 1.180–1.250 lượt mời (mục 2.5.2), 1.700 lượt mời ở tỷ lệ đồng ý 60% khớp; chia sẻ số liệu, lưu 2 năm, gộp nhóm < 5 người khớp Phụ lục B và 2.6.6; căn cứ pháp lý khớp bản đã ghim (Luật 91/2025/QH15 Điều 23 khoản 1 — thông báo vi phạm; Nghị định 356/2025/NĐ-CP có hiệu lực, Công báo 18/01/2026); chuẩn báo cáo STROBE/CROSS/RECORD khớp TLTK [59]/[45]/[15]; Phụ lục G khớp tên đề tài, đơn vị, cỡ mẫu, thời gian, Hội đồng Y đức.",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:54:31",
+   "can_cu": "Câu mới 19/12/2026: thay mô tả REDCap bằng hệ nhập liệu cục bộ (bệnh viện chưa có REDCap — quyết định chủ nhiệm 23/11/2026); đối chiếu công cụ tools/nhap_lieu_cuc_bo.py (từ điển G5 khuôn REDCap) và phương án Excel tools/nhap_lieu_excel.py — đúng như mô tả.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu SOP-DL-01 v1.1 và các đơn vị lân cận",
+   "thoi_diem": "2026-12-19T09:15:47",
    "loai": "cau"
   },
   "cau:ke-hoach-quan-ly-du-lieu:10": {
-   "bam": "4009c1ccac05a7af",
+   "bam": "fedbffc1550b14e3",
    "ket_qua": "dat",
-   "can_cu": "Đọc từng câu Phụ lục F (F.1–F.4, kế hoạch quản lý dữ liệu, phổ biến) và G: vai trò khớp Bảng 2.8; tiến độ khớp mục 2.2 (12/2026–12/2028); số phiếu in ≈ 1.300 khớp 1.180–1.250 lượt mời (mục 2.5.2), 1.700 lượt mời ở tỷ lệ đồng ý 60% khớp; chia sẻ số liệu, lưu 2 năm, gộp nhóm < 5 người khớp Phụ lục B và 2.6.6; căn cứ pháp lý khớp bản đã ghim (Luật 91/2025/QH15 Điều 23 khoản 1 — thông báo vi phạm; Nghị định 356/2025/NĐ-CP có hiệu lực, Công báo 18/01/2026); chuẩn báo cáo STROBE/CROSS/RECORD khớp TLTK [59]/[45]/[15]; Phụ lục G khớp tên đề tài, đơn vị, cỡ mẫu, thời gian, Hội đồng Y đức.",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:54:31",
+   "can_cu": "Câu mới: nhập kép, kiểm khoảng/logic/mã thiếu khi lưu, đối chiếu từng ô, hoà giải theo phiếu gốc, nhật ký kiểm toán chuỗi băm — khớp chức năng hệ (luu_luot, doi_chieu, kiem-nhat-ky) và SOP-DL-01 v1.1 §4, §7.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu SOP-DL-01 v1.1 và các đơn vị lân cận",
+   "thoi_diem": "2026-12-19T09:15:47",
    "loai": "cau"
   },
   "cau:ke-hoach-quan-ly-du-lieu:11": {
-   "bam": "4580eb0607bb54d0",
+   "bam": "36549b8201a3ac90",
    "ket_qua": "dat",
-   "can_cu": "Đọc từng câu Phụ lục F (F.1–F.4, kế hoạch quản lý dữ liệu, phổ biến) và G: vai trò khớp Bảng 2.8; tiến độ khớp mục 2.2 (12/2026–12/2028); số phiếu in ≈ 1.300 khớp 1.180–1.250 lượt mời (mục 2.5.2), 1.700 lượt mời ở tỷ lệ đồng ý 60% khớp; chia sẻ số liệu, lưu 2 năm, gộp nhóm < 5 người khớp Phụ lục B và 2.6.6; căn cứ pháp lý khớp bản đã ghim (Luật 91/2025/QH15 Điều 23 khoản 1 — thông báo vi phạm; Nghị định 356/2025/NĐ-CP có hiệu lực, Công báo 18/01/2026); chuẩn báo cáo STROBE/CROSS/RECORD khớp TLTK [59]/[45]/[15]; Phụ lục G khớp tên đề tài, đơn vị, cỡ mẫu, thời gian, Hội đồng Y đức.",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:54:31",
+   "can_cu": "Câu mới 19/12/2026, đọc lại sau khi đổi «» thành ngoặc kép tiếng Việt “…” (K11): hệ và kho đặt tại nơi lưu trữ của mục “Lưu trữ và bảo mật” (ngoài Khoa C1a, người giữ dữ liệu độc lập quản lý), ngoài thư mục đồng bộ — khớp đơn vị :17 và SOP-DL-01 v1.1 §4.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu SOP-DL-01 v1.1 và các đơn vị lân cận",
+   "thoi_diem": "2026-12-19T09:16:38",
    "loai": "cau"
   },
   "cau:ke-hoach-quan-ly-du-lieu:12": {
-   "bam": "1759cdd1cb79860a",
+   "bam": "4009c1ccac05a7af",
    "ket_qua": "dat",
-   "can_cu": "Đọc từng câu Phụ lục F (F.1–F.4, kế hoạch quản lý dữ liệu, phổ biến) và G: vai trò khớp Bảng 2.8; tiến độ khớp mục 2.2 (12/2026–12/2028); số phiếu in ≈ 1.300 khớp 1.180–1.250 lượt mời (mục 2.5.2), 1.700 lượt mời ở tỷ lệ đồng ý 60% khớp; chia sẻ số liệu, lưu 2 năm, gộp nhóm < 5 người khớp Phụ lục B và 2.6.6; căn cứ pháp lý khớp bản đã ghim (Luật 91/2025/QH15 Điều 23 khoản 1 — thông báo vi phạm; Nghị định 356/2025/NĐ-CP có hiệu lực, Công báo 18/01/2026); chuẩn báo cáo STROBE/CROSS/RECORD khớp TLTK [59]/[45]/[15]; Phụ lục G khớp tên đề tài, đơn vị, cỡ mẫu, thời gian, Hội đồng Y đức.",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:54:31",
+   "can_cu": "Nội dung không đổi so với bản trước; chỉ dời chỉ số do chèn câu. Đúng mục 2.6.3 bước 11.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu SOP-DL-01 v1.1 và các đơn vị lân cận",
+   "thoi_diem": "2026-12-19T09:15:47",
    "loai": "cau"
   },
   "cau:ke-hoach-quan-ly-du-lieu:13": {
-   "bam": "8ed9125fee910c43",
+   "bam": "4580eb0607bb54d0",
    "ket_qua": "dat",
-   "can_cu": "Đọc trọn đơn vị sau khi sửa theo quyết định của chủ nhiệm 19/12/2026 («phương án B»: chủ nhiệm kiêm trọn vai nhà thống kê, kể cả phân tích trên cơ sở dữ liệu đã khóa); đối chiếu nhất quán với mục 2.7, 2.7.1 Bảng 2.8, Phụ lục B/B1, Phụ lục F và bảng nhân lực; không còn câu cam kết chủ nhiệm không truy cập số liệu cấp cá nhân.",
-   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc từng đơn vị đã sửa",
-   "thoi_diem": "2026-12-19T08:10:13",
+   "can_cu": "Nội dung không đổi; dời chỉ số do chèn câu.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu SOP-DL-01 v1.1 và các đơn vị lân cận",
+   "thoi_diem": "2026-12-19T09:15:47",
    "loai": "cau"
   },
   "cau:ke-hoach-quan-ly-du-lieu:14": {
-   "bam": "75292cbffde3cc79",
+   "bam": "1759cdd1cb79860a",
    "ket_qua": "dat",
-   "can_cu": "Đọc từng câu Phụ lục F (F.1–F.4, kế hoạch quản lý dữ liệu, phổ biến) và G: vai trò khớp Bảng 2.8; tiến độ khớp mục 2.2 (12/2026–12/2028); số phiếu in ≈ 1.300 khớp 1.180–1.250 lượt mời (mục 2.5.2), 1.700 lượt mời ở tỷ lệ đồng ý 60% khớp; chia sẻ số liệu, lưu 2 năm, gộp nhóm < 5 người khớp Phụ lục B và 2.6.6; căn cứ pháp lý khớp bản đã ghim (Luật 91/2025/QH15 Điều 23 khoản 1 — thông báo vi phạm; Nghị định 356/2025/NĐ-CP có hiệu lực, Công báo 18/01/2026); chuẩn báo cáo STROBE/CROSS/RECORD khớp TLTK [59]/[45]/[15]; Phụ lục G khớp tên đề tài, đơn vị, cỡ mẫu, thời gian, Hội đồng Y đức.",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:54:31",
+   "can_cu": "Nội dung không đổi; dời chỉ số do chèn câu. Khớp mục 2.6.4.3.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu SOP-DL-01 v1.1 và các đơn vị lân cận",
+   "thoi_diem": "2026-12-19T09:15:47",
    "loai": "cau"
   },
   "cau:ke-hoach-quan-ly-du-lieu:15": {
-   "bam": "8848d088edd149e9",
+   "bam": "8ed9125fee910c43",
    "ket_qua": "dat",
-   "can_cu": "Đọc từng câu Phụ lục F (F.1–F.4, kế hoạch quản lý dữ liệu, phổ biến) và G: vai trò khớp Bảng 2.8; tiến độ khớp mục 2.2 (12/2026–12/2028); số phiếu in ≈ 1.300 khớp 1.180–1.250 lượt mời (mục 2.5.2), 1.700 lượt mời ở tỷ lệ đồng ý 60% khớp; chia sẻ số liệu, lưu 2 năm, gộp nhóm < 5 người khớp Phụ lục B và 2.6.6; căn cứ pháp lý khớp bản đã ghim (Luật 91/2025/QH15 Điều 23 khoản 1 — thông báo vi phạm; Nghị định 356/2025/NĐ-CP có hiệu lực, Công báo 18/01/2026); chuẩn báo cáo STROBE/CROSS/RECORD khớp TLTK [59]/[45]/[15]; Phụ lục G khớp tên đề tài, đơn vị, cỡ mẫu, thời gian, Hội đồng Y đức.",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:54:31",
+   "can_cu": "Nội dung không đổi; dời chỉ số do chèn câu. Đọc lại: khớp Bảng F.1 (thư ký không truy cập CSDL, người giữ dữ liệu cấp quyền) và phương án B (chủ nhiệm ở vai nhà thống kê chỉ có tài khoản chỉ đọc vào CSDL đã khoá).",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu SOP-DL-01 v1.1 và các đơn vị lân cận",
+   "thoi_diem": "2026-12-19T09:15:47",
    "loai": "cau"
   },
   "cau:ke-hoach-quan-ly-du-lieu:16": {
-   "bam": "1c904963362cf46c",
+   "bam": "75292cbffde3cc79",
    "ket_qua": "dat",
-   "can_cu": "Đọc từng câu Phụ lục F (F.1–F.4, kế hoạch quản lý dữ liệu, phổ biến) và G: vai trò khớp Bảng 2.8; tiến độ khớp mục 2.2 (12/2026–12/2028); số phiếu in ≈ 1.300 khớp 1.180–1.250 lượt mời (mục 2.5.2), 1.700 lượt mời ở tỷ lệ đồng ý 60% khớp; chia sẻ số liệu, lưu 2 năm, gộp nhóm < 5 người khớp Phụ lục B và 2.6.6; căn cứ pháp lý khớp bản đã ghim (Luật 91/2025/QH15 Điều 23 khoản 1 — thông báo vi phạm; Nghị định 356/2025/NĐ-CP có hiệu lực, Công báo 18/01/2026); chuẩn báo cáo STROBE/CROSS/RECORD khớp TLTK [59]/[45]/[15]; Phụ lục G khớp tên đề tài, đơn vị, cỡ mẫu, thời gian, Hội đồng Y đức.",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:54:31",
+   "can_cu": "Nội dung không đổi; dời chỉ số do chèn câu.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu SOP-DL-01 v1.1 và các đơn vị lân cận",
+   "thoi_diem": "2026-12-19T09:15:47",
    "loai": "cau"
   },
   "cau:ke-hoach-quan-ly-du-lieu:17": {
-   "bam": "7be70cd374f1abed",
+   "bam": "8848d088edd149e9",
    "ket_qua": "dat",
-   "can_cu": "Đọc từng câu Phụ lục F (F.1–F.4, kế hoạch quản lý dữ liệu, phổ biến) và G: vai trò khớp Bảng 2.8; tiến độ khớp mục 2.2 (12/2026–12/2028); số phiếu in ≈ 1.300 khớp 1.180–1.250 lượt mời (mục 2.5.2), 1.700 lượt mời ở tỷ lệ đồng ý 60% khớp; chia sẻ số liệu, lưu 2 năm, gộp nhóm < 5 người khớp Phụ lục B và 2.6.6; căn cứ pháp lý khớp bản đã ghim (Luật 91/2025/QH15 Điều 23 khoản 1 — thông báo vi phạm; Nghị định 356/2025/NĐ-CP có hiệu lực, Công báo 18/01/2026); chuẩn báo cáo STROBE/CROSS/RECORD khớp TLTK [59]/[45]/[15]; Phụ lục G khớp tên đề tài, đơn vị, cỡ mẫu, thời gian, Hội đồng Y đức.",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:54:31",
+   "can_cu": "Nội dung không đổi; dời chỉ số do chèn câu. SOP-DL-01 v1.1 §12 đã sửa theo đúng câu này (trước ghi «tại Khoa C1a»).",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu SOP-DL-01 v1.1 và các đơn vị lân cận",
+   "thoi_diem": "2026-12-19T09:15:47",
    "loai": "cau"
   },
   "cau:ke-hoach-quan-ly-du-lieu:18": {
-   "bam": "18c743980e505e75",
+   "bam": "1c904963362cf46c",
    "ket_qua": "dat",
-   "can_cu": "Đọc từng câu Phụ lục F (F.1–F.4, kế hoạch quản lý dữ liệu, phổ biến) và G: vai trò khớp Bảng 2.8; tiến độ khớp mục 2.2 (12/2026–12/2028); số phiếu in ≈ 1.300 khớp 1.180–1.250 lượt mời (mục 2.5.2), 1.700 lượt mời ở tỷ lệ đồng ý 60% khớp; chia sẻ số liệu, lưu 2 năm, gộp nhóm < 5 người khớp Phụ lục B và 2.6.6; căn cứ pháp lý khớp bản đã ghim (Luật 91/2025/QH15 Điều 23 khoản 1 — thông báo vi phạm; Nghị định 356/2025/NĐ-CP có hiệu lực, Công báo 18/01/2026); chuẩn báo cáo STROBE/CROSS/RECORD khớp TLTK [59]/[45]/[15]; Phụ lục G khớp tên đề tài, đơn vị, cỡ mẫu, thời gian, Hội đồng Y đức.",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:54:31",
+   "can_cu": "Nội dung không đổi; dời chỉ số do chèn câu.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu SOP-DL-01 v1.1 và các đơn vị lân cận",
+   "thoi_diem": "2026-12-19T09:15:47",
    "loai": "cau"
   },
   "cau:ke-hoach-quan-ly-du-lieu:19": {
-   "bam": "5718e4b884f2fb2f",
+   "bam": "7be70cd374f1abed",
    "ket_qua": "dat",
-   "can_cu": "Đọc từng câu Phụ lục F (F.1–F.4, kế hoạch quản lý dữ liệu, phổ biến) và G: vai trò khớp Bảng 2.8; tiến độ khớp mục 2.2 (12/2026–12/2028); số phiếu in ≈ 1.300 khớp 1.180–1.250 lượt mời (mục 2.5.2), 1.700 lượt mời ở tỷ lệ đồng ý 60% khớp; chia sẻ số liệu, lưu 2 năm, gộp nhóm < 5 người khớp Phụ lục B và 2.6.6; căn cứ pháp lý khớp bản đã ghim (Luật 91/2025/QH15 Điều 23 khoản 1 — thông báo vi phạm; Nghị định 356/2025/NĐ-CP có hiệu lực, Công báo 18/01/2026); chuẩn báo cáo STROBE/CROSS/RECORD khớp TLTK [59]/[45]/[15]; Phụ lục G khớp tên đề tài, đơn vị, cỡ mẫu, thời gian, Hội đồng Y đức.",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:54:31",
+   "can_cu": "Nội dung không đổi; dời chỉ số do chèn câu.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu SOP-DL-01 v1.1 và các đơn vị lân cận",
+   "thoi_diem": "2026-12-19T09:15:47",
    "loai": "cau"
   },
   "cau:ke-hoach-quan-ly-du-lieu:20": {
-   "bam": "3f17115745c1106b",
+   "bam": "18c743980e505e75",
    "ket_qua": "dat",
-   "can_cu": "Đọc từng câu Phụ lục F (F.1–F.4, kế hoạch quản lý dữ liệu, phổ biến) và G: vai trò khớp Bảng 2.8; tiến độ khớp mục 2.2 (12/2026–12/2028); số phiếu in ≈ 1.300 khớp 1.180–1.250 lượt mời (mục 2.5.2), 1.700 lượt mời ở tỷ lệ đồng ý 60% khớp; chia sẻ số liệu, lưu 2 năm, gộp nhóm < 5 người khớp Phụ lục B và 2.6.6; căn cứ pháp lý khớp bản đã ghim (Luật 91/2025/QH15 Điều 23 khoản 1 — thông báo vi phạm; Nghị định 356/2025/NĐ-CP có hiệu lực, Công báo 18/01/2026); chuẩn báo cáo STROBE/CROSS/RECORD khớp TLTK [59]/[45]/[15]; Phụ lục G khớp tên đề tài, đơn vị, cỡ mẫu, thời gian, Hội đồng Y đức.",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:54:31",
+   "can_cu": "Nội dung không đổi; dời chỉ số do chèn câu.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu SOP-DL-01 v1.1 và các đơn vị lân cận",
+   "thoi_diem": "2026-12-19T09:15:47",
    "loai": "cau"
   },
   "cau:ke-hoach-quan-ly-du-lieu:21": {
-   "bam": "0bddc99e97ca79e1",
+   "bam": "5718e4b884f2fb2f",
    "ket_qua": "dat",
-   "can_cu": "Đọc từng câu Phụ lục F (F.1–F.4, kế hoạch quản lý dữ liệu, phổ biến) và G: vai trò khớp Bảng 2.8; tiến độ khớp mục 2.2 (12/2026–12/2028); số phiếu in ≈ 1.300 khớp 1.180–1.250 lượt mời (mục 2.5.2), 1.700 lượt mời ở tỷ lệ đồng ý 60% khớp; chia sẻ số liệu, lưu 2 năm, gộp nhóm < 5 người khớp Phụ lục B và 2.6.6; căn cứ pháp lý khớp bản đã ghim (Luật 91/2025/QH15 Điều 23 khoản 1 — thông báo vi phạm; Nghị định 356/2025/NĐ-CP có hiệu lực, Công báo 18/01/2026); chuẩn báo cáo STROBE/CROSS/RECORD khớp TLTK [59]/[45]/[15]; Phụ lục G khớp tên đề tài, đơn vị, cỡ mẫu, thời gian, Hội đồng Y đức.",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:54:31",
+   "can_cu": "Nội dung không đổi; dời chỉ số do chèn câu.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu SOP-DL-01 v1.1 và các đơn vị lân cận",
+   "thoi_diem": "2026-12-19T09:15:47",
    "loai": "cau"
   },
   "cau:ke-hoach-quan-ly-du-lieu:22": {
-   "bam": "ec98cd48501ad4a5",
+   "bam": "3f17115745c1106b",
    "ket_qua": "dat",
-   "can_cu": "Đọc từng câu Phụ lục F (F.1–F.4, kế hoạch quản lý dữ liệu, phổ biến) và G: vai trò khớp Bảng 2.8; tiến độ khớp mục 2.2 (12/2026–12/2028); số phiếu in ≈ 1.300 khớp 1.180–1.250 lượt mời (mục 2.5.2), 1.700 lượt mời ở tỷ lệ đồng ý 60% khớp; chia sẻ số liệu, lưu 2 năm, gộp nhóm < 5 người khớp Phụ lục B và 2.6.6; căn cứ pháp lý khớp bản đã ghim (Luật 91/2025/QH15 Điều 23 khoản 1 — thông báo vi phạm; Nghị định 356/2025/NĐ-CP có hiệu lực, Công báo 18/01/2026); chuẩn báo cáo STROBE/CROSS/RECORD khớp TLTK [59]/[45]/[15]; Phụ lục G khớp tên đề tài, đơn vị, cỡ mẫu, thời gian, Hội đồng Y đức.",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:54:31",
+   "can_cu": "Nội dung không đổi; dời chỉ số do chèn câu.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu SOP-DL-01 v1.1 và các đơn vị lân cận",
+   "thoi_diem": "2026-12-19T09:15:47",
    "loai": "cau"
   },
   "cau:ke-hoach-quan-ly-du-lieu:23": {
-   "bam": "600f6e14d2d81f28",
+   "bam": "0bddc99e97ca79e1",
    "ket_qua": "dat",
-   "can_cu": "Đọc từng câu Phụ lục F (F.1–F.4, kế hoạch quản lý dữ liệu, phổ biến) và G: vai trò khớp Bảng 2.8; tiến độ khớp mục 2.2 (12/2026–12/2028); số phiếu in ≈ 1.300 khớp 1.180–1.250 lượt mời (mục 2.5.2), 1.700 lượt mời ở tỷ lệ đồng ý 60% khớp; chia sẻ số liệu, lưu 2 năm, gộp nhóm < 5 người khớp Phụ lục B và 2.6.6; căn cứ pháp lý khớp bản đã ghim (Luật 91/2025/QH15 Điều 23 khoản 1 — thông báo vi phạm; Nghị định 356/2025/NĐ-CP có hiệu lực, Công báo 18/01/2026); chuẩn báo cáo STROBE/CROSS/RECORD khớp TLTK [59]/[45]/[15]; Phụ lục G khớp tên đề tài, đơn vị, cỡ mẫu, thời gian, Hội đồng Y đức.",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:54:31",
+   "can_cu": "Nội dung không đổi; dời chỉ số do chèn câu. Thời hạn 2 năm khớp SOP-DL-01 §12.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu SOP-DL-01 v1.1 và các đơn vị lân cận",
+   "thoi_diem": "2026-12-19T09:15:47",
    "loai": "cau"
   },
   "tieu_de:ke-hoach-pho-bien-va-ung-dung-ket-qua:1": {
@@ -12808,6 +12808,22 @@
    "can_cu": "Nội dung câu giữ nguyên từng chữ so với đơn vị cũ cau:2.6.1.3:18 (cùng mã băm); chỉ dời vị trí do thêm câu 2.6.1.3:10 về giới hạn của ngưỡng cố định.",
    "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu máy bản trước/sau sửa (khứ hồi đổi số)",
    "thoi_diem": "2026-12-03T17:01:37",
+   "loai": "cau"
+  },
+  "cau:ke-hoach-quan-ly-du-lieu:24": {
+   "bam": "ec98cd48501ad4a5",
+   "ket_qua": "dat",
+   "can_cu": "Nội dung không đổi; dời chỉ số do chèn câu.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu SOP-DL-01 v1.1 và các đơn vị lân cận",
+   "thoi_diem": "2026-12-19T09:15:47",
+   "loai": "cau"
+  },
+  "cau:ke-hoach-quan-ly-du-lieu:25": {
+   "bam": "600f6e14d2d81f28",
+   "ket_qua": "dat",
+   "can_cu": "Nội dung không đổi; dời chỉ số do chèn câu.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu SOP-DL-01 v1.1 và các đơn vị lân cận",
+   "thoi_diem": "2026-12-19T09:15:47",
    "loai": "cau"
   }
  },
@@ -28722,6 +28738,168 @@
    "can_cu": "Đọc trọn đơn vị sau khi sửa theo quyết định của chủ nhiệm 19/12/2026 («phương án B»: chủ nhiệm kiêm trọn vai nhà thống kê, kể cả phân tích trên cơ sở dữ liệu đã khóa); đối chiếu nhất quán với mục 2.7, 2.7.1 Bảng 2.8, Phụ lục B/B1, Phụ lục F và bảng nhân lực; không còn câu cam kết chủ nhiệm không truy cập số liệu cấp cá nhân.",
    "vai": "agent Claude Opus 5.5 (phiên chính) — đọc từng đơn vị đã sửa",
    "thoi_diem": "2026-12-19T08:10:13",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:ke-hoach-quan-ly-du-lieu:9",
+   "bam": "d9223897a513107b",
+   "ket_qua": "dat",
+   "can_cu": "Câu mới 19/12/2026: thay mô tả REDCap bằng hệ nhập liệu cục bộ (bệnh viện chưa có REDCap — quyết định chủ nhiệm 23/11/2026); đối chiếu công cụ tools/nhap_lieu_cuc_bo.py (từ điển G5 khuôn REDCap) và phương án Excel tools/nhap_lieu_excel.py — đúng như mô tả.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu SOP-DL-01 v1.1 và các đơn vị lân cận",
+   "thoi_diem": "2026-12-19T09:15:47",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:ke-hoach-quan-ly-du-lieu:10",
+   "bam": "fedbffc1550b14e3",
+   "ket_qua": "dat",
+   "can_cu": "Câu mới: nhập kép, kiểm khoảng/logic/mã thiếu khi lưu, đối chiếu từng ô, hoà giải theo phiếu gốc, nhật ký kiểm toán chuỗi băm — khớp chức năng hệ (luu_luot, doi_chieu, kiem-nhat-ky) và SOP-DL-01 v1.1 §4, §7.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu SOP-DL-01 v1.1 và các đơn vị lân cận",
+   "thoi_diem": "2026-12-19T09:15:47",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:ke-hoach-quan-ly-du-lieu:11",
+   "bam": "7c14e61e89844f86",
+   "ket_qua": "dat",
+   "can_cu": "Câu mới: hệ và kho đặt tại nơi lưu trữ của mục «Lưu trữ và bảo mật» (ngoài Khoa C1a, người giữ dữ liệu độc lập quản lý), ngoài thư mục đồng bộ — khớp đơn vị :17 và hệ từ chối thư mục OneDrive/repo; SOP §4 cùng nội dung.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu SOP-DL-01 v1.1 và các đơn vị lân cận",
+   "thoi_diem": "2026-12-19T09:15:47",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:ke-hoach-quan-ly-du-lieu:12",
+   "bam": "4009c1ccac05a7af",
+   "ket_qua": "dat",
+   "can_cu": "Nội dung không đổi so với bản trước; chỉ dời chỉ số do chèn câu. Đúng mục 2.6.3 bước 11.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu SOP-DL-01 v1.1 và các đơn vị lân cận",
+   "thoi_diem": "2026-12-19T09:15:47",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:ke-hoach-quan-ly-du-lieu:13",
+   "bam": "4580eb0607bb54d0",
+   "ket_qua": "dat",
+   "can_cu": "Nội dung không đổi; dời chỉ số do chèn câu.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu SOP-DL-01 v1.1 và các đơn vị lân cận",
+   "thoi_diem": "2026-12-19T09:15:47",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:ke-hoach-quan-ly-du-lieu:14",
+   "bam": "1759cdd1cb79860a",
+   "ket_qua": "dat",
+   "can_cu": "Nội dung không đổi; dời chỉ số do chèn câu. Khớp mục 2.6.4.3.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu SOP-DL-01 v1.1 và các đơn vị lân cận",
+   "thoi_diem": "2026-12-19T09:15:47",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:ke-hoach-quan-ly-du-lieu:15",
+   "bam": "8ed9125fee910c43",
+   "ket_qua": "dat",
+   "can_cu": "Nội dung không đổi; dời chỉ số do chèn câu. Đọc lại: khớp Bảng F.1 (thư ký không truy cập CSDL, người giữ dữ liệu cấp quyền) và phương án B (chủ nhiệm ở vai nhà thống kê chỉ có tài khoản chỉ đọc vào CSDL đã khoá).",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu SOP-DL-01 v1.1 và các đơn vị lân cận",
+   "thoi_diem": "2026-12-19T09:15:47",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:ke-hoach-quan-ly-du-lieu:16",
+   "bam": "75292cbffde3cc79",
+   "ket_qua": "dat",
+   "can_cu": "Nội dung không đổi; dời chỉ số do chèn câu.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu SOP-DL-01 v1.1 và các đơn vị lân cận",
+   "thoi_diem": "2026-12-19T09:15:47",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:ke-hoach-quan-ly-du-lieu:17",
+   "bam": "8848d088edd149e9",
+   "ket_qua": "dat",
+   "can_cu": "Nội dung không đổi; dời chỉ số do chèn câu. SOP-DL-01 v1.1 §12 đã sửa theo đúng câu này (trước ghi «tại Khoa C1a»).",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu SOP-DL-01 v1.1 và các đơn vị lân cận",
+   "thoi_diem": "2026-12-19T09:15:47",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:ke-hoach-quan-ly-du-lieu:18",
+   "bam": "1c904963362cf46c",
+   "ket_qua": "dat",
+   "can_cu": "Nội dung không đổi; dời chỉ số do chèn câu.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu SOP-DL-01 v1.1 và các đơn vị lân cận",
+   "thoi_diem": "2026-12-19T09:15:47",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:ke-hoach-quan-ly-du-lieu:19",
+   "bam": "7be70cd374f1abed",
+   "ket_qua": "dat",
+   "can_cu": "Nội dung không đổi; dời chỉ số do chèn câu.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu SOP-DL-01 v1.1 và các đơn vị lân cận",
+   "thoi_diem": "2026-12-19T09:15:47",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:ke-hoach-quan-ly-du-lieu:20",
+   "bam": "18c743980e505e75",
+   "ket_qua": "dat",
+   "can_cu": "Nội dung không đổi; dời chỉ số do chèn câu.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu SOP-DL-01 v1.1 và các đơn vị lân cận",
+   "thoi_diem": "2026-12-19T09:15:47",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:ke-hoach-quan-ly-du-lieu:21",
+   "bam": "5718e4b884f2fb2f",
+   "ket_qua": "dat",
+   "can_cu": "Nội dung không đổi; dời chỉ số do chèn câu.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu SOP-DL-01 v1.1 và các đơn vị lân cận",
+   "thoi_diem": "2026-12-19T09:15:47",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:ke-hoach-quan-ly-du-lieu:22",
+   "bam": "3f17115745c1106b",
+   "ket_qua": "dat",
+   "can_cu": "Nội dung không đổi; dời chỉ số do chèn câu.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu SOP-DL-01 v1.1 và các đơn vị lân cận",
+   "thoi_diem": "2026-12-19T09:15:47",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:ke-hoach-quan-ly-du-lieu:23",
+   "bam": "0bddc99e97ca79e1",
+   "ket_qua": "dat",
+   "can_cu": "Nội dung không đổi; dời chỉ số do chèn câu. Thời hạn 2 năm khớp SOP-DL-01 §12.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu SOP-DL-01 v1.1 và các đơn vị lân cận",
+   "thoi_diem": "2026-12-19T09:15:47",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:ke-hoach-quan-ly-du-lieu:24",
+   "bam": "ec98cd48501ad4a5",
+   "ket_qua": "dat",
+   "can_cu": "Nội dung không đổi; dời chỉ số do chèn câu.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu SOP-DL-01 v1.1 và các đơn vị lân cận",
+   "thoi_diem": "2026-12-19T09:15:47",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:ke-hoach-quan-ly-du-lieu:25",
+   "bam": "600f6e14d2d81f28",
+   "ket_qua": "dat",
+   "can_cu": "Nội dung không đổi; dời chỉ số do chèn câu.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu SOP-DL-01 v1.1 và các đơn vị lân cận",
+   "thoi_diem": "2026-12-19T09:15:47",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:ke-hoach-quan-ly-du-lieu:11",
+   "bam": "36549b8201a3ac90",
+   "ket_qua": "dat",
+   "can_cu": "Câu mới 19/12/2026, đọc lại sau khi đổi «» thành ngoặc kép tiếng Việt “…” (K11): hệ và kho đặt tại nơi lưu trữ của mục “Lưu trữ và bảo mật” (ngoài Khoa C1a, người giữ dữ liệu độc lập quản lý), ngoài thư mục đồng bộ — khớp đơn vị :17 và SOP-DL-01 v1.1 §4.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu SOP-DL-01 v1.1 và các đơn vị lân cận",
+   "thoi_diem": "2026-12-19T09:16:38",
    "loai": "cau"
   }
  ]

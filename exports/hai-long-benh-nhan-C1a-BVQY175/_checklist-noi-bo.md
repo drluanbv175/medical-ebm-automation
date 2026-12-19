@@ -39,7 +39,7 @@ _Hồ sơ nội bộ (không nộp Hội đồng). Cập nhật 2026-07-07 sau v
 ## G. Xác nhận thủ tục thể chế trước triển khai (mục 4.11 — điều kiện thuộc cổng G2)
 - [ ] Xác nhận khả thi phối hợp Phòng CNTT/QLCL để trích xuất mốc thời gian HIS/eHospital qua mã tạm (nếu không khả thi → dùng tự báo cáo, đã có phương án dự phòng + hướng sai lệch trong đề cương).
 - [ ] Phê duyệt Hội đồng Đạo đức cho **phạm vi đầy đủ** của đề cương — bao gồm cả pha phát triển công cụ (cognitive interview + pilot có tiếp xúc người bệnh) lẫn mẫu chính (mục 4.9, 6.2).
-- [ ] Xác nhận đơn vị có sẵn REDCap hay không (nếu không → dùng EpiData như phương án dự phòng có điều kiện đã đặc tả ở mục 6.5).
+- [x] Xác nhận đơn vị có sẵn REDCap hay không — **đã xác nhận 23/11/2026: bệnh viện chưa có REDCap**; chủ nhiệm chọn hệ nhập liệu cục bộ `tools/nhap_lieu_cuc_bo.py` (phương án ngang hàng: Excel), ghi vào đề cương nộp (Phụ lục F, Kế hoạch quản lý dữ liệu) và SOP-DL-01 v1.1 ngày 19/12/2026.
 - [ ] Xác nhận chuẩn/phương pháp mã hóa dữ liệu điện tử cụ thể theo quy định CNTT bệnh viện (mục 6.5).
 - [ ] Tên người/vai trò cụ thể quản lý ổ lưu trữ mã hóa (mục 6.5 — hiện ghi "thư ký/điều phối nghiên cứu", cần chốt tên thật).
 
@@ -70,7 +70,7 @@ _Hồ sơ nội bộ (không nộp Hội đồng). Cập nhật 2026-07-07 sau v
 - Đã bỏ hoàn toàn biến "đối tượng quân nhân/thân nhân/dân sự" (`doituong_qd`) — xác nhận bác sĩ 2026-07-06, không đổi.
 - Biến số theo phiếu thật (2026-07-06) không đổi: `CoBHYT`, `LyDoKham` (đã sửa mục 4), `NoiCuTru`, `TinhTrangHonNhan`, `KhoangCachNhaBV`, `ThuNhapHoGD`, `SoLanKham12Thang`, `PhuongTienDiChuyen`, `NguonThongTinbv`, `PhieuHopLe`.
 - Dữ liệu thiếu: điểm miền ≥80% mục ÁP DỤNG hợp lệ (mẫu số đã loại mã 7); complete-case khi thiếu <5%; MICE chỉ biến nền/phơi nhiễm (mô hình chính là logistic thứ tự), outcome phải là predictor trong mô hình nội suy.
-- DMP: REDCap ưu tiên (EpiData dự phòng có điều kiện) + nhập đôi 100%; audit trail/data query log; chủ nhiệm = data controller.
+- DMP: hệ nhập liệu cục bộ theo từ điển khuôn REDCap (bệnh viện chưa có REDCap — 23/11/2026; phương án ngang hàng Excel) + nhập đôi 100%; audit trail/data query log; chủ nhiệm = data controller.
 - STROBE flow diagram (mục 5, có thêm bước lọc `PhieuHopLe`). Thuật ngữ PREM (không PROM); SERVQUAL [4] chỉ trích đúng phạm vi, chỉ dùng đối chiếu Tổng quan.
 - Bản nộp đã rà soát loại bỏ toàn bộ tham chiếu công cụ/quy trình nội bộ (tên file, "agent", disclaimer AI) khỏi thân đề cương — các tham chiếu đó chỉ còn ở hồ sơ nội bộ (file này).
 
