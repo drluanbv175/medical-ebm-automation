@@ -60,6 +60,17 @@ CTG_ACTIVE_STATUSES = "RECRUITING,NOT_YET_RECRUITING,ENROLLING_BY_INVITATION"
 # đúng chuỗi này để bác sĩ/Hội đồng nhận ra ngay, và để test hồi quy neo vào được.
 NOT_CHECKED_LABEL = "CHƯA TRA ĐƯỢC"
 
+#: Số dòng tối đa của bảng prior art trong hồ sơ G2 — checkpoint phải lưu ĐỦ ngần ấy hồ sơ mẫu để lượt sinh lại
+#: ngoại tuyến (`--skip-registry`) dựng lại đúng bảng của lần tra thật (19/12/2026).
+SO_DONG_BANG_PRIOR_ART = 8
+
+#: Trường của một hồ sơ mẫu mà bảng prior art in ra ngoài NCT/tên/trạng thái. Checkpoint ghi trước 19/12/2026 KHÔNG lưu
+#: các trường này ⇒ bảng dựng lại từ checkpoint cũ từng in «? | ? | —» lặng lẽ (gặp 19/12/2026 ở C1a).
+TRUONG_BANG_PRIOR_ART = ("enrollment", "start_date", "phases")
+
+#: Nhãn ô khi checkpoint cũ không lưu trường — KHÁC «?» (sổ đăng ký không ghi) và «—» (không có pha).
+CHUA_LUU_LABEL = "chưa lưu"
+
 
 # Thẻ trường PubMed ([Mesh], [tiab], [pt]…). ClinicalTrials.gov trả HTTP 400 với chúng (đo 14/10/2026 với chuỗi
 # PubMed PI chọn cho C1a) ⇒ bước tra đăng ký thành «CHƯA TRA ĐƯỢC» dù mạng tốt. Bỏ thẻ, giữ AND/OR/ngoặc/nháy.
@@ -202,7 +213,7 @@ def format_trial_list(trials: list, max_show: int = 5) -> str:
     return "\n".join(lines) + "\n"
 
 
-def format_prior_art_table(registry: Optional[dict], max_show: int = 8) -> str:
+def format_prior_art_table(registry: Optional[dict], max_show: int = SO_DONG_BANG_PRIOR_ART) -> str:
     """Khối prior art cho hồ sơ G2 — BA trạng thái, BA cách hiển thị khác hẳn nhau."""
     registry = registry or {}
     query = registry.get("query") or ""
@@ -234,19 +245,35 @@ def format_prior_art_table(registry: Optional[dict], max_show: int = 8) -> str:
         )
 
     rows = []
+    n_chua_luu = 0
     for t in (registry.get("trials") or [])[:max_show]:
+        chua_luu = set(t.get("truong_chua_luu") or ())
+        n_chua_luu += bool(chua_luu)
         start = t.get("start_date") or "?"
+        enrollment = t.get("enrollment") if t.get("enrollment") is not None else "?"
+        nam = start[:4]
+        pha = ", ".join(t.get("phases") or []) or "—"
         rows.append(
             f"| {t.get('nct_id') or '?'} | {(t.get('title') or '')[:70]} | "
             f"{t.get('status') or '?'} | "
-            f"{t.get('enrollment') if t.get('enrollment') is not None else '?'} | "
-            f"{start[:4]} | {', '.join(t.get('phases') or []) or '—'} |"
+            f"{CHUA_LUU_LABEL if 'enrollment' in chua_luu else enrollment} | "
+            f"{CHUA_LUU_LABEL if 'start_date' in chua_luu else nam} | "
+            f"{CHUA_LUU_LABEL if 'phases' in chua_luu else pha} |"
         )
     table = (
         "| NCT ID | Tên nghiên cứu | Trạng thái | Cỡ mẫu | Năm | Phase |\n"
         "|--------|---------------|-----------|--------|-----|-------|\n"
         + "\n".join(rows) + "\n"
     )
+    # 19/12/2026: ô không dựng lại được từ checkpoint cũ phải NÓI RA, không lặng lẽ thành «?» (nghĩa khác: sổ đăng ký
+    # không ghi). Ô lấy lại từ bản hồ sơ trước là của CÙNG lần tra thật (dòng đầu đã ghi ngày) ⇒ không thêm chú thích
+    # vào hồ sơ nộp Hội đồng; nguồn gốc nằm ở dấu `truong_tu_ho_so_cu` của checkpoint và dòng in màn hình.
+    if n_chua_luu:
+        table += (
+            f"\n> ⚠️ Ô «{CHUA_LUU_LABEL}» ({n_chua_luu} hồ sơ): checkpoint G2 ghi trước 19/12/2026 không lưu trường "
+            "này, lượt sinh ngoại tuyến (`--skip-registry`) không dựng lại được. Chạy lại G2 khi có mạng để tra lại, "
+            f"hoặc tra tay tại {registry_search_url(query)}.\n"
+        )
     return head + "\n" + table
 
 
@@ -263,7 +290,7 @@ def format_prior_art_refs(registry: Optional[dict], max_show: int = 3) -> str:
     ) or "[Đã tra thật: 0 hồ sơ đăng ký khớp truy vấn]"
 
 
-def checkpoint_block(registry: Optional[dict], max_samples: int = 5) -> dict:
+def checkpoint_block(registry: Optional[dict], max_samples: int = SO_DONG_BANG_PRIOR_ART) -> dict:
     """Khối MÁY ĐỌC ĐƯỢC để ghi vào checkpoint — giữ nguyên 3 trạng thái.
 
     `n_trials=None` (chứ không phải 0) khi `checked=False`: mọi consumer đọc
@@ -290,12 +317,23 @@ def checkpoint_block(registry: Optional[dict], max_samples: int = 5) -> dict:
             f"{registry_search_url(query)} và dán kết quả vào mục prior art trước "
             "khi nộp Hội đồng Đạo đức"
         ),
-        "samples": [
-            {"nct_id": t.get("nct_id"), "title": (t.get("title") or "")[:80],
-             "status": t.get("status"), "url": t.get("url")}
-            for t in (registry.get("trials") or [])[:max_samples]
-        ],
+        # 19/12/2026: lưu ĐỦ trường bảng prior art in ra (cỡ mẫu, ngày bắt đầu, pha) — trước đây chỉ có NCT/tên/
+        # trạng thái/URL ⇒ `--skip-registry` dựng lại bảng thành «? | ? | —». Dấu nguồn gốc ô (chưa lưu / lấy từ hồ sơ
+        # trước) đi kèm để lượt sinh lại SAU vẫn nói đúng, không biến «chưa lưu» thành «?» ở lượt thứ hai.
+        "samples": [_mau_checkpoint(t) for t in (registry.get("trials") or [])[:max_samples]],
     }
+
+
+def _mau_checkpoint(t: dict) -> dict:
+    """Một hồ sơ mẫu cho checkpoint: đủ trường bảng prior art + dấu nguồn gốc ô (nếu có)."""
+    mau = {"nct_id": t.get("nct_id"), "title": (t.get("title") or "")[:80],
+           "status": t.get("status"), "url": t.get("url")}
+    for truong in TRUONG_BANG_PRIOR_ART:
+        mau[truong] = t.get(truong)
+    for dau in ("truong_chua_luu", "truong_tu_ho_so_cu"):
+        if t.get(dau):
+            mau[dau] = list(t[dau])
+    return mau
 
 
 def console_summary(registry: Optional[dict]) -> list[str]:
@@ -311,6 +349,15 @@ def console_summary(registry: Optional[dict]) -> list[str]:
     lines = [f"  → Đã tra thật: {n_trials} hồ sơ khớp, {n_active} đang/sắp tuyển"]
     for t in (registry.get("trials") or [])[:3]:
         lines.append(f"     • {t.get('nct_id')} | {(t.get('title') or '')[:60]} | {t.get('status')}")
+    trials = registry.get("trials") or []
+    n_ho_so_cu = sum(1 for t in trials if t.get("truong_tu_ho_so_cu"))
+    n_chua_luu = sum(1 for t in trials if t.get("truong_chua_luu"))
+    if n_ho_so_cu:
+        lines.append(f"     ↺ {n_ho_so_cu} hồ sơ: cỡ mẫu/năm/pha lấy lại từ bản hồ sơ G2 hiện có "
+                     "(checkpoint cũ chưa lưu các trường này)")
+    if n_chua_luu:
+        lines.append(f"     ⚠ {n_chua_luu} hồ sơ: ô «{CHUA_LUU_LABEL}» — checkpoint cũ thiếu trường, hồ sơ hiện có "
+                     "cũng không có ⇒ chạy lại G2 khi có mạng")
     if n_trials == 0:
         lines.append("     (đã tra THẬT và không có hồ sơ nào khớp — khác 'chưa tra được')")
     return lines
