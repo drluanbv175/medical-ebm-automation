@@ -1,0 +1,32 @@
+{
+ "ma": "TD-20261219-v1-81",
+ "phien_ban": 1,
+ "luc": "2026-12-19T01:23:38Z",
+ "ly_do": "Sự cố 19/12/2026 (C1a): run_g2_auto.py --skip-registry dựng lại bảng prior art ClinicalTrials.gov từ G2_checkpoint nhưng checkpoint_block chỉ lưu NCT/tên/trạng thái/URL ⇒ hồ sơ G2 mất cột cỡ mẫu/năm/pha («? | ? | —»). Sửa tại nguồn: checkpoint lưu enrollment/start_date/phases và đủ 8 dòng; checkpoint cũ lấy lại từ dòng cùng NCT của hồ sơ hiện có hoặc ghi rõ «chưa lưu»; dấu nguồn gốc ô đi qua checkpoint. 10 test hồi quy + sổ đột biến 7/7 bị bắt",
+ "tep": [
+  "tools/trial_registry.py",
+  "tools/ho_so_g2_da_soan.py",
+  "tools/run_g2_auto.py",
+  "tests/test_g2_checkpoint_dang_ky_du_truong_20261219.py",
+  "config/dot_bien/g2-checkpoint-ctgov-20261219.json"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "17c2bf54"
+  },
+  {
+   "loai": "tieu_chi",
+   "gia_tri": "tests/test_g2_checkpoint_dang_ky_du_truong_20261219.py"
+  },
+  {
+   "loai": "lenh",
+   "gia_tri": "python tools/kiem_dot_bien_dinh_ky.py --chi G2CT-LUU-DU-TRUONG"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

@@ -1,0 +1,61 @@
+{
+ "ghi_chu": "19/12/2026 — sự cố bảng prior art ClinicalTrials.gov của hồ sơ G2 C1a thành «? | ? | —» khi sinh lại ngoại tuyến (`run_g2_auto.py --skip-registry`): checkpoint chỉ lưu NCT/tên/trạng thái/URL. Chốt: checkpoint lưu đủ cỡ mẫu/ngày bắt đầu/pha; checkpoint cũ lấy lại từ hồ sơ hiện có hoặc ghi rõ «chưa lưu»; dấu nguồn gốc ô đi qua checkpoint.",
+ "dot_bien": [
+  {
+   "ma": "G2CT-LUU-DU-TRUONG",
+   "chot": "[G2 prior art] checkpoint lưu cỡ mẫu/ngày bắt đầu/pha (lỗi gốc 19/12)",
+   "tep": "tools/trial_registry.py",
+   "cu": "    for truong in TRUONG_BANG_PRIOR_ART:\n        mau[truong] = t.get(truong)\n",
+   "moi": "    for truong in ():\n        mau[truong] = t.get(truong)\n",
+   "test": "tests/test_g2_checkpoint_dang_ky_du_truong_20261219.py"
+  },
+  {
+   "ma": "G2CT-DAU-CHUA-LUU",
+   "chot": "[G2 prior art] checkpoint cũ thiếu trường ⇒ gắn «chưa lưu», không lặng lẽ thành «?»",
+   "tep": "tools/ho_so_g2_da_soan.py",
+   "cu": "        if chua_luu:\n            t[\"truong_chua_luu\"]",
+   "moi": "        if False:\n            t[\"truong_chua_luu\"]",
+   "test": "tests/test_g2_checkpoint_dang_ky_du_truong_20261219.py"
+  },
+  {
+   "ma": "G2CT-LAY-LAI-HO-SO",
+   "chot": "[G2 prior art] checkpoint cũ ⇒ lấy lại cỡ mẫu/năm/pha từ dòng cùng NCT của hồ sơ hiện có",
+   "tep": "tools/ho_so_g2_da_soan.py",
+   "cu": "    dong_cu = _dong_prior_art_ho_so(ho_so_cu)\n",
+   "moi": "    dong_cu = {}\n",
+   "test": "tests/test_g2_checkpoint_dang_ky_du_truong_20261219.py"
+  },
+  {
+   "ma": "G2CT-DAU-QUA-CHECKPOINT",
+   "chot": "[G2 prior art] dấu nguồn gốc ô đi qua checkpoint (lượt sinh lại thứ hai vẫn «chưa lưu»)",
+   "tep": "tools/trial_registry.py",
+   "cu": "    for dau in (\"truong_chua_luu\", \"truong_tu_ho_so_cu\"):\n        if t.get(dau):",
+   "moi": "    for dau in ():\n        if t.get(dau):",
+   "test": "tests/test_g2_checkpoint_dang_ky_du_truong_20261219.py"
+  },
+  {
+   "ma": "G2CT-MAIN-TRUYEN-HO-SO",
+   "chot": "[G2 prior art] main() truyền bản hồ sơ hiện có cho bước dựng lại từ checkpoint",
+   "tep": "tools/run_g2_auto.py",
+   "cu": "HSG.dang_ky_tu_checkpoint(_cp_cu, _ho_so_cu)",
+   "moi": "HSG.dang_ky_tu_checkpoint(_cp_cu)",
+   "test": "tests/test_g2_checkpoint_dang_ky_du_truong_20261219.py"
+  },
+  {
+   "ma": "G2CT-BANG-IN-CHUA-LUU",
+   "chot": "[G2 prior art] bảng in «chưa lưu» cho ô thiếu (không in «?»)",
+   "tep": "tools/trial_registry.py",
+   "cu": "        chua_luu = set(t.get(\"truong_chua_luu\") or ())\n",
+   "moi": "        chua_luu = set()\n",
+   "test": "tests/test_g2_checkpoint_dang_ky_du_truong_20261219.py"
+  },
+  {
+   "ma": "G2CT-DU-SO-DONG",
+   "chot": "[G2 prior art] checkpoint lưu đủ số dòng bảng in ra (8, không 5)",
+   "tep": "tools/trial_registry.py",
+   "cu": "def checkpoint_block(registry: Optional[dict], max_samples: int = SO_DONG_BANG_PRIOR_ART)",
+   "moi": "def checkpoint_block(registry: Optional[dict], max_samples: int = 5)",
+   "test": "tests/test_g2_checkpoint_dang_ky_du_truong_20261219.py"
+  }
+ ]
+}

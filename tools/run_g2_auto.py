@@ -2917,7 +2917,13 @@ def main():
             _cp_cu = json.loads((out_dir / "G2_checkpoint.json").read_text(encoding="utf-8"))
         except (OSError, ValueError):
             _cp_cu = {}
-        registry = (HSG.dang_ky_tu_checkpoint(_cp_cu)
+        # 19/12/2026: checkpoint cũ thiếu cỡ mẫu/năm/pha ⇒ lấy lại từ bản hồ sơ hiện có (cùng lần tra thật), không được
+        # thì bảng ghi rõ «chưa lưu» — không lặng lẽ thành «? | ? | —».
+        try:
+            _ho_so_cu = (out_dir / f"G2_A3_ETHICS_PACKAGE_{study}.md").read_text(encoding="utf-8")
+        except OSError:
+            _ho_so_cu = ""
+        registry = (HSG.dang_ky_tu_checkpoint(_cp_cu, _ho_so_cu)
                     or TR.empty_registry(registry_query, "bị bỏ qua bằng --skip-registry"))
         print("  ⏭  Bỏ qua theo yêu cầu (--skip-registry)"
               + (f" — dùng lại lần tra thật {str(registry.get('checked_at'))[:10]}" if registry.get("checked") else ""))

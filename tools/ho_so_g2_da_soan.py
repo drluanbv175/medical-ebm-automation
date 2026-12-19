@@ -27,6 +27,8 @@ from __future__ import annotations
 import re
 from typing import Any, Dict, List, Mapping, Optional, Tuple
 
+import trial_registry as TR
+
 #: Khối đã soạn hợp lệ — tên: đoạn khuôn mà khối thay.
 KHOI: Dict[str, str] = {
     "tl1_dang_ky": "Tài liệu 1 — giá trị dòng «Đăng ký nghiên cứu:»",
@@ -184,16 +186,64 @@ def thay_than_tai_lieu(van_ban: str, so: int, than: str, bv: BaoVe) -> str:
     return van_ban[:m.start(2)] + "\n" + bv.nguyen_van(than) + "\n\n" + van_ban[m.end(2):]
 
 
-def dang_ky_tu_checkpoint(cp: Mapping[str, Any]) -> Optional[dict]:
+def dang_ky_tu_checkpoint(cp: Mapping[str, Any], ho_so_cu: str = "") -> Optional[dict]:
     """Kết quả tra ClinicalTrials.gov ĐÃ LƯU ở G2_checkpoint (lần tra thật trước) — dùng khi chạy `--skip-registry`
-    để hồ sơ sinh lại không lùi về «CHƯA TRA ĐƯỢC». Chưa từng tra thật ⇒ None."""
+    để hồ sơ sinh lại không lùi về «CHƯA TRA ĐƯỢC». Chưa từng tra thật ⇒ None.
+
+    19/12/2026: checkpoint ghi trước ngày này chỉ lưu NCT/tên/trạng thái/URL, thiếu cỡ mẫu/ngày bắt đầu/pha ⇒ bảng
+    prior art sinh lại thành «? | ? | —» lặng lẽ. Nay với mỗi trường KHÔNG CÓ KHOÁ trong mẫu đã lưu: lấy lại từ dòng
+    cùng NCT của bản hồ sơ G2 hiện có (`ho_so_cu`, cùng lần tra thật) và ghi `truong_tu_ho_so_cu`; không lấy được thì
+    ghi `truong_chua_luu` để bảng in «chưa lưu». Khoá có mặt với giá trị null = sổ đăng ký không ghi ⇒ giữ nguyên «?».
+    """
     ct = cp.get("clinicaltrials") if isinstance(cp, Mapping) else None
     if not isinstance(ct, Mapping) or not ct.get("checked"):
         return None
     mau = ct.get("samples") if isinstance(ct.get("samples"), list) else (cp.get("clinicaltrials_samples") or [])
+    dong_cu = _dong_prior_art_ho_so(ho_so_cu)
+    trials = []
+    for t in mau:
+        if not isinstance(t, Mapping):
+            continue
+        t = dict(t)
+        cu = dong_cu.get(str(t.get("nct_id") or ""), {})
+        thieu = [f for f in TR.TRUONG_BANG_PRIOR_ART if f not in t and f not in (t.get("truong_chua_luu") or ())]
+        lay_lai = [f for f in thieu if f in cu]
+        for f in lay_lai:
+            t[f] = cu[f]
+        if lay_lai:
+            t["truong_tu_ho_so_cu"] = sorted(set(t.get("truong_tu_ho_so_cu") or ()) | set(lay_lai))
+        chua_luu = [f for f in thieu if f not in cu]
+        if chua_luu:
+            t["truong_chua_luu"] = sorted(set(t.get("truong_chua_luu") or ()) | set(chua_luu))
+        trials.append(t)
     return {
         "registry": ct.get("registry") or "ClinicalTrials.gov", "checked": True, "query": ct.get("query") or "",
         "n_trials": ct.get("n_trials") or 0, "n_active": ct.get("n_active"), "error": None,
         "checked_at": ct.get("checked_at"),
-        "trials": [dict(t) for t in mau if isinstance(t, Mapping)],
+        "trials": trials,
     }
+
+
+#: Dòng bảng prior art trong hồ sơ G2: «| NCT… | tên | trạng thái | cỡ mẫu | năm | pha |».
+_DONG_PRIOR_ART_RE = re.compile(r"^\|\s*(NCT\d{8})\s*\|(.*)\|\s*$", re.M)
+
+
+def _dong_prior_art_ho_so(ho_so: str) -> Dict[str, Dict[str, Any]]:
+    """{NCT: {trường: giá trị}} lấy từ bảng prior art của bản hồ sơ G2 hiện có — CHỈ giá trị cụ thể (số cỡ mẫu,
+    năm 4 chữ số, pha có tên); ô «?», «—», «chưa lưu» bị bỏ qua vì không phân biệt được với lỗi cũ."""
+    ra: Dict[str, Dict[str, Any]] = {}
+    for m in _DONG_PRIOR_ART_RE.finditer(ho_so or ""):
+        o = [x.strip() for x in m.group(2).split("|")]
+        if len(o) < 5:
+            continue
+        co_mau, nam, pha = o[-3], o[-2], o[-1]
+        gia_tri: Dict[str, Any] = {}
+        if co_mau.isdigit():
+            gia_tri["enrollment"] = int(co_mau)
+        if re.fullmatch(r"\d{4}", nam):
+            gia_tri["start_date"] = nam
+        if pha and pha not in ("?", "—", "-", TR.CHUA_LUU_LABEL):
+            gia_tri["phases"] = [x.strip() for x in pha.split(",") if x.strip()]
+        if gia_tri:
+            ra.setdefault(m.group(1), gia_tri)
+    return ra
