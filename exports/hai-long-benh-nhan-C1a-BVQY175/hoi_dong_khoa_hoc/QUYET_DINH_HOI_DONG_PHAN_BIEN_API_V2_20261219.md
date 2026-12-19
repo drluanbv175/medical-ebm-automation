@@ -321,13 +321,13 @@
 
 ## Câu hỏi cho chủ nhiệm — trả lời từ hồ sơ
 
-1. Bàn khám cố định một bác sĩ? — Đơn vị gom cụm là bàn khám (G3/SAP đã khóa). Việc bác sĩ có luân phiên giữa các bàn là dữ kiện vận hành của Khoa: **trình chủ nhiệm** (gói, mục còn lại).
+1. Bàn khám cố định một bác sĩ? — Đơn vị gom cụm là bàn khám (G3/SAP đã khóa). **Chủ nhiệm quyết định 19/12/2026** (nguyên văn): «Việc lấy số liệu với những bệnh nhân đáp ứng tiêu chuẩn nên không cần ghi hay nội dung gì liên quan luân phiên giữa các bàn khám.Không qui định thời gian lưu trữ». Áp dụng: số liệu lấy từ người bệnh đáp ứng tiêu chuẩn chọn, không ghi nội dung nào về việc bác sĩ luân phiên giữa các bàn khám. Đối chiếu ngày 19/12/2026: cụm từ «luân phiên» không có trong đề cương nộp, gói G2, SAP, SOP nhập kép và `study_meta.json` ⇒ không thêm, không bỏ câu chữ nào.
 2, 9. Cơ sở đồng thuận của buổi chạy thử — đã xử lý ở S1.
 3. Giờ gọi vào buồng khám trên HIS — Bảng 3.9 dòng hạn chế mốc HIS; tiêu chí 3 của buổi chạy thử kiểm khả năng ghép; báo cáo tỷ lệ không ghép được (mục 3.5).
 4. Suy ngược mã bàn giả danh — đề cương dòng 584, 658: bộ số liệu được coi là dữ liệu giả danh hóa và bảo vệ như dữ liệu cá nhân; bảng khóa mã bàn do Phòng CNTT/QLCL giữ; không tạo kết quả theo bàn (dòng 690, m13); người giám sát độc lập đối chiếu báo cáo (dòng 690). Rủi ro còn lại đã được nêu trung thực ở dòng 584.
 5. Luồng ưu tiên và khám hẹn giờ — quy tắc bỏ biến thưa đã định trước (dòng 400, 636) xử lý khi một nhóm dưới ngưỡng.
 6. Nhân lực theo dõi lượt gọi — đã xử lý ở m17.
-7. Thời hạn lưu trữ 2 năm so với quy định — CHƯA KIỂM CHỨNG: Thông tư 43/2024/TT-BYT quy định về Hội đồng đạo đức, không quy định thời hạn lưu trữ hồ sơ nghiên cứu; thời hạn lưu trữ hồ sơ ngành y tế thuộc Phụ lục Thông tư 33/2025/TT-BYT, máy chưa đọc được phụ lục. Không sửa câu chữ; **trình chủ nhiệm** đối chiếu khi nộp Hội đồng.
+7. Thời hạn lưu trữ 2 năm so với quy định — **Chủ nhiệm quyết định 19/12/2026** (cùng lời ở câu 1): «Không qui định thời gian lưu trữ». Áp dụng: không có văn bản quy định thời hạn lưu trữ bắt buộc cho số liệu của đề tài này; thời hạn 2 năm sau khi kết thúc nghiên cứu là lựa chọn của đề tài, giữ nguyên. Đối chiếu ngày 19/12/2026: không câu nào trong đề cương nộp (dòng 1184, 1240, 1526), gói G2 (dòng 220, 349, 396, 421), SOP nhập kép (dòng 156) và `study_meta.json` viện dẫn quy định cho thời hạn này ⇒ không sửa câu chữ. Ghi chú căn cứ máy đã tra: Thông tư 43/2024/TT-BYT không quy định thời hạn này; bản «Thông tư 33/2025/TT-BYT» máy tải được chỉ là dự thảo 2 trang, không kèm phụ lục.
 8, 10. Người ghi hộ và số thứ tự khám — đã xử lý ở m3.
 
 ## Trích dẫn nghi vấn
@@ -339,4 +339,5 @@
 - SAP PHẦN 3 đổi (§3, §12, §19) ⇒ vân tay G4-HUMAN-08 đổi; chủ nhiệm xác nhận lại (gói mục 6).
 - Đặc tả G6 neo lại `sha256_sap` theo SAP 1.6 (danh sách phân tích không đổi) ⇒ dấu đặc tả đổi; chủ nhiệm duyệt đặc tả (gói mục 5).
 - Hợp đồng SAP lập lại (`tools/hop_dong_sap.py ghi`); docx của đề cương, SAP, gói G2 sinh lại; sổ đọc đề cương phủ 1611/1611 đơn vị.
+- Câu 1 và câu 7: chủ nhiệm trả lời 19/12/2026, không đổi câu chữ hồ sơ nào (đã đối chiếu bằng tìm toàn văn).
 - Phản biện vòng 3 (Claude API, ≈ 2 USD/đề tài) cần chủ nhiệm duyệt chi mới: trần 5 USD của mục 13 đã dùng ≈ 4,01 USD.
