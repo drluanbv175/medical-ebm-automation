@@ -108,7 +108,7 @@ Thiết kế: **cross_sectional** | Chuyên khoa: **BỘ BIẾN RIÊNG của đ�
 - **Ghép dữ liệu từ nguồn khác:** Mốc thời gian chờ và số liệu tổng hợp người bỏ về do Phòng CNTT/QLCL trích xuất từ HIS/eHospital, ghép với phiếu qua mã bàn khám giả danh _(nguồn: đề cương nộp 4.6.3; G1 data_collection_method)_
 - **Tệp số tổng hợp HIS (không định danh) cho G6:** `his_tong_hop/N_tang_HIS.csv` — cột `ngay_trong_tuan`, `khunggio_kham`, `N_h` (số lượt khám hoàn thành có giờ gọi vào buồng khám của từng ô ngày trong tuần × khung giờ trong các ngày thu thập; SAP §4); `his_tong_hop/bo_ve_HIS.csv` — một dòng, cột `luot_lay_so`, `luot_bo_ve`, `cho_trung_vi`, `cho_p25`, `cho_p75` (thời gian chờ của nhóm bỏ về trước khi vào buồng khám, phút; SAP §9). Phòng CNTT/QLCL lập từ HIS cho đúng kỳ thu thập và bàn giao cùng mốc thời gian chờ.
 - **Bảng nối / đối chiếu mã:** Bảng đối chiếu do Phòng CNTT/QLCL giữ, hủy trong vòng 30 ngày sau khi hoàn tất đối chiếu và làm sạch số liệu, có biên bản hủy _(nguồn: đề cương nộp 4.6.3 bước 5; phiếu thông tin G2)_
-- **Thời hạn lưu trữ:** Không quy định thời hạn lưu trữ _(nguồn: quyết định chủ nhiệm 19/12/2026; đề cương nộp 6.5; phiếu thông tin G2)_
+- **Thời hạn lưu trữ:** Không ấn định số năm; lưu trong thời gian cần cho mục đích nghiên cứu (phân tích, công bố kết quả, kiểm tra xác minh kết quả đã công bố), rà soát khi công bố và mỗi năm một lần, hết mục đích thì hủy _(nguồn: quyết định chủ nhiệm 19/12/2026; Luật 91/2025/QH15 Điều 3 khoản 3; CIOMS 2016 Hướng dẫn 12; đề cương nộp 6.5; phiếu thông tin G2)_
 - **Hủy dữ liệu:** Phiếu giấy hủy bằng máy hủy tài liệu, tệp điện tử xóa an toàn, có biên bản _(nguồn: đề cương nộp 6.5)_
 - **Mã hoá câu hỏi mở:** Câu hỏi mở do hai người không thuộc Khoa C1a mã hóa độc lập; bất đồng do người thứ ba ngoài khoa phân xử; chủ nhiệm không tham gia _(nguồn: đề cương nộp 4.7 bước 11 + Bảng 4.6)_
 
@@ -331,7 +331,7 @@ data/processed/
 - **Khử định danh:** tách bảng ánh xạ khỏi dataset phân tích; không đưa họ tên, ngày sinh đầy đủ, số hồ sơ, điện thoại, địa chỉ hoặc mã định danh trực tiếp vào G5.
 - **Phân quyền:** least privilege theo vai trò; rà quyền định kỳ; người phân tích chỉ nhận dataset đã khóa và không nhận bảng ánh xạ.
 - **Sao lưu:** backup mã hóa theo quy định đơn vị và phải có bằng chứng thử phục hồi.
-- **Lưu trữ/hủy (đã chốt — `_quy-trinh-du-lieu.csv`):** Không quy định thời hạn lưu trữ; Phiếu giấy hủy bằng máy hủy tài liệu, tệp điện tử xóa an toàn, có biên bản.
+- **Lưu trữ/hủy (đã chốt — `_quy-trinh-du-lieu.csv`):** Không ấn định số năm; lưu trong thời gian cần cho mục đích nghiên cứu (phân tích, công bố kết quả, kiểm tra xác minh kết quả đã công bố), rà soát khi công bố và mỗi năm một lần, hết mục đích thì hủy; Phiếu giấy hủy bằng máy hủy tài liệu, tệp điện tử xóa an toàn, có biên bản.
 - **Sự cố:** ghi nhận vi phạm bảo mật, đánh giá ảnh hưởng và báo bên có thẩm quyền.
 
 Tham chiếu: ICH E6(R3) §4.2–4.3; FDA Electronic Systems/Records/Signatures 2024.

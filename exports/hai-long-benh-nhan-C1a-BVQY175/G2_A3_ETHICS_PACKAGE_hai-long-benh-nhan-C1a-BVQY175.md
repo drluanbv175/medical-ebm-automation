@@ -217,7 +217,7 @@ Chúng tôi trân trọng mời Ông/Bà tham gia một nghiên cứu về sự 
  - Phiếu khảo sát không ghi họ tên, số điện thoại, địa chỉ, số thẻ bảo hiểm y tế hay số hồ sơ bệnh án.
  - Thông tin lấy từ hệ thống thông tin bệnh viện được ghép theo cách giả danh hóa có kiểm soát như mô tả ở mục 2.
  - Số liệu được lưu trữ an toàn (ổ đĩa mã hóa) ngoài Khoa C1a, do người giữ dữ liệu không thuộc Khoa quản lý; chỉ những
-   người được giao nhiệm vụ trong nghiên cứu được tiếp cận, mỗi người chỉ ở phần việc của mình.
+   người được giao nhiệm vụ trong nghiên cứu được tiếp cận, mỗi người chỉ ở phần việc của mình, và chỉ được lưu trong thời gian cần cho nghiên cứu (phân tích, công bố kết quả và kiểm tra lại kết quả khi được yêu cầu) rồi hủy.
  - Tự đánh giá sức khỏe trên phiếu và thông tin có làm xét nghiệm/chẩn đoán hình ảnh hay không là thông tin về sức khỏe, được bảo vệ ở mức dành cho dữ liệu cá nhân nhạy cảm.
  - Kết quả chỉ công bố dưới dạng số liệu tổng hợp; không ai có thể nhận ra câu trả lời của Ông/Bà.
  - Thông tin cá nhân được bảo vệ theo Luật Bảo vệ dữ liệu cá nhân số 91/2025/QH15.
@@ -300,7 +300,7 @@ Principal Investigator: Nguyễn Hà Luân, MD, Specialist Level I (BS.CKI)
  - The questionnaire does not record your name, telephone number, address, health insurance number or medical record number.
  - Information from the hospital information system is linked by controlled pseudonymisation as described in section 2.
  - Data are stored securely (encrypted) outside Department C1a by an independent data custodian; only people assigned a task
-   in the study have access, each only to the part needed for that task.
+   in the study have access, each only to the part needed for that task, and data are kept only as long as needed for the research (analysis, publication of results and verification of the results when requested) and then destroyed.
  - Your self-rated health and whether laboratory or imaging tests were done are health information and are protected at the level required for sensitive personal data.
  - Results are published only in aggregate form; no one will be able to identify your answers.
  - Your personal data are protected under the Vietnamese Personal Data Protection Law No. 91/2025/QH15.
@@ -346,7 +346,7 @@ Signature of person obtaining consent: _______________  Date: ___/___/______
 - **Kiểm chứng chất lượng thu thập:** Mở hòm phiếu bằng tổ hai người (một điều tra viên ngoài khoa và một đại diện Phòng Kế hoạch tổng hợp hoặc Phòng QLCL), lập biên bản; kiểm tra ngẫu nhiên việc tuân thủ quy trình chọn mẫu, phát và thu phiếu _(nguồn: đề cương nộp 4.7 bước 10 + Bảng 4.6)_
 - **Ghép dữ liệu từ nguồn khác:** Mốc thời gian chờ và số liệu tổng hợp người bỏ về do Phòng CNTT/QLCL trích xuất từ HIS/eHospital, ghép với phiếu qua mã bàn khám giả danh _(nguồn: đề cương nộp 4.6.3; G1 data_collection_method)_
 - **Bảng nối / đối chiếu mã:** Bảng đối chiếu do Phòng CNTT/QLCL giữ, hủy trong vòng 30 ngày sau khi hoàn tất đối chiếu và làm sạch số liệu, có biên bản hủy _(nguồn: đề cương nộp 4.6.3 bước 5; phiếu thông tin G2)_
-- **Thời hạn lưu trữ:** Không quy định thời hạn lưu trữ _(nguồn: quyết định chủ nhiệm 19/12/2026; đề cương nộp 6.5; phiếu thông tin G2)_
+- **Thời hạn lưu trữ:** Không ấn định số năm; lưu trong thời gian cần cho mục đích nghiên cứu (phân tích, công bố kết quả, kiểm tra xác minh kết quả đã công bố), rà soát khi công bố và mỗi năm một lần, hết mục đích thì hủy _(nguồn: quyết định chủ nhiệm 19/12/2026; Luật 91/2025/QH15 Điều 3 khoản 3; CIOMS 2016 Hướng dẫn 12; đề cương nộp 6.5; phiếu thông tin G2)_
 - **Hủy dữ liệu:** Phiếu giấy hủy bằng máy hủy tài liệu, tệp điện tử xóa an toàn, có biên bản _(nguồn: đề cương nộp 6.5)_
 - **Mã hoá câu hỏi mở:** Câu hỏi mở do hai người không thuộc Khoa C1a mã hóa độc lập; bất đồng do người thứ ba ngoài khoa phân xử; chủ nhiệm không tham gia _(nguồn: đề cương nộp 4.7 bước 11 + Bảng 4.6)_
 
@@ -393,7 +393,7 @@ KẾ HOẠCH QUẢN LÝ DỮ LIỆU, Cấp IRB
  lưu nhật ký truy cập
  Bảo mật: AES-256 · mật khẩu cấp người dùng · VPN (nếu từ xa)
  Sao lưu: hằng tuần, 2 bản độc lập, do người giữ dữ liệu độc lập quản lý
- Thời gian lưu: không quy định thời hạn
+ Thời gian lưu: trong thời gian cần cho mục đích nghiên cứu, không ấn định số năm, rà soát khi công bố và mỗi năm một lần
  (quyết định đã chốt của đề tài; chỉ lưu trong thời gian phù hợp với mục đích xử lý —
  Luật 91/2025/QH15, Điều 3 khoản 3)
 
@@ -418,8 +418,8 @@ KẾ HOẠCH QUẢN LÝ DỮ LIỆU, Cấp IRB
 7. CUỐI NGHIÊN CỨU:
  ∎ Phiếu ghép, bảng đối chiếu và bảng khóa mã bàn khám: Phòng CNTT/QLCL hủy trong vòng 30 ngày sau khi
    hoàn tất đối chiếu và làm sạch số liệu (bảng khóa mã bàn khám hủy cùng bảng đối chiếu cuối cùng), có biên bản
- ∎ Bộ số liệu giả danh hóa, phiếu giấy và bản sao lưu: không quy định thời hạn lưu trữ; khi hủy, phiếu
-   giấy hủy bằng máy hủy tài liệu, tệp điện tử và bản sao lưu xóa an toàn, có biên bản (người giữ dữ liệu độc lập thực hiện)
+ ∎ Bộ số liệu giả danh hóa, phiếu giấy và bản sao lưu: lưu trong thời gian cần cho mục đích nghiên cứu (rà soát khi công bố
+   và mỗi năm một lần); hết mục đích thì phiếu giấy hủy bằng máy hủy tài liệu, tệp điện tử và bản sao lưu xóa an toàn, có biên bản (người giữ dữ liệu độc lập thực hiện)
 ---
 "DRAFT, Cần chủ nhiệm kiểm chứng và DMP Luật 91/2025 hoàn chỉnh."
 ```
