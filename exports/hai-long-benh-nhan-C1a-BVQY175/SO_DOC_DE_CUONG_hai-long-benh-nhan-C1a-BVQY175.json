@@ -9395,19 +9395,19 @@
    "loai": "cau"
   },
   "cau:phu-luc-b-ban-thong-tin-va-phieu-dong-y-:45": {
-   "bam": "90e8044490226a5d",
+   "bam": "9c18545bcb18c7b9",
    "ket_qua": "dat",
-   "can_cu": "Phiếu thông tin mẫu chính: bỏ vế «lưu trong 2 năm sau khi kết thúc nghiên cứu rồi hủy» theo quyết định chủ nhiệm 19/12/2026; phần phân quyền truy cập giữ nguyên; khớp G2 tài liệu 4 (study_meta tl4).",
-   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu quyết định chủ nhiệm 19/12/2026 «bỏ hẳn thời hạn lưu trữ» và bảng quy trình dữ liệu đã chốt (_quy-trinh-du-lieu.csv mục luu_tru)",
-   "thoi_diem": "2026-12-19T12:32:07",
+   "can_cu": "Phiếu thông tin mẫu chính: thêm vế lưu theo mục đích (phân tích, công bố, kiểm tra lại khi được yêu cầu) rồi hủy — người tham gia được báo điều kiện và thời gian lưu theo CIOMS 2016 HD12/Phụ lục 2 mục 5; khớp G2 tài liệu 4 (study_meta tl4).",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu yêu cầu chủ nhiệm 19/12/2026 «Hãy điều chỉnh cho đúng chuẩn của việt Nam và quốc tế», Luật 91/2025/QH15 Điều 3 khoản 3, CIOMS 2016 Hướng dẫn 12 và bảng quy trình dữ liệu đã chốt (_quy-trinh-du-lieu.csv mục luu_tru)",
+   "thoi_diem": "2026-12-19T15:05:23",
    "loai": "cau"
   },
   "cau:phu-luc-b-ban-thong-tin-va-phieu-dong-y-:46": {
-   "bam": "93b3f5a402a16216",
+   "bam": "eeddb2e3772f450b",
    "ket_qua": "dat",
-   "can_cu": "Chia sẻ bộ số liệu sau công bố: bỏ hai cụm viện dẫn thời hạn lưu trữ («trong thời gian lưu trữ nói trên», «chậm nhất khi hết thời hạn lưu trữ 2 năm nói trên»); điều kiện Hội đồng Y đức cho phép và cam kết bên nhận giữ nguyên; khớp Phụ lục F khả năng tiếp cận tài liệu.",
-   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu quyết định chủ nhiệm 19/12/2026 «bỏ hẳn thời hạn lưu trữ» và bảng quy trình dữ liệu đã chốt (_quy-trinh-du-lieu.csv mục luu_tru)",
-   "thoi_diem": "2026-12-19T12:32:07",
+   "can_cu": "Chia sẻ sau công bố chỉ trong thời gian số liệu còn được lưu trữ; các điều kiện HĐYĐ cho phép, cam kết không nhận diện, hủy khi dùng xong giữ nguyên.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu yêu cầu chủ nhiệm 19/12/2026 «Hãy điều chỉnh cho đúng chuẩn của việt Nam và quốc tế», Luật 91/2025/QH15 Điều 3 khoản 3, CIOMS 2016 Hướng dẫn 12 và bảng quy trình dữ liệu đã chốt (_quy-trinh-du-lieu.csv mục luu_tru)",
+   "thoi_diem": "2026-12-19T15:05:23",
    "loai": "cau"
   },
   "cau:phu-luc-b-ban-thong-tin-va-phieu-dong-y-:47": {
@@ -9907,11 +9907,11 @@
    "loai": "cau"
   },
   "cau:phu-luc-b1-ban-thong-tin-phieu-dong-y-va:41": {
-   "bam": "d102a7cc65dd4729",
+   "bam": "beb110aacd626d70",
    "ket_qua": "dat",
-   "can_cu": "Phiếu thông tin pha phát triển bộ câu hỏi: bỏ vế «lưu 2 năm sau khi kết thúc nghiên cứu rồi hủy» theo quyết định chủ nhiệm 19/12/2026; người giữ và phân quyền giữ nguyên.",
-   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu quyết định chủ nhiệm 19/12/2026 «bỏ hẳn thời hạn lưu trữ» và bảng quy trình dữ liệu đã chốt (_quy-trinh-du-lieu.csv mục luu_tru)",
-   "thoi_diem": "2026-12-19T12:32:07",
+   "can_cu": "Phiếu thông tin khảo sát thử: thêm vế chỉ lưu trong thời gian cần cho nghiên cứu rồi hủy, cùng nguyên tắc với mẫu chính.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu yêu cầu chủ nhiệm 19/12/2026 «Hãy điều chỉnh cho đúng chuẩn của việt Nam và quốc tế», Luật 91/2025/QH15 Điều 3 khoản 3, CIOMS 2016 Hướng dẫn 12 và bảng quy trình dữ liệu đã chốt (_quy-trinh-du-lieu.csv mục luu_tru)",
+   "thoi_diem": "2026-12-19T15:05:23",
    "loai": "cau"
   },
   "cau:phu-luc-b1-ban-thong-tin-phieu-dong-y-va:42": {
@@ -12083,11 +12083,11 @@
    "loai": "hang_bang"
   },
   "hang_bang:nhan-luc-va-phan-cong-nhiem-vu:1:13": {
-   "bam": "bad0f1c797a03cb6",
+   "bam": "3edc4a3753b6701b",
    "ket_qua": "dat",
-   "can_cu": "Nhiệm vụ người giữ dữ liệu độc lập: «hủy số liệu khi hết thời hạn lưu trữ» thành «hủy số liệu» (không còn thời hạn); các nhiệm vụ khác giữ nguyên; khớp G2 tài liệu 6 mục 7.",
-   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu quyết định chủ nhiệm 19/12/2026 «bỏ hẳn thời hạn lưu trữ» và bảng quy trình dữ liệu đã chốt (_quy-trinh-du-lieu.csv mục luu_tru)",
-   "thoi_diem": "2026-12-19T12:32:07",
+   "can_cu": "Hàng người giữ dữ liệu độc lập: nhiệm vụ hủy gắn với tiêu chí hết mục đích nghiên cứu; các cột vai trò và tiêu chuẩn người giữ giữ nguyên.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu yêu cầu chủ nhiệm 19/12/2026 «Hãy điều chỉnh cho đúng chuẩn của việt Nam và quốc tế», Luật 91/2025/QH15 Điều 3 khoản 3, CIOMS 2016 Hướng dẫn 12 và bảng quy trình dữ liệu đã chốt (_quy-trinh-du-lieu.csv mục luu_tru)",
+   "thoi_diem": "2026-12-19T15:05:23",
    "loai": "hang_bang"
   },
   "hang_bang:nhan-luc-va-phan-cong-nhiem-vu:1:14": {
@@ -12603,19 +12603,19 @@
    "loai": "cau"
   },
   "cau:ke-hoach-quan-ly-du-lieu:20": {
-   "bam": "295d2d33717cab3e",
+   "bam": "1639089019fa3057",
    "ket_qua": "dat",
-   "can_cu": "Khả năng tiếp cận tài liệu: bỏ điều kiện «chỉ thực hiện trong thời hạn lưu trữ nêu dưới đây»; giữ thông báo cho người tham gia ở Phụ lục B — khớp câu chia sẻ ở Phụ lục B.",
-   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu quyết định chủ nhiệm 19/12/2026 «bỏ hẳn thời hạn lưu trữ» và bảng quy trình dữ liệu đã chốt (_quy-trinh-du-lieu.csv mục luu_tru)",
-   "thoi_diem": "2026-12-19T12:32:07",
+   "can_cu": "Khả năng tiếp cận: chia sẻ giới hạn trong thời gian lưu trữ nêu ở mục kế tiếp; điều kiện HĐYĐ, thỏa thuận sử dụng dữ liệu, gán lại mã bàn khám giữ nguyên.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu yêu cầu chủ nhiệm 19/12/2026 «Hãy điều chỉnh cho đúng chuẩn của việt Nam và quốc tế», Luật 91/2025/QH15 Điều 3 khoản 3, CIOMS 2016 Hướng dẫn 12 và bảng quy trình dữ liệu đã chốt (_quy-trinh-du-lieu.csv mục luu_tru)",
+   "thoi_diem": "2026-12-19T15:05:23",
    "loai": "cau"
   },
   "cau:ke-hoach-quan-ly-du-lieu:21": {
-   "bam": "a59e866b0f70629d",
+   "bam": "2715efe021cc4771",
    "ket_qua": "dat",
-   "can_cu": "Thỏa thuận sử dụng dữ liệu: bỏ «chậm nhất vào ngày hết thời hạn lưu trữ của đề tài»; bên nhận vẫn hủy mọi bản sao khi hoàn thành mục đích, có văn bản xác nhận.",
-   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu quyết định chủ nhiệm 19/12/2026 «bỏ hẳn thời hạn lưu trữ» và bảng quy trình dữ liệu đã chốt (_quy-trinh-du-lieu.csv mục luu_tru)",
-   "thoi_diem": "2026-12-19T12:32:07",
+   "can_cu": "Bên nhận hủy mọi bản sao khi hoàn thành mục đích, chậm nhất khi đề tài hủy số liệu gốc — không để bản sao tồn tại lâu hơn bản gốc.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu yêu cầu chủ nhiệm 19/12/2026 «Hãy điều chỉnh cho đúng chuẩn của việt Nam và quốc tế», Luật 91/2025/QH15 Điều 3 khoản 3, CIOMS 2016 Hướng dẫn 12 và bảng quy trình dữ liệu đã chốt (_quy-trinh-du-lieu.csv mục luu_tru)",
+   "thoi_diem": "2026-12-19T15:05:23",
    "loai": "cau"
   },
   "cau:ke-hoach-quan-ly-du-lieu:22": {
@@ -12627,11 +12627,11 @@
    "loai": "cau"
   },
   "cau:ke-hoach-quan-ly-du-lieu:23": {
-   "bam": "0ac3733cd2bed987",
+   "bam": "89e6f317ca94fb4f",
    "ket_qua": "dat",
-   "can_cu": "Thời hạn lưu trữ và hủy: «không quy định thời hạn lưu trữ» (nguyên ý quyết định chủ nhiệm 19/12/2026); cách hủy giữ nguyên — khớp neo_de_cuong mục luu_tru và huy_du_lieu của bảng quy trình dữ liệu, G2 tài liệu 6, DMP G5.",
-   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu quyết định chủ nhiệm 19/12/2026 «bỏ hẳn thời hạn lưu trữ» và bảng quy trình dữ liệu đã chốt (_quy-trinh-du-lieu.csv mục luu_tru)",
-   "thoi_diem": "2026-12-19T12:32:07",
+   "can_cu": "Thời hạn lưu trữ: không ấn định số năm (giữ quyết định chủ nhiệm), lưu theo mục đích nghiên cứu nêu rõ ba mục đích, viện dẫn Luật 91/2025/QH15 Điều 3 khoản 3 và CIOMS 2016 HD12 — đã đối chiếu văn bản gốc.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu yêu cầu chủ nhiệm 19/12/2026 «Hãy điều chỉnh cho đúng chuẩn của việt Nam và quốc tế», Luật 91/2025/QH15 Điều 3 khoản 3, CIOMS 2016 Hướng dẫn 12 và bảng quy trình dữ liệu đã chốt (_quy-trinh-du-lieu.csv mục luu_tru)",
+   "thoi_diem": "2026-12-19T15:05:23",
    "loai": "cau"
   },
   "tieu_de:ke-hoach-pho-bien-va-ung-dung-ket-qua:1": {
@@ -12811,19 +12811,19 @@
    "loai": "cau"
   },
   "cau:ke-hoach-quan-ly-du-lieu:24": {
-   "bam": "ec98cd48501ad4a5",
+   "bam": "3c5e159471723086",
    "ket_qua": "dat",
-   "can_cu": "Nội dung không đổi; dời chỉ số do chèn câu.",
-   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu SOP-DL-01 v1.1 và các đơn vị lân cận",
-   "thoi_diem": "2026-12-19T09:15:47",
+   "can_cu": "Cơ chế rà soát khi công bố và mỗi năm một lần có biên bản; hủy phiếu giấy bằng máy hủy, xóa an toàn tệp điện tử, có biên bản — khớp mục huy_du_lieu của bảng quy trình.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu yêu cầu chủ nhiệm 19/12/2026 «Hãy điều chỉnh cho đúng chuẩn của việt Nam và quốc tế», Luật 91/2025/QH15 Điều 3 khoản 3, CIOMS 2016 Hướng dẫn 12 và bảng quy trình dữ liệu đã chốt (_quy-trinh-du-lieu.csv mục luu_tru)",
+   "thoi_diem": "2026-12-19T15:05:23",
    "loai": "cau"
   },
   "cau:ke-hoach-quan-ly-du-lieu:25": {
-   "bam": "600f6e14d2d81f28",
+   "bam": "ec98cd48501ad4a5",
    "ket_qua": "dat",
-   "can_cu": "Nội dung không đổi; dời chỉ số do chèn câu.",
-   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu SOP-DL-01 v1.1 và các đơn vị lân cận",
-   "thoi_diem": "2026-12-19T09:15:47",
+   "can_cu": "Nội dung không đổi (chỉ đánh số lại do câu thời hạn lưu tách hai câu); chủ nhiệm là bên kiểm soát dữ liệu.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu yêu cầu chủ nhiệm 19/12/2026 «Hãy điều chỉnh cho đúng chuẩn của việt Nam và quốc tế», Luật 91/2025/QH15 Điều 3 khoản 3, CIOMS 2016 Hướng dẫn 12 và bảng quy trình dữ liệu đã chốt (_quy-trinh-du-lieu.csv mục luu_tru)",
+   "thoi_diem": "2026-12-19T15:05:23",
    "loai": "cau"
   },
   "cau:2.5.1:34": {
@@ -12929,6 +12929,14 @@
    "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu báo cáo phản biện độc lập vòng 2 và các đơn vị lân cận",
    "thoi_diem": "2026-12-19T10:52:22",
    "loai": "hang_bang"
+  },
+  "cau:ke-hoach-quan-ly-du-lieu:26": {
+   "bam": "600f6e14d2d81f28",
+   "ket_qua": "dat",
+   "can_cu": "Nội dung không đổi (chỉ đánh số lại); thông báo vi phạm theo Điều 23 Luật 91/2025/QH15.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu yêu cầu chủ nhiệm 19/12/2026 «Hãy điều chỉnh cho đúng chuẩn của việt Nam và quốc tế», Luật 91/2025/QH15 Điều 3 khoản 3, CIOMS 2016 Hướng dẫn 12 và bảng quy trình dữ liệu đã chốt (_quy-trinh-du-lieu.csv mục luu_tru)",
+   "thoi_diem": "2026-12-19T15:05:23",
+   "loai": "cau"
   }
  },
  "lich_su": [
@@ -30975,6 +30983,96 @@
    "can_cu": "Thời hạn lưu trữ và hủy: «không quy định thời hạn lưu trữ» (nguyên ý quyết định chủ nhiệm 19/12/2026); cách hủy giữ nguyên — khớp neo_de_cuong mục luu_tru và huy_du_lieu của bảng quy trình dữ liệu, G2 tài liệu 6, DMP G5.",
    "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu quyết định chủ nhiệm 19/12/2026 «bỏ hẳn thời hạn lưu trữ» và bảng quy trình dữ liệu đã chốt (_quy-trinh-du-lieu.csv mục luu_tru)",
    "thoi_diem": "2026-12-19T12:32:07",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:phu-luc-b-ban-thong-tin-va-phieu-dong-y-:45",
+   "bam": "9c18545bcb18c7b9",
+   "ket_qua": "dat",
+   "can_cu": "Phiếu thông tin mẫu chính: thêm vế lưu theo mục đích (phân tích, công bố, kiểm tra lại khi được yêu cầu) rồi hủy — người tham gia được báo điều kiện và thời gian lưu theo CIOMS 2016 HD12/Phụ lục 2 mục 5; khớp G2 tài liệu 4 (study_meta tl4).",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu yêu cầu chủ nhiệm 19/12/2026 «Hãy điều chỉnh cho đúng chuẩn của việt Nam và quốc tế», Luật 91/2025/QH15 Điều 3 khoản 3, CIOMS 2016 Hướng dẫn 12 và bảng quy trình dữ liệu đã chốt (_quy-trinh-du-lieu.csv mục luu_tru)",
+   "thoi_diem": "2026-12-19T15:05:23",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:phu-luc-b-ban-thong-tin-va-phieu-dong-y-:46",
+   "bam": "eeddb2e3772f450b",
+   "ket_qua": "dat",
+   "can_cu": "Chia sẻ sau công bố chỉ trong thời gian số liệu còn được lưu trữ; các điều kiện HĐYĐ cho phép, cam kết không nhận diện, hủy khi dùng xong giữ nguyên.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu yêu cầu chủ nhiệm 19/12/2026 «Hãy điều chỉnh cho đúng chuẩn của việt Nam và quốc tế», Luật 91/2025/QH15 Điều 3 khoản 3, CIOMS 2016 Hướng dẫn 12 và bảng quy trình dữ liệu đã chốt (_quy-trinh-du-lieu.csv mục luu_tru)",
+   "thoi_diem": "2026-12-19T15:05:23",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:phu-luc-b1-ban-thong-tin-phieu-dong-y-va:41",
+   "bam": "beb110aacd626d70",
+   "ket_qua": "dat",
+   "can_cu": "Phiếu thông tin khảo sát thử: thêm vế chỉ lưu trong thời gian cần cho nghiên cứu rồi hủy, cùng nguyên tắc với mẫu chính.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu yêu cầu chủ nhiệm 19/12/2026 «Hãy điều chỉnh cho đúng chuẩn của việt Nam và quốc tế», Luật 91/2025/QH15 Điều 3 khoản 3, CIOMS 2016 Hướng dẫn 12 và bảng quy trình dữ liệu đã chốt (_quy-trinh-du-lieu.csv mục luu_tru)",
+   "thoi_diem": "2026-12-19T15:05:23",
+   "loai": "cau"
+  },
+  {
+   "ma": "hang_bang:nhan-luc-va-phan-cong-nhiem-vu:1:13",
+   "bam": "3edc4a3753b6701b",
+   "ket_qua": "dat",
+   "can_cu": "Hàng người giữ dữ liệu độc lập: nhiệm vụ hủy gắn với tiêu chí hết mục đích nghiên cứu; các cột vai trò và tiêu chuẩn người giữ giữ nguyên.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu yêu cầu chủ nhiệm 19/12/2026 «Hãy điều chỉnh cho đúng chuẩn của việt Nam và quốc tế», Luật 91/2025/QH15 Điều 3 khoản 3, CIOMS 2016 Hướng dẫn 12 và bảng quy trình dữ liệu đã chốt (_quy-trinh-du-lieu.csv mục luu_tru)",
+   "thoi_diem": "2026-12-19T15:05:23",
+   "loai": "hang_bang"
+  },
+  {
+   "ma": "cau:ke-hoach-quan-ly-du-lieu:20",
+   "bam": "1639089019fa3057",
+   "ket_qua": "dat",
+   "can_cu": "Khả năng tiếp cận: chia sẻ giới hạn trong thời gian lưu trữ nêu ở mục kế tiếp; điều kiện HĐYĐ, thỏa thuận sử dụng dữ liệu, gán lại mã bàn khám giữ nguyên.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu yêu cầu chủ nhiệm 19/12/2026 «Hãy điều chỉnh cho đúng chuẩn của việt Nam và quốc tế», Luật 91/2025/QH15 Điều 3 khoản 3, CIOMS 2016 Hướng dẫn 12 và bảng quy trình dữ liệu đã chốt (_quy-trinh-du-lieu.csv mục luu_tru)",
+   "thoi_diem": "2026-12-19T15:05:23",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:ke-hoach-quan-ly-du-lieu:21",
+   "bam": "2715efe021cc4771",
+   "ket_qua": "dat",
+   "can_cu": "Bên nhận hủy mọi bản sao khi hoàn thành mục đích, chậm nhất khi đề tài hủy số liệu gốc — không để bản sao tồn tại lâu hơn bản gốc.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu yêu cầu chủ nhiệm 19/12/2026 «Hãy điều chỉnh cho đúng chuẩn của việt Nam và quốc tế», Luật 91/2025/QH15 Điều 3 khoản 3, CIOMS 2016 Hướng dẫn 12 và bảng quy trình dữ liệu đã chốt (_quy-trinh-du-lieu.csv mục luu_tru)",
+   "thoi_diem": "2026-12-19T15:05:23",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:ke-hoach-quan-ly-du-lieu:23",
+   "bam": "89e6f317ca94fb4f",
+   "ket_qua": "dat",
+   "can_cu": "Thời hạn lưu trữ: không ấn định số năm (giữ quyết định chủ nhiệm), lưu theo mục đích nghiên cứu nêu rõ ba mục đích, viện dẫn Luật 91/2025/QH15 Điều 3 khoản 3 và CIOMS 2016 HD12 — đã đối chiếu văn bản gốc.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu yêu cầu chủ nhiệm 19/12/2026 «Hãy điều chỉnh cho đúng chuẩn của việt Nam và quốc tế», Luật 91/2025/QH15 Điều 3 khoản 3, CIOMS 2016 Hướng dẫn 12 và bảng quy trình dữ liệu đã chốt (_quy-trinh-du-lieu.csv mục luu_tru)",
+   "thoi_diem": "2026-12-19T15:05:23",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:ke-hoach-quan-ly-du-lieu:24",
+   "bam": "3c5e159471723086",
+   "ket_qua": "dat",
+   "can_cu": "Cơ chế rà soát khi công bố và mỗi năm một lần có biên bản; hủy phiếu giấy bằng máy hủy, xóa an toàn tệp điện tử, có biên bản — khớp mục huy_du_lieu của bảng quy trình.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu yêu cầu chủ nhiệm 19/12/2026 «Hãy điều chỉnh cho đúng chuẩn của việt Nam và quốc tế», Luật 91/2025/QH15 Điều 3 khoản 3, CIOMS 2016 Hướng dẫn 12 và bảng quy trình dữ liệu đã chốt (_quy-trinh-du-lieu.csv mục luu_tru)",
+   "thoi_diem": "2026-12-19T15:05:23",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:ke-hoach-quan-ly-du-lieu:25",
+   "bam": "ec98cd48501ad4a5",
+   "ket_qua": "dat",
+   "can_cu": "Nội dung không đổi (chỉ đánh số lại do câu thời hạn lưu tách hai câu); chủ nhiệm là bên kiểm soát dữ liệu.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu yêu cầu chủ nhiệm 19/12/2026 «Hãy điều chỉnh cho đúng chuẩn của việt Nam và quốc tế», Luật 91/2025/QH15 Điều 3 khoản 3, CIOMS 2016 Hướng dẫn 12 và bảng quy trình dữ liệu đã chốt (_quy-trinh-du-lieu.csv mục luu_tru)",
+   "thoi_diem": "2026-12-19T15:05:23",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:ke-hoach-quan-ly-du-lieu:26",
+   "bam": "600f6e14d2d81f28",
+   "ket_qua": "dat",
+   "can_cu": "Nội dung không đổi (chỉ đánh số lại); thông báo vi phạm theo Điều 23 Luật 91/2025/QH15.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu yêu cầu chủ nhiệm 19/12/2026 «Hãy điều chỉnh cho đúng chuẩn của việt Nam và quốc tế», Luật 91/2025/QH15 Điều 3 khoản 3, CIOMS 2016 Hướng dẫn 12 và bảng quy trình dữ liệu đã chốt (_quy-trinh-du-lieu.csv mục luu_tru)",
+   "thoi_diem": "2026-12-19T15:05:23",
    "loai": "cau"
   }
  ]

@@ -20,7 +20,7 @@
 | Người bệnh bỏ về trước khi khám | Chưa có | Quần thể ước lượng là người đã hoàn thành lượt khám; Mục tiêu 1 có khoảng giới hạn theo tỷ lệ bỏ về (HIS); Mục tiêu 2 so sánh mô tả thời gian chờ nhóm bỏ về với nhóm được khám (mục 4.10) | Quyết định của bác sĩ 25/10 (hội đồng G1) |
 | Tổng quan | Chỉ y văn PubMed | Thêm 9 bài tạp chí trong nước (Crossref) và các bài PubMed mới; bỏ khẳng định «chưa có nghiên cứu tại bệnh viện quân y» | Tổng hợp bằng chứng G0 (14/10) |
 | Khung lý thuyết, tiến độ, phổ biến kết quả | Chưa có mục riêng | Mục 3.6, 6.2, 6.6 | `study_meta.theory`, `G1.study_period`, `dissemination_plan` |
-| Thời hạn lưu dữ liệu | Tối thiểu 5 năm | Không quy định thời hạn lưu trữ (chủ nhiệm 19/12/2026) | Hồ sơ G2 (TL6, PI nhập) |
+| Thời hạn lưu dữ liệu | Tối thiểu 5 năm | Không ấn định số năm; lưu trong thời gian cần cho mục đích nghiên cứu, rà soát mỗi năm (chủ nhiệm 19/12/2026; Luật 91/2025/QH15 Điều 3 khoản 3; CIOMS 2016 Hướng dẫn 12) | Hồ sơ G2 (TL6, PI nhập) |
 | Phiếu khảo sát (Phụ lục C) | 12 câu bổ sung để riêng | Ghép đúng vị trí; câu chữ Phần 1–3 lấy NGUYÊN VĂN phiếu gốc `Phiếu khảo sát KKB175 hoàn chỉnh(có số thứ tự phiếu).docx`; thang 5 mức đúng nhãn của bác sĩ (3 = «Bình thường/Không ý kiến») | Phiếu gốc + v1.0 |
 | PMID 39944421 (🟠 ở A12) | Dẫn cho «chờ lâu đi kèm hài lòng thấp» | Chỉ dẫn cho «thời gian chờ là điểm cần cải thiện» (khớp tóm tắt) | A12 mục 2 |
 
@@ -70,7 +70,7 @@ Biên bản đánh giá chéo G10-T4 `G10-DG-20261017T192537-eadd7f0a` (qua, có
 5. **Biến «được khám đúng bác sĩ đã yêu cầu»:** có thể chịu ảnh hưởng của chính thời gian chờ; trong bản sửa đổi kế hoạch phân tích sau khảo sát thử nên cân nhắc phân tích độ nhạy thay bằng «có yêu cầu bác sĩ cụ thể» (Phụ lục D).
 6. **Kế hoạch phân tích thống kê — ĐÃ XONG:** phiên bản 1.4 đồng bộ với đề cương (CV ≈ 0,14, DE 1,39, tối thiểu 630; CV 1,0 là độ nhạy), thống kê viên ký khoá ngày 28/10/2026 (phiên bản 1.3 ký 17/10/2026); cập nhật sau khảo sát thử đi theo thủ tục sửa đổi (đề cương Phụ lục A). Khi có số liệu lưu lượng theo bàn khám từ HIS: máy tính lại CV/DE; lệch quá 0,05 thì trình thống kê viên.
 7. **`study_meta.data_governance`** vẫn ghi «nhóm nghiên cứu chỉ nhận mã + số phút chờ» — lệch với đề cương v1.0 (đã gồm mã bàn khám) và bản nộp. Bác sĩ đồng ý thì tôi cập nhật câu này để bản lắp G10 khớp. *(17/10/2026: ĐÃ cập nhật theo yêu cầu của bác sĩ — `data_governance.plan` và `.deidentification` nay liệt kê đúng các trường nhận từ HIS như mục 4.6.3: số phút chờ, mã bàn khám giả danh, ngày và khung giờ khám, có làm cận lâm sàng hay không, số quầy phải qua, cùng số liệu tổng hợp không định danh về người bệnh bỏ về.)*
-8. **Không quy định thời hạn lưu trữ:** quyết định chủ nhiệm 19/12/2026 (thay thời hạn 2 năm trước đó); lưu ý nhiều tạp chí đòi giữ dữ liệu lâu hơn.
+8. **Thời gian lưu trữ theo mục đích:** quyết định chủ nhiệm 19/12/2026 — không ấn định số năm, lưu trong thời gian cần cho mục đích nghiên cứu, rà soát khi công bố và mỗi năm một lần (thay thời hạn 2 năm trước đó); lưu ý nhiều tạp chí đòi giữ dữ liệu lâu hơn.
 
 ## 5. Mức kiểm chứng tài liệu tham khảo (15/10/2026)
 
