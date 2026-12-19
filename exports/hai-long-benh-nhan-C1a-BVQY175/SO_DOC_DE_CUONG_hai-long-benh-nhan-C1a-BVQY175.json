@@ -291,11 +291,11 @@
    "loai": "hang_bang"
   },
   "hang_bang:danh-sach-cac-can-bo-tham-gia-thuc-hien-:1:8": {
-   "bam": "e282b8636e1074c3",
+   "bam": "ee27ebbe488c27e7",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 1–140 (bìa, danh sách cán bộ, mục lục, viết tắt): chính tả/viết hoa đúng; tên đơn vị nhất quán với study_meta; mục lục khớp đề mục thật (đối chiếu grep đề mục); ô «………»/ngày là chỗ điền tay (tên nhân sự, chữ ký, ngày) — không phải lỗi; ICC chỉ dùng nghĩa nội cụm, khớp định nghĩa",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:22:22",
+   "can_cu": "Đọc trọn đơn vị sau khi sửa theo quyết định của chủ nhiệm 19/12/2026 («phương án B»: chủ nhiệm kiêm trọn vai nhà thống kê, kể cả phân tích trên cơ sở dữ liệu đã khóa); đối chiếu nhất quán với mục 2.7, 2.7.1 Bảng 2.8, Phụ lục B/B1, Phụ lục F và bảng nhân lực; không còn câu cam kết chủ nhiệm không truy cập số liệu cấp cá nhân.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc từng đơn vị đã sửa",
+   "thoi_diem": "2026-12-19T08:10:13",
    "loai": "hang_bang"
   },
   "hang_bang:danh-sach-cac-can-bo-tham-gia-thuc-hien-:1:9": {
@@ -5379,11 +5379,11 @@
    "loai": "cau"
   },
   "cau:2.7:16": {
-   "bam": "160740089e39c281",
+   "bam": "28c4f12ce1f2844d",
    "ket_qua": "dat",
-   "can_cu": "Đọc từng câu 2.7–2.7.1 + mở đầu Chương 3/Hình 3.1: đối chiếu nội bộ (tiêu chuẩn loại phiếu 2.2 dòng 324–329 ↔ ghi chú Hình 3.1; 15–20 phút ↔ Phụ lục B/B1; tên Hội đồng Y đức BVQY175 thống nhất trong mục); Helsinki 2024 đ.22/23/26/36, CIOMS HD25, ICMJE II.B; TT 43/2024/TT-BYT đối chiếu nguyên văn caselaw.vn 01/12/2026: Điều 2 k1 (định nghĩa XĐLI), Phụ lục I mục 6 k3 (thay đổi trình HĐ trước khi áp dụng), k4 (báo cáo tiến độ hằng năm), Điều 16 k7 (thành viên có XĐLI không thẩm định) — đúng",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:31:18",
+   "can_cu": "Đọc trọn đơn vị sau khi sửa theo quyết định của chủ nhiệm 19/12/2026 («phương án B»: chủ nhiệm kiêm trọn vai nhà thống kê, kể cả phân tích trên cơ sở dữ liệu đã khóa); đối chiếu nhất quán với mục 2.7, 2.7.1 Bảng 2.8, Phụ lục B/B1, Phụ lục F và bảng nhân lực; không còn câu cam kết chủ nhiệm không truy cập số liệu cấp cá nhân.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc từng đơn vị đã sửa",
+   "thoi_diem": "2026-12-19T08:10:13",
    "loai": "cau"
   },
   "cau:2.7:17": {
@@ -5467,19 +5467,19 @@
    "loai": "cau"
   },
   "cau:2.7.1:6": {
-   "bam": "6efe7f2aa3cc0e11",
+   "bam": "919010b4db881bbc",
    "ket_qua": "dat",
-   "can_cu": "Đọc từng câu 2.7–2.7.1 + mở đầu Chương 3/Hình 3.1: đối chiếu nội bộ (tiêu chuẩn loại phiếu 2.2 dòng 324–329 ↔ ghi chú Hình 3.1; 15–20 phút ↔ Phụ lục B/B1; tên Hội đồng Y đức BVQY175 thống nhất trong mục); Helsinki 2024 đ.22/23/26/36, CIOMS HD25, ICMJE II.B; TT 43/2024/TT-BYT đối chiếu nguyên văn caselaw.vn 01/12/2026: Điều 2 k1 (định nghĩa XĐLI), Phụ lục I mục 6 k3 (thay đổi trình HĐ trước khi áp dụng), k4 (báo cáo tiến độ hằng năm), Điều 16 k7 (thành viên có XĐLI không thẩm định) — đúng",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:31:18",
+   "can_cu": "Đọc trọn đơn vị sau khi sửa theo quyết định của chủ nhiệm 19/12/2026 («phương án B»: chủ nhiệm kiêm trọn vai nhà thống kê, kể cả phân tích trên cơ sở dữ liệu đã khóa); đối chiếu nhất quán với mục 2.7, 2.7.1 Bảng 2.8, Phụ lục B/B1, Phụ lục F và bảng nhân lực; không còn câu cam kết chủ nhiệm không truy cập số liệu cấp cá nhân.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc từng đơn vị đã sửa",
+   "thoi_diem": "2026-12-19T08:10:13",
    "loai": "cau"
   },
   "cau:2.7.1:7": {
-   "bam": "67386525e51dd5fe",
+   "bam": "15875f4756d72462",
    "ket_qua": "dat",
-   "can_cu": "Đọc từng câu 2.7–2.7.1 + mở đầu Chương 3/Hình 3.1: đối chiếu nội bộ (tiêu chuẩn loại phiếu 2.2 dòng 324–329 ↔ ghi chú Hình 3.1; 15–20 phút ↔ Phụ lục B/B1; tên Hội đồng Y đức BVQY175 thống nhất trong mục); Helsinki 2024 đ.22/23/26/36, CIOMS HD25, ICMJE II.B; TT 43/2024/TT-BYT đối chiếu nguyên văn caselaw.vn 01/12/2026: Điều 2 k1 (định nghĩa XĐLI), Phụ lục I mục 6 k3 (thay đổi trình HĐ trước khi áp dụng), k4 (báo cáo tiến độ hằng năm), Điều 16 k7 (thành viên có XĐLI không thẩm định) — đúng",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:31:18",
+   "can_cu": "Đọc trọn đơn vị sau khi sửa theo quyết định của chủ nhiệm 19/12/2026 («phương án B»: chủ nhiệm kiêm trọn vai nhà thống kê, kể cả phân tích trên cơ sở dữ liệu đã khóa); đối chiếu nhất quán với mục 2.7, 2.7.1 Bảng 2.8, Phụ lục B/B1, Phụ lục F và bảng nhân lực; không còn câu cam kết chủ nhiệm không truy cập số liệu cấp cá nhân.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc từng đơn vị đã sửa",
+   "thoi_diem": "2026-12-19T08:10:13",
    "loai": "cau"
   },
   "cau:2.7.1:8": {
@@ -5555,11 +5555,11 @@
    "loai": "hang_bang"
   },
   "hang_bang:2.7.1:1:4": {
-   "bam": "6d0641b3fd163057",
+   "bam": "f588deeaad245b00",
    "ket_qua": "dat",
-   "can_cu": "Đọc từng câu 2.7–2.7.1 + mở đầu Chương 3/Hình 3.1: đối chiếu nội bộ (tiêu chuẩn loại phiếu 2.2 dòng 324–329 ↔ ghi chú Hình 3.1; 15–20 phút ↔ Phụ lục B/B1; tên Hội đồng Y đức BVQY175 thống nhất trong mục); Helsinki 2024 đ.22/23/26/36, CIOMS HD25, ICMJE II.B; TT 43/2024/TT-BYT đối chiếu nguyên văn caselaw.vn 01/12/2026: Điều 2 k1 (định nghĩa XĐLI), Phụ lục I mục 6 k3 (thay đổi trình HĐ trước khi áp dụng), k4 (báo cáo tiến độ hằng năm), Điều 16 k7 (thành viên có XĐLI không thẩm định) — đúng",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:31:18",
+   "can_cu": "Đọc trọn đơn vị sau khi sửa theo quyết định của chủ nhiệm 19/12/2026 («phương án B»: chủ nhiệm kiêm trọn vai nhà thống kê, kể cả phân tích trên cơ sở dữ liệu đã khóa); đối chiếu nhất quán với mục 2.7, 2.7.1 Bảng 2.8, Phụ lục B/B1, Phụ lục F và bảng nhân lực; không còn câu cam kết chủ nhiệm không truy cập số liệu cấp cá nhân.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc từng đơn vị đã sửa",
+   "thoi_diem": "2026-12-19T08:10:13",
    "loai": "hang_bang"
   },
   "hang_bang:2.7.1:1:5": {
@@ -5579,11 +5579,11 @@
    "loai": "hang_bang"
   },
   "hang_bang:2.7.1:1:7": {
-   "bam": "3529dc545c126e8e",
+   "bam": "835f6fce9c0fc34f",
    "ket_qua": "dat",
-   "can_cu": "Đọc từng câu 2.7–2.7.1 + mở đầu Chương 3/Hình 3.1: đối chiếu nội bộ (tiêu chuẩn loại phiếu 2.2 dòng 324–329 ↔ ghi chú Hình 3.1; 15–20 phút ↔ Phụ lục B/B1; tên Hội đồng Y đức BVQY175 thống nhất trong mục); Helsinki 2024 đ.22/23/26/36, CIOMS HD25, ICMJE II.B; TT 43/2024/TT-BYT đối chiếu nguyên văn caselaw.vn 01/12/2026: Điều 2 k1 (định nghĩa XĐLI), Phụ lục I mục 6 k3 (thay đổi trình HĐ trước khi áp dụng), k4 (báo cáo tiến độ hằng năm), Điều 16 k7 (thành viên có XĐLI không thẩm định) — đúng",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:31:18",
+   "can_cu": "Đọc trọn đơn vị sau khi sửa theo quyết định của chủ nhiệm 19/12/2026 («phương án B»: chủ nhiệm kiêm trọn vai nhà thống kê, kể cả phân tích trên cơ sở dữ liệu đã khóa); đối chiếu nhất quán với mục 2.7, 2.7.1 Bảng 2.8, Phụ lục B/B1, Phụ lục F và bảng nhân lực; không còn câu cam kết chủ nhiệm không truy cập số liệu cấp cá nhân.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc từng đơn vị đã sửa",
+   "thoi_diem": "2026-12-19T08:10:13",
    "loai": "hang_bang"
   },
   "hang_bang:2.7.1:1:8": {
@@ -5595,11 +5595,11 @@
    "loai": "hang_bang"
   },
   "hang_bang:2.7.1:1:9": {
-   "bam": "6d2b15d8f7173948",
+   "bam": "b9e2bdf8bba0dbcd",
    "ket_qua": "dat",
-   "can_cu": "Đọc từng câu 2.7–2.7.1 + mở đầu Chương 3/Hình 3.1: đối chiếu nội bộ (tiêu chuẩn loại phiếu 2.2 dòng 324–329 ↔ ghi chú Hình 3.1; 15–20 phút ↔ Phụ lục B/B1; tên Hội đồng Y đức BVQY175 thống nhất trong mục); Helsinki 2024 đ.22/23/26/36, CIOMS HD25, ICMJE II.B; TT 43/2024/TT-BYT đối chiếu nguyên văn caselaw.vn 01/12/2026: Điều 2 k1 (định nghĩa XĐLI), Phụ lục I mục 6 k3 (thay đổi trình HĐ trước khi áp dụng), k4 (báo cáo tiến độ hằng năm), Điều 16 k7 (thành viên có XĐLI không thẩm định) — đúng",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:31:18",
+   "can_cu": "Đọc trọn đơn vị sau khi sửa theo quyết định của chủ nhiệm 19/12/2026 («phương án B»: chủ nhiệm kiêm trọn vai nhà thống kê, kể cả phân tích trên cơ sở dữ liệu đã khóa); đối chiếu nhất quán với mục 2.7, 2.7.1 Bảng 2.8, Phụ lục B/B1, Phụ lục F và bảng nhân lực; không còn câu cam kết chủ nhiệm không truy cập số liệu cấp cá nhân.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc từng đơn vị đã sửa",
+   "thoi_diem": "2026-12-19T08:10:13",
    "loai": "hang_bang"
   },
   "hang_bang:2.7.1:1:10": {
@@ -5619,11 +5619,11 @@
    "loai": "cau"
   },
   "cau:2.7.1:14": {
-   "bam": "dff6b0595d791f98",
+   "bam": "394e5790fca0b258",
    "ket_qua": "dat",
-   "can_cu": "Đọc từng câu 2.7–2.7.1 + mở đầu Chương 3/Hình 3.1: đối chiếu nội bộ (tiêu chuẩn loại phiếu 2.2 dòng 324–329 ↔ ghi chú Hình 3.1; 15–20 phút ↔ Phụ lục B/B1; tên Hội đồng Y đức BVQY175 thống nhất trong mục); Helsinki 2024 đ.22/23/26/36, CIOMS HD25, ICMJE II.B; TT 43/2024/TT-BYT đối chiếu nguyên văn caselaw.vn 01/12/2026: Điều 2 k1 (định nghĩa XĐLI), Phụ lục I mục 6 k3 (thay đổi trình HĐ trước khi áp dụng), k4 (báo cáo tiến độ hằng năm), Điều 16 k7 (thành viên có XĐLI không thẩm định) — đúng",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:31:18",
+   "can_cu": "Đọc trọn đơn vị sau khi sửa theo quyết định của chủ nhiệm 19/12/2026 («phương án B»: chủ nhiệm kiêm trọn vai nhà thống kê, kể cả phân tích trên cơ sở dữ liệu đã khóa); đối chiếu nhất quán với mục 2.7, 2.7.1 Bảng 2.8, Phụ lục B/B1, Phụ lục F và bảng nhân lực; không còn câu cam kết chủ nhiệm không truy cập số liệu cấp cá nhân.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc từng đơn vị đã sửa",
+   "thoi_diem": "2026-12-19T08:10:13",
    "loai": "cau"
   },
   "cau:2.7.1:15": {
@@ -9155,11 +9155,11 @@
    "loai": "cau"
   },
   "cau:phu-luc-b-ban-thong-tin-va-phieu-dong-y-:15": {
-   "bam": "9fea8c734d0b0b09",
+   "bam": "f1dc41c0b95a648a",
    "ket_qua": "dat",
-   "can_cu": "Đọc từng câu Phụ lục A–B1 (đến mục 8 của B1), đối chiếu thân đề cương (2.1.2, 2.4.2, 2.5.1 Bảng 2.2 — 1,10–1,22 ở CV 1,0, 2.6.1.3 ρ > 0,50, 2.6.3 bước 9, 2.6.4.3 bước 1–5, 2.6.6 bảo mật < 5 người, 2.7), SAP v1.5 (§9 phân tích giới hạn bỏ về, §10 phần mềm) và sổ cái G4 (ký STATISTICIAN 17/10, 28/10, 19/11 giờ VN — khớp lời kể ở Phụ lục A); Phụ lục B/B1 khớp quy trình mời, ghép HIS, bảo mật, lưu 2 năm, Luật 91/2025/QH15, tiêu chuẩn loại trừ người đã tham gia pha phát triển.",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:50:48",
+   "can_cu": "Đọc trọn đơn vị sau khi sửa theo quyết định của chủ nhiệm 19/12/2026 («phương án B»: chủ nhiệm kiêm trọn vai nhà thống kê, kể cả phân tích trên cơ sở dữ liệu đã khóa); đối chiếu nhất quán với mục 2.7, 2.7.1 Bảng 2.8, Phụ lục B/B1, Phụ lục F và bảng nhân lực; không còn câu cam kết chủ nhiệm không truy cập số liệu cấp cá nhân.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc từng đơn vị đã sửa",
+   "thoi_diem": "2026-12-19T08:10:13",
    "loai": "cau"
   },
   "cau:phu-luc-b-ban-thong-tin-va-phieu-dong-y-:16": {
@@ -9875,11 +9875,11 @@
    "loai": "cau"
   },
   "cau:phu-luc-b1-ban-thong-tin-phieu-dong-y-va:37": {
-   "bam": "d87461dd5405d92b",
+   "bam": "8c2c1729263db3a8",
    "ket_qua": "dat",
-   "can_cu": "Đọc từng câu Phụ lục A–B1 (đến mục 8 của B1), đối chiếu thân đề cương (2.1.2, 2.4.2, 2.5.1 Bảng 2.2 — 1,10–1,22 ở CV 1,0, 2.6.1.3 ρ > 0,50, 2.6.3 bước 9, 2.6.4.3 bước 1–5, 2.6.6 bảo mật < 5 người, 2.7), SAP v1.5 (§9 phân tích giới hạn bỏ về, §10 phần mềm) và sổ cái G4 (ký STATISTICIAN 17/10, 28/10, 19/11 giờ VN — khớp lời kể ở Phụ lục A); Phụ lục B/B1 khớp quy trình mời, ghép HIS, bảo mật, lưu 2 năm, Luật 91/2025/QH15, tiêu chuẩn loại trừ người đã tham gia pha phát triển.",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:50:48",
+   "can_cu": "Đọc trọn đơn vị sau khi sửa theo quyết định của chủ nhiệm 19/12/2026 («phương án B»: chủ nhiệm kiêm trọn vai nhà thống kê, kể cả phân tích trên cơ sở dữ liệu đã khóa); đối chiếu nhất quán với mục 2.7, 2.7.1 Bảng 2.8, Phụ lục B/B1, Phụ lục F và bảng nhân lực; không còn câu cam kết chủ nhiệm không truy cập số liệu cấp cá nhân.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc từng đơn vị đã sửa",
+   "thoi_diem": "2026-12-19T08:10:13",
    "loai": "cau"
   },
   "cau:phu-luc-b1-ban-thong-tin-phieu-dong-y-va:38": {
@@ -12043,11 +12043,11 @@
    "loai": "hang_bang"
   },
   "hang_bang:nhan-luc-va-phan-cong-nhiem-vu:1:8": {
-   "bam": "1042c4b3fe071010",
+   "bam": "24dd02bf4f17a240",
    "ket_qua": "dat",
-   "can_cu": "Đọc từng câu Phụ lục F (F.1–F.4, kế hoạch quản lý dữ liệu, phổ biến) và G: vai trò khớp Bảng 2.8; tiến độ khớp mục 2.2 (12/2026–12/2028); số phiếu in ≈ 1.300 khớp 1.180–1.250 lượt mời (mục 2.5.2), 1.700 lượt mời ở tỷ lệ đồng ý 60% khớp; chia sẻ số liệu, lưu 2 năm, gộp nhóm < 5 người khớp Phụ lục B và 2.6.6; căn cứ pháp lý khớp bản đã ghim (Luật 91/2025/QH15 Điều 23 khoản 1 — thông báo vi phạm; Nghị định 356/2025/NĐ-CP có hiệu lực, Công báo 18/01/2026); chuẩn báo cáo STROBE/CROSS/RECORD khớp TLTK [59]/[45]/[15]; Phụ lục G khớp tên đề tài, đơn vị, cỡ mẫu, thời gian, Hội đồng Y đức.",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:54:31",
+   "can_cu": "Đọc trọn đơn vị sau khi sửa theo quyết định của chủ nhiệm 19/12/2026 («phương án B»: chủ nhiệm kiêm trọn vai nhà thống kê, kể cả phân tích trên cơ sở dữ liệu đã khóa); đối chiếu nhất quán với mục 2.7, 2.7.1 Bảng 2.8, Phụ lục B/B1, Phụ lục F và bảng nhân lực; không còn câu cam kết chủ nhiệm không truy cập số liệu cấp cá nhân.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc từng đơn vị đã sửa",
+   "thoi_diem": "2026-12-19T08:10:13",
    "loai": "hang_bang"
   },
   "hang_bang:nhan-luc-va-phan-cong-nhiem-vu:1:9": {
@@ -12091,11 +12091,11 @@
    "loai": "hang_bang"
   },
   "hang_bang:nhan-luc-va-phan-cong-nhiem-vu:1:14": {
-   "bam": "7b4a24c30de88893",
+   "bam": "7aa76f2dcc725a37",
    "ket_qua": "dat",
-   "can_cu": "Đọc từng câu Phụ lục F (F.1–F.4, kế hoạch quản lý dữ liệu, phổ biến) và G: vai trò khớp Bảng 2.8; tiến độ khớp mục 2.2 (12/2026–12/2028); số phiếu in ≈ 1.300 khớp 1.180–1.250 lượt mời (mục 2.5.2), 1.700 lượt mời ở tỷ lệ đồng ý 60% khớp; chia sẻ số liệu, lưu 2 năm, gộp nhóm < 5 người khớp Phụ lục B và 2.6.6; căn cứ pháp lý khớp bản đã ghim (Luật 91/2025/QH15 Điều 23 khoản 1 — thông báo vi phạm; Nghị định 356/2025/NĐ-CP có hiệu lực, Công báo 18/01/2026); chuẩn báo cáo STROBE/CROSS/RECORD khớp TLTK [59]/[45]/[15]; Phụ lục G khớp tên đề tài, đơn vị, cỡ mẫu, thời gian, Hội đồng Y đức.",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:54:31",
+   "can_cu": "Đọc trọn đơn vị sau khi sửa theo quyết định của chủ nhiệm 19/12/2026 («phương án B»: chủ nhiệm kiêm trọn vai nhà thống kê, kể cả phân tích trên cơ sở dữ liệu đã khóa); đối chiếu nhất quán với mục 2.7, 2.7.1 Bảng 2.8, Phụ lục B/B1, Phụ lục F và bảng nhân lực; không còn câu cam kết chủ nhiệm không truy cập số liệu cấp cá nhân.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc từng đơn vị đã sửa",
+   "thoi_diem": "2026-12-19T08:10:13",
    "loai": "hang_bang"
   },
   "cau:nhan-luc-va-phan-cong-nhiem-vu:2": {
@@ -12547,11 +12547,11 @@
    "loai": "cau"
   },
   "cau:ke-hoach-quan-ly-du-lieu:13": {
-   "bam": "c78757524d5e9a9d",
+   "bam": "8ed9125fee910c43",
    "ket_qua": "dat",
-   "can_cu": "Đọc từng câu Phụ lục F (F.1–F.4, kế hoạch quản lý dữ liệu, phổ biến) và G: vai trò khớp Bảng 2.8; tiến độ khớp mục 2.2 (12/2026–12/2028); số phiếu in ≈ 1.300 khớp 1.180–1.250 lượt mời (mục 2.5.2), 1.700 lượt mời ở tỷ lệ đồng ý 60% khớp; chia sẻ số liệu, lưu 2 năm, gộp nhóm < 5 người khớp Phụ lục B và 2.6.6; căn cứ pháp lý khớp bản đã ghim (Luật 91/2025/QH15 Điều 23 khoản 1 — thông báo vi phạm; Nghị định 356/2025/NĐ-CP có hiệu lực, Công báo 18/01/2026); chuẩn báo cáo STROBE/CROSS/RECORD khớp TLTK [59]/[45]/[15]; Phụ lục G khớp tên đề tài, đơn vị, cỡ mẫu, thời gian, Hội đồng Y đức.",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:54:31",
+   "can_cu": "Đọc trọn đơn vị sau khi sửa theo quyết định của chủ nhiệm 19/12/2026 («phương án B»: chủ nhiệm kiêm trọn vai nhà thống kê, kể cả phân tích trên cơ sở dữ liệu đã khóa); đối chiếu nhất quán với mục 2.7, 2.7.1 Bảng 2.8, Phụ lục B/B1, Phụ lục F và bảng nhân lực; không còn câu cam kết chủ nhiệm không truy cập số liệu cấp cá nhân.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc từng đơn vị đã sửa",
+   "thoi_diem": "2026-12-19T08:10:13",
    "loai": "cau"
   },
   "cau:ke-hoach-quan-ly-du-lieu:14": {
@@ -28605,6 +28605,123 @@
    "can_cu": "Đọc lại cả câu 16/12/2026 sau sửa CAPA-20261216-01 (phân xử kiểm máy Claude API mục 28): toàn văn doi:10.51298/vmj.v540i1.10302 (PDF toan_van_tltk) — mẫu 309 người bệnh khám yêu cầu năm 2022, tiêu chuẩn chọn «có thực hiện ít nhất 1 chỉ định cận lâm sàng (CLS)», loại «Không có chỉ định thực hiện CLS» ⇒ thêm giới hạn quần thể vào ngoặc; OR = 2,59 (95%CI 1,3–5,1) nghề nghiệp, ngày khám; OR = 29,5 (95%CI 12,9–67,2) thời gian chờ từng phân đoạn khám — khớp tóm tắt và phần kết quả.",
    "vai": "Claude (đọc K21, CAPA-20261216-01)",
    "thoi_diem": "2026-12-16T20:20:08",
+   "loai": "cau"
+  },
+  {
+   "ma": "hang_bang:danh-sach-cac-can-bo-tham-gia-thuc-hien-:1:8",
+   "bam": "ee27ebbe488c27e7",
+   "ket_qua": "dat",
+   "can_cu": "Đọc trọn đơn vị sau khi sửa theo quyết định của chủ nhiệm 19/12/2026 («phương án B»: chủ nhiệm kiêm trọn vai nhà thống kê, kể cả phân tích trên cơ sở dữ liệu đã khóa); đối chiếu nhất quán với mục 2.7, 2.7.1 Bảng 2.8, Phụ lục B/B1, Phụ lục F và bảng nhân lực; không còn câu cam kết chủ nhiệm không truy cập số liệu cấp cá nhân.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc từng đơn vị đã sửa",
+   "thoi_diem": "2026-12-19T08:10:13",
+   "loai": "hang_bang"
+  },
+  {
+   "ma": "cau:2.7:16",
+   "bam": "28c4f12ce1f2844d",
+   "ket_qua": "dat",
+   "can_cu": "Đọc trọn đơn vị sau khi sửa theo quyết định của chủ nhiệm 19/12/2026 («phương án B»: chủ nhiệm kiêm trọn vai nhà thống kê, kể cả phân tích trên cơ sở dữ liệu đã khóa); đối chiếu nhất quán với mục 2.7, 2.7.1 Bảng 2.8, Phụ lục B/B1, Phụ lục F và bảng nhân lực; không còn câu cam kết chủ nhiệm không truy cập số liệu cấp cá nhân.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc từng đơn vị đã sửa",
+   "thoi_diem": "2026-12-19T08:10:13",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:2.7.1:6",
+   "bam": "919010b4db881bbc",
+   "ket_qua": "dat",
+   "can_cu": "Đọc trọn đơn vị sau khi sửa theo quyết định của chủ nhiệm 19/12/2026 («phương án B»: chủ nhiệm kiêm trọn vai nhà thống kê, kể cả phân tích trên cơ sở dữ liệu đã khóa); đối chiếu nhất quán với mục 2.7, 2.7.1 Bảng 2.8, Phụ lục B/B1, Phụ lục F và bảng nhân lực; không còn câu cam kết chủ nhiệm không truy cập số liệu cấp cá nhân.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc từng đơn vị đã sửa",
+   "thoi_diem": "2026-12-19T08:10:13",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:2.7.1:7",
+   "bam": "15875f4756d72462",
+   "ket_qua": "dat",
+   "can_cu": "Đọc trọn đơn vị sau khi sửa theo quyết định của chủ nhiệm 19/12/2026 («phương án B»: chủ nhiệm kiêm trọn vai nhà thống kê, kể cả phân tích trên cơ sở dữ liệu đã khóa); đối chiếu nhất quán với mục 2.7, 2.7.1 Bảng 2.8, Phụ lục B/B1, Phụ lục F và bảng nhân lực; không còn câu cam kết chủ nhiệm không truy cập số liệu cấp cá nhân.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc từng đơn vị đã sửa",
+   "thoi_diem": "2026-12-19T08:10:13",
+   "loai": "cau"
+  },
+  {
+   "ma": "hang_bang:2.7.1:1:4",
+   "bam": "f588deeaad245b00",
+   "ket_qua": "dat",
+   "can_cu": "Đọc trọn đơn vị sau khi sửa theo quyết định của chủ nhiệm 19/12/2026 («phương án B»: chủ nhiệm kiêm trọn vai nhà thống kê, kể cả phân tích trên cơ sở dữ liệu đã khóa); đối chiếu nhất quán với mục 2.7, 2.7.1 Bảng 2.8, Phụ lục B/B1, Phụ lục F và bảng nhân lực; không còn câu cam kết chủ nhiệm không truy cập số liệu cấp cá nhân.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc từng đơn vị đã sửa",
+   "thoi_diem": "2026-12-19T08:10:13",
+   "loai": "hang_bang"
+  },
+  {
+   "ma": "hang_bang:2.7.1:1:7",
+   "bam": "835f6fce9c0fc34f",
+   "ket_qua": "dat",
+   "can_cu": "Đọc trọn đơn vị sau khi sửa theo quyết định của chủ nhiệm 19/12/2026 («phương án B»: chủ nhiệm kiêm trọn vai nhà thống kê, kể cả phân tích trên cơ sở dữ liệu đã khóa); đối chiếu nhất quán với mục 2.7, 2.7.1 Bảng 2.8, Phụ lục B/B1, Phụ lục F và bảng nhân lực; không còn câu cam kết chủ nhiệm không truy cập số liệu cấp cá nhân.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc từng đơn vị đã sửa",
+   "thoi_diem": "2026-12-19T08:10:13",
+   "loai": "hang_bang"
+  },
+  {
+   "ma": "hang_bang:2.7.1:1:9",
+   "bam": "b9e2bdf8bba0dbcd",
+   "ket_qua": "dat",
+   "can_cu": "Đọc trọn đơn vị sau khi sửa theo quyết định của chủ nhiệm 19/12/2026 («phương án B»: chủ nhiệm kiêm trọn vai nhà thống kê, kể cả phân tích trên cơ sở dữ liệu đã khóa); đối chiếu nhất quán với mục 2.7, 2.7.1 Bảng 2.8, Phụ lục B/B1, Phụ lục F và bảng nhân lực; không còn câu cam kết chủ nhiệm không truy cập số liệu cấp cá nhân.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc từng đơn vị đã sửa",
+   "thoi_diem": "2026-12-19T08:10:13",
+   "loai": "hang_bang"
+  },
+  {
+   "ma": "cau:2.7.1:14",
+   "bam": "394e5790fca0b258",
+   "ket_qua": "dat",
+   "can_cu": "Đọc trọn đơn vị sau khi sửa theo quyết định của chủ nhiệm 19/12/2026 («phương án B»: chủ nhiệm kiêm trọn vai nhà thống kê, kể cả phân tích trên cơ sở dữ liệu đã khóa); đối chiếu nhất quán với mục 2.7, 2.7.1 Bảng 2.8, Phụ lục B/B1, Phụ lục F và bảng nhân lực; không còn câu cam kết chủ nhiệm không truy cập số liệu cấp cá nhân.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc từng đơn vị đã sửa",
+   "thoi_diem": "2026-12-19T08:10:13",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:phu-luc-b-ban-thong-tin-va-phieu-dong-y-:15",
+   "bam": "f1dc41c0b95a648a",
+   "ket_qua": "dat",
+   "can_cu": "Đọc trọn đơn vị sau khi sửa theo quyết định của chủ nhiệm 19/12/2026 («phương án B»: chủ nhiệm kiêm trọn vai nhà thống kê, kể cả phân tích trên cơ sở dữ liệu đã khóa); đối chiếu nhất quán với mục 2.7, 2.7.1 Bảng 2.8, Phụ lục B/B1, Phụ lục F và bảng nhân lực; không còn câu cam kết chủ nhiệm không truy cập số liệu cấp cá nhân.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc từng đơn vị đã sửa",
+   "thoi_diem": "2026-12-19T08:10:13",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:phu-luc-b1-ban-thong-tin-phieu-dong-y-va:37",
+   "bam": "8c2c1729263db3a8",
+   "ket_qua": "dat",
+   "can_cu": "Đọc trọn đơn vị sau khi sửa theo quyết định của chủ nhiệm 19/12/2026 («phương án B»: chủ nhiệm kiêm trọn vai nhà thống kê, kể cả phân tích trên cơ sở dữ liệu đã khóa); đối chiếu nhất quán với mục 2.7, 2.7.1 Bảng 2.8, Phụ lục B/B1, Phụ lục F và bảng nhân lực; không còn câu cam kết chủ nhiệm không truy cập số liệu cấp cá nhân.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc từng đơn vị đã sửa",
+   "thoi_diem": "2026-12-19T08:10:13",
+   "loai": "cau"
+  },
+  {
+   "ma": "hang_bang:nhan-luc-va-phan-cong-nhiem-vu:1:8",
+   "bam": "24dd02bf4f17a240",
+   "ket_qua": "dat",
+   "can_cu": "Đọc trọn đơn vị sau khi sửa theo quyết định của chủ nhiệm 19/12/2026 («phương án B»: chủ nhiệm kiêm trọn vai nhà thống kê, kể cả phân tích trên cơ sở dữ liệu đã khóa); đối chiếu nhất quán với mục 2.7, 2.7.1 Bảng 2.8, Phụ lục B/B1, Phụ lục F và bảng nhân lực; không còn câu cam kết chủ nhiệm không truy cập số liệu cấp cá nhân.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc từng đơn vị đã sửa",
+   "thoi_diem": "2026-12-19T08:10:13",
+   "loai": "hang_bang"
+  },
+  {
+   "ma": "hang_bang:nhan-luc-va-phan-cong-nhiem-vu:1:14",
+   "bam": "7aa76f2dcc725a37",
+   "ket_qua": "dat",
+   "can_cu": "Đọc trọn đơn vị sau khi sửa theo quyết định của chủ nhiệm 19/12/2026 («phương án B»: chủ nhiệm kiêm trọn vai nhà thống kê, kể cả phân tích trên cơ sở dữ liệu đã khóa); đối chiếu nhất quán với mục 2.7, 2.7.1 Bảng 2.8, Phụ lục B/B1, Phụ lục F và bảng nhân lực; không còn câu cam kết chủ nhiệm không truy cập số liệu cấp cá nhân.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc từng đơn vị đã sửa",
+   "thoi_diem": "2026-12-19T08:10:13",
+   "loai": "hang_bang"
+  },
+  {
+   "ma": "cau:ke-hoach-quan-ly-du-lieu:13",
+   "bam": "8ed9125fee910c43",
+   "ket_qua": "dat",
+   "can_cu": "Đọc trọn đơn vị sau khi sửa theo quyết định của chủ nhiệm 19/12/2026 («phương án B»: chủ nhiệm kiêm trọn vai nhà thống kê, kể cả phân tích trên cơ sở dữ liệu đã khóa); đối chiếu nhất quán với mục 2.7, 2.7.1 Bảng 2.8, Phụ lục B/B1, Phụ lục F và bảng nhân lực; không còn câu cam kết chủ nhiệm không truy cập số liệu cấp cá nhân.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc từng đơn vị đã sửa",
+   "thoi_diem": "2026-12-19T08:10:13",
    "loai": "cau"
   }
  ]

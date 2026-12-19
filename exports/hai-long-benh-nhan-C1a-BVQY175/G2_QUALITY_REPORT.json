@@ -2,9 +2,9 @@
   "contract_version": "G2-2026.1",
   "study": "hai-long-benh-nhan-C1a-BVQY175",
   "gate": "G2",
-  "status": "DRAFT_NEEDS_HUMAN_COMPLETION",
+  "status": "READY_FOR_IRB_SUBMISSION",
   "package_checks_passed": true,
-  "package_ready_for_submission": false,
+  "package_ready_for_submission": true,
   "human_approval_complete": false,
   "automatic_criteria": [
     {
@@ -17,8 +17,8 @@
     {
       "id": "G2-AUTO-02",
       "label": "G1 đã được PI/methodologist xác nhận (chấm sống)",
-      "status": "REVIEW",
-      "evidence": "G1 chấm sống=DRAFT_READY_NEEDS_HUMAN_REVIEW",
+      "status": "PASS",
+      "evidence": "G1 chấm sống=PASS_G1_CONFIRMED",
       "action": "Hoàn tất xác nhận phương pháp G1; có thể soạn G2 song song nhưng chưa khóa."
     },
     {
@@ -89,7 +89,7 @@
       "label": "Mục WHO TRDS tự điền đã được PI khai (9 tiêu đề công khai, 12 tình trạng sức khỏe, 15 masking của RCT)",
       "status": "PASS",
       "evidence": "mục 9/12 (và masking RCT) đã do PI khai",
-      "action": "Khai gate_params.G2.public_title (ngôn ngữ đại chúng), gate_params.G2.health_condition và — với RCT — gate_params.G1.blinding, rồi chạy lại run_g2_auto.py để làm mới bản đăng ký."
+      "action": "Khai gate_params.G2.public_title (ngôn ngữ đại chúng), gate_params.G2.health_condition; với thử nghiệm (RCT, một nhánh, can thiệp không ngẫu nhiên) khai gate_params.G1.blinding và — ngoài RCT — gate_params.G2.primary_purpose; biến thể trước–sau/chuỗi thời gian khai gate_params.G1.interventional; rồi chạy lại run_g2_auto.py để làm mới bản đăng ký."
     },
     {
       "id": "G2-AUTO-10",
@@ -161,12 +161,17 @@
     "[CẦN CẬP NHẬT sau nghiên cứu, ngày đăng kết quả/tác phẩm,"
   ],
   "pending_actions": [
-    "Hoàn tất xác nhận phương pháp G1; có thể soạn G2 song song nhưng chưa khóa.",
     "Hội đồng/đầu mối được ủy quyền ghi quyết định bằng approve_gate.py.",
     "Người có thẩm quyền IRB tự ký; agent không được chạy lệnh phê duyệt."
   ],
   "attestation": {},
   "standards_basis": [
+    {
+      "standard": "DAMOCLES 2005",
+      "scope": "Hiến chương hội đồng giám sát dữ liệu khi kế hoạch an toàn khai CÓ lập DSMB/DMC (G2-AUTO-07)",
+      "pmid": "15721478",
+      "doi": "10.1016/S0140-6736(05)17965-3"
+    },
     {
       "standard": "WMA Declaration of Helsinki 2024",
       "scope": "Ethics review, consent, protocol amendments and registration before recruitment",
@@ -188,14 +193,24 @@
       "url": "https://www.who.int/tools/clinical-trials-registry-platform/network/who-data-set"
     },
     {
+      "standard": "CIOMS International Ethical Guidelines for Health-related Research Involving Humans (2016)",
+      "scope": "Đánh giá đạo đức, đồng thuận, nhóm dễ tổn thương và chia sẻ lợi ích trong nghiên cứu sức khoẻ",
+      "url": "https://cioms.ch/wp-content/uploads/2017/01/WEB-CIOMS-EthicalGuidelines.pdf"
+    },
+    {
       "standard": "Thông tư 43/2024/TT-BYT",
       "scope": "Tổ chức và hoạt động Hội đồng Đạo đức trong nghiên cứu y sinh học tại Việt Nam",
-      "url": "https://vbpl.vn/TW/Pages/vbpq-van-ban-goc.aspx?ItemID=172919"
+      "url": "https://vbpl.vn/van-ban/chi-tiet/thong-tu-so-thong-tu-43-2024-tt-byt-quy-dinh-viec-thanh-lap-to-chuc-va-hoat-dong-cua-hoi-dong-dao-duc-trong-nghien-cuu-y-sinh-hoc-do-bo-truong-bo-y-te-ban-hanh--172919"
     },
     {
       "standard": "Luật 91/2025/QH15 và Nghị định 356/2025/NĐ-CP",
       "scope": "Bảo vệ dữ liệu cá nhân tại Việt Nam",
       "url": "https://vanban.chinhphu.vn/?classid=1&docid=214590&pageid=27160&typegroup="
+    },
+    {
+      "standard": "ICMJE Recommendations (Updated January 2026)",
+      "scope": "NTC-G2-3: đăng ký thử nghiệm trước khi tuyển người tham gia đầu tiên",
+      "url": "https://www.icmje.org/recommendations/"
     }
   ],
   "scope_statement": "PASS_G2_APPROVED chỉ xác nhận dấu vết IRB/IEC, phiên bản và đăng ký đã cung cấp cho hệ thống. HMAC cục bộ không tự chứng minh tính độc lập của Hội đồng; hồ sơ gốc và quyết định thật vẫn phải được kiểm tra.",
