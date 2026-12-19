@@ -876,7 +876,7 @@ Các bước tuyển chọn được trình bày dưới đây với placeholder
 | Hội đồng chuyên gia chấm giá trị nội dung (6–10 người) | Chấm I-CVI/S-CVI; trả lời hai câu hỏi về tính bao phủ | C | Có – ≥ 2 đại diện người bệnh; ≤ 2 người thuộc Khoa C1a (mục 4.5.1) |
 | Bên thứ ba trích xuất HIS (Phòng CNTT/QLCL) | Cấp `ma_ban_kham` giả danh; trích thời gian chờ; trích số liệu tổng hợp nhóm bỏ dở lượt khám | R | Có – ngoài nhóm nghiên cứu; nhóm nghiên cứu không giữ bảng ghép (mục 4.6.3) |
 
-Số nhân lực thực tế mỗi vai trò được ấn định theo cỡ mẫu và lưu lượng khám. Điều tra viên độc lập ngoài khoa, nhà thống kê độc lập, tổ mở hòm phiếu hai người và tổ mã hóa ý kiến mở ngoài khoa là yêu cầu kiểm soát sai lệch và quản lý xung đột lợi ích cơ cấu (mục 4.11.1), không phải phân công hành chính có thể lược bớt cho gọn.
+Số nhân lực thực tế mỗi vai trò được ấn định theo cỡ mẫu và lưu lượng khám. Điều tra viên độc lập ngoài khoa, tổ mở hòm phiếu hai người và tổ mã hóa ý kiến mở ngoài khoa là yêu cầu kiểm soát sai lệch và quản lý xung đột lợi ích cơ cấu (mục 4.11.1), không phải phân công hành chính có thể lược bớt cho gọn.
 
 ## 6.2. Tiến độ
 

@@ -1,5 +1,5 @@
 # A3, HỒ SƠ ĐẠO ĐỨC & ĐĂNG KÝ NGHIÊN CỨU | hai-long-benh-nhan-C1a-BVQY175
-> Tạo tự động: 2026-12-03 19:30 | Theo Helsinki (WMA, bản sửa 2024) · ICH-GCP E6(R3) · TT43/2024/TT-BYT · Luật 91/2025/QH15
+> Tạo tự động: 2026-12-19 08:08 | Theo Helsinki (WMA, bản sửa 2024) · ICH-GCP E6(R3) · TT43/2024/TT-BYT · Luật 91/2025/QH15
 > [BẢN NHÁP TỰ ĐỘNG — DRAFT Phiên bản 1.0 chờ phê duyệt]
 > Cần bác sĩ/chủ nhiệm kiểm chứng, chỉnh sửa và ký trước khi nộp Hội đồng đạo đức.
 
@@ -140,7 +140,7 @@ TÓM TẮT ĐỀ CƯƠNG (DRAFT, ngôn ngữ hành chính)
 | 1 | Rò rỉ thông tin từ phiếu | Rất thấp | Nhẹ | Phiếu nặc danh ngay từ khâu phát, không thu tên/số điện thoại; ICF ký tên lưu TÁCH RIÊNG, không liên kết với phiếu |
 | 2 | Gánh nặng thời gian | Thấp | Không đáng kể | Phiếu tự điền ~15–20 phút tại khoa sau khi khám xong, MỘT lần; dừng bất kỳ lúc nào |
 | 3 | Ngại nhận xét về nhân viên y tế | Thấp | Nhẹ | Nặc danh, hòm phiếu kín; điều tra viên không thuộc kíp khám; khẳng định không ảnh hưởng chăm sóc |
-| 4 | Suy ngược lượt khám hoặc bác sĩ ngồi bàn từ số liệu ghép HIS | Rất thấp | Trung bình | Chỉ chuyển ngày trong tuần (không chuyển ngày theo lịch), khung giờ và mã bàn khám giả danh; bảng đối chiếu và bảng khóa mã bàn khám do Phòng CNTT/QLCL giữ rồi hủy; cơ sở dữ liệu lưu ngoài Khoa C1a, chủ nhiệm đề tài không truy cập số liệu cấp cá nhân; không tạo và không công bố kết quả theo bàn khám hay nhân viên |
+| 4 | Suy ngược lượt khám hoặc bác sĩ ngồi bàn từ số liệu ghép HIS | Rất thấp | Trung bình | Chỉ chuyển ngày trong tuần (không chuyển ngày theo lịch), khung giờ và mã bàn khám giả danh; bảng đối chiếu và bảng khóa mã bàn khám do Phòng CNTT/QLCL giữ rồi hủy; cơ sở dữ liệu lưu ngoài Khoa C1a, chủ nhiệm đề tài (kiêm nhà thống kê) chỉ truy cập cơ sở dữ liệu đã khóa, không định danh; không tạo và không công bố kết quả theo bàn khám hay nhân viên |
 
 | | **Lợi ích bù đắp** |
 |---|---|
@@ -208,7 +208,7 @@ Chúng tôi trân trọng mời Ông/Bà tham gia một nghiên cứu về sự 
  Ông/Bà không nhận được lợi ích trực tiếp về y khoa. Ý kiến của Ông/Bà giúp Bệnh viện cải tiến chất lượng phục vụ cho chính Ông/Bà và những người bệnh khác.
 
 4b. NGUỒN TÀI TRỢ VÀ XUNG ĐỘT LỢI ÍCH
- Nghiên cứu không có tài trợ bên ngoài; kinh phí do chủ nhiệm đề tài tự chi trả. Chủ nhiệm đề tài là bác sĩ của chính Khoa Khám bệnh C1a, đơn vị được đánh giá; vì vậy việc mời tham gia, phát và thu phiếu, mở hòm phiếu, nhập liệu, lưu giữ số liệu và mã hóa ý kiến đều do người không thuộc Khoa C1a thực hiện, và chủ nhiệm đề tài không xem phiếu cũng như số liệu riêng của từng người, chỉ nhận kết quả tổng hợp.
+ Nghiên cứu không có tài trợ bên ngoài; kinh phí do chủ nhiệm đề tài tự chi trả. Chủ nhiệm đề tài là bác sĩ của chính Khoa Khám bệnh C1a, đơn vị được đánh giá; vì vậy việc mời tham gia, phát và thu phiếu, mở hòm phiếu, nhập liệu, lưu giữ số liệu và mã hóa ý kiến đều do người không thuộc Khoa C1a thực hiện; chủ nhiệm đề tài không xem phiếu đã điền, và khi phân tích (chủ nhiệm kiêm nhà thống kê) chỉ dùng số liệu đã nhập, không có tên hay thông tin nhận diện, không tạo kết quả theo từng bàn khám hay từng nhân viên.
 
 4c. HỖ TRỢ/BỒI DƯỠNG KHI THAM GIA
  Ông/Bà không phải trả bất kỳ chi phí nào và không nhận khoản bồi dưỡng nào khi tham gia.
@@ -366,9 +366,9 @@ KẾ HOẠCH QUẢN LÝ DỮ LIỆU, Cấp IRB
 2. THU THẬP:
  Công cụ: ☐ REDCap ☐ Google Forms (institutional) ☐ Phiếu giấy
  ☑ Phiếu giấy (nặc danh, tự điền tại khoa)
- Phân quyền truy cập: theo bảng phân quyền cố định trong đề cương (Phụ lục F); chủ nhiệm đề tài không có tài
- khoản truy cập số liệu cấp cá nhân, chỉ nhận kết quả tổng hợp do nhà thống kê xuất; điều tra viên không
- truy cập
+ Phân quyền truy cập: theo bảng phân quyền cố định trong đề cương (Phụ lục F); chủ nhiệm đề tài (kiêm nhà
+ thống kê) chỉ được cấp tài khoản chỉ đọc vào cơ sở dữ liệu đã khóa, không chứa thông tin định danh, sau
+ khi khóa kế hoạch phân tích và cơ sở dữ liệu; điều tra viên không truy cập
  Cấp quyền: người giữ dữ liệu độc lập (Phòng CNTT hoặc Phòng QLCL, không thuộc Khoa C1a); thay đổi bảng phân
  quyền trình Hội đồng Y đức trước khi áp dụng
 
@@ -497,9 +497,10 @@ B2. XUNG ĐỘT LỢI ÍCH CẤU TRÚC/THỂ CHẾ (theo hồ sơ đề tài):
 ☑ Có → Chủ nhiệm đề tài công tác tại chính Khoa Khám bệnh C1a, đơn vị được đánh giá; người bệnh được mời là
  người bệnh của khoa và người được nhận xét là đồng nghiệp của chủ nhiệm. Kinh phí tự túc nên các vai trò cần
  độc lập nhận thù lao từ kinh phí của chủ nhiệm. Quản lý: người ngoài khoa mời, lấy đồng ý, thu phiếu, mở hòm,
- nhập liệu, mã hóa ý kiến; người giữ dữ liệu độc lập lưu cơ sở dữ liệu ngoài khoa và cấp quyền; chủ nhiệm
- không truy cập số liệu cấp cá nhân; thù lao ấn định trước, không phụ thuộc kết quả; người giám sát độc lập
- kiểm tra và báo cáo Hội đồng Y đức cùng báo cáo tiến độ hằng năm (mục 2.7.1 và Bảng 2.8 đề cương).
+ nhập liệu, mã hóa ý kiến; người giữ dữ liệu độc lập lưu cơ sở dữ liệu ngoài khoa và cấp quyền; chủ nhiệm kiêm
+ nhà thống kê, chỉ truy cập cơ sở dữ liệu đã khóa (không định danh, mã bàn khám giả danh) theo kế hoạch đã
+ khóa; thù lao ấn định trước, không phụ thuộc kết quả; người giám sát độc lập kiểm tra và báo cáo Hội đồng Y
+ đức cùng báo cáo tiến độ hằng năm (mục 2.7.1 và Bảng 2.8 đề cương).
 
 C. NGUỒN TÀI TRỢ:
  Tài trợ chính: Không có tài trợ bên ngoài — kinh phí tự túc (chủ nhiệm đề tài tự chi trả)
