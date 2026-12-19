@@ -183,7 +183,7 @@ Kính gửi Ông/Bà,
 Chúng tôi trân trọng mời Ông/Bà tham gia một nghiên cứu về sự hài lòng của người bệnh tại Khoa Khám bệnh C1a. Xin Ông/Bà đọc kỹ (hoặc nghe điều tra viên đọc) các thông tin dưới đây trước khi quyết định. Ông/Bà có thể đặt bất kỳ câu hỏi nào.
 
 1. MỤC ĐÍCH NGHIÊN CỨU
- Nghiên cứu nhằm tìm hiểu mức độ hài lòng của người bệnh đối với lần khám tại Khoa Khám bệnh C1a – từ khâu đăng ký, thời gian chờ, cơ sở vật chất, thái độ và năng lực của nhân viên y tế, chi phí đến kết quả khám – và các yếu tố liên quan, để Bệnh viện cải tiến chất lượng phục vụ. Nghiên cứu dự kiến có khoảng 1.000 người bệnh tham gia.
+ Nghiên cứu nhằm tìm hiểu mức độ hài lòng của người bệnh đối với lần khám tại Khoa Khám bệnh C1a – từ khâu đăng ký, thời gian chờ, cơ sở vật chất, thái độ và năng lực của nhân viên y tế, chi phí đến kết quả khám – và các yếu tố liên quan, để Bệnh viện cải tiến chất lượng phục vụ. Nghiên cứu dự kiến có khoảng 1.000 người bệnh tham gia. Nếu Ông/Bà được mời trong buổi chạy thử quy trình trước khi thu thập chính thức (khoảng 40 lượt mời), phiếu của Ông/Bà chỉ dùng để đánh giá tính khả thi của quy trình, không gộp vào số liệu chính, và Ông/Bà sẽ không được mời lại; mọi nội dung khác của bản thông tin này áp dụng như nhau.
  Ông/Bà được mời vì là người bệnh từ đủ 18 tuổi, vừa hoàn thành lượt khám tại Khoa và được chọn ngẫu nhiên theo quy trình chọn mẫu của nghiên cứu.
 
 1b. NGƯỜI THỰC HIỆN NGHIÊN CỨU
@@ -195,12 +195,12 @@ Chúng tôi trân trọng mời Ông/Bà tham gia một nghiên cứu về sự 
  - Tự điền một phiếu khảo sát không ghi họ tên tại khu vực chờ, mất khoảng 15–20 phút, một lần duy nhất ngay trong lượt khám hôm nay;
  - Bỏ phiếu khảo sát vào hòm phiếu kín.
  Ông/Bà không phải đến bệnh viện thêm lần nào và không phải làm thêm xét nghiệm hay thủ thuật nào.
- Phiếu khảo sát chỉ mang một mã nghiên cứu. Khi phát phiếu, điều tra viên ghi mã này cùng số thứ tự khám, ngày khám của Ông/Bà và giờ phát phiếu lên một phiếu ghép riêng, không ghi họ tên; cuối buổi, phiếu ghép được niêm phong và giao cho nhân viên được ủy quyền của Phòng Công nghệ thông tin/Quản lý chất lượng. Điều tra viên không giữ bản sao phiếu ghép, không tham gia mở hòm chứa phiếu do mình phát và không nhập số liệu. Nhân viên được ủy quyền của Phòng Công nghệ thông tin/Quản lý chất lượng dùng mã này để lấy từ hệ thống thông tin bệnh viện (HIS) một số thông tin về lượt khám của Ông/Bà: số phút chờ khám (tính từ lúc lấy số, và tính lại sau khi trừ khoảng thời gian trước giờ khoa bắt đầu gọi khám, trước giờ hẹn khám nếu có và giờ nghỉ trưa, kèm ghi nhận lượt chờ có rơi vào các khoảng này hay không), bàn khám (dưới dạng mã), ngày trong tuần và khung giờ khám (không chuyển ngày khám cụ thể), có làm xét nghiệm/chẩn đoán hình ảnh hay không và số quầy phải qua. Chỉ các thông tin này được chuyển cho nhóm nghiên cứu, kèm mã nghiên cứu. Nhóm nghiên cứu không nhận họ tên, số hồ sơ bệnh án hay thông tin về bệnh của Ông/Bà. Bảng đối chiếu mã do Phòng Công nghệ thông tin/Quản lý chất lượng giữ và hủy trong vòng 30 ngày.
+ Phiếu khảo sát chỉ mang một mã nghiên cứu. Khi phát phiếu, điều tra viên ghi mã này cùng số thứ tự khám, ngày khám của Ông/Bà và giờ phát phiếu lên một phiếu ghép riêng, không ghi họ tên; cuối buổi, phiếu ghép được niêm phong và giao cho nhân viên được ủy quyền của Phòng Công nghệ thông tin/Quản lý chất lượng. Điều tra viên không giữ bản sao phiếu ghép, không tham gia mở hòm chứa phiếu do mình phát và không nhập số liệu. Nhân viên được ủy quyền của Phòng Công nghệ thông tin/Quản lý chất lượng dùng mã này để lấy từ hệ thống thông tin bệnh viện (HIS) một số thông tin về lượt khám của Ông/Bà: số phút chờ khám (tính từ lúc lấy số, và tính lại sau khi trừ khoảng thời gian trước giờ khoa bắt đầu gọi khám, trước giờ hẹn khám nếu có và giờ nghỉ trưa, kèm ghi nhận lượt chờ có rơi vào các khoảng này hay không), bàn khám (dưới dạng mã), ngày trong tuần và khung giờ khám (không chuyển ngày khám cụ thể), có làm xét nghiệm/chẩn đoán hình ảnh hay không và số quầy phải qua. Chỉ các thông tin này được chuyển cho nhóm nghiên cứu, kèm mã nghiên cứu. Nhóm nghiên cứu không nhận họ tên, số hồ sơ bệnh án hay thông tin về bệnh của Ông/Bà. Bảng đối chiếu mã do Phòng Công nghệ thông tin/Quản lý chất lượng giữ và hủy trong vòng 30 ngày sau khi hoàn tất đối chiếu và làm sạch số liệu.
 
 3. RỦI RO VÀ BẤT TIỆN CÓ THỂ XẢY RA
  Nghiên cứu chỉ hỏi ý kiến, không can thiệp vào việc khám chữa bệnh.
  - Mất khoảng 15–20 phút để điền phiếu; Ông/Bà có thể dừng bất cứ lúc nào.
- - Nguy cơ lộ thông tin rất thấp: phiếu khảo sát không ghi họ tên; phiếu đồng ý có chữ ký được cất giữ riêng, không gắn với phiếu khảo sát.
+ - Nguy cơ lộ thông tin thấp: phiếu khảo sát không ghi họ tên; phiếu đồng ý có chữ ký được cất giữ riêng, không gắn với phiếu khảo sát; thông tin lấy từ hệ thống thông tin bệnh viện được ghép theo cách giả danh hóa có kiểm soát (mục 2).
  - Một số câu hỏi về thu nhập hoặc chi phí có thể khiến Ông/Bà ngại trả lời: Ông/Bà có thể bỏ qua bất kỳ câu nào không muốn trả lời.
  - Ông/Bà có thể ngại nhận xét về nhân viên y tế: phiếu không ghi tên, bỏ vào hòm kín, người thu phiếu không thuộc Khoa; ý kiến của Ông/Bà không ảnh hưởng đến việc khám chữa bệnh.
 
@@ -217,12 +217,13 @@ Chúng tôi trân trọng mời Ông/Bà tham gia một nghiên cứu về sự 
  - Phiếu khảo sát không ghi họ tên, số điện thoại, địa chỉ, số thẻ bảo hiểm y tế hay số hồ sơ bệnh án.
  - Thông tin lấy từ hệ thống thông tin bệnh viện được ghép theo cách giả danh hóa có kiểm soát như mô tả ở mục 2.
  - Số liệu được lưu trữ an toàn (ổ đĩa mã hóa) ngoài Khoa C1a, do người giữ dữ liệu không thuộc Khoa quản lý; chỉ những
-   người được phân quyền trong nhóm nghiên cứu được tiếp cận; lưu 2 năm sau khi kết thúc nghiên cứu rồi hủy.
+   người được giao nhiệm vụ trong nghiên cứu được tiếp cận, mỗi người chỉ ở phần việc của mình.
+ - Tự đánh giá sức khỏe trên phiếu và thông tin có làm xét nghiệm/chẩn đoán hình ảnh hay không là thông tin về sức khỏe, được bảo vệ ở mức dành cho dữ liệu cá nhân nhạy cảm.
  - Kết quả chỉ công bố dưới dạng số liệu tổng hợp; không ai có thể nhận ra câu trả lời của Ông/Bà.
  - Thông tin cá nhân được bảo vệ theo Luật Bảo vệ dữ liệu cá nhân số 91/2025/QH15.
 
 6. QUYỀN TỰ NGUYỆN VÀ RÚT LUI
- Việc tham gia hoàn toàn tự nguyện. Nếu Ông/Bà không tham gia hoặc dừng giữa chừng, việc khám chữa bệnh và mọi quyền lợi của Ông/Bà tại Bệnh viện không bị ảnh hưởng. Ông/Bà có thể dừng bất cứ lúc nào trước khi bỏ phiếu vào hòm, không cần giải thích lý do. Sau khi phiếu đã được bỏ vào hòm, vì phiếu không ghi tên nên không thể tìm lại để rút riêng phiếu của Ông/Bà.
+ Việc tham gia hoàn toàn tự nguyện. Nếu Ông/Bà không tham gia hoặc dừng giữa chừng, việc khám chữa bệnh và mọi quyền lợi của Ông/Bà tại Bệnh viện không bị ảnh hưởng. Ông/Bà có thể dừng bất cứ lúc nào trước khi bỏ phiếu vào hòm, không cần giải thích lý do. Sau khi phiếu đã được bỏ vào hòm, vì phiếu không ghi tên nên nhóm nghiên cứu không thể tìm lại để rút riêng phiếu của Ông/Bà; bảng đối chiếu mã nghiên cứu với số thứ tự khám do Phòng Công nghệ thông tin/Quản lý chất lượng giữ chỉ được dùng để ghép thời gian chờ, không dùng để tìm lại phiếu của từng người, và được hủy trong vòng 30 ngày sau khi hoàn tất đối chiếu và làm sạch số liệu.
 
 6c. BỒI THƯỜNG KHI CÓ TỔN HẠI
  Đây là nghiên cứu quan sát nguy cơ tối thiểu, không có thủ thuật hay can thiệp nào ngoài khám chữa bệnh thường quy. Nếu xảy ra tổn hại liên quan trực tiếp đến việc tham gia nghiên cứu, Bệnh viện Quân y 175 xử trí theo quy trình khám chữa bệnh thường quy; nghiên cứu không có bảo hiểm riêng.
@@ -265,7 +266,7 @@ Institution: Outpatient Examination Department C1a, On-Demand Examination and Tr
 Principal Investigator: Nguyễn Hà Luân, MD, Specialist Level I (BS.CKI)
 
 1. PURPOSE
- This study aims to find out how satisfied patients are with their visit to Outpatient Examination Department C1a – registration, waiting time, facilities, staff attitude and competence, costs and results – and which factors are related to satisfaction, so that the hospital can improve its services. About 1,000 patients are expected to take part.
+ This study aims to find out how satisfied patients are with their visit to Outpatient Examination Department C1a – registration, waiting time, facilities, staff attitude and competence, costs and results – and which factors are related to satisfaction, so that the hospital can improve its services. About 1,000 patients are expected to take part. If you are invited during the trial run of the procedures before the main data collection (about 40 invitations), your questionnaire will be used only to assess the feasibility of the procedures, will not be pooled with the main data, and you will not be invited again; everything else in this information sheet applies in the same way.
  You are invited because you are aged 18 years or older, have just completed your visit, and were selected at random by the study's sampling procedure.
 
 1b. STUDY INVESTIGATOR
@@ -277,12 +278,12 @@ Principal Investigator: Nguyễn Hà Luân, MD, Specialist Level I (BS.CKI)
  - complete, by yourself, one questionnaire that does not ask for your name, in the waiting area (about 15–20 minutes, once only, during today's visit);
  - put the questionnaire into a sealed ballot box.
  You will not need any additional visit, test or procedure.
- The questionnaire carries only a study code. When handing out the questionnaire, the data collector writes this code, your queue number, the visit date and the time of hand-out on a separate linkage slip that carries no name; at the end of the session the slips are sealed and handed to authorised staff of the IT/Quality Management department. The data collector keeps no copy of the slips, does not open the ballot boxes containing the questionnaires he or she handed out and does not enter data. Authorised staff of the IT/Quality Management department use this code to retrieve from the hospital information system (HIS) some information about your visit: waiting time in minutes (counted from taking the queue number, and recounted after removing the time before the department starts calling patients, the time before your appointment if you have one, and the lunch break, with a note of whether your wait fell into these periods), the examination desk (as a code), day of the week (not the calendar date) and time slot, whether laboratory or imaging tests were done, and the number of counters visited. Only this information is passed to the research team, together with the study code. The research team never receives your name, medical record number or any information about your illness. The matching table is kept by IT/Quality Management and destroyed within 30 days.
+ The questionnaire carries only a study code. When handing out the questionnaire, the data collector writes this code, your queue number, the visit date and the time of hand-out on a separate linkage slip that carries no name; at the end of the session the slips are sealed and handed to authorised staff of the IT/Quality Management department. The data collector keeps no copy of the slips, does not open the ballot boxes containing the questionnaires he or she handed out and does not enter data. Authorised staff of the IT/Quality Management department use this code to retrieve from the hospital information system (HIS) some information about your visit: waiting time in minutes (counted from taking the queue number, and recounted after removing the time before the department starts calling patients, the time before your appointment if you have one, and the lunch break, with a note of whether your wait fell into these periods), the examination desk (as a code), day of the week (not the calendar date) and time slot, whether laboratory or imaging tests were done, and the number of counters visited. Only this information is passed to the research team, together with the study code. The research team never receives your name, medical record number or any information about your illness. The matching table is kept by IT/Quality Management and destroyed within 30 days after linkage and data cleaning are complete.
 
 3. RISKS AND DISCOMFORTS
  The study only asks for your opinion; it does not change your medical care.
  - Completing the questionnaire takes about 15–20 minutes; you may stop at any time.
- - The risk of disclosure is very low: the questionnaire does not record your name, and the signed consent form is stored separately and is not linked to the questionnaire.
+ - The risk of disclosure is low: the questionnaire does not record your name; the signed consent form is stored separately and is not linked to the questionnaire; information from the hospital information system is linked by controlled pseudonymisation (section 2).
  - Some questions on income or costs may feel sensitive: you may skip any question.
  - You may feel uneasy commenting on staff: the questionnaire is unnamed, goes into a sealed box and is collected by people outside the department; your answers will not affect your care.
 
@@ -290,7 +291,7 @@ Principal Investigator: Nguyễn Hà Luân, MD, Specialist Level I (BS.CKI)
  There is no direct medical benefit to you. Your views will help the hospital improve its services for you and for other patients.
 
 4b. FUNDING AND CONFLICTS OF INTEREST
- The study has no external funding; it is self-funded by the principal investigator. The principal investigator is a physician of Department C1a, the unit being evaluated; therefore invitation, questionnaire distribution and collection, ballot-box opening, data entry, data custody and coding of comments are all done by people from outside Department C1a, and the principal investigator does not see the questionnaires or any individual's data, only aggregate results.
+ The study has no external funding; it is self-funded by the principal investigator. The principal investigator is a physician of Department C1a, the unit being evaluated; therefore invitation, questionnaire distribution and collection, ballot-box opening, data entry, data custody and coding of comments are all done by people from outside Department C1a; the principal investigator does not see completed questionnaires and, when analysing the data (as the study statistician), uses only the entered data without names or identifying information and produces no results by examination desk or by staff member.
 
 4c. PAYMENT OR SUPPORT FOR PARTICIPATION
  You will not pay anything and will not receive any payment for taking part.
@@ -298,13 +299,14 @@ Principal Investigator: Nguyễn Hà Luân, MD, Specialist Level I (BS.CKI)
 5. CONFIDENTIALITY
  - The questionnaire does not record your name, telephone number, address, health insurance number or medical record number.
  - Information from the hospital information system is linked by controlled pseudonymisation as described in section 2.
- - Data are stored securely (encrypted) outside Department C1a by an independent data custodian; only authorised members
-   of the research team have access; kept for 2 years after the end of the study and then destroyed.
+ - Data are stored securely (encrypted) outside Department C1a by an independent data custodian; only people assigned a task
+   in the study have access, each only to the part needed for that task.
+ - Your self-rated health and whether laboratory or imaging tests were done are health information and are protected at the level required for sensitive personal data.
  - Results are published only in aggregate form; no one will be able to identify your answers.
  - Your personal data are protected under the Vietnamese Personal Data Protection Law No. 91/2025/QH15.
 
 6. VOLUNTARY PARTICIPATION AND WITHDRAWAL
- Participation is entirely voluntary. Declining or stopping will not affect your medical care or any of your rights at the hospital. You may stop at any time before putting the questionnaire into the box, without giving a reason. Because the questionnaire carries no name, once it is in the box it cannot be traced and withdrawn individually.
+ Participation is entirely voluntary. Declining or stopping will not affect your medical care or any of your rights at the hospital. You may stop at any time before putting the questionnaire into the box, without giving a reason. Because the questionnaire carries no name, once it is in the box the research team cannot trace it to withdraw it individually; the table matching study codes to queue numbers, kept by IT/Quality Management, is used only to link waiting times, is not used to trace anyone's questionnaire, and is destroyed within 30 days after linkage and data cleaning are complete.
 
 6c. COMPENSATION FOR INJURY
  This is a minimal-risk observational study with no procedures or interventions beyond routine care. If harm directly related to participation occurs, Military Hospital 175 will manage it under its routine clinical care procedures; the study has no separate insurance.
@@ -344,7 +346,7 @@ Signature of person obtaining consent: _______________  Date: ___/___/______
 - **Kiểm chứng chất lượng thu thập:** Mở hòm phiếu bằng tổ hai người (một điều tra viên ngoài khoa và một đại diện Phòng Kế hoạch tổng hợp hoặc Phòng QLCL), lập biên bản; kiểm tra ngẫu nhiên việc tuân thủ quy trình chọn mẫu, phát và thu phiếu _(nguồn: đề cương nộp 4.7 bước 10 + Bảng 4.6)_
 - **Ghép dữ liệu từ nguồn khác:** Mốc thời gian chờ và số liệu tổng hợp người bỏ về do Phòng CNTT/QLCL trích xuất từ HIS/eHospital, ghép với phiếu qua mã bàn khám giả danh _(nguồn: đề cương nộp 4.6.3; G1 data_collection_method)_
 - **Bảng nối / đối chiếu mã:** Bảng đối chiếu do Phòng CNTT/QLCL giữ, hủy trong vòng 30 ngày sau khi hoàn tất đối chiếu và làm sạch số liệu, có biên bản hủy _(nguồn: đề cương nộp 4.6.3 bước 5; phiếu thông tin G2)_
-- **Thời hạn lưu trữ:** Số liệu giấy và điện tử lưu 2 năm sau khi kết thúc nghiên cứu _(nguồn: đề cương nộp 6.5; phiếu thông tin G2)_
+- **Thời hạn lưu trữ:** Không quy định thời hạn lưu trữ _(nguồn: quyết định chủ nhiệm 19/12/2026; đề cương nộp 6.5; phiếu thông tin G2)_
 - **Hủy dữ liệu:** Phiếu giấy hủy bằng máy hủy tài liệu, tệp điện tử xóa an toàn, có biên bản _(nguồn: đề cương nộp 6.5)_
 - **Mã hoá câu hỏi mở:** Câu hỏi mở do hai người không thuộc Khoa C1a mã hóa độc lập; bất đồng do người thứ ba ngoài khoa phân xử; chủ nhiệm không tham gia _(nguồn: đề cương nộp 4.7 bước 11 + Bảng 4.6)_
 
@@ -391,8 +393,8 @@ KẾ HOẠCH QUẢN LÝ DỮ LIỆU, Cấp IRB
  lưu nhật ký truy cập
  Bảo mật: AES-256 · mật khẩu cấp người dùng · VPN (nếu từ xa)
  Sao lưu: hằng tuần, 2 bản độc lập, do người giữ dữ liệu độc lập quản lý
- Thời gian lưu: 2 năm sau kết thúc nghiên cứu
- (thời hạn đã chốt của đề tài; chỉ lưu trong thời gian phù hợp với mục đích xử lý —
+ Thời gian lưu: không quy định thời hạn
+ (quyết định đã chốt của đề tài; chỉ lưu trong thời gian phù hợp với mục đích xử lý —
  Luật 91/2025/QH15, Điều 3 khoản 3)
 
 5. CHIA SẺ / MỞ DỮ LIỆU:
@@ -416,7 +418,7 @@ KẾ HOẠCH QUẢN LÝ DỮ LIỆU, Cấp IRB
 7. CUỐI NGHIÊN CỨU:
  ∎ Phiếu ghép, bảng đối chiếu và bảng khóa mã bàn khám: Phòng CNTT/QLCL hủy trong vòng 30 ngày sau khi
    hoàn tất đối chiếu và làm sạch số liệu (bảng khóa mã bàn khám hủy cùng bảng đối chiếu cuối cùng), có biên bản
- ∎ Bộ số liệu giả danh hóa, phiếu giấy và bản sao lưu: lưu 2 năm sau khi kết thúc nghiên cứu, sau đó phiếu
+ ∎ Bộ số liệu giả danh hóa, phiếu giấy và bản sao lưu: không quy định thời hạn lưu trữ; khi hủy, phiếu
    giấy hủy bằng máy hủy tài liệu, tệp điện tử và bản sao lưu xóa an toàn, có biên bản (người giữ dữ liệu độc lập thực hiện)
 ---
 "DRAFT, Cần chủ nhiệm kiểm chứng và DMP Luật 91/2025 hoàn chỉnh."
