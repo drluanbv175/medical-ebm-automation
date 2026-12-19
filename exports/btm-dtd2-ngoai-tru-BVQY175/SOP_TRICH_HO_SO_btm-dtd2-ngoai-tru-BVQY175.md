@@ -2,7 +2,7 @@
 
 **Đề tài:** Thực trạng phát hiện và điều trị bảo vệ thận ở bệnh nhân đái tháo đường típ 2 điều trị ngoại trú tại Bệnh viện Quân y 175 theo KDIGO 2022, KDIGO 2024 và ADA 2026 (mã `btm-dtd2-ngoai-tru-BVQY175`)
 
-**Mã quy trình:** SOP-TR-01 · **Phiên bản:** 1.2 (sửa ngày 19/12/2026: thay REDCap bằng hệ nhập liệu cục bộ — bệnh viện chưa có REDCap, chủ nhiệm quyết ngày 23/11/2026; vai nhà thống kê do chủ nhiệm kiêm nhiệm — phương án B ngày 19/12/2026. Trước đó, phiên bản 1.1 (bản soạn ngày 28/10/2026; bổ sung kiểm định phiếu trích ngày 20/11/2026; sửa mục 6.3 phần B, phần D và mục 8 theo QĐ-2, QĐ-4 của chủ nhiệm ngày 12/12/2026, CAPA-20261212-01)) · **Trạng thái:** bản 1.2 chờ chủ nhiệm duyệt; bản 1.1: chủ nhiệm đề tài đã duyệt C1–C3 ngày 28/10/2026 (nguyên văn «Áp dụng C1–C3»); ban hành khi Hội đồng duyệt đề cương
+**Mã quy trình:** SOP-TR-01 · **Phiên bản:** 1.2 (sửa ngày 19/12/2026: thay REDCap bằng hệ nhập liệu cục bộ — bệnh viện chưa có REDCap, chủ nhiệm quyết ngày 23/11/2026; vai nhà thống kê do chủ nhiệm kiêm nhiệm — phương án B ngày 19/12/2026. Trước đó, phiên bản 1.1 (bản soạn ngày 28/10/2026; bổ sung kiểm định phiếu trích ngày 20/11/2026; sửa mục 6.3 phần B, phần D và mục 8 theo QĐ-2, QĐ-4 của chủ nhiệm ngày 12/12/2026, CAPA-20261212-01)) · **Trạng thái:** chủ nhiệm đề tài đã duyệt bản 1.2 ngày 19/12/2026 (nguyên văn «Duyệt theo khuyến nghị» — gói `audit/GOI-XAC-NHAN-C1A-BTM_20261219.md` mục 11); bản 1.1: chủ nhiệm đề tài đã duyệt C1–C3 ngày 28/10/2026 (nguyên văn «Áp dụng C1–C3»); ban hành khi Hội đồng duyệt đề cương
 
 **Căn cứ:**
 - thiết kế, chọn mẫu, cách thu thập, bảng sai lệch và sổ rủi ro đã chốt ở G1 (dấu 91fc5cdaaa5a689c);
