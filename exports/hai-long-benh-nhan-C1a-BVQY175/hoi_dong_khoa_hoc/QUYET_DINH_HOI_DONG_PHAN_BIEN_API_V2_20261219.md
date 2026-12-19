@@ -319,6 +319,60 @@
   - Cũ: Department C1a, and the principal investigator does not see the questionnaires or any individual's data, only aggregate results.
   - Mới: Department C1a; the principal investigator does not see completed questionnaires and, when analysing the data (as the study statistician), uses only the entered data without names or identifying information and produces no results by examination desk or by staff member.
 
+### Q7 — Bỏ hẳn thời hạn lưu trữ (quyết định chủ nhiệm 19/12/2026)
+
+- Quyết định: Bỏ thời hạn lưu trữ 2 năm. Nguyên văn chủ nhiệm: «Không qui định thời gian lưu trữ»; «bỏ hẳn thời hạn lưu trữ».
+- Căn cứ: lời chủ nhiệm trong phiên 19/12/2026. Nguồn quyết định đã chốt `_quy-trinh-du-lieu.csv` mục `luu_tru` đổi thành «Không quy định thời hạn lưu trữ» (nguồn: quyết định chủ nhiệm 19/12/2026); các tài liệu sinh từ bảng này (G2 tài liệu 6, DMP G5) đổi theo.
+- Căn cứ: Phạm vi bỏ là đúng cụm thời hạn và các câu viện dẫn thời hạn đó; không bỏ phân quyền truy cập, cách hủy, cam kết bên nhận dữ liệu, căn cứ Luật 91/2025/QH15.
+- Hệ quả cần biết: phiếu thông tin cho người bệnh (Phụ lục B, B1; G2 tài liệu 4, 5) không còn nêu số liệu được lưu bao lâu và hủy khi nào; việc chia sẻ bộ số liệu sau công bố không còn giới hạn bởi thời hạn lưu trữ (vẫn cần Hội đồng Y đức cho phép và bên nhận ký thỏa thuận).
+- Thay ở `DE_CUONG_NOP_HOI_DONG_hai-long-benh-nhan-C1a-BVQY175.md` dòng 1184
+  - Cũ: mỗi người chỉ ở phần việc của mình, lưu trong 2 năm sau khi kết thúc nghiên cứu rồi hủy. Sau khi kết quả đã được công bố và trong thời gian lưu trữ nói trên, bộ số liệu
+  - Mới: mỗi người chỉ ở phần việc của mình. Sau khi kết quả đã được công bố, bộ số liệu
+- Thay ở `DE_CUONG_NOP_HOI_DONG_hai-long-benh-nhan-C1a-BVQY175.md` dòng 1184
+  - Cũ: hủy số liệu khi đã dùng xong, chậm nhất khi hết thời hạn lưu trữ 2 năm nói trên.
+  - Mới: hủy số liệu khi đã dùng xong.
+- Thay ở `DE_CUONG_NOP_HOI_DONG_hai-long-benh-nhan-C1a-BVQY175.md` dòng 1240
+  - Cũ: được tiếp cận, lưu 2 năm sau khi kết thúc nghiên cứu rồi hủy. Kết quả chỉ được trình bày
+  - Mới: được tiếp cận. Kết quả chỉ được trình bày
+- Thay ở `DE_CUONG_NOP_HOI_DONG_hai-long-benh-nhan-C1a-BVQY175.md` dòng 1526
+  - Cũ: bàn giao cơ sở dữ liệu đã khóa cho nhà thống kê; hủy số liệu khi hết thời hạn lưu trữ |
+  - Mới: bàn giao cơ sở dữ liệu đã khóa cho nhà thống kê; hủy số liệu |
+- Thay ở `DE_CUONG_NOP_HOI_DONG_hai-long-benh-nhan-C1a-BVQY175.md` dòng 1601
+  - Cũ: việc chia sẻ chỉ thực hiện trong thời hạn lưu trữ nêu dưới đây và đã được thông báo cho người tham gia
+  - Mới: việc chia sẻ đã được thông báo cho người tham gia
+- Thay ở `DE_CUONG_NOP_HOI_DONG_hai-long-benh-nhan-C1a-BVQY175.md` dòng 1601
+  - Cũ: hủy mọi bản sao khi hoàn thành mục đích đó, chậm nhất vào ngày hết thời hạn lưu trữ của đề tài, có văn bản xác nhận hủy
+  - Mới: hủy mọi bản sao khi hoàn thành mục đích đó, có văn bản xác nhận hủy
+- Thay ở `DE_CUONG_NOP_HOI_DONG_hai-long-benh-nhan-C1a-BVQY175.md` dòng 1603
+  - Cũ: **Thời hạn lưu trữ và hủy:** số liệu giấy và điện tử được lưu 2 năm sau khi kết thúc nghiên cứu, sau đó phiếu giấy được hủy
+  - Mới: **Thời hạn lưu trữ và hủy:** không quy định thời hạn lưu trữ; khi hủy, phiếu giấy được hủy
+- Thay ở `G2_A3_ETHICS_PACKAGE_hai-long-benh-nhan-C1a-BVQY175.md` và `study_meta.json → gate_params.G2.da_soan.tl4`
+  - Cũ: mỗi người chỉ ở phần việc của mình; lưu 2 năm sau khi kết thúc nghiên cứu rồi hủy.
+  - Mới: mỗi người chỉ ở phần việc của mình.
+- Thay ở `G2_A3_ETHICS_PACKAGE_hai-long-benh-nhan-C1a-BVQY175.md` và `study_meta.json → gate_params.G2.da_soan.tl5`
+  - Cũ: each only to the part needed for that task; kept for 2 years after the end of the study and then destroyed.
+  - Mới: each only to the part needed for that task.
+- Thay ở `G2_A3_ETHICS_PACKAGE_hai-long-benh-nhan-C1a-BVQY175.md` (DMP mục 1B) và `G5_A6_DATA_MGMT_hai-long-benh-nhan-C1a-BVQY175.md`
+  - Cũ: **Thời hạn lưu trữ:** Số liệu giấy và điện tử lưu 2 năm sau khi kết thúc nghiên cứu _(nguồn: đề cương nộp 6.5; phiếu thông tin G2)_
+  - Mới: **Thời hạn lưu trữ:** Không quy định thời hạn lưu trữ _(nguồn: quyết định chủ nhiệm 19/12/2026; đề cương nộp 6.5; phiếu thông tin G2)_
+- Thay ở `G2_A3_ETHICS_PACKAGE_hai-long-benh-nhan-C1a-BVQY175.md` (DMP mục 4)
+  - Cũ: Thời gian lưu: 2 năm sau kết thúc nghiên cứu ⏎ (thời hạn đã chốt của đề tài;
+  - Mới: Thời gian lưu: không quy định thời hạn ⏎ (quyết định đã chốt của đề tài;
+- Thay ở `G2_A3_ETHICS_PACKAGE_hai-long-benh-nhan-C1a-BVQY175.md` (DMP mục 7) và `study_meta.json → gate_params.G2.da_soan.tl6_cuoi_nghien_cuu`
+  - Cũ: phiếu giấy và bản sao lưu: lưu 2 năm sau khi kết thúc nghiên cứu, sau đó phiếu
+  - Mới: phiếu giấy và bản sao lưu: không quy định thời hạn lưu trữ; khi hủy, phiếu
+- Thay ở `study_meta.json → data_governance.storage`, `STUDY_SPEC_hai-long-benh-nhan-C1a-BVQY175.json`, `DE_CUONG_THONG_NHAT_hai-long-benh-nhan-C1a-BVQY175.md`
+  - Cũ: Thời gian lưu: 2 năm sau kết thúc nghiên cứu (Luật 91/2025/QH15
+  - Mới: Thời gian lưu: không quy định thời hạn (Luật 91/2025/QH15
+- Thay ở `study_meta.json → ho_so_don_vi.hdd.phu_luc_10.phan_ba.B.B1.giai_thich`
+  - Cũ: không gắn với mã nghiên cứu, lưu 2 năm;
+  - Mới: không gắn với mã nghiên cứu;
+- Thay ở `_quy-trinh-du-lieu.csv` mục `luu_tru`
+  - Cũ: Số liệu giấy và điện tử lưu 2 năm sau khi kết thúc nghiên cứu (neo: lưu 2 năm sau khi kết thúc nghiên cứu)
+  - Mới: Không quy định thời hạn lưu trữ (neo đề cương và G2: không quy định thời hạn lưu trữ)
+- Cũng đổi cho khớp: `STUDY_SPEC…json` trường retention, `DE_CUONG_THONG_NHAT…md`, `G5_A6_DATA_MGMT…md` dòng lưu trữ/hủy, `G10_RELEASE_READINESS.json` retention_policy_ref, `GHI_CHU_DE_CUONG_NOP_HOI_DONG…md` (hàng so sánh và mục 8), `SOP_NHAP_KEP…md` mục 12, `Bai-bao-giao-thuc_Hai-long-C1a_BVQY175.md`; docx sinh lại; sổ đọc đề cương ghi lại 7 đơn vị (phủ 1611/1611).
+- Không đổi: `De-cuong_Hai-long-C1a_BVQY175.md` (bản đề cương cũ ghi «tối thiểu 05 năm», đã được thay bằng đề cương nộp), các tệp thô của lượt phản biện API và hồ sơ thô `_dossier_raw_G0-G4.md`, `_workflow_result.json` (bản ghi lịch sử).
+
 ## Câu hỏi cho chủ nhiệm — trả lời từ hồ sơ
 
 1. Bàn khám cố định một bác sĩ? — Đơn vị gom cụm là bàn khám (G3/SAP đã khóa). **Chủ nhiệm quyết định 19/12/2026** (nguyên văn): «Việc lấy số liệu với những bệnh nhân đáp ứng tiêu chuẩn nên không cần ghi hay nội dung gì liên quan luân phiên giữa các bàn khám.Không qui định thời gian lưu trữ». Áp dụng: số liệu lấy từ người bệnh đáp ứng tiêu chuẩn chọn, không ghi nội dung nào về việc bác sĩ luân phiên giữa các bàn khám. Đối chiếu ngày 19/12/2026: cụm từ «luân phiên» không có trong đề cương nộp, gói G2, SAP, SOP nhập kép và `study_meta.json` ⇒ không thêm, không bỏ câu chữ nào.
@@ -327,7 +381,7 @@
 4. Suy ngược mã bàn giả danh — đề cương dòng 584, 658: bộ số liệu được coi là dữ liệu giả danh hóa và bảo vệ như dữ liệu cá nhân; bảng khóa mã bàn do Phòng CNTT/QLCL giữ; không tạo kết quả theo bàn (dòng 690, m13); người giám sát độc lập đối chiếu báo cáo (dòng 690). Rủi ro còn lại đã được nêu trung thực ở dòng 584.
 5. Luồng ưu tiên và khám hẹn giờ — quy tắc bỏ biến thưa đã định trước (dòng 400, 636) xử lý khi một nhóm dưới ngưỡng.
 6. Nhân lực theo dõi lượt gọi — đã xử lý ở m17.
-7. Thời hạn lưu trữ 2 năm so với quy định — **Chủ nhiệm quyết định 19/12/2026** (cùng lời ở câu 1): «Không qui định thời gian lưu trữ». Áp dụng: không có văn bản quy định thời hạn lưu trữ bắt buộc cho số liệu của đề tài này; thời hạn 2 năm sau khi kết thúc nghiên cứu là lựa chọn của đề tài, giữ nguyên. Đối chiếu ngày 19/12/2026: không câu nào trong đề cương nộp (dòng 1184, 1240, 1526), gói G2 (dòng 220, 349, 396, 421), SOP nhập kép (dòng 156) và `study_meta.json` viện dẫn quy định cho thời hạn này ⇒ không sửa câu chữ. Ghi chú căn cứ máy đã tra: Thông tư 43/2024/TT-BYT không quy định thời hạn này; bản «Thông tư 33/2025/TT-BYT» máy tải được chỉ là dự thảo 2 trang, không kèm phụ lục.
+7. Thời hạn lưu trữ 2 năm so với quy định — **Chủ nhiệm quyết định 19/12/2026**, hai lời liên tiếp: «Không qui định thời gian lưu trữ», rồi «bỏ hẳn thời hạn lưu trữ». Áp dụng: bỏ thời hạn 2 năm khỏi mọi tài liệu của đề tài; nơi có mục riêng cho thời hạn thì ghi «không quy định thời hạn lưu trữ»; cách hủy (máy hủy tài liệu, xóa an toàn, có biên bản) và căn cứ «chỉ lưu trong thời gian phù hợp với mục đích xử lý — Luật 91/2025/QH15, Điều 3 khoản 3» giữ nguyên. Chi tiết ở mục Q7 dưới đây.
 8, 10. Người ghi hộ và số thứ tự khám — đã xử lý ở m3.
 
 ## Trích dẫn nghi vấn
@@ -339,5 +393,5 @@
 - SAP PHẦN 3 đổi (§3, §12, §19) ⇒ vân tay G4-HUMAN-08 đổi; chủ nhiệm xác nhận lại (gói mục 6).
 - Đặc tả G6 neo lại `sha256_sap` theo SAP 1.6 (danh sách phân tích không đổi) ⇒ dấu đặc tả đổi; chủ nhiệm duyệt đặc tả (gói mục 5).
 - Hợp đồng SAP lập lại (`tools/hop_dong_sap.py ghi`); docx của đề cương, SAP, gói G2 sinh lại; sổ đọc đề cương phủ 1611/1611 đơn vị.
-- Câu 1 và câu 7: chủ nhiệm trả lời 19/12/2026, không đổi câu chữ hồ sơ nào (đã đối chiếu bằng tìm toàn văn).
+- Câu 1: chủ nhiệm trả lời 19/12/2026, không đổi câu chữ hồ sơ (đã đối chiếu bằng tìm toàn văn). Câu 7: chủ nhiệm quyết bỏ hẳn thời hạn lưu trữ — đã sửa tại nguồn (mục Q7).
 - Phản biện vòng 3 (Claude API, ≈ 2 USD/đề tài) cần chủ nhiệm duyệt chi mới: trần 5 USD của mục 13 đã dùng ≈ 4,01 USD.

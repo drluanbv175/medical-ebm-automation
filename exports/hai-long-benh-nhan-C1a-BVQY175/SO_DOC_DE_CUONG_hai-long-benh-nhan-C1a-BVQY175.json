@@ -9395,19 +9395,19 @@
    "loai": "cau"
   },
   "cau:phu-luc-b-ban-thong-tin-va-phieu-dong-y-:45": {
-   "bam": "3fede3f18e61b6ef",
+   "bam": "90e8044490226a5d",
    "ket_qua": "dat",
-   "can_cu": "Sửa theo phân xử phản biện độc lập vòng 2 (19/12/2026), hoi_dong_khoa_hoc/QUYET_DINH_HOI_DONG_PHAN_BIEN_API_V2_20261219.md; đọc đối chiếu số liệu, mục dẫn chiếu và văn bản phiếu đồng thuận tương ứng.",
-   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu báo cáo phản biện độc lập vòng 2 và các đơn vị lân cận",
-   "thoi_diem": "2026-12-19T10:52:22",
+   "can_cu": "Phiếu thông tin mẫu chính: bỏ vế «lưu trong 2 năm sau khi kết thúc nghiên cứu rồi hủy» theo quyết định chủ nhiệm 19/12/2026; phần phân quyền truy cập giữ nguyên; khớp G2 tài liệu 4 (study_meta tl4).",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu quyết định chủ nhiệm 19/12/2026 «bỏ hẳn thời hạn lưu trữ» và bảng quy trình dữ liệu đã chốt (_quy-trinh-du-lieu.csv mục luu_tru)",
+   "thoi_diem": "2026-12-19T12:32:07",
    "loai": "cau"
   },
   "cau:phu-luc-b-ban-thong-tin-va-phieu-dong-y-:46": {
-   "bam": "1062a9c1f3f87b9d",
+   "bam": "93b3f5a402a16216",
    "ket_qua": "dat",
-   "can_cu": "Nội dung không đổi (trùng băm đã đọc đạt); dời chỉ số do chèn câu.",
-   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu báo cáo phản biện độc lập vòng 2 và các đơn vị lân cận",
-   "thoi_diem": "2026-12-19T10:52:22",
+   "can_cu": "Chia sẻ bộ số liệu sau công bố: bỏ hai cụm viện dẫn thời hạn lưu trữ («trong thời gian lưu trữ nói trên», «chậm nhất khi hết thời hạn lưu trữ 2 năm nói trên»); điều kiện Hội đồng Y đức cho phép và cam kết bên nhận giữ nguyên; khớp Phụ lục F khả năng tiếp cận tài liệu.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu quyết định chủ nhiệm 19/12/2026 «bỏ hẳn thời hạn lưu trữ» và bảng quy trình dữ liệu đã chốt (_quy-trinh-du-lieu.csv mục luu_tru)",
+   "thoi_diem": "2026-12-19T12:32:07",
    "loai": "cau"
   },
   "cau:phu-luc-b-ban-thong-tin-va-phieu-dong-y-:47": {
@@ -9907,11 +9907,11 @@
    "loai": "cau"
   },
   "cau:phu-luc-b1-ban-thong-tin-phieu-dong-y-va:41": {
-   "bam": "644e4a5bddfa63a7",
+   "bam": "d102a7cc65dd4729",
    "ket_qua": "dat",
-   "can_cu": "Đọc từng câu Phụ lục A–B1 (đến mục 8 của B1), đối chiếu thân đề cương (2.1.2, 2.4.2, 2.5.1 Bảng 2.2 — 1,10–1,22 ở CV 1,0, 2.6.1.3 ρ > 0,50, 2.6.3 bước 9, 2.6.4.3 bước 1–5, 2.6.6 bảo mật < 5 người, 2.7), SAP v1.5 (§9 phân tích giới hạn bỏ về, §10 phần mềm) và sổ cái G4 (ký STATISTICIAN 17/10, 28/10, 19/11 giờ VN — khớp lời kể ở Phụ lục A); Phụ lục B/B1 khớp quy trình mời, ghép HIS, bảo mật, lưu 2 năm, Luật 91/2025/QH15, tiêu chuẩn loại trừ người đã tham gia pha phát triển.",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:50:48",
+   "can_cu": "Phiếu thông tin pha phát triển bộ câu hỏi: bỏ vế «lưu 2 năm sau khi kết thúc nghiên cứu rồi hủy» theo quyết định chủ nhiệm 19/12/2026; người giữ và phân quyền giữ nguyên.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu quyết định chủ nhiệm 19/12/2026 «bỏ hẳn thời hạn lưu trữ» và bảng quy trình dữ liệu đã chốt (_quy-trinh-du-lieu.csv mục luu_tru)",
+   "thoi_diem": "2026-12-19T12:32:07",
    "loai": "cau"
   },
   "cau:phu-luc-b1-ban-thong-tin-phieu-dong-y-va:42": {
@@ -12083,11 +12083,11 @@
    "loai": "hang_bang"
   },
   "hang_bang:nhan-luc-va-phan-cong-nhiem-vu:1:13": {
-   "bam": "439f4b4fd4a6efc7",
+   "bam": "bad0f1c797a03cb6",
    "ket_qua": "dat",
-   "can_cu": "Đọc từng câu Phụ lục F (F.1–F.4, kế hoạch quản lý dữ liệu, phổ biến) và G: vai trò khớp Bảng 2.8; tiến độ khớp mục 2.2 (12/2026–12/2028); số phiếu in ≈ 1.300 khớp 1.180–1.250 lượt mời (mục 2.5.2), 1.700 lượt mời ở tỷ lệ đồng ý 60% khớp; chia sẻ số liệu, lưu 2 năm, gộp nhóm < 5 người khớp Phụ lục B và 2.6.6; căn cứ pháp lý khớp bản đã ghim (Luật 91/2025/QH15 Điều 23 khoản 1 — thông báo vi phạm; Nghị định 356/2025/NĐ-CP có hiệu lực, Công báo 18/01/2026); chuẩn báo cáo STROBE/CROSS/RECORD khớp TLTK [59]/[45]/[15]; Phụ lục G khớp tên đề tài, đơn vị, cỡ mẫu, thời gian, Hội đồng Y đức.",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:54:31",
+   "can_cu": "Nhiệm vụ người giữ dữ liệu độc lập: «hủy số liệu khi hết thời hạn lưu trữ» thành «hủy số liệu» (không còn thời hạn); các nhiệm vụ khác giữ nguyên; khớp G2 tài liệu 6 mục 7.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu quyết định chủ nhiệm 19/12/2026 «bỏ hẳn thời hạn lưu trữ» và bảng quy trình dữ liệu đã chốt (_quy-trinh-du-lieu.csv mục luu_tru)",
+   "thoi_diem": "2026-12-19T12:32:07",
    "loai": "hang_bang"
   },
   "hang_bang:nhan-luc-va-phan-cong-nhiem-vu:1:14": {
@@ -12603,19 +12603,19 @@
    "loai": "cau"
   },
   "cau:ke-hoach-quan-ly-du-lieu:20": {
-   "bam": "18c743980e505e75",
+   "bam": "295d2d33717cab3e",
    "ket_qua": "dat",
-   "can_cu": "Nội dung không đổi; dời chỉ số do chèn câu.",
-   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu SOP-DL-01 v1.1 và các đơn vị lân cận",
-   "thoi_diem": "2026-12-19T09:15:47",
+   "can_cu": "Khả năng tiếp cận tài liệu: bỏ điều kiện «chỉ thực hiện trong thời hạn lưu trữ nêu dưới đây»; giữ thông báo cho người tham gia ở Phụ lục B — khớp câu chia sẻ ở Phụ lục B.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu quyết định chủ nhiệm 19/12/2026 «bỏ hẳn thời hạn lưu trữ» và bảng quy trình dữ liệu đã chốt (_quy-trinh-du-lieu.csv mục luu_tru)",
+   "thoi_diem": "2026-12-19T12:32:07",
    "loai": "cau"
   },
   "cau:ke-hoach-quan-ly-du-lieu:21": {
-   "bam": "5718e4b884f2fb2f",
+   "bam": "a59e866b0f70629d",
    "ket_qua": "dat",
-   "can_cu": "Nội dung không đổi; dời chỉ số do chèn câu.",
-   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu SOP-DL-01 v1.1 và các đơn vị lân cận",
-   "thoi_diem": "2026-12-19T09:15:47",
+   "can_cu": "Thỏa thuận sử dụng dữ liệu: bỏ «chậm nhất vào ngày hết thời hạn lưu trữ của đề tài»; bên nhận vẫn hủy mọi bản sao khi hoàn thành mục đích, có văn bản xác nhận.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu quyết định chủ nhiệm 19/12/2026 «bỏ hẳn thời hạn lưu trữ» và bảng quy trình dữ liệu đã chốt (_quy-trinh-du-lieu.csv mục luu_tru)",
+   "thoi_diem": "2026-12-19T12:32:07",
    "loai": "cau"
   },
   "cau:ke-hoach-quan-ly-du-lieu:22": {
@@ -12627,11 +12627,11 @@
    "loai": "cau"
   },
   "cau:ke-hoach-quan-ly-du-lieu:23": {
-   "bam": "0bddc99e97ca79e1",
+   "bam": "0ac3733cd2bed987",
    "ket_qua": "dat",
-   "can_cu": "Nội dung không đổi; dời chỉ số do chèn câu. Thời hạn 2 năm khớp SOP-DL-01 §12.",
-   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu SOP-DL-01 v1.1 và các đơn vị lân cận",
-   "thoi_diem": "2026-12-19T09:15:47",
+   "can_cu": "Thời hạn lưu trữ và hủy: «không quy định thời hạn lưu trữ» (nguyên ý quyết định chủ nhiệm 19/12/2026); cách hủy giữ nguyên — khớp neo_de_cuong mục luu_tru và huy_du_lieu của bảng quy trình dữ liệu, G2 tài liệu 6, DMP G5.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu quyết định chủ nhiệm 19/12/2026 «bỏ hẳn thời hạn lưu trữ» và bảng quy trình dữ liệu đã chốt (_quy-trinh-du-lieu.csv mục luu_tru)",
+   "thoi_diem": "2026-12-19T12:32:07",
    "loai": "cau"
   },
   "tieu_de:ke-hoach-pho-bien-va-ung-dung-ket-qua:1": {
@@ -30913,6 +30913,69 @@
    "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu báo cáo phản biện độc lập vòng 2 và các đơn vị lân cận",
    "thoi_diem": "2026-12-19T10:57:45",
    "loai": "hang_bang"
+  },
+  {
+   "ma": "cau:phu-luc-b-ban-thong-tin-va-phieu-dong-y-:45",
+   "bam": "90e8044490226a5d",
+   "ket_qua": "dat",
+   "can_cu": "Phiếu thông tin mẫu chính: bỏ vế «lưu trong 2 năm sau khi kết thúc nghiên cứu rồi hủy» theo quyết định chủ nhiệm 19/12/2026; phần phân quyền truy cập giữ nguyên; khớp G2 tài liệu 4 (study_meta tl4).",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu quyết định chủ nhiệm 19/12/2026 «bỏ hẳn thời hạn lưu trữ» và bảng quy trình dữ liệu đã chốt (_quy-trinh-du-lieu.csv mục luu_tru)",
+   "thoi_diem": "2026-12-19T12:32:07",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:phu-luc-b-ban-thong-tin-va-phieu-dong-y-:46",
+   "bam": "93b3f5a402a16216",
+   "ket_qua": "dat",
+   "can_cu": "Chia sẻ bộ số liệu sau công bố: bỏ hai cụm viện dẫn thời hạn lưu trữ («trong thời gian lưu trữ nói trên», «chậm nhất khi hết thời hạn lưu trữ 2 năm nói trên»); điều kiện Hội đồng Y đức cho phép và cam kết bên nhận giữ nguyên; khớp Phụ lục F khả năng tiếp cận tài liệu.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu quyết định chủ nhiệm 19/12/2026 «bỏ hẳn thời hạn lưu trữ» và bảng quy trình dữ liệu đã chốt (_quy-trinh-du-lieu.csv mục luu_tru)",
+   "thoi_diem": "2026-12-19T12:32:07",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:phu-luc-b1-ban-thong-tin-phieu-dong-y-va:41",
+   "bam": "d102a7cc65dd4729",
+   "ket_qua": "dat",
+   "can_cu": "Phiếu thông tin pha phát triển bộ câu hỏi: bỏ vế «lưu 2 năm sau khi kết thúc nghiên cứu rồi hủy» theo quyết định chủ nhiệm 19/12/2026; người giữ và phân quyền giữ nguyên.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu quyết định chủ nhiệm 19/12/2026 «bỏ hẳn thời hạn lưu trữ» và bảng quy trình dữ liệu đã chốt (_quy-trinh-du-lieu.csv mục luu_tru)",
+   "thoi_diem": "2026-12-19T12:32:07",
+   "loai": "cau"
+  },
+  {
+   "ma": "hang_bang:nhan-luc-va-phan-cong-nhiem-vu:1:13",
+   "bam": "bad0f1c797a03cb6",
+   "ket_qua": "dat",
+   "can_cu": "Nhiệm vụ người giữ dữ liệu độc lập: «hủy số liệu khi hết thời hạn lưu trữ» thành «hủy số liệu» (không còn thời hạn); các nhiệm vụ khác giữ nguyên; khớp G2 tài liệu 6 mục 7.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu quyết định chủ nhiệm 19/12/2026 «bỏ hẳn thời hạn lưu trữ» và bảng quy trình dữ liệu đã chốt (_quy-trinh-du-lieu.csv mục luu_tru)",
+   "thoi_diem": "2026-12-19T12:32:07",
+   "loai": "hang_bang"
+  },
+  {
+   "ma": "cau:ke-hoach-quan-ly-du-lieu:20",
+   "bam": "295d2d33717cab3e",
+   "ket_qua": "dat",
+   "can_cu": "Khả năng tiếp cận tài liệu: bỏ điều kiện «chỉ thực hiện trong thời hạn lưu trữ nêu dưới đây»; giữ thông báo cho người tham gia ở Phụ lục B — khớp câu chia sẻ ở Phụ lục B.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu quyết định chủ nhiệm 19/12/2026 «bỏ hẳn thời hạn lưu trữ» và bảng quy trình dữ liệu đã chốt (_quy-trinh-du-lieu.csv mục luu_tru)",
+   "thoi_diem": "2026-12-19T12:32:07",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:ke-hoach-quan-ly-du-lieu:21",
+   "bam": "a59e866b0f70629d",
+   "ket_qua": "dat",
+   "can_cu": "Thỏa thuận sử dụng dữ liệu: bỏ «chậm nhất vào ngày hết thời hạn lưu trữ của đề tài»; bên nhận vẫn hủy mọi bản sao khi hoàn thành mục đích, có văn bản xác nhận.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu quyết định chủ nhiệm 19/12/2026 «bỏ hẳn thời hạn lưu trữ» và bảng quy trình dữ liệu đã chốt (_quy-trinh-du-lieu.csv mục luu_tru)",
+   "thoi_diem": "2026-12-19T12:32:07",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:ke-hoach-quan-ly-du-lieu:23",
+   "bam": "0ac3733cd2bed987",
+   "ket_qua": "dat",
+   "can_cu": "Thời hạn lưu trữ và hủy: «không quy định thời hạn lưu trữ» (nguyên ý quyết định chủ nhiệm 19/12/2026); cách hủy giữ nguyên — khớp neo_de_cuong mục luu_tru và huy_du_lieu của bảng quy trình dữ liệu, G2 tài liệu 6, DMP G5.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu quyết định chủ nhiệm 19/12/2026 «bỏ hẳn thời hạn lưu trữ» và bảng quy trình dữ liệu đã chốt (_quy-trinh-du-lieu.csv mục luu_tru)",
+   "thoi_diem": "2026-12-19T12:32:07",
+   "loai": "cau"
   }
  ]
 }

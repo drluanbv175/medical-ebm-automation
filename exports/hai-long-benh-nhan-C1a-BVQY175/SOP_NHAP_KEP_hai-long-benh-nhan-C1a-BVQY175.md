@@ -153,7 +153,7 @@ Việc khoá đi theo cổng G5 của hệ thống quản lý nghiên cứu. Ng�
 - CSDL điện tử và bản sao lưu lưu **ngoài Khoa C1a**: trên máy chủ của Bệnh viện do Phòng CNTT quản lý, hoặc trên ổ đĩa mã hoá AES-256 đặt tại Phòng QLCL nếu Phòng CNTT không bố trí được máy chủ; trong cả hai trường hợp, người giữ dữ liệu độc lập quản lý, dữ liệu được mã hoá AES-256, ngoài thư mục đồng bộ đám mây; mỗi người dùng có mã và PIN riêng (PL F — quản lý dữ liệu).
 - Không lưu bản sao số liệu cấp cá nhân trên máy tính hay thiết bị của Khoa C1a.
 - Người giữ dữ liệu độc lập sao lưu hằng tuần thành hai bản độc lập bằng lệnh `sao-luu` (hệ tự kiểm bản sao), lưu nhật ký cấp quyền và nhật ký truy cập để người giám sát độc lập kiểm tra (PL F — quản lý dữ liệu).
-- Phiếu giấy và dữ liệu điện tử được lưu 2 năm sau khi kết thúc nghiên cứu, sau đó huỷ có biên bản (PL F — quản lý dữ liệu).
+- Phiếu giấy và dữ liệu điện tử: không quy định thời hạn lưu trữ; khi huỷ có biên bản (PL F — quản lý dữ liệu).
 - **Phương án ngang hàng:** nhập kép bằng Excel theo cùng từ điển và cùng bộ kiểm tra (`tools/nhap_lieu_excel.py`, hướng dẫn `docs/NHAP-LIEU-EXCEL.md`). Các bước 5–11 giữ nguyên: nhập kép độc lập, đối chiếu phiếu gốc, nhật ký.
 
 ## Phụ lục 1. Sổ giao nhận phiếu (không ghi thông tin người bệnh)
