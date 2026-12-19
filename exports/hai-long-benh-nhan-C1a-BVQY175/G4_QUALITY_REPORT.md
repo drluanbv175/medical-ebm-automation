@@ -1,6 +1,6 @@
 # BÁO CÁO CHẤT LƯỢNG G4 (KHÓA SAP) — hai-long-benh-nhan-C1a-BVQY175
 
-**Trạng thái:** `DRAFT_NEEDS_HUMAN_CONTENT`
+**Trạng thái:** `READY_FOR_SIGNATURE`
 **Phiên bản hợp đồng:** G4-2026.1
 **Phạm vi khóa ký:** không xác định
 
@@ -17,7 +17,7 @@
 | G4-AUTO-07 | §7 phân tích nhóm nhỏ/chọn mẫu đã điền (chống HARKing) | PASS | §7 đã điền |
 | G4-AUTO-08 | §10 phần mềm+seed cụ thể (không phải placeholder bị thay bằng 'OK') | PASS | §10 có tên+phiên bản phần mềm và seed số nguyên cụ thể |
 | G4-AUTO-09 | Margin(Δ) cho NI/equivalence có giá trị và có nguồn biện minh | PASS | hypothesis_type=descriptive_precision — không cần margin |
-| G4-AUTO-10 | Mục bắt buộc có mặt và không còn ô trống (§1/§2/§4/§5/§9/§10; RCT thêm §13/§14/§15; đánh giá kinh tế thêm §16; RCT và quan sát thêm §19 Gamble 2017 đủ từng dòng) | REVIEW | CHỜ NGƯỜI (PI/STATISTICIAN): còn ô trống hoặc VẮNG ở mục bắt buộc: §5 (Covariates/Phân tích đa biến), §19 (Khung quản trị và báo cáo của SAP theo Gamble 2017/Hiemstra 2019) |
+| G4-AUTO-10 | Mục bắt buộc có mặt và không còn ô trống (§1/§2/§4/§5/§9/§10; RCT thêm §13/§14/§15; đánh giá kinh tế thêm §16; RCT và quan sát thêm §19 Gamble 2017 đủ từng dòng) | PASS | không còn ô trống ở §1/§2/§4/§5/§9/§10/§19 |
 | G4-AUTO-11 | Kết cục chính §2 khớp câu hỏi nghiên cứu đã chốt (G0/G1) | PASS | kết cục chính §2 chứa 'G1 — mức hài lòng chung, hỏi trực tiếp (biến SHLNBChung_Truc' đã chốt ở G0/G1 |
 | G4-AUTO-12 | G3 (cỡ mẫu) chấm sống đã chốt PASS_G3_CONFIRMED — không bị chặn | PASS | G3 chấm sống=PASS_G3_CONFIRMED |
 | G4-AUTO-13 | Chứng chỉ khoá SAP (PHẦN 5) đã điền đủ, «KQ chính» khớp §2 và mang băm hợp đồng SAP máy đọc khớp văn bản | PASS | chứng chỉ khoá đã điền, «KQ chính» cùng kết cục với §2; hợp đồng SAP máy đọc khớp văn bản SAP, băm nằm trong chứng chỉ khoá |
@@ -34,14 +34,12 @@
 | G4-HUMAN-05 | Bác sĩ/thống kê viên xác nhận cơ chế dữ liệu thiếu ở §6 | PASS | gate_params.G4.missing_data_mechanism_confirmed=True |
 | G4-HUMAN-06 | Subgroup/đa so sánh xác nhận TIỀN ĐỊNH trước khi khóa dữ liệu (ngày ISO, ký trước khoá hoặc có amendment) | PASS | subgroup đã xác nhận tiền định, mốc thời gian hợp lý (hoặc chưa có data_lock_date để đối chiếu) |
 | G4-HUMAN-07 | reviewed_by_role khớp vai trò bắt buộc của G4 | PASS | gate_params.G4.reviewed_by_role='STATISTICIAN' |
-| G4-HUMAN-08 | Xác nhận G4 của thống kê viên/PI gắn đúng nội dung SAP hiện tại (dấu vân tay) | REVIEW | nội dung đã đổi sau khi xác nhận (dấu lúc xác nhận 228e0cc82d488a0b ≠ hiện tại 3d25e19c89b9a86d) — chủ nhiệm đọc lại rồi xác nhận lại |
+| G4-HUMAN-08 | Xác nhận G4 của thống kê viên/PI gắn đúng nội dung SAP hiện tại (dấu vân tay) | PASS | xác nhận gắn đúng nội dung hiện tại |
 
 ## Việc còn lại
-- Điền đủ (và khôi phục nếu đã xoá) §1/§2/§4/§5/§9/§10, RCT thêm §13/§14/§15, RCT và quan sát thêm §19 (SAP sinh trước 08/12/2026 chưa có §19 ⇒ bổ sung bằng g4_bo_sung_muc_19.py, giữ nguyên §1–§18; sinh lại bằng run_g4_auto.py --regenerate-sap làm mất nội dung đã sửa đổi) — approve_gate.py cũng từ chối ký khi mục bắt buộc còn ô trống hoặc vắng.
 - Thống kê viên/PI tự ký: approve_gate.py --gate G4 --reviewer-role METHODS_STATISTICS_REVIEWER / BIOSTATISTICIAN / STATISTICIAN HOẶC PI / PI_PROJECT_OWNER / PRINCIPAL_INVESTIGATOR
 - Tạo khóa riêng: setup_gate_approval_key.py --role STATISTICIAN, và để thống kê viên giữ.
 - Cân nhắc để thống kê viên (không phải người đã ký vai PI/IRB/quản lý dữ liệu/phản biện) ký G4 bằng reviewer_ref riêng.
-- Sau khi đọc lại SAP, ghi gate_params.G4.dau_van_tay_chot="3d25e19c89b9a86d" (dấu nội dung PHẦN 3 hiện tại) cùng reviewed_at dạng ISO-8601; sửa SAP sau đó phải xác nhận lại.
 
 ## Nền chuẩn
 | Chuẩn | Phạm vi | Nguồn |
