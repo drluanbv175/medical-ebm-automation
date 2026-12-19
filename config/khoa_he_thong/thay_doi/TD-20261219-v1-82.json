@@ -1,0 +1,24 @@
+{
+ "ma": "TD-20261219-v1-82",
+ "phien_ban": 1,
+ "luc": "2026-12-19T01:36:04Z",
+ "ly_do": "Test nhập liệu cục bộ chờ cứng lý do «repo git» nên đỏ trên máy Mac (repo trong OneDrive, luật đám mây chặn trước); test chờ đúng lý do theo môi trường và đo riêng luật repo git của repo hệ thống — hành vi từ chối không đổi (bác sĩ 19/12: «Sửa test đi»)",
+ "tep": [
+  "tests/test_nhap_lieu_cuc_bo_20261123.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "9fcae661"
+  },
+  {
+   "loai": "lenh",
+   "gia_tri": "python -m pytest -q tests/test_nhap_lieu_cuc_bo_20261123.py"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}
