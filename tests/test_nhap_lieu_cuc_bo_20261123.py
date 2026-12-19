@@ -20,6 +20,13 @@ import cau_noi_spss as SP  # noqa: E402
 import nhap_lieu_cuc_bo as M  # noqa: E402
 import sinh_du_lieu_redcap as SDR  # noqa: E402
 
+# Lý do từ chối khi đích nằm trong REPO HỆ THỐNG phụ thuộc chỗ đặt repo: `kiem_vi_tri_du_lieu` xét luật ĐỒNG BỘ ĐÁM
+# MÂY TRƯỚC luật repo git. Trên máy Mac của bác sĩ repo nằm trong OneDrive («CloudStorage») ⇒ luật đám mây chặn trước;
+# trên CI và worktree ngoài OneDrive ⇒ luật repo git. Cả hai đều là từ chối đúng YC-01 — test chờ ĐÚNG lý do của môi
+# trường đang chạy (không nới thành «lý do nào cũng được»); luật repo git của repo hệ thống còn được đo riêng ở
+# `test_tu_choi_trong_repo_git` bằng `SP._trong_repo_git`, độc lập với luật đám mây.
+LY_DO_REPO_HE_THONG = "ĐỒNG BỘ ĐÁM MÂY" if M.la_thu_muc_dong_bo(M.BASE) else "repo git"
+
 STUDY = "gia-lap-nhap-lieu-cuc-bo"
 TD_COT = [
     "Variable / Field Name", "Form Name", "Section Header", "Field Type", "Field Label",
@@ -195,8 +202,10 @@ def test_tu_choi_trong_repo_git(tmp_path):
     (tmp_path / "repo_khac" / ".git").mkdir(parents=True)
     with pytest.raises(M.TuChoi, match="repo git"):
         M.kiem_vi_tri_du_lieu(tmp_path / "repo_khac" / "du_lieu" / "kho")
-    with pytest.raises(M.TuChoi, match="repo git"):
+    with pytest.raises(M.TuChoi, match=LY_DO_REPO_HE_THONG):
         M.kiem_vi_tri_du_lieu(M.BASE / "exports" / "x")
+    # Luật repo git của repo hệ thống đo riêng — kể cả khi luật đám mây đã chặn trước trên máy Mac.
+    assert SP._trong_repo_git(M._to_tien_ton_tai(M.BASE / "exports" / "x")) is not None
 
 
 def test_mac_dinh_ngoai_onedrive(tmp_path, monkeypatch, de_tai):
@@ -569,7 +578,7 @@ def test_xuat_chi_khi_khoa_het_hoac_ban_nhap(kho, phien, tmp_path):
         kho.xuat(ql, tmp_path / "xuat", ban_nhap=True, tiep_nhan=True)
     kho.quet_truy_van(ql)
     kho.khoa_phieu(ql, rid)
-    with pytest.raises(M.TuChoi, match="repo git"):
+    with pytest.raises(M.TuChoi, match=LY_DO_REPO_HE_THONG):
         kho.xuat(ql, M.BASE / "exports" / "khong_duoc")
     with pytest.raises(M.TuChoi, match="quan_ly_du_lieu"):
         kho.xuat(phien["n1"], tmp_path / "xuat")
