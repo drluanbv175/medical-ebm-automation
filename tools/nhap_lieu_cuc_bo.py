@@ -25,6 +25,15 @@ LỆNH (chạy bằng Python của môi trường dự án ~/.ebm-venv):
   sao-luu          sao lưu kho (API backup của SQLite) ra thư mục ngoài repo/ngoài đám mây + kiểm bản sao
   tu-dien-kho      ghi lại bản từ điển mà kho đang ràng (khi từ điển G5 đã đổi)
   ho-so-tham-dinh  hồ sơ thẩm định hệ thống máy tính (yêu cầu, ma trận truy vết, kết quả test, giới hạn, ICH/ALCOA+)
+  khai-lop-his     khai biểu mẫu LỚP HIS (không nhập tay, không nhập kép — chỉ nạp từ tệp HIS)
+  nhap-his         nạp lớp HIS từ CSV: tệp mang mã nghiên cứu, hoặc tệp mang khoá HIS + BẢNG NỐI (ghép trong bộ nhớ,
+                   khoá HIS không vào kho/nhật ký; nhật ký giữ SHA-256 bảng nối + hạn huỷ 30 ngày — SOP-DL-01 §8.4)
+  huy-bang-noi     ghi nhận đã huỷ bảng nối (kèm biên bản) — máy không tự xoá tệp
+
+BIỂU MẪU LẶP (19/12/2026): đề tài có `exports/<mã>/_nhom-lap.csv` (hoặc --nhom-lap) ⇒ form lặp nhập từng lần lặp
+(ngày bắt buộc), nhập kép ghép lần lặp hai lượt theo NGÀY, kiểm số lần lặp với trường đếm và trần số ô, xuất CSV REDCap
+DẠNG DÀI (redcap_repeat_instrument/instance) tự kiểm bằng chính lệnh `bien_phai_sinh.py xoay`; --tiep-nhan đưa bảng
+RỘNG sau xoay qua cổng tiếp nhận. Lõi dùng chung với đường Excel: `tools/nhap_lieu_lap.py`.
 
 QUY TRÁCH: phiên làm việc gắn MỘT người đã khai; PIN (nếu có) băm PBKDF2 có muối. Đây là QUY TRÁCH PHIÊN CỤC BỘ —
 KHÔNG phải chữ ký điện tử theo chuẩn nào. Mã thoát: 0 đạt · 1 còn việc/ĐỎ · 2 không đo được · 3 từ chối.
@@ -70,6 +79,7 @@ if str(TOOLS) not in sys.path:
 import cau_noi_spss as SP  # noqa: E402 — thư mục đề tài, mã thiếu, luật «trong repo git»
 import import_real_dataset as RDI  # noqa: E402 — luật định danh của cổng tiếp nhận (một nguồn)
 import nhap_lieu_excel as NLE  # noqa: E402 — bộ đọc từ điển/đánh giá/kiểm giá trị/so nhập kép/ghi CSV dùng chung
+import nhap_lieu_lap as NLL  # noqa: E402 — biểu mẫu lặp: khai báo, kiểm từng lần lặp, ghép nhập kép, xuất dạng dài
 
 TuChoi = NLE.TuChoi
 KhongDoDuoc = NLE.KhongDoDuoc
@@ -89,6 +99,8 @@ VAI = ("nhap_lieu_1", "nhap_lieu_2", "quan_ly_du_lieu")
 LAN_CUA_VAI = {"nhap_lieu_1": "lan1", "nhap_lieu_2": "lan2"}
 LAN = ("lan1", "lan2")
 CHOT = "chot"
+HIS = "his"  # «lượt» của lớp HIS: chỉ ghi bằng lệnh nhap-his (người quản lý dữ liệu), không nhập tay, không nhập kép
+HAN_HUY_BANG_NOI_NGAY = 30  # SOP-DL-01 §8.4: bảng nối (mã nghiên cứu ↔ khoá HIS) huỷ trong 30 ngày, có biên bản
 QLDL = "quan_ly_du_lieu"
 TIEN_TO_BANG_CHUNG = "NHAP_LIEU_CUC_BO_bang_chung_"
 # Thành phần đường dẫn của thư mục ĐỒNG BỘ ĐÁM MÂY (so không phân biệt hoa/thường; «onedrive» khớp cả
@@ -99,7 +111,7 @@ _MA_PHIEU_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]{0,39}")
 _MA_NGUOI_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]{1,15}")
 _THAM_CHIEU_RE = re.compile(r"\[([A-Za-z0-9_]+)(?:\(([A-Za-z0-9_-]+)\))?\]")
 # Hành động ghi giá trị — `kiem-nhat-ky` PHÁT LẠI các bản ghi này để dựng lại bảng giá trị và so với kho.
-HANH_DONG_GIA_TRI = ("NHAP", "CHOT_KHOP", "GIAI_QUYET_LECH", "SUA_CHOT")
+HANH_DONG_GIA_TRI = ("NHAP", "CHOT_KHOP", "GIAI_QUYET_LECH", "SUA_CHOT", "NHAP_HIS")
 _COT_NHAT_KY = ("luc", "nguoi", "hanh_dong", "record_id", "lan", "cot", "cu", "moi", "ly_do", "tham_chieu")
 
 _LUOC_DO = """
@@ -230,6 +242,14 @@ class KeHoach:
     td_theo_ten: dict[str, dict] = field(default_factory=dict)
     cot_theo_ten: dict = field(default_factory=dict)
     forms: list[str] = field(default_factory=list)
+    # 19/12/2026 — biểu mẫu LẶP (nhap_lieu_lap.py): {form lặp: NhomLapNL}; cột của form lặp KHÔNG nằm trong `cot`
+    # (hàng gốc), mà ở `cot_lap_theo_ten`; `forms` chỉ gồm form gốc, `forms_lap` theo thứ tự từ điển.
+    nhom_lap: dict = field(default_factory=dict)
+    nhom_lap_p: Path | None = None
+    dm_xoay: object = None
+    luat_lap: dict = field(default_factory=dict)
+    cot_lap_theo_ten: dict = field(default_factory=dict)
+    forms_lap: list[str] = field(default_factory=list)
 
     @property
     def cid(self):
@@ -242,14 +262,23 @@ class KeHoach:
         c = self.cot_theo_ten.get(ten)
         return c.form if c else ""
 
+    def cot_cua_o(self, o: str):
+        """Cột của một ô: tên cột gốc, hoặc «<trường lặp>#k» ⇒ (Cot, k). Không có ⇒ (None, None)."""
+        t = NLL.tach_o_lap(o)
+        if t:
+            return self.cot_lap_theo_ten.get(t[0]), t[1]
+        return self.cot_theo_ten.get(o), None
+
 
 def doc_ke_hoach(study: str, tu_dien: str | Path | None = None, ma_thieu: str | Path | None = None,
-                 luat_dq: str | Path | None = None) -> KeHoach:
+                 luat_dq: str | Path | None = None, nhom_lap: str | Path | None = None) -> KeHoach:
     td_p, mt_p = NLE.tim_tu_dien(study, str(tu_dien) if tu_dien else None, str(ma_thieu) if ma_thieu else None)
     luat_p = Path(luat_dq).expanduser() if luat_dq else SP.thu_muc_de_tai(study) / "_luat-dq.csv"
     td = NLE.doc_tu_dien_day_du(td_p)
     mt = SP.doc_ma_thieu(mt_p) if mt_p else []
     cot_tat_ca, bo_qua = NLE.ke_hoach_cot(td, mt)
+    nl_p = NLL.tim_tep_nhom_lap(study, nhom_lap)
+    nhom, dm_xoay = NLL.doc_nhom_lap(study, td_p, cot_tat_ca, nl_p)
     co_dd = _doc_co_dinh_danh(td_p)
     phan_loai_mien = RDI.cot_phan_loai_tu_dien(td_p)  # ĐÚNG miễn trừ mà cổng tiếp nhận áp khi có --dictionary
     cid = cot_tat_ca[0]
@@ -264,22 +293,34 @@ def doc_ke_hoach(study: str, tu_dien: str | Path | None = None, ma_thieu: str | 
             dinh_danh[c.ten] = "từ điển đánh dấu Identifier? = y"
         elif RDI._normalize_header(c.ten) not in phan_loai_mien and RDI._header_issue(c.ten):
             dinh_danh[c.ten] = f"tên cột gợi ý định danh theo luật cổng tiếp nhận ({RDI._header_issue(c.ten)})"
-    cot = [c for c in cot_tat_ca if c.ten not in dinh_danh]
+    luu = [c for c in cot_tat_ca if c.ten not in dinh_danh]
+    cot = [c for c in luu if c.form not in nhom]
+    for f, x in list(nhom.items()):  # trường lặp bị đánh dấu định danh ⇒ không lưu; nhóm giữ các cột còn lại
+        x_luu = tuple(c for c in x.cot if c.ten not in dinh_danh)
+        if x.truong_ngay not in {c.ten for c in x_luu}:
+            raise TuChoi(f"trường ngày «{x.truong_ngay}» của form lặp «{f}» bị đánh dấu định danh — không ghép được")
+        nhom[f] = NLL.NhomLapNL(x.nhom, x.form, x.truong_ngay, x.so_o, x.truong_dem, x_luu)
     ds_calc = NLE.truong_calc_tu_dien(td)
     dac_ta = NLE.dau_van_tay_dac_ta(cot_tat_ca)
-    van_tay = _sha256_chuoi(json.dumps({"dac_ta": dac_ta, "calc": ds_calc, "dinh_danh": sorted(dinh_danh)},
-                                       ensure_ascii=False, sort_keys=True))  # fmt: skip
+    goi_vt: dict = {"dac_ta": dac_ta, "calc": ds_calc, "dinh_danh": sorted(dinh_danh)}
+    if nhom:  # chỉ đề tài CÓ form lặp mới thêm khoá này ⇒ kho cũ (không lặp) giữ nguyên dấu vân tay
+        goi_vt["nhom_lap"] = NLL.dac_ta_nhom_lap(nhom)
+    van_tay = _sha256_chuoi(json.dumps(goi_vt, ensure_ascii=False, sort_keys=True))
+    luat_goc, luat_lap = NLL.chia_luat(NLE.doc_luat_dq(luat_p), nhom)
     kh = KeHoach(
         study=study, td_p=td_p, mt_p=mt_p, luat_p=luat_p if luat_p.exists() else None, td=td, cot_tat_ca=cot_tat_ca,
-        bo_qua=bo_qua, dinh_danh=dinh_danh, cot=cot, ds_calc=ds_calc, luat_dq=NLE.doc_luat_dq(luat_p),
+        bo_qua=bo_qua, dinh_danh=dinh_danh, cot=cot, ds_calc=ds_calc, luat_dq=luat_goc,
         cot_ngay_mien=RDI.cot_ngay_tu_dien(td_p), dau_van_tay=van_tay, dac_ta_sha256=dac_ta,
     )  # fmt: skip
     kh.td_theo_ten = {t["ten"]: t for t in td}
     kh.cot_theo_ten = {c.ten: c for c in cot}
+    kh.nhom_lap, kh.nhom_lap_p, kh.dm_xoay, kh.luat_lap = nhom, nl_p, dm_xoay, luat_lap
+    kh.cot_lap_theo_ten = {c.ten: c for c in luu if c.form in nhom}
     for t in td[1:]:
         form = t["form"] or "du_lieu"
-        if form not in kh.forms:
-            kh.forms.append(form)
+        ds = kh.forms_lap if form in nhom else kh.forms
+        if form not in ds:
+            ds.append(form)
     return kh
 
 
@@ -427,6 +468,7 @@ class KetQuaBieuMau:
     loi_calc: dict = field(default_factory=dict)
     can_ly_do: list = field(default_factory=list)
     so_thay_doi: int = 0
+    k: int | None = None  # biểu mẫu lặp: số lần lặp (mã ổn định trong lượt) đã lưu/đang xem
 
     def co_loi(self) -> bool:
         return bool(self.loi or self.loi_chung)
@@ -454,10 +496,12 @@ class Kho:
     # ── mở / tạo ──
     @classmethod
     def khoi_tao(cls, study: str, thu_muc: Path | None, quan_ly: str, *, pin: str | None = None,
-                 tu_dien=None, ma_thieu=None, luat_dq=None) -> Kho:
+                 tu_dien=None, ma_thieu=None, luat_dq=None, nhom_lap=None, lop_his: list[str] | None = None) -> Kho:
         thu_muc = Path(thu_muc).expanduser() if thu_muc else thu_muc_kho_mac_dinh(study)
         kiem_vi_tri_du_lieu(thu_muc)
-        kh = doc_ke_hoach(study, tu_dien, ma_thieu, luat_dq)
+        kh = doc_ke_hoach(study, tu_dien, ma_thieu, luat_dq, nhom_lap)
+        if lop_his:
+            Kho._kiem_forms_his(kh, lop_his)
         if (thu_muc / TEN_KHO).exists():
             raise TuChoi(f"đã có kho ở {thu_muc} — không tạo đè (mở bằng lệnh «mo»)")
         thu_muc.mkdir(parents=True, exist_ok=True)
@@ -480,18 +524,23 @@ class Kho:
                 "tu_dien_sha256": _sha256_tep(kh.td_p), "tu_dien_csv": kh.td_p.read_text(encoding="utf-8-sig"),
                 "ma_thieu_csv": kh.mt_p.read_text(encoding="utf-8-sig") if kh.mt_p else "", "tao_luc": bay_gio(),
             }  # fmt: skip
+            if kh.nhom_lap_p:
+                meta["nhom_lap_csv"] = kh.nhom_lap_p.read_text(encoding="utf-8-sig")
             gd.cn.executemany("INSERT INTO meta(khoa, gia_tri) VALUES (?, ?)", list(meta.items()))
             kho._ghi(gd, ma_ql, "KHOI_TAO", moi=kh.dau_van_tay, ly_do=f"từ điển {kh.td_p.name}")
             kho._them_nguoi(gd, ma_ql, QLDL, pin, ma_ql)
+            if lop_his:
+                kho._dat_lop_his(gd, ma_ql, lop_his, "khai lúc tạo kho")
         return kho
 
     @classmethod
-    def mo(cls, study: str, thu_muc: Path | None = None, *, tu_dien=None, ma_thieu=None, luat_dq=None) -> Kho:
+    def mo(cls, study: str, thu_muc: Path | None = None, *, tu_dien=None, ma_thieu=None, luat_dq=None,
+           nhom_lap=None) -> Kho:
         thu_muc = Path(thu_muc).expanduser() if thu_muc else thu_muc_kho_mac_dinh(study)
         kiem_vi_tri_du_lieu(thu_muc)
         if not (thu_muc / TEN_KHO).exists():
             raise KhongDoDuoc(f"chưa có kho ở {thu_muc} — chạy «khoi-tao» trước")
-        kh = doc_ke_hoach(study, tu_dien, ma_thieu, luat_dq)
+        kh = doc_ke_hoach(study, tu_dien, ma_thieu, luat_dq, nhom_lap)
         kho = cls(thu_muc, kh)
         meta = kho.meta()
         if meta.get("study") != study:
@@ -693,6 +742,73 @@ class Kho:
         return {r["form"] for r in cn.execute(
             "SELECT form FROM bieu_mau WHERE record_id = ? AND lan = ?", (record_id, lan))}
 
+    # ── biểu mẫu lặp: ô «<trường>#k» trong bảng gia_tri ──
+    def _nl(self, form: str):
+        nl = self.kh.nhom_lap.get(form)
+        if nl is None:
+            raise TuChoi(f"«{form}» không phải biểu mẫu lặp khai ở {NLL.TEP_NHOM_LAP}")
+        return nl
+
+    def _lan_lap(self, cn, record_id: str, lan: str, form: str) -> dict[int, dict[str, str]]:
+        """{k: {trường: giá trị đã lưu}} các lần lặp ĐANG CÓ (≥ 1 ô lưu) của một form lặp. Lượt nhập: k là mã ổn
+        định của lần lặp trong lượt (không dùng lại); bản chốt: k là vị trí lần lặp sau đối chiếu."""
+        ten = set(self._nl(form).ten_cot)
+        ra: dict[int, dict[str, str]] = {}
+        for cot, v in self._gia_tri(cn, record_id, lan).items():
+            t = NLL.tach_o_lap(cot)
+            if t and t[0] in ten:
+                ra.setdefault(t[1], {})[t[0]] = v
+        return dict(sorted(ra.items()))
+
+    def _xep(self, form: str, ds: dict[int, dict[str, str]]) -> list[tuple[int, dict[str, str]]]:
+        """Lần lặp theo thứ tự CHUẨN (ngày, rồi các giá trị còn lại) — thứ tự nhập không quan trọng."""
+        ks = list(ds)
+        return [(ks[i], ds[ks[i]]) for i in NLL.xep_lan_lap(self._nl(form), [ds[k] for k in ks])]
+
+    def _k_moi(self, cn, record_id: str, lan: str, form: str) -> int:
+        """Mã lần lặp mới = lớn nhất từng dùng (kể cả lần đã xoá, theo nhật ký) + 1 — không dùng lại mã đã xoá."""
+        ten = set(self._nl(form).ten_cot)
+        ks = [0]
+        for r in cn.execute("SELECT cot FROM nhat_ky WHERE record_id = ? AND lan = ? AND cot LIKE ?",
+                            (record_id, lan, f"%{NLL.KY_LAP}%")):  # fmt: skip
+            t = NLL.tach_o_lap(r["cot"])
+            if t and t[0] in ten:
+                ks.append(t[1])
+        return max(ks) + 1
+
+    @staticmethod
+    def _gia_tri_luu(c, k: int | None, v: str) -> str:
+        """Ô của lần lặp lưu khi KHÁC mặc định (checkbox «0», còn lại trống) — tồn tại lần lặp = có ≥ 1 ô lưu."""
+        if k is not None and v == ("0" if c.kieu == "hop" else ""):
+            return ""
+        return v
+
+    def _phat_hien_lap(self, cn, record_id: str, lan: str, dong_goc: dict[str, str]) -> list:
+        """Kiểm MỌI lần lặp (từng ô + cấu trúc so với trường đếm và trần số ô) của một lượt/bản chốt."""
+        ra: list = []
+        for form, nl in self.kh.nhom_lap.items():
+            ds = self._xep(form, self._lan_lap(cn, record_id, lan, form))
+            ra += NLL.kiem_lan_lap(nl, self.kh.cid, record_id, dong_goc, [(k, g, {}) for k, g in ds],
+                                   self.kh.luat_lap.get(form, []), self.kh.ds_calc)  # fmt: skip
+        return ra
+
+    # ── lớp HIS: «lượt» riêng, chỉ ghi bằng nhap-his ──
+    def _forms_his(self, cn) -> list[str]:
+        r = cn.execute("SELECT gia_tri FROM meta WHERE khoa = 'forms_his'").fetchone()
+        return list(json.loads(r["gia_tri"])) if r else []
+
+    def forms_his(self) -> list[str]:
+        with self._doc() as cn:
+            return self._forms_his(cn)
+
+    def _cot_his(self, cn) -> list:
+        f = set(self._forms_his(cn))
+        return [c for c in self.kh.cot[1:] if c.form in f]
+
+    def _dong_chot(self, cn, record_id: str) -> dict[str, str]:
+        """Hàng bản chốt ĐỦ cột = bản chốt nhập kép ∪ lớp HIS (hai tập cột rời nhau)."""
+        return self.dong_day_du(record_id, {**self._gia_tri(cn, record_id, CHOT), **self._gia_tri(cn, record_id, HIS)})
+
     def dong_day_du(self, record_id: str, luu: dict[str, str]) -> dict[str, str]:
         """Hàng ĐỦ mọi cột được lưu: ô chưa nhập = '' (như REDCap), ô chọn nhiều chưa chọn = '0'."""
         ra = {}
@@ -731,7 +847,7 @@ class Kho:
         return b.phat_hien
 
     def _cot_cua_luat(self, ma_luat: str) -> list[str]:
-        for luat in self.kh.luat_dq:
+        for luat in [*self.kh.luat_dq, *(x for ds in self.kh.luat_lap.values() for x in ds)]:
             if luat["ma_luat"] == ma_luat:
                 ra = []
                 for m in _THAM_CHIEU_RE.finditer(luat["bieu_thuc_redcap"]):
@@ -772,8 +888,12 @@ class Kho:
 
     def _danh_gia(self, cn, record_id: str, lan: str, form: str, moi: dict[str, str], ly_do: dict[str, str],
                   *, bao_bat_buoc: bool = True) -> KetQuaBieuMau:
+        if form in self.kh.nhom_lap:
+            raise TuChoi(f"«{form}» là biểu mẫu LẶP — nhập từng lần lặp (thêm/sửa/xoá lần lặp)")
         if form not in self.kh.forms:
             raise TuChoi(f"không có biểu mẫu «{form}» trong từ điển")
+        if form in self._forms_his(cn):
+            raise TuChoi(f"«{form}» là LỚP HIS — chỉ nạp bằng lệnh «nhap-his» (người quản lý dữ liệu), không nhập tay")
         kq = KetQuaBieuMau()
         luu = self._gia_tri(cn, record_id, lan)
         kq.da_luu = dict(luu)
@@ -887,18 +1007,392 @@ class Kho:
             chu = gd.cn.execute("SELECT xong FROM luot WHERE record_id = ? AND lan = ?", (record_id, lan)).fetchone()
             if chu is None:
                 raise TuChoi("lượt này chưa nhập biểu mẫu nào")
-            thieu_form = [f for f in self.kh.forms if f not in self._forms_da_luu(gd.cn, record_id, lan)]
+            his = set(self._forms_his(gd.cn))
+            cot_his = {c.ten for c in self._cot_his(gd.cn)}
+            thieu_form = [f for f in self.kh.forms
+                          if f not in his and f not in self._forms_da_luu(gd.cn, record_id, lan)]  # fmt: skip
             if thieu_form:
                 raise TuChoi("còn biểu mẫu chưa lưu: " + ", ".join(thieu_form))
             dong = self.dong_day_du(record_id, self._gia_tri(gd.cn, record_id, lan))
-            thieu = [p.cot for p in self._kiem_dong(record_id, dong) if p.ma == "thieu_bat_buoc"]
+            thieu = [p.cot for p in self._kiem_dong(record_id, dong)
+                     if p.ma == "thieu_bat_buoc" and p.cot not in cot_his]  # fmt: skip
             if thieu:
                 raise TuChoi("còn câu bắt buộc đang hiện mà trống (ghi mã thiếu nếu phiếu bỏ trống): "
                              + ", ".join(thieu))  # fmt: skip
+            lap = [p for p in self._phat_hien_lap(gd.cn, record_id, lan, dong)
+                   if p.muc == NLE.LOI or p.ma == "thieu_bat_buoc"]  # fmt: skip
+            if lap:
+                raise TuChoi("biểu mẫu lặp chưa đạt: " + "; ".join(f"{p.cot}: {p.chi_tiet}" for p in lap[:8])
+                             + (" …" if len(lap) > 8 else ""))  # fmt: skip
             if chu["xong"]:
                 return
             gd.cn.execute("UPDATE luot SET xong = 1 WHERE record_id = ? AND lan = ?", (record_id, lan))
             self._ghi(gd, phien.ma, "HOAN_TAT_LUOT", record_id=record_id, lan=lan)
+
+    # ── biểu mẫu lặp: từng lần lặp của một lượt ──
+    def ds_lan_lap(self, phien: Phien, record_id: str, lan: str, form: str) -> list[tuple[int, dict[str, str]]]:
+        """Các lần lặp của LƯỢT MÌNH theo thứ tự chuẩn (ngày) — người lượt 2 không thấy lượt 1."""
+        with self._doc() as cn:
+            self._kiem_luot(cn, phien, record_id, lan, ghi=False)
+            return self._xep(form, self._lan_lap(cn, record_id, lan, form))
+
+    def xem_lan_lap(self, phien: Phien, record_id: str, lan: str, form: str, k: int | None = None,
+                    gia_tri_moi: dict[str, str] | None = None, ly_do: dict[str, str] | None = None) -> KetQuaBieuMau:
+        """Đánh giá MỘT lần lặp (KHÔNG lưu). k=None ⇒ lần lặp mới."""
+        with self._doc() as cn:
+            self._kiem_luot(cn, phien, record_id, lan, ghi=False)
+            return self._danh_gia_lap(cn, record_id, lan, form, k, gia_tri_moi or {}, ly_do or {},
+                                      bao_bat_buoc=bool(gia_tri_moi) or k is not None)  # fmt: skip
+
+    def _danh_gia_lap(self, cn, record_id: str, lan: str, form: str, k: int | None, moi: dict[str, str],
+                      ly_do: dict[str, str], *, bao_bat_buoc: bool = True) -> KetQuaBieuMau:
+        """Như `_danh_gia` nhưng cho MỘT lần lặp: chuẩn hoá ô, định danh, logic nhánh/calc/luật trên hàng «gốc của
+        lượt + lần lặp», lý do khi đổi ô đã lưu. Chặn lưu: lỗi kiểu, định danh, thiếu ngày, vượt trần số lần lặp."""
+        nl = self._nl(form)
+        ds = self._lan_lap(cn, record_id, lan, form)
+        if k is not None and k not in ds:
+            raise TuChoi(f"không có lần lặp {k} của «{form}» ở lượt này")
+        kq = KetQuaBieuMau(k=k)
+        luu = dict(ds.get(k, {})) if k is not None else {}
+        kq.da_luu = dict(luu)
+        cot_form = {c.ten: c for c in nl.cot}
+        hien_tai = {c.ten: luu.get(c.ten, nl.mac_dinh(c)) for c in nl.cot}
+        for ten, raw in moi.items():
+            if ten in self.kh.dinh_danh:
+                raise TuChoi(f"«{ten}» là trường ĐỊNH DANH ({self.kh.dinh_danh[ten]}) — hệ không lưu định danh; "
+                             "chỉ ghi trên phiếu giấy")  # fmt: skip
+            if ten not in cot_form:
+                raise TuChoi(f"«{ten}» không thuộc biểu mẫu lặp «{form}» (hoặc không phải cột nhập tay)")
+            c = cot_form[ten]
+            v, muc, tb = chuan_hoa_nhap(c, raw)
+            if muc == NLE.LOI:
+                _them(kq.loi, ten, tb)
+            elif muc:
+                _them(kq.canh_bao, ten, tb)
+            pii = quet_pii_gia_tri(self.kh, ten, v, ma_thieu=c.ma_thieu)
+            if pii:
+                _them(kq.loi, ten, f"giá trị giống định danh ({', '.join(pii)}) — cổng tiếp nhận sẽ chặn; không ghi "
+                                   "định danh vào hệ")  # fmt: skip
+            hien_tai[ten] = v
+        if bao_bat_buoc and not hien_tai.get(nl.truong_ngay):
+            _them(kq.loi, nl.truong_ngay, "lần lặp phải có NGÀY (khoá ghép nhập kép, khoá xếp thứ tự) — bỏ cả lần "
+                                          "lặp thì dùng «xoá lần lặp» kèm lý do")  # fmt: skip
+        if k is None and len(ds) >= nl.so_o:
+            kq.loi_chung.append(f"đã đủ {nl.so_o} lần lặp «{form}» (trần khai ở {NLL.TEP_NHOM_LAP}) — không thêm được; "
+                                "số lần thật nhiều hơn ⇒ báo người quản lý dữ liệu (sửa khai báo qua đề cương)")
+        dong_goc = self.dong_day_du(record_id, self._gia_tri(cn, record_id, lan))
+        kq.gia_tri = dict(hien_tai)
+        dong_c, kq.loi_calc = NLE.dong_kem_calc(NLL.dong_lan_lap(nl, dong_goc, hien_tai), self.kh.ds_calc)
+        for c in nl.cot:
+            if not c.nhanh:
+                kq.hien_thi[c.ten] = True
+                continue
+            try:
+                kq.hien_thi[c.ten] = bool(NLE.danh_gia_logic(c.nhanh, dong_c))
+            except NLE.LogicKhongHo:
+                kq.hien_thi[c.ten] = None
+        kq.calc = {ten: (dong_c.get(ten) if ten not in kq.loi_calc else None) for ten, _ in self.kh.ds_calc}
+        for ten, c in cot_form.items():
+            if self._gia_tri_luu(c, 0, luu.get(ten, "")) != self._gia_tri_luu(c, 0, hien_tai.get(ten, "")):
+                kq.so_thay_doi += 1
+                if luu.get(ten, "") != "":
+                    kq.can_ly_do.append(ten)
+                    ld = (ly_do.get(ten) or "").strip()
+                    if len(ld) < 2:
+                        _them(kq.loi, ten, "đổi giá trị ĐÃ LƯU phải ghi lý do sửa (vd «gõ nhầm, đối chiếu phiếu gốc»)")
+                    elif quet_pii_van_ban(ld):
+                        _them(kq.loi, ten, "lý do sửa chứa chuỗi giống định danh — không ghi định danh vào hệ")
+            if kq.hien_thi.get(ten) is None and c.nhanh:
+                _them(kq.canh_bao, ten, f"máy không đánh giá được logic nhánh «{c.nhanh}» — câu được hiện để nhập; "
+                                        "đối chiếu tay theo phiếu gốc")  # fmt: skip
+        for p in NLL.kiem_mot_lan(nl, self.kh.cid, record_id, dong_goc, k or 1, hien_tai, {},
+                                  self.kh.luat_lap.get(form, []), self.kh.ds_calc):  # fmt: skip
+            ten = p.cot.partition(NLL.KY_LAP)[0]
+            if p.ma == "lan_lap_thieu_ngay" or (p.ma == "thieu_bat_buoc" and not bao_bat_buoc):
+                continue
+            if p.muc == NLE.CANH_BAO:
+                if p.ma == "luat_dq_khong_danh_gia_duoc":
+                    kq.canh_bao_chung.append(f"luật {p.cot}: máy không đánh giá được ({p.chi_tiet})")
+                continue
+            if p.ma.startswith("luat_"):
+                lien_quan = [x for x in self._cot_cua_luat(p.ma[5:]) if x in cot_form]
+                if lien_quan:
+                    _them(kq.canh_bao, lien_quan[0], f"{p.chi_tiet} — đối chiếu phiếu gốc, nhập ĐÚNG như phiếu")
+                continue
+            if ten in cot_form:
+                _them(kq.canh_bao, ten, p.chi_tiet + (" — nhập đúng như phiếu gốc" if p.ma != "thieu_bat_buoc" else ""))
+        return kq
+
+    def luu_lan_lap(self, phien: Phien, record_id: str, lan: str, form: str, k: int | None,
+                    gia_tri_moi: dict[str, str], ly_do: dict[str, str] | None = None) -> KetQuaBieuMau:
+        """Lưu MỘT lần lặp (k=None ⇒ thêm lần lặp mới, mã k cấp mới, không dùng lại mã đã xoá). Có lỗi chặn ⇒ không
+        lưu ô nào. Mỗi ô đổi một bản ghi nhật ký «<trường>#k» (cũ → mới, lý do khi đổi ô đã lưu)."""
+        ly_do = ly_do or {}
+        with self._gd() as gd:
+            self._kiem_luot(gd.cn, phien, record_id, lan, ghi=True)
+            kq = self._danh_gia_lap(gd.cn, record_id, lan, form, k, gia_tri_moi, ly_do)
+            if kq.co_loi():
+                return kq
+            nl = self._nl(form)
+            if k is None:
+                k = self._k_moi(gd.cn, record_id, lan, form)
+            if not gd.cn.execute("SELECT 1 FROM luot WHERE record_id = ? AND lan = ?", (record_id, lan)).fetchone():
+                gd.cn.execute("INSERT INTO luot(record_id, lan, nguoi) VALUES (?,?,?)", (record_id, lan, phien.ma))
+                self._ghi(gd, phien.ma, "BAT_DAU_LUOT", record_id=record_id, lan=lan)
+            for c in nl.cot:
+                cu = kq.da_luu.get(c.ten, "")
+                moi_v = self._gia_tri_luu(c, k, kq.gia_tri.get(c.ten, ""))
+                if cu == moi_v:
+                    continue
+                o = NLL.o_lap(c.ten, k)
+                if moi_v == "":
+                    gd.cn.execute("DELETE FROM gia_tri WHERE record_id = ? AND lan = ? AND cot = ?",
+                                  (record_id, lan, o))  # fmt: skip
+                else:
+                    gd.cn.execute("INSERT OR REPLACE INTO gia_tri(record_id, lan, cot, gia_tri) VALUES (?,?,?,?)",
+                                  (record_id, lan, o, moi_v))  # fmt: skip
+                self._ghi(gd, phien.ma, "NHAP", record_id=record_id, lan=lan, cot=o, cu=cu, moi=moi_v,
+                          ly_do=(ly_do.get(c.ten) or "").strip() if c.ten in kq.can_ly_do else "")  # fmt: skip
+            kq.luu, kq.k = True, k
+            kq.da_luu = self._lan_lap(gd.cn, record_id, lan, form).get(k, {})
+        return kq
+
+    def xoa_lan_lap(self, phien: Phien, record_id: str, lan: str, form: str, k: int, ly_do: str) -> None:
+        """Xoá MỘT lần lặp nhập nhầm (vd nhập trùng) — bắt buộc lý do; mỗi ô xoá một bản ghi nhật ký (cũ → trống)."""
+        ly_do = _ly_do_hop_le(ly_do, "lý do xoá lần lặp")
+        with self._gd() as gd:
+            self._kiem_luot(gd.cn, phien, record_id, lan, ghi=True)
+            ds = self._lan_lap(gd.cn, record_id, lan, form)
+            if k not in ds:
+                raise TuChoi(f"không có lần lặp {k} của «{form}» ở lượt này")
+            for ten, v in ds[k].items():
+                o = NLL.o_lap(ten, k)
+                gd.cn.execute("DELETE FROM gia_tri WHERE record_id = ? AND lan = ? AND cot = ?", (record_id, lan, o))
+                self._ghi(gd, phien.ma, "NHAP", record_id=record_id, lan=lan, cot=o, cu=v, moi="", ly_do=ly_do)
+
+    # ── lớp HIS: khai biểu mẫu, nạp tệp, ghép qua bảng nối, ghi huỷ bảng nối ──
+    @staticmethod
+    def _kiem_forms_his(kh: KeHoach, forms: list[str]) -> list[str]:
+        ra = []
+        for f in forms:
+            f = (f or "").strip()
+            if f in kh.nhom_lap:
+                raise TuChoi(f"«{f}» là biểu mẫu lặp — lớp HIS phải là biểu mẫu gốc")
+            if f not in kh.forms:
+                raise TuChoi(f"không có biểu mẫu «{f}» trong từ điển")
+            if f == kh.cid.form:
+                raise TuChoi(f"«{f}» chứa trường mã bản ghi — không khai làm lớp HIS")
+            if not kh.cot_cua_form(f):
+                raise TuChoi(f"biểu mẫu «{f}» không có cột nhập nào được lưu")
+            if f not in ra:
+                ra.append(f)
+        if not ra:
+            raise TuChoi("chưa nêu biểu mẫu lớp HIS")
+        return ra
+
+    def _dat_lop_his(self, gd, ma: str, forms: list[str], ly_do: str) -> None:
+        forms = self._kiem_forms_his(self.kh, forms)
+        cu = self._forms_his(gd.cn)
+        cot_moi = {c.ten for f in forms for c in self.kh.cot_cua_form(f)}
+        da_nhap = {r["cot"] for r in gd.cn.execute("SELECT DISTINCT cot FROM gia_tri WHERE lan IN ('lan1', 'lan2')")}
+        da_nhap |= {r["form"] for r in gd.cn.execute("SELECT DISTINCT form FROM bieu_mau")}
+        trung = sorted((cot_moi | set(forms)) & da_nhap)
+        if trung:
+            raise TuChoi("đã có dữ liệu NHẬP TAY ở biểu mẫu muốn khai lớp HIS (" + ", ".join(trung[:5]) + ") — không "
+                         "khai lại được; dữ liệu đã nhập phải xử lý theo SOP trước")  # fmt: skip
+        bo = [f for f in cu if f not in forms]
+        cot_bo = {c.ten for f in bo for c in self.kh.cot_cua_form(f)}
+        if cot_bo & {r["cot"] for r in gd.cn.execute("SELECT DISTINCT cot FROM gia_tri WHERE lan = ?", (HIS,))}:
+            raise TuChoi("biểu mẫu muốn bỏ khỏi lớp HIS đã có giá trị nạp từ HIS — không bỏ được")
+        gia = json.dumps(forms, ensure_ascii=False)
+        gd.cn.execute("INSERT OR REPLACE INTO meta(khoa, gia_tri) VALUES ('forms_his', ?)", (gia,))
+        self._ghi(gd, ma, "KHAI_LOP_HIS", cu=json.dumps(cu, ensure_ascii=False) if cu else "", moi=gia, ly_do=ly_do)
+
+    def khai_lop_his(self, phien: Phien, forms: list[str], ly_do: str) -> list[str]:
+        """Khai biểu mẫu nào là LỚP HIS (không nhập tay, không nhập kép; chỉ nạp từ tệp HIS) — người quản lý dữ liệu."""
+        ly_do = _ly_do_hop_le(ly_do, "lý do khai lớp HIS")
+        with self._gd() as gd:
+            self._kiem_phien(gd.cn, phien, QLDL)
+            self._dat_lop_his(gd, phien.ma, forms, ly_do)
+            return self._forms_his(gd.cn)
+
+    def nhap_his(self, phien: Phien, tep: Path, *, bang_noi: Path | None = None, khoa: str | None = None,
+                 ly_do: str | None = None) -> dict:
+        """Nạp lớp HIS từ CSV — TẤT CẢ hoặc KHÔNG (mọi lỗi ⇒ không ghi ô nào).
+
+        Hai đường (SOP-DL-01 §8): (a) tệp đã mang mã nghiên cứu (cột mã bản ghi + đúng các cột lớp HIS) — Phòng
+        CNTT/QLCL tự ghép; (b) tệp mang KHOÁ HIS (cột `khoa`) + BẢNG NỐI hai cột (mã nghiên cứu, khoá HIS): máy ghép
+        TRONG BỘ NHỚ — khoá HIS không bao giờ vào kho, nhật ký hay bản in; nhật ký chỉ giữ SHA-256 của bảng nối và hạn
+        huỷ 30 ngày (§8.4). Giá trị đi qua ĐÚNG bộ chuẩn hoá + quét định danh của biểu mẫu; ghi đè giá trị HIS đã nạp
+        phải có lý do. Kết quả kèm phát hiện kiểm giá trị/luật DQ chỉ tham chiếu lớp HIS (vd DQ08/DQ09) để xử lý."""
+        tep = Path(tep).expanduser()
+        kiem_vi_tri_du_lieu(tep, nhan="tệp HIS")
+        if not tep.is_file():
+            raise KhongDoDuoc(f"không thấy tệp HIS: {tep}")
+        if (bang_noi is None) != (not khoa):
+            raise TuChoi("ghép qua bảng nối cần CẢ --bang-noi lẫn --khoa (tên cột khoá HIS)")
+        ly_do_ghi = _ly_do_hop_le(ly_do, "lý do nạp lại") if ly_do else ""
+        cid = self.kh.cid.ten
+        with self._doc() as cn:
+            self._kiem_phien(cn, phien, QLDL)
+            forms = self._forms_his(cn)
+            cot_his = self._cot_his(cn)
+        if not forms:
+            raise TuChoi("kho chưa khai lớp HIS — «khai-lop-his --form <biểu mẫu>» trước")
+        ten_his = [c.ten for c in cot_his]
+        cot_khoa = (khoa or "").strip() or cid
+        tieu_de, hang = _doc_csv_nhap(tep)
+        thua = [t for t in tieu_de if t not in (cot_khoa, *ten_his)]
+        thieu = [t for t in (cot_khoa, *ten_his) if t not in tieu_de]
+        if thua or thieu or len(set(tieu_de)) != len(tieu_de):
+            raise TuChoi("tệp HIS phải có ĐÚNG cột " + (f"khoá «{cot_khoa}»" if khoa else f"mã bản ghi «{cid}»")
+                         + " + các cột lớp HIS, không cột nào khác (chặn định danh lọt vào)"
+                         + (f"; thừa: {', '.join(thua)}" if thua else "") + (f"; thiếu: {', '.join(thieu)}"
+                                                                              if thieu else ""))  # fmt: skip
+        sha_tep = _sha256_tep(tep)
+        sha_noi = None
+        n_noi = 0
+        if bang_noi is not None:
+            bang_noi = Path(bang_noi).expanduser()
+            kiem_vi_tri_du_lieu(bang_noi, nhan="bảng nối")
+            if not bang_noi.is_file():
+                raise KhongDoDuoc(f"không thấy bảng nối: {bang_noi}")
+            td_noi, hang_noi = _doc_csv_nhap(bang_noi)
+            if sorted(td_noi) != sorted({cid, cot_khoa}) or len(td_noi) != 2:
+                raise TuChoi(f"bảng nối phải có ĐÚNG hai cột «{cid}» và «{cot_khoa}» (không cột nào khác)")
+            noi: dict[str, str] = {}
+            rid_noi: set[str] = set()
+            for r in hang_noi:
+                kk, rr = (r.get(cot_khoa) or "").strip(), (r.get(cid) or "").strip()
+                if not kk or not rr:
+                    raise TuChoi("bảng nối có dòng thiếu khoá HIS hoặc mã nghiên cứu")
+                if kk in noi or rr in rid_noi:
+                    raise TuChoi("bảng nối có khoá HIS hoặc mã nghiên cứu TRÙNG — nối phải một-một")
+                noi[kk] = rr
+                rid_noi.add(rr)
+            sha_noi, n_noi = _sha256_tep(bang_noi), len(noi)
+        theo_rid: dict[str, dict[str, str]] = {}
+        loi: list[str] = []
+        khong_noi = 0
+        for i, r in enumerate(hang, start=2):
+            kk = (r.get(cot_khoa) or "").strip()
+            if not kk:
+                loi.append(f"dòng {i}: trống cột {'khoá HIS' if khoa else cid}")
+                continue
+            if bang_noi is not None:
+                if kk not in noi:
+                    khong_noi += 1  # KHÔNG in khoá HIS
+                    continue
+                rid = noi[kk]
+            else:
+                rid = kk
+            if rid in theo_rid:
+                loi.append(f"dòng {i}: mã nghiên cứu {rid} xuất hiện hai lần trong tệp HIS" if not khoa
+                           else f"dòng {i}: hai dòng HIS cùng ghép vào {rid}")  # fmt: skip
+                continue
+            theo_rid[rid] = {t: r.get(t) or "" for t in ten_his}
+        if khong_noi:
+            loi.append(f"{khong_noi} dòng HIS có khoá KHÔNG có trong bảng nối (không in khoá — đối chiếu tại "
+                       "Phòng CNTT/QLCL)")  # fmt: skip
+        with self._gd() as gd:
+            self._kiem_phien(gd.cn, phien, QLDL)
+            if self._forms_his(gd.cn) != forms:
+                raise TuChoi("khai báo lớp HIS vừa đổi — chạy lại lệnh")
+            phieu = {r["record_id"]: dict(r) for r in gd.cn.execute("SELECT * FROM phieu")}
+            moi: dict[str, dict[str, str]] = {}
+            for rid, gt in theo_rid.items():
+                p = phieu.get(rid)
+                if p is None:
+                    loi.append(f"{rid}: không có phiếu trong kho")
+                    continue
+                if p["nham"]:
+                    loi.append(f"{rid}: phiếu đã đánh dấu nhầm mã")
+                    continue
+                if p["khoa"]:
+                    loi.append(f"{rid}: phiếu đã KHOÁ — mở khoá (kèm lý do) trước khi nạp lại")
+                    continue
+                moi[rid] = {}
+                for c in cot_his:
+                    v, muc, tb = chuan_hoa_nhap(c, gt[c.ten])
+                    if muc == NLE.LOI:
+                        loi.append(f"{rid}/{c.ten}: {tb}")
+                    pii = quet_pii_gia_tri(self.kh, c.ten, v, ma_thieu=c.ma_thieu)
+                    if pii:
+                        loi.append(f"{rid}/{c.ten}: giá trị giống định danh ({', '.join(pii)})")
+                    moi[rid][c.ten] = v
+            doi: list[tuple[str, str, str, str]] = []
+            for rid, gt in moi.items():
+                cu_his = self._gia_tri(gd.cn, rid, HIS)
+                for ten, v in gt.items():
+                    cu = cu_his.get(ten, "")
+                    if cu != v:
+                        if cu != "" and not ly_do_ghi:
+                            loi.append(f"{rid}/{ten}: đổi giá trị HIS ĐÃ NẠP — chạy lại kèm --ly-do")
+                        doi.append((rid, ten, cu, v))
+            if loi:
+                raise TuChoi(f"KHÔNG nạp ô nào — {len(loi)} lỗi: " + "; ".join(loi[:12]) + (" …" if len(loi) > 12
+                                                                                         else ""))  # fmt: skip
+            for rid, ten, cu, v in doi:
+                if v == "":
+                    gd.cn.execute("DELETE FROM gia_tri WHERE record_id = ? AND lan = ? AND cot = ?", (rid, HIS, ten))
+                else:
+                    gd.cn.execute("INSERT OR REPLACE INTO gia_tri(record_id, lan, cot, gia_tri) VALUES (?,?,?,?)",
+                                  (rid, HIS, ten, v))  # fmt: skip
+                self._ghi(gd, phien.ma, "NHAP_HIS", record_id=rid, lan=HIS, cot=ten, cu=cu, moi=v,
+                          ly_do=ly_do_ghi if cu != "" else "", tham_chieu=f"tệp HIS {sha_tep[:12]}")  # fmt: skip
+            self._ghi(gd, phien.ma, "NAP_HIS_LO", moi=sha_tep, ly_do=f"{len(moi)} phiếu · {len(doi)} ô đổi"
+                      + (" · ghép qua bảng nối" if sha_noi else " · tệp mang mã nghiên cứu"),
+                      tham_chieu=f"bảng nối {sha_noi[:12]}" if sha_noi else "")  # fmt: skip
+            if sha_noi:
+                han = date.fromordinal(date.today().toordinal() + HAN_HUY_BANG_NOI_NGAY).isoformat()
+                self._ghi(gd, phien.ma, "BANG_NOI_DUNG", moi=sha_noi, ly_do=f"hạn huỷ {han} (SOP-DL-01 §8.4)",
+                          tham_chieu=f"{n_noi} dòng")  # fmt: skip
+            con_thieu = sorted(rid for rid, p in phieu.items() if not p["nham"]
+                               and rid not in moi and not self._gia_tri(gd.cn, rid, HIS))  # fmt: skip
+        phat_hien = self._kiem_lop_his(list(moi), cot_his)
+        return {"so_phieu": len(moi), "so_o_doi": len(doi), "tep_sha256": sha_tep, "bang_noi_sha256": sha_noi,
+                "phieu_chua_co_his": con_thieu, "phat_hien": phat_hien,
+                "han_huy_bang_noi": han if sha_noi else None}  # fmt: skip
+
+    def _kiem_lop_his(self, rids: list[str], cot_his: list) -> list[dict]:
+        """Kiểm giá trị (khoảng, danh mục) các cột lớp HIS + luật DQ CHỈ tham chiếu lớp HIS, trên hàng chỉ có lớp HIS
+        — báo để xử lý theo SOP §8.3; truy vấn chính thức sinh ở «quét truy vấn» trên bản chốt ∪ HIS."""
+        ten = {c.ten for c in cot_his}
+        truong = {c.truong for c in cot_his}
+        luat = [x for x in self.kh.luat_dq if not x.get("khong_ho")
+                and {m.group(1) for m in _THAM_CHIEU_RE.finditer(x["bieu_thuc_redcap"])} <= truong]  # fmt: skip
+        ra: list[dict] = []
+        with self._doc() as cn:
+            for rid in rids:
+                dong = self.dong_day_du(rid, self._gia_tri(cn, rid, HIS))
+                b = NLE.Bang([self.kh.cid, *cot_his], {rid: dong}, {rid: {}}, {}, [], {}, {},
+                             [self.kh.cid.ten, *ten])  # fmt: skip
+                NLE.kiem_gia_tri(b, luat, self.kh.ds_calc)
+                for p in b.phat_hien:
+                    if p.muc != NLE.CANH_BAO and (p.cot in ten or p.ma.startswith("luat_")):
+                        ra.append({"record_id": rid, "cot": p.cot, "ma": p.ma, "chi_tiet": p.chi_tiet})
+        return ra
+
+    def huy_bang_noi(self, phien: Phien, sha256: str, bien_ban: str, *, tep: Path | None = None) -> str:
+        """GHI NHẬN huỷ bảng nối (máy không xoá tệp của Phòng CNTT/QLCL): cần số/biên bản huỷ; nêu --tep thì tệp đó
+        phải KHÔNG còn tồn tại."""
+        bien_ban = _ly_do_hop_le(bien_ban, "số/tham chiếu biên bản huỷ")
+        tien_to = (sha256 or "").strip().lower()
+        if not re.fullmatch(r"[0-9a-f]{8,64}", tien_to):
+            raise TuChoi("--sha256: ít nhất 8 ký tự hex đầu của SHA-256 bảng nối (xem «trang-thai»)")
+        if tep is not None and Path(tep).expanduser().exists():
+            raise TuChoi("tệp bảng nối VẪN CÒN ở đường dẫn đã nêu — huỷ tệp theo SOP rồi mới ghi nhận")
+        with self._gd() as gd:
+            self._kiem_phien(gd.cn, phien, QLDL)
+            dung = {r["moi"] for r in gd.cn.execute("SELECT moi FROM nhat_ky WHERE hanh_dong = 'BANG_NOI_DUNG'")}
+            huy = {r["moi"] for r in gd.cn.execute("SELECT moi FROM nhat_ky WHERE hanh_dong = 'HUY_BANG_NOI'")}
+            khop = sorted(x for x in dung if x.startswith(tien_to))
+            if len(khop) != 1:
+                raise TuChoi("không có bảng nối nào khớp" if not khop else "nhiều bảng nối khớp — nêu thêm ký tự")
+            if khop[0] in huy:
+                raise TuChoi("bảng nối này đã ghi nhận huỷ")
+            self._ghi(gd, phien.ma, "HUY_BANG_NOI", moi=khop[0], ly_do=bien_ban, tham_chieu="SOP-DL-01 §8.4")
+            return khop[0]
 
     # ── nhập kép: đối chiếu ──
     def doi_chieu(self, phien: Phien, record_id: str) -> dict:
@@ -919,7 +1413,8 @@ class Kho:
                 raise TuChoi("hai lượt do cùng một người nhập — không phải nhập kép độc lập")
             b1 = self._bang({record_id: self.dong_day_du(record_id, self._gia_tri(gd.cn, record_id, "lan1"))})
             b2 = self._bang({record_id: self.dong_day_du(record_id, self._gia_tri(gd.cn, record_id, "lan2"))})
-            ss = NLE.so_sanh_bang(b1, b2, self.kh.cot)
+            cot_his = {c.ten for c in self._cot_his(gd.cn)}
+            ss = NLE.so_sanh_bang(b1, b2, [c for c in self.kh.cot if c.ten not in cot_his])
             lech_cot = {x["cot"] for x in ss["lech"]}
             for x in ss["lech"]:
                 gd.cn.execute("INSERT INTO lech(record_id, cot, gia_tri_lan1, gia_tri_lan2) VALUES (?,?,?,?)",
@@ -928,14 +1423,38 @@ class Kho:
                           moi=x["gia_tri_lan2"])  # fmt: skip
             for c in self.kh.cot[1:]:
                 v = b1.hang[record_id].get(c.ten, "")
-                if c.ten in lech_cot or v == "":
+                if c.ten in lech_cot or c.ten in cot_his or v == "":
                     continue
                 gd.cn.execute("INSERT INTO gia_tri(record_id, lan, cot, gia_tri) VALUES (?,?,?,?)",
                               (record_id, CHOT, c.ten, v))  # fmt: skip
                 self._ghi(gd, phien.ma, "CHOT_KHOP", record_id=record_id, lan=CHOT, cot=c.ten, moi=v)
+            so_o, so_lech = ss["so_o"], len(ss["lech"])
+            for form, nl in self.kh.nhom_lap.items():
+                # lần lặp hai lượt ghép theo NGÀY (không theo thứ tự nhập); vắng một bên ⇒ mọi ô của nó lệch
+                d1 = [g for _, g in self._xep(form, self._lan_lap(gd.cn, record_id, "lan1", form))]
+                d2 = [g for _, g in self._xep(form, self._lan_lap(gd.cn, record_id, "lan2", form))]
+                n_o, lech_l, chot_l, ghep = NLL.so_sanh_lap(nl, d1, d2)
+                so_o += n_o
+                so_lech += len(lech_l)
+                for j, ten, v1, v2, _i1, _i2 in lech_l:
+                    o = NLL.o_lap(ten, j)
+                    gd.cn.execute("INSERT INTO lech(record_id, cot, gia_tri_lan1, gia_tri_lan2) VALUES (?,?,?,?)",
+                                  (record_id, o, v1, v2))  # fmt: skip
+                    self._ghi(gd, phien.ma, "LECH", record_id=record_id, cot=o, cu=v1, moi=v2)
+                for j, inst in enumerate(chot_l, start=1):
+                    for c in nl.cot:
+                        v = self._gia_tri_luu(c, j, inst.get(c.ten, ""))
+                        if v == "":
+                            continue
+                        o = NLL.o_lap(c.ten, j)
+                        gd.cn.execute("INSERT INTO gia_tri(record_id, lan, cot, gia_tri) VALUES (?,?,?,?)",
+                                      (record_id, CHOT, o, v))  # fmt: skip
+                        self._ghi(gd, phien.ma, "CHOT_KHOP", record_id=record_id, lan=CHOT, cot=o, moi=v)
+                self._ghi(gd, phien.ma, "DOI_CHIEU_LAP", record_id=record_id, cot=form, moi=str(len(ghep)),
+                          ly_do=f"{len(d1)} lần lặp lượt 1 · {len(d2)} lần lặp lượt 2 · ghép theo ngày")  # fmt: skip
             gd.cn.execute("INSERT INTO doi_chieu(record_id, so_o, so_lech, luc, nguoi) VALUES (?,?,?,?,?)",
-                          (record_id, ss["so_o"], len(ss["lech"]), bay_gio(), phien.ma))  # fmt: skip
-            self._ghi(gd, phien.ma, "DOI_CHIEU", record_id=record_id, moi=f"{len(ss['lech'])}/{ss['so_o']} ô lệch")
+                          (record_id, so_o, so_lech, bay_gio(), phien.ma))  # fmt: skip
+            self._ghi(gd, phien.ma, "DOI_CHIEU", record_id=record_id, moi=f"{so_lech}/{so_o} ô lệch")
             return self.trang_thai_doi_chieu(record_id, cn=gd.cn)
 
     def trang_thai_doi_chieu(self, record_id: str, *, cn=None) -> dict:
@@ -959,11 +1478,15 @@ class Kho:
                 raise TuChoi(f"không có ô lệch {cot} ở phiếu {record_id}")
             if r["giai_quyet"]:
                 raise TuChoi("ô lệch này đã giải quyết — sửa tiếp bằng «sửa bản chốt» (kèm lý do)")
-            c = self.kh.cot_theo_ten[cot]
-            v = self._chuan_hoa_quan_ly(c, gia_tri)
+            c, k = self.kh.cot_cua_o(cot)
+            if c is None:
+                raise TuChoi(f"«{cot}» không phải cột được lưu")
+            v = self._gia_tri_luu(c, k, self._chuan_hoa_quan_ly(c, gia_tri))
             if v != "":
                 gd.cn.execute("INSERT OR REPLACE INTO gia_tri(record_id, lan, cot, gia_tri) VALUES (?,?,?,?)",
                               (record_id, CHOT, cot, v))  # fmt: skip
+            else:
+                gd.cn.execute("DELETE FROM gia_tri WHERE record_id = ? AND lan = ? AND cot = ?", (record_id, CHOT, cot))
             gd.cn.execute("UPDATE lech SET giai_quyet = 1 WHERE record_id = ? AND cot = ?", (record_id, cot))
             self._ghi(gd, phien.ma, "GIAI_QUYET_LECH", record_id=record_id, lan=CHOT, cot=cot, moi=v, ly_do=ly_do,
                       tham_chieu=tham_chieu)  # fmt: skip
@@ -986,7 +1509,13 @@ class Kho:
         """Hàng bản chốt (ĐỦ cột) — chỉ người quản lý dữ liệu xem."""
         with self._doc() as cn:
             self._kiem_phien(cn, phien, QLDL)
-            return self.dong_day_du(record_id, self._gia_tri(cn, record_id, CHOT))
+            return self._dong_chot(cn, record_id)
+
+    def gia_tri_chot_lap(self, phien: Phien, record_id: str) -> dict[str, list[tuple[int, dict[str, str]]]]:
+        """{form lặp: [(vị trí j, ô đã chốt)]} theo thứ tự chuẩn — chỉ người quản lý dữ liệu xem."""
+        with self._doc() as cn:
+            self._kiem_phien(cn, phien, QLDL)
+            return {f: self._xep(f, self._lan_lap(cn, record_id, CHOT, f)) for f in self.kh.nhom_lap}
 
     def sua_chot(self, phien: Phien, record_id: str, cot: str, gia_tri: str, ly_do: str, tham_chieu: str = "") -> None:
         """Sửa giá trị bản chốt (vd trả lời truy vấn theo phiếu gốc) — bắt buộc lý do; phiếu chưa khoá."""
@@ -999,11 +1528,13 @@ class Kho:
                 raise TuChoi("phiếu đã KHOÁ — mở khoá (kèm lý do) trước khi sửa")
             if not self._da_chot(gd.cn, record_id):
                 raise TuChoi("phiếu chưa đối chiếu xong nhập kép — chưa có bản chốt")
-            if cot not in self.kh.cot_theo_ten or cot == self.kh.cid.ten:
+            c, k = self.kh.cot_cua_o(cot)
+            if c is None or cot == self.kh.cid.ten:
                 raise TuChoi(f"«{cot}» không phải cột nhập liệu được lưu" +
                              (" (trường định danh)" if cot in self.kh.dinh_danh else ""))  # fmt: skip
-            c = self.kh.cot_theo_ten[cot]
-            v = self._chuan_hoa_quan_ly(c, gia_tri)
+            if cot in {x.ten for x in self._cot_his(gd.cn)}:
+                raise TuChoi(f"«{cot}» thuộc LỚP HIS — chỉ đổi bằng «nhap-his» (nạp lại tệp HIS, kèm lý do)")
+            v = self._gia_tri_luu(c, k, self._chuan_hoa_quan_ly(c, gia_tri))
             cu = self._gia_tri(gd.cn, record_id, CHOT).get(cot, "")
             if v == cu:
                 return
@@ -1029,11 +1560,13 @@ class Kho:
                 p = self._phieu(gd.cn, rid)
                 if p["khoa"] or p["nham"] or not self._da_chot(gd.cn, rid):
                     continue  # phiếu đã khoá/nhầm mã: không sinh truy vấn mới (mở khoá kèm lý do trước)
-                dong_h = self.dong_day_du(rid, self._gia_tri(gd.cn, rid, CHOT))
+                dong_h = self._dong_chot(gd.cn, rid)
+                chot_o = self._gia_tri(gd.cn, rid, CHOT)
                 moi: dict[tuple[str, str], tuple[str, str]] = {}
-                for p in self._kiem_dong(rid, dong_h):
-                    if p.muc == NLE.TRUY_VAN:
-                        moi[(p.ma, p.cot)] = (p.chi_tiet, dong_h.get(p.cot, ""))
+                for p in [*self._kiem_dong(rid, dong_h), *self._phat_hien_lap(gd.cn, rid, CHOT, dong_h)]:
+                    gt = chot_o.get(p.cot, "") if NLL.tach_o_lap(p.cot) else dong_h.get(p.cot, "")
+                    if p.muc in (NLE.TRUY_VAN, NLE.LOI):  # LOI chỉ có ở cấu trúc lần lặp (xoay sẽ chặn)
+                        moi[(p.ma, p.cot)] = (p.chi_tiet, gt)
                     elif p.muc == NLE.CANH_BAO and p.ma in NLE.CHUA_DU_KIEM:
                         moi[(f"kiem_tay:{p.ma}", p.cot)] = (
                             f"máy không đánh giá được ({p.chi_tiet}) — đối chiếu tay theo phiếu gốc rồi đóng kèm lý do",
@@ -1073,9 +1606,9 @@ class Kho:
         with self._gd() as gd:
             self._kiem_phien(gd.cn, phien, QLDL)
             self._phieu(gd.cn, record_id)
-            if cot and cot not in self.kh.cot_theo_ten:
+            if cot and self.kh.cot_cua_o(cot)[0] is None:
                 raise TuChoi(f"«{cot}» không phải cột được lưu")
-            gt = self._gia_tri(gd.cn, record_id, CHOT).get(cot, "") if cot else ""
+            gt = {**self._gia_tri(gd.cn, record_id, CHOT), **self._gia_tri(gd.cn, record_id, HIS)}.get(cot, "")
             return self._tao_tv(gd, phien, record_id, cot, "tay", "tay", noi_dung, gt)
 
     def tra_loi_truy_van(self, phien: Phien, qid: int, noi_dung: str) -> None:
@@ -1134,6 +1667,15 @@ class Kho:
                 raise TuChoi(f"còn {mo} truy vấn chưa đóng — đối chiếu phiếu gốc, trả lời và đóng trước khi khoá")
             if not self._da_chot(gd.cn, record_id):
                 raise TuChoi("chưa đối chiếu xong nhập kép")
+            # chốt CỨNG, không đóng truy vấn mà qua được: bản xuất phải đi được bước xoay
+            cau_truc = [p for p in self._phat_hien_lap(gd.cn, record_id, CHOT, self._dong_chot(gd.cn, record_id))
+                        if p.muc == NLE.LOI]  # fmt: skip
+            if cau_truc:
+                raise TuChoi("biểu mẫu lặp ở bản chốt chưa hợp lệ (lệnh xoay sẽ chặn): "
+                             + "; ".join(f"{p.cot}: {p.chi_tiet}" for p in cau_truc[:5]))  # fmt: skip
+            if self._forms_his(gd.cn) and not self._gia_tri(gd.cn, record_id, HIS):
+                raise TuChoi("phiếu CHƯA có lớp HIS (kể cả dòng «không ghép được») — nạp bằng «nhap-his» trước "
+                             "khi khoá")
             gd.cn.execute("UPDATE phieu SET khoa = 1 WHERE record_id = ?", (record_id,))
             self._ghi(gd, phien.ma, "KHOA", record_id=record_id, moi="1")
 
@@ -1154,12 +1696,20 @@ class Kho:
                                               "WHERE p.nham = 0")]  # fmt: skip
             lech = [dict(r) for r in cn.execute("SELECT l.* FROM lech l JOIN phieu p USING (record_id) "
                                                 "WHERE p.nham = 0")]  # fmt: skip
+            so_lan = {}
+            for r in cn.execute("SELECT n.cot, n.moi FROM nhat_ky n JOIN phieu p USING (record_id) "
+                                "WHERE n.hanh_dong = 'DOI_CHIEU_LAP' AND p.nham = 0"):  # fmt: skip
+                so_lan[r["cot"]] = so_lan.get(r["cot"], 0) + int(r["moi"])
         so_o = sum(x["so_o"] for x in dc)
         theo: dict[str, dict] = {}
         n_phieu = len(dc)
         for c in self.kh.cot[1:]:
             k = sum(1 for x in lech if x["cot"] == c.ten)
             theo[c.ten] = {"so_o": n_phieu, "so_lech": k}
+        for f, nl in self.kh.nhom_lap.items():  # biến lặp: mẫu số = số lần lặp đã ghép (cả hai lượt)
+            for c in nl.cot:
+                k = sum(1 for x in lech if (NLL.tach_o_lap(x["cot"]) or ("",))[0] == c.ten)
+                theo[c.ten] = {"so_o": so_lan.get(f, 0), "so_lech": k}
         da_gq = sum(1 for x in lech if x["giai_quyet"])
         return {
             "so_phieu_doi_chieu": n_phieu, "so_o_so_sanh": so_o, "so_o_lech": len(lech),
@@ -1182,7 +1732,36 @@ class Kho:
             "truy_van_mo": sum(1 for q in tv if q["trang_thai"] != "dong"), "truy_van_tong": len(tv),
             "khoa": sum(p["khoa"] for p in that), "nhat_ky": n_nk,
             "nguoi_theo_vai": {v: sum(1 for n in self.danh_sach_nguoi() if n["vai"] == v) for v in VAI},
+            "bieu_mau_lap": list(self.kh.nhom_lap), "lop_his": self.trang_thai_his(),
         }  # fmt: skip
+
+    def trang_thai_his(self) -> dict:
+        """Lớp HIS: biểu mẫu đã khai, số phiếu đã có lớp HIS, bảng nối chưa ghi huỷ (hạn 30 ngày) — không giá trị."""
+        with self._doc() as cn:
+            forms = self._forms_his(cn)
+            co = {r["record_id"] for r in cn.execute("SELECT DISTINCT record_id FROM gia_tri WHERE lan = ?", (HIS,))}
+            that = [r["record_id"] for r in cn.execute("SELECT record_id FROM phieu WHERE nham = 0")]
+            nk = [dict(r) for r in cn.execute("SELECT hanh_dong, moi, ly_do, luc FROM nhat_ky WHERE hanh_dong IN "
+                                              "('NAP_HIS_LO', 'BANG_NOI_DUNG', 'HUY_BANG_NOI') ORDER BY stt")]
+        dung: dict[str, str] = {}
+        huy: set[str] = set()
+        for r in nk:
+            if r["hanh_dong"] == "BANG_NOI_DUNG":
+                dung.setdefault(r["moi"], r["luc"][:10])
+            elif r["hanh_dong"] == "HUY_BANG_NOI":
+                huy.add(r["moi"])
+        hom_nay = date.today()
+        chua_huy = []
+        for sha, ngay in dung.items():
+            if sha in huy:
+                continue
+            han = date.fromordinal(date.fromisoformat(ngay).toordinal() + HAN_HUY_BANG_NOI_NGAY)
+            chua_huy.append({"sha256": sha[:16], "dung_lan_dau": ngay, "han_huy": han.isoformat(),
+                             "qua_han": hom_nay > han})  # fmt: skip
+        return {"forms": forms, "so_lo_nap": sum(r["hanh_dong"] == "NAP_HIS_LO" for r in nk),
+                "so_phieu_co_his": sum(1 for r in that if r in co), "so_phieu_chua_co_his": sum(1 for r in that
+                                                                                               if r not in co),
+                "bang_noi_chua_huy": chua_huy, "bang_noi_da_huy": len(huy)}  # fmt: skip
 
     # ── kiểm nhật ký ──
     def kiem_nhat_ky(self, *, thu_muc_bang_chung: Path | None = None) -> dict:
@@ -1215,9 +1794,12 @@ class Kho:
                 raise TuChoi(f"còn {len(chua_khoa)} phiếu CHƯA KHOÁ ({', '.join(chua_khoa[:10])}"
                              f"{' …' if len(chua_khoa) > 10 else ''}) — khoá hết, hoặc xuất bản nháp --ban-nhap")
             hang = {}
+            lap: dict[str, dict[str, list[dict]]] = {f: {} for f in self.kh.nhom_lap}
             for p in ds:
                 if self._da_chot(cn, p["record_id"]):
-                    hang[p["record_id"]] = self.dong_day_du(p["record_id"], self._gia_tri(cn, p["record_id"], CHOT))
+                    hang[p["record_id"]] = self._dong_chot(cn, p["record_id"])
+                    for f in self.kh.nhom_lap:
+                        lap[f][p["record_id"]] = list(self._lan_lap(cn, p["record_id"], CHOT, f).values())
         if not hang:
             raise TuChoi("chưa có phiếu nào đối chiếu xong để xuất")
         bang = self._bang(hang)
@@ -1225,12 +1807,19 @@ class Kho:
         luc = datetime.now().strftime("%Y%m%d-%H%M%S")
         ten = f"{self.kh.study}_nhap_lieu_cuc_bo_{luc}{'_BAN_NHAP' if ban_nhap else ''}.csv"
         csv_p = ra / ten
-        NLE.ghi_csv(bang, csv_p)
-        loi_kiem, da_kiem = NLE.tu_kiem_csv(bang, csv_p)
-        if loi_kiem:
-            NLE._xoa(csv_p)
-            raise TuChoi("tự kiểm CSV thất bại — đã xoá CSV: " + "; ".join(loi_kiem))
-        canh_bao = [f"{c}: giá trị pandas mặc định đọc thành THIẾU" for _, c in NLE.o_bi_pandas_coi_la_thieu(bang)]
+        dai = None
+        if self.kh.nhom_lap:
+            dai = self._xuat_dai(csv_p, hang, lap)
+            da_kiem = dai["da_kiem"]
+            canh_bao = dai["canh_bao"]
+        else:
+            NLE.ghi_csv(bang, csv_p)
+            loi_kiem, da_kiem = NLE.tu_kiem_csv(bang, csv_p)
+            if loi_kiem:
+                NLE._xoa(csv_p)
+                raise TuChoi("tự kiểm CSV thất bại — đã xoá CSV: " + "; ".join(loi_kiem))
+            canh_bao = [f"{c}: giá trị pandas mặc định đọc thành THIẾU"
+                        for _, c in NLE.o_bi_pandas_coi_la_thieu(bang)]  # fmt: skip
         kt = self.kiem_nhat_ky()
         if not kt["dat"]:
             NLE._xoa(csv_p)
@@ -1240,16 +1829,42 @@ class Kho:
             self._kiem_phien(gd.cn, phien, QLDL)
             self._ghi(gd, phien.ma, "XUAT", moi=sha, ly_do=f"{len(hang)} phiếu" + (" — BẢN NHÁP" if ban_nhap else ""),
                       tham_chieu=ten)  # fmt: skip
-        tom = self._tom_tat_bang_chung(hang, csv_p, sha, da_kiem, ban_nhap, canh_bao, len(chua_khoa))
+        tom = self._tom_tat_bang_chung(hang, csv_p, sha, da_kiem, ban_nhap, canh_bao, len(chua_khoa), dai=dai)
         bang_chung = self._ghi_bang_chung(tom, luc, ban_nhap)
         kq = {"csv": csv_p, "csv_sha256": sha, "so_phieu": len(hang), "bang_chung": bang_chung,
-              "tu_kiem_doc_bang": da_kiem, "canh_bao": canh_bao, "ban_nhap": ban_nhap, "tiep_nhan": None}  # fmt: skip
-        if tiep_nhan:
+              "tu_kiem_doc_bang": da_kiem, "canh_bao": canh_bao, "ban_nhap": ban_nhap, "tiep_nhan": None,
+              "dang": "dai" if dai else "phang", "csv_rong": None}  # fmt: skip
+        if tiep_nhan and dai:
+            # cổng tiếp nhận nhận bảng PHẲNG: bảng rộng do CHÍNH bien_phai_sinh xoay sinh ra (đã so từng ô)
+            rong_p = csv_p.with_name(csv_p.stem + "_RONG.csv")
+            dai["rong"].to_csv(rong_p, index=False, encoding="utf-8")
+            kq["csv_rong"] = rong_p
+            kq["tiep_nhan"] = NLL.tiep_nhan_rong(self.kh.study, rong_p, self.kh.td_p, self.kh.dm_xoay,
+                                                 exports_root=exports_root)  # fmt: skip
+        elif tiep_nhan:
             kq["tiep_nhan"] = tiep_nhan_csv(self.kh.study, csv_p, self.kh.td_p, exports_root=exports_root)
         return kq
 
+    def _xuat_dai(self, csv_p: Path, hang: dict, lap: dict) -> dict:
+        """CSV REDCap DẠNG DÀI (dòng gốc + mỗi lần lặp một dòng) + tự kiểm: csv, bộ làm sạch, pandas, CHÍNH lệnh xoay
+        của bien_phai_sinh (0 vi phạm) và so từng ô bảng rộng với bảng dựng độc lập. Lỗi ⇒ xoá CSV, từ chối."""
+        cid = self.kh.cid.ten
+        thu_tu = [c.ten for c in self.kh.cot_tat_ca[1:] if c.ten not in self.kh.dinh_danh]
+        tieu_de, dong = NLL.bang_dai(cid, thu_tu, self.kh.nhom_lap, hang, lap)
+        NLL.ghi_csv_dai(csv_p, tieu_de, dong)
+        mong = NLL.rong_mong(cid, [c.ten for c in self.kh.cot[1:]], self.kh.nhom_lap, hang, lap)
+        loi, da_kiem, rong = NLL.tu_kiem_dai(csv_p, tieu_de, dong, self.kh.dm_xoay, mong)
+        if loi or rong is None:
+            NLE._xoa(csv_p)
+            raise TuChoi("tự kiểm CSV dạng dài thất bại — đã xoá CSV: " + "; ".join(loi or ["không xoay được"]))
+        gia = NLE.Bang([], {f"{r[0]}#{i}": dict(zip(tieu_de, r)) for i, r in enumerate(dong)}, {}, {}, [], {}, {}, [])
+        canh_bao = [f"{c}: giá trị pandas mặc định đọc thành THIẾU" for _, c in NLE.o_bi_pandas_coi_la_thieu(gia)]
+        return {"tieu_de": tieu_de, "so_dong": len(dong), "da_kiem": da_kiem, "canh_bao": canh_bao, "rong": rong,
+                "so_cot_rong": int(rong.shape[1]),
+                "so_lan_lap": {f: sum(len(v) for v in lap[f].values()) for f in self.kh.nhom_lap}}  # fmt: skip
+
     def _tom_tat_bang_chung(self, hang: dict, csv_p: Path, sha: str, da_kiem: list[str], ban_nhap: bool,
-                            canh_bao: list[str], so_chua_khoa: int) -> dict:
+                            canh_bao: list[str], so_chua_khoa: int, *, dai: dict | None = None) -> dict:
         tt = self.trang_thai()
         tv = self.danh_sach_truy_van()
         meta = self.meta()
@@ -1275,8 +1890,13 @@ class Kho:
                 "dong": sum(q["trang_thai"] == "dong" for q in tv),
             },
             "nhat_ky": {"so_ban_ghi": tt["nhat_ky"], "dau_chuoi": self.dau_chuoi(), "kiem_chuoi": "KHOP"},
-            "csv": {"ten": csv_p.name, "sha256": sha, "so_cot": len(self.kh.cot), "so_hang": len(hang),
-                    "tu_kiem_doc_bang": da_kiem, "tu_kiem": "KHOP"},
+            "csv": {"ten": csv_p.name, "sha256": sha, "so_cot": len(dai["tieu_de"]) if dai else len(self.kh.cot),
+                    "so_hang": dai["so_dong"] if dai else len(hang), "tu_kiem_doc_bang": da_kiem, "tu_kiem": "KHOP",
+                    "dang": "dai_redcap_bieu_mau_lap" if dai else "phang"},
+            "bieu_mau_lap": None if not dai else {
+                "khai_bao": NLL.dac_ta_nhom_lap(self.kh.nhom_lap), "so_lan_lap_xuat": dai["so_lan_lap"],
+                "xoay_bien_phai_sinh": "0 vi phạm · bảng rộng khớp từng ô", "so_cot_rong": dai["so_cot_rong"]},
+            "lop_his": tt["lop_his"] if tt["lop_his"]["forms"] else None,
             "truong_khong_luu_dinh_danh": sorted(self.kh.dinh_danh),
             "canh_bao": canh_bao,
             "ghi_chu": "Tóm tắt KHÔNG chứa giá trị dữ liệu, mã phiếu hay mã người nhập — bằng chứng nguồn cho G5.",
@@ -1331,6 +1951,32 @@ class Kho:
             self._ghi(gd, phien.ma, "SAO_LUU", moi=_sha256_tep(dich), tham_chieu=dich.name,
                       ly_do="bản sao kiểm chuỗi " + ("KHỚP" if kt["dat"] else "KHÔNG KHỚP"))  # fmt: skip
         return {"tep": dich, "neo": neo_dich, "kiem": kt}
+
+
+def _doc_csv_nhap(p: Path) -> tuple[list[str], list[dict[str, str]]]:
+    """CSV đầu vào (tệp HIS, bảng nối): UTF-8 (có/không BOM), dấu phân cách «,» «;» hoặc tab. Tên cột bỏ khoảng trắng
+    hai đầu; giá trị giữ nguyên để bộ chuẩn hoá của biểu mẫu xử lý."""
+    try:
+        txt = p.read_text(encoding="utf-8-sig")
+    except UnicodeDecodeError as e:
+        raise TuChoi(f"{p.name}: không đọc được dạng UTF-8 — lưu lại CSV UTF-8") from e
+    try:
+        dialect = csv.Sniffer().sniff(txt[:4096], delimiters=",;\t")
+    except csv.Error:
+        dialect = csv.excel
+    r = csv.reader(txt.splitlines(keepends=True), dialect)
+    dong = list(r)
+    if not dong:
+        raise TuChoi(f"{p.name}: tệp rỗng")
+    tieu_de = [t.strip() for t in dong[0]]
+    hang = []
+    for x in dong[1:]:
+        if not any(v.strip() for v in x):
+            continue
+        if len(x) != len(tieu_de):
+            raise TuChoi(f"{p.name}: có dòng số cột khác dòng tiêu đề")
+        hang.append(dict(zip(tieu_de, x)))
+    return tieu_de, hang
 
 
 def ghi_an_toan(p: Path, noi_dung: str) -> None:
@@ -1496,6 +2142,14 @@ def _phat_lai(cn: sqlite3.Connection, ds: list[dict]) -> list[str]:
     kho_lech = {(r["record_id"], r["cot"]): r["giai_quyet"] for r in cn.execute("SELECT * FROM lech")}
     if kho_lech != lech:
         loi.append("bảng ô lệch nhập kép không khớp nhật ký")
+    khai_his = [r["moi"] for r in ds if r["hanh_dong"] == "KHAI_LOP_HIS"]
+    m = cn.execute("SELECT gia_tri FROM meta WHERE khoa = 'forms_his'").fetchone()
+    if (m[0] if m else None) != (khai_his[-1] if khai_his else None):
+        loi.append("khai báo lớp HIS trong kho không khớp nhật ký (sửa thẳng bảng meta?)")
+    sai_lan = {r["lan"] for r in ds if r["hanh_dong"] == "NHAP_HIS"} - {HIS}
+    if sai_lan or any(r["lan"] == HIS for r in ds if r["hanh_dong"] in ("NHAP", "CHOT_KHOP", "GIAI_QUYET_LECH",
+                                                                         "SUA_CHOT")):
+        loi.append("giá trị lớp HIS chỉ được ghi bằng nhap-his — nhật ký có ghi lớp HIS bằng đường khác")
     return loi
 
 
@@ -1531,6 +2185,12 @@ YEU_CAU: list[tuple[str, str]] = [
     ("YC-18", "Hồ sơ thẩm định sinh tự động: yêu cầu, ma trận truy vết, kết quả test kèm commit/phiên bản, giới hạn, "
               "đối chiếu ICH E6(R3)/ALCOA+"),
     ("YC-19", "Sao lưu nhất quán ra ngoài repo/đám mây và kiểm chuỗi trên bản sao"),
+    ("YC-20", "Biểu mẫu LẶP theo khai `_nhom-lap.csv` (không mã cứng tên trường): nhập nhiều lần lặp cho một "
+              "phiếu, kiểm khoảng/logic/luật DQ từng lần, cấu trúc (ngày, số ô, trường đếm), nhập kép ghép theo "
+              "ngày từng ô, xuất REDCap dạng dài đi được lệnh xoay — cả kho cục bộ lẫn đường Excel"),
+    ("YC-21", "Lớp HIS: nạp tệp HIS theo mã nghiên cứu qua bảng nối (khoá HIS không bao giờ vào kho), "
+              "tất cả-hoặc-không, nhật ký chuỗi băm theo lô + băm bảng nối, hạn huỷ bảng nối 30 ngày và biên bản "
+              "huỷ; không nhập tay"),
 ]
 
 GIOI_HAN: list[str] = [
@@ -1550,6 +2210,11 @@ GIOI_HAN: list[str] = [
     "Không có chế độ người bệnh tự điền, không mở mạng; nhiều người nhập cùng lúc trên MỘT máy (tuần tự).",
     "Hồ sơ thẩm định là bằng chứng kiểm thử tự động trên máy chạy lệnh; chạy «ho-so-tham-dinh» trên chính máy nhập "
     "liệu để hồ sơ ghi đúng môi trường của máy đó.",
+    "Biểu mẫu lặp: số thứ tự lần lặp của lượt nhập là mã lưu trữ (không tái dùng); bản chốt đánh lại 1…n theo ngày. "
+    "Luật DQ tham chiếu trường của HAI form lặp trở lên không đánh giá được (báo chưa đủ kiểm, không coi là đạt).",
+    "Lớp HIS: công cụ KHÔNG tự xoá tệp bảng nối — người giữ bảng nối huỷ tệp theo SOP rồi ghi biên bản bằng "
+    "«huy-bang-noi»; hệ chỉ đếm hạn 30 ngày và báo quá hạn. Câu bắt buộc của trường HIS vẫn được hỏi khi ghép HIS "
+    "thất bại (trạng thái 2) — luật DQ riêng của đề tài xử lý ngoại lệ đó, không nới luật chung.",
 ]
 
 # Đối chiếu yêu cầu quy phạm — CHỈ ghi tên tài liệu và PHẦN, KHÔNG ghi số mục khi không chắc (bác sĩ dặn 23/11/2026).
@@ -1565,18 +2230,19 @@ DOI_CHIEU_QUY_PHAM: list[tuple[str, str, str, list[str]]] = [
      "sao lưu + kiểm bản sao", ["YC-04", "YC-07", "YC-18", "YC-19"]),
     ("ICH E6(R3) — nguyên tắc GCP về chất lượng và độ tin cậy dữ liệu, bảo vệ thông tin người tham gia",
      "dữ liệu đáng tin cậy; bảo mật thông tin định danh",
-     "không lưu định danh; mã phiếu là mã nghiên cứu; kho ngoài đám mây/ngoài repo", ["YC-01", "YC-03"]),
+     "không lưu định danh; mã phiếu là mã nghiên cứu; kho ngoài đám mây/ngoài repo; khoá HIS chỉ đi qua bảng nối, "
+     "không vào kho", ["YC-01", "YC-03", "YC-21"]),
     ("ALCOA+ — Attributable", "biết ai ghi/sửa", "phiên gắn mã người; mọi bản ghi nhật ký có mã người",
      ["YC-07", "YC-08"]),
     ("ALCOA+ — Legible", "đọc được suốt vòng đời", "giá trị lưu dạng chữ UTF-8, mã giữ nguyên như từ điển",
      ["YC-14"]),
     ("ALCOA+ — Contemporaneous", "ghi lúc làm", "thời điểm có múi giờ ở mỗi bản ghi nhật ký", ["YC-08"]),
     ("ALCOA+ — Original", "giữ bản gốc/bản sao xác thực", "phiếu giấy là nguồn; hai lượt nhập giữ nguyên, bản chốt "
-     "tách riêng; sửa không xoá lịch sử", ["YC-10", "YC-11"]),
+     "tách riêng; sửa không xoá lịch sử; tệp HIS ghi băm theo lô", ["YC-10", "YC-11", "YC-21"]),
     ("ALCOA+ — Accurate", "chính xác", "nhập kép độc lập, đối chiếu từng ô, kiểm giá trị + luật DQ, truy vấn",
      ["YC-05", "YC-10", "YC-11", "YC-12"]),
     ("ALCOA+ — Complete", "đầy đủ", "mọi biểu mẫu phải lưu, câu bắt buộc phải có giá trị/mã thiếu; phát lại nhật ký "
-     "so với kho", ["YC-09", "YC-13"]),
+     "so với kho", ["YC-09", "YC-13", "YC-20"]),
     ("ALCOA+ — Consistent", "nhất quán", "một dấu vân tay từ điển; cùng bộ đánh giá với đường Excel và bộ làm sạch",
      ["YC-02", "YC-06"]),
     ("ALCOA+ — Enduring", "bền", "SQLite ngoài thư mục đồng bộ; sao lưu nhất quán + kiểm bản sao", ["YC-01", "YC-19"]),
@@ -1588,7 +2254,8 @@ NGUON_QUY_PHAM = [
     "ALCOA+: thuật ngữ dùng trong EMA «Guideline on computerised systems and electronic data in clinical trials» "
     "(2023) và MHRA «GXP Data Integrity Guidance and Definitions» (2018).",
 ]
-TEP_TEST = ("tests/test_nhap_lieu_cuc_bo_20261123.py", "tests/test_nhap_lieu_cuc_bo_web_20261123.py")
+TEP_TEST = ("tests/test_nhap_lieu_cuc_bo_20261123.py", "tests/test_nhap_lieu_cuc_bo_web_20261123.py",
+            "tests/test_nhap_lieu_lap_his_20261219.py")
 
 
 def truy_vet_test(tep_test: tuple[str, ...] = TEP_TEST, goc: Path = BASE) -> dict[str, list[str]]:
@@ -1645,7 +2312,7 @@ def _moi_truong() -> dict:
             return ""
 
     ban = _git("status", "--porcelain", "--", "tools/nhap_lieu_cuc_bo.py", "tools/nhap_lieu_cuc_bo_web.py",
-               "tools/nhap_lieu_excel.py", *TEP_TEST)
+               "tools/nhap_lieu_excel.py", "tools/nhap_lieu_lap.py", *TEP_TEST)
     return {"commit": _git("rev-parse", "HEAD") or "không đo được", "co_sua_chua_commit": bool(ban),
             "python": platform.python_version(), "he_dieu_hanh": f"{platform.system()} {platform.release()}",
             "thu_vien": thu_vien}  # fmt: skip
@@ -1725,7 +2392,7 @@ def _dang_nhap_cli(kho: Kho, ma: str) -> Phien:
 
 def _mo_kho(args) -> Kho:
     return Kho.mo(args.study, Path(args.kho) if args.kho else None, tu_dien=args.dictionary,
-                  ma_thieu=args.ma_thieu, luat_dq=args.luat_dq)  # fmt: skip
+                  ma_thieu=args.ma_thieu, luat_dq=args.luat_dq, nhom_lap=args.nhom_lap)  # fmt: skip
 
 
 def lenh_khoi_tao(args) -> int:
@@ -1735,11 +2402,17 @@ def lenh_khoi_tao(args) -> int:
         if pin != _hoi_pin("Nhập lại PIN"):
             raise TuChoi("hai lần PIN không khớp")
     kho = Kho.khoi_tao(args.study, Path(args.kho) if args.kho else None, args.quan_ly, pin=pin,
-                       tu_dien=args.dictionary, ma_thieu=args.ma_thieu, luat_dq=args.luat_dq)  # fmt: skip
+                       tu_dien=args.dictionary, ma_thieu=args.ma_thieu, luat_dq=args.luat_dq,
+                       nhom_lap=args.nhom_lap, lop_his=args.lop_his)  # fmt: skip
     kh = kho.kh
     print(f"✓ Kho nhập liệu: {kho.thu_muc}")
     print(f"   Từ điển {kh.td_p.name} · {len(kh.cot) - 1} cột nhập · {len(kh.forms)} biểu mẫu · dấu vân tay "
           f"{kh.dau_van_tay[:12]}…")
+    for f, x in kh.nhom_lap.items():
+        print(f"   ↻ biểu mẫu lặp «{f}»: ngày {x.truong_ngay} · tối đa {x.so_o} lần · trường đếm "
+              f"{x.truong_dem or '—'} ({len(x.cot)} cột)")
+    if args.lop_his:
+        print(f"   ⇄ lớp HIS (chỉ nạp bằng nhap-his): {', '.join(kho.forms_his())}")
     for ten, ly in kh.dinh_danh.items():
         print(f"   ⛔ không lưu «{ten}»: {ly}")
     for b in kh.bo_qua:
@@ -1809,7 +2482,10 @@ def lenh_xuat(args) -> int:
     phien = _dang_nhap_cli(kho, args.boi)
     ra = Path(args.ra).expanduser() if args.ra else kho.thu_muc / "xuat"
     kq = kho.xuat(phien, ra, ban_nhap=args.ban_nhap, tiep_nhan=args.tiep_nhan)
-    print(f"✓ CSV: {kq['csv']} ({kq['so_phieu']} phiếu; tự kiểm khớp từng ô: {' · '.join(kq['tu_kiem_doc_bang'])})")
+    print(f"✓ CSV{' DẠNG DÀI (biểu mẫu lặp)' if kq['dang'] == 'dai' else ''}: {kq['csv']} ({kq['so_phieu']} phiếu; "
+          f"tự kiểm khớp từng ô: {' · '.join(kq['tu_kiem_doc_bang'])})")
+    if kq["csv_rong"]:
+        print(f"   Bảng rộng sau xoay (đưa qua cổng tiếp nhận): {kq['csv_rong']}")
     if kq["ban_nhap"]:
         print("   ⚠ BẢN NHÁP — không dùng cho phân tích/khoá dữ liệu")
     for c in kq["canh_bao"]:
@@ -1844,6 +2520,49 @@ def lenh_tu_dien_kho(args) -> int:
     ra.parent.mkdir(parents=True, exist_ok=True)
     ra.write_text(r[0], encoding="utf-8", newline="")
     print(f"✓ Từ điển mà kho đang ràng: {ra}")
+    cn = sqlite3.connect(p.resolve().as_uri() + "?mode=ro", uri=True)
+    try:
+        nl = cn.execute("SELECT gia_tri FROM meta WHERE khoa = 'nhom_lap_csv'").fetchone()
+    finally:
+        cn.close()
+    if nl:
+        ra_nl = ra.with_name(ra.stem + "_nhom-lap.csv")
+        ra_nl.write_text(nl[0], encoding="utf-8", newline="")
+        print(f"✓ Khai nhóm lặp mà kho đang ràng: {ra_nl} (mở kho cũ: --dictionary {ra.name} --nhom-lap {ra_nl.name})")
+    return MA_OK
+
+
+def lenh_khai_lop_his(args) -> int:
+    kho = _mo_kho(args)
+    phien = _dang_nhap_cli(kho, args.boi)
+    forms = kho.khai_lop_his(phien, args.form, args.ly_do)
+    print(f"✓ Lớp HIS: {', '.join(forms)} — không nhập tay, không nhập kép; nạp bằng «nhap-his»")
+    return MA_OK
+
+
+def lenh_nhap_his(args) -> int:
+    kho = _mo_kho(args)
+    phien = _dang_nhap_cli(kho, args.boi)
+    kq = kho.nhap_his(phien, Path(args.tep), bang_noi=Path(args.bang_noi) if args.bang_noi else None, khoa=args.khoa,
+                      ly_do=args.ly_do)  # fmt: skip
+    print(f"✓ Nạp lớp HIS: {kq['so_phieu']} phiếu · {kq['so_o_doi']} ô đổi · tệp SHA-256 {kq['tep_sha256'][:16]}…")
+    if kq["bang_noi_sha256"]:
+        print(f"   Bảng nối SHA-256 {kq['bang_noi_sha256'][:16]}… — HUỶ trước {kq['han_huy_bang_noi']} "
+              "(SOP-DL-01 §8.4), rồi ghi nhận: huy-bang-noi --sha256 <8+ ký tự đầu> --bien-ban \"<số biên bản>\"")
+    if kq["phieu_chua_co_his"]:
+        ds = kq["phieu_chua_co_his"]
+        print(f"   ⚠ {len(ds)} phiếu chưa có lớp HIS: {', '.join(ds[:15])}{' …' if len(ds) > 15 else ''}")
+    for x in kq["phat_hien"][:30]:
+        print(f"   ⚠ {x['record_id']}/{x['cot']}: {x['chi_tiet']}")
+    print(CAN_KIEM)
+    return MA_LOI if kq["phat_hien"] or kq["phieu_chua_co_his"] else MA_OK
+
+
+def lenh_huy_bang_noi(args) -> int:
+    kho = _mo_kho(args)
+    phien = _dang_nhap_cli(kho, args.boi)
+    sha = kho.huy_bang_noi(phien, args.sha256, args.bien_ban, tep=Path(args.tep) if args.tep else None)
+    print(f"✓ Ghi nhận huỷ bảng nối {sha[:16]}… (biên bản: {args.bien_ban})")
     return MA_OK
 
 
@@ -1870,11 +2589,13 @@ def main(argv: list[str] | None = None) -> int:
         p.add_argument("--dictionary", help="từ điển REDCap (mặc định exports/<mã>/G5_REDCap_dictionary_<mã>.csv)")
         p.add_argument("--ma-thieu", help="mã thiếu (mặc định exports/<mã>/_ma-thieu-theo-bien.csv)")
         p.add_argument("--luat-dq", help="luật DQ (mặc định exports/<mã>/_luat-dq.csv)")
+        p.add_argument("--nhom-lap", help="khai biểu mẫu lặp (mặc định exports/<mã>/_nhom-lap.csv nếu có)")
 
     k = sub.add_parser("khoi-tao", help="tạo kho + người quản lý dữ liệu đầu tiên")
     chung(k)
     k.add_argument("--quan-ly", required=True, help="mã/chữ viết tắt người quản lý dữ liệu")
     k.add_argument("--co-pin", action="store_true", help="đặt PIN (hỏi khi chạy, không hiện)")
+    k.add_argument("--lop-his", action="append", metavar="FORM", help="biểu mẫu LỚP HIS (lặp lại cho nhiều biểu mẫu)")
     n = sub.add_parser("nguoi-them", help="khai người nhập")
     chung(n)
     n.add_argument("--ma", required=True)
@@ -1908,10 +2629,30 @@ def main(argv: list[str] | None = None) -> int:
     h.add_argument("--study")
     h.add_argument("--ra")
     h.add_argument("--junit", help="tệp JUnit XML đã có (không thì chạy pytest)")
+    kl = sub.add_parser("khai-lop-his", help="khai biểu mẫu lớp HIS")
+    chung(kl)
+    kl.add_argument("--boi", required=True)
+    kl.add_argument("--form", required=True, action="append", help="biểu mẫu lớp HIS (lặp lại cho nhiều biểu mẫu)")
+    kl.add_argument("--ly-do", required=True)
+    nh = sub.add_parser("nhap-his", help="nạp lớp HIS từ CSV (tất cả hoặc không)")
+    chung(nh)
+    nh.add_argument("--boi", required=True)
+    nh.add_argument("--tep", required=True, help="CSV HIS — ngoài OneDrive, ngoài repo")
+    nh.add_argument("--bang-noi", help="CSV hai cột (mã nghiên cứu, khoá HIS) — ngoài OneDrive, ngoài repo")
+    nh.add_argument("--khoa", help="tên cột khoá HIS trong tệp HIS và bảng nối")
+    nh.add_argument("--ly-do", help="bắt buộc khi nạp lại làm ĐỔI giá trị HIS đã nạp")
+    hb = sub.add_parser("huy-bang-noi", help="ghi nhận đã huỷ bảng nối (có biên bản)")
+    chung(hb)
+    hb.add_argument("--boi", required=True)
+    hb.add_argument("--sha256", required=True, help="≥ 8 ký tự hex đầu của SHA-256 bảng nối (xem trang-thai)")
+    hb.add_argument("--bien-ban", required=True, help="số/tham chiếu biên bản huỷ")
+    hb.add_argument("--tep", help="đường dẫn cũ của bảng nối — phải KHÔNG còn tồn tại")
     args = ap.parse_args(argv)
     lenh = {"khoi-tao": lenh_khoi_tao, "nguoi-them": lenh_nguoi_them, "mo": lenh_mo, "trang-thai": lenh_trang_thai,
             "kiem-nhat-ky": lenh_kiem_nhat_ky, "bao-cao-lech": lenh_bao_cao_lech, "xuat": lenh_xuat,
-            "sao-luu": lenh_sao_luu, "tu-dien-kho": lenh_tu_dien_kho, "ho-so-tham-dinh": lenh_ho_so}  # fmt: skip
+            "sao-luu": lenh_sao_luu, "tu-dien-kho": lenh_tu_dien_kho, "ho-so-tham-dinh": lenh_ho_so,
+            "khai-lop-his": lenh_khai_lop_his, "nhap-his": lenh_nhap_his,
+            "huy-bang-noi": lenh_huy_bang_noi}  # fmt: skip
     try:
         return lenh[args.lenh](args)
     except TuChoi as e:
