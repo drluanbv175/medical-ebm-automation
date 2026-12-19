@@ -17,8 +17,8 @@
     {
       "id": "G2-AUTO-02",
       "label": "G1 đã được PI/methodologist xác nhận (chấm sống)",
-      "status": "PASS",
-      "evidence": "G1 chấm sống=PASS_G1_CONFIRMED",
+      "status": "REVIEW",
+      "evidence": "G1 chấm sống=DRAFT_READY_NEEDS_HUMAN_REVIEW; bản LƯU=PASS_G1_CONFIRMED",
       "action": "Hoàn tất xác nhận phương pháp G1; có thể soạn G2 song song nhưng chưa khóa."
     },
     {
@@ -152,12 +152,19 @@
   ],
   "post_study_placeholders": [],
   "pending_actions": [
+    "Hoàn tất xác nhận phương pháp G1; có thể soạn G2 song song nhưng chưa khóa.",
     "Điền nội dung thật; với PII dùng bản nộp ngoài hệ thống và giữ bản redacted. Ô sau phê duyệt (số IRB, ngày phê duyệt, mã/ngày đăng ký…) điền khi có quyết định, TRƯỚC khi ký khoá G2.",
     "Hội đồng/đầu mối được ủy quyền ghi quyết định bằng approve_gate.py.",
     "Người có thẩm quyền IRB tự ký; agent không được chạy lệnh phê duyệt."
   ],
   "attestation": {},
   "standards_basis": [
+    {
+      "standard": "DAMOCLES 2005",
+      "scope": "Hiến chương hội đồng giám sát dữ liệu khi kế hoạch an toàn khai CÓ lập DSMB/DMC (G2-AUTO-07)",
+      "pmid": "15721478",
+      "doi": "10.1016/S0140-6736(05)17965-3"
+    },
     {
       "standard": "WMA Declaration of Helsinki 2024",
       "scope": "Ethics review, consent, protocol amendments and registration before recruitment",

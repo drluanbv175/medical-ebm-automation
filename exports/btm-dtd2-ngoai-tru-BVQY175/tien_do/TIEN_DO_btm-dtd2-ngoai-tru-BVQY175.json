@@ -590,7 +590,7 @@
       "ten": "Lập khung mẫu, xếp ngẫu nhiên và trích hồ sơ trên eHospital (SOP-TR-01)",
       "ai": "bs",
       "lenh": "SOP-TR-01 mục 4–6 + cong_cu/xep_ngau_nhien_khung_mau.py",
-      "xong_khi": "Đủ 385 hồ sơ đủ tiêu chuẩn trên REDCap; Sổ khung mẫu ghi đủ (hạt giống, dấu thứ tự); bảng ánh xạ xét nghiệm hai người ký",
+      "xong_khi": "Đủ 385 hồ sơ đủ tiêu chuẩn trong kho nhập liệu chính; Sổ khung mẫu ghi đủ (hạt giống, dấu thứ tự); bảng ánh xạ xét nghiệm hai người ký",
       "phu_thuoc": [
         "4.5",
         "4.6",

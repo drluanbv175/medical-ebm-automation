@@ -1,7 +1,7 @@
 {
  "nguon_sap": "G4_A5_SAP_FINAL_btm-dtd2-ngoai-tru-BVQY175.md",
- "sha256_sap": "f6e20373e136609558f6d654dfb612f6328bb01b14e9ebb8ef2d840a44cf1694",
- "trang_thai_de_xuat": "Soạn lại 22/11/2026 theo SAP hiện hành (sửa nháp 9, hội đồng nghiên cứu 22/11/2026): đủ mọi phân tích của SAP — chính, phụ (Phụ 1–3, chuỗi chăm sóc thận, điều trị theo tình trạng ghi nhận mã, MT3), nhóm con §7, độ nhạy ĐN1–ĐN11, mô tả (Bảng 1, sơ đồ chọn, so sánh người bị loại, dữ liệu thiếu, mã KDD, độ tin cậy giữa hai người trích); không còn mục chờ làm tay — các mục trước đây «chua_tu_dong» chạy bằng tools/phan_tich_sap_bo_sung.py (tham_so.loai_bo_sung). MT3 áp quy tắc giảm tham số theo EPV (SAP §5) bằng tham_so.quy_tac_epv. Chưa duyệt: thống kê viên/PI ghi bằng `chay_sap_g6.py duyet`.",
+ "sha256_sap": "9fd6680123ee15cb7cf4978ef6c73af9774b2e17a1d30fc15db5cb9fb5c0742d",
+ "trang_thai_de_xuat": "Soạn lại 22/11/2026 theo SAP hiện hành (sửa nháp 9, hội đồng nghiên cứu 22/11/2026): đủ mọi phân tích của SAP — chính, phụ (Phụ 1–3, chuỗi chăm sóc thận, điều trị theo tình trạng ghi nhận mã, MT3), nhóm con §7, độ nhạy ĐN1–ĐN11, mô tả (Bảng 1, sơ đồ chọn, so sánh người bị loại, dữ liệu thiếu, mã KDD, độ tin cậy giữa hai người trích); không còn mục chờ làm tay — các mục trước đây «chua_tu_dong» chạy bằng tools/phan_tich_sap_bo_sung.py (tham_so.loai_bo_sung). MT3 áp quy tắc giảm tham số theo EPV (SAP §5) bằng tham_so.quy_tac_epv. Chưa duyệt: thống kê viên/PI ghi bằng `chay_sap_g6.py duyet`. 19/12/2026 (phân xử bình duyệt API vòng 2, lời chủ nhiệm «Duyệt theo khuyến nghị»): Phụ 1 mẫu số xn_du = 1; thêm P1_mot_xet_nghiem; MT3 sai số vững theo cụm ma_bs_chinh; thêm DN11_MT3.",
  "phu_thuoc_sua_doi_sap": "Đi cùng tệp sửa đổi btm-dtd2-ngoai-tru-BVQY175_g6_sap_bo_sung.json (hội đồng vai G6/G4): biến phái sinh nhom_doi_tuong_2, phong_kham_2 (quy tắc EPV), dung_raasi_nd, dung_sglt2i_nd (ĐN7); trường phần A sl_tuoi, sl_gioi, sl_nhom_doi_tuong (so sánh người bị loại vì chỉ có 1 lượt khám); tệp đầu vào so_khung_mau.csv (KTC có hiệu chỉnh quần thể hữu hạn) và trich_lai/ (Bảng S1); SAP §5/§9 ĐN9 bỏ điều kiện đồ thị phần dư, chia tứ phân vị. Sau khi áp, cập nhật sha256_sap theo SAP mới.",
  "phan_tich": [
   {
@@ -180,12 +180,12 @@
    "sap_neo": [
     "Phụ 1"
    ],
-   "mo_ta": "Tỷ lệ BTM xác nhận (phan_loai_btm = 2) trên người đủ xét nghiệm để phân loại",
+   "mo_ta": "Tỷ lệ BTM xác nhận (phan_loai_btm = 2) trên người được xét nghiệm đủ (xn_du = 1) — mẫu số không phụ thuộc kết quả xét nghiệm",
    "tham_so": {
     "ty_le": [
      "phan_loai_btm"
     ],
-    "loc": "du_tieu_chuan == 1 and phan_loai_btm != 9",
+    "loc": "du_tieu_chuan == 1 and xn_du == 1",
     "nguong_ty_le": 2
    }
   },
@@ -196,13 +196,30 @@
    "sap_neo": [
     "ba mức còn lại của Phụ 1"
    ],
-   "mo_ta": "Phân bố BTM xác nhận / nghi BTM / không BTM trên người có phan_loai_btm khác 9, mỗi mức KTC 95% Wilson",
+   "mo_ta": "Phân bố BTM xác nhận / nghi BTM / không BTM trên người có phan_loai_btm khác 9, mỗi mức KTC 95% Wilson — mẫu số: người được xét nghiệm đủ (xn_du = 1)",
    "tham_so": {
     "loai_bo_sung": "bang_cheo",
     "cau_hinh": {
      "hang": "phan_loai_btm"
     },
-    "loc": "du_tieu_chuan == 1 and phan_loai_btm != 9"
+    "loc": "du_tieu_chuan == 1 and xn_du == 1"
+   }
+  },
+  {
+   "id": "P1_mot_xet_nghiem",
+   "vai": "phu",
+   "sap_muc": "§1, §4",
+   "sap_neo": [
+    "người chỉ có một trong hai xét nghiệm"
+   ],
+   "mo_ta": "Số người chỉ có một trong hai xét nghiệm theo từng mức phan_loai_btm, tách người chỉ có creatinin (co_uacr = 0) và người chỉ có UACR (co_uacr = 1); báo riêng, không vào mẫu số Phụ 1",
+   "tham_so": {
+    "loai_bo_sung": "bang_cheo",
+    "cau_hinh": {
+     "hang": "phan_loai_btm",
+     "cot": "co_uacr"
+    },
+    "loc": "du_tieu_chuan == 1 and xn_du == 0 and (co_creat == 1 or co_uacr == 1)"
    }
   },
   {
@@ -497,9 +514,10 @@
     "hồi quy Poisson liên kết log",
     "Báo PR thô (từng biến)",
     "Số tham số và EPV",
-    "ĐN8 — dữ liệu thiếu"
+    "ĐN8 — dữ liệu thiếu",
+    "sai số chuẩn vững theo cụm"
    ],
-   "mo_ta": "Poisson log + sai số vững HC0: PR thô (từng biến) và PR hiệu chỉnh của KHÔNG xét nghiệm đủ theo 12 biến G0 (thăm dò), gán đa trị m = 20 và complete case song song (ĐN8); giảm tham số theo thứ tự định trước khi EPV < 10; tuổi mỗi 10 năm, thời gian mắc mỗi 5 năm, BMI mỗi 5 kg/m², HbA1c 3 mức tham chiếu < 7%",
+   "mo_ta": "Poisson log + sai số vững HC0: PR thô (từng biến) và PR hiệu chỉnh của KHÔNG xét nghiệm đủ theo 12 biến G0 (thăm dò), gán đa trị m = 20 và complete case song song (ĐN8); giảm tham số theo thứ tự định trước khi EPV < 10; tuổi mỗi 10 năm, thời gian mắc mỗi 5 năm, BMI mỗi 5 kg/m², HbA1c 3 mức tham chiếu < 7%; sai số chuẩn vững theo cụm ma_bs_chinh (dưới 20 cụm hoặc một cụm chiếm hơn một nửa mẫu ⇒ sai số vững cấp người bệnh, SAP §5)",
    "phu_thuoc": "SAP §6 đòi gán HbA1c (`hba1c_gt`) chỉ trong nhóm `co_hba1c` = 1 rồi tính lại `hba1c_3muc`, và `vao_truoc_0107` là biến phụ trợ của mô hình gán: năng lực gán đa trị trong nhóm con của run_stats_analysis.py thuộc nhánh claude/kiem-thong-ke-20261122 — khi gộp, khai tham số theo đúng tên khoá của nhánh đó vào mục này.",
    "tham_so": {
     "outcome": "khong_xn_du",
@@ -546,7 +564,8 @@
        ]
       }
      ]
-    }
+    },
+    "cot_cum": "ma_bs_chinh"
    }
   },
   {
@@ -1119,6 +1138,63 @@
      "dung_sglt2i"
     ],
     "loc": "du_tieu_chuan == 1 and chi_dinh_sglt2i == 1 and (la_thieu(ccd_sglt2i) or ccd_sglt2i != 1) and dn11_kham_cuoi_dtd == 1"
+   }
+  },
+  {
+   "id": "DN11_MT3",
+   "vai": "do_nhay",
+   "sap_muc": "§9",
+   "sap_neo": [
+    "Phụ 3a, Phụ 3b và mô hình đa biến MT3"
+   ],
+   "mo_ta": "ĐN11 — mô hình MT3 (như MT3_poisson) chỉ trên người có lượt khám cuối là lượt kê đơn điều trị ĐTĐ (dn11_kham_cuoi_dtd = 1)",
+   "tham_so": {
+    "outcome": "khong_xn_du",
+    "group": "tuoi",
+    "don_vi_phoi_nhiem": 10,
+    "covariates": [
+     "gioi",
+     "nhom_doi_tuong",
+     "thoi_gian_mac_dtd_5",
+     "hba1c_3muc",
+     "dung_insulin",
+     "so_nhom_ha_glucose",
+     "tha",
+     "bmi_5",
+     "tim_mach",
+     "so_luot_kham",
+     "phong_kham_chinh"
+    ],
+    "hiep_bien_phan_loai": [
+     "gioi",
+     "nhom_doi_tuong",
+     "hba1c_3muc",
+     "phong_kham_chinh"
+    ],
+    "outcome_type": "poisson_pr",
+    "n_imputations": 20,
+    "loc": "du_tieu_chuan == 1 and dn11_kham_cuoi_dtd == 1",
+    "quy_tac_epv": {
+     "nguong": 10,
+     "buoc": [
+      {
+       "thay": {
+        "nhom_doi_tuong": "nhom_doi_tuong_2"
+       }
+      },
+      {
+       "thay": {
+        "phong_kham_chinh": "phong_kham_2"
+       }
+      },
+      {
+       "bo": [
+        "so_nhom_ha_glucose"
+       ]
+      }
+     ]
+    },
+    "cot_cum": "ma_bs_chinh"
    }
   },
   {

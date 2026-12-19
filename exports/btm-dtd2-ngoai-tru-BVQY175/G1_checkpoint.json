@@ -247,8 +247,8 @@
         "id": "G1-HUMAN-08",
         "label": "Có vai trò, thời điểm rà phương pháp và xác nhận gắn đúng nội dung",
         "status": "PASS",
-        "evidence": "reviewed_by_role=chủ nhiệm; reviewed_at=2026-12-05T08:14:15+07:00; xác nhận gắn đúng nội dung hiện tại",
-        "action": "Ghi reviewed_by_role, reviewed_at dạng ISO-8601 (không ở tương lai) và dau_van_tay_chot=\"01bae922182beffc\" (dấu của các quyết định G1 đang chốt); không cần lưu danh tính."
+        "evidence": "reviewed_by_role=chủ nhiệm; reviewed_at=2026-12-19T15:10:29+07:00; xác nhận gắn đúng nội dung hiện tại",
+        "action": "Ghi reviewed_by_role, reviewed_at dạng ISO-8601 (không ở tương lai) và dau_van_tay_chot=\"51917bfe3d8ef879\" (dấu của các quyết định G1 đang chốt); không cần lưu danh tính."
       }
     ],
     "pending_actions": [],
@@ -267,14 +267,14 @@
       },
       "A13": {
         "path": "exports/btm-dtd2-ngoai-tru-BVQY175/G1_A13_IMPLEMENTATION_PLAN_btm-dtd2-ngoai-tru-BVQY175.md",
-        "sha256": "ef63c70837a654e7ab0828ef845aedeb682c19fe108fe19d4a343ec7da80ea58"
+        "sha256": "fbc39d04d9e976203ceff6349eb99659e5b250360ad756d61eef15d686f4eabb"
       },
       "A13b": {
         "path": "exports/btm-dtd2-ngoai-tru-BVQY175/G1_A13b_RISK_REGISTER_btm-dtd2-ngoai-tru-BVQY175.md",
-        "sha256": "6f46de5463638a9bee7c196a9024311da9cb125d371202f0c0b31f40724c0764"
+        "sha256": "e71f2468cba8ee7a218505184c79f15cbc37b9c8c034ef2e1423c2ea58589434"
       }
     },
-    "dau_van_tay_hien_tai": "01bae922182beffc",
+    "dau_van_tay_hien_tai": "51917bfe3d8ef879",
     "standards_basis": [
       {
         "standard": "EQUATOR Network",
@@ -413,6 +413,30 @@
         "doi": "10.1136/bmjqs-2015-004411"
       },
       {
+        "standard": "StaRI 2017",
+        "scope": "chuẩn báo cáo hệ thi hành ở đề cương (K17 · biến thể thiết kế)",
+        "pmid": "28264797",
+        "doi": "10.1136/bmj.i6795"
+      },
+      {
+        "standard": "TARGET 2025",
+        "scope": "chuẩn báo cáo hệ thi hành ở đề cương (K17 · biến thể thiết kế)",
+        "pmid": "40903028",
+        "doi": "10.1136/bmj-2025-087179"
+      },
+      {
+        "standard": "RECORD-PE 2018",
+        "scope": "chuẩn báo cáo hệ thi hành ở đề cương (K17 · biến thể thiết kế)",
+        "pmid": "30429167",
+        "doi": "10.1136/bmj.k3532"
+      },
+      {
+        "standard": "ACCORD 2024",
+        "scope": "chuẩn báo cáo hệ thi hành ở đề cương (K17 · biến thể thiết kế)",
+        "pmid": "38261576",
+        "doi": "10.1371/journal.pmed.1004326"
+      },
+      {
         "standard": "CHEERS 2022",
         "scope": "chuẩn báo cáo hệ thi hành ở đề cương (K17 · biến thể thiết kế)",
         "pmid": "35017145",
@@ -527,6 +551,12 @@
         "doi": "10.1136/bmj.l4378"
       },
       {
+        "standard": "CONSORT factorial 2023",
+        "scope": "chuẩn báo cáo hệ thi hành ở đề cương (K17 · biến thể thiết kế)",
+        "pmid": "38051324",
+        "doi": "10.1001/jama.2023.19793"
+      },
+      {
         "standard": "STROBE-MR 2021",
         "scope": "chuẩn báo cáo hệ thi hành ở đề cương (K17 · biến thể thiết kế)",
         "pmid": "34698778",
@@ -629,6 +659,12 @@
         "doi": "10.1136/bmj.j4008"
       },
       {
+        "standard": "Murad 2018",
+        "scope": "công cụ thẩm định nguy cơ sai lệch/độ tin cậy ghi trong kế hoạch đề cương (biến thể thiết kế)",
+        "pmid": "29420178",
+        "doi": "10.1136/bmjebm-2017-110853"
+      },
+      {
         "standard": "ROBIS (2016)",
         "scope": "công cụ thẩm định nguy cơ sai lệch/độ tin cậy ghi trong kế hoạch đề cương (biến thể thiết kế)",
         "pmid": "26092286",
@@ -705,7 +741,7 @@
         "sha256": "912ffca9fcef94b6cc627e209f80b6327e20b618f6020a4e44913da32091a729"
       }
     },
-    "dau_van_tay_luc_cham": "01bae922182beffc"
+    "dau_van_tay_luc_cham": "51917bfe3d8ef879"
   },
   "quality_contract_version": "G1-2026.1",
   "artifacts": {
