@@ -2358,6 +2358,20 @@
     "nt:kiem_soat_cl": "lỗi định dạng chặn lưu tại ô, logic nhánh đánh giá bằng đúng bộ đánh giá chung"
    }
   },
+  "nhap_lieu_lap.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "quan-ly-du-lieu",
+   "cong": ["G5"],
+   "nhiem_vu": ["G5-T1"],
+   "viec": "lõi biểu mẫu lặp dùng chung cho nhập liệu cục bộ và Excel: đọc nhóm lặp từ _nhom-lap.csv của đề tài (bộ đọc của bien_phai_sinh), kiểm từng lần lặp, kiểm cấu trúc (ngày, so_o, trường đếm), ghép nhập kép theo ngày, xuất REDCap dạng dài tự kiểm qua xoay",
+   "nguoi_dung_phu": [],
+   "nguoi_kiem": ["dieu-phoi-g5"],
+   "chot_kiem": ["tests/test_nhap_lieu_lap_his_20261219.py"],
+   "nguyen_tac": {
+    "nt:kiem_soat_cl": "mỗi lần lặp qua đúng bộ đánh giá khoảng/logic chung; vượt so_o hay trường đếm lệch là lỗi, không cắt bớt",
+    "tong:kiem_chung": "CSV dạng dài tự kiểm bằng lệnh xoay của bien_phai_sinh và so từng ô với bảng rộng trước khi ghi"
+   }
+  },
   "nhat_quan_xuyen_cong.py": {
    "pham_vi": "nghien_cuu",
    "chu": "dieu-phoi-nghien-cuu",

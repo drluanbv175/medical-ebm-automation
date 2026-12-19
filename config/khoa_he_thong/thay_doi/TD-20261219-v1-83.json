@@ -1,0 +1,37 @@
+{
+ "ma": "TD-20261219-v1-83",
+ "phien_ban": 1,
+ "luc": "2026-12-19T04:07:26Z",
+ "ly_do": "Khoảng hở hệ thống trước G5 của hai đề tài thật (19/12/2026): SOP-TR-01 v1.2 của BTM chặn trích hồ sơ chính thức khi nhập liệu chưa hỗ trợ biểu mẫu lặp (ket_qua_creat, ket_qua_uacr); SOP-DL-01 §8/§8.4 của C1a mô tả ghép lớp HIS qua bảng nối và huỷ bảng nối trong 30 ngày nhưng chưa có lệnh. Thêm biểu mẫu lặp đọc từ _nhom-lap.csv của đề tài (kho cục bộ + web + Excel: kiểm từng lần, cấu trúc ngày/so_o/trường đếm, nhập kép ghép theo ngày, xuất dạng dài tự kiểm qua xoay) và lớp HIS (khai-lop-his, nhap-his tất cả-hoặc-không, khoá HIS không vào kho, băm tệp/bảng nối vào nhật ký, huy-bang-noi có biên bản, phát lại nhật ký bắt sửa ngầm). Đề tài không khai nhóm lặp/lớp HIS: hành vi và dấu vân tay kho giữ nguyên. Không đụng exports/, không ký cổng, không đổi gate_params",
+ "tep": [
+  "tools/nhap_lieu_lap.py",
+  "tools/nhap_lieu_cuc_bo.py",
+  "tools/nhap_lieu_cuc_bo_web.py",
+  "tools/nhap_lieu_excel.py",
+  "tests/test_nhap_lieu_lap_his_20261219.py",
+  "config/dot_bien/nhap-lieu-lap-his-20261219.json"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "c4c9a36f"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "69c6d642"
+  },
+  {
+   "loai": "tieu_chi",
+   "gia_tri": "tests/test_nhap_lieu_lap_his_20261219.py"
+  },
+  {
+   "loai": "lenh",
+   "gia_tri": "python tools/kiem_dot_bien_dinh_ky.py --chi NLL-GHEP-THEO-NGAY,NLCB-HIS-TAT-CA-HOAC-KHONG,NLE-LAP-MO-COI"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

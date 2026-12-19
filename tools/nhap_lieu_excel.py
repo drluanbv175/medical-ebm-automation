@@ -16,6 +16,12 @@ Bác sĩ nhập phiếu giấy vào Excel. Công cụ này giữ cho đường �
   so-sanh  So hai lần nhập độc lập (NHẬP KÉP) từng ô theo mã nghiên cứu → danh sách ô lệch để đối chiếu phiếu gốc,
            tỷ lệ lệch theo biến, và bản tóm tắt KHÔNG chứa giá trị làm bằng chứng đối chiếu nguồn cho G5.
 
+BIỂU MẪU LẶP (19/12/2026, lõi `tools/nhap_lieu_lap.py` dùng chung với hệ nhập liệu cục bộ): đề tài có
+`exports/<mã>/_nhom-lap.csv` (hoặc `--nhom-lap`) ⇒ mỗi form lặp một trang, mỗi hàng MỘT lần lặp (một mã nhiều hàng);
+`nhap` kiểm từng lần (khoảng, logic, luật DQ của form lặp) + cấu trúc (ngày, trần số ô, trường đếm) rồi ghi CSV REDCap
+DẠNG DÀI, tự kiểm bằng chính `bien_phai_sinh xoay`; `so-sanh` ghép lần lặp hai bản theo NGÀY. Tệp .sav (một hàng một
+phiếu) bị từ chối khi đề tài có form lặp. Đề tài không có tệp khai giữ nguyên hành vi cũ.
+
 Không thay thống kê viên/quản lý dữ liệu; mọi giá trị nghi sai phải đối chiếu PHIẾU GỐC. Cần bác sĩ kiểm chứng.
 
 Chạy bằng Python của MÔI TRƯỜNG DỰ ÁN (~/.ebm-venv — python3 hệ thống của máy không có openpyxl). Ví dụ:
@@ -855,9 +861,19 @@ def _nhom_form(cot: list[Cot]) -> list[tuple[str, list[Cot]]]:
 
 
 def tao_mau(
-    study: str, td_p: Path, mt_p: Path | None, ra: Path, *, so_dong: int = SO_DONG_MAC_DINH, forms: list[str] | None
+    study: str,
+    td_p: Path,
+    mt_p: Path | None,
+    ra: Path,
+    *,
+    so_dong: int = SO_DONG_MAC_DINH,
+    forms: list[str] | None,
+    forms_lap: frozenset[str] | set[str] | None = None,
 ) -> dict:
+    """`forms_lap` (19/12/2026): biểu mẫu LẶP — trang của nó nhận nhiều hàng cùng mã nghiên cứu (mỗi hàng một lần
+    lặp), nên KHÔNG đặt kiểm «mã không trùng» của Excel ở cột mã."""
     opx = _openpyxl()
+    forms_lap = frozenset(forms_lap or ())
     from openpyxl.comments import Comment  # noqa: PLC0415
     from openpyxl.styles import Alignment, Font, PatternFill, Protection  # noqa: PLC0415
     from openpyxl.utils import get_column_letter, quote_sheetname  # noqa: PLC0415
@@ -886,18 +902,25 @@ def tao_mau(
     ket_thuc = DONG_DAU + so_dong - 1
     cot_dm = 0
     trang_meta: dict[str, list[str]] = {}
+    trang_lap: dict[str, str] = {}
     hang_phu: dict[str, str] = {}
     da_dung: set[str] = set()
     khong_kiem: list[str] = []
     for form, ds in nhom:
         ws = wb.create_sheet(_ten_trang(form, da_dung))
         trang_meta[ws.title] = [c.ten for c in ds]
+        la_lap = form in forms_lap
+        if la_lap:
+            trang_lap[ws.title] = form
         vi_tri = {c.ten: get_column_letter(j) for j, c in enumerate(ds, start=1)}
         for j, c in enumerate(ds, start=1):
             chu = get_column_letter(j)
             o_ten = ws.cell(DONG_TEN, j, c.ten)
             o_ten.font, o_ten.fill = dau, nen_ten
-            o_nhan = ws.cell(DONG_NHAN, j, c.nhan if c.kieu != "hop" else f"{c.nhan} — {c.lua_chon[c.ma_hop]}")
+            nhan = c.nhan if c.kieu != "hop" else f"{c.nhan} — {c.lua_chon[c.ma_hop]}"
+            if la_lap and c.kieu == "id":
+                nhan += " — TRANG LẶP: mỗi hàng MỘT lần (một mã nghiên cứu được nhiều hàng)"
+            o_nhan = ws.cell(DONG_NHAN, j, nhan)
             o_nhan.alignment = Alignment(wrap_text=True, vertical="top")
             o_gy = ws.cell(DONG_GOI_Y, j, _goi_y(c))
             o_gy.alignment, o_gy.fill = Alignment(wrap_text=True, vertical="top"), nen_goi_y
@@ -928,7 +951,7 @@ def tao_mau(
                 if c.kieu == "hop" and c.toi_da_chon:
                     anh_em = [x for x in ds if x.kieu == "hop" and x.truong == c.truong]
                     vung_hop = f"${vi_tri[anh_em[0].ten]}{DONG_DAU}:${vi_tri[anh_em[-1].ten]}{DONG_DAU}"
-                vung_id = f"${chu}${DONG_DAU}:${chu}${ket_thuc}" if c.kieu == "id" else None
+                vung_id = f"${chu}${DONG_DAU}:${chu}${ket_thuc}" if c.kieu == "id" and not la_lap else None
                 ct = cong_thuc_kiem(c, o0, vung_hop, vung_id)
                 if ct and len(ct) > 255:
                     khong_kiem.append(c.ten)
@@ -950,7 +973,7 @@ def tao_mau(
         for thuoc_tinh in ("sort", "autoFilter", "formatColumns", "formatRows", "insertRows", "deleteRows"):
             setattr(ws.protection, thuoc_tinh, False)
     _trang_tu_dien(wb, cot, bo_qua)
-    _trang_huong_dan(wb, study, ket_thuc)
+    _trang_huong_dan(wb, study, ket_thuc, trang_lap)
     meta = wb.create_sheet(TEN_META)
     meta.sheet_state = "veryHidden"
     thong_tin = {
@@ -968,6 +991,8 @@ def tao_mau(
         "trang": trang_meta,
         "hang_phu": hang_phu,
     }
+    if trang_lap:
+        thong_tin["trang_lap"] = trang_lap
     for k, (khoa, gt) in enumerate(thong_tin.items(), start=1):
         meta.cell(k, 1, khoa)
         meta.cell(k, 2, json.dumps(gt, ensure_ascii=False) if isinstance(gt, dict) else gt)
@@ -977,7 +1002,8 @@ def tao_mau(
     tam = ra.with_name(ra.name + ".tmp")
     wb.save(tam)
     tam.replace(ra)
-    return {"trang": trang_meta, "bo_qua": bo_qua, "khong_kiem_excel": khong_kiem, "so_cot": len(cot)}
+    return {"trang": trang_meta, "bo_qua": bo_qua, "khong_kiem_excel": khong_kiem, "so_cot": len(cot),
+            "trang_lap": trang_lap}  # fmt: skip
 
 
 def _trang_tu_dien(wb, cot: list[Cot], bo_qua: list[str]) -> None:
@@ -1016,7 +1042,7 @@ def _trang_tu_dien(wb, cot: list[Cot], bo_qua: list[str]) -> None:
     ws.protection.sheet = True
 
 
-def _trang_huong_dan(wb, study: str, ket_thuc: int) -> None:
+def _trang_huong_dan(wb, study: str, ket_thuc: int, trang_lap: dict[str, str] | None = None) -> None:
     from openpyxl.styles import Alignment, Font  # noqa: PLC0415
 
     ws = wb.create_sheet(TEN_HD)
@@ -1046,6 +1072,12 @@ def _trang_huong_dan(wb, study: str, ket_thuc: int) -> None:
         " không gửi qua mạng xã hội.",
         CAN_KIEM,
     ]
+    if trang_lap:
+        dong[9:9] = [
+            "10. TRANG LẶP (" + ", ".join(trang_lap) + "): mỗi hàng là MỘT lần (vd một lần xét nghiệm) — một mã nghiên"
+            " cứu được nhiều hàng; thứ tự hàng không quan trọng (máy xếp theo ngày). Mỗi hàng PHẢI có ngày. Trường đếm"
+            " số lần ở trang gốc phải bằng số hàng của mã đó. Hàng của mã không có ở trang gốc là LỖI.",
+        ]
     for d in dong:
         ws.append([d])
     ws["A1"].font = Font(bold=True, size=13)
@@ -1193,7 +1225,12 @@ class Bang:
     phat_hien: list[PhatHien]
     dem: dict
     meta: dict
-    cot_co: list[str]  # cột thật sự có trong tệp, theo thứ tự từ điển
+    cot_co: list[str]  # cột thật sự có trong tệp, theo thứ tự từ điển — CHỈ cột của biểu mẫu GỐC
+    # Biểu mẫu LẶP (19/12/2026, `tools/nhap_lieu_lap.py`): form lặp → mã NC → [(giá trị, vị trí ô) mỗi hàng = 1 lần]
+    lap: dict[str, dict[str, list[tuple[dict[str, str], dict[str, str]]]]] = field(default_factory=dict)
+    cot_lap_co: list[str] = field(default_factory=list)  # cột của form lặp có trong tệp
+    nhom_lap: dict = field(default_factory=dict)  # {form: nhap_lieu_lap.NhomLapNL} khai ở _nhom-lap.csv
+    dm_xoay: object = None  # bien_phai_sinh.DanhMuc mà lệnh xoay dùng (None khi không có form lặp)
 
     def loi(self) -> list[PhatHien]:
         return [p for p in self.phat_hien if p.muc == LOI]
@@ -1206,7 +1243,7 @@ def _doc_meta(wb) -> dict:
     for k, v in wb[TEN_META].iter_rows(min_col=1, max_col=2, values_only=True):
         if k:
             ra[str(k)] = v
-    for khoa in ("trang", "hang_phu"):
+    for khoa in ("trang", "hang_phu", "trang_lap"):
         if isinstance(ra.get(khoa), str):
             try:
                 ra[khoa] = json.loads(ra[khoa])
@@ -1224,8 +1261,12 @@ def doc_excel(
     cho_phep_cong_thuc: bool = False,
     dac_ta_hien: str | None = None,
     chap_nhan_tu_dien_moi: bool = False,
+    forms_lap: frozenset[str] | set[str] | None = None,
 ) -> Bang:
+    """`forms_lap` (19/12/2026): trang chỉ chứa cột của MỘT biểu mẫu lặp (+ cột mã) là TRANG LẶP — mỗi hàng một lần
+    lặp, gom vào `Bang.lap` (không vào `hang`, không kiểm trùng mã). Trang trộn cột lặp với cột khác ⇒ LỖI."""
     opx = _openpyxl()
+    forms_lap = frozenset(forms_lap or ())
     if p.suffix.lower() not in (".xlsx", ".xlsm"):
         raise TuChoi(f"chỉ đọc .xlsx/.xlsm (tệp .xls cũ: mở bằng Excel rồi Lưu thành .xlsx): {p.name}")
     if not p.exists():
@@ -1293,6 +1334,7 @@ def doc_excel(
     hang: dict[str, dict[str, str]] = {}
     vi_tri: dict[str, dict[str, str]] = {}
     trang_cua_ma: dict[str, set[str]] = {}
+    lap: dict[str, dict[str, list[tuple[dict[str, str], dict[str, str]]]]] = {}
     cot_thay: dict[str, str] = {}  # tên cột → trang
     for t in trang_du_lieu:
         ws = wb[t]
@@ -1332,6 +1374,17 @@ def doc_excel(
             )
             continue
         col_id = next(k for k, c in tieu_de.items() if c is cid)
+        forms_t = {c.form for c in tieu_de.values() if c.kieu != "id"}
+        form_lap = None
+        if forms_t & forms_lap:
+            if len(forms_t) > 1:
+                ph.append(
+                    PhatHien(LOI, "tron_form_lap_va_goc", t, "", "", "",
+                             "trang trộn cột của biểu mẫu LẶP (" + ", ".join(sorted(forms_t & forms_lap)) + ") với cột "
+                             "biểu mẫu khác — mỗi form lặp một trang riêng; trang này KHÔNG được đọc")
+                )  # fmt: skip
+                continue
+            form_lap = next(iter(forms_t))
         # Ô trống có tiêu đề rỗng nhưng có dữ liệu bên dưới ⇒ cột không tên
         for vung in ws.merged_cells.ranges:
             if vung.max_row >= ddl:
@@ -1429,6 +1482,9 @@ def doc_excel(
                         c.ten, f"{t}!{ws.cell(r, next(k for k, x in tieu_de.items() if x is c)).coordinate}"
                     )
                     dem["o_checkbox_trong_ghi_0"] = dem.get("o_checkbox_trong_ghi_0", 0) + 1
+            if form_lap is not None:  # trang lặp: mỗi hàng một lần — một mã nhiều hàng là ĐÚNG, không kiểm trùng
+                lap.setdefault(form_lap, {}).setdefault(ma_nc, []).append((gt_hang, vt_hang))
+                continue
             if t in trang_cua_ma.get(ma_nc, set()):
                 ph.append(
                     PhatHien(
@@ -1445,12 +1501,27 @@ def doc_excel(
             trang_cua_ma.setdefault(ma_nc, set()).add(t)
             hang.setdefault(ma_nc, {}).update(gt_hang)
             vi_tri.setdefault(ma_nc, {}).update(vt_hang)
+    ma_cua_o: dict[str, str] = {}
+    for ma_nc, vt in vi_tri.items():
+        for o_ in vt.values():
+            ma_cua_o.setdefault(o_, ma_nc)
+    for theo_ma in lap.values():
+        for ma_nc, ds in theo_ma.items():
+            for _, vt in ds:
+                for o_ in vt.values():
+                    ma_cua_o.setdefault(o_, ma_nc)
     for k, p_ in enumerate(ph):  # gắn mã nghiên cứu cho phát hiện cấp ô đã biết vị trí
-        if not p_.ma_nc and p_.o and p_.trang:
-            for ma_nc, vt in vi_tri.items():
-                if f"{p_.trang}!{p_.o}" in vt.values():
-                    ph[k].ma_nc = ma_nc
-                    break
+        if not p_.ma_nc and p_.o and p_.trang and f"{p_.trang}!{p_.o}" in ma_cua_o:
+            ph[k].ma_nc = ma_cua_o[f"{p_.trang}!{p_.o}"]
+    for form_l, theo_ma in lap.items():
+        for ma_nc, ds in theo_ma.items():
+            if ma_nc not in hang:
+                trang_o, _, o_ = ds[0][1].get(cid.ten, "").partition("!")
+                ph.append(
+                    PhatHien(LOI, "lan_lap_khong_co_hang_goc", trang_o, o_, cid.ten, ma_nc,
+                             f"mã có {len(ds)} lần lặp «{form_l}» nhưng KHÔNG có hàng ở trang biểu mẫu gốc — gõ lệch "
+                             "mã nghiên cứu? Máy không đoán ghép")
+                )  # fmt: skip
     theo_thuong: dict[str, list[str]] = {}
     for m in hang:
         theo_thuong.setdefault(m.casefold(), []).append(m)
@@ -1458,8 +1529,9 @@ def doc_excel(
         if len(ds) > 1:  # Excel (COUNTIF) coi là TRÙNG; máy không đoán đây là hai người khác nhau
             chi_tiet = "mã nghiên cứu chỉ khác hoa/thường: " + ", ".join(ds)
             ph.append(PhatHien(LOI, "trung_ma_khac_hoa_thuong", "", "", cid.ten, ds[0], chi_tiet))
-    cot_co = [c.ten for c in cot if c.ten in cot_thay]
-    return Bang(cot, hang, vi_tri, trang_cua_ma, ph, dem, meta, cot_co)
+    cot_co = [c.ten for c in cot if c.ten in cot_thay and c.form not in forms_lap]
+    cot_lap_co = [c.ten for c in cot if c.ten in cot_thay and c.form in forms_lap]
+    return Bang(cot, hang, vi_tri, trang_cua_ma, ph, dem, meta, cot_co, lap=lap, cot_lap_co=cot_lap_co)
 
 
 _GIAI_THICH = {
@@ -2034,6 +2106,102 @@ def kiem_dong_bo_de_cuong(study: str, chan: bool) -> None:
     print(f"✓ Biến đồng bộ với {', '.join(kq.nguon_nguoi_duyet)}{them_xem}")
 
 
+def nhom_lap_tu_args(study: str, td_p: Path, cot: list[Cot], nhom_lap: str | None) -> tuple[dict, object]:
+    """Khai biểu mẫu lặp của đề tài (`--nhom-lap` hoặc `exports/<mã>/_nhom-lap.csv`) ⇒ ({form: NhomLapNL}, DanhMuc
+    xoay). Không có tệp ⇒ ({}, None) và KHÔNG nạp bien_phai_sinh — đề tài không có form lặp giữ nguyên hành vi cũ."""
+    if not nhom_lap and not (SP.thu_muc_de_tai(study) / "_nhom-lap.csv").is_file():
+        return {}, None
+    import nhap_lieu_lap as NLL  # noqa: PLC0415 — lõi biểu mẫu lặp dùng chung với hệ nhập liệu cục bộ
+
+    return NLL.doc_nhom_lap(study, td_p, cot, NLL.tim_tep_nhom_lap(study, nhom_lap))
+
+
+def _tu_choi_sav_co_lap(nhom: dict) -> None:
+    if nhom:
+        raise TuChoi(
+            "đề tài có biểu mẫu LẶP (" + ", ".join(sorted(nhom)) + ") — tệp SPSS một hàng một phiếu không chứa được "
+            "nhiều lần lặp. Dùng mẫu Excel (.xlsx: mỗi form lặp một trang, mỗi lần một hàng) hoặc hệ nhập liệu cục bộ "
+            "(tools/nhap_lieu_cuc_bo.py)"
+        )
+
+
+def kiem_lap_bang(bang: Bang, luat_lap: dict[str, list[dict]], ds_calc: list[tuple[str, str]] | None) -> None:
+    """Kiểm MỌI lần lặp của mọi mã (ĐÚNG bộ đánh giá `kiem_gia_tri` trên hàng «gốc + lần lặp», qua
+    `nhap_lieu_lap.kiem_lan_lap`) + cấu trúc: thiếu ngày, vượt số ô, trường đếm ≠ số lần. Lần lặp đánh số theo thứ tự
+    hàng trong trang («creat_gt#2» = hàng lặp thứ 2 của mã đó)."""
+    import nhap_lieu_lap as NLL  # noqa: PLC0415
+
+    cid = bang.cot[0]
+    for form, nl in bang.nhom_lap.items():
+        theo_ma = bang.lap.get(form, {})
+        for ma_nc in [*bang.hang, *(m for m in theo_ma if m not in bang.hang)]:
+            ds = [(k, gt, vt) for k, (gt, vt) in enumerate(theo_ma.get(ma_nc, []), start=1)]
+            bang.phat_hien += NLL.kiem_lan_lap(nl, cid, ma_nc, bang.hang.get(ma_nc, {}), ds, luat_lap.get(form, []),
+                                               ds_calc)  # fmt: skip
+
+
+def o_lap_bi_pandas_coi_la_thieu(bang: Bang) -> list[tuple[str, str]]:
+    """Như `o_bi_pandas_coi_la_thieu` cho ô của các lần lặp ⇒ [(mã NC, «cột#k»)]."""
+    khoa: dict[str, tuple[str, int]] = {}
+    gia: dict[str, dict[str, str]] = {}
+    for theo_ma in bang.lap.values():
+        for ma_nc, ds in theo_ma.items():
+            for k, (gt, _) in enumerate(ds, start=1):
+                ten = f"{len(gia)}"
+                khoa[ten] = (ma_nc, k)
+                gia[ten] = gt
+    ra = []
+    for ten, c in o_bi_pandas_coi_la_thieu(Bang([], gia, {}, {}, [], {}, {}, [])):
+        ma_nc, k = khoa[ten]
+        ra.append((ma_nc, f"{c}#{k}"))
+    return ra
+
+
+def xuat_dai_bang(bang: Bang, csv_p: Path) -> tuple[list[str], list[str], object, int]:
+    """CSV REDCap DẠNG DÀI từ bảng Excel đã đọc (dòng gốc + mỗi lần lặp một dòng) + tự kiểm bằng CHÍNH lệnh xoay của
+    bien_phai_sinh. ⇒ (lỗi tự kiểm, đường đã kiểm, bảng rộng | None, số dòng). Mọi cột lặp của MỌI nhóm khai báo đều có
+    mặt (nhóm chưa nhập trang ⇒ cột trống) để `xoay` thấy đủ đặc tả."""
+    import nhap_lieu_lap as NLL  # noqa: PLC0415
+
+    cid = bang.cot[0].ten
+    cua_lap = {c.ten for x in bang.nhom_lap.values() for c in x.cot}
+    goc = [t for t in bang.cot_co if t != cid]
+    thu_tu = [c.ten for c in bang.cot[1:] if c.ten in cua_lap or c.ten in goc]
+    lap = {f: {m: [gt for gt, _ in ds] for m, ds in theo_ma.items()} for f, theo_ma in bang.lap.items()}
+    tieu_de, dong = NLL.bang_dai(cid, thu_tu, bang.nhom_lap, bang.hang, lap)
+    NLL.ghi_csv_dai(csv_p, tieu_de, dong)
+    mong = NLL.rong_mong(cid, goc, bang.nhom_lap, bang.hang, lap)
+    loi, da_kiem, rong = NLL.tu_kiem_dai(csv_p, tieu_de, dong, bang.dm_xoay, mong)
+    if rong is None and not loi:
+        loi = ["không xoay được bảng dạng dài"]
+    return loi, da_kiem, rong, len(dong)
+
+
+def so_sanh_lap_bang(b1: Bang, b2: Bang, chung: list[str]) -> tuple[list[dict], dict[str, list[int]]]:
+    """Nhập kép phần LẶP: với mỗi mã chung, ghép lần lặp hai lượt theo NGÀY (`nhap_lieu_lap.so_sanh_lap` — không
+    ghép theo vị trí hàng) rồi so từng ô. Ô lệch mang cột «<trường>#j» (j = thứ tự lần trong bản chốt, theo ngày)."""
+    import nhap_lieu_lap as NLL  # noqa: PLC0415
+
+    lech: list[dict] = []
+    theo_bien: dict[str, list[int]] = {}
+    for form, nl in b1.nhom_lap.items():
+        kieu = {c.ten: c.kieu for c in nl.cot}
+        for m in chung:
+            r1, r2 = b1.lap.get(form, {}).get(m, []), b2.lap.get(form, {}).get(m, [])
+            if not r1 and not r2:
+                continue
+            so_o, ds_lech, _, _ = NLL.so_sanh_lap(nl, [gt for gt, _ in r1], [gt for gt, _ in r2])
+            for c in nl.cot:
+                theo_bien.setdefault(c.ten, [0, 0])[0] += so_o // len(nl.cot)
+            for j, ten, v1, v2, i1, i2 in ds_lech:
+                theo_bien[ten][1] += 1
+                lech.append({"ma_nc": m, "cot": NLL.o_lap(ten, j),
+                             "o_lan1": r1[i1][1].get(ten, "") if i1 is not None else "(không có lần này)",
+                             "o_lan2": r2[i2][1].get(ten, "") if i2 is not None else "(không có lần này)",
+                             "gia_tri_lan1": v1, "gia_tri_lan2": v2, "kieu": kieu[ten]})  # fmt: skip
+    return lech, theo_bien
+
+
 def lenh_mau(args) -> int:
     td_p, mt_p = tim_tu_dien(args.study, args.dictionary, args.ma_thieu)
     kiem_dong_bo_de_cuong(args.study, chan=True)
@@ -2059,7 +2227,10 @@ def lenh_mau(args) -> int:
             raise TuChoi(f"{ra.name} có (hoặc có thể có) dữ liệu — không ghi đè kể cả khi có --ghi-de; chọn --ra khác")
     if args.so_dong < 1 or args.so_dong > 20000:
         raise TuChoi("--so-dong phải trong 1–20000")
+    cot_mau, _ = ke_hoach_cot(doc_tu_dien_day_du(td_p), SP.doc_ma_thieu(mt_p) if mt_p else [])
+    nhom, _ = nhom_lap_tu_args(args.study, td_p, cot_mau, getattr(args, "nhom_lap", None))
     if duoi == ".sav":
+        _tu_choi_sav_co_lap(nhom)
         kq = tao_mau_sav(args.study, td_p, mt_p, ra)
         print(f"✓ Mẫu nhập liệu SPSS: {ra} ({kq['so_cot']} biến, 0 phiếu)")
         for b in kq["bo_qua"]:
@@ -2072,10 +2243,12 @@ def lenh_mau(args) -> int:
         print(f"   {_py()} tools/nhap_lieu_excel.py nhap --study {args.study} --excel ~/NhapLieu/lan1.sav")
         print(CAN_KIEM)
         return MA_OK
-    kq = tao_mau(args.study, td_p, mt_p, ra, so_dong=args.so_dong, forms=args.form.split(",") if args.form else None)
+    kq = tao_mau(args.study, td_p, mt_p, ra, so_dong=args.so_dong, forms=args.form.split(",") if args.form else None,
+                 forms_lap=frozenset(nhom))  # fmt: skip
     print(f"✓ Mẫu nhập liệu: {ra}")
     for t, ds in kq["trang"].items():
-        print(f"   · trang «{t}»: {len(ds)} cột (gồm cột mã nghiên cứu)")
+        lap_t = " — TRANG LẶP: mỗi hàng một lần, một mã nhiều hàng" if t in kq["trang_lap"] else ""
+        print(f"   · trang «{t}»: {len(ds)} cột (gồm cột mã nghiên cứu){lap_t}")
     for b in kq["bo_qua"]:
         print(f"   ⚪ không nhập tay: {b}")
     if kq["khong_kiem_excel"]:
@@ -2094,7 +2267,9 @@ def _bang_tu_args(args, p: Path) -> tuple[Bang, list[Cot], Path, Path | None]:
     td_p, mt_p = tim_tu_dien(args.study, args.dictionary, args.ma_thieu)
     mt = SP.doc_ma_thieu(mt_p) if mt_p else []
     cot, _ = ke_hoach_cot(doc_tu_dien_day_du(td_p), mt)
+    nhom, dm = nhom_lap_tu_args(args.study, td_p, cot, getattr(args, "nhom_lap", None))
     if p.suffix.lower() == ".sav":  # nhập THẲNG trong SPSS — cùng kiểm/CSV/nhập kép như Excel
+        _tu_choi_sav_co_lap(nhom)
         bang = doc_sav(
             p,
             cot,
@@ -2111,7 +2286,9 @@ def _bang_tu_args(args, p: Path) -> tuple[Bang, list[Cot], Path, Path | None]:
         cho_phep_cong_thuc=args.cho_phep_cong_thuc,
         dac_ta_hien=dau_van_tay_dac_ta(cot),
         chap_nhan_tu_dien_moi=args.chap_nhan_tu_dien_moi,
+        forms_lap=frozenset(nhom),
     )
+    bang.nhom_lap, bang.dm_xoay = nhom, dm
     return bang, cot, td_p, mt_p
 
 
@@ -2159,16 +2336,25 @@ def lenh_nhap(args) -> int:
     d = SP.thu_muc_de_tai(args.study)
     luat_p = Path(args.luat_dq).expanduser() if args.luat_dq else d / "_luat-dq.csv"
     luat = doc_luat_dq(luat_p)
+    luat_lap: dict[str, list[dict]] = {}
+    if bang.nhom_lap:  # luật tham chiếu trường của form lặp đánh giá trên TỪNG lần lặp, không trên hàng gốc
+        import nhap_lieu_lap as NLL  # noqa: PLC0415
+
+        luat, luat_lap = NLL.chia_luat(luat, bang.nhom_lap)
     if not bang.loi():
-        kiem_gia_tri(bang, luat, truong_calc_tu_dien(doc_tu_dien_day_du(td_p)))
+        ds_calc = truong_calc_tu_dien(doc_tu_dien_day_du(td_p))
+        kiem_gia_tri(bang, luat, ds_calc)
+        if bang.nhom_lap:
+            kiem_lap_bang(bang, luat_lap, ds_calc)
     kiem_trang_thieu(bang)
-    form_co = {c.form for c in cot if c.ten in bang.cot_co and c.kieu != "id"}
+    co_tat_ca = set(bang.cot_co) | set(bang.cot_lap_co)
+    form_co = {c.form for c in cot if c.ten in co_tat_ca and c.kieu != "id"}
     for ma, muc, cung_form in (
         ("cot_cua_trang_vang_mat", CANH_BAO, True),  # cột của biểu mẫu ĐANG có trong tệp mà vắng ⇒ CHUA_DU
         ("trang_tu_dien_chua_nhap", CANH_BAO, False),  # cả biểu mẫu chưa có trong tệp ⇒ chỉ báo
     ):
         thieu_cot = [
-            c.ten for c in cot if c.ten not in bang.cot_co and c.kieu != "id" and ((c.form in form_co) == cung_form)
+            c.ten for c in cot if c.ten not in co_tat_ca and c.kieu != "id" and ((c.form in form_co) == cung_form)
         ]
         if thieu_cot:
             bang.phat_hien.append(PhatHien(muc, ma, "", "", f"{len(thieu_cot)} cột", "", ", ".join(thieu_cot[:30])))
@@ -2184,7 +2370,7 @@ def lenh_nhap(args) -> int:
                 "tệp Excel ĐÃ CÓ DỮ LIỆU đang nằm trong cây repo — chuyển ra ngoài (vd ~/NhapLieu/) trước khi lưu tiếp",
             )
         )
-    for ma_nc, c in o_bi_pandas_coi_la_thieu(bang):
+    for ma_nc, c in o_bi_pandas_coi_la_thieu(bang) + o_lap_bi_pandas_coi_la_thieu(bang):
         bang.phat_hien.append(
             PhatHien(
                 CANH_BAO,
@@ -2203,7 +2389,13 @@ def lenh_nhap(args) -> int:
     csv_p = ra / f"{p.stem}.csv"
     tu_kiem: list[str] = []
     da_kiem: list[str] = []
-    if not loi and bang.hang:
+    rong = None
+    so_dong_dai = None
+    if not loi and bang.hang and bang.nhom_lap:  # có form lặp ⇒ CSV REDCap DẠNG DÀI, tự kiểm bằng chính lệnh xoay
+        tu_kiem, da_kiem, rong, so_dong_dai = xuat_dai_bang(bang, csv_p)
+        if tu_kiem:
+            _xoa(csv_p)
+    elif not loi and bang.hang:
         ghi_csv(bang, csv_p)
         tu_kiem, da_kiem = tu_kiem_csv(bang, csv_p)
         if tu_kiem:
@@ -2226,7 +2418,10 @@ def lenh_nhap(args) -> int:
         "dac_ta_sha256": dau_van_tay_dac_ta(cot),
         "mau": {k: bang.meta.get(k) for k in ("phien_ban_mau", "dac_ta_sha256", "tao_luc")} if bang.meta else None,
         "so_ma_nghien_cuu": len(bang.hang),
-        "cot": bang.cot_co,
+        "cot": bang.cot_co + bang.cot_lap_co,
+        "dang": "dai" if bang.nhom_lap else "phang",
+        "so_lan_lap": {f: sum(len(v) for v in bang.lap.get(f, {}).values()) for f in bang.nhom_lap} or None,
+        "so_dong_csv_dai": so_dong_dai,
         "so_loi": len(loi),
         "so_truy_van": len(tv),
         "so_canh_bao": len(canh),
@@ -2259,9 +2454,12 @@ def lenh_nhap(args) -> int:
         print("   Chuẩn hoá KHÔNG đổi nghĩa (đếm ô): " + ", ".join(f"{k}={v}" for k, v in bang.dem.items()))
     print(f"   Báo cáo: {ra / (p.stem + '_bao_cao_nhap.md')}")
     if csv_p.exists():
-        print(f"✓ CSV: {csv_p} (tự kiểm đọc lại, khớp từng ô: {' · '.join(da_kiem)})")
+        dang = f" — DẠNG DÀI {so_dong_dai} dòng (REDCap: dòng gốc + mỗi lần lặp một dòng)" if bang.nhom_lap else ""
+        print(f"✓ CSV: {csv_p}{dang} (tự kiểm đọc lại, khớp từng ô: {' · '.join(da_kiem)})")
     if trang_thai == "LOI":
         return MA_LOI
+    if bang.nhom_lap:
+        return _tiep_nhan_dai(args, csv_p, td_p, bang, rong, tv=tv, chua_du=chua_du)
     # 16/11/2026: truyền ĐÚNG từ điển đã dựng mẫu nhập liệu ⇒ cổng tiếp nhận miễn mẫu «date» cho cột khai kiểu ngày
     # (như bộ làm sạch/khoá), vẫn quét mọi mẫu PII khác.
     lenh_cong = [sys.executable, str(TOOLS / "import_real_dataset.py"), "--study", args.study, "--data", str(csv_p),
@@ -2285,6 +2483,31 @@ def lenh_nhap(args) -> int:
     )
     print(CAN_KIEM)
     return MA_LOI if (tv or chua_du) else MA_OK
+
+
+def _tiep_nhan_dai(args, csv_p: Path, td_p: Path, bang: Bang, rong, *, tv: list, chua_du: list) -> int:
+    """Đề tài có form lặp: cổng tiếp nhận nhận bảng PHẲNG ⇒ bảng RỘNG do CHÍNH `bien_phai_sinh xoay` sinh ra (đã so
+    từng ô với dữ liệu), qua `nhap_lieu_lap.tiep_nhan_rong` (miễn mẫu «date» cho cột ngày của từ điển và cột ngày ảo
+    của nhóm lặp; mọi mẫu định danh khác vẫn quét)."""
+    if not args.tiep_nhan:
+        print(
+            f"→ Bước kế: {_py()} tools/bien_phai_sinh.py xoay --study {args.study} --data \"{csv_p}\" rồi cổng tiếp "
+            "nhận trên bảng rộng — hoặc chạy lại «nhap» với --tiep-nhan (làm cả hai)"
+        )
+        print(CAN_KIEM)
+        return MA_LOI if (tv or chua_du) else MA_OK
+    if chua_du or tv:
+        con = "truy vấn" if tv else "phần CHƯA KIỂM/ĐỌC ĐƯỢC"
+        print(f"⛔ --tiep-nhan: còn {con} — không chạy cổng tiếp nhận.")
+        return MA_LOI
+    import nhap_lieu_lap as NLL  # noqa: PLC0415
+
+    rong_p = csv_p.with_name(csv_p.stem + "_RONG.csv")
+    rong.to_csv(rong_p, index=False, encoding="utf-8")
+    kq = NLL.tiep_nhan_rong(args.study, rong_p, td_p, bang.dm_xoay)
+    print(f"✓ Bảng rộng (xoay): {rong_p}")
+    print(f"→ Cổng tiếp nhận: {kq['status']}")
+    return MA_OK if kq["pii_scan"]["passed"] else MA_LOI
 
 
 def _xoa(p: Path) -> None:
@@ -2361,6 +2584,12 @@ def lenh_so_sanh(args) -> int:
     ss = so_sanh_bang(b1, b2, cot)
     chi_1, chi_2, chung, lech = ss["chi_1"], ss["chi_2"], ss["chung"], ss["lech"]
     theo_bien, cot_chi_mot, so_o = ss["theo_bien"], ss["cot_chi_mot"], ss["so_o"]
+    if b1.nhom_lap:  # biểu mẫu lặp: ghép lần lặp theo NGÀY rồi so từng ô (không ghép theo vị trí hàng)
+        lech_lap, theo_bien_lap = so_sanh_lap_bang(b1, b2, chung)
+        lech = lech + lech_lap
+        theo_bien = {**theo_bien, **theo_bien_lap}
+        so_o += sum(v[0] for v in theo_bien_lap.values())
+        cot_chi_mot = sorted(set(cot_chi_mot) | (set(b1.cot_lap_co) ^ set(b2.cot_lap_co)))
     ra.mkdir(parents=True, exist_ok=True)
     with open(ra / "NHAP_KEP_chi_tiet.csv", "w", encoding="utf-8", newline="") as f:
         w = csv.DictWriter(
@@ -2371,7 +2600,8 @@ def lenh_so_sanh(args) -> int:
     tom = {
         "study": args.study,
         "luc": datetime.now().astimezone().isoformat(timespec="seconds"),
-        "phuong_phap": "nhập kép độc lập — so từng ô theo mã nghiên cứu (tools/nhap_lieu_excel.py so-sanh)",
+        "phuong_phap": "nhập kép độc lập — so từng ô theo mã nghiên cứu (tools/nhap_lieu_excel.py so-sanh)"
+        + ("; biểu mẫu lặp: ghép lần lặp hai lượt theo ngày rồi so từng ô" if b1.nhom_lap else ""),
         "lan1_sha256": _sha256(p1),
         "lan2_sha256": _sha256(p2),
         "tu_dien_sha256": _sha256(td_p),
@@ -2437,6 +2667,7 @@ def main(argv: list[str] | None = None) -> int:
         p.add_argument("--study", required=True)
         p.add_argument("--dictionary", help="từ điển REDCap (mặc định exports/<mã>/G5_REDCap_dictionary_<mã>.csv)")
         p.add_argument("--ma-thieu", help="mã thiếu (mặc định exports/<mã>/_ma-thieu-theo-bien.csv)")
+        p.add_argument("--nhom-lap", help="khai biểu mẫu lặp (mặc định exports/<mã>/_nhom-lap.csv nếu có)")
         if doc:
             p.add_argument("--dong-tieu-de", type=int, help="hàng tiêu đề khi Excel KHÔNG sinh từ «mau» (mặc định 1)")
             p.add_argument("--dong-du-lieu", type=int, help="hàng dữ liệu đầu khi Excel không sinh từ «mau»")
@@ -2481,4 +2712,6 @@ def main(argv: list[str] | None = None) -> int:
 
 
 if __name__ == "__main__":
+    # nhap_lieu_lap nạp «nhap_lieu_excel»: dùng CHÍNH module này (một lớp TuChoi/PhatHien), không nạp bản thứ hai
+    sys.modules.setdefault("nhap_lieu_excel", sys.modules[__name__])
     sys.exit(main())

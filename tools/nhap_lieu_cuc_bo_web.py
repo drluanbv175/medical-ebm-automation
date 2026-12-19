@@ -94,15 +94,26 @@ _MAU = {
 {% if lan %}<h3>Biểu mẫu — {{ lan }}</h3><table>{% for f in forms %}<tr><td>
 <a href="{{ url_for('bieu_mau', rid=rid, lan=lan, form=f) }}">{{ f }}</a></td>
 <td>{{ 'đã lưu' if f in da_luu else 'chưa lưu' }}</td></tr>{% endfor %}</table>
+{% for f, ds in lap %}<h3>Biểu mẫu lặp — {{ f }}</h3><table><tr><th>Lần lặp</th><th>Ngày</th><th></th></tr>
+{% for k, ngay in ds %}<tr><td>{{ k }}</td><td>{{ ngay }}</td><td>
+<a href="{{ url_for('lan_lap', rid=rid, lan=lan, form=f, k=k) }}">sửa</a></td></tr>{% endfor %}</table>
+<p><a href="{{ url_for('lan_lap', rid=rid, lan=lan, form=f, k='moi') }}">+ Thêm lần lặp</a>
+<span class="ghichu">mỗi kết quả trên phiếu một lần lặp; thứ tự nhập không quan trọng — máy xếp theo ngày</span></p>
+{% endfor %}
+{% if forms_his %}<p class="ghichu">Lớp HIS ({{ forms_his|join(', ') }}): KHÔNG nhập tay — người quản lý dữ liệu nạp
+bằng lệnh «nhap-his».</p>{% endif %}
 <form method="post" action="{{ url_for('hoan_tat', rid=rid, lan=lan) }}"><input type="hidden" name="_csrf"
 value="{{ csrf }}"><p><button>Hoàn tất lượt {{ lan }}</button>
-<span class="ghichu">mọi biểu mẫu đã lưu, câu bắt buộc có giá trị hoặc mã thiếu</span></p></form>{% endif %}
+<span class="ghichu">mọi biểu mẫu đã lưu, câu bắt buộc có giá trị hoặc mã thiếu, số lần lặp khớp trường
+đếm</span></p></form>{% endif %}
 {% if la_ql %}<p><a href="{{ url_for('doi_chieu', rid=rid) }}">Đối chiếu nhập kép</a> ·
 <a href="{{ url_for('ds_truy_van', rid=rid) }}">Truy vấn của phiếu</a></p>
 {% if chot %}<h3>Bản chốt</h3><table><tr><th>Trường</th><th>Giá trị</th></tr>{% for c, v in chot %}
 <tr><td>{{ c }}</td><td>{{ v }}</td></tr>{% endfor %}</table>
 <form method="post" action="{{ url_for('sua_chot', rid=rid) }}"><input type="hidden" name="_csrf" value="{{ csrf }}">
-<p>Sửa bản chốt: trường <select name="cot">{% for c, v in chot %}<option>{{ c }}</option>{% endfor %}</select>
+<p>Sửa bản chốt: trường <select name="cot">{% for c, v in chot %}{% if c not in cot_his %}<option>{{ c }}
+</option>{% endif %}{% endfor %}</select> hoặc ô lặp mới <input type="text" name="cot_khac" size="12"
+placeholder="vd creat_gt#3">
 giá trị <input type="text" name="gia_tri"> lý do <input type="text" name="ly_do"> tham chiếu phiếu gốc
 <input type="text" name="tham_chieu"> <button>Sửa</button></p></form>{% endif %}
 <form method="post" action="{{ url_for('khoa', rid=rid) }}"><input type="hidden" name="_csrf" value="{{ csrf }}">
@@ -115,7 +126,7 @@ value="{{ csrf }}"><p>Lý do <input type="text" name="ly_do"> <button class="phu
 else '1' }}">{{ 'Bỏ đánh dấu nhầm mã' if p.nham else 'Đánh dấu nhầm mã' }}</button></p></form>{% endif %}{% endif %}
 </div>{% endblock %}""",
     "bieu_mau.html": """{% extends "co_so.html" %}{% block noi_dung %}<div class="the">
-<h2>{{ rid }} · {{ lan }} · {{ form }}</h2>
+<h2>{{ rid }} · {{ lan }} · {{ form }}{% if lan_lap %} · lần lặp {{ lan_lap }}{% endif %}</h2>
 {% if chua_luu %}<div class="tb canh">Đang xem thử — CHƯA LƯU.</div>{% endif %}
 {% for x in loi_chung %}<div class="tb loi">{{ x }}</div>{% endfor %}
 {% for x in canh_chung %}<div class="tb canh">{{ x }}</div>{% endfor %}
@@ -157,7 +168,11 @@ selected{% endif %}>{{ ma }} — {{ nhan }}</option>{% endfor %}</select>{% endi
 <input type="text" name="lydo__{{ t.ten }}" value="{{ t.ly_do }}"></div>{% endif %}{% endif %}</div>{% endfor %}
 <p><button name="hanh_dong" value="luu">Lưu biểu mẫu</button>
 <button class="phu" name="hanh_dong" value="xem">Cập nhật hiển thị (không lưu)</button>
-<a href="{{ url_for('phieu', rid=rid) }}">Về phiếu</a></p></form></div>
+<a href="{{ url_for('phieu', rid=rid) }}">Về phiếu</a></p></form>
+{% if lan_lap and lan_lap != 'moi' %}<form method="post" action="{{ url_for('xoa_lan_lap', rid=rid, lan=lan, form=form,
+k=lan_lap) }}"><input type="hidden" name="_csrf" value="{{ csrf }}"><p>Lý do xoá <input type="text" name="ly_do">
+<button class="phu">Xoá lần lặp này</button> <span class="ghichu">chỉ khi nhập nhầm/trùng — đối chiếu phiếu gốc
+</span></p></form>{% endif %}</div>
 <script>function xemLai(){var f=document.getElementById('bm');var a=document.createElement('input');a.type='hidden';
 a.name='hanh_dong';a.value='xem';f.appendChild(a);f.submit();}</script>{% endblock %}""",
     "doi_chieu.html": """{% extends "co_so.html" %}{% block noi_dung %}<div class="the">
@@ -295,7 +310,7 @@ def doc_bieu_mau_gui(kho: M.Kho, form_du_lieu) -> tuple[dict[str, str], dict[str
     ly_do: dict[str, str] = {}
     loi: dict[str, list[str]] = {}
     for ten in form_du_lieu.getlist("hien"):
-        c = kho.kh.cot_theo_ten.get(ten)
+        c = kho.kh.cot_theo_ten.get(ten) or kho.kh.cot_lap_theo_ten.get(ten)
         if c is None:
             if ten in kho.kh.dinh_danh:
                 gia_tri[ten] = form_du_lieu.get(f"f__{ten}", "")  # để lớp dịch vụ TỪ CHỐI và ghi rõ lý do
@@ -417,15 +432,24 @@ def tao_ung_dung(kho: M.Kho, *, host_hop_le: set[str] | None = None):
             raise M.TuChoi(f"không có phiếu «{rid}»")
         lan = M.LAN_CUA_VAI.get(ph.vai)
         da_luu: set[str] = set()
+        forms_his = kho.forms_his()
+        lap = []
         if lan:
             with kho._doc() as cn:
                 kho._kiem_luot(cn, ph, rid, lan, ghi=False)
                 da_luu = kho._forms_da_luu(cn, rid, lan)
+            for f, nl in kho.kh.nhom_lap.items():
+                lap.append((f, [(k, g.get(nl.truong_ngay, "")) for k, g in kho.ds_lan_lap(ph, rid, lan, f)]))
         chot = []
         if ph.vai == M.QLDL and p["da_doi_chieu"] and not p["lech_mo"]:
             chot = [(c, v) for c, v in kho.gia_tri_chot(ph, rid).items() if c != kho.kh.cid.ten]
-        return ve("phieu.html", rid=rid, p=p, lan=lan, forms=kho.kh.forms, da_luu=da_luu, la_ql=ph.vai == M.QLDL,
-                  chot=chot)  # fmt: skip
+            for _f, ds in kho.gia_tri_chot_lap(ph, rid).items():
+                for j, g in ds:
+                    chot += [(M.NLL.o_lap(t, j), v) for t, v in g.items()]
+        cot_his = {c.ten for c in kho.kh.cot[1:] if c.form in forms_his}
+        return ve("phieu.html", rid=rid, p=p, lan=lan, forms=[f for f in kho.kh.forms if f not in forms_his],
+                  da_luu=da_luu, la_ql=ph.vai == M.QLDL, chot=chot, lap=lap, forms_his=forms_his,
+                  cot_his=cot_his)  # fmt: skip
 
     @app.route("/phieu/<rid>/<lan>/<form>", methods=["GET", "POST"])
     def bieu_mau(rid: str, lan: str, form: str):
@@ -453,6 +477,45 @@ def tao_ung_dung(kho: M.Kho, *, host_hop_le: set[str] | None = None):
         return ve("bieu_mau.html", 200 if not kq.co_loi() else 422, rid=rid, lan=lan, form=form, chua_luu=chua_luu,
                   truong=truong_hien_thi(kho, kq, form, ly_do), loi_chung=kq.loi_chung,
                   canh_chung=kq.canh_bao_chung)  # fmt: skip
+
+    @app.route("/phieu/<rid>/<lan>/<form>/lap/<k>", methods=["GET", "POST"])
+    def lan_lap(rid: str, lan: str, form: str, k: str):
+        """MỘT lần lặp của biểu mẫu lặp: «moi» = thêm lần lặp; số = sửa lần lặp đó của lượt mình."""
+        ph = phien()
+        so = None if k == "moi" else int(k) if k.isdigit() else None
+        if so is None and k != "moi":
+            raise M.TuChoi("lần lặp không hợp lệ")
+        chua_luu = False
+        if request.method == "POST":
+            gia_tri, ly_do, loi_web = doc_bieu_mau_gui(kho, request.form)
+            if request.form.get("hanh_dong") == "luu" and not loi_web:
+                kq = kho.luu_lan_lap(ph, rid, lan, form, so, gia_tri, ly_do)
+                if kq.luu:
+                    bao("ok", f"Đã lưu lần lặp {kq.k} của {form} ({kq.so_thay_doi} ô đổi).")
+                    return redirect(url_for("phieu", rid=rid))
+            else:
+                kq = kho.xem_lan_lap(ph, rid, lan, form, so, gia_tri, ly_do)
+                chua_luu = True
+            for kk, ds in loi_web.items():
+                for x in ds:
+                    M._them(kq.loi, kk, x)
+            if kq.co_loi():
+                chua_luu = True
+        else:
+            ly_do = {}
+            kq = kho.xem_lan_lap(ph, rid, lan, form, so)
+        return ve("bieu_mau.html", 200 if not kq.co_loi() else 422, rid=rid, lan=lan, form=form, chua_luu=chua_luu,
+                  truong=truong_hien_thi(kho, kq, form, ly_do), loi_chung=kq.loi_chung,
+                  canh_chung=kq.canh_bao_chung, lan_lap=k)  # fmt: skip
+
+    @app.route("/phieu/<rid>/<lan>/<form>/lap/<int:k>/xoa", methods=["POST"])
+    def xoa_lan_lap(rid: str, lan: str, form: str, k: int):
+        try:
+            kho.xoa_lan_lap(phien(), rid, lan, form, k, request.form.get("ly_do", ""))
+            bao("ok", f"Đã xoá lần lặp {k} của {form}.")
+        except M.TuChoi as e:
+            bao("loi", str(e))
+        return redirect(url_for("phieu", rid=rid))
 
     @app.route("/phieu/<rid>/<lan>/hoan-tat", methods=["POST"])
     def hoan_tat(rid: str, lan: str):
@@ -489,7 +552,8 @@ def tao_ung_dung(kho: M.Kho, *, host_hop_le: set[str] | None = None):
     @app.route("/phieu/<rid>/sua-chot", methods=["POST"])
     def sua_chot(rid: str):
         try:
-            kho.sua_chot(phien(), rid, request.form.get("cot", ""), request.form.get("gia_tri", ""),
+            kho.sua_chot(phien(), rid, request.form.get("cot_khac", "").strip() or request.form.get("cot", ""),
+                         request.form.get("gia_tri", ""),
                          request.form.get("ly_do", ""), request.form.get("tham_chieu", ""))  # fmt: skip
             bao("ok", "Đã sửa bản chốt.")
         except M.TuChoi as e:
