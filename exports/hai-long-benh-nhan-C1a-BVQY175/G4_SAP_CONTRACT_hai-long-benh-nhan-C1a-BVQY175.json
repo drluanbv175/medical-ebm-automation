@@ -4,7 +4,7 @@
   "tep_sap": "G4_A5_SAP_FINAL_hai-long-benh-nhan-C1a-BVQY175.md",
   "nguon": "sinh_khi_dung",
   "ngay_lap": "2026-12-19",
-  "sha256_sap_noi_dung": "b611c1c7355a4ce511c9b4f5667f84d980264cfe14b17017b9534013c1871888",
+  "sha256_sap_noi_dung": "4dbad843f5eed46b8b6a498c17f4957f524085ccda05c8214364d74be9dfc489",
   "noi_dung": {
     "thiet_ke": {
       "ma": "cross_sectional",
@@ -678,7 +678,7 @@
           "- **Tài liệu tham chiếu cho phương pháp không chuẩn (Gamble 32a):** Firth và KTC bootstrap theo cụm: Heinze & Schemper 2002 (PMID 12210625), van Smeden 2016 (PMID 27881078), Field & Welsh 2007 (doi:10.1111/j.1467-9868.2007.00593.x); hiệu ứng thiết kế khi cỡ chùm khác nhau: Rutterford 2015 (PMID 26174515); ước lượng theo thiết kế và hậu phân tầng: Lumley 2004 (doi:10.18637/jss.v009.i08); trung gian (KTC bootstrap phi tham số theo cụm) và giả định nhận diện: Tingley 2014 (doi:10.18637/jss.v059.i05); độ nhạy với nhiễu không đo: Smith & VanderWeele 2019 (PMID 31348008); báo cáo phân tích trung gian AGReMA: Lee 2021 (PMID 34546296) _(nguồn: SAP §3, §4, §5, §9 (trích dẫn đã thay bằng nguồn toàn văn ở bản 1.5, PHẦN 2 dòng 03/12/2026))_",
           "- **Tài liệu tham chiếu: kế hoạch quản lý dữ liệu (Gamble 32b):** kế hoạch quản lý dữ liệu (DMP) trong hồ sơ G2 và bộ khoá dữ liệu G5 của đề tài, lưu tại `exports/hai-long-benh-nhan-C1a-BVQY175/`",
           "- **Tài liệu tham chiếu: hồ sơ gốc đề tài (Gamble 32c):** `exports/hai-long-benh-nhan-C1a-BVQY175/` — sổ cái phê duyệt có niêm phong và sản phẩm của từng cổng G0–G10",
-          "- **Tài liệu tham chiếu: quy trình thao tác chuẩn (Gamble 32d):** đề cương không viện dẫn SOP thống kê hoặc quản lý dữ liệu riêng của đơn vị; không có SOP riêng: Bệnh viện Quân y 175 chưa có SOP thống kê hoặc SOP quản lý dữ liệu áp dụng cho đề tài (chủ nhiệm xác nhận ngày 19/12/2026); quy trình áp dụng là quy trình nghiên cứu của đề cương (nhập kép, làm sạch, khoá cơ sở dữ liệu) và công cụ phân tích của hệ (SAP §10: `run_stats_analysis.py`, kiểm tra chéo `kiem_cheo_g6.py`) _(nguồn: đề cương nộp mục 2.6.3 (quy trình nghiên cứu) và Phụ lục F Bảng F.2 dòng 6; SAP §10; xác nhận của chủ nhiệm ngày 19/12/2026: «SOP thống kê hoặc SOP quản lý dữ liệu chưa có»)_"
+          "- **Tài liệu tham chiếu: quy trình thao tác chuẩn (Gamble 32d):** đề cương không viện dẫn SOP thống kê hoặc quản lý dữ liệu riêng của đơn vị; không có SOP riêng: Bệnh viện Quân y 175 chưa có SOP thống kê hoặc SOP quản lý dữ liệu áp dụng cho đề tài (chủ nhiệm xác nhận ngày 19/12/2026); quy trình áp dụng là quy trình nghiên cứu của đề cương (nhập kép, làm sạch, khoá cơ sở dữ liệu), quy trình nhập liệu kép riêng của đề tài (SOP-DL-01 bản 1.1, `SOP_NHAP_KEP_hai-long-benh-nhan-C1a-BVQY175.md`, do chủ nhiệm duyệt; là quy trình của đề tài, không phải SOP của đơn vị) và công cụ phân tích của hệ (SAP §10: `run_stats_analysis.py`, kiểm tra chéo `kiem_cheo_g6.py`) _(nguồn: đề cương nộp mục 2.6.3 (quy trình nghiên cứu) và Phụ lục F Bảng F.2 dòng 6; SAP §10; xác nhận của chủ nhiệm ngày 19/12/2026: «SOP thống kê hoặc SOP quản lý dữ liệu chưa có»)_"
         ],
         "nhan": {
           "Số đăng ký nghiên cứu (Gamble 1b)": "chưa có số đăng ký: đề tài đăng ký công khai trên OSF Registries (https://osf.io/registries) trước khi thu thập số liệu mẫu chính, là điều kiện (2) để bắt đầu thu thập; [CẦN CHỦ NHIỆM XÁC NHẬN: số đăng ký OSF Registries và ngày đăng ký, ghi vào hồ sơ G2 khi có] _(nguồn: study_meta.json gate_params.G2 (registration_registry = OSF Registries, registration_id chưa có); đề cương nộp mục 2.2 và Phụ lục F Bảng F.2 dòng 1)_",
@@ -697,7 +697,7 @@
           "Tài liệu tham chiếu cho phương pháp không chuẩn (Gamble 32a)": "Firth và KTC bootstrap theo cụm: Heinze & Schemper 2002 (PMID 12210625), van Smeden 2016 (PMID 27881078), Field & Welsh 2007 (doi:10.1111/j.1467-9868.2007.00593.x); hiệu ứng thiết kế khi cỡ chùm khác nhau: Rutterford 2015 (PMID 26174515); ước lượng theo thiết kế và hậu phân tầng: Lumley 2004 (doi:10.18637/jss.v009.i08); trung gian (KTC bootstrap phi tham số theo cụm) và giả định nhận diện: Tingley 2014 (doi:10.18637/jss.v059.i05); độ nhạy với nhiễu không đo: Smith & VanderWeele 2019 (PMID 31348008); báo cáo phân tích trung gian AGReMA: Lee 2021 (PMID 34546296) _(nguồn: SAP §3, §4, §5, §9 (trích dẫn đã thay bằng nguồn toàn văn ở bản 1.5, PHẦN 2 dòng 03/12/2026))_",
           "Tài liệu tham chiếu: kế hoạch quản lý dữ liệu (Gamble 32b)": "kế hoạch quản lý dữ liệu (DMP) trong hồ sơ G2 và bộ khoá dữ liệu G5 của đề tài, lưu tại `exports/hai-long-benh-nhan-C1a-BVQY175/`",
           "Tài liệu tham chiếu: hồ sơ gốc đề tài (Gamble 32c)": "`exports/hai-long-benh-nhan-C1a-BVQY175/` — sổ cái phê duyệt có niêm phong và sản phẩm của từng cổng G0–G10",
-          "Tài liệu tham chiếu: quy trình thao tác chuẩn (Gamble 32d)": "đề cương không viện dẫn SOP thống kê hoặc quản lý dữ liệu riêng của đơn vị; không có SOP riêng: Bệnh viện Quân y 175 chưa có SOP thống kê hoặc SOP quản lý dữ liệu áp dụng cho đề tài (chủ nhiệm xác nhận ngày 19/12/2026); quy trình áp dụng là quy trình nghiên cứu của đề cương (nhập kép, làm sạch, khoá cơ sở dữ liệu) và công cụ phân tích của hệ (SAP §10: `run_stats_analysis.py`, kiểm tra chéo `kiem_cheo_g6.py`) _(nguồn: đề cương nộp mục 2.6.3 (quy trình nghiên cứu) và Phụ lục F Bảng F.2 dòng 6; SAP §10; xác nhận của chủ nhiệm ngày 19/12/2026: «SOP thống kê hoặc SOP quản lý dữ liệu chưa có»)_"
+          "Tài liệu tham chiếu: quy trình thao tác chuẩn (Gamble 32d)": "đề cương không viện dẫn SOP thống kê hoặc quản lý dữ liệu riêng của đơn vị; không có SOP riêng: Bệnh viện Quân y 175 chưa có SOP thống kê hoặc SOP quản lý dữ liệu áp dụng cho đề tài (chủ nhiệm xác nhận ngày 19/12/2026); quy trình áp dụng là quy trình nghiên cứu của đề cương (nhập kép, làm sạch, khoá cơ sở dữ liệu), quy trình nhập liệu kép riêng của đề tài (SOP-DL-01 bản 1.1, `SOP_NHAP_KEP_hai-long-benh-nhan-C1a-BVQY175.md`, do chủ nhiệm duyệt; là quy trình của đề tài, không phải SOP của đơn vị) và công cụ phân tích của hệ (SAP §10: `run_stats_analysis.py`, kiểm tra chéo `kiem_cheo_g6.py`) _(nguồn: đề cương nộp mục 2.6.3 (quy trình nghiên cứu) và Phụ lục F Bảng F.2 dòng 6; SAP §10; xác nhận của chủ nhiệm ngày 19/12/2026: «SOP thống kê hoặc SOP quản lý dữ liệu chưa có»)_"
         }
       }
     },
@@ -872,5 +872,5 @@
     },
     "ngoai_pham_vi": []
   },
-  "sha256_hop_dong": "c16afb9028d36924aaeb869bdc5f4b228127588d02c87b10e9c3b164895f67b3"
+  "sha256_hop_dong": "c86eadc3ff18a2c898e27a44113b3748c568dfbaddd6404721aaabbea918bfad"
 }
