@@ -6,7 +6,7 @@
    "chot": "[G2 prior art] checkpoint lưu cỡ mẫu/ngày bắt đầu/pha (lỗi gốc 19/12)",
    "tep": "tools/trial_registry.py",
    "cu": "    for truong in TRUONG_BANG_PRIOR_ART:\n        mau[truong] = t.get(truong)\n",
-   "moi": "",
+   "moi": "    for truong in ():\n        mau[truong] = t.get(truong)\n",
    "test": "tests/test_g2_checkpoint_dang_ky_du_truong_20261219.py"
   },
   {
