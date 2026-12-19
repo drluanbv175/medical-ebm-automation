@@ -373,6 +373,43 @@
 - Cũng đổi cho khớp: `STUDY_SPEC…json` trường retention, `DE_CUONG_THONG_NHAT…md`, `G5_A6_DATA_MGMT…md` dòng lưu trữ/hủy, `G10_RELEASE_READINESS.json` retention_policy_ref, `GHI_CHU_DE_CUONG_NOP_HOI_DONG…md` (hàng so sánh và mục 8), `SOP_NHAP_KEP…md` mục 12, `Bai-bao-giao-thuc_Hai-long-C1a_BVQY175.md`; docx sinh lại; sổ đọc đề cương ghi lại 7 đơn vị (phủ 1611/1611).
 - Không đổi: `De-cuong_Hai-long-C1a_BVQY175.md` (bản đề cương cũ ghi «tối thiểu 05 năm», đã được thay bằng đề cương nộp), các tệp thô của lượt phản biện API và hồ sơ thô `_dossier_raw_G0-G4.md`, `_workflow_result.json` (bản ghi lịch sử).
 
+### Q7b — Điều chỉnh thời gian lưu trữ cho đúng chuẩn Việt Nam và quốc tế (chủ nhiệm 19/12/2026)
+
+- Yêu cầu: nguyên văn chủ nhiệm, sau khi đã bỏ hẳn thời hạn 2 năm (Q7): «Hãy điều chỉnh cho đúng chuẩn của việt Nam và quốc tế».
+- Căn cứ (đã đọc văn bản, ngày 19/12/2026):
+  - Luật Bảo vệ dữ liệu cá nhân số 91/2025/QH15 (hiệu lực 01/01/2026), Điều 3 khoản 3: dữ liệu cá nhân được lưu trữ trong khoảng thời gian phù hợp với mục đích xử lý, trừ trường hợp pháp luật có quy định khác. Điều 9 khoản 2 (nội dung sự đồng ý) không bắt buộc ghi thời hạn lưu; Điều 14 khoản 1 điểm c buộc xóa khi hết thời hạn lưu trữ theo quy định.
+  - Nghị định 356/2025/NĐ-CP (hiệu lực 01/01/2026): thời gian lưu trữ là nội dung bắt buộc của sự đồng ý chỉ ở lĩnh vực tài chính, tín dụng (Điều 8 khoản 2 điểm c; đối chiếu bản Công báo).
+  - Thông tư 33/2025/TT-BYT (thời hạn bảo quản hồ sơ ngành y tế, hiệu lực 01/07/2025): Phụ lục 239 dòng không có dòng riêng cho hồ sơ, số liệu đề tài cấp cơ sở hay hồ sơ Hội đồng đạo đức ⇒ pháp luật Việt Nam không ấn định số năm cho bộ số liệu của đề tài này.
+  - CIOMS 2016, Hướng dẫn 12 (phần bình luận) và Phụ lục 2 mục 5: phiếu đồng ý phải nêu điều kiện và thời gian lưu trữ dữ liệu (conditions and duration of storage).
+  - Tham chiếu quốc tế (không ràng buộc ở Việt Nam): GDPR Điều 13(2)(a) cho phép nêu tiêu chí xác định thời gian lưu thay cho số năm cụ thể; Điều 5(1)(e) lưu trữ có giới hạn, ngoại lệ cho nghiên cứu theo Điều 89(1). Tuyên bố Helsinki 2024 đoạn 32 không ấn định số năm. ICH E6(R3) chỉ áp dụng cho thử nghiệm can thiệp sản phẩm nghiên cứu ⇒ không áp dụng cho C1a (khảo sát cắt ngang).
+- Đánh giá: ghi «không quy định thời hạn lưu trữ» mà không có tiêu chí thì lệch nguyên tắc lưu theo mục đích (Luật 91 Điều 3 khoản 3) và không đáp ứng yêu cầu nêu thời gian lưu cho người tham gia (CIOMS HD12); một số năm cố định thì không có văn bản nào đòi và trái lời chủ nhiệm.
+- Quyết định áp dụng: giữ «không ấn định số năm» (đúng lời chủ nhiệm) và thêm ba thành phần chuẩn: (1) tiêu chí lưu theo mục đích — phân tích, công bố, đáp ứng yêu cầu kiểm tra, xác minh kết quả đã công bố của Hội đồng Y đức hoặc tạp chí; (2) rà soát khi công bố và mỗi năm một lần, có biên bản; (3) hết mục đích thì hủy có biên bản. Người tham gia được báo trong phiếu thông tin (Phụ lục B, B1; G2 tài liệu 4, 5). Chia sẻ dữ liệu và bản sao của bên nhận giới hạn trong thời gian lưu của đề tài.
+- Thay ở `_quy-trinh-du-lieu.csv` mục `luu_tru` (nguồn chốt; G2 DMP mục 1B và G5 DMP sinh theo)
+  - Cũ: Không quy định thời hạn lưu trữ (nguồn: quyết định chủ nhiệm 19/12/2026; đề cương nộp 6.5; phiếu thông tin G2; neo: không quy định thời hạn lưu trữ)
+  - Mới: Không ấn định số năm; lưu trong thời gian cần cho mục đích nghiên cứu (phân tích, công bố kết quả, kiểm tra xác minh kết quả đã công bố), rà soát khi công bố và mỗi năm một lần, hết mục đích thì hủy (nguồn: quyết định chủ nhiệm 19/12/2026; Luật 91/2025/QH15 Điều 3 khoản 3; CIOMS 2016 Hướng dẫn 12; đề cương nộp 6.5; phiếu thông tin G2; neo: thời gian cần cho mục đích nghiên cứu)
+- Thay ở `DE_CUONG_NOP_HOI_DONG_hai-long-benh-nhan-C1a-BVQY175.md` dòng 1603
+  - Cũ: **Thời hạn lưu trữ và hủy:** không quy định thời hạn lưu trữ; khi hủy, phiếu giấy được hủy bằng máy hủy tài liệu và tệp điện tử được xóa an toàn, có biên bản.
+  - Mới: **Thời hạn lưu trữ và hủy:** không ấn định số năm; số liệu giấy và điện tử chỉ được lưu trong thời gian cần cho mục đích nghiên cứu — phân tích, công bố kết quả và đáp ứng yêu cầu kiểm tra, xác minh kết quả đã công bố của Hội đồng Y đức Bệnh viện Quân y 175 hoặc của tạp chí — theo nguyên tắc lưu trữ trong khoảng thời gian phù hợp với mục đích xử lý của Luật Bảo vệ dữ liệu cá nhân số 91/2025/QH15 (Điều 3 khoản 3) và yêu cầu nêu điều kiện, thời gian lưu trữ của Hướng dẫn đạo đức quốc tế CIOMS (2016, Hướng dẫn 12). Người giữ dữ liệu độc lập cùng chủ nhiệm đề tài rà soát nhu cầu lưu trữ khi công bố kết quả và sau đó mỗi năm một lần, có biên bản; khi không còn cần cho các mục đích trên, phiếu giấy được hủy bằng máy hủy tài liệu và tệp điện tử được xóa an toàn, có biên bản.
+- Thay ở `DE_CUONG_NOP_HOI_DONG…md` dòng 1184 (Phụ lục B), `G2_A3_ETHICS_PACKAGE…md` và `study_meta.json → gate_params.G2.da_soan.tl4`
+  - Cũ: mỗi người chỉ ở phần việc của mình.
+  - Mới: mỗi người chỉ ở phần việc của mình, và chỉ được lưu trong thời gian cần cho nghiên cứu (phân tích, công bố kết quả và kiểm tra lại kết quả khi được yêu cầu) rồi hủy.
+- Thay ở `G2_A3_ETHICS_PACKAGE…md` và `study_meta.json → gate_params.G2.da_soan.tl5`
+  - Cũ: each only to the part needed for that task.
+  - Mới: each only to the part needed for that task, and data are kept only as long as needed for the research (analysis, publication of results and verification of the results when requested) and then destroyed.
+- Thay ở `DE_CUONG_NOP_HOI_DONG…md` dòng 1184: «Sau khi kết quả đã được công bố, bộ số liệu» → «Sau khi kết quả đã được công bố và trong thời gian số liệu còn được lưu trữ, bộ số liệu».
+- Thay ở `DE_CUONG_NOP_HOI_DONG…md` dòng 1240 (Phụ lục B1): «được tiếp cận. Kết quả chỉ được trình bày» → «được tiếp cận, và chỉ được lưu trong thời gian cần cho nghiên cứu rồi hủy. Kết quả chỉ được trình bày».
+- Thay ở `DE_CUONG_NOP_HOI_DONG…md` dòng 1526: «hủy số liệu |» → «hủy số liệu khi không còn cần cho mục đích nghiên cứu |».
+- Thay ở `DE_CUONG_NOP_HOI_DONG…md` dòng 1601: «việc chia sẻ đã được thông báo» → «việc chia sẻ chỉ thực hiện trong thời gian lưu trữ nêu dưới đây và đã được thông báo»; «hủy mọi bản sao khi hoàn thành mục đích đó, có văn bản» → «hủy mọi bản sao khi hoàn thành mục đích đó, chậm nhất khi đề tài hủy số liệu gốc, có văn bản».
+- Thay ở `G2_A3_ETHICS_PACKAGE…md` (DMP mục 4), `study_meta.json → data_governance.storage`, `STUDY_SPEC…json`, `DE_CUONG_THONG_NHAT…md`
+  - Cũ: Thời gian lưu: không quy định thời hạn
+  - Mới: Thời gian lưu: trong thời gian cần cho mục đích nghiên cứu, không ấn định số năm, rà soát khi công bố và mỗi năm một lần
+- Thay ở `G2_A3_ETHICS_PACKAGE…md` (DMP mục 7) và `study_meta.json → gate_params.G2.da_soan.tl6_cuoi_nghien_cuu`
+  - Cũ: phiếu giấy và bản sao lưu: không quy định thời hạn lưu trữ; khi hủy, phiếu giấy hủy bằng
+  - Mới: phiếu giấy và bản sao lưu: lưu trong thời gian cần cho mục đích nghiên cứu (rà soát khi công bố và mỗi năm một lần); hết mục đích thì phiếu giấy hủy bằng
+- Thay ở `study_meta.json → ho_so_don_vi.hdd.phu_luc_10.phan_ba.B.B1.giai_thich`: «không gắn với mã nghiên cứu;» → «không gắn với mã nghiên cứu, lưu và hủy cùng số liệu nghiên cứu;».
+- Cũng đổi cho khớp: `G5_A6_DATA_MGMT…md` (hai dòng lấy từ bảng quy trình), `STUDY_SPEC…json` retention, `DE_CUONG_THONG_NHAT…md` thời hạn lưu, `G10_RELEASE_READINESS.json` retention_policy_ref, `GHI_CHU_DE_CUONG_NOP_HOI_DONG…md` (hàng so sánh và mục 8), `SOP_NHAP_KEP…md` mục 12, `Bai-bao-giao-thuc_Hai-long-C1a_BVQY175.md`; docx sinh lại; sổ đọc đề cương ghi lại 10 đơn vị (phủ 1612/1612).
+- Không đổi: cách hủy (máy hủy tài liệu, xóa an toàn, có biên bản), bảng đối chiếu hủy trong 30 ngày, các bản ghi lịch sử nêu ở mục Q7.
+
 ## Câu hỏi cho chủ nhiệm — trả lời từ hồ sơ
 
 1. Bàn khám cố định một bác sĩ? — Đơn vị gom cụm là bàn khám (G3/SAP đã khóa). **Chủ nhiệm quyết định 19/12/2026** (nguyên văn): «Việc lấy số liệu với những bệnh nhân đáp ứng tiêu chuẩn nên không cần ghi hay nội dung gì liên quan luân phiên giữa các bàn khám.Không qui định thời gian lưu trữ». Áp dụng: số liệu lấy từ người bệnh đáp ứng tiêu chuẩn chọn, không ghi nội dung nào về việc bác sĩ luân phiên giữa các bàn khám. Đối chiếu ngày 19/12/2026: cụm từ «luân phiên» không có trong đề cương nộp, gói G2, SAP, SOP nhập kép và `study_meta.json` ⇒ không thêm, không bỏ câu chữ nào.
@@ -381,7 +418,7 @@
 4. Suy ngược mã bàn giả danh — đề cương dòng 584, 658: bộ số liệu được coi là dữ liệu giả danh hóa và bảo vệ như dữ liệu cá nhân; bảng khóa mã bàn do Phòng CNTT/QLCL giữ; không tạo kết quả theo bàn (dòng 690, m13); người giám sát độc lập đối chiếu báo cáo (dòng 690). Rủi ro còn lại đã được nêu trung thực ở dòng 584.
 5. Luồng ưu tiên và khám hẹn giờ — quy tắc bỏ biến thưa đã định trước (dòng 400, 636) xử lý khi một nhóm dưới ngưỡng.
 6. Nhân lực theo dõi lượt gọi — đã xử lý ở m17.
-7. Thời hạn lưu trữ 2 năm so với quy định — **Chủ nhiệm quyết định 19/12/2026**, hai lời liên tiếp: «Không qui định thời gian lưu trữ», rồi «bỏ hẳn thời hạn lưu trữ». Áp dụng: bỏ thời hạn 2 năm khỏi mọi tài liệu của đề tài; nơi có mục riêng cho thời hạn thì ghi «không quy định thời hạn lưu trữ»; cách hủy (máy hủy tài liệu, xóa an toàn, có biên bản) và căn cứ «chỉ lưu trong thời gian phù hợp với mục đích xử lý — Luật 91/2025/QH15, Điều 3 khoản 3» giữ nguyên. Chi tiết ở mục Q7 dưới đây.
+7. Thời hạn lưu trữ 2 năm so với quy định — **Chủ nhiệm quyết định 19/12/2026**, hai lời liên tiếp: «Không qui định thời gian lưu trữ», rồi «bỏ hẳn thời hạn lưu trữ». Áp dụng: bỏ thời hạn 2 năm khỏi mọi tài liệu của đề tài; nơi có mục riêng cho thời hạn thì ghi «không quy định thời hạn lưu trữ»; cách hủy (máy hủy tài liệu, xóa an toàn, có biên bản) và căn cứ «chỉ lưu trong thời gian phù hợp với mục đích xử lý — Luật 91/2025/QH15, Điều 3 khoản 3» giữ nguyên. Chi tiết ở mục Q7 dưới đây. Tiếp đó chủ nhiệm yêu cầu «Hãy điều chỉnh cho đúng chuẩn của việt Nam và quốc tế» ⇒ giữ «không ấn định số năm», thêm tiêu chí lưu theo mục đích, rà soát định kỳ và hủy có biên bản (mục Q7b).
 8, 10. Người ghi hộ và số thứ tự khám — đã xử lý ở m3.
 
 ## Trích dẫn nghi vấn
@@ -393,5 +430,5 @@
 - SAP PHẦN 3 đổi (§3, §12, §19) ⇒ vân tay G4-HUMAN-08 đổi; chủ nhiệm xác nhận lại (gói mục 6).
 - Đặc tả G6 neo lại `sha256_sap` theo SAP 1.6 (danh sách phân tích không đổi) ⇒ dấu đặc tả đổi; chủ nhiệm duyệt đặc tả (gói mục 5).
 - Hợp đồng SAP lập lại (`tools/hop_dong_sap.py ghi`); docx của đề cương, SAP, gói G2 sinh lại; sổ đọc đề cương phủ 1611/1611 đơn vị.
-- Câu 1: chủ nhiệm trả lời 19/12/2026, không đổi câu chữ hồ sơ (đã đối chiếu bằng tìm toàn văn). Câu 7: chủ nhiệm quyết bỏ hẳn thời hạn lưu trữ — đã sửa tại nguồn (mục Q7).
+- Câu 1: chủ nhiệm trả lời 19/12/2026, không đổi câu chữ hồ sơ (đã đối chiếu bằng tìm toàn văn). Câu 7: chủ nhiệm quyết bỏ hẳn thời hạn lưu trữ (mục Q7), rồi yêu cầu điều chỉnh đúng chuẩn Việt Nam và quốc tế — đã sửa tại nguồn theo tiêu chí lưu theo mục đích (mục Q7b).
 - Phản biện vòng 3 (Claude API, ≈ 2 USD/đề tài) cần chủ nhiệm duyệt chi mới: trần 5 USD của mục 13 đã dùng ≈ 4,01 USD.

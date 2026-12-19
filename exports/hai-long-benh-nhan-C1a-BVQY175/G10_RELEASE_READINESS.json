@@ -31,7 +31,7 @@
   },
   "archive_and_reproducibility": {
     "archive_location_ref": "Ổ đĩa mã hoá AES-256 tại Khoa Khám bệnh C1a, Bệnh viện Quân y 175 (DMP §4, hồ sơ G2 Tài liệu 6)",
-    "retention_policy_ref": "DMP G2 Tài liệu 6 — không quy định thời hạn lưu trữ",
+    "retention_policy_ref": "DMP G2 Tài liệu 6 — lưu trong thời gian cần cho mục đích nghiên cứu, không ấn định số năm",
     "software_environment_captured": false,
     "data_dictionary_included_or_not_applicable": true,
     "audit_trail_preserved": true,
