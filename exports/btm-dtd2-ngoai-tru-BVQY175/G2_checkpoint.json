@@ -2,7 +2,7 @@
   "study": "btm-dtd2-ngoai-tru-BVQY175",
   "gate": "G2",
   "gate_status": "DRAFT_NEEDS_HUMAN_COMPLETION — G2 CHƯA ĐƯỢC KHÓA",
-  "generated_at": "2026-12-16T04:40:49.970835",
+  "generated_at": "2026-12-19T09:31:35.762356",
   "quality_contract_version": "G2-2026.1",
   "g2_status": "PENDING",
   "design_ambiguous": false,
@@ -32,9 +32,9 @@
     "errors": []
   },
   "artifacts": {
-    "A3_markdown": "/Users/nguyenluan/Library/CloudStorage/OneDrive-Personal/Claude AI/medical-ebm-automation/exports/btm-dtd2-ngoai-tru-BVQY175/G2_A3_ETHICS_PACKAGE_btm-dtd2-ngoai-tru-BVQY175.md",
-    "A3_docx": "/Users/nguyenluan/Library/CloudStorage/OneDrive-Personal/Claude AI/medical-ebm-automation/exports/btm-dtd2-ngoai-tru-BVQY175/G2_A3_ETHICS_PACKAGE_btm-dtd2-ngoai-tru-BVQY175.docx",
-    "registration_draft": "/Users/nguyenluan/Library/CloudStorage/OneDrive-Personal/Claude AI/medical-ebm-automation/exports/btm-dtd2-ngoai-tru-BVQY175/G2_REGISTRATION_DRAFT_btm-dtd2-ngoai-tru-BVQY175.json",
+    "A3_markdown": "/Users/nguyenluan/.ebm-worktrees/yk-btm-phuong-an-b-20261219/exports/btm-dtd2-ngoai-tru-BVQY175/G2_A3_ETHICS_PACKAGE_btm-dtd2-ngoai-tru-BVQY175.md",
+    "A3_docx": "/Users/nguyenluan/.ebm-worktrees/yk-btm-phuong-an-b-20261219/exports/btm-dtd2-ngoai-tru-BVQY175/G2_A3_ETHICS_PACKAGE_btm-dtd2-ngoai-tru-BVQY175.docx",
+    "registration_draft": "/Users/nguyenluan/.ebm-worktrees/yk-btm-phuong-an-b-20261219/exports/btm-dtd2-ngoai-tru-BVQY175/G2_REGISTRATION_DRAFT_btm-dtd2-ngoai-tru-BVQY175.json",
     "quality_report": "exports/btm-dtd2-ngoai-tru-BVQY175/G2_QUALITY_REPORT.md"
   },
   "documents_generated": [
@@ -49,6 +49,7 @@
     "WHO TRDS 1.3.1 — bản nháp đủ 24 mục"
   ],
   "pending_doctor_actions": [
+    "Hoàn tất xác nhận phương pháp G1; có thể soạn G2 song song nhưng chưa khóa.",
     "Điền nội dung thật; với PII dùng bản nộp ngoài hệ thống và giữ bản redacted. Ô sau phê duyệt (số IRB, ngày phê duyệt, mã/ngày đăng ký…) điền khi có quyết định, TRƯỚC khi ký khoá G2.",
     "Hội đồng/đầu mối được ủy quyền ghi quyết định bằng approve_gate.py.",
     "Người có thẩm quyền IRB tự ký; agent không được chạy lệnh phê duyệt."
@@ -60,7 +61,7 @@
   "sinh_lai": {
     "giu_ban_bien_tap": false,
     "trang_thai_dau": "KHONG_CO_DAU",
-    "ly_do": "",
+    "ly_do": "sinh lại CÓ CHỦ ĐÍCH theo cờ --regenerate (bản cũ đã sao lưu .bak-*)",
     "dau_vao_doi": "",
     "dau_vao_hien_hanh": {
       "design_code": "cross_sectional",
@@ -87,8 +88,8 @@
       {
         "id": "G2-AUTO-02",
         "label": "G1 đã được PI/methodologist xác nhận (chấm sống)",
-        "status": "PASS",
-        "evidence": "G1 chấm sống=PASS_G1_CONFIRMED",
+        "status": "REVIEW",
+        "evidence": "G1 chấm sống=DRAFT_READY_NEEDS_HUMAN_REVIEW; bản LƯU=PASS_G1_CONFIRMED",
         "action": "Hoàn tất xác nhận phương pháp G1; có thể soạn G2 song song nhưng chưa khóa."
       },
       {
@@ -222,12 +223,19 @@
     ],
     "post_study_placeholders": [],
     "pending_actions": [
+      "Hoàn tất xác nhận phương pháp G1; có thể soạn G2 song song nhưng chưa khóa.",
       "Điền nội dung thật; với PII dùng bản nộp ngoài hệ thống và giữ bản redacted. Ô sau phê duyệt (số IRB, ngày phê duyệt, mã/ngày đăng ký…) điền khi có quyết định, TRƯỚC khi ký khoá G2.",
       "Hội đồng/đầu mối được ủy quyền ghi quyết định bằng approve_gate.py.",
       "Người có thẩm quyền IRB tự ký; agent không được chạy lệnh phê duyệt."
     ],
     "attestation": {},
     "standards_basis": [
+      {
+        "standard": "DAMOCLES 2005",
+        "scope": "Hiến chương hội đồng giám sát dữ liệu khi kế hoạch an toàn khai CÓ lập DSMB/DMC (G2-AUTO-07)",
+        "pmid": "15721478",
+        "doi": "10.1016/S0140-6736(05)17965-3"
+      },
       {
         "standard": "WMA Declaration of Helsinki 2024",
         "scope": "Ethics review, consent, protocol amendments and registration before recruitment",

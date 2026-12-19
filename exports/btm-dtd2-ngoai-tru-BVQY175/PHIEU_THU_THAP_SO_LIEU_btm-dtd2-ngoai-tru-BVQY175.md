@@ -4,7 +4,7 @@
 
 **Nguồn dữ liệu:** hồ sơ bệnh án điện tử trên eHospital, cửa sổ 01/01/2026–31/12/2026 · **Phiếu dựng từ:** `_bo-bien-rieng.csv` (codebook mục 2.7, chủ nhiệm duyệt B1–B9 ngày 28/10/2026; phiên bản 2 theo QĐ-2 và QĐ-4 ngày 12/12/2026, CAPA-20261212-01) · **Quy trình:** SOP-TR-01
 
-> Phiếu KHÔNG ghi bất kỳ thông tin định danh nào của người bệnh. Chỉ ghi mã nghiên cứu. Bảng nối mã nghiên cứu với mã người bệnh do chủ nhiệm giữ riêng (SOP-TR-01 mục 8). Nhập trực tiếp vào REDCap; bản giấy này dùng làm Phụ lục C của đề cương và để tập trích. Cần bác sĩ kiểm chứng.
+> Phiếu KHÔNG ghi bất kỳ thông tin định danh nào của người bệnh. Chỉ ghi mã nghiên cứu. Bảng nối mã nghiên cứu với mã người bệnh do chủ nhiệm giữ riêng (SOP-TR-01 mục 8). Dữ kiện trích được nhập vào hệ nhập liệu cục bộ dựng theo từ điển này (bệnh viện chưa có REDCap); bản giấy này dùng làm Phụ lục C của đề cương và để tập trích. Cần bác sĩ kiểm chứng.
 
 
 ## A. Sàng lọc hồ sơ (ghi cho MỌI hồ sơ đã mở, kể cả hồ sơ bị loại)
@@ -25,7 +25,7 @@
 
    ☐ Chủ nhiệm   ☐ Người trích lại (kiểm chứng 10%)
 
-   *Ghi chú: Bản trích lại 10% nhập vào một dự án REDCap riêng dùng chung từ điển này, giữ nguyên mã nghiên cứu*
+   *Ghi chú: Bản trích lại 10% nhập vào một kho nhập liệu riêng dùng chung từ điển này, giữ nguyên mã nghiên cứu*
 
 **4. Ngày trích hồ sơ** `ngay_trich`
 
@@ -83,7 +83,7 @@
 
 **14. Đủ tiêu chuẩn — đưa vào mẫu (máy tự tính)** `du_tieu_chuan`
 
-   *(máy tự tính trên REDCap — không điền tay)*
+   *(máy tự tính theo từ điển — không điền tay)*
 
    *Ghi chú: 1 = đưa vào mẫu; 0 = loại, ghi lý do qua các câu trên. Trích tiếp hồ sơ kế tiếp cho tới khi đủ 385 hồ sơ có giá trị 1*
 
@@ -171,7 +171,7 @@
 
 **31. BMI (kg/m², máy tự tính)** `bmi`
 
-   *(máy tự tính trên REDCap — không điền tay)*
+   *(máy tự tính theo từ điển — không điền tay)*
 
 **32. Có kết quả HbA1c trong eHospital năm 2026** `co_hba1c`
 

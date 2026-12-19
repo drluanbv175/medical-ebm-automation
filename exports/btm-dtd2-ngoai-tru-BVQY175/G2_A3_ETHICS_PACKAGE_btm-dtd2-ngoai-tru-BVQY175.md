@@ -1,5 +1,5 @@
 # A3, HỒ SƠ ĐẠO ĐỨC & ĐĂNG KÝ NGHIÊN CỨU | btm-dtd2-ngoai-tru-BVQY175
-> Tạo tự động: 2026-12-16 04:40 | Theo Helsinki (WMA, bản sửa 2024) · ICH-GCP E6(R3) · TT43/2024/TT-BYT · Luật 91/2025/QH15
+> Tạo tự động: 2026-12-19 09:31 | Theo Helsinki (WMA, bản sửa 2024) · ICH-GCP E6(R3) · TT43/2024/TT-BYT · Luật 91/2025/QH15
 > [BẢN NHÁP TỰ ĐỘNG — DRAFT Phiên bản 1.0 chờ phê duyệt]
 > Cần bác sĩ/chủ nhiệm kiểm chứng, chỉnh sửa và ký trước khi nộp Hội đồng đạo đức.
 
@@ -165,11 +165,11 @@ NOT APPLICABLE, informed consent waiver requested (see Document 9).
 
 - **Cách thu thập:** Chủ nhiệm mở từng hồ sơ được chọn trên eHospital và ghi vào phiếu thu thập dựng từ codebook, theo quy tắc trích viết trước _(nguồn: G1 data_collection_method; SOP trích hồ sơ)_
 - **Ẩn danh / định danh:** Phiếu chỉ mang mã nghiên cứu, không ghi trường định danh nào của người bệnh _(nguồn: G1 data_collection_method; SOP trích hồ sơ)_
-- **Ẩn danh / định danh:** Bác sĩ phụ trách chính chỉ ghi bằng mã giả danh (BS-01, BS-02…), không ghi họ tên hay mã nhân viên lên phiếu hoặc REDCap _(nguồn: SOP trích hồ sơ v1.1 mục 6.3 phần A (QĐ-2 của chủ nhiệm 12/12/2026); đề cương nộp Phụ lục C câu 22)_
-- **Nhập liệu:** Nhập vào REDCap theo từ điển của đề tài; bản trích lại 10% nhập vào một dự án REDCap riêng dùng chung từ điển, giữ nguyên mã nghiên cứu _(nguồn: G3 bộ biến (nguoi_trich); phiếu thu thập)_
+- **Ẩn danh / định danh:** Bác sĩ phụ trách chính chỉ ghi bằng mã giả danh (BS-01, BS-02…), không ghi họ tên hay mã nhân viên lên phiếu hoặc hệ nhập liệu _(nguồn: SOP trích hồ sơ v1.1 mục 6.3 phần A (QĐ-2 của chủ nhiệm 12/12/2026); đề cương nộp Phụ lục C câu 22)_
+- **Nhập liệu:** Nhập vào hệ nhập liệu cục bộ theo từ điển của đề tài (bệnh viện chưa có REDCap, chủ nhiệm quyết 23/11/2026); bản trích lại 10% nhập vào một kho riêng dùng chung từ điển, giữ nguyên mã nghiên cứu _(nguồn: G3 bộ biến (nguoi_trich); phiếu thu thập)_
 - **Kiểm chứng chất lượng thu thập:** Người thứ hai độc lập với chủ nhiệm trích lại 10% hồ sơ chọn ngẫu nhiên (39 hồ sơ, hai đợt) và sàng lọc lại 10 hồ sơ bị loại; đồng thuận tính trên bản trích trước hoà giải; tỷ lệ đồng thuận mọi biến, kappa cho biến phân loại chính, ICC cho biến đếm; ngưỡng đồng thuận kết cục chính xn_du từ 95%, biến phân loại khác dưới 90% thì xem lại quy tắc trích _(nguồn: G1 data_collection_method; SOP trích hồ sơ §7; quyết định chủ nhiệm 20/11/2026 (kiểm định phiếu trích Q5–Q7))_
 - **Bảng nối / đối chiếu mã:** Bảng nối mã nghiên cứu với mã người bệnh lưu riêng trong tệp mã hoá, chỉ chủ nhiệm giữ, huỷ sau khi khoá dữ liệu _(nguồn: G1 data_collection_method; SOP trích hồ sơ)_
-- **Bảng nối / đối chiếu mã:** Bảng mã bác sĩ nối mã giả danh với bác sĩ của Khoa Khám bệnh, lưu, giữ và huỷ như bảng nối mã người bệnh (tệp mã hoá riêng, chỉ chủ nhiệm giữ, huỷ sau khi khoá dữ liệu); không đưa vào REDCap hay tệp phân tích _(nguồn: SOP trích hồ sơ v1.1 mục 8 (QĐ-2, QĐ-4 của chủ nhiệm 12/12/2026); đề cương nộp Phụ lục F (chủ nhiệm duyệt 14/12/2026))_
+- **Bảng nối / đối chiếu mã:** Bảng mã bác sĩ nối mã giả danh với bác sĩ của Khoa Khám bệnh, lưu, giữ và huỷ như bảng nối mã người bệnh (tệp mã hoá riêng, chỉ chủ nhiệm giữ, huỷ sau khi khoá dữ liệu); không đưa vào hệ nhập liệu hay tệp phân tích _(nguồn: SOP trích hồ sơ v1.1 mục 8 (QĐ-2, QĐ-4 của chủ nhiệm 12/12/2026); đề cương nộp Phụ lục F (chủ nhiệm duyệt 14/12/2026))_
 - **Thời hạn lưu trữ:** Số liệu điện tử (và phiếu giấy nếu có) lưu 2 năm sau khi kết thúc nghiên cứu _(nguồn: PI chọn 15/11/2026 (phiếu đề xuất B3: «2 năm, xoá an toàn có biên bản (Khuyên dùng)»))_
 - **Hủy dữ liệu:** Hết thời hạn lưu trữ: tệp điện tử xoá an toàn, phiếu giấy (nếu có) huỷ bằng máy huỷ tài liệu, có biên bản _(nguồn: PI chọn 15/11/2026 (phiếu đề xuất B3: «2 năm, xoá an toàn có biên bản (Khuyên dùng)»))_
 - **Khác:** Thử nghiệm phiếu: hai người trích mở tối đa 20 hồ sơ tập ngoài mẫu nghiên cứu (10 vị trí cuối danh sách đã xếp ngẫu nhiên, thêm 10 nếu cần vòng hai) để thử phiếu; dữ liệu hồ sơ tập không đưa vào phân tích _(nguồn: đề cương nộp 4.6; quyết định chủ nhiệm 20/11/2026 (kiểm định phiếu trích))_
@@ -230,7 +230,7 @@ KẾ HOẠCH QUẢN LÝ DỮ LIỆU, Cấp IRB
  Quy trình: theo qui định của đơn vị
 
 7. CUỐI NGHIÊN CỨU:
- ∎ Dữ liệu nhận dạng: Bảng nối mã nghiên cứu với mã người bệnh lưu riêng trong tệp mã hoá, chỉ chủ nhiệm giữ, huỷ sau khi khoá dữ liệu; Bảng mã bác sĩ nối mã giả danh với bác sĩ của Khoa Khám bệnh, lưu, giữ và huỷ như bảng nối mã người bệnh (tệp mã hoá riêng, chỉ chủ nhiệm giữ, huỷ sau khi khoá dữ liệu); không đưa vào REDCap hay tệp phân tích.
+ ∎ Dữ liệu nhận dạng: Bảng nối mã nghiên cứu với mã người bệnh lưu riêng trong tệp mã hoá, chỉ chủ nhiệm giữ, huỷ sau khi khoá dữ liệu; Bảng mã bác sĩ nối mã giả danh với bác sĩ của Khoa Khám bệnh, lưu, giữ và huỷ như bảng nối mã người bệnh (tệp mã hoá riêng, chỉ chủ nhiệm giữ, huỷ sau khi khoá dữ liệu); không đưa vào hệ nhập liệu hay tệp phân tích.
  ∎ Dữ liệu ẩn danh hóa: lưu theo quy định lưu trữ y tế
  ∎ Backup: xóa an toàn (overwrite 3 lần tiêu chuẩn DoD)
 ---
@@ -310,8 +310,9 @@ B. XUNG ĐỘT LỢI ÍCH PHI TÀI CHÍNH CÁ NHÂN — người ký tự đánh
 B2. XUNG ĐỘT LỢI ÍCH CẤU TRÚC/THỂ CHẾ (theo hồ sơ đề tài):
 ☑ Có → Chủ nhiệm là bác sĩ của khoa được đánh giá và trực tiếp trích dữ liệu (lợi ích nghề nghiệp, uy tín của
  khoa). Quản lý: định nghĩa và quy tắc trích viết trước, được hội đồng chuyên gia thẩm định; người thứ hai độc
- lập trích lại 10% hồ sơ, đồng thuận tính trước hoà giải; người quản lý dữ liệu và nhà thống kê khác chủ
- nhiệm; khai trong bản thảo (đề cương mục 2.7).
+ lập trích lại 10% hồ sơ, đồng thuận tính trước hoà giải; người quản lý dữ liệu khác chủ nhiệm; chủ nhiệm kiêm
+ nhà thống kê chỉ phân tích cơ sở dữ liệu đã khoá theo kế hoạch đã khoá; khai trong bản thảo (đề cương
+ mục 2.7).
 
 C. NGUỒN TÀI TRỢ:
  Tài trợ chính: Không có tài trợ bên ngoài — chủ nhiệm tự túc kinh phí
@@ -378,14 +379,14 @@ Ngày: 2026-11-18
  nhân, được giảm thiểu bằng các biện pháp bảo mật nêu dưới đây.
 
 ĐẶC ĐIỂM DỮ LIỆU VÀ CAN THIỆP (mô tả đúng để Hội đồng xét):
-☑ Dùng hồ sơ có sẵn, GIẢ DANH HOÁ (chưa ẩn danh hoàn toàn cho tới khi huỷ bảng nối): Phiếu chỉ mang mã nghiên cứu, không ghi trường định danh nào của người bệnh; Bác sĩ phụ trách chính chỉ ghi bằng mã giả danh (BS-01, BS-02…), không ghi họ tên hay mã nhân viên lên phiếu hoặc REDCap; Bảng nối mã nghiên cứu với mã người bệnh lưu riêng trong tệp mã hoá, chỉ chủ nhiệm giữ, huỷ sau khi khoá dữ liệu; Bảng mã bác sĩ nối mã giả danh với bác sĩ của Khoa Khám bệnh, lưu, giữ và huỷ như bảng nối mã người bệnh (tệp mã hoá riêng, chỉ chủ nhiệm giữ, huỷ sau khi khoá dữ liệu); không đưa vào REDCap hay tệp phân tích
+☑ Dùng hồ sơ có sẵn, GIẢ DANH HOÁ (chưa ẩn danh hoàn toàn cho tới khi huỷ bảng nối): Phiếu chỉ mang mã nghiên cứu, không ghi trường định danh nào của người bệnh; Bác sĩ phụ trách chính chỉ ghi bằng mã giả danh (BS-01, BS-02…), không ghi họ tên hay mã nhân viên lên phiếu hoặc hệ nhập liệu; Bảng nối mã nghiên cứu với mã người bệnh lưu riêng trong tệp mã hoá, chỉ chủ nhiệm giữ, huỷ sau khi khoá dữ liệu; Bảng mã bác sĩ nối mã giả danh với bác sĩ của Khoa Khám bệnh, lưu, giữ và huỷ như bảng nối mã người bệnh (tệp mã hoá riêng, chỉ chủ nhiệm giữ, huỷ sau khi khoá dữ liệu); không đưa vào hệ nhập liệu hay tệp phân tích
 ☑ Không có can thiệp/thủ thuật bổ sung lên người tham gia
 ☑ Rủi ro không vượt nguy cơ tối thiểu nhờ giả danh hoá và các biện pháp bảo mật nêu trên
 ☑ Không khả thi yêu cầu ICF đầy đủ (hồi cứu hồ sơ đã có sẵn, không tiếp xúc người bệnh)
 
 ĐẢM BẢO BẢO MẬT:
 Loại dữ liệu: Chủ nhiệm mở từng hồ sơ được chọn trên eHospital và ghi vào phiếu thu thập dựng từ codebook, theo quy tắc trích viết trước
-Mã hóa: Phiếu chỉ mang mã nghiên cứu, không ghi trường định danh nào của người bệnh; Bác sĩ phụ trách chính chỉ ghi bằng mã giả danh (BS-01, BS-02…), không ghi họ tên hay mã nhân viên lên phiếu hoặc REDCap; Bảng nối mã nghiên cứu với mã người bệnh lưu riêng trong tệp mã hoá, chỉ chủ nhiệm giữ, huỷ sau khi khoá dữ liệu; Bảng mã bác sĩ nối mã giả danh với bác sĩ của Khoa Khám bệnh, lưu, giữ và huỷ như bảng nối mã người bệnh (tệp mã hoá riêng, chỉ chủ nhiệm giữ, huỷ sau khi khoá dữ liệu); không đưa vào REDCap hay tệp phân tích
+Mã hóa: Phiếu chỉ mang mã nghiên cứu, không ghi trường định danh nào của người bệnh; Bác sĩ phụ trách chính chỉ ghi bằng mã giả danh (BS-01, BS-02…), không ghi họ tên hay mã nhân viên lên phiếu hoặc hệ nhập liệu; Bảng nối mã nghiên cứu với mã người bệnh lưu riêng trong tệp mã hoá, chỉ chủ nhiệm giữ, huỷ sau khi khoá dữ liệu; Bảng mã bác sĩ nối mã giả danh với bác sĩ của Khoa Khám bệnh, lưu, giữ và huỷ như bảng nối mã người bệnh (tệp mã hoá riêng, chỉ chủ nhiệm giữ, huỷ sau khi khoá dữ liệu); không đưa vào hệ nhập liệu hay tệp phân tích
 Quyền truy cập: Chỉ nhóm nghiên cứu
 Kế hoạch hủy: Số liệu điện tử (và phiếu giấy nếu có) lưu 2 năm sau khi kết thúc nghiên cứu; Hết thời hạn lưu trữ: tệp điện tử xoá an toàn, phiếu giấy (nếu có) huỷ bằng máy huỷ tài liệu, có biên bản
 

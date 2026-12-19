@@ -211,11 +211,11 @@
    "loai": "hang_bang"
   },
   "hang_bang:danh-sach-cac-can-bo-tham-gia-thuc-hien-:1:2": {
-   "bam": "17e94ca72585a546",
+   "bam": "92d41b9cb681b8fa",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 1–60 (bìa, bìa phụ, danh sách cán bộ): tên đề tài = study_meta.title; dòng đơn vị «KHOA KHÁM BỆNH» khớp administrative.don_vi_chu_tri (Khoa Khám bệnh chủ trì, trực thuộc bệnh viện — khác đơn vị công tác của chủ nhiệm, đúng quyết định 22/11); ô «………» là chỗ điền tay (tên, chữ ký, ngày) — không phải lỗi",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-02T07:30:06",
+   "can_cu": "Đọc cả hàng 19/12/2026: chủ nhiệm ghi ở vai nhà phương pháp/thống kê (chủ nhiệm kiêm nhiệm) theo phương án B của chủ nhiệm 19/12/2026; khớp G1 team_roles và mục Nhân lực.",
+   "vai": "agent",
+   "thoi_diem": "2026-12-19T09:33:24",
    "loai": "hang_bang"
   },
   "hang_bang:danh-sach-cac-can-bo-tham-gia-thuc-hien-:1:3": {
@@ -2411,123 +2411,123 @@
    "loai": "cau"
   },
   "cau:2.6.1:6": {
-   "bam": "b9c91fea9467c94e",
+   "bam": "12da57d81adbff8f",
    "ket_qua": "dat",
-   "can_cu": "Đọc cả câu 14/12/2026 sau sửa theo toàn văn. Khớp G2_A3_ETHICS_PACKAGE dòng 168 «Nhập vào REDCap theo từ điển của đề tài; bản trích lại 10% nhập vào một dự án REDCap riêng dùng chung từ điển, giữ nguyên mã nghiên cứu»; Phụ lục F là Kế hoạch quản lý dữ liệu (đề cương dòng 498).",
-   "vai": "Claude (đọc K21, CAPA-20261214-01 BTM)",
-   "thoi_diem": "2026-12-14T18:20:54",
+   "can_cu": "Đọc cả câu 19/12/2026: bệnh viện chưa có REDCap (chủ nhiệm quyết 23/11/2026) ⇒ hệ nhập liệu cục bộ theo từ điển; kho trích lại riêng; khớp SOP-TR-01 v1.2 mục 4.1, G3 nguoi_trich, _quy-trinh-du-lieu.csv nhap_lieu.",
+   "vai": "agent",
+   "thoi_diem": "2026-12-19T09:33:24",
    "loai": "cau"
   },
   "cau:2.6.1:7": {
-   "bam": "27a0c9792da7ebb5",
+   "bam": "42d66b1b1f4b35c9",
    "ket_qua": "dat",
-   "can_cu": "Đọc lại 14/12/2026: nội dung KHÔNG đổi (băm 27a0c9792da7ebb5 trùng bản ghi đã đọc cau:2.6.1:6); mã đánh số lại do chèn câu «Nhập liệu» ở 2.6.1.",
-   "vai": "Claude (đọc K21, CAPA-20261214-01 BTM)",
-   "thoi_diem": "2026-12-14T18:20:54",
+   "can_cu": "Đọc cả câu 19/12/2026: bệnh viện chưa có REDCap (chủ nhiệm quyết 23/11/2026) ⇒ hệ nhập liệu cục bộ theo từ điển; kho trích lại riêng; khớp SOP-TR-01 v1.2 mục 4.1, G3 nguoi_trich, _quy-trinh-du-lieu.csv nhap_lieu.",
+   "vai": "agent",
+   "thoi_diem": "2026-12-19T09:33:24",
    "loai": "cau"
   },
   "cau:2.6.1:8": {
-   "bam": "c02254610d8f530d",
+   "bam": "27a0c9792da7ebb5",
    "ket_qua": "dat",
-   "can_cu": "Đọc lại 14/12/2026: nội dung KHÔNG đổi (băm c02254610d8f530d trùng bản ghi đã đọc cau:2.6.1:7); mã đánh số lại do chèn câu «Nhập liệu» ở 2.6.1.",
-   "vai": "Claude (đọc K21, CAPA-20261214-01 BTM)",
-   "thoi_diem": "2026-12-14T18:20:54",
+   "can_cu": "Đọc cả câu 19/12/2026: nội dung không đổi, chỉ đổi số thứ tự đơn vị do chèn câu nhập liệu ở dòng 333; khớp bản đã đọc trước.",
+   "vai": "agent",
+   "thoi_diem": "2026-12-19T09:33:24",
    "loai": "cau"
   },
   "cau:2.6.1:9": {
-   "bam": "0c7a0967dedb67bb",
+   "bam": "c02254610d8f530d",
    "ket_qua": "dat",
-   "can_cu": "Đọc lại 14/12/2026: nội dung KHÔNG đổi (băm 0c7a0967dedb67bb trùng bản ghi đã đọc cau:2.6.1:8); mã đánh số lại do chèn câu «Nhập liệu» ở 2.6.1.",
-   "vai": "Claude (đọc K21, CAPA-20261214-01 BTM)",
-   "thoi_diem": "2026-12-14T18:20:54",
+   "can_cu": "Đọc cả câu 19/12/2026: nội dung không đổi, chỉ đổi số thứ tự đơn vị do chèn câu nhập liệu ở dòng 333; khớp bản đã đọc trước.",
+   "vai": "agent",
+   "thoi_diem": "2026-12-19T09:33:24",
    "loai": "cau"
   },
   "cau:2.6.1:10": {
-   "bam": "e3e1ba26a9936b6b",
+   "bam": "0c7a0967dedb67bb",
    "ket_qua": "dat",
-   "can_cu": "Đọc lại 14/12/2026: nội dung KHÔNG đổi (băm e3e1ba26a9936b6b trùng bản ghi đã đọc cau:2.6.1:9); mã đánh số lại do chèn câu «Nhập liệu» ở 2.6.1.",
-   "vai": "Claude (đọc K21, CAPA-20261214-01 BTM)",
-   "thoi_diem": "2026-12-14T18:20:54",
+   "can_cu": "Đọc cả câu 19/12/2026: nội dung không đổi, chỉ đổi số thứ tự đơn vị do chèn câu nhập liệu ở dòng 333; khớp bản đã đọc trước.",
+   "vai": "agent",
+   "thoi_diem": "2026-12-19T09:33:24",
    "loai": "cau"
   },
   "cau:2.6.1:11": {
-   "bam": "1b7637058f4150fc",
+   "bam": "e3e1ba26a9936b6b",
    "ket_qua": "dat",
-   "can_cu": "Đọc lại 14/12/2026: nội dung KHÔNG đổi (băm 1b7637058f4150fc trùng bản ghi đã đọc cau:2.6.1:10); mã đánh số lại do chèn câu «Nhập liệu» ở 2.6.1.",
-   "vai": "Claude (đọc K21, CAPA-20261214-01 BTM)",
-   "thoi_diem": "2026-12-14T18:20:54",
+   "can_cu": "Đọc cả câu 19/12/2026: nội dung không đổi, chỉ đổi số thứ tự đơn vị do chèn câu nhập liệu ở dòng 333; khớp bản đã đọc trước.",
+   "vai": "agent",
+   "thoi_diem": "2026-12-19T09:33:24",
    "loai": "cau"
   },
   "cau:2.6.1:12": {
-   "bam": "bb46e50a816bf48f",
+   "bam": "1b7637058f4150fc",
    "ket_qua": "dat",
-   "can_cu": "Đọc lại 14/12/2026: nội dung KHÔNG đổi (băm bb46e50a816bf48f trùng bản ghi đã đọc cau:2.6.1:11); mã đánh số lại do chèn câu «Nhập liệu» ở 2.6.1.",
-   "vai": "Claude (đọc K21, CAPA-20261214-01 BTM)",
-   "thoi_diem": "2026-12-14T18:20:54",
+   "can_cu": "Đọc cả câu 19/12/2026: nội dung không đổi, chỉ đổi số thứ tự đơn vị do chèn câu nhập liệu ở dòng 333; khớp bản đã đọc trước.",
+   "vai": "agent",
+   "thoi_diem": "2026-12-19T09:33:24",
    "loai": "cau"
   },
   "cau:2.6.1:13": {
-   "bam": "8c61ae15e9378066",
+   "bam": "bb46e50a816bf48f",
    "ket_qua": "dat",
-   "can_cu": "Đọc lại 14/12/2026: nội dung KHÔNG đổi (băm 8c61ae15e9378066 trùng bản ghi đã đọc cau:2.6.1:12); mã đánh số lại do chèn câu «Nhập liệu» ở 2.6.1.",
-   "vai": "Claude (đọc K21, CAPA-20261214-01 BTM)",
-   "thoi_diem": "2026-12-14T18:20:54",
+   "can_cu": "Đọc cả câu 19/12/2026: nội dung không đổi, chỉ đổi số thứ tự đơn vị do chèn câu nhập liệu ở dòng 333; khớp bản đã đọc trước.",
+   "vai": "agent",
+   "thoi_diem": "2026-12-19T09:33:24",
    "loai": "cau"
   },
   "cau:2.6.1:14": {
-   "bam": "f4f93f2b433da9a0",
+   "bam": "8c61ae15e9378066",
    "ket_qua": "dat",
-   "can_cu": "Đọc lại 14/12/2026: nội dung KHÔNG đổi (băm f4f93f2b433da9a0 trùng bản ghi đã đọc cau:2.6.1:13); mã đánh số lại do chèn câu «Nhập liệu» ở 2.6.1.",
-   "vai": "Claude (đọc K21, CAPA-20261214-01 BTM)",
-   "thoi_diem": "2026-12-14T18:20:54",
+   "can_cu": "Đọc cả câu 19/12/2026: nội dung không đổi, chỉ đổi số thứ tự đơn vị do chèn câu nhập liệu ở dòng 333; khớp bản đã đọc trước.",
+   "vai": "agent",
+   "thoi_diem": "2026-12-19T09:33:24",
    "loai": "cau"
   },
   "cau:2.6.1:15": {
-   "bam": "fd483aae34f391d3",
+   "bam": "f4f93f2b433da9a0",
    "ket_qua": "dat",
-   "can_cu": "Đọc lại 14/12/2026: nội dung KHÔNG đổi (băm fd483aae34f391d3 trùng bản ghi đã đọc cau:2.6.1:14); mã đánh số lại do chèn câu «Nhập liệu» ở 2.6.1.",
-   "vai": "Claude (đọc K21, CAPA-20261214-01 BTM)",
-   "thoi_diem": "2026-12-14T18:20:54",
+   "can_cu": "Đọc cả câu 19/12/2026: nội dung không đổi, chỉ đổi số thứ tự đơn vị do chèn câu nhập liệu ở dòng 333; khớp bản đã đọc trước.",
+   "vai": "agent",
+   "thoi_diem": "2026-12-19T09:33:24",
    "loai": "cau"
   },
   "cau:2.6.1:16": {
-   "bam": "3bb39f136c6870fe",
+   "bam": "fd483aae34f391d3",
    "ket_qua": "dat",
-   "can_cu": "Đọc lại 14/12/2026: nội dung KHÔNG đổi (băm 3bb39f136c6870fe trùng bản ghi đã đọc cau:2.6.1:15); mã đánh số lại do chèn câu «Nhập liệu» ở 2.6.1.",
-   "vai": "Claude (đọc K21, CAPA-20261214-01 BTM)",
-   "thoi_diem": "2026-12-14T18:20:54",
+   "can_cu": "Đọc cả câu 19/12/2026: nội dung không đổi, chỉ đổi số thứ tự đơn vị do chèn câu nhập liệu ở dòng 333; khớp bản đã đọc trước.",
+   "vai": "agent",
+   "thoi_diem": "2026-12-19T09:33:24",
    "loai": "cau"
   },
   "cau:2.6.1:17": {
-   "bam": "5f469e1013725020",
+   "bam": "3bb39f136c6870fe",
    "ket_qua": "dat",
-   "can_cu": "Đọc lại 14/12/2026: nội dung KHÔNG đổi (băm 5f469e1013725020 trùng bản ghi đã đọc cau:2.6.1:16); mã đánh số lại do chèn câu «Nhập liệu» ở 2.6.1.",
-   "vai": "Claude (đọc K21, CAPA-20261214-01 BTM)",
-   "thoi_diem": "2026-12-14T18:20:54",
+   "can_cu": "Đọc cả câu 19/12/2026: nội dung không đổi, chỉ đổi số thứ tự đơn vị do chèn câu nhập liệu ở dòng 333; khớp bản đã đọc trước.",
+   "vai": "agent",
+   "thoi_diem": "2026-12-19T09:33:24",
    "loai": "cau"
   },
   "cau:2.6.1:18": {
-   "bam": "e381843d3fb3fa64",
+   "bam": "5f469e1013725020",
    "ket_qua": "dat",
-   "can_cu": "Đọc lại 14/12/2026: nội dung KHÔNG đổi (băm e381843d3fb3fa64 trùng bản ghi đã đọc cau:2.6.1:17); mã đánh số lại do chèn câu «Nhập liệu» ở 2.6.1.",
-   "vai": "Claude (đọc K21, CAPA-20261214-01 BTM)",
-   "thoi_diem": "2026-12-14T18:20:54",
+   "can_cu": "Đọc cả câu 19/12/2026: nội dung không đổi, chỉ đổi số thứ tự đơn vị do chèn câu nhập liệu ở dòng 333; khớp bản đã đọc trước.",
+   "vai": "agent",
+   "thoi_diem": "2026-12-19T09:33:24",
    "loai": "cau"
   },
   "cau:2.6.1:19": {
-   "bam": "048051616d40c3d4",
+   "bam": "e381843d3fb3fa64",
    "ket_qua": "dat",
-   "can_cu": "Đọc lại 14/12/2026: nội dung KHÔNG đổi (băm 048051616d40c3d4 trùng bản ghi đã đọc cau:2.6.1:18); mã đánh số lại do chèn câu «Nhập liệu» ở 2.6.1.",
-   "vai": "Claude (đọc K21, CAPA-20261214-01 BTM)",
-   "thoi_diem": "2026-12-14T18:20:54",
+   "can_cu": "Đọc cả câu 19/12/2026: nội dung không đổi, chỉ đổi số thứ tự đơn vị do chèn câu nhập liệu ở dòng 333; khớp bản đã đọc trước.",
+   "vai": "agent",
+   "thoi_diem": "2026-12-19T09:33:24",
    "loai": "cau"
   },
   "cau:2.6.1:20": {
-   "bam": "c57120fbf5290a00",
+   "bam": "048051616d40c3d4",
    "ket_qua": "dat",
-   "can_cu": "Đọc lại 14/12/2026: nội dung KHÔNG đổi (băm c57120fbf5290a00 trùng bản ghi đã đọc cau:2.6.1:19); mã đánh số lại do chèn câu «Nhập liệu» ở 2.6.1.",
-   "vai": "Claude (đọc K21, CAPA-20261214-01 BTM)",
-   "thoi_diem": "2026-12-14T18:20:54",
+   "can_cu": "Đọc cả câu 19/12/2026: nội dung không đổi, chỉ đổi số thứ tự đơn vị do chèn câu nhập liệu ở dòng 333; khớp bản đã đọc trước.",
+   "vai": "agent",
+   "thoi_diem": "2026-12-19T09:33:24",
    "loai": "cau"
   },
   "tieu_de:2.6.2:1": {
@@ -2915,11 +2915,11 @@
    "loai": "hang_bang"
   },
   "hang_bang:2.6.4:1:13": {
-   "bam": "98fe018934bb95b1",
+   "bam": "9eae30a62e4b9a3c",
    "ket_qua": "dat",
-   "can_cu": "Đọc lại 14/12/2026 sau bộ biến G3 v2 dạng dài (medical-ebm-automation#628, CAPA-20261212-01): hàng Bảng 2.1 khớp mục 2.6.3 (quy tắc xếp nhóm 1–4, mẫu số Phụ 1) và các phân tích độ nhạy ĐN1–ĐN11.",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-14T07:13:51",
+   "can_cu": "Đọc cả hàng 19/12/2026: người quản lý dữ liệu khác chủ nhiệm (biện pháp 3); chủ nhiệm kiêm nhà thống kê chỉ phân tích CSDL đã khoá theo SAP đã khoá (biện pháp 4, phương án B); khớp mục 2.7 và G2 coi.management.",
+   "vai": "agent",
+   "thoi_diem": "2026-12-19T09:33:24",
    "loai": "hang_bang"
   },
   "tieu_de:2.6.5:1": {
@@ -6011,11 +6011,11 @@
    "loai": "hang_bang"
   },
   "hang_bang:3.7:1:11": {
-   "bam": "9248219e2f4c9130",
+   "bam": "9205f0f19015c1a5",
    "ket_qua": "dat",
-   "can_cu": "Đọc lại 14/12/2026 sau bộ biến G3 v2 dạng dài (medical-ebm-automation#628, CAPA-20261212-01): hạn chế khớp Bảng 2.1 và mục 2.6.5; số kiểm lại: Wilson 39/39 cận dưới ≈ 91%; EPV 16 tham số cần 160 người nhóm ít hơn (≈ 41,6%), 43,3% × 385 / 16 ≈ 10,4; 24,9% × 385 / 12 ≈ 8,0 < 10.",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-14T07:13:51",
+   "can_cu": "Đọc cả hàng 19/12/2026: hạn chế xung đột lợi ích — người quản lý dữ liệu khác chủ nhiệm; chủ nhiệm kiêm nhà thống kê chỉ phân tích CSDL đã khoá theo kế hoạch đã khoá; khớp mục 2.7.",
+   "vai": "agent",
+   "thoi_diem": "2026-12-19T09:33:24",
    "loai": "hang_bang"
   },
   "hang_bang:3.7:1:12": {
@@ -8555,11 +8555,11 @@
    "loai": "cau"
   },
   "cau:nhan-luc-va-phan-cong-nhiem-vu:2": {
-   "bam": "c68d7eabe1272e5e",
+   "bam": "35f6d33d5bff74d9",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 1151–1189 (Phụ lục F): nhân lực, tiến độ khớp 2.6.2; kinh phí khớp số hồ sơ; quản lý dữ liệu khớp 2.6.2 và 2.7; đăng ký và phổ biến kết quả",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-02T07:30:06",
+   "can_cu": "Đọc cả câu 19/12/2026: nhà phương pháp/thống kê do chủ nhiệm kiêm nhiệm; người trích lại và người quản lý dữ liệu khác chủ nhiệm; khớp G1 team_roles (v6) và mục 2.7.",
+   "vai": "agent",
+   "thoi_diem": "2026-12-19T09:33:24",
    "loai": "cau"
   },
   "cau:nhan-luc-va-phan-cong-nhiem-vu:3": {
@@ -8587,11 +8587,11 @@
    "loai": "cau"
   },
   "cau:nhan-luc-va-phan-cong-nhiem-vu:6": {
-   "bam": "0f62793d7b63a9bf",
+   "bam": "1070b2da9a269e98",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 1151–1189 (Phụ lục F): nhân lực, tiến độ khớp 2.6.2; kinh phí khớp số hồ sơ; quản lý dữ liệu khớp 2.6.2 và 2.7; đăng ký và phổ biến kết quả",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-02T07:30:06",
+   "can_cu": "Đọc cả câu 19/12/2026: nhà phương pháp/thống kê do chủ nhiệm kiêm nhiệm; người trích lại và người quản lý dữ liệu khác chủ nhiệm; khớp G1 team_roles (v6) và mục 2.7.",
+   "vai": "agent",
+   "thoi_diem": "2026-12-19T09:33:24",
    "loai": "cau"
   },
   "tieu_de:tien-do-thuc-hien:1": {
@@ -8731,19 +8731,19 @@
    "loai": "cau"
   },
   "cau:ke-hoach-quan-ly-du-lieu:4": {
-   "bam": "bdf2f190a73ed8fd",
+   "bam": "e2ef6cfa9a8be663",
    "ket_qua": "dat",
-   "can_cu": "Đọc 14/12/2026 (gạch đầu dòng mới theo lời bác sĩ «Duyệt sửa Dòng 385 và 798 ,phụ lục F»): đối chiếu phiếu Phụ lục C câu 22 (mã BS-01, BS-02…, không họ tên/mã nhân viên) và SOP trích hồ sơ v1.1 mục 8 (bảng mã bác sĩ lưu, giữ, huỷ như bảng nối mã; không vào REDCap/tệp phân tích; tệp xuất chỉ có mã nghiên cứu và mã giả danh bác sĩ) — khớp; khớp gạch đầu dòng «Khử định danh» và vai chủ nhiệm «giữ bảng nối mã» ở mục Nhân lực.",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-14T13:34:34",
+   "can_cu": "Đọc cả câu 19/12/2026: bảng mã bác sĩ không đưa vào hệ nhập liệu hay tệp phân tích; phân quyền theo vai, chủ nhiệm ở vai thống kê chỉ phân tích bản xuất CSDL đã khoá; khớp SOP-TR-01 v1.2 mục 8 và Phụ lục F.",
+   "vai": "agent",
+   "thoi_diem": "2026-12-19T09:33:24",
    "loai": "cau"
   },
   "cau:ke-hoach-quan-ly-du-lieu:5": {
-   "bam": "04be2bbf6406153d",
+   "bam": "1cac408fb9340b40",
    "ket_qua": "dat",
-   "can_cu": "Đọc lại 14/12/2026: câu không đổi chữ, chỉ lùi số thứ tự một bậc vì gạch đầu dòng «Bảng mã bác sĩ» chen vào trước; đọc lại trọn mục Kế hoạch quản lý dữ liệu (Phụ lục F) — vẫn khớp 2.6.2, 2.7 và gạch đầu dòng mới.",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-14T13:34:34",
+   "can_cu": "Đọc cả câu 19/12/2026: bảng mã bác sĩ không đưa vào hệ nhập liệu hay tệp phân tích; phân quyền theo vai, chủ nhiệm ở vai thống kê chỉ phân tích bản xuất CSDL đã khoá; khớp SOP-TR-01 v1.2 mục 8 và Phụ lục F.",
+   "vai": "agent",
+   "thoi_diem": "2026-12-19T09:33:24",
    "loai": "cau"
   },
   "cau:ke-hoach-quan-ly-du-lieu:6": {
@@ -8907,35 +8907,35 @@
    "loai": "cau"
   },
   "cau:2.6.1:21": {
-   "bam": "2166c04ccb8b8668",
+   "bam": "c57120fbf5290a00",
    "ket_qua": "dat",
-   "can_cu": "Đọc lại 14/12/2026: nội dung KHÔNG đổi (băm 2166c04ccb8b8668 trùng bản ghi đã đọc cau:2.6.1:20); mã đánh số lại do chèn câu «Nhập liệu» ở 2.6.1.",
-   "vai": "Claude (đọc K21, CAPA-20261214-01 BTM)",
-   "thoi_diem": "2026-12-14T18:20:54",
+   "can_cu": "Đọc cả câu 19/12/2026: nội dung không đổi, chỉ đổi số thứ tự đơn vị do chèn câu nhập liệu ở dòng 333; khớp bản đã đọc trước.",
+   "vai": "agent",
+   "thoi_diem": "2026-12-19T09:33:24",
    "loai": "cau"
   },
   "cau:2.6.1:22": {
-   "bam": "14178581752c5c60",
+   "bam": "2166c04ccb8b8668",
    "ket_qua": "dat",
-   "can_cu": "Đọc lại 14/12/2026: nội dung KHÔNG đổi (băm 14178581752c5c60 trùng bản ghi đã đọc cau:2.6.1:21); mã đánh số lại do chèn câu «Nhập liệu» ở 2.6.1.",
-   "vai": "Claude (đọc K21, CAPA-20261214-01 BTM)",
-   "thoi_diem": "2026-12-14T18:20:54",
+   "can_cu": "Đọc cả câu 19/12/2026: nội dung không đổi, chỉ đổi số thứ tự đơn vị do chèn câu nhập liệu ở dòng 333; khớp bản đã đọc trước.",
+   "vai": "agent",
+   "thoi_diem": "2026-12-19T09:33:24",
    "loai": "cau"
   },
   "cau:2.6.1:23": {
-   "bam": "78ba0571727bf436",
+   "bam": "14178581752c5c60",
    "ket_qua": "dat",
-   "can_cu": "Đọc lại 14/12/2026: nội dung KHÔNG đổi (băm 78ba0571727bf436 trùng bản ghi đã đọc cau:2.6.1:22); mã đánh số lại do chèn câu «Nhập liệu» ở 2.6.1.",
-   "vai": "Claude (đọc K21, CAPA-20261214-01 BTM)",
-   "thoi_diem": "2026-12-14T18:20:54",
+   "can_cu": "Đọc cả câu 19/12/2026: nội dung không đổi, chỉ đổi số thứ tự đơn vị do chèn câu nhập liệu ở dòng 333; khớp bản đã đọc trước.",
+   "vai": "agent",
+   "thoi_diem": "2026-12-19T09:33:24",
    "loai": "cau"
   },
   "cau:2.6.1:24": {
-   "bam": "832ff4386734f462",
+   "bam": "78ba0571727bf436",
    "ket_qua": "dat",
-   "can_cu": "Đọc lại 14/12/2026: nội dung KHÔNG đổi (băm 832ff4386734f462 trùng bản ghi đã đọc cau:2.6.1:23); mã đánh số lại do chèn câu «Nhập liệu» ở 2.6.1.",
-   "vai": "Claude (đọc K21, CAPA-20261214-01 BTM)",
-   "thoi_diem": "2026-12-14T18:20:54",
+   "can_cu": "Đọc cả câu 19/12/2026: nội dung không đổi, chỉ đổi số thứ tự đơn vị do chèn câu nhập liệu ở dòng 333; khớp bản đã đọc trước.",
+   "vai": "agent",
+   "thoi_diem": "2026-12-19T09:33:24",
    "loai": "cau"
   },
   "hang_bang:2.6.4:1:14": {
@@ -8963,99 +8963,99 @@
    "loai": "cau"
   },
   "cau:2.7:19": {
-   "bam": "903a3154c4e7f45d",
+   "bam": "94f5868a674b5660",
    "ket_qua": "dat",
-   "can_cu": "Đọc lại 14/12/2026 sau bộ biến G3 v2 dạng dài (medical-ebm-automation#628, CAPA-20261212-01): đạo đức, bảo mật, dữ liệu quân nhân, xung đột lợi ích, khai báo AI — khớp mục 2.2, 2.6.1 và Phụ lục F.",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-14T07:13:51",
+   "can_cu": "Đọc cả câu 19/12/2026: biện pháp 4 theo phương án B — chủ nhiệm kiêm nhà thống kê, phân tích chỉ trên CSDL đã khoá theo SAP đã khoá, khai báo với HĐYĐ; khớp hàng 2.6.4 và 3.7.",
+   "vai": "agent",
+   "thoi_diem": "2026-12-19T09:33:24",
    "loai": "cau"
   },
   "cau:2.7:20": {
-   "bam": "818438ac781b6b9c",
+   "bam": "6d496ccba5c804e6",
    "ket_qua": "dat",
-   "can_cu": "Đọc lại 14/12/2026 sau bộ biến G3 v2 dạng dài (medical-ebm-automation#628, CAPA-20261212-01): đạo đức, bảo mật, dữ liệu quân nhân, xung đột lợi ích, khai báo AI — khớp mục 2.2, 2.6.1 và Phụ lục F.",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-14T07:13:51",
+   "can_cu": "Đọc cả câu 19/12/2026: biện pháp 4 theo phương án B — chủ nhiệm kiêm nhà thống kê, phân tích chỉ trên CSDL đã khoá theo SAP đã khoá, khai báo với HĐYĐ; khớp hàng 2.6.4 và 3.7.",
+   "vai": "agent",
+   "thoi_diem": "2026-12-19T09:33:24",
    "loai": "cau"
   },
   "cau:2.7:21": {
-   "bam": "b4a4cb34f4ada6f8",
+   "bam": "818438ac781b6b9c",
    "ket_qua": "dat",
-   "can_cu": "Đọc lại 14/12/2026 sau bộ biến G3 v2 dạng dài (medical-ebm-automation#628, CAPA-20261212-01): đạo đức, bảo mật, dữ liệu quân nhân, xung đột lợi ích, khai báo AI — khớp mục 2.2, 2.6.1 và Phụ lục F.",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-14T07:13:51",
+   "can_cu": "Đọc cả câu 19/12/2026: nội dung không đổi, chỉ đổi số thứ tự đơn vị do tách câu ở biện pháp 4; khớp bản đã đọc trước.",
+   "vai": "agent",
+   "thoi_diem": "2026-12-19T09:33:24",
    "loai": "cau"
   },
   "cau:2.7:22": {
-   "bam": "8a155af7c82505d3",
+   "bam": "b4a4cb34f4ada6f8",
    "ket_qua": "dat",
-   "can_cu": "Đọc lại 14/12/2026 sau bộ biến G3 v2 dạng dài (medical-ebm-automation#628, CAPA-20261212-01): đạo đức, bảo mật, dữ liệu quân nhân, xung đột lợi ích, khai báo AI — khớp mục 2.2, 2.6.1 và Phụ lục F.",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-14T07:13:51",
+   "can_cu": "Đọc cả câu 19/12/2026: nội dung không đổi, chỉ đổi số thứ tự đơn vị do tách câu ở biện pháp 4; khớp bản đã đọc trước.",
+   "vai": "agent",
+   "thoi_diem": "2026-12-19T09:33:24",
    "loai": "cau"
   },
   "cau:2.7:23": {
-   "bam": "a2ee5e8bf8e37fc2",
+   "bam": "b5443b221ba9f552",
    "ket_qua": "dat",
-   "can_cu": "Đọc lại 14/12/2026 sau bộ biến G3 v2 dạng dài (medical-ebm-automation#628, CAPA-20261212-01): đạo đức, bảo mật, dữ liệu quân nhân, xung đột lợi ích, khai báo AI — khớp mục 2.2, 2.6.1 và Phụ lục F.",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-14T07:13:51",
+   "can_cu": "Đọc cả câu 19/12/2026 sau sửa: chủ nhiệm chỉ phân công hai vai (người trích lại, người quản lý dữ liệu); vai thống kê do chủ nhiệm kiêm (biện pháp 4) nên độc lập thực tế xét ở biện pháp 2 và 3.",
+   "vai": "agent",
+   "thoi_diem": "2026-12-19T09:33:24",
    "loai": "cau"
   },
   "cau:2.7:24": {
-   "bam": "612bcb1d85d1c55a",
+   "bam": "a8e0ab8c1e72c0af",
    "ket_qua": "dat",
-   "can_cu": "Đọc lại 14/12/2026 sau bộ biến G3 v2 dạng dài (medical-ebm-automation#628, CAPA-20261212-01): đạo đức, bảo mật, dữ liệu quân nhân, xung đột lợi ích, khai báo AI — khớp mục 2.2, 2.6.1 và Phụ lục F.",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-14T07:13:51",
+   "can_cu": "Đọc cả câu 19/12/2026 sau sửa: chủ nhiệm chỉ phân công hai vai (người trích lại, người quản lý dữ liệu); vai thống kê do chủ nhiệm kiêm (biện pháp 4) nên độc lập thực tế xét ở biện pháp 2 và 3.",
+   "vai": "agent",
+   "thoi_diem": "2026-12-19T09:33:24",
    "loai": "cau"
   },
   "cau:2.7:25": {
-   "bam": "4a3a8289411b70c7",
+   "bam": "612bcb1d85d1c55a",
    "ket_qua": "dat",
-   "can_cu": "Đọc lại 14/12/2026 sau bộ biến G3 v2 dạng dài (medical-ebm-automation#628, CAPA-20261212-01): đạo đức, bảo mật, dữ liệu quân nhân, xung đột lợi ích, khai báo AI — khớp mục 2.2, 2.6.1 và Phụ lục F.",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-14T07:13:51",
+   "can_cu": "Đọc cả câu 19/12/2026: nội dung không đổi, chỉ đổi số thứ tự đơn vị do tách câu ở biện pháp 4; khớp bản đã đọc trước.",
+   "vai": "agent",
+   "thoi_diem": "2026-12-19T09:33:24",
    "loai": "cau"
   },
   "cau:2.7:26": {
-   "bam": "77924fcffeea31ff",
+   "bam": "4a3a8289411b70c7",
    "ket_qua": "dat",
-   "can_cu": "Đọc lại 14/12/2026 sau bộ biến G3 v2 dạng dài (medical-ebm-automation#628, CAPA-20261212-01): đạo đức, bảo mật, dữ liệu quân nhân, xung đột lợi ích, khai báo AI — khớp mục 2.2, 2.6.1 và Phụ lục F.",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-14T07:13:51",
+   "can_cu": "Đọc cả câu 19/12/2026: nội dung không đổi, chỉ đổi số thứ tự đơn vị do tách câu ở biện pháp 4; khớp bản đã đọc trước.",
+   "vai": "agent",
+   "thoi_diem": "2026-12-19T09:33:24",
    "loai": "cau"
   },
   "cau:2.7:27": {
-   "bam": "e7af19de7a6593f2",
+   "bam": "77924fcffeea31ff",
    "ket_qua": "dat",
-   "can_cu": "Đọc lại 14/12/2026 sau bộ biến G3 v2 dạng dài (medical-ebm-automation#628, CAPA-20261212-01): đạo đức, bảo mật, dữ liệu quân nhân, xung đột lợi ích, khai báo AI — khớp mục 2.2, 2.6.1 và Phụ lục F.",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-14T07:13:51",
+   "can_cu": "Đọc cả câu 19/12/2026: nội dung không đổi, chỉ đổi số thứ tự đơn vị do tách câu ở biện pháp 4; khớp bản đã đọc trước.",
+   "vai": "agent",
+   "thoi_diem": "2026-12-19T09:33:24",
    "loai": "cau"
   },
   "cau:2.7:28": {
-   "bam": "99d0956b0cd73543",
+   "bam": "e7af19de7a6593f2",
    "ket_qua": "dat",
-   "can_cu": "Đọc lại 14/12/2026 sau bộ biến G3 v2 dạng dài (medical-ebm-automation#628, CAPA-20261212-01): đạo đức, bảo mật, dữ liệu quân nhân, xung đột lợi ích, khai báo AI — khớp mục 2.2, 2.6.1 và Phụ lục F.",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-14T07:13:51",
+   "can_cu": "Đọc cả câu 19/12/2026: nội dung không đổi, chỉ đổi số thứ tự đơn vị do tách câu ở biện pháp 4; khớp bản đã đọc trước.",
+   "vai": "agent",
+   "thoi_diem": "2026-12-19T09:33:24",
    "loai": "cau"
   },
   "cau:2.7:29": {
-   "bam": "45578cf6f6aed44f",
+   "bam": "99d0956b0cd73543",
    "ket_qua": "dat",
-   "can_cu": "Đọc lại 14/12/2026 sau bộ biến G3 v2 dạng dài (medical-ebm-automation#628, CAPA-20261212-01): đạo đức, bảo mật, dữ liệu quân nhân, xung đột lợi ích, khai báo AI — khớp mục 2.2, 2.6.1 và Phụ lục F.",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-14T07:13:51",
+   "can_cu": "Đọc cả câu 19/12/2026: nội dung không đổi, chỉ đổi số thứ tự đơn vị do tách câu ở biện pháp 4; khớp bản đã đọc trước.",
+   "vai": "agent",
+   "thoi_diem": "2026-12-19T09:33:24",
    "loai": "cau"
   },
   "cau:2.7:30": {
-   "bam": "390e0f4024156873",
+   "bam": "45578cf6f6aed44f",
    "ket_qua": "dat",
-   "can_cu": "Đọc lại 14/12/2026 sau bộ biến G3 v2 dạng dài (medical-ebm-automation#628, CAPA-20261212-01): đạo đức, bảo mật, dữ liệu quân nhân, xung đột lợi ích, khai báo AI — khớp mục 2.2, 2.6.1 và Phụ lục F.",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-14T07:13:51",
+   "can_cu": "Đọc cả câu 19/12/2026: nội dung không đổi, chỉ đổi số thứ tự đơn vị do tách câu ở biện pháp 4; khớp bản đã đọc trước.",
+   "vai": "agent",
+   "thoi_diem": "2026-12-19T09:33:24",
    "loai": "cau"
   },
   "hang_bang:3.7:1:14": {
@@ -9363,11 +9363,27 @@
    "loai": "cau"
   },
   "cau:2.6.1:25": {
+   "bam": "832ff4386734f462",
+   "ket_qua": "dat",
+   "can_cu": "Đọc cả câu 19/12/2026: nội dung không đổi, chỉ đổi số thứ tự đơn vị do chèn câu nhập liệu ở dòng 333; khớp bản đã đọc trước.",
+   "vai": "agent",
+   "thoi_diem": "2026-12-19T09:33:24",
+   "loai": "cau"
+  },
+  "cau:2.6.1:26": {
    "bam": "ac77b58da18bd3dc",
    "ket_qua": "dat",
-   "can_cu": "Đọc lại 14/12/2026: nội dung KHÔNG đổi (băm ac77b58da18bd3dc trùng bản ghi đã đọc cau:2.6.1:24); mã đánh số lại do chèn câu «Nhập liệu» ở 2.6.1.",
-   "vai": "Claude (đọc K21, CAPA-20261214-01 BTM)",
-   "thoi_diem": "2026-12-14T18:20:54",
+   "can_cu": "Đọc cả câu 19/12/2026: nội dung không đổi, chỉ đổi số thứ tự đơn vị do chèn câu nhập liệu ở dòng 333; khớp bản đã đọc trước.",
+   "vai": "agent",
+   "thoi_diem": "2026-12-19T09:33:24",
+   "loai": "cau"
+  },
+  "cau:2.7:31": {
+   "bam": "390e0f4024156873",
+   "ket_qua": "dat",
+   "can_cu": "Đọc cả câu 19/12/2026: nội dung không đổi, chỉ đổi số thứ tự đơn vị do tách câu ở biện pháp 4; khớp bản đã đọc trước.",
+   "vai": "agent",
+   "thoi_diem": "2026-12-19T09:33:24",
    "loai": "cau"
   }
  },
@@ -22366,6 +22382,375 @@
    "can_cu": "Đọc cả câu 15/12/2026: chỉ thêm [42] vào mệnh đề trước «;» (K10 — số liệu 52,7% phải mang trích dẫn trong cùng mệnh đề); nội dung không đổi, đã đối chiếu toàn văn [42] ngày 14/12 (52,7% ở ĐTĐ típ 2; hai giá trị cách ≥ 60 ngày).",
    "vai": "Claude (đọc K21, lời bác sĩ 15/12 «Duyệt a,b và c» mục a)",
    "thoi_diem": "2026-12-15T08:09:10",
+   "loai": "cau"
+  },
+  {
+   "ma": "hang_bang:danh-sach-cac-can-bo-tham-gia-thuc-hien-:1:2",
+   "bam": "92d41b9cb681b8fa",
+   "ket_qua": "dat",
+   "can_cu": "Đọc cả hàng 19/12/2026: chủ nhiệm ghi ở vai nhà phương pháp/thống kê (chủ nhiệm kiêm nhiệm) theo phương án B của chủ nhiệm 19/12/2026; khớp G1 team_roles và mục Nhân lực.",
+   "vai": "agent",
+   "thoi_diem": "2026-12-19T09:33:24",
+   "loai": "hang_bang"
+  },
+  {
+   "ma": "cau:2.6.1:6",
+   "bam": "12da57d81adbff8f",
+   "ket_qua": "dat",
+   "can_cu": "Đọc cả câu 19/12/2026: bệnh viện chưa có REDCap (chủ nhiệm quyết 23/11/2026) ⇒ hệ nhập liệu cục bộ theo từ điển; kho trích lại riêng; khớp SOP-TR-01 v1.2 mục 4.1, G3 nguoi_trich, _quy-trinh-du-lieu.csv nhap_lieu.",
+   "vai": "agent",
+   "thoi_diem": "2026-12-19T09:33:24",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:2.6.1:7",
+   "bam": "42d66b1b1f4b35c9",
+   "ket_qua": "dat",
+   "can_cu": "Đọc cả câu 19/12/2026: bệnh viện chưa có REDCap (chủ nhiệm quyết 23/11/2026) ⇒ hệ nhập liệu cục bộ theo từ điển; kho trích lại riêng; khớp SOP-TR-01 v1.2 mục 4.1, G3 nguoi_trich, _quy-trinh-du-lieu.csv nhap_lieu.",
+   "vai": "agent",
+   "thoi_diem": "2026-12-19T09:33:24",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:2.6.1:8",
+   "bam": "27a0c9792da7ebb5",
+   "ket_qua": "dat",
+   "can_cu": "Đọc cả câu 19/12/2026: nội dung không đổi, chỉ đổi số thứ tự đơn vị do chèn câu nhập liệu ở dòng 333; khớp bản đã đọc trước.",
+   "vai": "agent",
+   "thoi_diem": "2026-12-19T09:33:24",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:2.6.1:9",
+   "bam": "c02254610d8f530d",
+   "ket_qua": "dat",
+   "can_cu": "Đọc cả câu 19/12/2026: nội dung không đổi, chỉ đổi số thứ tự đơn vị do chèn câu nhập liệu ở dòng 333; khớp bản đã đọc trước.",
+   "vai": "agent",
+   "thoi_diem": "2026-12-19T09:33:24",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:2.6.1:10",
+   "bam": "0c7a0967dedb67bb",
+   "ket_qua": "dat",
+   "can_cu": "Đọc cả câu 19/12/2026: nội dung không đổi, chỉ đổi số thứ tự đơn vị do chèn câu nhập liệu ở dòng 333; khớp bản đã đọc trước.",
+   "vai": "agent",
+   "thoi_diem": "2026-12-19T09:33:24",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:2.6.1:11",
+   "bam": "e3e1ba26a9936b6b",
+   "ket_qua": "dat",
+   "can_cu": "Đọc cả câu 19/12/2026: nội dung không đổi, chỉ đổi số thứ tự đơn vị do chèn câu nhập liệu ở dòng 333; khớp bản đã đọc trước.",
+   "vai": "agent",
+   "thoi_diem": "2026-12-19T09:33:24",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:2.6.1:12",
+   "bam": "1b7637058f4150fc",
+   "ket_qua": "dat",
+   "can_cu": "Đọc cả câu 19/12/2026: nội dung không đổi, chỉ đổi số thứ tự đơn vị do chèn câu nhập liệu ở dòng 333; khớp bản đã đọc trước.",
+   "vai": "agent",
+   "thoi_diem": "2026-12-19T09:33:24",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:2.6.1:13",
+   "bam": "bb46e50a816bf48f",
+   "ket_qua": "dat",
+   "can_cu": "Đọc cả câu 19/12/2026: nội dung không đổi, chỉ đổi số thứ tự đơn vị do chèn câu nhập liệu ở dòng 333; khớp bản đã đọc trước.",
+   "vai": "agent",
+   "thoi_diem": "2026-12-19T09:33:24",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:2.6.1:14",
+   "bam": "8c61ae15e9378066",
+   "ket_qua": "dat",
+   "can_cu": "Đọc cả câu 19/12/2026: nội dung không đổi, chỉ đổi số thứ tự đơn vị do chèn câu nhập liệu ở dòng 333; khớp bản đã đọc trước.",
+   "vai": "agent",
+   "thoi_diem": "2026-12-19T09:33:24",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:2.6.1:15",
+   "bam": "f4f93f2b433da9a0",
+   "ket_qua": "dat",
+   "can_cu": "Đọc cả câu 19/12/2026: nội dung không đổi, chỉ đổi số thứ tự đơn vị do chèn câu nhập liệu ở dòng 333; khớp bản đã đọc trước.",
+   "vai": "agent",
+   "thoi_diem": "2026-12-19T09:33:24",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:2.6.1:16",
+   "bam": "fd483aae34f391d3",
+   "ket_qua": "dat",
+   "can_cu": "Đọc cả câu 19/12/2026: nội dung không đổi, chỉ đổi số thứ tự đơn vị do chèn câu nhập liệu ở dòng 333; khớp bản đã đọc trước.",
+   "vai": "agent",
+   "thoi_diem": "2026-12-19T09:33:24",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:2.6.1:17",
+   "bam": "3bb39f136c6870fe",
+   "ket_qua": "dat",
+   "can_cu": "Đọc cả câu 19/12/2026: nội dung không đổi, chỉ đổi số thứ tự đơn vị do chèn câu nhập liệu ở dòng 333; khớp bản đã đọc trước.",
+   "vai": "agent",
+   "thoi_diem": "2026-12-19T09:33:24",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:2.6.1:18",
+   "bam": "5f469e1013725020",
+   "ket_qua": "dat",
+   "can_cu": "Đọc cả câu 19/12/2026: nội dung không đổi, chỉ đổi số thứ tự đơn vị do chèn câu nhập liệu ở dòng 333; khớp bản đã đọc trước.",
+   "vai": "agent",
+   "thoi_diem": "2026-12-19T09:33:24",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:2.6.1:19",
+   "bam": "e381843d3fb3fa64",
+   "ket_qua": "dat",
+   "can_cu": "Đọc cả câu 19/12/2026: nội dung không đổi, chỉ đổi số thứ tự đơn vị do chèn câu nhập liệu ở dòng 333; khớp bản đã đọc trước.",
+   "vai": "agent",
+   "thoi_diem": "2026-12-19T09:33:24",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:2.6.1:20",
+   "bam": "048051616d40c3d4",
+   "ket_qua": "dat",
+   "can_cu": "Đọc cả câu 19/12/2026: nội dung không đổi, chỉ đổi số thứ tự đơn vị do chèn câu nhập liệu ở dòng 333; khớp bản đã đọc trước.",
+   "vai": "agent",
+   "thoi_diem": "2026-12-19T09:33:24",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:2.6.1:21",
+   "bam": "c57120fbf5290a00",
+   "ket_qua": "dat",
+   "can_cu": "Đọc cả câu 19/12/2026: nội dung không đổi, chỉ đổi số thứ tự đơn vị do chèn câu nhập liệu ở dòng 333; khớp bản đã đọc trước.",
+   "vai": "agent",
+   "thoi_diem": "2026-12-19T09:33:24",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:2.6.1:22",
+   "bam": "2166c04ccb8b8668",
+   "ket_qua": "dat",
+   "can_cu": "Đọc cả câu 19/12/2026: nội dung không đổi, chỉ đổi số thứ tự đơn vị do chèn câu nhập liệu ở dòng 333; khớp bản đã đọc trước.",
+   "vai": "agent",
+   "thoi_diem": "2026-12-19T09:33:24",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:2.6.1:23",
+   "bam": "14178581752c5c60",
+   "ket_qua": "dat",
+   "can_cu": "Đọc cả câu 19/12/2026: nội dung không đổi, chỉ đổi số thứ tự đơn vị do chèn câu nhập liệu ở dòng 333; khớp bản đã đọc trước.",
+   "vai": "agent",
+   "thoi_diem": "2026-12-19T09:33:24",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:2.6.1:24",
+   "bam": "78ba0571727bf436",
+   "ket_qua": "dat",
+   "can_cu": "Đọc cả câu 19/12/2026: nội dung không đổi, chỉ đổi số thứ tự đơn vị do chèn câu nhập liệu ở dòng 333; khớp bản đã đọc trước.",
+   "vai": "agent",
+   "thoi_diem": "2026-12-19T09:33:24",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:2.6.1:25",
+   "bam": "832ff4386734f462",
+   "ket_qua": "dat",
+   "can_cu": "Đọc cả câu 19/12/2026: nội dung không đổi, chỉ đổi số thứ tự đơn vị do chèn câu nhập liệu ở dòng 333; khớp bản đã đọc trước.",
+   "vai": "agent",
+   "thoi_diem": "2026-12-19T09:33:24",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:2.6.1:26",
+   "bam": "ac77b58da18bd3dc",
+   "ket_qua": "dat",
+   "can_cu": "Đọc cả câu 19/12/2026: nội dung không đổi, chỉ đổi số thứ tự đơn vị do chèn câu nhập liệu ở dòng 333; khớp bản đã đọc trước.",
+   "vai": "agent",
+   "thoi_diem": "2026-12-19T09:33:24",
+   "loai": "cau"
+  },
+  {
+   "ma": "hang_bang:2.6.4:1:13",
+   "bam": "9eae30a62e4b9a3c",
+   "ket_qua": "dat",
+   "can_cu": "Đọc cả hàng 19/12/2026: người quản lý dữ liệu khác chủ nhiệm (biện pháp 3); chủ nhiệm kiêm nhà thống kê chỉ phân tích CSDL đã khoá theo SAP đã khoá (biện pháp 4, phương án B); khớp mục 2.7 và G2 coi.management.",
+   "vai": "agent",
+   "thoi_diem": "2026-12-19T09:33:24",
+   "loai": "hang_bang"
+  },
+  {
+   "ma": "cau:2.7:19",
+   "bam": "94f5868a674b5660",
+   "ket_qua": "dat",
+   "can_cu": "Đọc cả câu 19/12/2026: biện pháp 4 theo phương án B — chủ nhiệm kiêm nhà thống kê, phân tích chỉ trên CSDL đã khoá theo SAP đã khoá, khai báo với HĐYĐ; khớp hàng 2.6.4 và 3.7.",
+   "vai": "agent",
+   "thoi_diem": "2026-12-19T09:33:24",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:2.7:20",
+   "bam": "6d496ccba5c804e6",
+   "ket_qua": "dat",
+   "can_cu": "Đọc cả câu 19/12/2026: biện pháp 4 theo phương án B — chủ nhiệm kiêm nhà thống kê, phân tích chỉ trên CSDL đã khoá theo SAP đã khoá, khai báo với HĐYĐ; khớp hàng 2.6.4 và 3.7.",
+   "vai": "agent",
+   "thoi_diem": "2026-12-19T09:33:24",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:2.7:21",
+   "bam": "818438ac781b6b9c",
+   "ket_qua": "dat",
+   "can_cu": "Đọc cả câu 19/12/2026: nội dung không đổi, chỉ đổi số thứ tự đơn vị do tách câu ở biện pháp 4; khớp bản đã đọc trước.",
+   "vai": "agent",
+   "thoi_diem": "2026-12-19T09:33:24",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:2.7:22",
+   "bam": "b4a4cb34f4ada6f8",
+   "ket_qua": "dat",
+   "can_cu": "Đọc cả câu 19/12/2026: nội dung không đổi, chỉ đổi số thứ tự đơn vị do tách câu ở biện pháp 4; khớp bản đã đọc trước.",
+   "vai": "agent",
+   "thoi_diem": "2026-12-19T09:33:24",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:2.7:23",
+   "bam": "b5443b221ba9f552",
+   "ket_qua": "dat",
+   "can_cu": "Đọc cả câu 19/12/2026 sau sửa: chủ nhiệm chỉ phân công hai vai (người trích lại, người quản lý dữ liệu); vai thống kê do chủ nhiệm kiêm (biện pháp 4) nên độc lập thực tế xét ở biện pháp 2 và 3.",
+   "vai": "agent",
+   "thoi_diem": "2026-12-19T09:33:24",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:2.7:24",
+   "bam": "a8e0ab8c1e72c0af",
+   "ket_qua": "dat",
+   "can_cu": "Đọc cả câu 19/12/2026 sau sửa: chủ nhiệm chỉ phân công hai vai (người trích lại, người quản lý dữ liệu); vai thống kê do chủ nhiệm kiêm (biện pháp 4) nên độc lập thực tế xét ở biện pháp 2 và 3.",
+   "vai": "agent",
+   "thoi_diem": "2026-12-19T09:33:24",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:2.7:25",
+   "bam": "612bcb1d85d1c55a",
+   "ket_qua": "dat",
+   "can_cu": "Đọc cả câu 19/12/2026: nội dung không đổi, chỉ đổi số thứ tự đơn vị do tách câu ở biện pháp 4; khớp bản đã đọc trước.",
+   "vai": "agent",
+   "thoi_diem": "2026-12-19T09:33:24",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:2.7:26",
+   "bam": "4a3a8289411b70c7",
+   "ket_qua": "dat",
+   "can_cu": "Đọc cả câu 19/12/2026: nội dung không đổi, chỉ đổi số thứ tự đơn vị do tách câu ở biện pháp 4; khớp bản đã đọc trước.",
+   "vai": "agent",
+   "thoi_diem": "2026-12-19T09:33:24",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:2.7:27",
+   "bam": "77924fcffeea31ff",
+   "ket_qua": "dat",
+   "can_cu": "Đọc cả câu 19/12/2026: nội dung không đổi, chỉ đổi số thứ tự đơn vị do tách câu ở biện pháp 4; khớp bản đã đọc trước.",
+   "vai": "agent",
+   "thoi_diem": "2026-12-19T09:33:24",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:2.7:28",
+   "bam": "e7af19de7a6593f2",
+   "ket_qua": "dat",
+   "can_cu": "Đọc cả câu 19/12/2026: nội dung không đổi, chỉ đổi số thứ tự đơn vị do tách câu ở biện pháp 4; khớp bản đã đọc trước.",
+   "vai": "agent",
+   "thoi_diem": "2026-12-19T09:33:24",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:2.7:29",
+   "bam": "99d0956b0cd73543",
+   "ket_qua": "dat",
+   "can_cu": "Đọc cả câu 19/12/2026: nội dung không đổi, chỉ đổi số thứ tự đơn vị do tách câu ở biện pháp 4; khớp bản đã đọc trước.",
+   "vai": "agent",
+   "thoi_diem": "2026-12-19T09:33:24",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:2.7:30",
+   "bam": "45578cf6f6aed44f",
+   "ket_qua": "dat",
+   "can_cu": "Đọc cả câu 19/12/2026: nội dung không đổi, chỉ đổi số thứ tự đơn vị do tách câu ở biện pháp 4; khớp bản đã đọc trước.",
+   "vai": "agent",
+   "thoi_diem": "2026-12-19T09:33:24",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:2.7:31",
+   "bam": "390e0f4024156873",
+   "ket_qua": "dat",
+   "can_cu": "Đọc cả câu 19/12/2026: nội dung không đổi, chỉ đổi số thứ tự đơn vị do tách câu ở biện pháp 4; khớp bản đã đọc trước.",
+   "vai": "agent",
+   "thoi_diem": "2026-12-19T09:33:24",
+   "loai": "cau"
+  },
+  {
+   "ma": "hang_bang:3.7:1:11",
+   "bam": "9205f0f19015c1a5",
+   "ket_qua": "dat",
+   "can_cu": "Đọc cả hàng 19/12/2026: hạn chế xung đột lợi ích — người quản lý dữ liệu khác chủ nhiệm; chủ nhiệm kiêm nhà thống kê chỉ phân tích CSDL đã khoá theo kế hoạch đã khoá; khớp mục 2.7.",
+   "vai": "agent",
+   "thoi_diem": "2026-12-19T09:33:24",
+   "loai": "hang_bang"
+  },
+  {
+   "ma": "cau:nhan-luc-va-phan-cong-nhiem-vu:2",
+   "bam": "35f6d33d5bff74d9",
+   "ket_qua": "dat",
+   "can_cu": "Đọc cả câu 19/12/2026: nhà phương pháp/thống kê do chủ nhiệm kiêm nhiệm; người trích lại và người quản lý dữ liệu khác chủ nhiệm; khớp G1 team_roles (v6) và mục 2.7.",
+   "vai": "agent",
+   "thoi_diem": "2026-12-19T09:33:24",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:nhan-luc-va-phan-cong-nhiem-vu:6",
+   "bam": "1070b2da9a269e98",
+   "ket_qua": "dat",
+   "can_cu": "Đọc cả câu 19/12/2026: nhà phương pháp/thống kê do chủ nhiệm kiêm nhiệm; người trích lại và người quản lý dữ liệu khác chủ nhiệm; khớp G1 team_roles (v6) và mục 2.7.",
+   "vai": "agent",
+   "thoi_diem": "2026-12-19T09:33:24",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:ke-hoach-quan-ly-du-lieu:4",
+   "bam": "e2ef6cfa9a8be663",
+   "ket_qua": "dat",
+   "can_cu": "Đọc cả câu 19/12/2026: bảng mã bác sĩ không đưa vào hệ nhập liệu hay tệp phân tích; phân quyền theo vai, chủ nhiệm ở vai thống kê chỉ phân tích bản xuất CSDL đã khoá; khớp SOP-TR-01 v1.2 mục 8 và Phụ lục F.",
+   "vai": "agent",
+   "thoi_diem": "2026-12-19T09:33:24",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:ke-hoach-quan-ly-du-lieu:5",
+   "bam": "1cac408fb9340b40",
+   "ket_qua": "dat",
+   "can_cu": "Đọc cả câu 19/12/2026: bảng mã bác sĩ không đưa vào hệ nhập liệu hay tệp phân tích; phân quyền theo vai, chủ nhiệm ở vai thống kê chỉ phân tích bản xuất CSDL đã khoá; khớp SOP-TR-01 v1.2 mục 8 và Phụ lục F.",
+   "vai": "agent",
+   "thoi_diem": "2026-12-19T09:33:24",
    "loai": "cau"
   }
  ]

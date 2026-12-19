@@ -2,7 +2,7 @@
 
 **Đề tài:** Thực trạng phát hiện và điều trị bảo vệ thận ở bệnh nhân đái tháo đường típ 2 điều trị ngoại trú tại Bệnh viện Quân y 175 theo KDIGO 2022, KDIGO 2024 và ADA 2026 (mã `btm-dtd2-ngoai-tru-BVQY175`)
 
-**Mã quy trình:** SOP-TR-01 · **Phiên bản:** 1.1 (bản soạn ngày 28/10/2026; bổ sung kiểm định phiếu trích ngày 20/11/2026; sửa mục 6.3 phần B, phần D và mục 8 theo QĐ-2, QĐ-4 của chủ nhiệm ngày 12/12/2026, CAPA-20261212-01) · **Trạng thái:** chủ nhiệm đề tài đã duyệt C1–C3 ngày 28/10/2026 (nguyên văn «Áp dụng C1–C3»); ban hành khi Hội đồng duyệt đề cương
+**Mã quy trình:** SOP-TR-01 · **Phiên bản:** 1.2 (sửa ngày 19/12/2026: thay REDCap bằng hệ nhập liệu cục bộ — bệnh viện chưa có REDCap, chủ nhiệm quyết ngày 23/11/2026; vai nhà thống kê do chủ nhiệm kiêm nhiệm — phương án B ngày 19/12/2026. Trước đó, phiên bản 1.1 (bản soạn ngày 28/10/2026; bổ sung kiểm định phiếu trích ngày 20/11/2026; sửa mục 6.3 phần B, phần D và mục 8 theo QĐ-2, QĐ-4 của chủ nhiệm ngày 12/12/2026, CAPA-20261212-01)) · **Trạng thái:** bản 1.2 chờ chủ nhiệm duyệt; bản 1.1: chủ nhiệm đề tài đã duyệt C1–C3 ngày 28/10/2026 (nguyên văn «Áp dụng C1–C3»); ban hành khi Hội đồng duyệt đề cương
 
 **Căn cứ:**
 - thiết kế, chọn mẫu, cách thu thập, bảng sai lệch và sổ rủi ro đã chốt ở G1 (dấu 91fc5cdaaa5a689c);
@@ -42,22 +42,23 @@ Người đảm nhận các vai ngoài chủ nhiệm do chủ nhiệm phân côn
 | Chủ nhiệm đề tài | Lập khung mẫu, ghi hạt giống, xếp ngẫu nhiên; mở và trích hồ sơ; giữ bảng nối mã | Người duy nhất giữ bảng nối mã và danh sách khung mẫu |
 | Người trích lại | Cùng chủ nhiệm trích thử 10 hồ sơ tập (mục 4); trích lại độc lập các hồ sơ được chọn ngẫu nhiên (10%) và sàng lọc lại 10 hồ sơ bị loại (mục 7) | Khác chủ nhiệm; không xem bản trích của chủ nhiệm |
 | Người duyệt thứ hai của bảng ánh xạ | Cùng chủ nhiệm duyệt tên xét nghiệm trên eHospital | Hiểu danh mục xét nghiệm của bệnh viện |
-| Quản lý dữ liệu | Dựng hai dự án REDCap; kiểm dữ liệu hằng tuần; chọn hồ sơ trích lại và lưu bản chụp trước khi báo chủ nhiệm (mục 7); so sánh bản trích lại; khoá và giữ cơ sở dữ liệu | Khác chủ nhiệm; chỉ thấy mã nghiên cứu |
-| Nhà thống kê | Chỉ tiếp cận cơ sở dữ liệu đã khoá (G5); phân tích theo kế hoạch phân tích thống kê đã khoá | Khác chủ nhiệm |
+| Quản lý dữ liệu | Khởi tạo hai kho của hệ nhập liệu cục bộ (kho chính và kho «trích lại»); kiểm dữ liệu hằng tuần; chọn hồ sơ trích lại và lưu bản chụp trước khi báo chủ nhiệm (mục 7); so sánh bản trích lại; khoá và giữ cơ sở dữ liệu | Khác chủ nhiệm; chỉ thấy mã nghiên cứu |
+| Nhà thống kê (chủ nhiệm kiêm nhiệm — phương án B, 19/12/2026) | Chỉ phân tích trên bản xuất của cơ sở dữ liệu đã khoá (G5), theo kế hoạch phân tích thống kê đã khoá | Không phân tích trước khi quản lý dữ liệu khoá cơ sở dữ liệu; không sửa dữ liệu sau khoá |
 
 ## 4. Chuẩn bị (làm một lần, trước hồ sơ đầu tiên)
 
-1. **Dựng hai dự án REDCap** (quản lý dữ liệu):
-   - dự án chính và dự án «trích lại» riêng, cùng tải lên `_bo-bien-rieng.csv` (74 trường, 5 biểu mẫu);
-   - khai mã thiếu (Missing Data Codes) theo `_ma-thieu-theo-bien.csv`: `KGHS` = hồ sơ không ghi; `KDD` = không đọc được hoặc mâu thuẫn;
-   - mỗi người một tài khoản riêng; người trích lại không có quyền xem dự án chính; chủ nhiệm không có quyền xem dự án «trích lại» cho tới khi quản lý dữ liệu tính xong đồng thuận; sau khi khoá dữ liệu (G5) chỉ quản lý dữ liệu giữ quyền trên các dự án, chủ nhiệm không còn quyền sửa.
+1. **Khởi tạo hai kho nhập liệu** (quản lý dữ liệu). Bệnh viện chưa có REDCap (chủ nhiệm quyết ngày 23/11/2026), nên dùng hệ nhập liệu cục bộ `tools/nhap_lieu_cuc_bo.py`, dựng theo đúng từ điển của đề tài (khuôn từ điển REDCap; khi bệnh viện có REDCap thì nạp nguyên từ điển đó để chuyển sang):
+   - kho chính và kho «trích lại» riêng, cùng ràng vào từ điển G5 dựng từ `_bo-bien-rieng.csv` (74 trường, 5 biểu mẫu); kho đặt ngoài thư mục đồng bộ đám mây và ngoài mọi repo git, do quản lý dữ liệu giữ;
+   - mã thiếu đọc thẳng từ `_ma-thieu-theo-bien.csv`: `KGHS` = hồ sơ không ghi; `KDD` = không đọc được hoặc mâu thuẫn;
+   - mỗi người một mã và PIN riêng; người trích lại không được khai vào kho chính; chủ nhiệm không được khai vào kho «trích lại» cho tới khi quản lý dữ liệu tính xong đồng thuận; sau khi khoá dữ liệu (G5) chỉ quản lý dữ liệu giữ quyền trên các kho, chủ nhiệm không còn quyền sửa;
+   - **điều kiện trước hồ sơ chính thức đầu tiên:** hệ nhập liệu cục bộ hiện chưa hỗ trợ biểu mẫu lặp (`ket_qua_creat`, `ket_qua_uacr`) và mới được thẩm định cho đường nhập lại phiếu giấy; đường nhập bằng Excel (`tools/nhap_lieu_excel.py`) cũng chưa hỗ trợ biểu mẫu lặp. Phần biểu mẫu lặp và cách nhập (nhập thẳng khi trích hay nhập lại từ phiếu giấy) được dựng, thẩm định (`ho-so-tham-dinh`) và ghi vào quy trình này ở giai đoạn G5; chưa đạt thì chưa trích hồ sơ chính thức.
 2. **Hoàn thành bảng ánh xạ tên xét nghiệm (Phụ lục 2).**
    - Chủ nhiệm ghi tên xét nghiệm đúng như trên eHospital cho creatinin, UACR, các dạng albumin hoặc protein niệu khác, HbA1c, kèm đơn vị và vị trí xem kết quả.
    - Người duyệt thứ hai đối chiếu; hai người ký (CTQ 4; R3).
 3. **Kiểm khả năng lập danh sách trên eHospital (R1), chỉ sau khi Hội đồng Đạo đức chấp thuận.** Trước thời điểm đó không tra cứu, không lập danh sách và không mở hồ sơ người bệnh nào cho đề tài; nếu cần ước lượng khả thi, chỉ nhận số đếm tổng hợp (một con số tổng, không danh sách, không mã người bệnh) từ bộ phận phụ trách thống kê hoặc công nghệ thông tin của Bệnh viện. Sau khi được chấp thuận, nếu chức năng tra cứu của eHospital không xuất được danh sách người bệnh theo mã E11 của Khoa Khám bệnh năm 2026, đề nghị bộ phận công nghệ thông tin xuất danh sách một cột mã người bệnh theo đúng tiêu chí ở mục 5, bàn giao trực tiếp cho chủ nhiệm và không lưu bản sao. Nếu vẫn không lập được danh sách, hoặc hồ sơ không có kết quả creatinin, UACR, mã ICD-10, đơn thuốc, thì **dừng**, không mở thêm hồ sơ nào, và nộp sửa đổi đề cương (cách chọn mẫu hoặc nguồn dữ liệu) để Hội đồng Đạo đức chấp thuận trước khi làm tiếp (quy tắc dừng của G1).
 4. **Tập trích trên 10 hồ sơ thử (R9).**
    - Làm ngay sau khi xếp ngẫu nhiên (mục 5), trước hồ sơ chính thức đầu tiên. Hồ sơ thử là 10 người ở **10 vị trí cuối** của danh sách đã xếp (C1): đánh dấu «hồ sơ tập» trong bảng nối mã, không đưa vào mẫu, ghi trong sơ đồ chọn và Sổ khung mẫu.
-   - Chủ nhiệm và người trích lại cùng trích độc lập 10 hồ sơ thử, nhập vào một bản sao dự án REDCap, rồi so sánh từng biến.
+   - Chủ nhiệm và người trích lại cùng trích độc lập 10 hồ sơ thử, nhập vào một kho thử riêng, rồi so sánh từng biến.
    - Mỗi người ghi nhật ký vấn đề theo từng trường của phiếu, mã hoá một trong bốn loại: định nghĩa hoặc quy tắc mơ hồ; khó tìm dữ kiện trên eHospital; hồ sơ không rõ, phải phán đoán; dữ kiện có nhưng khó ghi vào phương án hoặc đơn vị có sẵn. Ghi thêm số phút trích mỗi hồ sơ (tệp mẫu ở `pha_cong_cu/`, mã lượt NT01–NT20; không ghi dữ kiện nhận ra người bệnh).
    - Ngưỡng vận hành (chủ nhiệm ấn định 20/11/2026):
      - mục có vấn đề ở từ 10% lượt trích (từ 2/20): bắt buộc xem lại và viết rõ quy tắc vào mục 6;
@@ -88,8 +89,8 @@ Người đảm nhận các vai ngoài chủ nhiệm do chủ nhiệm phân côn
 ### 6.1 Thứ tự và mã nghiên cứu
 1. Mở hồ sơ **đúng thứ tự** `thu_tu_ngau_nhien` tăng dần. Không bỏ qua, không chọn, không quay lại xếp lại (CTQ 2).
 2. Mỗi hồ sơ đã mở, kể cả hồ sơ sẽ bị loại, nhận **một mã nghiên cứu** theo thứ tự mở: BTM-001, BTM-002…
-   - Ghi ngay vào bảng nối mã ở các cột `ma_nghien_cuu` và `ngay_mo`, rồi tạo bản ghi REDCap với `record_id` là mã đó.
-   - **Không** nhập mã người bệnh hay bất kỳ thông tin định danh nào vào REDCap.
+   - Ghi ngay vào bảng nối mã ở các cột `ma_nghien_cuu` và `ngay_mo`, rồi tạo bản ghi trong kho chính với `record_id` là mã đó.
+   - **Không** nhập mã người bệnh hay bất kỳ thông tin định danh nào vào hệ nhập liệu.
 3. Điền phần A (sàng lọc) cho mọi hồ sơ đã mở:
    - Câu `trung_nguoi` («đã có trong mẫu dưới mã khác»): tra bảng nối mã trước khi trả lời (R5).
    - Hồ sơ có `du_tieu_chuan` = 0 thì dừng ở phần A, ghi kết quả vào cột `ket_qua_sang_loc` của bảng nối mã, rồi mở hồ sơ kế tiếp.
@@ -108,7 +109,7 @@ Người đảm nhận các vai ngoài chủ nhiệm do chủ nhiệm phân côn
 - **Phần B (thông tin chung).**
   - Tuổi và nhóm đối tượng lấy tại lượt khám đầu.
   - Phòng khám theo dõi chính là nhóm phòng (nội tiết; nội chung, tức nội tổng hợp; khác) có nhiều lượt khám nhất; bằng nhau thì lấy nhóm phòng của lượt khám cuối (B6). Mỗi mã phòng khám trên eHospital được quy về đúng một nhóm theo bảng ánh xạ mã phòng khám ghi trong sổ khung mẫu (Phụ lục E của đề cương).
-  - Bác sĩ phụ trách chính là bác sĩ có nhiều lượt khám nhất năm 2026; bằng nhau thì lấy bác sĩ của lượt khám cuối (QĐ-2, 12/12/2026). Ghi mã giả danh `ma_bs_chinh` dạng BS-01, BS-02… theo **bảng mã bác sĩ** (mục 8). Không ghi họ tên hay mã nhân viên lên phiếu hoặc REDCap.
+  - Bác sĩ phụ trách chính là bác sĩ có nhiều lượt khám nhất năm 2026; bằng nhau thì lấy bác sĩ của lượt khám cuối (QĐ-2, 12/12/2026). Ghi mã giả danh `ma_bs_chinh` dạng BS-01, BS-02… theo **bảng mã bác sĩ** (mục 8). Không ghi họ tên hay mã nhân viên lên phiếu hoặc hệ nhập liệu.
 - **Phần C (ĐTĐ và bệnh kèm).**
   - Tăng huyết áp chỉ theo mã I10–I15 (B2).
   - Cân nặng và chiều cao lấy ở **cùng** lượt khám gần nhất có ghi cả hai.
@@ -134,16 +135,16 @@ Người đảm nhận các vai ngoài chủ nhiệm do chủ nhiệm phân côn
 
 ## 7. Trích lại 10% để đo độ chính xác
 
-1. **Chọn hồ sơ trích lại** (quản lý dữ liệu làm, không phải chủ nhiệm) bằng công cụ (lệnh `trich-lai`, Phụ lục 5), từ tệp xuất REDCap chỉ gồm hai cột `record_id` và `du_tieu_chuan`. Ngay khi chọn, quản lý dữ liệu xuất và lưu bản chụp các bản ghi được chọn của dự án chính (bản chụp dùng ở bước 4), rồi mới báo danh sách mã nghiên cứu cho chủ nhiệm để bàn giao; chủ nhiệm không biết trước hồ sơ nào được trích lại.
+1. **Chọn hồ sơ trích lại** (quản lý dữ liệu làm, không phải chủ nhiệm) bằng công cụ (lệnh `trich-lai`, Phụ lục 5), từ tệp xuất của kho chính chỉ gồm hai cột `record_id` và `du_tieu_chuan`. Ngay khi chọn, quản lý dữ liệu xuất và lưu bản chụp các bản ghi được chọn của kho chính (bản chụp dùng ở bước 4), rồi mới báo danh sách mã nghiên cứu cho chủ nhiệm để bàn giao; chủ nhiệm không biết trước hồ sơ nào được trích lại.
    - Mỗi đợt dùng một hạt giống riêng, ghi vào Sổ khung mẫu trước khi chạy.
    - Cần trích lại 10% của 385 hồ sơ, tức **39 hồ sơ**, chia **hai đợt** (C2): đợt 1 chọn 10 hồ sơ trong 100 hồ sơ đủ tiêu chuẩn đầu tiên, ngay khi có đủ 100 hồ sơ; đợt 2 chọn 29 hồ sơ trong số còn lại khi trích xong.
    - **Sàng lọc lại hồ sơ bị loại** (chủ nhiệm chọn 20/11/2026): khi trích xong, chọn ngẫu nhiên **10 hồ sơ** trong số hồ sơ bị loại (`du_tieu_chuan` = 0) bằng lệnh `trich-lai --bi-loai` (Phụ lục 5), hạt giống riêng ghi vào Sổ khung mẫu trước khi chạy. Người trích lại chỉ trích lại phần A (tiêu chuẩn chọn và loại) của các hồ sơ này.
 2. **Bàn giao cho người trích lại:**
    - Chủ nhiệm đưa người trích lại danh sách mã nghiên cứu được chọn và mã người bệnh tương ứng (tra từ bảng nối mã).
    - Bàn giao trực tiếp, không gửi qua tin nhắn hay thư điện tử.
-3. **Trích lại độc lập.** Người trích lại mở các hồ sơ đó trên eHospital và trích theo đúng quy trình này vào dự án REDCap «trích lại», giữ nguyên mã nghiên cứu. Người trích lại không xem bản trích của chủ nhiệm. Quản lý dữ liệu xuất dự án «trích lại» (chỉ mã nghiên cứu) và nối vào tệp `trich_lai/ban_trich_lai.csv` ở thư mục đề tài; bản chụp dự án chính lưu ở bước 1 được nối vào `trich_lai/ban_chup_chinh.csv` — hai tệp là đầu vào của Bảng S1 (SAP §3).
+3. **Trích lại độc lập.** Người trích lại mở các hồ sơ đó trên eHospital và trích theo đúng quy trình này vào kho «trích lại», giữ nguyên mã nghiên cứu. Người trích lại không xem bản trích của chủ nhiệm. Quản lý dữ liệu xuất kho «trích lại» (chỉ mã nghiên cứu) và nối vào tệp `trich_lai/ban_trich_lai.csv` ở thư mục đề tài; bản chụp kho chính lưu ở bước 1 được nối vào `trich_lai/ban_chup_chinh.csv` — hai tệp là đầu vào của Bảng S1 (SAP §3).
 4. **So sánh** (quản lý dữ liệu):
-   - Mọi chỉ số đồng thuận tính trên bản chụp dự án chính đã lưu ngay khi chọn hồ sơ (bước 1), trước mọi hoà giải; không tính trên bản đã sửa sau hoà giải.
+   - Mọi chỉ số đồng thuận tính trên bản chụp kho chính đã lưu ngay khi chọn hồ sơ (bước 1), trước mọi hoà giải; không tính trên bản đã sửa sau hoà giải.
    - Đối chiếu từng biến của hai bản và tính tỷ lệ đồng thuận tuyệt đối kèm KTC 95% Wilson cho mọi biến.
    - Tính kappa kèm KTC 95%, tỷ lệ đồng thuận dương và âm, chỉ số tỷ lệ hiện mắc và chỉ số lệch cho các biến phân loại chính: `co_creat`, `co_uacr`, `xn_du`, `alb_khac`, `tha`, `ma_btm_ghi_nhan`, `dung_raasi`, `dung_sglt2i`, `ccd_raasi`, `ccd_sglt2i`, `phan_loai_btm`, `chi_dinh_raasi`, `chi_dinh_sglt2i` (biến phái sinh tính từ mỗi bản bằng cùng công thức).
    - Tính ICC(2,1) và giới hạn đồng thuận 95% cho biến đếm `so_lan_creat`, `so_lan_uacr`, `so_luot_kham`.
@@ -152,7 +153,7 @@ Người đảm nhận các vai ngoài chủ nhiệm do chủ nhiệm phân côn
 5. **Ngưỡng chấp nhận:** đồng thuận ở kết cục chính `xn_du` **từ 95%** (CTQ 3).
    - Nếu thấp hơn ngưỡng: dừng trích, tìm nguyên nhân, sửa quy tắc ở mục 6, rồi rà lại biến bị ảnh hưởng ở mọi hồ sơ đã trích (R9; quy tắc dừng của G1).
    - Biến phân loại khác có đồng thuận dưới 90%: xem lại quy tắc trích của biến đó ở mục 6 (ngưỡng cảnh báo, chủ nhiệm ấn định 20/11/2026).
-6. **Giải quyết bất đồng.** Mỗi sai khác được giải quyết bằng cách mở lại hồ sơ gốc. Giá trị đúng được sửa trong dự án chính và ghi vào Nhật ký hoà giải (Phụ lục 4), có chữ ký hai người.
+6. **Giải quyết bất đồng.** Mỗi sai khác được giải quyết bằng cách mở lại hồ sơ gốc. Giá trị đúng được sửa trong kho chính và ghi vào Nhật ký hoà giải (Phụ lục 4), có chữ ký hai người.
 
 ## 8. Bảo mật (R6)
 
@@ -160,8 +161,8 @@ Người đảm nhận các vai ngoài chủ nhiệm do chủ nhiệm phân côn
   - Hai tệp chỉ nằm trong thư mục **mã hoá** trên máy của chủ nhiệm, không nằm trong OneDrive hay bất kỳ thư mục đồng bộ đám mây nào.
   - Bản dự phòng lưu trên một ổ USB mã hoá, cất có khoá.
   - Chỉ chủ nhiệm giữ.
-- **Bảng mã bác sĩ** (nối mã giả danh BS-01, BS-02… với bác sĩ của Khoa Khám bệnh): lưu, giữ và huỷ như bảng nối mã; không đưa vào REDCap hay tệp phân tích.
-- REDCap và mọi tệp xuất chỉ có mã nghiên cứu và mã giả danh bác sĩ.
+- **Bảng mã bác sĩ** (nối mã giả danh BS-01, BS-02… với bác sĩ của Khoa Khám bệnh): lưu, giữ và huỷ như bảng nối mã; không đưa vào hệ nhập liệu hay tệp phân tích.
+- Hệ nhập liệu và mọi tệp xuất chỉ có mã nghiên cứu và mã giả danh bác sĩ.
 - Ngày lượt khám và ngày xét nghiệm có trong dữ liệu (B8). Trước khi chia sẻ, tệp phân tích đổi ngày thành «ngày thứ mấy trong năm 2026».
 - Không chụp màn hình eHospital. Không in danh sách có mã người bệnh. Đăng xuất eHospital khi rời máy.
 - **Sự cố lộ thông tin** (ví dụ tệp có mã người bệnh bị gửi đi hay đồng bộ lên đám mây): huỷ tệp lỗi, ghi biên bản và báo Hội đồng Đạo đức (CAPA của R6).
@@ -170,10 +171,10 @@ Người đảm nhận các vai ngoài chủ nhiệm do chủ nhiệm phân côn
 ## 9. Kiểm chất lượng trong khi trích
 
 - **Hằng tuần, quản lý dữ liệu:**
-  - chạy kiểm dữ liệu trên REDCap: trường bắt buộc còn trống, giá trị ngoài khoảng, ngày nằm ngoài cửa sổ, mã nghiên cứu trùng;
+  - quét truy vấn trên hệ nhập liệu: trường bắt buộc còn trống, giá trị ngoài khoảng, ngày nằm ngoài cửa sổ, mã nghiên cứu trùng;
   - gửi truy vấn cho chủ nhiệm; mọi sửa đổi ghi vào nhật ký truy vấn.
-- **Hằng tuần, chủ nhiệm:** đối chiếu số lượng hồ sơ đã mở trong bảng nối mã với số bản ghi trên REDCap (hai số phải bằng nhau), và theo dõi số lượng hồ sơ đủ tiêu chuẩn so với 385.
-- **Sơ đồ chọn (STROBE và RECORD)** dựng từ phần A của REDCap và Sổ khung mẫu, gồm:
+- **Hằng tuần, chủ nhiệm:** đối chiếu số lượng hồ sơ đã mở trong bảng nối mã với số bản ghi trong kho chính (hai số phải bằng nhau), và theo dõi số lượng hồ sơ đủ tiêu chuẩn so với 385.
+- **Sơ đồ chọn (STROBE và RECORD)** dựng từ phần A của kho chính và Sổ khung mẫu, gồm:
   - số người trong khung và số người chỉ có E14;
   - số lượng hồ sơ đã mở;
   - số lượng hồ sơ bị loại theo từng lý do;
@@ -252,19 +253,19 @@ python3 cong_cu/xep_ngau_nhien_khung_mau.py xep --khung "<tệp danh sách eHosp
 Trích lại đợt 1 (10 hồ sơ, theo C2):
 
 ```bash
-python3 cong_cu/xep_ngau_nhien_khung_mau.py trich-lai --ds "<tệp xuất REDCap>.csv" --hat-giong <hạt giống đợt 1> --so 10 --ra trich_lai_dot1.csv
+python3 cong_cu/xep_ngau_nhien_khung_mau.py trich-lai --ds "<tệp xuất kho chính>.csv" --hat-giong <hạt giống đợt 1> --so 10 --ra trich_lai_dot1.csv
 ```
 
 Trích lại đợt 2 (29 hồ sơ, không chọn lại hồ sơ của đợt 1):
 
 ```bash
-python3 cong_cu/xep_ngau_nhien_khung_mau.py trich-lai --ds "<tệp xuất REDCap>.csv" --hat-giong <hạt giống đợt 2> --so 29 --loai-tru trich_lai_dot1.csv --ra trich_lai_dot2.csv
+python3 cong_cu/xep_ngau_nhien_khung_mau.py trich-lai --ds "<tệp xuất kho chính>.csv" --hat-giong <hạt giống đợt 2> --so 29 --loai-tru trich_lai_dot1.csv --ra trich_lai_dot2.csv
 ```
 
 Sàng lọc lại 10 hồ sơ bị loại (khi trích xong; chọn trong số `du_tieu_chuan` = 0):
 
 ```bash
-python3 cong_cu/xep_ngau_nhien_khung_mau.py trich-lai --ds "<tệp xuất REDCap>.csv" --hat-giong <hạt giống đợt bị loại> --so 10 --bi-loai --ra trich_lai_bi_loai.csv
+python3 cong_cu/xep_ngau_nhien_khung_mau.py trich-lai --ds "<tệp xuất kho chính>.csv" --hat-giong <hạt giống đợt bị loại> --so 10 --bi-loai --ra trich_lai_bi_loai.csv
 ```
 
 Tuỳ chọn `--bi-loai` thử ngày 20/11/2026 trên dữ liệu giả: chỉ chọn bản ghi bị loại; thiếu bản ghi thì báo lỗi (mã 2); mặc định vẫn chọn bản ghi đủ tiêu chuẩn.
