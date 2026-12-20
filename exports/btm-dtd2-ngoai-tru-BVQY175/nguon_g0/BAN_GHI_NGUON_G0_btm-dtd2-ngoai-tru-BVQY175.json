@@ -2523,8 +2523,8 @@
   "doi:10.34071/jmp.2026.5.914": {
    "thuc_nghiem": true,
    "doi_tuong_do": "nguoi_benh",
-   "khai_niem": "phu",
-   "quan_the": "cung",
+   "khai_niem": "hep_hon",
+   "quan_the": "con",
    "cach_do": [
     "phong_van",
     "do_truc_tiep",
@@ -2563,9 +2563,17 @@
      "ung_ho": [
       "khai_niem"
      ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "Tiêu chuẩn loại trừ Loại trừ các trường hợp có bệnh thận mạn do nguyên nhân khác; các tình trạng ảnh hưởng đến albumin niệu (nhiễm trùng, sốt, suy tim mất bù, tiểu máu, gắng sức trước xét nghiệm, thai kỳ); đang sử dụng các thuốc làm tăng glucose máu (corticoid, lợi tiểu thiazide liều cao); hoặc không đồng ý tham gia nghiên cứu.",
+     "ung_ho": [
+      "quan_the",
+      "khai_niem"
+     ]
     }
    ],
-   "ghi_chu": "Tỷ lệ bệnh thận ĐTĐ xác nhận bằng hai lần xét nghiệm cách ≥ 3 tháng ⇒ đúng phụ 1; ĐTĐ típ 2 ngoại trú tuyến huyện ⇒ cùng quần thể."
+   "ghi_chu": "N5 20/12/2026: tiêu chuẩn loại trừ bỏ người ĐTĐ típ 2 có bệnh thận mạn do nguyên nhân khác, suy tim mất bù, tiểu máu, nhiễm trùng hay đang dùng corticoid/thiazide liều cao — các nhóm đề tài GỒM (đề tài chỉ loại lọc máu/ghép thận, thai, E10/E12/E13) ⇒ «con»; kết cục là bệnh thận ĐTĐ, hẹp hơn bệnh thận mạn mọi nguyên nhân của phụ 1 ⇒ nhãn suy ra «gián tiếp». | Ghi chú trước N5 (đã thay, giữ để truy vết): Tỷ lệ bệnh thận ĐTĐ xác nhận bằng hai lần xét nghiệm cách ≥ 3 tháng ⇒ đúng phụ 1; ĐTĐ típ 2 ngoại trú tuyến huyện ⇒ cùng quần thể."
   },
   "doi:10.51298/vmj.v531i1b.7074": {
    "thuc_nghiem": true,

@@ -1271,7 +1271,7 @@
    "thuc_nghiem": true,
    "doi_tuong_do": "nguoi_benh",
    "khai_niem": "khai_niem_chinh",
-   "quan_the": "cung",
+   "quan_the": "con",
    "cach_do": [
     "phong_van"
    ],
@@ -1301,9 +1301,23 @@
      "ung_ho": [
       "cach_do"
      ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "Patients aged 18 years and above who attended any OPD specialty during the study period.",
+     "ung_ho": [
+      "quan_the"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "Patients who visited the OPD at least twice before in the past six months apart from the date of interview.",
+     "ung_ho": [
+      "quan_the"
+     ]
     }
    ],
-   "ghi_chu": "Mức hài lòng của người bệnh ngoại trú với dịch vụ khoa khám bệnh (Likert 5 mức, nhiều khía cạnh) ⇒ đúng khái niệm chính, cùng quần thể (khác nước)."
+   "ghi_chu": "N5 20/12/2026: tiêu chuẩn chọn thứ hai chỉ nhận người đã khám khoa ngoại trú ít nhất hai lần trong sáu tháng trước — bỏ người khám lần đầu hoặc thưa mà đề tài GỒM; số lần khám liên quan đến hài lòng (đề cương có mô hình thăm dò riêng cho số lần khám) ⇒ «con» ⇒ nhãn suy ra «gián tiếp». | Ghi chú trước N5 (đã thay, giữ để truy vết): Mức hài lòng của người bệnh ngoại trú với dịch vụ khoa khám bệnh (Likert 5 mức, nhiều khía cạnh) ⇒ đúng khái niệm chính, cùng quần thể (khác nước)."
   },
   "PMID 40295132": {
    "thuc_nghiem": true,
@@ -1699,7 +1713,7 @@
    "thuc_nghiem": true,
    "doi_tuong_do": "nguoi_benh",
    "khai_niem": "phu",
-   "quan_the": "cung",
+   "quan_the": "con",
    "cach_do": [
     "phong_van",
     "tu_bao_cao"
@@ -1732,9 +1746,16 @@
      "ung_ho": [
       "khai_niem"
      ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "Tiêu chuẩn lựa chọn: Đủ 18 tuổi, hệ dân sự, đủ nhận thức tham gia nghiên cứu và đã thực hiện đủ các dịch vụ y tế cho lần khám bệnh.",
+     "ung_ho": [
+      "quan_the"
+     ]
     }
    ],
-   "ghi_chu": "Điểm hài lòng chung và theo năm lĩnh vực của bảng kiểm Bộ Y tế ở người bệnh khám ngoại trú ⇒ kết cục phụ; cùng quần thể. Phiếu do điều tra viên phát cho người bệnh tự trả lời có hỗ trợ — bài gọi là phỏng vấn."
+   "ghi_chu": "N5 20/12/2026: tiêu chuẩn chọn chỉ nhận người bệnh «hệ dân sự», bỏ quân nhân mà đề tài GỒM (đề cương: không hỏi đối tượng, quân nhân có thể được xếp ưu tiên — mục 2.6.4.2) ⇒ «con» ⇒ nhãn suy ra «gián tiếp». | Ghi chú trước N5 (đã thay, giữ để truy vết): Điểm hài lòng chung và theo năm lĩnh vực của bảng kiểm Bộ Y tế ở người bệnh khám ngoại trú ⇒ kết cục phụ; cùng quần thể. Phiếu do điều tra viên phát cho người bệnh tự trả lời có hỗ trợ — bài gọi là phỏng vấn."
   },
   "doi:10.51298/vmj.v540i1.10302": {
    "thuc_nghiem": true,
