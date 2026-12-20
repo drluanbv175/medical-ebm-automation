@@ -1,5 +1,5 @@
 {
- "ghi_chu": "16/12/2026 — CAPA-20261214-02 C1a: tăng cường lần 2 biện pháp LH-01 — G0-AUTO-09 đo tất định lý do loại «không liên quan» chỉ nêu nơi chốn/quần thể (g0_tong_hop.ly_do_chi_noi_chon) + mốc BIEN_PHAP_TU 2026-12-15T21:52:52Z (commit 71cee3b1). Thêm mốc, không sửa mốc cũ.",
+ "ghi_chu": "16/12/2026 — CAPA-20261214-02 C1a: tăng cường lần 2 biện pháp LH-01 — G0-AUTO-09 đo tất định lý do loại «không liên quan» chỉ nêu nơi chốn/quần thể (g0_tong_hop.ly_do_chi_noi_chon) + mốc BIEN_PHAP_TU 2026-12-15T21:52:52Z (commit 71cee3b1). Thêm mốc, không sửa mốc cũ. 20/12/2026: mốc #677 + N5 nối đuôi ⇒ ba đột biến TC2 trỏ chuỗi mới (cùng ý đột biến).",
  "dot_bien": [
   {
    "ma": "NC-G0-BO-BAT-KHONG-LOC",
@@ -85,24 +85,24 @@
    "ma": "TC2-LH01-BO-MOC-LAN-2",
    "chot": "[R-28b · đóng vòng] lần mở 23:10Z chỉ đóng vòng nhờ mốc lần 2 — bỏ mốc ⇒ đỏ",
    "tep": "tools/so_khoa.py",
-   "cu": "\"2026-12-14T14:26:53Z\", \"2026-12-15T21:52:52Z\"],",
-   "moi": "\"2026-12-14T14:26:53Z\"],",
+   "cu": "\"2026-12-14T14:26:53Z\", \"2026-12-15T21:52:52Z\",\n",
+   "moi": "\"2026-12-14T14:26:53Z\",\n",
    "test": "tests/test_so_khoa_tang_cuong_lh01_noi_chon_20261216.py"
   },
   {
    "ma": "TC2-LH01-MOC-TRUOC-LAN-MO",
    "chot": "[R-28b · đóng vòng] mốc lần 2 đặt trước lần mở 23:10:47Z không đóng vòng ⇒ đỏ",
    "tep": "tools/so_khoa.py",
-   "cu": "\"2026-12-14T14:26:53Z\", \"2026-12-15T21:52:52Z\"],",
-   "moi": "\"2026-12-14T14:26:53Z\", \"2026-12-14T23:10:00Z\"],",
+   "cu": "\"2026-12-14T14:26:53Z\", \"2026-12-15T21:52:52Z\",\n",
+   "moi": "\"2026-12-14T14:26:53Z\", \"2026-12-14T23:10:00Z\",\n",
    "test": "tests/test_so_khoa_tang_cuong_lh01_noi_chon_20261216.py"
   },
   {
    "ma": "TC2-LH01-MO-TA-KHONG-TRO-CHOT",
    "chot": "mô tả biện pháp LH-01 không nêu chốt lần 2 ⇒ đỏ",
    "tep": "tools/so_khoa.py",
-   "cu": "định lý do loại «không liên quan» chỉ nêu nơi chốn/quần thể (g0_tong_hop.ly_do_chi_noi_chon)\"),",
-   "moi": "định lý do loại «không liên quan»\"),",
+   "cu": "định lý do loại «không liên quan» chỉ nêu nơi chốn/quần thể (g0_tong_hop.ly_do_chi_noi_chon); \"",
+   "moi": "định lý do loại «không liên quan»; \"",
    "test": "tests/test_so_khoa_tang_cuong_lh01_noi_chon_20261216.py"
   }
  ]
