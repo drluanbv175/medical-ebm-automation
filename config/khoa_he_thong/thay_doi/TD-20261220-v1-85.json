@@ -1,0 +1,25 @@
+{
+ "ma": "TD-20261220-v1-85",
+ "phien_ban": 1,
+ "luc": "2026-12-20T00:08:48Z",
+ "ly_do": "Sửa lỗi HTTP 414: efetch PubMed chia lô ≤ 200 PMID (sự cố thật 20/12/2026: 638 PMID một GET làm câm tầng 1 kiểm rút bài); thêm chốt hồi quy",
+ "tep": [
+  "app/sources/pubmed.py",
+  "tests/test_pubmed_efetch_chia_lo_20261220.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "6e355c93"
+  },
+  {
+   "loai": "tep",
+   "gia_tri": "tests/test_pubmed_efetch_chia_lo_20261220.py"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}
