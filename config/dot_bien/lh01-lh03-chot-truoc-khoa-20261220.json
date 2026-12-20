@@ -1,5 +1,5 @@
 {
- "ghi_chu": "20/12/2026 — chỉ tiêu bác sĩ 03/12 «0 lần mở khoá cổng do lỗi hệ thống»: 7 lần mở còn hở vòng (LH-01 ×6 CAPA-20261216-01, LH-03 ×1 CAPA-20261219-01). Biện pháp chặn TRƯỚC khoá: N5 của doi_chieu_nguon_g0 (câu neo quần thể của nhãn «trực tiếp» phải là câu tiêu chuẩn chọn/loại trừ) và chốt lan quyết định lan_quyet_dinh + sổ config/quyet_dinh_moi_de_tai.json gộp vào trục nhất quán của chuan_khoa; mốc BIEN_PHAP_TU LH-01 (#677 gộp 08:56:12Z 16/12 — mốc từng rơi khi giải xung đột; N5) và LH-03 thêm mới, không sửa mốc cũ.",
+ "ghi_chu": "20/12/2026 — chỉ tiêu bác sĩ 03/12 «0 lần mở khoá cổng do lỗi hệ thống»: 7 lần mở còn hở vòng (LH-01 ×6 CAPA-20261216-01, LH-03 ×1 CAPA-20261219-01). Biện pháp chặn TRƯỚC khoá: N5 của doi_chieu_nguon_g0 (câu neo quần thể của nhãn «trực tiếp» phải là câu tiêu chuẩn chọn/loại trừ) và chốt lan quyết định lan_quyet_dinh + sổ config/quyet_dinh_moi_de_tai.json gộp vào trục nhất quán của chuan_khoa; mốc BIEN_PHAP_TU LH-01 (#677 gộp 08:56:12Z 16/12 — mốc từng rơi khi giải xung đột; N5) và LH-03 thêm mới, không sửa mốc cũ. Bổ sung 20/12 (cùng PR): đột biến DCN-TAC-DONG-BAN-LUU của bộ nội dung G0 trỏ lại dòng phép đo đợt cũ (nay có n5=False) — dòng cũ trùng chữ với phép đo N5 mới nên đột biến sống sót vì nhầm hàm.",
  "dot_bien": [
   {
    "ma": "LH0103-N5-BO-GOI",
@@ -215,6 +215,14 @@
    "tep": "config/dot_chuan_cong.json",
    "cu": "\"ham\": \"do_tac_dong_n5\"",
    "moi": "\"ham\": \"do_tac_dong\"",
+   "test": "tests/test_lh01_lh03_chot_truoc_khoa_20261220.py"
+  },
+  {
+   "ma": "LH0103-DOT-N5-BAN-SONG",
+   "chot": "đợt N5: đo bảng G0 SỐNG thay vì nội dung ĐÃ KHOÁ (bản lưu bất biến) ⇒ đỏ",
+   "tep": "tools/doi_chieu_nguon_g0.py",
+   "cu": "    kq = doi_chieu(study, Path(out_dir), ban_luu=ban_luu)\n    if not kq[\"hang\"]:",
+   "moi": "    kq = doi_chieu(study, Path(out_dir))\n    if not kq[\"hang\"]:",
    "test": "tests/test_lh01_lh03_chot_truoc_khoa_20261220.py"
   }
  ]

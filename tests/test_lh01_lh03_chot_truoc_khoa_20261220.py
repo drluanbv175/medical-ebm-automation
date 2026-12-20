@@ -209,6 +209,8 @@ def test_dot_n5_dat_khi_neo_tieu_chuan_va_khong_ap_cong_khac(tmp_path):
     out = _dung_g0(tmp_path, rec, toan_van=van)
     assert D.do_tac_dong_n5(ST, "G0", out, _luu_g0(out))["ket"] == D.DAT
     assert D.do_tac_dong_n5(ST, "G1", out, "v1")["ket"] == D.CHUA_DO_KET
+    # Đo NỘI DUNG ĐÃ KHOÁ: bản lưu không có ⇒ chưa đo, dù bảng sống đạt (không lấy bảng sống thay bản lưu).
+    assert D.do_tac_dong_n5(ST, "G0", out, "v99")["ket"] == D.CHUA_DO_KET
 
 
 def test_dot_n5_hang_truc_tiep_chua_cham_duoc_khong_xanh_gia(tmp_path):
