@@ -816,7 +816,7 @@ def _so_vn(t: str) -> float:
 
 # Validation rules tương ứng với CRF 55 dòng
 VALIDATION_RULES = [
-    ("record_id",       "text",    "Chuỗi",         "Duy nhất trong DB, không PII",              "Báo lỗi trùng ID — hệ thống REDCap tự phát hiện"),
+    ("record_id",       "text",    "Chuỗi",         "Duy nhất trong DB, không PII",              "Báo lỗi trùng ID — hệ nhập liệu tự phát hiện"),
     ("consent_date",    "date",    "2020-01-01→hôm nay","Ngày hợp lệ, không tương lai",         "Báo lỗi ngày"),
     ("age",             "integer", "18–120",         "Người lớn hợp lệ",                          "Báo lỗi tuổi"),
     ("bmi",             "number",  "10–60",          "Phạm vi sinh lý",                           "Cảnh báo ngoài phạm vi"),
@@ -1884,7 +1884,7 @@ def _muc_van_hanh_2026_2() -> dict:
         "audit_trail_review": {
             "completed": False,
             "reviewed_at": "[CẦN NGÀY YYYY-MM-DD]",
-            "evidence_ref": "[CẦN MÃ BIÊN BẢN RÀ AUDIT TRAIL (REDCap Logging), KHÔNG PII]",
+            "evidence_ref": "[CẦN MÃ BIÊN BẢN RÀ AUDIT TRAIL (nhật ký chuỗi băm của hệ nhập liệu cục bộ), KHÔNG PII]",
         },
         "source_data_verification": {
             "method": "[CẦN CÁCH ĐỐI CHIẾU: nhập kép / kiểm ngẫu nhiên ≥ 10% hồ sơ / khác — mô tả]",

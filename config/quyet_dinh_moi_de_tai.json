@@ -1,0 +1,43 @@
+{
+  "schema": "quyet_dinh_moi_de_tai/v1",
+  "mo_ta": "Sổ quyết định của chủ nhiệm áp cho MỌI đề tài thật (LH-03, 20/12/2026 — CAPA-20261219-01). Mỗi quyết định kèm căn cứ là lời/lựa chọn của bác sĩ đã ghi (commit, PR, sổ lời dặn) và mẫu câu TRÁI quyết định để máy quét nội dung khoá của mọi khâu: `tools/lan_quyet_dinh.py`. Agent KHÔNG tự đặt quyết định: chỉ chép quyết định bác sĩ đã nói, qua PR. Mẫu miễn xét trong cửa sổ quanh câu khớp (câu nêu đúng quyết định, vd «chưa có REDCap»). Phần trích trong «…»/“…” không bị quét (trích lời cũ để giải thích là hợp lệ).",
+  "quyet_dinh": [
+    {
+      "ma": "QD-20261123-NHAP-LIEU-CUC-BO",
+      "ngay": "2026-11-23",
+      "noi_dung": "Bệnh viện chưa có REDCap ⇒ nhập liệu bằng hệ nhập liệu CỤC BỘ theo đúng khuôn từ điển G5 sinh; không có dự án/máy chủ REDCap nào để nhập, lưu hay rà nhật ký.",
+      "can_cu": [
+        {"loai": "commit", "ref": "9f64298a", "trich": "Bác sĩ chủ nhiệm chọn 23/11/2026: bệnh viện chưa có REDCap ⇒ hệ nhập liệu CỤC BỘ theo đúng khuôn từ điển mà G5 sinh (không sao chép phần mềm REDCap)"},
+        {"loai": "capa", "ref": "btm-dtd2-ngoai-tru-BVQY175 CAPA-20261219-01", "trich": "hai quyết định sau khi khoá (23/11 không có REDCap; 19/12 phương án B) chỉ được áp cho C1a"}
+      ],
+      "cau_trai": [
+        "dự\\s+án\\s+REDCap",
+        "\\b(?:nhập|lưu|import|đưa)\\b[^.;|\\n]{0,40}?\\b(?:vào|bằng|trên|qua)\\s+(?:một\\s+)?(?:bản\\s+sao\\s+)?(?:dự\\s+án\\s+)?REDCap",
+        "(?:máy\\s+chủ|hệ\\s+thống|nền\\s+tảng)\\s+REDCap",
+        "REDCap\\s+(?:Logging|server|cơ\\s+sở)",
+        "vào\\s+REDCap"
+      ],
+      "mien": [
+        "chưa\\s+có\\s+REDCap",
+        "không\\s+(?:dùng|có|sử\\s+dụng)\\s+REDCap",
+        "thay\\s+(?:cho\\s+)?REDCap",
+        "khuôn\\s+REDCap"
+      ]
+    },
+    {
+      "ma": "QD-20261219-PHUONG-AN-B",
+      "ngay": "2026-12-19",
+      "noi_dung": "Phương án B: chủ nhiệm kiêm trọn vai nhà phương pháp/thống kê, kể cả phân tích cơ sở dữ liệu đã khoá; bỏ cam kết «chủ nhiệm không có tài khoản truy cập số liệu cấp cá nhân». Người trích lại và người quản lý dữ liệu vẫn khác chủ nhiệm.",
+      "can_cu": [
+        {"loai": "pr", "ref": "drluanbv175/medical-ebm-automation#709", "trich": "phương án B áp cho C1a (ĐÃ GỘP af2f280e)"},
+        {"loai": "capa", "ref": "btm-dtd2-ngoai-tru-BVQY175 CAPA-20261219-01", "trich": "Quyết định của chủ nhiệm 19/12/2026 «phương án B» (chủ nhiệm kiêm trọn vai nhà thống kê, áp cho mọi đề tài)"}
+      ],
+      "cau_trai": [
+        "(?:nhà\\s+(?:phương\\s+pháp\\s*/\\s*)?thống\\s+kê|thống\\s+kê\\s+viên)[^.;|\\n]{0,40}(?:khác|độc\\s+lập\\s+với)\\s+chủ\\s+nhiệm",
+        "cả\\s+hai\\s+khác\\s+chủ\\s+nhiệm",
+        "chủ\\s+nhiệm\\s+không\\s+(?:có\\s+)?(?:tài\\s+khoản\\s+)?truy\\s+cập\\s+(?:số|dữ)\\s+liệu"
+      ],
+      "mien": []
+    }
+  ]
+}

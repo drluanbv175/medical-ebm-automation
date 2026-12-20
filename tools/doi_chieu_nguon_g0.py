@@ -26,6 +26,11 @@ Luật (mỗi lệch là 🔴; thiếu căn cứ để so là ⚪ — «chưa đ
   N3b mọi cặp «k nghiên cứu/đoàn hệ … N người» trong ô trùng một cặp trong `cap_so` (N lệch ≤ 5 %);
   N4 trường quyết định nhãn và trường mà N2/N3 dùng phải có ≥ 1 câu neo ĐÃ TÌM THẤY nguyên văn; nguồn có toàn văn được
      phép đọc trong kho đề tài (PMC XML, bản Unpaywall, kho/tạp chí trong nước) ⇒ phải có ≥ 1 câu neo từ toàn văn;
+  N5 (20/12/2026, CAPA-20261216-01 lần mở 13:15Z) nhãn suy ra «trực tiếp» nhờ quần thể cùng/rộng có số riêng ⇒ trường
+     `quan_the` phải có ≥ 1 câu neo ĐÃ TÌM THẤY là câu TIÊU CHUẨN CHỌN/LOẠI TRỪ (hoặc tiêu chí đủ điều kiện, giới hạn
+     tuổi) — câu mục tiêu, thiết kế hay kết quả không cho biết quần thể có bị thu hẹp không; nguồn có toàn văn được phép
+     đọc ⇒ câu đó phải lấy từ toàn văn. Ngoại lệ duy nhất: văn nguồn không có câu tiêu chuẩn nào (máy tự quét) ⇒ câu
+     mô tả mẫu là đủ. Thiếu ⇒ ⚪ (thước đo chưa đủ để nói «trực tiếp» — khoá G0 bị từ chối), kèm câu gợi ý từ nguồn;
   phủ: MỌI nguồn của `sang_loc` · `nguon_bo_sung` · `sang_loc_khong_loc` phải có bản ghi.
 
 Nối vào đường khoá: `chuan_khoa.danh_gia` gộp kết quả vào trục trích dẫn của khâu G0 (lệch ⇒ CHUA_DAT, chưa đo ⇒
@@ -99,6 +104,20 @@ CACH_DO = {"phong_van": "phỏng vấn", "tu_bao_cao": "tự báo cáo / tự đ
 TRUONG_NEO = ("thuc_nghiem", "doi_tuong_do", "khai_niem", "quan_the", "cach_do", "co_mau", "cap_so")
 NGUON_NEO = ("toan_van", "tom_tat")
 LECH_N_TOI_DA = 0.05
+#: N5 — dấu hiệu câu TIÊU CHUẨN CHỌN/LOẠI TRỪ (tiếng Việt + tiếng Anh). Hẹp có chủ ý: «lựa chọn ngẫu nhiên», «đối tượng
+#: nghiên cứu», «tiêu chuẩn KDIGO», «criteria for measuring…», «signed the informed consent», «physicians were
+#: recruited» hay «aged between 30 and 39» (câu kết quả) KHÔNG khớp — câu thiết kế/mục tiêu/kết quả thường có các cụm
+#: đó, đúng kiểu lỗi vmj.v540i1.10302.
+TIEU_CHUAN_CHON = re.compile(
+    r"tiêu\s+(?:chuẩn|chí)\s+(?:chọn|lựa\s+chọn|loại\s+trừ|nhận|đưa\s+vào|lấy\s+mẫu)|loại\s+trừ|đủ\s+điều\s+kiện|"
+    r"đồng\s+ý\s+tham\s+gia|(?:từ|đủ|≥|>=)\s*\d+\s*tuổi|\d+\s*tuổi\s+trở\s+lên|"
+    r"inclusion|exclusion|eligib|(?:were|was|are)\s+(?:included|excluded|enrolled)|(?:included|excluded)\s+if\b|"
+    r"selection\s+criteria|criteria\s+for\s+(?:inclusion|exclusion|selection)|"
+    r"\bage[ds]?\s*(?:≥|>=|>|of\s+at\s+least|over|above)\s*\d+|\baged\s+\d+\s*(?:years?\s+)?(?:and|or)\s+(?:above|older|over)|"
+    r"(?:at\s+least|older\s+than)\s+\d+\s+years|consent(?:ed)?\s+to\s+participate",
+    re.I)
+#: N5 — câu dài quá ngưỡng này (thường là cả đoạn PDF dính liền) không dùng làm gợi ý.
+CAU_TOI_DA = 600
 
 KHOP, LECH, CHUA_DO = "khop", "lech", "chua_do"
 DAT, KHONG_DAT, CHUA_DO_KET = "DAT", "KHONG_DAT", "CHUA_DO"
@@ -433,17 +452,21 @@ def cap_so_o(van: str) -> List[Tuple[int, float, str]]:
 # ── đối chiếu một nguồn ───────────────────────────────────────────────────────────────────────────────────────────
 def kiem_neo(rec: Dict[str, Any], khoa: str, out_dir: Path, tom_tat: Dict[str, str],
              doc_van: Optional[Callable[[Path], str]] = None,
-             tim_tep: Optional[Callable[[Path, str], List[Path]]] = None) -> Tuple[set, List[str], bool]:
+             tim_tep: Optional[Callable[[Path, str], List[Path]]] = None,
+             chi_tiet: Optional[Dict[str, Any]] = None) -> Tuple[set, List[str], bool]:
     """(trường có câu neo đã tìm thấy, ghi chú ⚪, có câu neo toàn văn đã tìm thấy?). Bộ đọc/tìm tệp phân giải LÚC GỌI
-    (không gắn cứng lúc định nghĩa hàm) để kiểm thử thay được."""
+    (không gắn cứng lúc định nghĩa hàm) để kiểm thử thay được. `chi_tiet` (nếu có) nhận thêm `neo_thay` (các câu neo đã
+    tìm thấy) và `phai_tv` (kho có toàn văn được phép đọc) — dùng cho luật N5."""
     doc_van = doc_van or _doc_van
     tim_tep = tim_tep or _tep_toan_van
     tep = tim_tep(out_dir, khoa)
-    van_tv = [chuan_hoa(doc_van(p)) for p in tep]
+    van_tho = [doc_van(p) for p in tep]
+    van_tv = [chuan_hoa(v) for v in van_tho]
     van_tt = chuan_hoa(tom_tat.get(khoa, ""))
     da_neo: set = set()
     chua: List[str] = []
     co_tv = False
+    neo_thay: List[Dict[str, Any]] = []
     for i, x in enumerate(rec.get("neo") or []):
         q = chuan_hoa(x["trich"])
         if x["nguon"] == "toan_van":
@@ -460,6 +483,7 @@ def kiem_neo(rec: Dict[str, Any], khoa: str, out_dir: Path, tom_tat: Dict[str, s
         if thay:
             da_neo.update(x["ung_ho"])
             co_tv = co_tv or x["nguon"] == "toan_van"
+            neo_thay.append(x)
         else:
             chua.append(f"neo[{i}] KHÔNG tìm thấy nguyên văn trong {x['nguon']} của {khoa}: «{x['trich'][:80]}»")
     doi = khoa[4:] if khoa.startswith("doi:") else None
@@ -467,7 +491,40 @@ def kiem_neo(rec: Dict[str, Any], khoa: str, out_dir: Path, tom_tat: Dict[str, s
     if phai_tv and not co_tv:
         chua.append(f"kho đề tài có toàn văn được phép đọc của {khoa} mà bản ghi chưa có câu neo toàn văn nào tìm thấy "
                     "(tom_tat ghi theo mục phương pháp toàn văn — CAPA-20261214-01)")
+    if chi_tiet is not None:
+        chi_tiet.update(neo_thay=neo_thay, phai_tv=phai_tv,
+                        van_nguon=van_tho if van_tho else [tom_tat.get(khoa, "")])
     return da_neo, chua, co_tv
+
+
+def cau_tieu_chuan(van: str) -> List[str]:
+    """Các câu của một văn bản nguồn khớp `TIEU_CHUAN_CHON` (gộp khoảng trắng trước — PDF ngắt dòng giữa câu)."""
+    gon = re.sub(r"\s+", " ", van or "")
+    cau = re.split(r"(?<=[.;!?])\s+", gon)
+    return [c.strip() for c in cau if TIEU_CHUAN_CHON.search(c) and 12 <= len(c.strip()) <= CAU_TOI_DA]
+
+
+def kiem_n5(neo_thay: Sequence[Dict[str, Any]], phai_tv: bool, van_nguon: Sequence[str] = ()) -> Optional[str]:
+    """Luật N5 — None = đạt; chuỗi = lý do ⚪. Chỉ gọi khi nhãn suy ra «trực tiếp» dựa vào `quan_the`.
+
+    Đạt khi (a) có câu neo ĐÃ TÌM THẤY ủng hộ `quan_the` là câu tiêu chuẩn chọn/loại trừ (`TIEU_CHUAN_CHON`), lấy từ
+    toàn văn khi kho có toàn văn được phép đọc; hoặc (b) văn nguồn (`van_nguon`) KHÔNG có câu tiêu chuẩn nào — bài
+    không nêu tiêu chuẩn thì câu mô tả mẫu là căn cứ tốt nhất hiện có. Còn lại ⚪, kèm tối đa 3 câu tiêu chuẩn máy thấy
+    trong nguồn để lập lại bản ghi. Câu mục tiêu/thiết kế không đủ: nó không nói quần thể có bị thu hẹp (vd chỉ người
+    có chỉ định cận lâm sàng) hay không."""
+    qt = [x for x in neo_thay if "quan_the" in (x.get("ung_ho") or [])]
+    hop = [x for x in qt if TIEU_CHUAN_CHON.search(str(x.get("trich") or ""))
+           and (not phai_tv or x.get("nguon") == "toan_van")]
+    if hop:
+        return None
+    tc = [c for v in van_nguon for c in cau_tieu_chuan(v)]
+    if qt and not tc:
+        return None
+    noi = "từ toàn văn " if phai_tv else ""
+    goi_y = "; ".join(f"«{c[:160]}»" for c in tc[:3]) or "(nguồn chưa có câu neo quần thể nào)"
+    return (f"nhãn «truc_tiep» dựa vào quần thể nhưng chưa có câu neo {noi}là TIÊU CHUẨN CHỌN/LOẠI TRỪ cho «quan_the» "
+            f"({len(qt)} câu neo quần thể hiện có là câu mục tiêu/thiết kế/kết quả) — trích nguyên văn tiêu chuẩn chọn "
+            f"hoặc loại trừ rồi xếp lại quần thể (CAPA-20261216-01, lần mở 16/12 13:15Z); nguồn có: {goi_y}")
 
 
 def doi_chieu_hang(row: Dict[str, Any], nhom: str, rec: Optional[Dict[str, Any]], out_dir: Path,
@@ -483,7 +540,8 @@ def doi_chieu_hang(row: Dict[str, Any], nhom: str, rec: Optional[Dict[str, Any]]
         kq["chua_do"] += loi
         kq["ket"] = CHUA_DO
         return kq
-    da_neo, chua_neo, _ = kiem_neo(rec, khoa, out_dir, tom_tat, **kw)
+    ct: Dict[str, Any] = {}
+    da_neo, chua_neo, _ = kiem_neo(rec, khoa, out_dir, tom_tat, chi_tiet=ct, **kw)
     kq["chua_do"] += chua_neo
     nhan, can_cu, quyet = suy_lien_quan(rec)
     kq["nhan_suy"] = nhan
@@ -493,6 +551,10 @@ def doi_chieu_hang(row: Dict[str, Any], nhom: str, rec: Optional[Dict[str, Any]]
     elif row.get("lien_quan") != nhan:
         kq["lech"].append(f"N1 {khoa} ({nhom}): bảng ghi lien_quan={row.get('lien_quan')!r} nhưng bản ghi nguồn suy ra "
                           f"«{nhan}» — {can_cu}; {str(rec.get('ghi_chu'))[:200]}")
+    if not thieu and nhan == "truc_tiep" and "quan_the" in quyet:
+        n5 = kiem_n5(ct.get("neo_thay") or [], bool(ct.get("phai_tv")), ct.get("van_nguon") or ())
+        if n5:
+            kq["chua_do"].append(f"N5 {khoa} ({nhom}): {n5}")
     van = van_o(row)
     kd = khang_dinh_cach_do(van)
     if kd:

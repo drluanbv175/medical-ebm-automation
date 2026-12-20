@@ -773,6 +773,20 @@
     "nt:trung_thuc": "lệch ⇒ 🔴, chưa đo ⇒ ⚪ — cả hai chặn khoá, không bao giờ xanh giả"
    }
   },
+  "lan_quyet_dinh.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "dieu-phoi-nghien-cuu",
+   "cong": ["G0", "G1", "G2", "G3", "G4", "G5", "G6", "G7", "G8", "G9", "G10"],
+   "viec": "chốt LAN QUYẾT ĐỊNH (LH-03, 20/12/2026): quét nội dung khoá mọi khâu (tệp GN_* + gate_params.GN) tìm câu trái quyết định áp mọi đề tài của sổ config/quyet_dinh_moi_de_tai.json — chuan_khoa gộp vào trục nhất quán nên so_khoa chup không khoá được khâu còn câu trái; tac-dong liệt kê mọi đề tài × khâu phải lan tới",
+   "nguoi_dung_phu": ["so-cai-ghi-nho"],
+   "nguoi_kiem": [],
+   "chot_kiem": ["tests/test_lh01_lh03_chot_truoc_khoa_20261220.py"],
+   "nguyen_tac": {
+    "tong:kiem_chung": "máy quét tất định theo mẫu câu trái đã khai — không dựa trí nhớ người sửa đề tài đang được hỏi",
+    "tong:bang_chung": "mỗi quyết định trong sổ có căn cứ nguyên văn + tham chiếu (commit/PR/CAPA); agent không tự đặt quyết định",
+    "nt:trung_thuc": "câu trái ⇒ 🔴, sổ hỏng ⇒ ⚪ — cả hai chặn khoá, không bao giờ xanh giả"
+   }
+  },
   "doi_chieu_sai_lech_sap.py": {
    "pham_vi": "nghien_cuu",
    "chu": "thiet-ke-nghien-cuu",
