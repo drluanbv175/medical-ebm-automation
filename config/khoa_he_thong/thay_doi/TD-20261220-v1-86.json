@@ -1,0 +1,50 @@
+{
+ "ma": "TD-20261220-v1-86",
+ "phien_ban": 1,
+ "luc": "2026-12-20T00:46:44Z",
+ "ly_do": "Hiệu lực biện pháp khoá 🔴 (so_khoa hieu-luc 20/12: 7 vòng mở chưa đóng — 6 LH-01 CAPA-20261216-01, 1 LH-03 CAPA-20261219-01). Dựng chặn TRƯỚC khoá: luật N5 của doi_chieu_nguon_g0 (câu neo quần thể của nguồn «trực tiếp» phải là câu tiêu chuẩn chọn/loại trừ) và chốt lan quyết định lan_quyet_dinh + sổ config/quyet_dinh_moi_de_tai.json nối vào chuan_khoa; mốc tăng cường so_khoa (thêm, không sửa mốc cũ); bộ sinh G5 bỏ câu REDCap trái quyết định 23/11; hai đợt chuẩn dự thảo DC-20261220-G0-N5 + DC-20261220-QD-LAN (chờ bác sĩ duyệt, TQ-11); dạy 3 agent; 28 đột biến mới + sửa 4 đột biến cũ theo dòng mới",
+ "tep": [
+  ".claude/agents/dieu-phoi-nghien-cuu.md",
+  ".claude/agents/so-cai-ghi-nho.md",
+  ".claude/agents/tong-quan-y-van.md",
+  "config/dot_bien/g0-ly-do-noi-chon-lh01-20261216.json",
+  "config/dot_bien/khoa-on-dinh-noi-dung-g0-20261216.json",
+  "config/dot_bien/lh01-lh03-chot-truoc-khoa-20261220.json",
+  "config/dot_bien_thoi_gian.json",
+  "config/dot_chuan_cong.json",
+  "config/phan_cong_cong_cu.json",
+  "config/quyet_dinh_moi_de_tai.json",
+  "runtime/manifests/agent_source_manifest.csv",
+  "tests/test_lh01_lh03_chot_truoc_khoa_20261220.py",
+  "tests/test_so_khoa_tang_cuong_lh01_20261214.py",
+  "tests/test_so_khoa_tang_cuong_lh01_noi_chon_20261216.py",
+  "tools/chuan_khoa.py",
+  "tools/doi_chieu_nguon_g0.py",
+  "tools/lan_quyet_dinh.py",
+  "tools/run_g5_auto.py",
+  "tools/so_khoa.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "019bd181"
+  },
+  {
+   "loai": "capa",
+   "gia_tri": "CAPA-20261216-01"
+  },
+  {
+   "loai": "capa",
+   "gia_tri": "CAPA-20261219-01"
+  },
+  {
+   "loai": "lenh",
+   "gia_tri": "python -m pytest -q tests/test_lh01_lh03_chot_truoc_khoa_20261220.py"
+  }
+ ],
+ "capa": "CAPA-20261219-01",
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}
