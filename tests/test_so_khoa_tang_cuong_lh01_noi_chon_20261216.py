@@ -27,19 +27,20 @@ def _lan(luc: str) -> dict:
 
 
 def test_moc_lan_2_noi_duoi_khong_sua_moc_cu():
-    assert K.BIEN_PHAP_TU["LH-01"] == [K.MOC_BIEN_PHAP, "2026-12-14T14:26:53Z", MOC_LAN_2]
+    # 20/12/2026: mốc #677 (gộp 08:56:12Z 16/12) + N5 nối đuôi ⇒ ghim ba mốc đầu, không sửa mốc cũ
+    assert K.BIEN_PHAP_TU["LH-01"][:3] == [K.MOC_BIEN_PHAP, "2026-12-14T14:26:53Z", MOC_LAN_2]
     assert K._sau_hon(MOC_LAN_2, LAN_MO_CUOI) is True
 
 
 def test_lan_mo_23h10_dong_vong_nho_moc_lan_2():
     for luc in ("2026-12-14T23:10:45Z", LAN_MO_CUOI):
         dv = K.danh_gia_dong_vong(_lan(luc))
-        assert dv["dong_vong"] is True and dv["bien_phap_sau"] == [MOC_LAN_2]
+        assert dv["dong_vong"] is True and dv["bien_phap_sau"][0] == MOC_LAN_2
         assert dv["bien_phap_truoc"] == [K.MOC_BIEN_PHAP, "2026-12-14T14:26:53Z"]
 
 
 def test_tai_dien_sau_moc_lan_2_lai_do():
-    dv = K.danh_gia_dong_vong(_lan("2026-12-16T00:00:00Z"))
+    dv = K.danh_gia_dong_vong(_lan("2027-01-15T00:00:00Z"))  # sau mốc cuối (20/12: thêm mốc #677 + N5)
     assert dv["dong_vong"] is False and MOC_LAN_2 in dv["bien_phap_truoc"]
 
 

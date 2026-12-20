@@ -1087,11 +1087,17 @@ LOI_HE_THONG = {
               "chuẩn khoá — bước 1+2 (chuan_khoa.py kiem/kiem-toan, so_khoa.py chup chỉ khoá khi DAT); tăng cường "
               "CAPA-20261214-02: chuẩn khoá đọc sổ phân xử kiểm máy — mục «máy đúng, nội dung chưa sửa» chặn khoá "
               "(duyet_kiem_may_api.muc_chua_sua); tăng cường lần 2 (16/12, CAPA-20261214-02 C1a): G0-AUTO-09 đo tất "
-              "định lý do loại «không liên quan» chỉ nêu nơi chốn/quần thể (g0_tong_hop.ly_do_chi_noi_chon)"),
+              "định lý do loại «không liên quan» chỉ nêu nơi chốn/quần thể (g0_tong_hop.ly_do_chi_noi_chon); "
+              "tăng cường lần 3 (16/12, CAPA-20261216-01): chốt NỘI DUNG G0 doi_chieu_nguon_g0 — bảng G0 đối chiếu bản "
+              "ghi nguồn có câu neo (#677); tăng cường lần 4 (20/12, CAPA-20261216-01 lần mở 13:15Z): luật N5 — nhãn "
+              "«trực tiếp» dựa vào quần thể phải có câu neo là tiêu chuẩn chọn/loại trừ (doi_chieu_nguon_g0.kiem_n5)"),
     "LH-02": ("nội dung đã khoá bị ghi đè ngoài quy trình (công cụ/phiên sửa thẳng)",
               "P-13 — chặn ghi cổng đang khoá (dung_neu_cong_khoa) + dự báo phá khoá ở pre-commit (so_khoa.py du-bao)"),
     "LH-03": ("thay đổi không kéo theo đủ khâu bị ảnh hưởng (sửa khâu sau trước khâu nguồn, danh sách tác động thiếu)",
-              "bước 3 — CAPA kèm danh sách khâu bị ảnh hưởng do máy tính (capa.py tac-dong, phan_tich_tac_dong.py)"),
+              "bước 3 — CAPA kèm danh sách khâu bị ảnh hưởng do máy tính (capa.py tac-dong, phan_tich_tac_dong.py); "
+              "tăng cường (20/12, CAPA-20261219-01): chốt lan quyết định — sổ config/quyet_dinh_moi_de_tai.json + "
+              "lan_quyet_dinh.py quét nội dung khoá mọi khâu, chuan_khoa từ chối khoá còn câu trái quyết định áp mọi "
+              "đề tài (lan_quyet_dinh.muc_chan)"),
     "LH-04": ("cơ chế khác — chưa có biện pháp", "chưa có ⇒ phải dựng biện pháp mới (mô tả ở --mo-ta-loi)"),
     "LH-05": ("soạn/kiểm một khâu chỉ dựa TÓM TẮT trong khi kho đề tài đã có toàn văn "
               "(mô tả bài lệch phương pháp thật)",
@@ -1112,8 +1118,18 @@ MA_THOAT_HIEU_LUC = {"DAT": 0, "KHONG_DAT": 1, "KHONG_DO": 2}
 # Mốc tăng cường lần 2 LH-01 = commit 71cee3b1 (CAPA-20261214-02 C1a: G0 v5 khoá khi lý do loại chỉ theo nơi chốn lọt
 # qua vì một lượt kiểm máy API không đo hết nhãn — TÁI DIỄN LH-01 lúc 23:10:47Z 14/12; biện pháp: G0-AUTO-09 đo tất
 # định lý do loại «không liên quan» chỉ nêu nơi chốn/quần thể, g0_tong_hop.ly_do_chi_noi_chon).
-BIEN_PHAP_TU = {"LH-01": [MOC_BIEN_PHAP, "2026-12-14T14:26:53Z", "2026-12-15T21:52:52Z"],
-                "LH-02": [MOC_BIEN_PHAP], "LH-03": [MOC_BIEN_PHAP], "LH-05": ["2026-12-14T11:32:59Z"]}
+# Mốc tăng cường lần 3 LH-01 = giờ GỘP #677 (d0a07b80, 2026-12-16T08:56:12Z — chốt nội dung G0 doi_chieu_nguon_g0; sáu
+# lần mở 06:57Z 16/12 do chính chốt này phát hiện). Commit 742a76fe của #677 có mốc này nhưng mốc RƠI khi giải xung đột
+# với mốc lần 2 ⇒ ghi lại 20/12 (thêm, không sửa mốc cũ).
+# Mốc tăng cường lần 4 LH-01 + mốc tăng cường LH-03 = commit biện pháp 019bd181 (2026-12-20T00:28:56Z): TÁI DIỄN LH-01
+# lúc 13:15Z 16/12 (C1a G0/G1 — bản ghi nguồn neo quần thể vào câu mục tiêu, chốt #677 không kiểm câu neo là câu gì) ⇒
+# luật N5 của doi_chieu_nguon_g0; LH-03 lúc 02:30Z 19/12 (BTM G3 — quyết định 23/11 không tới bộ biến) ⇒ lan_quyet_dinh
+# gộp vào chuan_khoa. Hiệu lực trên nhánh vận hành khi PR gộp; phát lại bản lưu thật trong
+# tests/test_lh01_lh03_chot_truoc_khoa_20261220.py.
+BIEN_PHAP_TU = {"LH-01": [MOC_BIEN_PHAP, "2026-12-14T14:26:53Z", "2026-12-15T21:52:52Z",
+                          "2026-12-16T08:56:12Z", "2026-12-20T00:28:56Z"],
+                "LH-02": [MOC_BIEN_PHAP], "LH-03": [MOC_BIEN_PHAP, "2026-12-20T00:28:56Z"],
+                "LH-05": ["2026-12-14T11:32:59Z"]}
 MA_HUNG = "LH-04"
 CHI_TIEU_GOC = "0 lần mở khoá do lỗi hệ thống sau mốc (nguyên văn bác sĩ 03/12/2026)"
 

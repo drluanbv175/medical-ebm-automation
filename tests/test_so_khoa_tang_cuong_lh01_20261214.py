@@ -42,7 +42,8 @@ def test_lan_mo_cua_su_co_dong_vong_nho_tang_cuong():
 
 
 def test_tai_dien_sau_moc_tang_cuong_lai_do():
-    dv = K.danh_gia_dong_vong(_lan("2026-12-20T00:00:00Z"))
+    # 20/12/2026: thêm mốc #677 + N5 ⇒ lần tái diễn giả định phải SAU mốc cuối (khẳng định giữ nguyên)
+    dv = K.danh_gia_dong_vong(_lan("2027-01-15T00:00:00Z"))
     assert dv["dong_vong"] is False and K.BIEN_PHAP_TU["LH-01"][1] in dv["bien_phap_truoc"]
 
 

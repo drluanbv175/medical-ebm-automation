@@ -611,6 +611,25 @@ def gop_doi_chieu_nguon(td: TrucKq, lech: Sequence[str] = (), chua_do: Sequence[
                  list(td.get("ghi_chu") or []))
 
 
+def _quyet_dinh_that(study: str, gate: str, out_dir: Path) -> Tuple[List[str], List[str]]:
+    import lan_quyet_dinh as LQD  # noqa: PLC0415
+
+    return LQD.muc_chan(study, gate, Path(out_dir))
+
+
+def gop_quyet_dinh(td: TrucKq, trai: Sequence[str] = (), lich_su: Sequence[str] = (),
+                   loi: Optional[str] = None) -> TrucKq:
+    """Gộp chốt LAN QUYẾT ĐỊNH (20/12/2026, LH-03 — `lan_quyet_dinh.muc_chan`) vào trục nhất quán: nội dung khoá của
+    khâu còn câu trái một quyết định áp mọi đề tài ⇒ 🔴; sổ quyết định hỏng ⇒ ⚪ — không bao giờ «đạt» khi chưa đo; câu
+    trái trong tài liệu lịch sử (ngày trong tên sớm hơn quyết định) chỉ ghi chú. Không có gì để gộp ⇒ trả nguyên
+    trục."""
+    if not trai and not lich_su and not loi:
+        return td
+    return _truc(list(td["do"]) + [f"quyết định áp mọi đề tài: {x}" for x in trai],
+                 list(td["chua_do"]) + ([f"quyết định áp mọi đề tài: không đo được — {loi}"] if loi else []),
+                 list(td.get("ghi_chu") or []) + [f"quyết định áp mọi đề tài (lịch sử): {x}" for x in lich_su])
+
+
 def gop_kiem_may(td: TrucKq, chan: Sequence[str] = (), ghi: Sequence[str] = (),
                  loi: Optional[str] = None) -> TrucKq:
     """Gộp sổ phân xử kiểm máy vào trục trích dẫn (14/12/2026, CAPA-20261214-02 — xem
@@ -626,6 +645,7 @@ def gop_kiem_may(td: TrucKq, chan: Sequence[str] = (), ghi: Sequence[str] = (),
 def nguon_that() -> Nguon:
     return {"doi_chieu_nguon": _doi_chieu_nguon_that,
             "ba_truc": _ba_truc_that, "ma_tran": _ma_tran_that, "thong_so": _thong_so_that,
+            "quyet_dinh": _quyet_dinh_that,
             "trich_dan": truc_trich_dan, "kiem_may": _kiem_may_that}
 
 
@@ -667,6 +687,11 @@ def danh_gia(study: str, gate: str, out_dir: Path, *, capa_mo: Optional[str] = N
     mt_nam = mt if tt == "ok" else None
     tt, ts = bd.lay("thong_so", study, out_dir)
     truc["nhat_quan"] = truc_nhat_quan(ts, gate) if tt == "ok" else _khong_do(f"nhất quán xuyên cổng: {ts}")
+    try:
+        trai_qd, ls_qd = bd.nguon["quyet_dinh"](study, gate, out_dir)
+        truc["nhat_quan"] = gop_quyet_dinh(truc["nhat_quan"], trai_qd, ls_qd)
+    except Exception as exc:  # noqa: BLE001 — sổ quyết định hỏng = ⚪, không bao giờ «đạt»
+        truc["nhat_quan"] = gop_quyet_dinh(truc["nhat_quan"], loi=f"{type(exc).__name__}: {str(exc)[:160]}")
     try:
         truc["trich_dan"] = bd.nguon["trich_dan"](out_dir, study, gate, meta)
     except Exception as exc:  # noqa: BLE001

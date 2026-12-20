@@ -1,0 +1,229 @@
+{
+ "ghi_chu": "20/12/2026 — chỉ tiêu bác sĩ 03/12 «0 lần mở khoá cổng do lỗi hệ thống»: 7 lần mở còn hở vòng (LH-01 ×6 CAPA-20261216-01, LH-03 ×1 CAPA-20261219-01). Biện pháp chặn TRƯỚC khoá: N5 của doi_chieu_nguon_g0 (câu neo quần thể của nhãn «trực tiếp» phải là câu tiêu chuẩn chọn/loại trừ) và chốt lan quyết định lan_quyet_dinh + sổ config/quyet_dinh_moi_de_tai.json gộp vào trục nhất quán của chuan_khoa; mốc BIEN_PHAP_TU LH-01 (#677 gộp 08:56:12Z 16/12 — mốc từng rơi khi giải xung đột; N5) và LH-03 thêm mới, không sửa mốc cũ. Bổ sung 20/12 (cùng PR): đột biến DCN-TAC-DONG-BAN-LUU của bộ nội dung G0 trỏ lại dòng phép đo đợt cũ (nay có n5=False) — dòng cũ trùng chữ với phép đo N5 mới nên đột biến sống sót vì nhầm hàm.",
+ "dot_bien": [
+  {
+   "ma": "LH0103-N5-BO-GOI",
+   "chot": "N5: không gọi luật quần thể cho nhãn «trực tiếp» ⇒ bản ghi cũ vmj.v540 lọt khoá ⇒ đỏ",
+   "tep": "tools/doi_chieu_nguon_g0.py",
+   "cu": "    if n5 and not thieu and nhan == \"truc_tiep\" and \"quan_the\" in quyet:",
+   "moi": "    if False:",
+   "test": "tests/test_lh01_lh03_chot_truoc_khoa_20261220.py"
+  },
+  {
+   "ma": "LH0103-N5-MOI-NEO-QT-DAT",
+   "chot": "N5: mọi câu neo quần thể (kể cả câu mục tiêu) đều đạt ⇒ đỏ",
+   "tep": "tools/doi_chieu_nguon_g0.py",
+   "cu": "    if hop:\n        return None\n    tc = ",
+   "moi": "    if hop or qt:\n        return None\n    tc = ",
+   "test": "tests/test_lh01_lh03_chot_truoc_khoa_20261220.py"
+  },
+  {
+   "ma": "LH0103-N5-BO-DOI-TOAN-VAN",
+   "chot": "N5: câu tiêu chuẩn lấy từ tóm tắt khi kho có toàn văn được phép đọc cũng đạt ⇒ đỏ",
+   "tep": "tools/doi_chieu_nguon_g0.py",
+   "cu": "           and (not phai_tv or x.get(\"nguon\") == \"toan_van\")]",
+   "moi": "           and True]",
+   "test": "tests/test_lh01_lh03_chot_truoc_khoa_20261220.py"
+  },
+  {
+   "ma": "LH0103-N5-NGOAI-LE-KHONG-NEO",
+   "chot": "N5: nguồn không có câu tiêu chuẩn thì đạt cả khi không có câu neo quần thể nào ⇒ đỏ",
+   "tep": "tools/doi_chieu_nguon_g0.py",
+   "cu": "    if qt and not tc:",
+   "moi": "    if not tc:",
+   "test": "tests/test_lh01_lh03_chot_truoc_khoa_20261220.py"
+  },
+  {
+   "ma": "LH0103-N5-MAU-QUA-RONG",
+   "chot": "N5: mẫu tiêu chuẩn nhận «criteria for measuring…»/«informed consent» ⇒ câu không phải tiêu chuẩn lọt ⇒ đỏ",
+   "tep": "tools/doi_chieu_nguon_g0.py",
+   "cu": "    r\"(?:at\\s+least|older\\s+than)\\s+\\d+\\s+years|consent(?:ed)?\\s+to\\s+participate\",",
+   "moi": "    r\"(?:at\\s+least|older\\s+than)\\s+\\d+\\s+years|consent(?:ed)?\\s+to\\s+participate|criteri|informed\\s+consent\",",
+   "test": "tests/test_lh01_lh03_chot_truoc_khoa_20261220.py"
+  },
+  {
+   "ma": "LH0103-N5-VAN-NGUON-CHI-TOM-TAT",
+   "chot": "N5: quét câu tiêu chuẩn chỉ trong tóm tắt (bỏ toàn văn) ⇒ ngoại lệ «nguồn không nêu tiêu chuẩn» nhận nhầm ⇒ đỏ",
+   "tep": "tools/doi_chieu_nguon_g0.py",
+   "cu": "van_nguon=van_tho if van_tho else [tom_tat.get(khoa, \"\")])",
+   "moi": "van_nguon=[tom_tat.get(khoa, \"\")])",
+   "test": "tests/test_lh01_lh03_chot_truoc_khoa_20261220.py"
+  },
+  {
+   "ma": "LH0103-N5-KHONG-GHI-NEO-THAY",
+   "chot": "N5: không ghi câu neo đã tìm thấy ⇒ câu tiêu chuẩn đúng cũng bị báo thiếu ⇒ đỏ",
+   "tep": "tools/doi_chieu_nguon_g0.py",
+   "cu": "            neo_thay.append(x)",
+   "moi": "            pass",
+   "test": "tests/test_lh01_lh03_chot_truoc_khoa_20261220.py"
+  },
+  {
+   "ma": "LH0103-Q1-BO-TRICH-TAT",
+   "chot": "Q1: không bỏ phần trích «…» ⇒ câu trích lời cũ để giải thích bị báo trái ⇒ đỏ",
+   "tep": "tools/lan_quyet_dinh.py",
+   "cu": "    sach = bo_trich(van)",
+   "moi": "    sach = van",
+   "test": "tests/test_lh01_lh03_chot_truoc_khoa_20261220.py"
+  },
+  {
+   "ma": "LH0103-Q1-MIEN-TAT",
+   "chot": "Q1: bỏ mẫu miễn ⇒ câu nêu đúng quyết định («chưa có REDCap») bị báo trái ⇒ đỏ",
+   "tep": "tools/lan_quyet_dinh.py",
+   "cu": "                if any(x.search(cua) for x in qd[\"mien\"]):",
+   "moi": "                if False:",
+   "test": "tests/test_lh01_lh03_chot_truoc_khoa_20261220.py"
+  },
+  {
+   "ma": "LH0103-Q1-LICH-SU-NUOT-MOI",
+   "chot": "Q1: mọi tệp có ngày trong tên đều là lịch sử ⇒ tài liệu SAU quyết định lọt khoá ⇒ đỏ",
+   "tep": "tools/lan_quyet_dinh.py",
+   "cu": "            (lich_su if ngay is not None and ngay < qd[\"ngay\"] else trai).append(dong)",
+   "moi": "            (lich_su if ngay is not None else trai).append(dong)",
+   "test": "tests/test_lh01_lh03_chot_truoc_khoa_20261220.py"
+  },
+  {
+   "ma": "LH0103-Q1-BO-GATE-PARAMS",
+   "chot": "Q1: không quét gate_params.GN (phần nội dung khoá nằm trong study_meta) ⇒ đỏ",
+   "tep": "tools/lan_quyet_dinh.py",
+   "cu": "    if gp is not None:\n        ra.append(",
+   "moi": "    if False:\n        ra.append(",
+   "test": "tests/test_lh01_lh03_chot_truoc_khoa_20261220.py"
+  },
+  {
+   "ma": "LH0103-Q1-SO-KHONG-CAN-CU",
+   "chot": "Q1: sổ nhận quyết định không có căn cứ nguyên văn ⇒ agent tự đặt quyết định được ⇒ đỏ",
+   "tep": "tools/lan_quyet_dinh.py",
+   "cu": "        if not can_cu:\n",
+   "moi": "        if False:\n",
+   "test": "tests/test_lh01_lh03_chot_truoc_khoa_20261220.py"
+  },
+  {
+   "ma": "LH0103-Q1-KET-LUON-DAT",
+   "chot": "Q1: kết luận khâu luôn DAT dù có câu trái ⇒ đỏ",
+   "tep": "tools/lan_quyet_dinh.py",
+   "cu": "            \"ket\": KHONG_DAT if trai else DAT}",
+   "moi": "            \"ket\": DAT}",
+   "test": "tests/test_lh01_lh03_chot_truoc_khoa_20261220.py"
+  },
+  {
+   "ma": "LH0103-CK-BO-GOP-QD",
+   "chot": "chuẩn khoá: không gộp chốt lan quyết định vào trục nhất quán ⇒ khoá mang câu trái quyết định ⇒ đỏ",
+   "tep": "tools/chuan_khoa.py",
+   "cu": "        truc[\"nhat_quan\"] = gop_quyet_dinh(truc[\"nhat_quan\"], trai_qd, ls_qd)",
+   "moi": "        pass",
+   "test": "tests/test_lh01_lh03_chot_truoc_khoa_20261220.py"
+  },
+  {
+   "ma": "LH0103-CK-SO-HONG-LA-DAT",
+   "chot": "chuẩn khoá: sổ quyết định hỏng bị nuốt (thành đạt) thay vì ⚪ ⇒ đỏ",
+   "tep": "tools/chuan_khoa.py",
+   "cu": "        truc[\"nhat_quan\"] = gop_quyet_dinh(truc[\"nhat_quan\"], loi=f\"{type(exc).__name__}: {str(exc)[:160]}\")",
+   "moi": "        pass",
+   "test": "tests/test_lh01_lh03_chot_truoc_khoa_20261220.py"
+  },
+  {
+   "ma": "LH0103-CK-TRAI-THANH-GHI-CHU",
+   "chot": "chuẩn khoá: câu trái quyết định chỉ thành ghi chú, không chặn ⇒ đỏ",
+   "tep": "tools/chuan_khoa.py",
+   "cu": "    return _truc(list(td[\"do\"]) + [f\"quyết định áp mọi đề tài: {x}\" for x in trai],",
+   "moi": "    return _truc(list(td[\"do\"]),",
+   "test": "tests/test_lh01_lh03_chot_truoc_khoa_20261220.py"
+  },
+  {
+   "ma": "LH0103-CK-NGUON-THAT",
+   "chot": "chuẩn khoá: nguồn thật «quyet_dinh» bị thay bằng hàm rỗng ⇒ đỏ",
+   "tep": "tools/chuan_khoa.py",
+   "cu": "            \"quyet_dinh\": _quyet_dinh_that,",
+   "moi": "            \"quyet_dinh\": lambda *a: ([], []),",
+   "test": "tests/test_lh01_lh03_chot_truoc_khoa_20261220.py"
+  },
+  {
+   "ma": "LH0103-G5-SINH-LAI-REDCAP",
+   "chot": "bộ sinh G5 viết lại «hệ thống REDCap tự phát hiện» (trái quyết định 23/11) ⇒ đỏ",
+   "tep": "tools/run_g5_auto.py",
+   "cu": "\"Báo lỗi trùng ID — hệ nhập liệu tự phát hiện\"",
+   "moi": "\"Báo lỗi trùng ID — hệ thống REDCap tự phát hiện\"",
+   "test": "tests/test_lh01_lh03_chot_truoc_khoa_20261220.py"
+  },
+  {
+   "ma": "LH0103-MOC-BO-N5",
+   "chot": "[R-28b · đóng vòng] bỏ mốc N5 ⇒ lần mở 13:15Z 16/12 (sau mốc #677) không đóng vòng ⇒ đỏ",
+   "tep": "tools/so_khoa.py",
+   "cu": "                          \"2026-12-16T08:56:12Z\", \"2026-12-20T00:28:56Z\"],",
+   "moi": "                          \"2026-12-16T08:56:12Z\"],",
+   "test": "tests/test_lh01_lh03_chot_truoc_khoa_20261220.py"
+  },
+  {
+   "ma": "LH0103-MOC-N5-TRUOC-LAN-MO",
+   "chot": "[R-28b · đóng vòng] mốc N5 đặt trước lần mở 13:15Z không đóng vòng ⇒ đỏ",
+   "tep": "tools/so_khoa.py",
+   "cu": "                          \"2026-12-16T08:56:12Z\", \"2026-12-20T00:28:56Z\"],",
+   "moi": "                          \"2026-12-16T08:56:12Z\", \"2026-12-16T13:00:00Z\"],",
+   "test": "tests/test_lh01_lh03_chot_truoc_khoa_20261220.py"
+  },
+  {
+   "ma": "LH0103-MOC-BO-LH03",
+   "chot": "[R-28b · đóng vòng] LH-03 không có mốc tăng cường ⇒ lần mở BTM G3 19/12 không đóng vòng ⇒ đỏ",
+   "tep": "tools/so_khoa.py",
+   "cu": "\"LH-03\": [MOC_BIEN_PHAP, \"2026-12-20T00:28:56Z\"],",
+   "moi": "\"LH-03\": [MOC_BIEN_PHAP],",
+   "test": "tests/test_lh01_lh03_chot_truoc_khoa_20261220.py"
+  },
+  {
+   "ma": "LH0103-MO-TA-LH03-KHONG-TRO-CHOT",
+   "chot": "mô tả biện pháp LH-03 không nêu chốt lan quyết định ⇒ đỏ",
+   "tep": "tools/so_khoa.py",
+   "cu": "\"đề tài (lan_quyet_dinh.muc_chan)\"),",
+   "moi": "\"đề tài\"),",
+   "test": "tests/test_lh01_lh03_chot_truoc_khoa_20261220.py"
+  },
+  {
+   "ma": "LH0103-DOT-CU-NHAN-N5",
+   "chot": "đợt chuẩn: phép đo của đợt nội dung G0 ĐÃ DUYỆT tự nhận luật N5 (đổi luật đợt đã duyệt) ⇒ đỏ",
+   "tep": "tools/doi_chieu_nguon_g0.py",
+   "cu": "    kq = doi_chieu(study, Path(out_dir), ban_luu=ban_luu, n5=False)",
+   "moi": "    kq = doi_chieu(study, Path(out_dir), ban_luu=ban_luu)",
+   "test": "tests/test_lh01_lh03_chot_truoc_khoa_20261220.py"
+  },
+  {
+   "ma": "LH0103-DOT-N5-XANH-GIA",
+   "chot": "đợt N5: hàng «trực tiếp» chưa chấm được N5 bị bỏ qua ⇒ DAT giả ⇒ đỏ",
+   "tep": "tools/doi_chieu_nguon_g0.py",
+   "cu": "        elif h[\"chua_do\"]:\n            chua_cham.append(",
+   "moi": "        elif False:\n            chua_cham.append(",
+   "test": "tests/test_lh01_lh03_chot_truoc_khoa_20261220.py"
+  },
+  {
+   "ma": "LH0103-DOT-N5-BO-PHEP-DO",
+   "chot": "đợt N5: phép đo bỏ câu N5 (chỉ đếm hàng chưa chấm) ⇒ khoá thiếu câu neo tiêu chuẩn ra DAT ⇒ đỏ",
+   "tep": "tools/doi_chieu_nguon_g0.py",
+   "cu": "        n5 = [x for x in h[\"chua_do\"] if x.startswith(\"N5 \")]",
+   "moi": "        n5 = []",
+   "test": "tests/test_lh01_lh03_chot_truoc_khoa_20261220.py"
+  },
+  {
+   "ma": "LH0103-DOT-QD-HONG-LA-DAT",
+   "chot": "đợt lan quyết định: bản lưu/sổ hỏng ra DAT thay vì CHUA_DO ⇒ đỏ",
+   "tep": "tools/lan_quyet_dinh.py",
+   "cu": "        return {\"ket\": CHUA_DO, \"chi_tiet\": [f\"không đo được: {exc}\"]}",
+   "moi": "        return {\"ket\": DAT, \"chi_tiet\": [f\"không đo được: {exc}\"]}",
+   "test": "tests/test_lh01_lh03_chot_truoc_khoa_20261220.py"
+  },
+  {
+   "ma": "LH0103-DOT-SO-THIEU-DOT",
+   "chot": "sổ đợt chuẩn: đợt N5 trỏ sai phép đo (dùng phép đo đợt cũ) ⇒ đỏ",
+   "tep": "config/dot_chuan_cong.json",
+   "cu": "\"ham\": \"do_tac_dong_n5\"",
+   "moi": "\"ham\": \"do_tac_dong\"",
+   "test": "tests/test_lh01_lh03_chot_truoc_khoa_20261220.py"
+  },
+  {
+   "ma": "LH0103-DOT-N5-BAN-SONG",
+   "chot": "đợt N5: đo bảng G0 SỐNG thay vì nội dung ĐÃ KHOÁ (bản lưu bất biến) ⇒ đỏ",
+   "tep": "tools/doi_chieu_nguon_g0.py",
+   "cu": "    kq = doi_chieu(study, Path(out_dir), ban_luu=ban_luu)\n    if not kq[\"hang\"]:",
+   "moi": "    kq = doi_chieu(study, Path(out_dir))\n    if not kq[\"hang\"]:",
+   "test": "tests/test_lh01_lh03_chot_truoc_khoa_20261220.py"
+  }
+ ]
+}

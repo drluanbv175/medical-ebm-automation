@@ -245,8 +245,8 @@
    "ma": "DCN-TAC-DONG-BAN-LUU",
    "chot": "[đợt chuẩn 16/12] đo tác động trên bản sống thay vì NỘI DUNG ĐÃ KHOÁ",
    "tep": "tools/doi_chieu_nguon_g0.py",
-   "cu": "    kq = doi_chieu(study, Path(out_dir), ban_luu=ban_luu)",
-   "moi": "    kq = doi_chieu(study, Path(out_dir))",
+   "cu": "    kq = doi_chieu(study, Path(out_dir), ban_luu=ban_luu, n5=False)",
+   "moi": "    kq = doi_chieu(study, Path(out_dir), n5=False)",
    "test": "tests/test_dot_chuan_20261216.py"
   },
   {
