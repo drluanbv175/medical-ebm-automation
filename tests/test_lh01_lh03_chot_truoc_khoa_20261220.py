@@ -356,7 +356,9 @@ def test_tai_dien_sau_moc_moi_nhat_lai_do(ma):
 
 
 def test_mo_ta_bien_phap_tro_dung_chot():
-    assert "doi_chieu_nguon_g0" in K.LOI_HE_THONG["LH-01"][1] and "N5" in K.LOI_HE_THONG["LH-01"][1]
-    assert "lan_quyet_dinh" in K.LOI_HE_THONG["LH-03"][1]
+    # Mô tả phải trỏ ĐÚNG hàm chốt (mô-đun.hàm), không chỉ nhắc tên tệp — hàm đó phải tồn tại thật.
+    assert "doi_chieu_nguon_g0.kiem_n5" in K.LOI_HE_THONG["LH-01"][1] and "N5" in K.LOI_HE_THONG["LH-01"][1]
+    assert "lan_quyet_dinh.muc_chan" in K.LOI_HE_THONG["LH-03"][1]
+    assert callable(D.kiem_n5) and callable(L.muc_chan)
     for tep in ("tools/doi_chieu_nguon_g0.py", "tools/lan_quyet_dinh.py", "config/quyet_dinh_moi_de_tai.json"):
         assert (ROOT / tep).is_file()
