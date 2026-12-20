@@ -69,7 +69,7 @@
     --cyan:#22d3ee; --blue:#60a5fa; --violet:#a78bfa; --teal:#2dd4bf; --pink:#f472b6; --green:#34d399; --amber:#fbbf24; --orange:#fb923c; --red:#f87171;
     /* họ thiết kế thêm 2026-09-16 (xem DESIGN_FAMILIES trong ENGINE) — 5 họ cũ TÁI DÙNG
        màu sẵn có (--teal/--violet/--blue/--cyan/--pink), chỉ 6 màu dưới đây là MỚI */
-    --sr:#818cf8; --trial:#38bdf8; --casectl:#fb7185; --caseser:#e879f9; --xsec:#a3e635; --stone:#a8a29e;
+    --sr:#818cf8; --trial:#38bdf8; --casectl:#fb7185; --caseser:#e879f9; --xsec:#a3e635; --stone:#a8a29e; --classif:#fde047;
     --g-high:#34d399; --g-mod:#fbbf24; --g-low:#fb923c; --g-vlow:#f87171; --g-na:#7689a6;
     --apply:#34d399; --consider:#fbbf24; --notyet:#fb923c; --danger:#f87171;
     --mono:ui-monospace,"SF Mono","Menlo","Consolas",monospace;
@@ -206,6 +206,7 @@
   .b-xsec{background:rgba(163,230,53,.12);color:var(--xsec);border-color:rgba(163,230,53,.25)}.b-xsec .d{background:var(--xsec)}
   .b-druglabel{background:rgba(251,146,60,.12);color:var(--orange);border-color:rgba(251,146,60,.25)}.b-druglabel .d{background:var(--orange)}
   .b-mech{background:rgba(168,162,158,.12);color:var(--stone);border-color:rgba(168,162,158,.25)}.b-mech .d{background:var(--stone)}
+  .b-classif{background:rgba(253,224,71,.12);color:var(--classif);border-color:rgba(253,224,71,.25)}.b-classif .d{background:var(--classif)}
   .b-other{background:rgba(118,137,166,.12);color:var(--muted);border-color:rgba(118,137,166,.25)}.b-other .d{background:var(--muted)}
 
   .dec{display:inline-flex;align-items:center;gap:5px;font-size:9.5px;font-weight:800;padding:2px 9px;border-radius:20px;white-space:nowrap}
@@ -220,6 +221,8 @@
 
   .effect{font-family:var(--mono);font-weight:700}.effect.fav{color:var(--g-high)}.effect.harm{color:var(--g-vlow)}.effect.ns{color:var(--ink-2)}
   .ci{color:var(--faint);font-family:var(--mono);font-size:10px}
+  .efftx{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:240px;margin-top:2px;font-size:10px;line-height:1.3;color:var(--muted);white-space:normal}
+  .efftext{margin:-4px 0 12px;font-size:11.5px;line-height:1.5;color:var(--ink-2);white-space:pre-line}
   .flag{font-size:9px;font-weight:700;color:var(--g-low);border:1px solid rgba(251,146,60,.35);background:rgba(251,146,60,.1);border-radius:4px;padding:1px 5px;margin-left:6px}
   .robmini{display:flex;gap:3px}.robmini i{width:11px;height:11px;border-radius:50%}
   .rl{background:var(--g-high)}.rs{background:var(--g-mod)}.rh{background:var(--g-vlow)}
@@ -290,6 +293,38 @@
     .top{flex-wrap:wrap;gap:8px}
     .qbar{gap:6px}
   }
+/* ▼ EBM-TRINH-BAY-CHUAN-CSS v1.1 ▼ — kiểu cho khối «Kết luận thực hành» chuẩn (nguồn: _khoi-trinh-bay-chuan.css; đồng bộ bằng
+   tools/dong_bo_khoi_trinh_bay.py). Dùng biến màu sẵn có của từng template (EW: --primary; DA: --cyan). */
+  .kl-mo{margin:0 0 6px}
+  ol.kl-y{list-style:decimal;display:block;margin:0 0 6px;padding-left:20px}
+  ol.kl-y>li{display:list-item;margin:0 0 4px;line-height:1.45}
+  ol.kl-y>li::before{content:none}
+  ol.kl-y>li::marker{color:var(--primary,var(--cyan));font-weight:700}
+  .kl-luuy{margin:6px 0;padding:6px 8px;border-left:3px solid var(--notyet,#b45309);background:var(--surface-2,transparent)}
+  .kl-luuy .kl-h{font-weight:700;font-size:.92em;margin-bottom:3px}
+  .kl-luuy ul{list-style:disc;display:block;padding-left:16px;margin:0}
+  .kl-luuy ul>li{display:list-item}
+  .kl-luuy ul>li::before{content:none}
+  details.kl-ls{margin-top:6px}
+  details.kl-ls>summary{cursor:pointer;font-weight:700;color:var(--primary,var(--cyan));font-size:.92em}
+  details.kl-ls table{border-collapse:collapse;width:100%;margin-top:4px;font-size:.92em}
+  details.kl-ls th,details.kl-ls td{border:1px solid var(--line);padding:3px 6px;text-align:left;vertical-align:top}
+  details.kl-ls td.kl-ngay{white-space:nowrap;font-variant-numeric:tabular-nums}
+  details.kl-ls .kl-cau{margin:0 0 2px}
+  .tm-p{margin:0}
+  ul.tm-y{list-style:disc;display:block;margin:0;padding-left:16px}
+  ul.tm-y>li{display:list-item;margin:0 0 2px;line-height:1.45}
+  ul.tm-y>li::before{content:none}
+  .tm-cho{margin:8px 0;padding:6px 8px;border-left:3px solid var(--danger,var(--red,#b91c1c));background:var(--surface-2,transparent)}
+  .tm-cho .kl-h{font-weight:700;font-size:.92em;margin-bottom:3px}
+  .tm-cho ul{list-style:disc;display:block;padding-left:16px;margin:0}
+  .tm-cho ul>li{display:list-item}
+  .tm-cho ul>li::before{content:none}
+  .tm-dc .tm-nhom{margin-top:6px}
+  .tm-dc .tm-nh{font-weight:700;font-size:.9em;margin-bottom:2px}
+  .tm-dc .tm-gc{margin:0 0 6px;padding-left:8px;border-left:2px solid var(--line);line-height:1.45}
+  .tm-dc .tm-gm{font-size:.85em;opacity:.75;font-variant-numeric:tabular-nums}
+/* ▲ EBM-TRINH-BAY-CHUAN-CSS ▲ */
 </style>
 </head>
 <body>
@@ -452,6 +487,7 @@ const DESIGN_FAMILIES=[
   ['CaseSeries','b-caseser','Ca lâm sàng / chuỗi ca','--caseser',['case series','ca lâm sàng','chuỗi ca']],
   ['CrossSectional','b-xsec','Cắt ngang','--xsec',['cross-sectional','cắt ngang']],
   ['Consensus','b-consensus','Đồng thuận','--pink',['consensus','đồng thuận']],
+  ['Classification','b-classif','Tiêu chuẩn phân loại / định nghĩa chính thức','--classif',['tiêu chuẩn phân loại','phân loại chính thức','định nghĩa chính thức','classification criteria','official classification','official definition']],
   ['Regulatory','b-druglabel','Nhãn thuốc / cơ quan quản lý','--orange',['nhãn thuốc','drug label','tờ hướng dẫn sử dụng','cảnh báo','dược cảnh giác','drug safety','đặc tả nguy cơ','rà soát an toàn','kết luận tín hiệu an toàn','tín hiệu an toàn','phê duyệt','regulatory']],
   ['Mechanism','b-mech','Cơ chế / dược động học','--stone',['cơ chế','pk','dược động']]
 ];
@@ -518,20 +554,20 @@ function escJs(s){return String(s??'').replace(/\\/g,'\\\\').replace(/'/g,"\\'")
 function qualityView(s){
   const src=Array.isArray(s.searchSources)?s.searchSources.join(' · '):(s.searchSources||'Chưa khai báo nguồn tìm kiếm');
   const gates=(Array.isArray(s.gates)&&s.gates.length?s.gates:QUAL_STANDARD_GATES);
-  const box=(h,v,hint)=>`<div class="qbox"><h4>${h}</h4><div class="v">${escHtml(v||'Chưa khai báo')}</div>${hint?`<div class="hint">${escHtml(hint)}</div>`:''}</div>`;
-  const gateHtml=gates.map(g=>{const st=gateState(g.status);return `<div class="gate ${st[0]}"><span class="s">${st[1]}</span><div><div class="t">${escHtml(g.label||'Cổng kiểm')}</div><div class="g">${escHtml(g.note||'—')}</div></div></div>`;}).join('');
+  const box=(h,v,hint)=>`<div class="qbox"><h4>${h}</h4><div class="v">${TBC.htmlNhanManh(v||'Chưa khai báo')}</div>${hint?`<div class="hint">${TBC.htmlNhanManh(hint)}</div>`:''}</div>`;
+  const gateHtml=gates.map(g=>{const st=gateState(g.status);return `<div class="gate ${st[0]}"><span class="s">${st[1]}</span><div><div class="t">${escHtml(g.label||'Cổng kiểm')}</div><div class="g">${TBC.htmlNhanManh(g.note||'—')}</div></div></div>`;}).join('');
   const traces=(DATA.items||[]).map(e=>{
     const ok=Boolean(e.pmid||e.doi||escUrl(e.url)||(Array.isArray(e.references)&&e.references.length));
     const trace=[e.pmid?`PMID ${e.pmid}`:'',e.doi?`DOI ${e.doi}`:'',escUrl(e.url)?'URL':'',Array.isArray(e.references)&&e.references.length?'Refs':''].filter(Boolean).join(' · ')||'Thiếu định danh';
     return `<div class="row">
       <div class="id">${escHtml(e.id||'ITEM')}</div>
-      <div><div class="name">${escHtml(e.title||'—')}</div><div class="srcx">${escHtml(e.source||'—')} · ${escHtml(e.dateVersion||'—')}</div></div>
+      <div><div class="name">${e.title?TBC.htmlNhanManh(e.title):'—'}</div><div class="srcx">${escHtml(e.source||'—')} · ${escHtml(e.dateVersion||'—')}</div></div>
       <div class="${ok?'ok2':'need2'}">${escHtml(trace)}</div>
     </div>`;
   }).join('')||'<div style="padding:12px;text-align:center;color:var(--muted)">Chưa có item chứng cứ.</div>';
   return `<details class="etd-d"><summary class="eh">▣ Chuẩn &amp; chất lượng cập nhật chứng cứ <span class="note">— bấm để mở/đóng · khoá các yêu cầu tối thiểu trước khi dùng cho thực hành lâm sàng</span></summary>
     <div class="qual-grid">
-      ${box('Khung câu hỏi',s.frame||DATA.meta.question,'PICO/PECO/PIRD/PROGRESS phải khớp mục tiêu thực hành.')}
+      ${box('Khung câu hỏi',s.frame||TBC.tachTieuDe(DATA.meta.question||'')[0],'PICO/PECO/PIRD/PROGRESS phải khớp mục tiêu thực hành.')}
       ${box('Thứ bậc nguồn',s.sourceHierarchy,'Ưu tiên nguồn tổng hợp đáng tin cậy trước nghiên cứu đơn lẻ.')}
       ${box('Độ cập nhật',s.currency||DATA.meta.updated,`Nguồn tìm kiếm: ${src}`)}
       ${box('Xác minh tự động nguồn',s.sourceVerification||'Chưa ghi trạng thái xác minh nguồn',`Cổng yêu cầu: ${s.verificationTool||'verify_dashboard.py --online --strict-sources'} · Lần xác minh: ${s.lastVerified||'chưa ghi'}`)}
@@ -597,20 +633,243 @@ function forest(e,w,h){
   return `<svg width="${w}" height="${h}" data-scale="${sc}"><line x1="${x1}" y1="2" x2="${x1}" y2="${h-2}" stroke="var(--line-2)" stroke-dasharray="2 2"/>${ci?`<line x1="${px(e.lo)}" y1="${h/2}" x2="${px(e.hi)}" y2="${h/2}" stroke="${col}" stroke-width="2"/>`:''}<rect x="${cx-3}" y="${h/2-3}" width="6" height="6" fill="${col}" transform="rotate(45 ${cx} ${h/2})"/></svg>`;
 }
 function effCell(e){
-  if(e.effect&&e.effect.hr!=null){const f=e.effect;return `<span class="effect ${f.favors?'fav':(f.favors===false?'harm':'ns')}">${f.hr.toFixed(2)}</span> <span class="ci">(${escHtml(f.ci||'')})</span>`;}
-  if(e.effectText) return `<span class="effect ns" style="font-size:10.5px">${escHtml(e.effectText)}</span>`;
+  if(e.effect&&e.effect.hr!=null){const f=e.effect;return `<span class="effect ${f.favors?'fav':(f.favors===false?'harm':'ns')}">${f.hr.toFixed(2)}</span> <span class="ci">(${escHtml(f.ci||'')})</span>${tmNgan(e,'effectText')?`<span class="efftx" title="${escHtml(tmThuong(e,'effectText'))}">${tmNgan(e,'effectText')}</span>`:''}`;}
+  if(tmNgan(e,'effectText')) return `<span class="effect ns" style="font-size:10.5px">${tmNgan(e,'effectText')}</span>`;
   return '<span class="effect ns">—</span>';
 }
 
+/* ▼ EBM-TRINH-BAY-CHUAN v1.3 ▼ — bản JavaScript của sync/skills/cap-nhat-chung-cu-y-khoa/tools/trinh_bay_chuan.py (nguồn chuẩn
+   DUY NHẤT của cấu trúc trình bày; bác sĩ 06/12/2026: mọi văn bản đồng bộ chuẩn quốc tế, đồng bộ giữa hệ thống · EndNote · Obsidian).
+   KHÔNG sửa tay khối này trong template: sửa nguồn _khoi-trinh-bay-chuan.js rồi chạy tools/dong_bo_khoi_trinh_bay.py; test
+   tools/test_trinh_bay_chuan_20261206.py đối chiếu Python ↔ JavaScript trên cùng bộ mẫu. */
+const TBC=(()=>{
+  const W='[\\p{L}\\p{N}_]';
+  const VIET_TAT=new RegExp('(?:(?<!'+W+')(?:vd|v\\.v|tr|cs|al|ts|bs|ths|pgs|gs|dr|mr|ms|no|fig|vol|tb|st|sl|n)|(?<![\\p{L}\\p{N}_–-])[A-ZĐ])\\.$','iu');
+  const MO_CAU='«("“⚠';
+  const DT='(?:bản nối tiếp|bản hợp nhất|lượt nối tiếp|bản|cập nhật|sửa|rà lại|rà soát|bổ sung|đối chiếu|đính chính)';
+  const RE_CAP_NHAT=new RegExp('^(?:\\(\\d+\\)\\s*)?'+DT+'(?!'+W+')[^.:;]{0,80}?(?<!\\d)(?:(\\d{1,2})/(\\d{1,2})/(\\d{4})|ngày (\\d{1,2}) tháng (\\d{1,2}) năm (\\d{4})|(20\\d\\d)(0[1-9]|1[0-2])([0-3]\\d))(?!\\d)','iu');
+  const RE_KIEM_CHUNG=/^cần bác sĩ kiểm chứng(?: trước khi áp dụng)?[.!…]?$/iu;
+  const THU_TU_CHU=['MỘT','HAI','BA','BỐN','NĂM','SÁU','BẢY','TÁM','CHÍN','MƯỜI'];
+  const RE_MOC=new RegExp('^(?:('+THU_TU_CHU.join('|')+')\\s*[—–:-]\\s*|\\((\\d{1,2})\\)\\s+|(\\d{1,2})[.)]\\s+(?=[^\\d\\s]))','u');
+  const RE_GHI_CHU_TIEU_DE=/\s*\(((?:cập nhật|bản nối tiếp|bản|bổ sung|sửa|rà soát|rà lại)(?![\p{L}\p{N}_])[^()]*?\d{4}[^()]*)\)\s*$/iu;
+  const RE_DOAN_EYEBROW=/(?:\s+—\s+|\s+·\s+|^)(?=(?:bản nối tiếp|bản hợp nhất|lượt nối tiếp|cập nhật|bổ sung|sửa)(?![\p{L}\p{N}_])[^·]{0,40}?\d{1,2}\/\d{1,2}\/\d{4})/giu;
+  const TIEU_DE_LUU_Y='Giới hạn và lưu ý', TIEU_DE_LICH_SU='Lịch sử cập nhật';
+  const isLower=c=>c!==c.toUpperCase()&&c===c.toLowerCase();
+  const isUpper=c=>c!==c.toLowerCase()&&c===c.toUpperCase();
+  // = str.isdigit() của Python: Nd + các chữ số «Digit» ngoài Nd (mũ, chỉ số dưới, số khoanh tròn ①…, ❶…).
+  const isDigit=c=>/^[\p{Nd}\u00B2-\u00B3\u00B9\u1369-\u1371\u19DA\u2070\u2074-\u2079\u2080-\u2089\u2460-\u2468\u2474-\u247C\u2488-\u2490\u24EA\u24F5-\u24FD\u24FF\u2776-\u277E\u2780-\u2788\u278A-\u2792]$/u.test(c);
+  const isAlpha=c=>/^\p{L}$/u.test(c);
+  const wUpper=w=>w===w.toUpperCase()&&w!==w.toLowerCase();
+  const chars=s=>Array.from(s);
+  function laDinhDanh(a,i){let p=i;while(p>0&&a[p-1]!==' ')p--;let q=i;while(q<a.length&&a[q]!==' ')q++;
+    const tok=a.slice(p,q).join('');if(tok.includes('/')||tok.includes('@')||/^(?:https?:|www\.|doi:)/i.test(tok))return true;
+    let j=i;while(j>0&&isAlpha(a[j-1]))j--;if(j<i&&isUpper(a[j]))return true;
+    const m=/^[\p{L}\p{N}]+/u.exec(a.slice(i+1).join(''));return !!(m&&Array.from(m[0]).some(isDigit));}
+  function chuanHoa(s){
+    let t=String(s==null?'':s).normalize('NFC').replace(/\s+/g,' ').trim();
+    const a=chars(t), n=a.length, ra=[];
+    for(let i=0;i<n;i++){const c=a[i];ra.push(c);
+      if(c==='.'&&i>0&&i+2<n&&(isLower(a[i-1])||isDigit(a[i-1])||')»”%'.includes(a[i-1]))&&isUpper(a[i+1])&&isAlpha(a[i+2])&&!laDinhDanh(a,i))ra.push(' ');}
+    return ra.join('');
+  }
+  function tachCau(s){
+    const a=chars(chuanHoa(s)), n=a.length, ra=[]; let bd=0, sau=0;
+    for(let i=0;i<n;i++){const c=a[i];
+      if('([{'.includes(c))sau++;
+      else if(')]}'.includes(c))sau=Math.max(0,sau-1);
+      else if('.!?'.includes(c)&&sau===0&&i+2<n&&a[i+1]===' '){const k=a[i+2];
+        if((isUpper(k)||isDigit(k)||MO_CAU.includes(k))&&!VIET_TAT.test(a.slice(bd,i+1).join(''))){ra.push(a.slice(bd,i+1).join('').trim());bd=i+2;}}}
+    const du=a.slice(bd).join('');if(du.trim())ra.push(du.trim());
+    return ra;
+  }
+  function ngayTuNhom(m){const [d,mo,y]=(m[1]?[m[1],m[2],m[3]]:m[4]?[m[4],m[5],m[6]]:[m[9],m[8],m[7]]).map(Number);
+    if(!(d>=1&&d<=31&&mo>=1&&mo<=12))return null;return [y,mo,d];}
+  function ngayCapNhat(c){const m=RE_CAP_NHAT.exec(c);return m?ngayTuNhom(m):null;}
+  function moc(c){const m=RE_MOC.exec(c);if(!m)return null;
+    const so=m[1]?THU_TU_CHU.indexOf(m[1])+1:Number(m[2]||m[3]);return [so,m[0].length];}
+  const p2=x=>String(x).padStart(2,'0');
+  // Bỏ ở cuối: khoảng trắng, «*», ký hiệu trang trí (\p{So} ⚪ 🔴 ✅, số khoanh ①, «•», bộ chọn biến thể) — cùng tập với _bo_trang_tri_cuoi.
+  const boTrangTriCuoi=x=>x.replace(/[\s*•\uFE0F\u200D\u2460-\u24FF\p{So}]+$/u,'');
+  function baoToan(goc,kq){
+    const ra=[...kq.mo_dau,...kq.y.flat(),...kq.luu_y,...kq.lich_su.flatMap(b=>b.cau)];
+    const g=goc.filter(c=>!RE_KIEM_CHUNG.test(c));
+    if(ra.length!==g.length)return false;
+    const con=[...g].sort();
+    for(const c of ra){const i=con.findIndex(x=>x===c||(x.endsWith(c)&&moc(x)&&x.slice(moc(x)[1])===c));if(i<0)return false;con.splice(i,1);}
+    return con.length===0;
+  }
+  function cauTrucKetLuan(s){
+    const goc=tachCau(s), kiem_chung=goc.some(c=>RE_KIEM_CHUNG.test(c)), cau=goc.filter(c=>!RE_KIEM_CHUNG.test(c));
+    const chinh=[], ban=[];
+    for(const c of cau){const ng=ngayCapNhat(c);if(ng)ban.push([ng,[c]]);else if(ban.length)ban[ban.length-1][1].push(c);else chinh.push(c);}
+    const luu_y=[], than=[];
+    for(const c of chinh){if(luu_y.length||c.startsWith('⚠'))luu_y.push(c);else than.push(c);}
+    const mc=than.map(moc); let mo_dau, y;
+    if(mc.some(Boolean)){const dau=mc.findIndex(Boolean);mo_dau=than.slice(0,dau);y=[];
+      for(let i=dau;i<than.length;i++){const c=than[i], m=mc[i];
+        if(m){const bo=m[0]===y.length+1?m[1]:0;y.push([Array.from(c).slice(0).join('').slice(bo)]);}else y[y.length-1].push(c);}}
+    else{mo_dau=[];y=than.map(c=>[c]);}
+    const xep=ban.map((b,i)=>i).sort((i,j)=>{const a=ban[i][0], b=ban[j][0];return (b[0]-a[0])||(b[1]-a[1])||(b[2]-a[2])||(i-j);});
+    const lich_su=xep.map(i=>({ngay:p2(ban[i][0][2])+'/'+p2(ban[i][0][1])+'/'+ban[i][0][0],cau:ban[i][1]}));
+    const kq={mo_dau,y,luu_y,lich_su,kiem_chung,bao_toan:true};
+    if(!baoToan(goc,kq))return {mo_dau:[],y:cau.map(c=>[c]),luu_y:[],lich_su:[],kiem_chung,bao_toan:false};
+    return kq;
+  }
+  function tachTieuDe(q){const t=chuanHoa(q), m=RE_GHI_CHU_TIEU_DE.exec(t);
+    if(!m||!t.slice(0,m.index).trim())return [t,''];return [t.slice(0,m.index).trimEnd(),m[1].trim()];}
+  function tachEyebrow(e){const t=chuanHoa(e);RE_DOAN_EYEBROW.lastIndex=0;
+    const vt=[...t.matchAll(RE_DOAN_EYEBROW)].map(m=>m.index);if(!vt.length)return [t,[]];
+    const dau=t.slice(0,vt[0]).trim(), doan=[];
+    vt.forEach((a,i)=>{const b=i+1<vt.length?vt[i+1]:t.length;const x=t.slice(a,b).replace(/^\s*[—·]\s*/u,'').trim();if(x)doan.push(x);});
+    return [dau,doan];}
+  const DAU_THANH=/[̣̀́̃̉]/g;
+  // v1.3 (06/12/2026): phần nguyên âm phải là MỘT VẦN có thật (cả dạng không dấu mũ/móc) — «PII», «AGREE II», «CEA» không còn bị hạ.
+  const VAN_CO_DAU='a ă â e ê i o ô ơ u ư y ai ao au ay âu ây eo êu ia iê iu oa oă oe oi oo ôi ơi ua uâ uê ui uô uơ uy ưa ưi ươ ưu yê iêu yêu oai oay oeo uây uôi uya uyê uyu ươi ươu'.split(' ');
+  const KHONG_MU=s=>s.replace(/[ăâ]/gu,'a').replace(/ê/gu,'e').replace(/[ôơ]/gu,'o').replace(/ư/gu,'u');
+  const VAN_HOP_LE=new Set([...VAN_CO_DAU,...VAN_CO_DAU.map(KHONG_MU)]);
+  const PHU_AM_DAU=['ngh','ng','nh','ch','gh','gi','kh','ph','qu','th','tr',...'bcdđghklmnprstvx'.split(''),''];
+  const RE_VAN=/^([aăâeêioôơuưy]{1,3})(?:ch|ng|nh|[cmnpt])?$/u;
+  const cauTrucAmTiet=w=>PHU_AM_DAU.some(d=>{if(!w.startsWith(d))return false;const m=RE_VAN.exec(w.slice(d.length));return !!m&&VAN_HOP_LE.has(m[1]);});
+  const VIET_TAT_AM_TIET=new Set(['DOAC','NOAC','THA','TIA','CAP','MAC','HAP','VAP','MI','PE','CI','MA','TAC','GI']);
+  const boThanh=s=>s.normalize('NFD').replace(DAU_THANH,'').normalize('NFC');
+  const laAmTiet=w=>cauTrucAmTiet(boThanh(w.toLowerCase()))&&!VIET_TAT_AM_TIET.has(w);
+  const coDau=w=>/[^\x00-\x7f]/.test(w);
+  const DANH_TU_RIENG=['Việt Nam','Hàn Quốc','Nhật Bản','Trung Quốc','Hoa Kỳ','Đông Nam Á','châu Á','châu Âu','châu Phi','châu Mỹ','Bộ Y tế','Hà Nội','Hồ Chí Minh'];
+  const DTR=new Map(DANH_TU_RIENG.map(x=>[x.toLowerCase(),x]));
+  const RE_DTR=new RegExp('(?<![\\p{L}\\p{N}_])('+[...DANH_TU_RIENG].sort((a,b)=>b.length-a.length).map(x=>x.toLowerCase()).join('|')+')(?![\\p{L}\\p{N}_])','gu');
+  const KHONG_DAU_NHAN_MANH=new Set(['NHANH','SOM','MUON','CAO','THAP','MOI','RUNG','GAN','THAN','MAU','NANG','NHE','DAI','NGAN','TOAN','SUY','NGAY','SAU','HAI']);
+  const RE_ISO=/(?<![\p{L}\p{N}_\/.\-])(20[0-9]{2})-([01][0-9])-([0-3][0-9])(?:[T ]([0-2][0-9]):([0-5][0-9])(?::[0-5][0-9](?:\.[0-9]+)?)?(Z|[+-][01][0-9]:?[0-5][0-9])?)?(?![\p{L}\p{N}_\/\-]|[.:][\p{L}\p{N}_])/gu;
+  const isoVn=(m0,y,mo,d,h,mi,z)=>{if(h&&z){const lech=z==='Z'?0:(z[0]==='+'?1:-1)*(+z.slice(1,3)*60+ +z.slice(-2));const g=new Date(Date.UTC(+y,+mo-1,+d,+h,+mi));if(g.getUTCFullYear()!==+y||g.getUTCMonth()!==+mo-1||g.getUTCDate()!==+d||g.getUTCHours()!==+h)return m0;const t=new Date(g.getTime()+(7*60-lech)*60000);return p2(t.getUTCDate())+'/'+p2(t.getUTCMonth()+1)+'/'+t.getUTCFullYear()+' '+p2(t.getUTCHours())+':'+p2(t.getUTCMinutes())+' (giờ Việt Nam)';}return d+'/'+mo+'/'+y+(h?' '+h+':'+mi:'');};
+  const camTruong=t=>{const cam=new Set();for(const m of t.matchAll(/\[[^\]]*\]|«[^»]*»/g))for(let i=m.index;i<m.index+m[0].length;i++)cam.add(i);return cam;};
+  function doanNhanManh(s){
+    let t=chuanHoa(s), cam=camTruong(t);
+    t=t.replace(RE_ISO,(m0,y,mo,d,h,mi,z,off)=>cam.has(off)?m0:isoVn(m0,y,mo,d,h,mi,z));
+    cam=camTruong(t);
+    const tu=[...t.matchAll(/\p{L}+/gu)].map(m=>[m.index,m.index+m[0].length]).filter(x=>!cam.has(x[0]));
+    const hoa=x=>{const w=t.slice(x[0],x[1]);const satSo=(x[0]>0&&isDigit(t.charAt(x[0]-1)))||(x[1]<t.length&&isDigit(t.charAt(x[1])));return Array.from(w).length>=2&&wUpper(w)&&!satSo;};
+    const hoa1=x=>{const w=t.slice(x[0],x[1]);return Array.from(w).length===1&&wUpper(w)&&coDau(w);};
+    const sat=(j,k)=>/^[ \-–]+$/.test(t.slice(tu[j][1],tu[k][0]));
+    const cum=[];let i=0;
+    while(i<tu.length){if(!(hoa(tu[i])||(hoa1(tu[i])&&i+1<tu.length&&hoa(tu[i+1])&&sat(i,i+1)))){i++;continue;}let j=i;
+      while(j+1<tu.length&&(hoa(tu[j+1])||hoa1(tu[j+1]))&&sat(j,j+1))j++;
+      const nhom=tu.slice(i,j+1), chu=nhom.map(x=>t.slice(x[0],x[1]));
+      if(chu.some(w=>Array.from(w).length>=2&&(coDau(w)||KHONG_DAU_NHAN_MANH.has(w))&&laAmTiet(w)))cum.push(nhom);i=j+1;}
+    const ra=[];let bd=0;
+    for(const nhom of cum){const a=nhom[0][0], b=nhom[nhom.length-1][1];if(a>bd)ra.push([t.slice(bd,a),false]);
+      const doan=[];let p=a;
+      for(const [x0,x1] of nhom){doan.push(t.slice(p,x0));const w=t.slice(x0,x1);doan.push(laAmTiet(w)?w.toLowerCase():w);p=x1;}
+      let chu=doan.join('').replace(RE_DTR,m=>DTR.get(m));const truoc=boTrangTriCuoi(t.slice(0,a));
+      if((!/[\p{L}\p{N}_]/u.test(truoc)||'.!?:—'.includes(truoc.slice(-1)))&&isLower(chu.charAt(0)))chu=chu.charAt(0).toUpperCase()+chu.slice(1);
+      ra.push([chu,true]);bd=b;}
+    if(bd<t.length)ra.push([t.slice(bd),false]);
+    return ra.filter(x=>x[0]);
+  }
+  const esc=x=>String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  const htmlNhanManh=s=>doanNhanManh(s).map(([x,d])=>d?'<strong>'+esc(x)+'</strong>':esc(x)).join('');
+  const vanBanThuong=s=>doanNhanManh(s).map(x=>x[0]).join('');
+  const hoaDau=s=>{const m=/^\p{L}+/u.exec(s);if(!m)return s;const w=m[0], sau=s.charAt(m[0].length);
+    if(Array.from(w).length<2||!(w===w.toLowerCase()&&w!==w.toUpperCase())||(sau&&(isDigit(sau)||sau==='=')))return s;
+    return s.charAt(0).toUpperCase()+s.slice(1);};
+  const ngayVn=s=>{const x=chuanHoa(s);RE_ISO.lastIndex=0;const mz=new RegExp('^(?:'+RE_ISO.source+')$','u').exec(x);if(mz&&mz[6])return isoVn(...mz).slice(0,10);const m=/^(\d{4})-(\d{2})-(\d{2})(?:[T ].*)?$/u.exec(x);return m?m[3]+'/'+m[2]+'/'+m[1]:x;};
+  function lichSuDayDu(conclusion,question,eyebrow){
+    const ls=cauTrucKetLuan(conclusion).lich_su.map(b=>({ngay:b.ngay,cau:[...b.cau]}));
+    const them=[];const gc=tachTieuDe(question||'')[1];if(gc)them.push(gc);them.push(...tachEyebrow(eyebrow||'')[1]);
+    for(const chu of them){const m=/(?<!\d)(\d{1,2})\/(\d{1,2})\/(\d{4})(?!\d)|ngày (\d{1,2}) tháng (\d{1,2}) năm (\d{4})/u.exec(chu);let ngay='';
+      if(m){const [d,mo,y]=(m[1]?[m[1],m[2],m[3]]:[m[4],m[5],m[6]]).map(Number);ngay=p2(d)+'/'+p2(mo)+'/'+String(y).padStart(4,'0');}
+      ls.push({ngay,cau:[chu]});}
+    const gop=new Map();let k=0;
+    for(const b of ls){if(b.ngay&&gop.has(b.ngay))gop.get(b.ngay).cau.push(...b.cau);else gop.set(b.ngay||('#'+(k++)),{ngay:b.ngay,cau:[...b.cau]});}
+    const khoa=b=>{if(!b.ngay)return [1,0,0,0];const [d,mo,y]=b.ngay.split('/').map(Number);return [0,-y,-mo,-d];};
+    return [...gop.values()].map((b,i)=>[b,i]).sort((x,y)=>{const a=khoa(x[0]), c=khoa(y[0]);for(let q=0;q<4;q++)if(a[q]!==c[q])return a[q]-c[q];return x[1]-y[1];}).map(x=>x[0]);
+  }
+  function htmlKetLuan(s,question,eyebrow){
+    const k=cauTrucKetLuan(s), ra=[];
+    for(const c of k.mo_dau)ra.push('<p class="kl-mo">'+htmlNhanManh(c)+'</p>');
+    if(k.y.length)ra.push('<ol class="kl-y">'+k.y.map(khoi=>'<li>'+khoi.map(c=>htmlNhanManh(hoaDau(c))).join(' ')+'</li>').join('')+'</ol>');
+    if(k.luu_y.length)ra.push('<div class="kl-luuy"><div class="kl-h">'+TIEU_DE_LUU_Y+'</div><ul>'+k.luu_y.map(c=>'<li>'+htmlNhanManh(c)+'</li>').join('')+'</ul></div>');
+    const ls=lichSuDayDu(s,question,eyebrow);
+    if(ls.length){const hang=ls.map(b=>'<tr><td class="kl-ngay">'+(b.ngay||'—')+'</td><td>'+b.cau.map(c=>'<div class="kl-cau">'+htmlNhanManh(hoaDau(c))+'</div>').join('')+'</td></tr>').join('');
+      ra.push('<details class="kl-ls"><summary>'+TIEU_DE_LICH_SU+' ('+ls.length+')</summary><table><thead><tr><th>Ngày</th><th>Nội dung</th></tr></thead><tbody>'+hang+'</tbody></table></details>');}
+    return ra.join('')||'—';
+  }
+  // ── trường văn bản của MỤC chứng cứ (= phan_doan / the_muc / html_doan / html_ghi_chu_muc của bản Python) ──
+  const TIEU_DE_DOI_CHIEU='Đối chiếu và lịch sử thẩm định', TIEU_DE_CHO_BAC_SI='Việc chờ bác sĩ';
+  const THE_MUC=[['action','Khuyến cáo / hành động'],['effectText','Hiệu quả và tác hại'],['gradeSource','Cơ sở phân hạng'],
+    ['gradeBy','Tổ chức phân hạng'],['monitoring','Theo dõi'],['vn','Bối cảnh Việt Nam'],['safety','An toàn / chuyển tuyến'],['flag','Lưu ý']];
+  const tenTruong=(khoa,item)=>khoa==='effectText'?((item&&item.effect)?'Hiệu số (theo nguồn)':'Tóm tắt nghiên cứu (theo nguồn)'):((THE_MUC.find(x=>x[0]===khoa)||[0,khoa])[1]);
+  const LOAI_GHI_CHU=[['cho_bac_si',TIEU_DE_CHO_BAC_SI,'cần bác sĩ (?!kiểm chứng)'],['nguon_moi','Nguồn mới hơn chưa đọc','nguồn mới hơn'],
+    ['dat_canh','Đặt cạnh (chưa phán chiều)','đặt cạnh'],['kiem_phien_ban','Kiểm phiên bản','đã kiểm phiên bản'],
+    ['vuot_qua','Kiểm vượt-qua','lượt vượt-qua'],['muc_doc','Mức đọc nguồn','(?:đã đọc toàn văn|chỉ đọc tóm tắt|đã đối chiếu toàn văn|đọc toàn văn)'],
+    ['tham_dinh','Thẩm định máy','thẩm định máy'],['ghi_chu','Ghi chú','ghi chú\\s*:'],['lich_su',TIEU_DE_LICH_SU,null]];
+  const NHAN_LOAI=Object.fromEntries(LOAI_GHI_CHU.map(x=>[x[0],x[1]]));
+  const RE_MO_GHI_CHU=LOAI_GHI_CHU.filter(x=>x[2]).map(x=>[x[0],new RegExp('^'+x[2],'iu')]);
+  const RE_VE_NOI_DUNG=/^(?:tuyệt đối \(|tóm tắt pubmed:|toàn văn(?: pmc)?\s*[:(]|đề xuất|áp dụng|phần áp dụng|chống chỉ định|cảnh báo|tương tác|thận trọng|liều\s*:)/iu;
+  const RE_NGAY_BAT_KY=/(?<!\d)(?:(\d{1,2})\/(\d{1,2})\/(\d{4})|ngày (\d{1,2}) tháng (\d{1,2}) năm (\d{4})|(20\d\d)(0[1-9]|1[0-2])([0-3]\d))(?!\d)/u;
+  const laMoGhiChu=x=>{for(const [k,r] of RE_MO_GHI_CHU)if(r.test(x))return k;return null;};
+  // v1.2 (06/12/2026): KHÔNG cắt bên trong ngoặc ( ) / [ ] — «ACG 2026 (GRADE; đọc toàn văn …): …» từng bị cắt tại «; ».
+  const doSauNgoac=s=>{let d=0;for(const ch of s){if(ch==='('||ch==='[')d++;else if((ch===')'||ch===']')&&d>0)d--;}return d;};
+  // v1.2: ghép đoạn giữ « · » (đoạn trước kết bằng . ! ? : ; ⇒ dấu cách) — bản JS của trinh_bay_chuan.noi_doan
+  function noiDoan(chinh,bien){const d=(chinh||[]).map(x=>String(x).trim()).filter(Boolean);let ra='';
+    d.forEach((x,i)=>{if(i)ra+='.!?:;'.includes(d[i-1].slice(-1))?' ':' · ';ra+=bien?bien(x):x;});return ra;}
+  function tachDoan(cau){const ra=[], phan=[];let bd0=0;
+    for(const m of cau.matchAll(/\s+·\s+/gu)){if(!doSauNgoac(cau.slice(0,m.index))){phan.push(cau.slice(bd0,m.index));bd0=m.index+m[0].length;}}
+    phan.push(cau.slice(bd0));
+    for(const x of phan){let bd=0;
+      for(const m of x.matchAll(/;\s+|\s+[—|]\s+|(?<=[.!?])\s+/gu)){if(doSauNgoac(x.slice(0,m.index)))continue;
+        const k=laMoGhiChu(x.slice(m.index+m[0].length));
+        if(k&&!(k==='dat_canh'&&m[0].includes('—'))){ra.push(x.slice(bd,m.index));bd=m.index+m[0].length;}}
+      ra.push(x.slice(bd));}
+    return ra.map(y=>y.trim()).filter(Boolean);}
+  function ngayDoan(x){const m=RE_NGAY_BAT_KY.exec(x.slice(0,160));if(!m)return '';const g=ngayTuNhom(m);return g?p2(g[2])+'/'+p2(g[1])+'/'+String(g[0]).padStart(4,'0'):'';}
+  const chuSo=s=>s.match(/[\p{L}\p{N}_]+/gu)||[];
+  const cungDay=(a,b)=>a.length===b.length&&a.every((x,i)=>x===b[i]);
+  function phanDoan(s){
+    const goc=tachCau(s), kiem_chung=goc.some(c=>RE_KIEM_CHUNG.test(c)), giu=goc.filter(c=>!RE_KIEM_CHUNG.test(c));
+    const doan=giu.flatMap(tachDoan), chinh=[], ghi_chu=[];let hien=null;
+    for(const d of doan){let k=laMoGhiChu(d);
+      if(!k&&d.includes('ĐẶT CẠNH'))k='dat_canh';
+      if(!k&&ngayCapNhat(d))k='lich_su';
+      if(k){hien={loai:k,nhan:NHAN_LOAI[k],ngay:ngayDoan(d),noi_dung:[d]};ghi_chu.push(hien);}
+      else if(hien&&!RE_VE_NOI_DUNG.test(d))hien.noi_dung.push(d);
+      else{hien=null;chinh.push(d);}}
+    const sau=[...chinh,...ghi_chu.flatMap(g=>g.noi_dung)];
+    if(!cungDay([...sau].sort(),[...doan].sort())||!cungDay(chuSo(giu.join(' ')),chuSo(doan.join(' '))))
+      return {chinh:doan,ghi_chu:[],kiem_chung,bao_toan:false};
+    return {chinh,ghi_chu,kiem_chung,bao_toan:true};
+  }
+  const khoaNgay=n=>{if(!n)return [1,0,0,0];const [d,mo,y]=n.split('/').map(Number);return [0,-y,-mo,-d];};
+  function theMuc(item){const truong=[], cho=[], dc=[];let bt=true;
+    for(const [khoa] of THE_MUC){const ten=tenTruong(khoa,item), v=item&&item[khoa];if(typeof v!=='string'||!v.trim())continue;
+      const pd=phanDoan(v);bt=bt&&pd.bao_toan;if(pd.chinh.length)truong.push([khoa,ten,pd.chinh]);
+      for(const g0 of pd.ghi_chu){const g={...g0,truong:ten};(g.loai==='cho_bac_si'?cho:dc).push(g);}}
+    const tt=Object.fromEntries(LOAI_GHI_CHU.map((x,i)=>[x[0],i]));
+    const kk=g=>[tt[g.loai],...khoaNgay(g.ngay)];
+    dc.sort((a,b)=>{const x=kk(a), y=kk(b);for(let q=0;q<5;q++)if(x[q]!==y[q])return x[q]-y[q];return 0;});
+    return {truong,cho_bac_si:cho,doi_chieu:dc,bao_toan:bt};}
+  function htmlDoan(chinh){if(!chinh||!chinh.length)return '';
+    if(chinh.length===1)return '<p class="tm-p">'+htmlNhanManh(hoaDau(chinh[0]))+'</p>';
+    return '<ul class="tm-y">'+chinh.map(c=>'<li>'+htmlNhanManh(hoaDau(c))+'</li>').join('')+'</ul>';}
+  function htmlGhiChuMuc(the){const ra=[];
+    if(the.cho_bac_si.length)ra.push('<div class="tm-cho"><div class="kl-h">⚑ '+TIEU_DE_CHO_BAC_SI+'</div><ul>'+the.cho_bac_si.map(g=>'<li>'+noiDoan(g.noi_dung,c=>htmlNhanManh(hoaDau(c)))+'</li>').join('')+'</ul></div>');
+    if(the.doi_chieu.length){const nhom=[];let loai=null;
+      for(const g of the.doi_chieu){if(g.loai!==loai){nhom.push([g.nhan,[]]);loai=g.loai;}
+        const meta=g.ngay?g.ngay+' · '+g.truong:g.truong;
+        nhom[nhom.length-1][1].push('<div class="tm-gc"><div class="tm-gm">'+esc(meta)+'</div><div>'+noiDoan(g.noi_dung,c=>htmlNhanManh(hoaDau(c)))+'</div></div>');}
+      ra.push('<details class="kl-ls tm-dc"><summary>'+TIEU_DE_DOI_CHIEU+' ('+the.doi_chieu.length+')</summary>'+nhom.map(([n,x])=>'<div class="tm-nhom"><div class="tm-nh">'+n+'</div>'+x.join('')+'</div>').join('')+'</details>');}
+    return ra.join('');}
+  return {ngayVn,chuanHoa,tachCau,cauTrucKetLuan,tachTieuDe,tachEyebrow,doanNhanManh,htmlNhanManh,vanBanThuong,lichSuDayDu,htmlKetLuan,
+    THE_MUC,tenTruong,phanDoan,noiDoan,theMuc,htmlDoan,htmlGhiChuMuc};
+})();
+/* ▲ EBM-TRINH-BAY-CHUAN ▲ */
 function renderStatic(){
-  document.title='Dashboard EBM · '+DATA.meta.question+' · Dark Analyst';
+  document.title='Dashboard EBM · '+TBC.vanBanThuong(TBC.tachTieuDe(DATA.meta.question||'')[0])+' · Dark Analyst';
   document.getElementById('status').textContent=DATA.items.length+' nguồn đã xác minh';
-  document.getElementById('upd').textContent='Cập nhật: '+(DATA.meta.updated||'');
+  document.getElementById('upd').textContent='Cập nhật: '+TBC.ngayVn(DATA.meta.updated||'');
   const p=DATA.meta.pico||{};
   document.getElementById('qbar').innerHTML=
     `<span class="lab">PICO</span>`+
-    `<span class="ptok p"><b>P</b> ${escHtml(p.P||'')}</span><span class="ptok i"><b>I</b> ${escHtml(p.I||'')}</span>`+
-    `<span class="ptok c"><b>C</b> ${escHtml(p.C||'')}</span><span class="ptok o"><b>O</b> ${escHtml(p.O||'')}</span>`;
+    `<span class="ptok p"><b>P</b> ${TBC.htmlNhanManh(p.P||'')}</span><span class="ptok i"><b>I</b> ${TBC.htmlNhanManh(p.I||'')}</span>`+
+    `<span class="ptok c"><b>C</b> ${TBC.htmlNhanManh(p.C||'')}</span><span class="ptok o"><b>O</b> ${TBC.htmlNhanManh(p.O||'')}</span>`;
   // KPI tự tính
   const it=DATA.items, c=k=>it.filter(x=>x.decision===k).length;
   const cd=d=>it.filter(x=>designFamily(x.design)===d).length;
@@ -622,7 +881,7 @@ function renderStatic(){
   document.getElementById('kpis').innerHTML=kp.map(d=>`<div class="kp"><div class="l">${d[0]}</div><div class="v ${d[2]}">${escHtml(d[1])}</div></div>`).join('');
   // Quick View — LỌC PHÒNG VỆ giống bản Evidence Workbench: bỏ gạch đầu dòng nhồi abstract ngoại ngữ;
   // "Nên làm" rỗng sau lọc → suy từ hành động item "Áp dụng ngay" (tiếng Việt thật; KHÔNG bịa).
-  const s=DATA.summary||{}, li=a=>(a||[]).map(x=>`<li>${escHtml(x)}</li>`).join('')||'<li style="color:var(--faint)">—</li>';
+  const s=DATA.summary||{}, li=a=>(a||[]).map(x=>`<li>${TBC.htmlNhanManh(x)}</li>`).join('')||'<li style="color:var(--faint)">—</li>';
   const _hasVi=t=>/[ăâđêôơưàáạảãằắặẳẵầấậẩẫèéẹẻẽềếệểễìíịỉĩòóọỏõồốộổỗờớợởỡùúụủũừứựửữỳýỵỷỹ]/i.test(t);
   const _foreign=t=>{t=String(t||'').trim();if(/^(conclusion|in conclusion|keywords?|background|objective|methods?|results?|findings?|introduction|aim|purpose)\b/i.test(t))return true;return t.split(/\s+/).length>=5&&!_hasVi(t);};
   const _clean=a=>(a||[]).filter(x=>x&&!_foreign(x));
@@ -632,19 +891,19 @@ function renderStatic(){
   let doNow=_clean(s.doNow);
   if(doNow.length===0){
     doNow=(DATA.items||[]).filter(e=>e.decision==='apply').map(e=>{
-      const a=_firstSentence(e.action||''); if(_usable(a)) return a;
-      const v=_firstSentence(e.vn||'');     return _usable(v)?v:'';
+      const a=tmChinh(e,'action')[0]||''; if(_usable(a)) return a;
+      const v=tmChinh(e,'vn')[0]||'';     return _usable(v)?v:'';
     }).filter(Boolean).slice(0,4);
   }
   document.getElementById('qv').innerHTML=`
-    <div class="qvc concl"><div class="h">✓ Kết luận thực hành</div><p>${escHtml(s.conclusion||'—')}</p></div>
-    <div class="qvc do"><div class="h">➤ Nên làm</div><ul>${li(doNow)}</ul></div>
+    <div class="qvc concl"><div class="h">✓ Kết luận thực hành</div><div class="kl">${TBC.htmlKetLuan(s.conclusion||'',DATA.meta.question,DATA.meta.eyebrow)}</div></div>
+    <div class="qvc do"><div class="h">➤ Nên làm hiện nay</div><ul>${li(doNow)}</ul></div>
     <div class="qvc dont"><div class="h">⊘ Không nên / giới hạn</div><ul>${li(_clean(s.dontDo))}</ul></div>
     <div class="qvc flag"><div class="h">⚑ Cờ đỏ / chuyển tuyến</div><ul>${li(_clean(s.redFlags))}</ul></div>`;
   // GRADE Evidence-to-Decision (tùy chọn)
   const etd=DATA.etd, etdEl=document.getElementById('etd');
   if(etd){
-    const cell=(label,val,tag)=>`<div class="etd-c"><div class="l">${label}${tag==='src'?'<span class="src">nguồn</span>':tag==='op'?'<span class="op">vận hành</span>':''}</div><div class="v">${escHtml(val||'—')}</div></div>`;
+    const cell=(label,val,tag)=>`<div class="etd-c"><div class="l">${label}${tag==='src'?'<span class="src">nguồn</span>':tag==='op'?'<span class="op">vận hành</span>':''}</div><div class="v">${TBC.htmlNhanManh(val||'—')}</div></div>`;
     etdEl.innerHTML=`<details class="etd-d"><summary class="eh">⚖ GRADE Evidence-to-Decision <span class="note">— bấm để mở/đóng · "nguồn" = từ chứng cứ đã xác minh · "vận hành" = đánh giá của người tổng hợp</span></summary>
       <div class="etd-grid">
         ${cell('Vấn đề ưu tiên',etd.problem,'op')}
@@ -658,7 +917,7 @@ function renderStatic(){
         ${cell('Chấp nhận',etd.acceptability,'op')}
         ${cell('Khả thi',etd.feasibility,'op')}
       </div>
-      ${etd.recommendation?`<div class="etd-rec"><div class="rh">➤ Khuyến cáo (đánh giá vận hành)${etd.strength?`<span class="str">${escHtml(etd.strength==='strong'?'Mạnh':'Có điều kiện')}</span>`:''}</div><div class="rv">${escHtml(etd.recommendation)}</div></div>`:''}</details>`;
+      ${etd.recommendation?`<div class="etd-rec"><div class="rh">➤ Khuyến cáo (đánh giá vận hành)${etd.strength?`<span class="str">${escHtml(etd.strength==='strong'?'Mạnh':'Có điều kiện')}</span>`:''}</div><div class="rv">${TBC.htmlNhanManh(etd.recommendation)}</div></div>`:''}</details>`;
     etdEl.style.display='';
   }
   // Lớp 4 — Chuẩn & chất lượng: chỉ hiện khi DATA.standards có khai báo (tương thích ngược
@@ -701,7 +960,7 @@ function render(){
       :'<span style="color:var(--faint);font-size:10px">—</span>';
     rows.push(`<tr class="main-row ${state.open===e.id?'open':''}" onclick="toggle('${escJs(e.id)}')">
       <td><span class="twist">▸</span></td>
-      <td><div class="ttl">${escHtml(e.title)}${e.flag?`<span class="flag">⚑ ${escHtml(e.flag)}</span>`:''}<div class="sub">${escHtml(e.source)} · <span class="idtag">${escHtml(e.id)}</span>${e.pmid?` · PMID <span class="pmid">${escHtml(e.pmid)}</span>`:''}</div></div></td>
+      <td><div class="ttl">${TBC.htmlNhanManh(e.title)}${tmNgan(e,'flag')?`<span class="flag">⚑ ${tmNgan(e,'flag')}</span>`:''}<div class="sub">${escHtml(e.source)} · <span class="idtag">${escHtml(e.id)}</span>${e.pmid?` · PMID <span class="pmid">${escHtml(e.pmid)}</span>`:''}</div></div></td>
       <td><span class="dec ${dec[0]}"><span class="d"></span>${dec[1]}</span></td>
       <td><span class="badge ${dm[0]}" title="${escHtml(e.design||'')}"><span class="d"></span>${dm[1]}</span></td>
       <td>${effCell(e)}</td>
@@ -714,8 +973,10 @@ function render(){
 }
 function expandRow(e){
   const FL=e.frameLabels||{P:'P',I:'I',C:'C',O:'O'};
-  const picoRows=['P','I','C','O'].map(k=>{const d=(e.pico||{})[k]||['—','match'];return `<div class="pico-r"><span class="k k${k}">${escHtml(FL[k]||k)}</span><span class="v">${escHtml(d[0])} ${d[1]==='match'?'<span class="ok">✓</span>':'<span class="no">⚠</span>'}</span></div>`;}).join('');
+  const picoRows=['P','I','C','O'].map(k=>{const d=(e.pico||{})[k]||['—','match'];return `<div class="pico-r"><span class="k k${k}">${escHtml(FL[k]||k)}</span><span class="v">${TBC.htmlNhanManh(d[0])} ${d[1]==='match'?'<span class="ok">✓</span>':'<span class="no">⚠</span>'}</span></div>`;}).join('');
   const f=e.effect, fSc=f?effectScale(f):'ratio';
+  /* Thẻ mục chuẩn (TBC.theMuc) — cùng tên/thứ tự trường với Evidence Workbench, Word và Obsidian. */
+  const thx=TBC.theMuc(e), tmH=k=>{const x=thx.truong.find(t=>t[0]===k);return x?TBC.htmlDoan(x[2]):'';}, gcH=TBC.htmlGhiChuMuc(thx);
   const robEsFull=robEntries(e.rob);
   const robFull=robEsFull?robEsFull.map(([d,r])=>`<div class="r"><span>${escHtml(d)}</span><i class="${RM[r][0]}">${RM[r][1]}</i></div>`).join('')
     :(typeof e.rob==='string'&&e.rob.trim())?`<div class="robtext">${escHtml(e.rob)}</div>`
@@ -730,25 +991,29 @@ function expandRow(e){
     <div class="exp-col">
       <h5>∑ Số liệu & thẩm định</h5>
       <div class="kv">
-        <div class="c"><div class="l">Hiệu số (nguồn)</div><div class="n ${(f&&f.favors)?'gr':''}">${(f&&f.hr!=null)?f.hr.toFixed(2)+' ('+escHtml(f.ci||'')+')':escHtml(e.effectText||'—')}</div></div>
-        <div class="c"><div class="l">Quần thể</div><div class="n" style="font-size:11px">${escHtml(e.population||'—')}</div></div>
+        <div class="c"><div class="l">Hiệu số (nguồn)</div><div class="n ${(f&&f.favors)?'gr':''}">${(f&&f.hr!=null)?f.hr.toFixed(2)+' ('+escHtml(f.ci||'')+')':(tmNgan(e,'effectText')||'—')}</div></div>
+        <div class="c"><div class="l">Quần thể</div><div class="n" style="font-size:11px">${e.population?TBC.htmlNhanManh(e.population):'—'}</div></div>
       </div>
+      ${(f&&f.hr!=null&&tmH('effectText'))?`<div class="efftext">${tmH('effectText')}</div>`:''}
       <div class="kvline">
         <div class="r"><span class="k">Thiết kế</span><span class="v">${escHtml(e.design||'—')}</span></div>
-        <div class="r"><span class="k">Grading nguồn</span><span class="v">${escHtml(e.gradeSource||'Nguồn không cung cấp phân hạng')}</span></div>
+        <div class="r"><span class="k">Cơ sở phân hạng</span><span class="v">${tmH('gradeSource')||'Nguồn không cung cấp phân hạng'}</span></div>
+        ${tmH('gradeBy')?`<div class="r"><span class="k">Tổ chức phân hạng</span><span class="v">${tmH('gradeBy')}</span></div>`:''}
       </div>
       <h5>◉ Nguy cơ sai lệch (RoB 2)</h5>
       <div class="robfull">${robFull}</div>
     </div>
     <div class="exp-col">
       <h5>➤ Áp dụng lâm sàng</h5>
-      <div class="apply"><div class="h">💡 Hành động</div>${escHtml(e.action||'—')}</div>
+      <div class="apply"><div class="h">💡 Khuyến cáo / hành động</div>${tmH('action')||'—'}</div>
       <div class="kvline" style="margin-top:10px">
-        <div class="r"><span class="k">Monitoring</span><span class="v">${escHtml(e.monitoring||'—')}</span></div>
+        <div class="r"><span class="k">Theo dõi</span><span class="v">${tmH('monitoring')||'—'}</span></div>
         <div class="r"><span class="k">Nhóm</span><span class="v">${escHtml((e.groups||[]).map(g=>GROUP_META[g]||g).join(', ')||'—')}</span></div>
-        <div class="r"><span class="k">Việt Nam</span><span class="v">${escHtml(e.vn||'—')}</span></div>
+        <div class="r"><span class="k">Bối cảnh Việt Nam</span><span class="v">${tmH('vn')||'—'}</span></div>
       </div>
-      ${e.safety?`<div class="safety"><div class="h">⚑ An toàn / chuyển tuyến</div>${escHtml(e.safety)}</div>`:''}
+      ${tmH('safety')?`<div class="safety"><div class="h">⚑ An toàn / chuyển tuyến</div>${tmH('safety')}</div>`:''}
+      ${tmH('flag')?`<div class="safety"><div class="h">⚠ Lưu ý</div>${tmH('flag')}</div>`:''}
+      ${gcH}
       <div class="srcs">
         ${e.pmid?`<a href="https://pubmed.ncbi.nlm.nih.gov/${encodeURIComponent(e.pmid)}/" target="_blank" rel="noopener"><span class="t pm">PMID</span> ${escHtml(e.pmid)}</a>`:''}
         ${e.doi?`<a href="https://doi.org/${encodeURIComponent(e.doi)}" target="_blank" rel="noopener"><span class="t doi">DOI</span> mở</a>`:''}
@@ -758,6 +1023,11 @@ function expandRow(e){
     </div>
   </div></td></tr>`;
 }
+/* Trường văn bản của mục qua nguồn chuẩn TBC: tách ghi chú vận hành (đặt cạnh, kiểm phiên bản, đọc toàn văn…) khỏi nội dung; chữ hoa
+   nhấn mạnh ⇒ chữ thường in đậm. Không tự trình bày trường mục bằng escHtml(e.<trường>) — luật chuẩn trình bày toàn hệ 06/12/2026. */
+function tmChinh(e,k){const v=e&&e[k];return (typeof v==='string'&&v.trim())?TBC.phanDoan(v).chinh:[];}
+function tmNgan(e,k){return tmChinh(e,k).map(c=>TBC.htmlNhanManh(c)).join(' ');}
+function tmThuong(e,k){return tmChinh(e,k).map(c=>TBC.vanBanThuong(c)).join(' ');}
 function toggle(id){state.open=state.open===id?null:id;render();}
 
 renderStatic();render();
