@@ -54,6 +54,12 @@
    "hieu_luc": "2026-12-20",
    "trang_thai": "hieu_luc",
    "duyet": "bác sĩ duyệt nguyên văn «Duyệt A» (2026-12-20, trong phiên Claude) cho gói audit/GOI-QUYET-DINH-CHOT-TRUOC-KHOA-LH01-LH03_20261220.md (repo gốc, TQ-11/TQ-12); lựa chọn A = «Duyệt cả hai luật: hai đợt chuyển sang «hieu_luc» từ ngày gộp; gộp PR yk + gốc»; kích hoạt = gộp PR drluanbv175/medical-ebm-automation#722 + gốc drluanbv175/EBM-drluanbv175#840",
+   "doi_tuong_duyet": {
+    "goi": "audit/GOI-QUYET-DINH-CHOT-TRUOC-KHOA-LH01-LH03_20261220.md (repo gốc, bản đã trình = commit b1a25a16)",
+    "sha256_goi": "aded7fbf63a91eeea016aad0d4386af0a94cd334866b133685b93630219a596a",
+    "commit_ma_da_duyet": "1b3ef8cc690b02ba4c67e9541442910f222ddb96",
+    "ghi_chu": "Đối tượng của lời duyệt. Gói hoặc luật (doi_chieu_nguon_g0.kiem_n5, lan_quyet_dinh, sổ quyết định) đổi nội dung sau commit này ⇒ lời duyệt không phủ phần đổi — trình duyệt lại (NTD: quyết định gắn băm)."
+   },
    "phep_do": {
     "mo_dun": "doi_chieu_nguon_g0",
     "ham": "do_tac_dong_n5"
@@ -79,6 +85,12 @@
    "hieu_luc": "2026-12-20",
    "trang_thai": "hieu_luc",
    "duyet": "bác sĩ duyệt nguyên văn «Duyệt A» (2026-12-20, trong phiên Claude) cho gói audit/GOI-QUYET-DINH-CHOT-TRUOC-KHOA-LH01-LH03_20261220.md (repo gốc, TQ-11/TQ-12); lựa chọn A = «Duyệt cả hai luật: hai đợt chuyển sang «hieu_luc» từ ngày gộp; gộp PR yk + gốc»; kích hoạt = gộp PR drluanbv175/medical-ebm-automation#722 + gốc drluanbv175/EBM-drluanbv175#840",
+   "doi_tuong_duyet": {
+    "goi": "audit/GOI-QUYET-DINH-CHOT-TRUOC-KHOA-LH01-LH03_20261220.md (repo gốc, bản đã trình = commit b1a25a16)",
+    "sha256_goi": "aded7fbf63a91eeea016aad0d4386af0a94cd334866b133685b93630219a596a",
+    "commit_ma_da_duyet": "1b3ef8cc690b02ba4c67e9541442910f222ddb96",
+    "ghi_chu": "Đối tượng của lời duyệt. Gói hoặc luật (doi_chieu_nguon_g0.kiem_n5, lan_quyet_dinh, sổ quyết định) đổi nội dung sau commit này ⇒ lời duyệt không phủ phần đổi — trình duyệt lại (NTD: quyết định gắn băm)."
+   },
    "phep_do": {
     "mo_dun": "lan_quyet_dinh",
     "ham": "do_tac_dong"
