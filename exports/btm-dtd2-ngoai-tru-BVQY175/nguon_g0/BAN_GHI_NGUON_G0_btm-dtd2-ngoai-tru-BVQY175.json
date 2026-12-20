@@ -2502,9 +2502,23 @@
       "khai_niem",
       "cach_do"
      ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "Tiêu chuẩn chọn ≥ 18 tuổi, ĐTĐ típ 2, điều trị ngoại trú tại bệnh viện Lê Văn Thịnh.",
+     "ung_ho": [
+      "quan_the"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "Tiêu chuẩn loại trừ Thai kỳ, bệnh cấp cứu, không đồng ý tham gia.",
+     "ung_ho": [
+      "quan_the"
+     ]
     }
    ],
-   "ghi_chu": "Tỷ lệ BTM theo KDIGO, ca mới được xét nghiệm lặp lại sau 3 tháng để xác nhận ⇒ phụ 1; ĐTĐ típ 2 ngoại trú ⇒ cùng quần thể."
+   "ghi_chu": "Tỷ lệ BTM theo KDIGO, ca mới được xét nghiệm lặp lại sau 3 tháng để xác nhận ⇒ phụ 1; ĐTĐ típ 2 ngoại trú ⇒ cùng quần thể. | N5 20/12/2026: tiêu chuẩn chọn (≥ 18 tuổi, ĐTĐ típ 2 ngoại trú) và loại trừ (thai kỳ, bệnh cấp cứu, không đồng ý) không thu hẹp quần thể so với đề tài (đề tài cũng loại thai kỳ) ⇒ giữ «cung»."
   },
   "doi:10.34071/jmp.2026.5.914": {
    "thuc_nghiem": true,

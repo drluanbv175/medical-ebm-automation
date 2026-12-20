@@ -824,9 +824,16 @@
       "cap_so",
       "quan_the"
      ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "Study Inclusion and Exclusion Criteria Studies that have evaluated the levels or associated factors regarding outpatient satisfaction in Chinese tertiary hospitals are included, with no language or study design restrictions.",
+     "ung_ho": [
+      "quan_the"
+     ]
     }
    ],
-   "ghi_chu": "Tổng quan hệ thống về mức hài lòng của người bệnh ngoại trú và yếu tố liên quan (bệnh viện tuyến ba Trung Quốc), có số liệu tổng hợp số nghiên cứu–số người ⇒ đúng khái niệm chính, cùng quần thể (khác nước)."
+   "ghi_chu": "Tổng quan hệ thống về mức hài lòng của người bệnh ngoại trú và yếu tố liên quan (bệnh viện tuyến ba Trung Quốc), có số liệu tổng hợp số nghiên cứu–số người ⇒ đúng khái niệm chính, cùng quần thể (khác nước). | N5 20/12/2026: tiêu chuẩn chọn của tổng quan là nghiên cứu về hài lòng người bệnh ngoại trú bệnh viện tuyến ba (đề tài cũng ở bệnh viện tuyến cuối) ⇒ giữ «cung»."
   },
   "PMID 33116425": {
    "thuc_nghiem": true,
@@ -950,9 +957,23 @@
      "ung_ho": [
       "cach_do"
      ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "The criteria for inclusion in this study were as follows: (1) those who were patients;",
+     "ung_ho": [
+      "quan_the"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "(2) at least 18 years old.",
+     "ung_ho": [
+      "quan_the"
+     ]
     }
    ],
-   "ghi_chu": "Hài lòng chung với dịch vụ lần khám hỏi bằng MỘT câu năm mức rồi nhị phân hoá ⇒ đúng kết cục chính; người bệnh ngoại trú trạm y tế xã và bệnh viện huyện (khác bối cảnh vẫn cùng quần thể)."
+   "ghi_chu": "Hài lòng chung với dịch vụ lần khám hỏi bằng MỘT câu năm mức rồi nhị phân hoá ⇒ đúng kết cục chính; người bệnh ngoại trú trạm y tế xã và bệnh viện huyện (khác bối cảnh vẫn cùng quần thể). | N5 20/12/2026: tiêu chuẩn chọn là người bệnh ≥ 18 tuổi, không thu hẹp quần thể ⇒ giữ «cung»."
   },
   "PMID 34163271": {
    "thuc_nghiem": true,
@@ -1190,9 +1211,16 @@
       "khai_niem",
       "quan_the"
      ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "The researchers included data from participants older than 18 years of age.",
+     "ung_ho": [
+      "quan_the"
+     ]
     }
    ],
-   "ghi_chu": "Đo hài lòng của người bệnh NGOẠI TRÚ theo lĩnh vực (cơ sở vật chất, chuyên môn, thái độ) — đúng kết cục phụ điểm hài lòng theo lĩnh vực; trạm y tế xã chỉ là khác bối cảnh ⇒ cùng quần thể (thang 18/11). Tổng 300 người (100 mỗi trạm) (CAPA-20261214-01)."
+   "ghi_chu": "Đo hài lòng của người bệnh NGOẠI TRÚ theo lĩnh vực (cơ sở vật chất, chuyên môn, thái độ) — đúng kết cục phụ điểm hài lòng theo lĩnh vực; trạm y tế xã chỉ là khác bối cảnh ⇒ cùng quần thể (thang 18/11). Tổng 300 người (100 mỗi trạm) (CAPA-20261214-01). | N5 20/12/2026: tiêu chuẩn chọn chỉ là người bệnh ngoại trú > 18 tuổi ⇒ giữ «cung» (trạm y tế xã là khác bối cảnh)."
   },
   "PMID 38903303": {
    "thuc_nghiem": true,
@@ -1527,9 +1555,16 @@
      "ung_ho": [
       "quan_the"
      ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "All primary studies that investigated the level of patient satisfaction and the associated factors with OPD health services at public hospitals in Ethiopia were included in this systematic review and meta-analysis.",
+     "ung_ho": [
+      "quan_the"
+     ]
     }
    ],
-   "ghi_chu": "Phân tích gộp TỶ LỆ hài lòng chung với dịch vụ khoa khám bệnh ngoại trú (loại nghiên cứu chỉ đo một khâu) ⇒ đúng kết cục phụ tỷ lệ hài lòng; người bệnh ngoại trú bệnh viện công (khác nước)."
+   "ghi_chu": "Phân tích gộp TỶ LỆ hài lòng chung với dịch vụ khoa khám bệnh ngoại trú (loại nghiên cứu chỉ đo một khâu) ⇒ đúng kết cục phụ tỷ lệ hài lòng; người bệnh ngoại trú bệnh viện công (khác nước). | N5 20/12/2026: tiêu chuẩn chọn của tổng quan là nghiên cứu về hài lòng người bệnh khoa khám bệnh ngoại trú bệnh viện công ⇒ giữ «cung» (khác nước)."
   },
   "PMID 41162961": {
    "thuc_nghiem": true,
@@ -1620,9 +1655,16 @@
      "ung_ho": [
       "cach_do"
      ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "Eligible participants included all outpatients who had completed the clinical examination process and were either waiting for payment or medication.",
+     "ung_ho": [
+      "quan_the"
+     ]
     }
    ],
-   "ghi_chu": "Bộ câu hỏi chuẩn quốc gia của Bộ Y tế, điểm hài lòng theo năm lĩnh vực A–E ở người bệnh ngoại trú ⇒ đúng kết cục phụ theo lĩnh vực, cùng quần thể."
+   "ghi_chu": "Bộ câu hỏi chuẩn quốc gia của Bộ Y tế, điểm hài lòng theo năm lĩnh vực A–E ở người bệnh ngoại trú ⇒ đúng kết cục phụ theo lĩnh vực, cùng quần thể. | N5 20/12/2026: tiêu chuẩn chọn trùng đề tài (người bệnh ngoại trú đã hoàn tất khám, đang chờ thanh toán hoặc thuốc) ⇒ giữ «cung»."
   },
   "PMID 7612579": {
    "thuc_nghiem": true,
@@ -1800,9 +1842,23 @@
      "ung_ho": [
       "khai_niem"
      ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "Tuổi ≥ 18 tuổi, không phân biệt giới tính, hoặc lý do khám bệnh.",
+     "ung_ho": [
+      "quan_the"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "Tiêu chí loại trừ bao gồm: Người bệnh không đủ năng lực hành vi hoặc không có khả năng tự điền khảo sát, chẳng hạn như những người mắc các vấn đề về tâm lý hoặc thể chất nghiêm trọng;",
+     "ung_ho": [
+      "quan_the"
+     ]
     }
    ],
-   "ghi_chu": "Điểm hài lòng theo tiêu chí của phiếu ngoại trú Bộ Y tế, người bệnh tự điền trực tuyến sau khám ⇒ kết cục phụ theo lĩnh vực; người bệnh ngoại trú ≥ 18 tuổi ⇒ cùng quần thể."
+   "ghi_chu": "Điểm hài lòng theo tiêu chí của phiếu ngoại trú Bộ Y tế, người bệnh tự điền trực tuyến sau khám ⇒ kết cục phụ theo lĩnh vực; người bệnh ngoại trú ≥ 18 tuổi ⇒ cùng quần thể. | N5 20/12/2026: tiêu chuẩn chọn ≥ 18 tuổi, mọi lý do khám; loại trừ (không tự điền được, không đồng ý, chưa hoàn tất quy trình khám) tương ứng tiêu chuẩn đề tài ⇒ giữ «cung»."
   },
   "doi:10.51403/0868-2836/2021/78": {
    "thuc_nghiem": true,
@@ -1881,9 +1937,16 @@
      "ung_ho": [
       "khai_niem"
      ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "Đối tượng, thời gian, địa điểm - Đối tượng: NB đến khám bệnh, đồng ý tham gia khảo sát, có khả năng giao tiếp và trả lời các câu hỏi trong phiếu.",
+     "ung_ho": [
+      "quan_the"
+     ]
     }
    ],
-   "ghi_chu": "Điểm hài lòng theo từng nội dung và điểm chung (trung bình cộng các mục, Likert 5) từ phiếu Bộ Y tế rút gọn ⇒ kết cục phụ theo lĩnh vực; người bệnh khám tại Khoa Khám bệnh đa khoa ⇒ cùng quần thể. Bài không nói rõ phỏng vấn hay tự điền."
+   "ghi_chu": "Điểm hài lòng theo từng nội dung và điểm chung (trung bình cộng các mục, Likert 5) từ phiếu Bộ Y tế rút gọn ⇒ kết cục phụ theo lĩnh vực; người bệnh khám tại Khoa Khám bệnh đa khoa ⇒ cùng quần thể. Bài không nói rõ phỏng vấn hay tự điền. | N5 20/12/2026: tiêu chuẩn chọn là người bệnh đến khám, đồng ý, giao tiếp được — trùng tiêu chuẩn đề tài ⇒ giữ «cung»."
   },
   "doi:10.52163/yhc.v64i6.841": {
    "thuc_nghiem": true,
