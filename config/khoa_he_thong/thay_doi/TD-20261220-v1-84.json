@@ -1,0 +1,34 @@
+{
+ "ma": "TD-20261220-v1-84",
+ "phien_ban": 1,
+ "luc": "2026-12-20T00:05:27Z",
+ "ly_do": "Chốt verify_exports_integrity báo 2 LỖI CHẶN giả: regex DOI thiếu ranh giới trước «doi:» nên bắt nhầm mã lý do NOI_DUNG_DA_DOI («nội dung đã đổi») trong GIAI_TRINH_SO_CAI_…C1a.md; thêm ranh giới (?<![A-Za-z0-9_]), DOI sai thật vẫn bị bắt; exports thật 2 lỗi chặn → 0",
+ "tep": [
+  "tools/verify_exports_integrity.py",
+  "tests/test_verify_exports_integrity_20261220_doi_ranh_gioi.py",
+  "config/dot_bien/exports-doi-ranh-gioi-20261220.json"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "1fc1e163"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "29393348"
+  },
+  {
+   "loai": "tieu_chi",
+   "gia_tri": "tests/test_verify_exports_integrity_20261220_doi_ranh_gioi.py"
+  },
+  {
+   "loai": "lenh",
+   "gia_tri": "python tools/kiem_dot_bien_dinh_ky.py --chi EXP-DOI-RANH-GIOI"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}
