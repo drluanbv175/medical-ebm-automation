@@ -5,7 +5,7 @@
    "ma": "LH0103-N5-BO-GOI",
    "chot": "N5: không gọi luật quần thể cho nhãn «trực tiếp» ⇒ bản ghi cũ vmj.v540 lọt khoá ⇒ đỏ",
    "tep": "tools/doi_chieu_nguon_g0.py",
-   "cu": "    if not thieu and nhan == \"truc_tiep\" and \"quan_the\" in quyet:",
+   "cu": "    if n5 and not thieu and nhan == \"truc_tiep\" and \"quan_the\" in quyet:",
    "moi": "    if False:",
    "test": "tests/test_lh01_lh03_chot_truoc_khoa_20261220.py"
   },
@@ -175,6 +175,46 @@
    "tep": "tools/so_khoa.py",
    "cu": "\"đề tài (lan_quyet_dinh.muc_chan)\"),",
    "moi": "\"đề tài\"),",
+   "test": "tests/test_lh01_lh03_chot_truoc_khoa_20261220.py"
+  },
+  {
+   "ma": "LH0103-DOT-CU-NHAN-N5",
+   "chot": "đợt chuẩn: phép đo của đợt nội dung G0 ĐÃ DUYỆT tự nhận luật N5 (đổi luật đợt đã duyệt) ⇒ đỏ",
+   "tep": "tools/doi_chieu_nguon_g0.py",
+   "cu": "    kq = doi_chieu(study, Path(out_dir), ban_luu=ban_luu, n5=False)",
+   "moi": "    kq = doi_chieu(study, Path(out_dir), ban_luu=ban_luu)",
+   "test": "tests/test_lh01_lh03_chot_truoc_khoa_20261220.py"
+  },
+  {
+   "ma": "LH0103-DOT-N5-XANH-GIA",
+   "chot": "đợt N5: hàng «trực tiếp» chưa chấm được N5 bị bỏ qua ⇒ DAT giả ⇒ đỏ",
+   "tep": "tools/doi_chieu_nguon_g0.py",
+   "cu": "        elif h[\"chua_do\"]:\n            chua_cham.append(",
+   "moi": "        elif False:\n            chua_cham.append(",
+   "test": "tests/test_lh01_lh03_chot_truoc_khoa_20261220.py"
+  },
+  {
+   "ma": "LH0103-DOT-N5-BO-PHEP-DO",
+   "chot": "đợt N5: phép đo bỏ câu N5 (chỉ đếm hàng chưa chấm) ⇒ khoá thiếu câu neo tiêu chuẩn ra DAT ⇒ đỏ",
+   "tep": "tools/doi_chieu_nguon_g0.py",
+   "cu": "        n5 = [x for x in h[\"chua_do\"] if x.startswith(\"N5 \")]",
+   "moi": "        n5 = []",
+   "test": "tests/test_lh01_lh03_chot_truoc_khoa_20261220.py"
+  },
+  {
+   "ma": "LH0103-DOT-QD-HONG-LA-DAT",
+   "chot": "đợt lan quyết định: bản lưu/sổ hỏng ra DAT thay vì CHUA_DO ⇒ đỏ",
+   "tep": "tools/lan_quyet_dinh.py",
+   "cu": "        return {\"ket\": CHUA_DO, \"chi_tiet\": [f\"không đo được: {exc}\"]}",
+   "moi": "        return {\"ket\": DAT, \"chi_tiet\": [f\"không đo được: {exc}\"]}",
+   "test": "tests/test_lh01_lh03_chot_truoc_khoa_20261220.py"
+  },
+  {
+   "ma": "LH0103-DOT-SO-THIEU-DOT",
+   "chot": "sổ đợt chuẩn: đợt N5 trỏ sai phép đo (dùng phép đo đợt cũ) ⇒ đỏ",
+   "tep": "config/dot_chuan_cong.json",
+   "cu": "\"ham\": \"do_tac_dong_n5\"",
+   "moi": "\"ham\": \"do_tac_dong\"",
    "test": "tests/test_lh01_lh03_chot_truoc_khoa_20261220.py"
   }
  ]

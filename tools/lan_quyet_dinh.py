@@ -187,6 +187,17 @@ def muc_chan(study: str, gate: str, out_dir: Path, toi_da: int = 8) -> Tuple[Lis
              for x in trai], kq["lich_su"][:toi_da])
 
 
+def do_tac_dong(study: str, gate: str, out_dir: Path, ban_luu: str) -> Dict[str, Any]:
+    """Phép đo của đợt chuẩn «lan quyết định» (DC-20261220-QD-LAN) cho `dot_chuan.py tac-dong`: quét NỘI DUNG ĐÃ KHOÁ
+    (bản lưu bất biến `ban_luu`) tìm câu trái quyết định áp mọi đề tài. Sổ/bản lưu hỏng ⇒ CHUA_DO (không «đạt»)."""
+    try:
+        kq = quet_khau(study, gate, Path(out_dir), ban_luu=ban_luu)
+    except (OSError, ValueError) as exc:
+        return {"ket": CHUA_DO, "chi_tiet": [f"không đo được: {exc}"]}
+    chi = [f"{len(kq['trai'])} câu trái · {len(kq['lich_su'])} câu lịch sử (tài liệu trước ngày quyết định)"]
+    return {"ket": kq["ket"], "chi_tiet": chi + kq["trai"][:8]}
+
+
 # ── danh sách tác động trên mọi đề tài ───────────────────────────────────────────────────────────────────────────
 def _de_tai_that(exports: Path) -> List[str]:
     import so_khoa as K  # noqa: PLC0415

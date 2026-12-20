@@ -183,6 +183,68 @@ def test_kiem_n5_don_vi():
 # ── LH-03 · Q1: nội dung khoá không còn câu trái quyết định áp mọi đề tài ─────────────────────────────────────────
 G3_V2 = "| `nguoi_trich` | Người trích — Bản trích lại 10% nhập vào một dự án REDCap riêng dùng chung từ điển này |"
 G3_V3 = "| `nguoi_trich` | Người trích — Bản trích lại 10% nhập vào kho nhập liệu riêng dùng chung từ điển này |"
+# ── đợt chuẩn: mỗi đợt đo ĐÚNG luật của nó (N5 có đợt riêng, đợt nội dung G0 đã duyệt giữ nguyên phép đo) ────────
+def _luu_g0(out: Path, so: int = 7) -> str:
+    """Chép bảng G0 sống vào bản lưu bất biến vN (nơi phép đo đợt chuẩn đọc nội dung ĐÃ KHOÁ)."""
+    dich = D.tep_bang(out, ST, f"v{so}")
+    dich.parent.mkdir(parents=True, exist_ok=True)
+    dich.write_text(D.tep_bang(out, ST).read_text(encoding="utf-8"), encoding="utf-8", newline="\n")
+    return f"v{so}"
+
+
+def test_dot_noi_dung_g0_da_duyet_khong_bi_n5_doi_ket_qua(tmp_path):
+    """DC-20261216-G0-NOI-DUNG đã duyệt trước N5 ⇒ phép đo của nó KHÔNG được tự nhận luật N5 (đổi luật một đợt đã
+    duyệt là việc của bác sĩ). Bản ghi cũ vmj: đợt cũ ra DAT, đợt N5 ra CHUA_DO."""
+    out = _dung_g0(tmp_path, _ban_ghi("cung", [MUC_TIEU]))
+    bl = _luu_g0(out)
+    assert D.do_tac_dong(ST, "G0", out, bl)["ket"] == D.DAT
+    n5 = D.do_tac_dong_n5(ST, "G0", out, bl)
+    assert n5["ket"] == D.CHUA_DO_KET and any(KHOA_VMJ in x and x.startswith("N5 ") for x in n5["chi_tiet"])
+
+
+def test_dot_n5_dat_khi_neo_tieu_chuan_va_khong_ap_cong_khac(tmp_path):
+    van = (f"Mục tiêu: {MUC_TIEU}. Tiêu chuẩn lựa chọn: người bệnh từ 18 tuổi trở lên đến khám và đồng ý tham gia "
+           f"nghiên cứu. {CO_MAU}. {KET_QUA}.")
+    rec = _ban_ghi("cung", ["người bệnh từ 18 tuổi trở lên đến khám và đồng ý tham gia nghiên cứu"])
+    out = _dung_g0(tmp_path, rec, toan_van=van)
+    assert D.do_tac_dong_n5(ST, "G0", out, _luu_g0(out))["ket"] == D.DAT
+    assert D.do_tac_dong_n5(ST, "G1", out, "v1")["ket"] == D.CHUA_DO_KET
+
+
+def test_dot_n5_hang_truc_tiep_chua_cham_duoc_khong_xanh_gia(tmp_path):
+    """Hàng «trực tiếp» chưa có bản ghi nguồn ⇒ N5 chưa chấm được ⇒ CHUA_DO, không DAT; bản lưu thiếu ⇒ CHUA_DO."""
+    out = _dung_g0(tmp_path, _ban_ghi("cung", [MUC_TIEU]))
+    _ghi(D.tep_so(out, ST), {"schema": D.SCHEMA_SO, "study": ST, "ban_ghi": {}})
+    kq = D.do_tac_dong_n5(ST, "G0", out, _luu_g0(out))
+    assert kq["ket"] == D.CHUA_DO_KET and any("chưa chấm được" in x for x in kq["chi_tiet"])
+    assert D.do_tac_dong_n5(ST, "G0", out, "v99")["ket"] == D.CHUA_DO_KET
+
+
+def test_dot_lan_quyet_dinh_do_noi_dung_da_khoa(tmp_path):
+    out = tmp_path / ST
+    _ban_luu(out, "G3", 2, {f"G3_BO_BIEN_SO_{ST}.md": G3_V2})
+    _ban_luu(out, "G3", 3, {f"G3_BO_BIEN_SO_{ST}.md": G3_V3})
+    v2 = L.do_tac_dong(ST, "G3", out, "v2")
+    assert v2["ket"] == L.KHONG_DAT and any("QD-20261123-NHAP-LIEU-CUC-BO" in x for x in v2["chi_tiet"])
+    assert L.do_tac_dong(ST, "G3", out, "v3")["ket"] == L.DAT
+    assert L.do_tac_dong(ST, "G3", out, "v9")["ket"] == L.CHUA_DO
+
+
+def test_so_dot_chuan_co_hai_dot_moi_du_thao_va_phep_do_noi_dung():
+    import dot_chuan as DC  # noqa: PLC0415
+
+    so = DC.doc_so()
+    for ma, mo_dun, ham, cong in (("DC-20261220-G0-N5", "doi_chieu_nguon_g0", "do_tac_dong_n5", ["G0"]),
+                                  ("DC-20261220-QD-LAN", "lan_quyet_dinh", "do_tac_dong", list(Q.CONG))):
+        d = DC.tim_dot(so, ma)
+        assert d["phep_do"] == {"mo_dun": mo_dun, "ham": ham} and d["cong"] == cong
+        # Chưa có lời duyệt nguyên văn của bác sĩ ⇒ chỉ là dự thảo, chưa có ngày hiệu lực (không là căn cứ mở khoá).
+        if "bác sĩ duyệt" not in d["duyet"]:
+            assert d["trang_thai"] == "du_thao" and d["hieu_luc"] is None
+    cu = DC.tim_dot(so, "DC-20261216-G0-NOI-DUNG")
+    assert cu["phep_do"] == {"mo_dun": "doi_chieu_nguon_g0", "ham": "do_tac_dong"}
+
+
 G1_V5 = ("| R11 | Người quản lý dữ liệu (chọn hồ sơ trích lại) và nhà phương pháp/thống kê — cả hai khác chủ nhiệm "
          "| Mở |")
 

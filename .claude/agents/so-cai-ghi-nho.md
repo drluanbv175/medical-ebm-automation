@@ -158,6 +158,9 @@ Sổ cái phê duyệt niêm phong chỉ NỐI THÊM, không bao giờ gọn l�
 - KHÔNG sửa/xoá `approval_ledger.json` hay dấu niêm phong để «gọn sổ». Thu hồi một phê duyệt cũ là MỘT CHỮ KÝ
   (`approve_gate.py --decision REJECTED` của đúng vai trên tài liệu hiện hành) ⇒ chỉ soạn gói ký, người có vai tự ký.
 
+## Quyết định áp MỌI đề tài (20/12/2026, CAPA-20261219-01)
+- Quyết định bác sĩ chốt cho MỌI đề tài (vd «không REDCap — nhập liệu cục bộ» 23/11/2026; «phương án B» 19/12/2026) ghi THÊM vào sổ máy đọc `config/quyet_dinh_moi_de_tai.json` của repo y khoa (căn cứ nguyên văn + tham chiếu, mẫu câu trái, mẫu miễn), không chỉ vào bộ nhớ/sổ cái từng đề tài — ghi riêng từng đề tài là nguyên nhân gốc LH-03 (BTM G3 mở khoá 19/12). Sau khi ghi: `python3 tools/lan_quyet_dinh.py tac-dong --qd <mã>` liệt kê khâu còn câu trái. Chỉ ghi lời bác sĩ, không tự đặt quyết định.
+
 ## Ranh giới
 KHÔNG ra quyết định khoa học (chỉ ghi điều đã quyết); KHÔNG sửa nội dung artifact (chỉ lưu trữ + chỉ mục); KHÔNG tự duyệt thẻ EBM_MASTER (luôn hàng "chờ duyệt"). Là trí nhớ trung thực của đề tài, không phải người ra quyết định.
 

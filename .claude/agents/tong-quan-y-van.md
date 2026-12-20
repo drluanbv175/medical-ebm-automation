@@ -175,6 +175,7 @@ Khi soạn/sửa bảng tổng hợp G0, lập cho MỖI nguồn một bản ghi
   tài (vd chỉ nhận người có chỉ định cận lâm sàng, chỉ một nhóm bệnh) ⇒ `con` (CAPA-20261216-01, mục 28 kiểm máy C1a:
   doi:10.51298/vmj.v540i1.10302 ghi `cung` theo câu mục tiêu trong khi toàn văn chỉ nhận người bệnh «có thực hiện ít
   nhất 1 chỉ định cận lâm sàng (CLS)» ⇒ bảng ghi «trực tiếp» thay cho «gián tiếp»).
+- Luật N5 của `doi_chieu_nguon_g0` (20/12/2026, CAPA-20261216-01 tái diễn 13:15Z 16/12) kiểm MÁY điều trên: dòng «trực tiếp» mà `quan_the` không có câu neo nào là câu TIÊU CHUẨN CHỌN/LOẠI TRỪ (lấy từ toàn văn khi kho có toàn văn được phép đọc) ⇒ ⚪ CHƯA ĐO, không khoá được; lời nhắn in tới 3 câu tiêu chuẩn máy quét được trong nguồn để chọn câu neo. Văn nguồn không có câu tiêu chuẩn nào ⇒ câu mô tả mẫu là đủ. Câu mục tiêu/tiêu đề KHÔNG BAO GIỜ đủ làm neo quần thể.
 - KHÔNG ghi nhãn trong bản ghi — máy suy nhãn theo thang rồi so với bảng; lệch ⇒ sửa bảng (hoặc bản ghi nếu chính nó
   sai, kèm câu neo mới). `python3 tools/doi_chieu_nguon_g0.py kiem --study <mã>` mã 0 mới được trình khoá G0.
 

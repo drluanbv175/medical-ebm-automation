@@ -528,7 +528,9 @@ def kiem_n5(neo_thay: Sequence[Dict[str, Any]], phai_tv: bool, van_nguon: Sequen
 
 
 def doi_chieu_hang(row: Dict[str, Any], nhom: str, rec: Optional[Dict[str, Any]], out_dir: Path,
-                   tom_tat: Dict[str, str], **kw: Any) -> Dict[str, Any]:
+                   tom_tat: Dict[str, str], *, n5: bool = True, **kw: Any) -> Dict[str, Any]:
+    """`n5=False` chỉ dùng cho phép đo của đợt chuẩn ĐÃ DUYỆT trước N5 (DC-20261216-G0-NOI-DUNG): phép đo một đợt
+    phải đo đúng luật của đợt đó, luật N5 có đợt riêng (DC-20261220-G0-N5). Chuẩn khoá luôn áp N5."""
     khoa = dinh_danh(row) or "?"
     kq: Dict[str, Any] = {"khoa": khoa, "nhom": nhom, "lien_quan": row.get("lien_quan"), "lech": [], "chua_do": []}
     if rec is None:
@@ -551,10 +553,10 @@ def doi_chieu_hang(row: Dict[str, Any], nhom: str, rec: Optional[Dict[str, Any]]
     elif row.get("lien_quan") != nhan:
         kq["lech"].append(f"N1 {khoa} ({nhom}): bảng ghi lien_quan={row.get('lien_quan')!r} nhưng bản ghi nguồn suy ra "
                           f"«{nhan}» — {can_cu}; {str(rec.get('ghi_chu'))[:200]}")
-    if not thieu and nhan == "truc_tiep" and "quan_the" in quyet:
-        n5 = kiem_n5(ct.get("neo_thay") or [], bool(ct.get("phai_tv")), ct.get("van_nguon") or ())
-        if n5:
-            kq["chua_do"].append(f"N5 {khoa} ({nhom}): {n5}")
+    if n5 and not thieu and nhan == "truc_tiep" and "quan_the" in quyet:
+        loi_n5 = kiem_n5(ct.get("neo_thay") or [], bool(ct.get("phai_tv")), ct.get("van_nguon") or ())
+        if loi_n5:
+            kq["chua_do"].append(f"N5 {khoa} ({nhom}): {loi_n5}")
     van = van_o(row)
     kd = khang_dinh_cach_do(van)
     if kd:
@@ -660,11 +662,36 @@ def do_tac_dong(study: str, gate: str, out_dir: Path, ban_luu: str) -> Dict[str,
     `ban_luu`) với sổ bản ghi nguồn. Trả {ket: DAT · KHONG_DAT · CHUA_DO, chi_tiet}. Chỉ đọc."""
     if gate != "G0":
         return {"ket": CHUA_DO_KET, "chi_tiet": [f"đợt nội dung G0 không có phép đo cho {gate}"]}
-    kq = doi_chieu(study, Path(out_dir), ban_luu=ban_luu)
+    kq = doi_chieu(study, Path(out_dir), ban_luu=ban_luu, n5=False)
     chi = [f"{kq.get('so_hang', 0)} nguồn · {kq.get('so_ban_ghi', 0)} có bản ghi · {kq.get('so_lech', 0)} lệch · "
            f"{kq.get('so_chua_do', 0)} chưa đo"] + list(kq["loi"])
     chi += [x for h in kq["hang"] for x in h["lech"]][:8]
     return {"ket": kq["ket"], "chi_tiet": chi}
+
+
+def do_tac_dong_n5(study: str, gate: str, out_dir: Path, ban_luu: str) -> Dict[str, Any]:
+    """Phép đo của đợt chuẩn N5 (DC-20261220-G0-N5) cho `dot_chuan.py tac-dong`: mỗi nguồn «trực tiếp» của bảng G0
+    ĐÃ KHOÁ phải có câu neo quần thể là câu tiêu chuẩn chọn/loại trừ. N5 không bao giờ ra KHONG_DAT (thiếu câu neo là
+    việc lập lại bản ghi nguồn — nằm ngoài nội dung khoá, không phá khoá) ⇒ chỉ DAT hoặc CHUA_DO. Hàng «trực tiếp» mà N5
+    chưa chấm được (chưa có bản ghi / chưa đủ câu neo) cũng là CHUA_DO — không bao giờ xanh giả. Chỉ đọc."""
+    if gate != "G0":
+        return {"ket": CHUA_DO_KET, "chi_tiet": [f"đợt N5 không có phép đo cho {gate}"]}
+    kq = doi_chieu(study, Path(out_dir), ban_luu=ban_luu)
+    if not kq["hang"]:
+        return {"ket": CHUA_DO_KET, "chi_tiet": list(kq["loi"]) or ["bảng G0 không có nguồn nào"]}
+    thieu_n5: List[str] = []
+    chua_cham: List[str] = []
+    for h in kq["hang"]:
+        if "truc_tiep" not in (h.get("lien_quan"), h.get("nhan_suy")):
+            continue
+        n5 = [x for x in h["chua_do"] if x.startswith("N5 ")]
+        if n5:
+            thieu_n5 += n5
+        elif h["chua_do"]:
+            chua_cham.append(f"{h['khoa']} ({h['nhom']}): N5 chưa chấm được — {h['chua_do'][0][:160]}")
+    chi = [f"{len(thieu_n5)} nguồn trực tiếp thiếu câu neo tiêu chuẩn · {len(chua_cham)} chưa chấm được"]
+    chi += (thieu_n5 + chua_cham)[:8] + list(kq["loi"])
+    return {"ket": CHUA_DO_KET if (thieu_n5 or chua_cham or kq["loi"]) else DAT, "chi_tiet": chi}
 
 
 # ── khung bản ghi và tóm tắt PubMed ───────────────────────────────────────────────────────────────────────────────
