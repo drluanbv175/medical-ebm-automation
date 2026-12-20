@@ -23,6 +23,18 @@ logger = get_logger(__name__)
 ESEARCH = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi"
 EFETCH = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi"
 
+# Trần số PMID cho MỘT lời gọi efetch bằng GET (vá 20/12/2026). Lượt `so_xac_minh_nguon.py --vong 3`
+# 20/12 gửi 638 PMID trong một URL ⇒ NCBI trả HTTP 414 «Request-URI Too Long» ⇒ tầng 1 (PubMed) của
+# chuỗi kiểm rút bài câm cho CẢ 638 PMID, chỉ còn Europe PMC gánh. NCBI khuyên quá 200 UID thì không
+# dồn vào một GET; 200 PMID ≈ 2,4 nghìn ký tự URL, an toàn. Mọi hàm efetch theo danh sách PMID đi qua
+# `_chia_lo_pmid()` — lô ≤ trần thì vẫn đúng MỘT lời gọi như cũ.
+LO_EFETCH_TOI_DA = 200
+
+
+def _chia_lo_pmid(pmids: List[str], co: int = LO_EFETCH_TOI_DA) -> List[List[str]]:
+    """Chia danh sách PMID thành các lô ≤ `co` phần tử, giữ nguyên thứ tự."""
+    return [pmids[i:i + co] for i in range(0, len(pmids), co)]
+
 # Bộ lọc ưu tiên các thiết kế bằng chứng mạnh.
 #
 # ★ VÁ 2026-07-27 (cổng G0) — TRƯỚC ĐÂY BỘ LỌC NÀY LÀ BẮT BUỘC VỚI MỌI TRUY VẤN, khiến hệ
@@ -675,6 +687,12 @@ class PubMedClient(SourceClient):
                        "reason": f"{reason} — KHÔNG tra cứu PubMed thật, không được coi là 'ok'"}
                 for pmid in pmids
             }
+        if len(pmids) > LO_EFETCH_TOI_DA:
+            # Chia lô (vá 20/12/2026 — xem `LO_EFETCH_TOI_DA`): lỗi của một lô chỉ làm lô đó «unknown_*».
+            ket_qua: Dict[str, dict] = {}
+            for lo in _chia_lo_pmid(pmids):
+                ket_qua.update(self.check_retraction_status(lo))
+            return ket_qua
         params = {"db": "pubmed", "id": ",".join(pmids), "retmode": "xml", "email": settings.ncbi_email}
         if settings.ncbi_api_key:
             params["api_key"] = settings.ncbi_api_key
@@ -805,6 +823,14 @@ class PubMedClient(SourceClient):
                            "reason": f"{reason} — KHÔNG tra cứu PubMed thật, không được coi là đã phân giải"}
                     for pmid in pmids}
             return {"retraction": retr, "metadata": meta}
+        if len(pmids) > LO_EFETCH_TOI_DA:
+            # Chia lô (vá 20/12/2026 — xem `LO_EFETCH_TOI_DA`); mỗi lô vẫn MỘT efetch cho cả hai nhánh.
+            gop: Dict[str, Dict[str, dict]] = {"retraction": {}, "metadata": {}}
+            for lo in _chia_lo_pmid(pmids):
+                phan = self.check_citations(lo)
+                gop["retraction"].update(phan["retraction"])
+                gop["metadata"].update(phan["metadata"])
+            return gop
         params = {"db": "pubmed", "id": ",".join(pmids), "retmode": "xml", "email": settings.ncbi_email}
         if settings.ncbi_api_key:
             params["api_key"] = settings.ncbi_api_key
@@ -850,6 +876,11 @@ class PubMedClient(SourceClient):
                        "reason": f"{reason} — KHÔNG tra cứu PubMed thật, không được coi là đã phân giải"}
                 for pmid in pmids
             }
+        if len(pmids) > LO_EFETCH_TOI_DA:
+            ket_qua: Dict[str, dict] = {}
+            for lo in _chia_lo_pmid(pmids):  # chia lô — vá 20/12/2026, xem `LO_EFETCH_TOI_DA`
+                ket_qua.update(self.fetch_metadata(lo))
+            return ket_qua
         params = {"db": "pubmed", "id": ",".join(pmids), "retmode": "xml", "email": settings.ncbi_email}
         if settings.ncbi_api_key:
             params["api_key"] = settings.ncbi_api_key
@@ -881,6 +912,11 @@ class PubMedClient(SourceClient):
             reason = ("USE_MOCK_SOURCES=true" if self.use_mock else "thiếu NCBI_EMAIL")
             return {pmid: {"status": "unknown_mock_or_no_email",
                            "reason": f"{reason} — KHÔNG tra cứu PubMed thật"} for pmid in pmids}
+        if len(pmids) > LO_EFETCH_TOI_DA:
+            ket_qua: Dict[str, dict] = {}
+            for lo in _chia_lo_pmid(pmids):  # chia lô — vá 20/12/2026, xem `LO_EFETCH_TOI_DA`
+                ket_qua.update(self.fetch_abstracts(lo))
+            return ket_qua
         params = {"db": "pubmed", "id": ",".join(pmids), "retmode": "xml", "email": settings.ncbi_email}
         if settings.ncbi_api_key:
             params["api_key"] = settings.ncbi_api_key
