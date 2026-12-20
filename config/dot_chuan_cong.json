@@ -51,9 +51,9 @@
    "cong": [
     "G0"
    ],
-   "hieu_luc": null,
-   "trang_thai": "du_thao",
-   "duyet": "CHƯA DUYỆT — dự thảo chờ bác sĩ (gói audit/GOI-QUYET-DINH-CHOT-TRUOC-KHOA-LH01-LH03_20261220.md, loại TQ-11/TQ-12); khi có lời duyệt: chép nguyên văn vào đây, đổi trang_thai «hieu_luc» + ngày hiệu lực trong CÙNG PR rồi mới gộp",
+   "hieu_luc": "2026-12-20",
+   "trang_thai": "hieu_luc",
+   "duyet": "bác sĩ duyệt nguyên văn «Duyệt A» (2026-12-20, trong phiên Claude) cho gói audit/GOI-QUYET-DINH-CHOT-TRUOC-KHOA-LH01-LH03_20261220.md (repo gốc, TQ-11/TQ-12); lựa chọn A = «Duyệt cả hai luật: hai đợt chuyển sang «hieu_luc» từ ngày gộp; gộp PR yk + gốc»; kích hoạt = gộp PR drluanbv175/medical-ebm-automation#722 + gốc drluanbv175/EBM-drluanbv175#840",
    "phep_do": {
     "mo_dun": "doi_chieu_nguon_g0",
     "ham": "do_tac_dong_n5"
@@ -76,9 +76,9 @@
     "G9",
     "G10"
    ],
-   "hieu_luc": null,
-   "trang_thai": "du_thao",
-   "duyet": "CHƯA DUYỆT — dự thảo chờ bác sĩ (gói audit/GOI-QUYET-DINH-CHOT-TRUOC-KHOA-LH01-LH03_20261220.md, loại TQ-11/TQ-12); khi có lời duyệt: chép nguyên văn vào đây, đổi trang_thai «hieu_luc» + ngày hiệu lực trong CÙNG PR rồi mới gộp",
+   "hieu_luc": "2026-12-20",
+   "trang_thai": "hieu_luc",
+   "duyet": "bác sĩ duyệt nguyên văn «Duyệt A» (2026-12-20, trong phiên Claude) cho gói audit/GOI-QUYET-DINH-CHOT-TRUOC-KHOA-LH01-LH03_20261220.md (repo gốc, TQ-11/TQ-12); lựa chọn A = «Duyệt cả hai luật: hai đợt chuyển sang «hieu_luc» từ ngày gộp; gộp PR yk + gốc»; kích hoạt = gộp PR drluanbv175/medical-ebm-automation#722 + gốc drluanbv175/EBM-drluanbv175#840",
    "phep_do": {
     "mo_dun": "lan_quyet_dinh",
     "ham": "do_tac_dong"
