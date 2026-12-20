@@ -1,0 +1,13 @@
+{
+ "ghi_chu": "20/12/2026 — chốt verify_exports_integrity báo 2 LỖI CHẶN giả: regex DOI thiếu ranh giới trước «doi:» nên bắt nhầm mã lý do «NOI_DUNG_DA_DOI:» («nội dung đã đổi») trong GIAI_TRINH_SO_CAI_…C1a.md. Chốt: «doi:» phải không đứng liền sau chữ/số/gạch dưới; DOI sai thật vẫn bị bắt.",
+ "dot_bien": [
+  {
+   "ma": "EXP-DOI-RANH-GIOI",
+   "chot": "[exports] regex DOI có ranh giới — mã lý do NOI_DUNG_DA_DOI không thành lỗi chặn giả (lỗi gốc 20/12)",
+   "tep": "tools/verify_exports_integrity.py",
+   "cu": "_DOI_BAD = re.compile(r\"(?<![A-Za-z0-9_])doi:",
+   "moi": "_DOI_BAD = re.compile(r\"doi:",
+   "test": "tests/test_verify_exports_integrity_20261220_doi_ranh_gioi.py"
+  }
+ ]
+}

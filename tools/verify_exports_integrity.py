@@ -132,7 +132,10 @@ def _check_placeholder_integrity(path: Path, lines: list[str], rep: Report) -> N
 # «62 PMID: kiểm rút bài 62/62» là NHÃN ĐẾM (con số đứng ngay trước), không phải trích dẫn — vá 27/09/2026 sau khi
 # câu đó trong HO-SO-KHOI-DONG-2026-08-15.md bị báo LỖI CHẶN giả (commit tệp đó sẽ bị chặn oan).
 _PMID_BAD = re.compile(r"(?<!\d\s)(?<!\d)PMID:\s*(?!\d{1,9}\b)([^\s|.,;)\]]+)")
-_DOI_BAD = re.compile(r"doi:\s*(?!10\.\d{4,9}/)([^\s|,;)\]]+)", re.IGNORECASE)
+# Ranh giới trước «doi:» (không có chữ/số/gạch dưới đứng liền trước) — vá 20/12/2026: mã lý do
+# «NOI_DUNG_DA_DOI: G4_A5_SAP_FINAL_….md» («nội dung đã đổi») trong GIAI_TRINH_SO_CAI_…C1a.md bị đọc
+# thành trích dẫn DOI sai ⇒ 2 LỖI CHẶN giả. Vẫn bắt «doi: abc», «(doi:xyz)», «DOI: …» sai định dạng thật.
+_DOI_BAD = re.compile(r"(?<![A-Za-z0-9_])doi:\s*(?!10\.\d{4,9}/)([^\s|,;)\]]+)", re.IGNORECASE)
 
 
 def _check_source_format(path: Path, lines: list[str], rep: Report) -> None:
