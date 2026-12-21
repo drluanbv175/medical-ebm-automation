@@ -36,9 +36,9 @@
 ## Manifest artifact
 | Artifact | Đường dẫn | SHA-256 |
 |---|---|---|
-| A1b | exports/hai-long-benh-nhan-C1a-BVQY175/G1_A1b_PROJECT_CHARTER_hai-long-benh-nhan-C1a-BVQY175.md | `a20745270e3e0ec89ee3aad55524f95a138fa4a33db7d2b7b9d90a56d84b888a` |
+| A1b | exports/hai-long-benh-nhan-C1a-BVQY175/G1_A1b_PROJECT_CHARTER_hai-long-benh-nhan-C1a-BVQY175.md | `01a194a2a769a5aa33c5e95165b25ed4e25b2dc41730ee7b32a077473de30a00` |
 | A2 | exports/hai-long-benh-nhan-C1a-BVQY175/G1_A2_PROTOCOL_DESIGN_hai-long-benh-nhan-C1a-BVQY175.md | `f67c2469eb74901f4ff4973661e542e7ac102cabdc4168c5f3e12b15a90ec982` |
-| A2b | exports/hai-long-benh-nhan-C1a-BVQY175/G1_A2b_EVIDENCE_LEDGER_hai-long-benh-nhan-C1a-BVQY175.md | `37becd52a4d1cf28279deb12602a5035a5ef7e94988f8623a702307ba05cc547` |
+| A2b | exports/hai-long-benh-nhan-C1a-BVQY175/G1_A2b_EVIDENCE_LEDGER_hai-long-benh-nhan-C1a-BVQY175.md | `86c76628fd8a5899b0d87a09a37ac9ac815f529f91d3b00a2c9f0f6062fdf862` |
 | A13 | exports/hai-long-benh-nhan-C1a-BVQY175/G1_A13_IMPLEMENTATION_PLAN_hai-long-benh-nhan-C1a-BVQY175.md | `b5447450de68773cb6885835d25b55247f24293ae6b1caf21890f6d667e99b9d` |
 | A13b | exports/hai-long-benh-nhan-C1a-BVQY175/G1_A13b_RISK_REGISTER_hai-long-benh-nhan-C1a-BVQY175.md | `233a0584ae77bccb1a2ca20550f07dbb9084da631cb6b44b99f74a135100f2bb` |
 

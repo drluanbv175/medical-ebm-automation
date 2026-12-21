@@ -1524,7 +1524,7 @@
    "thuc_nghiem": true,
    "doi_tuong_do": "nguoi_benh",
    "khai_niem": "phu",
-   "quan_the": "cung",
+   "quan_the": "rong_khong_so_rieng",
    "cach_do": [],
    "co_mau": null,
    "cap_so": [
@@ -1576,9 +1576,23 @@
      "ung_ho": [
       "quan_the"
      ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "Population means patients, caregivers, or parents of children seen at the outpatient department",
+     "ung_ho": [
+      "quan_the"
+     ]
+    },
+    {
+     "nguon": "toan_van",
+     "trich": "we conducted a subgroup analysis based on the administrative regions of Ethiopia where the primary studies were conducted",
+     "ung_ho": [
+      "quan_the"
+     ]
     }
    ],
-   "ghi_chu": "Phân tích gộp TỶ LỆ hài lòng chung với dịch vụ khoa khám bệnh ngoại trú (loại nghiên cứu chỉ đo một khâu) ⇒ đúng kết cục phụ tỷ lệ hài lòng; người bệnh ngoại trú bệnh viện công (khác nước). | N5 20/12/2026: tiêu chuẩn chọn của tổng quan là nghiên cứu về hài lòng người bệnh khoa khám bệnh ngoại trú bệnh viện công ⇒ giữ «cung» (khác nước)."
+   "ghi_chu": "Kiểm máy API G0 2026-12-22 (phiếu 30, CAPA-20261221-01): định nghĩa quần thể PECOS gồm cả người chăm sóc và cha mẹ trẻ (người trả lời thay) — rộng hơn quần thể đề tài (người bệnh ≥ 18 tuổi tự trả lời); dưới nhóm chỉ theo vùng, không có số riêng ⇒ «rong_khong_so_rieng» ⇒ nhãn suy ra «gián tiếp». | Ghi chú trước (đã thay, giữ để truy vết): Phân tích gộp TỶ LỆ hài lòng chung với dịch vụ khoa khám bệnh ngoại trú (loại nghiên cứu chỉ đo một khâu) ⇒ đúng kết cục phụ tỷ lệ hài lòng; người bệnh ngoại trú bệnh viện công (khác nước). | N5 20/12/2026: tiêu chuẩn chọn của tổng quan là nghiên cứu về hài lòng người bệnh khoa khám bệnh ngoại trú bệnh viện công ⇒ giữ «cung» (khác nước)."
   },
   "PMID 41162961": {
    "thuc_nghiem": true,
