@@ -45,6 +45,9 @@ NHANH_NEN = "feat/r1-1-2-design-gap-remediation"
 THU_MUC_WF = Path(".github") / "workflows"
 # Ba workflow CI được phát lại, theo thứ tự. `offline-ci.yml` (check bắt buộc `ci-ok`) không có `paths` ⇒ luôn chạy.
 WORKFLOW_CI: Tuple[str, ...] = ("offline-ci.yml", "gia-lap-16.yml", "dot-bien-dinh-ky.yml")
+# 21/12/2026 (bác sĩ «Duyệt A», gói audit/GOI-QUYET-DINH-GIAM-TAI-CI_20261221.md): hai workflow NẶNG không chạy cho PR
+# NHÁP — chạy khi PR chuyển «sẵn sàng» (`ready_for_review`). `offline-ci.yml` (check `ci-ok`) vẫn chạy cho mọi PR.
+WORKFLOW_NANG: Tuple[str, ...] = ("gia-lap-16.yml", "dot-bien-dinh-ky.yml")
 
 # Kết luận một lần đo bản gộp thử
 OK, CHO, HONG = "OK", "CHO", "HONG"
@@ -101,15 +104,16 @@ def _danh_sach(khoi: Sequence[str], khoa: str) -> Optional[List[str]]:
 
 
 def doc_paths(van_ban: str) -> Optional[List[str]]:
-    """`on.pull_request.paths` của workflow; None = không lọc theo đường dẫn (mọi PR đều chạy).
+    """`on.pull_request.paths` của workflow, GIỮ THỨ TỰ; None = không lọc theo đường dẫn (mọi PR đều chạy).
 
-    `paths-ignore` và mẫu phủ định `!…` không được hỗ trợ ⇒ ValueError (không đoán — thà phát lại thừa còn hơn sót)."""
+    Mẫu phủ định `!…` được hỗ trợ theo luật GitHub (xem `can_chay`); danh sách chỉ có mẫu phủ định thì GitHub không
+    nhận ⇒ ValueError. `paths-ignore` chưa được hỗ trợ ⇒ ValueError (không đoán — thà phát lại thừa còn hơn sót)."""
     khoi = _khoi_pull_request(van_ban)
     if _danh_sach(khoi, "paths-ignore") is not None:
         raise ValueError("`paths-ignore` chưa được hỗ trợ — thêm luật vào tools/ci_doi_nen.py trước khi dùng")
     mau = _danh_sach(khoi, "paths")
-    if mau is not None and any(m.startswith("!") for m in mau):
-        raise ValueError("mẫu phủ định `!…` trong `paths` chưa được hỗ trợ")
+    if mau is not None and mau and all(m.startswith("!") for m in mau):
+        raise ValueError("`paths` chỉ có mẫu phủ định `!…` — GitHub đòi ít nhất một mẫu dương")
     return mau
 
 
@@ -145,12 +149,22 @@ def glob_sang_regex(mau: str) -> "re.Pattern[str]":
     return re.compile("".join(ra) + r"\Z")
 
 
+def tep_duoc_tinh(mau_paths: Sequence[str], tep: str) -> bool:
+    """Một tệp có được `paths` tính là «đổi» không — luật GitHub: xét mẫu THEO THỨ TỰ, mẫu khớp SAU CÙNG quyết định;
+    mẫu `!…` khớp ⇒ loại, mẫu dương khớp ⇒ nhận lại. Không mẫu nào khớp ⇒ không tính."""
+    duoc = False
+    for m in mau_paths:
+        phu_dinh = m.startswith("!")
+        if glob_sang_regex(m[1:] if phu_dinh else m).match(tep):
+            duoc = not phu_dinh
+    return duoc
+
+
 def can_chay(mau_paths: Optional[Sequence[str]], tep_doi: Sequence[str]) -> bool:
-    """Workflow có chạy cho PR đổi các tệp `tep_doi` không (None ⇒ luôn chạy)."""
+    """Workflow có chạy cho PR đổi các tệp `tep_doi` không (None ⇒ luôn chạy): chạy khi ÍT NHẤT MỘT tệp được tính."""
     if mau_paths is None:
         return True
-    rx = [glob_sang_regex(m) for m in mau_paths]
-    return any(r.match(t) for t in tep_doi for r in rx)
+    return any(tep_duoc_tinh(mau_paths, t) for t in tep_doi)
 
 
 # ══════════════════════════════ kiểm bản gộp thử của PR (thuần, không mạng) ══════════════════════════════
@@ -242,10 +256,14 @@ def tep_doi_cua_pr(repo: str, so_pr: int) -> List[str]:
     return [d.strip() for d in out.splitlines() if d.strip()]
 
 
-def chon_workflow(goc: Path, tep_doi: Sequence[str]) -> List[Tuple[str, bool, str]]:
-    """[(tệp workflow, có chạy, lý do)] theo `paths` của chính tệp workflow ở cây `goc`."""
+def chon_workflow(goc: Path, tep_doi: Sequence[str], nhap: bool = False) -> List[Tuple[str, bool, str]]:
+    """[(tệp workflow, có chạy, lý do)] theo `paths` của chính tệp workflow ở cây `goc`.
+    `nhap` (PR nháp) ⇒ bỏ qua `WORKFLOW_NANG`, như điều kiện `draft` trong chính các workflow đó."""
     ra = []
     for wf in WORKFLOW_CI:
+        if nhap and wf in WORKFLOW_NANG:
+            ra.append((wf, False, "PR nháp — CI nặng chạy khi PR chuyển «sẵn sàng» (ready_for_review)"))
+            continue
         mau = doc_paths((goc / THU_MUC_WF / wf).read_text(encoding="utf-8"))
         co = can_chay(mau, tep_doi)
         ra.append((wf, co, "không lọc đường dẫn" if mau is None else
@@ -275,7 +293,7 @@ def chay(so_pr: int, repo: str, goc: Path = GOC, thu: bool = False, cho_toi_da: 
     dau, nhanh, gop = pr["head"]["sha"], pr["head"]["ref"], pr["merge_commit_sha"]
     tep = lay_tep(repo, so_pr)
     loi = 0
-    for wf, co, vi_sao in chon_workflow(goc, tep):
+    for wf, co, vi_sao in chon_workflow(goc, tep, nhap=bool(pr.get("draft"))):
         if not co:
             print(f"  ⏭ {wf}: {vi_sao}")
             continue
