@@ -1,0 +1,24 @@
+{
+ "ma": "TD-20261221-v1-103",
+ "phien_ban": 1,
+ "luc": "2026-12-21T11:17:47Z",
+ "ly_do": "Hoàn thiện C1a 21/12/2026 (bác sĩ «Hoàn thiện giúp tôi») — hội đồng G1 C1a HỎNG ở bản sao từ git vì biên bản XL G1-XL-20261120T202252-c2c297e4 đã vào git (cd83cf37) mà biên bản gốc G1-TB-20261119T200509-df49bc6d chưa; thêm nguyên bản biên bản gốc + chốt XL trong git ⇒ gốc trong git (kiểm đột biến đỏ→xanh)",
+ "tep": [
+  "tests/test_hoi_dong_xl_goc_trong_git_20261221.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "c2839a5e"
+  },
+  {
+   "loai": "tieu_chi",
+   "gia_tri": "tests/test_hoi_dong_xl_goc_trong_git_20261221.py"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}
