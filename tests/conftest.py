@@ -239,24 +239,17 @@ def _cau_dao_dich_may_sach(monkeypatch):
 
 @pytest.fixture(autouse=True)
 def _chot_bo_may_cach_ly(request, monkeypatch):
-    """CHỐT TOÀN VẸN BỘ MÁY (21/12/2026 — tools/toan_ven_bo_may.py) đo TRẠNG THÁI MÁY: repo gốc + sync_safety_check,
-    cây git = HEAD = origin. Trong pytest không có trạng thái máy nào đáng đo — worktree PR và CI không có repo
-    gốc (⇒ «không đo được» ⇒ chặn), cây đang sửa luôn có tệp chưa commit. Nhiều test ký/khoá vào thư mục đề tài
-    tạm NẰM TRONG repo (`REPO_ROOT/exports/<đề-tài-test>`) nên chốt áp dụng và chặn đúng luật — nhưng các test đó
-    kiểm luật KHÁC (cổng chất lượng, đường dẫn artifact…). Cách ly: chốt trả «xanh» cho mọi test, TRỪ test mang
-    marker `chot_bo_may_that` (bộ test của chính chốt: tự tiêm số đo). Không có đường tắt nào ở mã sản phẩm — tiến
-    trình thật luôn đo thật."""
+    """CHỐT TOÀN VẸN BỘ MÁY (21/12/2026 — tools/toan_ven_bo_may.py) đo TRẠNG THÁI MÁY: repo gốc +
+    sync_safety_check, cây git = HEAD = origin. Trong pytest không có trạng thái máy nào đáng đo — worktree PR
+    và CI không có repo gốc (⇒ «không đo được» ⇒ chặn), cây đang sửa luôn có tệp chưa commit. Nhiều test ký/khoá
+    vào đề tài tạm NẰM TRONG repo (`REPO_ROOT/exports/<đề-tài-test>`), kể cả qua TIẾN TRÌNH CON, nên chốt áp
+    dụng và chặn đúng luật — nhưng các test đó kiểm luật KHÁC. Cách ly bằng biến môi trường (tiến trình con kế
+    thừa), chỉ hiệu lực khi đồng thời dưới pytest (`toan_ven_bo_may.cach_ly_kiem_thu`); test mang marker
+    `chot_bo_may_that` (bộ test của chính chốt) đo thật."""
     if request.node.get_closest_marker("chot_bo_may_that"):
-        yield
-        return
-    thu_muc = str(Path(__file__).resolve().parent.parent / "tools")
-    if thu_muc not in sys.path:
-        sys.path.append(thu_muc)
-    import toan_ven_bo_may as TVBM  # noqa: PLC0415 — đúng TÊN module mà công cụ ghi khoá nạp
-
-    monkeypatch.setattr(TVBM, "danh_gia", lambda goc=TVBM.BASE, **k: {
-        "cho_ghi": True, "ly_do": [], "canh_bao": [],
-        "do": {"commit": None, "theo_doi": None, "sync_safety": "cach_ly_pytest", "git": "cach_ly_pytest"}})
+        monkeypatch.delenv("EBM_CHOT_BO_MAY_CACH_LY", raising=False)
+    else:
+        monkeypatch.setenv("EBM_CHOT_BO_MAY_CACH_LY", "1")
     yield
 
 

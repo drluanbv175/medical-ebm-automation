@@ -34,6 +34,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -49,6 +50,8 @@ HAN_SYNC_SAFETY_GIAY = 300
 # Mã thoát của sync_safety_check.py: 0 🟢 · 1 🟡 · 2 🔴 (docstring công cụ đó).
 MUC_SYNC = {0: "xanh", 1: "vang", 2: "do"}
 XANH, VANG, DO, CHUA_DO = "xanh", "vang", "do", "chua_do"
+ENV_CACH_LY = "EBM_CHOT_BO_MAY_CACH_LY"
+CACH_LY = "cach_ly_kiem_thu"
 BIEU_TUONG = {XANH: "🟢", VANG: "🟡", DO: "🔴", CHUA_DO: "⚪"}
 
 DoFn = Callable[[Path], Dict[str, Any]]
@@ -137,11 +140,27 @@ def danh_gia(goc: Path = BASE, *, sync: Optional[DoFn] = None, git: Optional[DoF
                    "git": g.get("muc")}}
 
 
+def cach_ly_kiem_thu() -> bool:
+    """True khi chốt được CÁCH LY cho kiểm thử: `ENV_CACH_LY=1` (tests/conftest.py đặt cho mọi test trừ test mang
+    marker `chot_bo_may_that`) VÀ đang dưới pytest — cùng khuôn `gate_contract._test_context_active` (tiến trình
+    con của test kế thừa `PYTEST_CURRENT_TEST`; nhiều test gọi approve_gate/so_khoa bằng subprocess trên đề tài
+    tạm TRONG repo, nơi worktree/CI không có repo gốc để đo sync_safety).
+
+    Nói thẳng mức bảo đảm: KHÔNG phải ranh giới bảo mật — ai đặt được hai biến môi trường thì cũng sửa được mã.
+    Giá trị là chống VÔ Ý: biến sót trong shell profile một mình KHÔNG tắt chốt ở lần chạy thật (thiếu
+    `PYTEST_CURRENT_TEST`); và mọi lần ghi khoá khi cách ly mang `sync_safety`/`git` = «cach_ly_kiem_thu» trong
+    căn cứ — không lẫn với đo thật."""
+    return os.environ.get(ENV_CACH_LY) == "1" and ("PYTEST_CURRENT_TEST" in os.environ or "pytest" in sys.modules)
+
+
 def kiem_truoc_ghi(dich: Path, viec: str, *, goc: Path = BASE,
                    danh_gia_fn: Optional[Callable[[Path], Dict[str, Any]]] = None) -> Dict[str, Any]:
     """Kết luận cho MỘT lệnh ghi. Trả {ap_dung, cho_ghi, ly_do, canh_bao, do}. Đích ngoài repo ⇒ ap_dung False."""
     if not ap_dung(dich, goc):
         return {"ap_dung": False, "cho_ghi": True, "ly_do": [], "canh_bao": [], "do": None, "viec": viec}
+    if danh_gia_fn is None and cach_ly_kiem_thu():
+        return {"ap_dung": True, "cho_ghi": True, "ly_do": [], "canh_bao": [], "viec": viec,
+                "do": {"commit": None, "theo_doi": None, "sync_safety": CACH_LY, "git": CACH_LY}}
     kq = dict((danh_gia_fn or danh_gia)(goc))
     kq.update({"ap_dung": True, "viec": viec})
     return kq

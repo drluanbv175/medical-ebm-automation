@@ -136,6 +136,14 @@
    "cu": "            \"bo_may\": dict(bo_may) if bo_may else None,",
    "moi": "            \"bo_may\": None,",
    "test": "tests/test_toan_ven_bo_may_can_cu_khoa_20261221.py"
+  },
+  {
+   "ma": "TVBM-CACH-LY-NGOAI-PYTEST",
+   "chot": "[toàn vẹn bộ máy 21/12] biến cách ly một mình (ngoài pytest) tắt được chốt ở lần chạy thật",
+   "tep": "tools/toan_ven_bo_may.py",
+   "cu": "    return os.environ.get(ENV_CACH_LY) == \"1\" and (\"PYTEST_CURRENT_TEST\" in os.environ or \"pytest\" in sys.modules)",
+   "moi": "    return os.environ.get(ENV_CACH_LY) == \"1\"",
+   "test": "tests/test_toan_ven_bo_may_can_cu_khoa_20261221.py"
   }
  ]
 }

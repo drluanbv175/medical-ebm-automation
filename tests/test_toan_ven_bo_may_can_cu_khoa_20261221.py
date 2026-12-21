@@ -475,3 +475,33 @@ def test_mo_roi_khoa_lai_khong_doi_noi_dung_cap_nhat_can_cu(khoa_g0, monkeypatch
     (v1,) = e["phien_ban"]
     assert v1["can_cu"]["chuan"]["bam"] == "chuan-khoa-lai" and v1["can_cu_truoc"][0]["chuan"]["bam"] == "chuan-dat-1"
     assert not [x for x in K.kiem(q, out)["vang"] if x.startswith("G0")]
+
+
+# ═══════════════════════════════ cách ly kiểm thử: chỉ dưới pytest ═══════════════════════════════
+def _cach_ly_trong_tien_trinh_con(env_them: dict, bo: tuple = ()) -> str:
+    env = {k: v for k, v in os.environ.items() if k not in bo}
+    env.update(env_them)
+    r = subprocess.run([sys.executable, "-B", "-c", "import sys; sys.path.insert(0, sys.argv[1]); "
+                        "import toan_ven_bo_may as T; print(T.cach_ly_kiem_thu())", str(ROOT / "tools")],
+                       capture_output=True, text=True, env=env, timeout=120)
+    assert r.returncode == 0, r.stderr
+    return r.stdout.strip()
+
+
+def test_cach_ly_can_ca_bien_lan_ngu_canh_pytest():
+    """Biến cách ly sót trong shell profile một mình KHÔNG tắt chốt ở lần chạy thật."""
+    assert _cach_ly_trong_tien_trinh_con({T.ENV_CACH_LY: "1"}, bo=("PYTEST_CURRENT_TEST",)) == "False"
+    assert _cach_ly_trong_tien_trinh_con({T.ENV_CACH_LY: "1", "PYTEST_CURRENT_TEST": "x"}) == "True"
+    assert _cach_ly_trong_tien_trinh_con({T.ENV_CACH_LY: "0", "PYTEST_CURRENT_TEST": "x"}) == "False"
+
+
+def test_test_cua_chot_khong_bi_cach_ly_va_cach_ly_ghi_ro_trong_so_do(tmp_path, monkeypatch):
+    assert os.environ.get(T.ENV_CACH_LY) is None and not T.cach_ly_kiem_thu()
+    goc = tmp_path / "repo"
+    dich = goc / "exports" / ST / "qms"
+    dich.mkdir(parents=True)
+    monkeypatch.setenv(T.ENV_CACH_LY, "1")
+    kq = T.kiem_truoc_ghi(dich, "so_khoa chup", goc=goc)
+    assert kq["cho_ghi"] and kq["do"]["sync_safety"] == kq["do"]["git"] == T.CACH_LY
+    tiem = T.kiem_truoc_ghi(dich, "x", goc=goc, danh_gia_fn=lambda g: T.danh_gia(g, sync=_do("do"), git=_do("xanh")))
+    assert tiem["cho_ghi"] is False, "số đo tiêm tường minh không bị cách ly nuốt"
