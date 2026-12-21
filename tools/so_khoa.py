@@ -1210,8 +1210,10 @@ MOC_BIEN_PHAP = "2026-12-03T13:00:00Z"
 MA_THOAT_HIEU_LUC = {"DAT": 0, "KHONG_DAT": 1, "KHONG_DO": 2}
 # ── ĐÓNG VÒNG THEO CƠ CHẾ (14/12/2026 — dự thảo chờ bác sĩ duyệt, gói TQ-11) ─────────────────────────────────────────
 # Mốc biện pháp CÓ HIỆU LỰC của từng cơ chế (ISO 9001:2015 §10.2.1 d — xem lại hiệu lực hành động khắc phục): một lần
-# mở do lỗi hệ thống «đóng vòng» khi cơ chế của nó có biện pháp (hoặc biện pháp TĂNG CƯỜNG) có hiệu lực SAU lần mở đó;
-# xảy ra khi biện pháp của cơ chế đã có hiệu lực ⇒ biện pháp hỏng ⇒ 🔴 tới khi THÊM mốc tăng cường (không sửa mốc cũ).
+# mở do lỗi hệ thống «đóng vòng» khi cơ chế của nó có biện pháp (hoặc biện pháp TĂNG CƯỜNG) có hiệu lực SAU lần mở đó
+# — NGOẠI LỆ lọt khoá (bác sĩ duyệt 20/12/2026, TQ-11, nguyên văn «Duyệt A»): cơ chế trong LOI_LOT_KHOA so với lần KHOÁ
+# lọt lỗi thay vì lần mở (`gio_loi`); xảy ra khi biện pháp của cơ chế đã có hiệu lực ⇒ biện pháp hỏng ⇒ 🔴 tới khi
+# THÊM mốc tăng cường (không sửa mốc cũ).
 # LH-04 là mã hứng, không có biện pháp ⇒ lần mở LH-04 chỉ đóng vòng khi được GẮN sang cơ chế có biện pháp
 # (`so_khoa.py gan-co-che`, sự kiện GAN_CO_CHE nối đuôi — vết gốc không sửa). Mốc LH-05 = commit biện pháp b4360717.
 # Mốc tăng cường LH-01 = commit e2d99a0d (CAPA-20261214-02: G0/G1 khoá khi kiểm máy còn mục «máy đúng, chưa sửa» —
@@ -1245,6 +1247,9 @@ CHI_TIEU_GOC = "0 lần mở khoá do lỗi hệ thống sau mốc (nguyên văn
 # LH-04 là mã hứng. Không đọc được lần khoá, nội dung bị ghi đè sau khoá (KHOA_BI_PHA xen giữa), hay giờ khoá không
 # trước giờ mở ⇒ lùi về giờ mở (luôn chặt hơn: giờ khoá ≤ giờ mở). Mốc trùng giây với lần khoá = ĐÃ hiệu lực lúc khoá.
 # Đếm thô của chỉ tiêu gốc và ranh giới trước/sau mốc 03/12 vẫn theo giờ MỞ — không đổi.
+# Đổi luật Q1-D (14/12) cho riêng LH-01: bác sĩ duyệt 20/12/2026 nguyên văn «Duyệt A» (gói TQ-11
+# GOI-QUYET-DINH-GIO-LOI-LOT-KHOA-LH01_20261220, chat phiên điều phối) — phương án A: lần ghi khoá cuối của khâu trong
+# vết, lùi về giờ mở khi không đọc được; LH-02/03/04/05 giữ luật cũ.
 LOI_LOT_KHOA = frozenset({"LH-01"})
 
 
