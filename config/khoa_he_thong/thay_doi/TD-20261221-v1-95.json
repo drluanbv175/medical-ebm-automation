@@ -1,0 +1,33 @@
+{
+ "ma": "TD-20261221-v1-95",
+ "phien_ban": 1,
+ "luc": "2026-12-21T08:21:10Z",
+ "ly_do": "Kiểm tra toàn diện 21/12/2026 (bác sĩ «Làm ngay») — N3: pr_cap_agent coi PR gốc #850 (không chạm .claude/agents/, nhánh rẽ trước lần dạy agent còn byte cũ) là PR cặp ⇒ khoá hệ thống (1)(6) báo ⏳ tạm cho lệch thật; nay PR cặp phải có tệp trong danh sách tệp đổi (GraphQL files), danh sách không rõ ⇒ không tính; 10 test + 7 đột biến. N2: bản sao dieu-phoi-nghien-cuu.md về đúng byte gốc origin/master 86747ebb (có #847 + #849), manifest sinh lại",
+ "tep": [
+  "tools/pr_cap_agent.py",
+  "tests/test_pr_cap_agent_20261216.py",
+  "tests/test_pr_cap_agent_cham_tep_20261221.py",
+  "config/dot_bien/pr-cap-cham-tep-20261221.json",
+  ".claude/agents/dieu-phoi-nghien-cuu.md",
+  "runtime/manifests/agent_source_manifest.csv"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "d9b69409"
+  },
+  {
+   "loai": "pr",
+   "gia_tri": "drluanbv175/medical-ebm-automation#726"
+  },
+  {
+   "loai": "tieu_chi",
+   "gia_tri": "tests/test_pr_cap_agent_cham_tep_20261221.py"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}
