@@ -1107,6 +1107,42 @@ def _them_anh(doc, tep: Path, chu_thay: str) -> None:
     p.add_run().add_picture(str(tep), width=Cm(rong))
 
 
+class _DanhSoDanhSach:
+    """Danh sách đánh số của Word hiện ĐÚNG số ghi trong bản Markdown.
+
+    22/12/2026: mọi mục «n. …» dùng chung kiểu «List Number» ⇒ chung MỘT danh sách của Word, nên số nối từ danh sách
+    trước (đề cương C1a: tài liệu tham khảo in lệch 5 so với số trích dẫn trong bài, BTM lệch 3). Nay mỗi khi số trong
+    Markdown không phải số kế tiếp của danh sách đang chạy thì mở một danh sách Word MỚI bắt đầu đúng số đó
+    (`w:num` + `w:startOverride`). Đoạn chen giữa hai mục liên tiếp không làm đứt số (mục sau vẫn là số kế tiếp)."""
+
+    def __init__(self, doc) -> None:
+        self._doc = doc
+        self._num_id: int | None = None
+        self._so_truoc: int | None = None
+
+    def _ma_khuon(self) -> int | None:
+        """`abstractNumId` mà kiểu «List Number» của tài liệu đang dùng (None nếu khuôn không khai)."""
+        ppr = self._doc.styles["List Number"].element.pPr
+        num_pr = ppr.numPr if ppr is not None else None
+        if num_pr is None or num_pr.numId is None:
+            return None
+        danh_ba = self._doc.part.numbering_part.element
+        return danh_ba.num_having_numId(num_pr.numId.val).abstractNumId.val
+
+    def gan(self, doan, so: int) -> None:
+        if self._num_id is None or so != (self._so_truoc or 0) + 1:
+            khuon = self._ma_khuon()
+            if khuon is None:
+                raise ValueError("Kiểu «List Number» không khai danh sách đánh số — không bảo đảm được số thứ tự.")
+            num = self._doc.part.numbering_part.element.add_num(khuon)
+            num.add_lvlOverride(ilvl=0).add_startOverride(so)
+            self._num_id = num.numId
+        num_pr = doan._p.get_or_add_pPr().get_or_add_numPr()
+        num_pr.get_or_add_ilvl().val = 0
+        num_pr.get_or_add_numId().val = self._num_id
+        self._so_truoc = so
+
+
 def markdown_to_docx(md_text: str, out_path, title_page: Optional[Dict] = None,
                      journal_profile: Optional[Dict] = None, khuon_bvqy175: bool = False):
     """Chuyển chuỗi Markdown -> .docx. Trả về Path đã lưu.
@@ -1140,6 +1176,7 @@ def markdown_to_docx(md_text: str, out_path, title_page: Optional[Dict] = None,
     lines = chuan_bi_dong(md_text.split("\n"))
 
     i = 0
+    danh_so = _DanhSoDanhSach(doc)
     first_h1 = True
     phan = 0            # khuôn BVQY175: 0 bìa · 1 phần đầu (số La Mã) · 2 từ «Đặt vấn đề» (số Ả rập)
     cho_ngat = False    # «---» trong khuôn = ngắt trang, hoãn tới khi biết nội dung kế tiếp (tránh trang trắng)
@@ -1267,6 +1304,7 @@ def markdown_to_docx(md_text: str, out_path, title_page: Optional[Dict] = None,
         m = re.match(r"^(\d+)\.\s+(.*)$", stripped)
         if m:
             p = doc.add_paragraph(style="List Number")
+            danh_so.gan(p, int(m.group(1)))
             _spacing(p, after=4 if _doan_gon() else 6, line=body_line, align=A.JUSTIFY)
             _add_inline_runs(p, m.group(2))
             i += 1

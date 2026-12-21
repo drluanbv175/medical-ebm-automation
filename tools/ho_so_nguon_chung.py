@@ -673,6 +673,16 @@ class NguonDeTai:
                 return int(m.group(1))
         return None
 
+    @property
+    def khong_an_dinh_nam_luu(self) -> bool:
+        """Đề cương nộp ghi rõ «không ấn định số năm» ở gạch đầu dòng thời hạn lưu (lưu theo mục đích xử lý).
+
+        Đây là một LỰA CHỌN đã ghi, khác «thiếu dữ kiện»: biểu mẫu phải chép lại lựa chọn đó, không để ô thiếu."""
+        return CAU_KHONG_AN_DINH_NAM in gon(tim_nhan(self.ke_hoach_du_lieu, "Thời hạn lưu") or "")
+
+
+#: Câu chuẩn khi đề cương không ấn định thời hạn lưu bằng số năm (22/12/2026).
+CAU_KHONG_AN_DINH_NAM = "không ấn định số năm"
 
 # ---------------------------------------------------------------------------
 # Đối chiếu nhất quán đề cương ↔ G2 ↔ HĐĐĐ ↔ ĐTCS
@@ -871,6 +881,13 @@ def doi_chieu(nguon: NguonDeTai, hdd: dict | None = None, dtcs: dict | None = No
         van = chu_cua(tl, doc, *(("phu_luc_11.luu_tru_so_nam", "phu_luc_11.muc.6f", "mien_icf.dam_bao_bao_mat")
                                  if tl.startswith("hồ sơ Hội") else ()))
         if tl.startswith("hồ sơ đề"):
+            continue
+        if van is not None and not nam and nguon.khong_an_dinh_nam_luu:
+            # 22/12/2026: đề cương CHỌN không ấn định số năm ⇒ mọi tài liệu phải nói đúng vậy, không ghi số năm nào.
+            so = {int(x) for x in _NAM_LUU.findall(van)}
+            khop = CAU_KHONG_AN_DINH_NAM in gon(van) and not so
+            ghi("quản trị dữ liệu", tl, "khop" if khop else "lech",
+                "" if khop else f"đề cương không ấn định số năm lưu, tài liệu này ghi: {sorted(so) or 'không nói rõ'}")
             continue
         if not nam or van is None:
             ghi("quản trị dữ liệu", tl, "khong_do_duoc", "thiếu thời hạn lưu hoặc tài liệu")

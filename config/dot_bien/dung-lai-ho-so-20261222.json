@@ -1,0 +1,101 @@
+{
+ "ghi_chu": "22/12/2026 — dựng lại hồ sơ Hội đồng Đạo đức không làm lệch gói nộp: tên khoa, thời hạn lưu, bìa theo quy trình, chữ PAGE của mẫu, số thứ tự danh sách trong Word.",
+ "dot_bien": [
+  {
+   "ma": "DLH-HOA-C1a",
+   "chot": "[dựng lại hồ sơ 22/12] tên bìa in «C1A»",
+   "tep": "tools/ho_so_hdd_bvqy175.py",
+   "cu": "dat_text(p, in_hoa_ten_de_tai(str(b[\"ten_de_tai\"])), giu_dinh_dang=True)",
+   "moi": "dat_text(p, str(b[\"ten_de_tai\"]).upper(), giu_dinh_dang=True)",
+   "test": "tests/test_ho_so_hdd_dung_lai_khong_lech_20261222.py"
+  },
+  {
+   "ma": "DLH-6F-TRONG",
+   "chot": "[dựng lại hồ sơ 22/12] mục 6(f) còn ô thiếu dù đề cương không ấn định số năm",
+   "tep": "tools/ho_so_hdd_bvqy175.py",
+   "cu": "        dat(\"phu_luc_11.luu_tru_so_nam\", HSC.CAU_KHONG_AN_DINH_NAM, \"đề cương nộp — Kế hoạch quản lý dữ liệu\")\n",
+   "moi": "        pass\n",
+   "test": "tests/test_ho_so_hdd_dung_lai_khong_lech_20261222.py"
+  },
+  {
+   "ma": "DLH-6F-SO-NAM",
+   "chot": "[dựng lại hồ sơ 22/12] «không ấn định» bị điền như một con số trước chữ năm",
+   "tep": "tools/ho_so_hdd_bvqy175.py",
+   "cu": "                if so_nam == HSC.CAU_KHONG_AN_DINH_NAM:\n",
+   "moi": "                if False:\n",
+   "test": "tests/test_ho_so_hdd_dung_lai_khong_lech_20261222.py"
+  },
+  {
+   "ma": "DLH-DONG4",
+   "chot": "[dựng lại hồ sơ 22/12] dòng người hướng dẫn ghi «không áp dụng» khi chưa rõ là học viên",
+   "tep": "tools/ho_so_hdd_bvqy175.py",
+   "cu": "and khong_hoc_vien:\n",
+   "moi": "and True:\n",
+   "test": "tests/test_ho_so_hdd_dung_lai_khong_lech_20261222.py"
+  },
+  {
+   "ma": "DLH-DONG5",
+   "chot": "[dựng lại hồ sơ 22/12] bìa hồ sơ không theo quy trình nộp",
+   "tep": "tools/ho_so_hdd_bvqy175.py",
+   "cu": "and quy_trinh in _BIA_DONG_5:\n",
+   "moi": "and False:\n",
+   "test": "tests/test_ho_so_hdd_dung_lai_khong_lech_20261222.py"
+  },
+  {
+   "ma": "DLH-PAGE",
+   "chot": "[dựng lại hồ sơ 22/12] chữ «PAGE 1» của mẫu còn in giữa trang",
+   "tep": "tools/ho_so_hdd_bvqy175.py",
+   "cu": "    bo_vet_so_trang(doc)\n    CTB",
+   "moi": "    CTB",
+   "test": "tests/test_ho_so_hdd_dung_lai_khong_lech_20261222.py"
+  },
+  {
+   "ma": "DLH-PAGE-O",
+   "chot": "[dựng lại hồ sơ 22/12] xoá đoạn duy nhất của ô bảng làm hỏng tệp Word",
+   "tep": "tools/ho_so_hdd_bvqy175.py",
+   "cu": "if co_ngat_phan or len(cha.findall(qn(\"w:p\"))) == 1:",
+   "moi": "if co_ngat_phan:",
+   "test": "tests/test_ho_so_hdd_dung_lai_khong_lech_20261222.py"
+  },
+  {
+   "ma": "DLH-DOI-CHIEU",
+   "chot": "[dựng lại hồ sơ 22/12] tài liệu còn ghi số năm mà đối chiếu vẫn khớp",
+   "tep": "tools/ho_so_nguon_chung.py",
+   "cu": "            khop = CAU_KHONG_AN_DINH_NAM in gon(van) and not so\n",
+   "moi": "            khop = True\n",
+   "test": "tests/test_ho_so_hdd_dung_lai_khong_lech_20261222.py"
+  },
+  {
+   "ma": "DLH-DOI-CHIEU-IM",
+   "chot": "[dựng lại hồ sơ 22/12] đề cương không ấn định số năm lại báo «không đo được»",
+   "tep": "tools/ho_so_nguon_chung.py",
+   "cu": "        if van is not None and not nam and nguon.khong_an_dinh_nam_luu:\n",
+   "moi": "        if False:\n",
+   "test": "tests/test_ho_so_hdd_dung_lai_khong_lech_20261222.py"
+  },
+  {
+   "ma": "MDS-NOI-SO",
+   "chot": "[dựng lại hồ sơ 22/12] số thứ tự trong Word nối từ danh sách trước",
+   "tep": "tools/md2docx_vn.py",
+   "cu": "            danh_so.gan(p, int(m.group(1)))\n",
+   "moi": "            pass\n",
+   "test": "tests/test_md2docx_danh_so_dung_nguon_20261222.py"
+  },
+  {
+   "ma": "MDS-BAT-DAU",
+   "chot": "[dựng lại hồ sơ 22/12] danh sách mới luôn bắt đầu từ 1",
+   "tep": "tools/md2docx_vn.py",
+   "cu": "add_startOverride(so)",
+   "moi": "add_startOverride(1)",
+   "test": "tests/test_md2docx_danh_so_dung_nguon_20261222.py"
+  },
+  {
+   "ma": "MDS-DUT-SO",
+   "chot": "[dựng lại hồ sơ 22/12] mỗi mục mở một danh sách mới dù số nối tiếp",
+   "tep": "tools/md2docx_vn.py",
+   "cu": "if self._num_id is None or so != (self._so_truoc or 0) + 1:",
+   "moi": "if self._num_id is None or so < 0:",
+   "test": "tests/test_md2docx_danh_so_dung_nguon_20261222.py"
+  }
+ ]
+}
