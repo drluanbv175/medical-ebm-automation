@@ -1510,7 +1510,7 @@ Các bộ biến dựa trên trình tự giả định nêu trên; kết quả c
 
 | Vai trò | Nhiệm vụ chính | Yêu cầu độc lập |
 |---|---|---|
-| Chủ nhiệm đề tài | Chịu trách nhiệm chung; định hướng khoa học; xây dựng đề cương và dự trù kinh phí; tính cỡ mẫu; soạn và khóa kế hoạch phân tích; phân tích số liệu; ký hồ sơ đạo đức; chủ trì viết báo cáo và nghiệm thu | Không tham gia thu thập số liệu; chỉ truy cập cơ sở dữ liệu đã khóa |
+| Chủ nhiệm đề tài | Chịu trách nhiệm chung; định hướng khoa học; xây dựng đề cương và dự trù kinh phí; tính cỡ mẫu; soạn và khóa kế hoạch phân tích; phân tích số liệu; lập hồ sơ đạo đức; chủ trì viết báo cáo và nghiệm thu | Không tham gia thu thập số liệu; chỉ truy cập cơ sở dữ liệu đã khóa |
 | Thư ký đề tài | Quản lý hồ sơ, tiến độ và sổ rủi ro | Không có quyền truy cập cơ sở dữ liệu |
 | Điều tra viên | Mời người bệnh theo quy trình chọn mẫu; giải thích và lấy đồng ý; phát và thu phiếu; hỗ trợ trung lập; ghi sổ theo dõi | Không thuộc Khoa C1a |
 | Người chuyên trách chọn mẫu | Lập danh sách số thứ tự được chọn mỗi ngày; theo dõi lượt gọi khám của các số này và báo điều tra viên mời; ghi mã kết quả của từng số | Không thuộc Khoa C1a; không kiêm phát và thu phiếu; không cho nhân viên khoa biết người được chọn |

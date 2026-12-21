@@ -122,7 +122,7 @@
         "id": "G2-AUTO-05",
         "label": "Không còn placeholder khoa học/vận hành trọng yếu",
         "status": "PASS",
-        "evidence": "còn 0 dòng [CẦN]/ô mẫu chung/ô trống phải điền TRƯỚC khi nộp IRB; 3 dòng chỉ điền được SAU phê duyệt/đăng ký (thông tin, chưa chặn nộp) — ngoài các ô chỉ chứa PII và chỗ ký/ngày điền tay",
+        "evidence": "còn 0 dòng [CẦN]/ô mẫu chung/ô trống phải điền TRƯỚC khi nộp IRB; 4 dòng chỉ điền được SAU phê duyệt/đăng ký (thông tin, chưa chặn nộp) — ngoài các ô chỉ chứa PII và chỗ ký/ngày điền tay",
         "action": "Điền nội dung thật; với PII dùng bản nộp ngoài hệ thống và giữ bản redacted. Ô sau phê duyệt (số IRB, ngày phê duyệt, mã/ngày đăng ký…) điền khi có quyết định, TRƯỚC khi ký khoá G2."
       },
       {
@@ -206,12 +206,14 @@
       }
     ],
     "unresolved_critical_placeholders": [
+      "[CẦN — sẽ có sau khi đăng ký trên OSF Registries: mã/URL đăng ký dạng osf.io/xxxxx]",
       "Số phê duyệt IRB: [CẦN sau khi nhận]",
       "Approval date: [CẦN sau quyết định IRB]",
       "\"DRAFT, Điền trường còn [CẦN] trước khi gửi đăng ký.\""
     ],
     "pre_submission_placeholders": [],
     "post_approval_placeholders": [
+      "[CẦN — sẽ có sau khi đăng ký trên OSF Registries: mã/URL đăng ký dạng osf.io/xxxxx]",
       "Số phê duyệt IRB: [CẦN sau khi nhận]",
       "Approval date: [CẦN sau quyết định IRB]",
       "\"DRAFT, Điền trường còn [CẦN] trước khi gửi đăng ký.\""
