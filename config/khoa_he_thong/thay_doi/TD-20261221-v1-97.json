@@ -1,0 +1,23 @@
+{
+ "ma": "TD-20261221-v1-97",
+ "phien_ban": 1,
+ "luc": "2026-12-21T09:29:56Z",
+ "ly_do": "QĐ-2 khoá Ed25519 bắt buộc mật khẩu + QĐ-6 bỏ đường tắt EBM_ED1_BAT_BUOC=0 ngoài kiểm thử (bác sĩ duyệt 21/12/2026: «Duyệt B — mã hoá bằng mật khẩu (Khuyến nghị)» · «Duyệt A — từ chối tắt (Khuyến nghị)»)",
+ "tep": [
+  "tools/gate_contract.py",
+  "tools/approve_gate.py",
+  "tools/setup_gate_approval_key.py",
+  "tools/ma_hoa_khoa_ed25519.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "90162c44"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

@@ -1992,6 +1992,19 @@
     "nt:khach_quan": "dữ liệu không đổi sau khi khoá"
    }
   },
+  "ma_hoa_khoa_ed25519.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "dieu-phoi-nghien-cuu",
+   "cong": ["*"],
+   "viec": "mã hoá khoá riêng Ed25519 sẵn có bằng mật khẩu người giữ vai (QĐ-2, 21/12/2026) — chỉ bác sĩ tự chạy ở Terminal, agent không chạy, không đọc khoá",
+   "nguoi_dung_phu": [],
+   "nguoi_kiem": [],
+   "chot_kiem": ["tools/gate_contract.py", "tests/test_khoa_ky_mat_khau_qd2_qd6_20261221.py"],
+   "nguyen_tac": {
+    "tong:dao_duc": "khoá riêng chỉ người giữ vai có thẩm quyền mở được bằng mật khẩu, agent không chạm",
+    "nt:trung_thuc": "chữ ký ed1 chỉ sinh được khi người giữ vai tự gõ mật khẩu"
+   }
+  },
   "ma_tran_muc_tieu_bien.py": {
    "pham_vi": "nghien_cuu",
    "chu": "bien-so-nghien-cuu",

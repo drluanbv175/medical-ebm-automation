@@ -32,7 +32,7 @@ import sys
 import unicodedata
 from datetime import date, datetime, timezone
 from pathlib import Path
-from typing import Any, Dict, Iterable, Optional, Tuple
+from typing import Any, Callable, Dict, Iterable, Optional, Tuple
 
 if str(Path(__file__).resolve().parent) not in sys.path:
     sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -1598,14 +1598,61 @@ def _ly_do_chu_ky_khong_xac_minh(rec: Dict[str, Any], where: str) -> str:
             "(bị sửa sau khi ký, ký bằng máy/khóa khác, hoặc khóa đã đổi)")
 
 
+# QĐ-2 — KHOÁ KÝ CÓ MẬT KHẨU (bác sĩ duyệt 21/12/2026, nguyên văn nhãn đã chọn: «Duyệt B — mã hoá bằng mật khẩu
+# (Khuyến nghị)»; gói audit/GOI-QUYET-DINH-KHOA-CONG-CON-LAI_20261221.md của repo gốc). Khoá riêng Ed25519 nằm cùng tài
+# khoản macOS agent chạy, nạp với password=None ⇒ ai chạy được lệnh là ký được. Nay: (1) ngoài kiểm thử, khoá riêng
+# CHƯA mã hoá bị TỪ CHỐI ký; (2) khoá mã hoá (PKCS8 «ENCRYPTED PRIVATE KEY») chỉ mở bằng mật khẩu do nguồn mật khẩu
+# cung cấp — `approve_gate.py` đặt nguồn hỏi `getpass` ở Terminal có TTY; không có nguồn/không TTY ⇒ không ký được.
+# Agent không gõ mật khẩu ⇒ không ký được, kể cả lỡ tay. Bác sĩ mã hoá khoá hiện có bằng tools/ma_hoa_khoa_ed25519.py.
+# Giới hạn: không chống kẻ đọc được bộ nhớ tiến trình lúc bác sĩ đang ký; không chứng minh các vai do người KHÁC ký.
+_TIEU_DE_PEM_MA_HOA = b"-----BEGIN ENCRYPTED PRIVATE KEY-----"  # bimat-mien: chỉ là tiêu đề PEM, không có khoá
+_nguon_mat_khau_ed: Optional[Callable[[str], Optional[bytes]]] = None
+_ly_do_khong_nap_ed: Dict[str, str] = {}
+
+
+def dat_nguon_mat_khau_ed(nguon: Optional[Callable[[str], Optional[bytes]]]) -> None:
+    """Đặt nguồn mật khẩu khoá Ed25519 (`nguon(nhóm) -> bytes | None`). Chỉ người chạy lệnh ký tương tác dùng."""
+    global _nguon_mat_khau_ed
+    _nguon_mat_khau_ed = nguon
+
+
+def la_pem_ma_hoa(du_lieu: bytes) -> bool:
+    """PEM khoá riêng đã mã hoá bằng mật khẩu (PKCS8 «ENCRYPTED PRIVATE KEY»)."""
+    return du_lieu.lstrip().startswith(_TIEU_DE_PEM_MA_HOA)
+
+
+def ly_do_khong_nap_khoa_ed(group: str) -> Optional[str]:
+    """Lý do lần nạp khoá riêng Ed25519 gần nhất của nhóm thất bại (cho approve_gate in rõ) — None nếu không có."""
+    return _ly_do_khong_nap_ed.get(group)
+
+
 def _load_ed_private(group: str):
-    """Khóa riêng Ed25519 của nhóm — None nếu không có/không đọc được/thiếu thư viện."""
+    """Khóa riêng Ed25519 của nhóm — None nếu không có/không đọc được/thiếu thư viện/thiếu mật khẩu (QĐ-2)."""
+    _ly_do_khong_nap_ed.pop(group, None)
     try:
         from cryptography.hazmat.primitives.serialization import load_pem_private_key
         p = _ed_private_path(group)
         if not p.exists():
             return None
-        return load_pem_private_key(p.read_bytes(), password=None)
+        du_lieu = p.read_bytes()
+        if not la_pem_ma_hoa(du_lieu):
+            if not _test_context_active():
+                _ly_do_khong_nap_ed[group] = (
+                    f"QĐ-2: khoá riêng Ed25519 nhóm {group} CHƯA mã hoá bằng mật khẩu — không ký bằng khoá trần; "
+                    f"bác sĩ tự chạy: python3 tools/ma_hoa_khoa_ed25519.py --role {group}")
+                return None
+            return load_pem_private_key(du_lieu, password=None)
+        mat_khau = _nguon_mat_khau_ed(group) if _nguon_mat_khau_ed else None
+        if not mat_khau:
+            _ly_do_khong_nap_ed[group] = (
+                f"QĐ-2: khoá riêng Ed25519 nhóm {group} có mật khẩu — chỉ ký được khi người giữ vai gõ mật khẩu "
+                "ở Terminal (lệnh chạy không có TTY/không có nguồn mật khẩu ⇒ không ký)")
+            return None
+        try:
+            return load_pem_private_key(du_lieu, password=mat_khau)
+        except (TypeError, ValueError):
+            _ly_do_khong_nap_ed[group] = f"QĐ-2: mật khẩu khoá Ed25519 nhóm {group} không đúng — không ký"
+            return None
     except BaseException as _exc:  # noqa: BLE001 — thiếu lib/khóa hỏng đều = «không ký được», fail-closed (BH99-A)
         _fail_closed_on_crypto_error(_exc)
         return None
@@ -1756,9 +1803,29 @@ ED1_BAT_BUOC_ENV = "EBM_ED1_BAT_BUOC"
 _ED1_GIA_TRI_TAT = frozenset({"0", "false", "off", "no", "tat", "tắt", "khong", "không"})
 
 
+_DA_CANH_BAO_ED1_TAT = False
+
+
 def ed1_bat_buoc() -> bool:
-    """True khi luật YC-22 đang bật: mặc định BẬT, chỉ tắt khi biến môi trường mang giá trị tắt tường minh."""
-    return os.environ.get(ED1_BAT_BUOC_ENV, "1").strip().casefold() not in _ED1_GIA_TRI_TAT
+    """True khi luật YC-22 đang bật: mặc định BẬT.
+
+    QĐ-6 (bác sĩ duyệt 21/12/2026, nguyên văn nhãn đã chọn: «Duyệt A — từ chối tắt (Khuyến nghị)»): đủ khoá công năm
+    vai ⇒ đường lùi `EBM_ED1_BAT_BUOC=0` chỉ còn là kẽ hở (tiến trình đặt biến nhận lại chữ ký HMAC chung). Biến tắt
+    CHỈ có hiệu lực trong ngữ cảnh kiểm thử (`_test_context_active` — bộ test kiểm luật khác chạy với cờ tắt, xem
+    tests/conftest.py); ngoài kiểm thử bị BỎ QUA và in cảnh báo một lần mỗi tiến trình. Đề tài giả lập vẫn ngoài luật
+    (`ly_do_chua_ky_ed1`). Giới hạn: ngữ cảnh kiểm thử giả lập được (xem `_test_context_active`) — chống vô ý, không
+    phải ranh giới bảo mật; khoá có mật khẩu (QĐ-2) mới là rào chống tự ký."""
+    global _DA_CANH_BAO_ED1_TAT
+    tat = os.environ.get(ED1_BAT_BUOC_ENV, "1").strip().casefold() in _ED1_GIA_TRI_TAT
+    if not tat:
+        return True
+    if _test_context_active():
+        return False
+    if not _DA_CANH_BAO_ED1_TAT:
+        _DA_CANH_BAO_ED1_TAT = True
+        print(f"⚠️  {ED1_BAT_BUOC_ENV}=0 bị BỎ QUA (QĐ-6, bác sĩ duyệt 21/12/2026): đề tài thật luôn bắt buộc chữ ký "
+              "ed1 ngoài kiểm thử.", file=sys.stderr)
+    return True
 
 
 def ly_do_chua_ky_ed1(record: Any, study: str, repo_root: Optional[Path] = None) -> Optional[str]:
@@ -1769,7 +1836,7 @@ def ly_do_chua_ky_ed1(record: Any, study: str, repo_root: Optional[Path] = None)
     if scheme == _ED_SIGNATURE_SCHEME:
         return None
     return (f"YC-22: đề tài thật chỉ nhận phê duyệt ký ed1 (Ed25519); bản ghi này "
-            f"{'ký ' + scheme if scheme else 'không có chữ ký hợp lệ'} — tắt luật: {ED1_BAT_BUOC_ENV}=0")
+            f"{'ký ' + scheme if scheme else 'không có chữ ký hợp lệ'} — không tắt được ngoài kiểm thử (QĐ-6)")
 
 
 def verify_approval_signature(record: Dict[str, Any], study: str) -> bool:
