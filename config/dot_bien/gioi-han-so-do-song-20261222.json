@@ -1,0 +1,53 @@
+{
+ "ghi_chu": "22/12/2026 — câu giới hạn YC-06/YC-14 đọc số phương pháp ngoài phạm vi thẳng từ hop_dong_sap.NGOAI_PHAM_VI (34), không gõ tay (18 — cũ từ 17/12).",
+ "dot_bien": [
+  {
+   "ma": "GHS-SO-DOAN",
+   "chot": "[câu giới hạn 22/12] số in ra không phải số phần tử danh sách",
+   "tep": "tools/yeu_cau_hoan_thien.py",
+   "cu": "    return DAT, chu.replace(O_SO_NGOAI_PHAM_VI, str(so))\n",
+   "moi": "    return DAT, chu.replace(O_SO_NGOAI_PHAM_VI, \"18\")\n",
+   "test": "tests/test_gioi_han_so_do_song_20261222.py"
+  },
+  {
+   "ma": "GHS-GO-TAY-LOT",
+   "chot": "[câu giới hạn 22/12] số gõ tay cạnh NGOAI_PHAM_VI vẫn đạt",
+   "tep": "tools/yeu_cau_hoan_thien.py",
+   "cu": "        if \"NGOAI_PHAM_VI\" in chu and _SO_GO_TAY.search(chu):\n",
+   "moi": "        if False and _SO_GO_TAY.search(chu):\n",
+   "test": "tests/test_gioi_han_so_do_song_20261222.py"
+  },
+  {
+   "ma": "GHS-CHAN-CAU-KHAC",
+   "chot": "[câu giới hạn 22/12] câu không dẫn danh sách bị chặn nhầm",
+   "tep": "tools/yeu_cau_hoan_thien.py",
+   "cu": "        if \"NGOAI_PHAM_VI\" in chu and _SO_GO_TAY.search(chu):\n",
+   "moi": "        if _SO_GO_TAY.search(chu):\n",
+   "test": "tests/test_gioi_han_so_do_song_20261222.py"
+  },
+  {
+   "ma": "GHS-KHONG-DOC-DUOC-XANH",
+   "chot": "[câu giới hạn 22/12] không đọc được danh sách mà vẫn đạt",
+   "tep": "tools/yeu_cau_hoan_thien.py",
+   "cu": "        return CHUA_DO, chu.replace(O_SO_NGOAI_PHAM_VI, \"?\")",
+   "moi": "        return DAT, chu.replace(O_SO_NGOAI_PHAM_VI, \"?\")",
+   "test": "tests/test_gioi_han_so_do_song_20261222.py"
+  },
+  {
+   "ma": "GHS-BO-TRANG-THAI",
+   "chot": "[câu giới hạn 22/12] kết quả đo câu giới hạn không kéo trạng thái của mục",
+   "tep": "tools/yeu_cau_hoan_thien.py",
+   "cu": "        tt, cau = dien_gioi_han(ng, str(yc[\"gioi_han\"]))\n",
+   "moi": "        _, cau = dien_gioi_han(ng, str(yc[\"gioi_han\"]))\n",
+   "test": "tests/test_gioi_han_so_do_song_20261222.py"
+  },
+  {
+   "ma": "GHS-SO-YC06-GO-TAY",
+   "chot": "[câu giới hạn 22/12] sổ thật YC-06 gõ tay số trở lại",
+   "tep": "config/yeu_cau_hoan_thien.json",
+   "cu": "\"gioi_han\": \"{so_ngoai_pham_vi} phương pháp máy không tự chạy",
+   "moi": "\"gioi_han\": \"18 phương pháp máy không tự chạy",
+   "test": "tests/test_gioi_han_so_do_song_20261222.py"
+  }
+ ]
+}
