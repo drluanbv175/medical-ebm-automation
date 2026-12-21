@@ -1,0 +1,20 @@
+{
+ "ma": "TD-20261221-v1-107",
+ "phien_ban": 1,
+ "luc": "2026-12-21T14:44:15Z",
+ "ly_do": "Ghi tools/do_tai_ci.py (giảm tải CI phương án A, «Duyệt A») vào sổ phân công công cụ — hạ tầng CI dùng chung, ngoài phạm vi G0–G10",
+ "tep": [
+  "config/phan_cong_cong_cu.json"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "9985c5c6"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "agent",
+  "ma": "claude-code"
+ }
+}
