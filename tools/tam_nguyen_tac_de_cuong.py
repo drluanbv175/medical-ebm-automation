@@ -404,6 +404,16 @@ class NguCanh:
             return CS.trang_thai_song(gate, self.study, self.out_dir)
         return self._luu("cong_" + gate, chay)
 
+    def g2_da_ky(self) -> Any:
+        """Chữ ký Hội đồng Y đức G2 CÒN HIỆU LỰC trên đúng hồ sơ đạo đức hiện hành (`GC.ledger_approved` — cùng tệp
+        đích G5 dùng). Lỗi ⇒ trả ngoại lệ (người gọi coi là chưa đo được, không bao giờ xanh)."""
+        def chay() -> bool:
+            import gate_contract as GC  # noqa: PLC0415
+
+            tep = self.out_dir / TEP_KY_G2.format(study=self.study)
+            return bool(GC.ledger_approved("G2", self.study, tep, repo_root=self.out_dir.resolve().parent.parent))
+        return self._luu("g2_da_ky", chay)
+
 
 _DANG_TINH = 0  # >0 khi đang gọi kiem_de_cuong_nop_hoi_dong.kiem từ trong mô-đun này — chặn K20 gọi vòng
 
@@ -1587,12 +1597,36 @@ def tn_pl11(ctx: NguCanh) -> List[KetQuaDo]:
     return ra
 
 
+# Ô «ĐẠT CÓ ĐIỀU KIỆN» của FINER «đạo đức» (G0) khép bằng CHÍNH chữ ký Hội đồng Y đức ở G2 (`chuan_khoa.KHAU_PHEP_DO`).
+# 21/12/2026 — vòng khoá chết có thật: chuẩn khoá gói ký G2 (`--truoc-ky`) đòi ô này đạt TRƯỚC khi trình, mà ô chỉ đạt
+# SAU khi Hội đồng ký ⇒ gói G2 C1a không bao giờ «đạt chuẩn khoá» để trình (NTD-00), và kể cả khi đã ký, ô vẫn ⚪ vì
+# phép đo chỉ đọc chữ G0. Tiền tố dưới đây là HỢP ĐỒNG với `chuan_khoa`: chỉ ⚪ mang đúng «<tiền tố> G2» mới được coi là
+# «chờ chính chữ ký của khâu» khi kiểm gói TRƯỚC khi ký; mọi ⚪ khác (G0 chưa chốt, giá trị lạ, lỗi đo) vẫn chặn.
+CHO_CHU_KY_KHAU = "chờ chính chữ ký khâu"
+TEP_KY_G2 = "G2_A3_ETHICS_PACKAGE_{study}.md"
+
+
 def tn_dd_04(ctx: NguCanh) -> KetQuaDo:
-    """FINER «đạo đức» của câu hỏi nghiên cứu do G0 chốt — câu hỏi phải trả lời được một cách đạo đức."""
+    """FINER «đạo đức» của câu hỏi nghiên cứu do G0 chốt — câu hỏi phải trả lời được một cách đạo đức.
+
+    «ĐẠT CÓ ĐIỀU KIỆN» = rủi ro đã cân nhắc, biện pháp nằm trong đề cương ⇒ điều kiện khép khi Hội đồng Y đức duyệt
+    biện pháp: chữ ký G2 còn hiệu lực ⇒ 🟢; chưa ký ⇒ ⚪ «chờ chính chữ ký khâu G2»; không kiểm được chữ ký ⇒ ⚪."""
     ma, ten, p, nt = "TN-DD-04", "Câu hỏi nghiên cứu đạt FINER «đạo đức» (G0)", "cauhoi", "dao_duc"
     ly = "câu hỏi chỉ đáng hỏi khi trả lời được mà không đặt người tham gia vào nguy cơ không biện minh được (FINER)"
     f = _finer(ctx, "finer_ethical", "đạo đức")
-    return _kq(ma, ten, p, nt, f["trang_thai"], ly, f["chi_tiet"])
+    gia_tri = ctx.gp.get("G0", {}).get("finer_ethical")
+    if (f["trang_thai"] != CHUA_DO or isinstance(gia_tri, bool)
+            or not _nfc(gia_tri).strip().upper().startswith("ĐẠT CÓ ĐIỀU KIỆN")):
+        return _kq(ma, ten, p, nt, f["trang_thai"], ly, f["chi_tiet"])
+    ky = ctx.g2_da_ky()
+    if isinstance(ky, Exception):
+        return _kq(ma, ten, p, nt, CHUA_DO, ly,
+                   [f"không kiểm được chữ ký G2 ({type(ky).__name__}: {str(ky)[:80]})", *f["chi_tiet"]])
+    if ky is True:
+        return _kq(ma, ten, p, nt, XANH, ly, ["điều kiện đã khép: chữ ký Hội đồng Y đức G2 còn hiệu lực trên đúng hồ "
+                                              "sơ đạo đức hiện hành", *f["chi_tiet"]])
+    return _kq(ma, ten, p, nt, CHUA_DO, ly, [f"{CHO_CHU_KY_KHAU} G2 — điều kiện khép khi Hội đồng Y đức duyệt biện "
+                                             "pháp", *f["chi_tiet"]])
 
 
 def _so_n_trong(n: int, van: str) -> bool:
