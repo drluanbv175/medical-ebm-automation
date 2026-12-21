@@ -625,6 +625,10 @@
    "pham_vi": "ngoai_pham_vi",
    "ly_do": "sổ trạng thái checkpoint ca lâm sàng (Cổng A/B), không thuộc G0–G10"
   },
+  "so_cong_b.py": {
+   "pham_vi": "ngoai_pham_vi",
+   "ly_do": "sổ cái Cổng B lâm sàng (EBM_MASTER/AUDIT_LOG.jsonl): chuỗi băm + con dấu niêm phong tái dùng gate_contract, kiểm sửa tay — tuyến lâm sàng/hub EBM_MASTER, không thuộc G0–G10"
+  },
   "cong_song.py": {
    "pham_vi": "nghien_cuu",
    "chu": "dieu-phoi-nghien-cuu",

@@ -1,0 +1,27 @@
+{
+ "ma": "TD-20261221-v1-93",
+ "phien_ban": 1,
+ "luc": "2026-12-21T06:50:01Z",
+ "ly_do": "F9/P2 đánh giá khoá cổng 21/12/2026: sổ cái Cổng B (EBM_MASTER/AUDIT_LOG.jsonl) thêm chuỗi băm prev_hash + evidence_hash và con dấu niêm phong tái dùng gate_contract.chain_prev_hash/compute_ledger_tip/write_ledger_seal/verify_ledger_seal; mốc chuyển tiếp neo băm phần sổ cũ, không sửa dòng cũ; lệnh kiem 🟢/🔴/⚪. Công cụ mới ngoài phạm vi G0–G10, không đổi gate_contract hay cổng nào; 24 test + 11 đột biến SCB-*.",
+ "tep": [
+  "tools/so_cong_b.py",
+  "tests/test_so_cong_b_chuoi_bam_20261221.py",
+  "config/dot_bien/so-cong-b-20261221.json",
+  "config/phan_cong_cong_cu.json"
+ ],
+ "can_cu": [
+  {
+   "loai": "tep",
+   "gia_tri": "audit/DANH-GIA-KHOA-CONG-KHOA-HE-THONG_20261221.md (repo gốc) F9 · P2"
+  },
+  {
+   "loai": "lenh",
+   "gia_tri": "python3 tools/kiem_dot_bien_dinh_ky.py --chi SCB-* (11/11 bắt được)"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}
