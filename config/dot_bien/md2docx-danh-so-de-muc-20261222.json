@@ -1,0 +1,37 @@
+{
+ "ghi_chu": "22/12/2026 — md2docx_vn: danh sách đánh số in đúng số của bản Markdown (không dùng chuỗi tự đánh số «List Number» nối số giữa các danh sách); đề mục «####»/«#####» là đề mục nghiêng có cấp, không in dấu thăng.",
+ "dot_bien": [
+  {
+   "ma": "MDX-DANH-SO-WORD",
+   "chot": "[md2docx 22/12] mục đánh số quay lại kiểu List Number tự đánh số",
+   "tep": "tools/md2docx_vn.py",
+   "cu": "            _add_inline_runs(p, f\"{m.group(1)}. {m.group(2)}\")\n",
+   "moi": "            p.style = \"List Number\"\n            _add_inline_runs(p, m.group(2))\n",
+   "test": "tests/test_md2docx_danh_so_de_muc_20261222.py"
+  },
+  {
+   "ma": "MDX-BO-THUT-TREO",
+   "chot": "[md2docx 22/12] mục đánh số mất thụt treo",
+   "tep": "tools/md2docx_vn.py",
+   "cu": "            _thut_treo(p)\n",
+   "moi": "            pass\n",
+   "test": "tests/test_md2docx_danh_so_de_muc_20261222.py"
+  },
+  {
+   "ma": "MDX-DE-MUC-4-THANH-DOAN",
+   "chot": "[md2docx 22/12] đề mục #### rơi xuống đoạn thường (in nguyên dấu thăng)",
+   "tep": "tools/md2docx_vn.py",
+   "cu": "        m_dm = _DE_MUC_SAU_RE.match(stripped)\n",
+   "moi": "        m_dm = None\n",
+   "test": "tests/test_md2docx_danh_so_de_muc_20261222.py"
+  },
+  {
+   "ma": "MDX-DE-MUC-SAI-CAP",
+   "chot": "[md2docx 22/12] đề mục cấp 4/5 mang sai cấp đề mục",
+   "tep": "tools/md2docx_vn.py",
+   "cu": "            _dat_cap_de_muc(p, len(m_dm.group(1)) - 1)\n",
+   "moi": "            _dat_cap_de_muc(p, 2)\n",
+   "test": "tests/test_md2docx_danh_so_de_muc_20261222.py"
+  }
+ ]
+}
