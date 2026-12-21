@@ -42,8 +42,12 @@ D = f"{PC.THU_MUC_AGENT}/{A}"
 BG, BY, BM = "g" * 40, "y" * 40, "m" * 40  # blob nguồn gốc · bản sao y khoa · bản mới thứ ba
 
 
-def _pr(so, blob, tao=MOI, nhap=False, tep=A):
-    return {"so": so, "nhap": nhap, "tao_luc": tao, "url": f"u/{so}", "blob": {f"{PC.THU_MUC_AGENT}/{tep}": blob}}
+def _pr(so, blob, tao=MOI, nhap=False, tep=A, cham=True):
+    """PR giả; `cham` = PR có THỰC SỰ đổi tệp (True ⇒ danh sách tệp đổi có tệp; False ⇒ có danh sách nhưng không có
+    tệp; None ⇒ không đọc được danh sách)."""
+    duong = f"{PC.THU_MUC_AGENT}/{tep}"
+    ds = None if cham is None else ([duong, "khac.md"] if cham else ["tools/xuat_obsidian.py"])
+    return {"so": so, "nhap": nhap, "tao_luc": tao, "url": f"u/{so}", "blob": {duong: blob}, "cham": ds}
 
 
 def _pl(pr_yk=(), pr_goc=(), **kw):
