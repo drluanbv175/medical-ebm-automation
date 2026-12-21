@@ -189,8 +189,8 @@
    "ma": "DTT-CF-SAI-EXPORTS",
    "chot": "[đề tài tạm 21/12] chốt canh sai thư mục exports",
    "tep": "tests/conftest.py",
-   "cu": "_EXPORTS_THAT = Path(__file__).resolve().parents[1] / \"exports\"",
-   "moi": "_EXPORTS_THAT = Path(__file__).resolve().parents[0] / \"exports\"",
+   "cu": "_CANH_TEN_TAM = DTT.dang_ky(DTT.CanhTenTam(_EXPORTS_THAT))",
+   "moi": "_CANH_TEN_TAM = DTT.dang_ky(DTT.CanhTenTam(_EXPORTS_THAT.parent / \"exports-khac\"))",
    "test": "tests/test_de_tai_tam_20261221.py"
   },
   {
