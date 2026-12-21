@@ -1,0 +1,22 @@
+{
+ "ma": "TD-20261221-v1-104",
+ "phien_ban": 1,
+ "luc": "2026-12-21T13:49:37Z",
+ "ly_do": "CI đột biến: thêm mảnh 7 vì sổ 5298 mã làm mảnh nặng nhất dự báo 51,03 phút > 85 % trần 60 phút (bác sĩ chọn «Thêm mảnh 7 (Khuyến nghị)» 21/12/2026)",
+ "tep": [
+  ".github/workflows/dot-bien-dinh-ky.yml",
+  "tests/test_chia_manh_dot_bien_20261207.py",
+  "tests/test_dot_bien_song_song_20261216.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "pr",
+   "gia_tri": "drluanbv175/medical-ebm-automation#735"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

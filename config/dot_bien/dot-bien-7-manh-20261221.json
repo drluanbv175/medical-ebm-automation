@@ -1,0 +1,13 @@
+{
+ "ghi_chu": "Mảnh của PR #735 (21/12/2026, bác sĩ duyệt nguyên văn «Duyệt thêm mảnh 7»): ma trận workflow dot-bien 1…7 liên tiếp, trần 60 phút; lùi về 6 mảnh phải làm test ma trận đỏ.",
+ "dot_bien": [
+  {
+   "ma": "DB-7-MANH-MA-TRAN",
+   "chot": "[CI] workflow dot-bien chạy đủ 7 mảnh (bác sĩ «Duyệt thêm mảnh 7»)",
+   "tep": ".github/workflows/dot-bien-dinh-ky.yml",
+   "cu": "        manh: [1, 2, 3, 4, 5, 6, 7]\n",
+   "moi": "        manh: [1, 2, 3, 4, 5, 6]\n",
+   "test": "tests/test_chia_manh_dot_bien_20261207.py"
+  }
+ ]
+}

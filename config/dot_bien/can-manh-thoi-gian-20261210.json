@@ -69,7 +69,7 @@
    "ma": "DB-MANH-TG-SO-MANH-WORKFLOW",
    "chot": "[cân mảnh 11/12] ma trận workflow quay về bốn mảnh ⇒ mảnh nặng nhất dự báo vượt 85 % trần phải đỏ",
    "tep": ".github/workflows/dot-bien-dinh-ky.yml",
-   "cu": "        manh: [1, 2, 3, 4, 5, 6]",
+   "cu": "        manh: [1, 2, 3, 4, 5, 6, 7]",
    "moi": "        manh: [1, 2, 3, 4]",
    "test": "tests/test_can_manh_thoi_gian_20261210.py"
   }

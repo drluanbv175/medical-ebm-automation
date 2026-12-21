@@ -1,0 +1,25 @@
+{
+ "ma": "TD-20261221-v1-105",
+ "phien_ban": 1,
+ "luc": "2026-12-21T13:55:59Z",
+ "ly_do": "Sổ đột biến theo ma trận 7 mảnh (bác sĩ duyệt nguyên văn «Duyệt thêm mảnh 7», 21/12/2026): hai đột biến cũ trỏ dòng ma trận mới, thêm DB-7-MANH-MA-TRAN canh lùi về 6 mảnh; sửa hai dòng test vượt 120 ký tự",
+ "tep": [
+  ".github/workflows/dot-bien-dinh-ky.yml",
+  "config/dot_bien/can-manh-thoi-gian-20261210.json",
+  "config/dot_bien/dot-bien-6-manh-20261211.json",
+  "config/dot_bien/dot-bien-7-manh-20261221.json",
+  "tests/test_chia_manh_dot_bien_20261207.py",
+  "tests/test_dot_bien_song_song_20261216.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "a7121417"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "agent",
+  "ma": "claude-code"
+ }
+}

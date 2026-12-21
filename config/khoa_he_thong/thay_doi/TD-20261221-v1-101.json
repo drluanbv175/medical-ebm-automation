@@ -1,0 +1,20 @@
+{
+ "ma": "TD-20261221-v1-101",
+ "phien_ban": 1,
+ "luc": "2026-12-21T10:03:56Z",
+ "ly_do": "QĐ-5: sổ đột biến KM-CK-NGUON-THAT khớp dòng nguon_that mới (thêm nguồn «ung_vien»); đột biến vẫn bị bắt",
+ "tep": [
+  "config/dot_bien/kiem-may-chua-sua-chan-khoa-20261214.json"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "6907cef5"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "agent",
+  "ma": "claude-code"
+ }
+}

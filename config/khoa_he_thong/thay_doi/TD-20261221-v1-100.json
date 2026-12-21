@@ -1,0 +1,34 @@
+{
+ "ma": "TD-20261221-v1-100",
+ "phien_ban": 1,
+ "luc": "2026-12-21T10:02:23Z",
+ "ly_do": "QĐ-5 khoá hai pha (bác sĩ 21/12/2026 «Duyệt B — hai pha, không chờ (Khuyến nghị)»): chuẩn khoá chỉ DAT khi mọi phép kiểm máy API của khâu chạy trên đúng dấu vân tay bản ứng viên và đã phân xử; thiếu ⇒ ⚪",
+ "tep": [
+  ".claude/agents/dieu-phoi-nghien-cuu.md",
+  "config/dot_bien/khoa-hai-pha-qd5-20261221.json",
+  "runtime/manifests/agent_source_manifest.csv",
+  "tests/test_chuan_khoa_cho_capa_20261208.py",
+  "tests/test_khoa_hai_pha_qd5_20261221.py",
+  "tests/test_kiem_may_chua_sua_chan_khoa_20261214.py",
+  "tools/chuan_khoa.py",
+  "tools/duyet_kiem_may_api.py",
+  "tools/kiem_noi_dung_trich_dan.py",
+  "tools/kiem_tong_quan_g0_api.py",
+  "tools/phan_bien_may_de_cuong.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "bdb79b0b"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "0a51a9e8"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "agent",
+  "ma": "claude-code"
+ }
+}

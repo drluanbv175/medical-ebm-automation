@@ -3,9 +3,9 @@
  "dot_bien": [
   {
    "ma": "DB-6-MANH-MA-TRAN",
-   "chot": "[CI] workflow dot-bien chạy đúng 6 mảnh (bác sĩ «A — 6 mảnh»)",
+   "chot": "[CI] workflow dot-bien chạy đúng số mảnh đã duyệt (6 mảnh «A — 6 mảnh» 11/12 → 7 mảnh «Duyệt thêm mảnh 7» 21/12)",
    "tep": ".github/workflows/dot-bien-dinh-ky.yml",
-   "cu": "        manh: [1, 2, 3, 4, 5, 6]\n",
+   "cu": "        manh: [1, 2, 3, 4, 5, 6, 7]\n",
    "moi": "        manh: [1, 2, 3, 4]\n",
    "test": "tests/test_chia_manh_dot_bien_20261207.py"
   }
