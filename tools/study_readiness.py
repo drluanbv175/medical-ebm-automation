@@ -24,6 +24,8 @@ Dùng:
 from __future__ import annotations
 
 import argparse
+import hashlib
+import json
 import re
 import sys
 
@@ -127,6 +129,34 @@ def _con_khoa(study: str, d: Path, gate: str, muc: str) -> bool:
         return False
 
 
+def _chu_ky_cu(gate: str, study: str, d: Path, artifacts: list[Path]) -> dict | None:
+    """F6 (đánh giá khoá cổng 21/12/2026): bản ghi CÓ THẨM QUYỀN mới nhất của cổng trong sổ cái là APPROVED — chọn
+    bằng CÙNG hàm của `ledger_approved` (chữ ký xác minh, đúng vai, không bất thường) — nhưng băm không khớp tệp hiện
+    có nào ⇒ chữ ký gắn một bản ĐÃ THAY. Đó không phải «chưa ai ký»: khôi phục đúng byte bản cũ thì `ledger_approved`
+    lại trả True («chữ ký ngủ», như G10 C1a ký 28/10). Không đọc được / sổ bất thường / bản ghi mới nhất là thu hồi
+    ⇒ None (hiển thị như trước)."""
+    try:
+        records = json.loads((d / "approval_ledger.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    if not isinstance(records, list):
+        return None
+    try:
+        latest = GC._latest_authoritative_record(records, gate, study, d.parent.parent)
+    except Exception:  # noqa: BLE001 — không đo được ⇒ không khẳng định có chữ ký cũ
+        return None
+    if not isinstance(latest, dict) or latest.get("decision") != "APPROVED":
+        return None
+    bam_hien_co = set()
+    for art in artifacts:
+        try:
+            if art.is_file():
+                bam_hien_co.add(hashlib.sha256(art.read_bytes()).hexdigest())
+        except OSError:
+            continue
+    return None if latest.get("evidence_hash") in bam_hien_co else latest
+
+
 def _trang_thai_cong(study: str, d: Path, gate: str, hard: bool) -> str:
     """Một dòng người đọc hiểu ngay: mức CHẤM SỐNG (+ chữ ký sổ cái với cổng cứng)."""
     song = CS.trang_thai_song(gate, study, d)
@@ -146,6 +176,13 @@ def _trang_thai_cong(study: str, d: Path, gate: str, hard: bool) -> str:
         return f"🔒 ĐÃ KHOÁ — chữ ký sổ cái + chấm sống còn đạt ({chi_tiet})"
     if signed:
         return f"⚠️ CÓ CHỮ KÝ nhưng KHÔNG còn hiệu lực khi chấm sống — {nhan} ({chi_tiet})"
+    cu = _chu_ky_cu(gate, study, d, artifacts)
+    if cu:
+        ngay = str(cu.get("timestamp_utc") or "?")[:10]
+        bam = str(cu.get("evidence_hash") or "?")[:12]
+        return (f"⌛ CÓ CHỮ KÝ CŨ — gắn bản đã thay (ký {ngay}, vai {cu.get('reviewer_role', '?')}, băm {bam}…; khôi "
+                f"phục đúng bản cũ thì chữ ký sống lại, đóng hẳn bằng bản ghi thu hồi của người có vai) — {nhan} "
+                f"({chi_tiet})")
     return f"📝 CHƯA AI KÝ — {nhan} ({chi_tiet})"
 
 
@@ -238,6 +275,7 @@ def report(study: str) -> int:
     print("\n📍 CHUỖI CỔNG G0–G10")
     signed_hard = 0
     mat_hieu_luc: list[str] = []
+    chu_ky_cu: list[str] = []
     cong_dat: set[str] = set()
     for gate, label, state in _gate_state(study, d):
         print(f"   {gate:4} {label:24} {state}")
@@ -247,12 +285,17 @@ def report(study: str) -> int:
             signed_hard += 1
         elif state.startswith("⚠️ CÓ CHỮ KÝ"):
             mat_hieu_luc.append(gate)
+        elif state.startswith("⌛ CÓ CHỮ KÝ CŨ"):
+            chu_ky_cu.append(gate)
     # Repo gốc tools/tu_de_xuat_viec.py dò chuỗi «chữ ký thật: 0/<n>» để biết «chưa cổng cứng nào có chữ ký». Từ
     # 06/10/2026 chỉ đếm cổng có chữ ký VÀ còn khoá khi chấm sống (chữ ký đã mất hiệu lực không phải khoá).
     print(f"\n   → Cổng CỨNG đã có chữ ký thật: {signed_hard}/{len(_CONG_CUNG)} ({' · '.join(_CONG_CUNG)})")
     if mat_hieu_luc:
         print(f"     ⚠️  Có chữ ký nhưng KHÔNG còn hiệu lực khi chấm sống: {', '.join(mat_hieu_luc)} — điều tra thay "
               "đổi sau ký; không tính là đã khoá.")
+    if chu_ky_cu:
+        print(f"     ⌛ Có chữ ký CŨ gắn bản đã thay: {', '.join(chu_ky_cu)} — không tính là đã ký; còn «ngủ» tới "
+              "khi có bản ghi thu hồi.")
     if signed_hard == 0:
         print("     ⚠️  CHƯA CỔNG CỨNG NÀO ĐƯỢC KÝ. Mọi hồ sơ hiện có là DỰ THẢO.")
 
