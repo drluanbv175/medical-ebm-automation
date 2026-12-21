@@ -1759,7 +1759,7 @@
     },
     {
      "nguon": "toan_van",
-     "trich": "Screening for both eGFR and UACR was most frequently performed in individuals with type 2 diabetes",
+     "trich": "Screening for both eGFR and UACR was most frequently performed in individuals with type 2 diabetes, type 1 diabetes of at least 5 years' duration, and hypertension (95.91%, 95.09%, and 92.09%, respectively)",
      "ung_ho": [
       "khai_niem",
       "quan_the"
@@ -1774,7 +1774,7 @@
      ]
     }
    ],
-   "ghi_chu": "Có số riêng ĐTĐ típ 2 về làm CẢ eGFR và UACR, BTM theo xét nghiệm và BTM chưa chẩn đoán; nhưng không neo được cửa sổ 12 tháng, BTM xác định bằng một lần đo ⇒ khác cách thao tác hoá kết cục chính/phụ 1–2; quần thể chăm sóc ban đầu ≥ 15 tuổi có số riêng ĐTĐ típ 2."
+   "ghi_chu": "Có số riêng ĐTĐ típ 2 về làm CẢ eGFR và UACR, BTM theo xét nghiệm và BTM chưa chẩn đoán; nhưng không neo được cửa sổ 12 tháng, BTM xác định bằng một lần đo ⇒ khác cách thao tác hoá kết cục chính/phụ 1–2; quần thể chăm sóc ban đầu ≥ 15 tuổi có số riêng ĐTĐ típ 2. | Bổ sung 22/12/2026: 95,91% người ĐTĐ típ 2 làm cả hai xét nghiệm, tính ít nhất một lần — số trái chiều, đã nêu ở tong_hop."
   },
   "PMID 41345917": {
    "thuc_nghiem": true,
@@ -2512,13 +2512,20 @@
     },
     {
      "nguon": "toan_van",
+     "trich": "Có kết quả xét nghiệm creatinin huyết thanh, uACR và HbA1c trong vòng 3 tháng gần nhất",
+     "ung_ho": [
+      "quan_the"
+     ]
+    },
+    {
+     "nguon": "toan_van",
      "trich": "Tiêu chuẩn loại trừ Thai kỳ, bệnh cấp cứu, không đồng ý tham gia.",
      "ung_ho": [
       "quan_the"
      ]
     }
    ],
-   "ghi_chu": "Tỷ lệ BTM theo KDIGO, ca mới được xét nghiệm lặp lại sau 3 tháng để xác nhận ⇒ phụ 1; ĐTĐ típ 2 ngoại trú ⇒ cùng quần thể. | N5 20/12/2026: tiêu chuẩn chọn (≥ 18 tuổi, ĐTĐ típ 2 ngoại trú) và loại trừ (thai kỳ, bệnh cấp cứu, không đồng ý) không thu hẹp quần thể so với đề tài (đề tài cũng loại thai kỳ) ⇒ giữ «cung»."
+   "ghi_chu": "Tỷ lệ BTM theo KDIGO, ca mới được xét nghiệm lặp lại sau 3 tháng để xác nhận ⇒ phụ 1; ĐTĐ típ 2 ngoại trú ⇒ cùng quần thể. | N5 20/12/2026: tiêu chuẩn chọn (≥ 18 tuổi, ĐTĐ típ 2 ngoại trú) và loại trừ (thai kỳ, bệnh cấp cứu, không đồng ý) không thu hẹp quần thể so với đề tài (đề tài cũng loại thai kỳ) ⇒ giữ «cung». | Bổ sung 22/12/2026 (CAPA-20261221-01): tiêu chuẩn chọn còn đòi đã có kết quả creatinin, uACR và HbA1c trong 3 tháng gần nhất ⇒ mẫu chỉ gồm người ĐÃ được xét nghiệm. Giữ «cung» và nhãn trực tiếp vì khái niệm khớp là kết cục PHỤ 1, mà đề tài cũng tính phụ 1 trên người được xét nghiệm đủ UACR và creatinin (đề cương mục 2.6); tiêu chuẩn này không loại theo bệnh kèm. Khác biệt còn lại: khung 3 tháng và đòi thêm HbA1c. Nguồn KHÔNG dùng cho kết cục chính (tỷ lệ được xét nghiệm)."
   },
   "doi:10.34071/jmp.2026.5.914": {
    "thuc_nghiem": true,
