@@ -204,3 +204,58 @@ def test_conftest_canh_ghi_moi_de_tai_that_dang_co():
     co_that = sorted(d.name for d in TMTE.thu_muc_de_tai_that(ROOT / "exports"))
     assert goc_canh == co_that
     assert all(c in C.cac_canh() for c in C._CANH_DE_TAI_THAT)
+
+
+def _unlink_kieu_windows(monkeypatch):
+    """Mô phỏng Windows: tệp chỉ-đọc không unlink được (POSIX cho xoá nên Mac/Linux không tái hiện lỗi CI 21/12)."""
+    import os
+    import stat
+
+    that = os.unlink
+
+    def gia(path, *, dir_fd=None):
+        if not os.stat(path, dir_fd=dir_fd, follow_symlinks=False).st_mode & stat.S_IWUSR:
+            raise PermissionError(13, "Access is denied (mô phỏng Windows)", str(path))
+        return that(path, dir_fd=dir_fd)
+
+    monkeypatch.setattr(os, "unlink", gia)
+    monkeypatch.setattr(os, "remove", gia)
+
+
+def _cay_co_tep_chi_doc(tmp_path):
+    import os
+    import stat
+
+    d = tmp_path / "PYTEST-CHI-DOC"
+    (d / "02_raw_readonly").mkdir(parents=True)
+    tep = d / "02_raw_readonly" / "x.csv"
+    tep.write_text("a\n", encoding="utf-8", newline="\n")
+    os.chmod(tep, stat.S_IRUSR | stat.S_IRGRP | stat.S_IROTH)
+    return d
+
+
+def test_xoa_cay_go_duoc_tep_chi_doc_kieu_windows(tmp_path, monkeypatch):
+    """Nguyên nhân gốc lỗi CI windows 21/12: `rmtree(ignore_errors=True)` bỏ qua tệp chỉ-đọc ⇒ sót exports/PYTEST-*."""
+    import shutil
+
+    from tests.xoa_cay_test import xoa_cay_ke_ca_chi_doc
+
+    _unlink_kieu_windows(monkeypatch)
+    cu = _cay_co_tep_chi_doc(tmp_path / "cu")
+    shutil.rmtree(cu, ignore_errors=True)
+    assert cu.exists()   # mô phỏng đúng: cách dọn cũ để sót
+    moi = _cay_co_tep_chi_doc(tmp_path / "moi")
+    xoa_cay_ke_ca_chi_doc(moi)
+    assert not moi.exists()
+    xoa_cay_ke_ca_chi_doc(moi)   # không có ⇒ không lỗi
+
+
+def test_hai_ham_don_cua_test_ghi_exports_dung_xoa_cay_ke_ca_chi_doc(tmp_path, monkeypatch):
+    from tests import test_g6_design_code_gate_and_specialist_modules as G6T
+    from tests import test_run_stats_data_lock_gate as DLT
+
+    _unlink_kieu_windows(monkeypatch)
+    for ham in (DLT._rmtree_retry, G6T._rmtree_retry):
+        d = _cay_co_tep_chi_doc(tmp_path / ham.__module__.rsplit(".", 1)[-1])
+        ham(d, attempts=1, delay_s=0)
+        assert not d.exists(), ham.__module__

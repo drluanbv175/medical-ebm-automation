@@ -184,6 +184,30 @@
    "cu": "            if _la_sao_luu(p) and p.is_file() and hashlib.sha256(p.read_bytes()).hexdigest() == bam:\n",
    "moi": "            if False:\n",
    "test": "tests/test_study_readiness_chu_ky_cu_20261221.py"
+  },
+  {
+   "ma": "XOA-CAY-CHI-DOC",
+   "chot": "[F7 21/12] xoá cây không gỡ cờ chỉ-đọc ⇒ Windows để sót exports/PYTEST-* (lỗi CI yk #726)",
+   "tep": "tests/xoa_cay_test.py",
+   "cu": "        os.chmod(duong, stat.S_IWRITE | stat.S_IREAD)\n        ham(duong)\n",
+   "moi": "        pass\n",
+   "test": "tests/test_thu_muc_test_exports_20261221.py"
+  },
+  {
+   "ma": "DLT-DON-CHI-DOC",
+   "chot": "[F7 21/12] hàm dọn test khoá dữ liệu quay lại rmtree(ignore_errors) ⇒ sót thư mục trên Windows",
+   "tep": "tests/test_run_stats_data_lock_gate.py",
+   "cu": "        xoa_cay_ke_ca_chi_doc(d)\n",
+   "moi": "        __import__(\"shutil\").rmtree(d, ignore_errors=True)\n",
+   "test": "tests/test_thu_muc_test_exports_20261221.py"
+  },
+  {
+   "ma": "G6T-DON-CHI-DOC",
+   "chot": "[F7 21/12] hàm dọn test cổng G6 quay lại rmtree(ignore_errors) ⇒ sót thư mục trên Windows",
+   "tep": "tests/test_g6_design_code_gate_and_specialist_modules.py",
+   "cu": "        xoa_cay_ke_ca_chi_doc(d)\n",
+   "moi": "        __import__(\"shutil\").rmtree(d, ignore_errors=True)\n",
+   "test": "tests/test_thu_muc_test_exports_20261221.py"
   }
  ]
 }
