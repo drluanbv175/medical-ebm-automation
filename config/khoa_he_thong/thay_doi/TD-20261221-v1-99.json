@@ -1,0 +1,21 @@
+{
+ "ma": "TD-20261221-v1-99",
+ "phien_ban": 1,
+ "luc": "2026-12-21T09:35:28Z",
+ "ly_do": "Agent chủ dieu-phoi-nghien-cuu nhắc công cụ mới tools/ma_hoa_khoa_ed25519.py (QĐ-2, bác sĩ duyệt 21/12/2026 «Duyệt B — mã hoá bằng mật khẩu (Khuyến nghị)»); manifest sinh lại",
+ "tep": [
+  ".claude/agents/dieu-phoi-nghien-cuu.md",
+  "runtime/manifests/agent_source_manifest.csv"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "90162c44"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

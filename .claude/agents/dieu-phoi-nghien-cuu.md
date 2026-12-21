@@ -480,6 +480,7 @@ Phân công máy đọc ở `config/phan_cong_cong_cu.json` (repo y khoa), đo C
 - Công cụ `tools/kiem_gia_lap_16.py` (chủ) — cổng CI của giả lập 16 kịch bản: khoá được G10, 0 ô lỗi, đề cương đạt; chốt kiểm `tests/test_gia_lap_ci_20261117.py`; nguyên tắc: đạt chuẩn định trước · kiểm soát chất lượng.
 - Công cụ `tools/kiem_newline_vung_ky.py` (chủ) — bất biến newline vùng chuỗi được băm trong chữ ký (CI); chốt kiểm `tests/test_kiem_newline_vung_ky_mask_comment_vs_string_20260912.py`; nguyên tắc: trung thực–minh bạch.
 - Công cụ `tools/list_studies.py` (chủ) — liệt kê và theo dõi mọi đề tài trong exports/; chốt kiểm `tools/cong_song.py`; nguyên tắc: kiểm soát chất lượng.
+- Công cụ `tools/ma_hoa_khoa_ed25519.py` (chủ) — mã hoá khoá riêng Ed25519 sẵn có bằng mật khẩu người giữ vai (QĐ-2, 21/12/2026) — chỉ bác sĩ tự chạy ở Terminal, agent không chạy, không đọc khoá; chốt kiểm `tests/test_khoa_ky_mat_khau_qd2_qd6_20261221.py`; nguyên tắc: đạo đức · trung thực–minh bạch.
 - Công cụ `tools/mark_study_synthetic.py` (chủ) — đánh dấu đề tài là dữ liệu tổng hợp/thử nghiệm (bước 1/2 quản trị); chốt kiểm `tools/verify_exports_integrity.py`; nguyên tắc: trung thực–minh bạch.
 - Công cụ `tools/retry_loop.py` (chủ) — vòng lặp thử lại có cấu trúc cho pipeline nghiên cứu; chốt kiểm `tools/run_pipeline.py`; nguyên tắc: kiểm soát chất lượng.
 - Công cụ `tools/run_pipeline.py` (chủ) — nhạc trưởng tự động chuỗi G0→G10, dừng ở cổng cứng; chốt kiểm `tools/kiem_gia_lap_16.py`; nguyên tắc: đạt chuẩn định trước · tái lập · kiểm soát chất lượng.
