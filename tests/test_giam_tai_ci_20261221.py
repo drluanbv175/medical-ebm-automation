@@ -167,3 +167,10 @@ def test_do_tai_ket_luan(so_ngay, cham, ma):
 
 def test_do_tai_khong_co_job_la_chua_do_duoc_khong_bao_gio_xanh():
     assert D.ket_luan(D.tong_hop([]))[:2] == (2, "⚪")
+    # khung đủ 8 ngày nhưng mọi job đều huỷ khi còn xếp hàng (không job nào nhận runner) ⇒ 0 % chạm trần là
+    # «không đo được», KHÔNG phải 🟢
+    toan_huy = [_job("2026-12-22T00:00:00Z", "2026-12-22T00:10:00Z", runner=None),
+                _job("2026-12-30T00:00:00Z", "2026-12-30T00:10:00Z", runner=None)]
+    kq = D.tong_hop(toan_huy)
+    assert kq["so_ngay"] >= 7 and kq["so_job_that"] == 0
+    assert D.ket_luan(kq)[:2] == (2, "⚪")
