@@ -1,0 +1,93 @@
+{
+ "ghi_chu": "21/12/2026 — F9/P2 đánh giá khoá cổng: sổ cái Cổng B (EBM_MASTER/AUDIT_LOG.jsonl) có chuỗi băm prev_hash + evidence_hash, con dấu tái dùng gate_contract.write_ledger_seal, mốc chuyển tiếp neo băm phần sổ cũ; sửa tay ⇒ 🔴 đúng mã, chưa đo ⇒ ⚪ không bao giờ xanh (tools/so_cong_b.py).",
+ "dot_bien": [
+  {
+   "ma": "SCB-NOI-DUNG",
+   "chot": "[sổ Cổng B 21/12] bỏ đối chiếu evidence_hash ⇒ sửa nội dung một bản ghi chuỗi không còn báo NOI_DUNG_LECH",
+   "tep": "tools/so_cong_b.py",
+   "cu": "        if obj.get(\"evidence_hash\") != bam_noi_dung(obj):",
+   "moi": "        if False:",
+   "test": "tests/test_so_cong_b_chuoi_bam_20261221.py"
+  },
+  {
+   "ma": "SCB-PREV-TRONG-BAM",
+   "chot": "[sổ Cổng B 21/12] prev_hash ra ngoài evidence_hash ⇒ sửa giữa sổ rồi chỉ vá prev_hash dòng kế mà đuôi không đổi, con dấu vẫn khớp",
+   "tep": "tools/so_cong_b.py",
+   "cu": "    than = {k: v for k, v in ban_ghi.items() if k != \"evidence_hash\"}",
+   "moi": "    than = {k: v for k, v in ban_ghi.items() if k not in (\"evidence_hash\", \"prev_hash\")}",
+   "test": "tests/test_so_cong_b_chuoi_bam_20261221.py"
+  },
+  {
+   "ma": "SCB-DUT-XICH",
+   "chot": "[sổ Cổng B 21/12] bỏ đối chiếu prev_hash ⇒ xoá dòng giữa không còn báo DUT_XICH",
+   "tep": "tools/so_cong_b.py",
+   "cu": "        if obj.get(\"prev_hash\") != GC.chain_prev_hash(truoc):",
+   "moi": "        if False:",
+   "test": "tests/test_so_cong_b_chuoi_bam_20261221.py"
+  },
+  {
+   "ma": "SCB-PHAN-CU",
+   "chot": "[sổ Cổng B 21/12] bỏ đối chiếu băm phần cũ ⇒ sửa một byte dòng cũ trước mốc lọt",
+   "tep": "tools/so_cong_b.py",
+   "cu": "    if ban_moc.get(\"bam_phan_cu\") != hashlib.sha256(raw[:vi_tri_moc]).hexdigest():",
+   "moi": "    if False:",
+   "test": "tests/test_so_cong_b_chuoi_bam_20261221.py"
+  },
+  {
+   "ma": "SCB-CAT-DUOI",
+   "chot": "[sổ Cổng B 21/12] bỏ chốt con dấu phủ nhiều bản ghi hơn sổ ⇒ cắt đuôi không còn báo CAT_DUOI",
+   "tep": "tools/so_cong_b.py",
+   "cu": "    if so_niem > len(chuoi):",
+   "moi": "    if False:",
+   "test": "tests/test_so_cong_b_chuoi_bam_20261221.py"
+  },
+  {
+   "ma": "SCB-THIEU-DAU",
+   "chot": "[sổ Cổng B 21/12] bỏ chốt thiếu con dấu ⇒ xoá con dấu không còn báo THIEU_DAU",
+   "tep": "tools/so_cong_b.py",
+   "cu": "    if not p.is_file():",
+   "moi": "    if False:",
+   "test": "tests/test_so_cong_b_chuoi_bam_20261221.py"
+  },
+  {
+   "ma": "SCB-KHONG-KHOA-XANH",
+   "chot": "[sổ Cổng B 21/12] máy không có khoá mà báo xanh ⇒ «chưa đo được» thành xanh giả",
+   "tep": "tools/so_cong_b.py",
+   "cu": "        return ket(CHUA_DO, \"KHONG_CO_KHOA\",",
+   "moi": "        return ket(XANH, \"KHONG_CO_KHOA\",",
+   "test": "tests/test_so_cong_b_chuoi_bam_20261221.py"
+  },
+  {
+   "ma": "SCB-NIEM-PHONG-LAI-SO-DO",
+   "chot": "[sổ Cổng B 21/12] ghi trên sổ 🔴 mà vẫn niêm phong lại ⇒ con dấu mới che dấu vết sửa tay",
+   "tep": "tools/so_cong_b.py",
+   "cu": "        if truoc[\"muc\"] == DO:",
+   "moi": "        if False:",
+   "test": "tests/test_so_cong_b_chuoi_bam_20261221.py"
+  },
+  {
+   "ma": "SCB-THIEU-CHUOI",
+   "chot": "[sổ Cổng B 21/12] bỏ chốt dòng sau mốc thiếu chuỗi ⇒ dòng chép tay không báo THIEU_CHUOI",
+   "tep": "tools/so_cong_b.py",
+   "cu": "        if obj.get(\"gate_id\") != GATE_ID or \"prev_hash\" not in obj or \"evidence_hash\" not in obj:",
+   "moi": "        if False:",
+   "test": "tests/test_so_cong_b_chuoi_bam_20261221.py"
+  },
+  {
+   "ma": "SCB-NHIEU-MOC",
+   "chot": "[sổ Cổng B 21/12] bỏ chốt hai mốc ⇒ mốc thứ hai (dựng lại sổ) không báo NHIEU_MOC",
+   "tep": "tools/so_cong_b.py",
+   "cu": "    if len(moc) > 1:",
+   "moi": "    if False:",
+   "test": "tests/test_so_cong_b_chuoi_bam_20261221.py"
+  },
+  {
+   "ma": "SCB-MOC-DUNG-LAI",
+   "chot": "[sổ Cổng B 21/12] dựng mốc khi con dấu cũ còn ⇒ gỡ chuỗi rồi dựng lại sổ từ đầu lọt",
+   "tep": "tools/so_cong_b.py",
+   "cu": "        if duong_dan_dau(hub).exists():",
+   "moi": "        if False:",
+   "test": "tests/test_so_cong_b_chuoi_bam_20261221.py"
+  }
+ ]
+}
