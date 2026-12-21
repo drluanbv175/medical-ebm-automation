@@ -15,10 +15,17 @@ name: gia-lap-16-kich-ban
 #   ba workflow ở MỌI lần đẩy, và lượt push nền 17:46Z vẫn xếp hàng khi đã có commit 20:27Z): `pull_request` chỉ còn
 #   nhận PR nhắm nhánh nền; PR vừa được đổi base sang nền được `ci-doi-nen.yml` phát lại trên đúng bản gộp thử (đầu
 #   vào pr/merge_sha/head_sha, bước «Lượt phát lại sau đổi base» kiểm lại, lệch ⇒ ĐỎ); push nền mới huỷ push nền cũ.
+#
+# GIẢM TẢI CI (21/12/2026, bác sĩ duyệt nguyên văn «Duyệt A» — gói audit/GOI-QUYET-DINH-GIAM-TAI-CI_20261221.md; đo
+#   18–21/12: 28.657 phút-runner, workflow này 54,8%, chạm trần 20 job ĐỒNG THỜI 47% thời gian hoạt động):
+#   A1 — BỎ kích hoạt `push` lên nhánh nền: mỗi PR đã chạy trọn ma trận trên bản gộp thử trước khi gộp; lượt push chạy
+#        lại đúng mã đó (20,3% tổng phút). Nền vẫn được giữ bằng lượt đêm (`schedule`) + chạy tay (`workflow_dispatch`).
+#   A2 — tệp HỒ SƠ (mục kiểm soát thay đổi, sổ/bảng giờ đột biến, manifest agent) không kích hoạt giả lập: giả lập
+#        không đọc chúng. Mẫu `!…` xét theo thứ tự như GitHub (tools/ci_doi_nen.py::tep_duoc_tinh).
+#   A4 — PR NHÁP không chạy giả lập; chạy khi PR chuyển «sẵn sàng» (`ready_for_review`). Job tổng `gia-lap-ok` cũng bỏ
+#        qua cho PR nháp (nếu không, `always()` sẽ đỏ vì «bỏ qua cũng là ĐỎ»).
 
 on:
-  push:
-    branches: [ "feat/r1-1-2-design-gap-remediation" ]
   pull_request:
     # 17/12/2026: CHỈ PR nhắm nhánh nền. PR xếp chồng (base = nhánh của PR khác) không chạy — bản gộp thử của nó là với
     # nhánh của PR dưới, không dùng được để gộp vào nền. Khi PR dưới gộp, GitHub đổi base của nó sang nền (sự kiện
@@ -35,6 +42,14 @@ on:
       - "tests/fixtures/gia_lap_*/**"
       - "requirements.lock.txt"
       - ".github/workflows/gia-lap-16.yml"
+      # A2 (21/12/2026, «Duyệt A»): loại tệp hồ sơ — đặt SAU các mẫu dương (mẫu khớp sau cùng quyết định).
+      - "!config/khoa_he_thong/thay_doi/**"
+      - "!config/dot_bien/**"
+      - "!config/dot_bien_dinh_ky.json"
+      - "!config/dot_bien_thoi_gian.json"
+      - "!runtime/manifests/**"
+    # A4 (21/12/2026, «Duyệt A»): thêm `ready_for_review` để PR nháp chuyển «sẵn sàng» thì chạy. KHÔNG nghe `edited`.
+    types: [ "opened", "synchronize", "reopened", "ready_for_review" ]
   workflow_dispatch:
     # 17/12/2026: ba đầu vào CHỈ dùng khi `ci-doi-nen.yml` phát lại CI cho PR vừa được đổi base sang nhánh nền — để
     # TRỐNG khi chạy tay (giữ hành vi cũ: chạy trên mã của nhánh được chọn).
@@ -69,6 +84,8 @@ concurrency:
 jobs:
   kich-ban:
     name: gia-lap (${{ matrix.kb }})
+    # A4 (21/12/2026, «Duyệt A»): PR nháp không chạy — chạy khi chuyển «sẵn sàng».
+    if: ${{ github.event_name != 'pull_request' || !github.event.pull_request.draft }}
     runs-on: ubuntu-latest
     timeout-minutes: 40      # đo trên máy bác sĩ: 7–10 phút mỗi kịch bản khi 16 kịch bản chạy song song
     strategy:
@@ -328,7 +345,8 @@ jobs:
 
   gia-lap-ok:
     name: gia-lap-ok
-    if: always()
+    # A4: bỏ qua CÙNG điều kiện với `kich-ban` (PR nháp); mọi trường hợp khác vẫn `always()` — huỷ/bỏ qua là ĐỎ.
+    if: ${{ always() && (github.event_name != 'pull_request' || !github.event.pull_request.draft) }}
     needs: [kich-ban]
     runs-on: ubuntu-latest
     timeout-minutes: 2

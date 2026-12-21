@@ -139,8 +139,11 @@ def test_doc_paths_hai_dang_va_tu_choi_luat_chua_ho_tro():
     assert C.doc_paths(on % (NEN, '    paths: [ "x/**", "y" ]')) == ["x/**", "y"]
     with pytest.raises(ValueError):
         C.doc_paths(on % (NEN, '    paths-ignore:\n      - "docs/**"'))
+    # 21/12/2026 («Duyệt A», A2): mẫu `!…` được hỗ trợ theo luật GitHub, GIỮ thứ tự; chỉ-phủ-định thì GitHub không nhận.
+    assert C.doc_paths(on % (NEN, '    paths:\n      - "tools/**"\n      - "!tools/x.py"')) == ["tools/**",
+                                                                                     "!tools/x.py"]
     with pytest.raises(ValueError):
-        C.doc_paths(on % (NEN, '    paths:\n      - "tools/**"\n      - "!tools/x.py"'))
+        C.doc_paths(on % (NEN, '    paths:\n      - "!tools/x.py"'))
     with pytest.raises(ValueError):
         C.doc_paths("on:\n  push:\n")
 
@@ -160,8 +163,9 @@ def test_glob_dung_luat_github(mau, duong, khop):
 def test_can_chay_theo_paths_cua_workflow_that():
     chon = dict((w, co) for w, co, _ in C.chon_workflow(GOC, ["tools/kiem_gia_lap_16.py"]))
     assert chon == {"offline-ci.yml": True, "gia-lap-16.yml": True, "dot-bien-dinh-ky.yml": False}
+    # 21/12/2026 («Duyệt A», A2): sổ đột biến là tệp HỒ SƠ — giả lập không đọc ⇒ không kích hoạt giả lập.
     chon = dict((w, co) for w, co, _ in C.chon_workflow(GOC, ["config/dot_bien/x-20261217.json"]))
-    assert chon == {"offline-ci.yml": True, "gia-lap-16.yml": True, "dot-bien-dinh-ky.yml": True}
+    assert chon == {"offline-ci.yml": True, "gia-lap-16.yml": False, "dot-bien-dinh-ky.yml": True}
     chon = dict((w, co) for w, co, _ in C.chon_workflow(GOC, ["README.md"]))
     assert chon == {"offline-ci.yml": True, "gia-lap-16.yml": False, "dot-bien-dinh-ky.yml": False}
     assert C.can_chay(None, []) is True

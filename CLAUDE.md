@@ -121,6 +121,13 @@ node scripts/sync-check.mjs
 ### Work You Own
 - Implement scoped changes, write/adjust tests, fix CI.
 - Commit scoped changes.
+- **PR và tải CI** (21/12/2026, bác sĩ duyệt nguyên văn «Duyệt A» — gói `audit/GOI-QUYET-DINH-GIAM-TAI-CI_20261221.md`
+  ở repo gốc, luật A4): còn sửa thì mở PR NHÁP (`gh pr create --draft`) — giả lập (`gia-lap-16.yml`) và sổ đột biến
+  (`dot-bien-dinh-ky.yml`) KHÔNG chạy cho PR nháp; sửa nhỏ của cùng chuỗi việc gom vào PR đang mở, không mở PR mới;
+  xong thì `gh pr ready` (CI nặng chạy lúc đó) — tự gộp chỉ khi PR đã «sẵn sàng» và CI xanh. `offline-ci` (`ci-ok`)
+  vẫn chạy cho mọi PR. Giả lập không chạy khi `push` lên nền và không chạy cho PR chỉ đổi tệp hồ sơ (mục TD, sổ/bảng
+  giờ đột biến, manifest agent). Đo tải: `python3 tools/do_tai_ci.py --tu <YYYY-MM-DD>` (⚪ khi < 7 ngày; 🟠 chạm
+  trần 20 job > 25 % ⇒ trình phương án B).
 
 ### Work You Must Not Do
 - Do not work outside the requested scope.

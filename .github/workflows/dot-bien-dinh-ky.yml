@@ -61,6 +61,9 @@ on:
       - "tools/chia_manh_dot_bien.py"
       - "config/dot_bien_thoi_gian.json"
       - ".github/workflows/dot-bien-dinh-ky.yml"
+    # 21/12/2026 (bác sĩ duyệt nguyên văn «Duyệt A» — audit/GOI-QUYET-DINH-GIAM-TAI-CI_20261221.md, luật A4): PR NHÁP
+    # không chạy sổ đột biến; chạy khi PR chuyển «sẵn sàng» (`ready_for_review`). KHÔNG nghe `edited`.
+    types: [ "opened", "synchronize", "reopened", "ready_for_review" ]
 
 permissions:
   contents: read
@@ -75,6 +78,7 @@ concurrency:
 jobs:
   manh:
     name: dot-bien mảnh ${{ matrix.manh }}
+    if: ${{ github.event_name != 'pull_request' || !github.event.pull_request.draft }}   # A4: PR nháp bỏ qua
     strategy:
       fail-fast: false
       matrix:
@@ -121,7 +125,8 @@ jobs:
 
   dot-bien:
     name: dot-bien
-    if: always()
+    # A4: bỏ qua CÙNG điều kiện với `manh` (PR nháp); mọi trường hợp khác vẫn `always()` — huỷ/bỏ qua là ĐỎ.
+    if: ${{ always() && (github.event_name != 'pull_request' || !github.event.pull_request.draft) }}
     needs: [manh]
     runs-on: ubuntu-latest
     timeout-minutes: 2

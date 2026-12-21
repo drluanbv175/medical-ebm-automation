@@ -1,0 +1,20 @@
+{
+ "ma": "TD-20261221-v1-108",
+ "phien_ban": 1,
+ "luc": "2026-12-21T14:49:24Z",
+ "ly_do": "Dạy agent luật A4 của gói giảm tải CI (bác sĩ duyệt nguyên văn «Duyệt A»): còn sửa ⇒ PR nháp, gom sửa cùng chuỗi vào PR đang mở, «sẵn sàng» rồi mới tự gộp; đo tải bằng tools/do_tai_ci.py",
+ "tep": [
+  "CLAUDE.md"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "3fd2b2e6"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "agent",
+  "ma": "claude-code"
+ }
+}

@@ -135,7 +135,10 @@ def test_workflow_lay_so_manh_tu_ma_tran_va_gom_ket_qua():
                        "--manh ${{ strategy.job-index }})")
     assert dong[1].startswith('python tools/kiem_dot_bien_dinh_ky.py --tai-cho --chi "$MA"')
     gom = wf["jobs"]["dot-bien"]
-    assert gom["if"] == "always()" and gom["needs"] == ["manh"] and gom["name"] == "dot-bien"
+    # 21/12/2026 («Duyệt A», A4): PR nháp bỏ qua cùng điều kiện với `manh`; mọi trường hợp khác vẫn `always()`.
+    assert gom["if"] == ("${{ always() && (github.event_name != 'pull_request' || "
+                         "!github.event.pull_request.draft) }}")
+    assert gom["needs"] == ["manh"] and gom["name"] == "dot-bien"
     kiem = gom["steps"][0]
     assert kiem["env"]["KET_QUA"] == "${{ needs.manh.result }}"
     assert kiem["run"].splitlines()[0].strip() == ('[ "$KET_QUA" = "success" ] || '

@@ -1,0 +1,149 @@
+{
+ "ghi_chu": "21/12/2026 — bác sĩ duyệt nguyên văn «Duyệt A» (gói audit/GOI-QUYET-DINH-GIAM-TAI-CI_20261221.md ở repo gốc): giảm tải CI phương án A — A1 giả lập bỏ kích hoạt push · A2 tệp hồ sơ không kích hoạt giả lập (mẫu `!` theo thứ tự như GitHub, ci_doi_nen dùng cùng luật) · A4 PR nháp không chạy CI nặng, chạy khi ready_for_review · tools/do_tai_ci.py đo lại sau 7 ngày (chỉ job đã nhận runner; ⚪ khi chưa đủ dữ kiện).",
+ "dot_bien": [
+  {
+   "ma": "GTCI-A1-PUSH-GIA-LAP",
+   "chot": "[giảm tải CI A1 21/12] giả lập lại nghe push lên nền — chạy lại đúng mã PR đã thử (20 % phút)",
+   "tep": ".github/workflows/gia-lap-16.yml",
+   "cu": "on:\n  pull_request:\n",
+   "moi": "on:\n  push:\n    branches: [ \"feat/r1-1-2-design-gap-remediation\" ]\n  pull_request:\n",
+   "test": "tests/test_giam_tai_ci_20261221.py"
+  },
+  {
+   "ma": "GTCI-A2-LOAI-SO-DOT-BIEN",
+   "chot": "[giảm tải CI A2] sổ đột biến lại kích hoạt giả lập (giả lập không đọc sổ)",
+   "tep": ".github/workflows/gia-lap-16.yml",
+   "cu": "      - \"!config/dot_bien/**\"\n",
+   "moi": "      - \"!config/dot_bien_khac/**\"\n",
+   "test": "tests/test_giam_tai_ci_20261221.py"
+  },
+  {
+   "ma": "GTCI-A2-LOAI-TD",
+   "chot": "[giảm tải CI A2] mục kiểm soát thay đổi lại kích hoạt giả lập",
+   "tep": ".github/workflows/gia-lap-16.yml",
+   "cu": "      - \"!config/khoa_he_thong/thay_doi/**\"\n",
+   "moi": "      - \"!config/khoa_he_thong/thay_doi_khac/**\"\n",
+   "test": "tests/test_giam_tai_ci_20261221.py"
+  },
+  {
+   "ma": "GTCI-A2-LOAI-MANIFEST",
+   "chot": "[giảm tải CI A2] manifest agent lại kích hoạt giả lập",
+   "tep": ".github/workflows/gia-lap-16.yml",
+   "cu": "      - \"!runtime/manifests/**\"\n",
+   "moi": "      - \"!runtime/manifests_khac/**\"\n",
+   "test": "tests/test_giam_tai_ci_20261221.py"
+  },
+  {
+   "ma": "GTCI-A2-THU-TU-MAU",
+   "chot": "[giảm tải CI A2] ci_doi_nen bỏ qua mẫu `!` sau mẫu dương — phát lại giả lập cho PR chỉ đổi hồ sơ",
+   "tep": "tools/ci_doi_nen.py",
+   "cu": "            duoc = not phu_dinh\n",
+   "moi": "            duoc = duoc or not phu_dinh\n",
+   "test": "tests/test_giam_tai_ci_20261221.py"
+  },
+  {
+   "ma": "GTCI-A2-CHI-PHU-DINH",
+   "chot": "[giảm tải CI A2] paths chỉ có mẫu `!` (GitHub không nhận) mà ci_doi_nen vẫn nhận",
+   "tep": "tools/ci_doi_nen.py",
+   "cu": "    if mau is not None and mau and all(m.startswith(\"!\") for m in mau):\n",
+   "moi": "    if False and mau is not None and mau and all(m.startswith(\"!\") for m in mau):\n",
+   "test": "tests/test_ci_chuoi_xep_chong_20261217.py"
+  },
+  {
+   "ma": "GTCI-A4-TYPES-GIA-LAP",
+   "chot": "[giảm tải CI A4] giả lập không nghe ready_for_review — PR nháp chuyển sẵn sàng không bao giờ chạy",
+   "tep": ".github/workflows/gia-lap-16.yml",
+   "cu": "    types: [ \"opened\", \"synchronize\", \"reopened\", \"ready_for_review\" ]\n",
+   "moi": "    types: [ \"opened\", \"synchronize\", \"reopened\" ]\n",
+   "test": "tests/test_giam_tai_ci_20261221.py"
+  },
+  {
+   "ma": "GTCI-A4-TYPES-DOT-BIEN",
+   "chot": "[giảm tải CI A4] sổ đột biến không nghe ready_for_review",
+   "tep": ".github/workflows/dot-bien-dinh-ky.yml",
+   "cu": "    types: [ \"opened\", \"synchronize\", \"reopened\", \"ready_for_review\" ]\n",
+   "moi": "    types: [ \"opened\", \"synchronize\", \"reopened\" ]\n",
+   "test": "tests/test_giam_tai_ci_20261221.py"
+  },
+  {
+   "ma": "GTCI-A4-NHAP-KICH-BAN",
+   "chot": "[giảm tải CI A4] PR nháp lại chạy trọn ma trận giả lập",
+   "tep": ".github/workflows/gia-lap-16.yml",
+   "cu": "    if: ${{ github.event_name != 'pull_request' || !github.event.pull_request.draft }}\n    runs-on: ubuntu-latest\n",
+   "moi": "    runs-on: ubuntu-latest\n",
+   "test": "tests/test_giam_tai_ci_20261221.py"
+  },
+  {
+   "ma": "GTCI-A4-NHAP-GIA-LAP-OK",
+   "chot": "[giảm tải CI A4] gia-lap-ok không bỏ qua PR nháp ⇒ đỏ giả (bỏ qua là ĐỎ)",
+   "tep": ".github/workflows/gia-lap-16.yml",
+   "cu": "    if: ${{ always() && (github.event_name != 'pull_request' || !github.event.pull_request.draft) }}\n",
+   "moi": "    if: always()\n",
+   "test": "tests/test_giam_tai_ci_20261221.py"
+  },
+  {
+   "ma": "GTCI-A4-NHAP-MANH",
+   "chot": "[giảm tải CI A4] PR nháp lại chạy các mảnh sổ đột biến",
+   "tep": ".github/workflows/dot-bien-dinh-ky.yml",
+   "cu": "    if: ${{ github.event_name != 'pull_request' || !github.event.pull_request.draft }}   # A4: PR nháp bỏ qua\n",
+   "moi": "    if: ${{ true }}   # A4: PR nháp bỏ qua\n",
+   "test": "tests/test_giam_tai_ci_20261221.py"
+  },
+  {
+   "ma": "GTCI-A4-NHAP-DOT-BIEN-TONG",
+   "chot": "[giảm tải CI A4] job tổng dot-bien không bỏ qua PR nháp ⇒ đỏ giả",
+   "tep": ".github/workflows/dot-bien-dinh-ky.yml",
+   "cu": "    if: ${{ always() && (github.event_name != 'pull_request' || !github.event.pull_request.draft) }}\n",
+   "moi": "    if: always()\n",
+   "test": "tests/test_giam_tai_ci_20261221.py"
+  },
+  {
+   "ma": "GTCI-A4-PHAT-LAI-NHAP",
+   "chot": "[giảm tải CI A4] phát lại sau đổi base bỏ qua cờ draft ⇒ CI nặng chạy cho PR nháp",
+   "tep": "tools/ci_doi_nen.py",
+   "cu": "    for wf, co, vi_sao in chon_workflow(goc, tep, nhap=bool(pr.get(\"draft\"))):\n",
+   "moi": "    for wf, co, vi_sao in chon_workflow(goc, tep, nhap=False):\n",
+   "test": "tests/test_giam_tai_ci_20261221.py"
+  },
+  {
+   "ma": "GTCI-A4-WORKFLOW-NANG",
+   "chot": "[giảm tải CI A4] chon_workflow không bỏ CI nặng cho PR nháp",
+   "tep": "tools/ci_doi_nen.py",
+   "cu": "        if nhap and wf in WORKFLOW_NANG:\n",
+   "moi": "        if False:\n",
+   "test": "tests/test_giam_tai_ci_20261221.py"
+  },
+  {
+   "ma": "GTCI-DO-CHI-JOB-CO-RUNNER",
+   "chot": "[đo tải CI] tính cả job huỷ khi xếp hàng ⇒ tổng phút thổi phồng (bẫy đo 21/12)",
+   "tep": "tools/do_tai_ci.py",
+   "cu": "        if j.get(\"runner\") and bd and xong and xong >= bd:\n",
+   "moi": "        if bd and xong and xong >= bd:\n",
+   "test": "tests/test_giam_tai_ci_20261221.py"
+  },
+  {
+   "ma": "GTCI-DO-NGUONG-B",
+   "chot": "[đo tải CI] chạm trần > 25 % mà không báo trình phương án B",
+   "tep": "tools/do_tai_ci.py",
+   "cu": "    if kq[\"cham_tran\"] > NGUONG_CHAM_TRAN:\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_giam_tai_ci_20261221.py"
+  },
+  {
+   "ma": "GTCI-DO-CHUA-DU-7-NGAY",
+   "chot": "[đo tải CI] khung < 7 ngày bị coi như đã đo được (xanh/cam sớm)",
+   "tep": "tools/do_tai_ci.py",
+   "cu": "    if kq[\"so_ngay\"] < SO_NGAY_TOI_THIEU:\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_giam_tai_ci_20261221.py"
+  },
+  {
+   "ma": "GTCI-DO-KHONG-JOB",
+   "chot": "[đo tải CI] không có job nào bị coi như đo được",
+   "tep": "tools/do_tai_ci.py",
+   "cu": "    if not kq[\"so_job_that\"]:\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_giam_tai_ci_20261221.py"
+  }
+ ]
+}
