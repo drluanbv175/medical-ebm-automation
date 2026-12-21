@@ -1,5 +1,5 @@
 # A3, HỒ SƠ ĐẠO ĐỨC & ĐĂNG KÝ NGHIÊN CỨU | btm-dtd2-ngoai-tru-BVQY175
-> Tạo tự động: 2026-12-19 09:31 | Theo Helsinki (WMA, bản sửa 2024) · ICH-GCP E6(R3) · TT43/2024/TT-BYT · Luật 91/2025/QH15
+> Tạo tự động: 2026-12-21 22:23 | Theo Helsinki (WMA, bản sửa 2024) · ICH-GCP E6(R3) · TT43/2024/TT-BYT · Luật 91/2025/QH15
 > [BẢN NHÁP TỰ ĐỘNG — DRAFT Phiên bản 1.0 chờ phê duyệt]
 > Cần bác sĩ/chủ nhiệm kiểm chứng, chỉnh sửa và ký trước khi nộp Hội đồng đạo đức.
 
@@ -269,7 +269,7 @@ HỒ SƠ BỔ SUNG (theo loại NC):
  ICF người giám hộ + biện pháp bảo vệ đặc biệt
 ☐ [Dùng dữ liệu di truyền/nhạy cảm]: ICF đặc biệt
 
-SỐ BẢN NỘP: 02
+SỐ BẢN NỘP: 03 (quy trình rút gọn) hoặc 07 (quy trình đầy đủ)
 HÌNH THỨC: ☐ Bản cứng ☐ Điện tử ☐ Cả hai
 
 LỘ TRÌNH XÉT DUYỆT DỰ KIẾN: EXPEDITED REVIEW (hoặc EXEMPT nếu không có PII và rủi ro tối thiểu)
@@ -310,9 +310,8 @@ B. XUNG ĐỘT LỢI ÍCH PHI TÀI CHÍNH CÁ NHÂN — người ký tự đánh
 B2. XUNG ĐỘT LỢI ÍCH CẤU TRÚC/THỂ CHẾ (theo hồ sơ đề tài):
 ☑ Có → Chủ nhiệm là bác sĩ của khoa được đánh giá và trực tiếp trích dữ liệu (lợi ích nghề nghiệp, uy tín của
  khoa). Quản lý: định nghĩa và quy tắc trích viết trước, được hội đồng chuyên gia thẩm định; người thứ hai độc
- lập trích lại 10% hồ sơ, đồng thuận tính trước hoà giải; người quản lý dữ liệu khác chủ nhiệm; chủ nhiệm kiêm
- nhà thống kê chỉ phân tích cơ sở dữ liệu đã khoá theo kế hoạch đã khoá; khai trong bản thảo (đề cương
- mục 2.7).
+ lập trích lại 10% hồ sơ, đồng thuận tính trước hoà giải; người quản lý dữ liệu khác chủ nhiệm; chủ nhiệm chỉ
+ phân tích cơ sở dữ liệu đã khoá theo kế hoạch đã khoá; khai trong bản thảo (đề cương mục 2.7).
 
 C. NGUỒN TÀI TRỢ:
  Tài trợ chính: Không có tài trợ bên ngoài — chủ nhiệm tự túc kinh phí
@@ -417,7 +416,7 @@ Chữ ký chủ nhiệm: [CẦN KÝ] | Ngày: ___/___/2026
 
 > ClinicalTrials.gov KHÔNG bao phủ mọi đăng ký. Dù mục trên có kết quả hay không,
 > WHO ICTRP, PROSPERO (nếu SR/MA) và đăng ký trong nước vẫn cần bác sĩ tự tra, 
-> hệ thống không tra được hai nguồn đầu vì không có API mở. WHO ICTRP: PI đã tự tra 2026-10-28, không thấy nghiên cứu trùng (PI xác nhận kết quả ngày 2026-11-21); PROSPERO: không áp dụng (không phải tổng quan hệ thống); đăng ký trong nước: [CẦN BÁC SĨ TỰ TRA]
+> hệ thống không tra được hai nguồn đầu vì không có API mở. WHO ICTRP: PI đã tự tra 2026-10-28, không thấy nghiên cứu trùng (PI xác nhận kết quả ngày 2026-11-21); PROSPERO: không áp dụng (không phải tổng quan hệ thống); đăng ký trong nước: Việt Nam không có cơ sở đăng ký quốc gia riêng trong danh sách nguồn của WHO ICTRP (phiếu tra 28/10/2026, chủ nhiệm đã xác nhận) nên không có nơi tra riêng
 
 ```
 WHO Trial Registration Data Set 1.3.1, DRAFT Phiên bản 1.0
