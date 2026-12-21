@@ -87,3 +87,19 @@ def test_so_cai_hong_thi_khong_bao_chu_ky_cu(tmp_path):
     assert SR._chu_ky_cu("G4", "PYTEST-SRCK", d, []) is None
     (d / "approval_ledger.json").write_text("{}", encoding="utf-8", newline="\n")
     assert SR._chu_ky_cu("G4", "PYTEST-SRCK", d, []) is None
+
+
+def test_tep_sao_luu_mang_byte_ky_khong_tinh_la_da_ky_va_duoc_neu_ten(tmp_path, monkeypatch):
+    """Đo 21/12/2026 (C1a): «G4_A5_SAP_FINAL_<mã>.md.bak-20261122-161314» mang byte ký 18/11 ⇒ G4 từng hiện «CÓ CHỮ KÝ»
+    chỉ nhờ tệp sao lưu. Cổng thật chỉ đọc tệp chuẩn ⇒ sao lưu không phải artifact; nhưng phải NÊU TÊN nó vì chép đè
+    lên tệp chuẩn là chữ ký sống lại."""
+    study, out, sap = _ky_g4(tmp_path, monkeypatch)
+    sao_luu = sap.with_name(sap.name + ".bak-20261122-161314")
+    sao_luu.write_bytes(sap.read_bytes())
+    sap.write_bytes(sap.read_bytes() + "\n<!-- sửa sau khi ký -->\n".encode("utf-8"))
+    CS.xoa_dem()
+    dong = _dong(SR._gate_state(study, out), "G4")
+    assert dong.startswith("⌛ CÓ CHỮ KÝ CŨ"), dong
+    assert f"tệp sao lưu {sao_luu.name} mang ĐÚNG byte đã ký" in dong, dong
+    assert SR._la_sao_luu(sao_luu) and SR._la_sao_luu(Path("G4_x.md.orig")) and SR._la_sao_luu(Path("G4_x.md~"))
+    assert not SR._la_sao_luu(sap) and not SR._la_sao_luu(Path("G4_baker_scale.md"))

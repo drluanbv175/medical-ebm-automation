@@ -168,6 +168,22 @@
    "cu": "            return 1 if (kq[\"do\"] or neo[\"do\"]) else 0\n",
    "moi": "            return 1 if kq[\"do\"] else 0\n",
    "test": "tests/test_neo_bam_20261221.py"
+  },
+  {
+   "ma": "SR-SAO-LUU-LOC",
+   "chot": "[F6 21/12] tệp .bak mang byte đã ký lại được tính là artifact ⇒ G4 C1a hiện «CÓ CHỮ KÝ» nhờ sao lưu",
+   "tep": "tools/study_readiness.py",
+   "cu": "    artifacts = [p for p in list(d.glob(f\"{gate}_*\")) + list(d.glob(f\"{gate.lower()}_*\")) if not _la_sao_luu(p)]\n",
+   "moi": "    artifacts = [p for p in list(d.glob(f\"{gate}_*\")) + list(d.glob(f\"{gate.lower()}_*\"))]\n",
+   "test": "tests/test_study_readiness_chu_ky_cu_20261221.py"
+  },
+  {
+   "ma": "SR-SAO-LUU-CANH",
+   "chot": "[F6 21/12] không nêu tệp sao lưu mang byte đã ký ⇒ đường chép đè làm chữ ký sống lại bị che",
+   "tep": "tools/study_readiness.py",
+   "cu": "            if _la_sao_luu(p) and p.is_file() and hashlib.sha256(p.read_bytes()).hexdigest() == bam:\n",
+   "moi": "            if False:\n",
+   "test": "tests/test_study_readiness_chu_ky_cu_20261221.py"
   }
  ]
 }

@@ -129,6 +129,28 @@ def _con_khoa(study: str, d: Path, gate: str, muc: str) -> bool:
         return False
 
 
+# Tệp SAO LƯU trong thư mục đề tài (vd «G4_A5_SAP_FINAL_<mã>.md.bak-20261122-161314»). Cổng thật chỉ đọc tệp CHUẨN
+# (tên hợp đồng) nên sao lưu không mở được cổng — nhưng nếu nó mang ĐÚNG byte đã ký thì chép đè lên tệp chuẩn là chữ ký
+# cũ sống lại. Đo 21/12/2026 (C1a): bản sao lưu 22/11 của SAP mang byte ký 18/11 ⇒ G4 hiện «CÓ CHỮ KÝ» chỉ nhờ tệp .bak.
+_SAO_LUU = re.compile(r"\.(?:bak|orig|old)(?:[-._]|$)|~$", re.IGNORECASE)
+
+
+def _la_sao_luu(p: Path) -> bool:
+    return bool(_SAO_LUU.search(p.name))
+
+
+def _sao_luu_mang_byte_ky(d: Path, gate: str, bam: str) -> list[str]:
+    """Tên các tệp SAO LƯU của cổng mang đúng băm `bam` (byte đã ký)."""
+    ra = []
+    for p in sorted(set(d.glob(f"{gate}_*")) | set(d.glob(f"{gate.lower()}_*"))):
+        try:
+            if _la_sao_luu(p) and p.is_file() and hashlib.sha256(p.read_bytes()).hexdigest() == bam:
+                ra.append(p.name)
+        except OSError:
+            continue
+    return ra
+
+
 def _chu_ky_cu(gate: str, study: str, d: Path, artifacts: list[Path]) -> dict | None:
     """F6 (đánh giá khoá cổng 21/12/2026): bản ghi CÓ THẨM QUYỀN mới nhất của cổng trong sổ cái là APPROVED — chọn
     bằng CÙNG hàm của `ledger_approved` (chữ ký xác minh, đúng vai, không bất thường) — nhưng băm không khớp tệp hiện
@@ -167,7 +189,8 @@ def _trang_thai_cong(study: str, d: Path, gate: str, hard: bool) -> str:
         nhan = f"🟡 DỰ THẢO — {_GOI_Y_DU_THAO[gate]}"
     if not hard:
         return f"{nhan} ({chi_tiet})"
-    artifacts = list(d.glob(f"{gate}_*")) + list(d.glob(f"{gate.lower()}_*"))
+    # Tệp sao lưu (.bak/.orig/.old) KHÔNG phải artifact của cổng — cổng thật chỉ đọc tệp chuẩn (21/12/2026).
+    artifacts = [p for p in list(d.glob(f"{gate}_*")) + list(d.glob(f"{gate.lower()}_*")) if not _la_sao_luu(p)]
     # repo_root suy từ thư mục đề tài (<repo>/exports/<mã>) — trùng BASE với đề tài thật; đúng cả khi chấm một thư
     # mục đề tài nằm ngoài repo (bản sao, kiểm thử), cùng quy ước cong_song.
     signed = any(art.is_file() and GC.ledger_approved(gate, study, art, repo_root=d.parent.parent)
@@ -180,9 +203,12 @@ def _trang_thai_cong(study: str, d: Path, gate: str, hard: bool) -> str:
     if cu:
         ngay = str(cu.get("timestamp_utc") or "?")[:10]
         bam = str(cu.get("evidence_hash") or "?")[:12]
+        sl = _sao_luu_mang_byte_ky(d, gate, str(cu.get("evidence_hash") or ""))
+        canh = (f"; ⚠️ tệp sao lưu {', '.join(sl)} mang ĐÚNG byte đã ký — chép đè lên tệp chuẩn là chữ ký sống lại"
+                if sl else "")
         return (f"⌛ CÓ CHỮ KÝ CŨ — gắn bản đã thay (ký {ngay}, vai {cu.get('reviewer_role', '?')}, băm {bam}…; khôi "
-                f"phục đúng bản cũ thì chữ ký sống lại, đóng hẳn bằng bản ghi thu hồi của người có vai) — {nhan} "
-                f"({chi_tiet})")
+                f"phục đúng bản cũ thì chữ ký sống lại, đóng hẳn bằng bản ghi thu hồi của người có vai{canh}) — "
+                f"{nhan} ({chi_tiet})")
     return f"📝 CHƯA AI KÝ — {nhan} ({chi_tiet})"
 
 
