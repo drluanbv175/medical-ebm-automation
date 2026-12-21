@@ -36,9 +36,9 @@
 ## Manifest artifact
 | Artifact | Đường dẫn | SHA-256 |
 |---|---|---|
-| A1b | exports/btm-dtd2-ngoai-tru-BVQY175/G1_A1b_PROJECT_CHARTER_btm-dtd2-ngoai-tru-BVQY175.md | `37a32e4cb13a9f84b944e07a75bf98d363819c4a2226f386e8df2170252476a5` |
+| A1b | exports/btm-dtd2-ngoai-tru-BVQY175/G1_A1b_PROJECT_CHARTER_btm-dtd2-ngoai-tru-BVQY175.md | `b98c7a393122e757c7add88b0444c90f9bba70ed8a936bbda5d7910b049ec19c` |
 | A2 | exports/btm-dtd2-ngoai-tru-BVQY175/G1_A2_PROTOCOL_DESIGN_btm-dtd2-ngoai-tru-BVQY175.md | `e0d5e95c01f4545a0e85b3096cced84d4bbab6a0938d2a8bcfdba5c3d4730ac8` |
-| A2b | exports/btm-dtd2-ngoai-tru-BVQY175/G1_A2b_EVIDENCE_LEDGER_btm-dtd2-ngoai-tru-BVQY175.md | `cb07a874bbf313b504567265a21eaf4123d8c1f3b1f612ceacccaacb8167e860` |
+| A2b | exports/btm-dtd2-ngoai-tru-BVQY175/G1_A2b_EVIDENCE_LEDGER_btm-dtd2-ngoai-tru-BVQY175.md | `959064b218a5c15183b0e4bf811c99b44b76f93ead765d0d009cea79796c3248` |
 | A13 | exports/btm-dtd2-ngoai-tru-BVQY175/G1_A13_IMPLEMENTATION_PLAN_btm-dtd2-ngoai-tru-BVQY175.md | `fbc39d04d9e976203ceff6349eb99659e5b250360ad756d61eef15d686f4eabb` |
 | A13b | exports/btm-dtd2-ngoai-tru-BVQY175/G1_A13b_RISK_REGISTER_btm-dtd2-ngoai-tru-BVQY175.md | `e71f2468cba8ee7a218505184c79f15cbc37b9c8c034ef2e1423c2ea58589434` |
 
