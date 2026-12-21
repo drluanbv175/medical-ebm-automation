@@ -90,9 +90,14 @@ def test_noi_them_la_vang_khong_phai_do(da_neo):
     assert "1 bản ghi mới" in nd and "1 dòng mới" in nd and "2 phiên bản khoá mới" in nd and "1 bản lưu mới" in nd
 
 
-@pytest.mark.parametrize("pha", ["sua_ban_ghi_cu", "xoa_ban_ghi", "xoa_so_cai", "sua_vet", "cat_vet",
-                                 "doi_phien_ban", "mat_phien_ban", "doi_ban_luu"])
-def test_mau_thuan_neo_la_do(da_neo, pha):
+@pytest.mark.parametrize("pha,loai", [("sua_ban_ghi_cu", "sổ cái: 2 bản ghi đầu không còn khớp neo"),
+                                      ("xoa_ban_ghi", "bản ghi đã bị XOÁ"), ("xoa_so_cai", "bản ghi đã bị XOÁ"),
+                                      ("sua_vet", "3 dòng đầu không còn khớp neo"), ("cat_vet", "dòng đã bị XOÁ"),
+                                      ("doi_phien_ban", "phiên bản khoá G0 1 đã neo nay bị ĐỔI"),
+                                      ("mat_phien_ban", "phiên bản khoá G0 1 đã neo nay MẤT"),
+                                      ("doi_ban_luu", "bản lưu G0 v1 đã neo nay bị ĐỔI")])
+def test_mau_thuan_neo_la_do(da_neo, pha, loai):
+    """Mỗi kiểu vi phạm báo ĐÚNG loại (xoá ≠ sửa ≠ mất) — người điều tra CAPA đọc dòng này tìm nguyên nhân gốc."""
     repo, out = da_neo
     so_cai = out / "approval_ledger.json"
     ds = json.loads(so_cai.read_text(encoding="utf-8"))
@@ -120,7 +125,7 @@ def test_mau_thuan_neo_la_do(da_neo, pha):
     elif pha == "doi_ban_luu":
         _ghi_json(out / "qms" / "luu_tru" / "G0" / "v1" / "MANIFEST.json", {"tep": {"G0_A.md": "y"}})
     kq = NB.kiem(repo, ST, out)
-    assert kq["muc"] == NB.DO and kq["do"], (pha, kq)
+    assert kq["muc"] == NB.DO and any(loai in x for x in kq["do"]), (pha, kq)
 
 
 def test_doc_neo_da_commit_khong_doc_ban_tren_dia(da_neo):

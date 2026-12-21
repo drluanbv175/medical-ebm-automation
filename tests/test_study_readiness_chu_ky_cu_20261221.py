@@ -63,6 +63,8 @@ def test_chua_co_so_cai_van_la_chua_ai_ky(tmp_path, monkeypatch):
 
 def test_ban_ghi_moi_nhat_la_thu_hoi_hoac_bat_thuong_thi_khong_bao_chu_ky_cu(tmp_path, monkeypatch):
     study, out, sap = _ky_g4(tmp_path, monkeypatch)
+    # băm khớp tệp hiện có ⇒ không phải chữ ký cũ (hợp đồng của hàm, độc lập với nhánh 🔒 ở _trang_thai_cong)
+    assert SR._chu_ky_cu("G4", study, out, [sap]) is None
     sap.write_text(sap.read_text(encoding="utf-8") + "\nđổi\n", encoding="utf-8", newline="\n")
     arts = [sap]
     assert SR._chu_ky_cu("G4", study, out, arts) is not None
