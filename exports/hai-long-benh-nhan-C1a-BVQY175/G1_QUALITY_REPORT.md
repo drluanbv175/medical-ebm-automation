@@ -36,9 +36,9 @@
 ## Manifest artifact
 | Artifact | Đường dẫn | SHA-256 |
 |---|---|---|
-| A1b | exports/hai-long-benh-nhan-C1a-BVQY175/G1_A1b_PROJECT_CHARTER_hai-long-benh-nhan-C1a-BVQY175.md | `e434811cbe76f1c8eb53d057d8749bd77d548d6a1d785545e159758e3d7f3674` |
+| A1b | exports/hai-long-benh-nhan-C1a-BVQY175/G1_A1b_PROJECT_CHARTER_hai-long-benh-nhan-C1a-BVQY175.md | `a20745270e3e0ec89ee3aad55524f95a138fa4a33db7d2b7b9d90a56d84b888a` |
 | A2 | exports/hai-long-benh-nhan-C1a-BVQY175/G1_A2_PROTOCOL_DESIGN_hai-long-benh-nhan-C1a-BVQY175.md | `f67c2469eb74901f4ff4973661e542e7ac102cabdc4168c5f3e12b15a90ec982` |
-| A2b | exports/hai-long-benh-nhan-C1a-BVQY175/G1_A2b_EVIDENCE_LEDGER_hai-long-benh-nhan-C1a-BVQY175.md | `cf529eae840c473a0bbd64213b6e695e24cfbaafbaa5659c98aacecc84e47e79` |
+| A2b | exports/hai-long-benh-nhan-C1a-BVQY175/G1_A2b_EVIDENCE_LEDGER_hai-long-benh-nhan-C1a-BVQY175.md | `37becd52a4d1cf28279deb12602a5035a5ef7e94988f8623a702307ba05cc547` |
 | A13 | exports/hai-long-benh-nhan-C1a-BVQY175/G1_A13_IMPLEMENTATION_PLAN_hai-long-benh-nhan-C1a-BVQY175.md | `b5447450de68773cb6885835d25b55247f24293ae6b1caf21890f6d667e99b9d` |
 | A13b | exports/hai-long-benh-nhan-C1a-BVQY175/G1_A13b_RISK_REGISTER_hai-long-benh-nhan-C1a-BVQY175.md | `233a0584ae77bccb1a2ca20550f07dbb9084da631cb6b44b99f74a135100f2bb` |
 
@@ -69,6 +69,10 @@
 | COREQ 2007 | chuẩn báo cáo hệ thi hành ở đề cương (K17 · biến thể thiết kế) | PMID:17872937; DOI:10.1093/intqhc/mzm042 |
 | SRQR 2014 | chuẩn báo cáo hệ thi hành ở đề cương (K17 · biến thể thiết kế) | PMID:24979285; DOI:10.1097/ACM.0000000000000388 |
 | SQUIRE 2.0 | chuẩn báo cáo hệ thi hành ở đề cương (K17 · biến thể thiết kế) | PMID:26369893; DOI:10.1136/bmjqs-2015-004411 |
+| StaRI 2017 | chuẩn báo cáo hệ thi hành ở đề cương (K17 · biến thể thiết kế) | PMID:28264797; DOI:10.1136/bmj.i6795 |
+| TARGET 2025 | chuẩn báo cáo hệ thi hành ở đề cương (K17 · biến thể thiết kế) | PMID:40903028; DOI:10.1136/bmj-2025-087179 |
+| RECORD-PE 2018 | chuẩn báo cáo hệ thi hành ở đề cương (K17 · biến thể thiết kế) | PMID:30429167; DOI:10.1136/bmj.k3532 |
+| ACCORD 2024 | chuẩn báo cáo hệ thi hành ở đề cương (K17 · biến thể thiết kế) | PMID:38261576; DOI:10.1371/journal.pmed.1004326 |
 | CHEERS 2022 | chuẩn báo cáo hệ thi hành ở đề cương (K17 · biến thể thiết kế) | PMID:35017145; DOI:10.1136/bmj-2021-067975 |
 | TREND 2004 | chuẩn báo cáo hệ thi hành ở đề cương (K17 · biến thể thiết kế) | PMID:14998794; DOI:10.2105/ajph.94.3.361 |
 | CARE 2013 | chuẩn báo cáo hệ thi hành ở đề cương (K17 · biến thể thiết kế) | PMID:24228906; DOI:10.1186/1752-1947-7-223 |
@@ -88,6 +92,7 @@
 | CONSORT-SW 2018 | chuẩn báo cáo hệ thi hành ở đề cương (K17 · biến thể thiết kế) | PMID:30413417; DOI:10.1136/bmj.k1614 |
 | PRIOR 2022 | chuẩn báo cáo hệ thi hành ở đề cương (K17 · biến thể thiết kế) | PMID:35944924; DOI:10.1136/bmj-2022-070849 |
 | CONSORT crossover 2019 | chuẩn báo cáo hệ thi hành ở đề cương (K17 · biến thể thiết kế) | PMID:31366597; DOI:10.1136/bmj.l4378 |
+| CONSORT factorial 2023 | chuẩn báo cáo hệ thi hành ở đề cương (K17 · biến thể thiết kế) | PMID:38051324; DOI:10.1001/jama.2023.19793 |
 | STROBE-MR 2021 | chuẩn báo cáo hệ thi hành ở đề cương (K17 · biến thể thiết kế) | PMID:34698778; DOI:10.1001/jama.2021.18236 |
 | GRRAS 2011 | chuẩn báo cáo hệ thi hành ở đề cương (K17 · biến thể thiết kế) | PMID:21130355; DOI:10.1016/j.jclinepi.2010.03.002 |
 | CENT 2015 | chuẩn báo cáo hệ thi hành ở đề cương (K17 · biến thể thiết kế) | PMID:25976398; DOI:10.1136/bmj.h1738 |
@@ -105,6 +110,7 @@
 | ROBINS-I (2016) | công cụ thẩm định nguy cơ sai lệch/độ tin cậy ghi trong kế hoạch đề cương (biến thể thiết kế) | PMID:27733354; DOI:10.1136/bmj.i4919 |
 | ROBINS-E (2024) | công cụ thẩm định nguy cơ sai lệch/độ tin cậy ghi trong kế hoạch đề cương (biến thể thiết kế) | PMID:38555664; DOI:10.1016/j.envint.2024.108602 |
 | AMSTAR 2 (2017) | công cụ thẩm định nguy cơ sai lệch/độ tin cậy ghi trong kế hoạch đề cương (biến thể thiết kế) | PMID:28935701; DOI:10.1136/bmj.j4008 |
+| Murad 2018 | công cụ thẩm định nguy cơ sai lệch/độ tin cậy ghi trong kế hoạch đề cương (biến thể thiết kế) | PMID:29420178; DOI:10.1136/bmjebm-2017-110853 |
 | ROBIS (2016) | công cụ thẩm định nguy cơ sai lệch/độ tin cậy ghi trong kế hoạch đề cương (biến thể thiết kế) | PMID:26092286; DOI:10.1016/j.jclinepi.2015.06.005 |
 | QUADAS-3 (2026) | công cụ thẩm định nguy cơ sai lệch/độ tin cậy ghi trong kế hoạch đề cương (biến thể thiết kế) | PMID:41698208; DOI:10.7326/ANNALS-25-02104 |
 | QUADAS-2 (2011) | công cụ thẩm định nguy cơ sai lệch/độ tin cậy ghi trong kế hoạch đề cương (biến thể thiết kế) | PMID:22007046; DOI:10.7326/0003-4819-155-8-201110180-00009 |

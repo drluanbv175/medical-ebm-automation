@@ -173,7 +173,7 @@
   "artifact_manifest": {
     "A1b": {
       "path": "exports/btm-dtd2-ngoai-tru-BVQY175/G1_A1b_PROJECT_CHARTER_btm-dtd2-ngoai-tru-BVQY175.md",
-      "sha256": "37a32e4cb13a9f84b944e07a75bf98d363819c4a2226f386e8df2170252476a5"
+      "sha256": "b98c7a393122e757c7add88b0444c90f9bba70ed8a936bbda5d7910b049ec19c"
     },
     "A2": {
       "path": "exports/btm-dtd2-ngoai-tru-BVQY175/G1_A2_PROTOCOL_DESIGN_btm-dtd2-ngoai-tru-BVQY175.md",
@@ -181,7 +181,7 @@
     },
     "A2b": {
       "path": "exports/btm-dtd2-ngoai-tru-BVQY175/G1_A2b_EVIDENCE_LEDGER_btm-dtd2-ngoai-tru-BVQY175.md",
-      "sha256": "cb07a874bbf313b504567265a21eaf4123d8c1f3b1f612ceacccaacb8167e860"
+      "sha256": "959064b218a5c15183b0e4bf811c99b44b76f93ead765d0d009cea79796c3248"
     },
     "A13": {
       "path": "exports/btm-dtd2-ngoai-tru-BVQY175/G1_A13_IMPLEMENTATION_PLAN_btm-dtd2-ngoai-tru-BVQY175.md",
