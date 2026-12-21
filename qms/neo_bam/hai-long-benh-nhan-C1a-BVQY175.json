@@ -8,7 +8,8 @@
    "v5": "5f9ee6b70c2672111a9aedc5fa632c97b9b7816a701c9e356b241e6a7985a81c",
    "v6": "68b022899af1c50e6d692beb30ad405c9242ee1c35354d4f844c3e690dd006ce",
    "v7": "605cc7d2322bfe271c01ae215bd307c6fcf4e7920b1d301c7ba9363972509152",
-   "v8": "7c372f67d26f5bcf22908ee24074a4437d355bcaf88652777cbebb72a4bc338c"
+   "v8": "7c372f67d26f5bcf22908ee24074a4437d355bcaf88652777cbebb72a4bc338c",
+   "v9": "bfc8913f04dfa117df5500f3898e241367d0143ec2e2bf7fbbdde26b734bebb8"
   },
   "G1": {
    "v1": "e640cb4e0cbb50aa7ff23c0022aa1aa53645186578da357b0ea7aaba20e7cc22",
@@ -17,7 +18,8 @@
    "v4": "72ae6f8557db9ccd879a71aef4b0c021ea8a0ff264982bc275d374060939694d",
    "v5": "30715bce3f05c51ba8eb6b0edc990dbd6f4251cebdf0e785051f7791da3651ed",
    "v6": "a25ee5307fe565ea2fdd5ffecb1683146f5912c8f28787362842926754f7fc00",
-   "v7": "ce3562a5ac9b1cd6a4d3f0dfaf7296a17241dc6eef7c9cb9e2f3c79e42a166e0"
+   "v7": "ce3562a5ac9b1cd6a4d3f0dfaf7296a17241dc6eef7c9cb9e2f3c79e42a166e0",
+   "v8": "4222adf03845d286840c08850cfbfd5bb1f110668f20b8eda57930d297594084"
   },
   "G3": {
    "v1": "1ee15003c7772e42f23a324ec828fd3b12cffbcfb9123b83954c752e3d0409c5",
@@ -38,7 +40,8 @@
    "5": "c22c33490814cc74",
    "6": "35adc395563ff856",
    "7": "da636d9a8b290acf",
-   "8": "778b874b003eecf9"
+   "8": "778b874b003eecf9",
+   "9": "a04d21dd3e38ef42"
   },
   "G1": {
    "1": "48ab7d746c25f271",
@@ -47,7 +50,8 @@
    "4": "b8392bbecb1cb32a",
    "5": "cb62a15a7613eb94",
    "6": "f5988417c671a137",
-   "7": "5bc9feb2e078eea2"
+   "7": "5bc9feb2e078eea2",
+   "8": "af85fcb59945747f"
   },
   "G3": {
    "1": "a924c267411d737e",
@@ -56,7 +60,7 @@
  },
  "study": "hai-long-benh-nhan-C1a-BVQY175",
  "vet": {
-  "bam": "120d4ce34a56307ebd5f1a53a8ceda8e8099da3d26dc8d4e05ec57efabb19eab",
-  "n": 154
+  "bam": "cecc1551cd24974b05662056faea38b52d9fd458571da22d16d9836650787223",
+  "n": 165
  }
 }
