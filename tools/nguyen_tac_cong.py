@@ -56,6 +56,7 @@ from typing import Any, Dict, Iterable, List, Optional, Tuple
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import qms_chung as Q  # noqa: E402
+import thu_muc_test_exports as TMTE  # noqa: E402
 
 TEP = Q.BASE / "config" / "nguyen_tac_cong.json"
 SCHEMA = "nguyen_tac_cong/v1"
@@ -611,9 +612,13 @@ def main(argv: Optional[List[str]] = None) -> int:
         # Quét mặc định bỏ đề tài giả lập (synthetic_test) — cùng phạm vi Research Governor giám sát; `--study` vẫn
         # báo được cho một đề tài giả lập khi gọi đích danh (03/12/2026: «🤖 G0 · gia-lap-C1a ĐANG CHẶN — hệ làm tiếp»
         # lên hòm việc của bác sĩ, mời hệ chạy lại G0 trên một bài diễn tập nhập liệu).
+        # 21/12/2026 (F7): bỏ cả thư mục TEST sót (PYTEST-*/TEST-*, không phải đề tài thật) — OneDrive tải lại 56
+        # thư mục test về cây chính, mỗi cái thành «việc cổng» giả trên hòm việc. Chúng được báo GỘP một dòng bởi
+        # `thu_muc_test_exports.py`, không biến mất.
         ds_st = [a.study] if a.study else sorted(
             p.parent.name for p in (Q.BASE / "exports").glob("*/study_meta.json")
-            if Q.ma_de_tai_hop_le(p.parent.name) and not la_de_tai_gia_lap(p.parent))
+            if Q.ma_de_tai_hop_le(p.parent.name) and not la_de_tai_gia_lap(p.parent)
+            and not TMTE.la_ma_test(p.parent.name, Q.BASE))
         tb = [x for st in ds_st for x in thong_bao(st, Q.thu_muc_de_tai(st))]
         if a.json:
             print(json.dumps(tb, ensure_ascii=False))

@@ -2000,7 +2000,18 @@ def main(argv: Optional[List[str]] = None) -> int:
                 print(f"  🟡 {x}")
             for x in kq.get("chua_do") or []:
                 print(f"  ⚪ {x}")
-            return 1 if kq["do"] else 0
+            # F2 (21/12/2026): đối chiếu NEO BĂM đã commit (git, ngoài OneDrive) — sổ cái/vết/sổ khoá/bản lưu chỉ được
+            # nối thêm; neo bị mâu thuẫn ⇒ 🔴 dù dấu niêm phong HMAC vẫn hợp lệ.
+            import neo_bam as NB  # noqa: PLC0415
+
+            neo = NB.kiem(Path(out).parent.parent, a.study, out)
+            for x in neo["do"]:
+                print(f"  🔴 neo băm: {x}")
+            for x in neo["vang"]:
+                print(f"  🟡 neo băm: {x} — `neo_bam.py chup --study {a.study} --ghi` rồi commit qua PR")
+            for x in neo["chua_do"]:
+                print(f"  ⚪ neo băm: {x}")
+            return 1 if (kq["do"] or neo["do"]) else 0
         if a.viec == "ghi-can-cu":
             kq = ghi_can_cu(qd, out, a.study, {"vai": a.vai, "ma": a.ma}, cong=a.cong, ghi=a.ghi, bo_may=bo_may)
             for g, n, kieu in kq["viec"]:

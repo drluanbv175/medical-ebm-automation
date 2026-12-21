@@ -1,0 +1,213 @@
+{
+ "ghi_chu": "21/12/2026 — hoàn thiện sau đánh giá khoá cổng (DANH-GIA-KHOA-CONG-KHOA-HE-THONG_20261221): F7 thư mục test sót trong exports/ (lọc quét cổng, công cụ dời có chạy thử, chốt pytest canh đề tài thật + thư mục test mới); F6 study_readiness hiện «⌛ CÓ CHỮ KÝ CŨ» cho chữ ký gắn bản đã thay; F2 neo băm sổ cái · vết · sổ khoá · bản lưu vào git (ngoài OneDrive), đối chiếu chỉ-nối-thêm trong so_khoa kiem.",
+ "dot_bien": [
+  {
+   "ma": "TMTE-TIEN-TO",
+   "chot": "[F7 21/12] mọi thư mục exports/ bị coi là test ⇒ quét cổng bỏ cả đề tài thật / công cụ dọn dời đề tài thật",
+   "tep": "tools/thu_muc_test_exports.py",
+   "cu": "    if not ten.startswith(TIEN_TO_TEST):\n        return False\n",
+   "moi": "    if False:\n        return False\n",
+   "test": "tests/test_thu_muc_test_exports_20261221.py"
+  },
+  {
+   "ma": "TMTE-DENYLIST",
+   "chot": "[F7 21/12] bí danh đề tài thật mang tiền tố TEST- vẫn bị coi là thư mục test ⇒ bị dời",
+   "tep": "tools/thu_muc_test_exports.py",
+   "cu": "    return unicodedata.normalize(\"NFC\", ten).strip().casefold() not in that\n",
+   "moi": "    return True\n",
+   "test": "tests/test_thu_muc_test_exports_20261221.py"
+  },
+  {
+   "ma": "TMTE-DENYLIST-HONG",
+   "chot": "[F7 21/12] không đọc được danh sách đề tài thật mà vẫn dời ⇒ có thể dời đề tài thật",
+   "tep": "tools/thu_muc_test_exports.py",
+   "cu": "    if de_tai_that(Path(goc)) is None:\n        return {\"ket\": \"tu_choi\"",
+   "moi": "    if False:\n        return {\"ket\": \"tu_choi\"",
+   "test": "tests/test_thu_muc_test_exports_20261221.py"
+  },
+  {
+   "ma": "TMTE-ONEDRIVE",
+   "chot": "[F7 21/12] đích dời nằm trong OneDrive/cây làm việc ⇒ OneDrive vẫn đồng bộ, «dọn» là giả",
+   "tep": "tools/thu_muc_test_exports.py",
+   "cu": "    if \"CloudStorage\" in d.parts or \"Mobile Documents\" in d.parts:\n        return True\n",
+   "moi": "    if False:\n        return True\n",
+   "test": "tests/test_thu_muc_test_exports_20261221.py"
+  },
+  {
+   "ma": "TMTE-SYNC",
+   "chot": "[F7 21/12] dời hàng loạt khi sync_safety 🔴/không đo được ⇒ mầm hộp «Remove» của OneDrive",
+   "tep": "tools/thu_muc_test_exports.py",
+   "cu": "    if sync.get(\"muc\") in (\"do\", \"chua_do\"):\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_thu_muc_test_exports_20261221.py"
+  },
+  {
+   "ma": "NTC-LOC-TEST",
+   "chot": "[F7 21/12] nguyen_tac_cong thong-bao lại quét thư mục test ⇒ hòm việc ngập việc cổng giả",
+   "tep": "tools/nguyen_tac_cong.py",
+   "cu": "            and not TMTE.la_ma_test(p.parent.name, Q.BASE))",
+   "moi": "            and True)",
+   "test": "tests/test_thu_muc_test_exports_20261221.py"
+  },
+  {
+   "ma": "CONFTEST-SOT",
+   "chot": "[F7 21/12] chốt cuối phiên pytest không thấy thư mục test mới sót trong exports/",
+   "tep": "tests/conftest.py",
+   "cu": "    return sorted(set(_TMTE.ten_thu_muc_test(_EXPORTS_THAT)) - _THU_MUC_TEST_DAU)\n",
+   "moi": "    return []\n",
+   "test": "tests/test_thu_muc_test_exports_20261221.py"
+  },
+  {
+   "ma": "CONFTEST-CANH-THAT",
+   "chot": "[F7 21/12] pytest không canh ghi vào exports/<đề tài thật> ⇒ test ghi đè hồ sơ thật lọt",
+   "tep": "tests/conftest.py",
+   "cu": "_CANH_DE_TAI_THAT = tuple(dang_ky(CanhGhi(d)) for d in _TMTE.thu_muc_de_tai_that(_EXPORTS_THAT))\n",
+   "moi": "_CANH_DE_TAI_THAT = ()\n",
+   "test": "tests/test_thu_muc_test_exports_20261221.py"
+  },
+  {
+   "ma": "SR-CHU-KY-CU",
+   "chot": "[F6 21/12] chữ ký gắn bản đã thay lại hiện «CHƯA AI KÝ» ⇒ che chữ ký ngủ sống lại được",
+   "tep": "tools/study_readiness.py",
+   "cu": "    cu = _chu_ky_cu(gate, study, d, artifacts)\n    if cu:\n",
+   "moi": "    cu = _chu_ky_cu(gate, study, d, artifacts)\n    if False:\n",
+   "test": "tests/test_study_readiness_chu_ky_cu_20261221.py"
+  },
+  {
+   "ma": "SR-CHU-KY-CU-THU-HOI",
+   "chot": "[F6 21/12] bản ghi mới nhất là THU HỒI vẫn báo «có chữ ký cũ»",
+   "tep": "tools/study_readiness.py",
+   "cu": "    if not isinstance(latest, dict) or latest.get(\"decision\") != \"APPROVED\":\n",
+   "moi": "    if not isinstance(latest, dict):\n",
+   "test": "tests/test_study_readiness_chu_ky_cu_20261221.py"
+  },
+  {
+   "ma": "SR-CHU-KY-CU-BAM",
+   "chot": "[F6 21/12] chữ ký khớp bản hiện có vẫn bị coi là cũ (băm không đối chiếu)",
+   "tep": "tools/study_readiness.py",
+   "cu": "    return None if latest.get(\"evidence_hash\") in bam_hien_co else latest\n",
+   "moi": "    return latest\n",
+   "test": "tests/test_study_readiness_chu_ky_cu_20261221.py"
+  },
+  {
+   "ma": "SR-CHU-KY-CU-NGOAI-LE",
+   "chot": "[F6 21/12] lỗi chọn bản ghi có thẩm quyền làm sập study_readiness thay vì «không khẳng định»",
+   "tep": "tools/study_readiness.py",
+   "cu": "    except Exception:  # noqa: BLE001 — không đo được ⇒ không khẳng định có chữ ký cũ\n        return None\n",
+   "moi": "    except ZeroDivisionError:  # noqa: BLE001 — không đo được ⇒ không khẳng định có chữ ký cũ\n        return None\n",
+   "test": "tests/test_study_readiness_chu_ky_cu_20261221.py"
+  },
+  {
+   "ma": "NEO-SO-CAI-XOA",
+   "chot": "[F2 21/12] sổ cái bị xoá bản ghi đã neo mà neo không đỏ",
+   "tep": "tools/neo_bam.py",
+   "cu": "    if len(so_cai) < n_neo:\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_neo_bam_20261221.py"
+  },
+  {
+   "ma": "NEO-SO-CAI-SUA",
+   "chot": "[F2 21/12] bản ghi cũ của sổ cái bị sửa (rồi niêm phong lại) mà neo không đỏ",
+   "tep": "tools/neo_bam.py",
+   "cu": "    elif bam_so_cai(so_cai, n_neo) != bam_neo:\n",
+   "moi": "    elif False:\n",
+   "test": "tests/test_neo_bam_20261221.py"
+  },
+  {
+   "ma": "NEO-VET-CAT",
+   "chot": "[F2 21/12] vết kiểm toán bị cắt dòng đã neo mà neo không đỏ",
+   "tep": "tools/neo_bam.py",
+   "cu": "    if len(vet) < n_vet:\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_neo_bam_20261221.py"
+  },
+  {
+   "ma": "NEO-VET-SUA",
+   "chot": "[F2 21/12] dòng vết kiểm toán đã neo bị sửa mà neo không đỏ",
+   "tep": "tools/neo_bam.py",
+   "cu": "    elif bam_vet(vet, n_vet) != bam_vet_neo:\n",
+   "moi": "    elif False:\n",
+   "test": "tests/test_neo_bam_20261221.py"
+  },
+  {
+   "ma": "NEO-PHIEN-BAN-DOI",
+   "chot": "[F2 21/12] phiên bản khoá / bản lưu đã neo bị đổi mà neo không đỏ",
+   "tep": "tools/neo_bam.py",
+   "cu": "                elif cur != bam:\n",
+   "moi": "                elif False:\n",
+   "test": "tests/test_neo_bam_20261221.py"
+  },
+  {
+   "ma": "NEO-PHIEN-BAN-MAT",
+   "chot": "[F2 21/12] phiên bản khoá / bản lưu đã neo bị mất mà neo không đỏ",
+   "tep": "tools/neo_bam.py",
+   "cu": "                if cur is None:\n",
+   "moi": "                if False:\n",
+   "test": "tests/test_neo_bam_20261221.py"
+  },
+  {
+   "ma": "NEO-DOC-DIA",
+   "chot": "[F2 21/12] neo đọc bản trên đĩa (OneDrive) thay vì git HEAD ⇒ sửa cả neo lẫn sổ cái là qua",
+   "tep": "tools/neo_bam.py",
+   "cu": "    return doi_chieu(doc_neo_da_commit(repo, study, ref), out_dir, study)\n",
+   "moi": "    return doi_chieu(json.loads((Path(repo) / THU_MUC_NEO / f\"{study}.json\").read_text(encoding=\"utf-8\")) if (Path(repo) / THU_MUC_NEO / f\"{study}.json\").is_file() else None, out_dir, study)\n",
+   "test": "tests/test_neo_bam_20261221.py"
+  },
+  {
+   "ma": "NEO-CHUP-TU-CHOI",
+   "chot": "[F2 21/12] chup neo lại trạng thái đã bị sửa ⇒ hợp thức hoá việc sửa",
+   "tep": "tools/neo_bam.py",
+   "cu": "    if dc[\"muc\"] == DO:\n        return {\"ket\": \"tu_choi\", \"doi_chieu\": dc}\n",
+   "moi": "    if False:\n        return {\"ket\": \"tu_choi\", \"doi_chieu\": dc}\n",
+   "test": "tests/test_neo_bam_20261221.py"
+  },
+  {
+   "ma": "SK-NEO-DO",
+   "chot": "[F2 21/12] so_khoa kiem không đỏ khi neo băm mâu thuẫn",
+   "tep": "tools/so_khoa.py",
+   "cu": "            return 1 if (kq[\"do\"] or neo[\"do\"]) else 0\n",
+   "moi": "            return 1 if kq[\"do\"] else 0\n",
+   "test": "tests/test_neo_bam_20261221.py"
+  },
+  {
+   "ma": "SR-SAO-LUU-LOC",
+   "chot": "[F6 21/12] tệp .bak mang byte đã ký lại được tính là artifact ⇒ G4 C1a hiện «CÓ CHỮ KÝ» nhờ sao lưu",
+   "tep": "tools/study_readiness.py",
+   "cu": "    artifacts = [p for p in list(d.glob(f\"{gate}_*\")) + list(d.glob(f\"{gate.lower()}_*\")) if not _la_sao_luu(p)]\n",
+   "moi": "    artifacts = [p for p in list(d.glob(f\"{gate}_*\")) + list(d.glob(f\"{gate.lower()}_*\"))]\n",
+   "test": "tests/test_study_readiness_chu_ky_cu_20261221.py"
+  },
+  {
+   "ma": "SR-SAO-LUU-CANH",
+   "chot": "[F6 21/12] không nêu tệp sao lưu mang byte đã ký ⇒ đường chép đè làm chữ ký sống lại bị che",
+   "tep": "tools/study_readiness.py",
+   "cu": "            if _la_sao_luu(p) and p.is_file() and hashlib.sha256(p.read_bytes()).hexdigest() == bam:\n",
+   "moi": "            if False:\n",
+   "test": "tests/test_study_readiness_chu_ky_cu_20261221.py"
+  },
+  {
+   "ma": "XOA-CAY-CHI-DOC",
+   "chot": "[F7 21/12] xoá cây không gỡ cờ chỉ-đọc ⇒ Windows để sót exports/PYTEST-* (lỗi CI yk #726)",
+   "tep": "tests/xoa_cay_test.py",
+   "cu": "        os.chmod(duong, stat.S_IWRITE | stat.S_IREAD)\n        ham(duong)\n",
+   "moi": "        pass\n",
+   "test": "tests/test_thu_muc_test_exports_20261221.py"
+  },
+  {
+   "ma": "DLT-DON-CHI-DOC",
+   "chot": "[F7 21/12] hàm dọn test khoá dữ liệu quay lại rmtree(ignore_errors) ⇒ sót thư mục trên Windows",
+   "tep": "tests/test_run_stats_data_lock_gate.py",
+   "cu": "        xoa_cay_ke_ca_chi_doc(d)\n",
+   "moi": "        __import__(\"shutil\").rmtree(d, ignore_errors=True)\n",
+   "test": "tests/test_thu_muc_test_exports_20261221.py"
+  },
+  {
+   "ma": "G6T-DON-CHI-DOC",
+   "chot": "[F7 21/12] hàm dọn test cổng G6 quay lại rmtree(ignore_errors) ⇒ sót thư mục trên Windows",
+   "tep": "tests/test_g6_design_code_gate_and_specialist_modules.py",
+   "cu": "        xoa_cay_ke_ca_chi_doc(d)\n",
+   "moi": "        __import__(\"shutil\").rmtree(d, ignore_errors=True)\n",
+   "test": "tests/test_thu_muc_test_exports_20261221.py"
+  }
+ ]
+}
