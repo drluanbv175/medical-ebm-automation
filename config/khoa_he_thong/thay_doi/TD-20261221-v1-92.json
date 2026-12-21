@@ -1,0 +1,30 @@
+{
+ "ma": "TD-20261221-v1-92",
+ "phien_ban": 1,
+ "luc": "2026-12-21T06:23:31Z",
+ "ly_do": "F7 (21/12/2026) — CI windows yk #726 đỏ vì chốt thư mục test sót bắt 16 thư mục exports/PYTEST-* sót: bước khoá dữ liệu đặt 02_raw_readonly/* chỉ-đọc, Windows không xoá được tệp chỉ-đọc và _rmtree_retry dùng shutil.rmtree(ignore_errors=True) bỏ qua lỗi im lặng. tests/xoa_cay_test.py gỡ cờ chỉ-đọc rồi xoá; hai _rmtree_retry dùng nó; test mô phỏng ngữ nghĩa Windows + 3 đột biến",
+ "tep": [
+  "tests/xoa_cay_test.py",
+  "tests/test_run_stats_data_lock_gate.py",
+  "tests/test_g6_design_code_gate_and_specialist_modules.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "a7b35aeb"
+  },
+  {
+   "loai": "pr",
+   "gia_tri": "drluanbv175/medical-ebm-automation#726"
+  },
+  {
+   "loai": "tieu_chi",
+   "gia_tri": "tests/test_thu_muc_test_exports_20261221.py"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}
