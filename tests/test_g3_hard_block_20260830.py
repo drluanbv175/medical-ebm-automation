@@ -32,6 +32,8 @@ import g3_quality_gate as G3Q  # noqa: E402
 import gate_contract as GC  # noqa: E402
 import run_g3_auto as G3  # noqa: E402
 
+from tests.de_tai_tam import ten_tam  # noqa: E402
+
 
 def _mk_upstream(study_dir: Path) -> None:
     study_dir.mkdir(parents=True, exist_ok=True)
@@ -79,7 +81,7 @@ def _rmtree_retry(d: Path, attempts: int = 5, delay_s: float = 0.2) -> None:
 
 @pytest.fixture
 def study_dir(request):
-    name = f"PYTEST-G3HARD-{request.node.name[-18:].replace('[', '').replace(']', '')}"
+    name = ten_tam(f"PYTEST-G3HARD-{request.node.name[-18:].replace('[', '').replace(']', '')}")
     d = REPO_ROOT / "exports" / name
     _rmtree_retry(d)
     _mk_upstream(d)

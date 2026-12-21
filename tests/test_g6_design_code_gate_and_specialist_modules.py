@@ -32,6 +32,7 @@ sys.path.insert(0, str(REPO_ROOT))
 import gate_contract as GC  # noqa: E402
 
 from runtime.approval_ledger import ApprovalLedger  # noqa: E402
+from tests.de_tai_tam import ten_tam  # noqa: E402
 from tests.g5_test_helpers import ghi_ban_go_bang_tong_hop, prepare_locked_g5_study  # noqa: E402
 
 
@@ -153,7 +154,7 @@ def _run_stats(study: str, data_path: Path) -> subprocess.CompletedProcess:
 
 class TestQualitativeAndSrmaHardStop:
     def test_qualitative_design_code_stops_before_analysis(self, tmp_path, monkeypatch):
-        study = "PYTEST-G6GATE-QUALITATIVE"
+        study = ten_tam("PYTEST-G6GATE-QUALITATIVE")
         study_dir = REPO_ROOT / "exports" / study
         _rmtree_retry(study_dir)
         try:
@@ -168,7 +169,7 @@ class TestQualitativeAndSrmaHardStop:
             _rmtree_retry(study_dir)
 
     def test_sr_ma_design_code_stops_before_analysis(self, tmp_path, monkeypatch):
-        study = "PYTEST-G6GATE-SRMA"
+        study = ten_tam("PYTEST-G6GATE-SRMA")
         study_dir = REPO_ROOT / "exports" / study
         _rmtree_retry(study_dir)
         try:
@@ -184,7 +185,7 @@ class TestQualitativeAndSrmaHardStop:
 
 class TestPredictionDiagnosticWarnNotBlock:
     def test_prediction_design_warns_but_still_runs(self, tmp_path, monkeypatch):
-        study = "PYTEST-G6GATE-PREDICTION"
+        study = ten_tam("PYTEST-G6GATE-PREDICTION")
         study_dir = REPO_ROOT / "exports" / study
         _rmtree_retry(study_dir)
         try:
@@ -199,7 +200,7 @@ class TestPredictionDiagnosticWarnNotBlock:
             _rmtree_retry(study_dir)
 
     def test_diagnostic_design_warns_but_still_runs(self, tmp_path, monkeypatch):
-        study = "PYTEST-G6GATE-DIAGNOSTIC"
+        study = ten_tam("PYTEST-G6GATE-DIAGNOSTIC")
         study_dir = REPO_ROOT / "exports" / study
         _rmtree_retry(study_dir)
         try:
@@ -214,7 +215,7 @@ class TestPredictionDiagnosticWarnNotBlock:
 
     def test_rct_design_has_no_wrong_measure_warning(self, tmp_path, monkeypatch):
         """Thiết kế rct (khuôn engine này thực sự phù hợp) KHÔNG bị cảnh báo sai lầm."""
-        study = "PYTEST-G6GATE-RCT-CLEAN"
+        study = ten_tam("PYTEST-G6GATE-RCT-CLEAN")
         study_dir = REPO_ROOT / "exports" / study
         _rmtree_retry(study_dir)
         try:
@@ -229,7 +230,7 @@ class TestPredictionDiagnosticWarnNotBlock:
 
 class TestSpecialistModulesEconomicWarning:
     def test_economic_add_on_module_flags_missing_cost_effectiveness_analysis(self, tmp_path, monkeypatch):
-        study = "PYTEST-G6GATE-ECONOMIC-ADDON"
+        study = ten_tam("PYTEST-G6GATE-ECONOMIC-ADDON")
         study_dir = REPO_ROOT / "exports" / study
         _rmtree_retry(study_dir)
         try:
@@ -245,7 +246,7 @@ class TestSpecialistModulesEconomicWarning:
             _rmtree_retry(study_dir)
 
     def test_no_specialist_modules_no_economic_warning(self, tmp_path, monkeypatch):
-        study = "PYTEST-G6GATE-NO-ECONOMIC"
+        study = ten_tam("PYTEST-G6GATE-NO-ECONOMIC")
         study_dir = REPO_ROOT / "exports" / study
         _rmtree_retry(study_dir)
         try:

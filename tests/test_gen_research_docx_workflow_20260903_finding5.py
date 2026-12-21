@@ -56,6 +56,7 @@ import gen_research_docx as G  # noqa: E402
 # đơn-repo (medical-ebm-automation .github/workflows/offline-ci.yml chỉ
 # `actions/checkout@v4` chính repo này, không có repo gốc làm anh em).
 from runtime.agent_registry import AGENTS_DIR  # noqa: E402
+from tests.de_tai_tam import ten_tam  # noqa: E402
 
 # Khóa đã xác minh KHÔNG phải tham chiếu sống tới ARTIFACT_MAP của
 # gen_research_docx.py (xem docstring ở trên) — loại khỏi phép quét động.
@@ -111,7 +112,7 @@ class TestFinding5FourteenNewClinicalKeys:
 
     def test_each_new_key_generates_with_correct_code_not_generic(self, capsys):
         for key, code in NEW_KEYS_AND_CODES:
-            d = _study_dir(f"TEST-WF20260903-{key.upper()}")
+            d = _study_dir(ten_tam(f"TEST-WF20260903-{key.upper()}"))
             try:
                 gen = G.ResearchDocxGenerator(study_name=d.name)
                 path = gen.generate(key, {})

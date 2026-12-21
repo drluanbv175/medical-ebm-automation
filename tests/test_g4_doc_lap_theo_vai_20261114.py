@@ -41,6 +41,8 @@ from _chuoi_da_chot import (  # noqa: E402
 )
 from test_g4_quality_gate import _evaluate, _row  # noqa: E402
 
+from tests.de_tai_tam import ten_tam  # noqa: E402
+
 # ════════════════════════════════════════════════════════════════════════════
 # Đơn vị — đọc sổ cái theo vai
 # ════════════════════════════════════════════════════════════════════════════
@@ -207,7 +209,7 @@ def _g4_ok_theo_g5(study: str, d: Path) -> str:
 
 
 def test_dau_cuoi_dien_tap_pi_ky_g5_cung_ma_g4_van_khoa(monkeypatch, _khoa_gia):
-    study = "PYTEST-G4-K3-DIEN-TAP"
+    study = ten_tam("PYTEST-G4-K3-DIEN-TAP")
     d = ROOT / "exports" / study
     shutil.rmtree(d, ignore_errors=True)
     try:
@@ -229,7 +231,7 @@ def test_dau_cuoi_dien_tap_pi_ky_g5_cung_ma_g4_van_khoa(monkeypatch, _khoa_gia):
 def test_dau_cuoi_bac_si_kiem_moi_vai_ky_g5_g4_van_khoa(monkeypatch, _khoa_gia):
     """Bác sĩ kiêm mọi vai: thống kê viên = PI = cùng một mã. Chỉ dấu REVIEW (hiển thị), nhưng ký G5 sau KHÔNG làm G4
     mất khoá và G5-AUTO-05 thấy G4=True."""
-    study = "PYTEST-G4-K3-MOI-VAI"
+    study = ten_tam("PYTEST-G4-K3-MOI-VAI")
     d = ROOT / "exports" / study
     shutil.rmtree(d, ignore_errors=True)
     try:

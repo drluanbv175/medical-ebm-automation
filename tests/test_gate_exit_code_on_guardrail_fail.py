@@ -30,7 +30,9 @@ if str(TOOLS_DIR) not in sys.path:
 import gate_contract as GC  # noqa: E402
 import run_g1_auto as g1  # noqa: E402
 
-STUDY = "PYTEST-GATEEXIT-G1"
+from tests.de_tai_tam import ten_tam  # noqa: E402
+
+STUDY = ten_tam("PYTEST-GATEEXIT-G1")
 STUDY_DIR = REPO_ROOT / "exports" / STUDY
 
 FIXTURE_G0_CHECKPOINT = {
@@ -58,6 +60,16 @@ FIXTURE_G0_CHECKPOINT = {
     "next_gate": "G1",
     "disclaimer": "Cần bác sĩ kiểm chứng.",
 }
+
+
+@pytest.fixture(autouse=True)
+def _ten_de_tai_rieng_moi_test(monkeypatch):
+    """Mỗi test một tên đề tài RIÊNG (21/12/2026): hằng mức module dùng chung làm test sau tạo LẠI đúng thư mục
+    exports/ vừa xoá ⇒ OneDrive coi là tệp tái chế và tự ngắt đồng bộ. Xem tests/de_tai_tam.py."""
+    ten = ten_tam("PYTEST-GATEEXIT-G1")
+    monkeypatch.setitem(globals(), "STUDY", ten)
+    monkeypatch.setitem(globals(), "STUDY_DIR", REPO_ROOT / "exports" / ten)
+    monkeypatch.setitem(globals(), "FIXTURE_G0_CHECKPOINT", {**FIXTURE_G0_CHECKPOINT, "study": ten})
 
 
 def _rmtree_retry(d: Path, attempts: int = 5, delay_s: float = 0.2) -> None:

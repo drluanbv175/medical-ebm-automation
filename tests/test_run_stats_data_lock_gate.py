@@ -20,6 +20,7 @@ sys.path.insert(0, str(REPO_ROOT))
 import gate_contract as GC  # noqa: E402
 
 from runtime.approval_ledger import ApprovalLedger  # noqa: E402
+from tests.de_tai_tam import ten_tam  # noqa: E402
 from tests.g5_test_helpers import (  # noqa: E402
     prepare_locked_g5_study,
 )
@@ -144,7 +145,7 @@ def _run_stats(study: str, data_path: Path) -> subprocess.CompletedProcess:
 
 
 def test_run_stats_requires_and_accepts_locked_dataset(tmp_path, monkeypatch):
-    study = "PYTEST-DLOCK-OK"
+    study = ten_tam("PYTEST-DLOCK-OK")
     study_dir = REPO_ROOT / "exports" / study
     _rmtree_retry(study_dir)
     try:
@@ -162,7 +163,7 @@ def test_run_stats_requires_and_accepts_locked_dataset(tmp_path, monkeypatch):
 
 
 def test_run_stats_blocks_unlocked_data_file(tmp_path, monkeypatch):
-    study = "PYTEST-DLOCK-WRONG"
+    study = ten_tam("PYTEST-DLOCK-WRONG")
     study_dir = REPO_ROOT / "exports" / study
     _rmtree_retry(study_dir)
     try:
@@ -178,7 +179,7 @@ def test_run_stats_blocks_unlocked_data_file(tmp_path, monkeypatch):
 
 
 def test_run_stats_blocks_locked_dataset_checksum_mismatch(tmp_path, monkeypatch):
-    study = "PYTEST-DLOCK-TAMPER"
+    study = ten_tam("PYTEST-DLOCK-TAMPER")
     study_dir = REPO_ROOT / "exports" / study
     _rmtree_retry(study_dir)
     try:

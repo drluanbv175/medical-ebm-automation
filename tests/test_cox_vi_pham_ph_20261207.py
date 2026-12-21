@@ -36,6 +36,8 @@ import hop_dong_sap as HD  # noqa: E402
 import run_g7_auto as G7  # noqa: E402
 import run_stats_analysis as RSA  # noqa: E402
 
+from tests.de_tai_tam import ten_tam  # noqa: E402
+
 # R 4.x survival: coxph(Surv(t, e) ~ g + tuoi + tt(g), tt = function(x, t, ...) x * log(t)) — ties Efron (mặc định)
 R_HE_SO = {"g": 1.060983, "tuoi": 0.021331}
 R_SE = {"g": 0.215683, "tuoi": 0.006316}
@@ -230,7 +232,7 @@ def test_cli_qua_cong_khoa_du_lieu_ghi_khoi_xu_ly_ph(tmp_path, monkeypatch, d):
     from tests.g5_test_helpers import prepare_locked_g5_study  # noqa: PLC0415
     from tests.test_run_stats_data_lock_gate import _configure_test_signing_key, _csv, _rmtree_retry  # noqa: PLC0415
 
-    study = "PYTEST-COX-PH-0712"
+    study = ten_tam("PYTEST-COX-PH-0712")
     study_dir = ROOT / "exports" / study
     _rmtree_retry(study_dir)
     try:

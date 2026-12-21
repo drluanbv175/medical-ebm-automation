@@ -25,12 +25,20 @@ if str(_REPO_ROOT) not in sys.path:
 
 import stakeholder_review_audit as SRA  # noqa: E402
 
+from tests.de_tai_tam import ten_tam  # noqa: E402
 from tests.g5_test_helpers import (  # noqa: E402
     append_signed_approval,
     configure_test_signing_key,
 )
 
-_STUDY = "__stakeholder_audit_selftest_delete_me__"
+_STUDY = ten_tam("__stakeholder_audit_selftest_delete_me__")
+
+
+@pytest.fixture(autouse=True)
+def _ten_de_tai_rieng_moi_test(monkeypatch):
+    """Mỗi test một tên đề tài RIÊNG (21/12/2026): hằng mức module dùng chung làm test sau tạo LẠI đúng thư mục
+    exports/ vừa xoá ⇒ OneDrive coi là tệp tái chế và tự ngắt đồng bộ. Xem tests/de_tai_tam.py."""
+    monkeypatch.setitem(globals(), "_STUDY", ten_tam("__stakeholder_audit_selftest_delete_me__"))
 
 
 @pytest.fixture()

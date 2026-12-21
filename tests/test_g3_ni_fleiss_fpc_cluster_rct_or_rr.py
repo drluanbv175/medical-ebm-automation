@@ -38,6 +38,8 @@ if str(TOOLS_DIR) not in sys.path:
 
 import run_g3_auto as G3  # noqa: E402
 
+from tests.de_tai_tam import ten_tam  # noqa: E402
+
 
 def _mk_upstream_rct(study_dir):
     """G0+G1 THẬT đã chốt (thiết kế RCT, không mặc-định-im-lặng).
@@ -92,7 +94,7 @@ class TestNonInferiority:
             G3.n_two_proportion_ni(0.50, 0.80, margin=0.05, alpha=0.05, power=0.80)
 
     def test_cli_end_to_end_produces_correct_n(self):
-        study = "TEST-VONG15-NI-CLI"
+        study = ten_tam("TEST-VONG15-NI-CLI")
         study_dir = REPO_ROOT / "exports" / study
         _rmtree_retry(study_dir)
         _mk_upstream_rct(study_dir)
@@ -111,7 +113,7 @@ class TestNonInferiority:
             _rmtree_retry(study_dir)
 
     def test_cli_missing_margin_gives_specific_message_not_generic_fallback(self):
-        study = "TEST-VONG15-NI-NOMARGIN"
+        study = ten_tam("TEST-VONG15-NI-NOMARGIN")
         study_dir = REPO_ROOT / "exports" / study
         _rmtree_retry(study_dir)
         try:
@@ -130,7 +132,7 @@ class TestNonInferiority:
 
 class TestEquivalenceHonestlyNotComputed:
     def test_cli_gives_dedicated_message_not_generic_fallback(self):
-        study = "TEST-VONG15-EQ-CLI"
+        study = ten_tam("TEST-VONG15-EQ-CLI")
         study_dir = REPO_ROOT / "exports" / study
         _rmtree_retry(study_dir)
         try:
@@ -155,7 +157,7 @@ class TestRctOrRrBranch:
         assert n > 0
 
     def test_cli_rct_design_with_rr_produces_n_not_missing_formula_message(self):
-        study = "TEST-VONG15-RCTRR-CLI"
+        study = ten_tam("TEST-VONG15-RCTRR-CLI")
         study_dir = REPO_ROOT / "exports" / study
         _rmtree_retry(study_dir)
         try:
@@ -231,10 +233,10 @@ class TestFpcAndClusterDesignEffect:
         _sys.path.insert(0, str(Path(__file__).resolve().parent))
         from _chuoi_da_chot import dung_g0_g1_da_chot
         ca = (
-            ("TEST-VONG15-FPC-CLUSTER-CLI", "rct", ["--population-n", "800", "--icc", "0.02", "--cluster-size", "15"],
-             3, ("G3-AUTO-16", "BLOCK")),
-            ("TEST-VONG15-FPC-COHORT", "cohort", ["--population-n", "800"], 0, ("G3-AUTO-16", "REVIEW")),
-            ("TEST-VONG15-CLUSTER-COHORT", "cohort", ["--icc", "0.02", "--cluster-size", "15"], 0,
+            (ten_tam("TEST-VONG15-FPC-CLUSTER-CLI"), "rct",
+             ["--population-n", "800", "--icc", "0.02", "--cluster-size", "15"], 3, ("G3-AUTO-16", "BLOCK")),
+            (ten_tam("TEST-VONG15-FPC-COHORT"), "cohort", ["--population-n", "800"], 0, ("G3-AUTO-16", "REVIEW")),
+            (ten_tam("TEST-VONG15-CLUSTER-COHORT"), "cohort", ["--icc", "0.02", "--cluster-size", "15"], 0,
              ("G3-AUTO-12", "REVIEW")),
         )
         for study, thiet_ke, them, ma_ky_vong, (tieu_chi, muc) in ca:

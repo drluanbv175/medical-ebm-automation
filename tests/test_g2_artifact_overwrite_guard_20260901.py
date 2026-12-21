@@ -19,11 +19,13 @@ import sys
 import time
 from pathlib import Path
 
+from tests.de_tai_tam import ten_tam  # noqa: E402
+
 REPO_ROOT = Path(__file__).resolve().parent.parent
 TOOLS_DIR = REPO_ROOT / "tools"
 PYTHON = sys.executable
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-STUDY = "PYTEST-G2-ARTIFACT-GUARD"
+STUDY = ten_tam("PYTEST-G2-ARTIFACT-GUARD")
 
 
 def _run_g2(*extra: str) -> subprocess.CompletedProcess:

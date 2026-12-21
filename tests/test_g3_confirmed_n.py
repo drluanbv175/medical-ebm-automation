@@ -33,6 +33,8 @@ PYTHON = sys.executable
 sys.path.insert(0, str(TOOLS_DIR))
 import gate_contract as GC  # noqa: E402
 
+from tests.de_tai_tam import ten_tam  # noqa: E402
+
 
 def _mk_upstream(study_dir: Path):
     # 04/10/2026 (soát từng cổng): G3 CHẤM SỐNG G1 — G1_checkpoint chỉ có «design» là G1 BỊ CHẶN và G3 dừng đúng luật.
@@ -70,7 +72,7 @@ def _rmtree_retry(d: Path, attempts: int = 5, delay_s: float = 0.2) -> None:
 
 @pytest.fixture
 def study_dir(request):
-    name = f"PYTEST-CONFN-{request.node.name[-20:].replace('[', '').replace(']', '')}"
+    name = ten_tam(f"PYTEST-CONFN-{request.node.name[-20:].replace('[', '').replace(']', '')}")
     d = REPO_ROOT / "exports" / name
     _rmtree_retry(d)
     d.mkdir(parents=True, exist_ok=True)

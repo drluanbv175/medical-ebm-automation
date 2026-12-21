@@ -42,6 +42,7 @@ PYTHON = sys.executable
 
 sys.path.insert(0, str(TOOLS_DIR))
 sys.path.insert(0, str(REPO_ROOT))
+from tests.de_tai_tam import ten_tam  # noqa: E402
 from tests.g5_test_helpers import prepare_locked_g5_study  # noqa: E402
 from tests.test_run_stats_data_lock_gate import (  # noqa: E402
     _configure_test_signing_key,
@@ -146,7 +147,7 @@ def _lock_complex_study(study: str, tmp_path: Path) -> Path:
 def test_complex_dataset_exercises_survival_and_mice_in_one_cli_run(tmp_path, monkeypatch):
     """Ngày 7: 1 lệnh CLI --outcome + --time/--event cùng lúc trên dataset n=80 nhiều
     missingness (MAR, trải cả outcome lẫn covariate) + 2 cơ chế kiểm duyệt sống còn."""
-    study = "PYTEST-COMPLEX-STRESS"
+    study = ten_tam("PYTEST-COMPLEX-STRESS")
     study_dir = REPO_ROOT / "exports" / study
     _rmtree_retry(study_dir)
     try:

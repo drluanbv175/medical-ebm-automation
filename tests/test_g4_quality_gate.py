@@ -36,6 +36,8 @@ if str(Path(__file__).resolve().parent) not in sys.path:
     sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _chuoi_da_chot import dien_muc_19, dien_phan_rct  # noqa: E402
 
+from tests.de_tai_tam import ten_tam  # noqa: E402
+
 # 04/10/2026 (soát từng cổng G4): SAP RCT in estimand G1 (G4-03) — fixture truyền estimand đủ 5 thuộc tính và bộ chấm
 # nhận CÙNG đặc tả qua dac_ta (G4-AUTO-15); G3 chấm sống truyền dạng đã chốt (G4-AUTO-12) — test riêng ở
 # test_g4_hoan_thien_20261004.py đi qua chuỗi G0→G3 thật.
@@ -700,7 +702,7 @@ def _seed_g0_g1_g3(study_dir: Path, *, alpha: float = 0.05) -> None:
 
 
 def test_pipeline_that_g4_moi_sinh_la_draft_needs_human_content():
-    study = "PYTEST-G4Q-INTEGRATION-DRAFT"
+    study = ten_tam("PYTEST-G4Q-INTEGRATION-DRAFT")
     d = REPO_ROOT / "exports" / study
     _rmtree_retry(d)
     try:
@@ -728,7 +730,7 @@ def test_pipeline_that_g4_moi_sinh_la_draft_needs_human_content():
 
 
 def test_pipeline_that_ky_bang_khoa_vai_tro_dat_locked_va_ghi_g4_lock_date(tmp_path, monkeypatch):
-    study = "PYTEST-G4Q-INTEGRATION-LOCKED"
+    study = ten_tam("PYTEST-G4Q-INTEGRATION-LOCKED")
     d = REPO_ROOT / "exports" / study
     _rmtree_retry(d)
     _configure_test_signing_key(tmp_path, monkeypatch, role="STATISTICIAN")
@@ -781,7 +783,7 @@ def test_pipeline_that_ky_bang_khoa_vai_tro_dat_locked_va_ghi_g4_lock_date(tmp_p
 def test_pipeline_that_g3_chay_lai_sau_khi_ky_bi_phat_hien_qua_g4_quality_gate(tmp_path, monkeypatch):
     """Đúng F5: mô phỏng G3 chạy lại (tham số khác) SAU KHI G4 đã sinh SAP —
     quality gate phải bắt được, không cần chờ ai đó đọc kỹ bằng mắt."""
-    study = "PYTEST-G4Q-INTEGRATION-DRIFT"
+    study = ten_tam("PYTEST-G4Q-INTEGRATION-DRIFT")
     d = REPO_ROOT / "exports" / study
     _rmtree_retry(d)
     _configure_test_signing_key(tmp_path, monkeypatch)
@@ -818,7 +820,7 @@ def test_pipeline_that_g3_chay_lai_sau_khi_ky_bi_phat_hien_qua_g4_quality_gate(t
 
 
 def test_g4_quality_contract_satisfied_false_khi_chua_ky(tmp_path, monkeypatch):
-    study = "PYTEST-G4Q-CONTRACT-FN"
+    study = ten_tam("PYTEST-G4Q-CONTRACT-FN")
     d = REPO_ROOT / "exports" / study
     _rmtree_retry(d)
     _configure_test_signing_key(tmp_path, monkeypatch)

@@ -28,6 +28,8 @@ if str(TOOLS_DIR) not in sys.path:
 
 from run_stats_analysis import compare_primary_outcome, interpret_hypothesis_type  # noqa: E402
 
+from tests.de_tai_tam import ten_tam  # noqa: E402
+
 
 def _make_binary_df(n_per_group=150, p0=0.20, p1=0.22, seed=42):
     rng = np.random.default_rng(seed)
@@ -115,7 +117,7 @@ class TestG3ChecktpointWritesHypothesisFields:
         """Xác nhận run_g3_auto.py thực sự GHI 2 khóa mới vào checkpoint JSON
         (không chỉ trong văn bản .md) — chỗ G6 đọc lại."""
         import subprocess
-        study = "TEST-VONG16-G3-CHECKPOINT-FIELDS"
+        study = ten_tam("TEST-VONG16-G3-CHECKPOINT-FIELDS")
         repo_root = Path(__file__).resolve().parent.parent
         study_dir = repo_root / "exports" / study
         import shutil

@@ -38,6 +38,8 @@ pytest.importorskip("docx", reason="python-docx chưa cài — bỏ qua test sin
 import gen_research_docx as G  # noqa: E402
 import scaffold_research_project as S  # noqa: E402
 
+from tests.de_tai_tam import ten_tam  # noqa: E402
+
 
 def _rmtree_retry(d: Path, attempts: int = 5, delay_s: float = 0.2) -> None:
     for _ in range(attempts):
@@ -79,7 +81,7 @@ class TestScaffoldFilesRowsUseDistinctKeys:
 
 class TestScaffoldProducesTwoDistinctDocxFiles:
     def test_scaffold_generates_two_different_docx_names_for_17_and_19(self):
-        study = "TEST-VONG6-CHECKLIST-DISTINCT"
+        study = ten_tam("TEST-VONG6-CHECKLIST-DISTINCT")
         d = _study_dir(study)
         try:
             S.scaffold(study, with_docx=True)
@@ -95,7 +97,7 @@ class TestScaffoldProducesTwoDistinctDocxFiles:
     def test_both_source_md_files_still_have_their_own_distinct_real_content(self):
         # Bất biến: dù .docx từng bị đè, các file .md (nội dung THẬT mà cổng đọc)
         # chưa bao giờ bị ảnh hưởng — num/fname không đổi qua bản vá này.
-        study = "TEST-VONG6-CHECKLIST-MD-CONTENT"
+        study = ten_tam("TEST-VONG6-CHECKLIST-MD-CONTENT")
         d = _study_dir(study)
         try:
             S.scaffold(study, with_docx=True)
@@ -110,7 +112,7 @@ class TestScaffoldProducesTwoDistinctDocxFiles:
 
 class TestStudyIndexNoLongerAliasesTwoRows:
     def test_study_index_lists_two_different_expected_docx_names(self):
-        study = "TEST-VONG6-CHECKLIST-INDEX"
+        study = ten_tam("TEST-VONG6-CHECKLIST-INDEX")
         d = _study_dir(study)
         try:
             S.scaffold(study, with_docx=True)

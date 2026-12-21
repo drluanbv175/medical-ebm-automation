@@ -36,6 +36,8 @@ if str(TOOLS_DIR) not in sys.path:
 
 import run_g6_auto as G6  # noqa: E402
 
+from tests.de_tai_tam import ten_tam  # noqa: E402
+
 _V = {"exposure": "arm", "outcome": "outcome", "time_col": "fu", "covariates": ["age"],
       "detection_log": []}
 
@@ -96,7 +98,7 @@ def _load_require_locked_dataset(code: str, study_dir: Path):
 def test_generated_template_blocks_arbitrary_csv_but_accepts_locked_one(
     design_code, effect_type, maker,
 ):
-    study = f"PYTEST-G6-CHECKSUM-{design_code}-{maker}"
+    study = ten_tam(f"PYTEST-G6-CHECKSUM-{design_code}-{maker}")
     d = _study_dir(study)
     try:
         locked_path = _write_locked_manifest(d, "arm,outcome,fu,age\n1,1,10,60\n0,0,12,55\n")
@@ -124,7 +126,7 @@ def test_generated_template_blocks_arbitrary_csv_but_accepts_locked_one(
 
 
 def test_missing_manifest_blocks_even_with_a_real_csv():
-    study = "PYTEST-G6-CHECKSUM-NO-MANIFEST"
+    study = ten_tam("PYTEST-G6-CHECKSUM-NO-MANIFEST")
     d = _study_dir(study)
     try:
         any_csv = d / "data.csv"
@@ -141,7 +143,7 @@ def test_tampered_locked_file_after_lock_is_blocked_by_checksum_mismatch():
     """Đúng kịch bản G6-02: dữ liệu ĐÃ khóa, nhưng file khóa trên đĩa bị sửa SAU
     khi khóa (checksum không còn khớp manifest) — phải chặn, không được im lặng
     chấp nhận."""
-    study = "PYTEST-G6-CHECKSUM-TAMPERED"
+    study = ten_tam("PYTEST-G6-CHECKSUM-TAMPERED")
     d = _study_dir(study)
     try:
         locked_path = _write_locked_manifest(d, "arm,outcome,fu,age\n1,1,10,60\n")

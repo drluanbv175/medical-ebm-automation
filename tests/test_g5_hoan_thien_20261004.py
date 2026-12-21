@@ -46,6 +46,7 @@ import run_g5_auto as G5A  # noqa: E402
 
 from tests._chuoi_da_chot import danh_dau_de_tai_thu  # noqa: E402
 from tests._khau_truoc_da_khoa import gia_dinh_khau_truoc_da_khoa  # noqa: E402 — chốt thứ tự khâu 29/11/2026
+from tests.de_tai_tam import ten_tam  # noqa: E402
 from tests.g5_test_helpers import (  # noqa: E402
     configure_test_signing_key,
     lock_g5_fixture,
@@ -629,7 +630,7 @@ def test_g5_08_dinh_tinh_dau_cuoi_sua_ban_go_bang_sau_khoa_thi_block_khoa_lai_mo
 
 # ── approve_gate: trạng thái «đã khoá, còn REVIEW» liệt kê mục cần người rà ─────────────────────────────────────────
 
-_STUDY_AG = "PYTEST-G5-HOAN-THIEN-20261004"
+_STUDY_AG = ten_tam("PYTEST-G5-HOAN-THIEN-20261004")
 
 
 @pytest.fixture()

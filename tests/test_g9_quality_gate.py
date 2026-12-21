@@ -20,6 +20,7 @@ import run_g9_auto as G9  # noqa: E402
 import run_g10_assemble as G10  # noqa: E402
 
 from tests._khau_truoc_da_khoa import gia_dinh_khau_truoc_da_khoa  # noqa: E402 — chốt thứ tự khâu 29/11/2026
+from tests.de_tai_tam import ten_tam  # noqa: E402
 from tests.g5_test_helpers import (  # noqa: E402
     append_signed_approval,
     configure_test_signing_key,
@@ -555,7 +556,7 @@ def test_readiness_rejects_contact_pii(tmp_path, monkeypatch):
 
 
 def test_approve_gate_rejects_legacy_a10_for_new_g9(tmp_path, monkeypatch, capsys):
-    study = "PYTEST-G9Q-WRONG-ARTIFACT"
+    study = ten_tam("PYTEST-G9Q-WRONG-ARTIFACT")
     # Tiền đề: khâu trước đã khoá — để lời từ chối đến từ LUẬT ARTIFACT G9 đang kiểm, không phải chốt thứ tự khâu.
     gia_dinh_khau_truoc_da_khoa(monkeypatch)
     out_dir = REPO_ROOT / "exports" / study
@@ -587,7 +588,7 @@ def test_approve_gate_rejects_legacy_a10_for_new_g9(tmp_path, monkeypatch, capsy
 
 
 def test_run_g9_never_announces_completion_for_draft(tmp_path, monkeypatch, capsys):
-    study = "PYTEST-G9Q-DRAFT-LABEL"
+    study = ten_tam("PYTEST-G9Q-DRAFT-LABEL")
     out_dir = REPO_ROOT / "exports" / study
     shutil.rmtree(out_dir, ignore_errors=True)
     argv = sys.argv
