@@ -85,6 +85,14 @@ def test_luot_kiem_khong_ghi_van_tay_thi_chua_do(goc):
     assert len(chua) == 1 and "không ghi dấu vân tay bản ứng viên" in chua[0]
 
 
+def test_van_tay_ghi_loi_ma_dau_hien_tai_cung_khong_do_duoc_thi_van_chua_do(goc):
+    """Lượt kiểm đo dấu hỏng (chỉ ghi «loi») và dấu hiện tại cũng không đo được (None): None == None KHÔNG được tính là
+    «đúng bản ứng viên» — phải ra «không ghi dấu vân tay»."""
+    _bao_cao_g0(goc, van_tay={"cong": "G0", "loi": "OSError: không đọc được tệp khoá"})
+    chua, ghi = DKM.kiem_tren_ung_vien(ST, "G0", None, goc)
+    assert len(chua) == 1 and "không ghi dấu vân tay bản ứng viên" in chua[0] and ghi == []
+
+
 def test_luot_kiem_tren_ban_khac_thi_chua_do(goc):
     _bao_cao_g0(goc, van_tay={"cong": "G0", "dau_van_tay": "khac-ban-ung-vien"})
     chua, _ = DKM.kiem_tren_ung_vien(ST, "G0", _vt(goc), goc)
