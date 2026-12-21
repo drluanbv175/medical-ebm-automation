@@ -355,6 +355,27 @@ def _nap_cong_cu(ng: _NgCanh, ten: str) -> Any:
     return mod
 
 
+#: 22/12/2026 — ô số trong `gioi_han` đọc THẲNG từ mã. Sự cố: hai câu giới hạn (YC-06, YC-14) gõ tay «18 phương pháp …
+#: (hop_dong_sap.NGOAI_PHAM_VI)» trong khi danh sách đã lên 34 từ 17/12/2026 (thêm loại 8–13/23) ⇒ hệ tự khai THIẾU
+#: giới hạn của chính nó mà mục vẫn «đạt».
+O_SO_NGOAI_PHAM_VI = "{so_ngoai_pham_vi}"
+_SO_GO_TAY = re.compile(r"\d+\s+phương pháp")
+
+
+def dien_gioi_han(ng: _NgCanh, chu: str) -> Tuple[str, str]:
+    """(trạng thái, câu giới hạn đã điền số đo sống). Câu dẫn `NGOAI_PHAM_VI` mà gõ tay số ⇒ HỎNG (số sẽ cũ khi danh
+    sách đổi); có ô số mà không đọc được danh sách ⇒ ⚪, không in số đoán; câu không dẫn danh sách ⇒ giữ nguyên."""
+    if O_SO_NGOAI_PHAM_VI not in chu:
+        if "NGOAI_PHAM_VI" in chu and _SO_GO_TAY.search(chu):
+            return HONG, f"{chu} — số gõ tay, phải dùng ô {O_SO_NGOAI_PHAM_VI} để đọc từ mã"
+        return DAT, chu
+    try:
+        so = len(_nap_cong_cu(ng, "hop_dong_sap").NGOAI_PHAM_VI)
+    except Exception as e:  # noqa: BLE001 — không đọc được danh sách ⇒ chưa đo được, không đoán số
+        return CHUA_DO, chu.replace(O_SO_NGOAI_PHAM_VI, "?") + f" — không đọc được danh sách: {type(e).__name__}"
+    return DAT, chu.replace(O_SO_NGOAI_PHAM_VI, str(so))
+
+
 def do_bien_the_tron_vong(ng: _NgCanh, pd: Dict[str, Any]) -> KetQua:
     """Biến thể có kịch bản trọn vòng ⇔ có kịch bản trong sổ giả lập khai `pi.G1.bien_the_thiet_ke.ma` = mã biến thể VÀ
     kịch bản đó nằm trong ma trận CI giả lập (`pd["ci"]`, mặc định `.github/workflows/gia-lap-16.yml` — nơi
@@ -609,7 +630,8 @@ def do_mot_yeu_cau(ng: _NgCanh, yc: Dict[str, Any], dang_do: Optional[set] = Non
         else:
             chi_tiet.insert(0, "chưa có dự thảo + gói 8 thành phần (NTD-00) — hệ soạn trước khi trình bác sĩ")
     if tt == DAT and yc.get("gioi_han"):
-        chi_tiet.append(f"giới hạn: {yc['gioi_han']}")
+        tt, cau = dien_gioi_han(ng, str(yc["gioi_han"]))
+        chi_tiet.append(f"giới hạn: {cau}")
     ng.da_do[ma] = tt
     ng.tq_do[ma] = tq if tt == CHO else []
     ng.dt_do[ma] = du if tt == CHO else []
