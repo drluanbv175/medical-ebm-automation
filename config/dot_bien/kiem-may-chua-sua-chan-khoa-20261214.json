@@ -69,8 +69,8 @@
    "ma": "KM-CK-NGUON-THAT",
    "chot": "[kiểm máy chưa sửa 14/12] chuẩn khoá: nguồn thật có «kiem_may»",
    "tep": "tools/chuan_khoa.py",
-   "cu": "\"trich_dan\": truc_trich_dan, \"kiem_may\": _kiem_may_that}",
-   "moi": "\"trich_dan\": truc_trich_dan, \"kiem_may\": lambda *a: ([], [])}",
+   "cu": "\"trich_dan\": truc_trich_dan, \"kiem_may\": _kiem_may_that,",
+   "moi": "\"trich_dan\": truc_trich_dan, \"kiem_may\": lambda *a: ([], []),",
    "test": "tests/test_kiem_may_chua_sua_chan_khoa_20261214.py"
   },
   {
