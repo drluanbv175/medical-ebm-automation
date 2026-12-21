@@ -56,7 +56,8 @@ DIEM_MUC = {m: 100 - 25 * i for i, m in enumerate(GTH.MUC_NOVELTY)}
 TRANG_THAI_DU = frozenset({"day_du", "khong_ap_dung"})
 PMID_RE = re.compile(r"PMID[:\s]*(\d{6,9})", re.IGNORECASE)
 SO_BAI_TOI_DA = 80
-MAX_TOKENS_AI = 4000
+MAX_TOKENS_AI = API.MAX_TOKENS_KIEM  # suy nghĩ tính chung vào trần
+TOKEN_RA_CHU_UOC = 1500  # phần chữ trả lời; suy nghĩ cộng thêm ở `API.uoc_token_ra`
 
 HE_THONG_AI = (
     "Bạn là nhà phương pháp học tổng quan y văn, đọc ĐỘC LẬP tập bài mà nhóm nghiên cứu đã tìm ở bước xác định câu "
@@ -219,7 +220,7 @@ def ai_khoang_trong(th: Mapping[str, Any], kt: Optional[Mapping[str, Any]], tai_
     tk: Dict[str, int] = {"token_vao": 0, "token_ra": 0}
     dl: Any = None
     for lan in range(KND.SO_LAN_THU_JSON_HONG):
-        kq = API.goi(noi_dung, he_thong=HE_THONG_AI, model=model, max_tokens=MAX_TOKENS_AI, effort="medium",
+        kq = API.goi(noi_dung, he_thong=HE_THONG_AI, model=model, max_tokens=MAX_TOKENS_AI, effort=API.EFFORT_KIEM,
                      client=client, nguon=NGUON)
         tk["token_vao"] += kq.token_vao
         tk["token_ra"] += kq.token_ra
@@ -237,7 +238,8 @@ def ai_khoang_trong(th: Mapping[str, Any], kt: Optional[Mapping[str, Any]], tai_
 def _uoc(th: Mapping[str, Any], pico: str, model: str) -> Dict[str, Any]:
     bai = KTQ.bai_cua_g0(dict(th))[:SO_BAI_TOI_DA]
     vao = API.uoc_token(HE_THONG_AI) + API.uoc_token(pico) + len(bai) * KND.TOKEN_MOI_ABSTRACT
-    return {"so_bai": len(bai), "so_luot_goi": 1, "uoc_tinh": API.in_chi_phi(vao, MAX_TOKENS_AI, model)}
+    return {"so_bai": len(bai), "so_luot_goi": 1,
+            "uoc_tinh": API.in_chi_phi(vao, API.uoc_token_ra(TOKEN_RA_CHU_UOC, 1), model)}
 
 
 def bao_cao_md(study: str, kq: Mapping[str, Any], model: str, luc: str) -> str:

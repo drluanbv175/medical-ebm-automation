@@ -1,0 +1,77 @@
+{
+ "ghi_chu": "22/12/2026 — khâu kiểm bằng máy chạy Opus 5.6 suy luận kỹ: model mặc định, mức suy luận, trần token, ước chi phí, người thẩm tra khác người phản biện.",
+ "dot_bien": [
+  {
+   "ma": "KOP-MODEL",
+   "chot": "[khâu kiểm Opus 5.6 22/12] mặc định khâu kiểm lùi về model cũ",
+   "tep": "tools/api_claude_nc.py",
+   "cu": "MODEL_MAC_DINH = \"claude-opus-5-6\"",
+   "moi": "MODEL_MAC_DINH = \"claude-sonnet-5-5\"",
+   "test": "tests/test_khau_kiem_opus_5_6_20261222.py"
+  },
+  {
+   "ma": "KOP-EFFORT",
+   "chot": "[khâu kiểm Opus 5.6 22/12] khâu kiểm chạy mức suy luận thấp",
+   "tep": "tools/api_claude_nc.py",
+   "cu": "EFFORT_KIEM = \"high\"",
+   "moi": "EFFORT_KIEM = \"low\"",
+   "test": "tests/test_khau_kiem_opus_5_6_20261222.py"
+  },
+  {
+   "ma": "KOP-TRAN",
+   "chot": "[khâu kiểm Opus 5.6 22/12] trần token hẹp ⇒ câu trả lời bị cắt cụt",
+   "tep": "tools/api_claude_nc.py",
+   "cu": "MAX_TOKENS_KIEM = 21000",
+   "moi": "MAX_TOKENS_KIEM = 8000",
+   "test": "tests/test_khau_kiem_opus_5_6_20261222.py"
+  },
+  {
+   "ma": "KOP-HIEN-HANH",
+   "chot": "[khâu kiểm Opus 5.6 22/12] Opus 5.6 không nằm trong danh sách nhận effort và dự phòng",
+   "tep": "tools/api_claude_nc.py",
+   "cu": "        \"claude-opus-5-6\",\n        \"claude-sonnet-5-6\",\n",
+   "moi": "        \"claude-sonnet-5-6\",\n",
+   "test": "tests/test_khau_kiem_opus_5_6_20261222.py"
+  },
+  {
+   "ma": "KOP-UOC",
+   "chot": "[khâu kiểm Opus 5.6 22/12] ước chạy khô bỏ phần suy nghĩ",
+   "tep": "tools/api_claude_nc.py",
+   "cu": "max(0, int(so_luot)) * TOKEN_SUY_NGHI_UOC[effort]",
+   "moi": "0 * TOKEN_SUY_NGHI_UOC[effort]",
+   "test": "tests/test_khau_kiem_opus_5_6_20261222.py"
+  },
+  {
+   "ma": "KOP-G0",
+   "chot": "[khâu kiểm Opus 5.6 22/12] khâu G0 tự gõ mức thấp",
+   "tep": "tools/kiem_tong_quan_g0_api.py",
+   "cu": "effort=API.EFFORT_KIEM,\n",
+   "moi": "effort=\"low\",\n",
+   "test": "tests/test_khau_kiem_opus_5_6_20261222.py"
+  },
+  {
+   "ma": "KOP-A12-LO",
+   "chot": "[khâu kiểm Opus 5.6 22/12] đường Batch của A12 khác tham số đường thường",
+   "tep": "tools/kiem_noi_dung_trich_dan.py",
+   "cu": "model=model, effort=API.EFFORT_KIEM,\n        max_tokens",
+   "moi": "model=model, effort=\"medium\",\n        max_tokens",
+   "test": "tests/test_khau_kiem_opus_5_6_20261222.py"
+  },
+  {
+   "ma": "KOP-TRUNG",
+   "chot": "[khâu kiểm Opus 5.6 22/12] người thẩm tra trùng model người phản biện vẫn chạy",
+   "tep": "tools/phan_bien_may_de_cuong.py",
+   "cu": "if not a.khong_tham_tra and model_tt == model:",
+   "moi": "if False and model_tt == model:",
+   "test": "tests/test_khau_kiem_opus_5_6_20261222.py"
+  },
+  {
+   "ma": "KOP-PB-TRAN",
+   "chot": "[khâu kiểm Opus 5.6 22/12] phản biện trọn đề cương dùng trần 16.000 mặc định",
+   "tep": "tools/phan_bien_may_de_cuong.py",
+   "cu": "model=model, max_tokens=MAX_TOKENS_PHAN_BIEN,\n",
+   "moi": "model=model,\n",
+   "test": "tests/test_khau_kiem_opus_5_6_20261222.py"
+  }
+ ]
+}

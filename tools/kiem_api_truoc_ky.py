@@ -302,7 +302,7 @@ def main(argv: Optional[Sequence[str]] = None, client: Any = None, goc: Path = R
                   + "; ".join(f"{k}: {u.get('loi')}" for k, u in uoc_ds.items() if u["uoc_usd"] is None))
             return 2
         try:
-            API.kiem_ngan_sach(tong, "claude-sonnet-5-5", CONG_CU)
+            API.kiem_ngan_sach(tong, API.MODEL_MAC_DINH, CONG_CU)
         except API.LoiApi as exc:
             print(f"⛔ {exc} — không chạy phần nào.")
             return 2

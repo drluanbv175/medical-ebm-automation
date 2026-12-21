@@ -131,7 +131,7 @@ def test_sang_thang_moi_dem_lai_tu_dau(so):
 
 def test_ghi_so_tien_that_gom_token_cache(so):
     kh = KhachGia(lambda kw: _resp_cache())
-    kq = API.goi("x", client=kh, nguon="kiem_noi_dung_trich_dan")
+    kq = API.goi("x", client=kh, model="claude-sonnet-5-5", nguon="kiem_noi_dung_trich_dan")
     assert (kq.token_cache_ghi, kq.token_cache_doc) == (1000, 2000)
     d = _doc(so)
     # Sonnet 5.5: 100×2 + 1000×2×1,25 + 2000×0,10 + 20×10 (USD/triệu token)
@@ -155,7 +155,8 @@ def test_khong_dung_so_that_duoi_pytest(monkeypatch):
 
 
 def test_uoc_toi_da_tinh_ca_anh_va_toan_bo_max_tokens():
-    p = API.tham_so([{"type": "image"}, {"type": "text", "text": "abc"}], he_thong="xyz", max_tokens=1000)
+    p = API.tham_so([{"type": "image"}, {"type": "text", "text": "abc"}], he_thong="xyz", max_tokens=1000,
+                    model="claude-sonnet-5-5")
     vao = API.uoc_token("xyz\nabc") + API.TOKEN_UOC_MOI_ANH
     assert API.uoc_toi_da(p) == pytest.approx((vao * 2 + 1000 * 10) / 1e6)
     assert API.uoc_toi_da(p, batch=True) == pytest.approx(API.uoc_toi_da(p) / 2)
@@ -173,7 +174,7 @@ def test_nop_batch_vuot_tran_khong_gui(so, monkeypatch):
 
 def test_ket_qua_batch_ghi_so_mot_lan_theo_id(so):
     kh = KhachBatch()
-    bid = API.nop_batch([("cm_000", API.tham_so("x", he_thong="vai"))], kh, nguon="hoi_dong")
+    bid = API.nop_batch([("cm_000", API.tham_so("x", he_thong="vai", model="claude-sonnet-5-5"))], kh, nguon="hoi_dong")
     API.doc_ket_qua_batch(bid, kh, nguon="hoi_dong")
     lan_1 = _doc(so)["usd"]
     API.doc_ket_qua_batch(bid, kh, nguon="hoi_dong")  # đọc lại cùng batch ⇒ không cộng hai lần

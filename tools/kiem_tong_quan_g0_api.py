@@ -575,8 +575,8 @@ def kiem_tra_c(dl: Any, kt: Dict[str, Any], truc_tiep: Sequence[Dict[str, Any]],
 # ── chạy ──────────────────────────────────────────────────────────────────────────────────────────────────────────
 def _goi_json(noi_dung: str, he_thong: str, model: str, client: Any, tk: Dict[str, Any]) -> Any:
     for lan in range(KND.SO_LAN_THU_JSON_HONG):
-        kq = API.goi(noi_dung, he_thong=he_thong, model=model, effort="low", client=client, cache_he_thong=True,
-                     nguon=NGUON)
+        kq = API.goi(noi_dung, he_thong=he_thong, model=model, effort=API.EFFORT_KIEM,
+                     max_tokens=API.MAX_TOKENS_KIEM, client=client, cache_he_thong=True, nguon=NGUON)
         for t in ("token_vao", "token_ra", "token_cache_ghi", "token_cache_doc"):
             tk[t] = tk.get(t, 0) + getattr(kq, t)
         try:
@@ -736,12 +736,13 @@ def main(argv: Optional[Sequence[str]] = None, client: Any = None, lay=None, lay
                                                                             "truc_tiep") if kt else 0))
         co_tv = sum(1 for b in bai if tep_toan_van(out, b.get("pmid"), b.get("doi")))
         vao += co_tv * TOKEN_DOAN_PHUONG_PHAP * 2  # phần A + phần B/C
-        ra_tok = len(bai) * 3 * 60 + len(so_b) * 90 + (600 if kt else 0)
+        ra_tok = API.uoc_token_ra(len(bai) * 3 * 60 + len(so_b) * 90 + (600 if kt else 0), so_lo)
         kh = {"study": a.study, "so_bai": len(bai), "theo_nhom": {n: sum(1 for b in bai if b["nhom"] == n)
                                                                  for n in NHOM_BAI},
               "so_dinh_danh_doan_tong_hop": len(so_b), "co_khoang_trong": bool(kt), "loi_khoang_trong": loi_kt,
               "pico": bool(pico), "so_bai_co_tep_toan_van": co_tv, "so_luot_goi": so_lo,
-              "uoc_tinh": API.in_chi_phi(vao, ra_tok, model)}
+              "model": model, "effort": API.EFFORT_KIEM, "uoc_tinh": API.in_chi_phi(vao, ra_tok, model),
+              "uoc_usd": API.uoc_chi_phi(vao, ra_tok, model)}
         if a.json:
             print(json.dumps(kh, ensure_ascii=False, indent=1))
         else:

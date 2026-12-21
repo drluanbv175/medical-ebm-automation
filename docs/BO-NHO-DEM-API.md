@@ -24,7 +24,7 @@ Tính theo hệ số so với giá token vào:
 | Gửi thẳng (không cache) | 1,00× | — |
 | Ghi cache TTL 5 phút | 1,25× | `HE_SO_GHI_CACHE` |
 | Ghi cache TTL 1 giờ | 2,00× | `HE_SO_GHI_CACHE_1H` |
-| Đọc từ cache (Sonnet 5.5 · Opus 5.5) | 0,05× | `he_so_doc_cache()` |
+| Đọc từ cache (Sonnet 5.5 · 5.6 · Opus 5.5 · 5.6) | 0,05× | `he_so_doc_cache()` |
 | Đọc từ cache (Fable 5.1 · 5.2) | 0,025× | `he_so_doc_cache()` |
 | Đọc từ cache (model khác) | ~0,1× | `he_so_doc_cache()` |
 
@@ -57,7 +57,7 @@ thấy được là `usage.cache_creation_input_tokens == 0`. Bảng ngưỡng: 
 
 | Ngưỡng | Model |
 |---|---|
-| 512 | Sonnet 5.5 · Opus 5.5 · Opus 5 · Haiku 5.5 · Fable 5 / 5.1 / 5.2 |
+| 512 | Sonnet 5.5 · 5.6 · Opus 5.5 · 5.6 · Opus 5 · Haiku 5.5 · Fable 5 / 5.1 / 5.2 |
 | 1.024 | Sonnet 5 · Opus 4.8 · Sonnet 4.6 |
 | 2.048 | Opus 4.7 |
 | 4.096 | Opus 4.6 · **Haiku 4.5** |

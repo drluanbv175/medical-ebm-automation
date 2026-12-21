@@ -54,7 +54,7 @@ import kiem_noi_dung_trich_dan as KND  # noqa: E402
 TOI_DA_KY_TU = 16000  # mỗi tài liệu: ~10 nghìn token (1,6 ký tự/token)
 CUA_SO = 900
 MUC_HOP_LE = ("ho_tro", "ho_tro_mot_phan", "khong_ho_tro", "khong_du_can_cu")
-MAX_TOKENS = 6000
+MAX_TOKENS = API.MAX_TOKENS_KIEM  # suy nghĩ tính chung vào trần — 6.000 cũ là số của Sonnet 5.5
 CHU_TOI_THIEU = 2000  # PDF ít chữ hơn ⇒ coi là ảnh/hỏng
 SO_LAN_THU_JSON_HONG = 2  # JSON sai cú pháp (đo 21/11: chuỗi trích có nháy kép) ⇒ gửi lại đúng một lần
 NGUONG_TIEU_DE = 0.35  # tỷ lệ từ dài của dòng TLTK có trong phần đầu toàn văn — dưới ngưỡng ⇒ nghi gắn nhầm PDF
@@ -417,7 +417,7 @@ def loi_nhan_tai_lieu(so: int, cap: List[Dict[str, Any]], doan: str, tltk: str =
 def tham_so_tai_lieu(so: int, cap: List[Dict[str, Any]], doan: str, model: str, tltk: str = "") -> Dict[str, Any]:
     """Tham số của ĐÚNG lượt gọi thường (cùng lời dặn, model, effort, max_tokens, CACHE) — dùng cho chế độ Batch."""
     return API.tham_so(loi_nhan_tai_lieu(so, cap, doan, tltk), he_thong=HE_THONG, model=model, max_tokens=MAX_TOKENS,
-                       effort="medium", cache_he_thong=True)
+                       effort=API.EFFORT_KIEM, cache_he_thong=True)
 
 
 def kiem_tai_lieu(so: int, cap: List[Dict[str, Any]], doan: str, model: str, client: Any,
@@ -434,7 +434,8 @@ def kiem_tai_lieu(so: int, cap: List[Dict[str, Any]], doan: str, model: str, cli
             dl = None
     noi = loi_nhan_tai_lieu(so, cap, doan, tltk)
     for lan in range(0 if dl is not None else SO_LAN_THU_JSON_HONG):
-        kq = API.goi(noi, he_thong=HE_THONG, model=model, max_tokens=MAX_TOKENS, effort="medium", client=client,
+        kq = API.goi(noi, he_thong=HE_THONG, model=model, max_tokens=MAX_TOKENS, effort=API.EFFORT_KIEM,
+                     client=client,
                      # Đo 21/11/2026 trên SỔ CHI PHÍ THẬT: công cụ này 88 lượt · 726 N token vào · 0% đọc cache —
                      # thiếu đúng cờ này ở CẢ HAI đường (đây và `tham_so_tai_lieu`). `HE_THONG` = 816 token (trên
                      # ngưỡng 512) và gửi Y NGUYÊN cho MỖI tài liệu ⇒ hoà vốn ngay từ tài liệu thứ hai.
@@ -562,11 +563,12 @@ def main(argv: Optional[Sequence[str]] = None, client: Any = None, goc: Path = R
         else:
             khong.append({"so": so, "id": [c["id"] for c in ds], "ly_do": nguon})
     vao = sum(API.uoc_token(HE_THONG) + API.uoc_token(d) + 300 * len(theo_so[s]) for s, (d, _n) in co_van.items())
-    uoc = API.uoc_chi_phi(vao, 1500 * len(co_van), model, batch=a.batch)
+    ra_uoc = API.uoc_token_ra(400 * len(co_van), len(co_van))  # chữ trả lời đo 12/2026: ~350 token/tài liệu
+    uoc = API.uoc_chi_phi(vao, ra_uoc, model, batch=a.batch)
     if not a.goi_api:
         kh = {"study": a.study, "so_cap": len(cap), "so_tai_lieu": len(theo_so), "co_toan_van": {
             s: n for s, (_d, n) in co_van.items()}, "khong_toan_van": khong, "so_luot_goi": len(co_van),
-            "uoc_usd": uoc, "uoc_tinh": API.in_chi_phi(vao, 1500 * len(co_van), model, batch=a.batch),
+            "uoc_usd": uoc, "uoc_tinh": API.in_chi_phi(vao, ra_uoc, model, batch=a.batch),
             "batch": a.batch}
         if a.json:
             print(json.dumps(kh, ensure_ascii=False, indent=1))

@@ -183,7 +183,7 @@ def _goc_hai(tmp_path):
 def test_toan_van_batch_chi_gui_thuong_tai_lieu_bi_tu_choi(tmp_path, so):
     goc = _goc_hai(tmp_path)
     kh = KhachLo(_tra_tv, loi={"tl_0002": "refusal"})
-    assert K.main(["--study", S, "--goi-api", "--batch"], client=kh, goc=goc, es=None) == 0
+    assert K.main(["--study", S, "--goi-api", "--batch", "--model", MODEL], client=kh, goc=goc, es=None) == 0
     assert len(kh.lo["msgbatch_0"]) == 2
     assert len(kh.dong.goi) == 1 and "TÀI LIỆU [2]" in kh.dong.goi[0]["messages"][0]["content"]
     bc = json.loads((goc / "exports" / S / "kiem_may_api" / f"A12_TOAN_VAN_{S}.json").read_text(encoding="utf-8"))
