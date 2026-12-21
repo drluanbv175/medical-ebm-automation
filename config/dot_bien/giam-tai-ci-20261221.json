@@ -86,7 +86,7 @@
    "chot": "[giảm tải CI A4] PR nháp lại chạy các mảnh sổ đột biến",
    "tep": ".github/workflows/dot-bien-dinh-ky.yml",
    "cu": "    if: ${{ github.event_name != 'pull_request' || !github.event.pull_request.draft }}   # A4: PR nháp bỏ qua\n",
-   "moi": "",
+   "moi": "    if: ${{ true }}   # A4: PR nháp bỏ qua\n",
    "test": "tests/test_giam_tai_ci_20261221.py"
   },
   {
