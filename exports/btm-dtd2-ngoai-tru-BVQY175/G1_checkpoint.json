@@ -3,7 +3,7 @@
   "gate": "G1",
   "gate_status": "DRAFT_READY — KIỂM TỰ ĐỘNG ĐÃ CHẠY; G1 CHƯA ĐƯỢC PI/METHODOLOGIST XÁC NHẬN",
   "automation_status": "AUTOMATED_CHECKS_PASS",
-  "generated_at": "2026-12-02T15:03:35.880297",
+  "generated_at": "2026-12-22T04:58:41.994785",
   "question_type": "descriptive",
   "design": {
     "primary": "Nghiên cứu Cắt ngang Mô tả có phân tích (Analytical cross-sectional)",
@@ -247,23 +247,23 @@
         "id": "G1-HUMAN-08",
         "label": "Có vai trò, thời điểm rà phương pháp và xác nhận gắn đúng nội dung",
         "status": "PASS",
-        "evidence": "reviewed_by_role=chủ nhiệm; reviewed_at=2026-12-19T15:10:29+07:00; xác nhận gắn đúng nội dung hiện tại",
-        "action": "Ghi reviewed_by_role, reviewed_at dạng ISO-8601 (không ở tương lai) và dau_van_tay_chot=\"51917bfe3d8ef879\" (dấu của các quyết định G1 đang chốt); không cần lưu danh tính."
+        "evidence": "reviewed_by_role=chủ nhiệm; reviewed_at=2026-12-22T05:04:30+07:00; xác nhận gắn đúng nội dung hiện tại",
+        "action": "Ghi reviewed_by_role, reviewed_at dạng ISO-8601 (không ở tương lai) và dau_van_tay_chot=\"2c9f530d0a0afcb4\" (dấu của các quyết định G1 đang chốt); không cần lưu danh tính."
       }
     ],
     "pending_actions": [],
     "artifact_manifest": {
       "A1b": {
         "path": "exports/btm-dtd2-ngoai-tru-BVQY175/G1_A1b_PROJECT_CHARTER_btm-dtd2-ngoai-tru-BVQY175.md",
-        "sha256": "b98c7a393122e757c7add88b0444c90f9bba70ed8a936bbda5d7910b049ec19c"
+        "sha256": "294f753125493e7194894f988d8ef5acead65a00beb353484073e56b0e1235ed"
       },
       "A2": {
         "path": "exports/btm-dtd2-ngoai-tru-BVQY175/G1_A2_PROTOCOL_DESIGN_btm-dtd2-ngoai-tru-BVQY175.md",
-        "sha256": "e0d5e95c01f4545a0e85b3096cced84d4bbab6a0938d2a8bcfdba5c3d4730ac8"
+        "sha256": "f98f10827d9bc71a6e68affc4b8218c0a385f3017789807ecd44410a80b09f26"
       },
       "A2b": {
         "path": "exports/btm-dtd2-ngoai-tru-BVQY175/G1_A2b_EVIDENCE_LEDGER_btm-dtd2-ngoai-tru-BVQY175.md",
-        "sha256": "959064b218a5c15183b0e4bf811c99b44b76f93ead765d0d009cea79796c3248"
+        "sha256": "09546825d79c40921ac84623d58a5901384d382aa3d7eba3d3743c8c43b2537a"
       },
       "A13": {
         "path": "exports/btm-dtd2-ngoai-tru-BVQY175/G1_A13_IMPLEMENTATION_PLAN_btm-dtd2-ngoai-tru-BVQY175.md",
@@ -274,7 +274,7 @@
         "sha256": "e71f2468cba8ee7a218505184c79f15cbc37b9c8c034ef2e1423c2ea58589434"
       }
     },
-    "dau_van_tay_hien_tai": "51917bfe3d8ef879",
+    "dau_van_tay_hien_tai": "2c9f530d0a0afcb4",
     "standards_basis": [
       {
         "standard": "EQUATOR Network",
@@ -722,40 +722,39 @@
     "artifact_manifest_luc_sinh": {
       "A2": {
         "path": "exports/btm-dtd2-ngoai-tru-BVQY175/G1_A2_PROTOCOL_DESIGN_btm-dtd2-ngoai-tru-BVQY175.md",
-        "sha256": "e0d5e95c01f4545a0e85b3096cced84d4bbab6a0938d2a8bcfdba5c3d4730ac8"
+        "sha256": "f98f10827d9bc71a6e68affc4b8218c0a385f3017789807ecd44410a80b09f26"
       },
       "A1b": {
         "path": "exports/btm-dtd2-ngoai-tru-BVQY175/G1_A1b_PROJECT_CHARTER_btm-dtd2-ngoai-tru-BVQY175.md",
-        "sha256": "3c180e448125db233ad40440ec82081a2569a8cc8cab50d940161c57d5116790"
+        "sha256": "294f753125493e7194894f988d8ef5acead65a00beb353484073e56b0e1235ed"
       },
       "A2b": {
         "path": "exports/btm-dtd2-ngoai-tru-BVQY175/G1_A2b_EVIDENCE_LEDGER_btm-dtd2-ngoai-tru-BVQY175.md",
-        "sha256": "689728c43f05ef8f85c0d3e794f660df9ed3cce0c2d2c15f65b665b7323f6fe0"
+        "sha256": "09546825d79c40921ac84623d58a5901384d382aa3d7eba3d3743c8c43b2537a"
       },
       "A13": {
         "path": "exports/btm-dtd2-ngoai-tru-BVQY175/G1_A13_IMPLEMENTATION_PLAN_btm-dtd2-ngoai-tru-BVQY175.md",
-        "sha256": "ef63c70837a654e7ab0828ef845aedeb682c19fe108fe19d4a343ec7da80ea58"
+        "sha256": "fbc39d04d9e976203ceff6349eb99659e5b250360ad756d61eef15d686f4eabb"
       },
       "A13b": {
         "path": "exports/btm-dtd2-ngoai-tru-BVQY175/G1_A13b_RISK_REGISTER_btm-dtd2-ngoai-tru-BVQY175.md",
-        "sha256": "912ffca9fcef94b6cc627e209f80b6327e20b618f6020a4e44913da32091a729"
+        "sha256": "e71f2468cba8ee7a218505184c79f15cbc37b9c8c034ef2e1423c2ea58589434"
       }
     },
-    "dau_van_tay_luc_cham": "51917bfe3d8ef879"
+    "dau_van_tay_luc_cham": "2c9f530d0a0afcb4"
   },
   "quality_contract_version": "G1-2026.1",
   "artifacts": {
-    "A2_markdown": "/Users/nguyenluan/.ebm-worktrees/yk-btm-k21-20261202/exports/btm-dtd2-ngoai-tru-BVQY175/G1_A2_PROTOCOL_DESIGN_btm-dtd2-ngoai-tru-BVQY175.md",
-    "A2_docx": "/Users/nguyenluan/.ebm-worktrees/yk-btm-k21-20261202/exports/btm-dtd2-ngoai-tru-BVQY175/G1_A2_PROTOCOL_DESIGN_btm-dtd2-ngoai-tru-BVQY175.docx",
-    "A1b_project_charter": "/Users/nguyenluan/.ebm-worktrees/yk-btm-k21-20261202/exports/btm-dtd2-ngoai-tru-BVQY175/G1_A1b_PROJECT_CHARTER_btm-dtd2-ngoai-tru-BVQY175.md",
-    "A2b_evidence_ledger": "/Users/nguyenluan/.ebm-worktrees/yk-btm-k21-20261202/exports/btm-dtd2-ngoai-tru-BVQY175/G1_A2b_EVIDENCE_LEDGER_btm-dtd2-ngoai-tru-BVQY175.md",
-    "A13_implementation_plan": "/Users/nguyenluan/.ebm-worktrees/yk-btm-k21-20261202/exports/btm-dtd2-ngoai-tru-BVQY175/G1_A13_IMPLEMENTATION_PLAN_btm-dtd2-ngoai-tru-BVQY175.md",
-    "A13b_risk_register": "/Users/nguyenluan/.ebm-worktrees/yk-btm-k21-20261202/exports/btm-dtd2-ngoai-tru-BVQY175/G1_A13b_RISK_REGISTER_btm-dtd2-ngoai-tru-BVQY175.md",
-    "quality_report": "/Users/nguyenluan/.ebm-worktrees/yk-btm-k21-20261202/exports/btm-dtd2-ngoai-tru-BVQY175/G1_QUALITY_REPORT.md"
+    "A2_markdown": "/Users/nguyenluan/Library/CloudStorage/OneDrive-Personal/Claude AI/medical-ebm-automation/exports/btm-dtd2-ngoai-tru-BVQY175/G1_A2_PROTOCOL_DESIGN_btm-dtd2-ngoai-tru-BVQY175.md",
+    "A2_docx": "/Users/nguyenluan/Library/CloudStorage/OneDrive-Personal/Claude AI/medical-ebm-automation/exports/btm-dtd2-ngoai-tru-BVQY175/G1_A2_PROTOCOL_DESIGN_btm-dtd2-ngoai-tru-BVQY175.docx",
+    "A1b_project_charter": "/Users/nguyenluan/Library/CloudStorage/OneDrive-Personal/Claude AI/medical-ebm-automation/exports/btm-dtd2-ngoai-tru-BVQY175/G1_A1b_PROJECT_CHARTER_btm-dtd2-ngoai-tru-BVQY175.md",
+    "A2b_evidence_ledger": "/Users/nguyenluan/Library/CloudStorage/OneDrive-Personal/Claude AI/medical-ebm-automation/exports/btm-dtd2-ngoai-tru-BVQY175/G1_A2b_EVIDENCE_LEDGER_btm-dtd2-ngoai-tru-BVQY175.md",
+    "A13_implementation_plan": "/Users/nguyenluan/Library/CloudStorage/OneDrive-Personal/Claude AI/medical-ebm-automation/exports/btm-dtd2-ngoai-tru-BVQY175/G1_A13_IMPLEMENTATION_PLAN_btm-dtd2-ngoai-tru-BVQY175.md",
+    "A13b_risk_register": "/Users/nguyenluan/Library/CloudStorage/OneDrive-Personal/Claude AI/medical-ebm-automation/exports/btm-dtd2-ngoai-tru-BVQY175/G1_A13b_RISK_REGISTER_btm-dtd2-ngoai-tru-BVQY175.md",
+    "quality_report": "/Users/nguyenluan/Library/CloudStorage/OneDrive-Personal/Claude AI/medical-ebm-automation/exports/btm-dtd2-ngoai-tru-BVQY175/G1_QUALITY_REPORT.md"
   },
   "pending_doctor_actions": [
-    "Hoàn thiện G0 trước khi xác nhận G1.",
-    "Ghi reviewed_by_role, reviewed_at dạng ISO-8601 (không ở tương lai) và dau_van_tay_chot=\"bf5ea4ffe3612398\" (dấu của các quyết định G1 đang chốt); không cần lưu danh tính."
+    "Ghi reviewed_by_role, reviewed_at dạng ISO-8601 (không ở tương lai) và dau_van_tay_chot=\"2c9f530d0a0afcb4\" (dấu của các quyết định G1 đang chốt); không cần lưu danh tính."
   ],
   "next_gate": "G2 (Đạo đức IRB) song song với G3 (Cỡ mẫu + SAP hoàn thiện)",
   "g4_status": "PENDING — SAP chưa khóa (khóa sau G3 sau khi bác sĩ ký)",
@@ -771,7 +770,7 @@
     "masking": null,
     "alpha_sidedness": null,
     "dau_van_tay": "6ba26632a4c46b44",
-    "ghi_luc": "2026-12-02T15:03:35"
+    "ghi_luc": "2026-12-22T04:58:41"
   },
-  "dau_gate_params_g1": "bf5ea4ffe3612398"
+  "dau_gate_params_g1": "2c9f530d0a0afcb4"
 }
