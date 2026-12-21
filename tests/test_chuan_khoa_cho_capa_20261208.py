@@ -62,7 +62,10 @@ def _nguon(tk: dict, chua_do: dict | None = None, do_them: dict | None = None):
     def tr(out, study, gate, meta):
         return CK._truc((do_them or {}).get(gate, ()), (chua_do or {}).get(gate, ()))
 
-    return {"ba_truc": ba, "ma_tran": lambda s, o: {"o": {}}, "thong_so": lambda s, o: [], "trich_dan": tr}
+    # QĐ-5 (21/12/2026): fixture mô phỏng đề tài ĐÃ ĐO ĐỦ ngoài trục ba_truc — kiểm máy trên bản ứng viên đã chạy
+    # (luật QĐ-5 kiểm riêng ở tests/test_khoa_hai_pha_qd5_20261221.py).
+    return {"ba_truc": ba, "ma_tran": lambda s, o: {"o": {}}, "thong_so": lambda s, o: [], "trich_dan": tr,
+            "ung_vien": lambda s, g, o: ([], [])}
 
 
 TK_BTM = {"G0": [_ly("G0")], "G1": [_ly("G0", "G1")], "G3": [_ly("G0", "G1")]}

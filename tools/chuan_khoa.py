@@ -33,6 +33,10 @@ CHUẨN KHOÁ của khâu GN = NĂM TRỤC (bốn trục đo + kiểm cuối nă
               18/11 + 21/11, cách đo, «n = …», cặp «k nghiên cứu … N người») ⇒ CHUA_DAT; nguồn chưa có bản ghi /
               câu neo không tìm thấy ⇒ CHUA_DO (16/12/2026 — `doi_chieu_nguon_g0.muc_chan`; gốc: 15/25 lần mở
               cổng là lỗi nội dung lọt khoá, CAPA-20261214-01/-02).
+              KHOÁ HAI PHA (QĐ-5, bác sĩ duyệt 21/12/2026 «Duyệt B — hai pha, không chờ (Khuyến nghị)»): mọi loại
+              kiểm máy API của khâu (G0: kiểm tổng quan G0-T3/T4 · G10: A12 + phản biện máy) phải đã chạy trên ĐÚNG
+              dấu vân tay bản ứng viên và phân xử xong; thiếu/lệch/cũ/chưa phân xử ⇒ CHUA_DO, không khoá
+              (`duyet_kiem_may_api.kiem_tren_ung_vien`). Đề tài giả lập (study_kind=synthetic_test) ngoài luật.
   nam_truc  — KIỂM CUỐI NĂM TRỤC (10/12/2026; bác sĩ: «Một cổng ,một hệ thống nghiên cứu y khoa và một nghiên cứu y khoa
               được khoá sau khi vượt qua kiểm tra cuối cùng về tính khoa học, đạo đức, chất lượng, truy vết và khả năng
               tái lập.»): gom phép đo ĐÃ CÓ của khâu vào khoa học · đạo đức · chất lượng · truy vết · tái lập — nguyên
@@ -592,6 +596,21 @@ def _kiem_may_that(study: str, gate: str, out_dir: Path) -> Tuple[List[str], Lis
     return KM.muc_chua_sua(study, gate, Path(out_dir).resolve().parent.parent)
 
 
+def _ung_vien_that(study: str, gate: str, out_dir: Path) -> Tuple[List[str], List[str]]:
+    """QĐ-5 khoá hai pha: (chưa đo, ghi chú) — kiểm máy API của khâu đã chạy trên đúng bản ứng viên chưa."""
+    import duyet_kiem_may_api as KM  # noqa: PLC0415
+
+    if not KM.loai_cua_cong(gate):
+        return [], []
+    import gate_contract as GC  # noqa: PLC0415
+    import so_khoa as SK  # noqa: PLC0415
+
+    goc = Path(out_dir).resolve().parent.parent
+    if GC.is_synthetic_test_study(study, goc):
+        return [], ["đề tài giả lập (study_kind=synthetic_test) — QĐ-5 không đòi kiểm máy API trên dữ liệu giả"]
+    return KM.kiem_tren_ung_vien(study, gate, SK.noi_dung_khoa(Path(out_dir), gate)[0], goc)
+
+
 def _doi_chieu_nguon_that(study: str, gate: str, out_dir: Path) -> Tuple[List[str], List[str]]:
     import doi_chieu_nguon_g0 as DCN  # noqa: PLC0415
 
@@ -642,11 +661,25 @@ def gop_kiem_may(td: TrucKq, chan: Sequence[str] = (), ghi: Sequence[str] = (),
                  list(td.get("ghi_chu") or []) + [f"kiểm máy: {x}" for x in ghi])
 
 
+def gop_ung_vien(td: TrucKq, chua_do: Sequence[str] = (), ghi: Sequence[str] = (),
+                 loi: Optional[str] = None) -> TrucKq:
+    """Gộp chốt KHOÁ HAI PHA (QĐ-5, 21/12/2026 — `duyet_kiem_may_api.kiem_tren_ung_vien`) vào trục trích dẫn: kiểm máy
+    API của khâu chưa chạy trên đúng bản ứng viên / chưa phân xử xong ⇒ ⚪; phép đo hỏng ⇒ ⚪ — không bao giờ «đạt» khi
+    chưa đo. Không có gì để gộp (khâu không có kiểm máy API) ⇒ trả nguyên trục."""
+    if not chua_do and not ghi and not loi:
+        return td
+    tien_to = "kiểm trên bản ứng viên (QĐ-5)"
+    return _truc(list(td["do"]),
+                 list(td["chua_do"]) + [f"{tien_to}: {x}" for x in chua_do]
+                 + ([f"{tien_to}: không đo được — {loi}"] if loi else []),
+                 list(td.get("ghi_chu") or []) + [f"{tien_to}: {x}" for x in ghi])
+
+
 def nguon_that() -> Nguon:
     return {"doi_chieu_nguon": _doi_chieu_nguon_that,
             "ba_truc": _ba_truc_that, "ma_tran": _ma_tran_that, "thong_so": _thong_so_that,
             "quyet_dinh": _quyet_dinh_that,
-            "trich_dan": truc_trich_dan, "kiem_may": _kiem_may_that}
+            "trich_dan": truc_trich_dan, "kiem_may": _kiem_may_that, "ung_vien": _ung_vien_that}
 
 
 class BoDem:
@@ -706,6 +739,11 @@ def danh_gia(study: str, gate: str, out_dir: Path, *, capa_mo: Optional[str] = N
         truc["trich_dan"] = gop_doi_chieu_nguon(truc["trich_dan"], lech_ng, chua_ng)
     except Exception as exc:  # noqa: BLE001 — sổ bản ghi nguồn hỏng = ⚪, không bao giờ «đạt»
         truc["trich_dan"] = gop_doi_chieu_nguon(truc["trich_dan"], loi=f"{type(exc).__name__}: {str(exc)[:160]}")
+    try:
+        chua_uv, ghi_uv = bd.nguon["ung_vien"](study, gate, out_dir)
+        truc["trich_dan"] = gop_ung_vien(truc["trich_dan"], chua_uv, ghi_uv)
+    except Exception as exc:  # noqa: BLE001 — QĐ-5: không đo được kiểm trên bản ứng viên = ⚪, không bao giờ «đạt»
+        truc["trich_dan"] = gop_ung_vien(truc["trich_dan"], loi=f"{type(exc).__name__}: {str(exc)[:160]}")
     try:
         truc["nam_truc"] = truc_nam_truc(gate, tk, mt_nam, truc, truoc_ky=truoc_ky)
     except Exception as exc:  # noqa: BLE001 — kiểm cuối hỏng = ⚪, không bao giờ «đạt»

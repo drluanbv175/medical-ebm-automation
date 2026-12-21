@@ -109,6 +109,14 @@ TEN_SO_BATCH = "A12_batch_{study}.json"
 _CID_LO = "a12_lo_{i:04d}"
 
 
+
+def _van_tay_ung_vien(study: str, gate: str, goc: Path) -> Dict[str, Any]:
+    """QĐ-5 (bác sĩ duyệt 21/12/2026 «Duyệt B — hai pha, không chờ (Khuyến nghị)»): dấu vân tay nội dung khoá của khâu
+    lúc chạy lượt kiểm — chuẩn khoá chỉ DAT khi dấu này bằng dấu của bản ứng viên (`duyet_kiem_may_api`)."""
+    import duyet_kiem_may_api as DKM  # noqa: PLC0415
+
+    return DKM.van_tay_ung_vien(study, gate, goc)
+
 def _bam(van: str) -> str:
     return hashlib.sha256((van or "").encode("utf-8")).hexdigest()
 
@@ -1111,6 +1119,7 @@ def main(
                 "study": a.study,
                 "tep": tep.name,
                 "tep_sha256": hashlib.sha256(van.encode("utf-8")).hexdigest(),  # đề cương đổi ⇒ báo cáo cũ
+                "dau_van_tay_ung_vien": _van_tay_ung_vien(a.study, "G10", goc),  # QĐ-5 khoá hai pha
                 "luc": luc,
                 "model": model,
                 # 18/11/2026: đo độ đúng theo TỪNG phiên bản lời dặn (nhãn bác sĩ gắn cho lượt nào thì thuộc lời dặn đó)

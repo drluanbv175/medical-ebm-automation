@@ -22,6 +22,7 @@ sys.path.insert(0, str(ROOT / "tests"))
 import chuan_khoa as CK  # noqa: E402
 import duyet_kiem_may_api as DKM  # noqa: E402
 from test_chuan_khoa_20261203 import _nguon  # noqa: E402
+from test_chuan_khoa_20261203 import _nguon as _nguon_chung  # noqa: E402
 
 ST = "S1"
 
@@ -151,6 +152,10 @@ def test_gop_kiem_may_chan_la_do_loi_la_chua_do():
 def test_danh_gia_that_doc_so_phan_xu_cua_de_tai(goc):
     """Đường THẬT: `danh_gia` (không tiêm «kiem_may») đọc sổ phân xử của đề tài qua out_dir = exports/<mã>."""
     out = goc / "exports" / ST
+
+    def _nguon():  # QĐ-5 (21/12/2026): lượt kiểm trên bản ứng viên coi như đã chạy — test này đo riêng sổ phân xử
+        return {**_nguon_chung(), "ung_vien": lambda s, g, o: ([], [])}
+
     assert CK.danh_gia(ST, "G10", out, bo_dem=CK.BoDem(_nguon()))["ket"] == CK.DAT
     _phan_xu(goc, [_m(1, "may_dung", "chua_sua")])
     kq = CK.danh_gia(ST, "G10", out, bo_dem=CK.BoDem(_nguon()))

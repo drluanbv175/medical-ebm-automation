@@ -1,0 +1,109 @@
+{
+  "ghi_chu": "21/12/2026 — QĐ-5 khoá hai pha (bác sĩ «Duyệt B — hai pha, không chờ (Khuyến nghị)»): chuẩn khoá chỉ DAT khi mọi loại kiểm máy API của khâu đã chạy trên ĐÚNG dấu vân tay bản ứng viên và phân xử xong; thiếu ⇒ ⚪, không khoá.",
+  "dot_bien": [
+    {
+      "ma": "QD5-BO-SO-VAN-TAY",
+      "chot": "[QĐ-5 21/12] lượt kiểm chạy trên bản khác bản ứng viên vẫn được tính",
+      "tep": "tools/duyet_kiem_may_api.py",
+      "cu": "        if vt.get(\"cong\") != gate or vt.get(\"dau_van_tay\") != van_tay:",
+      "moi": "        if False:",
+      "test": "tests/test_khoa_hai_pha_qd5_20261221.py"
+    },
+    {
+      "ma": "QD5-THIEU-VAN-TAY-VAN-TINH",
+      "chot": "[QĐ-5 21/12] lượt kiểm không ghi dấu vân tay vẫn được tính",
+      "tep": "tools/duyet_kiem_may_api.py",
+      "cu": "        if not isinstance(vt, dict) or not vt.get(\"dau_van_tay\"):\n            chua_do.append(",
+      "moi": "        if not isinstance(vt, dict):\n            chua_do.append(",
+      "test": "tests/test_khoa_hai_pha_qd5_20261221.py"
+    },
+    {
+      "ma": "QD5-BO-KIEM-HIEU-LUC",
+      "chot": "[QĐ-5 21/12] tệp đã kiểm đổi mã băm vẫn được tính",
+      "tep": "tools/duyet_kiem_may_api.py",
+      "cu": "        if cu is not False:\n            chua_do.append(f\"{ten}: tệp đã kiểm",
+      "moi": "        if False:\n            chua_do.append(f\"{ten}: tệp đã kiểm",
+      "test": "tests/test_khoa_hai_pha_qd5_20261221.py"
+    },
+    {
+      "ma": "QD5-BO-PHAN-XU",
+      "chot": "[QĐ-5 21/12] còn mục chưa phân xử vẫn khoá được",
+      "tep": "tools/duyet_kiem_may_api.py",
+      "cu": "        if con:\n            chua_do.append(",
+      "moi": "        if False:\n            chua_do.append(",
+      "test": "tests/test_khoa_hai_pha_qd5_20261221.py"
+    },
+    {
+      "ma": "QD5-THIEU-BAO-CAO-CHI-GHI",
+      "chot": "[QĐ-5 21/12] chưa có lượt kiểm chỉ thành ghi chú",
+      "tep": "tools/duyet_kiem_may_api.py",
+      "cu": "        if x is None:\n            chua_do.append(f\"{ten}: CHƯA có",
+      "moi": "        if x is None:\n            ghi.append(f\"{ten}: CHƯA có",
+      "test": "tests/test_khoa_hai_pha_qd5_20261221.py"
+    },
+    {
+      "ma": "QD5-VAN-TAY-SAI-KHAU",
+      "chot": "[QĐ-5 21/12] dấu vân tay ghi vào báo cáo không phải của khâu",
+      "tep": "tools/duyet_kiem_may_api.py",
+      "cu": "SK.noi_dung_khoa(Path(goc) / \"exports\" / study, gate)[0]",
+      "moi": "SK.noi_dung_khoa(Path(goc) / \"exports\" / study, \"G1\")[0]",
+      "test": "tests/test_khoa_hai_pha_qd5_20261221.py"
+    },
+    {
+      "ma": "QD5-CHUAN-KHONG-GOP",
+      "chot": "[QĐ-5 21/12] chuẩn khoá bỏ qua kết quả kiểm trên bản ứng viên",
+      "tep": "tools/chuan_khoa.py",
+      "cu": "        truc[\"trich_dan\"] = gop_ung_vien(truc[\"trich_dan\"], chua_uv, ghi_uv)",
+      "moi": "        truc[\"trich_dan\"] = gop_ung_vien(truc[\"trich_dan\"], (), ghi_uv)",
+      "test": "tests/test_khoa_hai_pha_qd5_20261221.py"
+    },
+    {
+      "ma": "QD5-DO-HONG-THANH-DAT",
+      "chot": "[QĐ-5 21/12] đo kiểm trên bản ứng viên hỏng mà vẫn đạt",
+      "tep": "tools/chuan_khoa.py",
+      "cu": "        truc[\"trich_dan\"] = gop_ung_vien(truc[\"trich_dan\"], loi=f\"{type(exc).__name__}: {str(exc)[:160]}\")",
+      "moi": "        pass",
+      "test": "tests/test_khoa_hai_pha_qd5_20261221.py"
+    },
+    {
+      "ma": "QD5-GIA-LAP-CHO-MOI",
+      "chot": "[QĐ-5 21/12] đề tài thật được miễn như giả lập",
+      "tep": "tools/chuan_khoa.py",
+      "cu": "    if GC.is_synthetic_test_study(study, goc):",
+      "moi": "    if True:",
+      "test": "tests/test_khoa_hai_pha_qd5_20261221.py"
+    },
+    {
+      "ma": "QD5-NGUON-THAT-THIEU",
+      "chot": "[QĐ-5 21/12] nguồn đo thật không nối chốt bản ứng viên",
+      "tep": "tools/chuan_khoa.py",
+      "cu": "\"kiem_may\": _kiem_may_that, \"ung_vien\": _ung_vien_that}",
+      "moi": "\"kiem_may\": _kiem_may_that, \"ung_vien\": lambda s, g, o: ([], [])}",
+      "test": "tests/test_khoa_hai_pha_qd5_20261221.py"
+    },
+    {
+      "ma": "QD5-G0-KHONG-GHI-VAN-TAY",
+      "chot": "[QĐ-5 21/12] kiểm tổng quan G0 không ghi dấu bản ứng viên",
+      "tep": "tools/kiem_tong_quan_g0_api.py",
+      "cu": "        \"dau_van_tay_ung_vien\": _van_tay_ung_vien(a.study, \"G0\", goc),  # QĐ-5 khoá hai pha\n",
+      "moi": "        \"dau_van_tay_ung_vien\": None,  # đột biến: không ghi dấu vân tay\n",
+      "test": "tests/test_khoa_hai_pha_qd5_20261221.py"
+    },
+    {
+      "ma": "QD5-A12-SAI-KHAU",
+      "chot": "[QĐ-5 21/12] A12 ghi dấu của khâu sai",
+      "tep": "tools/kiem_noi_dung_trich_dan.py",
+      "cu": "\"dau_van_tay_ung_vien\": _van_tay_ung_vien(a.study, \"G10\", goc)",
+      "moi": "\"dau_van_tay_ung_vien\": _van_tay_ung_vien(a.study, \"G0\", goc)",
+      "test": "tests/test_khoa_hai_pha_qd5_20261221.py"
+    },
+    {
+      "ma": "QD5-PB-KHONG-GHI-VAN-TAY",
+      "chot": "[QĐ-5 21/12] phản biện máy không ghi dấu bản ứng viên",
+      "tep": "tools/phan_bien_may_de_cuong.py",
+      "cu": "                \"dau_van_tay_ung_vien\": _van_tay_ung_vien(a.study, \"G10\", goc),  # QĐ-5 khoá hai pha\n",
+      "moi": "                \"dau_van_tay_ung_vien\": None,  # đột biến: không ghi dấu vân tay\n",
+      "test": "tests/test_khoa_hai_pha_qd5_20261221.py"
+    }
+  ]
+}

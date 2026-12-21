@@ -122,6 +122,14 @@ HE_THONG_C = (
 
 
 # ── đọc đầu vào ───────────────────────────────────────────────────────────────────────────────────────────────────
+
+def _van_tay_ung_vien(study: str, gate: str, goc: Path) -> Dict[str, Any]:
+    """QĐ-5 (bác sĩ duyệt 21/12/2026 «Duyệt B — hai pha, không chờ (Khuyến nghị)»): dấu vân tay nội dung khoá của khâu
+    lúc chạy lượt kiểm — chuẩn khoá chỉ DAT khi dấu này bằng dấu của bản ứng viên (`duyet_kiem_may_api`)."""
+    import duyet_kiem_may_api as DKM  # noqa: PLC0415
+
+    return DKM.van_tay_ung_vien(study, gate, goc)
+
 def pico_da_chot(out_dir: Path) -> str:
     """PICO đã chốt (study_meta → gate_params.G0) dạng văn bản ngắn cho lời nhắn. Thiếu ⇒ chuỗi rỗng."""
     try:
@@ -780,6 +788,7 @@ def main(argv: Optional[Sequence[str]] = None, client: Any = None, lay=None, lay
     (ra_dir / f"{ten}.json").write_text(json.dumps({
         "schema": "kiem_tong_quan_g0/v1", "study": a.study, "tep": p_th.name, "tep_sha256": _sha(p_th),
         "tep_phu": {p_kt.name: _sha(p_kt)} if kt else {}, "luc": luc, "model": model,
+        "dau_van_tay_ung_vien": _van_tay_ung_vien(a.study, "G0", goc),  # QĐ-5 khoá hai pha
         "loi_dan_sha256": hashlib.sha256((HE_THONG_A + HE_THONG_C + KND.HE_THONG).encode("utf-8")).hexdigest()[:12],
         "pico": pico, "thong_ke": {k: v for k, v in kq["thong_ke"].items() if k != "loi"},
         "loi": kq["thong_ke"].get("loi", []), "a": kq["a"], "cau_b": kq["cau_b"], "b": kq["b"], "c": kq["c"],

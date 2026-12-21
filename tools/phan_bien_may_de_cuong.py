@@ -118,6 +118,14 @@ HE_THONG_THAM_TRA = (
 )
 
 
+
+def _van_tay_ung_vien(study: str, gate: str, goc: Path) -> Dict[str, Any]:
+    """QĐ-5 (bác sĩ duyệt 21/12/2026 «Duyệt B — hai pha, không chờ (Khuyến nghị)»): dấu vân tay nội dung khoá của khâu
+    lúc chạy lượt kiểm — chuẩn khoá chỉ DAT khi dấu này bằng dấu của bản ứng viên (`duyet_kiem_may_api`)."""
+    import duyet_kiem_may_api as DKM  # noqa: PLC0415
+
+    return DKM.van_tay_ung_vien(study, gate, goc)
+
 def _ngu_canh(dong_ds: List[str], so: Any, ban_kinh: int = 1) -> str:
     """Các dòng quanh dòng `so` (đánh số «n| …»); số dòng lạ ⇒ rỗng."""
     if not isinstance(so, int) or not 1 <= so <= len(dong_ds):
@@ -546,6 +554,7 @@ def main(argv: Optional[Sequence[str]] = None, client: Any = None, goc: Path = R
                 "study": a.study,
                 "tep": tep.name,
                 "tep_sha256": hashlib.sha256(van.encode("utf-8")).hexdigest(),  # đề cương đổi ⇒ báo cáo cũ
+                "dau_van_tay_ung_vien": _van_tay_ung_vien(a.study, "G10", goc),  # QĐ-5 khoá hai pha
                 "luc": luc,
                 "model": kq.model,
                 # 18/11/2026: đo độ đúng theo TỪNG phiên bản lời dặn

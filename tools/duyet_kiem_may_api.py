@@ -362,6 +362,79 @@ def muc_chua_sua(study: str, gate: str, goc: Path = REPO) -> Tuple[List[str], Li
     return chan, ghi
 
 
+# ── QĐ-5 KHOÁ HAI PHA (bác sĩ duyệt 21/12/2026 «Duyệt B — hai pha, không chờ (Khuyến nghị)») ─────────────────────────
+# Gốc (F4 đánh giá khoá cổng 21/12): 22/33 lần mở cổng là «lỗi nội dung lọt khoá» — phép đo bắt được lỗi (kiểm máy
+# API toàn văn G0-T3/T4, A12, phản biện máy) chạy SAU khoá. Nay mỗi lượt kiểm máy ghi dấu vân tay nội dung khoá của khâu
+# lúc chạy (`dau_van_tay_ung_vien`, đúng hàm `so_khoa.noi_dung_khoa` mà `chup` dùng cho bản ứng viên), và chuẩn khoá chỉ
+# DAT khi mọi loại kiểm máy của khâu đã chạy trên ĐÚNG bản ứng viên và phân xử xong — thiếu ⇒ ⚪, không khoá.
+TRUONG_VAN_TAY = "dau_van_tay_ung_vien"
+
+
+def loai_cua_cong(gate: str) -> List[str]:
+    """Các loại kiểm máy API thuộc khâu `gate` (`CONG_CUA_LOAI`)."""
+    return [loai for loai, g in CONG_CUA_LOAI.items() if g == gate]
+
+
+def van_tay_ung_vien(study: str, gate: str, goc: Path = REPO) -> Dict[str, Any]:
+    """Bản ghi gắn vào báo cáo kiểm máy lúc chạy: {cong, dau_van_tay} của nội dung khoá HIỆN TẠI của khâu. Đo hỏng ⇒
+    {cong, loi} (lượt kiểm đã chi tiền vẫn ghi được báo cáo; chuẩn khoá coi là chưa gắn bản ứng viên ⇒ ⚪)."""
+    try:
+        import so_khoa as SK  # noqa: PLC0415 — nạp muộn: hòm việc repo gốc nạp tệp này chỉ với thư viện chuẩn
+
+        return {"cong": gate, "dau_van_tay": SK.noi_dung_khoa(Path(goc) / "exports" / study, gate)[0]}
+    except Exception as exc:  # noqa: BLE001 — không đo được dấu ≠ đã gắn
+        return {"cong": gate, "loi": f"{type(exc).__name__}: {str(exc)[:160]}"}
+
+
+def kiem_tren_ung_vien(study: str, gate: str, van_tay: str, goc: Path = REPO) -> Tuple[List[str], List[str]]:
+    """(chưa đo, ghi chú) của QĐ-5 cho khâu `gate`, với `van_tay` = dấu vân tay nội dung khoá hiện tại (bản ứng viên).
+
+    Mỗi loại kiểm máy thuộc khâu cần: báo cáo có và đọc được · mang `dau_van_tay_ung_vien` của ĐÚNG khâu, bằng
+    `van_tay` · tệp đã kiểm còn nguyên mã băm (`hieu_luc` = còn hiệu lực) · mọi mục cần xem đã phân xử/gắn nhãn trên
+    ĐÚNG lượt đó. Thiếu điều nào ⇒ một dòng «chưa đo» (⚪ — chưa chạy không phải nội dung sai, nhưng không bao giờ là
+    đạt). Khâu không có loại kiểm máy nào ⇒ ([], [])."""
+    loai_can = loai_cua_cong(gate)
+    if not loai_can:
+        return [], []
+    bcs = doc_bao_cao(study, goc)
+    nhan = nhan_hop_nhat(study, bcs, goc) if bcs else {}
+    chua_do: List[str] = []
+    ghi: List[str] = []
+    for loai in loai_can:
+        ten = TEN.get(loai, loai)
+        x = bcs.get(loai)
+        if x is None:
+            chua_do.append(f"{ten}: CHƯA có lượt kiểm máy API trên bản ứng viên — chạy lượt kiểm (lời duyệt chi "
+                           "của bác sĩ, TQ-08) rồi phân xử, sau đó mới khoá")
+            continue
+        if x.get("hong"):
+            chua_do.append(f"{ten}: báo cáo {x.get('tep_bao_cao')} hỏng — chạy lại lượt kiểm trên bản ứng viên")
+            continue
+        bc = x["bc"]
+        vt = bc.get(TRUONG_VAN_TAY)
+        if not isinstance(vt, dict) or not vt.get("dau_van_tay"):
+            chua_do.append(f"{ten}: lượt {bc.get('luc')} không ghi dấu vân tay bản ứng viên (chạy trước QĐ-5 hoặc đo "
+                           "dấu hỏng) — chạy lại lượt kiểm trên bản ứng viên")
+            continue
+        if vt.get("cong") != gate or vt.get("dau_van_tay") != van_tay:
+            chua_do.append(f"{ten}: lượt {bc.get('luc')} chạy trên bản KHÁC bản ứng viên (dấu "
+                           f"{str(vt.get('dau_van_tay'))[:12]} ≠ {str(van_tay)[:12]}) — chạy lại lượt kiểm trên "
+                           "bản ứng viên")
+            continue
+        cu, ly_do = hieu_luc(bc, study, goc)
+        if cu is not False:
+            chua_do.append(f"{ten}: tệp đã kiểm không còn khớp lượt kiểm — {ly_do}")
+            continue
+        con = do_dung(x["muc"], nhan)["tong"]["chua_duyet"]
+        if con:
+            chua_do.append(f"{ten}: còn {con} mục chưa phân xử trên lượt kiểm hiện hành — phân xử "
+                           "(duyet_kiem_may_api.py phieu / phan-xu) rồi mới khoá")
+            continue
+        ghi.append(f"{ten}: lượt {bc.get('luc')} chạy trên đúng bản ứng viên ({str(van_tay)[:12]}), "
+                   f"{len(x['muc'])} mục đã phân xử")
+    return chua_do, ghi
+
+
 def nhan_hop_nhat(study: str, bcs: Dict[str, Dict[str, Any]], goc: Path = REPO) -> Dict[str, Any]:
     """Nhãn dùng để đo: nhãn bác sĩ đi trước; mục chưa có thì lấy phân xử (nguồn «phan_xu»)."""
     loai_cua = {m["khoa"]: loai for loai, x in bcs.items() if not x.get("hong") for m in x["muc"]}
