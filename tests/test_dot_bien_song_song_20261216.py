@@ -205,7 +205,7 @@ def test_workflow_bon_luong_moi_manh_van_du_sau_manh():
     yaml = pytest.importorskip("yaml")
     wf = yaml.safe_load(_wf())
     manh = wf["jobs"]["manh"]
-    assert manh["strategy"]["matrix"]["manh"] == list(range(1, 7)), "6 mảnh bác sĩ duyệt 11/12 («A — 6 mảnh»)"
+    assert manh["strategy"]["matrix"]["manh"] == list(range(1, 8)), "7 mảnh (21/12/2026; trước đó 6 mảnh bác sĩ duyệt 11/12 «A — 6 mảnh»)"
     lenh = [s["run"] for s in manh["steps"] if "kiem_dot_bien_dinh_ky.py" in str(s.get("run", ""))]
     dong = [d.split("#", 1)[0].strip() for d in lenh[0].splitlines() if d.strip() and not d.strip().startswith("#")]
     assert dong[1] == 'python tools/kiem_dot_bien_dinh_ky.py --tai-cho --chi "$MA" --song-song 4', dong[1]
