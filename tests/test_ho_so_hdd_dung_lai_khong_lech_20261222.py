@@ -84,6 +84,7 @@ def _bia(tmp_path: Path, quy_trinh: str, hoc_vien: bool | None) -> list[str]:
 def test_bia_theo_quy_trinh_va_tinh_chat_de_tai(tmp_path: Path) -> None:
     van = _bia(tmp_path, "rut_gon", False)
     assert "KHẢO SÁT TẠI C1a" in van
+    assert not [t for t in van if "PAGE" in t], "chữ «PAGE 1» của mẫu không được in ra ở bìa"
     dong_4 = next(t for t in van if t.startswith("4. Bản sao Quyết định phân công người hướng dẫn đề tài"))
     assert dong_4.endswith("(không áp dụng, không phải đề tài của học viên).")
     assert "5. Bảng kiểm lựa chọn qui trình xem xét đạo đức (qui trình rút gọn)." in van
