@@ -70,6 +70,10 @@ LOAI = (
     # 14/12/2026 — đóng vòng theo cơ chế (so_khoa.py gan-co-che): gắn lần mở do lỗi hệ thống mã hứng LH-04 sang cơ chế
     # đã có biện pháp dựng SAU lần mở; nối đuôi, sự kiện MO_KHOA gốc giữ nguyên.
     "GAN_CO_CHE",
+    # 21/12/2026 — P0 «ghi căn cứ đo vào mỗi phiên bản khoá» (so_khoa.py ghi-can-cu): ghi MỐC căn cứ cho phiên bản đang
+    # khoá SAU khi đo lại chuẩn khoá trên căn cứ hiện tại ra DAT — phiên bản khoá trước 21/12 (chưa có căn cứ) hoặc căn
+    # cứ đã đổi sau khoá. Không đổi nội dung khoá, không mở khoá.
+    "GHI_CAN_CU_KHOA",
 )
 _TRUONG = ("stt", "luc", "loai", "doi_tuong", "tac_nhan", "ly_do", "chi_tiet", "prev", "bam")
 TRAN_LY_DO = 2000

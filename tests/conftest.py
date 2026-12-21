@@ -237,6 +237,29 @@ def _cau_dao_dich_may_sach(monkeypatch):
     yield
 
 
+@pytest.fixture(autouse=True)
+def _chot_bo_may_cach_ly(request, monkeypatch):
+    """CHỐT TOÀN VẸN BỘ MÁY (21/12/2026 — tools/toan_ven_bo_may.py) đo TRẠNG THÁI MÁY: repo gốc + sync_safety_check,
+    cây git = HEAD = origin. Trong pytest không có trạng thái máy nào đáng đo — worktree PR và CI không có repo
+    gốc (⇒ «không đo được» ⇒ chặn), cây đang sửa luôn có tệp chưa commit. Nhiều test ký/khoá vào thư mục đề tài
+    tạm NẰM TRONG repo (`REPO_ROOT/exports/<đề-tài-test>`) nên chốt áp dụng và chặn đúng luật — nhưng các test đó
+    kiểm luật KHÁC (cổng chất lượng, đường dẫn artifact…). Cách ly: chốt trả «xanh» cho mọi test, TRỪ test mang
+    marker `chot_bo_may_that` (bộ test của chính chốt: tự tiêm số đo). Không có đường tắt nào ở mã sản phẩm — tiến
+    trình thật luôn đo thật."""
+    if request.node.get_closest_marker("chot_bo_may_that"):
+        yield
+        return
+    thu_muc = str(Path(__file__).resolve().parent.parent / "tools")
+    if thu_muc not in sys.path:
+        sys.path.append(thu_muc)
+    import toan_ven_bo_may as TVBM  # noqa: PLC0415 — đúng TÊN module mà công cụ ghi khoá nạp
+
+    monkeypatch.setattr(TVBM, "danh_gia", lambda goc=TVBM.BASE, **k: {
+        "cho_ghi": True, "ly_do": [], "canh_bao": [],
+        "do": {"commit": None, "theo_doi": None, "sync_safety": "cach_ly_pytest", "git": "cach_ly_pytest"}})
+    yield
+
+
 # ── Chia mảnh CI — 13/12/2026 (bác sĩ: «Đồng ý chia làn Windows CI thành 3 mảnh chạy song song») ─────────────────
 # EBM_CI_SHARD="k/N" ⇒ chỉ giữ các TỆP test thuộc mảnh k; vắng/rỗng ⇒ chạy đủ bộ (Ubuntu, máy bác sĩ). Giá trị sai ⇒
 # dừng ngay ở bước thu thập. Mỗi mảnh ghi results/chia_manh_ci.json để job ci-ok kiểm «mỗi tệp đúng một mảnh».

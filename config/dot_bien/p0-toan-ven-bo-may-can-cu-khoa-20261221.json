@@ -1,0 +1,141 @@
+{
+ "ghi_chu": "21/12/2026 — P0 khoá cổng (đánh giá DANH-GIA-KHOA-CONG-KHOA-HE-THONG_20261221, F3/F5): chốt toàn vẹn bộ máy (tools/toan_ven_bo_may.py — sync_safety không 🔴 + vùng khoá = HEAD = origin) trước mọi lệnh GHI khoá của so_khoa/approve_gate/khoa_de_tai/capa/khoa_he_thong; căn cứ đo (commit bộ máy, băm cấu hình chuẩn, băm tệp căn cứ ngoài GN_*, dấu chuẩn khoá) ghi vào mỗi phiên bản khoá, so_khoa kiem 🟡 khi căn cứ đổi sau khoá, ⚪ khi phiên bản khoá trước khi có căn cứ; ghi-can-cu chỉ ghi mốc khi chuẩn khoá đo lại DAT.",
+ "dot_bien": [
+  {
+   "ma": "TVBM-SO-KHOA",
+   "chot": "[toàn vẹn bộ máy 21/12] so_khoa lệnh ghi không qua chốt ⇒ khoá ghi được bằng mã cũ (F3)",
+   "tep": "tools/so_khoa.py",
+   "cu": "        bo_may = TVBM.dung_neu_bo_may_lech(qd, f\"so_khoa {a.viec} --study {a.study}\")",
+   "moi": "        bo_may = None",
+   "test": "tests/test_toan_ven_bo_may_can_cu_khoa_20261221.py"
+  },
+  {
+   "ma": "TVBM-APPROVE",
+   "chot": "[toàn vẹn bộ máy 21/12] approve_gate ký khi bộ máy lệch ⇒ chữ ký cổng chạy luật cũ",
+   "tep": "tools/approve_gate.py",
+   "cu": "    rc_bo_may = _chot_bo_may(args, study_dir)",
+   "moi": "    rc_bo_may = 0",
+   "test": "tests/test_toan_ven_bo_may_can_cu_khoa_20261221.py"
+  },
+  {
+   "ma": "TVBM-KHOA-DE-TAI",
+   "chot": "[toàn vẹn bộ máy 21/12] khoa_de_tai --ghi đo bằng mã cũ",
+   "tep": "tools/khoa_de_tai.py",
+   "cu": "        TVBM.dung_neu_bo_may_lech(goc / \"exports\" / a.study, f\"khoa_de_tai --ghi --study {a.study}\")",
+   "moi": "        pass",
+   "test": "tests/test_toan_ven_bo_may_can_cu_khoa_20261221.py"
+  },
+  {
+   "ma": "TVBM-CAPA",
+   "chot": "[toàn vẹn bộ máy 21/12] capa danh-gia/dong (mở đường khoá lại) bỏ chốt",
+   "tep": "tools/capa.py",
+   "cu": "LENH_CAN_BO_MAY = (\"chuyen\", \"danh-gia\", \"dong\")",
+   "moi": "LENH_CAN_BO_MAY = (\"chuyen\",)",
+   "test": "tests/test_toan_ven_bo_may_can_cu_khoa_20261221.py"
+  },
+  {
+   "ma": "TVBM-KHT",
+   "chot": "[toàn vẹn bộ máy 21/12] khoa_he_thong ghi bỏ vế sync_safety",
+   "tep": "tools/khoa_he_thong.py",
+   "cu": "        TVBM.dung_neu_bo_may_lech(goc / TEP_KHOA, \"khoa_he_thong ghi\", goc=goc)",
+   "moi": "        pass",
+   "test": "tests/test_toan_ven_bo_may_can_cu_khoa_20261221.py"
+  },
+  {
+   "ma": "TVBM-SYNC-DO",
+   "chot": "[toàn vẹn bộ máy 21/12] sync_safety 🔴 không chặn ghi khoá",
+   "tep": "tools/toan_ven_bo_may.py",
+   "cu": "        ly_do.append(\"(a) sync_safety_check 🔴 DỪNG — \" + \"; \".join(s.get(\"chi_tiet\") or [])[:600])",
+   "moi": "        pass",
+   "test": "tests/test_toan_ven_bo_may_can_cu_khoa_20261221.py"
+  },
+  {
+   "ma": "TVBM-SYNC-CHUA-DO",
+   "chot": "[toàn vẹn bộ máy 21/12] sync_safety không đo được coi như đạt (báo xanh giả)",
+   "tep": "tools/toan_ven_bo_may.py",
+   "cu": "    elif s.get(\"muc\") != XANH:",
+   "moi": "    elif False:",
+   "test": "tests/test_toan_ven_bo_may_can_cu_khoa_20261221.py"
+  },
+  {
+   "ma": "TVBM-GIT",
+   "chot": "[toàn vẹn bộ máy 21/12] vùng khoá lệch HEAD/origin không chặn ghi khoá",
+   "tep": "tools/toan_ven_bo_may.py",
+   "cu": "    if g.get(\"muc\") != XANH:",
+   "moi": "    if g.get(\"muc\") == \"khong-bao-gio\":",
+   "test": "tests/test_toan_ven_bo_may_can_cu_khoa_20261221.py"
+  },
+  {
+   "ma": "CC-TEP",
+   "chot": "[căn cứ khoá 21/12] phiên bản khoá không băm tệp căn cứ ⇒ không tái lập được (F5)",
+   "tep": "tools/so_khoa.py",
+   "cu": "            \"tep\": tep_can_cu(out_dir, gate),",
+   "moi": "            \"tep\": {},",
+   "test": "tests/test_toan_ven_bo_may_can_cu_khoa_20261221.py"
+  },
+  {
+   "ma": "CC-G0-NGUON",
+   "chot": "[căn cứ khoá 21/12] bản ghi nguồn G0 rơi khỏi căn cứ ⇒ sửa sau khoá vẫn 🟢 (kiểu 4824ab9b)",
+   "tep": "tools/so_khoa.py",
+   "cu": "    \"G0\": (\"nguon_g0/BAN_GHI_NGUON_G0_*\",),",
+   "moi": "    \"G0\": (),",
+   "test": "tests/test_toan_ven_bo_may_can_cu_khoa_20261221.py"
+  },
+  {
+   "ma": "CC-KIEM-VANG",
+   "chot": "[căn cứ khoá 21/12] kiem bỏ 🟡 «căn cứ đổi sau khoá»",
+   "tep": "tools/so_khoa.py",
+   "cu": "        vang += v_cc\n",
+   "moi": "        pass\n",
+   "test": "tests/test_toan_ven_bo_may_can_cu_khoa_20261221.py"
+  },
+  {
+   "ma": "CC-KIEM-CHUA-DO",
+   "chot": "[căn cứ khoá 21/12] phiên bản khoá trước căn cứ bị coi như xanh thay vì ⚪",
+   "tep": "tools/so_khoa.py",
+   "cu": "        chua_do += x_cc\n",
+   "moi": "        pass\n",
+   "test": "tests/test_toan_ven_bo_may_can_cu_khoa_20261221.py"
+  },
+  {
+   "ma": "CC-GHI-DAT",
+   "chot": "[căn cứ khoá 21/12] ghi-can-cu ghi mốc khi chuẩn khoá KHÔNG DAT (chép trạng thái thay vì đo)",
+   "tep": "tools/so_khoa.py",
+   "cu": "        if kq.get(\"ket\") != \"DAT\":\n            bo_qua.append(f\"{gate} v{cur.get('so')}: chuẩn khoá trên căn cứ hiện tại",
+   "moi": "        if False:\n            bo_qua.append(f\"{gate} v{cur.get('so')}: chuẩn khoá trên căn cứ hiện tại",
+   "test": "tests/test_toan_ven_bo_may_can_cu_khoa_20261221.py"
+  },
+  {
+   "ma": "CC-CHUP-V1",
+   "chot": "[căn cứ khoá 21/12] khoá lần đầu (v1) không ghi căn cứ",
+   "tep": "tools/so_khoa.py",
+   "cu": "                   \"can_cu\": can_cu_khoa(out_dir, gate, chuan=ket_chuan.get(gate), bo_may=bo_may)}\n            cong[gate] = {",
+   "moi": "                   }\n            cong[gate] = {",
+   "test": "tests/test_toan_ven_bo_may_can_cu_khoa_20261221.py"
+  },
+  {
+   "ma": "CC-CHUP-VN",
+   "chot": "[căn cứ khoá 21/12] phiên bản mới qua CAPA không ghi căn cứ",
+   "tep": "tools/so_khoa.py",
+   "cu": "                   \"can_cu\": can_cu_khoa(out_dir, gate, chuan=ket_chuan.get(gate), bo_may=bo_may)}\n            e.setdefault(\"phien_ban\", []).append(rec)",
+   "moi": "                   }\n            e.setdefault(\"phien_ban\", []).append(rec)",
+   "test": "tests/test_toan_ven_bo_may_can_cu_khoa_20261221.py"
+  },
+  {
+   "ma": "CC-KHOA-LAI",
+   "chot": "[căn cứ khoá 21/12] khoá lại không đổi nội dung không làm mới căn cứ",
+   "tep": "tools/so_khoa.py",
+   "cu": "                    _dat_can_cu(cur_kl, can_cu_khoa(out_dir, gate, chuan=ket_chuan.get(gate), bo_may=bo_may))",
+   "moi": "                    pass",
+   "test": "tests/test_toan_ven_bo_may_can_cu_khoa_20261221.py"
+  },
+  {
+   "ma": "CC-DAT-BO-MAY",
+   "chot": "[căn cứ khoá 21/12] căn cứ không ghi số đo bộ máy (commit/sync_safety)",
+   "tep": "tools/so_khoa.py",
+   "cu": "            \"bo_may\": dict(bo_may) if bo_may else None,",
+   "moi": "            \"bo_may\": None,",
+   "test": "tests/test_toan_ven_bo_may_can_cu_khoa_20261221.py"
+  }
+ ]
+}

@@ -1548,6 +1548,13 @@ def main(argv: Optional[List[str]] = None) -> int:
               else f"{BIEU_TUONG[td['tt']]} {td['trang_thai']} — {'; '.join(td['chi_tiet'])}")
         return 1 if td["tt"] == DO else (2 if td["tt"] == CHUA_DO_TT else 0)
 
+    if a.lenh == "ghi":
+        # CHỐT TOÀN VẸN BỘ MÁY (21/12/2026 — P0, F3): điều kiện (7) đã đòi vùng khoá = HEAD = origin; chốt thêm vế
+        # (a) sync_safety không 🔴 — đo TRƯỚC danh_gia (mã cũ/OneDrive dở thì cả chín điều kiện đo sai, như lần đo
+        # đầu 21/12).
+        import toan_ven_bo_may as TVBM  # noqa: PLC0415
+
+        TVBM.dung_neu_bo_may_lech(goc / TEP_KHOA, "khoa_he_thong ghi", goc=goc)
     kq = danh_gia(goc)
     if a.kem_de_tai:
         v, loi = _goi_nguon("de_tai", _de_tai, goc)
