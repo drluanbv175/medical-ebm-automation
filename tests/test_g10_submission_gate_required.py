@@ -32,6 +32,7 @@ import check_citation_retraction as CCR  # noqa: E402
 import gate_contract as GC  # noqa: E402
 import run_g10_assemble as G10  # noqa: E402
 
+from tests.de_tai_tam import ten_tam  # noqa: E402
 from tests.test_g10_assemble import _write_cross_sectional_fixture  # noqa: E402
 
 
@@ -192,7 +193,7 @@ def _read_g10_needs_input(d: Path) -> dict:
 
 class TestG8SubmissionGate:
     def test_blocks_when_g8_not_approved_even_if_g9_is(self, tmp_path, monkeypatch):
-        study = "PYTEST-G10SUB-T1"
+        study = ten_tam("PYTEST-G10SUB-T1")
         d = _study_dir(study)
         try:
             _configure_test_signing_key(tmp_path, monkeypatch)
@@ -211,7 +212,7 @@ class TestG8SubmissionGate:
     def test_blocks_when_g8_approved_by_wrong_role(self, tmp_path, monkeypatch):
         """G8 CÓ bản ghi APPROVED nhưng reviewer_role không thuộc nhóm phản biện
         (vd tự ký bằng vai PI) — phải vẫn bị chặn (fail-closed theo role)."""
-        study = "PYTEST-G10SUB-T2"
+        study = ten_tam("PYTEST-G10SUB-T2")
         d = _study_dir(study)
         try:
             _configure_test_signing_key(tmp_path, monkeypatch)
@@ -226,7 +227,7 @@ class TestG8SubmissionGate:
             _rmtree_retry(d)
 
     def test_passes_when_g8_and_g9_both_approved_with_correct_roles(self, tmp_path, monkeypatch):
-        study = "PYTEST-G10SUB-T3"
+        study = ten_tam("PYTEST-G10SUB-T3")
         d = _study_dir(study)
         try:
             _configure_test_signing_key(tmp_path, monkeypatch)
@@ -246,7 +247,7 @@ class TestG8SubmissionGate:
     def test_override_flag_still_produces_draft_when_g8_unsigned(self, tmp_path, monkeypatch):
         """--i-know-g8-not-signed cho phép XEM TRƯỚC bản nháp dù G8 chưa ký —
         nhưng KHÔNG được đồng thời bỏ qua chốt G9 (mỗi cờ chỉ thay được đúng 1 cổng)."""
-        study = "PYTEST-G10SUB-T4"
+        study = ten_tam("PYTEST-G10SUB-T4")
         d = _study_dir(study)
         try:
             _configure_test_signing_key(tmp_path, monkeypatch)
@@ -262,7 +263,7 @@ class TestG8SubmissionGate:
             _rmtree_retry(d)
 
     def test_override_both_flags_produces_draft_with_exit_blocked(self, tmp_path, monkeypatch):
-        study = "PYTEST-G10SUB-T5"
+        study = ten_tam("PYTEST-G10SUB-T5")
         d = _study_dir(study)
         try:
             _configure_test_signing_key(tmp_path, monkeypatch)
@@ -296,7 +297,7 @@ class TestCitationVerificationGate:
         _write_ledger_approval(d, "G9", g9_content, "PI_PROJECT_OWNER")
 
     def test_blocks_when_citation_artifact_missing(self, tmp_path, monkeypatch):
-        study = "PYTEST-G10SUB-A12-T1"
+        study = ten_tam("PYTEST-G10SUB-A12-T1")
         d = _study_dir(study)
         try:
             _configure_test_signing_key(tmp_path, monkeypatch)
@@ -312,7 +313,7 @@ class TestCitationVerificationGate:
     def test_blocks_when_citation_artifact_partial(self, tmp_path, monkeypatch):
         """Connector PubMed/Crossref lỗi lúc kiểm → agent ghi PARTIAL — KHÔNG được
         coi là đã xác minh (fail-closed, không suy diễn 'chắc là ổn')."""
-        study = "PYTEST-G10SUB-A12-T2"
+        study = ten_tam("PYTEST-G10SUB-A12-T2")
         d = _study_dir(study)
         try:
             _configure_test_signing_key(tmp_path, monkeypatch)
@@ -334,7 +335,7 @@ class TestCitationVerificationGate:
         lớp bug substring-không-nhận-phủ-định đã gặp ở run_g8_auto.py
         (_is_locked_or_pass, "UNLOCKED" chứa "LOCKED"). Câu văn agent thật đã viết,
         dùng nguyên văn làm fixture."""
-        study = "PYTEST-G10SUB-A12-T2B"
+        study = ten_tam("PYTEST-G10SUB-A12-T2B")
         d = _study_dir(study)
         try:
             _configure_test_signing_key(tmp_path, monkeypatch)
@@ -356,7 +357,7 @@ class TestCitationVerificationGate:
             _rmtree_retry(d)
 
     def test_blocks_when_citation_artifact_has_unresolved_red(self, tmp_path, monkeypatch):
-        study = "PYTEST-G10SUB-A12-T3"
+        study = ten_tam("PYTEST-G10SUB-A12-T3")
         d = _study_dir(study)
         try:
             _configure_test_signing_key(tmp_path, monkeypatch)
@@ -375,7 +376,7 @@ class TestCitationVerificationGate:
             _rmtree_retry(d)
 
     def test_passes_when_citation_artifact_clean_and_g8_g9_signed(self, tmp_path, monkeypatch):
-        study = "PYTEST-G10SUB-A12-T4"
+        study = ten_tam("PYTEST-G10SUB-A12-T4")
         d = _study_dir(study)
         try:
             _configure_test_signing_key(tmp_path, monkeypatch)
@@ -388,7 +389,7 @@ class TestCitationVerificationGate:
             _rmtree_retry(d)
 
     def test_override_flag_allows_draft_when_citations_not_verified(self, tmp_path, monkeypatch):
-        study = "PYTEST-G10SUB-A12-T5"
+        study = ten_tam("PYTEST-G10SUB-A12-T5")
         d = _study_dir(study)
         try:
             _configure_test_signing_key(tmp_path, monkeypatch)
@@ -437,7 +438,7 @@ class TestCitationRetractionReceiptGate:
     def test_blocks_when_artifact_says_verified_but_receipt_missing(self, tmp_path, monkeypatch):
         """Chuỗi text 'ĐÃ XÁC MINH' một mình không còn đủ — thiếu receipt máy-kiểm
         phải bị chặn, kể cả khi bảng trạng thái/dòng kết luận đều hợp lệ."""
-        study = "PYTEST-G10SUB-A12R-T1"
+        study = ten_tam("PYTEST-G10SUB-A12R-T1")
         d = _study_dir(study)
         try:
             _configure_test_signing_key(tmp_path, monkeypatch)
@@ -453,7 +454,7 @@ class TestCitationRetractionReceiptGate:
     def test_blocks_when_receipt_all_clean_false(self, tmp_path, monkeypatch):
         """Receipt có thật nhưng ghi all_clean=false (vd agent chạy tool, thấy
         PMID retracted, nhưng vẫn lỡ gõ dòng 'ĐÃ XÁC MINH' vào artifact) → chặn."""
-        study = "PYTEST-G10SUB-A12R-T2"
+        study = ten_tam("PYTEST-G10SUB-A12R-T2")
         d = _study_dir(study)
         try:
             _configure_test_signing_key(tmp_path, monkeypatch)
@@ -469,7 +470,7 @@ class TestCitationRetractionReceiptGate:
     def test_blocks_when_receipt_hash_tampered(self, tmp_path, monkeypatch):
         """pmids_hash không khớp pmids_checked (receipt bị sửa tay sau khi ghi,
         vd thêm PMID vào danh sách mà không chạy lại tool) → chặn."""
-        study = "PYTEST-G10SUB-A12R-T3"
+        study = ten_tam("PYTEST-G10SUB-A12R-T3")
         d = _study_dir(study)
         try:
             _configure_test_signing_key(tmp_path, monkeypatch)
@@ -487,7 +488,7 @@ class TestCitationRetractionReceiptGate:
             _rmtree_retry(d)
 
     def test_blocks_when_receipt_malformed_json(self, tmp_path, monkeypatch):
-        study = "PYTEST-G10SUB-A12R-T4"
+        study = ten_tam("PYTEST-G10SUB-A12R-T4")
         d = _study_dir(study)
         try:
             _configure_test_signing_key(tmp_path, monkeypatch)
@@ -504,7 +505,7 @@ class TestCitationRetractionReceiptGate:
         """Bản thảo nhắc 2 PMID nhưng receipt chỉ kiểm 1 (vd bổ sung trích dẫn
         SAU khi đã chạy check_citation_retraction.py, quên chạy lại) → chặn,
         nêu rõ PMID còn thiếu."""
-        study = "PYTEST-G10SUB-A12R-T5"
+        study = ten_tam("PYTEST-G10SUB-A12R-T5")
         d = _study_dir(study)
         try:
             _configure_test_signing_key(tmp_path, monkeypatch)
@@ -521,7 +522,7 @@ class TestCitationRetractionReceiptGate:
             self, tmp_path, monkeypatch):
         """A12 artifact có thể tự kiểm thiếu một PMID kế thừa từ G7/TLTK cuối.
         G10 phải chặn theo bản phát hành cuối, không chỉ theo artifact A12."""
-        study = "PYTEST-G10SUB-A12R-T7"
+        study = ten_tam("PYTEST-G10SUB-A12R-T7")
         d = _study_dir(study)
         try:
             _configure_test_signing_key(tmp_path, monkeypatch)
@@ -538,7 +539,7 @@ class TestCitationRetractionReceiptGate:
     def test_passes_when_receipt_matches_multiple_pmids_in_artifact(self, tmp_path, monkeypatch):
         """Đối chứng dương: receipt sạch + khớp ĐẦY ĐỦ danh sách PMID nhiều dòng
         trong artifact → qua cổng bình thường."""
-        study = "PYTEST-G10SUB-A12R-T6"
+        study = ten_tam("PYTEST-G10SUB-A12R-T6")
         d = _study_dir(study)
         try:
             _configure_test_signing_key(tmp_path, monkeypatch)
@@ -565,9 +566,9 @@ class TestCitationMetadataGate:
         """Không phá luồng cũ: đề tài synthetic (không denylist) thiếu receipt
         metadata vẫn qua điều kiện (e)."""
         _configure_test_signing_key(tmp_path, monkeypatch)
-        d = _study_dir("PYTEST-META-T1")
+        d = _study_dir(ten_tam("PYTEST-META-T1"))
         try:
-            ok, reason = G10.metadata_verification_ok("PYTEST-META-T1", d, {"12345678"})
+            ok, reason = G10.metadata_verification_ok(ten_tam("PYTEST-META-T1"), d, {"12345678"})
             assert ok, reason
         finally:
             _rmtree_retry(d)
@@ -576,9 +577,9 @@ class TestCitationMetadataGate:
         """Đề tài THẬT (denylist) thiếu receipt metadata → fail-closed."""
         _configure_test_signing_key(tmp_path, monkeypatch)
         monkeypatch.setattr(GC, "is_real_study_denylisted", lambda s: True)
-        d = _study_dir("PYTEST-META-T2-REAL")
+        d = _study_dir(ten_tam("PYTEST-META-T2-REAL"))
         try:
-            ok, reason = G10.metadata_verification_ok("PYTEST-META-T2-REAL", d, {"12345678"})
+            ok, reason = G10.metadata_verification_ok(ten_tam("PYTEST-META-T2-REAL"), d, {"12345678"})
             assert not ok
             assert "A12_METADATA_RECEIPT.json" in reason
         finally:
@@ -586,10 +587,10 @@ class TestCitationMetadataGate:
 
     def test_metadata_receipt_all_resolved_false_blocked(self, tmp_path, monkeypatch):
         _configure_test_signing_key(tmp_path, monkeypatch)
-        d = _study_dir("PYTEST-META-T3")
+        d = _study_dir(ten_tam("PYTEST-META-T3"))
         try:
-            _write_matching_metadata_receipt(d, "PYTEST-META-T3", ["12345678"], all_resolved=False)
-            ok, reason = G10.metadata_verification_ok("PYTEST-META-T3", d, {"12345678"})
+            _write_matching_metadata_receipt(d, ten_tam("PYTEST-META-T3"), ["12345678"], all_resolved=False)
+            ok, reason = G10.metadata_verification_ok(ten_tam("PYTEST-META-T3"), d, {"12345678"})
             assert not ok
             assert "all_resolved=false" in reason
         finally:
@@ -597,11 +598,11 @@ class TestCitationMetadataGate:
 
     def test_metadata_receipt_valid_passes(self, tmp_path, monkeypatch):
         _configure_test_signing_key(tmp_path, monkeypatch)
-        d = _study_dir("PYTEST-META-T4")
+        d = _study_dir(ten_tam("PYTEST-META-T4"))
         try:
-            _write_matching_metadata_receipt(d, "PYTEST-META-T4", ["12345678", "23456789"])
+            _write_matching_metadata_receipt(d, ten_tam("PYTEST-META-T4"), ["12345678", "23456789"])
             ok, reason = G10.metadata_verification_ok(
-                "PYTEST-META-T4", d, {"12345678", "23456789"}
+                ten_tam("PYTEST-META-T4"), d, {"12345678", "23456789"}
             )
             assert ok, reason
         finally:
@@ -609,14 +610,14 @@ class TestCitationMetadataGate:
 
     def test_metadata_receipt_hash_tampered_blocked(self, tmp_path, monkeypatch):
         _configure_test_signing_key(tmp_path, monkeypatch)
-        d = _study_dir("PYTEST-META-T5")
+        d = _study_dir(ten_tam("PYTEST-META-T5"))
         try:
-            _write_matching_metadata_receipt(d, "PYTEST-META-T5", ["12345678"])
+            _write_matching_metadata_receipt(d, ten_tam("PYTEST-META-T5"), ["12345678"])
             rp = d / "A12_METADATA_RECEIPT.json"
             receipt = json.loads(rp.read_text(encoding="utf-8"))
             receipt["pmids_checked"] = ["12345678", "99999999"]  # thêm PMID không kiểm
             rp.write_text(json.dumps(receipt, ensure_ascii=False), encoding="utf-8", newline="\n")
-            ok, reason = G10.metadata_verification_ok("PYTEST-META-T5", d, {"12345678"})
+            ok, reason = G10.metadata_verification_ok(ten_tam("PYTEST-META-T5"), d, {"12345678"})
             assert not ok
             assert "pmids_hash không khớp" in reason
         finally:
@@ -625,11 +626,11 @@ class TestCitationMetadataGate:
     def test_metadata_receipt_missing_required_pmid_blocked(self, tmp_path, monkeypatch):
         """Coverage: bản G10/artifact nhắc PMID chưa được phân giải metadata → chặn."""
         _configure_test_signing_key(tmp_path, monkeypatch)
-        d = _study_dir("PYTEST-META-T6")
+        d = _study_dir(ten_tam("PYTEST-META-T6"))
         try:
-            _write_matching_metadata_receipt(d, "PYTEST-META-T6", ["12345678"])
+            _write_matching_metadata_receipt(d, ten_tam("PYTEST-META-T6"), ["12345678"])
             ok, reason = G10.metadata_verification_ok(
-                "PYTEST-META-T6", d, {"12345678", "99999999"}
+                ten_tam("PYTEST-META-T6"), d, {"12345678", "99999999"}
             )
             assert not ok
             assert "99999999" in reason
@@ -639,14 +640,14 @@ class TestCitationMetadataGate:
     def test_metadata_receipt_bad_signature_blocked(self, tmp_path, monkeypatch):
         """Chữ ký sai (khi máy có khóa) → chặn, chống receipt tự bịa."""
         _configure_test_signing_key(tmp_path, monkeypatch)
-        d = _study_dir("PYTEST-META-T7")
+        d = _study_dir(ten_tam("PYTEST-META-T7"))
         try:
-            _write_matching_metadata_receipt(d, "PYTEST-META-T7", ["12345678"])
+            _write_matching_metadata_receipt(d, ten_tam("PYTEST-META-T7"), ["12345678"])
             rp = d / "A12_METADATA_RECEIPT.json"
             receipt = json.loads(rp.read_text(encoding="utf-8"))
             receipt["receipt_signature"] = "deadbeef" * 8  # chữ ký giả
             rp.write_text(json.dumps(receipt, ensure_ascii=False), encoding="utf-8", newline="\n")
-            ok, reason = G10.metadata_verification_ok("PYTEST-META-T7", d, {"12345678"})
+            ok, reason = G10.metadata_verification_ok(ten_tam("PYTEST-META-T7"), d, {"12345678"})
             assert not ok
             assert "chữ ký" in reason
         finally:
@@ -654,7 +655,7 @@ class TestCitationMetadataGate:
 
     def test_full_g10_passes_with_both_receipts_and_metadata(self, tmp_path, monkeypatch):
         """Tích hợp: luồng G10 đầy đủ (G8+G9 ký, A12 sạch, CẢ HAI receipt) → qua."""
-        study = "PYTEST-META-T8"
+        study = ten_tam("PYTEST-META-T8")
         d = _study_dir(study)
         try:
             _configure_test_signing_key(tmp_path, monkeypatch)
@@ -680,7 +681,7 @@ class TestModernG10ReleaseContract:
     def test_modern_g9_reaches_ready_but_still_waits_for_g10_pi(
         self, tmp_path, monkeypatch
     ):
-        study = "PYTEST-G10-MODERN-READY"
+        study = ten_tam("PYTEST-G10-MODERN-READY")
         d = _study_dir(study)
         try:
             _configure_test_signing_key(tmp_path, monkeypatch)
@@ -717,7 +718,7 @@ class TestModernG10ReleaseContract:
             _rmtree_retry(d)
 
     def test_locked_g10_is_not_reassembled_or_overwritten(self, tmp_path, monkeypatch):
-        study = "PYTEST-G10-MODERN-LOCKED"
+        study = ten_tam("PYTEST-G10-MODERN-LOCKED")
         d = _study_dir(study)
         try:
             _configure_test_signing_key(tmp_path, monkeypatch)
@@ -748,7 +749,7 @@ class TestModernG10ReleaseContract:
     def test_real_study_with_legacy_g9_is_blocked_for_migration(
         self, tmp_path, monkeypatch
     ):
-        study = "PYTEST-G10-LEGACY-REAL"
+        study = ten_tam("PYTEST-G10-LEGACY-REAL")
         d = _study_dir(study)
         try:
             _configure_test_signing_key(tmp_path, monkeypatch)
@@ -793,7 +794,7 @@ class TestPmidCoverageExtractionHardened:
         assert "23456789" in got and "2020" not in got and "150" not in got
 
     def test_final_doc_extractor_now_parses_table_cells(self, tmp_path):
-        study = "PYTEST-COVER-T1"
+        study = ten_tam("PYTEST-COVER-T1")
         d = _study_dir(study)
         try:
             (d / f"DE_CUONG_THONG_NHAT_{study}.md").write_text(

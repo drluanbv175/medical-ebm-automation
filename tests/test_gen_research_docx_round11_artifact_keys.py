@@ -30,6 +30,8 @@ if str(TOOLS_DIR) not in sys.path:
 
 import gen_research_docx as G  # noqa: E402
 
+from tests.de_tai_tam import ten_tam  # noqa: E402
+
 
 def _rmtree_retry(d: Path, attempts: int = 5, delay_s: float = 0.2) -> None:
     for _ in range(attempts):
@@ -69,7 +71,7 @@ class TestRound11NewArtifactKeys:
 
     def test_each_new_key_generates_with_correct_code_not_generic(self, capsys):
         for key, code in NEW_KEYS_AND_CODES:
-            d = _study_dir(f"TEST-VONG11-{key.upper()}")
+            d = _study_dir(ten_tam(f"TEST-VONG11-{key.upper()}"))
             try:
                 gen = G.ResearchDocxGenerator(study_name=d.name)
                 path = gen.generate(key, {})
@@ -111,7 +113,7 @@ class TestThuThuTaiLieuLiteratureListFix:
         assert "--artifact literature" in text
 
     def test_literature_key_still_maps_to_g0c(self, capsys):
-        d = _study_dir("TEST-VONG11-LITERATURE-REUSE")
+        d = _study_dir(ten_tam("TEST-VONG11-LITERATURE-REUSE"))
         try:
             gen = G.ResearchDocxGenerator(study_name=d.name)
             path = gen.generate("literature", {})

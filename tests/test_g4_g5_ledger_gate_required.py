@@ -32,6 +32,8 @@ if str(TOOLS_DIR) not in sys.path:
 
 import gate_contract as GC  # noqa: E402
 
+from tests.de_tai_tam import ten_tam  # noqa: E402
+
 
 def _configure_test_signing_key(tmp_path: Path, monkeypatch) -> None:
     key_path = tmp_path / "gate_approval_key"
@@ -115,7 +117,7 @@ def _run_stats(study: str) -> subprocess.CompletedProcess:
 
 def test_checkpoint_locked_without_ledger_still_blocked():
     """T1 — hồi quy chính: bug đã xác nhận trước khi vá."""
-    study = "PYTEST-LEDGER-T1"
+    study = ten_tam("PYTEST-LEDGER-T1")
     d = _study_dir(study)
     try:
         _write_locked_checkpoints(d)
@@ -134,7 +136,7 @@ def test_matching_ledger_without_g5_quality_contract_still_blocks(
     monkeypatch,
 ):
     """T2 — chữ ký chỉ bảo vệ nội dung, không thay thế provenance/khóa dữ liệu."""
-    study = "PYTEST-LEDGER-T2"
+    study = ten_tam("PYTEST-LEDGER-T2")
     d = _study_dir(study)
     try:
         _configure_test_signing_key(tmp_path, monkeypatch)
@@ -252,7 +254,7 @@ def test_case_control_sensitivity_template_requires_ledger_gate():
 def test_tampered_artifact_after_approval_still_blocked(tmp_path, monkeypatch):
     """T3 — artifact bị sửa SAU khi duyệt (hash lệch) → vẫn phải CHẶN, chứng minh
     ràng buộc mật mã hoạt động thật, không chỉ kiểm 'có bản ghi nào đó'."""
-    study = "PYTEST-LEDGER-T3"
+    study = ten_tam("PYTEST-LEDGER-T3")
     d = _study_dir(study)
     try:
         _configure_test_signing_key(tmp_path, monkeypatch)

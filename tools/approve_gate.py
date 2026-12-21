@@ -72,6 +72,7 @@ import sys
 import sys as _sys_r4
 from datetime import datetime, timezone
 from pathlib import Path
+from typing import Optional
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -561,6 +562,20 @@ def bao_loai_khoa_ky(signature: str, role_group: str, gate: str) -> list:
     return [f"⚠️  Đã ký nhưng không nhận ra định dạng chữ ký («{str(signature).split(':', 1)[0]}…»).",
             "   Không suy được loại khóa — kiểm lại chữ ký bằng gate_contract.verify_approval_signature()",
             "   trước khi dựa vào phê duyệt này."]
+
+
+def hoi_mat_khau_ed(group: str) -> Optional[bytes]:
+    """Nguồn mật khẩu khoá Ed25519 (QĐ-2, bác sĩ duyệt 21/12/2026 «Duyệt B — mã hoá bằng mật khẩu (Khuyến nghị)»):
+    CHỈ hỏi ở Terminal có TTY (người giữ vai gõ); tiến trình không TTY (agent, lịch nền, ống dẫn) ⇒ None ⇒ không ký."""
+    import getpass  # noqa: PLC0415
+
+    if not (sys.stdin and sys.stdin.isatty()):
+        return None
+    try:
+        mk = getpass.getpass(f"Mật khẩu khoá Ed25519 vai {group} (gõ không hiện chữ): ")
+    except (EOFError, KeyboardInterrupt):
+        return None
+    return mk.encode("utf-8") if mk else None
 
 
 def main() -> int:
@@ -1268,6 +1283,7 @@ def _ky(args: argparse.Namespace) -> int:
     prev_hash = GC.chain_prev_hash(_prev if isinstance(_prev, dict) else None)
     # decision NẰM TRONG payload từ v3 (2026-07-27): trước đây ký mà không gồm quyết định,
     # nên một bản ghi REJECTED đã ký hợp lệ chỉ cần sửa chuỗi thành APPROVED là qua cổng.
+    GC.dat_nguon_mat_khau_ed(hoi_mat_khau_ed)  # QĐ-2: khoá ed1 có mật khẩu — người giữ vai gõ ở Terminal
     signature = GC.sign_approval(args.gate, args.study, evidence_hash, timestamp_utc,
                                  reviewer_role=args.reviewer_role, reviewer_ref=args.reviewer_ref,
                                  decision=args.decision, is_synthetic=False,
@@ -1278,8 +1294,12 @@ def _ky(args: argparse.Namespace) -> int:
                                      Path(__file__).resolve().parents[1])
     if ly_do_ed1:
         print(f"✗ TỪ CHỐI ghi phê duyệt — {ly_do_ed1}.")
-        print(f"   Vai {args.reviewer_role} (nhóm {role_group or '?'}) chưa có khoá riêng Ed25519 trên máy này:"
-              " phát khoá bằng nút «Phat Khoa Ed25519.command» (HUONG-DAN-PHAT-KHOA-ED25519.md), rồi chạy lại lệnh.")
+        ly_khoa = GC.ly_do_khong_nap_khoa_ed(role_group or "")
+        if ly_khoa:
+            print(f"   {ly_khoa}.")
+        else:
+            print(f"   Vai {args.reviewer_role} (nhóm {role_group or '?'}) chưa có khoá riêng Ed25519 trên máy này:"
+                  " phát khoá bằng nút «Phat Khoa Ed25519.command» (HUONG-DAN-PHAT-KHOA-ED25519.md), rồi chạy lại.")
         print("   Không ghi gì — sổ cái và chuỗi băm nguyên vẹn.")
         return 1
     if signature:

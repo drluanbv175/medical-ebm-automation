@@ -160,7 +160,9 @@ def test_tai_dien_sau_bien_phap_la_do_toi_khi_tang_cuong(goc, dong_ho, monkeypat
     assert kq["chi_tieu_goc"]["thuc_te"] == 3
 
 
-def test_co_che_co_bien_phap_xay_ra_sau_moc_la_do(goc, dong_ho):
+def test_co_che_co_bien_phap_xay_ra_sau_moc_la_do(goc, dong_ho, monkeypatch):
+    # 20/12/2026: LH-01 là lỗi lọt khoá — giờ lỗi = lần khoá (TRUOC 02/12) ⇒ biện pháp «đã hiệu lực» phải có trước đó
+    monkeypatch.setitem(K.BIEN_PHAP_TU, "LH-01", ["2026-12-01T00:00:00Z"])
     q1 = Q.thu_muc_qms(ST1, goc)
     ma = _capa(q1, ST1)
     dong_ho[0] = LUC_LOI

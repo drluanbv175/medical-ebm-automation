@@ -25,6 +25,7 @@ sys.path.insert(0, str(TOOLS_DIR))
 sys.path.insert(0, str(REPO_ROOT))
 import run_stats_analysis as RSA  # noqa: E402
 
+from tests.de_tai_tam import ten_tam  # noqa: E402
 from tests.g5_test_helpers import (  # noqa: E402
     prepare_locked_g5_study,
     prepare_upstream_approvals,
@@ -183,7 +184,7 @@ def _lock_survival_study(study: str, tmp_path: Path) -> Path:
 
 
 def test_survival_cli_end_to_end_through_data_lock_gate(tmp_path, monkeypatch):
-    study = "PYTEST-SURV-E2E"
+    study = ten_tam("PYTEST-SURV-E2E")
     study_dir = REPO_ROOT / "exports" / study
     _rmtree_retry(study_dir)
     try:
@@ -226,7 +227,7 @@ def test_survival_cli_blocked_without_data_lock(tmp_path, monkeypatch):
     """Cùng cổng data-lock áp dụng cho nhánh sống còn — không phải đường vòng.
     G2/G4/G5 được duyệt hợp lệ (để chạm ĐÚNG cổng đang test, không bị chặn sớm
     hơn ở G2) nhưng dataset KHÔNG được khóa qua lock_analysis_dataset.py."""
-    study = "PYTEST-SURV-NOLOCK"
+    study = ten_tam("PYTEST-SURV-NOLOCK")
     study_dir = REPO_ROOT / "exports" / study
     _rmtree_retry(study_dir)
     try:

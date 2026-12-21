@@ -21,6 +21,8 @@ if str(TOOLS_DIR) not in sys.path:
 import gate_contract as GC  # noqa: E402
 import run_g9_auto as G9  # noqa: E402
 
+from tests.de_tai_tam import ten_tam  # noqa: E402
+
 
 def _configure_test_signing_key(tmp_path: Path, monkeypatch) -> None:
     key_path = tmp_path / "gate_approval_key"
@@ -96,7 +98,7 @@ _GUARDRAIL = {"passed": True, "errors": [], "warnings": []}
 def test_build_part8_checkpoint_text_alone_not_sufficient():
     """Checkpoint TEXT nói đã có IRB/SAP nhưng KHÔNG có approval_ledger.json —
     build_part8_gate_criteria() vẫn phải hiện '⚠ CHỜ BÁC SĨ', không phải '✅'."""
-    study = "PYTEST-G9-T1"
+    study = ten_tam("PYTEST-G9-T1")
     d = _study_dir(study)
     try:
         _write_artifacts_and_locked_text(study, d)
@@ -110,7 +112,7 @@ def test_build_part8_checkpoint_text_alone_not_sufficient():
 
 def test_build_part8_checkpoint_with_matching_ledger_passes(tmp_path, monkeypatch):
     """Checkpoint text + approval_ledger.json khớp hash → phải hiện '✅'."""
-    study = "PYTEST-G9-T2"
+    study = ten_tam("PYTEST-G9-T2")
     d = _study_dir(study)
     try:
         _configure_test_signing_key(tmp_path, monkeypatch)
@@ -126,7 +128,7 @@ def test_build_part8_checkpoint_with_matching_ledger_passes(tmp_path, monkeypatc
 def test_write_g9_checkpoint_pending_lists_gate_when_ledger_missing():
     """write_g9_checkpoint(): checkpoint text LOCKED nhưng KHÔNG có ledger →
     'pending' vẫn phải liệt kê G2/G4 chưa LOCKED (không được để lọt qua)."""
-    study = "PYTEST-G9-T3"
+    study = ten_tam("PYTEST-G9-T3")
     d = _study_dir(study)
     try:
         _write_artifacts_and_locked_text(study, d)
@@ -146,7 +148,7 @@ def test_write_g9_checkpoint_pending_lists_gate_when_ledger_missing():
 def test_write_g9_checkpoint_pending_clears_when_ledger_present(tmp_path, monkeypatch):
     """Cùng kịch bản trên nhưng CÓ ledger khớp hash → pending không còn liệt kê
     G2/G4 là 'chưa LOCKED'."""
-    study = "PYTEST-G9-T4"
+    study = ten_tam("PYTEST-G9-T4")
     d = _study_dir(study)
     try:
         _configure_test_signing_key(tmp_path, monkeypatch)

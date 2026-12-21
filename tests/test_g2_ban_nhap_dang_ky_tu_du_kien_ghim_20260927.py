@@ -16,10 +16,12 @@ import sys
 import time
 from pathlib import Path
 
+from tests.de_tai_tam import ten_tam  # noqa: E402
+
 REPO_ROOT = Path(__file__).resolve().parent.parent
 TOOLS_DIR = REPO_ROOT / "tools"
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-STUDY = "PYTEST-G2-TRDS-PINNED"
+STUDY = ten_tam("PYTEST-G2-TRDS-PINNED")
 
 
 def _run_g2() -> subprocess.CompletedProcess:

@@ -25,6 +25,7 @@ sys.path.insert(0, str(_REPO_ROOT))
 import gate_contract as GC  # noqa: E402
 
 from runtime.approval_ledger import ApprovalLedger  # noqa: E402
+from tests.de_tai_tam import ten_tam  # noqa: E402
 
 
 def _run(*extra, study="__g2gate_pytest__"):
@@ -105,7 +106,7 @@ class TestRunStatsG2Gate:
         07/10/2026 (thu hẹp nhánh tương thích G2 kiểu cũ): gói không attestation + checkpoint
         mất chỉ còn hợp lệ khi phê duyệt KÝ TRƯỚC mốc hợp đồng G2-2026.1 — phê duyệt ở đây ký
         trước mốc; ca ký SAU mốc: test kế tiếp."""
-        study = "__g2gate_pytest_real_approval__"
+        study = ten_tam("__g2gate_pytest_real_approval__")
         study_dir = _REPO_ROOT / "exports" / study
         shutil.rmtree(study_dir, ignore_errors=True)
         try:
@@ -122,7 +123,7 @@ class TestRunStatsG2Gate:
     def test_g2_ky_sau_moc_khong_attestation_van_bi_chan_du_co_co_irb(self, tmp_path, monkeypatch):
         """07/10/2026: phê duyệt ký SAU mốc hợp đồng G2-2026.1 trên gói KHÔNG attestation, checkpoint
         mất + cờ IRB ⇒ vẫn DỪNG ở G2 (hợp đồng chất lượng G2 không đạt) — trước đây nhánh kiểu cũ cho qua."""
-        study = "__g2gate_pytest_sau_moc__"
+        study = ten_tam("__g2gate_pytest_sau_moc__")
         study_dir = _REPO_ROOT / "exports" / study
         shutil.rmtree(study_dir, ignore_errors=True)
         try:

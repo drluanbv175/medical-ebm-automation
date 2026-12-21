@@ -203,13 +203,31 @@ def truc_ba_truc(tk: Dict[str, Any], gate: str, capa_mo: Optional[str],
     return _khong_do(f"không xác định được kết luận trách nhiệm {gate} ({ket!r}, {tt!r})")
 
 
-def truc_ma_tran(mt: Dict[str, Any], gate: str) -> TrucKq:
-    """Trục 2 từ JSON ma trận 8 nguyên tắc — chỉ các ô có khâu chịu trách nhiệm = `gate`."""
+def cho_chinh_chu_ky(pd: Any, gate: str) -> bool:
+    """Ô ma trận ⚪ chỉ vì CHỜ CHÍNH CHỮ KÝ của khâu `gate` (21/12/2026 — TN-DD-04 khép bằng chữ ký Hội đồng Y đức G2).
+
+    Đủ cả ba: phép đo có chủ riêng là `gate` (`KHAU_PHEP_DO`), trạng thái `chua_do`, và chi tiết mở đầu đúng tiền tố
+    hợp đồng `tam_nguyen_tac_de_cuong.CHO_CHU_KY_KHAU` + « <gate>». Thiếu một điều ⇒ False (⚪ vẫn chặn)."""
+    if not isinstance(pd, dict) or pd.get("trang_thai") != "chua_do" or KHAU_PHEP_DO.get(pd.get("ma")) != gate:
+        return False
+    import tam_nguyen_tac_de_cuong as T  # noqa: PLC0415
+
+    tien_to = f"{T.CHO_CHU_KY_KHAU} {gate}"
+    return any(str(x).startswith(tien_to) for x in pd.get("chi_tiet") or [])
+
+
+def truc_ma_tran(mt: Dict[str, Any], gate: str, truoc_ky: bool = False) -> TrucKq:
+    """Trục 2 từ JSON ma trận 8 nguyên tắc — chỉ các ô có khâu chịu trách nhiệm = `gate`.
+
+    `truoc_ky=True` (kiểm gói TRƯỚC khi trình): ô ⚪ chỉ chờ CHÍNH chữ ký của khâu (`cho_chinh_chu_ky`) là trạng thái
+    đúng của gói sắp trình ⇒ ghi chú, cùng cách trục ba_truc xử lý tiêu chí người chờ ký. Khi khoá (không `truoc_ky`)
+    ô đó vẫn ⚪ tới khi chữ ký có hiệu lực làm phép đo xanh."""
     o = mt.get("o") if isinstance(mt, dict) else None
     if not isinstance(o, dict):
         return _khong_do("ma trận 8 nguyên tắc sai dạng")
     do: List[str] = []
     chua_do: List[str] = []
+    ghi: List[str] = []
     for phan, hang in o.items():
         for nt, o_ in (hang.items() if isinstance(hang, dict) else ()):
             for pd in (o_ or {}).get("phep_do") or [] if isinstance(o_, dict) else []:
@@ -220,8 +238,11 @@ def truc_ma_tran(mt: Dict[str, Any], gate: str) -> TrucKq:
                     continue
                 ct = "; ".join(str(x) for x in pd.get("chi_tiet") or [])[:220]
                 dong = f"{pd.get('ma')} [{phan}×{nt}]: {ct or pd.get('ten') or ''}".strip()
+                if truoc_ky and cho_chinh_chu_ky(pd, gate):
+                    ghi.append(f"trước khi ký: {dong} — đúng trạng thái gói sắp trình")
+                    continue
                 (do if tt == "do" else chua_do).append(dong)
-    return _truc(do, chua_do)
+    return _truc(do, chua_do, ghi)
 
 
 def _cong_cua_thong_so(ts: Dict[str, Any]) -> List[str]:
@@ -484,13 +505,14 @@ def _nguon_nam_truc(gate: str, tk: Any, mt: Any, truc_khac: Dict[str, TrucKq], n
     else:
         for t, cots in COT_CUA_TRUC.items():
             for cot in cots:
-                tts = [_MAU_MT.get(pd.get("trang_thai"), "chua_do")
+                tts = [("cho_chu_ky" if cho_chinh_chu_ky(pd, gate) else _MAU_MT.get(pd.get("trang_thai"), "chua_do"))
                        for phan, hang in o.items() if isinstance(hang, dict)
                        for pd in ((hang.get(cot) or {}).get("phep_do") or [] if isinstance(hang.get(cot), dict) else [])
                        if isinstance(pd, dict) and khau_cua_phep_do(pd.get("ma"), phan) == gate]
                 tts = [x for x in tts if x != "kad"]
                 if tts:
-                    tt = "do" if "do" in tts else "chua_do" if "chua_do" in tts else "dat"
+                    tt = ("do" if "do" in tts else "chua_do" if "chua_do" in tts
+                          else "cho_chu_ky" if "cho_chu_ky" in tts else "dat")
                     them(t, f"ma trận — cột {cot}", tt, f"{len(tts)} phép đo của {gate}")
     bt = truc_khac.get("ba_truc") or {}
     ql = [x for x in list(bt.get("do") or []) if _la_qms(x)]
@@ -538,6 +560,8 @@ def truc_nam_truc(gate: str, tk: Any, mt: Any, truc_khac: Dict[str, TrucKq], *, 
         for x in ds:
             if x["tt"] == "cho_nguoi":
                 x["tt"] = "ghi" if truoc_ky else "do"
+            if x["tt"] == "cho_chu_ky":  # ô chờ CHÍNH chữ ký của khâu (21/12): trước ký ⇒ ghi chú; khoá ⇒ vẫn ⚪
+                x["tt"] = "ghi" if truoc_ky else "chua_do"
             if cho_qua and x["rieng"] and x["tt"] in ("do", "chua_do"):
                 x["tt"] = "ghi"
         xd = [x for x in ds if x["tt"] == "do"]
@@ -716,7 +740,8 @@ def danh_gia(study: str, gate: str, out_dir: Path, *, capa_mo: Optional[str] = N
     except Exception as exc:  # noqa: BLE001
         truc["ba_truc"] = _khong_do(f"trình ký {gate}: {type(exc).__name__}: {str(exc)[:160]}")
     tt, mt = bd.lay("ma_tran", study, out_dir)
-    truc["ma_tran"] = truc_ma_tran(mt, gate) if tt == "ok" else _khong_do(f"ma trận 8 nguyên tắc: {mt}")
+    truc["ma_tran"] = (truc_ma_tran(mt, gate, truoc_ky=truoc_ky) if tt == "ok"
+                       else _khong_do(f"ma trận 8 nguyên tắc: {mt}"))
     mt_nam = mt if tt == "ok" else None
     tt, ts = bd.lay("thong_so", study, out_dir)
     truc["nhat_quan"] = truc_nhat_quan(ts, gate) if tt == "ok" else _khong_do(f"nhất quán xuyên cổng: {ts}")

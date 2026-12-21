@@ -24,6 +24,8 @@ sys.path.insert(0, str(TOOLS_DIR))
 import g3_quality_gate as G3Q  # noqa: E402
 import run_g3_auto as G3  # noqa: E402
 
+from tests.de_tai_tam import ten_tam  # noqa: E402
+
 
 def _rmtree_retry(d: Path, attempts: int = 5, delay_s: float = 0.2) -> None:
     for _ in range(attempts):
@@ -1068,7 +1070,7 @@ def test_bang_do_nhay_duoc_boc_dung_so_o(tmp_path):
 
 class TestPipelineThatKhongDungFixtureGia:
     def test_rct_dat_auto10_qua_pipeline_that(self):
-        study = "TEST-AUDIT-G3-PIPELINE-RCT"
+        study = ten_tam("TEST-AUDIT-G3-PIPELINE-RCT")
         study_dir = REPO_ROOT / "exports" / study
         _rmtree_retry(study_dir)
         try:
@@ -1089,7 +1091,7 @@ class TestPipelineThatKhongDungFixtureGia:
     def test_sr_ma_khong_con_pass_gia_qua_pipeline_that(self):
         """Trước khi sửa: formula_used tự in 'RIS/TSA' vô điều kiện nên
         G3-AUTO-17 LUÔN PASS dù chưa ai tính RIS thật. Nay phải REVIEW."""
-        study = "TEST-AUDIT-G3-PIPELINE-SRMA"
+        study = ten_tam("TEST-AUDIT-G3-PIPELINE-SRMA")
         study_dir = REPO_ROOT / "exports" / study
         _rmtree_retry(study_dir)
         try:
@@ -1112,7 +1114,7 @@ class TestPipelineThatKhongDungFixtureGia:
         khiến G3-AUTO-17 KHÔNG BAO GIỜ đạt cho thiết kế định tính. Nay phải
         REVIEW vì thiếu quy tắc dừng bão hòa (lý do THẬT), rồi PASS khi được
         cấp quy tắc dừng — chứng minh không còn bị khóa cứng."""
-        study = "TEST-AUDIT-G3-PIPELINE-QUAL"
+        study = ten_tam("TEST-AUDIT-G3-PIPELINE-QUAL")
         study_dir = REPO_ROOT / "exports" / study
         _rmtree_retry(study_dir)
         try:

@@ -1,0 +1,221 @@
+{
+ "ghi_chu": "21/12/2026 — bác sĩ: «đừng để lỗi đồng bộ Onedrive» · «Sửa luôn test Repo». Đo 21/12: 56 thư mục PYTEST-*/TEST-* của bộ test đã lên máy chủ OneDrive rồi bị xoá; lượt test sau tạo LẠI đúng tên ⇒ HandleRecycledFile ⇒ OneDrive tự ngắt. Nay mọi đề tài tạm lấy tên qua tests/de_tai_tam.ten_tam (riêng mỗi test, mỗi lượt); chốt CanhTenTam (nối ở tests/conftest.py) đánh đỏ test tạo thư mục con của exports/ thật bằng tên cố định hoặc tên lặp; thư mục sót đủ cũ được dọn đầu lượt. Đột biến tương đương không ghi: bỏ `not p.is_dir()` ở don_thu_muc_sot (rmtree ignore_errors trên tệp thường vốn không xoá gì).",
+ "dot_bien": [
+  {
+   "ma": "DTT-BO-LEXISTS",
+   "chot": "[đề tài tạm 21/12] mkdir trên thư mục ĐÃ có bị tính là tạo mới",
+   "tep": "tests/de_tai_tam.py",
+   "cu": "if cha != self.exports or os.path.lexists(tuyet_doi):",
+   "moi": "if cha != self.exports:",
+   "test": "tests/test_de_tai_tam_20261221.py"
+  },
+  {
+   "ma": "DTT-BO-CHA-EXPORTS",
+   "chot": "[đề tài tạm 21/12] thư mục cháu/ngoài exports bị tính",
+   "tep": "tests/de_tai_tam.py",
+   "cu": "if cha != self.exports or os.path.lexists(tuyet_doi):",
+   "moi": "if os.path.lexists(tuyet_doi):",
+   "test": "tests/test_de_tai_tam_20261221.py"
+  },
+  {
+   "ma": "DTT-BO-KIEM-TEN-RIENG",
+   "chot": "[đề tài tạm 21/12] tên cố định không bị bắt",
+   "tep": "tests/de_tai_tam.py",
+   "cu": "        if not ten_rieng_moi_luot(ten):\n",
+   "moi": "        if False:\n",
+   "test": "tests/test_de_tai_tam_20261221.py"
+  },
+  {
+   "ma": "DTT-CHI-TEN-TAM",
+   "chot": "[đề tài tạm 21/12] tên canary riêng mỗi lượt bị bắt oan",
+   "tep": "tests/de_tai_tam.py",
+   "cu": "    return cua_luot_nay(ten) or any(k.match(ten) for k in KHUON_TEN_RIENG_CUA_CONG_CU)",
+   "moi": "    return cua_luot_nay(ten)",
+   "test": "tests/test_de_tai_tam_20261221.py"
+  },
+  {
+   "ma": "DTT-MOI-TEN-DEU-RIENG",
+   "chot": "[đề tài tạm 21/12] mọi tên đều được nhận là riêng",
+   "tep": "tests/de_tai_tam.py",
+   "cu": "    return cua_luot_nay(ten) or any(k.match(ten) for k in KHUON_TEN_RIENG_CUA_CONG_CU)",
+   "moi": "    return True",
+   "test": "tests/test_de_tai_tam_20261221.py"
+  },
+  {
+   "ma": "DTT-KHUON-CANARY-LONG",
+   "chot": "[đề tài tạm 21/12] khuôn canary nhận cả tên gốc cố định",
+   "tep": "tests/de_tai_tam.py",
+   "cu": "re.compile(r\"^CANARY-WIRING-NC-[A-Z0-9-]+?-\\d+-\\d{8}T\\d{6}Z-\\d+$\")",
+   "moi": "re.compile(r\"^CANARY-WIRING-NC-\")",
+   "test": "tests/test_de_tai_tam_20261221.py"
+  },
+  {
+   "ma": "DTT-BO-KIEM-LAP",
+   "chot": "[đề tài tạm 21/12] tạo LẠI tên vừa xoá trong cùng lượt không bị bắt",
+   "tep": "tests/de_tai_tam.py",
+   "cu": "        elif ten in self.da_tao:\n",
+   "moi": "        elif False:\n",
+   "test": "tests/test_de_tai_tam_20261221.py"
+  },
+  {
+   "ma": "DTT-BO-GHI-DA-TAO",
+   "chot": "[đề tài tạm 21/12] không ghi sổ tên đã tạo ⇒ mất phép bắt lặp",
+   "tep": "tests/de_tai_tam.py",
+   "cu": "        self.da_tao.add(ten)\n",
+   "moi": "        pass\n",
+   "test": "tests/test_de_tai_tam_20261221.py"
+  },
+  {
+   "ma": "DTT-BO-GHI-NHO",
+   "chot": "[đề tài tạm 21/12] mỗi lần gọi một tên mới ⇒ fixture và thân test lệch tên",
+   "tep": "tests/de_tai_tam.py",
+   "cu": "    if khoa not in _GHI_NHO:\n",
+   "moi": "    if True:\n",
+   "test": "tests/test_de_tai_tam_20261221.py"
+  },
+  {
+   "ma": "DTT-GHI-NHO-BO-TEST",
+   "chot": "[đề tài tạm 21/12] bỏ nodeid khỏi khoá ⇒ test khác dùng LẠI tên",
+   "tep": "tests/de_tai_tam.py",
+   "cu": "    khoa = (_test_dang_chay(), goc)\n",
+   "moi": "    khoa = (\"\", goc)\n",
+   "test": "tests/test_de_tai_tam_20261221.py"
+  },
+  {
+   "ma": "DTT-NODEID-CO-PHA",
+   "chot": "[đề tài tạm 21/12] nodeid giữ phần «(setup|call|teardown)» ⇒ fixture và thân test lệch tên",
+   "tep": "tests/de_tai_tam.py",
+   "cu": "    return t.rsplit(\" (\", 1)[0] if t else \"\"",
+   "moi": "    return t",
+   "test": "tests/test_de_tai_tam_20261221.py"
+  },
+  {
+   "ma": "DTT-GOC-RONG",
+   "chot": "[đề tài tạm 21/12] gốc rỗng không bị từ chối",
+   "tep": "tests/de_tai_tam.py",
+   "cu": "        raise ValueError(\"ten_tam cần một gốc tên không rỗng\")",
+   "moi": "        pass",
+   "test": "tests/test_de_tai_tam_20261221.py"
+  },
+  {
+   "ma": "DTT-LUOT-KHAC-CUNG-NHAN",
+   "chot": "[đề tài tạm 21/12] tên của lượt KHÁC được nhận như của lượt này",
+   "tep": "tests/de_tai_tam.py",
+   "cu": "    return bool(m) and m.group(\"dau\") == DAU_LUOT",
+   "moi": "    return bool(m)",
+   "test": "tests/test_de_tai_tam_20261221.py"
+  },
+  {
+   "ma": "DTT-DAU-LUOT-8-KY-TU",
+   "chot": "[đề tài tạm 21/12] dấu lượt sai độ dài ⇒ khuôn không khớp",
+   "tep": "tests/de_tai_tam.py",
+   "cu": "_base36(os.getpid(), 2)",
+   "moi": "_base36(os.getpid(), 3)",
+   "test": "tests/test_de_tai_tam_20261221.py"
+  },
+  {
+   "ma": "DTT-DON-CA-LUOT-NAY",
+   "chot": "[đề tài tạm 21/12] dọn sót xoá cả thư mục của lượt đang chạy",
+   "tep": "tests/de_tai_tam.py",
+   "cu": "if not m or m.group(\"dau\") == DAU_LUOT or p.is_symlink()",
+   "moi": "if not m or p.is_symlink()",
+   "test": "tests/test_de_tai_tam_20261221.py"
+  },
+  {
+   "ma": "DTT-DON-BO-TUOI",
+   "chot": "[đề tài tạm 21/12] dọn sót xoá thư mục còn mới (lượt song song)",
+   "tep": "tests/de_tai_tam.py",
+   "cu": "            if bay_gio - p.stat().st_mtime < han_giay:\n",
+   "moi": "            if False:\n",
+   "test": "tests/test_de_tai_tam_20261221.py"
+  },
+  {
+   "ma": "DTT-DON-BO-KHUON",
+   "chot": "[đề tài tạm 21/12] dọn sót đụng thư mục khác khuôn (đề tài thật)",
+   "tep": "tests/de_tai_tam.py",
+   "cu": "        if not m or m.group",
+   "moi": "        if m is None and False or m.group",
+   "test": "tests/test_de_tai_tam_20261221.py"
+  },
+  {
+   "ma": "DTT-RUT-CA-TEST-KHAC",
+   "chot": "[đề tài tạm 21/12] rút vi phạm của test khác vào test này",
+   "tep": "tests/de_tai_tam.py",
+   "cu": "        cua, con = [v for v in self.vi_pham if v.test == nodeid], [v for v in self.vi_pham if v.test != nodeid]",
+   "moi": "        cua, con = list(self.vi_pham), []",
+   "test": "tests/test_de_tai_tam_20261221.py"
+  },
+  {
+   "ma": "DTT-RUT-TAT-CA-RONG",
+   "chot": "[đề tài tạm 21/12] vi phạm ngoài mọi test bị nuốt",
+   "tep": "tests/de_tai_tam.py",
+   "cu": "        ra, self.vi_pham[:] = list(self.vi_pham), []",
+   "moi": "        ra = []",
+   "test": "tests/test_de_tai_tam_20261221.py"
+  },
+  {
+   "ma": "DTT-NHAN-MOI-SU-KIEN",
+   "chot": "[đề tài tạm 21/12] sự kiện không phải tạo thư mục bị tính",
+   "tep": "tests/de_tai_tam.py",
+   "cu": "        if su_kien != \"os.mkdir\" or not tham_so:\n            return\n        try:",
+   "moi": "        if not tham_so:\n            return\n        try:",
+   "test": "tests/test_de_tai_tam_20261221.py"
+  },
+  {
+   "ma": "DTT-KHONG-GAN-MOC",
+   "chot": "[đề tài tạm 21/12] không gắn móc audit",
+   "tep": "tests/de_tai_tam.py",
+   "cu": "        sys.addaudithook(_moc)\n",
+   "moi": "        pass\n",
+   "test": "tests/test_de_tai_tam_20261221.py"
+  },
+  {
+   "ma": "DTT-CF-BO-DON-SOT",
+   "chot": "[đề tài tạm 21/12] conftest không dọn thư mục sót",
+   "tep": "tests/conftest.py",
+   "cu": "DTT.don_thu_muc_sot(_EXPORTS_THAT)\n",
+   "moi": "pass\n",
+   "test": "tests/test_de_tai_tam_20261221.py"
+  },
+  {
+   "ma": "DTT-CF-KHONG-DANG-KY",
+   "chot": "[đề tài tạm 21/12] conftest không đăng ký chốt",
+   "tep": "tests/conftest.py",
+   "cu": "_CANH_TEN_TAM = DTT.dang_ky(DTT.CanhTenTam(_EXPORTS_THAT))",
+   "moi": "_CANH_TEN_TAM = DTT.CanhTenTam(_EXPORTS_THAT)",
+   "test": "tests/test_de_tai_tam_20261221.py"
+  },
+  {
+   "ma": "DTT-CF-SAI-EXPORTS",
+   "chot": "[đề tài tạm 21/12] chốt canh sai thư mục exports",
+   "tep": "tests/conftest.py",
+   "cu": "_CANH_TEN_TAM = DTT.dang_ky(DTT.CanhTenTam(_EXPORTS_THAT))",
+   "moi": "_CANH_TEN_TAM = DTT.dang_ky(DTT.CanhTenTam(_EXPORTS_THAT.parent / \"exports-khac\"))",
+   "test": "tests/test_de_tai_tam_20261221.py"
+  },
+  {
+   "ma": "DTT-CF-LOGSTART",
+   "chot": "[đề tài tạm 21/12] logstart không gắn test đang chạy",
+   "tep": "tests/conftest.py",
+   "cu": "    for canh in (*cac_canh(), *CBM.cac_canh(), *DTT.cac_canh()):\n        canh.test_dang_chay = nodeid",
+   "moi": "    for canh in (*cac_canh(), *CBM.cac_canh()):\n        canh.test_dang_chay = nodeid",
+   "test": "tests/test_de_tai_tam_20261221.py"
+  },
+  {
+   "ma": "DTT-CF-MAKEREPORT",
+   "chot": "[đề tài tạm 21/12] makereport không đánh đỏ test vi phạm",
+   "tep": "tests/conftest.py",
+   "cu": "    ten_tam_sai = [v for canh in DTT.cac_canh() for v in canh.rut_cua_test(item.nodeid)]",
+   "moi": "    ten_tam_sai = []",
+   "test": "tests/test_de_tai_tam_20261221.py"
+  },
+  {
+   "ma": "DTT-CF-SESSIONFINISH",
+   "chot": "[đề tài tạm 21/12] cuối lượt không rút vi phạm ngoài test",
+   "tep": "tests/conftest.py",
+   "cu": "    ten_tam_ngoai = [v for canh in DTT.cac_canh() for v in canh.rut_tat_ca()]",
+   "moi": "    ten_tam_ngoai = []",
+   "test": "tests/test_de_tai_tam_20261221.py"
+  }
+ ]
+}

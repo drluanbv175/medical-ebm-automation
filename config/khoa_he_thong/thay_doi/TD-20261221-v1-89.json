@@ -1,0 +1,25 @@
+{
+ "ma": "TD-20261221-v1-89",
+ "phien_ban": 1,
+ "luc": "2026-12-21T05:46:57Z",
+ "ly_do": "TQ-11 sửa Q1-D: LH-01 đóng vòng tính từ lần khoá lọt lỗi — bác sĩ duyệt nguyên văn «Duyệt A» (20/12/2026)",
+ "tep": [
+  "tools/so_khoa.py",
+  "tests/test_so_khoa_gio_loi_lot_khoa_20261220.py",
+  "config/dot_bien/so-khoa-gio-loi-lot-khoa-20261220.json",
+  "tests/test_so_khoa_nguyen_nhan_mo_20261203.py",
+  "tests/test_so_khoa_dong_vong_co_che_20261214.py",
+  "config/dot_bien_thoi_gian.json"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "7594bbd89582b20f28310cc871f8939e8997e379"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

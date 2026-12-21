@@ -25,6 +25,7 @@ import gate_contract as GC  # noqa: E402
 import run_g10_assemble as G10  # noqa: E402
 
 from tests._khau_truoc_da_khoa import gia_dinh_khau_truoc_da_khoa  # noqa: E402 — chốt thứ tự khâu 29/11/2026
+from tests.de_tai_tam import ten_tam  # noqa: E402
 
 
 def _complete_readiness(study: str) -> dict:
@@ -393,7 +394,7 @@ def test_gate_contract_requires_pi_for_g10():
 
 
 def test_approve_gate_rejects_non_checkpoint_artifact_for_g10(monkeypatch, capsys):
-    study = "PYTEST-G10-WRONG-ARTIFACT"
+    study = ten_tam("PYTEST-G10-WRONG-ARTIFACT")
     # Tiền đề: khâu trước đã khoá — để lời từ chối đến từ LUẬT ARTIFACT G10 đang kiểm, không phải chốt thứ tự khâu.
     gia_dinh_khau_truoc_da_khoa(monkeypatch)
     out_dir = REPO_ROOT / "exports" / study
@@ -428,7 +429,7 @@ def test_approve_gate_rejects_non_checkpoint_artifact_for_g10(monkeypatch, capsy
 def test_approve_gate_signs_ready_g10_checkpoint_only_in_synthetic_test(
     tmp_path, monkeypatch
 ):
-    study = "PYTEST-G10-APPROVE-READY"
+    study = ten_tam("PYTEST-G10-APPROVE-READY")
     out_dir = REPO_ROOT / "exports" / study
     shutil.rmtree(out_dir, ignore_errors=True)
     out_dir.mkdir(parents=True)

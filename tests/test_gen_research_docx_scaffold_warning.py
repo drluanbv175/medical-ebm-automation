@@ -24,6 +24,8 @@ docx = pytest.importorskip("docx", reason="python-docx chưa cài — bỏ qua t
 
 import gen_research_docx as G  # noqa: E402
 
+from tests.de_tai_tam import ten_tam  # noqa: E402
+
 
 def _rmtree_retry(d: Path, attempts: int = 5, delay_s: float = 0.2) -> None:
     for _ in range(attempts):
@@ -47,7 +49,7 @@ def _doc_text(path: str) -> str:
 
 
 def test_ethics_docx_warns_it_is_not_the_ledger_artifact():
-    study = "TEST-A5FDE306-ETHICS"
+    study = ten_tam("TEST-A5FDE306-ETHICS")
     d = _study_dir(study)
     try:
         gen = G.ResearchDocxGenerator(study_name=study)
@@ -61,7 +63,7 @@ def test_ethics_docx_warns_it_is_not_the_ledger_artifact():
 
 
 def test_sap_docx_warns_it_is_not_the_ledger_artifact():
-    study = "TEST-A5FDE306-SAP"
+    study = ten_tam("TEST-A5FDE306-SAP")
     d = _study_dir(study)
     try:
         gen = G.ResearchDocxGenerator(study_name=study)
@@ -77,7 +79,7 @@ def test_sap_docx_warns_it_is_not_the_ledger_artifact():
 def test_ethics_docx_filename_unchanged_does_not_collide_with_ledger_artifact_name():
     # Bất biến CỐT LÕI của bản vá: KHÔNG đổi tên để "khớp" Scheme B — nếu ai đó sau
     # này vô tình đổi lại, test này sẽ bắt hồi quy (nguy cơ ghi đè nhầm bản đã khóa).
-    study = "TEST-A5FDE306-NAME"
+    study = ten_tam("TEST-A5FDE306-NAME")
     d = _study_dir(study)
     try:
         gen = G.ResearchDocxGenerator(study_name=study)

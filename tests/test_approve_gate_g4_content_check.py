@@ -33,6 +33,7 @@ import approve_gate as AG  # noqa: E402
 import run_g4_auto as G4  # noqa: E402
 
 from tests._khau_truoc_da_khoa import lenh_approve_gate_khau_truoc_da_khoa  # noqa: E402 — chốt thứ tự 29/11/2026
+from tests.de_tai_tam import ten_tam  # noqa: E402
 
 
 def _rmtree_retry(d: Path, attempts: int = 5, delay_s: float = 0.2) -> None:
@@ -90,7 +91,7 @@ def test_qualitative_design_still_checked_no_crash():
 
 
 def test_cli_refuses_to_sign_fresh_sap_and_writes_no_ledger(tmp_path, monkeypatch):
-    study = "TEST-VONG15-G4-CONTENT-CHECK"
+    study = ten_tam("TEST-VONG15-G4-CONTENT-CHECK")
     study_dir = REPO_ROOT / "exports" / study
     _rmtree_retry(study_dir)
     study_dir.mkdir(parents=True)

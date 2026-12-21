@@ -33,6 +33,7 @@ if str(TOOLS_DIR) not in sys.path:
 
 import run_g8_auto as G8  # noqa: E402
 
+from tests.de_tai_tam import ten_tam  # noqa: E402
 from tests.test_g10_submission_gate_required import (  # noqa: E402
     _configure_test_signing_key,
     _write_clean_citation_artifact,
@@ -77,7 +78,7 @@ _STAT_CHECK = G8.check_statistical_integrity(_BASE_GATES)
 
 class TestCitationCheckUsesRealA12Gate:
     def test_no_a12_artifact_means_pmid_item_fails_despite_g0_existing(self):
-        study = "PYTEST-G8-A12-T1"
+        study = ten_tam("PYTEST-G8-A12-T1")
         d = _study_dir(study)
         try:
             # G0 checkpoint TỒN TẠI (từng khiến item cũ luôn PASS) nhưng KHÔNG
@@ -94,7 +95,7 @@ class TestCitationCheckUsesRealA12Gate:
             _rmtree_retry(d)
 
     def test_clean_a12_artifact_makes_both_items_pass(self, tmp_path, monkeypatch):
-        study = "PYTEST-G8-A12-T2"
+        study = ten_tam("PYTEST-G8-A12-T2")
         d = _study_dir(study)
         try:
             # Khóa ký TEST (vá 2026-08-17): receipt A12 phải mang chữ ký khớp khóa
@@ -133,7 +134,7 @@ class TestGateCriteriaSingleSourceOfTruth:
     def test_gate_criteria_dict_drives_phan7_table_not_recomputed(self):
         """gate_criteria=None (mặc định) tính lại như cũ; gate_criteria truyền
         vào PHẢI được dùng nguyên trạng, kể cả khi mâu thuẫn với gates dict."""
-        study = "PYTEST-G8-GC-T1"
+        study = ten_tam("PYTEST-G8-GC-T1")
         d = _study_dir(study)
         try:
             gate_criteria_all_false = {
@@ -153,7 +154,7 @@ class TestGateCriteriaSingleSourceOfTruth:
             _rmtree_retry(d)
 
     def test_results_final_appears_in_mandatory_table(self):
-        study = "PYTEST-G8-GC-T2"
+        study = ten_tam("PYTEST-G8-GC-T2")
         d = _study_dir(study)
         try:
             gate_criteria = {
@@ -171,7 +172,7 @@ class TestGateCriteriaSingleSourceOfTruth:
             _rmtree_retry(d)
 
     def test_results_final_missing_shows_nd_and_blocks(self):
-        study = "PYTEST-G8-GC-T3"
+        study = ten_tam("PYTEST-G8-GC-T3")
         d = _study_dir(study)
         try:
             gate_criteria = {
@@ -287,7 +288,7 @@ class TestPresubmissionCoiCoverLetterUseRealGateParams:
                            "checked": 5, "total": 5, "items": [],
                            "specialist_module_checklist": None}
         full_stat_check = {"passed_count": 5, "total_checks": 5, "overall": "OK", "warnings": []}
-        study = "PYTEST-G8-CEILING-T1"
+        study = ten_tam("PYTEST-G8-CEILING-T1")
         d = _study_dir(study)
         try:
             # Khóa ký TEST (vá 2026-08-17) — cùng lý do với TestCitationCheckUsesRealA12Gate.

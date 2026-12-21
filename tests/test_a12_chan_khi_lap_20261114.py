@@ -26,6 +26,7 @@ import kiem_a12_khop_bien_nhan as KA12  # noqa: E402
 import kiem_chi_tiet_he_nghien_cuu as K  # noqa: E402
 import run_g10_assemble as G10  # noqa: E402
 
+from tests.de_tai_tam import ten_tam  # noqa: E402
 from tests.test_g10_assemble import _write_cross_sectional_fixture  # noqa: E402
 from tests.test_g10_submission_gate_required import (  # noqa: E402
     _configure_test_signing_key,
@@ -88,7 +89,7 @@ def test_ma_ly_do_moi_rieng_biet_va_la_viec_may_lam_duoc():
 
 
 def test_lap_moi_mo_ta_lech_bi_chan_co_needs_input_va_bieu_ngu(tmp_path, monkeypatch):
-    study = "PYTEST-A12LAP-LECH"
+    study = ten_tam("PYTEST-A12LAP-LECH")
     d = _de_tai(tmp_path, monkeypatch, study, lech=True)
     try:
         assert KA12.doi_chieu(study, d)["trang_thai"] == "LECH"
@@ -105,7 +106,7 @@ def test_lap_moi_mo_ta_lech_bi_chan_co_needs_input_va_bieu_ngu(tmp_path, monkeyp
 
 
 def test_lap_moi_mo_ta_khop_khong_bi_chan(tmp_path, monkeypatch):
-    study = "PYTEST-A12LAP-KHOP"
+    study = ten_tam("PYTEST-A12LAP-KHOP")
     d = _de_tai(tmp_path, monkeypatch, study, lech=False)
     try:
         assert KA12.doi_chieu(study, d)["trang_thai"] == "KHOP"
@@ -115,7 +116,7 @@ def test_lap_moi_mo_ta_khop_khong_bi_chan(tmp_path, monkeypatch):
 
 
 def test_khong_do_duoc_khong_chan_o_luat_nay(tmp_path, monkeypatch, capsys):
-    study = "PYTEST-A12LAP-KDD"
+    study = ten_tam("PYTEST-A12LAP-KDD")
     d = _de_tai(tmp_path, monkeypatch, study, lech=None)
     try:
         assert KA12.doi_chieu(study, d)["trang_thai"] == "KHONG_DO_DUOC"
@@ -126,7 +127,7 @@ def test_khong_do_duoc_khong_chan_o_luat_nay(tmp_path, monkeypatch, capsys):
 
 
 def test_co_bo_qua_cho_lap_nhap_va_ghi_bypass_notes(tmp_path, monkeypatch):
-    study = "PYTEST-A12LAP-BOQUA"
+    study = ten_tam("PYTEST-A12LAP-BOQUA")
     d = _de_tai(tmp_path, monkeypatch, study, lech=True)
     try:
         rc = _run_main(study, ["--i-know-citations-not-verified"])
@@ -139,7 +140,7 @@ def test_co_bo_qua_cho_lap_nhap_va_ghi_bypass_notes(tmp_path, monkeypatch):
 
 def test_cham_song_khong_doi_citation_verification_ok_van_dat_khi_chi_lech_mo_ta(tmp_path, monkeypatch):
     """G10-AUTO-05 (g10_quality_gate) gọi citation_verification_ok — luật mới KHÔNG được len vào phép chấm sống."""
-    study = "PYTEST-A12LAP-SONG"
+    study = ten_tam("PYTEST-A12LAP-SONG")
     d = _de_tai(tmp_path, monkeypatch, study, lech=True)
     try:
         assert KA12.doi_chieu(study, d)["trang_thai"] == "LECH"
@@ -151,7 +152,7 @@ def test_cham_song_khong_doi_citation_verification_ok_van_dat_khi_chi_lech_mo_ta
 
 def test_g10_da_khoa_tra_ve_truoc_luat_moi(tmp_path, monkeypatch):
     """Gói đã khoá hợp lệ (như C1a) trả EXIT_OK ở nhánh sớm — không lắp lại, luật mô tả A12 không chạy tới."""
-    study = "PYTEST-A12LAP-KHOA"
+    study = ten_tam("PYTEST-A12LAP-KHOA")
     d = _de_tai(tmp_path, monkeypatch, study, lech=True)
     try:
         (d / G10.G10Q.CHECKPOINT_JSON).write_text("{}", encoding="utf-8", newline="\n")
@@ -269,7 +270,7 @@ def test_khong_co_loi_khai_nao_kiem_duoc_la_khong_do_duoc(tmp_path):
 
 def test_lap_moi_khong_khai_so_pmid_thoi_diem_sai_bi_chan(tmp_path, monkeypatch):
     """Ca bình duyệt PR #227 nêu: «9 PMIDs»/«9 bài» kèm thời điểm sai từng ra KHÔNG ĐO ĐƯỢC ⇒ main() trả 0."""
-    study = "PYTEST-A12LAP-MOC"
+    study = ten_tam("PYTEST-A12LAP-MOC")
     d = _de_tai(tmp_path, monkeypatch, study, lech=None)
     try:
         _chen_muc_bang_chung(d, study, "| Rút bài + metadata 9 bài | `tools/check_citations.py` | "
@@ -285,7 +286,7 @@ def test_lap_moi_khong_khai_so_pmid_thoi_diem_sai_bi_chan(tmp_path, monkeypatch)
 
 def test_lap_moi_khai_dung_kem_ghi_chu_khong_bi_chan(tmp_path, monkeypatch):
     """Mô tả khai ĐÚNG số PMID kèm ghi chú «0 PMID bị rút» không được chặn lắp (bản cũ chặn sai, mã 2)."""
-    study = "PYTEST-A12LAP-GHICHU"
+    study = ten_tam("PYTEST-A12LAP-GHICHU")
     d = _de_tai(tmp_path, monkeypatch, study, lech=None)
     try:
         n = _so_pmid_bien_nhan(d)

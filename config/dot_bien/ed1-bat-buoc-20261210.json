@@ -5,8 +5,8 @@
    "ma": "ED1-MAC-DINH-BAT",
    "chot": "[YC-22] cờ ed1 BẬT mặc định",
    "tep": "tools/gate_contract.py",
-   "cu": "    return os.environ.get(ED1_BAT_BUOC_ENV, \"1\").strip().casefold() not in _ED1_GIA_TRI_TAT",
-   "moi": "    return os.environ.get(ED1_BAT_BUOC_ENV, \"0\").strip().casefold() not in _ED1_GIA_TRI_TAT",
+   "cu": "    tat = os.environ.get(ED1_BAT_BUOC_ENV, \"1\").strip().casefold() in _ED1_GIA_TRI_TAT",
+   "moi": "    tat = os.environ.get(ED1_BAT_BUOC_ENV, \"0\").strip().casefold() in _ED1_GIA_TRI_TAT",
    "test": "tests/test_ed1_bat_buoc_yc22_20261210.py"
   },
   {

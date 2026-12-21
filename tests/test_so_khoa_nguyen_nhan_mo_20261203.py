@@ -56,6 +56,14 @@ def _ngoai_tuyen(monkeypatch):
 
 
 @pytest.fixture()
+def bien_phap_co_truoc_khoa(monkeypatch):
+    """20/12/2026 — LH-01 là lỗi LỌT KHOÁ: giờ lỗi = lần khoá cuối của khâu (so_khoa.gio_loi), không phải giờ mở. Đề tài
+    của kịch bản khoá lúc TRUOC (02/12), trước mốc chung 03/12 ⇒ «biện pháp đã hiệu lực lúc lỗi xảy ra» cần một mốc
+    LH-01 có TRƯỚC lần khoá. Ghim mốc đó cho các test đếm tái diễn/biện pháp hỏng (khẳng định giữ nguyên)."""
+    monkeypatch.setitem(K.BIEN_PHAP_TU, "LH-01", ["2026-12-01T00:00:00Z"])
+
+
+@pytest.fixture()
 def dong_ho(monkeypatch):
     """Đồng hồ điều khiển được: vết kiểm toán lấy giờ từ Q.bay_gio lúc ghi."""
     gio = [TRUOC]
@@ -203,7 +211,7 @@ def test_loi_he_thong_sau_moc_la_khong_dat(goc, dong_ho):
     assert kq["lap_lai_cung_loai"] == {}
 
 
-def test_tai_dien_cung_co_che_tren_de_tai_khac_bao_do(goc, dong_ho):
+def test_tai_dien_cung_co_che_tren_de_tai_khac_bao_do(goc, dong_ho, bien_phap_co_truoc_khoa):
     q1, q2 = Q.thu_muc_qms(ST1, goc), Q.thu_muc_qms(ST2, goc)
     ma1 = _capa(q1, ST1, vd="VD-09")
     K.mo(q1, "G0", ma1, TN, "sửa trích dẫn", nguyen_nhan=_lh())  # đường nền (trước mốc)
@@ -221,7 +229,7 @@ def test_tai_dien_cung_co_che_tren_de_tai_khac_bao_do(goc, dong_ho):
     assert len(kq1["theo_co_che"]["LH-01"]) == 2
 
 
-def test_khac_co_che_khong_tinh_tai_dien(goc, dong_ho):
+def test_khac_co_che_khong_tinh_tai_dien(goc, dong_ho, bien_phap_co_truoc_khoa):
     q1, q2 = Q.thu_muc_qms(ST1, goc), Q.thu_muc_qms(ST2, goc)
     K.mo(q1, "G0", _capa(q1, ST1), TN, "sửa", nguyen_nhan=_lh("LH-02", "ghi đè"))
     dong_ho[0] = SAU
@@ -230,7 +238,7 @@ def test_khac_co_che_khong_tinh_tai_dien(goc, dong_ho):
     assert kq["ket"] == "KHONG_DAT" and "TÁI DIỄN" not in kq["do"][0] and kq["lap_lai_cung_loai"] == {}
 
 
-def test_mot_capa_mo_nhieu_khau_la_mot_lan_loi(goc, dong_ho):
+def test_mot_capa_mo_nhieu_khau_la_mot_lan_loi(goc, dong_ho, bien_phap_co_truoc_khoa):
     q = Q.thu_muc_qms(ST1, goc)
     ma = _capa(q, ST1)
     dong_ho[0] = SAU
@@ -355,7 +363,7 @@ def test_cli_phan_loai_mo_chay_thu_roi_ghi(goc, monkeypatch, capsys):
     assert K.main(lenh + ["--ghi"]) == 2  # lần hai bị từ chối
 
 
-def test_cli_hieu_luc_ma_thoat_theo_ket_luan(goc, dong_ho, monkeypatch, capsys):
+def test_cli_hieu_luc_ma_thoat_theo_ket_luan(goc, dong_ho, monkeypatch, capsys, bien_phap_co_truoc_khoa):
     monkeypatch.setattr(Q, "BASE", goc)
     q = Q.thu_muc_qms(ST1, goc)
     ma = _capa(q, ST1)

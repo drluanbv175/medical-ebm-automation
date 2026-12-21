@@ -1,0 +1,101 @@
+{
+ "ghi_chu": "21/12/2026 — kiểm tra toàn diện: TN-DD-04 («ĐẠT CÓ ĐIỀU KIỆN» của FINER đạo đức G0) khép bằng CHÍNH chữ ký Hội đồng Y đức G2 — hết vòng khoá chết gói ký G2 không bao giờ đạt chuẩn khoá để trình; N4 governor in nhãn chuẩn khoá cạnh ba trục.",
+ "dot_bien": [
+  {
+   "ma": "TNDD04-XANH-KHONG-CAN-KY",
+   "chot": "[TN-DD-04 21/12] «ĐẠT CÓ ĐIỀU KIỆN» xanh dù chưa có chữ ký G2",
+   "tep": "tools/tam_nguyen_tac_de_cuong.py",
+   "cu": "    if ky is True:\n        return _kq(ma, ten, p, nt, XANH, ly, [\"điều kiện đã khép",
+   "moi": "    if True:\n        return _kq(ma, ten, p, nt, XANH, ly, [\"điều kiện đã khép",
+   "test": "tests/test_tn_dd_04_khep_bang_chu_ky_20261221.py"
+  },
+  {
+   "ma": "TNDD04-LOI-THANH-XANH",
+   "chot": "[TN-DD-04 21/12] không kiểm được chữ ký G2 mà ô vẫn được tính",
+   "tep": "tools/tam_nguyen_tac_de_cuong.py",
+   "cu": "    if isinstance(ky, Exception):\n        return _kq(ma, ten, p, nt, CHUA_DO, ly,",
+   "moi": "    if isinstance(ky, Exception):\n        return _kq(ma, ten, p, nt, XANH, ly,",
+   "test": "tests/test_tn_dd_04_khep_bang_chu_ky_20261221.py"
+  },
+  {
+   "ma": "TNDD04-HOI-MOI-GIA-TRI",
+   "chot": "[TN-DD-04 21/12] mọi giá trị FINER (kể cả chưa chốt) đều thành «chờ chữ ký G2»",
+   "tep": "tools/tam_nguyen_tac_de_cuong.py",
+   "cu": "            or not _nfc(gia_tri).strip().upper().startswith(\"ĐẠT CÓ ĐIỀU KIỆN\")):",
+   "moi": "            or False):",
+   "test": "tests/test_tn_dd_04_khep_bang_chu_ky_20261221.py"
+  },
+  {
+   "ma": "TNDD04-SAI-TEP-KY",
+   "chot": "[TN-DD-04 21/12] chữ ký G2 đọc trên tệp khác hồ sơ đạo đức",
+   "tep": "tools/tam_nguyen_tac_de_cuong.py",
+   "cu": "TEP_KY_G2 = \"G2_A3_ETHICS_PACKAGE_{study}.md\"",
+   "moi": "TEP_KY_G2 = \"G2_checkpoint.json\"",
+   "test": "tests/test_tn_dd_04_khep_bang_chu_ky_20261221.py"
+  },
+  {
+   "ma": "CKCHUKY-BO-TRUOC-KY",
+   "chot": "[TN-DD-04 21/12] ô chờ chữ ký thành ghi chú cả khi KHOÁ (không chỉ trước ký)",
+   "tep": "tools/chuan_khoa.py",
+   "cu": "                if truoc_ky and cho_chinh_chu_ky(pd, gate):",
+   "moi": "                if cho_chinh_chu_ky(pd, gate):",
+   "test": "tests/test_tn_dd_04_khep_bang_chu_ky_20261221.py"
+  },
+  {
+   "ma": "CKCHUKY-BO-TIEN-TO",
+   "chot": "[TN-DD-04 21/12] mọi ⚪ của phép đo có chủ riêng (kể cả G0 chưa chốt) thành ghi chú trước ký",
+   "tep": "tools/chuan_khoa.py",
+   "cu": "    return any(str(x).startswith(tien_to) for x in pd.get(\"chi_tiet\") or [])",
+   "moi": "    return True",
+   "test": "tests/test_tn_dd_04_khep_bang_chu_ky_20261221.py"
+  },
+  {
+   "ma": "CKCHUKY-BO-KHAU",
+   "chot": "[TN-DD-04 21/12] ô chờ chữ ký của khâu KHÁC được coi là chờ chữ ký khâu này",
+   "tep": "tools/chuan_khoa.py",
+   "cu": "    if not isinstance(pd, dict) or pd.get(\"trang_thai\") != \"chua_do\" or KHAU_PHEP_DO.get(pd.get(\"ma\")) != gate:",
+   "moi": "    if not isinstance(pd, dict) or pd.get(\"trang_thai\") != \"chua_do\" or pd.get(\"ma\") not in KHAU_PHEP_DO:",
+   "test": "tests/test_tn_dd_04_khep_bang_chu_ky_20261221.py"
+  },
+  {
+   "ma": "CKCHUKY-DO-THANH-GHI",
+   "chot": "[TN-DD-04 21/12] ô 🔴 mang tiền tố chờ chữ ký thành ghi chú",
+   "tep": "tools/chuan_khoa.py",
+   "cu": "    if not isinstance(pd, dict) or pd.get(\"trang_thai\") != \"chua_do\" or KHAU_PHEP_DO.get(pd.get(\"ma\")) != gate:",
+   "moi": "    if not isinstance(pd, dict) or KHAU_PHEP_DO.get(pd.get(\"ma\")) != gate:",
+   "test": "tests/test_tn_dd_04_khep_bang_chu_ky_20261221.py"
+  },
+  {
+   "ma": "CKCHUKY-NAM-TRUC-KHOA",
+   "chot": "[TN-DD-04 21/12] năm trục: ô chờ chữ ký thành ghi chú cả khi KHOÁ",
+   "tep": "tools/chuan_khoa.py",
+   "cu": "                x[\"tt\"] = \"ghi\" if truoc_ky else \"chua_do\"",
+   "moi": "                x[\"tt\"] = \"ghi\"",
+   "test": "tests/test_tn_dd_04_khep_bang_chu_ky_20261221.py"
+  },
+  {
+   "ma": "CKCHUKY-NAM-TRUC-TRUOC-KY",
+   "chot": "[TN-DD-04 21/12] năm trục: ô chờ chữ ký vẫn ⚪ khi kiểm trước ký (vòng khoá chết cũ)",
+   "tep": "tools/chuan_khoa.py",
+   "cu": "                x[\"tt\"] = \"ghi\" if truoc_ky else \"chua_do\"",
+   "moi": "                x[\"tt\"] = \"chua_do\"",
+   "test": "tests/test_tn_dd_04_khep_bang_chu_ky_20261221.py"
+  },
+  {
+   "ma": "GOVN4-NHAN-SAI",
+   "chot": "[N4 21/12] gói chuẩn khoá ⚪ vẫn in «được trình»",
+   "tep": "tools/governor_nghien_cuu.py",
+   "cu": "            \"CHUA_DO\": \"chuẩn khoá ⚪ chưa đo xong — chưa trình\",",
+   "moi": "            \"CHUA_DO\": \"chuẩn khoá ⚪ chưa đo xong — được trình\",",
+   "test": "tests/test_tn_dd_04_khep_bang_chu_ky_20261221.py"
+  },
+  {
+   "ma": "GOVN4-GIAI-THICH",
+   "chot": "[N4 21/12] lời giải thích governor bỏ chuẩn khoá cạnh ba trục",
+   "tep": "tools/governor_nghien_cuu.py",
+   "cu": "                                         f\"/chuẩn khoá {(g.get('chuan_khoa') or {}).get('ket', '?')}\"",
+   "moi": "                                         \"\"",
+   "test": "tests/test_tn_dd_04_khep_bang_chu_ky_20261221.py"
+  }
+ ]
+}

@@ -29,6 +29,7 @@ import run_g6_auto as G6  # noqa: E402
 import run_g8_auto as G8  # noqa: E402
 import run_g10_assemble as G10  # noqa: E402
 
+from tests.de_tai_tam import ten_tam  # noqa: E402
 from tests.test_g10_assemble import _write_cross_sectional_fixture  # noqa: E402
 from tests.test_g10_submission_gate_required import (  # noqa: E402
     _configure_test_signing_key,
@@ -153,7 +154,7 @@ class TestG6DesignAwareChecklist:
 
 class TestG10SubmissionStatusBanner:
     def test_banner_present_when_g8_blocked(self, tmp_path, monkeypatch):
-        study = "PYTEST-R5-BANNER-G8"
+        study = ten_tam("PYTEST-R5-BANNER-G8")
         d = _study_dir(study)
         try:
             _configure_test_signing_key(tmp_path, monkeypatch)
@@ -168,7 +169,7 @@ class TestG10SubmissionStatusBanner:
             _rmtree_retry(d)
 
     def test_banner_flags_forced_bypass_when_all_gates_skipped(self, tmp_path, monkeypatch):
-        study = "PYTEST-R5-BANNER-BYPASS"
+        study = ten_tam("PYTEST-R5-BANNER-BYPASS")
         d = _study_dir(study)
         try:
             _configure_test_signing_key(tmp_path, monkeypatch)
@@ -195,7 +196,7 @@ class TestG10SubmissionStatusBanner:
             _rmtree_retry(d)
 
     def test_banner_confirms_success_when_all_gates_really_pass(self, tmp_path, monkeypatch):
-        study = "PYTEST-R5-BANNER-OK"
+        study = ten_tam("PYTEST-R5-BANNER-OK")
         d = _study_dir(study)
         try:
             _configure_test_signing_key(tmp_path, monkeypatch)
@@ -219,7 +220,7 @@ class TestG10SubmissionStatusBanner:
 
 class TestG10DoiOnlyCitationWarning:
     def test_warns_when_doi_present_in_artifact(self, tmp_path, monkeypatch, capsys):
-        study = "PYTEST-R5-DOI-WARN"
+        study = ten_tam("PYTEST-R5-DOI-WARN")
         d = _study_dir(study)
         try:
             _configure_test_signing_key(tmp_path, monkeypatch)

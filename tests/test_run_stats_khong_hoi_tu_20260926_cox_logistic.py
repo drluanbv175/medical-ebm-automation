@@ -32,6 +32,8 @@ sys.path.insert(0, str(TOOLS_DIR))
 sys.path.insert(0, str(REPO_ROOT))
 import run_stats_analysis as RSA  # noqa: E402
 
+from tests.de_tai_tam import ten_tam  # noqa: E402
+
 pytest.importorskip("lifelines")
 pytest.importorskip("statsmodels")
 
@@ -230,7 +232,7 @@ def test_cli_cox_tach_hoan_toan_in_canh_bao_khong_in_HR(tmp_path, monkeypatch):
         _rmtree_retry,
     )
 
-    study = "PYTEST-SURV-KHT-20260926"
+    study = ten_tam("PYTEST-SURV-KHT-20260926")
     study_dir = REPO_ROOT / "exports" / study
     _rmtree_retry(study_dir)
     try:

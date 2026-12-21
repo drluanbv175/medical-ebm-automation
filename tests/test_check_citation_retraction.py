@@ -39,6 +39,8 @@ from app.sources.pubmed import PubMedClient  # noqa: E402
 sys.path.insert(0, str(TOOLS_DIR))
 import check_citation_retraction as CLI  # noqa: E402
 
+from tests.de_tai_tam import ten_tam  # noqa: E402
+
 
 @pytest.fixture(autouse=True)
 def _pin_cli_repo_root_for_receipt_tests():
@@ -295,7 +297,7 @@ class TestPmidsHash:
 
 class TestWriteRetractionReceipt:
     def test_writes_receipt_all_clean_true(self):
-        study = "PYTEST-CCR-RECEIPT-T1"
+        study = ten_tam("PYTEST-CCR-RECEIPT-T1")
         d = _rm_study_dir(study)
         try:
             path = CLI.write_retraction_receipt(study, ["28698191"], {"28698191": {"status": "ok"}})
@@ -313,7 +315,7 @@ class TestWriteRetractionReceipt:
     def test_writes_receipt_all_clean_false_when_retracted_and_keeps_evidence(self):
         """all_clean=false KHÔNG được xoá bằng chứng đã chạy — receipt vẫn phải
         tồn tại trên đĩa dù kết quả xấu (đúng yêu cầu làm cứng cổng A12)."""
-        study = "PYTEST-CCR-RECEIPT-T2"
+        study = ten_tam("PYTEST-CCR-RECEIPT-T2")
         _rm_study_dir(study)
         try:
             results = {"9500320": {"status": "retracted",
@@ -327,7 +329,7 @@ class TestWriteRetractionReceipt:
             _rm_study_dir(study)
 
     def test_missing_pmid_in_results_defaults_to_unresolved_and_marks_not_clean(self):
-        study = "PYTEST-CCR-RECEIPT-T3"
+        study = ten_tam("PYTEST-CCR-RECEIPT-T3")
         _rm_study_dir(study)
         try:
             path = CLI.write_retraction_receipt(study, ["11112222"], {})  # results rỗng
@@ -345,7 +347,7 @@ class TestWriteRetractionReceipt:
         key_path = tmp_path / "gate_approval_key"
         key_path.write_text("pytest-ccr-key", encoding="utf-8", newline="\n")
         monkeypatch.setenv("EBM_GATE_KEY_PATH", str(key_path))
-        study = "PYTEST-CCR-RECEIPT-SIG1"
+        study = ten_tam("PYTEST-CCR-RECEIPT-SIG1")
         _rm_study_dir(study)
         try:
             path = CLI.write_retraction_receipt(study, ["28698191"], {"28698191": {"status": "ok"}})
@@ -364,7 +366,7 @@ class TestWriteRetractionReceipt:
         chỉ đơn giản không có trường receipt_signature (graceful degrade — giữ hành vi
         cũ cho môi trường chưa thiết lập khóa)."""
         monkeypatch.setenv("EBM_GATE_KEY_PATH", str(tmp_path / "khong_ton_tai"))
-        study = "PYTEST-CCR-RECEIPT-NOSIG1"
+        study = ten_tam("PYTEST-CCR-RECEIPT-NOSIG1")
         _rm_study_dir(study)
         try:
             path = CLI.write_retraction_receipt(study, ["28698191"], {"28698191": {"status": "ok"}})
@@ -374,7 +376,7 @@ class TestWriteRetractionReceipt:
             _rm_study_dir(study)
 
     def test_sanitizes_study_name_for_directory(self):
-        study_raw = "KKB Hài Lòng 2026!!"
+        study_raw = ten_tam("KKB Hài Lòng 2026!!")   # tên riêng mỗi lượt; phần «!!» và dấu cách vẫn được làm sạch
         expected_dir_name = re.sub(r"[^\w\-]", "_", study_raw.strip().replace(" ", "-"))
         d = REPO_ROOT / "exports" / expected_dir_name
         shutil.rmtree(d, ignore_errors=True)
@@ -389,7 +391,7 @@ class TestCliMainWritesReceiptWhenStudyPassed:
     def test_receipt_written_and_json_stdout_still_pure(self, monkeypatch, capsys):
         """--study không được phá định dạng --json (một số script downstream có
         thể json.loads(toàn bộ stdout)) — thông báo ghi receipt phải ra stderr."""
-        study = "PYTEST-CCR-CLI-T1"
+        study = ten_tam("PYTEST-CCR-CLI-T1")
         d = _rm_study_dir(study)
         try:
             fake_results = {"1": {"status": "ok"}}

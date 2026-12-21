@@ -33,6 +33,8 @@ import bien_the_thiet_ke as BT  # noqa: E402
 import co_mau_bien_the as C  # noqa: E402
 import hop_dong_sap as HD  # noqa: E402
 
+from tests.de_tai_tam import ten_tam  # noqa: E402
+
 #: Ví dụ của Lu 2016 do sổ tay MedCalc in lại («Sample size calculation: Bland-Altman plot») — độ chệch kỳ vọng,
 #: độ lệch chuẩn của hiệu, ngưỡng chấp nhận; α 0,05, lực 80%, giới hạn đồng thuận 95% ⇒ 83 người.
 LU_MEDCALC = {"nguong": 0.004, "sd_hieu": 0.001129, "chech": 0.001167}
@@ -495,7 +497,7 @@ def test_run_g3_auto_bang_do_nhay_theo_bo_tinh_dong_thuan_khi_ma_chuoi_cat_ngang
 
     import test_g3_quality_gate as TG  # noqa: PLC0415
 
-    study = "TEST-G3-DONG-THUAN-DO-NHAY-20261207"
+    study = ten_tam("TEST-G3-DONG-THUAN-DO-NHAY-20261207")
     study_dir = TG.REPO_ROOT / "exports" / study
     TG._rmtree_retry(study_dir)
     try:

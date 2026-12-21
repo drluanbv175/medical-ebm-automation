@@ -1,0 +1,101 @@
+{
+ "ghi_chu": "20/12/2026 — so_khoa hieu-luc: giờ LỖI của lần mở do lỗi hệ thống LH-01 (lọt khoá) = lần ghi khoá cuối của khâu trong vết, không phải giờ mở. Sự cố: lần mở CAPA G0 theo N5 (mốc 2026-12-20T00:28:56Z) sẽ bị báo đỏ giả «biện pháp đã hiệu lực mà vẫn xảy ra» dù C1a G0 v8/BTM G0 v5 khoá 16/12 trước N5. LH-02/LH-03/LH-05 giữ giờ mở; mọi đường không đọc được ⇒ giờ mở.",
+ "dot_bien": [
+  {
+   "ma": "GLK-TAP-RONG",
+   "chot": "bỏ LH-01 khỏi tập lọt khoá ⇒ lần mở CAPA G0 N5 lại đỏ giả (giờ mở)",
+   "tep": "tools/so_khoa.py",
+   "cu": "LOI_LOT_KHOA = frozenset({\"LH-01\"})",
+   "moi": "LOI_LOT_KHOA = frozenset()",
+   "test": "tests/test_so_khoa_gio_loi_lot_khoa_20261220.py"
+  },
+  {
+   "ma": "GLK-TAP-THEM-LH03",
+   "chot": "thêm LH-03 (lỗi có thể đến SAU lần khoá) vào tập lọt khoá ⇒ xanh giả cho LH-03",
+   "tep": "tools/so_khoa.py",
+   "cu": "LOI_LOT_KHOA = frozenset({\"LH-01\"})",
+   "moi": "LOI_LOT_KHOA = frozenset({\"LH-01\", \"LH-03\"})",
+   "test": "tests/test_so_khoa_gio_loi_lot_khoa_20261220.py"
+  },
+  {
+   "ma": "GLK-BO-SO-GIO",
+   "chot": "nhận giờ khoá mà không so với giờ mở ⇒ giờ khoá SAU giờ mở/không đọc được vẫn được dùng",
+   "tep": "tools/so_khoa.py",
+   "cu": "    if co_che_hieu_luc(lan) in LOI_LOT_KHOA and _sau_hon(kt.get(\"luc\"), lan.get(\"luc\")) is False:",
+   "moi": "    if co_che_hieu_luc(lan) in LOI_LOT_KHOA and kt.get(\"luc\"):",
+   "test": "tests/test_so_khoa_gio_loi_lot_khoa_20261220.py"
+  },
+  {
+   "ma": "GLK-NHAN-GIO-HONG",
+   "chot": "giờ khoá không đọc được (None) bị coi như hợp lệ ⇒ không lùi về giờ mở",
+   "tep": "tools/so_khoa.py",
+   "cu": "    if co_che_hieu_luc(lan) in LOI_LOT_KHOA and _sau_hon(kt.get(\"luc\"), lan.get(\"luc\")) is False:",
+   "moi": "    if co_che_hieu_luc(lan) in LOI_LOT_KHOA and _sau_hon(kt.get(\"luc\"), lan.get(\"luc\")) is not True:",
+   "test": "tests/test_so_khoa_gio_loi_lot_khoa_20261220.py"
+  },
+  {
+   "ma": "GLK-DANH-GIA-GIO-MO",
+   "chot": "đóng vòng so mốc với GIỜ MỞ như cũ ⇒ N5 bị coi là «đã hiệu lực mà vẫn xảy ra» (đỏ giả)",
+   "tep": "tools/so_khoa.py",
+   "cu": "        h = _sau_hon(m, moc_loi)",
+   "moi": "        h = _sau_hon(m, lan.get(\"luc\"))",
+   "test": "tests/test_so_khoa_gio_loi_lot_khoa_20261220.py"
+  },
+  {
+   "ma": "GLK-KHOA-DAU-TIEN",
+   "chot": "lấy lần khoá ĐẦU thay vì lần khoá CUỐI ⇒ khoá lại sau mốc bị bỏ qua (xanh giả)",
+   "tep": "tools/so_khoa.py",
+   "cu": "            khoa = s",
+   "moi": "            khoa = khoa or s",
+   "test": "tests/test_so_khoa_gio_loi_lot_khoa_20261220.py"
+  },
+  {
+   "ma": "GLK-BO-BI-PHA",
+   "chot": "bỏ chặn KHOA_BI_PHA ⇒ nội dung ghi đè sau khoá vẫn lấy giờ khoá (xanh giả)",
+   "tep": "tools/so_khoa.py",
+   "cu": "        elif s.get(\"loai\") == \"KHOA_BI_PHA\" and khoa is not None:",
+   "moi": "        elif False:",
+   "test": "tests/test_so_khoa_gio_loi_lot_khoa_20261220.py"
+  },
+  {
+   "ma": "GLK-BO-LOC-KHAU",
+   "chot": "bỏ lọc cùng khâu ⇒ lần khoá của khâu KHÁC bị nhận làm giờ lỗi",
+   "tep": "tools/so_khoa.py",
+   "cu": "        if s[\"stt\"] >= stt or s.get(\"doi_tuong\") != mo.get(\"doi_tuong\"):",
+   "moi": "        if s[\"stt\"] >= stt:",
+   "test": "tests/test_so_khoa_gio_loi_lot_khoa_20261220.py"
+  },
+  {
+   "ma": "GLK-BO-LOC-STT",
+   "chot": "bỏ lọc «trước lần mở» ⇒ lần khoá SAU lần mở bị nhận làm giờ lỗi",
+   "tep": "tools/so_khoa.py",
+   "cu": "        if s[\"stt\"] >= stt or s.get(\"doi_tuong\") != mo.get(\"doi_tuong\"):",
+   "moi": "        if s.get(\"doi_tuong\") != mo.get(\"doi_tuong\"):",
+   "test": "tests/test_so_khoa_gio_loi_lot_khoa_20261220.py"
+  },
+  {
+   "ma": "GLK-TU-CHOI-LA-KHOA",
+   "chot": "đếm TU_CHOI_KHOA như lần khoá ⇒ giờ lỗi sai",
+   "tep": "tools/so_khoa.py",
+   "cu": "        if s.get(\"loai\") == \"KHOA\":",
+   "moi": "        if s.get(\"loai\") in (\"KHOA\", \"TU_CHOI_KHOA\"):",
+   "test": "tests/test_so_khoa_gio_loi_lot_khoa_20261220.py"
+  },
+  {
+   "ma": "GLK-BO-NOI-DAY",
+   "chot": "lan_mo_khoa không gắn khoa_truoc ⇒ hieu_luc luôn dùng giờ mở (đỏ giả)",
+   "tep": "tools/so_khoa.py",
+   "cu": "\"sau_moc\": sau, \"khoa_truoc\": _khoa_truoc(sk, s)})",
+   "moi": "\"sau_moc\": sau, \"khoa_truoc\": None})",
+   "test": "tests/test_so_khoa_gio_loi_lot_khoa_20261220.py"
+  },
+  {
+   "ma": "GLK-THONG-DIEP",
+   "chot": "thông điệp không nêu lỗi lọt khoá + lần khoá ⇒ người đọc không truy được giờ lỗi",
+   "tep": "tools/so_khoa.py",
+   "cu": "            lot = dv[\"nguon_gio_loi\"] == \"khoa_truoc\"",
+   "moi": "            lot = False",
+   "test": "tests/test_so_khoa_gio_loi_lot_khoa_20261220.py"
+  }
+ ]
+}

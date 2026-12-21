@@ -14,6 +14,7 @@ import pytest
 
 from runtime.approval_ledger import ApprovalLedger
 from runtime.schemas import ApprovalDecisionEnum
+from tests.de_tai_tam import ten_tam  # noqa: E402
 
 _REPO_ROOT = Path(__file__).resolve().parents[1]
 _TOOLS_DIR = _REPO_ROOT / "tools"
@@ -373,7 +374,13 @@ class TestApproveGateEndToEnd:
     sha256(read_bytes() của artifact). Đây là hợp đồng khóa 2 đầu approve↔check;
     nếu lệch (vd text-vs-bytes), bác sĩ duyệt thật mà cổng vẫn báo 'chưa duyệt'."""
 
-    _STUDY = "__bl06_selftest_delete_me__"
+    _STUDY = ten_tam("__bl06_selftest_delete_me__")
+
+    @pytest.fixture(autouse=True)
+    def _ten_de_tai_rieng_moi_test(self):
+        """Mỗi test một tên đề tài RIÊNG (21/12/2026): thuộc tính lớp dùng chung làm test sau tạo LẠI đúng thư mục
+        exports/ vừa xoá ⇒ OneDrive coi là tệp tái chế và tự ngắt đồng bộ. Xem tests/de_tai_tam.py."""
+        self._STUDY = ten_tam("__bl06_selftest_delete_me__")
 
     @pytest.fixture()
     def study_dir(self):

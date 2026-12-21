@@ -1202,6 +1202,16 @@ def _tom_tat_os(kq: Dict[str, Any]) -> List[str]:
     return ra
 
 
+def nhan_chuan_khoa(g: Dict[str, Any]) -> str:
+    """Nhãn chuẩn khoá của MỘT gói ký (N4, 21/12/2026): ba trục 🟢 chưa phải «được trình» — NTD-00 chỉ trình gói đạt
+    chuẩn khoá (⑧b). Báo cáo từng in «ba trục 🟢 đạt» cạnh một gói chuẩn khoá ⚪ nên hai thước đo nói hai màu."""
+    ket = (g.get("chuan_khoa") or {}).get("ket")
+    return {"DAT": "chuẩn khoá 🟢 đạt — được trình",
+            "CHUA_DAT": "chuẩn khoá 🔴 CHƯA đạt — chưa trình",
+            "CHUA_DO": "chuẩn khoá ⚪ chưa đo xong — chưa trình",
+            "KHONG_DO": "chuẩn khoá ⚪ không đo được — chưa trình"}.get(ket, "chuẩn khoá ⚪ chưa kiểm — chưa trình")
+
+
 def giai_thich(kq: Dict[str, Any]) -> List[str]:
     """Giải thích kết luận: luật đã áp + số mục của từng nhóm + nguồn (công cụ đo) — đọc ngược được qua `vet`."""
     kl = kq.get("ket_luan") or ket_luan(kq)
@@ -1213,6 +1223,7 @@ def giai_thich(kq: Dict[str, Any]) -> List[str]:
             ra.append(f"{nhom}: {len(ds)} mục — nguồn {', '.join(nguon)}")
     if kq.get("goi_ky"):
         ra.append("gói ký: " + ", ".join(f"{g.get('gate')}={(g.get('ba_truc') or {}).get('ket', '?')}"
+                                         f"/chuẩn khoá {(g.get('chuan_khoa') or {}).get('ket', '?')}"
                                          for g in kq["goi_ky"]))
     ra.append(f"truy vết: {len(kq.get('vet') or [])} lệnh đo (lệnh · mã · sha256 đầu ra · giây)")
     return ra
@@ -1482,7 +1493,8 @@ def bao_cao_md(kq: Dict[str, Any], toi_da_ngay: Optional[int] = None,
             nhan_bt = {"DAT": "ba trục 🟢 đạt", "CHUA_DAT": "ba trục 🔴 CHƯA đạt — chưa trình",
                        "KHONG_DO": "ba trục ⚪ chưa đo được — chưa trình"}.get(bt.get("ket"), "ba trục ⚪ chưa kiểm")
             dau = f", dấu {str(bt['bam_ly_do'])[:12]}" if bt.get("bam_ly_do") else ""
-            d.append(f"- ✍️ Gói ký {g.get('thu_tu')}: {g.get('gate')} — {vai} ({g.get('status')}) · {nhan_bt}{dau}")
+            d.append(f"- ✍️ Gói ký {g.get('thu_tu')}: {g.get('gate')} — {vai} ({g.get('status')}) · {nhan_bt}{dau}"
+                     f" · {nhan_chuan_khoa(g)}")
         for dong in _tom_tat_os(st):
             d.append(f"- 📊 {dong}")
         for ly in st.get("ly_do_ket_luan") or []:

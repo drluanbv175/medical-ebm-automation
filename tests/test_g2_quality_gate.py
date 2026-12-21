@@ -24,6 +24,8 @@ import gate_contract as GC  # noqa: E402
 import run_g2_auto as G2  # noqa: E402
 import skill_standards as S  # noqa: E402
 
+from tests.de_tai_tam import ten_tam  # noqa: E402
+
 # 04/10/2026 (soát từng cổng G2-04/G2-11): ICF của RCT phải có đủ nhãn mục theo thiết kế ở ĐẦU DÒNG (G2-AUTO-03) và bản
 # tiếng Anh cùng tập mục (G2-AUTO-03b) — fixture «hồ sơ hoàn chỉnh» được bổ sung cho HỢP LỆ theo luật đó.
 _MUC_ICF_RCT_VI = (("1", "MỤC ĐÍCH NGHIÊN CỨU"), ("1b", "NGƯỜI THỰC HIỆN NGHIÊN CỨU"), ("2", "QUY TRÌNH"),
@@ -367,7 +369,7 @@ def test_g2_auto_09_passes_when_ethics_ref_explicit(tmp_path):
 def test_cli_g2_ethics_committee_ref_flag_records_explicit_source(tmp_path):
     """Đường thật: --g2-ethics-committee-ref tách biệt khỏi --reviewer-ref
     khiến attestation ghi 'explicit' và G2-AUTO-09 PASS ngay lần ký đầu."""
-    study = "PYTEST-G2-ETHICS-REF-CLI"
+    study = ten_tam("PYTEST-G2-ETHICS-REF-CLI")
     study_dir = REPO_ROOT / "exports" / study
     shutil.rmtree(study_dir, ignore_errors=True)
     study_dir.mkdir(parents=True)
@@ -617,7 +619,7 @@ def test_prepare_g2_refuses_unresolved_scientific_placeholders(tmp_path):
 
 def test_human_cli_valid_g2_flow_updates_checkpoint_to_pass(tmp_path):
     """Đường thật: IRB role + metadata + chữ ký khớp mới khóa checkpoint."""
-    study = "PYTEST-G2-QUALITY-CLI"
+    study = ten_tam("PYTEST-G2-QUALITY-CLI")
     study_dir = REPO_ROOT / "exports" / study
     shutil.rmtree(study_dir, ignore_errors=True)
     study_dir.mkdir(parents=True)

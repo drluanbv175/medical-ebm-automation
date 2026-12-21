@@ -1,0 +1,25 @@
+{
+ "ma": "TD-20261221-v1-98",
+ "phien_ban": 1,
+ "luc": "2026-12-21T09:33:02Z",
+ "ly_do": "Test, sổ đột biến và sổ phân công công cụ đi kèm QĐ-2/QĐ-6 (bác sĩ duyệt 21/12/2026: «Duyệt B — mã hoá bằng mật khẩu (Khuyến nghị)» · «Duyệt A — từ chối tắt (Khuyến nghị)»)",
+ "tep": [
+  "tests/test_khoa_ky_mat_khau_qd2_qd6_20261221.py",
+  "tests/test_ed1_bat_buoc_yc22_20261210.py",
+  "tests/test_gate_contract_baseexception_hardening_20260910.py",
+  "config/dot_bien/khoa-ky-mat-khau-qd2-qd6-20261221.json",
+  "config/dot_bien/ed1-bat-buoc-20261210.json",
+  "config/phan_cong_cong_cu.json"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "90162c44"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}
