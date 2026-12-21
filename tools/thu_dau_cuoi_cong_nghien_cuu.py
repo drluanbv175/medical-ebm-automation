@@ -983,13 +983,66 @@ def _print_report(result: Mapping[str, Any]) -> None:
 # từ chối ghi ledger; nếu dây nối bị đứt (patch không bao giờ được gọi vì
 # approve_gate.py không import/gọi module đó), ledger vẫn được ghi bình
 # thường dù patch trả BLOCKED — đây chính là tín hiệu "dây nối đã đứt".
+#
+# TÊN ĐỀ TÀI RIÊNG MỖI LƯỢT (21/12/2026 — sự cố OneDrive tự ngắt sáng 21/12):
+# approve_gate dựng thư mục đề tài cố định `<repo>/exports/<study>` nên canary
+# phải ghi vào cây OneDrive. Trước bản vá, mỗi lượt tạo rồi xoá ĐÚNG năm tên
+# `CANARY-WIRING-NC-{G8,G4,G2,THU-TU,BA-TRUC}`; lượt sau tạo lại đúng đường dẫn
+# vừa xoá ⇒ OneDrive xử lý như tệp «tái chế» (HandleRecycledFile — nhật ký
+# 21/12 lúc 11:36 và 12:15), cùng cơ chế đã làm OneDrive tự ngắt 4 lần sáng đó
+# (bộ sinh vault Obsidian tạo lại 176 tệp vừa xoá). Nay mỗi lượt thêm hậu tố
+# `-<pid>-<UTC>-<n>`: một đường dẫn chỉ được tạo một lần, xoá một lần, không
+# bao giờ tái sinh. Thư mục sót của lượt bị giết giữa chừng (finally không
+# chạy) được dọn ở đầu lượt sau khi đủ cũ — trước đây lượt sau tự dọn nhờ
+# trùng tên.
 # ════════════════════════════════════════════════════════════════════════════
 
+import itertools as _itertools  # noqa: E402
 import json as _json  # noqa: E402
+import os as _os  # noqa: E402
 import shutil as _shutil  # noqa: E402
+import time as _time  # noqa: E402
 from unittest import mock as _mock  # noqa: E402
 
 import approve_gate as AG  # noqa: E402
+
+_TIEN_TO_WIRING = "CANARY-WIRING-NC-"
+# Đếm lượt trong cùng tiến trình: hai lượt cùng pid trong cùng giây (test gọi liền hai lần) vẫn khác tên.
+_DEM_LUOT_WIRING = _itertools.count(1)
+# Thư mục canary chỉ coi là SÓT khi cũ hơn ngưỡng này: một lượt chạy vài giây, nên không bao giờ dọn nhầm thư mục
+# của lượt đang chạy song song ở tiến trình khác.
+_TUOI_SOT_GIAY = 3600
+_MAU_TEN_LUOT = re.compile(r"-\d+-\d{8}T\d{6}Z-\d+")
+
+
+def _hau_to_luot_wiring() -> str:
+    """Hậu tố riêng của một lượt canary dây nối: `<pid>-<UTC yyyymmddThhmmssZ>-<số lượt trong tiến trình>`."""
+    return f"{_os.getpid()}-{_time.strftime('%Y%m%dT%H%M%SZ', _time.gmtime())}-{next(_DEM_LUOT_WIRING)}"
+
+
+def _don_canary_sot(exports_dir: Path, ten_goc: Sequence[str], *, bay_gio: Optional[float] = None) -> List[str]:
+    """Dọn thư mục canary dây nối SÓT (lượt trước bị giết trước khi `finally` chạy). Trả danh sách tên đã dọn.
+
+    Chỉ đụng thư mục có tên ĐÚNG khuôn canary — tên gốc cố định của bản cũ, hoặc tên gốc + hậu tố lượt — và cũ hơn
+    `_TUOI_SOT_GIAY`. Đề tài thật, thư mục khác khuôn và thư mục của lượt đang chạy đều không bị đụng."""
+    if not exports_dir.is_dir():
+        return []
+    moc = (bay_gio if bay_gio is not None else _time.time()) - _TUOI_SOT_GIAY
+    khuon = re.compile(
+        "(?:" + "|".join(re.escape(t) for t in ten_goc) + ")(?:" + _MAU_TEN_LUOT.pattern + ")?"
+    )
+    da_don: List[str] = []
+    for p in sorted(exports_dir.iterdir()):
+        if not (p.name.startswith(_TIEN_TO_WIRING) and khuon.fullmatch(p.name)):
+            continue
+        try:
+            if p.is_symlink() or not p.is_dir() or p.stat().st_mtime > moc:
+                continue
+        except OSError:
+            continue
+        _shutil.rmtree(p, ignore_errors=True)
+        da_don.append(p.name)
+    return da_don
 
 
 @dataclass
@@ -1172,11 +1225,17 @@ def build_wiring_checks() -> List[WiringCheck]:
 
 def run_wiring_canary() -> Dict[str, Any]:
     results: List[Dict[str, Any]] = []
-    for chk in build_wiring_checks():
-        study_dir = REPO_ROOT / "exports" / chk.study
+    checks = build_wiring_checks()
+    exports_dir = REPO_ROOT / "exports"
+    _don_canary_sot(exports_dir, [chk.study for chk in checks])
+    hau_to = _hau_to_luot_wiring()
+    for chk in checks:
+        # Tên riêng của lượt này (xem khối chú thích đầu phần wiring): không tái tạo đường dẫn vừa xoá trong OneDrive.
+        study = f"{chk.study}-{hau_to}"
+        study_dir = exports_dir / study
+        # exist_ok=False: tên riêng chưa từng có; có rồi là thư mục của người khác — báo lỗi, không ghi đè/không xoá.
+        study_dir.mkdir(parents=True)
         try:
-            _shutil.rmtree(study_dir, ignore_errors=True)
-            study_dir.mkdir(parents=True)
             artifact = chk.seed(study_dir)
             argv = ["approve_gate.py", *chk.cli_args(artifact)]
             _orig_argv = sys.argv
@@ -1205,7 +1264,7 @@ def run_wiring_canary() -> Dict[str, Any]:
             # dây nối đã đứt (patch không bao giờ được gọi tới).
             caught = (rc != 0) and (not ledger_has_record) and (da_goi or not chk.bat_buoc_goi)
             results.append({
-                "code": chk.code, "gate": chk.gate, "history": chk.history,
+                "code": chk.code, "gate": chk.gate, "history": chk.history, "study": study,
                 "returncode": rc, "ledger_has_record": ledger_has_record, "patch_called": da_goi, "caught": caught,
             })
         finally:

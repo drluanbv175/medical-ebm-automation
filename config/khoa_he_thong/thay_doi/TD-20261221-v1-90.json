@@ -1,0 +1,26 @@
+{
+ "ma": "TD-20261221-v1-90",
+ "phien_ban": 1,
+ "luc": "2026-12-21T05:49:34Z",
+ "ly_do": "Canary dây nối dùng tên đề tài riêng mỗi lượt (-<pid>-<UTC>-<n>) + dọn thư mục sót đủ cũ: hết tạo rồi xoá lặp lại đúng năm thư mục exports/CANARY-WIRING-NC-* trong cây OneDrive (sự cố thật 21/12/2026: OneDrive xử lý chúng là tệp tái chế HandleRecycledFile lúc 11:36 và 12:15 — cùng cơ chế làm OneDrive tự ngắt 4 lần sáng 21/12); ngữ nghĩa canary giữ nguyên; thêm test + 5 đột biến",
+ "tep": [
+  "tools/thu_dau_cuoi_cong_nghien_cuu.py",
+  "tests/test_thu_dau_cuoi_cong_nghien_cuu_ten_rieng_20261221.py",
+  "config/dot_bien/canary-wiring-ten-rieng-20261221.json"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "1bf038dc"
+  },
+  {
+   "loai": "tep",
+   "gia_tri": "tests/test_thu_dau_cuoi_cong_nghien_cuu_ten_rieng_20261221.py"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}
