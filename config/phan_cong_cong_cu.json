@@ -3708,10 +3708,23 @@
    "viec": "sổ khoá khâu đã đạt theo băm nội dung + gate_params; khoá bị phá khi đổi không có CAPA",
    "nguoi_dung_phu": [],
    "nguoi_kiem": [],
-   "chot_kiem": ["tests/test_qms_he_chat_luong_20261130.py", "tests/test_so_khoa_nguyen_nhan_mo_20261203.py"],
+   "chot_kiem": ["tests/test_qms_he_chat_luong_20261130.py", "tests/test_so_khoa_nguyen_nhan_mo_20261203.py", "tests/test_toan_ven_bo_may_can_cu_khoa_20261221.py"],
    "nguyen_tac": {
     "tong:dat_chuan": "khâu đã đạt chuẩn thì khoá; đổi khâu đã khoá phải qua CAPA và khâu sau chấm lại",
-    "nt:tai_lap": "đầu ra đã khoá truy lại được bằng băm nội dung"
+    "nt:tai_lap": "đầu ra đã khoá truy lại được bằng băm nội dung + căn cứ đo (commit bộ máy, cấu hình chuẩn, tệp căn cứ, dấu chuẩn khoá); căn cứ đổi sau khoá ⇒ 🟡"
+   }
+  },
+  "toan_ven_bo_may.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "dieu-phoi-nghien-cuu",
+   "cong": ["*"],
+   "viec": "chốt toàn vẹn bộ máy TRƯỚC mọi lệnh ghi khoá (so_khoa · approve_gate · khoa_de_tai --ghi · capa chuyen/danh-gia/dong · khoa_he_thong ghi): sync_safety_check của repo gốc không 🔴 và đo được + vùng khoá = HEAD = origin; lệch ⇒ mã 2, không ghi; số đo vào căn cứ phiên bản khoá — tự nó chỉ đọc",
+   "nguoi_dung_phu": [],
+   "nguoi_kiem": [],
+   "chot_kiem": ["tests/test_toan_ven_bo_may_can_cu_khoa_20261221.py"],
+   "nguyen_tac": {
+    "tong:kiem_chung": "mã chấm khoá được đo trùng HEAD = origin trước khi ghi — không tin tệp trên đĩa (OneDrive tải dở)",
+    "nt:tai_lap": "mỗi khoá mang commit bộ máy đã đo — truy lại được luật nào đã chấm"
    }
   },
   "so_rui_ro.py": {
