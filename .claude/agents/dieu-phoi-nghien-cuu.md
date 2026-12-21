@@ -648,9 +648,10 @@ Bác sĩ 01/12/2026 (nguyên văn): «Hãy hoàn thiện dieu-phoi-nghien-cuu nh
   khi bác sĩ duyệt bản sửa. Hiệu lực: `python3 tools/so_khoa.py hieu-luc [--study <mã>]` — chỉ tiêu 0 lần mở khoá do
   lỗi hệ thống sau mốc 2026-12-03T13:00Z; 🔴 (governor ⑮, hòm việc «BIỆN PHÁP KHOÁ CHƯA HIỆU LỰC») ⇒ mở CAPA HỆ THỐNG
   sửa biện pháp của cơ chế đó, KHÔNG mở thêm khoá; lần mở trước mốc chưa phân loại ⇒ `so_khoa.py phan-loai-mo --study
-  <mã> --stt N … --ghi` (một lần, theo nguyên nhân gốc của CAPA). ĐÓNG VÒNG theo cơ chế (14/12/2026, dự thảo chờ bác
-  sĩ duyệt TQ-11): lần mở do lỗi hệ thống chỉ hết 🔴 khi cơ chế của nó có biện pháp hiệu lực SAU lần mở (`BIEN_PHAP_TU`
-  trong `tools/so_khoa.py`); mã hứng LH-04 ⇒ dựng biện pháp (chốt máy + kiểm đột biến), khai cơ chế mới + mốc qua PR, rồi
+  <mã> --stt N … --ghi` (một lần, theo nguyên nhân gốc của CAPA). ĐÓNG VÒNG theo cơ chế (14/12/2026, TQ-11 bác
+  sĩ duyệt «Duyệt A» 20/12/2026): lần mở do lỗi hệ thống chỉ hết 🔴 khi cơ chế của nó có biện pháp hiệu lực SAU lần mở (`BIEN_PHAP_TU`
+  trong `tools/so_khoa.py`) — NGOẠI LỆ lọt khoá LH-01 (`LOI_LOT_KHOA`): mốc là lần ghi khoá cuối của khâu (`gio_loi`), lùi
+  về giờ mở khi không đọc được vết; mã hứng LH-04 ⇒ dựng biện pháp (chốt máy + kiểm đột biến), khai cơ chế mới + mốc qua PR, rồi
   `so_khoa.py gan-co-che --study <mã> --stt N --ma-loi LH-0x --chot <test> --bang-chung pr:#… --vai agent --ma … --ghi`;
   biện pháp đã hiệu lực mà lỗi vẫn xảy ra ⇒ TĂNG CƯỜNG bằng mốc MỚI (không sửa mốc cũ); chỉ tiêu nguyên văn của bác sĩ
   luôn báo kèm số thật (`chi_tieu_goc`) — KHÔNG viết «không còn lỗi hệ thống». Chốt kiểm (repo y khoa)

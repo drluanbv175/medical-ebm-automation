@@ -18,6 +18,8 @@ GraphQL mỗi repo, lấy băm blob của đúng tệp ở đầu nhánh PR) r�
       goc_truoc    PR y khoa mở mang ĐÚNG byte của nguồn gốc (gốc đã gộp, chờ y khoa gộp);
       y_khoa_truoc PR gốc mở mang ĐÚNG byte của bản sao y khoa (y khoa đã gộp, chờ gốc gộp);
       hoi_tu       một PR y khoa và một PR gốc cùng mở, mang CÙNG byte (hai bên cùng tiến tới một bản mới).
+    PR cặp phải THỰC SỰ ĐỔI tệp (có trong danh sách tệp đổi của PR, 21/12/2026): nhánh rẽ trước lần dạy agent mang
+    byte cũ mà không chạm tệp thì gộp nó không làm hai bên trùng nhau; danh sách tệp không rõ ⇒ không tính.
     PR cặp mở quá `TRAN_GIO_CHO` giờ ⇒ KHÔNG còn là tạm ⇒ lệch thật (không để trạng thái chờ thành nơi trú vĩnh viễn).
   • LỆCH THẬT — không PR mở nào mang đúng byte (kể cả khi có PR chạm tệp nhưng mang byte khác: PR xếp chồng chưa gộp
     nền, gộp xong vẫn lệch hoặc xung đột ⇒ PR gộp sau phải chép byte gốc) · không tra được GitHub (gh/mạng/phiên
@@ -50,9 +52,11 @@ THU_MUC_AGENT = ".claude/agents"
 CHO_PR_CAP = "CHO_PR_CAP"
 TRAN_GIO_CHO = 72  # PR cặp mở quá 72 giờ ⇒ lệch không còn là tạm
 TRAN_PR = 100  # số PR mở tối đa đọc mỗi repo (GraphQL first:100)
+TRAN_TEP_PR = 100  # số tệp đổi tối đa đọc mỗi PR; PR đổi nhiều hơn ⇒ «không rõ» ⇒ không tính là PR cặp
 CHIEU = {"goc_truoc": "gốc đã gộp, chờ PR y khoa", "y_khoa_truoc": "y khoa đã gộp, chờ PR gốc",
          "hoi_tu": "cả hai chờ gộp, cùng byte"}
-# tra_pr(goc_repo, [đường dẫn]) -> [{"so", "nhap", "tao_luc", "url", "blob": {đường dẫn: oid|None}}];
+# tra_pr(goc_repo, [đường dẫn]) -> [{"so", "nhap", "tao_luc", "url", "blob": {đường dẫn: oid|None},
+#                                     "cham": [đường dẫn PR THỰC SỰ đổi] | None (không đọc được đủ danh sách)}];
 # ném lỗi = không tra được.
 TraPr = Callable[[Path, List[str]], List[Dict[str, Any]]]
 
@@ -75,6 +79,7 @@ def _truy_van(duong_ds: List[str]) -> str:
     tep = " ".join(f"f{i}: file(path: {json.dumps(d)}) {{ oid }}" for i, d in enumerate(duong_ds))
     return ("query($owner: String!, $name: String!) { repository(owner: $owner, name: $name) { "
             f"pullRequests(states: OPEN, first: {TRAN_PR}) {{ totalCount nodes {{ number isDraft createdAt url "
+            f"files(first: {TRAN_TEP_PR}) {{ totalCount nodes {{ path }} }} "
             f"headRef {{ target {{ ... on Commit {{ {tep} }} }} }} }} }} }} }}")
 
 
@@ -90,8 +95,18 @@ def doc_ket_qua(du_lieu: Any, duong_ds: List[str]) -> List[Dict[str, Any]]:
         dich = ((n.get("headRef") or {}).get("target") or {})
         blob = {d: ((dich.get(f"f{i}") or {}).get("oid") or None) for i, d in enumerate(duong_ds)}
         ra.append({"so": int(n["number"]), "nhap": bool(n.get("isDraft")), "tao_luc": str(n.get("createdAt") or ""),
-                   "url": str(n.get("url") or ""), "blob": blob})
+                   "url": str(n.get("url") or ""), "blob": blob, "cham": _tep_doi(n.get("files"))})
     return ra
+
+
+def _tep_doi(files: Any) -> Optional[List[str]]:
+    """Danh sách tệp PR THỰC SỰ đổi (so với điểm rẽ nhánh); thiếu khối `files` hoặc PR đổi nhiều hơn số đọc được ⇒
+    None («không rõ»). Không rõ thì KHÔNG được coi là chạm tệp — fail-closed về phía lệch thật."""
+    if not isinstance(files, dict) or not isinstance(files.get("nodes"), list):
+        return None
+    if int(files.get("totalCount") or 0) > len(files["nodes"]):
+        return None
+    return sorted(str((x or {}).get("path") or "") for x in files["nodes"])
 
 
 def tra_pr_that(goc: Path, duong_ds: List[str], chay: Callable[..., Any] = subprocess.run) -> List[Dict[str, Any]]:
@@ -118,6 +133,15 @@ def _tuoi_gio(tao_luc: str, bay_gio: dt.datetime) -> Optional[float]:
     return (bay_gio - t).total_seconds() / 3600
 
 
+def _cham(pr: Dict[str, Any], duong: str) -> bool:
+    """PR có THỰC SỰ đổi tệp này không (21/12/2026). Đo 21/12: PR gốc #850 (Obsidian, không chạm agent) rẽ nhánh trước
+    lần dạy agent #847 nên đầu nhánh còn byte cũ — trùng byte bản sao y khoa ⇒ bị xếp «y khoa đã gộp, chờ PR gốc»,
+    hạ một lệch THẬT (không PR nào mang byte nguồn gốc) thành ⏳ tạm ở khoá hệ thống (1)(6). Byte trùng mà PR không đổi
+    tệp thì gộp PR đó cũng không làm hai bên trùng nhau ⇒ không phải PR cặp. Danh sách tệp không rõ ⇒ False."""
+    ds = pr.get("cham")
+    return ds is not None and duong in ds
+
+
 def _nhan(ben: str, pr: Dict[str, Any]) -> str:
     return f"{ben} #{pr['so']}" + (" nháp" if pr.get("nhap") else "")
 
@@ -134,14 +158,16 @@ def phan_loai(lech: List[str], blob_goc: Dict[str, str], blob_yk: Dict[str, str]
         d = f"{THU_MUC_AGENT}/{ten}"
         bg, by = blob_goc.get(ten), blob_yk.get(ten)
         ung: List[tuple] = []  # (chiều, [PR có mặt], [nhãn])
-        for p in pr_yk:
+        yk_cham = [p for p in pr_yk if _cham(p, d)]  # chỉ PR THỰC SỰ đổi tệp mới có thể là PR cặp
+        goc_cham = [q for q in pr_goc if _cham(q, d)]
+        for p in yk_cham:
             if bg and p["blob"].get(d) == bg:
                 ung.append(("goc_truoc", [p], [_nhan("y khoa", p)]))
-        for q in pr_goc:
+        for q in goc_cham:
             if by and q["blob"].get(d) == by:
                 ung.append(("y_khoa_truoc", [q], [_nhan("gốc", q)]))
-        for p in pr_yk:
-            for q in pr_goc:
+        for p in yk_cham:
+            for q in goc_cham:
                 b = p["blob"].get(d)
                 if b and b == q["blob"].get(d) and b not in (bg, by):
                     ung.append(("hoi_tu", [p, q], [_nhan("y khoa", p), _nhan("gốc", q)]))
@@ -157,8 +183,10 @@ def phan_loai(lech: List[str], blob_goc: Dict[str, str], blob_yk: Dict[str, str]
         if hop_le:
             cho.append(min(hop_le, key=lambda x: x["tuoi_gio"]))
             continue
-        cham = [_nhan("y khoa", p) for p in pr_yk if p["blob"].get(d) not in (None, by)]
-        cham += [_nhan("gốc", q) for q in pr_goc if q["blob"].get(d) not in (None, bg)]
+        cham = [_nhan("y khoa", p) for p in yk_cham if p["blob"].get(d) not in (None, by)]
+        cham += [_nhan("gốc", q) for q in goc_cham if q["blob"].get(d) not in (None, bg)]
+        khong_ro = [_nhan("y khoa", p) for p in pr_yk if p.get("cham") is None and bg and p["blob"].get(d) == bg]
+        khong_ro += [_nhan("gốc", q) for q in pr_goc if q.get("cham") is None and by and q["blob"].get(d) == by]
         if qua_han:
             ly = "PR cặp quá hạn chờ: " + "; ".join(qua_han)
         elif cham:
@@ -166,6 +194,9 @@ def phan_loai(lech: List[str], blob_goc: Dict[str, str], blob_yk: Dict[str, str]
                   "gộp sau phải chép byte nguồn gốc")
         else:
             ly = "không có PR cặp mở nào — đồng bộ: python3 ../tools/dong_bo_agent_y_khoa.py --ap-dung --mo-pr"
+        if khong_ro:
+            ly += (f" · {', '.join(khong_ro)} mang đúng byte bên kia nhưng không đọc được danh sách tệp đổi "
+                   f"(> {TRAN_TEP_PR} tệp) — không tính là PR cặp")
         that.append({"tep": ten, "ly_do": ly})
     return {"cho": cho, "that": that}
 
