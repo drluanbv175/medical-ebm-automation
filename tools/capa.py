@@ -898,6 +898,11 @@ def bao_cao_md(capa: Dict[str, Any]) -> str:
 
 
 # ─────────────────────────────────────────────────────────────────────────────────────────── CLI
+# Lệnh GHI mà kết quả do mã tính và mở đường khoá lại khâu ⇒ qua chốt toàn vẹn bộ máy (21/12/2026). mo / cap-nhat / huy
+# ghi nội dung do người/agent khai, tac-dong có --chay-thu và chỉ bổ sung khâu phải mở lại (chặt hơn, không nới).
+LENH_CAN_BO_MAY = ("chuyen", "danh-gia", "dong")
+
+
 def _qms(a: argparse.Namespace) -> Tuple[Path, Optional[str]]:
     if getattr(a, "he_thong", False):
         return Q.thu_muc_qms(None), None
@@ -960,6 +965,12 @@ def main(argv: Optional[List[str]] = None) -> int:
 
     qd, study = _qms(a)
     tn = {"vai": getattr(a, "vai", "he_thong"), "ma": getattr(a, "ma_tac_nhan", "")}
+    if a.lenh in LENH_CAN_BO_MAY:
+        # CHỐT TOÀN VẸN BỘ MÁY (21/12/2026 — P0, F3): chuyển trạng thái / đánh giá hiệu lực / đóng CAPA quyết định khâu
+        # được khoá lại — điều kiện do MÃ tính, mã cũ trên đĩa thì điều kiện cũ.
+        import toan_ven_bo_may as TVBM  # noqa: PLC0415
+
+        TVBM.dung_neu_bo_may_lech(qd, f"capa {a.lenh} {a.ma}")
     try:
         if a.lenh == "mo":
             c = mo(qd, Q.doc_json(Path(a.tu_tep)), tn, study=study)

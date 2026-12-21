@@ -1,0 +1,49 @@
+{
+ "ma": "TD-20261221-v1-87",
+ "phien_ban": 1,
+ "luc": "2026-12-21T02:03:39Z",
+ "ly_do": "P0 khoá cổng (đánh giá 21/12/2026, F3/F5): chốt toàn vẹn bộ máy tools/toan_ven_bo_may.py (sync_safety không 🔴 + vùng khoá = HEAD = origin) trước mọi lệnh ghi khoá của so_khoa/approve_gate/khoa_de_tai/capa/khoa_he_thong; căn cứ đo ghi vào mỗi phiên bản khoá, so_khoa kiem 🟡 căn cứ đổi sau khoá / ⚪ khoá trước căn cứ, lệnh ghi-can-cu chỉ ghi mốc khi chuẩn khoá DAT; conftest cách ly chốt chỉ dưới pytest; dạy agent dieu-phoi-nghien-cuu (PR cặp repo gốc 198af57c); sổ phân công công cụ",
+ "tep": [
+  ".claude/agents/dieu-phoi-nghien-cuu.md",
+  "config/dot_bien/p0-toan-ven-bo-may-can-cu-khoa-20261221.json",
+  "config/phan_cong_cong_cu.json",
+  "pytest.ini",
+  "runtime/manifests/agent_source_manifest.csv",
+  "tests/conftest.py",
+  "tests/test_toan_ven_bo_may_can_cu_khoa_20261221.py",
+  "tools/approve_gate.py",
+  "tools/capa.py",
+  "tools/khoa_de_tai.py",
+  "tools/khoa_he_thong.py",
+  "tools/so_khoa.py",
+  "tools/toan_ven_bo_may.py",
+  "tools/vet_kiem_toan.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "abc8507e"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "02e21085"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "e1b65ceb"
+  },
+  {
+   "loai": "tieu_chi",
+   "gia_tri": "tests/test_toan_ven_bo_may_can_cu_khoa_20261221.py"
+  },
+  {
+   "loai": "tieu_chi",
+   "gia_tri": "config/dot_bien/p0-toan-ven-bo-may-can-cu-khoa-20261221.json"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

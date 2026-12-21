@@ -237,6 +237,22 @@ def _cau_dao_dich_may_sach(monkeypatch):
     yield
 
 
+@pytest.fixture(autouse=True)
+def _chot_bo_may_cach_ly(request, monkeypatch):
+    """CHỐT TOÀN VẸN BỘ MÁY (21/12/2026 — tools/toan_ven_bo_may.py) đo TRẠNG THÁI MÁY: repo gốc +
+    sync_safety_check, cây git = HEAD = origin. Trong pytest không có trạng thái máy nào đáng đo — worktree PR
+    và CI không có repo gốc (⇒ «không đo được» ⇒ chặn), cây đang sửa luôn có tệp chưa commit. Nhiều test ký/khoá
+    vào đề tài tạm NẰM TRONG repo (`REPO_ROOT/exports/<đề-tài-test>`), kể cả qua TIẾN TRÌNH CON, nên chốt áp
+    dụng và chặn đúng luật — nhưng các test đó kiểm luật KHÁC. Cách ly bằng biến môi trường (tiến trình con kế
+    thừa), chỉ hiệu lực khi đồng thời dưới pytest (`toan_ven_bo_may.cach_ly_kiem_thu`); test mang marker
+    `chot_bo_may_that` (bộ test của chính chốt) đo thật."""
+    if request.node.get_closest_marker("chot_bo_may_that"):
+        monkeypatch.delenv("EBM_CHOT_BO_MAY_CACH_LY", raising=False)
+    else:
+        monkeypatch.setenv("EBM_CHOT_BO_MAY_CACH_LY", "1")
+    yield
+
+
 # ── Chia mảnh CI — 13/12/2026 (bác sĩ: «Đồng ý chia làn Windows CI thành 3 mảnh chạy song song») ─────────────────
 # EBM_CI_SHARD="k/N" ⇒ chỉ giữ các TỆP test thuộc mảnh k; vắng/rỗng ⇒ chạy đủ bộ (Ubuntu, máy bác sĩ). Giá trị sai ⇒
 # dừng ngay ở bước thu thập. Mỗi mảnh ghi results/chia_manh_ci.json để job ci-ok kiểm «mỗi tệp đúng một mảnh».

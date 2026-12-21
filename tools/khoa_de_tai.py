@@ -701,6 +701,11 @@ def main(argv: Optional[List[str]] = None) -> int:
     if not ds:
         print("⚪ không có đề tài thật nào để đo — không phải kết quả đạt", file=sys.stderr)
         return 2
+    if a.ghi:
+        # CHỐT TOÀN VẸN BỘ MÁY (21/12/2026 — P0, F3): đo bằng mã cũ thì «DAT» là của luật cũ ⇒ chặn TRƯỚC khi đo.
+        import toan_ven_bo_may as TVBM  # noqa: PLC0415
+
+        TVBM.dung_neu_bo_may_lech(goc / "exports" / a.study, f"khoa_de_tai --ghi --study {a.study}")
     kqs = [danh_gia(s, goc) for s in ds]
     ghi_kq: Optional[Dict[str, Any]] = None
     if a.ghi:

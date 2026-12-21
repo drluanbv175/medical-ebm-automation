@@ -665,6 +665,25 @@ def _ky_co_hoan_nguyen(args: argparse.Namespace) -> int:
     return rc
 
 
+def _chot_bo_may(args: argparse.Namespace, study_dir: Path) -> int:
+    """CHỐT TOÀN VẸN BỘ MÁY (21/12/2026 — P0, phát hiện F3 của đánh giá khoá cổng 21/12): ký ghi sổ cái THẬT của đề tài
+    nằm trong repo này ⇒ mã đang chạy phải trùng HEAD = origin ở vùng khoá và sync_safety không 🔴 (`tools/
+    toan_ven_bo_may.py`). OneDrive từng để mã 05–17/12 trên đĩa khi HEAD là 20/12 — ký lúc đó thì bộ chấm cổng và chữ
+    ký chạy bằng luật cũ. Đích ngoài repo (thư mục tạm của kiểm thử) ⇒ chốt không áp. Trả 0 khi được ký."""
+    import toan_ven_bo_may as TVBM  # noqa: PLC0415
+
+    kq = TVBM.kiem_truoc_ghi(study_dir, f"ký {args.gate}")
+    for x in kq["canh_bao"]:
+        print(f"⚠️  {x}")
+    if kq["cho_ghi"]:
+        return 0
+    print(f"✗ TỪ CHỐI ký {args.gate} — bộ máy khoá chưa toàn vẹn:")
+    for x in kq["ly_do"]:
+        print(f"   - {x}")
+    print("   Đo riêng: python tools/toan_ven_bo_may.py. Không ghi ledger.")
+    return 1
+
+
 def _chot_thu_tu_khau(args: argparse.Namespace, study_dir: Path) -> int:
     """CHỐT THỨ TỰ KHÂU (bác sĩ 22/11 + 29/11/2026): chỉ khoá một cổng khi MỌI khâu trước nó đã khoá.
 
@@ -790,6 +809,9 @@ def _ky(args: argparse.Namespace) -> int:
         print(f"✗ TỪ CHỐI ghi phê duyệt — sổ cái KHÔNG đọc được: {exc}")
         print(LEDGER_RECOVERY_HINT)
         return 1
+    rc_bo_may = _chot_bo_may(args, study_dir)
+    if rc_bo_may:
+        return rc_bo_may
     rc_thu_tu = _chot_thu_tu_khau(args, study_dir)
     if rc_thu_tu:
         return rc_thu_tu
