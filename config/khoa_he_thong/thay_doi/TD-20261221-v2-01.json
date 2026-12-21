@@ -1,0 +1,27 @@
+{
+ "ma": "TD-20261221-v2-01",
+ "phien_ban": 2,
+ "luc": "2026-12-21T22:03:04Z",
+ "ly_do": "Sau khoá v2: câu giới hạn YC-06/YC-14 đọc số phương pháp ngoài phạm vi từ hop_dong_sap.NGOAI_PHAM_VI (34), không gõ tay 18 đã cũ từ 17/12 — cùng bản sửa của TD-20261221-v1-109, ghi lại cho phiên bản v2",
+ "tep": [
+  "config/yeu_cau_hoan_thien.json",
+  "tools/yeu_cau_hoan_thien.py",
+  "tests/test_gioi_han_so_do_song_20261222.py",
+  "config/dot_bien/gioi-han-so-do-song-20261222.json"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "e5ac8bc8"
+  },
+  {
+   "loai": "pr",
+   "gia_tri": "743"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "agent",
+  "ma": "claude-code"
+ }
+}
