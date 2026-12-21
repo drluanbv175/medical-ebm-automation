@@ -1,0 +1,45 @@
+{
+ "ghi_chu": "21/12/2026 — sự cố OneDrive tự ngắt sáng 21/12 (đường dẫn vừa xoá bị tạo lại ⇒ HandleRecycledFile). Canary dây nối (tools/thu_dau_cuoi_cong_nghien_cuu.py::run_wiring_canary) từng tạo rồi xoá ĐÚNG năm tên exports/CANARY-WIRING-NC-* mỗi lượt; nay mỗi lượt mang hậu tố riêng -<pid>-<UTC>-<n>, thư mục sót của lượt bị giết được dọn ở đầu lượt sau khi đủ cũ và đúng khuôn.",
+ "dot_bien": [
+  {
+   "ma": "CWTR-TEN-CO-DINH",
+   "chot": "[canary dây nối 21/12] trả lại tên đề tài cố định ⇒ mỗi lượt tạo lại đúng đường dẫn vừa xoá trong cây OneDrive",
+   "tep": "tools/thu_dau_cuoi_cong_nghien_cuu.py",
+   "cu": "        study = f\"{chk.study}-{hau_to}\"",
+   "moi": "        study = chk.study",
+   "test": "tests/test_thu_dau_cuoi_cong_nghien_cuu_ten_rieng_20261221.py"
+  },
+  {
+   "ma": "CWTR-KHONG-DON-FINALLY",
+   "chot": "[canary dây nối 21/12] bỏ dọn trong finally ⇒ thư mục canary sót lại trong exports/",
+   "tep": "tools/thu_dau_cuoi_cong_nghien_cuu.py",
+   "cu": "            _shutil.rmtree(study_dir, ignore_errors=True)",
+   "moi": "            pass",
+   "test": "tests/test_thu_dau_cuoi_cong_nghien_cuu_ten_rieng_20261221.py"
+  },
+  {
+   "ma": "CWTR-KHONG-DON-SOT",
+   "chot": "[canary dây nối 21/12] lượt mới không dọn thư mục sót của lượt bị giết ⇒ rác tích dần trong exports/",
+   "tep": "tools/thu_dau_cuoi_cong_nghien_cuu.py",
+   "cu": "    _don_canary_sot(exports_dir, [chk.study for chk in checks])",
+   "moi": "    pass",
+   "test": "tests/test_thu_dau_cuoi_cong_nghien_cuu_ten_rieng_20261221.py"
+  },
+  {
+   "ma": "CWTR-SOT-BO-TUOI",
+   "chot": "[canary dây nối 21/12] dọn sót bỏ ngưỡng tuổi ⇒ xoá thư mục của lượt đang chạy song song",
+   "tep": "tools/thu_dau_cuoi_cong_nghien_cuu.py",
+   "cu": "            if p.is_symlink() or not p.is_dir() or p.stat().st_mtime > moc:",
+   "moi": "            if p.is_symlink() or not p.is_dir():",
+   "test": "tests/test_thu_dau_cuoi_cong_nghien_cuu_ten_rieng_20261221.py"
+  },
+  {
+   "ma": "CWTR-SOT-BO-KHUON",
+   "chot": "[canary dây nối 21/12] dọn sót chỉ xét tiền tố ⇒ xoá thư mục khác khuôn mang tiền tố CANARY-WIRING-NC-",
+   "tep": "tools/thu_dau_cuoi_cong_nghien_cuu.py",
+   "cu": "        if not (p.name.startswith(_TIEN_TO_WIRING) and khuon.fullmatch(p.name)):",
+   "moi": "        if not p.name.startswith(_TIEN_TO_WIRING):",
+   "test": "tests/test_thu_dau_cuoi_cong_nghien_cuu_ten_rieng_20261221.py"
+  }
+ ]
+}
