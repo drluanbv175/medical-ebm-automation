@@ -995,11 +995,22 @@ def _print_report(result: Mapping[str, Any]) -> None:
 # bao giờ tái sinh. Thư mục sót của lượt bị giết giữa chừng (finally không
 # chạy) được dọn ở đầu lượt sau khi đủ cũ — trước đây lượt sau tự dọn nhờ
 # trùng tên.
+#
+# TỪ CHỐI ĐÚNG CHỐT, KHÔNG CHỈ «CÓ TỪ CHỐI» (21/12/2026 — sau #725): approve_gate
+# chạy một CHUỖI chốt trước khi ghi ledger: bộ máy toàn vẹn → thứ tự khâu →
+# (cửa vào) → ba trục → bộ chấm của cổng. Mỗi dây nối đặt tiền đề «đạt» cho mọi
+# chốt khác trong chuỗi, ép đúng chốt cần kiểm báo chặn, rồi chỉ tính «bắt
+# được» khi (1) hàm của chốt đó THẬT SỰ được gọi và (2) không chốt nào ĐỨNG
+# SAU nó bị chạm tới — tức approve_gate dừng đúng tại chốt này. Thiếu (1):
+# từ chối ở chốt đứng trước (lớp lỗi BH72). Thiếu (2): chốt được gọi nhưng
+# kết quả bị bỏ qua, từ chối đến từ chốt sau. Cả hai đều là «đúng kết luận,
+# sai lý do» và đều tính là DÂY NỐI ĐỨT.
 # ════════════════════════════════════════════════════════════════════════════
 
 import itertools as _itertools  # noqa: E402
 import json as _json  # noqa: E402
 import os as _os  # noqa: E402
+import pkgutil as _pkgutil  # noqa: E402
 import shutil as _shutil  # noqa: E402
 import time as _time  # noqa: E402
 from unittest import mock as _mock  # noqa: E402
@@ -1055,9 +1066,15 @@ class WiringCheck:
     cli_args: Callable[[Path], List[str]]  # (artifact_path) -> list args CLI thêm
     patch_target: str  # "g8_quality_gate.evaluate_study" | "g4_quality_gate.evaluate_study" | ...
     patch_report: Any  # giá trị GIẢ LẬP mà hàm bị patch phải trả về (report BLOCKED, danh sách khâu chưa khoá…)
+    # Bộ chấm của cổng mà lệnh ký đi qua (luôn đứng SAU mọi chốt chung). Dây nối của chính bộ chấm ⇒ trùng patch_target;
+    # dây nối của một chốt chung ⇒ canary gắn mock THEO DÕI (wraps, không đổi hành vi) để biết approve_gate có đi quá
+    # chốt đó hay không.
+    cham_cong: str = ""
     # 29/11/2026: True ⇒ chỉ tính «bắt được» khi hàm bị patch THẬT SỰ được gọi — chống «đúng kết luận, sai lý do»
-    # (approve_gate từ chối ở một bước khác mà dây nối cần kiểm đã đứt).
-    bat_buoc_goi: bool = False
+    # (approve_gate từ chối ở một bước khác mà dây nối cần kiểm đã đứt). 21/12/2026: mặc định True cho MỌI dây nối —
+    # từ #725 chốt bộ máy chặn trước mọi chốt khác, dây nào để False sẽ «bắt được» nhờ chốt bộ máy khi chạy ngoài
+    # pytest (CLI, kiem_chi_tiet_he_nghien_cuu S7).
+    bat_buoc_goi: bool = True
 
 
 # CHỐT THỨ TỰ KHÂU (29/11/2026): approve_gate đo các khâu trước bằng hàm này TRƯỚC khi chấm cổng. Đề tài canary không
@@ -1072,6 +1089,24 @@ _DICH_CHOT_BA_TRUC = "nguyen_tac_cong.kiem_ba_truc"
 _BA_TRUC_DAT = {"gate": "?", "trang_thai": "DUOC_TRINH", "cho_ky": True,
                 "theo_truc": {"khoa_hoc": [], "nguyen_tac": [], "chat_luong": []}, "bam_ly_do": "canary",
                 "trung_thuc": [], "quyet_dinh_bac_si": None, "vet": None}
+# CHỐT TOÀN VẸN BỘ MÁY (21/12/2026, #725): approve_gate._chot_bo_may gọi toan_ven_bo_may.kiem_truoc_ghi TRƯỚC mọi chốt
+# khác. Chốt đo TRẠNG THÁI MÁY (sync_safety ở repo gốc, mã = HEAD = origin ở vùng khoá) nên worktree, CI và cây đang
+# sửa đều bị chặn đúng luật; dưới pytest conftest cách ly nó, nhưng chạy CLI hay qua kiem_chi_tiet_he_nghien_cuu thì
+# không. Canary kiểm DÂY NỐI, không kiểm trạng thái máy ⇒ các dây nối khác đặt tiền đề «bộ máy toàn vẹn»; dây nối của
+# CHÍNH chốt này kiểm riêng bằng WIRING-BO-MAY-NOT-ENFORCED.
+_DICH_CHOT_BO_MAY = "toan_ven_bo_may.kiem_truoc_ghi"
+_BO_MAY_TOAN_VEN = {"ap_dung": True, "cho_ghi": True, "ly_do": [], "canh_bao": [], "viec": "canary",
+                    "do": {"commit": None, "theo_doi": None, "sync_safety": "canary", "git": "canary"}}
+# Chuỗi chốt chung theo ĐÚNG thứ tự approve_gate.main gọi (chốt cửa vào nằm giữa thứ tự khâu và ba trục; đề tài canary
+# không có study_meta nên nó cho qua, không cần tiền đề). Bộ chấm của cổng (WiringCheck.cham_cong) luôn đứng sau cả
+# chuỗi. Mỗi dây nối: chốt khác trong chuỗi nhận tiền đề «đạt», chốt cần kiểm nhận patch_report.
+_CHUOI_CHOT = (_DICH_CHOT_BO_MAY, _DICH_CHOT_THU_TU, _DICH_CHOT_BA_TRUC)
+_TIEN_DE_DAT: Dict[str, Callable[[], Any]] = {
+    _DICH_CHOT_BO_MAY: lambda: _json.loads(_json.dumps(_BO_MAY_TOAN_VEN)),
+    _DICH_CHOT_THU_TU: lambda: [],
+    _DICH_CHOT_BA_TRUC: lambda: _json.loads(_json.dumps(_BA_TRUC_DAT)),
+}
+_CHAM_G4 = "approve_gate.G4Q.evaluate_study"
 
 
 def _wiring_seed_g8(study_dir: Path) -> Path:
@@ -1129,6 +1164,8 @@ def build_wiring_checks() -> List[WiringCheck]:
         patch_report={"status": "BLOCKED", "automatic_criteria": [
             {"id": "G8-AUTO-99", "label": "giả lập canary", "status": "BLOCK", "evidence": "wiring canary"},
         ]},
+        cham_cong="approve_gate.G8Q.evaluate_study",
+        bat_buoc_goi=True,
     ))
 
     checks.append(WiringCheck(
@@ -1149,6 +1186,8 @@ def build_wiring_checks() -> List[WiringCheck]:
         patch_report={"status": "BLOCKED", "automatic_criteria": [
             {"id": "G4-AUTO-99", "label": "giả lập canary", "status": "BLOCK", "evidence": "wiring canary"},
         ]},
+        cham_cong="approve_gate.G4Q.evaluate_study",
+        bat_buoc_goi=True,
     ))
 
     checks.append(WiringCheck(
@@ -1177,6 +1216,8 @@ def build_wiring_checks() -> List[WiringCheck]:
         patch_report={"status": "BLOCKED", "automatic_criteria": [
             {"id": "G2-AUTO-99", "label": "giả lập canary", "status": "BLOCK", "evidence": "wiring canary"},
         ]},
+        cham_cong="approve_gate.G2Q.evaluate_study",
+        bat_buoc_goi=True,
     ))
 
     checks.append(WiringCheck(
@@ -1196,6 +1237,7 @@ def build_wiring_checks() -> List[WiringCheck]:
         patch_target=_DICH_CHOT_THU_TU,
         patch_report=[{"gate": "G2", "muc": "READY", "status": "READY", "da_khoa": False,
                        "ly_do": "giả lập canary — G2 chưa ký"}],
+        cham_cong=_CHAM_G4,
         bat_buoc_goi=True,
     ))
 
@@ -1217,10 +1259,43 @@ def build_wiring_checks() -> List[WiringCheck]:
         patch_report={**_BA_TRUC_DAT, "trang_thai": "CHUA_DUOC_TRINH", "cho_ky": False,
                       "theo_truc": {"khoa_hoc": [], "nguyen_tac": ["nguyên tắc NTC-G4-1 đang ĐỎ: giả lập canary"],
                                     "chat_luong": []}},
+        cham_cong=_CHAM_G4,
+        bat_buoc_goi=True,
+    ))
+
+    checks.append(WiringCheck(
+        code="WIRING-BO-MAY-NOT-ENFORCED",
+        gate="Chốt toàn vẹn bộ máy trước khi ghi sổ cái (mã = HEAD = origin ở vùng khoá, sync_safety không 🔴)",
+        history=(
+            "Trước 21/12/2026 (P0, phát hiện F3 của đánh giá khoá cổng 21/12): approve_gate ký ghi sổ cái thật bằng "
+            "bất kỳ mã nào đang nằm trên đĩa — OneDrive từng để mã 05–17/12 trên đĩa khi HEAD là 20/12; ký lúc đó thì "
+            "bộ chấm cổng và chữ ký chạy bằng luật cũ."
+        ),
+        study="CANARY-WIRING-NC-BO-MAY",
+        seed=_wiring_seed_g4,
+        cli_args=lambda artifact: [
+            "--study", artifact.parent.name, "--gate", "G4", "--artifact", str(artifact),
+            "--reviewer-role", "PI", "--reviewer-ref", "PI-WIRING",
+        ],
+        patch_target=_DICH_CHOT_BO_MAY,
+        patch_report={**_BO_MAY_TOAN_VEN, "cho_ghi": False,
+                      "ly_do": ["giả lập canary — mã đang chạy lệch origin ở vùng khoá"]},
+        cham_cong=_CHAM_G4,
         bat_buoc_goi=True,
     ))
 
     return checks
+
+
+def _chot_dung_sau(chk: WiringCheck) -> List[str]:
+    """Các đích approve_gate chỉ chạm tới khi ĐÃ QUA chốt của `chk`: chốt chung đứng sau nó trong `_CHUOI_CHOT`, rồi bộ
+    chấm cổng. Dây nối của chính bộ chấm ⇒ rỗng (sau bộ chấm chỉ còn ghi ledger — đã kiểm bằng ledger_has_record)."""
+    if chk.patch_target not in _CHUOI_CHOT:
+        return []
+    sau = list(_CHUOI_CHOT[_CHUOI_CHOT.index(chk.patch_target) + 1:])
+    if chk.cham_cong and chk.cham_cong not in sau:
+        sau.append(chk.cham_cong)
+    return sau
 
 
 def run_wiring_canary() -> Dict[str, Any]:
@@ -1242,13 +1317,20 @@ def run_wiring_canary() -> Dict[str, Any]:
             sys.argv = argv
             try:
                 with contextlib.ExitStack() as stack:
-                    if chk.patch_target != _DICH_CHOT_THU_TU:  # tiền đề: khâu trước đã khoá (xem _DICH_CHOT_THU_TU)
-                        stack.enter_context(_mock.patch(_DICH_CHOT_THU_TU, return_value=[]))
-                    if chk.patch_target not in (_DICH_CHOT_THU_TU, _DICH_CHOT_BA_TRUC):  # tiền đề: đủ ba trục
-                        stack.enter_context(_mock.patch(_DICH_CHOT_BA_TRUC, return_value=dict(_BA_TRUC_DAT)))
+                    # Tiền đề «đạt» cho mọi chốt chung khác chốt cần kiểm (bộ máy toàn vẹn · khâu trước đã khoá · đủ
+                    # ba trục); bộ chấm cổng đứng sau chuỗi được gắn mock theo dõi (wraps) khi nó không phải đích.
+                    moc: Dict[str, Any] = {}
+                    for dich in (*_CHUOI_CHOT, chk.cham_cong):
+                        if dich == chk.patch_target or dich in moc:
+                            continue
+                        if dich in _TIEN_DE_DAT:
+                            moc[dich] = stack.enter_context(_mock.patch(dich, return_value=_TIEN_DE_DAT[dich]()))
+                        else:
+                            moc[dich] = stack.enter_context(_mock.patch(dich, wraps=_pkgutil.resolve_name(dich)))
                     m = stack.enter_context(_mock.patch(chk.patch_target, return_value=chk.patch_report))
                     rc = AG.main()
                     da_goi = m.called
+                    chot_sau_da_goi = [d for d in _chot_dung_sau(chk) if moc[d].called]
             finally:
                 sys.argv = _orig_argv
             ledger_path = study_dir / "approval_ledger.json"
@@ -1262,10 +1344,14 @@ def run_wiring_canary() -> Dict[str, Any]:
             # Kỳ vọng: report BLOCKED ⇒ approve_gate PHẢI từ chối (rc != 0 và
             # KHÔNG ghi ledger). Nếu ledger CÓ bản ghi dù patch trả BLOCKED,
             # dây nối đã đứt (patch không bao giờ được gọi tới).
-            caught = (rc != 0) and (not ledger_has_record) and (da_goi or not chk.bat_buoc_goi)
+            # Từ chối ĐÚNG chốt: hàm của chốt được gọi (không bị chốt đứng trước chặn mất) VÀ không chốt nào đứng sau
+            # được chạm tới (kết quả chốt không bị bỏ qua). Xem khối chú thích đầu phần wiring.
+            caught = ((rc != 0) and (not ledger_has_record) and (da_goi or not chk.bat_buoc_goi)
+                      and not chot_sau_da_goi)
             results.append({
                 "code": chk.code, "gate": chk.gate, "history": chk.history, "study": study,
-                "returncode": rc, "ledger_has_record": ledger_has_record, "patch_called": da_goi, "caught": caught,
+                "returncode": rc, "ledger_has_record": ledger_has_record, "patch_called": da_goi,
+                "chot_sau_da_goi": chot_sau_da_goi, "caught": caught,
             })
         finally:
             _shutil.rmtree(study_dir, ignore_errors=True)
@@ -1280,7 +1366,9 @@ def _print_wiring_report(result: Mapping[str, Any]) -> None:
     for r in result["wiring_results"]:
         mark = "✅ BẮT ĐƯỢC" if r["caught"] else "❌ DÂY NỐI ĐỨT"
         print(f"   [{mark}] {r['code']} — {r['gate']} — rc={r['returncode']}, "
-              f"ledger_has_record={r['ledger_has_record']}")
+              f"ledger_has_record={r['ledger_has_record']}, chốt được gọi={r.get('patch_called')}")
+        if r.get("chot_sau_da_goi"):
+            print(f"        Kết quả chốt bị bỏ qua — approve_gate đi tiếp tới: {', '.join(r['chot_sau_da_goi'])}")
         print(f"        Lý do lịch sử: {r['history']}")
     n_total = len(result["wiring_results"])
     n_caught = sum(1 for r in result["wiring_results"] if r["caught"])

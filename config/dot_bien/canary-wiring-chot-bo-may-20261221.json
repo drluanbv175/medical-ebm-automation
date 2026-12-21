@@ -1,0 +1,69 @@
+{
+ "ghi_chu": "21/12/2026 — canary dây nối (tools/thu_dau_cuoi_cong_nghien_cuu.py::run_wiring_canary) đặt tiền đề «bộ máy toàn vẹn» cho chốt toan_ven_bo_may (#725), mọi dây bat_buoc_goi=True, thêm dây WIRING-BO-MAY-NOT-ENFORCED và điều kiện «không chốt nào đứng sau bị chạm tới»; test chạy với chốt bộ máy KHÔNG cách ly (marker chot_bo_may_that).",
+ "dot_bien": [
+  {
+   "ma": "CWBM-BO-TIEN-DE-BO-MAY",
+   "chot": "[canary dây nối 21/12] bỏ chốt bộ máy khỏi chuỗi tiền đề ⇒ chạy ngoài pytest các dây khác từ chối ở chốt bộ máy (sai lý do / báo đứt)",
+   "tep": "tools/thu_dau_cuoi_cong_nghien_cuu.py",
+   "cu": "_CHUOI_CHOT = (_DICH_CHOT_BO_MAY, _DICH_CHOT_THU_TU, _DICH_CHOT_BA_TRUC)",
+   "moi": "_CHUOI_CHOT = (_DICH_CHOT_THU_TU, _DICH_CHOT_BA_TRUC)",
+   "test": "tests/test_thu_dau_cuoi_cong_nghien_cuu_chot_bo_may_20261221.py"
+  },
+  {
+   "ma": "CWBM-DAY-BO-MAY-CHO-GHI",
+   "chot": "[canary dây nối 21/12] dây BO-MAY giả lập «cho ghi» ⇒ không còn kiểm được approve_gate có tôn trọng chốt bộ máy",
+   "tep": "tools/thu_dau_cuoi_cong_nghien_cuu.py",
+   "cu": "        patch_report={**_BO_MAY_TOAN_VEN, \"cho_ghi\": False,",
+   "moi": "        patch_report={**_BO_MAY_TOAN_VEN, \"cho_ghi\": True,",
+   "test": "tests/test_thu_dau_cuoi_cong_nghien_cuu_chot_bo_may_20261221.py"
+  },
+  {
+   "ma": "CWBM-BO-DIEU-KIEN-DUOC-GOI",
+   "chot": "[canary dây nối 21/12] «bắt được» không đòi hàm của chốt được gọi ⇒ từ chối ở chốt đứng trước vẫn tính bắt được (BH72)",
+   "tep": "tools/thu_dau_cuoi_cong_nghien_cuu.py",
+   "cu": "            caught = ((rc != 0) and (not ledger_has_record) and (da_goi or not chk.bat_buoc_goi)",
+   "moi": "            caught = ((rc != 0) and (not ledger_has_record)",
+   "test": "tests/test_thu_dau_cuoi_cong_nghien_cuu_chot_bo_may_20261221.py"
+  },
+  {
+   "ma": "CWBM-G8-KHONG-BAT-BUOC-GOI",
+   "chot": "[canary dây nối 21/12] một dây (G8) để bat_buoc_goi=False ⇒ dây đó «bắt được» nhờ chốt khác chặn trước",
+   "tep": "tools/thu_dau_cuoi_cong_nghien_cuu.py",
+   "cu": "        cham_cong=\"approve_gate.G8Q.evaluate_study\",\n        bat_buoc_goi=True,",
+   "moi": "        cham_cong=\"approve_gate.G8Q.evaluate_study\",\n        bat_buoc_goi=False,",
+   "test": "tests/test_thu_dau_cuoi_cong_nghien_cuu_chot_bo_may_20261221.py"
+  },
+  {
+   "ma": "CWBM-BO-DIEU-KIEN-CHOT-SAU",
+   "chot": "[canary dây nối 21/12] «bắt được» không xét chốt đứng sau ⇒ chốt được gọi nhưng kết quả bị bỏ qua vẫn tính bắt được",
+   "tep": "tools/thu_dau_cuoi_cong_nghien_cuu.py",
+   "cu": "                      and not chot_sau_da_goi)",
+   "moi": "                      )",
+   "test": "tests/test_thu_dau_cuoi_cong_nghien_cuu_chot_bo_may_20261221.py"
+  },
+  {
+   "ma": "CWBM-KHONG-THEO-DOI-CHAM-CONG",
+   "chot": "[canary dây nối 21/12] không xét bộ chấm cổng là chốt sau ⇒ chốt ba trục bị bỏ qua kết quả mà vẫn tính bắt được",
+   "tep": "tools/thu_dau_cuoi_cong_nghien_cuu.py",
+   "cu": "    if chk.cham_cong and chk.cham_cong not in sau:",
+   "moi": "    if False:",
+   "test": "tests/test_thu_dau_cuoi_cong_nghien_cuu_chot_bo_may_20261221.py"
+  },
+  {
+   "ma": "CWBM-AG-BO-GOI-CHOT-BO-MAY",
+   "chot": "[approve_gate 21/12] bỏ gọi chốt toàn vẹn bộ máy ⇒ ký ghi sổ cái thật bằng mã lệch origin; canary dây BO-MAY phải báo đứt",
+   "tep": "tools/approve_gate.py",
+   "cu": "    rc_bo_may = _chot_bo_may(args, study_dir)",
+   "moi": "    rc_bo_may = 0",
+   "test": "tests/test_thu_dau_cuoi_cong_nghien_cuu_chot_bo_may_20261221.py"
+  },
+  {
+   "ma": "CWBM-AG-BO-QUA-KET-QUA-BO-MAY",
+   "chot": "[approve_gate 21/12] gọi chốt bộ máy nhưng bỏ qua kết quả ⇒ canary dây BO-MAY phải báo đứt (chốt thứ tự bị chạm tới)",
+   "tep": "tools/approve_gate.py",
+   "cu": "    if rc_bo_may:\n        return rc_bo_may",
+   "moi": "    if False:\n        return rc_bo_may",
+   "test": "tests/test_thu_dau_cuoi_cong_nghien_cuu_chot_bo_may_20261221.py"
+  }
+ ]
+}
