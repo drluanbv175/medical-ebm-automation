@@ -3714,6 +3714,10 @@
     "nt:tai_lap": "đầu ra đã khoá truy lại được bằng băm nội dung + căn cứ đo (commit bộ máy, cấu hình chuẩn, tệp căn cứ, dấu chuẩn khoá); căn cứ đổi sau khoá ⇒ 🟡"
    }
   },
+  "thu_muc_test_exports.py": {
+   "pham_vi": "ngoai_pham_vi",
+   "ly_do": "vệ sinh cây làm việc (F7 21/12/2026): nhận diện thư mục PYTEST-*/TEST-* trong exports/ để bộ quét cổng bỏ qua, dời thư mục test sót ra ngoài OneDrive có chạy thử; không phải công cụ một nhiệm vụ G0–G10, không đọc/ghi đề tài thật"
+  },
   "toan_ven_bo_may.py": {
    "pham_vi": "nghien_cuu",
    "chu": "dieu-phoi-nghien-cuu",
