@@ -3714,6 +3714,19 @@
     "nt:tai_lap": "đầu ra đã khoá truy lại được bằng băm nội dung + căn cứ đo (commit bộ máy, cấu hình chuẩn, tệp căn cứ, dấu chuẩn khoá); căn cứ đổi sau khoá ⇒ 🟡"
    }
   },
+  "neo_bam.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "dieu-phoi-nghien-cuu",
+   "cong": ["*"],
+   "viec": "neo băm bằng chứng khoá của đề tài (sổ cái phê duyệt · vết kiểm toán · phiên bản sổ khoá · MANIFEST bản lưu) vào qms/neo_bam/<mã>.json được commit — chỉ băm, ngoài OneDrive; so_khoa kiem đối chiếu neo ở git HEAD theo nguyên tắc chỉ-nối-thêm (🔴 lịch sử bị xoá/sửa dù niêm phong lại hợp lệ · 🟡 phần mới chưa neo · ⚪ chưa neo); chup từ chối khi đang 🔴",
+   "nguoi_dung_phu": [],
+   "nguoi_kiem": [],
+   "chot_kiem": ["tests/test_neo_bam_20261221.py"],
+   "nguyen_tac": {
+    "tong:kiem_chung": "bằng chứng khoá có một bản đối chiếu nằm ngoài OneDrive và ngoài tầm tay người giữ khoá HMAC — sửa sổ cái rồi niêm phong lại vẫn lộ",
+    "nt:tai_lap": "mỗi trạng thái khoá đã neo truy lại được bằng commit git chứa neo"
+   }
+  },
   "thu_muc_test_exports.py": {
    "pham_vi": "ngoai_pham_vi",
    "ly_do": "vệ sinh cây làm việc (F7 21/12/2026): nhận diện thư mục PYTEST-*/TEST-* trong exports/ để bộ quét cổng bỏ qua, dời thư mục test sót ra ngoài OneDrive có chạy thử; không phải công cụ một nhiệm vụ G0–G10, không đọc/ghi đề tài thật"
