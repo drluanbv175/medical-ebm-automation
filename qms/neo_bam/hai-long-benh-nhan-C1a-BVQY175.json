@@ -1,0 +1,62 @@
+{
+ "luu_tru": {
+  "G0": {
+   "v1": "8b0e33ffde5e2f8ba73a0ac38f87efed49fb3842de1405ec0ef477d5f094ceaa",
+   "v2": "373e1d027f5d93109f906c49bea814ec8b5ecea097b99b309ca7fd4218c04f5e",
+   "v3": "e0be7ea6f38895430cbead528b14f8cf20f923142c56895623c735aecd8f2c44",
+   "v4": "25e6d405dd366f3cc393008d3c91afbbd54deb2129a9bf732e635f8a9bdbd9f0",
+   "v5": "5f9ee6b70c2672111a9aedc5fa632c97b9b7816a701c9e356b241e6a7985a81c",
+   "v6": "68b022899af1c50e6d692beb30ad405c9242ee1c35354d4f844c3e690dd006ce",
+   "v7": "605cc7d2322bfe271c01ae215bd307c6fcf4e7920b1d301c7ba9363972509152",
+   "v8": "7c372f67d26f5bcf22908ee24074a4437d355bcaf88652777cbebb72a4bc338c"
+  },
+  "G1": {
+   "v1": "e640cb4e0cbb50aa7ff23c0022aa1aa53645186578da357b0ea7aaba20e7cc22",
+   "v2": "701d7a25a2ef0436c2ae850835a900c9727552479189303f901d536fd4c2f61c",
+   "v3": "1f161d27193bd73ebacc0c43bd092fbd131425311bd938e97d350eadc4abe5c5",
+   "v4": "72ae6f8557db9ccd879a71aef4b0c021ea8a0ff264982bc275d374060939694d",
+   "v5": "30715bce3f05c51ba8eb6b0edc990dbd6f4251cebdf0e785051f7791da3651ed",
+   "v6": "a25ee5307fe565ea2fdd5ffecb1683146f5912c8f28787362842926754f7fc00",
+   "v7": "ce3562a5ac9b1cd6a4d3f0dfaf7296a17241dc6eef7c9cb9e2f3c79e42a166e0"
+  },
+  "G3": {
+   "v1": "1ee15003c7772e42f23a324ec828fd3b12cffbcfb9123b83954c752e3d0409c5",
+   "v2": "0988412f2b1698274b69e6dd51bb24570938e1fa62320f289a785a25c8897a5b"
+  }
+ },
+ "schema": "neo_bam/v1",
+ "so_cai": {
+  "bam": "b3c3473854f487b009022a0a9fefec94cbc7dafc75da3682244199c9068e3f6a",
+  "n": 11
+ },
+ "so_khoa": {
+  "G0": {
+   "1": "aa8fb3bec52c535e",
+   "2": "0b1fb69f6384fa45",
+   "3": "ba2c349bf1b2b2ec",
+   "4": "81d595f2332c73dd",
+   "5": "c22c33490814cc74",
+   "6": "35adc395563ff856",
+   "7": "da636d9a8b290acf",
+   "8": "778b874b003eecf9"
+  },
+  "G1": {
+   "1": "48ab7d746c25f271",
+   "2": "121412adacf7fab6",
+   "3": "24a94c59a415cc16",
+   "4": "b8392bbecb1cb32a",
+   "5": "cb62a15a7613eb94",
+   "6": "f5988417c671a137",
+   "7": "5bc9feb2e078eea2"
+  },
+  "G3": {
+   "1": "a924c267411d737e",
+   "2": "c8493da891af6208"
+  }
+ },
+ "study": "hai-long-benh-nhan-C1a-BVQY175",
+ "vet": {
+  "bam": "1ab15755efbd0b2c399db0b54b39c176a7896d157d0c80636ed25c17c6134762",
+  "n": 147
+ }
+}

@@ -141,6 +141,23 @@ _CANH_DU_LIEU_THAT = dang_ky(CanhGhi(
     mien_tru_thu_muc=("archive",),
 ))
 
+# ── exports/ của ĐỀ TÀI THẬT + thư mục test sót — 21/12/2026 (F7 đánh giá khoá cổng) ─────────────────────────────
+# Đo 21/12: 56 thư mục PYTEST-*/TEST-* nằm cạnh hai đề tài thật trong exports/ của cây OneDrive (test tự dọn, OneDrive
+# tải về lại sau lần liên kết lại 09:45 20/12). Hai chốt, cùng khuôn với chốt dữ liệu thật ở trên:
+#   • canh GHI vào exports/<đề tài thật> (REAL_STUDY_DENYLIST của gate_contract) — test nào ghi/đổi tên/xoá ở đó ⇒ đỏ
+#     ngay test đó. Test chỉ được dựng đề tài giả (PYTEST-*/TEST-*) hoặc làm trong thư mục tạm.
+#   • cuối phiên: thư mục PYTEST-*/TEST-* MỚI so với đầu phiên còn nằm trong exports/ ⇒ đỏ (test không tự dọn).
+from tools import thu_muc_test_exports as _TMTE  # noqa: E402
+
+_EXPORTS_THAT = Path(__file__).resolve().parents[1] / "exports"
+_THU_MUC_TEST_DAU = frozenset(_TMTE.ten_thu_muc_test(_EXPORTS_THAT))
+_CANH_DE_TAI_THAT = tuple(dang_ky(CanhGhi(d)) for d in _TMTE.thu_muc_de_tai_that(_EXPORTS_THAT))
+
+
+def thu_muc_test_moi() -> list:
+    """Thư mục PYTEST-*/TEST-* có trong exports/ lúc này mà đầu phiên chưa có (test để lại, không tự dọn)."""
+    return sorted(set(_TMTE.ten_thu_muc_test(_EXPORTS_THAT)) - _THU_MUC_TEST_DAU)
+
 # Hằng MODULE chốt đường dẫn ĐẦU RA ngay lúc import (không tính lại theo settings.data_dir) ⇒ phải vá riêng từng cái.
 # Module chưa được import lúc fixture chạy thì không cần vá: import sau đó nó tự chốt theo thư mục tạm.
 # Mã nguồn thêm một hằng kiểu này mà quên thêm dòng ở đây ⇒ chốt canh đỏ, chỉ đúng tệp bị ghi.
@@ -158,13 +175,16 @@ _HANG_CHOT_LUC_IMPORT = (
 # đúng test tạo thư mục con của exports/ thật bằng tên cố định hoặc tên lặp trong lượt. Thư mục sót của lượt khác
 # (đúng khuôn, cũ hơn 1 giờ) được dọn ngay lúc bắt đầu — chỉ xoá, tên khuôn này không bao giờ được tạo lại.
 # Chi tiết: tests/de_tai_tam.py.
-_EXPORTS_THAT = Path(__file__).resolve().parents[1] / "exports"
 DTT.don_thu_muc_sot(_EXPORTS_THAT)
 _CANH_TEN_TAM = DTT.dang_ky(DTT.CanhTenTam(_EXPORTS_THAT))
 
 _KHOA_TONG_KET = pytest.StashKey[TongKet]()
 _KHOA_TONG_KET_BI_MAT = pytest.StashKey[list]()
 _KHOA_TEN_TAM_NGOAI = pytest.StashKey[list]()
+_KHOA_THU_MUC_TEST_SOT = pytest.StashKey[list]()
+_DAU_THU_MUC_TEST_SOT = ("CHỐT THƯ MỤC TEST SÓT — lượt pytest này để lại thư mục test MỚI trong exports/ (test phải "
+                         "tự dọn đề tài giả nó dựng; trên cây OneDrive, thư mục sót còn bị tải về lại sau mỗi lần "
+                         "OneDrive liên kết lại):")
 
 _subprocess_run = subprocess.run
 
@@ -382,7 +402,9 @@ def pytest_sessionfinish(session, exitstatus):
     ten_tam_ngoai = [v for canh in DTT.cac_canh() for v in canh.rut_tat_ca()]
     do_ten_tam = _thong_diep_ten_tam(ten_tam_ngoai).split("\n") if ten_tam_ngoai else []
     session.config.stash[_KHOA_TEN_TAM_NGOAI] = do_ten_tam
-    if not (tk.do or do_bi_mat or do_ten_tam):
+    sot = thu_muc_test_moi()
+    session.config.stash[_KHOA_THU_MUC_TEST_SOT] = sot
+    if not (tk.do or do_bi_mat or do_ten_tam or sot):
         return
     if session.exitstatus == pytest.ExitCode.OK:
         session.exitstatus = pytest.ExitCode.TESTS_FAILED
@@ -393,6 +415,8 @@ def pytest_sessionfinish(session, exitstatus):
             print("\n".join(["CHỐT CANH THƯ MỤC BÍ MẬT THẬT — LỖI:", *do_bi_mat]), file=sys.stderr)
         if do_ten_tam:
             print("\n".join(["CHỐT ĐỀ TÀI TẠM (ngoài mọi test) — LỖI:", *do_ten_tam]), file=sys.stderr)
+        if sot:
+            print("\n".join([_DAU_THU_MUC_TEST_SOT, *(f"  • {t}" for t in sot)]), file=sys.stderr)
 
 
 def pytest_terminal_summary(terminalreporter, exitstatus, config):
@@ -414,3 +438,9 @@ def pytest_terminal_summary(terminalreporter, exitstatus, config):
         terminalreporter.section("chốt đề tài tạm trong exports/ thật (ngoài mọi test)", sep="=", red=True, bold=True)
         for dong in do_ten_tam:
             terminalreporter.write_line(dong, red=True)
+    sot = config.stash.get(_KHOA_THU_MUC_TEST_SOT, None)
+    if sot:
+        terminalreporter.section("chốt thư mục test sót trong exports/", sep="=", red=True, bold=True)
+        terminalreporter.write_line(_DAU_THU_MUC_TEST_SOT, red=True)
+        for t in sot:
+            terminalreporter.write_line(f"  • {t}", red=True)

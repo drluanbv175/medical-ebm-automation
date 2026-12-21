@@ -78,11 +78,13 @@ def _approve_g2_g4_g5(study: str) -> None:
 
 
 def _rmtree_retry(d: Path, attempts: int = 5, delay_s: float = 0.2) -> None:
-    import shutil
     for _ in range(attempts):
         if not d.exists():
             return
-        shutil.rmtree(d, ignore_errors=True)
+        # 21/12/2026: gỡ được tệp chỉ-đọc (02_raw_readonly) — Windows trước đây để sót thư mục đề tài giả
+        from tests.xoa_cay_test import xoa_cay_ke_ca_chi_doc  # noqa: PLC0415
+
+        xoa_cay_ke_ca_chi_doc(d)
         if not d.exists():
             return
         time.sleep(delay_s)

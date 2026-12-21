@@ -1,0 +1,56 @@
+{
+ "ma": "TD-20261221-v1-88",
+ "phien_ban": 1,
+ "luc": "2026-12-21T05:18:39Z",
+ "ly_do": "Hoàn thiện sau đánh giá khoá cổng 21/12/2026 (F2/F6/F7): F7 thư mục exports/PYTEST-*/TEST-* sót từ lượt pytest trên cây OneDrive làm 116/221 dòng tu_de_xuat_viec là việc cổng giả — tools/thu_muc_test_exports.py (nhận diện, dời có chạy thử, từ chối khi sync 🔴), nguyen_tac_cong thong-bao bỏ thư mục test, conftest canh ghi vào exports/<đề tài thật> + đỏ khi sót thư mục test mới; F6 study_readiness hiện «⌛ CÓ CHỮ KÝ CŨ» cho bản ghi có thẩm quyền APPROVED gắn bản đã thay (trước báo «CHƯA AI KÝ»); F2 tools/neo_bam.py neo băm sổ cái · vết · phiên bản khoá · bản lưu vào git, so_khoa kiem đối chiếu chỉ-nối-thêm; dạy agent dieu-phoi-nghien-cuu (PR cặp repo gốc 93ce0da6); sổ phân công công cụ; 21 đột biến",
+ "tep": [
+  ".claude/agents/dieu-phoi-nghien-cuu.md",
+  "config/dot_bien/hoan-thien-f2-f6-f7-20261221.json",
+  "config/phan_cong_cong_cu.json",
+  "runtime/manifests/agent_source_manifest.csv",
+  "tests/conftest.py",
+  "tests/test_neo_bam_20261221.py",
+  "tests/test_study_readiness_chu_ky_cu_20261221.py",
+  "tests/test_thu_muc_test_exports_20261221.py",
+  "tools/neo_bam.py",
+  "tools/nguyen_tac_cong.py",
+  "tools/so_khoa.py",
+  "tools/study_readiness.py",
+  "tools/thu_muc_test_exports.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "6726921f"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "8a4a395a"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "bad16316"
+  },
+  {
+   "loai": "tieu_chi",
+   "gia_tri": "tests/test_neo_bam_20261221.py"
+  },
+  {
+   "loai": "tieu_chi",
+   "gia_tri": "tests/test_study_readiness_chu_ky_cu_20261221.py"
+  },
+  {
+   "loai": "tieu_chi",
+   "gia_tri": "tests/test_thu_muc_test_exports_20261221.py"
+  },
+  {
+   "loai": "tieu_chi",
+   "gia_tri": "config/dot_bien/hoan-thien-f2-f6-f7-20261221.json"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}
