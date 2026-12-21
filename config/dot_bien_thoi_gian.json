@@ -399,6 +399,7 @@
   "tests/test_so_khoa_tang_cuong_lh01_20261214.py": 1.0,
   "tests/test_so_khoa_tang_cuong_lh01_noi_chon_20261216.py": 1.0,
   "tests/test_lh01_lh03_chot_truoc_khoa_20261220.py": 1.0,
+  "tests/test_so_khoa_gio_loi_lot_khoa_20261220.py": 1.0,
   "tests/test_tach_bien_ton_hai_20261205.py": 2.0,
   "tests/test_tach_doi_bien_nhan_20261216.py": 1.0,
   "tests/test_tam_nguyen_tac_de_cuong_20261122.py": 2.6,
