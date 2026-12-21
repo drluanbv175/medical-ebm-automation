@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import json
 import subprocess
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 GOC = Path(__file__).resolve().parents[1]
 
@@ -35,7 +35,8 @@ def test_bien_ban_xl_trong_git_co_bien_ban_goc_trong_git() -> None:
         goc_id = str(bb.get("bien_ban_goc") or "")
         if not goc_id:
             continue
-        goc_duong = str(Path(duong).parent / f"{goc_id}.json")
+        # git ls-files luôn trả «/»; Path trên Windows đổi thành «\\» ⇒ so lệch.
+        goc_duong = str(PurePosixPath(duong).parent / f"{goc_id}.json")
         if goc_duong not in tep:
             thieu.append(f"{duong} → {goc_duong}")
     assert not thieu, "biên bản XL trong git trỏ tới biên bản gốc KHÔNG có trong git: " + "; ".join(thieu)
