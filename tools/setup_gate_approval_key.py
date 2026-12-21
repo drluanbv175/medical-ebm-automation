@@ -89,8 +89,8 @@ def main() -> int:
         try:
             from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
             from cryptography.hazmat.primitives.serialization import (
+                BestAvailableEncryption,
                 Encoding,
-                NoEncryption,
                 PrivateFormat,
                 PublicFormat,
             )
@@ -118,10 +118,17 @@ def main() -> int:
             print("   Khác với thiếu hẳn — sửa bằng: "
                   "pip install --force-reinstall cffi cryptography")
             return 2
+        # QĐ-2 (bác sĩ duyệt 21/12/2026 «Duyệt B — mã hoá bằng mật khẩu (Khuyến nghị)»): khoá riêng mới LUÔN mã hoá
+        # bằng mật khẩu người giữ vai tự gõ (hai lần, ở Terminal có TTY); khoá trần không còn ký được ngoài kiểm thử.
+        import ma_hoa_khoa_ed25519 as MH  # noqa: PLC0415
+
+        mat_khau = MH.hoi_mat_khau_moi(args.role)
+        if mat_khau is None:
+            return 2
         priv_path.parent.mkdir(parents=True, exist_ok=True)
         pub_dir.mkdir(parents=True, exist_ok=True)
         priv_path.write_bytes(priv.private_bytes(Encoding.PEM, PrivateFormat.PKCS8,
-                                                 NoEncryption()))
+                                                 BestAvailableEncryption(mat_khau)))
         try:
             lock_owner_exclusive(priv_path, writable=True)
         except (OSError, RuntimeError):

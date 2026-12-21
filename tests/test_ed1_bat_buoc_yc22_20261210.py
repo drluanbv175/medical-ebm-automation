@@ -101,7 +101,8 @@ def test_ly_do_theo_scheme_chu_ky(khoa, tmp_path):
     that = "de-tai-that-yc22"
     assert GC.ly_do_chua_ky_ed1({"approver_signature": "ed1:role:ab"}, that, tmp_path) is None
     v4 = GC.ly_do_chua_ky_ed1({"approver_signature": "v4:role:ab"}, that, tmp_path)
-    assert v4 and "YC-22" in v4 and "ký v4" in v4 and f"{CO}=0" in v4
+    # QĐ-6 (bác sĩ 21/12/2026 «Duyệt A — từ chối tắt»): thông điệp KHÔNG còn chỉ đường tắt bằng biến môi trường.
+    assert v4 and "YC-22" in v4 and "ký v4" in v4 and "QĐ-6" in v4 and f"{CO}=0" not in v4
     assert "không có chữ ký hợp lệ" in GC.ly_do_chua_ky_ed1({"approver_signature": None}, that, tmp_path)
 
 

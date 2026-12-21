@@ -1,0 +1,77 @@
+{
+ "ghi_chu": "21/12/2026 — QĐ-2 (bác sĩ «Duyệt B — mã hoá bằng mật khẩu (Khuyến nghị)»): khoá riêng Ed25519 phải mã hoá bằng mật khẩu người giữ vai gõ ở Terminal; QĐ-6 («Duyệt A — từ chối tắt (Khuyến nghị)»): EBM_ED1_BAT_BUOC=0 không còn hiệu lực ngoài kiểm thử.",
+ "dot_bien": [
+  {
+   "ma": "QD2-KHOA-TRAN-KY-DUOC",
+   "chot": "[QĐ-2 21/12] khoá Ed25519 trần vẫn ký được ngoài kiểm thử",
+   "tep": "tools/gate_contract.py",
+   "cu": "            if not _test_context_active():\n                _ly_do_khong_nap_ed[group] = (",
+   "moi": "            if False:\n                _ly_do_khong_nap_ed[group] = (",
+   "test": "tests/test_khoa_ky_mat_khau_qd2_qd6_20261221.py"
+  },
+  {
+   "ma": "QD2-SAI-MAT-KHAU-KHONG-BAO",
+   "chot": "[QĐ-2 21/12] sai mật khẩu mà không báo lý do «không đúng»",
+   "tep": "tools/gate_contract.py",
+   "cu": "            _ly_do_khong_nap_ed[group] = f\"QĐ-2: mật khẩu khoá Ed25519 nhóm {group} không đúng — không ký\"",
+   "moi": "            pass",
+   "test": "tests/test_khoa_ky_mat_khau_qd2_qd6_20261221.py"
+  },
+  {
+   "ma": "QD2-KHONG-NGUON-VAN-THU",
+   "chot": "[QĐ-2 21/12] khoá có mật khẩu mà không có nguồn mật khẩu vẫn thử nạp",
+   "tep": "tools/gate_contract.py",
+   "cu": "        if not mat_khau:\n            _ly_do_khong_nap_ed[group] = (",
+   "moi": "        if False:\n            _ly_do_khong_nap_ed[group] = (",
+   "test": "tests/test_khoa_ky_mat_khau_qd2_qd6_20261221.py"
+  },
+  {
+   "ma": "QD6-TAT-NGOAI-KIEM-THU",
+   "chot": "[QĐ-6 21/12] EBM_ED1_BAT_BUOC=0 tắt được luật ed1 ngoài kiểm thử",
+   "tep": "tools/gate_contract.py",
+   "cu": "    if _test_context_active():\n        return False\n    if not _DA_CANH_BAO_ED1_TAT:",
+   "moi": "    if True:\n        return False\n    if not _DA_CANH_BAO_ED1_TAT:",
+   "test": "tests/test_khoa_ky_mat_khau_qd2_qd6_20261221.py"
+  },
+  {
+   "ma": "QD2-HOI-KHONG-TTY",
+   "chot": "[QĐ-2 21/12] approve_gate hỏi mật khẩu cả khi không có TTY",
+   "tep": "tools/approve_gate.py",
+   "cu": "    if not (sys.stdin and sys.stdin.isatty()):\n        return None\n    try:\n        mk = getpass.getpass(",
+   "moi": "    if False:\n        return None\n    try:\n        mk = getpass.getpass(",
+   "test": "tests/test_khoa_ky_mat_khau_qd2_qd6_20261221.py"
+  },
+  {
+   "ma": "QD2-KY-KHONG-DAT-NGUON",
+   "chot": "[QĐ-2 21/12] _ky() không đặt nguồn mật khẩu trước khi ký",
+   "tep": "tools/approve_gate.py",
+   "cu": "    GC.dat_nguon_mat_khau_ed(hoi_mat_khau_ed)  # QĐ-2",
+   "moi": "    pass  # QĐ-2",
+   "test": "tests/test_khoa_ky_mat_khau_qd2_qd6_20261221.py"
+  },
+  {
+   "ma": "QD2-MAHOA-BO-DOI-CHIEU",
+   "chot": "[QĐ-2 21/12] công cụ mã hoá không đối chiếu khoá công trong repo",
+   "tep": "tools/ma_hoa_khoa_ed25519.py",
+   "cu": "    if cong != cong_repo:\n        return False",
+   "moi": "    if False:\n        return False",
+   "test": "tests/test_khoa_ky_mat_khau_qd2_qd6_20261221.py"
+  },
+  {
+   "ma": "QD2-MAHOA-KHONG-TTY",
+   "chot": "[QĐ-2 21/12] hỏi mật khẩu mới cả khi không có TTY",
+   "tep": "tools/ma_hoa_khoa_ed25519.py",
+   "cu": "    if not (sys.stdin and sys.stdin.isatty()):",
+   "moi": "    if False:",
+   "test": "tests/test_khoa_ky_mat_khau_qd2_qd6_20261221.py"
+  },
+  {
+   "ma": "QD2-SETUP-KHOA-TRAN",
+   "chot": "[QĐ-2 21/12] setup --ed25519 ghi khoá riêng trần",
+   "tep": "tools/setup_gate_approval_key.py",
+   "cu": "                                                 BestAvailableEncryption(mat_khau)))",
+   "moi": "                                                 __import__(\"cryptography.hazmat.primitives.serialization\", fromlist=[\"x\"]).NoEncryption()))",
+   "test": "tests/test_gate_contract_baseexception_hardening_20260910.py"
+  }
+ ]
+}

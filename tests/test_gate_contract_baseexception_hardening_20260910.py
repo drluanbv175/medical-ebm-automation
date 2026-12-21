@@ -195,6 +195,10 @@ class TestSetupGateApprovalKeyEd25519GenerateBaseException:
         monkeypatch.setattr(SGAK, "BASE", tmp_path)
         monkeypatch.setattr(SGAK, "_KEY_PATH", tmp_path / ".ebm-secrets" / "gate_approval_key")
         monkeypatch.setattr(sys, "argv", ["setup_gate_approval_key.py", *argv_extra])
+        # QĐ-2 (21/12/2026): khoá mới luôn mã hoá bằng mật khẩu người giữ vai gõ ở TTY — test cấp mật khẩu thử.
+        import ma_hoa_khoa_ed25519 as MH
+
+        monkeypatch.setattr(MH, "hoi_mat_khau_moi", lambda nhan: b"mat-khau-kiem-thu-qd2")
 
     def test_cai_hong_nua_chung_thoat_ma_2_va_phan_biet_thong_diep(
         self, tmp_path, monkeypatch, capsys,
@@ -248,3 +252,4 @@ class TestSetupGateApprovalKeyEd25519GenerateBaseException:
         pub_path = tmp_path / "config" / "gate_ed25519_pubkeys" / "STATISTICIAN.pub"
         assert priv_path.exists()
         assert pub_path.exists()
+        assert priv_path.read_bytes().startswith(b"-----BEGIN ENCRYPTED PRIVATE KEY-----")  # bimat-mien: tiêu đề PEM
