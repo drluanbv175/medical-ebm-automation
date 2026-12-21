@@ -1,0 +1,61 @@
+{
+ "ghi_chu": "21/12/2026 — kiểm tra toàn diện N3: PR cặp agent phải THỰC SỰ ĐỔI tệp (danh sách tệp đổi của PR); nhánh rẽ trước lần dạy agent mang byte cũ mà không chạm tệp (PR gốc #850) không còn hạ lệch thật thành ⏳ tạm ở khoá hệ thống (1)(6). Danh sách không rõ ⇒ không tính (fail-closed).",
+ "dot_bien": [
+  {
+   "ma": "PRCAP-CHAM-LOC-YK",
+   "chot": "[PR cặp đổi tệp 21/12] PR y khoa KHÔNG đổi tệp (nhánh cũ mang byte nguồn) vẫn được tính là PR cặp",
+   "tep": "tools/pr_cap_agent.py",
+   "cu": "        yk_cham = [p for p in pr_yk if _cham(p, d)]",
+   "moi": "        yk_cham = list(pr_yk)",
+   "test": "tests/test_pr_cap_agent_cham_tep_20261221.py"
+  },
+  {
+   "ma": "PRCAP-CHAM-LOC-GOC",
+   "chot": "[PR cặp đổi tệp 21/12] PR gốc KHÔNG đổi tệp (ca #850) vẫn được tính là PR cặp",
+   "tep": "tools/pr_cap_agent.py",
+   "cu": "        goc_cham = [q for q in pr_goc if _cham(q, d)]",
+   "moi": "        goc_cham = list(pr_goc)",
+   "test": "tests/test_pr_cap_agent_cham_tep_20261221.py"
+  },
+  {
+   "ma": "PRCAP-CHAM-KHONG-RO-FAIL-OPEN",
+   "chot": "[PR cặp đổi tệp 21/12] danh sách tệp đổi không rõ bị coi là chạm tệp",
+   "tep": "tools/pr_cap_agent.py",
+   "cu": "    return ds is not None and duong in ds",
+   "moi": "    return ds is None or duong in ds",
+   "test": "tests/test_pr_cap_agent_cham_tep_20261221.py"
+  },
+  {
+   "ma": "PRCAP-FILES-TRAN",
+   "chot": "[PR cặp đổi tệp 21/12] PR đổi quá số tệp đọc được vẫn coi danh sách cắt cụt là đủ",
+   "tep": "tools/pr_cap_agent.py",
+   "cu": "    if int(files.get(\"totalCount\") or 0) > len(files[\"nodes\"]):\n        return None",
+   "moi": "    if False:\n        return None",
+   "test": "tests/test_pr_cap_agent_cham_tep_20261221.py"
+  },
+  {
+   "ma": "PRCAP-FILES-TRUY-VAN",
+   "chot": "[PR cặp đổi tệp 21/12] GraphQL thôi hỏi danh sách tệp đổi của PR",
+   "tep": "tools/pr_cap_agent.py",
+   "cu": "            f\"files(first: {TRAN_TEP_PR}) {{ totalCount nodes {{ path }} }} \"\n",
+   "moi": "\n",
+   "test": "tests/test_pr_cap_agent_cham_tep_20261221.py"
+  },
+  {
+   "ma": "PRCAP-KHONG-RO-LY-DO",
+   "chot": "[PR cặp đổi tệp 21/12] lý do lệch thật bỏ tên PR mang đúng byte mà không đọc được danh sách tệp",
+   "tep": "tools/pr_cap_agent.py",
+   "cu": "        if khong_ro:\n            ly +=",
+   "moi": "        if False:\n            ly +=",
+   "test": "tests/test_pr_cap_agent_cham_tep_20261221.py"
+  },
+  {
+   "ma": "PRCAP-XEP-CHONG-CHAM",
+   "chot": "[PR cặp đổi tệp 21/12] PR không đổi tệp mà mang byte khác vẫn bị gọi là «PR xếp chồng»",
+   "tep": "tools/pr_cap_agent.py",
+   "cu": "        cham = [_nhan(\"y khoa\", p) for p in yk_cham if",
+   "moi": "        cham = [_nhan(\"y khoa\", p) for p in pr_yk if",
+   "test": "tests/test_pr_cap_agent_cham_tep_20261221.py"
+  }
+ ]
+}
