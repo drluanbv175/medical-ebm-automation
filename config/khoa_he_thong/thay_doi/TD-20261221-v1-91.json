@@ -1,0 +1,27 @@
+{
+ "ma": "TD-20261221-v1-91",
+ "phien_ban": 1,
+ "luc": "2026-12-21T06:13:54Z",
+ "ly_do": "Canary dây nối bắt đúng lý do khi chốt toàn vẹn bộ máy (#725) hoạt động thật: đặt tiền đề «bộ máy toàn vẹn» cho toan_ven_bo_may.kiem_truoc_ghi, mọi dây bat_buoc_goi=True, thêm điều kiện không chốt nào đứng sau bị chạm tới, thêm dây WIRING-BO-MAY-NOT-ENFORCED. Trước bản vá, chạy ngoài pytest (CLI, kiem_chi_tiet_he_nghien_cuu S7) trên worktree/CI/cây lệch origin thì G8/G4/G2 bắt được sai lý do (BH72) và THU-TU/BA-TRUC báo đứt; test chạy với chốt không cách ly (marker chot_bo_may_that) + 8 đột biến CWBM-*",
+ "tep": [
+  "tools/thu_dau_cuoi_cong_nghien_cuu.py",
+  "tests/test_thu_dau_cuoi_cong_nghien_cuu_chot_bo_may_20261221.py",
+  "tests/test_thu_dau_cuoi_cong_nghien_cuu_ten_rieng_20261221.py",
+  "config/dot_bien/canary-wiring-chot-bo-may-20261221.json"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "70cb0bad"
+  },
+  {
+   "loai": "tep",
+   "gia_tri": "tests/test_thu_dau_cuoi_cong_nghien_cuu_chot_bo_may_20261221.py"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}
