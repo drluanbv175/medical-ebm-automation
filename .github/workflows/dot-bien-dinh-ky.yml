@@ -22,7 +22,8 @@ name: dot-bien-dinh-ky
 # chỗ × ~40 phút); lượt định kỳ/chạy tay trên nhánh mặc định không bao giờ bị huỷ.
 #
 # 21/12/2026 — sổ 5298 mã: mảnh nặng nhất dự báo 51,03 phút > 85 % trần 60 phút (tests/test_can_manh_thoi_gian_20261210.py)
-# khi gộp nền vào #735 ⇒ thêm mảnh 7 (dự báo ~44 phút/mảnh gồm 5 phút dựng máy).
+# khi gộp nền vào #735 ⇒ thêm mảnh 7 (dự báo ~44 phút/mảnh gồm 5 phút dựng máy). Bác sĩ duyệt nguyên văn
+# «Duyệt thêm mảnh 7»; tổng phút-runner không đổi, thêm 1 job đồng thời mỗi lượt.
 #
 # CHUỖI PR XẾP CHỒNG (17/12/2026, đo 06:25: 30 lượt xếp hàng, trần 20 job đồng thời; chuỗi 7 PR #688→#690→…→#697 chạy đủ
 #   ba workflow ở MỌI lần đẩy, và lượt push nền 17:46Z vẫn xếp hàng khi đã có commit 20:27Z): `pull_request` chỉ còn

@@ -124,7 +124,8 @@ def test_workflow_lay_so_manh_tu_ma_tran_va_gom_ket_qua():
     assert "tools/chia_manh_dot_bien.py" in tr["pull_request"]["paths"]
     manh = wf["jobs"]["manh"]
     assert manh["strategy"]["fail-fast"] is False and len(manh["strategy"]["matrix"]["manh"]) >= 2
-    # 11/12/2026 (bác sĩ «A — 6 mảnh»): ma trận là 1…N liên tiếp (tên job «mảnh k» khớp chỉ số), N = 7 (21/12/2026: sổ chạm 85 % trần với 6 mảnh), trần 60 phút
+    # 11/12/2026 (bác sĩ «A — 6 mảnh»): ma trận là 1…N liên tiếp (tên job «mảnh k» khớp chỉ số), trần 60 phút.
+    # 21/12/2026 (bác sĩ «Duyệt thêm mảnh 7»): N = 7 — sổ 5298 mã chạm 85 % trần với 6 mảnh.
     assert manh["strategy"]["matrix"]["manh"] == list(range(1, 8)) and manh["timeout-minutes"] == 60
     lenh = [s["run"] for s in manh["steps"] if "kiem_dot_bien_dinh_ky.py" in str(s.get("run", ""))]
     assert len(lenh) == 1
