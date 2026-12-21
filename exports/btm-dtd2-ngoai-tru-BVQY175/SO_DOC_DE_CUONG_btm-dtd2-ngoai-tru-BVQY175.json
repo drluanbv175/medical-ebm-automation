@@ -203,11 +203,11 @@
    "loai": "hang_bang"
   },
   "hang_bang:danh-sach-cac-can-bo-tham-gia-thuc-hien-:1:1": {
-   "bam": "a70af40127cedc79",
+   "bam": "fa63dc89d77cc1d6",
    "ket_qua": "dat",
-   "can_cu": "Đọc lại sau sửa: một người một dòng, nhiệm vụ khớp phần nhân lực; số thứ tự liên tục; ô trống chờ phân công.",
+   "can_cu": "Đọc trọn hàng sau sửa: ghi đúng tên vai «Chủ nhiệm đề tài» khớp bảng nhân lực; việc phân tích thống kê đã nêu ở bảng nhân lực.",
    "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
-   "thoi_diem": "2026-12-21T22:26:13",
+   "thoi_diem": "2026-12-21T23:32:36",
    "loai": "hang_bang"
   },
   "hang_bang:danh-sach-cac-can-bo-tham-gia-thuc-hien-:1:2": {
@@ -25290,6 +25290,15 @@
    "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
    "thoi_diem": "2026-12-21T22:34:27",
    "loai": "cau"
+  },
+  {
+   "ma": "hang_bang:danh-sach-cac-can-bo-tham-gia-thuc-hien-:1:1",
+   "bam": "fa63dc89d77cc1d6",
+   "ket_qua": "dat",
+   "can_cu": "Đọc trọn hàng sau sửa: ghi đúng tên vai «Chủ nhiệm đề tài» khớp bảng nhân lực; việc phân tích thống kê đã nêu ở bảng nhân lực.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T23:32:36",
+   "loai": "hang_bang"
   }
  ]
 }

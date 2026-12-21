@@ -50,7 +50,7 @@
 
 | STT | Chức danh, họ và tên | Đơn vị công tác | Nhiệm vụ trong đề tài |
 |---|---|---|---|
-| 1 | BS.CKI Nguyễn Hà Luân | Khoa Khám bệnh C1a, Trung tâm Khám bệnh và Điều trị theo yêu cầu C1, Bệnh viện Quân y 175, Thành phố Hồ Chí Minh | Chủ nhiệm đề tài; phân tích thống kê |
+| 1 | BS.CKI Nguyễn Hà Luân | Khoa Khám bệnh C1a, Trung tâm Khám bệnh và Điều trị theo yêu cầu C1, Bệnh viện Quân y 175, Thành phố Hồ Chí Minh | Chủ nhiệm đề tài |
 | 2 | ……… | ……… | Thư ký đề tài |
 | 3 | ……… | ……… | Điều tra viên |
 | 4 | ……… | ……… | Người chuyên trách chọn mẫu |
