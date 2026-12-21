@@ -33,6 +33,8 @@ import nhat_quan_xuyen_cong as NQ  # noqa: E402
 import run_g2_auto as R2  # noqa: E402
 import run_pipeline as RP  # noqa: E402
 
+from tests.de_tai_tam import ten_tam  # noqa: E402
+
 STUDY = "TEST-G2P"
 
 
@@ -471,7 +473,7 @@ def test_g2p_dau_cuoi_mot_nhanh_dung_ho_so_thu_nghiem():
 
     from _chuoi_da_chot import dung_g0_g1_da_chot  # noqa: PLC0415
 
-    study = "PYTEST-G2P-MOT-NHANH-20261208"
+    study = ten_tam("PYTEST-G2P-MOT-NHANH-20261208")
     d = ROOT / "exports" / study
     shutil.rmtree(d, ignore_errors=True)
     try:

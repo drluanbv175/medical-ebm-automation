@@ -26,6 +26,7 @@ sys.path.insert(0, str(TOOLS_DIR))
 sys.path.insert(0, str(REPO_ROOT))
 import run_stats_analysis as RSA  # noqa: E402
 
+from tests.de_tai_tam import ten_tam  # noqa: E402
 from tests.g5_test_helpers import prepare_locked_g5_study  # noqa: E402
 from tests.test_run_stats_data_lock_gate import (  # noqa: E402
     _configure_test_signing_key,
@@ -192,7 +193,7 @@ def _lock_mi_study(study: str, tmp_path: Path) -> Path:
 
 
 def test_mi_cli_end_to_end_through_data_lock_gate(tmp_path, monkeypatch):
-    study = "PYTEST-MI-E2E"
+    study = ten_tam("PYTEST-MI-E2E")
     study_dir = REPO_ROOT / "exports" / study
     _rmtree_retry(study_dir)
     try:
@@ -222,7 +223,7 @@ def test_mi_cli_end_to_end_through_data_lock_gate(tmp_path, monkeypatch):
 
 
 def test_mi_cli_skips_cleanly_when_no_missing_data(tmp_path, monkeypatch):
-    study = "PYTEST-MI-NOMISS"
+    study = ten_tam("PYTEST-MI-NOMISS")
     study_dir = REPO_ROOT / "exports" / study
     _rmtree_retry(study_dir)
     try:

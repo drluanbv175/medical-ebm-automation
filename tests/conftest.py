@@ -109,6 +109,7 @@ import pytest  # noqa: E402
 
 from app.config import settings  # noqa: E402
 from app.database import init_db  # noqa: E402
+from tests import de_tai_tam as DTT  # noqa: E402
 from tests import sqlite_tam_nhanh  # noqa: E402
 from tests.canh_ghi_du_lieu_that import (  # noqa: E402
     NGOAI_TEST,
@@ -167,8 +168,19 @@ _HANG_CHOT_LUC_IMPORT = (
     ("app.services.translate", "_CACHE_PATH", lambda du_lieu: du_lieu / "processed" / "_translations_vi.json"),
 )
 
+# ── Đề tài TẠM trong exports/ thật — 21/12/2026 (bác sĩ: «đừng để lỗi đồng bộ Onedrive») ─────────────────────────
+# Test tạo đề tài tạm ở `REPO_ROOT/exports/<mã>` (công cụ cổng chỉ biết thư mục đó). Repo nằm trong cây OneDrive
+# trên máy bác sĩ: tên CỐ ĐỊNH ⇒ lượt sau tạo lại đúng đường dẫn vừa xoá ⇒ OneDrive `HandleRecycledFile` ⇒ tự ngắt.
+# Mọi đề tài tạm lấy tên qua `tests.de_tai_tam.ten_tam` (khác test hoặc khác lượt ⇒ tên khác); chốt bên dưới đánh đỏ
+# đúng test tạo thư mục con của exports/ thật bằng tên cố định hoặc tên lặp trong lượt. Thư mục sót của lượt khác
+# (đúng khuôn, cũ hơn 1 giờ) được dọn ngay lúc bắt đầu — chỉ xoá, tên khuôn này không bao giờ được tạo lại.
+# Chi tiết: tests/de_tai_tam.py.
+DTT.don_thu_muc_sot(_EXPORTS_THAT)
+_CANH_TEN_TAM = DTT.dang_ky(DTT.CanhTenTam(_EXPORTS_THAT))
+
 _KHOA_TONG_KET = pytest.StashKey[TongKet]()
 _KHOA_TONG_KET_BI_MAT = pytest.StashKey[list]()
+_KHOA_TEN_TAM_NGOAI = pytest.StashKey[list]()
 _KHOA_THU_MUC_TEST_SOT = pytest.StashKey[list]()
 _DAU_THU_MUC_TEST_SOT = ("CHỐT THƯ MỤC TEST SÓT — lượt pytest này để lại thư mục test MỚI trong exports/ (test phải "
                          "tự dọn đề tài giả nó dựng; trên cây OneDrive, thư mục sót còn bị tải về lại sau mỗi lần "
@@ -301,12 +313,12 @@ def pytest_collection_modifyitems(session, config, items):
 
 # ── Chốt canh thư mục dữ liệu thật + thư mục bí mật thật: nối vào vòng đời của pytest ─
 def pytest_runtest_logstart(nodeid, location):
-    for canh in (*cac_canh(), *CBM.cac_canh()):
+    for canh in (*cac_canh(), *CBM.cac_canh(), *DTT.cac_canh()):
         canh.test_dang_chay = nodeid
 
 
 def pytest_runtest_logfinish(nodeid, location):
-    for canh in (*cac_canh(), *CBM.cac_canh()):
+    for canh in (*cac_canh(), *CBM.cac_canh(), *DTT.cac_canh()):
         canh.test_dang_chay = NGOAI_TEST
 
 
@@ -324,6 +336,21 @@ _DUOI_BI_MAT_THAT = (
     "`Path.home() / \".ebm-secrets\"`, hoặc một hằng module chốt đường dẫn đó lúc import.",
     "Chi tiết: tests/canh_bi_mat_that.py.",
 )
+_DAU_TEN_TAM = ("CHỐT ĐỀ TÀI TẠM TRONG exports/ THẬT — test này tạo thư mục đề tài trong exports/ của cây bằng "
+                "tên sẽ bị tạo LẠI ở lượt sau hoặc ngay trong lượt này (OneDrive coi là tệp tái chế ⇒ tự ngắt "
+                "đồng bộ):")
+_DUOI_TEN_TAM = (
+    "Lấy tên đề tài tạm qua `from tests.de_tai_tam import ten_tam` — `study = ten_tam(\"PYTEST-…\")` NGAY TRONG",
+    "thân test hoặc fixture phạm vi test (cùng test + cùng gốc ⇒ cùng tên), không ở hằng mức module dùng chung;",
+    "hoặc tạo đề tài trong tmp_path nếu công cụ nhận được thư mục gốc khác. Chi tiết: tests/de_tai_tam.py.",
+)
+
+
+def _thong_diep_ten_tam(vi_pham) -> str:
+    dong = [f"  {v.ten} — {v.ly_do}" for v in vi_pham[:20]]
+    if len(vi_pham) > 20:
+        dong.append(f"  … và {len(vi_pham) - 20} thư mục nữa")
+    return "\n".join([_DAU_TEN_TAM, *dong, *_DUOI_TEN_TAM])
 
 
 def _thong_diep_vi_pham(cac, nodeid, dau, duoi):
@@ -352,6 +379,9 @@ def pytest_runtest_makereport(item, call):
         thong_diep = _thong_diep_vi_pham(cac, item.nodeid, dau, duoi)
         if thong_diep:
             cac_muc.append((ten, thong_diep))
+    ten_tam_sai = [v for canh in DTT.cac_canh() for v in canh.rut_cua_test(item.nodeid)]
+    if ten_tam_sai:
+        cac_muc.append(("chốt đề tài tạm trong exports/ thật", _thong_diep_ten_tam(ten_tam_sai)))
     if not cac_muc:
         return
     bao_cao = ket_qua.get_result()
@@ -368,9 +398,13 @@ def pytest_sessionfinish(session, exitstatus):
     session.config.stash[_KHOA_TONG_KET] = tk
     do_bi_mat = CBM.tong_ket(CBM.cac_canh())
     session.config.stash[_KHOA_TONG_KET_BI_MAT] = do_bi_mat
+    # Đề tài tạm tạo NGOÀI mọi test (lúc import/thu thập, fixture phạm vi module trở lên) không quy được cho test nào.
+    ten_tam_ngoai = [v for canh in DTT.cac_canh() for v in canh.rut_tat_ca()]
+    do_ten_tam = _thong_diep_ten_tam(ten_tam_ngoai).split("\n") if ten_tam_ngoai else []
+    session.config.stash[_KHOA_TEN_TAM_NGOAI] = do_ten_tam
     sot = thu_muc_test_moi()
     session.config.stash[_KHOA_THU_MUC_TEST_SOT] = sot
-    if not (tk.do or do_bi_mat or sot):
+    if not (tk.do or do_bi_mat or do_ten_tam or sot):
         return
     if session.exitstatus == pytest.ExitCode.OK:
         session.exitstatus = pytest.ExitCode.TESTS_FAILED
@@ -379,6 +413,8 @@ def pytest_sessionfinish(session, exitstatus):
             print("\n".join(["CHỐT CANH THƯ MỤC DỮ LIỆU THẬT — LỖI:", *tk.do]), file=sys.stderr)
         if do_bi_mat:
             print("\n".join(["CHỐT CANH THƯ MỤC BÍ MẬT THẬT — LỖI:", *do_bi_mat]), file=sys.stderr)
+        if do_ten_tam:
+            print("\n".join(["CHỐT ĐỀ TÀI TẠM (ngoài mọi test) — LỖI:", *do_ten_tam]), file=sys.stderr)
         if sot:
             print("\n".join([_DAU_THU_MUC_TEST_SOT, *(f"  • {t}" for t in sot)]), file=sys.stderr)
 
@@ -396,6 +432,11 @@ def pytest_terminal_summary(terminalreporter, exitstatus, config):
     if do_bi_mat:
         terminalreporter.section("chốt canh thư mục bí mật thật", sep="=", red=True, bold=True)
         for dong in do_bi_mat:
+            terminalreporter.write_line(dong, red=True)
+    do_ten_tam = config.stash.get(_KHOA_TEN_TAM_NGOAI, None)
+    if do_ten_tam:
+        terminalreporter.section("chốt đề tài tạm trong exports/ thật (ngoài mọi test)", sep="=", red=True, bold=True)
+        for dong in do_ten_tam:
             terminalreporter.write_line(dong, red=True)
     sot = config.stash.get(_KHOA_THU_MUC_TEST_SOT, None)
     if sot:

@@ -16,6 +16,8 @@ import sys
 import time
 from pathlib import Path
 
+from tests.de_tai_tam import ten_tam  # noqa: E402
+
 REPO_ROOT = Path(__file__).resolve().parent.parent
 TOOLS_DIR = REPO_ROOT / "tools"
 PYTHON = sys.executable
@@ -44,7 +46,7 @@ def _rmtree_retry(d: Path, attempts: int = 5, delay_s: float = 0.2) -> None:
 
 class TestNAuthorsSentinelFix:
     def test_no_flag_defaults_to_one_no_pin(self):
-        study = "PYTEST-G9-SENTINEL-NOFLAG"
+        study = ten_tam("PYTEST-G9-SENTINEL-NOFLAG")
         d = REPO_ROOT / "exports" / study
         _rmtree_retry(d)
         try:
@@ -60,7 +62,7 @@ class TestNAuthorsSentinelFix:
         """Bác sĩ pin 3 tác giả, sau đó CHẠY LẠI với --n-authors 1 tường minh
         (vd 1 đồng tác giả rút tên) — giá trị 1 PHẢI thắng, không bị ghi đè
         thành 3. Đây chính là bug đã vá."""
-        study = "PYTEST-G9-SENTINEL-EXPLICIT1"
+        study = ten_tam("PYTEST-G9-SENTINEL-EXPLICIT1")
         d = REPO_ROOT / "exports" / study
         _rmtree_retry(d)
         try:
@@ -80,7 +82,7 @@ class TestNAuthorsSentinelFix:
             _rmtree_retry(d)
 
     def test_rerun_without_flag_restores_pin_and_logs_it(self):
-        study = "PYTEST-G9-SENTINEL-RESTORE"
+        study = ten_tam("PYTEST-G9-SENTINEL-RESTORE")
         d = REPO_ROOT / "exports" / study
         _rmtree_retry(d)
         try:

@@ -36,6 +36,8 @@ import hop_dong_sap as HD  # noqa: E402
 import kiem_chuan_de_cuong_theo_muc as K  # noqa: E402
 import run_g3_auto as G3  # noqa: E402
 
+from tests.de_tai_tam import ten_tam  # noqa: E402
+
 MAU = (BASE / "tests" / "fixtures" / "k17_bien_the" / "de_cuong_thi_diem.md").read_text(encoding="utf-8")
 CHUAN = "CONSORT Pilot 2016"
 
@@ -205,7 +207,7 @@ def test_run_g3_auto_that_thi_diem_tinh_theo_do_chinh_xac():
     import test_g3_quality_gate as TG  # noqa: PLC0415
 
     khoi = copy.deepcopy(GLK.kich_ban_kho()["rct_thi_diem"]["pi"]["G1"]["bien_the_thiet_ke"])
-    study = "TEST-G3-THI-DIEM-20261215"
+    study = ten_tam("TEST-G3-THI-DIEM-20261215")
     study_dir = TG.REPO_ROOT / "exports" / study
     TG._rmtree_retry(study_dir)
     try:

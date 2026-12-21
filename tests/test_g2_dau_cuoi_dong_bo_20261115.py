@@ -20,6 +20,8 @@ for _p in (str(ROOT / "tools"), str(ROOT), str(ROOT / "tests")):
 import g1_quality_gate as G1Q  # noqa: E402
 from _chuoi_da_chot import dung_g0_g1_da_chot  # noqa: E402
 
+from tests.de_tai_tam import ten_tam  # noqa: E402
+
 
 def _chay_g2(study: str, thiet_ke: str) -> subprocess.CompletedProcess:
     return subprocess.run([sys.executable, str(ROOT / "tools" / "run_g2_auto.py"), "--study", study,
@@ -28,7 +30,7 @@ def _chay_g2(study: str, thiet_ke: str) -> subprocess.CompletedProcess:
 
 
 def test_g2_khong_chen_design_code_va_g1_giu_pass():
-    study = "PYTEST-G2-KHONG-GIEO-DESIGN-20261115"
+    study = ten_tam("PYTEST-G2-KHONG-GIEO-DESIGN-20261115")
     d = ROOT / "exports" / study
     shutil.rmtree(d, ignore_errors=True)
     try:
@@ -50,7 +52,7 @@ def test_g2_khong_chen_design_code_va_g1_giu_pass():
 
 
 def test_g2_cat_ngang_hoi_cuu_in_quy_trinh_va_rui_ro_dung():
-    study = "PYTEST-G2-QUY-TRINH-20261115"
+    study = ten_tam("PYTEST-G2-QUY-TRINH-20261115")
     d = ROOT / "exports" / study
     shutil.rmtree(d, ignore_errors=True)
     try:

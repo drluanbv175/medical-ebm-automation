@@ -58,6 +58,8 @@ if str(TOOLS_DIR) not in sys.path:
 
 import gate_contract as GC  # noqa: E402
 
+from tests.de_tai_tam import ten_tam  # noqa: E402
+
 REAL_STUDY = "hai-long-benh-nhan-C1a-BVQY175"
 
 
@@ -116,7 +118,7 @@ def test_real_study_denylist_not_evadable_by_case_or_whitespace():
 
 def test_admin_approve_refuses_study_without_synthetic_marker():
     """T3."""
-    study = "PYTEST-ADMIN-BYPASS-T3"
+    study = ten_tam("PYTEST-ADMIN-BYPASS-T3")
     d = _study_dir(study)
     try:
         (d / "study_meta.json").write_text(json.dumps({"title": "demo"}), encoding="utf-8", newline="\n")
@@ -182,7 +184,7 @@ def test_mark_refuses_real_study_even_with_confirm_flag():
 
 def test_mark_refuses_without_confirm_flag():
     """T7."""
-    study = "PYTEST-ADMIN-BYPASS-T7"
+    study = ten_tam("PYTEST-ADMIN-BYPASS-T7")
     d = _study_dir(study)
     try:
         res = _run_mark(study)
@@ -197,7 +199,7 @@ def test_mark_refuses_without_confirm_flag():
 
 def test_mark_refuses_study_with_real_progress_flags_already_set():
     """T8."""
-    study = "PYTEST-ADMIN-BYPASS-T8"
+    study = ten_tam("PYTEST-ADMIN-BYPASS-T8")
     d = _study_dir(study)
     try:
         (d / "study_meta.json").write_text(
@@ -213,7 +215,7 @@ def test_mark_refuses_study_with_real_progress_flags_already_set():
 
 def test_mark_refuses_study_with_real_ledger_approval_already_present(tmp_path, monkeypatch):
     """T9."""
-    study = "PYTEST-ADMIN-BYPASS-T9"
+    study = ten_tam("PYTEST-ADMIN-BYPASS-T9")
     d = _study_dir(study)
     try:
         _configure_test_signing_key(tmp_path, monkeypatch)
@@ -242,7 +244,7 @@ def test_mark_refuses_study_with_real_ledger_approval_already_present(tmp_path, 
 def test_full_success_path_marks_and_approves_all_four_gates(tmp_path, monkeypatch):
     """T10 — end-to-end thật: mark → approve-all → gate_contract.ledger_approved()
     (hàm THẬT dùng bởi run_g9_auto.py) phải trả True cho cả 4 cổng."""
-    study = "PYTEST-ADMIN-BYPASS-T10"
+    study = ten_tam("PYTEST-ADMIN-BYPASS-T10")
     d = _study_dir(study)
     try:
         _configure_test_signing_key(tmp_path, monkeypatch)
@@ -268,7 +270,7 @@ def test_full_success_path_marks_and_approves_all_four_gates(tmp_path, monkeypat
 def test_admin_bypass_records_carry_distinguishing_marker(tmp_path, monkeypatch):
     """T11 — mọi bản ghi phải mang tiền tố [ADMIN-SYNTHETIC-BYPASS] trong scope,
     không thể nhầm với phê duyệt người thật khi audit lại ledger sau này."""
-    study = "PYTEST-ADMIN-BYPASS-T11"
+    study = ten_tam("PYTEST-ADMIN-BYPASS-T11")
     d = _study_dir(study)
     try:
         _configure_test_signing_key(tmp_path, monkeypatch)
@@ -403,7 +405,7 @@ def test_mark_refuses_symlink_escaping_exports(tmp_path):
 def test_mark_refuses_study_carrying_real_institution_org_lines():
     """T20 — heuristic bắt bí danh: study có org_lines (tên viện thật) không được
     gắn synthetic_test dù tên thư mục chưa vào denylist."""
-    study = "PYTEST-ADMIN-BYPASS-T20"
+    study = ten_tam("PYTEST-ADMIN-BYPASS-T20")
     d = _study_dir(study)
     try:
         (d / "study_meta.json").write_text(json.dumps({
@@ -425,7 +427,7 @@ def test_mark_refuses_study_with_real_institution_name_in_title_but_no_org_lines
     trong denylist có org_lines=null dù title chứa "Bệnh viện Quân y 175"). Mở
     rộng heuristic soi cả title/topic — test này khóa lại đúng kịch bản audit nêu:
     title mang tên loại hình cơ sở y tế thật, org_lines để trống hoàn toàn."""
-    study = "PYTEST-ADMIN-BYPASS-T23"
+    study = ten_tam("PYTEST-ADMIN-BYPASS-T23")
     d = _study_dir(study)
     try:
         (d / "study_meta.json").write_text(json.dumps({
@@ -446,7 +448,7 @@ def test_mark_allows_study_with_generic_title_and_no_institution_name():
     """T24 — kiểm tra không dương tính giả trên tiêu đề chung chung (khớp các thư
     mục thử nghiệm hiện có: PROBE-CASECTRL-VERIFY, TEST-DEMO-CHECK... không đề cập
     loại hình cơ sở y tế nào trong title)."""
-    study = "PYTEST-ADMIN-BYPASS-T24"
+    study = ten_tam("PYTEST-ADMIN-BYPASS-T24")
     d = _study_dir(study)
     try:
         (d / "study_meta.json").write_text(json.dumps({
@@ -468,7 +470,7 @@ def test_mark_refuses_institution_name_in_nfd_unicode_form():
     dấu tổ hợp tách rời, macOS hay sinh dạng này). Vá bằng unicodedata.normalize
     NFC trước khi so khớp — test này khóa lại đúng kịch bản đã tái hiện được."""
     import unicodedata
-    study = "PYTEST-ADMIN-BYPASS-T25"
+    study = ten_tam("PYTEST-ADMIN-BYPASS-T25")
     d = _study_dir(study)
     try:
         nfc_title = "Khảo sát tại Bệnh viện Quân y 175"
@@ -488,7 +490,7 @@ def test_mark_refuses_institution_name_in_nfd_unicode_form():
 def test_admin_approve_refuses_artifact_outside_study_dir(tmp_path, monkeypatch):
     """T21 — --artifacts trỏ ra ngoài thư mục đề tài (vd file của đề tài khác) phải
     bị từ chối (defense-in-depth, tránh hash tài liệu đề tài khác vào ledger synthetic)."""
-    study = "PYTEST-ADMIN-BYPASS-T21"
+    study = ten_tam("PYTEST-ADMIN-BYPASS-T21")
     d = _study_dir(study)
     try:
         _configure_test_signing_key(tmp_path, monkeypatch)

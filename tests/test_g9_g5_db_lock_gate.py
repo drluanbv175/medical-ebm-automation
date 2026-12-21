@@ -28,6 +28,8 @@ if str(TOOLS_DIR) not in sys.path:
 import gate_contract as GC  # noqa: E402
 import run_g9_auto as G9  # noqa: E402
 
+from tests.de_tai_tam import ten_tam  # noqa: E402
+
 
 def _configure_test_signing_key(tmp_path: Path, monkeypatch) -> None:
     key_path = tmp_path / "gate_approval_key"
@@ -93,7 +95,7 @@ _GUARDRAIL = {"passed": True, "errors": [], "warnings": []}
 
 class TestG5DbLockInGateCriteriaTable:
     def test_g5_text_only_not_sufficient(self):
-        study = "PYTEST-G9-G5-T1"
+        study = ten_tam("PYTEST-G9-G5-T1")
         d = _study_dir(study)
         try:
             _write_g5_artifact_and_locked_text(study, d)
@@ -107,7 +109,7 @@ class TestG5DbLockInGateCriteriaTable:
             _rmtree_retry(d)
 
     def test_g5_with_matching_ledger_passes(self, tmp_path, monkeypatch):
-        study = "PYTEST-G9-G5-T2"
+        study = ten_tam("PYTEST-G9-G5-T2")
         d = _study_dir(study)
         try:
             _configure_test_signing_key(tmp_path, monkeypatch)
@@ -123,7 +125,7 @@ class TestG5DbLockInGateCriteriaTable:
 
 class TestG5DbLockInPendingChecklist:
     def test_pending_lists_g5_when_ledger_missing(self):
-        study = "PYTEST-G9-G5-T3"
+        study = ten_tam("PYTEST-G9-G5-T3")
         d = _study_dir(study)
         try:
             _write_g5_artifact_and_locked_text(study, d)
@@ -139,7 +141,7 @@ class TestG5DbLockInPendingChecklist:
             _rmtree_retry(d)
 
     def test_pending_clears_g5_when_ledger_present(self, tmp_path, monkeypatch):
-        study = "PYTEST-G9-G5-T4"
+        study = ten_tam("PYTEST-G9-G5-T4")
         d = _study_dir(study)
         try:
             _configure_test_signing_key(tmp_path, monkeypatch)
@@ -159,7 +161,7 @@ class TestG5DbLockInPendingChecklist:
 
 class TestC4ChecklistMentionsCheersForEconomicSpecialistModule:
     def test_c4_mentions_cheers_when_economic_specialist_module_present(self):
-        study = "PYTEST-G9-G5-T5"
+        study = ten_tam("PYTEST-G9-G5-T5")
         d = _study_dir(study)
         try:
             cps = dict(_CPS_G5_TEXT_LOCKED)
@@ -171,7 +173,7 @@ class TestC4ChecklistMentionsCheersForEconomicSpecialistModule:
             _rmtree_retry(d)
 
     def test_c4_no_cheers_mention_without_specialist_module(self):
-        study = "PYTEST-G9-G5-T6"
+        study = ten_tam("PYTEST-G9-G5-T6")
         d = _study_dir(study)
         try:
             cps = dict(_CPS_G5_TEXT_LOCKED)

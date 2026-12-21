@@ -46,6 +46,7 @@ import g8_quality_gate as G8Q  # noqa: E402
 import gate_contract as GC  # noqa: E402
 import run_g8_auto as G8  # noqa: E402
 
+from tests.de_tai_tam import ten_tam  # noqa: E402
 from tests.test_g10_assemble import _write_cross_sectional_fixture  # noqa: E402
 from tests.test_g10_submission_gate_required import (  # noqa: E402
     _configure_test_signing_key,
@@ -113,7 +114,7 @@ class TestGenerateA9EmbedsExtractableHash:
     g8_quality_gate._trich_hash_ban_thao_da_ky(), không mock chuỗi/regex."""
 
     def test_hash_nhung_dung_va_trich_lai_khop(self):
-        study = "PYTEST-G8HASH-A1"
+        study = ten_tam("PYTEST-G8HASH-A1")
         d = _study_dir(study)
         try:
             manuscript_text = "Nội dung bản thảo thật — hiệu số HR=0.72 (95% CI 0.61-0.85)."
@@ -129,7 +130,7 @@ class TestGenerateA9EmbedsExtractableHash:
         """manuscript_sha256=None (bản thảo chưa tồn tại lúc sinh A9) -- A9
         phải nói rõ CHƯA CÓ, không được bịa/để trống mà vẫn trông như đã ràng
         buộc (fail-closed: _trich_hash_ban_thao_da_ky() phải trả None)."""
-        study = "PYTEST-G8HASH-A2"
+        study = ten_tam("PYTEST-G8HASH-A2")
         d = _study_dir(study)
         try:
             md = _build_a9(study, d, None, f"G7_A8_MANUSCRIPT_{study}.md")
@@ -140,7 +141,7 @@ class TestGenerateA9EmbedsExtractableHash:
 
     def test_hai_ban_thao_khac_nhau_ra_hash_khac_nhau(self):
         """Đối chứng cơ bản: hash không phải hằng số/luôn cùng một giá trị."""
-        study = "PYTEST-G8HASH-A3"
+        study = ten_tam("PYTEST-G8HASH-A3")
         d = _study_dir(study)
         try:
             h1 = hashlib.sha256("bản thảo v1".encode("utf-8")).hexdigest()
@@ -195,7 +196,7 @@ class TestEvaluateG8QualityAuto12Matrix:
         )
 
     def test_hash_khop_thi_pass(self):
-        study = "PYTEST-G8HASH-B1"
+        study = ten_tam("PYTEST-G8HASH-B1")
         d = _study_dir(study)
         try:
             manuscript_text = "bản thảo chưa đổi"
@@ -210,7 +211,7 @@ class TestEvaluateG8QualityAuto12Matrix:
     def test_hash_lech_va_da_ky_thi_block(self):
         """★★ Ca chính: bản thảo bị sửa SAU KHI A9 được sinh/ký -- lỗ hổng
         gốc của phát hiện. ledger_signed=True mô phỏng "đã ký thật"."""
-        study = "PYTEST-G8HASH-B2"
+        study = ten_tam("PYTEST-G8HASH-B2")
         d = _study_dir(study)
         try:
             manuscript_luc_ky = "hiệu số HR=0.72 (95% CI 0.61-0.85)"
@@ -226,7 +227,7 @@ class TestEvaluateG8QualityAuto12Matrix:
 
     def test_hash_lech_nhung_chua_ky_thi_chi_review(self):
         """Sửa bản thảo TRƯỚC KHI ký là soạn thảo bình thường -- không chặn."""
-        study = "PYTEST-G8HASH-B3"
+        study = ten_tam("PYTEST-G8HASH-B3")
         d = _study_dir(study)
         try:
             h_cu = hashlib.sha256("bản nháp đầu".encode("utf-8")).hexdigest()
@@ -267,7 +268,7 @@ class TestEvaluateG8QualityAuto12Matrix:
         assert self._find(cu, "G8-AUTO-12")["status"] == "BLOCK" and cu["status"] == G8Q.STATUS_BLOCKED
 
     def test_khong_co_ban_thao_song_thi_review(self):
-        study = "PYTEST-G8HASH-B5"
+        study = ten_tam("PYTEST-G8HASH-B5")
         d = _study_dir(study)
         try:
             h = hashlib.sha256("x".encode("utf-8")).hexdigest()
@@ -306,7 +307,7 @@ class TestG10BlocksManuscriptTamperedAfterSigning:
     def test_ban_nhan_xet_doi_sau_khi_ky_thi_g10_chan(self, tmp_path, monkeypatch):
         """05/10/2026 (soát từng cổng G8-04): tráo bản nhận xét phản biện SAU khi G8 ký (đổi «Từ chối» thành «Chấp
         nhận») ⇒ G10 CHẶN như bản thảo bị sửa — bản cũ chỉ hỏi sổ cái G8 (chữ ký chỉ băm A9)."""
-        study = "PYTEST-G10HASH-C5"
+        study = ten_tam("PYTEST-G10HASH-C5")
         d = _study_dir(study)
         try:
             _configure_test_signing_key(tmp_path, monkeypatch)
@@ -321,7 +322,7 @@ class TestG10BlocksManuscriptTamperedAfterSigning:
             _rmtree_retry(d)
 
     def test_ban_thao_doi_sau_khi_ky_thi_bi_chan(self, tmp_path, monkeypatch):
-        study = "PYTEST-G10HASH-C1"
+        study = ten_tam("PYTEST-G10HASH-C1")
         d = _study_dir(study)
         try:
             _configure_test_signing_key(tmp_path, monkeypatch)
@@ -338,7 +339,7 @@ class TestG10BlocksManuscriptTamperedAfterSigning:
             _rmtree_retry(d)
 
     def test_co_bypass_flag_thi_van_lap_gio_ban_nhap_nhung_khong_pass(self, tmp_path, monkeypatch):
-        study = "PYTEST-G10HASH-C2"
+        study = ten_tam("PYTEST-G10HASH-C2")
         d = _study_dir(study)
         try:
             _configure_test_signing_key(tmp_path, monkeypatch)
@@ -358,7 +359,7 @@ class TestG10BlocksManuscriptTamperedAfterSigning:
         """Đối chứng BẮT BUỘC: bản thảo giữ nguyên sau khi ký -- G10 phải qua
         được tới cuối (rc == 0), bản vá không được biến mọi lượt ký G8 thành
         chặn oan."""
-        study = "PYTEST-G10HASH-C3"
+        study = ten_tam("PYTEST-G10HASH-C3")
         d = _study_dir(study)
         try:
             _configure_test_signing_key(tmp_path, monkeypatch)
@@ -371,7 +372,7 @@ class TestG10BlocksManuscriptTamperedAfterSigning:
     def test_a9_khong_nhung_hash_ma_co_ban_thao_thi_g10_chan(self, tmp_path, monkeypatch):
         """ĐỔI HÀNH VI 05/10/2026 (soát từng cổng G8-03): A9 không nhúng hash mà có bản thảo ⇒ chữ ký G8 không ràng
         buộc bản thảo nào ⇒ G10 CHẶN như lệch hash (điều kiện cũ `_embedded_hash and …` bỏ qua đúng ca này)."""
-        study = "PYTEST-G10HASH-C4"
+        study = ten_tam("PYTEST-G10HASH-C4")
         d = _study_dir(study)
         try:
             _configure_test_signing_key(tmp_path, monkeypatch)

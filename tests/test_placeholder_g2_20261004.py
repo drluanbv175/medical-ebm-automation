@@ -20,6 +20,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import g2_quality_gate as G2Q  # noqa: E402
 from test_g2_quality_gate import _attestation, _evaluate, _package  # noqa: E402
 
+from tests.de_tai_tam import ten_tam  # noqa: E402
+
 STUDY = "hai-long-benh-nhan-C1a-BVQY175"
 C1A_G2 = ROOT / "exports" / STUDY / f"G2_A3_ETHICS_PACKAGE_{STUDY}.md"
 
@@ -149,7 +151,7 @@ def test_c1a_that_khong_it_hon_bo_cu_va_o_sau_phe_duyet_duoc_tach():
 def test_rao_chong_de_bat_ca_o_khong_mang_can():
     import shutil as _shutil
     import subprocess as _sp
-    study = "PYTEST-G2-RAO-O-TRONG"
+    study = ten_tam("PYTEST-G2-RAO-O-TRONG")
     d = ROOT / "exports" / study
     _shutil.rmtree(d, ignore_errors=True)
     try:

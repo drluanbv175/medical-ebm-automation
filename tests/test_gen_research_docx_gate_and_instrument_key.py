@@ -28,6 +28,8 @@ if str(TOOLS_DIR) not in sys.path:
 
 import gen_research_docx as G  # noqa: E402
 
+from tests.de_tai_tam import ten_tam  # noqa: E402
+
 
 def _rmtree_retry(d: Path, attempts: int = 5, delay_s: float = 0.2) -> None:
     for _ in range(attempts):
@@ -47,7 +49,7 @@ def _study_dir(name: str) -> Path:
 
 class TestGenerateAllGatesSilentFailure:
     def test_nonexistent_gate_returns_empty_and_warns(self, capsys):
-        d = _study_dir("TEST-VONG9-GATE-G10")
+        d = _study_dir(ten_tam("TEST-VONG9-GATE-G10"))
         try:
             gen = G.ResearchDocxGenerator(study_name=d.name)
             results = gen.generate_all_gates("G10", {})
@@ -59,7 +61,7 @@ class TestGenerateAllGatesSilentFailure:
             _rmtree_retry(d)
 
     def test_wrong_case_gate_returns_empty_and_warns(self, capsys):
-        d = _study_dir("TEST-VONG9-GATE-LOWERCASE")
+        d = _study_dir(ten_tam("TEST-VONG9-GATE-LOWERCASE"))
         try:
             gen = G.ResearchDocxGenerator(study_name=d.name)
             results = gen.generate_all_gates("g3", {})
@@ -70,7 +72,7 @@ class TestGenerateAllGatesSilentFailure:
             _rmtree_retry(d)
 
     def test_correct_case_gate_still_generates_files(self, capsys):
-        d = _study_dir("TEST-VONG9-GATE-G3-VALID")
+        d = _study_dir(ten_tam("TEST-VONG9-GATE-G3-VALID"))
         try:
             gen = G.ResearchDocxGenerator(study_name=d.name)
             results = gen.generate_all_gates("G3", {})
@@ -83,7 +85,7 @@ class TestGenerateAllGatesSilentFailure:
 
 class TestInstrumentArtifactKey:
     def test_instrument_key_maps_to_g3d_not_generic(self, capsys):
-        d = _study_dir("TEST-VONG9-INSTRUMENT-KEY")
+        d = _study_dir(ten_tam("TEST-VONG9-INSTRUMENT-KEY"))
         try:
             gen = G.ResearchDocxGenerator(study_name=d.name)
             path = gen.generate("instrument", {})
@@ -94,7 +96,7 @@ class TestInstrumentArtifactKey:
             _rmtree_retry(d)
 
     def test_bogus_measurement_tool_key_falls_back_to_generic_with_warning(self, capsys):
-        d = _study_dir("TEST-VONG9-MEASUREMENT-TOOL-BOGUS")
+        d = _study_dir(ten_tam("TEST-VONG9-MEASUREMENT-TOOL-BOGUS"))
         try:
             gen = G.ResearchDocxGenerator(study_name=d.name)
             path = gen.generate("measurement-tool", {})

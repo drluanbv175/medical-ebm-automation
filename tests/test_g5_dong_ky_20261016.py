@@ -20,8 +20,16 @@ import approve_gate as AG  # noqa: E402
 import g5_quality_gate as G5Q  # noqa: E402
 
 from tests._khau_truoc_da_khoa import gia_dinh_khau_truoc_da_khoa  # noqa: E402 — chốt thứ tự khâu 29/11/2026
+from tests.de_tai_tam import ten_tam  # noqa: E402
 
-_STUDY = "zz-test-g5-dong-ky-20261016"
+_STUDY = ten_tam("zz-test-g5-dong-ky-20261016")
+
+
+@pytest.fixture(autouse=True)
+def _ten_de_tai_rieng_moi_test(monkeypatch):
+    """Mỗi test một tên đề tài RIÊNG (21/12/2026): hằng mức module dùng chung làm test sau tạo LẠI đúng thư mục
+    exports/ vừa xoá ⇒ OneDrive coi là tệp tái chế và tự ngắt đồng bộ. Xem tests/de_tai_tam.py."""
+    monkeypatch.setitem(globals(), "_STUDY", ten_tam("zz-test-g5-dong-ky-20261016"))
 
 
 @pytest.fixture()

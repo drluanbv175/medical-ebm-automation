@@ -31,6 +31,8 @@ docx = pytest.importorskip("docx", reason="python-docx chưa cài — bỏ qua t
 
 import gen_research_docx as G  # noqa: E402
 
+from tests.de_tai_tam import ten_tam  # noqa: E402
+
 
 def _rmtree_retry(d: Path, attempts: int = 5, delay_s: float = 0.2) -> None:
     for _ in range(attempts):
@@ -61,7 +63,7 @@ def _doc_text(path: str) -> str:
 
 
 def test_dmp_docx_warns_it_does_not_reflect_real_lock_state():
-    study = "TEST-VONG5-DMP"
+    study = ten_tam("TEST-VONG5-DMP")
     d = _study_dir(study)
     try:
         gen = G.ResearchDocxGenerator(study_name=study)
@@ -78,7 +80,7 @@ def test_dmp_docx_warns_it_does_not_reflect_real_lock_state():
 
 
 def test_review_docx_warns_it_is_not_the_ledger_artifact():
-    study = "TEST-VONG5-REVIEW"
+    study = ten_tam("TEST-VONG5-REVIEW")
     d = _study_dir(study)
     try:
         gen = G.ResearchDocxGenerator(study_name=study)
@@ -96,7 +98,7 @@ def test_review_docx_warns_it_is_not_the_ledger_artifact():
 
 
 def test_readiness_docx_warns_defaults_and_names_the_real_g9_files():
-    study = "TEST-VONG5-READINESS"
+    study = ten_tam("TEST-VONG5-READINESS")
     d = _study_dir(study)
     try:
         gen = G.ResearchDocxGenerator(study_name=study)
@@ -119,7 +121,7 @@ def test_readiness_docx_default_content_is_conservative_not_a_real_measurement()
     # Gọi generate("readiness", {}) — giống hệt cách C1a bị gọi thiếu content thật
     # (phát hiện gốc của vòng rà 4) — verdict phải rơi về NOT READY, không phải một
     # giá trị lạc quan ngẫu nhiên nào khác.
-    study = "TEST-VONG5-READINESS-DEFAULT"
+    study = ten_tam("TEST-VONG5-READINESS-DEFAULT")
     d = _study_dir(study)
     try:
         gen = G.ResearchDocxGenerator(study_name=study)
@@ -137,7 +139,7 @@ def test_readiness_docx_default_content_is_conservative_not_a_real_measurement()
 def test_none_of_the_three_scaffold_filenames_collide_with_real_ledger_artifacts():
     # Bất biến CỐT LÕI kế thừa từ task_a5fde306: KHÔNG đổi tên file scaffold để
     # "khớp" tên artifact thật — nguy cơ ghi đè nhầm bản đã khóa. Khóa cả 3 tên mới.
-    study = "TEST-VONG5-NAME"
+    study = ten_tam("TEST-VONG5-NAME")
     d = _study_dir(study)
     try:
         gen = G.ResearchDocxGenerator(study_name=study)
@@ -163,7 +165,7 @@ def test_render_kv_body_refactor_keeps_generic_flag_behavior_identical():
     # 2026-09-02: _gen_generic() được tách phần thân sang _render_kv_body() để
     # _gen_review() dùng lại — hồi quy hành vi CŨ (content rỗng → gắn cờ nhắc điền,
     # không phải im lặng bỏ qua) phải còn nguyên sau khi tách.
-    study = "TEST-VONG5-GENERIC-REFACTOR"
+    study = ten_tam("TEST-VONG5-GENERIC-REFACTOR")
     d = _study_dir(study)
     try:
         gen = G.ResearchDocxGenerator(study_name=study)
@@ -175,7 +177,7 @@ def test_render_kv_body_refactor_keeps_generic_flag_behavior_identical():
 
 
 def test_render_kv_body_refactor_still_renders_list_and_dict_sections():
-    study = "TEST-VONG5-GENERIC-REFACTOR-CONTENT"
+    study = ten_tam("TEST-VONG5-GENERIC-REFACTOR-CONTENT")
     d = _study_dir(study)
     try:
         gen = G.ResearchDocxGenerator(study_name=study)

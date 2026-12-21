@@ -56,6 +56,8 @@ from test_g4_quality_gate import (  # noqa: E402
     _row,
 )
 
+from tests.de_tai_tam import ten_tam  # noqa: E402
+
 
 def _chay_g4(tmp_path, monkeypatch, study, **chuoi):
     """Dựng chuỗi G0→G3 (tmp) rồi chạy run_g4_auto.main() THẬT; trả (thư mục, mã thoát, stdout)."""
@@ -156,7 +158,7 @@ def test_g4_02_sap_rct_da_ky_truoc_moc_khong_ha_cap_vi_13_15(monkeypatch):
 def test_g4_02_approve_gate_rct_xoa_han_13_bi_chan(monkeypatch, tmp_path, capsys):
     """Chốt trước-ký biết thiết kế từ G4_checkpoint: SAP RCT bị XOÁ TRỌN §13 (không còn tiêu đề để tự nhận ra) vẫn
     bị chặn — kể cả khi bộ chấm (giả lập) báo READY."""
-    study = "PYTEST-G4HT-RCT-XOA-13"
+    study = ten_tam("PYTEST-G4HT-RCT-XOA-13")
     d = ROOT / "exports" / study
     shutil.rmtree(d, ignore_errors=True)
     d.mkdir(parents=True)
@@ -499,7 +501,7 @@ def test_g4_07_human06_ky_so_cai_sau_khoa_du_lieu():
 
 
 def test_g4_07_approve_gate_tu_choi_ky_sau_khoa_du_lieu(monkeypatch, tmp_path, capsys):
-    study = "PYTEST-G4HT-KY-SAU-KHOA"
+    study = ten_tam("PYTEST-G4HT-KY-SAU-KHOA")
     d = ROOT / "exports" / study
     shutil.rmtree(d, ignore_errors=True)
     d.mkdir(parents=True)
@@ -700,7 +702,7 @@ def _ky(monkeypatch, study, sap):
 
 
 def test_g4_luong_ky_that_cuoi_chuoi(monkeypatch, _khoa_gia):
-    study = "PYTEST-G4HT-KY-THAT"
+    study = ten_tam("PYTEST-G4HT-KY-THAT")
     d = ROOT / "exports" / study
     shutil.rmtree(d, ignore_errors=True)
     try:

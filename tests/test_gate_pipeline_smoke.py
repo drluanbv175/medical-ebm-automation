@@ -16,11 +16,13 @@ from pathlib import Path
 
 import pytest
 
+from tests.de_tai_tam import ten_tam  # noqa: E402
+
 REPO_ROOT = Path(__file__).resolve().parent.parent
 TOOLS_DIR = REPO_ROOT / "tools"
 PYTHON = sys.executable
 
-STUDY = "PYTEST-SMOKE-COHORT"
+STUDY = ten_tam("PYTEST-SMOKE-COHORT")
 STUDY_DIR = REPO_ROOT / "exports" / STUDY
 
 # Chủ đề CỐ Ý dùng chuyên khoa metabolic_diabetes (bundle cũ, ổn định nhất) để

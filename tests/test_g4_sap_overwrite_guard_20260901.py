@@ -23,6 +23,8 @@ import sys
 import time
 from pathlib import Path
 
+from tests.de_tai_tam import ten_tam  # noqa: E402
+
 REPO_ROOT = Path(__file__).resolve().parent.parent
 TOOLS_DIR = REPO_ROOT / "tools"
 PYTHON = sys.executable
@@ -60,7 +62,7 @@ def _rmtree_retry(d: Path) -> None:
 
 class TestRaoChongDeSap:
     def test_toan_chu_trinh_rao_de(self):
-        study = "PYTEST-G4-SAP-GUARD"
+        study = ten_tam("PYTEST-G4-SAP-GUARD")
         d = REPO_ROOT / "exports" / study
         _rmtree_retry(d)
         try:

@@ -25,6 +25,8 @@ import g3_quality_gate as G3Q  # noqa: E402
 import run_g3_auto as G3  # noqa: E402
 import sinh_de_cuong_nop_hoi_dong as SDC  # noqa: E402
 
+from tests.de_tai_tam import ten_tam  # noqa: E402
+
 TS_SW = {"so_buoc": 4, "n_moi_cum_ky": 8, "icc": 0.05, "sd": 0.497, "hieu_ung": 0.15, "so_cum": 24, "alpha": 0.05,
          "luc": 0.80}
 
@@ -209,7 +211,7 @@ def test_run_g3_auto_that_tinh_n_theo_bo_tinh_bien_the():
 
     import test_g3_quality_gate as TG  # noqa: PLC0415
 
-    study = "TEST-G3-BIEN-THE-BUOC-THANG-20261204"
+    study = ten_tam("TEST-G3-BIEN-THE-BUOC-THANG-20261204")
     study_dir = TG.REPO_ROOT / "exports" / study
     TG._rmtree_retry(study_dir)
     try:

@@ -19,6 +19,8 @@ for _p in (str(ROOT / "tools"), str(ROOT)):
 import g2_quality_gate as G2Q  # noqa: E402
 import run_g2_auto as G2  # noqa: E402
 
+from tests.de_tai_tam import ten_tam  # noqa: E402
+
 GOC = G2.get_risk_profile("cross_sectional", "Cắt ngang mô tả")
 
 
@@ -71,7 +73,7 @@ def test_dau_cuoi_run_g2_auto_dung_registry_da_ghim():
     sys.path.insert(0, str(ROOT / "tests"))
     from _chuoi_da_chot import dung_g0_g1_da_chot  # noqa: PLC0415
 
-    study = "PYTEST-G2-GHIM-DK"
+    study = ten_tam("PYTEST-G2-GHIM-DK")
     d = ROOT / "exports" / study
     shutil.rmtree(d, ignore_errors=True)
     try:

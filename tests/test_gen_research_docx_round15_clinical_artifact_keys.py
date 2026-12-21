@@ -25,6 +25,8 @@ if str(TOOLS_DIR) not in sys.path:
 
 import gen_research_docx as G  # noqa: E402
 
+from tests.de_tai_tam import ten_tam  # noqa: E402
+
 
 def _rmtree_retry(d: Path, attempts: int = 5, delay_s: float = 0.2) -> None:
     for _ in range(attempts):
@@ -63,7 +65,7 @@ class TestRound15ClinicalArtifactKeys:
 
     def test_each_clinical_key_generates_with_correct_code_not_generic(self, capsys):
         for key, code, _gate in CLINICAL_KEYS_CODES_AND_GATES:
-            d = _study_dir(f"TEST-VONG15-{key.upper()}")
+            d = _study_dir(ten_tam(f"TEST-VONG15-{key.upper()}"))
             try:
                 gen = G.ResearchDocxGenerator(study_name=d.name)
                 path = gen.generate(key, {})
@@ -102,7 +104,7 @@ class TestRound16ClinicalArtifactKeys:
 
     def test_each_key_generates_with_correct_code_not_generic(self, capsys):
         for key, code, _gate in ROUND16_CLINICAL_KEYS_CODES_AND_GATES:
-            d = _study_dir(f"TEST-VONG16-{key.upper()}")
+            d = _study_dir(ten_tam(f"TEST-VONG16-{key.upper()}"))
             try:
                 gen = G.ResearchDocxGenerator(study_name=d.name)
                 path = gen.generate(key, {})
