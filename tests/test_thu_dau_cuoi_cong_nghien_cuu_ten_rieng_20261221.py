@@ -8,7 +8,8 @@ nhật ký OneDrive 21/12 ghi HandleRecycledFile cho chúng lúc 11:36 và 12:15
 
 Các ca:
 1. Hai lượt liền nhau (cùng tiến trình, có thể cùng giây) ⇒ hai bộ tên khác nhau hoàn toàn, mỗi tên giữ tiền tố gốc;
-   cả hai lượt vẫn bắt đủ 5/5 dây nối; sau hai lượt không sót thư mục canary nào trong `exports/`.
+   cả hai lượt vẫn bắt đủ mọi dây nối (6/6 từ khi thêm dây chốt bộ máy 21/12); sau hai lượt không sót thư mục canary
+   nào trong `exports/`.
 2. Dọn thư mục SÓT (lượt bị giết trước khi `finally` chạy): chỉ dọn thư mục đúng khuôn canary và đủ cũ; không đụng
    thư mục của lượt đang chạy song song, thư mục khác khuôn hay đề tài thật.
 
@@ -59,12 +60,12 @@ def test_hai_luot_dung_ten_rieng_va_khong_sot_thu_muc():
     ten_1 = [r["study"] for r in luot_1["wiring_results"]]
     ten_2 = [r["study"] for r in luot_2["wiring_results"]]
 
-    # Ngữ nghĩa canary giữ nguyên: approve_gate vẫn từ chối ghi ledger ở cả 5 dây nối, cả hai lượt.
+    # Ngữ nghĩa canary giữ nguyên: approve_gate vẫn từ chối ghi ledger ở mọi dây nối, cả hai lượt.
     assert luot_1["wiring_exit_code"] == 0 and luot_2["wiring_exit_code"] == 0
-    assert len(ten_1) == len(ten_2) == len(TEN_GOC) == 5
+    assert len(ten_1) == len(ten_2) == len(TEN_GOC) == 6
 
     # Mỗi lượt một bộ tên riêng: không tên nào của lượt 2 trùng tên của lượt 1 (đường dẫn vừa xoá không tái sinh).
-    assert len(set(ten_1)) == 5 and len(set(ten_2)) == 5
+    assert len(set(ten_1)) == len(TEN_GOC) and len(set(ten_2)) == len(TEN_GOC)
     assert set(ten_1).isdisjoint(ten_2), f"lượt 2 tạo lại đúng tên lượt 1 vừa xoá: {sorted(set(ten_1) & set(ten_2))}"
     for goc, t1, t2 in zip(TEN_GOC, ten_1, ten_2):
         assert t1.startswith(goc + "-") and t2.startswith(goc + "-"), (goc, t1, t2)
