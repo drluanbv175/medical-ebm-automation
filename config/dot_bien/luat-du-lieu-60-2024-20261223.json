@@ -1,0 +1,157 @@
+{
+ "ghi_chu": "Luật Dữ liệu 60/2024/QH15, Nghị định 165/2025/NĐ-CP, danh mục ở Quyết định 20/2025/QĐ-TTg (23/12/2026): câu dẫn nêu đủ luật sửa đổi, cảnh báo phân loại dữ liệu, nhóm người ở Mục I khoản 15 và mốc 01/07/2027, chỉ in kèm chứ không chặn; sổ khớp cơ sở chuẩn của từng cổng.",
+ "dot_bien": [
+  {
+   "ma": "LDL-LUAT-116-LUON-NEU",
+   "chot": "[câu dẫn Luật Dữ liệu] luật sửa đổi đã có hiệu lực luôn được nêu",
+   "tep": "tools/can_cu_dao_duc.py",
+   "cu": "if tu_01_07_2027 or thang < HIEU_LUC_LUAT_39]",
+   "moi": "if tu_01_07_2027]",
+   "test": "tests/test_luat_du_lieu_60_2024_20261223.py::test_cau_dan_neu_du_luat_sua_doi"
+  },
+  {
+   "ma": "LDL-LUAT-39-KHI-CO-MOC",
+   "chot": "[câu dẫn Luật Dữ liệu] Luật 39/2026 chỉ nêu khi đề tài còn hoạt động từ 07/2027",
+   "tep": "tools/can_cu_dao_duc.py",
+   "cu": "if tu_01_07_2027 or thang < HIEU_LUC_LUAT_39]",
+   "moi": "if True]",
+   "test": "tests/test_luat_du_lieu_60_2024_20261223.py::test_cau_dan_neu_du_luat_sua_doi"
+  },
+  {
+   "ma": "LDL-VAN-BAN-TRUNG-SO",
+   "chot": "[câu dẫn Luật Dữ liệu] nghị định trùng số không tính là đã dẫn luật",
+   "tep": "tools/can_cu_dao_duc.py",
+   "cu": "rf\"(?:{ten}|Luật) (?:số )?",
+   "moi": "rf\"(?:số )?",
+   "test": "tests/test_luat_du_lieu_60_2024_20261223.py::test_canh_bao_cau_dan"
+  },
+  {
+   "ma": "LDL-TEN-LUAT-DAY-DU",
+   "chot": "[câu dẫn Luật Dữ liệu] luật sửa đổi viết bằng tên đầy đủ được tính là đã dẫn",
+   "tep": "tools/can_cu_dao_duc.py",
+   "cu": "rf\"(?:{ten}|Luật) (?:số )?",
+   "moi": "rf\"Luật (?:số )?",
+   "test": "tests/test_luat_du_lieu_60_2024_20261223.py::test_canh_bao_cau_dan"
+  },
+  {
+   "ma": "LDL-CAU-MAU-THEO-MOC",
+   "chot": "[câu dẫn Luật Dữ liệu] câu mẫu trong cảnh báo theo mốc của đề tài",
+   "tep": "tools/can_cu_dao_duc.py",
+   "cu": "dan_luat_du_lieu(bool(moc))",
+   "moi": "dan_luat_du_lieu()",
+   "test": "tests/test_luat_du_lieu_60_2024_20261223.py::test_cau_mau_trong_canh_bao_theo_moc"
+  },
+  {
+   "ma": "LDL-PHAN-LOAI-DU-LIEU",
+   "chot": "[phân loại dữ liệu] «chỉ số cốt lõi» không tính là đã phân loại dữ liệu",
+   "tep": "tools/can_cu_dao_duc.py",
+   "cu": "r\"dữ liệu (cốt lõi|quan trọng)|20/2025",
+   "moi": "r\"(cốt lõi|quan trọng)|20/2025",
+   "test": "tests/test_luat_du_lieu_60_2024_20261223.py::test_nhac_phan_loai_du_lieu"
+  },
+  {
+   "ma": "LDL-KHONG-HOI-THI-THOI",
+   "chot": "[Mục I khoản 15] đề cương nói không hỏi nhóm này thì không nhắc",
+   "tep": "tools/can_cu_dao_duc.py",
+   "cu": "r\"không (hỏi|thu thập|",
+   "moi": "r\"không (thu thập|",
+   "test": "tests/test_luat_du_lieu_60_2024_20261223.py::test_nhac_nhom_nguoi_o_khoan_15"
+  },
+  {
+   "ma": "LDL-NHAN-VIEN-CHUC-NANG",
+   "chot": "[Mục I khoản 15] «nhân viên chức năng» không phải viên chức",
+   "tep": "tools/can_cu_dao_duc.py",
+   "cu": "(?<!nhân )viên chức\"",
+   "moi": "viên chức\"",
+   "test": "tests/test_luat_du_lieu_60_2024_20261223.py::test_nhac_nhom_nguoi_o_khoan_15"
+  },
+  {
+   "ma": "LDL-NEU-DUNG-KHOAN-15",
+   "chot": "[Mục I khoản 15] dẫn danh mục mà chưa nói tới khoản 15 thì vẫn nhắc",
+   "tep": "tools/can_cu_dao_duc.py",
+   "cu": "r\"khoản 15\\b[^.;\\n]{0,60}20/2025/QĐ-TTg|",
+   "moi": "r\"20/2025/QĐ-TTg|",
+   "test": "tests/test_luat_du_lieu_60_2024_20261223.py::test_nhac_nhom_nguoi_o_khoan_15"
+  },
+  {
+   "ma": "LDL-MOC-07-2027",
+   "chot": "[Luật 39/2026] mốc áp dụng là 07/2027",
+   "tep": "tools/can_cu_dao_duc.py",
+   "cu": "HIEU_LUC_LUAT_39 = (2027, 7)",
+   "moi": "HIEU_LUC_LUAT_39 = (2027, 8)",
+   "test": "tests/test_luat_du_lieu_60_2024_20261223.py::test_moc_tu_thang_7_2027_thi_nhac_luat_an_ninh_du_lieu"
+  },
+  {
+   "ma": "LDL-KEM-DE-CUONG-NOP",
+   "chot": "[nối dây] cảnh báo Luật Dữ liệu in kèm đề cương nộp và gói ký",
+   "tep": "tools/kiem_de_cuong_nop_hoi_dong.py",
+   "cu": " + CCDD.canh_bao_luat_du_lieu(md)]",
+   "moi": "]",
+   "test": "tests/test_luat_du_lieu_60_2024_20261223.py::test_kem_de_cuong_nop_nhung_khong_vao_phep_do_dot_chuan"
+  },
+  {
+   "ma": "LDL-NGOAI-DOT-CHUAN",
+   "chot": "[nối dây] không mở rộng phép đo của đợt chuẩn Luật 54/2026 và Nghị định 330",
+   "tep": "tools/can_cu_dao_duc.py",
+   "cu": "    ra = canh_bao_luat_kbcb(vb)\n",
+   "moi": "    ra = canh_bao_luat_kbcb(vb) + canh_bao_luat_du_lieu(vb)\n",
+   "test": "tests/test_luat_du_lieu_60_2024_20261223.py::test_kem_de_cuong_nop_nhung_khong_vao_phep_do_dot_chuan"
+  },
+  {
+   "ma": "LDL-BANG-THAM-CHIEU",
+   "chot": "[sổ quy chuẩn] bảng tham chiếu pháp lý nêu đủ luật sửa đổi Luật Dữ liệu",
+   "tep": "tools/skill_standards.py",
+   "cu": "bổ sung bởi 116/2025/QH15 (hiệu lực 01/07/2026) và \"",
+   "moi": "bổ sung bởi \"",
+   "test": "tests/test_luat_du_lieu_60_2024_20261223.py::test_bang_luat_sua_doi_khop_so_va_bang_tham_chieu"
+  },
+  {
+   "ma": "LDL-NEO-TEN-CHUAN",
+   "chot": "[sổ quy chuẩn] mục Luật Dữ liệu chỉ khớp đúng tên luật, không khớp luật sửa đổi nhắc tới nó",
+   "tep": "config/lop_quy_chuan.json",
+   "cu": "\"khop_co_so\": \"^Luật Dữ liệu số",
+   "moi": "\"khop_co_so\": \"Luật Dữ liệu số",
+   "test": "tests/test_luat_du_lieu_60_2024_20261223.py::test_nam_muc_moi_khop_dung_mot_co_so_cua_tung_cong"
+  },
+  {
+   "ma": "LDL-CONG-G6",
+   "chot": "[sổ quy chuẩn] G6 khai Luật Dữ liệu là cơ sở chuẩn",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "\"standard\": \"Luật Dữ liệu số 60/2024/QH15\"",
+   "moi": "\"standard\": \"Luật Dữ liệu\"",
+   "test": "tests/test_luat_du_lieu_60_2024_20261223.py::test_nam_muc_moi_khop_dung_mot_co_so_cua_tung_cong"
+  },
+  {
+   "ma": "LDL-RANH-GIOI-LUAT-91",
+   "chot": "[sổ quy chuẩn] nêu ranh giới: không lập hai bộ đánh giá tác động",
+   "tep": "config/lop_quy_chuan.json",
+   "cu": "Luật 91/2025/QH15 Điều 5 khoản 4 miễn",
+   "moi": "Luật 91/2025/QH15 miễn",
+   "test": "tests/test_luat_du_lieu_60_2024_20261223.py::test_so_neu_ranh_gioi_va_viec_danh_muc_sap_sua"
+  },
+  {
+   "ma": "LDL-DANH-MUC-SAP-SUA",
+   "chot": "[sổ quy chuẩn] nêu Quyết định 1308 giao sửa danh mục",
+   "tep": "config/lop_quy_chuan.json",
+   "cu": "Sắp thay đổi: Quyết định 1308/QĐ-TTg",
+   "moi": "Sắp thay đổi: một quyết định",
+   "test": "tests/test_luat_du_lieu_60_2024_20261223.py::test_so_neu_ranh_gioi_va_viec_danh_muc_sap_sua"
+  },
+  {
+   "ma": "LDL-DOC-TEN-DAY-DU",
+   "chot": "[bộ đọc điều khoản] nhận Luật Dữ liệu viết bằng tên đầy đủ",
+   "tep": "tools/lop_quy_chuan.py",
+   "cu": "\"LUAT-60-2024\": re.compile(r\"Luật\\s*(?:Dữ liệu\\s*)?",
+   "moi": "\"LUAT-60-2024\": re.compile(r\"Luật\\s*",
+   "test": "tests/test_luat_du_lieu_60_2024_20261223.py::test_doc_dieu_khoan_theo_ten_day_du"
+  },
+  {
+   "ma": "LDL-KHONG-GAN-NHAM",
+   "chot": "[bộ đọc điều khoản] điều của Luật Dữ liệu không gán cho nghị định đứng trước",
+   "tep": "tools/lop_quy_chuan.py",
+   "cu": "|Luật\\s*(?:Dữ liệu|An ninh mạng|\"",
+   "moi": "|Luật\\s*(?:An ninh mạng|\"",
+   "test": "tests/test_luat_du_lieu_60_2024_20261223.py::test_dieu_cua_luat_du_lieu_khong_gan_cho_van_ban_dung_truoc"
+  }
+ ]
+}

@@ -1299,15 +1299,16 @@ def canh_bao_k17(out_dir: Path, study: str) -> List[str]:
 
 
 def canh_bao_phap_ly(out_dir: Path, study: str) -> List[str]:
-    """Cảnh báo văn bản pháp luật mới (22/12/2026: các luật sửa Luật 15/2023/QH15, Nghị định 330/2026) — in kèm, không
-    chặn nộp, không đổi mã thoát. Danh sách và căn cứ: `can_cu_dao_duc.py`."""
+    """Cảnh báo văn bản pháp luật mới (22/12/2026: các luật sửa Luật 15/2023/QH15, Nghị định 330/2026; 23/12/2026: Luật
+    Dữ liệu 60/2024/QH15 và danh mục dữ liệu cốt lõi, quan trọng) — in kèm, không chặn nộp, không đổi mã thoát. Danh
+    sách và căn cứ: `can_cu_dao_duc.py`."""
     md_p = Path(out_dir) / (TEN.format(study=study) + ".md")
     md = _doc(md_p) if md_p.is_file() else None
     if md is None:
         return []
     import can_cu_dao_duc as CCDD  # noqa: PLC0415
 
-    return [f"Pháp lý: {d}" for d in CCDD.canh_bao_van_ban_moi(md)]
+    return [f"Pháp lý: {d}" for d in CCDD.canh_bao_van_ban_moi(md) + CCDD.canh_bao_luat_du_lieu(md)]
 
 
 def loi_k20(out_dir: Path, study: str, loi_truoc: List[str]) -> List[str]:
