@@ -1,0 +1,21 @@
+{
+ "ma": "TD-20261222-v2-27",
+ "phien_ban": 2,
+ "luc": "2026-12-22T11:06:43Z",
+ "ly_do": "Mảnh đột biến 7 của PR #754 đỏ: đề cương nộp Hội đồng được khai hai lần khi gom PMID nên phá một chỗ thì bài kiểm vẫn xanh. Giữ một nguồn (tep_phu_a12), trỏ đột biến vào dòng đang thi hành",
+ "tep": [
+  "tools/chay_xuyen_suot.py",
+  "config/dot_bien/de-xuat-g0-g1-20261222.json"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "ff761f70"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}
