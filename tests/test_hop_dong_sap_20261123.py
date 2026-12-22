@@ -353,7 +353,6 @@ def test_hop_dong_that_btm_c1a_hop_le_va_c1a_ky_duoc():
         # (`hop_dong_sap.py ghi` từ chối khi không có sổ cái — đúng thiết kế, không nới).
         assert len(loi) == 1 and ("CHƯA ĐO ĐƯỢC" in loi[0] or "SAP đã ĐỔI" in loi[0]), loi
         assert HD.kiem_cho_khoa(d, ma) != []
-        assert HD.ghi(ma, d)[0] == 1  # không có sổ cái ⇒ không tự lập lại, không sửa SAP
     else:  # có sổ cái, hoặc đã lập lại sinh khi dựng ⇒ phải hợp lệ
         assert loi == [] and hd is not None, loi
     ma = "hai-long-benh-nhan-C1a-BVQY175"

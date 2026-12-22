@@ -1316,6 +1316,8 @@ def dung_ket_cuc_phu_g6(out_dir: Path, vai: str = "phu", chon: Optional[Callable
             continue
         khoi = (khoi_fn_dt(tt, ten, gate, dict(dt_pt.get("tham_so") or {})) if khoi_fn_dt else
                 khoi_fn(tt, ten, gate) if khoi_fn else _khoi_uoc_luong_g6(tt, ten, tien_to=gate))
+        if khoi and not any("sai số chuẩn vững" in str(k) and str(k).startswith("Cụm «") for k in khoi):
+            khoi = [*khoi, *_dong_cum_g6(tt)]  # khối riêng của phân tích bổ sung chưa có câu số cụm
         lech = kiem_so_trich_g6("\n".join(khoi), van_ban)
         if lech or not khoi:
             ly = (f"tự kiểm: số không có nguyên văn trong {ten}: {', '.join(lech[:6])}" if lech
@@ -3967,6 +3969,17 @@ def _khoi_pls_sem_g6(tt: dict, nguon: str, nhan_chinh: Optional[str] = None) -> 
     return ra
 
 
+def _dong_cum_g6(tt: dict) -> list[str]:
+    """Câu số cụm, cỡ cụm lớn nhất, sai số chuẩn và hạn chế khi SAP định quy tắc ít cụm (22/12/2026: quy tắc kích hoạt mà
+    bản thảo không nói thì người đọc tưởng sai số chuẩn vẫn theo cụm). Không có quy tắc ⇒ không in."""
+    nk = tt.get("quy_tac_cum") or (tt.get("bo_sung") if isinstance(tt.get("bo_sung"), dict) else {}).get("quy_tac_cum")
+    if not isinstance(nk, dict):
+        return []
+    import phan_tich_sap_bo_sung as PSB  # noqa: PLC0415
+
+    return ["", f"{PSB.dong_quy_tac_cum(nk)} {NHAN_DOI_CHIEU_G6}  "]
+
+
 def _khoi_uoc_luong_g6(tt: dict, nguon: str, tien_to: str = "G6", chinh: Optional[str] = None,
                        nhan: tuple = ("phân tích chính theo SAP", "phân tích độ nhạy theo SAP")) -> list[str]:
     """Các khối ƯỚC LƯỢNG của MỘT tóm tắt G6 (kết cục chính/tỷ lệ/thứ tự/sống còn/KM/đa biến) — dùng cho §3 kết
@@ -3997,6 +4010,7 @@ def _khoi_uoc_luong_g6(tt: dict, nguon: str, tien_to: str = "G6", chinh: Optiona
         if s3:
             s3.append("")
         s3 += _khoi_poisson_g6(tt, tien_to, hoa if chinh == "poisson_pr" else "")
+    s3 += _dong_cum_g6(tt)
     hi = tt.get("hypothesis_interpretation")
     if isinstance(hi, dict) and hi.get("note"):
         # SỬA 15/11/2026 (thẩm định PR #261): bản trước chép ghi chú vào THÂN BÀI qua _mot_dong(…, 400) — ô người-thật

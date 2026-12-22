@@ -247,11 +247,57 @@ def _normalise_rule(raw: Dict[str, Any]) -> Optional[Dict[str, Any]]:
             normalized.get("branching_logic"),
             normalized.get("branching"),
         ) or "").strip(),
+        "form": str(normalized.get("form_name") or "").strip(),
     }
     if field_type == "calc":
         # 17/11/2026: giữ NGUYÊN công thức để tính lại giá trị calc cho Branching Logic (xem `_tinh_calc_cho_logic`).
         rule["cong_thuc_calc"] = str(allowed or "").strip()
     return rule
+
+
+TEP_NHOM_LAP = "_nhom-lap.csv"
+
+
+def _mo_rong_nhom_lap(variables: List[Dict[str, Any]], path: Path) -> Tuple[List[Dict[str, Any]], Optional[str]]:
+    """Luật từ điển + luật cho từng CỘT RỘNG ẢO của biểu mẫu lặp ở `_nhom-lap.csv` cạnh từ điển ⇒ (luật, lý do chặn).
+
+    VÁ 22/12/2026 (diễn tập G5→G10 đúng bộ biến BTM): từ điển form lặp khai `creat_ngay`/`creat_gt` nhưng bộ dữ liệu qua
+    cổng tiếp nhận là bảng RỘNG sau xoay (`creat_1_ngay` … `creat_100_gt`). Bản cũ không biết quan hệ này ⇒ bộ làm sạch
+    coi mọi ngày xét nghiệm là định danh (1.015 lỗi chặn), bộ khoá và cổng G5 coi mọi cột ảo là «ngoài từ điển»: dữ liệu
+    thật không bao giờ khoá được. Mở rộng ĐÚNG MỘT CHỖ này nên bộ làm sạch, bộ khoá, công cụ giả danh, cổng tiếp nhận và
+    cổng chất lượng G5 cùng một cách hiểu. Tên cột và cách viết lại nhánh lấy từ `bien_phai_sinh` (nơi xoay).
+
+    Trường gốc dạng dài giữ lại (quét bản xuất dạng dài vẫn cần) và mang `chi_dang_dai=True` — không đòi có mặt trong
+    bảng rộng. Khai nhóm lặp sai hoặc không khớp từ điển ⇒ chặn, không đoán."""
+    p = Path(path).with_name(TEP_NHOM_LAP)
+    if not p.is_file():
+        return variables, None
+    try:
+        import bien_phai_sinh as BPS  # noqa: PLC0415 — nạp muộn: chỉ đề tài có biểu mẫu lặp mới cần
+
+        nhom_lap = BPS.doc_nhom_lap(p.parent)
+    except Exception as exc:  # noqa: BLE001 — khai sai/không nạp được ⇒ chặn, không bỏ qua khai báo
+        return [], f"nhom_lap_invalid: {exc}"
+    ra = [dict(r) for r in variables]
+    ao: List[Dict[str, Any]] = []
+    for nl in nhom_lap.values():
+        dai = [r for r in ra if r.get("form") == nl.form]
+        if not dai or any(not r["name"].startswith(nl.nhom + "_") for r in dai):
+            return [], (f"nhom_lap_khong_khop_tu_dien: form «{nl.form}» của nhóm «{nl.nhom}» không có trường nào, hoặc "
+                        f"có trường không bắt đầu bằng «{nl.nhom}_»")
+        truong = {r["name"] for r in dai}
+        for k in range(1, nl.so_o + 1):
+            for r in dai:
+                moi = dict(r, name=BPS.ten_rong(nl.nhom, k, r["name"]), truong_dai=r["name"], o_lap=(nl.nhom, k),
+                           truong_dem=nl.truong_dem)
+                if moi.get("branching"):
+                    moi["branching"] = BPS.doi_nhanh_o_lap(moi["branching"], nl.nhom, k, truong)
+                if moi.get("checkbox_of"):
+                    moi["checkbox_of"] = BPS.ten_rong(nl.nhom, k, moi["checkbox_of"])
+                ao.append(moi)
+        for r in dai:
+            r["chi_dang_dai"] = True
+    return ra + ao, None
 
 
 def _load_dictionary(path: Optional[Path]) -> Dict[str, Any]:
@@ -283,15 +329,10 @@ def _load_dictionary(path: Optional[Path]) -> Dict[str, Any]:
             }
     if path.suffix.lower() == ".csv":
         with path.open("r", encoding="utf-8-sig", newline="") as f:
-            reader = csv.DictReader(f)
-            return {
-                "variables": [
-                    rule for row in reader
-                    for rule in _rules_cua_dong(row)
-                ],
-                "id_column": None,
-                "missing_tokens": [],
-            }
+            variables, chan = _mo_rong_nhom_lap(
+                [rule for row in csv.DictReader(f) for rule in _rules_cua_dong(row)], path)
+        ra: Dict[str, Any] = {"variables": variables, "id_column": None, "missing_tokens": []}
+        return dict(ra, blocker=chan) if chan else ra
     return {
         "variables": [],
         "id_column": None,
@@ -471,6 +512,31 @@ def _tinh_calc_cho_logic(logic_rows: List[Dict[str, str]], rules: Dict[str, Dict
     return ra
 
 
+def _o_lap_cua_cot(columns: List[str], rules: Dict[str, Dict[str, Any]]) -> Dict[Tuple[str, int], List[str]]:
+    """{(nhóm lặp, ô k): [cột rộng ảo có mặt trong tệp]}."""
+    ra: Dict[Tuple[str, int], List[str]] = {}
+    for col in columns:
+        o = (rules.get(RDI._normalize_header(col)) or {}).get("o_lap")
+        if o:
+            ra.setdefault(o, []).append(col)
+    return ra
+
+
+def _o_lap_co_that(o_lap: Dict[Tuple[str, int], List[str]], dem_cua: Dict[str, str],
+                   row: Dict[str, str]) -> Tuple[set, Dict[str, Tuple[int, Optional[int]]]]:
+    """Ô lặp CÓ THẬT ở một hàng ⇒ (tập ô, {nhóm: (số ô có giá trị, số khai ở trường đếm | None)}).
+
+    Ô k có thật khi có ít nhất một cột mang giá trị (kể cả mã thiếu) HOẶC trường đếm khai ≥ k kết quả. Ô còn lại trống
+    là ĐÚNG (hồ sơ chỉ có chừng ấy kết quả) — không phải câu bắt buộc bị bỏ."""
+    co = {o for o, ds in o_lap.items() if any(str(row.get(c) or "").strip() for c in ds)}
+    so: Dict[str, Tuple[int, Optional[int]]] = {}
+    for nhom, truong in dem_cua.items():
+        khai = _parse_float(str(row.get(truong) or "").strip()) if truong else None
+        so[nhom] = (sum(1 for n, _ in co if n == nhom), int(khai) if khai is not None and khai.is_integer() else None)
+    co |= {(n, k) for n, k in o_lap if (so.get(n) or (0, None))[1] is not None and k <= so[n][1]}
+    return co, so
+
+
 def _validate_rows(columns: List[str], rows: List[Dict[str, str]],
                    rules: Dict[str, Dict[str, Any]],
                    id_column: Optional[str],
@@ -533,6 +599,10 @@ def _validate_rows(columns: List[str], rows: List[Dict[str, str]],
                 "Thiếu biến bắt buộc theo data dictionary/SAP.",
             ))
 
+    o_lap = _o_lap_cua_cot(columns, rules)
+    dem_cua = {r["o_lap"][0]: str(r.get("truong_dem") or "") for r in rules.values() if r.get("o_lap")} if o_lap else {}
+    thong_ke.setdefault("o_lap_trong_dung", 0)
+
     seen_ids: Dict[str, int] = {}
     for row_idx, row in enumerate(rows, 1):
         if id_column:
@@ -549,10 +619,22 @@ def _validate_rows(columns: List[str], rows: List[Dict[str, str]],
                     seen_ids[value] = row_idx
 
         logic_row = logic_rows[row_idx - 1] if logic_rows is not None else row
+        o_that, so_o_that = _o_lap_co_that(o_lap, dem_cua, logic_row) if o_lap else (set(), {})
+        for nhom, (thuc, khai) in so_o_that.items():
+            if dem_cua[nhom] in columns and thuc != (khai or 0):
+                issues.append(_issue(
+                    "repeat_count_mismatch",
+                    dem_cua[nhom],
+                    row_idx,
+                    f"Trường đếm khác số kết quả của nhóm lặp «{nhom}» trong tệp; đối chiếu phiếu gốc.",
+                ))
         for col in columns:
             value = str(row.get(col) or "")
             rule = rules.get(RDI._normalize_header(col))
             if not rule:
+                continue
+            if value == "" and rule.get("o_lap") and rule["o_lap"] not in o_that:
+                thong_ke["o_lap_trong_dung"] += 1  # ô lặp vượt số kết quả của hồ sơ: trống là đúng
                 continue
             # N2: trạng thái nhánh — True (hiện / không có logic), False (ẩn), None (không đánh giá được ⇒ hành vi cũ).
             hien_thi: Optional[bool] = True
@@ -649,7 +731,16 @@ def _validate_rows(columns: List[str], rows: List[Dict[str, str]],
 
                 fmt = str(rule.get("date_format") or "%Y-%m-%d")
                 try:
-                    _dt.strptime(value, fmt)
+                    ngay = _dt.strptime(value, fmt)
+                    for can, ma_loi, chu in ((rule.get("min"), "range_low", "sớm hơn min"),
+                                             (rule.get("max"), "range_high", "muộn hơn max")):
+                        # 22/12/2026: từ điển REDCap khai cận ngày (Text Validation Min/Max, dạng YYYY-MM-DD) — bản cũ
+                        # chỉ soi định dạng nên ngày xét nghiệm ngoài kỳ nghiên cứu lọt tới lúc khoá.
+                        if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(can or "").strip()):
+                            continue
+                        moc = _dt.strptime(str(can).strip(), "%Y-%m-%d")
+                        if ngay < moc if ma_loi == "range_low" else ngay > moc:
+                            issues.append(_issue(ma_loi, col, row_idx, f"Ngày {chu}={can}; không lưu giá trị."))
                 except ValueError:
                     issues.append(_issue(
                         "invalid_date",
@@ -713,6 +804,7 @@ def _tom_tat_nhanh(stats: Dict[str, Any], row_count: int) -> Dict[str, Any]:
         "required_missing_suppressed": int(stats.get("required_missing_suppressed") or 0),
         "required_missing_coded": int(stats.get("required_missing_coded") or 0),
         "value_when_hidden_queries": int(stats.get("value_when_hidden") or 0),
+        "o_lap_trong_dung": int(stats.get("o_lap_trong_dung") or 0),
         "khong_danh_gia_duoc": khong,
         "calc_tinh_lai": list(stats.get("calc_tinh_lai") or []),
         "calc_khong_tinh_duoc": dict(stats.get("calc_khong_tinh_duoc") or {}),
@@ -897,6 +989,9 @@ def clean_dataset(study: str, data_path: Path, *,
             ma_thieu_chung, ma_thieu_cot = _nap_ma_thieu_theo_bien(ma_thieu_file)
         except ValueError as e:
             blocker = f"ma_thieu_theo_bien_invalid: {e}"
+        for rule in dictionary.get("variables") or []:  # mã thiếu khai cho trường dạng dài áp cho mọi ô lặp của nó
+            if rule.get("truong_dai") in ma_thieu_cot:
+                ma_thieu_cot[rule["name"]] = list(ma_thieu_cot[rule["truong_dai"]])
     if blocker is None:
         all_missing_tokens = sorted(
             set(DEFAULT_MISSING_TOKENS)
@@ -925,7 +1020,7 @@ def clean_dataset(study: str, data_path: Path, *,
         # làm sạch mở truy vấn không đóng được ⇒ khoá G5 bị chặn. Cột calc CÓ mặt vẫn được kiểm như mọi cột.
         dict_required = [
             rule["name"] for rule in rules.values()
-            if rule.get("required") and rule.get("type") != "calc"
+            if rule.get("required") and rule.get("type") != "calc" and not rule.get("chi_dang_dai")
         ]
         merged_required = sorted(set(cli_required + dict_required))
         detected_id_column = _detect_id_column(

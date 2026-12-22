@@ -1,0 +1,20 @@
+{
+ "ma": "TD-20261222-v2-08",
+ "phien_ban": 2,
+ "luc": "2026-12-22T01:25:31Z",
+ "ly_do": "Test chấm chính hồ sơ hai đề tài thật: đặc tả G6, SAP và bộ biến phải đồng bộ (dấu neo xuyên cổng) trong CI",
+ "tep": [
+  "tests/test_de_tai_that_dong_bo_xuyen_cong_20261222.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "57edea1834814b7b86121f87b5baf318dba1d1bf"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

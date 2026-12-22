@@ -204,15 +204,14 @@ def _trds(out_dir: Path, study: str) -> Dict[str, Any]:
 def _sap(out_dir: Path, study: str) -> Tuple[Dict[str, Any], Dict[str, Any], List[str]]:
     """(nội dung hợp đồng SAP máy đọc, số liệu đã ký §12/§1/chứng chỉ, lỗi hợp đồng) — 24/11/2026: phía SAP của mọi trục
     đọc HỢP ĐỒNG G4_SAP_CONTRACT_<mã>.json (hop_dong_sap), không tự dò chữ SAP. Không có SAP ⇒ ({}, {}, []); có SAP mà
-    hợp đồng thiếu/cũ/lệch ⇒ ({}, {}, [lỗi]) — trục `hop_dong_sap` báo LỆCH CỨNG, các trục khác coi như chưa có SAP."""
+    hợp đồng thiếu/cũ/lệch ⇒ trục `hop_dong_sap` báo LỆCH CỨNG kèm lỗi, còn các trục khác so với hợp đồng TẠM lập từ SAP
+    hiện tại (22/12/2026, `HD.doc_de_so`) — trước đây chúng «coi như chưa có SAP» nên lệch mới bị che."""
     out_dir = Path(out_dir)
     if not (out_dir / HD.ten_sap(study)).is_file():
         return {}, {}, []
-    hd, loi = HD.doc(out_dir, study)
-    if hd is None or loi:
-        return {}, {}, list(loi)
-    nd = hd.get("noi_dung") if isinstance(hd.get("noi_dung"), dict) else {}
-    return nd, (nd.get("so_lieu_ky") or {}), []
+    hd, loi = HD.doc_de_so(out_dir, study)
+    nd = hd.get("noi_dung") if hd is not None and isinstance(hd.get("noi_dung"), dict) else {}
+    return nd, (nd.get("so_lieu_ky") or {}), list(loi)
 
 
 def _nd_sap(sap: Any) -> Dict[str, Any]:
@@ -519,31 +518,6 @@ def ban_sao_nguyen_van_cua_tap_da_xac_nhan(nguon_kc: List[Dict[str, Any]], dau_x
 NOI_KET_CUC_SAP = "SAP §2 «Kết cục chính»"
 
 
-def nguon_kc_kem_sap_khi_hop_dong_cu(out_dir: Path, study: str, nguon_kc: List[Dict[str, Any]],
-                                     loi_hop_dong: List[str]) -> Optional[List[Dict[str, Any]]]:
-    """Tập mô tả kết cục chính ĐỦ (thêm SAP §2 đọc từ SAP HIỆN TẠI) khi phía SAP vắng chỉ vì hợp đồng SAP không dùng
-    được; None nếu không áp dụng (hợp đồng dùng được · đã có nguồn G4 · không có SAP · SAP không có dòng kết cục chính).
-
-    THÊM 03/12/2026 (Research Governor nhận việc «kết cục chính BTM» bác sĩ giao): SAP BTM được sửa 02/12 ở chỗ KHÁC §2
-    mà hợp đồng SAP chưa lập lại ⇒ mọi trục coi như «chưa có SAP» (24/11) ⇒ tập kết cục chính còn 3 nơi thay vì 4 ⇒ dấu
-    đổi ⇒ lời xác nhận «cùng một kết cục» chủ nhiệm ký 15/11 (gắn tập 4 nơi, dấu be7a10ba…) bị báo «mô tả đã đổi» và đề
-    tài bị gắn cờ đổi kết cục (outcome switching) dù KHÔNG một chữ nào trong các mô tả đổi. Một nơi tạm không đọc được
-    không phải là mô tả đổi. Hàm này chỉ dùng để KIỂM LỜI XÁC NHẬN với tập đủ, đọc SAP qua bộ đọc SAP DUY NHẤT
-    (`hop_dong_sap.rut_noi_dung` — cùng bộ đọc lập hợp đồng), không dò chữ SAP kiểu riêng: xác nhận chỉ còn hiệu lực khi
-    dấu của tập đủ — gồm SAP §2 HIỆN TẠI — trùng ĐÚNG dấu đã xác nhận; SAP §2 đổi dù một chữ ⇒ dấu khác ⇒ vẫn lệch mềm.
-    Trục `hop_dong_sap` vẫn báo hợp đồng cũ như trước (không bị che)."""
-    if not loi_hop_dong or any(n.get("cong") == "G4" for n in nguon_kc):
-        return None
-    try:
-        chu_sap = (Path(out_dir) / HD.ten_sap(study)).read_text(encoding="utf-8")
-    except (OSError, UnicodeDecodeError):
-        return None
-    ten = _ten_ket_cuc_sap(chu_sap)
-    if not _co_that(ten):
-        return None
-    return list(nguon_kc) + [{"cong": "G4", "noi": NOI_KET_CUC_SAP, "gia_tri": ten}]
-
-
 def _xac_nhan_ket_cuc(meta: Dict[str, Any], dau: str,
                       nguon_kc: Optional[List[Dict[str, Any]]] = None) -> Tuple[bool, str]:
     """(hợp lệ?, lý do) của `gate_params.G10.xac_nhan_ket_cuc_chinh` cho tập mô tả có dấu `dau`."""
@@ -704,8 +678,8 @@ def doi_chieu(out_dir: Path, study: Optional[str] = None) -> Dict[str, Any]:
     sap_text, sap12, loi_hop_dong = _sap(out_dir, study)  # sap_text: NỘI DUNG hợp đồng SAP (không phải chữ SAP)
     ket: List[Dict[str, Any]] = []
     if loi_hop_dong:
-        # 24/11/2026: SAP có mà hợp đồng máy đọc không dùng được ⇒ phía SAP của mọi trục không đo được — nói rõ, LỆCH
-        # CỨNG (sửa ở G4: `hop_dong_sap.py ghi`), không để các trục im lặng coi như «chưa có SAP».
+        # 24/11/2026: SAP có mà hợp đồng máy đọc không dùng được ⇒ LỆCH CỨNG (sửa ở G4: `hop_dong_sap.py ghi`).
+        # 22/12/2026: các trục còn lại vẫn so với SAP hiện tại (hợp đồng tạm) — không bị dòng này che.
         ket.append(_ket("hop_dong_sap", "Hợp đồng SAP máy đọc (nguồn phía SAP của mọi trục)",
                         [{"cong": "G4", "noi": HD.ten_tep(study), "gia_tri": "; ".join(loi_hop_dong[:2])}],
                         MUC_LECH_CUNG, "hợp đồng SAP máy đọc không dùng được — " + " | ".join(loi_hop_dong[:3])))
@@ -802,26 +776,20 @@ def doi_chieu(out_dir: Path, study: Optional[str] = None) -> Dict[str, Any]:
             ket.append(_ket("ket_cuc_chinh", "Kết cục chính", nguon_kc, MUC_CAN_XEM, ghi_sd))
         elif lech:
             ok, ly_do = _xac_nhan_ket_cuc(meta, dau, nguon_kc)
-            nguon_bc, dau_bc, ghi_sap = nguon_kc, dau, ""
-            if not ok:
-                day_du = nguon_kc_kem_sap_khi_hop_dong_cu(out_dir, study, nguon_kc, loi_hop_dong)
-                if day_du is not None:
-                    dau_dd = dau_van_tay_ket_cuc(day_du)
-                    ok_dd, ly_dd = _xac_nhan_ket_cuc(meta, dau_dd, day_du)
-                    if ok_dd:
-                        ok, ly_do, nguon_bc, dau_bc = True, ly_dd, day_du, dau_dd
-                        ghi_sap = (" — phía SAP đọc từ SAP HIỆN TẠI (hợp đồng SAP cũ hơn SAP, chờ lập lại): tập đủ "
-                                   f"{len(day_du)} nơi khớp đúng dấu chủ nhiệm đã xác nhận")
-            noi_lech = ", ".join(n["cong"] + " (" + n["noi"] + ")" for n in nguon_bc[1:]
+            # 03/12/2026 (BTM: hợp đồng SAP cũ làm tập mô tả thiếu một nơi ⇒ báo nhầm đổi kết cục): từ 22/12/2026 phía
+            # SAP của MỌI trục đọc SAP hiện tại (`_sap`), nên tập mô tả luôn đủ nơi — không cần đường vá riêng ở đây.
+            ghi_sap = (" — phía SAP đọc từ SAP HIỆN TẠI (hợp đồng SAP cũ hơn SAP, chờ lập lại)" if loi_hop_dong
+                       and any(n.get("cong") == "G4" for n in nguon_kc) else "")
+            noi_lech = ", ".join(n["cong"] + " (" + n["noi"] + ")" for n in nguon_kc[1:]
                                  if not cung_ket_cuc(goc["gia_tri"], n["gia_tri"]))
             if ok:
                 # 18/11/2026 (bác sĩ đồng ý): khác CÁCH DIỄN ĐẠT mà chủ nhiệm đã xác nhận cùng một kết cục, gắn đúng
                 # dấu vân tay của tập mô tả hiện tại ⇒ trục ĐÓNG (khớp) nhưng vẫn in lời xác nhận cho người đọc. Trước
                 # đây để «cần xem» vĩnh viễn ⇒ đề tài không bao giờ tự báo được «đồng bộ hoàn toàn» dù không còn việc
                 # gì để làm. Diễn đạt đổi ⇒ dấu đổi ⇒ xác nhận hết hiệu lực ⇒ quay về lệch mềm (nhánh dưới).
-                ket.append(_ket("ket_cuc_chinh", "Kết cục chính", nguon_bc, MUC_KHOP,
+                ket.append(_ket("ket_cuc_chinh", "Kết cục chính", nguon_kc, MUC_KHOP,
                                 f"{noi_lech} diễn đạt khác «{goc['cong']}» — chủ nhiệm ĐÃ xác nhận là cùng một kết cục "
-                                f"(dấu {dau_bc}): «{ly_do[:120]}»{ghi_sap}"))
+                                f"(dấu {dau}): «{ly_do[:120]}»{ghi_sap}"))
             else:
                 k_kc = _ket("ket_cuc_chinh", "Kết cục chính", nguon_kc, MUC_LECH_MEM,
                             f"{noi_lech} khác «{goc['cong']}» — đổi kết cục chính phải có chủ nhiệm giải trình "

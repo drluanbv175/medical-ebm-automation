@@ -555,3 +555,70 @@ def test_r_trong_so_ba_che_do(tmp_path):
 def test_goi_r_thieu_nhan_ca_hai_kieu_nhay_20261123(err, goi):
     """Thiếu gói R ⇒ «không đo được — cài gói», ở MỌI locale (trước 23/11: chỉ nhận nháy cong ⇒ Windows báo «R lỗi»)."""
     assert P.goi_r_thieu(err) == goi
+
+
+@pytest.mark.skipif(not CO_R, reason="máy không có Rscript")
+@pytest.mark.parametrize("che_do", ["kich_hoat", "thiet_ke"])
+def test_r_svyolr_van_ra_so_khi_co_ca_thieu_bien_20261222(tmp_path, che_do):
+    """Ca thiếu biến ⇒ trọng số 0 trong thiết kế ⇒ `survey::svyolr` trả phương sai không tên; bản cũ hỏng ở C1a."""
+    df = _gia_lap()
+    r = np.random.default_rng(9)
+    df["ngay"], df["khung"] = r.integers(1, 6, len(df)).astype(float), r.integers(1, 5, len(df)).astype(float)
+    his = tmp_path / "N.csv"
+    pd.DataFrame([{"ngay": a, "khung": b, "N_h": 300 if b != 4 else 900} for a in range(1, 6)
+                  for b in range(1, 5)]).to_csv(his, index=False)
+    ch = dict(CO_SO, nguong_hai_long=4, nguong_lech=0.2, n_toi_thieu=10, bien_ngay="ngay", bien_khung="khung",
+              tep_n_tang=str(his), che_do=che_do)
+    du, _ = _chay_r("trong_so", ch, df, tmp_path)
+    thieu = df.copy()
+    thieu.loc[thieu.index[:15], "tuoi"] = np.nan
+    kq, _ = _chay_r("trong_so", ch, thieu, tmp_path)
+    assert kq["svyolr"]["n"] == len(df) - 15 and du["svyolr"]["n"] == len(df)
+    assert kq["svyolr"]["uoc_luong"] == pytest.approx(du["svyolr"]["uoc_luong"], rel=0.05)
+    assert kq["svyolr"]["se"] == pytest.approx(du["svyolr"]["se"], rel=0.15)
+
+
+@pytest.mark.skipif(not CO_R, reason="máy không có Rscript")
+def test_r_ppo_o_trong_khong_lam_hong_ca_phan_tich_20261222(tmp_path):
+    """Không ca nào ở mức giới 2 chấm mức 1 ⇒ chỉ hệ số của ô đó «không ước lượng được»; phơi nhiễm vẫn có OR + KTC."""
+    df = _gia_lap(n=900)
+    df.loc[(df.gioi == 2) & (df.g1 == 1), "gioi"] = 1.0
+    ch = dict(CO_SO, nguong_brant=1.0, so_lap=30, hat_giong=1)
+    kq, _ = _chay_r("ppo", ch, df, tmp_path)
+    o = kq["theo_nguong"]
+    assert o["gioi_2@Y>1"]["or"] is None and "ô trống" in o["gioi_2@Y>1"]["khong_uoc_luong"]
+    con_lai = {k: v for k, v in o.items() if k != "gioi_2@Y>1"}
+    assert len(con_lai) == 11 and all(0 < v["or"] < 50 for v in con_lai.values())
+    assert o["cho@Y>3"]["or"] < 1 and all(x is not None for x in o["cho@Y>3"]["ci_95"])
+    assert kq["bootstrap"]["dung"] >= 20
+
+
+@pytest.mark.skipif(not CO_R, reason="máy không có Rscript")
+def test_r_ppo_suy_bien_khong_do_o_trong_thi_van_dung_20261222(tmp_path):
+    """Biến LIÊN TỤC tách trọn mức 1 ⇒ suy biến không giải thích được bằng ô trống ⇒ vẫn dừng, không cho qua."""
+    df = _gia_lap(n=900)
+    df["tuoi"] = np.where(df.g1 == 1, 100 + df.index % 7, 30 + df.index % 40).astype(float)
+    with pytest.raises(AssertionError, match="không hội tụ"):
+        _chay_r("ppo", dict(CO_SO, nguong_brant=1.0, so_lap=5, hat_giong=1), df, tmp_path)
+
+
+# ── Chốt thuần Python trên DÒNG THI HÀNH của khối R (22/12/2026) ──────────────────────────────────────────────────────
+# CI chạy sổ đột biến trên máy không có R: các test hành vi ở trên bị bỏ qua nên đột biến FL-R-* sống sót (PR #750).
+def _ma_r(khoi: str) -> list[str]:
+    """Dòng mã R thi hành (bỏ chú thích đứng riêng hoặc cuối dòng)."""
+    return [d for d in (x.split("  #", 1)[0].strip() for x in khoi.splitlines()) if d and not d.startswith("#")]
+
+
+def test_ma_r_svyolr_dat_ten_phuong_sai_truoc_khi_goi_theo_ten():
+    ma = _ma_r(CNR.R_TRONG_SO)
+    dat = ma.index("if (is.null(rownames(V))) dimnames(V) <- rep(list(c(names(fit$coefficients), names(fit$zeta))), 2)")
+    assert dat < ma.index('se <- sqrt(diag(V))[[".x"]]')
+
+
+def test_ma_r_ppo_chi_tha_hoi_tu_ma_1_khi_co_o_trong_va_bao_vo_cuc():
+    ma = _ma_r(CNR.R_PPO)
+    dk = [d for d in ma if 'stop("không hội tụ")' in d]
+    assert dk == ['if (!(f$convergence$code == 0 || (f$convergence$code == 1 && length(vc) > 0))) '
+                  'stop("không hội tụ")']
+    gan = ma.index("ra[names(vc)] <- vc")
+    assert ma.index("vc <- o_vo_cuc(dd)") < ma.index(dk[0]) < gan and ma[gan + 1] == "ra"

@@ -1,0 +1,197 @@
+{
+  "ghi_chu": "22/12/2026 — diễn tập G5→G10 đúng bộ biến C1a/BTM: biểu mẫu lặp đi trọn làm sạch → khoá → cổng G5; cận ngày; nhãn người làm ở việc DMP đã xong; ngưỡng sai nhập liệu khai trước lần đo; dòng băm hợp đồng SAP do máy chèn; R: svyolr có ca trọng số 0, mô hình tỷ lệ một phần có ô trống.",
+  "dot_bien": [
+    {
+      "ma": "FL-O-TRONG-DUNG",
+      "chot": "[form lặp 22/12] ô lặp vượt số kết quả của hồ sơ bị đòi giá trị bắt buộc ⇒ không khoá được",
+      "tep": "tools/clean_research_dataset.py",
+      "cu": "            if value == \"\" and rule.get(\"o_lap\") and rule[\"o_lap\"] not in o_that:\n",
+      "moi": "            if False:\n",
+      "test": "tests/test_form_lap_lam_sach_khoa_20261222.py"
+    },
+    {
+      "ma": "FL-DEM-LECH",
+      "chot": "[form lặp 22/12] trường đếm khác số kết quả trong tệp mà không sinh truy vấn",
+      "tep": "tools/clean_research_dataset.py",
+      "cu": "            if dem_cua[nhom] in columns and thuc != (khai or 0):\n",
+      "moi": "            if False:\n",
+      "test": "tests/test_form_lap_lam_sach_khoa_20261222.py"
+    },
+    {
+      "ma": "FL-CAN-NGAY-DUOI",
+      "chot": "[form lặp 22/12] ngày trước cận dưới của từ điển lọt qua làm sạch",
+      "tep": "tools/clean_research_dataset.py",
+      "cu": "                        if ngay < moc if ma_loi == \"range_low\" else ngay > moc:\n",
+      "moi": "                        if ma_loi == \"range_high\" and ngay > moc:\n",
+      "test": "tests/test_form_lap_lam_sach_khoa_20261222.py"
+    },
+    {
+      "ma": "FL-CAN-NGAY-TREN",
+      "chot": "[form lặp 22/12] ngày sau cận trên của từ điển lọt qua làm sạch",
+      "tep": "tools/clean_research_dataset.py",
+      "cu": "                        if ngay < moc if ma_loi == \"range_low\" else ngay > moc:\n",
+      "moi": "                        if ma_loi == \"range_low\" and ngay < moc:\n",
+      "test": "tests/test_form_lap_lam_sach_khoa_20261222.py"
+    },
+    {
+      "ma": "FL-NHANH-THEO-O",
+      "chot": "[form lặp 22/12] nhánh hiển thị của ô lặp không viết lại theo ô",
+      "tep": "tools/clean_research_dataset.py",
+      "cu": "                if moi.get(\"branching\"):\n",
+      "moi": "                if False:\n",
+      "test": "tests/test_form_lap_lam_sach_khoa_20261222.py"
+    },
+    {
+      "ma": "FL-MA-THIEU-O",
+      "chot": "[form lặp 22/12] mã thiếu khai cho trường dài không áp cho các ô",
+      "tep": "tools/clean_research_dataset.py",
+      "cu": "            if rule.get(\"truong_dai\") in ma_thieu_cot:\n",
+      "moi": "            if False:\n",
+      "test": "tests/test_form_lap_lam_sach_khoa_20261222.py"
+    },
+    {
+      "ma": "FL-KHAI-SAI-BO-QUA",
+      "chot": "[form lặp 22/12] khai nhóm lặp sai mà bỏ qua thay vì chặn",
+      "tep": "tools/clean_research_dataset.py",
+      "cu": "        return [], f\"nhom_lap_invalid: {exc}\"\n",
+      "moi": "        return variables, None\n",
+      "test": "tests/test_form_lap_lam_sach_khoa_20261222.py"
+    },
+    {
+      "ma": "FL-FORM-KHONG-CO",
+      "chot": "[form lặp 22/12] form khai không có trường nào mà vẫn đi tiếp",
+      "tep": "tools/clean_research_dataset.py",
+      "cu": "        if not dai or any(",
+      "moi": "        if dai and any(",
+      "test": "tests/test_form_lap_lam_sach_khoa_20261222.py"
+    },
+    {
+      "ma": "FL-DAI-BAT-BUOC",
+      "chot": "[form lặp 22/12] đòi trường gốc dạng dài có mặt trong bảng rộng",
+      "tep": "tools/clean_research_dataset.py",
+      "cu": " and rule.get(\"type\") != \"calc\" and not rule.get(\"chi_dang_dai\")\n",
+      "moi": " and rule.get(\"type\") != \"calc\"\n",
+      "test": "tests/test_form_lap_lam_sach_khoa_20261222.py"
+    },
+    {
+      "ma": "FL-G5-COT-AO",
+      "chot": "[form lặp 22/12] cổng G5 coi cột rộng ảo là ngoài từ điển",
+      "tep": "tools/g5_quality_gate.py",
+      "cu": "        export_names += [r[\"name\"] for r in ao]\n",
+      "moi": "        export_names += []\n",
+      "test": "tests/test_form_lap_lam_sach_khoa_20261222.py"
+    },
+    {
+      "ma": "FL-G5-DAI",
+      "chot": "[form lặp 22/12] cổng G5 đòi trường gốc dạng dài",
+      "tep": "tools/g5_quality_gate.py",
+      "cu": "[n for n in required_names if n not in chi_dai]",
+      "moi": "list(required_names)",
+      "test": "tests/test_form_lap_lam_sach_khoa_20261222.py"
+    },
+    {
+      "ma": "FL-G5-CHAN",
+      "chot": "[form lặp 22/12] cổng G5 nuốt lỗi khai nhóm lặp",
+      "tep": "tools/g5_quality_gate.py",
+      "cu": "        if luat.get(\"blocker\"):\n",
+      "moi": "        if False:\n",
+      "test": "tests/test_form_lap_lam_sach_khoa_20261222.py"
+    },
+    {
+      "ma": "FL-DMP-NHAN",
+      "chot": "[form lặp 22/12] nhãn người làm ở việc đã xong bị đếm là ô trống",
+      "tep": "tools/g5_quality_gate.py",
+      "cu": "    return PC.dong_con_trong(_VIEC_DA_DANH_DAU_RE.sub(r\"\\1\", phan_con_lai))\n",
+      "moi": "    return PC.dong_con_trong(phan_con_lai)\n",
+      "test": "tests/test_form_lap_lam_sach_khoa_20261222.py"
+    },
+    {
+      "ma": "FL-DMP-NOI-RONG",
+      "chot": "[form lặp 22/12] việc CHƯA đánh dấu cũng được bỏ nhãn ⇒ ô trống thật lọt",
+      "tep": "tools/g5_quality_gate.py",
+      "cu": "\\[[xX]\\]\\s+)\\*\\*",
+      "moi": "\\[[ xX]\\]\\s+)\\*\\*",
+      "test": "tests/test_form_lap_lam_sach_khoa_20261222.py"
+    },
+    {
+      "ma": "FL-NHAC-NGUONG",
+      "chot": "[form lặp 22/12] không nhắc khai ngưỡng trước khi đo",
+      "tep": "tools/g5_quality_gate.py",
+      "cu": "    return \"\" if not loi else (\n",
+      "moi": "    return \"\" if True else (\n",
+      "test": "tests/test_form_lap_lam_sach_khoa_20261222.py"
+    },
+    {
+      "ma": "FL-SO-SANH",
+      "chot": "[form lặp 22/12] so nhập kép chạy khi chưa khai ngưỡng",
+      "tep": "tools/nhap_lieu_excel.py",
+      "cu": "        raise TuChoi(f\"chưa so nhập kép: {nhac}\")\n",
+      "moi": "        print(nhac)\n",
+      "test": "tests/test_form_lap_lam_sach_khoa_20261222.py"
+    },
+    {
+      "ma": "FL-BAO-CAO-LECH",
+      "chot": "[form lặp 22/12] máy nhập đo tỷ lệ lệch khi chưa khai ngưỡng",
+      "tep": "tools/nhap_lieu_cuc_bo.py",
+      "cu": "        raise TuChoi(f\"chưa đo tỷ lệ lệch nhập kép: {nhac}\")\n",
+      "moi": "        print(nhac)\n",
+      "test": "tests/test_form_lap_lam_sach_khoa_20261222.py"
+    },
+    {
+      "ma": "FL-BAM-DONG-MAY",
+      "chot": "[form lặp 22/12] dòng băm máy chèn làm đặc tả G6 lệch",
+      "tep": "tools/chay_sap_g6.py",
+      "cu": "    return bam in (sha256_tep(sap), HD.bam_sap(sap.read_bytes().decode(\"utf-8\")))\n",
+      "moi": "    return bam == sha256_tep(sap)\n",
+      "test": "tests/test_form_lap_lam_sach_khoa_20261222.py"
+    },
+    {
+      "ma": "FL-BAM-LUON-KHOP",
+      "chot": "[form lặp 22/12] SAP đổi chữ mà vẫn coi là khớp",
+      "tep": "tools/chay_sap_g6.py",
+      "cu": "    return bam in (sha256_tep(sap), HD.bam_sap(sap.read_bytes().decode(\"utf-8\")))\n",
+      "moi": "    return True\n",
+      "test": "tests/test_form_lap_lam_sach_khoa_20261222.py"
+    },
+    {
+      "ma": "FL-G7-BAM",
+      "chot": "[form lặp 22/12] G7 tự so băm thô thay vì dùng chung phép so",
+      "tep": "tools/g7_quality_gate.py",
+      "cu": "            not CS6.sap_khop_bam(sap, str(dt[\"sha256_sap\"])):\n",
+      "moi": "            CS6.sha256_tep(sap) != str(dt[\"sha256_sap\"]):\n",
+      "test": "tests/test_form_lap_lam_sach_khoa_20261222.py"
+    },
+    {
+      "ma": "FL-R-SVYOLR-TEN",
+      "chot": "[C1a DN_trong_so] svyolr mất tên phương sai khi có ca trọng số 0",
+      "tep": "tools/cau_noi_r.py",
+      "cu": "  if (is.null(rownames(V))) dimnames(V) <- rep(list(c(names(fit$coefficients), names(fit$zeta))), 2)\n  se <- sqrt(diag(V))[[\".x\"]]\n",
+      "moi": "  se <- sqrt(diag(V))[[\".x\"]]\n",
+      "test": "tests/test_phan_tich_sap_bo_sung_20261122.py"
+    },
+    {
+      "ma": "FL-R-PPO-O-TRONG",
+      "chot": "[C1a DN_ppo] một ô trống lại làm hỏng cả phân tích",
+      "tep": "tools/cau_noi_r.py",
+      "cu": "    if (!(f$convergence$code == 0 || (f$convergence$code == 1 && length(vc) > 0))) stop(\"không hội tụ\")\n",
+      "moi": "    if (f$convergence$code != 0) stop(\"không hội tụ\")\n",
+      "test": "tests/test_phan_tich_sap_bo_sung_20261122.py"
+    },
+    {
+      "ma": "FL-R-PPO-SUY-BIEN",
+      "chot": "[C1a DN_ppo] suy biến không do ô trống vẫn được cho qua",
+      "tep": "tools/cau_noi_r.py",
+      "cu": "    if (!(f$convergence$code == 0 || (f$convergence$code == 1 && length(vc) > 0))) stop(\"không hội tụ\")\n",
+      "moi": "    if (!(f$convergence$code %in% c(0, 1))) stop(\"không hội tụ\")\n",
+      "test": "tests/test_phan_tich_sap_bo_sung_20261122.py"
+    },
+    {
+      "ma": "FL-R-PPO-BAO-SO",
+      "chot": "[C1a DN_ppo] hệ số ở ô trống vẫn báo thành con số",
+      "tep": "tools/cau_noi_r.py",
+      "cu": "    ra[names(vc)] <- vc\n",
+      "moi": "    ra <- ra\n",
+      "test": "tests/test_phan_tich_sap_bo_sung_20261122.py"
+    }
+  ]
+}

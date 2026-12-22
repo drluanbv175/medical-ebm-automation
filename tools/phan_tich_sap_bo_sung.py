@@ -92,7 +92,8 @@ LOAI: Dict[str, Tuple[Tuple[str, ...], Tuple[str, ...]]] = {
     "tin_cay": (("thang",), ("cap_spearman", "omega", "ma_thieu", "so_lap", "hat_giong")),
     "tuong_quan": (("x", "y"), ()),
     "poisson_chia_nhom": (("outcome", "group", "covariates", "chia_nhom"),
-                          ("hiep_bien_phan_loai", "don_vi_phoi_nhiem", "so_nhom", "quy_tac_epv")),
+                          ("hiep_bien_phan_loai", "don_vi_phoi_nhiem", "so_nhom", "quy_tac_epv", "cum",
+                           "quy_tac_cum")),
     "vif": (("bien",), ("phan_loai",)),
     "ty_le_theo_muc": (("bien", "ket_cuc"), ()),
     "dong_thuan": (("tep_a", "tep_b", "khoa", "bien_phan_loai", "bien_dem"),
@@ -186,6 +187,10 @@ def kiem_cau_hinh(loai: Any, ch: Any) -> List[str]:
         loi.append("cau_hinh.don_vi: cần {tên cột: số dương}")
     if "quy_tac_epv" in ch:
         loi += kiem_quy_tac_epv(ch["quy_tac_epv"], "cau_hinh.quy_tac_epv")
+    if "quy_tac_cum" in ch:
+        loi += kiem_quy_tac_cum(ch["quy_tac_cum"], "cau_hinh.quy_tac_cum")
+        if not ch.get("cum"):
+            loi.append("cau_hinh.quy_tac_cum chỉ dùng kèm cum (cột cụm)")
     if "dieu_kien_a" in ch:
         loi += _kiem_bt(ch["dieu_kien_a"], "cau_hinh.dieu_kien_a")
     if "kiem_po" in ch and not isinstance(ch["kiem_po"], bool):
@@ -743,13 +748,16 @@ def gop_muc_thua_yeu_to(s: Any, toi_thieu: int, dich: Dict[str, str]) -> Tuple[A
 
 
 def poisson_chia_nhom(df: Any, ch: Dict[str, Any]) -> Dict[str, Any]:
-    """Poisson log + sai số vững HC0 (run_stats_analysis.poisson_pr_model): mô hình tuyến tính và mô hình biến liên tục
-    chia theo tứ phân vị, trên CÙNG tập ca đầy đủ."""
+    """Poisson log + sai số vững (run_stats_analysis.poisson_pr_model — theo cụm khi khai `cum`, không thì HC0): mô hình
+    tuyến tính và mô hình biến liên tục chia theo tứ phân vị, trên CÙNG tập ca đầy đủ."""
     import pandas as pd  # noqa: PLC0415
     import run_stats_analysis as RSA  # noqa: PLC0415
 
     g, cov = ch["group"], list(ch["covariates"])
     pl = list(ch.get("hiep_bien_phan_loai") or [])
+    cum, nk_cum = None, None
+    if ch.get("cum"):  # 22/12/2026: cùng cụm và cùng quy tắc ít cụm với mô hình chính (SAP BTM §5 «Áp như nhau»)
+        df, cum, nk_cum = ap_quy_tac_cum(df, ch["cum"], ch.get("quy_tac_cum"))
     nk_epv = None
     if ch.get("quy_tac_epv"):  # cùng bộ biến mô hình MT3 đã chọn theo quy tắc EPV (đếm trên mô hình tuyến tính)
         moi = [m for b in ch["quy_tac_epv"]["buoc"] for m in (b.get("thay") or {}).values()]
@@ -759,10 +767,12 @@ def poisson_chia_nhom(df: Any, ch: Dict[str, Any]) -> Dict[str, Any]:
         cov, pl = list(ts["covariates"]), list(ts.get("hiep_bien_phan_loai") or [])
     cot = [ch["outcome"], g, *cov]
     d = df[cot].apply(pd.to_numeric, errors="coerce").dropna().copy()
+    if cum:  # mã cụm là chữ (vd BS-01) — không ép số; người thiếu mã (khi SAP không cho cụm riêng) bị loại
+        d = d.assign(**{cum: df.loc[d.index, cum]}).dropna(subset=[cum])
     if ch.get("don_vi_phoi_nhiem"):
         d = RSA.ap_don_vi_phoi_nhiem(d, g, ch["don_vi_phoi_nhiem"])
     d_tt, bg = RSA.mo_rong_bien_gia(d, pl)
-    tuyen_tinh = RSA.poisson_pr_model(d_tt, ch["outcome"], g, cov, bg)
+    tuyen_tinh = RSA.poisson_pr_model(d_tt, ch["outcome"], g, cov, bg, cum)
     so_nhom = int(ch.get("so_nhom") or 4)
     diem_cat, thay = {}, {}
     d2 = d.copy()
@@ -777,9 +787,9 @@ def poisson_chia_nhom(df: Any, ch: Dict[str, Any]) -> Dict[str, Any]:
     cov2 = [thay.get(c, c) for c in cov]
     pl2 = list(dict.fromkeys(pl + list(thay.values())))
     d2, bg2 = RSA.mo_rong_bien_gia(d2, pl2)
-    chia = RSA.poisson_pr_model(d2, ch["outcome"], g2, cov2, bg2)
+    chia = RSA.poisson_pr_model(d2, ch["outcome"], g2, cov2, bg2, cum)
     return {"n_ca_du": int(len(d)), "so_nhom": so_nhom, "diem_cat": diem_cat, "tuyen_tinh": tuyen_tinh,
-            "chia_nhom": chia, "quy_tac_epv": nk_epv,
+            "chia_nhom": chia, "quy_tac_epv": nk_epv, "quy_tac_cum": nk_cum,
             "ghi_chu": "Hai mô hình trên CÙNG tập ca đầy đủ (complete case, như ĐN8); nhóm thấp nhất là tham chiếu."}
 
 
@@ -1157,6 +1167,71 @@ def kiem_quy_tac_epv(q: Any, nhan: str = "quy_tac_epv") -> List[str]:
         if not all(_la_ten(x) for x in b.get("bo") or []):
             loi.append(f"{nhan}.buoc[{i}].bo: cần danh sách tên cột")
     return loi
+
+
+#: cách xử lý người thiếu mã cụm mà quy tắc nhận: mỗi người thiếu mã là một cụm riêng
+CUM_RIENG = "cum_rieng"
+
+
+def kiem_quy_tac_cum(q: Any, nhan: str = "quy_tac_cum") -> List[str]:
+    """Lỗi khai quy tắc cụm {toi_thieu, ty_le_lon_nhat, thieu_ma} — ít nhất một khoá (rỗng = hợp lệ)."""
+    if not isinstance(q, dict) or not q or set(q) - {"toi_thieu", "ty_le_lon_nhat", "thieu_ma"}:
+        return [f"{nhan}: cần {{toi_thieu, ty_le_lon_nhat, thieu_ma}} (ít nhất một khoá, không khoá khác)"]
+    loi = []
+    if "toi_thieu" in q and (isinstance(q["toi_thieu"], bool) or not isinstance(q["toi_thieu"], int)
+                             or not 2 <= q["toi_thieu"] <= 1000):
+        loi.append(f"{nhan}.toi_thieu: cần số cụm nguyên 2–1000")
+    if "ty_le_lon_nhat" in q and (isinstance(q["ty_le_lon_nhat"], bool)
+                                  or not isinstance(q["ty_le_lon_nhat"], (int, float))
+                                  or not 0 < q["ty_le_lon_nhat"] < 1):
+        loi.append(f"{nhan}.ty_le_lon_nhat: cần tỷ lệ trong khoảng 0–1")
+    if "thieu_ma" in q and q["thieu_ma"] != CUM_RIENG:
+        loi.append(f"{nhan}.thieu_ma: phải là «{CUM_RIENG}» (mỗi người thiếu mã là một cụm riêng)")
+    return loi
+
+
+def ap_quy_tac_cum(df: Any, cum: str, q: Optional[Dict[str, Any]]) -> Tuple[Any, Optional[str], Dict[str, Any]]:
+    """Quy tắc cụm ĐỊNH TRƯỚC của SAP (22/12/2026 — BTM §5: «người thiếu mã bác sĩ là một cụm riêng»; «dưới 20 cụm, hoặc
+    một cụm chiếm hơn một nửa mẫu ⇒ dùng sai số chuẩn vững ở cấp người bệnh, báo số cụm và cỡ cụm lớn nhất»). Trước đây
+    quy tắc chỉ nằm trong lời mô tả của đặc tả: không công cụ nào thực hiện, người thiếu mã bị loại khỏi mô hình.
+
+    Quyết định MỘT lần trên quần thể phân tích (sau lọc, trước khi bỏ ca thiếu dữ liệu) nên gán đa trị, ca đủ dữ liệu
+    và các mô hình cùng quần thể nhận cùng một quyết định; chỉ đếm cụm, không nhìn kết cục. `thieu_ma` = cum_rieng ⇒
+    mỗi người thiếu mã nhận một mã riêng (tính vào số cụm, đếm riêng để báo cáo).
+    Trả (df, cột cụm hiệu lực — None khi quy tắc chuyển sang sai số vững cấp người bệnh —, nhật ký)."""
+    q = q or {}
+    ma = df[cum]
+    thieu = ma.isna().to_numpy()
+    if q.get("thieu_ma") == CUM_RIENG and thieu.any():
+        moi = ma.astype(object).where(~thieu, None).map(lambda x: None if x is None else str(x)).to_numpy(dtype=object)
+        moi[thieu] = [f"thieu_ma_{i + 1}" for i in range(int(thieu.sum()))]
+        df = df.copy()
+        df[cum] = moi
+    dem = df[cum].value_counts()
+    n, so_cum = int(len(df)), int(len(dem))
+    lon = int(dem.iloc[0]) if so_cum else 0
+    ly_do = []
+    if "toi_thieu" in q and so_cum < q["toi_thieu"]:
+        ly_do.append(f"{so_cum} cụm, dưới {q['toi_thieu']} cụm")
+    if "ty_le_lon_nhat" in q and n and lon > q["ty_le_lon_nhat"] * n:
+        ly_do.append(f"cụm lớn nhất {lon}/{n} người, hơn {100 * q['ty_le_lon_nhat']:g}% mẫu")
+    nk = {"cot": cum, "quy_tac": dict(q), "n": n, "so_cum": so_cum, "co_cum_lon_nhat": lon,
+          "so_thieu_ma": int(thieu.sum()), "kich_hoat": bool(ly_do), "ly_do": ly_do,
+          "sai_so_chuan": "vững HC0 ở cấp người bệnh" if ly_do else f"vững theo cụm «{cum}»"}
+    return df, (None if ly_do else cum), nk
+
+
+def dong_quy_tac_cum(nk: Dict[str, Any]) -> str:
+    """Một câu báo cáo quy tắc cụm: số cụm, cỡ cụm lớn nhất, người thiếu mã, sai số chuẩn đã dùng và hạn chế."""
+    cau = (f"Cụm «{nk['cot']}»: {nk['so_cum']} cụm, cụm lớn nhất {nk['co_cum_lon_nhat']}/{nk['n']} người"
+           + (f", {nk['so_thieu_ma']} người thiếu mã cụm"
+              + (" (mỗi người một cụm riêng)" if (nk.get("quy_tac") or {}).get("thieu_ma") == CUM_RIENG else "")
+              if nk.get("so_thieu_ma") else "")
+           + f"; sai số chuẩn {nk['sai_so_chuan']}")
+    if nk.get("kich_hoat"):
+        cau += (f" theo quy tắc ít cụm của SAP ({'; '.join(nk['ly_do'])}) — hạn chế: tương quan giữa người bệnh cùng "
+                "cụm không được hiệu chỉnh, khoảng tin cậy có thể hẹp hơn thực tế")
+    return cau + "."
 
 
 # ─────────────────────────────── dữ liệu khoá + đầu vào của đề tài ───────────────────────────────

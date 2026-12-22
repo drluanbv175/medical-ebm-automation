@@ -1,0 +1,269 @@
+{
+ "ghi_chu": "22/12/2026 — bác sĩ: «đặc tả BTM lệch kế hoạch phân tích … đừng để các vấn đề đã sửa lại bị lặp đi lặp lại». Chốt đặc tả G6 ↔ SAP ↔ bộ biến: hợp đồng SAP cũ không che phép so, ô form lặp, cụm và quy tắc ít cụm, biến mô hình gán, dấu neo từng phân tích, pre-commit; và hai lỗi hệ lộ ra ở diễn tập G6.",
+ "dot_bien": [
+  {
+   "ma": "NX-HD-TAM",
+   "chot": "[neo xuyên cổng 22/12] hợp đồng SAP cũ ⇒ mọi phép so đặc tả ↔ SAP bị bỏ qua âm thầm",
+   "tep": "tools/hop_dong_sap.py",
+   "cu": "    return {**lap(sap_text, study, out_dir, NGUON_SINH), \"tam\": True}, loi\n",
+   "moi": "    return None, loi\n",
+   "test": "tests/test_neo_xuyen_cong_20261222.py"
+  },
+  {
+   "ma": "NX-HD-LAP-LAI",
+   "chot": "[neo xuyên cổng 22/12] đề tài chứng minh được chưa ký mà hợp đồng SAP vẫn không lập lại được (đỏ vĩnh viễn)",
+   "tep": "tools/hop_dong_sap.py",
+   "cu": "    if not so_cai_p.is_file() and not _la_de_tai_tong_hop(out_dir) and not chua_ky:\n",
+   "moi": "    if not so_cai_p.is_file() and not _la_de_tai_tong_hop(out_dir):\n",
+   "test": "tests/test_neo_xuyen_cong_20261222.py"
+  },
+  {
+   "ma": "NX-HD-NEO-DA-KY",
+   "chot": "[neo xuyên cổng 22/12] neo băm ghi đề tài đã có phê duyệt mà vẫn coi là chưa ký",
+   "tep": "tools/hop_dong_sap.py",
+   "cu": "    if so[\"n\"] != 0 or so.get(\"bam\") != NB.bam_so_cai([], 0):\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_neo_xuyen_cong_20261222.py"
+  },
+  {
+   "ma": "NX-HD-SO-CAI-CHINH",
+   "chot": "[neo xuyên cổng 22/12] cây chính có sổ cái/con dấu mà vẫn coi là chưa ký",
+   "tep": "tools/hop_dong_sap.py",
+   "cu": "            if (d / ten).exists():\n                return False, f\"{d / ten} đang có",
+   "moi": "            if False:\n                return False, f\"{d / ten} đang có",
+   "test": "tests/test_neo_xuyen_cong_20261222.py"
+  },
+  {
+   "ma": "NX-SO-HD-CU",
+   "chot": "[neo xuyên cổng 22/12] hợp đồng cũ che phép so trong kiem_dac_ta",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "            hd = None if loi_hd else hd_so\n",
+   "moi": "            hd = hd_so = None if loi_hd else hd_so\n",
+   "test": "tests/test_neo_xuyen_cong_20261222.py"
+  },
+  {
+   "ma": "NX-O-FORM-LAP",
+   "chot": "[neo xuyên cổng 22/12] đặc tả đọc ít ô hơn form lặp mà không báo",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "    loi += kiem_o_form_lap(d, ds)\n",
+   "moi": "    loi += []\n",
+   "test": "tests/test_neo_xuyen_cong_20261222.py"
+  },
+  {
+   "ma": "NX-CUM-GOI",
+   "chot": "[neo xuyên cổng 22/12] đặc tả thiếu cụm/quy tắc cụm của SAP mà không báo",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "        loi += kiem_cum_sap(ds, hd_so)\n",
+   "moi": "        loi += []\n",
+   "test": "tests/test_neo_xuyen_cong_20261222.py"
+  },
+  {
+   "ma": "NX-CUM-QUY-TAC",
+   "chot": "[neo xuyên cổng 22/12] quy tắc ít cụm của SAP khác đặc tả mà không báo",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "        if (qt or {}) != khai[\"quy_tac\"]:\n",
+   "moi": "        if False:\n",
+   "test": "tests/test_neo_xuyen_cong_20261222.py"
+  },
+  {
+   "ma": "NX-GAN-GOI",
+   "chot": "[neo xuyên cổng 22/12] mô hình gán thiếu biến SAP nêu mà không báo",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "        loi += kiem_bien_gan_sap(ds, hd_so, _bien_da_khai(d))\n",
+   "moi": "        loi += []\n",
+   "test": "tests/test_neo_xuyen_cong_20261222.py"
+  },
+  {
+   "ma": "NX-NEO-GOI",
+   "chot": "[neo xuyên cổng 22/12] kiem_dac_ta không chấm dấu neo xuyên cổng",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "        loi += [f\"dấu neo xuyên cổng: {x}\" for x in NXC.kiem(d, d.name, dt, hd_so)[\"loi\"]]\n",
+   "moi": "        loi += []\n",
+   "test": "tests/test_neo_xuyen_cong_20261222.py"
+  },
+  {
+   "ma": "NX-CAU-DOI",
+   "chot": "[neo xuyên cổng 22/12] câu SAP neo phân tích đã đổi mà dấu neo không đỏ",
+   "tep": "tools/neo_xuyen_cong.py",
+   "cu": "        if mat or them:\n            ly_do.append(\"câu SAP đã đổi",
+   "moi": "        if False:\n            ly_do.append(\"câu SAP đã đổi",
+   "test": "tests/test_neo_xuyen_cong_20261222.py"
+  },
+  {
+   "ma": "NX-CAU-MOI",
+   "chot": "[neo xuyên cổng 22/12] câu SAP mới không phân tích nào neo vào mà không đỏ",
+   "tep": "tools/neo_xuyen_cong.py",
+   "cu": "        if them or mat:\n            lien =",
+   "moi": "        if False:\n            lien =",
+   "test": "tests/test_neo_xuyen_cong_20261222.py"
+  },
+  {
+   "ma": "NX-BIEN-DOI",
+   "chot": "[neo xuyên cổng 22/12] định nghĩa biến nguồn đổi mà phân tích dùng nó không đỏ",
+   "tep": "tools/neo_xuyen_cong.py",
+   "cu": "        if doi:\n",
+   "moi": "        if False:\n",
+   "test": "tests/test_neo_xuyen_cong_20261222.py"
+  },
+  {
+   "ma": "NX-MUC-SUA",
+   "chot": "[neo xuyên cổng 22/12] mục đặc tả sửa sau lần soát mà không đỏ",
+   "tep": "tools/neo_xuyen_cong.py",
+   "cu": "        if c.get(\"muc\") != m[\"muc\"]:\n",
+   "moi": "        if False:\n",
+   "test": "tests/test_neo_xuyen_cong_20261222.py"
+  },
+  {
+   "ma": "NX-PT-BO",
+   "chot": "[neo xuyên cổng 22/12] phân tích bị bỏ khỏi đặc tả mà không đỏ",
+   "tep": "tools/neo_xuyen_cong.py",
+   "cu": "        if pid not in moi_pt:\n",
+   "moi": "        if False:\n",
+   "test": "tests/test_neo_xuyen_cong_20261222.py"
+  },
+  {
+   "ma": "NX-THIEU-TEP",
+   "chot": "[neo xuyên cổng 22/12] đề tài thật chưa có dấu neo mà coi là không áp dụng",
+   "tep": "tools/neo_xuyen_cong.py",
+   "cu": "        if not ap_dung_cho(d):\n            return",
+   "moi": "        if True:\n            return",
+   "test": "tests/test_neo_xuyen_cong_20261222.py"
+  },
+  {
+   "ma": "NX-DAN-XUAT",
+   "chot": "[neo xuyên cổng 22/12] SAP đổi mà bản kế hoạch phân tích để nộp không đỏ",
+   "tep": "tools/neo_xuyen_cong.py",
+   "cu": "        elif x.get(\"sap\") != _bam_sap_noi_dung(nay):\n",
+   "moi": "        elif False:\n",
+   "test": "tests/test_neo_xuyen_cong_20261222.py"
+  },
+  {
+   "ma": "NX-DONG-MU",
+   "chot": "[neo xuyên cổng 22/12] đóng dấu cho mục không lệch (đóng dấu mù)",
+   "tep": "tools/neo_xuyen_cong.py",
+   "cu": "        if la:\n            raise TuChoi(\"mục không lệch",
+   "moi": "        if False:\n            raise TuChoi(\"mục không lệch",
+   "test": "tests/test_neo_xuyen_cong_20261222.py"
+  },
+  {
+   "ma": "NX-DONG-CON-LOI",
+   "chot": "[neo xuyên cổng 22/12] đóng dấu khi đặc tả còn lỗi khác",
+   "tep": "tools/neo_xuyen_cong.py",
+   "cu": "    if loi:\n        raise TuChoi(\"đặc tả còn lỗi",
+   "moi": "    if False:\n        raise TuChoi(\"đặc tả còn lỗi",
+   "test": "tests/test_neo_xuyen_cong_20261222.py"
+  },
+  {
+   "ma": "NX-CHUA-STAGE",
+   "chot": "[neo xuyên cổng 22/12] tệp nguồn sửa mà chưa git add vẫn chấm xanh",
+   "tep": "tools/neo_xuyen_cong.py",
+   "cu": "            for x in _tep_doi(repo, False) if",
+   "moi": "            for x in [] if",
+   "test": "tests/test_neo_xuyen_cong_20261222.py"
+  },
+  {
+   "ma": "NX-PRE-COMMIT",
+   "chot": "[neo xuyên cổng 22/12] pre-commit không chặn khi đặc tả lệch SAP",
+   "tep": ".githooks/pre-commit",
+   "cu": "  if [ \"$MA_NEO\" -eq 1 ]; then\n",
+   "moi": "  if [ \"$MA_NEO\" -eq 99 ]; then\n",
+   "test": "tests/test_neo_xuyen_cong_20261222.py::test_pre_commit_goi_chot_neo_tren_dong_thi_hanh"
+  },
+  {
+   "ma": "CG-IT-CUM",
+   "chot": "[neo xuyên cổng 22/12] dưới số cụm tối thiểu của SAP mà vẫn dùng sai số theo cụm",
+   "tep": "tools/phan_tich_sap_bo_sung.py",
+   "cu": "    if \"toi_thieu\" in q and so_cum < q[\"toi_thieu\"]:\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_cum_it_va_bien_gan_20261222.py"
+  },
+  {
+   "ma": "CG-CUM-AP-DAO",
+   "chot": "[neo xuyên cổng 22/12] một cụm hơn nửa mẫu mà vẫn dùng sai số theo cụm",
+   "tep": "tools/phan_tich_sap_bo_sung.py",
+   "cu": "    if \"ty_le_lon_nhat\" in q and n and lon > q[\"ty_le_lon_nhat\"] * n:\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_cum_it_va_bien_gan_20261222.py"
+  },
+  {
+   "ma": "CG-CUM-RIENG",
+   "chot": "[neo xuyên cổng 22/12] người thiếu mã cụm bị loại thay vì là cụm riêng",
+   "tep": "tools/phan_tich_sap_bo_sung.py",
+   "cu": "    if q.get(\"thieu_ma\") == CUM_RIENG and thieu.any():\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_cum_it_va_bien_gan_20261222.py"
+  },
+  {
+   "ma": "CG-BIEN-GAN",
+   "chot": "[neo xuyên cổng 22/12] biến SAP §6 không vào mô hình gán đa trị",
+   "tep": "tools/run_stats_analysis.py",
+   "cu": "    khung_cot += [c for c in bien_phu_tro or [] if c not in analysis_cols]\n",
+   "moi": "    khung_cot += []\n",
+   "test": "tests/test_cum_it_va_bien_gan_20261222.py"
+  },
+  {
+   "ma": "CG-BAO-CAO-G6",
+   "chot": "[neo xuyên cổng 22/12] quy tắc ít cụm kích hoạt mà chỉ mục G6 không nói",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "    dong += md_quy_tac_cum(cm[\"phan_tich\"])\n",
+   "moi": "    dong += []\n",
+   "test": "tests/test_cum_it_va_bien_gan_20261222.py"
+  },
+  {
+   "ma": "CG-BAO-CAO-G7",
+   "chot": "[neo xuyên cổng 22/12] quy tắc ít cụm kích hoạt mà bản thảo G7 không nói",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    s3 += _dong_cum_g6(tt)\n",
+   "moi": "    s3 += []\n",
+   "test": "tests/test_cum_it_va_bien_gan_20261222.py"
+  },
+  {
+   "ma": "CG-MICE-BO",
+   "chot": "[neo xuyên cổng 22/12] mice bỏ biến gán gần trùng mà không cảnh báo",
+   "tep": "tools/cau_noi_r.py",
+   "cu": "    le <- imp$loggedEvents\n",
+   "moi": "    le <- NULL\n",
+   "test": "tests/test_cum_it_va_bien_gan_20261222.py::test_ma_r_mice_doc_nhat_ky_bo_bien_va_canh_bao"
+  },
+  {
+   "ma": "DT-THEO-DOI",
+   "chot": "[neo xuyên cổng 22/12] thiết kế một lần đo bị đòi thời gian theo dõi",
+   "tep": "tools/run_g6_auto.py",
+   "cu": "THIET_KE_KHONG_THEO_DOI = frozenset({\"cross_sectional\", \"diagnostic\"})\n",
+   "moi": "THIET_KE_KHONG_THEO_DOI = frozenset()\n",
+   "test": "tests/test_cum_it_va_bien_gan_20261222.py"
+  },
+  {
+   "ma": "DT-TUNG-LAN-DO",
+   "chot": "[neo xuyên cổng 22/12] công thức từng lần đo bị coi là kết cục vắng",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "    vang = [t for t in vang if t == kc_chinh or not _la_gia_tri_tung_lan_do(thu_muc, t, art_bd)]\n",
+   "moi": "    vang = list(vang)\n",
+   "test": "tests/test_cum_it_va_bien_gan_20261222.py"
+  },
+  {
+   "ma": "CG-GAN-THAY-DINH-NGHIA",
+   "chot": "[neo xuyên cổng 22/12] miễn khai biến bị thay chỉ cho độ nhạy, không cho kết cục phụ",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "\"vai\") == \"do_nhay\" else set()",
+   "moi": "\"vai\") else set()",
+   "test": "tests/test_neo_xuyen_cong_20261222.py::test_do_nhay_doi_dinh_nghia_khong_doi_khai_bien_bi_thay"
+  },
+  {
+   "ma": "CG-GAN-LOC-HANG",
+   "chot": "Mô hình gán: biến bị lọc về một giá trị không bị đòi khai",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "if x not in khai and x not in thay and x not in hang]:",
+   "moi": "if x not in khai and x not in thay]:",
+   "test": "tests/test_neo_xuyen_cong_20261222.py::test_bien_bi_loc_thanh_hang_khong_doi_khai"
+  },
+  {
+   "ma": "CG-GAN-LOC-OR",
+   "chot": "Mô hình gán: điều kiện lọc có «or» không làm biến thành hằng",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "if re.search(r\"\\bor\\b|\\||\\bnot\\b|~\", v):",
+   "moi": "if False:",
+   "test": "tests/test_neo_xuyen_cong_20261222.py::test_bien_bi_loc_thanh_hang_khong_doi_khai"
+  }
+ ]
+}

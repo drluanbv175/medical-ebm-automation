@@ -53,6 +53,8 @@ _OUTCOME_KEYWORDS    = ["hosp", "death", "event", "outcome", "endpoint", "ket_cu
                         # phủ fallback cho bundle không phải tim mạch (vd incident_t2dm) khi Section
                         # Header không có sẵn (nguồn CSV ngoài/chỉnh tay) — cơ chế chính vẫn là Section
                         # Header ưu tiên trước, đây chỉ là lớp phòng thủ thứ hai.
+#: thiết kế mỗi người đo MỘT lần — không có thời gian theo dõi để dò theo từ khoá
+THIET_KE_KHONG_THEO_DOI = frozenset({"cross_sectional", "diagnostic"})
 _TIME_KEYWORDS       = ["time", "follow", "duration", "months", "days", "years", "thoi_gian", "theo_doi"]
 _DEMO_KEYWORDS       = ["age", "sex", "gender", "tuoi", "gioi", "education", "race", "ethnicity"]
 # SỬA: "nt_pro" không khớp "nt_probnp" sau khi đổi sang token-boundary regex
@@ -137,6 +139,7 @@ def detect_variables_from_redcap(csv_path: Path, design_code: Optional[str] = No
         "time_col":      None,
         "covariates":    [],
         "all_vars":      [],
+        "design_code":   design_code,
         "detection_log": [],
         # THÊM 2026-09-01 (nhánh kết cục THỨ BẬC — proportional odds): 3 khoá mới
         # phải có mặt ở MỌI đường thoát (kể cả early-return khi CSV thiếu/ngắn)
@@ -393,8 +396,11 @@ def detect_variables_from_redcap(csv_path: Path, design_code: Optional[str] = No
             result["outcome"] = "primary_outcome"  # fallback
             result["detection_log"].append("⚠️  Không tự phát hiện outcome → dùng 'primary_outcome' (fallback)")
 
-    # Phát hiện biến thời gian theo dõi
-    for var, label, _sec in all_vars:
+    # Phát hiện biến thời gian theo dõi. 22/12/2026 (diễn tập BTM): thiết kế MỘT lần đo không có thời gian theo dõi —
+    # dò từ khoá từng lấy «thoi_gian_trich_phut» (phút người trích mở hồ sơ) làm «thời gian theo dõi, đơn vị tháng».
+    # Ma trận khai vai «thoi_gian» thì `ap_vai_tro_ma_tran` vẫn đặt lại.
+    khong_theo_doi = str(design_code or "").lower() in THIET_KE_KHONG_THEO_DOI
+    for var, label, _sec in ([] if khong_theo_doi else all_vars):
         if var in {result["exposure"], result["outcome"]}:
             continue
         s = _score(var, label, _TIME_KEYWORDS)
@@ -404,7 +410,9 @@ def detect_variables_from_redcap(csv_path: Path, design_code: Optional[str] = No
             break
     if not result["time_col"]:
         result["time_col"] = "follow_time"  # fallback
-        result["detection_log"].append("⚠️  Không tự phát hiện time → dùng 'follow_time' (fallback)")
+        result["detection_log"].append(
+            "ℹ️  Thiết kế một lần đo — không có biến thời gian theo dõi" if khong_theo_doi else
+            "⚠️  Không tự phát hiện time → dùng 'follow_time' (fallback)")
 
     # Phát hiện covariates (nhân khẩu + lab + bệnh nền)
     # Loại trừ CỨNG mọi biến có Section Header chứa "Kết cục" (chính HOẶC
@@ -4850,9 +4858,17 @@ def _dong_bien_a7(v: dict, exposure, outcome, time_col) -> list:
                 "«thoi_gian_den_su_kien»; đơn vị: tháng |",
                 f"| Chỉ báo biến cố | `{v['su_kien_col']}` | Ma trận mục tiêu–biến, vai «su_kien»: 1 = biến cố, 0 = kiểm "
                 "duyệt |"]
+    khong_theo_doi = str(v.get("design_code") or "").lower() in THIET_KE_KHONG_THEO_DOI
+    if v.get("its"):
+        kc = "Giá trị tổng hợp của chuỗi tại mỗi thời điểm"
+    elif khong_theo_doi:  # 22/12/2026: không có kiểm duyệt; mã mức đọc ở từ điển, không gõ cứng nhị phân
+        kc = "Mã các mức theo từ điển G5/biến phái sinh"
+    else:
+        kc = "1=biến cố, 0=censored"
+    co_tg = str(time_col) in {str(x) for x in (v.get("all_vars") or [])}
     return [f"| Phơi nhiễm (exposure) | `{exposure}` | Từ G5 REDCap dictionary |",
-            f"| Kết cục chính (outcome) | `{outcome}` | "
-            f"{'Giá trị tổng hợp của chuỗi tại mỗi thời điểm' if v.get('its') else '1=biến cố, 0=censored'} |",
+            f"| Kết cục chính (outcome) | `{outcome}` | {kc} |",
+            "| Thời gian theo dõi | — | Không áp dụng — mỗi người đo một lần |" if khong_theo_doi and not co_tg else
             f"| Thời gian theo dõi | `{time_col}` | {'Thời điểm của chuỗi' if v.get('its') else 'Đơn vị: tháng'} |"]
 
 

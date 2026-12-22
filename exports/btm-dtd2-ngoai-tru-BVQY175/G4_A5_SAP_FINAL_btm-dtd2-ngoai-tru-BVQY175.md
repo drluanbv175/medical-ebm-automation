@@ -279,6 +279,7 @@ Mỗi phân tích độ nhạy được định trước; không thay kết qu�
 ║ Chủ nhiệm đề tài: _________________________ Ngày: ___/___/ ║
 ║ Đồng tác giả: _________________________ Ngày: ___/___/ ║
 ╚══════════════════════════════════════════════════════════════╝
+  → Hợp đồng SAP máy đọc: G4_SAP_CONTRACT_btm-dtd2-ngoai-tru-BVQY175.json · sha256 4c18742fc3146e35a39dad290ff8836b3c5f1079dfef3eac2e5306d66edaa2db
 
  → Ký số: thống kê viên/PI TỰ chạy approve_gate.py --gate G4 (sổ cái phê duyệt có niêm phong)
  → Bản giấy có chữ ký (nếu đơn vị yêu cầu): scan lưu exports/<study>/G4_SAP_SIGNED.pdf

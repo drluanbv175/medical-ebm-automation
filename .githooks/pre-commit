@@ -146,6 +146,23 @@ if [ -f tools/khoa_he_thong.py ]; then
   fi
 fi
 
+# Them 22/12/2026 (bac si: «dac ta BTM lech ke hoach phan tich van de nay hay xay ra... dung de cac van de da sua lai bi lap
+# di lap lai»): SAP, bo bien hay dac ta phan tich cua mot de tai that doi ma phan tich nao do khong duoc soat lai ⇒ truoc day
+# khong chot nao o luc commit bao. Nay cham lai CA de tai co tep dang stage: hop dong SAP, phu SAP ↔ dac ta, dau neo tung
+# phan tich. Ma 2 = khong do duoc ⇒ ⚪ bao, KHONG chan (CI cham moi de tai that va CHAN).
+if [ -f tools/neo_xuyen_cong.py ]; then
+  python3 tools/neo_xuyen_cong.py kiem --staged
+  MA_NEO=$?
+  if [ "$MA_NEO" -eq 1 ]; then
+    echo "" >&2
+    echo "CHAN COMMIT: dac ta phan tich G6 lech SAP hoac bo bien (xem tung muc o tren) — sua dac ta cho khop roi dong dau dung muc da soat:" >&2
+    echo "    python3 tools/neo_xuyen_cong.py ghi --study <ma> --da-soat <id,...> --ly-do \"...\"" >&2
+    exit 1
+  elif [ "$MA_NEO" -ne 0 ]; then
+    echo "⚪ pre-commit: khong do duoc dau neo xuyen cong (ma $MA_NEO) — CI van chan; kiem tay: python3 tools/neo_xuyen_cong.py kiem --tat-ca" >&2
+  fi
+fi
+
 # Them 03/10/2026: repo nay CONG KHAI; Routine Cloud commit reports/giam-sat-cloud/<ngay>/ (commit 7fc55a2 da dang 79 lien
 # ket scopus.com). Dieu khoan Elsevier cam phat tan du lieu Scopus ⇒ CHAN phan da stage duoi reports/ con lien ket/EID
 # Scopus. Ma 2 = khong do duoc ⇒ ⚪ bao, KHONG chan (CI van quet moi tep da track duoi reports/).

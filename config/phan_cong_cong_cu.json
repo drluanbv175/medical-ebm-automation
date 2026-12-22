@@ -454,6 +454,21 @@
     "tong:kiem_chung": "kiểm chéo bằng phần mềm thứ hai"
    }
   },
+  "neo_xuyen_cong.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "phan-tich-thong-ke",
+   "cong": ["G6"],
+   "nhiem_vu": ["G6-T1"],
+   "viec": "dấu neo: mỗi phân tích của đặc tả G6 gắn đúng câu SAP và định nghĩa biến đã soát — SAP hay bộ biến đổi thì đỏ đúng mục",
+   "nguoi_dung_phu": [],
+   "nguoi_kiem": ["thiet-ke-nghien-cuu"],
+   "chot_kiem": ["tools/chay_sap_g6.py", "tools/g6_quality_gate.py", "tests/test_neo_xuyen_cong_20261222.py"],
+   "nguyen_tac": {
+    "nt:khach_quan": "phân tích không trôi khỏi SAP mà không ai biết — lệch là lỗi, không phải cảnh báo",
+    "nt:tai_lap": "đóng dấu đúng mục đã soát, có ngày và lý do; không có lệnh đóng dấu tất cả",
+    "tong:kiem_chung": "máy so từng câu SAP và từng định nghĩa biến ở lúc commit, ở CI và ở cổng G6"
+   }
+  },
   "check_citation_metadata.py": {
    "pham_vi": "nghien_cuu",
    "chu": "kiem-chung-trich-dan",
