@@ -1,0 +1,24 @@
+{
+ "ma": "TD-20261222-v2-05",
+ "phien_ban": 2,
+ "luc": "2026-12-22T00:41:53Z",
+ "ly_do": "Sau khoá v2: test danh sách cán bộ C1a kỳ vọng 13 vai thay 14, vì chủ nhiệm yêu cầu bỏ dòng «Nhà thống kê (kiêm nhiệm)» khỏi đề cương nộp Hội đồng; chủ nhiệm trực tiếp phân tích",
+ "tep": [
+  "tests/test_dong_bo_danh_sach_can_bo_20261201.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "64756a4"
+  },
+  {
+   "loai": "pr",
+   "gia_tri": "drluanbv175/medical-ebm-automation#746"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "agent",
+  "ma": "claude-code"
+ }
+}
