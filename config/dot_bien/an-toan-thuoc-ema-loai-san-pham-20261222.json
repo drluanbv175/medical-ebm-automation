@@ -174,7 +174,7 @@
    "chot": "[đủ tháng] trần số mục nở theo cửa sổ",
    "tep": "app/sources/rss_feed.py",
    "cu": "        max_results = so_muc_theo_cua_so(max_results, since_date)\n",
-   "moi": "",
+   "moi": "        max_results = int(max_results)\n",
    "test": "tests/test_an_toan_thuoc_ema_va_loai_san_pham_20261222.py"
   }
  ]
