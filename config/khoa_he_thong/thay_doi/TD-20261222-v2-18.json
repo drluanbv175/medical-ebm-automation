@@ -1,0 +1,32 @@
+{
+ "ma": "TD-20261222-v2-18",
+ "phien_ban": 2,
+ "luc": "2026-12-22T07:13:50Z",
+ "ly_do": "Nối chỗ đứt G8–G10: điểm chung y văn, kinh phí tự túc, kiểm rút bài nguồn chỉ có DOI, kết cục chính ở G8, sổ trạng thái cổng đã ký",
+ "tep": [
+  "tools/research_study_spec.py",
+  "tools/g0_tong_hop.py",
+  "tools/g8_quality_gate.py",
+  "tools/clinical_checkpoint.py",
+  "tests/test_y_van_kinh_phi_rut_bai_g10_20261222.py",
+  "tests/test_clinical_checkpoint.py",
+  "tests/test_g8_khoa_he_20261208.py",
+  "config/dot_bien/noi-g8-g10-y-van-20261222.json",
+  ".claude/agents/binh-duyet.md",
+  ".claude/agents/dieu-phoi-g10.md",
+  ".claude/agents/kiem-chung-trich-dan.md",
+  ".claude/agents/so-cai-ghi-nho.md",
+  ".claude/agents/tong-quan-y-van.md"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "9acd49af"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

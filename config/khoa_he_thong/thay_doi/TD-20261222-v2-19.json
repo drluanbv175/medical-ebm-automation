@@ -1,0 +1,49 @@
+{
+ "ma": "TD-20261222-v2-19",
+ "phien_ban": 2,
+ "luc": "2026-12-22T07:13:51Z",
+ "ly_do": "G5–G6: tệp số liệu đi kèm khoá cùng dữ liệu, sơ đồ luồng tự lấy số, hình theo ngưỡng SAP, số gán đa trị",
+ "tep": [
+  "tools/lock_analysis_dataset.py",
+  "tools/so_lieu_kem.py",
+  "tools/so_do_luong_tu_dong.py",
+  "tools/hinh_g6.py",
+  "tools/bieu_do_*.py",
+  "tests/test_so_lieu_kem_20261222.py",
+  "tests/test_so_do_luong_tu_dong_20261222.py",
+  "tests/test_hinh_g6_20261121.py",
+  "tests/test_g6_gan_da_tri_va_hinh_20261222.py",
+  "tests/test_g6_gop_prisma_ket_qua_20261122.py",
+  "config/dot_bien/so-do-luong-tu-dong-20261222.json",
+  "config/dot_bien/g6-mi-va-hinh-20261222.json",
+  ".claude/agents/dieu-phoi-g5.md",
+  ".claude/agents/quan-ly-du-lieu.md"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "6d630390"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "cab2fe20"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "be1abbb5"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "9ebeaa96"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "34a65f08"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}
