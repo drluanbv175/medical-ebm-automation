@@ -1,0 +1,46 @@
+{
+ "ma": "TD-20261222-v2-30",
+ "phien_ban": 2,
+ "luc": "2026-12-22T12:28:44Z",
+ "ly_do": "Thêm STROBE-EPIC 2026 (PMID 42475690), Luật 54/2026/QH16 và Nghị định 330/2026/NĐ-CP vào sổ quy chuẩn, đọc từ bản gốc; hai đợt chuẩn dự thảo chỉ cảnh báo ở G1, G2, G5, G7 và K17/K18, không đổi khoá đang có; đồng bộ agent",
+ "tep": [
+  ".claude/agents/README.md",
+  ".claude/agents/_NGUYEN-TAC-TRUNG-THUC-BAO-MAT-PHAP-LY-LIEM-CHINH.md",
+  ".claude/agents/_QUAN-TRI-DU-LIEU-PII.md",
+  ".claude/agents/dao-duc-dang-ky.md",
+  ".claude/agents/quan-ly-du-lieu.md",
+  ".claude/agents/thiet-ke-nghien-cuu.md",
+  ".claude/agents/viet-ban-thao.md",
+  "config/dot_bien/strobe-epic-luat54-nd330-20261222.json",
+  "config/dot_bien_thoi_gian.json",
+  "config/dot_chuan_cong.json",
+  "config/lop_quy_chuan.json",
+  "runtime/manifests/agent_source_manifest.csv",
+  "tests/test_k17_k18_chuan_mo_rong_ai_cong_bang_20261208.py",
+  "tests/test_strobe_epic_luat54_nd330_20261222.py",
+  "tools/can_cu_dao_duc.py",
+  "tools/dung_goi_ky.py",
+  "tools/g1_quality_gate.py",
+  "tools/g2_quality_gate.py",
+  "tools/g5_quality_gate.py",
+  "tools/g7_quality_gate.py",
+  "tools/kiem_chuan_de_cuong_theo_muc.py",
+  "tools/kiem_de_cuong_nop_hoi_dong.py",
+  "tools/lop_quy_chuan.py",
+  "tools/skill_standards.py",
+  "tools/tam_nguyen_tac_de_cuong.py",
+  "tools/tieu_chi_ban_thao.py",
+  "tools/tieu_chi_chuan_de_cuong.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "fce17b1698a3d1337e55a2e501da5c9731c1c391"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

@@ -1,0 +1,25 @@
+{
+ "ma": "TD-20261222-v2-31",
+ "phien_ban": 2,
+ "luc": "2026-12-22T12:35:30Z",
+ "ly_do": "Dò riêng quyền xem, chỉnh sửa và quyền xoá theo Điều 44 Nghị định 330/2026/NĐ-CP; nhận cả hai cách đặt dấu «xóa/xoá», «hủy/huỷ»; dạy agent thời hạn từng quyền",
+ "tep": [
+  ".claude/agents/dao-duc-dang-ky.md",
+  "config/dot_bien/strobe-epic-luat54-nd330-20261222.json",
+  "config/lop_quy_chuan.json",
+  "runtime/manifests/agent_source_manifest.csv",
+  "tests/test_strobe_epic_luat54_nd330_20261222.py",
+  "tools/can_cu_dao_duc.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "7fba262700500a9a95025a1aa9cb763f06fc0137"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

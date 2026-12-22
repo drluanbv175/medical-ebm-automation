@@ -249,7 +249,9 @@ NHẬT KÝ TRUY VẤN (QUERY LOG):
 
 ### TÀI LIỆU 4 — KHỬ ĐỊNH DANH
 ```
-QUY TRÌNH KHỬ ĐỊNH DANH (theo Luật 91/2025/QH15)
+QUY TRÌNH KHỬ ĐỊNH DANH (theo Luật 91/2025/QH15; hành vi bị phạt: NĐ 330/2026/NĐ-CP Điều 51, 54)
+
+CAM KẾT BẮT BUỘC GHI: không tái nhận dạng dữ liệu đã khử nhận dạng · thông báo cơ quan chuyên trách trong 72 giờ khi có vi phạm dữ liệu · nhật ký truy cập được kiểm tra định kỳ (nêu chu kỳ và người kiểm tra)
 
 BƯỚC 1 — Tách định danh trực tiếp:
    Biến loại bỏ hoàn toàn: Họ tên · CMND/CCCD · ngày sinh (năm) · địa chỉ đầy đủ · điện thoại

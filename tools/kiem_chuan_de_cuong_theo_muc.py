@@ -801,6 +801,10 @@ CHUAN_DIEU_KIEN_RCT: Tuple[Tuple[str, str, str], ...] = (
 #                   mô hình ngôn ngữ lớn, dạng mô-đun theo thiết kế/nhiệm vụ.
 #   STROBE-Equity 2025 — Dewidar O et al. BMJ 2025 (PMID 40903054); JAMA Netw Open 2025 (PMID 40899932): nghiên cứu
 #                   quan sát có trọng tâm công bằng sức khoẻ.
+#   STROBE-EPIC 2026 — Murthy S et al. Ann Intern Med 2026 (PMID 42475690; đính chính PMID 42636454): nghiên cứu quan
+#                   sát ước lượng tỷ lệ hiện mắc/mới mắc, 47 mục CỘNG THÊM vào STROBE (22/12/2026). Có bảng tiêu chí
+#                   (`tieu_chi_chuan_de_cuong._STROBE_EPIC`) nên không «chưa đo được»; mức chặn theo đợt chuẩn
+#                   (`CHUAN_THEO_DOT`).
 # CÁCH ÁP: chỉ đọc văn bản đề tài tự nêu thiết kế (`van_thiet_ke_de_tai`: bỏ mở đầu, bàn luận, phụ lục, tài liệu tham
 # khảo; K18 chỉ đưa vào Phương pháp + Tóm tắt). Lý do áp mang tiền tố «thiết kế …» ⇒ tính như chuẩn CƠ SỞ
 # (`chuan_co_so_chua_do`): chưa có tiêu chí theo mục thì `loi_k17` báo lỗi CHẶN — khác CONSORT-ROUTINE (04/12, chỉ cảnh
@@ -896,6 +900,63 @@ def cong_bang_la_trong_tam(md: str) -> bool:
                               re.compile(_MUC_TIEU_CUNG_CAU + "(?:" + _THUAT_NGU_CONG_BANG + ")", _C)))
 
 
+# ─── STROBE-EPIC 2026: mục tiêu ước lượng TỶ LỆ HIỆN MẮC/MỚI MẮC (22/12/2026) ───
+# Phạm vi của chuẩn (Murthy 2026, PMID 42475690): nghiên cứu quan sát sơ cấp mô tả tỷ lệ hiện mắc hoặc mới mắc của bệnh
+# truyền nhiễm, bệnh không lây, chấn thương — kể cả biến chứng và tử vong. Tỷ lệ của QUÁ TRÌNH chăm sóc (được kê thuốc,
+# đạt đích, tuân thủ, hài lòng) không phải tỷ lệ mắc ⇒ không kích hoạt. Chỉ đọc khối Mục tiêu (hoặc câu «mục tiêu/nhằm»
+# ở bản thảo): tổng quan nào cũng trích tỷ lệ mắc của nghiên cứu khác. «Tỷ số tỷ lệ hiện mắc» (PR) là số đo liên quan.
+_TEN_BENH_TY_LE = (
+    r"(?:bệnh(?! nhân| viện| án| phòng| sử| lý)|hội chứng|rối loạn|đái tháo đường|ĐTĐ|tăng huyết áp|THA|trầm cảm|lo âu|"
+    r"stress|mất ngủ|sa sút trí tuệ|suy (?:thận|tim|giáp|gan|hô hấp|dinh dưỡng|mòn|yếu)|nhiễm|viêm|ung thư|thừa cân|"
+    r"béo phì|thiếu máu|loãng xương|đột quỵ|rung nhĩ|gút|gout|hen|COPD|lao|biến chứng|tử vong|tàn tật|chấn thương|"
+    r"té ngã|ngã|đau)(?!\w)")
+_TY_LE_QUA_TRINH = (
+    r"(?!(?:(?! và | hoặc )[^.;,:\n—–()]){0,90}?(?:được (?:kê|điều trị|dùng|tư vấn|theo dõi|kiểm soát|xét nghiệm|"
+    r"tầm soát|sàng lọc|quản lý|chăm sóc|tiêm)|đạt (?:mục tiêu|đích)|tuân thủ|hài lòng|kiểm soát|sử dụng|"
+    r"dùng thuốc|kiến thức))")
+# Câu nói chung về thiết kế («thiết kế cắt ngang … để ước lượng tỷ lệ hiện mắc của một trạng thái trong quần thể»)
+# không phải mục tiêu của đề tài — gặp ở bản thảo giao thức cũ của C1a (22/12/2026).
+_NOI_CHUNG = r"(?! của một (?:trạng thái|hiện tượng|tình trạng|kết cục|biến cố)(?!\w))"
+TY_LE_MAC_BENH = (
+    r"(?<!số )t[ỷỉ] lệ (?:(?:hiện|mới|đồng|từng|lưu hành) )?mắc(?!\w)" + _NOI_CHUNG
+    + r"|(?<!số )t[ỷỉ] lệ (?:hiện hành|lưu hành)" + _NOI_CHUNG + r"|"
+    r"t[ỷỉ] suất (?:hiện |mới )?mắc|(?:tần suất|mật độ|thực trạng|tình hình) (?:hiện |mới )?mắc(?!\w)|"
+    r"\bprevalence\b(?! ratio)|\bincidence\b(?! rate ratio)|"
+    r"(?<!số )t[ỷỉ] lệ (?:(?:người|bệnh nhân|đối tượng|trẻ|phụ nữ)[^.;:\n]{0,60}? (?:có|mắc|bị) )?"
+    + _TEN_BENH_TY_LE + _TY_LE_QUA_TRINH)
+
+
+def uoc_luong_ty_le_la_muc_tieu(md: str) -> bool:
+    """Mục tiêu của đề tài là ước lượng tỷ lệ hiện mắc/mới mắc (kể cả biến chứng, tử vong): nêu ở khối Mục tiêu/Câu
+    hỏi/Giả thuyết, hoặc cùng câu với «mục tiêu/nhằm/objective/aim» trong văn bản đề tài tự nêu thiết kế (bản thảo
+    không có đề mục Mục tiêu riêng)."""
+    return (dieu_kien("@muc_tieu:" + TY_LE_MAC_BENH, md)
+            or _khop_cau_phan(van_thiet_ke_de_tai(md),
+                              re.compile(_MUC_TIEU_CUNG_CAU + "(?:" + TY_LE_MAC_BENH + ")", _C)))
+
+
+#: Chuẩn mới nối vào K17/K18 qua một ĐỢT CHUẨN (`config/dot_chuan_cong.json`, quy trình `dot_chuan.py`): đợt còn
+#: «du_thao» (bác sĩ chưa duyệt) ⇒ mục thiếu chỉ CẢNH BÁO kèm mã đợt; «hieu_luc»/«da_xu_ly» ⇒ chặn như mọi chuẩn. Không
+#: đọc được sổ hoặc không có đợt ⇒ CHẶN (sổ hỏng không được làm chuẩn thôi chặn).
+CHUAN_THEO_DOT: Dict[str, str] = {"STROBE-EPIC 2026": "DC-20261222-STROBE-EPIC"}
+
+
+def cho_dot_chuan(chuan: str) -> str:
+    """Lý do mục thiếu của `chuan` chưa chặn vì đợt chuẩn còn dự thảo; "" ⇒ chặn bình thường."""
+    ma = CHUAN_THEO_DOT.get(chuan)
+    if not ma:
+        return ""
+    import dot_chuan as DC  # noqa: PLC0415 — nạp trễ: chỉ chuẩn thuộc đợt mới cần sổ đợt
+
+    try:
+        dot = DC.tim_dot(DC.doc_so(DC.TEP_SO), ma)
+    except (OSError, ValueError):
+        return ""
+    if dot.get("trang_thai") != "du_thao":
+        return ""
+    return f"đợt chuẩn {ma} còn dự thảo, chờ bác sĩ duyệt — chỉ cảnh báo, không tính là đạt"
+
+
 _HO_QUAN_SAT = frozenset({"cross_sectional", "cohort", "case_control"})
 #: (tên chuẩn đề cương, mã thiết kế áp dụng — None = mọi thiết kế có người tham gia, hàm điều kiện, lý do). K18 đổi
 #: chuẩn đề cương sang chuẩn bài báo qua `tieu_chi_ban_thao.CHUAN_BAN_THAO` (SPIRIT-AI → CONSORT-AI).
@@ -908,6 +969,8 @@ CHUAN_THEO_CAU_PHAN: Tuple[Tuple[str, Optional[frozenset], Callable[[str], bool]
      "cấu phần mô hình ngôn ngữ lớn (TRIPOD-LLM, phần mở rộng của TRIPOD+AI)"),
     ("STROBE-Equity 2025", _HO_QUAN_SAT, cong_bang_la_trong_tam,
      "công bằng sức khoẻ là trọng tâm của nghiên cứu quan sát (STROBE-Equity)"),
+    ("STROBE-EPIC 2026", frozenset({"cross_sectional"}), uoc_luong_ty_le_la_muc_tieu,
+     "mục tiêu ước lượng tỷ lệ hiện mắc/mới mắc (STROBE-EPIC cộng thêm vào STROBE 2007)"),
 )
 
 
@@ -1035,6 +1098,9 @@ NGUON_CHUAN: Dict[str, str] = {
     "TRIPOD-LLM 2025": "Gallifant J et al. Nat Med 2025, doi:10.1038/s41591-024-03425-5 (PMID 39779929)",
     "STROBE-Equity 2025": ("Dewidar O et al. BMJ 2025, doi:10.1136/bmj-2024-083882 (PMID 40903054); cùng bản JAMA Netw "
                            "Open 2025 (PMID 40899932)"),
+    # 22/12/2026 — toàn văn + Bảng 1 đọc qua PubMed Central; nội dung bản đính chính chưa đọc được
+    "STROBE-EPIC 2026": ("Murthy S et al. Ann Intern Med 2026;179(9):1280-1289, doi:10.7326/ANNALS-25-02412 (PMID "
+                         "42475690); đính chính Ann Intern Med 2026;179(10):1524 (PMID 42636454)"),
     # 13/12/2026 — tra PubMed (metadata + tóm tắt) và kiểm rút bài trước khi ghi
     "SPIRIT-PRO 2018": "Calvert M et al. JAMA 2018;319(5):483-494, doi:10.1001/jama.2017.21903 (PMID 29411037)",
     "CONSORT Pilot 2016": "Eldridge SM et al. BMJ 2016;355:i5239, doi:10.1136/bmj.i5239 (PMID 27777223)",
@@ -1100,6 +1166,8 @@ CHUAN_BIEN_THE_LA = "(biến thể không xác định)"
 #: 16/12/2026 (mô phỏng thử nghiệm đích): TARGET 2025 tự nhận là hướng dẫn ĐỘC LẬP cho nghiên cứu quan sát mô phỏng
 #: thử nghiệm đích (Cashin 2025, PMID 40903028/40899949 — «intended as a standalone reporting guideline») ⇒ thay
 #: STROBE/RECORD của mã chuỗi thuần tập; nguồn dữ liệu thường quy đã có ở TARGET mục 5, 7a, 7e.
+#: Phần mở rộng CỘNG THÊM vào một chuẩn gốc (22/12/2026): gốc bị chuẩn biến thể thay thì phần mở rộng cũng không áp.
+_CONG_THEM_VAO: Dict[str, str] = {"STROBE-EPIC 2026": "STROBE 2007"}
 _THAY_BOI_BIEN_THE: Dict[str, Tuple[str, ...]] = {"CONSORT-SW 2018": ("CONSORT Cluster 2012",),
                                                    "CARE 2013": ("STROBE 2007", "RECORD 2015", "CROSS 2021"),
                                                    "ACCORD 2024": ("STROBE 2007", "RECORD 2015", "CROSS 2021"),
@@ -1171,8 +1239,10 @@ def chuan_ap_dung(thiet_ke: str, md: str, bien_the: Optional[str] = None) -> Lis
     # 13/12/2026: phần mở rộng có điều kiện đọc trên văn bản thiết kế (PRO · thí điểm · giới · PPI · chatbot) — ⚪
     da_co = {c for c, _ in ra}
     ra += [(c, ly) for c, ly in chuan_dieu_kien_thiet_ke(ma, md) if c not in da_co and c not in bi_thay]
-    # 08/12/2026: phần mở rộng theo cấu phần AI / mô hình ngôn ngữ lớn / công bằng — tính như chuẩn cơ sở (fail-closed)
-    da_co = {c for c, _ in ra}
+    # 08/12/2026: phần mở rộng theo cấu phần AI / mô hình ngôn ngữ lớn / công bằng — tính như chuẩn cơ sở (fail-closed);
+    # 22/12/2026: thêm STROBE-EPIC; chuẩn bị biến thể thay (`bi_thay`) không quay lại qua ngả này
+    bi_thay |= {them for them, goc in _CONG_THEM_VAO.items() if goc in bi_thay}
+    da_co = {c for c, _ in ra} | bi_thay
     ra += [(c, ly) for c, ly in chuan_theo_cau_phan(ma, md) if c not in da_co]
     ra.append(("Việt Nam", "mọi đề tài có người tham gia thực hiện tại Việt Nam"))
     return ra
@@ -1759,13 +1829,40 @@ def loi_k17(md: str, thiet_ke: str, bien_the: Optional[str] = None) -> List[str]
 
 def canh_bao_k17(md: str, thiet_ke: str, bien_the: Optional[str] = None) -> List[str]:
     """Cảnh báo K17 (không chặn nộp): mục thiếu của chuẩn đã đối chiếu bảng gốc nhưng chưa bật chặn
-    (`tieu_chi_chuan_de_cuong.CHUAN_DA_DOI_CHIEU_CHUA_CHAN` — hiện rỗng) và chuẩn CÓ ĐIỀU KIỆN chưa đo được (vd ISPOR
-    BIA) — không tính là đạt."""
+    (`tieu_chi_chuan_de_cuong.CHUAN_DA_DOI_CHIEU_CHUA_CHAN` — hiện rỗng), mục thiếu của chuẩn thuộc đợt còn dự thảo
+    (`CHUAN_THEO_DOT`, kèm mã đợt) và chuẩn CÓ ĐIỀU KIỆN chưa đo được (vd ISPOR BIA) — không tính là đạt."""
     kq = doi_chieu(md, thiet_ke, bien_the=bien_the)
-    ra = [_dong_k17(r) + " [chưa đối chiếu bảng gốc]" for r in kq["ket_qua"] if r.trang_thai == "canh_bao"]
+    ra = [_dong_k17(r) + (f" [{r.ly_do}]" if r.chuan in CHUAN_THEO_DOT else " [chưa đối chiếu bảng gốc]")
+          for r in kq["ket_qua"] if r.trang_thai == "canh_bao"]
     co_so = chuan_co_so_chua_do(kq)
     ra += [f"K17 {c} chưa đo được — {ly_do} [không tính là đạt]" for c, ly_do in kq["chua_do"] if c not in co_so]
     return ra
+
+
+def do_tac_dong_strobe_epic(study: str, gate: str, out_dir: Path, ban_luu: str) -> Dict[str, object]:
+    """Phép đo của đợt chuẩn DC-20261222-STROBE-EPIC cho `dot_chuan.py tac-dong`. Chỉ đọc.
+
+    Đề cương nộp Hội đồng nằm NGOÀI nội dung khoá G1 (bản lưu `qms/luu_tru/G1/` không chứa tệp này) ⇒ phép đo chạy trên
+    đề cương hiện hành và không bao giờ trả KHONG_DAT: mục thiếu là việc sửa đề cương, không phải căn cứ mở khoá.
+    DAT khi chuẩn không áp dụng, hoặc mọi mục bắt buộc/kế hoạch đều đủ yếu tố; còn lại CHUA_DO kèm mục thiếu."""
+    if gate != "G1":
+        return {"ket": "CHUA_DO",
+                "chi_tiet": [f"đợt STROBE-EPIC chưa có phép đo trên nội dung khoá {gate} — bản thảo do K18 đo khi có"]}
+    tep = Path(out_dir) / f"DE_CUONG_NOP_HOI_DONG_{study}.md"
+    if not tep.is_file():
+        return {"ket": "CHUA_DO", "chi_tiet": [f"không thấy {tep.name}"]}
+    kq = doi_chieu(tep.read_text(encoding="utf-8"), _thiet_ke_cua(Path(out_dir)), bien_the=bien_the_cua(Path(out_dir)))
+    chuan = "STROBE-EPIC 2026"
+    if chuan not in {c for c, _ in kq["chuan"]}:
+        return {"ket": "DAT",
+                "chi_tiet": ["mục tiêu không ước lượng tỷ lệ hiện mắc/mới mắc — STROBE-EPIC không áp dụng"]}
+    muc = [r for r in kq["ket_qua"] if r.chuan == chuan]
+    thieu = [r for r in muc if r.trang_thai in ("thieu", "canh_bao")]
+    dem = {t: sum(r.trang_thai == t for r in muc) for t in ("dat", "khong_ap_dung", "bao_cao")}
+    chi = [f"đo trên {tep.name} hiện hành (ngoài nội dung khoá {ban_luu}): {dem['dat']} đạt · {len(thieu)} thiếu · "
+           f"{dem['khong_ap_dung']} không áp dụng · {dem['bao_cao']} chỉ áp ở bài báo"]
+    chi += [f"mục {r.ma} ({r.chu_de}) thiếu: {'; '.join(r.thieu)}" for r in thieu]
+    return {"ket": "CHUA_DO" if thieu else "DAT", "chi_tiet": chi}
 
 
 # ───────────────────────────── CLI ─────────────────────────────

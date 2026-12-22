@@ -82,6 +82,8 @@ from kiem_chuan_de_cuong_theo_muc import (
     NOI,
     MucKiem,
     _y,
+    cho_dot_chuan,
+    co_dieu_kien,
 )
 
 # ───────────────────────────── mẫu dùng chung ─────────────────────────────
@@ -2192,6 +2194,12 @@ NGUON_CHUAN_THEM.update({
     "PRISMA-ScR 2018": "Tricco AC et al. Ann Intern Med 2018;169(7):467-73 (PMID 30178033)",
     "PRISMA-NMA 2015": "Hutton B et al. Ann Intern Med 2015;162(11):777-84 (PMID 26030634)",
 })
+# 22/12/2026 — nghiên cứu ước lượng tỷ lệ hiện mắc/mới mắc (`kiem_chuan_de_cuong_theo_muc.CHUAN_THEO_CAU_PHAN`)
+NGUON_CHUAN_THEM.update({
+    "STROBE-EPIC 2026": ("Murthy S et al. Ann Intern Med 2026;179(9):1280-1289, doi:10.7326/ANNALS-25-02412 (PMID "
+                         "42475690; PMC13571762 — Bảng 1 đã đối chiếu); đính chính PMID 42636454, chưa đọc được nội "
+                         "dung"),
+})
 # 13/12/2026 — phần mở rộng có điều kiện (`kiem_chuan_de_cuong_theo_muc.CHUAN_DIEU_KIEN_THIET_KE`; bài báo:
 # CONSORT-PRO 2013). Nguồn tra PubMed 13/12/2026 (metadata + tóm tắt), kiểm rút bài OK. Bảng mục gốc chưa chép nguyên
 # văn vào hệ ⇒ ⚪ «chưa đo được»; chuẩn có điều kiện nên KHÔNG chặn, và không bao giờ tính là đạt.
@@ -3639,6 +3647,353 @@ _STREGA: Dict[str, tuple] = {
 }
 
 
+# ─────────────── STROBE EPIC 2026 (nghiên cứu ước lượng tỷ lệ hiện mắc/mới mắc) ───────────────
+#: 22/12/2026. Murthy S et al. Ann Intern Med 2026;179(9):1280-1289 (PMID 42475690, PMC13571762; doi:10.7326/
+#: ANNALS-25-02412), toàn văn và Bảng 1 đọc qua PubMed Central ngày 22/12/2026: 47 mục ở 15/22 miền của STROBE và một
+#: tiểu miền mới (23). CỘNG THÊM vào STROBE 2007, không thay. Ba loại mục: thiết yếu · «khi áp dụng/khi liên quan»
+#: (điều kiện ở mức mục, dưới đây) · tuỳ ý.
+#: ĐÍNH CHÍNH của bài (PMID 42636454, doi:10.7326/ANNALS-26-03339, 25/08/2026): CHƯA đọc được nội dung — PubMed không có
+#: tóm tắt, trang tạp chí chặn truy cập tự động. Đọc được thì đối chiếu lại bảng này.
+#: Giấy phép dùng lại của bảng chưa xác định ⇒ KHÔNG lưu nguyên văn: chỉ mã mục, chủ đề ngắn, tiêu chí hệ tự viết.
+#: Mã mục giữ số của bảng gốc («1·1)» → «1.1», «5·3a)» → «5.3a», «6·2c) i.» → «6.2c-i», «10·1a) a.» → «10.1a-a»).
+_STROBE_EPIC_CHU_DE = {
+    "1.1": "Title/abstract: prevalence or incidence terms",
+    "1.2": "Abstract: selection, population, place, time",
+    "1.3": "Abstract: numerators, denominators, uncertainty",
+    "2.1": "Background: key previous prevalence/incidence studies",
+    "4.1": "Study design: justification for estimating prevalence/incidence",
+    "4.2": "Study design: surveillance or data collection activities",
+    "4.3": "Study design: calendar dates (month and year)",
+    "5.1": "Setting: study site selection",
+    "5.2": "Setting: characteristics of location and population",
+    "5.3a": "Setting: surveillance locations, type and size",
+    "5.3b": "Setting: other providers where care could be sought",
+    "5.3c": "Setting: households defined, identified, selected",
+    "5.4a": "Setting: sentinel surveillance locations",
+    "5.4b": "Setting: healthcare utilisation survey",
+    "6.1a": "Participants: denominator population",
+    "6.1b": "Participants: migration, births, deaths",
+    "6.2a": "Participants: replicable diagnostic criteria",
+    "6.2b": "Participants: case definitions (person, place, time)",
+    "6.2c-i": "Participants: definitions of complications",
+    "6.2c-ii": "Participants: attribution of complication or death",
+    "6.3a": "Participants: case ascertainment and completeness",
+    "6.3b": "Participants: reasons eligible persons not assessed",
+    "7.1": "Variables: non-overlapping age ranges",
+    "8.1": "Measurement: quality control of diagnostic methods",
+    "10.1a-a": "Study size: design effect (hybrid surveillance)",
+    "10.1a-b": "Study size: sampling weights (hybrid surveillance)",
+    "11.1a": "Quantitative variables: under-reporting adjustment factors",
+    "11.1b": "Quantitative variables: derivation of adjustment factors",
+    "12.1": "Statistical methods: prevalence/incidence, uncertainty, software",
+    "14.1a": "Descriptive data: circumstances affecting estimates",
+    "14.1b": "Descriptive data: population fluctuations",
+    "15.1": "Outcome data: whole population and subgroups",
+    "15.2": "Outcome data: zero counts versus missing",
+    "16.1": "Main results: crude numerators and denominators",
+    "16.2": "Main results: unadjusted/adjusted estimates with uncertainty",
+    "19.1": "Limitations: biases not addressed",
+    "19.2": "Limitations: case ascertainment and diagnostic criteria",
+    "19.3": "Limitations: data source and measurement quality",
+    "19.4": "Limitations: incomplete coverage",
+    "21.1": "Generalisability: person, place, time",
+    "21.2": "Generalisability: implications",
+    "21.3": "Generalisability: policy implications in context",
+    "23.1": "Appendix: methodological details and formulae",
+    "23.2a": "Data availability: reproduce estimates",
+    "23.2b": "Data availability: re-analysis with newer criteria",
+    "23.3": "Data availability: genome sequence data",
+    "23.4": "Protocol: registered or appended",
+}
+_EPIC_BAT_DINH = r"khoảng tin cậy|\bKTC\b|\bCI\b|khoảng khả tín|Wilson|Clopper"
+#: điều kiện ở mức mục («where applicable/relevant» của bảng gốc)
+_EPIC_CO_SO_Y_TE = r"Bệnh viện|phòng khám|Khoa Khám bệnh|Trạm y tế|Trung tâm Y tế|cơ sở (y tế|khám)"
+_EPIC_HO_GIA_DINH = (r"(chọn|khảo sát|điều tra|lấy mẫu|danh sách|khung mẫu)[^.\n]{0,60}hộ gia đình|"
+                     r"hộ gia đình[^.\n]{0,60}(được chọn|trong mẫu|được khảo sát)")
+_EPIC_GIAM_SAT_DIEM = r"giám sát (trọng điểm|kết hợp|lai)|sentinel|hybrid surveillance"
+_EPIC_GIAM_SAT_LAI = r"giám sát (kết hợp|lai)|hybrid surveillance"
+#: quần thể DÂN CƯ (có nhập cư, xuất cư, sinh, tử) — không phải chữ «cộng đồng» nhắc tình cờ
+_EPIC_DAN_CU = (r"người[\s-]năm|person[\s-]?years|điều tra dân số|giám sát dân số|"
+                r"(chọn|mẫu|khảo sát|điều tra)[^.\n]{0,60}(hộ gia đình|cư dân|người dân (đang )?(sống|cư trú|thường "
+                r"trú))")
+_EPIC_BIEN_CHUNG = r"@muc_tieu:t[ỷỉ] (lệ|suất)[^.;,\n]{0,60}(biến chứng|tử vong)"
+_EPIC_CHINH_SACH = (r"(hàm ý|khuyến nghị|kiến nghị|đề xuất)[^.\n]{0,100}(chính sách|quản lý|nhà quản lý|lãnh đạo|"
+                    r"Bộ Y tế|Sở Y tế|Bệnh viện)")
+
+
+def _epic_khao_sat_su_dung_dich_vu(md: str) -> bool:
+    """STROBE EPIC 5.4b chỉ áp khi giám sát trọng điểm/lai CÓ điều tra sử dụng dịch vụ y tế — một khảo sát sử dụng dịch
+    vụ y tế đứng riêng không phải giám sát trọng điểm."""
+    return (co_dieu_kien(_EPIC_GIAM_SAT_DIEM, md)
+            and co_dieu_kien(r"(điều tra|khảo sát)[^.\n]{0,40}sử dụng dịch vụ|utili[sz]ation survey", md))
+
+
+DIEU_KIEN_HAM["epic_khao_sat_su_dung_dich_vu"] = _epic_khao_sat_su_dung_dich_vu
+_EPIC_THANG_NAM = (r"\b\d{1,2}/\d{1,2}/(19|20)\d{2}\b|\b\d{1,2}/(19|20)\d{2}\b|\btháng\s+\d{1,2}(/|\s+năm\s+)"
+                   r"(19|20)\d{2}")
+_EPIC_NOI_KHAC = r"(nơi|cơ sở|bệnh viện|phòng khám|tuyến)( y tế| khám)? (khác|tư nhân|tư|ngoài)"
+_EPIC_SUY_RONG = (r"(suy rộng|khái quát hoá|khái quát hóa|giá trị ngoại|đại diện cho|generali[sz]|"
+                  r"(kết quả|kết luận|ước lượng)[^.\n]{0,40}áp dụng cho)")
+_STROBE_EPIC: Dict[str, tuple] = {
+    "1.1": ((), "bao_cao", "Nhan đề hoặc tóm tắt dùng đúng thuật ngữ tỷ lệ hiện mắc/mới mắc khi đó là mục tiêu chính.",
+            ()),
+    "1.2": ((), "bao_cao", "Tóm tắt nêu cách chọn người tham gia, quần thể, nơi và thời gian.", ()),
+    "1.3": ((), "bao_cao", "Tóm tắt nêu tử số, mẫu số, tỷ lệ kèm độ bất định.", ()),
+    "2.1": (("dat_van_de", "tong_quan"), "bat_buoc",
+            "Tóm tắt các nghiên cứu trước về tỷ lệ hiện mắc/mới mắc liên quan câu hỏi, hoặc nêu là chưa có.",
+            (_y("tỷ lệ của nghiên cứu trước kèm trích dẫn",
+                r"(t[ỷỉ] lệ|tần suất|prevalence|incidence)[^\n]{0,400}?\d+([.,]\d+)?\s*%[^\n]{0,400}?\[\d+|"
+                r"(chưa (có|tìm thấy)|không tìm thấy) (nghiên cứu|số liệu|công bố)[^.\n]{0,160}(t[ỷỉ] lệ|mắc)"),)),
+    "4.1": (("thiet_ke",), "bat_buoc", "Nêu lý do chọn thiết kế này để ước lượng tỷ lệ hiện mắc/mới mắc.",
+            (_y("lý do chọn thiết kế", _cung_cau(r"thiết kế|cắt ngang", r"phù hợp|thích hợp|cho phép|\bvì\b|lý do|"
+                                                 r"(để|nhằm) (ước (lượng|tính)|mô tả|xác định|đo)")),)),
+    "4.2": (("thiet_ke", "dia_diem", "quy_trinh", "cong_cu"), "bat_buoc",
+            "Mô tả hoạt động giám sát hoặc thu thập dữ liệu và gọi đúng loại: chủ động/thụ động, hồi cứu/tiến cứu, dựa "
+            "vào quần thể, dữ liệu hành chính hoặc thường quy.",
+            (_y("loại hoạt động thu thập", r"hồi cứu|tiến cứu|giám sát (chủ động|thụ động|trọng điểm)|dựa (vào|trên) "
+                                           r"(quần thể|cộng đồng)|(dữ liệu|số liệu)[^.\n]{0,40}(thường quy|hành chính|"
+                                           r"sẵn có)|thu (thập )?(mới|trực tiếp)|khám sàng lọc|phỏng vấn trực tiếp"),
+             _y("nguồn hoặc cách lấy dữ liệu", r"trích|phỏng vấn|khám|xét nghiệm|bộ câu hỏi|hồ sơ|\bHIS\b|sổ"))),
+    "4.3": (("dia_diem",), "bat_buoc", "Ghi ngày theo lịch, ít nhất tới tháng và năm, cho tuyển chọn và thu thập dữ "
+                                       "liệu (và theo dõi nếu có).",
+            (_y("mốc tới tháng và năm", _EPIC_THANG_NAM),)),
+    "5.1": (("dia_diem", "thiet_ke", "chon_mau"), "bat_buoc",
+            "Nêu cách chọn hoặc lý do chọn địa điểm nghiên cứu và nơi thu thập dữ liệu trong địa điểm đó.",
+            (_y("cách hoặc lý do chọn địa điểm",
+                r"(lý do chọn|(lựa )?chọn) (địa điểm|địa bàn|nơi (nghiên cứu|thu thập)|cơ sở|bệnh viện|khoa|phòng khám|"
+                r"xã|phường)\b(?! theo dõi)|(địa điểm|địa bàn|nơi nghiên cứu|cơ sở|bệnh viện|khoa|xã|phường)\b"
+                r"[^.\n]{0,120}(được (lựa )?chọn|chọn (có chủ đích|thuận tiện|vì|do))"),)),
+    "5.2": (("dia_diem", "doi_tuong"), "bat_buoc",
+            "Mô tả đặc điểm của nơi nghiên cứu và của quần thể nghiên cứu.",
+            (_y("đặc điểm nơi nghiên cứu", r"tuyến (cuối|trung ương|tỉnh|huyện|cơ sở|xã|quân khu)|thành thị|nông thôn|"
+                                           r"đô thị|miền núi|mật độ dân|hạ tầng|hạng (đặc biệt|I|II|III|\d)\b|khí hậu|"
+                                           r"bệnh viện (đa khoa|chuyên khoa|quân đội)"),
+             _y("đặc điểm quần thể", r"người (bệnh|dân)[^.\n]{0,60}(gồm|chủ yếu|phần lớn|đa số)|\bBHYT\b|bảo hiểm y tế|"
+                                     r"cơ cấu tuổi|nghề nghiệp|thu nhập|điều kiện kinh tế|dân tộc"))),
+    "5.3a": (("dia_diem",), "bat_buoc",
+             "Mô tả nơi thu thập dữ liệu theo loại hình (tuyến, nội trú/ngoại trú, công/tư, chuyên khoa) và quy mô "
+             "(lượt khám, số giường, số hộ).",
+             (_y("loại hình nơi thu thập", r"ngoại trú|nội trú|phòng khám|Khoa Khám bệnh|công lập|tư nhân|chuyên khoa|"
+                                           r"hộ gia đình|trạm y tế|tuyến (cuối|trung ương|tỉnh|huyện|cơ sở|xã)"),
+              _y("quy mô bằng số", r"\d[\d.,]*\s*lượt( khám)?( bệnh)?\s*(/|mỗi|một|trong|hằng|hàng)\s*(ngày|tuần|tháng|"
+                                   r"năm)|\d[\d.,]*\s*(giường|hộ|phòng khám|người dân|dân)\b|"
+                                   r"(quy mô|lượng bệnh|số lượt khám|số giường|dân số)[^.\n]{0,80}\d"))),
+    "5.3b": (("dia_diem", "sai_so", "han_che"), "bat_buoc",
+             "Nghiên cứu tại cơ sở y tế: nêu loại và số nơi khác mà người đủ tiêu chuẩn có thể đã tới khám.",
+             (_y("nơi khám khác của người đủ tiêu chuẩn",
+                 r"(có thể|cũng|đồng thời|còn|đã|từng)[^.\n]{0,60}(khám|điều trị|theo dõi|chăm sóc|chữa "
+                 r"bệnh)[^.\n]{0,40}"
+                 r"(ở|tại) (các |những |một )?" + _EPIC_NOI_KHAC + r"|\b\d+ (cơ sở|bệnh viện|phòng khám)[^.\n]{0,60}"
+                 r"(trên địa bàn|trong (khu vực|vùng|bán kính)|lân cận)"),),
+             _EPIC_CO_SO_Y_TE, "nghiên cứu dựa vào cơ sở y tế"),
+    "5.3c": (("chon_mau", "doi_tuong", "dia_diem", "bien_so"), "bat_buoc",
+             "Nghiên cứu theo hộ: nêu cách định nghĩa, xác định và chọn hộ gia đình.",
+             (_y("định nghĩa hộ",
+                 _cung_cau(r"hộ gia đình|\bhộ\b", r"định nghĩa|được hiểu|là (những|nhóm|một)|gồm", 160)),
+              _y("cách xác định và chọn hộ", _cung_cau(r"hộ gia đình|\bhộ\b", r"danh sách|khung mẫu|bản đồ|ngẫu "
+                                                                              r"nhiên|hệ "
+                                                                         r"thống|cụm|bước nhảy", 160))),
+             _EPIC_HO_GIA_DINH, "chọn mẫu theo hộ gia đình"),
+    "5.4a": (("dia_diem", "chon_mau", "thiet_ke"), "bat_buoc",
+             "Giám sát trọng điểm: mô tả các điểm giám sát và cách chọn điểm.",
+             (_y("điểm giám sát và cách chọn", _cung_cau(r"điểm giám sát|giám sát trọng điểm|sentinel",
+                                                      r"chọn|lý do|tiêu chí|dựa (vào|trên)")),),
+             _EPIC_GIAM_SAT_DIEM, "giám sát trọng điểm hoặc giám sát lai"),
+    "5.4b": (("dia_diem", "chon_mau", "cong_cu"), "bat_buoc",
+             "Có điều tra sử dụng dịch vụ y tế đi kèm: nêu cỡ, thời gian, cách chọn vùng và người, câu hỏi đã dùng.",
+             (_y("cỡ và thời gian của điều tra", _cung_cau(r"sử dụng dịch vụ", r"\d[\d.,]*\s*(hộ|người)|" + NGAY, 240)),
+              _y("cách chọn và câu hỏi", _cung_cau(r"sử dụng dịch vụ", r"chọn|câu hỏi", 240))),
+             "§epic_khao_sat_su_dung_dich_vu", "giám sát trọng điểm/lai có điều tra sử dụng dịch vụ y tế"),
+    "6.1a": (("chon_mau", "co_mau", "doi_tuong"), "bat_buoc",
+             "Nêu quần thể làm mẫu số: chọn hoặc ước tính người (hay người-năm) thế nào, từ nguồn nào.",
+             (_y("nguồn của mẫu số", r"khung mẫu|danh sách (người|bệnh nhân|hộ|toàn bộ|hồ sơ)|tổng điều tra|điều tra "
+                                     r"dân "
+                                     r"số|(toàn bộ|tất cả) (người|bệnh nhân|hồ sơ)|quần thể (nguồn|đích)"),
+              _y("cách chọn người vào nghiên cứu", r"ngẫu nhiên|liên tiếp|thuận tiện|chọn mẫu toàn bộ|lấy toàn bộ|"
+                                                   r"chọn mẫu (cụm|hệ thống|phân tầng|nhiều giai đoạn)"))),
+    "6.1b": (("dia_diem", "chon_mau", "doi_tuong", "phan_tich"), "bat_buoc",
+             "Quần thể dân cư: nêu mức nhập cư, xuất cư, sinh, tử trong thời gian nghiên cứu nếu có số liệu.",
+             (_y("nhập cư, xuất cư, sinh, tử", r"nhập cư|xuất cư|di cư|di dân|(tỷ|tỉ) suất (sinh|chết|tử)|biến động "
+                                               r"dân "
+                                              r"số"),),
+             _EPIC_DAN_CU, "mẫu số là quần thể dân cư hoặc người-năm"),
+    "6.2a": (("doi_tuong", "bien_so", "bang_bien", "cong_cu"), "bat_buoc",
+             "Nêu tiêu chuẩn chẩn đoán đủ chi tiết để người khác lặp lại được: nguồn tiêu chuẩn và ngưỡng.",
+             (_y("tiêu chuẩn có nguồn", r"(theo|tiêu chuẩn|định nghĩa|thang|chẩn "
+                                        r"đoán)[^.\n]{0,100}(KDIGO|\bADA\b|\bWHO\b|"
+                                       r"Tổ chức Y tế|\bDSM|\bICD|Bộ Y tế|\bIDF\b|\bESC\b|\bAHA\b|\bJNC|\bGOLD\b|"
+                                       r"hướng dẫn|Hiệp hội|\[\d)"),
+              _y("ngưỡng hoặc tiêu chí cụ thể",
+                 r"(?:[<>≥≤]|từ) ?\d[\d.,]*\s*(?:mL|mg|g/|mmol|µmol|μmol|mmHg|kg/m|U/|điểm)|điểm cắt|"
+                 r"(HbA1c|FEV|T-score|BMI|SpO)[^.\n]{0,40}[<>≥≤]\s*-?\d|"
+                 r"ngưỡng(?! (chấp nhận|đồng thuận))[^.\n]{0,30}\d"))),
+    "6.2b": (("bien_so", "doi_tuong", "bang_bien"), "bat_buoc",
+             "Định nghĩa ca bệnh (và bệnh kèm) theo người, nơi, thời gian.",
+             (_y("định nghĩa ca", r"(được )?(xác định|định nghĩa|coi là|tính là|phân "
+                                  r"loại)[^.\n]{0,40}(là|khi|bằng|theo|"
+                                  r"nếu)\b|ca (nghi ngờ|có thể|xác định)|\bcó (ít nhất |từ )?\d+ (kết quả|lần đo|mã)"),
+              _y("khung thời gian của định nghĩa", r"trong (vòng |khoảng )?\d+ (ngày|tuần|tháng|năm|giờ)|cách nhau|"
+                                                   r"trong (cửa sổ|thời gian|năm)\b|tại thời điểm|hiện đang|"
+                                                   + _EPIC_THANG_NAM))),
+    "6.2c-i": (("bien_so", "bang_bien", "doi_tuong"), "bat_buoc", "Ước lượng tỷ lệ biến chứng hoặc tử vong: nêu định "
+                                                               "nghĩa của biến chứng/tử vong được đếm.",
+               (_y("định nghĩa biến chứng/tử vong", _cung_cau(r"biến chứng|tử vong", r"định nghĩa|xác định|tiêu chuẩn|"
+                                                                               r"theo|\bICD", 200)),),
+               _EPIC_BIEN_CHUNG, "mục tiêu là tỷ lệ biến chứng hoặc tử vong"),
+    "6.2c-ii": (("bien_so", "bang_bien", "phan_tich"), "bat_buoc",
+                "Nêu cách quy biến chứng/tử vong cho một nguyên nhân và khoảng thời gian được quy.",
+                (_y("quy nguyên nhân và khoảng thời gian", _cung_cau(r"biến chứng|tử vong", r"nguyên nhân|quy "
+                                                                                            r"cho|trong "
+                                                                  r"(vòng )?\d+ (ngày|tháng|năm)|sau \d+", 200)),),
+                _EPIC_BIEN_CHUNG, "mục tiêu là tỷ lệ biến chứng hoặc tử vong"),
+    "6.3a": (("quy_trinh", "cong_cu", "chon_mau", "sai_so"), "bat_buoc",
+             "Mô tả cách phát hiện ca và biện pháp để không bỏ sót ca.",
+             (_y("cách phát hiện ca", r"(rà|trích|tra cứu|lọc|phát hiện|sàng lọc|khám|xét nghiệm|đo)[^.\n]{0,120}(hồ "
+                                      r"sơ|"
+                                      r"bệnh án|\bHIS\b|ca bệnh|người bệnh|đối tượng|kết quả|\bICD)"),
+              _y("biện pháp bảo đảm đủ ca", r"bỏ sót|(mọi|tất cả|toàn bộ) (các )?(ca|hồ sơ|kết quả|lượt khám|người "
+                                            r"bệnh|"
+                                            r"bệnh nhân)|trích (lại|độc lập)|đối chiếu (chéo|với|giữa)|hai nguồn|"
+                                            r"nhắc (lại|hẹn)|đến (lại|lần (hai|2))"))),
+    "6.3b": (("doi_tuong", "chon_mau", "quy_trinh", "du_kien_kq", "sai_so"), "bat_buoc",
+             "Nêu hoặc lên kế hoạch ghi lý do người đủ tiêu chuẩn không tham gia hay không được đánh giá.",
+             (_y("lý do không tham gia/không được đánh giá",
+                 _cung_cau(r"không (tham gia|đồng ý|(được )?đánh giá( được)?|trích được|mở được|tìm thấy|đủ dữ liệu)|"
+                           r"từ chối|bị loại|(loại|ra) khỏi", r"lý do|đếm|ghi (nhận|lại|rõ)|báo cáo|sơ đồ", 160)),)),
+    "7.1": (("bien_so", "bang_bien", "phan_tich", "du_kien_kq"), "bat_buoc",
+            "Định nghĩa nhóm tuổi bằng khoảng tuổi cụ thể; các nhóm loại trừ nhau, không chồng lấn.",
+            (_y("nhóm tuổi có ranh giới",
+                r"(nhóm tuổi|tuổi (chia|theo|phân|được chia)[^.\n]{0,30}(nhóm|khoảng|lớp)|tuổi\s*\()[^.\n]{0,80}?"
+                r"([<>≥≤]\s*\d{1,3}\b|\b\d{1,3}\s*[–-]\s*\d{1,3}\b|(từ|dưới|trên) \d{1,3}\b)"),
+             _y("nhóm tuổi chồng lấn (ranh giới lặp ở hai nhóm)",
+                r"tuổi[^.\n]{0,160}?\b\d{1,3}\s*[–-]\s*(\d{1,3})\b(?: tuổi)?\s*[,;/|]\s*(?:và )?\1\s*[–-]\s*\d{1,3}\b",
+                cam=True))),
+    "8.1": (("cong_cu", "quy_trinh", "bien_so", "sai_so", "bang_bien"), "bat_buoc",
+            "Nêu cách theo dõi và giữ phương pháp chẩn đoán/đo trong ngưỡng chất lượng: hiệu chuẩn, nội kiểm, ngoại "
+            "kiểm, "
+            "công nhận phòng xét nghiệm; với thang đo là độ tin cậy của thang.",
+            (_y("kiểm soát chất lượng phương pháp đo",
+                r"nội kiểm|ngoại kiểm|hiệu chuẩn|\bIDMS\b|ISO\s*15189|kiểm soát chất lượng (xét nghiệm|phòng xét "
+                r"nghiệm|"
+                r"thiết bị|phép đo)|kiểm định (thiết bị|máy|cân|huyết áp kế)|công nhận (phòng )?xét nghiệm|"
+                r"(Cronbach|độ tin cậy (nội tại|của thang))(?![^.\n]*(không thuộc phạm vi|không áp dụng))"),)),
+    "10.1a-a": (("co_mau",), "bat_buoc", "Giám sát lai: nêu có tính hiệu ứng thiết kế vào cỡ mẫu không và tính thế "
+                                         "nào.",
+                (_y("hiệu ứng thiết kế", r"hiệu (ứng|quả) thiết kế|design effect|\bDEFF\b"),),
+                _EPIC_GIAM_SAT_LAI, "giám sát lai"),
+    "10.1a-b": (("co_mau", "chon_mau", "phan_tich"), "bat_buoc", "Giám sát lai: giải thích trọng số mẫu nếu có.",
+                (_y("trọng số mẫu", r"trọng số"),), _EPIC_GIAM_SAT_LAI, "giám sát lai"),
+    "11.1a": (("phan_tich", "bien_so"), "bat_buoc",
+              "Giám sát trọng điểm: nêu hệ số hiệu chỉnh cho báo cáo thiếu, chẩn đoán thiếu.",
+              (_y("hệ số hiệu chỉnh", _cung_cau(r"hiệu chỉnh", r"báo cáo thiếu|chẩn đoán thiếu|bỏ sót|độ (bao )?phủ|độ "
+                                                               r"nhạy|tỷ lệ tham gia")),),
+              _EPIC_GIAM_SAT_DIEM, "giám sát trọng điểm hoặc giám sát lai"),
+    "11.1b": (("phan_tich", "bien_so"), "bat_buoc", "Giám sát trọng điểm: nêu cách xác định từng hệ số hiệu chỉnh.",
+              (_y("cách xác định hệ số", _cung_cau(r"hệ số hiệu chỉnh", r"lấy từ|ước (tính|lượng)|tính (từ|bằng)|khảo "
+                                                                      r"sát|\[\d")),),
+              _EPIC_GIAM_SAT_DIEM, "giám sát trọng điểm hoặc giám sát lai"),
+    "12.1": (("phan_tich",), "bat_buoc",
+             "Nêu cách tính tỷ lệ và khoảng tin cậy (hoặc độ bất định khác), kèm phần mềm và phiên bản.",
+             (_y("cách tính tỷ lệ kèm độ bất định", _cung_cau(r"t[ỷỉ] lệ|prevalence|incidence", _EPIC_BAT_DINH, 240)),
+              _y("phần mềm kèm phiên bản", r"(\bR\b|SPSS|Stata|\bSAS\b|Python|Epi "
+                                           r"?Info|MedCalc|jamovi|JASP)[^\n]{0,60}?"
+                                           r"(\b\d+(\.\d+)+\b|phiên bản \d+|\b\d{2}\b)"))),
+    "14.1a": (("du_kien_kq", "dia_diem", "han_che", "ban_luan", "sai_so"), "ke_hoach",
+              "Lên kế hoạch nêu hoàn cảnh ảnh hưởng tới số ca, hệ thống ghi nhận hoặc quần thể trong thời gian "
+              "nghiên cứu "
+              "(mùa, dịch khác, đổi danh mục xét nghiệm hay phần mềm…), hoặc nói rõ là không có.",
+              (_y("hoàn cảnh ảnh hưởng tới số ca hay việc ghi nhận",
+                  _cung_cau(r"(theo|yếu tố) mùa|mùa (dịch|mưa|khô)|dịch (bệnh|khác|COVID|cúm|sốt)|thiên tai|"
+                            r"gián đoạn|(thay )?đổi (danh mục|quy trình|phần mềm|mã|hướng dẫn)|ngày bắt đầu triển khai|"
+                            r"danh mục xét nghiệm|hoàn cảnh",
+                            r"kết quả|t[ỷỉ] lệ|diễn giải|ảnh hưởng|báo cáo|số ca", 240)),)),
+    "14.1b": (("du_kien_kq", "dia_diem", "han_che", "phan_tich"), "ke_hoach",
+              "Quần thể dân cư: lên kế hoạch nêu biến động dân số có thể làm lệch ước lượng.",
+              (_y("biến động dân số", r"biến động dân số|di (cư|dân)|nhập cư|xuất cư|tạm trú"),),
+              _EPIC_DAN_CU, "mẫu số là quần thể dân cư hoặc người-năm"),
+    "15.1": (("du_kien_kq",), "ke_hoach",
+             "Lên kế hoạch báo cáo số ca của toàn bộ quần thể nghiên cứu, rồi theo phân nhóm liên quan.",
+             (_y("số ca của toàn mẫu", r"tần số|số (ca|người|lượng|trường hợp)|\bn\s*\(\s*%\s*\)|n/N|\bn/|…\s*/\s*…"),
+              _y("theo phân nhóm", r"theo (từng )?(nhóm|tuổi|giới|nơi (ở|cư trú)|phòng khám|địa bàn|khu vực|trình độ)|"
+                                   r"(phân tích|kết quả) phân nhóm|nhóm nhỏ|nhóm tuổi"))),
+    "15.2": (("du_kien_kq", "phan_tich", "bang_bien", "cong_cu", "phieu"), "ke_hoach",
+             "Báo cáo cả ô có số đếm bằng 0 và phân biệt với thiếu số liệu.",
+             (_y("số 0 phân biệt với thiếu số liệu",
+                 _cung_cau(r"số đếm (bằng )?(0|không)\b|số 0\b|giá trị 0\b|bằng 0\b|\b0 (ca|trường hợp|người)\b",
+                           r"thiếu|khuyết|không (đo|ghi|làm|có dữ liệu)", 160)),)),
+    "16.1": (("du_kien_kq", "phan_tich"), "ke_hoach", "Lên kế hoạch báo cáo tử số và mẫu số thô của mỗi tỷ lệ.",
+             (_y("tử số và mẫu số", r"tử số|mẫu số|n/N|…\s*/\s*…|trên tổng số"),)),
+    "16.2": (("du_kien_kq", "phan_tich"), "ke_hoach",
+             "Lên kế hoạch báo cáo tỷ lệ chưa hiệu chỉnh (và hiệu chỉnh nếu có) kèm độ bất định.",
+             (_y("tỷ lệ kèm độ bất định", _cung_cau(r"t[ỷỉ] lệ|%", _EPIC_BAT_DINH, 240)),)),
+    "19.1": (("han_che", "sai_so", "ban_luan"), "ke_hoach",
+             "Liệt kê sai lệch không khắc phục được và hệ quả lên ước lượng tỷ lệ.",
+             (_y("sai lệch và hướng ảnh hưởng", _cung_cau(r"sai lệch|sai số|không (tham gia|đáp ứng)|từ chối",
+                                                        r"cao hơn|thấp hơn|ước lượng (quá|thấp|cao|non)|đánh giá (quá|"
+                                                        r"thấp|cao)|lệch (về|theo)|làm (tăng|giảm)|ảnh hưởng", 240)),)),
+    "19.2": (("han_che", "sai_so", "ban_luan"), "ke_hoach", "Nêu hạn chế của cách phát hiện ca và của tiêu chuẩn chẩn "
+                                                            "đoán.",
+             (_y("hạn chế của phát hiện ca/chẩn đoán",
+                 _cung_cau(r"chẩn đoán|phát hiện|tiêu chuẩn|xét nghiệm|\bICD|sàng lọc",
+                           r"hạn chế|bỏ sót|không (đủ|xác nhận|phát hiện|xác định|phân biệt)|phân loại sai|sai phân "
+                           r"loại|chưa (xác nhận|đủ)", 240)),)),
+    "19.3": (("han_che", "sai_so", "ban_luan"), "ke_hoach", "Nêu vấn đề chất lượng của nguồn dữ liệu và phép đo.",
+             (_y("chất lượng nguồn dữ liệu/phép đo",
+                 _cung_cau(r"(nguồn |chất lượng )?(dữ liệu|số liệu|hồ sơ|ghi chép)|phép đo|đo lường|tự (báo cáo|khai)",
+                           r"hạn chế|thiếu|không (đầy đủ|đồng nhất|ghi|có)|sai (lệch|sót|số)|phụ thuộc", 200)),)),
+    "19.4": (("han_che", "sai_so", "ban_luan"), "ke_hoach", "Thừa nhận phần quần thể hoặc ca bệnh mà việc thu thập "
+                                                            "không "
+                                                            "bao phủ được.",
+             (_y("phần không bao phủ được",
+                 _cung_cau(r"ngoài (viện|bệnh viện|hệ thống)|" + _EPIC_NOI_KHAC + r"|không (đến|tới|đi) khám|chưa từng "
+                           r"khám|độ (bao )?phủ|không bao (phủ|gồm)",
+                           r"bỏ sót|không (ghi|có|thấy|phản ánh|được|xuất hiện)|thấp hơn|hạn chế|ước lượng|coi là|"
+                           r"đánh giá thấp", 240)),)),
+    "21.1": (("han_che", "ban_luan"), "ke_hoach",
+             "Bàn khả năng suy rộng theo người, nơi và thời gian (nhất là nghiên cứu một năm hoặc ngắn hơn).",
+             (_y("suy rộng theo người", _EPIC_SUY_RONG + r"[^\n]{0,300}(người|quần thể|nhóm)"),
+              _y("suy rộng theo nơi", _EPIC_SUY_RONG + r"[^\n]{0,400}(bệnh viện|cơ sở|khoa|phòng khám|địa bàn|tuyến|"
+                                                      r"vùng)"),
+              _y("suy rộng theo thời gian", _EPIC_SUY_RONG + r"[^\n]{0,600}(năm|giai đoạn|thời gian|cửa sổ|mùa)"))),
+    "21.2": (("ban_luan", "han_che", "du_kien_kq"), "ke_hoach",
+             "Bàn hàm ý của kết quả cho chăm sóc người bệnh, y tế công cộng, chính sách hoặc nghiên cứu tiếp.",
+             (_y("hàm ý của kết quả", _cung_cau(r"hàm ý|ý nghĩa|gợi ý|cơ sở (để|cho)|đề xuất|kiến nghị|khuyến nghị",
+                                               r"thực hành|chăm sóc|điều trị|nghiên cứu (tiếp|sau|tới)|chính sách|quản "
+                                               r"lý|cải (tiến|thiện)|y tế công cộng|quy trình")),)),
+    "21.3": (("ban_luan", "han_che", "du_kien_kq"), "ke_hoach",
+             "Có hàm ý chính sách/quản lý: đặt trong giới hạn của nghiên cứu, viết dễ hiểu cho người ra quyết định.",
+             (_y("hàm ý đặt trong giới hạn", _cung_cau(r"hạn chế|giới hạn|phạm vi|thận trọng|chỉ (áp "
+                                                       r"dụng|dùng|là)|một (cơ "
+                                                      r"sở|trung tâm|bệnh viện)",
+                                                      r"khuyến nghị|kiến nghị|đề xuất|hàm ý|quản lý|chính sách|quyết "
+                                                      r"định", 240)),),
+             _EPIC_CHINH_SACH, "có hàm ý hoặc kiến nghị cho quản lý, chính sách"),
+    "23.1": (("phan_tich", "bang_bien", "danh_muc_ma", "co_mau"), "bat_buoc",
+             "Kèm phụ lục chi tiết phương pháp cần cho việc diễn giải (công thức tính tỷ lệ, danh mục mã, quy tắc).",
+             (_y("chi tiết phương pháp kèm theo", r"công thức|phụ lục [A-Z\d]|danh mục mã|\bICD-?1[01]\b|từ điển dữ "
+                                                  r"liệu"),)),
+    "23.2a": (("pho_bien", "quan_ly_dl"), "bat_buoc",
+              "Khi có thể: nêu cách tiếp cận bộ dữ liệu đã khử định danh đủ để tính lại tỷ lệ, hoặc nêu rõ không "
+              "chia sẻ.",
+              (_y("tiếp cận dữ liệu",
+                  _cung_cau(r"dữ liệu|số liệu", r"chia sẻ|theo yêu cầu|kho (dữ liệu|lưu trữ) (mở|công khai)|"
+                                                r"cung cấp (cho|khi)|công bố", 160)),)),
+    "23.2b": (("quan_ly_dl", "bang_bien", "bien_so", "cong_cu", "phieu"), "bat_buoc",
+              "Khi có thể: giữ giá trị đo gốc để phân loại lại theo tiêu chuẩn mới hơn.",
+              (_y("giữ giá trị đo gốc", r"(giá trị|trị số|kết quả|số đo) (gốc|thô|dạng số|liên tục|cụ thể|bằng số)|"
+                                       r"ghi (nguyên|đúng) (giá trị|trị số|kết quả|số)|"
+                                       r"(eGFR|HbA1c|UACR|creatinin|huyết áp|BMI|đường huyết|điểm)[^\n]{0,80}"
+                                       r"((giá trị|trị số)(?! nội dung)|định lượng|liên tục|số thập phân)"),)),
+    "23.3": (("pho_bien", "quan_ly_dl"), "bat_buoc", "Có giải trình tự gen: nêu nơi gửi dữ liệu trình tự ở dạng mở.",
+             (_y("kho dữ liệu trình tự", r"GenBank|\bSRA\b|\bENA\b|GISAID|kho (dữ liệu )?(mở|công khai)"),),
+             r"giải trình tự (gen|toàn|hệ gen)|(whole[\s-]?)?genome sequenc", "có giải trình tự gen"),
+    "23.4": (("pho_bien", "dao_duc", "quan_ly_dl"), "bat_buoc",
+             "Nêu nơi đăng ký đề cương; không đăng ký thì kèm đề cương làm phụ lục.",
+             (_y("đăng ký hoặc kèm đề cương", DANG_KY + r"|đề cương[^.\n]{0,120}(phụ lục|đính kèm|đăng tải|công "
+                                                        r"bố)"),)),
+}
+
+
 def _nguon_spirit() -> Dict[str, Tuple[str, Optional[str]]]:
     return {ma: (ma, van) for ma, van, _vt in PCI.SPIRIT_2025_ITEMS}
 
@@ -3695,6 +4050,9 @@ BANG: Dict[str, tuple] = {
     "GRRAS 2011": (_GRRAS, lambda: _chi_chu_de(_GRRAS_CHU_DE)),
     # 17/12/2026 — biến thể genetic_association (loại 12/23): phần mở rộng của STROBE, CỘNG chứ không thay
     "STREGA 2009": (_STREGA, lambda: _chi_chu_de(_STREGA_CHU_DE)),
+    # 22/12/2026 — phần mở rộng của STROBE cho nghiên cứu ước lượng tỷ lệ hiện mắc/mới mắc, CỘNG chứ không thay; mức
+    # chặn theo đợt chuẩn (`kiem_chuan_de_cuong_theo_muc.CHUAN_THEO_DOT`)
+    "STROBE-EPIC 2026": (_STROBE_EPIC, lambda: _chi_chu_de(_STROBE_EPIC_CHU_DE)),
 }
 
 
@@ -3704,8 +4062,9 @@ def danh_sach_muc_them(chuan: str) -> Optional[List[MucKiem]]:
         return None
     bang, nguon = BANG[chuan]
     van = nguon()
-    chan = chuan not in CHUAN_CHUA_DOI_CHIEU_GOC and chuan not in CHUAN_DA_DOI_CHIEU_CHUA_CHAN
-    ly_do_khong_chan = CHUAN_DA_DOI_CHIEU_CHUA_CHAN.get(chuan, "")
+    cho_dot = cho_dot_chuan(chuan)  # 22/12/2026: chuẩn thuộc đợt còn dự thảo ⇒ mục thiếu chỉ cảnh báo
+    chan = (chuan not in CHUAN_CHUA_DOI_CHIEU_GOC and chuan not in CHUAN_DA_DOI_CHIEU_CHUA_CHAN) and not cho_dot
+    ly_do_khong_chan = cho_dot or CHUAN_DA_DOI_CHIEU_CHUA_CHAN.get(chuan, "")
     ra = []
     for ma, tc in bang.items():
         phan, muc_do, tieu_chi, yeu_to = tc[:4]

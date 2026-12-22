@@ -1673,6 +1673,40 @@ _CONSORT_BIEN_THE: Dict[str, Dict[str, tuple]] = {
 }
 
 
+# ─────────── STROBE-EPIC 2026 (bài báo ước lượng tỷ lệ hiện mắc/mới mắc) ───────────
+# 22/12/2026: Murthy 2026 (PMID 42475690). Mục 1.1–1.3 chỉ áp ở bài báo (đề cương ghi «bao_cao», không có yếu tố ⇒ «chưa
+# đo được» nếu không ghi đè); mục 15.1, 16.1, 16.2 ở đề cương là kế hoạch ⇒ ở Kết quả phải có SỐ. Mức chặn theo đợt
+# chuẩn giữ nguyên từ mục gốc (`sang_ban_thao`).
+_EPIC_TU_MAU = r"\d+\s*/\s*\d+|\d[\d.,]*\s*(trên|trong) (tổng số )?\d+|\b[nN]\s*=\s*\d+|" + SO_NGUOI
+_EPIC_TY_LE_KTC = TC._cung_cau(r"\d+([.,]\d+)?\s*%|\d+([.,]\d+)?\s*(/|trên)\s*(1\.?000|10\.?000|100\.?000)",
+                               TC._EPIC_BAT_DINH, 160)
+_GHI_DE.update({
+    ("STROBE-EPIC 2026", "1.1"): _g(
+        ("tieu_de", "tom_tat"), "Nhan đề hoặc tóm tắt dùng đúng thuật ngữ tỷ lệ hiện mắc/mới mắc (hoặc tỷ lệ của bệnh "
+                                "nêu tên) khi đó là mục tiêu chính.",
+        (_y("thuật ngữ tỷ lệ hiện mắc/mới mắc", K.TY_LE_MAC_BENH),)),
+    ("STROBE-EPIC 2026", "1.2"): _g(
+        ("tom_tat",), "Tóm tắt nêu cách chọn người tham gia, quần thể, nơi và thời gian.",
+        (_y("cách chọn", r"ngẫu nhiên|liên tiếp|thuận tiện|toàn bộ|chọn mẫu|random|consecutive|convenience|census"),
+         _y("quần thể", r"người (bệnh|dân|lớn|từ|tham gia)|bệnh nhân|trẻ|phụ nữ|adults?|patients?|children|residents?"),
+         _y("nơi", r"[Bb]ệnh viện|[Kk]hoa|phòng khám|tỉnh|thành phố|huyện|xã|hospital|clinic|province|city|district"),
+         _y("thời gian", K.NGAY + r"|\b(19|20)\d{2}\b"))),
+    ("STROBE-EPIC 2026", "1.3"): _g(
+        ("tom_tat",), "Tóm tắt nêu tử số, mẫu số và tỷ lệ kèm độ bất định.",
+        (_y("tử số và mẫu số", _EPIC_TU_MAU, so_lieu=True),
+         _y("tỷ lệ kèm độ bất định", _EPIC_TY_LE_KTC, so_lieu=True))),
+    ("STROBE-EPIC 2026", "15.1"): _g(
+        ("ket_qua",), "Báo cáo số ca của toàn bộ quần thể nghiên cứu, rồi theo phân nhóm liên quan.",
+        (*TC._STROBE_EPIC["15.1"][3], _y("số ca có số", _EPIC_TU_MAU, so_lieu=True))),
+    ("STROBE-EPIC 2026", "16.1"): _g(
+        ("ket_qua",), "Báo cáo tử số và mẫu số thô của mỗi tỷ lệ.",
+        (_y("tử số và mẫu số có số", _EPIC_TU_MAU, so_lieu=True),)),
+    ("STROBE-EPIC 2026", "16.2"): _g(
+        ("ket_qua",), "Báo cáo tỷ lệ chưa hiệu chỉnh (và hiệu chỉnh nếu có) kèm độ bất định.",
+        (_y("tỷ lệ kèm độ bất định", _EPIC_TY_LE_KTC, so_lieu=True),)),
+})
+
+
 def _muc_consort(bien_the: Optional[str] = None) -> List[MucKiem]:
     """Mục CONSORT 2025 của bản thảo; `bien_the` thay yếu tố đơn vị theo `_CONSORT_BIEN_THE` (05/12/2026)."""
     van = {ma: (phan, chu_de, nv) for ma, phan, chu_de, nv in CBC.CONSORT_2025_ITEMS}
@@ -2009,7 +2043,8 @@ def sang_ban_thao(muc: MucKiem, thiet_ke: str) -> Optional[MucKiem]:
                        yeu_to=tuple(replace(y, khi=_pham_vi(y.khi, gd["phan"])) for y in gd["yeu_to"]),
                        ap_dung_khi=_pham_vi(gd["khi"] if gd["khi"] is not None else muc.ap_dung_khi, gd["phan"]),
                        ly_do_dieu_kien=gd["ly_do"] or muc.ly_do_dieu_kien, cung_doan=gd["cung_doan"],
-                       chan=gd["chan"] and muc.chan, ly_do_khong_chan=gd["ly_do_khong_chan"])
+                       chan=gd["chan"] and muc.chan,
+                       ly_do_khong_chan=gd["ly_do_khong_chan"] or muc.ly_do_khong_chan)
     if muc.muc_do == "bao_cao":
         # chưa có tiêu chí bản thảo: bỏ yếu tố ⇒ `cham_muc` báo «chưa đo được» (không đạt suông)
         return replace(muc, phan=("tom_tat",), yeu_to=(), muc_do="bat_buoc")

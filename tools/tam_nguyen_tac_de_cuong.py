@@ -586,6 +586,10 @@ def do_k17(ctx: NguCanh) -> List[KetQuaDo]:
     for r in kq["ket_qua"]:
         if r.trang_thai in ("khong_ap_dung", "bao_cao"):
             continue
+        if KCM.cho_dot_chuan(r.chuan):
+            # 22/12/2026: chuẩn thuộc đợt còn dự thảo CHƯA phải chuẩn của khâu — ô ⚪ của nó sẽ chặn khoá lại G1
+            # (`chuan_khoa.truc_ma_tran`) trước khi bác sĩ duyệt đợt. K17/`canh_bao_k17` vẫn in đủ mục kèm mã đợt.
+            continue
         m = muc_theo_ma.get((r.chuan, r.ma))
         phan_k17 = (m.phan[0] if m and m.phan else "thiet_ke")
         p, nt, ly_do = ANH_XA_K17_PHAN.get(phan_k17, ("thietke", "khoa_hoc", "mục chuẩn theo thiết kế"))
@@ -598,8 +602,6 @@ def do_k17(ctx: NguCanh) -> List[KetQuaDo]:
         chi = list(r.thieu) if r.trang_thai == "thieu" else ([r.ly_do] if r.ly_do else [])
         if r.trang_thai == "canh_bao":
             chi = ["chuẩn chưa đối chiếu bảng gốc — tiêu chí chưa đủ tin cậy để kết luận"] + list(r.thieu)
-        if tt == DO and r.chuan in KCM.CHUAN_CHO_BO_SINH:
-            chi.append("K17 đang chỉ cảnh báo chuẩn này (chờ bộ sinh phủ) — vẫn là mục chuẩn còn thiếu")
         ra.append(_kq(f"K17:{r.chuan}:{r.ma}", f"{r.chuan} mục {r.ma} — {r.chu_de}", p, nt, tt,
                       f"{ly_do} (phần K17 «{phan_k17}»)", chi[:6], True))
     return ra

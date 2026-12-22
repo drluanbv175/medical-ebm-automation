@@ -252,6 +252,9 @@ _CHUAN_THI_HANH_DE_CUONG = (
      'chuẩn báo cáo hệ thi hành ở đề cương (K17 · biến thể thiết kế)'),
     ('STROBE-Equity 2025', '40903054', '10.1136/bmj-2024-083882',
      'chuẩn báo cáo hệ thi hành ở đề cương (K17 · biến thể thiết kế)'),
+    # 22/12/2026 — nghiên cứu ước lượng tỷ lệ hiện mắc/mới mắc; mức chặn theo đợt DC-20261222-STROBE-EPIC
+    ('STROBE-EPIC 2026', '42475690', '10.7326/ANNALS-25-02412',
+     'đề cương cắt ngang ước lượng tỷ lệ hiện mắc/mới mắc (K17, cộng thêm vào STROBE)'),
     # 13/12/2026 — phần mở rộng có điều kiện (⚪ khi kích hoạt, chưa có bảng mục)
     ('SPIRIT-PRO 2018', '29411037', '10.1001/jama.2017.21903',
      'đề cương thử nghiệm có kết cục do người bệnh báo cáo (K17, có điều kiện)'),
