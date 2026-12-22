@@ -1,0 +1,20 @@
+{
+ "ma": "TD-20261222-v2-34",
+ "phien_ban": 2,
+ "luc": "2026-12-22T13:10:40Z",
+ "ly_do": "Bộ kiểm trước khi đẩy bỏ sót lỗi nhập thư viện ngoài danh sách của chuỗi cổng (lượt CI 51060652983); thêm hai node canh.",
+ "tep": [
+  "tools/kiem_nhanh_truoc_day.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "440fbcb81d9d9f6bf07b188b84546af92de58564"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}
