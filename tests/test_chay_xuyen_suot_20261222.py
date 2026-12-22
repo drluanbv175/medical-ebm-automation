@@ -37,7 +37,7 @@ class Ctx(CXS.NguCanh):
         super().__init__(MA, exports=tmp / "exports", so=CXS.SoBienNhan(tmp / "so.json"), **kw)
         self.khoa, self.thieu_khoa, self.nguong = (None, "chưa khoá"), [], ({"ty_le": 0.01, "loi": ""}, None)
         self.pmid, self.bang = [], _chuoi()
-        self.truoc = ([], [])
+        self.truoc, self.mau = ([], []), {".xlsx": True, ".sav": True}
         self.da_goi = []
 
     def ghi(self, ten, noi_dung="x"):
@@ -69,6 +69,9 @@ class Ctx(CXS.NguCanh):
 
     def kiem_truoc_du_lieu(self):
         return self.truoc
+
+    def mau_khop(self, p):
+        return self.mau[p.suffix]
 
     def vai_ky(self, gate):
         return {"G2": ["IRB"], "G4": ["STATISTICIAN", "PI"], "G5": ["DATA_MANAGER", "PI"],
@@ -218,13 +221,43 @@ def test_viec_nguoi_nhac_khi_doi_du_lieu_va_mau_du_dong(ctx):
     ctx.truoc = ([], ["duyệt 2 công thức"])
     ctx.ghi("G3_checkpoint.json", {"n_adjusted": 1100})
     b = ctx.buoc()
-    assert b.ma == "G5.mau" and b.lenh[-2:] == ["--so-dong", "1700"]
+    assert b.ma == "G5.mau" and b.lenh[-3:] == ["--so-dong", "1700", "--thay-mau-cu"]
     ctx.ghi(f"nhap_lieu/MAU_NHAP_LIEU_{MA}.xlsx")
     b = ctx.buoc()
     assert b.ma == "G5.du_lieu" and any("duyệt 2 công thức" in x for x in b.chi_tiet)
     ctx.nguong = ({"loi": "chưa khai"}, None)
     b = ctx.buoc()
     assert b.ma == "G5.nguong" and any("duyệt 2 công thức" in x for x in b.chi_tiet)
+
+
+@pytest.mark.parametrize("khop", [False, None])
+def test_mau_nhap_cu_hon_tu_dien_khong_bao_gio_duoc_moi_dung(ctx, khop):
+    """C1a 22/12/2026: mẫu 14/11 trong khi từ điển đã đổi — gõ dữ liệu vào đó thì cổng tiếp nhận từ chối."""
+    _du_dau_g5(ctx)
+    mau = ctx.ghi(f"nhap_lieu/MAU_NHAP_LIEU_{MA}.xlsx")
+    ctx.mau[".xlsx"] = khop
+    b = ctx.buoc()
+    assert b.ma == "G5.mau" and "--thay-mau-cu" in b.lenh
+    ctx.so.ghi(b, 0)
+    assert ctx.buoc().ma == "G5.mau"  # lượt trước xong nhưng mẫu vẫn cũ/mất ⇒ dựng lại
+    ctx.so.ghi(b, 3)  # lượt trước hỏng với đúng từ điển này ⇒ không thử mãi, và không mời dùng mẫu cũ
+    b = ctx.buoc()
+    assert b.ma == "G5.du_lieu" and str(mau) not in " ".join(b.chi_tiet)
+
+
+def test_mau_spss_cu_thi_noi_ro(ctx):
+    _du_dau_g5(ctx)
+    ctx.ghi(f"nhap_lieu/MAU_NHAP_LIEU_{MA}.xlsx")
+    ctx.ghi(f"nhap_lieu/MAU_NHAP_LIEU_{MA}.sav")
+    assert not any(".sav" in x for x in ctx.buoc().chi_tiet)
+    ctx.mau[".sav"] = False
+    assert any("(.sav) sinh từ từ điển cũ" in x for x in ctx.buoc().chi_tiet)
+
+
+@pytest.mark.parametrize("ma_buoc", ["G5.so_sanh", "G5.nhan"])
+def test_tep_bi_tu_choi_khong_noi_la_co_o_lech(ctx, ma_buoc):
+    b = CXS.sau_khi_chay(ctx, CXS.Buoc(ma_buoc, "G5", CXS.MAY, "x"), 3, "⛔ tệp sinh từ từ điển khác")
+    assert b.loai == CXS.NGUOI and "chưa kiểm ô nào" in b.viec and "từ điển khác" in b.chi_tiet[0]
 
 
 @pytest.mark.parametrize("g3,n", [({}, 1000), ({"n_total": 385}, 1000), ({"confirmed_n": 1001}, 1600),
@@ -252,11 +285,13 @@ def test_thoi_gian_thu_thap_nam_trong_dieu_kien_khoa(ctx, monkeypatch):
 
 
 # ── kiểm trước khi có dữ liệu: đo bằng chính hàm của G6/G5
-def _truoc(ctx, monkeypatch, *, loi=(), duyet="DA_DUYET", neo=(0, ""), **tep):
+def _truoc(ctx, monkeypatch, *, loi=(), duyet="DA_DUYET", neo=(0, ""), bien=None, **tep):
     import chay_sap_g6 as CS6
+    import doi_chieu_bien_de_cuong as DCB
 
     monkeypatch.setattr(CS6, "doc_dac_ta", lambda _o: {})
     monkeypatch.setattr(CS6, "kiem_dac_ta", lambda _o, _d: {"loi": list(loi), "duyet": duyet})
+    monkeypatch.setattr(DCB, "doi_chieu", lambda _o, _s: bien or DCB.KetQua(study=MA))
     ctx.chay = lambda lenh: ctx.da_goi.append(lenh[0]) or neo
     for ten, nd in tep.items():
         ctx.ghi(ten.replace("__", "."), nd)

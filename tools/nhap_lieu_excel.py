@@ -2220,6 +2220,39 @@ def _nhac_nguong(study: str) -> str:
     return G5Q.nhac_khai_nguong(study, SP.thu_muc_de_tai(study))
 
 
+def mau_khop_tu_dien(study: str, p: Path, tu_dien: str | None = None, ma_thieu: str | None = None) -> bool | None:
+    """Mẫu nhập liệu `p` có sinh từ ĐÚNG từ điển G5 hiện tại không: True · False (từ điển đã đổi sau khi tạo mẫu — gõ
+    dữ liệu vào đó thì cổng tiếp nhận từ chối) · None khi không đọc được dấu (tệp hỏng, không phải mẫu của hệ).
+    22/12/2026: C1a còn mẫu 14/11 trong khi từ điển đã đổi nhiều lần; không khâu nào nói ra trước khi có dữ liệu."""
+    td_p, mt_p = tim_tu_dien(study, tu_dien, ma_thieu)
+    dau = dau_van_tay_dac_ta(ke_hoach_cot(doc_tu_dien_day_du(td_p), SP.doc_ma_thieu(mt_p) if mt_p else [])[0])
+    if Path(p).suffix.lower() == ".sav":  # dấu nằm trong .sps cạnh nó: đọc được mà không cần SPSS
+        try:
+            return dau in Path(p).with_suffix(".sps").read_text(encoding="utf-8")
+        except (OSError, UnicodeDecodeError):
+            return None
+    try:
+        wb = _openpyxl().load_workbook(p, data_only=False, read_only=True)
+        cu = _doc_meta(wb).get("dac_ta_sha256")
+        wb.close()
+    except Exception:  # noqa: BLE001 — tệp hỏng/khoá mật khẩu: không đo được, không coi là khớp
+        return None
+    return cu == dau if cu else None
+
+
+def doi_mau_cu(ra: Path) -> Path:
+    """Dời mẫu cũ (kèm .sps cùng tên) vào `_mau_cu/` cạnh nó — KHÔNG xoá: người có thể đã gõ dữ liệu vào."""
+    kho = ra.parent / "_mau_cu"
+    kho.mkdir(parents=True, exist_ok=True)
+    luc = datetime.now().strftime("%Y%m%d-%H%M%S-%f")
+    moi = kho / f"{ra.stem}_{luc}{ra.suffix}"
+    sps = ra.with_suffix(".sps")
+    ra.rename(moi)
+    if ra.suffix.lower() == ".sav" and sps.is_file():
+        sps.rename(moi.with_suffix(".sps"))
+    return moi
+
+
 def lenh_mau(args) -> int:
     td_p, mt_p = tim_tu_dien(args.study, args.dictionary, args.ma_thieu)
     kiem_dong_bo_de_cuong(args.study, chan=True)
@@ -2228,9 +2261,15 @@ def lenh_mau(args) -> int:
     ra = Path(args.ra).expanduser().resolve() if args.ra else d / "nhap_lieu" / f"MAU_NHAP_LIEU_{args.study}{duoi}"
     if ra.suffix.lower() != duoi:
         raise TuChoi(f"tệp mẫu phải có đuôi {duoi}")
+    if ra.exists() and args.thay_mau_cu:
+        if mau_khop_tu_dien(args.study, ra, args.dictionary, args.ma_thieu) is True:
+            print(f"✓ {ra.name} còn khớp từ điển hiện tại — giữ nguyên.")
+            return MA_OK
+        print(f"↪ {ra.name} sinh từ từ điển cũ — đã dời nguyên vẹn vào {doi_mau_cu(ra)}")
     if ra.exists():
         if not args.ghi_de:
-            raise TuChoi(f"đã có {ra} — KHÔNG ghi đè (có thể đã có dữ liệu). Chọn --ra khác hoặc --ghi-de")
+            raise TuChoi(f"đã có {ra} — KHÔNG ghi đè (có thể đã có dữ liệu). Chọn --ra khác, --thay-mau-cu (dời bản cũ "
+                         "sang _mau_cu/ khi từ điển đã đổi) hoặc --ghi-de")
         cot, _ = ke_hoach_cot(doc_tu_dien_day_du(td_p), SP.doc_ma_thieu(mt_p) if mt_p else [])
         try:
             cu = (
@@ -2709,6 +2748,8 @@ def main(argv: list[str] | None = None) -> int:
     m.add_argument("--so-dong", type=int, default=SO_DONG_MAC_DINH, help="số hàng có kiểm tra nhập (mặc định 1000)")
     m.add_argument("--form", help="chỉ các biểu mẫu này (ngăn cách dấu phẩy)")
     m.add_argument("--ghi-de", action="store_true", help="ghi đè mẫu CHƯA có dữ liệu")
+    m.add_argument("--thay-mau-cu", action="store_true",
+                   help="mẫu sẵn có sinh từ từ điển cũ ⇒ dời vào _mau_cu/ (không xoá) rồi sinh mẫu mới; còn khớp ⇒ giữ")
     m.add_argument(
         "--dang",
         choices=["xlsx", "sav"],

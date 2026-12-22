@@ -220,6 +220,59 @@ def test_mau_khong_ghi_de_tep_da_co_du_lieu(tmp_path, de_tai):
     assert openpyxl.load_workbook(p)["phieu"].cell(N.DONG_DAU, 1).value == "P01"  # dữ liệu còn nguyên
 
 
+def _doi_tu_dien(de_tai: Path) -> None:
+    td = de_tai / f"G5_REDCap_dictionary_{STUDY}.csv"
+    td.write_text(td.read_text(encoding="utf-8").replace("1, Nam | 2, Nữ", "1, Nam | 2, Nữ | 3, Khác"),
+                  encoding="utf-8", newline="\n")
+
+
+def test_mau_khop_tu_dien_noi_dung_ba_trang_thai(tmp_path, de_tai):
+    p = _mau(tmp_path, de_tai)
+    assert N.mau_khop_tu_dien(STUDY, p) is True
+    la = tmp_path / "la.xlsx"
+    openpyxl.Workbook().save(la)
+    (tmp_path / "hong.xlsx").write_bytes(b"khong phai xlsx")
+    assert N.mau_khop_tu_dien(STUDY, la) is None and N.mau_khop_tu_dien(STUDY, tmp_path / "hong.xlsx") is None
+    _doi_tu_dien(de_tai)
+    assert N.mau_khop_tu_dien(STUDY, p) is False
+
+
+def test_mau_sav_khop_tu_dien_doc_dau_trong_sps(tmp_path, de_tai):
+    sav = tmp_path / "m.sav"
+    sav.write_bytes(b"x")
+    assert N.mau_khop_tu_dien(STUDY, sav) is None  # không có .sps cạnh nó ⇒ không đo được
+    sav.with_suffix(".sps").write_text(f"dac_ta {N.dau_van_tay_dac_ta(_cot(de_tai)[0])}", encoding="utf-8",
+                                       newline="\n")
+    assert N.mau_khop_tu_dien(STUDY, sav) is True
+    _doi_tu_dien(de_tai)
+    assert N.mau_khop_tu_dien(STUDY, sav) is False
+
+
+def test_thay_mau_cu_doi_ban_cu_nguyen_ven_roi_moi_dung_ban_moi(tmp_path, de_tai, capsys):
+    """C1a 22/12/2026: mẫu 14/11 cũ hơn từ điển — thay được mà không mất chữ nào người đã gõ."""
+    p = _mau(tmp_path, de_tai)
+    _dien(p, p, [_hop_le("P01")])
+    lenh = ["mau", "--study", STUDY, "--ra", str(p), "--thay-mau-cu"]
+    truoc = p.read_bytes()
+    assert N.main(lenh) == N.MA_OK and p.read_bytes() == truoc  # còn khớp ⇒ không đụng
+    assert not (p.parent / "_mau_cu").exists()
+    _doi_tu_dien(de_tai)
+    assert N.main(lenh) == N.MA_OK
+    cu = list((p.parent / "_mau_cu").glob("mau_*.xlsx"))
+    assert len(cu) == 1 and cu[0].read_bytes() == truoc
+    assert N.mau_khop_tu_dien(STUDY, p) is True and openpyxl.load_workbook(p)["phieu"].cell(N.DONG_DAU, 1).value is None
+    assert str(cu[0]) in capsys.readouterr().out
+
+
+def test_doi_mau_sav_kem_theo_sps(tmp_path):
+    sav = tmp_path / "m.sav"
+    sav.write_bytes(b"d")
+    sav.with_suffix(".sps").write_text("s", encoding="utf-8", newline="\n")
+    moi = N.doi_mau_cu(sav)
+    assert moi.read_bytes() == b"d" and moi.with_suffix(".sps").read_text(encoding="utf-8") == "s"
+    assert not sav.exists() and not sav.with_suffix(".sps").exists()
+
+
 def test_mau_thieu_tu_dien_la_khong_do_duoc(tmp_path, monkeypatch):
     monkeypatch.setattr(SP, "EXPORTS", tmp_path / "exports")
     (tmp_path / "exports" / STUDY).mkdir(parents=True)

@@ -302,6 +302,15 @@ class NguCanh:
                             if isinstance(g3.get(k), (int, float)) and not isinstance(g3.get(k), bool)])
         return min(20000, int(-(-n // 100) * 100))
 
+    def mau_khop(self, p: Path) -> Optional[bool]:
+        """Mẫu nhập liệu sinh từ đúng từ điển hiện tại? None = không đọc được dấu."""
+        import nhap_lieu_excel as NLE  # noqa: PLC0415
+
+        try:
+            return NLE.mau_khop_tu_dien(self.study, p)
+        except Exception:  # noqa: BLE001 — không đo được ≠ khớp
+            return None
+
     def kiem_truoc_du_lieu(self) -> Tuple[List[str], List[str]]:
         """Điều gì sẽ chặn phân tích sau khi có dữ liệu — đo NGAY từ bây giờ, không để lộ ra khi dữ liệu đã khoá.
         Trả (lỗi agent phải sửa, việc người còn phải làm). Chỉ đọc."""
@@ -333,6 +342,14 @@ class NguCanh:
                          "<MÃ_THAM_CHIẾU>", "--ap-dung"]))
             except Exception as exc:  # noqa: BLE001
                 loi.append(f"công thức biến phái sinh: {str(exc)[:240]}")
+        try:
+            import doi_chieu_bien_de_cuong as DCB  # noqa: PLC0415
+
+            kq_bien = DCB.doi_chieu(self.out, self.study)
+            loi += ([f"bộ biến: chưa đối chiếu được với đề cương — {kq_bien.khong_do_duoc}"] if kq_bien.khong_do_duoc
+                    else [f"bộ biến lệch đề cương — {x.bien}: {x.chi_tiet}" for x in kq_bien.lech(DCB.PV_NHAP)][:6])
+        except Exception as exc:  # noqa: BLE001 — không đối chiếu được thì chưa được coi là đồng bộ
+            loi.append(f"bộ biến: không đối chiếu được với đề cương — {str(exc)[:200]}")
         ma, ra = self.chay(["neo_xuyen_cong.py", "kiem", "--study", self.study])
         if ma != 0:
             loi += [f"đồng bộ G3–G4–G6: {x}" for x in _duoi(ra, 8) if CAN_KIEM not in x][:4]
@@ -513,7 +530,8 @@ def buoc_giay(ctx: NguCanh, chuoi: Dict[str, Any]) -> Optional[Buoc]:
         if goi.loai == MAY:
             return goi
         loi, nguoi = ctx.kiem_truoc_du_lieu()
-        b.chi_tiet = [f"gói ký đã dựng: {goi.dau_ra[0]}", *b.chi_tiet,
+        docx = goi.dau_ra[0].with_suffix(".docx")
+        b.chi_tiet = [f"gói ký đã dựng: {docx if docx.is_file() else goi.dau_ra[0]}", *b.chi_tiet,
                       *[f"agent phan-tich-thong-ke sửa trước khi có dữ liệu — {x}" for x in loi],
                       *[f"làm được luôn, không chờ dữ liệu — {x}" for x in nguoi]]
     return b
@@ -606,12 +624,20 @@ def buoc_g5(ctx: NguCanh, chuoi: Dict[str, Any]) -> Optional[Buoc]:
     tho = tho if tho.is_absolute() else ctx.out / tho
     if not tiep.get("raw_readonly_path") or not tho.is_file():
         mau = ctx.out / "nhap_lieu" / f"MAU_NHAP_LIEU_{s}.xlsx"
-        if not mau.is_file() and ctx.so.cu("G5.mau", [td]) is not False:
-            return Buoc("G5.mau", "G5", MAY, "dựng mẫu Excel nhập liệu từ từ điển biến",
-                        ["nhap_lieu_excel.py", "mau", "--study", s, "--so-dong", str(ctx.so_dong_mau())],
-                        dau_vao=[td], dau_ra=[mau])
+        dung_duoc = mau.is_file() and ctx.mau_khop(mau) is True
+        # lượt trước hỏng với đúng từ điển này thì không thử lại mãi; lượt trước xong mà tệp mất/cũ thì dựng lại
+        if not dung_duoc and not (ctx.so.cu("G5.mau", [td]) is False and ctx.so.d["G5.mau"].get("ma_thoat")):
+            return Buoc("G5.mau", "G5", MAY, "dựng mẫu Excel nhập liệu từ từ điển biến hiện tại",
+                        ["nhap_lieu_excel.py", "mau", "--study", s, "--so-dong", str(ctx.so_dong_mau()),
+                         "--thay-mau-cu"], dau_vao=[td], dau_ra=[mau])
+        sav = mau.with_suffix(".sav")
+        if sav.is_file() and ctx.mau_khop(sav) is not True:
+            dung_lai = ["nhap_lieu_excel.py", "mau", "--study", s, "--dang", "sav", "--thay-mau-cu"]
+            nhac.append("mẫu SPSS (.sav) sinh từ từ điển cũ, đừng gõ vào; muốn nhập trong SPSS thì dựng lại: "
+                        + dong_lenh(dung_lai))
         return Buoc("G5.du_lieu", "G5", NGUOI, "đưa dữ liệu thật đã khử định danh vào hệ thống",
-                    chi_tiet=[f"mẫu nhập liệu: {mau}" if mau.is_file() else "chưa dựng được mẫu Excel — dùng tệp CSV",
+                    chi_tiet=[f"mẫu nhập liệu: {mau}" if dung_duoc else
+                              "chưa dựng được mẫu Excel khớp từ điển hiện tại — dùng tệp CSV",
                               "một tệp (Excel, SPSS hoặc CSV): " + dong_lenh(
                                   ["chay_xuyen_suot.py", "chay", "--study", s, "--du-lieu", "<TỆP>"]),
                               "nhập kép: thêm --du-lieu-lan-2 '<TỆP LẦN 2>' để so từng ô trước khi nhận", *nhac])
@@ -912,6 +938,9 @@ def sau_khi_chay(ctx: NguCanh, b: Buoc, ma: int, ra: str) -> Optional[Buoc]:
                     if trong else "sai số VƯỢT ngưỡng đã khai: nhập lại toàn bộ hai lần từ phiếu gốc rồi so lại")
             return Buoc(b.ma, b.cong, NGUOI, viec, chi_tiet=tom_dau_ra_du_lieu(ra)
                         + [f"đo được {do['ty_le']:.4%}, ngưỡng {nguong['ty_le']:.4%}"])
+    if b.ma in CHO_NGUOI_KHI_LOI and ma == 3:  # công cụ từ chối cả tệp: chưa so/kiểm ô nào, đừng nói «có ô lệch»
+        return Buoc(b.ma, b.cong, NGUOI, "tệp dữ liệu bị từ chối, chưa kiểm ô nào — xem lý do rồi chạy lại",
+                    chi_tiet=tom_dau_ra_du_lieu(ra))
     if b.ma in CHO_NGUOI_KHI_LOI:
         return Buoc(b.ma, b.cong, NGUOI, CHO_NGUOI_KHI_LOI[b.ma], chi_tiet=tom_dau_ra_du_lieu(ra))
     if b.ma == "G5.lam_sach" and (ctx.out / "DATA_CLEANING_report.json").is_file():
