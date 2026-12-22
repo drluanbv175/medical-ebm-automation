@@ -3210,6 +3210,16 @@ class TronVong:
                 "đồng ý, gỡ băng nguyên văn và khử định danh trước khi mã hoá.\n",
                 encoding="utf-8", newline="\n")
 
+    def _dong_dau_neo_xuyen_cong(self) -> None:
+        """Vai thống kê viên: soát từng phân tích với SAP rồi đóng dấu neo xuyên cổng lần đầu (22/12/2026) — đúng lệnh
+        của đề tài thật. Đề tài đã mang cờ tổng hợp thì cổng không đòi dấu."""
+        import neo_xuyen_cong as NXC  # noqa: PLC0415
+
+        if NXC.ap_dung_cho(self.out) and not (self.out / NXC.ten_tep(self.study)).exists():
+            self.chay("G6 đóng dấu neo xuyên cổng (đã soát từng phân tích với SAP)", "neo_xuyen_cong.py", "ghi",
+                      "--study", self.study, "--khoi-tao", "--ly-do",
+                      "giả lập: soát từng phân tích của đặc tả với SAP đã khoá, không lệch")
+
     def g6(self) -> None:
         # 22/11/2026: công thức phái sinh (từ calc) duyệt TRƯỚC khi sinh script — 01_cleaning.R tính biến phái sinh bằng
         # đúng công thức đã duyệt (bien_phai_sinh.ma_r), như đề tài thật có _bien-phai-sinh.csv trước G6
@@ -3221,6 +3231,7 @@ class TronVong:
             self._ghi_bang_chung_dinh_tinh()
         dt = self._dac_ta_g6()
         if dt:
+            self._dong_dau_neo_xuyen_cong()
             self.chay("G6 kiểm đặc tả SAP", "chay_sap_g6.py", "kiem", "--study", self.study)
             self.chay("G6 chạy trọn SAP + kiểm chéo SPSS/R", "chay_sap_g6.py", "chay", "--study", self.study,
                       "--kiem-cheo", timeout=7200)

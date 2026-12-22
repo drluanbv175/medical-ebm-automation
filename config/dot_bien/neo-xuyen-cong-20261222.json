@@ -223,7 +223,7 @@
    "tep": "tools/cau_noi_r.py",
    "cu": "    le <- imp$loggedEvents\n",
    "moi": "    le <- NULL\n",
-   "test": "tests/test_cum_it_va_bien_gan_20261222.py::test_that_mice_bo_bien_gan_trung_thi_canh_bao"
+   "test": "tests/test_cum_it_va_bien_gan_20261222.py::test_ma_r_mice_doc_nhat_ky_bo_bien_va_canh_bao"
   },
   {
    "ma": "DT-THEO-DOI",
@@ -240,6 +240,14 @@
    "cu": "    vang = [t for t in vang if t == kc_chinh or not _la_gia_tri_tung_lan_do(thu_muc, t, art_bd)]\n",
    "moi": "    vang = list(vang)\n",
    "test": "tests/test_cum_it_va_bien_gan_20261222.py"
+  },
+  {
+   "ma": "CG-GAN-THAY-DINH-NGHIA",
+   "chot": "[neo xuyên cổng 22/12] miễn khai biến bị thay chỉ cho độ nhạy, không cho kết cục phụ",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "\"vai\") == \"do_nhay\" else set()",
+   "moi": "\"vai\") else set()",
+   "test": "tests/test_neo_xuyen_cong_20261222.py::test_do_nhay_doi_dinh_nghia_khong_doi_khai_bien_bi_thay"
   }
  ]
 }

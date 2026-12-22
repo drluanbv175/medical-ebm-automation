@@ -600,3 +600,25 @@ def test_r_ppo_suy_bien_khong_do_o_trong_thi_van_dung_20261222(tmp_path):
     df["tuoi"] = np.where(df.g1 == 1, 100 + df.index % 7, 30 + df.index % 40).astype(float)
     with pytest.raises(AssertionError, match="không hội tụ"):
         _chay_r("ppo", dict(CO_SO, nguong_brant=1.0, so_lap=5, hat_giong=1), df, tmp_path)
+
+
+# ── Chốt thuần Python trên DÒNG THI HÀNH của khối R (22/12/2026) ──────────────────────────────────────────────────────
+# CI chạy sổ đột biến trên máy không có R: các test hành vi ở trên bị bỏ qua nên đột biến FL-R-* sống sót (PR #750).
+def _ma_r(khoi: str) -> list[str]:
+    """Dòng mã R thi hành (bỏ chú thích đứng riêng hoặc cuối dòng)."""
+    return [d for d in (x.split("  #", 1)[0].strip() for x in khoi.splitlines()) if d and not d.startswith("#")]
+
+
+def test_ma_r_svyolr_dat_ten_phuong_sai_truoc_khi_goi_theo_ten():
+    ma = _ma_r(CNR.R_TRONG_SO)
+    dat = ma.index("if (is.null(rownames(V))) dimnames(V) <- rep(list(c(names(fit$coefficients), names(fit$zeta))), 2)")
+    assert dat < ma.index('se <- sqrt(diag(V))[[".x"]]')
+
+
+def test_ma_r_ppo_chi_tha_hoi_tu_ma_1_khi_co_o_trong_va_bao_vo_cuc():
+    ma = _ma_r(CNR.R_PPO)
+    dk = [d for d in ma if 'stop("không hội tụ")' in d]
+    assert dk == ['if (!(f$convergence$code == 0 || (f$convergence$code == 1 && length(vc) > 0))) '
+                  'stop("không hội tụ")']
+    gan = ma.index("ra[names(vc)] <- vc")
+    assert ma.index("vc <- o_vo_cuc(dd)") < ma.index(dk[0]) < gan and ma[gan + 1] == "ra"
