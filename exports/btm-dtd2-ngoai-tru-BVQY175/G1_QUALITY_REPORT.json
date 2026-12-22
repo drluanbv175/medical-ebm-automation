@@ -1,9 +1,9 @@
 {
   "schema_version": "1.1",
   "contract_version": "G1-2026.1",
-  "status": "DRAFT_READY_NEEDS_HUMAN_REVIEW",
+  "status": "PASS_G1_CONFIRMED",
   "automated_checks_passed": true,
-  "human_confirmation_complete": false,
+  "human_confirmation_complete": true,
   "automatic_criteria": [
     {
       "id": "G1-AUTO-00",
@@ -164,22 +164,20 @@
     {
       "id": "G1-HUMAN-08",
       "label": "Có vai trò, thời điểm rà phương pháp và xác nhận gắn đúng nội dung",
-      "status": "REVIEW",
-      "evidence": "reviewed_by_role=chủ nhiệm; reviewed_at=2026-12-22T05:04:30+07:00; nội dung đã đổi sau khi xác nhận (dấu lúc xác nhận 2c9f530d0a0afcb4 ≠ hiện tại d3abc2ad67271989) — chủ nhiệm đọc lại rồi xác nhận lại",
+      "status": "PASS",
+      "evidence": "reviewed_by_role=chủ nhiệm; reviewed_at=2026-12-23T04:04:27+07:00; xác nhận gắn đúng nội dung hiện tại",
       "action": "Ghi reviewed_by_role, reviewed_at dạng ISO-8601 (không ở tương lai) và dau_van_tay_chot=\"d3abc2ad67271989\" (dấu của các quyết định G1 đang chốt); không cần lưu danh tính."
     }
   ],
-  "pending_actions": [
-    "Ghi reviewed_by_role, reviewed_at dạng ISO-8601 (không ở tương lai) và dau_van_tay_chot=\"d3abc2ad67271989\" (dấu của các quyết định G1 đang chốt); không cần lưu danh tính."
-  ],
+  "pending_actions": [],
   "artifact_manifest": {
-    "A2": {
-      "path": "exports/btm-dtd2-ngoai-tru-BVQY175/G1_A2_PROTOCOL_DESIGN_btm-dtd2-ngoai-tru-BVQY175.md",
-      "sha256": "38cee788fb22e369bb7b76ffe335a0152af615ae5c46b08974cd40cc5006a5c6"
-    },
     "A1b": {
       "path": "exports/btm-dtd2-ngoai-tru-BVQY175/G1_A1b_PROJECT_CHARTER_btm-dtd2-ngoai-tru-BVQY175.md",
       "sha256": "c72f93e573e129de7d032d45be4c95f34a11bcb5171a622ef9c6d269fc527464"
+    },
+    "A2": {
+      "path": "exports/btm-dtd2-ngoai-tru-BVQY175/G1_A2_PROTOCOL_DESIGN_btm-dtd2-ngoai-tru-BVQY175.md",
+      "sha256": "38cee788fb22e369bb7b76ffe335a0152af615ae5c46b08974cd40cc5006a5c6"
     },
     "A2b": {
       "path": "exports/btm-dtd2-ngoai-tru-BVQY175/G1_A2b_EVIDENCE_LEDGER_btm-dtd2-ngoai-tru-BVQY175.md",
@@ -409,6 +407,12 @@
       "scope": "chuẩn báo cáo hệ thi hành ở đề cương (K17 · biến thể thiết kế)",
       "pmid": "40903054",
       "doi": "10.1136/bmj-2024-083882"
+    },
+    {
+      "standard": "STROBE-EPIC 2026",
+      "scope": "đề cương cắt ngang ước lượng tỷ lệ hiện mắc/mới mắc (K17, cộng thêm vào STROBE)",
+      "pmid": "42475690",
+      "doi": "10.7326/ANNALS-25-02412"
     },
     {
       "standard": "SPIRIT-PRO 2018",

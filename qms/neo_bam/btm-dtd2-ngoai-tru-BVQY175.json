@@ -15,7 +15,8 @@
    "v4": "d04a1940271c1e84e0b573fa1089a58556ce988c8efd74b7bcf12c0861ea518a",
    "v5": "297279f7f9320d4a4d07f4ecbcbdec0dbd011ce0f8cdf14750fbf98ec6bbe1fb",
    "v6": "73e872dd51037d2587f54ce8f50f6593980b3b6df08546a472bf564a6a327865",
-   "v7": "013fe2132ff40644acac43112c011b2c6aebc2e4dd4487e1eb66d7ede9111191"
+   "v7": "013fe2132ff40644acac43112c011b2c6aebc2e4dd4487e1eb66d7ede9111191",
+   "v8": "6e0cb61e36b103d8a72b86c5fc3ce5e4e41ae43aaecdbd746bc95819bda9c989"
   },
   "G3": {
    "v1": "98f6c859423dc7c243bb2bcbdb93053934a1b32902dfe6e0f2b2703e441c8df4",
@@ -44,7 +45,8 @@
    "4": "79ede42e7d8a7525",
    "5": "75852fe2d8d140d2",
    "6": "a98140d90ffc0389",
-   "7": "9c1a9c93ecca4195"
+   "7": "9c1a9c93ecca4195",
+   "8": "a46154c9cf854a7e"
   },
   "G3": {
    "1": "5197d24ea530be82",
@@ -54,7 +56,7 @@
  },
  "study": "btm-dtd2-ngoai-tru-BVQY175",
  "vet": {
-  "bam": "9b6f759c3d61d160cf2a62e7bb40ec6115d4b8abcaceadd9861c41e1dd1560c5",
-  "n": 173
+  "bam": "b2ebb6afe3e635355d9547efa70e78abe7fc2be7498287d412a845a89830d7aa",
+  "n": 186
  }
 }

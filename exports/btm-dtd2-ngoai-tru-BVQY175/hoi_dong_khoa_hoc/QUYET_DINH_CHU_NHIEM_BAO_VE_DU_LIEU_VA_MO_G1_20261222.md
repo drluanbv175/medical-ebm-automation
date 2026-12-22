@@ -28,8 +28,9 @@ Một lượt phản biện độc lập đã đọc câu chữ mới; không c�
 | Khoảng trống nghiên cứu, `gate_params.G1.knowledge_gap` | Các nghiên cứu tìm được chủ yếu đo tỷ lệ bệnh thận mạn | … tỷ lệ bệnh thận mạn hoặc albumin niệu tăng |
 
 - Phiếu thay đổi: CAPA-20261222-01 (loại VD-07). Bản 7 giữ nguyên trong kho lưu phiên bản.
-- Dấu vân tay nội dung G1: `2c9f530d0a0afcb4` (bản 7) → `d3abc2ad67271989` (bản 8). Bản trình lúc xin duyệt là `0df3809fb1f083f8`; sau đó chỉ chuyển vị trí mốc 31/12/2026 trong câu lịch, không đổi ngày nào. Chủ nhiệm xác nhận lại rồi khoá bản 8 sau khi thay đổi vào nhánh nền.
+- Dấu vân tay nội dung G1: `2c9f530d0a0afcb4` (bản 7) → `d3abc2ad67271989` (bản 8). Bản trình lúc xin duyệt là `0df3809fb1f083f8`; sau đó chỉ chuyển vị trí mốc 31/12/2026 trong câu lịch, không đổi ngày nào. Chủ nhiệm xác nhận lại 23/12/2026 04:04 rồi tự khoá: G1 bản 8 thay bản 7, G3 chấm sống lại vẫn khoá.
 - Mốc tháng 01/2027 do máy đề xuất, chủ nhiệm xác nhận khi chạy lệnh xác nhận lại G1.
 - Tài liệu sinh lại: đề cương lõi G1 (2 dòng), kế hoạch triển khai G1 (1 dòng), gói đạo đức G2.
+- Bổ sung 23/12/2026: ô số 10 của mẫu đăng ký Hội đồng Y đức còn câu khoảng trống cũ; đã sửa cho khớp câu G1 bản 8 và dựng lại Quyển 2 bản đầy đủ. Ô này không thuộc cổng đang khoá.
 
 Không đổi mục tiêu, kết cục, cỡ mẫu, bộ biến hay kế hoạch phân tích; G0 và G3 giữ nguyên khoá. Cần bác sĩ kiểm chứng.

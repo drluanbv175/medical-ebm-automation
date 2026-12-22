@@ -1,6 +1,6 @@
 # BÁO CÁO CHẤT LƯỢNG G1 — btm-dtd2-ngoai-tru-BVQY175
 
-**Trạng thái:** `DRAFT_READY_NEEDS_HUMAN_REVIEW`
+**Trạng thái:** `PASS_G1_CONFIRMED`
 
 ## Kiểm tra tự động
 | Mã | Tiêu chí | Trạng thái | Bằng chứng |
@@ -31,13 +31,13 @@
 | G1-HUMAN-05 | Estimand đủ 5 thuộc tính khi là RCT | PASS | N/A cho thiết kế không phải RCT |
 | G1-HUMAN-06 | Đề cương lõi, kiểm soát sai lệch và tính khả thi được xác nhận | PASS | protocol_core_confirmed=True; bias_controls_confirmed=True; feasibility_confirmed=True |
 | G1-HUMAN-07 | Khoảng trống và nội dung trích dẫn đã được người thật đọc lại | PASS | evidence_review_confirmed=True; identifiers=92 |
-| G1-HUMAN-08 | Có vai trò, thời điểm rà phương pháp và xác nhận gắn đúng nội dung | REVIEW | reviewed_by_role=chủ nhiệm; reviewed_at=2026-12-22T05:04:30+07:00; nội dung đã đổi sau khi xác nhận (dấu lúc xác nhận 2c9f530d0a0afcb4 ≠ hiện tại d3abc2ad67271989) — chủ nhiệm đọc lại rồi xác nhận lại |
+| G1-HUMAN-08 | Có vai trò, thời điểm rà phương pháp và xác nhận gắn đúng nội dung | PASS | reviewed_by_role=chủ nhiệm; reviewed_at=2026-12-23T04:04:27+07:00; xác nhận gắn đúng nội dung hiện tại |
 
 ## Manifest artifact
 | Artifact | Đường dẫn | SHA-256 |
 |---|---|---|
-| A2 | exports/btm-dtd2-ngoai-tru-BVQY175/G1_A2_PROTOCOL_DESIGN_btm-dtd2-ngoai-tru-BVQY175.md | `38cee788fb22e369bb7b76ffe335a0152af615ae5c46b08974cd40cc5006a5c6` |
 | A1b | exports/btm-dtd2-ngoai-tru-BVQY175/G1_A1b_PROJECT_CHARTER_btm-dtd2-ngoai-tru-BVQY175.md | `c72f93e573e129de7d032d45be4c95f34a11bcb5171a622ef9c6d269fc527464` |
+| A2 | exports/btm-dtd2-ngoai-tru-BVQY175/G1_A2_PROTOCOL_DESIGN_btm-dtd2-ngoai-tru-BVQY175.md | `38cee788fb22e369bb7b76ffe335a0152af615ae5c46b08974cd40cc5006a5c6` |
 | A2b | exports/btm-dtd2-ngoai-tru-BVQY175/G1_A2b_EVIDENCE_LEDGER_btm-dtd2-ngoai-tru-BVQY175.md | `09546825d79c40921ac84623d58a5901384d382aa3d7eba3d3743c8c43b2537a` |
 | A13 | exports/btm-dtd2-ngoai-tru-BVQY175/G1_A13_IMPLEMENTATION_PLAN_btm-dtd2-ngoai-tru-BVQY175.md | `42b8b1a7229834db7ea0e4fd6781b9e814a6d9458597a970a2cd3995a8e97712` |
 | A13b | exports/btm-dtd2-ngoai-tru-BVQY175/G1_A13b_RISK_REGISTER_btm-dtd2-ngoai-tru-BVQY175.md | `e71f2468cba8ee7a218505184c79f15cbc37b9c8c034ef2e1423c2ea58589434` |
@@ -82,6 +82,7 @@
 | SPIRIT-AI 2020 | đề cương thử nghiệm có can thiệp AI (K17) | PMID:32908284; DOI:10.1038/s41591-020-1037-7 |
 | TRIPOD-LLM 2025 | chuẩn báo cáo hệ thi hành ở đề cương (K17 · biến thể thiết kế) | PMID:39779929; DOI:10.1038/s41591-024-03425-5 |
 | STROBE-Equity 2025 | chuẩn báo cáo hệ thi hành ở đề cương (K17 · biến thể thiết kế) | PMID:40903054; DOI:10.1136/bmj-2024-083882 |
+| STROBE-EPIC 2026 | đề cương cắt ngang ước lượng tỷ lệ hiện mắc/mới mắc (K17, cộng thêm vào STROBE) | PMID:42475690; DOI:10.7326/ANNALS-25-02412 |
 | SPIRIT-PRO 2018 | đề cương thử nghiệm có kết cục do người bệnh báo cáo (K17, có điều kiện) | PMID:29411037; DOI:10.1001/jama.2017.21903 |
 | CONSORT Pilot 2016 | thử nghiệm ngẫu nhiên thí điểm/khả thi (K17, có điều kiện) | PMID:27777223; DOI:10.1136/bmj.i5239 |
 | SAGER 2016 | phân tích/so sánh theo giới tính và giới (K17, có điều kiện) | PMID:29451543; DOI:10.1186/s41073-016-0007-6 |
