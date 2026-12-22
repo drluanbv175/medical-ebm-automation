@@ -1,5 +1,5 @@
 # A3, HỒ SƠ ĐẠO ĐỨC & ĐĂNG KÝ NGHIÊN CỨU | btm-dtd2-ngoai-tru-BVQY175
-> Tạo tự động: 2026-12-21 22:23 | Theo Helsinki (WMA, bản sửa 2024) · ICH-GCP E6(R3) · TT43/2024/TT-BYT · Luật 91/2025/QH15
+> Tạo tự động: 2026-12-22 17:53 | Theo Helsinki (WMA, bản sửa 2024) · ICH-GCP E6(R3) · TT43/2024/TT-BYT · Luật 91/2025/QH15
 > [BẢN NHÁP TỰ ĐỘNG — DRAFT Phiên bản 1.0 chờ phê duyệt]
 > Cần bác sĩ/chủ nhiệm kiểm chứng, chỉnh sửa và ký trước khi nộp Hội đồng đạo đức.
 
@@ -359,16 +359,16 @@ Tên đề tài: Thực trạng phát hiện và điều trị bảo vệ thận
 Chủ nhiệm: Nguyễn Hà Luân
 Ngày: 2026-11-18
 
-ĐIỀU KIỆN MIỄN (CIOMS 2016 Hướng dẫn 10, phải thoả CẢ BA; Hội đồng quyết):
-☐ (i) Nghiên cứu không khả thi hoặc không thực hiện được nếu không miễn — Lập luận: Người bệnh trong mẫu có ít
- nhất 2 lượt khám tại Khoa Khám bệnh trong năm 2026 nên về nguyên tắc vẫn có thể liên lạc, nhưng yêu cầu đồng
- ý làm mất tính hợp lệ khoa học của đề tài: mẫu chỉ còn gồm người liên lạc được và đồng ý, trong khi nhóm này
- có thể khác nhóm từ chối hoặc không liên lạc được về chính các đại lượng đề tài cần đo (mức độ được theo dõi,
- được xét nghiệm và được kê đơn bảo vệ thận). Khi đó tỷ lệ ước lượng không còn đại diện cho mẫu ngẫu nhiên đã
- chọn từ khung mẫu, và không xác định trước được chiều sai lệch. Người bệnh cũng có thể đã chuyển nơi theo dõi
- hoặc ngừng đến khám sau cửa sổ dữ liệu. Ngoài ra, muốn liên lạc thì nhóm nghiên cứu phải truy xuất thêm số
- điện thoại, địa chỉ của người bệnh, là những thông tin phiếu thu thập không ghi, nên việc xin đồng ý lại làm
- tăng nguy cơ lộ thông tin so với chỉ trích dữ kiện lâm sàng.
+ĐIỀU KIỆN MIỄN (CIOMS 2016 Hướng dẫn 10, phải thoả CẢ BA; kèm trường hợp miễn của Thông tư 43; Hội đồng quyết):
+☐ (i) Nghiên cứu không khả thi hoặc không thực hiện được nếu không miễn — Lập luận: Một phần người bệnh trong
+ mẫu có thể liên lạc được, nhưng không thể lấy sự chấp thuận của toàn bộ mẫu ngẫu nhiên: sau cửa sổ dữ liệu,
+ khó tránh khỏi có người đã chuyển nơi theo dõi, ngừng đến khám, không còn liên lạc được hoặc đã tử vong. Nếu
+ chỉ dùng hồ sơ của người liên lạc được và đồng ý, đề tài mất tính hợp lệ khoa học, vì nhóm này có thể khác
+ nhóm từ chối hoặc không liên lạc được về chính các đại lượng đề tài cần đo (mức độ được theo dõi, được xét
+ nghiệm và được kê đơn bảo vệ thận). Khi đó tỷ lệ ước lượng không còn đại diện cho mẫu ngẫu nhiên đã chọn từ
+ khung mẫu, và không xác định trước được chiều sai lệch. Ngoài ra, muốn liên lạc thì nhóm nghiên cứu phải truy
+ xuất thêm số điện thoại, địa chỉ của người bệnh, là những thông tin phiếu thu thập không ghi, nên việc xin
+ đồng ý lại làm tăng nguy cơ lộ thông tin so với chỉ trích dữ kiện lâm sàng.
 ☐ (ii) Nghiên cứu có giá trị xã hội quan trọng — Lập luận: Kết quả cung cấp số liệu nền tại cơ sở về mức độ
  phát hiện bệnh thận mạn và điều trị bảo vệ thận ở người ĐTĐ típ 2 điều trị ngoại trú so với KDIGO 2022, KDIGO
  2024 và ADA 2026, làm căn cứ cho hoạt động cải tiến chất lượng phát hiện sớm và điều trị bệnh thận mạn tại
@@ -376,6 +376,14 @@ Ngày: 2026-11-18
 ☐ (iii) Nguy cơ không vượt mức tối thiểu đối với người tham gia và nhóm của họ — Lập luận: Nghiên cứu không
  can thiệp, không tiếp xúc người bệnh và không làm thay đổi chăm sóc; nguy cơ duy nhất là lộ thông tin cá
  nhân, được giảm thiểu bằng các biện pháp bảo mật nêu dưới đây.
+☐ Đối chiếu trường hợp miễn theo Điều 7 khoản 1 điểm b Thông tư 43/2024/TT-BYT — Lập luận: Thông tư cho phép
+ Hội đồng chấp thuận việc miễn trong hai trường hợp: cần bảo mật thông tin tuyệt đối cho người tham gia nghiên
+ cứu, hoặc không thể lấy sự chấp thuận từ người tham gia hoặc người đại diện hợp pháp; cả hai đều trên cơ sở
+ cân nhắc đầy đủ lợi ích, nguy cơ và các biện pháp bảo vệ người tham gia. Đề tài đề nghị Hội đồng xem xét theo
+ trường hợp thứ hai, với lý do nêu ở điều kiện thứ nhất (không thể lấy sự chấp thuận của toàn bộ mẫu ngẫu
+ nhiên); lợi ích, nguy cơ và biện pháp bảo vệ nêu ở điều kiện thứ hai, điều kiện thứ ba và phần cam kết. Hội
+ đồng quyết định trường hợp này có thoả điều kiện của Thông tư hay không; trước khi có quyết định, nhóm nghiên
+ cứu không truy cập dữ liệu người bệnh cho đề tài.
 
 ĐẶC ĐIỂM DỮ LIỆU VÀ CAN THIỆP (mô tả đúng để Hội đồng xét):
 ☑ Dùng hồ sơ có sẵn, GIẢ DANH HOÁ (chưa ẩn danh hoàn toàn cho tới khi huỷ bảng nối): Phiếu chỉ mang mã nghiên cứu, không ghi trường định danh nào của người bệnh; Bác sĩ phụ trách chính chỉ ghi bằng mã giả danh (BS-01, BS-02…), không ghi họ tên hay mã nhân viên lên phiếu hoặc hệ nhập liệu; Bảng nối mã nghiên cứu với mã người bệnh lưu riêng trong tệp mã hoá, chỉ chủ nhiệm giữ, huỷ sau khi khoá dữ liệu; Bảng mã bác sĩ nối mã giả danh với bác sĩ của Khoa Khám bệnh, lưu, giữ và huỷ như bảng nối mã người bệnh (tệp mã hoá riêng, chỉ chủ nhiệm giữ, huỷ sau khi khoá dữ liệu); không đưa vào hệ nhập liệu hay tệp phân tích

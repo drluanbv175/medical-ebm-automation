@@ -1,10 +1,10 @@
 {
  "dan_xuat": [
   {
-   "bam": "1d78ee19f5fa210e",
-   "ly_do": "Bản kế hoạch phân tích để nộp (đã gộp ở PR y khoa 745) đối chiếu từng mục, số và tên biến với SAP 1.6 ngày 22/12/2026, không lệch; khác bản soát trước đúng một câu quy ước làm tròn, cùng số",
+   "bam": "0275637a655a8a87",
+   "ly_do": "Quyết định chủ nhiệm 22/12/2026 «Duyệt sửa cả 3 điiêrm trong 2 đề cương»: phiếu rút theo yêu cầu được cộng vào số phiếu nộp (đếm ở _so-rut-du-lieu.csv, khoá so_phieu_rut) — đặc tả MO_dap_ung đã khai tep_rut và khoa_rut, bản nộp đã sửa cùng câu; không đổi phân tích nào khác",
    "ngay_soat": "2026-12-22",
-   "sap": "255dfa4b02aa2510",
+   "sap": "0444bd8c76ea6749",
    "tep": "KE_HOACH_PHAN_TICH_THONG_KE_hai-long-benh-nhan-C1a-BVQY175.md"
   }
  ],
@@ -356,9 +356,14 @@
      "bam": "9141bb3a45981458",
      "cau": "- **Tập phân tích mở rộng:** mọi phiếu có G1, không áp ngưỡng (2) và (3) của `PhieuHopLe` — tính lại tỷ lệ hài lòng chung (Mục tiêu 1) và cOR thời gian chờ (Mục tiêu 2), so với kết quả trên phiếu hợp lệ",
      "sap_muc": "§9"
+    },
+    {
+     "bam": "9ddcbaf6d8abc694",
+     "cau": "Người tham gia có thể dừng bất cứ lúc nào trước khi bỏ phiếu vào hòm; sau đó, trong thời gian Phòng CNTT/QLCL còn giữ bảng đối chiếu, có thể yêu cầu rút dữ liệu — bản ghi được xóa theo mã nghiên cứu trước khi khóa cơ sở dữ liệu nên không có mặt trong bất kỳ tập phân tích nào, kể cả tập phân tích mở rộng; sau khi bảng đối chiếu đã hủy thì không rút riêng được (đề cương 2.6.4.3); phiếu dừng giữa chừng xử lý theo ba ngưỡng của `PhieuHopLe` (SAP §1); trình bày: số người đồng ý nhưng không nộp phiếu, số phiếu rút theo yêu cầu và số phiếu bị loại theo từng lý do, mỗi trường hợp tính một lần theo lý do đầu tiên, trong sơ đồ dòng người tham gia _(nguồn: đề cương nộp Phụ lục B mục 8 (quyền rút lui), ghi chú dưới Hình 3.1 (lý do loại và ra khỏi nghiên cứu); SAP §1)_",
+     "sap_muc": "§19"
     }
    ],
-   "ly_do": "Chỉ thêm điều kiện hiện trường trang_thai_ghep_his = 1 cho 9 trường lấy từ HIS (phương án A chủ nhiệm duyệt 22/12/2026): kiểu, mã, phạm vi và nghĩa của biến không đổi; phiếu ghép được HIS nhập như cũ, phiếu không ghép được vốn đã để trống theo G3_BO_BIEN_SO. Không phân tích nào đổi biến, mô hình hay quần thể",
+   "ly_do": "Chỉ đổi câu rút khỏi và mất theo dõi (Gamble 24a–c, SAP §19) theo quyết định chủ nhiệm 22/12/2026 «Duyệt sửa cả 3 điiêrm trong 2 đề cương»: phiếu rút theo yêu cầu được xoá trước khi khoá cơ sở dữ liệu nên không có trong tập phân tích nào, kể cả tập mở rộng. Không phân tích nào đổi biến, mô hình hay quần thể mục tiêu; bản nộp đã sửa cùng câu",
    "muc": "65e7884e7de7932d",
    "ngay_soat": "2026-12-22"
   },
@@ -373,9 +378,14 @@
      "bam": "9141bb3a45981458",
      "cau": "- **Tập phân tích mở rộng:** mọi phiếu có G1, không áp ngưỡng (2) và (3) của `PhieuHopLe` — tính lại tỷ lệ hài lòng chung (Mục tiêu 1) và cOR thời gian chờ (Mục tiêu 2), so với kết quả trên phiếu hợp lệ",
      "sap_muc": "§9"
+    },
+    {
+     "bam": "9ddcbaf6d8abc694",
+     "cau": "Người tham gia có thể dừng bất cứ lúc nào trước khi bỏ phiếu vào hòm; sau đó, trong thời gian Phòng CNTT/QLCL còn giữ bảng đối chiếu, có thể yêu cầu rút dữ liệu — bản ghi được xóa theo mã nghiên cứu trước khi khóa cơ sở dữ liệu nên không có mặt trong bất kỳ tập phân tích nào, kể cả tập phân tích mở rộng; sau khi bảng đối chiếu đã hủy thì không rút riêng được (đề cương 2.6.4.3); phiếu dừng giữa chừng xử lý theo ba ngưỡng của `PhieuHopLe` (SAP §1); trình bày: số người đồng ý nhưng không nộp phiếu, số phiếu rút theo yêu cầu và số phiếu bị loại theo từng lý do, mỗi trường hợp tính một lần theo lý do đầu tiên, trong sơ đồ dòng người tham gia _(nguồn: đề cương nộp Phụ lục B mục 8 (quyền rút lui), ghi chú dưới Hình 3.1 (lý do loại và ra khỏi nghiên cứu); SAP §1)_",
+     "sap_muc": "§19"
     }
    ],
-   "ly_do": "Chỉ thêm điều kiện hiện trường trang_thai_ghep_his = 1 cho 9 trường lấy từ HIS (phương án A chủ nhiệm duyệt 22/12/2026): kiểu, mã, phạm vi và nghĩa của biến không đổi; phiếu ghép được HIS nhập như cũ, phiếu không ghép được vốn đã để trống theo G3_BO_BIEN_SO. Không phân tích nào đổi biến, mô hình hay quần thể",
+   "ly_do": "Chỉ đổi câu rút khỏi và mất theo dõi (Gamble 24a–c, SAP §19) theo quyết định chủ nhiệm 22/12/2026 «Duyệt sửa cả 3 điiêrm trong 2 đề cương»: phiếu rút theo yêu cầu được xoá trước khi khoá cơ sở dữ liệu nên không có trong tập phân tích nào, kể cả tập mở rộng. Không phân tích nào đổi biến, mô hình hay quần thể mục tiêu; bản nộp đã sửa cùng câu",
    "muc": "28ee5e847b3addaa",
    "ngay_soat": "2026-12-22"
   },
@@ -580,8 +590,8 @@
    },
    "cau": [
     {
-     "bam": "9da2c86da386da2b",
-     "cau": "- **Đáp ứng và người từ chối (G1 `non_response_plan`; đề cương 2.5.2, Hình 3.1, Bảng 3.8):** từ sổ theo dõi chọn mẫu và từ chối (không định danh) báo số người được chọn theo từng mã kết quả (đồng ý tham gia; từ chối; không đủ tiêu chuẩn, kể cả chuyển nhập viện hoặc cấp cứu; không vào buồng khám — ngoài khung mẫu; đã hoàn thành lượt khám nhưng không gặp được để mời — đề cương 2.5.2), số người được mời, đồng ý, từ chối; tỷ lệ không gặp được (số không gặp được ÷ số người được chọn đã hoàn thành lượt khám), tỷ lệ đồng ý, hoàn thành phiếu, phiếu hợp lệ và đáp ứng chung (số phiếu hợp lệ ÷ (số được mời cộng số không gặp được)); so sánh người từ chối với người tham gia theo nhóm tuổi, giới, khung giờ — trình bày n (%) hai nhóm cạnh nhau, chỉ mô tả",
+     "bam": "92c8f52f05cbdaad",
+     "cau": "- **Đáp ứng và người từ chối (G1 `non_response_plan`; đề cương 2.5.2, Hình 3.1, Bảng 3.8):** từ sổ theo dõi chọn mẫu và từ chối (không định danh) báo số người được chọn theo từng mã kết quả (đồng ý tham gia; từ chối; không đủ tiêu chuẩn, kể cả chuyển nhập viện hoặc cấp cứu; không vào buồng khám — ngoài khung mẫu; đã hoàn thành lượt khám nhưng không gặp được để mời — đề cương 2.5.2), số người được mời, đồng ý, từ chối; tỷ lệ không gặp được (số không gặp được ÷ số người được chọn đã hoàn thành lượt khám), tỷ lệ đồng ý, hoàn thành phiếu, phiếu hợp lệ và đáp ứng chung (số phiếu hợp lệ ÷ (số được mời cộng số không gặp được)); số phiếu nộp gồm cả phiếu sau đó được rút theo yêu cầu, lấy từ số đếm do người giữ dữ liệu độc lập ghi; so sánh người từ chối với người tham gia theo nhóm tuổi, giới, khung giờ — trình bày n (%) hai nhóm cạnh nhau, chỉ mô tả",
      "sap_muc": "§3"
     },
     {
@@ -590,8 +600,8 @@
      "sap_muc": "§19"
     }
    ],
-   "ly_do": "Chỉ thêm điều kiện hiện trường trang_thai_ghep_his = 1 cho 9 trường lấy từ HIS (phương án A chủ nhiệm duyệt 22/12/2026): kiểu, mã, phạm vi và nghĩa của biến không đổi; phiếu ghép được HIS nhập như cũ, phiếu không ghép được vốn đã để trống theo G3_BO_BIEN_SO. Không phân tích nào đổi biến, mô hình hay quần thể",
-   "muc": "cc2a66ed9c6873ef",
+   "ly_do": "Quyết định chủ nhiệm 22/12/2026 «Duyệt sửa cả 3 điiêrm trong 2 đề cương»: phiếu rút theo yêu cầu được cộng vào số phiếu nộp (đếm ở _so-rut-du-lieu.csv, khoá so_phieu_rut) — đặc tả MO_dap_ung đã khai tep_rut và khoa_rut, bản nộp đã sửa cùng câu; không đổi phân tích nào khác",
+   "muc": "8d1d2fe6c5e53aa5",
    "ngay_soat": "2026-12-22"
   },
   "MO_don_bien_g1": {
@@ -1493,7 +1503,7 @@
    "7971f777d1808518",
    "33eec84ca14378ad",
    "b0dff0b86bb36583",
-   "a8a24226a08e7edf",
+   "9ddcbaf6d8abc694",
    "7d45a240fe4ec8b3",
    "c8af71607608dcc0",
    "2a8b407b20c45932",
@@ -1525,7 +1535,7 @@
    "ecbd1dfb20bfe80b",
    "242d21ce3ebf09e1",
    "c8343dbda2195b2c",
-   "9da2c86da386da2b",
+   "92c8f52f05cbdaad",
    "a1b3455aba978b7e",
    "6fd1e5246fc229da",
    "e414d7a2eedafdd2",

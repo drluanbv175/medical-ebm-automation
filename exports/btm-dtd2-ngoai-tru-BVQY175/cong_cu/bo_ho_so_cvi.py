@@ -49,7 +49,8 @@ KM2 = ("Ngoài các phần hiện có, còn thông tin nào cần cho ba mục t
 # G3 v2 (QĐ-2 ngày 12/12/2026): kết quả creatinin/UACR ghi dạng dài, mỗi kết quả một lần lặp ⇒ trường ngày đại diện cả form.
 DAI_DIEN = {"creat_ngay": "đại diện form lặp kết quả creatinin: creat_ngay, creat_gt",
             "uacr_ngay": "đại diện form lặp kết quả UACR: uacr_ngay, uacr_gt"}
-# QĐ-1 ngày 12/12/2026: lùi ngày nộp tới khi CVI chấm xong — lịch do chủ nhiệm ấn định; None ⇒ in ô [CẦN…].
+# Quyết định 22/12/2026 (thay QĐ-1 ngày 12/12/2026): chấm sau khi nộp Hội đồng, trước khi trích hồ sơ; lịch chấm do chủ
+# nhiệm ấn định; None ⇒ in ô [CẦN…].
 LICH: dict[str, str | None] = {"gui": None, "han_vong1": None, "vong2": None, "chot": None}
 
 
@@ -121,11 +122,11 @@ def _thoi_han() -> str:
     """Câu thời hạn của thư mời; lịch chưa ấn định (QĐ-1) ⇒ ô [CẦN CHỦ NHIỆM ẤN ĐỊNH…], không tự đặt ngày."""
     if all(LICH.values()):
         return (f"Thời hạn: nhận hồ sơ {LICH['gui']}; gửi lại phiếu chấm trước {LICH['han_vong1']}. Mục được sửa sau "
-                f"vòng 1 sẽ gửi lại để chấm vòng 2 ({LICH['vong2']}); kết quả chốt trước {LICH['chot']}, trước khi nộp "
-                "Hội đồng Khoa học, Đạo đức.")
-    return ("Thời hạn: [CẦN CHỦ NHIỆM ẤN ĐỊNH ngày gửi hồ sơ, hạn gửi lại phiếu chấm vòng 1 và lịch chấm vòng 2; ngày "
-            "nộp Hội đồng Khoa học lùi tới khi có kết quả chấm (QĐ-1 ngày 12/12/2026)]. Mục được sửa sau vòng 1 sẽ gửi "
-            "lại để chấm vòng 2; kết quả chốt trước khi nộp Hội đồng Khoa học, Đạo đức.")
+                f"vòng 1 sẽ gửi lại để chấm vòng 2 ({LICH['vong2']}); kết quả chốt trước {LICH['chot']}, trước khi "
+                "trích hồ sơ, và gửi bổ sung cho Hội đồng Khoa học, Hội đồng Y đức.")
+    return ("Thời hạn: [CẦN CHỦ NHIỆM ẤN ĐỊNH ngày gửi hồ sơ, hạn gửi lại phiếu chấm vòng 1 và lịch chấm vòng 2]. "
+            "Mục được sửa sau vòng 1 sẽ gửi lại để chấm vòng 2; kết quả chốt sau khi đề tài đã nộp xét duyệt và trước "
+            "khi trích hồ sơ, rồi gửi bổ sung cho Hội đồng Khoa học, Hội đồng Y đức.")
 
 
 def _o(s: str) -> str:
