@@ -1,0 +1,117 @@
+{
+ "ghi_chu": "22/12/2026 — biểu mẫu Word nộp Hội đồng mở được bằng Word: ngày có xsi:type, tên thẻ đúng chuẩn, khối ký hai cột như mẫu gốc, lệnh kiem báo đỏ khi vỏ gói hỏng.",
+ "dot_bien": [
+  {
+   "ma": "WMD-XSI",
+   "chot": "[Word mở được 22/12] thuộc tính ngày thiếu xsi:type — Word không mở",
+   "tep": "tools/chuan_trinh_bay.py",
+   "cu": "            e.set(_XSI_TYPE, \"dcterms:W3CDTF\")\n",
+   "moi": "            pass\n",
+   "test": "tests/test_ho_so_word_mo_duoc_20261222.py"
+  },
+  {
+   "ma": "WMD-CUA-RA",
+   "chot": "[Word mở được 22/12] cửa ra chung không vá vỏ gói",
+   "tep": "tools/chuan_trinh_bay.py",
+   "cu": "    va_goi_word(doc)  # vỏ gói",
+   "moi": "    0  # vỏ gói",
+   "test": "tests/test_ho_so_word_mo_duoc_20261222.py"
+  },
+  {
+   "ma": "WMD-TREO",
+   "chot": "[Word mở được 22/12] thụt âm ghi vào firstLine thay vì hanging",
+   "tep": "tools/chuan_trinh_bay.py",
+   "cu": "                dung, gia_tri = f\"{_NS_W}hanging\", gia_tri[1:]\n",
+   "moi": "                pass\n",
+   "test": "tests/test_ho_so_word_mo_duoc_20261222.py"
+  },
+  {
+   "ma": "WMD-THE",
+   "chot": "[Word mở được 22/12] tên thẻ có gạch nối không được sửa",
+   "tep": "tools/chuan_trinh_bay.py",
+   "cu": "            e.tag = _ten_dung_chuan(e.tag)\n",
+   "moi": "            pass\n",
+   "test": "tests/test_ho_so_word_mo_duoc_20261222.py"
+  },
+  {
+   "ma": "WMD-DO-NGAY",
+   "chot": "[Word mở được 22/12] bộ đo không thấy thiếu xsi:type",
+   "tep": "tools/chuan_trinh_bay.py",
+   "cu": "                if thieu:\n",
+   "moi": "                if False:\n",
+   "test": "tests/test_ho_so_word_mo_duoc_20261222.py"
+  },
+  {
+   "ma": "WMD-DO-THE",
+   "chot": "[Word mở được 22/12] bộ đo không thấy tên thẻ sai",
+   "tep": "tools/chuan_trinh_bay.py",
+   "cu": "            if sai:\n",
+   "moi": "            if False:\n",
+   "test": "tests/test_ho_so_word_mo_duoc_20261222.py"
+  },
+  {
+   "ma": "WMD-KIEM",
+   "chot": "[Word mở được 22/12] lệnh kiem hồ sơ không gọi bộ đo Word",
+   "tep": "tools/ho_so_hdd_bvqy175.py",
+   "cu": "for x in CTB.loi_goi_word(p)]",
+   "moi": "for x in []]",
+   "test": "tests/test_ho_so_word_mo_duoc_20261222.py"
+  },
+  {
+   "ma": "WMD-KY-M4",
+   "chot": "[Word mở được 22/12] đơn không dựng lại bảng chữ ký",
+   "tep": "tools/ho_so_hdd_bvqy175.py",
+   "cu": "    dan_khoi_ky(doc, (\"Thủ trưởng đơn vị chủ trì\"",
+   "moi": "    (lambda *_a: None)(doc, (\"Thủ trưởng đơn vị chủ trì\"",
+   "test": "tests/test_ho_so_word_mo_duoc_20261222.py"
+  },
+  {
+   "ma": "WMD-KY-THIEU",
+   "chot": "[Word mở được 22/12] thiếu nhãn ký mà vẫn dựng bảng",
+   "tep": "tools/ho_so_hdd_bvqy175.py",
+   "cu": "    if any(p is None for p in trai + phai):\n        return False\n",
+   "moi": "    trai, phai = ([p for p in k if p is not None] for k in (trai, phai))\n",
+   "test": "tests/test_ho_so_word_mo_duoc_20261222.py"
+  },
+  {
+   "ma": "WMD-KY-LE-TRANG",
+   "chot": "[Word mở được 22/12] khối ký nằm lẻ một trang",
+   "tep": "tools/ho_so_hdd_bvqy175.py",
+   "cu": "    con = 2\n",
+   "moi": "    con = 0\n    ps = ps[:0]\n",
+   "test": "tests/test_ho_so_word_mo_duoc_20261222.py"
+  },
+  {
+   "ma": "WMD-KY-CAT",
+   "chot": "[Word mở được 22/12] hàng chữ ký bị cắt qua trang",
+   "tep": "tools/ho_so_hdd_bvqy175.py",
+   "cu": "    trpr.append(OxmlElement(\"w:cantSplit\"))\n",
+   "moi": "    pass\n",
+   "test": "tests/test_ho_so_word_mo_duoc_20261222.py"
+  },
+  {
+   "ma": "WMD-TIEU-NGU",
+   "chot": "[Word mở được 22/12] tiêu ngữ dính hai vế",
+   "tep": "tools/ho_so_hdd_bvqy175.py",
+   "cu": "    dan_tieu_ngu(doc)\n",
+   "moi": "    pass\n",
+   "test": "tests/test_ho_so_word_mo_duoc_20261222.py"
+  },
+  {
+   "ma": "WMD-DE-MUC",
+   "chot": "[Word mở được 22/12] đề mục nằm lẻ cuối trang",
+   "tep": "tools/ho_so_hdd_bvqy175.py",
+   "cu": "            q.paragraph_format.keep_with_next = True\n        so += 1\n",
+   "moi": "            pass\n        so += 1\n",
+   "test": "tests/test_ho_so_word_mo_duoc_20261222.py"
+  },
+  {
+   "ma": "WMD-THUT-TL",
+   "chot": "[Word mở được 22/12] câu trả lời mang thụt treo của mẫu",
+   "tep": "tools/ho_so_hdd_bvqy175.py",
+   "cu": "    _bo_thut(p)  # ô trả lời",
+   "moi": "    0  # ô trả lời",
+   "test": "tests/test_ho_so_word_mo_duoc_20261222.py"
+  }
+ ]
+}

@@ -745,6 +745,71 @@ def _lam_sach_run(r: Any, giu_o_kiem: bool = False) -> None:
         r.text = sach
 
 
+_NS_W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
+_NS_DCTERMS = "{http://purl.org/dc/terms/}"
+_XSI_TYPE = "{http://www.w3.org/2001/XMLSchema-instance}type"
+
+
+def _ten_dung_chuan(ten: str) -> str:
+    """`sz-cs` → `szCs`, `first-line` → `firstLine` (tên thẻ OOXML không bao giờ có gạch nối)."""
+    dau, _, duoi = ten.rpartition("}")
+    return f"{dau}}}" + re.sub(r"-([a-z])", lambda m: m.group(1).upper(), duoi)
+
+
+def va_goi_word(doc: Any) -> int:
+    """Sửa hai lỗi của .docx do `textutil` (macOS) đổi từ .doc; trả số chỗ đã sửa (0 = tệp vốn đúng chuẩn).
+
+    (1) `docProps/core.xml` ghi `dcterms:created/modified` THIẾU `xsi:type="dcterms:W3CDTF"` ⇒ Word 16 báo «Word found
+    unreadable content» và không mở tệp (22/12/2026: Mẫu 4–7 của hai bộ nộp Hội đồng Đạo đức). (2) tên thẻ/thuộc tính có
+    gạch nối (`w:sz-cs`, `w:first-line`) ⇒ Word bỏ qua, mất thụt đầu dòng của mẫu; giá trị âm phải ghi ở `w:hanging`.
+    """
+    so = 0
+    for e in doc.core_properties._element:
+        if isinstance(e.tag, str) and e.tag.startswith(_NS_DCTERMS) and _XSI_TYPE not in e.attrib:
+            e.set(_XSI_TYPE, "dcterms:W3CDTF")
+            so += 1
+    for e in list(doc.element.iter()):
+        if not isinstance(e.tag, str) or not e.tag.startswith(_NS_W):
+            continue
+        if "-" in e.tag.rpartition("}")[2]:
+            e.tag = _ten_dung_chuan(e.tag)
+            so += 1
+        for a in [a for a in e.attrib if a.startswith(_NS_W) and "-" in a.rpartition("}")[2]]:
+            gia_tri = e.attrib.pop(a)
+            dung = _ten_dung_chuan(a)
+            if dung == f"{_NS_W}firstLine" and gia_tri.startswith("-"):
+                dung, gia_tri = f"{_NS_W}hanging", gia_tri[1:]
+            if dung not in e.attrib:
+                e.set(dung, gia_tri)
+            so += 1
+    return so
+
+
+def loi_goi_word(duong: Any) -> list[str]:
+    """Lỗi vỏ gói khiến Word không mở được hoặc bỏ định dạng — đọc thẳng tệp .docx đã ghi, không sửa gì."""
+    import zipfile  # noqa: PLC0415
+
+    from lxml import etree  # noqa: PLC0415
+
+    loi: list[str] = []
+    try:
+        with zipfile.ZipFile(str(duong)) as z:
+            ten = set(z.namelist())
+            if "docProps/core.xml" in ten:
+                thieu = [e.tag.rpartition("}")[2] for e in etree.fromstring(z.read("docProps/core.xml"))
+                         if isinstance(e.tag, str) and e.tag.startswith(_NS_DCTERMS) and _XSI_TYPE not in e.attrib]
+                if thieu:
+                    loi.append(f"thuộc tính ngày {thieu} thiếu xsi:type — Word báo «unreadable content»")
+            sai = {x.rpartition("}")[2] for e in etree.fromstring(z.read("word/document.xml")).iter()
+                   if isinstance(e.tag, str) for x in (e.tag, *e.attrib)
+                   if x.startswith(_NS_W) and "-" in x.rpartition("}")[2]}
+            if sai:
+                loi.append(f"tên thẻ sai chuẩn {sorted(sai)} — Word bỏ qua định dạng")
+    except (OSError, KeyError, zipfile.BadZipFile, etree.XMLSyntaxError) as e:
+        loi.append(f"không đọc được gói Word ({type(e).__name__})")
+    return loi
+
+
 def lam_sach_tai_lieu(doc: Any, giu_hoa: bool = False) -> Any:
     """CHỈ làm sạch ký tự trang trí trong mọi run/ô bảng — KHÔNG đụng font/cỡ.
 
@@ -765,6 +830,7 @@ def lam_sach_tai_lieu(doc: Any, giu_hoa: bool = False) -> Any:
                     for r in p.runs:
                         _lam_sach_run(r, giu_o_kiem=True)
     ap_chuan_chu_vn_tai_lieu(doc, giu_hoa=giu_hoa)  # chuẩn chữ tiếng Việt K11 (06/12/2026) — sau làm sạch
+    va_goi_word(doc)  # vỏ gói đúng chuẩn OOXML — tệp thiếu chuẩn thì Word không mở (22/12/2026)
     return doc
 
 
