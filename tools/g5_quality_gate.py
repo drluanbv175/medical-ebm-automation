@@ -223,6 +223,12 @@ STANDARDS_BASIS = (
         "scope": "NTC-G5-4: bảo vệ dữ liệu cá nhân, khử định danh",
         "url": "https://vanban.chinhphu.vn/?classid=1&docid=214590&pageid=27160&typegroup=",
     },
+    # 22/12/2026 — đọc từ bản gốc (`can_cu_dao_duc.NOI_DUNG_THEO_ND_330`)
+    {
+        "standard": "Nghị định 330/2026/NĐ-CP",
+        "scope": "Hành vi về lưu trữ, khử nhận dạng, tái nhận dạng dữ liệu cá nhân bị xử phạt",
+        "url": "https://vanban.chinhphu.vn/?pageid=27160&docid=219266",
+    },
 )
 
 

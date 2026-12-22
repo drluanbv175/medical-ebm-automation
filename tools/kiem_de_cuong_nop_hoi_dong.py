@@ -1298,6 +1298,18 @@ def canh_bao_k17(out_dir: Path, study: str) -> List[str]:
     return KCM.canh_bao_k17(md, _thiet_ke(Path(out_dir)), KCM.bien_the_cua(Path(out_dir)))
 
 
+def canh_bao_phap_ly(out_dir: Path, study: str) -> List[str]:
+    """Cảnh báo văn bản pháp luật mới (22/12/2026: Luật 54/2026/QH16, Nghị định 330/2026/NĐ-CP) — in kèm, không
+    chặn nộp, không đổi mã thoát. Danh sách và căn cứ: `can_cu_dao_duc.py`."""
+    md_p = Path(out_dir) / (TEN.format(study=study) + ".md")
+    md = _doc(md_p) if md_p.is_file() else None
+    if md is None:
+        return []
+    import can_cu_dao_duc as CCDD  # noqa: PLC0415
+
+    return [f"Pháp lý: {d}" for d in CCDD.canh_bao_van_ban_moi(md)]
+
+
 def loi_k20(out_dir: Path, study: str, loi_truoc: List[str]) -> List[str]:
     """K20 — ô 🔴 của ma trận 8 nguyên tắc do phép đo ngoài K1–K19 (chặn). ⚪ chỉ báo ở `canh_bao_k20`."""
     import tam_nguyen_tac_de_cuong as TNT  # noqa: PLC0415
@@ -1482,7 +1494,8 @@ def main(argv: Optional[List[str]] = None) -> int:
               f"{sk['chi_tiet']['trang_uoc']} trang, băm {sk['chi_tiet']['bam_dat_van_de'][:12]}")
         return 0
     loi = kiem(out_dir, a.study)
-    canh = canh_bao_k20_k21(out_dir, a.study) + canh_bao_k17(out_dir, a.study)
+    canh = (canh_bao_k20_k21(out_dir, a.study) + canh_bao_k17(out_dir, a.study)
+            + canh_bao_phap_ly(out_dir, a.study))
     qd_k14 = cho_qua_muc_tieu(out_dir, a.study)
     if qd_k14 and not any(d.startswith("K14 có ") for d in loi):
         canh.append(f"K14 số mục tiêu: bác sĩ cho qua (TQ-03) lúc {qd_k14.get('luc')} — «{qd_k14.get('ly_do')}»")

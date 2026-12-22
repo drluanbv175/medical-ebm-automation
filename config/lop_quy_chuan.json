@@ -1,6 +1,6 @@
 {
  "schema": "ebm.lop_quy_chuan/1",
- "cap_nhat": "2026-12-16",
+ "cap_nhat": "2026-12-22",
  "mo_ta": "SỔ QUY CHUẨN (Regulatory Layer) — bác sĩ yêu cầu 03/12/2026 «gắn chặt với các chuẩn quốc tế». Mỗi chuẩn: phiên bản, nguồn chính thức, cổng áp dụng, chuỗi phiên bản trong mã (Q4), điều khoản được mã trích dẫn (Q3), ngày + căn cứ rà soát nguồn chính thức (Q5 — chỉ ghi khi ĐÃ đọc được nguồn; chưa đọc được ⇒ null + ghi chú). Kiểm: python3 tools/lop_quy_chuan.py kiem. Không phải ý kiến pháp lý.",
  "han_ra_soat_ngay": 365,
  "chuan": [
@@ -272,6 +272,41 @@
    "bac_uu_tien": 1
   },
   {
+   "ma": "LUAT-54-2026",
+   "ten": "Luật số 54/2026/QH16 — sửa đổi, bổ sung một số điều của sáu luật về y tế, trong đó Điều 3 sửa Luật Khám bệnh, chữa bệnh số 15/2023/QH15",
+   "phien_ban": "Ban hành 21/11/2026 — hiệu lực 01/03/2027",
+   "nguon": "https://vanban.chinhphu.vn/?pageid=27160&docid=220667",
+   "ap_dung_cong": [
+    "G2"
+   ],
+   "khop_co_so": "54/2026/QH16",
+   "phien_ban_trong_ma": [
+    {
+     "tep": "tools/g2_quality_gate.py",
+     "chuoi": "Luật số 54/2026/QH16"
+    },
+    {
+     "tep": "tools/can_cu_dao_duc.py",
+     "chuoi": "Luật số 54/2026/QH16"
+    }
+   ],
+   "dieu_khoan": [
+    "3",
+    "7.1"
+   ],
+   "luu_y_ap_dung": [
+    "Điều 3 (12 khoản) sửa các Điều 28, 48 (khoản 1, 3), 51, 54 (khoản 3 điểm b), 61 (khoản 7 điểm a), 77 (khoản 2), 81 (khoản 1), 93, 94, 110 (khoản 5 điểm b, khoản 7), 113 của Luật 15/2023/QH15; bãi bỏ điểm b, c khoản 2 Điều 53.",
+    "KHÔNG sửa Điều 69 (khai thác hồ sơ bệnh án): đề tài hồi cứu hồ sơ vẫn dẫn khoản 3, 4, 5 Điều 69 như cũ.",
+    "Trước 01/03/2027, dẫn riêng Luật 15/2023/QH15 vẫn đúng. Đề tài còn hoạt động từ 01/03/2027 thì ghi «được sửa đổi, bổ sung bởi Luật số 54/2026/QH16».",
+    "Điều 94 mới (trường hợp phải thử nghiệm lâm sàng: kỹ thuật, phương pháp mới; thiết bị y tế rủi ro trung bình cao, cao) và Điều 93 mới (điều kiện của kỹ thuật, phương pháp mới) áp cho đề tài can thiệp.",
+    "Luật 15/2023/QH15 còn được sửa bởi Luật 112/2025/QH15 (hiệu lực 01/03/2026) và Luật 113/2025/QH15 (hiệu lực 01/07/2026) theo văn bản hợp nhất 26/VBHN-VPQH ngày 26/02/2026 — chưa đưa vào sổ."
+   ],
+   "ngay_ra_soat": "2026-12-22",
+   "can_cu_ra_soat": "Đọc bản ký số trên datafiles.chinhphu.vn (luatso54luatsdbs6luatveyte_final.signed.pdf, 24 trang) ngày 22/12/2026: «Luật số 54/2026/QH16» ban hành 21/11/2026; đọc đủ 12 khoản của Điều 3; Điều 7 khoản 1 «có hiệu lực thi hành từ ngày 01 tháng 3 năm 2027», khoản 2 (khoản 12 Điều 4 từ 01/07/2027); Điều 8 khoản 4, 5 (chuyển tiếp cho cơ sở khám bệnh, chữa bệnh). Dò toàn văn: không có «Điều 69» trong phần sửa Luật Khám bệnh, chữa bệnh.",
+   "khop_can_cu": "54/2026",
+   "bac_uu_tien": 1
+  },
+  {
    "ma": "ND-356-2025",
    "ten": "Nghị định 356/2025/NĐ-CP — bảo vệ dữ liệu cá nhân",
    "phien_ban": "356/2025/NĐ-CP",
@@ -295,6 +330,60 @@
    "nguon": "https://vbpl.vn/van-ban/chi-tiet/nghi-dinh-so-356-2025-nd-cp-quy-dinh-chi-tiet-mot-so-dieu-va-bien-phap-thi-hanh-luat-bao-ve-du-lieu-ca-nhan--187276",
    "can_cu_ra_soat": "vbpl.vn, văn bản gốc: «Số: 356/2025/NĐ-CP — Hà Nội, ngày 31 tháng 12 năm 2025», «Quy định chi tiết một số điều và biện pháp thi hành Luật Bảo vệ dữ liệu cá nhân», trạng thái «Còn hiệu lực», hiệu lực 01/01/2026. Điều 4 khoản 1 điểm d (tình trạng sức khoẻ là dữ liệu nhạy cảm) và khoản 2 (phân quyền giới hạn truy cập) · Điều 28 (nội dung thông báo vi phạm, Mẫu số 08) khớp mã; Điều 23 của Nghị định là trách nhiệm tổ chức kinh doanh dịch vụ xử lý dữ liệu — xác nhận «NĐ 356 Điều 23 = 72 giờ» là căn cứ SAI, đúng như tools/can_cu_dao_duc.py đã chặn (72 giờ ở Luật 91/2025 Điều 23 khoản 1).",
    "khop_can_cu": "356/2025",
+   "bac_uu_tien": 1
+  },
+  {
+   "ma": "ND-330-2026",
+   "ten": "Nghị định 330/2026/NĐ-CP — xử phạt vi phạm hành chính về an ninh mạng, bảo vệ dữ liệu cá nhân",
+   "phien_ban": "Ban hành và hiệu lực 19/08/2026",
+   "nguon": "https://vanban.chinhphu.vn/?pageid=27160&docid=219266",
+   "ap_dung_cong": [
+    "G2",
+    "G5"
+   ],
+   "khop_co_so": "330/2026/NĐ-CP",
+   "phien_ban_trong_ma": [
+    {
+     "tep": "tools/g2_quality_gate.py",
+     "chuoi": "Nghị định 330/2026/NĐ-CP"
+    },
+    {
+     "tep": "tools/g5_quality_gate.py",
+     "chuoi": "Nghị định 330/2026/NĐ-CP"
+    },
+    {
+     "tep": "tools/can_cu_dao_duc.py",
+     "chuoi": "Nghị định 330/2026/NĐ-CP"
+    }
+   ],
+   "dieu_khoan": [
+    "7.1",
+    "44.1.a",
+    "44.1.d",
+    "44.1.đ",
+    "44.3.a",
+    "44.3.b",
+    "44.3.c",
+    "45.1.b",
+    "47.1.b",
+    "47.1.c",
+    "47.2.b",
+    "47.3.b",
+    "51.3.b",
+    "54.3",
+    "55.1.a",
+    "55.1.b"
+   ],
+   "luu_y_ap_dung": [
+    "Mức phạt ở Mục 6 Chương II (Điều 39–71) là của tổ chức; cá nhân bằng một nửa (Điều 7 khoản 1).",
+    "Nghị định không đặt nghĩa vụ mới: nghĩa vụ nằm ở Luật 91/2025/QH15 và Nghị định 356/2025/NĐ-CP. Dùng làm danh sách rà hồ sơ (`can_cu_dao_duc.NOI_DUNG_THEO_ND_330`), không làm căn cứ cho phép xử lý dữ liệu.",
+    "Điều 47 áp khi xử lý dữ liệu không cần đồng ý (đề tài xin miễn đồng thuận); Điều 43, 44, 45 áp khi có đồng thuận.",
+    "Điều 55 khoản 1 điểm a viết «tại trụ sở doanh nghiệp» — bệnh viện công có thuộc diện phải lập hồ sơ đánh giá tác động hay không do bộ phận pháp chế xác định (Điều 21 Luật 91/2025/QH15).",
+    "Điều 62 khoản 2: chia sẻ dữ liệu người bệnh cho bên thứ ba khi chưa có yêu cầu bằng văn bản bị phạt 70–100 triệu đồng (mức tổ chức) — liên quan kế hoạch chia sẻ dữ liệu."
+   ],
+   "ngay_ra_soat": "2026-12-22",
+   "can_cu_ra_soat": "Đọc Công báo số 498 ngày 04/09/2026 (congbaocdn.chinhphu.vn), đối chiếu trang đầu với bản ký số 330_2026_nd-cp trên datafiles.chinhphu.vn, ngày 22/12/2026: «Nghị định số 330/2026/NĐ-CP» ban hành 19/08/2026, Điều 80 hiệu lực từ ngày ký. Đọc nguyên văn Điều 1–4, 7, 39–55, 57, 62, 67, 80, 81; chưa đọc kỹ Điều 56 và 60. Các điểm dẫn trong mã (Điều 44, 45, 47, 51, 54, 55) khớp nguyên văn.",
+   "khop_can_cu": "330/2026",
    "bac_uu_tien": 1
   },
   {
@@ -1700,6 +1789,39 @@
    "ngay_ra_soat": "2026-12-10",
    "can_cu_ra_soat": "PubMed PMID 40903054, 40899932 (siêu dữ liệu đọc 10/12/2026): BMJ 2025, Dewidar O; cùng bản JAMA Netw Open 2025 PMID 40899932 và cs., DOI 10.1136/bmj-2024-083882 — khớp tên và phiên bản chuẩn mà mã thi hành («STROBE-Equity 2025»).",
    "khop_thi_hanh": "STROBE-Equity(?: 2025)?",
+   "bac_uu_tien": 4
+  },
+  {
+   "ma": "STROBE-EPIC-2026",
+   "ten": "STROBE EPIC — reporting of observational studies estimating disease prevalence and incidence",
+   "phien_ban": "STROBE-EPIC 2026",
+   "nguon": "https://doi.org/10.7326/ANNALS-25-02412",
+   "ap_dung_cong": [
+    "G1",
+    "G7"
+   ],
+   "khop_co_so": "STROBE\\-EPIC 2026",
+   "khop_can_cu": "STROBE EPIC",
+   "pmid": [
+    "42475690",
+    "42636454"
+   ],
+   "phien_ban_trong_ma": [
+    {
+     "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
+     "chuoi": "STROBE-EPIC 2026"
+    }
+   ],
+   "dieu_khoan": [],
+   "luu_y_ap_dung": [
+    "47 mục ở 15/22 miền của STROBE và một tiểu miền mới (23); CỘNG THÊM vào STROBE 2007, không thay. Bài gốc viết «STROBE EPIC»; hệ dùng tên «STROBE-EPIC 2026» để đọc thành một chuẩn riêng.",
+    "Hệ áp cho đề cương và bài báo CẮT NGANG có mục tiêu ước lượng tỷ lệ hiện mắc/mới mắc (kể cả biến chứng, tử vong). Thuần tập và giám sát ước lượng tỷ lệ mới mắc thuộc phạm vi của chuẩn nhưng CHƯA nối.",
+    "ĐÍNH CHÍNH của bài (PMID 42636454, doi:10.7326/ANNALS-26-03339, 25/08/2026) CHƯA đọc được nội dung: PubMed không có tóm tắt, trang tạp chí chặn truy cập tự động. Đọc được thì đối chiếu lại bảng mục.",
+    "Mức chặn theo đợt chuẩn DC-20261222-STROBE-EPIC: còn dự thảo thì mục thiếu chỉ cảnh báo."
+   ],
+   "ngay_ra_soat": "2026-12-22",
+   "can_cu_ra_soat": "Đọc toàn văn và Bảng 1 của STROBE EPIC (Murthy S và cs., Ann Intern Med 2026;179(9):1280-1289, PMID 42475690, PMC13571762) qua PubMed Central ngày 22/12/2026: đếm đủ 47 mục (nhan đề 1, tóm tắt 2, đặt vấn đề 1, phương pháp 25, kết quả 6, bàn luận 7, khác 5), khớp bảng tiêu chí `_STROBE_EPIC`. Bản đính chính PMID 42636454: chỉ đọc được siêu dữ liệu.",
+   "khop_thi_hanh": "STROBE-EPIC(?: 2026)?",
    "bac_uu_tien": 4
   },
   {

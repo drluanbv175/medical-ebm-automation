@@ -96,6 +96,38 @@
     "ham": "do_tac_dong"
    },
    "ghi_chu": "Gốc: LH-03 BTM G3 19/12 02:30Z (CAPA-20261219-01) — quyết định «không REDCap — nhập liệu cục bộ» 23/11/2026 ghi riêng từng đề tài, không có sổ máy đọc nên không lan tới bảng bộ biến. Sổ có hai quyết định đều có căn cứ nguyên văn (QD-20261123-NHAP-LIEU-CUC-BO, QD-20261219-PHUONG-AN-B). Đo 20/12 trên cây chính: mọi khoá hiện hành DAT; câu trái chỉ còn ở C1a G5 (chưa khoá)."
+  },
+  {
+   "ma": "DC-20261222-STROBE-EPIC",
+   "ten": "STROBE-EPIC 2026 — đề cương và bài báo cắt ngang ước lượng tỷ lệ hiện mắc/mới mắc phải đủ 47 mục cộng thêm vào STROBE (mục nào có điều kiện thì chỉ áp khi có điều kiện)",
+   "cong": [
+    "G1",
+    "G7"
+   ],
+   "hieu_luc": null,
+   "trang_thai": "du_thao",
+   "duyet": "chờ bác sĩ duyệt — chưa trình gói",
+   "phep_do": {
+    "mo_dun": "kiem_chuan_de_cuong_theo_muc",
+    "ham": "do_tac_dong_strobe_epic"
+   },
+   "ghi_chu": "Đang dự thảo: K17/K18 in mục thiếu dạng cảnh báo kèm mã đợt, ma trận tám nguyên tắc không lập ô, không khoá nào đổi trạng thái. Chuyển sang «hieu_luc» thì mục thiếu CHẶN nộp. Trước khi bật: (1) đọc bản đính chính PMID 42636454 và đối chiếu lại bảng mục; (2) dạy bộ sinh đề cương (`sinh_de_cuong_nop_hoi_dong.py`) viết các mục mới; (3) bổ sung mục còn thiếu ở đề tài đang chạy. Phép đo đọc đề cương nộp hiện hành (ngoài nội dung khoá G1) nên chỉ ra DAT/CHUA_DO, không bao giờ KHONG_DAT."
+  },
+  {
+   "ma": "DC-20261222-LUAT-54-ND-330",
+   "ten": "Luật số 54/2026/QH16 và Nghị định 330/2026/NĐ-CP — hồ sơ đề tài còn hoạt động từ 01/03/2027 dẫn đúng Luật Khám bệnh, chữa bệnh đã sửa đổi; nội dung về dữ liệu cá nhân được rà theo các hành vi bị xử phạt",
+   "cong": [
+    "G2",
+    "G5"
+   ],
+   "hieu_luc": null,
+   "trang_thai": "du_thao",
+   "duyet": "chờ bác sĩ duyệt — chưa trình gói",
+   "phep_do": {
+    "mo_dun": "can_cu_dao_duc",
+    "ham": "do_tac_dong_van_ban_moi"
+   },
+   "ghi_chu": "Hai văn bản có hiệu lực theo luật định, không phụ thuộc việc duyệt đợt; đợt này chỉ quyết định hệ có CHẶN cổng theo chúng hay không. Đang dự thảo: `canh_bao_van_ban_moi` in cảnh báo kèm đề cương nộp và gói ký, không chặn. Chưa thêm mã tiêu chí cổng nào vào `config/nguyen_tac_cong.json` (tệp do bác sĩ duyệt)."
   }
  ]
 }

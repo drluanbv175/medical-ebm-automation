@@ -1,0 +1,229 @@
+{
+ "ghi_chu": "STROBE-EPIC 2026, Luật số 54/2026/QH16, Nghị định 330/2026/NĐ-CP (22/12/2026): kích hoạt đúng phạm vi, chặn theo đợt chuẩn, cảnh báo pháp lý đúng mốc và đúng nhóm đề tài.",
+ "dot_bien": [
+  {
+   "ma": "EPIC-THIET-KE",
+   "chot": "[K17 EPIC] chỉ áp cho cắt ngang",
+   "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
+   "cu": "(\"STROBE-EPIC 2026\", frozenset({\"cross_sectional\"}), uoc_luong",
+   "moi": "(\"STROBE-EPIC 2026\", frozenset({\"cross_sectional\", \"cohort\"}), uoc_luong",
+   "test": "tests/test_strobe_epic_luat54_nd330_20261222.py"
+  },
+  {
+   "ma": "EPIC-QUA-TRINH",
+   "chot": "[K17 EPIC] tỷ lệ của quá trình chăm sóc (được kê, đạt đích) không phải tỷ lệ mắc",
+   "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
+   "cu": "+ _TEN_BENH_TY_LE + _TY_LE_QUA_TRINH)",
+   "moi": "+ _TEN_BENH_TY_LE)",
+   "test": "tests/test_strobe_epic_luat54_nd330_20261222.py"
+  },
+  {
+   "ma": "EPIC-NOI-CHUNG",
+   "chot": "[K17 EPIC] câu nói chung về thiết kế cắt ngang không phải mục tiêu",
+   "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
+   "cu": "_NOI_CHUNG = r\"(?! của một (?:trạng thái|hiện tượng|tình trạng|kết cục|biến cố)(?!\\w))\"",
+   "moi": "_NOI_CHUNG = r\"\"",
+   "test": "tests/test_strobe_epic_luat54_nd330_20261222.py"
+  },
+  {
+   "ma": "EPIC-PR",
+   "chot": "[K17 EPIC] prevalence ratio là số đo liên quan, không phải tỷ lệ hiện mắc",
+   "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
+   "cu": "\\bprevalence\\b(?! ratio)",
+   "moi": "\\bprevalence\\b",
+   "test": "tests/test_strobe_epic_luat54_nd330_20261222.py"
+  },
+  {
+   "ma": "EPIC-PHAM-VI-MUC-TIEU",
+   "chot": "[K17 EPIC] chỉ đọc khối Mục tiêu, không đọc câu trích ở Đặt vấn đề",
+   "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
+   "cu": "return (dieu_kien(\"@muc_tieu:\" + TY_LE_MAC_BENH, md)",
+   "moi": "return (dieu_kien(TY_LE_MAC_BENH, md)",
+   "test": "tests/test_strobe_epic_luat54_nd330_20261222.py"
+  },
+  {
+   "ma": "EPIC-DOT-HONG",
+   "chot": "[K17 EPIC] sổ đợt chuẩn hỏng hoặc mất đợt ⇒ chặn, không nới",
+   "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
+   "cu": "    except (OSError, ValueError):\n        return \"\"\n    if dot.get(\"trang_thai\") != \"du_thao\":",
+   "moi": "    except (OSError, ValueError):\n        return \"sổ đợt hỏng\"\n    if dot.get(\"trang_thai\") != \"du_thao\":",
+   "test": "tests/test_strobe_epic_luat54_nd330_20261222.py"
+  },
+  {
+   "ma": "EPIC-DOT-HIEU-LUC",
+   "chot": "[K17 EPIC] đợt có hiệu lực ⇒ mục thiếu chặn",
+   "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
+   "cu": "    if dot.get(\"trang_thai\") != \"du_thao\":\n        return \"\"",
+   "moi": "    if dot.get(\"trang_thai\") == \"da_xu_ly\":\n        return \"\"",
+   "test": "tests/test_strobe_epic_luat54_nd330_20261222.py"
+  },
+  {
+   "ma": "EPIC-DU-THAO-KHONG-CHAN",
+   "chot": "[K17 EPIC] đợt còn dự thảo ⇒ mục thiếu chỉ cảnh báo",
+   "tep": "tools/tieu_chi_chuan_de_cuong.py",
+   "cu": "and chuan not in CHUAN_DA_DOI_CHIEU_CHUA_CHAN) and not cho_dot",
+   "moi": "and chuan not in CHUAN_DA_DOI_CHIEU_CHUA_CHAN)",
+   "test": "tests/test_strobe_epic_luat54_nd330_20261222.py"
+  },
+  {
+   "ma": "EPIC-CANH-BAO-MA-DOT",
+   "chot": "[K17 EPIC] cảnh báo in mã đợt chuẩn, không in lý do của chuẩn khác",
+   "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
+   "cu": "[{r.ly_do}]\" if r.chuan in CHUAN_THEO_DOT else",
+   "moi": "[{r.ly_do}]\" if r.chuan not in CHUAN_THEO_DOT else",
+   "test": "tests/test_strobe_epic_luat54_nd330_20261222.py"
+  },
+  {
+   "ma": "EPIC-BI-THAY-K17",
+   "chot": "[K17 EPIC] STROBE bị chuẩn biến thể thay thì EPIC không quay lại",
+   "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
+   "cu": "    bi_thay |= {them for them, goc in _CONG_THEM_VAO.items() if goc in bi_thay}\n",
+   "moi": "    bi_thay |= set()\n",
+   "test": "tests/test_strobe_epic_luat54_nd330_20261222.py"
+  },
+  {
+   "ma": "EPIC-K18-LY-DO",
+   "chot": "[K18 EPIC] mục ghi đè của bài báo giữ lý do đợt chuẩn",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "ly_do_khong_chan=gd[\"ly_do_khong_chan\"] or muc.ly_do_khong_chan)",
+   "moi": "ly_do_khong_chan=gd[\"ly_do_khong_chan\"])",
+   "test": "tests/test_strobe_epic_luat54_nd330_20261222.py"
+  },
+  {
+   "ma": "EPIC-K18-SO",
+   "chot": "[K18 EPIC] bài báo phải có tử số, mẫu số bằng số ở Kết quả",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "    (\"STROBE-EPIC 2026\", \"16.1\"): _g(\n        (\"ket_qua\",), \"Báo cáo tử số và mẫu số thô của mỗi tỷ lệ.\",\n        (_y(\"tử số và mẫu số có số\", _EPIC_TU_MAU, so_lieu=True),)),",
+   "moi": "    (\"STROBE-EPIC 2026\", \"16.1\"): _g(\n        (\"ket_qua\",), \"Báo cáo tử số và mẫu số thô của mỗi tỷ lệ.\",\n        (_y(\"tử số và mẫu số có số\", r\"[Tt]ỷ lệ\"),)),",
+   "test": "tests/test_strobe_epic_luat54_nd330_20261222.py"
+  },
+  {
+   "ma": "EPIC-MA-TRAN-DU-THAO",
+   "chot": "[ma trận 8 nguyên tắc] chuẩn của đợt dự thảo không lập ô (ô chưa đo chặn khoá lại G1)",
+   "tep": "tools/tam_nguyen_tac_de_cuong.py",
+   "cu": "        if KCM.cho_dot_chuan(r.chuan):\n",
+   "moi": "        if False and KCM.cho_dot_chuan(r.chuan):\n",
+   "test": "tests/test_strobe_epic_luat54_nd330_20261222.py"
+  },
+  {
+   "ma": "EPIC-PHEP-DO",
+   "chot": "[đợt chuẩn EPIC] mục thiếu ⇒ CHUA_DO, không báo DAT",
+   "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
+   "cu": "    thieu = [r for r in muc if r.trang_thai in (\"thieu\", \"canh_bao\")]\n    dem",
+   "moi": "    thieu = [r for r in muc if r.trang_thai in (\"thieu\",)]\n    dem",
+   "test": "tests/test_strobe_epic_luat54_nd330_20261222.py"
+  },
+  {
+   "ma": "L54-MOC",
+   "chot": "[pháp lý] mốc áp dụng Luật 54/2026 là 01/03/2027",
+   "tep": "tools/can_cu_dao_duc.py",
+   "cu": "HIEU_LUC_LUAT_54 = (2027, 3)",
+   "moi": "HIEU_LUC_LUAT_54 = (2027, 4)",
+   "test": "tests/test_strobe_epic_luat54_nd330_20261222.py"
+  },
+  {
+   "ma": "L54-MOC-SOM-NHAT",
+   "chot": "[pháp lý] cảnh báo nêu mốc sớm nhất từ 01/03/2027",
+   "tep": "tools/can_cu_dao_duc.py",
+   "cu": "return min(ra)[2] if ra else \"\"",
+   "moi": "return max(ra)[2] if ra else \"\"",
+   "test": "tests/test_strobe_epic_luat54_nd330_20261222.py"
+  },
+  {
+   "ma": "L54-DA-DAN",
+   "chot": "[pháp lý] đã dẫn Luật 54/2026 thì thôi cảnh báo",
+   "tep": "tools/can_cu_dao_duc.py",
+   "cu": "if dan_kbcb and moc and \"54/2026\" not in vb:",
+   "moi": "if dan_kbcb and moc:",
+   "test": "tests/test_strobe_epic_luat54_nd330_20261222.py"
+  },
+  {
+   "ma": "L54-DIEU-69",
+   "chot": "[pháp lý] Luật 54/2026 không sửa Điều 69",
+   "tep": "tools/can_cu_dao_duc.py",
+   "cu": "DIEU_KBCB_BI_SUA = (\"28\",",
+   "moi": "DIEU_KBCB_BI_SUA = (\"69\", \"28\",",
+   "test": "tests/test_strobe_epic_luat54_nd330_20261222.py"
+  },
+  {
+   "ma": "ND330-MIEN",
+   "chot": "[pháp lý] nội dung riêng của đề tài xin miễn đồng thuận chỉ áp khi có miễn",
+   "tep": "tools/can_cu_dao_duc.py",
+   "cu": "if khi and (khi == \"mien\") != mien:",
+   "moi": "if khi and (khi == \"mien\") == mien:",
+   "test": "tests/test_strobe_epic_luat54_nd330_20261222.py"
+  },
+  {
+   "ma": "ND330-DINH-KY",
+   "chot": "[pháp lý] đánh giá bệnh định kỳ không phải kiểm tra tuân thủ xử lý dữ liệu",
+   "tep": "tools/can_cu_dao_duc.py",
+   "cu": "(tuần|tháng|quý))[^.\\n]{0,120}(truy cập|bảo mật|dữ liệu cá \"",
+   "moi": "(tuần|tháng|quý))[^.\\n]{0,120}(truy cập|bảo mật|dữ liệu|dữ liệu cá \"",
+   "test": "tests/test_strobe_epic_luat54_nd330_20261222.py"
+  },
+  {
+   "ma": "ND330-TAI-NHAN-DANG",
+   "chot": "[pháp lý] chỉ câu CẤM tái nhận dạng mới là cam kết",
+   "tep": "tools/can_cu_dao_duc.py",
+   "cu": "r\"(không|cấm|nghiêm cấm)[^.\\n]{0,60}(tái (nhận dạng|định danh)|",
+   "moi": "r\"(tái (nhận dạng|định danh)|",
+   "test": "tests/test_strobe_epic_luat54_nd330_20261222.py"
+  },
+  {
+   "ma": "PL-IN-KEM",
+   "chot": "[đề cương nộp] CLI in cảnh báo pháp lý",
+   "tep": "tools/kiem_de_cuong_nop_hoi_dong.py",
+   "cu": "            + canh_bao_phap_ly(out_dir, a.study))",
+   "moi": "            + [])",
+   "test": "tests/test_strobe_epic_luat54_nd330_20261222.py"
+  },
+  {
+   "ma": "PL-GOI-KY",
+   "chot": "[gói ký] mang cảnh báo pháp lý",
+   "tep": "tools/dung_goi_ky.py",
+   "cu": "                + K.canh_bao_phap_ly(ctx.out_dir, ctx.study))",
+   "moi": "                + [])",
+   "test": "tests/test_strobe_epic_luat54_nd330_20261222.py"
+  },
+  {
+   "ma": "PL-PHEP-DO",
+   "chot": "[đợt chuẩn pháp lý] còn điểm cần rà ⇒ CHUA_DO",
+   "tep": "tools/can_cu_dao_duc.py",
+   "cu": "return {\"ket\": \"CHUA_DO\" if thieu else \"DAT\", \"chi_tiet\": [f\"{dau}",
+   "moi": "return {\"ket\": \"DAT\", \"chi_tiet\": [f\"{dau}",
+   "test": "tests/test_strobe_epic_luat54_nd330_20261222.py"
+  },
+  {
+   "ma": "ND330-XOA-DAU",
+   "chot": "[pháp lý] «xóa» và «xoá» là một chữ — bỏ một cách đặt dấu thì đề cương thật bị báo thiếu oan",
+   "tep": "tools/can_cu_dao_duc.py",
+   "cu": "_XOA = r\"(?:xo[áa]|xóa)\"",
+   "moi": "_XOA = r\"(?:xo[áa])\"",
+   "test": "tests/test_strobe_epic_luat54_nd330_20261222.py"
+  },
+  {
+   "ma": "ND330-HUY-DAU",
+   "chot": "[pháp lý] «hủy» và «huỷ» là một chữ",
+   "tep": "tools/can_cu_dao_duc.py",
+   "cu": "_HUY = r\"(?:hu[ỷy]|hủy)\"",
+   "moi": "_HUY = r\"(?:hu[ỷy])\"",
+   "test": "tests/test_strobe_epic_luat54_nd330_20261222.py"
+  },
+  {
+   "ma": "ND330-XEM-XET",
+   "chot": "[pháp lý] «đề nghị xem xét» không phải yêu cầu xem dữ liệu",
+   "tep": "tools/can_cu_dao_duc.py",
+   "cu": "(yêu cầu|đề nghị)[^.\\n]{0,80}(xem(?! xét)|chỉnh sửa",
+   "moi": "(yêu cầu|đề nghị)[^.\\n]{0,80}(xem|chỉnh sửa",
+   "test": "tests/test_strobe_epic_luat54_nd330_20261222.py"
+  },
+  {
+   "ma": "ND330-XOA-KHONG-THAY-XEM",
+   "chot": "[pháp lý] quy trình xoá không thay cho phần xem, chỉnh sửa",
+   "tep": "tools/can_cu_dao_duc.py",
+   "cu": "r\"(xem(?! xét)|chỉnh sửa|cung cấp)[^.\\n]{0,60}",
+   "moi": "r\"(xem(?! xét)|chỉnh sửa|xóa|xoá)[^.\\n]{0,60}",
+   "test": "tests/test_strobe_epic_luat54_nd330_20261222.py"
+  }
+ ]
+}

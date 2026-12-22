@@ -249,7 +249,8 @@ def khau_kiem_de_cuong(ctx: NguCanh) -> Dict[str, Any]:
     chot = "tools/kiem_de_cuong_nop_hoi_dong.py (K1–K21) + tools/so_doc_de_cuong.py"
     try:
         loi = K.kiem(ctx.out_dir, ctx.study)
-        canh = K.canh_bao_k20_k21(ctx.out_dir, ctx.study) + K.canh_bao_k17(ctx.out_dir, ctx.study)
+        canh = (K.canh_bao_k20_k21(ctx.out_dir, ctx.study) + K.canh_bao_k17(ctx.out_dir, ctx.study)
+                + K.canh_bao_phap_ly(ctx.out_dir, ctx.study))
         ps = phai_sinh_cho_ky(ctx.out_dir, ctx.study)
         sd = SDD.trang_thai(ctx.out_dir, ctx.study)
     except Exception as exc:  # noqa: BLE001

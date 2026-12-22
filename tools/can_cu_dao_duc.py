@@ -36,6 +36,10 @@ VĂN]» thay vì đoán số điều.
 """
 from __future__ import annotations
 
+import re
+import unicodedata
+from pathlib import Path
+
 NGAY_DOI_CHIEU = "19/11/2026"
 
 #: Căn cứ đầy đủ — in vào Đơn đề nghị miễn thủ tục đồng thuận nộp Hội đồng.
@@ -122,3 +126,118 @@ def can_cu_sai(van_ban: str) -> bool:
 def can_cu_du_lieu_sai(van_ban: str) -> list:
     """Các căn cứ SAI đã biết về lưu trữ (TT38/2018) và thông báo vi phạm (NĐ 356 Điều 23) còn trong văn bản."""
     return [d for d in DAU_HIEU_CAN_CU_LUU_TRU_SAI + DAU_HIEU_CAN_CU_VI_PHAM_SAI if d in (van_ban or "")]
+
+
+# ── Luật số 54/2026/QH16 và Nghị định 330/2026/NĐ-CP — 22/12/2026 ────────────────────────────────────────────────────
+# Đọc BẢN GỐC (tệp ký số trên datafiles.chinhphu.vn, Công báo số 498 ngày 04/09/2026), không qua nguồn thứ cấp:
+# - Luật số 54/2026/QH16 (21/11/2026) sửa sáu luật; Điều 3 (12 khoản) sửa Luật Khám bệnh, chữa bệnh số 15/2023/QH15:
+#   các Điều 28, 48, 51, 54, 61, 77, 81, 93, 94, 110, 113 và bãi bỏ điểm b, c khoản 2 Điều 53. KHÔNG sửa Điều 69 (khai
+#   thác hồ sơ bệnh án). Hiệu lực 01/03/2027 (Điều 7 khoản 1). Trước ngày đó, chỉ dẫn Luật 15/2023 vẫn đúng.
+# - Nghị định 330/2026/NĐ-CP, Điều 7 khoản 1: Mục 6 Chương II (dữ liệu cá nhân) là mức phạt của TỔ CHỨC, cá nhân bằng
+#   một nửa; ban hành và hiệu lực 19/08/2026. Nghị định không đặt nghĩa vụ mới cho đề tài: nó chỉ rõ hành vi nào trái
+#   nghĩa vụ ĐÃ CÓ (Luật 91/2025, Nghị định 356/2025) thì bị phạt ⇒ dùng làm danh sách rà đề cương.
+# Mọi hàm ở khối này chỉ CẢNH BÁO: không chặn nộp, không đổi tiêu chí cổng.
+
+#: Tháng Luật 54/2026 bắt đầu có hiệu lực (năm, tháng).
+HIEU_LUC_LUAT_54 = (2027, 3)
+#: Cách dẫn Luật Khám bệnh, chữa bệnh cho đề tài còn hoạt động từ 01/03/2027.
+CAN_CU_LUAT_KBCB_TU_01_03_2027 = (
+    "Luật Khám bệnh, chữa bệnh số 15/2023/QH15, được sửa đổi, bổ sung bởi "
+    "Luật số 54/2026/QH16 (Điều 3; Điều 7 khoản 1), hiệu lực từ 01/03/2027"
+)
+#: Điều của Luật 15/2023 bị sửa hoặc bãi bỏ một phần — đề cương dẫn các điều này thì phải đọc lại nội dung mới.
+DIEU_KBCB_BI_SUA = ("28", "48", "51", "53", "54", "61", "77", "81", "93", "94", "110", "113")
+
+#: «xoá/xóa», «huỷ/hủy» — hai cách đặt dấu đều gặp trong đề cương thật.
+_XOA = r"(?:xo[áa]|xóa)"
+_HUY = r"(?:hu[ỷy]|hủy)"
+_MIEN = r"miễn (lấy |thu thập )?(sự |phiếu )?(đồng (ý|thuận)|chấp thuận)|khi không có sự đồng ý"
+#: (mã, nội dung hồ sơ nên nêu, hành vi bị phạt tương ứng, dấu hiệu nhận, "mien" | "dong_thuan" | "" = khi nào áp)
+NOI_DUNG_THEO_ND_330 = (
+    ("tac_dong", "gửi hồ sơ đánh giá tác động xử lý dữ liệu cá nhân cho cơ quan chuyên trách trong 60 ngày kể từ ngày "
+                 "đầu xử lý, hoặc nêu căn cứ không phải lập",
+     "Nghị định 330/2026/NĐ-CP, Điều 55 khoản 1 điểm a, b",
+     r"đánh giá tác động[^\n]{0,900}(60 ngày|(gửi|nộp)[^.\n]{0,80}(Bộ Công an|cơ quan chuyên trách|Cục An ninh mạng)|"
+     r"không (thuộc|phải lập))", ""),
+    ("tai_nhan_dang", "cam kết không tái nhận dạng dữ liệu đã khử nhận dạng",
+     "Nghị định 330/2026/NĐ-CP, Điều 51 khoản 3 điểm b",
+     r"(không|cấm|nghiêm cấm)[^.\n]{0,60}(tái (nhận dạng|định danh)|nhận dạng lại|định danh (lại|ngược)|"
+     r"truy (ngược|lại) danh tính)", ""),
+    ("vi_pham_72_gio", "thông báo cơ quan chuyên trách khi có vi phạm dữ liệu, chậm nhất 72 giờ",
+     "Nghị định 330/2026/NĐ-CP, Điều 54 khoản 3",
+     r"72 giờ|thông báo[^.\n]{0,40}cơ quan chuyên trách|Điều 23 Luật (Bảo vệ dữ liệu|(số )?91/2025)", ""),
+    ("rut_dong_y", "ngừng xử lý khi người tham gia rút đồng ý, trong thời hạn nêu rõ",
+     "Nghị định 330/2026/NĐ-CP, Điều 44 khoản 3 điểm a; Điều 45 khoản 1 điểm b",
+     rf"rút (lại|khỏi|lui)?[^.\n]{{0,160}}(\d+ ngày|ngừng|dừng|{_XOA}|{_HUY})", "dong_thuan"),
+    # Điều 44 đặt thời hạn RIÊNG cho từng quyền (xem, chỉnh sửa, cung cấp: 10 ngày; xoá: 20 ngày) ⇒ dò riêng: đề cương
+    # chỉ nêu quy trình xoá thì phần xem, chỉnh sửa vẫn còn thiếu.
+    ("quyen_xem_sua", "cách gửi yêu cầu xem, chỉnh sửa, cung cấp dữ liệu và thời hạn trả lời",
+     "Nghị định 330/2026/NĐ-CP, Điều 44 khoản 1 điểm a, d, đ; khoản 3 điểm b",
+     r"(yêu cầu|đề nghị)[^.\n]{0,80}(xem(?! xét)|chỉnh sửa|cung cấp)[^.\n]{0,160}\d+ ngày|"
+     r"(xem(?! xét)|chỉnh sửa|cung cấp)[^.\n]{0,60}\d+ ngày[^.\n]{0,80}nhận (được )?yêu cầu", "dong_thuan"),
+    ("quyen_xoa", "cách gửi yêu cầu xoá dữ liệu và thời hạn thực hiện",
+     "Nghị định 330/2026/NĐ-CP, Điều 44 khoản 1 điểm a, d; khoản 3 điểm c",
+     rf"(yêu cầu|đề nghị)[^.\n]{{0,80}}{_XOA}[^.\n]{{0,160}}\d+ ngày|"
+     rf"{_XOA}[^.\n]{{0,60}}\d+ ngày[^.\n]{{0,80}}nhận (được )?yêu cầu", "dong_thuan"),
+    ("kiem_tra_dinh_ky", "kiểm tra, đánh giá định kỳ việc tuân thủ quy trình xử lý dữ liệu",
+     "Nghị định 330/2026/NĐ-CP, Điều 47 khoản 1 điểm b",
+     r"(kiểm tra|đánh giá|rà soát) (định kỳ|(hằng|hàng|mỗi) (tuần|tháng|quý))[^.\n]{0,120}(truy cập|bảo mật|dữ liệu cá "
+     r"nhân|tuân thủ quy)|(truy cập|bảo mật|dữ liệu cá nhân)[^.\n]{0,120}(kiểm tra|rà soát) (định kỳ|(hằng|hàng|mỗi) "
+     r"(tuần|tháng|quý))", "mien"),
+    ("tiep_nhan_phan_anh", "nơi tiếp nhận và xử lý phản ánh, kiến nghị về dữ liệu",
+     "Nghị định 330/2026/NĐ-CP, Điều 47 khoản 1 điểm c",
+     r"(tiếp nhận|nhận|gửi)[^.\n]{0,40}(phản ánh|kiến nghị|khiếu nại)", "mien"),
+    ("danh_gia_rui_ro", "đánh giá rủi ro trong quá trình xử lý dữ liệu",
+     "Nghị định 330/2026/NĐ-CP, Điều 47 khoản 2 điểm b",
+     r"đánh giá rủi ro|rủi ro và biện pháp|(nguy cơ|rủi ro)[^.\n]{0,40}(lộ|mất) (thông tin|dữ liệu)", "mien"),
+    ("can_cu_mien", "căn cứ pháp luật của việc xử lý dữ liệu không cần đồng ý (Điều 19 Luật Bảo vệ dữ liệu cá nhân)",
+     "Nghị định 330/2026/NĐ-CP, Điều 47 khoản 3 điểm b",
+     r"Điều 19[^.\n]{0,80}(Bảo vệ dữ liệu|91/2025)|(Bảo vệ dữ liệu cá nhân|91/2025/QH15)[^.\n]{0,60}Điều 19\b", "mien"),
+)
+
+
+def moc_tu_thang(van_ban: str, tu: tuple = HIEU_LUC_LUAT_54) -> str:
+    """Mốc thời gian SỚM NHẤT trong văn bản rơi vào hoặc sau tháng `tu` («05/2027», «02/04/2027», «tháng 5 năm
+    2027»); "" khi không có."""
+    ra = []
+    for m in re.finditer(r"(?<!\d)(?:\d{1,2}/)?(\d{1,2})/(20\d{2})(?!\d)|tháng (\d{1,2}) năm (20\d{2})", van_ban or ""):
+        thang, nam = int(m.group(1) or m.group(3)), int(m.group(2) or m.group(4))
+        if 1 <= thang <= 12 and (nam, thang) >= tu:
+            ra.append((nam, thang, m.group(0)))
+    return min(ra)[2] if ra else ""
+
+
+def canh_bao_van_ban_moi(van_ban: str) -> list:
+    """Cảnh báo đề cương chưa theo Luật 54/2026 và Nghị định 330/2026 — chỉ báo, không chặn."""
+    vb = unicodedata.normalize("NFC", van_ban or "")
+    ra = []
+    moc = moc_tu_thang(vb)
+    dan_kbcb = re.search(r"15/2023/QH15|Luật Khám bệnh, chữa bệnh", vb)
+    if dan_kbcb and moc and "54/2026" not in vb:
+        ra.append(f"dẫn Luật Khám bệnh, chữa bệnh mà đề tài có mốc {moc} (từ 01/03/2027 trở đi) — nên ghi "
+                  f"«{CAN_CU_LUAT_KBCB_TU_01_03_2027}»")
+    if dan_kbcb and moc:
+        gan = r"Điều (" + "|".join(DIEU_KBCB_BI_SUA) + r")\b[^.;\n]{0,60}(Luật Khám bệnh, chữa bệnh|15/2023)"
+        ra += [f"Điều {m.group(1)} Luật Khám bệnh, chữa bệnh bị sửa đổi từ 01/03/2027 — đọc lại nội dung mới"
+               for m in re.finditer(gan, vb)]
+    if not re.search(r"dữ liệu cá nhân|khử định danh|ẩn danh|bệnh án|mã hoá|mã hóa", vb):
+        return ra
+    mien = bool(re.search(_MIEN, vb, re.IGNORECASE))
+    for _ma, noi_dung, can_cu, mau, khi in NOI_DUNG_THEO_ND_330:
+        if khi and (khi == "mien") != mien:
+            continue
+        if not re.search(mau, vb, re.IGNORECASE):
+            ra.append(f"chưa nêu {noi_dung} — {can_cu}")
+    return ra
+
+
+def do_tac_dong_van_ban_moi(study: str, gate: str, out_dir: Path, ban_luu: str) -> dict:
+    """Phép đo của đợt chuẩn DC-20261222-LUAT-54-ND-330 cho `dot_chuan.py tac-dong`. Chỉ đọc; đo trên đề cương nộp hiện
+    hành (ngoài nội dung khoá) nên không bao giờ trả KHONG_DAT — mục thiếu là việc sửa hồ sơ, không phải căn cứ mở
+    khoá."""
+    tep = Path(out_dir) / f"DE_CUONG_NOP_HOI_DONG_{study}.md"
+    if not tep.is_file():
+        return {"ket": "CHUA_DO", "chi_tiet": [f"không thấy {tep.name}"]}
+    thieu = canh_bao_van_ban_moi(tep.read_text(encoding="utf-8"))
+    dau = f"đo trên {tep.name} hiện hành (ngoài nội dung khoá {ban_luu} của {gate})"
+    return {"ket": "CHUA_DO" if thieu else "DAT", "chi_tiet": [f"{dau}: {len(thieu)} điểm cần rà", *thieu]}

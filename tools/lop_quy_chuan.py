@@ -125,6 +125,8 @@ TIEN_TO_VN: Dict[str, re.Pattern] = {
     "TT-43-2024-BYT": re.compile(r"(?:TT|Thông tư)\s*(?:số\s*)?43/2024(?:/TT-BYT)?"),
     "LUAT-91-2025": re.compile(r"Luật\s*(?:số\s*)?91/2025(?:/QH15)?"),
     "ND-356-2025": re.compile(r"(?:Nghị định|NĐ)\s*(?:số\s*)?356/2025(?:/NĐ-CP)?"),
+    "LUAT-54-2026": re.compile(r"Luật\s*(?:số\s*)?54/2026(?:/QH16)?"),
+    "ND-330-2026": re.compile(r"(?:Nghị định|NĐ)\s*(?:số\s*)?330/2026(?:/NĐ-CP)?"),
 }
 _VB_KHAC = r"(?:Thông tư|TT|Luật|Nghị định|NĐ|Quyết định|QĐ)\s*(?:số\s*)?\d+/\d{4}"
 # Khoảng từ tiền tố tới điều khoản đầu tiên: ≤ 40 ký tự (được qua MỘT chỗ xuống dòng của docstring/chuỗi dài — tiền
