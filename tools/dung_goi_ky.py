@@ -9,7 +9,8 @@ chốt; không xuất gói ký trông như đủ.
 
 CÁC KHÂU (đúng thứ tự):
   1. Khâu đang mở — `buoc_dang_mo.phan_tich`. Dừng khi không đo được, hoặc khâu cần hoàn thiện còn việc tại nguồn
-     (chỉ đi tiếp khi khâu đó CHỈ chờ cổng trước khoá — các khoá đó nằm trong gói ký).
+     (chỉ đi tiếp khi khâu đó CHỈ chờ cổng trước khoá, hoặc chưa sinh được vì cổng trước chưa ký — G5 chờ G4; các
+     khoá đó nằm trong gói ký).
   2. Xuất Word đề cương nộp từ bản .md đã khoá — `sinh_de_cuong_nop_hoi_dong.xuat_word` (khuôn BVQY175 khi có).
      Làm TRƯỚC khi lắp G10: G10 ghi mã băm cặp .md/.docx của bản nộp vào manifest; xuất Word sau khi lắp làm manifest
      lệch bản nộp (G10 chấm REVIEW).
@@ -37,7 +38,8 @@ Dùng:
     python3 tools/dung_goi_ky.py --study <mã>            # chạy khô
     python3 tools/dung_goi_ky.py --study <mã> --ghi      # dựng thật
     python3 tools/dung_goi_ky.py --study <mã> --json
-Mã thoát: 0 đủ 7 khâu, gói ký đã dựng (chạy khô: đã in) · 1 dừng ở một khâu đỏ · 2 không đo được · 3 tham số sai.
+Mã thoát: 0 đủ 7 khâu, gói ký đã dựng (chạy khô: đã in) · 1 dừng ở một khâu đỏ · 2 không đo được (kể cả khâu ném lỗi,
+vd biểu mẫu Word chưa tải từ OneDrive) · 3 tham số sai.
 Cần bác sĩ kiểm chứng.
 """
 from __future__ import annotations

@@ -37,6 +37,7 @@ class Ctx(CXS.NguCanh):
         super().__init__(MA, exports=tmp / "exports", so=CXS.SoBienNhan(tmp / "so.json"), **kw)
         self.khoa, self.thieu_khoa, self.nguong = (None, "chưa khoá"), [], ({"ty_le": 0.01, "loi": ""}, None)
         self.pmid, self.bang = [], _chuoi()
+        self.cong_thuc = ([], 0)
         self.truoc, self.mau = ([], []), {".xlsx": True, ".sav": True}
         self.da_goi = []
 
@@ -69,6 +70,9 @@ class Ctx(CXS.NguCanh):
 
     def kiem_truoc_du_lieu(self):
         return self.truoc
+
+    def cong_thuc_phai_sinh(self):
+        return self.cong_thuc
 
     def mau_khop(self, p):
         return self.mau[p.suffix]
@@ -308,6 +312,38 @@ def test_kiem_truoc_dac_ta_sai_chua_duyet_va_neo_lech(ctx, monkeypatch):
     assert len(nguoi) == 1 and "chay_sap_g6.py duyet" in nguoi[0]
 
 
+def test_kiem_truoc_bo_bien_lech_de_cuong(ctx, monkeypatch):
+    import doi_chieu_bien_de_cuong as DCB
+
+    kq = DCB.KetQua(study=MA, phat_hien=[DCB.PhatHien(DCB.LECH, "x", "tuoi", "thiếu ở từ điển", DCB.PV_NHAP),
+                                         DCB.PhatHien(DCB.LECH, "x", "ps1", "biến phái sinh", DCB.PV_PHAN_TICH)])
+    assert _truoc(ctx, monkeypatch, bien=kq)[0] == ["bộ biến lệch đề cương — tuoi: thiếu ở từ điển"]
+    chua = DCB.KetQua(study=MA, khong_do_duoc="không có bảng biến")
+    assert "chưa đối chiếu được" in _truoc(ctx, monkeypatch, bien=chua)[0][0]
+
+
+def test_cong_thuc_phai_sinh_dem_chua_duyet_va_bao_loi_doc(ctx, monkeypatch):
+    import bien_phai_sinh as BPS
+
+    do = CXS.NguCanh.cong_thuc_phai_sinh
+    assert do(ctx) == ([], 0)  # đề tài không có biến phái sinh
+    ctx.ghi(BPS.TEP_DAC_TA, "x")
+    B = type("B", (), {})
+    bien = [B(), B(), B()]
+    for b, ten, goc in zip(bien, "abc", ("a", "a", "c")):
+        b.ten, b.goc = ten, goc
+    kq = type("K", (), {"loi": {"c": "thiếu cột"}, "trang_thai": {"a": "CHUA_DUYET", "b": "HET_HIEU_LUC", "c": "LOI"}})
+    monkeypatch.setattr(BPS, "doc_dac_ta", lambda _o: bien)
+    monkeypatch.setattr(BPS, "doc_danh_muc_tu_dien", lambda _o, _s: {})
+    monkeypatch.setattr(BPS, "kiem_dac_ta", lambda _b, _d: kq)
+    assert do(ctx) == (["công thức biến c: thiếu cột"], 1)
+
+    def hong(_o):
+        raise ValueError("tệp hỏng")
+    monkeypatch.setattr(BPS, "doc_dac_ta", hong)
+    assert do(ctx)[0][0].endswith("tệp hỏng")
+
+
 def test_kiem_truoc_thieu_dac_ta_la_loi_agent(ctx):
     ctx.chay = lambda _l: (0, "")
     loi, _ = CXS.NguCanh.kiem_truoc_du_lieu(ctx)
@@ -411,26 +447,42 @@ def _g6(c, kiem, kq=None):
 def test_dac_ta_lech_sap_thi_agent_sua_con_chua_duyet_thi_nguoi_duyet(ctx):
     _g6(ctx, {"loi": ["biến X không có trong SAP"], "duyet": "CHUA_DUYET"})
     assert (ctx.buoc().ma, ctx.buoc().loai) == ("G6.dac_ta", CXS.AGENT)
-    _g6(ctx, {"loi": ["đặc tả chưa duyệt"], "duyet": "CHUA_DUYET"})
-    assert (ctx.buoc().ma, ctx.buoc().loai) == ("G6.duyet_dac_ta", CXS.NGUOI)
+    # công cụ thật để «chưa duyệt» ở cảnh báo, `loi` rỗng và mã 0 (BTM 22/12/2026: chuỗi từng gọi chạy SAP rồi báo lỗi)
+    for duyet in ("CHUA_DUYET", "HET_HIEU_LUC", "SAI_DANG"):
+        _g6(ctx, {"loi": [], "canh_bao": ["đặc tả chưa duyệt"], "duyet": duyet, "dau": "abc", "phan_tich": [{}, {}]})
+        b = ctx.buoc()
+        assert (b.ma, b.loai) == ("G6.duyet_dac_ta", CXS.NGUOI) and "2 phân tích, dấu abc" in b.chi_tiet[0]
+
+
+def test_cong_thuc_phai_sinh_chua_duyet_hoac_sai_thi_khong_chay_sap(ctx):
+    _g6(ctx, {"loi": [], "duyet": "DA_DUYET", "dau": "D"})
+    ctx.cong_thuc = ([], 3)
+    b = ctx.buoc()
+    assert (b.ma, b.loai) == ("G6.duyet_dac_ta", CXS.NGUOI) and "bien_phai_sinh.py duyet" in b.chi_tiet[0]
+    assert len(b.chi_tiet) == 1  # đặc tả phân tích đã duyệt thì không mời duyệt lại
+    ctx.cong_thuc = (["công thức biến a: thiếu cột"], 0)
+    assert (ctx.buoc().ma, ctx.buoc().loai) == ("G6.dac_ta", CXS.AGENT)
+    ctx.cong_thuc = ([], 0)
+    assert ctx.buoc().ma == "G6.chay"
 
 
 def test_phan_tich_chay_lai_khi_du_lieu_hoac_dac_ta_doi(ctx):
-    _g6(ctx, {"loi": [], "dau": "D"}, {})
+    _g6(ctx, {"loi": [], "duyet": "DA_DUYET", "dau": "D"}, {})
     assert ctx.buoc().ma == "G6.tai_chay"
-    _g6(ctx, {"loi": [], "dau": "D-MOI"}, {})
+    _g6(ctx, {"loi": [], "duyet": "DA_DUYET", "dau": "D-MOI"}, {})
     b = ctx.buoc()
     assert b.ma == "G6.chay" and "--kiem-cheo" in b.lenh
 
 
 def test_phan_tich_loi_khong_bi_bo_qua(ctx):
-    _g6(ctx, {"loi": [], "dau": "D"}, {"dem": {"LOI": 1}, "phan_tich": [{"id": "PT1", "trang_thai": "LOI"}]})
+    _g6(ctx, {"loi": [], "duyet": "DA_DUYET", "dau": "D"},
+        {"dem": {"LOI": 1}, "phan_tich": [{"id": "PT1", "trang_thai": "LOI"}]})
     b = ctx.buoc()
     assert b.loai == CXS.AGENT and any("PT1" in x for x in b.chi_tiet)
 
 
 def test_chi_so_do_luong_doi_thi_ve_lai_khong_chay_lai_sap(ctx):
-    _g6(ctx, {"loi": [], "dau": "D"}, {})
+    _g6(ctx, {"loi": [], "duyet": "DA_DUYET", "dau": "D"}, {})
     ctx.ghi("G6_bieu_do.json", {"hinh": [{"trang_thai": "CHUA_DU_SO", "ly_do": "thiếu số hộp 2"}]})
     ctx.ghi("G6_MT1_analysis_summary.json", {"bo_sung": {"so_theo_ma_ket_qua": {"hoàn thành": 385}}})
     luong = ctx.ghi(f"SO_DO_LUONG_{MA}.csv", "buoc,n\nA,\n")

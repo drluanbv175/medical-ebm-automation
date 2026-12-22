@@ -311,10 +311,27 @@ class NguCanh:
         except Exception:  # noqa: BLE001 — không đo được ≠ khớp
             return None
 
+    def lenh_duyet(self, cong_cu: str) -> str:
+        return dong_lenh([cong_cu, "duyet", "--study", self.study, "--vai", "PI", "--tham-chieu", "<MÃ_THAM_CHIẾU>",
+                          "--ap-dung"])
+
+    def cong_thuc_phai_sinh(self) -> Tuple[List[str], int]:
+        """(lỗi công thức biến phái sinh, số công thức chưa có chữ duyệt còn hiệu lực)."""
+        import bien_phai_sinh as BPS  # noqa: PLC0415
+
+        if not (self.out / BPS.TEP_DAC_TA).is_file():
+            return [], 0
+        try:
+            bien = BPS.doc_dac_ta(self.out)
+            kq = BPS.kiem_dac_ta(bien, BPS.doc_danh_muc_tu_dien(self.out, self.study))
+        except Exception as exc:  # noqa: BLE001 — đọc không được là việc phải sửa, không phải «không có công thức»
+            return [f"công thức biến phái sinh: {str(exc)[:240]}"], 0
+        return ([f"công thức biến {t}: {v}" for t, v in list(kq.loi.items())[:6]],
+                len({b.goc for b in bien if kq.trang_thai[b.ten] in ("CHUA_DUYET", "HET_HIEU_LUC", "SAI_DANG")}))
+
     def kiem_truoc_du_lieu(self) -> Tuple[List[str], List[str]]:
         """Điều gì sẽ chặn phân tích sau khi có dữ liệu — đo NGAY từ bây giờ, không để lộ ra khi dữ liệu đã khoá.
         Trả (lỗi agent phải sửa, việc người còn phải làm). Chỉ đọc."""
-        import bien_phai_sinh as BPS  # noqa: PLC0415
         import chay_sap_g6 as CS6  # noqa: PLC0415
         import nhap_lieu_excel as NLE  # noqa: PLC0415
 
@@ -324,24 +341,14 @@ class NguCanh:
             k = CS6.kiem_dac_ta(self.out, CS6.doc_dac_ta(self.out))
             loi += [f"đặc tả phân tích: {x}" for x in k["loi"][:6]]
             if k["duyet"] != "DA_DUYET":
-                nguoi.append("thống kê viên hoặc chủ nhiệm duyệt đặc tả phân tích: " + dong_lenh(
-                    ["chay_sap_g6.py", "duyet", "--study", self.study, "--vai", "PI", "--tham-chieu",
-                     "<MÃ_THAM_CHIẾU>", "--ap-dung"]))
+                nguoi.append("thống kê viên hoặc chủ nhiệm duyệt đặc tả phân tích: "
+                             + self.lenh_duyet("chay_sap_g6.py"))
         except Exception as exc:  # noqa: BLE001 — thiếu/hỏng đặc tả là việc phải sửa trước khi có dữ liệu
             loi.append(f"đặc tả phân tích: {str(exc)[:240]}")
-        if (self.out / BPS.TEP_DAC_TA).is_file():
-            try:
-                bien = BPS.doc_dac_ta(self.out)
-                kq = BPS.kiem_dac_ta(bien, BPS.doc_danh_muc_tu_dien(self.out, self.study))
-                loi += [f"công thức biến {t}: {v}" for t, v in list(kq.loi.items())[:6]]
-                cho = sorted({b.goc for b in bien
-                              if kq.trang_thai[b.ten] in ("CHUA_DUYET", "HET_HIEU_LUC", "SAI_DANG")})
-                if cho:
-                    nguoi.append(f"duyệt {len(cho)} công thức biến phái sinh: " + dong_lenh(
-                        ["bien_phai_sinh.py", "duyet", "--study", self.study, "--vai", "PI", "--tham-chieu",
-                         "<MÃ_THAM_CHIẾU>", "--ap-dung"]))
-            except Exception as exc:  # noqa: BLE001
-                loi.append(f"công thức biến phái sinh: {str(exc)[:240]}")
+        loi_ct, cho = self.cong_thuc_phai_sinh()
+        loi += loi_ct
+        if cho:
+            nguoi.append(f"duyệt {cho} công thức biến phái sinh: " + self.lenh_duyet("bien_phai_sinh.py"))
         try:
             import doi_chieu_bien_de_cuong as DCB  # noqa: PLC0415
 
@@ -690,17 +697,18 @@ def buoc_g6(ctx: NguCanh, chuoi: Dict[str, Any]) -> Optional[Buoc]:
     except ValueError:
         return Buoc("G6.dac_ta", "G6", AGENT, "chưa có đặc tả phân tích máy đọc được — agent phan-tich-thong-ke lập "
                     "G6_DAC_TA_SAP.json đúng theo SAP đã khoá", chi_tiet=_duoi(ra, 4))
-    if kiem.get("loi") and kiem.get("duyet") == "DA_DUYET":
+    loi_ct, cho = ctx.cong_thuc_phai_sinh()
+    if kiem.get("loi") or loi_ct:
         return Buoc("G6.dac_ta", "G6", AGENT, "đặc tả phân tích chưa khớp SAP đã khoá — agent phan-tich-thong-ke sửa "
-                    "đặc tả, không sửa SAP", chi_tiet=[str(x) for x in kiem["loi"]][:8])
-    if kiem.get("loi"):
-        noi_dung = [str(x) for x in kiem["loi"] if "duyệt" not in str(x).lower()]
-        if noi_dung:
-            return Buoc("G6.dac_ta", "G6", AGENT, "đặc tả phân tích chưa khớp SAP đã khoá — agent phan-tich-thong-ke "
-                        "sửa đặc tả, không sửa SAP", chi_tiet=noi_dung[:8])
-        return Buoc("G6.duyet_dac_ta", "G6", NGUOI, "đọc và duyệt đặc tả phân tích",
-                    chi_tiet=[dong_lenh(["chay_sap_g6.py", "duyet", "--study", s, "--vai", "PI", "--tham-chieu",
-                                         "<MÃ_THAM_CHIẾU>", "--ap-dung"])])
+                    "đặc tả, không sửa SAP", chi_tiet=[str(x) for x in [*(kiem.get("loi") or []), *loi_ct]][:8])
+    # chưa duyệt không nằm trong `loi` của công cụ kiểm: nó chỉ là cảnh báo, mã thoát vẫn 0
+    dau = ([f"{cho} công thức biến phái sinh: " + ctx.lenh_duyet("bien_phai_sinh.py")] if cho else [])
+    if kiem.get("duyet") != "DA_DUYET":
+        dau.append(f"đặc tả {len(kiem.get('phan_tich') or [])} phân tích, dấu {kiem.get('dau')}: "
+                   + ctx.lenh_duyet("chay_sap_g6.py"))
+    if dau:
+        return Buoc("G6.duyet_dac_ta", "G6", NGUOI, "thống kê viên hoặc chủ nhiệm đọc và duyệt đặc tả phân tích",
+                    chi_tiet=dau)
     kq_p, dt_p = ctx.out / "G6_SAP_ket_qua.json", ctx.out / "G6_DAC_TA_SAP.json"
     luong = ctx.tep("SO_DO_LUONG_{study}.csv")
     kq = _doc_json(kq_p)

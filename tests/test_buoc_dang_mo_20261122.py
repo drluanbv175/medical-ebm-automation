@@ -185,6 +185,30 @@ def test_chua_chay_khong_goi_bo_cham(tmp_path):
     assert vt["G0"] == B.KHAU_CAN_HOAN_THIEN and {vt[g] for g in B.CONG[1:]} == {B.CHUA_TOI_LUOT}
 
 
+def test_khau_du_lieu_chua_sinh_duoc_thi_cho_khoa_truoc_khong_khoa_cheo_goi_ky(tmp_path):
+    """BTM 22/12/2026: G5 chỉ sinh được SAU khi ký G4, còn gói ký lại chờ G5 có sản phẩm — khoá chéo."""
+    giay = _thu_muc(tmp_path, co=("G0", "G1", "G2", "G3", "G4"))
+    kq = _BoDo(muc={"G2": "READY", "G4": "READY"}, g2=False).chay(giay)
+    g5 = next(r for r in kq["cong"] if r["gate"] == "G5")
+    assert kq["khau_can_hoan_thien"] == "G5" and g5["cho_khoa_truoc"] == ["G2", "G4"]
+    assert "NGAY SAU KHI khoá G2, G4" in g5["ghi_chu"] and "NGAY SAU KHI khoá G2, G4" in B.in_bao_cao(kq)
+
+
+def test_khau_du_lieu_sinh_duoc_khi_khong_con_cong_cho_ky(tmp_path):
+    kq = _BoDo().chay(_thu_muc(tmp_path, co=("G0", "G1", "G2", "G3", "G4")))
+    g5 = next(r for r in kq["cong"] if r["gate"] == "G5")
+    assert g5["cho_khoa_truoc"] == [] and "NGAY SAU KHI" not in g5["ghi_chu"]
+
+
+@pytest.mark.parametrize("gate,muc,cho,mong", [
+    ("G4", "CHUA_CHAY", ["G2"], []),  # khâu giấy sinh được ngay, không chờ chữ ký
+    ("G5", "DRAFT", ["G4"], []),  # đã có sản phẩm mà chưa đạt ⇒ việc của khâu đó
+    ("G5", "CHUA_CHAY", ["G4", "G5"], ["G4"]),
+])  # fmt: skip
+def test_cho_khoa_truoc_khi_sinh_chi_ap_khau_chua_co_san_pham(gate, muc, cho, mong):
+    assert B.cho_khoa_truoc_khi_sinh(gate, muc, cho) == mong
+
+
 def test_cong_cung_lay_tu_gate_contract():
     assert B.cong_cung() == tuple(g for g in B.CONG if g in GC._GATE_REQUIRED_STAKEHOLDERS)
     assert B.cong_cung() == ("G2", "G4", "G5", "G8", "G9", "G10")

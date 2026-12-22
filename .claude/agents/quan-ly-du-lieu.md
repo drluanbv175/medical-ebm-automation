@@ -32,7 +32,9 @@ python medical-ebm-automation/tools/run_g5_auto.py --study "MA-DE-TAI"
 > là `tools/nhap_lieu_excel.py` — không tự viết script đọc Excel, không cho `run_stats_analysis.py` đọc thẳng `.xlsx`:
 > 1. `python3 tools/nhap_lieu_excel.py mau --study <mã>` — sinh `exports/<mã>/nhap_lieu/MAU_NHAP_LIEU_<mã>.xlsx` từ từ
 >    điển G5 + `_ma-thieu-theo-bien.csv`: chính Excel chặn mã ngoài danh mục, số ngoài khoảng, mã thiếu sai chỗ, mã
->    nghiên cứu trùng, chọn quá `@MAXCHECKED`. Không ghi đè mẫu đã có dữ liệu.
+>    nghiên cứu trùng, chọn quá `@MAXCHECKED`. Không ghi đè mẫu đã có dữ liệu. Từ điển đổi sau khi tạo mẫu ⇒ mẫu cũ bị
+>    cổng tiếp nhận từ chối: thêm `--thay-mau-cu` (dời bản cũ nguyên vẹn vào `nhap_lieu/_mau_cu/`, sinh mẫu mới; mẫu
+>    còn khớp thì giữ) — không đưa người nhập một mẫu chưa kiểm khớp (22/12/2026).
 > 2. Nhập kép theo đề cương: hai người nhập độc lập hai bản từ CÙNG mẫu ⇒ `python3 tools/nhap_lieu_excel.py so-sanh
 >    --study <mã> --excel1 … --excel2 …` tới khi `TRUNG_KHOP`; tóm tắt KHÔNG chứa giá trị
 >    (`exports/<mã>/nhap_lieu/NHAP_KEP_tom_tat_*.json`) là bằng chứng `source_data_verification` của G5.
@@ -62,8 +64,9 @@ python medical-ebm-automation/tools/run_g5_auto.py --study "MA-DE-TAI"
 >    `YYYY-MM-DD HH:MM`) có thật, cùng loại; vế ngày trống/sai định dạng/không có thật ⇒ «không đánh giá được» (logic
 >    ba trị: sai «and» bất kỳ = sai, đúng «or» bất kỳ = đúng) ⇒ trạng thái CHƯA ĐỦ, không bao giờ «sạch» — luật ngày
 >    rào ô trống bằng `[biến] <> '' and …` (ô trống do kiểm câu bắt buộc lo). Tham số `'{{T0}}'` (ngày Hội đồng Y đức
->    phê duyệt) lấy từ `study_meta.json` → `irb_approval_date` khi `irb_approved = true` — PI nhập, agent KHÔNG tự
->    điền, không điền ngày dự kiến; chưa có ⇒ luật «chưa chạy được» ở MỌI hàng (⚪; TN-QC-05 chưa đo). Trước khi dán
+>    phê duyệt) lấy từ G2 đã khoá (`G2_checkpoint.json`: `g2_status = LOCKED` → `g2_approval_date`); G2 chưa khoá thì từ
+>    `study_meta.json` → `irb_approval_date` khi `irb_approved = true`; hai nơi khác nhau ⇒ không dùng ngày nào, báo
+>    lệch (22/12/2026). PI nhập, agent KHÔNG tự điền, không điền ngày dự kiến; chưa có ⇒ luật «chưa chạy được» ở MỌI hàng (⚪; TN-QC-05 chưa đo). Trước khi dán
 >    luật vào mô-đun Data Quality của REDCap phải thay `'{{T0}}'` bằng ngày thật. BTM: `DQ01` (mức chặn) «ngày trích
 >    không sớm hơn T0». Chốt kiểm `tests/test_dq_so_sanh_ngay_t0_20261202.py` (repo y khoa).
 >    Muốn gõ thẳng trong SPSS thay Excel: `mau --study <mã> --dang sav` ⇒ gõ trong Data View (chọn nhãn giá trị; SPSS
