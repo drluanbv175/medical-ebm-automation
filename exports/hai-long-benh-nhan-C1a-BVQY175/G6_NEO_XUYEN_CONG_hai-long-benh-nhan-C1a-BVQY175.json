@@ -1,5 +1,13 @@
 {
- "dan_xuat": [],
+ "dan_xuat": [
+  {
+   "bam": "5512e323842c0983",
+   "ly_do": "Bản kế hoạch phân tích để nộp đối chiếu từng mục, số và tên biến với SAP 1.6 ngày 22/12/2026, không lệch",
+   "ngay_soat": "2026-12-22",
+   "sap": "255dfa4b02aa2510",
+   "tep": "KE_HOACH_PHAN_TICH_THONG_KE_hai-long-benh-nhan-C1a-BVQY175.md"
+  }
+ ],
  "phan_tich": {
   "DN_anh_huong": {
    "bien": {
