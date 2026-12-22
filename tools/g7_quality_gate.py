@@ -336,6 +336,9 @@ _CHUAN_THI_HANH_BAN_THAO = (
      'chuẩn báo cáo hệ thi hành ở bản thảo (K18 · biến thể thiết kế)'),
     ('STROBE-Equity 2025', '40903054', '10.1136/bmj-2024-083882',
      'chuẩn báo cáo hệ thi hành ở bản thảo (K18 · biến thể thiết kế)'),
+    # 22/12/2026 — bài báo ước lượng tỷ lệ hiện mắc/mới mắc; mức chặn theo đợt DC-20261222-STROBE-EPIC
+    ('STROBE-EPIC 2026', '42475690', '10.7326/ANNALS-25-02412',
+     'bài báo cắt ngang ước lượng tỷ lệ hiện mắc/mới mắc (K18, cộng thêm vào STROBE)'),
     # 13/12/2026 — phần mở rộng có điều kiện (⚪ khi kích hoạt, chưa có bảng mục)
     ('CONSORT-PRO 2013', '23443445', '10.1001/jama.2013.879',
      'bài báo thử nghiệm có kết cục do người bệnh báo cáo (K18, có điều kiện)'),

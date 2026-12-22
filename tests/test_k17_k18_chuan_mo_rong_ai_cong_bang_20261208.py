@@ -17,7 +17,8 @@ của nghiên cứu quan sát). Mỗi test khoá một hành vi:
     `loi_k17` báo «CHƯA ĐO ĐƯỢC» (chặn), không rơi xuống cảnh báo; K18 đổi SPIRIT-AI → CONSORT-AI cho bài báo, bài báo
     giao thức giữ SPIRIT-AI;
   · nguồn: mỗi chuẩn có PMID/DOI đã tra PubMed (08/12/2026);
-  · văn bản THẬT của hai đề tài (tệp được theo dõi trong git) không kích hoạt phần mở rộng nào dưới MỌI mã thiết kế.
+  · văn bản THẬT của hai đề tài (tệp được theo dõi trong git) không kích hoạt phần mở rộng nào dưới MỌI mã thiết kế,
+    trừ STROBE-EPIC 2026 (nối 22/12/2026) với đề cương BTM ở thiết kế cắt ngang: mục tiêu là tỷ lệ bệnh thận mạn.
 
 Văn bản mẫu là câu do hệ viết (không phải dữ liệu thật, không có thông tin người bệnh).
 """
@@ -213,4 +214,5 @@ def test_van_ban_that_khong_kich_hoat_duoi_moi_thiet_ke(tep: str) -> None:
     assert p.is_file(), f"{tep} được theo dõi trong git — mất tệp là đổi hợp đồng, phải sửa danh sách có chủ ý"
     md = p.read_text(encoding="utf-8")
     for tk in K.CHUAN_CO_SO:
-        assert not K.chuan_theo_cau_phan(tk, md), (tep, tk)
+        cho_phep = {"STROBE-EPIC 2026"} if ("btm-dtd2" in tep and tk == "cross_sectional") else set()
+        assert {c for c, _ in K.chuan_theo_cau_phan(tk, md)} == cho_phep, (tep, tk)

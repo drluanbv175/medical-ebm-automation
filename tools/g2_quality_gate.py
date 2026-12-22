@@ -133,6 +133,17 @@ STANDARDS_BASIS = (
         "scope": "Bảo vệ dữ liệu cá nhân tại Việt Nam",
         "url": "https://vanban.chinhphu.vn/?classid=1&docid=214590&pageid=27160&typegroup=",
     },
+    # 22/12/2026 — hai văn bản mới, đọc từ bản gốc; `can_cu_dao_duc.canh_bao_van_ban_moi` rà đề cương (chỉ cảnh báo)
+    {
+        "standard": "Luật số 54/2026/QH16 (sửa đổi Luật Khám bệnh, chữa bệnh số 15/2023/QH15)",
+        "scope": "Cách dẫn Luật Khám bệnh, chữa bệnh trong hồ sơ của đề tài còn hoạt động từ 01/03/2027",
+        "url": "https://vanban.chinhphu.vn/?pageid=27160&docid=220667",
+    },
+    {
+        "standard": "Nghị định 330/2026/NĐ-CP",
+        "scope": "Hành vi về dữ liệu cá nhân bị xử phạt — danh sách rà hồ sơ đạo đức và kế hoạch dữ liệu",
+        "url": "https://vanban.chinhphu.vn/?pageid=27160&docid=219266",
+    },
     {
         "standard": "ICMJE Recommendations (Updated January 2026)",
         "scope": "NTC-G2-3: đăng ký thử nghiệm trước khi tuyển người tham gia đầu tiên",
