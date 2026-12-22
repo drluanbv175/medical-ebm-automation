@@ -205,33 +205,33 @@
   "hang_bang:danh-sach-cac-can-bo-tham-gia-thuc-hien-:1:1": {
    "bam": "fa63dc89d77cc1d6",
    "ket_qua": "dat",
-   "can_cu": "Đọc lại sau sửa K21 B1 (02/12): chủ nhiệm «BS.CKI Nguyễn Hà Luân» theo study_meta.administrative (principal_investigator + pi_title), cùng khuôn C1a",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-02T07:30:06",
+   "can_cu": "Đọc trọn hàng sau sửa: ghi đúng tên vai «Chủ nhiệm đề tài» khớp bảng nhân lực; việc phân tích thống kê đã nêu ở bảng nhân lực.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T23:32:36",
    "loai": "hang_bang"
   },
   "hang_bang:danh-sach-cac-can-bo-tham-gia-thuc-hien-:1:2": {
-   "bam": "92d41b9cb681b8fa",
+   "bam": "581a162faa1889d5",
    "ket_qua": "dat",
-   "can_cu": "Đọc cả hàng 19/12/2026: chủ nhiệm ghi ở vai nhà phương pháp/thống kê (chủ nhiệm kiêm nhiệm) theo phương án B của chủ nhiệm 19/12/2026; khớp G1 team_roles và mục Nhân lực.",
-   "vai": "agent",
-   "thoi_diem": "2026-12-19T09:33:24",
+   "can_cu": "Đọc lại sau sửa: một người một dòng, nhiệm vụ khớp phần nhân lực; số thứ tự liên tục; ô trống chờ phân công.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
    "loai": "hang_bang"
   },
   "hang_bang:danh-sach-cac-can-bo-tham-gia-thuc-hien-:1:3": {
-   "bam": "216fa9cb31063d8c",
+   "bam": "70d906c2bdbbe0e8",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 1–60 (bìa, bìa phụ, danh sách cán bộ): tên đề tài = study_meta.title; dòng đơn vị «KHOA KHÁM BỆNH» khớp administrative.don_vi_chu_tri (Khoa Khám bệnh chủ trì, trực thuộc bệnh viện — khác đơn vị công tác của chủ nhiệm, đúng quyết định 22/11); ô «………» là chỗ điền tay (tên, chữ ký, ngày) — không phải lỗi",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-02T07:30:06",
+   "can_cu": "Đọc lại sau sửa: một người một dòng, nhiệm vụ khớp phần nhân lực; số thứ tự liên tục; ô trống chờ phân công.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
    "loai": "hang_bang"
   },
   "hang_bang:danh-sach-cac-can-bo-tham-gia-thuc-hien-:1:4": {
-   "bam": "5ad5be4df24036f2",
+   "bam": "06e4ce7192f611ec",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 1–60 (bìa, bìa phụ, danh sách cán bộ): tên đề tài = study_meta.title; dòng đơn vị «KHOA KHÁM BỆNH» khớp administrative.don_vi_chu_tri (Khoa Khám bệnh chủ trì, trực thuộc bệnh viện — khác đơn vị công tác của chủ nhiệm, đúng quyết định 22/11); ô «………» là chỗ điền tay (tên, chữ ký, ngày) — không phải lỗi",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-02T07:30:06",
+   "can_cu": "Đọc lại sau sửa: một người một dòng, nhiệm vụ khớp phần nhân lực; số thứ tự liên tục; ô trống chờ phân công.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
    "loai": "hang_bang"
   },
   "hang_bang:danh-sach-cac-can-bo-tham-gia-thuc-hien-:1:5": {
@@ -1587,195 +1587,195 @@
    "loai": "cau"
   },
   "cau:1.4:4": {
-   "bam": "35cc36e175670798",
+   "bam": "2db9b036a8a9b844",
    "ket_qua": "dat",
-   "can_cu": "Đọc trọn câu sau sửa 02/12/2026. Phân xử A12 mục 4 (C039↔[37]) máy đúng: nguồn [37] là nghiên cứu ở tám phòng khám đa khoa tuyến chăm sóc ban đầu bang Victoria, không đại diện toàn nước Úc; câu đã giới hạn đúng phạm vi, giữ 17% và [37]; vế REVEAL-CKD [58] không đổi.",
-   "vai": "agent — đọc đối chiếu toàn văn",
-   "thoi_diem": "2026-12-02T20:34:51",
+   "can_cu": "Đối chiếu G0 đã khoá: 95,91% ở Girona Sud, PMID 41276836 = TLTK [19]; câu nối «cũng» hợp mạch sau câu trái chiều.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
    "loai": "cau"
   },
   "cau:1.4:5": {
-   "bam": "0dc49f363fe589af",
+   "bam": "cf7e2a23064c6b66",
    "ket_qua": "dat",
-   "can_cu": "Đọc cả câu 14/12/2026 sau sửa theo toàn văn. Toàn văn [47] PMID 42541306: 1236 người cung cấp dịch vụ; «Adherence…defined as correct test type, concurrent urine creatinine measurement, and recommended testing frequency—ranged from 52% to 68%»; số liệu tự báo cáo; thấp hơn ở nơi không có hệ thống nhắc.",
-   "vai": "Claude (đọc K21, CAPA-20261214-01 BTM)",
-   "thoi_diem": "2026-12-14T18:20:54",
+   "can_cu": "Đối chiếu G0 đã khoá: 95,91% ở Girona Sud, PMID 41276836 = TLTK [19]; câu nối «cũng» hợp mạch sau câu trái chiều.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
    "loai": "cau"
   },
   "cau:1.4:6": {
-   "bam": "86d3d82410c5bf08",
+   "bam": "0dc49f363fe589af",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 203–275 (Chương 1): số liệu đối chiếu PubMed tóm tắt/toàn văn — [24] [29] [32] [42] [54] [58] [16] [19] [46] [49] [56] [60] [62] [17] (toàn văn PMC11538071 Bảng 3) khớp; bảng tổng hợp 1.4 khớp văn xuôi; khoảng trống 1.6 nhất quán với mục tiêu",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-02T07:30:06",
+   "can_cu": "Nội dung không đổi (trùng băm đã đọc đạt); chỉ dời chỉ số.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
    "loai": "cau"
   },
   "cau:1.4:7": {
-   "bam": "a3a9f2ff3969d295",
+   "bam": "86d3d82410c5bf08",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 203–275 (Chương 1): số liệu đối chiếu PubMed tóm tắt/toàn văn — [24] [29] [32] [42] [54] [58] [16] [19] [46] [49] [56] [60] [62] [17] (toàn văn PMC11538071 Bảng 3) khớp; bảng tổng hợp 1.4 khớp văn xuôi; khoảng trống 1.6 nhất quán với mục tiêu",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-02T07:30:06",
+   "can_cu": "Nội dung không đổi (trùng băm đã đọc đạt); chỉ dời chỉ số.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
    "loai": "cau"
   },
   "cau:1.4:8": {
-   "bam": "cd379bded765fd9a",
+   "bam": "a3a9f2ff3969d295",
    "ket_qua": "dat",
-   "can_cu": "TN-KQ-10 C046: [55] ghi UACR hằng năm 34% → 49% (tăng tương đối 44%); câu nay nêu đủ số tuyệt đối và chữ «tương đối».",
-   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn câu sau sửa, đối chiếu nguồn TLTK",
-   "thoi_diem": "2026-12-02T23:42:33",
+   "can_cu": "Nội dung không đổi (trùng băm đã đọc đạt); chỉ dời chỉ số.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
    "loai": "cau"
   },
   "cau:1.4:9": {
-   "bam": "063f7e703728c1c1",
+   "bam": "cd379bded765fd9a",
    "ket_qua": "dat",
-   "can_cu": "Đọc cả câu 15/12/2026 sau khi thêm chú thích. Toàn văn [24] (DOI 10.1016/j.pcd.2026.02.007, CC BY 4.0), mục hạn chế: «CKD classification relied on single-point eGFR and/or uACR measurements … without confirmation of persistence over at least three months»; 32,0% và 54% khớp Results của tóm tắt PubMed 41741270.",
-   "vai": "Claude (đọc K21, lời bác sĩ 15/12 «Duyệt a,b và c» mục a)",
-   "thoi_diem": "2026-12-15T08:09:10",
+   "can_cu": "Nội dung không đổi (trùng băm đã đọc đạt); chỉ dời chỉ số.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
    "loai": "cau"
   },
   "cau:1.4:10": {
-   "bam": "4418bfb3c0e68862",
+   "bam": "063f7e703728c1c1",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 203–275 (Chương 1): số liệu đối chiếu PubMed tóm tắt/toàn văn — [24] [29] [32] [42] [54] [58] [16] [19] [46] [49] [56] [60] [62] [17] (toàn văn PMC11538071 Bảng 3) khớp; bảng tổng hợp 1.4 khớp văn xuôi; khoảng trống 1.6 nhất quán với mục tiêu",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-02T07:30:06",
+   "can_cu": "Nội dung không đổi (trùng băm đã đọc đạt); chỉ dời chỉ số.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
    "loai": "cau"
   },
   "cau:1.4:11": {
-   "bam": "724814700dc835b0",
+   "bam": "4418bfb3c0e68862",
    "ket_qua": "dat",
-   "can_cu": "Đọc cả câu 14/12/2026 sau sửa theo toàn văn. Toàn văn [42] PMID 40428801 Methods: «at least two pathological consecutive eGFR and/or UACR values, documented at least 60 days apart»; 113.996 người; tổng 46,9%, ĐTĐ típ 2 52,7%.",
-   "vai": "Claude (đọc K21, CAPA-20261214-01 BTM)",
-   "thoi_diem": "2026-12-14T18:20:54",
+   "can_cu": "Nội dung không đổi (trùng băm đã đọc đạt); chỉ dời chỉ số.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
    "loai": "cau"
   },
   "cau:1.4:12": {
-   "bam": "fd45e15cacee0da5",
+   "bam": "724814700dc835b0",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 203–275 (Chương 1): số liệu đối chiếu PubMed tóm tắt/toàn văn — [24] [29] [32] [42] [54] [58] [16] [19] [46] [49] [56] [60] [62] [17] (toàn văn PMC11538071 Bảng 3) khớp; bảng tổng hợp 1.4 khớp văn xuôi; khoảng trống 1.6 nhất quán với mục tiêu",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-02T07:30:06",
+   "can_cu": "Nội dung không đổi (trùng băm đã đọc đạt); chỉ dời chỉ số.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
    "loai": "cau"
   },
   "cau:1.4:13": {
-   "bam": "7ad39b519c4ae1c6",
+   "bam": "fd45e15cacee0da5",
    "ket_qua": "dat",
-   "can_cu": "Đọc lại sau sửa K21 B9 (02/12): [62] «adult outpatients at risk for CKD»",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-02T07:30:06",
+   "can_cu": "Nội dung không đổi (trùng băm đã đọc đạt); chỉ dời chỉ số.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
    "loai": "cau"
   },
   "cau:1.4:14": {
-   "bam": "a593508270f5f3e5",
+   "bam": "7ad39b519c4ae1c6",
    "ket_qua": "dat",
-   "can_cu": "Đọc cả câu 14/12/2026 sau sửa theo toàn văn. Toàn văn [49] PMID 32111192 (PMC7048110), tiêu chuẩn loại: «file diagnosis of heart failure or chronic kidney disease»; 39,0% (34,3–44,2); Cockcroft–Gault một lần đo creatinin.",
-   "vai": "Claude (đọc K21, CAPA-20261214-01 BTM)",
-   "thoi_diem": "2026-12-14T18:20:54",
+   "can_cu": "Nội dung không đổi (trùng băm đã đọc đạt); chỉ dời chỉ số.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
    "loai": "cau"
   },
   "cau:1.4:15": {
-   "bam": "5b2c7c97627adc58",
+   "bam": "a593508270f5f3e5",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 203–275 (Chương 1): số liệu đối chiếu PubMed tóm tắt/toàn văn — [24] [29] [32] [42] [54] [58] [16] [19] [46] [49] [56] [60] [62] [17] (toàn văn PMC11538071 Bảng 3) khớp; bảng tổng hợp 1.4 khớp văn xuôi; khoảng trống 1.6 nhất quán với mục tiêu",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-02T07:30:06",
+   "can_cu": "Nội dung không đổi (trùng băm đã đọc đạt); chỉ dời chỉ số.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
    "loai": "cau"
   },
   "cau:1.4:16": {
-   "bam": "2a87962eaf36090a",
+   "bam": "5b2c7c97627adc58",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 203–275 (Chương 1): số liệu đối chiếu PubMed tóm tắt/toàn văn — [24] [29] [32] [42] [54] [58] [16] [19] [46] [49] [56] [60] [62] [17] (toàn văn PMC11538071 Bảng 3) khớp; bảng tổng hợp 1.4 khớp văn xuôi; khoảng trống 1.6 nhất quán với mục tiêu",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-02T07:30:06",
+   "can_cu": "Nội dung không đổi (trùng băm đã đọc đạt); chỉ dời chỉ số.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
    "loai": "cau"
   },
   "cau:1.4:17": {
-   "bam": "acd3e371ff0ec2ac",
+   "bam": "2a87962eaf36090a",
    "ket_qua": "dat",
-   "can_cu": "Câu đổi: thêm «(quần thể con chỉ gồm người có UACR từ 200 đến 5.000 mg/g)» — khớp Edmonston PMC11208975 Methods/Results: 4215 người, UACR 200–5000 mg/g, 3288 (78,0%) ACEi/ARB, 194 (4,6%) SGLT2i.",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-13T09:33:54",
+   "can_cu": "Nội dung không đổi (trùng băm đã đọc đạt); chỉ dời chỉ số.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
    "loai": "cau"
   },
   "cau:1.4:18": {
-   "bam": "5b110dd8d26f1222",
+   "bam": "acd3e371ff0ec2ac",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 203–275 (Chương 1): số liệu đối chiếu PubMed tóm tắt/toàn văn — [24] [29] [32] [42] [54] [58] [16] [19] [46] [49] [56] [60] [62] [17] (toàn văn PMC11538071 Bảng 3) khớp; bảng tổng hợp 1.4 khớp văn xuôi; khoảng trống 1.6 nhất quán với mục tiêu",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-02T07:30:06",
+   "can_cu": "Nội dung không đổi (trùng băm đã đọc đạt); chỉ dời chỉ số.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
    "loai": "cau"
   },
   "cau:1.4:19": {
-   "bam": "1f87b70445603055",
+   "bam": "5b110dd8d26f1222",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 203–275 (Chương 1): số liệu đối chiếu PubMed tóm tắt/toàn văn — [24] [29] [32] [42] [54] [58] [16] [19] [46] [49] [56] [60] [62] [17] (toàn văn PMC11538071 Bảng 3) khớp; bảng tổng hợp 1.4 khớp văn xuôi; khoảng trống 1.6 nhất quán với mục tiêu",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-02T07:30:06",
+   "can_cu": "Nội dung không đổi (trùng băm đã đọc đạt); chỉ dời chỉ số.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
    "loai": "cau"
   },
   "cau:1.4:20": {
-   "bam": "4df5d4a965317e7f",
+   "bam": "1f87b70445603055",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 203–275 (Chương 1): số liệu đối chiếu PubMed tóm tắt/toàn văn — [24] [29] [32] [42] [54] [58] [16] [19] [46] [49] [56] [60] [62] [17] (toàn văn PMC11538071 Bảng 3) khớp; bảng tổng hợp 1.4 khớp văn xuôi; khoảng trống 1.6 nhất quán với mục tiêu",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-02T07:30:06",
+   "can_cu": "Nội dung không đổi (trùng băm đã đọc đạt); chỉ dời chỉ số.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
    "loai": "cau"
   },
   "cau:1.4:21": {
-   "bam": "14b9d40a438f4bd3",
+   "bam": "4df5d4a965317e7f",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 203–275 (Chương 1): số liệu đối chiếu PubMed tóm tắt/toàn văn — [24] [29] [32] [42] [54] [58] [16] [19] [46] [49] [56] [60] [62] [17] (toàn văn PMC11538071 Bảng 3) khớp; bảng tổng hợp 1.4 khớp văn xuôi; khoảng trống 1.6 nhất quán với mục tiêu",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-02T07:30:06",
+   "can_cu": "Nội dung không đổi (trùng băm đã đọc đạt); chỉ dời chỉ số.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
    "loai": "cau"
   },
   "cau:1.4:22": {
-   "bam": "28bb62155e89c841",
+   "bam": "14b9d40a438f4bd3",
    "ket_qua": "dat",
-   "can_cu": "Đọc cả câu 14/12/2026 sau sửa theo toàn văn. Toàn văn [28] PMID 30238781 Bảng 5: toàn bộ người ĐTĐ 76,0% (66,7–87,4% giữa các nước); nhóm A2/A3 84,6% (Áo 81,3 · Hungary 94,9 · Hà Lan 75,7 · Ba Lan 73,9 · Scotland 88,3), một lần đo lúc tuyển. [50] 64,1% giữ nguyên.",
-   "vai": "Claude (đọc K21, CAPA-20261214-01 BTM)",
-   "thoi_diem": "2026-12-14T18:20:54",
+   "can_cu": "Nội dung không đổi (trùng băm đã đọc đạt); chỉ dời chỉ số.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
    "loai": "cau"
   },
   "cau:1.4:23": {
-   "bam": "dc1de3ef87816927",
+   "bam": "28bb62155e89c841",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 203–275 (Chương 1): số liệu đối chiếu PubMed tóm tắt/toàn văn — [24] [29] [32] [42] [54] [58] [16] [19] [46] [49] [56] [60] [62] [17] (toàn văn PMC11538071 Bảng 3) khớp; bảng tổng hợp 1.4 khớp văn xuôi; khoảng trống 1.6 nhất quán với mục tiêu",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-02T07:30:06",
+   "can_cu": "Nội dung không đổi (trùng băm đã đọc đạt); chỉ dời chỉ số.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
    "loai": "cau"
   },
   "cau:1.4:24": {
-   "bam": "58866cc023c62c17",
+   "bam": "dc1de3ef87816927",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 203–275 (Chương 1): số liệu đối chiếu PubMed tóm tắt/toàn văn — [24] [29] [32] [42] [54] [58] [16] [19] [46] [49] [56] [60] [62] [17] (toàn văn PMC11538071 Bảng 3) khớp; bảng tổng hợp 1.4 khớp văn xuôi; khoảng trống 1.6 nhất quán với mục tiêu",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-02T07:30:06",
+   "can_cu": "Nội dung không đổi (trùng băm đã đọc đạt); chỉ dời chỉ số.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
    "loai": "cau"
   },
   "cau:1.4:25": {
-   "bam": "58dc6a2d2a7716cc",
+   "bam": "58866cc023c62c17",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 203–275 (Chương 1): số liệu đối chiếu PubMed tóm tắt/toàn văn — [24] [29] [32] [42] [54] [58] [16] [19] [46] [49] [56] [60] [62] [17] (toàn văn PMC11538071 Bảng 3) khớp; bảng tổng hợp 1.4 khớp văn xuôi; khoảng trống 1.6 nhất quán với mục tiêu",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-02T07:30:06",
+   "can_cu": "Nội dung không đổi (trùng băm đã đọc đạt); chỉ dời chỉ số.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
    "loai": "cau"
   },
   "cau:1.4:26": {
-   "bam": "6e19f18d5dd8de92",
+   "bam": "58dc6a2d2a7716cc",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 203–275 (Chương 1): số liệu đối chiếu PubMed tóm tắt/toàn văn — [24] [29] [32] [42] [54] [58] [16] [19] [46] [49] [56] [60] [62] [17] (toàn văn PMC11538071 Bảng 3) khớp; bảng tổng hợp 1.4 khớp văn xuôi; khoảng trống 1.6 nhất quán với mục tiêu",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-02T07:30:06",
+   "can_cu": "Nội dung không đổi (trùng băm đã đọc đạt); chỉ dời chỉ số.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
    "loai": "cau"
   },
   "cau:1.4:27": {
-   "bam": "4e0cba8a5b6a82a4",
+   "bam": "6e19f18d5dd8de92",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 203–275 (Chương 1): số liệu đối chiếu PubMed tóm tắt/toàn văn — [24] [29] [32] [42] [54] [58] [16] [19] [46] [49] [56] [60] [62] [17] (toàn văn PMC11538071 Bảng 3) khớp; bảng tổng hợp 1.4 khớp văn xuôi; khoảng trống 1.6 nhất quán với mục tiêu",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-02T07:30:06",
+   "can_cu": "Nội dung không đổi (trùng băm đã đọc đạt); chỉ dời chỉ số.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
    "loai": "cau"
   },
   "hang_bang:1.4:1:0": {
@@ -1851,11 +1851,11 @@
    "loai": "hang_bang"
   },
   "cau:1.4:28": {
-   "bam": "8c2d8ae69bd0f08f",
+   "bam": "4e0cba8a5b6a82a4",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 203–275 (Chương 1): số liệu đối chiếu PubMed tóm tắt/toàn văn — [24] [29] [32] [42] [54] [58] [16] [19] [46] [49] [56] [60] [62] [17] (toàn văn PMC11538071 Bảng 3) khớp; bảng tổng hợp 1.4 khớp văn xuôi; khoảng trống 1.6 nhất quán với mục tiêu",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-02T07:30:06",
+   "can_cu": "Nội dung không đổi (trùng băm đã đọc đạt); chỉ dời chỉ số.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
    "loai": "cau"
   },
   "tieu_de:1.5:1": {
@@ -2555,19 +2555,19 @@
    "loai": "cau"
   },
   "cau:2.6.2:3": {
-   "bam": "b0ba656b13d2a468",
+   "bam": "87292b6739b752a2",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 327–388 (2.6.1–2.6.4): kiểm định phiếu ba bước (I-CVI theo Polit [51][52]; trích thử; độ tin cậy giữa hai người trích 10% = 39 hồ sơ, kappa và ICC theo [23][26][30][41][43], phương pháp trích hồ sơ theo [33]); quy trình 2.6.2 nhất quán mốc T0 và 2.2; biến 2.6.3 khớp Phụ lục C/D; bảng sai số 2.6.4 có biện pháp cho từng nguồn sai lệch",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-02T07:30:06",
+   "can_cu": "Mốc nộp cũ đã qua nên ghi theo tháng; khớp thứ tự T0 ở cùng mục.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
    "loai": "cau"
   },
   "cau:2.6.2:4": {
-   "bam": "9b6887d8e3d3e20f",
+   "bam": "6714160f3b63f588",
    "ket_qua": "dat",
-   "can_cu": "Đọc lại sau A: nộp 14/12/2026 sau mốc sẵn sàng 11/12/2026 (bước 2–3); xét duyệt 14/12/2026–15/02/2027 khớp 2.2 và Phụ lục G",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-02T12:21:18",
+   "can_cu": "Mốc nộp cũ đã qua nên ghi theo tháng; khớp thứ tự T0 ở cùng mục.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
    "loai": "cau"
   },
   "cau:2.6.2:5": {
@@ -2915,11 +2915,11 @@
    "loai": "hang_bang"
   },
   "hang_bang:2.6.4:1:13": {
-   "bam": "9eae30a62e4b9a3c",
+   "bam": "6e6fee01a0e42857",
    "ket_qua": "dat",
-   "can_cu": "Đọc cả hàng 19/12/2026: người quản lý dữ liệu khác chủ nhiệm (biện pháp 3); chủ nhiệm kiêm nhà thống kê chỉ phân tích CSDL đã khoá theo SAP đã khoá (biện pháp 4, phương án B); khớp mục 2.7 và G2 coi.management.",
-   "vai": "agent",
-   "thoi_diem": "2026-12-19T09:33:24",
+   "can_cu": "Đọc lại sau sửa: chủ nhiệm trực tiếp phân tích, biện pháp quản lý xung đột lợi ích và phân quyền giữ nguyên, khớp Bảng nhân lực và phần đạo đức.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
    "loai": "hang_bang"
   },
   "tieu_de:2.6.5:1": {
@@ -6011,11 +6011,11 @@
    "loai": "hang_bang"
   },
   "hang_bang:3.7:1:11": {
-   "bam": "9205f0f19015c1a5",
+   "bam": "d2b047a7379b2833",
    "ket_qua": "dat",
-   "can_cu": "Đọc cả hàng 19/12/2026: hạn chế xung đột lợi ích — người quản lý dữ liệu khác chủ nhiệm; chủ nhiệm kiêm nhà thống kê chỉ phân tích CSDL đã khoá theo kế hoạch đã khoá; khớp mục 2.7.",
-   "vai": "agent",
-   "thoi_diem": "2026-12-19T09:33:24",
+   "can_cu": "Đọc lại sau sửa: chủ nhiệm trực tiếp phân tích, biện pháp quản lý xung đột lợi ích và phân quyền giữ nguyên, khớp Bảng nhân lực và phần đạo đức.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
    "loai": "hang_bang"
   },
   "hang_bang:3.7:1:12": {
@@ -8547,43 +8547,43 @@
    "loai": "tieu_de"
   },
   "cau:nhan-luc-va-phan-cong-nhiem-vu:1": {
-   "bam": "408e64e563e6bea0",
+   "bam": "774d028d0060ce69",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 1151–1189 (Phụ lục F): nhân lực, tiến độ khớp 2.6.2; kinh phí khớp số hồ sơ; quản lý dữ liệu khớp 2.6.2 và 2.7; đăng ký và phổ biến kết quả",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-02T07:30:06",
+   "can_cu": "Đọc trọn đơn vị sau sửa «ký hồ sơ đạo đức» thành «lập hồ sơ đạo đức»; nhiệm vụ của chủ nhiệm khớp phần phân công và mục xung đột lợi ích.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:34:27",
    "loai": "cau"
   },
   "cau:nhan-luc-va-phan-cong-nhiem-vu:2": {
-   "bam": "35f6d33d5bff74d9",
+   "bam": "cb579d0d14dbf3a3",
    "ket_qua": "dat",
-   "can_cu": "Đọc cả câu 19/12/2026: nhà phương pháp/thống kê do chủ nhiệm kiêm nhiệm; người trích lại và người quản lý dữ liệu khác chủ nhiệm; khớp G1 team_roles (v6) và mục 2.7.",
-   "vai": "agent",
-   "thoi_diem": "2026-12-19T09:33:24",
+   "can_cu": "Nội dung không đổi (trùng băm đã đọc đạt); chỉ dời chỉ số.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
    "loai": "cau"
   },
   "cau:nhan-luc-va-phan-cong-nhiem-vu:3": {
-   "bam": "cb579d0d14dbf3a3",
+   "bam": "04e5f6e073063e97",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 1151–1189 (Phụ lục F): nhân lực, tiến độ khớp 2.6.2; kinh phí khớp số hồ sơ; quản lý dữ liệu khớp 2.6.2 và 2.7; đăng ký và phổ biến kết quả",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-02T07:30:06",
+   "can_cu": "Nội dung không đổi (trùng băm đã đọc đạt); chỉ dời chỉ số.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
    "loai": "cau"
   },
   "cau:nhan-luc-va-phan-cong-nhiem-vu:4": {
-   "bam": "04e5f6e073063e97",
+   "bam": "ef2bed57cedc61bc",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 1155 (kiểm lại 02/12): mô tả hoạt động vòng một của người trích lại (10 hồ sơ tập), cùng cách viết dòng 348/387 và SOP mục 3; vòng hai có điều kiện (tối đa 20) nêu ở 2.6.1 và bảng kinh phí — không phải quy tắc thiếu; không phải lỗi",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-02T07:34:54",
+   "can_cu": "Nội dung không đổi (trùng băm đã đọc đạt); chỉ dời chỉ số.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
    "loai": "cau"
   },
   "cau:nhan-luc-va-phan-cong-nhiem-vu:5": {
-   "bam": "ef2bed57cedc61bc",
+   "bam": "1070b2da9a269e98",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 1151–1189 (Phụ lục F): nhân lực, tiến độ khớp 2.6.2; kinh phí khớp số hồ sơ; quản lý dữ liệu khớp 2.6.2 và 2.7; đăng ký và phổ biến kết quả",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-02T07:30:06",
+   "can_cu": "Nội dung không đổi (trùng băm đã đọc đạt); chỉ dời chỉ số.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
    "loai": "cau"
   },
   "cau:nhan-luc-va-phan-cong-nhiem-vu:6": {
@@ -8747,11 +8747,11 @@
    "loai": "cau"
   },
   "cau:ke-hoach-quan-ly-du-lieu:6": {
-   "bam": "1cac408fb9340b40",
+   "bam": "de62bae1c1788b62",
    "ket_qua": "dat",
-   "can_cu": "Nội dung không đổi (trùng băm đã đọc đạt); dời chỉ số do chèn câu.",
-   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu báo cáo phản biện độc lập API vòng 2, công thức G3 §3, G6_DAC_TA_SAP và SAP v1.0 sửa nháp 12",
-   "thoi_diem": "2026-12-19T11:30:50",
+   "can_cu": "Đọc lại sau sửa: chủ nhiệm trực tiếp phân tích, biện pháp quản lý xung đột lợi ích và phân quyền giữ nguyên, khớp Bảng nhân lực và phần đạo đức.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
    "loai": "cau"
   },
   "tieu_de:dang-ky-nghien-cuu-va-pho-bien-ket-qua:1": {
@@ -8971,11 +8971,11 @@
    "loai": "cau"
   },
   "cau:2.7:20": {
-   "bam": "94f5868a674b5660",
+   "bam": "3d28e1a44cfa2274",
    "ket_qua": "dat",
-   "can_cu": "Nội dung không đổi (trùng băm đã đọc đạt); dời chỉ số do chèn câu.",
-   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu báo cáo phản biện độc lập API vòng 2, công thức G3 §3, G6_DAC_TA_SAP và SAP v1.0 sửa nháp 12",
-   "thoi_diem": "2026-12-19T11:30:50",
+   "can_cu": "Đọc lại sau sửa: chủ nhiệm trực tiếp phân tích, biện pháp quản lý xung đột lợi ích và phân quyền giữ nguyên, khớp Bảng nhân lực và phần đạo đức.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
    "loai": "cau"
   },
   "cau:2.7:21": {
@@ -9003,11 +9003,11 @@
    "loai": "cau"
   },
   "cau:2.7:24": {
-   "bam": "b5443b221ba9f552",
+   "bam": "f569c4bbf9157e3d",
    "ket_qua": "dat",
-   "can_cu": "Nội dung không đổi (trùng băm đã đọc đạt); dời chỉ số do chèn câu.",
-   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu báo cáo phản biện độc lập API vòng 2, công thức G3 §3, G6_DAC_TA_SAP và SAP v1.0 sửa nháp 12",
-   "thoi_diem": "2026-12-19T11:30:50",
+   "can_cu": "Đọc lại sau sửa: chủ nhiệm trực tiếp phân tích, biện pháp quản lý xung đột lợi ích và phân quyền giữ nguyên, khớp Bảng nhân lực và phần đạo đức.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
    "loai": "cau"
   },
   "cau:2.7:25": {
@@ -9880,6 +9880,14 @@
    "can_cu": "Nội dung không đổi (trùng băm đã đọc đạt); dời chỉ số do chèn câu.",
    "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu báo cáo phản biện độc lập API vòng 2, công thức G3 §3, G6_DAC_TA_SAP và SAP v1.0 sửa nháp 12",
    "thoi_diem": "2026-12-19T11:30:50",
+   "loai": "cau"
+  },
+  "cau:1.4:29": {
+   "bam": "8c2d8ae69bd0f08f",
+   "ket_qua": "dat",
+   "can_cu": "Nội dung không đổi (trùng băm đã đọc đạt); chỉ dời chỉ số.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
    "loai": "cau"
   }
  },
@@ -24895,6 +24903,402 @@
    "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu báo cáo phản biện độc lập API vòng 2, công thức G3 §3, G6_DAC_TA_SAP và SAP v1.0 sửa nháp 12",
    "thoi_diem": "2026-12-19T11:30:50",
    "loai": "cau"
+  },
+  {
+   "ma": "cau:1.4:6",
+   "bam": "0dc49f363fe589af",
+   "ket_qua": "dat",
+   "can_cu": "Nội dung không đổi (trùng băm đã đọc đạt); chỉ dời chỉ số.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:1.4:7",
+   "bam": "86d3d82410c5bf08",
+   "ket_qua": "dat",
+   "can_cu": "Nội dung không đổi (trùng băm đã đọc đạt); chỉ dời chỉ số.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:1.4:8",
+   "bam": "a3a9f2ff3969d295",
+   "ket_qua": "dat",
+   "can_cu": "Nội dung không đổi (trùng băm đã đọc đạt); chỉ dời chỉ số.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:1.4:9",
+   "bam": "cd379bded765fd9a",
+   "ket_qua": "dat",
+   "can_cu": "Nội dung không đổi (trùng băm đã đọc đạt); chỉ dời chỉ số.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:1.4:10",
+   "bam": "063f7e703728c1c1",
+   "ket_qua": "dat",
+   "can_cu": "Nội dung không đổi (trùng băm đã đọc đạt); chỉ dời chỉ số.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:1.4:11",
+   "bam": "4418bfb3c0e68862",
+   "ket_qua": "dat",
+   "can_cu": "Nội dung không đổi (trùng băm đã đọc đạt); chỉ dời chỉ số.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:1.4:12",
+   "bam": "724814700dc835b0",
+   "ket_qua": "dat",
+   "can_cu": "Nội dung không đổi (trùng băm đã đọc đạt); chỉ dời chỉ số.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:1.4:13",
+   "bam": "fd45e15cacee0da5",
+   "ket_qua": "dat",
+   "can_cu": "Nội dung không đổi (trùng băm đã đọc đạt); chỉ dời chỉ số.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:1.4:14",
+   "bam": "7ad39b519c4ae1c6",
+   "ket_qua": "dat",
+   "can_cu": "Nội dung không đổi (trùng băm đã đọc đạt); chỉ dời chỉ số.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:1.4:15",
+   "bam": "a593508270f5f3e5",
+   "ket_qua": "dat",
+   "can_cu": "Nội dung không đổi (trùng băm đã đọc đạt); chỉ dời chỉ số.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:1.4:16",
+   "bam": "5b2c7c97627adc58",
+   "ket_qua": "dat",
+   "can_cu": "Nội dung không đổi (trùng băm đã đọc đạt); chỉ dời chỉ số.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:1.4:17",
+   "bam": "2a87962eaf36090a",
+   "ket_qua": "dat",
+   "can_cu": "Nội dung không đổi (trùng băm đã đọc đạt); chỉ dời chỉ số.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:1.4:18",
+   "bam": "acd3e371ff0ec2ac",
+   "ket_qua": "dat",
+   "can_cu": "Nội dung không đổi (trùng băm đã đọc đạt); chỉ dời chỉ số.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:1.4:19",
+   "bam": "5b110dd8d26f1222",
+   "ket_qua": "dat",
+   "can_cu": "Nội dung không đổi (trùng băm đã đọc đạt); chỉ dời chỉ số.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:1.4:20",
+   "bam": "1f87b70445603055",
+   "ket_qua": "dat",
+   "can_cu": "Nội dung không đổi (trùng băm đã đọc đạt); chỉ dời chỉ số.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:1.4:21",
+   "bam": "4df5d4a965317e7f",
+   "ket_qua": "dat",
+   "can_cu": "Nội dung không đổi (trùng băm đã đọc đạt); chỉ dời chỉ số.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:1.4:22",
+   "bam": "14b9d40a438f4bd3",
+   "ket_qua": "dat",
+   "can_cu": "Nội dung không đổi (trùng băm đã đọc đạt); chỉ dời chỉ số.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:1.4:23",
+   "bam": "28bb62155e89c841",
+   "ket_qua": "dat",
+   "can_cu": "Nội dung không đổi (trùng băm đã đọc đạt); chỉ dời chỉ số.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:1.4:24",
+   "bam": "dc1de3ef87816927",
+   "ket_qua": "dat",
+   "can_cu": "Nội dung không đổi (trùng băm đã đọc đạt); chỉ dời chỉ số.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:1.4:25",
+   "bam": "58866cc023c62c17",
+   "ket_qua": "dat",
+   "can_cu": "Nội dung không đổi (trùng băm đã đọc đạt); chỉ dời chỉ số.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:1.4:26",
+   "bam": "58dc6a2d2a7716cc",
+   "ket_qua": "dat",
+   "can_cu": "Nội dung không đổi (trùng băm đã đọc đạt); chỉ dời chỉ số.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:1.4:27",
+   "bam": "6e19f18d5dd8de92",
+   "ket_qua": "dat",
+   "can_cu": "Nội dung không đổi (trùng băm đã đọc đạt); chỉ dời chỉ số.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:1.4:28",
+   "bam": "4e0cba8a5b6a82a4",
+   "ket_qua": "dat",
+   "can_cu": "Nội dung không đổi (trùng băm đã đọc đạt); chỉ dời chỉ số.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:1.4:29",
+   "bam": "8c2d8ae69bd0f08f",
+   "ket_qua": "dat",
+   "can_cu": "Nội dung không đổi (trùng băm đã đọc đạt); chỉ dời chỉ số.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:nhan-luc-va-phan-cong-nhiem-vu:2",
+   "bam": "cb579d0d14dbf3a3",
+   "ket_qua": "dat",
+   "can_cu": "Nội dung không đổi (trùng băm đã đọc đạt); chỉ dời chỉ số.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:nhan-luc-va-phan-cong-nhiem-vu:3",
+   "bam": "04e5f6e073063e97",
+   "ket_qua": "dat",
+   "can_cu": "Nội dung không đổi (trùng băm đã đọc đạt); chỉ dời chỉ số.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:nhan-luc-va-phan-cong-nhiem-vu:4",
+   "bam": "ef2bed57cedc61bc",
+   "ket_qua": "dat",
+   "can_cu": "Nội dung không đổi (trùng băm đã đọc đạt); chỉ dời chỉ số.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:nhan-luc-va-phan-cong-nhiem-vu:5",
+   "bam": "1070b2da9a269e98",
+   "ket_qua": "dat",
+   "can_cu": "Nội dung không đổi (trùng băm đã đọc đạt); chỉ dời chỉ số.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
+   "loai": "cau"
+  },
+  {
+   "ma": "hang_bang:danh-sach-cac-can-bo-tham-gia-thuc-hien-:1:1",
+   "bam": "a70af40127cedc79",
+   "ket_qua": "dat",
+   "can_cu": "Đọc lại sau sửa: một người một dòng, nhiệm vụ khớp phần nhân lực; số thứ tự liên tục; ô trống chờ phân công.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
+   "loai": "hang_bang"
+  },
+  {
+   "ma": "hang_bang:danh-sach-cac-can-bo-tham-gia-thuc-hien-:1:2",
+   "bam": "581a162faa1889d5",
+   "ket_qua": "dat",
+   "can_cu": "Đọc lại sau sửa: một người một dòng, nhiệm vụ khớp phần nhân lực; số thứ tự liên tục; ô trống chờ phân công.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
+   "loai": "hang_bang"
+  },
+  {
+   "ma": "hang_bang:danh-sach-cac-can-bo-tham-gia-thuc-hien-:1:3",
+   "bam": "70d906c2bdbbe0e8",
+   "ket_qua": "dat",
+   "can_cu": "Đọc lại sau sửa: một người một dòng, nhiệm vụ khớp phần nhân lực; số thứ tự liên tục; ô trống chờ phân công.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
+   "loai": "hang_bang"
+  },
+  {
+   "ma": "hang_bang:danh-sach-cac-can-bo-tham-gia-thuc-hien-:1:4",
+   "bam": "06e4ce7192f611ec",
+   "ket_qua": "dat",
+   "can_cu": "Đọc lại sau sửa: một người một dòng, nhiệm vụ khớp phần nhân lực; số thứ tự liên tục; ô trống chờ phân công.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
+   "loai": "hang_bang"
+  },
+  {
+   "ma": "cau:1.4:4",
+   "bam": "2db9b036a8a9b844",
+   "ket_qua": "dat",
+   "can_cu": "Đối chiếu G0 đã khoá: 95,91% ở Girona Sud, PMID 41276836 = TLTK [19]; câu nối «cũng» hợp mạch sau câu trái chiều.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:1.4:5",
+   "bam": "cf7e2a23064c6b66",
+   "ket_qua": "dat",
+   "can_cu": "Đối chiếu G0 đã khoá: 95,91% ở Girona Sud, PMID 41276836 = TLTK [19]; câu nối «cũng» hợp mạch sau câu trái chiều.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:2.6.2:3",
+   "bam": "87292b6739b752a2",
+   "ket_qua": "dat",
+   "can_cu": "Mốc nộp cũ đã qua nên ghi theo tháng; khớp thứ tự T0 ở cùng mục.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:2.6.2:4",
+   "bam": "6714160f3b63f588",
+   "ket_qua": "dat",
+   "can_cu": "Mốc nộp cũ đã qua nên ghi theo tháng; khớp thứ tự T0 ở cùng mục.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
+   "loai": "cau"
+  },
+  {
+   "ma": "hang_bang:2.6.4:1:13",
+   "bam": "6e6fee01a0e42857",
+   "ket_qua": "dat",
+   "can_cu": "Đọc lại sau sửa: chủ nhiệm trực tiếp phân tích, biện pháp quản lý xung đột lợi ích và phân quyền giữ nguyên, khớp Bảng nhân lực và phần đạo đức.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
+   "loai": "hang_bang"
+  },
+  {
+   "ma": "cau:2.7:20",
+   "bam": "3d28e1a44cfa2274",
+   "ket_qua": "dat",
+   "can_cu": "Đọc lại sau sửa: chủ nhiệm trực tiếp phân tích, biện pháp quản lý xung đột lợi ích và phân quyền giữ nguyên, khớp Bảng nhân lực và phần đạo đức.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:2.7:24",
+   "bam": "f569c4bbf9157e3d",
+   "ket_qua": "dat",
+   "can_cu": "Đọc lại sau sửa: chủ nhiệm trực tiếp phân tích, biện pháp quản lý xung đột lợi ích và phân quyền giữ nguyên, khớp Bảng nhân lực và phần đạo đức.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
+   "loai": "cau"
+  },
+  {
+   "ma": "hang_bang:3.7:1:11",
+   "bam": "d2b047a7379b2833",
+   "ket_qua": "dat",
+   "can_cu": "Đọc lại sau sửa: chủ nhiệm trực tiếp phân tích, biện pháp quản lý xung đột lợi ích và phân quyền giữ nguyên, khớp Bảng nhân lực và phần đạo đức.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
+   "loai": "hang_bang"
+  },
+  {
+   "ma": "cau:nhan-luc-va-phan-cong-nhiem-vu:1",
+   "bam": "b5ed75d4513a75b0",
+   "ket_qua": "dat",
+   "can_cu": "Đọc lại sau sửa: chủ nhiệm trực tiếp phân tích, biện pháp quản lý xung đột lợi ích và phân quyền giữ nguyên, khớp Bảng nhân lực và phần đạo đức.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:ke-hoach-quan-ly-du-lieu:6",
+   "bam": "de62bae1c1788b62",
+   "ket_qua": "dat",
+   "can_cu": "Đọc lại sau sửa: chủ nhiệm trực tiếp phân tích, biện pháp quản lý xung đột lợi ích và phân quyền giữ nguyên, khớp Bảng nhân lực và phần đạo đức.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:nhan-luc-va-phan-cong-nhiem-vu:1",
+   "bam": "774d028d0060ce69",
+   "ket_qua": "dat",
+   "can_cu": "Đọc trọn đơn vị sau sửa «ký hồ sơ đạo đức» thành «lập hồ sơ đạo đức»; nhiệm vụ của chủ nhiệm khớp phần phân công và mục xung đột lợi ích.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:34:27",
+   "loai": "cau"
+  },
+  {
+   "ma": "hang_bang:danh-sach-cac-can-bo-tham-gia-thuc-hien-:1:1",
+   "bam": "fa63dc89d77cc1d6",
+   "ket_qua": "dat",
+   "can_cu": "Đọc trọn hàng sau sửa: ghi đúng tên vai «Chủ nhiệm đề tài» khớp bảng nhân lực; việc phân tích thống kê đã nêu ở bảng nhân lực.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T23:32:36",
+   "loai": "hang_bang"
   }
  ]
 }

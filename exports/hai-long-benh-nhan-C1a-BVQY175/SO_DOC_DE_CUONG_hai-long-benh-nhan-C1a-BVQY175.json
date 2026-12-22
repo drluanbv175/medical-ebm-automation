@@ -237,9 +237,9 @@
   "hang_bang:danh-sach-cac-can-bo-tham-gia-thuc-hien-:1:1": {
    "bam": "fa63dc89d77cc1d6",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 1–140 (bìa, danh sách cán bộ, mục lục, viết tắt): chính tả/viết hoa đúng; tên đơn vị nhất quán với study_meta; mục lục khớp đề mục thật (đối chiếu grep đề mục); ô «………»/ngày là chỗ điền tay (tên nhân sự, chữ ký, ngày) — không phải lỗi; ICC chỉ dùng nghĩa nội cụm, khớp định nghĩa",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:22:22",
+   "can_cu": "Đọc trọn hàng sau sửa: ghi đúng tên vai «Chủ nhiệm đề tài» khớp bảng nhân lực; việc phân tích thống kê đã nêu ở bảng nhân lực.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T23:32:38",
    "loai": "hang_bang"
   },
   "hang_bang:danh-sach-cac-can-bo-tham-gia-thuc-hien-:1:2": {
@@ -291,51 +291,51 @@
    "loai": "hang_bang"
   },
   "hang_bang:danh-sach-cac-can-bo-tham-gia-thuc-hien-:1:8": {
-   "bam": "ee27ebbe488c27e7",
+   "bam": "9d224dee48299da5",
    "ket_qua": "dat",
-   "can_cu": "Đọc trọn đơn vị sau khi sửa theo quyết định của chủ nhiệm 19/12/2026 («phương án B»: chủ nhiệm kiêm trọn vai nhà thống kê, kể cả phân tích trên cơ sở dữ liệu đã khóa); đối chiếu nhất quán với mục 2.7, 2.7.1 Bảng 2.8, Phụ lục B/B1, Phụ lục F và bảng nhân lực; không còn câu cam kết chủ nhiệm không truy cập số liệu cấp cá nhân.",
-   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc từng đơn vị đã sửa",
-   "thoi_diem": "2026-12-19T08:10:13",
+   "can_cu": "Đọc lại sau sửa: một người một dòng, nhiệm vụ khớp phần nhân lực; số thứ tự liên tục; ô trống chờ phân công.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
    "loai": "hang_bang"
   },
   "hang_bang:danh-sach-cac-can-bo-tham-gia-thuc-hien-:1:9": {
-   "bam": "8dbbe53ad8694463",
+   "bam": "a7db37129942f48f",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 1–140 (bìa, danh sách cán bộ, mục lục, viết tắt): chính tả/viết hoa đúng; tên đơn vị nhất quán với study_meta; mục lục khớp đề mục thật (đối chiếu grep đề mục); ô «………»/ngày là chỗ điền tay (tên nhân sự, chữ ký, ngày) — không phải lỗi; ICC chỉ dùng nghĩa nội cụm, khớp định nghĩa",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:22:22",
+   "can_cu": "Đọc lại sau sửa: một người một dòng, nhiệm vụ khớp phần nhân lực; số thứ tự liên tục; ô trống chờ phân công.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
    "loai": "hang_bang"
   },
   "hang_bang:danh-sach-cac-can-bo-tham-gia-thuc-hien-:1:10": {
-   "bam": "f8cea67f52787d8d",
+   "bam": "251e1e57a2499995",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 1–140 (bìa, danh sách cán bộ, mục lục, viết tắt): chính tả/viết hoa đúng; tên đơn vị nhất quán với study_meta; mục lục khớp đề mục thật (đối chiếu grep đề mục); ô «………»/ngày là chỗ điền tay (tên nhân sự, chữ ký, ngày) — không phải lỗi; ICC chỉ dùng nghĩa nội cụm, khớp định nghĩa",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:22:22",
+   "can_cu": "Đọc lại sau sửa: một người một dòng, nhiệm vụ khớp phần nhân lực; số thứ tự liên tục; ô trống chờ phân công.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
    "loai": "hang_bang"
   },
   "hang_bang:danh-sach-cac-can-bo-tham-gia-thuc-hien-:1:11": {
-   "bam": "cd352f09b8746d9a",
+   "bam": "13ecc297cb9f8864",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 1–140 (bìa, danh sách cán bộ, mục lục, viết tắt): chính tả/viết hoa đúng; tên đơn vị nhất quán với study_meta; mục lục khớp đề mục thật (đối chiếu grep đề mục); ô «………»/ngày là chỗ điền tay (tên nhân sự, chữ ký, ngày) — không phải lỗi; ICC chỉ dùng nghĩa nội cụm, khớp định nghĩa",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:22:22",
+   "can_cu": "Đọc lại sau sửa: một người một dòng, nhiệm vụ khớp phần nhân lực; số thứ tự liên tục; ô trống chờ phân công.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
    "loai": "hang_bang"
   },
   "hang_bang:danh-sach-cac-can-bo-tham-gia-thuc-hien-:1:12": {
-   "bam": "6424d79086d7b9d0",
+   "bam": "03ae5a247c0e668f",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 1–140 (bìa, danh sách cán bộ, mục lục, viết tắt): chính tả/viết hoa đúng; tên đơn vị nhất quán với study_meta; mục lục khớp đề mục thật (đối chiếu grep đề mục); ô «………»/ngày là chỗ điền tay (tên nhân sự, chữ ký, ngày) — không phải lỗi; ICC chỉ dùng nghĩa nội cụm, khớp định nghĩa",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:22:22",
+   "can_cu": "Đọc lại sau sửa: một người một dòng, nhiệm vụ khớp phần nhân lực; số thứ tự liên tục; ô trống chờ phân công.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
    "loai": "hang_bang"
   },
   "hang_bang:danh-sach-cac-can-bo-tham-gia-thuc-hien-:1:13": {
-   "bam": "f541752c3d990bf1",
+   "bam": "50d20e3b30f73dec",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 1–140 (bìa, danh sách cán bộ, mục lục, viết tắt): chính tả/viết hoa đúng; tên đơn vị nhất quán với study_meta; mục lục khớp đề mục thật (đối chiếu grep đề mục); ô «………»/ngày là chỗ điền tay (tên nhân sự, chữ ký, ngày) — không phải lỗi; ICC chỉ dùng nghĩa nội cụm, khớp định nghĩa",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:22:22",
+   "can_cu": "Đọc lại sau sửa: một người một dòng, nhiệm vụ khớp phần nhân lực; số thứ tự liên tục; ô trống chờ phân công.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
    "loai": "hang_bang"
   },
   "hang_bang:danh-sach-cac-can-bo-tham-gia-thuc-hien-:1:14": {
@@ -2803,11 +2803,11 @@
    "loai": "cau"
   },
   "cau:2.5.1:28": {
-   "bam": "7f33ee3796df1b5b",
+   "bam": "c7a8a8b0e68766b4",
    "ket_qua": "dat",
-   "can_cu": "Nội dung không đổi (trùng băm đã đọc đạt); dời chỉ số do chèn câu.",
-   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu báo cáo phản biện độc lập vòng 2 và các đơn vị lân cận",
-   "thoi_diem": "2026-12-19T10:52:22",
+   "can_cu": "Đọc lại sau sửa: chủ nhiệm trực tiếp phân tích, biện pháp quản lý xung đột lợi ích và phân quyền giữ nguyên, khớp Bảng nhân lực và phần đạo đức.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
    "loai": "cau"
   },
   "cau:2.5.1:29": {
@@ -3139,11 +3139,11 @@
    "loai": "hang_bang"
   },
   "hang_bang:2.5.2:1:6": {
-   "bam": "51f7162876c9b3ff",
+   "bam": "56a36b8ec2f27553",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 301–433 (2.1–2.5): tiêu chuẩn chọn/loại; tính lại bằng tay n₀=385, DE=1,388 (CV=0,144 từ phân bố đều 60–100), 535→630, CV=1 ⇒ 808, ngưỡng CV≈1,44, nửa độ rộng ±3,7%/±4,0%, ICC tới hạn 0,083/0,063, cả 12 ô Bảng 2.1, Σpᵢ³ ba dòng và 9 ô OR Bảng 2.2 (Whitehead), cỡ mẫu hiệu dụng 612/478, khoảng OR 1,09–1,20 / 1,10–1,22 / R²=0,30; 7,1–18,9 trường hợp/tham số; số lượt mời 1.180–1.250/1.700/1.960 — đều khớp",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:26:02",
+   "can_cu": "Đổi ký hiệu «>» ở đầu ô thành «Trên»; ngưỡng 10% giữ nguyên.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:30:08",
    "loai": "hang_bang"
   },
   "cau:2.5.2:30": {
@@ -3931,11 +3931,11 @@
    "loai": "cau"
   },
   "cau:2.6.3:11": {
-   "bam": "9de5f28aaa0b5b6f",
+   "bam": "d7fdcc0299ffc528",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 434–515 (2.6.1–2.6.3): tổng câu 26+30+3+1=60, lĩnh vực 6+8+10+3+2+1=30, 29 câu A–E (~17 quan sát/câu với nửa mẫu 500); ngưỡng I-CVI 0,78 / S-CVI/Ave 0,90 (Polit), CFI/TLI/RMSEA/SRMR đúng nguồn; quy trình 14 bước nhất quán với 2.5.2 và Bảng 2.4; số câu 17/18/21/22/23/25 đối chiếu Phụ lục C ở lượt đọc phụ lục",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:26:02",
+   "can_cu": "Đọc lại sau sửa: chủ nhiệm trực tiếp phân tích, biện pháp quản lý xung đột lợi ích và phân quyền giữ nguyên, khớp Bảng nhân lực và phần đạo đức.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
    "loai": "cau"
   },
   "cau:2.6.3:12": {
@@ -5379,11 +5379,11 @@
    "loai": "cau"
   },
   "cau:2.7:16": {
-   "bam": "28c4f12ce1f2844d",
+   "bam": "4476b72d7d0c14f1",
    "ket_qua": "dat",
-   "can_cu": "Đọc trọn đơn vị sau khi sửa theo quyết định của chủ nhiệm 19/12/2026 («phương án B»: chủ nhiệm kiêm trọn vai nhà thống kê, kể cả phân tích trên cơ sở dữ liệu đã khóa); đối chiếu nhất quán với mục 2.7, 2.7.1 Bảng 2.8, Phụ lục B/B1, Phụ lục F và bảng nhân lực; không còn câu cam kết chủ nhiệm không truy cập số liệu cấp cá nhân.",
-   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc từng đơn vị đã sửa",
-   "thoi_diem": "2026-12-19T08:10:13",
+   "can_cu": "Đọc lại sau sửa: chủ nhiệm trực tiếp phân tích, biện pháp quản lý xung đột lợi ích và phân quyền giữ nguyên, khớp Bảng nhân lực và phần đạo đức.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
    "loai": "cau"
   },
   "cau:2.7:17": {
@@ -5475,11 +5475,11 @@
    "loai": "cau"
   },
   "cau:2.7.1:7": {
-   "bam": "15875f4756d72462",
+   "bam": "a6a0eba552c06132",
    "ket_qua": "dat",
-   "can_cu": "Đọc trọn đơn vị sau khi sửa theo quyết định của chủ nhiệm 19/12/2026 («phương án B»: chủ nhiệm kiêm trọn vai nhà thống kê, kể cả phân tích trên cơ sở dữ liệu đã khóa); đối chiếu nhất quán với mục 2.7, 2.7.1 Bảng 2.8, Phụ lục B/B1, Phụ lục F và bảng nhân lực; không còn câu cam kết chủ nhiệm không truy cập số liệu cấp cá nhân.",
-   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc từng đơn vị đã sửa",
-   "thoi_diem": "2026-12-19T08:10:13",
+   "can_cu": "Đọc lại sau sửa: chủ nhiệm trực tiếp phân tích, biện pháp quản lý xung đột lợi ích và phân quyền giữ nguyên, khớp Bảng nhân lực và phần đạo đức.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
    "loai": "cau"
   },
   "cau:2.7.1:8": {
@@ -5555,11 +5555,11 @@
    "loai": "hang_bang"
   },
   "hang_bang:2.7.1:1:4": {
-   "bam": "f588deeaad245b00",
+   "bam": "d7bbf99f272bba18",
    "ket_qua": "dat",
-   "can_cu": "Đọc trọn đơn vị sau khi sửa theo quyết định của chủ nhiệm 19/12/2026 («phương án B»: chủ nhiệm kiêm trọn vai nhà thống kê, kể cả phân tích trên cơ sở dữ liệu đã khóa); đối chiếu nhất quán với mục 2.7, 2.7.1 Bảng 2.8, Phụ lục B/B1, Phụ lục F và bảng nhân lực; không còn câu cam kết chủ nhiệm không truy cập số liệu cấp cá nhân.",
-   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc từng đơn vị đã sửa",
-   "thoi_diem": "2026-12-19T08:10:13",
+   "can_cu": "Đọc lại sau sửa: chủ nhiệm trực tiếp phân tích, biện pháp quản lý xung đột lợi ích và phân quyền giữ nguyên, khớp Bảng nhân lực và phần đạo đức.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
    "loai": "hang_bang"
   },
   "hang_bang:2.7.1:1:5": {
@@ -5579,11 +5579,11 @@
    "loai": "hang_bang"
   },
   "hang_bang:2.7.1:1:7": {
-   "bam": "835f6fce9c0fc34f",
+   "bam": "97cf889b0f1c0268",
    "ket_qua": "dat",
-   "can_cu": "Đọc trọn đơn vị sau khi sửa theo quyết định của chủ nhiệm 19/12/2026 («phương án B»: chủ nhiệm kiêm trọn vai nhà thống kê, kể cả phân tích trên cơ sở dữ liệu đã khóa); đối chiếu nhất quán với mục 2.7, 2.7.1 Bảng 2.8, Phụ lục B/B1, Phụ lục F và bảng nhân lực; không còn câu cam kết chủ nhiệm không truy cập số liệu cấp cá nhân.",
-   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc từng đơn vị đã sửa",
-   "thoi_diem": "2026-12-19T08:10:13",
+   "can_cu": "Đọc lại sau sửa: chủ nhiệm trực tiếp phân tích, biện pháp quản lý xung đột lợi ích và phân quyền giữ nguyên, khớp Bảng nhân lực và phần đạo đức.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
    "loai": "hang_bang"
   },
   "hang_bang:2.7.1:1:8": {
@@ -5611,19 +5611,19 @@
    "loai": "hang_bang"
   },
   "cau:2.7.1:13": {
-   "bam": "273c8aac76968bc5",
+   "bam": "788e4b9a68229bd0",
    "ket_qua": "dat",
-   "can_cu": "Đọc từng câu 2.7–2.7.1 + mở đầu Chương 3/Hình 3.1: đối chiếu nội bộ (tiêu chuẩn loại phiếu 2.2 dòng 324–329 ↔ ghi chú Hình 3.1; 15–20 phút ↔ Phụ lục B/B1; tên Hội đồng Y đức BVQY175 thống nhất trong mục); Helsinki 2024 đ.22/23/26/36, CIOMS HD25, ICMJE II.B; TT 43/2024/TT-BYT đối chiếu nguyên văn caselaw.vn 01/12/2026: Điều 2 k1 (định nghĩa XĐLI), Phụ lục I mục 6 k3 (thay đổi trình HĐ trước khi áp dụng), k4 (báo cáo tiến độ hằng năm), Điều 16 k7 (thành viên có XĐLI không thẩm định) — đúng",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:31:18",
+   "can_cu": "Đọc lại sau sửa: chủ nhiệm trực tiếp phân tích, biện pháp quản lý xung đột lợi ích và phân quyền giữ nguyên, khớp Bảng nhân lực và phần đạo đức.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
    "loai": "cau"
   },
   "cau:2.7.1:14": {
-   "bam": "394e5790fca0b258",
+   "bam": "3805be1dc9344d3b",
    "ket_qua": "dat",
-   "can_cu": "Đọc trọn đơn vị sau khi sửa theo quyết định của chủ nhiệm 19/12/2026 («phương án B»: chủ nhiệm kiêm trọn vai nhà thống kê, kể cả phân tích trên cơ sở dữ liệu đã khóa); đối chiếu nhất quán với mục 2.7, 2.7.1 Bảng 2.8, Phụ lục B/B1, Phụ lục F và bảng nhân lực; không còn câu cam kết chủ nhiệm không truy cập số liệu cấp cá nhân.",
-   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc từng đơn vị đã sửa",
-   "thoi_diem": "2026-12-19T08:10:13",
+   "can_cu": "Đọc lại sau sửa: chủ nhiệm trực tiếp phân tích, biện pháp quản lý xung đột lợi ích và phân quyền giữ nguyên, khớp Bảng nhân lực và phần đạo đức.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
    "loai": "cau"
   },
   "cau:2.7.1:15": {
@@ -8835,11 +8835,11 @@
    "loai": "tieu_de"
   },
   "cau:phu-luc-a-tom-tat-ke-hoach-phan-tich-tho:1": {
-   "bam": "97a27edf7b356172",
+   "bam": "17333caf41ffc6ff",
    "ket_qua": "dat",
-   "can_cu": "Đọc từng câu Phụ lục A–B1 (đến mục 8 của B1), đối chiếu thân đề cương (2.1.2, 2.4.2, 2.5.1 Bảng 2.2 — 1,10–1,22 ở CV 1,0, 2.6.1.3 ρ > 0,50, 2.6.3 bước 9, 2.6.4.3 bước 1–5, 2.6.6 bảo mật < 5 người, 2.7), SAP v1.5 (§9 phân tích giới hạn bỏ về, §10 phần mềm) và sổ cái G4 (ký STATISTICIAN 17/10, 28/10, 19/11 giờ VN — khớp lời kể ở Phụ lục A); Phụ lục B/B1 khớp quy trình mời, ghép HIS, bảo mật, lưu 2 năm, Luật 91/2025/QH15, tiêu chuẩn loại trừ người đã tham gia pha phát triển.",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:50:48",
+   "can_cu": "Bỏ lịch sử nội bộ; giữ nguyên tắc khoá trước khi tiếp cận số liệu và trình Hội đồng khi đổi đề cương; phiên bản 1.6 khớp SAP.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
    "loai": "cau"
   },
   "cau:phu-luc-a-tom-tat-ke-hoach-phan-tich-tho:2": {
@@ -8851,27 +8851,27 @@
    "loai": "cau"
   },
   "cau:phu-luc-a-tom-tat-ke-hoach-phan-tich-tho:3": {
-   "bam": "5f08707f97a95cc9",
+   "bam": "3a46f180f831ece0",
    "ket_qua": "dat",
-   "can_cu": "Đọc từng câu Phụ lục A–B1 (đến mục 8 của B1), đối chiếu thân đề cương (2.1.2, 2.4.2, 2.5.1 Bảng 2.2 — 1,10–1,22 ở CV 1,0, 2.6.1.3 ρ > 0,50, 2.6.3 bước 9, 2.6.4.3 bước 1–5, 2.6.6 bảo mật < 5 người, 2.7), SAP v1.5 (§9 phân tích giới hạn bỏ về, §10 phần mềm) và sổ cái G4 (ký STATISTICIAN 17/10, 28/10, 19/11 giờ VN — khớp lời kể ở Phụ lục A); Phụ lục B/B1 khớp quy trình mời, ghép HIS, bảo mật, lưu 2 năm, Luật 91/2025/QH15, tiêu chuẩn loại trừ người đã tham gia pha phát triển.",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:50:48",
+   "can_cu": "Bỏ lịch sử nội bộ; giữ nguyên tắc khoá trước khi tiếp cận số liệu và trình Hội đồng khi đổi đề cương; phiên bản 1.6 khớp SAP.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
    "loai": "cau"
   },
   "cau:phu-luc-a-tom-tat-ke-hoach-phan-tich-tho:4": {
-   "bam": "0017d9f59d9acab9",
+   "bam": "54dc09b1ee1ef36d",
    "ket_qua": "dat",
-   "can_cu": "Sửa theo phân xử phản biện độc lập vòng 2 (19/12/2026), hoi_dong_khoa_hoc/QUYET_DINH_HOI_DONG_PHAN_BIEN_API_V2_20261219.md; đọc đối chiếu số liệu, mục dẫn chiếu và văn bản phiếu đồng thuận tương ứng.",
-   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu báo cáo phản biện độc lập vòng 2 và các đơn vị lân cận",
-   "thoi_diem": "2026-12-19T10:52:22",
+   "can_cu": "Bỏ lịch sử nội bộ; giữ nguyên tắc khoá trước khi tiếp cận số liệu và trình Hội đồng khi đổi đề cương; phiên bản 1.6 khớp SAP.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
    "loai": "cau"
   },
   "cau:phu-luc-a-tom-tat-ke-hoach-phan-tich-tho:5": {
-   "bam": "3e983775c260408a",
+   "bam": "390e0f4024156873",
    "ket_qua": "dat",
-   "can_cu": "Sửa theo phân xử phản biện độc lập vòng 2 (19/12/2026), hoi_dong_khoa_hoc/QUYET_DINH_HOI_DONG_PHAN_BIEN_API_V2_20261219.md; đọc đối chiếu số liệu, mục dẫn chiếu và văn bản phiếu đồng thuận tương ứng.",
-   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu báo cáo phản biện độc lập vòng 2 và các đơn vị lân cận",
-   "thoi_diem": "2026-12-19T10:52:22",
+   "can_cu": "Nội dung không đổi (trùng băm đã đọc đạt); chỉ dời chỉ số.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
    "loai": "cau"
   },
   "hang_bang:phu-luc-a-tom-tat-ke-hoach-phan-tich-tho:1:0": {
@@ -9011,11 +9011,11 @@
    "loai": "hang_bang"
   },
   "hang_bang:phu-luc-a-tom-tat-ke-hoach-phan-tich-tho:1:17": {
-   "bam": "7f9117c99d5b60c7",
+   "bam": "19bfab8151a2b2b5",
    "ket_qua": "dat",
-   "can_cu": "Đọc trọn hàng bảng sau sửa 02/12/2026. Khớp câu phần mềm mục 2.6.6 và SAP §10 (Python cho mô tả/độ tin cậy/tương quan/mô hình chính/hồi quy phụ; R cho phân tích chuyên dụng, danh sách gói giữ nguyên), thêm cam kết kiểm tra chéo mô hình chính; hạt giống giữ nguyên.",
-   "vai": "agent — đọc đối chiếu",
-   "thoi_diem": "2026-12-02T22:33:45",
+   "can_cu": "Bỏ lịch sử nội bộ; giữ nguyên tắc khoá trước khi tiếp cận số liệu và trình Hội đồng khi đổi đề cương; phiên bản 1.6 khớp SAP.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
    "loai": "hang_bang"
   },
   "hang_bang:phu-luc-a-tom-tat-ke-hoach-phan-tich-tho:1:18": {
@@ -9163,11 +9163,11 @@
    "loai": "cau"
   },
   "cau:phu-luc-b-ban-thong-tin-va-phieu-dong-y-:16": {
-   "bam": "f1dc41c0b95a648a",
+   "bam": "591fb5b506760f91",
    "ket_qua": "dat",
-   "can_cu": "Nội dung không đổi (trùng băm đã đọc đạt); dời chỉ số do chèn câu.",
-   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu báo cáo phản biện độc lập vòng 2 và các đơn vị lân cận",
-   "thoi_diem": "2026-12-19T10:52:22",
+   "can_cu": "Đọc lại sau sửa: chủ nhiệm trực tiếp phân tích, biện pháp quản lý xung đột lợi ích và phân quyền giữ nguyên, khớp Bảng nhân lực và phần đạo đức.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
    "loai": "cau"
   },
   "cau:phu-luc-b-ban-thong-tin-va-phieu-dong-y-:17": {
@@ -9875,11 +9875,11 @@
    "loai": "cau"
   },
   "cau:phu-luc-b1-ban-thong-tin-phieu-dong-y-va:37": {
-   "bam": "8c2c1729263db3a8",
+   "bam": "751b41f621918834",
    "ket_qua": "dat",
-   "can_cu": "Đọc trọn đơn vị sau khi sửa theo quyết định của chủ nhiệm 19/12/2026 («phương án B»: chủ nhiệm kiêm trọn vai nhà thống kê, kể cả phân tích trên cơ sở dữ liệu đã khóa); đối chiếu nhất quán với mục 2.7, 2.7.1 Bảng 2.8, Phụ lục B/B1, Phụ lục F và bảng nhân lực; không còn câu cam kết chủ nhiệm không truy cập số liệu cấp cá nhân.",
-   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc từng đơn vị đã sửa",
-   "thoi_diem": "2026-12-19T08:10:13",
+   "can_cu": "Đọc lại sau sửa: chủ nhiệm trực tiếp phân tích, biện pháp quản lý xung đột lợi ích và phân quyền giữ nguyên, khớp Bảng nhân lực và phần đạo đức.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
    "loai": "cau"
   },
   "cau:phu-luc-b1-ban-thong-tin-phieu-dong-y-va:38": {
@@ -11987,11 +11987,11 @@
    "loai": "hang_bang"
   },
   "hang_bang:nhan-luc-va-phan-cong-nhiem-vu:1:1": {
-   "bam": "b35c5eefcbc57b32",
+   "bam": "c86715018aa6bad4",
    "ket_qua": "dat",
-   "can_cu": "Đọc từng câu Phụ lục F (F.1–F.4, kế hoạch quản lý dữ liệu, phổ biến) và G: vai trò khớp Bảng 2.8; tiến độ khớp mục 2.2 (12/2026–12/2028); số phiếu in ≈ 1.300 khớp 1.180–1.250 lượt mời (mục 2.5.2), 1.700 lượt mời ở tỷ lệ đồng ý 60% khớp; chia sẻ số liệu, lưu 2 năm, gộp nhóm < 5 người khớp Phụ lục B và 2.6.6; căn cứ pháp lý khớp bản đã ghim (Luật 91/2025/QH15 Điều 23 khoản 1 — thông báo vi phạm; Nghị định 356/2025/NĐ-CP có hiệu lực, Công báo 18/01/2026); chuẩn báo cáo STROBE/CROSS/RECORD khớp TLTK [59]/[45]/[15]; Phụ lục G khớp tên đề tài, đơn vị, cỡ mẫu, thời gian, Hội đồng Y đức.",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:54:31",
+   "can_cu": "Đọc trọn đơn vị sau sửa «ký hồ sơ đạo đức» thành «lập hồ sơ đạo đức»; nhiệm vụ của chủ nhiệm khớp phần phân công và mục xung đột lợi ích.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:34:27",
    "loai": "hang_bang"
   },
   "hang_bang:nhan-luc-va-phan-cong-nhiem-vu:1:2": {
@@ -12043,51 +12043,51 @@
    "loai": "hang_bang"
   },
   "hang_bang:nhan-luc-va-phan-cong-nhiem-vu:1:8": {
-   "bam": "24dd02bf4f17a240",
+   "bam": "ee83280a8ea2820c",
    "ket_qua": "dat",
-   "can_cu": "Đọc trọn đơn vị sau khi sửa theo quyết định của chủ nhiệm 19/12/2026 («phương án B»: chủ nhiệm kiêm trọn vai nhà thống kê, kể cả phân tích trên cơ sở dữ liệu đã khóa); đối chiếu nhất quán với mục 2.7, 2.7.1 Bảng 2.8, Phụ lục B/B1, Phụ lục F và bảng nhân lực; không còn câu cam kết chủ nhiệm không truy cập số liệu cấp cá nhân.",
-   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc từng đơn vị đã sửa",
-   "thoi_diem": "2026-12-19T08:10:13",
+   "can_cu": "Nội dung không đổi (trùng băm đã đọc đạt); chỉ dời chỉ số.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
    "loai": "hang_bang"
   },
   "hang_bang:nhan-luc-va-phan-cong-nhiem-vu:1:9": {
-   "bam": "ee83280a8ea2820c",
+   "bam": "33e735b2b95bc894",
    "ket_qua": "dat",
-   "can_cu": "Đọc từng câu Phụ lục F (F.1–F.4, kế hoạch quản lý dữ liệu, phổ biến) và G: vai trò khớp Bảng 2.8; tiến độ khớp mục 2.2 (12/2026–12/2028); số phiếu in ≈ 1.300 khớp 1.180–1.250 lượt mời (mục 2.5.2), 1.700 lượt mời ở tỷ lệ đồng ý 60% khớp; chia sẻ số liệu, lưu 2 năm, gộp nhóm < 5 người khớp Phụ lục B và 2.6.6; căn cứ pháp lý khớp bản đã ghim (Luật 91/2025/QH15 Điều 23 khoản 1 — thông báo vi phạm; Nghị định 356/2025/NĐ-CP có hiệu lực, Công báo 18/01/2026); chuẩn báo cáo STROBE/CROSS/RECORD khớp TLTK [59]/[45]/[15]; Phụ lục G khớp tên đề tài, đơn vị, cỡ mẫu, thời gian, Hội đồng Y đức.",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:54:31",
+   "can_cu": "Nội dung không đổi (trùng băm đã đọc đạt); chỉ dời chỉ số.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
    "loai": "hang_bang"
   },
   "hang_bang:nhan-luc-va-phan-cong-nhiem-vu:1:10": {
-   "bam": "33e735b2b95bc894",
+   "bam": "f0fd35d289c49209",
    "ket_qua": "dat",
-   "can_cu": "Đọc từng câu Phụ lục F (F.1–F.4, kế hoạch quản lý dữ liệu, phổ biến) và G: vai trò khớp Bảng 2.8; tiến độ khớp mục 2.2 (12/2026–12/2028); số phiếu in ≈ 1.300 khớp 1.180–1.250 lượt mời (mục 2.5.2), 1.700 lượt mời ở tỷ lệ đồng ý 60% khớp; chia sẻ số liệu, lưu 2 năm, gộp nhóm < 5 người khớp Phụ lục B và 2.6.6; căn cứ pháp lý khớp bản đã ghim (Luật 91/2025/QH15 Điều 23 khoản 1 — thông báo vi phạm; Nghị định 356/2025/NĐ-CP có hiệu lực, Công báo 18/01/2026); chuẩn báo cáo STROBE/CROSS/RECORD khớp TLTK [59]/[45]/[15]; Phụ lục G khớp tên đề tài, đơn vị, cỡ mẫu, thời gian, Hội đồng Y đức.",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:54:31",
+   "can_cu": "Nội dung không đổi (trùng băm đã đọc đạt); chỉ dời chỉ số.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
    "loai": "hang_bang"
   },
   "hang_bang:nhan-luc-va-phan-cong-nhiem-vu:1:11": {
-   "bam": "f0fd35d289c49209",
+   "bam": "3f88e037ccc5e3f3",
    "ket_qua": "dat",
-   "can_cu": "Đọc từng câu Phụ lục F (F.1–F.4, kế hoạch quản lý dữ liệu, phổ biến) và G: vai trò khớp Bảng 2.8; tiến độ khớp mục 2.2 (12/2026–12/2028); số phiếu in ≈ 1.300 khớp 1.180–1.250 lượt mời (mục 2.5.2), 1.700 lượt mời ở tỷ lệ đồng ý 60% khớp; chia sẻ số liệu, lưu 2 năm, gộp nhóm < 5 người khớp Phụ lục B và 2.6.6; căn cứ pháp lý khớp bản đã ghim (Luật 91/2025/QH15 Điều 23 khoản 1 — thông báo vi phạm; Nghị định 356/2025/NĐ-CP có hiệu lực, Công báo 18/01/2026); chuẩn báo cáo STROBE/CROSS/RECORD khớp TLTK [59]/[45]/[15]; Phụ lục G khớp tên đề tài, đơn vị, cỡ mẫu, thời gian, Hội đồng Y đức.",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:54:31",
+   "can_cu": "Nội dung không đổi (trùng băm đã đọc đạt); chỉ dời chỉ số.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
    "loai": "hang_bang"
   },
   "hang_bang:nhan-luc-va-phan-cong-nhiem-vu:1:12": {
-   "bam": "3f88e037ccc5e3f3",
+   "bam": "3d9fb3e47af9e102",
    "ket_qua": "dat",
-   "can_cu": "Đọc từng câu Phụ lục F (F.1–F.4, kế hoạch quản lý dữ liệu, phổ biến) và G: vai trò khớp Bảng 2.8; tiến độ khớp mục 2.2 (12/2026–12/2028); số phiếu in ≈ 1.300 khớp 1.180–1.250 lượt mời (mục 2.5.2), 1.700 lượt mời ở tỷ lệ đồng ý 60% khớp; chia sẻ số liệu, lưu 2 năm, gộp nhóm < 5 người khớp Phụ lục B và 2.6.6; căn cứ pháp lý khớp bản đã ghim (Luật 91/2025/QH15 Điều 23 khoản 1 — thông báo vi phạm; Nghị định 356/2025/NĐ-CP có hiệu lực, Công báo 18/01/2026); chuẩn báo cáo STROBE/CROSS/RECORD khớp TLTK [59]/[45]/[15]; Phụ lục G khớp tên đề tài, đơn vị, cỡ mẫu, thời gian, Hội đồng Y đức.",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:54:31",
+   "can_cu": "Đọc lại sau sửa: chủ nhiệm trực tiếp phân tích, biện pháp quản lý xung đột lợi ích và phân quyền giữ nguyên, khớp Bảng nhân lực và phần đạo đức.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
    "loai": "hang_bang"
   },
   "hang_bang:nhan-luc-va-phan-cong-nhiem-vu:1:13": {
-   "bam": "3edc4a3753b6701b",
+   "bam": "7aa76f2dcc725a37",
    "ket_qua": "dat",
-   "can_cu": "Hàng người giữ dữ liệu độc lập: nhiệm vụ hủy gắn với tiêu chí hết mục đích nghiên cứu; các cột vai trò và tiêu chuẩn người giữ giữ nguyên.",
-   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu yêu cầu chủ nhiệm 19/12/2026 «Hãy điều chỉnh cho đúng chuẩn của việt Nam và quốc tế», Luật 91/2025/QH15 Điều 3 khoản 3, CIOMS 2016 Hướng dẫn 12 và bảng quy trình dữ liệu đã chốt (_quy-trinh-du-lieu.csv mục luu_tru)",
-   "thoi_diem": "2026-12-19T15:05:23",
+   "can_cu": "Nội dung không đổi (trùng băm đã đọc đạt); chỉ dời chỉ số.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
    "loai": "hang_bang"
   },
   "hang_bang:nhan-luc-va-phan-cong-nhiem-vu:1:14": {
@@ -12131,19 +12131,19 @@
    "loai": "hang_bang"
   },
   "hang_bang:tien-do-thuc-hien:1:1": {
-   "bam": "6773b9fab9d5932a",
+   "bam": "edbdbe5e245723d0",
    "ket_qua": "dat",
-   "can_cu": "Đọc từng câu Phụ lục F (F.1–F.4, kế hoạch quản lý dữ liệu, phổ biến) và G: vai trò khớp Bảng 2.8; tiến độ khớp mục 2.2 (12/2026–12/2028); số phiếu in ≈ 1.300 khớp 1.180–1.250 lượt mời (mục 2.5.2), 1.700 lượt mời ở tỷ lệ đồng ý 60% khớp; chia sẻ số liệu, lưu 2 năm, gộp nhóm < 5 người khớp Phụ lục B và 2.6.6; căn cứ pháp lý khớp bản đã ghim (Luật 91/2025/QH15 Điều 23 khoản 1 — thông báo vi phạm; Nghị định 356/2025/NĐ-CP có hiệu lực, Công báo 18/01/2026); chuẩn báo cáo STROBE/CROSS/RECORD khớp TLTK [59]/[45]/[15]; Phụ lục G khớp tên đề tài, đơn vị, cỡ mẫu, thời gian, Hội đồng Y đức.",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:54:31",
+   "can_cu": "Mốc tiến độ khớp thời điểm nộp thật cuối 12/2026; các mốc sau không đổi.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
    "loai": "hang_bang"
   },
   "hang_bang:tien-do-thuc-hien:1:2": {
-   "bam": "1a092ca7104ce2bd",
+   "bam": "ee7b0194d350a6fe",
    "ket_qua": "dat",
-   "can_cu": "Đọc từng câu Phụ lục F (F.1–F.4, kế hoạch quản lý dữ liệu, phổ biến) và G: vai trò khớp Bảng 2.8; tiến độ khớp mục 2.2 (12/2026–12/2028); số phiếu in ≈ 1.300 khớp 1.180–1.250 lượt mời (mục 2.5.2), 1.700 lượt mời ở tỷ lệ đồng ý 60% khớp; chia sẻ số liệu, lưu 2 năm, gộp nhóm < 5 người khớp Phụ lục B và 2.6.6; căn cứ pháp lý khớp bản đã ghim (Luật 91/2025/QH15 Điều 23 khoản 1 — thông báo vi phạm; Nghị định 356/2025/NĐ-CP có hiệu lực, Công báo 18/01/2026); chuẩn báo cáo STROBE/CROSS/RECORD khớp TLTK [59]/[45]/[15]; Phụ lục G khớp tên đề tài, đơn vị, cỡ mẫu, thời gian, Hội đồng Y đức.",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:54:31",
+   "can_cu": "Mốc tiến độ khớp thời điểm nộp thật cuối 12/2026; các mốc sau không đổi.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
    "loai": "hang_bang"
   },
   "hang_bang:tien-do-thuc-hien:1:3": {
@@ -12155,11 +12155,11 @@
    "loai": "hang_bang"
   },
   "hang_bang:tien-do-thuc-hien:1:4": {
-   "bam": "671ad9e573f505cb",
+   "bam": "4c687143ee6a2ae4",
    "ket_qua": "dat",
-   "can_cu": "Đọc từng câu Phụ lục F (F.1–F.4, kế hoạch quản lý dữ liệu, phổ biến) và G: vai trò khớp Bảng 2.8; tiến độ khớp mục 2.2 (12/2026–12/2028); số phiếu in ≈ 1.300 khớp 1.180–1.250 lượt mời (mục 2.5.2), 1.700 lượt mời ở tỷ lệ đồng ý 60% khớp; chia sẻ số liệu, lưu 2 năm, gộp nhóm < 5 người khớp Phụ lục B và 2.6.6; căn cứ pháp lý khớp bản đã ghim (Luật 91/2025/QH15 Điều 23 khoản 1 — thông báo vi phạm; Nghị định 356/2025/NĐ-CP có hiệu lực, Công báo 18/01/2026); chuẩn báo cáo STROBE/CROSS/RECORD khớp TLTK [59]/[45]/[15]; Phụ lục G khớp tên đề tài, đơn vị, cỡ mẫu, thời gian, Hội đồng Y đức.",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:54:31",
+   "can_cu": "Mốc tiến độ khớp thời điểm nộp thật cuối 12/2026; các mốc sau không đổi.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
    "loai": "hang_bang"
   },
   "hang_bang:tien-do-thuc-hien:1:5": {
@@ -12299,11 +12299,11 @@
    "loai": "hang_bang"
   },
   "hang_bang:du-tru-kinh-phi:1:7": {
-   "bam": "368e06efd7cae0cc",
+   "bam": "2052f827aa19cd3a",
    "ket_qua": "dat",
-   "can_cu": "Đọc từng câu Phụ lục F (F.1–F.4, kế hoạch quản lý dữ liệu, phổ biến) và G: vai trò khớp Bảng 2.8; tiến độ khớp mục 2.2 (12/2026–12/2028); số phiếu in ≈ 1.300 khớp 1.180–1.250 lượt mời (mục 2.5.2), 1.700 lượt mời ở tỷ lệ đồng ý 60% khớp; chia sẻ số liệu, lưu 2 năm, gộp nhóm < 5 người khớp Phụ lục B và 2.6.6; căn cứ pháp lý khớp bản đã ghim (Luật 91/2025/QH15 Điều 23 khoản 1 — thông báo vi phạm; Nghị định 356/2025/NĐ-CP có hiệu lực, Công báo 18/01/2026); chuẩn báo cáo STROBE/CROSS/RECORD khớp TLTK [59]/[45]/[15]; Phụ lục G khớp tên đề tài, đơn vị, cỡ mẫu, thời gian, Hội đồng Y đức.",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:54:31",
+   "can_cu": "Đọc lại sau sửa: chủ nhiệm trực tiếp phân tích, biện pháp quản lý xung đột lợi ích và phân quyền giữ nguyên, khớp Bảng nhân lực và phần đạo đức.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
    "loai": "hang_bang"
   },
   "hang_bang:du-tru-kinh-phi:1:8": {
@@ -12563,11 +12563,11 @@
    "loai": "cau"
   },
   "cau:ke-hoach-quan-ly-du-lieu:15": {
-   "bam": "8ed9125fee910c43",
+   "bam": "63a6b6d8ce40d72d",
    "ket_qua": "dat",
-   "can_cu": "Nội dung không đổi; dời chỉ số do chèn câu. Đọc lại: khớp Bảng F.1 (thư ký không truy cập CSDL, người giữ dữ liệu cấp quyền) và phương án B (chủ nhiệm ở vai nhà thống kê chỉ có tài khoản chỉ đọc vào CSDL đã khoá).",
-   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu SOP-DL-01 v1.1 và các đơn vị lân cận",
-   "thoi_diem": "2026-12-19T09:15:47",
+   "can_cu": "Đọc lại sau sửa: chủ nhiệm trực tiếp phân tích, biện pháp quản lý xung đột lợi ích và phân quyền giữ nguyên, khớp Bảng nhân lực và phần đạo đức.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
    "loai": "cau"
   },
   "cau:ke-hoach-quan-ly-du-lieu:16": {
@@ -31074,6 +31074,339 @@
    "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu yêu cầu chủ nhiệm 19/12/2026 «Hãy điều chỉnh cho đúng chuẩn của việt Nam và quốc tế», Luật 91/2025/QH15 Điều 3 khoản 3, CIOMS 2016 Hướng dẫn 12 và bảng quy trình dữ liệu đã chốt (_quy-trinh-du-lieu.csv mục luu_tru)",
    "thoi_diem": "2026-12-19T15:05:23",
    "loai": "cau"
+  },
+  {
+   "ma": "cau:phu-luc-a-tom-tat-ke-hoach-phan-tich-tho:5",
+   "bam": "390e0f4024156873",
+   "ket_qua": "dat",
+   "can_cu": "Nội dung không đổi (trùng băm đã đọc đạt); chỉ dời chỉ số.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
+   "loai": "cau"
+  },
+  {
+   "ma": "hang_bang:nhan-luc-va-phan-cong-nhiem-vu:1:8",
+   "bam": "ee83280a8ea2820c",
+   "ket_qua": "dat",
+   "can_cu": "Nội dung không đổi (trùng băm đã đọc đạt); chỉ dời chỉ số.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
+   "loai": "hang_bang"
+  },
+  {
+   "ma": "hang_bang:nhan-luc-va-phan-cong-nhiem-vu:1:9",
+   "bam": "33e735b2b95bc894",
+   "ket_qua": "dat",
+   "can_cu": "Nội dung không đổi (trùng băm đã đọc đạt); chỉ dời chỉ số.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
+   "loai": "hang_bang"
+  },
+  {
+   "ma": "hang_bang:nhan-luc-va-phan-cong-nhiem-vu:1:10",
+   "bam": "f0fd35d289c49209",
+   "ket_qua": "dat",
+   "can_cu": "Nội dung không đổi (trùng băm đã đọc đạt); chỉ dời chỉ số.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
+   "loai": "hang_bang"
+  },
+  {
+   "ma": "hang_bang:nhan-luc-va-phan-cong-nhiem-vu:1:11",
+   "bam": "3f88e037ccc5e3f3",
+   "ket_qua": "dat",
+   "can_cu": "Nội dung không đổi (trùng băm đã đọc đạt); chỉ dời chỉ số.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
+   "loai": "hang_bang"
+  },
+  {
+   "ma": "hang_bang:nhan-luc-va-phan-cong-nhiem-vu:1:13",
+   "bam": "7aa76f2dcc725a37",
+   "ket_qua": "dat",
+   "can_cu": "Nội dung không đổi (trùng băm đã đọc đạt); chỉ dời chỉ số.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
+   "loai": "hang_bang"
+  },
+  {
+   "ma": "hang_bang:danh-sach-cac-can-bo-tham-gia-thuc-hien-:1:1",
+   "bam": "ed344c81634c0749",
+   "ket_qua": "dat",
+   "can_cu": "Đọc lại sau sửa: một người một dòng, nhiệm vụ khớp phần nhân lực; số thứ tự liên tục; ô trống chờ phân công.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
+   "loai": "hang_bang"
+  },
+  {
+   "ma": "hang_bang:danh-sach-cac-can-bo-tham-gia-thuc-hien-:1:8",
+   "bam": "9d224dee48299da5",
+   "ket_qua": "dat",
+   "can_cu": "Đọc lại sau sửa: một người một dòng, nhiệm vụ khớp phần nhân lực; số thứ tự liên tục; ô trống chờ phân công.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
+   "loai": "hang_bang"
+  },
+  {
+   "ma": "hang_bang:danh-sach-cac-can-bo-tham-gia-thuc-hien-:1:9",
+   "bam": "a7db37129942f48f",
+   "ket_qua": "dat",
+   "can_cu": "Đọc lại sau sửa: một người một dòng, nhiệm vụ khớp phần nhân lực; số thứ tự liên tục; ô trống chờ phân công.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
+   "loai": "hang_bang"
+  },
+  {
+   "ma": "hang_bang:danh-sach-cac-can-bo-tham-gia-thuc-hien-:1:10",
+   "bam": "251e1e57a2499995",
+   "ket_qua": "dat",
+   "can_cu": "Đọc lại sau sửa: một người một dòng, nhiệm vụ khớp phần nhân lực; số thứ tự liên tục; ô trống chờ phân công.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
+   "loai": "hang_bang"
+  },
+  {
+   "ma": "hang_bang:danh-sach-cac-can-bo-tham-gia-thuc-hien-:1:11",
+   "bam": "13ecc297cb9f8864",
+   "ket_qua": "dat",
+   "can_cu": "Đọc lại sau sửa: một người một dòng, nhiệm vụ khớp phần nhân lực; số thứ tự liên tục; ô trống chờ phân công.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
+   "loai": "hang_bang"
+  },
+  {
+   "ma": "hang_bang:danh-sach-cac-can-bo-tham-gia-thuc-hien-:1:12",
+   "bam": "03ae5a247c0e668f",
+   "ket_qua": "dat",
+   "can_cu": "Đọc lại sau sửa: một người một dòng, nhiệm vụ khớp phần nhân lực; số thứ tự liên tục; ô trống chờ phân công.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
+   "loai": "hang_bang"
+  },
+  {
+   "ma": "hang_bang:danh-sach-cac-can-bo-tham-gia-thuc-hien-:1:13",
+   "bam": "50d20e3b30f73dec",
+   "ket_qua": "dat",
+   "can_cu": "Đọc lại sau sửa: một người một dòng, nhiệm vụ khớp phần nhân lực; số thứ tự liên tục; ô trống chờ phân công.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
+   "loai": "hang_bang"
+  },
+  {
+   "ma": "cau:2.5.1:28",
+   "bam": "c7a8a8b0e68766b4",
+   "ket_qua": "dat",
+   "can_cu": "Đọc lại sau sửa: chủ nhiệm trực tiếp phân tích, biện pháp quản lý xung đột lợi ích và phân quyền giữ nguyên, khớp Bảng nhân lực và phần đạo đức.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:2.6.3:11",
+   "bam": "d7fdcc0299ffc528",
+   "ket_qua": "dat",
+   "can_cu": "Đọc lại sau sửa: chủ nhiệm trực tiếp phân tích, biện pháp quản lý xung đột lợi ích và phân quyền giữ nguyên, khớp Bảng nhân lực và phần đạo đức.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:2.7:16",
+   "bam": "4476b72d7d0c14f1",
+   "ket_qua": "dat",
+   "can_cu": "Đọc lại sau sửa: chủ nhiệm trực tiếp phân tích, biện pháp quản lý xung đột lợi ích và phân quyền giữ nguyên, khớp Bảng nhân lực và phần đạo đức.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:2.7.1:7",
+   "bam": "a6a0eba552c06132",
+   "ket_qua": "dat",
+   "can_cu": "Đọc lại sau sửa: chủ nhiệm trực tiếp phân tích, biện pháp quản lý xung đột lợi ích và phân quyền giữ nguyên, khớp Bảng nhân lực và phần đạo đức.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
+   "loai": "cau"
+  },
+  {
+   "ma": "hang_bang:2.7.1:1:4",
+   "bam": "d7bbf99f272bba18",
+   "ket_qua": "dat",
+   "can_cu": "Đọc lại sau sửa: chủ nhiệm trực tiếp phân tích, biện pháp quản lý xung đột lợi ích và phân quyền giữ nguyên, khớp Bảng nhân lực và phần đạo đức.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
+   "loai": "hang_bang"
+  },
+  {
+   "ma": "hang_bang:2.7.1:1:7",
+   "bam": "97cf889b0f1c0268",
+   "ket_qua": "dat",
+   "can_cu": "Đọc lại sau sửa: chủ nhiệm trực tiếp phân tích, biện pháp quản lý xung đột lợi ích và phân quyền giữ nguyên, khớp Bảng nhân lực và phần đạo đức.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
+   "loai": "hang_bang"
+  },
+  {
+   "ma": "cau:2.7.1:13",
+   "bam": "788e4b9a68229bd0",
+   "ket_qua": "dat",
+   "can_cu": "Đọc lại sau sửa: chủ nhiệm trực tiếp phân tích, biện pháp quản lý xung đột lợi ích và phân quyền giữ nguyên, khớp Bảng nhân lực và phần đạo đức.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:2.7.1:14",
+   "bam": "3805be1dc9344d3b",
+   "ket_qua": "dat",
+   "can_cu": "Đọc lại sau sửa: chủ nhiệm trực tiếp phân tích, biện pháp quản lý xung đột lợi ích và phân quyền giữ nguyên, khớp Bảng nhân lực và phần đạo đức.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:phu-luc-a-tom-tat-ke-hoach-phan-tich-tho:1",
+   "bam": "17333caf41ffc6ff",
+   "ket_qua": "dat",
+   "can_cu": "Bỏ lịch sử nội bộ; giữ nguyên tắc khoá trước khi tiếp cận số liệu và trình Hội đồng khi đổi đề cương; phiên bản 1.6 khớp SAP.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:phu-luc-a-tom-tat-ke-hoach-phan-tich-tho:3",
+   "bam": "3a46f180f831ece0",
+   "ket_qua": "dat",
+   "can_cu": "Bỏ lịch sử nội bộ; giữ nguyên tắc khoá trước khi tiếp cận số liệu và trình Hội đồng khi đổi đề cương; phiên bản 1.6 khớp SAP.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:phu-luc-a-tom-tat-ke-hoach-phan-tich-tho:4",
+   "bam": "54dc09b1ee1ef36d",
+   "ket_qua": "dat",
+   "can_cu": "Bỏ lịch sử nội bộ; giữ nguyên tắc khoá trước khi tiếp cận số liệu và trình Hội đồng khi đổi đề cương; phiên bản 1.6 khớp SAP.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
+   "loai": "cau"
+  },
+  {
+   "ma": "hang_bang:phu-luc-a-tom-tat-ke-hoach-phan-tich-tho:1:17",
+   "bam": "19bfab8151a2b2b5",
+   "ket_qua": "dat",
+   "can_cu": "Bỏ lịch sử nội bộ; giữ nguyên tắc khoá trước khi tiếp cận số liệu và trình Hội đồng khi đổi đề cương; phiên bản 1.6 khớp SAP.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
+   "loai": "hang_bang"
+  },
+  {
+   "ma": "cau:phu-luc-b-ban-thong-tin-va-phieu-dong-y-:16",
+   "bam": "591fb5b506760f91",
+   "ket_qua": "dat",
+   "can_cu": "Đọc lại sau sửa: chủ nhiệm trực tiếp phân tích, biện pháp quản lý xung đột lợi ích và phân quyền giữ nguyên, khớp Bảng nhân lực và phần đạo đức.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:phu-luc-b1-ban-thong-tin-phieu-dong-y-va:37",
+   "bam": "751b41f621918834",
+   "ket_qua": "dat",
+   "can_cu": "Đọc lại sau sửa: chủ nhiệm trực tiếp phân tích, biện pháp quản lý xung đột lợi ích và phân quyền giữ nguyên, khớp Bảng nhân lực và phần đạo đức.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
+   "loai": "cau"
+  },
+  {
+   "ma": "hang_bang:nhan-luc-va-phan-cong-nhiem-vu:1:1",
+   "bam": "f5af68243c62ec95",
+   "ket_qua": "dat",
+   "can_cu": "Đọc lại sau sửa: chủ nhiệm trực tiếp phân tích, biện pháp quản lý xung đột lợi ích và phân quyền giữ nguyên, khớp Bảng nhân lực và phần đạo đức.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
+   "loai": "hang_bang"
+  },
+  {
+   "ma": "hang_bang:nhan-luc-va-phan-cong-nhiem-vu:1:12",
+   "bam": "3d9fb3e47af9e102",
+   "ket_qua": "dat",
+   "can_cu": "Đọc lại sau sửa: chủ nhiệm trực tiếp phân tích, biện pháp quản lý xung đột lợi ích và phân quyền giữ nguyên, khớp Bảng nhân lực và phần đạo đức.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
+   "loai": "hang_bang"
+  },
+  {
+   "ma": "hang_bang:tien-do-thuc-hien:1:1",
+   "bam": "edbdbe5e245723d0",
+   "ket_qua": "dat",
+   "can_cu": "Mốc tiến độ khớp thời điểm nộp thật cuối 12/2026; các mốc sau không đổi.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
+   "loai": "hang_bang"
+  },
+  {
+   "ma": "hang_bang:tien-do-thuc-hien:1:2",
+   "bam": "ee7b0194d350a6fe",
+   "ket_qua": "dat",
+   "can_cu": "Mốc tiến độ khớp thời điểm nộp thật cuối 12/2026; các mốc sau không đổi.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
+   "loai": "hang_bang"
+  },
+  {
+   "ma": "hang_bang:tien-do-thuc-hien:1:4",
+   "bam": "4c687143ee6a2ae4",
+   "ket_qua": "dat",
+   "can_cu": "Mốc tiến độ khớp thời điểm nộp thật cuối 12/2026; các mốc sau không đổi.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
+   "loai": "hang_bang"
+  },
+  {
+   "ma": "hang_bang:du-tru-kinh-phi:1:7",
+   "bam": "2052f827aa19cd3a",
+   "ket_qua": "dat",
+   "can_cu": "Đọc lại sau sửa: chủ nhiệm trực tiếp phân tích, biện pháp quản lý xung đột lợi ích và phân quyền giữ nguyên, khớp Bảng nhân lực và phần đạo đức.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
+   "loai": "hang_bang"
+  },
+  {
+   "ma": "cau:ke-hoach-quan-ly-du-lieu:15",
+   "bam": "63a6b6d8ce40d72d",
+   "ket_qua": "dat",
+   "can_cu": "Đọc lại sau sửa: chủ nhiệm trực tiếp phân tích, biện pháp quản lý xung đột lợi ích và phân quyền giữ nguyên, khớp Bảng nhân lực và phần đạo đức.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:26:13",
+   "loai": "cau"
+  },
+  {
+   "ma": "hang_bang:2.5.2:1:6",
+   "bam": "56a36b8ec2f27553",
+   "ket_qua": "dat",
+   "can_cu": "Đổi ký hiệu «>» ở đầu ô thành «Trên»; ngưỡng 10% giữ nguyên.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:30:08",
+   "loai": "hang_bang"
+  },
+  {
+   "ma": "hang_bang:nhan-luc-va-phan-cong-nhiem-vu:1:1",
+   "bam": "c86715018aa6bad4",
+   "ket_qua": "dat",
+   "can_cu": "Đọc trọn đơn vị sau sửa «ký hồ sơ đạo đức» thành «lập hồ sơ đạo đức»; nhiệm vụ của chủ nhiệm khớp phần phân công và mục xung đột lợi ích.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T22:34:27",
+   "loai": "hang_bang"
+  },
+  {
+   "ma": "hang_bang:danh-sach-cac-can-bo-tham-gia-thuc-hien-:1:1",
+   "bam": "fa63dc89d77cc1d6",
+   "ket_qua": "dat",
+   "can_cu": "Đọc trọn hàng sau sửa: ghi đúng tên vai «Chủ nhiệm đề tài» khớp bảng nhân lực; việc phân tích thống kê đã nêu ở bảng nhân lực.",
+   "vai": "agent Claude Opus 5.6 (luồng hoàn thiện hồ sơ Hội đồng) — đọc trọn đơn vị sau sửa",
+   "thoi_diem": "2026-12-21T23:32:38",
+   "loai": "hang_bang"
   }
  ]
 }

@@ -1,5 +1,5 @@
 # A3, HỒ SƠ ĐẠO ĐỨC & ĐĂNG KÝ NGHIÊN CỨU | btm-dtd2-ngoai-tru-BVQY175
-> Tạo tự động: 2026-12-19 09:31 | Theo Helsinki (WMA, bản sửa 2024) · ICH-GCP E6(R3) · TT43/2024/TT-BYT · Luật 91/2025/QH15
+> Tạo tự động: 2026-12-21 22:23 | Theo Helsinki (WMA, bản sửa 2024) · ICH-GCP E6(R3) · TT43/2024/TT-BYT · Luật 91/2025/QH15
 > [BẢN NHÁP TỰ ĐỘNG — DRAFT Phiên bản 1.0 chờ phê duyệt]
 > Cần bác sĩ/chủ nhiệm kiểm chứng, chỉnh sửa và ký trước khi nộp Hội đồng đạo đức.
 
@@ -12,7 +12,7 @@
 | Thiết kế | Nghiên cứu Cắt ngang Mô tả có phân tích (Analytical cross-sectional) |
 | Mức nguy cơ | **TỐI THIỂU** |
 | Lộ trình IRB | **EXPEDITED REVIEW (hoặc EXEMPT nếu không có PII và rủi ro tối thiểu)** |
-| Đăng ký nghiên cứu | TÙY CHỌN, hồi cứu dữ liệu thứ cấp, không tuyển người tham gia mới (PI đã chốt, gate_params.G2.recruitment_mode), ClinicalTrials.gov hoặc WHO ICTRP primary registry (nếu tiến cứu tuyển mới) |
+| Đăng ký nghiên cứu | OSF Registries (https://osf.io/registries), sau khi khoá kế hoạch phân tích thống kê và trước khi lập khung mẫu (Tuyên bố Helsinki 2024, đoạn 35); mã đăng ký cập nhật sau khi đăng ký |
 | ICF bắt buộc |  Có |
 | Chuẩn báo cáo | STROBE + RECORD |
 
@@ -45,7 +45,7 @@ THÔNG TIN TỔNG QUAN:
  Thời gian nghiên cứu: Cửa sổ dữ liệu hồi cứu 01/01/2026–31/12/2026. Thời gian thực hiện dự kiến 11/2026–09/2027 theo sổ tiến độ đề tài. Mọi truy cập dữ liệu người bệnh cho đề tài (lập khung mẫu, trích thử, trích hồ sơ) chỉ bắt đầu sau khi Hội đồng Y đức Bệnh viện Quân y 175 phê duyệt (T0), Bệnh viện đồng ý cho sử dụng hồ sơ bệnh án cho nghiên cứu, SAP đã khoá ở cổng G4 và cửa sổ đã khép (sớm nhất tháng 02/2027), dự kiến 16/02–02/04/2027, gồm trích thử phiếu 16–19/02/2027.
  Nguồn tài trợ: Không có tài trợ bên ngoài — chủ nhiệm tự túc kinh phí
  Xung đột lợi ích (COI): Có xung đột lợi ích không tài chính — chủ nhiệm là bác sĩ của khoa được đánh giá và trực tiếp trích dữ liệu; kế hoạch quản lý ở đề cương mục 2.7; khai đầy đủ ở Tài liệu 8
- Đăng ký nghiên cứu: Không bắt buộc đăng ký thử nghiệm. Nghiên cứu hồi cứu trên dữ liệu thứ cấp, không tuyển mới người tham gia
+ Đăng ký nghiên cứu: OSF Registries (https://osf.io/registries), sau khi khoá kế hoạch phân tích thống kê và trước khi lập khung mẫu (Tuyên bố Helsinki 2024, đoạn 35); mã đăng ký cập nhật sau khi đăng ký
 
 CAM KẾT:
  Chúng tôi cam kết thực hiện nghiên cứu theo Tuyên ngôn Helsinki
@@ -269,7 +269,7 @@ HỒ SƠ BỔ SUNG (theo loại NC):
  ICF người giám hộ + biện pháp bảo vệ đặc biệt
 ☐ [Dùng dữ liệu di truyền/nhạy cảm]: ICF đặc biệt
 
-SỐ BẢN NỘP: 02
+SỐ BẢN NỘP: 03 (quy trình rút gọn) hoặc 07 (quy trình đầy đủ)
 HÌNH THỨC: ☐ Bản cứng ☐ Điện tử ☐ Cả hai
 
 LỘ TRÌNH XÉT DUYỆT DỰ KIẾN: EXPEDITED REVIEW (hoặc EXEMPT nếu không có PII và rủi ro tối thiểu)
@@ -310,9 +310,8 @@ B. XUNG ĐỘT LỢI ÍCH PHI TÀI CHÍNH CÁ NHÂN — người ký tự đánh
 B2. XUNG ĐỘT LỢI ÍCH CẤU TRÚC/THỂ CHẾ (theo hồ sơ đề tài):
 ☑ Có → Chủ nhiệm là bác sĩ của khoa được đánh giá và trực tiếp trích dữ liệu (lợi ích nghề nghiệp, uy tín của
  khoa). Quản lý: định nghĩa và quy tắc trích viết trước, được hội đồng chuyên gia thẩm định; người thứ hai độc
- lập trích lại 10% hồ sơ, đồng thuận tính trước hoà giải; người quản lý dữ liệu khác chủ nhiệm; chủ nhiệm kiêm
- nhà thống kê chỉ phân tích cơ sở dữ liệu đã khoá theo kế hoạch đã khoá; khai trong bản thảo (đề cương
- mục 2.7).
+ lập trích lại 10% hồ sơ, đồng thuận tính trước hoà giải; người quản lý dữ liệu khác chủ nhiệm; chủ nhiệm chỉ
+ phân tích cơ sở dữ liệu đã khoá theo kế hoạch đã khoá; khai trong bản thảo (đề cương mục 2.7).
 
 C. NGUỒN TÀI TRỢ:
  Tài trợ chính: Không có tài trợ bên ngoài — chủ nhiệm tự túc kinh phí
@@ -405,8 +404,8 @@ Chữ ký chủ nhiệm: [CẦN KÝ] | Ngày: ___/___/2026
 
 ## ĐĂNG KÝ NGHIÊN CỨU, 24 MỤC WHO TRIAL REGISTRATION DATA SET 1.3.1
 
-**Nơi đăng ký đề nghị:** ClinicalTrials.gov hoặc WHO ICTRP primary registry (nếu tiến cứu tuyển mới)
-**Thời điểm:** TÙY CHỌN. Hồi cứu dữ liệu thứ cấp, không tuyển người tham gia mới (PI đã chốt, gate_params.G2.recruitment_mode)
+**Nơi đăng ký đề nghị:** OSF Registries (https://osf.io/registries)
+**Thời điểm:** sau khi khoá kế hoạch phân tích thống kê và trước khi lập khung mẫu; hồi cứu dữ liệu thứ cấp, không tuyển người tham gia mới
 
 **Nghiên cứu tương tự đã đăng ký (prior art, tra thật trên ClinicalTrials.gov API v2):**
 > **ĐÃ TRA THẬT ngày 2026-12-16** trên ClinicalTrials.gov API v2 với truy vấn `("Diabetes Mellitus, Type 2"[Mesh] OR "type 2 diabetes"[tiab]) AND ("Renal Insufficiency, Chronic"[Mesh] OR "Diabetic Nephropathies"[Mesh] OR "chronic kidney disease"[tiab] OR albuminuria[tiab]) AND ("Guideline Adherence"[Mesh] OR "Practice Patterns, Physicians'"[Mesh] OR "care gap"[tiab] OR "albuminuria testing"[tiab] OR "albuminuria screening"[tiab] OR undiagnosed[tiab] OR underdiagnos*[tiab] OR underuse[tiab] OR underutili*[tiab]) AND (outpatient*[tiab] OR "Ambulatory Care"[Mesh] OR "Primary Health Care"[Mesh] OR "primary care"[tiab]) AND 2019:2026[dp]` — **0 hồ sơ khớp**, trong đó **0 đang/sắp tuyển**. Tra lại: https://clinicaltrials.gov/search?term=%28%22Diabetes+Mellitus%2C+Type+2%22+OR+%22type+2+diabetes%22+%29+AND+%28%22Renal+Insufficiency%2C+Chronic%22+OR+%22Diabetic+Nephropathies%22+OR+%22chronic+kidney+disease%22+OR+albuminuria+%29+AND+%28%22Guideline+Adherence%22+OR+%22Practice+Patterns%2C+Physicians%27%22+OR+%22care+gap%22+OR+%22albuminuria+testing%22+OR+%22albuminuria+screening%22+OR+undiagnosed+OR+underdiagnos%2A+OR+underuse+OR+underutili%2A+%29+AND+%28outpatient%2A+OR+%22Ambulatory+Care%22+OR+%22Primary+Health+Care%22+OR+%22primary+care%22+%29+AND+2019%3A2026
@@ -417,14 +416,14 @@ Chữ ký chủ nhiệm: [CẦN KÝ] | Ngày: ___/___/2026
 
 > ClinicalTrials.gov KHÔNG bao phủ mọi đăng ký. Dù mục trên có kết quả hay không,
 > WHO ICTRP, PROSPERO (nếu SR/MA) và đăng ký trong nước vẫn cần bác sĩ tự tra, 
-> hệ thống không tra được hai nguồn đầu vì không có API mở. WHO ICTRP: PI đã tự tra 2026-10-28, không thấy nghiên cứu trùng (PI xác nhận kết quả ngày 2026-11-21); PROSPERO: không áp dụng (không phải tổng quan hệ thống); đăng ký trong nước: [CẦN BÁC SĨ TỰ TRA]
+> hệ thống không tra được hai nguồn đầu vì không có API mở. WHO ICTRP: PI đã tự tra 2026-10-28, không thấy nghiên cứu trùng (PI xác nhận kết quả ngày 2026-11-21); PROSPERO: không áp dụng (không phải tổng quan hệ thống); đăng ký trong nước: Việt Nam không có cơ sở đăng ký quốc gia riêng trong danh sách nguồn của WHO ICTRP (phiếu tra 28/10/2026, chủ nhiệm đã xác nhận) nên không có nơi tra riêng
 
 ```
 WHO Trial Registration Data Set 1.3.1, DRAFT Phiên bản 1.0
 ---
 
 Trường 1, Primary registry & Trial ID:
- Không áp dụng — không đăng ký (hồi cứu dữ liệu thứ cấp; chủ nhiệm quyết 15/11/2026)
+ [CẦN — sẽ có sau khi đăng ký trên OSF Registries: mã/URL đăng ký dạng osf.io/xxxxx]
 
 Trường 2, Date of registration in primary registry:
  Không áp dụng
@@ -571,7 +570,7 @@ tiêu đề, kết quả kiểm THẬT của lần chạy này nằm ở G2_QUAL
 
 **Bước tiếp theo:**
 1. In hồ sơ, ký → nộp Hội đồng Đạo đức (lộ trình: EXPEDITED REVIEW (hoặc EXEMPT nếu không có PII và rủi ro tối thiểu))
-2. Đăng ký nghiên cứu: Không bắt buộc đăng ký thử nghiệm. Nghiên cứu hồi cứu trên dữ liệu thứ cấp, không tuyển mới người tham gia
+2. Đăng ký nghiên cứu: OSF Registries (https://osf.io/registries), sau khi khoá kế hoạch phân tích thống kê và trước khi lập khung mẫu (Tuyên bố Helsinki 2024, đoạn 35); mã đăng ký cập nhật sau khi đăng ký
 3. Khi nhận quyết định IRB/IEC → người có thẩm quyền tự ghi ledger; hệ thống
  kiểm số/ngày/hiệu lực/phiên bản/đăng ký rồi mới có thể ghi G2 LOCKED
 4. Chạy G3 song song: `python tools/run_g3_auto.py --study btm-dtd2-ngoai-tru-BVQY175`
