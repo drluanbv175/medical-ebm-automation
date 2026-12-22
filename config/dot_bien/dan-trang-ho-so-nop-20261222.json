@@ -1,0 +1,133 @@
+{
+ "ghi_chu": "22/12/2026 — bộ hồ sơ nộp không trang trắng, bìa một trang, khối ký và đề mục không tách trang, ô ngày có chỗ ghi, số điện thoại giữ đủ số 0.",
+ "dot_bien": [
+  {
+   "ma": "DTN-SANG-TRANG",
+   "chot": "[Dàn trang hồ sơ nộp 22/12] bỏ ngắt trang mà không đặt sang trang mới",
+   "tep": "tools/chuan_trinh_bay.py",
+   "cu": "        Paragraph(dich, doc).paragraph_format.page_break_before = True",
+   "moi": "        pass",
+   "test": "tests/test_dan_trang_ho_so_nop_20261222.py"
+  },
+  {
+   "ma": "DTN-DONG-TRONG",
+   "chot": "[Dàn trang hồ sơ nộp 22/12] dòng trống trước ngắt trang còn nguyên",
+   "tep": "tools/chuan_trinh_bay.py",
+   "cu": "            t.getparent().remove(t)\n        so += 1",
+   "moi": "            break\n        so += 1",
+   "test": "tests/test_dan_trang_ho_so_nop_20261222.py"
+  },
+  {
+   "ma": "DTN-CHU-TRUOC",
+   "chot": "[Dàn trang hồ sơ nộp 22/12] đổi cả ngắt trang đứng sau chữ",
+   "tep": "tools/chuan_trinh_bay.py",
+   "cu": "if vi_tri is None or any(i < vi_tri for i in chu):",
+   "moi": "if vi_tri is None:",
+   "test": "tests/test_dan_trang_ho_so_nop_20261222.py"
+  },
+  {
+   "ma": "DTN-BANG",
+   "chot": "[Dàn trang hồ sơ nộp 22/12] ngắt trang trước bảng bị bỏ",
+   "tep": "tools/chuan_trinh_bay.py",
+   "cu": "if dich is None or dich.tag != qn(\"w:p\") or any(e.tag == qn(\"w:sectPr\") for e in cac):",
+   "moi": "if dich is None:",
+   "test": "tests/test_dan_trang_ho_so_nop_20261222.py"
+  },
+  {
+   "ma": "DTN-NGAT-PHAN",
+   "chot": "[Dàn trang hồ sơ nộp 22/12] xoá nhầm đoạn mang ngắt phần",
+   "tep": "tools/chuan_trinh_bay.py",
+   "cu": "giu = [qn(f\"w:{t}\") for t in (\"sectPr\", \"drawing\",",
+   "moi": "giu = [qn(f\"w:{t}\") for t in (\"drawing\",",
+   "test": "tests/test_dan_trang_ho_so_nop_20261222.py"
+  },
+  {
+   "ma": "DTN-DE-CUONG",
+   "chot": "[Dàn trang hồ sơ nộp 22/12] đề cương còn trang trắng trước phụ lục",
+   "tep": "tools/md2docx_vn.py",
+   "cu": "        _CTB.ngat_trang_vao_doan(doc)  #",
+   "moi": "        0  #",
+   "test": "tests/test_dan_trang_ho_so_nop_20261222.py"
+  },
+  {
+   "ma": "DTN-BIEU-MAU",
+   "chot": "[Dàn trang hồ sơ nộp 22/12] biểu mẫu không qua bộ dọn ngắt trang",
+   "tep": "tools/ho_so_hdd_bvqy175.py",
+   "cu": "    CTB.ngat_trang_vao_doan(doc)\n",
+   "moi": "    pass\n",
+   "test": "tests/test_dan_trang_ho_so_nop_20261222.py"
+  },
+  {
+   "ma": "DTN-BIA",
+   "chot": "[Dàn trang hồ sơ nộp 22/12] tên đề tài dài đẩy dòng cuối bìa sang trang hai",
+   "tep": "tools/ho_so_hdd_bvqy175.py",
+   "cu": "    thua = _tong_so_dong(doc) - so_dong_mau",
+   "moi": "    thua = 0",
+   "test": "tests/test_dan_trang_ho_so_nop_20261222.py"
+  },
+  {
+   "ma": "DTN-BIA-GIU",
+   "chot": "[Dàn trang hồ sơ nộp 22/12] bìa mất hết dòng trống",
+   "tep": "tools/ho_so_hdd_bvqy175.py",
+   "cu": "cuoi - bo - 2 >= 0 and not ps[cuoi - bo - 2].text.strip()",
+   "moi": "not ps[cuoi - bo - 1].text.strip()",
+   "test": "tests/test_dan_trang_ho_so_nop_20261222.py"
+  },
+  {
+   "ma": "DTN-NGAY",
+   "chot": "[Dàn trang hồ sơ nộp 22/12] «Ngày://» không có chỗ ghi",
+   "tep": "tools/ho_so_hdd_bvqy175.py",
+   "cu": "dat_text(p, \"Ngày: ……/……/………\", giu_dinh_dang=True)",
+   "moi": "pass",
+   "test": "tests/test_dan_trang_ho_so_nop_20261222.py"
+  },
+  {
+   "ma": "DTN-KHOI-KY",
+   "chot": "[Dàn trang hồ sơ nộp 22/12] khối ký đơn miễn bị tách trang",
+   "tep": "tools/ho_so_hdd_bvqy175.py",
+   "cu": "ket.paragraph_format.keep_with_next = ngay.paragraph_format.keep_with_next = True",
+   "moi": "ket.paragraph_format.keep_with_next = True",
+   "test": "tests/test_dan_trang_ho_so_nop_20261222.py"
+  },
+  {
+   "ma": "DTN-DE-MUC",
+   "chot": "[Dàn trang hồ sơ nộp 22/12] đề mục đơn miễn nằm lẻ cuối trang",
+   "tep": "tools/ho_so_hdd_bvqy175.py",
+   "cu": "keep_with_next = bool(kw) or None",
+   "moi": "keep_with_next = None",
+   "test": "tests/test_dan_trang_ho_so_nop_20261222.py"
+  },
+  {
+   "ma": "DTN-NEN-VANG",
+   "chot": "[Dàn trang hồ sơ nộp 22/12] nền vàng của mẫu theo vào bản nộp",
+   "tep": "tools/ho_so_hdd_bvqy175.py",
+   "cu": "        nen.getparent().remove(nen)",
+   "moi": "        pass",
+   "test": "tests/test_dan_trang_ho_so_nop_20261222.py"
+  },
+  {
+   "ma": "DTN-SO-0",
+   "chot": "[Dàn trang hồ sơ nộp 22/12] số điện thoại, mã bắt đầu bằng 0 bị nhóm nghìn và mất số 0",
+   "tep": "tools/quet_dien_sai_kieu.py",
+   "cu": "(?!0)\\d{5,}",
+   "moi": "\\d{5,}",
+   "test": "tests/test_dan_trang_ho_so_nop_20261222.py"
+  },
+  {
+   "ma": "DTN-QUOC-TE",
+   "chot": "[Dàn trang hồ sơ nộp 22/12] số sau +84 bị nhóm nghìn",
+   "tep": "tools/quet_dien_sai_kieu.py",
+   "cu": "cmtqđ|\\+84|",
+   "moi": "cmtqđ|",
+   "test": "tests/test_dan_trang_ho_so_nop_20261222.py"
+  },
+  {
+   "ma": "DTN-DE-MUC-DAM",
+   "chot": "[Dàn trang hồ sơ nộp 22/12] đề mục in đậm nằm lẻ cuối trang",
+   "tep": "tools/md2docx_vn.py",
+   "cu": "            p.paragraph_format.keep_with_next = True  # đề mục in đậm không nằm lẻ cuối trang",
+   "moi": "            pass",
+   "test": "tests/test_dan_trang_ho_so_nop_20261222.py"
+  }
+ ]
+}

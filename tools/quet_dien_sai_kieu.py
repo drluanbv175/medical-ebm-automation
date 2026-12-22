@@ -97,7 +97,9 @@ LE_TOI_DA = 4
 #: 23/11/2026: cả TỬ SỐ/MẪU SỐ của phân số «1001/39887», «934/38903» (số ở hai phía dấu «/» đều là số) — «/» cạnh chữ
 #: (đường dẫn, «mg/dL») hoặc phía kia không phải số thì không phải phân số
 #: dấu phẩy chỉ loại khi là dấu thập phân («1,23456», «12345,6»), không loại dấu phẩy ngắt câu («tổng 12345, trong đó»)
-SO_LON_RE = re.compile(r"(?<![\w.-])(?<!\d,)(?:(?<=\d/)|(?<!/))\d{5,}(?![\w.-])(?!,\d)(?:(?=/\d)|(?!/))")
+# 22/12/2026: số bắt đầu bằng 0 là mã hay số điện thoại, không phải số đếm — ô chỉ có số di động từng bị nhóm nghìn và
+# mất số 0 đầu trên biểu mẫu nộp Hội đồng.
+SO_LON_RE = re.compile(r"(?<![\w.-])(?<!\d,)(?:(?<=\d/)|(?<!/))(?!0)\d{5,}(?![\w.-])(?!,\d)(?:(?=/\d)|(?!/))")
 #: số định danh, không phải số đếm («seed 20261115», «hạt giống 20261115», «mã 40062», «số 3869») — không nhóm nghìn
 #: (chấp nhận dấu nhấn mạnh Markdown giữa nhãn và số: «Random seed:** 20261028»)
 # 06/12/2026: thêm số liên lạc và số định danh cá nhân của CHÍNH người khai trên biểu mẫu (điện thoại, CCCD/CMND —
@@ -105,7 +107,7 @@ SO_LON_RE = re.compile(r"(?<![\w.-])(?<!\d,)(?:(?<=\d/)|(?<!/))\d{5,}(?![\w.-])(
 # — đều là định danh, không phải số đếm (đo trên hồ sơ BVQY175 thật: 100% báo «nhóm nghìn» ở các trường này là báo
 # giả).
 NGU_CANH_MA_RE = re.compile(r"(?:seed|hạt giống|mã|ID|ISSN|NCT|số hiệu|số|dạng|điện thoại|mobile|đt|sđt|fax|cccd|cmnd|"
-                            r"cmtqđ|định danh(?: cá nhân)?(?:/\w+)?)\s*[*_]*\s*[:=]?\s*[*_]*\s*$", re.I)
+                            r"cmtqđ|\+84|định danh(?: cá nhân)?(?:/\w+)?)\s*[*_]*\s*[:=]?\s*[*_]*\s*$", re.I)
 #: nhãn thông điệp K11 của luật số lớn (bộ giả lập lọc theo nhãn này)
 NHAN_SO_LON = "số từ 5 chữ số chưa nhóm nghìn — viết 10.000"
 

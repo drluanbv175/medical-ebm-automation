@@ -82,6 +82,7 @@
   "tests/test_cum_it_va_bien_gan_20261222.py": 17.0,
   "tests/test_cum_it_va_bien_gan_20261222.py::test_ma_r_mice_doc_nhat_ky_bo_bien_va_canh_bao": 3.8,
   "tests/test_dan_trang_ban_nop_20261213.py": 1.2,
+  "tests/test_dan_trang_ho_so_nop_20261222.py": 1.7,
   "tests/test_de_tai_tam_20261221.py": 1.3,
   "tests/test_de_xuat_g0_g1_20261222.py": 34.0,
   "tests/test_de_xuat_g0_g1_20261222.py::test_agent_khong_chot_duoc_qua_pipe": 1.3,

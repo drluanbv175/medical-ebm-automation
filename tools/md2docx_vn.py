@@ -1387,12 +1387,16 @@ def markdown_to_docx(md_text: str, out_path, title_page: Optional[Dict] = None,
         p = doc.add_paragraph()
         _spacing(p, after=6 if _doan_gon() else 8, line=body_line,
                  align=A.CENTER if (khuon_bvqy175 and phan == 0) else A.JUSTIFY)
+        if khuon_bvqy175 and phan and re.fullmatch(r"\*\*[^*]+\*\*:?", stripped):
+            p.paragraph_format.keep_with_next = True  # đề mục in đậm không nằm lẻ cuối trang
         _add_inline_runs(p, stripped)
         i += 1
 
     # 01/09/2026: làm sạch ký tự trang trí (emoji/khung/mũi tên) — font đã theo
     # hồ sơ tạp chí ở trên nên CHỈ làm sạch, không áp lại cỡ chữ.
     import chuan_trinh_bay as _CTB
+    if khuon_bvqy175:
+        _CTB.ngat_trang_vao_doan(doc)  # không để trang trắng trước phụ lục
     _CTB.lam_sach_tai_lieu(doc)
     doc.save(str(out_path))
     if _glyph_canh_bao:

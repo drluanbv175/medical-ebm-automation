@@ -115,6 +115,7 @@ if str(_TOOLS) not in sys.path:
 import can_cu_dao_duc as CCDD  # noqa: E402
 import chuan_trinh_bay as CTB  # noqa: E402 — cửa ra Word chung (06/12/2026)
 import ho_so_nguon_chung as HSC  # noqa: E402
+import md2docx_vn as M2D  # noqa: E402
 
 try:
     import docx  # type: ignore
@@ -1597,6 +1598,12 @@ def bo_vet_so_trang(doc) -> int:
 def _cua_ra(doc) -> None:
     """Cửa ra của mọi biểu mẫu: bỏ vết số trang rồi qua cửa ra Word chung (mẫu chính thức ⇒ giữ chữ hoa của mẫu)."""
     bo_vet_so_trang(doc)
+    CTB.ngat_trang_vao_doan(doc)
+    for p in _doan_goc(doc):  # «Ngày://» của mẫu không có chỗ ghi
+        if re.fullmatch(r"Ngày:\s*/\s*/", _chuan(p.text)):
+            dat_text(p, "Ngày: ……/……/………", giu_dinh_dang=True)
+    for nen in list(doc.element.body.iter(qn("w:highlight"))):  # nền vàng «điền vào đây» của mẫu không theo vào bản nộp
+        nen.getparent().remove(nen)
     CTB.lam_sach_tai_lieu(doc, giu_hoa=True)
 
 
@@ -1807,9 +1814,31 @@ _BIA_DONG_5 = {
 }
 
 
+def _tong_so_dong(doc) -> int:
+    """Số dòng chữ in ra của trang bìa (cỡ 14), ước theo bề rộng chữ."""
+    t = doc.sections[0]
+    be_ngang = (t.page_width - t.left_margin - t.right_margin) / 635  # EMU ⇒ twips
+    return sum(max(1, -int(-(M2D._rong_chu(d) * 14 / 13) // be_ngang))
+               for p in doc.paragraphs for d in p.text.split("\n") if d.strip())
+
+
+def giu_bia_mot_trang(doc, so_dong_mau: int) -> int:
+    """Tên đề tài, tên khoa dài hơn chữ mẫu bao nhiêu dòng thì bỏ bấy nhiêu dòng trống trên dòng «TP. HỒ CHÍ MINH»: dòng
+    này từng rớt một mình sang trang hai."""
+    ps = _doan_goc(doc)
+    cuoi = next((i for i, p in enumerate(ps) if _chuan(p.text).startswith("TP. HỒ CHÍ MINH, 20")), None)
+    thua = _tong_so_dong(doc) - so_dong_mau
+    bo = 0
+    while cuoi is not None and bo < thua and cuoi - bo - 2 >= 0 and not ps[cuoi - bo - 2].text.strip():
+        xoa(ps[cuoi - bo - 1])  # luôn giữ lại ít nhất một dòng trống
+        bo += 1
+    return bo
+
+
 def dung_bia(mau: Path, out: Path, d: dict, nhat_ky: _NhatKyMau, quy_trinh: str = "ca_hai") -> Path:
     """Mẫu 2 (bìa Thuyết minh) và Mẫu 3 (bìa Hồ sơ đăng ký)."""
     doc = docx.Document(str(mau))
+    so_dong_mau = _tong_so_dong(doc)
     b = d["bia"]
     mien = d.get("mien_icf") is not None and d.get("icf") is None
     mot_co_quan = _nghien_cuu_mot_co_quan(d)
@@ -1848,6 +1877,7 @@ def dung_bia(mau: Path, out: Path, d: dict, nhat_ky: _NhatKyMau, quy_trinh: str 
             _noi_gia_tri(p, f"(không áp dụng — nghiên cứu chỉ thực hiện tại {BENH_VIEN})")
     if not thay_ten:
         nhat_ky.thieu.append("TÊN ĐỀ TÀI")
+    giu_bia_mot_trang(doc, so_dong_mau)
     _cua_ra(doc)
     doc.save(str(out))
     return out
@@ -2461,6 +2491,7 @@ def dung_mien_icf(out: Path, d: dict) -> Path:
     def dong(t: str, **kw):
         p = doc.add_paragraph()
         _run(p, t, size=13, **kw)
+        p.paragraph_format.keep_with_next = bool(kw) or None  # đề mục, dòng đậm/nghiêng không nằm lẻ cuối trang
         return p
 
     for t in ("CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM", "Độc lập – Tự do – Hạnh phúc",
@@ -2505,9 +2536,11 @@ def dung_mien_icf(out: Path, d: dict) -> Path:
     cam_ket = _van_ban_list(mi.get("cam_ket"))
     for c in cam_ket or [CAN_BO_SUNG]:
         dong("– " + c)
-    dong("Kính đề nghị Hội đồng xem xét, chấp thuận miễn thủ tục đồng thuận tham gia nghiên cứu cho đề tài trên.")
+    ket = dong("Kính đề nghị Hội đồng xem xét, chấp thuận miễn thủ tục đồng thuận tham gia nghiên cứu cho đề tài trên.")
     ngay_ky = mi.get("ngay") or HSC.goi_ky("ngày ký Đơn đề nghị miễn thủ tục đồng thuận")
-    dong(f"TP. Hồ Chí Minh, ngày: {ngay_ky}").alignment = 2
+    ngay = dong(f"TP. Hồ Chí Minh, ngày: {ngay_ky}")
+    ngay.alignment = 2
+    ket.paragraph_format.keep_with_next = ngay.paragraph_format.keep_with_next = True  # khối ký đi trọn một trang
     dong("Chủ nhiệm đề tài", bold=True).alignment = 2
     dong("(Ký và ghi rõ họ tên)", italic=True).alignment = 2
     dong(HSC.goi_ky("chữ ký và họ tên chủ nhiệm đề tài — Đơn đề nghị miễn thủ tục đồng thuận")).alignment = 2

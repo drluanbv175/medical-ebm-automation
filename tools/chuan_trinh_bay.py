@@ -756,6 +756,36 @@ def _ten_dung_chuan(ten: str) -> str:
     return f"{dau}}}" + re.sub(r"-([a-z])", lambda m: m.group(1).upper(), duoi)
 
 
+def ngat_trang_vao_doan(doc: Any) -> int:
+    """Đưa ngắt trang vào thuộc tính «sang trang mới» của đoạn kế tiếp và bỏ các dòng trống đứng ngay trước nó.
+
+    Ngắt trang nằm trong một đoạn riêng (hoặc sau một dãy dòng trống) tạo ra TRANG TRẮNG khi trang trước vừa đầy: đo
+    trên Word thật 22/12/2026, Mẫu 6 có ba trang trắng, đề cương BTM có hai. Trả số chỗ đã đổi."""
+    from docx.oxml.ns import qn  # noqa: PLC0415
+    from docx.text.paragraph import Paragraph  # noqa: PLC0415
+
+    giu = [qn(f"w:{t}") for t in ("sectPr", "drawing", "pict", "object", "br", "fldChar", "bookmarkStart")]
+    so = 0
+    for p in list(doc.element.body.findall(qn("w:p"))):
+        cac = list(p.iter())
+        vi_tri = next((i for i, e in enumerate(cac) if e.tag == qn("w:br") and e.get(qn("w:type")) == "page"), None)
+        chu = [i for i, e in enumerate(cac) if e.tag == qn("w:t") and (e.text or "").strip()]
+        if vi_tri is None or any(i < vi_tri for i in chu):  # chữ đứng trước ngắt trang: để nguyên
+            continue
+        dich = p if chu else p.getnext()
+        if dich is None or dich.tag != qn("w:p") or any(e.tag == qn("w:sectPr") for e in cac):
+            continue
+        cac[vi_tri].getparent().remove(cac[vi_tri])
+        if dich is not p:
+            p.getparent().remove(p)
+        Paragraph(dich, doc).paragraph_format.page_break_before = True
+        while (t := dich.getprevious()) is not None and t.tag == qn("w:p") and not any(
+                e.tag in giu or e.tag == qn("w:t") and (e.text or "").strip() for e in t.iter()):
+            t.getparent().remove(t)
+        so += 1
+    return so
+
+
 def va_goi_word(doc: Any) -> int:
     """Sửa hai lỗi của .docx do `textutil` (macOS) đổi từ .doc; trả số chỗ đã sửa (0 = tệp vốn đúng chuẩn).
 
