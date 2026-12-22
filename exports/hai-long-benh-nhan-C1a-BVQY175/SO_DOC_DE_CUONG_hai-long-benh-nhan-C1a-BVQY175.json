@@ -5259,11 +5259,11 @@
    "loai": "tieu_de"
   },
   "cau:2.7:1": {
-   "bam": "5e174be4c1e9fde2",
+   "bam": "4ab90b90fadbd24f",
    "ket_qua": "dat",
-   "can_cu": "Đọc từng câu 2.7–2.7.1 + mở đầu Chương 3/Hình 3.1: đối chiếu nội bộ (tiêu chuẩn loại phiếu 2.2 dòng 324–329 ↔ ghi chú Hình 3.1; 15–20 phút ↔ Phụ lục B/B1; tên Hội đồng Y đức BVQY175 thống nhất trong mục); Helsinki 2024 đ.22/23/26/36, CIOMS HD25, ICMJE II.B; TT 43/2024/TT-BYT đối chiếu nguyên văn caselaw.vn 01/12/2026: Điều 2 k1 (định nghĩa XĐLI), Phụ lục I mục 6 k3 (thay đổi trình HĐ trước khi áp dụng), k4 (báo cáo tiến độ hằng năm), Điều 16 k7 (thành viên có XĐLI không thẩm định) — đúng",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:31:18",
+   "can_cu": "Đọc trọn đơn vị sau sửa. Đối chiếu bản gốc 22/12/2026: văn bản hợp nhất 26/VBHN-VPQH (Luật 112/2025/QH15 hiệu lực 01/03/2026, Luật 113/2025/QH15 hiệu lực 01/07/2026; khoản 3 và khoản 4 Điều 69 không có chú thích sửa đổi); Luật 54/2026/QH16 bản ký số (Điều 3 không nhắc Điều 69; Điều 7: hiệu lực 01/03/2027).",
+   "vai": "agent Claude Opus 5.6 (phiên chính)",
+   "thoi_diem": "2026-12-22T20:37:08",
    "loai": "cau"
   },
   "cau:2.7:2": {
@@ -32493,6 +32493,15 @@
    "can_cu": "Nội dung không đổi (trùng băm với đơn vị đã đọc đạt cau:ke-hoach-quan-ly-du-lieu:26); chỉ dời số thứ tự.",
    "vai": "agent Claude Opus 5.6 (phiên chính) — đọc trọn đơn vị sau sửa, theo lời chủ nhiệm 22/12/2026 «Duyệt sửa cả 3 điiêrm trong 2 đề cương» và 15 điểm phản biện độc lập",
    "thoi_diem": "2026-12-22T18:30:23",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:2.7:1",
+   "bam": "4ab90b90fadbd24f",
+   "ket_qua": "dat",
+   "can_cu": "Đọc trọn đơn vị sau sửa. Đối chiếu bản gốc 22/12/2026: văn bản hợp nhất 26/VBHN-VPQH (Luật 112/2025/QH15 hiệu lực 01/03/2026, Luật 113/2025/QH15 hiệu lực 01/07/2026; khoản 3 và khoản 4 Điều 69 không có chú thích sửa đổi); Luật 54/2026/QH16 bản ký số (Điều 3 không nhắc Điều 69; Điều 7: hiệu lực 01/03/2027).",
+   "vai": "agent Claude Opus 5.6 (phiên chính)",
+   "thoi_diem": "2026-12-22T20:37:08",
    "loai": "cau"
   }
  ]

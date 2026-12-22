@@ -647,7 +647,7 @@ Kế hoạch phân tích được tóm tắt dưới đây và trình bày chi t
 
 ## 2.7. Đạo đức trong nghiên cứu
 
-Nghiên cứu tuân thủ Tuyên ngôn Helsinki của Hiệp hội Y khoa Thế giới (bản sửa đổi năm 2024), Hướng dẫn đạo đức quốc tế cho nghiên cứu liên quan đến sức khỏe có sự tham gia của con người của CIOMS (2016), Thông tư số 43/2024/TT-BYT về Hội đồng đạo đức trong nghiên cứu y sinh học, Luật Khám bệnh, chữa bệnh số 15/2023/QH15, Luật Bảo vệ dữ liệu cá nhân số 91/2025/QH15 và Nghị định số 356/2025/NĐ-CP.
+Nghiên cứu tuân thủ Tuyên ngôn Helsinki của Hiệp hội Y khoa Thế giới (bản sửa đổi năm 2024), Hướng dẫn đạo đức quốc tế cho nghiên cứu liên quan đến sức khỏe có sự tham gia của con người của CIOMS (2016), Thông tư số 43/2024/TT-BYT về Hội đồng đạo đức trong nghiên cứu y sinh học, Luật Khám bệnh, chữa bệnh số 15/2023/QH15, được sửa đổi, bổ sung bởi Luật số 112/2025/QH15, Luật số 113/2025/QH15 và, từ 01/03/2027, Luật số 54/2026/QH16, Luật Bảo vệ dữ liệu cá nhân số 91/2025/QH15 và Nghị định số 356/2025/NĐ-CP.
 
 **Phê duyệt đạo đức.** Đề tài chỉ được tiến hành sau khi có quyết định phê duyệt của Hội đồng Y đức Bệnh viện Quân y 175 và sự đồng ý của lãnh đạo Bệnh viện. Phạm vi phê duyệt bao gồm cả pha phát triển bộ câu hỏi và thu thập mẫu chính. Mọi thay đổi đề cương sau khi được phê duyệt đều được trình Hội đồng xem xét trước khi áp dụng. Số quyết định phê duyệt: ……………… ngày ……/……/………
 
