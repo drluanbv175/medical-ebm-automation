@@ -180,3 +180,27 @@ def test_nguoi_doc_dung_gio_rieng_cua_ket_luan_giu_lai(tmp_path, monkeypatch):
     monkeypatch.setattr(HB, "chan_vi_tuoi", lambda tuoi, han: tuoi > han)  # như lúc khoá đề tài
     da, xau = G10A._doi_da_kiem_rut_bai({"10.1/a", "10.1/b", "10.1/c"}, ST, out)
     assert da == {"10.1/b"} and xau == {"10.1/c": "retracted"}
+
+
+# ═══════════════════ 3. DOI trong danh mục không phải định danh người bệnh ═══════════════════
+@pytest.mark.parametrize("doi", ["10.1097/00005650-198601000-00007", "10.2165/00003495-198800356-00019",
+                                 "10.1097/01.ede.0000181315.18836.9d"])
+def test_doi_co_day_so_dai_khong_bi_bao_la_dinh_danh(doi):
+    def pii(van):
+        return any(x.startswith("R1") for x in G7.guardrail_g7(van)[0])
+
+    dong = f"1. Morisky DE. Tên bài. Med Care. 1986;24(1):67-74. PMID: 3945130. doi: {doi}"
+    assert not pii(dong) and not pii(dong + ".\n")
+    assert pii(dong + " 079203001234"), "số đứng ngay cạnh DOI vẫn phải bị bắt"
+    assert pii("Người bệnh số 198601000 vào viện"), "cùng dãy số nhưng ngoài DOI"
+
+
+def test_luot_khong_tra_duoc_van_tra_ma_2_du_giu_ket_luan_cu(tmp_path, monkeypatch, capsys):
+    out = _de_tai(tmp_path)
+    KRB.ghi(out, ST, {f"pmid:{GIU}": {"status": "ok", "source": "pubmed", "nguon": "danh mục"}}, luc=CU)
+    monkeypatch.setattr(KRB, "thu_thap", lambda *_a: [{"pmid": GIU, "doi": "", "nguon": "danh mục"}])
+    monkeypatch.setattr(KRB, "kiem", lambda _m: {f"pmid:{GIU}": dict(HONG)})
+    assert KRB.main(["--study", ST, "--repo-root", str(out.parent.parent), "--ghi"]) == 2
+    assert "lượt này không tra được" in capsys.readouterr().out
+    v = KRB.doc_ket_qua(out, ST)["ket_qua"][f"pmid:{GIU}"]
+    assert (v["status"], v["kiem_luc"]) == ("ok", CU)

@@ -203,7 +203,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     else:
         print("Chạy khô — thêm --ghi để ghi kết quả theo từng mã.")
     print("Cần bác sĩ kiểm chứng.")
-    return 1 if duong else (2 if khong_biet else 0)
+    return 1 if duong else (2 if khong_biet or giu else 0)  # giữ kết luận cũ ≠ lượt này đã kiểm được
 
 
 if __name__ == "__main__":

@@ -5269,8 +5269,12 @@ def guardrail_g7(artifact: str, *, dang_ky_g2: Optional[str] = None,
         "ictrp", "hội đồng", "đạo đức", "phê duyệt", "đăng ký",
     )
     pii_found = False
-    for m in re.finditer(r'\b\d{9,12}\b', artifact):
-        window = artifact[max(0, m.start() - 40):m.end() + 40].casefold()
+    # 22/12/2026: danh mục tài liệu in cả DOI, mà DOI của vài nhà xuất bản mang 9–12 chữ số liền
+    # (10.1097/00005650-198601000-00007) ⇒ ba kịch bản giả lập bị chặn là PII. Bỏ đúng chuỗi DOI trước khi dò; số
+    # đứng ngoài DOI, kể cả ngay cạnh, vẫn bị bắt.
+    ngoai_doi = re.sub(r'\b10\.\d{4,9}/[^\s<>"`]+', 'DOI', artifact)
+    for m in re.finditer(r'\b\d{9,12}\b', ngoai_doi):
+        window = ngoai_doi[max(0, m.start() - 40):m.end() + 40].casefold()
         if not any(kw in window for kw in _admin_context_kw):
             pii_found = True
             break

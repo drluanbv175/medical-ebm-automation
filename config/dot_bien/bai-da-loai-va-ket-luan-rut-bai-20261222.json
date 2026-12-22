@@ -144,6 +144,30 @@
    "cu": "str(v.get(\"kiem_luc\") or moc.isoformat())",
    "moi": "str(moc.isoformat())",
    "test": "tests/test_bai_da_loai_va_ket_luan_rut_bai_20261222.py"
+  },
+  {
+   "ma": "RB-MA-2",
+   "chot": "[rút bài] lượt không tra được vẫn trả mã 2 dù giữ kết luận cũ",
+   "tep": "tools/kiem_rut_bai_trich_dan.py",
+   "cu": "(2 if khong_biet or giu else 0)",
+   "moi": "(2 if khong_biet else 0)",
+   "test": "tests/test_bai_da_loai_va_ket_luan_rut_bai_20261222.py"
+  },
+  {
+   "ma": "G7-PII-DOI",
+   "chot": "[G7] dãy số trong DOI không phải định danh",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    for m in re.finditer(r'\\b\\d{9,12}\\b', ngoai_doi):",
+   "moi": "    for m in re.finditer(r'\\b\\d{9,12}\\b', artifact):",
+   "test": "tests/test_bai_da_loai_va_ket_luan_rut_bai_20261222.py"
+  },
+  {
+   "ma": "G7-PII-CANH-DOI",
+   "chot": "[G7] số cạnh DOI vẫn bị dò",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "[^\\s<>\"`]+', 'DOI', artifact)",
+   "moi": "[^<>\"`]+', 'DOI', artifact)",
+   "test": "tests/test_bai_da_loai_va_ket_luan_rut_bai_20261222.py"
   }
  ]
 }
