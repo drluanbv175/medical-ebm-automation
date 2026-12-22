@@ -42,6 +42,48 @@
     "ma": "khoa_he_thong"
    },
    "thay_the": null
+  },
+  {
+   "so": 2,
+   "khoa_luc": "2026-12-21T22:02:48Z",
+   "commit": "d22a941424d3f97b4e72a88de5277e06553c9008",
+   "theo_doi": "origin/feat/r1-1-2-design-gap-remediation",
+   "vung": [
+    "tools",
+    "config",
+    "scripts",
+    ".claude/agents",
+    "runtime",
+    "tests",
+    ".github/workflows",
+    ".githooks",
+    "requirements.txt",
+    "requirements.lock.txt",
+    "app/core",
+    "pytest.ini",
+    "ruff.toml"
+   ],
+   "bao_dong_app": 117,
+   "so_tep": 2290,
+   "bam_bang_ke": "4b2c4d81500e6e26c930c8a93d1412a2ccfbc3ba41a684b9dbe0f5dc0dc5844d",
+   "dieu_kien": {
+    "lop_he": "xanh",
+    "tieu_chuan": "xanh",
+    "nguyen_tac": "xanh",
+    "capa_he": "xanh",
+    "dot_bien": "xanh",
+    "agent": "xanh",
+    "git": "xanh",
+    "ci": "xanh",
+    "nam_truc": "xanh"
+   },
+   "bam_danh_gia": "cc662eac7de8e7c4f0651a3c17cbe92059eee7bbda59521243eef6de510b74db",
+   "loi_bac_si": "Kiểm tra toàn diện hệ thống nghiên cứu y khoa và thực hiện khoá cổng,khoá hệ thống;Hệ thống đạt trạng thái tự động tốt nhất có thể thực hiện tất cả các đề tài nghiên cứu y khoa đạt chuẩn quốc tế",
+   "tac_nhan": {
+    "vai": "agent",
+    "ma": "claude-code"
+   },
+   "thay_the": 1
   }
  ],
  "thay_doi": [
