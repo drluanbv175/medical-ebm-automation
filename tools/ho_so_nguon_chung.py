@@ -905,7 +905,8 @@ def doi_chieu(nguon: NguonDeTai, hdd: dict | None = None, dtcs: dict | None = No
         for tl, doc in tai_lieu:
             if tl.startswith("hồ sơ đề"):
                 continue
-            van = chu_cua(tl, doc, *(("mien_icf.ba_dieu_kien_cioms",) if tl.startswith("hồ sơ Hội") else ()))
+            van = chu_cua(tl, doc, *(("mien_icf.ba_dieu_kien_cioms", "mien_icf.doi_chieu_tt43")
+                                     if tl.startswith("hồ sơ Hội") else ()))
             if not ll or van is None:
                 ghi("căn cứ miễn đồng thuận", tl, "khong_do_duoc", "thiếu lập luận G2 hoặc tài liệu")
                 continue

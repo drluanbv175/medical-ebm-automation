@@ -94,3 +94,34 @@ def test_dau_cuoi_run_g2_auto_dung_registry_da_ghim():
         assert cp["register_where"] == dk["suggested_registry"] and cp["registration_required"].startswith("BẮT BUỘC")
     finally:
         shutil.rmtree(d, ignore_errors=True)
+
+
+_TU_NGUYEN = {"noi_dang_ky": "OSF Registries", "thoi_diem": "trước khi lập khung mẫu", "can_cu": "Helsinki đoạn 35"}
+
+
+def test_dang_ky_tu_nguyen_khong_mat_khi_sinh_lai():
+    """BTM 22/12/2026: hồi cứu không buộc đăng ký nhưng PI chốt đăng ký tự nguyện ⇒ mọi chỗ của gói G2 in quyết định."""
+    meta = _meta(recruitment_mode="RETROSPECTIVE_SECONDARY_DATA", registration_required=False,
+                 dang_ky_tu_nguyen=_TU_NGUYEN)
+    ra = G2.ap_quyet_dinh_dang_ky(GOC, meta)
+    cau = "OSF Registries, trước khi lập khung mẫu (Helsinki đoạn 35); mã đăng ký cập nhật sau khi đăng ký"
+    assert ra["register_where"] == "OSF Registries" and ra["registration_line"] == cau
+    assert ra["registration"].startswith("trước khi lập khung mẫu; hồi cứu dữ liệu thứ cấp")
+    assert G2._dang_ky_tom_tat(meta, ra) == cau
+    meta["gate_params"]["G2"]["registration_id"] = "osf.io/gia01"
+    assert G2._dang_ky_tom_tat(meta, ra).endswith("; mã đăng ký osf.io/gia01")
+
+
+def test_dang_ky_tu_nguyen_khong_ha_nghia_vu_va_khong_doan():
+    """Nghiên cứu phải đăng ký thì «tự nguyện» không áp dụng; thiếu nơi hoặc thời điểm ⇒ coi như chưa quyết."""
+    tien_cuu = _meta(recruitment_mode="PROSPECTIVE_NEW_PARTICIPANTS", dang_ky_tu_nguyen=_TU_NGUYEN)
+    buoc = _meta(recruitment_mode="RETROSPECTIVE_SECONDARY_DATA", registration_required=True,
+                 dang_ky_tu_nguyen=_TU_NGUYEN)
+    for meta in (tien_cuu, buoc):
+        ra = G2.ap_quyet_dinh_dang_ky(GOC, meta)
+        assert ra["registration"].startswith("BẮT BUỘC") and "registration_line" not in ra
+        assert "OSF" not in G2._dang_ky_tom_tat(meta, ra)
+    for thieu in ({**_TU_NGUYEN, "thoi_diem": ""}, {**_TU_NGUYEN, "noi_dang_ky": "[CẦN CHỦ NHIỆM ẤN ĐỊNH]"}, "OSF"):
+        meta = _meta(recruitment_mode="RETROSPECTIVE_SECONDARY_DATA", registration_required=False,
+                     dang_ky_tu_nguyen=thieu)
+        assert G2._dang_ky_tom_tat(meta, GOC).startswith("Không bắt buộc đăng ký thử nghiệm")

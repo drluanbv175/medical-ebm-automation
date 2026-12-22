@@ -456,6 +456,22 @@ def ap_thu_nghiem(risk: dict, design_code: str, meta: Optional[dict]) -> dict:
     return ra
 
 
+def _dang_ky_tu_nguyen(g2: dict) -> dict:
+    """Quyết định đăng ký TỰ NGUYỆN của PI (`gate_params.G2.dang_ky_tu_nguyen`: noi_dang_ky, thoi_diem, can_cu).
+
+    22/12/2026: BTM hồi cứu nên không bị buộc đăng ký, nhưng chủ nhiệm chốt đăng ký OSF trước khi lập khung mẫu
+    (19/12/2026). Quyết định chỉ được chép tay vào gói G2 ⇒ mỗi lần sinh lại, gói quay về «không bắt buộc đăng ký» và
+    lệch đề cương. Thiếu nơi đăng ký hoặc thời điểm ⇒ coi như chưa quyết (trả rỗng), không đoán. Nghiên cứu phải đăng ký
+    (tiến cứu, hoặc `registration_required` = true) thì «tự nguyện» không áp dụng."""
+    if (str(g2.get("recruitment_mode") or "").strip().upper() != "RETROSPECTIVE_SECONDARY_DATA"
+            or g2.get("registration_required") is True):
+        return {}
+    q = g2.get("dang_ky_tu_nguyen")
+    q = {k: str(v or "").strip() for k, v in q.items()} if isinstance(q, dict) else {}
+    du = all(q.get(k) and "[CẦN" not in q[k].upper() for k in ("noi_dang_ky", "thoi_diem"))
+    return q if du else {}
+
+
 def ap_quyet_dinh_dang_ky(risk: dict, meta: Optional[dict]) -> dict:
     """Quyết định đăng ký PI ĐÃ GHIM ở `gate_params.G2` thắng gợi ý mặc định theo thiết kế (17/10/2026).
 
@@ -478,6 +494,11 @@ def ap_quyet_dinh_dang_ky(risk: dict, meta: Optional[dict]) -> dict:
     elif che_do == "RETROSPECTIVE_SECONDARY_DATA":
         ra["registration"] = ("TÙY CHỌN — hồi cứu dữ liệu thứ cấp, không tuyển người tham gia mới "
                               "(PI đã chốt — gate_params.G2.recruitment_mode)")
+        tu_nguyen = _dang_ky_tu_nguyen(g2)
+        if tu_nguyen:
+            ra["register_where"] = tu_nguyen["noi_dang_ky"]
+            ra["registration"] = f"{tu_nguyen['thoi_diem']}; hồi cứu dữ liệu thứ cấp, không tuyển người tham gia mới"
+            ra["registration_line"] = _dang_ky_tom_tat(meta, ra)
     return ra
 
 
@@ -585,6 +606,12 @@ def _dang_ky_tom_tat(meta: Optional[dict], risk: dict) -> str:
     (`gate_params.G2.registration_required=false`, vd hồi cứu dữ liệu thứ cấp) mà khuôn vẫn hỏi «[CẦN — ClinicalTrials.gov
     …]»; đã có sổ đăng ký + mã ⇒ in đúng; chưa quyết ⇒ giữ ô cho PI."""
     g2 = (((meta or {}).get("gate_params") or {}).get("G2") or {}) if isinstance(meta, dict) else {}
+    tu_nguyen = _dang_ky_tu_nguyen(g2)
+    if tu_nguyen:
+        ma = str(g2.get("registration_id") or "").strip()
+        can_cu = f" ({tu_nguyen['can_cu']})" if tu_nguyen.get("can_cu") else ""
+        return (f"{tu_nguyen['noi_dang_ky']}, {tu_nguyen['thoi_diem']}{can_cu}; "
+                + (f"mã đăng ký {ma}" if ma and "[" not in ma else "mã đăng ký cập nhật sau khi đăng ký"))
     if g2.get("registration_required") is False:
         ly_do = {"RETROSPECTIVE_SECONDARY_DATA": "nghiên cứu hồi cứu trên dữ liệu thứ cấp, không tuyển mới người tham gia"}
         return ("Không bắt buộc đăng ký thử nghiệm — "
@@ -1714,7 +1741,7 @@ def generate_g2_full_package(
         _ba_dieu_kien = "\n".join(
             bv.sinh(XDLI.boc(f"☐ {nhan} — Lập luận: {HSG._chu(_lap_luan.get(_k))}", thut=" "))
             if HSG._chu(_lap_luan.get(_k)) else f"☐ {nhan} — [CẦN LẬP LUẬN]"
-            for _k, nhan in CCDD.BA_DIEU_KIEN_CIOMS)
+            for _k, nhan in (*CCDD.BA_DIEU_KIEN_CIOMS, CCDD.DIEU_KIEN_TT43))
         waiver_section = """
 ---
 
@@ -1731,7 +1758,7 @@ Tên đề tài: {ten_dt}
 Chủ nhiệm: {chu_nhiem}
 Ngày: {run_date_short}
 
-ĐIỀU KIỆN MIỄN (CIOMS 2016 Hướng dẫn 10 — phải thoả CẢ BA; Hội đồng quyết):
+ĐIỀU KIỆN MIỄN (CIOMS 2016 Hướng dẫn 10 — phải thoả CẢ BA; kèm trường hợp miễn của Thông tư 43; Hội đồng quyết):
 {ba_dieu_kien}
 
 ĐẶC ĐIỂM DỮ LIỆU VÀ CAN THIỆP (mô tả đúng để Hội đồng xét):
@@ -1792,6 +1819,7 @@ Chữ ký chủ nhiệm: [CẦN KÝ]   |   Ngày: ___/___/{year}
         return bv.nguyen_van(_ds[ten]) if ten in _ds else mac_dinh
 
     _dang_ky_dong = _khoi("tl1_dang_ky", _dang_ky_tom_tat(meta, risk))
+    _dang_ky_hang = risk.get("registration_line") or f"{risk['registration']} — {risk['register_where']}"
     _kem_theo_them = "".join("\n  ☐ " + bv.nguyen_van(str(x)) for x in (_g2_dk.get("tl1_kem_theo_extra") or [])
                              if isinstance(x, str) and x.strip())
     _tl2_van_de = _khoi("tl2_van_de", f"   {topic}")
@@ -1854,7 +1882,7 @@ Chữ ký chủ nhiệm: [CẦN KÝ]   |   Ngày: ___/___/{year}
 | Thiết kế | {design_primary} |
 | Mức nguy cơ | **{risk["risk_level"]}** |
 | Lộ trình IRB | **{risk["irb_route"]}** |
-| Đăng ký nghiên cứu | {risk["registration"]} — {risk["register_where"]} |
+| Đăng ký nghiên cứu | {_dang_ky_hang} |
 | ICF bắt buộc | {"✅ Có" if risk["icf_required"] else "⚠ Có thể miễn — xem Tài liệu 9"} |
 | Chuẩn báo cáo | {reporting_std} |
 

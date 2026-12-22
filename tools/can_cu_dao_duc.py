@@ -27,9 +27,12 @@ miễn chấp thuận. Hai bộ sinh nay đọc CÙNG một hằng số ở đâ
   -bo-y-te-quy-dinh-viec-thanh-lap-to-chuc-va-hoat-dong-cua-hoi-dong-dao-duc-trong-nghien-cuu-y-sinh-hoc — nối
   liền hai dòng), đối chiếu thêm bản dịch tiếng Anh của văn bản: Điều 7 «Quyền hạn của Hội đồng đạo đức»,
   khoản 1 điểm b — chấp thuận hoặc không chấp thuận việc miễn lấy bản cung cấp thông tin nghiên cứu và phiếu
-  tình nguyện tham gia nghiên cứu; Điều 16 «Nguyên tắc hoạt động của Hội đồng đạo đức», khoản 6 — thẩm định
-  theo quy trình rút gọn chỉ áp dụng cho nghiên cứu có nguy cơ tối thiểu; Điều 15 — chuyên gia tư vấn độc lập
-  (KHÔNG phải căn cứ miễn).
+  tình nguyện tham gia nghiên cứu «trong trường hợp cần bảo mật thông tin tuyệt đối cho người tham gia nghiên cứu
+  hoặc không thể lấy sự chấp thuận từ người tham gia nghiên cứu hoặc người đại diện hợp pháp», trên cơ sở cân nhắc
+  lợi ích, nguy cơ và biện pháp bảo vệ (đọc lại 22/12/2026: bản cũ của tệp này bỏ mất vế điều kiện, nên đơn miễn chỉ
+  lập luận CIOMS mà không nói đề tài thuộc trường hợp nào của Thông tư); Điều 16 «Nguyên tắc hoạt động của Hội đồng
+  đạo đức», khoản 6 — thẩm định theo quy trình rút gọn chỉ áp dụng cho nghiên cứu có nguy cơ tối thiểu; Điều 15 —
+  chuyên gia tư vấn độc lập (KHÔNG phải căn cứ miễn).
 
 Không tự đổi các câu dưới đây khi chưa đọc lại nguồn; văn bản hết hiệu lực/bị thay ⇒ ghi «[CẦN ĐỐI CHIẾU NGUYÊN
 VĂN]» thay vì đoán số điều.
@@ -45,7 +48,8 @@ CAN_CU_MIEN_DONG_THUAN = (
     "chấp thuận) và §24 (bảo vệ riêng tư, bảo mật thông tin cá nhân); CIOMS 2016, Hướng dẫn 10 (sửa đổi và miễn "
     "chấp thuận — đủ cả ba điều kiện) và Hướng dẫn 12 (thu thập, lưu trữ và sử dụng dữ liệu trong nghiên cứu liên "
     "quan đến sức khoẻ); Thông tư 43/2024/TT-BYT, Điều 7 khoản 1 điểm b (Hội đồng đạo đức chấp thuận việc miễn lấy "
-    "bản cung cấp thông tin nghiên cứu và phiếu tình nguyện tham gia nghiên cứu)."
+    "bản cung cấp thông tin nghiên cứu và phiếu tình nguyện tham gia nghiên cứu khi cần bảo mật thông tin tuyệt đối "
+    "cho người tham gia hoặc không thể lấy sự chấp thuận)."
 )
 
 #: Cùng căn cứ cho VĂN BẢN NỘP Hội đồng (đề cương, đơn trong phụ lục): «đoạn 32» thay «§32» — luật K4 của đề cương nộp
@@ -70,6 +74,9 @@ BA_DIEU_KIEN_CIOMS = (
     ("ii_gia_tri_xa_hoi", "(ii) Nghiên cứu có giá trị xã hội quan trọng"),
     ("iii_nguy_co_toi_thieu", "(iii) Nguy cơ không vượt mức tối thiểu đối với người tham gia và nhóm của họ"),
 )
+
+#: Đơn phải nói rõ đề tài thuộc trường hợp nào của Thông tư 43 — (khoá trong `mien_icf_lap_luan`, nhãn in ra).
+DIEU_KIEN_TT43 = ("doi_chieu_tt43", "Đối chiếu trường hợp miễn theo Điều 7 khoản 1 điểm b Thông tư 43/2024/TT-BYT")
 
 #: Dữ liệu xác định được KHÔNG tự động buộc lấy chấp thuận — đúng CIOMS 2016 Hướng dẫn 10 và Helsinki §32.
 LUU_Y_DU_LIEU_XAC_DINH_DUOC = (

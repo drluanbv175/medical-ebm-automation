@@ -38,6 +38,7 @@ MT = ["Xác định tỷ lệ A ở người bệnh giả định", "Phân tích
 DV_CONG_TAC = "Khoa Giả C1, Trung tâm Giả C, Bệnh viện Quân y 175"
 DV_CHU_TRI = "Khoa Giả, Bệnh viện Quân y 175"
 LL = ["Không khả thi vì lý do giả A.", "Giá trị xã hội giả B.", "Nguy cơ tối thiểu giả C."]
+LL_TT43 = "Trường hợp không thể lấy sự chấp thuận, lập luận giả D."
 TL4 = """```
 6c. BỒI THƯỜNG KHI CÓ TỔN HẠI
  Nghiên cứu quan sát; tổn hại liên quan được xử trí theo quy trình thường quy.
@@ -202,7 +203,7 @@ def _meta(icf_waiver: bool = False) -> dict:
                    "coi": {"summary": "Có xung đột lợi ích không tài chính", "structural": "Chủ nhiệm công tác tại"
                            " khoa được đánh giá.", "management": "người ngoài khoa thu thập số liệu"},
                    "mien_icf_lap_luan": {"i_khong_kha_thi": LL[0], "ii_gia_tri_xa_hoi": LL[1],
-                                         "iii_nguy_co_toi_thieu": LL[2]},
+                                         "iii_nguy_co_toi_thieu": LL[2], "doi_chieu_tt43": LL_TT43},
                    "da_soan": {"tl4": TL4}},
             "G3": {"confirmed_n": 1000},
         },
@@ -254,10 +255,10 @@ def de_tai(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
         if icf_waiver:
             dc = dc.replace("# PHỤ LỤC B. BẢN THÔNG TIN VÀ PHIẾU ĐỒNG Ý THAM GIA NGHIÊN CỨU",
                             f"# PHỤ LỤC B. ĐƠN ĐỀ NGHỊ MIỄN ĐỒNG THUẬN\n\n(1) {LL[0]}\n(2) {LL[1]}\n"
-                            f"(3) {LL[2]}\n\nNhóm nghiên cứu cam kết: chỉ trích thông tin"
+                            f"(3) {LL[2]}\n\n{LL_TT43}\n\nNhóm nghiên cứu cam kết: chỉ trích thông tin"
                             " cần thiết; kết quả chỉ công bố tổng hợp.\n\n# PHỤ LỤC B9. CŨ")
         (tm / f"DE_CUONG_NOP_HOI_DONG_{STUDY}.md").write_text(dc, encoding="utf-8", newline="\n")
-        g2 = G2_MD + (f"\n{' '.join(LL)}\n" if icf_waiver else "")
+        g2 = G2_MD + (f"\n{' '.join([*LL, LL_TT43])}\n" if icf_waiver else "")
         (tm / f"G2_A3_ETHICS_PACKAGE_{STUDY}.md").write_text(g2, encoding="utf-8", newline="\n")
         return goc
     return tao
@@ -401,6 +402,7 @@ def test_mien_dong_thuan_doc_lap_luan_g2_va_ke_hoach_du_lieu(de_tai) -> None:
     d, _ = HDD.trich_du_kien(goc, STUDY)
     mi = d["mien_icf"]
     assert mi["ba_dieu_kien_cioms"]["i_khong_kha_thi"] == LL[0], "cùng lập luận đã chốt ở G2"
+    assert mi["doi_chieu_tt43"] == LL_TT43 and "doi_chieu_tt43" not in mi["ba_dieu_kien_cioms"], "CIOMS giữ đúng ba"
     assert mi["dam_bao_bao_mat"]["ke_hoach_huy"].startswith("số liệu được lưu 2 năm")
     assert mi["dam_bao_bao_mat"]["ma_hoa"] == "mã nghiên cứu của phiếu."
     assert mi["ngay"].startswith(HSC.TIEN_TO_GOI_KY) and mi["chu_nhiem"] == "BS.CKI Trần Thị Giả"
@@ -449,6 +451,18 @@ def test_kiem_bat_lech_nhat_quan(de_tai, capsys, sua, truong) -> None:
     assert _chay_hdd(goc, "kiem") == 1
     out = capsys.readouterr().out
     assert f"[LỆCH] {truong} — hồ sơ Hội đồng Đạo đức" in out
+
+
+def test_mien_lech_doi_chieu_tt43_bi_bat(de_tai) -> None:
+    """Đoạn đối chiếu Thông tư 43 ở đơn nộp phải trùng bản chốt ở G2; bản trùng thì không báo lệch giả."""
+    goc = de_tai(icf_waiver=True)
+    d, _ = HDD.trich_du_kien(goc, STUDY)
+    def lech() -> list:
+        dong = HSC.doi_chieu(HSC.NguonDeTai(goc, STUDY, SO["nguoi"]), d, None)
+        return [x["truong"] for x in dong if x["ket"] == "lech"]
+    assert lech() == []
+    d["mien_icf"]["doi_chieu_tt43"] = "Trường hợp khác."
+    assert lech() == ["căn cứ miễn đồng thuận"]
 
 
 def test_mien_lech_lap_luan_bi_bat(de_tai) -> None:

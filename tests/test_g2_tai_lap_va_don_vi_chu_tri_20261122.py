@@ -192,12 +192,15 @@ def test_phieu_dong_y_da_soan_thay_tron_than_tai_lieu_4_5():
 def test_lap_luan_ba_dieu_kien_mien_dong_thuan():
     m = {"gate_params": {"G2": {"icf_waiver_requested": True, "mien_icf_lap_luan": {
         "i_khong_kha_thi": "Xin đồng ý làm mất tính đại diện — sai lệch chọn",
-        "ii_gia_tri_xa_hoi": "Số liệu nền cho cải tiến", "iii_nguy_co_toi_thieu": "Không tiếp xúc người bệnh"}}}}
+        "ii_gia_tri_xa_hoi": "Số liệu nền cho cải tiến", "iii_nguy_co_toi_thieu": "Không tiếp xúc người bệnh",
+        "doi_chieu_tt43": "Trường hợp không thể lấy sự chấp thuận của toàn bộ mẫu"}}}}
     doc = _quy_trinh_main(m)
     tl9 = " ".join(doc[doc.index("## TÀI LIỆU 9"):doc.index("ĐĂNG KÝ NGHIÊN CỨU", doc.index("## TÀI LIỆU 9"))].split())
     assert "[CẦN LẬP LUẬN]" not in tl9
     assert "— Lập luận: Xin đồng ý làm mất tính đại diện — sai lệch chọn" in tl9
     assert "— Lập luận: Không tiếp xúc người bệnh" in tl9
+    assert ("Thông tư 43/2024/TT-BYT — Lập luận: Trường hợp không thể lấy sự chấp thuận của toàn bộ mẫu" in tl9), \
+        "đơn miễn phải nói đề tài thuộc trường hợp nào của Thông tư 43"
 
 
 def test_ap_trds_chi_thay_truong_da_soan():

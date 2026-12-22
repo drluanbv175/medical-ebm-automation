@@ -856,6 +856,7 @@ def trich_du_kien(exports_root: Path, study: str) -> tuple[dict, list[str]]:
             "ngay": CAN_BAC_SI_DIEN,
             "tom_tat": CAN_BO_SUNG,
             "ba_dieu_kien_cioms": {khoa: CAN_BO_SUNG for khoa, _nhan in CCDD.BA_DIEU_KIEN_CIOMS},
+            CCDD.DIEU_KIEN_TT43[0]: CAN_BO_SUNG,
             "phuong_an_sua_doi_da_xem_xet": {
                 "xin_dong_y_khi_tai_kham": CAN_BO_SUNG,
                 "thong_bao_va_cho_tu_choi": CAN_BO_SUNG,
@@ -1260,6 +1261,9 @@ def ap_nguon_chung(du_lieu: dict, n: HSC.NguonDeTai, nguon: dict[str, str], ghi_
         if all(HSC.co(ll.get(k)) for k, _nhan in CCDD.BA_DIEU_KIEN_CIOMS):
             dat("mien_icf.ba_dieu_kien_cioms", {k: ll[k] for k, _nhan in CCDD.BA_DIEU_KIEN_CIOMS},
                 "study_meta.json#gate_params.G2.mien_icf_lap_luan (cùng nguồn với gói G2 và đề cương)")
+        khoa_tt = CCDD.DIEU_KIEN_TT43[0]
+        if HSC.co(ll.get(khoa_tt)):
+            dat(f"mien_icf.{khoa_tt}", ll[khoa_tt], f"study_meta.json#gate_params.G2.mien_icf_lap_luan.{khoa_tt}")
         bm = {}
         loai = HSC.co(_lay(n.gp("G2"), "da_soan", "tl6_loai_du_lieu")) or HSC.tim_nhan(n.dao_duc, "Bảo mật")
         for k, v in (("loai_du_lieu", loai), ("ma_hoa", HSC.tim_nhan(khdl, "Khử định danh", "Định danh")),
@@ -2373,6 +2377,8 @@ def dung_mien_icf(out: Path, d: dict) -> Path:
     for khoa, nhan in CCDD.BA_DIEU_KIEN_CIOMS:
         dong(f"{nhan}:", italic=True)
         dong(str(bk.get(khoa, CAN_BO_SUNG)))
+    dong(f"{CCDD.DIEU_KIEN_TT43[1]}:", italic=True)
+    dong(str(mi.get(CCDD.DIEU_KIEN_TT43[0]) or CAN_BO_SUNG))
     dong("4. Các phương án sửa đổi thủ tục đồng thuận đã xem xét", bold=True)
     pa = mi.get("phuong_an_sua_doi_da_xem_xet") or {}
     chu = "abcdefgh"
@@ -2991,6 +2997,9 @@ def lenh_kiem(args: argparse.Namespace) -> int:
         thieu_dk = [nhan for khoa, nhan in CCDD.BA_DIEU_KIEN_CIOMS if _cho_trong(bk.get(khoa))]
         if thieu_dk:
             con_viec.append(f"đơn miễn: chưa lập luận đủ ba điều kiện CIOMS — {thieu_dk}")
+        if _cho_trong(mi.get(CCDD.DIEU_KIEN_TT43[0])):
+            con_viec.append("đơn miễn: chưa nói đề tài thuộc trường hợp miễn nào của Thông tư 43 "
+                            "(Điều 7 khoản 1 điểm b)")
         co_xd, _ng, chung_cu = suy_du_lieu_xac_dinh_duoc(_doc_quy_trinh(_doc(exports_root, study)), g2)
         co_json = _lay(mi, "co_do", "co_du_lieu_ca_nhan_nhan_dang_duoc")
         if co_xd is True and co_json is False:

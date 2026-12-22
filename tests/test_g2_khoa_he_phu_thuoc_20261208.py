@@ -204,6 +204,13 @@ def test_g2p_cc_cioms_du_ba_dieu_kien():
                                                       "iii_nguy_co_toi_thieu"]
 
 
+def test_g2p_cc_dieu_kien_tt43_nam_trong_can_cu():
+    """G2P-CC-TT43-DK: căn cứ miễn phải mang đủ vế điều kiện của Điều 7.1.b (đọc bản gốc 22/12/2026)."""
+    for chuoi in (CCDD.CAN_CU_MIEN_DONG_THUAN, CCDD.CAN_CU_MIEN_DONG_THUAN_VAN_BAN_NOP):
+        assert "khi cần bảo mật thông tin tuyệt đối" in chuoi and "không thể lấy sự chấp thuận)" in chuoi
+    assert CCDD.DIEU_KIEN_TT43[0] == "doi_chieu_tt43" and "Điều 7 khoản 1 điểm b" in CCDD.DIEU_KIEN_TT43[1]
+
+
 def test_g2p_cc_van_ban_nop_khong_co_ky_hieu_doan():
     """G2P-CC-VAN-BAN-NOP: văn bản nộp viết «đoạn 32», không có «§»."""
     assert "§" not in CCDD.CAN_CU_MIEN_DONG_THUAN_VAN_BAN_NOP
@@ -406,6 +413,7 @@ def _ho_so_sach_goc(tmp_path_factory) -> Path:
 
         def sua(d: dict) -> None:
             d["mien_icf"]["ba_dieu_kien_cioms"] = dict(_LAP_LUAN)
+            d["mien_icf"]["doi_chieu_tt43"] = "Trường hợp không thể lấy sự chấp thuận, đã lập luận."
             d["mien_icf"].setdefault("co_do", {})["co_du_lieu_ca_nhan_nhan_dang_duoc"] = True
             d["mien_icf"]["co_do"]["co_tiep_xuc_nguoi_tham_gia"] = False
 
@@ -514,6 +522,27 @@ def test_g2p_hd_rut_gon_c4(ho_so):
         "gia_tri", True))
     rc, out = _kiem(ho_so)
     assert rc == 1 and "C4 «Có» — không đủ tiêu chuẩn quy trình rút gọn" in out
+
+
+@pytest.mark.parametrize("gia_tri", ["", HDD.CAN_BO_SUNG])
+def test_g2p_hd_tt43_chua_noi_truong_hop_mien(ho_so, gia_tri):
+    """G2P-HD-TT43-DK: đơn miễn chưa nói thuộc trường hợp nào của Thông tư 43 ⇒ còn việc."""
+    _sua_giu_moc(ho_so, lambda d: d["mien_icf"].__setitem__("doi_chieu_tt43", gia_tri))
+    rc, out = _kiem(ho_so)
+    assert rc == 1 and "chưa nói đề tài thuộc trường hợp miễn nào của Thông tư 43" in out
+
+
+def test_g2p_hd_don_mien_in_doi_chieu_tt43(tmp_path):
+    """G2P-HD-TT43-IN: đơn Word in đủ đoạn đối chiếu Thông tư 43 sau ba điều kiện CIOMS; vắng ⇒ ô [CẦN …]."""
+    d = {"mien_icf": {"ten_de_tai": "X", "ba_dieu_kien_cioms": dict(_LAP_LUAN), "doi_chieu_tt43": "Đoạn đối chiếu."}}
+    def chu(ho: dict, ten: str) -> str:
+        return "\n".join(p.text for p in docx.Document(HDD.dung_mien_icf(tmp_path / ten, ho)).paragraphs)
+    van = chu(d, "a.docx")
+    assert van.index("Lập luận (iii) đã viết.") < van.index("Điều 7 khoản 1 điểm b Thông tư 43/2024/TT-BYT:")
+    assert van.index("Điều 7 khoản 1 điểm b Thông tư 43/2024/TT-BYT:") < van.index("Đoạn đối chiếu.")
+    d["mien_icf"].pop("doi_chieu_tt43")
+    sau = chu(d, "b.docx").split("Điều 7 khoản 1 điểm b Thông tư 43/2024/TT-BYT:")[1]
+    assert sau.strip().startswith(HDD.CAN_BO_SUNG)
 
 
 def test_g2p_hd_cioms_chua_du_ba_dieu_kien(ho_so):
