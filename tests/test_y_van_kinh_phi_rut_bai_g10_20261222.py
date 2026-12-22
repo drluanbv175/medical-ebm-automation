@@ -244,6 +244,12 @@ def test_kiem_rut_bai_hong_thi_dung_bao_loi_khong_di_tiep(ctx, chi_g10):
     ctx.chay = lambda lenh: (2, "mạng hỏng")
     b, _ = CXS.chay_chuoi(ctx, bao=lambda _x: None)
     assert (b.ma, b.loai) == ("G10.rut_bai_theo_ma", CXS.LOI)
+    # lỗi được báo ngay ở lượt hỏng, không đợi lặp lại cùng một bước mới dừng
+    buoc = CXS.buoc_g10(ctx, ctx.bang)
+    assert CXS.sau_khi_chay(ctx, buoc, 2, "mạng hỏng").loai == CXS.LOI
+    ctx.rut_bai = ([], [], [])
+    assert CXS.sau_khi_chay(ctx, buoc, 3, "không đọc được đề tài").loai == CXS.LOI, "mã 3 không phải kết quả kiểm"
+    assert CXS.sau_khi_chay(ctx, buoc, 2, "còn nguồn chưa kết luận") is None
 
 
 def test_trich_dan_da_rut_giao_agent_truoc_khi_moi_ky_va_truoc_khi_lap_goi(ctx):
