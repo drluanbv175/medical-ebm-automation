@@ -73,6 +73,7 @@
   "tests/test_consort27_tac_hai_co_so_20261205.py": 1.6,
   "tests/test_consort_ni_extension_g7_g8_g9_g10.py::TestG7ConsortNiChecklist::test_ni_extension_appended_for_rct_non_inferiority": 1.6,
   "tests/test_consort_ni_extension_g7_g8_g9_g10.py::TestG8ConsortNiChecklist::test_a9_ghi_bien_theo_quy_uoc_so_tieng_viet": 1.9,
+  "tests/test_cot_bang_de_cuong_20261222.py": 2.1,
   "tests/test_cox_vi_pham_ph_20261207.py": 4.4,
   "tests/test_crossref_thu_lai_20261222.py": 1.5,
   "tests/test_csdl_cuc_bo_20261222.py": 1.4,
