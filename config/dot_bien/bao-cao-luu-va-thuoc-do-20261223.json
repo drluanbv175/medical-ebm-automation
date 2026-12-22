@@ -152,6 +152,54 @@
    "cu": "        lam_tuoi_bao_cao(ctx, bao)\n        b = ke_tiep",
    "moi": "        b = ke_tiep",
    "test": "tests/test_bao_cao_luu_khop_cham_song_20261223.py"
+  },
+  {
+   "ma": "KTD-G10-GOI-HDD",
+   "chot": "[kiểm toàn diện 23/12] G10 của gói trước dữ liệu nói rõ không phải gói phát hành",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "    if muc_dich not in MUC_DICH_TRUOC_DU_LIEU:\n        return \"\"\n",
+   "moi": "    if True:\n        return \"\"\n",
+   "test": "tests/test_bao_cao_luu_khop_cham_song_20261223.py"
+  },
+  {
+   "ma": "KTD-G10-CHI-G10",
+   "chot": "[kiểm toàn diện 23/12] chữ «gói nộp» chỉ gắn vào G10",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "(chu_goi_g10(ctx) if r[\"gate\"] == \"G10\" else \"\")",
+   "moi": "chu_goi_g10(ctx)",
+   "test": "tests/test_bao_cao_luu_khop_cham_song_20261223.py"
+  },
+  {
+   "ma": "KTD-NOI-LUU-CONG",
+   "chot": "[kiểm toàn diện 23/12] nơi lưu của gói cuối là nơi đã khai với Hội đồng Đạo đức",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "        not missing and not text_missing and not lech,",
+   "moi": "        not missing and not text_missing,",
+   "test": "tests/test_g10_noi_luu_khop_dmp_20261223.py"
+  },
+  {
+   "ma": "KTD-NOI-LUU-NGUON",
+   "chot": "[kiểm toàn diện 23/12] nơi lưu của gói cuối là nơi đã khai với Hội đồng Đạo đức",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "_archive_ok(readiness, purpose, da_khai)",
+   "moi": "_archive_ok(readiness, purpose)",
+   "test": "tests/test_g10_noi_luu_khop_dmp_20261223.py"
+  },
+  {
+   "ma": "KTD-NOI-LUU-MA",
+   "chot": "[kiểm toàn diện 23/12] nơi lưu của gói cuối là nơi đã khai với Hội đồng Đạo đức",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "    if not da_khai or len(str(ref or \"\").split()) < 2:",
+   "moi": "    if not da_khai:",
+   "test": "tests/test_g10_noi_luu_khop_dmp_20261223.py"
+  },
+  {
+   "ma": "KTD-NOI-LUU-CHU",
+   "chot": "[kiểm toàn diện 23/12] nơi lưu của gói cuối là nơi đã khai với Hội đồng Đạo đức",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "    return _chu_tran(da_khai) not in _chu_tran(ref)",
+   "moi": "    return da_khai not in str(ref)",
+   "test": "tests/test_g10_noi_luu_khop_dmp_20261223.py"
   }
  ]
 }

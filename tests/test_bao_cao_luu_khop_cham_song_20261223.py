@@ -184,3 +184,18 @@ def test_chay_xuyen_suot_lam_tuoi_truoc_khi_chon_buoc_ke(kho, monkeypatch):
     assert b.loai == CXS.NGUOI and da_lam == []
     assert thay == ["READY"], "báo cáo phải tươi TRƯỚC khi chọn bước kế và dựng gói ký"
     assert any("G2" in x and "đã làm tươi" in x for x in dong)
+
+
+@pytest.mark.parametrize("muc_dich,chu", [
+    ("ETHICS_SUBMISSION", "gói nộp Hội đồng Đạo đức — chưa phải gói phát hành kết quả"),
+    ("REGISTRY_UPDATE", "gói cập nhật đăng ký — chưa phải gói phát hành kết quả"),
+    ("JOURNAL_SUBMISSION", None), (None, None)])
+def test_g10_cua_goi_truoc_du_lieu_noi_ro_khong_phai_goi_phat_hanh(kho, capsys, muc_dich, chu):
+    """C1a 23/12: «G10 READY» đứng cạnh «G5 DRAFT · G6 BLOCKED» đọc như đề tài đã xong."""
+    if muc_dich:
+        _ghi(kho.out / "G10_RELEASE_READINESS.json", {"release": {"purpose": muc_dich}})
+    ctx = CXS.NguCanh(DE_TAI, exports=kho.goc / "exports", so=types.SimpleNamespace())
+    CXS.in_chuoi({"cong": [{"gate": "G5", "da_khoa": False, "muc": "DRAFT"},
+                           {"gate": "G10", "da_khoa": False, "muc": "READY"}]}, ctx)
+    dong = capsys.readouterr().out.strip()
+    assert dong == "·G5 DRAFT  ·G10 READY" + (f" ({chu})" if chu else "")

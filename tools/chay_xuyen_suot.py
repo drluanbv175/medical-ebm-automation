@@ -1456,9 +1456,22 @@ def in_viec(b: Buoc) -> None:
             print(f"   - {x}")
 
 
-def in_chuoi(chuoi: Dict[str, Any]) -> None:
+def chu_goi_g10(ctx: NguCanh) -> str:
+    """Chữ kèm G10 của gói TRƯỚC dữ liệu — «G10 READY» lúc G5–G9 chưa chạy từng đọc như đề tài đã xong."""
+    from g10_quality_gate import MUC_DICH_TRUOC_DU_LIEU  # noqa: PLC0415
+
+    ho_so = _doc_json(ctx.out / "G10_RELEASE_READINESS.json").get("release")
+    muc_dich = ho_so.get("purpose") if isinstance(ho_so, dict) else None
+    if muc_dich not in MUC_DICH_TRUOC_DU_LIEU:
+        return ""
+    ten = "gói nộp Hội đồng Đạo đức" if muc_dich == "ETHICS_SUBMISSION" else "gói cập nhật đăng ký"
+    return f" ({ten} — chưa phải gói phát hành kết quả)"
+
+
+def in_chuoi(chuoi: Dict[str, Any], ctx: NguCanh) -> None:
     dau = {True: "🔒", False: "·", None: "⚪"}
-    print("  ".join(f"{dau.get(r.get('da_khoa'), '⚪')}{r['gate']} {r.get('muc')}" for r in chuoi.get("cong") or []))
+    print("  ".join(f"{dau.get(r.get('da_khoa'), '⚪')}{r['gate']} {r.get('muc')}"
+                    + (chu_goi_g10(ctx) if r["gate"] == "G10" else "") for r in chuoi.get("cong") or []))
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
@@ -1507,7 +1520,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         print(json.dumps({"study": a.study, "da_lam": da_lam, "ke_tiep": b.xuat(), "disclaimer": CAN_KIEM},
                          ensure_ascii=False, indent=1))
     else:
-        in_chuoi(ctx.chuoi())
+        in_chuoi(ctx.chuoi(), ctx)
         in_viec(b)
         print(CAN_KIEM)
     return MA_THOAT.get(b.loai, 0)

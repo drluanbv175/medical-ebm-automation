@@ -562,7 +562,28 @@ def _all_true_section(
     return not missing, "missing=" + (",".join(missing) if missing else "none")
 
 
-def _archive_ok(payload: Mapping[str, Any], purpose: Optional[str] = None) -> tuple[bool, str]:
+def _chu_tran(s: Any) -> str:
+    van = unicodedata.normalize("NFD", str(s or "").lower().replace("đ", "d"))
+    return re.sub(r"[\W_]+", " ", "".join(c for c in van if unicodedata.category(c) != "Mn")).strip()
+
+
+def noi_luu_da_khai(out_dir: Path) -> str:
+    """Nơi lưu đã khai với Hội đồng Đạo đức — nguồn duy nhất: study_meta.json#data_governance.storage_location."""
+    quan_tri = (_read_json(out_dir / "study_meta.json") or {}).get("data_governance")
+    noi = quan_tri.get("storage_location") if isinstance(quan_tri, Mapping) else None
+    return noi if isinstance(noi, str) and _real_text(noi) else ""
+
+
+def _noi_luu_lech(ref: Any, da_khai: str) -> bool:
+    """Lời mô tả nơi lưu trong gói cuối không chứa nơi lưu đã khai. Mã tham chiếu (một từ, vd ARCHIVE-01) không so
+    được nên không kết luận. C1a 23/12/2026: đề cương đã dời dữ liệu ra ngoài khoa được đánh giá, G10 vẫn ghi tại khoa.
+    """
+    if not da_khai or len(str(ref or "").split()) < 2:
+        return False
+    return _chu_tran(da_khai) not in _chu_tran(ref)
+
+
+def _archive_ok(payload: Mapping[str, Any], purpose: Optional[str] = None, da_khai: str = "") -> tuple[bool, str]:
     value = payload.get("archive_and_reproducibility")
     value = value if isinstance(value, Mapping) else {}
     boolean_keys = (
@@ -579,9 +600,11 @@ def _archive_ok(payload: Mapping[str, Any], purpose: Optional[str] = None) -> tu
         for key in ("archive_location_ref", "retention_policy_ref", "responsible_owner_ref")
         if not _real_text(value.get(key))
     ]
+    lech = _noi_luu_lech(value.get("archive_location_ref"), da_khai)
     return (
-        not missing and not text_missing,
-        f"missing_flags={missing}; missing_refs={text_missing}",
+        not missing and not text_missing and not lech,
+        f"missing_flags={missing}; missing_refs={text_missing}"
+        + ("; nơi lưu KHÁC nơi đã khai với Hội đồng Đạo đức" if lech else ""),
     )
 
 
@@ -1218,14 +1241,18 @@ def evaluate_study(
         )
     )
 
-    archive_ok, archive_evidence = _archive_ok(readiness, purpose)
+    da_khai = noi_luu_da_khai(out_dir)
+    archive_ok, archive_evidence = _archive_ok(readiness, purpose, da_khai)
     rows.append(
         _criterion(
             "G10-HUMAN-04",
             "Lưu trữ, retention, môi trường phần mềm, data dictionary và audit trail đủ",
             "PASS" if archive_ok else "REVIEW",
             archive_evidence,
-            "Chốt nơi lưu, retention, owner và bằng chứng tái lập trước khi khóa gói.",
+            "Chốt nơi lưu, retention, owner và bằng chứng tái lập trước khi khóa gói."
+            + (" archive_location_ref phải ghi đúng nơi lưu đã khai ở study_meta.json#data_governance.storage_location:"
+               f" «{da_khai}»; muốn đổi nơi lưu thì sửa kế hoạch quản lý dữ liệu và trình lại Hội đồng trước."
+               if da_khai else ""),
         )
     )
 
