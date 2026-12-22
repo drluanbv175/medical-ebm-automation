@@ -1,0 +1,33 @@
+{
+ "ma": "TD-20261222-v2-13",
+ "phien_ban": 2,
+ "luc": "2026-12-22T04:11:21Z",
+ "ly_do": "Báo cáo an toàn thuốc tuần in lại toàn bộ kho (540 dòng, lẫn thiết bị và thực phẩm) và không có nguồn Việt Nam: nay chỉ nêu mục mới về thuốc dùng ở ngoại trú, đủ FDA, EMA, MHRA, Bộ Y tế (qua Trung tâm DI&ADR Quốc gia); nguồn không quét được phải hiện ra; mục bị loại vẫn đếm và nêu tên",
+ "tep": [
+  "CLAUDE.md",
+  "app/reports/an_toan_thuoc_ngoai_tru.py",
+  "app/reports/safety_reports.py",
+  "app/services/ingestion.py",
+  "app/sources/authority.py",
+  "app/sources/feeds.py",
+  "app/sources/rss_feed.py",
+  "app/sources/safety_lanes.py",
+  "config/dot_bien/an-toan-thuoc-ema-loai-san-pham-20261222.json",
+  "config/dot_bien/an-toan-thuoc-ngoai-tru-20261222.json",
+  "config/thuoc_ngoai_tru.json",
+  "docs/NGUON-CHUNG-CU-CHI-TIET.md",
+  "tests/test_an_toan_thuoc_ngoai_tru_20261222.py",
+  "tests/test_rss_feed_crossref_mode.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "pr",
+   "gia_tri": "752"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}
