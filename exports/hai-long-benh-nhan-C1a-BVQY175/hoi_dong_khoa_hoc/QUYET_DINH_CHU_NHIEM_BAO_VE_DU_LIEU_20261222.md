@@ -26,7 +26,7 @@
 
 ## Phản biện độc lập sau khi soạn (22/12/2026)
 
-Một lượt phản biện độc lập đã đọc câu chữ mới. Không có số điều luật nào dẫn sai. Các chỗ đã sửa theo phản biện: cách chuyển nội dung sửa mà không lộ câu trả lời; Phòng CNTT/QLCL xác nhận bằng văn bản cả bốn loại yêu cầu trước khi mời người tham gia đầu tiên; nêu bên kiểm soát dữ liệu trong phiếu thông tin (Luật 91/2025/QH15, Điều 9 khoản 2 điểm b); phạm vi xem và sao gồm cả thông tin lượt khám; điều kiện huỷ bảng đối chiếu tính đủ bốn loại yêu cầu; bản tiếng Anh sửa cùng lượt.
+Một lượt phản biện độc lập đã đọc câu chữ mới. Không có số điều luật nào dẫn sai. Các chỗ đã sửa theo phản biện: cách chuyển nội dung sửa mà không lộ câu trả lời; Phòng CNTT/QLCL xác nhận bằng văn bản cả bốn loại yêu cầu trước khi mời người tham gia đầu tiên; nêu bên kiểm soát dữ liệu trong cả hai bản thông tin, của khảo sát chính (Phụ lục B) và của pha phát triển bộ câu hỏi (Phụ lục B1), vì sự đồng ý chỉ có hiệu lực khi người tham gia biết rõ bên này (Luật 91/2025/QH15, Điều 9 khoản 2 điểm b); phạm vi xem và sao gồm cả thông tin lượt khám; điều kiện huỷ bảng đối chiếu tính đủ bốn loại yêu cầu; bản tiếng Anh sửa cùng lượt.
 
 Ghi nhận, chưa đưa vào hồ sơ vì ngoài phần đã duyệt: quyền yêu cầu hạn chế xử lý dữ liệu (Luật 91/2025/QH15, Điều 10). Pháp chế Bệnh viện cho ý kiến khi rà phiếu thông tin.
 
