@@ -1,6 +1,7 @@
 """22/12/2026 — số thứ tự trong Word phải trùng số ghi ở Markdown (tài liệu tham khảo C1a lệch 5, BTM lệch 3)."""
 from __future__ import annotations
 
+import re
 import sys
 from pathlib import Path
 
@@ -12,21 +13,22 @@ import md2docx_vn as M  # noqa: E402
 
 
 def so_hien_thi(duong: Path) -> list[tuple[int, str]]:
-    """Số Word SẼ in ra cho từng mục đánh số: mỗi `numId` đếm riêng từ `startOverride`; mục không gắn `numId` riêng thì
-    đếm theo danh sách của kiểu (đúng hành vi cũ gây lỗi)."""
+    """Số Word SẼ in ra cho từng mục đánh số: số ghi thẳng trong chữ, hoặc (kiểu «List Number») mỗi `numId` đếm riêng từ
+    `startOverride`; mục không gắn `numId` riêng thì đếm theo danh sách của kiểu (đúng hành vi cũ gây lỗi)."""
     d = docx.Document(str(duong))
-    danh_ba = d.part.numbering_part.element
     dem: dict[int, int] = {}
     ra = []
     for p in d.paragraphs:
         if p.style.name != "List Number":
+            if m := re.match(r"(\d+)\. (.*)", p.text):
+                ra.append((int(m[1]), m[2]))
             continue
         ppr = p._p.pPr
         num_pr = ppr.numPr if ppr is not None else None
         nid = num_pr.numId.val if num_pr is not None and num_pr.numId is not None \
             else p.style.element.pPr.numPr.numId.val
         if nid not in dem:
-            ghi_de = danh_ba.num_having_numId(nid).lvlOverride_lst
+            ghi_de = d.part.numbering_part.element.num_having_numId(nid).lvlOverride_lst
             dem[nid] = ghi_de[0].startOverride.val if ghi_de else 1
         else:
             dem[nid] += 1

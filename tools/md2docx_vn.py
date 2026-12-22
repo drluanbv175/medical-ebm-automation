@@ -685,6 +685,23 @@ _CHI_SO_DUNG_SAN_RE = re.compile("([" + re.escape("".join(_SUBSCRIPT_MAP)) + "]+
                                  + re.escape("".join(_SUPERSCRIPT_MAP)) + "]+)")
 
 
+_DE_MUC_SAU_RE = re.compile(r"^(#{4,5})\s+(.*)$")
+
+
+def _thut_treo(paragraph, trai: int = 567, treo: int = 567) -> None:
+    """Thụt treo cho mục danh sách đánh số tay (twip; 567 ≈ 1 cm): số đứng lề, dòng sau thẳng chữ."""
+    from docx.oxml import OxmlElement
+    from docx.oxml.ns import qn
+
+    ppr = paragraph._element.get_or_add_pPr()
+    ind = ppr.find(qn("w:ind"))
+    if ind is None:
+        ind = OxmlElement("w:ind")
+        _chen_dung_cho(ppr, ind, _SAU_IND)
+    ind.set(qn("w:left"), str(trai))
+    ind.set(qn("w:hanging"), str(treo))
+
+
 def _dat_cap_de_muc(paragraph, cap: int) -> None:
     """Gắn CẤP đề mục (`w:outlineLvl`, 0 = cấp 1) cho đoạn đề mục — giữ nguyên định dạng trực tiếp đang có.
 
@@ -1107,42 +1124,6 @@ def _them_anh(doc, tep: Path, chu_thay: str) -> None:
     p.add_run().add_picture(str(tep), width=Cm(rong))
 
 
-class _DanhSoDanhSach:
-    """Danh sách đánh số của Word hiện ĐÚNG số ghi trong bản Markdown.
-
-    22/12/2026: mọi mục «n. …» dùng chung kiểu «List Number» ⇒ chung MỘT danh sách của Word, nên số nối từ danh sách
-    trước (đề cương C1a: tài liệu tham khảo in lệch 5 so với số trích dẫn trong bài, BTM lệch 3). Nay mỗi khi số trong
-    Markdown không phải số kế tiếp của danh sách đang chạy thì mở một danh sách Word MỚI bắt đầu đúng số đó
-    (`w:num` + `w:startOverride`). Đoạn chen giữa hai mục liên tiếp không làm đứt số (mục sau vẫn là số kế tiếp)."""
-
-    def __init__(self, doc) -> None:
-        self._doc = doc
-        self._num_id: int | None = None
-        self._so_truoc: int | None = None
-
-    def _ma_khuon(self) -> int | None:
-        """`abstractNumId` mà kiểu «List Number» của tài liệu đang dùng (None nếu khuôn không khai)."""
-        ppr = self._doc.styles["List Number"].element.pPr
-        num_pr = ppr.numPr if ppr is not None else None
-        if num_pr is None or num_pr.numId is None:
-            return None
-        danh_ba = self._doc.part.numbering_part.element
-        return danh_ba.num_having_numId(num_pr.numId.val).abstractNumId.val
-
-    def gan(self, doan, so: int) -> None:
-        if self._num_id is None or so != (self._so_truoc or 0) + 1:
-            khuon = self._ma_khuon()
-            if khuon is None:
-                raise ValueError("Kiểu «List Number» không khai danh sách đánh số — không bảo đảm được số thứ tự.")
-            num = self._doc.part.numbering_part.element.add_num(khuon)
-            num.add_lvlOverride(ilvl=0).add_startOverride(so)
-            self._num_id = num.numId
-        num_pr = doan._p.get_or_add_pPr().get_or_add_numPr()
-        num_pr.get_or_add_ilvl().val = 0
-        num_pr.get_or_add_numId().val = self._num_id
-        self._so_truoc = so
-
-
 def markdown_to_docx(md_text: str, out_path, title_page: Optional[Dict] = None,
                      journal_profile: Optional[Dict] = None, khuon_bvqy175: bool = False):
     """Chuyển chuỗi Markdown -> .docx. Trả về Path đã lưu.
@@ -1176,7 +1157,6 @@ def markdown_to_docx(md_text: str, out_path, title_page: Optional[Dict] = None,
     lines = chuan_bi_dong(md_text.split("\n"))
 
     i = 0
-    danh_so = _DanhSoDanhSach(doc)
     first_h1 = True
     phan = 0            # khuôn BVQY175: 0 bìa · 1 phần đầu (số La Mã) · 2 từ «Đặt vấn đề» (số Ả rập)
     cho_ngat = False    # «---» trong khuôn = ngắt trang, hoãn tới khi biết nội dung kế tiếp (tránh trang trắng)
@@ -1236,6 +1216,17 @@ def markdown_to_docx(md_text: str, out_path, title_page: Optional[Dict] = None,
             ind.set(qn("w:left"), "567")
             ind.set(qn("w:right"), "567")
             _chen_dung_cho(ppr, ind, _SAU_IND)
+            i += 1
+            continue
+
+        # 22/12/2026 — đề mục cấp 4 «#### …» (và cấp 5 «##### …») trước đây rơi xuống nhánh đoạn thường ⇒ Word in
+        # nguyên dấu «####» (đo trên đề cương BTM/C1a). Nay: nghiêng, không đậm, mang cấp đề mục 3/4.
+        m_dm = _DE_MUC_SAU_RE.match(stripped)
+        if m_dm:
+            p = doc.add_paragraph()
+            _spacing(p, before=4 if _doan_gon() else 8, after=3 if _doan_gon() else 4, line=1.3)
+            _add_text(p, _strip_md(m_dm.group(2)), italic=True)
+            _dat_cap_de_muc(p, len(m_dm.group(1)) - 1)
             i += 1
             continue
 
@@ -1303,10 +1294,13 @@ def markdown_to_docx(md_text: str, out_path, title_page: Optional[Dict] = None,
 
         m = re.match(r"^(\d+)\.\s+(.*)$", stripped)
         if m:
-            p = doc.add_paragraph(style="List Number")
-            danh_so.gan(p, int(m.group(1)))
+            # 22/12/2026 — kiểu «List Number» của Word dùng MỘT chuỗi đánh số cho cả tài liệu ⇒ danh sách sau nối số
+            # của danh sách trước (danh mục tài liệu tham khảo của đề cương C1a bắt đầu từ 6, BTM từ 4 ⇒ lệch với trích
+            # dẫn [n]). Nay in ĐÚNG số của bản Markdown (nguồn sự thật của trích dẫn) với thụt treo, không tự đánh số.
+            p = doc.add_paragraph()
             _spacing(p, after=4 if _doan_gon() else 6, line=body_line, align=A.JUSTIFY)
-            _add_inline_runs(p, m.group(2))
+            _thut_treo(p)
+            _add_inline_runs(p, f"{m.group(1)}. {m.group(2)}")
             i += 1
             continue
 

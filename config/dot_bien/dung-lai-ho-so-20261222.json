@@ -72,30 +72,6 @@
    "cu": "        if van is not None and not nam and nguon.khong_an_dinh_nam_luu:\n",
    "moi": "        if False:\n",
    "test": "tests/test_ho_so_hdd_dung_lai_khong_lech_20261222.py"
-  },
-  {
-   "ma": "MDS-NOI-SO",
-   "chot": "[dựng lại hồ sơ 22/12] số thứ tự trong Word nối từ danh sách trước",
-   "tep": "tools/md2docx_vn.py",
-   "cu": "            danh_so.gan(p, int(m.group(1)))\n",
-   "moi": "            pass\n",
-   "test": "tests/test_md2docx_danh_so_dung_nguon_20261222.py"
-  },
-  {
-   "ma": "MDS-BAT-DAU",
-   "chot": "[dựng lại hồ sơ 22/12] danh sách mới luôn bắt đầu từ 1",
-   "tep": "tools/md2docx_vn.py",
-   "cu": "add_startOverride(so)",
-   "moi": "add_startOverride(1)",
-   "test": "tests/test_md2docx_danh_so_dung_nguon_20261222.py"
-  },
-  {
-   "ma": "MDS-DUT-SO",
-   "chot": "[dựng lại hồ sơ 22/12] mỗi mục mở một danh sách mới dù số nối tiếp",
-   "tep": "tools/md2docx_vn.py",
-   "cu": "if self._num_id is None or so != (self._so_truoc or 0) + 1:",
-   "moi": "if self._num_id is None or so < 0:",
-   "test": "tests/test_md2docx_danh_so_dung_nguon_20261222.py"
   }
  ]
 }

@@ -108,11 +108,13 @@ def _that(ma: str) -> str:
     return (GOC / "exports" / ma / f"DE_CUONG_NOP_HOI_DONG_{ma}.md").read_text(encoding="utf-8")
 
 
-def test_de_cuong_that_c1a_du_14_vai_giu_chu_nhiem_va_lan_hai_khong_doi():
+def test_de_cuong_that_c1a_du_13_vai_giu_chu_nhiem_va_lan_hai_khong_doi():
     md, bao, _ = K.sua_ban_da_theo_khuon(_that("hai-long-benh-nhan-C1a-BVQY175"))
     bang = _bang(md.splitlines())
     vai = [x[3] for x in bang]
-    assert len(bang) == 14 and vai[3] == "Người chuyên trách chọn mẫu"
+    # 22/12/2026: bác sĩ yêu cầu bỏ dòng «Nhà thống kê (kiêm nhiệm)» — chủ nhiệm trực tiếp phân tích ⇒ 13 vai
+    assert len(bang) == 13 and vai[3] == "Người chuyên trách chọn mẫu"
+    assert not [x for x in vai if "thống kê" in x.lower()]
     assert vai[5].startswith("Điều tra viên ở pha phát triển bộ câu hỏi")
     assert bang[0][1] == "BS.CKI Nguyễn Hà Luân" and bang[0][3] == "Chủ nhiệm đề tài"
     assert "Người giữ dữ liệu độc lập" in vai and "Người giám sát độc lập" in vai
