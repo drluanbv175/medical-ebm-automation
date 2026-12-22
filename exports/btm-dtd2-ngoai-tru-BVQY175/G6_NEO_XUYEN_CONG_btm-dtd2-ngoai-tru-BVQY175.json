@@ -1,0 +1,1454 @@
+{
+ "dan_xuat": [
+  {
+   "bam": "dfd4fbde0f23d8c6",
+   "ly_do": "Soát 49 phân tích với câu SAP neo và bộ biến 22/12/2026, sửa MO_kdd, P1_phan_loai, MT3_poisson, DN9_chia_nhom, DN11_MT3 cho khớp SAP §4–§6, §9; bản kế hoạch phân tích để nộp đối chiếu từng mục, số và tên biến với SAP, không lệch",
+   "ngay_soat": "2026-12-22",
+   "sap": "0162a5158f85600d",
+   "tep": "KE_HOACH_PHAN_TICH_THONG_KE_btm-dtd2-ngoai-tru-BVQY175.md"
+  }
+ ],
+ "phan_tich": {
+  "DN10_khong_ma_tha": {
+   "bien": {
+    "alb_xn": "732999be3bdffa17",
+    "du_tieu_chuan": "35acd2e24be036fd",
+    "tha": "a131dc59d0cd47de"
+   },
+   "cau": [
+    {
+     "bam": "0f468bdd5ff19410",
+     "cau": "- **ĐN10 — chỉ định ACEi/ARB không dựa vào mã tăng huyết áp:** Phụ 3a trên mọi người có albumin niệu đã xác nhận (`alb_xn` = 1), trừ người có `ccd_raasi` = 1, không đòi điều kiện tăng huyết áp (biến phái sinh `chi_dinh_raasi_alb`); kèm số người có albumin niệu xác nhận nhưng không có mã I10–I15.",
+     "sap_muc": "§9"
+    }
+   ],
+   "ly_do": "Soát 49 phân tích với câu SAP neo và bộ biến 22/12/2026, sửa MO_kdd, P1_phan_loai, MT3_poisson, DN9_chia_nhom, DN11_MT3 cho khớp SAP §4–§6, §9; bản kế hoạch phân tích để nộp đối chiếu từng mục, số và tên biến với SAP, không lệch",
+   "muc": "171b09d32d98b6ad",
+   "ngay_soat": "2026-12-22"
+  },
+  "DN10_raasi_alb": {
+   "bien": {
+    "ccd_raasi": "1ebbf5ae577e10a8",
+    "chi_dinh_raasi_alb": "b174cbc9a4e759d3",
+    "du_tieu_chuan": "35acd2e24be036fd",
+    "dung_raasi": "4fa6786763f7a63e"
+   },
+   "cau": [
+    {
+     "bam": "0f468bdd5ff19410",
+     "cau": "- **ĐN10 — chỉ định ACEi/ARB không dựa vào mã tăng huyết áp:** Phụ 3a trên mọi người có albumin niệu đã xác nhận (`alb_xn` = 1), trừ người có `ccd_raasi` = 1, không đòi điều kiện tăng huyết áp (biến phái sinh `chi_dinh_raasi_alb`); kèm số người có albumin niệu xác nhận nhưng không có mã I10–I15.",
+     "sap_muc": "§9"
+    }
+   ],
+   "ly_do": "Soát 49 phân tích với câu SAP neo và bộ biến 22/12/2026, sửa MO_kdd, P1_phan_loai, MT3_poisson, DN9_chia_nhom, DN11_MT3 cho khớp SAP §4–§6, §9; bản kế hoạch phân tích để nộp đối chiếu từng mục, số và tên biến với SAP, không lệch",
+   "muc": "cee5982a16bfe559",
+   "ngay_soat": "2026-12-22"
+  },
+  "DN11_MT3": {
+   "bien": {
+    "bmi_5": "322ac08d1856ac1d",
+    "dn11_kham_cuoi_dtd": "319ccaea22aa0495",
+    "du_tieu_chuan": "35acd2e24be036fd",
+    "dung_insulin": "ac4386eebd0ce147",
+    "gioi": "3f30d0f42ab355ba",
+    "hba1c_3muc": "af8d92988eb07ee0",
+    "khong_xn_du": "bd68cc5f7122156c",
+    "ma_bs_chinh": "419f327a5c86ad13",
+    "nhom_doi_tuong": "92a302d113ddc504",
+    "nhom_doi_tuong_2": "7e034b66ad7db00d",
+    "phong_kham_2": "2dac640ac3c3e65d",
+    "phong_kham_chinh": "8bfc860f208d4984",
+    "so_luot_kham": "95b902081d9c77f1",
+    "so_nhom_ha_glucose": "fbc7bbab9c111872",
+    "tha": "a131dc59d0cd47de",
+    "thoi_gian_mac_dtd_5": "a21910d3c24eeb54",
+    "tim_mach": "c0fe6b2372af3d0c",
+    "tuoi": "718934a4bb0e8bec",
+    "vao_truoc_0107": "a55be4074e9c9b07"
+   },
+   "cau": [
+    {
+     "bam": "3a78fe84759cd465",
+     "cau": "- **ĐN11 — lượt khám cuối là lượt kê đơn điều trị ĐTĐ:** Phụ 3a, Phụ 3b và mô hình đa biến MT3 (§5) chỉ trên người có ít nhất một nhóm thuốc hạ glucose trong đơn của lượt khám cuối (`so_nhom_ha_glucose` ≥ 1; biến phái sinh `dn11_kham_cuoi_dtd`); kèm số người có lượt khám cuối không có thuốc hạ glucose trong khi có đơn thuốc hạ glucose ở lượt khám khác (`so_nhom_ha_glucose` = 0 và `don_ha_glucose_nam` = 1).",
+     "sap_muc": "§9"
+    }
+   ],
+   "ly_do": "Soát 49 phân tích với câu SAP neo và bộ biến 22/12/2026, sửa MO_kdd, P1_phan_loai, MT3_poisson, DN9_chia_nhom, DN11_MT3 cho khớp SAP §4–§6, §9; bản kế hoạch phân tích để nộp đối chiếu từng mục, số và tên biến với SAP, không lệch",
+   "muc": "11059921ef3034aa",
+   "ngay_soat": "2026-12-22"
+  },
+  "DN11_kham_cuoi": {
+   "bien": {
+    "don_ha_glucose_nam": "1ebbf5ae577e10a8",
+    "du_tieu_chuan": "35acd2e24be036fd",
+    "so_nhom_ha_glucose": "fbc7bbab9c111872"
+   },
+   "cau": [
+    {
+     "bam": "3a78fe84759cd465",
+     "cau": "- **ĐN11 — lượt khám cuối là lượt kê đơn điều trị ĐTĐ:** Phụ 3a, Phụ 3b và mô hình đa biến MT3 (§5) chỉ trên người có ít nhất một nhóm thuốc hạ glucose trong đơn của lượt khám cuối (`so_nhom_ha_glucose` ≥ 1; biến phái sinh `dn11_kham_cuoi_dtd`); kèm số người có lượt khám cuối không có thuốc hạ glucose trong khi có đơn thuốc hạ glucose ở lượt khám khác (`so_nhom_ha_glucose` = 0 và `don_ha_glucose_nam` = 1).",
+     "sap_muc": "§9"
+    }
+   ],
+   "ly_do": "Soát 49 phân tích với câu SAP neo và bộ biến 22/12/2026, sửa MO_kdd, P1_phan_loai, MT3_poisson, DN9_chia_nhom, DN11_MT3 cho khớp SAP §4–§6, §9; bản kế hoạch phân tích để nộp đối chiếu từng mục, số và tên biến với SAP, không lệch",
+   "muc": "a4ccc65297a292e2",
+   "ngay_soat": "2026-12-22"
+  },
+  "DN11_raasi": {
+   "bien": {
+    "ccd_raasi": "1ebbf5ae577e10a8",
+    "chi_dinh_raasi": "96f521a1daffd33a",
+    "dn11_kham_cuoi_dtd": "319ccaea22aa0495",
+    "du_tieu_chuan": "35acd2e24be036fd",
+    "dung_raasi": "4fa6786763f7a63e"
+   },
+   "cau": [
+    {
+     "bam": "3a78fe84759cd465",
+     "cau": "- **ĐN11 — lượt khám cuối là lượt kê đơn điều trị ĐTĐ:** Phụ 3a, Phụ 3b và mô hình đa biến MT3 (§5) chỉ trên người có ít nhất một nhóm thuốc hạ glucose trong đơn của lượt khám cuối (`so_nhom_ha_glucose` ≥ 1; biến phái sinh `dn11_kham_cuoi_dtd`); kèm số người có lượt khám cuối không có thuốc hạ glucose trong khi có đơn thuốc hạ glucose ở lượt khám khác (`so_nhom_ha_glucose` = 0 và `don_ha_glucose_nam` = 1).",
+     "sap_muc": "§9"
+    }
+   ],
+   "ly_do": "Soát 49 phân tích với câu SAP neo và bộ biến 22/12/2026, sửa MO_kdd, P1_phan_loai, MT3_poisson, DN9_chia_nhom, DN11_MT3 cho khớp SAP §4–§6, §9; bản kế hoạch phân tích để nộp đối chiếu từng mục, số và tên biến với SAP, không lệch",
+   "muc": "e228a34fadba8b9e",
+   "ngay_soat": "2026-12-22"
+  },
+  "DN11_sglt2i": {
+   "bien": {
+    "ccd_sglt2i": "1ebbf5ae577e10a8",
+    "chi_dinh_sglt2i": "3c12bf26fde9dd37",
+    "dn11_kham_cuoi_dtd": "319ccaea22aa0495",
+    "du_tieu_chuan": "35acd2e24be036fd",
+    "dung_sglt2i": "c607f2686048ca5a"
+   },
+   "cau": [
+    {
+     "bam": "3a78fe84759cd465",
+     "cau": "- **ĐN11 — lượt khám cuối là lượt kê đơn điều trị ĐTĐ:** Phụ 3a, Phụ 3b và mô hình đa biến MT3 (§5) chỉ trên người có ít nhất một nhóm thuốc hạ glucose trong đơn của lượt khám cuối (`so_nhom_ha_glucose` ≥ 1; biến phái sinh `dn11_kham_cuoi_dtd`); kèm số người có lượt khám cuối không có thuốc hạ glucose trong khi có đơn thuốc hạ glucose ở lượt khám khác (`so_nhom_ha_glucose` = 0 và `don_ha_glucose_nam` = 1).",
+     "sap_muc": "§9"
+    }
+   ],
+   "ly_do": "Soát 49 phân tích với câu SAP neo và bộ biến 22/12/2026, sửa MO_kdd, P1_phan_loai, MT3_poisson, DN9_chia_nhom, DN11_MT3 cho khớp SAP §4–§6, §9; bản kế hoạch phân tích để nộp đối chiếu từng mục, số và tên biến với SAP, không lệch",
+   "muc": "3101c386c0f7989e",
+   "ngay_soat": "2026-12-22"
+  },
+  "DN1_alb": {
+   "bien": {
+    "du_tieu_chuan": "35acd2e24be036fd",
+    "xn_du_nhay_alb": "a0bf144fb9c9ac9e"
+   },
+   "cau": [
+    {
+     "bam": "599db2f450c82e0e",
+     "cau": "- **ĐN1 — dạng albumin niệu:** kết cục chính tính cả albumin hoặc protein niệu dạng khác (`xn_du_nhay_alb`).",
+     "sap_muc": "§9"
+    }
+   ],
+   "ly_do": "Soát 49 phân tích với câu SAP neo và bộ biến 22/12/2026, sửa MO_kdd, P1_phan_loai, MT3_poisson, DN9_chia_nhom, DN11_MT3 cho khớp SAP §4–§6, §9; bản kế hoạch phân tích để nộp đối chiếu từng mục, số và tên biến với SAP, không lệch",
+   "muc": "7fef85d2ff43ae65",
+   "ngay_soat": "2026-12-22"
+  },
+  "DN2_ngoai_vien": {
+   "bien": {
+    "du_tieu_chuan": "35acd2e24be036fd",
+    "xn_du_nhay_nv": "65604f2cbfc33e68"
+   },
+   "cau": [
+    {
+     "bam": "0de24568c0c09a18",
+     "cau": "- **ĐN2 — xét nghiệm ngoài viện:** kết cục chính tính cả kết quả ngoài BVQY175 mà bệnh án ghi rõ ngày và kết quả (`xn_du_nhay_nv`).",
+     "sap_muc": "§9"
+    }
+   ],
+   "ly_do": "Soát 49 phân tích với câu SAP neo và bộ biến 22/12/2026, sửa MO_kdd, P1_phan_loai, MT3_poisson, DN9_chia_nhom, DN11_MT3 cho khớp SAP §4–§6, §9; bản kế hoạch phân tích để nộp đối chiếu từng mục, số và tên biến với SAP, không lệch",
+   "muc": "868403f59b0025db",
+   "ngay_soat": "2026-12-22"
+  },
+  "DN3_quan_sat": {
+   "bien": {
+    "du_tieu_chuan": "35acd2e24be036fd",
+    "vao_truoc_0107": "a55be4074e9c9b07",
+    "xn_du": "c8907f06e93d26c3"
+   },
+   "cau": [
+    {
+     "bam": "647227b7ca245c4f",
+     "cau": "- **ĐN3 — thời gian quan sát:** kết cục chính chỉ trên người có lượt khám đầu trước 01/07/2026 (`vao_truoc_0107` = 1).",
+     "sap_muc": "§9"
+    }
+   ],
+   "ly_do": "Soát 49 phân tích với câu SAP neo và bộ biến 22/12/2026, sửa MO_kdd, P1_phan_loai, MT3_poisson, DN9_chia_nhom, DN11_MT3 cho khớp SAP §4–§6, §9; bản kế hoạch phân tích để nộp đối chiếu từng mục, số và tên biến với SAP, không lệch",
+   "muc": "db9ce42ee87942f1",
+   "ngay_soat": "2026-12-22"
+  },
+  "DN4_co_thuoc": {
+   "bien": {
+    "dn4_co_don": "6656a14fda9ef65d",
+    "du_tieu_chuan": "35acd2e24be036fd",
+    "xn_du": "c8907f06e93d26c3"
+   },
+   "cau": [
+    {
+     "bam": "9858a258dbf44f3f",
+     "cau": "- **ĐN4 — định nghĩa quần thể:** kết cục chính chỉ trên người có ít nhất một đơn thuốc hạ glucose ở bất kỳ lượt khám nào năm 2026 (G1), đo bằng trường `don_ha_glucose_nam` (biến phái sinh `dn4_co_don`; quyết định B10, 18/11/2026).",
+     "sap_muc": "§9"
+    }
+   ],
+   "ly_do": "Soát 49 phân tích với câu SAP neo và bộ biến 22/12/2026, sửa MO_kdd, P1_phan_loai, MT3_poisson, DN9_chia_nhom, DN11_MT3 cho khớp SAP §4–§6, §9; bản kế hoạch phân tích để nộp đối chiếu từng mục, số và tên biến với SAP, không lệch",
+   "muc": "5af2f993283f17c6",
+   "ngay_soat": "2026-12-22"
+  },
+  "DN5_ma_mo_rong": {
+   "bien": {
+    "btm_chua_ghi_nhan_mr": "db9078c4c5632007",
+    "du_tieu_chuan": "35acd2e24be036fd",
+    "phan_loai_btm": "f7dfe9f90dc40052"
+   },
+   "cau": [
+    {
+     "bam": "5c2083961d7957b5",
+     "cau": "- **ĐN5 — BTM chưa ghi nhận:** Phụ 2 với danh mục mã thận mở rộng (thêm N19, I12, I13, R80).",
+     "sap_muc": "§9"
+    }
+   ],
+   "ly_do": "Soát 49 phân tích với câu SAP neo và bộ biến 22/12/2026, sửa MO_kdd, P1_phan_loai, MT3_poisson, DN9_chia_nhom, DN11_MT3 cho khớp SAP §4–§6, §9; bản kế hoạch phân tích để nộp đối chiếu từng mục, số và tên biến với SAP, không lệch",
+   "muc": "ffde8f7817ff6d79",
+   "ngay_soat": "2026-12-22"
+  },
+  "DN6_raasi_1lan": {
+   "bien": {
+    "ccd_raasi": "1ebbf5ae577e10a8",
+    "chi_dinh_raasi_1lan": "adc1f07f1829d6ad",
+    "du_tieu_chuan": "35acd2e24be036fd",
+    "dung_raasi": "4fa6786763f7a63e"
+   },
+   "cau": [
+    {
+     "bam": "adca819363b7c499",
+     "cau": "- **ĐN6 — chỉ định ACEi/ARB:** Phụ 3a với albumin niệu chỉ cần một lần UACR ≥ 30 mg/g.",
+     "sap_muc": "§9"
+    }
+   ],
+   "ly_do": "Soát 49 phân tích với câu SAP neo và bộ biến 22/12/2026, sửa MO_kdd, P1_phan_loai, MT3_poisson, DN9_chia_nhom, DN11_MT3 cho khớp SAP §4–§6, §9; bản kế hoạch phân tích để nộp đối chiếu từng mục, số và tên biến với SAP, không lệch",
+   "muc": "2df823c61f9d3bf8",
+   "ngay_soat": "2026-12-22"
+  },
+  "DN7_raasi": {
+   "bien": {
+    "ccd_raasi": "1ebbf5ae577e10a8",
+    "chi_dinh_raasi": "96f521a1daffd33a",
+    "du_tieu_chuan": "35acd2e24be036fd",
+    "dung_raasi_nd": "e15ecef654a2d3d2"
+   },
+   "cau": [
+    {
+     "bam": "c475bfca8dbf9d8a",
+     "cau": "- **ĐN7 — thuốc ngoài đơn:** Phụ 3 tính cả thuốc bệnh án ghi «đang dùng» nhưng không có trong đơn eHospital (`thuoc_ngoai_don`; biến phái sinh `dung_raasi_nd`, `dung_sglt2i_nd`), trên đúng mẫu số của Phụ 3a, Phụ 3b.",
+     "sap_muc": "§9"
+    }
+   ],
+   "ly_do": "Soát 49 phân tích với câu SAP neo và bộ biến 22/12/2026, sửa MO_kdd, P1_phan_loai, MT3_poisson, DN9_chia_nhom, DN11_MT3 cho khớp SAP §4–§6, §9; bản kế hoạch phân tích để nộp đối chiếu từng mục, số và tên biến với SAP, không lệch",
+   "muc": "e1bd3d486cdcacce",
+   "ngay_soat": "2026-12-22"
+  },
+  "DN7_sglt2i": {
+   "bien": {
+    "ccd_sglt2i": "1ebbf5ae577e10a8",
+    "chi_dinh_sglt2i": "3c12bf26fde9dd37",
+    "du_tieu_chuan": "35acd2e24be036fd",
+    "dung_sglt2i_nd": "2151cc4c2a560f16"
+   },
+   "cau": [
+    {
+     "bam": "c475bfca8dbf9d8a",
+     "cau": "- **ĐN7 — thuốc ngoài đơn:** Phụ 3 tính cả thuốc bệnh án ghi «đang dùng» nhưng không có trong đơn eHospital (`thuoc_ngoai_don`; biến phái sinh `dung_raasi_nd`, `dung_sglt2i_nd`), trên đúng mẫu số của Phụ 3a, Phụ 3b.",
+     "sap_muc": "§9"
+    }
+   ],
+   "ly_do": "Soát 49 phân tích với câu SAP neo và bộ biến 22/12/2026, sửa MO_kdd, P1_phan_loai, MT3_poisson, DN9_chia_nhom, DN11_MT3 cho khớp SAP §4–§6, §9; bản kế hoạch phân tích để nộp đối chiếu từng mục, số và tên biến với SAP, không lệch",
+   "muc": "2a72f89d621d9857",
+   "ngay_soat": "2026-12-22"
+  },
+  "DN9_chia_nhom": {
+   "bien": {
+    "bmi_5": "322ac08d1856ac1d",
+    "du_tieu_chuan": "35acd2e24be036fd",
+    "dung_insulin": "ac4386eebd0ce147",
+    "gioi": "3f30d0f42ab355ba",
+    "hba1c_3muc": "af8d92988eb07ee0",
+    "khong_xn_du": "bd68cc5f7122156c",
+    "ma_bs_chinh": "419f327a5c86ad13",
+    "nhom_doi_tuong": "92a302d113ddc504",
+    "nhom_doi_tuong_2": "7e034b66ad7db00d",
+    "phong_kham_2": "2dac640ac3c3e65d",
+    "phong_kham_chinh": "8bfc860f208d4984",
+    "so_luot_kham": "95b902081d9c77f1",
+    "so_nhom_ha_glucose": "fbc7bbab9c111872",
+    "tha": "a131dc59d0cd47de",
+    "thoi_gian_mac_dtd_5": "a21910d3c24eeb54",
+    "tim_mach": "c0fe6b2372af3d0c",
+    "tuoi": "718934a4bb0e8bec"
+   },
+   "cau": [
+    {
+     "bam": "5d64194c1c43a983",
+     "cau": "- **ĐN9 — dạng biến liên tục:** MT3 với tuổi, thời gian mắc, BMI, số lượt khám chia theo tứ phân vị của giá trị quan sát (điểm cắt trùng thì gộp; nhóm thấp nhất làm tham chiếu), cùng bộ biến của mô hình MT3 sau quy tắc EPV (§5), so với mô hình tuyến tính trên cùng tập ca đầy đủ (complete case, như ĐN8); luôn chạy, độc lập với đồ thị phần dư (§5).",
+     "sap_muc": "§9"
+    },
+    {
+     "bam": "d968988c27f15791",
+     "cau": "- **Giả định:** dạng tuyến tính của biến liên tục (tuổi, thời gian mắc, BMI, số lượt khám) được xem bằng đồ thị phần dư; mô hình với biến chia nhóm theo tứ phân vị luôn được trình bày như phân tích độ nhạy (ĐN9), không đổi mô hình chính.",
+     "sap_muc": "§5"
+    }
+   ],
+   "ly_do": "Soát 49 phân tích với câu SAP neo và bộ biến 22/12/2026, sửa MO_kdd, P1_phan_loai, MT3_poisson, DN9_chia_nhom, DN11_MT3 cho khớp SAP §4–§6, §9; bản kế hoạch phân tích để nộp đối chiếu từng mục, số và tên biến với SAP, không lệch",
+   "muc": "e62e2593c7e1e124",
+   "ngay_soat": "2026-12-22"
+  },
+  "MO_dong_thuan": {
+   "bien": {
+    "alb_khac": "1597398b006909ed",
+    "ccd_raasi": "1ebbf5ae577e10a8",
+    "ccd_sglt2i": "1ebbf5ae577e10a8",
+    "chi_dinh_raasi": "96f521a1daffd33a",
+    "chi_dinh_sglt2i": "3c12bf26fde9dd37",
+    "co_creat": "804b8d74088c76eb",
+    "co_uacr": "69331984aca35303",
+    "du_tieu_chuan": "35acd2e24be036fd",
+    "dung_raasi": "4fa6786763f7a63e",
+    "dung_sglt2i": "c607f2686048ca5a",
+    "ma_btm_ghi_nhan": "a131dc59d0cd47de",
+    "ngay_trich": "52304ba5d2c47343",
+    "nguoi_trich": "f89ef33f700ff4d8",
+    "phan_loai_btm": "f7dfe9f90dc40052",
+    "record_id": "f7ee87b8131607f6",
+    "so_lan_creat": "cdac94d1a6749358",
+    "so_lan_uacr": "2976fb72e2b2ca03",
+    "so_luot_kham": "95b902081d9c77f1",
+    "tha": "a131dc59d0cd47de",
+    "thoi_gian_trich_phut": "407bf6830f841955",
+    "xn_du": "c8907f06e93d26c3"
+   },
+   "cau": [
+    {
+     "bam": "f6b7a329b56671d1",
+     "cau": "- **Độ tin cậy giữa hai người trích (chỉ số chất lượng dữ liệu, không phải kết cục nghiên cứu):** trên 39 hồ sơ trích lại (SOP-TR-01 §7) và 10 hồ sơ bị loại được sàng lọc lại, so bản chụp của chủ nhiệm trước hoà giải với bản của người trích lại.",
+     "sap_muc": "§3"
+    },
+    {
+     "bam": "9ae9240a4782fc0b",
+     "cau": "- **Độ tin cậy giữa hai người trích:** kappa Cohen bằng `statsmodels.stats.inter_rater.cohens_kappa`; KTC bootstrap bằng numpy (hạt giống 20261028); ICC(2,1) bằng hàm `icc_2_1` của `tools/kiem_tin_cay_thang_do.py`.",
+     "sap_muc": "§10"
+    },
+    {
+     "bam": "1313b02dcf20c158",
+     "cau": "Đồng thuận giữa hai người trích ở đợt 1 (10 hồ sơ) được tính trong lúc trích để kiểm chất lượng dữ liệu; quy tắc dừng trích khi đồng thuận `xn_du` dưới 95% là quy tắc chất lượng, không dựa vào giá trị của kết cục _(nguồn: SAP §3 (độ tin cậy giữa hai người trích), §4; đề cương nộp mục 2.6.1 bước 3; SOP-TR-01 mục 7)_",
+     "sap_muc": "§19"
+    }
+   ],
+   "ly_do": "Soát 49 phân tích với câu SAP neo và bộ biến 22/12/2026, sửa MO_kdd, P1_phan_loai, MT3_poisson, DN9_chia_nhom, DN11_MT3 cho khớp SAP §4–§6, §9; bản kế hoạch phân tích để nộp đối chiếu từng mục, số và tên biến với SAP, không lệch",
+   "muc": "9f9fa02371e66716",
+   "ngay_soat": "2026-12-22"
+  },
+  "MO_kdd": {
+   "bien": {
+    "creat_gt": "20df710df1aa0731",
+    "du_tieu_chuan": "35acd2e24be036fd",
+    "so_lan_creat": "cdac94d1a6749358",
+    "so_lan_uacr": "2976fb72e2b2ca03",
+    "uacr_gt": "ce981376188374f1"
+   },
+   "cau": [
+    {
+     "bam": "68a40d904ca6b805",
+     "cau": "Kết quả xét nghiệm có trong eHospital nhưng giá trị mang mã KDD (không đọc được hoặc mâu thuẫn) vẫn được đếm vào `so_lan_creat`, `so_lan_uacr` nên không làm đổi `xn_du`, nhưng không được dùng để tính eGFR, đổi đơn vị UACR hay xếp nhóm G, nhóm A và `phan_loai_btm`; số người có ít nhất một kết quả xét nghiệm thận mang mã KDD được báo cáo.",
+     "sap_muc": "§6"
+    }
+   ],
+   "ly_do": "Soát 49 phân tích với câu SAP neo và bộ biến 22/12/2026, sửa MO_kdd, P1_phan_loai, MT3_poisson, DN9_chia_nhom, DN11_MT3 cho khớp SAP §4–§6, §9; bản kế hoạch phân tích để nộp đối chiếu từng mục, số và tên biến với SAP, không lệch",
+   "muc": "7a4e614af60f0442",
+   "ngay_soat": "2026-12-22"
+  },
+  "MO_loai_1_luot": {
+   "bien": {
+    "du_tieu_chuan": "35acd2e24be036fd",
+    "gioi": "3f30d0f42ab355ba",
+    "ho_so_mo_duoc": "ef2d05c8b06abec2",
+    "nhom_a": "38e8011ca07dae32",
+    "nhom_doi_tuong": "92a302d113ddc504",
+    "sl_gioi": "efcfa2523d7b5b3d",
+    "sl_nhom_doi_tuong": "a84ace398f294d11",
+    "sl_tuoi": "8cd8a89c80e3f7e6",
+    "tc_2luot": "8640d08a192dbfa7",
+    "tuoi": "718934a4bb0e8bec"
+   },
+   "cau": [
+    {
+     "bam": "3f42e8a047bf7331",
+     "cau": "- **Sơ đồ chọn (STROBE, RECORD):** số người trong khung mẫu, số người chỉ có E14, số lượng hồ sơ đã mở, bị loại theo từng lý do (phần A của phiếu), hồ sơ tập và đưa vào phân tích; đếm riêng người bị loại vì chỉ có 1 lượt khám và so sánh tuổi, giới, nhóm đối tượng khám của nhóm này (ghi ở phần A của phiếu cho hồ sơ có `tc_2luot` = 0: `sl_tuoi`, `sl_gioi`, `sl_nhom_doi_tuong`) với mẫu nghiên cứu (G1 sai lệch «Sai lệch chọn do tiêu chí từ 2 lượt khám») — trình bày n (%) hoặc trung vị [khoảng tứ phân vị] hai nhóm cạnh nhau, chỉ mô tả.",
+     "sap_muc": "§1"
+    },
+    {
+     "bam": "d56426daa11b3b54",
+     "cau": "- **Dữ liệu sàng lọc (Gamble 21):** có: phần A của phiếu ghi cho mọi hồ sơ đã mở, kể cả hồ sơ bị loại; báo số người trong khung mẫu, số người chỉ có mã E14, số hồ sơ đã mở, số bị loại theo từng lý do; người bị loại vì chỉ có 1 lượt khám được so sánh mô tả với mẫu nghiên cứu về tuổi, giới, nhóm đối tượng _(nguồn: SAP §1 (sơ đồ chọn), §11 Hình 1; SOP-TR-01 mục 6.1 và 9)_",
+     "sap_muc": "§19"
+    }
+   ],
+   "ly_do": "Soát 49 phân tích với câu SAP neo và bộ biến 22/12/2026, sửa MO_kdd, P1_phan_loai, MT3_poisson, DN9_chia_nhom, DN11_MT3 cho khớp SAP §4–§6, §9; bản kế hoạch phân tích để nộp đối chiếu từng mục, số và tên biến với SAP, không lệch",
+   "muc": "65a85579cd745281",
+   "ngay_soat": "2026-12-22"
+  },
+  "MO_so_do_chon": {
+   "bien": {
+    "du_tieu_chuan": "35acd2e24be036fd",
+    "ho_so_mo_duoc": "ef2d05c8b06abec2",
+    "lt_dtd_khac": "8640d08a192dbfa7",
+    "lt_loc_ghep": "8640d08a192dbfa7",
+    "lt_thai": "8640d08a192dbfa7",
+    "tc_2luot": "8640d08a192dbfa7",
+    "tc_e11": "8640d08a192dbfa7",
+    "tc_tuoi18": "8640d08a192dbfa7",
+    "trung_nguoi": "8640d08a192dbfa7"
+   },
+   "cau": [
+    {
+     "bam": "3f42e8a047bf7331",
+     "cau": "- **Sơ đồ chọn (STROBE, RECORD):** số người trong khung mẫu, số người chỉ có E14, số lượng hồ sơ đã mở, bị loại theo từng lý do (phần A của phiếu), hồ sơ tập và đưa vào phân tích; đếm riêng người bị loại vì chỉ có 1 lượt khám và so sánh tuổi, giới, nhóm đối tượng khám của nhóm này (ghi ở phần A của phiếu cho hồ sơ có `tc_2luot` = 0: `sl_tuoi`, `sl_gioi`, `sl_nhom_doi_tuong`) với mẫu nghiên cứu (G1 sai lệch «Sai lệch chọn do tiêu chí từ 2 lượt khám») — trình bày n (%) hoặc trung vị [khoảng tứ phân vị] hai nhóm cạnh nhau, chỉ mô tả.",
+     "sap_muc": "§1"
+    },
+    {
+     "bam": "ac47fbb3f50632eb",
+     "cau": "**Hình 1, Sơ đồ chọn (STROBE, RECORD):** người có mã E11 hoặc chỉ có mã E14 → [ô bên: người chỉ có mã E14, đếm riêng, không vào khung mẫu] → khung mẫu (E11) → hồ sơ đã mở → loại theo lý do → hồ sơ tập → N phân tích.",
+     "sap_muc": "§11"
+    }
+   ],
+   "ly_do": "Soát 49 phân tích với câu SAP neo và bộ biến 22/12/2026, sửa MO_kdd, P1_phan_loai, MT3_poisson, DN9_chia_nhom, DN11_MT3 cho khớp SAP §4–§6, §9; bản kế hoạch phân tích để nộp đối chiếu từng mục, số và tên biến với SAP, không lệch",
+   "muc": "06301144a17ae145",
+   "ngay_soat": "2026-12-22"
+  },
+  "MO_thieu_du_lieu": {
+   "bien": {
+    "bmi_5": "322ac08d1856ac1d",
+    "du_tieu_chuan": "35acd2e24be036fd",
+    "gioi": "3f30d0f42ab355ba",
+    "hba1c_3muc": "af8d92988eb07ee0",
+    "nhom_a": "38e8011ca07dae32",
+    "nhom_doi_tuong": "92a302d113ddc504",
+    "phong_kham_chinh": "8bfc860f208d4984",
+    "so_luot_kham": "95b902081d9c77f1",
+    "thoi_gian_mac_dtd_5": "a21910d3c24eeb54",
+    "tuoi": "718934a4bb0e8bec",
+    "xn_du": "c8907f06e93d26c3"
+   },
+   "cau": [
+    {
+     "bam": "e7c0ed4cf43a6fb3",
+     "cau": "- **Báo cáo:** số và tỷ lệ thiếu từng biến; so sánh đặc điểm người thiếu với người đủ dữ liệu (G1, non_response_plan).",
+     "sap_muc": "§6"
+    }
+   ],
+   "ly_do": "Soát 49 phân tích với câu SAP neo và bộ biến 22/12/2026, sửa MO_kdd, P1_phan_loai, MT3_poisson, DN9_chia_nhom, DN11_MT3 cho khớp SAP §4–§6, §9; bản kế hoạch phân tích để nộp đối chiếu từng mục, số và tên biến với SAP, không lệch",
+   "muc": "9bb52bd61ab33520",
+   "ngay_soat": "2026-12-22"
+  },
+  "MT12_chuoi": {
+   "bien": {
+    "alb_xn": "732999be3bdffa17",
+    "btm_chua_ghi_nhan": "f1c5b6f8e0f98960",
+    "ccd_raasi": "1ebbf5ae577e10a8",
+    "ccd_sglt2i": "1ebbf5ae577e10a8",
+    "chi_dinh_raasi": "96f521a1daffd33a",
+    "chi_dinh_sglt2i": "3c12bf26fde9dd37",
+    "co_creat": "804b8d74088c76eb",
+    "co_uacr": "69331984aca35303",
+    "du_tieu_chuan": "35acd2e24be036fd",
+    "dung_raasi": "4fa6786763f7a63e",
+    "dung_sglt2i": "c607f2686048ca5a",
+    "phan_loai_btm": "f7dfe9f90dc40052",
+    "xn_du": "c8907f06e93d26c3"
+   },
+   "cau": [
+    {
+     "bam": "13085a25226fc834",
+     "cau": "- **Chuỗi chăm sóc thận trên cùng người bệnh (MT1–MT2, mô tả):** báo số người qua từng khâu, mỗi khâu kèm n, mẫu số, tỷ lệ và KTC 95% Wilson: (1) được xét nghiệm đủ (`xn_du` = 1), mẫu số N; (2) BTM xác nhận (`phan_loai_btm` = 2), mẫu số N, tách số người được xét nghiệm đủ và số người chỉ có creatinin; (3) đã được ghi nhận bằng mã ICD-10 (`btm_chua_ghi_nhan` = 0), mẫu số là khâu (2); (4) đủ chỉ định SGLT2i và không có chống chỉ định ghi trong hồ sơ (`chi_dinh_sglt2i` = 1, `ccd_sglt2i` khác 1), mẫu số là khâu (2); (5) đang dùng SGLT2i (`dung_sglt2i` = 1), mẫu số là khâu (4).",
+     "sap_muc": "§4"
+    },
+    {
+     "bam": "7e0c95ffb0964052",
+     "cau": "**Bảng 5b, Chuỗi chăm sóc thận trên cùng người bệnh và điều trị theo tình trạng ghi nhận mã — MT1–MT2 (mô tả, §4):**",
+     "sap_muc": "§11"
+    }
+   ],
+   "ly_do": "Soát 49 phân tích với câu SAP neo và bộ biến 22/12/2026, sửa MO_kdd, P1_phan_loai, MT3_poisson, DN9_chia_nhom, DN11_MT3 cho khớp SAP §4–§6, §9; bản kế hoạch phân tích để nộp đối chiếu từng mục, số và tên biến với SAP, không lệch",
+   "muc": "13e661f05e88344c",
+   "ngay_soat": "2026-12-22"
+  },
+  "MT1_chinh": {
+   "bien": {
+    "bmi": "24d086dfeb247792",
+    "du_tieu_chuan": "35acd2e24be036fd",
+    "dung_insulin": "ac4386eebd0ce147",
+    "gioi": "3f30d0f42ab355ba",
+    "hba1c_3muc": "af8d92988eb07ee0",
+    "nhom_doi_tuong": "92a302d113ddc504",
+    "nhom_tuoi_65": "5bc1450b883e62c7",
+    "phong_kham_chinh": "8bfc860f208d4984",
+    "so_luot_kham": "95b902081d9c77f1",
+    "so_nhom_ha_glucose": "fbc7bbab9c111872",
+    "tha": "a131dc59d0cd47de",
+    "thang_quan_sat": "48f89b3ad4f49207",
+    "thoi_gian_mac_dtd": "ba4e0e0a82bf0f9c",
+    "tim_mach": "c0fe6b2372af3d0c",
+    "tuoi": "718934a4bb0e8bec",
+    "xn_du": "c8907f06e93d26c3"
+   },
+   "cau": [
+    {
+     "bam": "935a33dfb373e7c1",
+     "cau": "- **Kết cục chính (MT1):** Được xét nghiệm đủ UACR và creatinin huyết thanh trong cửa sổ 12 tháng (biến XN_DU) — biến `xn_du` = 1 khi trong 01/01–31/12/2026 có ít nhất một kết quả UACR dạng tỷ số VÀ ít nhất một kết quả creatinin huyết thanh trong eHospital; = 0 khi thiếu một hoặc cả hai.",
+     "sap_muc": "§2"
+    },
+    {
+     "bam": "0e7edb734ff75f9a",
+     "cau": "- Mô tả thời gian quan sát: phân bố số tháng từ lượt khám đầu đến 31/12/2026 (`thang_quan_sat`).",
+     "sap_muc": "§3"
+    },
+    {
+     "bam": "2a7585ba739bf965",
+     "cau": "**Bảng 1, Đặc điểm mẫu nghiên cứu (mô tả toàn mẫu):**",
+     "sap_muc": "§11"
+    }
+   ],
+   "ly_do": "Soát 49 phân tích với câu SAP neo và bộ biến 22/12/2026, sửa MO_kdd, P1_phan_loai, MT3_poisson, DN9_chia_nhom, DN11_MT3 cho khớp SAP §4–§6, §9; bản kế hoạch phân tích để nộp đối chiếu từng mục, số và tên biến với SAP, không lệch",
+   "muc": "2037da95b4b39814",
+   "ngay_soat": "2026-12-22"
+  },
+  "MT1_fpc": {
+   "bien": {
+    "du_tieu_chuan": "35acd2e24be036fd",
+    "xn_du": "c8907f06e93d26c3"
+   },
+   "cau": [
+    {
+     "bam": "dd22bbf760c49ff7",
+     "cau": "Không áp hiệu chỉnh quần thể hữu hạn ở phân tích chính, cho thống nhất với G3; báo thêm KTC có hiệu chỉnh quần thể hữu hạn như một thông tin phụ (Wilson trên cỡ mẫu hiệu dụng n·(N − 1)/(N − n), N là số người trong khung mẫu ghi ở Sổ khung mẫu, tệp `so_khung_mau.csv`, dòng `N_khung_mau`).",
+     "sap_muc": "§4"
+    }
+   ],
+   "ly_do": "Soát 49 phân tích với câu SAP neo và bộ biến 22/12/2026, sửa MO_kdd, P1_phan_loai, MT3_poisson, DN9_chia_nhom, DN11_MT3 cho khớp SAP §4–§6, §9; bản kế hoạch phân tích để nộp đối chiếu từng mục, số và tên biến với SAP, không lệch",
+   "muc": "97d6391faa530542",
+   "ngay_soat": "2026-12-22"
+  },
+  "MT1_thanh_phan": {
+   "bien": {
+    "co_creat": "804b8d74088c76eb",
+    "co_uacr": "69331984aca35303",
+    "du_tieu_chuan": "35acd2e24be036fd"
+   },
+   "cau": [
+    {
+     "bam": "7fa96f3bb959df67",
+     "cau": "- **Trình bày:** tỷ lệ (%) + KTC 95%; kèm hai thành phần: tỷ lệ có ít nhất một creatinin và tỷ lệ có ít nhất một UACR dạng tỷ số.",
+     "sap_muc": "§4"
+    }
+   ],
+   "ly_do": "Soát 49 phân tích với câu SAP neo và bộ biến 22/12/2026, sửa MO_kdd, P1_phan_loai, MT3_poisson, DN9_chia_nhom, DN11_MT3 cho khớp SAP §4–§6, §9; bản kế hoạch phân tích để nộp đối chiếu từng mục, số và tên biến với SAP, không lệch",
+   "muc": "4ec2fb069f73f819",
+   "ngay_soat": "2026-12-22"
+  },
+  "MT2_theo_ma": {
+   "bien": {
+    "ccd_raasi": "1ebbf5ae577e10a8",
+    "ccd_sglt2i": "1ebbf5ae577e10a8",
+    "chi_dinh_raasi": "96f521a1daffd33a",
+    "chi_dinh_sglt2i": "3c12bf26fde9dd37",
+    "du_tieu_chuan": "35acd2e24be036fd",
+    "dung_raasi": "4fa6786763f7a63e",
+    "dung_sglt2i": "c607f2686048ca5a",
+    "ma_btm_ghi_nhan": "a131dc59d0cd47de"
+   },
+   "cau": [
+    {
+     "bam": "303e2d4a13efbb06",
+     "cau": "- **Điều trị theo tình trạng ghi nhận mã (MT2, mô tả):** trong đúng mẫu số của Phụ 3a và Phụ 3b, tỷ lệ đang dùng ACEi/ARB và SGLT2i được báo riêng cho người đã có mã BTM (`ma_btm_ghi_nhan` = 1) và chưa có mã (`ma_btm_ghi_nhan` = 0), mỗi nhóm kèm KTC 95% Wilson; không kiểm định giả thuyết, không suy nhân quả.",
+     "sap_muc": "§4"
+    },
+    {
+     "bam": "4f3464c741394ecc",
+     "cau": "Chuỗi chăm sóc thận, Phụ 2 theo dấu ấn xác nhận và tỷ lệ điều trị theo tình trạng ghi nhận mã (§4) cũng chỉ mô tả, không kiểm định.",
+     "sap_muc": "§8"
+    },
+    {
+     "bam": "7e0c95ffb0964052",
+     "cau": "**Bảng 5b, Chuỗi chăm sóc thận trên cùng người bệnh và điều trị theo tình trạng ghi nhận mã — MT1–MT2 (mô tả, §4):**",
+     "sap_muc": "§11"
+    }
+   ],
+   "ly_do": "Soát 49 phân tích với câu SAP neo và bộ biến 22/12/2026, sửa MO_kdd, P1_phan_loai, MT3_poisson, DN9_chia_nhom, DN11_MT3 cho khớp SAP §4–§6, §9; bản kế hoạch phân tích để nộp đối chiếu từng mục, số và tên biến với SAP, không lệch",
+   "muc": "5ca39011ab768b93",
+   "ngay_soat": "2026-12-22"
+  },
+  "MT3_poisson": {
+   "bien": {
+    "bmi_5": "322ac08d1856ac1d",
+    "du_tieu_chuan": "35acd2e24be036fd",
+    "dung_insulin": "ac4386eebd0ce147",
+    "gioi": "3f30d0f42ab355ba",
+    "hba1c_3muc": "af8d92988eb07ee0",
+    "khong_xn_du": "bd68cc5f7122156c",
+    "ma_bs_chinh": "419f327a5c86ad13",
+    "nhom_doi_tuong": "92a302d113ddc504",
+    "nhom_doi_tuong_2": "7e034b66ad7db00d",
+    "phong_kham_2": "2dac640ac3c3e65d",
+    "phong_kham_chinh": "8bfc860f208d4984",
+    "so_luot_kham": "95b902081d9c77f1",
+    "so_nhom_ha_glucose": "fbc7bbab9c111872",
+    "tha": "a131dc59d0cd47de",
+    "thoi_gian_mac_dtd_5": "a21910d3c24eeb54",
+    "tim_mach": "c0fe6b2372af3d0c",
+    "tuoi": "718934a4bb0e8bec",
+    "vao_truoc_0107": "a55be4074e9c9b07"
+   },
+   "cau": [
+    {
+     "bam": "83ab4dfd2a9d6d0a",
+     "cau": "- **Mô hình:** hồi quy Poisson liên kết log với phương sai vững (sandwich) để ước lượng trực tiếp tỷ số tỷ lệ hiện mắc (PR) của `khong_xn_du` (Barros và Hirakata 2003, PMID 14567763).",
+     "sap_muc": "§5"
+    },
+    {
+     "bam": "36544957f89c4e38",
+     "cau": "Báo PR thô (từng biến) và PR hiệu chỉnh (mô hình đầy đủ), kèm KTC 95%.",
+     "sap_muc": "§5"
+    },
+    {
+     "bam": "a2cb95916e3bbfed",
+     "cau": "- **Số tham số và EPV:** mô hình đầy đủ có 16 tham số (biến phân loại k mức tính k−1).",
+     "sap_muc": "§5"
+    },
+    {
+     "bam": "27ad95cdb22fbfb3",
+     "cau": "- **ĐN8 — dữ liệu thiếu:** MT3 complete case so với MI.",
+     "sap_muc": "§9"
+    },
+    {
+     "bam": "16521bd693bba669",
+     "cau": "Tương quan theo bác sĩ: sai số chuẩn vững theo cụm (cluster-robust), cụm là `ma_bs_chinh` (người thiếu mã bác sĩ là một cụm riêng); mã chỉ dùng xác định cụm, không ước lượng hay trình bày kết quả theo từng bác sĩ.",
+     "sap_muc": "§5"
+    }
+   ],
+   "ly_do": "Soát 49 phân tích với câu SAP neo và bộ biến 22/12/2026, sửa MO_kdd, P1_phan_loai, MT3_poisson, DN9_chia_nhom, DN11_MT3 cho khớp SAP §4–§6, §9; bản kế hoạch phân tích để nộp đối chiếu từng mục, số và tên biến với SAP, không lệch",
+   "muc": "4baef58544d31ed5",
+   "ngay_soat": "2026-12-22"
+  },
+  "MT3_theo_muc": {
+   "bien": {
+    "du_tieu_chuan": "35acd2e24be036fd",
+    "dung_insulin": "ac4386eebd0ce147",
+    "gioi": "3f30d0f42ab355ba",
+    "hba1c_3muc": "af8d92988eb07ee0",
+    "khong_xn_du": "bd68cc5f7122156c",
+    "nhom_doi_tuong": "92a302d113ddc504",
+    "phong_kham_chinh": "8bfc860f208d4984",
+    "so_nhom_ha_glucose": "fbc7bbab9c111872",
+    "tha": "a131dc59d0cd47de",
+    "tim_mach": "c0fe6b2372af3d0c"
+   },
+   "cau": [
+    {
+     "bam": "931b6c76b4e496f2",
+     "cau": "Bảng 6 kèm số và tỷ lệ không được xét nghiệm đủ theo từng mức của biến để người đọc thấy mức tuyệt đối (STROBE 16c).",
+     "sap_muc": "§5"
+    }
+   ],
+   "ly_do": "Soát 49 phân tích với câu SAP neo và bộ biến 22/12/2026, sửa MO_kdd, P1_phan_loai, MT3_poisson, DN9_chia_nhom, DN11_MT3 cho khớp SAP §4–§6, §9; bản kế hoạch phân tích để nộp đối chiếu từng mục, số và tên biến với SAP, không lệch",
+   "muc": "340a62ebf0f57f8c",
+   "ngay_soat": "2026-12-22"
+  },
+  "MT3_vif": {
+   "bien": {
+    "bmi_5": "322ac08d1856ac1d",
+    "du_tieu_chuan": "35acd2e24be036fd",
+    "dung_insulin": "ac4386eebd0ce147",
+    "gioi": "3f30d0f42ab355ba",
+    "hba1c_3muc": "af8d92988eb07ee0",
+    "nhom_doi_tuong": "92a302d113ddc504",
+    "phong_kham_chinh": "8bfc860f208d4984",
+    "so_luot_kham": "95b902081d9c77f1",
+    "so_nhom_ha_glucose": "fbc7bbab9c111872",
+    "tha": "a131dc59d0cd47de",
+    "thoi_gian_mac_dtd_5": "a21910d3c24eeb54",
+    "tim_mach": "c0fe6b2372af3d0c",
+    "tuoi": "718934a4bb0e8bec"
+   },
+   "cau": [
+    {
+     "bam": "c9d40e450edc9614",
+     "cau": "- **Đa cộng tuyến:** tính VIF cho mọi biến; mọi biến có VIF > 5 được báo cáo kèm giá trị VIF.",
+     "sap_muc": "§5"
+    }
+   ],
+   "ly_do": "Soát 49 phân tích với câu SAP neo và bộ biến 22/12/2026, sửa MO_kdd, P1_phan_loai, MT3_poisson, DN9_chia_nhom, DN11_MT3 cho khớp SAP §4–§6, §9; bản kế hoạch phân tích để nộp đối chiếu từng mục, số và tên biến với SAP, không lệch",
+   "muc": "a379294fe372c738",
+   "ngay_soat": "2026-12-22"
+  },
+  "NC_dt1": {
+   "bien": {
+    "du_tieu_chuan": "35acd2e24be036fd",
+    "nhom_doi_tuong": "92a302d113ddc504",
+    "xn_du": "c8907f06e93d26c3"
+   },
+   "cau": [
+    {
+     "bam": "94674a3e59628390",
+     "cau": "- **Nhóm nhỏ tiền định (chỉ cho kết cục chính, ghi TRƯỚC khi xem dữ liệu):** (1) phòng khám theo dõi chính (nội tiết / nội chung / khác); (2) nhóm đối tượng (quân nhân / BHYT / dịch vụ / khác); (3) nhóm tuổi (< 65 / ≥ 65).",
+     "sap_muc": "§7"
+    }
+   ],
+   "ly_do": "Soát 49 phân tích với câu SAP neo và bộ biến 22/12/2026, sửa MO_kdd, P1_phan_loai, MT3_poisson, DN9_chia_nhom, DN11_MT3 cho khớp SAP §4–§6, §9; bản kế hoạch phân tích để nộp đối chiếu từng mục, số và tên biến với SAP, không lệch",
+   "muc": "09f0425e860c3420",
+   "ngay_soat": "2026-12-22"
+  },
+  "NC_dt2": {
+   "bien": {
+    "du_tieu_chuan": "35acd2e24be036fd",
+    "nhom_doi_tuong": "92a302d113ddc504",
+    "xn_du": "c8907f06e93d26c3"
+   },
+   "cau": [
+    {
+     "bam": "94674a3e59628390",
+     "cau": "- **Nhóm nhỏ tiền định (chỉ cho kết cục chính, ghi TRƯỚC khi xem dữ liệu):** (1) phòng khám theo dõi chính (nội tiết / nội chung / khác); (2) nhóm đối tượng (quân nhân / BHYT / dịch vụ / khác); (3) nhóm tuổi (< 65 / ≥ 65).",
+     "sap_muc": "§7"
+    }
+   ],
+   "ly_do": "Soát 49 phân tích với câu SAP neo và bộ biến 22/12/2026, sửa MO_kdd, P1_phan_loai, MT3_poisson, DN9_chia_nhom, DN11_MT3 cho khớp SAP §4–§6, §9; bản kế hoạch phân tích để nộp đối chiếu từng mục, số và tên biến với SAP, không lệch",
+   "muc": "85a5db851c5114b5",
+   "ngay_soat": "2026-12-22"
+  },
+  "NC_dt3": {
+   "bien": {
+    "du_tieu_chuan": "35acd2e24be036fd",
+    "nhom_doi_tuong": "92a302d113ddc504",
+    "xn_du": "c8907f06e93d26c3"
+   },
+   "cau": [
+    {
+     "bam": "94674a3e59628390",
+     "cau": "- **Nhóm nhỏ tiền định (chỉ cho kết cục chính, ghi TRƯỚC khi xem dữ liệu):** (1) phòng khám theo dõi chính (nội tiết / nội chung / khác); (2) nhóm đối tượng (quân nhân / BHYT / dịch vụ / khác); (3) nhóm tuổi (< 65 / ≥ 65).",
+     "sap_muc": "§7"
+    }
+   ],
+   "ly_do": "Soát 49 phân tích với câu SAP neo và bộ biến 22/12/2026, sửa MO_kdd, P1_phan_loai, MT3_poisson, DN9_chia_nhom, DN11_MT3 cho khớp SAP §4–§6, §9; bản kế hoạch phân tích để nộp đối chiếu từng mục, số và tên biến với SAP, không lệch",
+   "muc": "08d40c22c08c16f9",
+   "ngay_soat": "2026-12-22"
+  },
+  "NC_dt4": {
+   "bien": {
+    "du_tieu_chuan": "35acd2e24be036fd",
+    "nhom_doi_tuong": "92a302d113ddc504",
+    "xn_du": "c8907f06e93d26c3"
+   },
+   "cau": [
+    {
+     "bam": "94674a3e59628390",
+     "cau": "- **Nhóm nhỏ tiền định (chỉ cho kết cục chính, ghi TRƯỚC khi xem dữ liệu):** (1) phòng khám theo dõi chính (nội tiết / nội chung / khác); (2) nhóm đối tượng (quân nhân / BHYT / dịch vụ / khác); (3) nhóm tuổi (< 65 / ≥ 65).",
+     "sap_muc": "§7"
+    }
+   ],
+   "ly_do": "Soát 49 phân tích với câu SAP neo và bộ biến 22/12/2026, sửa MO_kdd, P1_phan_loai, MT3_poisson, DN9_chia_nhom, DN11_MT3 cho khớp SAP §4–§6, §9; bản kế hoạch phân tích để nộp đối chiếu từng mục, số và tên biến với SAP, không lệch",
+   "muc": "99cca4afa2a30b77",
+   "ngay_soat": "2026-12-22"
+  },
+  "NC_pk1": {
+   "bien": {
+    "du_tieu_chuan": "35acd2e24be036fd",
+    "phong_kham_chinh": "8bfc860f208d4984",
+    "xn_du": "c8907f06e93d26c3"
+   },
+   "cau": [
+    {
+     "bam": "94674a3e59628390",
+     "cau": "- **Nhóm nhỏ tiền định (chỉ cho kết cục chính, ghi TRƯỚC khi xem dữ liệu):** (1) phòng khám theo dõi chính (nội tiết / nội chung / khác); (2) nhóm đối tượng (quân nhân / BHYT / dịch vụ / khác); (3) nhóm tuổi (< 65 / ≥ 65).",
+     "sap_muc": "§7"
+    }
+   ],
+   "ly_do": "Soát 49 phân tích với câu SAP neo và bộ biến 22/12/2026, sửa MO_kdd, P1_phan_loai, MT3_poisson, DN9_chia_nhom, DN11_MT3 cho khớp SAP §4–§6, §9; bản kế hoạch phân tích để nộp đối chiếu từng mục, số và tên biến với SAP, không lệch",
+   "muc": "46343b993145fd29",
+   "ngay_soat": "2026-12-22"
+  },
+  "NC_pk2": {
+   "bien": {
+    "du_tieu_chuan": "35acd2e24be036fd",
+    "phong_kham_chinh": "8bfc860f208d4984",
+    "xn_du": "c8907f06e93d26c3"
+   },
+   "cau": [
+    {
+     "bam": "94674a3e59628390",
+     "cau": "- **Nhóm nhỏ tiền định (chỉ cho kết cục chính, ghi TRƯỚC khi xem dữ liệu):** (1) phòng khám theo dõi chính (nội tiết / nội chung / khác); (2) nhóm đối tượng (quân nhân / BHYT / dịch vụ / khác); (3) nhóm tuổi (< 65 / ≥ 65).",
+     "sap_muc": "§7"
+    }
+   ],
+   "ly_do": "Soát 49 phân tích với câu SAP neo và bộ biến 22/12/2026, sửa MO_kdd, P1_phan_loai, MT3_poisson, DN9_chia_nhom, DN11_MT3 cho khớp SAP §4–§6, §9; bản kế hoạch phân tích để nộp đối chiếu từng mục, số và tên biến với SAP, không lệch",
+   "muc": "d80ea50e20933bdd",
+   "ngay_soat": "2026-12-22"
+  },
+  "NC_pk3": {
+   "bien": {
+    "du_tieu_chuan": "35acd2e24be036fd",
+    "phong_kham_chinh": "8bfc860f208d4984",
+    "xn_du": "c8907f06e93d26c3"
+   },
+   "cau": [
+    {
+     "bam": "94674a3e59628390",
+     "cau": "- **Nhóm nhỏ tiền định (chỉ cho kết cục chính, ghi TRƯỚC khi xem dữ liệu):** (1) phòng khám theo dõi chính (nội tiết / nội chung / khác); (2) nhóm đối tượng (quân nhân / BHYT / dịch vụ / khác); (3) nhóm tuổi (< 65 / ≥ 65).",
+     "sap_muc": "§7"
+    }
+   ],
+   "ly_do": "Soát 49 phân tích với câu SAP neo và bộ biến 22/12/2026, sửa MO_kdd, P1_phan_loai, MT3_poisson, DN9_chia_nhom, DN11_MT3 cho khớp SAP §4–§6, §9; bản kế hoạch phân tích để nộp đối chiếu từng mục, số và tên biến với SAP, không lệch",
+   "muc": "920e00eec4af321a",
+   "ngay_soat": "2026-12-22"
+  },
+  "NC_tuoi1": {
+   "bien": {
+    "du_tieu_chuan": "35acd2e24be036fd",
+    "nhom_tuoi_65": "5bc1450b883e62c7",
+    "xn_du": "c8907f06e93d26c3"
+   },
+   "cau": [
+    {
+     "bam": "94674a3e59628390",
+     "cau": "- **Nhóm nhỏ tiền định (chỉ cho kết cục chính, ghi TRƯỚC khi xem dữ liệu):** (1) phòng khám theo dõi chính (nội tiết / nội chung / khác); (2) nhóm đối tượng (quân nhân / BHYT / dịch vụ / khác); (3) nhóm tuổi (< 65 / ≥ 65).",
+     "sap_muc": "§7"
+    }
+   ],
+   "ly_do": "Soát 49 phân tích với câu SAP neo và bộ biến 22/12/2026, sửa MO_kdd, P1_phan_loai, MT3_poisson, DN9_chia_nhom, DN11_MT3 cho khớp SAP §4–§6, §9; bản kế hoạch phân tích để nộp đối chiếu từng mục, số và tên biến với SAP, không lệch",
+   "muc": "69fcf628673d4480",
+   "ngay_soat": "2026-12-22"
+  },
+  "NC_tuoi2": {
+   "bien": {
+    "du_tieu_chuan": "35acd2e24be036fd",
+    "nhom_tuoi_65": "5bc1450b883e62c7",
+    "xn_du": "c8907f06e93d26c3"
+   },
+   "cau": [
+    {
+     "bam": "94674a3e59628390",
+     "cau": "- **Nhóm nhỏ tiền định (chỉ cho kết cục chính, ghi TRƯỚC khi xem dữ liệu):** (1) phòng khám theo dõi chính (nội tiết / nội chung / khác); (2) nhóm đối tượng (quân nhân / BHYT / dịch vụ / khác); (3) nhóm tuổi (< 65 / ≥ 65).",
+     "sap_muc": "§7"
+    }
+   ],
+   "ly_do": "Soát 49 phân tích với câu SAP neo và bộ biến 22/12/2026, sửa MO_kdd, P1_phan_loai, MT3_poisson, DN9_chia_nhom, DN11_MT3 cho khớp SAP §4–§6, §9; bản kế hoạch phân tích để nộp đối chiếu từng mục, số và tên biến với SAP, không lệch",
+   "muc": "0a5d9d5e2bc5f7c0",
+   "ngay_soat": "2026-12-22"
+  },
+  "P1_bang_GxA": {
+   "bien": {
+    "co_creat": "804b8d74088c76eb",
+    "co_uacr": "69331984aca35303",
+    "du_tieu_chuan": "35acd2e24be036fd",
+    "nhom_a": "38e8011ca07dae32",
+    "nhom_g": "fca4fd43f2b88aa0"
+   },
+   "cau": [
+    {
+     "bam": "98b095c557ee8f0b",
+     "cau": "Mẫu số: ba mức của Phụ 1 (`phan_loai_btm` = 0, 1, 2) tính trên người được xét nghiệm đủ (`xn_du` = 1); người chỉ có một trong hai xét nghiệm (`xn_du` = 0 và `co_creat` = 1 hoặc `co_uacr` = 1) được báo số người ở từng mức `phan_loai_btm`, tách người chỉ có creatinin và người chỉ có UACR; dòng «không đủ xét nghiệm để phân loại» (`phan_loai_btm` = 9) tính trên toàn bộ N; phân bố nhóm G tính trên người có ít nhất một creatinin (`co_creat` = 1); phân bố nhóm A tính trên người có ít nhất một UACR (`co_uacr` = 1); bảng chéo G × A tính trên người có ít nhất một trong hai xét nghiệm, phần lõi G1–G5 × A1–A3 là người có cả hai (`xn_du` = 1), thêm cột «chưa có UACR» và dòng «chưa có creatinin» để không người nào có xét nghiệm bị bỏ khỏi bảng.",
+     "sap_muc": "§4"
+    },
+    {
+     "bam": "e4789dfabebd77a5",
+     "cau": "**Bảng 3, Phân loại BTM theo KDIGO 2024 — MT1 (người đủ xét nghiệm để phân loại):** BTM xác nhận / nghi BTM / không BTM, n (%) + KTC 95%; dòng riêng «không đủ xét nghiệm để phân loại» với mẫu số là toàn bộ N; bảng chéo G1–G5 × A1–A3 trên người có cả hai xét nghiệm, thêm cột «chưa có UACR» và dòng «chưa có creatinin» (mẫu số theo §4).",
+     "sap_muc": "§11"
+    }
+   ],
+   "ly_do": "Soát 49 phân tích với câu SAP neo và bộ biến 22/12/2026, sửa MO_kdd, P1_phan_loai, MT3_poisson, DN9_chia_nhom, DN11_MT3 cho khớp SAP §4–§6, §9; bản kế hoạch phân tích để nộp đối chiếu từng mục, số và tên biến với SAP, không lệch",
+   "muc": "1c38081f7663826b",
+   "ngay_soat": "2026-12-22"
+  },
+  "P1_btm_xac_nhan": {
+   "bien": {
+    "du_tieu_chuan": "35acd2e24be036fd",
+    "phan_loai_btm": "f7dfe9f90dc40052",
+    "xn_du": "c8907f06e93d26c3"
+   },
+   "cau": [
+    {
+     "bam": "8d9b4991bb1d7462",
+     "cau": "- Phụ 1 (phân loại BTM): người được xét nghiệm đủ (`xn_du` = 1) — mẫu số xác định không phụ thuộc kết quả xét nghiệm; người chỉ có creatinin hoặc chỉ có UACR được báo số người theo từng mức `phan_loai_btm`, riêng;",
+     "sap_muc": "§1"
+    },
+    {
+     "bam": "4ad7672d4abc5771",
+     "cau": "- **Truy nguyên mục tiêu (G1):** MT1 = kết cục chính + kết cục phụ 1 + kết cục phụ 2 · MT2 = kết cục phụ 3 · MT3 = kết cục phụ 4.",
+     "sap_muc": "§2"
+    },
+    {
+     "bam": "17888e0c7c13ebb1",
+     "cau": "- **Kết cục phụ 1 (MT1):** phân loại BTM theo KDIGO 2024 (PMID 38490803) — `phan_loai_btm`: BTM xác nhận (2 kết quả eGFR < 60, hoặc 2 kết quả UACR ≥ 30 mg/g, cách nhau từ 90 ngày, tức `egfr_thap_xn` = 1 hoặc `alb_xn` = 1; kết quả bình thường của cùng dấu ấn nằm giữa hai lần bất thường không làm mất xác nhận), nghi BTM (có ít nhất 1 kết quả eGFR < 60 hoặc UACR ≥ 30 mg/g nhưng chưa xác nhận, kể cả khi hai dấu ấn bất thường ở hai lần đo khác nhau), không BTM (đủ xét nghiệm, mọi kết quả trong giới hạn); phân bố nhóm G (`nhom_g`: G1–G5, theo eGFR gần nhất) × nhóm A (`nhom_a`: A1–A3, theo UACR gần nhất).",
+     "sap_muc": "§2"
+    },
+    {
+     "bam": "71c3438fe4f6d516",
+     "cau": "PHÂN TÍCH CHÍNH (MT1 kết cục chính; kết cục phụ 1–2 cho MT1, phụ 3 cho MT2)",
+     "sap_muc": "§4"
+    },
+    {
+     "bam": "17e2370cb33d97fe",
+     "cau": "- **Kết cục phụ 1–3 (phụ 1–2: MT1; phụ 3: MT2):** tỷ lệ + KTC 95% Wilson trên đúng quần thể con ở §1; bảng chéo G × A theo KDIGO 2024.",
+     "sap_muc": "§4"
+    },
+    {
+     "bam": "98b095c557ee8f0b",
+     "cau": "Mẫu số: ba mức của Phụ 1 (`phan_loai_btm` = 0, 1, 2) tính trên người được xét nghiệm đủ (`xn_du` = 1); người chỉ có một trong hai xét nghiệm (`xn_du` = 0 và `co_creat` = 1 hoặc `co_uacr` = 1) được báo số người ở từng mức `phan_loai_btm`, tách người chỉ có creatinin và người chỉ có UACR; dòng «không đủ xét nghiệm để phân loại» (`phan_loai_btm` = 9) tính trên toàn bộ N; phân bố nhóm G tính trên người có ít nhất một creatinin (`co_creat` = 1); phân bố nhóm A tính trên người có ít nhất một UACR (`co_uacr` = 1); bảng chéo G × A tính trên người có ít nhất một trong hai xét nghiệm, phần lõi G1–G5 × A1–A3 là người có cả hai (`xn_du` = 1), thêm cột «chưa có UACR» và dòng «chưa có creatinin» để không người nào có xét nghiệm bị bỏ khỏi bảng.",
+     "sap_muc": "§4"
+    }
+   ],
+   "ly_do": "Soát 49 phân tích với câu SAP neo và bộ biến 22/12/2026, sửa MO_kdd, P1_phan_loai, MT3_poisson, DN9_chia_nhom, DN11_MT3 cho khớp SAP §4–§6, §9; bản kế hoạch phân tích để nộp đối chiếu từng mục, số và tên biến với SAP, không lệch",
+   "muc": "6e3b13274dc00b37",
+   "ngay_soat": "2026-12-22"
+  },
+  "P1_khong_phan_loai": {
+   "bien": {
+    "du_tieu_chuan": "35acd2e24be036fd",
+    "phan_loai_btm": "f7dfe9f90dc40052"
+   },
+   "cau": [
+    {
+     "bam": "98b095c557ee8f0b",
+     "cau": "Mẫu số: ba mức của Phụ 1 (`phan_loai_btm` = 0, 1, 2) tính trên người được xét nghiệm đủ (`xn_du` = 1); người chỉ có một trong hai xét nghiệm (`xn_du` = 0 và `co_creat` = 1 hoặc `co_uacr` = 1) được báo số người ở từng mức `phan_loai_btm`, tách người chỉ có creatinin và người chỉ có UACR; dòng «không đủ xét nghiệm để phân loại» (`phan_loai_btm` = 9) tính trên toàn bộ N; phân bố nhóm G tính trên người có ít nhất một creatinin (`co_creat` = 1); phân bố nhóm A tính trên người có ít nhất một UACR (`co_uacr` = 1); bảng chéo G × A tính trên người có ít nhất một trong hai xét nghiệm, phần lõi G1–G5 × A1–A3 là người có cả hai (`xn_du` = 1), thêm cột «chưa có UACR» và dòng «chưa có creatinin» để không người nào có xét nghiệm bị bỏ khỏi bảng.",
+     "sap_muc": "§4"
+    },
+    {
+     "bam": "e4789dfabebd77a5",
+     "cau": "**Bảng 3, Phân loại BTM theo KDIGO 2024 — MT1 (người đủ xét nghiệm để phân loại):** BTM xác nhận / nghi BTM / không BTM, n (%) + KTC 95%; dòng riêng «không đủ xét nghiệm để phân loại» với mẫu số là toàn bộ N; bảng chéo G1–G5 × A1–A3 trên người có cả hai xét nghiệm, thêm cột «chưa có UACR» và dòng «chưa có creatinin» (mẫu số theo §4).",
+     "sap_muc": "§11"
+    }
+   ],
+   "ly_do": "Soát 49 phân tích với câu SAP neo và bộ biến 22/12/2026, sửa MO_kdd, P1_phan_loai, MT3_poisson, DN9_chia_nhom, DN11_MT3 cho khớp SAP §4–§6, §9; bản kế hoạch phân tích để nộp đối chiếu từng mục, số và tên biến với SAP, không lệch",
+   "muc": "9fe4b28b3e7100bf",
+   "ngay_soat": "2026-12-22"
+  },
+  "P1_mot_xet_nghiem": {
+   "bien": {
+    "co_creat": "804b8d74088c76eb",
+    "co_uacr": "69331984aca35303",
+    "du_tieu_chuan": "35acd2e24be036fd",
+    "phan_loai_btm": "f7dfe9f90dc40052",
+    "xn_du": "c8907f06e93d26c3"
+   },
+   "cau": [
+    {
+     "bam": "98b095c557ee8f0b",
+     "cau": "Mẫu số: ba mức của Phụ 1 (`phan_loai_btm` = 0, 1, 2) tính trên người được xét nghiệm đủ (`xn_du` = 1); người chỉ có một trong hai xét nghiệm (`xn_du` = 0 và `co_creat` = 1 hoặc `co_uacr` = 1) được báo số người ở từng mức `phan_loai_btm`, tách người chỉ có creatinin và người chỉ có UACR; dòng «không đủ xét nghiệm để phân loại» (`phan_loai_btm` = 9) tính trên toàn bộ N; phân bố nhóm G tính trên người có ít nhất một creatinin (`co_creat` = 1); phân bố nhóm A tính trên người có ít nhất một UACR (`co_uacr` = 1); bảng chéo G × A tính trên người có ít nhất một trong hai xét nghiệm, phần lõi G1–G5 × A1–A3 là người có cả hai (`xn_du` = 1), thêm cột «chưa có UACR» và dòng «chưa có creatinin» để không người nào có xét nghiệm bị bỏ khỏi bảng.",
+     "sap_muc": "§4"
+    }
+   ],
+   "ly_do": "Soát 49 phân tích với câu SAP neo và bộ biến 22/12/2026, sửa MO_kdd, P1_phan_loai, MT3_poisson, DN9_chia_nhom, DN11_MT3 cho khớp SAP §4–§6, §9; bản kế hoạch phân tích để nộp đối chiếu từng mục, số và tên biến với SAP, không lệch",
+   "muc": "b2d48cebe145b9f2",
+   "ngay_soat": "2026-12-22"
+  },
+  "P1_phan_bo_A": {
+   "bien": {
+    "co_uacr": "69331984aca35303",
+    "du_tieu_chuan": "35acd2e24be036fd",
+    "nhom_a": "38e8011ca07dae32"
+   },
+   "cau": [
+    {
+     "bam": "98b095c557ee8f0b",
+     "cau": "Mẫu số: ba mức của Phụ 1 (`phan_loai_btm` = 0, 1, 2) tính trên người được xét nghiệm đủ (`xn_du` = 1); người chỉ có một trong hai xét nghiệm (`xn_du` = 0 và `co_creat` = 1 hoặc `co_uacr` = 1) được báo số người ở từng mức `phan_loai_btm`, tách người chỉ có creatinin và người chỉ có UACR; dòng «không đủ xét nghiệm để phân loại» (`phan_loai_btm` = 9) tính trên toàn bộ N; phân bố nhóm G tính trên người có ít nhất một creatinin (`co_creat` = 1); phân bố nhóm A tính trên người có ít nhất một UACR (`co_uacr` = 1); bảng chéo G × A tính trên người có ít nhất một trong hai xét nghiệm, phần lõi G1–G5 × A1–A3 là người có cả hai (`xn_du` = 1), thêm cột «chưa có UACR» và dòng «chưa có creatinin» để không người nào có xét nghiệm bị bỏ khỏi bảng.",
+     "sap_muc": "§4"
+    }
+   ],
+   "ly_do": "Soát 49 phân tích với câu SAP neo và bộ biến 22/12/2026, sửa MO_kdd, P1_phan_loai, MT3_poisson, DN9_chia_nhom, DN11_MT3 cho khớp SAP §4–§6, §9; bản kế hoạch phân tích để nộp đối chiếu từng mục, số và tên biến với SAP, không lệch",
+   "muc": "184a5bc0c5f02cc4",
+   "ngay_soat": "2026-12-22"
+  },
+  "P1_phan_bo_G": {
+   "bien": {
+    "co_creat": "804b8d74088c76eb",
+    "du_tieu_chuan": "35acd2e24be036fd",
+    "nhom_g": "fca4fd43f2b88aa0"
+   },
+   "cau": [
+    {
+     "bam": "98b095c557ee8f0b",
+     "cau": "Mẫu số: ba mức của Phụ 1 (`phan_loai_btm` = 0, 1, 2) tính trên người được xét nghiệm đủ (`xn_du` = 1); người chỉ có một trong hai xét nghiệm (`xn_du` = 0 và `co_creat` = 1 hoặc `co_uacr` = 1) được báo số người ở từng mức `phan_loai_btm`, tách người chỉ có creatinin và người chỉ có UACR; dòng «không đủ xét nghiệm để phân loại» (`phan_loai_btm` = 9) tính trên toàn bộ N; phân bố nhóm G tính trên người có ít nhất một creatinin (`co_creat` = 1); phân bố nhóm A tính trên người có ít nhất một UACR (`co_uacr` = 1); bảng chéo G × A tính trên người có ít nhất một trong hai xét nghiệm, phần lõi G1–G5 × A1–A3 là người có cả hai (`xn_du` = 1), thêm cột «chưa có UACR» và dòng «chưa có creatinin» để không người nào có xét nghiệm bị bỏ khỏi bảng.",
+     "sap_muc": "§4"
+    }
+   ],
+   "ly_do": "Soát 49 phân tích với câu SAP neo và bộ biến 22/12/2026, sửa MO_kdd, P1_phan_loai, MT3_poisson, DN9_chia_nhom, DN11_MT3 cho khớp SAP §4–§6, §9; bản kế hoạch phân tích để nộp đối chiếu từng mục, số và tên biến với SAP, không lệch",
+   "muc": "ef253642b99f3e56",
+   "ngay_soat": "2026-12-22"
+  },
+  "P1_phan_loai": {
+   "bien": {
+    "du_tieu_chuan": "35acd2e24be036fd",
+    "phan_loai_btm": "f7dfe9f90dc40052",
+    "xn_du": "c8907f06e93d26c3"
+   },
+   "cau": [
+    {
+     "bam": "98b095c557ee8f0b",
+     "cau": "Mẫu số: ba mức của Phụ 1 (`phan_loai_btm` = 0, 1, 2) tính trên người được xét nghiệm đủ (`xn_du` = 1); người chỉ có một trong hai xét nghiệm (`xn_du` = 0 và `co_creat` = 1 hoặc `co_uacr` = 1) được báo số người ở từng mức `phan_loai_btm`, tách người chỉ có creatinin và người chỉ có UACR; dòng «không đủ xét nghiệm để phân loại» (`phan_loai_btm` = 9) tính trên toàn bộ N; phân bố nhóm G tính trên người có ít nhất một creatinin (`co_creat` = 1); phân bố nhóm A tính trên người có ít nhất một UACR (`co_uacr` = 1); bảng chéo G × A tính trên người có ít nhất một trong hai xét nghiệm, phần lõi G1–G5 × A1–A3 là người có cả hai (`xn_du` = 1), thêm cột «chưa có UACR» và dòng «chưa có creatinin» để không người nào có xét nghiệm bị bỏ khỏi bảng.",
+     "sap_muc": "§4"
+    }
+   ],
+   "ly_do": "Soát 49 phân tích với câu SAP neo và bộ biến 22/12/2026, sửa MO_kdd, P1_phan_loai, MT3_poisson, DN9_chia_nhom, DN11_MT3 cho khớp SAP §4–§6, §9; bản kế hoạch phân tích để nộp đối chiếu từng mục, số và tên biến với SAP, không lệch",
+   "muc": "4470dce891d4b342",
+   "ngay_soat": "2026-12-22"
+  },
+  "P2_chua_ghi_nhan": {
+   "bien": {
+    "btm_chua_ghi_nhan": "f1c5b6f8e0f98960",
+    "du_tieu_chuan": "35acd2e24be036fd",
+    "phan_loai_btm": "f7dfe9f90dc40052"
+   },
+   "cau": [
+    {
+     "bam": "f1218fec2883ee95",
+     "cau": "- Phụ 2 (BTM chưa ghi nhận): người có `phan_loai_btm` = 2;",
+     "sap_muc": "§1"
+    },
+    {
+     "bam": "4ad7672d4abc5771",
+     "cau": "- **Truy nguyên mục tiêu (G1):** MT1 = kết cục chính + kết cục phụ 1 + kết cục phụ 2 · MT2 = kết cục phụ 3 · MT3 = kết cục phụ 4.",
+     "sap_muc": "§2"
+    },
+    {
+     "bam": "8accb608ca282c7c",
+     "cau": "- **Kết cục phụ 2 (MT1):** BTM chưa được ghi nhận — `btm_chua_ghi_nhan`: BTM xác nhận nhưng không có mã N18, E11.2, N08.3 ở bất kỳ lượt khám nào trong cửa sổ.",
+     "sap_muc": "§2"
+    },
+    {
+     "bam": "ddf2c9515f8d8c76",
+     "cau": "Phụ 2 được báo riêng theo dấu ấn xác nhận BTM: chỉ eGFR (`egfr_thap_xn` = 1, `alb_xn` = 0), chỉ albumin niệu (`alb_xn` = 1, `egfr_thap_xn` = 0), cả hai; mỗi nhóm n/N và KTC 95% Wilson, chỉ mô tả.",
+     "sap_muc": "§4"
+    },
+    {
+     "bam": "4f3464c741394ecc",
+     "cau": "Chuỗi chăm sóc thận, Phụ 2 theo dấu ấn xác nhận và tỷ lệ điều trị theo tình trạng ghi nhận mã (§4) cũng chỉ mô tả, không kiểm định.",
+     "sap_muc": "§8"
+    },
+    {
+     "bam": "5c2083961d7957b5",
+     "cau": "- **ĐN5 — BTM chưa ghi nhận:** Phụ 2 với danh mục mã thận mở rộng (thêm N19, I12, I13, R80).",
+     "sap_muc": "§9"
+    }
+   ],
+   "ly_do": "Soát 49 phân tích với câu SAP neo và bộ biến 22/12/2026, sửa MO_kdd, P1_phan_loai, MT3_poisson, DN9_chia_nhom, DN11_MT3 cho khớp SAP §4–§6, §9; bản kế hoạch phân tích để nộp đối chiếu từng mục, số và tên biến với SAP, không lệch",
+   "muc": "c08aa78508623ca0",
+   "ngay_soat": "2026-12-22"
+  },
+  "P2_theo_dau_an": {
+   "bien": {
+    "alb_xn": "732999be3bdffa17",
+    "btm_chua_ghi_nhan": "f1c5b6f8e0f98960",
+    "du_tieu_chuan": "35acd2e24be036fd",
+    "egfr": "9fe1151353800407",
+    "egfr_thap_xn": "bc859e829644a516",
+    "phan_loai_btm": "f7dfe9f90dc40052"
+   },
+   "cau": [
+    {
+     "bam": "ddf2c9515f8d8c76",
+     "cau": "Phụ 2 được báo riêng theo dấu ấn xác nhận BTM: chỉ eGFR (`egfr_thap_xn` = 1, `alb_xn` = 0), chỉ albumin niệu (`alb_xn` = 1, `egfr_thap_xn` = 0), cả hai; mỗi nhóm n/N và KTC 95% Wilson, chỉ mô tả.",
+     "sap_muc": "§4"
+    }
+   ],
+   "ly_do": "Soát 49 phân tích với câu SAP neo và bộ biến 22/12/2026, sửa MO_kdd, P1_phan_loai, MT3_poisson, DN9_chia_nhom, DN11_MT3 cho khớp SAP §4–§6, §9; bản kế hoạch phân tích để nộp đối chiếu từng mục, số và tên biến với SAP, không lệch",
+   "muc": "4ee205c4e81019b9",
+   "ngay_soat": "2026-12-22"
+  },
+  "P3_loai_ccd": {
+   "bien": {
+    "ccd_raasi": "1ebbf5ae577e10a8",
+    "ccd_sglt2i": "1ebbf5ae577e10a8",
+    "chi_dinh_raasi": "96f521a1daffd33a",
+    "chi_dinh_sglt2i": "3c12bf26fde9dd37",
+    "du_tieu_chuan": "35acd2e24be036fd"
+   },
+   "cau": [
+    {
+     "bam": "092a9159dde63b59",
+     "cau": "Người bị loại khỏi mẫu số Phụ 3a, Phụ 3b vì chống chỉ định hoặc không dung nạp ghi trong hồ sơ được báo số lượng (n/N trên người đủ chỉ định).",
+     "sap_muc": "§4"
+    }
+   ],
+   "ly_do": "Soát 49 phân tích với câu SAP neo và bộ biến 22/12/2026, sửa MO_kdd, P1_phan_loai, MT3_poisson, DN9_chia_nhom, DN11_MT3 cho khớp SAP §4–§6, §9; bản kế hoạch phân tích để nộp đối chiếu từng mục, số và tên biến với SAP, không lệch",
+   "muc": "9fa2608cc1877816",
+   "ngay_soat": "2026-12-22"
+  },
+  "P3a_raasi": {
+   "bien": {
+    "ccd_raasi": "1ebbf5ae577e10a8",
+    "chi_dinh_raasi": "96f521a1daffd33a",
+    "du_tieu_chuan": "35acd2e24be036fd",
+    "dung_raasi": "4fa6786763f7a63e"
+   },
+   "cau": [
+    {
+     "bam": "f4a33e065e8b5860",
+     "cau": "- Phụ 3a (ACEi/ARB): người có `chi_dinh_raasi` = 1, trừ người có `ccd_raasi` = 1 (báo cáo riêng);",
+     "sap_muc": "§1"
+    },
+    {
+     "bam": "092a9159dde63b59",
+     "cau": "Người bị loại khỏi mẫu số Phụ 3a, Phụ 3b vì chống chỉ định hoặc không dung nạp ghi trong hồ sơ được báo số lượng (n/N trên người đủ chỉ định).",
+     "sap_muc": "§4"
+    },
+    {
+     "bam": "303e2d4a13efbb06",
+     "cau": "- **Điều trị theo tình trạng ghi nhận mã (MT2, mô tả):** trong đúng mẫu số của Phụ 3a và Phụ 3b, tỷ lệ đang dùng ACEi/ARB và SGLT2i được báo riêng cho người đã có mã BTM (`ma_btm_ghi_nhan` = 1) và chưa có mã (`ma_btm_ghi_nhan` = 0), mỗi nhóm kèm KTC 95% Wilson; không kiểm định giả thuyết, không suy nhân quả.",
+     "sap_muc": "§4"
+    },
+    {
+     "bam": "d73581a41b73cdba",
+     "cau": "Mọi người trong mẫu số Phụ 3a và Phụ 3b đều có BTM xác nhận (`alb_xn` = 1 kéo theo `phan_loai_btm` = 2) nên tình trạng ghi nhận mã xác định được cho mọi người.",
+     "sap_muc": "§4"
+    },
+    {
+     "bam": "adca819363b7c499",
+     "cau": "- **ĐN6 — chỉ định ACEi/ARB:** Phụ 3a với albumin niệu chỉ cần một lần UACR ≥ 30 mg/g.",
+     "sap_muc": "§9"
+    },
+    {
+     "bam": "c475bfca8dbf9d8a",
+     "cau": "- **ĐN7 — thuốc ngoài đơn:** Phụ 3 tính cả thuốc bệnh án ghi «đang dùng» nhưng không có trong đơn eHospital (`thuoc_ngoai_don`; biến phái sinh `dung_raasi_nd`, `dung_sglt2i_nd`), trên đúng mẫu số của Phụ 3a, Phụ 3b.",
+     "sap_muc": "§9"
+    },
+    {
+     "bam": "0f468bdd5ff19410",
+     "cau": "- **ĐN10 — chỉ định ACEi/ARB không dựa vào mã tăng huyết áp:** Phụ 3a trên mọi người có albumin niệu đã xác nhận (`alb_xn` = 1), trừ người có `ccd_raasi` = 1, không đòi điều kiện tăng huyết áp (biến phái sinh `chi_dinh_raasi_alb`); kèm số người có albumin niệu xác nhận nhưng không có mã I10–I15.",
+     "sap_muc": "§9"
+    },
+    {
+     "bam": "31e543e59313c7b7",
+     "cau": "Lý do: tăng huyết áp chỉ được nhận diện qua mã ICD-10 nên có thể bị ghi thiếu, làm hẹp mẫu số của Phụ 3a; KDIGO 2022 cho phép cân nhắc ACEi/ARB ở người ĐTĐ có albumin niệu và huyết áp bình thường (điểm thực hành 1.2.1; PMID 36272764), nên ước lượng này vẫn có nghĩa lâm sàng dù mã tăng huyết áp được ghi đủ hay thiếu.",
+     "sap_muc": "§9"
+    },
+    {
+     "bam": "3a78fe84759cd465",
+     "cau": "- **ĐN11 — lượt khám cuối là lượt kê đơn điều trị ĐTĐ:** Phụ 3a, Phụ 3b và mô hình đa biến MT3 (§5) chỉ trên người có ít nhất một nhóm thuốc hạ glucose trong đơn của lượt khám cuối (`so_nhom_ha_glucose` ≥ 1; biến phái sinh `dn11_kham_cuoi_dtd`); kèm số người có lượt khám cuối không có thuốc hạ glucose trong khi có đơn thuốc hạ glucose ở lượt khám khác (`so_nhom_ha_glucose` = 0 và `don_ha_glucose_nam` = 1).",
+     "sap_muc": "§9"
+    },
+    {
+     "bam": "c345fec9b570a0d3",
+     "cau": "| Đang dùng ACEi/ARB, theo `ma_btm_ghi_nhan` (1 / 0) | Mẫu số Phụ 3a, từng nhóm | | | |",
+     "sap_muc": "§11"
+    },
+    {
+     "bam": "17d3a62ee59e5c81",
+     "cau": "- **Độ chính xác của kết cục phụ (quần thể con, không có cỡ mẫu riêng):** nửa độ rộng KTC 95% Wilson ở tỷ lệ quan sát 50% khoảng 16,8 điểm phần trăm với 30 người, 13,4 điểm với 50 người, 9,6 điểm với 100 người; Phụ 3a, Phụ 3b có mẫu số dưới 30 người chỉ diễn giải mô tả.",
+     "sap_muc": "§12"
+    }
+   ],
+   "ly_do": "Soát 49 phân tích với câu SAP neo và bộ biến 22/12/2026, sửa MO_kdd, P1_phan_loai, MT3_poisson, DN9_chia_nhom, DN11_MT3 cho khớp SAP §4–§6, §9; bản kế hoạch phân tích để nộp đối chiếu từng mục, số và tên biến với SAP, không lệch",
+   "muc": "3a370fb27b34e269",
+   "ngay_soat": "2026-12-22"
+  },
+  "P3b_sglt2i": {
+   "bien": {
+    "ccd_sglt2i": "1ebbf5ae577e10a8",
+    "chi_dinh_sglt2i": "3c12bf26fde9dd37",
+    "du_tieu_chuan": "35acd2e24be036fd",
+    "dung_sglt2i": "c607f2686048ca5a"
+   },
+   "cau": [
+    {
+     "bam": "7923c6677be46dd0",
+     "cau": "- Phụ 3b (SGLT2i): người có `chi_dinh_sglt2i` = 1, trừ người có `ccd_sglt2i` = 1 (báo cáo riêng).",
+     "sap_muc": "§1"
+    },
+    {
+     "bam": "092a9159dde63b59",
+     "cau": "Người bị loại khỏi mẫu số Phụ 3a, Phụ 3b vì chống chỉ định hoặc không dung nạp ghi trong hồ sơ được báo số lượng (n/N trên người đủ chỉ định).",
+     "sap_muc": "§4"
+    },
+    {
+     "bam": "303e2d4a13efbb06",
+     "cau": "- **Điều trị theo tình trạng ghi nhận mã (MT2, mô tả):** trong đúng mẫu số của Phụ 3a và Phụ 3b, tỷ lệ đang dùng ACEi/ARB và SGLT2i được báo riêng cho người đã có mã BTM (`ma_btm_ghi_nhan` = 1) và chưa có mã (`ma_btm_ghi_nhan` = 0), mỗi nhóm kèm KTC 95% Wilson; không kiểm định giả thuyết, không suy nhân quả.",
+     "sap_muc": "§4"
+    },
+    {
+     "bam": "d73581a41b73cdba",
+     "cau": "Mọi người trong mẫu số Phụ 3a và Phụ 3b đều có BTM xác nhận (`alb_xn` = 1 kéo theo `phan_loai_btm` = 2) nên tình trạng ghi nhận mã xác định được cho mọi người.",
+     "sap_muc": "§4"
+    },
+    {
+     "bam": "c475bfca8dbf9d8a",
+     "cau": "- **ĐN7 — thuốc ngoài đơn:** Phụ 3 tính cả thuốc bệnh án ghi «đang dùng» nhưng không có trong đơn eHospital (`thuoc_ngoai_don`; biến phái sinh `dung_raasi_nd`, `dung_sglt2i_nd`), trên đúng mẫu số của Phụ 3a, Phụ 3b.",
+     "sap_muc": "§9"
+    },
+    {
+     "bam": "3a78fe84759cd465",
+     "cau": "- **ĐN11 — lượt khám cuối là lượt kê đơn điều trị ĐTĐ:** Phụ 3a, Phụ 3b và mô hình đa biến MT3 (§5) chỉ trên người có ít nhất một nhóm thuốc hạ glucose trong đơn của lượt khám cuối (`so_nhom_ha_glucose` ≥ 1; biến phái sinh `dn11_kham_cuoi_dtd`); kèm số người có lượt khám cuối không có thuốc hạ glucose trong khi có đơn thuốc hạ glucose ở lượt khám khác (`so_nhom_ha_glucose` = 0 và `don_ha_glucose_nam` = 1).",
+     "sap_muc": "§9"
+    },
+    {
+     "bam": "358844a72f27a25e",
+     "cau": "| Đang dùng SGLT2i, theo `ma_btm_ghi_nhan` (1 / 0) | Mẫu số Phụ 3b, từng nhóm | | | |",
+     "sap_muc": "§11"
+    },
+    {
+     "bam": "17d3a62ee59e5c81",
+     "cau": "- **Độ chính xác của kết cục phụ (quần thể con, không có cỡ mẫu riêng):** nửa độ rộng KTC 95% Wilson ở tỷ lệ quan sát 50% khoảng 16,8 điểm phần trăm với 30 người, 13,4 điểm với 50 người, 9,6 điểm với 100 người; Phụ 3a, Phụ 3b có mẫu số dưới 30 người chỉ diễn giải mô tả.",
+     "sap_muc": "§12"
+    }
+   ],
+   "ly_do": "Soát 49 phân tích với câu SAP neo và bộ biến 22/12/2026, sửa MO_kdd, P1_phan_loai, MT3_poisson, DN9_chia_nhom, DN11_MT3 cho khớp SAP §4–§6, §9; bản kế hoạch phân tích để nộp đối chiếu từng mục, số và tên biến với SAP, không lệch",
+   "muc": "e23e94d259cbb077",
+   "ngay_soat": "2026-12-22"
+  }
+ },
+ "sap": {
+  "§1": [
+   "18a2fac2c0153607",
+   "fa0ed074ea137575",
+   "4b45d4d67b7159fd",
+   "95cfacaa3d18f2e4",
+   "60db24db942b3668",
+   "ae0f624b2906b676",
+   "4a60cf9ca21acc11",
+   "5531f0e366c3d0c1",
+   "60ccb564ad7450c5",
+   "8d9b4991bb1d7462",
+   "f1218fec2883ee95",
+   "f4a33e065e8b5860",
+   "7923c6677be46dd0",
+   "3f42e8a047bf7331"
+  ],
+  "§10": [
+   "d95f1a6ccb4c02db",
+   "a56d192b6a0e3f40",
+   "2def6d22bb015da2",
+   "a33193738e82f3f6",
+   "9ae9240a4782fc0b"
+  ],
+  "§11": [
+   "00e5fe3badb0a244",
+   "ac47fbb3f50632eb",
+   "2a7585ba739bf965",
+   "aa6466e2528b98f0",
+   "23cca02b74f38646",
+   "8016fc9f5dad933c",
+   "571f67b57a11cfb4",
+   "7380fef7025cc933",
+   "c332d494c33702ea",
+   "eb35f7a853ed0010",
+   "261ef9c4524ce4f3",
+   "9923b2e5a87f1266",
+   "60b9fbc411ca5b00",
+   "e453ec6326271f6c",
+   "36f3a70eecfd6acb",
+   "d407ffc5310bd958",
+   "5141ee9b6f5f94a3",
+   "4da1ec6f47782090",
+   "f9ce107688050794",
+   "43b9f3376a1e4a8e",
+   "04241d3fb402c5ca",
+   "bfd218b481037b62",
+   "e4789dfabebd77a5",
+   "5b09682e44c27aff",
+   "d451e5ca0264b207",
+   "41988754bfb5a77a",
+   "12af00ef4beed04e",
+   "ac406e1ffdc5a428",
+   "0f9ece180a3a37f9",
+   "7e0c95ffb0964052",
+   "c87f30b9ea506322",
+   "12af00ef4beed04e",
+   "f8eae1921e1223d2",
+   "20c97ee3428fc877",
+   "4a712111b8ecabc3",
+   "fad12ff9fc525a98",
+   "c04d239820b70a0f",
+   "c1c321dc202d11cd",
+   "2a616668d4bc5a3d",
+   "85bc84be62e3520e",
+   "5292dae9728b1d48",
+   "c345fec9b570a0d3",
+   "358844a72f27a25e",
+   "2004c36ca0c4bdff",
+   "fef4e89318a42676",
+   "12af00ef4beed04e",
+   "804066f01b3c94b8",
+   "fca3fdfd5d4933a1",
+   "46ba080933ceaf4d",
+   "4ca8b5cb600a4dab",
+   "76865fca7ca1a882",
+   "2352184f62134dfc",
+   "3ad1291fa8bf968e",
+   "d84be605aee12a00",
+   "0776dc0e0551d84c",
+   "82191b40ed74c73e"
+  ],
+  "§12": [
+   "2ecfc8123bc2ecb5",
+   "b483300ff5c1bbf2",
+   "497afc7067d91ba3",
+   "0113107d4c2933b9",
+   "a91ba5f51be61895",
+   "ae7824b0190ac5e9",
+   "28eb98e8f9931cbb",
+   "17d3a62ee59e5c81"
+  ],
+  "§19": [
+   "8975bb3d3f8a584a",
+   "6e8c6ee1fc6f8d1c",
+   "9dffdb6bd5c8ae9d",
+   "2503608b04d04838",
+   "16ecb49bc8cce4d9",
+   "902633d228d478b1",
+   "8b5a5db811ecbcfa",
+   "f18b6c644107c287",
+   "ed11f72209995509",
+   "b4f3097b4824142c",
+   "46980b73cbdce2a0",
+   "b8c043ba4b656d94",
+   "1313b02dcf20c158",
+   "cbe60f19520ab34c",
+   "ce438b35e12edcbc",
+   "b3b1a4446a137f2c",
+   "bd4e4b9a3fae686b",
+   "d56426daa11b3b54",
+   "6d68a76639cd2523",
+   "57f3c408e055ad76",
+   "1651fa286cf07d30",
+   "9f27eb7fcdb3eb98",
+   "73bf64b1b06fd640",
+   "7721b110e97cd9d6",
+   "ccf26886ef398958",
+   "d0610dde848e8cc8",
+   "e1db084ed8ac26c2",
+   "30c3e2195264a146",
+   "6a5b32e4d66dafc2",
+   "1bb821356a897f7a"
+  ],
+  "§2": [
+   "28dd93702a0d1ed6",
+   "4ad7672d4abc5771",
+   "099261e1fff56bf8",
+   "935a33dfb373e7c1",
+   "b5e5c2afc599b778",
+   "e33ba9501c7e6251",
+   "17888e0c7c13ebb1",
+   "8accb608ca282c7c",
+   "2c2f29ee1ed9ea08",
+   "781cfe0903213be7",
+   "3ec252f4bf6b7f45",
+   "9e0f1a6824c13406"
+  ],
+  "§3": [
+   "deac38a5fc43bf5b",
+   "928de1399a14b995",
+   "d99ae7bd076e6dd3",
+   "0e5acb2383694c1f",
+   "3f43837e68452c9f",
+   "0e7edb734ff75f9a",
+   "f6b7a329b56671d1",
+   "979d8613d7a46109",
+   "cf74e3b83db93ebf",
+   "c61715db30041cac",
+   "fd8bb9f3b19d68d3",
+   "9be848001b353ddf"
+  ],
+  "§4": [
+   "71c3438fe4f6d516",
+   "40fe6c91cae2a13c",
+   "dd22bbf760c49ff7",
+   "173e6a680bb404ff",
+   "7fa96f3bb959df67",
+   "77035082a5448d31",
+   "17e2370cb33d97fe",
+   "98b095c557ee8f0b",
+   "ddf2c9515f8d8c76",
+   "092a9159dde63b59",
+   "13085a25226fc834",
+   "3a67023751ab09b0",
+   "ed7c5158531318e4",
+   "303e2d4a13efbb06",
+   "d73581a41b73cdba"
+  ],
+  "§5": [
+   "603e1a22ed914962",
+   "9b5209322560d64c",
+   "83ab4dfd2a9d6d0a",
+   "36544957f89c4e38",
+   "d0d5b7416fc869f1",
+   "c7d0a533519dfc50",
+   "a97c65042d720cb6",
+   "da1e8d36d5e8c23f",
+   "4a0692d8f1f13610",
+   "c699518acbdc8041",
+   "931b6c76b4e496f2",
+   "0af3120142e0a205",
+   "a2cb95916e3bbfed",
+   "0709fba7fc321823",
+   "70cf21e6fb77c0c8",
+   "7bef8cfed42de04a",
+   "2a2d7316dc2e1478",
+   "c9d40e450edc9614",
+   "df5d50f05a3b9244",
+   "6442c543e58a52c5",
+   "d968988c27f15791",
+   "2b3b16e3b75362fd",
+   "16521bd693bba669",
+   "0d663befbdbcfc97",
+   "752d88783da226c0"
+  ],
+  "§6": [
+   "710f521094157928",
+   "d79dcea7eab366c2",
+   "68a40d904ca6b805",
+   "557881151461d47b",
+   "c0d0558d0b7df3ea",
+   "0bdfbe8a2705ef35",
+   "dc8f446c023cccf2",
+   "c2656f048491c7d5",
+   "bf82e24dcee174e1",
+   "42322090c0ae8ef0",
+   "e7c0ed4cf43a6fb3",
+   "b7666af74462b073"
+  ],
+  "§7": [
+   "1276f4a8b95224d1",
+   "94674a3e59628390",
+   "9d5b180a0cbf6006",
+   "d59b8671d4997f51",
+   "3fd9f3567627da4f"
+  ],
+  "§8": [
+   "9e92438e9024c889",
+   "7e2f042ebfe4bd07",
+   "fb3bfabef6e3343d",
+   "4f3464c741394ecc",
+   "bcf57061640099c5",
+   "2ca8cf6da9aed9bd"
+  ],
+  "§9": [
+   "9b3543defb4c5eb9",
+   "2f7279541a014a78",
+   "599db2f450c82e0e",
+   "0de24568c0c09a18",
+   "647227b7ca245c4f",
+   "9858a258dbf44f3f",
+   "5c2083961d7957b5",
+   "adca819363b7c499",
+   "c475bfca8dbf9d8a",
+   "27ad95cdb22fbfb3",
+   "5d64194c1c43a983",
+   "0f468bdd5ff19410",
+   "31e543e59313c7b7",
+   "3a78fe84759cd465",
+   "26ac8ae903b4c73e",
+   "07f3ed786d6714a7"
+  ]
+ },
+ "sap_soat": {},
+ "schema": "neo_xuyen_cong/v1",
+ "study": "btm-dtd2-ngoai-tru-BVQY175"
+}
