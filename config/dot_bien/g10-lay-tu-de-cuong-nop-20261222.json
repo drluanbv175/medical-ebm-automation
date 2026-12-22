@@ -1,0 +1,173 @@
+{
+ "ghi_chu": "Gói phát hành G10 lấy giả thuyết từ G0, lấy kế hoạch phổ biến, đăng ký và tài liệu tiếng Việt từ đề cương nộp do người viết (22/12/2026, diễn tập trọn chuỗi BTM). Mỗi đột biến phải bị test bắt.",
+ "dot_bien": [
+  {
+   "ma": "DCN-BAN-MAY",
+   "chot": "[G10 từ đề cương nộp] bản máy không là nguồn của chính nó",
+   "tep": "tools/quyet_dinh_da_chot.py",
+   "cu": "    return \"\" if SDC.la_ban_may(p) else _doc(p)\n",
+   "moi": "    return _doc(p)\n",
+   "test": "tests/test_g10_lay_tu_de_cuong_nop_20261222.py"
+  },
+  {
+   "ma": "DCN-GACH-KE",
+   "chot": "[G10 từ đề cương nộp] mục dừng ở đường kẻ và tiêu đề kế",
+   "tep": "tools/quyet_dinh_da_chot.py",
+   "cu": "(?=^#{{1,6}} |^---+ *$|\\Z)\", van, re.M | re.S | re.I)",
+   "moi": "(?=\\Z)\", van, re.M | re.S | re.I)",
+   "test": "tests/test_g10_lay_tu_de_cuong_nop_20261222.py"
+  },
+  {
+   "ma": "DCN-SO-MUC",
+   "chot": "[G10 từ đề cương nộp] bỏ tham chiếu số mục của tài liệu khác",
+   "tep": "tools/quyet_dinh_da_chot.py",
+   "cu": "    than = re.sub(r\" *\\(mục [\\d., và]+\\)|[;,] mục [\\d., và]+(?=\\))\", \"\", than)\n",
+   "moi": "    than = than\n",
+   "test": "tests/test_g10_lay_tu_de_cuong_nop_20261222.py"
+  },
+  {
+   "ma": "DCN-KENH",
+   "chot": "[G10 từ đề cương nộp] cam kết báo cáo chưa phải kế hoạch phổ biến",
+   "tep": "tools/quyet_dinh_da_chot.py",
+   "cu": "    pb = [c for c in cau if _KENH_PHO_BIEN.search(c)]\n",
+   "moi": "    pb = list(cau)\n",
+   "test": "tests/test_g10_lay_tu_de_cuong_nop_20261222.py"
+  },
+  {
+   "ma": "DCN-PI-PHO-BIEN",
+   "chot": "[G10 từ đề cương nộp] lời chủ nhiệm về phổ biến thắng",
+   "tep": "tools/quyet_dinh_da_chot.py",
+   "cu": "    if pb and not _da_khai(meta, \"registration\", \"dissemination\") \\\n",
+   "moi": "    if pb \\\n",
+   "test": "tests/test_g10_lay_tu_de_cuong_nop_20261222.py"
+  },
+  {
+   "ma": "DCN-PI-KT",
+   "chot": "[G10 từ đề cương nộp] kế hoạch chuyển giao chủ nhiệm khai thắng",
+   "tep": "tools/quyet_dinh_da_chot.py",
+   "cu": "            and not co_noi_dung(meta.get(\"knowledge_translation_plan\")):\n",
+   "moi": "            and True:\n",
+   "test": "tests/test_g10_lay_tu_de_cuong_nop_20261222.py"
+  },
+  {
+   "ma": "DCN-DK-BAT-BUOC",
+   "chot": "[G10 từ đề cương nộp] câu tự nguyện chỉ dùng khi G2 chốt không bắt buộc",
+   "tep": "tools/quyet_dinh_da_chot.py",
+   "cu": "    if dk and g2.get(\"registration_required\") is False:\n",
+   "moi": "    if dk:\n",
+   "test": "tests/test_g10_lay_tu_de_cuong_nop_20261222.py"
+  },
+  {
+   "ma": "DCN-PI-TV",
+   "chot": "[G10 từ đề cương nộp] lời chủ nhiệm về tài liệu tiếng Việt thắng",
+   "tep": "tools/quyet_dinh_da_chot.py",
+   "cu": "    if not any(co_noi_dung(meta.get(k)) for k in (\"tai_lieu_tieng_viet\", \"vietnamese_references_not_applicable\",\n",
+   "moi": "    if True or any(co_noi_dung(meta.get(k)) for k in (\"tai_lieu_tieng_viet\", \"vietnamese_references_not_applicable\",\n",
+   "test": "tests/test_g10_lay_tu_de_cuong_nop_20261222.py"
+  },
+  {
+   "ma": "DCN-TV-KHOI",
+   "chot": "[G10 từ đề cương nộp] chỉ lấy khối tiếng Việt",
+   "tep": "tools/quyet_dinh_da_chot.py",
+   "cu": "(?=^\\*\\*|^#|\\Z)\", van, re.M | re.S)",
+   "moi": "(?=^#|\\Z)\", van, re.M | re.S)",
+   "test": "tests/test_g10_lay_tu_de_cuong_nop_20261222.py"
+  },
+  {
+   "ma": "GT-H0H1",
+   "chot": "[G10 từ đề cương nộp] có H0/H1 thì không nói «không kiểm định»",
+   "tep": "tools/quyet_dinh_da_chot.py",
+   "cu": "    if co_noi_dung(g0.get(\"hypothesis_h0\")) or co_noi_dung(g0.get(\"hypothesis_h1\")) \\\n",
+   "moi": "    if False \\\n",
+   "test": "tests/test_g10_lay_tu_de_cuong_nop_20261222.py"
+  },
+  {
+   "ma": "GT-BIEN-THE",
+   "chot": "[G10 từ đề cương nộp] biến thể có câu riêng",
+   "tep": "tools/quyet_dinh_da_chot.py",
+   "cu": "            or BTTK.tra(meta).get(\"cau_gia_thuyet\"):\n",
+   "moi": "            or False:\n",
+   "test": "tests/test_g10_lay_tu_de_cuong_nop_20261222.py"
+  },
+  {
+   "ma": "GT-G0-LOAI",
+   "chot": "[G10 từ đề cương nộp] chỉ khi G0 chốt mô tả",
+   "tep": "tools/quyet_dinh_da_chot.py",
+   "cu": "    if SS.chuan_hoa_hypothesis_type(g0.get(\"test_type\")) != \"descriptive_precision\" \\\n",
+   "moi": "    if False \\\n",
+   "test": "tests/test_g10_lay_tu_de_cuong_nop_20261222.py"
+  },
+  {
+   "ma": "GT-G3-LOAI",
+   "chot": "[G10 từ đề cương nộp] G3 khác loại thì không nói thay",
+   "tep": "tools/quyet_dinh_da_chot.py",
+   "cu": "            or SS.chuan_hoa_hypothesis_type(g3) not in (None, \"descriptive_precision\"):\n",
+   "moi": "            or False:\n",
+   "test": "tests/test_g10_lay_tu_de_cuong_nop_20261222.py"
+  },
+  {
+   "ma": "GT-KHUNG",
+   "chot": "[G10 từ đề cương nộp] thiết kế không dùng khung giả thuyết nói «không áp dụng»",
+   "tep": "tools/quyet_dinh_da_chot.py",
+   "cu": "    if SS.ma_thiet_ke_chuoi(ma_thiet_ke(out_dir, meta)) in SS.THIET_KE_KHONG_KHUNG_GIA_THUYET:\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_g10_lay_tu_de_cuong_nop_20261222.py"
+  },
+  {
+   "ma": "G10L-NGUON",
+   "chot": "[G10 lắp lại] sửa ở tài liệu nguồn thì lắp lại gói",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "*(ctx.tep(k) for k in NGUON_G10), ",
+   "moi": "*(ctx.tep(k) for k in NGUON_G10[:1]), ",
+   "test": "tests/test_y_van_kinh_phi_rut_bai_g10_20261222.py"
+  },
+  {
+   "ma": "G10L-DIEM-CHUNG",
+   "chot": "[G10 lắp lại] tệp điểm chung y văn là nguồn của gói",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "\"DIEM_CHUNG_Y_VAN_{study}.json\", \"DE_CUONG",
+   "moi": "\"DE_CUONG",
+   "test": "tests/test_y_van_kinh_phi_rut_bai_g10_20261222.py"
+  },
+  {
+   "ma": "G10L-DE-CUONG",
+   "chot": "[G10 lắp lại] đề cương nộp là nguồn của gói",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "\"DIEM_CHUNG_Y_VAN_{study}.json\", \"DE_CUONG_NOP_HOI_DONG_{study}.md\")",
+   "moi": "\"DIEM_CHUNG_Y_VAN_{study}.json\")",
+   "test": "tests/test_y_van_kinh_phi_rut_bai_g10_20261222.py"
+  },
+  {
+   "ma": "G10L-BO-LAP",
+   "chot": "[G10 lắp lại] bộ lắp đổi thì lắp lại gói",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "*(TOOLS / k for k in BO_LAP_G10))",
+   "moi": ")",
+   "test": "tests/test_y_van_kinh_phi_rut_bai_g10_20261222.py"
+  },
+  {
+   "ma": "G10L-HO-SO",
+   "chot": "[G10 lắp lại] khoá cấp cao của study_meta đổi thì lắp lại gói",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "    khai = ctx.dau_khai(\"G10\", ca_ho_so=True)\n",
+   "moi": "    khai = ctx.dau_khai(\"G10\")\n",
+   "test": "tests/test_y_van_kinh_phi_rut_bai_g10_20261222.py"
+  },
+  {
+   "ma": "G10L-DAU-SAU",
+   "chot": "[G10 lắp lại] dấu khai sau lượt chạy tính cùng phạm vi, không tự đòi lắp lại mãi",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": ", ca_ho_so=nhan.endswith(CA_HO_SO))",
+   "moi": ")",
+   "test": "tests/test_y_van_kinh_phi_rut_bai_g10_20261222.py"
+  },
+  {
+   "ma": "G10L-CONG-KHAC",
+   "chot": "[G10 lắp lại] khai của cổng khác không tự làm lắp lại gói",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "            lay[\"ho_so\"] = {k: v for k, v in m.items() if k != \"gate_params\"}\n",
+   "moi": "            lay[\"ho_so\"] = dict(m)\n",
+   "test": "tests/test_y_van_kinh_phi_rut_bai_g10_20261222.py"
+  }
+ ]
+}

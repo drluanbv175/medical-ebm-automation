@@ -239,6 +239,9 @@ _G7_TEMPLATE_LITERALS = (
     # 04/10/2026 (soát từng cổng G7-06, bộ quét DÙNG CHUNG G7-AUTO-05/G8-AUTO-04): cờ mà doctrine viet-ban-thao.md bắt
     # gắn cho trích dẫn không xác minh được — «KHÔNG để lọt vào bản nộp» — trước ngày này không họ nhãn nào bắt.
     "[TRÍCH DẪN CHƯA XÁC MINH",
+    # 22/12/2026 (L39): «[1] [Tác giả] et al. …» từng qua cả G7-AUTO-05 lẫn G8-AUTO-04 — danh mục thiếu tên tác giả là
+    # chưa soạn xong
+    "[Tác giả]",
     # 05/10/2026 (điều phối G7↔G8): dòng chỉ dẫn «> • …» của khuôn G7 không mang nhãn — trước đây chỉ dòng ĐẦU mỗi khối
     # bị bắt, các gạch đầu dòng sau (kể cả «Dùng agent `kiem-chung-trich-dan`») lọt vào bản thảo «đã soạn xong».
     "chứa TOÀN BỘ placeholder",
@@ -258,6 +261,10 @@ _G7_TEMPLATE_PATTERNS: Sequence[tuple[str, Any]] = (
     ("cụm «KẾT QUẢ THẬT» của khuôn G7", re.compile(r"KẾT QUẢ THẬT")),
     ("chú thích khuôn trong tiêu đề mục", re.compile(r"\*\((?:ước tính:[^)\n]*|điền thủ công)\)\*", re.IGNORECASE)),
     ("trỏ tệp bảng nội bộ của G6", re.compile(r"\(Xem file Table\d*\.docx", re.IGNORECASE)),
+    # 22/12/2026 (diễn tập BTM): «Theo G0_KHOANG_TRONG (25/10/2026): …», «đã chốt ở gate_params.G0.intervention» lọt
+    # nguyên từ lời khai vào Tóm tắt và Phương pháp — bộ sinh gỡ (`bo_dau_vet_noi_bo_g7`), đây là lưới đỡ
+    ("dấu vết nội bộ (khoá máy, mã sổ quyết định)",
+     re.compile(r"\bgate_params\b|\bG\d+_[A-Z]+_[A-Z_]+\s*\(\d{1,2}/\d{1,2}/\d{4}\)")),
 )
 # Đường kẻ ngang Markdown («---», «***», «___» đứng riêng một dòng) — không phải ô trống.
 _HR_LINE_RE = re.compile(r"^\s{0,3}(?:-{3,}|\*{3,}|_{3,})\s*$")
@@ -611,9 +618,15 @@ def scan_internal_traces(manuscript: str) -> list[str]:
 
 def _chuan_kc(text: Any) -> str:
     """Chuẩn hoá để so một KẾT CỤC: NFC, chữ thường, bỏ đánh dấu Markdown/backtick, dấu thanh kiểu cũ/mới về một kiểu
-    (khoá → khóa), gọn khoảng trắng và dấu câu hai đầu."""
-    t = _nfc(text).casefold()
-    t = re.sub(r"[*_`>#|]", " ", t)
+    (khoá → khóa), gọn khoảng trắng và dấu câu hai đầu.
+
+    22/12/2026 (diễn tập trọn chuỗi BTM): bỏ chú thích mã biến «(biến XN_DU)» — tên trường của cơ sở dữ liệu, bản thảo
+    gửi tạp chí không mang; để lại thì bản thảo nêu ĐÚNG kết cục chính vẫn bị chặn là «không có mặt».
+    Cùng ngày (diễn tập C1a): G1 ghi «… (biến X, Phần 3 phiếu)», SAP ghi «… (biến X), Phần 3 phiếu» — cùng chữ, khác
+    chỗ đóng ngoặc ⇒ bị chặn là «báo cáo kết quả chọn lọc». Mã biến bỏ ở cả hai cách viết; ngoặc, phẩy, gạch dài chỉ là
+    dấu ngắt nên không tham gia so. CHỮ vẫn phải khớp liền mạch."""
+    t = re.sub(r"\((?:biến|variable)\s+[\w`*]+\s*([,;)])", r" \1 ", _nfc(text).casefold())
+    t = re.sub(r"[*_`>#|(),;:—–“”\"]", " ", t)
     for cu, moi in (("oá", "óa"), ("oà", "òa"), ("oả", "ỏa"), ("oã", "õa"), ("oạ", "ọa"),
                     ("uý", "úy"), ("uỳ", "ùy"), ("uỷ", "ủy"), ("uỹ", "ũy"), ("uỵ", "ụy")):
         t = t.replace(cu, moi)
@@ -1412,9 +1425,17 @@ def evaluate_g8_quality(
     ))
 
     # ── G8-AUTO-05 — báo cáo kết quả chọn lọc ──────────────────────────────
+    # 22/12/2026: chưa khai riêng ở G8 thì lấy kết cục chính đã chốt ở G1 — cùng một quyết định, không hỏi lại. SAP §2
+    # vẫn là mốc đối chiếu, nên G1 lệch SAP vẫn bị chặn như khi khai tay.
+    khai_g8 = str(g8.get("primary_outcome") or "")
+    po_g1 = _gp_cong(meta, "G1").get("primary_outcome")
+    ten_g1 = str((po_g1.get("name") if isinstance(po_g1, Mapping) else po_g1) or "")
+    tu_g1 = not _present(khai_g8) and _present(ten_g1)
     outcome_status, outcome_evidence = primary_outcome_consistency(
-        sap_text, manuscript_text, str(g8.get("primary_outcome") or ""), design_code
+        sap_text, manuscript_text, ten_g1 if tu_g1 else khai_g8, design_code
     )
+    if tu_g1:
+        outcome_evidence += " — kết cục lấy từ gate_params.G1 (chưa khai riêng ở G8)"
     automatic.append(_criterion(
         "G8-AUTO-05",
         "Kết cục chính trong bản thảo khớp kết cục đã định trước ở SAP",

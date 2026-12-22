@@ -55,7 +55,7 @@ Nhiệm vụ có điều kiện không áp dụng cho thiết kế ⇒ ghi lý d
 
 ## 4. Công cụ thật của cổng
 - Công cụ `tools/dinh_nghia_thay_the.py` (kiểm) — đầu ra của `thiet-ke-nghien-cuu`: SAP §9 ghi định nghĩa thay thế cụ thể kèm căn cứ, không còn dòng chung; chốt kiểm `tests/test_g6_tu_dong_khong_viec_tay_20261122.py`; nguyên tắc: đạt chuẩn định trước.
-- Công cụ `tools/hop_dong_sap.py` (kiểm, 23/11/2026) — đầu ra của `thiet-ke-nghien-cuu`: hợp đồng SAP máy đọc `G4_SAP_CONTRACT_<mã>.json` khớp văn bản SAP và băm nằm trong chứng chỉ khoá (`python3 tools/hop_dong_sap.py kiem --study <mã>`); thiếu/cũ/lệch ⇒ G4-AUTO-13 REVIEW, SAP chưa ký được; chốt kiểm `tools/g4_quality_gate.py`; nguyên tắc: kiểm chứng khách quan · đạt chuẩn định trước.
+- Công cụ `tools/hop_dong_sap.py` (kiểm, 23/11/2026) — đầu ra của `thiet-ke-nghien-cuu`: hợp đồng SAP máy đọc `G4_SAP_CONTRACT_<mã>.json` khớp văn bản SAP và băm nằm trong chứng chỉ khoá (`python3 tools/hop_dong_sap.py kiem --study <mã>`); thiếu/cũ/lệch, hoặc số phiên bản ở tiêu đề · PHẦN 1 · dòng cuối PHẦN 2 · chứng chỉ khoá không trùng nhau (22/12/2026) ⇒ G4-AUTO-13 REVIEW, SAP chưa ký được; chốt kiểm `tools/g4_quality_gate.py`; nguyên tắc: kiểm chứng khách quan · đạt chuẩn định trước.
 - Công cụ `tools/du_bao_sai_lech.py` (kiểm, 08/12/2026) — đầu ra của `thiet-ke-nghien-cuu`: chạy `python3 tools/du_bao_sai_lech.py --study <mã>` trước khi trình ký; miền D7 (chọn kết quả báo cáo) có tín hiệu cho tới khi SAP `PASS_G4_SAP_LOCKED` — đúng kỳ vọng; miền khác ở `khoang_trong` ⇒ trả G1/G4 sửa tại nguồn; `chua_dinh_luong` ⇒ đối chiếu mục phân tích độ nhạy của SAP. Không phán mức nguy cơ thay người. Chốt kiểm `tests/test_du_bao_sai_lech_20261208.py`.
 - `python3 tools/run_g4_auto.py --study <mã> [--regenerate-sap]`
   Chạy lại khi SAP ĐÃ BIÊN TẬP ⇒ bộ sinh GIỮ NGUYÊN SAP từng byte (không đè `.docx` chuẩn), vẫn ghi lại
@@ -137,6 +137,8 @@ trỏ `nguon_bat_dong` = id biên bản đánh giá.
    nhiệm cổng» từ `hoi_dong_cong.py trach-nhiem --ghi` (mục 4b).
 
 ## 7. Lưu ý riêng của cổng G4
+- **Bản SAP người đã biên tập (22/12/2026):** bộ sinh giữ bản đó và thoát mã 2; `run_pipeline.py` coi là xong phần máy khi checkpoint đã làm mới và thiết kế/N không đổi, rồi đi tiếp theo chấm sống. Đầu vào ĐÃ đổi ⇒ dừng: cập nhật SAP tại nguồn trước.
+- **Cổng đang KHOÁ mà thượng nguồn mới hơn (22/12/2026):** KHÔNG sinh lại, KHÔNG mở khoá chỉ để hết «cũ». Đo lại chuẩn khoá trên thượng nguồn hiện tại: `python3 tools/so_khoa.py ghi-can-cu --study <mã> --cong G4 --ghi --vai he_thong --ma so_khoa` (`chay_xuyen_suot.py` tự chạy trước khi mời ký và trước khi lắp G10). Đạt ⇒ độ tươi tính theo lần đo lại; không đạt ⇒ nội dung khoá không còn đứng vững với cổng trước: mở phiên bản mới qua CAPA, sửa tại nguồn.
 - Khoá được khi §1/§2/§4/§5/§9/§10 hết «[CẦN»; RCT bắt buộc §13–§15 (giữa kỳ & quy tắc dừng · DMC · tổn hại/ngừng/tuân thủ).
 - Khung §12 theo cách N được quyết định (power/chính xác/không power/định tính).
 - Ký sau `data_lock_date` phải có dòng «SAP AMENDMENT».

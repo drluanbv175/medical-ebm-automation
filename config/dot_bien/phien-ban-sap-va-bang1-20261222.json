@@ -1,0 +1,141 @@
+{
+ "ghi_chu": "Số phiên bản SAP ở bốn chỗ phải trùng nhau, Bảng 1 đủ biến SAP §11 (22/12/2026, hai lỗi L6 và B1 đo trên hồ sơ C1a); kèm chốt kế hoạch quản lý dữ liệu không cũ hơn từ điển. Mỗi đột biến phải bị test bắt.",
+ "dot_bien": [
+  {
+   "ma": "PBS-LECH-BANG",
+   "chot": "[SAP G4] bảng thông tin lệch số phiên bản bị nêu",
+   "tep": "tools/hop_dong_sap.py",
+   "cu": "    cho = ((\"bảng thông tin (PHẦN 1)\", dong_dau(PHIEN_BAN_BANG, vb)),",
+   "moi": "    cho = ((\"bảng thông tin (PHẦN 1)\", None),",
+   "test": "tests/test_phien_ban_sap_va_bang1_20261222.py"
+  },
+  {
+   "ma": "PBS-LECH-LICH-SU",
+   "chot": "[SAP G4] dòng cuối lịch sử lệch số phiên bản bị nêu",
+   "tep": "tools/hop_dong_sap.py",
+   "cu": "ls[-1] if ls else None),\n           (\"chứng chỉ",
+   "moi": "ls[0] if ls else None),\n           (\"chứng chỉ",
+   "test": "tests/test_phien_ban_sap_va_bang1_20261222.py"
+  },
+  {
+   "ma": "PBS-LECH-CHUNG-CHI",
+   "chot": "[SAP G4] chứng chỉ khoá lệch số phiên bản bị nêu",
+   "tep": "tools/hop_dong_sap.py",
+   "cu": "(\"chứng chỉ khoá (PHẦN 5)\", cc.group(2) if cc else None))",
+   "moi": "(\"chứng chỉ khoá (PHẦN 5)\", None))",
+   "test": "tests/test_phien_ban_sap_va_bang1_20261222.py"
+  },
+  {
+   "ma": "PBS-CONG-G4",
+   "chot": "[SAP G4] G4-AUTO-13 không cho ký chứng chỉ sai số phiên bản",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "        elif lech_pb := HD.lech_phien_ban(artifact_text):",
+   "moi": "        elif lech_pb := []:",
+   "test": "tests/test_phien_ban_sap_va_bang1_20261222.py"
+  },
+  {
+   "ma": "PBS-DONG-BO",
+   "chot": "[SAP G4] lập hợp đồng lấy số ở chứng chỉ theo tiêu đề",
+   "tep": "tools/hop_dong_sap.py",
+   "cu": "    sap_text = dong_bo_phien_ban_chung_chi(sap_text)\n",
+   "moi": "    sap_text = str(sap_text)\n",
+   "test": "tests/test_phien_ban_sap_va_bang1_20261222.py"
+  },
+  {
+   "ma": "PBS-NQ-CHUNG-CHI",
+   "chot": "[xuyên cổng] trục mô tả thiết kế nêu chứng chỉ lệch phiên bản",
+   "tep": "tools/nhat_quan_xuyen_cong.py",
+   "cu": "        lech_khac = [x for x in HD.lech_phien_ban(van_sap) if \"lịch sử\" not in x]",
+   "moi": "        lech_khac: List[str] = []",
+   "test": "tests/test_phien_ban_sap_va_bang1_20261222.py"
+  },
+  {
+   "ma": "PBS-NQ-BAN-NOP",
+   "chot": "[xuyên cổng] bản kế hoạch phân tích nộp Hội đồng lệch phiên bản bị nêu",
+   "tep": "tools/nhat_quan_xuyen_cong.py",
+   "cu": "            if kh != tieu_de:\n",
+   "moi": "            if not kh:\n",
+   "test": "tests/test_phien_ban_sap_va_bang1_20261222.py"
+  },
+  {
+   "ma": "PBS-MOT-NGUON",
+   "chot": "[SAP G4] SAP sinh tự động lấy bốn số phiên bản từ một hằng",
+   "tep": "tools/run_g4_auto.py",
+   "cu": "SAP LOCK CERTIFICATE — PHIÊN BẢN {PHIEN_BAN_SAP_DAU} ",
+   "moi": "SAP LOCK CERTIFICATE — PHIÊN BẢN 1.0 ",
+   "test": "tests/test_phien_ban_sap_va_bang1_20261222.py"
+  },
+  {
+   "ma": "B1-THU-TRONG-TUAN",
+   "chot": "[Bảng 1] mã thứ trong tuần là biến mô tả, ngày tháng thì không",
+   "tep": "tools/run_stats_analysis.py",
+   "cu": "    return not ma\n\n\ndef bien_bang1_mo_ta",
+   "moi": "    return True\n\n\ndef bien_bang1_mo_ta",
+   "test": "tests/test_phien_ban_sap_va_bang1_20261222.py"
+  },
+  {
+   "ma": "B1-NGAY-SERIAL",
+   "chot": "[Bảng 1] số sê-ri ngày và số lẻ không bị coi là mã phân loại",
+   "tep": "tools/run_stats_analysis.py",
+   "cu": "s.nunique() <= 10 and bool((s.astype(float) % 1 == 0).all())",
+   "moi": "s.nunique() <= 10000",
+   "test": "tests/test_phien_ban_sap_va_bang1_20261222.py"
+  },
+  {
+   "ma": "B1-NEU-TEN",
+   "chot": "[Bảng 1] biến SAP khai mà không vào bảng được nêu tên",
+   "tep": "tools/run_stats_analysis.py",
+   "cu": "            thieu_t1 = [c for c in vars_for_t1 if c not in bien_t1 and c != args.outcome] if args.vars.strip() else []",
+   "moi": "            thieu_t1: list = []",
+   "test": "tests/test_phien_ban_sap_va_bang1_20261222.py"
+  },
+  {
+   "ma": "PBS-NQ-HOP-DONG",
+   "chot": "[xuyên cổng] trục mô tả thiết kế đọc tệp SAP, chạy được khi đề tài đã lập hợp đồng",
+   "tep": "tools/nhat_quan_xuyen_cong.py",
+   "cu": "HD.lech_phien_ban(van_sap)",
+   "moi": "HD.lech_phien_ban(sap_text)",
+   "test": "tests/test_phien_ban_sap_va_bang1_20261222.py"
+  },
+  {
+   "ma": "DMP-TD-THIEU",
+   "chot": "[DMP G5] biến có trong từ điển mà DMP thiếu luật bị nêu tên",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "    if thieu := [v for v in luat if v not in trong_dmp]:",
+   "moi": "    if thieu := [v for v in luat if v is None]:",
+   "test": "tests/test_g5_dmp_luat_tu_tu_dien_20261016.py"
+  },
+  {
+   "ma": "DMP-TD-THUA",
+   "chot": "[DMP G5] biến đã bỏ khỏi từ điển mà DMP còn luật bị nêu tên",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "    if thua := [v for v in trong_dmp if v not in ten]:",
+   "moi": "    if thua := [v for v in trong_dmp if v is None]:",
+   "test": "tests/test_g5_dmp_luat_tu_tu_dien_20261016.py"
+  },
+  {
+   "ma": "DMP-TD-BAT-BUOC",
+   "chot": "[DMP G5] bắt buộc khác từ điển bị nêu",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "(\"bắt buộc\" in r[3]) != (\"bắt buộc\" in trong_dmp[v]) or ",
+   "moi": "False or ",
+   "test": "tests/test_g5_dmp_luat_tu_tu_dien_20261016.py"
+  },
+  {
+   "ma": "DMP-TD-DIEU-KIEN",
+   "chot": "[DMP G5] điều kiện hiện khác từ điển bị nêu",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "        or (dk[v] and dk[v] not in trong_dmp[v]))]",
+   "moi": "        )]",
+   "test": "tests/test_g5_dmp_luat_tu_tu_dien_20261016.py"
+  },
+  {
+   "ma": "DMP-TD-CONG",
+   "chot": "[DMP G5] G5-AUTO-03 báo khi DMP cũ hơn từ điển",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "    elif lech_td := dmp_lech_tu_dien(dmp_text, dictionary_path):",
+   "moi": "    elif lech_td := []:",
+   "test": "tests/test_g5_dong_quyet_dinh_20261208.py"
+  }
+ ]
+}

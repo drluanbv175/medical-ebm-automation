@@ -12,19 +12,22 @@ các bước đó trước đây chỉ nằm trong bộ giả lập (`gia_lap_tr
   chay  tự làm liên tiếp mọi bước MÁY làm được, dừng khi gặp việc không phải của máy, in đúng một việc kế tiếp:
           👤 người   nộp Hội đồng, ký, xác nhận, đưa dữ liệu, giải quyết truy vấn (mã 10)
           🤖 agent   viết/sửa nội dung bằng agent chuyên trách rồi chạy lại lệnh này (mã 11)
-          💰 chi phí gọi Claude API có tính phí — chỉ in ước tính, KHÔNG BAO GIỜ tự gọi (mã 12)
+          💰 chi phí gọi Claude API có tính phí — in ước tính rồi dừng; chỉ gọi khi lệnh mang lời duyệt chi (mã 12)
         Chuỗi đã xong ⇒ mã 0; một bước hỏng hoặc không đo được ⇒ mã 1.
 
 GIỚI HẠN CỐ Ý (có test canh): công cụ KHÔNG ký (`approve_gate.py`), KHÔNG khoá dữ liệu thay người (không truyền cờ
-`--confirm-*`), KHÔNG ghi duyệt đặc tả, KHÔNG điền `study_meta.json`, KHÔNG dùng cờ bỏ qua `--i-know-*`, KHÔNG truyền
-`--goi-api`. Cổng đã khoá không bao giờ được sinh lại. Dữ liệu chỉ được nhận khi mọi cổng G0–G4 đã khoá; phép chặn của
-`import_real_dataset.py` vẫn là lớp thứ hai. Biên nhận ở `state/xuyen_suot/<mã>.json` chỉ có mã bước, mã thoát và
-SHA-256 — không có giá trị dữ liệu.
+`--confirm-*`), KHÔNG ghi duyệt đặc tả, KHÔNG điền `study_meta.json`, KHÔNG dùng cờ bỏ qua `--i-know-*`.
+`--goi-api` chỉ được truyền cho ĐÚNG MỘT công cụ (phản biện độc lập G8) và chỉ khi lệnh mang `--duyet-chi "<nguyên văn
+lời bác sĩ, có mức USD>"`; tổng ước chi theo cùng một lời duyệt không vượt mức đó, mỗi lượt ghi sổ TRƯỚC khi gọi.
+Cổng đã khoá không bao giờ được sinh lại. Dữ liệu chỉ được nhận khi mọi cổng G0–G4 đã khoá; phép chặn của
+`import_real_dataset.py` vẫn là lớp thứ hai. Biên nhận ở `state/xuyen_suot/<mã>.json` chỉ có mã bước, mã thoát,
+SHA-256 và sổ chi API (lời duyệt, mức, ước chi từng lượt) — không có giá trị dữ liệu.
 
 Dùng:
   python tools/chay_xuyen_suot.py xem  --study <mã>
   python tools/chay_xuyen_suot.py chay --study <mã> [--topic "<chủ đề>"]
   python tools/chay_xuyen_suot.py chay --study <mã> --du-lieu lan1.xlsx --du-lieu-lan-2 lan2.xlsx
+  python tools/chay_xuyen_suot.py chay --study <mã> --duyet-chi "Duyệt chi phản biện G8 tối đa <số> USD"
 
 Cần bác sĩ kiểm chứng.
 """
@@ -40,7 +43,7 @@ import shlex
 import subprocess
 import sys
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import date, datetime
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
 
@@ -63,6 +66,9 @@ CONG_GIAY = ("G0", "G1", "G2", "G3", "G4")  # sinh được trước khi có d�
 TRAN_BUOC = 60  # chặn vòng lặp vô hạn nếu một phép đo không bao giờ đổi
 CO_CAM = ("--goi-api", "--ap-dung-duyet", "--i-know", "--confirm-", "--no-validate")
 CONG_CU_CAM = ("approve_gate.py", "lock_analysis_dataset.py", "trinh_ky_cong.py")
+CONG_CU_TINH_PHI = "phan_bien_doc_lap_api.py"  # công cụ tính phí duy nhất chuỗi được gọi — khi có lời duyệt chi
+#: mức tiền trong lời duyệt: «2,5 USD», «$3», «3 đô»
+_MUC_CHI_RE = re.compile(r"\$\s*(\d+(?:[.,]\d+)?)|(\d+(?:[.,]\d+)?)\s*(?:USD|\$|đô)", re.IGNORECASE)
 
 #: Agent soạn/sửa nội dung của từng cổng (điều phối cổng giao tiếp cho agent chuyên trách).
 AGENT_CONG = {g: f"dieu-phoi-{g.lower()}" for g in (f"G{i}" for i in range(11))}
@@ -81,6 +87,10 @@ XAC_NHAN_KHOA = (
     ("--confirm-audit-trail-reviewed", "đã rà nhật ký thay đổi"),
 )
 
+#: Chuẩn RECORD đòi hai điều này cho dữ liệu trích từ hồ sơ thường quy (mục 12.1 và 6.2) — chỉ người có mặt mới biết.
+KHAI_RECORD = (("routine_database_access", "ai được truy cập cơ sở dữ liệu bệnh viện, mức nào"),
+               ("routine_code_validation", "mã bệnh/mã thuốc đã được kiểm định bằng cách nào"))
+
 
 @dataclass
 class Buoc:
@@ -95,6 +105,7 @@ class Buoc:
     dau_vao: List[Path] = field(default_factory=list)
     dau_ra: List[Path] = field(default_factory=list)
     khai: Dict[str, str] = field(default_factory=dict)  # dấu phần khai trong study_meta.json mà bước này dùng
+    uoc_usd: Optional[float] = None  # bước tính phí: ước chi của lượt gọi
 
     def xuat(self) -> Dict[str, Any]:
         return {"ma": self.ma, "cong": self.cong, "loai": self.loai, "viec": self.viec,
@@ -129,20 +140,43 @@ def dong_lenh(lenh: Sequence[str], python: Optional[str] = None) -> str:
     return f"cd {shlex.quote(str(BASE))} && " + " ".join(shlex.quote(str(x)) for x in dau)
 
 
-def kiem_lenh_duoc_phep(lenh: Sequence[str]) -> None:
-    """Rào cuối trước khi thi hành: công cụ ký/khoá/duyệt và cờ xác nhận/bỏ qua/tính phí không bao giờ được máy gọi."""
+@dataclass(frozen=True)
+class DuyetChi:
+    """Lời duyệt chi NGUYÊN VĂN của bác sĩ và mức USD đọc từ chính lời đó (nêu nhiều số ⇒ lấy số nhỏ nhất)."""
+
+    loi: str
+    tran_usd: float
+
+    @classmethod
+    def doc(cls, loi: Optional[str]) -> Optional["DuyetChi"]:
+        if loi is None:
+            return None
+        so = [float((a or b).replace(",", ".")) for a, b in _MUC_CHI_RE.findall(loi)]
+        if not so or min(so) <= 0:
+            raise ValueError("--duyet-chi phải là nguyên văn lời duyệt của bác sĩ và có mức tiền, vd «tối đa 3 USD»")
+        return cls(loi.strip(), min(so))
+
+
+def kiem_lenh_duoc_phep(lenh: Sequence[str], duyet_chi: Optional[DuyetChi] = None) -> None:
+    """Rào cuối trước khi thi hành: công cụ ký/khoá/duyệt và cờ xác nhận/bỏ qua/tính phí không bao giờ được máy gọi.
+    Ngoại lệ duy nhất: phản biện độc lập G8 với `--goi-api` khi có lời duyệt chi — đúng khuôn tham số, không thêm gì."""
     if not lenh or lenh[0] in CONG_CU_CAM:
         raise PermissionError(f"công cụ dành cho người: {lenh[0] if lenh else '(trống)'}")
-    if len(lenh) > 1 and lenh[1] == "duyet":
-        raise PermissionError(f"lệnh duyệt dành cho người: {lenh[0]} duyet")
+    if len(lenh) > 1 and lenh[1] in ("duyet", "chot"):
+        raise PermissionError(f"lệnh duyệt dành cho người: {lenh[0]} {lenh[1]}")
+    if lenh[0] == "so_khoa.py" and list(lenh[1:2]) != ["ghi-can-cu"]:  # đo lại chuẩn khoá; không mở, không khoá
+        raise PermissionError(f"sổ khoá: chuỗi chỉ được đo lại chuẩn khoá, không {' '.join(map(str, lenh[1:2]))}")
     xau = [x for x in lenh[1:] if str(x).startswith(CO_CAM)]
+    if duyet_chi and lenh[0] == CONG_CU_TINH_PHI and lenh[1:2] == ["--study"] and list(lenh[3:]) in (
+            ["--goi-api"], ["--tham-tra-lai", "--goi-api"]):
+        return
     if xau:
         raise PermissionError(f"cờ dành cho người: {', '.join(xau)}")
 
 
-def chay_that(lenh: Sequence[str], timeout: int = 7200) -> Tuple[int, str]:
+def chay_that(lenh: Sequence[str], timeout: int = 7200, duyet_chi: Optional[DuyetChi] = None) -> Tuple[int, str]:
     """Chạy một công cụ của kho; trả (mã thoát, đầu ra gộp). Hết giờ ⇒ 124."""
-    kiem_lenh_duoc_phep(lenh)
+    kiem_lenh_duoc_phep(lenh, duyet_chi)
     env = {**os.environ, "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8"}
     try:
         r = subprocess.run([sys.executable, str(TOOLS / lenh[0]), *map(str, lenh[1:])], cwd=str(BASE), env=env,
@@ -155,6 +189,8 @@ def chay_that(lenh: Sequence[str], timeout: int = 7200) -> Tuple[int, str]:
 BIEN_NHAN_A12 = ("A12_RETRACTION_RECEIPT.json", "A12_METADATA_RECEIPT.json")
 RUT_BAI_XAU = ("retracted", "expression_of_concern", "unresolved")
 GOC_XAU = ("unresolved",)
+#: Lượt kiểm rút bài không lấy được bản ghi thì sau ngần này giờ mới tra lại (đủ thưa để không lắp lại gói mỗi lượt gọi)
+THU_LAI_RUT_BAI_GIO = 12
 
 
 class SoBienNhan:
@@ -168,6 +204,20 @@ class SoBienNhan:
         self.d[b.ma] = {"ma_thoat": ma, "luc": datetime.now().astimezone().isoformat(timespec="seconds"),
                         "dau_vao": {**{p.name: bam(p) for p in b.dau_vao}, **b.khai},
                         "dau_ra": {p.name: bam(p) for p in b.dau_ra}}
+        self._luu()
+
+    def da_chi(self, duyet: "DuyetChi") -> float:
+        """Tổng ước chi của mọi lượt gọi API đã ghi theo ĐÚNG lời duyệt này."""
+        return sum(float(x.get("uoc_usd") or 0) for x in self.d.get("chi_api") or [] if x.get("loi_duyet") == duyet.loi)
+
+    def ghi_chi(self, ma_buoc: str, duyet: "DuyetChi", uoc_usd: float) -> None:
+        """Ghi lượt chi TRƯỚC khi gọi: lượt gọi hỏng giữa chừng vẫn tính vào mức đã duyệt, không chi lặp."""
+        self.d.setdefault("chi_api", []).append({
+            "buoc": ma_buoc, "luc": datetime.now().astimezone().isoformat(timespec="seconds"),
+            "loi_duyet": duyet.loi, "tran_usd": duyet.tran_usd, "uoc_usd": round(uoc_usd, 3)})
+        self._luu()
+
+    def _luu(self) -> None:
         self.p.parent.mkdir(parents=True, exist_ok=True)
         tam = self.p.with_suffix(".tmp")
         tam.write_text(json.dumps(self.d, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
@@ -188,24 +238,31 @@ class SoBienNhan:
 
 
 # ───────────────────────────────────────────────────────────────────────────── bối cảnh + các phép đo
+CA_HO_SO = "+ho_so"  # đuôi khoá của dấu khai tính cả các khoá cấp cao của study_meta
+
+
 class NguCanh:
     """Mọi phép đo của một lượt. Test thay từng hàm; mặc định là bộ đo thật của kho."""
 
     def __init__(self, study: str, *, exports: Optional[Path] = None, topic: Optional[str] = None,
                  du_lieu: Optional[Path] = None, du_lieu_2: Optional[Path] = None,
                  giai_truy_van: Optional[Path] = None, so: Optional[SoBienNhan] = None,
-                 chay: Callable[[Sequence[str]], Tuple[int, str]] = chay_that):
+                 chay: Callable[..., Tuple[int, str]] = chay_that, duyet_chi: Optional[DuyetChi] = None,
+                 tep_kem: Sequence[Path] = ()):
         if not re.fullmatch(r"[A-Za-z0-9._-]+", study) or study in (".", ".."):
             raise ValueError("--study chỉ nhận chữ không dấu, số và ._-")
         self.study = study
         self.a12_truoc: Dict[str, bytes] = {}
         self.da_dung_giay = False
+        self.da_do_khoa: Dict[str, List[str]] = {}  # cổng khoá đã đo lại trong lượt này → lý do nếu chưa ghi được mốc
         self.exports = Path(exports) if exports else BASE / "exports"
         self.out = self.exports / study
         self.topic = topic
         self.du_lieu, self.du_lieu_2, self.giai_truy_van = du_lieu, du_lieu_2, giai_truy_van
         self.so = so or SoBienNhan(BASE / "state" / "xuyen_suot" / f"{study}.json")
         self.chay = chay
+        self.duyet_chi = duyet_chi
+        self.tep_kem = list(tep_kem)
 
     def tep(self, ten: str) -> Path:
         return self.out / ten.format(study=self.study)
@@ -216,13 +273,16 @@ class NguCanh:
     def tham_so(self, gate: str, khoa: str) -> Any:
         return ((self.meta().get("gate_params") or {}).get(gate) or {}).get(khoa)
 
-    def dau_khai(self, *cong: str) -> Dict[str, str]:
-        """Dấu của phần người khai cho các cổng này (gate_params + tên đề tài) — đổi thì tài liệu cổng phải sinh lại."""
+    def dau_khai(self, *cong: str, ca_ho_so: bool = False) -> Dict[str, str]:
+        """Dấu của phần người khai cho các cổng này (gate_params + tên đề tài) — đổi thì tài liệu cổng phải sinh lại.
+        `ca_ho_so`: tính cả mọi khoá cấp cao của study_meta (đề cương lắp cuối đọc chúng)."""
         m = self.meta()
         gp = m.get("gate_params") or {}
         lay = {"gate_params": {g: gp.get(g) for g in cong}, "title": m.get("title"), "query_en": m.get("query_en")}
+        if ca_ho_so:
+            lay["ho_so"] = {k: v for k, v in m.items() if k != "gate_params"}
         van = json.dumps(lay, ensure_ascii=False, sort_keys=True)
-        return {f"khai:{'-'.join(cong)}": hashlib.sha256(van.encode("utf-8")).hexdigest()}
+        return {f"khai:{'-'.join(cong)}{CA_HO_SO if ca_ho_so else ''}": hashlib.sha256(van.encode("utf-8")).hexdigest()}
 
     def sinh_truoc_khoa(self, gate: str) -> bool:
         """Tài liệu cổng được dựng TRƯỚC khi khoá dữ liệu (khung dựng sớm) — so ngày ghi trong tệp, trùng ngày thì so
@@ -242,6 +302,26 @@ class NguCanh:
         import buoc_dang_mo as BDM  # noqa: PLC0415 — nạp muộn (mô-đun lớn)
 
         return BDM.phan_tich(self.study, self.out)
+
+    def cong_cu_ky(self) -> Dict[str, str]:
+        """{cổng: lý do} của cổng có checkpoint sinh TRƯỚC thượng nguồn — cùng phép đo mà tiêu chí độ tươi của G10 dùng
+        để chặn gói phát hành, nên phải sạch từ trước khi mời người ký."""
+        import pipeline_freshness as PF  # noqa: PLC0415
+
+        return {str(i["gate"]): str(i["reason"]) for i in PF.find_stale_gates(self.out) if i.get("kind") == "stale"}
+
+    def dang_khoa_so(self, gate: str) -> bool:
+        """Cổng đang KHOÁ trong sổ khoá của đề tài ⇒ không sinh lại tại chỗ được, chỉ đo lại chuẩn khoá."""
+        import so_khoa as SK  # noqa: PLC0415
+
+        return SK.chan_ghi_cong_khoa(self.out, gate) is not None
+
+    def canh_bao_khoa(self, gate: str) -> List[str]:
+        """Cảnh báo của sổ khoá về đúng cổng này (chờ chấm sống lại, căn cứ đổi sau khoá, khoá bị phá…)."""
+        import so_khoa as SK  # noqa: PLC0415
+
+        kq = SK.kiem(self.out / "qms", self.out)
+        return [x for x in (*kq["do"], *kq["vang"]) if x.startswith((f"{gate}:", f"{gate} v"))]
 
     def lenh_cong(self, gate: str) -> Optional[List[str]]:
         """Lệnh sinh một cổng, kèm tham số khôi phục từ hồ sơ — đúng bộ dựng lệnh của run_pipeline."""
@@ -272,11 +352,153 @@ class NguCanh:
         ra = [f"hồ sơ vận hành: {x}" for x in vh.get("issues") or []]
         if not vh.get("valid") and not ra:
             ra.append("hồ sơ vận hành chưa đạt")
+        ra += self.thieu_thoi_gian_thu_thap()
         try:
             dmp = self.tep("G5_A6_DATA_MGMT_{study}.md").read_text(encoding="utf-8")
         except (OSError, UnicodeDecodeError):
             return ra + ["không đọc được kế hoạch quản lý dữ liệu"]
         return ra + [f"kế hoạch quản lý dữ liệu: {x}" for x in G5Q.dmp_chua_hoan_tat_khi_khoa(dmp)]
+
+    def thieu_thoi_gian_thu_thap(self) -> List[str]:
+        """Ngày bắt đầu/kết thúc thu thập THẬT — bản thảo G7 dùng cho mục Phương pháp; G5 khoá rồi mới khai thì muộn."""
+        khai = self.tham_so("G5", "thoi_gian_thu_thap")
+        try:
+            tu, den = (date.fromisoformat(str((khai or {}).get(k))) for k in ("tu", "den"))
+            if tu <= den:
+                return []
+        except (AttributeError, ValueError):
+            pass
+        return ['ngày bắt đầu và kết thúc thu thập thật: study_meta.json → gate_params.G5.thoi_gian_thu_thap = '
+                '{"tu": "<YYYY-MM-DD>", "den": "<YYYY-MM-DD>"} (bản thảo dùng ở mục Phương pháp)']
+
+    def so_dong_mau(self) -> int:
+        """Số hàng có kiểm tra nhập của mẫu Excel: đủ cỡ mẫu G3 cộng một nửa (người từ chối, phiếu hỏng), tròn trăm."""
+        g3 = _doc_json(self.out / "G3_checkpoint.json")
+        n = max([1000.0] + [float(g3[k]) * 1.5 for k in ("confirmed_n", "n_adjusted", "n_total")
+                            if isinstance(g3.get(k), (int, float)) and not isinstance(g3.get(k), bool)])
+        return min(20000, int(-(-n // 100) * 100))
+
+    def mau_khop(self, p: Path) -> Optional[bool]:
+        """Mẫu nhập liệu sinh từ đúng từ điển hiện tại? None = không đọc được dấu."""
+        import nhap_lieu_excel as NLE  # noqa: PLC0415
+
+        try:
+            return NLE.mau_khop_tu_dien(self.study, p)
+        except Exception:  # noqa: BLE001 — không đo được ≠ khớp
+            return None
+
+    def lenh_duyet(self, cong_cu: str) -> str:
+        return dong_lenh([cong_cu, "duyet", "--study", self.study, "--vai", "PI", "--tham-chieu", "<MÃ_THAM_CHIẾU>",
+                          "--ap-dung"])
+
+    def cong_thuc_phai_sinh(self) -> Tuple[List[str], int]:
+        """(lỗi công thức biến phái sinh, số công thức chưa có chữ duyệt còn hiệu lực)."""
+        import bien_phai_sinh as BPS  # noqa: PLC0415
+
+        if not (self.out / BPS.TEP_DAC_TA).is_file():
+            return [], 0
+        try:
+            bien = BPS.doc_dac_ta(self.out)
+            kq = BPS.kiem_dac_ta(bien, BPS.doc_danh_muc_tu_dien(self.out, self.study))
+        except Exception as exc:  # noqa: BLE001 — đọc không được là việc phải sửa, không phải «không có công thức»
+            return [f"công thức biến phái sinh: {str(exc)[:240]}"], 0
+        return ([f"công thức biến {t}: {v}" for t, v in list(kq.loi.items())[:6]],
+                len({b.goc for b in bien if kq.trang_thai[b.ten] in ("CHUA_DUYET", "HET_HIEU_LUC", "SAI_DANG")}))
+
+    def thieu_tep_kem(self) -> List[str]:
+        """Tệp số liệu đi kèm mà đặc tả phân tích đọc thêm nhưng chưa có hoặc chưa đạt (kèm cột cần có)."""
+        import so_lieu_kem as SLK  # noqa: PLC0415
+
+        return SLK.mo_ta_can(self.out)
+
+    def khuon_kem_thieu(self) -> List[Path]:
+        """Khuôn tệp số tổng hợp đi kèm mà máy dựng được nhưng chưa dựng."""
+        import so_lieu_kem as SLK  # noqa: PLC0415
+
+        try:
+            return list(SLK.khuon_thieu(self.out))
+        except ValueError:  # bản khai nguồn sơ đồ luồng hỏng: `thieu_tep_kem` nói rõ lỗi
+            return []
+
+    def kiem_truoc_du_lieu(self) -> Tuple[List[str], List[str]]:
+        """Điều gì sẽ chặn phân tích sau khi có dữ liệu — đo NGAY từ bây giờ, không để lộ ra khi dữ liệu đã khoá.
+        Trả (lỗi agent phải sửa, việc người còn phải làm). Chỉ đọc."""
+        import chay_sap_g6 as CS6  # noqa: PLC0415
+        import nhap_lieu_excel as NLE  # noqa: PLC0415
+
+        loi: List[str] = []
+        nguoi: List[str] = []
+        try:
+            k = CS6.kiem_dac_ta(self.out, CS6.doc_dac_ta(self.out))
+            loi += [f"đặc tả phân tích: {x}" for x in k["loi"][:6]]
+            if k["duyet"] != "DA_DUYET":
+                nguoi.append("thống kê viên hoặc chủ nhiệm duyệt đặc tả phân tích: "
+                             + self.lenh_duyet("chay_sap_g6.py"))
+        except Exception as exc:  # noqa: BLE001 — thiếu/hỏng đặc tả là việc phải sửa trước khi có dữ liệu
+            loi.append(f"đặc tả phân tích: {str(exc)[:240]}")
+        loi_ct, cho = self.cong_thuc_phai_sinh()
+        loi += loi_ct
+        if cho:
+            nguoi.append(f"duyệt {cho} công thức biến phái sinh: " + self.lenh_duyet("bien_phai_sinh.py"))
+        try:
+            import doi_chieu_bien_de_cuong as DCB  # noqa: PLC0415
+
+            kq_bien = DCB.doi_chieu(self.out, self.study)
+            loi += ([f"bộ biến: chưa đối chiếu được với đề cương — {kq_bien.khong_do_duoc}"] if kq_bien.khong_do_duoc
+                    else [f"bộ biến lệch đề cương — {x.bien}: {x.chi_tiet}" for x in kq_bien.lech(DCB.PV_NHAP)][:6])
+        except Exception as exc:  # noqa: BLE001 — không đối chiếu được thì chưa được coi là đồng bộ
+            loi.append(f"bộ biến: không đối chiếu được với đề cương — {str(exc)[:200]}")
+        ma, ra = self.chay(["neo_xuyen_cong.py", "kiem", "--study", self.study])
+        if ma != 0:
+            loi += [f"đồng bộ G3–G4–G6: {x}" for x in _duoi(ra, 8) if CAN_KIEM not in x][:4]
+        g1 = (_doc_json(self.out / "G1_checkpoint.json").get("design") or {})
+        chuan = [*(g1.get("reporting_extensions") or []),
+                 _doc_json(self.out / "G4_checkpoint.json").get("reporting_standard")]
+        if any("RECORD" in str(x).upper() for x in chuan):
+            m = self.meta()
+            nguoi += [f"khai {nghia}: study_meta.json → {khoa}" for khoa, nghia in KHAI_RECORD if not m.get(khoa)]
+        luat = self.out / "_luat-dq.csv"
+        # luật cần ngày Hội đồng phê duyệt: trước khi khoá G2 chưa có là đúng, không nhắc
+        if luat.is_file() and _doc_json(self.out / "G2_checkpoint.json").get("g2_status") == "LOCKED":
+            nguoi += sorted({f"luật kiểm dữ liệu chưa chạy được: {r['khong_ho']}" for r in NLE.doc_luat_dq(luat)
+                             if r.get("khong_ho")})[:4]
+        return loi, nguoi
+
+    def phan_bien_api(self) -> Optional[Dict[str, Any]]:
+        """Trạng thái lượt phản biện Claude API của bản nhận xét hiện hành; None khi bản nhận xét do người viết.
+
+        `can_goi_lai`: bản thảo đã đổi sau lượt phản biện, hoặc nguồn gốc không dùng được (thiếu, hỏng, bản nhận xét bị
+        sửa tay) — nhận xét cũ không nói về bản thảo hiện tại."""
+        import nguon_goc_phan_bien as NG  # noqa: PLC0415
+
+        def _doc(p: Path) -> str:
+            try:
+                return p.read_text(encoding="utf-8")
+            except (OSError, UnicodeDecodeError):
+                return ""
+
+        bc = _doc(self.tep("G8_PEER_REVIEW_REPORT_{study}.md"))
+        if not NG.la_ban_api(bc):
+            return None
+        ng = NG.doc_nguon_goc(self.out, self.study) or {}
+        th = ng.get("tong_hop") if isinstance(ng.get("tong_hop"), dict) else {}
+        tt = ng.get("tham_tra") if isinstance(ng.get("tham_tra"), dict) else {}
+        loi = NG.kiem_nguon_goc(bc, _doc(self.tep("G7_A8_MANUSCRIPT_{study}.md")), ng or None)
+        chi_tham_tra = bool(tt.get("loi")) and len(loi) == 1
+        nang = (ng.get("phat_hien") or {}).get("nghiem_trong") if isinstance(ng.get("phat_hien"), dict) else []
+        return {"vong": int(ng.get("vong") or 1), "san_sang": th.get("san_sang_nop") is True,
+                "so_nghiem_trong": th.get("so_nghiem_trong"), "so_nho": th.get("so_nho"),
+                "can_goi_lai": bool(loi) and not chi_tham_tra, "tham_tra_loi": chi_tham_tra,
+                "nghiem_trong": [f"dòng {x.get('dong')}: {x.get('van_de')}" for x in nang or [] if isinstance(x, dict)]}
+
+    def so_he_da_dem(self) -> Dict[str, Any]:
+        """Số người theo mã kết quả mà G6 đã đếm từ dữ liệu khoá — để đối chiếu các hộp chưa khai nguồn."""
+        ra: Dict[str, Any] = {}
+        for p in sorted(self.out.glob("G6_*_analysis_summary.json")):
+            so = (_doc_json(p).get("bo_sung") or {}).get("so_theo_ma_ket_qua")
+            if isinstance(so, dict):
+                ra.update(so)
+        return ra
 
     def sai_nhap_lieu(self) -> Tuple[Dict[str, Any], Optional[Dict[str, Any]]]:
         """(ngưỡng sai số nhập liệu đã khai, số đo nhập kép mới nhất) — đúng hai hàm cổng G5 dùng để chấm."""
@@ -288,11 +510,14 @@ class NguCanh:
         return G5Q.nguong_sai_nhap_lieu(self.meta()), G5Q.so_do_sai_nhap_lieu(self.out, sdv)
 
     def pmid_can_kiem(self) -> List[str]:
-        """Mọi PMID đề tài đang dẫn: tệp cổng G9 đòi + đề cương đã lắp + nguồn các cổng trích + DOI quy về PMID."""
+        """Mọi PMID đề tài đang dẫn: tệp cổng G9 đòi (`tep_phu_a12` là nguồn duy nhất, đã gồm đề cương nộp Hội đồng)
+        + đề cương bản lắp + nguồn các cổng trích + DOI quy về PMID."""
         import danh_muc_trich_dan as DMT  # noqa: PLC0415
+        import g0_tong_hop as GT  # noqa: PLC0415
         import run_g10_assemble as G10A  # noqa: PLC0415
 
-        tep = [*G10A.tep_phu_a12(self.study, self.out, "G9"), self.tep("DE_CUONG_THONG_NHAT_{study}.md")]
+        tep = [*G10A.tep_phu_a12(self.study, self.out, "G9"), self.tep("DE_CUONG_THONG_NHAT_{study}.md"),
+               self.tep(GT.TEP_DIEM_CHUNG)]  # G10 in nguồn của điểm đồng thuận/khác nhau vào đề cương lắp cuối
         van = [t.read_text(encoding="utf-8") for t in tep if t.is_file()]
         co = {x for v in van for x in G10A._pmids_from_text(v)}
         co |= set(DMT.pmid_cua_van_ban(*van, *DMT.van_ban_nguon_cong(self.out, self.study, self.meta())))
@@ -315,10 +540,88 @@ class NguCanh:
                 kq[str(x)] = "khong_biet"
         return kq
 
+    def viec_diem_chung(self) -> List[str]:
+        """Điều còn thiếu để đề cương nêu được điểm đồng thuận và khác nhau của y văn (rỗng = đủ: chủ nhiệm đã khai,
+        hoặc tệp agent soạn đã đạt kiểm)."""
+        import g0_tong_hop as GT  # noqa: PLC0415
+        import quyet_dinh_da_chot as QD  # noqa: PLC0415
+
+        spec, _ = QD.lop_phu(self.meta(), self.out, self.study)
+        lit = spec.get("literature") if isinstance(spec.get("literature"), dict) else {}
+        if QD.co_noi_dung(spec.get("literature_consensus") or lit.get("consensus")) and QD.co_noi_dung(
+                spec.get("literature_disagreements") or spec.get("conflicting_evidence") or lit.get("disagreements")):
+            return []
+        return GT.diem_chung(self.out, self.study)[1] or ["y văn: điểm đồng thuận hoặc khác nhau còn trống"]
+
+    def rut_bai_theo_ma(self) -> Tuple[List[str], List[str], List[str]]:
+        """(chưa kiểm, đã rút hoặc có quan ngại, đã tra mà chưa kết luận được) của mọi định danh đề tài đang dẫn — gồm
+        nguồn chỉ có DOI, thứ mà biên nhận A12 (chỉ nhận PMID) không phủ."""
+        import kiem_rut_bai_trich_dan as KRB  # noqa: PLC0415
+
+        tep = KRB.doc_ket_qua(self.out, self.study)
+        so, a12 = tep.get("ket_qua") or {}, self.ket_qua_trich_dan()
+        try:
+            luc = datetime.fromisoformat(str(tep.get("checked_at")))
+            gio = (datetime.now().astimezone() - luc).total_seconds() / 3600
+        except (TypeError, ValueError):
+            gio = None
+        thu_lai = gio is None or not 0 <= gio < THU_LAI_RUT_BAI_GIO
+        chua: List[str] = []
+        xau: List[str] = []
+        khong_ro: List[str] = []
+        for m in KRB.thu_thap(self.out, self.study):
+            ma = f"pmid:{m['pmid']}" if m["pmid"] else f"doi:{m['doi']}"
+            tt = str((so.get(ma) or {}).get("status") or "")
+            if tt in KRB.DUONG_TINH:
+                # luận cứ của một cổng có thể nêu bài đã rút để giải thích vì sao loại — trục trích dẫn của cổng xét
+                if not str(m["nguon"]).startswith("luận cứ"):
+                    xau.append(ma)
+            elif tt in KRB.CO_PHAN_QUYET or a12.get(str(m["pmid"])) == "sach":
+                continue
+            else:  # «unknown…» = lúc đó không lấy được bản ghi (mất mạng) ⇒ lượt sau tra lại; «unresolved» thì không
+                (chua if not tt or (tt.startswith("unknown") and thu_lai) else khong_ro).append(ma)
+        return chua, xau, khong_ro
+
+    def cong_chua_ghi_so(self) -> List[str]:
+        """Cổng đã ký mà sổ trạng thái chưa có khối. Không đọc được sổ ⇒ ghi «?» để bước máy chạy và nêu đúng lỗi."""
+        import clinical_checkpoint as CC  # noqa: PLC0415
+
+        try:
+            return CC.cong_da_ky_chua_ghi(self.out, self.study)
+        except (CC.CheckpointFormatError, OSError, UnicodeDecodeError):
+            return ["?"]
+
     def vai_ky(self, gate: str) -> List[str]:
         import gate_contract as GC  # noqa: PLC0415
 
         return list(GC._GATE_REQUIRED_STAKEHOLDERS.get(gate) or ())
+
+    def chan_ky(self, gate: str) -> List[str]:
+        """Lý do lệnh ký sẽ TỪ CHỐI lúc này — đúng phép đo ba trục của `approve_gate.py`, không ghi vết. Đo trước khi
+        mời ký: người không phải gõ lệnh rồi mới biết còn CAPA hay sổ khoá chưa xong (diễn tập C1a 22/12/2026: khắc
+        phục ở khâu G10 của một CAPA còn dở). Không đo được ⇒ cũng là lý do (lệnh ký fail-closed y như vậy)."""
+        import nguyen_tac_cong as NTC  # noqa: PLC0415
+
+        try:
+            kq = NTC.kiem_ba_truc(self.study, gate, self.out)
+        except Exception as exc:  # noqa: BLE001 — không đo được thì lệnh ký cũng từ chối
+            return [f"không kiểm được ba trục: {type(exc).__name__}: {str(exc)[:160]}"]
+        if kq["cho_ky"]:
+            return []
+        return [x for t in NTC.TRUC for x in kq["theo_truc"][t]] or [f"trạng thái {kq['trang_thai']}"]
+
+    def a9_lech(self) -> bool:
+        """Hồ sơ trước nộp (A9) không ràng buộc đúng bản thảo hay bản nhận xét ĐANG có. Chữ ký G8 băm A9, nên A9 lệch
+        thì phải dựng lại trước khi trình — kể cả khi A9 không do chuỗi này dựng (không có biên nhận)."""
+        import cong_song as CS  # noqa: PLC0415
+
+        try:
+            bam_a9 = CS.trich_bam_a9(self.tep("G8_A9_PRESUBMISSION_{study}.md").read_text(encoding="utf-8"))
+        except (OSError, UnicodeDecodeError):
+            return True
+        nay = {"ban_thao": CS.bam_van_ban_tep(self.tep("G7_A8_MANUSCRIPT_{study}.md")),
+               "bao_cao_phan_bien": CS.bam_van_ban_tep(self.tep("G8_PEER_REVIEW_REPORT_{study}.md"))}
+        return any(v and v != bam_a9.get(k) for k, v in nay.items())
 
     def lenh_ky(self, gate: str) -> List[str]:
         """Lệnh NGƯỜI ký tự chạy (chỉ in ra)."""
@@ -369,6 +672,12 @@ def viec_cua_cong(ctx: NguCanh, chuoi: Dict[str, Any], gate: str) -> Buoc:
                         "ký được; agent ghi hộ đúng lời bác sĩ", chi_tiet=[
                             f"mục còn mở: {', '.join(ht.get('muc_ky_nguoi') or []) or 'xem gói xác thực'}",
                             dong_lenh(["goi_xac_thuc.py", "--study", ctx.study, "--gate", gate])])
+        chan = ctx.chan_ky(gate) if ctx.vai_ky(gate) else []
+        if chan:
+            return Buoc(f"{gate}.ba_truc", gate, AGENT, f"{gate} chưa trình ký được, lệnh ký sẽ từ chối — agent "
+                        f"{AGENT_CONG[gate]} xử từng lý do tại nguồn rồi chạy lại (CAPA: làm xong khắc phục còn dở ở "
+                        "khâu này và ghi căn cứ bằng tools/capa.py cap-nhat)", chi_tiet=[*chan[:12], dong_lenh([
+                            "nguyen_tac_cong.py", "ba-truc", "--study", ctx.study, "--cong", gate])])
         if ctx.vai_ky(gate):
             nguoi = "chủ nhiệm" if "PI" in ctx.vai_ky(gate) else "người phản biện độc lập"
             viec = {"G2": "nộp hồ sơ cho Hội đồng Đạo đức; có quyết định chấp thuận thì nhập và xác nhận bằng lệnh dưới"
@@ -380,7 +689,10 @@ def viec_cua_cong(ctx: NguCanh, chuoi: Dict[str, Any], gate: str) -> Buoc:
                     chi_tiet=[f"mục cần xác nhận: {', '.join(ht.get('muc_ky') or []) or 'xem gói xác thực'}",
                               dong_lenh(["goi_xac_thuc.py", "--study", ctx.study, "--gate", gate])])
     return Buoc(f"{gate}.noi_dung", gate, AGENT, f"{gate} chưa đạt chuẩn — agent {AGENT_CONG[gate]} hoàn thiện tại "
-                "nguồn của cổng này rồi chạy lại", chi_tiet=(ht.get("viec_he_lam_tiep") or ghi_chu)[:8])
+                "nguồn của tiêu chí hỏng rồi chạy lại", chi_tiet=[
+                *(ht.get("viec_he_lam_tiep") or ghi_chu),
+                *[f"{m['id']} (nguồn ở {', '.join(m['cong'])}): {m['viec']}" for m in ht.get("muc_cho_cong") or []],
+                ][:12])
 
 
 def _sinh_cong(ctx: NguCanh, gate: str, dau_vao: Sequence[Path] = (), dau_ra: Sequence[Path] = ()) -> Buoc:
@@ -416,18 +728,117 @@ def buoc_giay(ctx: NguCanh, chuoi: Dict[str, Any]) -> Optional[Buoc]:
         if _chua_chay(chuoi, "G0") and not (ctx.topic or ctx.meta().get("title")):
             return Buoc("G0.chu_de", "G0", NGUOI, "nêu chủ đề nghiên cứu rồi chạy lại", chi_tiet=[dong_lenh(
                 ["chay_xuyen_suot.py", "chay", "--study", ctx.study, "--topic", "<CHỦ ĐỀ>"])])
-        return Buoc("GIAY.sinh", "G0–G4", MAY, "dựng và đồng bộ câu hỏi, đề cương, hồ sơ đạo đức, cỡ mẫu, SAP",
-                    ["run_pipeline.py", "--study", ctx.study] + (["--topic", ctx.topic] if ctx.topic else []),
-                    khai=khai)
+        return _buoc_sinh_giay(ctx, khai)
     g = mo[0]
     if _chua_chay(chuoi, g) or ctx.bi_chan(g):
+        dx = buoc_de_xuat(ctx, g) if g in ("G0", "G1") else None
+        if dx:
+            return dx
         return Buoc(f"{g}.dau_vao", g, NGUOI, f"{g} thiếu dữ kiện đầu vào — bổ sung rồi chạy lại",
                     chi_tiet=[ctx.bi_chan(g) or "xem báo cáo của run_pipeline.py"])
     b = viec_cua_cong(ctx, chuoi, g)
     cho = [f"{x} ({_hang(chuoi, x).get('muc')})" for x in mo[1:] if _hang(chuoi, x).get("muc") not in ("READY", "PASS")]
     if b.loai == NGUOI and cho:
         b.chi_tiet.append(f"trong lúc chờ, agent hoàn thiện được: {', '.join(cho)}")
+    elif b.loai == NGUOI and b.ma in ("G2.ky", "G4.ky"):
+        # mọi cổng giấy đã xong phần máy ⇒ người chỉ được mời ký khi tài liệu còn tươi và gói ký đã dựng đúng nội dung
+        # hiện tại
+        tuoi = buoc_tuoi(ctx, chuoi, sinh_lai=[x for x in CONG_GIAY if x in mo])
+        if tuoi:
+            return tuoi
+        rut = _rut_bai_theo_ma(ctx, g)  # nguồn chỉ có DOI: Hội đồng không được nhận đề cương dẫn bài đã rút
+        if rut:
+            return rut
+        goi = goi_ky(ctx)
+        if goi.loai == MAY:
+            return goi
+        loi, nguoi = ctx.kiem_truoc_du_lieu()
+        docx = goi.dau_ra[0].with_suffix(".docx")
+        b.chi_tiet = [f"gói ký đã dựng: {docx if docx.is_file() else goi.dau_ra[0]}", *b.chi_tiet,
+                      *[f"agent phan-tich-thong-ke sửa trước khi có dữ liệu — {x}" for x in loi],
+                      *[f"làm được luôn, không chờ dữ liệu — {x}" for x in nguoi]]
+        if ctx.viec_diem_chung():
+            b.chi_tiet.append("trong lúc chờ, agent tong-quan-y-van soạn được: điểm đồng thuận và khác nhau của y văn "
+                              "(chuỗi sẽ đòi trước khi viết bản thảo)")
+        _nhac_rut_bai(ctx, b)
     return b
+
+
+def _buoc_sinh_giay(ctx: NguCanh, khai: Dict[str, str]) -> Buoc:
+    return Buoc("GIAY.sinh", "G0–G4", MAY, "dựng và đồng bộ câu hỏi, đề cương, hồ sơ đạo đức, cỡ mẫu, SAP",
+                ["run_pipeline.py", "--study", ctx.study] + (["--topic", ctx.topic] if ctx.topic else []), khai=khai)
+
+
+def buoc_tuoi(ctx: NguCanh, chuoi: Dict[str, Any], sinh_lai: Sequence[str] = ()) -> Optional[Buoc]:
+    """Cổng G0–G4 sinh TRƯỚC thượng nguồn của nó: cổng chưa ký (`sinh_lai`) ⇒ dựng lại; cổng đang khoá ⇒ đo lại chuẩn
+    khoá. Làm TRƯỚC khi mời ký — để tới G10 mới lộ thì gói phát hành bị chặn khi mọi chữ ký đã có (diễn tập trọn chuỗi
+    BTM 22/12/2026). None khi mọi cổng còn tươi."""
+    cu = {g: ly for g, ly in ctx.cong_cu_ky().items() if g in CONG_GIAY}
+    khoa = [g for g in CONG_GIAY if g in cu and ctx.dang_khoa_so(g)]
+    if any(g in sinh_lai and g not in khoa for g in cu) and not ctx.da_dung_giay:
+        return _buoc_sinh_giay(ctx, ctx.dau_khai(*CONG_GIAY))
+    for g in khoa:
+        if g not in ctx.da_do_khoa:
+            return Buoc(f"{g}.do_lai_khoa", g, MAY, f"đo lại chuẩn khoá {g} trên thượng nguồn mới (không mở khoá)",
+                        ["so_khoa.py", "ghi-can-cu", "--study", ctx.study, "--cong", g, "--ghi", "--vai", "he_thong",
+                         "--ma", "so_khoa"])
+    con = [g for g in CONG_GIAY if g in cu and (g in khoa or g in sinh_lai)]
+    if not con:
+        return None  # cổng đã ký mà cũ: chỉ người quyết sửa đổi đề cương — bảng trách nhiệm G10 nêu
+    return Buoc(f"{con[0]}.do_tuoi", con[0], AGENT, f"{', '.join(con)} còn cũ so với cổng phía trước — agent "
+                f"{AGENT_CONG[con[0]]} sửa tại nguồn (cổng đang khoá: mở phiên bản mới qua CAPA) rồi chạy lại",
+                chi_tiet=[x for g in con for x in (cu[g], *ctx.da_do_khoa.get(g, []),
+                                                   *(ctx.canh_bao_khoa(g) if g in khoa else []))])
+
+
+def buoc_de_xuat(ctx: NguCanh, g: str) -> Optional[Buoc]:
+    """G0–G1 chưa có nội dung: agent soạn ĐỦ ở tệp đề xuất → máy chấm thử, in phiếu → bác sĩ đọc và chốt MỘT lần.
+    None khi nền bằng chứng G0 chưa dựng được (vd PubMed không tra được): đề xuất trên nền rỗng là đoán."""
+    import de_xuat_g0_g1 as DX  # noqa: PLC0415
+    import gate_contract as GC  # noqa: PLC0415
+
+    cp = _doc_json(ctx.out / "G0_checkpoint.json")
+    chan = cp.get("needs_input") or {}
+    if not cp or (GC.blocked_detail(cp) and chan.get("reason_code") != GC.REASON_MISSING_PICO):
+        return None
+    s, tep, phieu = ctx.study, ctx.tep(DX.TEP), ctx.tep(DX.PHIEU)
+    if not tep.is_file():
+        return Buoc("G0.de_xuat", g, AGENT, "agent dieu-phoi-g0 và dieu-phoi-g1 soạn đủ đề xuất câu hỏi, tính khả thi, "
+                    "thiết kế và đề cương lõi từ nền bằng chứng đã tra; không ghi vào gate_params", chi_tiet=[
+                        "tổng hợp bằng chứng và khoảng trống trước (khuôn ở đầu tools/g0_tong_hop.py): "
+                        f"{DX.GT.TEP_TONG_HOP.format(study=s)}, {DX.GT.TEP_KHOANG_TRONG.format(study=s)}; cùng lúc "
+                        f"soạn điểm đồng thuận và khác nhau của y văn: {DX.GT.TEP_DIEM_CHUNG.format(study=s)}",
+                        "khuôn tệp đề xuất: " + dong_lenh(["de_xuat_g0_g1.py", "mau", "--study", s]), f"ghi vào: {tep}",
+                        "tự kiểm trước khi chạy lại: " + dong_lenh(["de_xuat_g0_g1.py", "kiem", "--study", s])])
+    if not phieu.is_file() or f"`{DX.dau_de_xuat(ctx.out, s)}`" not in phieu.read_text(encoding="utf-8"):
+        return Buoc("G0.phieu", g, MAY, "chấm thử đề xuất G0–G1 và in phiếu chốt",
+                    ["de_xuat_g0_g1.py", "phieu", "--study", s],
+                    dau_vao=[p for p in DX.tep_nen(ctx.out, s) if p.is_file()], dau_ra=[phieu])
+    docx = phieu.with_suffix(".docx")
+    return Buoc("G0.chot", g, NGUOI, "đọc phiếu rồi chốt câu hỏi, thiết kế và đề cương lõi (một lệnh cho cả G0 và G1)",
+                chi_tiet=[f"phiếu: {docx if docx.is_file() else phieu}", f"tự chạy ở Terminal: {DX.lenh_chot(s)}"])
+
+
+def goi_ky(ctx: NguCanh) -> Buoc:
+    """Gói ký G0–G4: MAY khi cần dựng (chưa có, hoặc tài liệu/lời khai đổi sau lượt dựng), XONG khi còn tươi."""
+    vao = sorted(p for p in ctx.out.glob("G[0-4]_*.md") if p.is_file()) + [
+        p for p in (ctx.tep("DE_CUONG_NOP_HOI_DONG_{study}.md"), ctx.out / "study_meta.json") if p.is_file()]
+    ra = [ctx.out / "goi_ky" / f"GOI_KY_{ctx.study}.md"]
+    can = not ra[0].is_file() or ctx.so.cu("GIAY.goi_ky", vao) is not False
+    return Buoc("GIAY.goi_ky", "G2–G4", MAY if can else XONG, "dựng gói ký: hồ sơ Hội đồng, đề cương nộp, SAP, lệnh ký "
+                "đúng thứ tự", ["dung_goi_ky.py", "--study", ctx.study, "--ghi"], dau_vao=vao, dau_ra=ra)
+
+
+def _goi_ky_hong(ctx: NguCanh, b: Buoc, ma: int, ra: str) -> Buoc:
+    """Gói ký chưa dựng được: khâu chưa đạt chuẩn là việc của agent; không đo được là lỗi phải gỡ, không phải «đạt»."""
+    khau = (_doc_json(ctx.out / "goi_ky" / f"DUNG_GOI_KY_{ctx.study}.json").get("khau") or [{}])[-1]
+    chi = [f"{khau.get('ten')}: {khau.get('tom_tat')}", *[str(x) for x in khau.get("chi_tiet") or []][:8]] \
+        if khau else _duoi(ra, 8)
+    if ma == 1 and khau:
+        return Buoc(b.ma, b.cong, AGENT, "gói ký chưa dựng được vì một khâu chưa đạt chuẩn — agent "
+                    "dieu-phoi-nghien-cuu sửa tại nguồn của khâu đó rồi chạy lại", chi_tiet=chi)
+    return Buoc(b.ma, b.cong, LOI, "gói ký: có khâu không đo được (biểu mẫu Word trong OneDrive chưa tải về máy thì mở "
+                "thư mục biểu mẫu một lần rồi chạy lại)", b.lenh, chi)
 
 
 def buoc_g5(ctx: NguCanh, chuoi: Dict[str, Any]) -> Optional[Buoc]:
@@ -451,6 +862,14 @@ def buoc_g5(ctx: NguCanh, chuoi: Dict[str, Any]) -> Optional[Buoc]:
 
     tiep = ctx.meta().get("real_data_intake") or {}
     nguong, do = ctx.sai_nhap_lieu()
+    nhac: List[str] = []
+    if not tiep.get("raw_readonly_path"):
+        # đặc tả phải khớp SAP TRƯỚC khi ai thấy dữ liệu: sửa sau khi khoá vừa muộn vừa mất tính định trước
+        loi, nguoi = ctx.kiem_truoc_du_lieu()
+        if loi:
+            return Buoc("G5.dac_ta", "G5", AGENT, "phân tích chưa sẵn sàng cho dữ liệu — agent phan-tich-thong-ke sửa "
+                        "đặc tả cho khớp SAP đã khoá trước khi nhận dữ liệu", chi_tiet=loi[:10])
+        nhac = [f"làm được luôn, không chờ dữ liệu — {x}" for x in nguoi]
     if do is None and nguong.get("loi") and (ctx.du_lieu or not tiep.get("raw_readonly_path")):
         # khai sau khi đã thấy số đo thì cổng G5 chặn (không phải ngưỡng định trước) ⇒ phải hỏi TRƯỚC tệp dữ liệu đầu
         return Buoc("G5.nguong", "G5", NGUOI, "cho biết tỷ lệ ô nhập sai tối đa chấp nhận được, trước khi đưa dữ liệu",
@@ -458,7 +877,8 @@ def buoc_g5(ctx: NguCanh, chuoi: Dict[str, Any]) -> Optional[Buoc]:
                               "agent quan-ly-du-lieu ghi hộ con số bác sĩ chọn vào study_meta.json → "
                               "gate_params.G5.nguong_sai_nhap_lieu {ty_le_toi_da, khai_luc, can_cu}",
                               "nếu người tham gia tự nhập điện tử, không có bước chép tay: ghi lý do vào "
-                              "G5_OPERATIONAL_READINESS.json → source_data_verification.not_applicable_reason"])
+                              "G5_OPERATIONAL_READINESS.json → source_data_verification.not_applicable_reason",
+                              *nhac])
     if ctx.du_lieu:
         vao = [ctx.du_lieu] + ([ctx.du_lieu_2] if ctx.du_lieu_2 else [])
         thieu = [str(p) for p in vao if not Path(p).is_file()]
@@ -482,18 +902,40 @@ def buoc_g5(ctx: NguCanh, chuoi: Dict[str, Any]) -> Optional[Buoc]:
             return Buoc("G5.nhan", "G5", MAY, "kiểm và tiếp nhận dữ liệu", lenh, dau_vao=[ctx.du_lieu],
                         dau_ra=[ctx.out / "DATA_INTAKE_manifest.json"])
         tiep = ctx.meta().get("real_data_intake") or {}
+    for p in ctx.tep_kem:
+        if not Path(p).is_file():
+            return Buoc("G5.tep", "G5", NGUOI, "không thấy tệp dữ liệu", chi_tiet=[str(p)])
+        ma = f"G5.nhan_kem:{Path(p).name}"
+        if ctx.so.cu(ma, [p]) is not False:
+            return Buoc(ma, "G5", MAY, "kiểm và nhận tệp số liệu đi kèm",
+                        ["so_lieu_kem.py", "nhan", "--study", s, "--tep", str(p)], dau_vao=[p])
     tho = Path(str(tiep.get("raw_readonly_path") or ""))
     tho = tho if tho.is_absolute() else ctx.out / tho
     if not tiep.get("raw_readonly_path") or not tho.is_file():
         mau = ctx.out / "nhap_lieu" / f"MAU_NHAP_LIEU_{s}.xlsx"
-        if not mau.is_file() and ctx.so.cu("G5.mau", [td]) is not False:
-            return Buoc("G5.mau", "G5", MAY, "dựng mẫu Excel nhập liệu từ từ điển biến",
-                        ["nhap_lieu_excel.py", "mau", "--study", s], dau_vao=[td], dau_ra=[mau])
+        dung_duoc = mau.is_file() and ctx.mau_khop(mau) is True
+        # lượt trước hỏng với đúng từ điển này thì không thử lại mãi; lượt trước xong mà tệp mất/cũ thì dựng lại
+        if not dung_duoc and not (ctx.so.cu("G5.mau", [td]) is False and ctx.so.d["G5.mau"].get("ma_thoat")):
+            return Buoc("G5.mau", "G5", MAY, "dựng mẫu Excel nhập liệu từ từ điển biến hiện tại",
+                        ["nhap_lieu_excel.py", "mau", "--study", s, "--so-dong", str(ctx.so_dong_mau()),
+                         "--thay-mau-cu"], dau_vao=[td], dau_ra=[mau])
+        khuon = _dung_khuon_kem(ctx)
+        if khuon:
+            return khuon
+        sav = mau.with_suffix(".sav")
+        if sav.is_file() and ctx.mau_khop(sav) is not True:
+            dung_lai = ["nhap_lieu_excel.py", "mau", "--study", s, "--dang", "sav", "--thay-mau-cu"]
+            nhac.append("mẫu SPSS (.sav) sinh từ từ điển cũ, đừng gõ vào; muốn nhập trong SPSS thì dựng lại: "
+                        + dong_lenh(dung_lai))
         return Buoc("G5.du_lieu", "G5", NGUOI, "đưa dữ liệu thật đã khử định danh vào hệ thống",
-                    chi_tiet=[f"mẫu nhập liệu: {mau}" if mau.is_file() else "chưa dựng được mẫu Excel — dùng tệp CSV",
+                    chi_tiet=[f"mẫu nhập liệu: {mau}" if dung_duoc else
+                              "chưa dựng được mẫu Excel khớp từ điển hiện tại — dùng tệp CSV",
                               "một tệp (Excel, SPSS hoặc CSV): " + dong_lenh(
                                   ["chay_xuyen_suot.py", "chay", "--study", s, "--du-lieu", "<TỆP>"]),
-                              "nhập kép: thêm --du-lieu-lan-2 '<TỆP LẦN 2>' để so từng ô trước khi nhận"])
+                              "nhập kép: thêm --du-lieu-lan-2 '<TỆP LẦN 2>' để so từng ô trước khi nhận",
+                              *(f"cần thêm tệp (điền khuôn có sẵn trong {ctx.out}, hoặc đưa tệp bằng --tep-kem "
+                                f"'<TỆP>'), trước khi khoá: {x}"
+                                for x in ctx.thieu_tep_kem()), *nhac])
 
     bc = _doc_json(ctx.out / "DATA_CLEANING_report.json")
     if not bc or bc.get("source_sha256") != bam(tho) or bc.get("dictionary_sha256") != bam(td) or (
@@ -510,6 +952,15 @@ def buoc_g5(ctx: NguCanh, chuoi: Dict[str, Any]) -> Optional[Buoc]:
                               f"trạng thái làm sạch: {bc.get('status')}",
                               "sửa ở tệp nguồn rồi đưa lại bằng --du-lieu, hoặc ghi quyết định từng truy vấn vào tệp "
                               "và thêm --giai-truy-van '<TỆP>'"])
+    khuon = _dung_khuon_kem(ctx)
+    if khuon:
+        return khuon
+    kem = ctx.thieu_tep_kem()
+    if kem:
+        return Buoc("G5.tep_kem", "G5", NGUOI, f"điền khuôn có sẵn trong {ctx.out} hoặc đưa thêm tệp số liệu mà kế "
+                    "hoạch phân tích cần — phải khoá cùng dữ liệu, đưa vào sau khi khoá thì không được dùng",
+                    chi_tiet=[*kem, dong_lenh(
+                        ["chay_xuyen_suot.py", "chay", "--study", s, "--tep-kem", "<TỆP>"])])
     thieu = ctx.con_thieu_truoc_khoa()
     if thieu:
         return Buoc("G5.van_hanh", "G5", NGUOI, "bổ sung dữ kiện vận hành thật (sao lưu, quyền truy cập, nhật ký…) để "
@@ -524,6 +975,13 @@ def buoc_g5(ctx: NguCanh, chuoi: Dict[str, Any]) -> Optional[Buoc]:
         lenh += ["--query-log", str(ctx.out / str(bc["query_log"]))]
     return Buoc("G5.khoa", "G5", NGUOI, "kiểm từng điều dưới đây rồi khoá dữ liệu (điều nào đã kiểm thì thêm cờ đó)",
                 chi_tiet=[dong_lenh(lenh)] + [f"{co}: {nghia}" for co, nghia in XAC_NHAN_KHOA])
+
+
+def _dung_khuon_kem(ctx: NguCanh) -> Optional[Buoc]:
+    """Khuôn tệp số tổng hợp đi kèm còn thiếu: máy dựng sẵn tiêu đề cột và tên chỉ số, người chỉ điền số."""
+    khuon = ctx.khuon_kem_thieu()
+    return Buoc("G5.mau_kem", "G5", MAY, "dựng khuôn các tệp số tổng hợp đi kèm để người điền",
+                ["so_lieu_kem.py", "mau", "--study", ctx.study], dau_ra=khuon) if khuon else None
 
 
 def buoc_g6(ctx: NguCanh, chuoi: Dict[str, Any]) -> Optional[Buoc]:
@@ -543,17 +1001,18 @@ def buoc_g6(ctx: NguCanh, chuoi: Dict[str, Any]) -> Optional[Buoc]:
     except ValueError:
         return Buoc("G6.dac_ta", "G6", AGENT, "chưa có đặc tả phân tích máy đọc được — agent phan-tich-thong-ke lập "
                     "G6_DAC_TA_SAP.json đúng theo SAP đã khoá", chi_tiet=_duoi(ra, 4))
-    if kiem.get("loi") and kiem.get("duyet") == "DA_DUYET":
+    loi_ct, cho = ctx.cong_thuc_phai_sinh()
+    if kiem.get("loi") or loi_ct:
         return Buoc("G6.dac_ta", "G6", AGENT, "đặc tả phân tích chưa khớp SAP đã khoá — agent phan-tich-thong-ke sửa "
-                    "đặc tả, không sửa SAP", chi_tiet=[str(x) for x in kiem["loi"]][:8])
-    if kiem.get("loi"):
-        noi_dung = [str(x) for x in kiem["loi"] if "duyệt" not in str(x).lower()]
-        if noi_dung:
-            return Buoc("G6.dac_ta", "G6", AGENT, "đặc tả phân tích chưa khớp SAP đã khoá — agent phan-tich-thong-ke "
-                        "sửa đặc tả, không sửa SAP", chi_tiet=noi_dung[:8])
-        return Buoc("G6.duyet_dac_ta", "G6", NGUOI, "đọc và duyệt đặc tả phân tích",
-                    chi_tiet=[dong_lenh(["chay_sap_g6.py", "duyet", "--study", s, "--vai", "PI", "--tham-chieu",
-                                         "<MÃ_THAM_CHIẾU>", "--ap-dung"])])
+                    "đặc tả, không sửa SAP", chi_tiet=[str(x) for x in [*(kiem.get("loi") or []), *loi_ct]][:8])
+    # chưa duyệt không nằm trong `loi` của công cụ kiểm: nó chỉ là cảnh báo, mã thoát vẫn 0
+    dau = ([f"{cho} công thức biến phái sinh: " + ctx.lenh_duyet("bien_phai_sinh.py")] if cho else [])
+    if kiem.get("duyet") != "DA_DUYET":
+        dau.append(f"đặc tả {len(kiem.get('phan_tich') or [])} phân tích, dấu {kiem.get('dau')}: "
+                   + ctx.lenh_duyet("chay_sap_g6.py"))
+    if dau:
+        return Buoc("G6.duyet_dac_ta", "G6", NGUOI, "thống kê viên hoặc chủ nhiệm đọc và duyệt đặc tả phân tích",
+                    chi_tiet=dau)
     kq_p, dt_p = ctx.out / "G6_SAP_ket_qua.json", ctx.out / "G6_DAC_TA_SAP.json"
     luong = ctx.tep("SO_DO_LUONG_{study}.csv")
     kq = _doc_json(kq_p)
@@ -561,7 +1020,7 @@ def buoc_g6(ctx: NguCanh, chuoi: Dict[str, Any]) -> Optional[Buoc]:
     dung_dac_ta = (kq.get("dac_ta") or {}).get("dau") == kiem.get("dau")
     # sơ đồ luồng được bước chạy tự tạo mẫu nên không thể là đầu vào bắt buộc của lượt đầu
     vao = [khoa, dt_p] + ([luong] if luong.is_file() else [])
-    if not (dung_du_lieu and dung_dac_ta) or (luong.is_file() and ctx.so.cu("G6.luong", [luong]) is True):
+    if not (dung_du_lieu and dung_dac_ta):
         return Buoc("G6.chay", "G6", MAY, "chạy trọn SAP trên dữ liệu đã khoá, kiểm chéo SPSS/R nếu máy có",
                     ["chay_sap_g6.py", "chay", "--study", s, "--kiem-cheo"], dau_vao=vao, dau_ra=[kq_p])
     dem = kq.get("dem") or {}
@@ -570,10 +1029,23 @@ def buoc_g6(ctx: NguCanh, chuoi: Dict[str, Any]) -> Optional[Buoc]:
                     "xử lý từng mục, không bỏ mục nào của SAP",
                     chi_tiet=[f"{x.get('id')}: {x.get('trang_thai')} {str(x.get('ly_do') or '')[:160]}"
                               for x in kq.get("phan_tich") or [] if x.get("trang_thai") not in ("DA_CHAY", "DA_KIEM")])
-    thieu = [x for x in _doc_json(ctx.out / "G6_bieu_do.json").get("hinh") or [] if x.get("trang_thai") == "CHUA_DU_SO"]
+    hinh = ctx.out / "G6_bieu_do.json"
+    if luong.is_file() and ctx.so.cu("G6.luong", [luong]) is True:
+        # chỉ số người ở sơ đồ luồng đổi: vẽ lại và đối chiếu với kết quả đã có, không chạy lại cả SAP
+        return Buoc("G6.ve_luong", "G6", MAY, "vẽ sơ đồ luồng, đối chiếu số người với kết quả phân tích",
+                    ["hinh_g6.py", "--study", s], dau_vao=[luong, kq_p], dau_ra=[hinh])
+    thieu = [x for x in _doc_json(hinh).get("hinh") or [] if x.get("trang_thai") == "CHUA_DU_SO"]
     if thieu:
+        dem_he = ctx.so_he_da_dem()
         return Buoc("G6.so_do", "G6", NGUOI, "điền số người thật ở từng bước tuyển chọn vào sơ đồ luồng",
-                    chi_tiet=[f"tệp: {luong}"] + [str(x.get("ly_do")) for x in thieu])
+                    chi_tiet=[f"tệp: {luong}"] + [str(x.get("ly_do")) for x in thieu]
+                    + (["hệ đếm được từ dữ liệu khoá, để đối chiếu với sổ sàng lọc: "
+                        + ", ".join(f"{k} = {v}" for k, v in dem_he.items())] if dem_he else []))
+    lech = [x for x in _doc_json(hinh).get("hinh") or [] if x.get("loai") == "so-do-luong"
+            and x.get("trang_thai") == "LOI"]
+    if lech:
+        return Buoc("G6.so_do_lech", "G6", NGUOI, "số người trong sơ đồ luồng mâu thuẫn — đối chiếu sổ gốc rồi sửa, "
+                    "không sửa số cho khớp", chi_tiet=[f"tệp: {luong}"] + [str(x.get("ly_do")) for x in lech])
     ma, ra = ctx.chay(["tai_chay_g6.py", "kiem", "--study", s])
     if ma != 0:
         return Buoc("G6.tai_chay", "G6", MAY, "tái chạy phân tích trên bản sao để chứng minh cho cùng kết quả",
@@ -620,6 +1092,9 @@ def buoc_g7(ctx: NguCanh, chuoi: Dict[str, Any]) -> Optional[Buoc]:
     if _da_khoa(chuoi, "G7"):
         return None
     s = ctx.study
+    thieu = ctx.viec_diem_chung()  # trước bản thảo: Bàn luận dùng, và trích dẫn thêm phải kiểm trước khi G9 chốt gói
+    if thieu:
+        return _viec_diem_chung(ctx, "G7", thieu)
     dg, a8, kq = ctx.tep("G6_DIEN_GIAI_{study}.md"), ctx.tep("G7_A8_MANUSCRIPT_{study}.md"), \
         ctx.out / "G6_SAP_ket_qua.json"
     vao = [kq, dg]
@@ -682,26 +1157,98 @@ def _xet_trich_dan(ctx: NguCanh, b: Buoc, ra: str) -> Optional[Buoc]:
                 "được coi là sạch", b.lenh, _duoi(ra, 4))
 
 
+def _viec_diem_chung(ctx: NguCanh, gate: str, thieu: Sequence[str]) -> Buoc:
+    import g0_tong_hop as GT  # noqa: PLC0415
+
+    return Buoc(f"{gate}.diem_chung", gate, AGENT, "agent tong-quan-y-van soạn điểm đồng thuận và khác nhau của y văn "
+                "từ các bài đã sàng ở G0, rồi chạy lại", chi_tiet=[
+                    f"ghi vào: {ctx.tep(GT.TEP_DIEM_CHUNG)}", f"khuôn: {GT.KHUON_DIEM_CHUNG}", *list(thieu)[:12]])
+
+
+def _rut_bai_theo_ma(ctx: NguCanh, gate: str) -> Optional[Buoc]:
+    """Kiểm rút bài cho định danh chưa có kết luận nào (nhất là nguồn chỉ có DOI). Đã tra mà nguồn không trả lời được
+    thì KHÔNG lặp lại, cũng không coi là sạch: nêu ra ở chỗ người ký."""
+    chua, da_rut, _ = ctx.rut_bai_theo_ma()
+    if da_rut:
+        return Buoc(f"{gate}.trich_dan_xau", gate, AGENT, "có trích dẫn đã bị rút hoặc có quan ngại — agent "
+                    "kiem-chung-trich-dan xử lý từng mục", chi_tiet=da_rut)
+    if not chua:
+        return None
+    ra = ctx.tep("KIEM_RUT_BAI_TRICH_DAN_{study}.json")
+    vao = [p for p in (ctx.tep("DE_CUONG_NOP_HOI_DONG_{study}.md"), ctx.tep("DE_CUONG_THONG_NHAT_{study}.md"),
+                       ctx.tep("A12_CITATION_VERIFICATION_{study}.md")) if p.is_file()]
+    return Buoc(f"{gate}.rut_bai_theo_ma", gate, MAY, f"kiểm rút bài {len(chua)} nguồn chưa kiểm, gồm nguồn chỉ có "
+                "DOI", ["kiem_rut_bai_trich_dan.py", "--study", ctx.study, "--ghi"], dau_vao=vao, dau_ra=[ra])
+
+
+def _so_trang_thai(ctx: NguCanh) -> Optional[Buoc]:
+    """Sổ trạng thái của đề tài chép đủ mốc các cổng đã ký — máy chép từ sổ phê duyệt, không nhờ agent gõ tay."""
+    thieu = ctx.cong_chua_ghi_so()
+    if not thieu:
+        return None
+    import clinical_checkpoint as CC  # noqa: PLC0415
+
+    return Buoc("G10.so_trang_thai", "G10", MAY, f"ghi sổ trạng thái cho cổng đã ký: {', '.join(thieu)}",
+                ["clinical_checkpoint.py", "--noi-cong-da-ky", "--study", ctx.study],
+                dau_vao=[ctx.out / "approval_ledger.json"], dau_ra=[ctx.tep(CC.TEP_SO_DE_TAI)])
+
+
+def _nhac_rut_bai(ctx: NguCanh, b: Buoc) -> Buoc:
+    """Trước khi người ký: nói rõ nguồn nào đã tra mà chưa kết luận được — «không biết» không phải «chưa bị rút».
+    Việc của agent cũng phải thấy: G10-AUTO-11 mở vì nguồn tra không trả lời thì sửa tài liệu không khép được."""
+    ro = ctx.rut_bai_theo_ma()[2]
+    if ro and b.loai == NGUOI:
+        b.chi_tiet.append(f"{len(ro)} nguồn đã tra mà chưa kết luận được rút bài hay chưa (tra tay nếu còn dẫn): "
+                          + ", ".join(ro[:8]))
+    elif ro and b.loai == AGENT:
+        b.chi_tiet.append(f"{len(ro)} nguồn chưa có kết luận rút bài ({', '.join(ro[:8])}) — tra lại trước khi sửa tài "
+                          "liệu: " + dong_lenh(["kiem_rut_bai_trich_dan.py", "--study", ctx.study, "--ghi"]))
+    return b
+
+
+def _goi_phan_bien(ctx: NguCanh, vong: int, chi_tham_tra: bool = False) -> Buoc:
+    """Một vòng phản biện độc lập bằng Claude API. Luôn chạy khô ước chi trước; có lời duyệt chi còn đủ mức ⇒ bước MÁY,
+    không thì dừng xin duyệt đúng một số tiền."""
+    lenh = [CONG_CU_TINH_PHI, "--study", ctx.study] + (["--tham-tra-lai"] if chi_tham_tra else [])
+    ma, ra = ctx.chay([*lenh] if chi_tham_tra else [*lenh, "--json"])
+    try:
+        uoc = (float(re.search(r"Ước ≈ (\d+(?:\.\d+)?) USD", ra).group(1)) if chi_tham_tra  # type: ignore[union-attr]
+               else float(json.loads(ra[ra.index("{"):ra.rindex("}") + 1])["uoc_usd_tong"]))
+    except (AttributeError, KeyError, TypeError, ValueError):
+        ma, uoc = ma or 1, 0.0
+    if ma != 0:
+        return Buoc("G8.uoc_tinh", "G8", LOI, "không ước được chi phí phản biện API", chi_tiet=_duoi(ra, 5))
+    ten = f"phản biện bằng Claude API, vòng {vong}" + (" (chỉ lớp thẩm tra)" if chi_tham_tra else "")
+    da_chi = ctx.so.da_chi(ctx.duyet_chi) if ctx.duyet_chi else 0.0
+    if ctx.duyet_chi and da_chi + uoc <= ctx.duyet_chi.tran_usd:
+        return Buoc("G8.goi_api", "G8", MAY, f"{ten} — ước {uoc:.2f} USD trong mức đã duyệt", [*lenh, "--goi-api"],
+                    dau_vao=[ctx.tep("G7_A8_MANUSCRIPT_{study}.md")],
+                    dau_ra=[ctx.tep("G8_PEER_REVIEW_REPORT_{study}.md")], uoc_usd=uoc)
+    het = [f"lời duyệt đang có không đủ: mức {ctx.duyet_chi.tran_usd:.2f} USD, đã dùng {da_chi:.2f} USD, vòng này ước "
+           f"{uoc:.2f} USD"] if ctx.duyet_chi else []
+    return Buoc("G8.phan_bien", "G8", CHI_PHI, f"duyệt chi {ten}, ước {uoc:.2f} USD", chi_tiet=[
+        *het, "bác sĩ duyệt mức chi trong chat, rồi chạy (nguyên văn lời duyệt trong ngoặc): " + dong_lenh(
+            ["chay_xuyen_suot.py", "chay", "--study", ctx.study, "--duyet-chi", "<LỜI DUYỆT CÓ MỨC USD>"]),
+        "hoặc nhờ một người phản biện ngoài, không tốn chi phí API"])
+
+
 def buoc_g8(ctx: NguCanh, chuoi: Dict[str, Any]) -> Optional[Buoc]:
-    """G8: (chi phí) phản biện Claude API hoặc người phản biện ngoài → hồ sơ trước nộp → (người phản biện) xác nhận."""
+    """G8: phản biện độc lập bằng Claude API (tự gọi trong mức bác sĩ đã duyệt) hoặc người phản biện ngoài → bản nhận
+    xét đòi sửa thì agent sửa bản thảo, bản thảo đổi thì phản biện vòng sau → hồ sơ trước nộp → (người) xác nhận."""
     if _da_khoa(chuoi, "G8"):
         return None
-    s, bc = ctx.study, ctx.tep("G8_PEER_REVIEW_REPORT_{study}.md")
+    bc, a8 = ctx.tep("G8_PEER_REVIEW_REPORT_{study}.md"), ctx.tep("G7_A8_MANUSCRIPT_{study}.md")
     if not bc.is_file():
-        ma, ra = ctx.chay(["phan_bien_doc_lap_api.py", "--study", s, "--json"])
-        try:
-            kh = json.loads(ra[ra.index("{"):ra.rindex("}") + 1])
-        except ValueError:
-            kh = {}
-        if ma != 0 or "uoc_usd_tong" not in kh:
-            return Buoc("G8.uoc_tinh", "G8", LOI, "không ước được chi phí phản biện API", chi_tiet=_duoi(ra, 5))
-        return Buoc("G8.phan_bien", "G8", CHI_PHI,
-                    f"duyệt chi phản biện bằng Claude API, ước {kh['uoc_usd_tong']:.2f} USD một vòng",
-                    chi_tiet=["sau khi bác sĩ duyệt mức chi: " + dong_lenh(
-                        ["phan_bien_doc_lap_api.py", "--study", s, "--goi-api"]),
-                        "hoặc nhờ một người phản biện ngoài, không tốn chi phí API"])
-    a8 = ctx.tep("G7_A8_MANUSCRIPT_{study}.md")
-    if _can_sinh(ctx, chuoi, "G8", [bc, a8]):
+        return _goi_phan_bien(ctx, 1)
+    pb = ctx.phan_bien_api()
+    if pb and (pb["can_goi_lai"] or pb["tham_tra_loi"]):
+        return _goi_phan_bien(ctx, pb["vong"] + (1 if pb["can_goi_lai"] else 0), chi_tham_tra=not pb["can_goi_lai"])
+    if pb and not pb["san_sang"]:
+        return Buoc("G8.sua_ban_thao", "G8", AGENT, f"bản nhận xét vòng {pb['vong']} đòi sửa: "
+                    f"{pb['so_nghiem_trong']} lỗi nghiêm trọng, {pb['so_nho']} góp ý — agent viet-ban-thao sửa bản "
+                    "thảo và trả lời từng điểm; chạy lại thì chuỗi tự xin phản biện vòng sau",
+                    chi_tiet=[f"bản nhận xét: {bc}", *pb["nghiem_trong"][:8]])
+    if _can_sinh(ctx, chuoi, "G8", [bc, a8]) or ctx.a9_lech():
         return _sinh_cong(ctx, "G8", [bc, a8])
     return _trich_dan(ctx, "G8") or viec_cua_cong(ctx, chuoi, "G8")
 
@@ -720,22 +1267,43 @@ def buoc_g9(ctx: NguCanh, chuoi: Dict[str, Any]) -> Optional[Buoc]:
         if thieu:  # bộ sinh tự lấy mặc định MỘT tác giả ⇒ phải hỏi trước khi dựng phiếu khai của từng tác giả
             return Buoc("G9.khai_dau", "G9", NGUOI, "cho biết số tác giả và tạp chí định nộp để dựng phiếu khai báo; "
                         "agent ghi hộ vào study_meta.json", chi_tiet=thieu)
-    if _chua_chay(chuoi, "G9") or _can_sinh(ctx, chuoi, "G9", vao):
+    # G8 ký lại sau khi sửa bản thảo ⇒ bộ khai báo cũ hơn G8, dù do agent dựng (không có biên nhận của chuỗi); dựng lại
+    # giữ nguyên lời khai của tác giả ở G9_PUBLICATION_READINESS.json
+    if _chua_chay(chuoi, "G9") or _can_sinh(ctx, chuoi, "G9", vao) or "G9" in ctx.cong_cu_ky():
         return _sinh_cong(ctx, "G9", vao)
     return _trich_dan(ctx, "G9") or viec_cua_cong(ctx, chuoi, "G9")
+
+
+#: Tài liệu và mã mà bộ lắp gói phát hành đọc ngoài các checkpoint: đổi một trong số này thì gói phải được lắp lại.
+NGUON_G10 = ("KIEM_RUT_BAI_TRICH_DAN_{study}.json", "DIEM_CHUNG_Y_VAN_{study}.json", "DE_CUONG_NOP_HOI_DONG_{study}.md")
+BO_LAP_G10 = ("run_g10_assemble.py", "quyet_dinh_da_chot.py", "research_study_spec.py")
 
 
 def buoc_g10(ctx: NguCanh, chuoi: Dict[str, Any]) -> Optional[Buoc]:
     """G10: lắp gói phát hành → (chủ nhiệm) xác nhận."""
     if _da_khoa(chuoi, "G10"):
         return None
-    sr = ctx.out / "G10_RELEASE_READINESS.json"
-    vao = [ctx.out / "G9_checkpoint.json"] + ([sr] if sr.is_file() else [])
-    khai = ctx.dau_khai("G10")
+    tuoi = buoc_tuoi(ctx, chuoi)  # cổng khoá lên phiên bản mới SAU khi đã ký ⇒ đo lại trước khi lắp gói
+    if tuoi:
+        return tuoi
+    thieu = ctx.viec_diem_chung()
+    if thieu:
+        return _viec_diem_chung(ctx, "G10", thieu)
+    rut = _rut_bai_theo_ma(ctx, "G10")
+    if rut:
+        return rut
+    so = _so_trang_thai(ctx)  # gói phát hành phải thấy đủ mốc các cổng đã ký
+    if so:
+        return so
+    # mọi nguồn mà bộ lắp đọc, gồm cả chính bộ lắp: agent hay bác sĩ sửa ở nguồn rồi chạy lại thì gói phải được lắp lại
+    vao = [ctx.out / "G9_checkpoint.json", *[p for p in (
+        ctx.out / "G10_RELEASE_READINESS.json", *(ctx.tep(k) for k in NGUON_G10), *(TOOLS / k for k in BO_LAP_G10))
+        if p.is_file()]]
+    khai = ctx.dau_khai("G10", ca_ho_so=True)
     if _chua_chay(chuoi, "G10") or ctx.so.cu("G10.sinh", vao, khai) is not False:
         return Buoc("G10.sinh", "G10", MAY, "lắp gói phát hành", ["run_g10_assemble.py", "--study", ctx.study],
                     dau_vao=vao, dau_ra=[ctx.out / "G10_checkpoint.json"], khai=khai)
-    return viec_cua_cong(ctx, chuoi, "G10")
+    return _nhac_rut_bai(ctx, viec_cua_cong(ctx, chuoi, "G10"))
 
 
 KHAU = (buoc_giay, buoc_g5, buoc_g6, buoc_g7, buoc_g8, buoc_g9, buoc_g10)
@@ -751,6 +1319,9 @@ def ke_tiep(ctx: NguCanh, chuoi: Dict[str, Any]) -> Buoc:
         b = khau(ctx, chuoi)
         if b is not None:
             return b
+    so = _so_trang_thai(ctx)  # mốc G10 chỉ có sau chữ ký cuối
+    if so:
+        return so
     return Buoc("XONG", "G10", XONG, "mọi cổng G0–G10 đã khoá",
                 chi_tiet=["kiểm khoá đề tài: " + dong_lenh(["khoa_de_tai.py", "--study", ctx.study])])
 
@@ -767,12 +1338,28 @@ def sau_khi_chay(ctx: NguCanh, b: Buoc, ma: int, ra: str) -> Optional[Buoc]:
     """Xét kết quả một bước máy. None ⇒ đi tiếp; ngược lại là việc phải dừng để báo."""
     if b.ma == "GIAY.sinh":
         ctx.da_dung_giay = True
+    if b.ma.endswith(".do_lai_khoa"):
+        ctx.da_do_khoa[b.cong] = _duoi(ra, 4) if ma else []
+        return None  # đo ra không đạt thì độ tươi vẫn «cũ»: vòng sau trình đúng cổng cho agent
     if ma == 0:
         thieu = [p.name for p in b.dau_ra if not p.is_file()]
         if thieu:
             return Buoc(b.ma, b.cong, LOI, f"{b.viec}: báo xong nhưng không có tệp {', '.join(thieu)}",
                         b.lenh, _duoi(ra, 6))
         return None
+    if b.ma == "G0.phieu" and ma == 1:
+        return Buoc("G0.de_xuat", b.cong, AGENT, "đề xuất G0–G1 chấm thử chưa đạt — agent dieu-phoi-g0, dieu-phoi-g1 "
+                    "sửa tệp đề xuất theo từng mục dưới đây rồi chạy lại", chi_tiet=_duoi(ra, 25))
+    if b.ma == "G8.goi_api":
+        if ma == 1 and b.dau_ra[0].is_file():
+            return None  # mã 1 = bản nhận xét «cần sửa thêm»: vòng sau đọc bản đó và giao agent sửa bản thảo
+        return Buoc(b.ma, b.cong, LOI, "lượt phản biện Claude API không xong — đọc lý do trước khi gọi lại (lượt này "
+                    "đã tính vào mức chi đã duyệt)", chi_tiet=_duoi(ra, 8))
+    if b.ma == "GIAY.goi_ky":
+        return _goi_ky_hong(ctx, b, ma, ra)
+    if b.ma.startswith("G5.nhan_kem"):
+        return Buoc(b.ma, b.cong, NGUOI, "tệp số liệu đi kèm chưa nhận được: sửa theo lý do rồi đưa lại",
+                    chi_tiet=_duoi(ra, 8))
     if b.ma == "G5.so_sanh":
         nguong, do = ctx.sai_nhap_lieu()
         if do and do.get("ty_le") is not None and nguong.get("ty_le") is not None:
@@ -781,6 +1368,9 @@ def sau_khi_chay(ctx: NguCanh, b: Buoc, ma: int, ra: str) -> Optional[Buoc]:
                     if trong else "sai số VƯỢT ngưỡng đã khai: nhập lại toàn bộ hai lần từ phiếu gốc rồi so lại")
             return Buoc(b.ma, b.cong, NGUOI, viec, chi_tiet=tom_dau_ra_du_lieu(ra)
                         + [f"đo được {do['ty_le']:.4%}, ngưỡng {nguong['ty_le']:.4%}"])
+    if b.ma in CHO_NGUOI_KHI_LOI and ma == 3:  # công cụ từ chối cả tệp: chưa so/kiểm ô nào, đừng nói «có ô lệch»
+        return Buoc(b.ma, b.cong, NGUOI, "tệp dữ liệu bị từ chối, chưa kiểm ô nào — xem lý do rồi chạy lại",
+                    chi_tiet=tom_dau_ra_du_lieu(ra))
     if b.ma in CHO_NGUOI_KHI_LOI:
         return Buoc(b.ma, b.cong, NGUOI, CHO_NGUOI_KHI_LOI[b.ma], chi_tiet=tom_dau_ra_du_lieu(ra))
     if b.ma == "G5.lam_sach" and (ctx.out / "DATA_CLEANING_report.json").is_file():
@@ -793,6 +1383,8 @@ def sau_khi_chay(ctx: NguCanh, b: Buoc, ma: int, ra: str) -> Optional[Buoc]:
         return None  # phân tích lỗi đã ghi trong sổ kết quả: vòng sau trình đúng từng mục
     if b.ma.endswith(".trich_dan"):
         return _xet_trich_dan(ctx, b, ra)
+    if b.ma.endswith(".rut_bai_theo_ma") and ma in (1, 2) and not ctx.rut_bai_theo_ma()[0]:
+        return None  # 1 = có bài bị rút (vòng sau giao agent) · 2 = còn nguồn chưa kết luận được (nêu ở chỗ người ký)
     if b.ma in ("G7.sinh", "G9.sinh", "G10.sinh") and ma == 2 and b.dau_ra and all(p.is_file() for p in b.dau_ra):
         return None  # tài liệu đã dựng, còn chỗ trống hoặc lời khai: vòng sau đọc bảng trách nhiệm và trình đúng người
     if b.ma == "G6.tai_chay" and ma == 1:
@@ -814,19 +1406,24 @@ def chay_chuoi(ctx: NguCanh, bao: Callable[[str], None] = print) -> Tuple[Buoc, 
         b = ke_tiep(ctx, ctx.chuoi())
         if b.loai != MAY:
             return b, da_lam
-        kiem_lenh_duoc_phep(b.lenh)
+        kiem_lenh_duoc_phep(b.lenh, ctx.duyet_chi)
         dau = tuple(bam(p) for p in b.dau_vao) + tuple(b.lenh) + tuple(b.khai.values())
         if da_thu.get(b.ma) == dau:  # vừa chạy xong mà phép đo vẫn đòi đúng bước đó ⇒ không lặp vô hạn
             return Buoc(b.ma, b.cong, LOI, f"{b.viec}: đã chạy nhưng khâu vẫn chưa đạt", b.lenh), da_lam
         da_thu[b.ma] = dau
         bao(f"⚙ {b.cong} · {b.viec} …")
-        ma, ra = ctx.chay(b.lenh)
+        if b.uoc_usd is not None:
+            ctx.so.ghi_chi(b.ma, ctx.duyet_chi, b.uoc_usd)
+            ma, ra = ctx.chay(b.lenh, duyet_chi=ctx.duyet_chi)
+        else:
+            ma, ra = ctx.chay(b.lenh)
         dung = sau_khi_chay(ctx, b, ma, ra)
         da_lam.append({"ma": b.ma, "cong": b.cong, "viec": b.viec, "ma_thoat": ma})
         if dung is not None:
             return dung, da_lam
         if b.khai:  # bộ sinh có thể tự ghi vào study_meta ⇒ lấy dấu SAU lượt chạy, không thì lượt sau tưởng người đổi
-            b.khai = ctx.dau_khai(*next(iter(b.khai)).split(":", 1)[1].split("-"))
+            nhan = next(iter(b.khai)).split(":", 1)[1]
+            b.khai = ctx.dau_khai(*nhan.removesuffix(CA_HO_SO).split("-"), ca_ho_so=nhan.endswith(CA_HO_SO))
         ctx.so.ghi(b, ma)
         ghi_kem(ctx, b)
     return Buoc("TRAN", "?", LOI, f"quá {TRAN_BUOC} bước trong một lượt — dừng để người xem"), da_lam
@@ -836,7 +1433,7 @@ def ghi_kem(ctx: NguCanh, b: Buoc) -> None:
     """Dấu của tệp do CHÍNH bước đó sinh/cập nhật và người sẽ điền sau: đổi so với dấu này ⇒ phải chạy lại."""
     if b.ma == "G7.sinh":
         ctx.so.ghi(Buoc("G7.khai", "G7", MAY, "", khai=ctx.dau_khai("G7")), 0)
-    if b.ma == "G6.chay":
+    if b.ma in ("G6.chay", "G6.ve_luong"):
         ctx.so.ghi(Buoc("G6.luong", "G6", MAY, "", dau_vao=[ctx.tep("SO_DO_LUONG_{study}.csv")]), 0)
 
 
@@ -866,7 +1463,11 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         if ten == "chay":
             p.add_argument("--du-lieu", type=Path, help="dữ liệu đã khử định danh (.xlsx/.sav/.csv)")
             p.add_argument("--du-lieu-lan-2", type=Path, help="bản nhập lần 2 (nhập kép) để so từng ô")
+            p.add_argument("--tep-kem", type=Path, action="append", default=[],
+                           help="tệp số liệu đi kèm mà SAP cần (sổ khung mẫu, bản trích lại…); lặp lại cho từng tệp")
             p.add_argument("--giai-truy-van", type=Path, help="tệp quyết định từng truy vấn dữ liệu")
+            p.add_argument("--duyet-chi", metavar="LỜI",
+                           help="nguyên văn lời bác sĩ duyệt chi phản biện G8 bằng Claude API, có mức USD")
     a = ap.parse_args(argv)
     if getattr(a, "du_lieu_lan_2", None) and not a.du_lieu:
         ap.error("--du-lieu-lan-2 cần đi cùng --du-lieu")
@@ -874,7 +1475,9 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         tep = {k: (Path(v).expanduser().resolve() if v else None) for k, v in (
             ("du_lieu", getattr(a, "du_lieu", None)), ("du_lieu_2", getattr(a, "du_lieu_lan_2", None)),
             ("giai_truy_van", getattr(a, "giai_truy_van", None)))}
-        ctx = NguCanh(a.study, topic=a.topic, **tep)
+        kem = [Path(p).expanduser().resolve() for p in getattr(a, "tep_kem", None) or []]
+        ctx = NguCanh(a.study, topic=a.topic, tep_kem=kem,
+                      duyet_chi=DuyetChi.doc(getattr(a, "duyet_chi", None)), **tep)
     except ValueError as exc:
         ap.error(str(exc))
     if a.lenh != "chay" and not ctx.out.is_dir():

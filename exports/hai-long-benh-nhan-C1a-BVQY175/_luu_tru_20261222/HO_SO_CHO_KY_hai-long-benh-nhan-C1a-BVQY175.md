@@ -1,3 +1,5 @@
+> **ĐÃ NGỪNG DÙNG (22/12/2026).** Soạn 13/09/2026, nhiều mục đã xong hoặc đã đổi. Không ký theo tệp này; hồ sơ nộp hiện hành ở `ho_so_hdd/`.
+
 # HỒ SƠ CHỜ KÝ — Đề tài hai-long-benh-nhan-C1a-BVQY175
 
 _Tài liệu nội bộ, soạn tay 13/09/2026 theo yêu cầu "soạn sẵn tất cả nội dung để ký xác thực"._

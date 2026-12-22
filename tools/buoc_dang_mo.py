@@ -95,7 +95,7 @@ import json
 import re
 import sys
 from pathlib import Path
-from typing import Any, Callable, Dict, List, Optional, Tuple
+from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
 
 for _luong in (sys.stdout, sys.stderr):  # Windows cp1252 làm hỏng print() tiếng Việt — ép UTF-8 (BH55/R4)
     try:
@@ -400,14 +400,33 @@ def _tom_hoan_thien(phan: Optional[Dict[str, Any]]) -> Optional[Dict[str, Any]]:
                              for m in phan.get("agent_con_viec") or []][:8],
         "so_viec_he_lam_tiep": len(phan.get("agent_con_viec") or []),
         "cho_cong": cong_truoc,
+        # tiêu chí nào chờ cổng nào: chỉ nêu «chờ G7» thì người sửa không biết phải sửa gì (diễn tập BTM 22/12/2026)
+        "muc_cho_cong": [{"id": str(m.get("id")), "cong": [str(g) for g in m.get("cong") or []],
+                          "viec": str(m.get("viec") or "")[:200]} for m in phan.get("cho_cong_truoc") or []][:8],
         "ly_do": phan.get("ly_do_khong_do") if phan.get("ket_luan") == "KHONG_DO_DUOC" else None,
     }
 
 
-def viec_tai_khau(gate: str, muc: str, tom: Optional[Dict[str, Any]]) -> str:
+def cho_khoa_truoc_khi_sinh(gate: str, muc: str, cho_ky: Sequence[str]) -> List[str]:
+    """Cổng đang chờ chữ ký phải KHOÁ TRƯỚC khi khâu này sinh được sản phẩm đầu tiên; rỗng = sinh được ngay.
+
+    22/12/2026 (chuỗi tự lái BTM): `run_g5_auto.py` từ chối khi G4 chưa ký (chống viết SAP sau khi thấy dữ liệu), còn
+    lệnh này lại bảo «sinh bằng run_g5_auto.py» và `dung_goi_ky.py` không dựng gói ký G2–G4 vì G5 chưa có sản phẩm —
+    khoá chéo: chờ chữ ký để sinh, chờ sản phẩm để trình ký. Từ G5 trở đi, khâu CHƯA có sản phẩm khi còn cổng trước
+    chờ ký là «chưa tới lượt sinh», không phải việc dở của hệ."""
+    if muc != CHUA_CHAY or gate in ("G0", "G1", "G2", "G3", "G4"):
+        return []
+    return [g for g in cho_ky if g != gate]
+
+
+def viec_tai_khau(gate: str, muc: str, tom: Optional[Dict[str, Any]], cho_ky: Sequence[str] = ()) -> str:
     """Một câu về SẢN PHẨM của khâu cần hoàn thiện: chưa đạt chuẩn ở đâu và hoàn thiện thế nào (không chia phần)."""
     if muc == CHUA_CHAY:
         lenh = "run_g10_assemble.py" if gate == "G10" else f"run_{gate.lower()}_auto.py"
+        truoc = cho_khoa_truoc_khi_sinh(gate, muc, cho_ky)
+        if truoc:
+            return (f"chưa có sản phẩm — sinh bằng tools/{lenh} NGAY SAU KHI khoá {', '.join(truoc)} theo gói ký "
+                    "(chưa sinh trước được)")
         return f"chưa có sản phẩm — sinh bằng tools/{lenh} (các khâu trước đã khoá hoặc đã có gói ký)"
     if muc == CS.KHONG_DO_DUOC or tom is None:
         return "KHÔNG ĐO ĐƯỢC — đo lại trước khi sửa bất cứ gì"
@@ -594,7 +613,9 @@ def phan_tich(study: str, out_dir: Path, *, cham: Optional[Cham] = None, khoa_g2
             if tom is not None:
                 tom["cho_cong_chua_khoa"] = [g for g in tom["cho_cong"]
                                              if not any(x["gate"] == g and x["da_khoa"] is True for x in hang)]
-            r["ghi_chu"] = f"{ly_muc} — {viec_tai_khau(r['gate'], r['muc'], tom)}"
+            cho_ky = [str(m["gate"]) for m in danh_sach]
+            r["cho_khoa_truoc"] = cho_khoa_truoc_khi_sinh(r["gate"], r["muc"], cho_ky)
+            r["ghi_chu"] = f"{ly_muc} — {viec_tai_khau(r['gate'], r['muc'], tom, cho_ky)}"
             if _cho_du_kien(r, tom):
                 goi_cho = _goi_cho_du_kien(study, out_dir, r, tom, bao_cao.get(r["gate"]))  # type: ignore[arg-type]
             break
@@ -726,7 +747,8 @@ def in_bao_cao(kq: Dict[str, Any]) -> str:
             # Khâu chặn vì sổ khoá/CAPA (đang mở · phải mở lại · chuẩn khoá từ chối): việc nằm ở ghi chú của dòng đó —
             # «chưa đạt chuẩn (DAT_TIEU_CHI, 0 việc)» của viec_tai_khau là sai nghĩa cho các khâu này.
             vi_so = bool(ht.get("mo_boi_capa") or ht.get("phai_mo_lai_capa") or ht.get("tu_choi_khoa"))
-            viec = ht["ghi_chu"] if vi_so and ht.get("ghi_chu") else viec_tai_khau(g, ht["muc"], pa)
+            viec = ht["ghi_chu"] if vi_so and ht.get("ghi_chu") else viec_tai_khau(
+                g, ht["muc"], pa, [str(m["gate"]) for m in kq["danh_sach_khoa"]])
             dong.append(f"KHÂU CẦN HOÀN THIỆN: {g} ({ht['status']}) — {viec}.")
             if pa:
                 cho = pa.get("cho_cong_chua_khoa", pa["cho_cong"])

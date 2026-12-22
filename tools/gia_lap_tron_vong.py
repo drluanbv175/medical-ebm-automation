@@ -338,8 +338,10 @@ def phan_loai_o(tep_text: str, cong: str, tep: str, meta: Mapping[str, Any], cps
             a0 = dau_dong + so_0.start()
             ra.append({**o, "vi_tri": a0, "o": tep_text[a0:m.end()], "loai": "moi_dung_vai", "dien": "< 0,001"})
             continue
-        if "doi chieu g6" in trong_o and re.search(r"\d", dong[:m.start() - dau_dong]):
-            # bản thảo chép NGUYÊN VĂN số từ G6 rồi gắn nhãn đối chiếu — tác giả đối chiếu xong thì gỡ nhãn
+        if trong_o == "ket qua that — doi chieu g6" or (
+                "doi chieu g6" in trong_o and re.search(r"\d", dong[:m.start() - dau_dong])):
+            # bản thảo chép NGUYÊN VĂN số từ G6 rồi gắn nhãn đối chiếu — tác giả đối chiếu xong thì gỡ nhãn.
+            # 22/12/2026: nhãn đứng ở dòng TÊN BẢNG không có chữ số từng bị điền «chưa có thông tin»
             ra.append({**o, "loai": "moi_dung_vai", "dien": ""})
             continue
         if cong == "G2" and re.fullmatch(r"_{3,}", o_txt.strip()) and _DONG_KY_G2_RE.search(dong):
@@ -4504,6 +4506,9 @@ class TronVong:
         self._a12(a8, self.out / f"G6_DIEN_GIAI_{self.study}.md", self.out / f"DE_CUONG_THONG_NHAT_{self.study}.md",
                   them=sorted(PCI.pmid_tai_lieu_chuan(self._cp("G1").get("design", {}).get("internal_code")
                                                       or self._cp("G3").get("design_code") or "")))
+        # 22/12/2026 (L39): danh mục lấy tên tác giả từ biên nhận metadata A12 ⇒ chạy lại công cụ hệ sau A12
+        self.chay("G7 cập nhật danh mục tài liệu tham khảo (sau A12)", "go_khung_ban_thao_g7.py",
+                  "--study", self.study, "--ap-dung")
         if rb:
             self.du_lieu.setdefault("rut_bai", {})["lan_2"] = dict(self.du_lieu.get("a12") or {})
         import cong_song as CS  # noqa: PLC0415

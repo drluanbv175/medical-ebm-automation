@@ -1,0 +1,34 @@
+{
+ "ma": "TD-20261222-v2-16",
+ "phien_ban": 2,
+ "luc": "2026-12-22T07:13:49Z",
+ "ly_do": "G0–G1 tự động: agent soạn đủ đề xuất, máy chấm thử, bác sĩ đọc một phiếu rồi tự chốt; máy không chốt thay (bác sĩ 22/12/2026)",
+ "tep": [
+  "tools/de_xuat_g0_g1.py",
+  "tools/g0_quality_gate.py",
+  "tests/test_de_xuat_g0_g1_20261222.py",
+  "config/dot_bien/de-xuat-g0-g1-20261222.json",
+  ".claude/agents/cau-hoi-nghien-cuu.md",
+  ".claude/agents/dieu-phoi-g0.md",
+  ".claude/agents/dieu-phoi-g1.md"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "22d37a59"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "1837e154"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "9acd49af"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

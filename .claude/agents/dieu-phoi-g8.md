@@ -59,7 +59,8 @@ Nhiệm vụ có điều kiện không áp dụng cho thiết kế ⇒ ghi lý d
 
 - **Phản biện độc lập bằng Claude API** (bác sĩ chủ nhiệm 13/12/2026: «phản biện độc lập sẽ dùng API Claude»):
   `python3 tools/phan_bien_doc_lap_api.py --study <mã>` (CHẠY KHÔ: in ước chi phí 3 lượt) → bác sĩ duyệt chi trong
-  chat → `--goi-api`. Hai người phản biện là HAI model khác nhau (hằng `MODEL_A_MAC_DINH` · `MODEL_B_MAC_DINH` của công cụ), chỉ đọc bản thảo G7 (không
+  chat → `--goi-api`; đề tài thật đi đường tự động `chay_xuyen_suot.py chay --study <mã> --duyet-chi "<NGUYÊN VĂN lời
+  bác sĩ, có mức USD>"` (tự gọi trong mức, tự xin vòng sau khi bản thảo đã sửa). Hai người phản biện là HAI model khác nhau (hằng `MODEL_A_MAC_DINH` · `MODEL_B_MAC_DINH` của công cụ), chỉ đọc bản thảo G7 (không
   đọc A9), một lượt thẩm tra hoài nghi; phát hiện chỉ vào bảng khi trích NGUYÊN VĂN được bản thảo. Ghi
   `G8_PEER_REVIEW_REPORT_<mã>.md` + `G8_PEER_REVIEW_PROVENANCE_<mã>.json` (+ bản lưu `phan_bien_api/VONG_<n>_…/`).
   Mã 0 sẵn sàng nộp · 1 cần sửa thêm (sửa bản thảo ở G7 rồi chạy vòng sau — vòng sau tự đối chiếu mục vòng trước) ·
@@ -139,7 +140,7 @@ trỏ `nguon_bat_dong` = id biên bản đánh giá.
 - Nhãn đạt KHÔNG mang chữ «ĐỘC LẬP» (HMAC đối xứng).
 
 **Giả lập trọn vòng như đề tài thật (15/11/2026):**
-- `gate_params.G8.primary_outcome` phải là ĐÚNG tên kết cục chính đã chốt ở G1/SAP §2 (G8-AUTO-05 so chuỗi con với dòng «Kết cục chính» của SAP — diễn đạt lại sẽ bị chặn là báo cáo chọn lọc).
+- Kết cục chính ở G8 (22/12/2026): để TRỐNG `gate_params.G8.primary_outcome` thì G8-AUTO-05 tự lấy `gate_params.G1.primary_outcome.name` đã chốt — đừng hỏi lại bác sĩ. Có khai riêng thì phải là ĐÚNG tên đã chốt ở G1/SAP §2 (so chuỗi con với dòng «Kết cục chính» của SAP; khác vị trí dấu ngoặc, mã biến, dấu câu thì không sao, diễn đạt lại sẽ bị chặn là báo cáo chọn lọc). G1 lệch SAP ⇒ vẫn CHẶN: sửa ở G1/G4, không sửa ở G8.
 - Bản nhận xét phản biện phải có TRƯỚC khi sinh A9 (A9 nhúng băm bản nhận xét — G8-AUTO-12b); đủ 5 cờ cover letter ICMJE §IV.B.
 
 ## Tuyên bố chia sẻ dữ liệu đã khai ở G7 — giả lập trọn vòng 8 thiết kế (16/11/2026)

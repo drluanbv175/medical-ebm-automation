@@ -1328,6 +1328,28 @@ def _vancouver(pid: str, md: dict) -> Optional[str]:
     return f"{dong} PMID: {pid}.{pmcid}"
 
 
+def _hat_giong_con_dung(pmids: List[str], meta: dict) -> List[str]:
+    """Trừ bài chủ nhiệm đã LOẠI; đề cương nộp do NGƯỜI viết đã chốt danh mục thì hạt giống ngoài danh mục ấy cũng bỏ
+    (là kết quả tìm, không phải nguồn của đề cương). PMID chủ nhiệm khai ở study_meta luôn giữ.
+
+    22/12/2026, diễn tập trọn chuỗi C1a: gói phát hành dẫn một bài đã loại và một bài đề cương nộp không dùng ⇒
+    G10-AUTO-11 báo lệch, người sửa không có chỗ nào để sửa."""
+    goc = (meta.get("_g10") or {}).get("out_dir")
+    if not goc:
+        return pmids
+    import danh_muc_trich_dan as DMT  # noqa: PLC0415
+    import quyet_dinh_da_chot as QD  # noqa: PLC0415
+
+    out_dir = Path(goc)
+    con = DMT.bo_pmid_da_loai(out_dir, out_dir.name, pmids)
+    tach = DMT.tach_tltk(QD._de_cuong_nop(out_dir, out_dir.name))
+    chot = set(DMT.pmid_cua_van_ban(*tach[0].values())) if tach else set()
+    if not chot:
+        return con
+    khai = {str(x) for x in (meta.get("pmids") if isinstance(meta.get("pmids"), list) else [])}
+    return [p for p in con if p in chot or p in khai]
+
+
 def sec_tltk(cps, meta) -> str:
     # Gộp PMID từ G0 (seed) + G7 (seed dùng trong bản thảo) + PMID chủ nhiệm khai (study_meta.pmids), khử trùng.
     pmids: List[str] = []
@@ -1336,6 +1358,7 @@ def sec_tltk(cps, meta) -> str:
         for pid in nguon:
             if str(pid) not in pmids:
                 pmids.append(str(pid))
+    pmids = _hat_giong_con_dung(pmids, meta)
     # 05/10/2026 (soát từng cổng G10 — chuỗi thật): metadata Vancouver lấy từ biên nhận A12 ĐÃ PHÂN GIẢI PubMed
     # (check_citation_metadata) khi A12 đạt — bản cũ gắn «[CẦN BỔ SUNG]» VÔ ĐIỀU KIỆN cho mọi PMID và cho cả dòng tài
     # liệu tiếng Việt ⇒ đề cương không bao giờ qua G10-AUTO-09 dù trích dẫn đã được A12 xác minh.
@@ -2838,7 +2861,15 @@ def _doi_da_kiem_rut_bai(dois: set, study: str, out_dir: Path, *,
     # 14/12/2026 (bác sĩ, `han_bien_nhan_de_tai`): «ok» quá hạn chỉ mất hiệu lực khi khoá đề tài; mốc ở tương lai ⇒
     # không đo được. Tín hiệu DƯƠNG luôn được nhận, kể cả từ tệp quá hạn (gộp bất đối xứng CLAUDE.md §6.4) — trước 14/12
     # tệp quá hạn bị bỏ cả tín hiệu dương.
-    nhan_ok = not HB.chan_vi_tuoi((now - moc).total_seconds() / 86400, A12_RUT_BAI_HAN_NGAY)
+    def _con_han(v: dict) -> bool:
+        try:  # kết luận giữ lại từ lượt trước mang giờ riêng (`kiem_luc`)
+            luc = datetime.fromisoformat(str(v.get("kiem_luc") or moc.isoformat()).replace("Z", "+00:00"))
+            return not HB.chan_vi_tuoi((now - luc).total_seconds() / 86400, A12_RUT_BAI_HAN_NGAY)
+        except (TypeError, ValueError):
+            return False
+
+    con_han = {_chuan_doi(k[4:]): _con_han(v) for k, v in ket_qua.items()
+               if str(k).lower().startswith("doi:") and isinstance(v, dict)}
     trang_thai = {_chuan_doi(k[4:]): str((v or {}).get("status") or "")
                   for k, v in ket_qua.items() if str(k).lower().startswith("doi:") and isinstance(v, dict)}
     da_kiem: set = set()
@@ -2847,7 +2878,7 @@ def _doi_da_kiem_rut_bai(dois: set, study: str, out_dir: Path, *,
         tt = trang_thai.get(_chuan_doi(d))
         if tt in ("retracted", "expression_of_concern"):
             duong_tinh[d] = tt
-        elif tt in ("ok", "correction") and nhan_ok:
+        elif tt in ("ok", "correction") and con_han.get(_chuan_doi(d)):
             da_kiem.add(d)
     return da_kiem, duong_tinh
 
@@ -2887,14 +2918,15 @@ def tep_phu_a12(study: str, out_dir: Path, cong: str) -> list:
     người kiểm quên ghi vào A12 vẫn qua G7–G9 (lỗ «trích dẫn ma»); (2) PMID xuất hiện SAU G7 (CONSORT mở rộng cụm trong
     bản nhận xét G8, CHEERS 2022 ở SAP §16) chỉ lộ ra ở G10 ⇒ chạy lại A12 làm vỡ manifest G9 đã khoá. Nay mỗi cổng đòi
     phủ đúng các tệp đã có tới cổng đó; G9 đòi đủ tập mà G10 mục đích đầy đủ sẽ đòi (trừ đề cương G10 —
-    kiem_ban_g10)."""
+    kiem_ban_g10). 22/12/2026: kể cả đề cương nộp Hội đồng — G10 đòi biên nhận phủ nó (K6), mà chạy lại A12 sau khi G9
+    đã ký thì vỡ manifest G9 (diễn tập C1a: 20 PMID chỉ lộ ra ở G10)."""
     so = {"G7": 7, "G8": 8, "G9": 9}.get(str(cong).upper(), 10)
     tep = [out_dir / f"G7_A8_MANUSCRIPT_{study}.md", out_dir / f"G6_DIEN_GIAI_{study}.md"]
     if so >= 8:
         tep.append(out_dir / f"G8_PEER_REVIEW_REPORT_{study}.md")
     if so >= 9:
         tep += [out_dir / f"G8_A9_PRESUBMISSION_{study}.md", out_dir / f"G4_A5_SAP_FINAL_{study}.md",
-                *sorted(out_dir.glob(f"G9_*_{study}.md"))]
+                *sorted(out_dir.glob(f"G9_*_{study}.md")), out_dir / f"DE_CUONG_NOP_HOI_DONG_{study}.md"]
     return [t for t in tep if t.is_file()]
 
 
@@ -3064,6 +3096,13 @@ def citation_verification_ok(study: str, out_dir: Path, *, kiem_ban_g10: bool = 
             "(chưa được `check_citation_retraction.py` kiểm rút bài trước khi phát hành): "
             + ", ".join(missing_final)
         )
+    # 22/12/2026: bài chủ nhiệm đã LOẠI không được dẫn trong bản thảo hay bản diễn giải — bắt từ G7, không đợi tới G10
+    import danh_muc_trich_dan as DMT  # noqa: PLC0415
+    con_loai = DMT.con_dan_bai_da_loai(out_dir, study, *(
+        t.read_text(encoding="utf-8", errors="replace") for t in (tep_phu_a12(study, out_dir, "G7") if cong else [])))
+    if con_loai:
+        return False, ("bản thảo hoặc bản diễn giải còn dẫn bài chủ nhiệm đã LOẠI khỏi danh mục trích dẫn: "
+                       + ", ".join(con_loai) + f" — thay bằng nguồn khác (lý do loại: {DMT.TEP.format(study=study)})")
     # 16/11/2026: PMID trong CÁC TỆP CỦA GÓI tới cổng `cong` (bản thảo, diễn giải, bản nhận xét G8, A9, SAP, tệp G9)
     goi_pmids: set = set()
     for tep in (tep_phu_a12(study, out_dir, cong) if cong else []):
@@ -3402,7 +3441,7 @@ def main() -> int:
                 GC.REASON_MISSING_RELEASE_APPROVAL,
                 "Gói G10 đã đủ tiêu chí kỹ thuật nhưng chưa có phê duyệt PI trên đúng manifest.",
                 f"python tools/approve_gate.py --study {study} --gate G10 "
-                f"--artifact {result['checkpoint']} --reviewer-role PI "
+                f"--artifact {Path(result['checkpoint']).name} --reviewer-role PI "
                 "--reviewer-ref <MA_THAM_CHIEU_KHONG_PII>",
             )
             print("🚧 Gói đã sẵn sàng để PI rà và khóa, nhưng CHƯA được phát hành.")

@@ -103,10 +103,17 @@ def ve_forest_uoc_luong(dong, do: str, dich: Path, ngon_ngu: str = "vi", nhom_nh
         hang.append(("bien", (ten_b, p_tt)))
         for ten_m, theo_mh in muc.items():
             hang.append(("muc", (ten_m, theo_mh)))
-    n = len(hang)
+    # 22/12/2026 (diễn tập G6): tên phân tích dài bị cắt cụt hoặc đè lên trục ⇒ xuống dòng, hàng cao theo số dòng chữ
+    chu_hang = [BC.xuong_dong(str(v[0]), 52 if loai == "bien" else 49) for loai, v in hang]
+    cao = [1.0 + 0.62 * c.count("\n") for c in chu_hang]
+    n = sum(cao)
+    tam, dinh = [], n - 0.5
+    for c in cao:
+        tam.append(dinh - c / 2)
+        dinh -= c
     rong_chu = 2.2 * len(mh)
-    dai = max(len(str(v[0])) for _, v in hang)
-    rong_trai = min(3.0, 0.075 * dai + 0.7 + (0.4 if nhom_nho else 0))
+    dai = max(len(dg) for c in chu_hang for dg in c.split("\n"))
+    rong_trai = min(3.8, 0.075 * dai + 0.7 + (0.4 if nhom_nho else 0))
     fig = plt.figure(figsize=(rong_trai + 3.2 + rong_chu, 0.26 * (n + 2) + 0.7))
     gs = fig.add_gridspec(1, 3, width_ratios=[rong_trai, 3.2, rong_chu], wspace=0.03)
     ax_t, ax, ax_p = fig.add_subplot(gs[0]), fig.add_subplot(gs[1]), fig.add_subplot(gs[2])
@@ -133,16 +140,16 @@ def ve_forest_uoc_luong(dong, do: str, dich: Path, ngon_ngu: str = "vi", nhom_nh
     lech = {m: (j - (len(mh) - 1) / 2) * 0.22 for j, m in enumerate(mh)}
     so_lieu = []
     for i, (loai, v) in enumerate(hang):
-        y = n - 1 - i
+        y = tam[i]
         if loai == "bien":
-            ten_b, p_tt = v
-            ax_t.text(0, y, ten_b, weight="bold", va="center")
+            _ten_b, p_tt = v
+            ax_t.text(0, y, chu_hang[i], weight="bold", va="center", linespacing=1.05)
             if p_tt is not None:
                 ax_p.text(0.98, y, f"{'p tương tác' if vi else 'p interaction'} {BC.p_chu(p_tt, ngon_ngu)[2:]}",
                           va="center", ha="right", fontsize=7.8, style="italic")
             continue
         ten_m, theo_mh = v
-        ax_t.text(0.05, y, ten_m, va="center")
+        ax_t.text(0.05, y, chu_hang[i], va="center", linespacing=1.05)
         for j, m in enumerate(mh):
             e = theo_mh.get(m)
             if e is None:
@@ -366,8 +373,9 @@ def du_doan_spline(kq: Dict[str, Any], x_moi: Sequence[float], ktc: bool = False
 
 
 def ve_spline(x, y, dich: Path, ten_x: str, kem=None, so_nut: int = 4, tham_chieu: Optional[float] = None,
-              tuyen_tinh: bool = False, ngon_ngu: str = "vi", don_vi: str = "", ten_kem: Sequence[str] = ()) -> Dict:
-
+              tuyen_tinh: bool = False, ngon_ngu: str = "vi", don_vi: str = "", ten_kem: Sequence[str] = (),
+              chu_kem: str = "") -> Dict:
+    """`chu_kem`: chữ thay danh sách hiệp biến trong hình khi danh sách dài (danh sách đầy đủ để ở chú thích)."""
     BC.kiem_ngon_ngu(ngon_ngu)
     plt = BC.plt_chuan()
     vi = ngon_ngu == "vi"
@@ -394,17 +402,17 @@ def ve_spline(x, y, dich: Path, ten_x: str, kem=None, so_nut: int = 4, tham_chie
     ylab = ("Hiệu số so với tham chiếu" if vi else "Difference vs reference") if tuyen_tinh else \
         ("Tỷ số chênh so với tham chiếu (thang log)" if vi else "Odds ratio vs reference (log scale)")
     ax.set_ylabel(ylab)
-    chu = [f"{'Tham chiếu' if vi else 'Reference'}: {ten_x} = {so(s['tham_chieu'], 1, ngon_ngu)}",
+    chu = [BC.xuong_dong(f"{'Tham chiếu' if vi else 'Reference'}: {ten_x} = {so(s['tham_chieu'], 1, ngon_ngu)}", 62),
            f"{'Phi tuyến' if vi else 'Non-linearity'}: χ² = {so(s['phi_tuyen']['chi2'], 2, ngon_ngu)} "
            f"(df = {s['phi_tuyen']['df']}), {BC.p_chu(s['phi_tuyen']['p'], ngon_ngu)}",
            f"{len(s['nut'])} {'nút (|)' if vi else 'knots (|)'}" + (
-               (f"; {'hiệu chỉnh' if vi else 'adjusted for'}: {', '.join(ten_kem)}") if ten_kem else "")]
+               (f"; {'hiệu chỉnh' if vi else 'adjusted for'}: {chu_kem or ', '.join(ten_kem)}") if ten_kem else "")]
     ax.text(0.02, 0.97, "\n".join(chu), transform=ax.transAxes, va="top", fontsize=7.6)
     axh.hist(x, bins=30, color="#9aa7b5", edgecolor="white", lw=0.3)
     axh.set_yticks([])
     axh.spines["left"].set_visible(False)
     BC.dinh_dang_truc(axh, ngon_ngu, "x")
-    axh.set_xlabel(ten_x + (f" ({don_vi})" if don_vi else ""))
+    axh.set_xlabel(BC.xuong_dong(ten_x + (f" ({don_vi})" if don_vi else ""), 70))
     s.update({"loai": "spline", "ghi_chu": "Spline bậc ba giới hạn (Harrell); KTC 95% phương pháp delta; kiểm định phi "
                                            "tuyến Wald (như anova của rms). Cần bác sĩ kiểm chứng."})
     BC.luu(fig, dich, so_lieu=s)
@@ -456,7 +464,7 @@ def xac_suat_thu_tu(m: Dict[str, Any], X_moi) -> List[List[float]]:
 
 def ve_xac_suat_thu_tu(y_goc: Sequence[str], x, dich: Path, ten_x: str, kem=None, gia_tri_kem=None,
                        ten_kem: Sequence[str] = (), ngon_ngu: str = "vi", nhan_muc: Optional[Dict[str, str]] = None,
-                       don_vi: str = "") -> Dict[str, Any]:
+                       don_vi: str = "", chu_kem: str = "") -> Dict[str, Any]:
     import numpy as np  # noqa: PLC0415
 
     BC.kiem_ngon_ngu(ngon_ngu)
@@ -481,15 +489,16 @@ def ve_xac_suat_thu_tu(y_goc: Sequence[str], x, dich: Path, ten_x: str, kem=None
     ax.set_ylim(0, 1)
     BC.dinh_dang_truc(ax, ngon_ngu, "x")
     BC.dinh_dang_truc(ax, ngon_ngu, "y", nd=1)
-    ax.set_xlabel(ten_x + (f" ({don_vi})" if don_vi else ""))
+    ax.set_xlabel(BC.xuong_dong(ten_x + (f" ({don_vi})" if don_vi else ""), 70))
     ax.set_ylabel("Xác suất dự báo (cộng dồn)" if vi else "Predicted probability (stacked)")
     h, lab = ax.get_legend_handles_labels()
     ax.legend(h[::-1], lab[::-1], frameon=False, fontsize=7.8, loc="center left", bbox_to_anchor=(1.01, 0.5))
     OR = math.exp(m["beta"][0])
-    ax.set_title((f"OR chung theo mỗi đơn vị {ten_x} = {so(OR, 3, ngon_ngu)}" if vi else
-                  f"Common OR per unit {ten_x} = {so(OR, 3, ngon_ngu)}") +
-                 ((f"; {'cố định' if vi else 'fixed'} " + ", ".join(f"{t} = {so(v, 2, ngon_ngu)}" for t, v in
-                                                                   zip(ten_kem, gk))) if gk.size else ""), fontsize=8.5)
+    co_dinh = chu_kem or ", ".join(f"{t} = {so(v, 2, ngon_ngu)}" for t, v in zip(ten_kem, gk))
+    ax.set_title(BC.xuong_dong(
+        (f"OR chung theo mỗi đơn vị {ten_x} = {so(OR, 3, ngon_ngu)}" if vi else
+         f"Common OR per unit {ten_x} = {so(OR, 3, ngon_ngu)}")
+        + (f"; {'cố định' if vi else 'fixed'} {co_dinh}" if gk.size else ""), 84), fontsize=8.5)
     kq = {"loai": "xac_suat_thu_tu", "muc": muc, "mo_hinh": m, "x": xs.tolist(), "xac_suat": P.tolist(),
           "gia_tri_kem": gk.tolist(),
           "ghi_chu": "Mô hình tỷ lệ chênh (polr): logit P(Y ≤ k) = ζ_k − Xβ; OR > 1 nghĩa là "

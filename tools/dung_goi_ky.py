@@ -9,7 +9,8 @@ chốt; không xuất gói ký trông như đủ.
 
 CÁC KHÂU (đúng thứ tự):
   1. Khâu đang mở — `buoc_dang_mo.phan_tich`. Dừng khi không đo được, hoặc khâu cần hoàn thiện còn việc tại nguồn
-     (chỉ đi tiếp khi khâu đó CHỈ chờ cổng trước khoá — các khoá đó nằm trong gói ký).
+     (chỉ đi tiếp khi khâu đó CHỈ chờ cổng trước khoá, hoặc chưa sinh được vì cổng trước chưa ký — G5 chờ G4; các
+     khoá đó nằm trong gói ký).
   2. Xuất Word đề cương nộp từ bản .md đã khoá — `sinh_de_cuong_nop_hoi_dong.xuat_word` (khuôn BVQY175 khi có).
      Làm TRƯỚC khi lắp G10: G10 ghi mã băm cặp .md/.docx của bản nộp vào manifest; xuất Word sau khi lắp làm manifest
      lệch bản nộp (G10 chấm REVIEW).
@@ -37,7 +38,8 @@ Dùng:
     python3 tools/dung_goi_ky.py --study <mã>            # chạy khô
     python3 tools/dung_goi_ky.py --study <mã> --ghi      # dựng thật
     python3 tools/dung_goi_ky.py --study <mã> --json
-Mã thoát: 0 đủ 7 khâu, gói ký đã dựng (chạy khô: đã in) · 1 dừng ở một khâu đỏ · 2 không đo được · 3 tham số sai.
+Mã thoát: 0 đủ 7 khâu, gói ký đã dựng (chạy khô: đã in) · 1 dừng ở một khâu đỏ · 2 không đo được (kể cả khâu ném lỗi,
+vd biểu mẫu Word chưa tải từ OneDrive) · 3 tham số sai.
 Cần bác sĩ kiểm chứng.
 """
 from __future__ import annotations
@@ -155,7 +157,9 @@ def khau_buoc_dang_mo(ctx: NguCanh) -> Dict[str, Any]:
         tom = hang.get("hoan_thien") or {}
         cho = tom.get("cho_cong_chua_khoa") or tom.get("cho_cong") or []
         cho_ky = {m.get("gate") for m in kq.get("danh_sach_khoa") or []}
-        if tom.get("ket_luan") != "CHO_CONG_TRUOC" or not cho or not set(cho) <= cho_ky:
+        cho_sinh = set(hang.get("cho_khoa_truoc") or [])  # chưa có sản phẩm vì cổng trước chưa ký ⇒ gói ký đi trước
+        if not (cho_sinh and cho_sinh <= cho_ky) and (
+                tom.get("ket_luan") != "CHO_CONG_TRUOC" or not cho or not set(cho) <= cho_ky):
             viec = tom.get("viec_he_lam_tiep") or []
             return _khau(1, "khau_dang_mo", "Khâu đang mở", chot, False,
                          f"khâu cần hoàn thiện {ht} ({hang.get('status')}): {hang.get('ghi_chu')} — hoàn thiện tại "
@@ -163,7 +167,7 @@ def khau_buoc_dang_mo(ctx: NguCanh) -> Dict[str, Any]:
     khoa = [m.get("gate") for m in kq.get("danh_sach_khoa") or []]
     return _khau(1, "khau_dang_mo", "Khâu đang mở", chot, True,
                  f"khâu đang mở {kq.get('khau_dang_mo') or 'không có'}; khoá theo thứ tự: {', '.join(khoa) or '—'}"
-                 + (f"; {ht} chỉ chờ cổng trước khoá" if ht else ""), du_lieu=kq)
+                 + (f"; {ht} chờ cổng trước khoá" if ht else ""), du_lieu=kq)
 
 
 # ───────────────────────────────────────────────────────────────────────────── khâu 2
@@ -793,8 +797,13 @@ KHAU: List[Tuple[str, Callable[[NguCanh], Dict[str, Any]]]] = [
 
 def chay(ctx: NguCanh, khau: Optional[List[Tuple[str, Callable[[NguCanh], Dict[str, Any]]]]] = None) -> Dict[str, Any]:
     """Chạy tuần tự; dừng ở khâu đầu tiên không đạt. Trả {ma_thoat, khau, goi_ky?, tep_ghi}."""
-    for ma, ham in (khau or KHAU):
-        k = ham(ctx)
+    for so, (ma, ham) in enumerate(khau or KHAU, 1):
+        try:
+            k = ham(ctx)
+        except Exception as exc:  # noqa: BLE001 — 22/12/2026: biểu mẫu Word trong OneDrive chưa tải về ⇒ python-docx
+            # ném lỗi, lệnh sập với mã 1 trùng mã «một khâu chưa đạt chuẩn»; không đo được ⇒ mã 2, có báo cáo dừng
+            k = _khau(so, ma, f"Khâu {ma}", "tools/dung_goi_ky.py", None,
+                      f"không đo được: {type(exc).__name__}: {str(exc)[:300]}")
         ctx.kq[ma] = k
         if k["dat"] is not True:
             ds = list(ctx.kq.values())

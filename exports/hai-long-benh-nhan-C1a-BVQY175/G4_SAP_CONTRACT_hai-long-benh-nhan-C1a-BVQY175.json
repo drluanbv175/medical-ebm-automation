@@ -3,8 +3,8 @@
   "study": "hai-long-benh-nhan-C1a-BVQY175",
   "tep_sap": "G4_A5_SAP_FINAL_hai-long-benh-nhan-C1a-BVQY175.md",
   "nguon": "sinh_khi_dung",
-  "ngay_lap": "2026-12-19",
-  "sha256_sap_noi_dung": "0b87b279d8de54dd97e6a9672a5ddc4f0259dc3e57b99e004a6a0eab21a980f7",
+  "ngay_lap": "2026-12-22",
+  "sha256_sap_noi_dung": "b5cf99717ad84e8f3e3a017c8e807d57145e4da8912239a3b458a2ece8873c93",
   "noi_dung": {
     "thiet_ke": {
       "ma": "cross_sectional",
@@ -811,6 +811,7 @@
         "1.5",
         "1.5",
         "1.5",
+        "1.6",
         "1.6"
       ]
     },
@@ -879,5 +880,5 @@
     },
     "ngoai_pham_vi": []
   },
-  "sha256_hop_dong": "597f070051e027dcd2b349b57d36517df2fafa0f5b0d8886c196f3c0cd2ccab4"
+  "sha256_hop_dong": "6450ab7a62eabfdfa9f57b48ecb08c33f38554c6a84c5e3ba2d4b342443ae812"
 }

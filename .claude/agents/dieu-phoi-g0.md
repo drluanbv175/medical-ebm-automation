@@ -56,6 +56,7 @@ Ngoài 8 nguyên tắc chung. Mỗi nguyên tắc đo bằng tiêu chí máy c�
 Nhiệm vụ có điều kiện không áp dụng cho thiết kế ⇒ ghi lý do ở khối bàn giao, không giao việc.
 
 ## 4. Công cụ thật của cổng
+- **Đề xuất đủ G0–G1 cho đề tài mới (22/12/2026):** `gate_params.G0` còn trống thì KHÔNG trình bác sĩ ô trống: giao `cau-hoi-nghien-cuu`, `tong-quan-y-van`, `khoang-trong-nghien-cuu` soạn `exports/<mã>/DE_XUAT_G0_G1_<mã>.json` theo quy trình ở `cau-hoi-nghien-cuu.md`, chạy `python3 tools/de_xuat_g0_g1.py kiem --study <mã>` tới khi chấm thử đạt, rồi `chay_xuyen_suot.py chay` in phiếu. Bác sĩ đọc MỘT phiếu và tự chạy `chot` (ghi cả G0 lẫn G1); điều phối không ghi `gate_params`, không chạy `chot`.
 - `python3 tools/run_g0_auto.py --study <mã> --topic "<chủ đề>" [--query-en "…"]` — PubMed thật + ClinicalTrials.gov tự động (`--skip-registry` chỉ khi mất mạng, phải ghi lý do)
 - Công cụ `tools/ban_do_chung_cu.py` (kiểm, 08/12/2026) — đầu ra G0-T3 của `tong-quan-y-van`: `python3 tools/ban_do_chung_cu.py --study <mã>`; `CHUA_KHAI_TRUC` ⇒ trả G0-T3 khai `khung_ban_do`; ô `TRONG_TAP_TIM`/`CHI_GIAN_TIEP` đối chiếu khoảng trống G0-T4 — phát biểu khoảng trống kèm phạm vi «trong tập tìm G0», không tuyệt đối hoá. Chốt kiểm `tests/test_ban_do_chung_cu_20261208.py`.
 - Chấm (CLI có GHI báo cáo/checkpoint — chạy sau khi nhiệm vụ xong): `python3 tools/g0_quality_gate.py --study <mã>`;

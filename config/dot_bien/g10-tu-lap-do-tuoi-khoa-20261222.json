@@ -1,0 +1,277 @@
+{
+ "ghi_chu": "Chỗ đứt ở khâu G10 lộ ra khi diễn tập trọn chuỗi (22/12/2026): cổng khoá tính độ tươi theo lần đo lại chuẩn khoá; run_pipeline giữ cổng khoá và bản biên tập rồi đi tiếp; StudySpec lấp từ quyết định đã chốt; tài liệu phải tươi trước khi mời ký. Mỗi đột biến phải bị test bắt.",
+ "dot_bien": [
+  {
+   "ma": "DTK-SO-DO",
+   "chot": "[nối G10] sổ khoá có vi phạm thì không làm nhân chứng",
+   "tep": "tools/pipeline_freshness.py",
+   "cu": "            if kq.get(\"do\"):\n                return",
+   "moi": "            if False:\n                return",
+   "test": "tests/test_g10_tu_lap_va_do_tuoi_khoa_20261222.py"
+  },
+  {
+   "ma": "DTK-CAN-CU-DOI",
+   "chot": "[nối G10] căn cứ đổi sau khoá thì không gỡ cảnh báo cũ",
+   "tep": "tools/pipeline_freshness.py",
+   "cu": "                if isinstance(cc, dict) and not SK.kiem_can_cu(Path(out_dir), gate, so[\"cong\"][gate])[0]:\n",
+   "moi": "                if isinstance(cc, dict):\n",
+   "test": "tests/test_g10_tu_lap_va_do_tuoi_khoa_20261222.py"
+  },
+  {
+   "ma": "DTK-CHUAN-DAT",
+   "chot": "[nối G10] chỉ căn cứ đo ra ĐẠT mới gỡ cảnh báo cũ",
+   "tep": "tools/pipeline_freshness.py",
+   "cu": "    if not muc or muc.get(\"ket\") != \"DAT\":\n",
+   "moi": "    if not muc:\n",
+   "test": "tests/test_g10_tu_lap_va_do_tuoi_khoa_20261222.py"
+  },
+  {
+   "ma": "DTK-MOC-MUON-HON",
+   "chot": "[nối G10] đo trước khi thượng nguồn đổi thì không gỡ",
+   "tep": "tools/pipeline_freshness.py",
+   "cu": "    if luc is None or dm is None or dm > luc + 1.0:  # mốc",
+   "moi": "    if luc is None or dm is None:  # mốc",
+   "test": "tests/test_g10_tu_lap_va_do_tuoi_khoa_20261222.py"
+  },
+  {
+   "ma": "DTK-GO",
+   "chot": "[nối G10] đo lại ĐẠT sau thượng nguồn thì cổng khoá không còn cũ",
+   "tep": "tools/pipeline_freshness.py",
+   "cu": "                ly_do = ly_do_cuu_theo_so_khoa(out_dir, gate, d, so_khoa)\n",
+   "moi": "                ly_do = None\n",
+   "test": "tests/test_g10_tu_lap_va_do_tuoi_khoa_20261222.py"
+  },
+  {
+   "ma": "DTK-GHI-LAI",
+   "chot": "[nối G10] thượng nguồn sinh lại thì đo lại chuẩn khoá",
+   "tep": "tools/so_khoa.py",
+   "cu": " and not moi_hon:\n            continue\n",
+   "moi": ":\n            continue\n",
+   "test": "tests/test_g10_tu_lap_va_do_tuoi_khoa_20261222.py"
+  },
+  {
+   "ma": "DTK-THUONG-NGUON",
+   "chot": "[nối G10] chỉ tính thượng nguồn mới hơn mốc đo",
+   "tep": "tools/so_khoa.py",
+   "cu": "        if m is not None and (moc is None or m > moc + 1.0):\n",
+   "moi": "        if m is not None:\n",
+   "test": "tests/test_g10_tu_lap_va_do_tuoi_khoa_20261222.py"
+  },
+  {
+   "ma": "RPK-GIU",
+   "chot": "[nối G10] cổng đang khoá được giữ, không gọi bộ sinh",
+   "tep": "tools/run_pipeline.py",
+   "cu": "            ly_do_khoa = _ly_do_giu_khoa(gate, study, out_dir) if cp_exists else None\n",
+   "moi": "            ly_do_khoa = None\n",
+   "test": "tests/test_g10_tu_lap_va_do_tuoi_khoa_20261222.py"
+  },
+  {
+   "ma": "RPK-CHAN-SONG",
+   "chot": "[nối G10] cổng khoá mà chấm sống bị chặn thì không dựng tiếp",
+   "tep": "tools/run_pipeline.py",
+   "cu": "                if song_nay.get(\"muc\") == \"BLOCKED\" and cong_chan_truoc is None:\n                    cong_chan_truoc = gate\n                continue\n\n            # K2 —",
+   "moi": "                continue\n\n            # K2 —",
+   "test": "tests/test_g10_tu_lap_va_do_tuoi_khoa_20261222.py"
+  },
+  {
+   "ma": "RPK-BIEN-TAP",
+   "chot": "[nối G10] giữ bản người biên tập không phải bị chặn",
+   "tep": "tools/run_pipeline.py",
+   "cu": "            if _giu_ban_bien_tap(gate, out_dir, moc_truoc):\n",
+   "moi": "            if False:\n",
+   "test": "tests/test_g10_tu_lap_va_do_tuoi_khoa_20261222.py"
+  },
+  {
+   "ma": "RPK-DAU-VAO-DOI",
+   "chot": "[nối G10] đầu vào đổi so với bản đang giữ thì dừng",
+   "tep": "tools/run_pipeline.py",
+   "cu": " and not sl.get(\"dau_vao_doi\")\n",
+   "moi": "\n",
+   "test": "tests/test_g10_tu_lap_va_do_tuoi_khoa_20261222.py"
+  },
+  {
+   "ma": "RPK-MOC",
+   "chot": "[nối G10] checkpoint không được làm mới trong lượt thì dừng",
+   "tep": "tools/run_pipeline.py",
+   "cu": "            and moc is not None and moc != moc_truoc and not GC.is_blocked(cp)\n",
+   "moi": "            and not GC.is_blocked(cp)\n",
+   "test": "tests/test_g10_tu_lap_va_do_tuoi_khoa_20261222.py"
+  },
+  {
+   "ma": "RPK-GUARDRAIL",
+   "chot": "[nối G10] giữ bản biên tập mà guardrail hỏng thì dừng",
+   "tep": "tools/run_pipeline.py",
+   "cu": "            and _read_guardrail(out_dir, gate) is not False)\n",
+   "moi": "            )\n",
+   "test": "tests/test_g10_tu_lap_va_do_tuoi_khoa_20261222.py"
+  },
+  {
+   "ma": "RPK-LY-DO",
+   "chot": "[nối G10] bị chặn luôn kèm lý do",
+   "tep": "tools/run_pipeline.py",
+   "cu": "                               or f\"{gate} thoát mã 2 không kèm lý do\")}\n",
+   "moi": "                               or \"\")}\n",
+   "test": "tests/test_g10_tu_lap_va_do_tuoi_khoa_20261222.py"
+  },
+  {
+   "ma": "RPK-LY-DO-STDERR",
+   "chot": "[nối G10] lý do bộ sinh nói ở stderr không bị mất",
+   "tep": "tools/run_pipeline.py",
+   "cu": "last[\"stdout_tail\"] or loi_doi_so\n",
+   "moi": "last[\"stdout_tail\"]\n",
+   "test": "tests/test_g10_tu_lap_va_do_tuoi_khoa_20261222.py"
+  },
+  {
+   "ma": "QDL-PI-SAI-LECH",
+   "chot": "[nối G10] sai lệch chủ nhiệm đã khai không bị đè",
+   "tep": "tools/quyet_dinh_da_chot.py",
+   "cu": "    if sl and not _da_khai(meta, \"bias\", \"risks\"):\n",
+   "moi": "    if sl:\n",
+   "test": "tests/test_g10_tu_lap_va_do_tuoi_khoa_20261222.py"
+  },
+  {
+   "ma": "QDL-PI-BIEN-PHAP",
+   "chot": "[nối G10] biện pháp chủ nhiệm đã khai không bị đè",
+   "tep": "tools/quyet_dinh_da_chot.py",
+   "cu": "    if sl and len(kc) == len(sl) and not _da_khai(meta, \"bias\", \"mitigations\"):\n",
+   "moi": "    if sl and len(kc) == len(sl):\n",
+   "test": "tests/test_g10_tu_lap_va_do_tuoi_khoa_20261222.py"
+  },
+  {
+   "ma": "QDL-DU-BIEN-PHAP",
+   "chot": "[nối G10] thiếu một biện pháp thì không báo đã kiểm soát",
+   "tep": "tools/quyet_dinh_da_chot.py",
+   "cu": "    if sl and len(kc) == len(sl) and",
+   "moi": "    if kc and",
+   "test": "tests/test_g10_tu_lap_va_do_tuoi_khoa_20261222.py"
+  },
+  {
+   "ma": "QDL-HAN-CHE",
+   "chot": "[nối G10] chỉ dòng còn là hạn chế mở mới vào mục hạn chế",
+   "tep": "tools/quyet_dinh_da_chot.py",
+   "cu": "          for x in sl if \"hạn chế\" in str(x.get(\"trang_thai\") or \"\").lower()]\n",
+   "moi": "          for x in sl]\n",
+   "test": "tests/test_g10_tu_lap_va_do_tuoi_khoa_20261222.py"
+  },
+  {
+   "ma": "QDL-PI-HAN-CHE",
+   "chot": "[nối G10] hạn chế chủ nhiệm đã khai không bị đè",
+   "tep": "tools/quyet_dinh_da_chot.py",
+   "cu": "    if hc and not _da_khai(meta, \"bias\", \"limitations\"):\n",
+   "moi": "    if hc:\n",
+   "test": "tests/test_g10_tu_lap_va_do_tuoi_khoa_20261222.py"
+  },
+  {
+   "ma": "QDL-PI-TIEN-DO",
+   "chot": "[nối G10] tiến độ chủ nhiệm đã khai không bị đè",
+   "tep": "tools/quyet_dinh_da_chot.py",
+   "cu": "    if not _da_khai(meta, \"resources\", \"timeline\"):\n",
+   "moi": "    if True:\n",
+   "test": "tests/test_g10_tu_lap_va_do_tuoi_khoa_20261222.py"
+  },
+  {
+   "ma": "QDL-LY-THUYET-LOAI",
+   "chot": "[nối G10] khung lý thuyết chỉ miễn khi mục tiêu là ước lượng",
+   "tep": "tools/quyet_dinh_da_chot.py",
+   "cu": "    if (gt == \"descriptive_precision\" and cong_cu",
+   "moi": "    if (cong_cu",
+   "test": "tests/test_g10_tu_lap_va_do_tuoi_khoa_20261222.py"
+  },
+  {
+   "ma": "QDL-LY-THUYET-THANG-DO",
+   "chot": "[nối G10] đo bằng thang đo thì không tự miễn khung lý thuyết",
+   "tep": "tools/quyet_dinh_da_chot.py",
+   "cu": " and not any(nguon_la_thang_do(c) for c in cong_cu)\n",
+   "moi": "\n",
+   "test": "tests/test_g10_tu_lap_va_do_tuoi_khoa_20261222.py"
+  },
+  {
+   "ma": "QDL-PI-LY-THUYET",
+   "chot": "[nối G10] khung lý thuyết chủ nhiệm đã khai không bị đè",
+   "tep": "tools/quyet_dinh_da_chot.py",
+   "cu": "            and not _da_khai(meta, \"theory\", \"framework\", \"not_applicable_rationale\")):\n",
+   "moi": "            ):\n",
+   "test": "tests/test_g10_tu_lap_va_do_tuoi_khoa_20261222.py"
+  },
+  {
+   "ma": "QDL-TOM-TAT-DU",
+   "chot": "[nối G10] thiếu mục tiêu, quần thể hoặc thiết kế thì không tóm tắt",
+   "tep": "tools/quyet_dinh_da_chot.py",
+   "cu": "    if not (muc_tieu and co_noi_dung(g1.get(\"population\")) and co_noi_dung(tk.get(\"primary\"))):\n",
+   "moi": "    if not (muc_tieu or co_noi_dung(g1.get(\"population\"))):\n",
+   "test": "tests/test_g10_tu_lap_va_do_tuoi_khoa_20261222.py"
+  },
+  {
+   "ma": "QDL-CAU-DAU",
+   "chot": "[nối G10] bối cảnh cắt ở câu, không chép cả đoạn",
+   "tep": "tools/quyet_dinh_da_chot.py",
+   "cu": "        if len(ra) >= toi_thieu:\n            break\n",
+   "moi": "        if False:\n            break\n",
+   "test": "tests/test_g10_tu_lap_va_do_tuoi_khoa_20261222.py"
+  },
+  {
+   "ma": "CXK-SO-KHOA-CAM",
+   "chot": "[nối G10] chuỗi chỉ được đo lại, không mở hay khoá sổ",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "    if lenh[0] == \"so_khoa.py\" and list(lenh[1:2]) != [\"ghi-can-cu\"]:",
+   "moi": "    if False:",
+   "test": "tests/test_g10_tu_lap_va_do_tuoi_khoa_20261222.py"
+  },
+  {
+   "ma": "CXK-TUOI-TRUOC-KY",
+   "chot": "[nối G10] tài liệu phải tươi trước khi mời ký",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "        tuoi = buoc_tuoi(ctx, chuoi, sinh_lai=[x for x in CONG_GIAY if x in mo])\n",
+   "moi": "        tuoi = None\n",
+   "test": "tests/test_g10_tu_lap_va_do_tuoi_khoa_20261222.py"
+  },
+  {
+   "ma": "CXK-SINH-LAI",
+   "chot": "[nối G10] cổng chưa ký mà cũ thì dựng lại",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "    if any(g in sinh_lai and g not in khoa for g in cu) and not ctx.da_dung_giay:\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_g10_tu_lap_va_do_tuoi_khoa_20261222.py"
+  },
+  {
+   "ma": "CXK-MOT-LAN",
+   "chot": "[nối G10] cổng khoá đo lại đúng một lần trong một lượt",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "        ctx.da_do_khoa[b.cong] = _duoi(ra, 4) if ma else []\n",
+   "moi": "        ctx.da_do_khoa = {}\n",
+   "test": "tests/test_g10_tu_lap_va_do_tuoi_khoa_20261222.py"
+  },
+  {
+   "ma": "CXK-GIAO-AGENT",
+   "chot": "[nối G10] đo lại không đạt thì giao agent, không mời ký",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "    if not con:\n        return None  # cổng",
+   "moi": "    if con or not con:\n        return None  # cổng",
+   "test": "tests/test_g10_tu_lap_va_do_tuoi_khoa_20261222.py"
+  },
+  {
+   "ma": "CXK-DA-KY-CU",
+   "chot": "[nối G10] cổng đã ký không khoá sổ thì không tự dựng lại",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "    con = [g for g in CONG_GIAY if g in cu and (g in khoa or g in sinh_lai)]\n",
+   "moi": "    con = [g for g in CONG_GIAY if g in cu]\n",
+   "test": "tests/test_g10_tu_lap_va_do_tuoi_khoa_20261222.py"
+  },
+  {
+   "ma": "CXK-G10",
+   "chot": "[nối G10] độ tươi đo lại trước khi lắp gói G10",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "    tuoi = buoc_tuoi(ctx, chuoi)  # cổng",
+   "moi": "    tuoi = None  # cổng",
+   "test": "tests/test_g10_tu_lap_va_do_tuoi_khoa_20261222.py"
+  },
+  {
+   "ma": "CXK-CANH-BAO",
+   "chot": "[nối G10] việc giao agent nêu cảnh báo của sổ khoá",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "                                                   *(ctx.canh_bao_khoa(g) if g in khoa else []))])\n",
+   "moi": "                                                   )])\n",
+   "test": "tests/test_g10_tu_lap_va_do_tuoi_khoa_20261222.py"
+  }
+ ]
+}

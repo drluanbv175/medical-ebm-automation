@@ -1,0 +1,341 @@
+{
+ "ghi_chu": "Bốn chỗ đứt ở G8–G10 lộ ra khi diễn tập trọn chuỗi hai đề tài (22/12/2026): điểm đồng thuận và khác nhau của y văn, kinh phí tự túc, kiểm rút bài nguồn chỉ có DOI, kết cục chính ở G8. Mỗi đột biến phải bị test bắt.",
+ "dot_bien": [
+  {
+   "ma": "YV-LA",
+   "chot": "[nối G8–G10] điểm chung chỉ dẫn bài đã sàng ở G0-T3",
+   "tep": "tools/g0_tong_hop.py",
+   "cu": "            la = [x for x in nguon if x not in da_sang]\n",
+   "moi": "            la = []\n",
+   "test": "tests/test_y_van_kinh_phi_rut_bai_g10_20261222.py"
+  },
+  {
+   "ma": "YV-LAC-DE",
+   "chot": "[nối G8–G10] không dẫn bài đã sàng là không liên quan",
+   "tep": "tools/g0_tong_hop.py",
+   "cu": "            lac = [x for x in nguon if x in da_sang and da_sang[x].get(\"lien_quan\") == \"khong\"]\n",
+   "moi": "            lac = []\n",
+   "test": "tests/test_y_van_kinh_phi_rut_bai_g10_20261222.py"
+  },
+  {
+   "ma": "YV-DA-LOAI",
+   "chot": "[nối G8–G10] không dẫn bài đã bị loại khỏi danh mục",
+   "tep": "tools/g0_tong_hop.py",
+   "cu": "            da_loai = [x for x in nguon if x in bo]\n",
+   "moi": "            da_loai = []\n",
+   "test": "tests/test_y_van_kinh_phi_rut_bai_g10_20261222.py"
+  },
+  {
+   "ma": "YV-NGOAI-TLTK",
+   "chot": "[nối G8–G10] nguồn phải có trong tài liệu tham khảo của đề cương",
+   "tep": "tools/g0_tong_hop.py",
+   "cu": "            ngoai = [x for x in nguon if x in da_sang and x not in bo and tham_chieu is not None\n                     and x not in set(tham_chieu)]\n",
+   "moi": "            ngoai = []\n",
+   "test": "tests/test_y_van_kinh_phi_rut_bai_g10_20261222.py"
+  },
+  {
+   "ma": "YV-HAI-NGUON",
+   "chot": "[nối G8–G10] một nguồn đơn lẻ không phải đồng thuận",
+   "tep": "tools/g0_tong_hop.py",
+   "cu": "            if len(bai) < 2 and not gop:\n",
+   "moi": "            if not bai:\n",
+   "test": "tests/test_y_van_kinh_phi_rut_bai_g10_20261222.py"
+  },
+  {
+   "ma": "YV-GOP-CHI-DONG-THUAN",
+   "chot": "[nối G8–G10] một tổng quan gộp không đủ để nói y văn khác nhau",
+   "tep": "tools/g0_tong_hop.py",
+   "cu": "            gop = khoa == \"dong_thuan\" and any(",
+   "moi": "            gop = any(",
+   "test": "tests/test_y_van_kinh_phi_rut_bai_g10_20261222.py"
+  },
+  {
+   "ma": "YV-LY-GIAI",
+   "chot": "[nối G8–G10] điểm khác nhau phải kèm lý giải",
+   "tep": "tools/g0_tong_hop.py",
+   "cu": "            if khoa == \"bat_dong\" and not _chuoi(muc.get(\"ly_giai\")):\n",
+   "moi": "            if False:\n",
+   "test": "tests/test_y_van_kinh_phi_rut_bai_g10_20261222.py"
+  },
+  {
+   "ma": "YV-RONG",
+   "chot": "[nối G8–G10] không có điểm khác nhau thì phải nêu lý do",
+   "tep": "tools/g0_tong_hop.py",
+   "cu": "        if not ds and khoa == \"bat_dong\" and not _chuoi(du_lieu.get(\"ly_do_khong_bat_dong\")):\n",
+   "moi": "        if False:\n",
+   "test": "tests/test_y_van_kinh_phi_rut_bai_g10_20261222.py"
+  },
+  {
+   "ma": "YV-TUYET-DOI",
+   "chot": "[nối G8–G10] khẳng định tuyệt đối bị bắt",
+   "tep": "tools/g0_tong_hop.py",
+   "cu": "            elif _TUYET_DOI.search(y):\n                loi.append(f\"{nhan}: {ten} {i} có",
+   "moi": "            elif False:\n                loi.append(f\"{nhan}: {ten} {i} có",
+   "test": "tests/test_y_van_kinh_phi_rut_bai_g10_20261222.py"
+  },
+  {
+   "ma": "YV-CHUA-DAT",
+   "chot": "[nối G8–G10] tệp chưa đạt kiểm thì không trả nội dung",
+   "tep": "tools/g0_tong_hop.py",
+   "cu": "        du_lieu, t3, DMT.loai_bo(out_dir, study), _tham_chieu(out_dir, study))\n    if loi:\n",
+   "moi": "        du_lieu, t3, DMT.loai_bo(out_dir, study), _tham_chieu(out_dir, study))\n    if False:\n",
+   "test": "tests/test_y_van_kinh_phi_rut_bai_g10_20261222.py"
+  },
+  {
+   "ma": "YV-MOC-BAN-NOP",
+   "chot": "[nối G8–G10] bản nộp là mốc trước danh mục trích dẫn",
+   "tep": "tools/g0_tong_hop.py",
+   "cu": "    if tach is not None:\n        return {k for",
+   "moi": "    if False:\n        return {k for",
+   "test": "tests/test_y_van_kinh_phi_rut_bai_g10_20261222.py"
+  },
+  {
+   "ma": "YV-PI-DONG-THUAN",
+   "chot": "[nối G8–G10] đồng thuận chủ nhiệm đã khai không bị đè",
+   "tep": "tools/quyet_dinh_da_chot.py",
+   "cu": "    if not _da_khai(meta, \"literature\", \"consensus\"):\n",
+   "moi": "    if True:\n",
+   "test": "tests/test_y_van_kinh_phi_rut_bai_g10_20261222.py"
+  },
+  {
+   "ma": "YV-PI-BAT-DONG",
+   "chot": "[nối G8–G10] khác nhau chủ nhiệm đã khai không bị đè",
+   "tep": "tools/quyet_dinh_da_chot.py",
+   "cu": "    if not co_noi_dung(meta.get(\"conflicting_evidence\")) and not _da_khai(meta, \"literature\", \"disagreements\"):\n",
+   "moi": "    if True:\n",
+   "test": "tests/test_y_van_kinh_phi_rut_bai_g10_20261222.py"
+  },
+  {
+   "ma": "KP-GACH",
+   "chot": "[nối G8–G10] gạch ngang ở đơn giá là khoản không lập đơn giá",
+   "tep": "tools/research_study_spec.py",
+   "cu": "        if str(r.get(\"don_gia\") or \"\").strip() in GACH_KHONG_DON_GIA and all(",
+   "moi": "        if False and all(",
+   "test": "tests/test_y_van_kinh_phi_rut_bai_g10_20261222.py"
+  },
+  {
+   "ma": "KP-TRONG",
+   "chot": "[nối G8–G10] ô đơn giá trống vẫn là thiếu",
+   "tep": "tools/research_study_spec.py",
+   "cu": "GACH_KHONG_DON_GIA = (\"–\", \"—\", \"-\")",
+   "moi": "GACH_KHONG_DON_GIA = (\"–\", \"—\", \"-\", \"\")",
+   "test": "tests/test_y_van_kinh_phi_rut_bai_g10_20261222.py"
+  },
+  {
+   "ma": "KP-O-KHAC",
+   "chot": "[nối G8–G10] khoản tự túc vẫn phải đủ các ô còn lại",
+   "tep": "tools/research_study_spec.py",
+   "cu": "                is_present(r.get(k)) for k in (\"nhom\", \"so_luong\", \"thanh_tien\", \"trang_thai\")):",
+   "moi": "                is_present(r.get(k)) for k in (\"nhom\",)):",
+   "test": "tests/test_y_van_kinh_phi_rut_bai_g10_20261222.py"
+  },
+  {
+   "ma": "CXY-G7",
+   "chot": "[nối G8–G10] chưa có điểm chung y văn thì chưa dựng bản thảo",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "    if thieu:\n        return _viec_diem_chung(ctx, \"G7\", thieu)\n",
+   "moi": "    if False:\n        return _viec_diem_chung(ctx, \"G7\", thieu)\n",
+   "test": "tests/test_y_van_kinh_phi_rut_bai_g10_20261222.py"
+  },
+  {
+   "ma": "CXY-G10",
+   "chot": "[nối G8–G10] chưa có điểm chung y văn thì chưa lắp gói",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "    if thieu:\n        return _viec_diem_chung(ctx, \"G10\", thieu)\n",
+   "moi": "    if False:\n        return _viec_diem_chung(ctx, \"G10\", thieu)\n",
+   "test": "tests/test_y_van_kinh_phi_rut_bai_g10_20261222.py"
+  },
+  {
+   "ma": "CXY-NHAC-SOM",
+   "chot": "[nối G8–G10] nhắc soạn điểm chung ngay khi chờ ký",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "        if ctx.viec_diem_chung():\n",
+   "moi": "        if False:\n",
+   "test": "tests/test_y_van_kinh_phi_rut_bai_g10_20261222.py"
+  },
+  {
+   "ma": "CXY-PMID",
+   "chot": "[nối G8–G10] nguồn của điểm chung phải qua kiểm trích dẫn",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "               self.tep(GT.TEP_DIEM_CHUNG)]  # G10",
+   "moi": "               ]  # G10",
+   "test": "tests/test_y_van_kinh_phi_rut_bai_g10_20261222.py"
+  },
+  {
+   "ma": "CXR-G10",
+   "chot": "[nối G8–G10] nguồn chỉ có DOI được kiểm rút bài trước khi lắp gói",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "    rut = _rut_bai_theo_ma(ctx, \"G10\")\n",
+   "moi": "    rut = None\n",
+   "test": "tests/test_y_van_kinh_phi_rut_bai_g10_20261222.py"
+  },
+  {
+   "ma": "CXR-KY",
+   "chot": "[nối G8–G10] trích dẫn đã rút thì không mời ký",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "        rut = _rut_bai_theo_ma(ctx, g)  # nguồn",
+   "moi": "        rut = None  # nguồn",
+   "test": "tests/test_y_van_kinh_phi_rut_bai_g10_20261222.py"
+  },
+  {
+   "ma": "CXR-DA-RUT",
+   "chot": "[nối G8–G10] bài đã rút giao agent trước mọi việc khác",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "    if da_rut:\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_y_van_kinh_phi_rut_bai_g10_20261222.py"
+  },
+  {
+   "ma": "CXR-LUAN-CU",
+   "chot": "[nối G8–G10] bài nêu ở luận cứ để giải thích việc loại không chặn",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "                if not str(m[\"nguon\"]).startswith(\"luận cứ\"):\n",
+   "moi": "                if True:\n",
+   "test": "tests/test_y_van_kinh_phi_rut_bai_g10_20261222.py"
+  },
+  {
+   "ma": "CXR-THU-LAI",
+   "chot": "[nối G8–G10] lượt mất mạng phải tra lại sau hạn chờ",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "        thu_lai = gio is None or not 0 <= gio < THU_LAI_RUT_BAI_GIO\n",
+   "moi": "        thu_lai = False\n",
+   "test": "tests/test_y_van_kinh_phi_rut_bai_g10_20261222.py"
+  },
+  {
+   "ma": "CXR-MOC-HONG",
+   "chot": "[nối G8–G10] mốc kiểm hỏng hoặc ở tương lai không miễn tra lại",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "gio is None or not 0 <= gio < THU_LAI_RUT_BAI_GIO",
+   "moi": "gio is not None and gio >= THU_LAI_RUT_BAI_GIO",
+   "test": "tests/test_y_van_kinh_phi_rut_bai_g10_20261222.py"
+  },
+  {
+   "ma": "CXR-KHONG-LAP",
+   "chot": "[nối G8–G10] đã tra mà không có bản ghi thì không lặp vô hạn",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "(chua if not tt or (tt.startswith(\"unknown\") and thu_lai) else khong_ro).append(ma)",
+   "moi": "(chua if tt != \"ok\" else khong_ro).append(ma)",
+   "test": "tests/test_y_van_kinh_phi_rut_bai_g10_20261222.py"
+  },
+  {
+   "ma": "CXR-NOI-RO",
+   "chot": "[nối G8–G10] nguồn chưa kết luận được nêu ở chỗ mời ký",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "    if ro and b.loai == NGUOI:\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_y_van_kinh_phi_rut_bai_g10_20261222.py"
+  },
+  {
+   "ma": "CXR-MA-LOI",
+   "chot": "[nối G8–G10] kiểm rút bài hỏng thì dừng, không đi tiếp",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "    if b.ma.endswith(\".rut_bai_theo_ma\") and ma in (1, 2) and not ctx.rut_bai_theo_ma()[0]:\n",
+   "moi": "    if b.ma.endswith(\".rut_bai_theo_ma\"):\n",
+   "test": "tests/test_y_van_kinh_phi_rut_bai_g10_20261222.py"
+  },
+  {
+   "ma": "CXR-LAP-LAI",
+   "chot": "[nối G8–G10] kết quả kiểm mới hơn gói thì lắp lại gói",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "NGUON_G10 = (\"KIEM_RUT_BAI_TRICH_DAN_{study}.json\", ",
+   "moi": "NGUON_G10 = (",
+   "test": "tests/test_y_van_kinh_phi_rut_bai_g10_20261222.py"
+  },
+  {
+   "ma": "STT-G10",
+   "chot": "[nối G8–G10] sổ trạng thái đủ mốc trước khi lắp gói",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "    if so:\n        return so\n    # mọi nguồn",
+   "moi": "    if False:\n        return so\n    # mọi nguồn",
+   "test": "tests/test_y_van_kinh_phi_rut_bai_g10_20261222.py"
+  },
+  {
+   "ma": "STT-CUOI",
+   "chot": "[nối G8–G10] mốc G10 được ghi sau chữ ký cuối",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "    so = _so_trang_thai(ctx)  # mốc G10",
+   "moi": "    so = None  # mốc G10",
+   "test": "tests/test_y_van_kinh_phi_rut_bai_g10_20261222.py"
+  },
+  {
+   "ma": "STT-HONG",
+   "chot": "[nối G8–G10] sổ hỏng không được hiểu là đã đủ",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "            return [\"?\"]\n",
+   "moi": "            return []\n",
+   "test": "tests/test_y_van_kinh_phi_rut_bai_g10_20261222.py"
+  },
+  {
+   "ma": "STT-CHI-DUYET",
+   "chot": "[nối G8–G10] chỉ chữ ký APPROVED mới thành mốc",
+   "tep": "tools/clinical_checkpoint.py",
+   "cu": "r.get(\"decision\") == \"APPROVED\"\n",
+   "moi": "r.get(\"decision\")\n",
+   "test": "tests/test_clinical_checkpoint.py"
+  },
+  {
+   "ma": "STT-SO-HONG",
+   "chot": "[nối G8–G10] sổ phê duyệt không đọc được phải báo lỗi",
+   "tep": "tools/clinical_checkpoint.py",
+   "cu": "        raise CheckpointFormatError(f\"không đọc được approval_ledger.json: {type(exc).__name__}\") from exc\n",
+   "moi": "        return {}\n",
+   "test": "tests/test_clinical_checkpoint.py"
+  },
+  {
+   "ma": "STT-KHONG-NOI-DE",
+   "chot": "[nối G8–G10] không nối lên sổ đang có lỗi",
+   "tep": "tools/clinical_checkpoint.py",
+   "cu": "    if hong:\n        raise",
+   "moi": "    if False:\n        raise",
+   "test": "tests/test_clinical_checkpoint.py"
+  },
+  {
+   "ma": "STT-TEN-NGUOI",
+   "chot": "[nối G8–G10] khối không mang tên người ký",
+   "tep": "tools/clinical_checkpoint.py",
+   "cu": "f\"{r.get('reviewer_role')} {str(",
+   "moi": "f\"{r.get('reviewer_role')} {r.get('reviewer_identity_reference')} {str(",
+   "test": "tests/test_clinical_checkpoint.py"
+  },
+  {
+   "ma": "STT-DUONG-DAN",
+   "chot": "[nối G8–G10] mã đề tài không được trỏ ra ngoài exports",
+   "tep": "tools/clinical_checkpoint.py",
+   "cu": " or Path(study).name != study or",
+   "moi": " or",
+   "test": "tests/test_clinical_checkpoint.py"
+  },
+  {
+   "ma": "G8K-DAU-NGAT",
+   "chot": "[nối G8–G10] khác chỗ đóng ngoặc không phải đổi kết cục",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "    t = re.sub(r\"[*_`>#|(),;:—–“”\\\"]\", \" \", t)\n",
+   "moi": "    t = re.sub(r\"[*_`>#|]\", \" \", t)\n",
+   "test": "tests/test_y_van_kinh_phi_rut_bai_g10_20261222.py"
+  },
+  {
+   "ma": "G8K-TU-G1",
+   "chot": "[nối G8–G10] chưa khai ở G8 thì lấy kết cục đã chốt ở G1",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "    tu_g1 = not _present(khai_g8) and _present(ten_g1)\n",
+   "moi": "    tu_g1 = False\n",
+   "test": "tests/test_y_van_kinh_phi_rut_bai_g10_20261222.py"
+  },
+  {
+   "ma": "G8K-KHAI-THANG",
+   "chot": "[nối G8–G10] lời khai riêng ở G8 thắng G1",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "    tu_g1 = not _present(khai_g8) and _present(ten_g1)\n",
+   "moi": "    tu_g1 = _present(ten_g1)\n",
+   "test": "tests/test_y_van_kinh_phi_rut_bai_g10_20261222.py"
+  },
+  {
+   "ma": "G8K-NOI-NGUON",
+   "chot": "[nối G8–G10] bằng chứng nói rõ kết cục lấy từ G1",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "    if tu_g1:\n        outcome_evidence +=",
+   "moi": "    if False:\n        outcome_evidence +=",
+   "test": "tests/test_y_van_kinh_phi_rut_bai_g10_20261222.py"
+  }
+ ]
+}

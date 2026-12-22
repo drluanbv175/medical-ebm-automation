@@ -102,6 +102,31 @@ def test_khau_dang_mo_chi_di_tiep_khi_chi_cho_khoa(tmp_path, monkeypatch, bdm, d
     assert DGK.khau_buoc_dang_mo(_ctx(tmp_path))["dat"] is dat
 
 
+@pytest.mark.parametrize("cho_sinh,danh,dat", [(["G2", "G4"], ("G2", "G4"), True), (["G2", "G4"], ("G2",), False),
+                                                ([], ("G2", "G4"), False)])
+def test_khau_chua_sinh_vi_cho_ky_khong_chan_goi_ky(tmp_path, monkeypatch, cho_sinh, danh, dat) -> None:
+    """22/12/2026 (BTM): G5 chưa có sản phẩm vì G2, G4 chưa ký ⇒ gói ký G2–G4 đi trước; còn cổng ngoài gói ⇒ dừng."""
+    import buoc_dang_mo as BDM
+
+    bdm = _bdm(danh=danh)
+    bdm["khau_can_hoan_thien"] = "G5"
+    bdm["cong"][5].update({"cho_khoa_truoc": cho_sinh, "ghi_chu": "chưa có sản phẩm", "hoan_thien": None})
+    monkeypatch.setattr(BDM, "phan_tich", lambda study, out_dir: bdm)
+    assert DGK.khau_buoc_dang_mo(_ctx(tmp_path))["dat"] is dat
+
+
+def test_khau_nem_loi_la_khong_do_duoc_ma_2(tmp_path) -> None:
+    """Biểu mẫu Word chưa tải từ OneDrive làm python-docx ném lỗi: mã 2 có báo cáo dừng, không phải sập với mã 1."""
+    def hong(ctx):
+        raise ValueError("Package not found")
+
+    ctx = _ctx(tmp_path)
+    kq = DGK.chay(ctx, [("k1", _khau_gia("k1", True)), ("ho_so", hong)])
+    assert kq["ma_thoat"] == 2 and kq["goi_ky"] is None
+    bao = (ctx.out_dir / DGK.THU_MUC_RA / f"DUNG_GOI_KY_{STUDY}.md").read_text(encoding="utf-8")
+    assert "khâu 2" in bao and "Package not found" in bao
+
+
 @pytest.mark.parametrize("ma,dat", [(0, True), (2, True), (3, False), (1, False)])
 def test_lap_g10_theo_ma_thoat(tmp_path, ma, dat) -> None:
     k = DGK.khau_lap_g10(_ctx(tmp_path), chay=lambda ctx: (ma, "dòng một\ndòng cuối"))

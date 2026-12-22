@@ -462,11 +462,13 @@ def test_g7_phan_nhom_vang_chi_muc_thanh_o_cho_khong_bien_mat(tmp_path):
             in text)
 
 
-def test_g7_phan_nhom_khong_ap_dung_khi_nhom_con_khong_phai_gop_phan_nhom(tmp_path):
+def test_g7_phan_nhom_khong_phai_gop_van_hien_khong_bi_bo_im(tmp_path):
+    """22/12/2026: phân tích nhóm nhỏ không phải «phân nhóm của gộp» từng bị bỏ im — nay hiện như mọi phân nhóm khác."""
     loc = {"id": "NC_nu", "vai": "nhom_con", "sap_muc": "§7", "mo_ta": "nữ",
            "tham_so": {"loai_dac_thu": "gop", **TS, "loc": "g == 1"}}
     out, _ = _de_tai_phan_nhom(tmp_path, nc_trong_chi_muc=False, dac_ta_nc=loc)
-    assert G7.dung_phan_nhom_g6(out) is None
+    text = "\n".join(G7.dung_phan_nhom_g6(out))
+    assert "**`NC_nu`** (SAP §7) — nữ: [CẦN THỐNG KÊ VIÊN — SAP cam kết phân nhóm này nhưng" in text
     assert G7.dung_ket_cuc_phu_g6(out) is None  # đường kết cục phụ không đổi
 
 

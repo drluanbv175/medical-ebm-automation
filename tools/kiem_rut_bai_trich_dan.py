@@ -24,7 +24,7 @@ import json
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Mapping, Optional, Tuple
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
@@ -127,6 +127,30 @@ def kiem(muc: List[Dict[str, Any]], chain: Any = None, crossref: Any = None,
     return ra
 
 
+def luc_kiem(tep: Mapping[str, Any], muc: Any) -> str:
+    """Lúc kiểm của MỘT định danh: giờ riêng của mục giữ lại từ lượt trước, không có thì giờ của cả tệp."""
+    return str((muc.get("kiem_luc") if isinstance(muc, dict) else None) or tep.get("checked_at") or "")
+
+
+def giu_ket_luan_cu(moi: Dict[str, Dict[str, Any]], tep_cu: Mapping[str, Any]) -> List[str]:
+    """Lượt này không lấy được bản ghi («unknown…») mà lượt trước đã kết luận ⇒ giữ kết luận cũ KÈM giờ cũ. Sửa `moi`
+    tại chỗ, trả các khoá được giữ.
+
+    22/12/2026 (diễn tập C1a): Crossref trả HTTP 429 ở đúng một DOI ⇒ tệp mới ghi «không biết» đè lên «ok» ngày 14/12.
+    Cùng đường đó, tín hiệu ĐÃ RÚT sẽ mất chỉ vì một lượt mạng hỏng."""
+    cu = tep_cu.get("ket_qua") if isinstance(tep_cu.get("ket_qua"), dict) else {}
+    giu: List[str] = []
+    for k, v in moi.items():
+        x = cu.get(k)
+        if not str(v.get("status") or "").startswith("unknown") or not isinstance(x, dict) \
+                or x.get("status") not in (*CO_PHAN_QUYET, *DUONG_TINH) or not luc_kiem(tep_cu, x):
+            continue
+        moi[k] = {**x, "nguon": v.get("nguon"), "kiem_luc": luc_kiem(tep_cu, x),
+                  "luot_sau": f"{v['status']}: {v.get('reason') or 'không lấy được bản ghi'}"[:200]}
+        giu.append(k)
+    return giu
+
+
 def ghi(out_dir: Path, study: str, ket_qua: Dict[str, Dict[str, Any]], luc: Optional[str] = None) -> Path:
     tong: Dict[str, int] = {}
     for v in ket_qua.values():
@@ -166,18 +190,20 @@ def main(argv: Optional[List[str]] = None) -> int:
         print("Không có trích dẫn nào có PMID/DOI (chưa có TLTK đề cương nộp lẫn danh mục trích dẫn).")
         return 3
     kq = kiem(muc)
+    giu = giu_ket_luan_cu(kq, doc_ket_qua(out_dir, a.study))
     duong = {k: v for k, v in kq.items() if v["status"] in DUONG_TINH}
     khong_biet = {k: v for k, v in kq.items() if v["status"] not in CO_PHAN_QUYET}
     print(f"Kiểm rút bài {len(kq)} trích dẫn — {a.study}")
     for k, v in sorted(kq.items(), key=lambda x: x[1]["nguon"]):
         dau = "🔴" if k in duong else ("⚪" if k in khong_biet else "🟢")
-        print(f"  {dau} {v['nguon']:<16} {k:<40} {v['status']} ({v['source'] or '—'})")
+        print(f"  {dau} {v['nguon']:<16} {k:<40} {v['status']} ({v['source'] or '—'})"
+              + (f" — kết luận ngày {v['kiem_luc'][:10]}, lượt này không tra được" if k in giu else ""))
     if a.ghi:
         print(f"Đã ghi {ghi(out_dir, a.study, kq).name}")
     else:
         print("Chạy khô — thêm --ghi để ghi kết quả theo từng mã.")
     print("Cần bác sĩ kiểm chứng.")
-    return 1 if duong else (2 if khong_biet else 0)
+    return 1 if duong else (2 if khong_biet or giu else 0)  # giữ kết luận cũ ≠ lượt này đã kiểm được
 
 
 if __name__ == "__main__":

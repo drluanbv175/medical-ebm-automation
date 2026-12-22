@@ -1,0 +1,25 @@
+{
+ "ma": "TD-20261222-v2-25",
+ "phien_ban": 2,
+ "luc": "2026-12-22T08:59:12Z",
+ "ly_do": "Phương án A trên hồ sơ C1a (bác sĩ duyệt 22/12/2026): phiên bản SAP ở bốn chỗ phải trùng nhau; Bảng 1 không bỏ lặng lẽ biến đặc tả đã nêu; kế hoạch quản lý dữ liệu cũ hơn từ điển bị báo; trục mô tả thiết kế đọc thẳng tệp SAP",
+ "tep": [
+  "config/dot_bien/phien-ban-sap-va-bang1-20261222.json",
+  "tests/test_g5_dmp_luat_tu_tu_dien_20261016.py",
+  "tests/test_g5_dong_quyet_dinh_20261208.py",
+  "tests/test_phien_ban_sap_va_bang1_20261222.py",
+  "tools/g4_quality_gate.py",
+  "tools/run_g4_auto.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "ca670e8ec5e71b91ccd0c3291fe6eab3b78d4bfe"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

@@ -267,8 +267,8 @@ Bác sĩ 21–22/11/2026: mọi khâu tới «Viết báo cáo & công bố kế
 python medical-ebm-automation/tools/g8_quality_gate.py --study "MA-DE-TAI"
 ```
 Chấm lại từ artifact đã có — hữu ích sau khi bổ sung `G8_PEER_REVIEW_REPORT` hoặc sau khi
-chủ nhiệm điền thêm `gate_params.G8` (primary_outcome, ai_use_declared, registration_id,
-data_sharing_statement...). Trạng thái đạt là `PASS_G8_REVIEW_RECORDED` — **CỐ Ý không
+chủ nhiệm điền thêm `gate_params.G8` (ai_use_declared, registration_id,
+data_sharing_statement...; `primary_outcome` để trống thì cổng tự lấy tên đã chốt ở G1 — 22/12/2026). Trạng thái đạt là `PASS_G8_REVIEW_RECORDED` — **CỐ Ý không
 mang chữ "ĐỘC LẬP"**, xem mục kế tiếp.
 
 ### Hợp đồng G8 hiện hành (soát từng cổng 04/10/2026 — `g8_quality_gate.py`)

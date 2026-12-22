@@ -1,0 +1,31 @@
+{
+ "ma": "TD-20261222-v2-17",
+ "phien_ban": 2,
+ "luc": "2026-12-22T07:13:50Z",
+ "ly_do": "Cổng đang khoá đo lại chuẩn thay vì sinh lại; đề cương lắp cuối lấp từ quyết định đã chốt, lời chủ nhiệm luôn thắng",
+ "tep": [
+  "tools/pipeline_freshness.py",
+  "tools/so_khoa.py",
+  "tools/run_pipeline.py",
+  "tools/quyet_dinh_da_chot.py",
+  "tests/test_g10_tu_lap_va_do_tuoi_khoa_20261222.py",
+  "config/dot_bien/g10-tu-lap-do-tuoi-khoa-20261222.json",
+  ".claude/agents/dieu-phoi-g3.md",
+  ".claude/agents/dieu-phoi-g4.md"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "22d37a59"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "9acd49af"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

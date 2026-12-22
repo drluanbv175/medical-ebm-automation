@@ -641,8 +641,18 @@
    "ly_do": "máy tính suy luận lâm sàng tại điểm khám (Bayes, test/treat, NNT); tuyến lâm sàng làm chủ"
   },
   "clinical_checkpoint.py": {
-   "pham_vi": "ngoai_pham_vi",
-   "ly_do": "sổ trạng thái checkpoint ca lâm sàng (Cổng A/B), không thuộc G0–G10"
+   "pham_vi": "nghien_cuu",
+   "chu": "so-cai-ghi-nho",
+   "cong": ["*"],
+   "nhiem_vu": ["G10-T3"],
+   "viec": "kiểm khối checkpoint của sổ trạng thái (đề tài nghiên cứu và ca lâm sàng) và nối khối cho cổng đã ký từ sổ phê duyệt",
+   "nguoi_dung_phu": ["dieu-phoi-nghien-cuu", "dieu-phoi-g10", "dieu-phoi-lam-sang"],
+   "nguoi_kiem": ["tham-dinh-dau-ra"],
+   "chot_kiem": ["tests/test_clinical_checkpoint.py", "tools/hoi_dong_cong.py"],
+   "nguyen_tac": {
+    "tong:dat_chuan": "khối chỉ ghi khi sổ phê duyệt có chữ ký; sổ hỏng thì dừng, không nối đè",
+    "nt:trung_thuc": "chỉ chép mốc đã có (cổng, vai, ngày ký), không ghi tên người, không sửa khối cũ"
+   }
   },
   "so_cong_b.py": {
    "pham_vi": "ngoai_pham_vi",
@@ -689,6 +699,21 @@
    "chot_kiem": ["tests/test_sinh_lai_g2_g4_g3_20261114.py"],
    "nguyen_tac": {
     "nt:trung_thuc": "không đè bản người đã biên tập, không giữ bản máy cũ sai thiết kế"
+   }
+  },
+  "de_xuat_g0_g1.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "cau-hoi-nghien-cuu",
+   "cong": ["G0", "G1"],
+   "nhiem_vu": ["G0-T1", "G1-T1"],
+   "viec": "đề xuất đủ câu hỏi và đề cương lõi ở tệp riêng, chấm thử G0–G1 trên bản sao, in phiếu để bác sĩ đọc và tự chốt",
+   "nguoi_dung_phu": ["dieu-phoi-g0", "dieu-phoi-g1", "ke-hoach-trien-khai", "dieu-phoi-nghien-cuu"],
+   "nguoi_kiem": ["thiet-ke-nghien-cuu"],
+   "chot_kiem": ["tests/test_de_xuat_g0_g1_20261222.py", "tools/g0_quality_gate.py", "tools/g1_quality_gate.py"],
+   "nguyen_tac": {
+    "tong:bang_chung": "mỗi ô có căn cứ; PMID/DOI phải thuộc nền bằng chứng đã đọc hoặc đã kiểm sạch",
+    "tong:dao_duc": "chỉ bác sĩ tự chạy chốt ở terminal; agent không ghi gate_params, cờ, vai, dấu",
+    "nt:trung_thuc": "dữ kiện chỉ bác sĩ biết ghi là giả định kèm câu hỏi; chấm thật chưa đạt thì hoàn nguyên"
    }
   },
   "deidentify_research_dataset.py": {
@@ -2435,6 +2460,35 @@
    "nguyen_tac": {
     "nt:kiem_soat_cl": "mỗi lần lặp qua đúng bộ đánh giá khoảng/logic chung; vượt so_o hay trường đếm lệch là lỗi, không cắt bớt",
     "tong:kiem_chung": "CSV dạng dài tự kiểm bằng lệnh xoay của bien_phai_sinh và so từng ô với bảng rộng trước khi ghi"
+   }
+  },
+  "so_lieu_kem.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "quan-ly-du-lieu",
+   "cong": ["G5", "G6"],
+   "nhiem_vu": ["G5-T1"],
+   "viec": "tệp số liệu đi kèm bộ dữ liệu chính mà SAP và sơ đồ luồng đọc thêm (sổ khung mẫu, sổ chọn mẫu và từ chối, số tổng hợp HIS, bản trích lại): đọc danh sách từ đặc tả, dựng khuôn trống cho người điền, kiểm cột/số liệu/định danh trước khi khoá, nhận tệp vào đúng chỗ, gắn băm bản khoá",
+   "nguoi_dung_phu": ["dieu-phoi-nghien-cuu", "phan-tich-thong-ke"],
+   "nguoi_kiem": ["dieu-phoi-g5"],
+   "chot_kiem": ["tests/test_so_lieu_kem_20261222.py", "tools/lock_analysis_dataset.py"],
+   "nguyen_tac": {
+    "tong:dat_chuan": "thiếu hoặc chưa đạt một tệp thì không khoá được dữ liệu",
+    "nt:tai_lap": "bản khoá ghi SHA-256 từng tệp; tệp đổi sau khi khoá thì từ chối phân tích",
+    "nt:ton_trong": "quét định danh bằng đúng bộ quét của cổng tiếp nhận"
+   }
+  },
+  "so_do_luong_tu_dong.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "phan-tich-thong-ke",
+   "cong": ["G4", "G5", "G6"],
+   "nhiem_vu": ["G6-T1"],
+   "viec": "điền số vào sơ đồ luồng người tham gia từ tệp số liệu đi kèm và dữ liệu đã khoá theo bản khai nguồn của đề tài; hộp thiếu nguồn để trống cho người",
+   "nguoi_dung_phu": ["quan-ly-du-lieu", "viet-ban-thao"],
+   "nguoi_kiem": ["thiet-ke-nghien-cuu"],
+   "chot_kiem": ["tests/test_so_do_luong_tu_dong_20261222.py", "tools/hinh_g6.py"],
+   "nguyen_tac": {
+    "nt:trung_thuc": "không đoán số; số người gõ khác nguồn thì dừng, không ghi đè",
+    "nt:tai_lap": "nguồn của từng số ghi ở NGUON_SO_DO_LUONG_<mã>.json; tệp đi kèm phải đúng bản đã khoá"
    }
   },
   "nhat_quan_xuyen_cong.py": {

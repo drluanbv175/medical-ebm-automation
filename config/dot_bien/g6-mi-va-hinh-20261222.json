@@ -1,0 +1,149 @@
+{
+  "ghi_chu": "22/12/2026 — diễn tập G6 BTM: chỉ mục, forest và p đa so sánh lấy đúng số gán đa trị mà SAP chốt; forest không mất dòng do tên trùng; hình in nhãn biến, không in tên máy.",
+  "dot_bien": [
+    {
+      "ma": "MIH-BO-MI",
+      "chot": "[L15] SAP chốt gán đa trị mà chỉ mục vẫn lấy số ca đầy đủ",
+      "tep": "tools/chay_sap_g6.py",
+      "cu": "    _uu_tien_gan_da_tri(ra, tom, ts, nhom)\n",
+      "moi": "    pass\n",
+      "test": "tests/test_g6_gan_da_tri_va_hinh_20261222.py"
+    },
+    {
+      "ma": "MIH-MI-KHONG-CHOT",
+      "chot": "[L15] đặc tả không khai n_imputations mà vẫn lấy số gộp Rubin",
+      "tep": "tools/chay_sap_g6.py",
+      "cu": "    if isinstance(m, bool) or not isinstance(m, int) or m <= 0 or not isinstance(mi, dict) or mi.get(\"skipped\"):\n",
+      "moi": "    if not isinstance(mi, dict) or mi.get(\"skipped\"):\n",
+      "test": "tests/test_g6_gan_da_tri_va_hinh_20261222.py"
+    },
+    {
+      "ma": "MIH-MI-LOI-IM",
+      "chot": "[L15] gán đa trị lỗi mà chỉ mục im lặng dùng ca đầy đủ",
+      "tep": "tools/chay_sap_g6.py",
+      "cu": "        ra[\"mi_khong_chay\"] = str(mi[\"error\"])[:200]\n",
+      "moi": "        pass\n",
+      "test": "tests/test_g6_gan_da_tri_va_hinh_20261222.py"
+    },
+    {
+      "ma": "MIH-THUOC-DO-KHAC",
+      "chot": "[L15] lấy OR gộp thay PR khi biến trùng tên",
+      "tep": "tools/chay_sap_g6.py",
+      "cu": "        cung_do = [x for x in mi.get(\"results\") or [] if any(x.get(k) is not None for k in do)]\n",
+      "moi": "        cung_do = list(mi.get(\"results\") or [])\n",
+      "test": "tests/test_g6_gan_da_tri_va_hinh_20261222.py"
+    },
+    {
+      "ma": "MIH-MAT-CA-DAY-DU",
+      "chot": "[L15] không giữ số ca đầy đủ bên cạnh số gán đa trị",
+      "tep": "tools/chay_sap_g6.py",
+      "cu": "                    \"ca_day_du\": {k: v for k, v in cu.items() if k != \"variable\"}}\n",
+      "moi": "                    \"ca_day_du\": {}}\n",
+      "test": "tests/test_g6_gan_da_tri_va_hinh_20261222.py"
+    },
+    {
+      "ma": "MIH-TS-KHONG-TRUYEN-G7",
+      "chot": "[L15] G7 so chỉ mục không kèm tham số đặc tả ⇒ báo «đã đổi» giả",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "                CSG._tom_tat_uoc_luong(tt, dt_pt.get(\"tham_so\")) != x[\"uoc_luong\"]:\n",
+      "moi": "                CSG._tom_tat_uoc_luong(tt) != x[\"uoc_luong\"]:\n",
+      "test": "tests/test_g6_gan_da_tri_va_hinh_20261222.py"
+    },
+    {
+      "ma": "MIH-TEN-CAT",
+      "chot": "[L14] tên phân tích cắt 48 ký tự ⇒ trùng tên, forest mất dòng",
+      "tep": "tools/hinh_g6.py",
+      "cu": "    ten_goc = [re.sub(r\"\\s+\", \" \", str(x.get(\"mo_ta\") or x.get(\"id\") or \"\")).strip() for x in ds]\n",
+      "moi": "    ten_goc = [re.sub(r\"\\s+\", \" \", str(x.get(\"mo_ta\") or x.get(\"id\") or \"\")).strip()[:48] for x in ds]\n",
+      "test": "tests/test_g6_gan_da_tri_va_hinh_20261222.py"
+    },
+    {
+      "ma": "MIH-TRUNG-TEN",
+      "chot": "[L14] hai phân tích trùng tên không kèm mã",
+      "tep": "tools/hinh_g6.py",
+      "cu": "        ten = f\"{ten_x} [{x.get('id')}]\" if ten_goc.count(ten_x) > 1 else ten_x\n",
+      "moi": "        ten = ten_x\n",
+      "test": "tests/test_g6_gan_da_tri_va_hinh_20261222.py"
+    },
+    {
+      "ma": "MIH-COT-CDD",
+      "chot": "[L15] cột ca đầy đủ mất khỏi forest thô – hiệu chỉnh",
+      "tep": "tools/hinh_g6.py",
+      "cu": "        cdd = hc.get(\"ca_day_du\") or {}\n",
+      "moi": "        cdd = {}\n",
+      "test": "tests/test_g6_gan_da_tri_va_hinh_20261222.py"
+    },
+    {
+      "ma": "MIH-FOREST-CAT",
+      "chot": "[L14] forest chỉ mục cắt 42 ký tự",
+      "tep": "tools/chay_sap_g6.py",
+      "cu": "            mo_ta = re.sub(r\"\\s+\", \" \", str(x.get(\"mo_ta\") or \"\")).split(\" — \")[-1].strip()\n            ten =",
+      "moi": "            mo_ta = re.sub(r\"\\s+\", \" \", str(x.get(\"mo_ta\") or \"\")).split(\" — \")[-1].strip()[:42]\n            ten =",
+      "test": "tests/test_g6_gan_da_tri_va_hinh_20261222.py"
+    },
+    {
+      "ma": "MIH-NHAN-BPS",
+      "chot": "[L16] hình không đọc nhãn biến phái sinh ⇒ in tên máy",
+      "tep": "tools/hinh_g6.py",
+      "cu": "            ra[b.ten] = {\"nhan\": b.nhan or cu.get(\"nhan\") or b.ten,",
+      "moi": "            ra[b.ten] = {\"nhan\": b.ten,",
+      "test": "tests/test_g6_gan_da_tri_va_hinh_20261222.py"
+    },
+    {
+      "ma": "MIH-MA-SO-THUC",
+      "chot": "[L16] mã «1.0» không tra được nhãn mức «1»",
+      "tep": "tools/hinh_g6.py",
+      "cu": "        return {**{f\"{k}.0\": v for k, v in ma.items()}, **ma}\n",
+      "moi": "        return dict(ma)\n",
+      "test": "tests/test_g6_gan_da_tri_va_hinh_20261222.py"
+    },
+    {
+      "ma": "MIH-KEM-DAI",
+      "chot": "[L16] danh sách hiệp biến dài lấn vùng vẽ",
+      "tep": "tools/hinh_g6.py",
+      "cu": "        if len(cov) > 3:\n            chu_kem",
+      "moi": "        if False:\n            chu_kem",
+      "test": "tests/test_g6_gan_da_tri_va_hinh_20261222.py"
+    },
+    {
+      "ma": "MIH-CHU-THICH",
+      "chot": "[L16] chú thích không ghi đủ hiệp biến",
+      "tep": "tools/hinh_g6.py",
+      "cu": "        chu_thich = \"; hiệu chỉnh cho \" + \"; \".join(_ten(c) for c in cov)\n",
+      "moi": "        chu_thich = \"\"\n",
+      "test": "tests/test_g6_gan_da_tri_va_hinh_20261222.py"
+    },
+    {
+      "ma": "MIH-XUONG-DONG",
+      "chot": "[L14] ngắt nhãn dài hỏng",
+      "tep": "tools/bieu_do_chung.py",
+      "cu": "    return \"\\n\".join(textwrap.fill(d, rong, break_long_words=False, break_on_hyphens=False) if d else d\n",
+      "moi": "    return \"\\n\".join(d[:rong] if d else d\n",
+      "test": "tests/test_g6_gan_da_tri_va_hinh_20261222.py"
+    },
+    {
+      "ma": "MIH-SPSS-CO-SO",
+      "chot": "[L21] khuôn thống kê cột thiếu khoá co_so",
+      "tep": "tools/cau_noi_spss.py",
+      "cu": "\"nhieu_muc\": False, \"co_so\": False}\n",
+      "moi": "\"nhieu_muc\": False}\n",
+      "test": "tests/test_g6_gan_da_tri_va_hinh_20261222.py"
+    },
+    {
+      "ma": "MIH-SPSS-NGAY",
+      "chot": "[L21] trường ngày trong từ điển bị coi là chữ",
+      "tep": "tools/cau_noi_spss.py",
+      "cu": "            tk.append(thong_ke_cot(rong=10, nhieu_muc=True))  # trường ngày",
+      "moi": "            tk.append(thong_ke_cot(rong=10, khong_so={\"chữ\"}, nhieu_muc=True))  # trường ngày",
+      "test": "tests/test_g6_gan_da_tri_va_hinh_20261222.py"
+    },
+    {
+      "ma": "MIH-LOI-BAO-TU-CHOI",
+      "chot": "[L22] bản ghi REJECTED báo là phê duyệt",
+      "tep": "tools/approve_gate.py",
+      "cu": "    tieu_de, y_nghia = loi_bao_da_ghi(args.decision, args.gate)\n",
+      "moi": "    tieu_de, y_nghia = loi_bao_da_ghi(\"APPROVED\", args.gate)\n",
+      "test": "tests/test_lam_moi_obsidian_sau_ky_20261203.py"
+    }
+  ]
+}

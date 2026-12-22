@@ -1621,8 +1621,37 @@ def doi_so_run_stats(pt: dict) -> list[str]:
     return ds
 
 
-def _tom_tat_uoc_luong(tom: dict) -> dict:
-    """Vài ước lượng chính của MỘT lượt (để chỉ mục đọc nhanh) — không thay bảng đầy đủ."""
+def _uu_tien_gan_da_tri(ra: dict, tom: dict, ts: dict | None, nhom: str | None) -> None:
+    """Đặc tả khai `n_imputations` > 0 ⇒ ước lượng của lượt là số GỘP RUBIN; số ca đầy đủ giữ ở `ca_day_du`.
+
+    22/12/2026 (diễn tập BTM): chỉ mục, forest và p đưa vào hiệu chỉnh đa so sánh lấy số ca đầy đủ, còn bản thảo G7 lấy
+    số gán đa trị theo SAP ⇒ hai nơi nói hai số cho cùng một phân tích. MI lỗi ⇒ giữ ca đầy đủ và ghi `mi_khong_chay`;
+    MI bỏ qua vì không có ô thiếu ⇒ giữ nguyên (ca đầy đủ chính là toàn bộ)."""
+    m = (ts or {}).get("n_imputations")
+    mi = tom.get("multiple_imputation")
+    if isinstance(m, bool) or not isinstance(m, int) or m <= 0 or not isinstance(mi, dict) or mi.get("skipped"):
+        return
+    if mi.get("error"):
+        ra["mi_khong_chay"] = str(mi["error"])[:200]
+        return
+    for khoa, do in (("poisson_pr", ("PR_adj",)), ("thu_tu", ("OR_adj",)), ("da_bien", ("OR_adj", "beta"))):
+        cu = ra.get(khoa)
+        if not isinstance(cu, dict):
+            continue
+        cung_do = [x for x in mi.get("results") or [] if any(x.get(k) is not None for k in do)]
+        moi = next((x for x in cung_do if x.get("variable") == cu.get("variable")), None) or \
+            (next((x for x in cung_do if nhom and str(x.get("variable", "")).startswith(str(nhom))), None)
+             if cu.get("loi") else None)
+        if moi is None:
+            continue
+        ra[khoa] = {**{k: moi[k] for k in ("variable", "OR_adj", "beta", "PR_adj", "CI_95", "p") if k in moi},
+                    "gan_da_tri": int(mi.get("n_imputations") or m),
+                    "ca_day_du": {k: v for k, v in cu.items() if k != "variable"}}
+
+
+def _tom_tat_uoc_luong(tom: dict, ts: dict | None = None) -> dict:
+    """Vài ước lượng chính của MỘT lượt (để chỉ mục đọc nhanh) — không thay bảng đầy đủ. `ts` = tham số của đặc tả:
+    khai gán đa trị thì ước lượng là số gộp Rubin (`_uu_tien_gan_da_tri`)."""
     ra: dict = {"n_total": tom.get("n_total")}
     if tom.get("loc"):
         ra["loc"] = tom["loc"]
@@ -1645,6 +1674,7 @@ def _tom_tat_uoc_luong(tom: dict) -> dict:
             if r.get("variable") in (nhom, f"{nhom}_dv") or str(r.get("variable", "")).startswith(f"{nhom}"):
                 ra[nhan] = {k: r.get(k) for k in ("variable", "OR_adj", "beta", "PR_adj", "OR", "CI_95", "p") if k in r}
                 break
+    _uu_tien_gan_da_tri(ra, tom, ts, nhom)
     if tom.get("ty_le"):
         # 22/11/2026: tóm tắt ghi tỷ lệ 0–1 + «CI_95» (cụm) / «CI_95_wilson_doc_lap»; chỉ mục (và
         # dinh_dang_uoc_luong) dùng PHẦN TRĂM + «ci_95». Bản cũ chép thẳng ⇒ «Tỷ lệ 0,4%» và mất KTC.
@@ -2215,7 +2245,7 @@ def lenh_chay(args) -> int:
             ma = 1
             print(f"   ✗ lỗi (mã {ma_pt}) — {muc['ly_do'][:200]}")
         else:
-            muc |= {"trang_thai": "DA_CHAY", "uoc_luong": _tom_tat_uoc_luong(tom)}
+            muc |= {"trang_thai": "DA_CHAY", "uoc_luong": _tom_tat_uoc_luong(tom, pt.get("tham_so"))}
             if args.kiem_cheo:
                 kc = _doc_json(d / f"{gate}_kiem_cheo.json")
                 muc["kiem_cheo"] = kc.get("trang_thai") or "KHONG_DO_DUOC"
@@ -2320,6 +2350,16 @@ def ty_so_g6(u: dict):
     return None
 
 
+def _chu_gan_da_tri(u: dict, x: dict) -> str:
+    """«; gán đa trị m = 20 — ca đầy đủ 1,10 (…)» cho lượt lấy số gộp Rubin; MI lỗi thì nói rõ đang là ca đầy đủ."""
+    if x.get("gan_da_tri"):
+        c = x.get("ca_day_du") or {}
+        ul = next((c[k] for k in ("PR_adj", "OR_adj", "beta") if c.get(k) is not None), None)
+        return f"; gán đa trị m = {x['gan_da_tri']}" + (f" — ca đầy đủ {_so(ul)}{_ktc(c.get('CI_95'))}"
+                                                       if ul is not None else "")
+    return "; ca đầy đủ — gán đa trị không chạy được" if u.get("mi_khong_chay") else ""
+
+
 def dinh_dang_uoc_luong(u: dict) -> str:
     """Ước lượng chính của MỘT lượt viết theo chuẩn trình bày: thước đo, ước lượng (KTC 95%), p — thay chuỗi JSON thô
     (19/11/2026, bác sĩ: «tất cả vấn đề liên quan số liệu phân tích, kết quả phân tích» phải đúng chuẩn)."""
@@ -2328,8 +2368,10 @@ def dinh_dang_uoc_luong(u: dict) -> str:
     ts = ty_so_g6(u)
     if ts:
         nhan, ul, ci = ts
-        x = next((u[k] for k, *_r in _THUOC_DO_G6 if k in u), {})
-        return f"{nhan} {_so(ul)}{_ktc(ci)}" + (f"; {_p(x.get('p'))}" if _p(x.get("p")) else "")
+        x = next((u[k] for k, _n, k_ul, _c in _THUOC_DO_G6
+                  if isinstance(u.get(k), dict) and (u[k].get(k_ul) is not None or u[k].get("beta") is not None)), {})
+        return (f"{nhan} {_so(ul)}{_ktc(ci)}" + (f"; {_p(x.get('p'))}" if _p(x.get("p")) else "")
+                + _chu_gan_da_tri(u, x))
     if u.get("md_tho"):
         x = u["md_tho"]
         return f"Hiệu số trung bình {_so(x.get('uoc_luong'))}" + (f"; {_p(x.get('p'))}" if _p(x.get("p")) else "")
@@ -2566,8 +2608,9 @@ def ve_forest_g6(cm: dict, d: Path) -> str | None:
         if ts and isinstance(ts[2], (list, tuple)) and len(ts[2]) == 2 and ts[1] is not None:
             vai = {"chinh": "Phân tích chính", "phu": "Phân tích phụ", "nhom_con": "Nhóm nhỏ",
                    "do_nhay": "Độ nhạy"}.get(x.get("vai"), x.get("vai") or "")
-            mo_ta = re.sub(r"\s+", " ", str(x.get("mo_ta") or "")).split(" — ")[-1].strip()[:42]
-            hang.append((f"{vai}: {mo_ta}" if mo_ta and x.get("vai") != "chinh" else vai or x["id"], float(ts[1]),
+            mo_ta = re.sub(r"\s+", " ", str(x.get("mo_ta") or "")).split(" — ")[-1].strip()
+            ten = f"{vai}: {mo_ta}" if mo_ta and x.get("vai") != "chinh" else vai or x["id"]
+            hang.append((ten, float(ts[1]),  # khung vẽ tự ngắt dòng
                          float(ts[2][0]), float(ts[2][1]), ts[0]))
     if len(hang) < 2:
         return None

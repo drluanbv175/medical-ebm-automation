@@ -482,6 +482,33 @@ def test_r_thu_tu_thuong_khop_mo_hinh_chinh_python(tmp_path):
 
 
 @pytest.mark.skipif(not CO_R, reason="máy không có Rscript")
+@pytest.mark.parametrize("co_muc_hiem", [False, True])
+def test_r_brant_trung_python_va_giu_so_cua_goi(tmp_path, co_muc_hiem):
+    """22/12/2026: gói R `brant` 0.3.0 không chuyển vị khối hiệp phương sai chéo ⇒ p tổng thể lệch bản Python.
+
+    Một bản thảo từng có thể mang hai p Brant khác nhau cho cùng mô hình. Hai bên nay ra cùng số, số của gói giữ lại."""
+    df = _gia_lap(n=900)
+    df["hiem"] = (np.random.default_rng(3).random(len(df)) < 0.04).astype(float) + 1
+    if co_muc_hiem:  # không ai ở mức hiếm chấm mức thấp nhất ⇒ hệ số ở ngưỡng Y > 1 không có thông tin
+        df.loc[(df.hiem == 2) & (df.g1 == 1), "g1"] = 2.0
+    ch = dict(CO_SO, covariates=["tuoi", "gioi", "hiem"], phan_loai=["gioi", "hiem"])
+    d, _bg = RSA.mo_rong_bien_gia(df.assign(cho=df.cho / 15), ["gioi", "hiem"])
+    py = RSA.ordinal_model(d, "g1", "cho", ["tuoi", "gioi_2", "hiem_2"], cluster_col="ban")["brant"]
+    assert ("tach_biet" in py) is co_muc_hiem
+    for loai, them in (("thu_tu", dict(bien_the="thuong", kiem_po=True)), ("ppo", dict(nguong_brant=0.0, so_lap=5,
+                                                                                       hat_giong=1))):
+        kq, _ = _chay_r(loai, dict(ch, **them), df, tmp_path)
+        tong, goi = ((kq["brant"]["tong_p"], kq["brant"]["goi_p"]) if loai == "thu_tu" else
+                     (kq["brant_tong_p"], kq["brant_goi_p"]))
+        theo = kq["brant"]["theo_bien"] if loai == "thu_tu" else {k: v["p"] for k, v in kq["brant"].items()}
+        assert tong == pytest.approx(py["tong"]["p"], abs=2e-4)
+        assert goi == pytest.approx(py["tong_goi_r"]["p"], abs=2e-4)
+        assert goi != pytest.approx(tong, abs=1e-6)  # số của gói thật sự khác — chính là lỗi đang sửa
+        for v, p in theo.items():
+            assert p == pytest.approx(py["theo_bien"][v]["p"], abs=2e-4), v
+
+
+@pytest.mark.skipif(not CO_R, reason="máy không có Rscript")
 def test_r_rcs_tuong_tac_va_phan_vi(tmp_path):
     df = _gia_lap()
     rcs, _ = _chay_r("thu_tu", dict(CO_SO, bien_the="rcs"), df, tmp_path)

@@ -360,7 +360,8 @@ def so_xac_minh(out_dir: Path, study: str) -> Dict[str, Any]:
         for k, v in (kq.items() if isinstance(kq, dict) else ()):
             if isinstance(v, dict):
                 khoa = (tien_to + str(k)).lower()
-                rut[khoa] = _gop_rut(rut.get(khoa), (str(v.get("status")), ten, tuoi))
+                rieng = _tuoi_ngay(v["kiem_luc"]) if v.get("kiem_luc") else tuoi  # kết luận giữ lại từ lượt trước
+                rut[khoa] = _gop_rut(rut.get(khoa), (str(v.get("status")), ten, rieng))
     return {"meta": meta, "rut": rut}
 
 

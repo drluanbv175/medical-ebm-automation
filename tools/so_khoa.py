@@ -1833,10 +1833,25 @@ def luu_tru(qms_dir: Path, out_dir: Path, tac_nhan: Dict[str, str], *, ghi: bool
     return {"viec": viec, "khong_duoc": khong, "da_ghi": ghi}
 
 
+def thuong_nguon_moi_hon(out_dir: Path, gate: str, luc: Any) -> List[str]:
+    """Cổng thượng nguồn (`pipeline_freshness.GATE_DEPS`) có checkpoint sinh SAU mốc đo căn cứ `luc` của `gate` — chuẩn
+    khoá đã đo trên thượng nguồn cũ. Mốc không đọc được ⇒ mọi thượng nguồn đang có (đo lại, không đoán là còn hợp)."""
+    import pipeline_freshness as PF  # noqa: PLC0415 — PF import lười so_khoa; tránh vòng import lúc nạp mô-đun
+
+    moc = PF._moc_utc(luc)
+    ra = []
+    for d in PF.GATE_DEPS.get(gate, []):
+        m = PF.checkpoint_mtime(Path(out_dir), d)
+        if m is not None and (moc is None or m > moc + 1.0):
+            ra.append(d)
+    return ra
+
+
 def ghi_can_cu(qms_dir: Path, out_dir: Path, study: str, tac_nhan: Dict[str, str], *, cong: Sequence[str] = (),
                ghi: bool = False, bo_may: Optional[Dict[str, Any]] = None, meta: Optional[Dict[str, Any]] = None,
                chuan: Optional[ChuanKhoa] = None) -> Dict[str, Any]:
-    """Ghi MỐC căn cứ cho phiên bản ĐANG KHOÁ chưa có căn cứ (khoá trước 21/12/2026) hoặc có căn cứ đã đổi sau khoá.
+    """Ghi MỐC căn cứ cho phiên bản ĐANG KHOÁ chưa có căn cứ (khoá trước 21/12/2026), có căn cứ đã đổi sau khoá, hoặc có
+    cổng thượng nguồn sinh lại sau lần đo (22/12/2026 — cổng khoá không sinh lại được, độ tươi tính theo lần đo lại).
 
     Chỉ ghi khi đo lại chuẩn khoá trên căn cứ HIỆN TẠI ra DAT — mốc là «căn cứ này đã được đo và đạt», không phải chép
     trạng thái. Không ghi khi: khâu đang mở bởi CAPA (căn cứ ghi khi khoá phiên bản mới), nội dung lệch dấu khoá (khoá
@@ -1862,7 +1877,8 @@ def ghi_can_cu(qms_dir: Path, out_dir: Path, study: str, tac_nhan: Dict[str, str
             bo_qua.append(f"{gate}: nội dung lệch dấu khoá (khoá bị phá) — không ghi căn cứ; xử lý bằng CAPA")
             continue
         cc = cur.get("can_cu")
-        if isinstance(cc, dict) and (cc.get("tep") or {}) == tep_can_cu(out_dir, gate):
+        moi_hon = thuong_nguon_moi_hon(out_dir, gate, cc.get("luc")) if isinstance(cc, dict) else []
+        if isinstance(cc, dict) and (cc.get("tep") or {}) == tep_can_cu(out_dir, gate) and not moi_hon:
             continue
         try:
             kq = cham(study, gate, out_dir, capa_mo=None, meta=meta, dem=dem)
@@ -1873,7 +1889,9 @@ def ghi_can_cu(qms_dir: Path, out_dir: Path, study: str, tac_nhan: Dict[str, str
             bo_qua.append(f"{gate} v{cur.get('so')}: chuẩn khoá trên căn cứ hiện tại {kq.get('ket')} — KHÔNG ghi mốc; "
                           f"mở CAPA, sửa tại nguồn: {_tom_chuan(kq)}")
             continue
-        kieu = "đo lại sau khi căn cứ đổi" if isinstance(cc, dict) else "bổ sung cho phiên bản khoá trước 21/12/2026"
+        kieu = ("bổ sung cho phiên bản khoá trước 21/12/2026" if not isinstance(cc, dict) else
+                f"đo lại sau khi thượng nguồn sinh lại ({', '.join(moi_hon)})" if moi_hon else
+                "đo lại sau khi căn cứ đổi")
         moi = can_cu_khoa(out_dir, gate, chuan=kq, bo_may=bo_may, bo_sung=True)
         _dat_can_cu(cur, moi)
         viec.append((gate, cur.get("so"), moi, kieu))

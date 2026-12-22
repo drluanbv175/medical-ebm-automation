@@ -5,6 +5,7 @@ cho MỌI đề tài ⇒ DMP mô tả luật cho biến không tồn tại và G
 """
 from __future__ import annotations
 
+import csv
 import sys
 from pathlib import Path
 
@@ -12,6 +13,7 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 if str(REPO_ROOT / "tools") not in sys.path:
     sys.path.insert(0, str(REPO_ROOT / "tools"))
 
+import g5_quality_gate as Q5  # noqa: E402
 import run_g5_auto as RG5  # noqa: E402
 
 # (biến, form, mục, loại trường, nhãn, lựa chọn, ghi chú, xác thực, min, max, bắt buộc, điều kiện hiện)
@@ -59,3 +61,48 @@ def test_dmp_khong_con_dong_khuon_la():
 def test_dong_khuon_cu_11_truong_khong_vo():
     luat, _ = RG5.bang_luat_kiem_tra([("age", "d", "", "number", "Tuổi", "", "", "", "18", "99", "y")])
     assert luat[0][2] == "18–99"
+
+
+# ───────────── 22/12/2026: DMP cũ hơn từ điển (C1a — từ điển 76 biến, DMP còn 71) ─────────────
+_COT = ("Variable / Field Name", "Form Name", "Section Header", "Field Type", "Field Label",
+        "Choices, Calculations, OR Slider Labels", "Field Note", "Text Validation Type OR Show Slider Number",
+        "Text Validation Min", "Text Validation Max", "Required Field?", "Branching Logic (Show field only if...)")
+
+
+def _dmp(rows) -> str:
+    return RG5.generate_artifact(study="PYTEST-F10", topic="Hài lòng", design_code="cross_sectional", n_adjusted=100,
+                                 n_total=100, n_per_group=0, run_date="2026-10-16", rows=rows, specialty="generic")
+
+
+def _tu_dien(tmp_path: Path, rows) -> Path:
+    p = tmp_path / "td.csv"
+    with p.open("w", encoding="utf-8", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(_COT)
+        w.writerows(rows)
+    return p
+
+
+def test_dmp_cung_tu_dien_thi_khop(tmp_path):
+    assert Q5.dmp_lech_tu_dien(_dmp(_ROWS), _tu_dien(tmp_path, _ROWS)) == []
+
+
+def test_dmp_cu_hon_tu_dien_bi_neu_ten_bien(tmp_path):
+    them = [*_ROWS, ("co_hen_gio", "f", "", "radio", "Được hẹn giờ", "1, Có | 2, Không", "", "", "", "", "y", "")]
+    assert Q5.dmp_lech_tu_dien(_dmp(_ROWS), _tu_dien(tmp_path, them)) == [
+        "DMP thiếu luật cho biến có trong từ điển: co_hen_gio"]
+    assert Q5.dmp_lech_tu_dien(_dmp(them), _tu_dien(tmp_path, _ROWS)) == [
+        "DMP còn luật cho biến không có trong từ điển: co_hen_gio"]
+
+
+def test_dmp_khac_bat_buoc_hoac_dieu_kien_hien(tmp_path):
+    def doi(bien, cot, gia_tri):
+        return [tuple(gia_tri if (r[0], i) == (bien, cot) else o for i, o in enumerate(r)) for r in _ROWS]
+    for rows, bien in ((doi("g1", 10, ""), "g1"), (doi("tuoi", 11, "[g1] = '5'"), "tuoi"),
+                       (doi("lydo_khac", 11, "[lydo(2)] = '1'"), "lydo_khac")):
+        assert Q5.dmp_lech_tu_dien(_dmp(_ROWS), _tu_dien(tmp_path, rows)) == [
+            f"bắt buộc/điều kiện hiện ở DMP khác từ điển: {bien}"]
+
+
+def test_dmp_khong_co_bang_luat_thi_khong_bao_dong_gia(tmp_path):
+    assert Q5.dmp_lech_tu_dien("# DMP viết tay\n\n## Lưu trữ\nkhông bảng luật\n", _tu_dien(tmp_path, _ROWS)) == []

@@ -515,6 +515,22 @@ def infer_design_code_from_hint(design_hint: Optional[str]) -> Optional[str]:
     return None
 
 
+# Tên đề tài ghi RÕ thiết kế thì tên thắng câu gợi ý sinh từ số đếm PubMed. Chỉ cụm tên thiết kế; «chẩn đoán», «tiên
+# lượng» trong tên thường là nội dung chứ không phải thiết kế nên không suy.
+_THIET_KE_TRONG_TEN: Sequence[tuple[str, str]] = (
+    (r"tổng quan hệ thống|phân tích gộp|systematic review|meta-?analysis", "sr_ma"),
+    (r"ngẫu nhiên (?:có|đối) (?:đối )?chứng|randomi[sz]ed", "rct"), (r"thuần tập|cohort", "cohort"),
+    (r"bệnh[- –]+chứng|case[- –]control", "case_control"), (r"cắt ngang|cross[- –]sectional", "cross_sectional"),
+    (r"nghiên cứu định tính|qualitative study", "qualitative"),
+)
+
+
+def thiet_ke_trong_ten(ten: Any) -> Optional[str]:
+    """Mã thiết kế khi tên đề tài nêu ĐÚNG MỘT thiết kế; không nêu hoặc nêu nhiều ⇒ None."""
+    ma = {c for p, c in _THIET_KE_TRONG_TEN if re.search(p, str(ten or "").lower())}
+    return ma.pop() if len(ma) == 1 else None
+
+
 # Loại câu hỏi ⇒ thiết kế CHẮC CHẮN (chỉ những cặp không mơ hồ; «treatment» có thể là RCT hoặc thuần tập ⇒ không suy).
 _THIET_KE_THEO_LOAI_CAU_HOI = {
     "descriptive": "cross_sectional", "diagnosis": "diagnostic", "qualitative": "qualitative",
@@ -527,13 +543,14 @@ def expected_reporting_standard(design_hint: Optional[str], meta: Optional[Mappi
 
     VÁ 04/10/2026 (soát từng cổng, G0-08): bản cũ chỉ suy từ CÂU GỢI Ý của G0 — câu đó gần như luôn là «RCT … HOẶC
     Cohort …», nên đề tài cắt ngang C1a bị ghi chuẩn dự kiến CONSORT 2025/SPIRIT 2025. Thứ tự ưu tiên nay: thiết kế
-    bác sĩ ĐÃ GHIM → loại câu hỏi bác sĩ đã khai (chỉ cặp chắc chắn) → câu gợi ý; gợi ý mơ hồ («HOẶC», khớp nhiều
+    bác sĩ ĐÃ GHIM → loại câu hỏi bác sĩ đã khai (chỉ cặp chắc chắn) → tên đề tài nêu rõ
+    thiết kế → câu gợi ý; gợi ý mơ hồ («HOẶC», khớp nhiều
     mã) ⇒ «[CẦN XÁC ĐỊNH Ở G1]», không đoán."""
     meta = meta if isinstance(meta, Mapping) else {}
     code = _thiet_ke_ghim(meta)
     if not code:
         qt = S.chuan_hoa_question_type(_g0_meta(meta).get("question_type"))
-        code = _THIET_KE_THEO_LOAI_CAU_HOI.get(qt or "")
+        code = _THIET_KE_THEO_LOAI_CAU_HOI.get(qt or "") or thiet_ke_trong_ten(meta.get("title"))
     if not code:
         hint = str(design_hint or "")
         so_ma = {c for pattern, c in _DESIGN_HINT_PATTERNS if re.search(pattern, hint.lower())}
@@ -1052,7 +1069,7 @@ def evaluate_g0_quality(
     else:
         ev_01 = f"khung {khung.upper()}: {'/'.join(nh for _, nh in truong_khung)} đều có nội dung"
     human.append(_criterion(
-        "G0-HUMAN-01", "Khung câu hỏi phù hợp loại đề tài (PICO/PECO, PCC, SPIDER) đủ thành phần, do bác sĩ viết",
+        "G0-HUMAN-01", "Khung câu hỏi phù hợp loại đề tài (PICO/PECO, PCC, SPIDER) đủ thành phần, bác sĩ đã chốt",
         "PASS" if not pico_missing and not khung_loi else "REVIEW",
         ev_01,
         "Điền gate_params.G0.population/intervention/comparison/outcomes "
@@ -1283,7 +1300,7 @@ def evaluate_g0_quality(
         "khung_cau_hoi": khung,
         "scope_statement": (
             "PASS_G0_CONFIRMED chỉ xác nhận rằng câu hỏi nghiên cứu ĐÃ ĐƯỢC MỘT "
-            "NGƯỜI THẬT VIẾT RA VÀ CHỐT, và nền bằng chứng máy dựng là thật. "
+            "NGƯỜI THẬT ĐỌC VÀ CHỐT (agent có thể soạn đề xuất), và nền bằng chứng máy dựng là thật. "
             "KHÔNG thẩm định chất lượng khoa học của câu hỏi, không thay tổng quan "
             "y văn có hệ thống, không thay Hội đồng Đạo đức. Một PICO đầy đủ vẫn "
             "có thể là một PICO tồi."
@@ -1316,7 +1333,8 @@ def evaluate_g0_quality(
              f"đạt — còn chờ bác sĩ/PI: {', '.join(con_cho)}. Không cần tra lại PubMed; điền xong thì chấm lại."
              if cau_hoi_xong else
              "G0 đã dựng xong NỀN BẰNG CHỨNG nhưng CÂU HỎI NGHIÊN CỨU chưa được "
-             f"bác sĩ chốt (còn chờ: {', '.join(con_cho)}). Hệ KHÔNG tự viết PICO thay bác sĩ."),
+             f"bác sĩ chốt (còn chờ: {', '.join(con_cho)}). Hệ KHÔNG tự viết PICO thay bác sĩ vào hồ sơ đề tài: agent "
+             "soạn đề xuất ở DE_XUAT_G0_G1_<study>.json, bác sĩ đọc phiếu và chốt (tools/de_xuat_g0_g1.py)."),
             "sửa exports/<study>/study_meta.json → gate_params.G0 rồi chạy: "
             "python tools/g0_quality_gate.py --study <study>",
             must_not_fabricate=["PICO", "primary_outcome", "FINER", "hypothesis"],

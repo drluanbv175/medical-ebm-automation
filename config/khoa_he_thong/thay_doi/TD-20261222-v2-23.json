@@ -1,0 +1,21 @@
+{
+ "ma": "TD-20261222-v2-23",
+ "phien_ban": 2,
+ "luc": "2026-12-22T08:14:41Z",
+ "ly_do": "Diễn tập trọn chuỗi C1a: một lần HTTP 429 của Crossref ở một DOI làm mất kết luận rút bài của DOI đó và giữ gói G10 lại; nay chờ rồi hỏi lại, 404 vẫn là câu trả lời thật",
+ "tep": [
+  "app/sources/crossref_retraction.py",
+  "tests/test_crossref_thu_lai_20261222.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "8d8a02c147507f44295733384c9f98db2c552ad1"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

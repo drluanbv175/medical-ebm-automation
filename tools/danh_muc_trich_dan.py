@@ -18,7 +18,7 @@ from __future__ import annotations
 import json
 import re
 from pathlib import Path
-from typing import Any, Dict, List, Mapping, Optional, Set, Tuple
+from typing import Any, Dict, Iterable, List, Mapping, Optional, Set, Tuple
 
 TEP = "DANH_MUC_TRICH_DAN_{study}.json"
 
@@ -85,6 +85,19 @@ def trich_dan(out_dir: Path, study: str) -> Dict[str, Dict[str, Any]]:
 def loai_bo(out_dir: Path, study: str) -> Dict[str, Dict[str, Any]]:
     """Bài chủ nhiệm đã cho LOẠI khỏi danh mục trích dẫn (khoá → mục, có `ly_do`, `ngay`)."""
     return _theo_khoa(doc(out_dir, study).get("loai_bo"))
+
+
+def bo_pmid_da_loai(out_dir: Path, study: str, pmids: Iterable[Any]) -> List[str]:
+    """Danh sách PMID đã trừ bài chủ nhiệm LOẠI — mọi bộ sinh lấy hạt giống từ kết quả tìm G0 phải đi qua đây
+    (22/12/2026, diễn tập trọn chuỗi C1a: bài loại ngày 03/12 vẫn vào danh mục của bản thảo G7 và đề cương G10)."""
+    lb = loai_bo(out_dir, study)
+    return [str(p) for p in pmids if f"pmid:{str(p).strip()}" not in lb]
+
+
+def con_dan_bai_da_loai(out_dir: Path, study: str, *van: str) -> List[str]:
+    """Định danh của bài đã LOẠI mà các văn bản này còn dẫn (rỗng = sạch)."""
+    lb = loai_bo(out_dir, study)
+    return sorted({k.split(":", 1)[1] for t in van for k in dinh_danh(t) if k in lb})
 
 
 # 17/11/2026: văn bản cổng có nguồn dẫn phải nằm trong TLTK đề cương nộp. MỘT danh sách dùng chung cho trục

@@ -1,0 +1,389 @@
+{
+ "ghi_chu": "Bản thảo G7 mang đủ mọi phân tích SAP mà G6 đã chạy, tên biến đọc được, không còn dấu vết nội bộ, danh mục tài liệu đã xác minh (22/12/2026, diễn tập hai đề tài thật); kèm chốt khoá chéo gói ký G2–G4 ↔ G5. Mỗi đột biến phải bị test bắt.",
+ "dot_bien": [
+  {
+   "ma": "G7D-KHOI-THIEU",
+   "chot": "[bản thảo G7] mọi loại phân tích bổ sung có khối bản thảo",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    \"firth\": _khoi_bs_firth, \"trong_so\": _khoi_bs_trong_so, \"trung_gian\": _khoi_bs_trung_gian}",
+   "moi": "    \"firth\": _khoi_bs_firth, \"trong_so\": _khoi_bs_trong_so}",
+   "test": "tests/test_g7_du_phan_tich_sap_20261222.py"
+  },
+  {
+   "ma": "G7D-CONG-THIEU",
+   "chot": "[bản thảo G7] cổng G7 chặn khi thiếu phân tích phụ/nhóm nhỏ/mô tả",
+   "tep": "tools/g7_quality_gate.py",
+   "cu": "    if [*thieu, *thua, *lap]:",
+   "moi": "    if False:",
+   "test": "tests/test_g7_du_phan_tich_sap_20261222.py"
+  },
+  {
+   "ma": "G7D-CONG-VAI",
+   "chot": "[bản thảo G7] cổng đếm cả vai mô tả",
+   "tep": "tools/g7_quality_gate.py",
+   "cu": "x.get(\"vai\") in (\"phu\", \"nhom_con\", \"mo_ta\") and x.get(\"id\")]",
+   "moi": "x.get(\"vai\") in (\"phu\", \"nhom_con\") and x.get(\"id\")]",
+   "test": "tests/test_g7_du_phan_tich_sap_20261222.py"
+  },
+  {
+   "ma": "G7D-CONG-CHO",
+   "chot": "[bản thảo G7] còn ô chờ ở tiêu đề phân tích thì không xanh",
+   "tep": "tools/g7_quality_gate.py",
+   "cu": "    return {\"status\": \"REVIEW\", \"evidence\": f\"{du}; còn chờ kết quả: {', '.join(cho)}\"} if cho else {",
+   "moi": "    return {\"status\": \"REVIEW\", \"evidence\": f\"{du}; còn chờ kết quả: {', '.join(cho)}\"} if False else {",
+   "test": "tests/test_g7_du_phan_tich_sap_20261222.py"
+  },
+  {
+   "ma": "G7D-CONG-NOI",
+   "chot": "[bản thảo G7] phép đối chiếu mới nối vào G7-AUTO-08",
+   "tep": "tools/g7_quality_gate.py",
+   "cu": "        do_nhay_g6=doi_chieu_phan_tich_sap_g6(out_dir, text),",
+   "moi": "        do_nhay_g6=doi_chieu_do_nhay_g6(out_dir, text),",
+   "test": "tests/test_g7_du_phan_tich_sap_20261222.py"
+  },
+  {
+   "ma": "G7D-MI-PHU",
+   "chot": "[bản thảo G7] phân tích phụ khai gán đa trị thì gán đa trị là ước lượng",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    if _phan_tich_chinh_g6(tt, ts, None) == \"mi\":\n        khoi, cdd = _khoi_theo_vai_g6(tt, ten, gate, \"mi\", ts, NHAN_UOC_LUONG_PHU)",
+   "moi": "    if False:\n        khoi, cdd = _khoi_theo_vai_g6(tt, ten, gate, \"mi\", ts, NHAN_UOC_LUONG_PHU)",
+   "test": "tests/test_g7_du_phan_tich_sap_20261222.py"
+  },
+  {
+   "ma": "G7D-MI-DOI-CHIEU",
+   "chot": "[bản thảo G7] gán đa trị G6 đã chạy thì in để đối chiếu",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "        cdd = [] if mi.get(\"skipped\") else _khoi_mi_g6(",
+   "moi": "        cdd = [] if True else _khoi_mi_g6(",
+   "test": "tests/test_g7_du_phan_tich_sap_20261222.py"
+  },
+  {
+   "ma": "G7D-MI-BO-QUA",
+   "chot": "[bản thảo G7] bộ máy tự bỏ gán đa trị không thành ô chờ",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "        cdd = [] if mi.get(\"skipped\") else _khoi_mi_g6(",
+   "moi": "        cdd = _khoi_mi_g6(",
+   "test": "tests/test_g7_du_phan_tich_sap_20261222.py"
+  },
+  {
+   "ma": "G7D-EPV",
+   "chot": "[bản thảo G7] bản thảo nêu biến đã bỏ theo quy tắc số biến cố",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "            khoi = [*khoi, \"\", *_dong_epv_bs(x[\"quy_tac_epv\"])]",
+   "moi": "            khoi = [*khoi]",
+   "test": "tests/test_g7_du_phan_tich_sap_20261222.py"
+  },
+  {
+   "ma": "G7D-PT-IN",
+   "chot": "[bản thảo G7] tự kiểm chỉ nhận đúng phần trăm của G6",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "lambda m: \"\" if m.group(1) in pt else m.group(0),",
+   "moi": "lambda m: \"\",",
+   "test": "tests/test_g7_du_phan_tich_sap_20261222.py"
+  },
+  {
+   "ma": "G7D-DAU-IN",
+   "chot": "[bản thảo G7] tỷ lệ khác không làm tròn về không không in 0",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "        return (\"< 0,1\" if not pt and x else QDSK.viet_so(pt, 1)) + (\"%\" if d == \"%\" else \"\")",
+   "moi": "        return QDSK.viet_so(pt, 1) + (\"%\" if d == \"%\" else \"\")",
+   "test": "tests/test_g7_du_phan_tich_sap_20261222.py"
+  },
+  {
+   "ma": "G7D-SAP-CAM",
+   "chot": "[bản thảo G7] SAP cấm trình bày biến điều chỉnh thì bảng chỉ còn phơi nhiễm",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    tt_bang = loc_phoi_nhiem_g6(tt) if chi_phoi_nhiem else tt",
+   "moi": "    tt_bang = tt",
+   "test": "tests/test_g7_du_phan_tich_sap_20261222.py"
+  },
+  {
+   "ma": "G7D-LOC-MUC",
+   "chot": "[bản thảo G7] lọc phơi nhiễm giữ mọi mức của phơi nhiễm",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "                                                         or str(r.get(\"variable\")).startswith(g + \"_\"))]",
+   "moi": "                                                         or False)]",
+   "test": "tests/test_g7_du_phan_tich_sap_20261222.py"
+  },
+  {
+   "ma": "G7D-LOC-RONG",
+   "chot": "[bản thảo G7] không thấy phơi nhiễm thì giữ nguyên bảng",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "        return giu or ds\n",
+   "moi": "        return giu\n",
+   "test": "tests/test_g7_du_phan_tich_sap_20261222.py"
+  },
+  {
+   "ma": "G7D-THIEU-DL",
+   "chot": "[bản thảo G7] đủ dữ liệu đếm trên biến phân tích",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    b = md.get(\"bien_phan_tich\")\n    ra = {**b",
+   "moi": "    b = None\n    ra = {**b",
+   "test": "tests/test_g7_du_phan_tich_sap_20261222.py"
+  },
+  {
+   "ma": "G7D-THIEU-0",
+   "chot": "[bản thảo G7] không in «0/N đủ dữ liệu» khi đếm trên mọi cột",
+   "tep": "tools/run_g7_auto.py",
+   "cu": " or (not isinstance(b, dict) and ra[\"n_complete_cases\"] == 0):",
+   "moi": ":",
+   "test": "tests/test_g7_du_phan_tich_sap_20261222.py"
+  },
+  {
+   "ma": "G7D-B1-THIEU",
+   "chot": "[bản thảo G7] Bảng 1 ghi số người thiếu",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "            if thieu:\n                ten += f\" (thiếu {n_viet(thieu)})\"",
+   "moi": "            if False:\n                ten += f\" (thiếu {n_viet(thieu)})\"",
+   "test": "tests/test_g7_du_phan_tich_sap_20261222.py"
+  },
+  {
+   "ma": "G7D-NGUON-0",
+   "chot": "[bản thảo G7] số nguồn bằng không không thành «có 0»",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    co = [f\"{n} {ten}\" for n, ten in loai if n > 0]",
+   "moi": "    co = [f\"{n} {ten}\" for n, ten in loai]",
+   "test": "tests/test_g7_du_phan_tich_sap_20261222.py"
+  },
+  {
+   "ma": "G7D-CB-R",
+   "chot": "[bản thảo G7] cảnh báo của R thành ô chờ thống kê viên",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    return ra + _dong_canh_bao_g6(cb, nhan=\"phần mềm R cảnh báo\") + _ghi_chu_bs(tt.get(\"canh_bao\"))",
+   "moi": "    return ra + _ghi_chu_bs(tt.get(\"canh_bao\"))",
+   "test": "tests/test_g7_du_phan_tich_sap_20261222.py"
+  },
+  {
+   "ma": "G7C-TRUNG-TEN",
+   "chot": "[bản thảo G7] tên vừa là biến vừa là mức theo ngữ cảnh bảng",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "                    gia.add(n)",
+   "moi": "                    pass",
+   "test": "tests/test_g7_cau_chu_20261222.py"
+  },
+  {
+   "ma": "G7C-TRUNG-MO",
+   "chot": "[bản thảo G7] không phân biệt được thì giữ tên máy",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    if ten in mo_ho:\n        return None",
+   "moi": "    if False:\n        return None",
+   "test": "tests/test_g7_cau_chu_20261222.py"
+  },
+  {
+   "ma": "G7C-TIEU-DE-MA",
+   "chot": "[bản thảo G7] mã phân tích ở tiêu đề giữ nguyên",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "        if d.startswith(\"**`\"):\n            dau, sep, sau",
+   "moi": "        if False:\n            dau, sep, sau",
+   "test": "tests/test_g7_du_phan_tich_sap_20261222.py"
+  },
+  {
+   "ma": "G7C-HINH-DAI",
+   "chot": "[bản thảo G7] chú thích hình dài giữ mệnh đề đầu",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "        if len(dau) > dai and \";\" in dau:",
+   "moi": "        if False:",
+   "test": "tests/test_g7_cau_chu_20261222.py"
+  },
+  {
+   "ma": "G7C-HINH-TEN",
+   "chot": "[bản thảo G7] chú thích hình đổi tên máy sang nhãn",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "            ra.append(f\"**{_gon(d[2:-2])}**\")",
+   "moi": "            ra.append(d)",
+   "test": "tests/test_g7_cau_chu_20261222.py"
+  },
+  {
+   "ma": "G7C-DAU-VET",
+   "chot": "[bản thảo G7] gỡ dấu vết nội bộ",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    for mau, thay in _DAU_VET_NOI_BO:\n        van = mau.sub(thay, van)",
+   "moi": "    for mau, thay in ():\n        van = mau.sub(thay, van)",
+   "test": "tests/test_g7_cau_chu_20261222.py"
+  },
+  {
+   "ma": "G7C-KDIGO",
+   "chot": "[bản thảo G7] không gỡ phân độ G3a của KDIGO",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "(?:cổng\\s+)?G(?:10|\\d)\\b(?!\\s?[–-]\\s?G?\\d)\"), r\"\\1\"),",
+   "moi": "(?:cổng\\s+)?G(?:10|\\d)\\b\"), r\"\\1\"),",
+   "test": "tests/test_g7_cau_chu_20261222.py"
+  },
+  {
+   "ma": "G7C-DAU-CAU",
+   "chot": "[bản thảo G7] dọn dấu câu trùng",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "            for mau, thay in _DAU_CAU_NOI:\n                phan[i]",
+   "moi": "            for mau, thay in ():\n                phan[i]",
+   "test": "tests/test_g7_cau_chu_20261222.py"
+  },
+  {
+   "ma": "G7C-CAU-LAP",
+   "chot": "[bản thảo G7] bỏ câu lặp trong một đoạn",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "            if len(k) >= 40 and k in co:",
+   "moi": "            if False:",
+   "test": "tests/test_g7_cau_chu_20261222.py"
+  },
+  {
+   "ma": "G7C-CANH-BAO-LAP",
+   "chot": "[bản thảo G7] cảnh báo giống hệt chỉ hỏi một lần",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "            if k in da_in:\n                continue",
+   "moi": "            if False:\n                continue",
+   "test": "tests/test_g7_cau_chu_20261222.py"
+  },
+  {
+   "ma": "G7C-CHU-HOA-O",
+   "chot": "[bản thảo G7] không hạ chữ hoa trong ô chờ",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "        if any(a <= m.start() < b for a, b in bo):\n            return m.group(0)",
+   "moi": "        if False:\n            return m.group(0)",
+   "test": "tests/test_g7_cau_chu_20261222.py"
+  },
+  {
+   "ma": "G7C-TLTK-DONG",
+   "chot": "[bản thảo G7] dòng tham khảo lấy bản đã xác minh",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "        if len(ma) == 1 and ma[0] in co:\n            dong[i]",
+   "moi": "        if False:\n            dong[i]",
+   "test": "tests/test_g7_cau_chu_20261222.py"
+  },
+  {
+   "ma": "G7C-TLTK-THEM",
+   "chot": "[bản thảo G7] bài trích trong thân có trong danh mục",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    them = [p for p in thieu if p in co]",
+   "moi": "    them = []",
+   "test": "tests/test_g7_cau_chu_20261222.py"
+  },
+  {
+   "ma": "G7C-TLTK-KHONG-CO",
+   "chot": "[bản thảo G7] PMID chưa xác minh được báo ra",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "[p for p in thieu if p not in co]",
+   "moi": "[]",
+   "test": "tests/test_g7_cau_chu_20261222.py"
+  },
+  {
+   "ma": "G7C-TAC-GIA-G8",
+   "chot": "[bản thảo G7] danh mục thiếu tên tác giả là chưa soạn",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "    \"[Tác giả]\",\n",
+   "moi": "    \"[Không bao giờ có]\",\n",
+   "test": "tests/test_g7_cau_chu_20261222.py"
+  },
+  {
+   "ma": "G7C-DV-G8",
+   "chot": "[bản thảo G7] dấu vết nội bộ còn sót bị báo",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "     re.compile(r\"\\bgate_params\\b|",
+   "moi": "     re.compile(r\"\\bkhong_bao_gio_co\\b|",
+   "test": "tests/test_g7_du_phan_tich_sap_20261222.py"
+  },
+  {
+   "ma": "G7C-GO-KHUNG",
+   "chot": "[bản thảo G7] gỡ khung xong dọn câu chữ",
+   "tep": "tools/go_khung_ban_thao_g7.py",
+   "cu": "    moi, pmid_thieu = don_cau_chu(moi, out_dir, a.study)",
+   "moi": "    pmid_thieu: List[str] = []",
+   "test": "tests/test_g7_cau_chu_20261222.py"
+  },
+  {
+   "ma": "G7C-TG-DU-KIEN",
+   "chot": "[bản thảo G7] thời gian dự kiến không in như việc đã làm",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    if not any(la_ke_hoach.search(c) for c in cau):\n        return van",
+   "moi": "    if True:\n        return van",
+   "test": "tests/test_g7_cau_chu_20261222.py"
+  },
+  {
+   "ma": "G7C-TG-NGUOC",
+   "chot": "[bản thảo G7] ngày kết thúc trước ngày bắt đầu thì thành ô chờ",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "        if den < tu:\n            raise ValueError(\"ngày kết thúc",
+   "moi": "        if False:\n            raise ValueError(\"ngày kết thúc",
+   "test": "tests/test_g7_cau_chu_20261222.py"
+  },
+  {
+   "ma": "G7C-TUYEN-LECH",
+   "chot": "[bản thảo G7] số tuyển chọn lệch thì không viết",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "                or hop_le != n_chinh):",
+   "moi": "                or False):",
+   "test": "tests/test_g7_cau_chu_20261222.py"
+  },
+  {
+   "ma": "G7C-DAP-UNG",
+   "chot": "[bản thảo G7] tỷ lệ đáp ứng khớp số người mới viết",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "or abs(d[\"ty_le\"] - hop_le / mau) > 1e-9):",
+   "moi": "or False):",
+   "test": "tests/test_g7_cau_chu_20261222.py"
+  },
+  {
+   "ma": "GKC-CHO-KHOA",
+   "chot": "[gói ký] G5 chờ G4 ký không phải việc dở của hệ",
+   "tep": "tools/buoc_dang_mo.py",
+   "cu": "    return [g for g in cho_ky if g != gate]",
+   "moi": "    return []",
+   "test": "tests/test_buoc_dang_mo_20261122.py"
+  },
+  {
+   "ma": "GKC-CHI-TU-G5",
+   "chot": "[gói ký] chỉ khâu từ G5 trở đi được chờ chữ ký để sinh",
+   "tep": "tools/buoc_dang_mo.py",
+   "cu": "    if muc != CHUA_CHAY or gate in (\"G0\", \"G1\", \"G2\", \"G3\", \"G4\"):",
+   "moi": "    if muc != CHUA_CHAY:",
+   "test": "tests/test_buoc_dang_mo_20261122.py"
+  },
+  {
+   "ma": "GKC-GOI-DI-TIEP",
+   "chot": "[gói ký] khâu chưa sinh vì chờ ký không chặn gói ký",
+   "tep": "tools/dung_goi_ky.py",
+   "cu": "        if not (cho_sinh and cho_sinh <= cho_ky) and (",
+   "moi": "        if (",
+   "test": "tests/test_dung_goi_ky_20261123.py"
+  },
+  {
+   "ma": "GKC-NEM-LOI",
+   "chot": "[gói ký] khâu ném lỗi là không đo được, không sập",
+   "tep": "tools/dung_goi_ky.py",
+   "cu": "        except Exception as exc:  # noqa: BLE001 — 22/12/2026: biểu mẫu",
+   "moi": "        except ZeroDivisionError as exc:  # noqa: BLE001 — 22/12/2026: biểu mẫu",
+   "test": "tests/test_dung_goi_ky_20261123.py"
+  },
+  {
+   "ma": "G7C-KHOA-MAY-NGOAC",
+   "chot": "[bản thảo G7] cụm trỏ khoá máy trong ngoặc bỏ trọn cả ngoặc",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "(?:(?:đã )?(?:chốt|khai|ghi|nêu|xem)\\s+(?:ở|tại|trong)\\s+)?`?gate_params(?:\\.\\w+)*`?\\)\"), \"\"),",
+   "moi": "(?:(?:đã )?(?:chốt)\\s+(?:ở)\\s+)?`?gate_params_khong_co(?:\\.\\w+)*`?\\)\"), \"\"),",
+   "test": "tests/test_g7_du_phan_tich_sap_20261222.py"
+  },
+  {
+   "ma": "G7C-KHOA-MAY-DUOI-CAU",
+   "chot": "[bản thảo G7] cụm «khai ở gate_params…» nối đuôi câu bị bỏ, giữ dấu đóng ngoặc ngoài",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "\\b(?:chốt|khai|ghi|nêu|xem)\\s+(?:ở|tại|trong)\\s+`?gate_params(?:\\.\\w+)*`?\"), \"\"),",
+   "moi": "\\b(?:chốt)\\s+(?:ở)\\s+`?gate_params(?:\\.\\w+)*`?\\)?\"), \"\"),",
+   "test": "tests/test_g7_du_phan_tich_sap_20261222.py"
+  },
+  {
+   "ma": "G7C-NHAN-GHI-DE-MA",
+   "chot": "[bản thảo G7] nhãn Việt của đại lượng không ghi đè mã dùng để tra gợi ý phương pháp",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "        effect_type = \"PREVALENCE\"\n        nhan_effect = \"tỷ lệ ước tính\"",
+   "moi": "        effect_type = \"tỷ lệ ước tính\"\n        nhan_effect = \"tỷ lệ ước tính\"",
+   "test": "tests/test_g7_ordinal_hint_20260901.py"
+  },
+  {
+   "ma": "G7C-NHAN-DAI-LUONG",
+   "chot": "[bản thảo G7] câu cỡ mẫu in nhãn Việt của đại lượng, không in mã máy",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "        nhan_effect = \"tỷ lệ ước tính\"  #",
+   "moi": "        nhan_effect = effect_type  #",
+   "test": "tests/test_g7_ordinal_hint_20260901.py"
+  }
+ ]
+}

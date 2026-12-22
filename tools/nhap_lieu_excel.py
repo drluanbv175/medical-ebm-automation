@@ -660,8 +660,8 @@ def dong_kem_calc(dong: dict[str, str], ds_calc: list[tuple[str, str]]) -> tuple
 #: giờ coi là đạt), máy KHÔNG tự điền. Trước khi dán luật vào mô-đun Data Quality của REDCap phải thay tham số bằng
 #: ngày thật (REDCap không biết `{{…}}`).
 THAM_SO_DQ: dict[str, str] = {
-    "T0": "ngày Hội đồng Y đức phê duyệt đề tài (T0) — PI nhập study_meta.json → irb_approval_date (YYYY-MM-DD) cùng "
-          "irb_approved = true khi nhận quyết định phê duyệt",
+    "T0": "ngày Hội đồng Y đức phê duyệt đề tài (T0) — lấy từ xác nhận G2 đã khoá; chưa khoá G2 thì PI nhập "
+          "study_meta.json → irb_approval_date (YYYY-MM-DD) cùng irb_approved = true khi nhận quyết định phê duyệt",
 }
 THAM_SO_DQ_RE = re.compile(r"\{\{([^{}]*)\}\}")
 
@@ -669,21 +669,32 @@ THAM_SO_DQ_RE = re.compile(r"\{\{([^{}]*)\}\}")
 def tham_so_dq(meta_p: Path | None) -> dict[str, tuple[str | None, str]]:
     """{tên: (giá trị hoặc None, lý do khi None)} cho mọi tham số của THAM_SO_DQ, đọc `study_meta.json`.
 
-    T0 chỉ có giá trị khi `irb_approved` là true VÀ `irb_approval_date` là ngày ISO có thật — ngày dự kiến điền trước
-    khi được duyệt không được dùng làm T0."""
-    meta: dict = {}
-    if meta_p and Path(meta_p).is_file():
+    T0 lấy từ G2 đã khoá (`G2_checkpoint.json` cạnh `study_meta.json`: g2_status LOCKED + g2_approval_date — ngày
+    chủ nhiệm đã xác nhận khi ký G2; trạng thái tụt thì bộ chấm G2 tự xoá ngày này). 22/12/2026: trước đây G5 đòi gõ
+    lại ngày ấy vào study_meta lần thứ hai. Chưa khoá G2 ⇒ `irb_approved` là true VÀ `irb_approval_date` là ngày ISO
+    có thật — ngày dự kiến điền trước khi được duyệt không được dùng làm T0. Hai nơi ghi hai ngày khác nhau ⇒ không
+    chọn hộ."""
+    def _doc(p: Path | None) -> dict:
         try:
-            meta = json.loads(Path(meta_p).read_text(encoding="utf-8"))
+            d = json.loads(Path(p).read_text(encoding="utf-8")) if p and Path(p).is_file() else {}
         except (OSError, ValueError, UnicodeDecodeError):
-            meta = {}
-    meta = meta if isinstance(meta, dict) else {}
-    ngay = doc_ngay(meta.get("irb_approval_date"))
-    if meta.get("irb_approved") is True and ngay and ngay[0] == "ngay":
-        t0: tuple[str | None, str] = (ngay[1].isoformat(), "")
-    else:
-        t0 = (None, "tham số {{T0}} chưa có giá trị thật — " + THAM_SO_DQ["T0"] + "; máy không tự điền")
-    return {"T0": t0}
+            d = {}
+        return d if isinstance(d, dict) else {}
+
+    def _iso(v: object) -> str | None:
+        ngay = doc_ngay(v)
+        return ngay[1].isoformat() if ngay and ngay[0] == "ngay" else None
+
+    meta = _doc(meta_p)
+    g2 = _doc(Path(meta_p).with_name("G2_checkpoint.json") if meta_p else None)
+    khai = _iso(meta.get("irb_approval_date")) if meta.get("irb_approved") is True else None
+    ky = _iso(g2.get("g2_approval_date")) if g2.get("g2_status") == "LOCKED" else None
+    if ky and khai and ky != khai:
+        return {"T0": (None, f"tham số {{{{T0}}}} có hai giá trị khác nhau: G2 đã khoá ghi {ky}, study_meta.json → "
+                             f"irb_approval_date ghi {khai} — đối chiếu quyết định của Hội đồng rồi sửa nơi sai")}
+    if ky or khai:
+        return {"T0": (ky or khai, "")}
+    return {"T0": (None, "tham số {{T0}} chưa có giá trị thật — " + THAM_SO_DQ["T0"] + "; máy không tự điền")}
 
 
 def doc_luat_dq(p: Path | None, meta_p: Path | None = None) -> list[dict]:
@@ -2209,6 +2220,39 @@ def _nhac_nguong(study: str) -> str:
     return G5Q.nhac_khai_nguong(study, SP.thu_muc_de_tai(study))
 
 
+def mau_khop_tu_dien(study: str, p: Path, tu_dien: str | None = None, ma_thieu: str | None = None) -> bool | None:
+    """Mẫu nhập liệu `p` có sinh từ ĐÚNG từ điển G5 hiện tại không: True · False (từ điển đã đổi sau khi tạo mẫu — gõ
+    dữ liệu vào đó thì cổng tiếp nhận từ chối) · None khi không đọc được dấu (tệp hỏng, không phải mẫu của hệ).
+    22/12/2026: C1a còn mẫu 14/11 trong khi từ điển đã đổi nhiều lần; không khâu nào nói ra trước khi có dữ liệu."""
+    td_p, mt_p = tim_tu_dien(study, tu_dien, ma_thieu)
+    dau = dau_van_tay_dac_ta(ke_hoach_cot(doc_tu_dien_day_du(td_p), SP.doc_ma_thieu(mt_p) if mt_p else [])[0])
+    if Path(p).suffix.lower() == ".sav":  # dấu nằm trong .sps cạnh nó: đọc được mà không cần SPSS
+        try:
+            return dau in Path(p).with_suffix(".sps").read_text(encoding="utf-8")
+        except (OSError, UnicodeDecodeError):
+            return None
+    try:
+        wb = _openpyxl().load_workbook(p, data_only=False, read_only=True)
+        cu = _doc_meta(wb).get("dac_ta_sha256")
+        wb.close()
+    except Exception:  # noqa: BLE001 — tệp hỏng/khoá mật khẩu: không đo được, không coi là khớp
+        return None
+    return cu == dau if cu else None
+
+
+def doi_mau_cu(ra: Path) -> Path:
+    """Dời mẫu cũ (kèm .sps cùng tên) vào `_mau_cu/` cạnh nó — KHÔNG xoá: người có thể đã gõ dữ liệu vào."""
+    kho = ra.parent / "_mau_cu"
+    kho.mkdir(parents=True, exist_ok=True)
+    luc = datetime.now().strftime("%Y%m%d-%H%M%S-%f")
+    moi = kho / f"{ra.stem}_{luc}{ra.suffix}"
+    sps = ra.with_suffix(".sps")
+    ra.rename(moi)
+    if ra.suffix.lower() == ".sav" and sps.is_file():
+        sps.rename(moi.with_suffix(".sps"))
+    return moi
+
+
 def lenh_mau(args) -> int:
     td_p, mt_p = tim_tu_dien(args.study, args.dictionary, args.ma_thieu)
     kiem_dong_bo_de_cuong(args.study, chan=True)
@@ -2217,9 +2261,15 @@ def lenh_mau(args) -> int:
     ra = Path(args.ra).expanduser().resolve() if args.ra else d / "nhap_lieu" / f"MAU_NHAP_LIEU_{args.study}{duoi}"
     if ra.suffix.lower() != duoi:
         raise TuChoi(f"tệp mẫu phải có đuôi {duoi}")
+    if ra.exists() and args.thay_mau_cu:
+        if mau_khop_tu_dien(args.study, ra, args.dictionary, args.ma_thieu) is True:
+            print(f"✓ {ra.name} còn khớp từ điển hiện tại — giữ nguyên.")
+            return MA_OK
+        print(f"↪ {ra.name} sinh từ từ điển cũ — đã dời nguyên vẹn vào {doi_mau_cu(ra)}")
     if ra.exists():
         if not args.ghi_de:
-            raise TuChoi(f"đã có {ra} — KHÔNG ghi đè (có thể đã có dữ liệu). Chọn --ra khác hoặc --ghi-de")
+            raise TuChoi(f"đã có {ra} — KHÔNG ghi đè (có thể đã có dữ liệu). Chọn --ra khác, --thay-mau-cu (dời bản cũ "
+                         "sang _mau_cu/ khi từ điển đã đổi) hoặc --ghi-de")
         cot, _ = ke_hoach_cot(doc_tu_dien_day_du(td_p), SP.doc_ma_thieu(mt_p) if mt_p else [])
         try:
             cu = (
@@ -2698,6 +2748,8 @@ def main(argv: list[str] | None = None) -> int:
     m.add_argument("--so-dong", type=int, default=SO_DONG_MAC_DINH, help="số hàng có kiểm tra nhập (mặc định 1000)")
     m.add_argument("--form", help="chỉ các biểu mẫu này (ngăn cách dấu phẩy)")
     m.add_argument("--ghi-de", action="store_true", help="ghi đè mẫu CHƯA có dữ liệu")
+    m.add_argument("--thay-mau-cu", action="store_true",
+                   help="mẫu sẵn có sinh từ từ điển cũ ⇒ dời vào _mau_cu/ (không xoá) rồi sinh mẫu mới; còn khớp ⇒ giữ")
     m.add_argument(
         "--dang",
         choices=["xlsx", "sav"],

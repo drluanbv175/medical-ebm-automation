@@ -696,6 +696,43 @@ def dmp_o_trong_muc_song(dmp_text: str) -> list:
     return PC.dong_con_trong(_VIEC_DA_DANH_DAU_RE.sub(r"\1", phan_con_lai))
 
 
+def dmp_lech_tu_dien(dmp_text: str, dictionary_path: Path) -> list:
+    """Bảng luật kiểm tra của DMP lệch từ điển đang dùng — [] ⇒ khớp, hoặc DMP không có bảng luật để so.
+
+    22/12/2026 (C1a): từ điển lên 76 biến (thêm «được hẹn giờ», «diện ưu tiên», ba biến thời gian chờ) mà DMP lập ngày
+    22/11 còn 71 biến; không phép kiểm nào thấy vì G5-AUTO-03 chỉ hỏi đủ mục. So đúng bảng mà bộ sinh dựng từ từ điển:
+    biến thiếu/thừa, bắt buộc, điều kiện hiện."""
+    khoi = re.search(r"^## [^\n]*LUẬT KIỂM TRA DỮ LIỆU.*?(?=^## |\Z)", dmp_text or "", re.M | re.S)
+    dong = re.finditer(r"^\| `(\w+)` \|[^\n]*", khoi.group(0) if khoi else "", re.M)
+    trong_dmp = {m.group(1): m.group(0) for m in dong}
+    if not trong_dmp or not Path(dictionary_path).is_file():
+        return []
+    import run_g5_auto as RG5  # noqa: PLC0415 — run_g5_auto nạp module này lúc khởi động
+
+    cot = ("Variable / Field Name", "Form Name", "Section Header", "Field Type", "Field Label",
+           "Choices, Calculations, OR Slider Labels", "Field Note", "Text Validation Type OR Show Slider Number",
+           "Text Validation Min", "Text Validation Max", "Required Field?", "Branching Logic (Show field only if...)")
+    try:
+        with Path(dictionary_path).open("r", encoding="utf-8-sig", newline="") as handle:
+            hang = [tuple(str(r.get(c) or "").strip() for c in cot) for r in csv.DictReader(handle)]
+    except (OSError, UnicodeDecodeError, csv.Error):
+        return []
+    luat = {r[0]: r for r in RG5.bang_luat_kiem_tra([h for h in hang if h[0]])[0]}
+    loi = []
+    if thieu := [v for v in luat if v not in trong_dmp]:
+        loi.append("DMP thiếu luật cho biến có trong từ điển: " + ", ".join(thieu[:8]))
+    ten = {h[0] for h in hang}
+    if thua := [v for v in trong_dmp if v not in ten]:
+        loi.append("DMP còn luật cho biến không có trong từ điển: " + ", ".join(thua[:8]))
+    dk = {h[0]: h[11].replace("|", "/") for h in hang}
+    khac = [v for v, r in luat.items() if v in trong_dmp and (
+        ("bắt buộc" in r[3]) != ("bắt buộc" in trong_dmp[v]) or ("chỉ hiện khi" in trong_dmp[v]) != bool(dk[v])
+        or (dk[v] and dk[v] not in trong_dmp[v]))]
+    if khac:
+        loi.append("bắt buộc/điều kiện hiện ở DMP khác từ điển: " + ", ".join(khac[:8]))
+    return loi
+
+
 def _moc_utc(value: Any) -> Optional[datetime]:
     """Mốc thời gian ISO → UTC. Không kèm múi giờ ⇒ coi là giờ ĐỊA PHƯƠNG của máy ghi (imported_at/cleaned_at cũ)."""
     text = str(value or "").strip()
@@ -1375,6 +1412,8 @@ def evaluate_study(
                       + ", ".join(content_thieu))
     elif khoa_chua_xong:
         dmp_status, bang_chung = "BLOCK", "đã khoá dữ liệu nhưng DMP chưa hoàn tất: " + "; ".join(khoa_chua_xong)
+    elif lech_td := dmp_lech_tu_dien(dmp_text, dictionary_path):
+        dmp_status, bang_chung = "REVIEW", "DMP cũ hơn từ điển: " + "; ".join(lech_td)
     elif muc_song:
         dmp_status, bang_chung = "REVIEW", "mục sống của DMP còn ô trống: " + " | ".join(muc_song[:3])
     else:
@@ -1390,7 +1429,8 @@ def evaluate_study(
             "DMP phủ vòng đời dữ liệu theo ICH E6(R3), có NỘI DUNG thật dưới mỗi mục; hoàn tất khi khoá dữ liệu",
             dmp_status,
             bang_chung,
-            "Bổ sung mục còn thiếu/viết nội dung thật dưới các phần vòng đời dữ liệu; trước khi khoá dữ liệu: bỏ nhãn "
+            "Bổ sung mục còn thiếu/viết nội dung thật dưới các phần vòng đời dữ liệu; từ điển đổi thì lập lại PHẦN 1–3 "
+            "của DMP theo từ điển mới (run_g5_auto.py); trước khi khoá dữ liệu: bỏ nhãn "
             "DRAFT, điền ngày khoá + người khoá/người chứng kiến (mã, không PII) và đánh dấu đủ checklist khoá CSDL.",
         )
     )

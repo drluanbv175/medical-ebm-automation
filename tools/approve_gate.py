@@ -564,6 +564,23 @@ def bao_loai_khoa_ky(signature: str, role_group: str, gate: str) -> list:
             "   trước khi dựa vào phê duyệt này."]
 
 
+def loi_bao_da_ghi(decision: str, gate: str) -> tuple[str, str]:
+    """(dòng tiêu đề, dòng ý nghĩa) in sau khi ghi sổ cái — nói ĐÚNG quyết định vừa ghi.
+
+    22/12/2026 (chạy thử QĐ-1): lệnh `--decision REJECTED` từng in «✅ Đã ghi phê duyệt THẬT» — người thu hồi chữ ký đọc
+    màn hình tưởng vừa phê duyệt."""
+    if decision == "REJECTED":
+        return (f"⛔ Đã ghi QUYẾT ĐỊNH TỪ CHỐI (REJECTED) cho {gate} — KHÔNG phải phê duyệt",
+                "   Phê duyệt cũ của cùng vai không còn hiệu lực: bản ghi mới nhất là từ chối, cổng không mở.\n"
+                "      Khi tới lượt, người có vai ký lại bằng một bản ghi APPROVED mới.")
+    if decision == "CONDITIONAL":
+        return (f"📝 Đã ghi quyết định CÓ ĐIỀU KIỆN (CONDITIONAL) cho {gate} — chưa phải phê duyệt",
+                "   Cổng chỉ mở khi có bản ghi APPROVED của đúng vai.")
+    return (f"✅ Đã ghi phê duyệt THẬT cho {gate}",
+            "   ⚠️  Nếu file artifact bị sửa SAU thời điểm này, phê duyệt sẽ KHÔNG còn khớp hash\n"
+            "      (lần kiểm tiếp theo sẽ coi như chưa duyệt) — đúng ý nghĩa ràng buộc mật mã.")
+
+
 def hoi_mat_khau_ed(group: str) -> Optional[bytes]:
     """Nguồn mật khẩu khoá Ed25519 (QĐ-2, bác sĩ duyệt 21/12/2026 «Duyệt B — mã hoá bằng mật khẩu (Khuyến nghị)»):
     CHỈ hỏi ở Terminal có TTY (người giữ vai gõ); tiến trình không TTY (agent, lịch nền, ống dẫn) ⇒ None ⇒ không ký."""
@@ -1385,12 +1402,12 @@ def _ky(args: argparse.Namespace) -> int:
     except Exception:  # noqa: BLE001 — vault là bản sao phụ, không bao giờ chặn việc ký
         pass
 
-    print(f"✅ Đã ghi phê duyệt THẬT cho {args.gate} — đề tài {args.study}")
+    tieu_de, y_nghia = loi_bao_da_ghi(args.decision, args.gate)
+    print(f"{tieu_de} — đề tài {args.study}")
     print(f"   approval_id : {record.approval_id}")
     print(f"   evidence_hash (SHA256 của {artifact_path.name}): {record.evidence_hash[:16]}…")
     print(f"   Ghi vào     : {ledger_path}")
-    print("   ⚠️  Nếu file artifact bị sửa SAU thời điểm này, phê duyệt sẽ KHÔNG còn khớp hash")
-    print("      (lần kiểm tiếp theo sẽ coi như chưa duyệt) — đúng ý nghĩa ràng buộc mật mã.")
+    print(y_nghia)
     if args.gate == "G2":
         try:
             report = G2Q.evaluate_study(

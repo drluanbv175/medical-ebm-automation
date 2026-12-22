@@ -1,6 +1,6 @@
 # A5, SAP FINAL + SAP LOCK CERTIFICATE (DRAFT, CHỜ BÁC SĨ KÝ)
 **Đề tài:** Đánh giá sự hài lòng của bệnh nhân trong hoạt động khám chữa bệnh tại Khoa Khám bệnh C1a, Trung tâm Khám bệnh và Điều trị theo yêu cầu C1, Bệnh viện Quân y 175  
-**Mã:** hai-long-benh-nhan-C1a-BVQY175 | **Phiên bản SAP:** 1.6 | **Ngày sinh:** 2026-07-31 | **Cập nhật:** 2026-12-19
+**Mã:** hai-long-benh-nhan-C1a-BVQY175 | **Phiên bản SAP:** 1.6 | **Ngày sinh:** 2026-07-31 | **Cập nhật:** 2026-12-22
 **Chuẩn báo cáo:** STROBE + CROSS + RECORD
 
 > LƯU Ý: **CỔNG G4, SAP LOCK:** SAP này ở trạng thái DRAFT. Bác sĩ phải đọc, điền [CẦN...], KÝ ở Phần 5.
@@ -49,6 +49,7 @@
 | 1.5 (sửa nháp 16/12 — KTC trung gian theo cụm) | 2026-12-16 | Trợ lý tự động (khâu G4) theo quyết định của bác sĩ 14/12/2026 («duyệt Q1, Q3, Q4, Q5 và lịch hãy bỏ vấn đề thời gian ra cho tôi» — Q5 phương án A, gói `audit/GOI-QUYET-DINH-LOI-RA-KHOA_20261214.md`) | §5: KTC của phân tích thăm dò trung gian tính bằng bootstrap phi tham số lấy mẫu lại theo cụm bàn khám (1.000 lần lặp, hạt giống §10, bách phân vị; ước lượng điểm từ mô hình khớp trên toàn bộ dữ liệu) thay cho mô phỏng quasi-Bayes không tính gom cụm — Tingley 2014, Bảng 1; ô chờ thống kê viên xác nhận về cách tính KTC trung gian đã được chủ nhiệm quyết nên bỏ; §10 và §19 (Gamble 32a) ghi theo. Không đổi kết cục chính, mô hình chính, tập biến, cỡ mẫu hay hạt giống. Chờ thống kê viên ký cùng các sửa đổi khác. |
 | 1.5 (sửa nháp 19/12 — §19 nhà thống kê, SOP) | 2026-12-19 | Trợ lý tự động (khâu G4) theo xác nhận của chủ nhiệm ngày 19/12/2026 («SOP thống kê hoặc SOP quản lý dữ liệu chưa có; Tên người chịu trách nhiệm thống kê là tôi : Nguyễn Hà Luân»; «phương án B»; gói `audit/GOI-KY-C1A-G2-G4-SAU-LH01_20261216.md` mục 3) | §19: Gamble 32d — không có SOP thống kê hoặc quản lý dữ liệu riêng của đơn vị, viện dẫn quy trình nhập liệu kép riêng của đề tài SOP-DL-01 bản 1.1; Gamble 1b — đăng ký OSF sau khi khoá SAP, trước người tham gia đầu tiên (phương án B, chủ nhiệm duyệt 19/12/2026 «Duyệt theo khuyến nghị»); Gamble 5, 6a — người chịu trách nhiệm thống kê của SAP là BS.CKI Nguyễn Hà Luân, chủ nhiệm đề tài kiêm nhiệm; chủ nhiệm kiêm trọn vai nhà thống kê, kể cả phân tích trên cơ sở dữ liệu đã khoá (chủ nhiệm chọn ngày 19/12/2026; đề cương nộp sửa dòng 8 danh sách cán bộ, mục 2.7.1 Bảng 2.8, Phụ lục F và bản thông tin cho người tham gia). Còn ô Gamble 1b (số đăng ký OSF Registries). Không đổi kết cục chính, mô hình chính, tập biến, cỡ mẫu hay hạt giống. Chờ thống kê viên ký cùng các sửa đổi khác. |
 | 1.6 | 2026-12-19 | Trợ lý tự động (khâu G4) theo duyệt của chủ nhiệm 19/12/2026 («Duyệt theo khuyến nghị», gói `audit/GOI-XAC-NHAN-C1A-BTM_20261219.md` mục 13) | Gộp toàn bộ sửa nháp 18/11–19/12/2026 của phiên bản 1.5 thành phiên bản 1.6 (đề cương Phụ lục A); theo phân xử phản biện độc lập vòng 2 (19/12/2026): §3 ghi p của kiểm định phi tham số đơn biến không tính gom cụm, chỉ để mô tả, và cách xử lý mã 7/8/9 trong phân tích nhân tố (pairwise); §12 ghi phép xấp xỉ (1 − R²) và hệ quả của R² = 0,40. Không đổi kết cục chính, mô hình chính, bộ biến hay cỡ mẫu |
+| 1.6 (sửa nháp 22/12 — chứng chỉ khoá, hướng dẫn ký) | 2026-12-22 | Trợ lý tự động (khâu G4) theo duyệt của chủ nhiệm 22/12/2026 («Duyệt phương án A, sửa cả ba chỗ trên hồ sơ C1a trong một lượt», gói `audit/GOI-DE-XUAT-SUA-C1A-TRUOC-THU-THAP_20261222.md`) | PHẦN 5: chứng chỉ khoá ghi đúng số phiên bản 1.6 (trước đó còn in 1.4); hướng dẫn ký ở PHẦN 5 và PHẦN 6 thay bằng quy trình đang dùng (thống kê viên/PI tự ký trên sổ cái phê duyệt có niêm phong, hệ thống không tự ghi trạng thái khoá). Không đổi kết cục, mô hình, tập biến, cỡ mẫu, ngưỡng, danh sách phân tích hay hạt giống. TRƯỚC khi có số liệu |
 
 ---
 
@@ -272,7 +273,7 @@ Ba nhóm biến đã KHÓA theo lập luận nhân quả trên DAG (Phụ lục 
 
 ```
 ╔══════════════════════════════════════════════════════════════╗
-║ SAP LOCK CERTIFICATE, PHIÊN BẢN 1.4 ║
+║ SAP LOCK CERTIFICATE, PHIÊN BẢN 1.6 ║
 ╠══════════════════════════════════════════════════════════════╣
 ║ Đề tài : hai-long-benh-nhan-C1a-BVQY175 ║
 ║ Ngày soạn : 2026-07-31 ║
@@ -287,27 +288,27 @@ Ba nhóm biến đã KHÓA theo lập luận nhân quả trên DAG (Phụ lục 
 ║ Chủ nhiệm đề tài: _________________________ Ngày: ___/___/ ║
 ║ Đồng tác giả: _________________________ Ngày: ___/___/ ║
 ╚══════════════════════════════════════════════════════════════╝
-  → Hợp đồng SAP máy đọc: G4_SAP_CONTRACT_hai-long-benh-nhan-C1a-BVQY175.json · sha256 597f070051e027dcd2b349b57d36517df2fafa0f5b0d8886c196f3c0cd2ccab4
+  → Hợp đồng SAP máy đọc: G4_SAP_CONTRACT_hai-long-benh-nhan-C1a-BVQY175.json · sha256 6450ab7a62eabfdfa9f57b48ecb08c33f38554c6a84c5e3ba2d4b342443ae812
 
- → Sau khi ký: scan + lưu vào exports/<study>/G4_SAP_SIGNED.pdf
- → Cung cấp ngày ký → hệ thống ghi G4_STATUS: LOCKED
- → Chỉ sau khi G4=LOCKED mới được xem dữ liệu (G5→G6)
+ → Ký số: thống kê viên/PI TỰ chạy approve_gate.py --gate G4 (sổ cái phê duyệt có niêm phong)
+ → Bản giấy có chữ ký (nếu đơn vị yêu cầu): scan lưu exports/<study>/G4_SAP_SIGNED.pdf
+ → Chỉ khi sổ cái có phê duyệt G4 hợp lệ mới được xem dữ liệu (G5→G6)
 ```
 
 ---
 
 ## PHẦN 6, TIÊU CHÍ QUA CỔNG G4 + CƠ CHẾ MỞ KHÓA
 
-**Để G4=LOCKED:**
-1. Bác sĩ điền TẤT CẢ [CẦN...] trong SAP §2 (kết cục) và §5 (covariates)
-2. Bác sĩ ký SAP Lock Certificate (Phần 5)
-3. Cung cấp ngày ký cho hệ thống
-4. Hệ thống ghi: `G4_STATUS: LOCKED` vào checkpoint
+**Để G4 đạt PASS_G4_SAP_LOCKED:**
+1. Không còn ô [CẦN...] ở các mục bắt buộc và ở chứng chỉ khoá (PHẦN 5); không xoá mục bắt buộc nào
+2. Chạy `python3 tools/hop_dong_sap.py ghi --study hai-long-benh-nhan-C1a-BVQY175` sau mỗi lần sửa SAP (lập hợp đồng SAP máy đọc G4_SAP_CONTRACT_hai-long-benh-nhan-C1a-BVQY175.json, ghi băm và số phiên bản vào chứng chỉ khoá), rồi `python3 tools/g4_quality_gate.py --study hai-long-benh-nhan-C1a-BVQY175`: trạng thái phải là READY_FOR_SIGNATURE (G3 đã chốt PASS_G3_CONFIRMED, số liệu ký khớp G3)
+3. Thống kê viên/PI ghi xác nhận vào study_meta.json → gate_params.G4 (epv_vif_reviewed, missing_data_mechanism_confirmed, subgroup_multiplicity_predefined_confirmed, reviewed_by_role, reviewed_at ISO-8601, dau_van_tay_chot = dấu nội dung SAP mà bộ chấm in)
+4. Thống kê viên/PI TỰ ký: `python3 tools/approve_gate.py --study hai-long-benh-nhan-C1a-BVQY175 --gate G4 --artifact exports/hai-long-benh-nhan-C1a-BVQY175/G4_A5_SAP_FINAL_hai-long-benh-nhan-C1a-BVQY175.md --reviewer-role <STATISTICIAN hoặc PI> --reviewer-ref <mã người duyệt>`; hệ thống KHÔNG tự ghi trạng thái khoá
 
-**Chỉ sau G4=LOCKED:**
+**Chỉ sau khi G4 được ký trên sổ cái:**
 - Mới được mở dữ liệu (G5)
 - Mới được chạy phân tích chính (G6)
-- Mọi phân tích trước G4=LOCKED bị coi là 'thăm dò'
+- Mọi phân tích trước khi ký bị coi là 'thăm dò'
 
 ---
 *Cần bác sĩ kiểm chứng. SAP này chỉ có hiệu lực pháp lý sau khi được ký.*

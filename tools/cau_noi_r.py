@@ -3147,6 +3147,50 @@ kq_thu_tu <- function(y) {
   if (length(muc) < 3) stop("kết cục chỉ có ", length(muc), " mức — hồi quy thứ tự cần ≥ 3 mức")
   factor(y, levels = muc, ordered = TRUE)
 }
+# Kiểm định Brant (22/12/2026). Gói `brant` 0.3.0 chép khối hiệp phương sai chéo Cov(b_m, b_l) xuống dưới đường chéo mà
+# KHÔNG chuyển vị ⇒ ma trận không đối xứng, χ² tổng thể lệch (C1a: p 0,636 thay vì 0,677; từng biến không ảnh hưởng);
+# gói cũng tính đủ bậc tự do cho hệ số tách biệt (sai số chuẩn trên thang log odds > 50) không mang thông tin. Bản này
+# trùng `run_stats_analysis.kiem_dinh_brant`; con số nguyên gốc của gói giữ ở `goi_p` để đối chiếu.
+brant_dung <- function(p, goi) {
+  X <- stats::model.matrix(p)
+  X <- X[, setdiff(colnames(X), "(Intercept)"), drop = FALSE]
+  X1 <- cbind(1, X)
+  y <- as.integer(stats::model.response(stats::model.frame(p)))
+  q <- ncol(X1)
+  m <- max(y) - 1
+  f <- lapply(seq_len(m), function(j)
+    suppressWarnings(stats::glm.fit(X1, as.numeric(y > j), family = stats::binomial())))
+  mu <- lapply(f, function(z) z$fitted.values)
+  ng <- lapply(mu, function(z) solve(crossprod(X1 * sqrt(z * (1 - z)))))
+  co_tin <- vapply(ng, function(z) sqrt(diag(z))[-1] <= 50, logical(q - 1))  # hệ số × ngưỡng
+  co_tin <- matrix(co_tin, nrow = q - 1)
+  V <- matrix(0, m * q, m * q)
+  o <- function(j) ((j - 1) * q + 1):(j * q)
+  for (j in seq_len(m)) for (l in j:m) {
+    k <- ng[[j]] %*% crossprod(X1, X1 * (mu[[l]] * (1 - mu[[j]]))) %*% ng[[l]]
+    V[o(j), o(l)] <- k
+    V[o(l), o(j)] <- t(k)
+  }
+  b <- unlist(lapply(f, function(z) z$coefficients))
+  wald <- function(vs) {
+    dong <- list()
+    for (v in vs) {
+      ts <- which(co_tin[v, ])
+      for (l in ts[-1]) {
+        r <- numeric(m * q)
+        r[(ts[1] - 1) * q + 1 + v] <- 1
+        r[(l - 1) * q + 1 + v] <- -1
+        dong[[length(dong) + 1]] <- r
+      }
+    }
+    if (length(dong) == 0) return(NA_real_)
+    D <- do.call(rbind, dong)
+    d <- D %*% b
+    stats::pchisq(drop(t(d) %*% solve(D %*% V %*% t(D), d)), nrow(D), lower.tail = FALSE)
+  }
+  tb <- stats::setNames(vapply(seq_len(q - 1), wald, 0), colnames(X))
+  list(tong_p = wald(seq_len(q - 1)), theo_bien = tb, goi_p = unname(goi[1, "probability"]))
+}
 # Hồi quy thứ tự tỷ lệ odds + sandwich theo cụm — cùng quy ước mô hình chính.
 clm_cum <- function(dm, y_ten, bien, phan_loai, cum) {
   k <- khung(kq_thu_tu(dm[[y_ten]]), ma_tran(dm, bien, phan_loai))
@@ -3189,9 +3233,10 @@ if (bt %in% c("thuong", "yeu_to", "gop_muc")) {
   if (isTRUE(CH$kiem_po)) {  # kiểm định Brant cho giả định tỷ lệ odds (SAP: cùng quy tắc mô hình chính)
     p <- MASS::polr(stats::as.formula(paste(".y ~", m$k$ve_phai)), data = m$k$df, Hess = TRUE)
     br <- utils::capture.output(bt_po <- suppressWarnings(brant::brant(p)))
-    pv <- bt_po[-1, "probability"]
-    names(pv) <- m$k$ten[rownames(bt_po)[-1]]
-    kq$brant <- list(tong_p = unname(bt_po[1, "probability"]), theo_bien = as.list(pv))
+    bd <- brant_dung(p, bt_po)
+    pv <- bd$theo_bien
+    names(pv) <- m$k$ten[names(pv)]
+    kq$brant <- list(tong_p = bd$tong_p, theo_bien = as.list(pv), goi_p = bd$goi_p)
   }
   if (co(CH$mi)) {  # gán đa trị cho biến nền/phơi nhiễm (pmm), kết cục làm biến dự báo, KHÔNG gán kết cục
     dd <- D[!is.na(D[[CH$outcome]]) & !is.na(D[[CH$cum]]), unique(c(CH$outcome, bien, CH$cum)), drop = FALSE]
@@ -3299,12 +3344,13 @@ goc <- function(t) {  # tên biến giả ⇒ biến gốc
 }
 p <- MASS::polr(stats::as.formula(paste(".y ~", k$ve_phai)), data = k$df, Hess = TRUE)
 br <- utils::capture.output(bt <- suppressWarnings(brant::brant(p)))
-pv <- bt[-1, "probability"]
-names(pv) <- k$ten[rownames(bt)[-1]]
-vi_pham <- unique(vapply(names(pv)[pv < CH$nguong_brant], goc, ""))
+bd <- brant_dung(p, bt)
+pv <- bd$theo_bien
+names(pv) <- k$ten[names(pv)]
+vi_pham <- unique(vapply(names(pv)[which(pv < CH$nguong_brant)], goc, ""))
 kq <- list(n = nrow(dm), so_cum = length(unique(dm[[CH$cum]])), nguong_brant = CH$nguong_brant,
            brant = lapply(stats::setNames(seq_along(pv), names(pv)), function(i) list(p = unname(pv[i]))),
-           brant_tong_p = unname(bt[1, "probability"]), bien_vi_pham = I(vi_pham))
+           brant_tong_p = bd$tong_p, brant_goi_p = bd$goi_p, bien_vi_pham = I(vi_pham))
 muc <- levels(k$df$.y)
 if (length(vi_pham) == 0) {
   kq$ket_luan <- "không biến nào vi phạm giả định tỷ lệ odds theo kiểm định Brant — mô hình chính giữ nguyên"
@@ -3394,7 +3440,27 @@ s <- summary(fit)$coefficients
 vx <- names(k$ten)[k$ten == x]
 sd_u <- as.numeric(fit$ST[[1]])
 K <- length(unique(dm[[CH$cum]]))
-kq <- list(n = nrow(dm), so_cum = K, x = mot_he_so(s[vx, 1], s[vx, 2], Inf),
+b_x <- s[vx, 1]
+se_x <- s[vx, 2]
+bien_0 <- FALSE
+cb <- NULL
+if (!is.finite(se_x)) {
+  # 22/12/2026: phương sai giữa cụm ước lượng ở BIÊN (≈ 0) ⇒ ma trận Hesse suy biến, clmm không ra sai số chuẩn. Mô hình
+  # khi đó trùng mô hình không có hệ số chặn ⇒ lấy sai số chuẩn của clm cùng công thức, CHỈ khi hai hệ số trùng nhau;
+  # luôn ghi cảnh báo. Khác biên hoặc hệ số lệch ⇒ để trống (null) kèm lý do, không thay số.
+  f0 <- ordinal::clm(stats::as.formula(paste(".y ~", k$ve_phai)), data = k$df, link = "logit")
+  s0 <- summary(f0)$coefficients
+  if (sd_u < 1e-2 && is.finite(s0[vx, 2]) && abs(s0[vx, 1] - b_x) < 1e-3) {
+    se_x <- s0[vx, 2]
+    bien_0 <- TRUE
+    cb <- paste("phương sai giữa các cụm ước lượng bằng không (nghiệm biên): sai số chuẩn lấy từ mô hình cùng công",
+                "thức không có hệ số chặn ngẫu nhiên")
+  } else {
+    cb <- "mô hình có hệ số chặn ngẫu nhiên không ra sai số chuẩn: không có khoảng tin cậy và p"
+  }
+}
+kq <- list(n = nrow(dm), so_cum = K, x = mot_he_so(b_x, se_x, Inf), nghiem_bien = bien_0,
+           canh_bao = if (is.null(cb)) NULL else I(cb),
            sd_he_so_chan = sd_u, icc_tiem_an = sd_u^2 / (sd_u^2 + pi^2 / 3),
            nguong_cum = CH$nguong_cum, la_phan_tich_chinh = K < CH$nguong_cum,
            ghi_chu = paste("ordinal::clmm, xấp xỉ Laplace; KTC Wald theo z; ICC trên thang tiềm ẩn logistic",

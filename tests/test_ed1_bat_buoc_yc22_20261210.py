@@ -179,7 +179,11 @@ def test_approve_gate_ghi_v4_khi_tat_co_hoac_gia_lap(khoa, tmp_path, monkeypatch
     assert _chay_approve_gate(tmp_path, monkeypatch, gia_lap) == 0
     rec = json.loads((tmp_path / "exports" / gia_lap / "approval_ledger.json").read_text(encoding="utf-8"))[-1]
     assert GC.signature_scheme(rec) == "v4"
-    assert "TỪ CHỐI" not in capsys.readouterr().out
+    # 22/12/2026: công cụ nay báo đúng tên quyết định đã ghi («QUYẾT ĐỊNH TỪ CHỐI (REJECTED)»); lời máy KHÔNG chịu ghi
+    # luôn mở bằng «✗ TỪ CHỐI» — phép thử bắt đúng lời đó và đòi cả hai lượt đều đã ghi thật.
+    ra = capsys.readouterr().out
+    assert "✗ TỪ CHỐI" not in ra
+    assert ra.count("Đã ghi QUYẾT ĐỊNH TỪ CHỐI (REJECTED) cho G2") == 2
 
 
 def test_approve_gate_ky_ed1_cho_de_tai_that(khoa, tmp_path, monkeypatch):

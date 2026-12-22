@@ -189,8 +189,8 @@
    "ma": "G7M-DN-KHONG-DOC",
    "chot": "[khoá hệ G7] đặc tả G6 hỏng ⇒ REVIEW không đo được",
    "tep": "tools/g7_quality_gate.py",
-   "cu": "    if not isinstance(ds, list):\n        return {\"status\": \"REVIEW\", \"evidence\": f\"{TEP_DAC_TA_G6} không đọc được",
-   "moi": "    if not isinstance(ds, list):\n        ds = []\n    if False:\n        return {\"status\": \"REVIEW\", \"evidence\": f\"{TEP_DAC_TA_G6} không đọc được",
+   "cu": "    ds = dt.get(\"phan_tich\") if isinstance(dt, dict) else None\n    if not isinstance(ds, list):\n",
+   "moi": "    ds = dt.get(\"phan_tich\") if isinstance(dt, dict) else None\n    ds = ds if isinstance(ds, list) else []\n    if False:\n",
    "test": "tests/test_g7_khoa_he_dot_bien_20261208.py"
   },
   {

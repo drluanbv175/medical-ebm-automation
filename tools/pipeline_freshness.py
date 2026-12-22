@@ -270,6 +270,60 @@ def ly_do_cuu_theo_git(out_dir: Path, gate: str, dep: str, git: Optional["_NhanC
             f"commit {c_gate[0][:8]} của {gate} ⇒ không tính {gate} là cũ")
 
 
+class _NhanChungSoKhoa:
+    """Đọc sổ khoá `qms/SO_KHOA.json` — CHỈ để GỠ cảnh báo «cũ» của cổng ĐANG KHOÁ đã được đo lại sau thượng nguồn.
+
+    Vì sao (22/12/2026, diễn tập trọn chuỗi BTM/C1a): hai luật cãi nhau — cổng đã khoá không bao giờ được sinh lại tại
+    chỗ (P-13), còn độ tươi đòi sinh lại khi thượng nguồn mới hơn ⇒ G0/G1 khoá phiên bản mới là G3 đang khoá «cũ» vĩnh
+    viễn và G10-AUTO-03 chặn gói phát hành, không đường nào gỡ được. Phép đo đúng cho cổng khoá không phải «sinh lại»
+    mà «đo lại CHUẨN KHOÁ trên thượng nguồn hiện tại» (`so_khoa.py ghi-can-cu`): đạt ⇒ nội dung khoá vẫn đứng vững với
+    thượng nguồn mới. Mọi thứ không đo được (sổ hỏng, chưa có căn cứ, sổ bị sửa tay) ⇒ giữ «cũ»."""
+
+    def __init__(self, out_dir: Path) -> None:
+        self.xanh: Dict[str, Dict[str, object]] = {}
+        qms = Path(out_dir) / "qms"
+        if not (qms / "SO_KHOA.json").is_file():
+            return
+        try:
+            import so_khoa as SK  # noqa: PLC0415 — import lười: so_khoa kéo theo bộ vết kiểm toán
+            kq = SK.kiem(qms, Path(out_dir))
+            if kq.get("do"):
+                return  # sổ/khoá có vi phạm 🔴 ⇒ sổ không làm nhân chứng được
+            so = SK.doc_so(qms)
+            for gate in kq.get("xanh") or []:
+                cur = SK._phien_ban_hien_hanh((so.get("cong") or {}).get(gate) or {}) or {}
+                cc = cur.get("can_cu")
+                if isinstance(cc, dict) and not SK.kiem_can_cu(Path(out_dir), gate, so["cong"][gate])[0]:
+                    self.xanh[gate] = {"so": cur.get("so"), "luc": cc.get("luc"),
+                                       "ket": (cc.get("chuan") or {}).get("ket")}
+        except Exception:  # noqa: BLE001 — không đọc được sổ ≠ cổng tươi
+            self.xanh = {}
+
+
+def ly_do_cuu_theo_so_khoa(out_dir: Path, gate: str, dep: str,
+                           so_khoa: Optional["_NhanChungSoKhoa"]) -> Optional[str]:
+    """Lý do GỠ cảnh báo «`gate` cũ hơn `dep`» khi `gate` đang khoá và chuẩn khoá của nó ĐÃ ĐO LẠI ĐẠT sau khi `dep`
+    đổi. Đủ cả ba: khoá nguyên vẹn (so_khoa.kiem xanh, sổ khớp vết kiểm toán) · căn cứ đo ra DAT · mốc đo muộn hơn (hoặc
+    cùng giây) mtime checkpoint `dep`. Thiếu một ⇒ None ⇒ giữ «cũ»."""
+    muc = so_khoa.xanh.get(gate) if so_khoa is not None else None
+    if not muc or muc.get("ket") != "DAT":
+        return None
+    luc, dm = _moc_utc(muc.get("luc")), checkpoint_mtime(out_dir, dep)
+    if luc is None or dm is None or dm > luc + 1.0:  # mốc đo ghi tới giây
+        return None
+    return (f"{gate} v{muc.get('so')} đang KHOÁ và chuẩn khoá đã đo lại ĐẠT lúc {muc.get('luc')}, sau khi {dep} đổi ⇒ "
+            f"nội dung khoá vẫn đứng vững, không tính {gate} là cũ")
+
+
+def _moc_utc(s: object) -> Optional[float]:
+    """«YYYY-MM-DDTHH:MM:SSZ» (giờ UTC của sổ khoá) → epoch giây; khác khuôn ⇒ None."""
+    from datetime import datetime, timezone
+    try:
+        return datetime.strptime(str(s), "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc).timestamp()
+    except ValueError:
+        return None
+
+
 def find_stale_gates(out_dir: Path, *, dung_git: bool = True,
                      ghi_cuu: Optional[List[Dict[str, object]]] = None) -> List[Dict[str, object]]:
     """Tìm các cổng CŨ (stale) hoặc downstream MỒ CÔI.
@@ -279,11 +333,13 @@ def find_stale_gates(out_dir: Path, *, dung_git: bool = True,
 
     `dung_git` (18/11/2026): cặp bị mtime báo «cũ» được đối chiếu lịch sử git (`ly_do_cuu_theo_git`) — chỉ GỠ khi có
     bằng chứng mtime mới hơn là do git ghi lại tệp và nội dung thượng nguồn không đổi; không bao giờ THÊM «tươi» cho cặp
-    mtime chưa báo cũ. Cặp được gỡ ghi vào `ghi_cuu` (nếu truyền) để báo cáo nói rõ.
+    mtime chưa báo cũ. Cặp được gỡ ghi vào `ghi_cuu` (nếu truyền) để báo cáo nói rõ. Cặp còn lại đối chiếu sổ khoá
+    (22/12/2026, `ly_do_cuu_theo_so_khoa`): cổng ĐANG KHOÁ không sinh lại được nên tính theo lần đo lại chuẩn khoá.
     """
     out: List[Dict[str, object]] = []
     mtimes = {g: checkpoint_mtime(out_dir, g) for g in GATE_ORDER}
     git: Optional[_NhanChungGit] = None  # chỉ dựng khi có cặp «cũ» cần đối chiếu
+    so_khoa: Optional[_NhanChungSoKhoa] = None  # như trên — cổng đang khoá đã đo lại chuẩn khoá
 
     for gate in GATE_ORDER:
         gm = mtimes[gate]
@@ -318,6 +374,17 @@ def find_stale_gates(out_dir: Path, *, dung_git: bool = True,
                     con_cu.append(d)
                 elif ghi_cuu is not None:
                     ghi_cuu.append({"gate": gate, "upstream": d, "reason": ly_do})
+            newer = con_cu
+        if newer:
+            if so_khoa is None:
+                so_khoa = _NhanChungSoKhoa(out_dir)
+            con_cu = []
+            for d in newer:
+                ly_do = ly_do_cuu_theo_so_khoa(out_dir, gate, d, so_khoa)
+                if ly_do is None:
+                    con_cu.append(d)
+                elif ghi_cuu is not None:
+                    ghi_cuu.append({"gate": gate, "upstream": d, "reason": ly_do, "nhan_chung": "so_khoa"})
             newer = con_cu
         if newer:
             out.append({
@@ -371,7 +438,8 @@ def stale_report(out_dir: Path) -> Dict[str, object]:
     """Báo cáo tổng hợp freshness cho 1 study.
 
     mtime bị dàn phẳng ⇒ fresh=False kèm `mtime_khong_tin_duoc` (không phải tươi).
-    `cuu_theo_git`: các cặp mtime báo «cũ» nhưng git chứng minh chỉ là tệp bị ghi lại (xem `ly_do_cuu_theo_git`)."""
+    `cuu_theo_git`: các cặp mtime báo «cũ» được gỡ có bằng chứng — git chứng minh chỉ là tệp bị ghi lại
+    (`ly_do_cuu_theo_git`), hoặc cổng đang khoá đã đo lại chuẩn khoá sau thượng nguồn (`nhan_chung: so_khoa`)."""
     cuu: List[Dict[str, object]] = []
     issues = find_stale_gates(out_dir, ghi_cuu=cuu)
     dan_phang = mtime_khong_tin_duoc(out_dir)
@@ -395,7 +463,7 @@ def print_report(report: Dict[str, object]) -> None:
     status = "✅ TƯƠI (nhất quán)" if report["fresh"] else "⚠ CÓ CỔNG CŨ/MỒ CÔI"
     print(f"  Freshness chuỗi checkpoint: {status}")
     for muc in report.get("cuu_theo_git") or []:
-        print(f"    ℹ [git] {muc['gate']} ← {muc['upstream']}: {muc['reason']}")
+        print(f"    ℹ [{muc.get('nhan_chung') or 'git'}] {muc['gate']} ← {muc['upstream']}: {muc['reason']}")
     print(f"    - checkpoint có: {', '.join(report['checkpoints_present']) or '(chưa có)'}")
     for issue in report["issues"]:
         print(f"    ⚠ [{issue['kind']}] {issue['reason']}")

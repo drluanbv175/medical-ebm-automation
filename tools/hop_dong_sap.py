@@ -1762,6 +1762,32 @@ DONG_CHUAN_BANG = re.compile(r"^\|\s*Chuẩn báo cáo(?: áp dụng)?\s*\|([^|\
 DONG_THIET_KE_BANG = re.compile(r"^\|\s*Thiết kế\s*\|([^|\n]*)\|", re.M)
 PHIEN_BAN_TIEU_DE = re.compile(r"\*\*Phiên bản SAP:\*\*\s*([0-9]+(?:\.[0-9]+)*)")
 DONG_LICH_SU = re.compile(r"^\|\s*([0-9]+(?:\.[0-9]+)*)\b[^|\n]*\|\s*\d{4}-\d{2}-\d{2}\s*\|", re.M)
+PHIEN_BAN_BANG = re.compile(r"^\|\s*Phiên bản\s*\|\s*([0-9]+(?:\.[0-9]+)*)", re.M)
+PHIEN_BAN_CHUNG_CHI = re.compile(r"^(║[^\n]*?SAP LOCK CERTIFICATE[^\n]*?PHIÊN BẢN\s+)([0-9]+(?:\.[0-9]+)*)", re.M)
+
+
+def lech_phien_ban(sap: str) -> List[str]:
+    """Bốn chỗ ghi số phiên bản SAP phải trùng nhau: dòng tiêu đề, bảng thông tin (PHẦN 1), dòng cuối bảng lịch sử
+    (PHẦN 2), chứng chỉ khoá (PHẦN 5). [] ⇒ trùng, hoặc chỗ kia không ghi số.
+
+    22/12/2026 (C1a, lỗi L6): SAP lên 1.6 ở ba chỗ đầu mà chứng chỉ — văn bản người ký đặt bút — còn in 1.4; không
+    phép kiểm nào so chứng chỉ, nên người ký sẽ ký dưới sai số phiên bản."""
+    vb = unicodedata.normalize("NFC", sap or "")
+    goc = dong_dau(PHIEN_BAN_TIEU_DE, vb[:4000])
+    if not goc:
+        return []
+    ls = DONG_LICH_SU.findall(vb)
+    cc = PHIEN_BAN_CHUNG_CHI.search(vb)
+    cho = (("bảng thông tin (PHẦN 1)", dong_dau(PHIEN_BAN_BANG, vb)),
+           ("dòng cuối bảng lịch sử (PHẦN 2)", ls[-1] if ls else None),
+           ("chứng chỉ khoá (PHẦN 5)", cc.group(2) if cc else None))
+    return [f"{ten} ghi phiên bản {so}, tiêu đề SAP ghi {goc}" for ten, so in cho if so and so != goc]
+
+
+def dong_bo_phien_ban_chung_chi(sap: str) -> str:
+    """Số phiên bản ở chứng chỉ khoá lấy từ dòng tiêu đề SAP — chứng chỉ không tự giữ một số riêng."""
+    goc = dong_dau(PHIEN_BAN_TIEU_DE, (sap or "")[:4000])
+    return PHIEN_BAN_CHUNG_CHI.sub(lambda m: m.group(1) + goc, sap, count=1) if goc else sap
 
 
 def dong_dau(rx: "re.Pattern[str]", van_ban: str) -> Optional[str]:
@@ -1977,6 +2003,7 @@ def luu(out_dir: Path, study: str, hd: Dict[str, Any]) -> Path:
 
 def gan_vao_sap(sap_text: str, study: str, out_dir: Optional[Path]) -> Tuple[Optional[str], Dict[str, Any]]:
     """(SAP mang dòng băm trong chứng chỉ khoá, hợp đồng nguồn `sinh_khi_dung`); SAP sai khuôn ⇒ (None, hợp đồng)."""
+    sap_text = dong_bo_phien_ban_chung_chi(sap_text)
     hd = lap(sap_text, study, out_dir, NGUON_SINH)
     return chen_dong_bam(sap_text, study, hd["sha256_hop_dong"]), hd
 
@@ -2158,14 +2185,26 @@ def dong(hd: Optional[Dict[str, Any]], so: Any) -> List[str]:
     return [str(x) for x in _muc_hd(hd, so).get("dong") or []]
 
 
+def _khoa_nhan(nh: Dict[str, str], ten: str) -> str:
+    """Khoá thật của nhãn `ten`: đúng chữ, hoặc nhãn DUY NHẤT chỉ thêm chú nguồn trong ngoặc ở cuối («Chiến lược (đề
+    cương 2.6.6, «Dữ liệu thiếu»)»). 22/12/2026: SAP C1a khoá §6 bằng nhãn có chú nguồn ⇒ bản thảo hỏi lại «Dữ liệu
+    thiếu: [CẦN — multiple imputation…]» dù chiến lược đã khoá."""
+    if ten in nh:
+        return ten
+    co = [k for k in nh if re.fullmatch(re.escape(ten) + r"\s*\(.*\)", k, re.S)]
+    return co[0] if len(co) == 1 else ten
+
+
 def nhan(hd: Optional[Dict[str, Any]], so: Any, ten: str) -> str:
     """Giá trị ĐÃ ĐIỀN sau «**<ten>:**» trong §so (bỏ chú thích điền sẵn; còn ô trống ⇒ "")."""
-    return _gia_tri(_muc_hd(hd, so).get("nhan") or {}, ten)
+    nh = _muc_hd(hd, so).get("nhan") or {}
+    return _gia_tri(nh, _khoa_nhan(nh, ten))
 
 
 def nhan_tho(hd: Optional[Dict[str, Any]], so: Any, ten: str) -> str:
     """Giá trị nguyên văn sau «**<ten>:**» (kể cả ô trống) — dùng khi cần biết ô còn trống."""
-    return str((_muc_hd(hd, so).get("nhan") or {}).get(ten, ""))
+    nh = _muc_hd(hd, so).get("nhan") or {}
+    return str(nh.get(_khoa_nhan(nh, ten), ""))
 
 
 def nhan_bat_dau(hd: Optional[Dict[str, Any]], so: Any, tien_to: str) -> str:

@@ -498,6 +498,18 @@ def _ma_so_gon(ma: str) -> str:
     return str(int(x)) if x is not None and x.is_integer() else ma
 
 
+def thong_ke_cot(**dat) -> dict:
+    """Bản ghi thống kê MỘT cột ở trạng thái đầu — khuôn DUY NHẤT cho đường đọc CSV và đường dựng từ từ điển.
+
+    22/12/2026: `man_tu_tu_dien` chép tay khuôn này, thiếu khoá «co_so» thêm sau ⇒ đề tài có trường NGÀY thì cú pháp
+    SPSS xem trước không sinh được (`KeyError: 'co_so'`) mà chỉ in một dòng cảnh báo."""
+    mac = {"rong": 1, "le": 0, "nguyen": 1, "khong_so": set(), "gia_tri": set(), "nhieu_muc": False, "co_so": False}
+    la = set(dat) - set(mac)
+    if la:
+        raise KeyError(f"thống kê cột không có khoá {sorted(la)}")
+    return {**mac, **dat}
+
+
 def quet_csv(p: Path) -> tuple[list[str], list[dict], int]:
     """Đọc tiêu đề + thống kê từng cột: số hay chuỗi, độ rộng, số lẻ, tập giá trị (≤ 20), giá trị không phải số."""
     with open(p, encoding="utf-8-sig", newline="") as f:
@@ -505,10 +517,7 @@ def quet_csv(p: Path) -> tuple[list[str], list[dict], int]:
         tieu_de = next(r, None)
         if not tieu_de:
             raise TuChoi(f"{p.name}: tệp rỗng")
-        tk = [
-            {"rong": 1, "le": 0, "nguyen": 1, "khong_so": set(), "gia_tri": set(), "nhieu_muc": False, "co_so": False}
-            for _ in tieu_de
-        ]
+        tk = [thong_ke_cot() for _ in tieu_de]
         n = 0
         for dong in r:
             n += 1
@@ -4670,31 +4679,21 @@ def man_tu_tu_dien(td: dict[str, dict], ma_thieu: list[dict], sav: Path) -> tupl
         if loai == "checkbox":
             for ma in lc:
                 tieu_de.append(f"{ten}___{ma}")
-                tk.append(
-                    {"rong": 1, "le": 0, "nguyen": 1, "khong_so": set(), "gia_tri": {"0", "1"}, "nhieu_muc": False}
-                )
+                tk.append(thong_ke_cot(gia_tri={"0", "1"}, co_so=True))
             continue
+        kiem = d.get("kiem_tra", "")
         if lc:
             ma = set(lc)
-            tk.append(
-                {
-                    "rong": max(len(m.encode("utf-8")) for m in ma),
-                    "le": 0,
-                    "nguyen": max(len(m) for m in ma),
-                    "khong_so": {m for m in ma if _so(m) is None},
-                    "gia_tri": ma,
-                    "nhieu_muc": len(ma) > TRAN_MUC_LIET_KE,
-                }
-            )
-        elif (
-            d.get("kiem_tra", "") in ("integer", "number")
-            or loai == "calc"
-            or d.get("kiem_tra", "").startswith("number")
-        ):
-            le = 0 if d.get("kiem_tra") == "integer" else 2
-            tk.append({"rong": 8, "le": le, "nguyen": 6, "khong_so": set(), "gia_tri": set(), "nhieu_muc": True})
+            tk.append(thong_ke_cot(
+                rong=max(len(m.encode("utf-8")) for m in ma), nguyen=max(len(m) for m in ma),
+                khong_so={m for m in ma if _so(m) is None}, gia_tri=ma, nhieu_muc=len(ma) > TRAN_MUC_LIET_KE,
+                co_so=any(_so(m) is not None for m in ma)))
+        elif kiem in ("integer", "number") or loai == "calc" or kiem.startswith("number"):
+            tk.append(thong_ke_cot(rong=8, le=0 if kiem == "integer" else 2, nguyen=6, nhieu_muc=True, co_so=True))
+        elif kiem.lower().startswith("date") and not kiem.lower().startswith("datetime"):
+            tk.append(thong_ke_cot(rong=10, nhieu_muc=True))  # trường ngày: chưa có dữ liệu ⇒ không có ô sai kiểu
         else:
-            tk.append({"rong": 255, "le": 0, "nguyen": 1, "khong_so": {"chữ"}, "gia_tri": set(), "nhieu_muc": True})
+            tk.append(thong_ke_cot(rong=255, khong_so={"chữ"}, nhieu_muc=True))
         tieu_de.append(ten)
     ke, canh_bao, _ = ke_hoach_bien(tieu_de, tk, td, ma_thieu)
     bien = [

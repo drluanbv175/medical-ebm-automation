@@ -469,7 +469,7 @@ def test_dieu_phoi_g2_mot_dinh_nghia_cho_g5_g6_g7(tmp_path, monkeypatch):
     _ghi(cp_p, json.dumps(cp, ensure_ascii=False))
     assert _chay_g7(goc, study, monkeypatch) == GC.EXIT_BLOCKED
     ban = (out / f"G7_A8_MANUSCRIPT_{study}.md").read_text(encoding="utf-8")
-    assert "chấp thuận MIỄN lấy phiếu đồng thuận" in ban and "ký Phiếu đồng thuận" not in ban, \
+    assert "chấp thuận miễn lấy phiếu đồng thuận" in ban and "ký Phiếu đồng thuận" not in ban, \
         "bộ sinh phải lấy quyết định miễn đồng thuận từ G2 đã duyệt"
 
     goi = out / f"G2_A3_ETHICS_PACKAGE_{study}.md"

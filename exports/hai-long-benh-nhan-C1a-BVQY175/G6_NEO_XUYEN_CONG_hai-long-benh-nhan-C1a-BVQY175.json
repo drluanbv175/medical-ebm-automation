@@ -16,14 +16,14 @@
     "cobhyt": "b49fbdb2c2e13f3d",
     "g1": "6761c621512cf47a",
     "gioitinh": "112db38ce1b9d446",
-    "khunggio_kham": "cf599d14f15de084",
+    "khunggio_kham": "42cb98ce71911ac3",
     "lydokham": "9bf66587cef2a6a8",
-    "ma_ban_kham": "88a853d7709b7c6d",
-    "ngay_trong_tuan": "30468bf1609c0de4",
+    "ma_ban_kham": "807c724dc9051992",
+    "ngay_trong_tuan": "3bcb808699cf63e8",
     "noicutru": "7c94c296e7f6e22e",
     "phieuhople": "ffbdd3c1fdaf6886",
     "suckhoe_tudanhgia": "15ba2484a88f37e8",
-    "thoigian_cho": "a6cb94973b108c15",
+    "thoigian_cho": "de7cdc20d3075fc0",
     "tuoi": "72e8739fc2156050",
     "uu_tien_kham": "b49fbdb2c2e13f3d"
    },
@@ -34,7 +34,7 @@
      "sap_muc": "§9"
     }
    ],
-   "ly_do": "Lập dấu neo lần đầu: đặc tả đã được PI duyệt 19/12/2026 (dấu 569bba86bc2b), SAP khớp sha256 trong đặc tả; máy soát lại 44 phân tích với câu SAP neo và bộ biến 22/12/2026, không lệch",
+   "ly_do": "Chỉ thêm điều kiện hiện trường trang_thai_ghep_his = 1 cho 9 trường lấy từ HIS (phương án A chủ nhiệm duyệt 22/12/2026): kiểu, mã, phạm vi và nghĩa của biến không đổi; phiếu ghép được HIS nhập như cũ, phiếu không ghép được vốn đã để trống theo G3_BO_BIEN_SO. Không phân tích nào đổi biến, mô hình hay quần thể",
    "muc": "f4b75c3b978e302a",
    "ngay_soat": "2026-12-22"
   },
@@ -45,14 +45,14 @@
     "cobhyt": "b49fbdb2c2e13f3d",
     "g1": "6761c621512cf47a",
     "gioitinh": "112db38ce1b9d446",
-    "khunggio_kham": "cf599d14f15de084",
+    "khunggio_kham": "42cb98ce71911ac3",
     "lydokham": "9bf66587cef2a6a8",
-    "ma_ban_kham": "88a853d7709b7c6d",
-    "ngay_trong_tuan": "30468bf1609c0de4",
+    "ma_ban_kham": "807c724dc9051992",
+    "ngay_trong_tuan": "3bcb808699cf63e8",
     "noicutru": "7c94c296e7f6e22e",
     "phieuhople": "ffbdd3c1fdaf6886",
     "suckhoe_tudanhgia": "15ba2484a88f37e8",
-    "thoigian_cho": "a6cb94973b108c15",
+    "thoigian_cho": "de7cdc20d3075fc0",
     "trang_thai_ghep_his": "b383c409efdc1c56",
     "tuoi": "72e8739fc2156050",
     "uu_tien_kham": "b49fbdb2c2e13f3d"
@@ -64,27 +64,27 @@
      "sap_muc": "§9"
     }
    ],
-   "ly_do": "Lập dấu neo lần đầu: đặc tả đã được PI duyệt 19/12/2026 (dấu 569bba86bc2b), SAP khớp sha256 trong đặc tả; máy soát lại 44 phân tích với câu SAP neo và bộ biến 22/12/2026, không lệch",
+   "ly_do": "Chỉ thêm điều kiện hiện trường trang_thai_ghep_his = 1 cho 9 trường lấy từ HIS (phương án A chủ nhiệm duyệt 22/12/2026): kiểu, mã, phạm vi và nghĩa của biến không đổi; phiếu ghép được HIS nhập như cũ, phiếu không ghép được vốn đã để trống theo G3_BO_BIEN_SO. Không phân tích nào đổi biến, mô hình hay quần thể",
    "muc": "5e9d7c5b668bc28b",
    "ngay_soat": "2026-12-22"
   },
   "DN_co_cau_truc": {
    "bien": {
-    "cho_qua_nghitrua": "82c8b92ca0f9650a",
+    "cho_qua_nghitrua": "b10a299fa526eab3",
     "co_hen_gio": "b49fbdb2c2e13f3d",
     "co_yeucau_bacsi": "b49fbdb2c2e13f3d",
     "cobhyt": "b49fbdb2c2e13f3d",
     "g1": "6761c621512cf47a",
     "gioitinh": "112db38ce1b9d446",
-    "khunggio_kham": "cf599d14f15de084",
-    "layso_truoc_giokham": "82c8b92ca0f9650a",
+    "khunggio_kham": "42cb98ce71911ac3",
+    "layso_truoc_giokham": "b10a299fa526eab3",
     "lydokham": "9bf66587cef2a6a8",
-    "ma_ban_kham": "88a853d7709b7c6d",
-    "ngay_trong_tuan": "30468bf1609c0de4",
+    "ma_ban_kham": "807c724dc9051992",
+    "ngay_trong_tuan": "3bcb808699cf63e8",
     "noicutru": "7c94c296e7f6e22e",
     "phieuhople": "ffbdd3c1fdaf6886",
     "suckhoe_tudanhgia": "15ba2484a88f37e8",
-    "thoigian_cho": "a6cb94973b108c15",
+    "thoigian_cho": "de7cdc20d3075fc0",
     "tuoi": "72e8739fc2156050",
     "uu_tien_kham": "b49fbdb2c2e13f3d"
    },
@@ -95,7 +95,7 @@
      "sap_muc": "§9"
     }
    ],
-   "ly_do": "Lập dấu neo lần đầu: đặc tả đã được PI duyệt 19/12/2026 (dấu 569bba86bc2b), SAP khớp sha256 trong đặc tả; máy soát lại 44 phân tích với câu SAP neo và bộ biến 22/12/2026, không lệch",
+   "ly_do": "Chỉ thêm điều kiện hiện trường trang_thai_ghep_his = 1 cho 9 trường lấy từ HIS (phương án A chủ nhiệm duyệt 22/12/2026): kiểu, mã, phạm vi và nghĩa của biến không đổi; phiếu ghép được HIS nhập như cũ, phiếu không ghép được vốn đã để trống theo G3_BO_BIEN_SO. Không phân tích nào đổi biến, mô hình hay quần thể",
    "muc": "b3a2cda18cf53785",
    "ngay_soat": "2026-12-22"
   },
@@ -106,14 +106,14 @@
     "duoc_dung_bacsi": "fb438374345acac2",
     "g1": "6761c621512cf47a",
     "gioitinh": "112db38ce1b9d446",
-    "khunggio_kham": "cf599d14f15de084",
+    "khunggio_kham": "42cb98ce71911ac3",
     "lydokham": "9bf66587cef2a6a8",
-    "ma_ban_kham": "88a853d7709b7c6d",
-    "ngay_trong_tuan": "30468bf1609c0de4",
+    "ma_ban_kham": "807c724dc9051992",
+    "ngay_trong_tuan": "3bcb808699cf63e8",
     "noicutru": "7c94c296e7f6e22e",
     "phieuhople": "ffbdd3c1fdaf6886",
     "suckhoe_tudanhgia": "15ba2484a88f37e8",
-    "thoigian_cho": "a6cb94973b108c15",
+    "thoigian_cho": "de7cdc20d3075fc0",
     "tuoi": "72e8739fc2156050",
     "uu_tien_kham": "b49fbdb2c2e13f3d"
    },
@@ -124,7 +124,7 @@
      "sap_muc": "§9"
     }
    ],
-   "ly_do": "Lập dấu neo lần đầu: đặc tả đã được PI duyệt 19/12/2026 (dấu 569bba86bc2b), SAP khớp sha256 trong đặc tả; máy soát lại 44 phân tích với câu SAP neo và bộ biến 22/12/2026, không lệch",
+   "ly_do": "Chỉ thêm điều kiện hiện trường trang_thai_ghep_his = 1 cho 9 trường lấy từ HIS (phương án A chủ nhiệm duyệt 22/12/2026): kiểu, mã, phạm vi và nghĩa của biến không đổi; phiếu ghép được HIS nhập như cũ, phiếu không ghép được vốn đã để trống theo G3_BO_BIEN_SO. Không phân tích nào đổi biến, mô hình hay quần thể",
    "muc": "697fa1d2a6f1c5b4",
    "ngay_soat": "2026-12-22"
   },
@@ -135,14 +135,14 @@
     "cobhyt": "b49fbdb2c2e13f3d",
     "g1": "6761c621512cf47a",
     "gioitinh": "112db38ce1b9d446",
-    "khunggio_kham": "cf599d14f15de084",
+    "khunggio_kham": "42cb98ce71911ac3",
     "lydokham": "9bf66587cef2a6a8",
-    "ma_ban_kham": "88a853d7709b7c6d",
-    "ngay_trong_tuan": "30468bf1609c0de4",
+    "ma_ban_kham": "807c724dc9051992",
+    "ngay_trong_tuan": "3bcb808699cf63e8",
     "noicutru": "7c94c296e7f6e22e",
     "phieuhople": "ffbdd3c1fdaf6886",
     "suckhoe_tudanhgia": "15ba2484a88f37e8",
-    "thoigian_cho": "a6cb94973b108c15",
+    "thoigian_cho": "de7cdc20d3075fc0",
     "tuoi": "72e8739fc2156050",
     "uu_tien_kham": "b49fbdb2c2e13f3d"
    },
@@ -163,7 +163,7 @@
      "sap_muc": "§9"
     }
    ],
-   "ly_do": "Lập dấu neo lần đầu: đặc tả đã được PI duyệt 19/12/2026 (dấu 569bba86bc2b), SAP khớp sha256 trong đặc tả; máy soát lại 44 phân tích với câu SAP neo và bộ biến 22/12/2026, không lệch",
+   "ly_do": "Chỉ thêm điều kiện hiện trường trang_thai_ghep_his = 1 cho 9 trường lấy từ HIS (phương án A chủ nhiệm duyệt 22/12/2026): kiểu, mã, phạm vi và nghĩa của biến không đổi; phiếu ghép được HIS nhập như cũ, phiếu không ghép được vốn đã để trống theo G3_BO_BIEN_SO. Không phân tích nào đổi biến, mô hình hay quần thể",
    "muc": "d5d0101fe8a0e9c5",
    "ngay_soat": "2026-12-22"
   },
@@ -174,14 +174,14 @@
     "cobhyt": "b49fbdb2c2e13f3d",
     "g1": "6761c621512cf47a",
     "gioitinh": "112db38ce1b9d446",
-    "khunggio_kham": "cf599d14f15de084",
+    "khunggio_kham": "42cb98ce71911ac3",
     "lydokham": "9bf66587cef2a6a8",
-    "ma_ban_kham": "88a853d7709b7c6d",
-    "ngay_trong_tuan": "30468bf1609c0de4",
+    "ma_ban_kham": "807c724dc9051992",
+    "ngay_trong_tuan": "3bcb808699cf63e8",
     "noicutru": "7c94c296e7f6e22e",
     "phieuhople": "ffbdd3c1fdaf6886",
     "suckhoe_tudanhgia": "15ba2484a88f37e8",
-    "thoigian_cho_hieudung": "a6cb94973b108c15",
+    "thoigian_cho_hieudung": "de7cdc20d3075fc0",
     "tuoi": "72e8739fc2156050",
     "uu_tien_kham": "b49fbdb2c2e13f3d"
    },
@@ -192,7 +192,7 @@
      "sap_muc": "§9"
     }
    ],
-   "ly_do": "Lập dấu neo lần đầu: đặc tả đã được PI duyệt 19/12/2026 (dấu 569bba86bc2b), SAP khớp sha256 trong đặc tả; máy soát lại 44 phân tích với câu SAP neo và bộ biến 22/12/2026, không lệch",
+   "ly_do": "Chỉ thêm điều kiện hiện trường trang_thai_ghep_his = 1 cho 9 trường lấy từ HIS (phương án A chủ nhiệm duyệt 22/12/2026): kiểu, mã, phạm vi và nghĩa của biến không đổi; phiếu ghép được HIS nhập như cũ, phiếu không ghép được vốn đã để trống theo G3_BO_BIEN_SO. Không phân tích nào đổi biến, mô hình hay quần thể",
    "muc": "c341678adae242dc",
    "ngay_soat": "2026-12-22"
   },
@@ -203,14 +203,14 @@
     "cobhyt": "b49fbdb2c2e13f3d",
     "g1": "6761c621512cf47a",
     "gioitinh": "112db38ce1b9d446",
-    "khunggio_kham": "cf599d14f15de084",
+    "khunggio_kham": "42cb98ce71911ac3",
     "lydokham": "9bf66587cef2a6a8",
-    "ma_ban_kham": "88a853d7709b7c6d",
-    "ngay_trong_tuan": "30468bf1609c0de4",
+    "ma_ban_kham": "807c724dc9051992",
+    "ngay_trong_tuan": "3bcb808699cf63e8",
     "noicutru": "7c94c296e7f6e22e",
     "phieuhople": "ffbdd3c1fdaf6886",
     "suckhoe_tudanhgia": "15ba2484a88f37e8",
-    "thoigian_cho": "a6cb94973b108c15",
+    "thoigian_cho": "de7cdc20d3075fc0",
     "trinhdohocvan": "986e105e02821846",
     "tuoi": "72e8739fc2156050",
     "uu_tien_kham": "b49fbdb2c2e13f3d"
@@ -222,7 +222,7 @@
      "sap_muc": "§9"
     }
    ],
-   "ly_do": "Lập dấu neo lần đầu: đặc tả đã được PI duyệt 19/12/2026 (dấu 569bba86bc2b), SAP khớp sha256 trong đặc tả; máy soát lại 44 phân tích với câu SAP neo và bộ biến 22/12/2026, không lệch",
+   "ly_do": "Chỉ thêm điều kiện hiện trường trang_thai_ghep_his = 1 cho 9 trường lấy từ HIS (phương án A chủ nhiệm duyệt 22/12/2026): kiểu, mã, phạm vi và nghĩa của biến không đổi; phiếu ghép được HIS nhập như cũ, phiếu không ghép được vốn đã để trống theo G3_BO_BIEN_SO. Không phân tích nào đổi biến, mô hình hay quần thể",
    "muc": "7ba154f06fe106bc",
    "ngay_soat": "2026-12-22"
   },
@@ -233,14 +233,14 @@
     "cobhyt": "b49fbdb2c2e13f3d",
     "g1": "6761c621512cf47a",
     "gioitinh": "112db38ce1b9d446",
-    "khunggio_kham": "cf599d14f15de084",
+    "khunggio_kham": "42cb98ce71911ac3",
     "lydokham": "9bf66587cef2a6a8",
-    "ma_ban_kham": "88a853d7709b7c6d",
-    "ngay_trong_tuan": "30468bf1609c0de4",
+    "ma_ban_kham": "807c724dc9051992",
+    "ngay_trong_tuan": "3bcb808699cf63e8",
     "noicutru": "7c94c296e7f6e22e",
     "phieuhople": "ffbdd3c1fdaf6886",
     "suckhoe_tudanhgia": "15ba2484a88f37e8",
-    "thoigian_cho": "a6cb94973b108c15",
+    "thoigian_cho": "de7cdc20d3075fc0",
     "tuoi": "72e8739fc2156050",
     "uu_tien_kham": "b49fbdb2c2e13f3d"
    },
@@ -266,7 +266,7 @@
      "sap_muc": "§19"
     }
    ],
-   "ly_do": "Lập dấu neo lần đầu: đặc tả đã được PI duyệt 19/12/2026 (dấu 569bba86bc2b), SAP khớp sha256 trong đặc tả; máy soát lại 44 phân tích với câu SAP neo và bộ biến 22/12/2026, không lệch",
+   "ly_do": "Chỉ thêm điều kiện hiện trường trang_thai_ghep_his = 1 cho 9 trường lấy từ HIS (phương án A chủ nhiệm duyệt 22/12/2026): kiểu, mã, phạm vi và nghĩa của biến không đổi; phiếu ghép được HIS nhập như cũ, phiếu không ghép được vốn đã để trống theo G3_BO_BIEN_SO. Không phân tích nào đổi biến, mô hình hay quần thể",
    "muc": "d2f013d2a5cfaf5b",
    "ngay_soat": "2026-12-22"
   },
@@ -277,14 +277,14 @@
     "cobhyt": "b49fbdb2c2e13f3d",
     "g1": "6761c621512cf47a",
     "gioitinh": "112db38ce1b9d446",
-    "khunggio_kham": "cf599d14f15de084",
+    "khunggio_kham": "42cb98ce71911ac3",
     "lydokham": "9bf66587cef2a6a8",
-    "ma_ban_kham": "88a853d7709b7c6d",
-    "ngay_trong_tuan": "30468bf1609c0de4",
+    "ma_ban_kham": "807c724dc9051992",
+    "ngay_trong_tuan": "3bcb808699cf63e8",
     "noicutru": "7c94c296e7f6e22e",
     "phieuhople": "ffbdd3c1fdaf6886",
     "suckhoe_tudanhgia": "15ba2484a88f37e8",
-    "thoigian_cho": "a6cb94973b108c15",
+    "thoigian_cho": "de7cdc20d3075fc0",
     "tuoi": "72e8739fc2156050",
     "uu_tien_kham": "b49fbdb2c2e13f3d"
    },
@@ -300,7 +300,7 @@
      "sap_muc": "§9"
     }
    ],
-   "ly_do": "Lập dấu neo lần đầu: đặc tả đã được PI duyệt 19/12/2026 (dấu 569bba86bc2b), SAP khớp sha256 trong đặc tả; máy soát lại 44 phân tích với câu SAP neo và bộ biến 22/12/2026, không lệch",
+   "ly_do": "Chỉ thêm điều kiện hiện trường trang_thai_ghep_his = 1 cho 9 trường lấy từ HIS (phương án A chủ nhiệm duyệt 22/12/2026): kiểu, mã, phạm vi và nghĩa của biến không đổi; phiếu ghép được HIS nhập như cũ, phiếu không ghép được vốn đã để trống theo G3_BO_BIEN_SO. Không phân tích nào đổi biến, mô hình hay quần thể",
    "muc": "95278c400ef7b880",
    "ngay_soat": "2026-12-22"
   },
@@ -311,14 +311,14 @@
     "cobhyt": "b49fbdb2c2e13f3d",
     "g1": "6761c621512cf47a",
     "gioitinh": "112db38ce1b9d446",
-    "khunggio_kham": "cf599d14f15de084",
+    "khunggio_kham": "42cb98ce71911ac3",
     "lydokham": "9bf66587cef2a6a8",
-    "ma_ban_kham": "88a853d7709b7c6d",
-    "ngay_trong_tuan": "30468bf1609c0de4",
+    "ma_ban_kham": "807c724dc9051992",
+    "ngay_trong_tuan": "3bcb808699cf63e8",
     "noicutru": "7c94c296e7f6e22e",
     "phieuhople": "ffbdd3c1fdaf6886",
     "suckhoe_tudanhgia": "15ba2484a88f37e8",
-    "thoigian_cho": "a6cb94973b108c15",
+    "thoigian_cho": "de7cdc20d3075fc0",
     "tuoi": "72e8739fc2156050",
     "uu_tien_kham": "b49fbdb2c2e13f3d"
    },
@@ -329,7 +329,7 @@
      "sap_muc": "§9"
     }
    ],
-   "ly_do": "Lập dấu neo lần đầu: đặc tả đã được PI duyệt 19/12/2026 (dấu 569bba86bc2b), SAP khớp sha256 trong đặc tả; máy soát lại 44 phân tích với câu SAP neo và bộ biến 22/12/2026, không lệch",
+   "ly_do": "Chỉ thêm điều kiện hiện trường trang_thai_ghep_his = 1 cho 9 trường lấy từ HIS (phương án A chủ nhiệm duyệt 22/12/2026): kiểu, mã, phạm vi và nghĩa của biến không đổi; phiếu ghép được HIS nhập như cũ, phiếu không ghép được vốn đã để trống theo G3_BO_BIEN_SO. Không phân tích nào đổi biến, mô hình hay quần thể",
    "muc": "341e23fec1199543",
    "ngay_soat": "2026-12-22"
   },
@@ -340,14 +340,14 @@
     "cobhyt": "b49fbdb2c2e13f3d",
     "g1": "6761c621512cf47a",
     "gioitinh": "112db38ce1b9d446",
-    "khunggio_kham": "cf599d14f15de084",
+    "khunggio_kham": "42cb98ce71911ac3",
     "lydokham": "9bf66587cef2a6a8",
-    "ma_ban_kham": "88a853d7709b7c6d",
-    "ngay_trong_tuan": "30468bf1609c0de4",
+    "ma_ban_kham": "807c724dc9051992",
+    "ngay_trong_tuan": "3bcb808699cf63e8",
     "noicutru": "7c94c296e7f6e22e",
     "phieuhople": "ffbdd3c1fdaf6886",
     "suckhoe_tudanhgia": "15ba2484a88f37e8",
-    "thoigian_cho": "a6cb94973b108c15",
+    "thoigian_cho": "de7cdc20d3075fc0",
     "tuoi": "72e8739fc2156050",
     "uu_tien_kham": "b49fbdb2c2e13f3d"
    },
@@ -358,14 +358,14 @@
      "sap_muc": "§9"
     }
    ],
-   "ly_do": "Lập dấu neo lần đầu: đặc tả đã được PI duyệt 19/12/2026 (dấu 569bba86bc2b), SAP khớp sha256 trong đặc tả; máy soát lại 44 phân tích với câu SAP neo và bộ biến 22/12/2026, không lệch",
+   "ly_do": "Chỉ thêm điều kiện hiện trường trang_thai_ghep_his = 1 cho 9 trường lấy từ HIS (phương án A chủ nhiệm duyệt 22/12/2026): kiểu, mã, phạm vi và nghĩa của biến không đổi; phiếu ghép được HIS nhập như cũ, phiếu không ghép được vốn đã để trống theo G3_BO_BIEN_SO. Không phân tích nào đổi biến, mô hình hay quần thể",
    "muc": "65e7884e7de7932d",
    "ngay_soat": "2026-12-22"
   },
   "DN_mo_rong_ty_le": {
    "bien": {
     "g1": "6761c621512cf47a",
-    "ma_ban_kham": "88a853d7709b7c6d",
+    "ma_ban_kham": "807c724dc9051992",
     "phieuhople": "ffbdd3c1fdaf6886"
    },
    "cau": [
@@ -375,7 +375,7 @@
      "sap_muc": "§9"
     }
    ],
-   "ly_do": "Lập dấu neo lần đầu: đặc tả đã được PI duyệt 19/12/2026 (dấu 569bba86bc2b), SAP khớp sha256 trong đặc tả; máy soát lại 44 phân tích với câu SAP neo và bộ biến 22/12/2026, không lệch",
+   "ly_do": "Chỉ thêm điều kiện hiện trường trang_thai_ghep_his = 1 cho 9 trường lấy từ HIS (phương án A chủ nhiệm duyệt 22/12/2026): kiểu, mã, phạm vi và nghĩa của biến không đổi; phiếu ghép được HIS nhập như cũ, phiếu không ghép được vốn đã để trống theo G3_BO_BIEN_SO. Không phân tích nào đổi biến, mô hình hay quần thể",
    "muc": "28ee5e847b3addaa",
    "ngay_soat": "2026-12-22"
   },
@@ -386,14 +386,14 @@
     "cobhyt": "b49fbdb2c2e13f3d",
     "g1": "6761c621512cf47a",
     "gioitinh": "112db38ce1b9d446",
-    "khunggio_kham": "cf599d14f15de084",
+    "khunggio_kham": "42cb98ce71911ac3",
     "lydokham": "9bf66587cef2a6a8",
-    "ma_ban_kham": "88a853d7709b7c6d",
-    "ngay_trong_tuan": "30468bf1609c0de4",
+    "ma_ban_kham": "807c724dc9051992",
+    "ngay_trong_tuan": "3bcb808699cf63e8",
     "noicutru": "7c94c296e7f6e22e",
     "phieuhople": "ffbdd3c1fdaf6886",
     "suckhoe_tudanhgia": "15ba2484a88f37e8",
-    "thoigian_cho": "a6cb94973b108c15",
+    "thoigian_cho": "de7cdc20d3075fc0",
     "tuoi": "72e8739fc2156050",
     "uu_tien_kham": "b49fbdb2c2e13f3d"
    },
@@ -404,7 +404,7 @@
      "sap_muc": "§9"
     }
    ],
-   "ly_do": "Lập dấu neo lần đầu: đặc tả đã được PI duyệt 19/12/2026 (dấu 569bba86bc2b), SAP khớp sha256 trong đặc tả; máy soát lại 44 phân tích với câu SAP neo và bộ biến 22/12/2026, không lệch",
+   "ly_do": "Chỉ thêm điều kiện hiện trường trang_thai_ghep_his = 1 cho 9 trường lấy từ HIS (phương án A chủ nhiệm duyệt 22/12/2026): kiểu, mã, phạm vi và nghĩa của biến không đổi; phiếu ghép được HIS nhập như cũ, phiếu không ghép được vốn đã để trống theo G3_BO_BIEN_SO. Không phân tích nào đổi biến, mô hình hay quần thể",
    "muc": "e9ff4af9e0466d20",
    "ngay_soat": "2026-12-22"
   },
@@ -415,14 +415,14 @@
     "cobhyt": "b49fbdb2c2e13f3d",
     "g1": "6761c621512cf47a",
     "gioitinh": "112db38ce1b9d446",
-    "khunggio_kham": "cf599d14f15de084",
+    "khunggio_kham": "42cb98ce71911ac3",
     "lydokham": "9bf66587cef2a6a8",
-    "ma_ban_kham": "88a853d7709b7c6d",
-    "ngay_trong_tuan": "30468bf1609c0de4",
+    "ma_ban_kham": "807c724dc9051992",
+    "ngay_trong_tuan": "3bcb808699cf63e8",
     "noicutru": "7c94c296e7f6e22e",
     "phieuhople": "ffbdd3c1fdaf6886",
     "suckhoe_tudanhgia": "15ba2484a88f37e8",
-    "thoigian_cho": "a6cb94973b108c15",
+    "thoigian_cho": "de7cdc20d3075fc0",
     "tuoi": "72e8739fc2156050",
     "uu_tien_kham": "b49fbdb2c2e13f3d"
    },
@@ -433,7 +433,7 @@
      "sap_muc": "§9"
     }
    ],
-   "ly_do": "Lập dấu neo lần đầu: đặc tả đã được PI duyệt 19/12/2026 (dấu 569bba86bc2b), SAP khớp sha256 trong đặc tả; máy soát lại 44 phân tích với câu SAP neo và bộ biến 22/12/2026, không lệch",
+   "ly_do": "Chỉ thêm điều kiện hiện trường trang_thai_ghep_his = 1 cho 9 trường lấy từ HIS (phương án A chủ nhiệm duyệt 22/12/2026): kiểu, mã, phạm vi và nghĩa của biến không đổi; phiếu ghép được HIS nhập như cũ, phiếu không ghép được vốn đã để trống theo G3_BO_BIEN_SO. Không phân tích nào đổi biến, mô hình hay quần thể",
    "muc": "42e34b4e9d98d611",
    "ngay_soat": "2026-12-22"
   },
@@ -444,14 +444,14 @@
     "cobhyt": "b49fbdb2c2e13f3d",
     "g1": "6761c621512cf47a",
     "gioitinh": "112db38ce1b9d446",
-    "khunggio_kham": "cf599d14f15de084",
+    "khunggio_kham": "42cb98ce71911ac3",
     "lydokham": "9bf66587cef2a6a8",
-    "ma_ban_kham": "88a853d7709b7c6d",
-    "ngay_trong_tuan": "30468bf1609c0de4",
+    "ma_ban_kham": "807c724dc9051992",
+    "ngay_trong_tuan": "3bcb808699cf63e8",
     "noicutru": "7c94c296e7f6e22e",
     "phieuhople": "ffbdd3c1fdaf6886",
     "suckhoe_tudanhgia": "15ba2484a88f37e8",
-    "thoigian_cho": "a6cb94973b108c15",
+    "thoigian_cho": "de7cdc20d3075fc0",
     "tuoi": "72e8739fc2156050",
     "uu_tien_kham": "b49fbdb2c2e13f3d"
    },
@@ -467,7 +467,7 @@
      "sap_muc": "§9"
     }
    ],
-   "ly_do": "Lập dấu neo lần đầu: đặc tả đã được PI duyệt 19/12/2026 (dấu 569bba86bc2b), SAP khớp sha256 trong đặc tả; máy soát lại 44 phân tích với câu SAP neo và bộ biến 22/12/2026, không lệch",
+   "ly_do": "Chỉ thêm điều kiện hiện trường trang_thai_ghep_his = 1 cho 9 trường lấy từ HIS (phương án A chủ nhiệm duyệt 22/12/2026): kiểu, mã, phạm vi và nghĩa của biến không đổi; phiếu ghép được HIS nhập như cũ, phiếu không ghép được vốn đã để trống theo G3_BO_BIEN_SO. Không phân tích nào đổi biến, mô hình hay quần thể",
    "muc": "cabd5cb48341db65",
    "ngay_soat": "2026-12-22"
   },
@@ -478,14 +478,14 @@
     "cobhyt": "b49fbdb2c2e13f3d",
     "g1": "6761c621512cf47a",
     "gioitinh": "112db38ce1b9d446",
-    "khunggio_kham": "cf599d14f15de084",
+    "khunggio_kham": "42cb98ce71911ac3",
     "lydokham": "9bf66587cef2a6a8",
-    "ma_ban_kham": "88a853d7709b7c6d",
-    "ngay_trong_tuan": "30468bf1609c0de4",
+    "ma_ban_kham": "807c724dc9051992",
+    "ngay_trong_tuan": "3bcb808699cf63e8",
     "noicutru": "7c94c296e7f6e22e",
     "phieuhople": "ffbdd3c1fdaf6886",
     "suckhoe_tudanhgia": "15ba2484a88f37e8",
-    "thoigian_cho": "a6cb94973b108c15",
+    "thoigian_cho": "de7cdc20d3075fc0",
     "trang_thai_ghep_his": "b383c409efdc1c56",
     "tuoi": "72e8739fc2156050",
     "uu_tien_kham": "b49fbdb2c2e13f3d"
@@ -502,7 +502,7 @@
      "sap_muc": "§19"
     }
    ],
-   "ly_do": "Lập dấu neo lần đầu: đặc tả đã được PI duyệt 19/12/2026 (dấu 569bba86bc2b), SAP khớp sha256 trong đặc tả; máy soát lại 44 phân tích với câu SAP neo và bộ biến 22/12/2026, không lệch",
+   "ly_do": "Chỉ thêm điều kiện hiện trường trang_thai_ghep_his = 1 cho 9 trường lấy từ HIS (phương án A chủ nhiệm duyệt 22/12/2026): kiểu, mã, phạm vi và nghĩa của biến không đổi; phiếu ghép được HIS nhập như cũ, phiếu không ghép được vốn đã để trống theo G3_BO_BIEN_SO. Không phân tích nào đổi biến, mô hình hay quần thể",
    "muc": "e55af14a20e291e7",
    "ngay_soat": "2026-12-22"
   },
@@ -513,14 +513,14 @@
     "cobhyt": "b49fbdb2c2e13f3d",
     "g1": "6761c621512cf47a",
     "gioitinh": "112db38ce1b9d446",
-    "khunggio_kham": "cf599d14f15de084",
+    "khunggio_kham": "42cb98ce71911ac3",
     "lydokham": "9bf66587cef2a6a8",
-    "ma_ban_kham": "88a853d7709b7c6d",
-    "ngay_trong_tuan": "30468bf1609c0de4",
+    "ma_ban_kham": "807c724dc9051992",
+    "ngay_trong_tuan": "3bcb808699cf63e8",
     "noicutru": "7c94c296e7f6e22e",
     "phieuhople": "ffbdd3c1fdaf6886",
     "suckhoe_tudanhgia": "15ba2484a88f37e8",
-    "thoigian_cho": "a6cb94973b108c15",
+    "thoigian_cho": "de7cdc20d3075fc0",
     "trang_thai_ghep_his": "b383c409efdc1c56",
     "tuoi": "72e8739fc2156050",
     "uu_tien_kham": "b49fbdb2c2e13f3d"
@@ -537,7 +537,7 @@
      "sap_muc": "§4"
     }
    ],
-   "ly_do": "Lập dấu neo lần đầu: đặc tả đã được PI duyệt 19/12/2026 (dấu 569bba86bc2b), SAP khớp sha256 trong đặc tả; máy soát lại 44 phân tích với câu SAP neo và bộ biến 22/12/2026, không lệch",
+   "ly_do": "Chỉ thêm điều kiện hiện trường trang_thai_ghep_his = 1 cho 9 trường lấy từ HIS (phương án A chủ nhiệm duyệt 22/12/2026): kiểu, mã, phạm vi và nghĩa của biến không đổi; phiếu ghép được HIS nhập như cũ, phiếu không ghép được vốn đã để trống theo G3_BO_BIEN_SO. Không phân tích nào đổi biến, mô hình hay quần thể",
    "muc": "184dc46b6b6f0d42",
    "ngay_soat": "2026-12-22"
   },
@@ -548,15 +548,15 @@
     "cobhyt": "b49fbdb2c2e13f3d",
     "g1": "6761c621512cf47a",
     "gioitinh": "112db38ce1b9d446",
-    "khunggio_kham": "cf599d14f15de084",
+    "khunggio_kham": "42cb98ce71911ac3",
     "lydokham": "9bf66587cef2a6a8",
-    "ma_ban_kham": "88a853d7709b7c6d",
+    "ma_ban_kham": "807c724dc9051992",
     "mode_tra_loi": "16cacf8c8d0b118d",
-    "ngay_trong_tuan": "30468bf1609c0de4",
+    "ngay_trong_tuan": "3bcb808699cf63e8",
     "noicutru": "7c94c296e7f6e22e",
     "phieuhople": "ffbdd3c1fdaf6886",
     "suckhoe_tudanhgia": "15ba2484a88f37e8",
-    "thoigian_cho": "a6cb94973b108c15",
+    "thoigian_cho": "de7cdc20d3075fc0",
     "tuoi": "72e8739fc2156050",
     "uu_tien_kham": "b49fbdb2c2e13f3d"
    },
@@ -567,14 +567,14 @@
      "sap_muc": "§9"
     }
    ],
-   "ly_do": "Lập dấu neo lần đầu: đặc tả đã được PI duyệt 19/12/2026 (dấu 569bba86bc2b), SAP khớp sha256 trong đặc tả; máy soát lại 44 phân tích với câu SAP neo và bộ biến 22/12/2026, không lệch",
+   "ly_do": "Chỉ thêm điều kiện hiện trường trang_thai_ghep_his = 1 cho 9 trường lấy từ HIS (phương án A chủ nhiệm duyệt 22/12/2026): kiểu, mã, phạm vi và nghĩa của biến không đổi; phiếu ghép được HIS nhập như cũ, phiếu không ghép được vốn đã để trống theo G3_BO_BIEN_SO. Không phân tích nào đổi biến, mô hình hay quần thể",
    "muc": "d82b07f4a9b5b9c0",
    "ngay_soat": "2026-12-22"
   },
   "MO_dap_ung": {
    "bien": {
     "gioitinh": "112db38ce1b9d446",
-    "khunggio_kham": "cf599d14f15de084",
+    "khunggio_kham": "42cb98ce71911ac3",
     "nhomtuoi": "94a6dd4b8873c94f",
     "phieuhople": "ffbdd3c1fdaf6886"
    },
@@ -590,13 +590,13 @@
      "sap_muc": "§19"
     }
    ],
-   "ly_do": "Lập dấu neo lần đầu: đặc tả đã được PI duyệt 19/12/2026 (dấu 569bba86bc2b), SAP khớp sha256 trong đặc tả; máy soát lại 44 phân tích với câu SAP neo và bộ biến 22/12/2026, không lệch",
+   "ly_do": "Chỉ thêm điều kiện hiện trường trang_thai_ghep_his = 1 cho 9 trường lấy từ HIS (phương án A chủ nhiệm duyệt 22/12/2026): kiểu, mã, phạm vi và nghĩa của biến không đổi; phiếu ghép được HIS nhập như cũ, phiếu không ghép được vốn đã để trống theo G3_BO_BIEN_SO. Không phân tích nào đổi biến, mô hình hay quần thể",
    "muc": "cc2a66ed9c6873ef",
    "ngay_soat": "2026-12-22"
   },
   "MO_don_bien_g1": {
    "bien": {
-    "co_cls": "82c8b92ca0f9650a",
+    "co_cls": "b10a299fa526eab3",
     "co_goikham": "ba0d341817e971a5",
     "co_hen_gio": "b49fbdb2c2e13f3d",
     "co_yeucau_bacsi": "b49fbdb2c2e13f3d",
@@ -606,21 +606,21 @@
     "gioitinh": "112db38ce1b9d446",
     "kenh_datlich": "a2e9df7dc133d766",
     "khoangcachnhabv": "050492751a690e6c",
-    "khunggio_kham": "cf599d14f15de084",
+    "khunggio_kham": "42cb98ce71911ac3",
     "kyvong_thoigiancho": "b3672c3f40e47987",
     "lydokham": "9bf66587cef2a6a8",
-    "ma_ban_kham": "88a853d7709b7c6d",
-    "ngay_trong_tuan": "30468bf1609c0de4",
+    "ma_ban_kham": "807c724dc9051992",
+    "ngay_trong_tuan": "3bcb808699cf63e8",
     "nghenghiep": "3144f438e5f513a2",
     "nguonthongtinbv": "503aca1b0d55cc32",
     "noicutru": "7c94c296e7f6e22e",
     "phieuhople": "ffbdd3c1fdaf6886",
     "phuongtiendichuyen": "1001fbc587981a82",
     "rieng_tu": "f8ebd77d23b2e3f6",
-    "so_quay_buoc": "ca396d0e1b2716a9",
+    "so_quay_buoc": "3ac2a9fdbb5035e3",
     "solankham12thang": "081e81cf12b7a5f3",
     "suckhoe_tudanhgia": "15ba2484a88f37e8",
-    "thoigian_cho": "a6cb94973b108c15",
+    "thoigian_cho": "de7cdc20d3075fc0",
     "thunhaphogd": "f168e7305a26e952",
     "tinhtranghonnhan": "c5fad420cc2b4a7b",
     "trinhdohocvan": "986e105e02821846",
@@ -639,13 +639,13 @@
      "sap_muc": "§8"
     }
    ],
-   "ly_do": "Lập dấu neo lần đầu: đặc tả đã được PI duyệt 19/12/2026 (dấu 569bba86bc2b), SAP khớp sha256 trong đặc tả; máy soát lại 44 phân tích với câu SAP neo và bộ biến 22/12/2026, không lệch",
+   "ly_do": "Chỉ thêm điều kiện hiện trường trang_thai_ghep_his = 1 cho 9 trường lấy từ HIS (phương án A chủ nhiệm duyệt 22/12/2026): kiểu, mã, phạm vi và nghĩa của biến không đổi; phiếu ghép được HIS nhập như cũ, phiếu không ghép được vốn đã để trống theo G3_BO_BIEN_SO. Không phân tích nào đổi biến, mô hình hay quần thể",
    "muc": "bce063469327d868",
    "ngay_soat": "2026-12-22"
   },
   "MO_don_bien_nhi_phan": {
    "bien": {
-    "co_cls": "82c8b92ca0f9650a",
+    "co_cls": "b10a299fa526eab3",
     "co_goikham": "ba0d341817e971a5",
     "co_hen_gio": "b49fbdb2c2e13f3d",
     "co_yeucau_bacsi": "b49fbdb2c2e13f3d",
@@ -654,10 +654,10 @@
     "gioitinh": "112db38ce1b9d446",
     "kenh_datlich": "a2e9df7dc133d766",
     "khoangcachnhabv": "050492751a690e6c",
-    "khunggio_kham": "cf599d14f15de084",
+    "khunggio_kham": "42cb98ce71911ac3",
     "kyvong_thoigiancho": "b3672c3f40e47987",
     "lydokham": "9bf66587cef2a6a8",
-    "ngay_trong_tuan": "30468bf1609c0de4",
+    "ngay_trong_tuan": "3bcb808699cf63e8",
     "nghenghiep": "3144f438e5f513a2",
     "nguonthongtinbv": "503aca1b0d55cc32",
     "noicutru": "7c94c296e7f6e22e",
@@ -665,10 +665,10 @@
     "phuongtiendichuyen": "1001fbc587981a82",
     "rieng_tu": "f8ebd77d23b2e3f6",
     "shlnbchung_nhiphan": "f74c462dbfd45792",
-    "so_quay_buoc": "ca396d0e1b2716a9",
+    "so_quay_buoc": "3ac2a9fdbb5035e3",
     "solankham12thang": "081e81cf12b7a5f3",
     "suckhoe_tudanhgia": "15ba2484a88f37e8",
-    "thoigian_cho": "a6cb94973b108c15",
+    "thoigian_cho": "de7cdc20d3075fc0",
     "thunhaphogd": "f168e7305a26e952",
     "tinhtranghonnhan": "c5fad420cc2b4a7b",
     "trinhdohocvan": "986e105e02821846",
@@ -687,13 +687,13 @@
      "sap_muc": "§8"
     }
    ],
-   "ly_do": "Lập dấu neo lần đầu: đặc tả đã được PI duyệt 19/12/2026 (dấu 569bba86bc2b), SAP khớp sha256 trong đặc tả; máy soát lại 44 phân tích với câu SAP neo và bộ biến 22/12/2026, không lệch",
+   "ly_do": "Chỉ thêm điều kiện hiện trường trang_thai_ghep_his = 1 cho 9 trường lấy từ HIS (phương án A chủ nhiệm duyệt 22/12/2026): kiểu, mã, phạm vi và nghĩa của biến không đổi; phiếu ghép được HIS nhập như cũ, phiếu không ghép được vốn đã để trống theo G3_BO_BIEN_SO. Không phân tích nào đổi biến, mô hình hay quần thể",
    "muc": "e914769d5d7fa986",
    "ngay_soat": "2026-12-22"
   },
   "MO_don_bien_tinh_toan": {
    "bien": {
-    "co_cls": "82c8b92ca0f9650a",
+    "co_cls": "b10a299fa526eab3",
     "co_goikham": "ba0d341817e971a5",
     "co_hen_gio": "b49fbdb2c2e13f3d",
     "co_yeucau_bacsi": "b49fbdb2c2e13f3d",
@@ -702,10 +702,10 @@
     "gioitinh": "112db38ce1b9d446",
     "kenh_datlich": "a2e9df7dc133d766",
     "khoangcachnhabv": "050492751a690e6c",
-    "khunggio_kham": "cf599d14f15de084",
+    "khunggio_kham": "42cb98ce71911ac3",
     "kyvong_thoigiancho": "b3672c3f40e47987",
     "lydokham": "9bf66587cef2a6a8",
-    "ngay_trong_tuan": "30468bf1609c0de4",
+    "ngay_trong_tuan": "3bcb808699cf63e8",
     "nghenghiep": "3144f438e5f513a2",
     "nguonthongtinbv": "503aca1b0d55cc32",
     "noicutru": "7c94c296e7f6e22e",
@@ -713,10 +713,10 @@
     "phuongtiendichuyen": "1001fbc587981a82",
     "rieng_tu": "f8ebd77d23b2e3f6",
     "shlnbchung_tinhtoan": "0fe0e65f0b2668ed",
-    "so_quay_buoc": "ca396d0e1b2716a9",
+    "so_quay_buoc": "3ac2a9fdbb5035e3",
     "solankham12thang": "081e81cf12b7a5f3",
     "suckhoe_tudanhgia": "15ba2484a88f37e8",
-    "thoigian_cho": "a6cb94973b108c15",
+    "thoigian_cho": "de7cdc20d3075fc0",
     "thunhaphogd": "f168e7305a26e952",
     "tinhtranghonnhan": "c5fad420cc2b4a7b",
     "trinhdohocvan": "986e105e02821846",
@@ -735,14 +735,14 @@
      "sap_muc": "§8"
     }
    ],
-   "ly_do": "Lập dấu neo lần đầu: đặc tả đã được PI duyệt 19/12/2026 (dấu 569bba86bc2b), SAP khớp sha256 trong đặc tả; máy soát lại 44 phân tích với câu SAP neo và bộ biến 22/12/2026, không lệch",
+   "ly_do": "Chỉ thêm điều kiện hiện trường trang_thai_ghep_his = 1 cho 9 trường lấy từ HIS (phương án A chủ nhiệm duyệt 22/12/2026): kiểu, mã, phạm vi và nghĩa của biến không đổi; phiếu ghép được HIS nhập như cũ, phiếu không ghép được vốn đã để trống theo G3_BO_BIEN_SO. Không phân tích nào đổi biến, mô hình hay quần thể",
    "muc": "0a13912e0ef15e41",
    "ngay_soat": "2026-12-22"
   },
   "MO_efa_cfa": {
    "bien": {
-    "khunggio_kham": "cf599d14f15de084",
-    "ma_ban_kham": "88a853d7709b7c6d",
+    "khunggio_kham": "42cb98ce71911ac3",
+    "ma_ban_kham": "807c724dc9051992",
     "phieuhople": "ffbdd3c1fdaf6886",
     "tang": "db11b0cf90a24b5e"
    },
@@ -753,7 +753,7 @@
      "sap_muc": "§3"
     }
    ],
-   "ly_do": "Lập dấu neo lần đầu: đặc tả đã được PI duyệt 19/12/2026 (dấu 569bba86bc2b), SAP khớp sha256 trong đặc tả; máy soát lại 44 phân tích với câu SAP neo và bộ biến 22/12/2026, không lệch",
+   "ly_do": "Chỉ thêm điều kiện hiện trường trang_thai_ghep_his = 1 cho 9 trường lấy từ HIS (phương án A chủ nhiệm duyệt 22/12/2026): kiểu, mã, phạm vi và nghĩa của biến không đổi; phiếu ghép được HIS nhập như cũ, phiếu không ghép được vốn đã để trống theo G3_BO_BIEN_SO. Không phân tích nào đổi biến, mô hình hay quần thể",
    "muc": "44d3b92637f01b0c",
    "ngay_soat": "2026-12-22"
   },
@@ -792,13 +792,13 @@
     "cobhyt": "b49fbdb2c2e13f3d",
     "g1": "6761c621512cf47a",
     "gioitinh": "112db38ce1b9d446",
-    "khunggio_kham": "cf599d14f15de084",
+    "khunggio_kham": "42cb98ce71911ac3",
     "lydokham": "9bf66587cef2a6a8",
-    "ngay_trong_tuan": "30468bf1609c0de4",
+    "ngay_trong_tuan": "3bcb808699cf63e8",
     "noicutru": "7c94c296e7f6e22e",
     "phieuhople": "ffbdd3c1fdaf6886",
     "suckhoe_tudanhgia": "15ba2484a88f37e8",
-    "thoigian_cho": "a6cb94973b108c15",
+    "thoigian_cho": "de7cdc20d3075fc0",
     "tuoi": "72e8739fc2156050",
     "uu_tien_kham": "b49fbdb2c2e13f3d"
    },
@@ -809,7 +809,7 @@
      "sap_muc": "§6"
     }
    ],
-   "ly_do": "Lập dấu neo lần đầu: đặc tả đã được PI duyệt 19/12/2026 (dấu 569bba86bc2b), SAP khớp sha256 trong đặc tả; máy soát lại 44 phân tích với câu SAP neo và bộ biến 22/12/2026, không lệch",
+   "ly_do": "Chỉ thêm điều kiện hiện trường trang_thai_ghep_his = 1 cho 9 trường lấy từ HIS (phương án A chủ nhiệm duyệt 22/12/2026): kiểu, mã, phạm vi và nghĩa của biến không đổi; phiếu ghép được HIS nhập như cũ, phiếu không ghép được vốn đã để trống theo G3_BO_BIEN_SO. Không phân tích nào đổi biến, mô hình hay quần thể",
    "muc": "c33ced0839719060",
    "ngay_soat": "2026-12-22"
   },
@@ -881,7 +881,7 @@
     "a_mean": "adadb01d768e38a0",
     "b_mean": "18a2167b22783f13",
     "c_mean": "90ca0225c0c084b9",
-    "chenh_kyvong": "b394fad496f8ae63",
+    "chenh_kyvong": "2d12771b8cc5dbe4",
     "co_hen_gio": "b49fbdb2c2e13f3d",
     "co_yeucau_bacsi": "b49fbdb2c2e13f3d",
     "cobhyt": "b49fbdb2c2e13f3d",
@@ -891,16 +891,16 @@
     "f_mean": "18f0ab84c69d4932",
     "g1": "6761c621512cf47a",
     "gioitinh": "112db38ce1b9d446",
-    "khunggio_kham": "cf599d14f15de084",
+    "khunggio_kham": "42cb98ce71911ac3",
     "kyvong_thoigiancho": "b3672c3f40e47987",
     "lydokham": "9bf66587cef2a6a8",
-    "ma_ban_kham": "88a853d7709b7c6d",
-    "ngay_trong_tuan": "30468bf1609c0de4",
+    "ma_ban_kham": "807c724dc9051992",
+    "ngay_trong_tuan": "3bcb808699cf63e8",
     "nhomtuoi_mota": "13118cf934723628",
     "noicutru": "7c94c296e7f6e22e",
     "phieuhople": "ffbdd3c1fdaf6886",
     "suckhoe_tudanhgia": "15ba2484a88f37e8",
-    "thoigian_cho": "a6cb94973b108c15",
+    "thoigian_cho": "de7cdc20d3075fc0",
     "tuoi": "72e8739fc2156050",
     "uu_tien_kham": "b49fbdb2c2e13f3d"
    },
@@ -921,7 +921,7 @@
      "sap_muc": "§4"
     }
    ],
-   "ly_do": "Lập dấu neo lần đầu: đặc tả đã được PI duyệt 19/12/2026 (dấu 569bba86bc2b), SAP khớp sha256 trong đặc tả; máy soát lại 44 phân tích với câu SAP neo và bộ biến 22/12/2026, không lệch",
+   "ly_do": "Chỉ thêm điều kiện hiện trường trang_thai_ghep_his = 1 cho 9 trường lấy từ HIS (phương án A chủ nhiệm duyệt 22/12/2026): kiểu, mã, phạm vi và nghĩa của biến không đổi; phiếu ghép được HIS nhập như cũ, phiếu không ghép được vốn đã để trống theo G3_BO_BIEN_SO. Không phân tích nào đổi biến, mô hình hay quần thể",
    "muc": "f82d8f192934c8ab",
    "ngay_soat": "2026-12-22"
   },
@@ -930,16 +930,17 @@
     "co_hen_gio": "b49fbdb2c2e13f3d",
     "co_yeucau_bacsi": "b49fbdb2c2e13f3d",
     "cobhyt": "b49fbdb2c2e13f3d",
+    "duoc_dung_bacsi": "fb438374345acac2",
     "g1": "6761c621512cf47a",
     "gioitinh": "112db38ce1b9d446",
-    "khunggio_kham": "cf599d14f15de084",
+    "khunggio_kham": "42cb98ce71911ac3",
     "lydokham": "9bf66587cef2a6a8",
-    "ma_ban_kham": "88a853d7709b7c6d",
-    "ngay_trong_tuan": "30468bf1609c0de4",
+    "ma_ban_kham": "807c724dc9051992",
+    "ngay_trong_tuan": "3bcb808699cf63e8",
     "noicutru": "7c94c296e7f6e22e",
     "phieuhople": "ffbdd3c1fdaf6886",
     "suckhoe_tudanhgia": "15ba2484a88f37e8",
-    "thoigian_cho": "a6cb94973b108c15",
+    "thoigian_cho": "de7cdc20d3075fc0",
     "tuoi": "72e8739fc2156050",
     "uu_tien_kham": "b49fbdb2c2e13f3d"
    },
@@ -995,16 +996,16 @@
      "sap_muc": "§9"
     }
    ],
-   "ly_do": "Lập dấu neo lần đầu: đặc tả đã được PI duyệt 19/12/2026 (dấu 569bba86bc2b), SAP khớp sha256 trong đặc tả; máy soát lại 44 phân tích với câu SAP neo và bộ biến 22/12/2026, không lệch",
-   "muc": "9d70dd40789074ff",
+   "ly_do": "Chỉ thêm điều kiện hiện trường trang_thai_ghep_his = 1 cho 9 trường lấy từ HIS (phương án A chủ nhiệm duyệt 22/12/2026): kiểu, mã, phạm vi và nghĩa của biến không đổi; phiếu ghép được HIS nhập như cũ, phiếu không ghép được vốn đã để trống theo G3_BO_BIEN_SO. Không phân tích nào đổi biến, mô hình hay quần thể",
+   "muc": "68aca3b092519087",
    "ngay_soat": "2026-12-22"
   },
   "MT2_tho": {
    "bien": {
     "g1": "6761c621512cf47a",
-    "ma_ban_kham": "88a853d7709b7c6d",
+    "ma_ban_kham": "807c724dc9051992",
     "phieuhople": "ffbdd3c1fdaf6886",
-    "thoigian_cho": "a6cb94973b108c15"
+    "thoigian_cho": "de7cdc20d3075fc0"
    },
    "cau": [
     {
@@ -1013,7 +1014,7 @@
      "sap_muc": "§11"
     }
    ],
-   "ly_do": "Lập dấu neo lần đầu: đặc tả đã được PI duyệt 19/12/2026 (dấu 569bba86bc2b), SAP khớp sha256 trong đặc tả; máy soát lại 44 phân tích với câu SAP neo và bộ biến 22/12/2026, không lệch",
+   "ly_do": "Chỉ thêm điều kiện hiện trường trang_thai_ghep_his = 1 cho 9 trường lấy từ HIS (phương án A chủ nhiệm duyệt 22/12/2026): kiểu, mã, phạm vi và nghĩa của biến không đổi; phiếu ghép được HIS nhập như cũ, phiếu không ghép được vốn đã để trống theo G3_BO_BIEN_SO. Không phân tích nào đổi biến, mô hình hay quần thể",
    "muc": "6b37b1fa62607610",
    "ngay_soat": "2026-12-22"
   },
@@ -1023,15 +1024,15 @@
     "co_yeucau_bacsi": "b49fbdb2c2e13f3d",
     "cobhyt": "b49fbdb2c2e13f3d",
     "gioitinh": "112db38ce1b9d446",
-    "khunggio_kham": "cf599d14f15de084",
+    "khunggio_kham": "42cb98ce71911ac3",
     "lydokham": "9bf66587cef2a6a8",
-    "ma_ban_kham": "88a853d7709b7c6d",
-    "ngay_trong_tuan": "30468bf1609c0de4",
+    "ma_ban_kham": "807c724dc9051992",
+    "ngay_trong_tuan": "3bcb808699cf63e8",
     "noicutru": "7c94c296e7f6e22e",
     "phieuhople": "ffbdd3c1fdaf6886",
     "shlnbchung_nhiphan": "f74c462dbfd45792",
     "suckhoe_tudanhgia": "15ba2484a88f37e8",
-    "thoigian_cho": "a6cb94973b108c15",
+    "thoigian_cho": "de7cdc20d3075fc0",
     "tuoi": "72e8739fc2156050",
     "uu_tien_kham": "b49fbdb2c2e13f3d"
    },
@@ -1047,7 +1048,7 @@
      "sap_muc": "§9"
     }
    ],
-   "ly_do": "Lập dấu neo lần đầu: đặc tả đã được PI duyệt 19/12/2026 (dấu 569bba86bc2b), SAP khớp sha256 trong đặc tả; máy soát lại 44 phân tích với câu SAP neo và bộ biến 22/12/2026, không lệch",
+   "ly_do": "Chỉ thêm điều kiện hiện trường trang_thai_ghep_his = 1 cho 9 trường lấy từ HIS (phương án A chủ nhiệm duyệt 22/12/2026): kiểu, mã, phạm vi và nghĩa của biến không đổi; phiếu ghép được HIS nhập như cũ, phiếu không ghép được vốn đã để trống theo G3_BO_BIEN_SO. Không phân tích nào đổi biến, mô hình hay quần thể",
    "muc": "2fea9020d2ce2d6a",
    "ngay_soat": "2026-12-22"
   },
@@ -1057,15 +1058,15 @@
     "co_yeucau_bacsi": "b49fbdb2c2e13f3d",
     "cobhyt": "b49fbdb2c2e13f3d",
     "gioitinh": "112db38ce1b9d446",
-    "khunggio_kham": "cf599d14f15de084",
+    "khunggio_kham": "42cb98ce71911ac3",
     "lydokham": "9bf66587cef2a6a8",
-    "ma_ban_kham": "88a853d7709b7c6d",
-    "ngay_trong_tuan": "30468bf1609c0de4",
+    "ma_ban_kham": "807c724dc9051992",
+    "ngay_trong_tuan": "3bcb808699cf63e8",
     "noicutru": "7c94c296e7f6e22e",
     "phieuhople": "ffbdd3c1fdaf6886",
     "shlnbchung_nhiphan": "f74c462dbfd45792",
     "suckhoe_tudanhgia": "15ba2484a88f37e8",
-    "thoigian_cho": "a6cb94973b108c15",
+    "thoigian_cho": "de7cdc20d3075fc0",
     "tuoi": "72e8739fc2156050",
     "uu_tien_kham": "b49fbdb2c2e13f3d"
    },
@@ -1116,7 +1117,7 @@
      "sap_muc": "§19"
     }
    ],
-   "ly_do": "Lập dấu neo lần đầu: đặc tả đã được PI duyệt 19/12/2026 (dấu 569bba86bc2b), SAP khớp sha256 trong đặc tả; máy soát lại 44 phân tích với câu SAP neo và bộ biến 22/12/2026, không lệch",
+   "ly_do": "Chỉ thêm điều kiện hiện trường trang_thai_ghep_his = 1 cho 9 trường lấy từ HIS (phương án A chủ nhiệm duyệt 22/12/2026): kiểu, mã, phạm vi và nghĩa của biến không đổi; phiếu ghép được HIS nhập như cũ, phiếu không ghép được vốn đã để trống theo G3_BO_BIEN_SO. Không phân tích nào đổi biến, mô hình hay quần thể",
    "muc": "3c0628983f8cfed8",
    "ngay_soat": "2026-12-22"
   },
@@ -1124,7 +1125,7 @@
    "bien": {
     "g2": "841b8be03b051036",
     "g3": "841b8be03b051036",
-    "ma_ban_kham": "88a853d7709b7c6d",
+    "ma_ban_kham": "807c724dc9051992",
     "phieuhople": "ffbdd3c1fdaf6886"
    },
    "cau": [
@@ -1139,7 +1140,7 @@
      "sap_muc": "§19"
     }
    ],
-   "ly_do": "Lập dấu neo lần đầu: đặc tả đã được PI duyệt 19/12/2026 (dấu 569bba86bc2b), SAP khớp sha256 trong đặc tả; máy soát lại 44 phân tích với câu SAP neo và bộ biến 22/12/2026, không lệch",
+   "ly_do": "Chỉ thêm điều kiện hiện trường trang_thai_ghep_his = 1 cho 9 trường lấy từ HIS (phương án A chủ nhiệm duyệt 22/12/2026): kiểu, mã, phạm vi và nghĩa của biến không đổi; phiếu ghép được HIS nhập như cũ, phiếu không ghép được vốn đã để trống theo G3_BO_BIEN_SO. Không phân tích nào đổi biến, mô hình hay quần thể",
    "muc": "8d1decf6d0148d87",
    "ngay_soat": "2026-12-22"
   },
@@ -1197,7 +1198,7 @@
     "cobhyt": "b49fbdb2c2e13f3d",
     "g1": "6761c621512cf47a",
     "gioitinh": "112db38ce1b9d446",
-    "ma_ban_kham": "88a853d7709b7c6d",
+    "ma_ban_kham": "807c724dc9051992",
     "nghenghiep": "3144f438e5f513a2",
     "noicutru": "7c94c296e7f6e22e",
     "phieuhople": "ffbdd3c1fdaf6886",
@@ -1212,7 +1213,7 @@
      "sap_muc": "§5"
     }
    ],
-   "ly_do": "Lập dấu neo lần đầu: đặc tả đã được PI duyệt 19/12/2026 (dấu 569bba86bc2b), SAP khớp sha256 trong đặc tả; máy soát lại 44 phân tích với câu SAP neo và bộ biến 22/12/2026, không lệch",
+   "ly_do": "Chỉ thêm điều kiện hiện trường trang_thai_ghep_his = 1 cho 9 trường lấy từ HIS (phương án A chủ nhiệm duyệt 22/12/2026): kiểu, mã, phạm vi và nghĩa của biến không đổi; phiếu ghép được HIS nhập như cũ, phiếu không ghép được vốn đã để trống theo G3_BO_BIEN_SO. Không phân tích nào đổi biến, mô hình hay quần thể",
    "muc": "cbdb93ad718bf16a",
    "ngay_soat": "2026-12-22"
   },
@@ -1220,7 +1221,7 @@
    "bien": {
     "g1": "6761c621512cf47a",
     "gioitinh": "112db38ce1b9d446",
-    "ma_ban_kham": "88a853d7709b7c6d",
+    "ma_ban_kham": "807c724dc9051992",
     "phieuhople": "ffbdd3c1fdaf6886",
     "trinhdohocvan": "986e105e02821846",
     "tuoi": "72e8739fc2156050"
@@ -1232,7 +1233,7 @@
      "sap_muc": "§5"
     }
    ],
-   "ly_do": "Lập dấu neo lần đầu: đặc tả đã được PI duyệt 19/12/2026 (dấu 569bba86bc2b), SAP khớp sha256 trong đặc tả; máy soát lại 44 phân tích với câu SAP neo và bộ biến 22/12/2026, không lệch",
+   "ly_do": "Chỉ thêm điều kiện hiện trường trang_thai_ghep_his = 1 cho 9 trường lấy từ HIS (phương án A chủ nhiệm duyệt 22/12/2026): kiểu, mã, phạm vi và nghĩa của biến không đổi; phiếu ghép được HIS nhập như cũ, phiếu không ghép được vốn đã để trống theo G3_BO_BIEN_SO. Không phân tích nào đổi biến, mô hình hay quần thể",
    "muc": "5d07f663a56bbc1f",
    "ngay_soat": "2026-12-22"
   },
@@ -1241,7 +1242,7 @@
     "g1": "6761c621512cf47a",
     "gioitinh": "112db38ce1b9d446",
     "khoangcachnhabv": "050492751a690e6c",
-    "ma_ban_kham": "88a853d7709b7c6d",
+    "ma_ban_kham": "807c724dc9051992",
     "noicutru": "7c94c296e7f6e22e",
     "phieuhople": "ffbdd3c1fdaf6886",
     "tuoi": "72e8739fc2156050"
@@ -1253,7 +1254,7 @@
      "sap_muc": "§5"
     }
    ],
-   "ly_do": "Lập dấu neo lần đầu: đặc tả đã được PI duyệt 19/12/2026 (dấu 569bba86bc2b), SAP khớp sha256 trong đặc tả; máy soát lại 44 phân tích với câu SAP neo và bộ biến 22/12/2026, không lệch",
+   "ly_do": "Chỉ thêm điều kiện hiện trường trang_thai_ghep_his = 1 cho 9 trường lấy từ HIS (phương án A chủ nhiệm duyệt 22/12/2026): kiểu, mã, phạm vi và nghĩa của biến không đổi; phiếu ghép được HIS nhập như cũ, phiếu không ghép được vốn đã để trống theo G3_BO_BIEN_SO. Không phân tích nào đổi biến, mô hình hay quần thể",
    "muc": "092d50e66fb33069",
    "ngay_soat": "2026-12-22"
   },
@@ -1261,7 +1262,7 @@
    "bien": {
     "g1": "6761c621512cf47a",
     "gioitinh": "112db38ce1b9d446",
-    "ma_ban_kham": "88a853d7709b7c6d",
+    "ma_ban_kham": "807c724dc9051992",
     "noicutru": "7c94c296e7f6e22e",
     "phieuhople": "ffbdd3c1fdaf6886",
     "tuoi": "72e8739fc2156050"
@@ -1273,7 +1274,7 @@
      "sap_muc": "§5"
     }
    ],
-   "ly_do": "Lập dấu neo lần đầu: đặc tả đã được PI duyệt 19/12/2026 (dấu 569bba86bc2b), SAP khớp sha256 trong đặc tả; máy soát lại 44 phân tích với câu SAP neo và bộ biến 22/12/2026, không lệch",
+   "ly_do": "Chỉ thêm điều kiện hiện trường trang_thai_ghep_his = 1 cho 9 trường lấy từ HIS (phương án A chủ nhiệm duyệt 22/12/2026): kiểu, mã, phạm vi và nghĩa của biến không đổi; phiếu ghép được HIS nhập như cũ, phiếu không ghép được vốn đã để trống theo G3_BO_BIEN_SO. Không phân tích nào đổi biến, mô hình hay quần thể",
    "muc": "c7a7c5b7363017bb",
    "ngay_soat": "2026-12-22"
   },
@@ -1283,7 +1284,7 @@
     "g1": "6761c621512cf47a",
     "gioitinh": "112db38ce1b9d446",
     "khoangcachnhabv": "050492751a690e6c",
-    "ma_ban_kham": "88a853d7709b7c6d",
+    "ma_ban_kham": "807c724dc9051992",
     "noicutru": "7c94c296e7f6e22e",
     "phieuhople": "ffbdd3c1fdaf6886",
     "solankham12thang": "081e81cf12b7a5f3",
@@ -1297,7 +1298,7 @@
      "sap_muc": "§5"
     }
    ],
-   "ly_do": "Lập dấu neo lần đầu: đặc tả đã được PI duyệt 19/12/2026 (dấu 569bba86bc2b), SAP khớp sha256 trong đặc tả; máy soát lại 44 phân tích với câu SAP neo và bộ biến 22/12/2026, không lệch",
+   "ly_do": "Chỉ thêm điều kiện hiện trường trang_thai_ghep_his = 1 cho 9 trường lấy từ HIS (phương án A chủ nhiệm duyệt 22/12/2026): kiểu, mã, phạm vi và nghĩa của biến không đổi; phiếu ghép được HIS nhập như cũ, phiếu không ghép được vốn đã để trống theo G3_BO_BIEN_SO. Không phân tích nào đổi biến, mô hình hay quần thể",
    "muc": "4ac66a1ce7b742ba",
    "ngay_soat": "2026-12-22"
   },
@@ -1305,7 +1306,7 @@
    "bien": {
     "g1": "6761c621512cf47a",
     "gioitinh": "112db38ce1b9d446",
-    "ma_ban_kham": "88a853d7709b7c6d",
+    "ma_ban_kham": "807c724dc9051992",
     "nghenghiep": "3144f438e5f513a2",
     "noicutru": "7c94c296e7f6e22e",
     "phieuhople": "ffbdd3c1fdaf6886",
@@ -1320,7 +1321,7 @@
      "sap_muc": "§5"
     }
    ],
-   "ly_do": "Lập dấu neo lần đầu: đặc tả đã được PI duyệt 19/12/2026 (dấu 569bba86bc2b), SAP khớp sha256 trong đặc tả; máy soát lại 44 phân tích với câu SAP neo và bộ biến 22/12/2026, không lệch",
+   "ly_do": "Chỉ thêm điều kiện hiện trường trang_thai_ghep_his = 1 cho 9 trường lấy từ HIS (phương án A chủ nhiệm duyệt 22/12/2026): kiểu, mã, phạm vi và nghĩa của biến không đổi; phiếu ghép được HIS nhập như cũ, phiếu không ghép được vốn đã để trống theo G3_BO_BIEN_SO. Không phân tích nào đổi biến, mô hình hay quần thể",
    "muc": "b732f9d3e57b507e",
    "ngay_soat": "2026-12-22"
   },
@@ -1331,14 +1332,14 @@
     "cobhyt": "b49fbdb2c2e13f3d",
     "g1": "6761c621512cf47a",
     "gioitinh": "112db38ce1b9d446",
-    "khunggio_kham": "cf599d14f15de084",
+    "khunggio_kham": "42cb98ce71911ac3",
     "lydokham": "9bf66587cef2a6a8",
-    "ma_ban_kham": "88a853d7709b7c6d",
-    "ngay_trong_tuan": "30468bf1609c0de4",
+    "ma_ban_kham": "807c724dc9051992",
+    "ngay_trong_tuan": "3bcb808699cf63e8",
     "noicutru": "7c94c296e7f6e22e",
     "phieuhople": "ffbdd3c1fdaf6886",
     "suckhoe_tudanhgia": "15ba2484a88f37e8",
-    "thoigian_cho": "a6cb94973b108c15",
+    "thoigian_cho": "de7cdc20d3075fc0",
     "tuoi": "72e8739fc2156050",
     "uu_tien_kham": "b49fbdb2c2e13f3d",
     "xacnhan_kyvong": "4ae20063cc898c5a"
@@ -1350,7 +1351,7 @@
      "sap_muc": "§5"
     }
    ],
-   "ly_do": "Lập dấu neo lần đầu: đặc tả đã được PI duyệt 19/12/2026 (dấu 569bba86bc2b), SAP khớp sha256 trong đặc tả; máy soát lại 44 phân tích với câu SAP neo và bộ biến 22/12/2026, không lệch",
+   "ly_do": "Chỉ thêm điều kiện hiện trường trang_thai_ghep_his = 1 cho 9 trường lấy từ HIS (phương án A chủ nhiệm duyệt 22/12/2026): kiểu, mã, phạm vi và nghĩa của biến không đổi; phiếu ghép được HIS nhập như cũ, phiếu không ghép được vốn đã để trống theo G3_BO_BIEN_SO. Không phân tích nào đổi biến, mô hình hay quần thể",
    "muc": "6deba3bdfd618010",
    "ngay_soat": "2026-12-22"
   },
@@ -1361,15 +1362,15 @@
     "cobhyt": "b49fbdb2c2e13f3d",
     "g1": "6761c621512cf47a",
     "gioitinh": "112db38ce1b9d446",
-    "khunggio_kham": "cf599d14f15de084",
+    "khunggio_kham": "42cb98ce71911ac3",
     "kyvong_thoigiancho": "b3672c3f40e47987",
     "lydokham": "9bf66587cef2a6a8",
-    "ma_ban_kham": "88a853d7709b7c6d",
-    "ngay_trong_tuan": "30468bf1609c0de4",
+    "ma_ban_kham": "807c724dc9051992",
+    "ngay_trong_tuan": "3bcb808699cf63e8",
     "noicutru": "7c94c296e7f6e22e",
     "phieuhople": "ffbdd3c1fdaf6886",
     "suckhoe_tudanhgia": "15ba2484a88f37e8",
-    "thoigian_cho": "a6cb94973b108c15",
+    "thoigian_cho": "de7cdc20d3075fc0",
     "tuoi": "72e8739fc2156050",
     "uu_tien_kham": "b49fbdb2c2e13f3d"
    },
@@ -1380,7 +1381,7 @@
      "sap_muc": "§5"
     }
    ],
-   "ly_do": "Lập dấu neo lần đầu: đặc tả đã được PI duyệt 19/12/2026 (dấu 569bba86bc2b), SAP khớp sha256 trong đặc tả; máy soát lại 44 phân tích với câu SAP neo và bộ biến 22/12/2026, không lệch",
+   "ly_do": "Chỉ thêm điều kiện hiện trường trang_thai_ghep_his = 1 cho 9 trường lấy từ HIS (phương án A chủ nhiệm duyệt 22/12/2026): kiểu, mã, phạm vi và nghĩa của biến không đổi; phiếu ghép được HIS nhập như cũ, phiếu không ghép được vốn đã để trống theo G3_BO_BIEN_SO. Không phân tích nào đổi biến, mô hình hay quần thể",
    "muc": "41f54da9c381c354",
    "ngay_soat": "2026-12-22"
   }

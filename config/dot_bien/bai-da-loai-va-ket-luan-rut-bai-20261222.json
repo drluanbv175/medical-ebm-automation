@@ -1,0 +1,213 @@
+{
+ "ghi_chu": "Bài đã loại không quay lại bản thảo hay gói phát hành; lượt kiểm rút bài hỏng mạng không xoá kết luận đã có (22/12/2026, diễn tập trọn chuỗi C1a). Mỗi đột biến phải bị test bắt.",
+ "dot_bien": [
+  {
+   "ma": "DL-LOC",
+   "chot": "[bài đã loại] bộ lọc bỏ đúng bài đã loại",
+   "tep": "tools/danh_muc_trich_dan.py",
+   "cu": "    return [str(p) for p in pmids if f\"pmid:{str(p).strip()}\" not in lb]",
+   "moi": "    return [str(p) for p in pmids]",
+   "test": "tests/test_bai_da_loai_va_ket_luan_rut_bai_20261222.py"
+  },
+  {
+   "ma": "DL-DO",
+   "chot": "[bài đã loại] dò bài đã loại trong văn bản",
+   "tep": "tools/danh_muc_trich_dan.py",
+   "cu": "for k in dinh_danh(t) if k in lb})",
+   "moi": "for k in dinh_danh(t) if k in ()})",
+   "test": "tests/test_bai_da_loai_va_ket_luan_rut_bai_20261222.py"
+  },
+  {
+   "ma": "DL-G7-HAT-GIONG",
+   "chot": "[bài đã loại] bản thảo G7 trừ bài đã loại",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    pmids = DMT.bo_pmid_da_loai(out_dir, study, pmids)  # quyết định LOẠI của chủ nhiệm thắng mức liên quan đã sàng\n",
+   "moi": "    pmids = list(pmids)\n",
+   "test": "tests/test_bai_da_loai_va_ket_luan_rut_bai_20261222.py"
+  },
+  {
+   "ma": "DL-G10-NOI",
+   "chot": "[bài đã loại] đề cương G10 đi qua bộ lọc",
+   "tep": "tools/run_g10_assemble.py",
+   "cu": "    pmids = _hat_giong_con_dung(pmids, meta)\n",
+   "moi": "    pmids = list(pmids)\n",
+   "test": "tests/test_bai_da_loai_va_ket_luan_rut_bai_20261222.py"
+  },
+  {
+   "ma": "DL-G10-LOAI",
+   "chot": "[bài đã loại] đề cương G10 trừ bài đã loại",
+   "tep": "tools/run_g10_assemble.py",
+   "cu": "    con = DMT.bo_pmid_da_loai(out_dir, out_dir.name, pmids)\n",
+   "moi": "    con = list(pmids)\n",
+   "test": "tests/test_bai_da_loai_va_ket_luan_rut_bai_20261222.py"
+  },
+  {
+   "ma": "DL-G10-CHOT",
+   "chot": "[bài đã loại] đề cương G10 theo danh mục đề cương nộp",
+   "tep": "tools/run_g10_assemble.py",
+   "cu": "    return [p for p in con if p in chot or p in khai]",
+   "moi": "    return con",
+   "test": "tests/test_bai_da_loai_va_ket_luan_rut_bai_20261222.py"
+  },
+  {
+   "ma": "DL-G10-KHAI",
+   "chot": "[bài đã loại] PMID chủ nhiệm khai luôn giữ",
+   "tep": "tools/run_g10_assemble.py",
+   "cu": "    return [p for p in con if p in chot or p in khai]",
+   "moi": "    return [p for p in con if p in chot]",
+   "test": "tests/test_bai_da_loai_va_ket_luan_rut_bai_20261222.py"
+  },
+  {
+   "ma": "DL-G9-PHU",
+   "chot": "[bài đã loại] G9 đòi biên nhận phủ đề cương nộp",
+   "tep": "tools/run_g10_assemble.py",
+   "cu": ", out_dir / f\"DE_CUONG_NOP_HOI_DONG_{study}.md\"]\n",
+   "moi": "]\n",
+   "test": "tests/test_bai_da_loai_va_ket_luan_rut_bai_20261222.py"
+  },
+  {
+   "ma": "DL-A12-CHAN",
+   "chot": "[bài đã loại] bản thảo dẫn bài đã loại thì A12 không đạt",
+   "tep": "tools/run_g10_assemble.py",
+   "cu": "    if con_loai:\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_bai_da_loai_va_ket_luan_rut_bai_20261222.py"
+  },
+  {
+   "ma": "DL-A12-TEP",
+   "chot": "[bài đã loại] dò cả bản thảo lẫn bản diễn giải",
+   "tep": "tools/run_g10_assemble.py",
+   "cu": "for t in (tep_phu_a12(study, out_dir, \"G7\") if cong else [])",
+   "moi": "for t in (tep_phu_a12(study, out_dir, \"G7\")[:1] if cong else [])",
+   "test": "tests/test_bai_da_loai_va_ket_luan_rut_bai_20261222.py"
+  },
+  {
+   "ma": "RB-GIU",
+   "chot": "[rút bài] lượt hỏng mạng giữ kết luận cũ",
+   "tep": "tools/kiem_rut_bai_trich_dan.py",
+   "cu": "    giu = giu_ket_luan_cu(kq, doc_ket_qua(out_dir, a.study))\n",
+   "moi": "    giu = []\n",
+   "test": "tests/test_bai_da_loai_va_ket_luan_rut_bai_20261222.py"
+  },
+  {
+   "ma": "RB-DUONG",
+   "chot": "[rút bài] tín hiệu đã rút không mất vì lượt hỏng mạng",
+   "tep": "tools/kiem_rut_bai_trich_dan.py",
+   "cu": "x.get(\"status\") not in (*CO_PHAN_QUYET, *DUONG_TINH)",
+   "moi": "x.get(\"status\") not in (\"ok\", \"correction\")",
+   "test": "tests/test_bai_da_loai_va_ket_luan_rut_bai_20261222.py"
+  },
+  {
+   "ma": "RB-CHI-KHONG-BIET",
+   "chot": "[rút bài] kết quả mới có phán quyết thì dùng bản mới",
+   "tep": "tools/kiem_rut_bai_trich_dan.py",
+   "cu": "if not str(v.get(\"status\") or \"\").startswith(\"unknown\") or not isinstance(x, dict)",
+   "moi": "if not isinstance(x, dict)",
+   "test": "tests/test_bai_da_loai_va_ket_luan_rut_bai_20261222.py"
+  },
+  {
+   "ma": "RB-GIO-CU",
+   "chot": "[rút bài] kết luận giữ lại mang giờ cũ",
+   "tep": "tools/kiem_rut_bai_trich_dan.py",
+   "cu": "\"kiem_luc\": luc_kiem(tep_cu, x),",
+   "moi": "\"kiem_luc\": datetime.now(timezone.utc).isoformat(),",
+   "test": "tests/test_bai_da_loai_va_ket_luan_rut_bai_20261222.py"
+  },
+  {
+   "ma": "RB-GIO-RIENG",
+   "chot": "[rút bài] giờ riêng thắng giờ của tệp",
+   "tep": "tools/kiem_rut_bai_trich_dan.py",
+   "cu": "return str((muc.get(\"kiem_luc\") if isinstance(muc, dict) else None) or tep.get(\"checked_at\") or \"\")",
+   "moi": "return str(tep.get(\"checked_at\") or \"\")",
+   "test": "tests/test_bai_da_loai_va_ket_luan_rut_bai_20261222.py"
+  },
+  {
+   "ma": "RB-DOC-NQ",
+   "chot": "[rút bài] trục nhất quán đọc giờ riêng",
+   "tep": "tools/nhat_quan_xuyen_cong.py",
+   "cu": "_them({k}, KRB.luc_kiem(kq, v)[:10] or None)",
+   "moi": "_them({k}, str(kq.get(\"checked_at\") or \"\")[:10] or None)",
+   "test": "tests/test_bai_da_loai_va_ket_luan_rut_bai_20261222.py"
+  },
+  {
+   "ma": "RB-DOC-TV",
+   "chot": "[rút bài] luật toàn văn đọc giờ riêng",
+   "tep": "tools/toan_van_trich_dan.py",
+   "cu": "rieng = _tuoi_ngay(v[\"kiem_luc\"]) if v.get(\"kiem_luc\") else tuoi",
+   "moi": "rieng = tuoi",
+   "test": "tests/test_bai_da_loai_va_ket_luan_rut_bai_20261222.py"
+  },
+  {
+   "ma": "RB-DOC-G10",
+   "chot": "[rút bài] G10 đọc giờ riêng",
+   "tep": "tools/run_g10_assemble.py",
+   "cu": "str(v.get(\"kiem_luc\") or moc.isoformat())",
+   "moi": "str(moc.isoformat())",
+   "test": "tests/test_bai_da_loai_va_ket_luan_rut_bai_20261222.py"
+  },
+  {
+   "ma": "RB-MA-2",
+   "chot": "[rút bài] lượt không tra được vẫn trả mã 2 dù giữ kết luận cũ",
+   "tep": "tools/kiem_rut_bai_trich_dan.py",
+   "cu": "(2 if khong_biet or giu else 0)",
+   "moi": "(2 if khong_biet else 0)",
+   "test": "tests/test_bai_da_loai_va_ket_luan_rut_bai_20261222.py"
+  },
+  {
+   "ma": "G7-PII-DOI",
+   "chot": "[G7] dãy số trong DOI không phải định danh",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    for m in re.finditer(r'\\b\\d{9,12}\\b', ngoai_doi):",
+   "moi": "    for m in re.finditer(r'\\b\\d{9,12}\\b', artifact):",
+   "test": "tests/test_bai_da_loai_va_ket_luan_rut_bai_20261222.py"
+  },
+  {
+   "ma": "G7-PII-CANH-DOI",
+   "chot": "[G7] số cạnh DOI vẫn bị dò",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "[^\\s<>\"`]+', 'DOI', artifact)",
+   "moi": "[^<>\"`]+', 'DOI', artifact)",
+   "test": "tests/test_bai_da_loai_va_ket_luan_rut_bai_20261222.py"
+  },
+  {
+   "ma": "RB-429-HOI-LAI",
+   "chot": "[rút bài] Crossref bận thì hỏi lại",
+   "tep": "app/sources/crossref_retraction.py",
+   "cu": "if e.code not in retryable_status_codes() or not THU_LAI.should_retry(lan):",
+   "moi": "if True:",
+   "test": "tests/test_crossref_thu_lai_20261222.py"
+  },
+  {
+   "ma": "RB-404-KHONG-HOI-LAI",
+   "chot": "[rút bài] 404 là câu trả lời, không hỏi lại",
+   "tep": "app/sources/crossref_retraction.py",
+   "cu": "if e.code not in retryable_status_codes() or not THU_LAI.should_retry(lan):",
+   "moi": "if not THU_LAI.should_retry(lan):",
+   "test": "tests/test_crossref_thu_lai_20261222.py"
+  },
+  {
+   "ma": "RB-MAT-MANG-HOI-LAI",
+   "chot": "[rút bài] mất mạng thoáng qua thì hỏi lại",
+   "tep": "app/sources/crossref_retraction.py",
+   "cu": "except (urllib.error.URLError, TimeoutError, ConnectionError):",
+   "moi": "except ZeroDivisionError:",
+   "test": "tests/test_crossref_thu_lai_20261222.py"
+  },
+  {
+   "ma": "RB-429-TRAN",
+   "chot": "[rút bài] không chờ quá trần dù máy chủ xin lâu",
+   "tep": "app/sources/crossref_retraction.py",
+   "cu": "return min(max(giay, 0.0), THU_LAI.max_delay_seconds)",
+   "moi": "return max(giay, 0.0)",
+   "test": "tests/test_crossref_thu_lai_20261222.py"
+  },
+  {
+   "ma": "CXS-NHAC-AGENT-RUT-BAI",
+   "chot": "[xuyên suốt] agent được báo tra lại nguồn chưa kết luận",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "    elif ro and b.loai == AGENT:",
+   "moi": "    elif ro and b.loai == XONG:",
+   "test": "tests/test_crossref_thu_lai_20261222.py"
+  }
+ ]
+}

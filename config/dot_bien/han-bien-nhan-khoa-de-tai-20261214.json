@@ -141,7 +141,7 @@
    "ma": "HB-A12-OK-QUA-HAN-KHI-KHOA",
    "chot": "[hạn biên nhận 14/12] A12 DOI: «ok» quá hạn không tính khi khoá đề tài",
    "tep": "tools/run_g10_assemble.py",
-   "cu": "        elif tt in (\"ok\", \"correction\") and nhan_ok:",
+   "cu": "        elif tt in (\"ok\", \"correction\") and con_han.get(_chuan_doi(d)):",
    "moi": "        elif tt in (\"ok\", \"correction\"):",
    "test": "tests/test_hoan_thien_cong_20261120.py"
   },

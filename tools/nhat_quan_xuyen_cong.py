@@ -1622,12 +1622,11 @@ def _da_kiem_rut_bai(out_dir: Path, study: str) -> Tuple[Dict[str, Optional[str]
     _them({f"pmid:{str(p).strip()}" for p in cp0.get("pmids_verified") or []},
           str(cp0.get("generated_at") or "")[:10] or None)
     kq = KRB.doc_ket_qua(out_dir, study)
-    luc = str(kq.get("checked_at") or "")[:10] or None
     duong: Dict[str, str] = {}
     for k, v in (kq.get("ket_qua") or {}).items():
         st = str((v or {}).get("status") or "")
         if st in KRB.CO_PHAN_QUYET:
-            _them({k}, luc)
+            _them({k}, KRB.luc_kiem(kq, v)[:10] or None)
         if st in KRB.DUONG_TINH:
             duong[k] = st
     return ngay, duong
@@ -2048,6 +2047,20 @@ def _truc_mo_ta_thiet_ke(out_dir: Path, study: str, meta: Dict[str, Any], sap_te
                            "theo tiêu đề")
             else:
                 muc.append(MUC_KHOP)
+        # 22/12/2026 (C1a, L6): bảng thông tin và chứng chỉ khoá — bản được ký — cũng phải cùng số phiên bản; bản kế
+        # hoạch phân tích tách riêng nộp Hội đồng phải là đúng phiên bản SAP đang có.
+        # Đọc thẳng tệp SAP: `sap_text` ở đề tài đã lập hợp đồng là NỘI DUNG HỢP ĐỒNG (dict), không phải văn bản.
+        van_sap = _doc_text(out_dir / f"G4_A5_SAP_FINAL_{study}.md")
+        lech_khac = [x for x in HD.lech_phien_ban(van_sap) if "lịch sử" not in x]
+        kh = _dong_dau(HD.PHIEN_BAN_BANG, _doc_text(out_dir / f"KE_HOACH_PHAN_TICH_THONG_KE_{study}.md"))
+        if tieu_de and kh:
+            nguon.append({"cong": "G4", "noi": "kế hoạch phân tích thống kê nộp Hội đồng «Phiên bản»", "gia_tri": kh})
+            if kh != tieu_de:
+                lech_khac.append(f"kế hoạch phân tích thống kê nộp Hội đồng ghi phiên bản {kh}, tiêu đề SAP ghi "
+                                 f"{tieu_de}")
+        if lech_khac:
+            muc.append(MUC_LECH_MEM)
+            ghi.extend(lech_khac)
     if not muc:
         return _ket("mo_ta_thiet_ke", ten, nguon, MUC_CHUA_DU, "chưa đủ nguồn để so")
     m = _muc_cao_nhat(muc)

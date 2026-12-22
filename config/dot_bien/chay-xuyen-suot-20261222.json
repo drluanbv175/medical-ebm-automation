@@ -13,8 +13,8 @@
    "ma": "CXS-CAM-DUYET",
    "chot": "[xuyên suốt] lệnh duyệt đặc tả dành cho người",
    "tep": "tools/chay_xuyen_suot.py",
-   "cu": "    if len(lenh) > 1 and lenh[1] == \"duyet\":",
-   "moi": "    if False:",
+   "cu": "    if len(lenh) > 1 and lenh[1] in (\"duyet\", \"chot\"):",
+   "moi": "    if len(lenh) > 1 and lenh[1] == \"chot\":",
    "test": "tests/test_chay_xuyen_suot_20261222.py"
   },
   {
@@ -29,7 +29,7 @@
    "ma": "CXS-RAO-TRUOC-CHAY",
    "chot": "[xuyên suốt] rào chạy trước khi thi hành từng bước máy",
    "tep": "tools/chay_xuyen_suot.py",
-   "cu": "        kiem_lenh_duoc_phep(b.lenh)\n",
+   "cu": "        kiem_lenh_duoc_phep(b.lenh, ctx.duyet_chi)\n",
    "moi": "        pass\n",
    "test": "tests/test_chay_xuyen_suot_20261222.py"
   },
@@ -93,8 +93,8 @@
    "ma": "CXS-DAC-TA-DOI",
    "chot": "[xuyên suốt] đặc tả đổi ⇒ chạy lại phân tích",
    "tep": "tools/chay_xuyen_suot.py",
-   "cu": "    if not (dung_du_lieu and dung_dac_ta) or",
-   "moi": "    if not dung_du_lieu or",
+   "cu": "    if not (dung_du_lieu and dung_dac_ta):",
+   "moi": "    if not dung_du_lieu:",
    "test": "tests/test_chay_xuyen_suot_20261222.py"
   },
   {
@@ -191,6 +191,534 @@
    "tep": "tools/chay_xuyen_suot.py",
    "cu": "        ctx.da_dung_giay = True\n",
    "moi": "        ctx.da_dung_giay = False\n",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
+  },
+  {
+   "ma": "CXS-GOI-KY-DOI",
+   "chot": "[xuyên suốt] gói ký dựng lại khi tài liệu đổi",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "    can = not ra[0].is_file() or ctx.so.cu(\"GIAY.goi_ky\", vao) is not False",
+   "moi": "    can = not ra[0].is_file()",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
+  },
+  {
+   "ma": "CXS-GOI-KY-TRUOC",
+   "chot": "[xuyên suốt] mời ký chỉ sau khi gói ký đã dựng",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "        if goi.loai == MAY:\n            return goi",
+   "moi": "        if False:\n            return goi",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
+  },
+  {
+   "ma": "CXS-GOI-KY-HONG",
+   "chot": "[xuyên suốt] gói ký hỏng vì khâu đỏ thì agent sửa, không báo lỗi máy",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "    if ma == 1 and khau:",
+   "moi": "    if False and khau:",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
+  },
+  {
+   "ma": "CXS-KIEM-TRUOC",
+   "chot": "[xuyên suốt] đặc tả lệch SAP chặn trước khi nhận dữ liệu",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "        if loi:\n            return Buoc(\"G5.dac_ta\"",
+   "moi": "        if False:\n            return Buoc(\"G5.dac_ta\"",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
+  },
+  {
+   "ma": "CXS-KIEM-NEO",
+   "chot": "[xuyên suốt] kiểm trước gồm dấu neo xuyên cổng",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "        if ma != 0:\n            loi += [f\"đồng bộ G3",
+   "moi": "        if False:\n            loi += [f\"đồng bộ G3",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
+  },
+  {
+   "ma": "CXS-KIEM-BIEN",
+   "chot": "[xuyên suốt] kiểm trước gồm bộ biến ↔ đề cương",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "                    else [f\"bộ biến lệch đề cương — {x.bien}: {x.chi_tiet}\" for x in kq_bien.lech(DCB.PV_NHAP)][:6])",
+   "moi": "                    else [])",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
+  },
+  {
+   "ma": "CXS-KIEM-BIEN-MU",
+   "chot": "[xuyên suốt] bộ biến không đối chiếu được không được coi là khớp",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "            loi += ([f\"bộ biến: chưa đối chiếu được với đề cương — {kq_bien.khong_do_duoc}\"] if kq_bien.khong_do_duoc",
+   "moi": "            loi += ([] if kq_bien.khong_do_duoc",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
+  },
+  {
+   "ma": "CXS-RECORD",
+   "chot": "[xuyên suốt] đề tài dùng dữ liệu bệnh viện phải khai hai điều RECORD",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "        if any(\"RECORD\" in str(x).upper() for x in chuan):",
+   "moi": "        if False:",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
+  },
+  {
+   "ma": "CXS-LUAT-DQ",
+   "chot": "[xuyên suốt] luật dữ liệu chưa chạy được chỉ nhắc khi G2 đã khoá",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "        if luat.is_file() and _doc_json(self.out / \"G2_checkpoint.json\").get(\"g2_status\") == \"LOCKED\":",
+   "moi": "        if luat.is_file():",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
+  },
+  {
+   "ma": "CXS-THOI-GIAN",
+   "chot": "[xuyên suốt] ngày thu thập phải hợp lệ trước khi khoá G5",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "            if tu <= den:\n                return []",
+   "moi": "            if tu:\n                return []",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
+  },
+  {
+   "ma": "CXS-THOI-GIAN-KHOA",
+   "chot": "[xuyên suốt] thời gian thu thập nằm trong điều kiện khoá G5",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "        ra += self.thieu_thoi_gian_thu_thap()",
+   "moi": "        ra += []",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
+  },
+  {
+   "ma": "CXS-SO-DONG",
+   "chot": "[xuyên suốt] mẫu nhập đủ dòng cho cỡ mẫu",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "        n = max([1000.0] + [float(g3[k]) * 1.5",
+   "moi": "        n = max([1000.0] + [float(g3[k]) * 0.5",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
+  },
+  {
+   "ma": "CXS-MAU-CU",
+   "chot": "[xuyên suốt] mẫu cũ hơn từ điển không được mời dùng",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "        dung_duoc = mau.is_file() and ctx.mau_khop(mau) is True",
+   "moi": "        dung_duoc = mau.is_file()",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
+  },
+  {
+   "ma": "CXS-MAU-MU",
+   "chot": "[xuyên suốt] không đọc được dấu mẫu thì không coi là khớp",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "        dung_duoc = mau.is_file() and ctx.mau_khop(mau) is True",
+   "moi": "        dung_duoc = mau.is_file() and ctx.mau_khop(mau) is not False",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
+  },
+  {
+   "ma": "CXS-MAU-SAV",
+   "chot": "[xuyên suốt] mẫu SPSS cũ phải nói rõ",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "        if sav.is_file() and ctx.mau_khop(sav) is not True:",
+   "moi": "        if False:",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
+  },
+  {
+   "ma": "CXS-TU-CHOI",
+   "chot": "[xuyên suốt] tệp bị từ chối không báo thành ô lệch",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "    if b.ma in CHO_NGUOI_KHI_LOI and ma == 3:",
+   "moi": "    if False and ma == 3:",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
+  },
+  {
+   "ma": "CXS-DUYET-DT",
+   "chot": "[xuyên suốt] đặc tả chưa duyệt thì mời người duyệt, không gọi SAP",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "    if kiem.get(\"duyet\") != \"DA_DUYET\":\n        dau.append",
+   "moi": "    if False:\n        dau.append",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
+  },
+  {
+   "ma": "CXS-DUYET-CT",
+   "chot": "[xuyên suốt] công thức phái sinh chờ duyệt thì không gọi SAP",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "    dau = ([f\"{cho} công thức biến phái sinh: \"",
+   "moi": "    dau = ([] and [f\"{cho} công thức biến phái sinh: \"",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
+  },
+  {
+   "ma": "CXS-CT-LOI",
+   "chot": "[xuyên suốt] công thức phái sinh lỗi thì agent sửa",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "    if kiem.get(\"loi\") or loi_ct:",
+   "moi": "    if kiem.get(\"loi\"):",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
+  },
+  {
+   "ma": "CXS-CT-DOC",
+   "chot": "[xuyên suốt] đọc công thức hỏng là việc phải sửa",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "            return [f\"công thức biến phái sinh: {str(exc)[:240]}\"], 0",
+   "moi": "            return [], 0",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
+  },
+  {
+   "ma": "CXS-VE-LUONG",
+   "chot": "[xuyên suốt] sơ đồ luồng vẽ lại khi số luồng đổi",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "    if luong.is_file() and ctx.so.cu(\"G6.luong\", [luong]) is True:",
+   "moi": "    if False:",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
+  },
+  {
+   "ma": "NLX-MAU-KHOP",
+   "chot": "[xuyên suốt] so dấu từ điển của mẫu nhập liệu",
+   "tep": "tools/nhap_lieu_excel.py",
+   "cu": "    return cu == dau if cu else None",
+   "moi": "    return True if cu else None",
+   "test": "tests/test_nhap_lieu_excel_20261114.py"
+  },
+  {
+   "ma": "NLX-MAU-GIU",
+   "chot": "[xuyên suốt] mẫu còn khớp thì giữ nguyên",
+   "tep": "tools/nhap_lieu_excel.py",
+   "cu": "        if mau_khop_tu_dien(args.study, ra, args.dictionary, args.ma_thieu) is True:",
+   "moi": "        if False:",
+   "test": "tests/test_nhap_lieu_excel_20261114.py"
+  },
+  {
+   "ma": "NLX-MAU-XOA",
+   "chot": "[xuyên suốt] mẫu cũ dời nguyên vẹn, không xoá",
+   "tep": "tools/nhap_lieu_excel.py",
+   "cu": "    ra.rename(moi)\n",
+   "moi": "    ra.unlink()\n",
+   "test": "tests/test_nhap_lieu_excel_20261114.py"
+  },
+  {
+   "ma": "NLX-MAU-SPS",
+   "chot": "[xuyên suốt] .sps đi cùng .sav khi dời mẫu cũ",
+   "tep": "tools/nhap_lieu_excel.py",
+   "cu": "    if ra.suffix.lower() == \".sav\" and sps.is_file():",
+   "moi": "    if False:",
+   "test": "tests/test_nhap_lieu_excel_20261114.py"
+  },
+  {
+   "ma": "NLX-T0-G2",
+   "chot": "[xuyên suốt] T0 lấy từ G2 đã khoá",
+   "tep": "tools/nhap_lieu_excel.py",
+   "cu": "    ky = _iso(g2.get(\"g2_approval_date\")) if g2.get(\"g2_status\") == \"LOCKED\" else None",
+   "moi": "    ky = None",
+   "test": "tests/test_dq_so_sanh_ngay_t0_20261202.py"
+  },
+  {
+   "ma": "NLX-T0-CHUA-KHOA",
+   "chot": "[xuyên suốt] G2 chưa khoá thì không lấy ngày của nó",
+   "tep": "tools/nhap_lieu_excel.py",
+   "cu": "    ky = _iso(g2.get(\"g2_approval_date\")) if g2.get(\"g2_status\") == \"LOCKED\" else None",
+   "moi": "    ky = _iso(g2.get(\"g2_approval_date\"))",
+   "test": "tests/test_dq_so_sanh_ngay_t0_20261202.py"
+  },
+  {
+   "ma": "NLX-T0-LECH",
+   "chot": "[xuyên suốt] hai nơi ghi hai ngày thì không dùng ngày nào",
+   "tep": "tools/nhap_lieu_excel.py",
+   "cu": "    if ky and khai and ky != khai:",
+   "moi": "    if False:",
+   "test": "tests/test_dq_so_sanh_ngay_t0_20261202.py"
+  },
+  {
+   "ma": "CXS-CHI-KHONG-LOI",
+   "chot": "[xuyên suốt] không có lời duyệt chi thì không bao giờ gọi API",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "    if duyet_chi and lenh[0] == CONG_CU_TINH_PHI and",
+   "moi": "    if lenh[0] == CONG_CU_TINH_PHI and",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
+  },
+  {
+   "ma": "CXS-CHI-KHUON",
+   "chot": "[xuyên suốt] lời duyệt chi chỉ mở đúng khuôn lệnh phản biện G8",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "list(lenh[3:]) in (\n            [\"--goi-api\"], [\"--tham-tra-lai\", \"--goi-api\"]):",
+   "moi": "\"--goi-api\" in (\n            *lenh[3:], [\"--tham-tra-lai\", \"--goi-api\"]):",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
+  },
+  {
+   "ma": "CXS-CHI-MUC",
+   "chot": "[xuyên suốt] lời duyệt phải có mức tiền",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "        if not so or min(so) <= 0:",
+   "moi": "        if not loi.strip():",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
+  },
+  {
+   "ma": "CXS-CHI-NHO-NHAT",
+   "chot": "[xuyên suốt] nêu nhiều mức thì lấy mức nhỏ nhất",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "        return cls(loi.strip(), min(so))",
+   "moi": "        return cls(loi.strip(), max(so))",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
+  },
+  {
+   "ma": "CXS-CHI-VUOT",
+   "chot": "[xuyên suốt] ước chi vượt mức đã duyệt thì không gọi",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "    if ctx.duyet_chi and da_chi + uoc <= ctx.duyet_chi.tran_usd:",
+   "moi": "    if ctx.duyet_chi and da_chi <= ctx.duyet_chi.tran_usd:",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
+  },
+  {
+   "ma": "CXS-CHI-CONG-DON",
+   "chot": "[xuyên suốt] chi cộng dồn theo cùng một lời duyệt",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "    if ctx.duyet_chi and da_chi + uoc <= ctx.duyet_chi.tran_usd:",
+   "moi": "    if ctx.duyet_chi and uoc <= ctx.duyet_chi.tran_usd:",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
+  },
+  {
+   "ma": "CXS-CHI-GHI-TRUOC",
+   "chot": "[xuyên suốt] ghi sổ chi trước khi gọi",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "            ctx.so.ghi_chi(b.ma, ctx.duyet_chi, b.uoc_usd)\n            ma, ra = ctx.chay(b.lenh, duyet_chi=ctx.duyet_chi)",
+   "moi": "            ma, ra = ctx.chay(b.lenh, duyet_chi=ctx.duyet_chi)\n            ctx.so.ghi_chi(b.ma, ctx.duyet_chi, b.uoc_usd)",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
+  },
+  {
+   "ma": "CXS-PB-DOI-SUA",
+   "chot": "[xuyên suốt] bản nhận xét đòi sửa thì không đi tiếp",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "    if pb and not pb[\"san_sang\"]:",
+   "moi": "    if False:",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
+  },
+  {
+   "ma": "CXS-PB-VONG-SAU",
+   "chot": "[xuyên suốt] bản thảo đổi sau phản biện thì phản biện lại",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "    if pb and (pb[\"can_goi_lai\"] or pb[\"tham_tra_loi\"]):",
+   "moi": "    if pb and pb[\"tham_tra_loi\"]:",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
+  },
+  {
+   "ma": "CXS-PB-NGUON-GOC",
+   "chot": "[xuyên suốt] nguồn gốc phản biện không khớp thì không dùng nhận xét cũ",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "                \"can_goi_lai\": bool(loi) and not chi_tham_tra,",
+   "moi": "                \"can_goi_lai\": False,",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
+  },
+  {
+   "ma": "CXS-PB-HONG",
+   "chot": "[xuyên suốt] lượt gọi API hỏng thì dừng, không gọi lặp",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "        if ma == 1 and b.dau_ra[0].is_file():",
+   "moi": "        if True:",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
+  },
+  {
+   "ma": "SLK-KHOA-CHAN",
+   "chot": "[số liệu đi kèm] thiếu tệp số liệu đi kèm thì không khoá dữ liệu",
+   "tep": "tools/lock_analysis_dataset.py",
+   "cu": "    blockers.extend(f\"so_lieu_kem: {ly_do}\" for ly_do in kem[\"loi\"])",
+   "moi": "    _ = kem[\"loi\"]",
+   "test": "tests/test_so_lieu_kem_20261222.py"
+  },
+  {
+   "ma": "SLK-KHOA-BAM",
+   "chot": "[số liệu đi kèm] bản khoá ghi băm từng tệp đi kèm",
+   "tep": "tools/lock_analysis_dataset.py",
+   "cu": "{rel: m[\"sha256\"] for rel, m in kem[\"tep\"].items() if m[\"sha256\"]}",
+   "moi": "{}",
+   "test": "tests/test_so_lieu_kem_20261222.py"
+  },
+  {
+   "ma": "SLK-G6-TU-CHOI",
+   "chot": "[số liệu đi kèm] phân tích từ chối tệp khác bản khoá",
+   "tep": "tools/phan_tich_sap_bo_sung.py",
+   "cu": "    lech = SLK.lech_ban_khoa(d, rel)",
+   "moi": "    lech = None",
+   "test": "tests/test_so_lieu_kem_20261222.py"
+  },
+  {
+   "ma": "SLK-LECH-BAM",
+   "chot": "[số liệu đi kèm] tệp đổi sau khoá bị phát hiện",
+   "tep": "tools/so_lieu_kem.py",
+   "cu": "    return None if bam(Path(d) / rel) == cu else f\"{rel} đã đổi",
+   "moi": "    return None if cu else f\"{rel} đã đổi",
+   "test": "tests/test_so_lieu_kem_20261222.py"
+  },
+  {
+   "ma": "SLK-THIEU-COT",
+   "chot": "[số liệu đi kèm] tệp đi kèm phải đủ cột",
+   "tep": "tools/so_lieu_kem.py",
+   "cu": "    if thieu:\n        return [\"thiếu cột: \"",
+   "moi": "    if False:\n        return [\"thiếu cột: \"",
+   "test": "tests/test_so_lieu_kem_20261222.py"
+  },
+  {
+   "ma": "SLK-CHUA-SO",
+   "chot": "[số liệu đi kèm] tệp chỉ có tiêu đề chưa phải số liệu",
+   "tep": "tools/so_lieu_kem.py",
+   "cu": "    if not dong:\n        return [\"mới có",
+   "moi": "    if False:\n        return [\"mới có",
+   "test": "tests/test_so_lieu_kem_20261222.py"
+  },
+  {
+   "ma": "SLK-MOT-DONG",
+   "chot": "[số liệu đi kèm] bản trích lại mỗi hồ sơ một dòng",
+   "tep": "tools/so_lieu_kem.py",
+   "cu": "        if \"\" in ma or len(set(ma)) != len(ma):",
+   "moi": "        if \"\" in ma:",
+   "test": "tests/test_so_lieu_kem_20261222.py"
+  },
+  {
+   "ma": "SLK-MA-TRONG",
+   "chot": "[số liệu đi kèm] bản trích lại không có mã trống",
+   "tep": "tools/so_lieu_kem.py",
+   "cu": "        if \"\" in ma or len(set(ma)) != len(ma):",
+   "moi": "        if len(set(ma)) != len(ma):",
+   "test": "tests/test_so_lieu_kem_20261222.py"
+  },
+  {
+   "ma": "SLK-DINH-DANH",
+   "chot": "[số liệu đi kèm] quét định danh tệp đi kèm",
+   "tep": "tools/so_lieu_kem.py",
+   "cu": "    return loi + [f\"có dấu hiệu định danh — {x}\" for x in _kiem_dinh_danh(p)]",
+   "moi": "    return loi",
+   "test": "tests/test_so_lieu_kem_20261222.py"
+  },
+  {
+   "ma": "SLK-KHUNG",
+   "chot": "[số liệu đi kèm] sổ khung mẫu phải có số dương đúng khoá",
+   "tep": "tools/so_lieu_kem.py",
+   "cu": "                                         and _so_duong(r.get(\"gia_tri\")) for r in dong):",
+   "moi": "                                         for r in dong):",
+   "test": "tests/test_so_lieu_kem_20261222.py"
+  },
+  {
+   "ma": "SLK-TONG-HOP",
+   "chot": "[số liệu đi kèm] sổ chọn mẫu phải có dòng tổng hợp",
+   "tep": "tools/so_lieu_kem.py",
+   "cu": "    if \"loai_dong\" in can[\"cot\"] and not any(",
+   "moi": "    if False and not any(",
+   "test": "tests/test_so_lieu_kem_20261222.py"
+  },
+  {
+   "ma": "SLK-DAC-TA-HONG",
+   "chot": "[số liệu đi kèm] đặc tả hỏng thì không im lặng",
+   "tep": "tools/so_lieu_kem.py",
+   "cu": "        return {\"tep\": {}, \"loi\": [f\"không đọc được {TEP_DAC_TA}\"]}",
+   "moi": "        return {\"tep\": {}, \"loi\": []}",
+   "test": "tests/test_so_lieu_kem_20261222.py"
+  },
+  {
+   "ma": "SLK-NHAN-DA-KHOA",
+   "chot": "[số liệu đi kèm] đã khoá thì không nhận thêm tệp",
+   "tep": "tools/so_lieu_kem.py",
+   "cu": "    if _doc_json(d / TEP_KHOA).get(\"status\") == \"LOCKED_FOR_ANALYSIS\":",
+   "moi": "    if False:",
+   "test": "tests/test_so_lieu_kem_20261222.py"
+  },
+  {
+   "ma": "SLK-NHAN-KIEM",
+   "chot": "[số liệu đi kèm] kiểm trước khi chép tệp",
+   "tep": "tools/so_lieu_kem.py",
+   "cu": "        if loi:\n            raise ValueError(f\"{tep.name} chưa đạt: \"",
+   "moi": "        if False:\n            raise ValueError(f\"{tep.name} chưa đạt: \"",
+   "test": "tests/test_so_lieu_kem_20261222.py"
+  },
+  {
+   "ma": "SLK-GIU-BAN-CU",
+   "chot": "[số liệu đi kèm] tệp cũ được giữ lại",
+   "tep": "tools/so_lieu_kem.py",
+   "cu": "            dich.rename(dich.with_name(",
+   "moi": "            dich.unlink() or str(dich.with_name(",
+   "test": "tests/test_so_lieu_kem_20261222.py"
+  },
+  {
+   "ma": "SLK-XOAY",
+   "chot": "[số liệu đi kèm] bản REDCap dạng dài được xoay",
+   "tep": "tools/so_lieu_kem.py",
+   "cu": "            nguon = _xoay_neu_dai(study, nguon, Path(tam))",
+   "moi": "            pass",
+   "test": "tests/test_so_lieu_kem_20261222.py"
+  },
+  {
+   "ma": "CXS-TEP-KEM",
+   "chot": "[số liệu đi kèm] thiếu tệp đi kèm thì không mời khoá",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "    kem = ctx.thieu_tep_kem()\n",
+   "moi": "    kem = []\n",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
+  },
+  {
+   "ma": "CXS-TEP-KEM-NHAC",
+   "chot": "[số liệu đi kèm] nhắc tệp đi kèm từ lúc đưa dữ liệu",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "                                for x in ctx.thieu_tep_kem()), *nhac])",
+   "moi": "                                for x in []), *nhac])",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
+  },
+  {
+   "ma": "CXS-TEP-KEM-NHAN",
+   "chot": "[số liệu đi kèm] tệp đi kèm do máy tự nhận",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "        if ctx.so.cu(ma, [p]) is not False:\n            return Buoc(ma, \"G5\", MAY,",
+   "moi": "        if False:\n            return Buoc(ma, \"G5\", MAY,",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
+  },
+  {
+   "ma": "CXS-TEP-KEM-LOI",
+   "chot": "[số liệu đi kèm] tệp đi kèm bị từ chối là việc của người",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "    if b.ma.startswith(\"G5.nhan_kem\"):",
+   "moi": "    if False:",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
+  },
+  {
+   "ma": "CXS-KY-BA-TRUC",
+   "chot": "[mời ký] lệnh ký sẽ từ chối thì không mời ký",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "        chan = ctx.chan_ky(gate) if ctx.vai_ky(gate) else []\n        if chan:",
+   "moi": "        chan = ctx.chan_ky(gate) if ctx.vai_ky(gate) else []\n        if False:",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
+  },
+  {
+   "ma": "CXS-KY-DO-HONG",
+   "chot": "[mời ký] không đo được ba trục cũng là lý do",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "            return [f\"không kiểm được ba trục: {type(exc).__name__}: {str(exc)[:160]}\"]",
+   "moi": "            return []",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
+  },
+  {
+   "ma": "CXS-KY-TRANG-THAI",
+   "chot": "[mời ký] bị từ chối mà không có lý do thì nêu trạng thái",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "kq[\"theo_truc\"][t]] or [f\"trạng thái {kq['trang_thai']}\"]",
+   "moi": "kq[\"theo_truc\"][t]]",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
+  },
+  {
+   "ma": "CXS-A9-LECH",
+   "chot": "[G8] hồ sơ trước nộp lệch bản thảo thì dựng lại",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "if _can_sinh(ctx, chuoi, \"G8\", [bc, a8]) or ctx.a9_lech():",
+   "moi": "if _can_sinh(ctx, chuoi, \"G8\", [bc, a8]):",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
+  },
+  {
+   "ma": "CXS-A9-VANG",
+   "chot": "[G8] không có hồ sơ trước nộp thì phải dựng",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "        except (OSError, UnicodeDecodeError):\n            return True\n        nay = {\"ban_thao\"",
+   "moi": "        except (OSError, UnicodeDecodeError):\n            return False\n        nay = {\"ban_thao\"",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
+  },
+  {
+   "ma": "CXS-A9-NHAN-XET",
+   "chot": "[G8] hồ sơ trước nộp phải ràng buộc cả bản nhận xét",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "\"bao_cao_phan_bien\": CS.bam_van_ban_tep(self.tep(\"G8_PEER_REVIEW_REPORT_{study}.md\"))}",
+   "moi": "\"bao_cao_phan_bien\": None}",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
+  },
+  {
+   "ma": "CXS-G9-CU",
+   "chot": "[G9] bộ khai báo cũ hơn G8 thì dựng lại",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": " or \"G9\" in ctx.cong_cu_ky():",
+   "moi": ":",
    "test": "tests/test_chay_xuyen_suot_20261222.py"
   }
  ]

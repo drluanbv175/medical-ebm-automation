@@ -293,8 +293,8 @@
    "ma": "QDSK-G7-HIEN-SO",
    "chot": "số G6 in vào bản thảo theo quy ước tiếng Việt sau tự kiểm nguyên văn (hien_so_g6)",
    "tep": "tools/run_g7_auto.py",
-   "cu": "    if isinstance(dong, str):\n        return QDSK.viet_hoa_so(dong)\n    return [QDSK.viet_hoa_so(x) if isinstance(x, str) else x for x in dong]",
-   "moi": "    return dong",
+   "cu": "        return re.sub(r\"= (?=< \\d)\", \"\", QDSK.viet_hoa_so(_DAU_IN_RE.sub(_in_theo_dau, dong)))\n",
+   "moi": "        return dong\n",
    "test": "tests/test_quet_dien_sai_kieu_20261123.py"
   },
   {
@@ -4613,8 +4613,8 @@
    "ma": "N2-BDM-IN-GHI-CHU",
    "chot": "[N2] bản in dùng ghi chú sổ khoá/CAPA thay câu «chưa đạt chuẩn (… 0 việc)»",
    "tep": "tools/buoc_dang_mo.py",
-   "cu": "            viec = ht[\"ghi_chu\"] if vi_so and ht.get(\"ghi_chu\") else viec_tai_khau(g, ht[\"muc\"], pa)\n",
-   "moi": "            viec = viec_tai_khau(g, ht[\"muc\"], pa)\n",
+   "cu": "viec = ht[\"ghi_chu\"] if vi_so and ht.get(\"ghi_chu\") else viec_tai_khau(",
+   "moi": "viec = viec_tai_khau(",
    "test": "tests/test_buoc_dang_mo_doc_capa_mo_lai_20261205.py"
   },
   {

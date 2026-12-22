@@ -21,6 +21,7 @@ import os
 import re
 import sys
 import tempfile
+import textwrap
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
 
@@ -67,6 +68,12 @@ class LoiBieuDo(ValueError):
 
 def nhan(khoa: str, ngon_ngu: str = "vi") -> str:
     return NHAN[khoa]["en" if ngon_ngu == "en" else "vi"]
+
+
+def xuong_dong(chu: str, rong: int) -> str:
+    """Ngắt nhãn dài thành nhiều dòng ở khoảng trắng (không cắt cụt, không bẻ từ) — chữ có sẵn xuống dòng được giữ."""
+    return "\n".join(textwrap.fill(d, rong, break_long_words=False, break_on_hyphens=False) if d else d
+                     for d in str(chu).split("\n"))
 
 
 def kiem_ngon_ngu(ngon_ngu: str) -> str:

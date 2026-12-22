@@ -79,6 +79,7 @@ Nhiệm vụ có điều kiện không áp dụng cho thiết kế ⇒ ghi lý d
 - Công cụ `tools/nhap_lieu_cuc_bo.py` (kiểm, 23/11/2026) — đầu ra của `quan-ly-du-lieu`: đường nhập liệu CỤC BỘ theo từ điển G5 (khi chưa có REDCap), ngang hàng đường Excel/SPSS ở trên; nhận khi `python3 tools/nhap_lieu_cuc_bo.py kiem-nhat-ky --study <mã>` mã 0 và tóm tắt `exports/<mã>/nhap_lieu/NHAP_LIEU_CUC_BO_bang_chung_*.json` ghi nhập kép `DA_GIAI_QUYET_HET`, 0 truy vấn mở, đầu chuỗi nhật ký, băm CSV, dấu vân tay từ điển (KHÔNG giá trị) — bằng chứng `source_data_verification` của `G5_OPERATIONAL_READINESS.json`; bản `_BAN_NHAP` không phải bằng chứng; CSV vẫn đi qua `import_real_dataset.py` như mọi đường khác; không đổi ngưỡng nào của bộ chấm; chốt kiểm `tools/g5_quality_gate.py`; nguyên tắc: kiểm chứng khách quan · đạt chuẩn định trước.
 - Công cụ `tools/nhap_lieu_cuc_bo_web.py` (kiểm, 23/11/2026) — đầu ra của `quan-ly-du-lieu`: giao diện web cục bộ của hệ trên; kiểm chỉ nghe 127.0.0.1 và nhập kép độc lập (người lượt 2 không thấy lượt 1); chốt kiểm `tests/test_nhap_lieu_cuc_bo_web_20261123.py`; nguyên tắc: tôn trọng đối tượng · kiểm soát chất lượng liên tục.
 - Công cụ `tools/nhap_lieu_lap.py` (kiểm, 19/12/2026) — đầu ra của `quan-ly-du-lieu`: biểu mẫu lặp + lớp HIS của hệ nhập liệu cục bộ; nhận khi CSV dạng dài đã tự kiểm qua xoay (0 vi phạm, từng ô khớp bảng rộng), phiếu chỉ khoá khi cấu trúc lặp hợp lệ và lớp HIS đã nạp, `trang-thai` không còn bảng nối HIS quá hạn huỷ 30 ngày; CSV vẫn đi qua `import_real_dataset.py`; không đổi ngưỡng nào của bộ chấm; chốt kiểm `tests/test_nhap_lieu_lap_his_20261219.py`; nguyên tắc: kiểm chứng khách quan · tôn trọng đối tượng.
+- Công cụ `tools/so_lieu_kem.py` (kiểm) — đầu ra của `quan-ly-du-lieu`: mọi tệp số liệu đi kèm mà SAP đọc thêm và mọi dòng số sơ đồ luồng cần đã có, đạt khuôn cột, không định danh TRƯỚC khi mời khoá (`xem --study <mã>` mã 0); bản khoá có SHA-256 từng tệp.
 - Khoá: `python3 tools/lock_analysis_dataset.py --study <mã> --clean-data … --query-log … --lock-date … --sap-version …` + ĐỦ 10 cờ `--confirm-*` (gồm `--confirm-audit-trail-reviewed`) — do NGƯỜI quản lý dữ liệu chạy khi đã kiểm thật
 - Chấm (CLI có GHI báo cáo/checkpoint — chạy sau khi nhiệm vụ xong): `python3 tools/g5_quality_gate.py --study <mã>`;
   trạng thái: `DRAFT_READY_NEEDS_REAL_DATA` → `READY_FOR_CLEANING_NOT_LOCKED` → `READY_FOR_G5_APPROVAL` → `PASS_G5_DATA_LOCKED`.
@@ -164,6 +165,7 @@ trỏ `nguon_bat_dong` = id biên bản đánh giá.
 
 **Giả lập trọn vòng như đề tài thật (15/11/2026):**
 - Dòng «Trạng thái» và lời hướng dẫn của DMP không còn chứa ký hiệu ô trống «[CẦN...]» (G5-AUTO-03 từng đếm là ô chưa điền dù việc đã làm). Lúc khoá: quản lý dữ liệu chốt CẢ dòng trạng thái (ngày + đã xác nhận) và đánh dấu danh sách việc của DMP.
+- **DMP không cũ hơn từ điển (22/12/2026):** G5-AUTO-03 báo «DMP cũ hơn từ điển: …» ⇒ trả về `quan-ly-du-lieu` lập lại PHẦN 1–3 và mẫu nhập liệu theo từ điển mới trước khi kết luận cổng.
 - Lưu đồ dòng người tham gia trong DMP («N = …») là số rút từ dữ liệu khoá — G5 chưa tự điền, quản lý dữ liệu chép từ manifest khoá (khoảng trống đo được, chưa vá).
 
 ## 8. Cấm

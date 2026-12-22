@@ -172,4 +172,6 @@ def test_dau_cuoi_moi_hong_khong_doi_ma_thoat_so_cai_hay_cac_buoc_sau(ky_that, m
     so = json.loads((ky_that / "approval_ledger.json").read_text(encoding="utf-8"))
     assert len(so) == 1 and so[-1]["approver_signature"].startswith("ed1:role:")
     out = capsys.readouterr().out
-    assert "✅ Đã ghi phê duyệt THẬT cho G2" in out and "G2 quality status:" in out   # các bước sau mồi vẫn chạy
+    assert "G2 quality status:" in out   # các bước sau mồi vẫn chạy
+    # 22/12/2026: bản ghi REJECTED phải báo đúng là từ chối, không in «Đã ghi phê duyệt THẬT»
+    assert "Đã ghi QUYẾT ĐỊNH TỪ CHỐI (REJECTED) cho G2" in out and "phê duyệt THẬT" not in out

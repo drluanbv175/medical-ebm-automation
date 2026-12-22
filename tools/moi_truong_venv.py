@@ -64,7 +64,8 @@ DIEM_VAO_CHUOI_CONG = tuple(
     # `chuan_khoa.py kiem-toan` BTM ra CHUA_DAT (venv: DAT), `so_khoa.py chup` thấy «đang khoá —» thay vì G0, G1, G3, và
     # `xac_nhan_lai_cong.py --xac-nhan` ghi báo cáo G0 với G0-AUTO-08 REVIEW («không nạp được từ điển VI→EN»).
     + ["chuan_khoa.py", "so_khoa.py", "xac_nhan_lai_cong.py", "capa.py", "governor_nghien_cuu.py", "nguyen_tac_cong.py",
-       "cua_vao_cong.py", "tieu_chuan_hoan_thien.py", "trinh_ky_cong.py", "dung_goi_ky.py", "he_chat_luong.py"]
+       "cua_vao_cong.py", "tieu_chuan_hoan_thien.py", "trinh_ky_cong.py", "dung_goi_ky.py", "he_chat_luong.py",
+       "chay_xuyen_suot.py"]
 )
 
 

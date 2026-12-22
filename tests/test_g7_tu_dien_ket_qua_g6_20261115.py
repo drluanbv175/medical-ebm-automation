@@ -444,7 +444,8 @@ def test_n16_lien_tuc_song_con_thu_tu_ty_le(tmp_path):
                   "Cox hiệu chỉnh theo các hiệp biến tuoi, bmi: HR = 0,668 (95% CI 0,468–0,954), p = 0,0265",
                   "| `A` | 40 | 22 | 14,25 |", "| `B` | 41 | 15 | chưa đạt trung vị (G6) |", "Log-rank: p = 0,0144",
                   "| `thoi_gian_cho` | 0,873 | 0,801–0,951 | 0,0021 |", "OR cho MỖI 15 đơn vị",
-                  "hai_long ≥ 4: 63/81 = 0,7778 (95% CI 0,6744–0,8552",
+                  # 22/12/2026: tỷ lệ in phần trăm, tự kiểm quy ngược về số của G6
+                  "hai_long ≥ 4: 63/81 = 77,8% (95% CI 67,4–85,5%",
                   "| `thoi_gian_cho` | -0,0187 | -0,0301–-0,0073 | 0,0014 |",
                   "Mô hình đa biến (G6, `G6_table4_multivariate.txt`): [CẦN THỐNG KÊ VIÊN — G6 không chạy mô hình"):
         assert chuoi in nhap, chuoi
@@ -616,7 +617,7 @@ def test_tham_dinh_canh_bao_g6_va_cum_khong_bi_bo_am_tham(tmp_path):
     # (b) Mỗi cảnh báo G6 chép NGUYÊN VĂN trong một ô [CẦN THỐNG KÊ VIÊN …], NGAY dưới số nó gắn với.
     i_hr = _vi_tri(s3, "Cox thô: HR = 0,642")
     assert EPV in s3[i_hr + 1] and s3[i_hr + 1].startswith("[CẦN THỐNG KÊ VIÊN — G6 cảnh báo EPV")
-    i_ty = _vi_tri(s3, "hai_long ≥ 4: 184/184 = 1,0 (95% CI 0,9611–1,0")
+    i_ty = _vi_tri(s3, "hai_long ≥ 4: 184/184 = 100,0% (95% CI 96,1–100,0%")
     assert CB_TY_LE in s3[i_ty + 1] and CB_SCIPY in s3[i_ty + 2]
     i_ord = _vi_tri(s3, "| `thoi_gian_cho` | 0,873 | 0,801–0,951 | 0,0021 |")
     assert s3[i_ord + 1] == "" and CB_ORD in s3[i_ord + 2]

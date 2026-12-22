@@ -1430,8 +1430,12 @@ def evaluate_g4_quality(
             cc_status = "REVIEW"
             cc_evidence = (f"«KQ chính» ở chứng chỉ ({m_kq.group(1).strip()[:60]!r}) khác «Kết cục chính» ở §2 "
                            f"({m_kc.group(1).strip()[:60]!r}) — văn bản ký phải nói cùng một kết cục chính")
+        elif lech_pb := HD.lech_phien_ban(artifact_text):
+            # 22/12/2026 (C1a, L6): người ký đặt bút dưới chứng chỉ in sai số phiên bản SAP
+            cc_status, cc_evidence = "REVIEW", "số phiên bản SAP không trùng nhau: " + "; ".join(lech_pb)
         else:
-            cc_status, cc_evidence = "PASS", "chứng chỉ khoá đã điền, «KQ chính» cùng kết cục với §2"
+            cc_status, cc_evidence = "PASS", ("chứng chỉ khoá đã điền, «KQ chính» cùng kết cục với §2, số phiên bản "
+                                              "trùng tiêu đề SAP")
     # 23/11/2026 (hợp đồng SAP máy đọc, bác sĩ duyệt): văn bản ký phải mang băm của G4_SAP_CONTRACT_<mã>.json — G6/G7
     # đọc hợp đồng thay vì dò chữ SAP, nên chữ ký G4 phải khoá luôn hợp đồng. Hợp đồng thiếu/cũ/lệch văn bản SAP hoặc
     # băm trong chứng chỉ khác ⇒ REVIEW (chưa ký được). Chỉ hiển thị sau khi đã ký (_chi_hien_thi_sau_ky): SAP ký trước
@@ -1450,7 +1454,8 @@ def evaluate_g4_quality(
         "Chứng chỉ khoá SAP (PHẦN 5) đã điền đủ, «KQ chính» khớp §2 và mang băm hợp đồng SAP máy đọc khớp văn bản",
         cc_status,
         cc_evidence,
-        "Điền «KQ chính»/«Phân tích» ở chứng chỉ khoá (PHẦN 5) đúng như §2/§4, rồi chạy "
+        "Điền «KQ chính»/«Phân tích» ở chứng chỉ khoá (PHẦN 5) đúng như §2/§4; số phiên bản ở tiêu đề, bảng thông tin, "
+        "dòng cuối lịch sử và chứng chỉ phải trùng nhau (chứng chỉ tự lấy theo tiêu đề khi chạy lệnh sau), rồi chạy "
         "`python3 tools/hop_dong_sap.py ghi --study <đề tài>` (lập G4_SAP_CONTRACT_<đề tài>.json và ghi băm vào chứng "
         "chỉ khoá) trước khi ký.",
     ))
