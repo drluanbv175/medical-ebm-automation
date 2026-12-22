@@ -25,7 +25,7 @@
 
 ## Giải trình sổ cái phê duyệt
 
-> Bộ sinh `tools/giai_trinh_so_cai.py` · lược đồ `giai_trinh_so_cai/v1` · đo lúc 22/12/2026 16:00 (UTC+7). Không sửa tay — sinh lại bằng `python3 tools/giai_trinh_so_cai.py ghi --study hai-long-benh-nhan-C1a-BVQY175`.
+> Bộ sinh `tools/giai_trinh_so_cai.py` · lược đồ `giai_trinh_so_cai/v1` · đo lúc 23/12/2026 05:15 (UTC+7). Không sửa tay — sinh lại bằng `python3 tools/giai_trinh_so_cai.py ghi --study hai-long-benh-nhan-C1a-BVQY175`.
 
 Sổ cái tại thời điểm lập: 11 bản ghi · dấu chuỗi bản ghi cuối `11427bf1dd9ea672` · chuỗi băm: nguyên vẹn · niêm phong: nguyên vẹn · khoá xác minh: có
 
@@ -44,7 +44,7 @@ Bản ghi cần giải trình: 11 trên 11.
 | 7 | `39ef81cb4586f97a` | G10 | APPROVED | 18/10/2026 09:12 | PI | hết hiệu lực | BI_THAY_THE: đã bị thay bởi bản ghi 929f12c076daa911 (APPROVED, 28/10/2026 19:19); KY_NGOAI_THU_TU: lúc ký, cổng cứng đứng trước chưa có phê duyệt hiệu lực trong sổ cái: G2, G5, G8, G9 — trước mốc chốt thứ tự khâu 29/11/2026 | commit `8d597d34` | không |
 | 8 | `8bcb77a0e012f920` | G4 | APPROVED | 28/10/2026 17:19 | STATISTICIAN | hết hiệu lực | BI_THAY_THE: đã bị thay bởi bản ghi a54738d78940a5e0 (APPROVED, 19/11/2026 04:08); KY_NGOAI_THU_TU: lúc ký, cổng cứng đứng trước chưa có phê duyệt hiệu lực trong sổ cái: G2 — trước mốc chốt thứ tự khâu 29/11/2026 | commit `29943199` | không |
 | 9 | `4c164a4094b0b334` | G10 | REJECTED | 28/10/2026 17:49 | PI | hết hiệu lực | BI_THAY_THE: đã bị thay bởi bản ghi 929f12c076daa911 (APPROVED, 28/10/2026 19:19) | commit `8d597d34` | không |
-| 10 | `929f12c076daa911` | G10 | APPROVED | 28/10/2026 19:19 | PI | hết hiệu lực | NOI_DUNG_DA_DOI: G10_checkpoint.json đã sửa sau khi ký (hiện eabf7a06a462, đã ký c5db2fb3eb8b); KY_NGOAI_THU_TU: lúc ký, cổng cứng đứng trước chưa có phê duyệt hiệu lực trong sổ cái: G2, G5, G8, G9 — trước mốc chốt thứ tự khâu 29/11/2026 | commit `29943199` | **CÓ** |
-| 11 | `a54738d78940a5e0` | G4 | APPROVED | 19/11/2026 04:08 | STATISTICIAN | hết hiệu lực | NOI_DUNG_DA_DOI: G4_A5_SAP_FINAL_hai-long-benh-nhan-C1a-BVQY175.md đã sửa sau khi ký (hiện bc2230e5f1d9, đã ký d854c16f5314); KY_NGOAI_THU_TU: lúc ký, cổng cứng đứng trước chưa có phê duyệt hiệu lực trong sổ cái: G2 — trước mốc chốt thứ tự khâu 29/11/2026 | commit `d03b42d6` | **CÓ** |
+| 10 | `929f12c076daa911` | G10 | APPROVED | 28/10/2026 19:19 | PI | hết hiệu lực | NOI_DUNG_DA_DOI: G10_checkpoint.json đã sửa sau khi ký (hiện a2a1023e43a3, đã ký c5db2fb3eb8b); KY_NGOAI_THU_TU: lúc ký, cổng cứng đứng trước chưa có phê duyệt hiệu lực trong sổ cái: G2, G5, G8, G9 — trước mốc chốt thứ tự khâu 29/11/2026 | commit `29943199` | **CÓ** |
+| 11 | `a54738d78940a5e0` | G4 | APPROVED | 19/11/2026 04:08 | STATISTICIAN | hết hiệu lực | NOI_DUNG_DA_DOI: G4_A5_SAP_FINAL_hai-long-benh-nhan-C1a-BVQY175.md đã sửa sau khi ký (hiện 022d72f9bd81, đã ký d854c16f5314); KY_NGOAI_THU_TU: lúc ký, cổng cứng đứng trước chưa có phê duyệt hiệu lực trong sổ cái: G2 — trước mốc chốt thứ tự khâu 29/11/2026 | commit `d03b42d6` | **CÓ** |
 
 **Rủi ro chữ ký ngủ:** 2 bản ghi (`929f12c076daa911`, `a54738d78940a5e0`) hết hiệu lực CHỈ vì tài liệu đã sửa; đưa tài liệu về đúng bản đã ký thì bộ đọc chuẩn `ledger_approved` công nhận lại (đo bằng mô phỏng trong thư mục tạm). Đóng hẳn rủi ro cần một bản ghi thu hồi (`approve_gate.py --decision REJECTED` trên tài liệu hiện hành) do đúng vai ký — là việc KÝ, trình bằng gói ký riêng; bộ sinh này không ký.

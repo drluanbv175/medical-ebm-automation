@@ -27,17 +27,18 @@
 ## Bằng chứng ký người thật
 | Mã | Tiêu chí | Trạng thái | Bằng chứng |
 |---|---|---|---|
-| G4-HUMAN-01 | Sổ cái có phê duyệt G4 hợp lệ đúng vai trò thống kê/PI | REVIEW | NỘI DUNG ĐÃ ĐỔI SAU KHI DUYỆT — G4_A5_SAP_FINAL_hai-long-benh-nhan-C1a-BVQY175.md hiện có hash bc2230e5f1d9… nhưng bản duyệt gắn với d854c16f5314…. Phải trình lại bản đã sửa cho người duyệt. |
+| G4-HUMAN-01 | Sổ cái có phê duyệt G4 hợp lệ đúng vai trò thống kê/PI | REVIEW | NỘI DUNG ĐÃ ĐỔI SAU KHI DUYỆT — G4_A5_SAP_FINAL_hai-long-benh-nhan-C1a-BVQY175.md hiện có hash 022d72f9bd81… nhưng bản duyệt gắn với d854c16f5314…. Phải trình lại bản đã sửa cho người duyệt. |
 | G4-HUMAN-02 | Mức bảo đảm của khóa ký được nêu đúng (không nói quá) | PASS | ký bằng khóa RIÊNG của nhóm thống kê/PI (scope=role) — có dấu vết tách bạch vận hành, NHƯNG vẫn không chứng minh được người ký khác chủ nhiệm |
 | G4-HUMAN-03 | Thống kê viên ký G4 khác người ký các vai khác (chỉ dấu độc lập) | PASS | reviewer_ref của thống kê viên ký G4 ('TKV-C1A-01') khác mọi bản ký vai khác (1 bản ký: G10/PI) |
 | G4-HUMAN-04 | Bác sĩ/thống kê viên xác nhận đã rà EPV/VIF ở §5 | PASS | gate_params.G4.epv_vif_reviewed=True |
 | G4-HUMAN-05 | Bác sĩ/thống kê viên xác nhận cơ chế dữ liệu thiếu ở §6 | PASS | gate_params.G4.missing_data_mechanism_confirmed=True |
 | G4-HUMAN-06 | Subgroup/đa so sánh xác nhận TIỀN ĐỊNH trước khi khóa dữ liệu (ngày ISO, ký trước khoá hoặc có amendment) | PASS | subgroup đã xác nhận tiền định, mốc thời gian hợp lý (hoặc chưa có data_lock_date để đối chiếu) |
 | G4-HUMAN-07 | reviewed_by_role khớp vai trò bắt buộc của G4 | PASS | gate_params.G4.reviewed_by_role='STATISTICIAN' |
-| G4-HUMAN-08 | Xác nhận G4 của thống kê viên/PI gắn đúng nội dung SAP hiện tại (dấu vân tay) | PASS | xác nhận gắn đúng nội dung hiện tại |
+| G4-HUMAN-08 | Xác nhận G4 của thống kê viên/PI gắn đúng nội dung SAP hiện tại (dấu vân tay) | REVIEW | nội dung đã đổi sau khi xác nhận (dấu lúc xác nhận 7164e3db53eb825f ≠ hiện tại 47354598db6acbfd) — chủ nhiệm đọc lại rồi xác nhận lại |
 
 ## Việc còn lại
 - Thống kê viên/PI tự ký: approve_gate.py --gate G4 --reviewer-role METHODS_STATISTICS_REVIEWER / BIOSTATISTICIAN / STATISTICIAN HOẶC PI / PI_PROJECT_OWNER / PRINCIPAL_INVESTIGATOR
+- Sau khi đọc lại SAP, ghi gate_params.G4.dau_van_tay_chot="47354598db6acbfd" (dấu nội dung PHẦN 3 hiện tại) cùng reviewed_at dạng ISO-8601; sửa SAP sau đó phải xác nhận lại.
 
 ## Nền chuẩn
 | Chuẩn | Phạm vi | Nguồn |

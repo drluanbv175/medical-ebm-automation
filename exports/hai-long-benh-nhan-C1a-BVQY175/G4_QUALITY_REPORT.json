@@ -127,7 +127,7 @@
       "id": "G4-HUMAN-01",
       "label": "Sổ cái có phê duyệt G4 hợp lệ đúng vai trò thống kê/PI",
       "status": "REVIEW",
-      "evidence": "NỘI DUNG ĐÃ ĐỔI SAU KHI DUYỆT — G4_A5_SAP_FINAL_hai-long-benh-nhan-C1a-BVQY175.md hiện có hash bc2230e5f1d9… nhưng bản duyệt gắn với d854c16f5314…. Phải trình lại bản đã sửa cho người duyệt.",
+      "evidence": "NỘI DUNG ĐÃ ĐỔI SAU KHI DUYỆT — G4_A5_SAP_FINAL_hai-long-benh-nhan-C1a-BVQY175.md hiện có hash 022d72f9bd81… nhưng bản duyệt gắn với d854c16f5314…. Phải trình lại bản đã sửa cho người duyệt.",
       "action": "Thống kê viên/PI tự ký: approve_gate.py --gate G4 --reviewer-role METHODS_STATISTICS_REVIEWER / BIOSTATISTICIAN / STATISTICIAN HOẶC PI / PI_PROJECT_OWNER / PRINCIPAL_INVESTIGATOR"
     },
     {
@@ -175,13 +175,14 @@
     {
       "id": "G4-HUMAN-08",
       "label": "Xác nhận G4 của thống kê viên/PI gắn đúng nội dung SAP hiện tại (dấu vân tay)",
-      "status": "PASS",
-      "evidence": "xác nhận gắn đúng nội dung hiện tại",
-      "action": "Sau khi đọc lại SAP, ghi gate_params.G4.dau_van_tay_chot=\"7164e3db53eb825f\" (dấu nội dung PHẦN 3 hiện tại) cùng reviewed_at dạng ISO-8601; sửa SAP sau đó phải xác nhận lại."
+      "status": "REVIEW",
+      "evidence": "nội dung đã đổi sau khi xác nhận (dấu lúc xác nhận 7164e3db53eb825f ≠ hiện tại 47354598db6acbfd) — chủ nhiệm đọc lại rồi xác nhận lại",
+      "action": "Sau khi đọc lại SAP, ghi gate_params.G4.dau_van_tay_chot=\"47354598db6acbfd\" (dấu nội dung PHẦN 3 hiện tại) cùng reviewed_at dạng ISO-8601; sửa SAP sau đó phải xác nhận lại."
     }
   ],
   "pending_actions": [
-    "Thống kê viên/PI tự ký: approve_gate.py --gate G4 --reviewer-role METHODS_STATISTICS_REVIEWER / BIOSTATISTICIAN / STATISTICIAN HOẶC PI / PI_PROJECT_OWNER / PRINCIPAL_INVESTIGATOR"
+    "Thống kê viên/PI tự ký: approve_gate.py --gate G4 --reviewer-role METHODS_STATISTICS_REVIEWER / BIOSTATISTICIAN / STATISTICIAN HOẶC PI / PI_PROJECT_OWNER / PRINCIPAL_INVESTIGATOR",
+    "Sau khi đọc lại SAP, ghi gate_params.G4.dau_van_tay_chot=\"47354598db6acbfd\" (dấu nội dung PHẦN 3 hiện tại) cùng reviewed_at dạng ISO-8601; sửa SAP sau đó phải xác nhận lại."
   ],
   "standards_basis": [
     {
