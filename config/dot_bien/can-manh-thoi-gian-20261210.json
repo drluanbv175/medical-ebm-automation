@@ -72,6 +72,38 @@
    "cu": "        manh: [1, 2, 3, 4, 5, 6, 7]",
    "moi": "        manh: [1, 2, 3, 4]",
    "test": "tests/test_can_manh_thoi_gian_20261210.py"
+  },
+  {
+   "ma": "DB-MANH-TG-THIEU-GIO",
+   "chot": "[cân mảnh] đích test chưa có giờ phải bị nêu tên",
+   "tep": "tools/chia_manh_dot_bien.py",
+   "cu": " - set(doc_thoi_gian(goc)))\n",
+   "moi": " - set(doc_thoi_gian(goc)) - {\"b\"})\n",
+   "test": "tests/test_can_manh_thoi_gian_20261210.py"
+  },
+  {
+   "ma": "DB-MANH-TG-CHI-DO-THIEU",
+   "chot": "[cân mảnh] --chi-thieu chỉ đo đích chưa có giờ",
+   "tep": "tools/chia_manh_dot_bien.py",
+   "cu": "do_thoi_gian(goc, cac_test=con_thieu_gio(goc)).items()",
+   "moi": "do_thoi_gian(goc, cac_test=sorted({m[\"test\"] for m in KDB.doc_so(goc)})).items()",
+   "test": "tests/test_can_manh_thoi_gian_20261210.py"
+  },
+  {
+   "ma": "DB-MANH-TG-GIU-SO-CU",
+   "chot": "[cân mảnh] --chi-thieu giữ nguyên giờ đã có",
+   "tep": "tools/chia_manh_dot_bien.py",
+   "cu": "dict(sorted({**bang[\"giay\"], **moi}.items()))",
+   "moi": "dict(sorted(moi.items()))",
+   "test": "tests/test_can_manh_thoi_gian_20261210.py"
+  },
+  {
+   "ma": "DB-MANH-TG-DICH-YEU-CAU",
+   "chot": "[cân mảnh] đo đúng các đích được yêu cầu",
+   "tep": "tools/chia_manh_dot_bien.py",
+   "cu": " if cac_test is None else list(cac_test)\n",
+   "moi": "\n",
+   "test": "tests/test_can_manh_thoi_gian_20261210.py"
   }
  ]
 }

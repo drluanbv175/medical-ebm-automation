@@ -3,6 +3,7 @@ bác sĩ đọc một phiếu rồi chốt. Chạy bộ sinh và bộ chấm G0/
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import shutil
@@ -17,6 +18,7 @@ import chay_xuyen_suot as CXS  # noqa: E402
 import de_xuat_g0_g1 as DX  # noqa: E402
 import g0_quality_gate as G0Q  # noqa: E402
 import gate_contract as GC  # noqa: E402
+import md2docx_vn  # noqa: E402
 
 BTM = "btm-dtd2-ngoai-tru-BVQY175"
 MA = "PYTEST-de-xuat"
@@ -30,6 +32,57 @@ def _bo_dinh_danh(v):
     if isinstance(v, list):
         return [_bo_dinh_danh(x) for x in v]
     return {k: _bo_dinh_danh(x) for k, x in v.items()} if isinstance(v, dict) else v
+
+
+#: Kết quả một lượt bộ sinh theo (lệnh, nội dung đầu vào) — xem `_sinh_nho`.
+_NHO: dict = {}
+_GIO_RE = re.compile(rb"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?(?:[+-]\d\d:?\d\d|Z)?")
+_SINH_THAT = DX._chay_bo_sinh
+_WORD_THAT = md2docx_vn.markdown_to_docx
+
+
+def _sinh_nho(lenh, noi):
+    """Bộ sinh THẬT, mỗi (lệnh, đầu vào) chạy một lần trong tiến trình; lần sau đặt lại đúng các tệp nó đã ghi.
+
+    Bộ sinh là tiến trình con ~10 giây, các bài dưới đây gọi nó hàng chục lần trên cùng đầu vào: tệp test thành vài phút
+    một lượt, 31 đột biến ⇒ mảnh CI bị huỷ ở phút 60 (22/12/2026). Đầu vào so theo byte của mọi tệp, bỏ mốc giờ và
+    phiếu (bộ sinh không đọc phiếu; phiếu chứa đường dẫn thư mục tạm của từng bài)."""
+    goc_ex = Path(noi) / "exports"
+    truoc = {q.relative_to(goc_ex): q.read_bytes() for q in sorted(goc_ex.rglob("*")) if q.is_file()}
+    h = hashlib.sha256(repr(tuple(lenh)).encode())
+    for q, d in truoc.items():
+        if q.stem == Path(DX.PHIEU.format(study=MA)).stem:
+            continue
+        h.update(q.as_posix().encode() + b"\0" + _GIO_RE.sub(b"", d) + b"\0")
+    khoa = h.hexdigest()
+    if khoa not in _NHO:
+        kq = _SINH_THAT(lenh, noi)
+        sau = {q.relative_to(goc_ex): q.read_bytes() for q in goc_ex.rglob("*") if q.is_file()}
+        _NHO[khoa] = (kq, {q: d for q, d in sau.items() if truoc.get(q) != d}, [q for q in truoc if q not in sau])
+        return kq
+    kq, ghi, bo = _NHO[khoa]
+    for q, d in ghi.items():
+        (goc_ex / q).parent.mkdir(parents=True, exist_ok=True)
+        (goc_ex / q).write_bytes(d)
+    for q in bo:
+        (goc_ex / q).unlink()
+    return kq
+
+
+def _word_nho(van, dich, *a, **k):
+    """Bản Word của phiếu: cùng lời văn (không kể thư mục tạm của từng bài) ⇒ dựng một lần (~2,6 giây) rồi chép."""
+    khoa = ("docx", van.replace(str(Path(dich).parents[2]), ""))
+    if khoa not in _NHO:
+        _WORD_THAT(van, dich, *a, **k)
+        _NHO[khoa] = Path(dich).read_bytes()
+    Path(dich).write_bytes(_NHO[khoa])
+
+
+@pytest.fixture(autouse=True)
+def _dung_lai_ket_qua_bo_sinh(monkeypatch):
+    for ham in (DX.kiem, DX.chot, DX.ap_va_cham):
+        monkeypatch.setitem(ham.__kwdefaults__, "sinh", _sinh_nho)
+    monkeypatch.setattr(md2docx_vn, "markdown_to_docx", _word_nho)
 
 
 @pytest.fixture(scope="module")
@@ -278,7 +331,7 @@ def test_cham_that_khong_dat_thi_hoan_nguyen_tron(goc):
     truoc = _anh(goc)
 
     def sinh(lenh, noi):
-        kq = DX._chay_bo_sinh(lenh, noi)
+        kq = _sinh_nho(lenh, noi)
         if noi == goc and lenh[0] == "run_g1_auto.py":  # trên tệp thật: đề cương sinh ra bị hỏng
             (goc / "exports" / MA / "G1_checkpoint.json").write_text("{}", encoding="utf-8", newline="\n")
         return kq
