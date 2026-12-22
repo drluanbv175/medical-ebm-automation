@@ -712,6 +712,14 @@
    "cu": "\"bao_cao_phan_bien\": CS.bam_van_ban_tep(self.tep(\"G8_PEER_REVIEW_REPORT_{study}.md\"))}",
    "moi": "\"bao_cao_phan_bien\": None}",
    "test": "tests/test_chay_xuyen_suot_20261222.py"
+  },
+  {
+   "ma": "CXS-G9-CU",
+   "chot": "[G9] bộ khai báo cũ hơn G8 thì dựng lại",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": " or \"G9\" in ctx.cong_cu_ky():",
+   "moi": ":",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
   }
  ]
 }

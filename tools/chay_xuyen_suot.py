@@ -1264,7 +1264,9 @@ def buoc_g9(ctx: NguCanh, chuoi: Dict[str, Any]) -> Optional[Buoc]:
         if thieu:  # bộ sinh tự lấy mặc định MỘT tác giả ⇒ phải hỏi trước khi dựng phiếu khai của từng tác giả
             return Buoc("G9.khai_dau", "G9", NGUOI, "cho biết số tác giả và tạp chí định nộp để dựng phiếu khai báo; "
                         "agent ghi hộ vào study_meta.json", chi_tiet=thieu)
-    if _chua_chay(chuoi, "G9") or _can_sinh(ctx, chuoi, "G9", vao):
+    # G8 ký lại sau khi sửa bản thảo ⇒ bộ khai báo cũ hơn G8, dù do agent dựng (không có biên nhận của chuỗi); dựng lại
+    # giữ nguyên lời khai của tác giả ở G9_PUBLICATION_READINESS.json
+    if _chua_chay(chuoi, "G9") or _can_sinh(ctx, chuoi, "G9", vao) or "G9" in ctx.cong_cu_ky():
         return _sinh_cong(ctx, "G9", vao)
     return _trich_dan(ctx, "G9") or viec_cua_cong(ctx, chuoi, "G9")
 

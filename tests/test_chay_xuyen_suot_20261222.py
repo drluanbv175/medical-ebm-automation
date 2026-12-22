@@ -779,6 +779,18 @@ def test_g9_hoi_so_tac_gia_va_mang_tap_chi_tu_g7(ctx):
     assert b.ma == "G9.sinh" and b.lenh[-2:] == ["--target-journal", "Tạp chí T"]
 
 
+def test_g8_ky_lai_thi_bo_khai_bao_g9_duoc_dung_lai_du_khong_co_bien_nhan(ctx):
+    ht = {"ket_luan": "AGENT_CON_VIEC", "viec_he_lam_tiep": ["G9-AUTO-07: cập nhật manifest"]}
+    ctx.bang = _chuoi("G8", G9=_hang("G9", "BLOCKED", hoan_thien=ht))
+    ctx.khoa = (ctx.ghi("k.csv"), "")
+    ctx.ghi("G9_PUBLICATION_READINESS.json", {})
+    ctx.sinh_truoc_khoa, ctx.cong_cu_ky = (lambda _g: False), (lambda: {})
+    assert ctx.buoc().ma == "G9.noi_dung"
+    ctx.cong_cu_ky = lambda: {"G9": "G9 cũ hơn G8"}
+    b = ctx.buoc()
+    assert (b.ma, b.loai) == ("G9.sinh", CXS.MAY)
+
+
 def test_con_muc_nguoi_khai_thi_chua_trinh_lenh_ky(ctx):
     ht = {"ket_luan": "AGENT_XONG_CHO_NGUOI", "muc_ky_nguoi": ["G9-HUMAN-07"],
           "muc_du_kien": [{"id": "G9-AUTO-08", "label": "đọc ngược tờ giấy (chỉ dấu)"}]}
