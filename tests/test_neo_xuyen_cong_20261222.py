@@ -407,6 +407,15 @@ def test_dac_ta_doc_it_o_hon_form_lap_la_loi(goc, bieu_thuc, do):
         assert "mo: " in loi[0] and "creat: 8 ô" in loi[0]
 
 
+def test_so_o_form_lap_duoc_cham_trong_kiem_dac_ta(goc):
+    """Nối dây: lỗi phải tới `kiem_dac_ta`, không chỉ ở hàm riêng."""
+    d = _khoi_tao(goc)
+    ps = _phan_tich()
+    ps[1]["tham_so"]["loc"] = 'dem_co_gt(ho("creat_{k}_gt", 1, 4)) > 0'
+    _ghi_dac_ta(d, ps)
+    assert any("creat: 8 ô" in x for x in _loi(d)), _loi(d)
+
+
 def test_khong_doc_duoc_tu_dien_thi_bao_khong_do_duoc_so_o(goc):
     (_d(goc) / f"G5_REDCap_dictionary_{M}.csv").unlink()
     ds = [{"id": "mo", "tham_so": {"loc": 'dem_co_gt(ho("creat_{k}_gt", 1, 8)) > 0'}}]
