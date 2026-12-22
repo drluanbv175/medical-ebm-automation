@@ -2,8 +2,12 @@
 """Test tools/clinical_checkpoint.py — máy kiểm sổ trạng thái checkpoint lâm sàng/NC."""
 from __future__ import annotations
 
+import json
 import sys
+from datetime import date
 from pathlib import Path
+
+import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 import clinical_checkpoint as CC  # noqa: E402
@@ -190,3 +194,60 @@ def test_format_report_verdict_tra_ve_sua_when_violations():
     violations = CC.validate_entries(entries)
     report = CC.format_report(entries, violations)
     assert report["verdict"] == "TRẢ-VỀ-SỬA"
+
+
+# ── 22/12/2026: nối khối cho cổng đã ký của đề tài nghiên cứu ──────────────────────────────────────────────────────
+MA_DT = "de-tai-gia-so-trang-thai"
+
+
+def _so_ky(out, *ban_ghi):
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "approval_ledger.json").write_text(json.dumps([
+        {"gate_id": g, "decision": qd, "reviewer_role": vai, "timestamp_utc": f"{ngay}T01:00:00+00:00",
+         "reviewer_identity_reference": "Nguyễn Văn Giả"} for g, qd, vai, ngay in ban_ghi]),
+        encoding="utf-8", newline="\n")
+
+
+def test_noi_khoi_cho_cong_da_ky_dat_bo_kiem_cua_hoi_dong(tmp_path):
+    import hoi_dong_cong as HD
+
+    out = tmp_path / MA_DT
+    _so_ky(out, ("G4", "APPROVED", "STATISTICIAN", "2026-12-02"), ("G2", "APPROVED", "PI", "2026-12-01"),
+           ("G2", "APPROVED", "IRB", "2026-12-01"), ("G5", "REJECTED", "PI", "2026-12-03"),
+           ("G10", "APPROVED", "PI", "2026-12-04"))
+    assert CC.cong_da_ky_chua_ghi(out, MA_DT) == ["G2", "G4", "G10"]
+    assert CC.noi_cong_da_ky(out, MA_DT, date(2026, 12, 5)) == ["G2", "G4", "G10"]
+    van = (out / f"SO_TRANG_THAI_{MA_DT}.md").read_text(encoding="utf-8")
+    assert HD._kiem_so_trang_thai(out, MA_DT) == []
+    assert "IRB 2026-12-01, PI 2026-12-01" in van and "Nguyễn Văn Giả" not in van
+    assert "G3 (cỡ mẫu và bộ biến)" in van and "đóng đề tài" in van
+    assert CC.noi_cong_da_ky(out, MA_DT, date(2026, 12, 6)) == []
+    assert (out / f"SO_TRANG_THAI_{MA_DT}.md").read_text(encoding="utf-8") == van
+
+
+def test_noi_khoi_giu_nguyen_khoi_cu_va_khong_noi_len_so_hong(tmp_path):
+    out = tmp_path / MA_DT
+    _so_ky(out, ("G2", "APPROVED", "PI", "2026-12-01"), ("G4", "APPROVED", "PI", "2026-12-02"))
+    p = out / f"SO_TRANG_THAI_{MA_DT}.md"
+    cu = "# Sổ\n\n" + _block(case=f"{MA_DT} — G2", cong="G2", loai="nghiên cứu", ngay="2026-12-01")
+    p.write_text(cu, encoding="utf-8", newline="\n")
+    assert CC.noi_cong_da_ky(out, MA_DT, date(2026, 12, 5)) == ["G4"]
+    assert p.read_text(encoding="utf-8").startswith(cu.rstrip("\n"))
+    hong = "# Sổ\n\n" + _block(case=f"{MA_DT} — G2", cong="G2", loai="nghiên cứu", ngay="hôm qua")
+    p.write_text(hong, encoding="utf-8", newline="\n")
+    with pytest.raises(CC.CheckpointFormatError, match="INVALID_DATE"):
+        CC.noi_cong_da_ky(out, MA_DT, date(2026, 12, 5))
+    assert p.read_text(encoding="utf-8") == hong
+
+
+def test_so_phe_duyet_khong_doc_duoc_khong_phai_chua_ky(tmp_path):
+    out = tmp_path / MA_DT
+    out.mkdir()
+    assert CC.cong_da_ky_chua_ghi(out, MA_DT) == []
+    for hong in ("{hỏng", "{}"):
+        (out / "approval_ledger.json").write_text(hong, encoding="utf-8", newline="\n")
+        with pytest.raises(CC.CheckpointFormatError, match="approval_ledger.json"):
+            CC.cong_da_ky_chua_ghi(out, MA_DT)
+        assert CC._cli_noi(MA_DT, str(tmp_path)) == 1
+    assert CC._cli_noi("khong-co", str(tmp_path)) == 2
+    assert CC._cli_noi(f"../{tmp_path.name}/{MA_DT}", str(tmp_path)) == 2

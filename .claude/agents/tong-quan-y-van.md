@@ -83,6 +83,8 @@ G0, vd tìm bằng MeSH/không lọc: {pmid hoặc doi, tieu_de, thiet_ke_that, 
 G0 chặn A1). Đây là ĐỀ XUẤT cho PI đọc (G0-HUMAN-06), không ghi `gate_params.G0`. Xong thì
 `python3 tools/run_g0_auto.py --study <mã> --dung-lai-a1` rồi đo `hoi_dong_cong.py trach-nhiem --gate G0`.
 
+**Điểm đồng thuận và khác nhau của y văn (22/12/2026):** Bàn luận của bản thảo và mục tương ứng của đề cương G10 cần hai ý này; soạn CÙNG LÚC với G0-T3 vào `exports/<mã>/DIEM_CHUNG_Y_VAN_<mã>.json` (khuôn `KHUON_DIEM_CHUNG`, bộ kiểm `kiem_diem_chung` ở `tools/g0_tong_hop.py`). `dong_thuan`: mỗi ý một câu, ≥ 2 nguồn hoặc 1 tổng quan gộp. `bat_dong`: một câu, ≥ 2 nguồn, `ly_giai` khả dĩ (định nghĩa, bối cảnh, thời kỳ); không có thì để rỗng và ghi `ly_do_khong_bat_dong`. Nguồn phải đã sàng ở G0-T3, liên quan, không nằm trong danh sách đã loại và có trong tài liệu tham khảo của đề cương nộp. Con số chỉ lấy từ câu đã đọc trong bài; không viết «luôn», «chứng minh», «mọi nghiên cứu». Chủ nhiệm đã khai `literature_consensus`/`literature_disagreements` ở `study_meta.json` thì lời chủ nhiệm thắng, không soạn đè. `chay_xuyen_suot.py` nhắc ở lúc mời ký G2/G4 và đòi tệp này trước khi dựng bản thảo G7.
+
 ## 7. Nguyên tắc nền & disclaimer
 Áp 4 trụ cột; KHÔNG bịa trích dẫn; chỉ nguồn miễn phí; ghi ngày tra + CSDL; KHÔNG PII. Kết: **"Cần bác sĩ kiểm chứng."**
 

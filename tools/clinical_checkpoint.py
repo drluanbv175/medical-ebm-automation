@@ -18,6 +18,11 @@ không PII.
 Dùng:
     python tools/clinical_checkpoint.py <file_so_trang_thai.md>
     python tools/clinical_checkpoint.py <file>.md --json
+    python tools/clinical_checkpoint.py --noi-cong-da-ky --study <mã>
+
+22/12/2026: `--noi-cong-da-ky` nối vào sổ trạng thái của ĐỀ TÀI NGHIÊN CỨU một khối cho mỗi cổng có chữ ký APPROVED
+trong `approval_ledger.json` mà sổ chưa có khối. Chỉ chép mốc đã có trong sổ phê duyệt (cổng, vai, ngày ký); chỉ nối
+thêm, không sửa khối cũ, không ghi tên người, không đụng sổ phê duyệt.
 """
 
 from __future__ import annotations
@@ -30,6 +35,7 @@ import re
 # Windows: stdout mặc định cp1252 giết print() tiếng Việt — ép UTF-8 (chốt BH55/R4)
 import sys as _sys_r4
 from dataclasses import dataclass, field
+from datetime import date
 from pathlib import Path
 
 for _s_r4 in (_sys_r4.stdout, _sys_r4.stderr):
@@ -333,6 +339,85 @@ def validate_entries(entries: list[CheckpointEntry]) -> list[Violation]:
     return violations
 
 
+# ── Sổ trạng thái của đề tài nghiên cứu: nối khối cho cổng đã ký ────────────────────────────────────────────────────
+TEP_SO_DE_TAI = "SO_TRANG_THAI_{study}.md"
+TEN_CONG = {"G0": "câu hỏi nghiên cứu", "G1": "thiết kế", "G2": "đạo đức và đăng ký", "G3": "cỡ mẫu và bộ biến",
+            "G4": "kế hoạch phân tích thống kê", "G5": "khoá dữ liệu", "G6": "phân tích", "G7": "bản thảo",
+            "G8": "bình duyệt trước nộp", "G9": "liêm chính tác giả", "G10": "khoá gói phát hành"}
+
+
+def chu_ky_theo_cong(out_dir: Path) -> dict[str, list[dict]]:
+    """{cổng: bản ghi APPROVED} theo thứ tự G0→G10. Chưa có sổ phê duyệt ⇒ rỗng; sổ có mà không đọc được ⇒ ném lỗi
+    (không được hiểu là «chưa ký cổng nào»)."""
+    p = Path(out_dir) / "approval_ledger.json"
+    if not p.is_file():
+        return {}
+    try:
+        ban_ghi = json.loads(p.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        raise CheckpointFormatError(f"không đọc được approval_ledger.json: {type(exc).__name__}") from exc
+    if not isinstance(ban_ghi, list):
+        raise CheckpointFormatError("approval_ledger.json không phải danh sách bản ghi")
+    ra: dict[str, list[dict]] = {}
+    for g in TEN_CONG:
+        ds = [r for r in ban_ghi if isinstance(r, dict) and r.get("decision") == "APPROVED"
+              and str(r.get("gate_id") or r.get("gate") or "").strip() == g]
+        if ds:
+            ra[g] = ds
+    return ra
+
+
+def cong_da_ky_chua_ghi(out_dir: Path, study: str) -> list[str]:
+    """Cổng đã có chữ ký mà sổ trạng thái của đề tài chưa có khối."""
+    p = Path(out_dir) / TEP_SO_DE_TAI.format(study=study)
+    khoi = parse_checkpoint_log(p.read_text(encoding="utf-8")) if p.is_file() else []
+    da_ghi = {(e.cong_vua_qua.split() or [""])[0] for e in khoi if e.case_label.startswith(study)}
+    return [g for g in chu_ky_theo_cong(out_dir) if g not in da_ghi]
+
+
+def noi_cong_da_ky(out_dir: Path, study: str, hom_nay: date | None = None) -> list[str]:
+    """Nối một khối cho mỗi cổng đã ký còn thiếu; trả danh sách cổng vừa ghi. `ngay` là ngày GHI khối (sổ chỉ nối thêm,
+    ngày không lùi); ngày ký nằm trong sản phẩm. Sổ đang có lỗi thì KHÔNG nối đè lên lỗi."""
+    p = Path(out_dir) / TEP_SO_DE_TAI.format(study=study)
+    thieu = cong_da_ky_chua_ghi(out_dir, study)
+    if not thieu:
+        return []
+    cu = p.read_text(encoding="utf-8") if p.is_file() else (
+        f"# Sổ trạng thái đề tài {study}\n\nMỗi cổng một khối, chỉ nối thêm ở cuối (khuôn "
+        "`_SO-TRANG-THAI-CHECKPOINT.md`).\n")
+    hong = validate_entries(parse_checkpoint_log(cu))
+    if hong:
+        raise CheckpointFormatError(f"sổ trạng thái đang có lỗi, sửa trước khi nối: {hong[0].code} — {hong[0].message}")
+    ky, ngay, cong = chu_ky_theo_cong(out_dir), (hom_nay or date.today()).isoformat(), list(TEN_CONG)
+    khoi = []
+    for g in thieu:
+        vai = ", ".join(sorted({f"{r.get('reviewer_role')} {str(r.get('timestamp_utc') or '')[:10]}".strip()
+                                for r in ky[g]}))
+        ke = cong[cong.index(g) + 1] if g != "G10" else ""
+        khoi.append(f"## CHECKPOINT [{ngay}] — đề tài/ca: {study} — {g} {TEN_CONG[g]}\n"
+                    f"- cong_vua_qua:   {g}\n- ngay:           {ngay}\n- loai_nhiem_vu:  nghiên cứu\n"
+                    f"- san_pham_vua_xong: tài liệu {g} đã ký ({vai}) theo approval_ledger.json\n"
+                    "- danh_muc_🔴_con_lai: (không)\n"
+                    f"- buoc_ke:        {f'{ke} ({TEN_CONG[ke]})' if ke else 'đóng đề tài, lưu trữ gói phát hành'}\n"
+                    "- agent_ghi:      so-cai-ghi-nho (máy chép từ sổ phê duyệt)\n")
+    p.write_text(cu.rstrip("\n") + "\n\n" + "\n".join(khoi), encoding="utf-8", newline="\n")
+    return thieu
+
+
+def _cli_noi(study: str | None, exports_root: str) -> int:
+    out = Path(exports_root) / (study or "")
+    if not study or Path(study).name != study or not out.is_dir():
+        print(f"❌ không thấy đề tài: {study}")
+        return 2
+    try:
+        ds = noi_cong_da_ky(out, study)
+    except (CheckpointFormatError, OSError, UnicodeDecodeError) as exc:
+        print(f"❌ {exc}")
+        return 1
+    print(f"Đã nối khối cho cổng đã ký: {', '.join(ds)}" if ds else "Sổ trạng thái đã đủ khối cho mọi cổng đã ký.")
+    return 0
+
+
 def format_report(entries: list[CheckpointEntry], violations: list[Violation]) -> dict:
     return {
         "total_entries": len(entries),
@@ -356,9 +441,17 @@ def format_report(entries: list[CheckpointEntry], violations: list[Violation]) -
 def main() -> int:
     ap = argparse.ArgumentParser(
         description="Kiểm tính toàn vẹn sổ trạng thái checkpoint (schema/cổng/PII).")
-    ap.add_argument("checkpoint_file", help="File .md sổ trạng thái checkpoint")
+    ap.add_argument("checkpoint_file", nargs="?", help="File .md sổ trạng thái checkpoint")
     ap.add_argument("--json", action="store_true")
+    ap.add_argument("--noi-cong-da-ky", action="store_true",
+                    help="nối khối cho cổng đã ký của đề tài nghiên cứu (kèm --study)")
+    ap.add_argument("--study")
+    ap.add_argument("--exports-root", default=str(Path(__file__).resolve().parent.parent / "exports"))
     args = ap.parse_args()
+    if args.noi_cong_da_ky:
+        return _cli_noi(args.study, args.exports_root)
+    if not args.checkpoint_file:
+        ap.error("thiếu tệp sổ trạng thái")
 
     text = open(args.checkpoint_file, encoding="utf-8").read()
     try:

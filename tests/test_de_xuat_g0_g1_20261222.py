@@ -246,6 +246,11 @@ def test_chot_khong_du_loi_xac_nhan_thi_khong_ghi_gi(goc, doi):
     assert _anh(goc) == truoc
 
 
+@pytest.mark.parametrize("go,nhan", [("2999-01-01", False), ("", False), ("31/12/2020", False), ("2020-12-31", True)])
+def test_ngay_tra_phai_la_ngay_that_khong_o_tuong_lai(go, nhan):
+    assert DX._hoi_ngay(lambda _c: go, "WHO ICTRP") == (go if nhan else None)
+
+
 def test_phieu_cu_thi_khong_chot_duoc(goc):
     _phieu(goc)
     dx = _dx(goc)
@@ -253,6 +258,18 @@ def test_phieu_cu_thi_khong_chot_duoc(goc):
     _ghi(goc / "exports" / MA, dx)
     truoc = _anh(goc)
     assert DX.chot(MA, goc, nhap=lambda c: pytest.fail("không được hỏi khi phiếu cũ")) == 1
+    assert _anh(goc) == truoc
+
+
+@pytest.mark.parametrize("tep", ["study_meta.json", "G0_pubmed_raw.json", f"G0_TONG_HOP_BANG_CHUNG_{MA}.json",
+                                 f"G0_KHOANG_TRONG_{MA}.json"])
+def test_doi_nen_bang_chung_sau_khi_in_phieu_thi_phieu_cu(goc, tep):
+    """Bác sĩ đọc phiếu dựng từ nền nào thì chốt đúng nền đó: nền đổi (kể cả đổi chỗ trống) ⇒ phải in lại."""
+    _phieu(goc)
+    p = goc / "exports" / MA / tep
+    p.write_text((p.read_text(encoding="utf-8") if p.is_file() else "{}") + "\n", encoding="utf-8", newline="\n")
+    truoc = _anh(goc)
+    assert DX.chot(MA, goc, nhap=lambda c: pytest.fail("không được hỏi khi nền đã đổi")) == 1
     assert _anh(goc) == truoc
 
 

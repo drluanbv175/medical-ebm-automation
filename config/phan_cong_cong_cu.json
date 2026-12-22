@@ -641,8 +641,18 @@
    "ly_do": "máy tính suy luận lâm sàng tại điểm khám (Bayes, test/treat, NNT); tuyến lâm sàng làm chủ"
   },
   "clinical_checkpoint.py": {
-   "pham_vi": "ngoai_pham_vi",
-   "ly_do": "sổ trạng thái checkpoint ca lâm sàng (Cổng A/B), không thuộc G0–G10"
+   "pham_vi": "nghien_cuu",
+   "chu": "so-cai-ghi-nho",
+   "cong": ["*"],
+   "nhiem_vu": ["G10-T3"],
+   "viec": "kiểm khối checkpoint của sổ trạng thái (đề tài nghiên cứu và ca lâm sàng) và nối khối cho cổng đã ký từ sổ phê duyệt",
+   "nguoi_dung_phu": ["dieu-phoi-nghien-cuu", "dieu-phoi-g10", "dieu-phoi-lam-sang"],
+   "nguoi_kiem": ["tham-dinh-dau-ra"],
+   "chot_kiem": ["tests/test_clinical_checkpoint.py", "tools/hoi_dong_cong.py"],
+   "nguyen_tac": {
+    "tong:dat_chuan": "khối chỉ ghi khi sổ phê duyệt có chữ ký; sổ hỏng thì dừng, không nối đè",
+    "nt:trung_thuc": "chỉ chép mốc đã có (cổng, vai, ngày ký), không ghi tên người, không sửa khối cũ"
+   }
   },
   "so_cong_b.py": {
    "pham_vi": "ngoai_pham_vi",

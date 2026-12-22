@@ -140,7 +140,7 @@ trỏ `nguon_bat_dong` = id biên bản đánh giá.
 - Nhãn đạt KHÔNG mang chữ «ĐỘC LẬP» (HMAC đối xứng).
 
 **Giả lập trọn vòng như đề tài thật (15/11/2026):**
-- `gate_params.G8.primary_outcome` phải là ĐÚNG tên kết cục chính đã chốt ở G1/SAP §2 (G8-AUTO-05 so chuỗi con với dòng «Kết cục chính» của SAP — diễn đạt lại sẽ bị chặn là báo cáo chọn lọc).
+- Kết cục chính ở G8 (22/12/2026): để TRỐNG `gate_params.G8.primary_outcome` thì G8-AUTO-05 tự lấy `gate_params.G1.primary_outcome.name` đã chốt — đừng hỏi lại bác sĩ. Có khai riêng thì phải là ĐÚNG tên đã chốt ở G1/SAP §2 (so chuỗi con với dòng «Kết cục chính» của SAP; khác vị trí dấu ngoặc, mã biến, dấu câu thì không sao, diễn đạt lại sẽ bị chặn là báo cáo chọn lọc). G1 lệch SAP ⇒ vẫn CHẶN: sửa ở G1/G4, không sửa ở G8.
 - Bản nhận xét phản biện phải có TRƯỚC khi sinh A9 (A9 nhúng băm bản nhận xét — G8-AUTO-12b); đủ 5 cờ cover letter ICMJE §IV.B.
 
 ## Tuyên bố chia sẻ dữ liệu đã khai ở G7 — giả lập trọn vòng 8 thiết kế (16/11/2026)

@@ -516,6 +516,15 @@ def rut(out_dir: Path, study: str, meta: Mapping[str, Any]) -> Dict[str, Tuple[A
     # ── G1/G3: sai lệch · hạn chế · tiến độ · khung lý thuyết · tóm tắt đề cương
     _tu_g1_cho_studyspec(out_dir, meta, g1, cong_cu, hd, dat)
 
+    # ── y văn: điểm đồng thuận · khác nhau (agent tong-quan-y-van soạn từ các bài G0-T3 đã sàng; tệp chưa đạt ⇒ trống)
+    import g0_tong_hop as GT  # noqa: PLC0415
+
+    chung, _ = GT.diem_chung(out_dir, study)
+    if not _da_khai(meta, "literature", "consensus"):
+        dat("literature_consensus", chung.get("dong_thuan"), "DIEM_CHUNG_Y_VAN (G0-T3)")
+    if not co_noi_dung(meta.get("conflicting_evidence")) and not _da_khai(meta, "literature", "disagreements"):
+        dat("literature_disagreements", chung.get("bat_dong"), "DIEM_CHUNG_Y_VAN (G0-T3)")
+
     # ── G2: phiên bản đề cương · đồng thuận/miễn · đăng ký · nguy cơ–lợi ích
     dat("protocol_version", g2.get("protocol_version"), "G2 (gate_params.G2.protocol_version)")
     if g2.get("icf_waiver_requested") is True:

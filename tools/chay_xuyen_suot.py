@@ -189,6 +189,8 @@ def chay_that(lenh: Sequence[str], timeout: int = 7200, duyet_chi: Optional[Duye
 BIEN_NHAN_A12 = ("A12_RETRACTION_RECEIPT.json", "A12_METADATA_RECEIPT.json")
 RUT_BAI_XAU = ("retracted", "expression_of_concern", "unresolved")
 GOC_XAU = ("unresolved",)
+#: Lượt kiểm rút bài không lấy được bản ghi thì sau ngần này giờ mới tra lại (đủ thưa để không lắp lại gói mỗi lượt gọi)
+THU_LAI_RUT_BAI_GIO = 12
 
 
 class SoBienNhan:
@@ -505,10 +507,12 @@ class NguCanh:
         """Mọi PMID đề tài đang dẫn: tệp cổng G9 đòi + đề cương (bản lắp, bản nộp) + nguồn các cổng trích + DOI quy về
         PMID."""
         import danh_muc_trich_dan as DMT  # noqa: PLC0415
+        import g0_tong_hop as GT  # noqa: PLC0415
         import run_g10_assemble as G10A  # noqa: PLC0415
 
         tep = [*G10A.tep_phu_a12(self.study, self.out, "G9"), self.tep("DE_CUONG_THONG_NHAT_{study}.md"),
-               self.tep("DE_CUONG_NOP_HOI_DONG_{study}.md")]  # bản nộp dẫn thêm bài ngoài bản lắp; G10 đòi đủ (K6)
+               self.tep("DE_CUONG_NOP_HOI_DONG_{study}.md"),  # bản nộp dẫn thêm bài ngoài bản lắp; G10 đòi đủ (K6)
+               self.tep(GT.TEP_DIEM_CHUNG)]  # G10 in nguồn của điểm đồng thuận/khác nhau vào đề cương lắp cuối
         van = [t.read_text(encoding="utf-8") for t in tep if t.is_file()]
         co = {x for v in van for x in G10A._pmids_from_text(v)}
         co |= set(DMT.pmid_cua_van_ban(*van, *DMT.van_ban_nguon_cong(self.out, self.study, self.meta())))
@@ -530,6 +534,57 @@ class NguCanh:
             else:
                 kq[str(x)] = "khong_biet"
         return kq
+
+    def viec_diem_chung(self) -> List[str]:
+        """Điều còn thiếu để đề cương nêu được điểm đồng thuận và khác nhau của y văn (rỗng = đủ: chủ nhiệm đã khai,
+        hoặc tệp agent soạn đã đạt kiểm)."""
+        import g0_tong_hop as GT  # noqa: PLC0415
+        import quyet_dinh_da_chot as QD  # noqa: PLC0415
+
+        spec, _ = QD.lop_phu(self.meta(), self.out, self.study)
+        lit = spec.get("literature") if isinstance(spec.get("literature"), dict) else {}
+        if QD.co_noi_dung(spec.get("literature_consensus") or lit.get("consensus")) and QD.co_noi_dung(
+                spec.get("literature_disagreements") or spec.get("conflicting_evidence") or lit.get("disagreements")):
+            return []
+        return GT.diem_chung(self.out, self.study)[1] or ["y văn: điểm đồng thuận hoặc khác nhau còn trống"]
+
+    def rut_bai_theo_ma(self) -> Tuple[List[str], List[str], List[str]]:
+        """(chưa kiểm, đã rút hoặc có quan ngại, đã tra mà chưa kết luận được) của mọi định danh đề tài đang dẫn — gồm
+        nguồn chỉ có DOI, thứ mà biên nhận A12 (chỉ nhận PMID) không phủ."""
+        import kiem_rut_bai_trich_dan as KRB  # noqa: PLC0415
+
+        tep = KRB.doc_ket_qua(self.out, self.study)
+        so, a12 = tep.get("ket_qua") or {}, self.ket_qua_trich_dan()
+        try:
+            luc = datetime.fromisoformat(str(tep.get("checked_at")))
+            gio = (datetime.now().astimezone() - luc).total_seconds() / 3600
+        except (TypeError, ValueError):
+            gio = None
+        thu_lai = gio is None or not 0 <= gio < THU_LAI_RUT_BAI_GIO
+        chua: List[str] = []
+        xau: List[str] = []
+        khong_ro: List[str] = []
+        for m in KRB.thu_thap(self.out, self.study):
+            ma = f"pmid:{m['pmid']}" if m["pmid"] else f"doi:{m['doi']}"
+            tt = str((so.get(ma) or {}).get("status") or "")
+            if tt in KRB.DUONG_TINH:
+                # luận cứ của một cổng có thể nêu bài đã rút để giải thích vì sao loại — trục trích dẫn của cổng xét
+                if not str(m["nguon"]).startswith("luận cứ"):
+                    xau.append(ma)
+            elif tt in KRB.CO_PHAN_QUYET or a12.get(str(m["pmid"])) == "sach":
+                continue
+            else:  # «unknown…» = lúc đó không lấy được bản ghi (mất mạng) ⇒ lượt sau tra lại; «unresolved» thì không
+                (chua if not tt or (tt.startswith("unknown") and thu_lai) else khong_ro).append(ma)
+        return chua, xau, khong_ro
+
+    def cong_chua_ghi_so(self) -> List[str]:
+        """Cổng đã ký mà sổ trạng thái chưa có khối. Không đọc được sổ ⇒ ghi «?» để bước máy chạy và nêu đúng lỗi."""
+        import clinical_checkpoint as CC  # noqa: PLC0415
+
+        try:
+            return CC.cong_da_ky_chua_ghi(self.out, self.study)
+        except (CC.CheckpointFormatError, OSError, UnicodeDecodeError):
+            return ["?"]
 
     def vai_ky(self, gate: str) -> List[str]:
         import gate_contract as GC  # noqa: PLC0415
@@ -653,6 +708,9 @@ def buoc_giay(ctx: NguCanh, chuoi: Dict[str, Any]) -> Optional[Buoc]:
         tuoi = buoc_tuoi(ctx, chuoi, sinh_lai=[x for x in CONG_GIAY if x in mo])
         if tuoi:
             return tuoi
+        rut = _rut_bai_theo_ma(ctx, g)  # nguồn chỉ có DOI: Hội đồng không được nhận đề cương dẫn bài đã rút
+        if rut:
+            return rut
         goi = goi_ky(ctx)
         if goi.loai == MAY:
             return goi
@@ -661,6 +719,10 @@ def buoc_giay(ctx: NguCanh, chuoi: Dict[str, Any]) -> Optional[Buoc]:
         b.chi_tiet = [f"gói ký đã dựng: {docx if docx.is_file() else goi.dau_ra[0]}", *b.chi_tiet,
                       *[f"agent phan-tich-thong-ke sửa trước khi có dữ liệu — {x}" for x in loi],
                       *[f"làm được luôn, không chờ dữ liệu — {x}" for x in nguoi]]
+        if ctx.viec_diem_chung():
+            b.chi_tiet.append("trong lúc chờ, agent tong-quan-y-van soạn được: điểm đồng thuận và khác nhau của y văn "
+                              "(chuỗi sẽ đòi trước khi viết bản thảo)")
+        _nhac_rut_bai(ctx, b)
     return b
 
 
@@ -706,7 +768,8 @@ def buoc_de_xuat(ctx: NguCanh, g: str) -> Optional[Buoc]:
         return Buoc("G0.de_xuat", g, AGENT, "agent dieu-phoi-g0 và dieu-phoi-g1 soạn đủ đề xuất câu hỏi, tính khả thi, "
                     "thiết kế và đề cương lõi từ nền bằng chứng đã tra; không ghi vào gate_params", chi_tiet=[
                         "tổng hợp bằng chứng và khoảng trống trước (khuôn ở đầu tools/g0_tong_hop.py): "
-                        f"{DX.GT.TEP_TONG_HOP.format(study=s)}, {DX.GT.TEP_KHOANG_TRONG.format(study=s)}",
+                        f"{DX.GT.TEP_TONG_HOP.format(study=s)}, {DX.GT.TEP_KHOANG_TRONG.format(study=s)}; cùng lúc "
+                        f"soạn điểm đồng thuận và khác nhau của y văn: {DX.GT.TEP_DIEM_CHUNG.format(study=s)}",
                         "khuôn tệp đề xuất: " + dong_lenh(["de_xuat_g0_g1.py", "mau", "--study", s]), f"ghi vào: {tep}",
                         "tự kiểm trước khi chạy lại: " + dong_lenh(["de_xuat_g0_g1.py", "kiem", "--study", s])])
     if not phieu.is_file() or f"`{DX.dau_de_xuat(ctx.out, s)}`" not in phieu.read_text(encoding="utf-8"):
@@ -991,6 +1054,9 @@ def buoc_g7(ctx: NguCanh, chuoi: Dict[str, Any]) -> Optional[Buoc]:
     if _da_khoa(chuoi, "G7"):
         return None
     s = ctx.study
+    thieu = ctx.viec_diem_chung()  # trước bản thảo: Bàn luận dùng, và trích dẫn thêm phải kiểm trước khi G9 chốt gói
+    if thieu:
+        return _viec_diem_chung(ctx, "G7", thieu)
     dg, a8, kq = ctx.tep("G6_DIEN_GIAI_{study}.md"), ctx.tep("G7_A8_MANUSCRIPT_{study}.md"), \
         ctx.out / "G6_SAP_ket_qua.json"
     vao = [kq, dg]
@@ -1051,6 +1117,51 @@ def _xet_trich_dan(ctx: NguCanh, b: Buoc, ra: str) -> Optional[Buoc]:
                 (ctx.out / t).write_bytes(d)
     return Buoc(b.ma, b.cong, LOI, "chưa tra được trích dẫn (mạng hoặc cấu hình nguồn) — chạy lại nơi có mạng, chưa "
                 "được coi là sạch", b.lenh, _duoi(ra, 4))
+
+
+def _viec_diem_chung(ctx: NguCanh, gate: str, thieu: Sequence[str]) -> Buoc:
+    import g0_tong_hop as GT  # noqa: PLC0415
+
+    return Buoc(f"{gate}.diem_chung", gate, AGENT, "agent tong-quan-y-van soạn điểm đồng thuận và khác nhau của y văn "
+                "từ các bài đã sàng ở G0, rồi chạy lại", chi_tiet=[
+                    f"ghi vào: {ctx.tep(GT.TEP_DIEM_CHUNG)}", f"khuôn: {GT.KHUON_DIEM_CHUNG}", *list(thieu)[:12]])
+
+
+def _rut_bai_theo_ma(ctx: NguCanh, gate: str) -> Optional[Buoc]:
+    """Kiểm rút bài cho định danh chưa có kết luận nào (nhất là nguồn chỉ có DOI). Đã tra mà nguồn không trả lời được
+    thì KHÔNG lặp lại, cũng không coi là sạch: nêu ra ở chỗ người ký."""
+    chua, da_rut, _ = ctx.rut_bai_theo_ma()
+    if da_rut:
+        return Buoc(f"{gate}.trich_dan_xau", gate, AGENT, "có trích dẫn đã bị rút hoặc có quan ngại — agent "
+                    "kiem-chung-trich-dan xử lý từng mục", chi_tiet=da_rut)
+    if not chua:
+        return None
+    ra = ctx.tep("KIEM_RUT_BAI_TRICH_DAN_{study}.json")
+    vao = [p for p in (ctx.tep("DE_CUONG_NOP_HOI_DONG_{study}.md"), ctx.tep("DE_CUONG_THONG_NHAT_{study}.md"),
+                       ctx.tep("A12_CITATION_VERIFICATION_{study}.md")) if p.is_file()]
+    return Buoc(f"{gate}.rut_bai_theo_ma", gate, MAY, f"kiểm rút bài {len(chua)} nguồn chưa kiểm, gồm nguồn chỉ có "
+                "DOI", ["kiem_rut_bai_trich_dan.py", "--study", ctx.study, "--ghi"], dau_vao=vao, dau_ra=[ra])
+
+
+def _so_trang_thai(ctx: NguCanh) -> Optional[Buoc]:
+    """Sổ trạng thái của đề tài chép đủ mốc các cổng đã ký — máy chép từ sổ phê duyệt, không nhờ agent gõ tay."""
+    thieu = ctx.cong_chua_ghi_so()
+    if not thieu:
+        return None
+    import clinical_checkpoint as CC  # noqa: PLC0415
+
+    return Buoc("G10.so_trang_thai", "G10", MAY, f"ghi sổ trạng thái cho cổng đã ký: {', '.join(thieu)}",
+                ["clinical_checkpoint.py", "--noi-cong-da-ky", "--study", ctx.study],
+                dau_vao=[ctx.out / "approval_ledger.json"], dau_ra=[ctx.tep(CC.TEP_SO_DE_TAI)])
+
+
+def _nhac_rut_bai(ctx: NguCanh, b: Buoc) -> Buoc:
+    """Trước khi người ký: nói rõ nguồn nào đã tra mà chưa kết luận được — «không biết» không phải «chưa bị rút»."""
+    ro = ctx.rut_bai_theo_ma()[2]
+    if ro and b.loai == NGUOI:
+        b.chi_tiet.append(f"{len(ro)} nguồn đã tra mà chưa kết luận được rút bài hay chưa (tra tay nếu còn dẫn): "
+                          + ", ".join(ro[:8]))
+    return b
 
 
 def _goi_phan_bien(ctx: NguCanh, vong: int, chi_tham_tra: bool = False) -> Buoc:
@@ -1126,13 +1237,23 @@ def buoc_g10(ctx: NguCanh, chuoi: Dict[str, Any]) -> Optional[Buoc]:
     tuoi = buoc_tuoi(ctx, chuoi)  # cổng khoá lên phiên bản mới SAU khi đã ký ⇒ đo lại trước khi lắp gói
     if tuoi:
         return tuoi
+    thieu = ctx.viec_diem_chung()
+    if thieu:
+        return _viec_diem_chung(ctx, "G10", thieu)
+    rut = _rut_bai_theo_ma(ctx, "G10")
+    if rut:
+        return rut
+    so = _so_trang_thai(ctx)  # gói phát hành phải thấy đủ mốc các cổng đã ký
+    if so:
+        return so
     sr = ctx.out / "G10_RELEASE_READINESS.json"
-    vao = [ctx.out / "G9_checkpoint.json"] + ([sr] if sr.is_file() else [])
+    vao = [ctx.out / "G9_checkpoint.json", *[p for p in (sr, ctx.tep("KIEM_RUT_BAI_TRICH_DAN_{study}.json"))
+                                             if p.is_file()]]
     khai = ctx.dau_khai("G10")
     if _chua_chay(chuoi, "G10") or ctx.so.cu("G10.sinh", vao, khai) is not False:
         return Buoc("G10.sinh", "G10", MAY, "lắp gói phát hành", ["run_g10_assemble.py", "--study", ctx.study],
                     dau_vao=vao, dau_ra=[ctx.out / "G10_checkpoint.json"], khai=khai)
-    return viec_cua_cong(ctx, chuoi, "G10")
+    return _nhac_rut_bai(ctx, viec_cua_cong(ctx, chuoi, "G10"))
 
 
 KHAU = (buoc_giay, buoc_g5, buoc_g6, buoc_g7, buoc_g8, buoc_g9, buoc_g10)
@@ -1148,6 +1269,9 @@ def ke_tiep(ctx: NguCanh, chuoi: Dict[str, Any]) -> Buoc:
         b = khau(ctx, chuoi)
         if b is not None:
             return b
+    so = _so_trang_thai(ctx)  # mốc G10 chỉ có sau chữ ký cuối
+    if so:
+        return so
     return Buoc("XONG", "G10", XONG, "mọi cổng G0–G10 đã khoá",
                 chi_tiet=["kiểm khoá đề tài: " + dong_lenh(["khoa_de_tai.py", "--study", ctx.study])])
 
@@ -1209,6 +1333,8 @@ def sau_khi_chay(ctx: NguCanh, b: Buoc, ma: int, ra: str) -> Optional[Buoc]:
         return None  # phân tích lỗi đã ghi trong sổ kết quả: vòng sau trình đúng từng mục
     if b.ma.endswith(".trich_dan"):
         return _xet_trich_dan(ctx, b, ra)
+    if b.ma.endswith(".rut_bai_theo_ma") and ma in (1, 2) and not ctx.rut_bai_theo_ma()[0]:
+        return None  # 1 = có bài bị rút (vòng sau giao agent) · 2 = còn nguồn chưa kết luận được (nêu ở chỗ người ký)
     if b.ma in ("G7.sinh", "G9.sinh", "G10.sinh") and ma == 2 and b.dau_ra and all(p.is_file() for p in b.dau_ra):
         return None  # tài liệu đã dựng, còn chỗ trống hoặc lời khai: vòng sau đọc bảng trách nhiệm và trình đúng người
     if b.ma == "G6.tai_chay" and ma == 1:

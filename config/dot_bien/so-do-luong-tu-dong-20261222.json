@@ -149,7 +149,7 @@
    "ma": "G8K-MA-BIEN",
    "chot": "mã biến trong ngoặc không làm lệch kết cục chính",
    "tep": "tools/g8_quality_gate.py",
-   "cu": "t = re.sub(r\"\\((?:biến|variable)\\s+[\\w`*]+\\)\", \" \", _nfc(text).casefold())",
+   "cu": "t = re.sub(r\"\\((?:biến|variable)\\s+[\\w`*]+\\s*([,;)])\", r\" \\1 \", _nfc(text).casefold())",
    "moi": "t = _nfc(text).casefold()",
    "test": "tests/test_g8_khoa_he_20261208.py"
   },
@@ -157,8 +157,8 @@
    "ma": "G8K-NGOAC-HET",
    "chot": "ngoặc mang nội dung vẫn được so",
    "tep": "tools/g8_quality_gate.py",
-   "cu": "r\"\\((?:biến|variable)\\s+[\\w`*]+\\)\"",
-   "moi": "r\"\\([^()]*\\)\"",
+   "cu": "r\"\\((?:biến|variable)\\s+[\\w`*]+\\s*([,;)])\", r\" \\1 \"",
+   "moi": "r\"\\([^()]*\\)\", \" \"",
    "test": "tests/test_g8_khoa_he_20261208.py"
   },
   {

@@ -39,6 +39,7 @@ class Ctx(CXS.NguCanh):
         self.pmid, self.bang = [], _chuoi()
         self.cong_thuc = ([], 0)
         self.truoc, self.mau = ([], []), {".xlsx": True, ".sav": True}
+        self.thieu_y_van, self.rut_bai, self.thieu_so = [], ([], [], []), []
         self.da_goi = []
 
     def ghi(self, ten, noi_dung="x"):
@@ -65,11 +66,20 @@ class Ctx(CXS.NguCanh):
     def sai_nhap_lieu(self):
         return self.nguong
 
+    def cong_chua_ghi_so(self):
+        return self.thieu_so
+
     def pmid_can_kiem(self):
         return self.pmid
 
     def kiem_truoc_du_lieu(self):
         return self.truoc
+
+    def viec_diem_chung(self):
+        return self.thieu_y_van
+
+    def rut_bai_theo_ma(self):
+        return self.rut_bai
 
     def cong_thuc_phai_sinh(self):
         return self.cong_thuc

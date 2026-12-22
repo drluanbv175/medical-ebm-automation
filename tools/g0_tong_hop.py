@@ -15,7 +15,11 @@ bộ sinh A1 chỉ TRÌNH BÀY:
     trong nước không lập chỉ mục PubMed), phát biểu khoảng trống 1–2 câu + loại, mức tính mới + ý nghĩa, trạng thái
     từng nguồn tra, nháp lý do FINER (F và E BẮT BUỘC để PI quyết — máy/agent không tự đánh giá khả thi/đạo đức).
 
-Cả hai là ĐỀ XUẤT: nơi chốt vẫn là `study_meta.json → gate_params.G0` do PI ghi. Mô-đun thuần — không gọi mạng, không
+Tệp thứ ba, `DIEM_CHUNG_Y_VAN_<mã>.json` (22/12/2026, `tong-quan-y-van` soạn cùng lúc với T3), nêu các nguồn đã sàng
+ĐỒNG THUẬN ở điểm nào và KHÁC NHAU ở điểm nào, vì sao — hai mục mà đề cương và gói phát hành G10 bắt buộc có. Tên tệp
+không mang tiền tố của cổng nên không thuộc nội dung khoá G0. Khuôn: `KHUON_DIEM_CHUNG`.
+
+Cả ba là ĐỀ XUẤT: nơi chốt vẫn là `study_meta.json → gate_params.G0` do PI ghi. Mô-đun thuần — không gọi mạng, không
 ghi tệp; `kiem_*` trả danh sách lỗi CẤU TRÚC (rỗng = đạt), đúng/sai nội dung khoa học do đánh giá chéo bảo đảm.
 Cần bác sĩ kiểm chứng.
 """
@@ -37,6 +41,14 @@ SCHEMA_TONG_HOP = "g0/tong_hop_bang_chung/v1"
 #: `g0_quality_gate.TIEU_CHI_CHUAN_MOI`).
 SCHEMA_KHOANG_TRONG = "g0/khoang_trong/v2"
 SCHEMA_KHOANG_TRONG_CU = ("g0/khoang_trong/v1",)
+
+TEP_DIEM_CHUNG = "DIEM_CHUNG_Y_VAN_{study}.json"
+SCHEMA_DIEM_CHUNG = "de_tai/diem_chung_y_van/v1"
+KHUON_DIEM_CHUNG = (
+    '{"schema": "de_tai/diem_chung_y_van/v1", "nguoi_soan": "tong-quan-y-van", "ngay_soan": "YYYY-MM-DD", '
+    '"dong_thuan": [{"y": "một câu", "nguon": ["pmid:…", "doi:10.…"]}], '
+    '"bat_dong": [{"y": "một câu", "ly_giai": "lý giải khả dĩ", "nguon": ["pmid:…", "pmid:…"]}], '
+    '"ly_do_khong_bat_dong": "chỉ khi bat_dong rỗng"}')
 
 LIEN_QUAN = ("truc_tiep", "gian_tiep", "khong")
 NHAN_LIEN_QUAN = {"truc_tiep": "trực tiếp", "gian_tiep": "gián tiếp", "khong": "không liên quan"}
@@ -465,6 +477,114 @@ def pmid_da_sang(du_lieu_t3: Any) -> List[str]:
             if _PMID.match(pm):
                 ra.add(pm)
     return sorted(ra)
+
+
+_TONG_QUAN_GOP = re.compile(r"tổng quan hệ thống|phân tích gộp|systematic review|meta-analys", re.I)
+
+
+def _nguon_da_sang(du_lieu_t3: Any) -> Dict[str, Dict[str, Any]]:
+    """{khoá «pmid:/doi:» → bản ghi T3} của mọi bài đã sàng (nền G0 + nguồn bổ sung)."""
+    import danh_muc_trich_dan as DMT  # noqa: PLC0415
+
+    ra: Dict[str, Dict[str, Any]] = {}
+    for bang in ("sang_loc", "nguon_bo_sung"):
+        ds = du_lieu_t3.get(bang) if isinstance(du_lieu_t3, dict) else None
+        for bai in ds if isinstance(ds, list) else []:
+            if isinstance(bai, dict):
+                ra.update({k: bai for k in DMT.khoa_cua(bai)})
+    return ra
+
+
+def _tham_chieu(out_dir: Path, study: str) -> Optional[set]:
+    """Định danh được phép dẫn: TLTK của đề cương nộp; chưa có thì danh mục trích dẫn; chưa có cả hai ⇒ None."""
+    import danh_muc_trich_dan as DMT  # noqa: PLC0415
+
+    nop = Path(out_dir) / f"DE_CUONG_NOP_HOI_DONG_{study}.md"
+    tach = DMT.tach_tltk(nop.read_text(encoding="utf-8")) if nop.is_file() else None
+    if tach is not None:
+        return {k for dong in tach[0].values() for k in DMT.dinh_danh(dong)}
+    return set(DMT.trich_dan(out_dir, study)) or None
+
+
+def kiem_diem_chung(du_lieu: Any, du_lieu_t3: Any, loai_bo: Iterable[str] = (),
+                    tham_chieu: Optional[Iterable[str]] = None) -> List[str]:
+    """Lỗi của `DIEM_CHUNG_Y_VAN_<mã>.json` (rỗng = đạt). Mỗi ý phải dựa trên bài T3 ĐÃ SÀNG là liên quan, chưa bị chủ
+    nhiệm loại khỏi danh mục, và có trong tài liệu tham khảo của đề cương (`tham_chieu`, nếu đã có — trục trích dẫn
+    xuyên cổng đòi đúng điều đó). «Đồng thuận»/«khác nhau» cần ít nhất hai nguồn; một tổng quan hệ thống đã gộp nhiều
+    nghiên cứu thì đủ cho đồng thuận. Đúng/sai nội dung khoa học do đánh giá chéo bảo đảm."""
+    nhan = "điểm chung y văn"
+    if not isinstance(du_lieu, dict):
+        return [f"{nhan}: không phải object JSON"]
+    loi: List[str] = []
+    _kiem_dau(du_lieu, SCHEMA_DIEM_CHUNG, nhan, loi)
+    da_sang, bo = _nguon_da_sang(du_lieu_t3), set(loai_bo)
+    if not da_sang:
+        loi.append(f"{nhan}: chưa có bài nào đã sàng ở tổng hợp G0-T3 — soạn tổng hợp trước")
+    for khoa, ten in (("dong_thuan", "điểm đồng thuận"), ("bat_dong", "điểm khác nhau")):
+        ds = du_lieu.get(khoa)
+        if not isinstance(ds, list):
+            loi.append(f"{nhan}: «{khoa}» phải là danh sách")
+            continue
+        if not ds and khoa == "dong_thuan":
+            loi.append(f"{nhan}: «dong_thuan» cần ít nhất một ý — y văn chưa đồng thuận điểm nào thì viết đúng câu đó, "
+                       "kèm các nguồn đã đọc")
+        if not ds and khoa == "bat_dong" and not _chuoi(du_lieu.get("ly_do_khong_bat_dong")):
+            loi.append(f"{nhan}: «bat_dong» rỗng thì phải nêu «ly_do_khong_bat_dong»")
+        for i, muc in enumerate(ds, 1):
+            muc = muc if isinstance(muc, dict) else {}
+            y = _chuoi(muc.get("y"))
+            if not y:
+                loi.append(f"{nhan}: {ten} {i} thiếu «y»")
+            elif _TUYET_DOI.search(y):
+                loi.append(f"{nhan}: {ten} {i} có khẳng định tuyệt đối không chiến lược tìm nào chứng minh được")
+            if khoa == "bat_dong" and not _chuoi(muc.get("ly_giai")):
+                loi.append(f"{nhan}: {ten} {i} thiếu «ly_giai» (lý giải khả dĩ của sự khác nhau)")
+            nguon = [str(x).strip().lower() for x in muc["nguon"]] if isinstance(muc.get("nguon"), list) else []
+            la = [x for x in nguon if x not in da_sang]
+            lac = [x for x in nguon if x in da_sang and da_sang[x].get("lien_quan") == "khong"]
+            da_loai = [x for x in nguon if x in bo]
+            ngoai = [x for x in nguon if x in da_sang and x not in bo and tham_chieu is not None
+                     and x not in set(tham_chieu)]
+            for ds_loi, ly in ((la, "chưa sàng ở tổng hợp G0-T3"), (lac, "đã sàng là không liên quan"),
+                               (da_loai, "đã bị loại khỏi danh mục trích dẫn"),
+                               (ngoai, "chưa có trong tài liệu tham khảo của đề cương")):
+                if ds_loi:
+                    loi.append(f"{nhan}: {ten} {i} dẫn nguồn {ly}: {', '.join(ds_loi[:5])}")
+            bai = {id(da_sang[x]) for x in nguon if x in da_sang}
+            gop = khoa == "dong_thuan" and any(_TONG_QUAN_GOP.search(_chuoi(da_sang[x].get("thiet_ke_that")))
+                                               for x in nguon if x in da_sang)
+            if len(bai) < 2 and not gop:
+                loi.append(f"{nhan}: {ten} {i} cần ít nhất hai nguồn (khoá «pmid:…» hoặc «doi:10.…»)")
+    _quet_pii(nhan, du_lieu, loi)
+    return loi
+
+
+def _nguon_in(nguon: Iterable[Any]) -> str:
+    pm = [str(x).split(":", 1)[1] for x in nguon if str(x).lower().startswith("pmid:")]
+    do = [str(x) for x in nguon if str(x).lower().startswith("doi:")]
+    return "; ".join([f"PMID {x}" for x in pm] + do)
+
+
+def diem_chung(out_dir: Path, study: str) -> Tuple[Dict[str, str], List[str]]:
+    """({"dong_thuan", "bat_dong"} đã viết thành câu kèm nguồn, lỗi). Tệp vắng, hỏng hoặc chưa đạt ⇒ ({}, lỗi) — không
+    bao giờ trả nội dung chưa kiểm được."""
+    import danh_muc_trich_dan as DMT  # noqa: PLC0415
+
+    du_lieu, loi_doc = doc(out_dir, TEP_DIEM_CHUNG, study)
+    if du_lieu is None:
+        return {}, [loi_doc or f"chưa có {TEP_DIEM_CHUNG.format(study=study)}"]
+    t3, loi_t3 = doc(out_dir, TEP_TONG_HOP, study)
+    loi = ([loi_t3] if loi_t3 else []) + kiem_diem_chung(
+        du_lieu, t3, DMT.loai_bo(out_dir, study), _tham_chieu(out_dir, study))
+    if loi:
+        return {}, loi
+
+    def cau(muc: Dict[str, Any]) -> str:
+        ly = f" — {_chuoi(muc.get('ly_giai')).rstrip('.')}" if _chuoi(muc.get("ly_giai")) else ""
+        return f"{_chuoi(muc['y']).rstrip('.')}{ly} ({_nguon_in(muc['nguon'])})."
+
+    khac = " ".join(cau(m) for m in du_lieu["bat_dong"]) or _chuoi(du_lieu.get("ly_do_khong_bat_dong"))
+    return {"dong_thuan": " ".join(cau(m) for m in du_lieu["dong_thuan"]), "bat_dong": khac}, []
 
 
 def _kiem_ly_do_robinson(du_lieu: Dict[str, Any], nhan: str, loi: List[str],

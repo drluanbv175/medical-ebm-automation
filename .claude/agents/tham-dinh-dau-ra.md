@@ -265,6 +265,7 @@ Phân công máy đọc ở `config/phan_cong_cong_cu.json` (repo y khoa), đo C
 - Công cụ `tools/kiem_dot_bien_dinh_ky.py` (kiểm) — đầu ra của `dieu-phoi-nghien-cuu`: báo cáo đột biến định kỳ không có đột biến sống sót; chốt kiểm `tests/test_kiem_dot_bien_dinh_ky_20261123.py`; nguyên tắc: kiểm soát chất lượng liên tục.
 - Công cụ `tools/chia_manh_dot_bien.py` (kiểm) — đầu ra của `dieu-phoi-nghien-cuu`: mọi mảnh của job dot-bien xanh và hợp các mảnh phủ kín sổ đột biến (job gom dot-bien đỏ khi một mảnh đỏ, bị huỷ hay bỏ qua); chốt kiểm `tests/test_chia_manh_dot_bien_20261207.py`; nguyên tắc: kiểm soát chất lượng liên tục.
 - Công cụ `tools/chay_xuyen_suot.py` (kiểm) — đầu ra của `dieu-phoi-nghien-cuu`: chuỗi dừng đúng một việc kế tiếp; không khâu nào chạy khi khâu trước còn việc; không có chữ ký, xác nhận hay lượt gọi API có phí nào do máy tự làm; chốt kiểm `tests/test_chay_xuyen_suot_20261222.py`; nguyên tắc: đạt chuẩn định trước.
+- Công cụ `tools/clinical_checkpoint.py` (kiểm) — đầu ra của `so-cai-ghi-nho`: mọi cổng đã ký trong sổ phê duyệt có khối; khối cũ không bị sửa; không có tên người; sổ hỏng thì dừng, không nối đè; chốt kiểm `tests/test_clinical_checkpoint.py`; nguyên tắc: đạt chuẩn định trước.
 - Công cụ `tools/dung_goi_ky.py` (kiểm) — đầu ra của `dieu-phoi-nghien-cuu`: gói ký chỉ xuất khi mọi khâu trước đạt; không có mục ký giả đủ; chốt kiểm `tests/test_dung_goi_ky_20261123.py`; nguyên tắc: đạt chuẩn định trước.
 
 ## BƯỚC TỰ KIỂM — trước khi trả đầu ra
