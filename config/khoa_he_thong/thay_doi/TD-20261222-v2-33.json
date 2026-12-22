@@ -1,0 +1,31 @@
+{
+ "ma": "TD-20261222-v2-33",
+ "phien_ban": 2,
+ "luc": "2026-12-22T13:05:41Z",
+ "ly_do": "Bộ hồ sơ nộp xuất từ Word thật còn trang trắng, bìa tràn hai trang, khối ký tách trang và số điện thoại mất số 0 đầu; sửa ở cửa ra chung, kèm 14 test và 16 đột biến. Kiểm vỏ gói Word chuyển từ lxml sang defusedxml để không kéo thư viện ngoài danh sách vào chuỗi cổng (CI đỏ ở test nền mảnh 4).",
+ "tep": [
+  "tools/chuan_trinh_bay.py",
+  "tools/md2docx_vn.py",
+  "tools/ho_so_hdd_bvqy175.py",
+  "tools/quet_dien_sai_kieu.py",
+  "tests/test_dan_trang_ho_so_nop_20261222.py",
+  "config/dot_bien/dan-trang-ho-so-nop-20261222.json",
+  "config/dot_bien_dinh_ky.json",
+  "config/dot_bien_thoi_gian.json"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "28746a0d1a5e2e700e65041da1840db54d76305a"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "e6cd2b61b56247d8fb418a123fcd53d21ce0a7eb"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}
