@@ -327,6 +327,9 @@ def test_chuoi_giao_agent_soan_roi_may_in_phieu_roi_bac_si_chot(goc):
     _, b = _buoc(goc)
     assert (b.ma, b.loai) == ("G0.chot", CXS.NGUOI) and f"chot --study {MA}" in " ".join(b.chi_tiet)
     assert ".docx" in " ".join(b.chi_tiet)
+    tep.write_bytes(tep.read_bytes() + b"\n")  # đề xuất đổi sau khi in phiếu ⇒ in lại, không mời chốt trên phiếu cũ
+    _, b = _buoc(goc)
+    assert (b.ma, b.loai) == ("G0.phieu", CXS.MAY)
 
 
 def test_chua_co_nen_bang_chung_thi_khong_doi_agent_doan(goc):
