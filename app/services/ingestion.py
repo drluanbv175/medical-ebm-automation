@@ -47,7 +47,7 @@ _MAX_CONSECUTIVE_ERRORS = 3  # nguồn lỗi liên tục (vd outage/503 diện r
 _SLOW_QUERY_THRESHOLD_SEC = 10.0
 
 _DISCOVERY_CORE = {"pubmed", "europepmc", "crossref"}
-_SAFETY_FEEDS = {"feed_fda_medwatch", "feed_fda_recalls", "feed_mhra_dsu"}
+_SAFETY_FEEDS = {"feed_fda_medwatch", "feed_fda_recalls", "feed_fda_dsc", "feed_mhra_dsu", "feed_ema_dhpc"}
 # Nguồn TĂNG CƯỜNG tuỳ chọn — thêm 22/09/2026, đo được bằng đọc mã: các nguồn này CÓ trong
 # get_enabled_sources() (Scopus/CORE/Epistemonikos khi bật) nên get_enabled_sources()/ingest_all()
 # THẬT SỰ gọi chúng mỗi lượt live-update và source_rows ghi nhận đúng sức khoẻ — nhưng vì
@@ -73,14 +73,20 @@ _HTTP_403_CLOUDFLARE_RE = re.compile(r"^" + re.escape(DAU_CLOUDFLARE_CHAN) + r" 
 # openFDA tương đương. Để nguyên thì CHỈ nguồn này hỏng cũng làm mọi lượt thành PARTIAL ⇒ chặn nối Hub
 # MỖI tuần. Chỉ miễn khi (a) MỌI lỗi của feed là HTTP 401/403 và (b) openFDA cùng ≥ 1 feed an toàn khác
 # còn khoẻ; lỗi khác (timeout, 5xx, parse…) hoặc thiếu dự phòng ⇒ vẫn PARTIAL như cũ.
-_SAFETY_FEEDS_PROVIDER_BLOCKED = {"feed_fda_medwatch"}
+# 22/12/2026: `feed_fda_dsc` cùng máy chủ www.fda.gov nên cùng điều kiện.
+_SAFETY_FEEDS_PROVIDER_BLOCKED = {"feed_fda_medwatch", "feed_fda_dsc"}
+# EMA (thêm 22/12/2026) đứng sau CloudFront, chặn theo IP thoát khi VPN bật (đo 01/10/2026 với danh mục thuốc EMA). Chỉ
+# ghi chú khi (a) MỌI lỗi là lỗi đường mạng có nhãn hoặc HTTP 401/403 và (b) openFDA VÀ MHRA còn khoẻ; sai khuôn, 5xx,
+# 404, hết giờ đọc… ⇒ vẫn PARTIAL. Trước 22/12/2026 hệ không quét EMA mà không báo gì — ghi chú có tên vẫn hơn thế.
+_SAFETY_FEEDS_CHAN_DUONG_MANG = {"feed_ema_dhpc"}
 # Dự phòng CHÍNH THỨC đã khai (29/09/2026): feed thu hồi FDA bị chặn ⇒ rss_feed lùi sang openFDA
 # drug/enforcement và gắn raw["_via"]. Trước đây bộ đếm lỗi HttpClient của lần gọi RSS hỏng vẫn làm dòng log thành
 # «error» dù đã có bản ghi thật từ API chính thức ⇒ nguồn «unavailable» ⇒ MỌI lượt PARTIAL — trái ý định ở audit/15 #6
 # (chỉ MedWatch mới báo lỗi thật). Nay: TOÀN BỘ bản ghi đến từ dự phòng đã khai ⇒ «degraded» + tiền tố `du_phong:` và
 # một ghi chú có tên trong `mirror_notices`. Chỉ các `_via` trong tập này (chế độ Crossref-ISSN là nguồn CHÍNH,
 # không phải dự phòng, nên không có ở đây).
-_VIA_DU_PHONG = {"openfda_enforcement"}
+# 22/12/2026: thêm bảng JSON của chính trang thu hồi FDA (đủ hơn openFDA enforcement, vốn trễ vài tuần).
+_VIA_DU_PHONG = {"openfda_enforcement", "fda_bang_thu_hoi"}
 # Lane bị chặn TRÊN ĐƯỜNG MẠNG khi VPN bật (đo 01/10/2026, bác sĩ chốt «VPN luôn bật») ⇒ ĐƯỜNG THAY đã khai, cùng nhà
 # phát hành hoặc cùng vai trò, chạy được qua VPN: iris.who.int hết giờ mở kết nối ⇒ API www.who.int; ECDC bị
 # CloudFront chặn ⇒ tin dịch chính thức của WHO + tạp chí Eurosurveillance của ECDC (qua Crossref). MỌI lỗi của lane
@@ -172,7 +178,8 @@ def summarize_source_health(
     """
     grouped: dict[str, dict[str, Any]] = defaultdict(
         lambda: {"requests": 0, "records": 0, "ok": 0, "degraded": 0, "error": 0, "mock": 0,
-                 "error_http_401_403": 0, "error_http_403_cloudflare": 0, "error_http_429": 0, "du_phong": 0,
+                 "error_http_401_403": 0, "error_http_401_403_khong_nhan": 0,
+                 "error_http_403_cloudflare": 0, "error_http_429": 0, "du_phong": 0,
                  "skipped": 0,
                  "error_duong_mang": 0, "kieu_duong_mang": {}}
     )
@@ -196,6 +203,8 @@ def summarize_source_health(
         if status == "error" and _HTTP_429_RE.search(str(row.get("error_message") or "")):
             item["error_http_429"] += 1
         nhan = nhan_duong_mang_cua(row.get("error_message")) if status == "error" else None
+        if not nhan and status == "error" and _HTTP_BI_CHAN_RE.search(str(row.get("error_message") or "")):
+            item["error_http_401_403_khong_nhan"] += 1   # 401/403 không kèm trang chặn có nhãn — không đếm hai lần
         if nhan:
             item["error_duong_mang"] += 1
             item["kieu_duong_mang"][nhan] = item["kieu_duong_mang"].get(nhan, 0) + 1
@@ -315,6 +324,13 @@ def summarize_source_health(
                     and row_bc.get("error_http_401_403") == row_bc.get("error")
                     and "openfda" in du_phong and len(du_phong) >= 2):
                 mirror_notices.append(f"{name.upper()}_PROVIDER_BLOCKS_AUTOMATED_ACCESS_401_403")
+                continue
+        if name in _SAFETY_FEEDS_CHAN_DUONG_MANG:
+            row_bc = source_rows.get(name, {})
+            loi_duong_di = sum(int(row_bc.get(k) or 0) for k in ("error_duong_mang", "error_http_401_403_khong_nhan"))
+            if (int(row_bc.get("error") or 0) > 0 and loi_duong_di == row_bc.get("error")
+                    and {"openfda", "feed_mhra_dsu"} <= set(safety_healthy)):
+                mirror_notices.append(f"{name.upper()}_BLOCKED_ON_NETWORK_PATH_COVERED_BY_MHRA_AND_OPENFDA")
                 continue
         degraded_required.append(name)
     redundancy_warnings: list[str] = []
@@ -722,7 +738,8 @@ def _fetch(client, query: str, area: str, max_results: int,
             # Dự phòng CHÍNH THỨC đã trả lời «0 bản ghi trong cửa sổ» (openFDA 404 NOT_FOUND — rss_feed đặt cờ,
             # 20/10/2026): nguồn được phục vụ, không phải lỗi; tiền tố `du_phong:` ⇒ ghi chú SERVED_BY_OFFICIAL_FALLBACK
             status = "degraded"
-            err = (f"du_phong:{du_phong_rong} trả lời 0 mục (404 NOT_FOUND — không có bản ghi trong cửa sổ) "
+            chi_tiet = "404 NOT_FOUND — " if du_phong_rong == "openfda_enforcement" else ""
+            err = (f"du_phong:{du_phong_rong} trả lời 0 mục ({chi_tiet}không có bản ghi trong cửa sổ) "
                    "sau lỗi nguồn chính")[:500]
         elif terminal_failures:
             status = "error"
@@ -732,6 +749,11 @@ def _fetch(client, query: str, area: str, max_results: int,
             err = f"recovered_after_{transient_failures}_transient_failure(s)"
         elif successes:
             status = "ok"
+        # 22/12/2026: nguồn chính đọc được nhưng nguồn BỔ SUNG hỏng (vd bảng loại sản phẩm của FDA) ⇒ nói ra ở
+        # Source Log, không để dòng «ok» che việc phân loại đã phải lùi về đoán bằng từ khoá.
+        ghi_chu = getattr(client, "ghi_chu_suy_giam", None)
+        if ghi_chu and status == "ok":
+            status, err = "degraded", str(ghi_chu)[:500]
 
     log = dict(source=client.name, api_endpoint=getattr(client, "endpoint", ""),
                query=f"[{area}] {query}", record_count=len(records),

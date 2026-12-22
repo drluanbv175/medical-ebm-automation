@@ -159,6 +159,8 @@ def test_bai_da_xuat_hien_truoc_moc_khong_bi_tra_lai_moi_tuan(monkeypatch):
 
 
 def test_so_cho_cua_luot_thuoc_ve_bai_vua_xuat_hien_khong_thuoc_ve_ngay_phat_hanh_xa_nhat(monkeypatch):
+    # Trần nở theo cửa sổ (22/12/2026) có test riêng; ở đây giữ trần cố định để đo thứ tự/cắt trên kho ngày cố định.
+    monkeypatch.setattr("app.sources.rss_feed.so_muc_theo_cua_so", lambda n, _tu: n)
     client, gia = _client(monkeypatch, KHO)
     doi = _doi(client.search("", max_results=2, since_date=MOC_TUAN))
     assert doi == [SO_TUONG_LAI_MOI["DOI"], THANG_9_MOI["DOI"]]
@@ -197,6 +199,8 @@ def test_moc_sai_dinh_dang_thi_lui_ve_cua_so_mac_dinh_khong_nem_loi(monkeypatch,
 
 
 def test_lane_bi_cat_thi_noi_ra_trong_nhat_ky(monkeypatch, caplog):
+    # Trần nở theo cửa sổ (22/12/2026) có test riêng; ở đây giữ trần cố định để đo thứ tự/cắt trên kho ngày cố định.
+    monkeypatch.setattr("app.sources.rss_feed.so_muc_theo_cua_so", lambda n, _tu: n)
     client, _ = _client(monkeypatch, KHO)
     with caplog.at_level(logging.INFO):
         client.search("", max_results=2, since_date=MOC_TUAN)

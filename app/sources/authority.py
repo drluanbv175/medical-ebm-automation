@@ -234,7 +234,7 @@ EVIDENCE_SOURCE_UNIVERSE: tuple[EvidenceSourceLayer, ...] = (
         "Drug safety and pharmacovigilance",
         "Find official safety alerts, label changes, recalls, and pharmacovigilance signals.",
         (
-            "openfda", "feed_fda_medwatch", "feed_fda_recalls", "feed_mhra_dsu",
+            "openfda", "feed_fda_medwatch", "feed_fda_recalls", "feed_fda_dsc", "feed_mhra_dsu", "feed_ema_dhpc",
             "ema_prac", "dailymed", "drugs_at_fda", "lactmed", "who_vigiaccess",
         ),
         1,

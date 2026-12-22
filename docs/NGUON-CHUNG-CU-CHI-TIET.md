@@ -594,3 +594,16 @@
   - Đọc toàn văn bài BJGP vẫn theo luật NXB RCGP ở REPO GỐC: `tools/doc_toan_van_co_nguoi.py`, bảng `DIEU_KHOAN_NXB`.
   - Bài mang giấy phép CC của chính bài đi làn giấy phép.
   - Chuỗi «hỏng kéo dài» chỉ đứt sau một lượt live mới ghi `feed_bjgp` = ok.
+
+- **An toàn thuốc — đo và sửa 22/12/2026** (`app/sources/safety_lanes.py`):
+  - **EMA** (`feed_ema_dhpc`): thư gửi nhân viên y tế (DHPC) qua báo cáo JSON công khai, 1 GET, 177 thư (173 thuốc người).
+    Trước đó KHÔNG connector nào quét EMA dù kho nguồn ghi «EMA + MHRA». Bị CloudFront chặn khi VPN bật ⇒ chỉ ghi chú
+    `FEED_EMA_DHPC_BLOCKED_ON_NETWORK_PATH_COVERED_BY_MHRA_AND_OPENFDA` khi MỌI lỗi là chặn đường mạng và MHRA + openFDA khoẻ.
+  - **FDA Drug Safety Communications** (`feed_fda_dsc`): trang danh sách, 1 GET; hộp cảnh báo mới, đổi nhãn.
+  - **Bảng thu hồi FDA** (`/datatables-json/recalls-market-withdrawals.json`, 1 GET, 1.151 mục từ 2017, có loại sản phẩm):
+    (a) loại sản phẩm lấy từ nhãn của FDA thay cho đoán từ khoá — 50/96 mục từng mang nhãn «An toàn thuốc» là thực phẩm,
+    thiết bị, thú y hoặc mỹ phẩm; (b) bù thu hồi mà RSS (chỉ 20 mục ≈ 3 tuần) đã đẩy ra — hai thu hồi thuốc 20/11/2026
+    từng bị sót; (c) đường thay đầu tiên khi RSS bị chặn, trước openFDA enforcement.
+  - **robots.txt của www.fda.gov đòi cách 30 giây/lượt** ⇒ không đọc từng trang chi tiết thu hồi; dùng bảng tổng.
+  - **Trần mỗi feed là «8 mục cho MỘT TUẦN»**, nở theo cửa sổ (`so_muc_theo_cua_so`): engine chạy theo tháng thì trần cố
+    định 8 cắt im lặng khoảng ba phần tư cửa sổ (22 feed chạm trần ngay ở lượt 9–11 ngày 21/12/2026).
