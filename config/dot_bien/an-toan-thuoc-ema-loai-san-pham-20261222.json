@@ -176,6 +176,78 @@
    "cu": "        max_results = so_muc_theo_cua_so(max_results, since_date)\n",
    "moi": "        max_results = int(max_results)\n",
    "test": "tests/test_an_toan_thuoc_ema_va_loai_san_pham_20261222.py"
+  },
+  {
+   "ma": "ATT-KCB-TIN",
+   "chot": "[Bộ Y tế] đọc cả mục tin tức",
+   "tep": "app/sources/guideline_lanes.py",
+   "cu": "    out.extend(_huong_dan_trong_tin_kcb(http, html, tu_tin,",
+   "moi": "    list(_huong_dan_trong_tin_kcb(http, html, tu_tin,",
+   "test": "tests/test_kcb_vn_tin_tuc_20261222.py"
+  },
+  {
+   "ma": "ATT-KCB-LUI-TIN",
+   "chot": "[Bộ Y tế] cửa sổ tin nhìn lùi quá mốc lượt trước",
+   "tep": "app/sources/guideline_lanes.py",
+   "cu": "        tu_tin = min(since_date[:10], tu_tin)",
+   "moi": "        tu_tin = since_date[:10]",
+   "test": "tests/test_kcb_vn_tin_tuc_20261222.py"
+  },
+  {
+   "ma": "ATT-KCB-LUI-PHAC-DO",
+   "chot": "[Bộ Y tế] quyết định đăng chậm hơn ngày ký vẫn vào",
+   "tep": "app/sources/guideline_lanes.py",
+   "cu": "        tu_phac_do = min(since_date[:10], _tu_ngay(None, KCB_CUA_SO_PHAC_DO))",
+   "moi": "        tu_phac_do = since_date[:10]",
+   "test": "tests/test_kcb_vn_tin_tuc_20261222.py"
+  },
+  {
+   "ma": "ATT-KCB-NGAY",
+   "chot": "[Bộ Y tế] thiếu ngày đăng thì lấy ngày quyết định",
+   "tep": "app/sources/guideline_lanes.py",
+   "cu": "\"date\": ngay or _ngay_kcb(tom_tat),",
+   "moi": "\"date\": ngay,",
+   "test": "tests/test_kcb_vn_tin_tuc_20261222.py"
+  },
+  {
+   "ma": "ATT-KCB-THIEU-PHU",
+   "chot": "[Bộ Y tế] chưa phủ tới lượt trước phải nói ra",
+   "tep": "app/sources/guideline_lanes.py",
+   "cu": "        elif min(co_ngay, default=\"9999\") > moc:",
+   "moi": "        elif False:",
+   "test": "tests/test_kcb_vn_tin_tuc_20261222.py"
+  },
+  {
+   "ma": "ATT-KCB-MU",
+   "chot": "[Bộ Y tế] không đọc được mục tin tức phải nói ra",
+   "tep": "app/sources/guideline_lanes.py",
+   "cu": "        if not doc_duoc:",
+   "moi": "        if False:",
+   "test": "tests/test_kcb_vn_tin_tuc_20261222.py"
+  },
+  {
+   "ma": "ATT-KCB-DOI-KHUON",
+   "chot": "[Bộ Y tế] trang phác đồ đổi khuôn phải ném lỗi",
+   "tep": "app/sources/guideline_lanes.py",
+   "cu": "    if not _RE_KCB_HREF.search(html):",
+   "moi": "    if False:",
+   "test": "tests/test_guideline_lanes.py"
+  },
+  {
+   "ma": "ATT-KCB-TIN-THUONG",
+   "chot": "[Bộ Y tế] tin thường không bị nhầm thành hướng dẫn",
+   "tep": "app/sources/guideline_lanes.py",
+   "cu": "rf\"(?:hướng dẫn|phác đồ)(?:\\s+\\S+){{0,6}}?\\s+{_KCB_VIEC}\"",
+   "moi": "rf\"(?:hướng dẫn|phác đồ|{_KCB_VIEC})\"",
+   "test": "tests/test_kcb_vn_tin_tuc_20261222.py"
+  },
+  {
+   "ma": "ATT-KCB-GHI-CHU",
+   "chot": "[Bộ Y tế] ghi chú suy giảm lên Source Log",
+   "tep": "app/sources/rss_feed.py",
+   "cu": "            self.ghi_chu_suy_giam = \" · \".join(ghi_chu)[:300] or None",
+   "moi": "            self.ghi_chu_suy_giam = None",
+   "test": "tests/test_kcb_vn_tin_tuc_20261222.py"
   }
  ]
 }

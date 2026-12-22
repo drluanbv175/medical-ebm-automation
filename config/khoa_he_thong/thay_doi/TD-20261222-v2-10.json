@@ -1,0 +1,25 @@
+{
+ "ma": "TD-20261222-v2-10",
+ "phien_ban": 2,
+ "luc": "2026-12-22T01:55:11Z",
+ "ly_do": "Hướng dẫn mới của Bộ Y tế đăng ở mục tin tức kcb.vn (Quyết định 3848/QĐ-BYT ngày 08/12/2026) mà làn cũ chỉ đọc /phac-do nên bỏ sót: đọc thêm mục tin tức, nhìn lùi 60/365 ngày, báo suy giảm khi chưa phủ tới lượt trước, trang đổi khuôn thì ném lỗi",
+ "tep": [
+  "app/sources/guideline_lanes.py",
+  "app/sources/rss_feed.py",
+  "config/dot_bien/an-toan-thuoc-ema-loai-san-pham-20261222.json",
+  "tests/test_kcb_vn_tin_tuc_20261222.py",
+  "tests/test_guideline_lanes.py",
+  "docs/NGUON-CHUNG-CU-CHI-TIET.md"
+ ],
+ "can_cu": [
+  {
+   "loai": "pr",
+   "gia_tri": "752"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

@@ -232,7 +232,9 @@ def test_kcb_vn_since_date_drops_old_decisions_but_keeps_undated_ones():
 
 def test_kcb_vn_survives_errors_and_unexpected_html():
     assert gl.kcb_vn_lane(HttpGia(loi=RuntimeError("x")), 5) == []
-    assert gl.kcb_vn_lane(HttpGia(text="<html>không có danh sách</html>"), 5) == []
+    # 22/12/2026: tải được mà không đọc ra mục nào = trang đổi khuôn, KHÔNG phải «0 hướng dẫn mới»
+    with pytest.raises(ValueError, match="đổi khuôn"):
+        gl.kcb_vn_lane(HttpGia(text="<html>không có danh sách</html>"), 5)
 
 
 @pytest.mark.parametrize("tieu_de,ky_vong", [("… ngày 31/2/2024 …", None), ("… ngày 05-07-2022 …", "2022-07-05"),

@@ -595,6 +595,10 @@
   - Bài mang giấy phép CC của chính bài đi làn giấy phép.
   - Chuỗi «hỏng kéo dài» chỉ đứt sau một lượt live mới ghi `feed_bjgp` = ok.
 
+- **Bộ Y tế VN — thêm mục TIN TỨC của kcb.vn (22/12/2026)**: `kcb.vn/phac-do` dừng ở Quyết định 2388 (12/8/2024), hướng
+  dẫn mới đăng ở `kcb.vn/tin-tuc` (ca thật: Quyết định 3848/QĐ-BYT ngày 08/12/2026 về Sốt xuất huyết Dengue, thay Quyết
+  định 2760/QĐ-BYT năm 2023). `kcb_vn_lane` nay đọc cả hai, ≤ 6 GET/lượt. Giới hạn: máy chủ tin tức trả bản lưu đệm bất kể
+  `pageNo`, nên không bảo đảm đọc hết mọi trang; chưa phủ tới lượt trước ⇒ Source Log ghi `degraded` kèm lý do.
 - **An toàn thuốc — đo và sửa 22/12/2026** (`app/sources/safety_lanes.py`):
   - **EMA** (`feed_ema_dhpc`): thư gửi nhân viên y tế (DHPC) qua báo cáo JSON công khai, 1 GET, 177 thư (173 thuốc người).
     Trước đó KHÔNG connector nào quét EMA dù kho nguồn ghi «EMA + MHRA». Bị CloudFront chặn khi VPN bật ⇒ chỉ ghi chú

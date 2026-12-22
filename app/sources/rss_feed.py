@@ -229,10 +229,10 @@ class RSSFeedClient(SourceClient):
         # Dùng UA giống trình duyệt để đọc RSS công khai hợp lệ.
         ua = ("Mozilla/5.0 (compatible; medical-ebm-automation/0.1; "
               "RSS reader; +https://example.org/bot)")
-        self.http = HttpClient(default_headers={"User-Agent": ua,
-                                                "Accept": "application/rss+xml, application/atom+xml, "
-                                                "application/xml, text/xml, */*"},
-                               cache_ttl=3600)
+        dau = {"User-Agent": ua, "Accept": "application/rss+xml, application/atom+xml, application/xml, text/xml, */*"}
+        if feed.mode == "kcb_vn":
+            dau["Connection"] = "close"     # mỗi lượt tải một kết nối mới — xem `KCB_SO_TRANG_TIN`
+        self.http = HttpClient(default_headers=dau, cache_ttl=3600)
         # 22/12/2026: HttpClient RIÊNG cho bảng thu hồi FDA — lỗi của nguồn BỔ SUNG không được cộng vào bộ đếm lỗi của
         # feed chính (nếu không, RSS đọc tốt vẫn bị ghi «error»); lỗi ấy hiện qua `ghi_chu_suy_giam`. Xem `_bang_fda`.
         self._ua = ua
@@ -457,7 +457,9 @@ class RSSFeedClient(SourceClient):
         elif f.mode == "who_don":
             muc = who_don_lane(self.http, n, since_date, so_ngay=f.window_days or 60)
         elif f.mode == "kcb_vn":
-            muc = kcb_vn_lane(self.http, n, since_date)
+            ghi_chu: List[str] = []
+            muc = kcb_vn_lane(self.http, n, since_date, ghi_chu=ghi_chu)
+            self.ghi_chu_suy_giam = " · ".join(ghi_chu)[:300] or None
         elif f.mode == "ema_dhpc":
             muc = ema_dhpc_lane(self.http, n, since_date, so_ngay=f.window_days or 180)
         elif f.mode == "fda_dsc":
