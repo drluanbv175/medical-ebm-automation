@@ -14,7 +14,8 @@ Nguyên tắc:
   • văn bản mang nhãn nguồn «(… — đã chốt ở …)» để người đọc truy ngược; nguồn từng khoá ở `nguon`.
 
 Nguồn: SAP G4 (§2/§4/§6/§7/§9/§10/§11) · gate_params.G1/G2/G7 · G5 (khoá dữ liệu, hồ sơ vận hành, nhập kép) ·
-`_ma-tran-muc-tieu-bien.csv` (G3) · `_quy-trinh-du-lieu.csv` (quy trình dữ liệu đã chốt ở giai đoạn 5).
+`_ma-tran-muc-tieu-bien.csv` (G3) · `_quy-trinh-du-lieu.csv` (quy trình dữ liệu đã chốt ở giai đoạn 5) ·
+`DE_CUONG_NOP_HOI_DONG_<mã>.md` do người viết (đăng ký, phổ biến kết quả, tài liệu tiếng Việt).
 
 Dùng:
   python3 tools/quyet_dinh_da_chot.py --study <mã> [--json]     # xem khoá sẽ được lấp + nguồn (không ghi gì)
@@ -438,6 +439,76 @@ def _tu_g1_cho_studyspec(out_dir: Path, meta: Mapping[str, Any], g1: Mapping[str
     dat("summary", tom_tat_de_cuong(out_dir, meta, hd), "G1 + G3 + SAP §4 (tóm tắt dựng từ quyết định đã chốt)")
 
 
+#: Câu nêu ĐÚNG một kênh phổ biến; câu cam kết «mọi kết cục được báo cáo» đứng một mình chưa phải kế hoạch phổ biến.
+_KENH_PHO_BIEN = re.compile(r"tạp chí|tập san|hội nghị|hội thảo|luận văn|luận án|báo cáo (?:kết quả )?(?:cho|tại) ",
+                            re.I)
+
+
+def _de_cuong_nop(out_dir: Path, study: str) -> str:
+    """Đề cương nộp Hội đồng do NGƯỜI viết hoặc đã sửa — "" khi vắng hoặc còn là bản máy (bản máy chỉ chép study_meta,
+    lấy ngược lại là lấy của chính mình)."""
+    p = Path(out_dir) / f"DE_CUONG_NOP_HOI_DONG_{study}.md"
+    if not p.is_file():
+        return ""
+    import sinh_de_cuong_nop_hoi_dong as SDC  # noqa: PLC0415
+
+    return "" if SDC.la_ban_may(p) else _doc(p)
+
+
+def _muc_de_cuong(van: str, mau: str) -> Tuple[str, List[str]]:
+    """(tiêu đề, các câu của thân mục) — mục ĐẦU TIÊN có tiêu đề khớp `mau`, tới tiêu đề hoặc đường kẻ kế tiếp; tham
+    chiếu số mục của đề cương bị bỏ vì tài liệu khác đánh số khác."""
+    m = re.search(rf"^#{{1,6}} +([^\n]*(?:{mau})[^\n]*)\n(.*?)(?=^#{{1,6}} |^---+ *$|\Z)", van, re.M | re.S | re.I)
+    if not m:
+        return "", []
+    than = " ".join(d.strip().lstrip("-*").strip() for d in m.group(2).splitlines() if d.strip())
+    than = re.sub(r" *\(mục [\d., và]+\)|[;,] mục [\d., và]+(?=\))", "", than)
+    return m.group(1).strip(), [c.strip() for c in re.split(r"(?<=[.!?]) +(?=[^\W\d_a-zà-ỹ])", than) if c.strip()]
+
+
+def _tu_de_cuong_nop(out_dir: Path, study: str, meta: Mapping[str, Any], g2: Mapping[str, Any], dat: Any) -> None:
+    """Đăng ký · phổ biến kết quả · tài liệu tiếng Việt đã viết trong đề cương nộp (22/12/2026, diễn tập trọn chuỗi BTM:
+    G10-AUTO-09 chặn vì gói phát hành hỏi lại ba mục mà đề cương trình Hội đồng đã có)."""
+    van = _de_cuong_nop(out_dir, study)
+    tieu_de, cau = _muc_de_cuong(van, "phổ biến")
+    nguon = f"đề cương nộp Hội đồng, mục «{tieu_de}»"
+    pb = [c for c in cau if _KENH_PHO_BIEN.search(c)]
+    if pb and not _da_khai(meta, "registration", "dissemination") \
+            and not co_noi_dung(meta.get("knowledge_translation_plan")):
+        dat("dissemination_plan", " ".join(pb).rstrip("."), nguon)
+    dk = [c for c in cau if re.search(r"đăng ký trên ", c, re.I)]
+    if dk and g2.get("registration_required") is False:
+        dat("registration_plan", f"Không bắt buộc đăng ký (PI chốt ở G2); đề tài tự nguyện đăng ký. {' '.join(dk)}"
+            .rstrip("."), f"G2 (registration_required) + {nguon}")
+    if not any(co_noi_dung(meta.get(k)) for k in ("tai_lieu_tieng_viet", "vietnamese_references_not_applicable",
+                                                  "tai_lieu_tieng_viet_khong_ap_dung")):
+        m = re.search(r"^\*\*Tài liệu tiếng Việt\*\* *\n(.*?)(?=^\*\*|^#|\Z)", van, re.M | re.S)
+        dat("vietnamese_references", re.findall(r"^\d+\. +(\S.*?) *$", m.group(1), re.M) if m else None,
+            "đề cương nộp Hội đồng, danh mục «Tài liệu tiếng Việt»")
+
+
+def _gia_thuyet(out_dir: Path, meta: Mapping[str, Any], dat: Any) -> None:
+    """Đề tài chốt «mô tả» ở G0 (và G3 không nói khác) thì nói thẳng là không kiểm định giả thuyết, thay ô trống. Có
+    H0/H1, hay G0 và G3 không cùng loại ⇒ máy không nói thay; biến thể có câu riêng thì dùng câu của biến thể."""
+    import bien_the_thiet_ke as BTTK  # noqa: PLC0415
+    import skill_standards as SS  # noqa: PLC0415
+
+    g0 = _gp(meta, "G0")
+    if co_noi_dung(g0.get("hypothesis_h0")) or co_noi_dung(g0.get("hypothesis_h1")) \
+            or BTTK.tra(meta).get("cau_gia_thuyet"):
+        return
+    g3 = _gp(meta, "G3").get("hypothesis_type") or _json(Path(out_dir) / "G3_checkpoint.json").get("hypothesis_type")
+    if SS.chuan_hoa_hypothesis_type(g0.get("test_type")) != "descriptive_precision" \
+            or SS.chuan_hoa_hypothesis_type(g3) not in (None, "descriptive_precision"):
+        return
+    if SS.ma_thiet_ke_chuoi(ma_thiet_ke(out_dir, meta)) in SS.THIET_KE_KHONG_KHUNG_GIA_THUYET:
+        cau = "Không áp dụng — thiết kế này không dùng khung kiểm định giả thuyết (loại câu hỏi đã chốt ở G0)"
+    else:
+        cau = ("Không kiểm định giả thuyết thống kê — nghiên cứu mô tả, kết quả là các ước lượng kèm khoảng tin cậy "
+               "(loại câu hỏi đã chốt ở G0)")
+    dat("hypothesis", cau, "G0 (test_type=descriptive)")
+
+
 def rut(out_dir: Path, study: str, meta: Mapping[str, Any]) -> Dict[str, Tuple[Any, str]]:
     """{khoá study_meta cấp cao: (giá trị, nguồn)} — mọi quyết định đã chốt rút được (chưa so với khoá PI đã khai)."""
     out_dir = Path(out_dir)
@@ -515,6 +586,10 @@ def rut(out_dir: Path, study: str, meta: Mapping[str, Any]) -> Dict[str, Tuple[A
 
     # ── G1/G3: sai lệch · hạn chế · tiến độ · khung lý thuyết · tóm tắt đề cương
     _tu_g1_cho_studyspec(out_dir, meta, g1, cong_cu, hd, dat)
+
+    # ── G0: đề tài mô tả không kiểm định giả thuyết · đề cương nộp: đăng ký, phổ biến kết quả, tài liệu tiếng Việt
+    _gia_thuyet(out_dir, meta, dat)
+    _tu_de_cuong_nop(out_dir, study, meta, g2, dat)
 
     # ── y văn: điểm đồng thuận · khác nhau (agent tong-quan-y-van soạn từ các bài G0-T3 đã sàng; tệp chưa đạt ⇒ trống)
     import g0_tong_hop as GT  # noqa: PLC0415
