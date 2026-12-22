@@ -20,6 +20,20 @@ M = G.M
 de_tai, kho, phien_nhap = G.de_tai, G.kho, G.phien  # fixture dùng chung
 
 
+@pytest.fixture(autouse=True)
+def _sqlite_giu_byte_cu(monkeypatch):
+    """SQLite của Ubuntu biên dịch sẵn SQLITE_SECURE_DELETE (tự ghi đè trang trống), bản trên Mac/Windows thì không. Tắt
+    ở đây để mọi máy đều thử đúng ca xấu nhất: byte cũ còn trong trang trống nếu công cụ không dựng lại tệp kho."""
+    that = M.Kho._ket_noi
+
+    def noi(self):
+        cn = that(self)
+        assert cn.execute("PRAGMA secure_delete = OFF").fetchone()[0] == 0
+        return cn
+
+    monkeypatch.setattr(M.Kho, "_ket_noi", noi)
+
+
 @pytest.fixture()
 def phien(kho, phien_nhap):
     """Các phiên nhập liệu dùng chung, thêm giám sát chất lượng (người xác nhận việc rút phiếu)."""
