@@ -1121,11 +1121,16 @@ LEGAL_ETHICS_REFS: List[Dict[str, str]] = [
      "phien_ban": "91/2025/QH15 (hiệu lực 01/01/2026)",
      "linh_vuc": "Bảo mật dữ liệu cá nhân", "co": TAG_CAN_KIEM_CHUNG_NGUON},
     {"ten": "Luật Khám bệnh, chữa bệnh (Quốc hội Việt Nam)",
-     "phien_ban": "15/2023/QH15; sửa đổi, bổ sung bởi 54/2026/QH16 (hiệu lực 01/03/2027)",
+     # đủ các luật sửa đổi ở `can_cu_dao_duc.LUAT_SUA_KBCB` (test chốt hai nơi khớp nhau)
+     "phien_ban": "15/2023/QH15; sửa đổi, bổ sung bởi 112/2025/QH15 (hiệu lực 01/03/2026), 113/2025/QH15 (hiệu lực "
+                  "01/07/2026) và 54/2026/QH16 (hiệu lực 01/03/2027)",
      "linh_vuc": "Khám chữa bệnh", "co": TAG_CAN_KIEM_CHUNG_NGUON},
     {"ten": "Nghị định xử phạt vi phạm về an ninh mạng, dữ liệu cá nhân (Chính phủ Việt Nam)",
      "phien_ban": "330/2026/NĐ-CP (hiệu lực 19/08/2026)",
      "linh_vuc": "Bảo mật dữ liệu cá nhân", "co": TAG_CAN_KIEM_CHUNG_NGUON},
+    {"ten": "Nghị định xử phạt vi phạm trong lĩnh vực dữ liệu (Chính phủ Việt Nam)",
+     "phien_ban": "363/2026/NĐ-CP (hiệu lực 11/11/2026)",
+     "linh_vuc": "Toàn vẹn, truy cập và phân tích dữ liệu ngoài dữ liệu cá nhân", "co": TAG_CAN_KIEM_CHUNG_NGUON},
     {"ten": "Thông tư Bộ Y tế về nghiên cứu y sinh học",
      "phien_ban": "43/2024/TT-BYT (hiệu lực 01/02/2025, Điều 22)",
      "linh_vuc": "Đạo đức nghiên cứu y sinh tại Việt Nam",

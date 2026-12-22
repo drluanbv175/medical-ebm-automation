@@ -1,0 +1,22 @@
+{
+ "ma": "TD-20261222-v2-37",
+ "phien_ban": 2,
+ "luc": "2026-12-22T16:22:19Z",
+ "ly_do": "Nêu rõ ngoại lệ rút phiếu theo yêu cầu người tham gia (xoá giá trị, giữ người, thời điểm, hành động) khi rà Điều 12 Nghị định 363/2026/NĐ-CP; bỏ mâu thuẫn trong lời dạy agent",
+ "tep": [
+  ".claude/agents/quan-ly-du-lieu.md",
+  "config/lop_quy_chuan.json",
+  "runtime/manifests/agent_source_manifest.csv"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "dbb56c1f99539b429d02f5bed928b9d0f350d712"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

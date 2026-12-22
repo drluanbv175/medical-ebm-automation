@@ -1,0 +1,125 @@
+{
+ "ghi_chu": "Luật Khám bệnh, chữa bệnh 15/2023/QH15 kèm đủ các luật sửa đổi, Nghị định 363/2026/NĐ-CP (22/12/2026): câu dẫn và cảnh báo nêu đúng luật còn thiếu, điều bị sửa gắn đúng luật, bảng luật sửa đổi khớp sổ và bảng tham chiếu của đề cương, Nghị định 363 có ranh giới với Nghị định 330.",
+ "dot_bien": [
+  {
+   "ma": "L15-DU-BA-LUAT",
+   "chot": "[câu dẫn luật] bảng đủ ba luật đã sửa Luật 15/2023",
+   "tep": "tools/can_cu_dao_duc.py",
+   "cu": "    (\"113/2025/QH15\", (2026, 7), \"01/07/2026\", (\"34\",), \"Luật số 113/2025/QH15, Điều 29 khoản 4; Điều 30 khoản 1\"),\n",
+   "moi": "    # (đột biến: bỏ Luật 113/2025)\n",
+   "test": "tests/test_luat_kbcb_hop_nhat_nd363_20261222.py::test_cau_dan_neu_du_luat_sua_doi"
+  },
+  {
+   "ma": "L15-LUON-AP",
+   "chot": "[câu dẫn luật] luật sửa đổi đã có hiệu lực áp cả khi đề tài không có mốc từ 03/2027",
+   "tep": "tools/can_cu_dao_duc.py",
+   "cu": "if moc or x[1] < HIEU_LUC_LUAT_54]",
+   "moi": "if moc]",
+   "test": "tests/test_luat_kbcb_hop_nhat_nd363_20261222.py::test_canh_bao_neu_dung_luat_con_thieu"
+  },
+  {
+   "ma": "L15-LUAT-54-KHI-CO-MOC",
+   "chot": "[câu dẫn luật] Luật 54/2026 chỉ đòi khi đề tài còn hoạt động từ 03/2027",
+   "tep": "tools/can_cu_dao_duc.py",
+   "cu": "if moc or x[1] < HIEU_LUC_LUAT_54]",
+   "moi": "if True]",
+   "test": "tests/test_luat_kbcb_hop_nhat_nd363_20261222.py::test_canh_bao_neu_dung_luat_con_thieu"
+  },
+  {
+   "ma": "L15-CAU-MAU-THEO-MOC",
+   "chot": "[câu dẫn luật] câu mẫu trong cảnh báo theo mốc của đề tài",
+   "tep": "tools/can_cu_dao_duc.py",
+   "cu": "«{dan_luat_kbcb(bool(moc))}»",
+   "moi": "«{dan_luat_kbcb()}»",
+   "test": "tests/test_luat_kbcb_hop_nhat_nd363_20261222.py::test_canh_bao_noi_ro_chi_bo_sung_cau_dan"
+  },
+  {
+   "ma": "L15-VAN-BAN-TRUNG-SO",
+   "chot": "[câu dẫn luật] nghị định trùng số không tính là đã dẫn luật",
+   "tep": "tools/can_cu_dao_duc.py",
+   "cu": "rf\"Luật (?:số )?{so.rsplit",
+   "moi": "rf\"{so.rsplit",
+   "test": "tests/test_luat_kbcb_hop_nhat_nd363_20261222.py::test_canh_bao_neu_dung_luat_con_thieu"
+  },
+  {
+   "ma": "L15-DIEU-CUA-THONG-TU",
+   "chot": "[câu dẫn luật] «Điều 5 Thông tư …» không phải Điều 5 của luật",
+   "tep": "tools/can_cu_dao_duc.py",
+   "cu": "(?!Thông tư|Nghị định|",
+   "moi": "(?!Nghị định|",
+   "test": "tests/test_luat_kbcb_hop_nhat_nd363_20261222.py::test_dieu_khong_bi_sua_thi_khong_nhac"
+  },
+  {
+   "ma": "L15-HAI-DIEU",
+   "chot": "[câu dẫn luật] hai điều dẫn chung một câu đều được nhắc",
+   "tep": "tools/can_cu_dao_duc.py",
+   "cu": "_TOI_LUAT_KBCB = (r\"\\b(?=(?:",
+   "moi": "_TOI_LUAT_KBCB = (r\"\\b(?:(?:",
+   "test": "tests/test_luat_kbcb_hop_nhat_nd363_20261222.py::test_dan_dieu_5_va_34_thi_nhac_doc_lai_kem_dung_luat"
+  },
+  {
+   "ma": "L15-NHAC-MOT-LAN",
+   "chot": "[câu dẫn luật] một điều dẫn nhiều lần chỉ nhắc một lần",
+   "tep": "tools/can_cu_dao_duc.py",
+   "cu": "for n in dict.fromkeys(re.findall(rf\"Điều ({'|'.join(dieu)}){_TOI_LUAT_KBCB}\", vb))]",
+   "moi": "for n in re.findall(rf\"Điều ({'|'.join(dieu)}){_TOI_LUAT_KBCB}\", vb)]",
+   "test": "tests/test_luat_kbcb_hop_nhat_nd363_20261222.py::test_dieu_lap_lai_chi_nhac_mot_lan"
+  },
+  {
+   "ma": "L15-BANG-THAM-CHIEU",
+   "chot": "[câu dẫn luật] bảng tham chiếu pháp lý của đề cương nêu đủ luật sửa đổi",
+   "tep": "tools/skill_standards.py",
+   "cu": "sửa đổi, bổ sung bởi 112/2025/QH15 (hiệu lực 01/03/2026), 113/2025",
+   "moi": "sửa đổi, bổ sung bởi 113/2025",
+   "test": "tests/test_luat_kbcb_hop_nhat_nd363_20261222.py::test_bang_luat_sua_doi_khop_so_va_bang_tham_chieu"
+  },
+  {
+   "ma": "L15-CAN-CU-KHOP-SO",
+   "chot": "[câu dẫn luật] căn cứ của từng luật sửa đổi khớp điều khoản đăng ký trong sổ",
+   "tep": "config/lop_quy_chuan.json",
+   "cu": "    \"29.4\",\n",
+   "moi": "    \"29.5\",\n",
+   "test": "tests/test_luat_kbcb_hop_nhat_nd363_20261222.py::test_bang_luat_sua_doi_khop_so_va_bang_tham_chieu"
+  },
+  {
+   "ma": "L15-NEO-TEN-CHUAN",
+   "chot": "[sổ quy chuẩn] mục Luật 15/2023 chỉ khớp đúng tên luật, không khớp luật sửa đổi nhắc tới nó",
+   "tep": "config/lop_quy_chuan.json",
+   "cu": "\"khop_co_so\": \"^Luật Khám bệnh, chữa bệnh số 15/2023/QH15\"",
+   "moi": "\"khop_co_so\": \"Luật Khám bệnh, chữa bệnh số 15/2023/QH15\"",
+   "test": "tests/test_luat_kbcb_hop_nhat_nd363_20261222.py::test_muc_luat_15_2023_khop_dung_mot_co_so_cua_g2"
+  },
+  {
+   "ma": "L15-DOC-TEN-DAY-DU",
+   "chot": "[bộ đọc điều khoản] nhận Luật 15/2023 viết bằng tên đầy đủ",
+   "tep": "tools/lop_quy_chuan.py",
+   "cu": "\"LUAT-15-2023\": re.compile(r\"Luật\\s*(?:Khám bệnh,?\\s*chữa bệnh\\s*)?",
+   "moi": "\"LUAT-15-2023\": re.compile(r\"Luật\\s*",
+   "test": "tests/test_luat_kbcb_hop_nhat_nd363_20261222.py::test_doc_dieu_khoan_luat_15_2023_theo_ten_day_du"
+  },
+  {
+   "ma": "L15-KHONG-GAN-NHAM",
+   "chot": "[bộ đọc điều khoản] điều của Luật 15/2023 không gán cho thông tư đứng trước",
+   "tep": "tools/lop_quy_chuan.py",
+   "cu": "_VB_KHAC = (r\"(?:Thông tư|TT|Luật(?:\\s*Khám bệnh,?\\s*chữa bệnh)?|",
+   "moi": "_VB_KHAC = (r\"(?:Thông tư|TT|Luật|",
+   "test": "tests/test_luat_kbcb_hop_nhat_nd363_20261222.py::test_dieu_cua_luat_15_2023_khong_gan_cho_van_ban_dung_truoc"
+  },
+  {
+   "ma": "ND363-RANH-GIOI",
+   "chot": "[Nghị định 363] G5 dẫn điều khoản ranh giới với Nghị định 330",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "\"363/2026/NĐ-CP, Điều 1 khoản 2; Điều 8",
+   "moi": "\"363/2026/NĐ-CP, Điều 8",
+   "test": "tests/test_luat_kbcb_hop_nhat_nd363_20261222.py::test_nd_363_gan_g5_g6_va_neu_ranh_gioi_voi_nd_330"
+  },
+  {
+   "ma": "ND363-KET-QUA-PHAN-TICH",
+   "chot": "[Nghị định 363] G6 dẫn hành vi làm sai lệch kết quả phân tích",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "Điều 14 khoản 1 điểm a, c; khoản 3 điểm c",
+   "moi": "Điều 14 khoản 1 điểm a, c",
+   "test": "tests/test_luat_kbcb_hop_nhat_nd363_20261222.py::test_nd_363_gan_g5_g6_va_neu_ranh_gioi_voi_nd_330"
+  }
+ ]
+}

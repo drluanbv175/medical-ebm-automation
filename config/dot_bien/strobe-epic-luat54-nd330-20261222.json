@@ -133,8 +133,8 @@
    "ma": "L54-DA-DAN",
    "chot": "[pháp lý] đã dẫn Luật 54/2026 thì thôi cảnh báo",
    "tep": "tools/can_cu_dao_duc.py",
-   "cu": "if dan_kbcb and moc and \"54/2026\" not in vb:",
-   "moi": "if dan_kbcb and moc:",
+   "cu": "thieu = [so for so, *_ in ap if not re.search(",
+   "moi": "thieu = [so for so, *_ in ap if so or not re.search(",
    "test": "tests/test_strobe_epic_luat54_nd330_20261222.py"
   },
   {

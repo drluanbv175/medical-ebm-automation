@@ -193,6 +193,13 @@ STANDARDS_BASIS = (
         "pmid": "21390871",
         "doi": "10.1080/08989621.2011.557296",
     },
+    {
+        # 22/12/2026, đọc Công báo số 530 — chỉ khai cơ sở chuẩn, không thêm tiêu chí cổng
+        "standard": "Nghị định 363/2026/NĐ-CP",
+        "scope": "Phân tích vượt phạm vi dữ liệu được phép; sửa đổi, giả mạo, làm sai lệch mô hình, công thức hoặc kết "
+                 "quả phân tích bị xử phạt — Nghị định 363/2026/NĐ-CP, Điều 14 khoản 1 điểm a, c; khoản 3 điểm c",
+        "url": "https://congbao.chinhphu.vn/van-ban/nghi-dinh-so-363-2026-nd-cp-470550.htm",
+    },
 )
 _KHONG_AP_DUNG = HD.KHONG_AP_DUNG_RE
 # 18/11/2026 — bước ngẫu nhiên / kiểm định thống kê trong script (R hoặc Python): có một trong hai thì «không áp dụng»
