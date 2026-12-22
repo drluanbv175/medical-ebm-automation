@@ -251,7 +251,7 @@ NHẬT KÝ TRUY VẤN (QUERY LOG):
 ```
 QUY TRÌNH KHỬ ĐỊNH DANH (theo Luật 91/2025/QH15; hành vi bị phạt: NĐ 330/2026/NĐ-CP Điều 51, 54; dữ liệu đã khử nhận dạng: NĐ 363/2026/NĐ-CP)
 
-CAM KẾT BẮT BUỘC GHI: không tái nhận dạng dữ liệu đã khử nhận dạng · thông báo cơ quan chuyên trách trong 72 giờ khi có vi phạm dữ liệu · nhật ký truy cập được kiểm tra định kỳ (nêu chu kỳ và người kiểm tra) · mỗi người một tài khoản, không dùng chung; không xoá, sửa nhật ký (NĐ 363/2026/NĐ-CP Điều 12) · có biên bản bàn giao, sao chép và huỷ dữ liệu (Điều 21)
+CAM KẾT BẮT BUỘC GHI: không tái nhận dạng dữ liệu đã khử nhận dạng · thông báo cơ quan chuyên trách trong 72 giờ khi có vi phạm dữ liệu · nhật ký truy cập được kiểm tra định kỳ (nêu chu kỳ và người kiểm tra) · mỗi người một tài khoản, không dùng chung; không xoá, sửa nhật ký (NĐ 363/2026/NĐ-CP Điều 12); riêng người tham gia rút dữ liệu thì chỉ làm bằng lệnh `rut-phieu`: xoá giá trị của phiếu, giữ người, thời điểm, hành động và số biên bản, pháp chế xác nhận cách làm trước khi thu thập · có biên bản bàn giao, sao chép và huỷ dữ liệu (Điều 21)
 
 BƯỚC 1 — Tách định danh trực tiếp:
    Biến loại bỏ hoàn toàn: Họ tên · CMND/CCCD · ngày sinh (năm) · địa chỉ đầy đủ · điện thoại
