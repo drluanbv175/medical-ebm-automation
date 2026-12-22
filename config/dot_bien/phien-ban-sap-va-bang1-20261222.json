@@ -1,5 +1,5 @@
 {
- "ghi_chu": "Số phiên bản SAP ở bốn chỗ phải trùng nhau và Bảng 1 đủ biến SAP §11 (22/12/2026, hai lỗi L6 và B1 đo trên hồ sơ C1a). Mỗi đột biến phải bị test bắt.",
+ "ghi_chu": "Số phiên bản SAP ở bốn chỗ phải trùng nhau, Bảng 1 đủ biến SAP §11 (22/12/2026, hai lỗi L6 và B1 đo trên hồ sơ C1a); kèm chốt kế hoạch quản lý dữ liệu không cũ hơn từ điển. Mỗi đột biến phải bị test bắt.",
  "dot_bien": [
   {
    "ma": "PBS-LECH-BANG",
@@ -45,7 +45,7 @@
    "ma": "PBS-NQ-CHUNG-CHI",
    "chot": "[xuyên cổng] trục mô tả thiết kế nêu chứng chỉ lệch phiên bản",
    "tep": "tools/nhat_quan_xuyen_cong.py",
-   "cu": "        lech_khac = [x for x in HD.lech_phien_ban(sap_text) if \"lịch sử\" not in x]",
+   "cu": "        lech_khac = [x for x in HD.lech_phien_ban(van_sap) if \"lịch sử\" not in x]",
    "moi": "        lech_khac: List[str] = []",
    "test": "tests/test_phien_ban_sap_va_bang1_20261222.py"
   },
@@ -88,6 +88,54 @@
    "cu": "            thieu_t1 = [c for c in vars_for_t1 if c not in bien_t1 and c != args.outcome] if args.vars.strip() else []",
    "moi": "            thieu_t1: list = []",
    "test": "tests/test_phien_ban_sap_va_bang1_20261222.py"
+  },
+  {
+   "ma": "PBS-NQ-HOP-DONG",
+   "chot": "[xuyên cổng] trục mô tả thiết kế đọc tệp SAP, chạy được khi đề tài đã lập hợp đồng",
+   "tep": "tools/nhat_quan_xuyen_cong.py",
+   "cu": "HD.lech_phien_ban(van_sap)",
+   "moi": "HD.lech_phien_ban(sap_text)",
+   "test": "tests/test_phien_ban_sap_va_bang1_20261222.py"
+  },
+  {
+   "ma": "DMP-TD-THIEU",
+   "chot": "[DMP G5] biến có trong từ điển mà DMP thiếu luật bị nêu tên",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "    if thieu := [v for v in luat if v not in trong_dmp]:",
+   "moi": "    if thieu := [v for v in luat if v is None]:",
+   "test": "tests/test_g5_dmp_luat_tu_tu_dien_20261016.py"
+  },
+  {
+   "ma": "DMP-TD-THUA",
+   "chot": "[DMP G5] biến đã bỏ khỏi từ điển mà DMP còn luật bị nêu tên",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "    if thua := [v for v in trong_dmp if v not in ten]:",
+   "moi": "    if thua := [v for v in trong_dmp if v is None]:",
+   "test": "tests/test_g5_dmp_luat_tu_tu_dien_20261016.py"
+  },
+  {
+   "ma": "DMP-TD-BAT-BUOC",
+   "chot": "[DMP G5] bắt buộc khác từ điển bị nêu",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "(\"bắt buộc\" in r[3]) != (\"bắt buộc\" in trong_dmp[v]) or ",
+   "moi": "False or ",
+   "test": "tests/test_g5_dmp_luat_tu_tu_dien_20261016.py"
+  },
+  {
+   "ma": "DMP-TD-DIEU-KIEN",
+   "chot": "[DMP G5] điều kiện hiện khác từ điển bị nêu",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "        or (dk[v] and dk[v] not in trong_dmp[v]))]",
+   "moi": "        )]",
+   "test": "tests/test_g5_dmp_luat_tu_tu_dien_20261016.py"
+  },
+  {
+   "ma": "DMP-TD-CONG",
+   "chot": "[DMP G5] G5-AUTO-03 báo khi DMP cũ hơn từ điển",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "    elif lech_td := dmp_lech_tu_dien(dmp_text, dictionary_path):",
+   "moi": "    elif lech_td := []:",
+   "test": "tests/test_g5_dong_quyet_dinh_20261208.py"
   }
  ]
 }

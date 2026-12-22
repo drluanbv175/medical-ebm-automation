@@ -165,6 +165,7 @@ trỏ `nguon_bat_dong` = id biên bản đánh giá.
 
 **Giả lập trọn vòng như đề tài thật (15/11/2026):**
 - Dòng «Trạng thái» và lời hướng dẫn của DMP không còn chứa ký hiệu ô trống «[CẦN...]» (G5-AUTO-03 từng đếm là ô chưa điền dù việc đã làm). Lúc khoá: quản lý dữ liệu chốt CẢ dòng trạng thái (ngày + đã xác nhận) và đánh dấu danh sách việc của DMP.
+- **DMP không cũ hơn từ điển (22/12/2026):** G5-AUTO-03 báo «DMP cũ hơn từ điển: …» ⇒ trả về `quan-ly-du-lieu` lập lại PHẦN 1–3 và mẫu nhập liệu theo từ điển mới trước khi kết luận cổng.
 - Lưu đồ dòng người tham gia trong DMP («N = …») là số rút từ dữ liệu khoá — G5 chưa tự điền, quản lý dữ liệu chép từ manifest khoá (khoảng trống đo được, chưa vá).
 
 ## 8. Cấm

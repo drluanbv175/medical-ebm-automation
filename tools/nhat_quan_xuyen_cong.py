@@ -2049,7 +2049,9 @@ def _truc_mo_ta_thiet_ke(out_dir: Path, study: str, meta: Dict[str, Any], sap_te
                 muc.append(MUC_KHOP)
         # 22/12/2026 (C1a, L6): bảng thông tin và chứng chỉ khoá — bản được ký — cũng phải cùng số phiên bản; bản kế
         # hoạch phân tích tách riêng nộp Hội đồng phải là đúng phiên bản SAP đang có.
-        lech_khac = [x for x in HD.lech_phien_ban(sap_text) if "lịch sử" not in x]
+        # Đọc thẳng tệp SAP: `sap_text` ở đề tài đã lập hợp đồng là NỘI DUNG HỢP ĐỒNG (dict), không phải văn bản.
+        van_sap = _doc_text(out_dir / f"G4_A5_SAP_FINAL_{study}.md")
+        lech_khac = [x for x in HD.lech_phien_ban(van_sap) if "lịch sử" not in x]
         kh = _dong_dau(HD.PHIEN_BAN_BANG, _doc_text(out_dir / f"KE_HOACH_PHAN_TICH_THONG_KE_{study}.md"))
         if tieu_de and kh:
             nguon.append({"cong": "G4", "noi": "kế hoạch phân tích thống kê nộp Hội đồng «Phiên bản»", "gia_tri": kh})

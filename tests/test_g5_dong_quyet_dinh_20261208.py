@@ -152,6 +152,17 @@ def test_b_auto03_than_muc_rong_la_block(bo_cong_cu, tmp_path):
     assert r["status"] == "BLOCK" and "AUDIT TRAIL" in r["evidence"], r
 
 
+def test_b_auto03_dmp_cu_hon_tu_dien_la_review(bo_cong_cu, tmp_path):
+    p = bo_cong_cu / "G5_A6_DATA_MGMT_S-TK.md"
+    goc = p.read_text(encoding="utf-8")
+    assert "DMP cũ hơn từ điển" not in _tc(_cham(bo_cong_cu, tmp_path), "G5-AUTO-03")["evidence"]
+    dau = "## LUẬT KIỂM TRA DỮ LIỆU\n"
+    assert goc.count(dau) == 1
+    p.write_text(goc.replace(dau, dau + "\n| `bien_da_bo` | text | — | Nhãn | — |\n"), encoding="utf-8", newline="\n")
+    r = _tc(_cham(bo_cong_cu, tmp_path), "G5-AUTO-03")
+    assert r["status"] == "REVIEW" and r["evidence"].startswith("DMP cũ hơn từ điển:") and "bien_da_bo" in r["evidence"]
+
+
 def test_b_auto04_ho_so_van_hanh_hong_review_khi_chua_co_block_khi_da_co_du_lieu(bo_cong_cu, tmp_path):
     _sua_json(bo_cong_cu / G5Q.OPERATIONAL_READINESS_JSON, lambda d: d.update(status="DRAFT"))
     assert _tc(_cham(bo_cong_cu, tmp_path), "G5-AUTO-04")["status"] == "REVIEW"

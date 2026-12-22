@@ -40,7 +40,7 @@ path,sha256,size_bytes
 
 .claude/agents/dieu-phoi-g4.md,e39d3f977b31ee2f5b9037e3e94079af7612bd8eda5afd0b0a2b92afda1080cd,33826
 
-.claude/agents/dieu-phoi-g5.md,a62e2573a85d79e3b0bdf5f07abe9a746eb05463610c59e1d36b6d73f7629ced,34375
+.claude/agents/dieu-phoi-g5.md,ebbf2107597c048473295f74ab7ee410db6d1f0ee257a232c71a2feb5be9fbc8,34619
 
 .claude/agents/dieu-phoi-g6.md,d2f906e49ec23cc505c1be67ca6165572f1a77fdeff3a8f58c8906b42fd932a0,38385
 
@@ -94,7 +94,7 @@ path,sha256,size_bytes
 
 .claude/agents/pico-lam-sang.md,f5e105b48421c24edc3c3e952f551e5260f2d38d04cc6230c3cc501a5b22c328,18093
 
-.claude/agents/quan-ly-du-lieu.md,e805e78890cd6e1ad84daa17a01c403750403387a303e1990efe313d4409a153,64258
+.claude/agents/quan-ly-du-lieu.md,a10c261a0d91cabe712bd18d50102a21389a35c352cfcfb62acaedad40dba48a,64810
 
 .claude/agents/quan-ly-khang-dong.md,95ce195ce5514d0b6f18544591762a4b76630e2c223c4a451b3bf6ac4d833701,29500
 

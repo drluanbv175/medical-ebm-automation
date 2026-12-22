@@ -99,6 +99,11 @@ def test_truc_nhat_quan_neu_chung_chi_va_ban_nop_lech_phien_ban(tmp_path):
                  newline="\n")
     k = _truc(d, "mo_ta_thiet_ke")
     assert k["muc"] == NQ.MUC_LECH_MEM and "chứng chỉ khoá (PHẦN 5) ghi phiên bản 1.0" in k["ghi_chu"]
+    # đường chạy thật: đề tài đã lập hợp đồng SAP ⇒ trục nhận nội dung hợp đồng (dict), không phải chữ SAP
+    noi_dung = HD.rut_noi_dung(p.read_text(encoding="utf-8"))
+    k = NQ._truc_mo_ta_thiet_ke(d, DE_TAI_NQ, json.loads((d / "study_meta.json").read_text(encoding="utf-8")),
+                                {"noi_dung": noi_dung})
+    assert k["muc"] == NQ.MUC_LECH_MEM and "chứng chỉ khoá (PHẦN 5) ghi phiên bản 1.0" in k["ghi_chu"]
 
 
 # ───────────────────────── B1 — biến của Bảng 1 ─────────────────────────
