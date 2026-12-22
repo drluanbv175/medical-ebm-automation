@@ -239,6 +239,9 @@ _G7_TEMPLATE_LITERALS = (
     # 04/10/2026 (soát từng cổng G7-06, bộ quét DÙNG CHUNG G7-AUTO-05/G8-AUTO-04): cờ mà doctrine viet-ban-thao.md bắt
     # gắn cho trích dẫn không xác minh được — «KHÔNG để lọt vào bản nộp» — trước ngày này không họ nhãn nào bắt.
     "[TRÍCH DẪN CHƯA XÁC MINH",
+    # 22/12/2026 (L39): «[1] [Tác giả] et al. …» từng qua cả G7-AUTO-05 lẫn G8-AUTO-04 — danh mục thiếu tên tác giả là
+    # chưa soạn xong
+    "[Tác giả]",
     # 05/10/2026 (điều phối G7↔G8): dòng chỉ dẫn «> • …» của khuôn G7 không mang nhãn — trước đây chỉ dòng ĐẦU mỗi khối
     # bị bắt, các gạch đầu dòng sau (kể cả «Dùng agent `kiem-chung-trich-dan`») lọt vào bản thảo «đã soạn xong».
     "chứa TOÀN BỘ placeholder",
@@ -258,6 +261,10 @@ _G7_TEMPLATE_PATTERNS: Sequence[tuple[str, Any]] = (
     ("cụm «KẾT QUẢ THẬT» của khuôn G7", re.compile(r"KẾT QUẢ THẬT")),
     ("chú thích khuôn trong tiêu đề mục", re.compile(r"\*\((?:ước tính:[^)\n]*|điền thủ công)\)\*", re.IGNORECASE)),
     ("trỏ tệp bảng nội bộ của G6", re.compile(r"\(Xem file Table\d*\.docx", re.IGNORECASE)),
+    # 22/12/2026 (diễn tập BTM): «Theo G0_KHOANG_TRONG (25/10/2026): …», «đã chốt ở gate_params.G0.intervention» lọt
+    # nguyên từ lời khai vào Tóm tắt và Phương pháp — bộ sinh gỡ (`bo_dau_vet_noi_bo_g7`), đây là lưới đỡ
+    ("dấu vết nội bộ (khoá máy, mã sổ quyết định)",
+     re.compile(r"\bgate_params\b|\bG\d+_[A-Z]+_[A-Z_]+\s*\(\d{1,2}/\d{1,2}/\d{4}\)")),
 )
 # Đường kẻ ngang Markdown («---», «***», «___» đứng riêng một dòng) — không phải ô trống.
 _HR_LINE_RE = re.compile(r"^\s{0,3}(?:-{3,}|\*{3,}|_{3,})\s*$")

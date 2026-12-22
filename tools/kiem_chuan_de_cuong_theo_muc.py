@@ -618,8 +618,8 @@ _RECORD_TIEU_CHI: Dict[str, tuple] = {
                                                          r"thu thập thường quy|mục đích (lâm sàng|quản lý)|"
                                                          r"ghi nhận (thiếu|"
                                                          r"không đầy đủ)"),
-              _y("phân loại sai/nhiễu không đo/thiếu", r"phân loại sai|sai (mã|phân loại)|nhiễu (không|chưa) đo|"
-                                                      r"(dữ liệu|số liệu) thiếu"))),
+              _y("phân loại sai/nhiễu không đo/thiếu", r"phân loại sai|sai (lệch )?(mã|phân loại)|"
+                                                      r"nhiễu (không|chưa) đo|(dữ liệu|số liệu) thiếu"))),
     "22.1": (("pho_bien", "quan_ly_dl"), "bat_buoc",
              "Nêu cách tiếp cận đề cương, dữ liệu thô hoặc mã phân tích.",
              (_y("tài liệu được chia sẻ", r"đề cương|mã (phân tích|lập trình|lệnh|R)|script|dữ liệu (gốc|thô)|"

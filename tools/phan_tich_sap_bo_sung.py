@@ -509,7 +509,8 @@ def dap_ung(so: List[Dict[str, str]], df: Any, ch: Dict[str, Any], mat_na: Calla
     thieu = [c for c in cot if c not in th[0]]
     if thieu:
         raise TuChoi(f"sổ chọn mẫu thiếu cột: {', '.join(thieu)} (khuôn sổ theo đề cương mục 2.5.2)")
-    t = {c: sum(_so(r[c]) for r in th) for c in cot}
+    # số người là số nguyên: sổ CSV đọc ra số thực, giữ «1379.0» thì bản thảo in «1379,0 người» (22/12/2026)
+    t = {c: int(x) if float(x).is_integer() else x for c, x in ((c, sum(_so(r[c]) for r in th)) for c in cot)}
     n_phieu = int(len(df))
     n_hop_le = int(mat_na(ch["dieu_kien_hop_le"]).sum())
     hoan_thanh = t["so_duoc_chon"] - t["so_khong_vao_kham"]
@@ -924,7 +925,9 @@ def dong_thuan(da: Any, db: Any, ch: Dict[str, Any], mat_na_a: Optional[Callable
         icc = KTC.icc_2_1(y)
         hieu = y[:, 1] - y[:, 0]
         tb, dlc = float(hieu.mean()), float(hieu.std(ddof=1))
-        dem[c] = {"n": int(len(y)), "icc_2_1": icc["icc"], "ci_95_icc": icc["ktc95"], "chenh_trung_binh": tb,
+        # hai lần trích trùng nhau hoàn toàn ⇒ KTC của ICC không xác định (NaN) — ghi null, NaN không phải JSON chuẩn
+        ktc = [float(x) if x is not None and math.isfinite(x) else None for x in icc["ktc95"]]
+        dem[c] = {"n": int(len(y)), "icc_2_1": icc["icc"], "ci_95_icc": ktc, "chenh_trung_binh": tb,
                   "gioi_han_dong_thuan_95": [tb - Z * dlc, tb + Z * dlc]}
     ra = {"n_cap": int(len(ghep)), "truong": truong, "bien_phan_loai": pl, "bien_dem": dem,
           "kappa_bootstrap": {"so_lap": so_lap, "hat_giong": int(ch.get("hat_giong") or 1)},
@@ -1040,7 +1043,9 @@ def don_bien(df: Any, ch: Dict[str, Any]) -> Dict[str, Any]:
                     return math.sqrt(chi / (oo.sum() * (min(oo.shape) - 1)))
                 dong["hieu_ung"] = {"ten": "V Cramér", "uoc_luong": cramer(d),
                                     "ci_95_bootstrap": _hieu_ung_bootstrap(cramer, d, so_lap, hat)}
-            dong["ty_le_theo_muc"] = {_ma(m): {"n": int(g.sum()), "N": int(len(g)), "ci_95": wilson(g.sum(), len(g))}
+            dong["ty_le_theo_muc"] = {_ma(m): {"n": int(g.sum()), "N": int(len(g)),
+                                               "ty_le": float(g.sum() / len(g)) if len(g) else None,
+                                               "ci_95": wilson(g.sum(), len(g))}
                                       for m, g in zip(muc, nhom)}
         elif len(muc) == 2:
             if kieu == "thu_tu":

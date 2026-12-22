@@ -84,6 +84,20 @@ def cham_lai_bang_kiem(van: str, out_dir: Path) -> Tuple[str, int]:
     return (moi if moi.endswith("\n") else moi + "\n"), doi
 
 
+def don_cau_chu(van: str, out_dir: Path, study: str) -> Tuple[str, List[str]]:
+    """Dọn câu chữ và danh mục tài liệu tham khảo SAU khi tác giả điền ô (22/12/2026).
+
+    Lời điền có thể mang dấu vết nội bộ, dấu câu trùng và PMID mới. Trả (văn bản, PMID trích trong thân mà danh mục
+    chưa có dòng đã xác minh)."""
+    try:
+        import run_g7_auto as G7  # noqa: PLC0415
+
+        moi = G7.don_dau_cau_g7(G7.bo_dau_vet_noi_bo_g7(van))
+        return G7.bo_sung_tltk_g7(moi, out_dir, study)
+    except Exception:  # noqa: BLE001 — công cụ gỡ khung không được hỏng vì bước dọn phụ
+        return van, []
+
+
 def con_chua_soan(van: str) -> List[str]:
     """Dòng mà bộ quét G7/G8 vẫn coi là chưa soạn sau khi gỡ khung (ô [CẦN…], vệt công cụ nội bộ)."""
     try:
@@ -110,12 +124,19 @@ def main(argv: Optional[List[str]] = None) -> int:
         meta = {}
     van = p.read_text(encoding="utf-8")
     moi, bo = go_khung(van, meta.get("title") if isinstance(meta.get("title"), str) else None)
+    truoc_don = moi
+    moi, pmid_thieu = don_cau_chu(moi, out_dir, a.study)
+    don = sum(x != y for x, y in zip(truoc_don.splitlines(), moi.splitlines())) + abs(
+        len(truoc_don.splitlines()) - len(moi.splitlines()))
     moi, doi_bk = cham_lai_bang_kiem(moi, out_dir)
     con = con_chua_soan(moi)
     print(f"{'Đã gỡ' if a.ap_dung else 'Sẽ gỡ'} {bo} dòng khung bản nháp khỏi {p.name}.")
     print(f"{'Đã chấm lại' if a.ap_dung else 'Sẽ chấm lại'} {doi_bk} dòng bảng kiểm chuẩn báo cáo theo K18 "
           "(☑ chỉ khi K18 chấm đạt trên bản nộp).")
-    if a.ap_dung and (bo or doi_bk):
+    print(f"{'Đã dọn' if a.ap_dung else 'Sẽ dọn'} câu chữ và danh mục tài liệu tham khảo ở {don} dòng.")
+    if pmid_thieu:
+        print(f"⚠ PMID trích trong thân chưa có trong danh mục (chưa có dòng đã xác minh): {', '.join(pmid_thieu)}")
+    if a.ap_dung and (bo or doi_bk or don):
         bak = p.with_name(f"{p.name}.bak-{datetime.now().strftime('%Y%m%d-%H%M%S')}")
         shutil.copy2(p, bak)
         p.write_text(moi, encoding="utf-8", newline="\n")

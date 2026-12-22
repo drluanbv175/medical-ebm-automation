@@ -254,6 +254,20 @@ def analyze_missingness(df: pd.DataFrame) -> dict:
     }
 
 
+def thieu_bien_phan_tich(df: pd.DataFrame, cot: list) -> dict:
+    """Số người đủ dữ liệu trên ĐÚNG các biến của lượt phân tích (22/12/2026). `analyze_missingness` đếm trên mọi cột
+    của tệp khoá: tệp có biểu mẫu lặp và trường rẽ nhánh luôn trống ở phần lớn người ⇒ «0/385 người đủ dữ liệu» dù mọi
+    biến của mô hình gần đủ — bản thảo không dùng con số đó để nói về độ đầy đủ."""
+    cot = [c for c in dict.fromkeys(cot) if c and c in df.columns]
+    n = len(df)
+    if not cot or not n:
+        return {}
+    du = int(df[cot].notna().all(axis=1).sum())
+    thieu = {c: {"n_missing": int(k), "pct": round(k / n * 100, 1)} for c, k in df[cot].isna().sum().items() if k}
+    return {"bien": cot, "n_complete_cases": du, "pct_complete": round(du / n * 100, 1),
+            "variables_with_missing": thieu}
+
+
 def _missing_recommendation(missing: dict, n: int) -> str:
     if not missing:
         return "Không có dữ liệu thiếu — dùng toàn bộ quan sát."
@@ -405,8 +419,13 @@ def table1_descriptive(df: pd.DataFrame, group_col: str, vars_: list, kiem_dinh_
         if var == group_col or var not in df.columns:
             continue
         vtype = detect_var_type(df[var])
-        row = {"variable": var, "type": vtype}
+        row = {"variable": var, "type": vtype, "n_thieu": int(df.loc[df[group_col].isin(groups), var].isna().sum())}
         grp_data = {g: df.loc[df[group_col] == g, var] for g in groups}
+        if vtype == "binary":
+            # 22/12/2026 (diễn tập C1a/BTM): mức được đếm lấy trên CẢ CỘT và ghi vào hàng. Lấy mức lớn nhất của từng
+            # nhóm thì nhóm chỉ có mức 0 (vd không ca tử vong) in ra «50 (100.0%)»; không ghi mức thì «gioi 187 (48.6%)»
+            # không biết là nam hay nữ. max() dựng sẵn vì ExtensionArray của pandas không có .max().
+            row["muc_dem"] = max(df[var].dropna().unique())
         if vtype == "continuous":
             for g in groups:
                 s = grp_data[g].dropna()
@@ -450,12 +469,7 @@ def table1_descriptive(df: pd.DataFrame, group_col: str, vars_: list, kiem_dinh_
                     if s.empty:
                         row[f"grp_{g}"] = "N/A (0 quan sát)"
                         continue
-                    # Vá 2026-07-14: .unique() trả về ExtensionArray (vd ArrowStringArray
-                    # cho dtype "str" mới của pandas 3.x khi cột nhị phân là chữ, "Yes"/"No")
-                    # — các ExtensionArray này không có .max(). dùng max() builtin (dựa vào
-                    # __iter__/so sánh, hoạt động với mọi loại mảng: ndarray/IntegerArray/
-                    # ArrowStringArray/Categorical…) thay vì gọi .max() trực tiếp trên mảng.
-                    n1 = int((s == max(s.dropna().unique())).sum())
+                    n1 = int((s == row["muc_dem"]).sum())
                     row[f"grp_{g}"] = f"{n1} ({n1/len(s)*100:.1f}%)"
                 else:
                     if s.empty:  # thẩm định #277 (V2): nhóm thiếu toàn bộ biến này — ghi rõ như nhánh nhị phân/liên tục
@@ -2810,7 +2824,7 @@ def ordinal_model(df: pd.DataFrame, outcome_col: str, group_col: str, covariates
         except Exception as e:  # noqa: BLE001
             kiem_po.append({"nguong": f"Y > {k:g}", "loi": str(e)[:160]})
     out["kiem_gia_dinh_ty_le_odds"] = kiem_po
-    out["brant"] = kiem_dinh_brant(y_num, X, muc, cluster_col)
+    out["brant"] = kiem_dinh_brant(y_num, X, muc, cluster_col, bien_chinh=group_col)
     if po_tung_phan:  # 07/12/2026: SAP §5 định trước tỷ lệ odds từng phần khi Brant bác bỏ (G6-AUTO-15)
         out["po_tung_phan"] = chay_po_tung_phan(y_num, X, out["brant"],
                                                 data[cluster_col] if cluster_col else None)
@@ -2850,7 +2864,39 @@ def xu_ly_gia_dinh_cli(gia_tri: str | None) -> set:
     return ma
 
 
-def kiem_dinh_brant(y_num: pd.Series, X: pd.DataFrame, muc: list, cluster_col: str | None = None) -> dict:
+def _logit_irls_kieu_r(yk: np.ndarray, Xa: np.ndarray) -> tuple | None:
+    """(hệ số, xác suất, nghịch đảo ma trận thông tin) của logistic theo đúng thuật toán và tiêu chí dừng mặc định của R
+    `glm` (bình phương tối thiểu có trọng số lặp, |Δ lệch| / (|lệch| + 0,1) < 1e-8, tối đa 25 vòng) — thứ gói R `brant`
+    dùng ở từng ngưỡng. Một mức thưa không có ca nào ở một phía ngưỡng làm hệ số của RIÊNG mức đó đi ra vô hạn: tiêu chí
+    theo độ lệch dừng ở hệ số lớn với sai số chuẩn rất lớn, các hệ số khác không đổi. None ⇒ không dùng được (tách biệt
+    hoàn toàn cả mô hình, không hội tụ, ma trận suy biến)."""
+    mu = (yk + 0.5) / 2
+    eta, lech_cu, b = np.log(mu / (1 - mu)), float("inf"), None
+    for _ in range(25):
+        w = np.clip(mu * (1 - mu), 1e-300, None)
+        z = eta + (yk - mu) / w
+        A = Xa.T @ (Xa * w[:, None])
+        b = np.linalg.solve(A, Xa.T @ (w * z))
+        eta = Xa @ b
+        mu = np.clip(1 / (1 + np.exp(-np.clip(eta, -700, 700))), 1e-15, 1 - 1e-15)
+        lech = float(-2 * np.sum(np.where(yk > 0, np.log(mu), np.log1p(-mu))))
+        if abs(lech - lech_cu) / (abs(lech) + 0.1) < 1e-8:
+            break
+        lech_cu = lech
+    else:
+        return None
+    if lech < 1e-4 or not np.isfinite(b).all():  # tách biệt HOÀN TOÀN: không có thông tin nào để so hệ số
+        return None
+    nghich = np.linalg.inv(Xa.T @ (Xa * (mu * (1 - mu))[:, None]))
+    return (b, mu, nghich) if np.isfinite(nghich).all() and (np.diag(nghich) > 0).all() else None
+
+
+#: sai số chuẩn trên thang log odds vượt mốc này ⇒ hệ số ở ngưỡng đó không có thông tin (mức thưa tách biệt)
+SE_TACH_BIET_BRANT = 50.0
+
+
+def kiem_dinh_brant(y_num: pd.Series, X: pd.DataFrame, muc: list, cluster_col: str | None = None,
+                    bien_chinh: str | None = None) -> dict:
     """Kiểm định Brant (Brant 1990, Biometrics 46:1171–1178) cho giả định tỷ lệ odds (N10, 28/09/2026).
 
     Ước lượng J−1 mô hình logistic nhị phân tại từng ngưỡng Y > k trên CÙNG ma trận dự báo, dựng hiệp phương
@@ -2858,6 +2904,15 @@ def kiem_dinh_brant(y_num: pd.Series, X: pd.DataFrame, muc: list, cluster_col: s
     nhau ở mọi ngưỡng — tổng thể (df = (J−2)·p) và theo từng biến (df = J−2). Giả định quan sát ĐỘC LẬP (không
     hiệu chỉnh cụm). Công cụ chỉ báo số, KHÔNG tự đổi mô hình: p nhỏ ⇒ thống kê viên cân nhắc partial
     proportional odds theo SAP. Lỗi số học/tách hoàn toàn ⇒ trả {"loi": ...}, không bịa thống kê.
+
+    22/12/2026: một mức thưa tách biệt ở MỘT ngưỡng (vd không ai mức «khác» trả lời «rất không hài lòng») làm Newton
+    suy biến ⇒ trước đây cả kiểm định báo lỗi, giả định của mô hình chính «chưa đo được». Nay ngưỡng đó khớp bằng đúng
+    thuật toán của gói R `brant` (`_logit_irls_kieu_r`). Hệ số của mức tách biệt không có thông tin: `tong`, `theo_bien`
+    chỉ so các hệ số so được (bậc tự do giảm theo — giữ đủ bậc tự do thì p lớn giả), `tach_biet` ghi mức nào ở ngưỡng
+    nào. Chính phơi nhiễm (`bien_chinh`) bị tách biệt ⇒ vẫn trả lỗi.
+
+    `tong_goi_r` là con số gói R `brant` 0.3.0 in ra, để đối chiếu: gói chép khối hiệp phương sai chéo xuống dưới đường
+    chéo mà không chuyển vị (ma trận không đối xứng) và tính đủ bậc tự do cho hệ số tách biệt ⇒ lệch nhẹ so với `tong`.
     """
     if not HAS_SCIPY:
         return {"loi": "Cần scipy để tính p của kiểm định Brant."}
@@ -2868,41 +2923,65 @@ def kiem_dinh_brant(y_num: pd.Series, X: pd.DataFrame, muc: list, cluster_col: s
     if m < 2:
         return {"loi": "Cần ≥ 3 mức kết cục cho kiểm định Brant."}
     try:
-        betas, pis, nghich = [], [], []
+        betas, pis, nghich, tach = [], [], [], {}
         for k in muc[:-1]:
             yk = (y > k).astype(float)
             loi_nguong = {"loi": f"Logistic tại ngưỡng Y > {k:g} không hội tụ/tách hoàn toàn — không tính Brant."}
             try:
                 fk, caught = _chay_fit_bat_canh_bao(lambda: sm.Logit(yk, Xa).fit(disp=False, maxiter=200))
+                hong = bool(_ly_do_tu_canh_bao(caught)) or not fk.mle_retvals.get("converged", True)
             except (np.linalg.LinAlgError, ValueError):
-                return loi_nguong
-            if _ly_do_tu_canh_bao(caught) or not fk.mle_retvals.get("converged", True):
-                return loi_nguong
+                hong = True
+            if hong:
+                try:
+                    thay = _logit_irls_kieu_r(yk, Xa)
+                except (np.linalg.LinAlgError, ValueError, FloatingPointError):
+                    thay = None
+                khong_so = [ten[i - 1] for i in range(1, q) if thay and thay[2][i, i] > SE_TACH_BIET_BRANT ** 2]
+                # chỉ nhận khi đúng là vài mức tách biệt: không có mức nào ⇒ lỗi khác; mọi hệ số ⇒ không còn gì để so
+                if not khong_so or len(khong_so) == q - 1 or bien_chinh in khong_so:
+                    return loi_nguong
+                tach[f"{k:g}"] = khong_so
+                betas.append(thay[0])
+                pis.append(thay[1])
+                nghich.append(thay[2])
+                continue
             pi = fk.predict(Xa)
             betas.append(np.asarray(fk.params, float))
             pis.append(pi)
             nghich.append(np.linalg.inv(Xa.T @ (Xa * (pi * (1 - pi))[:, None])))
-        V = np.zeros((m * q, m * q))
+        V, V_goi = np.zeros((m * q, m * q)), np.zeros((m * q, m * q))
         for j in range(m):
             for k2 in range(j, m):
                 c = nghich[j] @ (Xa.T @ (Xa * (pis[k2] * (1 - pis[j]))[:, None])) @ nghich[k2]
                 V[j * q:(j + 1) * q, k2 * q:(k2 + 1) * q] = c
                 V[k2 * q:(k2 + 1) * q, j * q:(j + 1) * q] = c.T
+                V_goi[j * q:(j + 1) * q, k2 * q:(k2 + 1) * q] = c
+                V_goi[k2 * q:(k2 + 1) * q, j * q:(j + 1) * q] = c
         b = np.concatenate(betas)
 
-        def _wald(chi_so):
+        nguong = [f"{k:g}" for k in muc[:-1]]
+
+        def _wald(chi_so, bo_tach=True, V=V):
             dong = []
-            for t in range(1, m):
-                for v in chi_so:
+            for v in chi_so:
+                # so từng ngưỡng với ngưỡng đầu tiên CÓ thông tin về hệ số này
+                co = [t for t in range(m) if not (bo_tach and ten[v] in tach.get(nguong[t], ()))]
+                for t in co[1:]:
                     r = np.zeros(m * q)
-                    r[1 + v], r[t * q + 1 + v] = 1.0, -1.0
+                    r[co[0] * q + 1 + v], r[t * q + 1 + v] = 1.0, -1.0
                     dong.append(r)
+            if not dong:
+                return {"chi2": None, "df": 0, "p": None}
             D = np.array(dong)
             d = D @ b
             chi = float(d @ np.linalg.solve(D @ V @ D.T, d))
             return {"chi2": round(chi, 3), "df": len(dong), "p": round(float(sp_stats.chi2.sf(chi, len(dong))), 4)}
 
         out = {"tong": _wald(range(len(ten))), "theo_bien": {v: _wald([i]) for i, v in enumerate(ten)}}
+        out["tong_goi_r"] = _wald(range(len(ten)), bo_tach=False, V=V_goi)
+        if tach:
+            out["tach_biet"] = tach
     except (np.linalg.LinAlgError, ValueError) as exc:
         return {"loi": f"Không tính được kiểm định Brant: {exc}"}
     if cluster_col:
@@ -3248,6 +3327,11 @@ def bien_bang1_mo_ta(df: pd.DataFrame, ung_vien: list, bo: tuple = ()) -> list:
     return ra
 
 
+def _ma_gon(v) -> str:
+    """Mã mức dạng chuỗi như từ điển G5: 1.0 ⇒ «1»."""
+    return str(int(v)) if isinstance(v, (float, np.floating)) and float(v).is_integer() else str(v)
+
+
 def bang1_cho_tom_tat(t1: dict) -> dict:
     """Bảng 1 dạng JSON cho G6_analysis_summary.json (15/11/2026, giả lập lần 3): trước đây tóm tắt chỉ mang
     n_per_group ⇒ G7 không có giá trị từng biến để chép, Bảng 1 của bản thảo luôn là ô trống dù G6 đã tính. Khoá nhóm
@@ -3264,7 +3348,9 @@ def bang1_cho_tom_tat(t1: dict) -> dict:
             p_val = None
         rows.append({"variable": str(r.get("variable")), "type": r.get("type"),
                      "gia_tri": {g: str(r.get(f"grp_{g}", "N/A")) for g in groups},
-                     "p": p_val, "test": r.get("test")})
+                     "p": p_val, "test": r.get("test"),
+                     **({"n_thieu": int(r["n_thieu"])} if r.get("n_thieu") is not None else {}),
+                     **({"muc_dem": _ma_gon(r["muc_dem"])} if r.get("muc_dem") is not None else {})})
     return {"n_per_group": n, "groups": groups, "rows": rows}
 
 
@@ -4387,6 +4473,11 @@ def main():
         miss = analyze_missingness(df)
     except (ZeroDivisionError, ValueError) as exc:
         miss = {"error": f"Lỗi tính dữ liệu thiếu: {exc}"}
+    bpt = thieu_bien_phan_tich(df, [args.outcome, args.group, args.time, args.event, (args.cot_cum or "").strip(),
+                                    *covariates, *(args.ty_le or [])])
+    if bpt and not miss.get("error") and bpt["n_complete_cases"] != miss["n_complete_cases"]:
+        # chỉ ghi khi KHÁC số đếm trên cả tệp (hai số bằng nhau thì khối cũ đã nói đủ)
+        miss["bien_phan_tich"] = bpt
     summary["missing_data"] = miss
     if miss.get("error"):
         miss_txt = f"TÓM TẮT DỮ LIỆU THIẾU\n{'='*50}\nLỖI: {miss['error']}\n"
@@ -4408,7 +4499,11 @@ def main():
     phoi_nhiem_lien_tuc = bool(args.group and args.group in df.columns
                                and args.outcome_type == "ordinal" and df[args.group].nunique() > 10)
     if phoi_nhiem_lien_tuc:
-        print(f"ℹ️  Bảng 1: bỏ phân nhóm theo «{args.group}» ({df[args.group].nunique()} giá trị — biến liên tục).")
+        print(f"ℹ️  Bảng 1: không chia nhóm theo «{args.group}» ({df[args.group].nunique()} giá trị — biến liên tục).")
+        # 22/12/2026 (diễn tập C1a): phơi nhiễm liên tục ⇒ Bảng 1 MỘT nhóm, không phải «không có Bảng 1». Đặc tả không
+        # khai `vars` thì mô tả phơi nhiễm và các hiệp biến của mô hình, không đổ mọi cột của tệp vào bảng.
+        if not args.vars.strip():
+            vars_for_t1 = [args.group, *[c for c in covariates if c != args.group]]
     if args.group and args.group in df.columns and not phoi_nhiem_lien_tuc:
         try:
             # 22/11/2026 (bản thảo G7 RCT giả lập): nhánh CÓ nhóm so sánh từng đưa nguyên `vars_for_t1` (mọi cột khi
@@ -4427,7 +4522,7 @@ def main():
             summary["table1"] = {"error": str(exc)}
             print(f"✗ Bảng 1 THẤT BẠI: {exc}")
         (prefix.parent / f"{args.gate}_table1_descriptive.txt").write_text(t1_txt, encoding="utf-8", newline="\n")
-    elif not args.group:
+    elif not args.group or phoi_nhiem_lien_tuc:
         # 17/11/2026: thiết kế MÔ TẢ (không có nhóm so sánh — vd cắt ngang ước lượng tỷ lệ) từng không có Bảng 1 nào ⇒
         # G7 không chép được đặc điểm mẫu, bản thảo chỉ còn ô trống. Nay một nhóm «Toàn bộ», không kiểm định.
         try:

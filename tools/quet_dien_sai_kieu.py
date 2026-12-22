@@ -263,11 +263,22 @@ _NHAN_GIA_TRI_RE = re.compile(r"^\s*(?:[-*]\s*)?(?:\*\*|\*|_)?(?P<nhan>[^:*_|]{3
                               r"(?P<gia_tri>[^|]*?)(?:\*\*|\*)?\s*\.?\s*$")
 
 
-def _q2(s: str) -> Optional[str]:
+#: tiêu đề cột SỐ LIỆU của bảng kết quả (đã bỏ dấu): cỡ mẫu, tỷ lệ, ước lượng, p, khoảng tin cậy, hệ số tải…
+_COT_SO_LIEU_RE = re.compile(
+    r"%|β|χ|\bn\s*(?:=|/|\(|$)|\b(?:a?or|rr|hr|pr|irr|vif|p|ci|ktc|sd|cfi|tli|rmsea|srmr|alpha|icc|auc)\b|"
+    r"\bty (?:le|so)\b|\bhe so\b|\bnhan to thu\b|\btuong quan\b|\btrung (?:binh|vi)\b|\buoc luong\b|"
+    r"\bso (?:nguoi|cau|ca|luot|phieu)\b|\bchenh lech\b|\btan so\b|\btan suat\b|\bdo lech\b")
+
+
+def _q2(s: str, dau_bang: Sequence[str] = ()) -> Optional[str]:
+    """`dau_bang` = các ô của dòng ĐẦU bảng chứa dòng này. 22/12/2026 (diễn tập C1a): tên biến kết quả cũng có chữ «lý
+    do», «giải thích» («Câu 10. Lý do khám lần này | 988», «C2. Sự giải thích của bác sĩ… | 0,70») — số nằm ở cột số
+    liệu (n, OR, tỷ lệ, hệ số tải…) là kết quả, không phải ô hỏi chữ bị điền mã số."""
     if s.lstrip().startswith("|"):
         o = _o_bang(s)
         if len(o) >= 2 and hoi_chu(bo_dau(o[0])):
-            so = [x for x in o[1:] if la_ma_so_don_le(x.rstrip("."))]
+            so = [x for i, x in enumerate(o[1:], 1) if la_ma_so_don_le(x.rstrip(".")) and not (
+                i < len(dau_bang) and _COT_SO_LIEU_RE.search(bo_dau(dau_bang[i])))]
             if so:
                 return f"ô hỏi chữ (người/vai trò/mô tả) «{o[0][:50]}» điền mã số «{so[0]}»"
         return None
@@ -462,9 +473,14 @@ def quet(van: str) -> List[str]:
     """Lỗi điền sai kiểu của một văn bản: «Qn dòng N: …» (rỗng = sạch)."""
     loi: List[str] = []
     truoc = ""
+    dau_bang: List[str] = []
     for so, s, goc, de_muc in _dong_quet(van):
-        for ma, kq in (("Q1", _q1(s, de_muc, truoc)), ("Q2", _q2(s)), ("Q3", _q3(s)), ("Q4", _q4(s, goc, de_muc)),
-                       ("Q5", _q5(s))):
+        if not s.lstrip().startswith("|"):
+            dau_bang = []
+        elif not dau_bang:
+            dau_bang = _o_bang(s)
+        for ma, kq in (("Q1", _q1(s, de_muc, truoc)), ("Q2", _q2(s, dau_bang)), ("Q3", _q3(s)),
+                       ("Q4", _q4(s, goc, de_muc)), ("Q5", _q5(s))):
             if kq:
                 loi.append(f"{ma} dòng {so}: {kq}")
         if s.strip():
@@ -482,6 +498,7 @@ def doc_van_ban(p: Path) -> str:
     tl = docx.Document(str(p))
     dong = [para.text for para in tl.paragraphs]
     for bang in tl.tables:
+        dong.append("")  # ngăn hai bảng: dòng đầu mỗi bảng là tiêu đề cột
         for hang in bang.rows:
             dong.append("| " + " | ".join(c.text.replace("\n", " ") for c in hang.cells) + " |")
     return "\n".join(dong)

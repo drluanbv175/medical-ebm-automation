@@ -973,6 +973,54 @@ def doi_chieu_do_nhay_g6(out_dir: Path, manuscript_text: str) -> Optional[Dict[s
                                           + (f": {', '.join(can)}" if can else "")}
 
 
+def doi_chieu_phan_tich_khac_g6(out_dir: Path, manuscript_text: str) -> Optional[Dict[str, str]]:
+    """{status, evidence} — mục Kết quả đủ mọi phân tích PHỤ, NHÓM NHỎ, MÔ TẢ của đặc tả SAP G6 (22/12/2026).
+
+    Diễn tập C1a/BTM: SAP cam kết và G6 đã chạy đủ phân tích mô tả và phân nhóm, còn bản thảo bỏ im; chốt cũ chỉ soi vai
+    «do_nhay» nên vẫn xanh. Mỗi phân tích là một tiêu đề «**`mã`**» trong mục III, ngoài khối §5. Thiếu,
+    thừa hoặc lặp ⇒ CHẶN; còn ô chờ trên dòng tiêu đề ⇒ REVIEW. Chưa có chỉ mục kết quả G6 (chưa chạy SAP) hoặc không có
+    đặc tả ⇒ None (không áp dụng). Phân tích chính ở §3 không mang mã nên không đếm ở đây."""
+    out_dir = Path(out_dir)
+    if not (out_dir / TEP_DAC_TA_G6).is_file() or not (out_dir / TEP_SAP_KET_QUA_G6).is_file():
+        return None
+    ds = _read_json(out_dir / TEP_DAC_TA_G6).get("phan_tich")
+    if not isinstance(ds, list):
+        return {"status": "REVIEW", "evidence": f"{TEP_DAC_TA_G6} không đọc được danh sách phân tích — không đo được"}
+    can = [str(x["id"]) for x in ds
+           if isinstance(x, dict) and x.get("vai") in ("phu", "nhom_con", "mo_ta") and x.get("id")]
+    if not can:
+        return None
+    kq = _section(manuscript_text or "", "III. KẾT QUẢ", "IV. BÀN LUẬN").replace(
+        muc_do_nhay_ban_thao(manuscript_text) or "\0", "")
+    tieu_de = re.findall(r"^\*\*`([^`]+)`\*\*([^\n]*)$", kq, re.MULTILINE)
+    co = [ma for ma, _ in tieu_de]
+    thieu = [ma for ma in can if ma not in co]
+    thua = [ma for ma in dict.fromkeys(co) if ma not in can]
+    lap = [ma for ma in dict.fromkeys(co) if co.count(ma) > 1]
+    if [*thieu, *thua, *lap]:
+        return {"status": "BLOCK",
+                "evidence": f"mục Kết quả (ngoài §5) có {len(co)} phân tích, đặc tả G6 cam kết {len(can)} phân tích "
+                            "phụ/nhóm nhỏ/mô tả" + (f"; thiếu: {', '.join(thieu)}" if thieu else "")
+                            + (f"; ngoài đặc tả hoặc sai chỗ: {', '.join(thua)}" if thua else "")
+                            + (f"; lặp: {', '.join(lap)}" if lap else "")}
+    cho = [ma for ma, duoi in tieu_de if "[CẦN" in duoi.replace(NHAN_DOI_CHIEU_G6, "").upper()]
+    du = f"mục Kết quả đủ {len(can)}/{len(can)} phân tích phụ/nhóm nhỏ/mô tả của đặc tả G6"
+    return {"status": "REVIEW", "evidence": f"{du}; còn chờ kết quả: {', '.join(cho)}"} if cho else {
+        "status": "PASS", "evidence": du}
+
+
+def doi_chieu_phan_tich_sap_g6(out_dir: Path, manuscript_text: str) -> Optional[Dict[str, str]]:
+    """G7-AUTO-08 trọn vẹn: độ nhạy ở §5 (`doi_chieu_do_nhay_g6`) và các vai còn lại (`doi_chieu_phan_tich_khac_g6`) —
+    lấy trạng thái XẤU hơn, giữ cả hai bằng chứng. Cả hai không áp dụng ⇒ None."""
+    ds = [x for x in (doi_chieu_do_nhay_g6(out_dir, manuscript_text),
+                      doi_chieu_phan_tich_khac_g6(out_dir, manuscript_text)) if x]
+    if not ds:
+        return None
+    muc = {"PASS": 0, "REVIEW": 1, "BLOCK": 2}
+    return {"status": max((x["status"] for x in ds), key=lambda s: muc.get(s, 1)),
+            "evidence": " · ".join(x["evidence"] for x in ds)}
+
+
 def o_cho_co_du_kien(out_dir: Path, study: str, text: str, design_code: Optional[str] = None) -> List[str]:
     """Ô chờ bộ sinh G7 để lại ở chỗ ĐÃ CÓ dữ kiện đã chốt để viết (23/11/2026 — giả lập: Bàn luận «Điểm mạnh» còn ô chờ
     dù G3 đã chốt cỡ mẫu và G1 đã chốt biện pháp kiểm soát sai lệch; ô rơi về «chưa có thông tin»). Mỗi quy tắc: dấu
@@ -1096,9 +1144,11 @@ def _khong_dau(van: Any) -> str:
 # KHUNG ĐO / CỬA SỔ / PHẠM VI của tên kết cục không phải bản thân kết cục — «Gãy xương mọi vị trí trong thời gian theo
 # dõi» ↔ Kết luận «nguy cơ gãy xương»; «Thời gian đến gãy xương đầu tiên» ↔ «nguy cơ tức thời gãy xương»; «Độ chính
 # xác chẩn đoán của FIB-4 đối với xơ hoá gan tiến triển» ↔ «FIB-4 … độ nhạy thấp … xơ hoá tiến triển» (STARD: kết cục =
-# chỉ số × bệnh đích). Gỡ trên chữ CÓ DẤU, trước khi bỏ dấu.
+# chỉ số × bệnh đích). Gỡ trên chữ CÓ DẤU, trước khi bỏ dấu. 22/12/2026 (diễn tập hai đề tài thật): «trong cửa sổ 12
+# tháng» và cách hỏi «hỏi trực tiếp» cũng là khung đo — Kết luận nêu đúng kết cục vẫn bị xếp REVIEW.
 _KHUNG_TEN_KET_CUC = re.compile(
     r"\bthời\s+gian\s+(?:cho\s+)?(?:đến|tới)\b|\b(?:độ\s+chính\s+xác|giá\s+trị)\s+chẩn\s+đoán\b"
+    r"|\btrong\s+cửa\s+sổ\s+(?:\d+\s+(?:ngày|tuần|tháng|năm)|dữ\s+liệu)\b|\bhỏi\s+trực\s+tiếp\b"
     r"|\btrong\s+(?:suốt\s+)?thời\s+gian\s+theo\s+dõi\b|\b(?:vì|do)\s+mọi\s+nguyên\s+nhân\b|\bđầu\s+tiên\b")
 # Hư từ — so trên chữ CÓ DẤU: bỏ dấu trước thì «trọng» (lượng) thành «trong», «vôi» (hoá) thành «với», «TÁI» (nhập
 # viện) thành «tại» ⇒ mất từ nội dung.
@@ -1446,10 +1496,11 @@ def evaluate_g7_quality(
     # ── §5 đủ phân tích độ nhạy SAP cam kết (23/11/2026) ─────────────────────
     if do_nhay_g6 is not None:
         automatic.append(_criterion(
-            "G7-AUTO-08", "§5 có đủ mọi phân tích độ nhạy SAP cam kết (đặc tả G6 vai «do_nhay»)",
+            "G7-AUTO-08", "Kết quả có đủ mọi phân tích SAP cam kết (đặc tả G6: độ nhạy ở §5; phụ, nhóm nhỏ, mô tả)",
             str(do_nhay_g6.get("status") or "REVIEW"), str(do_nhay_g6.get("evidence") or ""),
             "Chạy `chay_sap_g6.py chay` đủ đặc tả trên dữ liệu đã khoá rồi sinh lại bản thảo (run_g7_auto.py) — §5 "
-            "phải có mọi mục vai «do_nhay», không bỏ mục nào, không thêm mục ngoài đặc tả.",
+            "phải có mọi mục vai «do_nhay», các mục còn lại có mọi phân tích phụ/nhóm nhỏ/mô tả; không bỏ mục nào, "
+            "không thêm mục ngoài đặc tả.",
         ))
 
     # ── G7-AUTO-10 — chống spin ở Tóm tắt/Kết luận (30/11/2026, NTC-G7-6) — xem cham_chong_spin ──
@@ -1741,7 +1792,7 @@ def evaluate_study(study: str, out_dir: Path, *, write: bool = True,
         tien_de=tien_de,
         ket_qua_g6=ket_qua_g6,
         citation_detail=citation_detail,
-        do_nhay_g6=doi_chieu_do_nhay_g6(out_dir, text),
+        do_nhay_g6=doi_chieu_phan_tich_sap_g6(out_dir, text),
         lech_alpha=lech_alpha_g7(out_dir, study, text),
         dien_sai_kieu=_quet_dien_sai_kieu(text),
         chong_spin=cham_chong_spin(text, out_dir, study, meta, _dc_live),

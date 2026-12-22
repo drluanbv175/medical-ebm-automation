@@ -12,6 +12,8 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parents[1]
 for _p in (str(ROOT / "tools"), str(ROOT)):
     if _p not in sys.path:
@@ -51,6 +53,24 @@ def test_q2_o_hoi_nguoi_dien_ma_so():
     assert _ma("| Số người phỏng vấn | 6 |") == [] and _ma("Thời gian lưu: 2") == []
     assert _ma("| Ai thực hiện can thiệp | Điều dưỡng phụ trách chương trình |") == []
     assert _ma("| Mô tả can thiệp | 6 |") == ["Q2"] and _ma("- **Lý do loại:** 2") == ["Q2"]
+
+
+@pytest.mark.parametrize("dau, dong, loi", [
+    ("| Yếu tố | n | Kiểm định; p |", "| Câu 10. Lý do khám lần này | 988 | Kruskal–Wallis; p = 0,21 |", []),
+    ("| Câu | Nhân tố thứ nhất | Nhân tố thứ hai |", "| C2. Sự giải thích của bác sĩ | 0,70 | 0,12 |", []),
+    ("| Biến | OR hiệu chỉnh | 95% CI | p |", "| Lý do khám: Tái khám | 0,932 | 0,70–1,24 | 0,62 |", []),
+    ("| Đặc điểm | Thiếu dữ liệu (n = 96) | Đủ (n = 897) |", "| Lý do khám: thiếu | 5 | 0 |", []),
+    # bảng biểu mẫu: cột trả lời không phải cột số liệu ⇒ vẫn báo
+    ("| Mục | Nội dung |", "| Mô tả can thiệp | 6 |", ["Q2"]),
+    ("| Câu hỏi | Trả lời |", "| Ai thực hiện can thiệp | 6 |", ["Q2"]),
+    ("| Mục | Nội dung | Số người |", "| Lý do loại | 2 | 14 |", ["Q2"]),
+])
+def test_q2_bo_qua_cot_so_lieu_cua_bang_ket_qua(dau, dong, loi):
+    """22/12/2026 (diễn tập C1a): 21 lỗi giả ở G7-AUTO-09 vì tên biến kết quả có chữ «lý do», «giải thích»."""
+    vach = "|" + "---|" * (dau.count("|") - 1)
+    assert _ma(f"{dau}\n{vach}\n{dong}") == loi
+    # hai bảng liền nhau: tiêu đề của bảng trước không che bảng sau
+    assert _ma(f"| Yếu tố | n |\n|---|---|\n| Tuổi | 5 |\n\n{dau}\n{vach}\n{dong}") == loi
     assert _ma("| Mô tả số lần nhắc | 6 |") == [] and _ma("Thời gian mô tả: 3") == []
 
 

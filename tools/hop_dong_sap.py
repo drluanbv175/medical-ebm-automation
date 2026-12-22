@@ -2158,14 +2158,26 @@ def dong(hd: Optional[Dict[str, Any]], so: Any) -> List[str]:
     return [str(x) for x in _muc_hd(hd, so).get("dong") or []]
 
 
+def _khoa_nhan(nh: Dict[str, str], ten: str) -> str:
+    """Khoá thật của nhãn `ten`: đúng chữ, hoặc nhãn DUY NHẤT chỉ thêm chú nguồn trong ngoặc ở cuối («Chiến lược (đề
+    cương 2.6.6, «Dữ liệu thiếu»)»). 22/12/2026: SAP C1a khoá §6 bằng nhãn có chú nguồn ⇒ bản thảo hỏi lại «Dữ liệu
+    thiếu: [CẦN — multiple imputation…]» dù chiến lược đã khoá."""
+    if ten in nh:
+        return ten
+    co = [k for k in nh if re.fullmatch(re.escape(ten) + r"\s*\(.*\)", k, re.S)]
+    return co[0] if len(co) == 1 else ten
+
+
 def nhan(hd: Optional[Dict[str, Any]], so: Any, ten: str) -> str:
     """Giá trị ĐÃ ĐIỀN sau «**<ten>:**» trong §so (bỏ chú thích điền sẵn; còn ô trống ⇒ "")."""
-    return _gia_tri(_muc_hd(hd, so).get("nhan") or {}, ten)
+    nh = _muc_hd(hd, so).get("nhan") or {}
+    return _gia_tri(nh, _khoa_nhan(nh, ten))
 
 
 def nhan_tho(hd: Optional[Dict[str, Any]], so: Any, ten: str) -> str:
     """Giá trị nguyên văn sau «**<ten>:**» (kể cả ô trống) — dùng khi cần biết ô còn trống."""
-    return str((_muc_hd(hd, so).get("nhan") or {}).get(ten, ""))
+    nh = _muc_hd(hd, so).get("nhan") or {}
+    return str(nh.get(_khoa_nhan(nh, ten), ""))
 
 
 def nhan_bat_dau(hd: Optional[Dict[str, Any]], so: Any, tien_to: str) -> str:
