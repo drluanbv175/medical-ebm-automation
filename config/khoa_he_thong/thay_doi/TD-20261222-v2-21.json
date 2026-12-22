@@ -1,0 +1,37 @@
+{
+ "ma": "TD-20261222-v2-21",
+ "phien_ban": 2,
+ "luc": "2026-12-22T07:40:05Z",
+ "ly_do": "Gói phát hành G10 lấy giả thuyết, phổ biến kết quả, đăng ký, tài liệu tiếng Việt từ G0 và đề cương nộp; sửa ở nguồn nào thì gói được lắp lại",
+ "tep": [
+  "tools/quyet_dinh_da_chot.py",
+  "tools/chay_xuyen_suot.py",
+  "tests/test_g10_lay_tu_de_cuong_nop_20261222.py",
+  "tests/test_y_van_kinh_phi_rut_bai_g10_20261222.py",
+  "config/dot_bien/g10-lay-tu-de-cuong-nop-20261222.json",
+  ".claude/agents/dieu-phoi-g10.md"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "cba98673"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "7f95385a"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "291e6be8"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "41aa2d0d"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}
