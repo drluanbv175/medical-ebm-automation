@@ -199,11 +199,12 @@ def test_chet_giua_luc_tra_thi_ban_cuc_bo_cuu_lai(san):
     ban = _bi_cat_khi_dang_tra(san, lambda b: _dut_giua_giao_dich(san.goc))
     truoc = ban.dir / f"truoc-{ban.tep.name}"
     _tao(truoc, 3)
+    ban_tot = truoc.read_bytes()
     assert not cb._nguyen_ven(san.goc)
     with cb.phien_ghi_cuc_bo(san.cd, bao=_im, ngu=_im) as tep:
         assert _dem(tep) == 9
         _them(tep)
-    assert _dem(san.goc) == 10 and _dem(truoc) == 3
+    assert _dem(san.goc) == 10 and truoc.read_bytes() == ban_tot   # bản dở không đè bản tốt
 
 
 def test_chet_ngay_sau_khi_tra_xong_thi_khong_bao_xung_dot(san):
@@ -225,8 +226,17 @@ def test_chua_tra_ma_goc_da_doi_thi_giu_rieng_va_chup_moi(san):
     assert _dem(next(san.dir.glob("giu-*"))) == 9 and _dem(san.goc) == 4
 
 
-def test_khong_lay_duoc_thi_noi_ro_va_khong_dung_goc(san, monkeypatch):
-    monkeypatch.setattr(cb, "_chep_csdl", lambda n, d: (_ for _ in ()).throw(OSError(60, "Operation timed out")))
+def _het_gio(_nguon, _dich):
+    raise OSError(60, "Operation timed out")
+
+
+def _chup_ra_rac(_nguon, dich):
+    dich.write_bytes(b"khong phai sqlite" * 100)
+
+
+@pytest.mark.parametrize("chep", [_het_gio, _chup_ra_rac])
+def test_khong_lay_duoc_thi_noi_ro_va_khong_dung_goc(san, monkeypatch, chep):
+    monkeypatch.setattr(cb, "_chep_csdl", chep)
     with pytest.raises(cb.LoiCsdlCucBo, match="không lấy được"):
         with cb.phien_ghi_cuc_bo(san.cd, bao=_im, ngu=_im):
             raise AssertionError("không được chạy lượt khi chưa có CSDL")
