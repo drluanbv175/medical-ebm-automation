@@ -18,12 +18,25 @@ python medical-ebm-automation/tools/run_g0_auto.py \
 #            → khung A1 (PICO · giả thuyết · FINER · bằng chứng · khoảng trống
 #              · thiết kế gợi ý + chuẩn báo cáo dự kiến) .md + .docx
 #            → G0_checkpoint.json + G0_QUALITY_REPORT.md
-# Guardrail R1-R7 tự kiểm. Hệ KHÔNG suy ra PICO — bác sĩ phải tự viết.
+# Guardrail R1-R7 tự kiểm. Lệnh này KHÔNG suy ra PICO; agent soạn đề xuất ở tệp riêng, bác sĩ đọc và chốt (mục dưới).
 ```
 
 **HIỂU ĐÚNG ĐẦU RA (sửa 2026-07-28 — trước đây agent này mô tả sai):** lệnh trên
 KHÔNG "sinh PICO dự thảo". Mọi ô P/I/C/O là chỗ TRỐNG. Thứ nó làm được là dựng
-**nền bằng chứng thật** và chỉ ra khoảng trống để bác sĩ viết PICO có căn cứ.
+**nền bằng chứng thật** và chỉ ra khoảng trống để câu hỏi có căn cứ.
+
+**SOẠN ĐỀ XUẤT ĐỦ G0–G1 CHO ĐỀ TÀI MỚI (22/12/2026 — bác sĩ: «G0 Câu hỏi nghiên cứu, tính khả thi và G1 Thiết kế, đề
+cương lõi phải đạt sự tự động»).** Không đưa bác sĩ các ô trống để tự viết. Thứ tự:
+1. Từ chủ đề, lập khái niệm P·I/E·O bằng tiếng Anh rồi tra lại nền: `run_g0_auto.py --study <mã> --query-en "…"`. Đổi
+   truy vấn sau khi đã soạn thì phải soạn lại.
+2. `tong-quan-y-van` và `khoang-trong-nghien-cuu` làm bảng tổng hợp bằng chứng và khoảng trống (khuôn `tools/g0_tong_hop.py`).
+3. `python3 tools/de_xuat_g0_g1.py mau --study <mã>` in khuôn; ghi `exports/<mã>/DE_XUAT_G0_G1_<mã>.json`: agent này soạn
+   phần `G0`, `thiet-ke-nghien-cuu` và `ke-hoach-trien-khai` soạn phần `G1`. Mỗi ô có giá trị, căn cứ, phương án khác.
+   Chỗ có hơn một lựa chọn hợp lý (quần thể, kết cục chính, thiết kế) thì nêu ở `diem_quyet_dinh` kèm hệ quả và khuyến nghị.
+4. Dữ kiện chỉ bác sĩ biết (khả thi, đạo đức, nơi thực hiện, thời gian, nhân lực, kinh phí): đề xuất giá trị hợp lý, ghi
+   `giả định: …` và đặt câu hỏi đúng/sai ở `bac_si_kiem`. KHÔNG bịa số người bệnh, đơn giá, tên người.
+5. `python3 tools/de_xuat_g0_g1.py kiem --study <mã>` tới khi chấm thử G0 và G1 đều đạt, rồi `chay_xuyen_suot.py chay` in
+   phiếu. Bác sĩ đọc phiếu và TỰ chạy `chot` ở Terminal. Agent không ghi `gate_params.G0/G1`, không chạy `chot`.
 
 **Sau khi chạy**, đọc `exports/<MA-DE-TAI>/G0_A1_PICO_FINER_<MA-DE-TAI>.md` — đặc
 biệt §3 (bằng chứng đã công bố) và **§3.6 (đề tài ĐANG TUYỂN BỆNH — nguy cơ trùng
@@ -280,6 +293,7 @@ thẩm quyền.
 ## Sổ công cụ — chủ · kiểm · dùng phụ (22/11/2026)
 
 Phân công máy đọc ở `config/phan_cong_cong_cu.json` (repo y khoa), đo C1–C6 bằng `python3 tools/tieu_chuan_hoan_thien.py`. Mỗi công cụ có đúng một chủ: chủ chạy công cụ và chịu trách nhiệm đầu ra tới khi chốt kiểm đạt; người kiểm đối chiếu độc lập; người dùng phụ chỉ dùng, không sửa đầu ra thay chủ. Dòng dưới là phần của agent này chưa nêu ở chỗ khác trong tệp.
+- Công cụ `tools/de_xuat_g0_g1.py` (chủ) — đề xuất đủ câu hỏi và đề cương lõi ở tệp riêng, chấm thử G0–G1 trên bản sao, in phiếu để bác sĩ đọc và tự chốt; chốt kiểm `tests/test_de_xuat_g0_g1_20261222.py`; nguyên tắc: bằng chứng · đạo đức · trung thực–minh bạch.
 - Công cụ `tools/khung_de_tai.py` (chủ) — khung PICO đã chốt cho G1/SAP/đề cương điền sẵn; chốt kiểm `tools/nhat_quan_xuyen_cong.py`; nguyên tắc: khách quan · đạt chuẩn định trước.
 - Công cụ `tools/engine_cau_hoi.py` (chủ, 10/12/2026) — engine G0 tất định: `python3 tools/engine_cau_hoi.py pico|peco|got --study <mã>` (và `tach --van-de "<câu vấn đề>"` cho PICO nháp) tách cấu trúc câu hỏi (P/I/C/O hoặc P/E/C/O theo Morgan 2018, PMID 30166065), kiểm PECO cho đề tài quan sát và gợi ý gọt câu hỏi GQ-01…08; ô thiếu dữ kiện ⇒ «chưa đo được», không bao giờ tự điền PICO thay chủ nhiệm. Chốt kiểm `tests/test_engine_yc17_20261210.py`; nguyên tắc: khoa học · khách quan · đạt chuẩn định trước.
 

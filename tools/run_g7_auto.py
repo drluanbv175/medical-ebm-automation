@@ -2303,7 +2303,13 @@ def khoi_tuyen_chon_g7(k: Optional[dict], design_code: str, don_vi: Optional[str
     return ra
 
 
-def khoi_tuyen_chon_tu_dap_ung_g7(out_dir: Path) -> list:
+def tuyen_chon_kem_dap_ung_g7(khoi_so: list, out_dir: Path) -> list:
+    """§1 Tuyển chọn: khối từ sổ sàng lọc + câu tỷ lệ đáp ứng của G6; không có sổ ⇒ dựng cả khối từ phân tích đáp ứng.
+    22/12/2026 (diễn tập trọn chuỗi C1a): có sổ thì câu tỷ lệ đáp ứng (CROSS 2021 mục 11c) từng biến mất khỏi bản thảo."""
+    return khoi_so + khoi_tuyen_chon_tu_dap_ung_g7(out_dir, chi_ty_le=bool(khoi_so))
+
+
+def khoi_tuyen_chon_tu_dap_ung_g7(out_dir: Path, chi_ty_le: bool = False) -> list:
     """Khối §1 Tuyển chọn từ phân tích ĐÁP ỨNG của G6 khi đề tài không có sổ sàng lọc theo nhánh (22/12/2026, L41).
 
     Khảo sát C1a đã có đủ số người từng giai đoạn trong `bo_sung.so_theo_ma_ket_qua` (sổ theo dõi chọn mẫu và từ chối)
@@ -2321,6 +2327,8 @@ def khoi_tuyen_chon_tu_dap_ung_g7(out_dir: Path) -> list:
         if (chon - khong_vao - khong_du - khong_gap != moi or dong_y + tu_choi != moi or not hop_le <= nhan_lai <= dong_y
                 or hop_le != n_chinh):
             return []
+        if chi_ty_le:
+            return _cau_ty_le_dap_ung_g7(bs, hop_le, moi + khong_gap)
         ra = [f"{n_viet(chon)} người được chọn theo quy trình chọn mẫu. Không mời tham gia {n_viet(chon - moi)} người: "
               f"{n_viet(khong_vao)} người không vào buồng khám, {n_viet(khong_du)} người không đủ tiêu chuẩn, "
               f"{n_viet(khong_gap)} người không gặp được.  ",
@@ -10849,13 +10857,12 @@ def main() -> None:
         # nhánh và câu phân bổ khai trong sổ biến thể thắng nhãn mặc định
         # 17/12/2026 (loại 13/23): thử nghiệm giai thừa thêm khối số theo TỪNG SO SÁNH CHÍNH (CONSORT giai thừa 2023
         # mục 13a, 13b, 16) — sổ không đủ bốn nhóm điều trị ⇒ khối rỗng
-        khoi_tuyen_chon=(lambda k: khoi_tuyen_chon_g7(k, design_code,
-                                                      _don_vi_luong_g7(out_dir, don_vi_tuyen_chon_g7(g3)[0]),
-                                                      _nhan_nhanh_luong_g7(out_dir, don_vi_tuyen_chon_g7(g3)[1]),
-                                                      _cau_phan_bo_luong_g7(out_dir))
-                         + khoi_so_sanh_chinh_giai_thua_g7(k)
-                         + khoi_dinh_kieu_gen_g7(k))(doc_so_do_luong_g7(out_dir, study))
-        or khoi_tuyen_chon_tu_dap_ung_g7(out_dir),
+        khoi_tuyen_chon=tuyen_chon_kem_dap_ung_g7(
+            (lambda k: khoi_tuyen_chon_g7(k, design_code, _don_vi_luong_g7(out_dir, don_vi_tuyen_chon_g7(g3)[0]),
+                                          _nhan_nhanh_luong_g7(out_dir, don_vi_tuyen_chon_g7(g3)[1]),
+                                          _cau_phan_bo_luong_g7(out_dir))
+             + khoi_so_sanh_chinh_giai_thua_g7(k) + khoi_dinh_kieu_gen_g7(k))(doc_so_do_luong_g7(out_dir, study)),
+            out_dir),
         boi_canh_vn=_boi_canh_vn(out_dir),
         hon_hop_cau=_hon_hop_g7(out_dir),
         g3_n_chot=g3.get("confirmed_n"),

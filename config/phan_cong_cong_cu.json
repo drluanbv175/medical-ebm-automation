@@ -691,6 +691,21 @@
     "nt:trung_thuc": "không đè bản người đã biên tập, không giữ bản máy cũ sai thiết kế"
    }
   },
+  "de_xuat_g0_g1.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "cau-hoi-nghien-cuu",
+   "cong": ["G0", "G1"],
+   "nhiem_vu": ["G0-T1", "G1-T1"],
+   "viec": "đề xuất đủ câu hỏi và đề cương lõi ở tệp riêng, chấm thử G0–G1 trên bản sao, in phiếu để bác sĩ đọc và tự chốt",
+   "nguoi_dung_phu": ["dieu-phoi-g0", "dieu-phoi-g1", "ke-hoach-trien-khai", "dieu-phoi-nghien-cuu"],
+   "nguoi_kiem": ["thiet-ke-nghien-cuu"],
+   "chot_kiem": ["tests/test_de_xuat_g0_g1_20261222.py", "tools/g0_quality_gate.py", "tools/g1_quality_gate.py"],
+   "nguyen_tac": {
+    "tong:bang_chung": "mỗi ô có căn cứ; PMID/DOI phải thuộc nền bằng chứng đã đọc hoặc đã kiểm sạch",
+    "tong:dao_duc": "chỉ bác sĩ tự chạy chốt ở terminal; agent không ghi gate_params, cờ, vai, dấu",
+    "nt:trung_thuc": "dữ kiện chỉ bác sĩ biết ghi là giả định kèm câu hỏi; chấm thật chưa đạt thì hoàn nguyên"
+   }
+  },
   "deidentify_research_dataset.py": {
    "pham_vi": "nghien_cuu",
    "chu": "quan-ly-du-lieu",

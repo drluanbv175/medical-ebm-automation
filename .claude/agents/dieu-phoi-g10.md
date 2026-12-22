@@ -131,7 +131,8 @@ trỏ `nguon_bat_dong` = id biên bản đánh giá.
      xác nhận, agent chỉ chuẩn bị.
   2. Độ tươi (G10-AUTO-03 CHẶN): G2↔G3 phụ thuộc HAI chiều ⇒ chạy liền một đợt `run_g2_auto` → `run_g3_auto` →
      `run_g4_auto` (mỗi cặp ≤ 120 s; bản đã biên tập được giữ, mã 2 là đúng). So `dau_van_tay_g3`/`dau_van_tay_g4` và
-     trạng thái sống G0–G4 trước/sau — đổi hay tụt ⇒ DỪNG, báo PI chốt lại. KHÔNG «chạm» mtime cho giả tươi.
+     trạng thái sống G0–G4 trước/sau — đổi hay tụt ⇒ DỪNG, báo PI chốt lại. KHÔNG «chạm» mtime cho giả tươi. Cổng đang
+     KHOÁ không sinh lại được: đo lại chuẩn khoá (mục «Luật độ tươi» dưới).
   3. Mục StudySpec thiếu (G10-AUTO-06, D08…D18): agent SOẠN NHÁP chỉ từ nội dung ĐÃ CHỐT (`gate_params.G1`, SAP
      §4/§6/§11, hồ sơ G2) kèm nguồn; PI đồng ý/sửa rồi mới ghi khoá cấp cao `study_meta` (ghi đè có chủ ý). Mục không
      có nguồn đã chốt (kinh phí, khung lý thuyết) ⇒ PI gõ — agent KHÔNG bịa. Ghi xong đo lại G0–G4; tụt ⇒ hoàn nguyên.
@@ -164,7 +165,9 @@ trỏ `nguon_bat_dong` = id biên bản đánh giá.
 
 **Giả lập trọn vòng như đề tài thật (15/11/2026):**
 - ĐÃ VÁ 16/11/2026: bộ lắp + cổng G10 (`run_g10_assemble.load_meta`) và `check_de_cuong` (R15–R17) CÙNG áp lớp phủ `tools/quyet_dinh_da_chot.py` — ba nơi một nguồn (lệch nhau thì R16/R17 chặn đề cương mà bộ lắp đã lấp đúng). 21 khoá TRỐNG lấy từ quyết định đã chốt: kết cục chính (+ nguồn đo, tên biến), phơi nhiễm, hiệp biến, nguồn dữ liệu, công cụ (CHỈ khi mọi nguồn đo là hồ sơ — thang đo/PROM thì PI khai công cụ đã kiểm định), phân tích chính SAP §4, dữ liệu thiếu §6, khung bảng §11, kết quả mong đợi, mục tiêu, phiên bản/ngày đề cương, rủi ro–lợi ích, ICF, đăng ký, thu thập/kiểm soát chất lượng/khử định danh/quản trị/bảo mật dữ liệu G5, tác giả G7. KHÔNG ghi đè khoá PI đã khai, không ghi đĩa, không chép ô còn [CẦN]. Xem trước (chỉ đọc): `python3 tools/quyet_dinh_da_chot.py --study <mã>`. Đo thuần tập: 21 → 0 khoá phải khai lại; 17 khoá còn lại là thông tin MỚI đúng vai (nhân lực, kinh phí, tổng quan, hạn chế…). Hệ quả: đề tài đã lắp G10 trước 16/11 có StudySpec tính lại khác bản lưu ⇒ «chạy lại run_g10_assemble.py» rồi PI ký lại — không sửa tay cho khớp.
-- Luật độ tươi: G3 đọc G2 ⇒ hồ sơ G2 sinh lại sau G3 làm G3/G4 «cũ» và G10 chặn — chạy lại G3 rồi G4 sau G2.
+- Luật độ tươi: G3 đọc G2 ⇒ hồ sơ G2 sinh lại sau G3 làm G3/G4 «cũ» và G10 chặn — cổng chưa khoá thì chạy lại G3 rồi G4 sau G2.
+- **Cổng đang KHOÁ mà thượng nguồn mới hơn (22/12/2026):** KHÔNG sinh lại, KHÔNG mở khoá chỉ để hết «cũ». Đo lại chuẩn khoá trên thượng nguồn hiện tại: `python3 tools/so_khoa.py ghi-can-cu --study <mã> --cong <cổng> --ghi --vai he_thong --ma so_khoa` (`chay_xuyen_suot.py` tự chạy trước khi mời ký và trước khi lắp G10). Đạt ⇒ độ tươi tính theo lần đo lại; không đạt ⇒ nội dung khoá không còn đứng vững với cổng trước: mở phiên bản mới qua CAPA, sửa tại nguồn.
+- **Mục đề cương tự lấp từ quyết định đã chốt (22/12/2026):** ngoài 21 khoá trên, `quyet_dinh_da_chot.py` lấp thêm sai lệch và biện pháp, hạn chế còn mở, tiến độ (`gate_params.G1.bias_controls`/`study_schema_timeline`), tóm tắt đề cương (G1 + G3 + SAP §4) và khung lý thuyết «không áp dụng» (CHỈ khi G3 chốt mục tiêu ước lượng và không nguồn đo nào là thang đo). Lời chủ nhiệm đã khai luôn thắng; thiếu một biện pháp hay một vế của tóm tắt thì để trống. Đừng hỏi lại bác sĩ các mục này: thiếu ở G10 nghĩa là G1/G3 chưa chốt — sửa ở đó.
 - Không chạy lại A12 ở G10 nếu bộ PMID của gói không đổi (vỡ manifest G9).
 - G10-AUTO-12 (18/11/2026): mọi TLTK của đề cương nộp + bản thảo G7 phải có TOÀN VĂN theo biên nhận `TOAN_VAN_TLTK_<mã>.json` (repo gốc `nap_endnote_de_tai.py --ghi-bien-nhan-toan-van`); bài không lấy được sau truy cập mở + làn trình duyệt ⇒ `toan_van_trich_dan.py loai-bo --ap-dung` rồi sinh lại đề cương nộp. Bác sĩ cho RIÊNG một đề tài giữ TLTK đạt chuẩn trích dẫn (bác sĩ 18/11/2026 cho C1a) ⇒ `toan_van_trich_dan.py giu-chuan --ap-dung --loi "<nguyên văn>"` ghi `GIU_TRICH_DAN_CHUAN_<mã>.json` (ba tiêu chí máy đo lại mỗi lần) ⇒ `DAT_CO_GIU`; bài giữ bị rút ⇒ BLOCK. Gói đã khoá chỉ cảnh báo, không tự huỷ khoá.
 

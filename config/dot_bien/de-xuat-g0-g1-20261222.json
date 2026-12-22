@@ -1,0 +1,261 @@
+{
+ "ghi_chu": "Khâu đề xuất và chốt câu hỏi, đề cương lõi (22/12/2026, bác sĩ: «G0 … và G1 … phải đạt sự tự động»). Agent soạn, máy chấm thử, bác sĩ đọc một phiếu rồi tự chốt; máy không bao giờ chốt thay. Mỗi đột biến phải bị test bắt.",
+ "dot_bien": [
+  {
+   "ma": "DX-KHOA-NGUOI",
+   "chot": "[đề xuất G0–G1] khoá xác nhận của người không được nằm trong đề xuất",
+   "tep": "tools/de_xuat_g0_g1.py",
+   "cu": "    if khoa in KHOA_CUA_NGUOI[cong]:\n",
+   "moi": "    if False and khoa in KHOA_CUA_NGUOI[cong]:\n",
+   "test": "tests/test_de_xuat_g0_g1_20261222.py"
+  },
+  {
+   "ma": "DX-TRUY-VAN",
+   "chot": "[đề xuất G0–G1] đổi truy vấn phải tra lại, không đặt ở đề xuất",
+   "tep": "tools/de_xuat_g0_g1.py",
+   "cu": "    if khoa in KHOA_TRUY_VAN:\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_de_xuat_g0_g1_20261222.py"
+  },
+  {
+   "ma": "DX-KHOA-LA",
+   "chot": "[đề xuất G0–G1] khoá ngoài hợp đồng cổng bị từ chối",
+   "tep": "tools/de_xuat_g0_g1.py",
+   "cu": "    if khoa not in khoa_hop_le(cong):\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_de_xuat_g0_g1_20261222.py"
+  },
+  {
+   "ma": "DX-O-TRONG",
+   "chot": "[đề xuất G0–G1] giá trị còn trống hoặc còn chỗ chờ điền bị bắt",
+   "tep": "tools/de_xuat_g0_g1.py",
+   "cu": "    if gt in (None, \"\", [], {}) or any(",
+   "moi": "    if False and any(",
+   "test": "tests/test_de_xuat_g0_g1_20261222.py"
+  },
+  {
+   "ma": "DX-DE-LOI-BAC-SI",
+   "chot": "[đề xuất G0–G1] đề xuất không đè lời bác sĩ đã ghi",
+   "tep": "tools/de_xuat_g0_g1.py",
+   "cu": "    if G0Q._present(cu) and cu != gt:\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_de_xuat_g0_g1_20261222.py"
+  },
+  {
+   "ma": "DX-THIEU-CAN-CU",
+   "chot": "[đề xuất G0–G1] mỗi ô phải có căn cứ",
+   "tep": "tools/de_xuat_g0_g1.py",
+   "cu": "    if not (isinstance(can_cu, list) and can_cu and all(isinstance(x, str) for x in can_cu)):\n",
+   "moi": "    if not isinstance(can_cu, list):\n",
+   "test": "tests/test_de_xuat_g0_g1_20261222.py"
+  },
+  {
+   "ma": "DX-KHUON-CAN-CU",
+   "chot": "[đề xuất G0–G1] căn cứ phải đúng khuôn",
+   "tep": "tools/de_xuat_g0_g1.py",
+   "cu": "        if not _CAN_CU.match(x):\n",
+   "moi": "        if False:\n",
+   "test": "tests/test_de_xuat_g0_g1_20261222.py"
+  },
+  {
+   "ma": "DX-TEP-THAT",
+   "chot": "[đề xuất G0–G1] căn cứ trỏ tệp phải có thật",
+   "tep": "tools/de_xuat_g0_g1.py",
+   "cu": "            if not any(p.is_file() and p.is_relative_to(g.resolve()) for p, g in zip(goc, (out, REPO))):\n",
+   "moi": "            if False:\n",
+   "test": "tests/test_de_xuat_g0_g1_20261222.py"
+  },
+  {
+   "ma": "DX-GIA-DINH",
+   "chot": "[đề xuất G0–G1] giả định phải kèm câu hỏi cho bác sĩ",
+   "tep": "tools/de_xuat_g0_g1.py",
+   "cu": "        elif x.lower().startswith(\"giả định:\") and not G0Q._present(o.get(\"bac_si_kiem\")):\n",
+   "moi": "        elif False:\n",
+   "test": "tests/test_de_xuat_g0_g1_20261222.py"
+  },
+  {
+   "ma": "DX-PMID-LA",
+   "chot": "[đề xuất G0–G1] PMID ngoài nền và chưa kiểm bị bắt",
+   "tep": "tools/de_xuat_g0_g1.py",
+   "cu": "    la = sorted(set(_PMID.findall(chu)) - pmid)\n",
+   "moi": "    la = []\n",
+   "test": "tests/test_de_xuat_g0_g1_20261222.py"
+  },
+  {
+   "ma": "DX-DOI-LA",
+   "chot": "[đề xuất G0–G1] DOI ngoài nền và chưa kiểm bị bắt",
+   "tep": "tools/de_xuat_g0_g1.py",
+   "cu": "    la = sorted({x.rstrip(\".\").lower() for x in _DOI.findall(chu)} - doi)\n",
+   "moi": "    la = []\n",
+   "test": "tests/test_de_xuat_g0_g1_20261222.py"
+  },
+  {
+   "ma": "DX-RUT-BAI",
+   "chot": "[đề xuất G0–G1] bài ngoài nền chỉ nhận khi kiểm rút bài sạch",
+   "tep": "tools/de_xuat_g0_g1.py",
+   "cu": "        if m.get(\"status\") == \"resolved\" and (rut.get(p) or {}).get(\"status\") == \"ok\":\n",
+   "moi": "        if m.get(\"status\") == \"resolved\":\n",
+   "test": "tests/test_de_xuat_g0_g1_20261222.py"
+  },
+  {
+   "ma": "DX-HOI-BAC-SI",
+   "chot": "[đề xuất G0–G1] ô chỉ bác sĩ biết phải có câu hỏi kiểm",
+   "tep": "tools/de_xuat_g0_g1.py",
+   "cu": "            if isinstance(o, Mapping) and not G0Q._present(o.get(\"bac_si_kiem\")):\n",
+   "moi": "            if False:\n",
+   "test": "tests/test_de_xuat_g0_g1_20261222.py"
+  },
+  {
+   "ma": "DX-LUA-CHON",
+   "chot": "[đề xuất G0–G1] điểm quyết định phải đủ hai lựa chọn kèm hệ quả",
+   "tep": "tools/de_xuat_g0_g1.py",
+   "cu": "        du = isinstance(lc, list) and len(lc) >= 2 and all(",
+   "moi": "        du = isinstance(lc, list) and all(",
+   "test": "tests/test_de_xuat_g0_g1_20261222.py"
+  },
+  {
+   "ma": "DX-PII",
+   "chot": "[đề xuất G0–G1] dấu hiệu định danh trong đề xuất bị bắt",
+   "tep": "tools/de_xuat_g0_g1.py",
+   "cu": "    if ph:\n        loi.append(f\"có dấu hiệu",
+   "moi": "    if False:\n        loi.append(f\"có dấu hiệu",
+   "test": "tests/test_de_xuat_g0_g1_20261222.py"
+  },
+  {
+   "ma": "DX-DUNG-KHI-G0-HONG",
+   "chot": "[đề xuất G0–G1] chấm thử chưa đạt thì không báo đạt",
+   "tep": "tools/de_xuat_g0_g1.py",
+   "cu": "    kq[\"dat\"] = all((kq[\"cham_thu\"].get(c) or {}).get(\"trang_thai\") == DAT[c] for c in can)\n",
+   "moi": "    kq[\"dat\"] = True\n",
+   "test": "tests/test_de_xuat_g0_g1_20261222.py"
+  },
+  {
+   "ma": "DX-PHIEU-CU",
+   "chot": "[đề xuất G0–G1] phiếu cũ so với đề xuất thì không chốt được",
+   "tep": "tools/de_xuat_g0_g1.py",
+   "cu": "    if not p.is_file() or f\"`{dau_de_xuat(out, study)}`\" not in p.read_text(encoding=\"utf-8\"):\n",
+   "moi": "    if not p.is_file():\n",
+   "test": "tests/test_de_xuat_g0_g1_20261222.py"
+  },
+  {
+   "ma": "DX-DAU-GOM-NEN",
+   "chot": "[đề xuất G0–G1] dấu phiếu gồm cả nền bằng chứng và study_meta",
+   "tep": "tools/de_xuat_g0_g1.py",
+   "cu": "    return [out / TEP.format(study=study), out / \"study_meta.json\", out / \"G0_pubmed_raw.json\",\n            out / GT.TEP_TONG_HOP.format(study=study), out / GT.TEP_KHOANG_TRONG.format(study=study)]\n",
+   "moi": "    return [out / TEP.format(study=study)]\n",
+   "test": "tests/test_de_xuat_g0_g1_20261222.py"
+  },
+  {
+   "ma": "DX-TRA-LOI-SAI",
+   "chot": "[đề xuất G0–G1] một dữ kiện sai thì không ghi gì",
+   "tep": "tools/de_xuat_g0_g1.py",
+   "cu": "        if t not in (\"dung\", \"đúng\"):\n",
+   "moi": "        if t == \"\":\n",
+   "test": "tests/test_de_xuat_g0_g1_20261222.py"
+  },
+  {
+   "ma": "DX-NGAY-TRA",
+   "chot": "[đề xuất G0–G1] ngày tra sổ đăng ký phải hợp lệ, không ở tương lai",
+   "tep": "tools/de_xuat_g0_g1.py",
+   "cu": "        return s if date.fromisoformat(s) <= date.today() else None\n",
+   "moi": "        return s if date.fromisoformat(s) else None\n",
+   "test": "tests/test_de_xuat_g0_g1_20261222.py"
+  },
+  {
+   "ma": "DX-DONG-Y",
+   "chot": "[đề xuất G0–G1] phải gõ đúng câu xác nhận",
+   "tep": "tools/de_xuat_g0_g1.py",
+   "cu": "f\"{CAU_DONG_Y} để ghi: \")).strip() != CAU_DONG_Y:\n",
+   "moi": "f\"{CAU_DONG_Y} để ghi: \")).strip() == \"\":\n",
+   "test": "tests/test_de_xuat_g0_g1_20261222.py"
+  },
+  {
+   "ma": "DX-CHAM-THAT",
+   "chot": "[đề xuất G0–G1] chấm trên tệp thật chưa đạt thì hoàn nguyên",
+   "tep": "tools/de_xuat_g0_g1.py",
+   "cu": "            if rep.get(\"status\") != DAT[cong]:\n                raise KhongDoDuoc",
+   "moi": "            if False:\n                raise KhongDoDuoc",
+   "test": "tests/test_de_xuat_g0_g1_20261222.py"
+  },
+  {
+   "ma": "DX-HOAN-NGUYEN",
+   "chot": "[đề xuất G0–G1] hoàn nguyên đủ mọi tệp đã ghi",
+   "tep": "tools/de_xuat_g0_g1.py",
+   "cu": "        _hoan_nguyen(out, cu)\n        if not isinstance",
+   "moi": "        if not isinstance",
+   "test": "tests/test_de_xuat_g0_g1_20261222.py"
+  },
+  {
+   "ma": "DX-HOAN-NGUYEN-TEP-MOI",
+   "chot": "[đề xuất G0–G1] tệp sinh thêm trong lượt hỏng bị gỡ",
+   "tep": "tools/de_xuat_g0_g1.py",
+   "cu": "        if p not in cu:\n            p.unlink()\n",
+   "moi": "        if p not in cu:\n            continue\n",
+   "test": "tests/test_de_xuat_g0_g1_20261222.py"
+  },
+  {
+   "ma": "DX-TTY",
+   "chot": "[đề xuất G0–G1] chốt chỉ chạy ở terminal có người gõ",
+   "tep": "tools/de_xuat_g0_g1.py",
+   "cu": "            if not sys.stdin.isatty():\n",
+   "moi": "            if False:\n",
+   "test": "tests/test_de_xuat_g0_g1_20261222.py"
+  },
+  {
+   "ma": "DX-PHIEU-DA-GHI",
+   "chot": "[đề xuất G0–G1] phiếu nêu cả phần đã ghi sẵn trong hồ sơ",
+   "tep": "tools/de_xuat_g0_g1.py",
+   "cu": "        if k in hop_le and k not in ra and G0Q._present(v):\n",
+   "moi": "        if False:\n",
+   "test": "tests/test_de_xuat_g0_g1_20261222.py"
+  },
+  {
+   "ma": "DX-CXS-CAM-CHOT",
+   "chot": "[đề xuất G0–G1] chuỗi không bao giờ gọi được lệnh chốt",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "    if len(lenh) > 1 and lenh[1] in (\"duyet\", \"chot\"):\n",
+   "moi": "    if len(lenh) > 1 and lenh[1] == \"duyet\":\n",
+   "test": "tests/test_de_xuat_g0_g1_20261222.py"
+  },
+  {
+   "ma": "DX-CXS-GIAO-AGENT",
+   "chot": "[đề xuất G0–G1] G0–G1 trống thì giao agent soạn đề xuất",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "        dx = buoc_de_xuat(ctx, g) if g in (\"G0\", \"G1\") else None\n",
+   "moi": "        dx = None\n",
+   "test": "tests/test_de_xuat_g0_g1_20261222.py"
+  },
+  {
+   "ma": "DX-CXS-NEN-RONG",
+   "chot": "[đề xuất G0–G1] nền bằng chứng chưa có thì không giao agent đoán",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "    if not cp or (GC.blocked_detail(cp) and chan.get(\"reason_code\") != GC.REASON_MISSING_PICO):\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_de_xuat_g0_g1_20261222.py"
+  },
+  {
+   "ma": "DX-CXS-PHIEU-CU",
+   "chot": "[đề xuất G0–G1] đề xuất đổi thì in lại phiếu trước khi mời chốt",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "    if not phieu.is_file() or f\"`{DX.dau_de_xuat(ctx.out, s)}`\" not in phieu.read_text(encoding=\"utf-8\"):\n",
+   "moi": "    if not phieu.is_file():\n",
+   "test": "tests/test_de_xuat_g0_g1_20261222.py"
+  },
+  {
+   "ma": "DX-CXS-CHUA-DAT",
+   "chot": "[đề xuất G0–G1] chấm thử chưa đạt thì trả lại agent kèm từng mục",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "    if b.ma == \"G0.phieu\" and ma == 1:\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_de_xuat_g0_g1_20261222.py"
+  },
+  {
+   "ma": "CXS-PMID-BAN-NOP",
+   "chot": "[đề xuất G0–G1] PMID chỉ có ở bản nộp hội đồng vẫn phải kiểm",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "               self.tep(\"DE_CUONG_NOP_HOI_DONG_{study}.md\")]  # bản",
+   "moi": "               ]  # bản",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
+  }
+ ]
+}

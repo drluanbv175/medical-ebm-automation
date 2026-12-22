@@ -354,6 +354,90 @@ def _theo_thiet_ke(out_dir: Path, study: str, meta: Mapping[str, Any], hd: Optio
         dat("design_specific", ds, "G1/SAP G4 (quyết định đặc thù thiết kế)")
 
 
+def _cau_dau(van: Any, toi_thieu: int = 160) -> str:
+    """Các câu ĐẦU của một đoạn văn tới khi đủ `toi_thieu` ký tự — cắt ở dấu kết câu, không cắt giữa câu."""
+    ra = ""
+    for cau in re.split(r"(?<=[.!?])\s+(?=[A-ZÀ-ỸĐ«\"])", " ".join(str(van or "").split())):
+        ra = f"{ra} {cau}".strip()
+        if len(ra) >= toi_thieu:
+            break
+    return ra
+
+
+def tom_tat_de_cuong(out_dir: Path, meta: Mapping[str, Any], hd: Optional[Dict[str, Any]]) -> Optional[str]:
+    """Tóm tắt đề cương dựng từ quyết định ĐÃ CHỐT: bối cảnh · mục tiêu · thiết kế · quần thể (G1), cỡ mẫu (G3), kết
+    cục chính (G1), phân tích chính (SAP §4). None khi G1 chưa đủ mục tiêu/quần thể/thiết kế — không tóm tắt nửa vời.
+
+    22/12/2026 (diễn tập trọn chuỗi BTM): G10 để «[CẦN BỔ SUNG] tóm tắt» dù mọi vế đã chốt ở cổng trước ⇒ G10-AUTO-09
+    chặn gói phát hành và hỏi lại chủ nhiệm."""
+    g1 = _gp(meta, "G1")
+    cp1, cp3 = _json(Path(out_dir) / "G1_checkpoint.json"), _json(Path(out_dir) / "G3_checkpoint.json")
+    muc_tieu = [str(x).strip().rstrip(".") for x in (g1.get("objectives") or []) if co_noi_dung(x)] \
+        if isinstance(g1.get("objectives"), (list, tuple)) else []
+    tk = cp1.get("design") if isinstance(cp1.get("design"), Mapping) else {}
+    if not (muc_tieu and co_noi_dung(g1.get("population")) and co_noi_dung(tk.get("primary"))):
+        return None
+    phan = []
+    if co_noi_dung(g1.get("background_problem")):
+        phan.append(f"Bối cảnh: {_cau_dau(g1['background_problem'])}")
+    phan.append("Mục tiêu: " + "; ".join(muc_tieu))
+    phan.append(f"Thiết kế: {tk['primary']}" + (f", tại {g1['setting']}" if co_noi_dung(g1.get("setting")) else ""))
+    phan.append(f"Quần thể: {g1['population']}")
+    n = cp3.get("confirmed_n") or cp3.get("n_adjusted")
+    if isinstance(n, (int, float)) and not isinstance(n, bool) and n > 0:
+        phan.append(f"Cỡ mẫu: {int(n)}")
+    kc = g1.get("primary_outcome")
+    ten_kc = kc.get("name") if isinstance(kc, Mapping) else kc
+    if co_noi_dung(ten_kc):
+        phan.append(f"Kết cục chính: {ten_kc}")
+    pp = HD.nhan(hd, 4, "Phương pháp")
+    if co_noi_dung(pp):
+        phan.append(f"Phân tích chính: {pp}")
+    return " ".join(x.rstrip(" .;") + "." for x in phan)
+
+
+def _da_khai(meta: Mapping[str, Any], khoi: str, *truong: str) -> bool:
+    """Chủ nhiệm đã khai một trong `truong` ở khối `khoi` của study_meta (vd `bias.risks`) — máy không lấp khoá cấp cao
+    cùng nghĩa: bộ dựng đề cương đọc khoá cấp cao TRƯỚC nên lấp vào là đè lời chủ nhiệm."""
+    v = meta.get(khoi)
+    return isinstance(v, Mapping) and any(co_noi_dung(v.get(t)) for t in truong)
+
+
+def _tu_g1_cho_studyspec(out_dir: Path, meta: Mapping[str, Any], g1: Mapping[str, Any], cong_cu: List[str],
+                         hd: Optional[Dict[str, Any]], dat: Any) -> None:
+    """Sai lệch · hạn chế · tiến độ · khung lý thuyết · tóm tắt — StudySpec (D14/D16/D17) và G10 đọc khoá cấp cao, nội
+    dung đã chốt ở `gate_params.G1`/G3 (22/12/2026, diễn tập trọn chuỗi BTM: G10-AUTO-06 chặn vì hỏi lại đúng các mục
+    này)."""
+    sl = [x for x in (g1.get("bias_controls") or []) if isinstance(x, Mapping) and co_noi_dung(x.get("sai_lech"))] \
+        if isinstance(g1.get("bias_controls"), (list, tuple)) else []
+    if sl and not _da_khai(meta, "bias", "risks"):
+        dat("bias_risks", "; ".join(str(x["sai_lech"]).strip() for x in sl), "G1 (bias_controls)")
+    kc = [f"{str(x['sai_lech']).strip()}: {str(x['bien_phap']).strip().rstrip('.')}" for x in sl
+          if co_noi_dung(x.get("bien_phap"))]
+    # biện pháp phải phủ MỌI nguồn sai lệch — thiếu một dòng thì để trống, không báo «đã có biện pháp»
+    if sl and len(kc) == len(sl) and not _da_khai(meta, "bias", "mitigations"):
+        dat("bias_controls", "; ".join(kc), "G1 (bias_controls)")
+    hc = [str(x["sai_lech"]).strip() + (f" ({str(x['chieu']).strip().rstrip('.')})" if co_noi_dung(x.get("chieu"))
+                                        else "")
+          for x in sl if "hạn chế" in str(x.get("trang_thai") or "").lower()]
+    if hc and not _da_khai(meta, "bias", "limitations"):
+        dat("limitations", "; ".join(hc), "G1 (bias_controls — dòng còn là hạn chế mở)")
+    if not _da_khai(meta, "resources", "timeline"):
+        dat("timeline", g1.get("study_schema_timeline"), "G1 (study_schema_timeline)")
+    # Khung lý thuyết: CHỈ nói «không áp dụng» khi G3 chốt mục tiêu ước lượng độ chính xác VÀ không nguồn đo nào là
+    # thang đo/bộ câu hỏi (đo khái niệm tiềm ẩn thì phải có khung — chủ nhiệm khai).
+    gt = _gp(meta, "G3").get("hypothesis_type") or _json(Path(out_dir) / "G3_checkpoint.json").get("hypothesis_type")
+    if (gt == "descriptive_precision" and cong_cu and not any(nguon_la_thang_do(c) for c in cong_cu)
+            and not co_noi_dung(meta.get("theoretical_framework")) and not co_noi_dung(meta.get("conceptual_framework"))
+            and not _da_khai(meta, "theory", "framework", "not_applicable_rationale")):
+        dat("theoretical_framework_not_applicable",
+            "Mục tiêu chính là ước lượng một tỷ lệ với độ chính xác định trước, đo từ hồ sơ có sẵn; đề tài không đo "
+            "khái niệm tiềm ẩn bằng thang đo và không kiểm định một giả thuyết giải thích nên không dựa trên khung lý "
+            "thuyết. Các yếu tố đưa vào phân tích được chọn trước theo ma trận mục tiêu – biến.",
+            "G3 (hypothesis_type=descriptive_precision, nguồn đo đều là hồ sơ)")
+    dat("summary", tom_tat_de_cuong(out_dir, meta, hd), "G1 + G3 + SAP §4 (tóm tắt dựng từ quyết định đã chốt)")
+
+
 def rut(out_dir: Path, study: str, meta: Mapping[str, Any]) -> Dict[str, Tuple[Any, str]]:
     """{khoá study_meta cấp cao: (giá trị, nguồn)} — mọi quyết định đã chốt rút được (chưa so với khoá PI đã khai)."""
     out_dir = Path(out_dir)
@@ -428,6 +512,9 @@ def rut(out_dir: Path, study: str, meta: Mapping[str, Any]) -> Dict[str, Tuple[A
     muc_tieu = g1.get("objectives")
     if isinstance(muc_tieu, list) and len(muc_tieu) == 1:
         dat("aim", f"{muc_tieu[0]} (G1 — đã chốt)", "G1 (mục tiêu duy nhất)")
+
+    # ── G1/G3: sai lệch · hạn chế · tiến độ · khung lý thuyết · tóm tắt đề cương
+    _tu_g1_cho_studyspec(out_dir, meta, g1, cong_cu, hd, dat)
 
     # ── G2: phiên bản đề cương · đồng thuận/miễn · đăng ký · nguy cơ–lợi ích
     dat("protocol_version", g2.get("protocol_version"), "G2 (gate_params.G2.protocol_version)")

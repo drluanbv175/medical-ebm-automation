@@ -834,3 +834,12 @@ def test_xem_chi_doc(tmp_path, monkeypatch, capsys):
 def test_ma_de_tai_la_bi_tu_choi(ma, tmp_path):
     with pytest.raises(ValueError):
         CXS.NguCanh(ma, exports=tmp_path)
+
+
+def test_pmid_can_kiem_gom_ca_de_cuong_nop_hoi_dong(tmp_path):
+    """Diễn tập BTM 22/12/2026: bản nộp dẫn 17 bài ngoài bản lắp ⇒ chuỗi tưởng đã kiểm đủ, tới G10 mới đỏ (K6)."""
+    c = CXS.NguCanh(MA, exports=tmp_path, so=CXS.SoBienNhan(tmp_path / "so.json"))
+    c.out.mkdir()
+    for ten, pmid in (("DE_CUONG_THONG_NHAT_{study}.md", "11111111"), ("DE_CUONG_NOP_HOI_DONG_{study}.md", "22222222")):
+        c.tep(ten).write_text(f"Bài đã dẫn (PMID {pmid}).\n", encoding="utf-8", newline="\n")
+    assert c.pmid_can_kiem() == ["11111111", "22222222"]

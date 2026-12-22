@@ -203,6 +203,17 @@ def test_so_dap_ung_lech_thi_khong_viet(tmp_path, n, doi):
     assert G7.khoi_tuyen_chon_tu_dap_ung_g7(_dap_ung(tmp_path, n, **doi)) == []
 
 
+def test_co_so_sang_loc_van_co_cau_ty_le_dap_ung(tmp_path):
+    """Diễn tập C1a 22/12/2026: có sổ sơ đồ luồng thì §1 mất câu tỷ lệ đáp ứng ⇒ G7-AUTO-04 đỏ (CROSS 11c)."""
+    so = ["Được mời tham gia: 900 người.  "]
+    ra = G7.tuyen_chon_kem_dap_ung_g7(so, _dap_ung(tmp_path))
+    assert ra[0] == so[0] and "75,3% (700/930" in "".join(ra[1:])
+    assert "người được chọn theo quy trình" not in "".join(ra), "không kể lại luồng lần hai"
+    assert G7.tuyen_chon_kem_dap_ung_g7([], tmp_path) == G7.khoi_tuyen_chon_tu_dap_ung_g7(tmp_path) != []
+    (tmp_path / "G6_dap_ung_analysis_summary.json").unlink()
+    assert G7.tuyen_chon_kem_dap_ung_g7(so, tmp_path) == so
+
+
 def test_ty_le_dap_ung_khong_khop_so_nguoi_thi_bo_cau_ty_le(tmp_path):
     p = _dap_ung(tmp_path) / "G6_dap_ung_analysis_summary.json"
     d = json.loads(p.read_text(encoding="utf-8"))

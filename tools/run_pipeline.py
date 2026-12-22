@@ -118,6 +118,10 @@ KHONG_DO_DUOC = "KHONG_DO_DUOC"
 # dirty cho phía sau), không phải «dừng» (chuỗi đi tiếp, lệch xuyên cổng vẫn chặn cổng sau), nhưng mã thoát ≠ 0: còn
 # việc của PI/IRB.
 TRANG_THAI_GIU_DA_KY = "giu_cong_da_ky"
+# 22/12/2026 — cổng đang KHOÁ trong sổ khoá (qms/SO_KHOA.json): bộ sinh từ chối ghi (mã 2, lý do ở stderr) ⇒ chuỗi
+# từng DỪNG ở G3 với lý do trống và không bao giờ tới G4 (BTM/C1a: G0–G1 khoá phiên bản mới, G3 đang khoá). Khoá không
+# sinh lại được là ĐÚNG luật (P-13) nên GIỮ rồi đi tiếp; độ tươi của nó tính theo lần đo lại chuẩn khoá.
+TRANG_THAI_GIU_KHOA = "giu_cong_khoa"
 
 
 def _chuan_chuoi(v: Any) -> str:
@@ -1105,6 +1109,38 @@ def _checkpoint_blocked(out_dir: Path, gate: str) -> bool:
     return GC.is_blocked(_load_cp(out_dir, gate))
 
 
+def _ly_do_giu_khoa(gate: str, study: str, out_dir: Path) -> Optional[str]:
+    """Một dòng nếu `gate` đang KHOÁ trong sổ khoá (không sinh lại được); None khi được sinh. Kèm lệnh đo lại chuẩn khoá
+    — việc máy làm được, thay cho «sinh lại» khi thượng nguồn mới hơn."""
+    import so_khoa as SK  # noqa: PLC0415 — import lười
+    ly_do = SK.chan_ghi_cong_khoa(out_dir, gate)
+    if not ly_do:
+        return None
+    return (f"GIỮ {gate} — cổng đang KHOÁ, không sinh lại tại chỗ. Thượng nguồn mới hơn thì đo lại chuẩn khoá: "
+            f"python3 tools/so_khoa.py ghi-can-cu --study {study} --cong {gate} --ghi --vai he_thong --ma so_khoa "
+            f"(đạt ⇒ hết «cũ»; không đạt ⇒ mở CAPA, sửa tại nguồn). Sổ khoá: {ly_do}")
+
+
+def _moc_ghi(out_dir: Path, gate: str) -> Optional[int]:
+    """Mốc ghi (ns) của checkpoint; None khi chưa có."""
+    try:
+        return (out_dir / f"{gate}_checkpoint.json").stat().st_mtime_ns
+    except OSError:
+        return None
+
+
+def _giu_ban_bien_tap(gate: str, out_dir: Path, moc_truoc: Optional[int]) -> bool:
+    """Mã 2 vì bộ sinh GIỮ tài liệu người đã biên tập, còn checkpoint ĐÃ làm mới theo thượng nguồn (khối `sinh_lai`) và
+    thiết kế/N không đổi ⇒ cổng đã làm xong phần máy, chuỗi đi tiếp theo CHẤM SỐNG. Thiếu một điều ⇒ dừng như cũ:
+    checkpoint không được ghi lại trong chính lượt này, hoặc đầu vào đã đổi so với bản đang giữ."""
+    cp = _load_cp(out_dir, gate)
+    sl = cp.get("sinh_lai") if isinstance(cp, dict) else None
+    moc = _moc_ghi(out_dir, gate)
+    return (isinstance(sl, dict) and sl.get("giu_ban_bien_tap") is True and not sl.get("dau_vao_doi")
+            and moc is not None and moc != moc_truoc and not GC.is_blocked(cp)
+            and _read_guardrail(out_dir, gate) is not False)
+
+
 def run_gate_with_healing(gate: str, study: str, out_dir: Path,
                           topic: Optional[str], meta: dict,
                           max_attempts: int, cmd: Optional[List[str]] = None) -> Dict[str, object]:
@@ -1124,6 +1160,7 @@ def run_gate_with_healing(gate: str, study: str, out_dir: Path,
         }
     last: Dict[str, object] = {}
     for attempt in range(1, max_attempts + 1):
+        moc_truoc = _moc_ghi(out_dir, gate)
         last = _run_gate_once(cmd, out_dir)
         exit_code = last["exit_code"]
 
@@ -1142,9 +1179,15 @@ def run_gate_with_healing(gate: str, study: str, out_dir: Path,
             if CV.DAU_CUA_VAO in str(last.get("stdout_tail") or ""):
                 return {"gate": gate, "status": "blocked_missing_input", "attempts": attempt, "guardrail": None,
                         "detail": str(last["stdout_tail"])}
+            if _giu_ban_bien_tap(gate, out_dir, moc_truoc):
+                gr = _read_guardrail(out_dir, gate)
+                return {"gate": gate, "status": "ok" if gr is True else "ok_no_guardrail", "attempts": attempt,
+                        "guardrail": gr, "giu_ban_bien_tap": True, "detail": last["stdout_tail"]}
             return {"gate": gate, "status": "blocked_missing_input",
                     "attempts": attempt, "guardrail": None,
-                    "detail": _diagnose_blocked(gate, out_dir) or last["stdout_tail"]}
+                    # 22/12/2026: bộ sinh từ chối ở stderr (sổ khoá, chốt bộ máy) ⇒ lý do từng in ra TRỐNG
+                    "detail": (_diagnose_blocked(gate, out_dir) or last["stdout_tail"] or loi_doi_so
+                               or f"{gate} thoát mã 2 không kèm lý do")}
         # 3 = GUARDRAIL FAIL (vi phạm liêm chính R1–R7): DỪNG, KHÔNG retry.
         if exit_code == GC.EXIT_GUARDRAIL_FAIL:
             return {"gate": gate, "status": "failed", "attempts": attempt,
@@ -1384,6 +1427,17 @@ def orchestrate(study: str, topic: Optional[str], max_attempts: int,
                         blocked_cp=blocked_cp, ep_tu_dong=forced_start, song_hien_tai=song_nay)})
                 continue
 
+            # Cổng đang KHOÁ (22/12/2026): kể cả `--from` đúng cổng đó cũng không sinh lại tại chỗ được — giữ, đi tiếp.
+            ly_do_khoa = _ly_do_giu_khoa(gate, study, out_dir) if cp_exists else None
+            if ly_do_khoa:
+                song_nay = _cham_song(gate, study, out_dir)
+                gate_results.append({"gate": gate, "status": TRANG_THAI_GIU_KHOA, "attempts": 0, "vong": vong,
+                                     "guardrail": _read_guardrail(out_dir, gate), "song": song_nay,
+                                     "detail": ly_do_khoa})
+                if song_nay.get("muc") == "BLOCKED" and cong_chan_truoc is None:
+                    cong_chan_truoc = gate
+                continue
+
             # K2 — nền phía trước không dùng được thì KHÔNG dựng tiếp cổng này.
             if cong_chan_truoc is not None:
                 gate_results.append({
@@ -1514,6 +1568,8 @@ def orchestrate(study: str, topic: Optional[str], max_attempts: int,
         if r.get("status") != "quay_lai_dong_bo_n":
             cuoi[str(r["gate"])] = r
     giu_da_ky = {g: str(r.get("detail") or "") for g, r in cuoi.items() if r.get("status") == TRANG_THAI_GIU_DA_KY}
+    # Cổng KHOÁ bị giữ mà vẫn «cũ» sau lượt ⇒ độ tươi (post) đã báo và mã thoát ≠ 0; ở đây chỉ gom lệnh đo lại.
+    giu_khoa = {g: str(r.get("detail") or "") for g, r in cuoi.items() if r.get("status") == TRANG_THAI_GIU_KHOA}
 
     report = {
         "study": study,
@@ -1530,6 +1586,7 @@ def orchestrate(study: str, topic: Optional[str], max_attempts: int,
         # Cổng ĐÃ KÝ được giữ nguyên dù chuỗi muốn sinh lại (việc của PI/IRB) — mã thoát ≠ 0 khi > 0.
         "n_giu_da_ky": len(giu_da_ky),
         "giu_cong_da_ky": giu_da_ky,
+        "giu_cong_khoa": giu_khoa,
         "total_gate_runs": total_runs,
         "converged_fresh": post.get("fresh", False),   # ghi đè bên dưới bằng độ tươi TỔNG HỢP
         "readiness": readiness,
@@ -1589,6 +1646,8 @@ def _nhan_cong(r: Dict[str, Any]) -> str:
         return f"⛔ {r['gate']}: KHÔNG CHẠY — {str(r.get('detail') or '')[:140]}"
     if st == TRANG_THAI_GIU_DA_KY:
         return f"🔏 {r['gate']}: GIỮ — cổng ĐÃ KÝ (chấm sống {ma_song}), hệ không tự sinh lại"
+    if st == TRANG_THAI_GIU_KHOA:
+        return f"🔒 {r['gate']}: GIỮ — cổng đang KHOÁ (chấm sống {ma_song}), không sinh lại tại chỗ"
     mark = {"blocked_missing_input": "🚧", "failed": "❌"}.get(str(st), "?")
     return f"{mark} {r['gate']}: {st}"
 
@@ -1659,6 +1718,13 @@ def print_summary(report: Dict[str, object]) -> None:
         print("  🔏 GIỮ cổng ĐÃ KÝ — hệ KHÔNG tự sinh lại, KHÔNG ký thay (việc của PI/IRB):")
         for g in sorted(giu, key=_chi_so_cong):
             print(f"    • {giu[g]}")   # không cắt: cuối dòng là lệnh sinh lại CÓ CHỦ Ý (--from <cổng>) cho PI
+
+    khoa = report.get("giu_cong_khoa") or {}
+    con_cu = set((report.get("freshness_after") or {}).get("stale_gates") or [])
+    if con_cu & set(khoa):
+        print("  🔒 Cổng đang KHOÁ mà thượng nguồn mới hơn — đo lại chuẩn khoá (máy làm được, không mở khoá):")
+        for g in sorted(con_cu & set(khoa), key=_chi_so_cong):
+            print(f"    • {khoa[g]}")
 
     _in_do_tuoi(report.get("do_tuoi_tong_hop") or report["freshness_after"], "Freshness sau")
 

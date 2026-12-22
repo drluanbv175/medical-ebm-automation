@@ -135,6 +135,7 @@ trỏ `nguon_bat_dong` = id biên bản đánh giá.
    nhiệm cổng» từ `hoi_dong_cong.py trach-nhiem --ghi` (mục 4b).
 
 ## 7. Lưu ý riêng của cổng G3
+- **Cổng đang KHOÁ mà thượng nguồn mới hơn (22/12/2026):** KHÔNG sinh lại, KHÔNG mở khoá chỉ để hết «cũ». Đo lại chuẩn khoá trên thượng nguồn hiện tại: `python3 tools/so_khoa.py ghi-can-cu --study <mã> --cong G3 --ghi --vai he_thong --ma so_khoa` (`chay_xuyen_suot.py` tự chạy trước khi mời ký và trước khi lắp G10). Đạt ⇒ độ tươi tính theo lần đo lại; không đạt ⇒ nội dung khoá không còn đứng vững với cổng trước: mở phiên bản mới qua CAPA, sửa tại nguồn.
 - KHÔNG bịa effect size — nguồn PMID/DOI/pilot/MCID.
 - Chẩn đoán: AUC Hanley–McNeil 1982 (PMID 7063747) + tỷ lệ hiện mắc bắt buộc.
 - Loại giả thuyết G3 phải khớp G0 `test_type` và SAP §12.
