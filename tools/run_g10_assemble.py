@@ -3441,7 +3441,7 @@ def main() -> int:
                 GC.REASON_MISSING_RELEASE_APPROVAL,
                 "Gói G10 đã đủ tiêu chí kỹ thuật nhưng chưa có phê duyệt PI trên đúng manifest.",
                 f"python tools/approve_gate.py --study {study} --gate G10 "
-                f"--artifact {result['checkpoint']} --reviewer-role PI "
+                f"--artifact {Path(result['checkpoint']).name} --reviewer-role PI "
                 "--reviewer-ref <MA_THAM_CHIEU_KHONG_PII>",
             )
             print("🚧 Gói đã sẵn sàng để PI rà và khóa, nhưng CHƯA được phát hành.")

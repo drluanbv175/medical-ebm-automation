@@ -1,6 +1,6 @@
 # A6 — KẾ HOẠCH QUẢN LÝ DỮ LIỆU (DRAFT)
 **Đề tài:** Đánh giá sự hài lòng của bệnh nhân trong hoạt động khám chữa bệnh tại Khoa Khám bệnh C1a, Trung tâm Khám bệnh và Điều trị theo yêu cầu C1, Bệnh viện Quân y 175  
-**Mã:** hai-long-benh-nhan-C1a-BVQY175 | **Ngày:** 2026-11-22 | **Thiết kế:** cross_sectional | **N dự kiến:** 1000 (cỡ mẫu kế hoạch, G3 confirmed_n; tối thiểu theo thống kê 630)  
+**Mã:** hai-long-benh-nhan-C1a-BVQY175 | **Ngày:** 2026-12-22 | **Thiết kế:** cross_sectional | **N dự kiến:** 1000 (cỡ mẫu kế hoạch, G3 confirmed_n; tối thiểu theo thống kê 630)  
 **Trạng thái:** DRAFT — CHỜ BÁC SĨ ĐIỀN CÁC Ô CÒN TRỐNG VÀ XÁC NHẬN
 
 > **BẢO MẬT:** KHÔNG đưa PII vào pipeline. Chỉ xử lý bản đã khử định danh trong môi trường cục bộ được đơn vị cho phép; dữ liệu không được gửi tới mô hình AI.
@@ -12,9 +12,9 @@
 
 ## PHẦN 1 — CẤU TRÚC CRF (Case Report Form)
 
-Thiết kế: **cross_sectional** | Chuyên khoa: **BỘ BIẾN RIÊNG của đề tài (_bo-bien-rieng.csv — không dùng bundle)** | Tổng biến CRF: **71 dòng** | N dự kiến: **1000 (cỡ mẫu kế hoạch, G3 confirmed_n; tối thiểu theo thống kê 630)**
+Thiết kế: **cross_sectional** | Chuyên khoa: **BỘ BIẾN RIÊNG của đề tài (_bo-bien-rieng.csv — không dùng bundle)** | Tổng biến CRF: **76 dòng** | N dự kiến: **1000 (cỡ mẫu kế hoạch, G3 confirmed_n; tối thiểu theo thống kê 630)**
 
-### Nhóm: phieu_khao_sat (64 biến)
+### Nhóm: phieu_khao_sat (66 biến)
 
 | Biến | Loại | Nhãn | Bắt buộc | Phạm vi |
 |------|------|------|----------|---------|
@@ -41,13 +41,15 @@ Thiết kế: **cross_sectional** | Chuyên khoa: **BỘ BIẾN RIÊNG của đ�
 | `xacnhan_kyvong` | radio | Câu 12. So với mong đợi trước khi đến, dịch vụ hôm |  | — |
 | `lydo_chon_theoyeucau` | checkbox | Câu 13. Lý do chính chọn khám theo yêu cầu (chọn t |  | — |
 | `lydo_chon_khac` | text | Câu 13. Lý do chọn khám theo yêu cầu — ghi rõ nếu  |  | — |
-| `co_yeucau_bacsi` | radio | Câu 14. Có yêu cầu khám với một bác sĩ cụ thể khôn |  | — |
+| `co_yeucau_bacsi` | radio | Câu 14. Có yêu cầu khám với một bác sĩ cụ thể khôn | ✓ | — |
 | `duoc_dung_bacsi` | radio | Câu 15. Được khám đúng bác sĩ đã yêu cầu | ✓ | — |
 | `kenh_datlich` | dropdown | Câu 16. Kênh đăng ký khám |  | — |
 | `co_goikham` | radio | Câu 17. Sử dụng gói khám |  | — |
 | `rieng_tu` | radio | Câu 18. Mức riêng tư khi trao đổi với bác sĩ |  | — |
 | `suckhoe_tudanhgia` | radio | Câu 23. Tự đánh giá sức khỏe hiện tại | ✓ | — |
 | `hoan_vi_chiphi` | radio | Câu 24. Hoãn/không làm dịch vụ được chỉ định vì ch |  | — |
+| `co_hen_gio` | radio | Câu 25. Được hẹn trước một giờ khám cụ thể | ✓ | — |
+| `uu_tien_kham` | radio | Câu 26. Được xếp diện ưu tiên về thứ tự khám khi l | ✓ | — |
 | `a1` | radio | A1. Thời gian chờ đợi để làm thủ tục đăng ký khám |  | — |
 | `a2` | radio | A2. Thời gian chờ đợi để được vào gặp bác sĩ khám |  | — |
 | `a3` | radio | A3. Thời gian chờ đợi để thực hiện các dịch vụ cận |  | — |
@@ -83,11 +85,14 @@ Thiết kế: **cross_sectional** | Chuyên khoa: **BỘ BIẾN RIÊNG của đ�
 | `g3` | radio | G3. Ý định giới thiệu cho người thân/bạn bè |  | — |
 | `ykiendonggop` | notes | Ý kiến đóng góp khác |  | — |
 
-### Nhóm: lop_his (7 biến)
+### Nhóm: lop_his (10 biến)
 
 | Biến | Loại | Nhãn | Bắt buộc | Phạm vi |
 |------|------|------|----------|---------|
 | `thoigian_cho` | text | Thời gian chờ khám (phút) | ✓ | 0–1440 |
+| `thoigian_cho_hieudung` | text | Thời gian chờ hiệu dụng (phút) |  | 0–1440 |
+| `layso_truoc_giokham` | radio | Lấy số trước giờ khoa gọi người bệnh đầu tiên của  |  | — |
+| `cho_qua_nghitrua` | radio | Thời gian chờ vắt qua giờ nghỉ trưa |  | — |
 | `khunggio_kham` | radio | Khung giờ khám | ✓ | — |
 | `ngay_trong_tuan` | radio | Ngày trong tuần khám | ✓ | — |
 | `co_cls` | radio | Có làm cận lâm sàng |  | — |
@@ -116,10 +121,10 @@ Thiết kế: **cross_sectional** | Chuyên khoa: **BỘ BIẾN RIÊNG của đ�
 
 ## PHẦN 2 — REDCAP DATA DICTIONARY
 
-File CSV: `G5_REDCap_dictionary_hai-long-benh-nhan-C1a-BVQY175.csv` (**71 dòng**)
-Biến số (numeric): 4
+File CSV: `G5_REDCap_dictionary_hai-long-benh-nhan-C1a-BVQY175.csv` (**76 dòng**)
+Biến số (numeric): 5
 Biến ngày: 0
-Biến bắt buộc: 15
+Biến bắt buộc: 18
 
 Tóm tắt 10 biến đầu:
 | Variable | Form | Type | Label | Bắt buộc |
@@ -135,7 +140,7 @@ Tóm tắt 10 biến đầu:
 | `noicutru` | phieu_khao_sat | radio | Câu 7. Nơi cư trú | ✓ |
 | `khoangcachnhabv` | phieu_khao_sat | radio | Câu 20. Khoảng cách nhà–viện |  |
 | ... | ... | ... | ... | ... |
-| *(+61 dòng — xem file CSV)* | | | | |
+| *(+66 dòng — xem file CSV)* | | | | |
 
 ---
 
@@ -145,7 +150,7 @@ Dựng từ CHÍNH từ điển REDCap của đề tài — đúng các ràng bu
 
 | Biến | Loại | Phạm vi | Quy tắc | Hành động |
 |------|------|---------|---------|-----------|
-| `record_id` | text | — | Mã số phiếu (mã nghiên cứu); bắt buộc | query nếu trống; Báo lỗi trùng ID — hệ thống REDCap tự phát hiện |
+| `record_id` | text | — | Mã số phiếu (mã nghiên cứu); bắt buộc | query nếu trống; Báo lỗi trùng ID — hệ nhập liệu tự phát hiện |
 | `mode_tra_loi` | radio | mã 1, 2, 3 | Câu 1. Cách hoàn thành phiếu; bắt buộc | query nếu mã ngoài danh sách; query nếu trống |
 | `tuoi` | integer | 18–120 | Câu 2. Tuổi (năm); bắt buộc | query nếu ngoài phạm vi; query nếu trống |
 | `gioitinh` | radio | mã 1, 2 | Câu 3. Giới tính; bắt buộc | query nếu mã ngoài danh sách; query nếu trống |
@@ -160,22 +165,24 @@ Dựng từ CHÍNH từ điển REDCap của đề tài — đúng các ràng bu
 | `solankham12thang` | radio | mã 1, 2, 3 | Câu 19. Số lần khám tại khoa trong 12 tháng qua | query nếu mã ngoài danh sách |
 | `phuongtiendichuyen` | dropdown | mã 1, 2, 3, 4, 5, 6 | Câu 21. Phương tiện di chuyển đến viện | query nếu mã ngoài danh sách |
 | `nguonthongtinbv` | dropdown | mã 1, 2, 3, 4, 5, 6 | Câu 22. Nguồn thông tin biết đến viện | query nếu mã ngoài danh sách |
-| `kyvong_thoigiancho` | integer | 0–600 | Câu 11. Trước khi đến khám, Ông/Bà nghĩ mình sẽ phải chờ khoảng bao lâ | query nếu ngoài phạm vi |
+| `kyvong_thoigiancho` | integer | 0–600 | Câu 11. Trước khi đến khám, Ông/Bà nghĩ mình sẽ phải chờ khoảng bao lâu (phút)? | query nếu ngoài phạm vi |
 | `xacnhan_kyvong` | radio | mã 1, 2, 3, 4, 5 | Câu 12. So với mong đợi trước khi đến, dịch vụ hôm nay như thế nào? | query nếu mã ngoài danh sách |
 | `lydo_chon_theoyeucau` | checkbox | 0/1 mỗi cột `lydo_chon_theoyeucau___<mã>` (mã 1, 2, 3, 4, 5, 6, 7, 8) | Câu 13. Lý do chính chọn khám theo yêu cầu (chọn tối đa 2) | query nếu khác 0/1 |
-| `co_yeucau_bacsi` | radio | mã 1, 2 | Câu 14. Có yêu cầu khám với một bác sĩ cụ thể không? | query nếu mã ngoài danh sách |
+| `co_yeucau_bacsi` | radio | mã 1, 2 | Câu 14. Có yêu cầu khám với một bác sĩ cụ thể không?; bắt buộc | query nếu mã ngoài danh sách; query nếu trống |
 | `duoc_dung_bacsi` | radio | mã 1, 2, 7 | Câu 15. Được khám đúng bác sĩ đã yêu cầu; bắt buộc | query nếu mã ngoài danh sách; query nếu trống |
 | `kenh_datlich` | dropdown | mã 1, 2, 3, 4, 8 | Câu 16. Kênh đăng ký khám | query nếu mã ngoài danh sách |
 | `co_goikham` | radio | mã 1, 2, 8 | Câu 17. Sử dụng gói khám | query nếu mã ngoài danh sách |
 | `rieng_tu` | radio | mã 1, 2, 3, 4, 5 | Câu 18. Mức riêng tư khi trao đổi với bác sĩ | query nếu mã ngoài danh sách |
 | `suckhoe_tudanhgia` | radio | mã 1, 2, 3, 4, 5 | Câu 23. Tự đánh giá sức khỏe hiện tại; bắt buộc | query nếu mã ngoài danh sách; query nếu trống |
 | `hoan_vi_chiphi` | radio | mã 1, 2, 8, 9 | Câu 24. Hoãn/không làm dịch vụ được chỉ định vì chi phí | query nếu mã ngoài danh sách |
+| `co_hen_gio` | radio | mã 1, 2 | Câu 25. Được hẹn trước một giờ khám cụ thể; bắt buộc | query nếu mã ngoài danh sách; query nếu trống |
+| `uu_tien_kham` | radio | mã 1, 2 | Câu 26. Được xếp diện ưu tiên về thứ tự khám khi lấy số, đăng ký; bắt buộc | query nếu mã ngoài danh sách; query nếu trống |
 | `a1` | radio | mã 1, 2, 3, 4, 5, 8, 9 | A1. Thời gian chờ đợi để làm thủ tục đăng ký khám | query nếu mã ngoài danh sách |
 | `a2` | radio | mã 1, 2, 3, 4, 5, 8, 9 | A2. Thời gian chờ đợi để được vào gặp bác sĩ khám | query nếu mã ngoài danh sách |
 | `a3` | radio | mã 1, 2, 3, 4, 5, 7, 8, 9 | A3. Thời gian chờ đợi để thực hiện các dịch vụ cận lâm sàng | query nếu mã ngoài danh sách |
 | `a4` | radio | mã 1, 2, 3, 4, 5, 7, 8, 9 | A4. Thời gian chờ đợi để nhận kết quả cận lâm sàng | query nếu mã ngoài danh sách |
 | `a5` | radio | mã 1, 2, 3, 4, 5, 8, 9 | A5. Sự dễ dàng và thuận tiện của thủ tục đăng ký khám bệnh | query nếu mã ngoài danh sách |
-| `a6` | radio | mã 1, 2, 3, 4, 5, 8, 9 | A6. Sự rõ ràng và đầy đủ của việc được hướng dẫn về quy trình khám bện | query nếu mã ngoài danh sách |
+| `a6` | radio | mã 1, 2, 3, 4, 5, 8, 9 | A6. Sự rõ ràng và đầy đủ của việc được hướng dẫn về quy trình khám bệnh | query nếu mã ngoài danh sách |
 | `b1` | radio | mã 1, 2, 3, 4, 5, 8, 9 | B1. Sự sạch sẽ, vệ sinh của khu vực chờ khám | query nếu mã ngoài danh sách |
 | `b2` | radio | mã 1, 2, 3, 4, 5, 8, 9 | B2. Sự sạch sẽ, vệ sinh của phòng khám bác sĩ | query nếu mã ngoài danh sách |
 | `b3` | radio | mã 1, 2, 3, 4, 5, 8, 9 | B3. Sự sạch sẽ, vệ sinh của nhà vệ sinh dành cho người bệnh | query nếu mã ngoài danh sách |
@@ -183,32 +190,35 @@ Dựng từ CHÍNH từ điển REDCap của đề tài — đúng các ràng bu
 | `b5` | radio | mã 1, 2, 3, 4, 5, 8, 9 | B5. Điều kiện không khí tại khu vực chờ | query nếu mã ngoài danh sách |
 | `b6` | radio | mã 1, 2, 3, 4, 5, 8, 9 | B6. Sự sẵn có của nước uống phục vụ người bệnh | query nếu mã ngoài danh sách |
 | `b7` | radio | mã 1, 2, 3, 4, 5, 8, 9 | B7. Sự rõ ràng, dễ thấy của biển báo, sơ đồ chỉ dẫn trong khoa | query nếu mã ngoài danh sách |
-| `b8` | radio | mã 1, 2, 3, 4, 5, 8, 9 | B8. Cảm nhận về sự hiện đại, đầy đủ của trang thiết bị y tế được sử dụ | query nếu mã ngoài danh sách |
+| `b8` | radio | mã 1, 2, 3, 4, 5, 8, 9 | B8. Cảm nhận về sự hiện đại, đầy đủ của trang thiết bị y tế được sử dụng | query nếu mã ngoài danh sách |
 | `c1` | radio | mã 1, 2, 3, 4, 5, 8, 9 | C1. Thái độ ân cần, tôn trọng, lịch sự của bác sĩ | query nếu mã ngoài danh sách |
 | `c2` | radio | mã 1, 2, 3, 4, 5, 8, 9 | C2. Sự giải thích của bác sĩ về tình trạng bệnh | query nếu mã ngoài danh sách |
 | `c3` | radio | mã 1, 2, 3, 4, 5, 8, 9 | C3. Sự giải thích của bác sĩ về phương pháp điều trị/xét nghiệm | query nếu mã ngoài danh sách |
 | `c4` | radio | mã 1, 2, 3, 4, 5, 8, 9 | C4. Thời gian bác sĩ dành để khám và tư vấn | query nếu mã ngoài danh sách |
 | `c5` | radio | mã 1, 2, 3, 4, 5, 8, 9 | C5. Sự tin tưởng vào năng lực chuyên môn của bác sĩ | query nếu mã ngoài danh sách |
-| `c6` | radio | mã 1, 2, 3, 4, 5, 8, 9 | C6. Thái độ niềm nở, nhiệt tình, sẵn sàng giúp đỡ của điều dưỡng/kỹ th | query nếu mã ngoài danh sách |
+| `c6` | radio | mã 1, 2, 3, 4, 5, 8, 9 | C6. Thái độ niềm nở, nhiệt tình, sẵn sàng giúp đỡ của điều dưỡng/kỹ thuật viên/NVYT khác | query nếu mã ngoài danh sách |
 | `c7` | radio | mã 1, 2, 3, 4, 5, 8, 9 | C7. Sự hướng dẫn rõ ràng, cụ thể về các thủ tục | query nếu mã ngoài danh sách |
-| `c8` | radio | mã 1, 2, 3, 4, 5, 7, 8, 9 | C8. Sự cẩn thận, nhẹ nhàng và tôn trọng sự riêng tư của nhân viên khi  | query nếu mã ngoài danh sách |
-| `c9` | radio | mã 1, 2, 3, 4, 5, 8, 9 | C9. Thái độ lịch sự, thân thiện của nhân viên bảo vệ/hướng dẫn/tiếp đó | query nếu mã ngoài danh sách |
+| `c8` | radio | mã 1, 2, 3, 4, 5, 7, 8, 9 | C8. Sự cẩn thận, nhẹ nhàng và tôn trọng sự riêng tư của nhân viên khi thực hiện thủ thuật/y lệnh (nếu có) | query nếu mã ngoài danh sách |
+| `c9` | radio | mã 1, 2, 3, 4, 5, 8, 9 | C9. Thái độ lịch sự, thân thiện của nhân viên bảo vệ/hướng dẫn/tiếp đón | query nếu mã ngoài danh sách |
 | `c10` | radio | mã 1, 2, 3, 4, 5, 8, 9 | C10. Sự sẵn sàng chỉ dẫn, giúp đỡ khi cần | query nếu mã ngoài danh sách |
 | `d1` | radio | mã 1, 2, 3, 4, 5, 8, 9 | D1. Sự công khai, rõ ràng về giá các dịch vụ y tế | query nếu mã ngoài danh sách |
 | `d2` | radio | mã 1, 2, 3, 4, 5, 7, 8, 9 | D2. Sự giải thích về các khoản chi phí phải trả | query nếu mã ngoài danh sách |
 | `d3` | radio | mã 1, 2, 3, 4, 5, 7, 8, 9 | D3. Sự hướng dẫn rõ ràng, đầy đủ về cách sử dụng thuốc | query nếu mã ngoài danh sách |
 | `e1` | radio | mã 1, 2, 3, 4, 5, 8, 9 | E1. Mức độ đáp ứng nhu cầu khám chữa bệnh | query nếu mã ngoài danh sách |
 | `e2` | radio | mã 1, 2, 3, 4, 5, 8, 9 | E2. Sự tin tưởng vào kết quả chẩn đoán và điều trị tại khoa | query nếu mã ngoài danh sách |
-| `f1` | radio | mã 1, 2, 3, 4, 5, 8, 9 | F1. Sự phù hợp của chi phí khám chữa bệnh so với chất lượng dịch vụ nh | query nếu mã ngoài danh sách |
-| `g1` | radio | mã 1, 2, 3, 4, 5 | G1. Nói chung, Ông/Bà hài lòng ở mức độ nào với tất cả các dịch vụ đã ; bắt buộc | query nếu mã ngoài danh sách; query nếu trống |
+| `f1` | radio | mã 1, 2, 3, 4, 5, 8, 9 | F1. Sự phù hợp của chi phí khám chữa bệnh so với chất lượng dịch vụ nhận được | query nếu mã ngoài danh sách |
+| `g1` | radio | mã 1, 2, 3, 4, 5 | G1. Nói chung, Ông/Bà hài lòng ở mức độ nào với tất cả các dịch vụ đã nhận được tại Khoa Khám bệnh trong lần khám này?; bắt buộc | query nếu mã ngoài danh sách; query nếu trống |
 | `g2` | radio | mã 1, 2, 3, 4, 5 | G2. Ý định quay lại khoa khám | query nếu mã ngoài danh sách |
 | `g3` | radio | mã 1, 2, 3, 4, 5 | G3. Ý định giới thiệu cho người thân/bạn bè | query nếu mã ngoài danh sách |
-| `thoigian_cho` | number | 0–1440 | Thời gian chờ khám (phút); bắt buộc | query nếu ngoài phạm vi; query nếu trống |
-| `khunggio_kham` | radio | mã 1, 2, 3, 4 | Khung giờ khám; bắt buộc | query nếu mã ngoài danh sách; query nếu trống |
-| `ngay_trong_tuan` | radio | mã 1, 2, 3, 4, 5, 6, 7 | Ngày trong tuần khám; bắt buộc | query nếu mã ngoài danh sách; query nếu trống |
-| `co_cls` | radio | mã 1, 0 | Có làm cận lâm sàng | query nếu mã ngoài danh sách |
-| `so_quay_buoc` | integer | 0–30 | Số bước/quầy phải qua | query nếu ngoài phạm vi |
-| `ma_ban_kham` | text | — | Mã bàn khám/bác sĩ khám (đã giả danh); bắt buộc | query nếu trống |
+| `thoigian_cho` | number | 0–1440 | Thời gian chờ khám (phút); bắt buộc (khi được hiện); chỉ hiện khi [trang_thai_ghep_his] = '1' | query nếu ngoài phạm vi; query nếu trống |
+| `thoigian_cho_hieudung` | number | 0–1440 | Thời gian chờ hiệu dụng (phút); chỉ hiện khi [trang_thai_ghep_his] = '1' | query nếu ngoài phạm vi |
+| `layso_truoc_giokham` | radio | mã 1, 0 | Lấy số trước giờ khoa gọi người bệnh đầu tiên của buổi; chỉ hiện khi [trang_thai_ghep_his] = '1' | query nếu mã ngoài danh sách |
+| `cho_qua_nghitrua` | radio | mã 1, 0 | Thời gian chờ vắt qua giờ nghỉ trưa; chỉ hiện khi [trang_thai_ghep_his] = '1' | query nếu mã ngoài danh sách |
+| `khunggio_kham` | radio | mã 1, 2, 3, 4 | Khung giờ khám; bắt buộc (khi được hiện); chỉ hiện khi [trang_thai_ghep_his] = '1' | query nếu mã ngoài danh sách; query nếu trống |
+| `ngay_trong_tuan` | radio | mã 1, 2, 3, 4, 5, 6, 7 | Ngày trong tuần khám; bắt buộc (khi được hiện); chỉ hiện khi [trang_thai_ghep_his] = '1' | query nếu mã ngoài danh sách; query nếu trống |
+| `co_cls` | radio | mã 1, 0 | Có làm cận lâm sàng; chỉ hiện khi [trang_thai_ghep_his] = '1' | query nếu mã ngoài danh sách |
+| `so_quay_buoc` | integer | 0–30 | Số bước/quầy phải qua; chỉ hiện khi [trang_thai_ghep_his] = '1' | query nếu ngoài phạm vi |
+| `ma_ban_kham` | text | — | Mã bàn khám/bác sĩ khám (đã giả danh); bắt buộc (khi được hiện); chỉ hiện khi [trang_thai_ghep_his] = '1' | query nếu trống |
 | `trang_thai_ghep_his` | radio | mã 1, 2 | Trạng thái ghép dữ liệu HIS; bắt buộc | query nếu mã ngoài danh sách; query nếu trống |
 
 6 biến văn bản tự do không có ràng buộc phạm vi/mã — kiểm PII ở bước khử định danh.
@@ -364,7 +374,7 @@ Thực hiện TRƯỚC khi chạy phân tích chính (G6):
 ## PHẦN 9 — TIÊU CHÍ QUA CỔNG G5
 
 - [ ] **[CẦN BÁC SĨ]** Điền tất cả ô còn trống trong CRF (biến phơi nhiễm/kết cục cụ thể)
-- [ ] **[CẦN BÁC SĨ]** Import REDCap dictionary CSV vào REDCap cơ sở
+- [ ] **[CẦN BÁC SĨ]** Nhập liệu theo đúng từ điển G5: import vào REDCap cơ sở, hoặc (chưa có REDCap) hệ nhập liệu cục bộ `tools/nhap_lieu_cuc_bo.py` / Excel-SPSS `tools/nhap_lieu_excel.py`
 - [ ] **[CẦN BÁC SĨ + ĐỘI NC]** Thu thập dữ liệu thật (chỉ sau G2 = LOCKED)
 - [ ] **[CẦN BÁC SĨ]** Spot-check 10% phiếu CRF
 - [ ] **[CẦN BÁC SĨ]** Chạy `data_cleaning.py` + `data_quality_report.py` → PASS
