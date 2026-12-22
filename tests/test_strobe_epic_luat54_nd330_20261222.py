@@ -298,7 +298,8 @@ def test_dan_dung_luat_54_thi_het_canh_bao_va_moc_som_nhat() -> None:
 
 
 def test_dan_dieu_bi_sua_thi_nhac_doc_lai_dieu_69_thi_khong() -> None:
-    vb = f"Theo Điều 94 Luật Khám bệnh, chữa bệnh số 15/2023/QH15. {KBCB} Thu thập 05/2027. Luật số 54/2026/QH16."
+    vb = f"Theo Điều 94 Luật Khám bệnh, chữa bệnh số 15/2023/QH15. {KBCB} Thu thập 05/2027. "
+    vb += CC.CAN_CU_LUAT_KBCB_TU_01_03_2027
     dong = _luat(CC.canh_bao_van_ban_moi(vb))
     assert len(dong) == 1 and dong[0].startswith("Điều 94")
     assert "69" not in CC.DIEU_KBCB_BI_SUA and len(CC.DIEU_KBCB_BI_SUA) == 12

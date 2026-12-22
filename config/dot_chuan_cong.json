@@ -115,7 +115,7 @@
   },
   {
    "ma": "DC-20261222-LUAT-54-ND-330",
-   "ten": "Luật số 54/2026/QH16 và Nghị định 330/2026/NĐ-CP — hồ sơ đề tài còn hoạt động từ 01/03/2027 dẫn đúng Luật Khám bệnh, chữa bệnh đã sửa đổi; nội dung về dữ liệu cá nhân được rà theo các hành vi bị xử phạt",
+   "ten": "Luật số 54/2026/QH16 và Nghị định 330/2026/NĐ-CP — hồ sơ đề tài còn hoạt động từ 01/03/2027 dẫn đúng Luật Khám bệnh, chữa bệnh đã sửa đổi (nêu đủ Luật 112/2025/QH15, Luật 113/2025/QH15 và Luật 54/2026/QH16); nội dung về dữ liệu cá nhân được rà theo các hành vi bị xử phạt",
    "cong": [
     "G2",
     "G5"
@@ -127,7 +127,7 @@
     "mo_dun": "can_cu_dao_duc",
     "ham": "do_tac_dong_van_ban_moi"
    },
-   "ghi_chu": "Hai văn bản có hiệu lực theo luật định, không phụ thuộc việc duyệt đợt; đợt này chỉ quyết định hệ có CHẶN cổng theo chúng hay không. Đang dự thảo: `canh_bao_van_ban_moi` in cảnh báo kèm đề cương nộp và gói ký, không chặn. Chưa thêm mã tiêu chí cổng nào vào `config/nguyen_tac_cong.json` (tệp do bác sĩ duyệt)."
+   "ghi_chu": "Các văn bản có hiệu lực theo luật định, không phụ thuộc việc duyệt đợt; đợt này chỉ quyết định hệ có CHẶN cổng theo chúng hay không. Đang dự thảo: `canh_bao_van_ban_moi` in cảnh báo kèm đề cương nộp và gói ký, không chặn. Chưa thêm mã tiêu chí cổng nào vào `config/nguyen_tac_cong.json` (tệp do bác sĩ duyệt)."
   }
  ]
 }

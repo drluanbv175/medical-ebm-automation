@@ -133,7 +133,24 @@ STANDARDS_BASIS = (
         "scope": "Bảo vệ dữ liệu cá nhân tại Việt Nam",
         "url": "https://vanban.chinhphu.vn/?classid=1&docid=214590&pageid=27160&typegroup=",
     },
-    # 22/12/2026 — hai văn bản mới, đọc từ bản gốc; `can_cu_dao_duc.canh_bao_van_ban_moi` rà đề cương (chỉ cảnh báo)
+    # 22/12/2026 — các văn bản đọc từ bản gốc; `can_cu_dao_duc.canh_bao_van_ban_moi` rà đề cương (chỉ cảnh báo)
+    {
+        "standard": "Luật Khám bệnh, chữa bệnh số 15/2023/QH15",
+        "scope": "Khai thác hồ sơ bệnh án cho nghiên cứu khi cơ sở đồng ý, giữ bí mật, dùng đúng mục đích đã đề nghị — "
+                 "Luật Khám bệnh, chữa bệnh số 15/2023/QH15, Điều 69 khoản 3 điểm a; khoản 4 điểm b; khoản 5",
+        # văn bản hợp nhất 26/VBHN-VPQH ngày 26/02/2026
+        "url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/3/26-vbhn-vpqh.pdf",
+    },
+    {
+        "standard": "Luật số 112/2025/QH15 (Luật Quy hoạch — sửa đổi Luật Khám bệnh, chữa bệnh số 15/2023/QH15)",
+        "scope": "Cách dẫn Luật Khám bệnh, chữa bệnh từ 01/03/2026 (Điều 5 thay một cụm từ)",
+        "url": "https://vanban.chinhphu.vn/?pageid=27160&docid=216547",
+    },
+    {
+        "standard": "Luật số 113/2025/QH15 (Luật Dân số — sửa đổi Luật Khám bệnh, chữa bệnh số 15/2023/QH15)",
+        "scope": "Cách dẫn Luật Khám bệnh, chữa bệnh từ 01/07/2026 (Điều 34 thêm một điểm)",
+        "url": "https://vanban.chinhphu.vn/?pageid=27160&docid=216497",
+    },
     {
         "standard": "Luật số 54/2026/QH16 (sửa đổi Luật Khám bệnh, chữa bệnh số 15/2023/QH15)",
         "scope": "Cách dẫn Luật Khám bệnh, chữa bệnh trong hồ sơ của đề tài còn hoạt động từ 01/03/2027",

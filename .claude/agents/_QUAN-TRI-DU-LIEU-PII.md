@@ -34,8 +34,9 @@
 
 ### 2.1. Căn cứ pháp lý (VN)
 - [ ] Xác định cơ sở pháp lý xử lý dữ liệu sức khỏe: Luật BVDLCN **91/2025/QH15** (hiệu lực 01/01/2026) + **NĐ 356/2025/NĐ-CP**.
-- [ ] Đối chiếu Luật KCB **15/2023/QH15** (sửa đổi, bổ sung bởi **Luật số 54/2026/QH16** (Điều 3, hiệu lực 01/03/2027)) + NĐ 96/2023/NĐ-CP (bảo mật thông tin người bệnh).
+- [ ] Đối chiếu Luật KCB **15/2023/QH15** (sửa đổi, bổ sung bởi **Luật số 112/2025/QH15**, **Luật số 113/2025/QH15** và, từ 01/03/2027, **Luật số 54/2026/QH16**) + NĐ 96/2023/NĐ-CP (bảo mật thông tin người bệnh).
 - [ ] Rà hành vi bị phạt về dữ liệu cá nhân: **NĐ 330/2026/NĐ-CP** (hiệu lực 19/08/2026), Điều 44, 45, 47, 51, 54, 55.
+- [ ] Dữ liệu đã khử nhận dạng và tính trung thực của dữ liệu: **NĐ 363/2026/NĐ-CP** (hiệu lực 11/11/2026), Điều 8, 11, 12, 13, 14, 21. Còn nhận dạng được người bệnh (kể cả giả danh hoá) thì rà theo NĐ 330.
 - [ ] Nếu là nghiên cứu y sinh: **TT 43/2024/TT-BYT** (đạo đức) — dữ liệu thật chỉ sau khi qua **G2** (IRB + đăng ký).
 - [ ] Quy định nội bộ đơn vị về dữ liệu/đám mây/AI → `[CẦN XÁC NHẬN TẠI ĐƠN VỊ]`.
 

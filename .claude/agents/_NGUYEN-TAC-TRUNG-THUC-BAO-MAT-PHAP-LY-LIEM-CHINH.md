@@ -41,7 +41,8 @@ Checklist:
 | Bảo vệ dữ liệu cá nhân | **Luật Bảo vệ dữ liệu cá nhân số 91/2025/QH15** (thông qua 26/6/2025) + **Nghị định 356/2025/NĐ-CP** (31/12/2025) hướng dẫn | từ **01/01/2026** |
 | (tiền thân về DLCN, ĐÃ HẾT HIỆU LỰC) | **Nghị định 13/2023/NĐ-CP** về bảo vệ dữ liệu cá nhân | hiệu lực 01/7/2023 → **hết hiệu lực HOÀN TOÀN từ 01/01/2026**, thay thế trọn vẹn bởi Luật 91/2025 + NĐ 356/2025 ở dòng trên (2026-07-11: sửa — trước ghi sai "phần không trái Luật 91/2025 vẫn hiệu lực"; xác nhận qua thuvienphapluat.vn + lntpartners.com, không có cơ chế giữ hiệu lực một phần) |
 | Xử phạt vi phạm về an ninh mạng, dữ liệu cá nhân | **Nghị định 330/2026/NĐ-CP** (19/08/2026; đọc Công báo số 498 ngày 22/12/2026) — không đặt nghĩa vụ mới, dùng làm danh sách rà hồ sơ | từ **19/08/2026** |
-| Khám bệnh, chữa bệnh (bảo mật thông tin người bệnh, hồ sơ bệnh án) | **Luật Khám bệnh, chữa bệnh số 15/2023/QH15** + **Nghị định 96/2023/NĐ-CP** (30/12/2023); sửa đổi, bổ sung bởi **Luật số 54/2026/QH16** (Điều 3, hiệu lực 01/03/2027), KHÔNG sửa Điều 69 | từ **01/01/2024**; phần sửa đổi từ **01/03/2027** |
+| Xử phạt vi phạm trong lĩnh vực dữ liệu (ngoài dữ liệu cá nhân) | **Nghị định 363/2026/NĐ-CP** (19/09/2026; đọc Công báo số 530 ngày 22/12/2026) — cố ý tạo dữ liệu sai gốc hoặc giả mạo (Điều 8), nhật ký truy cập (Điều 12), làm sai lệch kết quả phân tích (Điều 14); không đặt nghĩa vụ mới | từ **11/11/2026** |
+| Khám bệnh, chữa bệnh (bảo mật thông tin người bệnh, hồ sơ bệnh án) | **Luật Khám bệnh, chữa bệnh số 15/2023/QH15** + **Nghị định 96/2023/NĐ-CP** (30/12/2023); sửa đổi, bổ sung bởi **Luật số 112/2025/QH15** (Điều 5), **Luật số 113/2025/QH15** (Điều 34) và **Luật số 54/2026/QH16** (12 điều); KHÔNG luật nào sửa Điều 69 | từ **01/01/2024**; phần sửa đổi lần lượt từ **01/03/2026**, **01/07/2026**, **01/03/2027** |
 | Đạo đức nghiên cứu y sinh học (Hội đồng đạo đức) | **Thông tư 43/2024/TT-BYT** (12/12/2024) — *thay* Thông tư 04/2020/TT-BYT | từ **01/02/2025** |
 | Quy chế Hội đồng đạo đức cơ sở · quy định bảo mật/CNTT nội bộ · quy trình lưu trữ hồ sơ | quy định nội bộ của đơn vị triển khai | `[CẦN XÁC NHẬN TẠI ĐƠN VỊ]` |
 
@@ -78,4 +79,5 @@ Khi có yếu tố dữ liệu/pháp lý/công bố, bổ sung khi phù hợp:
 - Nghị định 13/2023/NĐ-CP (hiệu lực 01/7/2023).
 - Luật Khám bệnh, chữa bệnh (15/2023/QH15), hiệu lực 01/01/2024; Nghị định 96/2023/NĐ-CP (30/12/2023).
 - Luật số 54/2026/QH16 (21/11/2026, hiệu lực 01/03/2027) và Nghị định 330/2026/NĐ-CP (19/08/2026) — đọc bản gốc trên vanban.chinhphu.vn và Công báo ngày 22/12/2026.
+- Văn bản hợp nhất 26/VBHN-VPQH (26/02/2026) của Luật 15/2023/QH15, Luật số 112/2025/QH15, Luật số 113/2025/QH15 (cùng 10/12/2025) và Nghị định 363/2026/NĐ-CP (19/09/2026, hiệu lực 11/11/2026) — đọc bản gốc trên datafiles.chinhphu.vn và Công báo ngày 22/12/2026.
 - Thông tư 43/2024/TT-BYT (12/12/2024, hiệu lực 01/02/2025) — thay Thông tư 04/2020/TT-BYT.
