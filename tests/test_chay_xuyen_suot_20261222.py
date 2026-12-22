@@ -567,6 +567,131 @@ def test_g8_chi_uoc_chi_phi_khong_goi_api(ctx):
     assert ctx.da_goi and not any("--goi-api" in x for x in ctx.da_goi)
 
 
+def _g8(ctx, uoc=1.5, duyet=None, ma_goi=0, bao_cao="nhận xét"):
+    """Bộ công cụ giả: chạy khô trả ước chi; `--goi-api` ghi bản nhận xét và trả `ma_goi`."""
+    ctx.bang, ctx.khoa = _chuoi("G7"), (ctx.ghi("k.csv"), "")
+    ctx.ghi(f"G7_A8_MANUSCRIPT_{MA}.md", "bản thảo")
+    ctx.duyet_chi, ctx.pb = CXS.DuyetChi.doc(duyet), None
+    ctx.phan_bien_api = lambda: ctx.pb
+
+    def chay(lenh, duyet_chi=None):
+        ctx.da_goi.append((list(lenh), duyet_chi, len(ctx.so.d.get("chi_api") or [])))
+        if "--goi-api" in lenh:
+            if bao_cao:
+                ctx.ghi(f"G8_PEER_REVIEW_REPORT_{MA}.md", bao_cao)
+            return ma_goi, "xong"
+        return 0, json.dumps({"uoc_usd_tong": uoc}) if "--json" in lenh else f"CHẠY KHÔ. Ước ≈ {uoc} USD. Gọi thật…"
+
+    ctx.chay = chay
+    return ctx
+
+
+def test_loi_duyet_chi_phai_co_muc_tien():
+    for loi, tran in (("Duyệt chi phản biện G8 tối đa 2,5 USD", 2.5), ("ok, $3", 3.0), ("chi 4 USD, trần 3 đô", 3.0)):
+        assert CXS.DuyetChi.doc(loi).tran_usd == tran
+    assert CXS.DuyetChi.doc(None) is None
+    for loi in ("Duyệt", "Duyệt G8 vòng 2", "tối đa 0 USD", ""):
+        with pytest.raises(ValueError):
+            CXS.DuyetChi.doc(loi)
+
+
+def test_co_loi_duyet_thi_g8_tu_goi_api_trong_muc(ctx):
+    _g8(ctx, duyet="Duyệt tối đa 3 USD")
+    ctx.pb = {"vong": 1, "san_sang": False, "so_nghiem_trong": 1, "so_nho": 4, "can_goi_lai": False,
+              "tham_tra_loi": False, "nghiem_trong": ["dòng 7: cỡ mẫu"]}
+    b, da_lam = CXS.chay_chuoi(ctx, bao=lambda _x: None)
+    goi = [x for x in ctx.da_goi if "--goi-api" in x[0]]
+    assert len(goi) == 1 and goi[0][0] == ["phan_bien_doc_lap_api.py", "--study", MA, "--goi-api"]
+    assert goi[0][1] is ctx.duyet_chi and goi[0][2] == 1, "phải ghi sổ chi TRƯỚC khi gọi"
+    assert ctx.so.d["chi_api"][0]["loi_duyet"] == "Duyệt tối đa 3 USD" and ctx.so.da_chi(ctx.duyet_chi) == 1.5
+    # bản nhận xét đòi sửa ⇒ việc của agent viết bản thảo, không gọi API thêm
+    assert (b.ma, b.loai) == ("G8.sua_ban_thao", CXS.AGENT) and "dòng 7: cỡ mẫu" in b.chi_tiet
+    assert [x["ma"] for x in da_lam] == ["G8.goi_api"]
+
+
+def test_ban_thao_sua_xong_thi_phan_bien_vong_sau_trong_muc_con_lai(ctx):
+    _g8(ctx, duyet="tối đa 3 USD")
+    ctx.ghi(f"G8_PEER_REVIEW_REPORT_{MA}.md")
+    ctx.pb = {"vong": 1, "can_goi_lai": True, "tham_tra_loi": False, "san_sang": False}
+    ctx.so.ghi_chi("G8.goi_api", ctx.duyet_chi, 1.5)
+    b = CXS.buoc_g8(ctx, ctx.bang)
+    assert (b.ma, b.loai) == ("G8.goi_api", CXS.MAY) and "vòng 2" in b.viec
+    ctx.so.ghi_chi("G8.goi_api", ctx.duyet_chi, 0.2)  # còn 1,30 < 1,50
+    b = CXS.buoc_g8(ctx, ctx.bang)
+    assert b.loai == CXS.CHI_PHI and "đã dùng 1.70 USD" in b.chi_tiet[0]
+    ctx.duyet_chi = CXS.DuyetChi.doc("duyệt thêm vòng 2, tối đa 2 USD")  # lời duyệt mới có mức riêng
+    assert CXS.buoc_g8(ctx, ctx.bang).loai == CXS.MAY
+
+
+def test_uoc_vuot_muc_duyet_thi_khong_goi(ctx):
+    _g8(ctx, uoc=3.2, duyet="tối đa 3 USD")
+    b, _ = CXS.chay_chuoi(ctx, bao=lambda _x: None)
+    assert b.loai == CXS.CHI_PHI and not any("--goi-api" in x[0] for x in ctx.da_goi) and not ctx.so.d.get("chi_api")
+
+
+def test_tham_tra_loi_thi_chi_goi_lai_lop_tham_tra(ctx):
+    _g8(ctx, uoc=0.31, duyet="tối đa 1 USD")
+    ctx.ghi(f"G8_PEER_REVIEW_REPORT_{MA}.md")
+    ctx.pb = {"vong": 1, "can_goi_lai": False, "tham_tra_loi": True, "san_sang": False}
+    b = CXS.buoc_g8(ctx, ctx.bang)
+    assert b.lenh == ["phan_bien_doc_lap_api.py", "--study", MA, "--tham-tra-lai", "--goi-api"] and b.uoc_usd == 0.31
+    CXS.kiem_lenh_duoc_phep(b.lenh, ctx.duyet_chi)
+
+
+def test_luot_goi_hong_thi_dung_khong_goi_lap(ctx):
+    _g8(ctx, duyet="tối đa 9 USD", ma_goi=2, bao_cao=None)
+    b, _ = CXS.chay_chuoi(ctx, bao=lambda _x: None)
+    assert b.loai == CXS.LOI and sum("--goi-api" in x[0] for x in ctx.da_goi) == 1
+    assert ctx.so.da_chi(ctx.duyet_chi) == 1.5
+
+
+def test_khong_co_loi_duyet_thi_co_tinh_phi_luon_bi_chan():
+    duyet = CXS.DuyetChi.doc("tối đa 3 USD")
+    goi = ["phan_bien_doc_lap_api.py", "--study", MA, "--goi-api"]
+    CXS.kiem_lenh_duoc_phep(goi, duyet)
+    for lenh, d in ((goi, None), ([*goi, "--effort", "xhigh"], duyet), (["phan_bien_may_de_cuong.py", *goi[1:]], duyet),
+                    (["approve_gate.py", "--study", MA, "--goi-api"], duyet), ([*goi[:3], "--i-know-x"], duyet)):
+        with pytest.raises(PermissionError):
+            CXS.kiem_lenh_duoc_phep(lenh, d)
+
+
+def test_doc_trang_thai_phan_bien_tu_nguon_goc_that(tmp_path):
+    import nguon_goc_phan_bien as NG
+
+    c = CXS.NguCanh(MA, exports=tmp_path, so=CXS.SoBienNhan(tmp_path / "so.json"))
+    c.out.mkdir()
+    bt, bc = c.tep("G7_A8_MANUSCRIPT_{study}.md"), c.tep("G8_PEER_REVIEW_REPORT_{study}.md")
+
+    def ghi(tham_tra_loi=None, san_sang=False):
+        ma_luot = "20261222T101010-abcdef12"
+        van = f"{NG.DAU_HIEU}\nmã lượt {ma_luot}\n"
+        pb = [{"vai": v, "model": "m", "loi_dan_sha256": "a" * 64, "token": {"ra": 9}} for v in "AB"]
+        bt.write_text("bản thảo", encoding="utf-8", newline="\n")
+        bc.write_text(van, encoding="utf-8", newline="\n")
+        (c.out / NG.ten_nguon_goc(MA)).write_text(json.dumps({
+            "schema": NG.SCHEMA, "ma_luot": ma_luot, "reviewer_ref": NG.TIEN_TO_REF + ma_luot, "vong": 2,
+            "ban_nhan_xet": {"sha256": NG.bam(van)}, "ban_thao": {"sha256": NG.bam("bản thảo")}, "phan_bien": pb,
+            "tham_tra": {"loi": tham_tra_loi}, "ma_cong_cu_sha256": "b" * 64,
+            "tong_hop": {"san_sang_nop": san_sang, "so_nghiem_trong": 1, "so_nho": 2},
+            "phat_hien": {"nghiem_trong": [{"dong": 3, "van_de": "thiếu cỡ mẫu"}]}}), encoding="utf-8", newline="\n")
+
+    bc.write_text("nhận xét của người phản biện", encoding="utf-8", newline="\n")
+    assert c.phan_bien_api() is None, "bản người viết không thuộc đường API"
+    ghi(san_sang=True)
+    x = c.phan_bien_api()
+    assert (x["vong"], x["san_sang"], x["can_goi_lai"], x["tham_tra_loi"]) == (2, True, False, False)
+    assert x["nghiem_trong"] == ["dòng 3: thiếu cỡ mẫu"]
+    ghi(tham_tra_loi="lô 1 hỏng")
+    x = c.phan_bien_api()
+    assert x["tham_tra_loi"] and not x["can_goi_lai"]
+    bt.write_text("bản thảo đã sửa", encoding="utf-8", newline="\n")
+    x = c.phan_bien_api()
+    assert x["can_goi_lai"] and not x["tham_tra_loi"], "bản thảo đổi ⇒ phản biện lại cả lượt"
+    ghi()
+    (c.out / NG.ten_nguon_goc(MA)).unlink()
+    assert c.phan_bien_api()["can_goi_lai"], "mất nguồn gốc ⇒ không dùng nhận xét cũ"
+
+
 def test_g9_hoi_so_tac_gia_va_mang_tap_chi_tu_g7(ctx):
     ctx.bang = _chuoi("G8")
     ctx.khoa = (ctx.ghi("k.csv"), "")

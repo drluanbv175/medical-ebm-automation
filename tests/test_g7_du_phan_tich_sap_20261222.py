@@ -243,6 +243,18 @@ def test_sap_cam_trinh_bay_bien_dieu_chinh_thi_bang_chi_con_phoi_nhiem(tmp_path,
     assert "Theo SAP bảng chỉ trình bày phơi nhiễm; mô hình hiệu chỉnh theo: `tuoi`" in text
 
 
+def test_sap_cam_thi_phan_tich_chinh_cung_chi_con_phoi_nhiem(tmp_path):
+    tt = _tt(poisson_pr=PP)
+    tt["dac_ta_phan_tich"] = {**(tt.get("dac_ta_phan_tich") or {}), "group": "nhom", "covariates": ["tuoi"]}
+    out = _de_tai(tmp_path, [])
+    _ghi_tom_tat(out, tt)
+    g6 = G7.doc_tom_tat_g6_hop_le(out)
+    kq = [G7.dung_ket_qua_tu_g6(g6, chi_phoi_nhiem=c) for c in (False, True)]
+    assert all(x["da_dung"] for x in kq), kq
+    du, gon = ("\n".join(map(str, x["s3"])) for x in kq)
+    assert "`tuoi` |" in du and "`tuoi` |" not in gon and "`nhom` |" in gon and "mô hình hiệu chỉnh theo: `tuoi`" in gon
+
+
 def test_sap_khong_cam_thi_bang_du_bien(tmp_path, monkeypatch):
     monkeypatch.setattr(G7, "_hop_dong_sap", lambda _o, _s: {"noi_dung": {"trinh_bay": ["Trình bày đủ mô hình"]}})
     text = _phu(tmp_path, {}, multiple_imputation=None)

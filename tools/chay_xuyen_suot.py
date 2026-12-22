@@ -12,19 +12,22 @@ các bước đó trước đây chỉ nằm trong bộ giả lập (`gia_lap_tr
   chay  tự làm liên tiếp mọi bước MÁY làm được, dừng khi gặp việc không phải của máy, in đúng một việc kế tiếp:
           👤 người   nộp Hội đồng, ký, xác nhận, đưa dữ liệu, giải quyết truy vấn (mã 10)
           🤖 agent   viết/sửa nội dung bằng agent chuyên trách rồi chạy lại lệnh này (mã 11)
-          💰 chi phí gọi Claude API có tính phí — chỉ in ước tính, KHÔNG BAO GIỜ tự gọi (mã 12)
+          💰 chi phí gọi Claude API có tính phí — in ước tính rồi dừng; chỉ gọi khi lệnh mang lời duyệt chi (mã 12)
         Chuỗi đã xong ⇒ mã 0; một bước hỏng hoặc không đo được ⇒ mã 1.
 
 GIỚI HẠN CỐ Ý (có test canh): công cụ KHÔNG ký (`approve_gate.py`), KHÔNG khoá dữ liệu thay người (không truyền cờ
-`--confirm-*`), KHÔNG ghi duyệt đặc tả, KHÔNG điền `study_meta.json`, KHÔNG dùng cờ bỏ qua `--i-know-*`, KHÔNG truyền
-`--goi-api`. Cổng đã khoá không bao giờ được sinh lại. Dữ liệu chỉ được nhận khi mọi cổng G0–G4 đã khoá; phép chặn của
-`import_real_dataset.py` vẫn là lớp thứ hai. Biên nhận ở `state/xuyen_suot/<mã>.json` chỉ có mã bước, mã thoát và
-SHA-256 — không có giá trị dữ liệu.
+`--confirm-*`), KHÔNG ghi duyệt đặc tả, KHÔNG điền `study_meta.json`, KHÔNG dùng cờ bỏ qua `--i-know-*`.
+`--goi-api` chỉ được truyền cho ĐÚNG MỘT công cụ (phản biện độc lập G8) và chỉ khi lệnh mang `--duyet-chi "<nguyên văn
+lời bác sĩ, có mức USD>"`; tổng ước chi theo cùng một lời duyệt không vượt mức đó, mỗi lượt ghi sổ TRƯỚC khi gọi.
+Cổng đã khoá không bao giờ được sinh lại. Dữ liệu chỉ được nhận khi mọi cổng G0–G4 đã khoá; phép chặn của
+`import_real_dataset.py` vẫn là lớp thứ hai. Biên nhận ở `state/xuyen_suot/<mã>.json` chỉ có mã bước, mã thoát,
+SHA-256 và sổ chi API (lời duyệt, mức, ước chi từng lượt) — không có giá trị dữ liệu.
 
 Dùng:
   python tools/chay_xuyen_suot.py xem  --study <mã>
   python tools/chay_xuyen_suot.py chay --study <mã> [--topic "<chủ đề>"]
   python tools/chay_xuyen_suot.py chay --study <mã> --du-lieu lan1.xlsx --du-lieu-lan-2 lan2.xlsx
+  python tools/chay_xuyen_suot.py chay --study <mã> --duyet-chi "Duyệt chi phản biện G8 tối đa <số> USD"
 
 Cần bác sĩ kiểm chứng.
 """
@@ -63,6 +66,9 @@ CONG_GIAY = ("G0", "G1", "G2", "G3", "G4")  # sinh được trước khi có d�
 TRAN_BUOC = 60  # chặn vòng lặp vô hạn nếu một phép đo không bao giờ đổi
 CO_CAM = ("--goi-api", "--ap-dung-duyet", "--i-know", "--confirm-", "--no-validate")
 CONG_CU_CAM = ("approve_gate.py", "lock_analysis_dataset.py", "trinh_ky_cong.py")
+CONG_CU_TINH_PHI = "phan_bien_doc_lap_api.py"  # công cụ tính phí duy nhất chuỗi được gọi — khi có lời duyệt chi
+#: mức tiền trong lời duyệt: «2,5 USD», «$3», «3 đô»
+_MUC_CHI_RE = re.compile(r"\$\s*(\d+(?:[.,]\d+)?)|(\d+(?:[.,]\d+)?)\s*(?:USD|\$|đô)", re.IGNORECASE)
 
 #: Agent soạn/sửa nội dung của từng cổng (điều phối cổng giao tiếp cho agent chuyên trách).
 AGENT_CONG = {g: f"dieu-phoi-{g.lower()}" for g in (f"G{i}" for i in range(11))}
@@ -99,6 +105,7 @@ class Buoc:
     dau_vao: List[Path] = field(default_factory=list)
     dau_ra: List[Path] = field(default_factory=list)
     khai: Dict[str, str] = field(default_factory=dict)  # dấu phần khai trong study_meta.json mà bước này dùng
+    uoc_usd: Optional[float] = None  # bước tính phí: ước chi của lượt gọi
 
     def xuat(self) -> Dict[str, Any]:
         return {"ma": self.ma, "cong": self.cong, "loai": self.loai, "viec": self.viec,
@@ -133,20 +140,41 @@ def dong_lenh(lenh: Sequence[str], python: Optional[str] = None) -> str:
     return f"cd {shlex.quote(str(BASE))} && " + " ".join(shlex.quote(str(x)) for x in dau)
 
 
-def kiem_lenh_duoc_phep(lenh: Sequence[str]) -> None:
-    """Rào cuối trước khi thi hành: công cụ ký/khoá/duyệt và cờ xác nhận/bỏ qua/tính phí không bao giờ được máy gọi."""
+@dataclass(frozen=True)
+class DuyetChi:
+    """Lời duyệt chi NGUYÊN VĂN của bác sĩ và mức USD đọc từ chính lời đó (nêu nhiều số ⇒ lấy số nhỏ nhất)."""
+
+    loi: str
+    tran_usd: float
+
+    @classmethod
+    def doc(cls, loi: Optional[str]) -> Optional["DuyetChi"]:
+        if loi is None:
+            return None
+        so = [float((a or b).replace(",", ".")) for a, b in _MUC_CHI_RE.findall(loi)]
+        if not so or min(so) <= 0:
+            raise ValueError("--duyet-chi phải là nguyên văn lời duyệt của bác sĩ và có mức tiền, vd «tối đa 3 USD»")
+        return cls(loi.strip(), min(so))
+
+
+def kiem_lenh_duoc_phep(lenh: Sequence[str], duyet_chi: Optional[DuyetChi] = None) -> None:
+    """Rào cuối trước khi thi hành: công cụ ký/khoá/duyệt và cờ xác nhận/bỏ qua/tính phí không bao giờ được máy gọi.
+    Ngoại lệ duy nhất: phản biện độc lập G8 với `--goi-api` khi có lời duyệt chi — đúng khuôn tham số, không thêm gì."""
     if not lenh or lenh[0] in CONG_CU_CAM:
         raise PermissionError(f"công cụ dành cho người: {lenh[0] if lenh else '(trống)'}")
     if len(lenh) > 1 and lenh[1] == "duyet":
         raise PermissionError(f"lệnh duyệt dành cho người: {lenh[0]} duyet")
     xau = [x for x in lenh[1:] if str(x).startswith(CO_CAM)]
+    if duyet_chi and lenh[0] == CONG_CU_TINH_PHI and lenh[1:2] == ["--study"] and list(lenh[3:]) in (
+            ["--goi-api"], ["--tham-tra-lai", "--goi-api"]):
+        return
     if xau:
         raise PermissionError(f"cờ dành cho người: {', '.join(xau)}")
 
 
-def chay_that(lenh: Sequence[str], timeout: int = 7200) -> Tuple[int, str]:
+def chay_that(lenh: Sequence[str], timeout: int = 7200, duyet_chi: Optional[DuyetChi] = None) -> Tuple[int, str]:
     """Chạy một công cụ của kho; trả (mã thoát, đầu ra gộp). Hết giờ ⇒ 124."""
-    kiem_lenh_duoc_phep(lenh)
+    kiem_lenh_duoc_phep(lenh, duyet_chi)
     env = {**os.environ, "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8"}
     try:
         r = subprocess.run([sys.executable, str(TOOLS / lenh[0]), *map(str, lenh[1:])], cwd=str(BASE), env=env,
@@ -172,6 +200,20 @@ class SoBienNhan:
         self.d[b.ma] = {"ma_thoat": ma, "luc": datetime.now().astimezone().isoformat(timespec="seconds"),
                         "dau_vao": {**{p.name: bam(p) for p in b.dau_vao}, **b.khai},
                         "dau_ra": {p.name: bam(p) for p in b.dau_ra}}
+        self._luu()
+
+    def da_chi(self, duyet: "DuyetChi") -> float:
+        """Tổng ước chi của mọi lượt gọi API đã ghi theo ĐÚNG lời duyệt này."""
+        return sum(float(x.get("uoc_usd") or 0) for x in self.d.get("chi_api") or [] if x.get("loi_duyet") == duyet.loi)
+
+    def ghi_chi(self, ma_buoc: str, duyet: "DuyetChi", uoc_usd: float) -> None:
+        """Ghi lượt chi TRƯỚC khi gọi: lượt gọi hỏng giữa chừng vẫn tính vào mức đã duyệt, không chi lặp."""
+        self.d.setdefault("chi_api", []).append({
+            "buoc": ma_buoc, "luc": datetime.now().astimezone().isoformat(timespec="seconds"),
+            "loi_duyet": duyet.loi, "tran_usd": duyet.tran_usd, "uoc_usd": round(uoc_usd, 3)})
+        self._luu()
+
+    def _luu(self) -> None:
         self.p.parent.mkdir(parents=True, exist_ok=True)
         tam = self.p.with_suffix(".tmp")
         tam.write_text(json.dumps(self.d, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
@@ -198,7 +240,7 @@ class NguCanh:
     def __init__(self, study: str, *, exports: Optional[Path] = None, topic: Optional[str] = None,
                  du_lieu: Optional[Path] = None, du_lieu_2: Optional[Path] = None,
                  giai_truy_van: Optional[Path] = None, so: Optional[SoBienNhan] = None,
-                 chay: Callable[[Sequence[str]], Tuple[int, str]] = chay_that):
+                 chay: Callable[..., Tuple[int, str]] = chay_that, duyet_chi: Optional[DuyetChi] = None):
         if not re.fullmatch(r"[A-Za-z0-9._-]+", study) or study in (".", ".."):
             raise ValueError("--study chỉ nhận chữ không dấu, số và ._-")
         self.study = study
@@ -210,6 +252,7 @@ class NguCanh:
         self.du_lieu, self.du_lieu_2, self.giai_truy_van = du_lieu, du_lieu_2, giai_truy_van
         self.so = so or SoBienNhan(BASE / "state" / "xuyen_suot" / f"{study}.json")
         self.chay = chay
+        self.duyet_chi = duyet_chi
 
     def tep(self, ten: str) -> Path:
         return self.out / ten.format(study=self.study)
@@ -372,6 +415,33 @@ class NguCanh:
             nguoi += sorted({f"luật kiểm dữ liệu chưa chạy được: {r['khong_ho']}" for r in NLE.doc_luat_dq(luat)
                              if r.get("khong_ho")})[:4]
         return loi, nguoi
+
+    def phan_bien_api(self) -> Optional[Dict[str, Any]]:
+        """Trạng thái lượt phản biện Claude API của bản nhận xét hiện hành; None khi bản nhận xét do người viết.
+
+        `can_goi_lai`: bản thảo đã đổi sau lượt phản biện, hoặc nguồn gốc không dùng được (thiếu, hỏng, bản nhận xét bị
+        sửa tay) — nhận xét cũ không nói về bản thảo hiện tại."""
+        import nguon_goc_phan_bien as NG  # noqa: PLC0415
+
+        def _doc(p: Path) -> str:
+            try:
+                return p.read_text(encoding="utf-8")
+            except (OSError, UnicodeDecodeError):
+                return ""
+
+        bc = _doc(self.tep("G8_PEER_REVIEW_REPORT_{study}.md"))
+        if not NG.la_ban_api(bc):
+            return None
+        ng = NG.doc_nguon_goc(self.out, self.study) or {}
+        th = ng.get("tong_hop") if isinstance(ng.get("tong_hop"), dict) else {}
+        tt = ng.get("tham_tra") if isinstance(ng.get("tham_tra"), dict) else {}
+        loi = NG.kiem_nguon_goc(bc, _doc(self.tep("G7_A8_MANUSCRIPT_{study}.md")), ng or None)
+        chi_tham_tra = bool(tt.get("loi")) and len(loi) == 1
+        nang = (ng.get("phat_hien") or {}).get("nghiem_trong") if isinstance(ng.get("phat_hien"), dict) else []
+        return {"vong": int(ng.get("vong") or 1), "san_sang": th.get("san_sang_nop") is True,
+                "so_nghiem_trong": th.get("so_nghiem_trong"), "so_nho": th.get("so_nho"),
+                "can_goi_lai": bool(loi) and not chi_tham_tra, "tham_tra_loi": chi_tham_tra,
+                "nghiem_trong": [f"dòng {x.get('dong')}: {x.get('van_de')}" for x in nang or [] if isinstance(x, dict)]}
 
     def so_he_da_dem(self) -> Dict[str, Any]:
         """Số người theo mã kết quả mà G6 đã đếm từ dữ liệu khoá — để đối chiếu sổ sàng lọc, máy không tự điền."""
@@ -845,25 +915,48 @@ def _xet_trich_dan(ctx: NguCanh, b: Buoc, ra: str) -> Optional[Buoc]:
                 "được coi là sạch", b.lenh, _duoi(ra, 4))
 
 
+def _goi_phan_bien(ctx: NguCanh, vong: int, chi_tham_tra: bool = False) -> Buoc:
+    """Một vòng phản biện độc lập bằng Claude API. Luôn chạy khô ước chi trước; có lời duyệt chi còn đủ mức ⇒ bước MÁY,
+    không thì dừng xin duyệt đúng một số tiền."""
+    lenh = [CONG_CU_TINH_PHI, "--study", ctx.study] + (["--tham-tra-lai"] if chi_tham_tra else [])
+    ma, ra = ctx.chay([*lenh] if chi_tham_tra else [*lenh, "--json"])
+    try:
+        uoc = (float(re.search(r"Ước ≈ (\d+(?:\.\d+)?) USD", ra).group(1)) if chi_tham_tra  # type: ignore[union-attr]
+               else float(json.loads(ra[ra.index("{"):ra.rindex("}") + 1])["uoc_usd_tong"]))
+    except (AttributeError, KeyError, TypeError, ValueError):
+        ma, uoc = ma or 1, 0.0
+    if ma != 0:
+        return Buoc("G8.uoc_tinh", "G8", LOI, "không ước được chi phí phản biện API", chi_tiet=_duoi(ra, 5))
+    ten = f"phản biện bằng Claude API, vòng {vong}" + (" (chỉ lớp thẩm tra)" if chi_tham_tra else "")
+    da_chi = ctx.so.da_chi(ctx.duyet_chi) if ctx.duyet_chi else 0.0
+    if ctx.duyet_chi and da_chi + uoc <= ctx.duyet_chi.tran_usd:
+        return Buoc("G8.goi_api", "G8", MAY, f"{ten} — ước {uoc:.2f} USD trong mức đã duyệt", [*lenh, "--goi-api"],
+                    dau_vao=[ctx.tep("G7_A8_MANUSCRIPT_{study}.md")],
+                    dau_ra=[ctx.tep("G8_PEER_REVIEW_REPORT_{study}.md")], uoc_usd=uoc)
+    het = [f"lời duyệt đang có không đủ: mức {ctx.duyet_chi.tran_usd:.2f} USD, đã dùng {da_chi:.2f} USD, vòng này ước "
+           f"{uoc:.2f} USD"] if ctx.duyet_chi else []
+    return Buoc("G8.phan_bien", "G8", CHI_PHI, f"duyệt chi {ten}, ước {uoc:.2f} USD", chi_tiet=[
+        *het, "bác sĩ duyệt mức chi trong chat, rồi chạy (nguyên văn lời duyệt trong ngoặc): " + dong_lenh(
+            ["chay_xuyen_suot.py", "chay", "--study", ctx.study, "--duyet-chi", "<LỜI DUYỆT CÓ MỨC USD>"]),
+        "hoặc nhờ một người phản biện ngoài, không tốn chi phí API"])
+
+
 def buoc_g8(ctx: NguCanh, chuoi: Dict[str, Any]) -> Optional[Buoc]:
-    """G8: (chi phí) phản biện Claude API hoặc người phản biện ngoài → hồ sơ trước nộp → (người phản biện) xác nhận."""
+    """G8: phản biện độc lập bằng Claude API (tự gọi trong mức bác sĩ đã duyệt) hoặc người phản biện ngoài → bản nhận
+    xét đòi sửa thì agent sửa bản thảo, bản thảo đổi thì phản biện vòng sau → hồ sơ trước nộp → (người) xác nhận."""
     if _da_khoa(chuoi, "G8"):
         return None
-    s, bc = ctx.study, ctx.tep("G8_PEER_REVIEW_REPORT_{study}.md")
+    bc, a8 = ctx.tep("G8_PEER_REVIEW_REPORT_{study}.md"), ctx.tep("G7_A8_MANUSCRIPT_{study}.md")
     if not bc.is_file():
-        ma, ra = ctx.chay(["phan_bien_doc_lap_api.py", "--study", s, "--json"])
-        try:
-            kh = json.loads(ra[ra.index("{"):ra.rindex("}") + 1])
-        except ValueError:
-            kh = {}
-        if ma != 0 or "uoc_usd_tong" not in kh:
-            return Buoc("G8.uoc_tinh", "G8", LOI, "không ước được chi phí phản biện API", chi_tiet=_duoi(ra, 5))
-        return Buoc("G8.phan_bien", "G8", CHI_PHI,
-                    f"duyệt chi phản biện bằng Claude API, ước {kh['uoc_usd_tong']:.2f} USD một vòng",
-                    chi_tiet=["sau khi bác sĩ duyệt mức chi: " + dong_lenh(
-                        ["phan_bien_doc_lap_api.py", "--study", s, "--goi-api"]),
-                        "hoặc nhờ một người phản biện ngoài, không tốn chi phí API"])
-    a8 = ctx.tep("G7_A8_MANUSCRIPT_{study}.md")
+        return _goi_phan_bien(ctx, 1)
+    pb = ctx.phan_bien_api()
+    if pb and (pb["can_goi_lai"] or pb["tham_tra_loi"]):
+        return _goi_phan_bien(ctx, pb["vong"] + (1 if pb["can_goi_lai"] else 0), chi_tham_tra=not pb["can_goi_lai"])
+    if pb and not pb["san_sang"]:
+        return Buoc("G8.sua_ban_thao", "G8", AGENT, f"bản nhận xét vòng {pb['vong']} đòi sửa: "
+                    f"{pb['so_nghiem_trong']} lỗi nghiêm trọng, {pb['so_nho']} góp ý — agent viet-ban-thao sửa bản "
+                    "thảo và trả lời từng điểm; chạy lại thì chuỗi tự xin phản biện vòng sau",
+                    chi_tiet=[f"bản nhận xét: {bc}", *pb["nghiem_trong"][:8]])
     if _can_sinh(ctx, chuoi, "G8", [bc, a8]):
         return _sinh_cong(ctx, "G8", [bc, a8])
     return _trich_dan(ctx, "G8") or viec_cua_cong(ctx, chuoi, "G8")
@@ -936,6 +1029,11 @@ def sau_khi_chay(ctx: NguCanh, b: Buoc, ma: int, ra: str) -> Optional[Buoc]:
             return Buoc(b.ma, b.cong, LOI, f"{b.viec}: báo xong nhưng không có tệp {', '.join(thieu)}",
                         b.lenh, _duoi(ra, 6))
         return None
+    if b.ma == "G8.goi_api":
+        if ma == 1 and b.dau_ra[0].is_file():
+            return None  # mã 1 = bản nhận xét «cần sửa thêm»: vòng sau đọc bản đó và giao agent sửa bản thảo
+        return Buoc(b.ma, b.cong, LOI, "lượt phản biện Claude API không xong — đọc lý do trước khi gọi lại (lượt này "
+                    "đã tính vào mức chi đã duyệt)", chi_tiet=_duoi(ra, 8))
     if b.ma == "GIAY.goi_ky":
         return _goi_ky_hong(ctx, b, ma, ra)
     if b.ma == "G5.so_sanh":
@@ -982,13 +1080,17 @@ def chay_chuoi(ctx: NguCanh, bao: Callable[[str], None] = print) -> Tuple[Buoc, 
         b = ke_tiep(ctx, ctx.chuoi())
         if b.loai != MAY:
             return b, da_lam
-        kiem_lenh_duoc_phep(b.lenh)
+        kiem_lenh_duoc_phep(b.lenh, ctx.duyet_chi)
         dau = tuple(bam(p) for p in b.dau_vao) + tuple(b.lenh) + tuple(b.khai.values())
         if da_thu.get(b.ma) == dau:  # vừa chạy xong mà phép đo vẫn đòi đúng bước đó ⇒ không lặp vô hạn
             return Buoc(b.ma, b.cong, LOI, f"{b.viec}: đã chạy nhưng khâu vẫn chưa đạt", b.lenh), da_lam
         da_thu[b.ma] = dau
         bao(f"⚙ {b.cong} · {b.viec} …")
-        ma, ra = ctx.chay(b.lenh)
+        if b.uoc_usd is not None:
+            ctx.so.ghi_chi(b.ma, ctx.duyet_chi, b.uoc_usd)
+            ma, ra = ctx.chay(b.lenh, duyet_chi=ctx.duyet_chi)
+        else:
+            ma, ra = ctx.chay(b.lenh)
         dung = sau_khi_chay(ctx, b, ma, ra)
         da_lam.append({"ma": b.ma, "cong": b.cong, "viec": b.viec, "ma_thoat": ma})
         if dung is not None:
@@ -1035,6 +1137,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             p.add_argument("--du-lieu", type=Path, help="dữ liệu đã khử định danh (.xlsx/.sav/.csv)")
             p.add_argument("--du-lieu-lan-2", type=Path, help="bản nhập lần 2 (nhập kép) để so từng ô")
             p.add_argument("--giai-truy-van", type=Path, help="tệp quyết định từng truy vấn dữ liệu")
+            p.add_argument("--duyet-chi", metavar="LỜI",
+                           help="nguyên văn lời bác sĩ duyệt chi phản biện G8 bằng Claude API, có mức USD")
     a = ap.parse_args(argv)
     if getattr(a, "du_lieu_lan_2", None) and not a.du_lieu:
         ap.error("--du-lieu-lan-2 cần đi cùng --du-lieu")
@@ -1042,7 +1146,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         tep = {k: (Path(v).expanduser().resolve() if v else None) for k, v in (
             ("du_lieu", getattr(a, "du_lieu", None)), ("du_lieu_2", getattr(a, "du_lieu_lan_2", None)),
             ("giai_truy_van", getattr(a, "giai_truy_van", None)))}
-        ctx = NguCanh(a.study, topic=a.topic, **tep)
+        ctx = NguCanh(a.study, topic=a.topic, duyet_chi=DuyetChi.doc(getattr(a, "duyet_chi", None)), **tep)
     except ValueError as exc:
         ap.error(str(exc))
     if a.lenh != "chay" and not ctx.out.is_dir():

@@ -205,8 +205,8 @@
    "ma": "G7C-KDIGO",
    "chot": "[bản thảo G7] không gỡ phân độ G3a của KDIGO",
    "tep": "tools/run_g7_auto.py",
-   "cu": "(?:cổng\\s+)?G(?:10|\\d)\\b(?![–-]?[\\dab])\"), r\"\\1\"),",
-   "moi": "(?:cổng\\s+)?G(?:10|\\d)\"), r\"\\1\"),",
+   "cu": "(?:cổng\\s+)?G(?:10|\\d)\\b(?!\\s?[–-]\\s?G?\\d)\"), r\"\\1\"),",
+   "moi": "(?:cổng\\s+)?G(?:10|\\d)\\b\"), r\"\\1\"),",
    "test": "tests/test_g7_cau_chu_20261222.py"
   },
   {

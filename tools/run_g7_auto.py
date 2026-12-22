@@ -5431,7 +5431,7 @@ _DAU_VET_NOI_BO = (
     (re.compile(r";\s*[^;.\n]{0,60}\bnhư gate_params(?:\.\w+)*"), ""),
     (re.compile(r"\s*\(xem G\d+_[A-Z_]+(?:\.md)?\)"), ""),
     (re.compile(r"\s*\(chi tiết xem (?:Bảng S1 — )?G3 checkpoint\)"), ""),
-    (re.compile(r"\b((?:đã )?(?:chốt|khoá|khóa|duyệt))\s+(?:ở|tại)\s+(?:cổng\s+)?G(?:10|\d)\b(?![–-]?[\dab])"), r"\1"),
+    (re.compile(r"\b((?:đã )?(?:chốt|khoá|khóa|duyệt))\s+(?:ở|tại)\s+(?:cổng\s+)?G(?:10|\d)\b(?!\s?[–-]\s?G?\d)"), r"\1"),
     (re.compile(r"\b((?:[Kk]hoá|[Kk]hóa|[Cc]hốt) SAP)\s+(?:ở|tại)\s+(?:cổng\s+)?G4\b"), r"\1"),
     (re.compile(r"\b([Cc]ỡ mẫu) (?:đã )?tính ở G3\b"), r"\1 đã tính"),
     (re.compile(r"\bthống nhất với G3\b"), "thống nhất với cách tính cỡ mẫu"),

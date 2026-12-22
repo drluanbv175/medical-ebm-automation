@@ -29,7 +29,7 @@
    "ma": "CXS-RAO-TRUOC-CHAY",
    "chot": "[xuyên suốt] rào chạy trước khi thi hành từng bước máy",
    "tep": "tools/chay_xuyen_suot.py",
-   "cu": "        kiem_lenh_duoc_phep(b.lenh)\n",
+   "cu": "        kiem_lenh_duoc_phep(b.lenh, ctx.duyet_chi)\n",
    "moi": "        pass\n",
    "test": "tests/test_chay_xuyen_suot_20261222.py"
   },
@@ -416,6 +416,94 @@
    "cu": "    if ky and khai and ky != khai:",
    "moi": "    if False:",
    "test": "tests/test_dq_so_sanh_ngay_t0_20261202.py"
+  },
+  {
+   "ma": "CXS-CHI-KHONG-LOI",
+   "chot": "[xuyên suốt] không có lời duyệt chi thì không bao giờ gọi API",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "    if duyet_chi and lenh[0] == CONG_CU_TINH_PHI and",
+   "moi": "    if lenh[0] == CONG_CU_TINH_PHI and",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
+  },
+  {
+   "ma": "CXS-CHI-KHUON",
+   "chot": "[xuyên suốt] lời duyệt chi chỉ mở đúng khuôn lệnh phản biện G8",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "list(lenh[3:]) in (\n            [\"--goi-api\"], [\"--tham-tra-lai\", \"--goi-api\"]):",
+   "moi": "\"--goi-api\" in (\n            *lenh[3:], [\"--tham-tra-lai\", \"--goi-api\"]):",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
+  },
+  {
+   "ma": "CXS-CHI-MUC",
+   "chot": "[xuyên suốt] lời duyệt phải có mức tiền",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "        if not so or min(so) <= 0:",
+   "moi": "        if not loi.strip():",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
+  },
+  {
+   "ma": "CXS-CHI-NHO-NHAT",
+   "chot": "[xuyên suốt] nêu nhiều mức thì lấy mức nhỏ nhất",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "        return cls(loi.strip(), min(so))",
+   "moi": "        return cls(loi.strip(), max(so))",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
+  },
+  {
+   "ma": "CXS-CHI-VUOT",
+   "chot": "[xuyên suốt] ước chi vượt mức đã duyệt thì không gọi",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "    if ctx.duyet_chi and da_chi + uoc <= ctx.duyet_chi.tran_usd:",
+   "moi": "    if ctx.duyet_chi and da_chi <= ctx.duyet_chi.tran_usd:",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
+  },
+  {
+   "ma": "CXS-CHI-CONG-DON",
+   "chot": "[xuyên suốt] chi cộng dồn theo cùng một lời duyệt",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "    if ctx.duyet_chi and da_chi + uoc <= ctx.duyet_chi.tran_usd:",
+   "moi": "    if ctx.duyet_chi and uoc <= ctx.duyet_chi.tran_usd:",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
+  },
+  {
+   "ma": "CXS-CHI-GHI-TRUOC",
+   "chot": "[xuyên suốt] ghi sổ chi trước khi gọi",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "            ctx.so.ghi_chi(b.ma, ctx.duyet_chi, b.uoc_usd)\n            ma, ra = ctx.chay(b.lenh, duyet_chi=ctx.duyet_chi)",
+   "moi": "            ma, ra = ctx.chay(b.lenh, duyet_chi=ctx.duyet_chi)\n            ctx.so.ghi_chi(b.ma, ctx.duyet_chi, b.uoc_usd)",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
+  },
+  {
+   "ma": "CXS-PB-DOI-SUA",
+   "chot": "[xuyên suốt] bản nhận xét đòi sửa thì không đi tiếp",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "    if pb and not pb[\"san_sang\"]:",
+   "moi": "    if False:",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
+  },
+  {
+   "ma": "CXS-PB-VONG-SAU",
+   "chot": "[xuyên suốt] bản thảo đổi sau phản biện thì phản biện lại",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "    if pb and (pb[\"can_goi_lai\"] or pb[\"tham_tra_loi\"]):",
+   "moi": "    if pb and pb[\"tham_tra_loi\"]:",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
+  },
+  {
+   "ma": "CXS-PB-NGUON-GOC",
+   "chot": "[xuyên suốt] nguồn gốc phản biện không khớp thì không dùng nhận xét cũ",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "                \"can_goi_lai\": bool(loi) and not chi_tham_tra,",
+   "moi": "                \"can_goi_lai\": False,",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
+  },
+  {
+   "ma": "CXS-PB-HONG",
+   "chot": "[xuyên suốt] lượt gọi API hỏng thì dừng, không gọi lặp",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "        if ma == 1 and b.dau_ra[0].is_file():",
+   "moi": "        if True:",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
   }
  ]
 }

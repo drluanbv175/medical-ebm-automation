@@ -103,6 +103,7 @@ def test_chu_hoa_nhan_manh_thanh_chu_thuong_nhung_giu_chu_viet_tat_va_o_cho():
     ("ghép theo mã, đo bằng trường ma_ban_kham", "ghép theo mã"),
     ("mô hình chính §5a, sau đó", "mô hình chính, sau đó"),
     ("loại trừ — quyết định của PI 12/11/2026, DP-G1-03", "loại trừ"),
+    ("bệnh thận mạn đã chốt ở G3–G5 theo KDIGO", "bệnh thận mạn đã chốt ở G3–G5 theo KDIGO"),
 ])  # fmt: skip
 def test_dau_vet_cong_va_so_quyet_dinh_khong_vao_ban_thao(truoc, sau):
     assert G7.bo_dau_vet_noi_bo_g7(truoc) == sau
@@ -160,6 +161,19 @@ def test_go_khung_don_cau_chu_va_bao_pmid_chua_co_dong(tmp_path):
     assert moi.startswith("Cỡ mẫu đã tính. ") and "Nguyen A" in moi and thieu == ["33333333"]
 
 
+def test_lenh_go_khung_co_goi_buoc_don(tmp_path, monkeypatch, capsys):
+    """Bước dọn phải nằm trong LỆNH người dùng chạy, không chỉ là một hàm có sẵn."""
+    monkeypatch.setattr(GK, "BASE", tmp_path)
+    d = tmp_path / "exports" / MA
+    d.mkdir(parents=True)
+    _ghi(d / f"DE_CUONG_NOP_HOI_DONG_{MA}.md", DE_CUONG)
+    p = _ghi(d / f"G7_A8_MANUSCRIPT_{MA}.md",
+             "Cỡ mẫu tính ở G3.. PMID: 33333333.\n\n## TÀI LIỆU THAM KHẢO\n\n[1] x PMID:11111111\n")
+    assert GK.main(["--study", MA, "--ap-dung"]) in (0, 1, 2)
+    van = p.read_text(encoding="utf-8")
+    assert "Cỡ mẫu đã tính." in van and "Nguyen A" in van and "33333333" in capsys.readouterr().out
+
+
 # ───────────── tuyển chọn và tỷ lệ đáp ứng ─────────────
 
 
@@ -187,6 +201,15 @@ def test_khoi_tuyen_chon_tu_so_dap_ung(tmp_path):
                                    (700, {"phieu_nhan_lai": 751})])
 def test_so_dap_ung_lech_thi_khong_viet(tmp_path, n, doi):
     assert G7.khoi_tuyen_chon_tu_dap_ung_g7(_dap_ung(tmp_path, n, **doi)) == []
+
+
+def test_ty_le_dap_ung_khong_khop_so_nguoi_thi_bo_cau_ty_le(tmp_path):
+    p = _dap_ung(tmp_path) / "G6_dap_ung_analysis_summary.json"
+    d = json.loads(p.read_text(encoding="utf-8"))
+    d["bo_sung"]["ty_le"]["dap_ung_chung"]["ty_le"] = 0.8
+    _ghi(p, d)
+    ra = "".join(G7.khoi_tuyen_chon_tu_dap_ung_g7(tmp_path))
+    assert "700 người được đưa vào phân tích" in ra and "Tỷ lệ đáp ứng" not in ra
 
 
 # ───────────── thời gian thu thập ─────────────
