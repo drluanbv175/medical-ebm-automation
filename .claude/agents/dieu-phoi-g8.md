@@ -59,7 +59,7 @@ Nhiệm vụ có điều kiện không áp dụng cho thiết kế ⇒ ghi lý d
 
 - **Phản biện độc lập bằng Claude API** (bác sĩ chủ nhiệm 13/12/2026: «phản biện độc lập sẽ dùng API Claude»):
   `python3 tools/phan_bien_doc_lap_api.py --study <mã>` (CHẠY KHÔ: in ước chi phí 3 lượt) → bác sĩ duyệt chi trong
-  chat → `--goi-api`. Hai người phản biện là HAI model khác nhau (opus-5-5 · sonnet-5-5), chỉ đọc bản thảo G7 (không
+  chat → `--goi-api`. Hai người phản biện là HAI model khác nhau (hằng `MODEL_A_MAC_DINH` · `MODEL_B_MAC_DINH` của công cụ), chỉ đọc bản thảo G7 (không
   đọc A9), một lượt thẩm tra hoài nghi; phát hiện chỉ vào bảng khi trích NGUYÊN VĂN được bản thảo. Ghi
   `G8_PEER_REVIEW_REPORT_<mã>.md` + `G8_PEER_REVIEW_PROVENANCE_<mã>.json` (+ bản lưu `phan_bien_api/VONG_<n>_…/`).
   Mã 0 sẵn sàng nộp · 1 cần sửa thêm (sửa bản thảo ở G7 rồi chạy vòng sau — vòng sau tự đối chiếu mục vòng trước) ·

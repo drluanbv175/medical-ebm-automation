@@ -32,6 +32,7 @@ import run_g6_auto as G6  # noqa: E402
 import run_g7_auto as G7  # noqa: E402
 import run_stats_analysis as RSA  # noqa: E402
 from test_cau_noi_r_mi_20261122 import CAN_R, _khung_main, _mi_cua  # noqa: E402
+from test_g6_khoa_he_dot_bien_20261208 import PHAN_TICH_R, DeTai, dung  # noqa: E402
 
 QT = {"toi_thieu": 20, "ty_le_lon_nhat": 0.5, "thieu_ma": "cum_rieng"}
 
@@ -306,3 +307,16 @@ def test_cong_thuc_tung_lan_do_chi_duoc_mien_khi_bien_muc_nguoi_co_trong_script(
     assert G6Q._la_gia_tri_tung_lan_do(d, "ckd", "mo hinh cho khac") is False  # kết cục mức người thật ⇒ vẫn là vắng
     (d / "_bien-phai-sinh.csv").unlink()
     assert G6Q._la_gia_tri_tung_lan_do(d, "egfr_k", "mo hinh cho ckd") is False
+
+
+@pytest.mark.parametrize("dung_ckd, dat", [(True, True), (False, False)])
+def test_g6_auto_04_khong_coi_cong_thuc_tung_lan_do_la_ket_cuc_vang(tmp_path, monkeypatch, dung_ckd, dat):
+    """Đi qua cổng thật: SAP §2 nhắc `egfr_k`; script dùng `ckd` dựng từ nó ⇒ đạt, không dùng ⇒ vẫn chặn."""
+    dt = DeTai(tmp_path, monkeypatch)
+    _ps(dt.out, [{"ten_bien": "egfr_k", "cong_thuc": "creat_{k}_gt * 2", "lap_k": "1-12"},
+                 {"ten_bien": "ckd", "cong_thuc": 'neu(dem_co_gt(ho("egfr_{k}", 1, 12)) >= 2, 1, 0)'}])
+    dt.nd["ket_cuc_sap"] = {"ten_trong_muc_2": ["ket_cuc", "egfr_k"], "bien_chinh": "ket_cuc"}
+    if dung_ckd:
+        dt.ghi("scripts/03_analysis.R", PHAN_TICH_R + "mo_ta <- table(du_lieu$ckd)\n")
+    k = dung(dt.cham(), "G6-AUTO-04", dat, None if dat else True)
+    assert dat or "egfr_k" in k["detail"]
