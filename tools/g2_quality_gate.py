@@ -161,6 +161,38 @@ STANDARDS_BASIS = (
         "scope": "Hành vi về dữ liệu cá nhân bị xử phạt — danh sách rà hồ sơ đạo đức và kế hoạch dữ liệu",
         "url": "https://vanban.chinhphu.vn/?pageid=27160&docid=219266",
     },
+    # 23/12/2026 — đọc từ bản gốc; `can_cu_dao_duc.canh_bao_luat_du_lieu` rà đề cương (chỉ cảnh báo). Dữ liệu cá nhân
+    # vẫn theo Luật 91/2025; các văn bản này thêm việc phân loại cốt lõi/quan trọng và phần dữ liệu đã khử nhận dạng.
+    {
+        "standard": "Luật Dữ liệu số 60/2024/QH15",
+        "scope": "Phân loại dữ liệu (cốt lõi, quan trọng, dữ liệu khác), chuyển và xử lý dữ liệu ra nước ngoài, đánh "
+                 "giá rủi ro, quy trình xoá theo yêu cầu — Luật Dữ liệu số 60/2024/QH15, Điều 4 khoản 1; Điều 13 khoản "
+                 "1 điểm b; khoản 2; Điều 23 khoản 2 điểm a–c; Điều 25 khoản 3, 4; Điều 26 khoản 1",
+        # văn bản hợp nhất 42/VBHN-VPQH ngày 16/03/2026
+        "url": "https://congbao.chinhphu.vn/van-ban/van-ban-hop-nhat-so-42-vbhn-vpqh-469127.htm",
+    },
+    {
+        "standard": "Luật An ninh mạng số 116/2025/QH15 (sửa đổi Luật Dữ liệu số 60/2024/QH15)",
+        "scope": "Cách dẫn Luật Dữ liệu từ 01/07/2026 (thay, bỏ cụm từ)",
+        "url": "https://congbao.chinhphu.vn/van-ban/van-ban-hop-nhat-so-42-vbhn-vpqh-469127.htm",
+    },
+    {
+        "standard": "Luật An ninh dữ liệu số 39/2026/QH16 (sửa đổi Luật Dữ liệu số 60/2024/QH15)",
+        "scope": "Hồ sơ của đề tài còn hoạt động từ 01/07/2027: năm cấp độ rủi ro an ninh dữ liệu",
+        "url": "https://vanban.chinhphu.vn/?pageid=27160&docid=220652",
+    },
+    {
+        "standard": "Nghị định 165/2025/NĐ-CP",
+        "scope": "Tiêu chí dữ liệu cốt lõi, quan trọng; hồ sơ chuyển dữ liệu đó ra nước ngoài; không lập hai bộ đánh "
+                 "giá tác động — Nghị định 165/2025/NĐ-CP, Điều 3 khoản 4; Điều 12 khoản 5, 6; Điều 16 khoản 2",
+        "url": "https://vanban.chinhphu.vn/?pageid=27160&docid=214331",
+    },
+    {
+        "standard": "Quyết định 20/2025/QĐ-TTg (danh mục dữ liệu quan trọng, dữ liệu cốt lõi)",
+        "scope": "Đối chiếu dữ liệu của đề tài với danh mục — Quyết định 20/2025/QĐ-TTg, Điều 2 khoản 2; Mục I khoản "
+                 "15, 25, 26; Mục II khoản 7, 18",
+        "url": "https://vanban.chinhphu.vn/?pageid=27160&docid=214354",
+    },
     {
         "standard": "ICMJE Recommendations (Updated January 2026)",
         "scope": "NTC-G2-3: đăng ký thử nghiệm trước khi tuyển người tham gia đầu tiên",

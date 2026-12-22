@@ -238,6 +238,32 @@ STANDARDS_BASIS = (
                  "khoản 2 điểm c",
         "url": "https://congbao.chinhphu.vn/van-ban/nghi-dinh-so-363-2026-nd-cp-470550.htm",
     },
+    # 23/12/2026 — nghĩa vụ gốc mà Nghị định 363 xử phạt; chỉ khai cơ sở chuẩn, không thêm tiêu chí cổng
+    {
+        "standard": "Luật Dữ liệu số 60/2024/QH15",
+        "scope": "Dữ liệu chính xác, toàn vẹn; không giả mạo, cố ý làm sai lệch; lưu trữ, truy cập đúng mục đích; chia "
+                 "sẻ theo thoả thuận — Luật Dữ liệu số 60/2024/QH15, Điều 5 khoản 3; Điều 10 khoản 3, 4; Điều 14 "
+                 "khoản 2; Điều 16 khoản 1; Điều 17 khoản 1; Điều 27 khoản 1, 3",
+        "url": "https://congbao.chinhphu.vn/van-ban/van-ban-hop-nhat-so-42-vbhn-vpqh-469127.htm",
+    },
+    {
+        "standard": "Luật An ninh dữ liệu số 39/2026/QH16 (sửa đổi Luật Dữ liệu số 60/2024/QH15)",
+        "scope": "Từ 01/07/2027: bảo vệ dữ liệu theo cấp độ rủi ro; tập dữ liệu hỗn hợp theo cấp cao nhất nếu không "
+                 "phân vùng — Luật An ninh dữ liệu số 39/2026/QH16, Điều 9 khoản 1, 2",
+        "url": "https://vanban.chinhphu.vn/?pageid=27160&docid=220652",
+    },
+    {
+        "standard": "Nghị định 165/2025/NĐ-CP",
+        "scope": "Thời hạn lưu trữ do chủ sở hữu quy định, truy cập trong phạm vi quyền, xoá và huỷ có hồ sơ; dữ liệu "
+                 "cốt lõi, quan trọng: đánh giá trước khi thu thập, truy xuất nguồn gốc — Nghị định 165/2025/NĐ-CP, "
+                 "Điều 5 khoản 1; Điều 6 khoản 3 điểm b; Điều 13 khoản 1 điểm b; Điều 17 khoản 2 điểm a, b; khoản 7",
+        "url": "https://vanban.chinhphu.vn/?pageid=27160&docid=214331",
+    },
+    {
+        "standard": "Quyết định 20/2025/QĐ-TTg (danh mục dữ liệu quan trọng, dữ liệu cốt lõi)",
+        "scope": "Tập dữ liệu có thuộc danh mục hay không quyết định mức bảo vệ khi thu thập, lưu trữ, bàn giao",
+        "url": "https://vanban.chinhphu.vn/?pageid=27160&docid=214354",
+    },
 )
 
 

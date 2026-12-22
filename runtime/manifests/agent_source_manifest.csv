@@ -20,7 +20,7 @@ path,sha256,size_bytes
 
 .claude/agents/cong-cu-do-luong.md,d50c05a66262525e6925e80b66fc316cf3ce5fbf7dd6fded295e116a403f544b,45000
 
-.claude/agents/dao-duc-dang-ky.md,bd2f74388c9814c1dda1f62d1827f0bb745b2a089e4facc01f2723a0421128b4,86869
+.claude/agents/dao-duc-dang-ky.md,34c13bc39f736ef5da8de94a3b231066dd1b1807cbbfdbb8a923c988dd09132f,88100
 
 .claude/agents/dau-man-tinh.md,8ca1e47dcf6a79aa093506e70db3af18db312e12e7828bdf6c5c264100634991,29567
 
@@ -94,7 +94,7 @@ path,sha256,size_bytes
 
 .claude/agents/pico-lam-sang.md,f5e105b48421c24edc3c3e952f551e5260f2d38d04cc6230c3cc501a5b22c328,18093
 
-.claude/agents/quan-ly-du-lieu.md,8ce66597f6d81c729fbc27bac2654bbd1b4fe393e2dbc5e782f7b6565cd3eeaa,66813
+.claude/agents/quan-ly-du-lieu.md,801f58230aa3ffe9b2e4cb3698293fa7cbc73942d6c86075796cae75cadd86ee,67337
 
 .claude/agents/quan-ly-khang-dong.md,95ce195ce5514d0b6f18544591762a4b76630e2c223c4a451b3bf6ac4d833701,29500
 

@@ -264,10 +264,11 @@
    ],
    "dieu_khoan": [
     "3.3",
+    "5.4",
     "23.1"
    ],
    "ngay_ra_soat": "2026-12-03",
-   "can_cu_ra_soat": "vanban.chinhphu.vn: «Luật số 91/2025/QH15 của Quốc hội: Luật Bảo vệ dữ liệu cá nhân», ban hành 26-06-2025, hiệu lực 01-01-2026. Đối chiếu thêm văn bản gốc trên vbpl.vn (03/12/2026): Điều 23 khoản 1 (thông báo cơ quan chuyên trách chậm nhất 72 giờ kể từ khi phát hiện) và Điều 3 khoản 3 (lưu trữ trong khoảng thời gian phù hợp với mục đích xử lý) khớp mệnh đề trong mã.",
+   "can_cu_ra_soat": "vanban.chinhphu.vn: «Luật số 91/2025/QH15 của Quốc hội: Luật Bảo vệ dữ liệu cá nhân», ban hành 26-06-2025, hiệu lực 01-01-2026. Đối chiếu thêm văn bản gốc trên vbpl.vn (03/12/2026): Điều 23 khoản 1 (thông báo cơ quan chuyên trách chậm nhất 72 giờ kể từ khi phát hiện) và Điều 3 khoản 3 (lưu trữ trong khoảng thời gian phù hợp với mục đích xử lý) khớp mệnh đề trong mã. Đọc thêm Điều 5 ở bản ký số trên cổng Chính phủ (23/12/2026): khoản 4 miễn đánh giá rủi ro, đánh giá tác động theo pháp luật về dữ liệu khi đã đánh giá tác động theo Luật này.",
    "khop_can_cu": "91/2025",
    "bac_uu_tien": 1
   },
@@ -534,12 +535,239 @@
     "Rút dữ liệu theo yêu cầu của người tham gia (lệnh rut-phieu của nhap_lieu_cuc_bo.py) xoá giá trị cũ, mới trong nhật ký nhập liệu nhưng giữ người, thời điểm, hành động và số biên bản. Dữ liệu này còn nhận dạng được nên rà theo Nghị định 330; việc sửa nội dung nhật ký có chạm Điều 12 khoản 2 điểm d hay không thì pháp chế của đơn vị xác nhận trước khi thu thập.",
     "Mức phạt ở Chương II là của CÁ NHÂN, tổ chức gấp hai lần, trừ các điều Điều 6 khoản 2 liệt kê — ngược với Nghị định 330 (mức của tổ chức, cá nhân bằng một nửa).",
     "Điều 2 khoản 5: viên chức, người thuộc Quân đội vi phạm khi đang thi hành nhiệm vụ không bị phạt hành chính mà xử lý theo pháp luật liên quan. Đơn vị sự nghiệp công lập vẫn là đối tượng (Điều 2 khoản 2 điểm d).",
-    "Nghị định không có chữ «nghiên cứu» hay «y tế» và không đặt nghĩa vụ mới; nghĩa vụ gốc nằm ở Luật Dữ liệu 60/2024/QH15 (chưa có mục riêng trong sổ). Dùng để rà, không làm căn cứ cho phép xử lý dữ liệu.",
-    "Dữ liệu cốt lõi, quan trọng có mức phạt nặng hơn. Danh mục ở Quyết định 20/2025/QĐ-TTg: dữ liệu nhạy cảm của từ 10.000 công dân là dữ liệu quan trọng, từ 100.000 là cốt lõi; ngoài ra dữ liệu chưa công khai về lực lượng vũ trang nhân dân là cốt lõi mà không nêu ngưỡng số người (Mục I khoản 15). Đề tài có người bệnh là quân nhân thì đơn vị bảo mật và pháp chế xác định có thuộc khoản này không."
+    "Nghị định không có chữ «nghiên cứu» hay «y tế» và không đặt nghĩa vụ mới; nghĩa vụ gốc nằm ở Luật Dữ liệu 60/2024/QH15 (mục LUAT-60-2024) và Nghị định 165/2025/NĐ-CP (mục ND-165-2025). Dùng để rà, không làm căn cứ cho phép xử lý dữ liệu.",
+    "Dữ liệu cốt lõi, quan trọng có mức phạt nặng hơn. Danh mục ở Quyết định 20/2025/QĐ-TTg (mục QD-20-2025): dữ liệu nhạy cảm của từ 10.000 công dân là dữ liệu quan trọng, từ 100.000 là cốt lõi; ngoài ra dữ liệu chưa công khai về cán bộ, công chức, viên chức nhà nước, lực lượng vũ trang nhân dân là cốt lõi mà không nêu ngưỡng số người (Mục I khoản 15). Đề tài ghi thông tin này của người bệnh thì đơn vị bảo mật và pháp chế xác định có thuộc khoản này không."
    ],
    "ngay_ra_soat": "2026-12-22",
    "can_cu_ra_soat": "Đọc Công báo số 530 ngày 02/10/2026 (congbaocdn.chinhphu.vn, 46 trang, 36 điều) ngày 22/12/2026: ban hành 19/09/2026, Điều 34 hiệu lực 11/11/2026. Đọc nguyên văn Điều 1, 2, 6, 8, 10–14, 17, 21; các điểm dẫn ở G5, G6 khớp nguyên văn. Dò toàn văn: không có «nghiên cứu», «y tế». Đọc bản quét Quyết định 20/2025/QĐ-TTg (01/07/2025) trên cổng Chính phủ: Mục I khoản 15, 26; Mục II khoản 18. Quyết định 1308/QĐ-TTg (18/07/2026) mới giao sửa danh mục này, chưa thấy bản sửa.",
    "khop_can_cu": "363/2026",
+   "bac_uu_tien": 1
+  },
+  {
+   "ma": "LUAT-60-2024",
+   "ten": "Luật Dữ liệu số 60/2024/QH15",
+   "phien_ban": "Ban hành 30/11/2024 — hiệu lực 01/07/2025; sửa đổi, bổ sung bởi Luật An ninh mạng 116/2025/QH15 (từ 01/07/2026) và Luật An ninh dữ liệu 39/2026/QH16 (từ 01/07/2027)",
+   "nguon": "https://congbao.chinhphu.vn/van-ban/van-ban-hop-nhat-so-42-vbhn-vpqh-469127.htm",
+   "ap_dung_cong": [
+    "G2",
+    "G5",
+    "G6",
+    "G10"
+   ],
+   "khop_co_so": "^Luật Dữ liệu số 60/2024/QH15",
+   "phien_ban_trong_ma": [
+    {
+     "tep": "tools/g2_quality_gate.py",
+     "chuoi": "Luật Dữ liệu số 60/2024/QH15"
+    },
+    {
+     "tep": "tools/g5_quality_gate.py",
+     "chuoi": "Luật Dữ liệu số 60/2024/QH15"
+    },
+    {
+     "tep": "tools/g6_quality_gate.py",
+     "chuoi": "Luật Dữ liệu số 60/2024/QH15"
+    },
+    {
+     "tep": "tools/g10_quality_gate.py",
+     "chuoi": "Luật Dữ liệu số 60/2024/QH15"
+    },
+    {
+     "tep": "tools/can_cu_dao_duc.py",
+     "chuoi": "Luật Dữ liệu số 60/2024/QH15"
+    }
+   ],
+   "dieu_khoan": [
+    "4.1",
+    "5.3",
+    "10.3",
+    "10.4",
+    "13.1.b",
+    "13.2",
+    "14.2",
+    "16.1",
+    "17.1",
+    "19.2",
+    "21.1",
+    "23.2.a",
+    "23.2.b",
+    "23.2.c",
+    "25.3",
+    "25.4",
+    "26.1",
+    "27.1",
+    "27.3"
+   ],
+   "luu_y_ap_dung": [
+    "Ranh giới với Luật Bảo vệ dữ liệu cá nhân 91/2025/QH15: luật đó ban hành 26/06/2025, trước ngày Luật Dữ liệu có hiệu lực, nên quy định của nó về dữ liệu cá nhân được áp dụng khi không trái nguyên tắc của Luật Dữ liệu (Điều 4 khoản 1). Dữ liệu còn nhận dạng được người bệnh, kể cả đã giả danh hoá, vẫn theo Luật 91/2025. Luật Dữ liệu thêm việc phân loại cốt lõi, quan trọng và áp cho bộ dữ liệu đã khử nhận dạng.",
+    "Không lập hai bộ đánh giá tác động: Luật 91/2025/QH15 Điều 5 khoản 4 miễn đánh giá theo pháp luật về dữ liệu khi đã đánh giá theo luật đó; Nghị định 165/2025/NĐ-CP Điều 16 khoản 2 miễn chiều ngược lại cho dữ liệu cốt lõi, quan trọng là dữ liệu cá nhân. Khi dữ liệu bị xếp cốt lõi hoặc quan trọng, pháp chế của đơn vị chọn bộ hồ sơ nào.",
+    "Mọi chủ sở hữu, chủ quản dữ liệu phải phân loại dữ liệu là cốt lõi, quan trọng hay dữ liệu khác: cơ quan nhà nước theo Điều 13 khoản 1 điểm b, bên còn lại theo khoản 2. Việc phân loại là của đơn vị chủ quản dữ liệu; đề cương ghi lại kết quả, máy không tự phân loại.",
+    "Rút dữ liệu theo yêu cầu: Điều 26 khoản 1 đòi có quy trình thu hồi, xoá, huỷ. Thời hạn với dữ liệu cá nhân theo Nghị định 356/2025/NĐ-CP, không theo mốc 72 giờ của Nghị định 165/2025/NĐ-CP (điều đó có câu «trừ trường hợp pháp luật có quy định khác»).",
+    "Điều 23 (chuyển, xử lý dữ liệu cốt lõi, quan trọng ra nước ngoài, gồm cả dùng nền tảng đặt ở nước ngoài) bị Luật An ninh dữ liệu 39/2026/QH16 bãi bỏ từ 01/07/2027.",
+    "Luật không có quy định riêng cho nghiên cứu y khoa. Dùng để rà hồ sơ và nêu căn cứ, không làm căn cứ cho phép xử lý dữ liệu người bệnh. Vi phạm bị phạt theo Nghị định 363/2026/NĐ-CP."
+   ],
+   "ngay_ra_soat": "2026-12-23",
+   "can_cu_ra_soat": "Đọc trọn văn bản hợp nhất 42/VBHN-VPQH ngày 16/03/2026 (Công báo số 173 ngày 01/04/2026) ngày 23/12/2026: ban hành 30/11/2024, Điều 45 hiệu lực 01/07/2025; chú thích ghi các cụm từ do Luật 116/2025/QH15 thay hoặc bỏ. Đối chiếu Điều 26 khoản 2 của Luật 39/2026/QH16 trên bản ký số của cổng Chính phủ. Các điều dẫn ở G2, G5, G6, G10 khớp nguyên văn. Quyết định 1308/QĐ-TTg (18/07/2026) giao rà soát, đề xuất sửa Luật này; tra vanban.chinhphu.vn ngày 23/12/2026 chưa thấy luật sửa đổi nào khác.",
+   "khop_can_cu": "60/2024/QH15",
+   "bac_uu_tien": 1
+  },
+  {
+   "ma": "LUAT-116-2025",
+   "ten": "Luật An ninh mạng số 116/2025/QH15 — phần sửa Luật Dữ liệu 60/2024/QH15",
+   "phien_ban": "Ban hành 10/12/2025 — phần sửa Luật Dữ liệu có hiệu lực 01/07/2026",
+   "nguon": "https://congbao.chinhphu.vn/van-ban/van-ban-hop-nhat-so-42-vbhn-vpqh-469127.htm",
+   "ap_dung_cong": [
+    "G2"
+   ],
+   "khop_co_so": "116/2025/QH15",
+   "phien_ban_trong_ma": [
+    {
+     "tep": "tools/g2_quality_gate.py",
+     "chuoi": "Luật An ninh mạng số 116/2025/QH15"
+    },
+    {
+     "tep": "tools/can_cu_dao_duc.py",
+     "chuoi": "Luật An ninh mạng số 116/2025/QH15"
+    }
+   ],
+   "dieu_khoan": [
+    "43.5.a",
+    "43.5.c"
+   ],
+   "luu_y_ap_dung": [
+    "Chỉ thay hoặc bỏ cụm từ ở Điều 25, 33, 39, 43 của Luật Dữ liệu; không đổi nghĩa vụ của đề tài. Có trong sổ để câu dẫn Luật Dữ liệu nêu đủ luật sửa đổi."
+   ],
+   "ngay_ra_soat": "2026-12-23",
+   "can_cu_ra_soat": "Đọc phần sửa đổi qua chú thích của văn bản hợp nhất 42/VBHN-VPQH (Công báo số 173 ngày 01/04/2026) ngày 23/12/2026: Điều 43 khoản 5 điểm a, c, hiệu lực 01/07/2026. Chưa rà các phần khác của Luật An ninh mạng.",
+   "khop_can_cu": "116/2025/QH15",
+   "bac_uu_tien": 1
+  },
+  {
+   "ma": "LUAT-39-2026",
+   "ten": "Luật An ninh dữ liệu số 39/2026/QH16",
+   "phien_ban": "Ban hành 20/11/2026 — hiệu lực 01/07/2027",
+   "nguon": "https://vanban.chinhphu.vn/?pageid=27160&docid=220652",
+   "ap_dung_cong": [
+    "G2",
+    "G5"
+   ],
+   "khop_co_so": "39/2026/QH16",
+   "phien_ban_trong_ma": [
+    {
+     "tep": "tools/g2_quality_gate.py",
+     "chuoi": "Luật An ninh dữ liệu số 39/2026/QH16"
+    },
+    {
+     "tep": "tools/g5_quality_gate.py",
+     "chuoi": "Luật An ninh dữ liệu số 39/2026/QH16"
+    },
+    {
+     "tep": "tools/can_cu_dao_duc.py",
+     "chuoi": "Luật An ninh dữ liệu số 39/2026/QH16"
+    }
+   ],
+   "dieu_khoan": [
+    "9.1",
+    "9.2",
+    "26.2",
+    "27.1"
+   ],
+   "luu_y_ap_dung": [
+    "Chỉ áp cho đề tài còn thu thập, lưu trữ hoặc phân tích dữ liệu từ 01/07/2027. Dữ liệu cá nhân và việc chuyển dữ liệu cá nhân ra nước ngoài vẫn theo pháp luật về bảo vệ dữ liệu cá nhân (Điều 3 khoản 2 điểm a); việc bảo vệ theo cấp độ rủi ro thì theo Luật này.",
+    "Năm cấp độ rủi ro (Điều 9 khoản 1); tập dữ liệu hỗn hợp bảo vệ theo cấp cao nhất, trừ khi phân vùng kỹ thuật và quản trị truy cập riêng (khoản 2). Tiêu chí chi tiết do Chính phủ quy định (khoản 3) nên trước khi có nghị định, đề cương chỉ nêu việc sẽ rà lại, không tự gán cấp độ.",
+    "Sửa Luật Dữ liệu 60/2024/QH15 (Điều 26 khoản 2): sửa, bổ sung Điều 8, 22, 25, 27 và bãi bỏ Điều 23. Hệ thống cấp độ 3 trở lên đã vận hành trước 01/07/2027 có 24 tháng để hoàn thành việc xác định cấp độ (Điều 27 khoản 2)."
+   ],
+   "ngay_ra_soat": "2026-12-23",
+   "can_cu_ra_soat": "Đọc bản ký số trên cổng Chính phủ (luat39.signed.pdf, 24 trang) ngày 23/12/2026, đối chiếu bằng mắt Điều 3, 9, 10, 26–28: ban hành 20/11/2026, Điều 27 khoản 1 hiệu lực 01/07/2027.",
+   "khop_can_cu": "39/2026/QH16",
+   "bac_uu_tien": 1
+  },
+  {
+   "ma": "ND-165-2025",
+   "ten": "Nghị định 165/2025/NĐ-CP — quy định chi tiết một số điều và biện pháp thi hành Luật Dữ liệu",
+   "phien_ban": "Ban hành 30/06/2025 — hiệu lực 01/07/2025",
+   "nguon": "https://vanban.chinhphu.vn/?pageid=27160&docid=214331",
+   "ap_dung_cong": [
+    "G2",
+    "G5",
+    "G10"
+   ],
+   "khop_co_so": "165/2025/NĐ-CP",
+   "phien_ban_trong_ma": [
+    {
+     "tep": "tools/g2_quality_gate.py",
+     "chuoi": "Nghị định 165/2025/NĐ-CP"
+    },
+    {
+     "tep": "tools/g5_quality_gate.py",
+     "chuoi": "Nghị định 165/2025/NĐ-CP"
+    },
+    {
+     "tep": "tools/g10_quality_gate.py",
+     "chuoi": "Nghị định 165/2025/NĐ-CP"
+    }
+   ],
+   "dieu_khoan": [
+    "3.4",
+    "5.1",
+    "6.3.b",
+    "12.5",
+    "12.6",
+    "13.1.b",
+    "16.2",
+    "17.2.a",
+    "17.2.b",
+    "17.6",
+    "17.7"
+   ],
+   "luu_y_ap_dung": [
+    "Phần lớn yêu cầu của Điều 17 (quy trình thu thập, truy xuất nguồn gốc, chứng minh xoá huỷ) chỉ bắt buộc với dữ liệu cốt lõi, quan trọng. Dữ liệu khác: làm rõ phạm vi, mục đích, phương án xoá huỷ.",
+    "Chuyển dữ liệu cốt lõi ra nước ngoài phải chờ kết quả đánh giá đạt của Bộ Công an hoặc Bộ Quốc phòng (Điều 12 khoản 5); dữ liệu quan trọng gửi hồ sơ trước (khoản 6). Dùng nền tảng đặt ở nước ngoài để xử lý cũng là chuyển ra nước ngoài (Luật Dữ liệu, Điều 23 khoản 2 điểm c).",
+    "Mốc xoá 72 giờ (Điều 13 khoản 1 điểm b) có câu «trừ trường hợp pháp luật có quy định khác»: dữ liệu cá nhân theo thời hạn của Nghị định 356/2025/NĐ-CP."
+   ],
+   "ngay_ra_soat": "2026-12-23",
+   "can_cu_ra_soat": "Đọc Công báo số 909+910 ngày 17/07/2025 ngày 23/12/2026, các Điều 3–6, 12, 13, 15–19, 27; các điểm dẫn ở G2, G5, G10 khớp nguyên văn. Trang văn bản trên cổng Chính phủ không ghi văn bản sửa đổi.",
+   "khop_can_cu": "165/2025/NĐ-CP",
+   "bac_uu_tien": 1
+  },
+  {
+   "ma": "QD-20-2025",
+   "ten": "Quyết định 20/2025/QĐ-TTg — danh mục dữ liệu quan trọng, dữ liệu cốt lõi",
+   "phien_ban": "Ban hành và hiệu lực 01/07/2025",
+   "nguon": "https://vanban.chinhphu.vn/?pageid=27160&docid=214354",
+   "ap_dung_cong": [
+    "G2",
+    "G5"
+   ],
+   "khop_co_so": "20/2025/QĐ-TTg",
+   "phien_ban_trong_ma": [
+    {
+     "tep": "tools/g2_quality_gate.py",
+     "chuoi": "Quyết định 20/2025/QĐ-TTg"
+    },
+    {
+     "tep": "tools/g5_quality_gate.py",
+     "chuoi": "Quyết định 20/2025/QĐ-TTg"
+    },
+    {
+     "tep": "tools/can_cu_dao_duc.py",
+     "chuoi": "Quyết định 20/2025/QĐ-TTg"
+    }
+   ],
+   "dieu_khoan": [
+    "2.2"
+   ],
+   "luu_y_ap_dung": [
+    "Mục I khoản 15 (dữ liệu cốt lõi): dữ liệu chưa công khai về cán bộ, công chức, viên chức nhà nước, lực lượng vũ trang nhân dân, người làm việc trong tổ chức cơ yếu; không nêu ngưỡng số người. Biến «quân nhân» trong hồ sơ bệnh án hay ô nghề nghiệp «cán bộ, công chức, viên chức» trong phiếu khảo sát có thuộc khoản này không thì đơn vị bảo mật và pháp chế xác định.",
+    "Mục I khoản 25 (dữ liệu y tế cốt lõi) liệt kê bệnh truyền nhiễm nguy hiểm mới, thử nghiệm và dự trữ thuốc cấp quốc gia, chứng chỉ hành nghề, lưu hành thuốc, thiết bị; không nêu hồ sơ bệnh án hay khảo sát người bệnh thông thường.",
+    "Ngưỡng số người với dữ liệu chưa công khai: «dữ liệu công dân nhạy cảm» từ 10.000 công dân là quan trọng (Mục II khoản 18), từ 100.000 là cốt lõi (Mục I khoản 26); «dữ liệu công dân cơ bản» tương ứng từ 100.000 và 1.000.000.",
+    "Mục II khoản 7 (dữ liệu quan trọng): dữ liệu chưa công khai về hoạt động khoa học, công nghệ, đổi mới sáng tạo do cơ quan nhà nước thu thập, quản lý. Đề tài cấp bệnh viện có thuộc khoản này không thì pháp chế xác định.",
+    "Bộ Quốc phòng hướng dẫn, kiểm tra đối với dữ liệu thuộc lĩnh vực quân sự, quốc phòng (Điều 2 khoản 2).",
+    "Sắp thay đổi: Quyết định 1308/QĐ-TTg (18/07/2026, Mục IV) giao sửa danh mục này. Rà lại trước mỗi lần trình hồ sơ, không chờ hết hạn rà soát năm."
+   ],
+   "ngay_ra_soat": "2026-12-23",
+   "can_cu_ra_soat": "Đọc trọn danh mục trên Công báo số 909+910 ngày 17/07/2025 và trang cổng Chính phủ ngày 23/12/2026. Đọc Quyết định 1308/QĐ-TTg (Công báo số 451 ngày 30/07/2026). Tra vanban.chinhphu.vn cùng ngày với «dữ liệu cốt lõi», «20/2025/QĐ-TTg», «Luật Dữ liệu»: chưa có bản sửa đổi hay thay thế.",
+   "khop_can_cu": "20/2025/QĐ-TTg",
    "bac_uu_tien": 1
   },
   {

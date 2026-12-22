@@ -1,0 +1,41 @@
+{
+ "ma": "TD-20261222-v2-38",
+ "phien_ban": 2,
+ "luc": "2026-12-22T21:51:32Z",
+ "ly_do": "Luật Dữ liệu 60/2024/QH15 cùng hai luật sửa đổi (116/2025, 39/2026), Nghị định 165/2025/NĐ-CP và danh mục dữ liệu quan trọng, cốt lõi (Quyết định 20/2025/QĐ-TTg) vào sổ quy chuẩn; cảnh báo G2, G5 về câu dẫn, phân loại dữ liệu, khoản 15 Mục I và mốc 07/2027; chỉ cảnh báo, không chặn",
+ "tep": [
+  ".claude/agents/README.md",
+  ".claude/agents/_NGUYEN-TAC-TRUNG-THUC-BAO-MAT-PHAP-LY-LIEM-CHINH.md",
+  ".claude/agents/_QUAN-TRI-DU-LIEU-PII.md",
+  ".claude/agents/dao-duc-dang-ky.md",
+  ".claude/agents/quan-ly-du-lieu.md",
+  "config/dot_bien/luat-du-lieu-60-2024-20261223.json",
+  "config/dot_bien_thoi_gian.json",
+  "config/lop_quy_chuan.json",
+  "runtime/manifests/agent_source_manifest.csv",
+  "tests/test_luat_du_lieu_60_2024_20261223.py",
+  "tools/can_cu_dao_duc.py",
+  "tools/g10_quality_gate.py",
+  "tools/g2_quality_gate.py",
+  "tools/g5_quality_gate.py",
+  "tools/g6_quality_gate.py",
+  "tools/kiem_de_cuong_nop_hoi_dong.py",
+  "tools/lop_quy_chuan.py",
+  "tools/skill_standards.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "64cd726949750a6624c254aedaefb52d62bd0355"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "3ce014817d7912fe0ac87f65a1bc3efee38edff9"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

@@ -280,6 +280,74 @@ def canh_bao_van_ban_moi(van_ban: str) -> list:
     return ra
 
 
+# ── Luật Dữ liệu số 60/2024/QH15 và danh mục dữ liệu cốt lõi, quan trọng — 23/12/2026 ────────────────────────────────
+# Đọc BẢN GỐC, không qua nguồn thứ cấp:
+# - Văn bản hợp nhất 42/VBHN-VPQH (16/03/2026, Công báo số 173 ngày 01/04/2026) của Luật Dữ liệu. Mọi chủ sở hữu, chủ
+#   quản dữ liệu phải phân loại dữ liệu cốt lõi, quan trọng, dữ liệu khác: cơ quan nhà nước theo khoản 1, bên còn lại
+#   theo khoản 2 của Điều 13. Luật không có quy định riêng cho nghiên cứu y khoa.
+# - Đã có hai luật sửa nó: Luật An ninh mạng 2025 (chỉ thay, bỏ cụm từ) và Luật An ninh dữ liệu 2026 (sửa, bổ
+#   sung bốn điều, bãi bỏ Điều 23 về chuyển dữ liệu ra nước ngoài; tự đặt năm cấp độ rủi ro) ⇒ câu dẫn nêu đủ như với
+#   Luật Khám bệnh, chữa bệnh.
+# - Danh mục kèm Quyết định 20 năm 2025, Mục I khoản 15: dữ liệu chưa công khai về cán bộ, công chức, viên chức nhà
+#   nước, lực lượng vũ trang nhân dân là dữ liệu CỐT LÕI, không nêu ngưỡng số người. Có áp cho thông tin nghề nghiệp,
+#   đối tượng ghi trong phiếu khảo sát hay hồ sơ bệnh án hay không: đơn vị bảo mật, pháp chế xác định, máy không
+#   kết luận.
+# - Ranh giới: dữ liệu cá nhân vẫn theo Luật 91/2025 (ban hành trước ngày Luật Dữ liệu có hiệu lực); đã lập hồ sơ đánh
+#   giá tác động theo luật đó thì không lập thêm bộ thứ hai — Luật 91/2025/QH15, Điều 5 khoản 4.
+# Hàm ở khối này chỉ CẢNH BÁO: không chặn nộp, không đổi tiêu chí cổng, không thuộc phép đo của đợt chuẩn nào.
+
+#: Tháng Luật An ninh dữ liệu số 39/2026/QH16 bắt đầu có hiệu lực (năm, tháng).
+HIEU_LUC_LUAT_39 = (2027, 7)
+#: MỌI luật đã sửa Luật Dữ liệu, theo ngày hiệu lực: (tên, số hiệu, tháng hiệu lực, ngày hiệu lực, căn cứ).
+LUAT_SUA_DU_LIEU = (
+    ("Luật An ninh mạng", "116/2025/QH15", (2026, 7), "01/07/2026",
+     "Luật An ninh mạng số 116/2025/QH15, Điều 43 khoản 5 điểm a, c"),
+    ("Luật An ninh dữ liệu", "39/2026/QH16", HIEU_LUC_LUAT_39, "01/07/2027",
+     "Luật An ninh dữ liệu số 39/2026/QH16, Điều 26 khoản 2; Điều 27 khoản 1"),
+)
+#: Nhóm người mà danh mục nêu ở Mục I khoản 15 («nhân viên chức năng» không phải «viên chức»).
+_NHOM_NHA_NUOC = r"quân nhân|sĩ quan|lực lượng vũ trang|công chức|(?<!nhân )viên chức"
+
+
+def dan_luat_du_lieu(tu_01_07_2027: bool = False) -> str:
+    """Câu dẫn Luật Dữ liệu kèm các luật đã sửa nó; đề tài còn hoạt động từ 01/07/2027 thì nêu thêm Luật 39/2026."""
+    ds = [f"{ten} số {so}" + (f" (hiệu lực từ {ngay})" if thang == HIEU_LUC_LUAT_39 else "")
+          for ten, so, thang, ngay, _ in LUAT_SUA_DU_LIEU if tu_01_07_2027 or thang < HIEU_LUC_LUAT_39]
+    return "Luật Dữ liệu số 60/2024/QH15, được sửa đổi, bổ sung bởi " + " và ".join(ds)
+
+
+def _da_dan_luat(vb: str, ten: str, so: str) -> bool:
+    """Đề cương đã nêu luật này; văn bản khác trùng số («Nghị định 39/2026/NĐ-CP») không tính."""
+    return bool(re.search(rf"(?:{ten}|Luật) (?:số )?{so.rsplit('/', 1)[0]}(?!\d)|{so}", vb))
+
+
+def canh_bao_luat_du_lieu(van_ban: str) -> list:
+    """Cảnh báo đề cương chưa theo Luật Dữ liệu và danh mục dữ liệu cốt lõi, quan trọng — chỉ báo, không chặn."""
+    vb = unicodedata.normalize("NFC", van_ban or "")
+    moc = moc_tu_thang(vb, HIEU_LUC_LUAT_39)
+    ra = []
+    (ten_116, so_116, *_), (ten_39, so_39, *_) = LUAT_SUA_DU_LIEU
+    if re.search(r"Luật Dữ liệu|60/2024/QH15", vb) and not _da_dan_luat(vb, ten_116, so_116):
+        ra.append(f"dẫn Luật Dữ liệu mà chưa nêu luật sửa đổi {so_116} — nên ghi «{dan_luat_du_lieu(bool(moc))}»")
+    if not re.search(r"dữ liệu cá nhân|khử định danh|ẩn danh|bệnh án|mã hoá|mã hóa", vb):
+        return ra
+    if not re.search(r"dữ liệu (cốt lõi|quan trọng)|20/2025/QĐ-TTg", vb, re.IGNORECASE):
+        ra.append("chưa nêu dữ liệu của đề tài được đơn vị chủ quản phân loại là cốt lõi, quan trọng hay dữ liệu khác "
+                  "— Luật Dữ liệu số 60/2024/QH15, Điều 13 khoản 1 điểm b; khoản 2; danh mục ở Quyết định "
+                  "20/2025/QĐ-TTg")
+    thu = re.sub(r"không (hỏi|thu thập|ghi nhận|khai thác)[^.;\n]*", "", vb, flags=re.IGNORECASE)
+    nhom = list(dict.fromkeys(x.lower() for x in re.findall(_NHOM_NHA_NUOC, thu, re.IGNORECASE)))
+    if nhom and not re.search(r"khoản 15\b[^.;\n]{0,60}20/2025/QĐ-TTg|20/2025/QĐ-TTg[^.;\n]{0,60}khoản 15\b", vb):
+        ra.append(f"có nhắc {', '.join(nhom)}: nếu đề tài ghi thông tin này của người bệnh thì đơn vị bảo mật và pháp "
+                  "chế xác định dữ liệu đó có phải dữ liệu cốt lõi không — Quyết định 20/2025/QĐ-TTg, Mục I khoản 15 "
+                  "(dữ liệu chưa công khai về cán bộ, công chức, viên chức nhà nước, lực lượng vũ trang nhân dân, "
+                  "không nêu ngưỡng số người)")
+    if moc and not _da_dan_luat(vb, ten_39, so_39):
+        ra.append(f"đề tài có mốc {moc}, từ 01/07/2027 trở đi: nêu việc rà lại kế hoạch quản lý dữ liệu theo năm cấp "
+                  "độ rủi ro trước ngày này — Luật An ninh dữ liệu số 39/2026/QH16, Điều 9 khoản 1; Điều 27 khoản 1")
+    return ra
+
+
 def do_tac_dong_van_ban_moi(study: str, gate: str, out_dir: Path, ban_luu: str) -> dict:
     """Phép đo của đợt chuẩn DC-20261222-LUAT-54-ND-330 cho `dot_chuan.py tac-dong`. Chỉ đọc; đo trên đề cương nộp hiện
     hành (ngoài nội dung khoá) nên không bao giờ trả KHONG_DAT — mục thiếu là việc sửa hồ sơ, không phải căn cứ mở

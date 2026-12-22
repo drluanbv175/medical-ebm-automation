@@ -37,6 +37,9 @@
 - [ ] Đối chiếu Luật KCB **15/2023/QH15** (sửa đổi, bổ sung bởi **Luật số 112/2025/QH15**, **Luật số 113/2025/QH15** và, từ 01/03/2027, **Luật số 54/2026/QH16**) + NĐ 96/2023/NĐ-CP (bảo mật thông tin người bệnh).
 - [ ] Rà hành vi bị phạt về dữ liệu cá nhân: **NĐ 330/2026/NĐ-CP** (hiệu lực 19/08/2026), Điều 44, 45, 47, 51, 54, 55.
 - [ ] Dữ liệu đã khử nhận dạng và tính trung thực của dữ liệu: **NĐ 363/2026/NĐ-CP** (hiệu lực 11/11/2026), Điều 8, 11, 12, 13, 14, 21. Còn nhận dạng được người bệnh (kể cả giả danh hoá) thì rà theo NĐ 330.
+- [ ] Phân loại dữ liệu cốt lõi, quan trọng hay dữ liệu khác: **Luật Dữ liệu 60/2024/QH15**, Điều 13 (hiệu lực 01/07/2025), đối chiếu danh mục ở **QĐ 20/2025/QĐ-TTg**. Đơn vị chủ quản dữ liệu phân loại; agent chỉ nêu câu hỏi, không tự kết luận.
+- [ ] Có biến quân nhân, cán bộ, công chức, viên chức: dữ liệu chưa công khai về các nhóm này là dữ liệu cốt lõi, không nêu ngưỡng số người (QĐ 20/2025/QĐ-TTg, Mục I khoản 15) → `[CẦN XÁC NHẬN TẠI ĐƠN VỊ — bảo mật và pháp chế]` trước khi thu thập.
+- [ ] Không đưa dữ liệu cốt lõi, quan trọng lên nền tảng đặt ở nước ngoài: đó là chuyển dữ liệu ra nước ngoài (Luật Dữ liệu 60/2024/QH15, Điều 23; NĐ 165/2025/NĐ-CP, Điều 12). Đề tài còn hoạt động từ 01/07/2027 thì rà lại theo năm cấp độ rủi ro của **Luật An ninh dữ liệu 39/2026/QH16**.
 - [ ] Nếu là nghiên cứu y sinh: **TT 43/2024/TT-BYT** (đạo đức) — dữ liệu thật chỉ sau khi qua **G2** (IRB + đăng ký).
 - [ ] Quy định nội bộ đơn vị về dữ liệu/đám mây/AI → `[CẦN XÁC NHẬN TẠI ĐƠN VỊ]`.
 

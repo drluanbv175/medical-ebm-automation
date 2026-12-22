@@ -1131,6 +1131,17 @@ LEGAL_ETHICS_REFS: List[Dict[str, str]] = [
     {"ten": "Nghị định xử phạt vi phạm trong lĩnh vực dữ liệu (Chính phủ Việt Nam)",
      "phien_ban": "363/2026/NĐ-CP (hiệu lực 11/11/2026)",
      "linh_vuc": "Toàn vẹn, truy cập và phân tích dữ liệu ngoài dữ liệu cá nhân", "co": TAG_CAN_KIEM_CHUNG_NGUON},
+    {"ten": "Luật Dữ liệu (Quốc hội Việt Nam)",
+     # đủ các luật sửa đổi ở `can_cu_dao_duc.LUAT_SUA_DU_LIEU` (test chốt hai nơi khớp nhau)
+     "phien_ban": "60/2024/QH15 (hiệu lực 01/07/2025); sửa đổi, bổ sung bởi 116/2025/QH15 (hiệu lực 01/07/2026) và "
+                  "39/2026/QH16 (hiệu lực 01/07/2027)",
+     "linh_vuc": "Phân loại, bảo vệ, chia sẻ, công khai dữ liệu", "co": TAG_CAN_KIEM_CHUNG_NGUON},
+    {"ten": "Nghị định quy định chi tiết Luật Dữ liệu (Chính phủ Việt Nam)",
+     "phien_ban": "165/2025/NĐ-CP (hiệu lực 01/07/2025)",
+     "linh_vuc": "Tiêu chí dữ liệu cốt lõi, quan trọng; chuyển dữ liệu ra nước ngoài", "co": TAG_CAN_KIEM_CHUNG_NGUON},
+    {"ten": "Danh mục dữ liệu quan trọng, dữ liệu cốt lõi (Thủ tướng Chính phủ)",
+     "phien_ban": "20/2025/QĐ-TTg (hiệu lực 01/07/2025)",
+     "linh_vuc": "Đối chiếu dữ liệu của đề tài với danh mục", "co": TAG_CAN_KIEM_CHUNG_NGUON},
     {"ten": "Thông tư Bộ Y tế về nghiên cứu y sinh học",
      "phien_ban": "43/2024/TT-BYT (hiệu lực 01/02/2025, Điều 22)",
      "linh_vuc": "Đạo đức nghiên cứu y sinh tại Việt Nam",
