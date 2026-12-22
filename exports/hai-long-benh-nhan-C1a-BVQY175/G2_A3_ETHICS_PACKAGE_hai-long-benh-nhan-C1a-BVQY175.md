@@ -1,5 +1,5 @@
 # A3, HỒ SƠ ĐẠO ĐỨC & ĐĂNG KÝ NGHIÊN CỨU | hai-long-benh-nhan-C1a-BVQY175
-> Tạo tự động: 2026-12-22 17:11 | Theo Helsinki (WMA, bản sửa 2024) · ICH-GCP E6(R3) · TT43/2024/TT-BYT · Luật 91/2025/QH15
+> Tạo tự động: 2026-12-22 18:25 | Theo Helsinki (WMA, bản sửa 2024) · ICH-GCP E6(R3) · TT43/2024/TT-BYT · Luật 91/2025/QH15
 > [BẢN NHÁP TỰ ĐỘNG — DRAFT Phiên bản 1.0 chờ phê duyệt]
 > Cần bác sĩ/chủ nhiệm kiểm chứng, chỉnh sửa và ký trước khi nộp Hội đồng đạo đức.
 
@@ -116,7 +116,8 @@ TÓM TẮT ĐỀ CƯƠNG (DRAFT, ngôn ngữ hành chính)
 7. BẢO MẬT DỮ LIỆU:
  Phiếu khảo sát khuyết danh; thời gian chờ từ HIS ghép theo quy trình giả danh hóa có kiểm soát do Phòng CNTT/QLCL
  thực hiện; bảng đối chiếu do Phòng CNTT/QLCL giữ, chỉ dùng để ghép thời gian chờ
- và để thực hiện yêu cầu rút dữ liệu của người tham gia, hủy trong vòng 30 ngày sau khi hoàn tất đối chiếu và làm sạch; nhóm nghiên cứu chỉ nhận dữ liệu giả danh
+ và để thực hiện yêu cầu rút dữ liệu của người tham gia, giữ ít nhất 30 ngày kể từ ngày phát phiếu cuối cùng
+ của mẫu chính, sau đó hủy khi đã hoàn tất đối chiếu, làm sạch và xử lý xong mọi yêu cầu rút; nhóm nghiên cứu chỉ nhận dữ liệu giả danh
  hóa (ngày trong tuần, không có ngày theo lịch), bảo vệ như dữ liệu cá nhân theo Luật 91/2025/QH15; cơ sở dữ liệu
  lưu ngoài Khoa C1a do người giữ dữ liệu độc lập quản lý.
 
@@ -196,7 +197,7 @@ Chúng tôi trân trọng mời Ông/Bà tham gia một nghiên cứu về sự 
  - Tự điền một phiếu khảo sát không ghi họ tên tại khu vực chờ, mất khoảng 15–20 phút, một lần duy nhất ngay trong lượt khám hôm nay;
  - Bỏ phiếu khảo sát vào hòm phiếu kín.
  Ông/Bà không phải đến bệnh viện thêm lần nào và không phải làm thêm xét nghiệm hay thủ thuật nào.
- Phiếu khảo sát chỉ mang một mã nghiên cứu. Khi phát phiếu, điều tra viên ghi mã này cùng số thứ tự khám, ngày khám của Ông/Bà và giờ phát phiếu lên một phiếu ghép riêng, không ghi họ tên; cuối buổi, phiếu ghép được niêm phong và giao cho nhân viên được ủy quyền của Phòng Công nghệ thông tin/Quản lý chất lượng. Điều tra viên không giữ bản sao phiếu ghép, không tham gia mở hòm chứa phiếu do mình phát và không nhập số liệu. Nhân viên được ủy quyền của Phòng Công nghệ thông tin/Quản lý chất lượng dùng mã này để lấy từ hệ thống thông tin bệnh viện (HIS) một số thông tin về lượt khám của Ông/Bà: số phút chờ khám (tính từ lúc lấy số, và tính lại sau khi trừ khoảng thời gian trước giờ khoa bắt đầu gọi khám, trước giờ hẹn khám nếu có và giờ nghỉ trưa, kèm ghi nhận lượt chờ có rơi vào các khoảng này hay không), bàn khám (dưới dạng mã), ngày trong tuần và khung giờ khám (không chuyển ngày khám cụ thể), có làm xét nghiệm/chẩn đoán hình ảnh hay không và số quầy phải qua. Chỉ các thông tin này được chuyển cho nhóm nghiên cứu, kèm mã nghiên cứu. Nhóm nghiên cứu không nhận họ tên, số hồ sơ bệnh án hay thông tin về bệnh của Ông/Bà. Bảng đối chiếu mã do Phòng Công nghệ thông tin/Quản lý chất lượng giữ và hủy trong vòng 30 ngày sau khi hoàn tất đối chiếu và làm sạch số liệu.
+ Phiếu khảo sát chỉ mang một mã nghiên cứu. Khi phát phiếu, điều tra viên ghi mã này cùng số thứ tự khám, ngày khám của Ông/Bà và giờ phát phiếu lên một phiếu ghép riêng, không ghi họ tên; cuối buổi, phiếu ghép được niêm phong và giao cho nhân viên được ủy quyền của Phòng Công nghệ thông tin/Quản lý chất lượng. Điều tra viên không giữ bản sao phiếu ghép, không tham gia mở hòm chứa phiếu do mình phát và không nhập số liệu. Nhân viên được ủy quyền của Phòng Công nghệ thông tin/Quản lý chất lượng dùng mã này để lấy từ hệ thống thông tin bệnh viện (HIS) một số thông tin về lượt khám của Ông/Bà: số phút chờ khám (tính từ lúc lấy số, và tính lại sau khi trừ khoảng thời gian trước giờ khoa bắt đầu gọi khám, trước giờ hẹn khám nếu có và giờ nghỉ trưa, kèm ghi nhận lượt chờ có rơi vào các khoảng này hay không), bàn khám (dưới dạng mã), ngày trong tuần và khung giờ khám (không chuyển ngày khám cụ thể), có làm xét nghiệm/chẩn đoán hình ảnh hay không và số quầy phải qua. Chỉ các thông tin này được chuyển cho nhóm nghiên cứu, kèm mã nghiên cứu. Nhóm nghiên cứu không nhận họ tên, số hồ sơ bệnh án hay thông tin về bệnh của Ông/Bà. Bảng đối chiếu mã do Phòng Công nghệ thông tin/Quản lý chất lượng giữ ít nhất 30 ngày kể từ ngày khám của Ông/Bà, để Ông/Bà còn rút được số liệu nếu muốn (mục 6), rồi hủy.
 
 3. RỦI RO VÀ BẤT TIỆN CÓ THỂ XẢY RA
  Nghiên cứu chỉ hỏi ý kiến, không can thiệp vào việc khám chữa bệnh.
@@ -224,7 +225,7 @@ Chúng tôi trân trọng mời Ông/Bà tham gia một nghiên cứu về sự 
  - Thông tin cá nhân được bảo vệ theo Luật Bảo vệ dữ liệu cá nhân số 91/2025/QH15.
 
 6. QUYỀN TỰ NGUYỆN VÀ RÚT LUI
- Việc tham gia hoàn toàn tự nguyện. Nếu Ông/Bà không tham gia hoặc dừng giữa chừng, việc khám chữa bệnh và mọi quyền lợi của Ông/Bà tại Bệnh viện không bị ảnh hưởng. Ông/Bà có thể dừng bất cứ lúc nào trước khi bỏ phiếu vào hòm, không cần giải thích lý do. Sau khi đã bỏ phiếu vào hòm, trong thời gian Phòng Công nghệ thông tin/Quản lý chất lượng còn giữ bảng đối chiếu, Ông/Bà vẫn có thể rút số liệu của mình, không cần giải thích lý do: Ông/Bà gửi yêu cầu bằng văn bản tới phòng này, ghi ngày khám và số thứ tự khám. Phòng tra mã nghiên cứu và chỉ chuyển mã này cho người giữ dữ liệu độc lập để xóa; nhóm nghiên cứu và nhân viên Khoa C1a không được biết ai đã rút. Ông/Bà được phản hồi trong 02 ngày làm việc; số liệu được ngừng sử dụng trong 15 ngày và được xóa trong 20 ngày, kể từ ngày phòng nhận được yêu cầu. Bảng đối chiếu được hủy trong vòng 30 ngày sau khi hoàn tất đối chiếu và làm sạch số liệu; từ khi đó không còn cách xác định phiếu của từng người nên không thể rút riêng phiếu của Ông/Bà, và phòng sẽ thông báo điều này nếu Ông/Bà gửi yêu cầu sau thời điểm đó.
+ Việc tham gia hoàn toàn tự nguyện. Nếu Ông/Bà không tham gia hoặc dừng giữa chừng, việc khám chữa bệnh và mọi quyền lợi của Ông/Bà tại Bệnh viện không bị ảnh hưởng. Ông/Bà có thể dừng bất cứ lúc nào trước khi bỏ phiếu vào hòm, không cần giải thích lý do. Sau khi đã bỏ phiếu vào hòm, trong thời gian Phòng Công nghệ thông tin/Quản lý chất lượng còn giữ bảng đối chiếu, ít nhất là 30 ngày kể từ ngày khám hôm nay, Ông/Bà vẫn có thể rút số liệu của mình, không cần giải thích lý do. Ông/Bà nên giữ lại phiếu số thứ tự khám để dùng khi cần. Khi muốn rút, Ông/Bà mang giấy tờ tùy thân đến phòng này (nơi nhận, giờ nhận và điện thoại ở mục 7) và nộp yêu cầu bằng văn bản, ghi ngày khám và số thứ tự khám. Nếu mất phiếu số, phòng tìm lại số này theo ngày khám. Nếu Ông/Bà không tự viết được, nhân viên của phòng ghi giúp và đọc lại cho Ông/Bà nghe trước khi Ông/Bà ký hoặc điểm chỉ. Phòng tra mã nghiên cứu và chỉ chuyển mã này cho người giữ dữ liệu độc lập để xóa; nhóm nghiên cứu và nhân viên Khoa C1a không được biết ai đã rút. Văn bản yêu cầu được lưu riêng tại phòng và được hủy cùng bảng đối chiếu. Ông/Bà được phản hồi trong 02 ngày làm việc; số liệu được ngừng sử dụng trong 15 ngày và được xóa trong 20 ngày, kể từ ngày phòng nhận được yêu cầu. Khi đã hết thời hạn giữ nêu trên và đã hoàn tất đối chiếu, làm sạch số liệu, bảng đối chiếu được hủy trong vòng 30 ngày; từ khi đó không còn cách xác định phiếu của từng người nên không thể rút riêng phiếu của Ông/Bà, và phòng sẽ thông báo điều này nếu Ông/Bà gửi yêu cầu sau thời điểm đó.
 
 6c. BỒI THƯỜNG KHI CÓ TỔN HẠI
  Đây là nghiên cứu quan sát nguy cơ tối thiểu, không có thủ thuật hay can thiệp nào ngoài khám chữa bệnh thường quy. Nếu xảy ra tổn hại liên quan trực tiếp đến việc tham gia nghiên cứu, Bệnh viện Quân y 175 xử trí theo quy trình khám chữa bệnh thường quy; nghiên cứu không có bảo hiểm riêng.
@@ -233,6 +234,7 @@ Chúng tôi trân trọng mời Ông/Bà tham gia một nghiên cứu về sự 
  Thắc mắc về nghiên cứu: BS.CKI Nguyễn Hà Luân, Khoa Khám bệnh C1a
    Điện thoại: [PII — điền ở bản nộp ngoài hệ thống]
  Yêu cầu rút số liệu sau khi đã bỏ phiếu (mục 6): Phòng Công nghệ thông tin/Quản lý chất lượng, Bệnh viện Quân y 175
+   Nơi nhận, giờ nhận: [điền khi Phòng xác nhận bằng văn bản]
    Điện thoại: [PII — điền ở bản nộp ngoài hệ thống]
  Thắc mắc về quyền của người tham gia nghiên cứu: Hội đồng Y đức Bệnh viện Quân y 175
    Điện thoại: [PII — điền ở bản nộp ngoài hệ thống]
@@ -348,11 +350,11 @@ Signature of person obtaining consent: _______________  Date: ___/___/______
 - **Nhập liệu:** Nhập kép toàn bộ phiếu, người nhập không thuộc Khoa C1a, có luật kiểm tra khoảng giá trị và logic; phiếu đồng ý không nhập vào cơ sở dữ liệu phân tích _(nguồn: đề cương nộp 4.7 bước 11 + Bảng 4.6)_
 - **Kiểm chứng chất lượng thu thập:** Mở hòm phiếu bằng tổ hai người (một điều tra viên ngoài khoa và một đại diện Phòng Kế hoạch tổng hợp hoặc Phòng QLCL), lập biên bản; kiểm tra ngẫu nhiên việc tuân thủ quy trình chọn mẫu, phát và thu phiếu _(nguồn: đề cương nộp 4.7 bước 10 + Bảng 4.6)_
 - **Ghép dữ liệu từ nguồn khác:** Mốc thời gian chờ và số liệu tổng hợp người bỏ về do Phòng CNTT/QLCL trích xuất từ HIS/eHospital, ghép với phiếu qua mã bàn khám giả danh _(nguồn: đề cương nộp 4.6.3; G1 data_collection_method)_
-- **Bảng nối / đối chiếu mã:** Bảng đối chiếu do Phòng CNTT/QLCL giữ, hủy trong vòng 30 ngày sau khi hoàn tất đối chiếu và làm sạch số liệu, sau khi đã xử lý xong mọi yêu cầu rút dữ liệu nhận được, có biên bản hủy; chỉ dùng để ghép thời gian chờ và để thực hiện yêu cầu rút dữ liệu của người tham gia _(nguồn: đề cương nộp 2.6.4.3 bước 5; phiếu thông tin G2)_
+- **Bảng nối / đối chiếu mã:** Bảng đối chiếu do Phòng CNTT/QLCL giữ ít nhất 30 ngày kể từ ngày phát phiếu cuối cùng của mẫu chính; khi đã hết thời hạn này, đã hoàn tất đối chiếu, làm sạch số liệu và đã xử lý xong mọi yêu cầu rút nhận được thì hủy trong vòng 30 ngày, có biên bản hủy; chỉ dùng để ghép thời gian chờ và để thực hiện yêu cầu rút dữ liệu của người tham gia _(nguồn: đề cương nộp 2.6.4.3 bước 5; phiếu thông tin G2)_
 - **Thời hạn lưu trữ:** Không ấn định số năm; lưu trong thời gian cần cho mục đích nghiên cứu (phân tích, công bố kết quả, kiểm tra xác minh kết quả đã công bố), rà soát khi công bố và mỗi năm một lần, hết mục đích thì hủy _(nguồn: quyết định chủ nhiệm 19/12/2026; Luật 91/2025/QH15 Điều 3 khoản 3; CIOMS 2016 Hướng dẫn 12; đề cương nộp 6.5; phiếu thông tin G2)_
 - **Hủy dữ liệu:** Phiếu giấy hủy bằng máy hủy tài liệu, tệp điện tử xóa an toàn, có biên bản _(nguồn: đề cương nộp 6.5)_
 - **Mã hoá câu hỏi mở:** Câu hỏi mở do hai người không thuộc Khoa C1a mã hóa độc lập; bất đồng do người thứ ba ngoài khoa phân xử; chủ nhiệm không tham gia _(nguồn: đề cương nộp 4.7 bước 11 + Bảng 4.6)_
-- **Khác:** Rút dữ liệu theo yêu cầu: khi bảng đối chiếu chưa hủy, người tham gia gửi yêu cầu tới Phòng CNTT/QLCL; phòng chỉ chuyển mã nghiên cứu cho người giữ dữ liệu độc lập để xóa khỏi cơ sở dữ liệu, nhật ký và bản sao lưu; giám sát chất lượng hủy phiếu giấy; có biên bản; tổng số phiếu rút ghi ở _so-rut-du-lieu.csv _(nguồn: đề cương nộp 2.6.4.3 bước 6; phiếu thông tin G2 mục 6; quyết định chủ nhiệm 22/12/2026)_
+- **Khác:** Rút dữ liệu theo yêu cầu: khi bảng đối chiếu chưa hủy, người tham gia gửi yêu cầu tới Phòng CNTT/QLCL; phòng chỉ chuyển mã nghiên cứu cho người giữ dữ liệu độc lập để xóa khỏi cơ sở dữ liệu, nhật ký, bản sao lưu và tệp HIS đã nhận; giám sát chất lượng cùng xác nhận mã và hủy phiếu giấy; có biên bản; tổng số phiếu rút ghi ở _so-rut-du-lieu.csv _(nguồn: đề cương nộp 2.6.4.3 bước 6; phiếu thông tin G2 mục 6; quyết định chủ nhiệm 22/12/2026)_
 
 ```
 KẾ HOẠCH QUẢN LÝ DỮ LIỆU, Cấp IRB
@@ -383,7 +385,7 @@ KẾ HOẠCH QUẢN LÝ DỮ LIỆU, Cấp IRB
  đồng ý (ICF) ký tên lưu tách biệt vật lý, không ghép với phiếu (đề cương §4.11)
  Ghép HIS: nhân sự được uỷ quyền của Phòng CNTT/QLCL trích hai mốc thời gian và giữ bảng ghép mã nghiên cứu ↔
  lượt khám; nhóm nghiên cứu chỉ nhận mã nghiên cứu kèm các trường vận hành không định danh trực tiếp nêu trên
- (dữ liệu giả danh hóa, chưa phải dữ liệu đã khử nhận dạng, bảo vệ như dữ liệu cá nhân); bảng ghép huỷ trong 30 ngày, có nhật ký huỷ
+ (dữ liệu giả danh hóa, chưa phải dữ liệu đã khử nhận dạng, bảo vệ như dữ liệu cá nhân); bảng ghép giữ ít nhất 30 ngày kể từ ngày phát phiếu cuối cùng của mẫu chính rồi huỷ, có nhật ký huỷ
  (đề cương §4.6.3, §4.11, §6.5)
  Ngưỡng k-ẩn danh: ≥5 (nhóm nhỏ sẽ nhóm lại trước công bố)
 
@@ -394,7 +396,8 @@ KẾ HOẠCH QUẢN LÝ DỮ LIỆU, Cấp IRB
  Người giữ dữ liệu: một nhân sự của Phòng CNTT hoặc Phòng QLCL được đơn vị cử bằng văn bản, không thuộc Khoa
  C1a, không tham gia thu thập số liệu và khác nhân sự giữ phiếu ghép, bảng đối chiếu; sinh mã nghiên cứu,
  lưu trữ cơ sở dữ liệu, phiếu khảo sát đã điền và bản sao lưu, cấp quyền truy cập theo bảng phân quyền,
- lưu nhật ký truy cập, xóa bản ghi theo mã nghiên cứu khi có yêu cầu rút dữ liệu
+ lưu nhật ký truy cập, xóa bản ghi theo mã nghiên cứu khi có yêu cầu rút dữ liệu, có giám sát chất lượng
+ cùng xác nhận mã
  Bảo mật: AES-256 · mật khẩu cấp người dùng · VPN (nếu từ xa)
  Sao lưu: hằng tuần, 2 bản độc lập, do người giữ dữ liệu độc lập quản lý
  Thời gian lưu: trong thời gian cần cho mục đích nghiên cứu, không ấn định số năm, rà soát khi công bố và mỗi năm một lần
@@ -420,8 +423,8 @@ KẾ HOẠCH QUẢN LÝ DỮ LIỆU, Cấp IRB
  Quy trình: theo qui định của đơn vị
 
 7. CUỐI NGHIÊN CỨU:
- ∎ Phiếu ghép, bảng đối chiếu và bảng khóa mã bàn khám: Phòng CNTT/QLCL hủy trong vòng 30 ngày sau khi
-   hoàn tất đối chiếu và làm sạch số liệu, sau khi đã xử lý xong mọi yêu cầu rút dữ liệu nhận được (bảng khóa mã bàn khám hủy cùng bảng đối chiếu cuối cùng), có biên bản
+ ∎ Phiếu ghép, bảng đối chiếu và bảng khóa mã bàn khám: Phòng CNTT/QLCL giữ ít nhất 30 ngày kể từ ngày phát phiếu cuối cùng
+   của mẫu chính; hủy trong vòng 30 ngày khi đã hết thời hạn này, đã hoàn tất đối chiếu, làm sạch số liệu và đã xử lý xong mọi yêu cầu rút nhận được (bảng khóa mã bàn khám hủy cùng bảng đối chiếu cuối cùng), có biên bản
  ∎ Bộ số liệu giả danh hóa, phiếu giấy và bản sao lưu: lưu trong thời gian cần cho mục đích nghiên cứu (rà soát khi công bố
    và mỗi năm một lần); hết mục đích thì phiếu giấy hủy bằng máy hủy tài liệu, tệp điện tử và bản sao lưu xóa an toàn, có biên bản (người giữ dữ liệu độc lập thực hiện)
 ---

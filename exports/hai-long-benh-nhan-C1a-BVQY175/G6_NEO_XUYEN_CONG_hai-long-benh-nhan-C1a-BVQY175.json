@@ -1,10 +1,10 @@
 {
  "dan_xuat": [
   {
-   "bam": "0275637a655a8a87",
-   "ly_do": "Quyết định chủ nhiệm 22/12/2026 «Duyệt sửa cả 3 điiêrm trong 2 đề cương»: phiếu rút theo yêu cầu được cộng vào số phiếu nộp (đếm ở _so-rut-du-lieu.csv, khoá so_phieu_rut) — đặc tả MO_dap_ung đã khai tep_rut và khoa_rut, bản nộp đã sửa cùng câu; không đổi phân tích nào khác",
+   "bam": "c750f53b62cd13cb",
+   "ly_do": "Chỉ thêm vào câu thời điểm phân tích cuối (Gamble 14, SAP §19) quy tắc xét đủ 1.000 phiếu tại thời điểm dừng thu và không thu bù phiếu rút sau đó, theo quyết định chủ nhiệm 22/12/2026 «Duyệt sửa cả 3 điiêrm trong 2 đề cương» và phản biện độc lập cùng ngày (điểm P14); không phân tích nào của đặc tả đổi; bản kế hoạch để nộp đã thêm đúng câu này",
    "ngay_soat": "2026-12-22",
-   "sap": "0444bd8c76ea6749",
+   "sap": "b1d4951803cb41ff",
    "tep": "KE_HOACH_PHAN_TICH_THONG_KE_hai-long-benh-nhan-C1a-BVQY175.md"
   }
  ],
@@ -1498,7 +1498,7 @@
    "18f39919d53b3f29",
    "e52b844300f8bc43",
    "a590cd8363715b7e",
-   "3363c7bbe047232f",
+   "c7292b6379cb273d",
    "c0ba62fbb3e1a051",
    "7971f777d1808518",
    "33eec84ca14378ad",
@@ -1644,7 +1644,12 @@
    "fa9443e47c754d16"
   ]
  },
- "sap_soat": {},
+ "sap_soat": {
+  "§19": {
+   "ly_do": "Chỉ thêm vào câu thời điểm phân tích cuối (Gamble 14, SAP §19) quy tắc xét đủ 1.000 phiếu tại thời điểm dừng thu và không thu bù phiếu rút sau đó, theo quyết định chủ nhiệm 22/12/2026 «Duyệt sửa cả 3 điiêrm trong 2 đề cương» và phản biện độc lập cùng ngày (điểm P14); không phân tích nào của đặc tả đổi; bản kế hoạch để nộp đã thêm đúng câu này",
+   "ngay_soat": "2026-12-22"
+  }
+ },
  "schema": "neo_xuyen_cong/v1",
  "study": "hai-long-benh-nhan-C1a-BVQY175"
 }
