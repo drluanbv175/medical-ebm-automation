@@ -40,7 +40,7 @@ path,sha256,size_bytes
 
 .claude/agents/dieu-phoi-g4.md,03a5fbf3c0cb3062e5ddc1bb2b9839cf566edca1138a8c0043c3cf71cfc515d7,32797
 
-.claude/agents/dieu-phoi-g5.md,0858cb8eaf7a29b650b08dc9dba6b218a4e9693d322a0322ee5b9e5dc33a0d32,34049
+.claude/agents/dieu-phoi-g5.md,799b3f8d88d8f44f8e0c3733cd5ea843b2763c6585d90c78e3f012dbcd7af0d6,34330
 
 .claude/agents/dieu-phoi-g6.md,d2f906e49ec23cc505c1be67ca6165572f1a77fdeff3a8f58c8906b42fd932a0,38385
 
@@ -52,7 +52,7 @@ path,sha256,size_bytes
 
 .claude/agents/dieu-phoi-lam-sang.md,02820231f7dc6ce7505151d4a9e171f9608e21f25be43cebc8a3eb083a0dff00,41712
 
-.claude/agents/dieu-phoi-nghien-cuu.md,ff2637aff642365b510b0ebf289bba0c0e6d52e1aa016878bb0a8ac94857c761,181925
+.claude/agents/dieu-phoi-nghien-cuu.md,78b21d52195216c86684297bac2fa3f443b292a2dfd23a059de2975d3daf56e8,182103
 
 .claude/agents/du-phong-tam-soat.md,327b1f48fe71244f631bf2b9a804e463bc3ade68a860201e44d55d47ff2de983,21628
 
@@ -94,7 +94,7 @@ path,sha256,size_bytes
 
 .claude/agents/pico-lam-sang.md,f5e105b48421c24edc3c3e952f551e5260f2d38d04cc6230c3cc501a5b22c328,18093
 
-.claude/agents/quan-ly-du-lieu.md,4a4cfe6e840a734e7da4b4232298e076f6fca1ed7d4e96ab07cd407fce0560b4,63078
+.claude/agents/quan-ly-du-lieu.md,33d63a1bf21ccdedd8c0e4d424ef78f306aefa0527df5934eb1d1d092c0b89db,64057
 
 .claude/agents/quan-ly-khang-dong.md,95ce195ce5514d0b6f18544591762a4b76630e2c223c4a451b3bf6ac4d833701,29500
 

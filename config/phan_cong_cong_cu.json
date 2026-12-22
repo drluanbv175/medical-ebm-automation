@@ -2437,6 +2437,21 @@
     "tong:kiem_chung": "CSV dạng dài tự kiểm bằng lệnh xoay của bien_phai_sinh và so từng ô với bảng rộng trước khi ghi"
    }
   },
+  "so_lieu_kem.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "quan-ly-du-lieu",
+   "cong": ["G5", "G6"],
+   "nhiem_vu": ["G5-T1"],
+   "viec": "tệp số liệu đi kèm bộ dữ liệu chính mà SAP đọc thêm (sổ khung mẫu, sổ chọn mẫu và từ chối, số tổng hợp HIS, bản trích lại): đọc danh sách từ đặc tả, kiểm cột/số liệu/định danh trước khi khoá, nhận tệp vào đúng chỗ, gắn băm bản khoá",
+   "nguoi_dung_phu": ["dieu-phoi-nghien-cuu", "phan-tich-thong-ke"],
+   "nguoi_kiem": ["dieu-phoi-g5"],
+   "chot_kiem": ["tests/test_so_lieu_kem_20261222.py", "tools/lock_analysis_dataset.py"],
+   "nguyen_tac": {
+    "tong:dat_chuan": "thiếu hoặc chưa đạt một tệp thì không khoá được dữ liệu",
+    "nt:tai_lap": "bản khoá ghi SHA-256 từng tệp; tệp đổi sau khi khoá thì từ chối phân tích",
+    "nt:ton_trong": "quét định danh bằng đúng bộ quét của cổng tiếp nhận"
+   }
+  },
   "nhat_quan_xuyen_cong.py": {
    "pham_vi": "nghien_cuu",
    "chu": "dieu-phoi-nghien-cuu",

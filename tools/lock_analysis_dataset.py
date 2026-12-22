@@ -50,6 +50,7 @@ import clean_research_dataset as CLEAN  # noqa: E402
 import g5_quality_gate as G5Q  # noqa: E402
 import gate_contract as GC  # noqa: E402
 import import_real_dataset as RDI  # noqa: E402
+import so_lieu_kem as SLK  # noqa: E402
 
 LOCKED_STATUS = "LOCKED_FOR_ANALYSIS"
 BLOCKED_STATUS = "BLOCKED_DATA_LOCK_REQUIREMENTS"
@@ -712,6 +713,10 @@ def lock_dataset(
     if str(GC.resolve_design_code(out_dir, default="")[0] or "").strip().lower() == "qualitative":
         blockers.extend(f"transcript_manifest: {v}"
                         for v in G5Q.danh_gia_transcript(out_dir, clean_data)["issues"])
+    # 22/12/2026 (diễn tập trọn chuỗi BTM): tệp số liệu mà SAP đọc thêm (sổ khung mẫu, sổ chọn mẫu, số HIS, bản trích
+    # lại) phải có và đạt NGAY lúc khoá, được gắn băm vào bản khoá — đưa vào sau thì phân tích đọc số chưa được khoá.
+    kem = SLK.danh_gia(out_dir)
+    blockers.extend(f"so_lieu_kem: {ly_do}" for ly_do in kem["loi"])
 
     manifest: Dict[str, Any] = {
         "kind": "analysis_dataset_lock_manifest",
@@ -749,6 +754,7 @@ def lock_dataset(
         "transcript_manifest_sha256": (
             RDI._sha256_file(transcript_path) if transcript_path.exists() else None
         ),
+        SLK.KHOA_MANIFEST: {rel: m["sha256"] for rel, m in kem["tep"].items() if m["sha256"]},
         "raw_sha256": provenance.get("raw_sha256"),
         "provenance": provenance,
         "upstream_approvals": {

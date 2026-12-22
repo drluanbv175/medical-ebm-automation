@@ -240,7 +240,8 @@ class NguCanh:
     def __init__(self, study: str, *, exports: Optional[Path] = None, topic: Optional[str] = None,
                  du_lieu: Optional[Path] = None, du_lieu_2: Optional[Path] = None,
                  giai_truy_van: Optional[Path] = None, so: Optional[SoBienNhan] = None,
-                 chay: Callable[..., Tuple[int, str]] = chay_that, duyet_chi: Optional[DuyetChi] = None):
+                 chay: Callable[..., Tuple[int, str]] = chay_that, duyet_chi: Optional[DuyetChi] = None,
+                 tep_kem: Sequence[Path] = ()):
         if not re.fullmatch(r"[A-Za-z0-9._-]+", study) or study in (".", ".."):
             raise ValueError("--study chỉ nhận chữ không dấu, số và ._-")
         self.study = study
@@ -253,6 +254,7 @@ class NguCanh:
         self.so = so or SoBienNhan(BASE / "state" / "xuyen_suot" / f"{study}.json")
         self.chay = chay
         self.duyet_chi = duyet_chi
+        self.tep_kem = list(tep_kem)
 
     def tep(self, ten: str) -> Path:
         return self.out / ten.format(study=self.study)
@@ -371,6 +373,12 @@ class NguCanh:
             return [f"công thức biến phái sinh: {str(exc)[:240]}"], 0
         return ([f"công thức biến {t}: {v}" for t, v in list(kq.loi.items())[:6]],
                 len({b.goc for b in bien if kq.trang_thai[b.ten] in ("CHUA_DUYET", "HET_HIEU_LUC", "SAI_DANG")}))
+
+    def thieu_tep_kem(self) -> List[str]:
+        """Tệp số liệu đi kèm mà đặc tả phân tích đọc thêm nhưng chưa có hoặc chưa đạt (kèm cột cần có)."""
+        import so_lieu_kem as SLK  # noqa: PLC0415
+
+        return SLK.mo_ta_can(self.out)
 
     def kiem_truoc_du_lieu(self) -> Tuple[List[str], List[str]]:
         """Điều gì sẽ chặn phân tích sau khi có dữ liệu — đo NGAY từ bây giờ, không để lộ ra khi dữ liệu đã khoá.
@@ -697,6 +705,13 @@ def buoc_g5(ctx: NguCanh, chuoi: Dict[str, Any]) -> Optional[Buoc]:
             return Buoc("G5.nhan", "G5", MAY, "kiểm và tiếp nhận dữ liệu", lenh, dau_vao=[ctx.du_lieu],
                         dau_ra=[ctx.out / "DATA_INTAKE_manifest.json"])
         tiep = ctx.meta().get("real_data_intake") or {}
+    for p in ctx.tep_kem:
+        if not Path(p).is_file():
+            return Buoc("G5.tep", "G5", NGUOI, "không thấy tệp dữ liệu", chi_tiet=[str(p)])
+        ma = f"G5.nhan_kem:{Path(p).name}"
+        if ctx.so.cu(ma, [p]) is not False:
+            return Buoc(ma, "G5", MAY, "kiểm và nhận tệp số liệu đi kèm",
+                        ["so_lieu_kem.py", "nhan", "--study", s, "--tep", str(p)], dau_vao=[p])
     tho = Path(str(tiep.get("raw_readonly_path") or ""))
     tho = tho if tho.is_absolute() else ctx.out / tho
     if not tiep.get("raw_readonly_path") or not tho.is_file():
@@ -717,7 +732,9 @@ def buoc_g5(ctx: NguCanh, chuoi: Dict[str, Any]) -> Optional[Buoc]:
                               "chưa dựng được mẫu Excel khớp từ điển hiện tại — dùng tệp CSV",
                               "một tệp (Excel, SPSS hoặc CSV): " + dong_lenh(
                                   ["chay_xuyen_suot.py", "chay", "--study", s, "--du-lieu", "<TỆP>"]),
-                              "nhập kép: thêm --du-lieu-lan-2 '<TỆP LẦN 2>' để so từng ô trước khi nhận", *nhac])
+                              "nhập kép: thêm --du-lieu-lan-2 '<TỆP LẦN 2>' để so từng ô trước khi nhận",
+                              *(f"kế hoạch phân tích cần thêm tệp (đưa vào bằng --tep-kem '<TỆP>', trước khi khoá): {x}"
+                                for x in ctx.thieu_tep_kem()), *nhac])
 
     bc = _doc_json(ctx.out / "DATA_CLEANING_report.json")
     if not bc or bc.get("source_sha256") != bam(tho) or bc.get("dictionary_sha256") != bam(td) or (
@@ -734,6 +751,11 @@ def buoc_g5(ctx: NguCanh, chuoi: Dict[str, Any]) -> Optional[Buoc]:
                               f"trạng thái làm sạch: {bc.get('status')}",
                               "sửa ở tệp nguồn rồi đưa lại bằng --du-lieu, hoặc ghi quyết định từng truy vấn vào tệp "
                               "và thêm --giai-truy-van '<TỆP>'"])
+    kem = ctx.thieu_tep_kem()
+    if kem:
+        return Buoc("G5.tep_kem", "G5", NGUOI, "đưa thêm tệp số liệu mà kế hoạch phân tích cần — phải khoá cùng dữ "
+                    "liệu, đưa vào sau khi khoá thì không được dùng", chi_tiet=[*kem, dong_lenh(
+                        ["chay_xuyen_suot.py", "chay", "--study", s, "--tep-kem", "<TỆP>"])])
     thieu = ctx.con_thieu_truoc_khoa()
     if thieu:
         return Buoc("G5.van_hanh", "G5", NGUOI, "bổ sung dữ kiện vận hành thật (sao lưu, quyền truy cập, nhật ký…) để "
@@ -1036,6 +1058,9 @@ def sau_khi_chay(ctx: NguCanh, b: Buoc, ma: int, ra: str) -> Optional[Buoc]:
                     "đã tính vào mức chi đã duyệt)", chi_tiet=_duoi(ra, 8))
     if b.ma == "GIAY.goi_ky":
         return _goi_ky_hong(ctx, b, ma, ra)
+    if b.ma.startswith("G5.nhan_kem"):
+        return Buoc(b.ma, b.cong, NGUOI, "tệp số liệu đi kèm chưa nhận được: sửa theo lý do rồi đưa lại",
+                    chi_tiet=_duoi(ra, 8))
     if b.ma == "G5.so_sanh":
         nguong, do = ctx.sai_nhap_lieu()
         if do and do.get("ty_le") is not None and nguong.get("ty_le") is not None:
@@ -1136,6 +1161,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         if ten == "chay":
             p.add_argument("--du-lieu", type=Path, help="dữ liệu đã khử định danh (.xlsx/.sav/.csv)")
             p.add_argument("--du-lieu-lan-2", type=Path, help="bản nhập lần 2 (nhập kép) để so từng ô")
+            p.add_argument("--tep-kem", type=Path, action="append", default=[],
+                           help="tệp số liệu đi kèm mà SAP cần (sổ khung mẫu, bản trích lại…); lặp lại cho từng tệp")
             p.add_argument("--giai-truy-van", type=Path, help="tệp quyết định từng truy vấn dữ liệu")
             p.add_argument("--duyet-chi", metavar="LỜI",
                            help="nguyên văn lời bác sĩ duyệt chi phản biện G8 bằng Claude API, có mức USD")
@@ -1146,7 +1173,9 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         tep = {k: (Path(v).expanduser().resolve() if v else None) for k, v in (
             ("du_lieu", getattr(a, "du_lieu", None)), ("du_lieu_2", getattr(a, "du_lieu_lan_2", None)),
             ("giai_truy_van", getattr(a, "giai_truy_van", None)))}
-        ctx = NguCanh(a.study, topic=a.topic, duyet_chi=DuyetChi.doc(getattr(a, "duyet_chi", None)), **tep)
+        kem = [Path(p).expanduser().resolve() for p in getattr(a, "tep_kem", None) or []]
+        ctx = NguCanh(a.study, topic=a.topic, tep_kem=kem,
+                      duyet_chi=DuyetChi.doc(getattr(a, "duyet_chi", None)), **tep)
     except ValueError as exc:
         ap.error(str(exc))
     if a.lenh != "chay" and not ctx.out.is_dir():

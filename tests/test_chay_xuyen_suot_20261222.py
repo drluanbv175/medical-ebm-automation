@@ -420,6 +420,57 @@ def test_thieu_van_hanh_bao_truoc_lenh_khoa(ctx):
     assert ctx.buoc().ma == "G5.van_hanh"
 
 
+def _can_so_khung(c):
+    c.ghi("G6_DAC_TA_SAP.json", {"phan_tich": [{"id": "P1", "tham_so": {"cau_hinh": {
+        "tep_khung": "so_khung_mau.csv", "khoa_khung": "N"}}}]})
+
+
+def test_tep_so_lieu_kem_doi_tu_luc_dua_du_lieu(ctx):
+    _du_dau_g5(ctx)
+    _can_so_khung(ctx)
+    ctx.ghi(f"nhap_lieu/MAU_NHAP_LIEU_{MA}.xlsx")
+    b = ctx.buoc()
+    assert b.ma == "G5.du_lieu" and any("--tep-kem" in x and "so_khung_mau.csv" in x for x in b.chi_tiet)
+
+
+def test_thieu_tep_so_lieu_kem_thi_khong_moi_khoa(ctx):
+    _da_nhan(_du_dau_g5(ctx))
+    _can_so_khung(ctx)
+    ctx.thieu_khoa = ["hồ sơ vận hành: backup"]
+    b = ctx.buoc()
+    assert (b.ma, b.loai) == ("G5.tep_kem", CXS.NGUOI) and "so_khung_mau.csv" in b.chi_tiet[0]
+    ctx.ghi("so_khung_mau.csv", "chi_so,gia_tri\nN,42\n")
+    assert ctx.buoc().ma == "G5.van_hanh"
+
+
+def test_dua_tep_kem_thi_may_tu_nhan(ctx, tmp_path):
+    _da_nhan(_du_dau_g5(ctx))
+    _can_so_khung(ctx)
+    tep = tmp_path / "so_khung_mau.csv"
+    ctx.tep_kem = [tep]
+    assert (ctx.buoc().ma, ctx.buoc().loai) == ("G5.tep", CXS.NGUOI)
+    tep.write_text("chi_so,gia_tri\nN,42\n", encoding="utf-8", newline="\n")
+
+    def chay(lenh):
+        ctx.da_goi.append(lenh)
+        ctx.ghi("so_khung_mau.csv", tep.read_text(encoding="utf-8"))
+        return 0, ""
+
+    ctx.chay = chay
+    b, _ = CXS.chay_chuoi(ctx, bao=lambda _x: None)
+    assert b.ma == "G5.khoa" and ctx.da_goi == [["so_lieu_kem.py", "nhan", "--study", MA, "--tep", str(tep)]]
+
+
+def test_tep_kem_bi_tu_choi_thi_neu_ly_do(ctx, tmp_path):
+    _da_nhan(_du_dau_g5(ctx))
+    tep = tmp_path / "la.csv"
+    tep.write_text("a\n", encoding="utf-8", newline="\n")
+    ctx.tep_kem = [tep]
+    ctx.chay = lambda lenh: (3, "⛔ la.csv chưa đạt: thiếu cột: gia_tri")
+    b, _ = CXS.chay_chuoi(ctx, bao=lambda _x: None)
+    assert b.loai == CXS.NGUOI and "thiếu cột: gia_tri" in b.chi_tiet[0]
+
+
 def test_con_truy_van_thi_nguoi_giai_quyet(ctx):
     _da_nhan(_du_dau_g5(ctx), ready_for_lock=False, open_query_count=3)
     b = ctx.buoc()
@@ -641,7 +692,7 @@ def test_tham_tra_loi_thi_chi_goi_lai_lop_tham_tra(ctx):
 def test_luot_goi_hong_thi_dung_khong_goi_lap(ctx):
     _g8(ctx, duyet="tối đa 9 USD", ma_goi=2, bao_cao=None)
     b, _ = CXS.chay_chuoi(ctx, bao=lambda _x: None)
-    assert b.loai == CXS.LOI and sum("--goi-api" in x[0] for x in ctx.da_goi) == 1
+    assert b.loai == CXS.LOI and "không xong" in b.viec and sum("--goi-api" in x[0] for x in ctx.da_goi) == 1
     assert ctx.so.da_chi(ctx.duyet_chi) == 1.5
 
 

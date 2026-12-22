@@ -75,7 +75,9 @@ TOOLS = Path(__file__).resolve().parent
 BASE = TOOLS.parent
 if str(TOOLS) not in sys.path:
     sys.path.insert(0, str(TOOLS))
+import so_lieu_kem as SLK  # noqa: E402 — tệp số liệu đi kèm: một nơi khai khoá tệp, một luật «đúng bản đã khoá»
 
+KHOA_TEP = SLK.KHOA_TEP
 CAN_KIEM = "Cần bác sĩ kiểm chứng."
 Z = 1.959963984540054
 TEN_RE = re.compile(r"^[A-Za-z.][A-Za-z0-9_]*$")
@@ -232,7 +234,7 @@ def kiem_cau_hinh(loai: Any, ch: Any) -> List[str]:
     if loai == "firth" and isinstance(sl, int) and not isinstance(sl, bool) and 1 <= sl < 200:
         # cùng sàn với firth_bootstrap_cum của engine: KTC bách phân vị 2,5 %/97,5 % cần đủ lần lặp ở hai đuôi
         loi.append(f"cau_hinh.so_lap: {sl} — KTC bootstrap bách phân vị 95 % cần ít nhất 200 lần lặp")
-    for k in ("tep_khung", "tep_so", "tep_n_tang", "tep_bo_ve", "tep_a", "tep_b"):
+    for k in KHOA_TEP:
         if k in ch:
             loi += _kiem_tep(ch[k], f"cau_hinh.{k}")
     if "x_phan_loai" in ch and not isinstance(ch["x_phan_loai"], bool):
@@ -1272,6 +1274,9 @@ def tep_de_tai(d: Path, rel: str) -> Path:
         raise TuChoi(f"tệp đầu vào phải nằm trong thư mục đề tài: {rel}")
     if not p.is_file():
         raise KhongDoDuoc(f"chưa có tệp đầu vào {rel} (số liệu thực địa sau chấp thuận đạo đức)")
+    lech = SLK.lech_ban_khoa(d, rel)
+    if lech:
+        raise TuChoi(lech)
     return p
 
 

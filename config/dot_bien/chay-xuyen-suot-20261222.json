@@ -504,6 +504,166 @@
    "cu": "        if ma == 1 and b.dau_ra[0].is_file():",
    "moi": "        if True:",
    "test": "tests/test_chay_xuyen_suot_20261222.py"
+  },
+  {
+   "ma": "SLK-KHOA-CHAN",
+   "chot": "[số liệu đi kèm] thiếu tệp số liệu đi kèm thì không khoá dữ liệu",
+   "tep": "tools/lock_analysis_dataset.py",
+   "cu": "    blockers.extend(f\"so_lieu_kem: {ly_do}\" for ly_do in kem[\"loi\"])",
+   "moi": "    _ = kem[\"loi\"]",
+   "test": "tests/test_so_lieu_kem_20261222.py"
+  },
+  {
+   "ma": "SLK-KHOA-BAM",
+   "chot": "[số liệu đi kèm] bản khoá ghi băm từng tệp đi kèm",
+   "tep": "tools/lock_analysis_dataset.py",
+   "cu": "{rel: m[\"sha256\"] for rel, m in kem[\"tep\"].items() if m[\"sha256\"]}",
+   "moi": "{}",
+   "test": "tests/test_so_lieu_kem_20261222.py"
+  },
+  {
+   "ma": "SLK-G6-TU-CHOI",
+   "chot": "[số liệu đi kèm] phân tích từ chối tệp khác bản khoá",
+   "tep": "tools/phan_tich_sap_bo_sung.py",
+   "cu": "    lech = SLK.lech_ban_khoa(d, rel)",
+   "moi": "    lech = None",
+   "test": "tests/test_so_lieu_kem_20261222.py"
+  },
+  {
+   "ma": "SLK-LECH-BAM",
+   "chot": "[số liệu đi kèm] tệp đổi sau khoá bị phát hiện",
+   "tep": "tools/so_lieu_kem.py",
+   "cu": "    return None if bam(Path(d) / rel) == cu else f\"{rel} đã đổi",
+   "moi": "    return None if cu else f\"{rel} đã đổi",
+   "test": "tests/test_so_lieu_kem_20261222.py"
+  },
+  {
+   "ma": "SLK-THIEU-COT",
+   "chot": "[số liệu đi kèm] tệp đi kèm phải đủ cột",
+   "tep": "tools/so_lieu_kem.py",
+   "cu": "    if thieu:\n        return [\"thiếu cột: \"",
+   "moi": "    if False:\n        return [\"thiếu cột: \"",
+   "test": "tests/test_so_lieu_kem_20261222.py"
+  },
+  {
+   "ma": "SLK-CHUA-SO",
+   "chot": "[số liệu đi kèm] tệp chỉ có tiêu đề chưa phải số liệu",
+   "tep": "tools/so_lieu_kem.py",
+   "cu": "    if not dong:\n        return [\"mới có",
+   "moi": "    if False:\n        return [\"mới có",
+   "test": "tests/test_so_lieu_kem_20261222.py"
+  },
+  {
+   "ma": "SLK-MOT-DONG",
+   "chot": "[số liệu đi kèm] bản trích lại mỗi hồ sơ một dòng",
+   "tep": "tools/so_lieu_kem.py",
+   "cu": "        if \"\" in ma or len(set(ma)) != len(ma):",
+   "moi": "        if \"\" in ma:",
+   "test": "tests/test_so_lieu_kem_20261222.py"
+  },
+  {
+   "ma": "SLK-MA-TRONG",
+   "chot": "[số liệu đi kèm] bản trích lại không có mã trống",
+   "tep": "tools/so_lieu_kem.py",
+   "cu": "        if \"\" in ma or len(set(ma)) != len(ma):",
+   "moi": "        if len(set(ma)) != len(ma):",
+   "test": "tests/test_so_lieu_kem_20261222.py"
+  },
+  {
+   "ma": "SLK-DINH-DANH",
+   "chot": "[số liệu đi kèm] quét định danh tệp đi kèm",
+   "tep": "tools/so_lieu_kem.py",
+   "cu": "    return loi + [f\"có dấu hiệu định danh — {x}\" for x in _kiem_dinh_danh(p)]",
+   "moi": "    return loi",
+   "test": "tests/test_so_lieu_kem_20261222.py"
+  },
+  {
+   "ma": "SLK-KHUNG",
+   "chot": "[số liệu đi kèm] sổ khung mẫu phải có số dương đúng khoá",
+   "tep": "tools/so_lieu_kem.py",
+   "cu": "                                         and _so_duong(r.get(\"gia_tri\")) for r in dong):",
+   "moi": "                                         for r in dong):",
+   "test": "tests/test_so_lieu_kem_20261222.py"
+  },
+  {
+   "ma": "SLK-TONG-HOP",
+   "chot": "[số liệu đi kèm] sổ chọn mẫu phải có dòng tổng hợp",
+   "tep": "tools/so_lieu_kem.py",
+   "cu": "    if \"loai_dong\" in can[\"cot\"] and not any(",
+   "moi": "    if False and not any(",
+   "test": "tests/test_so_lieu_kem_20261222.py"
+  },
+  {
+   "ma": "SLK-DAC-TA-HONG",
+   "chot": "[số liệu đi kèm] đặc tả hỏng thì không im lặng",
+   "tep": "tools/so_lieu_kem.py",
+   "cu": "        return {\"tep\": {}, \"loi\": [f\"không đọc được {TEP_DAC_TA}\"]}",
+   "moi": "        return {\"tep\": {}, \"loi\": []}",
+   "test": "tests/test_so_lieu_kem_20261222.py"
+  },
+  {
+   "ma": "SLK-NHAN-DA-KHOA",
+   "chot": "[số liệu đi kèm] đã khoá thì không nhận thêm tệp",
+   "tep": "tools/so_lieu_kem.py",
+   "cu": "    if _doc_json(d / TEP_KHOA).get(\"status\") == \"LOCKED_FOR_ANALYSIS\":",
+   "moi": "    if False:",
+   "test": "tests/test_so_lieu_kem_20261222.py"
+  },
+  {
+   "ma": "SLK-NHAN-KIEM",
+   "chot": "[số liệu đi kèm] kiểm trước khi chép tệp",
+   "tep": "tools/so_lieu_kem.py",
+   "cu": "        if loi:\n            raise ValueError(f\"{tep.name} chưa đạt: \"",
+   "moi": "        if False:\n            raise ValueError(f\"{tep.name} chưa đạt: \"",
+   "test": "tests/test_so_lieu_kem_20261222.py"
+  },
+  {
+   "ma": "SLK-GIU-BAN-CU",
+   "chot": "[số liệu đi kèm] tệp cũ được giữ lại",
+   "tep": "tools/so_lieu_kem.py",
+   "cu": "            dich.rename(dich.with_name(",
+   "moi": "            dich.unlink() or str(dich.with_name(",
+   "test": "tests/test_so_lieu_kem_20261222.py"
+  },
+  {
+   "ma": "SLK-XOAY",
+   "chot": "[số liệu đi kèm] bản REDCap dạng dài được xoay",
+   "tep": "tools/so_lieu_kem.py",
+   "cu": "            nguon = _xoay_neu_dai(study, nguon, Path(tam))",
+   "moi": "            pass",
+   "test": "tests/test_so_lieu_kem_20261222.py"
+  },
+  {
+   "ma": "CXS-TEP-KEM",
+   "chot": "[số liệu đi kèm] thiếu tệp đi kèm thì không mời khoá",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "    kem = ctx.thieu_tep_kem()\n",
+   "moi": "    kem = []\n",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
+  },
+  {
+   "ma": "CXS-TEP-KEM-NHAC",
+   "chot": "[số liệu đi kèm] nhắc tệp đi kèm từ lúc đưa dữ liệu",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "                                for x in ctx.thieu_tep_kem()), *nhac])",
+   "moi": "                                for x in []), *nhac])",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
+  },
+  {
+   "ma": "CXS-TEP-KEM-NHAN",
+   "chot": "[số liệu đi kèm] tệp đi kèm do máy tự nhận",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "        if ctx.so.cu(ma, [p]) is not False:\n            return Buoc(ma, \"G5\", MAY,",
+   "moi": "        if False:\n            return Buoc(ma, \"G5\", MAY,",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
+  },
+  {
+   "ma": "CXS-TEP-KEM-LOI",
+   "chot": "[số liệu đi kèm] tệp đi kèm bị từ chối là việc của người",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "    if b.ma.startswith(\"G5.nhan_kem\"):",
+   "moi": "    if False:",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
   }
  ]
 }
