@@ -1,0 +1,197 @@
+{
+ "ghi_chu": "Công cụ nối trọn chuỗi G0–G10 cho đề tài thật (22/12/2026, bác sĩ: «Tất cả vấn đề phải xuyên suốt đồng bộ»). Mỗi đột biến phải bị test bắt.",
+ "dot_bien": [
+  {
+   "ma": "CXS-CAM-KY",
+   "chot": "[xuyên suốt] công cụ ký/khoá không bao giờ được máy gọi",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "    if not lenh or lenh[0] in CONG_CU_CAM:",
+   "moi": "    if not lenh:",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
+  },
+  {
+   "ma": "CXS-CAM-DUYET",
+   "chot": "[xuyên suốt] lệnh duyệt đặc tả dành cho người",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "    if len(lenh) > 1 and lenh[1] == \"duyet\":",
+   "moi": "    if False:",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
+  },
+  {
+   "ma": "CXS-CAM-CO",
+   "chot": "[xuyên suốt] cờ xác nhận/bỏ qua/tính phí bị từ chối",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "    if xau:\n        raise PermissionError(f\"cờ",
+   "moi": "    if False:\n        raise PermissionError(f\"cờ",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
+  },
+  {
+   "ma": "CXS-RAO-TRUOC-CHAY",
+   "chot": "[xuyên suốt] rào chạy trước khi thi hành từng bước máy",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "        kiem_lenh_duoc_phep(b.lenh)\n",
+   "moi": "        pass\n",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
+  },
+  {
+   "ma": "CXS-DU-LIEU-SOM",
+   "chot": "[xuyên suốt] từ chối dữ liệu khi G0–G4 chưa khoá",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "    if ctx.du_lieu and any(not _da_khoa(chuoi, g) for g in CONG_GIAY):",
+   "moi": "    if False:",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
+  },
+  {
+   "ma": "CXS-NGUONG-TRUOC",
+   "chot": "[xuyên suốt] hỏi ngưỡng sai nhập liệu trước khi nhận dữ liệu",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "    if do is None and nguong.get(\"loi\") and (",
+   "moi": "    if False and (",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
+  },
+  {
+   "ma": "CXS-KHONG-SO-LAI",
+   "chot": "[xuyên suốt] không so lại hai bản đã sửa khi đã có số đo đạt",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "        if ctx.du_lieu_2 and dat and",
+   "moi": "        if False and",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
+  },
+  {
+   "ma": "CXS-LO-GIA-TRI",
+   "chot": "[xuyên suốt] đầu ra công cụ dữ liệu không in dòng cá thể",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "        if x.startswith(_DONG_DU_LIEU):",
+   "moi": "        if True:",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
+  },
+  {
+   "ma": "CXS-LO-MA",
+   "chot": "[xuyên suốt] mã nghiên cứu ở dòng «mã chỉ có ở lần» bị cắt",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "            x = re.sub(r\"(mã chỉ có ở lần [12]):.*$\", r\"\\1\", x)\n",
+   "moi": "            pass\n",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
+  },
+  {
+   "ma": "CXS-LECH-BAM",
+   "chot": "[xuyên suốt] dữ liệu đổi sau khoá ⇒ dừng",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "    if \"KHÔNG khớp\" in ly:",
+   "moi": "    if False:",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
+  },
+  {
+   "ma": "CXS-VAN-HANH",
+   "chot": "[xuyên suốt] báo thiếu hồ sơ vận hành trước khi trình lệnh khoá",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "    thieu = ctx.con_thieu_truoc_khoa()\n",
+   "moi": "    thieu = []\n",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
+  },
+  {
+   "ma": "CXS-DAC-TA-DOI",
+   "chot": "[xuyên suốt] đặc tả đổi ⇒ chạy lại phân tích",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "    if not (dung_du_lieu and dung_dac_ta) or",
+   "moi": "    if not dung_du_lieu or",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
+  },
+  {
+   "ma": "CXS-PT-LOI",
+   "chot": "[xuyên suốt] phân tích lỗi không bị bỏ qua",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "    if dem.get(\"LOI\") or dem.get(\"THIEU_BANG_CHUNG\") or dem.get(\"CHUA_TU_DONG\"):",
+   "moi": "    if False:",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
+  },
+  {
+   "ma": "CXS-DE-BAN-THAO",
+   "chot": "[xuyên suốt] không sinh đè bản thảo đã viết",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "and ctx.so.dau_ra_nguyen(\"G7.sinh\", a8)):",
+   "moi": "and True):",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
+  },
+  {
+   "ma": "CXS-XAU",
+   "chot": "[xuyên suốt] trích dẫn đã rút ⇒ agent xử lý",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "    if xau:\n        return Buoc(f\"{gate}.trich_dan_xau\"",
+   "moi": "    if False:\n        return Buoc(f\"{gate}.trich_dan_xau\"",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
+  },
+  {
+   "ma": "CXS-KHONG-BIET",
+   "chot": "[xuyên suốt] không tra được không phải sạch",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "                kq[str(x)] = \"khong_biet\"",
+   "moi": "                kq[str(x)] = \"sach\"",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
+  },
+  {
+   "ma": "CXS-GIU-BIEN-NHAN",
+   "chot": "[xuyên suốt] lượt mất mạng không xoá kết quả kiểm đã có",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "            (ctx.out / t).write_bytes(d)\n        if sum",
+   "moi": "            pass\n        if sum",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
+  },
+  {
+   "ma": "CXS-SO-TAC-GIA",
+   "chot": "[xuyên suốt] hỏi số tác giả trước khi dựng phiếu G9",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "        if thieu:  # bộ sinh tự lấy",
+   "moi": "        if False:  # bộ sinh tự lấy",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
+  },
+  {
+   "ma": "CXS-TAP-CHI",
+   "chot": "[xuyên suốt] tạp chí khai ở G7 đi tiếp sang G9",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "    if gate in (\"G8\", \"G9\") and tap_chi and",
+   "moi": "    if False and",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
+  },
+  {
+   "ma": "CXS-CHUA-KY",
+   "chot": "[xuyên suốt] còn mục người khai thì chưa trình lệnh ký",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "        if ctx.vai_ky(gate) and r.get(\"vi_tri\") != \"CHO_KY\":",
+   "moi": "        if False:",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
+  },
+  {
+   "ma": "CXS-KHONG-DO",
+   "chot": "[xuyên suốt] không đo được không phải đạt",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "    if r.get(\"khong_do\") or not r:",
+   "moi": "    if not r:",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
+  },
+  {
+   "ma": "CXS-LAP",
+   "chot": "[xuyên suốt] bước chạy xong mà phép đo không đổi ⇒ dừng, không lặp",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "        if da_thu.get(b.ma) == dau:",
+   "moi": "        if False:",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
+  },
+  {
+   "ma": "CXS-THIEU-TEP",
+   "chot": "[xuyên suốt] báo xong mà không có tệp ⇒ lỗi",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "        if thieu:\n            return Buoc(b.ma, b.cong, LOI, f\"{b.viec}: báo xong",
+   "moi": "        if False:\n            return Buoc(b.ma, b.cong, LOI, f\"{b.viec}: báo xong",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
+  },
+  {
+   "ma": "CXS-GIAY-MOT-LAN",
+   "chot": "[xuyên suốt] G0–G4 thử lại đúng một lần mỗi lượt gọi",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "        ctx.da_dung_giay = True\n",
+   "moi": "        ctx.da_dung_giay = False\n",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
+  }
+ ]
+}

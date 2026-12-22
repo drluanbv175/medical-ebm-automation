@@ -1,0 +1,26 @@
+{
+ "ma": "TD-20261222-v2-12",
+ "phien_ban": 2,
+ "luc": "2026-12-22T03:19:38Z",
+ "ly_do": "Sau khoá v2: thêm một lệnh nối trọn chuỗi G0–G10 cho đề tài thật (chay_xuyen_suot.py), theo yêu cầu bác sĩ 22/12/2026 «Tất cả vấn đề phải xuyên suốt đồng bộ»; không ký, không khoá dữ liệu, không gọi API có phí, không đổi luật cổng nào",
+ "tep": [
+  "tools/chay_xuyen_suot.py",
+  "tests/test_chay_xuyen_suot_20261222.py",
+  "config/dot_bien/chay-xuyen-suot-20261222.json",
+  "config/phan_cong_cong_cu.json",
+  ".claude/agents/dieu-phoi-nghien-cuu.md",
+  ".claude/agents/tham-dinh-dau-ra.md",
+  "runtime/manifests/agent_source_manifest.csv"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "4e60f6d8"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "agent",
+  "ma": "claude-code"
+ }
+}

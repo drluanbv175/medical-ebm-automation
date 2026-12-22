@@ -1,0 +1,26 @@
+{
+ "ma": "TD-20261221-v2-04",
+ "phien_ban": 2,
+ "luc": "2026-12-21T23:44:50Z",
+ "ly_do": "Sau khoá v2: md2docx_vn in mục danh sách đánh số đúng số của bản Markdown (kiểu List Number của Word nối số giữa các danh sách ⇒ danh mục TLTK đề cương C1a bắt đầu từ 6, BTM từ 4, lệch trích dẫn) và nhận đề mục ####/##### có cấp, không in dấu thăng",
+ "tep": [
+  "tools/md2docx_vn.py",
+  "tests/test_md2docx_danh_so_de_muc_20261222.py",
+  "config/dot_bien/md2docx-danh-so-de-muc-20261222.json"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "74ac5be"
+  },
+  {
+   "loai": "pr",
+   "gia_tri": "drluanbv175/medical-ebm-automation#claude/project-thread-zx037c"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "agent",
+  "ma": "claude-code"
+ }
+}
