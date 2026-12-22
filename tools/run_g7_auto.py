@@ -9277,17 +9277,21 @@ def generate_manuscript(
 
     # 23/11/2026 (chốt «điền sai kiểu» Q4): tham số G3 in dấu phẩy thập phân («RR = 0,7»)
     # 23/11/2026 (PLS-SEM): mã nội bộ «PLS_PATH = 0.2» không vào bản thảo ⇒ tên đại lượng + số kiểu Việt hai chữ số
+    # MÃ đại lượng (effect_type) chỉ để TRA — gợi ý phương pháp §6 bên dưới tra theo mã; chữ IN RA là nhan_effect. CI
+    # 22/12/2026: ghi đè mã bằng nhãn Việt ngay tại đây làm bảng tra trượt, bản thảo mất câu «KTC 95% (Wilson)»
+    nhan_effect = effect_type
     if str(effect_type).upper() == "PLS_PATH" and isinstance(effect_val, (int, float)) and not isinstance(effect_val,
                                                                                                          bool):
-        effect_type, effect_val = "hệ số đường dẫn nhỏ nhất |β_min|", QDSK.viet_so(abs(float(effect_val)), 2)
+        nhan_effect, effect_val = "hệ số đường dẫn nhỏ nhất |β_min|", QDSK.viet_so(abs(float(effect_val)), 2)
     if str(effect_type).upper() in ("PREVALENCE", "P", "PROPORTION"):
-        effect_type = "tỷ lệ ước tính"  # 22/12/2026 (L27): bản thảo từng in «với PREVALENCE = 0,5» — mọi thiết kế
+        effect_type = "PREVALENCE"
+        nhan_effect = "tỷ lệ ước tính"  # 22/12/2026 (L27): bản thảo từng in «với PREVALENCE = 0,5» — mọi thiết kế
     effect_text = (
-        (f"với {effect_type} = {so_viet(effect_val)} "
+        (f"với {nhan_effect} = {so_viet(effect_val)} "
          + (f"(theo {nguon_effect})" if str(nguon_effect).upper().startswith(("PMID", "DOI"))
             else f"({_ha_dau(nguon_effect)})"))
         if (effect_val and nguon_effect)
-        else f"với {effect_type} = {so_viet(effect_val)} [CẦN — nguồn tham số (PMID/DOI hoặc lý do giả định) đã chốt ở G3]"
+        else f"với {nhan_effect} = {so_viet(effect_val)} [CẦN — nguồn tham số (PMID/DOI hoặc lý do giả định) đã chốt ở G3]"
         if effect_val else "[CẦN EFFECT SIZE — từ y văn/pilot data]"
     )
     # tên thiết kế viết thường phần tiếng Việt, giữ nguyên ngoặc tiếng Anh: «bệnh-chứng (Case-control)»
@@ -9348,7 +9352,7 @@ def generate_manuscript(
         "Phương pháp phân tích kết cục chính: [CẦN — từ SAP §4; SAP đã khai mô hình thứ bậc → gợi ý: "
         f"{_method_hint}]. "
         if outcome_ordinal else
-        f"Phương pháp phân tích kết cục chính: [CẦN — từ SAP §4; theo effect_type={effect_type} gợi ý: {_method_hint}]. ")
+        f"Phương pháp phân tích kết cục chính: [CẦN — từ SAP §4; theo đại lượng cỡ mẫu «{nhan_effect}» gợi ý: {_method_hint}]. ")
     _kc = khoi_consort or {}
     _kt = khoi_chuan or {}
     # 23/11/2026 (giả lập định tính): dòng định lượng in máy móc cho thiết kế không hợp — «Kết cục phụ» khi G1 chốt
@@ -9509,7 +9513,7 @@ def generate_manuscript(
             khung_dt["nhan_ket_qua_chinh"],
             *(khung_dt["s3_khung"] or [
                 "[CẦN KẾT QUẢ THẬT — điền sau khi chạy 03_analysis.R từ G6]  ",
-                f"*[{effect_type if effect_val else 'Ước lượng hiệu quả'}] = ___ "
+                f"*[{nhan_effect if effect_val else 'Ước lượng hiệu quả'}] = ___ "
                 "(95%CI: ___–___), p = ___ [CẦN KẾT QUẢ THẬT]*  "]),
             *khung_dt["dong_bang_2"],
             "",

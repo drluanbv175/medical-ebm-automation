@@ -66,6 +66,14 @@ class TestGoiYPrevalence:
         assert "phương pháp thống kê phù hợp thiết kế" not in m, (
             "PREVALENCE không được rơi về câu trung tính nữa")
 
+    def test_nhan_viet_khong_lam_truot_bang_tra(self):
+        """CI 22/12/2026: nhãn Việt ghi đè MÃ đại lượng ⇒ bảng tra gợi ý trượt, bản thảo mất «Wilson»."""
+        for ma in ("PREVALENCE", "P", "PROPORTION", "prevalence"):
+            m = G7.generate_manuscript(**_kwargs(effect_type=ma))
+            assert "ước lượng tỷ lệ hiện hành + KTC 95% (Wilson)" in m, ma
+            assert "với tỷ lệ ước tính = 0,5" in m, ma
+            assert "PREVALENCE" not in m and "PROPORTION" not in m, f"{ma}: mã máy lọt vào bản thảo"
+
     def test_effect_type_khac_giu_nguyen(self):
         m = G7.generate_manuscript(**_kwargs(
             effect_type="HR", design_code="cohort", design_primary="Cohort"))

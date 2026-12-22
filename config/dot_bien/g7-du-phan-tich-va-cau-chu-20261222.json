@@ -368,6 +368,22 @@
    "cu": "\\b(?:chốt|khai|ghi|nêu|xem)\\s+(?:ở|tại|trong)\\s+`?gate_params(?:\\.\\w+)*`?\"), \"\"),",
    "moi": "\\b(?:chốt)\\s+(?:ở)\\s+`?gate_params(?:\\.\\w+)*`?\\)?\"), \"\"),",
    "test": "tests/test_g7_du_phan_tich_sap_20261222.py"
+  },
+  {
+   "ma": "G7C-NHAN-GHI-DE-MA",
+   "chot": "[bản thảo G7] nhãn Việt của đại lượng không ghi đè mã dùng để tra gợi ý phương pháp",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "        effect_type = \"PREVALENCE\"\n        nhan_effect = \"tỷ lệ ước tính\"",
+   "moi": "        effect_type = \"tỷ lệ ước tính\"\n        nhan_effect = \"tỷ lệ ước tính\"",
+   "test": "tests/test_g7_ordinal_hint_20260901.py"
+  },
+  {
+   "ma": "G7C-NHAN-DAI-LUONG",
+   "chot": "[bản thảo G7] câu cỡ mẫu in nhãn Việt của đại lượng, không in mã máy",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "        nhan_effect = \"tỷ lệ ước tính\"  #",
+   "moi": "        nhan_effect = effect_type  #",
+   "test": "tests/test_g7_ordinal_hint_20260901.py"
   }
  ]
 }
