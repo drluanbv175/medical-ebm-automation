@@ -47,6 +47,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import g1_design_blocks as G1D  # noqa: E402  (khối thiết kế + dummy tables theo thiết kế)
 import g1_quality_gate as G1Q  # noqa: E402  (hợp đồng chất lượng riêng G1)
 import gate_contract as GC  # noqa: E402  (hợp đồng DỪNG dùng chung)
+import goi_y_thiet_ke as TTD  # noqa: E402  (gợi ý yếu từ tên đề tài · loại hình ngoài chuỗi)
 import skill_standards as S  # noqa: E402  (bản đồ chuẩn báo cáo/protocol)
 
 # NCBI_EMAIL do app.config tự đọc (biến môi trường → kho secrets ngoài git → .env) — bỏ email cá nhân gài mặc định
@@ -273,7 +274,8 @@ SPECIALIST_MODULE_KEYWORDS: dict[str, list[str]] = {
         "phân tích chi phí", "cheers",
     ],
     "qualitative": [
-        "nghiên cứu định tính", "phỏng vấn sâu", "nhóm tập trung",
+        "nghiên cứu định tính", "phỏng vấn sâu", "nhóm tập trung", "khảo sát định tính", "phương pháp định tính",
+        "thảo luận nhóm", "phỏng vấn bán cấu trúc",
         "focus group", "in-depth interview", "grounded theory",
         "phenomenology", "hiện tượng học", "phân tích chủ đề",
         "thematic analysis", "coreq", "srqr",
@@ -746,6 +748,7 @@ def _apply_design_pin(design: dict, pinned: str, meta: Optional[dict] = None, *,
     d["ambiguous"] = False
     # 14/11/2026: từ khoá bị bỏ qua là chuyện của SUY LUẬN — PI đã ghim thì không còn ý nghĩa, không in/ghi nữa.
     d["tu_khoa_bi_bo_qua"] = []
+    d["goi_y_tu_ten"] = None  # gợi ý yếu cũng vậy; `ngoai_chuoi` thì giữ — ghim không làm chuỗi phục vụ được loại đó
     d["internal_code"] = pinned
     d["primary"] = _DESIGN_LABEL.get(pinned, f"Thiết kế: {pinned}")
     try:
@@ -826,7 +829,8 @@ def _apply_ghim_chua_co_dau(design: dict, pinned: str, meta: Optional[dict] = No
 # lệch pha với chỗ kia (đúng lớp bug case-control/harm đã xảy ra thật, sửa
 # 2026-07-06 — 4/5 nhánh có keyword-detect, riêng "harm" ban đầu bị bỏ sót).
 DESIGN_KEYWORD_HINTS = {
-    "sr": ["tổng quan", "systematic review", "meta-analysis", "tong quan"],
+    # 23/12/2026: «phân tích gộp» (tên tiếng Việt của meta-analysis) từng không khớp nhóm nào.
+    "sr": ["tổng quan", "systematic review", "meta-analysis", "tong quan", "phân tích gộp", "phan tich gop"],
     "diagnosis": ["chẩn đoán", "chan doan", "độ nhạy", "do nhay", "auc", "sensitivity"],
     # THÊM 2026-07-17 (round audit gate — tiếp nối hoàn thiện gate cho
     # "prediction"): TRƯỚC ĐÂY "prediction" (TRIPOD+AI) đã được nối xuyên suốt
@@ -854,7 +858,7 @@ DESIGN_KEYWORD_HINTS = {
     "harm": ["bệnh-chứng", "bệnh chứng", "benh-chung", "benh chung",
              "case-control", "case control", "ca-chứng", "ca chứng",
              "nested case-control", "nested case control"],
-    "descriptive": ["tỷ lệ", "ty le", "prevalence", "mô tả", "mo ta", "tần suất",
+    "descriptive": ["tỷ lệ", "tỉ lệ", "ty le", "ti le", "prevalence", "mô tả", "mo ta", "tần suất",
                     # Nghiên cứu dịch vụ y tế/khảo sát: hài lòng, khảo sát, thực
                     # trạng → cắt ngang mô tả (trước rơi vào nhánh evidence->cohort sai).
                     "hài lòng", "hai long", "satisfaction", "khảo sát", "khao sat",
@@ -965,10 +969,38 @@ def _rct_chi_cum_chung(topic_lower: str) -> bool:
     return not _NGAU_NHIEN_TRON_RE.search(_CHON_MAU_NGAU_NHIEN_RE.sub(" ", topic_lower))
 
 
+# 23/12/2026 (đo trên 60 tên đề tài thật): chữ «chẩn đoán» trong các cụm dưới đây nói về NGƯỜI BỆNH, quy trình khám chữa
+# hay tên khoa, không khai nghiên cứu độ chính xác chẩn đoán — «đái tháo đường mới chẩn đoán» từng bị đề xuất STARD.
+_CHAN_DOAN_KHONG_KHAI_RE = re.compile(
+    r"(?<!\w)(?:(?:mới|được|đã|có|lần đầu|khoảng trễ|trễ|sau|sau khi|khi|trước|chậm|chậm trễ|muộn|trì hoãn)\s+(?:được\s+)?chẩn đoán"
+    r"(?!\s+(?:bằng|của))|chẩn đoán\s+(?:và|,)\s*(?:điều trị|xử trí|phẫu thuật|can thiệp|quản lý)|"
+    r"chẩn đoán hình ảnh|chẩn đoán muộn|(?:thách thức|khó khăn|sai sót|nhầm lẫn)\s+(?:trong|khi)\s+chẩn đoán)(?!\w)")
+# «Ý nghĩa của NT-proBNP trong tiên lượng…» là giá trị của một chỉ số, không phải ý nghĩa trải nghiệm của định tính.
+_Y_NGHIA_CHI_SO_RE = re.compile(
+    r"(?<!\w)ý nghĩa\s+(?:(?:lâm sàng|tiên lượng|chẩn đoán|dự báo)(?!\w)|.{0,120}?(?<!\w)(?:trong|để)\s+(?:việc\s+)?"
+    r"(?:chẩn đoán|tiên lượng|đánh giá|phân biệt|sàng lọc|theo dõi|phát hiện|dự báo|dự đoán)(?!\w))")
+# «Khảo sát trải nghiệm người bệnh bằng bộ câu hỏi» là khảo sát định lượng.
+_KHAO_SAT_DINH_LUONG_RE = re.compile(
+    r"(?<!\w)(?:khảo sát|t[ỷỉ] lệ|mức độ|điểm|bộ câu hỏi|bảng câu hỏi|thang đo|yếu tố liên quan)(?!\w)")
+_DINH_TINH_CHUNG = frozenset({"trải nghiệm", "ý nghĩa", "rào cản"})
+
+
 def _khop_nhom_tu_khoa(nhom: str, topic_lower: str) -> bool:
-    """Tên đề tài (đã lower) có khớp nhóm từ khoá `nhom` không — nhóm "rct" bị loại khi có cụm phủ định."""
+    """Tên đề tài (đã lower) có khớp nhóm từ khoá `nhom` không.
+
+    Nhóm "rct" bị loại khi có cụm phủ định; "sr" không tính báo cáo ca kèm tổng quan y văn; "diagnosis" không tính chữ «chẩn đoán» nói về người bệnh/quy trình;
+    "qualitative" không tính «ý nghĩa của <chỉ số> trong tiên lượng/chẩn đoán» và khảo sát định lượng về trải nghiệm."""
     if nhom == "rct" and _rct_phu_dinh(topic_lower):
         return False
+    if nhom == "sr" and TTD.la_bao_cao_ca(topic_lower):
+        return False
+    if nhom == "diagnosis":
+        topic_lower = _CHAN_DOAN_KHONG_KHAI_RE.sub(" ", unicodedata.normalize("NFC", topic_lower))
+    elif nhom == "qualitative":
+        topic_lower = _Y_NGHIA_CHI_SO_RE.sub(" ", unicodedata.normalize("NFC", topic_lower))
+        cu_the = [k for k in DESIGN_KEYWORD_HINTS[nhom] if k not in _DINH_TINH_CHUNG]
+        if _KHAO_SAT_DINH_LUONG_RE.search(topic_lower) and not _kw_in(cu_the, topic_lower):
+            return False
     return _kw_in(DESIGN_KEYWORD_HINTS[nhom], topic_lower)
 
 
@@ -1059,6 +1091,10 @@ def check_topic_design_consistency(topic: str, chosen_internal_code: str) -> lis
             f"design_code đã chọn là '{chosen_internal_code}' (ngoài 8 mã chuỗi G0–G10 không có mã khớp) — bác sĩ "
             "xác nhận đây đúng ý định, hay cần pin lại qua gate_params.G1.design."
         )
+    # 23/12/2026: loại hình ngoài chuỗi vẫn nhắc cả khi PI đã ghim một trong 8 mã.
+    ngoai = TTD.ngoai_chuoi(topic)
+    if ngoai:
+        warns.append(f"R6 {TTD.cau_ngoai_chuoi(ngoai)}")
     return warns
 
 
@@ -1130,6 +1166,13 @@ def infer_study_design(question_type: str, gaps: dict, topic: str, loai_cau_hoi_
             nhom_ap_dung = nhom
             break
         tu_khoa_bi_bo_qua.append(_ly_do_bo_qua_tu_khoa(qt_da_chot, nhom))
+    # 23/12/2026: tên không khai thiết kế và loại câu hỏi mới là mặc định «treatment» ⇒ lớp gợi ý YẾU theo kiểu đặt tên
+    # (goi_y_thiet_ke). Luôn kèm cờ mơ hồ — không bao giờ thay lựa chọn của PI.
+    yeu = None
+    if nhom_ap_dung is None and not loai_cau_hoi_da_chot and question_type == "treatment":
+        yeu = TTD.goi_y(topic)
+        if yeu:
+            question_type = str(yeu["question_type"])
     khai_rct = nhom_ap_dung == "rct"
     # 15/11/2026: nhóm "cohort" là cụm khai THIẾT KẾ, không phải loại câu hỏi — giữ nguyên loại câu hỏi (PI chốt hoặc
     # mặc định), vì `resolved_question_type` đi tiếp vào checkpoint và G1-AUTO-02d đối chiếu nó với thiết kế.
@@ -1361,6 +1404,20 @@ def infer_study_design(question_type: str, gaps: dict, topic: str, loai_cau_hoi_
                      "Mendel — nằm ngoài 8 mã chuỗi G0–G10: máy không tự chọn được, PI ghim gate_params.G1.design hoặc "
                      "chuyển agent chuyên trách.")
 
+    if yeu:
+        ambiguous = True
+        internal = str(yeu["internal_code"])
+        primary = str(yeu.get("primary") or primary)
+        alt1 = str(yeu.get("alternative_1") or alt1)
+        alt2 = str(yeu.get("alternative_2") or alt2)
+        rationale = TTD.cau_goi_y(yeu) if yeu.get("primary") else f"{TTD.cau_goi_y(yeu)} {rationale}"
+    # Loại hình ngoài chuỗi (động vật, ống nghiệm, bào chế, trắc lượng thư mục, xây dựng hướng dẫn, dược động học, tìm
+    # liều): báo dù loại câu hỏi đã chốt — đề xuất của máy ở đây không dùng được.
+    ngoai = TTD.ngoai_chuoi(topic)
+    if ngoai:
+        ambiguous = True
+        rationale = f"{TTD.cau_ngoai_chuoi(ngoai)} {rationale}"
+
     reporting = REPORTING_STANDARDS.get(
         internal,
         REPORTING_STANDARDS.get(
@@ -1392,7 +1449,26 @@ def infer_study_design(question_type: str, gaps: dict, topic: str, loai_cau_hoi_
         # 14/11/2026 (K1): nhóm từ khoá tên đề tài bị BỎ QUA vì trái loại câu hỏi PI đã chốt — in ra và ghi
         # checkpoint để PI thấy máy đã không theo từ khoá (không lặng lẽ).
         "tu_khoa_bi_bo_qua": tu_khoa_bi_bo_qua,
+        # 23/12/2026: gợi ý yếu theo kiểu đặt tên và loại hình ngoài chuỗi — ghi checkpoint, G1-AUTO-04 nêu ra.
+        "goi_y_tu_ten": {"ly_do": yeu["ly_do"], "bien_the": yeu.get("bien_the")} if yeu else None,
+        "ngoai_chuoi": ngoai,
     }
+
+
+def de_xuat_tu_ten(topic: str) -> str:
+    """Câu gợi ý loại câu hỏi/thiết kế suy từ TÊN đề tài cho G0 khi PI chưa chốt — «» nếu tên không cho căn cứ nào.
+
+    Chỉ là câu chữ để PI chốt nhanh; không ghi vào study_meta."""
+    d = infer_study_design("treatment", {}, topic)
+    if d["ngoai_chuoi"]:
+        return TTD.cau_ngoai_chuoi(d["ngoai_chuoi"])
+    co_can_cu = d["goi_y_tu_ten"] or any(_khop_nhom_tu_khoa(n, topic.lower()) for n in _THU_TU_NHOM_TU_KHOA)
+    if not co_can_cu and not TTD.noi_hieu_qua(topic):
+        return ""
+    qt, ma = d["resolved_question_type"], d["internal_code"]
+    if qt == "sr":
+        return f"Máy đề xuất theo tên đề tài: thiết kế «{ma}», loại câu hỏi lấy theo PICO của tổng quan."
+    return f"Máy đề xuất theo tên đề tài: question_type «{qt}», thiết kế «{ma}» — chủ nhiệm xác nhận, máy không tự điền."
 
 
 # ════════════════════════════════════════════════════════════════════════════
@@ -2704,6 +2780,9 @@ def write_g1_checkpoint(study_name: str, out_dir: Path, question_type: str,
             **({"ghim_chua_co_dau_pi": design["ghim_chua_co_dau_pi"]} if design.get("ghim_chua_co_dau_pi") else {}),
             # 14/11/2026 (K1): từ khoá tên đề tài máy đã BỎ QUA vì trái loại câu hỏi PI chốt ở G0 (chỉ ghi khi có).
             **({"tu_khoa_bi_bo_qua": list(design["tu_khoa_bi_bo_qua"])} if design.get("tu_khoa_bi_bo_qua") else {}),
+            # 23/12/2026: gợi ý yếu theo kiểu đặt tên · loại hình ngoài chuỗi (chỉ ghi khi có).
+            **({"goi_y_tu_ten": design["goi_y_tu_ten"]} if design.get("goi_y_tu_ten") else {}),
+            **({"ngoai_chuoi": design["ngoai_chuoi"]} if design.get("ngoai_chuoi") else {}),
         },
         "specialist_modules": specialist_modules or [],
         "effect_sizes_found": len(effects),
@@ -2987,6 +3066,8 @@ def main():
             print(f"  → ⛔ Thiết kế bác sĩ ghim «{raw_pin}» chưa được chuỗi G0–G10 hỗ trợ — G1 sẽ CHẶN (G1-AUTO-02c).")
     for _cb in design.get("tu_khoa_bi_bo_qua") or []:
         print(f"  → ⚠️  {_cb}")
+    if design.get("ngoai_chuoi"):
+        print(f"  → {TTD.cau_ngoai_chuoi(design['ngoai_chuoi'])}")
 
     print(f"  → Thiết kế ưu tiên: {design['primary']}")
     print(f"  → Chuẩn báo cáo: {design['reporting_standard']}")

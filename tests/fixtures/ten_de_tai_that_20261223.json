@@ -1,0 +1,1183 @@
+{
+ "ghi_chu": "Tên đề tài THẬT rút ngẫu nhiên từ 7 tạp chí y học Việt Nam qua OpenAlex (CC0), 2022–2026, đo 23/12/2026. Nhãn `mong` do người soạn luật gán từ TÊN trước khi chạy (một người gán, chưa có người thứ hai đối chiếu); một tên có thể nhận nhiều thiết kế. Mẫu 11 dùng để chỉnh luật; mẫu 22 đo một lần ở 52/60 rồi mới mở ra chỉnh tiếp; mẫu 33 là mẫu giữ riêng của luật đang dùng: 55/60 (bản trước vá: 11, 19 và 20 trên 60).",
+ "truy_van": "works?filter=publication_year:2022-2026,type:article,primary_location.source.id:S4210225430|S4210231016|S4210240506|S4387285546|S4387288866|S5406938999|S5407045228&sample=100&seed=<mẫu>",
+ "san": {
+  "11": 60,
+  "22": 60,
+  "33": 55
+ },
+ "mau": {
+  "11": [
+   {
+    "ten": "Tần số nhu động dạ dày và ảnh hưởng của một số yếu tố ở người bình thường",
+    "mong": [
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "THAY ĐỔI KIẾN THỨC PHÒNG BỆNH TIÊU CHẢY CẤP CỦA CÁC BÀ MẸ CÓ CON DƯỚI 5 TUỔI TẠI NAM PHONG, NAM ĐỊNH",
+    "mong": [
+     "cohort",
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "MỐI LIÊN QUAN GIỮA KIẾN THỨC VỀ BÚT TIÊM INSULIN VỚI CÁC RỐI LOẠN TÂM THẦN CỦA NGƯỜI BỆNH ĐÁI THÁO ĐƯỜNG TÍP 2",
+    "mong": [
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "ĐẶC ĐIỂM HÌNH ẢNH CHỤP MẠCH SỐ HOÁ XOÁ NỀN VÀ KẾT QUẢ CỦA KĨ THUẬT NÚT MẠCH TRƯỚC ĐÌNH CHỈ THAI TẠI VỊ TRÍ SẸO MỔ CŨ",
+    "mong": [
+     "cohort",
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "ĐÁNH GIÁ TÌNH TRẠNG VIÊM TĨNH MẠCH VÀ MỘT SỐ YẾU TỐ LIÊN QUAN TRÊN BỆNH NHI CÓ ĐẶT CATHETER TĨNH MẠCH NGOẠI VI TẠI TRUNG TÂM NHI KHOA, BỆNH VIỆN BẠCH MAI",
+    "mong": [
+     "cohort",
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "KẾT QUẢ PHẪU THUẬT KẾT HỢP XƯƠNG CHÀY BẰNG ĐINH NỘI TUỶ KHÔNG MỞ Ổ GÃY KÈM DOA ỐNG TỦY TẠI BỆNH VIỆN ĐẠI HỌC Y HÀ NỘI",
+    "mong": [
+     "cohort",
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "ĐÁNH GIÁ KẾT QUẢ KHÁM BỆNH, THU DUNG, CẤP CỨU VÀ ĐIỀU TRỊ NGƯỜI BỆNH TẠI MỘT SỐ BỆNH XÁ ĐẢO XA BỜ",
+    "mong": [
+     "cohort",
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "ĐẶC ĐIỂM TUÂN THỦ DÙNG THUỐC Ở NGƯỜI BỆNH ĐÁI THÁO ĐƯỜNG TYPE 2 MỚI CHẨN ĐOÁN",
+    "mong": [
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "BÁO CÁO CA LÂM SÀNG ĐA NIỆU SAU PHẪU THUẬT CẮT BỎ U CẬN HẠCH",
+    "mong": [
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "7. CHẤT LƯỢNG GIẤC NGỦ CỦA NGƯỜI BỆNH TRONG ĐÊM TRƯỚC PHẪU THUẬT TẠI BỆNH VIỆN HỮU NGHỊ VIỆT ĐỨC VÀ MỘT SỐ YẾU TỐ LIÊN QUAN",
+    "mong": [
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "TÁC DỤNG CỦA CẤY CHỈ HUYỆT HUYẾT HẢI, ỦY TRUNG KẾT HỢP ĐIỆN MÃNG CHÂM TRONG ĐIỀU TRỊ ĐAU THẦN KINH TỌA DO THOÁT VỊ ĐĨA ĐỆM",
+    "mong": [
+     "cohort",
+     "rct"
+    ]
+   },
+   {
+    "ten": "ĐẶC ĐIỂM LÂM SÀNG VÀ KẾT QUẢ PHẪU THUẬT ĐIỀU TRỊ ĐỤC THỦY TINH THỂ BẨM SINH TẠI BỆNH VIỆN MẮT TRUNG ƯƠNG GIAI ĐOẠN 2024-2025",
+    "mong": [
+     "cohort",
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "TỶ SỐ CRP/ALBUMIN VÀ MỘT SỐ CHỈ SỐ CẬN LÂM SÀNG Ở BỆNH NHÂN VIÊM TỤY CẤP TẠI BỆNH VIỆN TRUNG ƯƠNG THÁI NGUYÊN",
+    "mong": [
+     "cohort",
+     "cross_sectional",
+     "diagnostic"
+    ]
+   },
+   {
+    "ten": "Tổng quan về nhiễm độc tai trong do cisplatin: Lâm sàng, điều trị và dự phòng",
+    "mong": [
+     "sr_ma"
+    ]
+   },
+   {
+    "ten": "NGHIÊN CỨU ĐẶC ĐIỂM LÂM SÀNG VÀ KẾT QUẢ ĐIỀU TRỊ BỆNH NHÂN NGHIỆN RƯỢU MẠN TÍNH",
+    "mong": [
+     "cohort",
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "ĐÁNH GIÁ KẾT QUẢ ĐIỀU TRỊ GÃY LIÊN MẤU CHUYỂN XƯƠNG ĐÙI BẰNG ĐINH TRIGEN INTERTAN TẠI BỆNH VIỆN CHẤN THƯƠNG CHỈNH HÌNH",
+    "mong": [
+     "cohort",
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "KẾT QUẢ ĐIỀU TRỊ NỘI NHA RĂNG VIÊM QUANH CHÓP MỘT LẦN HẸN",
+    "mong": [
+     "cohort",
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "HIỆU QUẢ TĂNG CHIỀU CAO GAI NƯỚU BẰNG PHƯƠNG PHÁP TIÊM SỢI HUYẾT GIÀU TIỂU CẦU DẠNG LỎNG",
+    "mong": [
+     "cohort",
+     "rct"
+    ]
+   },
+   {
+    "ten": "13. SỰ HÀI LÒNG CỦA NGƯỜI BỆNH/NGƯỜI NHÀ NGƯỜI BỆNH VỀ CHĂM SÓC ĐIỀU DƯỠNG TẠI KHOA PHẪU THUẬT TẠO HÌNH THẨM MỸ BỆNH VIỆN ĐẠI HỌC Y HÀ NỘI NĂM 2023",
+    "mong": [
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "Giá trị của một số dấu hiệu chỉ điểm trên siêu âm trong sàng lọc thai Trisomy 21",
+    "mong": [
+     "diagnostic"
+    ]
+   },
+   {
+    "ten": "Đánh giá tác dụng của viên nang cứng Dạ dày Tuệ Tĩnh trên mô hình loét dạ dày - tá tràng bằng cysteamin ở động vật thực nghiệm",
+    "mong": [
+     "NGOAI"
+    ]
+   },
+   {
+    "ten": "51. ĐÁNH GIÁ CHỈ SỐ CHẤT LƯỢNG GIAI ĐOẠN TRƯỚC XÉT NGHIỆM THEO THANG ĐIỂM SIX SIGMA VÀ PHÂN TÍCH NGUYÊN TẮC PARETO TẠI BỆNH VIỆN LÊ VĂN THỊNH",
+    "mong": [
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "Kiến thức, hành vi về ô nhiễm không khí trong nhà và các yếu tố liên quan ở sinh viên nội trú tại ký túc xá của một trường đại học y ở Thành phố Hồ Chí Minh",
+    "mong": [
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "ĐẶC ĐIỂM DỊCH TỄ, LÂM SÀNG VÀ KẾT QUẢ ĐIỀU TRỊ SỞI TẠI TRUNG TÂM Y TẾ KHU VỰC TÂN HỒNG - ĐỒNG THÁP, GIAI ĐOẠN 2024–2025",
+    "mong": [
+     "cohort",
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "THỰC TRẠNG VẬN ĐỘNG VÀ SINH HOẠT HÀNG NGÀY Ở NGƯỜI BỆNH XẸP ĐỐT SỐNG CÓ LOÃNG XƯƠNG TẠI PHÒNG KHÁM CỘT SỐNG, BỆNH VIỆN TRUNG ƯƠNG QUÂN ĐỘI 108 NĂM 2025",
+    "mong": [
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "ĐẶC ĐIỂM LÂM SÀNG VÀ CÁC YẾU TỐ LIÊN QUAN CỦA BỆNH THUỶ ĐẬU",
+    "mong": [
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "NGHIÊN CỨU CHỈ ĐỊNH PHẪU THUẬT NỘI SOI ĐIỀU TRỊ VIÊM TÚI MẬT CẤP DO SỎI TẠI BỆNH VIỆN ĐA KHOA TỈNH THÁI BÌNH",
+    "mong": [
+     "cohort",
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "KIỂM ĐỊNH BỘ CÂU HỎI TÌM KIẾM VÀ SỬ DỤNG THÔNG TIN Y TẾ CỦA BÀ MẸ CÓ CON DƯỚI 1 TUỔI TẠI HÀ NỘI, 2020",
+    "mong": [
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "Trí tuệ nhân tạo trong nha khoa: Tổng quan và ứng dụng lâm sàng",
+    "mong": [
+     "sr_ma"
+    ]
+   },
+   {
+    "ten": "10. THỰC TRẠNG VÀ MỘT SỐ YẾU TỐ LIÊN QUAN ĐẾN BỆNH SÂU RĂNG Ở HỌC SINH TIỂU HỌC NGƯỜI MÔNG HUYỆN MÙ CANG CHẢI TỈNH YÊN BÁI NĂM 2023",
+    "mong": [
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "KẾT QUẢ PHẪU THUẬT ĐIỀU TRỊ U ĐẶC GIẢ NHÚ CỦA TUỴ Ở TRẺ EM TẠI BỆNH VIỆN NHI TRUNG ƯƠNG: NHÂN 15 TRƯỜNG HỢP",
+    "mong": [
+     "cohort",
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "PHÂN TÍCH CHI PHÍ TRỰC TIẾP Y TẾ TRONG ĐIỀU TRỊ ĐÁI THÁO ĐƯỜNG TÍP 2 CHO NGƯỜI BỆNH CÓ BẢO HIỂM Y TẾ TẠI BỆNH VIỆN LÊ VĂN THỊNH NĂM 2021",
+    "mong": [
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "ĐẶC ĐIỂM LÂM SÀNG VÀ MỨC ĐỘ NẶNG CỦA TỔN THƯƠNG PHỔI TRÊN X QUANG NGỰC Ở BỆNH NHÂN NHẬP VIỆN DO COVID-19",
+    "mong": [
+     "cohort",
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "ĐÁNH GIÁ KỸ THUẬT DÙNG BÌNH HÍT XỊT ĐỊNH LIỀU TRÊN BỆNH NHÂN COPD TẠI BỆNH VIỆN HỮU NGHỊ",
+    "mong": [
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "ĐẶC ĐIỂM NỘI SOI, MÔ BỆNH HỌC VÀ KẾT QUẢ CẮT ĐỐT KẾT HỢP VỚI KẸP CLIP QUA NỘI SOI POLYP CÓ CUỐNG Ở ĐẠI TRỰC TRÀNG",
+    "mong": [
+     "cohort",
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "TÍNH GIÁ TRỊ, ĐỘ TIN CẬY CỦA THANG ĐO V- PROMIS-29 TRONG ĐÁNH GIÁ CHẤT LƯỢNG CUỘC SỐNG NGƯỜI BỆNH UNG THƯ",
+    "mong": [
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "ĐÁNH GIÁ KẾT QUẢ ĐIỀU TRỊ LỒNG RUỘT Ở TRẺ EM VỚI PHƯƠNG PHÁP THÁO LỒNG BẰNG HƠI TẠI KHOA NGOẠI NHI – BỆNH VIỆN SẢN NHI TRÀ VINH NĂM 2017",
+    "mong": [
+     "cohort",
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "ĐẶC ĐIỂM HOLTER ĐIỆN TÂM ĐỒ 24 GIỜ TẠI PHÒNG KHÁM TỔNG QUÁT",
+    "mong": [
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "NGHIÊN CỨU ĐIỀU CHẾ MICROEMULGEL CHỨA DIOSMIN VÀ QUERCETIN",
+    "mong": [
+     "NGOAI"
+    ]
+   },
+   {
+    "ten": "KHẢO SÁT MÔ HÌNH GÂY BÉO PHÌ TRÊN CHUỘT NHẮT (SWISS ALBINO) BẰNG CHẾ ĐỘ ĂN GIÀU LIPID VỚI TỈ LỆ HÀM LƯỢNG BÉO KHÁC NHAU",
+    "mong": [
+     "NGOAI"
+    ]
+   },
+   {
+    "ten": "ĐẶC ĐIỂM NHÂN KHẨU HỌC CỦA MỘT SỐ BỆNH MÁU, CƠ QUAN TẠO MÁU THƯỜNG GẶP TRÊN NGƯỜI BỆNH ĐẾN KHÁM TẠI VIỆN HUYẾT HỌC – TRUYỀN MÁU TRUNG ƯƠNG",
+    "mong": [
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "ĐẶC ĐIỂM LÂM SÀNG CỦA RỐI LOẠN PHỔ TỰ KỶ Ở TRẺ EM TỪ 24 ĐẾN 60 THÁNG TUỔI TẠI TUYÊN QUANG",
+    "mong": [
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "54. TÁC DỤNG CỦA VIÊN NANG CỨNG AN THẦN BÀ GIẰNG TRÊN NGƯỜI BỆNH MẤT NGỦ KHÔNG THỰC TỔN",
+    "mong": [
+     "cohort",
+     "rct"
+    ]
+   },
+   {
+    "ten": "NGHIÊN CỨU TỔNG QUAN VỀ HÌNH THÁI LÂM SÀNG VIÊM HỌNG DO LIÊN CẦU NHÓM A",
+    "mong": [
+     "sr_ma"
+    ]
+   },
+   {
+    "ten": "KẾT QUẢ SỬ DỤNG KHỐI TẾ BÀO ĐƠN NHÂN CHỨA TẾ BÀO GỐC TỪ TỦY XƯƠNG TỰ THÂN ĐIỀU TRỊ TRẺ BẠI NÃO DO THIẾU OXY TẠI BỆNH VIỆN VINMEC TIMES CITY",
+    "mong": [
+     "cohort",
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "Báo cáo ca bệnh: Hội chứng chèn ép khoang ở trẻ sơ sinh",
+    "mong": [
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "PHƯƠNG PHÁP ĐIỀU TRỊ VÀ KẾT CỤC SẢN KHOA Ở THAI PHỤ ĐÁI THÁO ĐƯỜNG THAI KỲ",
+    "mong": [
+     "cohort",
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "ĐÁNH GIÁ KẾT QUẢ ĐIỀU TRỊ KHUYẾT HỔNG PHẦN MỀM VÙNG MẶT DO CHẤN THƯƠNG BẰNG VẠT TẠI CHỖ",
+    "mong": [
+     "cohort",
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "KHẢO SÁT TÌNH TRẠNG THIẾU VITAMIN D3 (25-OH) HUYẾT THANH Ở BỆNH NHÂN ĐAU CỘT SỐNG THẮT LƯNG MẠN TÍNH",
+    "mong": [
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "ẢNH HƯỞNG CỦA TUỔI LÊN CHIỀU RỘNG LỢI DÍNH",
+    "mong": [
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "ĐẶC ĐIỂM BỆNH NHÂN ĐƯỢC CAN THIỆP ĐỘNG MẠCH VÀNH QUA ĐƯỜNG ĐỘNG MẠCH QUAY TẠI CƠ SỞ 2 BỆNH VIỆN TIM HÀ NỘI",
+    "mong": [
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "ĐẶC ĐIỂM LÂM SÀNG CỦA NGƯỜI BỆNH MẤT RĂNG TOÀN BỘ ĐƯỢC ĐIỀU TRỊ PHỤC HÌNH HÀM THÁO LẮP TẠI BỆNH VIỆN RĂNG HÀM MẶT TRUNG ƯƠNG HÀ NỘI TỪ NĂM 2023-2025",
+    "mong": [
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "ĐẶC ĐIỂM LÂM SÀNG VÀ KẾT QUẢ ĐIỀU TRỊ ĐÁI THÁO ĐƯỜNG Ở TRẺ EM TẠI BỆNH VIỆN NHI ĐỒNG CẦN THƠ",
+    "mong": [
+     "cohort",
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "MÔ HÌNH BỆNH TẬT CỦA QUÂN NHÂN KHÁM BỆNH VÀ ĐIỀU TRỊ NGOẠI TRÚ TẠI BỆNH VIỆN QUÂN Y 4",
+    "mong": [
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "ĐÁNH GIÁ BƯỚC ĐẦU ĐIỀU TRỊ SỎI THẬN BẰNG PHƯƠNG PHÁP TÁN SỎI ỐNG MỀM TẠI BỆNH VIỆN ĐA KHOA ĐỨC GIANG",
+    "mong": [
+     "cohort",
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "TỔN THƯƠNG NHÚ Ở VÚ: PHÂN LOẠI THEO WHO 2022 VÀ THÁCH THỨC TRONG CHẨN ĐOÁN GIẢI PHẪU BỆNH",
+    "mong": [
+     "cross_sectional",
+     "sr_ma"
+    ]
+   },
+   {
+    "ten": "GIÁ TRỊ CỦA CỘNG HƯỞNG TỪ 1.5 TESLA TRONG ĐÁNH GIÁ GIAI ĐOẠN TIS, T1, T2 CỦA UNG THƯ THANH MÔN TRƯỚC PHẪU THUẬT",
+    "mong": [
+     "diagnostic"
+    ]
+   },
+   {
+    "ten": "THỰC TRẠNG KIẾN THỨC, KỸ NĂNG TƯ VẤN GIÁO DỤC SỨC KHỎE CHO NGƯỜI BỆNH CỦA ĐIỀU DƯỠNG VIÊN TẠI BỆNH VIỆN ĐA KHOA ĐỐNG ĐA NĂM 2022",
+    "mong": [
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "CHỨC NĂNG HOẠT ĐỘNG HÀNG NGÀY CỦA NGƯỜI BỆNH CAO TUỔI ĐÁI THÁO ĐƯỜNG TYPE 2 VÀ MỘT SỐ YẾU TỐ LIÊN QUAN TẠI BỆNH VIỆN NỘI TIẾT TỈNH THANH HÓA NĂM 2024",
+    "mong": [
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "ĐẶC ĐIỂM LÂM SÀNG, CẬN LÂM SÀNG VÀ KẾT QUẢ ĐIỀU TRỊ UNG THƯ BIỂU MÔ TUYẾN VÚ THỂ NỘI ỐNG TẠI BỆNH VIỆN UNG BƯỚU HÀ NỘI",
+    "mong": [
+     "cohort",
+     "cross_sectional"
+    ]
+   }
+  ],
+  "22": [
+   {
+    "ten": "THỰC TRẠNG HÀNH VI TỰ SÁT Ở NGƯỜI BỆNH UNG THƯ VÚ ĐIỀU TRỊ TẠI BỆNH VIỆN BẠCH MAI NĂM 2024-2025",
+    "mong": [
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "Mối liên quan giữa nồng độ Troponin I huyết tương với một số đặc điểm lâm sàng, cận lâm sàng ở bệnh nhân suy tim mạn tính",
+    "mong": [
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "NHẬN XÉT ĐẶC ĐIỂM HÓA MÔ MIỄN DỊCH UNG THƯ BIỂU MÔ TUYẾN VÚ Ở NỮ GIỚI ĐIỀU TRỊ TẠI BỆNH VIỆN ĐA KHOA TỈNH THÁI BÌNH",
+    "mong": [
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "GIÁ TRỊ CỦA CẮT LỚP VI TÍNH TRONG DỰ BÁO TÁI PHÁT SỚM UNG THƯ BIỂU MÔ TẾ BÀO GAN SAU PHẪU THUẬT CẮT GAN",
+    "mong": [
+     "cohort",
+     "prediction"
+    ]
+   },
+   {
+    "ten": "MỐI LIÊN QUAN GIỮA BÉO TRUNG TÂM VÀ KIỂM SOÁT ĐƯỜNG HUYẾT CÙNG MỘT SỐ CHỈ SỐ CHUYỂN HÓA Ở BỆNH NHÂN ĐÁI THÁO ĐƯỜNG TÍP 2 CÓ BMI KHÔNG BÉO PHÌ",
+    "mong": [
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "ĐÁNH GIÁ MỨC ĐỘ KHÁNG KHÁNG SINH CỦA VI KHUẨN Ở BỆNH NHÂN SỐC NHIỄM KHUẨN TẠI BỆNH VIỆN HỮU NGHỊ ĐA KHOA NGHỆ AN",
+    "mong": [
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "Kết quả phẫu thuật xoắn tinh hoàn ở trẻ em tại Bệnh viện Trung ương Thái Nguyên",
+    "mong": [
+     "cohort",
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "Căng thẳng ở nhân viên y tế thuộc Quân chủng Phòng không - Không quân làm nhiệm vụ ở các cơ sở cách ly các ca nhiễm COVID-19 tại Hà Nội và một số yếu tố liên quan, năm 2022",
+    "mong": [
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "HẸP PHÌ ĐẠI CƠ MÔN VỊ Ở TRẺ SƠ SINH NON THÁNG: BÁO CÁO CA BỆNH",
+    "mong": [
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "18. HOẠT TÍNH ENZYM CHOLINESTERAZA VÀ HÀM LƯỢNG CÁC CHẤT CHUYỂN HÓA NHÓM LÂN HỮU CƠ VÀ CARBAMAT CỦA NÔNG DÂN VÙNG TRỒNG RAU TẠI HÀ NAM",
+    "mong": [
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "SO SÁNH HIỆU QUẢ GIẢM ĐAU TRONG VÀ SAU PHẪU THUẬT CẲNG TAY, BÀN TAY Ở TRẺ EM CỦA GÂY TÊ ĐÁM RỐI THẦN KINH CÁNH TAY ĐƯỜNG NÁCH BẰNG LEVOBUPIVACAINE VỚI NỒNG ĐỘ KHÁC NHAU",
+    "mong": [
+     "rct"
+    ]
+   },
+   {
+    "ten": "THÓI QUEN DINH DƯỠNG VÀ CHĂM SÓC SỨC KHOẺ RĂNG MIỆNG CỦA HỌC SINH TRUNG HỌC PHỔ THÔNG TẠI MIỀN BẮC VIỆT NAM",
+    "mong": [
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "ĐẶC ĐIỂM DỊCH TỄ HỌC LÂM SÀNG CỦA TRẺ MẮC SỞI ĐIỀU TRỊ TẠI BỆNH VIỆN ĐA KHOA TÂM ANH HÀ NỘI",
+    "mong": [
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "49. TỶ LỆ BỆNH LÝ TUYẾN GIÁP TRÊN BỆNH NHÂN BẠCH BIẾN TẠI BỆNH VIỆN DA LIỄU TRUNG ƯƠNG",
+    "mong": [
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "ĐẶC ĐIỂM ĐIỆN ĐỒ ĐƠN CỰC (UNIPOLAR) VÀ GIÁ TRỊ DỰ BÁO VỊ TRÍ ĐÍCH TRONG TRIỆT ĐỐT NGOẠI TÂM THU THẤT TỪ ĐƯỜNG RA THẤT PHẢI",
+    "mong": [
+     "cross_sectional",
+     "diagnostic"
+    ]
+   },
+   {
+    "ten": "KHẢO SÁT KẾT QUẢ HỌC TẬP CỦA SINH VIÊN Y KHOA NĂM THỨ 4 TẠI TRƯỜNG ĐẠI HỌC NGUYỄN TẤT THÀNH VÀ CÁC YẾU TỐ LIÊN QUAN",
+    "mong": [
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "KHẢO SÁT NỒNG ĐỘ ĐƯỜNG HUYẾT VÀ YẾU TỐ LIÊN QUAN ĐẾN NỒNG ĐỘ ĐƯỜNG HUYẾT Ở BỆNH NHÂN ĐỘT QUỴ NÃO NẶNG",
+    "mong": [
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "KHẢO SÁT SỨC NGHE CỦA BỆNH NHÂN HẬU COVID QUA THÍNH LỰC ĐỒ ĐƠN ÂM",
+    "mong": [
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "ĐÁNH GIÁ KẾT QUẢ SỚM CỦA PHẪU THUẬT KẾT HỢP XƯƠNG NẸP VIS ĐIỀU TRỊ GÃY KÍN THÂN XƯƠNG CÁNH TAY TẠI BỆNH VIỆN ĐA KHOA TRUNG ƯƠNG CẦN THƠ",
+    "mong": [
+     "cohort",
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "HỒI PHỤC SỨC NGHE Ở BỆNH NHÂN ĐIẾC ĐỘT NGỘT CÓ KÈM ĐÁI THÁO ĐƯỜNG TYPE 2",
+    "mong": [
+     "cohort",
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "NHIỄM KHUẨN DO ENTEROCOCCUS SPP. TẠI BỆNH VIỆN BỆNH NHIỆT ĐỚI GIAI ĐOẠN 2021-2023: ĐẶC ĐIỂM DỊCH TỄ, TÁC NHÂN VÀ TÌNH HÌNH ĐỀ KHÁNG VANCOMYCIN",
+    "mong": [
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "NGUYÊN NHÂN THỞ MÁY XÂM NHẬP Ở TRẺ SƠ SINH TẠI BỆNH VIỆN SẢN NHI BẮC NINH",
+    "mong": [
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "NGHIÊN CỨU VAI TRÒ CAGPAI CỦA HELICOBACTER PYLORI Ở BỆNH NHÂN UNG THƯ DẠ DÀY",
+    "mong": [
+     "case_control",
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "ĐÁNH GIÁ KẾT QUẢ SỚM PHẪU THUẬT NỘI SOI CẮT TRƯỚC CÓ NỘI SOI KIỂM TRA MIỆNG NỐI TRONG ĐIỀU TRỊ UNG THƯ ĐẠI TRỰC TRÀNG",
+    "mong": [
+     "cohort",
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "27. KẾT QUẢ NONG THỰC QUẢN TRÊN TRẺ TEO THỰC QUẢN BẨM SINH ĐÃ PHẪU THUẬT TẠI BỆNH VIỆN NHI ĐỒNG 2: BÁO CÁO LOẠT CA",
+    "mong": [
+     "cohort",
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "ĐẶC ĐIỂM LÂM SÀNG, CẬN LÂM SÀNG VÀ TỔN THƯƠNG TRÊN HÌNH ẢNH CHỤP MẠCH CỦA BỆNH NHÂN CÓ TỔN THƯƠNG VỮA XƠ ĐỘNG MẠCH CHẬU MẠN TÍNH",
+    "mong": [
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "30. ĐIỀU TRỊ PHẪU THUẬT BỌC XƯƠNG ĐƠN ĐẦU TRÊN XƯƠNG ĐÙI Ở TRẺ EM TẠI BỆNH VIỆN CHẤN THƯƠNG CHỈNH HÌNH THÀNH PHỐ HỒ CHÍ MINH",
+    "mong": [
+     "cohort",
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "HIỆU QUẢ CỦA CÁC PHƯƠNG PHÁP TÁI THÔNG MẠCH MÁU Ở NGƯỜI BỆNH NHỒI MÁU NÃO CẤP TẠI BỆNH VIỆN E",
+    "mong": [
+     "cohort",
+     "rct"
+    ]
+   },
+   {
+    "ten": "KHẢO SÁT ĐẶC ĐIỂM THỰC VẬT, MÃ VẠCH DNA VÀ SƠ BỘ THÀNH PHẦN HÓA HỌC CỦA CÂY TRÀ DORMOY -CAMELLIA DORMOYANA (PIERRE) SEALY, THEACEAE",
+    "mong": [
+     "NGOAI"
+    ]
+   },
+   {
+    "ten": "MỐI LIÊN QUAN GIỮA NỒNG ĐỘ TRIGLYCERID HUYẾT TƯƠNG VỚI CÁC BIẾN CHỨNG VÀ MỨC ĐỘ NẶNG CỦA VIÊM TỤY CẤP TẠI BỆNH VIỆN TRUNG ƯƠNG THÁI NGUYÊN",
+    "mong": [
+     "cohort",
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "TỔNG QUAN CÁC PHƯƠNG PHÁP CHỈNH HÌNH CUỐN MŨI DƯỚI QUÁ PHÁT",
+    "mong": [
+     "sr_ma"
+    ]
+   },
+   {
+    "ten": "NGHIÊN CỨU ĐẶC ĐIỂM LÂM SÀNG, CẬN LÂM SÀNG VÀ PHƯƠNG PHÁP CHẤM DỨT THAI KỲ Ở NHỮNG TRƯỜNG HỢP DÂY RỐN QUẤN CỔ",
+    "mong": [
+     "cohort",
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "Đánh giá mức độ biến thiên giữa các phương pháp một số xét nghiệm ngoại kiểm sinh hóa năm 2024",
+    "mong": [
+     "NGOAI",
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "SỰ HÀI LÒNG VÀ MỐI LIÊN QUAN CỦA NGƯỜI BỆNH ĐẾN KHÁM BỆNH TẠI KHOA KHÁM BỆNH ĐA KHOA BỆNH VIỆN TRUNG ƯƠNG QUÂN ĐỘI 108, NĂM 2022",
+    "mong": [
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "Bước đầu đánh giá hiệu quả lâm sàng của liệu pháp tiêm nội khớp tế bào gốc trung mô từ mô dây rốn kết hợp huyết tương giàu tiểu cầu tự thân trong điều trị thoái hóa khớp gối nguyên phát tại Bệnh viện Bưu Điện",
+    "mong": [
+     "cohort",
+     "rct"
+    ]
+   },
+   {
+    "ten": "KHOẢNG TRỄ CHẨN ĐOÁN VÀ GÁNH NẶNG TIM – HÔ HẤP Ở BỆNH NHI POMPE TẠI BỆNH VIỆN NHI ĐỒNG 1",
+    "mong": [
+     "cohort",
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "ĐÁNH GIÁ TÁC DỤNG CẢI THIỆN MỘT SỐ TRIỆU CHỨNG RỐI LOẠN TIÊU HÓA CỦA BACIMIX VÀ LABMIX TRÊN CÁC BỆNH NHÂN ĐIỀU TRỊ TẠI BỆNH VIỆN QUÂN Y 7",
+    "mong": [
+     "cohort",
+     "rct"
+    ]
+   },
+   {
+    "ten": "KẾT QUẢ ĐIỀU TRỊ 86 BỆNH NHÂN RỐI LOẠN SINH TỦY TẠI VIỆN HUYẾT HỌC - TRUYỀN MÁU TRUNG ƯƠNG, TỪ NĂM 2017-2021",
+    "mong": [
+     "cohort",
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "Đánh giá kết quả sớm phẫu thuật thay van động mạch chủ bằng van sinh học không gọng Freedom Solo",
+    "mong": [
+     "cohort",
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "ĐẶC ĐIỂM XQUANG CỦA BỆNH NHÂN CÓ RĂNG HÀM SỮA CẦN ĐIỀU TRỊ LẤY TUỶ BUỒNG",
+    "mong": [
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "11. TÌNH HÌNH MẮC BỆNH PHỔI TẮC NGHẼN MẠN TÍNH VÀ CÁC YẾU TỐ LIÊN QUAN Ở NGƯỜI CAO TUỔI TẠI HUYỆN QUẢNG NINH, TỈNH QUẢNG BÌNH",
+    "mong": [
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "NGHIÊN CỨU ĐẶC ĐIỂM LÂM SÀNG VÀ KẾT QUẢ ĐIỀU TRỊ CHỒI RỐN TẠI BỆNH VIỆN NHI ĐỒNG CẦN THƠ",
+    "mong": [
+     "cohort",
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "24. TỶ LỆ TIÊM VÀ DỰ ĐỊNH TIÊM VẮC XIN PHẾ CẦU Ở NGƯỜI TRƯỞNG THÀNH CÙNG MỘT SỐ YẾU TỐ LIÊN QUAN TẠI PHÒNG TIÊM CHỦNG TRƯỜNG ĐẠI HỌC Y HÀ NỘI, 2024",
+    "mong": [
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "HIỆU QUẢ ĐIỀU TRỊ RỐI LOẠN CHỨC NĂNG KHỚP THÁI DƯƠNG HÀM CỦA LIỆU PHÁP ÁNH SÁNG LASER NĂNG LƯỢNG THẤP VÀ THUỐC UỐNG TẠI BỆNH VIỆN E NĂM 2024",
+    "mong": [
+     "cohort",
+     "rct"
+    ]
+   },
+   {
+    "ten": "Hiệu quả nuôi dưỡng sớm đường tiêu hoá trên trẻ sau phẫu thuật vá thông liên thất tại Bệnh viện Nhi Trung ương",
+    "mong": [
+     "cohort",
+     "rct"
+    ]
+   },
+   {
+    "ten": "ĐẶC ĐIỂM ĐỘNG KINH Ở TRẺ VIÊM NÃO TỰ MIỄN KHÁNG THỤ THỂ N-METHYL-D-ASPARTATE TẠI BỆNH VIỆN NHI TRUNG ƯƠNG",
+    "mong": [
+     "cohort",
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "SỬ DỤNG THUỐC KHÁNG SINH TẠI XÃ ĐA TỐN: KHẢO SÁT ĐỊNH TÍNH TỪ GÓC NHÌN CỦA PHỤ HUYNH",
+    "mong": [
+     "qualitative"
+    ]
+   },
+   {
+    "ten": "BỔ SUNG BỘT ĐA VI CHẤT BIBOMIX CẢI THIỆN KHẨU PHẦN CỦA TRẺ 6-23 THÁNG TUỔI SAU ĐIỀU TRỊ NHIỄM KHUẨN HÔ HẤP CẤP TẠI BỆNH VIỆN SẢN NHI TỈNH HÀ NAM NĂM 2016-2018",
+    "mong": [
+     "cohort",
+     "rct"
+    ]
+   },
+   {
+    "ten": "NGHIÊN CỨU TỶ LỆ SUY THƯỢNG THẬN CẤP, ĐẶC ĐIỂM LÂM SÀNG, CẬN LÂM SÀNG VÀ ĐÁNH GIÁ KẾT QUẢ ĐIỀU TRỊ Ở BỆNH NHÂN SỐC NHIỄM KHUẨN TẠI TỈNH KIÊN GIANG NĂM 2022-2023",
+    "mong": [
+     "cohort",
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "NGHIÊN CỨU ĐẶC ĐIỂM THĂM DÒ ĐIỆN SINH LÝ TIM VÀ KẾT QUẢ ĐIỀU TRỊ BẰNG SÓNG CAO TẦN QUA CATHETER Ở BỆNH NHÂN NHỊP NHANH KỊCH PHÁT TRÊN THẤT PHỤ THUỘC NÚT NHĨ-THẤT TẠI BỆNH VIỆN TIM MẠCH AN GIANG NĂM 2021-2022",
+    "mong": [
+     "cohort",
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "Khẩu phần ăn của bệnh nhân đái tháo đường týp 2 điều trị nội trú tại Bệnh viện Hữu Nghị Việt Tiệp năm 2022 – 2023",
+    "mong": [
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "32. THỰC TRẠNG CÁC VẤN ĐỀ SỨC KHỎE TÂM THẦN Ở TRẺ 6 TUỔI TẠI TỈNH THÁI NGUYÊN",
+    "mong": [
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "CHẤN THƯƠNG ĐỨT CƠ NHÚ DO TAI NẠN GIAO THÔNG: NHÂN MỘT TRƯỜNG HỢP LÂM SÀNG",
+    "mong": [
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "THỰC TRẠNG CẤP CỨU BỆNH NHÂN VÀ MỘT SỐ YẾU TỐ LIÊN QUAN ĐẾN TIẾP NHẬN, PHÂN LOẠI VÀ XỬ TRÍ CẤP CỨU TẠI TRUNG TÂM Y TẾ THỊ XÃ BÌNH MINH NĂM 2023",
+    "mong": [
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "ĐÁNH GIÁ KẾT QUẢ PHẪU THUẬT NỘI SOI TÁI TẠO DÂY CHẰNG CHÉO TRƯỚC KHỚP GỐI VỚI TRANSFIX TECHNICH",
+    "mong": [
+     "cohort",
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "36. NGHIÊN CỨU MỘT SỐ ĐẶC ĐIỂM LÂM SÀNG, XÉT NGHIỆM VÀ KẾT QUẢ ĐIỀU TRỊ SỐT RÉT TRONG NỬA ĐẦU NHIỆM KỲ CỦA BỆNH VIỆN DÃ CHIẾN CẤP 2 SỐ 6 VIỆT NAM TẠI BENTIU, NAM SUDAN",
+    "mong": [
+     "cohort",
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "ĐẶC ĐIỂM DỊCH TỄ HỌC, LÂM SÀNG, CẬN LÂM SÀNG NHIỄM KHUẨN HUYẾT SƠ SINH Ở TRẺ NON THÁNG TẠI BỆNH VIỆN NHI ĐỒNG 1",
+    "mong": [
+     "cohort",
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "ĐẶC ĐIỂM LÂM SÀNG VÀ CẬN LÂM SÀNG CỦA GIÁC MẠC CHÓP CÓ CHỈ ĐỊNH ĐIỀU TRỊ TẠO LIÊN KẾT CHÉO (CROSS-LINKING)",
+    "mong": [
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "28. NGHIÊN CỨU ĐẶC ĐIỂM VÀ TIÊN LƯỢNG NGẮN HẠN SUY TIM CẤP Ở BỆNH NHÂN TRÊN 85 TUỔI ĐIỀU TRỊ NỘI TRÚ",
+    "mong": [
+     "cohort"
+    ]
+   },
+   {
+    "ten": "MỐI TƯƠNG QUAN GIỮA FENO VÀ MỘT SỐ ĐẶC ĐIỂM LÂM SÀNG, CẬN LÂM SÀNG NGƯỜI BỆNH HEN PHẾ QUẢN ĐIỀU TRỊ TẠI BỆNH VIỆN E",
+    "mong": [
+     "cross_sectional"
+    ]
+   }
+  ],
+  "33": [
+   {
+    "ten": "ĐÁNH GIÁ KẾT QUẢ PHỤC HỒI CHỨC NĂNG CHO NGƯỜI BỆNH SAU PHẪU THUẬT HẸP ỐNG SỐNG THẮT LƯNG BẰNG PHƯƠNG PHÁP TLIF",
+    "mong": [
+     "cohort",
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "VAI TRÒ CỦA 18FDG- PET/CT TRONG CHẨN ĐOÁN GIAI ĐOẠN BỆNH UNG THƯ PHỔI KHÔNG TẾ BÀO NHỎ TẠI BỆNH VIỆN 19-8",
+    "mong": [
+     "diagnostic"
+    ]
+   },
+   {
+    "ten": "Thực trạng kiến thức, thực hành của người có thẻ bảo hiểm y tế trong sử dụng dịch vụ khám chữa bệnh tại Bệnh viện Đại học Y Hải Phòng năm 2022",
+    "mong": [
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "27. TÌNH TRẠNG DINH DƯỠNG CỦA NGƯỜI CAO TUỔI ĐANG ĐIỀU TRỊ TẠI BỆNH VIỆN HỮU NGHỊ ĐA KHOA NGHỆ AN",
+    "mong": [
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "THỰC TRẠNG CHẤT LƯỢNG GIẤC NGỦ VÀ MỘT SỐ YẾU TỐ LIÊN QUAN Ở NGƯỜI CAO TUỔI TẠI XÃ MỸ KHÁNH, HUYỆN PHONG ĐIỀN, THÀNH PHỐ CẦN THƠ NĂM 2025",
+    "mong": [
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "ĐẶC ĐIỂM LÂM SÀNG VÀ CẬN LÂM SÀNG BỆNH NHIỄM KHUẨN HUYẾT TẠI BỆNH VIỆN TRẺ EM HẢI PHÒNG GIAI ĐOẠN 2023-2024",
+    "mong": [
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "MÔ HÌNH NHIỄM KHUẨN SƠ SINH ĐIỀU TRỊ TẠI BỆNH VIỆN NHI THÁI BÌNH NĂM 2024",
+    "mong": [
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "KẾT QUẢ HÓA TRỊ PHÁC ĐỒ CHỨA PLATIN TRONG ĐIỀU TRỊ UNG THƯ BIỂU MÔ TUYẾN VÚ CÓ BỘ BA ÂM TÍNH TÁI PHÁT DI CĂN",
+    "mong": [
+     "cohort",
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "KẾT CỤC TIM MẠCH NỘI VIỆN VÀ CÁC YẾU TỐ LIÊN QUAN Ở BỆNH NHÂN NHỒI MÁU CÕ TIM CẤP ST CHÊNH LÊN DO TẮC ÐOẠN GẦN ÐỘNG MẠCH VÀNH THỦ PHẠM",
+    "mong": [
+     "cohort",
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "ĐẶC ĐIỂM HOẠT ĐỘNG THỂ LỰC, ĐẶC ĐIỂM NHÂN TRẮC VÀ MỘT SỐ CHỈ SỐ SINH HÓA CỦA NHÂN VIÊN VĂN PHÒNG TRƯỚC CAN THIỆP TĂNG CƯỜNG VẬN ĐỘNG TẠI NƠI LÀM VIỆC",
+    "mong": [
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "TỈ LỆ SUY DINH DƯỠNG Ở TRẺ EM DƯỚI 5 TUỔI DÂN TỘC S’TIÊNG VÀ CÁC YẾU TỐ LIÊN QUAN TẠI XÃ NGHĨA BÌNH, HUYỆN BÙ ĐĂNG, TỈNH BÌNH PHƯỚC NĂM 2022",
+    "mong": [
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "KẾT QUẢ PHẪU THUẬT MỞ GIẢI PHÓNG ỐNG CỔ TAY TẠI BỆNH VIỆN TRUNG ƯƠNG THÁI NGUYÊN",
+    "mong": [
+     "cohort",
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "CAN THIỆP NỘI MẠCH Ở NGƯỜI BỆNH PHÌNH ĐỘNG MẠCH CHỦ BỤNG VỠ VÀ DOẠ VỠ TẠI VIỆN TIM MẠCH VIỆT NAM",
+    "mong": [
+     "cohort",
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "ĐẶC ĐIỂM HÌNH THÁI VÀ HOẠT TÍNH HẠ ĐƯỜNG HUYẾT IN VIVO CỦA LÁ CÂY MẬT GẤU NAM THU HÁI TẠI CẦN THƠ",
+    "mong": [
+     "NGOAI"
+    ]
+   },
+   {
+    "ten": "Sự hài lòng của người bệnh điều trị nội trú tại Bệnh viện Đa khoa Khu vực Phúc Yên, tỉnh Vĩnh Phúc năm 2024",
+    "mong": [
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "CHỈNH HÌNH VAN MŨI BẰNG MẢNH GHÉP SỤN TỰ THÂN: BÁO CÁO CA LÂM SÀNG",
+    "mong": [
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "16. PHÂN TÍCH CHI PHÍ ĐIỀU TRỊ THEO KẾT QUẢ ĐIỀU TRỊ NHIỄM CANDIDA XÂM LẤN TẠI BỆNH VIỆN NHI ĐỒNG 2",
+    "mong": [
+     "cohort",
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "Đánh giá mức độ biểu hiện miRNA-106a trên bệnh nhân u thần kinh đệm",
+    "mong": [
+     "case_control",
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "KẾT QUẢ CẮT KHỐI TÁ TỤY ĐIỀU TRỊ UNG THƯ VÙNG ĐẦU TỤY TẠI BỆNH VIỆN K",
+    "mong": [
+     "cohort",
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "KHẢO SÁT NGUYÊN NHÂN, ĐẶC ĐIỂM LÂM SÀNG SẸO HẸP THANH - KHÍ QUẢN TẠI BỆNH VIỆN TAI MŨI HỌNG TP. HỒ CHÍ MINH",
+    "mong": [
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "GIÁ TRỊ CỦA CÁC THANG ĐIỂM NEWS2 VÀ LQSOFA TRONG TIÊN LƯỢNG BỆNH NHÂN CÓ TÌNH TRẠNG SEPSIS TẠI KHOA CẤP CỨU",
+    "mong": [
+     "cohort",
+     "prediction"
+    ]
+   },
+   {
+    "ten": "ĐẶC ĐIỂM PHƠI NHIỄM SARS-COV-2 CỦA NHÂN VIÊN Y TẾ TẠI BỆNH VIỆN TUYẾN ĐẦU CHỐNG DỊCH COVID-19 NĂM 2020",
+    "mong": [
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "ĐÁNH GIÁ KẾT QUẢ PHẪU THUẬT NỐI LỆ QUẢN ĐỨT DO CHẤN THƯƠNG KẾT HỢP ĐẶT ỐNG SILICONE TẠI BỆNH VIỆN 19-8",
+    "mong": [
+     "cohort",
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "NGHIÊN CỨU ĐẶC ĐIỂM LÂM SÀNG, CẬN LÂM SÀNG VÀ KẾT CỤC THAI KỲ CỦA CÁC THAI PHỤ THỪA CÂN, BÉO PHÌ TẠI BỆNH VIỆN PHỤ SẢN THÀNH PHỐ CẦN THƠ NĂM 2020-2022",
+    "mong": [
+     "cohort",
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "MỐI LIÊN QUAN GIỮA TỶ LỆ MÔ ĐỆM/U VỚI TÌNH TRẠNG DI CĂN HẠCH Ở BỆNH NHÂN UNG THƯ BIỂU MÔ TUYẾN DẠ DÀY",
+    "mong": [
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "KHẢO SÁT NHIỆT ĐỘ DA TẠI HUYỆT NGUYÊN KINH ÂM KHI CHÂM TẢ CÁC HUYỆT LẠC KINH DƯƠNG CÓ QUAN HỆ BIỂU LÝ TRÊN NGƯỜI TÌNH NGUYỆN KHỎE MẠNH",
+    "mong": [
+     "cohort",
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "ỨNG DỤNG THANG ĐIỂM S.T.O.N.E TRÊN CẮT LỚP VI TÍNH ĐA DÃY TRONG ĐÁNH GIÁ SỎI THẬN TRƯỚC TÁN SỎI",
+    "mong": [
+     "cross_sectional",
+     "diagnostic",
+     "prediction"
+    ]
+   },
+   {
+    "ten": "Đánh giá triệu chứng mũi và chất lượng cuộc sống của bệnh nhân có dị hình vách ngăn và quá phát cuốn mũi dưới qua bảng hỏi SNOT-22 và bảng hỏi NOSE",
+    "mong": [
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "34. ĐẶC ĐIỂM NGƯỜI BỆNH LOÃNG XƯƠNG TẠI BỆNH VIỆN TUỆ TĨNH",
+    "mong": [
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "NGHIÊN CỨU ĐẶC ĐIỂM LÂM SÀNG, CẬN LÂM SÀNG CỦA THẢI ĐAI SILICON SAU PHẪU THUẬT BONG VÕNG MẠC",
+    "mong": [
+     "cohort",
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "KHẢO SÁT NHU CẦU TƯ VẤN THÔNG TIN THUỐC Ở NGƯỜI BỆNH UNG THƯ ĐIỀU TRỊ TẠI BỆNH VIỆN NHÂN DÂN GIA ĐỊNH",
+    "mong": [
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "Tình trạng dinh dưỡng và một số yếu tố liên quan của trẻ dưới 2 tuổi nhiễm khuẩn hô hấp cấp tại Bệnh viện Sản nhi và Bệnh viện đa khoa tỉnh Vĩnh Phúc năm 2021",
+    "mong": [
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "CHẤT LƯỢNG CUỘC SỐNG Ở NGƯỜI BỆNH HUYẾT KHỐI TĨNH MẠCH SÂU CHI DƯỚI TẠI BỆNH VIỆN ĐẠI HỌC Y DƯỢC THÀNH PHỐ HỒ CHÍ MINH",
+    "mong": [
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "THỰC TRẠNG AN TOÀN BỨC XẠ TẠI CÁC PHÒNG X-QUANG THUỘC CÁC CƠ SỞ Y TẾ CÔNG LẬP TỈNH TÂY NINH, NĂM 2023",
+    "mong": [
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "Thực trạng kiến thức, thái độ và thực hành phòng sốt xuất huyết của khách hàng người lớn đến phòng tiêm chủng Trường Đại học Y Hà Nội năm 2024",
+    "mong": [
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "Thực trạng và một số yếu tố liên quan đến chất lượng giấc ngủ và dấu hiệu nghiện internet của học sinh hai trường trung học phổ thông Lê Quý Đôn và An Dương tại Hải Phòng năm 2022",
+    "mong": [
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "KẾT QUẢ ĐIỀU TRỊ THOÁT VỊ BẸN BẰNG PHẪU THUẬT NỘI SOI ĐẶT LƯỚI KHOANG TRƯỚC PHÚC MẠC QUA ĐƯỜNG BỤNG (TAPP) SỬ DỤNG LƯỚI TỰ DÍNH PROGRIP TẠI BỆNH VIỆN ĐẠI HỌC Y HẢI PHÒNG",
+    "mong": [
+     "cohort",
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "NGHIÊN CỨU ĐẶC ĐIỂM LÂM SÀNG, CẬN LÂM SÀNG VÀ ĐÁNH GIÁ KẾT QUẢ PHẪU THUẬT NỘI SOI KHOÉT CHŨM TIỆT CĂN ĐIỀU TRỊ VIÊM XƯƠNG CHŨM MẠN TÍNH",
+    "mong": [
+     "cohort",
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "NGHIÊN CỨU TÌNH HÌNH THAI GIỚI HẠN TĂNG TRƯỞNG TRONG BUỒNG TỬ CUNG, MỘT SỐ YẾU TỐ LIÊN QUAN VÀ KẾT CỤC THAI KỲ Ở THAI PHỤ TẠI BỆNH VIỆN QUỐC TẾ PHƯƠNG CHÂU NĂM 2025 - 2026",
+    "mong": [
+     "cohort",
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "NGHIÊN CỨU ĐẶC ĐIỂM HÌNH ẢNH VÀ GIÁ TRỊ CỦA CHỤP CẮT LỚP VI TÍNH ĐA DÃY TRONG CHẨN ĐOÁN VỊ TRÍ LỖ THỦNG Ở BỆNH NHÂN THỦNG TẠNG RỖNG TẠI THÀNH PHỐ CẦN THƠ NĂM 2024 – 2025",
+    "mong": [
+     "diagnostic"
+    ]
+   },
+   {
+    "ten": "NGHIÊN CỨU KIẾN THỨC, THÁI ĐỘ CỦA HỌC SINH VÀ MỘT SỐ YẾU TỐ LIÊN QUAN VỀ AN TOÀN TÌNH DỤC TẠI TRƯỜNG TRUNG HỌC PHỔ THÔNG MỸ XUYÊN, THÀNH PHỐ CẦN THƠ",
+    "mong": [
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "ĐÁNH GIÁ BAN ĐẦU SỰ THAY ĐỔI GÓC TIỀN PHÒNG GIỮA LASER MỐNG MẮT CHU BIÊN VÀ PHẪU THUẬT PHACO TRÊN BỆNH NHÂN NGHI NGỜ GÓC ĐÓNG NGUYÊN PHÁT",
+    "mong": [
+     "cohort",
+     "rct"
+    ]
+   },
+   {
+    "ten": "KHẢO SÁT MỐI LIÊN QUAN GIỮA SỰ THAY ĐỔI NỒNG ĐỘ CRP VỚI BIẾN CHỨNG SỐC NHIỄM KHUẨN VÀ NHU CẦU THỞ MÁY XÂM NHẬP Ở BỆNH NHÂN NỘI TRÚ DO VIÊM PHỔI MẮC PHẢI CỘNG ĐỒNG",
+    "mong": [
+     "cohort",
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "Nghiên cứu phát triển bảng gen liên quan điều trị đích ở bệnh nhân ung thư phổi người Việt Nam",
+    "mong": [
+     "NGOAI",
+     "cross_sectional",
+     "diagnostic"
+    ]
+   },
+   {
+    "ten": "ĐÁNH GIÁ ĐỘC TÍNH PHÁC ĐỒ XELOX ĐIỀU TRỊ BỔ TRỢ UNG THƯ ĐẠI TRÀNG GIAI ĐOẠN III",
+    "mong": [
+     "cohort",
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "NGHIÊN CỨU ĐẶC ĐIỂM LÂM SÀNG VÀ MỘT SỐ YẾU TỐ LIÊN QUAN ĐẾN MỤN TRỨNG CÁ TẠI BỆNH VIỆN DA LIỄU THÀNH PHỐ CẦN THƠ NĂM 2021",
+    "mong": [
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "KẾT QUẢ ĐIỀU TRỊ VIÊM PHỔI DO VI KHUẨN Ở TRẺ EM TỪ 2 THÁNG ĐẾN 15 TUỔI TẠI BỆNH VIỆN ĐA KHOA TỈNH HÒA BÌNH",
+    "mong": [
+     "cohort",
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "THỰC TRẠNG VĂN HÓA AN TOÀN NGƯỜI BỆNH VÀ MỘT SỐ YẾU TỐ ẢNH HƯỞNG TẠI BỆNH VIỆN SẢN – NHI TỈNH QUẢNG NGÃI NĂM 2023",
+    "mong": [
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "Chất lượng giấc ngủ của sinh viên y khoa Trường Đại học Y Dược Hải Phòng năm 2024",
+    "mong": [
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "ĐÁNH GIÁ ĐẶC ĐIỂM LÂM SÀNG, MÔ BỆNH HỌC, KẾT QUẢ ĐIỀU TRỊ UNG THƯ BIỂU MÔ TUYẾN BÃ Ở MI MẮT: BÁO CA LOẠT CA LÂM SÀNG",
+    "mong": [
+     "cohort",
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "Tổng quan về sàng lọc ung thư phổi bằng chụp cắt lớp vi tính liều thấp",
+    "mong": [
+     "sr_ma"
+    ]
+   },
+   {
+    "ten": "NGHIÊN CỨU MỘT SỐ YẾU TỐ LIÊN QUAN ẢNH HƯỞNG ĐẾN KẾT QUẢ ĐIỀU TRỊ MẤT NGỦ KHÔNG THỰC TỔN BẰNG NHĨ CHÂM KẾT HỢP XOA BÓP BẤM HUYỆT",
+    "mong": [
+     "cohort",
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "KHẢO SÁT SỰ PHÂN BỐ CÁC TYPE HUYẾT THANH CỦA PHẾ CẦU GÂY VIÊM PHỔI Ở TRẺ EM DƯỚI 5 TUỔI TẠI NGHỆ AN NĂM 2020 -2022",
+    "mong": [
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "Tỷ lệ xét nghiệm HIV trong 12 tháng qua và một số yếu tố liên quan dựa trên kết quả giám sát trọng điểm HIV và hành vi ở phụ nữ bán dâm tại sáu tỉnh/thành phố miền Bắc Việt Nam năm 2024",
+    "mong": [
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "35. KIẾN THỨC, THỰC HÀNH TUÂN THỦ DINH DƯỠNG VÀ MỘT SỐ YẾU TỐ LIÊN QUAN Ở NGƯỜI BỆNH ĐÁI THÁO ĐƯỜNG TYPE 2 ĐIỀU TRỊ NGOẠI TRÚ TẠI BỆNH VIỆN 19-8 NĂM 2025",
+    "mong": [
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "KẾT QUẢ PHẪU THUẬT THAY KHỚP GỐI TOÀN PHẦN ÁP DỤNG GIẢM ĐAU ĐA MÔ THỨC",
+    "mong": [
+     "cohort",
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "33. HIỆU QUẢ CỦA HOẠT ĐỘNG HỌC TẬP TỰ ĐỊNH HƯỚNG CHO SINH VIÊN Y KHOA TRÊN MÔI TRƯỜNG MÔ PHỎNG LÂM SÀNG",
+    "mong": [
+     "cohort",
+     "rct"
+    ]
+   },
+   {
+    "ten": "Đánh giá kết quả phẫu thuật van tim ở bệnh nhân có phân suất tống máu thất trái giảm",
+    "mong": [
+     "cohort",
+     "cross_sectional"
+    ]
+   },
+   {
+    "ten": "PHỐI HỢP TỶ SỐ CREATININ/CYSTATIN C VÀ MỠ CƠ THỂ TRONG ĐÁNH GIÁ GIẢM CHỨC NĂNG CƠ Ở BỆNH NHÂN ĐTĐ TYPE 2",
+    "mong": [
+     "cross_sectional",
+     "diagnostic"
+    ]
+   },
+   {
+    "ten": "KẾT QUẢ PHẪU THUẬT ĐIỀU TRỊ GÃY KÍN MÂM CHÀY BẰNG NẸP VÍT TẠI BỆNH VIỆN 19-8, BỘ CÔNG AN",
+    "mong": [
+     "cohort",
+     "cross_sectional"
+    ]
+   }
+  ]
+ }
+}

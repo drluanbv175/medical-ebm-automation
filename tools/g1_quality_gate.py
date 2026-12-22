@@ -1810,15 +1810,22 @@ def evaluate_g1_quality(
     # 15/11/2026 (thẩm định #277): thiết kế lấy từ ô ghim CHƯA có dấu PI (run_g1_auto._apply_ghim_chua_co_dau) — nói rõ
     # để PI biết vì sao cờ mơ hồ chưa gỡ dù study_meta.design_code đã có giá trị.
     ghim_chua_dau = str(design.get("ghim_chua_co_dau_pi") or "").strip()
+    # 23/12/2026: nêu gợi ý máy suy từ kiểu đặt tên và loại hình ngoài chuỗi ngay ở bằng chứng để PI chốt nhanh.
+    goi_y = design.get("goi_y_tu_ten") if isinstance(design.get("goi_y_tu_ten"), Mapping) else {}
+    ngoai = design.get("ngoai_chuoi") if isinstance(design.get("ngoai_chuoi"), Mapping) else {}
     automatic.append(_criterion(
         "G1-AUTO-04",
         "Thiết kế không còn suy luận mơ hồ",
         "REVIEW" if ambiguous else "PASS",
         ("ambiguous=true" if ambiguous else "ambiguous=false")
-        + (f"; study_meta.design_code=«{ghim_chua_dau}» chưa có dấu PI" if ghim_chua_dau and ambiguous else ""),
+        + (f"; study_meta.design_code=«{ghim_chua_dau}» chưa có dấu PI" if ghim_chua_dau and ambiguous else "")
+        + (f"; máy đề xuất «{design.get('internal_code')}» từ kiểu đặt tên ({goi_y.get('ly_do')})"
+           if goi_y and ambiguous else "")
+        + (f"; loại hình ngoài chuỗi G0–G10: {ngoai.get('ten')} — chuẩn {ngoai.get('chuan')}" if ngoai else ""),
         "PI/methodologist phải pin thiết kế sau khi đọc lại khoảng trống"
         + (" (ghi gate_params.G1.design, hoặc design_confirmed=true, hoặc design_code_nguon=\"PI\")."
-           if ghim_chua_dau and ambiguous else "."),
+           if ghim_chua_dau and ambiguous else ".")
+        + (f" Đề tài thuộc loại hình ngoài chuỗi: {ngoai.get('huong')}." if ngoai else ""),
     ))
 
     # «[Đã pin bởi bác sĩ — …]» (run_g1_auto._apply_design_pin) là nội dung HỢP LỆ của alternative_1/2 —
