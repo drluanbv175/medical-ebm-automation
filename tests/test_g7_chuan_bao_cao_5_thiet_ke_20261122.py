@@ -406,7 +406,7 @@ def test_go_khung_main_goi_cham_lai_bang_kiem_va_ghi_khi_doi():
     đổi (bản thảo không còn dòng khung nào vẫn phải được chấm lại)."""
     nguon = inspect.getsource(GK.main)
     assert "cham_lai_bang_kiem(moi, out_dir)" in nguon
-    assert "if a.ap_dung and (bo or doi_bk):" in nguon
+    assert "if a.ap_dung and (bo or doi_bk or don):" in nguon
 
 
 def test_ghi_chu_bang_kiem_ban_nhap_khong_mang_o_can():

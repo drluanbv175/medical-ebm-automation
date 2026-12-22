@@ -71,7 +71,8 @@ def test_nhan_cua_bo_sinh_run_g7_auto_deu_duoc_nhan():
     """Bộ sinh và cổng phải nói cùng một ngôn ngữ: mọi nhãn in đậm của khối «## KHAI BÁO» trong run_g7_auto.py, điền
     nội dung thật, cho đủ 5/5 — đổi nhãn ở bộ sinh mà quên cổng thì test đỏ."""
     nguon = (BASE / "tools" / "run_g7_auto.py").read_text(encoding="utf-8")
-    khoi = nguon[nguon.index('"## KHAI BÁO",'):nguon.index('"## TÀI LIỆU THAM KHẢO')]
+    dau = nguon.index('"## KHAI BÁO",')
+    khoi = nguon[dau:nguon.index('"## TÀI LIỆU THAM KHẢO', dau)]     # mốc cuối phải ở SAU khối khai báo
     nhan = re.findall(r'"(\*\*[^*"]+\*\*)\s*"', khoi)
     assert len(nhan) >= 5, nhan
     van = "## KHAI BÁO\n" + "".join(f"{n}  \nNội dung khai báo thật của tác giả.  \n" for n in nhan)
