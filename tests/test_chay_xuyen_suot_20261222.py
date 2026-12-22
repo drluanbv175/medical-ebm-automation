@@ -40,6 +40,7 @@ class Ctx(CXS.NguCanh):
         self.cong_thuc = ([], 0)
         self.truoc, self.mau = ([], []), {".xlsx": True, ".sav": True}
         self.thieu_y_van, self.rut_bai, self.thieu_so = [], ([], [], []), []
+        self.tu_choi_ky, self.lech_a9 = [], False
         self.da_goi = []
 
     def ghi(self, ten, noi_dung="x"):
@@ -93,6 +94,12 @@ class Ctx(CXS.NguCanh):
 
     def lenh_ky(self, gate):
         return [f"ký {gate}"]
+
+    def chan_ky(self, gate):
+        return self.tu_choi_ky
+
+    def a9_lech(self):
+        return self.lech_a9
 
     def buoc(self):
         return CXS.ke_tiep(self, self.bang)
@@ -779,6 +786,81 @@ def test_con_muc_nguoi_khai_thi_chua_trinh_lenh_ky(ctx):
     assert b.ma == "G9.xac_nhan" and not any(x.startswith("ký") for x in b.chi_tiet)
     b = CXS.viec_cua_cong(ctx, _chuoi("G8", G9=_hang("G9", "READY", vi_tri="CHO_KY", hoan_thien=ht)), "G9")
     assert b.ma == "G9.ky" and "ký G9" in b.chi_tiet
+
+
+def test_lenh_ky_se_bi_tu_choi_thi_giao_agent_khong_moi_ky(ctx):
+    """22/12/2026 (diễn tập C1a): khắc phục ở G10 của một CAPA còn dở ⇒ lệnh ký bị từ chối mà chuỗi vẫn mời ký."""
+    ht = {"ket_luan": "AGENT_XONG_CHO_NGUOI", "muc_ky_nguoi": ["G10-HUMAN-01"], "muc_du_kien": []}
+    bang = _chuoi("G9", G10=_hang("G10", "READY", vi_tri="CHO_KY", hoan_thien=ht))
+    ctx.tu_choi_ky = ["CAPA CAPA-20261203-01 (chinh, DANG_KHAC_PHUC) còn mở ở G10"]
+    b = CXS.viec_cua_cong(ctx, bang, "G10")
+    assert (b.ma, b.loai) == ("G10.ba_truc", CXS.AGENT) and "dieu-phoi-g10" in b.viec
+    assert ctx.tu_choi_ky[0] in b.chi_tiet and "ký G10" not in b.chi_tiet
+    ctx.tu_choi_ky = []
+    assert CXS.viec_cua_cong(ctx, bang, "G10").ma == "G10.ky"
+
+
+def test_ly_do_tu_choi_ky_doc_dung_phep_do_cua_lenh_ky(tmp_path, monkeypatch):
+    import nguyen_tac_cong as NTC
+
+    c, goi = CXS.NguCanh(MA, exports=tmp_path, so=CXS.SoBienNhan(tmp_path / "so.json")), []
+
+    def do(tt, cho, **truc):
+        return lambda s, g, o, **k: goi.append((s, g, o, k)) or {
+            "cho_ky": cho, "trang_thai": tt, "theo_truc": {t: truc.get(t, []) for t in NTC.TRUC}}
+
+    monkeypatch.setattr(NTC, "kiem_ba_truc", do("DUOC_TRINH", True))
+    assert c.chan_ky("G10") == [] and goi == [(MA, "G10", c.out, {})], "chỉ đo, không ghi vết kiểm toán"
+    monkeypatch.setattr(NTC, "kiem_ba_truc", do("CHUA_DUOC_TRINH", False, chat_luong=["CAPA X còn mở"],
+                                                khoa_hoc=["hệ còn việc: Y"]))
+    assert c.chan_ky("G10") == ["hệ còn việc: Y", "CAPA X còn mở"]
+    monkeypatch.setattr(NTC, "kiem_ba_truc", do("KHONG_DO_DUOC", False))
+    assert c.chan_ky("G10") == ["trạng thái KHONG_DO_DUOC"]
+
+    def hong(*_a, **_k):
+        raise ValueError("sổ hỏng")
+
+    monkeypatch.setattr(NTC, "kiem_ba_truc", hong)
+    assert c.chan_ky("G10") == ["không kiểm được ba trục: ValueError: sổ hỏng"]
+
+
+def test_a9_lech_ban_thao_thi_dung_lai_du_khong_co_bien_nhan(ctx):
+    """22/12/2026 (diễn tập C1a): bản thảo đổi sau khi G8 đã ký, A9 không do chuỗi dựng ⇒ từng báo «thiếu dữ kiện»."""
+    ctx.bang = _chuoi("G7", G8=_hang("G8", "DRAFT", hoan_thien={"ket_luan": "AGENT_XONG_CHO_NGUOI"},
+                                     vi_tri="CHO_KY"))
+    ctx.khoa = (ctx.ghi("k.csv"), "")
+    ctx.sinh_truoc_khoa = lambda _g: False
+    ctx.ghi(f"G7_A8_MANUSCRIPT_{MA}.md", "bản thảo")
+    ctx.ghi(f"G8_PEER_REVIEW_REPORT_{MA}.md", "nhận xét của người phản biện")
+    assert CXS.buoc_g8(ctx, ctx.bang).ma == "G8.ky"
+    ctx.lech_a9 = True
+    b = CXS.buoc_g8(ctx, ctx.bang)
+    assert (b.ma, b.loai) == ("G8.sinh", CXS.MAY)
+
+
+def test_do_a9_lech_theo_bam_nhung(tmp_path):
+    import cong_song as CS
+
+    c = CXS.NguCanh(MA, exports=tmp_path, so=CXS.SoBienNhan(tmp_path / "so.json"))
+    c.out.mkdir()
+    bt, bc, a9 = (c.tep(k) for k in ("G7_A8_MANUSCRIPT_{study}.md", "G8_PEER_REVIEW_REPORT_{study}.md",
+                                     "G8_A9_PRESUBMISSION_{study}.md"))
+    bt.write_text("bản thảo", encoding="utf-8", newline="\n")
+    assert c.a9_lech(), "chưa có A9"
+
+    def dung(co_nhan_xet):
+        a9.write_text("\n".join(CS.dong_bam_a9(k, p.name, CS.bam_van_ban_tep(p)) for k, p in (
+            (CS.NHAN_BAM_BAN_THAO, bt), *([(CS.NHAN_BAM_BAO_CAO_PHAN_BIEN, bc)] if co_nhan_xet else []))),
+                      encoding="utf-8", newline="\n")
+
+    dung(False)
+    assert not c.a9_lech()
+    bc.write_text("nhận xét", encoding="utf-8", newline="\n")
+    assert c.a9_lech(), "có bản nhận xét mà A9 chưa ràng buộc"
+    dung(True)
+    assert not c.a9_lech()
+    bt.write_text("bản thảo đã sửa", encoding="utf-8", newline="\n")
+    assert c.a9_lech(), "bản thảo đổi sau khi dựng A9"
 
 
 def test_cong_ket_thi_neu_dung_tieu_chi_hong_va_cho_phai_sua(ctx):

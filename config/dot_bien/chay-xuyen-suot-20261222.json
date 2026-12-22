@@ -664,6 +664,54 @@
    "cu": "    if b.ma.startswith(\"G5.nhan_kem\"):",
    "moi": "    if False:",
    "test": "tests/test_chay_xuyen_suot_20261222.py"
+  },
+  {
+   "ma": "CXS-KY-BA-TRUC",
+   "chot": "[mời ký] lệnh ký sẽ từ chối thì không mời ký",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "        chan = ctx.chan_ky(gate) if ctx.vai_ky(gate) else []\n        if chan:",
+   "moi": "        chan = ctx.chan_ky(gate) if ctx.vai_ky(gate) else []\n        if False:",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
+  },
+  {
+   "ma": "CXS-KY-DO-HONG",
+   "chot": "[mời ký] không đo được ba trục cũng là lý do",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "            return [f\"không kiểm được ba trục: {type(exc).__name__}: {str(exc)[:160]}\"]",
+   "moi": "            return []",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
+  },
+  {
+   "ma": "CXS-KY-TRANG-THAI",
+   "chot": "[mời ký] bị từ chối mà không có lý do thì nêu trạng thái",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "kq[\"theo_truc\"][t]] or [f\"trạng thái {kq['trang_thai']}\"]",
+   "moi": "kq[\"theo_truc\"][t]]",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
+  },
+  {
+   "ma": "CXS-A9-LECH",
+   "chot": "[G8] hồ sơ trước nộp lệch bản thảo thì dựng lại",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "if _can_sinh(ctx, chuoi, \"G8\", [bc, a8]) or ctx.a9_lech():",
+   "moi": "if _can_sinh(ctx, chuoi, \"G8\", [bc, a8]):",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
+  },
+  {
+   "ma": "CXS-A9-VANG",
+   "chot": "[G8] không có hồ sơ trước nộp thì phải dựng",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "        except (OSError, UnicodeDecodeError):\n            return True\n        nay = {\"ban_thao\"",
+   "moi": "        except (OSError, UnicodeDecodeError):\n            return False\n        nay = {\"ban_thao\"",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
+  },
+  {
+   "ma": "CXS-A9-NHAN-XET",
+   "chot": "[G8] hồ sơ trước nộp phải ràng buộc cả bản nhận xét",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "\"bao_cao_phan_bien\": CS.bam_van_ban_tep(self.tep(\"G8_PEER_REVIEW_REPORT_{study}.md\"))}",
+   "moi": "\"bao_cao_phan_bien\": None}",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
   }
  ]
 }

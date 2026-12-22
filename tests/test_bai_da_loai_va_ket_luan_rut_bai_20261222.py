@@ -95,7 +95,9 @@ def _a12_sach(out: Path, monkeypatch, pmids) -> None:
 def test_a12_chan_ban_thao_con_dan_bai_da_loai_tu_g7(tmp_path, monkeypatch, tep, cau):
     out = _de_tai(tmp_path)
     _a12_sach(out, monkeypatch, [LOAI, GIU])
-    p = _ghi(out / tep.format(s=ST), f"Câu trích (PMID: {GIU}).\n")
+    for x in ("G7_A8_MANUSCRIPT_{s}.md", "G6_DIEN_GIAI_{s}.md"):  # đủ cả hai tệp: tệp kia sạch không che tệp hỏng
+        _ghi(out / x.format(s=ST), f"Câu trích (PMID: {GIU}).\n")
+    p = out / tep.format(s=ST)
     assert G10A.citation_verification_ok(ST, out, kiem_ban_g10=False, cong="G7")[0]
     _ghi(p, cau + "\n")
     for cong in ("G7", "G8", "G9"):

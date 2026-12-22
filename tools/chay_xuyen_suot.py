@@ -597,6 +597,33 @@ class NguCanh:
 
         return list(GC._GATE_REQUIRED_STAKEHOLDERS.get(gate) or ())
 
+    def chan_ky(self, gate: str) -> List[str]:
+        """Lý do lệnh ký sẽ TỪ CHỐI lúc này — đúng phép đo ba trục của `approve_gate.py`, không ghi vết. Đo trước khi
+        mời ký: người không phải gõ lệnh rồi mới biết còn CAPA hay sổ khoá chưa xong (diễn tập C1a 22/12/2026: khắc
+        phục ở khâu G10 của một CAPA còn dở). Không đo được ⇒ cũng là lý do (lệnh ký fail-closed y như vậy)."""
+        import nguyen_tac_cong as NTC  # noqa: PLC0415
+
+        try:
+            kq = NTC.kiem_ba_truc(self.study, gate, self.out)
+        except Exception as exc:  # noqa: BLE001 — không đo được thì lệnh ký cũng từ chối
+            return [f"không kiểm được ba trục: {type(exc).__name__}: {str(exc)[:160]}"]
+        if kq["cho_ky"]:
+            return []
+        return [x for t in NTC.TRUC for x in kq["theo_truc"][t]] or [f"trạng thái {kq['trang_thai']}"]
+
+    def a9_lech(self) -> bool:
+        """Hồ sơ trước nộp (A9) không ràng buộc đúng bản thảo hay bản nhận xét ĐANG có. Chữ ký G8 băm A9, nên A9 lệch
+        thì phải dựng lại trước khi trình — kể cả khi A9 không do chuỗi này dựng (không có biên nhận)."""
+        import cong_song as CS  # noqa: PLC0415
+
+        try:
+            bam_a9 = CS.trich_bam_a9(self.tep("G8_A9_PRESUBMISSION_{study}.md").read_text(encoding="utf-8"))
+        except (OSError, UnicodeDecodeError):
+            return True
+        nay = {"ban_thao": CS.bam_van_ban_tep(self.tep("G7_A8_MANUSCRIPT_{study}.md")),
+               "bao_cao_phan_bien": CS.bam_van_ban_tep(self.tep("G8_PEER_REVIEW_REPORT_{study}.md"))}
+        return any(v and v != bam_a9.get(k) for k, v in nay.items())
+
     def lenh_ky(self, gate: str) -> List[str]:
         """Lệnh NGƯỜI ký tự chạy (chỉ in ra)."""
         import dung_goi_ky as DGK  # noqa: PLC0415
@@ -646,6 +673,12 @@ def viec_cua_cong(ctx: NguCanh, chuoi: Dict[str, Any], gate: str) -> Buoc:
                         "ký được; agent ghi hộ đúng lời bác sĩ", chi_tiet=[
                             f"mục còn mở: {', '.join(ht.get('muc_ky_nguoi') or []) or 'xem gói xác thực'}",
                             dong_lenh(["goi_xac_thuc.py", "--study", ctx.study, "--gate", gate])])
+        chan = ctx.chan_ky(gate) if ctx.vai_ky(gate) else []
+        if chan:
+            return Buoc(f"{gate}.ba_truc", gate, AGENT, f"{gate} chưa trình ký được, lệnh ký sẽ từ chối — agent "
+                        f"{AGENT_CONG[gate]} xử từng lý do tại nguồn rồi chạy lại (CAPA: làm xong khắc phục còn dở ở "
+                        "khâu này và ghi căn cứ bằng tools/capa.py cap-nhat)", chi_tiet=[*chan[:12], dong_lenh([
+                            "nguyen_tac_cong.py", "ba-truc", "--study", ctx.study, "--cong", gate])])
         if ctx.vai_ky(gate):
             nguoi = "chủ nhiệm" if "PI" in ctx.vai_ky(gate) else "người phản biện độc lập"
             viec = {"G2": "nộp hồ sơ cho Hội đồng Đạo đức; có quyết định chấp thuận thì nhập và xác nhận bằng lệnh dưới"
@@ -1212,7 +1245,7 @@ def buoc_g8(ctx: NguCanh, chuoi: Dict[str, Any]) -> Optional[Buoc]:
                     f"{pb['so_nghiem_trong']} lỗi nghiêm trọng, {pb['so_nho']} góp ý — agent viet-ban-thao sửa bản "
                     "thảo và trả lời từng điểm; chạy lại thì chuỗi tự xin phản biện vòng sau",
                     chi_tiet=[f"bản nhận xét: {bc}", *pb["nghiem_trong"][:8]])
-    if _can_sinh(ctx, chuoi, "G8", [bc, a8]):
+    if _can_sinh(ctx, chuoi, "G8", [bc, a8]) or ctx.a9_lech():
         return _sinh_cong(ctx, "G8", [bc, a8])
     return _trich_dan(ctx, "G8") or viec_cua_cong(ctx, chuoi, "G8")
 
