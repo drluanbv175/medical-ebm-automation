@@ -227,6 +227,23 @@ def test_that_mice_bo_bien_gan_trung_thi_canh_bao(tmp_path, monkeypatch):
     assert ten and set(ten.group(1).split(", ")) & {"phu", "x1"}, cb
 
 
+# CI không có R: hai test dưới đây giữ đúng hai điều mà các test «that_» ở trên chỉ đo được trên máy có R.
+def test_ma_r_mice_doc_nhat_ky_bo_bien_va_canh_bao():
+    ma = [d.strip() for d in Path(R.__file__).read_text(encoding="utf-8").splitlines()]
+    i = ma.index("le <- imp$loggedEvents")
+    assert ma[i + 1] == "if (!is.null(le) && nrow(le) > 0) {"
+    assert any(d.startswith('CANH_BAO <<- c(CANH_BAO, paste0("gán đa trị: mice bỏ biến khỏi mô hình gán (')
+               for d in ma[i + 2:i + 6])
+
+
+def test_khoi_uoc_luong_g7_noi_quy_tac_it_cum():
+    _df, _c, nk = P.ap_quy_tac_cum(_cum(*[5] * 10, thieu=2), "bs", QT)
+    tt = {"n_total": 52, "quy_tac_cum": nk, "primary_outcome": {"outcome": "y", "type": "binary"}}
+    khoi = "\n".join(G7._khoi_uoc_luong_g6(tt, "G6_analysis_summary.json"))
+    assert khoi.count("12 cụm, cụm lớn nhất") == 1 and "hạn chế" in khoi, khoi
+    assert "cụm lớn nhất" not in "\n".join(G7._khoi_uoc_luong_g6({**tt, "quy_tac_cum": None}, "G6.json"))
+
+
 @pytest.mark.parametrize("bo, them", [("--cot-cum", []), (None, ["--quy-tac-cum", '{"toi_thieu": 1}']),
                                       (None, ["--quy-tac-cum", "{hỏng"]), (None, ["--bien-phu-tro-gan", "la"])])
 def test_lenh_sai_quy_tac_cum_hay_bien_phu_tro_thi_dung(tmp_path, monkeypatch, bo, them):

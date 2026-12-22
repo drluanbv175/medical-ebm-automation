@@ -1433,8 +1433,12 @@ def bien_gan_sap(sap, bien_da_khai: set[str]) -> list[str] | None:
 def kiem_bien_gan_sap(ds: list, sap, bien_da_khai: set[str]) -> list[str]:
     """Lỗi đặc tả ↔ biến của mô hình GÁN đa trị SAP §6 (22/12/2026 — BTM: SAP đưa `vao_truoc_0107` vào mô hình gán nhưng
     bộ máy chỉ gán bằng biến của mô hình phân tích). Phân tích khai gán đa trị phải khai `bien_phu_tro_gan` = đúng các
-    biến SAP nêu mà mô hình phân tích chưa có; khai biến SAP không nêu cũng là lệch."""
+    biến SAP nêu mà mô hình phân tích chưa có; khai biến SAP không nêu cũng là lệch.
+    Độ nhạy ĐỔI ĐỊNH NGHĨA kết cục/phơi nhiễm: biến cũ của phân tích chính đã được định nghĩa mới THAY, nên không đòi
+    khai nó làm biến phụ trợ (chỉ vai `do_nhay`; kết cục phụ vẫn phải khai đủ biến SAP nêu)."""
     neu = bien_gan_sap(sap, bien_da_khai)
+    goc = {k: {str(pt["tham_so"].get(k)).casefold() for pt in ds if isinstance(pt, dict) and pt.get("vai") == "chinh"
+               and isinstance(pt.get("tham_so"), dict) and pt["tham_so"].get(k)} for k in ("outcome", "group")}
     loi: list[str] = []
     for pt in ds:
         ts = pt.get("tham_so") if isinstance(pt, dict) else None
@@ -1451,7 +1455,9 @@ def kiem_bien_gan_sap(ds: list, sap, bien_da_khai: set[str]) -> list[str]:
         co = {str(x).casefold() for x in [n.get("outcome"), n.get("group"), n.get("x"), n.get("z"),
                                           *(n.get("covariates") or [])] if x}
         can = [x for x in neu or [] if x not in co]
-        if thieu := [x for x in can if x not in khai]:
+        thay = {x for k, cu in goc.items() if n.get(k) and str(n[k]).casefold() not in cu for x in cu} if pt.get(
+            "vai") == "do_nhay" else set()
+        if thieu := [x for x in can if x not in khai and x not in thay]:
             loi.append(f"{pt.get('id')}: SAP §6 đưa {', '.join(f'`{x}`' for x in thieu)} vào mô hình gán đa trị nhưng "
                        + ("phân tích này chưa nhận biến phụ trợ — không chạy với mô hình gán khác SAP"
                           if ts.get("loai_bo_sung") else "đặc tả chưa khai ở bien_phu_tro_gan — lệch SAP"))

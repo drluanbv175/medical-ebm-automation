@@ -103,7 +103,8 @@ def _chay_tron_vong(ma, tmp_path, monkeypatch):
     # đề cương nộp Hội đồng do công cụ soạn phải qua K1–K7 (không ký hiệu nội bộ, đủ chương, cỡ mẫu khớp G3…)
     # 17/11/2026: lượt chạy qua nửa đêm làm G2 bị từ chối ký ⇒ G6.5 sập (KeyError) mà phép thử vẫn «passed» vì sập chỉ
     # nằm trong báo cáo. Sập bước nội bộ là lỗi của bộ giả lập/hệ — phải đỏ.
-    assert not bc["crash"], f"bước sập: {bc['crash']} — dừng tại {bc['dung']}"
+    ly_do_sap = [x.get("loi") for x in bc.get("buoc") or [] if x.get("crash")]
+    assert not bc["crash"], f"bước sập: {bc['crash']} — dừng tại {bc['dung']}: {ly_do_sap}"
     # 21/11/2026: G6 tự sinh hình theo đặc tả SAP — đã chạy G6 thì phải có G6_bieu_do.json và không hình nào LỖI
     bd = (bc["du_lieu"].get("g6") or {}).get("bieu_do")
     if bd is not None:

@@ -565,6 +565,18 @@ def test_mo_hinh_gan_phai_mang_du_bien_sap_neu(ts, chu):
     assert (loi == []) if chu is None else (len(loi) == 1 and chu in loi[0]), loi
 
 
+def test_do_nhay_doi_dinh_nghia_khong_doi_khai_bien_bi_thay():
+    """Độ nhạy đổi định nghĩa phơi nhiễm: biến cũ đã bị thay ⇒ không đòi khai; kết cục phụ vẫn đòi."""
+    bien = {"kq", "phoi_nhiem", "so_thang", "kq2", "tuoi", "vao_truoc"}
+    hd = _hd(p6="- **Biến đưa vào mô hình imputation:** `kq`, `phoi_nhiem`, `tuoi`, `vao_truoc`.")
+    chinh = {**_mot()[0], "id": "chinh", "vai": "chinh"}
+    dn = {**_mot(group="so_thang")[0], "id": "dn", "vai": "do_nhay"}
+    assert CS6.kiem_bien_gan_sap([chinh, dn], hd, bien) == []
+    phu = {**dn, "id": "phu", "vai": "phu"}
+    loi = CS6.kiem_bien_gan_sap([chinh, phu], hd, bien)
+    assert len(loi) == 1 and loi[0].startswith("phu: SAP §6 đưa `phoi_nhiem`"), loi
+
+
 def test_chot_cum_va_bien_gan_duoc_goi_trong_kiem_dac_ta(goc):
     d = _d(goc)
     ps = _phan_tich()
