@@ -238,7 +238,7 @@
    "chot": "[neo xuyên cổng 22/12] công thức từng lần đo bị coi là kết cục vắng",
    "tep": "tools/g6_quality_gate.py",
    "cu": "    vang = [t for t in vang if t == kc_chinh or not _la_gia_tri_tung_lan_do(thu_muc, t, art_bd)]\n",
-   "moi": "",
+   "moi": "    vang = list(vang)\n",
    "test": "tests/test_cum_it_va_bien_gan_20261222.py"
   }
  ]
