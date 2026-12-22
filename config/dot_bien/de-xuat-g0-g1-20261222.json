@@ -7,7 +7,7 @@
    "tep": "tools/de_xuat_g0_g1.py",
    "cu": "    if khoa in KHOA_CUA_NGUOI[cong]:\n",
    "moi": "    if False and khoa in KHOA_CUA_NGUOI[cong]:\n",
-   "test": "tests/test_de_xuat_g0_g1_20261222.py"
+   "test": "tests/test_de_xuat_g0_g1_20261222.py::test_o_de_xuat_sai_bi_bat"
   },
   {
    "ma": "DX-TRUY-VAN",
@@ -15,7 +15,7 @@
    "tep": "tools/de_xuat_g0_g1.py",
    "cu": "    if khoa in KHOA_TRUY_VAN:\n",
    "moi": "    if False:\n",
-   "test": "tests/test_de_xuat_g0_g1_20261222.py"
+   "test": "tests/test_de_xuat_g0_g1_20261222.py::test_o_de_xuat_sai_bi_bat"
   },
   {
    "ma": "DX-KHOA-LA",
@@ -23,7 +23,7 @@
    "tep": "tools/de_xuat_g0_g1.py",
    "cu": "    if khoa not in khoa_hop_le(cong):\n",
    "moi": "    if False:\n",
-   "test": "tests/test_de_xuat_g0_g1_20261222.py"
+   "test": "tests/test_de_xuat_g0_g1_20261222.py::test_o_de_xuat_sai_bi_bat"
   },
   {
    "ma": "DX-O-TRONG",
@@ -31,7 +31,7 @@
    "tep": "tools/de_xuat_g0_g1.py",
    "cu": "    if gt in (None, \"\", [], {}) or any(",
    "moi": "    if False and any(",
-   "test": "tests/test_de_xuat_g0_g1_20261222.py"
+   "test": "tests/test_de_xuat_g0_g1_20261222.py::test_o_de_xuat_sai_bi_bat"
   },
   {
    "ma": "DX-DE-LOI-BAC-SI",
@@ -39,7 +39,7 @@
    "tep": "tools/de_xuat_g0_g1.py",
    "cu": "    if G0Q._present(cu) and cu != gt:\n",
    "moi": "    if False:\n",
-   "test": "tests/test_de_xuat_g0_g1_20261222.py"
+   "test": "tests/test_de_xuat_g0_g1_20261222.py::test_khong_de_len_gia_tri_bac_si_da_ghi"
   },
   {
    "ma": "DX-THIEU-CAN-CU",
@@ -47,7 +47,7 @@
    "tep": "tools/de_xuat_g0_g1.py",
    "cu": "    if not (isinstance(can_cu, list) and can_cu and all(isinstance(x, str) for x in can_cu)):\n",
    "moi": "    if not isinstance(can_cu, list):\n",
-   "test": "tests/test_de_xuat_g0_g1_20261222.py"
+   "test": "tests/test_de_xuat_g0_g1_20261222.py::test_o_de_xuat_sai_bi_bat"
   },
   {
    "ma": "DX-KHUON-CAN-CU",
@@ -55,7 +55,7 @@
    "tep": "tools/de_xuat_g0_g1.py",
    "cu": "        if not _CAN_CU.match(x):\n",
    "moi": "        if False:\n",
-   "test": "tests/test_de_xuat_g0_g1_20261222.py"
+   "test": "tests/test_de_xuat_g0_g1_20261222.py::test_o_de_xuat_sai_bi_bat"
   },
   {
    "ma": "DX-TEP-THAT",
@@ -63,7 +63,7 @@
    "tep": "tools/de_xuat_g0_g1.py",
    "cu": "            if not any(p.is_file() and p.is_relative_to(g.resolve()) for p, g in zip(goc, (out, REPO))):\n",
    "moi": "            if False:\n",
-   "test": "tests/test_de_xuat_g0_g1_20261222.py"
+   "test": "tests/test_de_xuat_g0_g1_20261222.py::test_o_de_xuat_sai_bi_bat"
   },
   {
    "ma": "DX-GIA-DINH",
@@ -71,7 +71,7 @@
    "tep": "tools/de_xuat_g0_g1.py",
    "cu": "        elif x.lower().startswith(\"giả định:\") and not G0Q._present(o.get(\"bac_si_kiem\")):\n",
    "moi": "        elif False:\n",
-   "test": "tests/test_de_xuat_g0_g1_20261222.py"
+   "test": "tests/test_de_xuat_g0_g1_20261222.py::test_o_de_xuat_sai_bi_bat"
   },
   {
    "ma": "DX-PMID-LA",
@@ -79,7 +79,7 @@
    "tep": "tools/de_xuat_g0_g1.py",
    "cu": "    la = sorted(set(_PMID.findall(chu)) - pmid)\n",
    "moi": "    la = []\n",
-   "test": "tests/test_de_xuat_g0_g1_20261222.py"
+   "test": "tests/test_de_xuat_g0_g1_20261222.py::test_o_de_xuat_sai_bi_bat"
   },
   {
    "ma": "DX-DOI-LA",
@@ -87,7 +87,7 @@
    "tep": "tools/de_xuat_g0_g1.py",
    "cu": "    la = sorted({x.rstrip(\".\").lower() for x in _DOI.findall(chu)} - doi)\n",
    "moi": "    la = []\n",
-   "test": "tests/test_de_xuat_g0_g1_20261222.py"
+   "test": "tests/test_de_xuat_g0_g1_20261222.py::test_o_de_xuat_sai_bi_bat"
   },
   {
    "ma": "DX-RUT-BAI",
@@ -95,7 +95,7 @@
    "tep": "tools/de_xuat_g0_g1.py",
    "cu": "        if m.get(\"status\") == \"resolved\" and (rut.get(p) or {}).get(\"status\") == \"ok\":\n",
    "moi": "        if m.get(\"status\") == \"resolved\":\n",
-   "test": "tests/test_de_xuat_g0_g1_20261222.py"
+   "test": "tests/test_de_xuat_g0_g1_20261222.py::test_nguon_ngoai_nen_chi_nhan_khi_da_kiem_sach"
   },
   {
    "ma": "DX-HOI-BAC-SI",
@@ -103,7 +103,7 @@
    "tep": "tools/de_xuat_g0_g1.py",
    "cu": "            if isinstance(o, Mapping) and not G0Q._present(o.get(\"bac_si_kiem\")):\n",
    "moi": "            if False:\n",
-   "test": "tests/test_de_xuat_g0_g1_20261222.py"
+   "test": "tests/test_de_xuat_g0_g1_20261222.py::test_o_de_xuat_sai_bi_bat"
   },
   {
    "ma": "DX-LUA-CHON",
@@ -111,7 +111,7 @@
    "tep": "tools/de_xuat_g0_g1.py",
    "cu": "        du = isinstance(lc, list) and len(lc) >= 2 and all(",
    "moi": "        du = isinstance(lc, list) and all(",
-   "test": "tests/test_de_xuat_g0_g1_20261222.py"
+   "test": "tests/test_de_xuat_g0_g1_20261222.py::test_tep_de_xuat_sai_bi_bat"
   },
   {
    "ma": "DX-PII",
@@ -119,7 +119,7 @@
    "tep": "tools/de_xuat_g0_g1.py",
    "cu": "    if ph:\n        loi.append(f\"có dấu hiệu",
    "moi": "    if False:\n        loi.append(f\"có dấu hiệu",
-   "test": "tests/test_de_xuat_g0_g1_20261222.py"
+   "test": "tests/test_de_xuat_g0_g1_20261222.py::test_tep_de_xuat_sai_bi_bat"
   },
   {
    "ma": "DX-DUNG-KHI-G0-HONG",
@@ -127,7 +127,7 @@
    "tep": "tools/de_xuat_g0_g1.py",
    "cu": "    kq[\"dat\"] = all((kq[\"cham_thu\"].get(c) or {}).get(\"trang_thai\") == DAT[c] for c in can)\n",
    "moi": "    kq[\"dat\"] = True\n",
-   "test": "tests/test_de_xuat_g0_g1_20261222.py"
+   "test": "tests/test_de_xuat_g0_g1_20261222.py::test_thieu_mot_o_cua_cong_thi_cham_thu_khong_dat"
   },
   {
    "ma": "DX-PHIEU-CU",
@@ -135,7 +135,7 @@
    "tep": "tools/de_xuat_g0_g1.py",
    "cu": "    if not p.is_file() or f\"`{dau_de_xuat(out, study)}`\" not in p.read_text(encoding=\"utf-8\"):\n",
    "moi": "    if not p.is_file():\n",
-   "test": "tests/test_de_xuat_g0_g1_20261222.py"
+   "test": "tests/test_de_xuat_g0_g1_20261222.py::test_doi_nen_bang_chung_sau_khi_in_phieu_thi_phieu_cu"
   },
   {
    "ma": "DX-DAU-GOM-NEN",
@@ -143,7 +143,7 @@
    "tep": "tools/de_xuat_g0_g1.py",
    "cu": "    return [out / TEP.format(study=study), out / \"study_meta.json\", out / \"G0_pubmed_raw.json\",\n            out / GT.TEP_TONG_HOP.format(study=study), out / GT.TEP_KHOANG_TRONG.format(study=study)]\n",
    "moi": "    return [out / TEP.format(study=study)]\n",
-   "test": "tests/test_de_xuat_g0_g1_20261222.py"
+   "test": "tests/test_de_xuat_g0_g1_20261222.py::test_doi_nen_bang_chung_sau_khi_in_phieu_thi_phieu_cu"
   },
   {
    "ma": "DX-TRA-LOI-SAI",
@@ -151,7 +151,7 @@
    "tep": "tools/de_xuat_g0_g1.py",
    "cu": "        if t not in (\"dung\", \"đúng\"):\n",
    "moi": "        if t == \"\":\n",
-   "test": "tests/test_de_xuat_g0_g1_20261222.py"
+   "test": "tests/test_de_xuat_g0_g1_20261222.py::test_chot_khong_du_loi_xac_nhan_thi_khong_ghi_gi"
   },
   {
    "ma": "DX-NGAY-TRA",
@@ -159,7 +159,7 @@
    "tep": "tools/de_xuat_g0_g1.py",
    "cu": "        return s if date.fromisoformat(s) <= date.today() else None\n",
    "moi": "        return s if date.fromisoformat(s) else None\n",
-   "test": "tests/test_de_xuat_g0_g1_20261222.py"
+   "test": "tests/test_de_xuat_g0_g1_20261222.py::test_ngay_tra_phai_la_ngay_that_khong_o_tuong_lai"
   },
   {
    "ma": "DX-DONG-Y",
@@ -167,7 +167,7 @@
    "tep": "tools/de_xuat_g0_g1.py",
    "cu": "f\"{CAU_DONG_Y} để ghi: \")).strip() != CAU_DONG_Y:\n",
    "moi": "f\"{CAU_DONG_Y} để ghi: \")).strip() == \"\":\n",
-   "test": "tests/test_de_xuat_g0_g1_20261222.py"
+   "test": "tests/test_de_xuat_g0_g1_20261222.py::test_chot_khong_du_loi_xac_nhan_thi_khong_ghi_gi"
   },
   {
    "ma": "DX-CHAM-THAT",
@@ -175,7 +175,7 @@
    "tep": "tools/de_xuat_g0_g1.py",
    "cu": "            if rep.get(\"status\") != DAT[cong]:\n                raise KhongDoDuoc",
    "moi": "            if False:\n                raise KhongDoDuoc",
-   "test": "tests/test_de_xuat_g0_g1_20261222.py"
+   "test": "tests/test_de_xuat_g0_g1_20261222.py::test_cham_that_khong_dat_thi_hoan_nguyen_tron"
   },
   {
    "ma": "DX-HOAN-NGUYEN",
@@ -183,7 +183,7 @@
    "tep": "tools/de_xuat_g0_g1.py",
    "cu": "        _hoan_nguyen(out, cu)\n        if not isinstance",
    "moi": "        if not isinstance",
-   "test": "tests/test_de_xuat_g0_g1_20261222.py"
+   "test": "tests/test_de_xuat_g0_g1_20261222.py::test_cham_that_khong_dat_thi_hoan_nguyen_tron"
   },
   {
    "ma": "DX-HOAN-NGUYEN-TEP-MOI",
@@ -191,7 +191,7 @@
    "tep": "tools/de_xuat_g0_g1.py",
    "cu": "        if p not in cu:\n            p.unlink()\n",
    "moi": "        if p not in cu:\n            continue\n",
-   "test": "tests/test_de_xuat_g0_g1_20261222.py"
+   "test": "tests/test_de_xuat_g0_g1_20261222.py::test_cham_that_khong_dat_thi_hoan_nguyen_tron"
   },
   {
    "ma": "DX-TTY",
@@ -199,7 +199,7 @@
    "tep": "tools/de_xuat_g0_g1.py",
    "cu": "            if not sys.stdin.isatty():\n",
    "moi": "            if False:\n",
-   "test": "tests/test_de_xuat_g0_g1_20261222.py"
+   "test": "tests/test_de_xuat_g0_g1_20261222.py::test_agent_khong_chot_duoc_qua_pipe"
   },
   {
    "ma": "DX-PHIEU-DA-GHI",
@@ -207,7 +207,7 @@
    "tep": "tools/de_xuat_g0_g1.py",
    "cu": "        if k in hop_le and k not in ra and G0Q._present(v):\n",
    "moi": "        if False:\n",
-   "test": "tests/test_de_xuat_g0_g1_20261222.py"
+   "test": "tests/test_de_xuat_g0_g1_20261222.py::test_phieu_hien_ca_phan_da_ghi_san_trong_ho_so"
   },
   {
    "ma": "DX-CXS-CAM-CHOT",
@@ -215,7 +215,7 @@
    "tep": "tools/chay_xuyen_suot.py",
    "cu": "    if len(lenh) > 1 and lenh[1] in (\"duyet\", \"chot\"):\n",
    "moi": "    if len(lenh) > 1 and lenh[1] == \"duyet\":\n",
-   "test": "tests/test_de_xuat_g0_g1_20261222.py"
+   "test": "tests/test_de_xuat_g0_g1_20261222.py::test_may_khong_bao_gio_goi_duoc_lenh_chot"
   },
   {
    "ma": "DX-CXS-GIAO-AGENT",
@@ -223,7 +223,7 @@
    "tep": "tools/chay_xuyen_suot.py",
    "cu": "        dx = buoc_de_xuat(ctx, g) if g in (\"G0\", \"G1\") else None\n",
    "moi": "        dx = None\n",
-   "test": "tests/test_de_xuat_g0_g1_20261222.py"
+   "test": "tests/test_de_xuat_g0_g1_20261222.py::test_chuoi_giao_agent_soan_roi_may_in_phieu_roi_bac_si_chot"
   },
   {
    "ma": "DX-CXS-NEN-RONG",
@@ -231,7 +231,7 @@
    "tep": "tools/chay_xuyen_suot.py",
    "cu": "    if not cp or (GC.blocked_detail(cp) and chan.get(\"reason_code\") != GC.REASON_MISSING_PICO):\n",
    "moi": "    if False:\n",
-   "test": "tests/test_de_xuat_g0_g1_20261222.py"
+   "test": "tests/test_de_xuat_g0_g1_20261222.py::test_chua_co_nen_bang_chung_thi_khong_doi_agent_doan"
   },
   {
    "ma": "DX-CXS-PHIEU-CU",
@@ -239,7 +239,7 @@
    "tep": "tools/chay_xuyen_suot.py",
    "cu": "    if not phieu.is_file() or f\"`{DX.dau_de_xuat(ctx.out, s)}`\" not in phieu.read_text(encoding=\"utf-8\"):\n",
    "moi": "    if not phieu.is_file():\n",
-   "test": "tests/test_de_xuat_g0_g1_20261222.py"
+   "test": "tests/test_de_xuat_g0_g1_20261222.py::test_chuoi_giao_agent_soan_roi_may_in_phieu_roi_bac_si_chot"
   },
   {
    "ma": "DX-CXS-CHUA-DAT",
@@ -247,7 +247,7 @@
    "tep": "tools/chay_xuyen_suot.py",
    "cu": "    if b.ma == \"G0.phieu\" and ma == 1:\n",
    "moi": "    if False:\n",
-   "test": "tests/test_de_xuat_g0_g1_20261222.py"
+   "test": "tests/test_de_xuat_g0_g1_20261222.py::test_chuoi_giao_agent_soan_roi_may_in_phieu_roi_bac_si_chot"
   },
   {
    "ma": "CXS-PMID-BAN-NOP",
