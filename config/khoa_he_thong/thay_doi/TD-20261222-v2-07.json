@@ -1,0 +1,22 @@
+{
+ "ma": "TD-20261222-v2-07",
+ "phien_ban": 2,
+ "luc": "2026-12-22T01:23:11Z",
+ "ly_do": "Năm mục đột biến cũ trỏ đoạn mã đã đổi theo TD-20261222-v2-06; sửa sổ cho khớp, cả năm vẫn bị test bắt",
+ "tep": [
+  "config/dot_bien_dinh_ky.json",
+  "config/dot_bien/khoa-he-g7-20261208.json",
+  "config/dot_bien/nhom-lap-dang-dai-20261212.json"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "a625f921b18de8e69686f12da4fd8588eceb0a2a"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}
