@@ -1,0 +1,26 @@
+{
+ "ma": "TD-20261222-v2-22",
+ "phien_ban": 2,
+ "luc": "2026-12-22T08:05:01Z",
+ "ly_do": "Diễn tập trọn chuỗi C1a trên bản sao (22/12/2026): bài chủ nhiệm đã loại không quay lại danh mục của bản thảo và gói G10, G9 đòi biên nhận trích dẫn phủ cả đề cương nộp, lượt kiểm rút bài hỏng mạng giữ kết luận cũ kèm giờ kiểm riêng mà vẫn trả mã 2, dãy số trong DOI không bị coi là định danh",
+ "tep": [
+  "config/dot_bien/bai-da-loai-va-ket-luan-rut-bai-20261222.json",
+  "config/dot_bien/han-bien-nhan-khoa-de-tai-20261214.json",
+  "tests/test_bai_da_loai_va_ket_luan_rut_bai_20261222.py",
+  "tools/danh_muc_trich_dan.py",
+  "tools/kiem_rut_bai_trich_dan.py",
+  "tools/run_g10_assemble.py",
+  "tools/toan_van_trich_dan.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "445a004fe3343a73e779db43cb9a62fd735fffdb"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}
