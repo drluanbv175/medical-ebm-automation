@@ -1,0 +1,181 @@
+{
+ "ghi_chu": "Thông tư 230/2026/TT-BQP (23/12/2026): cảnh báo đề tài tại đơn vị quân đội còn mốc từ 01/02/2027 — hỏi phạm vi, dữ liệu đặc thù, 48 giờ, nơi nhận hồ sơ, 05 ngày làm việc; chỉ in kèm chứ không chặn; sổ khớp cơ sở chuẩn G2, G5.",
+ "dot_bien": [
+  {
+   "ma": "T230-MOC-02-2027",
+   "chot": "[khi nào áp] mốc áp dụng là 02/2027",
+   "tep": "tools/can_cu_dao_duc.py",
+   "cu": "HIEU_LUC_TT_230 = (2027, 2)",
+   "moi": "HIEU_LUC_TT_230 = (2027, 3)",
+   "test": "tests/test_tt_230_2026_bqp_20261223.py::test_chi_ap_cho_don_vi_quan_doi_con_moc_tu_02_2027"
+  },
+  {
+   "ma": "T230-DON-VI-QUAN-DOI",
+   "chot": "[khi nào áp] chỉ áp cho đề tài tại đơn vị quân đội",
+   "tep": "tools/can_cu_dao_duc.py",
+   "cu": "moc and re.search(_DON_VI_QUAN_DOI, vb, re.IGNORECASE) and",
+   "moi": "moc and",
+   "test": "tests/test_tt_230_2026_bqp_20261223.py::test_chi_ap_cho_don_vi_quan_doi_con_moc_tu_02_2027"
+  },
+  {
+   "ma": "T230-CO-DU-LIEU",
+   "chot": "[khi nào áp] đề tài không xử lý dữ liệu cá nhân thì thôi",
+   "tep": "tools/can_cu_dao_duc.py",
+   "cu": " and re.search(_CO_DU_LIEU_CA_NHAN, vb)):\n        return []\n    if re.search(r\"không thuộc",
+   "moi": "):\n        return []\n    if re.search(r\"không thuộc",
+   "test": "tests/test_tt_230_2026_bqp_20261223.py::test_chi_ap_cho_don_vi_quan_doi_con_moc_tu_02_2027"
+  },
+  {
+   "ma": "T230-MOC-KHOP-SO",
+   "chot": "[khi nào áp] ngày hiệu lực trong cảnh báo khớp sổ",
+   "tep": "config/lop_quy_chuan.json",
+   "cu": "16/12/2026 — hiệu lực 01/02/2027",
+   "moi": "16/12/2026 — hiệu lực 01/03/2027",
+   "test": "tests/test_tt_230_2026_bqp_20261223.py::test_moc_khop_ngay_hieu_luc_trong_so"
+  },
+  {
+   "ma": "T230-HOI-PHAM-VI",
+   "chot": "[phạm vi] máy hỏi đơn vị bảo mật và pháp chế, không tự kết luận",
+   "tep": "tools/can_cu_dao_duc.py",
+   "cu": "trở đi: đơn vị bảo mật và pháp chế xác định \"",
+   "moi": "trở đi: hệ xác định \"",
+   "test": "tests/test_tt_230_2026_bqp_20261223.py::test_hoi_pham_vi_chu_khong_ket_luan"
+  },
+  {
+   "ma": "T230-NGOAI-PHAM-VI",
+   "chot": "[phạm vi] đã kết luận không thuộc phạm vi thì hết cảnh báo",
+   "tep": "tools/can_cu_dao_duc.py",
+   "cu": "r\"không thuộc[^.;\\n]{0,80}230/2026|230/2026[^.;\\n]{0,80}không (thuộc|áp dụng)\"",
+   "moi": "r\"không thuộc[^.;\\n]{0,80}230/2026\"",
+   "test": "tests/test_tt_230_2026_bqp_20261223.py::test_da_ket_luan_khong_thuoc_pham_vi_thi_het"
+  },
+  {
+   "ma": "T230-CUNG-MOT-CAU",
+   "chot": "[phạm vi] «không thuộc» ở câu khác không tính là kết luận",
+   "tep": "tools/can_cu_dao_duc.py",
+   "cu": "r\"không thuộc[^.;\\n]{0,80}230/2026|",
+   "moi": "r\"không thuộc[^;\\n]{0,80}230/2026|",
+   "test": "tests/test_tt_230_2026_bqp_20261223.py::test_da_ket_luan_khong_thuoc_pham_vi_thi_het"
+  },
+  {
+   "ma": "T230-DON-VI-CONG-TAC",
+   "chot": "[dữ liệu đặc thù] đơn vị công tác của người làm nghiên cứu không tính",
+   "tep": "tools/can_cu_dao_duc.py",
+   "cu": "r\"đơn vị công tác(?= của (?:người bệnh|người tham gia|quân nhân))|\"",
+   "moi": "r\"đơn vị công tác|\"",
+   "test": "tests/test_tt_230_2026_bqp_20261223.py::test_nhac_truong_du_lieu_dac_thu"
+  },
+  {
+   "ma": "T230-LOI-ICH-NGHE-NGHIEP",
+   "chot": "[dữ liệu đặc thù] «lợi ích nghề nghiệp» không phải trường dữ liệu",
+   "tep": "tools/can_cu_dao_duc.py",
+   "cu": "(?<!lợi ích )nghề nghiệp",
+   "moi": "nghề nghiệp",
+   "test": "tests/test_tt_230_2026_bqp_20261223.py::test_nhac_truong_du_lieu_dac_thu"
+  },
+  {
+   "ma": "T230-KHONG-CO-O",
+   "chot": "[dữ liệu đặc thù] phiếu không có ô ghi thì không nhắc",
+   "tep": "tools/can_cu_dao_duc.py",
+   "cu": "|nhập|có ô)[^.;\\n]*\"",
+   "moi": "|nhập)[^.;\\n]*\"",
+   "test": "tests/test_tt_230_2026_bqp_20261223.py::test_nhac_truong_du_lieu_dac_thu"
+  },
+  {
+   "ma": "T230-DA-NEU-DAC-THU",
+   "chot": "[dữ liệu đặc thù] đề cương đã xử lý dữ liệu đặc thù thì hết nhắc",
+   "tep": "tools/can_cu_dao_duc.py",
+   "cu": "if truong and not re.search(r\"dữ liệu (cá nhân )?đặc thù\", vb, re.IGNORECASE):",
+   "moi": "if truong:",
+   "test": "tests/test_tt_230_2026_bqp_20261223.py::test_nhac_truong_du_lieu_dac_thu"
+  },
+  {
+   "ma": "T230-48-GIO-VI-PHAM",
+   "chot": "[báo vi phạm] mốc 48 giờ của biến cố nghiêm trọng không tính",
+   "tep": "tools/can_cu_dao_duc.py",
+   "cu": "r\"(vi phạm|sự cố)[^.\\n]{0,160}48 giờ|",
+   "moi": "r\"48 giờ|",
+   "test": "tests/test_tt_230_2026_bqp_20261223.py::test_bao_vi_pham_48_gio"
+  },
+  {
+   "ma": "T230-NOI-NHAN-HO-SO",
+   "chot": "[đánh giá tác động] nơi báo vi phạm không thay được nơi nhận hồ sơ",
+   "tep": "tools/can_cu_dao_duc.py",
+   "cu": "r\"đánh giá tác động[^\\n]{0,900}Bộ Tư lệnh 86|",
+   "moi": "r\"Bộ Tư lệnh 86|",
+   "test": "tests/test_tt_230_2026_bqp_20261223.py::test_noi_nhan_ho_so_danh_gia_tac_dong"
+  },
+  {
+   "ma": "T230-15-NGAY-KHONG-PHAI-5",
+   "chot": "[chỉnh sửa] «15 ngày làm việc» không tính là 05 ngày",
+   "tep": "tools/can_cu_dao_duc.py",
+   "cu": "r\"chỉnh sửa[^.\\n]{0,160}(?<!\\d)0?5 ngày làm việc|",
+   "moi": "r\"chỉnh sửa[^.\\n]{0,160}0?5 ngày làm việc|",
+   "test": "tests/test_tt_230_2026_bqp_20261223.py::test_chinh_sua_trong_5_ngay_lam_viec"
+  },
+  {
+   "ma": "T230-MIEN-DONG-Y",
+   "chot": "[chỉnh sửa] đề tài miễn đồng ý không bị nhắc quy trình chỉnh sửa",
+   "tep": "tools/can_cu_dao_duc.py",
+   "cu": "if not (khi and mien) and not re.search(mau",
+   "moi": "if not re.search(mau",
+   "test": "tests/test_tt_230_2026_bqp_20261223.py::test_chinh_sua_trong_5_ngay_lam_viec"
+  },
+  {
+   "ma": "T230-KEM-DE-CUONG-NOP",
+   "chot": "[nối dây] cảnh báo Thông tư 230 in kèm đề cương nộp và gói ký",
+   "tep": "tools/kiem_de_cuong_nop_hoi_dong.py",
+   "cu": " + CCDD.canh_bao_tt_230_bqp(md)\n",
+   "moi": "\n",
+   "test": "tests/test_tt_230_2026_bqp_20261223.py::test_kem_de_cuong_nop_nhung_khong_vao_phep_do_dot_chuan"
+  },
+  {
+   "ma": "T230-NGOAI-DOT-CHUAN",
+   "chot": "[nối dây] không mở rộng phép đo của đợt chuẩn Luật 54/2026 và Nghị định 330",
+   "tep": "tools/can_cu_dao_duc.py",
+   "cu": "    ra = canh_bao_luat_kbcb(vb)\n",
+   "moi": "    ra = canh_bao_luat_kbcb(vb) + canh_bao_tt_230_bqp(vb)\n",
+   "test": "tests/test_tt_230_2026_bqp_20261223.py::test_kem_de_cuong_nop_nhung_khong_vao_phep_do_dot_chuan"
+  },
+  {
+   "ma": "T230-CONG-G5",
+   "chot": "[sổ quy chuẩn] G5 khai Thông tư 230 là cơ sở chuẩn",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "\"standard\": \"Thông tư 230/2026/TT-BQP (",
+   "moi": "\"standard\": \"Thông tư (",
+   "test": "tests/test_tt_230_2026_bqp_20261223.py::test_so_khop_dung_mot_co_so_o_g2_va_g5"
+  },
+  {
+   "ma": "T230-BANG-THAM-CHIEU",
+   "chot": "[sổ quy chuẩn] bảng tham chiếu pháp lý nêu Thông tư 230 kèm ngày hiệu lực",
+   "tep": "tools/skill_standards.py",
+   "cu": "\"230/2026/TT-BQP (hiệu lực 01/02/2027)\"",
+   "moi": "\"230/2026/TT-BQP\"",
+   "test": "tests/test_tt_230_2026_bqp_20261223.py::test_so_khop_dung_mot_co_so_o_g2_va_g5"
+  },
+  {
+   "ma": "T230-CAN-CU-DUNG-DIEU",
+   "chot": "[sổ quy chuẩn] điều khoản in trong cảnh báo đúng với bản gốc",
+   "tep": "tools/can_cu_dao_duc.py",
+   "cu": "\"Thông tư 230/2026/TT-BQP, Điều 12 khoản 1\"",
+   "moi": "\"Thông tư 230/2026/TT-BQP, Điều 12 khoản 2\"",
+   "test": "tests/test_tt_230_2026_bqp_20261223.py::test_moi_can_cu_in_ra_co_trong_so"
+  },
+  {
+   "ma": "T230-NEU-DIEU-KHONG-NOI",
+   "chot": "[sổ quy chuẩn] nêu rõ Thông tư không kể người bệnh dân sự",
+   "tep": "config/lop_quy_chuan.json",
+   "cu": "lao động hợp đồng; không kể người bệnh dân sự.",
+   "moi": "lao động hợp đồng.",
+   "test": "tests/test_tt_230_2026_bqp_20261223.py::test_so_neu_ro_dieu_thong_tu_khong_noi"
+  },
+  {
+   "ma": "T230-DOC-DIEU-KHOAN",
+   "chot": "[bộ đọc điều khoản] nhận «Thông tư số 230/2026/TT-BQP»",
+   "tep": "tools/lop_quy_chuan.py",
+   "cu": "(?:TT|Thông tư)\\s*(?:số\\s*)?230/2026",
+   "moi": "(?:TT|Thông tư)\\s*230/2026",
+   "test": "tests/test_tt_230_2026_bqp_20261223.py::test_doc_dieu_khoan_cua_thong_tu"
+  }
+ ]
+}

@@ -771,6 +771,61 @@
    "bac_uu_tien": 1
   },
   {
+   "ma": "TT-230-2026-BQP",
+   "ten": "Thông tư 230/2026/TT-BQP — bảo vệ dữ liệu cá nhân thuộc phạm vi quản lý của Bộ Quốc phòng",
+   "phien_ban": "Ban hành 16/12/2026 — hiệu lực 01/02/2027; thay Thông tư 04/2025/TT-BQP",
+   "nguon": "https://bqp.vn/wcm/connect/af12e6c3-c0c4-42b1-9c11-0571e0ba80b9/TT230.2026BQP.pdf?MOD=AJPERES",
+   "ap_dung_cong": [
+    "G2",
+    "G5"
+   ],
+   "khop_co_so": "230/2026/TT-BQP",
+   "phien_ban_trong_ma": [
+    {
+     "tep": "tools/g2_quality_gate.py",
+     "chuoi": "Thông tư 230/2026/TT-BQP"
+    },
+    {
+     "tep": "tools/g5_quality_gate.py",
+     "chuoi": "Thông tư 230/2026/TT-BQP"
+    },
+    {
+     "tep": "tools/can_cu_dao_duc.py",
+     "chuoi": "Thông tư 230/2026/TT-BQP"
+    }
+   ],
+   "dieu_khoan": [
+    "3.1",
+    "3.4.c",
+    "5.1",
+    "5.2",
+    "7.2",
+    "8.4",
+    "10.1",
+    "10.2",
+    "12.1",
+    "13.3",
+    "14.3",
+    "17.1",
+    "25.5",
+    "27.2",
+    "31.1"
+   ],
+   "luu_y_ap_dung": [
+    "Phạm vi phải do đơn vị bảo mật và pháp chế của bệnh viện xác định. Điều 3 khoản 1 kể quân nhân, công chức, công nhân, viên chức quốc phòng, người làm cơ yếu, dân quân tự vệ, quân nhân dự bị, học viên, người được huy động, lao động hợp đồng; không kể người bệnh dân sự. Điều 5 khoản 1 giới hạn ở dữ liệu được xử lý khi thực hiện chức năng quân sự, quốc phòng, cơ yếu. Thông tư không nói hồ sơ khám chữa bệnh hay phiếu khảo sát của bệnh viện quân đội có thuộc phạm vi này không.",
+    "Không có điều nào về nghiên cứu khoa học hay thẩm quyền cho phép dùng dữ liệu để nghiên cứu. Thông tư không thay phê duyệt của Hội đồng đạo đức hay sự đồng ý của bệnh viện theo Luật Khám bệnh, chữa bệnh.",
+    "Dữ liệu sức khoẻ không có điều riêng: theo Điều 3 khoản 3 là dữ liệu nhạy cảm của Nghị định 356/2025/NĐ-CP. Nghề nghiệp, đơn vị công tác, số thẻ bảo hiểm y tế do Bảo hiểm xã hội Quân đội quản lý là dữ liệu đặc thù quân sự (Điều 3 khoản 4 điểm c). Thuộc nhiều loại thì bảo vệ ở mức cao nhất (Điều 5 khoản 2).",
+    "Quan hệ với luật chung: phần Thông tư không quy định thì theo Luật 91/2025/QH15 và Nghị định 356/2025/NĐ-CP (Điều 1 khoản 2). Hai thời hạn ngắn hơn luật chung: chỉnh sửa dữ liệu 05 ngày làm việc (Nghị định: 10 ngày); báo vi phạm 48 giờ cho Bộ Tư lệnh 86 và Cục Bảo vệ an ninh Quân đội (Luật: 72 giờ). Thời hạn phản hồi, cung cấp, xoá không có ở Thông tư nên theo Nghị định.",
+    "Hồ sơ đánh giá tác động: Bộ Tư lệnh 86 thẩm định, phê duyệt «đối với các hệ thống thông tin quân sự» (Điều 25 khoản 5). Cơ sở dữ liệu của một đề tài có phải hệ thống thông tin quân sự không, và hồ sơ gửi Bộ Tư lệnh 86 hay cơ quan chuyên trách của Bộ Công an: pháp chế xác định.",
+    "Chuyển tiếp: hoạt động xử lý dữ liệu đặc thù đã, đang làm trước 01/02/2027 có 06 tháng để rà soát, áp dụng (Điều 31 khoản 2). Trước ngày này, Thông tư 04/2025/TT-BQP còn hiệu lực; hệ chưa đọc bản gốc Thông tư cũ và không dẫn nó ở chỗ nào.",
+    "Đưa dữ liệu thuộc phạm vi vào hệ thống trí tuệ nhân tạo (huấn luyện, kiểm thử, vận hành) phải có quyết định của người đứng đầu đơn vị quản lý dữ liệu hoặc cấp có thẩm quyền (Điều 14 khoản 3)."
+   ],
+   "ngay_ra_soat": "2026-12-23",
+   "can_cu_ra_soat": "Đọc trọn 20 trang bản quét có chữ ký số «BỘ QUỐC PHÒNG» (18/12/2026) trên Cổng thông tin điện tử Bộ Quốc phòng ngày 23/12/2026: 4 chương, 32 điều, hai mẫu ở Phụ lục; các điều dẫn ở G2, G5 và mã cảnh báo khớp nguyên văn. SHA-256 của tệp: f2441ad311b805e73360971dbb0597772c610d112d12ce0f82b8b1d8677ae292. Cùng ngày, vanban.chinhphu.vn chưa đăng số này («Không có thông tin văn bản!»): tra lại Công báo ở lần rà sau.",
+   "khop_can_cu": "230/2026/TT-BQP",
+   "bac_uu_tien": 1
+  },
+  {
    "ma": "CFR-21-PART-11",
    "ten": "21 CFR Part 11 — Electronic Records; Electronic Signatures",
    "phien_ban": "CFR ấn bản 2024 (Title 21 Vol 1)",
