@@ -60,7 +60,10 @@ def de_tai(tmp_path, monkeypatch) -> Path:
     T._ghi_csv(d / "_ma-thieu-theo-bien.csv", ["bien", "ma", "nhan"], [list(x) for x in T.MA_THIEU])
     T._ghi_csv(d / "_luat-dq.csv", ["ma_luat", "muc_do", "mo_ta", "bieu_thuc_redcap"], [list(x) for x in LUAT_DQ])
     T._ghi_csv(d / NLL.TEP_NHOM_LAP, ["nhom", "form", "truong_ngay", "so_o", "truong_dem", "ghi_chu"], NHOM_LAP)
-    (d / "study_meta.json").write_text(json.dumps({"study_kind": "synthetic_test"}), encoding="utf-8", newline="\n")
+    (d / "study_meta.json").write_text(json.dumps({
+        "study_kind": "synthetic_test", "gate_params": {"G5": {"nguong_sai_nhap_lieu": {
+            "ty_le_toi_da": 0.005, "khai_luc": "2026-01-01T08:00:00", "can_cu": "giả lập"}}}}),
+        encoding="utf-8", newline="\n")
     return d
 
 

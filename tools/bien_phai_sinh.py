@@ -259,6 +259,12 @@ def ten_rong(nhom: str, k: int, truong_dai: str) -> str:
     return f"{nhom}_{k}_{truong_dai[len(nhom) + 1:]}"
 
 
+def doi_nhanh_o_lap(bieu_thuc: str, nhom: str, k: int, truong: set[str]) -> str:
+    """Branching Logic của trường form lặp viết cho ô thứ k: trường CÙNG form ⇒ tên cột rộng ảo; tên khác giữ."""
+    return re.sub(r"\[([A-Za-z][A-Za-z0-9_]*)(?=[\](])",
+                  lambda m: "[" + (ten_rong(nhom, k, m.group(1)) if m.group(1) in truong else m.group(1)), bieu_thuc)
+
+
 def _khoang_k(lap_k: str, nhom_lap: dict[str, NhomLap] | None = None) -> list[int]:
     m = re.fullmatch(r"\s*(\d+)\s*-\s*(\d+|[A-Za-z][A-Za-z0-9]*)\s*", lap_k or "")
     if not m:
@@ -652,11 +658,6 @@ def doc_danh_muc_tu_dien(study_dir: Path, study: str) -> DanhMuc:
                 f"hợp lệ theo từ điển sẽ bị xoay chặn; nâng so_o ≥ {tran:g} hoặc hạ trần trường đếm"
             )
 
-    def doi_nhanh(bt: str, nl: NhomLap, kk: int) -> str:
-        ds = set(truong_nhom[nl.nhom])
-        return re.sub(r"\[([A-Za-z][A-Za-z0-9_]*)(?=[\](])",
-                      lambda m: "[" + (ten_rong(nl.nhom, kk, m.group(1)) if m.group(1) in ds else m.group(1)), bt)
-
     nhanh: dict[str, str] = {}
     cot: set[str] = set()
     ngay: set[str] = set()
@@ -685,7 +686,7 @@ def doc_danh_muc_tu_dien(study_dir: Path, study: str) -> DanhMuc:
             cot_dai[nl.nhom].extend(dai)
         # trường thường ⇒ chính nó; trường của nhóm lặp ⇒ cột rộng ảo k = 1…so_o
         for kk in range(1, nl.so_o + 1) if nl is not None else [0]:
-            nh = doi_nhanh(nh0, nl, kk) if nl is not None and nh0 else nh0
+            nh = doi_nhanh_o_lap(nh0, nl.nhom, kk, set(truong_nhom[nl.nhom])) if nl is not None and nh0 else nh0
             for c in dai:
                 cr = ten_rong(nl.nhom, kk, c) if nl is not None else c
                 cot.add(cr)
@@ -752,12 +753,12 @@ def _ho_thieu_o(tien_to: str, n_o: int, dm: DanhMuc, ai: str, sua: str) -> str:
     )
 
 
-def _mat_ket_qua(b: BienPS, ds_cot: list[str], dm: DanhMuc) -> str:
-    """Chốt phòng ngừa CAPA-20261212-01 (12/12/2026): công thức đọc một họ ô CỐ ĐỊNH ít hơn số kết quả từ điển cho
-    phép ⇒ kết quả ngoài ô không bao giờ vào công thức. Hai đường: (1) hàm nhận DANH SÁCH cột (gt_moi_nhat,
-    co_hai_lan, co_it_nhat, dem…) đọc họ «<họ>_<k>_…»; (2) biến lặp `lap_k` số cố định sinh từ họ đó (vd egfr_k
-    «1-6» tính từ creat_{k}_gt). Họ không có trường đếm so_lan_<họ> (vd câu hỏi q_1…q_10) ⇒ không phán."""
-    for n in _cac_ham(b.cay):
+def mat_ket_qua_cua_cay(cay: dict | None, dm: DanhMuc, sua: str = "") -> str:
+    """Đường (1) của chốt «mất kết quả» trên MỘT cây công thức: hàm nhận danh sách cột đọc họ ô ít hơn số ô nhóm lặp.
+    Rỗng = không mất. Tách khỏi `_mat_ket_qua` 22/12/2026: chốt CAPA-20261212-01 chỉ áp cho `_bien-phai-sinh.csv`, nên
+    biểu thức cùng dạng trong đặc tả G6 (`G6_DAC_TA_SAP.json`) giữ 6 ô creatinin sau khi bộ biến lên 100 ô mà không
+    chốt nào đỏ. `sua`: gợi ý sửa của nơi gọi (đặc tả G6 chỉ nhận số ô, không nhận tên nhóm)."""
+    for n in _cac_ham(cay):
         for kieu, ds in zip(HAM[n["ten"]]["vt"], n["a"]):
             if kieu != "ds":
                 continue
@@ -768,9 +769,20 @@ def _mat_ket_qua(b: BienPS, ds_cot: list[str], dm: DanhMuc) -> str:
                     ho[m.group(1)] = max(ho.get(m.group(1), 0), int(m.group(2)))
             for tien_to, n_o in ho.items():
                 loi = _ho_thieu_o(tien_to, n_o, dm, f"{n['ten']} đọc {tien_to}_1…",
-                                  f'viết ho("{tien_to}_{{k}}_…", 1, "{tien_to}")')  # fmt: skip
+                                  sua or f'viết ho("{tien_to}_{{k}}_…", 1, "{tien_to}")')  # fmt: skip
                 if loi:
                     return loi
+    return ""
+
+
+def _mat_ket_qua(b: BienPS, ds_cot: list[str], dm: DanhMuc) -> str:
+    """Chốt phòng ngừa CAPA-20261212-01 (12/12/2026): công thức đọc một họ ô CỐ ĐỊNH ít hơn số kết quả từ điển cho
+    phép ⇒ kết quả ngoài ô không bao giờ vào công thức. Hai đường: (1) hàm nhận DANH SÁCH cột (gt_moi_nhat,
+    co_hai_lan, co_it_nhat, dem…) đọc họ «<họ>_<k>_…»; (2) biến lặp `lap_k` số cố định sinh từ họ đó (vd egfr_k
+    «1-6» tính từ creat_{k}_gt). Họ không có trường đếm so_lan_<họ> (vd câu hỏi q_1…q_10) ⇒ không phán."""
+    loi = mat_ket_qua_cua_cay(b.cay, dm)
+    if loi:
+        return loi
     if b.lap_k:
         try:
             den = max(_khoang_k(b.lap_k, dm.nhom_lap))

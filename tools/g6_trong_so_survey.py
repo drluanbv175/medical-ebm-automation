@@ -297,7 +297,9 @@ chay_trong_so_va_gioi_han <- function(df, N_his, bo_ve_his, ts, thu_muc_ra) {
     vp <- paste(c("phoi_nhiem_don_vi", ts$hiep_bien), collapse = " + ")
     fit <- survey::svyolr(stats::as.formula(paste("ket_cuc_thu_bac ~", vp)), design = tk_w)
     hs <- coef(fit)[["phoi_nhiem_don_vi"]]
-    se <- sqrt(diag(stats::vcov(fit)))[["phoi_nhiem_don_vi"]]
+    V <- stats::vcov(fit)  # không tên khi có ca trọng số 0 (survey::svyolr) — đặt lại: hệ số rồi ngưỡng
+    if (is.null(rownames(V))) dimnames(V) <- rep(list(c(names(fit$coefficients), names(fit$zeta))), 2)
+    se <- sqrt(diag(V))[["phoi_nhiem_don_vi"]]
     z <- qnorm(1 - ts$alpha / 2)
     kq$svyolr_do_nhay <- list(don_vi_phut = ts$don_vi_phoi_nhiem, cOR = exp(hs), thap = exp(hs - z * se),
                               cao = exp(hs + z * se), hiep_bien = I(ts$hiep_bien))

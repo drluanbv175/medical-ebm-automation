@@ -1,0 +1,1631 @@
+{
+ "dan_xuat": [],
+ "phan_tich": {
+  "DN_anh_huong": {
+   "bien": {
+    "co_hen_gio": "b49fbdb2c2e13f3d",
+    "co_yeucau_bacsi": "b49fbdb2c2e13f3d",
+    "cobhyt": "b49fbdb2c2e13f3d",
+    "g1": "6761c621512cf47a",
+    "gioitinh": "112db38ce1b9d446",
+    "khunggio_kham": "cf599d14f15de084",
+    "lydokham": "9bf66587cef2a6a8",
+    "ma_ban_kham": "88a853d7709b7c6d",
+    "ngay_trong_tuan": "30468bf1609c0de4",
+    "noicutru": "7c94c296e7f6e22e",
+    "phieuhople": "ffbdd3c1fdaf6886",
+    "suckhoe_tudanhgia": "15ba2484a88f37e8",
+    "thoigian_cho": "a6cb94973b108c15",
+    "tuoi": "72e8739fc2156050",
+    "uu_tien_kham": "b49fbdb2c2e13f3d"
+   },
+   "cau": [
+    {
+     "bam": "bd7cad3f299d893e",
+     "cau": "- Có/không điểm ảnh hưởng (điểm ảnh hưởng là phiếu có khoảng cách Cook > 4/n trong hồi quy tuyến tính tương ứng — G1 coi liên tục, cùng bộ biến, nhánh tuyến tính nhạy cảm §5; chạy lại mô hình chính không có các phiếu đó và báo số phiếu bị bỏ; không có “mô hình rút gọn”: mọi kịch bản giữ nguyên bộ biến điều chỉnh của mô hình chính sau quy tắc bỏ biến thưa §5, trừ hai kịch bản ngay dưới và kịch bản chỉ người không được hẹn trước giờ khám, nơi `co_hen_gio` là hằng số nên được bỏ)",
+     "sap_muc": "§9"
+    }
+   ],
+   "ly_do": "Lập dấu neo lần đầu: đặc tả đã được PI duyệt 19/12/2026 (dấu 569bba86bc2b), SAP khớp sha256 trong đặc tả; máy soát lại 44 phân tích với câu SAP neo và bộ biến 22/12/2026, không lệch",
+   "muc": "f4b75c3b978e302a",
+   "ngay_soat": "2026-12-22"
+  },
+  "DN_bo_ve": {
+   "bien": {
+    "co_hen_gio": "b49fbdb2c2e13f3d",
+    "co_yeucau_bacsi": "b49fbdb2c2e13f3d",
+    "cobhyt": "b49fbdb2c2e13f3d",
+    "g1": "6761c621512cf47a",
+    "gioitinh": "112db38ce1b9d446",
+    "khunggio_kham": "cf599d14f15de084",
+    "lydokham": "9bf66587cef2a6a8",
+    "ma_ban_kham": "88a853d7709b7c6d",
+    "ngay_trong_tuan": "30468bf1609c0de4",
+    "noicutru": "7c94c296e7f6e22e",
+    "phieuhople": "ffbdd3c1fdaf6886",
+    "suckhoe_tudanhgia": "15ba2484a88f37e8",
+    "thoigian_cho": "a6cb94973b108c15",
+    "trang_thai_ghep_his": "b383c409efdc1c56",
+    "tuoi": "72e8739fc2156050",
+    "uu_tien_kham": "b49fbdb2c2e13f3d"
+   },
+   "cau": [
+    {
+     "bam": "4077ee218a9612c5",
+     "cau": "- **Phân tích giới hạn cho người bỏ về trước khi khám (định trước, v1.4; DP-G1-1/DP-G1-2 phương án (i)):** f = số lượt bỏ về ÷ tổng số lượt lấy số trong kỳ thu thập (HIS, số liệu tổng hợp không định danh; Bảng 3.8 đề cương)",
+     "sap_muc": "§9"
+    }
+   ],
+   "ly_do": "Lập dấu neo lần đầu: đặc tả đã được PI duyệt 19/12/2026 (dấu 569bba86bc2b), SAP khớp sha256 trong đặc tả; máy soát lại 44 phân tích với câu SAP neo và bộ biến 22/12/2026, không lệch",
+   "muc": "5e9d7c5b668bc28b",
+   "ngay_soat": "2026-12-22"
+  },
+  "DN_co_cau_truc": {
+   "bien": {
+    "cho_qua_nghitrua": "82c8b92ca0f9650a",
+    "co_hen_gio": "b49fbdb2c2e13f3d",
+    "co_yeucau_bacsi": "b49fbdb2c2e13f3d",
+    "cobhyt": "b49fbdb2c2e13f3d",
+    "g1": "6761c621512cf47a",
+    "gioitinh": "112db38ce1b9d446",
+    "khunggio_kham": "cf599d14f15de084",
+    "layso_truoc_giokham": "82c8b92ca0f9650a",
+    "lydokham": "9bf66587cef2a6a8",
+    "ma_ban_kham": "88a853d7709b7c6d",
+    "ngay_trong_tuan": "30468bf1609c0de4",
+    "noicutru": "7c94c296e7f6e22e",
+    "phieuhople": "ffbdd3c1fdaf6886",
+    "suckhoe_tudanhgia": "15ba2484a88f37e8",
+    "thoigian_cho": "a6cb94973b108c15",
+    "tuoi": "72e8739fc2156050",
+    "uu_tien_kham": "b49fbdb2c2e13f3d"
+   },
+   "cau": [
+    {
+     "bam": "76bf72f1cc17e2c8",
+     "cau": "- **Loại các lượt có cờ cấu trúc giờ làm việc** (`layso_truoc_giokham` = 1 hoặc `cho_qua_nghitrua` = 1): chạy lại mô hình chính trên các lượt còn lại",
+     "sap_muc": "§9"
+    }
+   ],
+   "ly_do": "Lập dấu neo lần đầu: đặc tả đã được PI duyệt 19/12/2026 (dấu 569bba86bc2b), SAP khớp sha256 trong đặc tả; máy soát lại 44 phân tích với câu SAP neo và bộ biến 22/12/2026, không lệch",
+   "muc": "b3a2cda18cf53785",
+   "ngay_soat": "2026-12-22"
+  },
+  "DN_dung_bacsi": {
+   "bien": {
+    "co_hen_gio": "b49fbdb2c2e13f3d",
+    "cobhyt": "b49fbdb2c2e13f3d",
+    "duoc_dung_bacsi": "fb438374345acac2",
+    "g1": "6761c621512cf47a",
+    "gioitinh": "112db38ce1b9d446",
+    "khunggio_kham": "cf599d14f15de084",
+    "lydokham": "9bf66587cef2a6a8",
+    "ma_ban_kham": "88a853d7709b7c6d",
+    "ngay_trong_tuan": "30468bf1609c0de4",
+    "noicutru": "7c94c296e7f6e22e",
+    "phieuhople": "ffbdd3c1fdaf6886",
+    "suckhoe_tudanhgia": "15ba2484a88f37e8",
+    "thoigian_cho": "a6cb94973b108c15",
+    "tuoi": "72e8739fc2156050",
+    "uu_tien_kham": "b49fbdb2c2e13f3d"
+   },
+   "cau": [
+    {
+     "bam": "cde445a2f38ca3c5",
+     "cau": "- **Thay `co_yeucau_bacsi` bằng `duoc_dung_bacsi`** (đặc tả mô hình chính của SAP 1.5) — đo mức thay đổi cOR khi điều chỉnh một biến có thể chịu ảnh hưởng của thời gian chờ; không thay ước lượng chính",
+     "sap_muc": "§9"
+    }
+   ],
+   "ly_do": "Lập dấu neo lần đầu: đặc tả đã được PI duyệt 19/12/2026 (dấu 569bba86bc2b), SAP khớp sha256 trong đặc tả; máy soát lại 44 phân tích với câu SAP neo và bộ biến 22/12/2026, không lệch",
+   "muc": "697fa1d2a6f1c5b4",
+   "ngay_soat": "2026-12-22"
+  },
+  "DN_gop_muc": {
+   "bien": {
+    "co_hen_gio": "b49fbdb2c2e13f3d",
+    "co_yeucau_bacsi": "b49fbdb2c2e13f3d",
+    "cobhyt": "b49fbdb2c2e13f3d",
+    "g1": "6761c621512cf47a",
+    "gioitinh": "112db38ce1b9d446",
+    "khunggio_kham": "cf599d14f15de084",
+    "lydokham": "9bf66587cef2a6a8",
+    "ma_ban_kham": "88a853d7709b7c6d",
+    "ngay_trong_tuan": "30468bf1609c0de4",
+    "noicutru": "7c94c296e7f6e22e",
+    "phieuhople": "ffbdd3c1fdaf6886",
+    "suckhoe_tudanhgia": "15ba2484a88f37e8",
+    "thoigian_cho": "a6cb94973b108c15",
+    "tuoi": "72e8739fc2156050",
+    "uu_tien_kham": "b49fbdb2c2e13f3d"
+   },
+   "cau": [
+    {
+     "bam": "66551cf0b4facd9d",
+     "cau": "Quy tắc chỉ đổi cách trình bày, không đổi số liệu dùng trong phân tích (mô hình vẫn theo quy tắc gộp mức G1 ở §9)",
+     "sap_muc": "§3"
+    },
+    {
+     "bam": "cb2acd368dda452d",
+     "cau": "- **Biến điều chỉnh bắt buộc (forced-in):** `Tuoi` (giữ liên tục), `GioiTinh`, `NoiCuTru`, `CoBHYT`, `LyDoKham`, `khunggio_kham`, `ngay_trong_tuan`, `suckhoe_tudanhgia`, `co_yeucau_bacsi` (câu 14, xác định khi đăng ký — trước phơi nhiễm; thay `duoc_dung_bacsi` của phiên bản 1.5 vì `duoc_dung_bacsi` có thể chịu ảnh hưởng của chính thời gian chờ — người bệnh đổi bác sĩ khi chờ lâu — nên điều chỉnh nó là điều chỉnh một hậu duệ của phơi nhiễm, gây sai lệch do điều chỉnh quá mức (đề cương mục 2.6.5: không hiệu chỉnh biến trung gian và biến xảy ra sau phơi nhiễm); `duoc_dung_bacsi` chỉ dùng ở kịch bản độ nhạy §9), `co_hen_gio` (được hẹn trước một giờ khám cụ thể, câu 25) và `uu_tien_kham` (được xếp diện ưu tiên thứ tự khám khi lấy số, đăng ký, câu 26) — hai biến sau bỏ khỏi mô hình nếu nhóm “Có” hoặc nhóm “Không” có dưới 20 phiếu hợp lệ, kiểm trên phân bố của chính biến đó trước khi xem kết cục (cùng ngưỡng 20 quan sát của quy tắc gộp mức G1, §9); mô hình chính 20 tham số (1 `thoigian_cho` + 1 `Tuoi` + 1 `GioiTinh` + 1 `NoiCuTru` + 1 `CoBHYT` + 4 `LyDoKham` + 3 `khunggio_kham` + 4 `ngay_trong_tuan` + 1 `suckhoe_tudanhgia` + 1 `co_yeucau_bacsi` + 1 `co_hen_gio` + 1 `uu_tien_kham`), còn 19 hoặc 18 nếu bỏ một hoặc cả hai biến thưa *(PI xác nhận 2026-10-14: Khoa C1a KHÔNG vận hành phân biệt theo chuyên khoa/phòng khám ⇒ `chuyenkhoa` loại khỏi tập forced-in, mô hình chính hiệu chỉnh các biến còn lại; Bảng 2.6 đề cương không có biến này)*.",
+     "sap_muc": "§5"
+    },
+    {
+     "bam": "c7de1cf74b3116e2",
+     "cau": "- Quy tắc gộp mức G1 khi lệch trần (mức < 20 quan sát, gộp 1→2→3, mức 5 không gộp, không dưới 3 mức; bảng 5 mức gốc vẫn in đủ)",
+     "sap_muc": "§9"
+    }
+   ],
+   "ly_do": "Lập dấu neo lần đầu: đặc tả đã được PI duyệt 19/12/2026 (dấu 569bba86bc2b), SAP khớp sha256 trong đặc tả; máy soát lại 44 phân tích với câu SAP neo và bộ biến 22/12/2026, không lệch",
+   "muc": "d5d0101fe8a0e9c5",
+   "ngay_soat": "2026-12-22"
+  },
+  "DN_hieu_dung": {
+   "bien": {
+    "co_hen_gio": "b49fbdb2c2e13f3d",
+    "co_yeucau_bacsi": "b49fbdb2c2e13f3d",
+    "cobhyt": "b49fbdb2c2e13f3d",
+    "g1": "6761c621512cf47a",
+    "gioitinh": "112db38ce1b9d446",
+    "khunggio_kham": "cf599d14f15de084",
+    "lydokham": "9bf66587cef2a6a8",
+    "ma_ban_kham": "88a853d7709b7c6d",
+    "ngay_trong_tuan": "30468bf1609c0de4",
+    "noicutru": "7c94c296e7f6e22e",
+    "phieuhople": "ffbdd3c1fdaf6886",
+    "suckhoe_tudanhgia": "15ba2484a88f37e8",
+    "thoigian_cho_hieudung": "a6cb94973b108c15",
+    "tuoi": "72e8739fc2156050",
+    "uu_tien_kham": "b49fbdb2c2e13f3d"
+   },
+   "cau": [
+    {
+     "bam": "87db4ee31e8b8c16",
+     "cau": "- **Thời gian chờ hiệu dụng** (`thoigian_cho_hieudung`, Phòng CNTT/QLCL tính từ HIS theo quy tắc ở đề cương 2.6.4.3: giờ gọi vào buồng khám trừ mốc muộn nhất của giờ lấy số, giờ khoa gọi người bệnh đầu tiên của buổi và giờ hẹn nếu HIS có ghi; trừ thời lượng nghỉ trưa với lượt chờ vắt qua): thay `thoigian_cho` trong mô hình chính, giữ nguyên bộ biến hiệu chỉnh, báo cOR mỗi 15 phút",
+     "sap_muc": "§9"
+    }
+   ],
+   "ly_do": "Lập dấu neo lần đầu: đặc tả đã được PI duyệt 19/12/2026 (dấu 569bba86bc2b), SAP khớp sha256 trong đặc tả; máy soát lại 44 phân tích với câu SAP neo và bộ biến 22/12/2026, không lệch",
+   "muc": "c341678adae242dc",
+   "ngay_soat": "2026-12-22"
+  },
+  "DN_hoc_van": {
+   "bien": {
+    "co_hen_gio": "b49fbdb2c2e13f3d",
+    "co_yeucau_bacsi": "b49fbdb2c2e13f3d",
+    "cobhyt": "b49fbdb2c2e13f3d",
+    "g1": "6761c621512cf47a",
+    "gioitinh": "112db38ce1b9d446",
+    "khunggio_kham": "cf599d14f15de084",
+    "lydokham": "9bf66587cef2a6a8",
+    "ma_ban_kham": "88a853d7709b7c6d",
+    "ngay_trong_tuan": "30468bf1609c0de4",
+    "noicutru": "7c94c296e7f6e22e",
+    "phieuhople": "ffbdd3c1fdaf6886",
+    "suckhoe_tudanhgia": "15ba2484a88f37e8",
+    "thoigian_cho": "a6cb94973b108c15",
+    "trinhdohocvan": "986e105e02821846",
+    "tuoi": "72e8739fc2156050",
+    "uu_tien_kham": "b49fbdb2c2e13f3d"
+   },
+   "cau": [
+    {
+     "bam": "782789bb10e3486d",
+     "cau": "- **Mô hình chính bổ sung `TrinhDoHocVan`** (gộp mức như mục thăm dò §5) — đánh giá nhiễu tồn dư do học vấn, biến có đường gây nhiễu hợp lý (đề cương Phụ lục D.2)",
+     "sap_muc": "§9"
+    }
+   ],
+   "ly_do": "Lập dấu neo lần đầu: đặc tả đã được PI duyệt 19/12/2026 (dấu 569bba86bc2b), SAP khớp sha256 trong đặc tả; máy soát lại 44 phân tích với câu SAP neo và bộ biến 22/12/2026, không lệch",
+   "muc": "7ba154f06fe106bc",
+   "ngay_soat": "2026-12-22"
+  },
+  "DN_hon_hop": {
+   "bien": {
+    "co_hen_gio": "b49fbdb2c2e13f3d",
+    "co_yeucau_bacsi": "b49fbdb2c2e13f3d",
+    "cobhyt": "b49fbdb2c2e13f3d",
+    "g1": "6761c621512cf47a",
+    "gioitinh": "112db38ce1b9d446",
+    "khunggio_kham": "cf599d14f15de084",
+    "lydokham": "9bf66587cef2a6a8",
+    "ma_ban_kham": "88a853d7709b7c6d",
+    "ngay_trong_tuan": "30468bf1609c0de4",
+    "noicutru": "7c94c296e7f6e22e",
+    "phieuhople": "ffbdd3c1fdaf6886",
+    "suckhoe_tudanhgia": "15ba2484a88f37e8",
+    "thoigian_cho": "a6cb94973b108c15",
+    "tuoi": "72e8739fc2156050",
+    "uu_tien_kham": "b49fbdb2c2e13f3d"
+   },
+   "cau": [
+    {
+     "bam": "006e8a2c5d37577b",
+     "cau": "- Mô hình thứ tự hệ số chặn ngẫu nhiên theo `ma_ban_kham` (đối chiếu sai số chuẩn chùm)",
+     "sap_muc": "§9"
+    },
+    {
+     "bam": "bc95ce1045278d9a",
+     "cau": "- **Gom cụm theo bàn khám (bắt buộc, mọi kịch bản):** sai số chuẩn robust theo chùm `ma_ban_kham`; số bàn khám < 15 → mô hình thứ tự hệ số chặn ngẫu nhiên trở thành phân tích CHÍNH; báo ICC cho G1 và từng lĩnh vực A–F.",
+     "sap_muc": "§4"
+    },
+    {
+     "bam": "57810e18b419fa7e",
+     "cau": "- Thứ tự ưu tiên: các quy tắc về giả định proportional odds và số bàn khám < 15 ở trên áp cho mô hình chính KHÔNG trọng số; `svyolr` chỉ ước lượng mô hình PO nên khi PO bị vi phạm, bản có trọng số vẫn chỉ là độ nhạy và được diễn giải là cOR trung bình hoá",
+     "sap_muc": "§4"
+    },
+    {
+     "bam": "c8af71607608dcc0",
+     "cau": "- **Phương án khi giả định không đạt (Gamble 27d):** tỷ lệ odds tương xứng: kiểm Brant hoặc so log-likelihood theo ranh giới cắt, vi phạm khi kiểm định Brant cho biến đó có p < 0,05, thay bằng mô hình tỷ số chênh tương xứng một phần (generalized ordered logit) với KTC bootstrap theo cụm; số bàn khám < 15: mô hình thứ tự hệ số chặn ngẫu nhiên thành phân tích chính; đa cộng tuyến VIF/GVIF > 10: xử lý trước khi diễn giải; phi tuyến của thời gian chờ: spline bậc ba giới hạn 3 nút hoặc phân vị; dưới 10 biến cố mỗi tham số hoặc tách biệt: Firth với KTC bootstrap theo cụm, Firth không ước lượng được thì chỉ báo tỷ lệ và KTC Wilson; nhánh tuyến tính: phần dư, HC3, khoảng cách Cook; nhánh logistic nhị phân: Box–Tidwell và đồ thị hiệu chuẩn _(nguồn: SAP §4 (phương pháp, gom cụm theo bàn khám), §5 (giả định, biến cố hiếm), §9)_",
+     "sap_muc": "§19"
+    }
+   ],
+   "ly_do": "Lập dấu neo lần đầu: đặc tả đã được PI duyệt 19/12/2026 (dấu 569bba86bc2b), SAP khớp sha256 trong đặc tả; máy soát lại 44 phân tích với câu SAP neo và bộ biến 22/12/2026, không lệch",
+   "muc": "d2f013d2a5cfaf5b",
+   "ngay_soat": "2026-12-22"
+  },
+  "DN_khong_hen": {
+   "bien": {
+    "co_hen_gio": "b49fbdb2c2e13f3d",
+    "co_yeucau_bacsi": "b49fbdb2c2e13f3d",
+    "cobhyt": "b49fbdb2c2e13f3d",
+    "g1": "6761c621512cf47a",
+    "gioitinh": "112db38ce1b9d446",
+    "khunggio_kham": "cf599d14f15de084",
+    "lydokham": "9bf66587cef2a6a8",
+    "ma_ban_kham": "88a853d7709b7c6d",
+    "ngay_trong_tuan": "30468bf1609c0de4",
+    "noicutru": "7c94c296e7f6e22e",
+    "phieuhople": "ffbdd3c1fdaf6886",
+    "suckhoe_tudanhgia": "15ba2484a88f37e8",
+    "thoigian_cho": "a6cb94973b108c15",
+    "tuoi": "72e8739fc2156050",
+    "uu_tien_kham": "b49fbdb2c2e13f3d"
+   },
+   "cau": [
+    {
+     "bam": "bd7cad3f299d893e",
+     "cau": "- Có/không điểm ảnh hưởng (điểm ảnh hưởng là phiếu có khoảng cách Cook > 4/n trong hồi quy tuyến tính tương ứng — G1 coi liên tục, cùng bộ biến, nhánh tuyến tính nhạy cảm §5; chạy lại mô hình chính không có các phiếu đó và báo số phiếu bị bỏ; không có “mô hình rút gọn”: mọi kịch bản giữ nguyên bộ biến điều chỉnh của mô hình chính sau quy tắc bỏ biến thưa §5, trừ hai kịch bản ngay dưới và kịch bản chỉ người không được hẹn trước giờ khám, nơi `co_hen_gio` là hằng số nên được bỏ)",
+     "sap_muc": "§9"
+    },
+    {
+     "bam": "1a50d622b34bf138",
+     "cau": "- **Chỉ người không được hẹn trước giờ khám** (`co_hen_gio` = 2): chạy lại mô hình chính, bỏ `co_hen_gio` khỏi bộ hiệu chỉnh — ở nhóm này khoảng từ lấy số đến khi vào khám đúng là thời gian chờ trải nghiệm",
+     "sap_muc": "§9"
+    }
+   ],
+   "ly_do": "Lập dấu neo lần đầu: đặc tả đã được PI duyệt 19/12/2026 (dấu 569bba86bc2b), SAP khớp sha256 trong đặc tả; máy soát lại 44 phân tích với câu SAP neo và bộ biến 22/12/2026, không lệch",
+   "muc": "95278c400ef7b880",
+   "ngay_soat": "2026-12-22"
+  },
+  "DN_mice": {
+   "bien": {
+    "co_hen_gio": "b49fbdb2c2e13f3d",
+    "co_yeucau_bacsi": "b49fbdb2c2e13f3d",
+    "cobhyt": "b49fbdb2c2e13f3d",
+    "g1": "6761c621512cf47a",
+    "gioitinh": "112db38ce1b9d446",
+    "khunggio_kham": "cf599d14f15de084",
+    "lydokham": "9bf66587cef2a6a8",
+    "ma_ban_kham": "88a853d7709b7c6d",
+    "ngay_trong_tuan": "30468bf1609c0de4",
+    "noicutru": "7c94c296e7f6e22e",
+    "phieuhople": "ffbdd3c1fdaf6886",
+    "suckhoe_tudanhgia": "15ba2484a88f37e8",
+    "thoigian_cho": "a6cb94973b108c15",
+    "tuoi": "72e8739fc2156050",
+    "uu_tien_kham": "b49fbdb2c2e13f3d"
+   },
+   "cau": [
+    {
+     "bam": "dfbdfa40e35db06b",
+     "cau": "- Complete-case (chính) vs MICE cho biến nền/phơi nhiễm",
+     "sap_muc": "§9"
+    }
+   ],
+   "ly_do": "Lập dấu neo lần đầu: đặc tả đã được PI duyệt 19/12/2026 (dấu 569bba86bc2b), SAP khớp sha256 trong đặc tả; máy soát lại 44 phân tích với câu SAP neo và bộ biến 22/12/2026, không lệch",
+   "muc": "341e23fec1199543",
+   "ngay_soat": "2026-12-22"
+  },
+  "DN_mo_rong_mo_hinh": {
+   "bien": {
+    "co_hen_gio": "b49fbdb2c2e13f3d",
+    "co_yeucau_bacsi": "b49fbdb2c2e13f3d",
+    "cobhyt": "b49fbdb2c2e13f3d",
+    "g1": "6761c621512cf47a",
+    "gioitinh": "112db38ce1b9d446",
+    "khunggio_kham": "cf599d14f15de084",
+    "lydokham": "9bf66587cef2a6a8",
+    "ma_ban_kham": "88a853d7709b7c6d",
+    "ngay_trong_tuan": "30468bf1609c0de4",
+    "noicutru": "7c94c296e7f6e22e",
+    "phieuhople": "ffbdd3c1fdaf6886",
+    "suckhoe_tudanhgia": "15ba2484a88f37e8",
+    "thoigian_cho": "a6cb94973b108c15",
+    "tuoi": "72e8739fc2156050",
+    "uu_tien_kham": "b49fbdb2c2e13f3d"
+   },
+   "cau": [
+    {
+     "bam": "9141bb3a45981458",
+     "cau": "- **Tập phân tích mở rộng:** mọi phiếu có G1, không áp ngưỡng (2) và (3) của `PhieuHopLe` — tính lại tỷ lệ hài lòng chung (Mục tiêu 1) và cOR thời gian chờ (Mục tiêu 2), so với kết quả trên phiếu hợp lệ",
+     "sap_muc": "§9"
+    }
+   ],
+   "ly_do": "Lập dấu neo lần đầu: đặc tả đã được PI duyệt 19/12/2026 (dấu 569bba86bc2b), SAP khớp sha256 trong đặc tả; máy soát lại 44 phân tích với câu SAP neo và bộ biến 22/12/2026, không lệch",
+   "muc": "65e7884e7de7932d",
+   "ngay_soat": "2026-12-22"
+  },
+  "DN_mo_rong_ty_le": {
+   "bien": {
+    "g1": "6761c621512cf47a",
+    "ma_ban_kham": "88a853d7709b7c6d",
+    "phieuhople": "ffbdd3c1fdaf6886"
+   },
+   "cau": [
+    {
+     "bam": "9141bb3a45981458",
+     "cau": "- **Tập phân tích mở rộng:** mọi phiếu có G1, không áp ngưỡng (2) và (3) của `PhieuHopLe` — tính lại tỷ lệ hài lòng chung (Mục tiêu 1) và cOR thời gian chờ (Mục tiêu 2), so với kết quả trên phiếu hợp lệ",
+     "sap_muc": "§9"
+    }
+   ],
+   "ly_do": "Lập dấu neo lần đầu: đặc tả đã được PI duyệt 19/12/2026 (dấu 569bba86bc2b), SAP khớp sha256 trong đặc tả; máy soát lại 44 phân tích với câu SAP neo và bộ biến 22/12/2026, không lệch",
+   "muc": "28ee5e847b3addaa",
+   "ngay_soat": "2026-12-22"
+  },
+  "DN_phan_vi": {
+   "bien": {
+    "co_hen_gio": "b49fbdb2c2e13f3d",
+    "co_yeucau_bacsi": "b49fbdb2c2e13f3d",
+    "cobhyt": "b49fbdb2c2e13f3d",
+    "g1": "6761c621512cf47a",
+    "gioitinh": "112db38ce1b9d446",
+    "khunggio_kham": "cf599d14f15de084",
+    "lydokham": "9bf66587cef2a6a8",
+    "ma_ban_kham": "88a853d7709b7c6d",
+    "ngay_trong_tuan": "30468bf1609c0de4",
+    "noicutru": "7c94c296e7f6e22e",
+    "phieuhople": "ffbdd3c1fdaf6886",
+    "suckhoe_tudanhgia": "15ba2484a88f37e8",
+    "thoigian_cho": "a6cb94973b108c15",
+    "tuoi": "72e8739fc2156050",
+    "uu_tien_kham": "b49fbdb2c2e13f3d"
+   },
+   "cau": [
+    {
+     "bam": "0985a81b58372d27",
+     "cau": "- Phi tuyến exposure: restricted cubic spline 3 nút / phân tích theo phân vị thời gian chờ",
+     "sap_muc": "§9"
+    }
+   ],
+   "ly_do": "Lập dấu neo lần đầu: đặc tả đã được PI duyệt 19/12/2026 (dấu 569bba86bc2b), SAP khớp sha256 trong đặc tả; máy soát lại 44 phân tích với câu SAP neo và bộ biến 22/12/2026, không lệch",
+   "muc": "e9ff4af9e0466d20",
+   "ngay_soat": "2026-12-22"
+  },
+  "DN_ppo": {
+   "bien": {
+    "co_hen_gio": "b49fbdb2c2e13f3d",
+    "co_yeucau_bacsi": "b49fbdb2c2e13f3d",
+    "cobhyt": "b49fbdb2c2e13f3d",
+    "g1": "6761c621512cf47a",
+    "gioitinh": "112db38ce1b9d446",
+    "khunggio_kham": "cf599d14f15de084",
+    "lydokham": "9bf66587cef2a6a8",
+    "ma_ban_kham": "88a853d7709b7c6d",
+    "ngay_trong_tuan": "30468bf1609c0de4",
+    "noicutru": "7c94c296e7f6e22e",
+    "phieuhople": "ffbdd3c1fdaf6886",
+    "suckhoe_tudanhgia": "15ba2484a88f37e8",
+    "thoigian_cho": "a6cb94973b108c15",
+    "tuoi": "72e8739fc2156050",
+    "uu_tien_kham": "b49fbdb2c2e13f3d"
+   },
+   "cau": [
+    {
+     "bam": "fa394ca825a1aea4",
+     "cau": "- Partial proportional odds/generalized ordered logit nếu vi phạm proportional odds",
+     "sap_muc": "§9"
+    }
+   ],
+   "ly_do": "Lập dấu neo lần đầu: đặc tả đã được PI duyệt 19/12/2026 (dấu 569bba86bc2b), SAP khớp sha256 trong đặc tả; máy soát lại 44 phân tích với câu SAP neo và bộ biến 22/12/2026, không lệch",
+   "muc": "42e34b4e9d98d611",
+   "ngay_soat": "2026-12-22"
+  },
+  "DN_rcs": {
+   "bien": {
+    "co_hen_gio": "b49fbdb2c2e13f3d",
+    "co_yeucau_bacsi": "b49fbdb2c2e13f3d",
+    "cobhyt": "b49fbdb2c2e13f3d",
+    "g1": "6761c621512cf47a",
+    "gioitinh": "112db38ce1b9d446",
+    "khunggio_kham": "cf599d14f15de084",
+    "lydokham": "9bf66587cef2a6a8",
+    "ma_ban_kham": "88a853d7709b7c6d",
+    "ngay_trong_tuan": "30468bf1609c0de4",
+    "noicutru": "7c94c296e7f6e22e",
+    "phieuhople": "ffbdd3c1fdaf6886",
+    "suckhoe_tudanhgia": "15ba2484a88f37e8",
+    "thoigian_cho": "a6cb94973b108c15",
+    "tuoi": "72e8739fc2156050",
+    "uu_tien_kham": "b49fbdb2c2e13f3d"
+   },
+   "cau": [
+    {
+     "bam": "6a903a23ce566be6",
+     "cau": "Exposure chính `thoigian_cho` báo hiệu ứng theo **mỗi 15 phút**; kiểm phi tuyến bằng restricted cubic spline 3 nút hoặc phân tích theo phân vị.",
+     "sap_muc": "§4"
+    },
+    {
+     "bam": "0985a81b58372d27",
+     "cau": "- Phi tuyến exposure: restricted cubic spline 3 nút / phân tích theo phân vị thời gian chờ",
+     "sap_muc": "§9"
+    }
+   ],
+   "ly_do": "Lập dấu neo lần đầu: đặc tả đã được PI duyệt 19/12/2026 (dấu 569bba86bc2b), SAP khớp sha256 trong đặc tả; máy soát lại 44 phân tích với câu SAP neo và bộ biến 22/12/2026, không lệch",
+   "muc": "cabd5cb48341db65",
+   "ngay_soat": "2026-12-22"
+  },
+  "DN_thiet_ke": {
+   "bien": {
+    "co_hen_gio": "b49fbdb2c2e13f3d",
+    "co_yeucau_bacsi": "b49fbdb2c2e13f3d",
+    "cobhyt": "b49fbdb2c2e13f3d",
+    "g1": "6761c621512cf47a",
+    "gioitinh": "112db38ce1b9d446",
+    "khunggio_kham": "cf599d14f15de084",
+    "lydokham": "9bf66587cef2a6a8",
+    "ma_ban_kham": "88a853d7709b7c6d",
+    "ngay_trong_tuan": "30468bf1609c0de4",
+    "noicutru": "7c94c296e7f6e22e",
+    "phieuhople": "ffbdd3c1fdaf6886",
+    "suckhoe_tudanhgia": "15ba2484a88f37e8",
+    "thoigian_cho": "a6cb94973b108c15",
+    "trang_thai_ghep_his": "b383c409efdc1c56",
+    "tuoi": "72e8739fc2156050",
+    "uu_tien_kham": "b49fbdb2c2e13f3d"
+   },
+   "cau": [
+    {
+     "bam": "fe6675f9d9cc2788",
+     "cau": "- Ước lượng theo thiết kế (đề cương 2.6.6, kịch bản (5)): chùm `ma_ban_kham` + hậu phân tầng ngày × khung giờ (`postStratify`) — KHÔNG khai `strata =` vì bàn khám không lồng trong tầng (khai `nest = TRUE` tách mỗi bàn thành PSU bàn × tầng, làm sai số chuẩn hẹp giả)",
+     "sap_muc": "§9"
+    },
+    {
+     "bam": "836accb5283508f1",
+     "cau": "- **Tài liệu tham chiếu cho phương pháp không chuẩn (Gamble 32a):** Firth và KTC bootstrap theo cụm: Heinze & Schemper 2002 (PMID 12210625), van Smeden 2016 (PMID 27881078), Field & Welsh 2007 (doi:10.1111/j.1467-9868.2007.00593.x); hiệu ứng thiết kế khi cỡ chùm khác nhau: Rutterford 2015 (PMID 26174515); ước lượng theo thiết kế và hậu phân tầng: Lumley 2004 (doi:10.18637/jss.v009.i08); trung gian (KTC bootstrap phi tham số theo cụm) và giả định nhận diện: Tingley 2014 (doi:10.18637/jss.v059.i05); độ nhạy với nhiễu không đo: Smith & VanderWeele 2019 (PMID 31348008); báo cáo phân tích trung gian AGReMA: Lee 2021 (PMID 34546296) _(nguồn: SAP §3, §4, §5, §9 (trích dẫn đã thay bằng nguồn toàn văn ở bản 1.5, PHẦN 2 dòng 03/12/2026))_",
+     "sap_muc": "§19"
+    }
+   ],
+   "ly_do": "Lập dấu neo lần đầu: đặc tả đã được PI duyệt 19/12/2026 (dấu 569bba86bc2b), SAP khớp sha256 trong đặc tả; máy soát lại 44 phân tích với câu SAP neo và bộ biến 22/12/2026, không lệch",
+   "muc": "e55af14a20e291e7",
+   "ngay_soat": "2026-12-22"
+  },
+  "DN_trong_so": {
+   "bien": {
+    "co_hen_gio": "b49fbdb2c2e13f3d",
+    "co_yeucau_bacsi": "b49fbdb2c2e13f3d",
+    "cobhyt": "b49fbdb2c2e13f3d",
+    "g1": "6761c621512cf47a",
+    "gioitinh": "112db38ce1b9d446",
+    "khunggio_kham": "cf599d14f15de084",
+    "lydokham": "9bf66587cef2a6a8",
+    "ma_ban_kham": "88a853d7709b7c6d",
+    "ngay_trong_tuan": "30468bf1609c0de4",
+    "noicutru": "7c94c296e7f6e22e",
+    "phieuhople": "ffbdd3c1fdaf6886",
+    "suckhoe_tudanhgia": "15ba2484a88f37e8",
+    "thoigian_cho": "a6cb94973b108c15",
+    "trang_thai_ghep_his": "b383c409efdc1c56",
+    "tuoi": "72e8739fc2156050",
+    "uu_tien_kham": "b49fbdb2c2e13f3d"
+   },
+   "cau": [
+    {
+     "bam": "dd7a40c456a3079c",
+     "cau": "- Có/không trọng số hậu phân tầng (quy tắc §4): Mục tiêu 1 — bản không phải phân tích chính chạy song song; Mục tiêu 2 — mô hình CÓ trọng số `svyolr` khi quy tắc kích hoạt",
+     "sap_muc": "§9"
+    },
+    {
+     "bam": "5e447b9b44ee1ad7",
+     "cau": "- **Trọng số theo thiết kế chọn mẫu (quy tắc định trước, đề cương 2.6.6):** tầng h = ngày trong tuần × khung giờ khám, cả hai theo giờ LẤY SỐ trên HIS — cùng mốc với dãy số thứ tự dùng để chọn mẫu (đề cương 2.5.2) và với biến `khunggio_kham` của mô hình; Nₕ = số lượt khám hoàn thành (có giờ gọi vào buồng khám) của tầng trong các ngày thu thập (HIS), nₕ = số phiếu hợp lệ của tầng; phiếu không ghép được HIS không xác định được tầng nên không vào phép kiểm lệch và bản có trọng số, được báo số lượng và vẫn có trong bản không trọng số.",
+     "sap_muc": "§4"
+    }
+   ],
+   "ly_do": "Lập dấu neo lần đầu: đặc tả đã được PI duyệt 19/12/2026 (dấu 569bba86bc2b), SAP khớp sha256 trong đặc tả; máy soát lại 44 phân tích với câu SAP neo và bộ biến 22/12/2026, không lệch",
+   "muc": "184dc46b6b6f0d42",
+   "ngay_soat": "2026-12-22"
+  },
+  "DN_tu_dien": {
+   "bien": {
+    "co_hen_gio": "b49fbdb2c2e13f3d",
+    "co_yeucau_bacsi": "b49fbdb2c2e13f3d",
+    "cobhyt": "b49fbdb2c2e13f3d",
+    "g1": "6761c621512cf47a",
+    "gioitinh": "112db38ce1b9d446",
+    "khunggio_kham": "cf599d14f15de084",
+    "lydokham": "9bf66587cef2a6a8",
+    "ma_ban_kham": "88a853d7709b7c6d",
+    "mode_tra_loi": "16cacf8c8d0b118d",
+    "ngay_trong_tuan": "30468bf1609c0de4",
+    "noicutru": "7c94c296e7f6e22e",
+    "phieuhople": "ffbdd3c1fdaf6886",
+    "suckhoe_tudanhgia": "15ba2484a88f37e8",
+    "thoigian_cho": "a6cb94973b108c15",
+    "tuoi": "72e8739fc2156050",
+    "uu_tien_kham": "b49fbdb2c2e13f3d"
+   },
+   "cau": [
+    {
+     "bam": "d33e40bdd40db09c",
+     "cau": "- **Loại phiếu có hỗ trợ ghi** (`mode_tra_loi` = 2/3), chạy lại trên tập tự điền (`mode_tra_loi` = 1), so sánh chiều và độ lớn cOR",
+     "sap_muc": "§9"
+    }
+   ],
+   "ly_do": "Lập dấu neo lần đầu: đặc tả đã được PI duyệt 19/12/2026 (dấu 569bba86bc2b), SAP khớp sha256 trong đặc tả; máy soát lại 44 phân tích với câu SAP neo và bộ biến 22/12/2026, không lệch",
+   "muc": "d82b07f4a9b5b9c0",
+   "ngay_soat": "2026-12-22"
+  },
+  "MO_dap_ung": {
+   "bien": {
+    "gioitinh": "112db38ce1b9d446",
+    "khunggio_kham": "cf599d14f15de084",
+    "nhomtuoi": "94a6dd4b8873c94f",
+    "phieuhople": "ffbdd3c1fdaf6886"
+   },
+   "cau": [
+    {
+     "bam": "9da2c86da386da2b",
+     "cau": "- **Đáp ứng và người từ chối (G1 `non_response_plan`; đề cương 2.5.2, Hình 3.1, Bảng 3.8):** từ sổ theo dõi chọn mẫu và từ chối (không định danh) báo số người được chọn theo từng mã kết quả (đồng ý tham gia; từ chối; không đủ tiêu chuẩn, kể cả chuyển nhập viện hoặc cấp cứu; không vào buồng khám — ngoài khung mẫu; đã hoàn thành lượt khám nhưng không gặp được để mời — đề cương 2.5.2), số người được mời, đồng ý, từ chối; tỷ lệ không gặp được (số không gặp được ÷ số người được chọn đã hoàn thành lượt khám), tỷ lệ đồng ý, hoàn thành phiếu, phiếu hợp lệ và đáp ứng chung (số phiếu hợp lệ ÷ (số được mời cộng số không gặp được)); so sánh người từ chối với người tham gia theo nhóm tuổi, giới, khung giờ — trình bày n (%) hai nhóm cạnh nhau, chỉ mô tả",
+     "sap_muc": "§3"
+    },
+    {
+     "bam": "7971f777d1808518",
+     "cau": "- **Dữ liệu sàng lọc (Gamble 21):** có: sổ theo dõi chọn mẫu và từ chối (không định danh) ghi mã kết quả cho mọi số được chọn (đồng ý tham gia; từ chối; không đủ tiêu chuẩn, kể cả chuyển nhập viện hoặc cấp cứu; không vào buồng khám, ngoài khung mẫu; đã hoàn thành lượt khám nhưng không gặp được để mời); dùng để báo số người được mời, đồng ý, từ chối, tỷ lệ không gặp được, tỷ lệ đồng ý và đáp ứng chung, so sánh người từ chối với người tham gia theo nhóm tuổi, giới, khung giờ để mô tả tính đại diện _(nguồn: SAP §3 (dòng «Đáp ứng và người từ chối»); đề cương nộp mục 2.5.2, Hình 3.1, Bảng 3.8)_",
+     "sap_muc": "§19"
+    }
+   ],
+   "ly_do": "Lập dấu neo lần đầu: đặc tả đã được PI duyệt 19/12/2026 (dấu 569bba86bc2b), SAP khớp sha256 trong đặc tả; máy soát lại 44 phân tích với câu SAP neo và bộ biến 22/12/2026, không lệch",
+   "muc": "cc2a66ed9c6873ef",
+   "ngay_soat": "2026-12-22"
+  },
+  "MO_don_bien_g1": {
+   "bien": {
+    "co_cls": "82c8b92ca0f9650a",
+    "co_goikham": "ba0d341817e971a5",
+    "co_hen_gio": "b49fbdb2c2e13f3d",
+    "co_yeucau_bacsi": "b49fbdb2c2e13f3d",
+    "cobhyt": "b49fbdb2c2e13f3d",
+    "duoc_dung_bacsi": "fb438374345acac2",
+    "g1": "6761c621512cf47a",
+    "gioitinh": "112db38ce1b9d446",
+    "kenh_datlich": "a2e9df7dc133d766",
+    "khoangcachnhabv": "050492751a690e6c",
+    "khunggio_kham": "cf599d14f15de084",
+    "kyvong_thoigiancho": "b3672c3f40e47987",
+    "lydokham": "9bf66587cef2a6a8",
+    "ma_ban_kham": "88a853d7709b7c6d",
+    "ngay_trong_tuan": "30468bf1609c0de4",
+    "nghenghiep": "3144f438e5f513a2",
+    "nguonthongtinbv": "503aca1b0d55cc32",
+    "noicutru": "7c94c296e7f6e22e",
+    "phieuhople": "ffbdd3c1fdaf6886",
+    "phuongtiendichuyen": "1001fbc587981a82",
+    "rieng_tu": "f8ebd77d23b2e3f6",
+    "so_quay_buoc": "ca396d0e1b2716a9",
+    "solankham12thang": "081e81cf12b7a5f3",
+    "suckhoe_tudanhgia": "15ba2484a88f37e8",
+    "thoigian_cho": "a6cb94973b108c15",
+    "thunhaphogd": "f168e7305a26e952",
+    "tinhtranghonnhan": "c5fad420cc2b4a7b",
+    "trinhdohocvan": "986e105e02821846",
+    "tuoi": "72e8739fc2156050",
+    "uu_tien_kham": "b49fbdb2c2e13f3d"
+   },
+   "cau": [
+    {
+     "bam": "3ec25fd893db1e4a",
+     "cau": "- Đơn biến (Bảng 3.5 đề cương; đề cương 2.6.6): với G1 — Mann–Whitney, Kruskal–Wallis hoặc tương quan Spearman, độ lớn mối liên quan là tỷ số chênh chung THÔ từ hồi quy logistic thứ tự một biến, sai số chuẩn vững theo chùm `ma_ban_kham` (biến định lượng theo đơn vị ghi ở Bảng 3.5 đề cương); với điểm lĩnh vực (kết cục thứ cấp liên tục) — t-test/ANOVA hoặc Pearson/Spearman tùy phân bố; với kết cục nhị phân thứ cấp — χ²/Fisher; luôn kèm hiệu ứng + KTC 95% — **chỉ vai trò mô tả, KHÔNG phải bước lọc biến**; các kiểm định phi tham số/cổ điển này không tính gom cụm theo `ma_ban_kham` nên p của chúng chỉ để mô tả, chỉ số chính là cOR thô kèm KTC 95% vững theo cụm",
+     "sap_muc": "§3"
+    },
+    {
+     "bam": "aff7bad4dae0a8a4",
+     "cau": "- **Điều chỉnh:** KHÔNG áp FDR/Holm cho bảng đơn biến (Bảng 3.5 đề cương — chỉ vai trò mô tả, không phải bước lọc; đề cương 2.6.6, «Đa so sánh»).",
+     "sap_muc": "§8"
+    }
+   ],
+   "ly_do": "Lập dấu neo lần đầu: đặc tả đã được PI duyệt 19/12/2026 (dấu 569bba86bc2b), SAP khớp sha256 trong đặc tả; máy soát lại 44 phân tích với câu SAP neo và bộ biến 22/12/2026, không lệch",
+   "muc": "bce063469327d868",
+   "ngay_soat": "2026-12-22"
+  },
+  "MO_don_bien_nhi_phan": {
+   "bien": {
+    "co_cls": "82c8b92ca0f9650a",
+    "co_goikham": "ba0d341817e971a5",
+    "co_hen_gio": "b49fbdb2c2e13f3d",
+    "co_yeucau_bacsi": "b49fbdb2c2e13f3d",
+    "cobhyt": "b49fbdb2c2e13f3d",
+    "duoc_dung_bacsi": "fb438374345acac2",
+    "gioitinh": "112db38ce1b9d446",
+    "kenh_datlich": "a2e9df7dc133d766",
+    "khoangcachnhabv": "050492751a690e6c",
+    "khunggio_kham": "cf599d14f15de084",
+    "kyvong_thoigiancho": "b3672c3f40e47987",
+    "lydokham": "9bf66587cef2a6a8",
+    "ngay_trong_tuan": "30468bf1609c0de4",
+    "nghenghiep": "3144f438e5f513a2",
+    "nguonthongtinbv": "503aca1b0d55cc32",
+    "noicutru": "7c94c296e7f6e22e",
+    "phieuhople": "ffbdd3c1fdaf6886",
+    "phuongtiendichuyen": "1001fbc587981a82",
+    "rieng_tu": "f8ebd77d23b2e3f6",
+    "shlnbchung_nhiphan": "f74c462dbfd45792",
+    "so_quay_buoc": "ca396d0e1b2716a9",
+    "solankham12thang": "081e81cf12b7a5f3",
+    "suckhoe_tudanhgia": "15ba2484a88f37e8",
+    "thoigian_cho": "a6cb94973b108c15",
+    "thunhaphogd": "f168e7305a26e952",
+    "tinhtranghonnhan": "c5fad420cc2b4a7b",
+    "trinhdohocvan": "986e105e02821846",
+    "tuoi": "72e8739fc2156050",
+    "uu_tien_kham": "b49fbdb2c2e13f3d"
+   },
+   "cau": [
+    {
+     "bam": "3ec25fd893db1e4a",
+     "cau": "- Đơn biến (Bảng 3.5 đề cương; đề cương 2.6.6): với G1 — Mann–Whitney, Kruskal–Wallis hoặc tương quan Spearman, độ lớn mối liên quan là tỷ số chênh chung THÔ từ hồi quy logistic thứ tự một biến, sai số chuẩn vững theo chùm `ma_ban_kham` (biến định lượng theo đơn vị ghi ở Bảng 3.5 đề cương); với điểm lĩnh vực (kết cục thứ cấp liên tục) — t-test/ANOVA hoặc Pearson/Spearman tùy phân bố; với kết cục nhị phân thứ cấp — χ²/Fisher; luôn kèm hiệu ứng + KTC 95% — **chỉ vai trò mô tả, KHÔNG phải bước lọc biến**; các kiểm định phi tham số/cổ điển này không tính gom cụm theo `ma_ban_kham` nên p của chúng chỉ để mô tả, chỉ số chính là cOR thô kèm KTC 95% vững theo cụm",
+     "sap_muc": "§3"
+    },
+    {
+     "bam": "aff7bad4dae0a8a4",
+     "cau": "- **Điều chỉnh:** KHÔNG áp FDR/Holm cho bảng đơn biến (Bảng 3.5 đề cương — chỉ vai trò mô tả, không phải bước lọc; đề cương 2.6.6, «Đa so sánh»).",
+     "sap_muc": "§8"
+    }
+   ],
+   "ly_do": "Lập dấu neo lần đầu: đặc tả đã được PI duyệt 19/12/2026 (dấu 569bba86bc2b), SAP khớp sha256 trong đặc tả; máy soát lại 44 phân tích với câu SAP neo và bộ biến 22/12/2026, không lệch",
+   "muc": "e914769d5d7fa986",
+   "ngay_soat": "2026-12-22"
+  },
+  "MO_don_bien_tinh_toan": {
+   "bien": {
+    "co_cls": "82c8b92ca0f9650a",
+    "co_goikham": "ba0d341817e971a5",
+    "co_hen_gio": "b49fbdb2c2e13f3d",
+    "co_yeucau_bacsi": "b49fbdb2c2e13f3d",
+    "cobhyt": "b49fbdb2c2e13f3d",
+    "duoc_dung_bacsi": "fb438374345acac2",
+    "gioitinh": "112db38ce1b9d446",
+    "kenh_datlich": "a2e9df7dc133d766",
+    "khoangcachnhabv": "050492751a690e6c",
+    "khunggio_kham": "cf599d14f15de084",
+    "kyvong_thoigiancho": "b3672c3f40e47987",
+    "lydokham": "9bf66587cef2a6a8",
+    "ngay_trong_tuan": "30468bf1609c0de4",
+    "nghenghiep": "3144f438e5f513a2",
+    "nguonthongtinbv": "503aca1b0d55cc32",
+    "noicutru": "7c94c296e7f6e22e",
+    "phieuhople": "ffbdd3c1fdaf6886",
+    "phuongtiendichuyen": "1001fbc587981a82",
+    "rieng_tu": "f8ebd77d23b2e3f6",
+    "shlnbchung_tinhtoan": "0fe0e65f0b2668ed",
+    "so_quay_buoc": "ca396d0e1b2716a9",
+    "solankham12thang": "081e81cf12b7a5f3",
+    "suckhoe_tudanhgia": "15ba2484a88f37e8",
+    "thoigian_cho": "a6cb94973b108c15",
+    "thunhaphogd": "f168e7305a26e952",
+    "tinhtranghonnhan": "c5fad420cc2b4a7b",
+    "trinhdohocvan": "986e105e02821846",
+    "tuoi": "72e8739fc2156050",
+    "uu_tien_kham": "b49fbdb2c2e13f3d"
+   },
+   "cau": [
+    {
+     "bam": "3ec25fd893db1e4a",
+     "cau": "- Đơn biến (Bảng 3.5 đề cương; đề cương 2.6.6): với G1 — Mann–Whitney, Kruskal–Wallis hoặc tương quan Spearman, độ lớn mối liên quan là tỷ số chênh chung THÔ từ hồi quy logistic thứ tự một biến, sai số chuẩn vững theo chùm `ma_ban_kham` (biến định lượng theo đơn vị ghi ở Bảng 3.5 đề cương); với điểm lĩnh vực (kết cục thứ cấp liên tục) — t-test/ANOVA hoặc Pearson/Spearman tùy phân bố; với kết cục nhị phân thứ cấp — χ²/Fisher; luôn kèm hiệu ứng + KTC 95% — **chỉ vai trò mô tả, KHÔNG phải bước lọc biến**; các kiểm định phi tham số/cổ điển này không tính gom cụm theo `ma_ban_kham` nên p của chúng chỉ để mô tả, chỉ số chính là cOR thô kèm KTC 95% vững theo cụm",
+     "sap_muc": "§3"
+    },
+    {
+     "bam": "aff7bad4dae0a8a4",
+     "cau": "- **Điều chỉnh:** KHÔNG áp FDR/Holm cho bảng đơn biến (Bảng 3.5 đề cương — chỉ vai trò mô tả, không phải bước lọc; đề cương 2.6.6, «Đa so sánh»).",
+     "sap_muc": "§8"
+    }
+   ],
+   "ly_do": "Lập dấu neo lần đầu: đặc tả đã được PI duyệt 19/12/2026 (dấu 569bba86bc2b), SAP khớp sha256 trong đặc tả; máy soát lại 44 phân tích với câu SAP neo và bộ biến 22/12/2026, không lệch",
+   "muc": "0a13912e0ef15e41",
+   "ngay_soat": "2026-12-22"
+  },
+  "MO_efa_cfa": {
+   "bien": {
+    "khunggio_kham": "cf599d14f15de084",
+    "ma_ban_kham": "88a853d7709b7c6d",
+    "phieuhople": "ffbdd3c1fdaf6886",
+    "tang": "db11b0cf90a24b5e"
+   },
+   "cau": [
+    {
+     "bam": "a1b3455aba978b7e",
+     "cau": "- **Đặc tính đo lường của bộ câu hỏi trong mẫu (đề cương 2.6.1.3; G1 sai lệch «Sai lệch đo lường»):** (1) phân bố điểm từng lĩnh vực, G1 và điểm tổng hợp: TB ± ĐLC, trung vị [IQR], độ lệch, độ nhọn, biểu đồ; (2) độ tin cậy nội tại: Cronbach's alpha cho lĩnh vực A, B, C, D; lĩnh vực E báo kèm cảnh báo và hệ số tương quan Spearman giữa hai câu; lĩnh vực F không tính; alpha và omega cho cụm ba câu G1–G3; (3) hiệu ứng sàn – trần: tỷ lệ đạt điểm thấp nhất và cao nhất ở mỗi lĩnh vực và ở G1 (dòng «Báo % đạt điểm sàn/trần» ở trên); (4) giá trị cấu trúc: sau khi khoá dữ liệu chia ngẫu nhiên hai nửa mẫu, phân tầng theo khung giờ và bàn khám (seed §10); nửa thứ nhất — phân tích nhân tố khám phá trên 29 câu A–E (ma trận tương quan polychoric, số nhân tố theo phân tích song song, phép xoay xiên); nửa thứ hai — phân tích nhân tố khẳng định mô hình năm nhân tố A–E trên cùng 29 câu (ước lượng WLSMV); lĩnh vực F là chỉ số đơn câu.",
+     "sap_muc": "§3"
+    }
+   ],
+   "ly_do": "Lập dấu neo lần đầu: đặc tả đã được PI duyệt 19/12/2026 (dấu 569bba86bc2b), SAP khớp sha256 trong đặc tả; máy soát lại 44 phân tích với câu SAP neo và bộ biến 22/12/2026, không lệch",
+   "muc": "44d3b92637f01b0c",
+   "ngay_soat": "2026-12-22"
+  },
+  "MO_phan_bo": {
+   "bien": {
+    "a_mean": "adadb01d768e38a0",
+    "b_mean": "18a2167b22783f13",
+    "c_mean": "90ca0225c0c084b9",
+    "d_mean": "a894315e8579814b",
+    "e_mean": "3fb3019f03d6f8e3",
+    "f_mean": "18f0ab84c69d4932",
+    "g1": "6761c621512cf47a",
+    "phieuhople": "ffbdd3c1fdaf6886",
+    "shlnbchung_tinhtoan": "0fe0e65f0b2668ed"
+   },
+   "cau": [
+    {
+     "bam": "c8343dbda2195b2c",
+     "cau": "- Báo % đạt điểm sàn/trần mỗi lĩnh vực; > 15% (ngưỡng Terwee) → ghi là hạn chế đo lường, ưu tiên trung vị [IQR]",
+     "sap_muc": "§3"
+    },
+    {
+     "bam": "a1b3455aba978b7e",
+     "cau": "- **Đặc tính đo lường của bộ câu hỏi trong mẫu (đề cương 2.6.1.3; G1 sai lệch «Sai lệch đo lường»):** (1) phân bố điểm từng lĩnh vực, G1 và điểm tổng hợp: TB ± ĐLC, trung vị [IQR], độ lệch, độ nhọn, biểu đồ; (2) độ tin cậy nội tại: Cronbach's alpha cho lĩnh vực A, B, C, D; lĩnh vực E báo kèm cảnh báo và hệ số tương quan Spearman giữa hai câu; lĩnh vực F không tính; alpha và omega cho cụm ba câu G1–G3; (3) hiệu ứng sàn – trần: tỷ lệ đạt điểm thấp nhất và cao nhất ở mỗi lĩnh vực và ở G1 (dòng «Báo % đạt điểm sàn/trần» ở trên); (4) giá trị cấu trúc: sau khi khoá dữ liệu chia ngẫu nhiên hai nửa mẫu, phân tầng theo khung giờ và bàn khám (seed §10); nửa thứ nhất — phân tích nhân tố khám phá trên 29 câu A–E (ma trận tương quan polychoric, số nhân tố theo phân tích song song, phép xoay xiên); nửa thứ hai — phân tích nhân tố khẳng định mô hình năm nhân tố A–E trên cùng 29 câu (ước lượng WLSMV); lĩnh vực F là chỉ số đơn câu.",
+     "sap_muc": "§3"
+    }
+   ],
+   "ly_do": "Lập dấu neo lần đầu: đặc tả đã được PI duyệt 19/12/2026 (dấu 569bba86bc2b), SAP khớp sha256 trong đặc tả; máy soát lại 44 phân tích với câu SAP neo và bộ biến 22/12/2026, không lệch",
+   "muc": "5f2024c1883199d6",
+   "ngay_soat": "2026-12-22"
+  },
+  "MO_thieu_du_lieu": {
+   "bien": {
+    "co_hen_gio": "b49fbdb2c2e13f3d",
+    "co_yeucau_bacsi": "b49fbdb2c2e13f3d",
+    "cobhyt": "b49fbdb2c2e13f3d",
+    "g1": "6761c621512cf47a",
+    "gioitinh": "112db38ce1b9d446",
+    "khunggio_kham": "cf599d14f15de084",
+    "lydokham": "9bf66587cef2a6a8",
+    "ngay_trong_tuan": "30468bf1609c0de4",
+    "noicutru": "7c94c296e7f6e22e",
+    "phieuhople": "ffbdd3c1fdaf6886",
+    "suckhoe_tudanhgia": "15ba2484a88f37e8",
+    "thoigian_cho": "a6cb94973b108c15",
+    "tuoi": "72e8739fc2156050",
+    "uu_tien_kham": "b49fbdb2c2e13f3d"
+   },
+   "cau": [
+    {
+     "bam": "fbd2e1988eb95ea0",
+     "cau": "- **Giả định:** MAR — đánh giá tính hợp lý theo bối cảnh thu thập; mô tả tỷ lệ + mẫu hình thiếu theo biến, so sánh đặc điểm nhóm có/không thiếu (không thể khẳng định MAR/MNAR chỉ bằng dữ liệu quan sát).",
+     "sap_muc": "§6"
+    }
+   ],
+   "ly_do": "Lập dấu neo lần đầu: đặc tả đã được PI duyệt 19/12/2026 (dấu 569bba86bc2b), SAP khớp sha256 trong đặc tả; máy soát lại 44 phân tích với câu SAP neo và bộ biến 22/12/2026, không lệch",
+   "muc": "c33ced0839719060",
+   "ngay_soat": "2026-12-22"
+  },
+  "MO_tin_cay": {
+   "bien": {
+    "a1": "1a9ce24fc3f34c7f",
+    "a2": "1a9ce24fc3f34c7f",
+    "a3": "49b34a68106ed9dd",
+    "a4": "49b34a68106ed9dd",
+    "a5": "1a9ce24fc3f34c7f",
+    "a6": "1a9ce24fc3f34c7f",
+    "b1": "1a9ce24fc3f34c7f",
+    "b2": "1a9ce24fc3f34c7f",
+    "b3": "1a9ce24fc3f34c7f",
+    "b4": "1a9ce24fc3f34c7f",
+    "b5": "1a9ce24fc3f34c7f",
+    "b6": "1a9ce24fc3f34c7f",
+    "b7": "1a9ce24fc3f34c7f",
+    "b8": "1a9ce24fc3f34c7f",
+    "c1": "1a9ce24fc3f34c7f",
+    "c10": "1a9ce24fc3f34c7f",
+    "c2": "1a9ce24fc3f34c7f",
+    "c3": "1a9ce24fc3f34c7f",
+    "c4": "1a9ce24fc3f34c7f",
+    "c5": "1a9ce24fc3f34c7f",
+    "c6": "1a9ce24fc3f34c7f",
+    "c7": "1a9ce24fc3f34c7f",
+    "c8": "49b34a68106ed9dd",
+    "c9": "1a9ce24fc3f34c7f",
+    "d1": "1a9ce24fc3f34c7f",
+    "d2": "49b34a68106ed9dd",
+    "d3": "49b34a68106ed9dd",
+    "e1": "1a9ce24fc3f34c7f",
+    "e2": "1a9ce24fc3f34c7f",
+    "g1": "6761c621512cf47a",
+    "g2": "841b8be03b051036",
+    "g3": "841b8be03b051036",
+    "phieuhople": "ffbdd3c1fdaf6886"
+   },
+   "cau": [
+    {
+     "bam": "a1b3455aba978b7e",
+     "cau": "- **Đặc tính đo lường của bộ câu hỏi trong mẫu (đề cương 2.6.1.3; G1 sai lệch «Sai lệch đo lường»):** (1) phân bố điểm từng lĩnh vực, G1 và điểm tổng hợp: TB ± ĐLC, trung vị [IQR], độ lệch, độ nhọn, biểu đồ; (2) độ tin cậy nội tại: Cronbach's alpha cho lĩnh vực A, B, C, D; lĩnh vực E báo kèm cảnh báo và hệ số tương quan Spearman giữa hai câu; lĩnh vực F không tính; alpha và omega cho cụm ba câu G1–G3; (3) hiệu ứng sàn – trần: tỷ lệ đạt điểm thấp nhất và cao nhất ở mỗi lĩnh vực và ở G1 (dòng «Báo % đạt điểm sàn/trần» ở trên); (4) giá trị cấu trúc: sau khi khoá dữ liệu chia ngẫu nhiên hai nửa mẫu, phân tầng theo khung giờ và bàn khám (seed §10); nửa thứ nhất — phân tích nhân tố khám phá trên 29 câu A–E (ma trận tương quan polychoric, số nhân tố theo phân tích song song, phép xoay xiên); nửa thứ hai — phân tích nhân tố khẳng định mô hình năm nhân tố A–E trên cùng 29 câu (ước lượng WLSMV); lĩnh vực F là chỉ số đơn câu.",
+     "sap_muc": "§3"
+    }
+   ],
+   "ly_do": "Lập dấu neo lần đầu: đặc tả đã được PI duyệt 19/12/2026 (dấu 569bba86bc2b), SAP khớp sha256 trong đặc tả; máy soát lại 44 phân tích với câu SAP neo và bộ biến 22/12/2026, không lệch",
+   "muc": "d625d09db54a84b6",
+   "ngay_soat": "2026-12-22"
+  },
+  "MT1_phan_bo_g1": {
+   "bien": {
+    "g1": "6761c621512cf47a",
+    "phieuhople": "ffbdd3c1fdaf6886"
+   },
+   "cau": [
+    {
+     "bam": "af33566db4ba16aa",
+     "cau": "| Phân bố G1 theo 5 mức, n (%) | ___ | — |",
+     "sap_muc": "§11"
+    }
+   ],
+   "ly_do": "Lập dấu neo lần đầu: đặc tả đã được PI duyệt 19/12/2026 (dấu 569bba86bc2b), SAP khớp sha256 trong đặc tả; máy soát lại 44 phân tích với câu SAP neo và bộ biến 22/12/2026, không lệch",
+   "muc": "7dc3c3625bbd5b14",
+   "ngay_soat": "2026-12-22"
+  },
+  "MT1_ty_le": {
+   "bien": {
+    "a_mean": "adadb01d768e38a0",
+    "b_mean": "18a2167b22783f13",
+    "c_mean": "90ca0225c0c084b9",
+    "chenh_kyvong": "b394fad496f8ae63",
+    "co_hen_gio": "b49fbdb2c2e13f3d",
+    "co_yeucau_bacsi": "b49fbdb2c2e13f3d",
+    "cobhyt": "b49fbdb2c2e13f3d",
+    "d_mean": "a894315e8579814b",
+    "duoc_dung_bacsi": "fb438374345acac2",
+    "e_mean": "3fb3019f03d6f8e3",
+    "f_mean": "18f0ab84c69d4932",
+    "g1": "6761c621512cf47a",
+    "gioitinh": "112db38ce1b9d446",
+    "khunggio_kham": "cf599d14f15de084",
+    "kyvong_thoigiancho": "b3672c3f40e47987",
+    "lydokham": "9bf66587cef2a6a8",
+    "ma_ban_kham": "88a853d7709b7c6d",
+    "ngay_trong_tuan": "30468bf1609c0de4",
+    "nhomtuoi_mota": "13118cf934723628",
+    "noicutru": "7c94c296e7f6e22e",
+    "phieuhople": "ffbdd3c1fdaf6886",
+    "suckhoe_tudanhgia": "15ba2484a88f37e8",
+    "thoigian_cho": "a6cb94973b108c15",
+    "tuoi": "72e8739fc2156050",
+    "uu_tien_kham": "b49fbdb2c2e13f3d"
+   },
+   "cau": [
+    {
+     "bam": "b8814133afbee2a2",
+     "cau": "- Tỷ lệ hài lòng chung và theo lĩnh vực (ngưỡng cố định ≥ 4/5) kèm KTC 95% **Wilson score trên cỡ mẫu hiệu dụng** n_hd = n ÷ DE (đề cương 2.6.6, Mục tiêu 1):",
+     "sap_muc": "§3"
+    },
+    {
+     "bam": "abc1e2df789f1cdf",
+     "cau": "**Bảng 1, Đặc điểm nền (khung — bản đầy đủ là Bảng 3.1 đề cương, n = 1000, một mẫu không chia nhóm):**",
+     "sap_muc": "§11"
+    },
+    {
+     "bam": "bc95ce1045278d9a",
+     "cau": "- **Gom cụm theo bàn khám (bắt buộc, mọi kịch bản):** sai số chuẩn robust theo chùm `ma_ban_kham`; số bàn khám < 15 → mô hình thứ tự hệ số chặn ngẫu nhiên trở thành phân tích CHÍNH; báo ICC cho G1 và từng lĩnh vực A–F.",
+     "sap_muc": "§4"
+    }
+   ],
+   "ly_do": "Lập dấu neo lần đầu: đặc tả đã được PI duyệt 19/12/2026 (dấu 569bba86bc2b), SAP khớp sha256 trong đặc tả; máy soát lại 44 phân tích với câu SAP neo và bộ biến 22/12/2026, không lệch",
+   "muc": "f82d8f192934c8ab",
+   "ngay_soat": "2026-12-22"
+  },
+  "MT2_chinh": {
+   "bien": {
+    "co_hen_gio": "b49fbdb2c2e13f3d",
+    "co_yeucau_bacsi": "b49fbdb2c2e13f3d",
+    "cobhyt": "b49fbdb2c2e13f3d",
+    "g1": "6761c621512cf47a",
+    "gioitinh": "112db38ce1b9d446",
+    "khunggio_kham": "cf599d14f15de084",
+    "lydokham": "9bf66587cef2a6a8",
+    "ma_ban_kham": "88a853d7709b7c6d",
+    "ngay_trong_tuan": "30468bf1609c0de4",
+    "noicutru": "7c94c296e7f6e22e",
+    "phieuhople": "ffbdd3c1fdaf6886",
+    "suckhoe_tudanhgia": "15ba2484a88f37e8",
+    "thoigian_cho": "a6cb94973b108c15",
+    "tuoi": "72e8739fc2156050",
+    "uu_tien_kham": "b49fbdb2c2e13f3d"
+   },
+   "cau": [
+    {
+     "bam": "6a903a23ce566be6",
+     "cau": "Exposure chính `thoigian_cho` báo hiệu ứng theo **mỗi 15 phút**; kiểm phi tuyến bằng restricted cubic spline 3 nút hoặc phân tích theo phân vị.",
+     "sap_muc": "§4"
+    },
+    {
+     "bam": "83545a26ccdbc391",
+     "cau": "- **Exposure chính:** `thoigian_cho` (phút; nguồn ưu tiên mốc HIS/eHospital theo mục 2.6.4.3 đề cương; nguồn dự phòng tự báo cáo phân tích TÁCH BẠCH, không trộn chung một biến).",
+     "sap_muc": "§5"
+    },
+    {
+     "bam": "c322aa825bd9393e",
+     "cau": "- **Luật tập phân tích — loại PHIẾU, không phải loại NGƯỜI (mục 2.1.2 đề cương, «Tiêu chuẩn loại phiếu khỏi phân tích»):** biến `PhieuHopLe` = 0 khi phiếu vi phạm ít nhất một trong **ba ngưỡng đã khóa**: (1) thiếu G1; (2) bỏ trống ≥ 7/30 mục Likert Phần 2 (> 20%); (3) bỏ trống trọn một lĩnh vực nhiều câu A–E (lĩnh vực F chỉ có một câu: F1 bỏ trống KHÔNG là lý do loại phiếu, được xử lý là dữ liệu thiếu mã 9 của chỉ số đơn câu theo §6 và vẫn được đếm vào ngưỡng (2) — người tham gia được bỏ qua câu về khả năng chi trả, đề cương 2.7).",
+     "sap_muc": "§1"
+    },
+    {
+     "bam": "87228cd037a7a2f4",
+     "cau": "- **Kết cục phụ 1:** `SHLNBChung_NhiPhan` (nhị phân từ G1 ≥ 4/5) — hồi quy logistic nhị phân đa biến với CÙNG bộ biến điều chỉnh bắt buộc của mô hình chính (§5), không rút gọn bộ biến theo dữ liệu ngoài quy tắc bỏ biến thưa định trước của `co_hen_gio`, `uu_tien_kham` (§5); ước lượng hợp lý cực đại khi số trường hợp chưa hài lòng ≥ 10 biến cố/tham số (mô hình 20 tham số ⇒ ≥ 200 trường hợp; 19 hoặc 18 tham số khi bỏ một hoặc cả hai biến thưa ⇒ ≥ 190 hoặc ≥ 180; Peduzzi 1996, PMID 8970487); hợp lý cực đại có hiệu chỉnh Firth (`logistf`, KTC 95% bootstrap theo cụm bàn khám như §5; Heinze & Schemper 2002, PMID 12210625) khi < 10 biến cố/tham số hoặc khi separation — bằng chứng cho ngưỡng 10 còn yếu và Firth cải thiện độ chính xác của hệ số (van Smeden 2016, PMID 27881078); báo số biến cố/tham số thực tế; Firth không ước lượng được → chỉ báo tỷ lệ + KTC 95% Wilson trên cỡ mẫu hiệu dụng (§3) (mô tả).",
+     "sap_muc": "§2"
+    },
+    {
+     "bam": "cb2acd368dda452d",
+     "cau": "- **Biến điều chỉnh bắt buộc (forced-in):** `Tuoi` (giữ liên tục), `GioiTinh`, `NoiCuTru`, `CoBHYT`, `LyDoKham`, `khunggio_kham`, `ngay_trong_tuan`, `suckhoe_tudanhgia`, `co_yeucau_bacsi` (câu 14, xác định khi đăng ký — trước phơi nhiễm; thay `duoc_dung_bacsi` của phiên bản 1.5 vì `duoc_dung_bacsi` có thể chịu ảnh hưởng của chính thời gian chờ — người bệnh đổi bác sĩ khi chờ lâu — nên điều chỉnh nó là điều chỉnh một hậu duệ của phơi nhiễm, gây sai lệch do điều chỉnh quá mức (đề cương mục 2.6.5: không hiệu chỉnh biến trung gian và biến xảy ra sau phơi nhiễm); `duoc_dung_bacsi` chỉ dùng ở kịch bản độ nhạy §9), `co_hen_gio` (được hẹn trước một giờ khám cụ thể, câu 25) và `uu_tien_kham` (được xếp diện ưu tiên thứ tự khám khi lấy số, đăng ký, câu 26) — hai biến sau bỏ khỏi mô hình nếu nhóm “Có” hoặc nhóm “Không” có dưới 20 phiếu hợp lệ, kiểm trên phân bố của chính biến đó trước khi xem kết cục (cùng ngưỡng 20 quan sát của quy tắc gộp mức G1, §9); mô hình chính 20 tham số (1 `thoigian_cho` + 1 `Tuoi` + 1 `GioiTinh` + 1 `NoiCuTru` + 1 `CoBHYT` + 4 `LyDoKham` + 3 `khunggio_kham` + 4 `ngay_trong_tuan` + 1 `suckhoe_tudanhgia` + 1 `co_yeucau_bacsi` + 1 `co_hen_gio` + 1 `uu_tien_kham`), còn 19 hoặc 18 nếu bỏ một hoặc cả hai biến thưa *(PI xác nhận 2026-10-14: Khoa C1a KHÔNG vận hành phân biệt theo chuyên khoa/phòng khám ⇒ `chuyenkhoa` loại khỏi tập forced-in, mô hình chính hiệu chỉnh các biến còn lại; Bảng 2.6 đề cương không có biến này)*.",
+     "sap_muc": "§5"
+    },
+    {
+     "bam": "7e53b58b6b82fa5a",
+     "cau": "G1 là một câu độc lập nên kết quả này không ảnh hưởng hiệu lực hai mục tiêu; (5) giá trị hội tụ — kiểm định giả thuyết định trước (sửa đổi số 4, chủ nhiệm chọn 21/11/2026): điểm hài lòng tổng hợp `SHLNBChung_TinhToan` và G1 tương quan thuận với hệ số tương quan hạng Spearman ρ > 0,50 (Abma 2016, PMID 27094345; giả thuyết nêu trước theo Terwee 2007, PMID 17161752); báo ρ kèm KTC 95% — đặc tả G6 hiện tính KTC bằng biến đổi Fisher z với phương sai Bonett–Wright, chưa tính đến gom cụm theo bàn khám; thống kê viên ghi cách tính đến gom cụm khi ký sửa đổi số 4; kết quả không phù hợp giả thuyết thì vẫn báo đủ và bàn luận nguyên nhân (bộ câu hỏi, G1 chỉ là một câu, giả định về liên hệ giữa hai điểm)",
+     "sap_muc": "§3"
+    },
+    {
+     "bam": "bc95ce1045278d9a",
+     "cau": "- **Gom cụm theo bàn khám (bắt buộc, mọi kịch bản):** sai số chuẩn robust theo chùm `ma_ban_kham`; số bàn khám < 15 → mô hình thứ tự hệ số chặn ngẫu nhiên trở thành phân tích CHÍNH; báo ICC cho G1 và từng lĩnh vực A–F.",
+     "sap_muc": "§4"
+    },
+    {
+     "bam": "c8af71607608dcc0",
+     "cau": "- **Phương án khi giả định không đạt (Gamble 27d):** tỷ lệ odds tương xứng: kiểm Brant hoặc so log-likelihood theo ranh giới cắt, vi phạm khi kiểm định Brant cho biến đó có p < 0,05, thay bằng mô hình tỷ số chênh tương xứng một phần (generalized ordered logit) với KTC bootstrap theo cụm; số bàn khám < 15: mô hình thứ tự hệ số chặn ngẫu nhiên thành phân tích chính; đa cộng tuyến VIF/GVIF > 10: xử lý trước khi diễn giải; phi tuyến của thời gian chờ: spline bậc ba giới hạn 3 nút hoặc phân vị; dưới 10 biến cố mỗi tham số hoặc tách biệt: Firth với KTC bootstrap theo cụm, Firth không ước lượng được thì chỉ báo tỷ lệ và KTC Wilson; nhánh tuyến tính: phần dư, HC3, khoảng cách Cook; nhánh logistic nhị phân: Box–Tidwell và đồ thị hiệu chuẩn _(nguồn: SAP §4 (phương pháp, gom cụm theo bàn khám), §5 (giả định, biến cố hiếm), §9)_",
+     "sap_muc": "§19"
+    },
+    {
+     "bam": "a5901b55a057d7ce",
+     "cau": "- **Giả thuyết kiểm định (Mục tiêu 2):** H0: OR chung = 1; H1: OR chung ≠ 1, hai phía, α = 0,05 (mục 2.4.2 đề cương; §12)",
+     "sap_muc": "§4"
+    },
+    {
+     "bam": "faf263fa22980632",
+     "cau": "- Hồi quy tuyến tính trên G1 coi liên tục, sai số chuẩn robust HC3 — song song mô hình chính, không chi phối kết luận",
+     "sap_muc": "§9"
+    }
+   ],
+   "ly_do": "Lập dấu neo lần đầu: đặc tả đã được PI duyệt 19/12/2026 (dấu 569bba86bc2b), SAP khớp sha256 trong đặc tả; máy soát lại 44 phân tích với câu SAP neo và bộ biến 22/12/2026, không lệch",
+   "muc": "9d70dd40789074ff",
+   "ngay_soat": "2026-12-22"
+  },
+  "MT2_tho": {
+   "bien": {
+    "g1": "6761c621512cf47a",
+    "ma_ban_kham": "88a853d7709b7c6d",
+    "phieuhople": "ffbdd3c1fdaf6886",
+    "thoigian_cho": "a6cb94973b108c15"
+   },
+   "cau": [
+    {
+     "bam": "8d6081570336e3d4",
+     "cau": "| cOR thời gian chờ mỗi 15 phút (mô hình thô) | ___ | ___–___ |",
+     "sap_muc": "§11"
+    }
+   ],
+   "ly_do": "Lập dấu neo lần đầu: đặc tả đã được PI duyệt 19/12/2026 (dấu 569bba86bc2b), SAP khớp sha256 trong đặc tả; máy soát lại 44 phân tích với câu SAP neo và bộ biến 22/12/2026, không lệch",
+   "muc": "6b37b1fa62607610",
+   "ngay_soat": "2026-12-22"
+  },
+  "P1_nhi_phan": {
+   "bien": {
+    "co_hen_gio": "b49fbdb2c2e13f3d",
+    "co_yeucau_bacsi": "b49fbdb2c2e13f3d",
+    "cobhyt": "b49fbdb2c2e13f3d",
+    "gioitinh": "112db38ce1b9d446",
+    "khunggio_kham": "cf599d14f15de084",
+    "lydokham": "9bf66587cef2a6a8",
+    "ma_ban_kham": "88a853d7709b7c6d",
+    "ngay_trong_tuan": "30468bf1609c0de4",
+    "noicutru": "7c94c296e7f6e22e",
+    "phieuhople": "ffbdd3c1fdaf6886",
+    "shlnbchung_nhiphan": "f74c462dbfd45792",
+    "suckhoe_tudanhgia": "15ba2484a88f37e8",
+    "thoigian_cho": "a6cb94973b108c15",
+    "tuoi": "72e8739fc2156050",
+    "uu_tien_kham": "b49fbdb2c2e13f3d"
+   },
+   "cau": [
+    {
+     "bam": "87228cd037a7a2f4",
+     "cau": "- **Kết cục phụ 1:** `SHLNBChung_NhiPhan` (nhị phân từ G1 ≥ 4/5) — hồi quy logistic nhị phân đa biến với CÙNG bộ biến điều chỉnh bắt buộc của mô hình chính (§5), không rút gọn bộ biến theo dữ liệu ngoài quy tắc bỏ biến thưa định trước của `co_hen_gio`, `uu_tien_kham` (§5); ước lượng hợp lý cực đại khi số trường hợp chưa hài lòng ≥ 10 biến cố/tham số (mô hình 20 tham số ⇒ ≥ 200 trường hợp; 19 hoặc 18 tham số khi bỏ một hoặc cả hai biến thưa ⇒ ≥ 190 hoặc ≥ 180; Peduzzi 1996, PMID 8970487); hợp lý cực đại có hiệu chỉnh Firth (`logistf`, KTC 95% bootstrap theo cụm bàn khám như §5; Heinze & Schemper 2002, PMID 12210625) khi < 10 biến cố/tham số hoặc khi separation — bằng chứng cho ngưỡng 10 còn yếu và Firth cải thiện độ chính xác của hệ số (van Smeden 2016, PMID 27881078); báo số biến cố/tham số thực tế; Firth không ước lượng được → chỉ báo tỷ lệ + KTC 95% Wilson trên cỡ mẫu hiệu dụng (§3) (mô tả).",
+     "sap_muc": "§2"
+    },
+    {
+     "bam": "b0ae0971a3c9717a",
+     "cau": "- Kết cục nhị phân G1 ≥ 4/5 (logistic) song song, cùng bộ biến điều chỉnh của mô hình chính; hợp lý cực đại khi ≥ 10 biến cố/tham số, Firth (`logistf`, KTC 95% bootstrap theo cụm bàn khám như §5) khi < 10 hoặc khi separation; Firth không ước lượng được → chỉ báo tỷ lệ + KTC (§2)",
+     "sap_muc": "§9"
+    }
+   ],
+   "ly_do": "Lập dấu neo lần đầu: đặc tả đã được PI duyệt 19/12/2026 (dấu 569bba86bc2b), SAP khớp sha256 trong đặc tả; máy soát lại 44 phân tích với câu SAP neo và bộ biến 22/12/2026, không lệch",
+   "muc": "2fea9020d2ce2d6a",
+   "ngay_soat": "2026-12-22"
+  },
+  "P1_quy_tac_firth": {
+   "bien": {
+    "co_hen_gio": "b49fbdb2c2e13f3d",
+    "co_yeucau_bacsi": "b49fbdb2c2e13f3d",
+    "cobhyt": "b49fbdb2c2e13f3d",
+    "gioitinh": "112db38ce1b9d446",
+    "khunggio_kham": "cf599d14f15de084",
+    "lydokham": "9bf66587cef2a6a8",
+    "ma_ban_kham": "88a853d7709b7c6d",
+    "ngay_trong_tuan": "30468bf1609c0de4",
+    "noicutru": "7c94c296e7f6e22e",
+    "phieuhople": "ffbdd3c1fdaf6886",
+    "shlnbchung_nhiphan": "f74c462dbfd45792",
+    "suckhoe_tudanhgia": "15ba2484a88f37e8",
+    "thoigian_cho": "a6cb94973b108c15",
+    "tuoi": "72e8739fc2156050",
+    "uu_tien_kham": "b49fbdb2c2e13f3d"
+   },
+   "cau": [
+    {
+     "bam": "87228cd037a7a2f4",
+     "cau": "- **Kết cục phụ 1:** `SHLNBChung_NhiPhan` (nhị phân từ G1 ≥ 4/5) — hồi quy logistic nhị phân đa biến với CÙNG bộ biến điều chỉnh bắt buộc của mô hình chính (§5), không rút gọn bộ biến theo dữ liệu ngoài quy tắc bỏ biến thưa định trước của `co_hen_gio`, `uu_tien_kham` (§5); ước lượng hợp lý cực đại khi số trường hợp chưa hài lòng ≥ 10 biến cố/tham số (mô hình 20 tham số ⇒ ≥ 200 trường hợp; 19 hoặc 18 tham số khi bỏ một hoặc cả hai biến thưa ⇒ ≥ 190 hoặc ≥ 180; Peduzzi 1996, PMID 8970487); hợp lý cực đại có hiệu chỉnh Firth (`logistf`, KTC 95% bootstrap theo cụm bàn khám như §5; Heinze & Schemper 2002, PMID 12210625) khi < 10 biến cố/tham số hoặc khi separation — bằng chứng cho ngưỡng 10 còn yếu và Firth cải thiện độ chính xác của hệ số (van Smeden 2016, PMID 27881078); báo số biến cố/tham số thực tế; Firth không ước lượng được → chỉ báo tỷ lệ + KTC 95% Wilson trên cỡ mẫu hiệu dụng (§3) (mô tả).",
+     "sap_muc": "§2"
+    },
+    {
+     "bam": "2cb97b0cf52d7fe5",
+     "cau": "Trần số tham số theo cỡ mẫu: n ≥ 104 + p (tuyến tính); logistic thứ cấp: hợp lý cực đại khi ≥ 10 biến cố/tham số, Firth khi < 10 (§2); không dùng mô hình rút gọn bộ biến theo dữ liệu (ngoài quy tắc bỏ biến thưa định trước của `co_hen_gio`, `uu_tien_kham` — chỉ theo phân bố của chính biến, trước khi xem kết cục).",
+     "sap_muc": "§5"
+    },
+    {
+     "bam": "04bae088a8291840",
+     "cau": "- **Biến cố hiếm (số biến cố dưới 10 lần số tham số của mô hình):** hồi quy logistic Firth (logistf) với KTC 95% bootstrap theo cụm bàn khám — áp cho mọi phân tích nhị phân của SAP (hồi quy nhị phân thứ cấp ở §2 và kịch bản nhị phân ở §9), dùng cả khi tách biệt hoàn toàn; Firth không ước lượng được ⇒ chỉ báo tỷ lệ và KTC 95% Wilson trên cỡ mẫu hiệu dụng (§3).",
+     "sap_muc": "§5"
+    },
+    {
+     "bam": "dba507abdca08829",
+     "cau": "Cách tính đến gom cụm khi dùng Firth (sửa đổi số 6, chọn ngày 30/11/2026): KTC hợp lý có phạt của Firth coi mọi người bệnh là độc lập, trong khi mọi mô hình của SAP hiệu chỉnh gom cụm theo `ma_ban_kham`; vì vậy ước lượng điểm là hệ số Firth trên toàn bộ dữ liệu, còn KTC 95% là KTC bootstrap theo cụm — lấy mẫu lại cả bàn khám có hoàn lại 1.000 lần (hạt giống §10), khớp lại Firth trên mỗi mẫu, lấy bách phân vị 2,5% và 97,5% — cùng cách §4 dùng cho mô hình tỷ số chênh tương xứng một phần (Field & Welsh 2007, doi:10.1111/j.1467-9868.2007.00593.x); p hai phía bằng 2 × (k + 1) ÷ (số lần lặp dùng được + 1), k là số lần lặp có hệ số ở phía kia của 0.",
+     "sap_muc": "§5"
+    },
+    {
+     "bam": "079960972f1763ef",
+     "cau": "Quy tắc theo số bàn khám thực tế: từ 15 bàn khám trở lên dùng đúng cách trên, báo số bàn khám thực tế và ghi ở phần hạn chế rằng mô phỏng theo thiết kế đề tài đo được độ phủ KTC 95% từ 0,927 đến 0,950 (có thể thấp hơn danh nghĩa khoảng 2 điểm phần trăm khi ít bàn khám hoặc ICC cao); dưới 15 bàn khám (cùng ngưỡng §4 chuyển sang mô hình hệ số chặn ngẫu nhiên, và ngoài vùng đã mô phỏng) thì kết quả Firth của kết cục nhị phân chỉ báo là phân tích thăm dò, không dùng để kết luận xác nhận — công cụ G6 tự gắn nhãn «THĂM DÒ» khi số cụm dưới 15.",
+     "sap_muc": "§5"
+    },
+    {
+     "bam": "a0cdd47b7bc223c3",
+     "cau": "Căn cứ chọn: y văn nêu trên và mô phỏng của hệ theo đúng thiết kế đề tài (300 bộ dữ liệu × 1.000 mẫu bootstrap mỗi kịch bản, 15–50 bàn khám, EPV ≈ 3: độ phủ KTC 95% của bootstrap theo cụm 0,927–0,950, của sandwich CR1 + t(G−1) 0,913–0,937, không lần lặp bootstrap nào hỏng; `G4_MO_PHONG_FIRTH_CUM_20261130_hai-long-benh-nhan-C1a-BVQY175.md`); thống kê viên xác nhận khi ký sửa đổi SAP.",
+     "sap_muc": "§5"
+    },
+    {
+     "bam": "b0ae0971a3c9717a",
+     "cau": "- Kết cục nhị phân G1 ≥ 4/5 (logistic) song song, cùng bộ biến điều chỉnh của mô hình chính; hợp lý cực đại khi ≥ 10 biến cố/tham số, Firth (`logistf`, KTC 95% bootstrap theo cụm bàn khám như §5) khi < 10 hoặc khi separation; Firth không ước lượng được → chỉ báo tỷ lệ + KTC (§2)",
+     "sap_muc": "§9"
+    },
+    {
+     "bam": "c8af71607608dcc0",
+     "cau": "- **Phương án khi giả định không đạt (Gamble 27d):** tỷ lệ odds tương xứng: kiểm Brant hoặc so log-likelihood theo ranh giới cắt, vi phạm khi kiểm định Brant cho biến đó có p < 0,05, thay bằng mô hình tỷ số chênh tương xứng một phần (generalized ordered logit) với KTC bootstrap theo cụm; số bàn khám < 15: mô hình thứ tự hệ số chặn ngẫu nhiên thành phân tích chính; đa cộng tuyến VIF/GVIF > 10: xử lý trước khi diễn giải; phi tuyến của thời gian chờ: spline bậc ba giới hạn 3 nút hoặc phân vị; dưới 10 biến cố mỗi tham số hoặc tách biệt: Firth với KTC bootstrap theo cụm, Firth không ước lượng được thì chỉ báo tỷ lệ và KTC Wilson; nhánh tuyến tính: phần dư, HC3, khoảng cách Cook; nhánh logistic nhị phân: Box–Tidwell và đồ thị hiệu chuẩn _(nguồn: SAP §4 (phương pháp, gom cụm theo bàn khám), §5 (giả định, biến cố hiếm), §9)_",
+     "sap_muc": "§19"
+    },
+    {
+     "bam": "836accb5283508f1",
+     "cau": "- **Tài liệu tham chiếu cho phương pháp không chuẩn (Gamble 32a):** Firth và KTC bootstrap theo cụm: Heinze & Schemper 2002 (PMID 12210625), van Smeden 2016 (PMID 27881078), Field & Welsh 2007 (doi:10.1111/j.1467-9868.2007.00593.x); hiệu ứng thiết kế khi cỡ chùm khác nhau: Rutterford 2015 (PMID 26174515); ước lượng theo thiết kế và hậu phân tầng: Lumley 2004 (doi:10.18637/jss.v009.i08); trung gian (KTC bootstrap phi tham số theo cụm) và giả định nhận diện: Tingley 2014 (doi:10.18637/jss.v059.i05); độ nhạy với nhiễu không đo: Smith & VanderWeele 2019 (PMID 31348008); báo cáo phân tích trung gian AGReMA: Lee 2021 (PMID 34546296) _(nguồn: SAP §3, §4, §5, §9 (trích dẫn đã thay bằng nguồn toàn văn ở bản 1.5, PHẦN 2 dòng 03/12/2026))_",
+     "sap_muc": "§19"
+    }
+   ],
+   "ly_do": "Lập dấu neo lần đầu: đặc tả đã được PI duyệt 19/12/2026 (dấu 569bba86bc2b), SAP khớp sha256 trong đặc tả; máy soát lại 44 phân tích với câu SAP neo và bộ biến 22/12/2026, không lệch",
+   "muc": "3c0628983f8cfed8",
+   "ngay_soat": "2026-12-22"
+  },
+  "P2_g2_g3": {
+   "bien": {
+    "g2": "841b8be03b051036",
+    "g3": "841b8be03b051036",
+    "ma_ban_kham": "88a853d7709b7c6d",
+    "phieuhople": "ffbdd3c1fdaf6886"
+   },
+   "cau": [
+    {
+     "bam": "41cf56a3499311d5",
+     "cau": "- **Kết cục phụ 2:** `SHLNBChung_TinhToan` (trung bình 30 mục A1–F1, loại mã 7/8/9) — đối chiếu hội tụ với G1 theo giả thuyết định trước ρ > 0,50 (§3, «Đặc tính đo lường», điểm 5; sửa đổi số 4); điểm 6 lĩnh vực `A_Mean`, `B_Mean`, `C_Mean`, `D_Mean`, `E_Mean`, `F_Mean` (quy tắc ≥ 80% mục áp dụng); cụm `G2` (ý định quay lại) và `G3` (ý định giới thiệu) — kết cục thứ cấp định trước (mục 2.6.1.2 đề cương; Phần 3 của phiếu, Phụ lục C); phân tích: mô tả bằng phân bố 5 mức và tỷ lệ có ý định (mức 4–5, cùng ngưỡng khoá trước với G1) kèm KTC 95% Wilson hiệu chỉnh chùm theo bàn khám; không kiểm định giả thuyết.",
+     "sap_muc": "§2"
+    },
+    {
+     "bam": "7d45a240fe4ec8b3",
+     "cau": "- **Biến phái sinh của kết cục (Gamble 26c):** có: `SHLNBChung_NhiPhan` = 1 khi G1 ≥ 4/5 (ngưỡng khoá trước); `SHLNBChung_TinhToan` = trung bình 30 mục A1–F1, loại mã 7/8/9; điểm lĩnh vực `A_Mean`, `B_Mean`, `C_Mean`, `D_Mean`, `E_Mean`, `F_Mean` chỉ tính khi ≥ 80% mục áp dụng có điểm hợp lệ; tỷ lệ có ý định quay lại (`G2`) và giới thiệu (`G3`) ở mức 4–5; `chenh_kyvong` = `kyvong_thoigiancho` − `thoigian_cho`, chỉ để mô tả; công thức máy đọc ở `_bien-phai-sinh.csv` của đề tài _(nguồn: SAP §2 (kết cục chính và phụ), §5 (biến trung gian), §6 (ba mã thiếu, quy tắc 80%); exports/hai-long-benh-nhan-C1a-BVQY175/_bien-phai-sinh.csv)_",
+     "sap_muc": "§19"
+    }
+   ],
+   "ly_do": "Lập dấu neo lần đầu: đặc tả đã được PI duyệt 19/12/2026 (dấu 569bba86bc2b), SAP khớp sha256 trong đặc tả; máy soát lại 44 phân tích với câu SAP neo và bộ biến 22/12/2026, không lệch",
+   "muc": "8d1decf6d0148d87",
+   "ngay_soat": "2026-12-22"
+  },
+  "P2_hoi_tu": {
+   "bien": {
+    "g1": "6761c621512cf47a",
+    "phieuhople": "ffbdd3c1fdaf6886",
+    "shlnbchung_tinhtoan": "0fe0e65f0b2668ed"
+   },
+   "cau": [
+    {
+     "bam": "41cf56a3499311d5",
+     "cau": "- **Kết cục phụ 2:** `SHLNBChung_TinhToan` (trung bình 30 mục A1–F1, loại mã 7/8/9) — đối chiếu hội tụ với G1 theo giả thuyết định trước ρ > 0,50 (§3, «Đặc tính đo lường», điểm 5; sửa đổi số 4); điểm 6 lĩnh vực `A_Mean`, `B_Mean`, `C_Mean`, `D_Mean`, `E_Mean`, `F_Mean` (quy tắc ≥ 80% mục áp dụng); cụm `G2` (ý định quay lại) và `G3` (ý định giới thiệu) — kết cục thứ cấp định trước (mục 2.6.1.2 đề cương; Phần 3 của phiếu, Phụ lục C); phân tích: mô tả bằng phân bố 5 mức và tỷ lệ có ý định (mức 4–5, cùng ngưỡng khoá trước với G1) kèm KTC 95% Wilson hiệu chỉnh chùm theo bàn khám; không kiểm định giả thuyết.",
+     "sap_muc": "§2"
+    }
+   ],
+   "ly_do": "Lập dấu neo lần đầu: đặc tả đã được PI duyệt 19/12/2026 (dấu 569bba86bc2b), SAP khớp sha256 trong đặc tả; máy soát lại 44 phân tích với câu SAP neo và bộ biến 22/12/2026, không lệch",
+   "muc": "a1c00e6a2f039c35",
+   "ngay_soat": "2026-12-22"
+  },
+  "P2_phan_bo_g2": {
+   "bien": {
+    "g2": "841b8be03b051036",
+    "phieuhople": "ffbdd3c1fdaf6886"
+   },
+   "cau": [
+    {
+     "bam": "41cf56a3499311d5",
+     "cau": "- **Kết cục phụ 2:** `SHLNBChung_TinhToan` (trung bình 30 mục A1–F1, loại mã 7/8/9) — đối chiếu hội tụ với G1 theo giả thuyết định trước ρ > 0,50 (§3, «Đặc tính đo lường», điểm 5; sửa đổi số 4); điểm 6 lĩnh vực `A_Mean`, `B_Mean`, `C_Mean`, `D_Mean`, `E_Mean`, `F_Mean` (quy tắc ≥ 80% mục áp dụng); cụm `G2` (ý định quay lại) và `G3` (ý định giới thiệu) — kết cục thứ cấp định trước (mục 2.6.1.2 đề cương; Phần 3 của phiếu, Phụ lục C); phân tích: mô tả bằng phân bố 5 mức và tỷ lệ có ý định (mức 4–5, cùng ngưỡng khoá trước với G1) kèm KTC 95% Wilson hiệu chỉnh chùm theo bàn khám; không kiểm định giả thuyết.",
+     "sap_muc": "§2"
+    }
+   ],
+   "ly_do": "Lập dấu neo lần đầu: đặc tả đã được PI duyệt 19/12/2026 (dấu 569bba86bc2b), SAP khớp sha256 trong đặc tả; máy soát lại 44 phân tích với câu SAP neo và bộ biến 22/12/2026, không lệch",
+   "muc": "217bcbf92367f071",
+   "ngay_soat": "2026-12-22"
+  },
+  "P2_phan_bo_g3": {
+   "bien": {
+    "g3": "841b8be03b051036",
+    "phieuhople": "ffbdd3c1fdaf6886"
+   },
+   "cau": [
+    {
+     "bam": "41cf56a3499311d5",
+     "cau": "- **Kết cục phụ 2:** `SHLNBChung_TinhToan` (trung bình 30 mục A1–F1, loại mã 7/8/9) — đối chiếu hội tụ với G1 theo giả thuyết định trước ρ > 0,50 (§3, «Đặc tính đo lường», điểm 5; sửa đổi số 4); điểm 6 lĩnh vực `A_Mean`, `B_Mean`, `C_Mean`, `D_Mean`, `E_Mean`, `F_Mean` (quy tắc ≥ 80% mục áp dụng); cụm `G2` (ý định quay lại) và `G3` (ý định giới thiệu) — kết cục thứ cấp định trước (mục 2.6.1.2 đề cương; Phần 3 của phiếu, Phụ lục C); phân tích: mô tả bằng phân bố 5 mức và tỷ lệ có ý định (mức 4–5, cùng ngưỡng khoá trước với G1) kèm KTC 95% Wilson hiệu chỉnh chùm theo bàn khám; không kiểm định giả thuyết.",
+     "sap_muc": "§2"
+    }
+   ],
+   "ly_do": "Lập dấu neo lần đầu: đặc tả đã được PI duyệt 19/12/2026 (dấu 569bba86bc2b), SAP khớp sha256 trong đặc tả; máy soát lại 44 phân tích với câu SAP neo và bộ biến 22/12/2026, không lệch",
+   "muc": "8f08319a770aaea2",
+   "ngay_soat": "2026-12-22"
+  },
+  "TD_bhyt": {
+   "bien": {
+    "cobhyt": "b49fbdb2c2e13f3d",
+    "g1": "6761c621512cf47a",
+    "gioitinh": "112db38ce1b9d446",
+    "ma_ban_kham": "88a853d7709b7c6d",
+    "nghenghiep": "3144f438e5f513a2",
+    "noicutru": "7c94c296e7f6e22e",
+    "phieuhople": "ffbdd3c1fdaf6886",
+    "thunhaphogd": "f168e7305a26e952",
+    "trinhdohocvan": "986e105e02821846",
+    "tuoi": "72e8739fc2156050"
+   },
+   "cau": [
+    {
+     "bam": "d3412a803d85558b",
+     "cau": "- **Mô hình thăm dò riêng cho từng yếu tố khác (định trước, đề cương Phụ lục D.5):** hệ số của biến điều chỉnh trong mô hình chính KHÔNG là mối liên quan toàn phần của biến đó (sai lầm “Bảng 2”: hệ số của hiệp biến trong mô hình của phơi nhiễm dễ bị đọc nhầm thành mối liên quan toàn phần — vì vậy dùng mô hình riêng cho từng hiệp biến).",
+     "sap_muc": "§5"
+    }
+   ],
+   "ly_do": "Lập dấu neo lần đầu: đặc tả đã được PI duyệt 19/12/2026 (dấu 569bba86bc2b), SAP khớp sha256 trong đặc tả; máy soát lại 44 phân tích với câu SAP neo và bộ biến 22/12/2026, không lệch",
+   "muc": "cbdb93ad718bf16a",
+   "ngay_soat": "2026-12-22"
+  },
+  "TD_hocvan": {
+   "bien": {
+    "g1": "6761c621512cf47a",
+    "gioitinh": "112db38ce1b9d446",
+    "ma_ban_kham": "88a853d7709b7c6d",
+    "phieuhople": "ffbdd3c1fdaf6886",
+    "trinhdohocvan": "986e105e02821846",
+    "tuoi": "72e8739fc2156050"
+   },
+   "cau": [
+    {
+     "bam": "d3412a803d85558b",
+     "cau": "- **Mô hình thăm dò riêng cho từng yếu tố khác (định trước, đề cương Phụ lục D.5):** hệ số của biến điều chỉnh trong mô hình chính KHÔNG là mối liên quan toàn phần của biến đó (sai lầm “Bảng 2”: hệ số của hiệp biến trong mô hình của phơi nhiễm dễ bị đọc nhầm thành mối liên quan toàn phần — vì vậy dùng mô hình riêng cho từng hiệp biến).",
+     "sap_muc": "§5"
+    }
+   ],
+   "ly_do": "Lập dấu neo lần đầu: đặc tả đã được PI duyệt 19/12/2026 (dấu 569bba86bc2b), SAP khớp sha256 trong đặc tả; máy soát lại 44 phân tích với câu SAP neo và bộ biến 22/12/2026, không lệch",
+   "muc": "5d07f663a56bbc1f",
+   "ngay_soat": "2026-12-22"
+  },
+  "TD_khoangcach": {
+   "bien": {
+    "g1": "6761c621512cf47a",
+    "gioitinh": "112db38ce1b9d446",
+    "khoangcachnhabv": "050492751a690e6c",
+    "ma_ban_kham": "88a853d7709b7c6d",
+    "noicutru": "7c94c296e7f6e22e",
+    "phieuhople": "ffbdd3c1fdaf6886",
+    "tuoi": "72e8739fc2156050"
+   },
+   "cau": [
+    {
+     "bam": "d3412a803d85558b",
+     "cau": "- **Mô hình thăm dò riêng cho từng yếu tố khác (định trước, đề cương Phụ lục D.5):** hệ số của biến điều chỉnh trong mô hình chính KHÔNG là mối liên quan toàn phần của biến đó (sai lầm “Bảng 2”: hệ số của hiệp biến trong mô hình của phơi nhiễm dễ bị đọc nhầm thành mối liên quan toàn phần — vì vậy dùng mô hình riêng cho từng hiệp biến).",
+     "sap_muc": "§5"
+    }
+   ],
+   "ly_do": "Lập dấu neo lần đầu: đặc tả đã được PI duyệt 19/12/2026 (dấu 569bba86bc2b), SAP khớp sha256 trong đặc tả; máy soát lại 44 phân tích với câu SAP neo và bộ biến 22/12/2026, không lệch",
+   "muc": "092d50e66fb33069",
+   "ngay_soat": "2026-12-22"
+  },
+  "TD_noicutru": {
+   "bien": {
+    "g1": "6761c621512cf47a",
+    "gioitinh": "112db38ce1b9d446",
+    "ma_ban_kham": "88a853d7709b7c6d",
+    "noicutru": "7c94c296e7f6e22e",
+    "phieuhople": "ffbdd3c1fdaf6886",
+    "tuoi": "72e8739fc2156050"
+   },
+   "cau": [
+    {
+     "bam": "d3412a803d85558b",
+     "cau": "- **Mô hình thăm dò riêng cho từng yếu tố khác (định trước, đề cương Phụ lục D.5):** hệ số của biến điều chỉnh trong mô hình chính KHÔNG là mối liên quan toàn phần của biến đó (sai lầm “Bảng 2”: hệ số của hiệp biến trong mô hình của phơi nhiễm dễ bị đọc nhầm thành mối liên quan toàn phần — vì vậy dùng mô hình riêng cho từng hiệp biến).",
+     "sap_muc": "§5"
+    }
+   ],
+   "ly_do": "Lập dấu neo lần đầu: đặc tả đã được PI duyệt 19/12/2026 (dấu 569bba86bc2b), SAP khớp sha256 trong đặc tả; máy soát lại 44 phân tích với câu SAP neo và bộ biến 22/12/2026, không lệch",
+   "muc": "c7a7c5b7363017bb",
+   "ngay_soat": "2026-12-22"
+  },
+  "TD_solankham": {
+   "bien": {
+    "cobhyt": "b49fbdb2c2e13f3d",
+    "g1": "6761c621512cf47a",
+    "gioitinh": "112db38ce1b9d446",
+    "khoangcachnhabv": "050492751a690e6c",
+    "ma_ban_kham": "88a853d7709b7c6d",
+    "noicutru": "7c94c296e7f6e22e",
+    "phieuhople": "ffbdd3c1fdaf6886",
+    "solankham12thang": "081e81cf12b7a5f3",
+    "suckhoe_tudanhgia": "15ba2484a88f37e8",
+    "tuoi": "72e8739fc2156050"
+   },
+   "cau": [
+    {
+     "bam": "d3412a803d85558b",
+     "cau": "- **Mô hình thăm dò riêng cho từng yếu tố khác (định trước, đề cương Phụ lục D.5):** hệ số của biến điều chỉnh trong mô hình chính KHÔNG là mối liên quan toàn phần của biến đó (sai lầm “Bảng 2”: hệ số của hiệp biến trong mô hình của phơi nhiễm dễ bị đọc nhầm thành mối liên quan toàn phần — vì vậy dùng mô hình riêng cho từng hiệp biến).",
+     "sap_muc": "§5"
+    }
+   ],
+   "ly_do": "Lập dấu neo lần đầu: đặc tả đã được PI duyệt 19/12/2026 (dấu 569bba86bc2b), SAP khớp sha256 trong đặc tả; máy soát lại 44 phân tích với câu SAP neo và bộ biến 22/12/2026, không lệch",
+   "muc": "4ac66a1ce7b742ba",
+   "ngay_soat": "2026-12-22"
+  },
+  "TD_thunhap": {
+   "bien": {
+    "g1": "6761c621512cf47a",
+    "gioitinh": "112db38ce1b9d446",
+    "ma_ban_kham": "88a853d7709b7c6d",
+    "nghenghiep": "3144f438e5f513a2",
+    "noicutru": "7c94c296e7f6e22e",
+    "phieuhople": "ffbdd3c1fdaf6886",
+    "thunhaphogd": "f168e7305a26e952",
+    "trinhdohocvan": "986e105e02821846",
+    "tuoi": "72e8739fc2156050"
+   },
+   "cau": [
+    {
+     "bam": "d3412a803d85558b",
+     "cau": "- **Mô hình thăm dò riêng cho từng yếu tố khác (định trước, đề cương Phụ lục D.5):** hệ số của biến điều chỉnh trong mô hình chính KHÔNG là mối liên quan toàn phần của biến đó (sai lầm “Bảng 2”: hệ số của hiệp biến trong mô hình của phơi nhiễm dễ bị đọc nhầm thành mối liên quan toàn phần — vì vậy dùng mô hình riêng cho từng hiệp biến).",
+     "sap_muc": "§5"
+    }
+   ],
+   "ly_do": "Lập dấu neo lần đầu: đặc tả đã được PI duyệt 19/12/2026 (dấu 569bba86bc2b), SAP khớp sha256 trong đặc tả; máy soát lại 44 phân tích với câu SAP neo và bộ biến 22/12/2026, không lệch",
+   "muc": "b732f9d3e57b507e",
+   "ngay_soat": "2026-12-22"
+  },
+  "TD_trung_gian": {
+   "bien": {
+    "co_hen_gio": "b49fbdb2c2e13f3d",
+    "co_yeucau_bacsi": "b49fbdb2c2e13f3d",
+    "cobhyt": "b49fbdb2c2e13f3d",
+    "g1": "6761c621512cf47a",
+    "gioitinh": "112db38ce1b9d446",
+    "khunggio_kham": "cf599d14f15de084",
+    "lydokham": "9bf66587cef2a6a8",
+    "ma_ban_kham": "88a853d7709b7c6d",
+    "ngay_trong_tuan": "30468bf1609c0de4",
+    "noicutru": "7c94c296e7f6e22e",
+    "phieuhople": "ffbdd3c1fdaf6886",
+    "suckhoe_tudanhgia": "15ba2484a88f37e8",
+    "thoigian_cho": "a6cb94973b108c15",
+    "tuoi": "72e8739fc2156050",
+    "uu_tien_kham": "b49fbdb2c2e13f3d",
+    "xacnhan_kyvong": "4ae20063cc898c5a"
+   },
+   "cau": [
+    {
+     "bam": "5544f81a17d5de2a",
+     "cau": "- **Phân tích thăm dò định trước — vai trò trung gian của đánh giá dịch vụ so với mong đợi (đề cương 2.6.6 và Phụ lục D.3; G1 sai lệch «Nhiễu do tình trạng sức khỏe và kỳ vọng»):** biến trung gian DUY NHẤT là `xacnhan_kyvong` (câu 12, «so với mong đợi»).",
+     "sap_muc": "§5"
+    }
+   ],
+   "ly_do": "Lập dấu neo lần đầu: đặc tả đã được PI duyệt 19/12/2026 (dấu 569bba86bc2b), SAP khớp sha256 trong đặc tả; máy soát lại 44 phân tích với câu SAP neo và bộ biến 22/12/2026, không lệch",
+   "muc": "6deba3bdfd618010",
+   "ngay_soat": "2026-12-22"
+  },
+  "TD_tuong_tac": {
+   "bien": {
+    "co_hen_gio": "b49fbdb2c2e13f3d",
+    "co_yeucau_bacsi": "b49fbdb2c2e13f3d",
+    "cobhyt": "b49fbdb2c2e13f3d",
+    "g1": "6761c621512cf47a",
+    "gioitinh": "112db38ce1b9d446",
+    "khunggio_kham": "cf599d14f15de084",
+    "kyvong_thoigiancho": "b3672c3f40e47987",
+    "lydokham": "9bf66587cef2a6a8",
+    "ma_ban_kham": "88a853d7709b7c6d",
+    "ngay_trong_tuan": "30468bf1609c0de4",
+    "noicutru": "7c94c296e7f6e22e",
+    "phieuhople": "ffbdd3c1fdaf6886",
+    "suckhoe_tudanhgia": "15ba2484a88f37e8",
+    "thoigian_cho": "a6cb94973b108c15",
+    "tuoi": "72e8739fc2156050",
+    "uu_tien_kham": "b49fbdb2c2e13f3d"
+   },
+   "cau": [
+    {
+     "bam": "c24f1815b08ff3ec",
+     "cau": "**Tương tác thăm dò định trước — kỳ vọng về thời gian chờ như yếu tố điều chỉnh:** mô hình chính + `kyvong_thoigiancho` (mỗi 15 phút) + số hạng `thoigian_cho` × `kyvong_thoigiancho`; báo hệ số tương tác + KTC 95% và cOR của `thoigian_cho` (mỗi 15 phút) tại tứ phân vị 25, 50, 75 của `kyvong_thoigiancho`; phiếu có `kyvong_thoigiancho` = 998 không vào phân tích này và số phiếu đó được báo; sai số chuẩn vững theo chùm `ma_ban_kham` như mô hình chính.",
+     "sap_muc": "§5"
+    }
+   ],
+   "ly_do": "Lập dấu neo lần đầu: đặc tả đã được PI duyệt 19/12/2026 (dấu 569bba86bc2b), SAP khớp sha256 trong đặc tả; máy soát lại 44 phân tích với câu SAP neo và bộ biến 22/12/2026, không lệch",
+   "muc": "41f54da9c381c354",
+   "ngay_soat": "2026-12-22"
+  }
+ },
+ "sap": {
+  "§1": [
+   "18a2fac2c0153607",
+   "ea043521cf5941a4",
+   "658609ae8954b8a4",
+   "b444de4786264b72",
+   "b7c6abaedfa7ae43",
+   "f574de79a69f7107",
+   "fd6c7df2f66d29ac",
+   "d8f2d4b7767a9d4f",
+   "f96c736a13cceb5e",
+   "c322aa825bd9393e",
+   "b3efac31fe808df0",
+   "17959b40757bfe99"
+  ],
+  "§10": [
+   "d95f1a6ccb4c02db",
+   "12b1f203f7b6a39c",
+   "c511bdc94d194397",
+   "ed9b2002f7b95ff4",
+   "abfb2752e19b05c0"
+  ],
+  "§11": [
+   "00e5fe3badb0a244",
+   "0f02aa29195ac028",
+   "abc1e2df789f1cdf",
+   "fd2759cb13999c97",
+   "4199ba454d6d3ae8",
+   "28ebb55d9a2a6cf9",
+   "e09e8738618d6ab1",
+   "fd82b4ca7b8cbdc1",
+   "46d74f873f1b0f26",
+   "138041baf165990c",
+   "9f2cb4a09800d7bd",
+   "41e0d96389fde572",
+   "0c5aeb9aa5dc8e7b",
+   "a868cd6865507273",
+   "16e89a20924ccf2d",
+   "49f598df99b3d235",
+   "2788db9fdb92135a",
+   "3a03c456c09e300e",
+   "9b1c2fbb35becc99",
+   "136623c2571e9392",
+   "23cca02b74f38646",
+   "af33566db4ba16aa",
+   "0e269b0dddfaf849",
+   "8d6081570336e3d4",
+   "12c1757c53d237a8",
+   "7042e4a81d2ac2ad",
+   "5f1474a7fa1b9a9d",
+   "f9e2fc8a0c9e28a0",
+   "0148173b652da199",
+   "2b6d24c9da54c7b0",
+   "4199ba454d6d3ae8",
+   "647e81127019ddb8",
+   "e11793789aee1c96",
+   "ce2fe9473993e8f2",
+   "ae51ce2e36c4387f",
+   "8501c15c76975406",
+   "490ffb2f1194f3e7",
+   "79530002080833b7",
+   "c06050a5ff624e1e",
+   "34e6424d5dc0a23a",
+   "e9dc10017ca921ae",
+   "23cca02b74f38646",
+   "1e73a1e06712ad64",
+   "ee5dcf3224ff4120",
+   "06a6988a84795032"
+  ],
+  "§12": [
+   "2ecfc8123bc2ecb5",
+   "3c805da199342a0a",
+   "497afc7067d91ba3",
+   "0113107d4c2933b9",
+   "f1e3b54a30e13dec",
+   "c3692e1da976c752",
+   "3bbf8bfd838c4362",
+   "133e30000d4932ae",
+   "98952e35e8179622",
+   "b0e21cd430d0f5b6",
+   "767edad5fcc4ce5e",
+   "5b33a3a7fb5d73ad",
+   "fbdb168cb62eba92",
+   "856f291aec9c75fb",
+   "316d8835eee46831",
+   "b61e6368ffbe6be9",
+   "faf958a52cc52647"
+  ],
+  "§19": [
+   "8975bb3d3f8a584a",
+   "6e8c6ee1fc6f8d1c",
+   "9dffdb6bd5c8ae9d",
+   "de01aef690086a52",
+   "16ecb49bc8cce4d9",
+   "a7a8d9d23d3079d3",
+   "422a9e37b9d204b1",
+   "61835fe22acc5b56",
+   "29f63c8e612c38c4",
+   "745f3e00a40a8f47",
+   "18f39919d53b3f29",
+   "e52b844300f8bc43",
+   "a590cd8363715b7e",
+   "3363c7bbe047232f",
+   "c0ba62fbb3e1a051",
+   "7971f777d1808518",
+   "33eec84ca14378ad",
+   "b0dff0b86bb36583",
+   "a8a24226a08e7edf",
+   "7d45a240fe4ec8b3",
+   "c8af71607608dcc0",
+   "2a8b407b20c45932",
+   "836accb5283508f1",
+   "78793d8cea2becfa",
+   "30c800e5595c3f5c",
+   "1335ac6604c9d3fb"
+  ],
+  "§2": [
+   "28dd93702a0d1ed6",
+   "4cfcff83965777f2",
+   "035a0ab741cc4e6a",
+   "66766ef0970d6baf",
+   "9cfc78210d8527f0",
+   "52e11f34c64f90aa",
+   "87228cd037a7a2f4",
+   "41cf56a3499311d5",
+   "126f2e23db38e7b0"
+  ],
+  "§3": [
+   "deac38a5fc43bf5b",
+   "60d6861bfb1b4c25",
+   "95d21f3dad4edc54",
+   "934dad4d413d7e7b",
+   "66551cf0b4facd9d",
+   "b8814133afbee2a2",
+   "c48f78b0bc4828e1",
+   "aac24cf0f6d795d2",
+   "ecbd1dfb20bfe80b",
+   "242d21ce3ebf09e1",
+   "c8343dbda2195b2c",
+   "9da2c86da386da2b",
+   "a1b3455aba978b7e",
+   "6fd1e5246fc229da",
+   "e414d7a2eedafdd2",
+   "b98e519c1c3482a6",
+   "7e53b58b6b82fa5a",
+   "3ec25fd893db1e4a"
+  ],
+  "§4": [
+   "702356aee21974af",
+   "f71ccd23e31febeb",
+   "6a903a23ce566be6",
+   "a6d3890727d07d6f",
+   "bc95ce1045278d9a",
+   "5e447b9b44ee1ad7",
+   "995ef10e9a537877",
+   "f6106947fea0c357",
+   "2f1b2d3749bb8351",
+   "d5d0f9f00ddff9c7",
+   "2b3655bfad5afeee",
+   "5541fa26f03f4710",
+   "aca5a089dd64f753",
+   "57810e18b419fa7e",
+   "692c0e6f414cb58c",
+   "ab7f743845b02965",
+   "a5901b55a057d7ce",
+   "3ac3372b0e554489"
+  ],
+  "§5": [
+   "603e1a22ed914962",
+   "b553730fded63b99",
+   "83545a26ccdbc391",
+   "cb2acd368dda452d",
+   "32b216802c98b5a1",
+   "d3412a803d85558b",
+   "f113aff2521697b1",
+   "0bf952411bf535bf",
+   "1b98279f30ac59e0",
+   "ce6ea606e0f764a9",
+   "afc29c3ce8bcbd0d",
+   "fe2181678659b9db",
+   "b2e8d7e2c3867ac9",
+   "1b559e445cd5dedf",
+   "f4efbfc3da48559a",
+   "2cb97b0cf52d7fe5",
+   "2e37111c880afb2f",
+   "04bae088a8291840",
+   "cbf01dc3735ba09f",
+   "dba507abdca08829",
+   "29fcb7f526a46665",
+   "3c6fc8f9b370c50a",
+   "079960972f1763ef",
+   "a0cdd47b7bc223c3",
+   "3c8f7b2c908bb7a4",
+   "5544f81a17d5de2a",
+   "cabc44cb19d8931f",
+   "a29ccfc4bff913c8",
+   "6dc325b57824b191",
+   "0991379b3e185517",
+   "c24f1815b08ff3ec",
+   "f465ece87b2e6c40"
+  ],
+  "§6": [
+   "710f521094157928",
+   "e51192b91762149b",
+   "8d5a380279e00313",
+   "fbd2e1988eb95ea0",
+   "077bf6049cb51c77",
+   "d377142a1b3a0e2f",
+   "034bc7f7a62745af",
+   "78153cc02d623ca1"
+  ],
+  "§7": [
+   "1276f4a8b95224d1",
+   "9feb85af389b99e7",
+   "b6b63c19103102c4",
+   "03abcc47247c15f7",
+   "f24d0c6cb94ad7cf"
+  ],
+  "§8": [
+   "9e92438e9024c889",
+   "aff7bad4dae0a8a4",
+   "1b7ccce8243b697b",
+   "a17840a7b9e2e98f"
+  ],
+  "§9": [
+   "a057e7b5bf9b3a35",
+   "dfbdfa40e35db06b",
+   "faf263fa22980632",
+   "fa394ca825a1aea4",
+   "b0ae0971a3c9717a",
+   "bd7cad3f299d893e",
+   "cde445a2f38ca3c5",
+   "782789bb10e3486d",
+   "d33e40bdd40db09c",
+   "1a50d622b34bf138",
+   "006e8a2c5d37577b",
+   "dd7a40c456a3079c",
+   "fe6675f9d9cc2788",
+   "0985a81b58372d27",
+   "87db4ee31e8b8c16",
+   "76bf72f1cc17e2c8",
+   "c7de1cf74b3116e2",
+   "9141bb3a45981458",
+   "4077ee218a9612c5",
+   "4a2062845046ceb0",
+   "fa9443e47c754d16"
+  ]
+ },
+ "sap_soat": {},
+ "schema": "neo_xuyen_cong/v1",
+ "study": "hai-long-benh-nhan-C1a-BVQY175"
+}
