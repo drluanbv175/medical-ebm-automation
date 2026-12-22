@@ -248,6 +248,22 @@
    "cu": "\"vai\") == \"do_nhay\" else set()",
    "moi": "\"vai\") else set()",
    "test": "tests/test_neo_xuyen_cong_20261222.py::test_do_nhay_doi_dinh_nghia_khong_doi_khai_bien_bi_thay"
+  },
+  {
+   "ma": "CG-GAN-LOC-HANG",
+   "chot": "Mô hình gán: biến bị lọc về một giá trị không bị đòi khai",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "if x not in khai and x not in thay and x not in hang]:",
+   "moi": "if x not in khai and x not in thay]:",
+   "test": "tests/test_neo_xuyen_cong_20261222.py::test_bien_bi_loc_thanh_hang_khong_doi_khai"
+  },
+  {
+   "ma": "CG-GAN-LOC-OR",
+   "chot": "Mô hình gán: điều kiện lọc có «or» không làm biến thành hằng",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "if re.search(r\"\\bor\\b|\\||\\bnot\\b|~\", v):",
+   "moi": "if False:",
+   "test": "tests/test_neo_xuyen_cong_20261222.py::test_bien_bi_loc_thanh_hang_khong_doi_khai"
   }
  ]
 }
