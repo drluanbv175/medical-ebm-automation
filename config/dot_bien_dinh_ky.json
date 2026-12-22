@@ -2605,8 +2605,8 @@
    "ma": "KC-ITS-A7-KET-CUC",
    "chot": "[ITS·A7] kết cục là giá trị tổng hợp của chuỗi, không «1=biến cố, 0=censored»",
    "tep": "tools/run_g6_auto.py",
-   "cu": "        f\"{'Giá trị tổng hợp của chuỗi tại mỗi thời điểm' if v.get('its') else '1=biến cố, 0=censored'} |\",",
-   "moi": "        f\"{'1=biến cố, 0=censored'} |\",",
+   "cu": "        kc = \"Giá trị tổng hợp của chuỗi tại mỗi thời điểm\"\n",
+   "moi": "        kc = \"1=biến cố, 0=censored\"\n",
    "test": "tests/test_its_gia_lap_20261204.py"
   },
   {
@@ -8413,7 +8413,7 @@
    "ma": "NPV-G6-CS-GOI",
    "chot": "chay_sap_g6 kiem gọi kiểm ngoài phạm vi (từ chối đặc tả)",
    "tep": "tools/chay_sap_g6.py",
-   "cu": "        loi += kiem_ngoai_pham_vi_sap(hd)\n",
+   "cu": "        loi += kiem_ngoai_pham_vi_sap(hd_so)\n",
    "moi": "        loi += []\n",
    "test": "tests/test_ngoai_pham_vi_g6_20261206.py"
   },
@@ -10301,7 +10301,7 @@
    "ma": "CS-XL-GOI",
    "chot": "[chay_sap_g6] kiem_dac_ta gọi đối chiếu xu_ly_gia_dinh ↔ SAP",
    "tep": "tools/chay_sap_g6.py",
-   "cu": "loi += kiem_xu_ly_gia_dinh_sap(ds, hd)",
+   "cu": "loi += kiem_xu_ly_gia_dinh_sap(ds, hd_so)",
    "moi": "loi += []",
    "test": "tests/test_g6_auto_15_gia_dinh_mo_hinh_20261205.py"
   },

@@ -1,0 +1,56 @@
+{
+ "ma": "TD-20261222-v2-06",
+ "phien_ban": 2,
+ "luc": "2026-12-22T01:19:08Z",
+ "ly_do": "Đặc tả phân tích G6 lệch SAP mà không chốt nào báo (diễn tập BTM 22/12): thêm dấu neo xuyên cổng G3/G4 → G6, phép so cụm, biến phụ trợ gán đa trị và số ô biểu mẫu lặp; hợp đồng SAP lập lại được khi chứng minh SAP chưa có chữ ký; kèm sửa đường nhập liệu và phân tích của biểu mẫu lặp",
+ "tep": [
+  ".claude/agents/dieu-phoi-g8.md",
+  ".claude/agents/phan-tich-thong-ke.md",
+  ".claude/agents/thiet-ke-nghien-cuu.md",
+  ".githooks/pre-commit",
+  "config/dot_bien/form-lap-lam-sach-khoa-20261222.json",
+  "config/dot_bien/neo-xuyen-cong-20261222.json",
+  "config/phan_cong_cong_cu.json",
+  "exports/hai-long-benh-nhan-C1a-BVQY175/G6_NEO_XUYEN_CONG_hai-long-benh-nhan-C1a-BVQY175.json",
+  "runtime/manifests/agent_source_manifest.csv",
+  "tests/_g6_luot_chay_tron.py",
+  "tests/test_cum_it_va_bien_gan_20261222.py",
+  "tests/test_form_lap_lam_sach_khoa_20261222.py",
+  "tests/test_hop_dong_sap_20261123.py",
+  "tests/test_neo_xuyen_cong_20261222.py",
+  "tests/test_ngoai_pham_vi_g6_20261206.py",
+  "tests/test_nhap_lieu_lap_his_20261219.py",
+  "tests/test_nq_ket_cuc_hop_dong_sap_cu_20261203.py",
+  "tests/test_phan_tich_sap_bo_sung_20261122.py",
+  "tools/bien_phai_sinh.py",
+  "tools/cau_noi_r.py",
+  "tools/cau_noi_spss.py",
+  "tools/chay_sap_g6.py",
+  "tools/clean_research_dataset.py",
+  "tools/doi_chieu_bien_de_cuong.py",
+  "tools/g5_quality_gate.py",
+  "tools/g6_quality_gate.py",
+  "tools/g6_trong_so_survey.py",
+  "tools/g7_quality_gate.py",
+  "tools/hop_dong_sap.py",
+  "tools/neo_xuyen_cong.py",
+  "tools/nhap_lieu_cuc_bo.py",
+  "tools/nhap_lieu_excel.py",
+  "tools/nhat_quan_xuyen_cong.py",
+  "tools/phan_tich_sap_bo_sung.py",
+  "tools/run_g6_auto.py",
+  "tools/run_g7_auto.py",
+  "tools/run_stats_analysis.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "c8feeadfb056cc30d635401a0b10055aff9fc742"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}
