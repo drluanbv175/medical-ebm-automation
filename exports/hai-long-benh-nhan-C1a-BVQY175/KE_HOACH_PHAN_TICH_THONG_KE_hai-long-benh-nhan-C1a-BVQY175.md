@@ -57,7 +57,7 @@ Trong tài liệu này, G1, G2 và G3 là ba câu hỏi ở Phần 3 của phi�
 - **Quần thể:** phân tích đầy đủ trên phiếu hợp lệ (`PhieuHopLe`, ba ngưỡng loại ở mục 1)
 - **Quần thể ước lượng:** cOR của thời gian chờ diễn giải cho người bệnh đã khám xong (mục 1), không cho mọi lượt lấy số; sai lệch chọn lọc do người bỏ về đánh giá ở mục 9
 - **Giả thuyết kiểm định (Mục tiêu 2):** H0: tỷ số chênh chung bằng 1; H1: tỷ số chênh chung khác 1, hai phía, α = 0,05 (mục 2.4.2 đề cương; mục 12)
-- **Trình bày:** ước lượng + 95%CI; không báo p-value đơn độc; làm tròn theo quy ước trình bày Chương 3 đề cương (p ba chữ số thập phân, p < 0,001 khi nhỏ hơn) và quy tắc giữ từ Phụ lục A.1 của đề cương v1.0 (tỷ lệ 1 chữ số; Likert 2 chữ số; OR/β 2 chữ số)
+- **Trình bày:** ước lượng + 95%CI; không báo p-value đơn độc; làm tròn theo quy ước trình bày Chương 3 đề cương (p ba chữ số thập phân, p < 0,001 khi nhỏ hơn); số chữ số thập phân: tỷ lệ 1, điểm Likert 2, OR và β 2
 
 ## 5. Phân tích đa biến
 
