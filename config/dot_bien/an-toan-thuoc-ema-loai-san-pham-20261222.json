@@ -1,0 +1,253 @@
+{
+ "ghi_chu": "Mảnh của PR an toàn thuốc 22/12/2026: nối EMA DHPC + FDA Drug Safety Communications; loại sản phẩm lấy từ nhãn của chính FDA; bù thu hồi mà RSS 20 mục đã đẩy ra khi engine chạy theo tháng; nguồn an toàn sai khuôn/hỏng phải hiện ra.",
+ "dot_bien": [
+  {
+   "ma": "ATT-NHAN-FDA",
+   "chot": "[loại sản phẩm] nhãn FDA thắng từ khoá",
+   "tep": "app/sources/rss_feed.py",
+   "cu": "            if m[\"loai\"]:\n                self._gan_loai(r, m[\"loai\"])",
+   "moi": "            if False:\n                self._gan_loai(r, m[\"loai\"])",
+   "test": "tests/test_an_toan_thuoc_ema_va_loai_san_pham_20261222.py"
+  },
+  {
+   "ma": "ATT-BU-MUC",
+   "chot": "[đủ tháng] bù thu hồi RSS đã đẩy ra",
+   "tep": "app/sources/rss_feed.py",
+   "cu": "            records = records + [self._ban_ghi_tu_bang(m) for m in thieu[:con_cho]]",
+   "moi": "            records = list(records)",
+   "test": "tests/test_an_toan_thuoc_ema_va_loai_san_pham_20261222.py"
+  },
+  {
+   "ma": "ATT-CAT-8",
+   "chot": "[đủ tháng] feed an toàn không cắt ở 8 mục",
+   "tep": "app/sources/rss_feed.py",
+   "cu": "        n = max(int(max_results), int(self.feed.cap_results or 0))\n        try:",
+   "moi": "        n = int(max_results)\n        try:",
+   "test": "tests/test_an_toan_thuoc_ema_va_loai_san_pham_20261222.py"
+  },
+  {
+   "ma": "ATT-GHI-CHU",
+   "chot": "[xanh giả] bảng loại hỏng phải hiện ở Source Log",
+   "tep": "app/services/ingestion.py",
+   "cu": "        if ghi_chu and status == \"ok\":",
+   "moi": "        if False:",
+   "test": "tests/test_an_toan_thuoc_ema_va_loai_san_pham_20261222.py"
+  },
+  {
+   "ma": "ATT-CO-LAN",
+   "chot": "[xanh giả] cờ suy giảm đặt lại mỗi lượt",
+   "tep": "app/sources/rss_feed.py",
+   "cu": "        self.ghi_chu_suy_giam = None\n        if self.use_mock:",
+   "moi": "        if self.use_mock:",
+   "test": "tests/test_an_toan_thuoc_ema_va_loai_san_pham_20261222.py"
+  },
+  {
+   "ma": "ATT-CLIENT-RIENG",
+   "chot": "[đỏ giả] lỗi bảng không cộng vào bộ đếm của feed",
+   "tep": "app/sources/rss_feed.py",
+   "cu": "            http = self.http_bang\n",
+   "moi": "            http = self.http\n",
+   "test": "tests/test_an_toan_thuoc_ema_va_loai_san_pham_20261222.py"
+  },
+  {
+   "ma": "ATT-THU-Y",
+   "chot": "[loại sản phẩm] thuốc thú y không phải thuốc người",
+   "tep": "app/sources/safety_lanes.py",
+   "cu": "    if co[\"animal & veterinary\"] and not san_pham_nguoi_khac:",
+   "moi": "    if False:",
+   "test": "tests/test_an_toan_thuoc_ema_va_loai_san_pham_20261222.py"
+  },
+  {
+   "ma": "ATT-HOAT-CHAT",
+   "chot": "[loại sản phẩm] thực phẩm trộn hoạt chất thuốc là vấn đề thuốc",
+   "tep": "app/sources/safety_lanes.py",
+   "cu": "    if thuoc_nguoi or _HOAT_CHAT_AN.search(_van_ban(ly_do)):",
+   "moi": "    if thuoc_nguoi:",
+   "test": "tests/test_an_toan_thuoc_ema_va_loai_san_pham_20261222.py"
+  },
+  {
+   "ma": "ATT-TPBS",
+   "chot": "[loại sản phẩm] thực phẩm bổ sung không rõ lý do giữ ở thuốc",
+   "tep": "app/sources/safety_lanes.py",
+   "cu": "        return \"thuc_pham\" if _LY_DO_THUC_PHAM.search(_van_ban(ly_do)) else \"thuoc\"",
+   "moi": "        return \"thuc_pham\"",
+   "test": "tests/test_an_toan_thuoc_ema_va_loai_san_pham_20261222.py"
+  },
+  {
+   "ma": "ATT-DANG-MUON",
+   "chot": "[đủ tháng] thu hồi FDA đăng muộn vẫn vào",
+   "tep": "app/sources/safety_lanes.py",
+   "cu": "            if m[\"date\"] >= tu or (m[\"date\"] >= san and (m[\"ngay_sua\"] or \"\") >= tu)]",
+   "moi": "            if m[\"date\"] >= tu]",
+   "test": "tests/test_an_toan_thuoc_ema_va_loai_san_pham_20261222.py"
+  },
+  {
+   "ma": "ATT-SAN",
+   "chot": "[đủ tháng] thu hồi quá cũ vừa được sửa không vào",
+   "tep": "app/sources/safety_lanes.py",
+   "cu": "(m[\"date\"] >= san and (m[\"ngay_sua\"] or \"\") >= tu)",
+   "moi": "((m[\"ngay_sua\"] or \"\") >= tu)",
+   "test": "tests/test_an_toan_thuoc_ema_va_loai_san_pham_20261222.py"
+  },
+  {
+   "ma": "ATT-EMA-THU-Y",
+   "chot": "[EMA] bỏ thư thú y",
+   "tep": "app/sources/safety_lanes.py",
+   "cu": "str(x.get(\"category\") or \"\").strip().lower() == \"veterinary\"",
+   "moi": "False",
+   "test": "tests/test_an_toan_thuoc_ema_va_loai_san_pham_20261222.py"
+  },
+  {
+   "ma": "ATT-EMA-SUA",
+   "chot": "[EMA] thư cũ vừa cập nhật vẫn vào",
+   "tep": "app/sources/safety_lanes.py",
+   "cu": "        if max(ngay, sua or \"\") < tu:",
+   "moi": "        if ngay < tu:",
+   "test": "tests/test_an_toan_thuoc_ema_va_loai_san_pham_20261222.py"
+  },
+  {
+   "ma": "ATT-EMA-KHUON",
+   "chot": "[EMA] sai khuôn là lỗi, không phải 0 thư",
+   "tep": "app/sources/safety_lanes.py",
+   "cu": "    if not doc_duoc:",
+   "moi": "    if False:",
+   "test": "tests/test_an_toan_thuoc_ema_va_loai_san_pham_20261222.py"
+  },
+  {
+   "ma": "ATT-DSC-KHUON",
+   "chot": "[FDA DSC] sai khuôn là lỗi",
+   "tep": "app/sources/safety_lanes.py",
+   "cu": "    if not so_hang:",
+   "moi": "    if False:",
+   "test": "tests/test_an_toan_thuoc_ema_va_loai_san_pham_20261222.py"
+  },
+  {
+   "ma": "ATT-NGUON-BB",
+   "chot": "[sức khoẻ] feed an toàn mới là nguồn bắt buộc",
+   "tep": "app/services/ingestion.py",
+   "cu": " \"feed_ema_dhpc\",\n                 \"feed_cgd_vn\"}",
+   "moi": "\n                 \"feed_cgd_vn\"}",
+   "test": "tests/test_an_toan_thuoc_ema_va_loai_san_pham_20261222.py"
+  },
+  {
+   "ma": "ATT-MIEN-LOI-THAT",
+   "chot": "[sức khoẻ] chỉ miễn khi MỌI lỗi là chặn đường mạng",
+   "tep": "app/services/ingestion.py",
+   "cu": "loi_duong_di == row_bc.get(\"error\")",
+   "moi": "True",
+   "test": "tests/test_an_toan_thuoc_ema_va_loai_san_pham_20261222.py"
+  },
+  {
+   "ma": "ATT-MIEN-NGUON-BU",
+   "chot": "[sức khoẻ] miễn cần MHRA và openFDA khoẻ",
+   "tep": "app/services/ingestion.py",
+   "cu": "                    and {\"openfda\", \"feed_mhra_dsu\"} <= set(safety_healthy)):",
+   "moi": "                    and True):",
+   "test": "tests/test_an_toan_thuoc_ema_va_loai_san_pham_20261222.py"
+  },
+  {
+   "ma": "ATT-URL-DOI",
+   "chot": "[CSDL] cùng URL khác giao thức là một bản ghi",
+   "tep": "app/services/pipeline.py",
+   "cu": "[f\"https://{duoi}\", f\"http://{duoi}\"]",
+   "moi": "[str(item[\"url\"])]",
+   "test": "tests/test_an_toan_thuoc_ema_va_loai_san_pham_20261222.py"
+  },
+  {
+   "ma": "ATT-GIU-TIEU-DE",
+   "chot": "[CSDL] bản dựng từ bảng không ghi đè tiêu đề gốc",
+   "tep": "app/services/pipeline.py",
+   "cu": "            giu_ban_goc = (\"title\", \"abstract\", \"safety_signal\")",
+   "moi": "            giu_ban_goc = ()",
+   "test": "tests/test_an_toan_thuoc_ema_va_loai_san_pham_20261222.py"
+  },
+  {
+   "ma": "ATT-BAN-TIN",
+   "chot": "[bản tin] mọi nhãn ngoài thuốc ra khỏi mục an toàn thuốc",
+   "tep": "app/reports/alert_digest.py",
+   "cu": "_NHAN_NGOAI_THUOC = frozenset(nhan for khoa, nhan in NHAN_CANH_BAO.items() if khoa != \"thuoc\")",
+   "moi": "_NHAN_NGOAI_THUOC = frozenset({NHAN_CANH_BAO[\"thiet_bi\"], NHAN_CANH_BAO[\"thuc_pham\"]})",
+   "test": "tests/test_an_toan_thuoc_ema_va_loai_san_pham_20261222.py"
+  },
+  {
+   "ma": "ATT-NO-CUA-SO",
+   "chot": "[đủ tháng] trần số mục nở theo cửa sổ",
+   "tep": "app/sources/rss_feed.py",
+   "cu": "        max_results = so_muc_theo_cua_so(max_results, since_date)\n",
+   "moi": "        max_results = int(max_results)\n",
+   "test": "tests/test_an_toan_thuoc_ema_va_loai_san_pham_20261222.py"
+  },
+  {
+   "ma": "ATT-KCB-TIN",
+   "chot": "[Bộ Y tế] đọc cả mục tin tức",
+   "tep": "app/sources/guideline_lanes.py",
+   "cu": "    out.extend(_huong_dan_trong_tin_kcb(http, html, tu_tin,",
+   "moi": "    list(_huong_dan_trong_tin_kcb(http, html, tu_tin,",
+   "test": "tests/test_kcb_vn_tin_tuc_20261222.py"
+  },
+  {
+   "ma": "ATT-KCB-LUI-TIN",
+   "chot": "[Bộ Y tế] cửa sổ tin nhìn lùi quá mốc lượt trước",
+   "tep": "app/sources/guideline_lanes.py",
+   "cu": "        tu_tin = min(since_date[:10], tu_tin)",
+   "moi": "        tu_tin = since_date[:10]",
+   "test": "tests/test_kcb_vn_tin_tuc_20261222.py"
+  },
+  {
+   "ma": "ATT-KCB-LUI-PHAC-DO",
+   "chot": "[Bộ Y tế] quyết định đăng chậm hơn ngày ký vẫn vào",
+   "tep": "app/sources/guideline_lanes.py",
+   "cu": "        tu_phac_do = min(since_date[:10], _tu_ngay(None, KCB_CUA_SO_PHAC_DO))",
+   "moi": "        tu_phac_do = since_date[:10]",
+   "test": "tests/test_kcb_vn_tin_tuc_20261222.py"
+  },
+  {
+   "ma": "ATT-KCB-NGAY",
+   "chot": "[Bộ Y tế] thiếu ngày đăng thì lấy ngày quyết định",
+   "tep": "app/sources/guideline_lanes.py",
+   "cu": "\"date\": ngay or _ngay_kcb(tom_tat),",
+   "moi": "\"date\": ngay,",
+   "test": "tests/test_kcb_vn_tin_tuc_20261222.py"
+  },
+  {
+   "ma": "ATT-KCB-THIEU-PHU",
+   "chot": "[Bộ Y tế] chưa phủ tới lượt trước phải nói ra",
+   "tep": "app/sources/guideline_lanes.py",
+   "cu": "        elif min(co_ngay, default=\"9999\") > moc:",
+   "moi": "        elif False:",
+   "test": "tests/test_kcb_vn_tin_tuc_20261222.py"
+  },
+  {
+   "ma": "ATT-KCB-MU",
+   "chot": "[Bộ Y tế] không đọc được mục tin tức phải nói ra",
+   "tep": "app/sources/guideline_lanes.py",
+   "cu": "        if not doc_duoc:",
+   "moi": "        if False:",
+   "test": "tests/test_kcb_vn_tin_tuc_20261222.py"
+  },
+  {
+   "ma": "ATT-KCB-DOI-KHUON",
+   "chot": "[Bộ Y tế] trang phác đồ đổi khuôn phải ném lỗi",
+   "tep": "app/sources/guideline_lanes.py",
+   "cu": "    if not _RE_KCB_HREF.search(html):",
+   "moi": "    if False:",
+   "test": "tests/test_guideline_lanes.py"
+  },
+  {
+   "ma": "ATT-KCB-TIN-THUONG",
+   "chot": "[Bộ Y tế] tin thường không bị nhầm thành hướng dẫn",
+   "tep": "app/sources/guideline_lanes.py",
+   "cu": "rf\"(?:hướng dẫn|phác đồ)(?:\\s+\\S+){{0,6}}?\\s+{_KCB_VIEC}\"",
+   "moi": "rf\"(?:hướng dẫn|phác đồ|{_KCB_VIEC})\"",
+   "test": "tests/test_kcb_vn_tin_tuc_20261222.py"
+  },
+  {
+   "ma": "ATT-KCB-GHI-CHU",
+   "chot": "[Bộ Y tế] ghi chú suy giảm lên Source Log",
+   "tep": "app/sources/rss_feed.py",
+   "cu": "            self.ghi_chu_suy_giam = \" · \".join(ghi_chu)[:300] or None",
+   "moi": "            self.ghi_chu_suy_giam = None",
+   "test": "tests/test_kcb_vn_tin_tuc_20261222.py"
+  }
+ ]
+}

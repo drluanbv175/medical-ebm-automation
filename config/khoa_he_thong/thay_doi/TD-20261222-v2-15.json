@@ -1,0 +1,27 @@
+{
+ "ma": "TD-20261222-v2-15",
+ "phien_ban": 2,
+ "luc": "2026-12-22T05:09:21Z",
+ "ly_do": "Đồng bộ 7 agent từ repo gốc: bỏ worker plugin humanizer, meta-pipe, pubmed-search, claude-code-harness đã gỡ theo bác sĩ 22/12/2026; nhịp giám sát chứng cứ trở lại hằng tuần. Không đổi cổng, ngưỡng hay vai ký.",
+ "tep": [
+  ".claude/agents/README.md",
+  ".claude/agents/_CONNECTOR-CHUNG-CU.md",
+  ".claude/agents/_GIAM-SAT-CHUNG-CU-NOI-CHUNG.md",
+  ".claude/agents/_PLUGIN-ROUTING-CONTRACT.md",
+  ".claude/agents/_ROUTINE-AGENT-WIRING.md",
+  ".claude/agents/tong-quan-y-van.md",
+  ".claude/agents/tra-cuu-chung-cu.md",
+  "runtime/manifests/agent_source_manifest.csv"
+ ],
+ "can_cu": [
+  {
+   "loai": "pr",
+   "gia_tri": "752"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

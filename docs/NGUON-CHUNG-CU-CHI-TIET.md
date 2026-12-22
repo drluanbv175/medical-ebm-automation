@@ -594,3 +594,27 @@
   - Đọc toàn văn bài BJGP vẫn theo luật NXB RCGP ở REPO GỐC: `tools/doc_toan_van_co_nguoi.py`, bảng `DIEU_KHOAN_NXB`.
   - Bài mang giấy phép CC của chính bài đi làn giấy phép.
   - Chuỗi «hỏng kéo dài» chỉ đứt sau một lượt live mới ghi `feed_bjgp` = ok.
+
+- **Bộ Y tế VN — thêm mục TIN TỨC của kcb.vn (22/12/2026)**: `kcb.vn/phac-do` dừng ở Quyết định 2388 (12/8/2024), hướng
+  dẫn mới đăng ở `kcb.vn/tin-tuc` (ca thật: Quyết định 3848/QĐ-BYT ngày 08/12/2026 về Sốt xuất huyết Dengue, thay Quyết
+  định 2760/QĐ-BYT năm 2023). `kcb_vn_lane` nay đọc cả hai, ≤ 6 GET/lượt. Giới hạn: máy chủ tin tức trả bản lưu đệm bất kể
+  `pageNo`, nên không bảo đảm đọc hết mọi trang; chưa phủ tới lượt trước ⇒ Source Log ghi `degraded` kèm lý do.
+- **An toàn thuốc — đo và sửa 22/12/2026** (`app/sources/safety_lanes.py`):
+  - **EMA** (`feed_ema_dhpc`): thư gửi nhân viên y tế (DHPC) qua báo cáo JSON công khai, 1 GET, 177 thư (173 thuốc người).
+    Trước đó KHÔNG connector nào quét EMA dù kho nguồn ghi «EMA + MHRA». Bị CloudFront chặn khi VPN bật ⇒ chỉ ghi chú
+    `FEED_EMA_DHPC_BLOCKED_ON_NETWORK_PATH_COVERED_BY_MHRA_AND_OPENFDA` khi MỌI lỗi là chặn đường mạng và MHRA + openFDA khoẻ.
+  - **FDA Drug Safety Communications** (`feed_fda_dsc`): trang danh sách, 1 GET; hộp cảnh báo mới, đổi nhãn.
+  - **Bảng thu hồi FDA** (`/datatables-json/recalls-market-withdrawals.json`, 1 GET, 1.151 mục từ 2017, có loại sản phẩm):
+    (a) loại sản phẩm lấy từ nhãn của FDA thay cho đoán từ khoá — 50/96 mục từng mang nhãn «An toàn thuốc» là thực phẩm,
+    thiết bị, thú y hoặc mỹ phẩm; (b) bù thu hồi mà RSS (chỉ 20 mục ≈ 3 tuần) đã đẩy ra — hai thu hồi thuốc 20/11/2026
+    từng bị sót; (c) đường thay đầu tiên khi RSS bị chặn, trước openFDA enforcement.
+  - **Bộ Y tế VN** (`feed_cgd_vn`, `cgd_vn_lane`): hai trang danh sách của Trung tâm DI&ADR Quốc gia (canhgiacduoc.org.vn) —
+    tin «DAV: … thu hồi/cảnh báo» và điểm tin cảnh giác dược; robots.txt cho phép hai đường này. Tin nổi bật không ghi ngày ở
+    danh sách ⇒ đọc ngày ở trang chi tiết. Đóng khoảng trống SRC-021 (`dav.gov.vn` đo lại vẫn hết giờ kết nối khi VPN bật). Bị chặn đường mạng ⇒ ghi chú `…_NOT_COVERED_ELSEWHERE` (không nguồn nào bù được).
+  - **Báo cáo tuần** (`Drug_Safety_Weekly_*.md`, luật ở `app/reports/an_toan_thuoc_ngoai_tru.py`): chỉ mục mới chưa nêu ở báo
+    cáo trước, chỉ thuốc ngoại trú; thuốc bệnh viện, hàng trộn thuốc, thiết bị, thực phẩm đếm và nêu tên ở mục 5; không chắc
+    ⇒ «Chưa phân loại được»; cơ quan không quét được phải hiện 🔴. Danh mục nhận diện: `config/thuoc_ngoai_tru.json`.
+    Bản tóm tắt cho máy: `data/reports/an_toan_thuoc_tuan_moi_nhat.json`.
+  - **robots.txt của www.fda.gov đòi cách 30 giây/lượt** ⇒ không đọc từng trang chi tiết thu hồi; dùng bảng tổng.
+  - **Trần mỗi feed là «8 mục cho MỘT TUẦN»**, nở theo cửa sổ (`so_muc_theo_cua_so`): engine chạy theo tháng thì trần cố
+    định 8 cắt im lặng khoảng ba phần tư cửa sổ (22 feed chạm trần ngay ở lượt 9–11 ngày 21/12/2026).

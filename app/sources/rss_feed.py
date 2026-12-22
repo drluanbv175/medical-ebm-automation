@@ -12,7 +12,7 @@ import re
 import xml.etree.ElementTree as ET
 from datetime import date, datetime, timedelta
 from email.utils import parsedate_to_datetime
-from typing import List, Optional
+from typing import Any, Dict, List, Optional
 
 from defusedxml.ElementTree import fromstring as _safe_fromstring  # chống XXE/billion-laughs
 
@@ -37,6 +37,14 @@ from app.sources.guideline_lanes import (
     who_don_lane,
     who_hub_lane,
     who_iris_lane,
+)
+from app.sources.safety_lanes import (
+    bang_thu_hoi_fda,
+    cgd_vn_lane,
+    ema_dhpc_lane,
+    fda_dsc_lane,
+    ma_thu_hoi,
+    thu_hoi_trong_cua_so,
 )
 from app.utils.http import HttpClient
 from app.utils.logging_config import get_logger
@@ -74,6 +82,9 @@ NHAN_CANH_BAO = {
     "thuoc": "An toàn thuốc",
     "thiet_bi": "An toàn thiết bị y tế",
     "thuc_pham": "Thu hồi thực phẩm",
+    # 22/12/2026: chỉ gắn khi chính FDA ghi loại sản phẩm (safety_lanes.loai_tu_nhan_fda), không đoán bằng từ khoá.
+    "thu_y": "Sản phẩm thú y",
+    "my_pham": "Thu hồi mỹ phẩm",
 }
 
 # Đường dẫn là tín hiệu ĐÁNG TIN NHẤT — FDA tách sẵn theo mục.
@@ -120,11 +131,13 @@ _TB = re.compile(
     r"stent|implant|surgical|endoscope|dialysis machine)\b", re.I)
 
 
-def phan_loai_canh_bao(tieu_de: str, url: str, tom_tat: str = "") -> str:
-    """Trả 'thuoc' | 'thiet_bi' | 'thuc_pham' cho một mục cảnh báo.
+def phan_loai_canh_bao(tieu_de: str, url: str, tom_tat: str = "", loai_fda: Optional[str] = None) -> str:
+    """Trả một khoá của NHAN_CANH_BAO cho một mục cảnh báo.
 
-    Thứ tự: đường dẫn (đáng tin nhất) → từ khoá tiêu đề → mặc định 'thuoc'.
+    Thứ tự: loại sản phẩm do chính FDA ghi (`loai_fda`, 22/12/2026) → đường dẫn → từ khoá tiêu đề → mặc định 'thuoc'.
     """
+    if loai_fda in NHAN_CANH_BAO:
+        return loai_fda
     if _URL_THUOC.search(url):
         return "thuoc"
     if _URL_THIET_BI.search(url):
@@ -135,6 +148,19 @@ def phan_loai_canh_bao(tieu_de: str, url: str, tom_tat: str = "") -> str:
     if _TP.search(van_ban):
         return "thuc_pham"
     return "thuoc"          # fail-safe: không chắc thì giữ trong nhóm thuốc
+
+
+def so_muc_theo_cua_so(max_results: int, since_date: Optional[str]) -> int:
+    """Trần số mục mỗi feed NỞ theo độ dài cửa sổ: `max_results` là trần cho MỘT TUẦN (22/12/2026).
+
+    Trần 8 mục/feed đặt khi engine chạy hằng tuần. Đo lượt 21/12/2026 (cửa sổ 9–11 ngày): 22 feed (JAMA, NEJM, Lancet,
+    Circulation, JACC…) đã chạm trần; từ khi chạy MỖI THÁNG thì ba phần tư cửa sổ bị cắt im lặng. Số lượt gọi mạng
+    không đổi (vẫn một request mỗi feed). Trần cứng 100 = tối đa một trang Crossref."""
+    try:
+        so_ngay = (date.today() - date.fromisoformat(str(since_date)[:10])).days if since_date else 0
+    except ValueError:
+        so_ngay = 0
+    return max(int(max_results), min(100, int(max_results) * max(1, -(-so_ngay // 7))))
 
 
 def _localname(tag: str) -> str:
@@ -204,31 +230,113 @@ class RSSFeedClient(SourceClient):
         # Dùng UA giống trình duyệt để đọc RSS công khai hợp lệ.
         ua = ("Mozilla/5.0 (compatible; medical-ebm-automation/0.1; "
               "RSS reader; +https://example.org/bot)")
-        self.http = HttpClient(default_headers={"User-Agent": ua,
-                                                "Accept": "application/rss+xml, application/atom+xml, "
-                                                "application/xml, text/xml, */*"},
-                               cache_ttl=3600)
+        dau = {"User-Agent": ua, "Accept": "application/rss+xml, application/atom+xml, application/xml, text/xml, */*"}
+        if feed.mode == "kcb_vn":
+            dau["Connection"] = "close"     # mỗi lượt tải một kết nối mới — xem `KCB_SO_TRANG_TIN`
+        self.http = HttpClient(default_headers=dau, cache_ttl=3600)
+        # 22/12/2026: HttpClient RIÊNG cho bảng thu hồi FDA — lỗi của nguồn BỔ SUNG không được cộng vào bộ đếm lỗi của
+        # feed chính (nếu không, RSS đọc tốt vẫn bị ghi «error»); lỗi ấy hiện qua `ghi_chu_suy_giam`. Xem `_bang_fda`.
+        self._ua = ua
+        self.http_bang: Optional[HttpClient] = None
+        self.ghi_chu_suy_giam: Optional[str] = None
 
     def search(self, query: str = "", clinical_area: Optional[str] = None,
                max_results: int = 20, since_date: Optional[str] = None) -> List[RawRecord]:
         # Đặt lại mỗi lượt gọi — client dùng lại cho nhiều truy vấn (xem `_du_phong_openfda_thu_hoi`).
         self.du_phong_tra_loi_rong = None
+        self.ghi_chu_suy_giam = None
         if self.use_mock:
             return self._mock(max_results)
+        max_results = so_muc_theo_cua_so(max_results, since_date)
         if self.feed.mode == "crossref":
             return self._search_crossref(max_results, since_date)
-        if self.feed.mode in ("crossref_title", "europepmc", "who_iris", "who_hub", "who_don", "kcb_vn"):
+        if self.feed.mode in ("crossref_title", "europepmc", "who_iris", "who_hub", "who_don", "kcb_vn",
+                              "ema_dhpc", "fda_dsc", "cgd_vn"):
             return self._search_lane(max_results, since_date)
+        n = max(int(max_results), int(self.feed.cap_results or 0))
         try:
             xml_text = self.http.get_text(self.feed.url, use_cache=True)
             self.save_raw(self.feed.id, xml_text)
-            return self._parse(xml_text, max_results, since_date)
+            records = self._parse(xml_text, n, since_date)
         except Exception as exc:  # pragma: no cover - lỗi mạng thực tế
             logger.warning("[%s] lỗi đọc feed %s — BỎ QUA, KHÔNG bịa mock: %s",
                            self.name, self.feed.url, exc)
             if self.feed.id in self._DU_PHONG_OPENFDA:
-                return self._du_phong_openfda_thu_hoi(max_results, since_date)
+                tu_bang = self._du_phong_bang_thu_hoi(n, since_date)
+                return tu_bang if tu_bang is not None else self._du_phong_openfda_thu_hoi(max_results, since_date)
             return []
+        return self._doi_chieu_bang_thu_hoi(records, n, since_date)
+
+    # -- Bảng thu hồi có cấu trúc của FDA (22/12/2026, xem app/sources/safety_lanes.py) ---------
+    # Hai việc: (1) loại sản phẩm do CHÍNH FDA ghi thay cho đoán bằng từ khoá — cho cả feed thu hồi lẫn MedWatch;
+    # (2) riêng feed thu hồi: bù mục nằm trong cửa sổ mà RSS (chỉ 20 mục ≈ 3 tuần) đã đẩy ra.
+    _FEED_DOI_CHIEU_BANG = {"fda_recalls", "fda_medwatch"}
+    _VIA_BANG = "fda_bang_thu_hoi"
+
+    def _bang_fda(self) -> Optional[Dict[str, Dict[str, Any]]]:
+        """Bảng thu hồi, hoặc None kèm `ghi_chu_suy_giam`. `self.http` là bản tiêm để kiểm offline ⇒ dùng chính nó."""
+        if not isinstance(self.http, HttpClient):
+            http = self.http
+        else:
+            self.http_bang = self.http_bang or HttpClient(
+                default_headers={"User-Agent": self._ua, "Accept": "application/json"}, cache_ttl=3600)
+            http = self.http_bang
+        try:
+            return bang_thu_hoi_fda(http)
+        except Exception as exc:
+            logger.warning("[%s] không đọc được bảng thu hồi FDA — phân loại lùi về từ khoá, KHÔNG bù mục cũ: %s",
+                           self.name, exc)
+            self.ghi_chu_suy_giam = f"thieu_bang_thu_hoi_fda: {exc}"[:300]
+            return None
+
+    def _ban_ghi_tu_bang(self, m: Dict[str, Any]) -> RawRecord:
+        rec = self._to_record(m["title"], m["url"], m["date"], m["summary"], loai_fda=m["loai"])
+        rec.raw.update({"_via": self._VIA_BANG, "_loai_san_pham_fda": m["loai_san_pham"]})
+        return rec
+
+    def _du_phong_bang_thu_hoi(self, max_results: int, since_date: Optional[str]) -> Optional[List[RawRecord]]:
+        """RSS bị chặn: lấy trọn cửa sổ từ bảng. None = bảng cũng không đọc được (nơi gọi lùi tiếp sang openFDA)."""
+        bang = self._bang_fda()
+        if bang is None:
+            return None
+        muc = thu_hoi_trong_cua_so(bang, since_date)
+        if not muc:
+            self.du_phong_tra_loi_rong = self._VIA_BANG
+        bao_bi_cat(self.name, "bảng thu hồi FDA", len(muc), min(len(muc), max_results), since_date or "")
+        return [self._ban_ghi_tu_bang(m) for m in muc[:max_results]]
+
+    def _doi_chieu_bang_thu_hoi(self, records: List[RawRecord], max_results: int,
+                                since_date: Optional[str]) -> List[RawRecord]:
+        if self.feed.id not in self._FEED_DOI_CHIEU_BANG:
+            return records
+        theo_ma = {ma: r for r in records if (ma := ma_thu_hoi(r.url))}
+        bu_muc_cu = self.feed.id == "fda_recalls"
+        if not theo_ma and not bu_muc_cu:
+            return records                       # MedWatch không có mục thu hồi nào ⇒ khỏi tải bảng
+        bang = self._bang_fda()
+        if bang is None:
+            return records
+        for ma, r in theo_ma.items():
+            m = bang.get(ma)
+            if not m:
+                continue
+            r.raw["_loai_san_pham_fda"] = m["loai_san_pham"]
+            if m["loai"]:
+                self._gan_loai(r, m["loai"])
+        if bu_muc_cu:
+            thieu = [m for m in thu_hoi_trong_cua_so(bang, since_date) if m["ma"] not in theo_ma]
+            con_cho = max(0, max_results - len(records))
+            if thieu:
+                logger.info("[%s] bù %d thu hồi trong cửa sổ mà RSS không còn giữ", self.name, len(thieu))
+                bao_bi_cat(self.name, "bảng thu hồi FDA", len(thieu), min(len(thieu), con_cho), since_date or "")
+            records = records + [self._ban_ghi_tu_bang(m) for m in thieu[:con_cho]]
+        return records
+
+    @staticmethod
+    def _gan_loai(rec: RawRecord, loai: str) -> None:
+        rec.source_type = "drug_safety" if loai == "thuoc" else "safety_other"
+        rec.clinical_area = NHAN_CANH_BAO[loai]
+        rec.raw["_phan_loai"] = loai
 
     # -- Dự phòng openFDA cho feed thu hồi thuốc của FDA (25/09/2026) ------------------------
     # Trang www.fda.gov chặn truy cập tự động CHẬP CHỜN (đo 24–25/09: cùng feed lúc 401 lúc 200).
@@ -350,7 +458,15 @@ class RSSFeedClient(SourceClient):
         elif f.mode == "who_don":
             muc = who_don_lane(self.http, n, since_date, so_ngay=f.window_days or 60)
         elif f.mode == "kcb_vn":
-            muc = kcb_vn_lane(self.http, n, since_date)
+            ghi_chu: List[str] = []
+            muc = kcb_vn_lane(self.http, n, since_date, ghi_chu=ghi_chu)
+            self.ghi_chu_suy_giam = " · ".join(ghi_chu)[:300] or None
+        elif f.mode == "ema_dhpc":
+            muc = ema_dhpc_lane(self.http, n, since_date, so_ngay=f.window_days or 180)
+        elif f.mode == "fda_dsc":
+            muc = fda_dsc_lane(self.http, n, since_date, so_ngay=f.window_days or 120)
+        elif f.mode == "cgd_vn":
+            muc = cgd_vn_lane(self.http, n, since_date, so_ngay=f.window_days or 120)
         else:
             muc = crossref_title_lane(self.http, (f.issn or "").split("|"), f.title_query or "", f.title_regex, n,
                                       since_date, so_ngay=f.window_days or 365, mailto=email)
@@ -391,16 +507,17 @@ class RSSFeedClient(SourceClient):
                 continue
 
             out.append(self._to_record(title, link, pub_date, summary))
-            if len(out) >= max_results:
-                break
+        bao_bi_cat(self.name, self.feed.url, len(out), min(len(out), max_results), since_date or "")
+        out = out[:max_results]
         logger.info("[%s] %d mục từ feed %s", self.name, len(out), self.feed.org)
         return out
 
     def _to_record(self, title: str, url: Optional[str], pub_date: Optional[str],
-                   summary: str) -> RawRecord:
+                   summary: str, loai_fda: Optional[str] = None) -> RawRecord:
         if self.feed.kind == "drug_safety":
-            # Phân loại TỪNG MỤC, không gắn nhãn cả feed (vá 13/08/2026).
-            loai = phan_loai_canh_bao(title, url or "", summary)
+            # Phân loại TỪNG MỤC, không gắn nhãn cả feed (vá 13/08/2026). Lane DHPC/DSC/DI&ADR chỉ có thuốc người.
+            loai = ("thuoc" if self.feed.mode in ("ema_dhpc", "fda_dsc", "cgd_vn")
+                    else phan_loai_canh_bao(title, url or "", summary, loai_fda))
             return RawRecord(
                 source=self.name,
                 source_type="drug_safety" if loai == "thuoc" else "safety_other",

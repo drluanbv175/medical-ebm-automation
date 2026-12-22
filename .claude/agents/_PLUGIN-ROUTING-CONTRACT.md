@@ -38,7 +38,7 @@
 | Viết bản thảo | `viet-ban-thao` | `scientific-writing` | Worker không xác nhận authorship/COI/AI |
 | Bình duyệt | `binh-duyet` | (không worker plugin — owner tự làm) | Worker không phải chữ ký phản biện độc lập G8 |
 | An toàn kê đơn | `ke-don-an-toan` | `ke-don-an-toan-benh-man` | Dừng Cổng A; bác sĩ quyết định |
-| Xây phần mềm | workflow kỹ thuật của repo | `claude-code-harness` | Worker kỹ thuật không sở hữu quyết định y khoa/nghiên cứu |
+| Xây phần mềm | workflow kỹ thuật của repo | (không worker plugin — owner tự làm) | Worker kỹ thuật không sở hữu quyết định y khoa/nghiên cứu |
 | Cỡ mẫu / power (cổng **G3**) | `co-mau-nghien-cuu` → `run_g3_auto.py` + `g3_quality_gate.py` | `calc-sample-size`, `sample-size-power-calculator`, `sample-size-and-power-planning-assistant` | **5 skill plugin tự nhận làm được.** Worker chỉ ra con số nháp; N của đề tài thật phải qua cổng G3 — effect size KHÔNG NGUỒN thì cổng chặn, đó là thiết kế |
 | Nộp bài · COI · khai AI (cổng **G9**) | `nop-bai-phan-hoi` + `g9_quality_gate.py` | `fill-icmje-coi`, `find-journal`, `cover-letter-drafter`, `target-journal-matcher` | **7 skill plugin tự nhận làm được.** Worker soạn nháp; khai COI và khai dùng AI là lời TỰ KHAI có chữ ký của chủ nhiệm, worker không ký thay |
 | Khử định danh · PII (cổng **G5**) | `quan-ly-du-lieu` + luật KHÔNG PII | `deidentify-a-dataset`, `deidentifying-clinical-text`, `auditing-deidentification-runs` | **6 skill plugin tự nhận làm được — nhóm nguy hiểm nhất.** Dữ liệu bệnh nhân KHÔNG được rời máy; worker chạy cục bộ thì được dùng, nhưng quyết định «đã đủ khử định danh để phát hành» thuộc chủ |
@@ -46,16 +46,13 @@
 ## 2b. Worker CÓ HỢP ĐỒNG bổ sung 16/08/2026 (bác sĩ duyệt phương án B — «plugin thành worker chính thức»)
 
 Bối cảnh số đo: 846 skill plugin chỉ 53 lượt gọi/2712 phiên trong khi MCP 2528 lượt — plugin
-trước nay chỉ bị CHẶN khỏi việc có cổng, chưa được DÙNG chủ động. Ba cụm dưới đây được khai
-chính danh vào `plugin_ownership_registry.json`; mọi bất biến mục 1 giữ nguyên (owner hợp nhất,
+trước nay chỉ bị CHẶN khỏi việc có cổng, chưa được DÙNG chủ động. Ngày 16/08 khai ba cụm; hai cụm
+meta-pipe và pubmed-search đã gỡ 22/12/2026, còn một cụm dưới đây trong `plugin_ownership_registry.json`; mọi bất biến mục 1 giữ nguyên (owner hợp nhất,
 đầu ra qua `tham-dinh-dau-ra`, trích dẫn từ worker PHẢI qua `check_citation_retraction` + sổ
 xác minh trước khi vào kho):
 
 | Cụm worker mới | Chủ | Phạm vi | Ghi chú |
 |---|---|---|---|
-| **meta-pipe từng bước** (`ma-search-bibliography` · `ma-screening-quality` · `ma-meta-analysis`) | `tong-quan-y-van` / `meta-phan-tich` | SEARCH_PLAN · SCREENING_DRAFT · SYNTHESIS_DRAFT, `pipeline_step_worker` | CỐ Ý không khai `ma-end-to-end` làm worker — nó tự điều phối trọn chuỗi nên dễ tranh owner; bác sĩ gọi đích danh thì vẫn chạy DƯỚI owner, không thay owner |
-| **pubmed-search MCP** (`pubmed-quick-search` · `pubmed-systematic-search`) | `tra-cuu-chung-cu` / `thu-thu-tai-lieu` | DISCOVERY · METADATA · SEARCH_PLAN | Chính danh hoá đường tra dùng nhiều nhất kho (1322 lượt); kết quả tra vẫn qua thứ bậc nguồn của owner· ĐÃ CANARY 16/08/2026: lượt unified_search thật đầu tiên (GONB-migraine-ED) trả đúng AHS 2025 đang dùng + phát hiện RCT 2025 mới (PMID 41100185) làm ứng viên — dây worker→owner→candidate hoạt động |
-
 | Bioinformatics chuyên sâu | `specialist-escalation` | Bio Research | Ngoài vùng phủ lõi; cần chuyên gia phù hợp |
 
 Chi tiết allowlist từng worker/stage nằm trong JSON canonical, không sao chép lại vào agent.
@@ -64,14 +61,18 @@ Plugin aipoch (8 planner đặc thù ở G0–G1) ĐÃ GỠ 24/10/2026 theo bác
 
 Plugin academic-research-skills (11 lệnh `ars-*` ở G0/G1/G7/G8/G9), openmed-skills và medsci-project ĐÃ GỠ 13/12/2026 theo
 bác sĩ («Đồng ý bỏ cả ba và xoá sạch để giải phóng dung lượng») — ARS 0 lượt gọi từ 03/08/2026, openmed/medsci 0 lượt
-từ trước tới nay; registry không còn ba provider này. Các dòng bảng trên mà owner không còn worker plugin thì owner tự làm.
+từ trước tới nay; registry không còn ba provider này.
+
+Plugin claude-code-harness, humanizer, meta-pipe và pubmed-search ĐÃ GỠ 22/12/2026 theo bác sĩ («5 plugin chưa cài không có
+dùng và không cần thì loại bỏ cho tôi») — đo trên bản ghi phiên Mac: 2 · 1 · 1 · 0 lượt gọi skill, lần cuối 23/08/2026.
+MÁY CHỦ MCP `pubmed-search` (khai ở `.mcp.json`, 87 lượt gọi) là thứ KHÁC plugin cùng tên và GIỮ NGUYÊN. Plugin thứ năm,
+cochrane, chỉ thôi bắt buộc cài (14 lượt gọi thật tới 08/10/2026): hướng dẫn §2quater của `_CONNECTOR-CHUNG-CU.md` còn hiệu lực. Các dòng bảng trên mà owner không còn worker plugin thì owner tự làm.
 
 ### 2-bis. Provider biết đến nhưng chưa bind worker (rà 2026-09-01)
 
-Registry chỉ còn ba provider `unbound_providers`: `mattpocock-skills`, `humanizer`, `healthcare`
-(`openmed-skills`, `medsci-project` đã gỡ 13/12/2026). Meta-pipe và PubMed đã có binding
-chính danh tại mục 2b nên CẤM đồng thời nằm trong danh sách unbound; verifier phải fail khi
-một provider vừa bound vừa unbound.
+Registry chỉ còn hai provider `unbound_providers`: `mattpocock-skills`, `healthcare`
+(`openmed-skills`, `medsci-project` đã gỡ 13/12/2026, `humanizer` gỡ 22/12/2026). Provider đã có
+binding CẤM đồng thời nằm trong danh sách unbound; verifier phải fail khi một provider vừa bound vừa unbound.
 
 Provider unbound vẫn có thể hiện trong runtime nhưng không được tự chen vào capability có cổng.
 Muốn dùng làm worker chính thức phải thêm binding có owner, stage và điều kiện chọn rõ ràng vào

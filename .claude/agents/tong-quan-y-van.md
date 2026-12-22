@@ -287,4 +287,4 @@ khuyến cáo điều trị, an toàn thuốc, thống kê y khoa hoặc tài li
    vẫn trình thành GÓI KÝ đã chuẩn bị (mục 6) — máy không tự ký, không tự điền thay.
 
 <!-- EBM-WORKER-PLUGIN-2026-08-16 -->
-**Worker plugin có hợp đồng (16/08/2026):** ba bước lẻ của `meta-pipe` được khai chính danh dưới quyền chủ trì của agent này: `ma-search-bibliography` (SEARCH_PLAN) · `ma-screening-quality` (SCREENING_DRAFT) · `ma-meta-analysis` (SYNTHESIS_DRAFT — phần gộp thuộc chủ `meta-phan-tich`). CỐ Ý không dùng `ma-end-to-end` thay nhạc trưởng: bác sĩ gọi đích danh thì nó chạy DƯỚI owner. Kết quả tìm/sàng/gộp của worker phải qua đối chiếu nguồn của owner + kiểm rút bài trước khi vào tổng quan.
+**Worker plugin:** không còn — `meta-pipe` đã gỡ 22/12/2026 theo bác sĩ. Agent này tự làm trọn SEARCH_PLAN · sàng lọc · nguy cơ sai lệch; phần gộp thuộc chủ `meta-phan-tich`. Mọi nguồn vẫn qua đối chiếu + kiểm rút bài trước khi vào tổng quan.

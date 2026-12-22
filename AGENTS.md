@@ -28,11 +28,11 @@ PM                    Claude Code (Worker)
     |  1. Request work      |
     |---------------------->|
     |                       | 2. Plan -> implement -> commit
-    |                       |    (/harness-plan -> /harness-work)
+    |                       |    (Plans.md -> branch -> PR)
     |  3. Completion report |
     |<----------------------|
     | 4. Review and release |
-    |    (/harness-review)  |
+    |    (PR + quality gate)|
     |                       |
 ```
 

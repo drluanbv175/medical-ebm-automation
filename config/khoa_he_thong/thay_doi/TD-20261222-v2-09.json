@@ -1,0 +1,32 @@
+{
+ "ma": "TD-20261222-v2-09",
+ "phien_ban": 2,
+ "luc": "2026-12-22T01:44:12Z",
+ "ly_do": "An toàn thuốc: nối EMA DHPC và FDA Drug Safety Communications; loại sản phẩm lấy từ nhãn của FDA thay cho đoán từ khoá; bù thu hồi RSS đã đẩy ra và nở trần số mục theo cửa sổ vì engine chạy theo tháng",
+ "tep": [
+  "app/reports/alert_digest.py",
+  "app/services/ingestion.py",
+  "app/services/pipeline.py",
+  "app/sources/authority.py",
+  "app/sources/feeds.py",
+  "app/sources/rss_feed.py",
+  "app/sources/safety_lanes.py",
+  "config/dot_bien/an-toan-thuoc-ema-loai-san-pham-20261222.json",
+  "tests/test_an_toan_thuoc_ema_va_loai_san_pham_20261222.py",
+  "tests/test_fda_recalls_openfda_du_phong_20260925.py",
+  "tests/test_lane_moc_xuat_hien_20260930.py",
+  "tests/test_rss_feed_crossref_mode.py",
+  "docs/NGUON-CHUNG-CU-CHI-TIET.md"
+ ],
+ "can_cu": [
+  {
+   "loai": "pr",
+   "gia_tri": "an-toan-thuoc-ema-loai-san-pham-20261222"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

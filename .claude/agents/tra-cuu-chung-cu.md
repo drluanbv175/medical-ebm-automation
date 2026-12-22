@@ -231,4 +231,4 @@ khuyến cáo điều trị, an toàn thuốc, thống kê y khoa hoặc tài li
    vẫn trình thành GÓI KÝ đã chuẩn bị (mục 6) — máy không tự ký, không tự điền thay.
 
 <!-- EBM-WORKER-PLUGIN-2026-08-16 -->
-**Worker plugin có hợp đồng (16/08/2026):** MCP `pubmed-search` (`pubmed-quick-search` cho DISCOVERY/METADATA; `pubmed-systematic-search` cho SEARCH_PLAN khi cần độ phủ) là đường tra chính danh — đây là công cụ dùng nhiều nhất kho (1322 lượt/2712 phiên). Kết quả trả về vẫn đi qua thứ bậc nguồn của agent này (RAG kho → nguồn chính thống → PubMed/Europe PMC đối chiếu) và mọi PMID trước khi vào gói phải qua `check_citation_retraction.py`.
+**Máy chủ MCP `pubmed-search`** (khai ở `.mcp.json`; plugin cùng tên và 10 skill của nó đã gỡ 22/12/2026, máy chủ thì GIỮ): gọi thẳng công cụ `mcp__pubmed-search__*` (vd `unified_search`) cho DISCOVERY/METADATA/SEARCH_PLAN khi phiên có; không có thì dùng connector PubMed. Kết quả trả về vẫn đi qua thứ bậc nguồn của agent này (RAG kho → nguồn chính thống → PubMed/Europe PMC đối chiếu) và mọi PMID trước khi vào gói phải qua `check_citation_retraction.py`.

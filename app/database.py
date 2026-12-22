@@ -41,6 +41,15 @@ def get_session_factory():
     return _SessionLocal
 
 
+def dat_lai_engine() -> None:
+    """Đóng mọi kết nối và quên engine hiện có — lần gọi sau dựng lại theo `settings.database_url` lúc đó."""
+    global _engine, _SessionLocal
+    if _engine is not None:
+        _engine.dispose()
+    _engine = None
+    _SessionLocal = None
+
+
 def init_db() -> None:
     """Tạo bảng nếu chưa tồn tại + migration nhẹ. An toàn khi gọi lại nhiều lần."""
     # import để đăng ký model vào metadata

@@ -1,0 +1,285 @@
+{
+ "ghi_chu": "PR an toàn thuốc 22/12/2026 (phần báo cáo tuần): chỉ mục mới về thuốc ngoại trú, đủ FDA · EMA · MHRA · Bộ Y tế; nguồn không quét được phải nói ra; không mục nào rơi giữa hai kỳ.",
+ "dot_bien": [
+  {
+   "ma": "NT-DI-TRUYEN",
+   "chot": "[lọc] «di truyền» không phải truyền dịch",
+   "tep": "app/reports/an_toan_thuoc_ngoai_tru.py",
+   "cu": "r\"gây mê|gây tê|hồi sức",
+   "moi": "r\"truyền|gây mê|gây tê|hồi sức",
+   "test": "tests/test_an_toan_thuoc_ngoai_tru_20261222.py"
+  },
+  {
+   "ma": "NT-TAINTED",
+   "chot": "[lọc] hàng trộn thuốc «tainted with»",
+   "tep": "app/reports/an_toan_thuoc_ngoai_tru.py",
+   "cu": "|\\btainted with\\b|\"",
+   "moi": "|\"",
+   "test": "tests/test_an_toan_thuoc_ngoai_tru_20261222.py"
+  },
+  {
+   "ma": "NT-CO-CHUA",
+   "chot": "[lọc] «Product contains <hoạt chất ẩn>»",
+   "tep": "app/reports/an_toan_thuoc_ngoai_tru.py",
+   "cu": "(chua and _HOAT_CHAT_AN.search(chua.group(1)))",
+   "moi": "False",
+   "test": "tests/test_an_toan_thuoc_ngoai_tru_20261222.py"
+  },
+  {
+   "ma": "NT-CHUA-THUOC-THAT",
+   "chot": "[lọc] «products contain» thuốc thật không phải trộn",
+   "tep": "app/reports/an_toan_thuoc_ngoai_tru.py",
+   "cu": "(chua and _HOAT_CHAT_AN.search(chua.group(1)))",
+   "moi": "bool(chua)",
+   "test": "tests/test_an_toan_thuoc_ngoai_tru_20261222.py"
+  },
+  {
+   "ma": "NT-TIEU-DE-TRUOC",
+   "chot": "[lọc] tiêu đề quyết trước tóm tắt",
+   "tep": "app/reports/an_toan_thuoc_ngoai_tru.py",
+   "cu": "for chu in (ten, f\"{ten} {than}\"):",
+   "moi": "for chu in (f\"{ten} {than}\",):",
+   "test": "tests/test_an_toan_thuoc_ngoai_tru_20261222.py"
+  },
+  {
+   "ma": "NT-TIEM-NHA",
+   "chot": "[lọc] thuốc tiêm tự dùng ở nhà là ngoại trú",
+   "tep": "app/reports/an_toan_thuoc_ngoai_tru.py",
+   "cu": "    if m:\n        return NGOAI_TRU, m.group(1).lower()\n    dang_nha",
+   "moi": "    if False:\n        return NGOAI_TRU, m.group(1).lower()\n    dang_nha",
+   "test": "tests/test_an_toan_thuoc_ngoai_tru_20261222.py"
+  },
+  {
+   "ma": "NT-BENH-VIEN",
+   "chot": "[lọc] dạng tiêm truyền là thuốc bệnh viện",
+   "tep": "app/reports/an_toan_thuoc_ngoai_tru.py",
+   "cu": "    if m or dang_vien:",
+   "moi": "    if False:",
+   "test": "tests/test_an_toan_thuoc_ngoai_tru_20261222.py"
+  },
+  {
+   "ma": "NT-L04",
+   "chot": "[lọc] L04 không đoán là ngoại trú",
+   "tep": "app/reports/an_toan_thuoc_ngoai_tru.py",
+   "cu": "\"J07\", \"L02\", \"M\"",
+   "moi": "\"J07\", \"L02\", \"L04\", \"M\"",
+   "test": "tests/test_an_toan_thuoc_ngoai_tru_20261222.py"
+  },
+  {
+   "ma": "NT-ATC-VIEN",
+   "chot": "[lọc] ATC ung thư là bệnh viện",
+   "tep": "app/reports/an_toan_thuoc_ngoai_tru.py",
+   "cu": "\"L01\", \"L03\"",
+   "moi": "\"L03\"",
+   "test": "tests/test_an_toan_thuoc_ngoai_tru_20261222.py"
+  },
+  {
+   "ma": "NT-DANH-MUC",
+   "chot": "[xanh giả] danh mục thiếu phải ném",
+   "tep": "app/reports/an_toan_thuoc_ngoai_tru.py",
+   "cu": "    if len(hoat_chat) < 100 or",
+   "moi": "    if False and len(hoat_chat) < 100 or",
+   "test": "tests/test_an_toan_thuoc_ngoai_tru_20261222.py"
+  },
+  {
+   "ma": "NT-LOI-CL",
+   "chot": "[trình bày] lỗi chất lượng vào nhóm lô",
+   "tep": "app/reports/an_toan_thuoc_ngoai_tru.py",
+   "cu": "r\"quality defect\"",
+   "moi": "r\"khong-co\"",
+   "test": "tests/test_an_toan_thuoc_ngoai_tru_20261222.py"
+  },
+  {
+   "ma": "NT-CUA-SO",
+   "chot": "[không rơi giữa hai kỳ] phủ ngày báo cáo trước",
+   "tep": "app/reports/an_toan_thuoc_ngoai_tru.py",
+   "cu": "(hom_nay - max(truoc)).days + 1",
+   "moi": "(hom_nay - max(truoc)).days",
+   "test": "tests/test_an_toan_thuoc_ngoai_tru_20261222.py"
+  },
+  {
+   "ma": "NT-CUA-SO-NAY",
+   "chot": "[không rơi] báo cáo cùng ngày không thu hẹp cửa sổ",
+   "tep": "app/reports/an_toan_thuoc_ngoai_tru.py",
+   "cu": "if d and d < hom_nay:",
+   "moi": "if d:",
+   "test": "tests/test_an_toan_thuoc_ngoai_tru_20261222.py"
+  },
+  {
+   "ma": "NT-DA-BAO-NAY",
+   "chot": "[không rơi] chạy lại trong ngày không mất mục",
+   "tep": "app/reports/an_toan_thuoc_ngoai_tru.py",
+   "cu": "isinstance(v, str) and v < ngay",
+   "moi": "isinstance(v, str) and v <= ngay",
+   "test": "tests/test_an_toan_thuoc_ngoai_tru_20261222.py"
+  },
+  {
+   "ma": "NT-MOI-NHAT",
+   "chot": "[nguồn] lấy lần quét mới nhất",
+   "tep": "app/reports/an_toan_thuoc_ngoai_tru.py",
+   "cu": "r.run_at > cu.run_at",
+   "moi": "r.run_at < cu.run_at",
+   "test": "tests/test_an_toan_thuoc_ngoai_tru_20261222.py"
+  },
+  {
+   "ma": "NT-HONG",
+   "chot": "[xanh giả] nguồn lỗi không phải đọc được",
+   "tep": "app/reports/an_toan_thuoc_ngoai_tru.py",
+   "cu": "doc_duoc = [r for r in co if r.status in (\"ok\", \"degraded\")]",
+   "moi": "doc_duoc = list(co)",
+   "test": "tests/test_an_toan_thuoc_ngoai_tru_20261222.py"
+  },
+  {
+   "ma": "NT-DA-BAO",
+   "chot": "[lặp] mục đã nêu kỳ trước không nêu lại",
+   "tep": "app/reports/safety_reports.py",
+   "cu": "        if khoa in da_bao:",
+   "moi": "        if False:",
+   "test": "tests/test_an_toan_thuoc_ngoai_tru_20261222.py"
+  },
+  {
+   "ma": "NT-NGOAI-THUOC",
+   "chot": "[lọc] thiết bị, thực phẩm chỉ đếm",
+   "tep": "app/reports/safety_reports.py",
+   "cu": "        if nhan:\n            ngoai_thuoc",
+   "moi": "        if False:\n            ngoai_thuoc",
+   "test": "tests/test_an_toan_thuoc_ngoai_tru_20261222.py"
+  },
+  {
+   "ma": "NT-GOP",
+   "chot": "[trùng] ưu tiên tên thông cáo gốc",
+   "tep": "app/reports/safety_reports.py",
+   "cu": "(cu[\"tu_bang\"] and not dong[\"tu_bang\"])",
+   "moi": "False",
+   "test": "tests/test_an_toan_thuoc_ngoai_tru_20261222.py"
+  },
+  {
+   "ma": "NT-LIVE",
+   "chot": "[xanh giả] chỉ dòng nhật ký live",
+   "tep": "app/reports/safety_reports.py",
+   "cu": ", SourceLog.mode == \"live\"",
+   "moi": ", SourceLog.mode != \"khong\"",
+   "test": "tests/test_an_toan_thuoc_ngoai_tru_20261222.py"
+  },
+  {
+   "ma": "NT-KY",
+   "chot": "[xanh giả] chỉ dòng nhật ký trong kỳ",
+   "tep": "app/reports/safety_reports.py",
+   "cu": "SourceLog.run_at >= loc.moc_ky(so_ngay), ",
+   "moi": "SourceLog.run_at >= loc.moc_ky(9999), ",
+   "test": "tests/test_an_toan_thuoc_ngoai_tru_20261222.py"
+  },
+  {
+   "ma": "NT-DAI-DO",
+   "chot": "[xanh giả] nêu nơi chưa quét được",
+   "tep": "app/reports/safety_reports.py",
+   "cu": "    if thieu:",
+   "moi": "    if False:",
+   "test": "tests/test_an_toan_thuoc_ngoai_tru_20261222.py"
+  },
+  {
+   "ma": "NT-KHONG-LIVE",
+   "chot": "[xanh giả] kỳ không có lượt thật phải nói",
+   "tep": "app/reports/safety_reports.py",
+   "cu": "if data.get(\"co_live\") is False:",
+   "moi": "if False:",
+   "test": "tests/test_an_toan_thuoc_ngoai_tru_20261222.py"
+  },
+  {
+   "ma": "NT-CHI-LIVE",
+   "chot": "[dữ liệu mẫu] có lượt thật thì chỉ lấy lượt thật",
+   "tep": "app/reports/safety_reports.py",
+   "cu": "chi_live=co_live",
+   "moi": "chi_live=False",
+   "test": "tests/test_an_toan_thuoc_ngoai_tru_20261222.py"
+  },
+  {
+   "ma": "NT-CHUA-RO",
+   "chot": "[an toàn] mục chưa phân loại vẫn in ra",
+   "tep": "app/reports/safety_reports.py",
+   "cu": "    if chua_ro:",
+   "moi": "    if False:",
+   "test": "tests/test_an_toan_thuoc_ngoai_tru_20261222.py"
+  },
+  {
+   "ma": "NT-HAN-SO",
+   "chot": "[sổ] mục quá hạn rời sổ đã báo",
+   "tep": "app/reports/safety_reports.py",
+   "cu": "if v >= han}",
+   "moi": "}",
+   "test": "tests/test_an_toan_thuoc_ngoai_tru_20261222.py"
+  },
+  {
+   "ma": "NT-SO-GIU",
+   "chot": "[sổ] kỳ sau giữ mục đã báo trước đó",
+   "tep": "app/reports/safety_reports.py",
+   "cu": "da_bao = {k: v for k, v in data[\"da_bao\"].items() if v >= han}",
+   "moi": "da_bao = {}",
+   "test": "tests/test_an_toan_thuoc_ngoai_tru_20261222.py"
+  },
+  {
+   "ma": "VN-LOC",
+   "chot": "[Việt Nam] bỏ tin không phải thu hồi/cảnh báo",
+   "tep": "app/sources/safety_lanes.py",
+   "cu": "if trong_nuoc and not _RE_CGD_CANH_BAO",
+   "moi": "if False and not _RE_CGD_CANH_BAO",
+   "test": "tests/test_an_toan_thuoc_ngoai_tru_20261222.py"
+  },
+  {
+   "ma": "VN-KHUON",
+   "chot": "[xanh giả] trang đổi khuôn phải ném",
+   "tep": "app/sources/safety_lanes.py",
+   "cu": "            if trang == 1 and not tin:",
+   "moi": "            if False:",
+   "test": "tests/test_an_toan_thuoc_ngoai_tru_20261222.py"
+  },
+  {
+   "ma": "VN-MOC",
+   "chot": "[Việt Nam] tin cũ hơn mốc không lấy",
+   "tep": "app/sources/safety_lanes.py",
+   "cu": "if not t[\"date\"] or t[\"date\"] >= tu:",
+   "moi": "if True:",
+   "test": "tests/test_an_toan_thuoc_ngoai_tru_20261222.py"
+  },
+  {
+   "ma": "VN-NGAY",
+   "chot": "[Việt Nam] tin nổi bật lấy ngày ở trang chi tiết",
+   "tep": "app/sources/safety_lanes.py",
+   "cu": "t[\"date\"] = _ngay_chi_tiet_cgd(http, t[\"url\"])",
+   "moi": "pass",
+   "test": "tests/test_an_toan_thuoc_ngoai_tru_20261222.py"
+  },
+  {
+   "ma": "VN-DUNG",
+   "chot": "[Việt Nam] phủ tới mốc thì dừng",
+   "tep": "app/sources/safety_lanes.py",
+   "cu": "if not co_ngay or min(co_ngay) < tu:",
+   "moi": "if False:",
+   "test": "tests/test_an_toan_thuoc_ngoai_tru_20261222.py"
+  },
+  {
+   "ma": "VN-TRANG-2",
+   "chot": "[Việt Nam] đọc tiếp trang sau",
+   "tep": "app/sources/safety_lanes.py",
+   "cu": "if not co_ngay or min(co_ngay) < tu:",
+   "moi": "if True:",
+   "test": "tests/test_an_toan_thuoc_ngoai_tru_20261222.py"
+  },
+  {
+   "ma": "VN-GHI-CHU",
+   "chot": "[sức khoẻ] ghi chú nói không có nguồn bù",
+   "tep": "app/services/ingestion.py",
+   "cu": "\"feed_cgd_vn\": \"NOT_COVERED_ELSEWHERE\"",
+   "moi": "\"feed_cgd_vn\": \"COVERED_BY_MHRA_AND_OPENFDA\"",
+   "test": "tests/test_an_toan_thuoc_ngoai_tru_20261222.py"
+  },
+  {
+   "ma": "VN-NOI",
+   "chot": "[Việt Nam] nối lane vào bộ quét",
+   "tep": "app/sources/rss_feed.py",
+   "cu": "elif f.mode == \"cgd_vn\":",
+   "moi": "elif f.mode == \"khong\":",
+   "test": "tests/test_an_toan_thuoc_ngoai_tru_20261222.py"
+  }
+ ]
+}

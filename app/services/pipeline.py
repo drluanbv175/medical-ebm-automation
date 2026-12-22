@@ -25,6 +25,7 @@ from app.services.ingestion import ingest_all
 from app.services.normalization import lan_co_rut_bai_trong_nhom, normalize
 from app.services.synthesis import synthesize
 from app.sources.base import RawRecord
+from app.sources.safety_lanes import TIEN_TO_BANG
 from app.utils.logging_config import get_logger
 
 logger = get_logger(__name__)
@@ -294,6 +295,14 @@ def _upsert(session, item: Dict, is_primary: bool, run_id: Optional[int] = None)
     if not existing and not (item.get("doi") or item.get("pmid") or item.get("nct_id")):
         # Không có định danh mạnh: khớp theo source + title để tránh nhân bản mỗi lần chạy.
         existing = q.filter(EvidenceItem.title == item["title"]).first()
+    giu_ban_goc: tuple = ()
+    if not existing and item.get("study_type") == "regulatory_alert" and item.get("url"):
+        # 22/12/2026: cùng một thu hồi FDA có thể vào từ RSS (http://, tiêu đề thông cáo) rồi lượt sau từ bảng JSON
+        # (https://, tiêu đề dựng) ⇒ khớp theo URL để không nhân đôi. Bản dựng từ bảng KHÔNG ghi đè tiêu đề/tóm tắt gốc.
+        duoi = str(item["url"]).split("://", 1)[-1]
+        existing = q.filter(EvidenceItem.url.in_([f"https://{duoi}", f"http://{duoi}"])).first()
+        if existing and str(item.get("title") or "").startswith(TIEN_TO_BANG):
+            giu_ban_goc = ("title", "abstract", "safety_signal")
 
     payload = {k: v for k, v in item.items() if not k.startswith("_")}
     payload["is_primary_record"] = is_primary
@@ -301,7 +310,7 @@ def _upsert(session, item: Dict, is_primary: bool, run_id: Optional[int] = None)
 
     if existing:
         for k, v in payload.items():
-            if hasattr(existing, k):
+            if hasattr(existing, k) and k not in giu_ban_goc:
                 setattr(existing, k, v)
         # Đã thấy lại ở lần chạy này; GIỮ NGUYÊN first_seen_run_id (không phải "mới").
         if run_id is not None:
