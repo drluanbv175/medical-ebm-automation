@@ -75,7 +75,7 @@ _DEFAULT_PROFILE: Dict = {
 # trang mới; danh mục chữ viết tắt và danh mục bảng trình bày theo bảng không viền.
 # Bật bằng `markdown_to_docx(…, khuon_bvqy175=True)`.
 HO_SO_KHUON_BVQY175: Dict = {
-    "key": "khuon_bvqy175", "label": "Khuôn đề cương đề tài cấp bệnh viện (BVQY175)",
+    "key": "khuon_bvqy175", "cot_theo_noi_dung": True, "label": "Khuôn đề cương đề tài cấp bệnh viện (BVQY175)",
     "font": FONT, "body_pt": 14, "body_line_spacing": 1.5,
     "page_width_cm": 21.0, "page_height_cm": 29.7,
     "left_margin_cm": 3.5, "right_margin_cm": 2.0, "top_margin_cm": 3.0, "bottom_margin_cm": 3.0,
@@ -961,9 +961,53 @@ def do_rong_cot_theo_noi_dung(rows, ncols: int, tong: int = CONTENT_WIDTH_TWIPS)
     return rong
 
 
+_LE_O_TWIPS = 240  # lề trái + phải của ô
+COT_HEP = 2800  # cột hẹp hơn mức này (khoảng 5 cm) căn trái: căn đều sẽ giãn chữ thành khoảng trống
+
+
+def _rong_chu(chu: str) -> int:
+    """Bề rộng (twips) của một đoạn chữ trong ô bảng: Times New Roman đậm cỡ 13, ước theo loại ký tự (chữ hoa rộng)."""
+    return sum(260 if k in "…—☐☑☒" else 195 if k.isupper() or k in "mw%≥≤±" else 90 if k in "iltjfr.,:;()[]/|'- "
+               else 137 for k in chu)
+
+
+def do_rong_cot_de_cuong(rows, ncols: int, tong: int = CONTENT_WIDTH_TWIPS) -> List[int]:
+    """Độ rộng cột (twips) cho bảng của đề cương nộp: cột ngắn (STT, n, p) chỉ rộng vừa chữ, phần còn lại chia cho cột
+    dài theo căn bậc hai lượng chữ. Không cột nào hẹp hơn từ dài nhất của nó (từ không bị bẻ giữa chừng); bảng có quá
+    nhiều từ dài thì chỉ thu hẹp cột rộng nhất. Ô chờ ghi số («…») giữ chỗ cho bảy ký tự, đủ ghi «< 0,001» hay
+    «312/400»; cột trống hoàn toàn giữ chỗ viết tay. Tổng = `tong`.
+
+    22/12/2026: mọi cột từng chia đều nên cột STT rộng bằng cột nội dung, bảng dài thêm nhiều trang.
+    """
+    o = [[_strip_md(r[c]) if c < len(r) else "" for r in rows] for c in range(ncols)]
+    o = [cot if any(cot[1:]) else cot + ["0 " * 14] for cot in o]  # cột để trống là chỗ viết tay (họ tên, chữ ký)
+    tu = [[_rong_chu(w) for x in cot for w in re.split(r"\s+|(?<=[–-])", re.sub(r"[…/]*…[…/]*", "0" * 7, x))]
+          for cot in o]
+    san = [_LE_O_TWIPS + max(w, default=0) for w in tu]
+    san = [max(_LE_O_TWIPS + _rong_chu("00"), w) for w in san]  # ô đánh dấu ☐ vẫn đủ chỗ đặt bút
+    while sum(san) > tong:  # hạ dần cột rộng nhất xuống bằng cột rộng nhì
+        rong = max(san)
+        nhat = [c for c in range(ncols) if san[c] == rong]
+        nhi = max((w for w in san if w < rong), default=0)
+        moi = max(nhi, rong - -(-(sum(san) - tong) // len(nhat)))
+        for c in nhat:
+            san[c] = moi
+    tran = [max(san[c], _LE_O_TWIPS + max(map(_rong_chu, o[c]), default=0)) for c in range(ncols)]
+    can = [max(1.0, sum(map(len, cot)) ** 0.5) for cot in o]
+    kq, con = list(san), set(range(ncols))
+    while con and tong - sum(kq) >= len(con):
+        du, tong_can = tong - sum(kq), sum(can[c] for c in con)
+        for c in sorted(con):
+            kq[c] = min(tran[c], kq[c] + int(du * can[c] / tong_can))
+        con = {c for c in con if kq[c] < tran[c]}
+    kq[max(range(ncols), key=lambda c: can[c])] += tong - sum(kq)  # phần lẻ và phần thừa vào cột nhiều chữ nhất
+    return kq
+
+
 def _add_table(doc, rows):
     from docx.enum.table import WD_CELL_VERTICAL_ALIGNMENT, WD_TABLE_ALIGNMENT
     from docx.enum.text import WD_ALIGN_PARAGRAPH as A
+    from docx.oxml import OxmlElement
     from docx.shared import Twips
 
     ncols = max(len(r) for r in rows)
@@ -975,8 +1019,13 @@ def _add_table(doc, rows):
     except KeyError:
         pass
     gon = bool((_active_profile or {}).get("table_compact"))
+    theo_chu = not gon and bool((_active_profile or {}).get("cot_theo_noi_dung"))
     if gon:
         rong_cot = do_rong_cot_theo_noi_dung(rows, ncols)
+        for c, w in enumerate(rong_cot):
+            table.columns[c].width = Twips(w)
+    elif theo_chu:
+        rong_cot = do_rong_cot_de_cuong(rows, ncols)
         for c, w in enumerate(rong_cot):
             table.columns[c].width = Twips(w)
     else:
@@ -984,6 +1033,8 @@ def _add_table(doc, rows):
     if table.rows:
         _repeat_header_row(table.rows[0])
     for r, row in enumerate(rows):
+        if theo_chu:  # một hàng không bị cắt đôi giữa hai trang
+            table.rows[r]._tr.get_or_add_trPr().append(OxmlElement("w:cantSplit"))
         for c in range(ncols):
             cell = table.cell(r, c)
             cell.vertical_alignment = WD_CELL_VERTICAL_ALIGNMENT.TOP
@@ -997,7 +1048,9 @@ def _add_table(doc, rows):
                 _spacing(p, before=0, after=0, line=1.15, align=A.CENTER if r == 0 else A.LEFT)
             else:
                 _spacing(p, before=2, after=2, line=1.15,
-                         align=A.CENTER if r == 0 else A.JUSTIFY)
+                         align=A.CENTER if r == 0 else A.LEFT if theo_chu and rong_cot[c] < COT_HEP else A.JUSTIFY)
+                # Bảng ngắn (khối ký phiếu đồng ý) đi trọn trên một trang.
+                p.paragraph_format.keep_with_next = (theo_chu and len(rows) <= 6 and r < len(rows) - 1) or None
             _add_inline_runs(p, row[c] if c < len(row) else "",
                              size=TABLE_PT, bold=(r == 0))
     return table
