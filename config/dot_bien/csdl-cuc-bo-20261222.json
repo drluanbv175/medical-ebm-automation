@@ -1,0 +1,117 @@
+{
+ "ghi_chu": "Lượt quét ghi CSDL trên đĩa máy rồi trả về OneDrive (22/12/2026)",
+ "dot_bien": [
+  {
+   "ma": "CSDL-KHONG-LAY-RA",
+   "chot": "[CSDL cục bộ] run.py live-update đi qua phiên cục bộ",
+   "tep": "run.py",
+   "cu": "            with phien_ghi_cuc_bo(settings):   # CSDL trong OneDrive ⇒ ghi trên đĩa máy, xong mới trả về\n",
+   "moi": "            if settings:\n",
+   "test": "tests/test_csdl_cuc_bo_20261222.py"
+  },
+  {
+   "ma": "CSDL-MA-THOAT",
+   "chot": "[CSDL cục bộ] không trả được ⇒ mã thoát khác 0",
+   "tep": "run.py",
+   "cu": "            print(f\"❌ CSDL: {e}\")\n            return 4",
+   "moi": "            print(f\"❌ CSDL: {e}\")\n            return 0",
+   "test": "tests/test_csdl_cuc_bo_20261222.py"
+  },
+  {
+   "ma": "CSDL-GHI-DE",
+   "chot": "[CSDL cục bộ] bản gốc đổi giữa lượt ⇒ không ghi đè",
+   "tep": "app/utils/csdl_cuc_bo.py",
+   "cu": "        if dau_van(self.goc) != so.get(\"dau_goc\"):\n            giu = self._giu_lai(\"xung-dot\")",
+   "moi": "        if False:\n            giu = self._giu_lai(\"xung-dot\")",
+   "test": "tests/test_csdl_cuc_bo_20261222.py"
+  },
+  {
+   "ma": "CSDL-TRA-BAN-HONG",
+   "chot": "[CSDL cục bộ] bản cục bộ hỏng ⇒ không trả",
+   "tep": "app/utils/csdl_cuc_bo.py",
+   "cu": "        if not _nguyen_ven(self.tep):\n            raise LoiCsdlCucBo(f\"bản cục bộ",
+   "moi": "        if False:\n            raise LoiCsdlCucBo(f\"bản cục bộ",
+   "test": "tests/test_csdl_cuc_bo_20261222.py"
+  },
+  {
+   "ma": "CSDL-KHONG-DOC-LAI",
+   "chot": "[CSDL cục bộ] đọc lại bản vừa ghi",
+   "tep": "app/utils/csdl_cuc_bo.py",
+   "cu": "            if not _nguyen_ven(self.goc) or _so_dong(self.goc) != can:",
+   "moi": "            if not _nguyen_ven(self.goc):",
+   "test": "tests/test_csdl_cuc_bo_20261222.py"
+  },
+  {
+   "ma": "CSDL-KHONG-THU-LAI",
+   "chot": "[CSDL cục bộ] thử lại bằng kết nối mới",
+   "tep": "app/utils/csdl_cuc_bo.py",
+   "cu": "CHO_THU_LAI: Sequence[float] = (0, 2, 5, 15, 30)",
+   "moi": "CHO_THU_LAI: Sequence[float] = (0,)",
+   "test": "tests/test_csdl_cuc_bo_20261222.py"
+  },
+  {
+   "ma": "CSDL-BO-BAN-CHUA-TRA",
+   "chot": "[CSDL cục bộ] lượt sau dùng tiếp bản chưa trả",
+   "tep": "app/utils/csdl_cuc_bo.py",
+   "cu": "            if khop and _nguyen_ven(self.tep):",
+   "moi": "            if False and _nguyen_ven(self.tep):",
+   "test": "tests/test_csdl_cuc_bo_20261222.py"
+  },
+  {
+   "ma": "CSDL-GOC-DO-DANG",
+   "chot": "[CSDL cục bộ] bản gốc dở vì lần trả bị cắt ⇒ bản cục bộ cứu lại",
+   "tep": "app/utils/csdl_cuc_bo.py",
+   "cu": " or (so.get(\"dang_ghi\") and not _nguyen_ven(self.goc))",
+   "moi": " or (False and not _nguyen_ven(self.goc))",
+   "test": "tests/test_csdl_cuc_bo_20261222.py"
+  },
+  {
+   "ma": "CSDL-DE-BAN-TRUOC",
+   "chot": "[CSDL cục bộ] bản gốc dở không đè bản «truoc» tốt",
+   "tep": "app/utils/csdl_cuc_bo.py",
+   "cu": "        if _nguyen_ven(self.goc):   # bản gốc đang dở",
+   "moi": "        if True:   # bản gốc đang dở",
+   "test": "tests/test_csdl_cuc_bo_20261222.py"
+  },
+  {
+   "ma": "CSDL-DA-TRA-XONG",
+   "chot": "[CSDL cục bộ] chết ngay sau khi trả xong ⇒ không báo xung đột",
+   "tep": "app/utils/csdl_cuc_bo.py",
+   "cu": "        return bool(so.get(\"dang_ghi\")) and",
+   "moi": "        return False and bool(so.get(\"dang_ghi\")) and",
+   "test": "tests/test_csdl_cuc_bo_20261222.py"
+  },
+  {
+   "ma": "CSDL-CHAY-CHONG",
+   "chot": "[CSDL cục bộ] hai lượt cùng lúc ⇒ từ chối lượt sau",
+   "tep": "app/utils/csdl_cuc_bo.py",
+   "cu": "            c.execute(\"BEGIN EXCLUSIVE\")",
+   "moi": "            c.execute(\"BEGIN\")",
+   "test": "tests/test_csdl_cuc_bo_20261222.py"
+  },
+  {
+   "ma": "CSDL-ENGINE-CU",
+   "chot": "[CSDL cục bộ] engine phải dựng lại theo đường dẫn mới",
+   "tep": "app/database.py",
+   "cu": "        _engine.dispose()\n    _engine = None\n    _SessionLocal = None",
+   "moi": "        _engine.dispose()\n    _SessionLocal = None",
+   "test": "tests/test_csdl_cuc_bo_20261222.py"
+  },
+  {
+   "ma": "CSDL-NGOAI-ONEDRIVE",
+   "chot": "[CSDL cục bộ] ngoài OneDrive ⇒ chạy thẳng",
+   "tep": "app/utils/csdl_cuc_bo.py",
+   "cu": " and p.is_file() and trong_onedrive(p) else None",
+   "moi": " and p.is_file() else None",
+   "test": "tests/test_csdl_cuc_bo_20261222.py"
+  },
+  {
+   "ma": "CSDL-NUOT-LOI-LAY",
+   "chot": "[CSDL cục bộ] chụp không được ⇒ dừng lượt",
+   "tep": "app/utils/csdl_cuc_bo.py",
+   "cu": "                raise OSError(\"bản vừa chụp không qua quick_check\")",
+   "moi": "                pass",
+   "test": "tests/test_csdl_cuc_bo_20261222.py"
+  }
+ ]
+}

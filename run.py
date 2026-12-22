@@ -63,8 +63,15 @@ def main() -> int:
         _print(cmd_run_pipeline())
 
     elif cmd == "live-update":
+        from app.config import settings
         from app.main import cmd_live_update
-        result = cmd_live_update(strict_source_health=True)
+        from app.utils.csdl_cuc_bo import LoiCsdlCucBo, phien_ghi_cuc_bo
+        try:
+            with phien_ghi_cuc_bo(settings):   # CSDL trong OneDrive ⇒ ghi trên đĩa máy, xong mới trả về
+                result = cmd_live_update(strict_source_health=True)
+        except LoiCsdlCucBo as e:
+            print(f"❌ CSDL: {e}")
+            return 4
         _print(result)
         if result.get("deployment_status") != "PASS":
             return 2

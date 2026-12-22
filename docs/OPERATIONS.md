@@ -29,6 +29,21 @@ tail -f data/archive/app.log
 sqlite3 data/medical_ebm.db "SELECT source, status, COUNT(*) FROM source_log GROUP BY source, status;"
 ```
 
+## CSDL nằm trong OneDrive: «lấy ra, làm xong thì trả lại» (22/12/2026)
+
+`python run.py live-update` ghi CSDL trên đĩa máy rồi mới trả về `data/medical_ebm.db` (`app/utils/csdl_cuc_bo.py`).
+Tệp trong OneDrive vẫn là bản CHÍNH; lệnh khác và máy khác đọc như cũ. CSDL ngoài OneDrive thì chạy thẳng.
+
+| Tệp trong `~/.ebm-csdl/` | Nghĩa |
+|---|---|
+| `medical_ebm-<mã>.db` | bản làm việc của lượt gần nhất |
+| `medical_ebm-<mã>.json` | sổ: `cho_tra: true` = còn bản chưa trả, lượt sau tự dùng tiếp |
+| `truoc-….db` | bản trong OneDrive ngay TRƯỚC lần trả gần nhất (để hoàn lại) |
+| `giu-…-xung-dot-….db` | OneDrive đã đổi giữa lượt nên KHÔNG ghi đè; giữ lại để đối chiếu |
+
+Mã thoát 4 = không lấy ra hoặc không trả được CSDL; dòng `❌ CSDL:` nói bản nào còn nguyên và nằm ở đâu. Bước nối Hub
+của `weekly_safety.sh`/`monthly_update.sh` tự dừng khi lệnh này khác 0. Tắt cách này: `EBM_CSDL_CUC_BO=0`.
+
 ## Chuyển từ mock sang API thật
 
 1. Đặt `USE_MOCK_SOURCES=false` trong `.env`.
