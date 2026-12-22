@@ -37,7 +37,7 @@
    "ma": "NLD-NHANH",
    "chot": "[từ điển] nhánh của trường lặp đổi sang tên cột ảo cùng k",
    "tep": "tools/bien_phai_sinh.py",
-   "cu": "            nh = doi_nhanh(nh0, nl, kk) if nl is not None and nh0 else nh0\n",
+   "cu": "            nh = doi_nhanh_o_lap(nh0, nl.nhom, kk, set(truong_nhom[nl.nhom])) if nl is not None and nh0 else nh0\n",
    "moi": "            nh = nh0\n",
    "test": "tests/test_bien_phai_sinh_dang_dai_20261212.py"
   },

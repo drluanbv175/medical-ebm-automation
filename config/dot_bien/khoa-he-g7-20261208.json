@@ -197,7 +197,7 @@
    "ma": "G7M-DN-SAP-DOI",
    "chot": "[khoá hệ G7] SAP đổi sau khi soạn đặc tả G6 ⇒ REVIEW",
    "tep": "tools/g7_quality_gate.py",
-   "cu": "            hashlib.sha256(sap.read_bytes()).hexdigest() != dt[\"sha256_sap\"]:",
+   "cu": "            not CS6.sap_khop_bam(sap, str(dt[\"sha256_sap\"])):",
    "moi": "            False:",
    "test": "tests/test_g7_khoa_he_dot_bien_20261208.py"
   },
