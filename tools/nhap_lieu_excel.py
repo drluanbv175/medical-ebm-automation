@@ -660,8 +660,8 @@ def dong_kem_calc(dong: dict[str, str], ds_calc: list[tuple[str, str]]) -> tuple
 #: giờ coi là đạt), máy KHÔNG tự điền. Trước khi dán luật vào mô-đun Data Quality của REDCap phải thay tham số bằng
 #: ngày thật (REDCap không biết `{{…}}`).
 THAM_SO_DQ: dict[str, str] = {
-    "T0": "ngày Hội đồng Y đức phê duyệt đề tài (T0) — PI nhập study_meta.json → irb_approval_date (YYYY-MM-DD) cùng "
-          "irb_approved = true khi nhận quyết định phê duyệt",
+    "T0": "ngày Hội đồng Y đức phê duyệt đề tài (T0) — lấy từ xác nhận G2 đã khoá; chưa khoá G2 thì PI nhập "
+          "study_meta.json → irb_approval_date (YYYY-MM-DD) cùng irb_approved = true khi nhận quyết định phê duyệt",
 }
 THAM_SO_DQ_RE = re.compile(r"\{\{([^{}]*)\}\}")
 
@@ -669,21 +669,32 @@ THAM_SO_DQ_RE = re.compile(r"\{\{([^{}]*)\}\}")
 def tham_so_dq(meta_p: Path | None) -> dict[str, tuple[str | None, str]]:
     """{tên: (giá trị hoặc None, lý do khi None)} cho mọi tham số của THAM_SO_DQ, đọc `study_meta.json`.
 
-    T0 chỉ có giá trị khi `irb_approved` là true VÀ `irb_approval_date` là ngày ISO có thật — ngày dự kiến điền trước
-    khi được duyệt không được dùng làm T0."""
-    meta: dict = {}
-    if meta_p and Path(meta_p).is_file():
+    T0 lấy từ G2 đã khoá (`G2_checkpoint.json` cạnh `study_meta.json`: g2_status LOCKED + g2_approval_date — ngày
+    chủ nhiệm đã xác nhận khi ký G2; trạng thái tụt thì bộ chấm G2 tự xoá ngày này). 22/12/2026: trước đây G5 đòi gõ
+    lại ngày ấy vào study_meta lần thứ hai. Chưa khoá G2 ⇒ `irb_approved` là true VÀ `irb_approval_date` là ngày ISO
+    có thật — ngày dự kiến điền trước khi được duyệt không được dùng làm T0. Hai nơi ghi hai ngày khác nhau ⇒ không
+    chọn hộ."""
+    def _doc(p: Path | None) -> dict:
         try:
-            meta = json.loads(Path(meta_p).read_text(encoding="utf-8"))
+            d = json.loads(Path(p).read_text(encoding="utf-8")) if p and Path(p).is_file() else {}
         except (OSError, ValueError, UnicodeDecodeError):
-            meta = {}
-    meta = meta if isinstance(meta, dict) else {}
-    ngay = doc_ngay(meta.get("irb_approval_date"))
-    if meta.get("irb_approved") is True and ngay and ngay[0] == "ngay":
-        t0: tuple[str | None, str] = (ngay[1].isoformat(), "")
-    else:
-        t0 = (None, "tham số {{T0}} chưa có giá trị thật — " + THAM_SO_DQ["T0"] + "; máy không tự điền")
-    return {"T0": t0}
+            d = {}
+        return d if isinstance(d, dict) else {}
+
+    def _iso(v: object) -> str | None:
+        ngay = doc_ngay(v)
+        return ngay[1].isoformat() if ngay and ngay[0] == "ngay" else None
+
+    meta = _doc(meta_p)
+    g2 = _doc(Path(meta_p).with_name("G2_checkpoint.json") if meta_p else None)
+    khai = _iso(meta.get("irb_approval_date")) if meta.get("irb_approved") is True else None
+    ky = _iso(g2.get("g2_approval_date")) if g2.get("g2_status") == "LOCKED" else None
+    if ky and khai and ky != khai:
+        return {"T0": (None, f"tham số {{{{T0}}}} có hai giá trị khác nhau: G2 đã khoá ghi {ky}, study_meta.json → "
+                             f"irb_approval_date ghi {khai} — đối chiếu quyết định của Hội đồng rồi sửa nơi sai")}
+    if ky or khai:
+        return {"T0": (ky or khai, "")}
+    return {"T0": (None, "tham số {{T0}} chưa có giá trị thật — " + THAM_SO_DQ["T0"] + "; máy không tự điền")}
 
 
 def doc_luat_dq(p: Path | None, meta_p: Path | None = None) -> list[dict]:

@@ -221,8 +221,8 @@
    "ma": "BD-28",
    "chot": "G7: câu giả thuyết của biến thể mô tả",
    "tep": "tools/run_g7_auto.py",
-   "cu": "    if not BTTK.ly_do_khong_co_mau(meta):\n        return None\n    ten = ",
-   "moi": "    if True:\n        return None\n    ten = ",
+   "cu": "    if not BTTK.ly_do_khong_co_mau(meta):\n        # 22/12/2026 (L40)",
+   "moi": "    if True:\n        return None\n        # 22/12/2026 (L40)",
    "test": "tests/test_ban_do_chung_cu_20261211.py"
   },
   {

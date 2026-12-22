@@ -37,6 +37,7 @@ class Ctx(CXS.NguCanh):
         super().__init__(MA, exports=tmp / "exports", so=CXS.SoBienNhan(tmp / "so.json"), **kw)
         self.khoa, self.thieu_khoa, self.nguong = (None, "chưa khoá"), [], ({"ty_le": 0.01, "loi": ""}, None)
         self.pmid, self.bang = [], _chuoi()
+        self.truoc = ([], [])
         self.da_goi = []
 
     def ghi(self, ten, noi_dung="x"):
@@ -65,6 +66,9 @@ class Ctx(CXS.NguCanh):
 
     def pmid_can_kiem(self):
         return self.pmid
+
+    def kiem_truoc_du_lieu(self):
+        return self.truoc
 
     def vai_ky(self, gate):
         return {"G2": ["IRB"], "G4": ["STATISTICIAN", "PI"], "G5": ["DATA_MANAGER", "PI"],
@@ -125,6 +129,57 @@ def test_giay_da_du_khong_dung_lai_va_dung_o_g2(ctx):
     assert any("G4 (DRAFT)" in x for x in b.chi_tiet)
 
 
+def _cho_ky_g2(c):
+    c.bang = _chuoi("G1", G2=_hang("G2", "READY", vi_tri="CHO_KY", hoan_thien={"ket_luan": "DAT_CHUAN"}),
+                    G3=_hang("G3"), G4=_hang("G4", "READY"))
+    c.ghi("G2_A1_ETHICS.md", "v1")
+    return c
+
+
+def _dung_goi(c, ma=0, khau=None):
+    """Công cụ gói ký giả: ghi gói (mã 0) hoặc báo cáo dừng."""
+    def chay(lenh):
+        c.da_goi.append(lenh)
+        if ma == 0:
+            c.ghi(f"goi_ky/GOI_KY_{MA}.md", f"gói {len(c.da_goi)}")
+        elif khau:
+            c.ghi(f"goi_ky/DUNG_GOI_KY_{MA}.json", {"khau": [{"ten": "khâu trước"}, khau]})
+        return ma, "đuôi báo cáo"
+    c.chay = chay
+
+
+def test_dung_goi_ky_truoc_khi_moi_ky_va_dung_lai_khi_tai_lieu_doi(ctx):
+    _cho_ky_g2(ctx)
+    _dung_goi(ctx)
+    b, da = CXS.chay_chuoi(ctx, bao=lambda _x: None)
+    assert ctx.da_goi == [["dung_goi_ky.py", "--study", MA, "--ghi"]] and [x["ma"] for x in da] == ["GIAY.goi_ky"]
+    assert (b.ma, b.loai) == ("G2.ky", CXS.NGUOI) and b.chi_tiet[0].endswith(f"GOI_KY_{MA}.md")
+    assert CXS.chay_chuoi(ctx, bao=lambda _x: None)[1] == []  # không đổi gì ⇒ không dựng lại
+    ctx.ghi("G2_A1_ETHICS.md", "v2")
+    assert [x["ma"] for x in CXS.chay_chuoi(ctx, bao=lambda _x: None)[1]] == ["GIAY.goi_ky"]
+
+
+@pytest.mark.parametrize("ma,khau,loai,chu", [
+    (1, {"ten": "Kiểm đề cương nộp", "tom_tat": "1 lỗi", "chi_tiet": ["K9: thiếu"]}, CXS.AGENT, "K9: thiếu"),
+    (2, {"ten": "Hồ sơ đơn vị", "tom_tat": "không đo được", "chi_tiet": ["mẫu Word"]}, CXS.LOI, "mẫu Word"),
+    (1, None, CXS.LOI, "đuôi báo cáo")])
+def test_goi_ky_hong_thi_khong_moi_ky(ctx, ma, khau, loai, chu):
+    _cho_ky_g2(ctx)
+    _dung_goi(ctx, ma, khau)
+    b, _ = CXS.chay_chuoi(ctx, bao=lambda _x: None)
+    assert (b.ma, b.loai) == ("GIAY.goi_ky", loai) and any(chu in x for x in b.chi_tiet)
+    assert ctx.so.cu("GIAY.goi_ky", []) is None  # lượt hỏng không để lại biên nhận «đã dựng»
+
+
+def test_moi_ky_kem_viec_lam_duoc_truoc_khi_co_du_lieu(ctx):
+    _cho_ky_g2(ctx)
+    _dung_goi(ctx)
+    ctx.truoc = (["đặc tả lệch X"], ["duyệt công thức Y"])
+    b, _ = CXS.chay_chuoi(ctx, bao=lambda _x: None)
+    assert b.ma == "G2.ky" and any("đặc tả lệch X" in x for x in b.chi_tiet)
+    assert any("duyệt công thức Y" in x for x in b.chi_tiet)
+
+
 def test_giay_thu_lai_mot_lan_moi_luot_goi(ctx):
     ctx.bang = _chuoi(None, G0=_hang("G0", "BLOCKED", hoan_thien={"ket_luan": "AGENT_CON_VIEC"}))
     ctx.topic = "x"
@@ -146,6 +201,101 @@ def test_nguong_sai_nhap_hoi_truoc_khi_nhan_du_lieu(ctx):
     ctx.nguong = ({"loi": "chưa khai"}, None)
     ctx.du_lieu = ctx.ghi("a.csv")
     assert ctx.buoc().ma == "G5.nguong"
+
+
+def test_dac_ta_lech_sap_duoc_sua_truoc_khi_nhan_du_lieu(ctx):
+    """Lỗi đặc tả lộ ra TRƯỚC khi có dữ liệu; đã nhận dữ liệu rồi thì khâu G6 mới xét, không chặn làm sạch."""
+    _du_dau_g5(ctx)
+    ctx.truoc = (["đặc tả phân tích: MT1 lệch SAP §4"], [])
+    b = ctx.buoc()
+    assert (b.ma, b.loai) == ("G5.dac_ta", CXS.AGENT) and "MT1 lệch SAP" in b.chi_tiet[0]
+    _da_nhan(ctx)
+    assert ctx.buoc().ma == "G5.khoa"
+
+
+def test_viec_nguoi_nhac_khi_doi_du_lieu_va_mau_du_dong(ctx):
+    _du_dau_g5(ctx)
+    ctx.truoc = ([], ["duyệt 2 công thức"])
+    ctx.ghi("G3_checkpoint.json", {"n_adjusted": 1100})
+    b = ctx.buoc()
+    assert b.ma == "G5.mau" and b.lenh[-2:] == ["--so-dong", "1700"]
+    ctx.ghi(f"nhap_lieu/MAU_NHAP_LIEU_{MA}.xlsx")
+    b = ctx.buoc()
+    assert b.ma == "G5.du_lieu" and any("duyệt 2 công thức" in x for x in b.chi_tiet)
+    ctx.nguong = ({"loi": "chưa khai"}, None)
+    b = ctx.buoc()
+    assert b.ma == "G5.nguong" and any("duyệt 2 công thức" in x for x in b.chi_tiet)
+
+
+@pytest.mark.parametrize("g3,n", [({}, 1000), ({"n_total": 385}, 1000), ({"confirmed_n": 1001}, 1600),
+                                  ({"n_total": 90000}, 20000), ({"n_total": True}, 1000)])
+def test_so_dong_mau(ctx, g3, n):
+    ctx.ghi("G3_checkpoint.json", g3)
+    assert ctx.so_dong_mau() == n
+
+
+@pytest.mark.parametrize("khai,thieu", [
+    (None, True), ({"tu": "2027-01-01", "den": "2027-02-01"}, False), ({"tu": "2027-02-01", "den": "2027-01-01"}, True),
+    ({"tu": "01/2027", "den": "02/2027"}, True), ("2027", True)])
+def test_thoi_gian_thu_thap_doi_truoc_khi_khoa(ctx, khai, thieu):
+    ctx.ghi("study_meta.json", {"gate_params": {"G5": {"thoi_gian_thu_thap": khai}}})
+    assert bool(ctx.thieu_thoi_gian_thu_thap()) is thieu
+
+
+def test_thoi_gian_thu_thap_nam_trong_dieu_kien_khoa(ctx, monkeypatch):
+    import g5_quality_gate as G5Q
+
+    monkeypatch.setattr(G5Q, "evaluate_operational_readiness", lambda _p: {"valid": True, "issues": []})
+    monkeypatch.setattr(G5Q, "dmp_chua_hoan_tat_khi_khoa", lambda _t: [])
+    ctx.ghi(f"G5_A6_DATA_MGMT_{MA}.md")
+    assert any("thoi_gian_thu_thap" in x for x in CXS.NguCanh.con_thieu_truoc_khoa(ctx))
+
+
+# ── kiểm trước khi có dữ liệu: đo bằng chính hàm của G6/G5
+def _truoc(ctx, monkeypatch, *, loi=(), duyet="DA_DUYET", neo=(0, ""), **tep):
+    import chay_sap_g6 as CS6
+
+    monkeypatch.setattr(CS6, "doc_dac_ta", lambda _o: {})
+    monkeypatch.setattr(CS6, "kiem_dac_ta", lambda _o, _d: {"loi": list(loi), "duyet": duyet})
+    ctx.chay = lambda lenh: ctx.da_goi.append(lenh[0]) or neo
+    for ten, nd in tep.items():
+        ctx.ghi(ten.replace("__", "."), nd)
+    return CXS.NguCanh.kiem_truoc_du_lieu(ctx)
+
+
+def test_kiem_truoc_sach_thi_rong(ctx, monkeypatch):
+    assert _truoc(ctx, monkeypatch) == ([], [])
+
+
+def test_kiem_truoc_dac_ta_sai_chua_duyet_va_neo_lech(ctx, monkeypatch):
+    loi, nguoi = _truoc(ctx, monkeypatch, loi=["MT1 lệch"], duyet="CHUA_DUYET", neo=(1, "✗ G3 đổi sau SAP"))
+    assert loi == ["đặc tả phân tích: MT1 lệch", "đồng bộ G3–G4–G6: ✗ G3 đổi sau SAP"]
+    assert len(nguoi) == 1 and "chay_sap_g6.py duyet" in nguoi[0]
+
+
+def test_kiem_truoc_thieu_dac_ta_la_loi_agent(ctx):
+    ctx.chay = lambda _l: (0, "")
+    loi, _ = CXS.NguCanh.kiem_truoc_du_lieu(ctx)
+    assert loi and loi[0].startswith("đặc tả phân tích:")
+
+
+@pytest.mark.parametrize("tep", [{"G1_checkpoint__json": {"design": {"reporting_extensions": ["RECORD"]}}},
+                                 {"G4_checkpoint__json": {"reporting_standard": "STROBE + CROSS + RECORD"}}])
+def test_kiem_truoc_record_doi_hai_dieu_nguoi_moi_biet(ctx, monkeypatch, tep):
+    _, nguoi = _truoc(ctx, monkeypatch, **tep)
+    assert [k for k, _ in CXS.KHAI_RECORD if any(k in x for x in nguoi)] == ["routine_database_access",
+                                                                            "routine_code_validation"]
+    ctx.ghi("study_meta.json", {"routine_database_access": "a", "routine_code_validation": "b"})
+    assert _truoc(ctx, monkeypatch) == ([], [])
+
+
+def test_kiem_truoc_luat_du_lieu_chi_nhac_sau_khi_khoa_g2(ctx, monkeypatch):
+    ctx.ghi("_luat-dq.csv", "ma_luat,muc_do,mo_ta,bieu_thuc_redcap\nDQ01,chan,x,[ngay] < '{{T0}}'\n")
+    assert _truoc(ctx, monkeypatch) == ([], [])
+    ctx.ghi("study_meta.json", {"irb_approved": True, "irb_approval_date": "2027-01-05"})
+    ctx.ghi("G2_checkpoint.json", {"g2_status": "LOCKED", "g2_approval_date": "2027-01-04"})
+    _, nguoi = _truoc(ctx, monkeypatch)
+    assert len(nguoi) == 1 and "hai giá trị khác nhau" in nguoi[0]
 
 
 def test_nhap_kep_so_truoc_khi_nhan(ctx):
@@ -242,6 +392,21 @@ def test_phan_tich_loi_khong_bi_bo_qua(ctx):
     _g6(ctx, {"loi": [], "dau": "D"}, {"dem": {"LOI": 1}, "phan_tich": [{"id": "PT1", "trang_thai": "LOI"}]})
     b = ctx.buoc()
     assert b.loai == CXS.AGENT and any("PT1" in x for x in b.chi_tiet)
+
+
+def test_chi_so_do_luong_doi_thi_ve_lai_khong_chay_lai_sap(ctx):
+    _g6(ctx, {"loi": [], "dau": "D"}, {})
+    ctx.ghi("G6_bieu_do.json", {"hinh": [{"trang_thai": "CHUA_DU_SO", "ly_do": "thiếu số hộp 2"}]})
+    ctx.ghi("G6_MT1_analysis_summary.json", {"bo_sung": {"so_theo_ma_ket_qua": {"hoàn thành": 385}}})
+    luong = ctx.ghi(f"SO_DO_LUONG_{MA}.csv", "buoc,n\nA,\n")
+    CXS.ghi_kem(ctx, CXS.Buoc("G6.chay", "G6", CXS.MAY, ""))
+    b = ctx.buoc()
+    assert (b.ma, b.loai) == ("G6.so_do", CXS.NGUOI) and any("hoàn thành = 385" in x for x in b.chi_tiet)
+    luong.write_text("buoc,n\nA,400\n", encoding="utf-8", newline="\n")
+    b = ctx.buoc()
+    assert (b.ma, b.lenh) == ("G6.ve_luong", ["hinh_g6.py", "--study", MA])
+    CXS.ghi_kem(ctx, b)
+    assert ctx.buoc().ma == "G6.so_do"  # hình vẫn báo thiếu số ⇒ hỏi tiếp, không lặp bước máy
 
 
 # ── G7

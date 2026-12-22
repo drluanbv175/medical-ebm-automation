@@ -162,6 +162,29 @@ def test_t0_co_gia_tri_thi_thay_vao_bieu_thuc(tmp_path):
     assert N.danh_gia_logic(luat[0]["bieu_thuc_redcap"], {"ngay_trich": "2026-12-14"}) is False
 
 
+def _g2(d: Path, **kv) -> None:
+    (d / "G2_checkpoint.json").write_text(json.dumps(kv), encoding="utf-8", newline="\n")
+
+
+@pytest.mark.parametrize("meta,g2,mong", [
+    ({}, {"g2_status": "LOCKED", "g2_approval_date": "2027-01-04"}, "2027-01-04"),  # đã nhập khi ký G2: không gõ lại
+    ({}, {"g2_status": "PENDING", "g2_approval_date": "2027-01-04"}, None),  # G2 chưa khoá: ngày chưa có hiệu lực
+    ({}, {"g2_status": "LOCKED", "g2_approval_date": "04/01/2027"}, None),
+    ({"irb_approved": True, "irb_approval_date": "2027-01-04"}, {"g2_status": "LOCKED",
+                                                                 "g2_approval_date": "2027-01-04"}, "2027-01-04"),
+    ({"irb_approved": False, "irb_approval_date": "2026-12-14"}, {"g2_status": "LOCKED",
+                                                                  "g2_approval_date": "2027-01-04"}, "2027-01-04")])
+def test_t0_lay_tu_g2_da_khoa(tmp_path, meta, g2, mong):
+    _g2(tmp_path, **g2)
+    assert N.tham_so_dq(_meta(tmp_path, **meta))["T0"][0] == mong
+
+
+def test_t0_hai_noi_ghi_khac_nhau_thi_khong_chon_ho(tmp_path):
+    _g2(tmp_path, g2_status="LOCKED", g2_approval_date="2027-01-04")
+    v, ly = N.tham_so_dq(_meta(tmp_path, irb_approved=True, irb_approval_date="2027-01-05"))["T0"]
+    assert v is None and "2027-01-04" in ly and "2027-01-05" in ly
+
+
 def test_t0_vang_thi_luat_mang_khong_ho_va_giu_bieu_thuc(tmp_path):
     luat = N.doc_luat_dq(_luat(tmp_path))
     assert luat[0]["bieu_thuc_redcap"] == LUAT_T0 and "chưa có giá trị thật" in luat[0]["khong_ho"]

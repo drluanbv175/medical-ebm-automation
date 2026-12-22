@@ -40,7 +40,7 @@ import shlex
 import subprocess
 import sys
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import date, datetime
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
 
@@ -80,6 +80,10 @@ XAC_NHAN_KHOA = (
     ("--confirm-protocol-deviations-reconciled", "đã đối chiếu các sai lệch đề cương"),
     ("--confirm-audit-trail-reviewed", "đã rà nhật ký thay đổi"),
 )
+
+#: Chuẩn RECORD đòi hai điều này cho dữ liệu trích từ hồ sơ thường quy (mục 12.1 và 6.2) — chỉ người có mặt mới biết.
+KHAI_RECORD = (("routine_database_access", "ai được truy cập cơ sở dữ liệu bệnh viện, mức nào"),
+               ("routine_code_validation", "mã bệnh/mã thuốc đã được kiểm định bằng cách nào"))
 
 
 @dataclass
@@ -272,11 +276,87 @@ class NguCanh:
         ra = [f"hồ sơ vận hành: {x}" for x in vh.get("issues") or []]
         if not vh.get("valid") and not ra:
             ra.append("hồ sơ vận hành chưa đạt")
+        ra += self.thieu_thoi_gian_thu_thap()
         try:
             dmp = self.tep("G5_A6_DATA_MGMT_{study}.md").read_text(encoding="utf-8")
         except (OSError, UnicodeDecodeError):
             return ra + ["không đọc được kế hoạch quản lý dữ liệu"]
         return ra + [f"kế hoạch quản lý dữ liệu: {x}" for x in G5Q.dmp_chua_hoan_tat_khi_khoa(dmp)]
+
+    def thieu_thoi_gian_thu_thap(self) -> List[str]:
+        """Ngày bắt đầu/kết thúc thu thập THẬT — bản thảo G7 dùng cho mục Phương pháp; G5 khoá rồi mới khai thì muộn."""
+        khai = self.tham_so("G5", "thoi_gian_thu_thap")
+        try:
+            tu, den = (date.fromisoformat(str((khai or {}).get(k))) for k in ("tu", "den"))
+            if tu <= den:
+                return []
+        except (AttributeError, ValueError):
+            pass
+        return ['ngày bắt đầu và kết thúc thu thập thật: study_meta.json → gate_params.G5.thoi_gian_thu_thap = '
+                '{"tu": "<YYYY-MM-DD>", "den": "<YYYY-MM-DD>"} (bản thảo dùng ở mục Phương pháp)']
+
+    def so_dong_mau(self) -> int:
+        """Số hàng có kiểm tra nhập của mẫu Excel: đủ cỡ mẫu G3 cộng một nửa (người từ chối, phiếu hỏng), tròn trăm."""
+        g3 = _doc_json(self.out / "G3_checkpoint.json")
+        n = max([1000.0] + [float(g3[k]) * 1.5 for k in ("confirmed_n", "n_adjusted", "n_total")
+                            if isinstance(g3.get(k), (int, float)) and not isinstance(g3.get(k), bool)])
+        return min(20000, int(-(-n // 100) * 100))
+
+    def kiem_truoc_du_lieu(self) -> Tuple[List[str], List[str]]:
+        """Điều gì sẽ chặn phân tích sau khi có dữ liệu — đo NGAY từ bây giờ, không để lộ ra khi dữ liệu đã khoá.
+        Trả (lỗi agent phải sửa, việc người còn phải làm). Chỉ đọc."""
+        import bien_phai_sinh as BPS  # noqa: PLC0415
+        import chay_sap_g6 as CS6  # noqa: PLC0415
+        import nhap_lieu_excel as NLE  # noqa: PLC0415
+
+        loi: List[str] = []
+        nguoi: List[str] = []
+        try:
+            k = CS6.kiem_dac_ta(self.out, CS6.doc_dac_ta(self.out))
+            loi += [f"đặc tả phân tích: {x}" for x in k["loi"][:6]]
+            if k["duyet"] != "DA_DUYET":
+                nguoi.append("thống kê viên hoặc chủ nhiệm duyệt đặc tả phân tích: " + dong_lenh(
+                    ["chay_sap_g6.py", "duyet", "--study", self.study, "--vai", "PI", "--tham-chieu",
+                     "<MÃ_THAM_CHIẾU>", "--ap-dung"]))
+        except Exception as exc:  # noqa: BLE001 — thiếu/hỏng đặc tả là việc phải sửa trước khi có dữ liệu
+            loi.append(f"đặc tả phân tích: {str(exc)[:240]}")
+        if (self.out / BPS.TEP_DAC_TA).is_file():
+            try:
+                bien = BPS.doc_dac_ta(self.out)
+                kq = BPS.kiem_dac_ta(bien, BPS.doc_danh_muc_tu_dien(self.out, self.study))
+                loi += [f"công thức biến {t}: {v}" for t, v in list(kq.loi.items())[:6]]
+                cho = sorted({b.goc for b in bien
+                              if kq.trang_thai[b.ten] in ("CHUA_DUYET", "HET_HIEU_LUC", "SAI_DANG")})
+                if cho:
+                    nguoi.append(f"duyệt {len(cho)} công thức biến phái sinh: " + dong_lenh(
+                        ["bien_phai_sinh.py", "duyet", "--study", self.study, "--vai", "PI", "--tham-chieu",
+                         "<MÃ_THAM_CHIẾU>", "--ap-dung"]))
+            except Exception as exc:  # noqa: BLE001
+                loi.append(f"công thức biến phái sinh: {str(exc)[:240]}")
+        ma, ra = self.chay(["neo_xuyen_cong.py", "kiem", "--study", self.study])
+        if ma != 0:
+            loi += [f"đồng bộ G3–G4–G6: {x}" for x in _duoi(ra, 8) if CAN_KIEM not in x][:4]
+        g1 = (_doc_json(self.out / "G1_checkpoint.json").get("design") or {})
+        chuan = [*(g1.get("reporting_extensions") or []),
+                 _doc_json(self.out / "G4_checkpoint.json").get("reporting_standard")]
+        if any("RECORD" in str(x).upper() for x in chuan):
+            m = self.meta()
+            nguoi += [f"khai {nghia}: study_meta.json → {khoa}" for khoa, nghia in KHAI_RECORD if not m.get(khoa)]
+        luat = self.out / "_luat-dq.csv"
+        # luật cần ngày Hội đồng phê duyệt: trước khi khoá G2 chưa có là đúng, không nhắc
+        if luat.is_file() and _doc_json(self.out / "G2_checkpoint.json").get("g2_status") == "LOCKED":
+            nguoi += sorted({f"luật kiểm dữ liệu chưa chạy được: {r['khong_ho']}" for r in NLE.doc_luat_dq(luat)
+                             if r.get("khong_ho")})[:4]
+        return loi, nguoi
+
+    def so_he_da_dem(self) -> Dict[str, Any]:
+        """Số người theo mã kết quả mà G6 đã đếm từ dữ liệu khoá — để đối chiếu sổ sàng lọc, máy không tự điền."""
+        ra: Dict[str, Any] = {}
+        for p in sorted(self.out.glob("G6_*_analysis_summary.json")):
+            so = (_doc_json(p).get("bo_sung") or {}).get("so_theo_ma_ket_qua")
+            if isinstance(so, dict):
+                ra.update(so)
+        return ra
 
     def sai_nhap_lieu(self) -> Tuple[Dict[str, Any], Optional[Dict[str, Any]]]:
         """(ngưỡng sai số nhập liệu đã khai, số đo nhập kép mới nhất) — đúng hai hàm cổng G5 dùng để chấm."""
@@ -427,7 +507,38 @@ def buoc_giay(ctx: NguCanh, chuoi: Dict[str, Any]) -> Optional[Buoc]:
     cho = [f"{x} ({_hang(chuoi, x).get('muc')})" for x in mo[1:] if _hang(chuoi, x).get("muc") not in ("READY", "PASS")]
     if b.loai == NGUOI and cho:
         b.chi_tiet.append(f"trong lúc chờ, agent hoàn thiện được: {', '.join(cho)}")
+    elif b.loai == NGUOI and b.ma in ("G2.ky", "G4.ky"):
+        # mọi cổng giấy đã xong phần máy ⇒ người chỉ được mời ký khi gói ký đã dựng đúng nội dung hiện tại
+        goi = goi_ky(ctx)
+        if goi.loai == MAY:
+            return goi
+        loi, nguoi = ctx.kiem_truoc_du_lieu()
+        b.chi_tiet = [f"gói ký đã dựng: {goi.dau_ra[0]}", *b.chi_tiet,
+                      *[f"agent phan-tich-thong-ke sửa trước khi có dữ liệu — {x}" for x in loi],
+                      *[f"làm được luôn, không chờ dữ liệu — {x}" for x in nguoi]]
     return b
+
+
+def goi_ky(ctx: NguCanh) -> Buoc:
+    """Gói ký G0–G4: MAY khi cần dựng (chưa có, hoặc tài liệu/lời khai đổi sau lượt dựng), XONG khi còn tươi."""
+    vao = sorted(p for p in ctx.out.glob("G[0-4]_*.md") if p.is_file()) + [
+        p for p in (ctx.tep("DE_CUONG_NOP_HOI_DONG_{study}.md"), ctx.out / "study_meta.json") if p.is_file()]
+    ra = [ctx.out / "goi_ky" / f"GOI_KY_{ctx.study}.md"]
+    can = not ra[0].is_file() or ctx.so.cu("GIAY.goi_ky", vao) is not False
+    return Buoc("GIAY.goi_ky", "G2–G4", MAY if can else XONG, "dựng gói ký: hồ sơ Hội đồng, đề cương nộp, SAP, lệnh ký "
+                "đúng thứ tự", ["dung_goi_ky.py", "--study", ctx.study, "--ghi"], dau_vao=vao, dau_ra=ra)
+
+
+def _goi_ky_hong(ctx: NguCanh, b: Buoc, ma: int, ra: str) -> Buoc:
+    """Gói ký chưa dựng được: khâu chưa đạt chuẩn là việc của agent; không đo được là lỗi phải gỡ, không phải «đạt»."""
+    khau = (_doc_json(ctx.out / "goi_ky" / f"DUNG_GOI_KY_{ctx.study}.json").get("khau") or [{}])[-1]
+    chi = [f"{khau.get('ten')}: {khau.get('tom_tat')}", *[str(x) for x in khau.get("chi_tiet") or []][:8]] \
+        if khau else _duoi(ra, 8)
+    if ma == 1 and khau:
+        return Buoc(b.ma, b.cong, AGENT, "gói ký chưa dựng được vì một khâu chưa đạt chuẩn — agent "
+                    "dieu-phoi-nghien-cuu sửa tại nguồn của khâu đó rồi chạy lại", chi_tiet=chi)
+    return Buoc(b.ma, b.cong, LOI, "gói ký: có khâu không đo được (biểu mẫu Word trong OneDrive chưa tải về máy thì mở "
+                "thư mục biểu mẫu một lần rồi chạy lại)", b.lenh, chi)
 
 
 def buoc_g5(ctx: NguCanh, chuoi: Dict[str, Any]) -> Optional[Buoc]:
@@ -451,6 +562,14 @@ def buoc_g5(ctx: NguCanh, chuoi: Dict[str, Any]) -> Optional[Buoc]:
 
     tiep = ctx.meta().get("real_data_intake") or {}
     nguong, do = ctx.sai_nhap_lieu()
+    nhac: List[str] = []
+    if not tiep.get("raw_readonly_path"):
+        # đặc tả phải khớp SAP TRƯỚC khi ai thấy dữ liệu: sửa sau khi khoá vừa muộn vừa mất tính định trước
+        loi, nguoi = ctx.kiem_truoc_du_lieu()
+        if loi:
+            return Buoc("G5.dac_ta", "G5", AGENT, "phân tích chưa sẵn sàng cho dữ liệu — agent phan-tich-thong-ke sửa "
+                        "đặc tả cho khớp SAP đã khoá trước khi nhận dữ liệu", chi_tiet=loi[:10])
+        nhac = [f"làm được luôn, không chờ dữ liệu — {x}" for x in nguoi]
     if do is None and nguong.get("loi") and (ctx.du_lieu or not tiep.get("raw_readonly_path")):
         # khai sau khi đã thấy số đo thì cổng G5 chặn (không phải ngưỡng định trước) ⇒ phải hỏi TRƯỚC tệp dữ liệu đầu
         return Buoc("G5.nguong", "G5", NGUOI, "cho biết tỷ lệ ô nhập sai tối đa chấp nhận được, trước khi đưa dữ liệu",
@@ -458,7 +577,8 @@ def buoc_g5(ctx: NguCanh, chuoi: Dict[str, Any]) -> Optional[Buoc]:
                               "agent quan-ly-du-lieu ghi hộ con số bác sĩ chọn vào study_meta.json → "
                               "gate_params.G5.nguong_sai_nhap_lieu {ty_le_toi_da, khai_luc, can_cu}",
                               "nếu người tham gia tự nhập điện tử, không có bước chép tay: ghi lý do vào "
-                              "G5_OPERATIONAL_READINESS.json → source_data_verification.not_applicable_reason"])
+                              "G5_OPERATIONAL_READINESS.json → source_data_verification.not_applicable_reason",
+                              *nhac])
     if ctx.du_lieu:
         vao = [ctx.du_lieu] + ([ctx.du_lieu_2] if ctx.du_lieu_2 else [])
         thieu = [str(p) for p in vao if not Path(p).is_file()]
@@ -488,12 +608,13 @@ def buoc_g5(ctx: NguCanh, chuoi: Dict[str, Any]) -> Optional[Buoc]:
         mau = ctx.out / "nhap_lieu" / f"MAU_NHAP_LIEU_{s}.xlsx"
         if not mau.is_file() and ctx.so.cu("G5.mau", [td]) is not False:
             return Buoc("G5.mau", "G5", MAY, "dựng mẫu Excel nhập liệu từ từ điển biến",
-                        ["nhap_lieu_excel.py", "mau", "--study", s], dau_vao=[td], dau_ra=[mau])
+                        ["nhap_lieu_excel.py", "mau", "--study", s, "--so-dong", str(ctx.so_dong_mau())],
+                        dau_vao=[td], dau_ra=[mau])
         return Buoc("G5.du_lieu", "G5", NGUOI, "đưa dữ liệu thật đã khử định danh vào hệ thống",
                     chi_tiet=[f"mẫu nhập liệu: {mau}" if mau.is_file() else "chưa dựng được mẫu Excel — dùng tệp CSV",
                               "một tệp (Excel, SPSS hoặc CSV): " + dong_lenh(
                                   ["chay_xuyen_suot.py", "chay", "--study", s, "--du-lieu", "<TỆP>"]),
-                              "nhập kép: thêm --du-lieu-lan-2 '<TỆP LẦN 2>' để so từng ô trước khi nhận"])
+                              "nhập kép: thêm --du-lieu-lan-2 '<TỆP LẦN 2>' để so từng ô trước khi nhận", *nhac])
 
     bc = _doc_json(ctx.out / "DATA_CLEANING_report.json")
     if not bc or bc.get("source_sha256") != bam(tho) or bc.get("dictionary_sha256") != bam(td) or (
@@ -561,7 +682,7 @@ def buoc_g6(ctx: NguCanh, chuoi: Dict[str, Any]) -> Optional[Buoc]:
     dung_dac_ta = (kq.get("dac_ta") or {}).get("dau") == kiem.get("dau")
     # sơ đồ luồng được bước chạy tự tạo mẫu nên không thể là đầu vào bắt buộc của lượt đầu
     vao = [khoa, dt_p] + ([luong] if luong.is_file() else [])
-    if not (dung_du_lieu and dung_dac_ta) or (luong.is_file() and ctx.so.cu("G6.luong", [luong]) is True):
+    if not (dung_du_lieu and dung_dac_ta):
         return Buoc("G6.chay", "G6", MAY, "chạy trọn SAP trên dữ liệu đã khoá, kiểm chéo SPSS/R nếu máy có",
                     ["chay_sap_g6.py", "chay", "--study", s, "--kiem-cheo"], dau_vao=vao, dau_ra=[kq_p])
     dem = kq.get("dem") or {}
@@ -570,10 +691,18 @@ def buoc_g6(ctx: NguCanh, chuoi: Dict[str, Any]) -> Optional[Buoc]:
                     "xử lý từng mục, không bỏ mục nào của SAP",
                     chi_tiet=[f"{x.get('id')}: {x.get('trang_thai')} {str(x.get('ly_do') or '')[:160]}"
                               for x in kq.get("phan_tich") or [] if x.get("trang_thai") not in ("DA_CHAY", "DA_KIEM")])
-    thieu = [x for x in _doc_json(ctx.out / "G6_bieu_do.json").get("hinh") or [] if x.get("trang_thai") == "CHUA_DU_SO"]
+    hinh = ctx.out / "G6_bieu_do.json"
+    if luong.is_file() and ctx.so.cu("G6.luong", [luong]) is True:
+        # chỉ số người ở sơ đồ luồng đổi: vẽ lại và đối chiếu với kết quả đã có, không chạy lại cả SAP
+        return Buoc("G6.ve_luong", "G6", MAY, "vẽ sơ đồ luồng, đối chiếu số người với kết quả phân tích",
+                    ["hinh_g6.py", "--study", s], dau_vao=[luong, kq_p], dau_ra=[hinh])
+    thieu = [x for x in _doc_json(hinh).get("hinh") or [] if x.get("trang_thai") == "CHUA_DU_SO"]
     if thieu:
+        dem_he = ctx.so_he_da_dem()
         return Buoc("G6.so_do", "G6", NGUOI, "điền số người thật ở từng bước tuyển chọn vào sơ đồ luồng",
-                    chi_tiet=[f"tệp: {luong}"] + [str(x.get("ly_do")) for x in thieu])
+                    chi_tiet=[f"tệp: {luong}"] + [str(x.get("ly_do")) for x in thieu]
+                    + (["hệ đếm được từ dữ liệu khoá, để đối chiếu với sổ sàng lọc: "
+                        + ", ".join(f"{k} = {v}" for k, v in dem_he.items())] if dem_he else []))
     ma, ra = ctx.chay(["tai_chay_g6.py", "kiem", "--study", s])
     if ma != 0:
         return Buoc("G6.tai_chay", "G6", MAY, "tái chạy phân tích trên bản sao để chứng minh cho cùng kết quả",
@@ -773,6 +902,8 @@ def sau_khi_chay(ctx: NguCanh, b: Buoc, ma: int, ra: str) -> Optional[Buoc]:
             return Buoc(b.ma, b.cong, LOI, f"{b.viec}: báo xong nhưng không có tệp {', '.join(thieu)}",
                         b.lenh, _duoi(ra, 6))
         return None
+    if b.ma == "GIAY.goi_ky":
+        return _goi_ky_hong(ctx, b, ma, ra)
     if b.ma == "G5.so_sanh":
         nguong, do = ctx.sai_nhap_lieu()
         if do and do.get("ty_le") is not None and nguong.get("ty_le") is not None:
@@ -836,7 +967,7 @@ def ghi_kem(ctx: NguCanh, b: Buoc) -> None:
     """Dấu của tệp do CHÍNH bước đó sinh/cập nhật và người sẽ điền sau: đổi so với dấu này ⇒ phải chạy lại."""
     if b.ma == "G7.sinh":
         ctx.so.ghi(Buoc("G7.khai", "G7", MAY, "", khai=ctx.dau_khai("G7")), 0)
-    if b.ma == "G6.chay":
+    if b.ma in ("G6.chay", "G6.ve_luong"):
         ctx.so.ghi(Buoc("G6.luong", "G6", MAY, "", dau_vao=[ctx.tep("SO_DO_LUONG_{study}.csv")]), 0)
 
 

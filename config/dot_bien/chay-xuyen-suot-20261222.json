@@ -93,8 +93,8 @@
    "ma": "CXS-DAC-TA-DOI",
    "chot": "[xuyên suốt] đặc tả đổi ⇒ chạy lại phân tích",
    "tep": "tools/chay_xuyen_suot.py",
-   "cu": "    if not (dung_du_lieu and dung_dac_ta) or",
-   "moi": "    if not dung_du_lieu or",
+   "cu": "    if not (dung_du_lieu and dung_dac_ta):",
+   "moi": "    if not dung_du_lieu:",
    "test": "tests/test_chay_xuyen_suot_20261222.py"
   },
   {
