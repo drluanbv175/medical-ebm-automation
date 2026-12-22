@@ -277,7 +277,7 @@ def kiem_md(p: Path) -> dict[str, Any]:
 # ─────────────────────────────────────────────────────────────────────────────
 
 def _ky_tu_la(text: str) -> int:
-    return sum(1 for ch in text if CTB._la_ky_tu_ve(ch) or ch in CTB._THAY_KY_HIEU or ch in CTB._BO_HAN)
+    return CTB.dem_ky_tu_trang_tri(text)
 
 
 def kiem_docx(p: Path, co_than_cho_phep: set[int] | None = None) -> dict[str, Any]:
@@ -691,6 +691,11 @@ def kiem_cong(gate: str, study: str, out_dir: Path, cps: dict[str, dict[str, Any
                 hd = "người thật điền study_meta.json → gate_params." + gate + ": " + \
                      ", ".join((pl["auto_vang"] + pl["nguoi_vang"] + pl["nguoi_do"])[:6])
             m.append(Muc(gate, "②", mau, f"Hợp đồng chất lượng {gate}", bc, hd, bool(pl["auto_do"])))
+            lech = CS.bao_cao_luu_lech(gate, study, out_dir, out_dir.parent.parent)
+            if lech:
+                m.append(Muc(gate, "②", DO, f"Báo cáo đã lưu của {gate} nói khác lượt chấm sống",
+                             "; ".join(lech) + " — người mở tệp đọc nhầm trạng thái cổng",
+                             f"python3 tools/{gate.lower()}_quality_gate.py --study {study}", True))
     elif da_chay:
         m.append(Muc(gate, "②", VANG, "Hợp đồng chất lượng", "cổng đang BLOCKED — chưa có gì để chấm"))
     else:

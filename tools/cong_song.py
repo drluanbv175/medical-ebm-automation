@@ -51,7 +51,7 @@ import sys
 import unicodedata
 from datetime import datetime
 from pathlib import Path, PurePosixPath, PureWindowsPath
-from typing import Any, Dict, Mapping, Optional, Tuple
+from typing import Any, Dict, List, Mapping, Optional, Tuple
 
 KHONG_DO_DUOC = "KHONG_DO_DUOC"
 NGUON_SONG = "song"
@@ -184,16 +184,7 @@ def _cham(gate: str, study: str, out_dir: Path, repo_root: Optional[Path], luu: 
             return _ket(gate, None, NGUON_LOI, "bộ chấm không có evaluate_study và chưa có trạng thái lưu", luu)
         return _ket(gate, luu, NGUON_LUU, "bộ chấm chưa có evaluate_study — dùng bản LƯU (kém tin cậy)", luu)
     try:
-        params = inspect.signature(fn).parameters
-        kw: Dict[str, Any] = {}
-        if "out_dir" in params:
-            kw["out_dir"] = out_dir
-        if "write" in params:
-            kw["write"] = False
-        if "repo_root" in params:
-            # Quy ước out_dir = <repo>/exports/<study> (giống kiem_chi_tiet_he_nghien_cuu._cham_song): suy repo_root từ
-            # out_dir để không đọc sổ cái của repo THẬT khi đang chấm một thư mục thử.
-            kw["repo_root"] = Path(repo_root) if repo_root is not None else out_dir.parent.parent
+        kw = _tham_so_cham(fn, out_dir, repo_root, ghi=False)
         GC = sys.modules.get("gate_contract")
         moc = GC.moc_khong_kiem_duoc_ed1() if GC is not None else 0
         with contextlib.redirect_stdout(io.StringIO()):
@@ -214,6 +205,75 @@ def _cham(gate: str, study: str, out_dir: Path, repo_root: Optional[Path], luu: 
     if not isinstance(bao_cao, dict) or not bao_cao.get("status"):
         return _ket(gate, None, NGUON_LOI, "bộ chấm không trả trạng thái", luu)
     return _ket(gate, str(bao_cao["status"]), NGUON_SONG, "chấm sống (write=False)", luu, bao_cao)
+
+
+def _tham_so_cham(fn: Any, out_dir: Path, repo_root: Optional[Path], *, ghi: bool) -> Dict[str, Any]:
+    """Tham số gọi `evaluate_study` của một cổng (mỗi cổng nhận một tập con: out_dir, write, repo_root)."""
+    params = inspect.signature(fn).parameters
+    kw: Dict[str, Any] = {}
+    if "out_dir" in params:
+        kw["out_dir"] = out_dir
+    if "write" in params:
+        kw["write"] = ghi
+    if "repo_root" in params:
+        # Quy ước out_dir = <repo>/exports/<study> (giống kiem_chi_tiet_he_nghien_cuu._cham_song): suy repo_root từ
+        # out_dir để không đọc sổ cái của repo THẬT khi đang chấm một thư mục thử.
+        kw["repo_root"] = Path(repo_root) if repo_root is not None else out_dir.parent.parent
+    return kw
+
+
+# ── Báo cáo ĐÃ LƯU phải nói cùng một điều với lượt chấm sống (23/12/2026)
+#: Cổng mà CHỮ KÝ ghim đúng tệp checkpoint (approve_gate: G5, G9, G10): checkpoint đứng yên từ lúc ký nên không so nó
+#: với lượt chấm sống; và không tự ghi lại — lượt ghi của G5 đổi `study_meta`, của G10 đổi manifest mà chủ nhiệm sắp ký.
+CONG_KY_TREN_CHECKPOINT = ("G5", "G9", "G10")
+
+
+def bao_cao_luu_lech(gate: str, study: str, out_dir: Path, repo_root: Optional[Path] = None) -> List[str]:
+    """Tệp nào của cổng đang ghi trạng thái KHÁC lượt chấm sống; [] khi khớp, cổng chưa chạy, đang bị chặn, hoặc không
+    chấm sống được (không đo được không phải là lệch).
+
+    Vì sao: mọi quyết định của hệ đọc lượt chấm sống, nhưng NGƯỜI mở GN_QUALITY_REPORT. Ca thật 23/12/2026: chủ nhiệm
+    khoá lại G1 của BTM xong, G2 chấm sống «sẵn sàng nộp» mà tệp vẫn ghi «còn chờ người điền»; G3 của C1a cũng vậy."""
+    out_dir = Path(out_dir)
+    cp = _doc_json(out_dir / f"{gate}_checkpoint.json")
+    if not cp or (isinstance(cp.get("needs_input"), dict) and cp["needs_input"].get("blocked")):
+        return []
+    song = trang_thai_song(gate, study, out_dir, repo_root)
+    if song["nguon"] != NGUON_SONG:
+        return []
+    qg = cp.get("quality_gate")
+    ghi = {f"{gate}_QUALITY_REPORT.json": _doc_json(out_dir / f"{gate}_QUALITY_REPORT.json").get("status"),
+           f"{gate}_checkpoint.json": qg.get("status")
+           if isinstance(qg, dict) and gate not in CONG_KY_TREN_CHECKPOINT else None}
+    nay = song["status"]
+    return [f"{ten} ghi {st}, chấm sống {nay}" for ten, st in ghi.items() if st and str(st) != nay]
+
+
+def lam_tuoi_bao_cao(study: str, out_dir: Path, repo_root: Optional[Path] = None,
+                     sau_cong: str = "") -> List[Dict[str, str]]:
+    """Ghi lại báo cáo chất lượng của mọi cổng (hoặc các cổng SAU `sau_cong`) đang nói khác lượt chấm sống.
+
+    Chỉ gọi `evaluate_study(write=True)` của chính cổng: ghi báo cáo và mốc `quality_gate`, không sinh lại hồ sơ, không
+    ký, không đổi `study_meta`; bỏ qua CONG_KY_TREN_CHECKPOINT. Trả từng cổng kèm `ket`: «đã làm tươi» hoặc lý do."""
+    out_dir, ds = Path(out_dir), [f"G{i}" for i in range(11)]
+    ket: List[Dict[str, str]] = []
+    for gate in ds[ds.index(sau_cong) + 1:] if sau_cong else ds:
+        if gate in CONG_KY_TREN_CHECKPOINT:
+            continue
+        lech = bao_cao_luu_lech(gate, study, out_dir, repo_root)
+        if not lech:
+            continue
+        try:
+            fn = importlib.import_module(f"{gate.lower()}_quality_gate").evaluate_study
+            with contextlib.redirect_stdout(io.StringIO()):
+                fn(study, **_tham_so_cham(fn, out_dir, repo_root, ghi=True))
+        except (SystemExit, Exception) as exc:  # noqa: BLE001 — nêu ra, không nuốt; lượt gọi không vì thế mà hỏng
+            ket.append({"gate": gate, "lech": "; ".join(lech), "ket": f"chưa làm được: {type(exc).__name__}: {exc}"})
+            continue
+        xoa_dem()
+        con = bao_cao_luu_lech(gate, study, out_dir, repo_root)
+        ket.append({"gate": gate, "lech": "; ".join(lech), "ket": f"vẫn lệch: {con[0]}" if con else "đã làm tươi"})
+    return ket
 
 
 def xoa_dem() -> None:

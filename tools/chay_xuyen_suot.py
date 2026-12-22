@@ -1403,6 +1403,7 @@ def chay_chuoi(ctx: NguCanh, bao: Callable[[str], None] = print) -> Tuple[Buoc, 
     da_lam: List[Dict[str, Any]] = []
     da_thu: Dict[str, Tuple[Optional[str], ...]] = {}
     for _ in range(TRAN_BUOC):
+        lam_tuoi_bao_cao(ctx, bao)
         b = ke_tiep(ctx, ctx.chuoi())
         if b.loai != MAY:
             return b, da_lam
@@ -1427,6 +1428,15 @@ def chay_chuoi(ctx: NguCanh, bao: Callable[[str], None] = print) -> Tuple[Buoc, 
         ctx.so.ghi(b, ma)
         ghi_kem(ctx, b)
     return Buoc("TRAN", "?", LOI, f"quá {TRAN_BUOC} bước trong một lượt — dừng để người xem"), da_lam
+
+
+def lam_tuoi_bao_cao(ctx: NguCanh, bao: Callable[[str], None] = print) -> None:
+    """Cổng trước vừa đổi trạng thái thì báo cáo đã lưu của cổng sau phải nói theo — TRƯỚC khi chọn bước kế và dựng gói
+    ký (gói ký đọc GN_QUALITY_REPORT). Chỉ ghi khi lệch với lượt chấm sống."""
+    import cong_song as CS  # noqa: PLC0415
+
+    for x in CS.lam_tuoi_bao_cao(ctx.study, ctx.out, ctx.out.parent.parent):
+        bao(f"⚙ {x['gate']} · báo cáo đã lưu: {x['lech']} ⇒ {x['ket']}")
 
 
 def ghi_kem(ctx: NguCanh, b: Buoc) -> None:

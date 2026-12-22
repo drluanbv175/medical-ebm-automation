@@ -60,6 +60,14 @@ def _la_ky_tu_ve(ch: str) -> bool:
 O_KIEM_MAU = ("☐", "☑", "☒")
 
 
+def dem_ky_tu_trang_tri(text: str) -> int:
+    """Số ký tự trang trí còn trong văn bản Word — MỘT thước cho bộ xuất và bộ kiểm chi tiết. Ô kiểm KHÔNG tính.
+
+    Trước 23/12/2026 hai nơi tự đếm và đều tính cả ô kiểm mà cửa ra Word cố ý giữ ⇒ hai gói câu hỏi bảo vệ (trích nguyên
+    văn phiếu C1a, mẫu đơn BTM) đỏ mãi, chạy lệnh sửa mà báo cáo gợi ý bao nhiêu lần cũng không hết."""
+    return sum(1 for ch in text if ch not in O_KIEM_MAU and (_la_ky_tu_ve(ch) or ch in _THAY_KY_HIEU or ch in _BO_HAN))
+
+
 #: mũi tên mà luật chung đổi thành chữ (`doi_mui_ten`) — bộ đo dùng chung để bắt mũi tên còn sót (W3)
 MUI_TEN_RE = re.compile(r"[→⟶➜➔⇒↳←↔]")
 

@@ -2338,7 +2338,7 @@ def generate_artifact(
         "Thực hiện TRƯỚC khi chạy phân tích chính (G6):",
         "- [ ] Tất cả data queries đã được giải quyết (trả lời đủ)",
         "- [ ] Mức thiếu và protocol deviation đã đối chiếu theo SAP, không dùng ngưỡng chung tùy tiện",
-        "- [ ] Audit trail REDCap đầy đủ (không có chỉnh sửa không có lý do)",
+        "- [ ] Vết sửa dữ liệu (audit trail của REDCap hoặc sổ sửa của hệ nhập liệu cục bộ) đầy đủ, chỉnh sửa nào cũng có lý do",
         "- [ ] Backup database kiểm tra thành công (restore test OK)",
         "- [ ] Dual-entry hoặc 10% spot-check xác nhận",
         "- [ ] Script `data_quality_report.py` chạy PASS (không có lỗi đỏ)",
