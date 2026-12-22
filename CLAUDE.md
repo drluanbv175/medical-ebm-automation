@@ -179,14 +179,10 @@ If `pytest` or `ruff` is unavailable, report that explicitly and do not create a
 
 ---
 
-## 4. Available Harness Commands
+## 4. Quy trình kỹ thuật
 
-| Command | Purpose |
-|---------|---------|
-| `/claude-code-harness:harness-plan` | Plan a sprint into `Plans.md` |
-| `/claude-code-harness:harness-work` | Execute tasks and update status |
-| `/claude-code-harness:harness-review` | Review changes |
-| `/claude-code-harness:harness-sync` | Inspect status / propose next actions |
+Plugin `claude-code-harness` đã gỡ 22/12/2026 theo bác sĩ; các lệnh `/harness-*` không còn. Kế hoạch ghi trực tiếp vào
+`Plans.md`; làm việc trên nhánh, chạy kiểm ở mục 3, mở PR.
 
 ---
 
