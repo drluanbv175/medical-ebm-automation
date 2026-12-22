@@ -145,6 +145,19 @@ def test_nguon_mau_thuan_thi_tu_choi(d):
     assert _bang(d)[HOP[2]]["n"] == ""
 
 
+def test_ly_do_khong_cong_dung_so_cua_hop_thi_tu_choi(d):
+    """Sổ ghi 5 người bị loại vì có thai, dữ liệu khoá đếm được 1 ⇒ dừng để đối chiếu, không in cả hai số."""
+    khai = json.loads(json.dumps(KHAI))
+    khai["hop"][6]["n"] = {"tep": "so_khung.csv", "khoa": "N_loai_tru"}
+    _json(d / SDL.TEP_KHAI, khai)
+    dong = [["N_khung", 200], ["N_khac", 7], ["N_tap", 0]]
+    _csv(d / "so_khung.csv", ["chi_so", "gia_tri"], *dong, ["N_loai_tru", 5])
+    with pytest.raises(SDL.LechSo, match="Loại trừ"):
+        SDL.dien(MA, d, _nap)
+    _csv(d / "so_khung.csv", ["chi_so", "gia_tri"], *dong, ["N_loai_tru", 1])
+    assert SDL.dien(MA, d, _nap)["hop"][HOP[6]]["n"] == 1
+
+
 def test_tong_cot_theo_loc(d):
     _csv(d / "so_chon.csv", ["loai", "moi"], ["tong", 5], ["tong", 6], ["tu_choi", 99])
     may = SDL._Tinh(d, _nap, [])
