@@ -234,3 +234,43 @@ def test_g7_khong_bao_da_doi_gia_khi_chi_muc_lay_so_gan_da_tri(tmp_path):
 
     assert "đã đổi sau khi lập chỉ mục" not in chay(CS6._tom_tat_uoc_luong(tt, TS))
     assert "đã đổi sau khi lập chỉ mục" in chay(CS6._tom_tat_uoc_luong(tt))
+
+
+# ── cú pháp SPSS xem trước khi từ điển có trường NGÀY (22/12/2026) ───────────────────────────────────────────────────
+def test_sps_xem_truoc_sinh_duoc_khi_tu_dien_co_truong_ngay(tmp_path):
+    """Diễn tập BTM: từ điển có trường ngày ⇒ `KeyError: 'co_so'`, bản xem trước SPSS mất âm thầm."""
+    import cau_noi_spss as CNS
+
+    td = {
+        "ngay_kham": {"loai": "text", "nhan": "Ngày khám", "kiem_tra": "date_ymd"},
+        "tuoi": {"loai": "text", "nhan": "Tuổi", "kiem_tra": "integer"},
+        "gioi": {"loai": "radio", "nhan": "Giới", "lua_chon": "1, Nam | 2, Nữ"},
+        "khac": {"loai": "text", "nhan": "Khác, ghi rõ"},
+    }
+    man, canh_bao = CNS.man_tu_tu_dien(td, [], tmp_path / "x.sav")
+    b = {x["cot"]: x for x in man["bien"]}
+    assert set(b) == set(td)
+    assert b["ngay_kham"]["so"] is True and not b["khac"]["so"]  # ngày lưu kiểu ngày (số), văn bản tự do là chuỗi
+    assert not [c for c in canh_bao if "NGÀY" in c]  # chưa có dữ liệu ⇒ không báo lệch định nghĩa giả
+
+
+def test_khuon_thong_ke_cot_mot_nguon():
+    """Hai đường dựng thống kê cột dùng CHUNG khuôn: khoá lạ bị từ chối, bộ sưu tập không dùng chung tham chiếu."""
+    import cau_noi_spss as CNS
+
+    a, b = CNS.thong_ke_cot(), CNS.thong_ke_cot(rong=9)
+    a["gia_tri"].add("1")
+    assert b["gia_tri"] == set() and b["rong"] == 9 and set(a) == set(b)
+    with pytest.raises(KeyError):
+        CNS.thong_ke_cot(khoa_la=1)
+
+
+# ── lời báo sau khi ghi sổ cái nói ĐÚNG quyết định (22/12/2026, chạy thử QĐ-1) ────────────────────────────────────────
+def test_loi_bao_ghi_so_cai_dung_quyet_dinh():
+    import approve_gate as AG
+
+    duyet, tu_choi, dk = (AG.loi_bao_da_ghi(d, "G4") for d in ("APPROVED", "REJECTED", "CONDITIONAL"))
+    assert "phê duyệt THẬT cho G4" in duyet[0] and "KHÔNG còn khớp hash" in duyet[1]
+    for t in (tu_choi, dk):
+        assert "THẬT" not in t[0] and "✅" not in t[0] and "phê duyệt" in t[0] and "G4" in t[0]
+    assert "không còn hiệu lực" in tu_choi[1] and "APPROVED" in dk[1]

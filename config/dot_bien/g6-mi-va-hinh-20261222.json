@@ -120,6 +120,30 @@
       "cu": "    return \"\\n\".join(textwrap.fill(d, rong, break_long_words=False, break_on_hyphens=False) if d else d\n",
       "moi": "    return \"\\n\".join(d[:rong] if d else d\n",
       "test": "tests/test_g6_gan_da_tri_va_hinh_20261222.py"
+    },
+    {
+      "ma": "MIH-SPSS-CO-SO",
+      "chot": "[L21] khuôn thống kê cột thiếu khoá co_so",
+      "tep": "tools/cau_noi_spss.py",
+      "cu": "\"nhieu_muc\": False, \"co_so\": False}\n",
+      "moi": "\"nhieu_muc\": False}\n",
+      "test": "tests/test_g6_gan_da_tri_va_hinh_20261222.py"
+    },
+    {
+      "ma": "MIH-SPSS-NGAY",
+      "chot": "[L21] trường ngày trong từ điển bị coi là chữ",
+      "tep": "tools/cau_noi_spss.py",
+      "cu": "            tk.append(thong_ke_cot(rong=10, nhieu_muc=True))  # trường ngày",
+      "moi": "            tk.append(thong_ke_cot(rong=10, khong_so={\"chữ\"}, nhieu_muc=True))  # trường ngày",
+      "test": "tests/test_g6_gan_da_tri_va_hinh_20261222.py"
+    },
+    {
+      "ma": "MIH-LOI-BAO-TU-CHOI",
+      "chot": "[L22] bản ghi REJECTED báo là phê duyệt",
+      "tep": "tools/approve_gate.py",
+      "cu": "    tieu_de, y_nghia = loi_bao_da_ghi(args.decision, args.gate)\n",
+      "moi": "    tieu_de, y_nghia = loi_bao_da_ghi(\"APPROVED\", args.gate)\n",
+      "test": "tests/test_lam_moi_obsidian_sau_ky_20261203.py"
     }
   ]
 }
