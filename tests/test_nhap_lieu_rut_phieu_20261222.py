@@ -17,7 +17,15 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import test_nhap_lieu_cuc_bo_20261123 as G  # noqa: E402 — dùng lại từ điển, bộ nhập hai lượt và phép giả lập sửa ngầm
 
 M = G.M
-de_tai, kho, phien = G.de_tai, G.kho, G.phien  # fixture dùng chung
+de_tai, kho, phien_nhap = G.de_tai, G.kho, G.phien  # fixture dùng chung
+
+
+@pytest.fixture()
+def phien(kho, phien_nhap):
+    """Các phiên nhập liệu dùng chung, thêm giám sát chất lượng (người xác nhận việc rút phiếu)."""
+    kho.them_nguoi(phien_nhap["ql"], "GS01", M.GSCL, pin="8642")
+    return {**phien_nhap, "gs": kho.dang_nhap("GS01", "8642")}
+
 
 DAU_RIENG = "ghi chú chỉ có ở phiếu bị rút"
 BIEN_BAN = "BB-RUT-01"
@@ -31,7 +39,8 @@ def _hai_phieu(kho, phien) -> None:
 
 
 def _rut(kho, phien, rid="BN-001", **k):
-    return kho.rut_phieu(phien["ql"], rid, k.pop("bien_ban", BIEN_BAN), xac_nhan_ma=k.pop("xac_nhan_ma", rid), **k)
+    return kho.rut_phieu(k.pop("boi", phien["ql"]), rid, k.pop("bien_ban", BIEN_BAN),
+                         phien_2=k.pop("phien_2", phien["gs"]), xac_nhan_ma=k.pop("xac_nhan_ma", rid), **k)
 
 
 def _nhat_ky(kho) -> list[dict]:
@@ -106,7 +115,7 @@ def test_rut_doi_du_dieu_kien(kho, phien):
     """YC-22, YC-13: chỉ vai quản lý dữ liệu, đúng mã gõ lại, có số biên bản, phiếu chưa khoá, phiếu có thật."""
     _hai_phieu(kho, phien)
     with pytest.raises(M.TuChoi, match="chỉ dành cho vai"):
-        kho.rut_phieu(phien["n1"], "BN-001", BIEN_BAN, xac_nhan_ma="BN-001")
+        _rut(kho, phien, boi=phien["n1"])
     with pytest.raises(M.TuChoi, match="mã xác nhận"):
         _rut(kho, phien, xac_nhan_ma="BN-002")
     with pytest.raises(M.TuChoi, match="biên bản"):
@@ -218,12 +227,92 @@ def test_lenh_rut_phieu(kho, phien, monkeypatch, capsys, tmp_path):
     """YC-22: lệnh CLI rút phiếu, nêu bản sao lưu phải huỷ và số phiếu rút; kiem-nhat-ky liệt kê biên bản."""
     _hai_phieu(kho, phien)
     ten = kho.sao_luu(phien["ql"], tmp_path / "sao_luu")["tep"].name
-    monkeypatch.setattr(M, "_hoi_pin", lambda _n: "2468")
+    monkeypatch.setattr(M, "_hoi_pin", lambda n: "8642" if "GS01" in n else "2468")
     chung = ["--study", G.STUDY, "--kho", str(kho.thu_muc)]
-    lenh = ["rut-phieu", *chung, "--boi", "QL01", "--ma-phieu", "BN-001", "--bien-ban", BIEN_BAN]
-    assert M.main([*lenh, "--xac-nhan-ma", "BN-01"]) == M.MA_TU_CHOI
-    assert M.main([*lenh, "--xac-nhan-ma", "BN-001"]) == M.MA_OK
+    lenh = ["rut-phieu", *chung, "--boi", "QL01", "--ma-phieu", "BN-001", "--bien-ban", BIEN_BAN, "--giam-sat"]
+    assert M.main([*lenh, "GS01", "--xac-nhan-ma", "BN-01"]) == M.MA_TU_CHOI
+    assert M.main([*lenh, "QL01", "--xac-nhan-ma", "BN-001"]) == M.MA_TU_CHOI
+    assert M.main([*lenh, "GS01", "--xac-nhan-ma", "BN-001"]) == M.MA_OK
     ra = capsys.readouterr().out
     assert ten in ra and "Tổng số phiếu đã rút trong kho: 1" in ra and DAU_RIENG not in ra
+    assert kho.kiem_nhat_ky()["dau_chuoi"]["hash"][:16] in ra
     assert M.main(["kiem-nhat-ky", *chung]) == M.MA_OK
     assert f"BN-001 ({BIEN_BAN})" in capsys.readouterr().out
+
+
+def test_rut_can_giam_sat_chat_luong_xac_nhan(kho, phien):
+    """YC-22, YC-07: một người không tự xoá được; người thứ hai phải là giám sát chất lượng tự đăng nhập, được ghi ở
+    nhật ký để đối chiếu với biên bản."""
+    _hai_phieu(kho, phien)
+    for sai in (phien["ql"], phien["n2"]):
+        with pytest.raises(M.TuChoi, match="chỉ dành cho vai giam_sat_chat_luong"):
+            _rut(kho, phien, phien_2=sai)
+    with pytest.raises(M.TuChoi, match="phiên không còn hợp lệ"):
+        _rut(kho, phien, phien_2=M.Phien("LA99", M.GSCL))
+    _rut(kho, phien)
+    assert _nhat_ky(kho)[-1]["ly_do"].endswith("giám sát chất lượng: GS01")
+
+
+def test_vai_giam_sat_khong_lam_viec_nao_khac(kho, phien):
+    """YC-07: giám sát chất lượng không có quyền nhập, tạo phiếu hay trả lời truy vấn trong hệ (đề cương Bảng F.1)."""
+    _hai_phieu(kho, phien)
+    gs, qid = phien["gs"], kho.danh_sach_truy_van()[0]["id"]
+    for viec in (lambda: kho.tao_phieu(gs, "BN-003"), lambda: kho.tra_loi_truy_van(gs, qid, "đúng như phiếu"),
+                 lambda: kho.xuat(gs, kho.thu_muc)):  # fmt: skip
+        with pytest.raises(M.TuChoi, match="chỉ xác nhận việc rút phiếu"):
+            viec()
+    kho.dang_xuat(gs)
+
+
+def test_sua_phieu_khac_sau_khi_rut_van_bi_bat(kho, phien):
+    """YC-22: việc rút làm mốc cũ hết tác dụng từ đoạn tính lại ⇒ mốc mới ghi ngay sau đó phải bắt được việc sửa ngầm
+    phiếu KHÁC rồi tính lại chuỗi và tệp neo (phép thử của phản biện độc lập 22/12/2026)."""
+    _hai_phieu(kho, phien)
+    kq = _rut(kho, phien)
+    assert kq["kiem"]["dat"] and "BN-001" not in kq["moc"].read_text(encoding="utf-8")
+    G._tinh_lai_chuoi(kho, next(r["stt"] for r in _nhat_ky(kho) if r["record_id"] == "BN-002"), viet_lai_neo=True)
+    kt = kho.kiem_nhat_ky()
+    assert not kt["dat"] and kq["moc"].name in kt["loi"][0]
+
+
+def test_rut_lan_hai_van_nhan_moc_cua_lan_truoc(kho, phien):
+    """YC-22: rút phiếu thứ hai tính lại đoạn có mốc của lần rút trước — mốc đó được khai lại, không báo đỏ giả."""
+    _hai_phieu(kho, phien)
+    _rut(kho, phien)
+    kq = _rut(kho, phien, "BN-002", bien_ban="BB-RUT-02")
+    assert kq["kiem"]["dat"], kq["kiem"]["loi"]
+    assert kq["so_phieu_rut"] == 2
+
+
+def test_don_tep_loi_thi_bao_do_va_chay_lai_duoc(kho, phien, monkeypatch, capsys):
+    """YC-22: hết đĩa lúc dựng lại tệp ⇒ giá trị cũ còn trong tệp kho: phải báo đỏ và có lệnh chạy lại, không coi là đã
+    xoá xong (phép thử của phản biện độc lập 22/12/2026)."""
+    _hai_phieu(kho, phien)
+    that = M.Kho._ket_noi
+
+    class HetDia:
+        def __init__(self, cn):
+            self._cn = cn
+
+        def execute(self, q, *a):
+            if q == "VACUUM":
+                raise sqlite3.OperationalError("database or disk is full")
+            return self._cn.execute(q, *a)
+
+        def __getattr__(self, ten):
+            return getattr(self._cn, ten)
+
+    monkeypatch.setattr(M, "_hoi_pin", lambda n: "8642" if "GS01" in n else "2468")
+    chung = ["--study", G.STUDY, "--kho", str(kho.thu_muc), "--boi", "QL01"]
+    monkeypatch.setattr(M.Kho, "_ket_noi", lambda self: HetDia(that(self)))
+    assert M.main(["rut-phieu", *chung, "--giam-sat", "GS01", "--ma-phieu", "BN-001", "--xac-nhan-ma", "BN-001",
+                   "--bien-ban", BIEN_BAN]) == M.MA_LOI  # fmt: skip
+    assert "CHƯA ký biên bản" in capsys.readouterr().out
+    assert DAU_RIENG.encode() in kho.duong_dan.read_bytes(), "phép thử phải để lại byte cũ thì mới có nghĩa"
+    assert not kho.kiem_nhat_ky()["dat"] and M.main(["don-tep-kho", *chung]) == M.MA_LOI
+    monkeypatch.setattr(M.Kho, "_ket_noi", that)
+    with pytest.raises(M.TuChoi, match="chỉ dành cho vai"):
+        kho.don_tep_kho(phien["n1"])
+    assert M.main(["don-tep-kho", *chung]) == M.MA_OK
+    assert DAU_RIENG.encode() not in kho.duong_dan.read_bytes()
+    assert kho.kiem_nhat_ky()["dat"]

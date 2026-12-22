@@ -181,3 +181,14 @@ def test_quan_ly_doi_chieu_giai_quyet_khoa_xuat_qua_web(app, kho, phien, tmp_pat
     r = c.post(f"/phieu/{rid}/khoa", data={"_csrf": csrf, "hanh_dong": "mo", "ly_do": ""})
     assert kho.danh_sach_phieu()[0]["khoa"] is True  # mở khoá thiếu lý do ⇒ từ chối
     assert "KHỚP" in c.get("/kiem-nhat-ky").get_data(as_text=True)
+
+
+def test_giam_sat_chat_luong_khong_vao_man_hinh_nhap(app, kho, phien):
+    """YC-07: giám sát chất lượng chỉ xác nhận việc rút phiếu ở lệnh; đúng PIN vẫn không vào được màn hình nhập liệu."""
+    kho.them_nguoi(phien["ql"], "GS01", M.GSCL, pin="8642")
+    c = app.test_client()
+    r = c.post("/dang-nhap", data={"ma": "GS01", "pin": "8642", "_csrf": _csrf(c)})
+    assert r.status_code == 403 and "giám sát chất lượng" in r.get_data(as_text=True)
+    assert c.get("/phieu").status_code != 200
+    with c.session_transaction() as s:
+        assert "ma" not in s

@@ -29,8 +29,11 @@ LỆNH (chạy bằng Python của môi trường dự án ~/.ebm-venv):
   nhap-his         nạp lớp HIS từ CSV: tệp mang mã nghiên cứu, hoặc tệp mang khoá HIS + BẢNG NỐI (ghép trong bộ nhớ,
                    khoá HIS không vào kho/nhật ký; nhật ký giữ SHA-256 bảng nối + hạn huỷ 30 ngày — SOP-DL-01 §8.4)
   huy-bang-noi     ghi nhận đã huỷ bảng nối (kèm biên bản) — máy không tự xoá tệp
-  rut-phieu        rút dữ liệu theo yêu cầu của người tham gia (kèm số biên bản): xoá HẲN mọi giá trị của phiếu ở kho
-                   và trong nhật ký, tính lại chuỗi băm, giữ một bản ghi về việc xoá; mã phiếu không dùng lại được
+  rut-phieu        rút dữ liệu theo yêu cầu của người tham gia (kèm số biên bản, HAI người: quản lý dữ liệu và giám
+                   sát chất lượng): xoá HẲN mọi giá trị của
+                   phiếu ở kho và trong nhật ký, tính lại chuỗi băm, giữ một bản ghi về việc xoá, ghi mốc chuỗi mới; mã
+                   phiếu không dùng lại được
+  don-tep-kho      chạy lại bước dọn tệp kho khi lần rút phiếu trước báo chưa dọn xong (hết đĩa, kho đang mở nơi khác)
 
 BIỂU MẪU LẶP (19/12/2026): đề tài có `exports/<mã>/_nhom-lap.csv` (hoặc --nhom-lap) ⇒ form lặp nhập từng lần lặp
 (ngày bắt buộc), nhập kép ghép lần lặp hai lượt theo NGÀY, kiểm số lần lặp với trường đếm và trần số ô, xuất CSV REDCap
@@ -97,14 +100,16 @@ TEN_KHO = "kho_nhap_lieu.sqlite3"
 TEN_NEO = "neo_nhat_ky.jsonl"
 HASH_GOC = "0" * 64
 VONG_BAM_PIN = 200_000
-VAI = ("nhap_lieu_1", "nhap_lieu_2", "quan_ly_du_lieu")
+VAI = ("nhap_lieu_1", "nhap_lieu_2", "quan_ly_du_lieu", "giam_sat_chat_luong")
 LAN_CUA_VAI = {"nhap_lieu_1": "lan1", "nhap_lieu_2": "lan2"}
 LAN = ("lan1", "lan2")
 CHOT = "chot"
 HIS = "his"  # «lượt» của lớp HIS: chỉ ghi bằng lệnh nhap-his (người quản lý dữ liệu), không nhập tay, không nhập kép
 HAN_HUY_BANG_NOI_NGAY = 30  # SOP-DL-01 §8.4: bảng nối (mã nghiên cứu ↔ khoá HIS) huỷ trong 30 ngày, có biên bản
 QLDL = "quan_ly_du_lieu"
+GSCL = "giam_sat_chat_luong"  # chỉ xác nhận việc rút phiếu — không nhập, không xem, không xuất
 TIEN_TO_BANG_CHUNG = "NHAP_LIEU_CUC_BO_bang_chung_"
+TIEN_TO_MOC_RUT = "NHAP_LIEU_CUC_BO_moc_sau_rut_"  # mốc chuỗi ngay sau khi rút phiếu: không mã phiếu, không giá trị
 # Thành phần đường dẫn của thư mục ĐỒNG BỘ ĐÁM MÂY (so không phân biệt hoa/thường; «onedrive» khớp cả
 # «OneDrive - Personal», «OneDrive-Personal»). Dữ liệu chưa qua cổng tiếp nhận không được nằm ở đó.
 _DONG_BO_BAT_DAU = ("onedrive",)
@@ -118,6 +123,7 @@ HANH_DONG_GIA_TRI = ("NHAP", "CHOT_KHOP", "GIAI_QUYET_LECH", "SUA_CHOT", "NHAP_H
 # hành động, mã phiếu, lượt. Băm cũ từng dòng KHÔNG được giữ (giá trị ít khả năng ⇒ dò ngược ra được từ băm).
 DAU_RUT = "nội dung đã xoá theo yêu cầu rút dữ liệu"
 _XOA_KHI_RUT = {"cot": "", "cu": "", "moi": "", "ly_do": DAU_RUT, "tham_chieu": ""}
+CO_DON_TEP = "can_don_tep"  # meta: đã xoá phiếu nhưng tệp kho chưa dựng lại ⇒ byte cũ có thể còn trong trang trống
 _BANG_CUA_PHIEU = ("gia_tri", "bieu_mau", "luot", "doi_chieu", "lech", "truy_van", "phieu")
 _COT_NHAT_KY = ("luc", "nguoi", "hanh_dong", "record_id", "lan", "cot", "cu", "moi", "ly_do", "tham_chieu")
 
@@ -689,13 +695,15 @@ class Kho:
 
     def dang_xuat(self, phien: Phien) -> None:
         with self._gd() as gd:
-            self._kiem_phien(gd.cn, phien)
+            self._kiem_phien(gd.cn, phien, *VAI)
             self._ghi(gd, phien.ma, "DANG_XUAT")
 
     def _kiem_phien(self, cn: sqlite3.Connection, phien: Phien, *vai: str) -> None:
         r = cn.execute("SELECT vai FROM nguoi WHERE ma = ?", (phien.ma,)).fetchone()
         if r is None or r["vai"] != phien.vai:
             raise TuChoi("phiên không còn hợp lệ — đăng nhập lại")
+        if phien.vai == GSCL and GSCL not in vai:
+            raise TuChoi("vai giám sát chất lượng chỉ xác nhận việc rút phiếu (lệnh «rut-phieu»)")
         if vai and phien.vai not in vai:
             raise TuChoi(f"thao tác này chỉ dành cho vai {', '.join(vai)} (bạn: {phien.vai})")
 
@@ -729,12 +737,14 @@ class Kho:
     def _ma_da_rut(cn: sqlite3.Connection) -> set[str]:
         return {r["record_id"] for r in cn.execute("SELECT record_id FROM nhat_ky WHERE hanh_dong = 'RUT_PHIEU'")}
 
-    def rut_phieu(self, phien: Phien, record_id: str, bien_ban: str, *, xac_nhan_ma: str, chua_nhap: bool = False,
-                  thu_muc_bang_chung: Path | None = None) -> dict:
+    def rut_phieu(self, phien: Phien, record_id: str, bien_ban: str, *, phien_2: Phien, xac_nhan_ma: str,
+                  chua_nhap: bool = False, thu_muc_bang_chung: Path | None = None) -> dict:
         """Người tham gia rút dữ liệu khi bảng đối chiếu còn: xoá HẲN phiếu khỏi kho, xoá nội dung mọi bản ghi nhật ký
         của phiếu, tính lại chuỗi băm từ bản ghi đầu tiên bị xoá, ghi một bản ghi RUT_PHIEU (số biên bản, số bản ghi,
-        các mốc chuỗi cũ còn nằm trong tóm tắt bằng chứng). KHÔNG hoàn tác được ⇒ phải gõ lại mã phiếu. Chỉ chạy khi
-        nhật ký đang KHỚP: không để việc rút che một lần sửa ngầm có trước."""
+        các mốc chuỗi cũ còn nằm trong tóm tắt bằng chứng). KHÔNG hoàn tác được ⇒ phải gõ lại mã phiếu và có giám sát
+        chất lượng (`phien_2`, tự đăng nhập) cùng đọc mã trên biên bản. Chỉ chạy khi nhật ký đang KHỚP: không để việc
+        rút che một lần sửa ngầm có trước. Rút xong ghi ngay một mốc chuỗi mới ra ngoài kho: mốc cũ hết tác dụng từ
+        đoạn tính lại, không có mốc mới thì sửa phiếu KHÁC trong đoạn đó sẽ không bị bắt."""
         rid = kiem_ma_phieu(record_id)
         bien_ban = _ly_do_hop_le(bien_ban, "số biên bản rút dữ liệu")
         if (xac_nhan_ma or "").strip() != rid:
@@ -743,6 +753,7 @@ class Kho:
         with self._khoa:
             with self._gd() as gd:
                 self._kiem_phien(gd.cn, phien, QLDL)
+                self._kiem_phien(gd.cn, phien_2, GSCL)
                 if rid in self._ma_da_rut(gd.cn):
                     raise TuChoi(f"phiếu «{rid}» đã rút trước đó")
                 p = gd.cn.execute("SELECT * FROM phieu WHERE record_id = ?", (rid,)).fetchone()
@@ -770,16 +781,48 @@ class Kho:
                     gd.cn.execute(f"DELETE FROM {bang} WHERE record_id = ?", (rid,))  # noqa: S608 — tên bảng hằng
                 self._ghi(gd, phien.ma, "RUT_PHIEU", record_id=rid, cu=json.dumps(sorted(moc)), moi=str(so_ban_ghi),
                           ly_do="rút dữ liệu theo yêu cầu của người tham gia" + (" (phiếu chưa nhập)" if chua_nhap
-                                                                                else ""),
+                                                                                else "")
+                          + f" · giám sát chất lượng: {phien_2.ma}",
                           tham_chieu=bien_ban)  # fmt: skip
-            cn = self._ket_noi()  # trang trống của SQLite còn giữ byte cũ ⇒ dựng lại tệp kho sau khi commit
-            try:
-                cn.execute("VACUUM")
-            finally:
-                cn.close()
+                gd.cn.execute("INSERT OR REPLACE INTO meta(khoa, gia_tri) VALUES (?, '1')", (CO_DON_TEP,))
+            loi_don = self._don_tep()
+        moc_p = self._ghi_moc_sau_rut(bc)
         sau = self.kiem_nhat_ky(thu_muc_bang_chung=bc)
         return {"record_id": rid, "so_ban_ghi_nhat_ky": so_ban_ghi, "ban_sao_can_huy": ban_sao, "kiem": sau,
-                "so_phieu_rut": len(sau["phieu_rut"])}  # fmt: skip
+                "so_phieu_rut": len(sau["phieu_rut"]), "loi_don_tep": loi_don, "moc": moc_p}  # fmt: skip
+
+    def _don_tep(self) -> str:
+        """Trang trống của SQLite còn giữ byte cũ ⇒ dựng lại tệp kho. Trả "" khi xong; lỗi (hết đĩa, kho đang mở ở nơi
+        khác) thì trả thông điệp và GIỮ dấu `CO_DON_TEP`: việc xoá chưa trọn, kiểm nhật ký còn đỏ, chạy lại được."""
+        cn = self._ket_noi()
+        try:
+            cn.execute("VACUUM")
+            cn.execute("DELETE FROM meta WHERE khoa = ?", (CO_DON_TEP,))
+        except sqlite3.Error as e:
+            return str(e)
+        finally:
+            cn.close()
+        return ""
+
+    def don_tep_kho(self, phien: Phien) -> str:
+        """Chạy lại riêng bước dọn tệp sau một lần rút phiếu bị lỗi giữa chừng."""
+        with self._khoa:
+            with self._doc() as cn:
+                self._kiem_phien(cn, phien, QLDL)
+            return self._don_tep()
+
+    def _ghi_moc_sau_rut(self, thu_muc: Path) -> Path:
+        with self._doc() as cn:
+            dau = cn.execute("SELECT stt, hash FROM nhat_ky ORDER BY stt DESC LIMIT 1").fetchone()
+            ma_kho = self._ma_kho(cn)
+        thu_muc.mkdir(parents=True, exist_ok=True)
+        p = thu_muc / f"{TIEN_TO_MOC_RUT}{dau['stt']:06d}.json"
+        ghi_an_toan(p, json.dumps({
+            "kind": "nhap_lieu_cuc_bo_moc_sau_rut", "study": self.kh.study, "luc": bay_gio(), "ma_kho": ma_kho,
+            "nhat_ky": {"dau_chuoi": {"stt": dau["stt"], "hash": dau["hash"]}},
+            "ghi_chu": "Mốc chuỗi nhật ký ngay sau một lần rút phiếu; không chứa mã phiếu hay giá trị dữ liệu.",
+        }, ensure_ascii=False, indent=1) + "\n")  # fmt: skip
+        return p
 
     @staticmethod
     def _xoa_noi_dung_nhat_ky(cn: sqlite3.Connection, ds: list[dict], rid: str, dau: int) -> tuple[dict[int, str], int]:
@@ -2100,11 +2143,11 @@ def tiep_nhan_csv(study: str, csv_p: Path, td_p: Path, *, exports_root: Path | N
 
 
 def _moc_bang_chung(thu_muc: Path | None, ma_kho: str | None) -> list[dict]:
-    """Đầu chuỗi nhật ký ghi trong các tóm tắt bằng chứng đã xuất của CÙNG kho: [{tep, stt, hash}]."""
+    """Đầu chuỗi nhật ký ghi trong tóm tắt bằng chứng đã xuất và mốc sau khi rút của CÙNG kho: [{tep, stt, hash}]."""
     ra = []
     if thu_muc is None or not Path(thu_muc).is_dir():
         return ra
-    for p in sorted(Path(thu_muc).glob(f"{TIEN_TO_BANG_CHUNG}*.json")):
+    for p in sorted(x for tt in (TIEN_TO_BANG_CHUNG, TIEN_TO_MOC_RUT) for x in Path(thu_muc).glob(f"{tt}*.json")):
         try:
             tom = json.loads(p.read_text(encoding="utf-8"))
         except (OSError, ValueError):
@@ -2197,6 +2240,9 @@ def kiem_kho_tep(duong_dan: Path, tep_neo: Path | None, *, thu_muc_bang_chung: P
                 loi.append(f"đầu chuỗi ghi trong {m['tep']} (stt {m['stt']}) không còn khớp nhật ký")
         if not loi:
             loi += _phat_lai(cn, ds)
+        if meta.get(CO_DON_TEP):
+            loi.append("đã xoá phiếu rút nhưng CHƯA dọn xong tệp kho, giá trị cũ có thể còn trong tệp — giải phóng ổ "
+                       "đĩa, đóng nơi khác đang mở kho rồi chạy «don-tep-kho»; chưa ký biên bản rút")
     finally:
         cn.close()
     rut = [{"record_id": r["record_id"], "bien_ban": r["tham_chieu"], "luc": r["luc"], "nguoi": r["nguoi"]}
@@ -2333,7 +2379,8 @@ YEU_CAU: list[tuple[str, str]] = [
               "huỷ; không nhập tay"),
     ("YC-22", "Rút dữ liệu theo yêu cầu của người tham gia: xoá hẳn giá trị của phiếu ở kho và nội dung trong nhật ký, "
               "tính lại chuỗi băm và tệp neo, giữ một bản ghi về việc xoá kèm số biên bản; mã phiếu không dùng lại; "
-              "phiếu rút không vào khoá, xuất, đếm"),
+              "phiếu rút không vào khoá, xuất, đếm; giám sát chất lượng cùng xác nhận; ghi mốc chuỗi mới ngay sau khi "
+              "rút; chưa dọn xong tệp kho thì báo đỏ và chạy lại được"),
 ]
 
 GIOI_HAN: list[str] = [
@@ -2360,7 +2407,8 @@ GIOI_HAN: list[str] = [
     "thất bại (trạng thái 2) — luật DQ riêng của đề tài xử lý ngoại lệ đó, không nới luật chung.",
     "Rút phiếu: công cụ xoá trong KHO đang dùng; bản sao lưu và tệp xuất làm trước đó nằm ngoài kho, công cụ chỉ liệt "
     "kê tên để người giữ dữ liệu sao lưu mới rồi huỷ. Chuỗi băm được tính lại nên mốc chuỗi cũ trong tóm tắt bằng "
-    "chứng chỉ được nhận qua khai báo của bản ghi rút — phải đối chiếu số phiếu rút với biên bản giấy.",
+    "chứng chỉ được nhận qua khai báo của bản ghi rút, và nội dung đã xoá không chứng minh lại được — số phiếu rút "
+    "phải đối chiếu với xác nhận của nơi nhận yêu cầu, không chỉ với biên bản do người xoá lập.",
 ]
 
 # Đối chiếu yêu cầu quy phạm — CHỈ ghi tên tài liệu và PHẦN, KHÔNG ghi số mục khi không chắc (bác sĩ dặn 23/11/2026).
@@ -2729,16 +2777,34 @@ def lenh_huy_bang_noi(args) -> int:
 def lenh_rut_phieu(args) -> int:
     kho = _mo_kho(args)
     phien = _dang_nhap_cli(kho, args.boi)
-    kq = kho.rut_phieu(phien, args.ma_phieu, args.bien_ban, xac_nhan_ma=args.xac_nhan_ma, chua_nhap=args.chua_nhap)
+    phien_2 = _dang_nhap_cli(kho, args.giam_sat)
+    kq = kho.rut_phieu(phien, args.ma_phieu, args.bien_ban, phien_2=phien_2, xac_nhan_ma=args.xac_nhan_ma,
+                       chua_nhap=args.chua_nhap)
     print(f"✓ Đã rút phiếu {kq['record_id']} (biên bản: {args.bien_ban}): xoá giá trị ở kho và nội dung "
           f"{kq['so_ban_ghi_nhat_ky']} bản ghi nhật ký · nhật ký sau khi rút: "
           f"{'KHỚP' if kq['kiem']['dat'] else 'KHÔNG KHỚP'}")
     print(f"   Tổng số phiếu đã rút trong kho: {kq['so_phieu_rut']}")
+    print(f"   Ghi vào biên bản — đầu chuỗi nhật ký: số {kq['kiem']['dau_chuoi']['stt']}, "
+          f"{kq['kiem']['dau_chuoi']['hash'][:16]} · mốc: {kq['moc'].name}")
     if kq["ban_sao_can_huy"]:
         print("   ⚠ Bản sao lưu/tệp xuất làm TRƯỚC khi rút còn chứa phiếu này — sao lưu mới bằng «sao-luu» rồi huỷ, "
               "ghi vào biên bản: " + ", ".join(kq["ban_sao_can_huy"]))
+    if kq["loi_don_tep"]:
+        print(f"   ✗ Đã xoá khỏi bảng nhưng CHƯA dọn xong tệp kho ({kq['loi_don_tep']}): giải phóng ổ đĩa, đóng nơi "
+              "khác đang mở kho, chạy «don-tep-kho». CHƯA ký biên bản.")
+        return MA_LOI
     print("   Huỷ phiếu giấy theo mã và ký biên bản rút dữ liệu.")
     return MA_OK if kq["kiem"]["dat"] else MA_LOI
+
+
+def lenh_don_tep_kho(args) -> int:
+    kho = _mo_kho(args)
+    loi = kho.don_tep_kho(_dang_nhap_cli(kho, args.boi))
+    if loi:
+        print(f"✗ Chưa dọn được tệp kho: {loi} — giá trị cũ của phiếu đã rút có thể còn trong tệp; CHƯA ký biên bản.")
+        return MA_LOI
+    print("✓ Đã dựng lại tệp kho: không còn byte cũ của phiếu đã rút.")
+    return MA_OK if kho.kiem_nhat_ky()["dat"] else MA_LOI
 
 
 def lenh_ho_so(args) -> int:
@@ -2825,16 +2891,21 @@ def main(argv: list[str] | None = None) -> int:
     rp = sub.add_parser("rut-phieu", help="rút dữ liệu theo yêu cầu của người tham gia — KHÔNG hoàn tác được")
     chung(rp)
     rp.add_argument("--boi", required=True, help="mã người quản lý dữ liệu thực hiện")
+    rp.add_argument("--giam-sat", required=True, help="mã giám sát chất lượng cùng đọc mã trên biên bản (tự gõ PIN)")
     rp.add_argument("--ma-phieu", required=True, help="mã nghiên cứu do nơi giữ bảng đối chiếu chuyển")
     rp.add_argument("--xac-nhan-ma", required=True, help="gõ lại mã phiếu")
     rp.add_argument("--bien-ban", required=True, help="số/tham chiếu biên bản rút dữ liệu")
     rp.add_argument("--chua-nhap", action="store_true", help="rút trước khi phiếu được nhập — chỉ ghi nhận mã")
+    dt = sub.add_parser("don-tep-kho", help="chạy lại bước dọn tệp kho khi lần rút phiếu trước báo chưa dọn xong")
+    chung(dt)
+    dt.add_argument("--boi", required=True, help="mã người quản lý dữ liệu thực hiện")
     args = ap.parse_args(argv)
     lenh = {"khoi-tao": lenh_khoi_tao, "nguoi-them": lenh_nguoi_them, "mo": lenh_mo, "trang-thai": lenh_trang_thai,
             "kiem-nhat-ky": lenh_kiem_nhat_ky, "bao-cao-lech": lenh_bao_cao_lech, "xuat": lenh_xuat,
             "sao-luu": lenh_sao_luu, "tu-dien-kho": lenh_tu_dien_kho, "ho-so-tham-dinh": lenh_ho_so,
             "khai-lop-his": lenh_khai_lop_his, "nhap-his": lenh_nhap_his,
-            "huy-bang-noi": lenh_huy_bang_noi, "rut-phieu": lenh_rut_phieu}  # fmt: skip
+            "huy-bang-noi": lenh_huy_bang_noi, "rut-phieu": lenh_rut_phieu,
+            "don-tep-kho": lenh_don_tep_kho}  # fmt: skip
     try:
         return lenh[args.lenh](args)
     except TuChoi as e:
