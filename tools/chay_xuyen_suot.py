@@ -1195,11 +1195,15 @@ def _so_trang_thai(ctx: NguCanh) -> Optional[Buoc]:
 
 
 def _nhac_rut_bai(ctx: NguCanh, b: Buoc) -> Buoc:
-    """Trước khi người ký: nói rõ nguồn nào đã tra mà chưa kết luận được — «không biết» không phải «chưa bị rút»."""
+    """Trước khi người ký: nói rõ nguồn nào đã tra mà chưa kết luận được — «không biết» không phải «chưa bị rút».
+    Việc của agent cũng phải thấy: G10-AUTO-11 mở vì nguồn tra không trả lời thì sửa tài liệu không khép được."""
     ro = ctx.rut_bai_theo_ma()[2]
     if ro and b.loai == NGUOI:
         b.chi_tiet.append(f"{len(ro)} nguồn đã tra mà chưa kết luận được rút bài hay chưa (tra tay nếu còn dẫn): "
                           + ", ".join(ro[:8]))
+    elif ro and b.loai == AGENT:
+        b.chi_tiet.append(f"{len(ro)} nguồn chưa có kết luận rút bài ({', '.join(ro[:8])}) — tra lại trước khi sửa tài "
+                          "liệu: " + dong_lenh(["kiem_rut_bai_trich_dan.py", "--study", ctx.study, "--ghi"]))
     return b
 
 

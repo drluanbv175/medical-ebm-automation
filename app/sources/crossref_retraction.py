@@ -34,16 +34,21 @@ from __future__ import annotations
 
 import json
 import re
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
 from typing import Dict, Iterable, List
 
+from app.core.retry_policy import RetryPolicy, retryable_status_codes
 from app.utils.logging_config import get_logger
 
 logger = get_logger(__name__)
 
 API = "https://api.crossref.org/works/"
+# Diễn tập C1a 22/12/2026: MỘT lần 429 ở MỘT DOI làm mất kết luận của DOI đó và giữ gói G10 lại. 429/5xx/mất mạng là
+# lỗi tạm thời ⇒ chờ rồi hỏi lại; 404 là câu trả lời thật, không hỏi lại.
+THU_LAI = RetryPolicy(max_attempts=3, base_delay_seconds=2.0, max_delay_seconds=20.0)
 # Crossref dùng nhiều nhãn cho cùng một việc; gom về 2 mức nặng của hợp đồng chung.
 NHAN_RUT = {"retraction", "retracted", "withdrawal", "withdrawn", "removal",
             # Rút MỘT PHẦN (vá 26/09/2026, phát hiện #12): trước đây rơi xuống nhánh
@@ -152,8 +157,31 @@ class CrossrefRetraction:
             url += "?mailto=" + urllib.parse.quote(self.mailto)
         req = urllib.request.Request(
             url, headers={"User-Agent": "EBM-Copilot/1.0 (retraction check)"})
-        with urllib.request.urlopen(req, timeout=self.timeout) as r:
-            return json.loads(r.read().decode("utf-8", "replace")).get("message")
+        lan = 0
+        while True:
+            try:
+                with urllib.request.urlopen(req, timeout=self.timeout) as r:
+                    return json.loads(r.read().decode("utf-8", "replace")).get("message")
+            except urllib.error.HTTPError as e:
+                if e.code not in retryable_status_codes() or not THU_LAI.should_retry(lan):
+                    raise
+                cho = max(THU_LAI.delays()[lan], self._cho_theo_may_chu(e))
+            except (urllib.error.URLError, TimeoutError, ConnectionError):
+                if not THU_LAI.should_retry(lan):
+                    raise
+                cho = THU_LAI.delays()[lan]
+            logger.info("Crossref bận hoặc mất mạng, hỏi lại sau %.0f giây (lần %d)", cho, lan + 2)
+            time.sleep(cho)
+            lan += 1
+
+    @staticmethod
+    def _cho_theo_may_chu(e: urllib.error.HTTPError) -> float:
+        """Số giây máy chủ xin chờ (`Retry-After`), không quá trần của chính sách; thiếu hoặc không đọc được ⇒ 0."""
+        try:
+            giay = float((e.headers or {}).get("Retry-After") or 0)
+        except ValueError:
+            return 0.0
+        return min(max(giay, 0.0), THU_LAI.max_delay_seconds)
 
     # ------------------------------------------------------------------
     def check(self, dois: Iterable[str]) -> Dict[str, dict]:

@@ -168,6 +168,46 @@
    "cu": "[^\\s<>\"`]+', 'DOI', artifact)",
    "moi": "[^<>\"`]+', 'DOI', artifact)",
    "test": "tests/test_bai_da_loai_va_ket_luan_rut_bai_20261222.py"
+  },
+  {
+   "ma": "RB-429-HOI-LAI",
+   "chot": "[rút bài] Crossref bận thì hỏi lại",
+   "tep": "app/sources/crossref_retraction.py",
+   "cu": "if e.code not in retryable_status_codes() or not THU_LAI.should_retry(lan):",
+   "moi": "if True:",
+   "test": "tests/test_crossref_thu_lai_20261222.py"
+  },
+  {
+   "ma": "RB-404-KHONG-HOI-LAI",
+   "chot": "[rút bài] 404 là câu trả lời, không hỏi lại",
+   "tep": "app/sources/crossref_retraction.py",
+   "cu": "if e.code not in retryable_status_codes() or not THU_LAI.should_retry(lan):",
+   "moi": "if not THU_LAI.should_retry(lan):",
+   "test": "tests/test_crossref_thu_lai_20261222.py"
+  },
+  {
+   "ma": "RB-MAT-MANG-HOI-LAI",
+   "chot": "[rút bài] mất mạng thoáng qua thì hỏi lại",
+   "tep": "app/sources/crossref_retraction.py",
+   "cu": "except (urllib.error.URLError, TimeoutError, ConnectionError):",
+   "moi": "except ZeroDivisionError:",
+   "test": "tests/test_crossref_thu_lai_20261222.py"
+  },
+  {
+   "ma": "RB-429-TRAN",
+   "chot": "[rút bài] không chờ quá trần dù máy chủ xin lâu",
+   "tep": "app/sources/crossref_retraction.py",
+   "cu": "return min(max(giay, 0.0), THU_LAI.max_delay_seconds)",
+   "moi": "return max(giay, 0.0)",
+   "test": "tests/test_crossref_thu_lai_20261222.py"
+  },
+  {
+   "ma": "CXS-NHAC-AGENT-RUT-BAI",
+   "chot": "[xuyên suốt] agent được báo tra lại nguồn chưa kết luận",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "    elif ro and b.loai == AGENT:",
+   "moi": "    elif ro and b.loai == XONG:",
+   "test": "tests/test_crossref_thu_lai_20261222.py"
   }
  ]
 }
