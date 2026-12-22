@@ -40,6 +40,7 @@ from app.sources.guideline_lanes import (
 )
 from app.sources.safety_lanes import (
     bang_thu_hoi_fda,
+    cgd_vn_lane,
     ema_dhpc_lane,
     fda_dsc_lane,
     ma_thu_hoi,
@@ -250,7 +251,7 @@ class RSSFeedClient(SourceClient):
         if self.feed.mode == "crossref":
             return self._search_crossref(max_results, since_date)
         if self.feed.mode in ("crossref_title", "europepmc", "who_iris", "who_hub", "who_don", "kcb_vn",
-                              "ema_dhpc", "fda_dsc"):
+                              "ema_dhpc", "fda_dsc", "cgd_vn"):
             return self._search_lane(max_results, since_date)
         n = max(int(max_results), int(self.feed.cap_results or 0))
         try:
@@ -464,6 +465,8 @@ class RSSFeedClient(SourceClient):
             muc = ema_dhpc_lane(self.http, n, since_date, so_ngay=f.window_days or 180)
         elif f.mode == "fda_dsc":
             muc = fda_dsc_lane(self.http, n, since_date, so_ngay=f.window_days or 120)
+        elif f.mode == "cgd_vn":
+            muc = cgd_vn_lane(self.http, n, since_date, so_ngay=f.window_days or 120)
         else:
             muc = crossref_title_lane(self.http, (f.issn or "").split("|"), f.title_query or "", f.title_regex, n,
                                       since_date, so_ngay=f.window_days or 365, mailto=email)
@@ -512,8 +515,8 @@ class RSSFeedClient(SourceClient):
     def _to_record(self, title: str, url: Optional[str], pub_date: Optional[str],
                    summary: str, loai_fda: Optional[str] = None) -> RawRecord:
         if self.feed.kind == "drug_safety":
-            # Phân loại TỪNG MỤC, không gắn nhãn cả feed (vá 13/08/2026). Lane DHPC/DSC chỉ có thuốc người.
-            loai = ("thuoc" if self.feed.mode in ("ema_dhpc", "fda_dsc")
+            # Phân loại TỪNG MỤC, không gắn nhãn cả feed (vá 13/08/2026). Lane DHPC/DSC/DI&ADR chỉ có thuốc người.
+            loai = ("thuoc" if self.feed.mode in ("ema_dhpc", "fda_dsc", "cgd_vn")
                     else phan_loai_canh_bao(title, url or "", summary, loai_fda))
             return RawRecord(
                 source=self.name,

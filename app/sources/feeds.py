@@ -28,7 +28,8 @@ class FeedConfig:
     # mode: "rss" | "crossref" (bài mới nhất theo ISSN) | "crossref_title" (khuyến cáo của hiệp hội trên tạp chí của
     # họ; `issn` có thể là NHIỀU ISSN ngăn bằng "|", kèm `title_query` + `title_regex`) | "europepmc" (`epmc_query`) |
     # "who_iris" (OAI-PMH) | "who_hub" / "who_don" (API www.who.int — đường thay khi VPN bật) | "kcb_vn".
-    # An toàn thuốc (22/12/2026, xem app/sources/safety_lanes.py): "ema_dhpc" (báo cáo JSON của EMA) | "fda_dsc".
+    # An toàn thuốc (22/12/2026, xem app/sources/safety_lanes.py): "ema_dhpc" (báo cáo JSON của EMA) | "fda_dsc" |
+    # "cgd_vn" (thu hồi, cảnh báo của Cục Quản lý Dược do Trung tâm DI&ADR Quốc gia đăng).
     title_query: str | None = None
     title_regex: str | None = None       # regex TỔ CHỨC phải khớp trong tiêu đề (vd "KDIGO", "\\bESC\\b")
     window_days: int | None = None       # cửa sổ khi ingestion không truyền since_date
@@ -64,6 +65,11 @@ DRUG_SAFETY_FEEDS: List[FeedConfig] = [
         id="ema_dhpc", name="EMA — thư gửi nhân viên y tế (DHPC)",
         url="https://www.ema.europa.eu/en/documents/report/dhpc-output-json-report_en.json",
         org="EMA", kind="drug_safety", clinical_area="An toàn thuốc", mode="ema_dhpc", window_days=180,
+        cap_results=_TRON_CUA_SO),
+    FeedConfig(
+        id="cgd_vn", name="Bộ Y tế VN — thu hồi, cảnh báo thuốc (Trung tâm DI&ADR Quốc gia)",
+        url="https://canhgiacduoc.org.vn/Thongtinthuoc/ThongTinYDuoc.aspx",
+        org="Bộ Y tế VN", kind="drug_safety", clinical_area="An toàn thuốc", mode="cgd_vn", window_days=120,
         cap_results=_TRON_CUA_SO),
 ]
 

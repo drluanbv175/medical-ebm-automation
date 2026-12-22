@@ -11,6 +11,9 @@ Vì sao có — ba lỗ hổng đo được 22/12/2026:
     lý do. robots.txt của www.fda.gov đòi cách 30 giây/lượt ⇒ KHÔNG đọc từng trang chi tiết.
   * `fda_dsc_lane`: trang «Drug Safety Communications» (hộp cảnh báo mới, đổi nhãn) — 1 GET, đủ nhiều năm.
   * `ema_dhpc_lane`: báo cáo JSON công khai của EMA về thư gửi nhân viên y tế (DHPC) — 1 GET, đủ nhiều năm.
+  * `cgd_vn_lane`: Trung tâm DI&ADR Quốc gia (canhgiacduoc.org.vn) — nơi đăng lại thông báo thu hồi, cảnh báo của Cục
+    Quản lý Dược, Bộ Y tế và điểm tin cảnh giác dược; robots.txt cho phép, 2–6 GET. Trang dav.gov.vn không mở được khi
+    VPN bật (đo 22/12/2026: hết giờ kết nối) nên đây là đường tới cảnh báo thuốc của Việt Nam.
 
 Lỗi mạng ⇒ log + trả rỗng (HttpClient đã đếm lỗi ⇒ nguồn hiện «error»). SAI KHUÔN (tải được mà không đọc ra) ⇒ NÉM
 ValueError: trả rỗng im lặng thì một nguồn an toàn hỏng sẽ hiện «ok, 0 cảnh báo» — xanh giả. KHÔNG BAO GIỜ bịa.
@@ -33,6 +36,10 @@ FDA_GOC = "https://www.fda.gov"
 FDA_BANG_THU_HOI = f"{FDA_GOC}/datatables-json/recalls-market-withdrawals.json"
 FDA_DSC = f"{FDA_GOC}/drugs/drug-safety-and-availability/drug-safety-communications"
 EMA_DHPC = "https://www.ema.europa.eu/en/documents/report/dhpc-output-json-report_en.json"
+
+CGD_GOC = "https://canhgiacduoc.org.vn"
+CGD_DIEM_TIN = f"{CGD_GOC}/CanhGiacDuoc/DiemTinCGD.aspx"          # điểm tin cảnh giác dược
+CGD_TIN_TRONG_NUOC = f"{CGD_GOC}/Thongtinthuoc/ThongTinYDuoc.aspx"  # thông báo của Cục Quản lý Dược (tiền tố «DAV:»)
 
 CUA_SO_THU_HOI = 45       # ngày: không có since_date thì nhìn lùi từng này (khớp RSSFeedClient._CUA_SO_NGAY)
 DANG_MUON_TOI_DA = 60     # ngày: thu hồi được FDA đăng/sửa SAU mốc nhưng mang ngày cũ hơn mốc không quá từng này
@@ -211,6 +218,77 @@ def ema_dhpc_lane(http: Any, max_results: int, since_date: Optional[str] = None,
     if not doc_duoc:
         raise ValueError("báo cáo DHPC của EMA sai khuôn (không đọc ra thư nào)")
     return sorted(out, key=lambda m: str(m["date"]), reverse=True)[: max(1, int(max_results))]
+
+
+# ─────────────────────────────── Việt Nam — Trung tâm DI&ADR Quốc gia ───────────────────────────────
+CGD_SO_TRANG = 3          # mỗi trang 5–6 tin; trang đầu đủ cho nhịp tuần, đọc thêm khi chưa phủ tới mốc
+_RE_CGD_TIN = re.compile(
+    r'<h[23]>\s*<a\b[^>]*\bhref="(?:https?://canhgiacduoc\.org\.vn)?(/(?:CanhGiacDuoc/DiemTin|Thongtinthuoc/TinYDuoc)'
+    r'/\d+/[^"]+)"[^>]*>(.*?)</a>\s*</h[23]>\s*(?:<p>(.*?)</p>)?', re.IGNORECASE | re.DOTALL)
+_RE_CGD_NGAY = re.compile(r"\b(\d{1,2})/(\d{1,2})/(\d{4})\b")
+_RE_CGD_NGAY_CHI_TIET = re.compile(r'class="content_date"[^>]*>\s*(?:<span[^>]*>)?\s*(\d{1,2})/(\d{1,2})/(\d{4})',
+                                   re.IGNORECASE)
+_RE_CGD_GIO = re.compile(r"^\s*\d{1,2}/\d{1,2}/\d{4}\s+\d{1,2}:\d{2}:\d{2}\s*(?:SA|CH|AM|PM)?\s*:?\s*", re.IGNORECASE)
+# Mục «trong nước» còn đăng thư cảm ơn, thông báo dịch vụ: chỉ nhận tin về thu hồi/cảnh báo thuốc.
+_RE_CGD_CANH_BAO = re.compile(r"^\s*DAV\b|thu hồi|cảnh báo|giả mạo|thuốc giả|đình chỉ|rút (?:số|giấy) đăng ký",
+                              re.IGNORECASE)
+
+
+def _tin_cgd(trang: str) -> List[Dict[str, Any]]:
+    """Tin trên một trang danh sách; ngày = ngày đăng, thiếu thì ngày công văn trong tóm tắt, thiếu nữa ⇒ None."""
+    out: List[Dict[str, Any]] = []
+    for duong, ten, doan in _RE_CGD_TIN.findall(trang or ""):
+        tieu_de, chu = _van_ban(ten), _van_ban(doan)
+        if not tieu_de:
+            continue
+        ngay = None
+        m = _RE_CGD_NGAY.search(chu)
+        if m:
+            ngay = _iso("/".join(m.groups()), "%d/%m/%Y")
+        out.append(_muc(tieu_de, CGD_GOC + html_lib.unescape(duong), ngay, _RE_CGD_GIO.sub("", chu).strip(" .…")))
+    return out
+
+
+def _ngay_chi_tiet_cgd(http: Any, url: str) -> Optional[str]:
+    """Ngày đăng ở trang chi tiết của một tin; không đọc được ⇒ None (tin vẫn được giữ, ghi «chưa rõ ngày»)."""
+    try:
+        m = _RE_CGD_NGAY_CHI_TIET.search(http.get_text(url) or "")
+    except Exception as exc:
+        logger.warning("[cgd_vn_lane] không đọc được ngày đăng của %s: %s", url, exc)
+        return None
+    return _iso("/".join(m.groups()), "%d/%m/%Y") if m else None
+
+
+def cgd_vn_lane(http: Any, max_results: int, since_date: Optional[str] = None,
+                so_ngay: int = 120) -> List[Dict[str, Any]]:
+    """Thu hồi, cảnh báo thuốc của Cục Quản lý Dược và điểm tin cảnh giác dược, do Trung tâm DI&ADR Quốc gia đăng.
+
+    Một trang danh sách lỗi mạng mà trang kia đọc được ⇒ vẫn trả phần đọc được (HttpClient đã đếm lỗi)."""
+    tu, theo_url, so_trang_doc = _moc_lui(since_date, so_ngay), {}, 0
+    for goc, trong_nuoc in ((CGD_TIN_TRONG_NUOC, True), (CGD_DIEM_TIN, False)):
+        for trang in range(1, CGD_SO_TRANG + 1):
+            try:
+                html = http.get_text(goc, params={"page": trang} if trang > 1 else None)
+            except Exception as exc:
+                logger.warning("[cgd_vn_lane] lỗi tải %s trang %d (KHÔNG bịa dữ liệu): %s", goc, trang, exc)
+                break
+            tin = _tin_cgd(html)
+            if trang == 1 and not tin:
+                raise ValueError(f"{goc}: tải được nhưng không đọc ra tin nào — trang đổi khuôn")
+            so_trang_doc += 1
+            for t in tin:
+                if trong_nuoc and not _RE_CGD_CANH_BAO.search(t["title"]):
+                    continue
+                if not t["date"]:            # tin nổi bật: danh sách không ghi ngày, trang chi tiết có
+                    t["date"] = _ngay_chi_tiet_cgd(http, t["url"])
+                if not t["date"] or t["date"] >= tu:
+                    theo_url.setdefault(t["url"], t)
+            co_ngay = [t["date"] for t in tin if t["date"]]
+            if not co_ngay or min(co_ngay) < tu:
+                break
+    if not so_trang_doc:
+        return []
+    return sorted(theo_url.values(), key=lambda m: str(m["date"] or ""), reverse=True)[: max(1, int(max_results))]
 
 
 def _moc_lui(since_date: Optional[str], so_ngay: int) -> str:

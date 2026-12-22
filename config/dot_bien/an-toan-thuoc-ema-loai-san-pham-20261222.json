@@ -125,8 +125,8 @@
    "ma": "ATT-NGUON-BB",
    "chot": "[sức khoẻ] feed an toàn mới là nguồn bắt buộc",
    "tep": "app/services/ingestion.py",
-   "cu": "\"feed_fda_dsc\", \"feed_mhra_dsu\", \"feed_ema_dhpc\"}\n",
-   "moi": "\"feed_mhra_dsu\"}\n",
+   "cu": " \"feed_ema_dhpc\",\n                 \"feed_cgd_vn\"}",
+   "moi": "\n                 \"feed_cgd_vn\"}",
    "test": "tests/test_an_toan_thuoc_ema_va_loai_san_pham_20261222.py"
   },
   {

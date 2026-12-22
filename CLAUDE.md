@@ -83,7 +83,7 @@ This file contains only Claude Code-specific instructions.
     không in toàn văn). ESC/ACC-AHA/IDSA/EULAR/ATS/AGS/ACP/ASH/AGA/ACG/AAN/ESMO/ASCO KHÔNG crawl (robots/điều khoản/thách thức bot);
     ERS chỉ đi đường PMC khi có PMCID. PDF chỉ là tham chiếu nội bộ — không hiển thị/đăng lại/phân phối nguyên văn.
   · **Đã gỡ / không nối:** DynaMed (MedsAPI cần ID tổ chức; điều khoản EBSCO cấm dùng nội dung với AI) · Cục Quản lý Dược
-    `dav.gov.vn` (không tới được từ môi trường phiên — chưa viết connector) · NICE Syndication API (hợp đồng tổ chức) · Cochrane MCP
+    `dav.gov.vn` (thay bằng `feed_cgd_vn` 22/12/2026) · NICE Syndication API (hợp đồng tổ chức) · Cochrane MCP
     chỉ dùng trong phiên tương tác (lịch nền dùng lane Crossref ISSN 1465-1858).
   · **Bất biến:** 0 kết quả ≠ «không có»; lỗi mạng/bố cục lạ = KHÔNG BIẾT; chỉ PubMed · Europe PMC · Retraction Watch nằm trong chuỗi
     rút bài 3 tầng; bản ghi khám phá (Scholar · Consensus · Scopus · CORE…) phải phân giải PMID/DOI qua PubMed/Crossref trước khi dùng

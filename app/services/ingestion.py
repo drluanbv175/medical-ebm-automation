@@ -47,7 +47,8 @@ _MAX_CONSECUTIVE_ERRORS = 3  # nguồn lỗi liên tục (vd outage/503 diện r
 _SLOW_QUERY_THRESHOLD_SEC = 10.0
 
 _DISCOVERY_CORE = {"pubmed", "europepmc", "crossref"}
-_SAFETY_FEEDS = {"feed_fda_medwatch", "feed_fda_recalls", "feed_fda_dsc", "feed_mhra_dsu", "feed_ema_dhpc"}
+_SAFETY_FEEDS = {"feed_fda_medwatch", "feed_fda_recalls", "feed_fda_dsc", "feed_mhra_dsu", "feed_ema_dhpc",
+                 "feed_cgd_vn"}
 # Nguồn TĂNG CƯỜNG tuỳ chọn — thêm 22/09/2026, đo được bằng đọc mã: các nguồn này CÓ trong
 # get_enabled_sources() (Scopus/CORE/Epistemonikos khi bật) nên get_enabled_sources()/ingest_all()
 # THẬT SỰ gọi chúng mỗi lượt live-update và source_rows ghi nhận đúng sức khoẻ — nhưng vì
@@ -78,7 +79,9 @@ _SAFETY_FEEDS_PROVIDER_BLOCKED = {"feed_fda_medwatch", "feed_fda_dsc"}
 # EMA (thêm 22/12/2026) đứng sau CloudFront, chặn theo IP thoát khi VPN bật (đo 01/10/2026 với danh mục thuốc EMA). Chỉ
 # ghi chú khi (a) MỌI lỗi là lỗi đường mạng có nhãn hoặc HTTP 401/403 và (b) openFDA VÀ MHRA còn khoẻ; sai khuôn, 5xx,
 # 404, hết giờ đọc… ⇒ vẫn PARTIAL. Trước 22/12/2026 hệ không quét EMA mà không báo gì — ghi chú có tên vẫn hơn thế.
-_SAFETY_FEEDS_CHAN_DUONG_MANG = {"feed_ema_dhpc"}
+# `feed_cgd_vn` (Trung tâm DI&ADR Quốc gia) cùng điều kiện nhưng KHÔNG nguồn nào bù được cảnh báo của Việt Nam ⇒ ghi
+# chú nói đúng như vậy; báo cáo an toàn thuốc tuần cũng nêu «Bộ Y tế: KHÔNG quét được» thay vì «không có cảnh báo».
+_SAFETY_FEEDS_CHAN_DUONG_MANG = {"feed_ema_dhpc": "COVERED_BY_MHRA_AND_OPENFDA", "feed_cgd_vn": "NOT_COVERED_ELSEWHERE"}
 # Dự phòng CHÍNH THỨC đã khai (29/09/2026): feed thu hồi FDA bị chặn ⇒ rss_feed lùi sang openFDA
 # drug/enforcement và gắn raw["_via"]. Trước đây bộ đếm lỗi HttpClient của lần gọi RSS hỏng vẫn làm dòng log thành
 # «error» dù đã có bản ghi thật từ API chính thức ⇒ nguồn «unavailable» ⇒ MỌI lượt PARTIAL — trái ý định ở audit/15 #6
@@ -330,7 +333,7 @@ def summarize_source_health(
             loi_duong_di = sum(int(row_bc.get(k) or 0) for k in ("error_duong_mang", "error_http_401_403_khong_nhan"))
             if (int(row_bc.get("error") or 0) > 0 and loi_duong_di == row_bc.get("error")
                     and {"openfda", "feed_mhra_dsu"} <= set(safety_healthy)):
-                mirror_notices.append(f"{name.upper()}_BLOCKED_ON_NETWORK_PATH_COVERED_BY_MHRA_AND_OPENFDA")
+                mirror_notices.append(f"{name.upper()}_BLOCKED_ON_NETWORK_PATH_{_SAFETY_FEEDS_CHAN_DUONG_MANG[name]}")
                 continue
         degraded_required.append(name)
     redundancy_warnings: list[str] = []

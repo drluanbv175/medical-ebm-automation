@@ -608,6 +608,13 @@
     (a) loại sản phẩm lấy từ nhãn của FDA thay cho đoán từ khoá — 50/96 mục từng mang nhãn «An toàn thuốc» là thực phẩm,
     thiết bị, thú y hoặc mỹ phẩm; (b) bù thu hồi mà RSS (chỉ 20 mục ≈ 3 tuần) đã đẩy ra — hai thu hồi thuốc 20/11/2026
     từng bị sót; (c) đường thay đầu tiên khi RSS bị chặn, trước openFDA enforcement.
+  - **Bộ Y tế VN** (`feed_cgd_vn`, `cgd_vn_lane`): hai trang danh sách của Trung tâm DI&ADR Quốc gia (canhgiacduoc.org.vn) —
+    tin «DAV: … thu hồi/cảnh báo» và điểm tin cảnh giác dược; robots.txt cho phép hai đường này. Tin nổi bật không ghi ngày ở
+    danh sách ⇒ đọc ngày ở trang chi tiết. Đóng khoảng trống SRC-021 (`dav.gov.vn` đo lại vẫn hết giờ kết nối khi VPN bật). Bị chặn đường mạng ⇒ ghi chú `…_NOT_COVERED_ELSEWHERE` (không nguồn nào bù được).
+  - **Báo cáo tuần** (`Drug_Safety_Weekly_*.md`, luật ở `app/reports/an_toan_thuoc_ngoai_tru.py`): chỉ mục mới chưa nêu ở báo
+    cáo trước, chỉ thuốc ngoại trú; thuốc bệnh viện, hàng trộn thuốc, thiết bị, thực phẩm đếm và nêu tên ở mục 5; không chắc
+    ⇒ «Chưa phân loại được»; cơ quan không quét được phải hiện 🔴. Danh mục nhận diện: `config/thuoc_ngoai_tru.json`.
+    Bản tóm tắt cho máy: `data/reports/an_toan_thuoc_tuan_moi_nhat.json`.
   - **robots.txt của www.fda.gov đòi cách 30 giây/lượt** ⇒ không đọc từng trang chi tiết thu hồi; dùng bảng tổng.
   - **Trần mỗi feed là «8 mục cho MỘT TUẦN»**, nở theo cửa sổ (`so_muc_theo_cua_so`): engine chạy theo tháng thì trần cố
     định 8 cắt im lặng khoảng ba phần tư cửa sổ (22 feed chạm trần ngay ở lượt 9–11 ngày 21/12/2026).
