@@ -238,6 +238,9 @@ class SoBienNhan:
 
 
 # ───────────────────────────────────────────────────────────────────────────── bối cảnh + các phép đo
+CA_HO_SO = "+ho_so"  # đuôi khoá của dấu khai tính cả các khoá cấp cao của study_meta
+
+
 class NguCanh:
     """Mọi phép đo của một lượt. Test thay từng hàm; mặc định là bộ đo thật của kho."""
 
@@ -270,13 +273,16 @@ class NguCanh:
     def tham_so(self, gate: str, khoa: str) -> Any:
         return ((self.meta().get("gate_params") or {}).get(gate) or {}).get(khoa)
 
-    def dau_khai(self, *cong: str) -> Dict[str, str]:
-        """Dấu của phần người khai cho các cổng này (gate_params + tên đề tài) — đổi thì tài liệu cổng phải sinh lại."""
+    def dau_khai(self, *cong: str, ca_ho_so: bool = False) -> Dict[str, str]:
+        """Dấu của phần người khai cho các cổng này (gate_params + tên đề tài) — đổi thì tài liệu cổng phải sinh lại.
+        `ca_ho_so`: tính cả mọi khoá cấp cao của study_meta (đề cương lắp cuối đọc chúng)."""
         m = self.meta()
         gp = m.get("gate_params") or {}
         lay = {"gate_params": {g: gp.get(g) for g in cong}, "title": m.get("title"), "query_en": m.get("query_en")}
+        if ca_ho_so:
+            lay["ho_so"] = {k: v for k, v in m.items() if k != "gate_params"}
         van = json.dumps(lay, ensure_ascii=False, sort_keys=True)
-        return {f"khai:{'-'.join(cong)}": hashlib.sha256(van.encode("utf-8")).hexdigest()}
+        return {f"khai:{'-'.join(cong)}{CA_HO_SO if ca_ho_so else ''}": hashlib.sha256(van.encode("utf-8")).hexdigest()}
 
     def sinh_truoc_khoa(self, gate: str) -> bool:
         """Tài liệu cổng được dựng TRƯỚC khi khoá dữ liệu (khung dựng sớm) — so ngày ghi trong tệp, trùng ngày thì so
@@ -1230,6 +1236,11 @@ def buoc_g9(ctx: NguCanh, chuoi: Dict[str, Any]) -> Optional[Buoc]:
     return _trich_dan(ctx, "G9") or viec_cua_cong(ctx, chuoi, "G9")
 
 
+#: Tài liệu và mã mà bộ lắp gói phát hành đọc ngoài các checkpoint: đổi một trong số này thì gói phải được lắp lại.
+NGUON_G10 = ("KIEM_RUT_BAI_TRICH_DAN_{study}.json", "DIEM_CHUNG_Y_VAN_{study}.json", "DE_CUONG_NOP_HOI_DONG_{study}.md")
+BO_LAP_G10 = ("run_g10_assemble.py", "quyet_dinh_da_chot.py", "research_study_spec.py")
+
+
 def buoc_g10(ctx: NguCanh, chuoi: Dict[str, Any]) -> Optional[Buoc]:
     """G10: lắp gói phát hành → (chủ nhiệm) xác nhận."""
     if _da_khoa(chuoi, "G10"):
@@ -1246,10 +1257,11 @@ def buoc_g10(ctx: NguCanh, chuoi: Dict[str, Any]) -> Optional[Buoc]:
     so = _so_trang_thai(ctx)  # gói phát hành phải thấy đủ mốc các cổng đã ký
     if so:
         return so
-    sr = ctx.out / "G10_RELEASE_READINESS.json"
-    vao = [ctx.out / "G9_checkpoint.json", *[p for p in (sr, ctx.tep("KIEM_RUT_BAI_TRICH_DAN_{study}.json"))
-                                             if p.is_file()]]
-    khai = ctx.dau_khai("G10")
+    # mọi nguồn mà bộ lắp đọc, gồm cả chính bộ lắp: agent hay bác sĩ sửa ở nguồn rồi chạy lại thì gói phải được lắp lại
+    vao = [ctx.out / "G9_checkpoint.json", *[p for p in (
+        ctx.out / "G10_RELEASE_READINESS.json", *(ctx.tep(k) for k in NGUON_G10), *(TOOLS / k for k in BO_LAP_G10))
+        if p.is_file()]]
+    khai = ctx.dau_khai("G10", ca_ho_so=True)
     if _chua_chay(chuoi, "G10") or ctx.so.cu("G10.sinh", vao, khai) is not False:
         return Buoc("G10.sinh", "G10", MAY, "lắp gói phát hành", ["run_g10_assemble.py", "--study", ctx.study],
                     dau_vao=vao, dau_ra=[ctx.out / "G10_checkpoint.json"], khai=khai)
@@ -1372,7 +1384,8 @@ def chay_chuoi(ctx: NguCanh, bao: Callable[[str], None] = print) -> Tuple[Buoc, 
         if dung is not None:
             return dung, da_lam
         if b.khai:  # bộ sinh có thể tự ghi vào study_meta ⇒ lấy dấu SAU lượt chạy, không thì lượt sau tưởng người đổi
-            b.khai = ctx.dau_khai(*next(iter(b.khai)).split(":", 1)[1].split("-"))
+            nhan = next(iter(b.khai)).split(":", 1)[1]
+            b.khai = ctx.dau_khai(*nhan.removesuffix(CA_HO_SO).split("-"), ca_ho_so=nhan.endswith(CA_HO_SO))
         ctx.so.ghi(b, ma)
         ghi_kem(ctx, b)
     return Buoc("TRAN", "?", LOI, f"quá {TRAN_BUOC} bước trong một lượt — dừng để người xem"), da_lam

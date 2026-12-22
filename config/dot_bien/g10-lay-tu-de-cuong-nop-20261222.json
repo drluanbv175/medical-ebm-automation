@@ -112,6 +112,62 @@
    "cu": "    if SS.ma_thiet_ke_chuoi(ma_thiet_ke(out_dir, meta)) in SS.THIET_KE_KHONG_KHUNG_GIA_THUYET:\n",
    "moi": "    if False:\n",
    "test": "tests/test_g10_lay_tu_de_cuong_nop_20261222.py"
+  },
+  {
+   "ma": "G10L-NGUON",
+   "chot": "[G10 lắp lại] sửa ở tài liệu nguồn thì lắp lại gói",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "*(ctx.tep(k) for k in NGUON_G10), ",
+   "moi": "",
+   "test": "tests/test_y_van_kinh_phi_rut_bai_g10_20261222.py"
+  },
+  {
+   "ma": "G10L-DIEM-CHUNG",
+   "chot": "[G10 lắp lại] tệp điểm chung y văn là nguồn của gói",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "\"DIEM_CHUNG_Y_VAN_{study}.json\", \"DE_CUONG",
+   "moi": "\"DE_CUONG",
+   "test": "tests/test_y_van_kinh_phi_rut_bai_g10_20261222.py"
+  },
+  {
+   "ma": "G10L-DE-CUONG",
+   "chot": "[G10 lắp lại] đề cương nộp là nguồn của gói",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "\"DIEM_CHUNG_Y_VAN_{study}.json\", \"DE_CUONG_NOP_HOI_DONG_{study}.md\")",
+   "moi": "\"DIEM_CHUNG_Y_VAN_{study}.json\")",
+   "test": "tests/test_y_van_kinh_phi_rut_bai_g10_20261222.py"
+  },
+  {
+   "ma": "G10L-BO-LAP",
+   "chot": "[G10 lắp lại] bộ lắp đổi thì lắp lại gói",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "*(TOOLS / k for k in BO_LAP_G10))",
+   "moi": ")",
+   "test": "tests/test_y_van_kinh_phi_rut_bai_g10_20261222.py"
+  },
+  {
+   "ma": "G10L-HO-SO",
+   "chot": "[G10 lắp lại] khoá cấp cao của study_meta đổi thì lắp lại gói",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "    khai = ctx.dau_khai(\"G10\", ca_ho_so=True)\n",
+   "moi": "    khai = ctx.dau_khai(\"G10\")\n",
+   "test": "tests/test_y_van_kinh_phi_rut_bai_g10_20261222.py"
+  },
+  {
+   "ma": "G10L-DAU-SAU",
+   "chot": "[G10 lắp lại] dấu khai sau lượt chạy tính cùng phạm vi, không tự đòi lắp lại mãi",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": ", ca_ho_so=nhan.endswith(CA_HO_SO))",
+   "moi": ")",
+   "test": "tests/test_y_van_kinh_phi_rut_bai_g10_20261222.py"
+  },
+  {
+   "ma": "G10L-CONG-KHAC",
+   "chot": "[G10 lắp lại] khai của cổng khác không tự làm lắp lại gói",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "            lay[\"ho_so\"] = {k: v for k, v in m.items() if k != \"gate_params\"}\n",
+   "moi": "            lay[\"ho_so\"] = dict(m)\n",
+   "test": "tests/test_y_van_kinh_phi_rut_bai_g10_20261222.py"
   }
  ]
 }

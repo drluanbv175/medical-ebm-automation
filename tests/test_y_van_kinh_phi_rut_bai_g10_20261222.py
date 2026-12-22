@@ -238,6 +238,38 @@ def test_g10_kiem_rut_bai_nguon_chi_co_doi_roi_moi_lap_goi(ctx, chi_g10):
     assert CXS.buoc_g10(ctx, ctx.bang).ma == "G10.sinh"
 
 
+def test_sua_o_nguon_nao_thi_goi_g10_cung_duoc_lap_lai(ctx, monkeypatch, tmp_path):
+    """Diễn tập BTM: agent bổ sung ở nguồn rồi chạy lại mà chuỗi vẫn báo «G10 chưa đạt chuẩn» trên gói cũ."""
+    _g10(ctx)
+    bo_lap = tmp_path / "bo_lap"
+    for k in CXS.BO_LAP_G10:
+        _ghi(bo_lap / k, "bản 1")
+    monkeypatch.setattr(CXS, "TOOLS", bo_lap)
+    meta = {"title": "T", "gate_params": {"G10": {}, "G9": {}}}
+    monkeypatch.setattr(ctx, "meta", lambda: meta)
+
+    def lap():
+        b = CXS.buoc_g10(ctx, ctx.bang)
+        assert b.ma == "G10.sinh"
+        ctx.ghi("G10_checkpoint.json", {})
+        ctx.bang = TX._chuoi("G9", G10=TX._hang("G10", "DRAFT", vi_tri="CHUA_DAT"))
+        ctx.so.ghi(b, 0)
+    lap()
+    assert CXS.buoc_g10(ctx, ctx.bang).ma != "G10.sinh"
+    assert {"KIEM_RUT_BAI_TRICH_DAN_{study}.json", "DIEM_CHUNG_Y_VAN_{study}.json",
+            "DE_CUONG_NOP_HOI_DONG_{study}.md"} <= set(CXS.NGUON_G10)
+    for k in CXS.NGUON_G10:
+        ctx.ghi(k.format(study=TX.MA), "bản mới")
+        lap()
+    for k in CXS.BO_LAP_G10:
+        _ghi(bo_lap / k, "bản 2")
+        lap()
+    meta["dissemination_plan"] = "Báo cáo tại hội nghị khoa học"
+    lap()
+    meta["gate_params"]["G9"] = {"n_authors": 3}  # khai của cổng khác đi qua G9_checkpoint, không tự làm lắp lại
+    assert CXS.buoc_g10(ctx, ctx.bang).ma != "G10.sinh"
+
+
 def test_kiem_rut_bai_hong_thi_dung_bao_loi_khong_di_tiep(ctx, chi_g10):
     _g10(ctx)
     ctx.rut_bai = (["doi:10.1/a"], [], [])

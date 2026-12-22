@@ -237,16 +237,16 @@
    "ma": "CXR-LAP-LAI",
    "chot": "[nối G8–G10] kết quả kiểm mới hơn gói thì lắp lại gói",
    "tep": "tools/chay_xuyen_suot.py",
-   "cu": "for p in (sr, ctx.tep(\"KIEM_RUT_BAI_TRICH_DAN_{study}.json\"))\n",
-   "moi": "for p in (sr,)\n",
+   "cu": "NGUON_G10 = (\"KIEM_RUT_BAI_TRICH_DAN_{study}.json\", ",
+   "moi": "NGUON_G10 = (",
    "test": "tests/test_y_van_kinh_phi_rut_bai_g10_20261222.py"
   },
   {
    "ma": "STT-G10",
    "chot": "[nối G8–G10] sổ trạng thái đủ mốc trước khi lắp gói",
    "tep": "tools/chay_xuyen_suot.py",
-   "cu": "    if so:\n        return so\n    sr = ",
-   "moi": "    if False:\n        return so\n    sr = ",
+   "cu": "    if so:\n        return so\n    # mọi nguồn",
+   "moi": "    if False:\n        return so\n    # mọi nguồn",
    "test": "tests/test_y_van_kinh_phi_rut_bai_g10_20261222.py"
   },
   {
