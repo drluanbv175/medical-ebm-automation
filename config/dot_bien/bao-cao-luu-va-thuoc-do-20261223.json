@@ -200,6 +200,38 @@
    "cu": "    return _chu_tran(da_khai) not in _chu_tran(ref)",
    "moi": "    return da_khai not in str(ref)",
    "test": "tests/test_g10_noi_luu_khop_dmp_20261223.py"
+  },
+  {
+   "ma": "KTD-WORD-BYTE",
+   "chot": "[kiểm toàn diện 23/12] Word xuất lại từ cùng nội dung giữ nguyên byte",
+   "tep": "tools/md2docx_vn.py",
+   "cu": "    if out_path.is_file() and _phan_docx(out_path) ==",
+   "moi": "    if False and _phan_docx(out_path) ==",
+   "test": "tests/test_md2docx_luu_on_dinh_20261223.py"
+  },
+  {
+   "ma": "KTD-WORD-GIO",
+   "chot": "[kiểm toàn diện 23/12] Word xuất lại từ cùng nội dung giữ nguyên byte",
+   "tep": "tools/md2docx_vn.py",
+   "cu": "        os.utime(out_path)\n",
+   "moi": "        pass\n",
+   "test": "tests/test_md2docx_luu_on_dinh_20261223.py"
+  },
+  {
+   "ma": "KTD-WORD-HONG",
+   "chot": "[kiểm toàn diện 23/12] Word xuất lại từ cùng nội dung giữ nguyên byte",
+   "tep": "tools/md2docx_vn.py",
+   "cu": "    except (OSError, zipfile.BadZipFile, EOFError, KeyError):",
+   "moi": "    except EOFError:",
+   "test": "tests/test_md2docx_luu_on_dinh_20261223.py"
+  },
+  {
+   "ma": "KTD-WORD-NOI-DUNG",
+   "chot": "[kiểm toàn diện 23/12] Word xuất lại từ cùng nội dung giữ nguyên byte",
+   "tep": "tools/md2docx_vn.py",
+   "cu": "            return {ten: z.read(ten) for ten in z.namelist()}",
+   "moi": "            return {ten: b\"\" for ten in z.namelist()}",
+   "test": "tests/test_md2docx_luu_on_dinh_20261223.py"
   }
  ]
 }
