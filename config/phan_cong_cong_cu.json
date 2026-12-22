@@ -1385,7 +1385,7 @@
    "nguoi_kiem": [],
    "chot_kiem": ["tools/g1_quality_gate.py", "tools/g0_quality_gate.py", "tests/test_goi_y_thiet_ke_tu_ten_20261223.py"],
    "nguyen_tac": {
-    "nt:khoa_hoc": "độ đúng đo trên 180 tên đề tài thật; loại hình ngoài chuỗi chỉ dẫn đúng chuẩn báo cáo của nó",
+    "nt:khoa_hoc": "độ đúng đo trên tên đề tài thật, mẫu giữ riêng 51–55/60 tuỳ người gán nhãn; loại hình ngoài chuỗi chỉ dẫn đúng chuẩn báo cáo của nó",
     "nt:trung_thuc": "gợi ý chỉ là chữ chờ chủ nhiệm xác nhận, máy không ghi vào study_meta"
    }
   },

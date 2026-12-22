@@ -38,6 +38,14 @@ def test_khong_tut_so_ten_that_suy_dung(mau):
     assert len(ds) - len(lech) >= MAU["san"][mau], "tên suy lệch: " + " | ".join(lech)
 
 
+def test_mau_giu_rieng_theo_nhan_cua_nguoi_gan_thu_hai():
+    """Số đúng phải báo theo CẢ HAI người gán: 55/60 và 51/60 — không chỉ dẫn con số cao hơn."""
+    ds = MAU["mau"]["33"]
+    assert all(set(x["mong"]) & set(x["mong_2"]) for x in ds), "hai người gán phải có ít nhất một thiết kế chung"
+    lech = [x["ten"] for x in ds if _ma(_suy(x["ten"])) not in x["mong_2"]]
+    assert len(ds) - len(lech) >= MAU["san_nhan_2"]["33"], "tên suy lệch nhãn 2: " + " | ".join(lech)
+
+
 @pytest.mark.parametrize("ten, ma, qt", [
     ("Đặc điểm lâm sàng, cận lâm sàng bệnh nhân sốt xuất huyết", "cross_sectional", "descriptive"),
     ("Kết quả phẫu thuật nội soi cắt túi mật tại Bệnh viện", "cohort", "treatment"),

@@ -1,5 +1,5 @@
 {
- "ghi_chu": "Tên đề tài THẬT rút ngẫu nhiên từ 7 tạp chí y học Việt Nam qua OpenAlex (CC0), 2022–2026, đo 23/12/2026. Nhãn `mong` do người soạn luật gán từ TÊN trước khi chạy (một người gán, chưa có người thứ hai đối chiếu); một tên có thể nhận nhiều thiết kế. Mẫu 11 dùng để chỉnh luật; mẫu 22 đo một lần ở 52/60 rồi mới mở ra chỉnh tiếp; mẫu 33 là mẫu giữ riêng của luật đang dùng: 55/60 (bản trước vá: 11, 19 và 20 trên 60).",
+ "ghi_chu": "Tên đề tài THẬT rút ngẫu nhiên từ 7 tạp chí y học Việt Nam qua OpenAlex (CC0), 2022–2026, đo 23/12/2026. Nhãn `mong` do người soạn luật gán từ TÊN trước khi chạy; một tên có thể nhận nhiều thiết kế. Mẫu 33 có thêm `mong_2`: nhãn của người gán thứ hai (một agent chỉ đọc danh sách tên, không thấy nhãn 1, mã hay kết quả máy). Mẫu 11 dùng để chỉnh luật; mẫu 22 đo một lần ở 52/60 rồi mới mở ra chỉnh tiếp; mẫu 33 là mẫu giữ riêng của luật đang dùng: 55/60 theo nhãn 1, 51/60 theo nhãn 2 (bản trước vá: 11, 19 và 20 trên 60).",
  "truy_van": "works?filter=publication_year:2022-2026,type:article,primary_location.source.id:S4210225430|S4210231016|S4210240506|S4387285546|S4387288866|S5406938999|S5407045228&sample=100&seed=<mẫu>",
  "san": {
   "11": 60,
@@ -792,11 +792,17 @@
     "mong": [
      "cohort",
      "cross_sectional"
+    ],
+    "mong_2": [
+     "cohort"
     ]
    },
    {
     "ten": "VAI TRÒ CỦA 18FDG- PET/CT TRONG CHẨN ĐOÁN GIAI ĐOẠN BỆNH UNG THƯ PHỔI KHÔNG TẾ BÀO NHỎ TẠI BỆNH VIỆN 19-8",
     "mong": [
+     "diagnostic"
+    ],
+    "mong_2": [
      "diagnostic"
     ]
    },
@@ -804,11 +810,17 @@
     "ten": "Thực trạng kiến thức, thực hành của người có thẻ bảo hiểm y tế trong sử dụng dịch vụ khám chữa bệnh tại Bệnh viện Đại học Y Hải Phòng năm 2022",
     "mong": [
      "cross_sectional"
+    ],
+    "mong_2": [
+     "cross_sectional"
     ]
    },
    {
     "ten": "27. TÌNH TRẠNG DINH DƯỠNG CỦA NGƯỜI CAO TUỔI ĐANG ĐIỀU TRỊ TẠI BỆNH VIỆN HỮU NGHỊ ĐA KHOA NGHỆ AN",
     "mong": [
+     "cross_sectional"
+    ],
+    "mong_2": [
      "cross_sectional"
     ]
    },
@@ -816,17 +828,26 @@
     "ten": "THỰC TRẠNG CHẤT LƯỢNG GIẤC NGỦ VÀ MỘT SỐ YẾU TỐ LIÊN QUAN Ở NGƯỜI CAO TUỔI TẠI XÃ MỸ KHÁNH, HUYỆN PHONG ĐIỀN, THÀNH PHỐ CẦN THƠ NĂM 2025",
     "mong": [
      "cross_sectional"
+    ],
+    "mong_2": [
+     "cross_sectional"
     ]
    },
    {
     "ten": "ĐẶC ĐIỂM LÂM SÀNG VÀ CẬN LÂM SÀNG BỆNH NHIỄM KHUẨN HUYẾT TẠI BỆNH VIỆN TRẺ EM HẢI PHÒNG GIAI ĐOẠN 2023-2024",
     "mong": [
      "cross_sectional"
+    ],
+    "mong_2": [
+     "cross_sectional"
     ]
    },
    {
     "ten": "MÔ HÌNH NHIỄM KHUẨN SƠ SINH ĐIỀU TRỊ TẠI BỆNH VIỆN NHI THÁI BÌNH NĂM 2024",
     "mong": [
+     "cross_sectional"
+    ],
+    "mong_2": [
      "cross_sectional"
     ]
    },
@@ -835,6 +856,9 @@
     "mong": [
      "cohort",
      "cross_sectional"
+    ],
+    "mong_2": [
+     "cohort"
     ]
    },
    {
@@ -842,17 +866,26 @@
     "mong": [
      "cohort",
      "cross_sectional"
+    ],
+    "mong_2": [
+     "cohort"
     ]
    },
    {
     "ten": "ĐẶC ĐIỂM HOẠT ĐỘNG THỂ LỰC, ĐẶC ĐIỂM NHÂN TRẮC VÀ MỘT SỐ CHỈ SỐ SINH HÓA CỦA NHÂN VIÊN VĂN PHÒNG TRƯỚC CAN THIỆP TĂNG CƯỜNG VẬN ĐỘNG TẠI NƠI LÀM VIỆC",
     "mong": [
      "cross_sectional"
+    ],
+    "mong_2": [
+     "cross_sectional"
     ]
    },
    {
     "ten": "TỈ LỆ SUY DINH DƯỠNG Ở TRẺ EM DƯỚI 5 TUỔI DÂN TỘC S’TIÊNG VÀ CÁC YẾU TỐ LIÊN QUAN TẠI XÃ NGHĨA BÌNH, HUYỆN BÙ ĐĂNG, TỈNH BÌNH PHƯỚC NĂM 2022",
     "mong": [
+     "cross_sectional"
+    ],
+    "mong_2": [
      "cross_sectional"
     ]
    },
@@ -861,11 +894,18 @@
     "mong": [
      "cohort",
      "cross_sectional"
+    ],
+    "mong_2": [
+     "cohort"
     ]
    },
    {
     "ten": "CAN THIỆP NỘI MẠCH Ở NGƯỜI BỆNH PHÌNH ĐỘNG MẠCH CHỦ BỤNG VỠ VÀ DOẠ VỠ TẠI VIỆN TIM MẠCH VIỆT NAM",
     "mong": [
+     "cohort",
+     "cross_sectional"
+    ],
+    "mong_2": [
      "cohort",
      "cross_sectional"
     ]
@@ -874,11 +914,17 @@
     "ten": "ĐẶC ĐIỂM HÌNH THÁI VÀ HOẠT TÍNH HẠ ĐƯỜNG HUYẾT IN VIVO CỦA LÁ CÂY MẬT GẤU NAM THU HÁI TẠI CẦN THƠ",
     "mong": [
      "NGOAI"
+    ],
+    "mong_2": [
+     "NGOAI"
     ]
    },
    {
     "ten": "Sự hài lòng của người bệnh điều trị nội trú tại Bệnh viện Đa khoa Khu vực Phúc Yên, tỉnh Vĩnh Phúc năm 2024",
     "mong": [
+     "cross_sectional"
+    ],
+    "mong_2": [
      "cross_sectional"
     ]
    },
@@ -886,11 +932,18 @@
     "ten": "CHỈNH HÌNH VAN MŨI BẰNG MẢNH GHÉP SỤN TỰ THÂN: BÁO CÁO CA LÂM SÀNG",
     "mong": [
      "cross_sectional"
+    ],
+    "mong_2": [
+     "cross_sectional"
     ]
    },
    {
     "ten": "16. PHÂN TÍCH CHI PHÍ ĐIỀU TRỊ THEO KẾT QUẢ ĐIỀU TRỊ NHIỄM CANDIDA XÂM LẤN TẠI BỆNH VIỆN NHI ĐỒNG 2",
     "mong": [
+     "cohort",
+     "cross_sectional"
+    ],
+    "mong_2": [
      "cohort",
      "cross_sectional"
     ]
@@ -900,6 +953,10 @@
     "mong": [
      "case_control",
      "cross_sectional"
+    ],
+    "mong_2": [
+     "case_control",
+     "cross_sectional"
     ]
    },
    {
@@ -907,11 +964,17 @@
     "mong": [
      "cohort",
      "cross_sectional"
+    ],
+    "mong_2": [
+     "cohort"
     ]
    },
    {
     "ten": "KHẢO SÁT NGUYÊN NHÂN, ĐẶC ĐIỂM LÂM SÀNG SẸO HẸP THANH - KHÍ QUẢN TẠI BỆNH VIỆN TAI MŨI HỌNG TP. HỒ CHÍ MINH",
     "mong": [
+     "cross_sectional"
+    ],
+    "mong_2": [
      "cross_sectional"
     ]
    },
@@ -920,11 +983,17 @@
     "mong": [
      "cohort",
      "prediction"
+    ],
+    "mong_2": [
+     "prediction"
     ]
    },
    {
     "ten": "ĐẶC ĐIỂM PHƠI NHIỄM SARS-COV-2 CỦA NHÂN VIÊN Y TẾ TẠI BỆNH VIỆN TUYẾN ĐẦU CHỐNG DỊCH COVID-19 NĂM 2020",
     "mong": [
+     "cross_sectional"
+    ],
+    "mong_2": [
      "cross_sectional"
     ]
    },
@@ -933,11 +1002,18 @@
     "mong": [
      "cohort",
      "cross_sectional"
+    ],
+    "mong_2": [
+     "cohort"
     ]
    },
    {
     "ten": "NGHIÊN CỨU ĐẶC ĐIỂM LÂM SÀNG, CẬN LÂM SÀNG VÀ KẾT CỤC THAI KỲ CỦA CÁC THAI PHỤ THỪA CÂN, BÉO PHÌ TẠI BỆNH VIỆN PHỤ SẢN THÀNH PHỐ CẦN THƠ NĂM 2020-2022",
     "mong": [
+     "cohort",
+     "cross_sectional"
+    ],
+    "mong_2": [
      "cohort",
      "cross_sectional"
     ]
@@ -946,6 +1022,9 @@
     "ten": "MỐI LIÊN QUAN GIỮA TỶ LỆ MÔ ĐỆM/U VỚI TÌNH TRẠNG DI CĂN HẠCH Ở BỆNH NHÂN UNG THƯ BIỂU MÔ TUYẾN DẠ DÀY",
     "mong": [
      "cross_sectional"
+    ],
+    "mong_2": [
+     "cross_sectional"
     ]
    },
    {
@@ -953,6 +1032,10 @@
     "mong": [
      "cohort",
      "cross_sectional"
+    ],
+    "mong_2": [
+     "cohort",
+     "rct"
     ]
    },
    {
@@ -961,17 +1044,27 @@
      "cross_sectional",
      "diagnostic",
      "prediction"
+    ],
+    "mong_2": [
+     "cross_sectional",
+     "prediction"
     ]
    },
    {
     "ten": "Đánh giá triệu chứng mũi và chất lượng cuộc sống của bệnh nhân có dị hình vách ngăn và quá phát cuốn mũi dưới qua bảng hỏi SNOT-22 và bảng hỏi NOSE",
     "mong": [
      "cross_sectional"
+    ],
+    "mong_2": [
+     "cross_sectional"
     ]
    },
    {
     "ten": "34. ĐẶC ĐIỂM NGƯỜI BỆNH LOÃNG XƯƠNG TẠI BỆNH VIỆN TUỆ TĨNH",
     "mong": [
+     "cross_sectional"
+    ],
+    "mong_2": [
      "cross_sectional"
     ]
    },
@@ -980,11 +1073,17 @@
     "mong": [
      "cohort",
      "cross_sectional"
+    ],
+    "mong_2": [
+     "cross_sectional"
     ]
    },
    {
     "ten": "KHẢO SÁT NHU CẦU TƯ VẤN THÔNG TIN THUỐC Ở NGƯỜI BỆNH UNG THƯ ĐIỀU TRỊ TẠI BỆNH VIỆN NHÂN DÂN GIA ĐỊNH",
     "mong": [
+     "cross_sectional"
+    ],
+    "mong_2": [
      "cross_sectional"
     ]
    },
@@ -992,11 +1091,17 @@
     "ten": "Tình trạng dinh dưỡng và một số yếu tố liên quan của trẻ dưới 2 tuổi nhiễm khuẩn hô hấp cấp tại Bệnh viện Sản nhi và Bệnh viện đa khoa tỉnh Vĩnh Phúc năm 2021",
     "mong": [
      "cross_sectional"
+    ],
+    "mong_2": [
+     "cross_sectional"
     ]
    },
    {
     "ten": "CHẤT LƯỢNG CUỘC SỐNG Ở NGƯỜI BỆNH HUYẾT KHỐI TĨNH MẠCH SÂU CHI DƯỚI TẠI BỆNH VIỆN ĐẠI HỌC Y DƯỢC THÀNH PHỐ HỒ CHÍ MINH",
     "mong": [
+     "cross_sectional"
+    ],
+    "mong_2": [
      "cross_sectional"
     ]
    },
@@ -1004,17 +1109,26 @@
     "ten": "THỰC TRẠNG AN TOÀN BỨC XẠ TẠI CÁC PHÒNG X-QUANG THUỘC CÁC CƠ SỞ Y TẾ CÔNG LẬP TỈNH TÂY NINH, NĂM 2023",
     "mong": [
      "cross_sectional"
+    ],
+    "mong_2": [
+     "cross_sectional"
     ]
    },
    {
     "ten": "Thực trạng kiến thức, thái độ và thực hành phòng sốt xuất huyết của khách hàng người lớn đến phòng tiêm chủng Trường Đại học Y Hà Nội năm 2024",
     "mong": [
      "cross_sectional"
+    ],
+    "mong_2": [
+     "cross_sectional"
     ]
    },
    {
     "ten": "Thực trạng và một số yếu tố liên quan đến chất lượng giấc ngủ và dấu hiệu nghiện internet của học sinh hai trường trung học phổ thông Lê Quý Đôn và An Dương tại Hải Phòng năm 2022",
     "mong": [
+     "cross_sectional"
+    ],
+    "mong_2": [
      "cross_sectional"
     ]
    },
@@ -1023,6 +1137,9 @@
     "mong": [
      "cohort",
      "cross_sectional"
+    ],
+    "mong_2": [
+     "cohort"
     ]
    },
    {
@@ -1030,11 +1147,18 @@
     "mong": [
      "cohort",
      "cross_sectional"
+    ],
+    "mong_2": [
+     "cohort"
     ]
    },
    {
     "ten": "NGHIÊN CỨU TÌNH HÌNH THAI GIỚI HẠN TĂNG TRƯỞNG TRONG BUỒNG TỬ CUNG, MỘT SỐ YẾU TỐ LIÊN QUAN VÀ KẾT CỤC THAI KỲ Ở THAI PHỤ TẠI BỆNH VIỆN QUỐC TẾ PHƯƠNG CHÂU NĂM 2025 - 2026",
     "mong": [
+     "cohort",
+     "cross_sectional"
+    ],
+    "mong_2": [
      "cohort",
      "cross_sectional"
     ]
@@ -1043,17 +1167,27 @@
     "ten": "NGHIÊN CỨU ĐẶC ĐIỂM HÌNH ẢNH VÀ GIÁ TRỊ CỦA CHỤP CẮT LỚP VI TÍNH ĐA DÃY TRONG CHẨN ĐOÁN VỊ TRÍ LỖ THỦNG Ở BỆNH NHÂN THỦNG TẠNG RỖNG TẠI THÀNH PHỐ CẦN THƠ NĂM 2024 – 2025",
     "mong": [
      "diagnostic"
+    ],
+    "mong_2": [
+     "diagnostic"
     ]
    },
    {
     "ten": "NGHIÊN CỨU KIẾN THỨC, THÁI ĐỘ CỦA HỌC SINH VÀ MỘT SỐ YẾU TỐ LIÊN QUAN VỀ AN TOÀN TÌNH DỤC TẠI TRƯỜNG TRUNG HỌC PHỔ THÔNG MỸ XUYÊN, THÀNH PHỐ CẦN THƠ",
     "mong": [
      "cross_sectional"
+    ],
+    "mong_2": [
+     "cross_sectional"
     ]
    },
    {
     "ten": "ĐÁNH GIÁ BAN ĐẦU SỰ THAY ĐỔI GÓC TIỀN PHÒNG GIỮA LASER MỐNG MẮT CHU BIÊN VÀ PHẪU THUẬT PHACO TRÊN BỆNH NHÂN NGHI NGỜ GÓC ĐÓNG NGUYÊN PHÁT",
     "mong": [
+     "cohort",
+     "rct"
+    ],
+    "mong_2": [
      "cohort",
      "rct"
     ]
@@ -1063,6 +1197,9 @@
     "mong": [
      "cohort",
      "cross_sectional"
+    ],
+    "mong_2": [
+     "cohort"
     ]
    },
    {
@@ -1071,6 +1208,10 @@
      "NGOAI",
      "cross_sectional",
      "diagnostic"
+    ],
+    "mong_2": [
+     "NGOAI",
+     "diagnostic"
     ]
    },
    {
@@ -1078,11 +1219,17 @@
     "mong": [
      "cohort",
      "cross_sectional"
+    ],
+    "mong_2": [
+     "cohort"
     ]
    },
    {
     "ten": "NGHIÊN CỨU ĐẶC ĐIỂM LÂM SÀNG VÀ MỘT SỐ YẾU TỐ LIÊN QUAN ĐẾN MỤN TRỨNG CÁ TẠI BỆNH VIỆN DA LIỄU THÀNH PHỐ CẦN THƠ NĂM 2021",
     "mong": [
+     "cross_sectional"
+    ],
+    "mong_2": [
      "cross_sectional"
     ]
    },
@@ -1091,17 +1238,26 @@
     "mong": [
      "cohort",
      "cross_sectional"
+    ],
+    "mong_2": [
+     "cohort"
     ]
    },
    {
     "ten": "THỰC TRẠNG VĂN HÓA AN TOÀN NGƯỜI BỆNH VÀ MỘT SỐ YẾU TỐ ẢNH HƯỞNG TẠI BỆNH VIỆN SẢN – NHI TỈNH QUẢNG NGÃI NĂM 2023",
     "mong": [
      "cross_sectional"
+    ],
+    "mong_2": [
+     "cross_sectional"
     ]
    },
    {
     "ten": "Chất lượng giấc ngủ của sinh viên y khoa Trường Đại học Y Dược Hải Phòng năm 2024",
     "mong": [
+     "cross_sectional"
+    ],
+    "mong_2": [
      "cross_sectional"
     ]
    },
@@ -1110,11 +1266,18 @@
     "mong": [
      "cohort",
      "cross_sectional"
+    ],
+    "mong_2": [
+     "cohort",
+     "cross_sectional"
     ]
    },
    {
     "ten": "Tổng quan về sàng lọc ung thư phổi bằng chụp cắt lớp vi tính liều thấp",
     "mong": [
+     "sr_ma"
+    ],
+    "mong_2": [
      "sr_ma"
     ]
    },
@@ -1123,11 +1286,17 @@
     "mong": [
      "cohort",
      "cross_sectional"
+    ],
+    "mong_2": [
+     "cohort"
     ]
    },
    {
     "ten": "KHẢO SÁT SỰ PHÂN BỐ CÁC TYPE HUYẾT THANH CỦA PHẾ CẦU GÂY VIÊM PHỔI Ở TRẺ EM DƯỚI 5 TUỔI TẠI NGHỆ AN NĂM 2020 -2022",
     "mong": [
+     "cross_sectional"
+    ],
+    "mong_2": [
      "cross_sectional"
     ]
    },
@@ -1135,11 +1304,17 @@
     "ten": "Tỷ lệ xét nghiệm HIV trong 12 tháng qua và một số yếu tố liên quan dựa trên kết quả giám sát trọng điểm HIV và hành vi ở phụ nữ bán dâm tại sáu tỉnh/thành phố miền Bắc Việt Nam năm 2024",
     "mong": [
      "cross_sectional"
+    ],
+    "mong_2": [
+     "cross_sectional"
     ]
    },
    {
     "ten": "35. KIẾN THỨC, THỰC HÀNH TUÂN THỦ DINH DƯỠNG VÀ MỘT SỐ YẾU TỐ LIÊN QUAN Ở NGƯỜI BỆNH ĐÁI THÁO ĐƯỜNG TYPE 2 ĐIỀU TRỊ NGOẠI TRÚ TẠI BỆNH VIỆN 19-8 NĂM 2025",
     "mong": [
+     "cross_sectional"
+    ],
+    "mong_2": [
      "cross_sectional"
     ]
    },
@@ -1148,11 +1323,18 @@
     "mong": [
      "cohort",
      "cross_sectional"
+    ],
+    "mong_2": [
+     "cohort"
     ]
    },
    {
     "ten": "33. HIỆU QUẢ CỦA HOẠT ĐỘNG HỌC TẬP TỰ ĐỊNH HƯỚNG CHO SINH VIÊN Y KHOA TRÊN MÔI TRƯỜNG MÔ PHỎNG LÂM SÀNG",
     "mong": [
+     "cohort",
+     "rct"
+    ],
+    "mong_2": [
      "cohort",
      "rct"
     ]
@@ -1162,11 +1344,18 @@
     "mong": [
      "cohort",
      "cross_sectional"
+    ],
+    "mong_2": [
+     "cohort"
     ]
    },
    {
     "ten": "PHỐI HỢP TỶ SỐ CREATININ/CYSTATIN C VÀ MỠ CƠ THỂ TRONG ĐÁNH GIÁ GIẢM CHỨC NĂNG CƠ Ở BỆNH NHÂN ĐTĐ TYPE 2",
     "mong": [
+     "cross_sectional",
+     "diagnostic"
+    ],
+    "mong_2": [
      "cross_sectional",
      "diagnostic"
     ]
@@ -1176,8 +1365,14 @@
     "mong": [
      "cohort",
      "cross_sectional"
+    ],
+    "mong_2": [
+     "cohort"
     ]
    }
   ]
+ },
+ "san_nhan_2": {
+  "33": 51
  }
 }
