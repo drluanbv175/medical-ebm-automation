@@ -836,6 +836,21 @@
     "nt:kiem_soat_cl": "mỗi đợt chuẩn có ngày hiệu lực và phép đo đăng ký — thay đổi chuẩn được kiểm soát, không lộ dần qua từng lần mở"
    }
   },
+  "chay_xuyen_suot.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "dieu-phoi-nghien-cuu",
+   "cong": ["*"],
+   "nhiem_vu": [],
+   "viec": "nối trọn chuỗi G0→G10 cho đề tài thật bằng một lệnh: tự làm liên tiếp mọi bước máy, dừng ở đúng một việc kế tiếp (người · agent · chi phí API)",
+   "nguoi_dung_phu": ["dieu-phoi-g0", "dieu-phoi-g1", "dieu-phoi-g2", "dieu-phoi-g3", "dieu-phoi-g4", "dieu-phoi-g5", "dieu-phoi-g6", "dieu-phoi-g7", "dieu-phoi-g8", "dieu-phoi-g9", "dieu-phoi-g10"],
+   "nguoi_kiem": ["tham-dinh-dau-ra"],
+   "chot_kiem": ["tests/test_chay_xuyen_suot_20261222.py", "tools/buoc_dang_mo.py"],
+   "nguyen_tac": {
+    "tong:dat_chuan": "khâu sau chỉ được xét khi khâu trước không còn việc; cổng đã khoá không bao giờ sinh lại",
+    "nt:dao_duc": "không ký, không khoá dữ liệu, không điền xác nhận thay người; không nhận dữ liệu khi G0–G4 chưa khoá; không tự gọi API có tính phí",
+    "nt:tai_lap": "biên nhận SHA-256 đầu vào từng bước: nguồn đổi thì khâu sau chạy lại, bản đã viết không bị đè"
+   }
+  },
   "dung_goi_ky.py": {
    "pham_vi": "nghien_cuu",
    "chu": "dieu-phoi-nghien-cuu",
