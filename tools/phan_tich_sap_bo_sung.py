@@ -89,7 +89,7 @@ LOAI: Dict[str, Tuple[Tuple[str, ...], Tuple[str, ...]]] = {
     "ty_le_khau": (("khau",), ()),
     "ty_le_huu_han": (("bien", "tep_khung", "khoa_khung"), ()),
     "so_sanh_hai_nhom": (("nhom_a", "nhom_b", "bien_phan_loai", "bien_lien_tuc"), ()),
-    "dap_ung": (("tep_so", "dieu_kien_hop_le", "so_sanh"), ()),
+    "dap_ung": (("tep_so", "dieu_kien_hop_le", "so_sanh"), ("tep_rut", "khoa_rut")),
     "phan_bo_diem": (("bien", "san", "tran"), ("nguong_san_tran",)),
     "tin_cay": (("thang",), ("cap_spearman", "omega", "ma_thieu", "so_lap", "hat_giong")),
     "tuong_quan": (("x", "y"), ()),
@@ -125,7 +125,7 @@ CHE_DO_TRONG_SO = ("kich_hoat", "thiet_ke", "gioi_han_bo_ve")
 QUAN_THE_RIENG = ("dap_ung", "so_sanh_hai_nhom", "dong_thuan")
 #: khoá cấu hình là TÊN CỘT (một tên) / DANH SÁCH TÊN CỘT
 KHOA_TEN = ("hang", "cot", "bien", "x", "y", "outcome", "group", "cum", "z", "m", "bien_ngay", "bien_khung",
-            "khoa_khung", "ket_cuc", "khoa")
+            "khoa_khung", "khoa_rut", "ket_cuc", "khoa")
 KHOA_DS_TEN = ("covariates", "phan_loai", "hiep_bien_phan_loai", "chia_nhom", "bien_phan_loai", "bien_lien_tuc",
                "bien_dem", "yeu_to_phan_loai", "yeu_to_lien_tuc", "bo_cot")
 KIEU_KET_CUC = ("thu_tu", "lien_tuc", "nhi_phan")
@@ -270,6 +270,8 @@ def kiem_cau_hinh(loai: Any, ch: Any) -> List[str]:
                 isinstance(v, dict) and set(v) == {"mau", "so"} and _la_ten(v["mau"]) and _la_ten(v["so"])
                 for v in ss.values()):
             loi.append("cau_hinh.so_sanh: cần {nhãn: {mau: <cột dữ liệu khoá>, so: <cột sổ người từ chối>}}")
+        if ("tep_rut" in ch) != ("khoa_rut" in ch):
+            loi.append("cau_hinh.tep_rut và khoa_rut (số phiếu rút theo yêu cầu) phải khai cùng nhau")
     if loai == "tin_cay":
         th = ch.get("thang")
         if not isinstance(th, dict) or not th or not all(
@@ -333,7 +335,7 @@ def cot_can(loai: str, ch: Dict[str, Any]) -> List[str]:
 
     ra: List[str] = []
     for k in KHOA_TEN:
-        if isinstance(ch.get(k), str) and k not in ("khoa_khung",):
+        if isinstance(ch.get(k), str) and k not in ("khoa_khung", "khoa_rut"):
             ra.append(ch[k])
     for k in KHOA_DS_TEN:
         ra += list(ch.get(k) or [])
@@ -499,9 +501,14 @@ def _so(v: Any) -> float:
     return x if x == x else 0.0
 
 
-def dap_ung(so: List[Dict[str, str]], df: Any, ch: Dict[str, Any], mat_na: Callable[[str], Any]) -> Dict[str, Any]:
+def dap_ung(so: List[Dict[str, str]], df: Any, ch: Dict[str, Any], mat_na: Callable[[str], Any],
+            so_rut: Optional[int] = None) -> Dict[str, Any]:
     """Sổ theo dõi chọn mẫu và từ chối ⇒ bảng đáp ứng (SAP §3). Dòng `tong_hop` (ngày × khung giờ) mang số đếm; dòng
-    `tu_choi` mỗi người từ chối mang nhóm tuổi ước lượng, giới, khung giờ."""
+    `tu_choi` mỗi người từ chối mang nhóm tuổi ước lượng, giới, khung giờ.
+
+    `so_rut` (22/12/2026): phiếu đã nộp rồi được rút theo yêu cầu không còn trong dữ liệu khoá; cộng lại để số phiếu
+    nộp, tỷ lệ hoàn thành phiếu và tỷ lệ phiếu hợp lệ đúng định nghĩa của đề cương. None = đề tài không có quyền rút sau
+    khi nộp."""
     th = [r for r in so if (r.get("loai_dong") or "").strip() == "tong_hop"]
     tc = [r for r in so if (r.get("loai_dong") or "").strip() == "tu_choi"]
     if not th:
@@ -513,7 +520,7 @@ def dap_ung(so: List[Dict[str, str]], df: Any, ch: Dict[str, Any], mat_na: Calla
         raise TuChoi(f"sổ chọn mẫu thiếu cột: {', '.join(thieu)} (khuôn sổ theo đề cương mục 2.5.2)")
     # số người là số nguyên: sổ CSV đọc ra số thực, giữ «1379.0» thì bản thảo in «1379,0 người» (22/12/2026)
     t = {c: int(x) if float(x).is_integer() else x for c, x in ((c, sum(_so(r[c]) for r in th)) for c in cot)}
-    n_phieu = int(len(df))
+    n_phieu = int(len(df)) + (so_rut or 0)
     n_hop_le = int(mat_na(ch["dieu_kien_hop_le"]).sum())
     hoan_thanh = t["so_duoc_chon"] - t["so_khong_vao_kham"]
 
@@ -533,6 +540,9 @@ def dap_ung(so: List[Dict[str, str]], df: Any, ch: Dict[str, Any], mat_na: Calla
                       "phieu_hop_le": "phiếu hợp lệ ÷ phiếu nhận lại",
                       "dap_ung_chung": "phiếu hợp lệ ÷ (được mời + không gặp được)"},
     }
+    if so_rut is not None:
+        ra["so_theo_ma_ket_qua"]["phieu_rut"] = so_rut
+        ra["cong_thuc"]["hoan_thanh_phieu"] = "phiếu nhận lại (kể cả phiếu rút sau khi nộp) ÷ đồng ý"
     if t["so_tu_choi"] != len(tc):
         ra["canh_bao"] = [f"tổng so_tu_choi ({t['so_tu_choi']:g}) khác số dòng tu_choi ({len(tc)})"]
     hop_le = df[mat_na(ch["dieu_kien_hop_le"])]
@@ -1296,6 +1306,14 @@ def doc_n_khung(p: Path, khoa: str) -> float:
     return float(str(v).replace(",", "."))
 
 
+def doc_so_rut(p: Path, khoa: str) -> int:
+    """Số phiếu rút theo yêu cầu (số đếm, 0 là số thật). Ô trống hoặc không phải số đếm ⇒ không đo được."""
+    v = doc_n_khung(p, khoa)
+    if v < 0 or v != int(v):
+        raise KhongDoDuoc(f"tệp {p.name}: «{khoa}» phải là số đếm (0 nếu không ai rút)")
+    return int(v)
+
+
 def _cot_duoc_phep(d: Path, study: str) -> Tuple[set, set]:
     """(cột khai trong từ điển G5/bộ biến KHÔNG đánh dấu định danh, tên biến phái sinh) — chỉ các cột này ra R."""
     tu, dinh_danh = set(), set()
@@ -1478,7 +1496,8 @@ def tinh(study: str, loai: str, ch: Dict[str, Any], loc: Optional[str], gate: st
     elif loai == "so_sanh_hai_nhom":
         kq = so_sanh_hai_nhom(df, ch, mat_na)
     elif loai == "dap_ung":
-        kq = dap_ung(doc_csv(tep_de_tai(d, ch["tep_so"])), df, ch, mat_na)
+        kq = dap_ung(doc_csv(tep_de_tai(d, ch["tep_so"])), df, ch, mat_na,
+                     doc_so_rut(tep_de_tai(d, ch["tep_rut"]), ch["khoa_rut"]) if ch.get("tep_rut") else None)
     elif loai == "phan_bo_diem":
         kq = phan_bo_diem(df, ch["bien"], ch["san"], ch["tran"], float(ch.get("nguong_san_tran") or 15))
     elif loai == "tin_cay":

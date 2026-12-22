@@ -28,6 +28,7 @@ DAC_TA = {"phan_tich": [
                                           "bien_khung": "khung"}}},
     {"id": "P5", "tham_so": {"cau_hinh": {"tep_n_tang": "his/N.csv", "bien_ngay": "thu", "bien_khung": "khung"}}},
     {"id": "P6", "tham_so": {"loc": "x == 1"}}]}
+RUT = {"phan_tich": [{"id": "P7", "tham_so": {"cau_hinh": {"tep_rut": "_so-rut.csv", "khoa_rut": "so_phieu_rut"}}}]}
 SO = list(SLK.COT_SO_CHON_MAU)
 
 
@@ -66,6 +67,17 @@ def test_can_tep_nao_doc_tu_dac_ta():
                         "his/bo_ve.csv"}
     assert can["his/N.csv"]["phan_tich"] == ["P4", "P5"] and can["his/N.csv"]["cot"] == ["thu", "khung", "N_h"]
     assert can["_so-chon.csv"]["cot"] == [*SO, "gioi"]
+
+
+def test_so_phieu_rut_khong_la_so_that_o_trong_thi_doi(tmp_path):
+    """22/12/2026: 0 phiếu rút là số đếm hợp lệ; ô trống hoặc thiếu dòng thì chưa đạt."""
+    can = SLK.tep_can(RUT)["_so-rut.csv"]
+    p = tmp_path / "_so-rut.csv"
+    _csv(p, ["chi_so", "gia_tri"], ["so_phieu_rut", 0])
+    assert SLK.kiem_mot_tep(p, can) == []
+    for dong in (["so_phieu_rut", ""], ["khac", 1]):
+        _csv(p, ["chi_so", "gia_tri"], dong)
+        assert any("so_phieu_rut" in x for x in SLK.kiem_mot_tep(p, can))
 
 
 def test_moi_khoa_tep_cua_dac_ta_deu_duoc_kiem():

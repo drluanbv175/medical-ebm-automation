@@ -249,7 +249,8 @@ def dong_luu_tru(k: Mapping[str, Any], thoi_gian_luu: str, co_thoi_han: bool, ca
                 "   Sao lưu: [CẦN — ví dụ: hàng ngày/tuần, 2 bản độc lập]")
     dong.append(f"   Thời gian lưu: {thoi_gian_luu}")
     if co_thoi_han:
-        dong.append(boc(f"(thời hạn đã chốt của đề tài; {can_cu_thoi_han})", dau="                  ",
+        ten = "quyết định" if "không ấn định số năm" in thoi_gian_luu else "thời hạn"
+        dong.append(boc(f"({ten} đã chốt của đề tài; {can_cu_thoi_han})", dau="                  ",
                         thut="                  "))
     return "\n".join(dong)
 

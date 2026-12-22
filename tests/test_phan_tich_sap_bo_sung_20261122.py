@@ -191,6 +191,38 @@ def test_dap_ung_cong_thuc_ty_le():
         P.dap_ung([{"loai_dong": "tu_choi"}], df, {"dieu_kien_hop_le": "hl == 1", "so_sanh": {}}, lambda b: None)
 
 
+def test_dap_ung_cong_lai_phieu_rut_theo_yeu_cau(tmp_path):
+    """22/12/2026 (C1a): phiếu rút đã bị xoá khỏi dữ liệu khoá vẫn là phiếu đã nộp — không làm tỷ lệ hoàn thành tụt."""
+    so = [{"loai_dong": "tong_hop", "so_duoc_chon": "60", "so_khong_vao_kham": "5", "so_khong_du_tieu_chuan": "3",
+           "so_khong_gap": "4", "so_moi": "48", "so_dong_y": "40", "so_tu_choi": "0"}]
+    df = pd.DataFrame({"hl": [1] * 34 + [0] * 3, "nt": [1] * 37})
+    ch = {"dieu_kien_hop_le": "hl == 1", "so_sanh": {"tuoi": {"mau": "nt", "so": "nhom_tuoi_uoc_luong"}}}
+    mat_na = lambda bt: P.danh_gia(df, bt)  # noqa: E731
+    kq = P.dap_ung(so, df, ch, mat_na, 2)
+    assert kq["so_theo_ma_ket_qua"]["phieu_nhan_lai"] == 39 and kq["so_theo_ma_ket_qua"]["phieu_rut"] == 2
+    assert kq["ty_le"]["hoan_thanh_phieu"]["ty_le"] == pytest.approx(39 / 40)
+    assert kq["ty_le"]["phieu_hop_le"]["ty_le"] == pytest.approx(34 / 39)
+    assert kq["ty_le"]["dap_ung_chung"]["ty_le"] == pytest.approx(34 / 52)
+    assert "kể cả phiếu rút" in kq["cong_thuc"]["hoan_thanh_phieu"]
+    assert P.dap_ung(so, df, ch, mat_na, 0)["so_theo_ma_ket_qua"]["phieu_rut"] == 0  # 0 là số thật, vẫn in
+    assert "phieu_rut" not in P.dap_ung(so, df, ch, mat_na)["so_theo_ma_ket_qua"]
+    p = tmp_path / "rut.csv"
+    for gt, mong in (("0", 0), ("3", 3)):
+        p.write_text(f"chi_so,gia_tri\nso_phieu_rut,{gt}\n", encoding="utf-8", newline="\n")
+        assert P.doc_so_rut(p, "so_phieu_rut") == mong
+    for hong in ("", "-1", "1.5"):
+        p.write_text(f"chi_so,gia_tri\nso_phieu_rut,{hong}\n", encoding="utf-8", newline="\n")
+        with pytest.raises(P.KhongDoDuoc):
+            P.doc_so_rut(p, "so_phieu_rut")
+
+
+def test_dap_ung_tep_rut_va_khoa_rut_khai_cung_nhau():
+    ch = {"tep_so": "_so.csv", "dieu_kien_hop_le": "hl == 1", "so_sanh": {"tuoi": {"mau": "nt", "so": "nt"}}}
+    assert P.kiem_cau_hinh("dap_ung", {**ch, "tep_rut": "_so-rut.csv", "khoa_rut": "so_phieu_rut"}) == []
+    assert any("khai cùng nhau" in x for x in P.kiem_cau_hinh("dap_ung", {**ch, "tep_rut": "_so-rut.csv"}))
+    assert "so_phieu_rut" not in P.cot_can("dap_ung", {**ch, "tep_rut": "_so-rut.csv", "khoa_rut": "so_phieu_rut"})
+
+
 def test_dong_thuan_kappa_va_chi_so():
     a = pd.DataFrame({"id": range(10), "x": [1, 1, 1, 1, 0, 0, 0, 0, 1, 0], "d": [3, 2, 5, 1, 0, 4, 2, 2, 6, 1]})
     b = pd.DataFrame({"id": range(10), "x": [1, 1, 1, 0, 0, 0, 0, 1, 1, 0], "d": [3, 2, 4, 1, 0, 4, 2, 3, 6, 1]})

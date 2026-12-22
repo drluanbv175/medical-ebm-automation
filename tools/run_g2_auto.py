@@ -596,10 +596,17 @@ def _dang_ky_tom_tat(meta: Optional[dict], risk: dict) -> str:
 
 
 def _thoi_gian_luu(quy_trinh: Optional[list]) -> str:
-    """«Thời gian lưu» của kế hoạch quản lý dữ liệu từ quy trình đã chốt (`_quy-trinh-du-lieu.csv` mục luu_tru)."""
+    """«Thời gian lưu» của kế hoạch quản lý dữ liệu từ quy trình đã chốt (`_quy-trinh-du-lieu.csv` mục luu_tru).
+
+    22/12/2026: chủ nhiệm có thể chốt KHÔNG ấn định số năm (C1a, 19/12/2026). Trước đây hàm chỉ hiểu «N năm» nên mỗi
+    lần sinh lại gói G2 thì quyết định ấy biến thành ô trống «___ năm»."""
     import re as _re  # noqa: PLC0415
 
     luu = " ".join(_gia_tri_qt(quy_trinh, "luu_tru"))
+    if _re.search(r"không ấn định số năm", luu, _re.I):
+        ra_soat = _re.search(r"rà soát[^,;.]*", luu, _re.I)
+        return ("trong thời gian cần cho mục đích nghiên cứu, không ấn định số năm"
+                + (f", {ra_soat.group(0).strip()}" if ra_soat else ""))
     m = _re.search(r"(\d+)\s*năm", luu)
     return f"{m.group(1)} năm sau kết thúc nghiên cứu" if m else "___ năm sau kết thúc nghiên cứu"
 

@@ -2940,12 +2940,15 @@ def _ve_lai_neu_doi(kh: Khung, dich: Path) -> str:
 
 def _cap_nhat_ghi_chu_so_do(cu: str, kh: Khung, doi: bool) -> str:
     """Câu máy của ghi chú sơ đồ (danh sách lý do loại, quy ước tính một lần) phải khớp các ô của ảnh: đã có ⇒ thay bằng
-    bản hiện hành; chưa có ⇒ chỉ thêm khi ảnh vừa đổi. Câu soạn tay giữ nguyên."""
+    bản hiện hành; chưa có ⇒ chỉ thêm khi ảnh vừa đổi. Câu soạn tay giữ nguyên.
+
+    22/12/2026: câu kết thúc ở dấu chấm CÓ khoảng trắng theo sau; dấu chấm trong số mục («mục 2.6.4.3») không phải hết
+    câu — bản cũ cắt ở đó nên để lại nửa câu trong ghi chú của Hình 3.1 (C1a)."""
     may = [c for c in kh.ghi_chu if c.startswith(GHI_LY_DO_LOAI) or c == GHI_MOT_LAN]
     co_may = GHI_LY_DO_LOAI in cu or GHI_MOT_LAN in cu
     if not may or not (co_may or doi):
         return cu
-    giu = re.sub(re.escape(GHI_LY_DO_LOAI) + r"[^.]*\.", "", cu).replace(GHI_MOT_LAN, "")
+    giu = re.sub(re.escape(GHI_LY_DO_LOAI) + r".*?\.(?=\s|$)", "", cu, flags=re.S).replace(GHI_MOT_LAN, "")
     return re.sub(r"\s+", " ", (giu.strip() + " " + " ".join(may)).strip())
 
 
