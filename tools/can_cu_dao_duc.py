@@ -139,7 +139,12 @@ def can_cu_du_lieu_sai(van_ban: str) -> list:
 # Đọc BẢN GỐC (tệp ký số trên datafiles.chinhphu.vn, Công báo số 498 ngày 04/09/2026), không qua nguồn thứ cấp:
 # - Luật số 54/2026/QH16 (21/11/2026) sửa sáu luật; Điều 3 (12 khoản) sửa Luật Khám bệnh, chữa bệnh số 15/2023/QH15:
 #   các Điều 28, 48, 51, 54, 61, 77, 81, 93, 94, 110, 113 và bãi bỏ điểm b, c khoản 2 Điều 53. KHÔNG sửa Điều 69 (khai
-#   thác hồ sơ bệnh án). Hiệu lực 01/03/2027 (Điều 7 khoản 1). Trước ngày đó, chỉ dẫn Luật 15/2023 vẫn đúng.
+#   thác hồ sơ bệnh án). Hiệu lực 01/03/2027 (Điều 7 khoản 1).
+# - Văn bản hợp nhất 26/VBHN-VPQH (26/02/2026) của Luật 15/2023/QH15: TRƯỚC Luật 54 đã có hai luật ngày 10/12/2025 sửa
+#   luật này. Điểm c khoản 1 Điều 5 thay một cụm từ, từ 01/03/2026 — Luật số 112/2025/QH15.
+#   Khoản 1 Điều 34 thêm điểm d, từ 01/07/2026 — Luật số 113/2025/QH15.
+#   Điều 69 không có chú thích sửa đổi nào. Phần căn cứ của Luật 54 dẫn Luật 15/2023 kèm ĐỦ các luật đã sửa nó ⇒ câu
+#   dẫn của hệ cũng nêu đủ, không chỉ nêu Luật 54.
 # - Nghị định 330/2026/NĐ-CP, Điều 7 khoản 1: Mục 6 Chương II (dữ liệu cá nhân) là mức phạt của TỔ CHỨC, cá nhân bằng
 #   một nửa; ban hành và hiệu lực 19/08/2026. Nghị định không đặt nghĩa vụ mới cho đề tài: nó chỉ rõ hành vi nào trái
 #   nghĩa vụ ĐÃ CÓ (Luật 91/2025, Nghị định 356/2025) thì bị phạt ⇒ dùng làm danh sách rà đề cương.
@@ -147,13 +152,31 @@ def can_cu_du_lieu_sai(van_ban: str) -> list:
 
 #: Tháng Luật 54/2026 bắt đầu có hiệu lực (năm, tháng).
 HIEU_LUC_LUAT_54 = (2027, 3)
-#: Cách dẫn Luật Khám bệnh, chữa bệnh cho đề tài còn hoạt động từ 01/03/2027.
-CAN_CU_LUAT_KBCB_TU_01_03_2027 = (
-    "Luật Khám bệnh, chữa bệnh số 15/2023/QH15, được sửa đổi, bổ sung bởi "
-    "Luật số 54/2026/QH16 (Điều 3; Điều 7 khoản 1), hiệu lực từ 01/03/2027"
-)
-#: Điều của Luật 15/2023 bị sửa hoặc bãi bỏ một phần — đề cương dẫn các điều này thì phải đọc lại nội dung mới.
+#: Điều của Luật 15/2023 bị Luật 54/2026 sửa hoặc bãi bỏ một phần — đề cương dẫn các điều này thì phải đọc lại.
 DIEU_KBCB_BI_SUA = ("28", "48", "51", "53", "54", "61", "77", "81", "93", "94", "110", "113")
+#: MỌI luật đã sửa Luật 15/2023/QH15, theo ngày hiệu lực: (số hiệu, tháng hiệu lực, ngày hiệu lực, điều bị sửa, căn cứ).
+#: Có luật sửa đổi mới ⇒ thêm MỘT dòng ở đây: câu dẫn, cảnh báo thiếu và cảnh báo đọc lại đều đọc từ bảng này.
+LUAT_SUA_KBCB = (
+    ("112/2025/QH15", (2026, 3), "01/03/2026", ("5",), "Luật số 112/2025/QH15, Điều 55 khoản 9; Điều 57 khoản 1"),
+    ("113/2025/QH15", (2026, 7), "01/07/2026", ("34",), "Luật số 113/2025/QH15, Điều 29 khoản 4; Điều 30 khoản 1"),
+    ("54/2026/QH16", HIEU_LUC_LUAT_54, "01/03/2027", DIEU_KBCB_BI_SUA,
+     "Luật số 54/2026/QH16, Điều 3; Điều 7 khoản 1"),
+)
+
+
+def dan_luat_kbcb(tu_01_03_2027: bool = False) -> str:
+    """Câu dẫn Luật Khám bệnh, chữa bệnh kèm đủ các luật đã sửa nó — cách Quốc hội dẫn ở phần căn cứ Luật 54/2026.
+
+    Đề tài còn hoạt động từ 01/03/2027 (`tu_01_03_2027`) thì nêu thêm Luật 54/2026, kèm ngày hiệu lực."""
+    ds = [f"Luật số {so}" + (f" (hiệu lực từ {ngay})" if thang == HIEU_LUC_LUAT_54 else "")
+          for so, thang, ngay, *_ in LUAT_SUA_KBCB if tu_01_03_2027 or thang < HIEU_LUC_LUAT_54]
+    return ("Luật Khám bệnh, chữa bệnh số 15/2023/QH15, được sửa đổi, bổ sung bởi "
+            + ", ".join(ds[:-1]) + " và " + ds[-1])
+
+
+#: Câu dẫn hiện hành, và câu dẫn cho đề tài còn hoạt động từ 01/03/2027.
+CAN_CU_LUAT_KBCB = dan_luat_kbcb()
+CAN_CU_LUAT_KBCB_TU_01_03_2027 = dan_luat_kbcb(tu_01_03_2027=True)
 
 #: «xoá/xóa», «huỷ/hủy» — hai cách đặt dấu đều gặp trong đề cương thật.
 _XOA = r"(?:xo[áa]|xóa)"
@@ -214,19 +237,38 @@ def moc_tu_thang(van_ban: str, tu: tuple = HIEU_LUC_LUAT_54) -> str:
     return min(ra)[2] if ra else ""
 
 
-def canh_bao_van_ban_moi(van_ban: str) -> list:
-    """Cảnh báo đề cương chưa theo Luật 54/2026 và Nghị định 330/2026 — chỉ báo, không chặn."""
-    vb = unicodedata.normalize("NFC", van_ban or "")
-    ra = []
+#: Từ «Điều N» tới tên Luật Khám bệnh, chữa bệnh: không đi qua tên văn bản khác («Điều 5 Thông tư 43/2024/TT-BYT, Luật
+#: Khám bệnh, chữa bệnh …» là Điều 5 của THÔNG TƯ). Nhìn trước, không nuốt ⇒ «Điều 5 và Điều 34 Luật …» bắt được cả hai.
+_TOI_LUAT_KBCB = (r"\b(?=(?:(?!Thông tư|Nghị định|Quyết định|Tuyên ngôn|Luật )[^.;\n]){0,60}"
+                  r"Luật (?:Khám bệnh, chữa bệnh|(?:số )?15/2023))")
+
+
+def canh_bao_luat_kbcb(vb: str) -> list:
+    """Đề cương dẫn Luật Khám bệnh, chữa bệnh: còn thiếu luật sửa đổi nào, và điều nào đã dẫn thì bị sửa.
+
+    Luật 112/2025 và 113/2025 đã có hiệu lực nên áp cho mọi đề cương; Luật 54/2026 chỉ áp khi đề tài có mốc từ
+    01/03/2027."""
+    if not re.search(r"15/2023/QH15|Luật Khám bệnh, chữa bệnh", vb):
+        return []
     moc = moc_tu_thang(vb)
-    dan_kbcb = re.search(r"15/2023/QH15|Luật Khám bệnh, chữa bệnh", vb)
-    if dan_kbcb and moc and "54/2026" not in vb:
-        ra.append(f"dẫn Luật Khám bệnh, chữa bệnh mà đề tài có mốc {moc} (từ 01/03/2027 trở đi) — nên ghi "
-                  f"«{CAN_CU_LUAT_KBCB_TU_01_03_2027}»")
-    if dan_kbcb and moc:
-        gan = r"Điều (" + "|".join(DIEU_KBCB_BI_SUA) + r")\b[^.;\n]{0,60}(Luật Khám bệnh, chữa bệnh|15/2023)"
-        ra += [f"Điều {m.group(1)} Luật Khám bệnh, chữa bệnh bị sửa đổi từ 01/03/2027 — đọc lại nội dung mới"
-               for m in re.finditer(gan, vb)]
+    ap = [x for x in LUAT_SUA_KBCB if moc or x[1] < HIEU_LUC_LUAT_54]
+    ra = []
+    thieu = [so for so, *_ in ap if not re.search(rf"Luật (?:số )?{so.rsplit('/', 1)[0]}(?!\d)|{so}", vb)]
+    if thieu:
+        vi_moc = f" (đề tài có mốc {moc}, từ 01/03/2027 trở đi)" if "54/2026/QH16" in thieu else ""
+        ra.append(f"dẫn Luật Khám bệnh, chữa bệnh mà chưa nêu luật sửa đổi {', '.join(thieu)}{vi_moc} — nên ghi "
+                  f"«{dan_luat_kbcb(bool(moc))}»; chỉ bổ sung câu dẫn, Điều 69 về khai thác hồ sơ bệnh án không đổi")
+    for _so, _thang, ngay, dieu, can_cu in ap:
+        ra += [f"Điều {n} Luật Khám bệnh, chữa bệnh bị sửa đổi từ {ngay} ({can_cu}) — đọc lại nội dung mới"
+               for n in dict.fromkeys(re.findall(rf"Điều ({'|'.join(dieu)}){_TOI_LUAT_KBCB}", vb))]
+    return ra
+
+
+def canh_bao_van_ban_moi(van_ban: str) -> list:
+    """Cảnh báo đề cương chưa theo các luật sửa Luật Khám bệnh, chữa bệnh và Nghị định 330/2026 — chỉ báo, không
+    chặn."""
+    vb = unicodedata.normalize("NFC", van_ban or "")
+    ra = canh_bao_luat_kbcb(vb)
     if not re.search(r"dữ liệu cá nhân|khử định danh|ẩn danh|bệnh án|mã hoá|mã hóa", vb):
         return ra
     mien = bool(re.search(_MIEN, vb, re.IGNORECASE))

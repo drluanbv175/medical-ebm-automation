@@ -229,6 +229,15 @@ STANDARDS_BASIS = (
         "scope": "Hành vi về lưu trữ, khử nhận dạng, tái nhận dạng dữ liệu cá nhân bị xử phạt",
         "url": "https://vanban.chinhphu.vn/?pageid=27160&docid=219266",
     },
+    {
+        # chỉ áp cho hành vi KHÔNG thuộc Nghị định 330 (Điều 1 khoản 2): tính trung thực của dữ liệu và nhật ký
+        "standard": "Nghị định 363/2026/NĐ-CP",
+        "scope": "Hành vi về thu thập, truy cập, chia sẻ, bàn giao và huỷ dữ liệu bị xử phạt — Nghị định "
+                 "363/2026/NĐ-CP, Điều 1 khoản 2; Điều 8 khoản 1 điểm a–c; khoản 2 điểm a–c; Điều 11 khoản 1 điểm b; "
+                 "Điều 12 khoản 1 điểm a–c; khoản 2 điểm b–d; Điều 13 khoản 1 điểm b; Điều 21 khoản 1 điểm a, c; "
+                 "khoản 2 điểm c",
+        "url": "https://congbao.chinhphu.vn/van-ban/nghi-dinh-so-363-2026-nd-cp-470550.htm",
+    },
 )
 
 

@@ -1299,7 +1299,7 @@ def canh_bao_k17(out_dir: Path, study: str) -> List[str]:
 
 
 def canh_bao_phap_ly(out_dir: Path, study: str) -> List[str]:
-    """Cảnh báo văn bản pháp luật mới (22/12/2026: Luật 54/2026/QH16, Nghị định 330/2026/NĐ-CP) — in kèm, không
+    """Cảnh báo văn bản pháp luật mới (22/12/2026: các luật sửa Luật 15/2023/QH15, Nghị định 330/2026) — in kèm, không
     chặn nộp, không đổi mã thoát. Danh sách và căn cứ: `can_cu_dao_duc.py`."""
     md_p = Path(out_dir) / (TEN.format(study=study) + ".md")
     md = _doc(md_p) if md_p.is_file() else None

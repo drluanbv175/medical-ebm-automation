@@ -1,0 +1,39 @@
+{
+ "ma": "TD-20261222-v2-36",
+ "phien_ban": 2,
+ "luc": "2026-12-22T16:10:49Z",
+ "ly_do": "Luật Khám bệnh, chữa bệnh số 15/2023/QH15 có mục riêng kèm đủ luật sửa đổi (112/2025, 113/2025, 54/2026); Nghị định 363/2026/NĐ-CP vào sổ quy chuẩn; câu dẫn luật do hệ sinh ra và cảnh báo G2, G5, G6 theo danh mục đó",
+ "tep": [
+  ".claude/agents/README.md",
+  ".claude/agents/_NGUYEN-TAC-TRUNG-THUC-BAO-MAT-PHAP-LY-LIEM-CHINH.md",
+  ".claude/agents/_QUAN-TRI-DU-LIEU-PII.md",
+  ".claude/agents/dao-duc-dang-ky.md",
+  ".claude/agents/quan-ly-du-lieu.md",
+  "config/dot_bien/luat-kbcb-hop-nhat-nd363-20261222.json",
+  "config/dot_bien/strobe-epic-luat54-nd330-20261222.json",
+  "config/dot_bien_thoi_gian.json",
+  "config/dot_chuan_cong.json",
+  "config/lop_quy_chuan.json",
+  "runtime/manifests/agent_source_manifest.csv",
+  "tests/test_luat_kbcb_hop_nhat_nd363_20261222.py",
+  "tests/test_strobe_epic_luat54_nd330_20261222.py",
+  "tools/can_cu_dao_duc.py",
+  "tools/g2_quality_gate.py",
+  "tools/g5_quality_gate.py",
+  "tools/g6_quality_gate.py",
+  "tools/kiem_de_cuong_nop_hoi_dong.py",
+  "tools/lop_quy_chuan.py",
+  "tools/skill_standards.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "4c68b97a306dac43d0ee67e4c674a42100e0b7e0"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

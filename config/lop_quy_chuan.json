@@ -272,6 +272,105 @@
    "bac_uu_tien": 1
   },
   {
+   "ma": "LUAT-15-2023",
+   "ten": "Luật Khám bệnh, chữa bệnh số 15/2023/QH15 (văn bản hợp nhất 26/VBHN-VPQH ngày 26/02/2026)",
+   "phien_ban": "Ban hành 09/01/2023 — hiệu lực 01/01/2024; đã sửa bởi 112/2025/QH15 (01/03/2026), 113/2025/QH15 (01/07/2026), 54/2026/QH16 (01/03/2027)",
+   "nguon": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/3/26-vbhn-vpqh.pdf",
+   "ap_dung_cong": [
+    "G2"
+   ],
+   "khop_co_so": "^Luật Khám bệnh, chữa bệnh số 15/2023/QH15",
+   "phien_ban_trong_ma": [
+    {
+     "tep": "tools/g2_quality_gate.py",
+     "chuoi": "Luật Khám bệnh, chữa bệnh số 15/2023/QH15"
+    },
+    {
+     "tep": "tools/can_cu_dao_duc.py",
+     "chuoi": "Luật Khám bệnh, chữa bệnh số 15/2023/QH15"
+    }
+   ],
+   "dieu_khoan": [
+    "69.3.a",
+    "69.4.b",
+    "69.5"
+   ],
+   "luu_y_ap_dung": [
+    "Điều bị sửa tới 22/12/2026: Điều 5 khoản 1 điểm c (Luật 112/2025/QH15, thay một cụm từ về quy hoạch); Điều 34 khoản 1 thêm điểm d về tiết lộ giới tính thai nhi để phá thai (Luật 113/2025/QH15); từ 01/03/2027 thêm các điều ở mục LUAT-54-2026.",
+    "Điều 69 (hồ sơ bệnh án) không bị luật nào trong ba luật sửa: nghiên cứu viên đọc, mượn, sao chép hồ sơ khi cơ sở khám bệnh, chữa bệnh đồng ý (khoản 3 điểm a, khoản 4 điểm b), giữ bí mật và chỉ dùng đúng mục đích đã đề nghị (khoản 5).",
+    "Câu dẫn hiện hành: `can_cu_dao_duc.CAN_CU_LUAT_KBCB`; đề tài còn hoạt động từ 01/03/2027: `CAN_CU_LUAT_KBCB_TU_01_03_2027`. Nêu đủ các luật sửa đổi là theo cách Quốc hội dẫn ở phần căn cứ Luật 54/2026/QH16.",
+    "Có luật mới sửa Luật 15/2023/QH15 thì thêm một dòng vào `can_cu_dao_duc.LUAT_SUA_KBCB` và một mục ở sổ này."
+   ],
+   "ngay_ra_soat": "2026-12-22",
+   "can_cu_ra_soat": "Đọc văn bản hợp nhất 26/VBHN-VPQH ngày 26/02/2026 trên datafiles.chinhphu.vn (72 trang) ngày 22/12/2026: cả văn bản có bốn chú thích — căn cứ ban hành của hai luật sửa đổi, Điều 5 khoản 1 điểm c, Điều 34 khoản 1 điểm d, điều khoản hiệu lực. Đọc nguyên văn Điều 69 (5 khoản): không có chú thích sửa đổi. Phần căn cứ của Luật 54/2026/QH16 (21/11/2026) ghi Luật 15/2023/QH15 «đã được sửa đổi, bổ sung một số điều theo Luật số 112/2025/QH15 và Luật số 113/2025/QH15» — tới ngày đó không có luật thứ ba.",
+   "khop_can_cu": "15/2023/QH15",
+   "bac_uu_tien": 1
+  },
+  {
+   "ma": "LUAT-112-2025",
+   "ten": "Luật Quy hoạch số 112/2025/QH15 — Điều 55 khoản 9 sửa Luật Khám bệnh, chữa bệnh số 15/2023/QH15",
+   "phien_ban": "Ban hành 10/12/2025 — hiệu lực 01/03/2026",
+   "nguon": "https://vanban.chinhphu.vn/?pageid=27160&docid=216547",
+   "ap_dung_cong": [
+    "G2"
+   ],
+   "khop_co_so": "112/2025/QH15",
+   "phien_ban_trong_ma": [
+    {
+     "tep": "tools/g2_quality_gate.py",
+     "chuoi": "Luật số 112/2025/QH15"
+    },
+    {
+     "tep": "tools/can_cu_dao_duc.py",
+     "chuoi": "Luật số 112/2025/QH15"
+    }
+   ],
+   "dieu_khoan": [
+    "55.9",
+    "57.1"
+   ],
+   "luu_y_ap_dung": [
+    "Chỉ thay cụm «quy hoạch hệ thống cơ sở khám bệnh, chữa bệnh» bằng «quy hoạch mạng lưới cơ sở y tế công lập» ở Điều 5 khoản 1 điểm c của Luật 15/2023/QH15 — không chạm nghiên cứu trên người bệnh hay hồ sơ bệnh án.",
+    "Vào sổ để câu dẫn Luật 15/2023/QH15 nêu đủ luật sửa đổi, không phải vì đặt yêu cầu cho đề tài."
+   ],
+   "ngay_ra_soat": "2026-12-22",
+   "can_cu_ra_soat": "Đọc Công báo số 38 ngày 22/01/2026 (congbaocdn.chinhphu.vn, 112signed-1769241287237757225866.pdf) ngày 22/12/2026: ban hành 10/12/2025; Điều 55 khoản 9 sửa điểm c khoản 1 Điều 5 Luật 15/2023/QH15; Điều 57 khoản 1 hiệu lực 01/03/2026. Khớp chú thích của 26/VBHN-VPQH.",
+   "khop_can_cu": "112/2025",
+   "bac_uu_tien": 1
+  },
+  {
+   "ma": "LUAT-113-2025",
+   "ten": "Luật Dân số số 113/2025/QH15 — Điều 29 khoản 4 sửa Luật Khám bệnh, chữa bệnh số 15/2023/QH15",
+   "phien_ban": "Ban hành 10/12/2025 — hiệu lực 01/07/2026",
+   "nguon": "https://vanban.chinhphu.vn/?pageid=27160&docid=216497",
+   "ap_dung_cong": [
+    "G2"
+   ],
+   "khop_co_so": "113/2025/QH15",
+   "phien_ban_trong_ma": [
+    {
+     "tep": "tools/g2_quality_gate.py",
+     "chuoi": "Luật số 113/2025/QH15"
+    },
+    {
+     "tep": "tools/can_cu_dao_duc.py",
+     "chuoi": "Luật số 113/2025/QH15"
+    }
+   ],
+   "dieu_khoan": [
+    "29.4",
+    "30.1"
+   ],
+   "luu_y_ap_dung": [
+    "Thêm điểm d khoản 1 Điều 34 của Luật 15/2023/QH15 (đình chỉ hành nghề khi tiết lộ giới tính thai nhi để phá thai) — chỉ chạm đề tài sản khoa có thông tin giới tính thai nhi.",
+    "Vào sổ để câu dẫn Luật 15/2023/QH15 nêu đủ luật sửa đổi."
+   ],
+   "ngay_ra_soat": "2026-12-22",
+   "can_cu_ra_soat": "Đọc Công báo số 35 ngày 21/01/2026 (congbaocdn.chinhphu.vn, 113signed-176916373445848348042.pdf) ngày 22/12/2026: ban hành 10/12/2025; Điều 29 khoản 4 bổ sung điểm d vào sau điểm c khoản 1 Điều 34 Luật 15/2023/QH15; Điều 30 khoản 1 hiệu lực 01/07/2026. Khớp chú thích của 26/VBHN-VPQH.",
+   "khop_can_cu": "113/2025",
+   "bac_uu_tien": 1
+  },
+  {
    "ma": "LUAT-54-2026",
    "ten": "Luật số 54/2026/QH16 — sửa đổi, bổ sung một số điều của sáu luật về y tế, trong đó Điều 3 sửa Luật Khám bệnh, chữa bệnh số 15/2023/QH15",
    "phien_ban": "Ban hành 21/11/2026 — hiệu lực 01/03/2027",
@@ -297,9 +396,9 @@
    "luu_y_ap_dung": [
     "Điều 3 (12 khoản) sửa các Điều 28, 48 (khoản 1, 3), 51, 54 (khoản 3 điểm b), 61 (khoản 7 điểm a), 77 (khoản 2), 81 (khoản 1), 93, 94, 110 (khoản 5 điểm b, khoản 7), 113 của Luật 15/2023/QH15; bãi bỏ điểm b, c khoản 2 Điều 53.",
     "KHÔNG sửa Điều 69 (khai thác hồ sơ bệnh án): đề tài hồi cứu hồ sơ vẫn dẫn khoản 3, 4, 5 Điều 69 như cũ.",
-    "Trước 01/03/2027, dẫn riêng Luật 15/2023/QH15 vẫn đúng. Đề tài còn hoạt động từ 01/03/2027 thì ghi «được sửa đổi, bổ sung bởi Luật số 54/2026/QH16».",
+    "Đề tài kết thúc trước 01/03/2027 chưa phải nêu Luật 54/2026/QH16. Đề tài còn hoạt động từ 01/03/2027 thì nêu thêm luật này trong câu dẫn (`can_cu_dao_duc.CAN_CU_LUAT_KBCB_TU_01_03_2027`).",
     "Điều 94 mới (trường hợp phải thử nghiệm lâm sàng: kỹ thuật, phương pháp mới; thiết bị y tế rủi ro trung bình cao, cao) và Điều 93 mới (điều kiện của kỹ thuật, phương pháp mới) áp cho đề tài can thiệp.",
-    "Luật 15/2023/QH15 còn được sửa bởi Luật 112/2025/QH15 (hiệu lực 01/03/2026) và Luật 113/2025/QH15 (hiệu lực 01/07/2026) theo văn bản hợp nhất 26/VBHN-VPQH ngày 26/02/2026 — chưa đưa vào sổ."
+    "Luật 15/2023/QH15 đã được sửa trước đó bởi Luật 112/2025/QH15 và Luật 113/2025/QH15 (mục LUAT-15-2023, LUAT-112-2025, LUAT-113-2025) — câu dẫn phải nêu đủ cả ba luật."
    ],
    "ngay_ra_soat": "2026-12-22",
    "can_cu_ra_soat": "Đọc bản ký số trên datafiles.chinhphu.vn (luatso54luatsdbs6luatveyte_final.signed.pdf, 24 trang) ngày 22/12/2026: «Luật số 54/2026/QH16» ban hành 21/11/2026; đọc đủ 12 khoản của Điều 3; Điều 7 khoản 1 «có hiệu lực thi hành từ ngày 01 tháng 3 năm 2027», khoản 2 (khoản 12 Điều 4 từ 01/07/2027); Điều 8 khoản 4, 5 (chuyển tiếp cho cơ sở khám bệnh, chữa bệnh). Dò toàn văn: không có «Điều 69» trong phần sửa Luật Khám bệnh, chữa bệnh.",
@@ -384,6 +483,63 @@
    "ngay_ra_soat": "2026-12-22",
    "can_cu_ra_soat": "Đọc Công báo số 498 ngày 04/09/2026 (congbaocdn.chinhphu.vn), đối chiếu trang đầu với bản ký số 330_2026_nd-cp trên datafiles.chinhphu.vn, ngày 22/12/2026: «Nghị định số 330/2026/NĐ-CP» ban hành 19/08/2026, Điều 80 hiệu lực từ ngày ký. Đọc nguyên văn Điều 1–4, 7, 39–55, 57, 62, 67, 80, 81; chưa đọc kỹ Điều 56 và 60. Các điểm dẫn trong mã (Điều 44, 45, 47, 51, 54, 55) khớp nguyên văn.",
    "khop_can_cu": "330/2026",
+   "bac_uu_tien": 1
+  },
+  {
+   "ma": "ND-363-2026",
+   "ten": "Nghị định 363/2026/NĐ-CP — xử phạt vi phạm hành chính trong lĩnh vực dữ liệu",
+   "phien_ban": "Ban hành 19/09/2026 — hiệu lực 11/11/2026",
+   "nguon": "https://congbao.chinhphu.vn/van-ban/nghi-dinh-so-363-2026-nd-cp-470550.htm",
+   "ap_dung_cong": [
+    "G5",
+    "G6"
+   ],
+   "khop_co_so": "363/2026/NĐ-CP",
+   "phien_ban_trong_ma": [
+    {
+     "tep": "tools/g5_quality_gate.py",
+     "chuoi": "Nghị định 363/2026/NĐ-CP"
+    },
+    {
+     "tep": "tools/g6_quality_gate.py",
+     "chuoi": "Nghị định 363/2026/NĐ-CP"
+    }
+   ],
+   "dieu_khoan": [
+    "1.2",
+    "8.1.a",
+    "8.1.b",
+    "8.1.c",
+    "8.2.a",
+    "8.2.b",
+    "8.2.c",
+    "11.1.b",
+    "12.1.a",
+    "12.1.b",
+    "12.1.c",
+    "12.2.b",
+    "12.2.c",
+    "12.2.d",
+    "13.1.b",
+    "14.1.a",
+    "14.1.c",
+    "14.3.c",
+    "21.1.a",
+    "21.1.c",
+    "21.2.c"
+   ],
+   "luu_y_ap_dung": [
+    "Ranh giới với Nghị định 330/2026/NĐ-CP: Điều 1 khoản 2 loại các hành vi đã thuộc nghị định xử phạt về an ninh mạng và bảo vệ dữ liệu cá nhân. Dữ liệu còn nhận dạng được người bệnh, kể cả đã giả danh hoá, rà theo Nghị định 330; Nghị định 363 dùng cho phần còn lại: tính trung thực của dữ liệu, nhật ký, phân tích, bộ dữ liệu đã khử nhận dạng.",
+    "Điểm chạm nghiên cứu: cố ý tạo lập dữ liệu không đúng dữ liệu gốc hoặc giả mạo (Điều 8 khoản 2 điểm a, b); xoá, sửa nhật ký truy cập, dùng chung tài khoản (Điều 12 khoản 2); sửa đổi, giả mạo mô hình, công thức hoặc kết quả phân tích (Điều 14 khoản 3 điểm c, 80–100 triệu đồng với cá nhân); công khai dữ liệu không phản ánh đúng dữ liệu gốc (Điều 17 khoản 2 điểm a).",
+    "Rút dữ liệu theo yêu cầu của người tham gia (lệnh rut-phieu của nhap_lieu_cuc_bo.py) xoá giá trị cũ, mới trong nhật ký nhập liệu nhưng giữ người, thời điểm, hành động và số biên bản. Dữ liệu này còn nhận dạng được nên rà theo Nghị định 330; việc sửa nội dung nhật ký có chạm Điều 12 khoản 2 điểm d hay không thì pháp chế của đơn vị xác nhận trước khi thu thập.",
+    "Mức phạt ở Chương II là của CÁ NHÂN, tổ chức gấp hai lần, trừ các điều Điều 6 khoản 2 liệt kê — ngược với Nghị định 330 (mức của tổ chức, cá nhân bằng một nửa).",
+    "Điều 2 khoản 5: viên chức, người thuộc Quân đội vi phạm khi đang thi hành nhiệm vụ không bị phạt hành chính mà xử lý theo pháp luật liên quan. Đơn vị sự nghiệp công lập vẫn là đối tượng (Điều 2 khoản 2 điểm d).",
+    "Nghị định không có chữ «nghiên cứu» hay «y tế» và không đặt nghĩa vụ mới; nghĩa vụ gốc nằm ở Luật Dữ liệu 60/2024/QH15 (chưa có mục riêng trong sổ). Dùng để rà, không làm căn cứ cho phép xử lý dữ liệu.",
+    "Dữ liệu cốt lõi, quan trọng có mức phạt nặng hơn. Danh mục ở Quyết định 20/2025/QĐ-TTg: dữ liệu nhạy cảm của từ 10.000 công dân là dữ liệu quan trọng, từ 100.000 là cốt lõi; ngoài ra dữ liệu chưa công khai về lực lượng vũ trang nhân dân là cốt lõi mà không nêu ngưỡng số người (Mục I khoản 15). Đề tài có người bệnh là quân nhân thì đơn vị bảo mật và pháp chế xác định có thuộc khoản này không."
+   ],
+   "ngay_ra_soat": "2026-12-22",
+   "can_cu_ra_soat": "Đọc Công báo số 530 ngày 02/10/2026 (congbaocdn.chinhphu.vn, 46 trang, 36 điều) ngày 22/12/2026: ban hành 19/09/2026, Điều 34 hiệu lực 11/11/2026. Đọc nguyên văn Điều 1, 2, 6, 8, 10–14, 17, 21; các điểm dẫn ở G5, G6 khớp nguyên văn. Dò toàn văn: không có «nghiên cứu», «y tế». Đọc bản quét Quyết định 20/2025/QĐ-TTg (01/07/2025) trên cổng Chính phủ: Mục I khoản 15, 26; Mục II khoản 18. Quyết định 1308/QĐ-TTg (18/07/2026) mới giao sửa danh mục này, chưa thấy bản sửa.",
+   "khop_can_cu": "363/2026",
    "bac_uu_tien": 1
   },
   {
