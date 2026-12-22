@@ -253,8 +253,8 @@
    "ma": "CXS-PMID-BAN-NOP",
    "chot": "[đề xuất G0–G1] PMID chỉ có ở bản nộp hội đồng vẫn phải kiểm",
    "tep": "tools/chay_xuyen_suot.py",
-   "cu": "               self.tep(\"DE_CUONG_NOP_HOI_DONG_{study}.md\"),  # bản",
-   "moi": "               # bản",
+   "cu": "        tep = [*G10A.tep_phu_a12(self.study, self.out, \"G9\"), self.tep(",
+   "moi": "        tep = [*G10A.tep_phu_a12(self.study, self.out, \"G8\"), self.tep(",
    "test": "tests/test_chay_xuyen_suot_20261222.py"
   }
  ]

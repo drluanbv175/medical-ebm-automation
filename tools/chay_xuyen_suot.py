@@ -510,14 +510,13 @@ class NguCanh:
         return G5Q.nguong_sai_nhap_lieu(self.meta()), G5Q.so_do_sai_nhap_lieu(self.out, sdv)
 
     def pmid_can_kiem(self) -> List[str]:
-        """Mọi PMID đề tài đang dẫn: tệp cổng G9 đòi + đề cương (bản lắp, bản nộp) + nguồn các cổng trích + DOI quy về
-        PMID."""
+        """Mọi PMID đề tài đang dẫn: tệp cổng G9 đòi (`tep_phu_a12` là nguồn duy nhất, đã gồm đề cương nộp Hội đồng)
+        + đề cương bản lắp + nguồn các cổng trích + DOI quy về PMID."""
         import danh_muc_trich_dan as DMT  # noqa: PLC0415
         import g0_tong_hop as GT  # noqa: PLC0415
         import run_g10_assemble as G10A  # noqa: PLC0415
 
         tep = [*G10A.tep_phu_a12(self.study, self.out, "G9"), self.tep("DE_CUONG_THONG_NHAT_{study}.md"),
-               self.tep("DE_CUONG_NOP_HOI_DONG_{study}.md"),  # bản nộp dẫn thêm bài ngoài bản lắp; G10 đòi đủ (K6)
                self.tep(GT.TEP_DIEM_CHUNG)]  # G10 in nguồn của điểm đồng thuận/khác nhau vào đề cương lắp cuối
         van = [t.read_text(encoding="utf-8") for t in tep if t.is_file()]
         co = {x for v in van for x in G10A._pmids_from_text(v)}
