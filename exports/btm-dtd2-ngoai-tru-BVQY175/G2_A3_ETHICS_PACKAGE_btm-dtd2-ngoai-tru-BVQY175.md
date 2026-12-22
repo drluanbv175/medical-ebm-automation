@@ -1,5 +1,5 @@
 # A3, HỒ SƠ ĐẠO ĐỨC & ĐĂNG KÝ NGHIÊN CỨU | btm-dtd2-ngoai-tru-BVQY175
-> Tạo tự động: 2026-12-22 18:25 | Theo Helsinki (WMA, bản sửa 2024) · ICH-GCP E6(R3) · TT43/2024/TT-BYT · Luật 91/2025/QH15
+> Tạo tự động: 2026-12-22 21:23 | Theo Helsinki (WMA, bản sửa 2024) · ICH-GCP E6(R3) · TT43/2024/TT-BYT · Luật 91/2025/QH15
 > [BẢN NHÁP TỰ ĐỘNG — DRAFT Phiên bản 1.0 chờ phê duyệt]
 > Cần bác sĩ/chủ nhiệm kiểm chứng, chỉnh sửa và ký trước khi nộp Hội đồng đạo đức.
 
@@ -85,7 +85,7 @@ TÓM TẮT ĐỀ CƯƠNG (DRAFT, ngôn ngữ hành chính)
 1. VẤN ĐỀ NGHIÊN CỨU VÀ LÝ DO CẦN THIẾT:
  Thực trạng phát hiện và điều trị bảo vệ thận ở bệnh nhân đái tháo đường típ 2 điều trị ngoại trú tại Bệnh viện Quân y 175 theo KDIGO 2022, KDIGO 2024 và ADA 2026
  Bằng chứng hiện có (từ PubMed): 0 SR/MA · 1 RCT (mức: YẾU, mới 1 RCT (theo số hit của bộ lọc, CHƯA sàng lọc mức liên quan)).
- Lý do cần nghiên cứu tại bối cảnh Việt Nam: Theo G0_KHOANG_TRONG (25/10/2026): ở Việt Nam chưa thấy nghiên cứu đo đồng thời cả chuỗi xét nghiệm → phát hiện → ghi nhận → điều trị ở người ĐTĐ típ 2 ngoại trú tại bệnh viện quân đội; các nghiên cứu tìm được chủ yếu đo tỷ lệ bệnh thận mạn trong mẫu đã xét nghiệm hoặc mô tả kê đơn ở người đã có bệnh thận mạn. Mức tính mới: mở rộng bối cảnh. Không mới trên thế giới. Phạm vi tra: PubMed + Crossref; chưa tra Google Scholar và thư viện luận văn.
+ Lý do cần nghiên cứu tại bối cảnh Việt Nam: Theo G0_KHOANG_TRONG (25/10/2026): ở Việt Nam chưa thấy nghiên cứu đo đồng thời cả chuỗi xét nghiệm → phát hiện → ghi nhận → điều trị ở người ĐTĐ típ 2 ngoại trú tại bệnh viện quân đội; các nghiên cứu tìm được chủ yếu đo tỷ lệ bệnh thận mạn hoặc albumin niệu tăng trong mẫu đã xét nghiệm hoặc mô tả kê đơn ở người đã có bệnh thận mạn. Mức tính mới: mở rộng bối cảnh. Không mới trên thế giới. Phạm vi tra: PubMed + Crossref; chưa tra Google Scholar và thư viện luận văn.
 
 2. MỤC TIÊU CỤ THỂ:
  2.1 MT1: Mô tả thực trạng phát hiện bệnh thận mạn ở người bệnh đái tháo đường típ 2 điều trị ngoại trú được theo dõi đều (từ 2 lượt khám trong năm) tại Khoa Khám bệnh, Bệnh viện Quân y 175 năm 2026 — tỷ lệ được xét nghiệm đủ UACR và creatinin huyết thanh (kết cục chính), tỷ lệ bệnh thận mạn theo KDIGO 2024 và tỷ lệ bệnh thận mạn chưa được ghi nhận chẩn đoán.
@@ -101,7 +101,7 @@ TÓM TẮT ĐỀ CƯƠNG (DRAFT, ngôn ngữ hành chính)
  Thiết kế: Nghiên cứu Cắt ngang Mô tả có phân tích (Analytical cross-sectional)
  Chuẩn báo cáo: STROBE + RECORD
  Nơi thực hiện: Khoa Khám bệnh, Bệnh viện Quân y 175, Thành phố Hồ Chí Minh. Bệnh viện quân đội tuyến cuối; người bệnh gồm quân nhân, người có BHYT và người khám dịch vụ, theo dõi ĐTĐ ở phòng khám nội tiết hoặc nội chung. Nguồn dữ liệu: hồ sơ bệnh án điện tử trên phần mềm eHospital (HIS của BVQY175), lượt khám, mã ICD-10, kết quả xét nghiệm, đơn thuốc ngoại trú.
- Quy trình: T0 = ngày Hội đồng Y đức Bệnh viện Quân y 175 phê duyệt. Trình tự: chốt G1, cỡ mẫu G3 và codebook (11/2026) → hội đồng 5 chuyên gia chấm độ giá trị nội dung của phiếu trích, sửa và chấm lại nếu cần (23/11–11/12/2026) → hồ sơ đạo đức G2 và SAP sẵn sàng G4 (09/11–11/12/2026) → nộp Hội đồng Khoa học, Đạo đức (14/12/2026) và xét duyệt (14/12/2026–15/02/2027) → khoá SAP trước khi trích hồ sơ → cửa sổ dữ liệu khép 31/12/2026 → lập khung mẫu, xếp ngẫu nhiên, trích thử 10 hồ sơ tập, khoá phiên bản phiếu và quy trình trích hồ sơ (16–19/02/2027) → chủ nhiệm trích hồ sơ trên eHospital, người thứ hai trích lại mẫu kiểm chứng, khoá dữ liệu G5 (22/02–02/04/2027) → phân tích G6 (05–16/04/2027) → bản thảo G7 (19/04–07/05/2027) → bình duyệt và liêm chính G8–G9 (10–28/05/2027) → nộp Tạp chí Y Dược Thực hành 175 (G10, từ 31/05/2027).
+ Quy trình: T0 = ngày Hội đồng Y đức Bệnh viện Quân y 175 phê duyệt. Trình tự: chốt G1, cỡ mẫu G3 và codebook (11/2026) → hồ sơ đạo đức G2 và SAP sẵn sàng G4 (11–12/2026) → nộp Hội đồng Khoa học, Đạo đức (cuối tháng 12/2026) → cửa sổ dữ liệu khép 31/12/2026 → xét duyệt (đến 15/02/2027) → trong thời gian xét duyệt, hội đồng 5 chuyên gia chấm độ giá trị nội dung của phiếu trích, sửa và chấm lại nếu cần (dự kiến tháng 01/2027), biên bản chấm gửi bổ sung cho hai Hội đồng → khoá SAP sau khi có biên bản chấm và trước khi trích hồ sơ → lập khung mẫu, xếp ngẫu nhiên, trích thử 10 hồ sơ tập, khoá phiên bản phiếu và quy trình trích hồ sơ (16–19/02/2027) → chủ nhiệm trích hồ sơ trên eHospital, người thứ hai trích lại mẫu kiểm chứng, khoá dữ liệu G5 (22/02–02/04/2027) → phân tích G6 (05–16/04/2027) → bản thảo G7 (19/04–07/05/2027) → bình duyệt và liêm chính G8–G9 (10–28/05/2027) → nộp Tạp chí Y Dược Thực hành 175 (G10, từ 31/05/2027).
 
 5. RỦI RO TIỀM TÀNG VÀ BIỆN PHÁP BẢO VỆ:
  Mức nguy cơ tổng thể: TỐI THIỂU
@@ -132,7 +132,7 @@ TÓM TẮT ĐỀ CƯƠNG (DRAFT, ngôn ngữ hành chính)
 
 | # | Rủi ro tiềm tàng | Xác suất | Mức độ | Biện pháp giảm thiểu |
 |---|-----------------|----------|--------|----------------------|
-| 1 | Rò rỉ thông tin cá nhân từ dữ liệu trích hồ sơ | Rất thấp | Nhẹ | Phiếu trích chỉ mang mã nghiên cứu, không ghi trường định danh; bảng nối mã lưu riêng, chỉ nhóm nghiên cứu được cấp quyền truy cập |
+| 1 | Rò rỉ thông tin cá nhân từ dữ liệu trích hồ sơ | Rất thấp | Nhẹ | Phiếu trích chỉ mang mã nghiên cứu, không ghi trường định danh; bảng nối mã lưu riêng, chỉ người được giao giữ bảng mở được |
 | 2 | Gánh nặng cho người bệnh | Không có | Không có | Không tiếp xúc người bệnh; chỉ trích hồ sơ có sẵn |
 
 | | **Lợi ích bù đắp** |
@@ -168,11 +168,16 @@ NOT APPLICABLE, informed consent waiver requested (see Document 9).
 - **Ẩn danh / định danh:** Bác sĩ phụ trách chính chỉ ghi bằng mã giả danh (BS-01, BS-02…), không ghi họ tên hay mã nhân viên lên phiếu hoặc hệ nhập liệu _(nguồn: SOP trích hồ sơ v1.1 mục 6.3 phần A (QĐ-2 của chủ nhiệm 12/12/2026); đề cương nộp Phụ lục C câu 22)_
 - **Nhập liệu:** Nhập vào hệ nhập liệu cục bộ theo từ điển của đề tài (bệnh viện chưa có REDCap, chủ nhiệm quyết 23/11/2026); bản trích lại 10% nhập vào một kho riêng dùng chung từ điển, giữ nguyên mã nghiên cứu _(nguồn: G3 bộ biến (nguoi_trich); phiếu thu thập)_
 - **Kiểm chứng chất lượng thu thập:** Người thứ hai độc lập với chủ nhiệm trích lại 10% hồ sơ chọn ngẫu nhiên (39 hồ sơ, hai đợt) và sàng lọc lại 10 hồ sơ bị loại; đồng thuận tính trên bản trích trước hoà giải; tỷ lệ đồng thuận mọi biến, kappa cho biến phân loại chính, ICC cho biến đếm; ngưỡng đồng thuận kết cục chính xn_du từ 95%, biến phân loại khác dưới 90% thì xem lại quy tắc trích _(nguồn: G1 data_collection_method; SOP trích hồ sơ §7; quyết định chủ nhiệm 20/11/2026 (kiểm định phiếu trích Q5–Q7))_
+- **Kiểm chứng chất lượng thu thập:** Kiểm tra định kỳ việc tuân thủ quy trình xử lý dữ liệu: người quản lý dữ liệu (khác chủ nhiệm) kiểm tra hằng tháng khi trích hồ sơ và một lần ngay trước khi khoá dữ liệu, sau khi khoá dữ liệu thì mỗi năm một lần cho đến khi huỷ; có biên bản, chủ nhiệm xem và ký _(nguồn: Luật 91/2025/QH15 Điều 19 khoản 2 điểm c; đề cương nộp Phụ lục F; quyết định chủ nhiệm 22/12/2026)_
 - **Bảng nối / đối chiếu mã:** Bảng nối mã nghiên cứu với mã người bệnh lưu riêng trong tệp mã hoá, chỉ chủ nhiệm giữ, huỷ sau khi khoá dữ liệu _(nguồn: G1 data_collection_method; SOP trích hồ sơ)_
 - **Bảng nối / đối chiếu mã:** Bảng mã bác sĩ nối mã giả danh với bác sĩ của Khoa Khám bệnh, lưu, giữ và huỷ như bảng nối mã người bệnh (tệp mã hoá riêng, chỉ chủ nhiệm giữ, huỷ sau khi khoá dữ liệu); không đưa vào hệ nhập liệu hay tệp phân tích _(nguồn: SOP trích hồ sơ v1.1 mục 8 (QĐ-2, QĐ-4 của chủ nhiệm 12/12/2026); đề cương nộp Phụ lục F (chủ nhiệm duyệt 14/12/2026))_
 - **Thời hạn lưu trữ:** Số liệu điện tử (và phiếu giấy nếu có) lưu 2 năm sau khi kết thúc nghiên cứu _(nguồn: PI chọn 15/11/2026 (phiếu đề xuất B3: «2 năm, xoá an toàn có biên bản (Khuyên dùng)»))_
 - **Hủy dữ liệu:** Hết thời hạn lưu trữ: tệp điện tử xoá an toàn, phiếu giấy (nếu có) huỷ bằng máy huỷ tài liệu, có biên bản _(nguồn: PI chọn 15/11/2026 (phiếu đề xuất B3: «2 năm, xoá an toàn có biên bản (Khuyên dùng)»))_
 - **Khác:** Thử nghiệm phiếu: hai người trích mở tối đa 20 hồ sơ tập ngoài mẫu nghiên cứu (10 vị trí cuối danh sách đã xếp ngẫu nhiên, thêm 10 nếu cần vòng hai) để thử phiếu; dữ liệu hồ sơ tập không đưa vào phân tích _(nguồn: đề cương nộp 4.6; quyết định chủ nhiệm 20/11/2026 (kiểm định phiếu trích))_
+- **Khác:** Hồ sơ đánh giá tác động xử lý dữ liệu cá nhân: chủ nhiệm (bên kiểm soát dữ liệu) gửi 01 bản chính cho cơ quan chuyên trách trong 60 ngày kể từ ngày đầu tiên xử lý dữ liệu; pháp chế xác định Bệnh viện là bên kiểm soát thì bổ sung đề tài vào hồ sơ của Bệnh viện _(nguồn: Luật 91/2025/QH15 Điều 21 khoản 1, 2, 5; đề cương nộp Phụ lục F; quyết định chủ nhiệm 22/12/2026)_
+- **Khác:** Không tái nhận dạng: nhóm nghiên cứu không tìm cách tái nhận dạng người bệnh hay bác sĩ; bảng nối mã chỉ dùng để mở hồ sơ theo thứ tự ngẫu nhiên và ghi kết quả sàng lọc, tránh trích trùng, trích lại và sàng lọc lại, đối chiếu số lượng hồ sơ và giá trị nghi vấn trước khi khoá dữ liệu _(nguồn: Luật 91/2025/QH15 Điều 14 khoản 6 điểm b; đề cương nộp Phụ lục F; quyết định chủ nhiệm 22/12/2026)_
+- **Khác:** Phản ánh, kiến nghị về dữ liệu: bộ phận phụ trách bảo vệ dữ liệu cá nhân của Bệnh viện và Hội đồng Y đức tiếp nhận; chủ nhiệm xử lý, trả lời bằng văn bản; phản ánh về chính chủ nhiệm do nơi tiếp nhận trả lời _(nguồn: Luật 91/2025/QH15 Điều 19 khoản 2 điểm d; đề cương nộp Phụ lục F; quyết định chủ nhiệm 22/12/2026)_
+- **Khác:** Căn cứ xử lý không cần đồng ý: đề nghị Bệnh viện xác nhận bằng văn bản theo khoản 1 Điều 19 Luật 91/2025/QH15, điểm đ (trường hợp khác theo quy định của pháp luật), trước khi truy cập dữ liệu, cùng chấp thuận miễn đồng thuận của Hội đồng Y đức _(nguồn: Luật 91/2025/QH15 Điều 19 khoản 1 điểm đ; đề cương nộp Phụ lục F; quyết định chủ nhiệm 22/12/2026)_
 
 ```
 KẾ HOẠCH QUẢN LÝ DỮ LIỆU, Cấp IRB

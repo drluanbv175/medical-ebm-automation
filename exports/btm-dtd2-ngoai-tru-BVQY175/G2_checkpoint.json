@@ -1,8 +1,8 @@
 {
   "study": "btm-dtd2-ngoai-tru-BVQY175",
   "gate": "G2",
-  "gate_status": "READY_FOR_IRB_SUBMISSION — G2 CHƯA ĐƯỢC KHÓA",
-  "generated_at": "2026-12-22T18:25:10.388605",
+  "gate_status": "DRAFT_NEEDS_HUMAN_COMPLETION — G2 CHƯA ĐƯỢC KHÓA",
+  "generated_at": "2026-12-22T21:23:44.821352",
   "quality_contract_version": "G2-2026.1",
   "g2_status": "PENDING",
   "design_ambiguous": false,
@@ -32,9 +32,9 @@
     "errors": []
   },
   "artifacts": {
-    "A3_markdown": "/Users/nguyenluan/.ebm-worktrees/yk-c1a-ba-cho-20261222/exports/btm-dtd2-ngoai-tru-BVQY175/G2_A3_ETHICS_PACKAGE_btm-dtd2-ngoai-tru-BVQY175.md",
-    "A3_docx": "/Users/nguyenluan/.ebm-worktrees/yk-c1a-ba-cho-20261222/exports/btm-dtd2-ngoai-tru-BVQY175/G2_A3_ETHICS_PACKAGE_btm-dtd2-ngoai-tru-BVQY175.docx",
-    "registration_draft": "/Users/nguyenluan/.ebm-worktrees/yk-c1a-ba-cho-20261222/exports/btm-dtd2-ngoai-tru-BVQY175/G2_REGISTRATION_DRAFT_btm-dtd2-ngoai-tru-BVQY175.json",
+    "A3_markdown": "/Users/nguyenluan/Library/CloudStorage/OneDrive-Personal/Claude AI/medical-ebm-automation/exports/btm-dtd2-ngoai-tru-BVQY175/G2_A3_ETHICS_PACKAGE_btm-dtd2-ngoai-tru-BVQY175.md",
+    "A3_docx": "/Users/nguyenluan/Library/CloudStorage/OneDrive-Personal/Claude AI/medical-ebm-automation/exports/btm-dtd2-ngoai-tru-BVQY175/G2_A3_ETHICS_PACKAGE_btm-dtd2-ngoai-tru-BVQY175.docx",
+    "registration_draft": "/Users/nguyenluan/Library/CloudStorage/OneDrive-Personal/Claude AI/medical-ebm-automation/exports/btm-dtd2-ngoai-tru-BVQY175/G2_REGISTRATION_DRAFT_btm-dtd2-ngoai-tru-BVQY175.json",
     "quality_report": "exports/btm-dtd2-ngoai-tru-BVQY175/G2_QUALITY_REPORT.md"
   },
   "documents_generated": [
@@ -49,6 +49,7 @@
     "WHO TRDS 1.3.1 — bản nháp đủ 24 mục"
   ],
   "pending_doctor_actions": [
+    "Hoàn tất xác nhận phương pháp G1; có thể soạn G2 song song nhưng chưa khóa.",
     "Hội đồng/đầu mối được ủy quyền ghi quyết định bằng approve_gate.py.",
     "Người có thẩm quyền IRB tự ký; agent không được chạy lệnh phê duyệt."
   ],
@@ -58,8 +59,8 @@
   "disclaimer": "Cần bác sĩ kiểm chứng.",
   "sinh_lai": {
     "giu_ban_bien_tap": false,
-    "trang_thai_dau": "KHONG_CO_DAU",
-    "ly_do": "",
+    "trang_thai_dau": "MAY_SINH_NGUYEN",
+    "ly_do": "sinh lại CÓ CHỦ ĐÍCH theo cờ --regenerate (bản cũ đã sao lưu .bak-*)",
     "dau_vao_doi": "",
     "dau_vao_hien_hanh": {
       "design_code": "cross_sectional",
@@ -71,9 +72,9 @@
     "contract_version": "G2-2026.1",
     "study": "btm-dtd2-ngoai-tru-BVQY175",
     "gate": "G2",
-    "status": "READY_FOR_IRB_SUBMISSION",
+    "status": "DRAFT_NEEDS_HUMAN_COMPLETION",
     "package_checks_passed": true,
-    "package_ready_for_submission": true,
+    "package_ready_for_submission": false,
     "human_approval_complete": false,
     "automatic_criteria": [
       {
@@ -86,8 +87,8 @@
       {
         "id": "G2-AUTO-02",
         "label": "G1 đã được PI/methodologist xác nhận (chấm sống)",
-        "status": "PASS",
-        "evidence": "G1 chấm sống=PASS_G1_CONFIRMED",
+        "status": "REVIEW",
+        "evidence": "G1 chấm sống=DRAFT_READY_NEEDS_HUMAN_REVIEW",
         "action": "Hoàn tất xác nhận phương pháp G1; có thể soạn G2 song song nhưng chưa khóa."
       },
       {
@@ -220,6 +221,7 @@
     ],
     "post_study_placeholders": [],
     "pending_actions": [
+      "Hoàn tất xác nhận phương pháp G1; có thể soạn G2 song song nhưng chưa khóa.",
       "Hội đồng/đầu mối được ủy quyền ghi quyết định bằng approve_gate.py.",
       "Người có thẩm quyền IRB tự ký; agent không được chạy lệnh phê duyệt."
     ],

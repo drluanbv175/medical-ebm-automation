@@ -2,7 +2,7 @@
   "study": "hai-long-benh-nhan-C1a-BVQY175",
   "gate": "G2",
   "gate_status": "READY_FOR_IRB_SUBMISSION — G2 CHƯA ĐƯỢC KHÓA",
-  "generated_at": "2026-12-19T08:08:55.577198",
+  "generated_at": "2026-12-22T21:24:46.317938",
   "quality_contract_version": "G2-2026.1",
   "g2_status": "PENDING",
   "design_ambiguous": false,
@@ -27,31 +27,81 @@
         "nct_id": "NCT07602231",
         "title": "Effectiveness of Enhanced Recovery After Surgery (ERAS) Protocols for Arthroscop",
         "status": "RECRUITING",
-        "url": "https://clinicaltrials.gov/study/NCT07602231"
+        "url": "https://clinicaltrials.gov/study/NCT07602231",
+        "enrollment": 115,
+        "start_date": "2026",
+        "phases": [
+          "NA"
+        ],
+        "truong_tu_ho_so_cu": [
+          "enrollment",
+          "phases",
+          "start_date"
+        ]
       },
       {
         "nct_id": "NCT01102764",
         "title": "Prolonged Exposure (PE) for Post Traumatic Stress Disorder (PTSD): Telemedicine ",
         "status": "COMPLETED",
-        "url": "https://clinicaltrials.gov/study/NCT01102764"
+        "url": "https://clinicaltrials.gov/study/NCT01102764",
+        "enrollment": 150,
+        "start_date": "2010",
+        "phases": [
+          "NA"
+        ],
+        "truong_tu_ho_so_cu": [
+          "enrollment",
+          "phases",
+          "start_date"
+        ]
       },
       {
         "nct_id": "NCT07555704",
         "title": "Remote App-based Rehabilitation After Rotator Cuff Repair",
         "status": "NOT_YET_RECRUITING",
-        "url": "https://clinicaltrials.gov/study/NCT07555704"
+        "url": "https://clinicaltrials.gov/study/NCT07555704",
+        "enrollment": 102,
+        "start_date": "2026",
+        "phases": [
+          "NA"
+        ],
+        "truong_tu_ho_so_cu": [
+          "enrollment",
+          "phases",
+          "start_date"
+        ]
       },
       {
         "nct_id": "NCT07540637",
         "title": "Assessment of Treatment Adherence and Associated Factors in Chronic HepB Patient",
         "status": "RECRUITING",
-        "url": "https://clinicaltrials.gov/study/NCT07540637"
+        "url": "https://clinicaltrials.gov/study/NCT07540637",
+        "enrollment": 70,
+        "start_date": "2026",
+        "phases": [
+          "NA"
+        ],
+        "truong_tu_ho_so_cu": [
+          "enrollment",
+          "phases",
+          "start_date"
+        ]
       },
       {
         "nct_id": "NCT02069301",
         "title": "Evaluation of an Integrated Microfinance and Depression Care Program for Women",
         "status": "COMPLETED",
-        "url": "https://clinicaltrials.gov/study/NCT02069301"
+        "url": "https://clinicaltrials.gov/study/NCT02069301",
+        "enrollment": 166,
+        "start_date": "2014",
+        "phases": [
+          "NA"
+        ],
+        "truong_tu_ho_so_cu": [
+          "enrollment",
+          "phases",
+          "start_date"
+        ]
       }
     ]
   },
@@ -89,9 +139,9 @@
     "errors": []
   },
   "artifacts": {
-    "A3_markdown": "/Users/nguyenluan/.ebm-worktrees/yk-c1a-muc19-20261219/exports/hai-long-benh-nhan-C1a-BVQY175/G2_A3_ETHICS_PACKAGE_hai-long-benh-nhan-C1a-BVQY175.md",
-    "A3_docx": "/Users/nguyenluan/.ebm-worktrees/yk-c1a-muc19-20261219/exports/hai-long-benh-nhan-C1a-BVQY175/G2_A3_ETHICS_PACKAGE_hai-long-benh-nhan-C1a-BVQY175.docx",
-    "registration_draft": "/Users/nguyenluan/.ebm-worktrees/yk-c1a-muc19-20261219/exports/hai-long-benh-nhan-C1a-BVQY175/G2_REGISTRATION_DRAFT_hai-long-benh-nhan-C1a-BVQY175.json",
+    "A3_markdown": "/Users/nguyenluan/Library/CloudStorage/OneDrive-Personal/Claude AI/medical-ebm-automation/exports/hai-long-benh-nhan-C1a-BVQY175/G2_A3_ETHICS_PACKAGE_hai-long-benh-nhan-C1a-BVQY175.md",
+    "A3_docx": "/Users/nguyenluan/Library/CloudStorage/OneDrive-Personal/Claude AI/medical-ebm-automation/exports/hai-long-benh-nhan-C1a-BVQY175/G2_A3_ETHICS_PACKAGE_hai-long-benh-nhan-C1a-BVQY175.docx",
+    "registration_draft": "/Users/nguyenluan/Library/CloudStorage/OneDrive-Personal/Claude AI/medical-ebm-automation/exports/hai-long-benh-nhan-C1a-BVQY175/G2_REGISTRATION_DRAFT_hai-long-benh-nhan-C1a-BVQY175.json",
     "quality_report": "exports/hai-long-benh-nhan-C1a-BVQY175/G2_QUALITY_REPORT.md"
   },
   "documents_generated": [
@@ -115,8 +165,8 @@
   "disclaimer": "Cần bác sĩ kiểm chứng.",
   "sinh_lai": {
     "giu_ban_bien_tap": false,
-    "trang_thai_dau": "KHONG_CO_DAU",
-    "ly_do": "",
+    "trang_thai_dau": "MAY_SINH_NGUYEN",
+    "ly_do": "sinh lại CÓ CHỦ ĐÍCH theo cờ --regenerate (bản cũ đã sao lưu .bak-*)",
     "dau_vao_doi": "",
     "dau_vao_hien_hanh": {
       "design_code": "cross_sectional",

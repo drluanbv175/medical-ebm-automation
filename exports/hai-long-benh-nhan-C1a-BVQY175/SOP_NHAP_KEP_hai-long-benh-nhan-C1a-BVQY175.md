@@ -18,8 +18,8 @@ Bảo đảm mọi phiếu khảo sát giấy được nhập vào cơ sở dữ
 ## 2. Phạm vi
 
 - Áp dụng: phiếu khảo sát Phụ lục C của **mẫu chính**, từ khi nhận phiếu từ tổ mở hòm phiếu đến khi khoá CSDL.
-- Khảo sát thử (50–100 người bệnh, tách khỏi mẫu chính — 2.6.3 bước 2): dùng cùng quy trình nhưng trên **một kho nhập liệu riêng** (khởi tạo kho thứ hai ở thư mục khác), không gộp vào CSDL mẫu chính. Phiếu khảo sát thử không ghép với HIS nên không có bảng đối chiếu; mục 13 không áp dụng.
-- Buổi chạy thử quy trình (tối thiểu 40 lượt mời — 2.5.2): dùng cùng quy trình trên một kho nhập liệu riêng khác, kể cả mục 13. Bảng đối chiếu của buổi này được giữ ít nhất 30 ngày kể từ ngày chạy thử; số phiếu rút ghi vào biên bản đánh giá buổi chạy thử, không ghi vào `_so-rut-du-lieu.csv`.
+- Khảo sát thử (50–100 người bệnh, tách khỏi mẫu chính — 2.6.3 bước 2): dùng cùng quy trình nhưng trên **một kho nhập liệu riêng** (khởi tạo kho thứ hai ở thư mục khác), không gộp vào CSDL mẫu chính. Phiếu khảo sát thử không ghép với HIS nên không có bảng đối chiếu; mục 13 và mục 14 không áp dụng.
+- Buổi chạy thử quy trình (tối thiểu 40 lượt mời — 2.5.2): dùng cùng quy trình trên một kho nhập liệu riêng khác, kể cả mục 13 và mục 14. Bảng đối chiếu của buổi này được giữ ít nhất 30 ngày kể từ ngày chạy thử; số phiếu rút ghi vào biên bản đánh giá buổi chạy thử, không ghi vào `_so-rut-du-lieu.csv`.
 - Không áp dụng: phiếu đồng ý tham gia. Phiếu đồng ý **không bao giờ** được nhập vào CSDL (2.6.3 bước 11; Phụ lục F).
 
 ## 3. Vai trò và phân quyền
@@ -30,8 +30,8 @@ Quyền truy cập được cấp theo bảng phân quyền cố định trong �
 |---|---|---|---|
 | Người nhập liệu 1 | Nhập lần 1 toàn bộ phiếu của lô | `nhap_lieu_1`: chỉ nhập lượt 1; không xuất dữ liệu | Không thuộc Khoa C1a; khác điều tra viên |
 | Người nhập liệu 2 | Nhập lần 2 độc lập toàn bộ phiếu của lô | `nhap_lieu_2`: chỉ nhập lượt 2; không xuất dữ liệu | Như trên; khác người nhập liệu 1 |
-| Giám sát chất lượng | Mở niêm phong lô; đối chiếu phiếu gốc cho mọi sai khác và mọi truy vấn; ký nhật ký hoà giải; cùng xác nhận mã và huỷ phiếu giấy khi có yêu cầu rút dữ liệu (mục 13) | `giam_sat_chat_luong`: chỉ gõ PIN để cùng xác nhận việc rút phiếu; không nhập, không xem phiếu, không xuất dữ liệu trong hệ. Khi hoà giải, chỉ xem danh sách lệch và truy vấn do người giữ dữ liệu in từ hệ, quyết định trên phiếu gốc và ký nhật ký hoà giải (Phụ lục F) | Không thuộc Khoa C1a; độc lập với điều tra viên; khác hai người nhập liệu |
-| Người giữ dữ liệu độc lập (Phòng CNTT hoặc Phòng QLCL cử bằng văn bản — mục 2.7.1) | Sinh danh sách mã nghiên cứu; khởi tạo và giữ kho; khai người nhập theo bảng phân quyền; ghép lớp HIS; ghi giá trị đúng cho ô lệch theo nhật ký hoà giải đã ký; quét truy vấn; khoá phiếu; xoá bản ghi theo mã nghiên cứu khi có yêu cầu rút dữ liệu (mục 13); sao lưu hằng tuần; lưu nhật ký cấp quyền và nhật ký truy cập; bàn giao CSDL đã khoá cho người phân tích số liệu | `quan_ly_du_lieu`: khai người, hoà giải, truy vấn, khoá phiếu, rút phiếu, xuất, sao lưu | Không thuộc Khoa C1a; không tham gia thu thập số liệu; khác nhân sự giữ phiếu ghép và bảng đối chiếu HIS; không mở niêm phong phiếu giấy |
+| Giám sát chất lượng | Mở niêm phong lô; đối chiếu phiếu gốc cho mọi sai khác và mọi truy vấn; ký nhật ký hoà giải; cùng xác nhận mã và huỷ phiếu giấy khi có yêu cầu rút dữ liệu (mục 13); cùng xác nhận mã và trường được sửa khi có yêu cầu chỉnh sửa (mục 14) | `giam_sat_chat_luong`: chỉ gõ PIN để cùng xác nhận việc rút phiếu; không nhập, không xem phiếu, không xuất dữ liệu trong hệ. Khi hoà giải, chỉ xem danh sách lệch và truy vấn do người giữ dữ liệu in từ hệ, quyết định trên phiếu gốc và ký nhật ký hoà giải (Phụ lục F) | Không thuộc Khoa C1a; độc lập với điều tra viên; khác hai người nhập liệu |
+| Người giữ dữ liệu độc lập (Phòng CNTT hoặc Phòng QLCL cử bằng văn bản — mục 2.7.1) | Sinh danh sách mã nghiên cứu; khởi tạo và giữ kho; khai người nhập theo bảng phân quyền; ghép lớp HIS; ghi giá trị đúng cho ô lệch theo nhật ký hoà giải đã ký; quét truy vấn; khoá phiếu; xoá bản ghi theo mã nghiên cứu khi có yêu cầu rút dữ liệu (mục 13); trích hoặc sửa bản ghi theo mã nghiên cứu khi có yêu cầu xem, chỉnh sửa hoặc cung cấp bản sao (mục 14); sao lưu hằng tuần; lưu nhật ký cấp quyền và nhật ký truy cập; bàn giao CSDL đã khoá cho người phân tích số liệu | `quan_ly_du_lieu`: khai người, hoà giải, truy vấn, khoá phiếu, rút phiếu, xuất, sao lưu | Không thuộc Khoa C1a; không tham gia thu thập số liệu; khác nhân sự giữ phiếu ghép và bảng đối chiếu HIS; không mở niêm phong phiếu giấy |
 | Tổ mã hoá câu hỏi mở (2 người + 1 người phân xử) | Nhận bản xuất riêng các ô chữ tự do; mã hoá độc lập | Không truy cập CSDL; chỉ nhận tệp xuất riêng | Cả ba không thuộc Khoa C1a |
 | Người phân tích số liệu (chủ nhiệm đề tài) | Chỉ tiếp cận CSDL **đã khoá**, không chứa thông tin định danh, sau khi khoá SAP và CSDL (Phụ lục F) | Không có vai trong hệ; nhận bản xuất chỉ đọc do người giữ dữ liệu bàn giao sau khoá | Không tham gia thu thập, nhập liệu; không xem phiếu đã điền |
 | Chủ nhiệm đề tài | Bố trí người cho các vai nhập liệu, giám sát chất lượng, mở hòm phiếu và mã hoá câu hỏi mở (Bảng F.1); ban hành quy trình; không cấp, không phê duyệt quyền truy cập; không tiếp cận phiếu khảo sát đã điền (Phụ lục F) | Không có vai trong hệ | — |
@@ -98,7 +98,7 @@ Lưu ý thêm cho Bảng 1:
 
 ## 8. Nạp lớp HIS (thời gian chờ và biến vận hành)
 
-1. Phòng CNTT/QLCL ghép mã nghiên cứu với HIS theo mục 2.6.4.3 và chuyển cho nhóm nghiên cứu (người giữ dữ liệu độc lập nhận) một tệp gồm `record_id` và đúng 10 trường của biểu mẫu `lop_his` trong từ điển dữ liệu: `thoigian_cho`, `thoigian_cho_hieudung`, `layso_truoc_giokham`, `cho_qua_nghitrua`, `khunggio_kham`, `ngay_trong_tuan`, `co_cls`, `so_quay_buoc`, `ma_ban_kham`, `trang_thai_ghep_his`. Tệp không có số hồ sơ bệnh án, không có ngày khám theo lịch. Bảng đối chiếu do Phòng CNTT/QLCL giữ, chỉ dùng để ghép và để thực hiện yêu cầu rút dữ liệu của người tham gia; giữ ít nhất 30 ngày kể từ ngày phát phiếu cuối cùng của mẫu chính; khi đã hết thời hạn này, đã hoàn tất đối chiếu, làm sạch số liệu và đã xử lý xong mọi yêu cầu rút nhận được thì huỷ trong vòng 30 ngày, có biên bản (2.6.3 bước 9; 2.6.4.3).
+1. Phòng CNTT/QLCL ghép mã nghiên cứu với HIS theo mục 2.6.4.3 và chuyển cho nhóm nghiên cứu (người giữ dữ liệu độc lập nhận) một tệp gồm `record_id` và đúng 10 trường của biểu mẫu `lop_his` trong từ điển dữ liệu: `thoigian_cho`, `thoigian_cho_hieudung`, `layso_truoc_giokham`, `cho_qua_nghitrua`, `khunggio_kham`, `ngay_trong_tuan`, `co_cls`, `so_quay_buoc`, `ma_ban_kham`, `trang_thai_ghep_his`. Tệp không có số hồ sơ bệnh án, không có ngày khám theo lịch. Bảng đối chiếu do Phòng CNTT/QLCL giữ, chỉ dùng để ghép và để thực hiện yêu cầu của người tham gia về dữ liệu của mình (mục 13, 14); giữ ít nhất 30 ngày kể từ ngày phát phiếu cuối cùng của mẫu chính; khi đã hết thời hạn này, đã hoàn tất đối chiếu, làm sạch số liệu và đã xử lý xong mọi yêu cầu nhận được của người tham gia (rút, xem, chỉnh sửa, cung cấp bản sao) thì huỷ trong vòng 30 ngày, có biên bản (2.6.3 bước 9; 2.6.4.3).
 2. **Khung giờ khám** quy theo giờ **lấy số** thứ tự. Giờ làm việc của Khoa C1a: sáng 05:00–11:30, chiều 13:00–16:30. Mỗi buổi chia đôi tại điểm giữa buổi.
 
 | Mã | Khung | Giờ lấy số |
@@ -143,7 +143,7 @@ CSDL không giữ ngày khám (`_quyet-dinh-bo-bien.md`). Đối chiếu với S
    - tổng số đồng ý = số bản ghi + số người đồng ý nhưng không nộp phiếu + số phiếu đã rút theo yêu cầu.
 
    Tầng có người không nộp phiếu hoặc có phiếu rút thì số bản ghi thấp hơn số đồng ý; tổng các chênh lệch này phải bằng tổng hai số trên.
-3. Tầng nào lệch thì truy theo biên bản mở hòm và Sổ giao nhận phiếu. Cần tra một ngày cụ thể thì đối chiếu thêm số phiếu ghép ghi trên phong bì bàn giao của ngày đó. Không dùng bảng đối chiếu cho việc này: bảng chỉ dùng để ghép thời gian chờ và để thực hiện yêu cầu rút dữ liệu (2.6.4.3).
+3. Tầng nào lệch thì truy theo biên bản mở hòm và Sổ giao nhận phiếu. Cần tra một ngày cụ thể thì đối chiếu thêm số phiếu ghép ghi trên phong bì bàn giao của ngày đó. Không dùng bảng đối chiếu cho việc này: bảng chỉ dùng để ghép thời gian chờ và để thực hiện yêu cầu của người tham gia về dữ liệu của mình (2.6.4.3).
 
 **Điều kiện khoá CSDL** (2.6.3 bước 12):
 - mọi phiếu đã được nhập hai lần và đã hợp nhất;
@@ -151,13 +151,13 @@ CSDL không giữ ngày khám (`_quyet-dinh-bo-bien.md`). Đối chiếu với S
 - mọi truy vấn mềm đã có kết luận;
 - đã ghép lớp HIS và DQ08, DQ09 bằng 0;
 - mọi phiếu đã khoá trong hệ và `kiem-nhat-ky` đạt (chuỗi băm của nhật ký kiểm toán nguyên vẹn);
-- mọi yêu cầu rút dữ liệu nhận được đã xử lý xong, và Phòng CNTT/QLCL đã huỷ bảng đối chiếu, có biên bản;
+- mọi yêu cầu của người tham gia (rút, xem, chỉnh sửa, cung cấp bản sao) đã xử lý xong, và Phòng CNTT/QLCL đã huỷ bảng đối chiếu, có biên bản;
 - đã ghi số phiếu rút vào `_so-rut-du-lieu.csv`, kể cả khi bằng 0 (mục 13);
 - đã đối chiếu xong với sổ chọn mẫu;
 - đã giao bản xuất câu hỏi mở;
 - đã sao lưu bản cuối.
 
-Người giữ dữ liệu độc lập lập biên bản khoá CSDL. Biên bản ghi: ngày khoá, số bản ghi, tỷ lệ sai khác theo người nhập và theo lô, số truy vấn theo từng luật, kết quả đối chiếu theo tầng, số phiếu đã rút theo yêu cầu, ngày huỷ bảng đối chiếu.
+Người giữ dữ liệu độc lập lập biên bản khoá CSDL. Biên bản ghi: ngày khoá, số bản ghi, tỷ lệ sai khác theo người nhập và theo lô, số truy vấn theo từng luật, kết quả đối chiếu theo tầng, số phiếu đã rút và số phiếu đã sửa theo yêu cầu, ngày huỷ bảng đối chiếu.
 
 ## 12. Bảo mật, sao lưu và lưu trữ
 
@@ -166,7 +166,7 @@ Người giữ dữ liệu độc lập lập biên bản khoá CSDL. Biên bả
 - Không lưu bản sao số liệu cấp cá nhân trên máy tính hay thiết bị của Khoa C1a.
 - Người giữ dữ liệu độc lập sao lưu hằng tuần thành hai bản độc lập bằng lệnh `sao-luu` (hệ tự kiểm bản sao), lưu nhật ký cấp quyền và nhật ký truy cập để người giám sát độc lập kiểm tra (Phụ lục F).
 - Phiếu giấy và dữ liệu điện tử được lưu trong thời gian cần cho mục đích nghiên cứu (không ấn định số năm; rà soát khi công bố và mỗi năm một lần), hết mục đích thì huỷ có biên bản (Phụ lục F).
-- **Phương án thay thế tương đương:** nhập kép bằng Excel theo cùng từ điển và cùng bộ kiểm tra (`tools/nhap_lieu_excel.py`, hướng dẫn `docs/NHAP-LIEU-EXCEL.md`). Các bước 5–11 và 13 giữ nguyên: nhập kép độc lập, đối chiếu phiếu gốc, nhật ký, rút dữ liệu theo yêu cầu.
+- **Phương án thay thế tương đương:** nhập kép bằng Excel theo cùng từ điển và cùng bộ kiểm tra (`tools/nhap_lieu_excel.py`, hướng dẫn `docs/NHAP-LIEU-EXCEL.md`). Các bước 5–11, 13 và 14 giữ nguyên: nhập kép độc lập, đối chiếu phiếu gốc, nhật ký, thực hiện yêu cầu của người tham gia về dữ liệu của mình.
 
 ## 13. Rút dữ liệu theo yêu cầu của người tham gia
 
@@ -184,6 +184,23 @@ Căn cứ: đề cương 2.6.4.3 bước 6; Nghị định số 356/2025/NĐ-CP,
 5. **Huỷ phiếu giấy.** Giám sát chất lượng mở niêm phong lô, lấy phiếu mang mã đó, huỷ bằng máy huỷ tài liệu, niêm phong lại và ghi vào cột ghi chú của Sổ giao nhận phiếu: “rút 1 phiếu, biên bản số …”.
 6. **Hoàn tất.** Hai người ký biên bản; người giữ dữ liệu báo Phòng CNTT/QLCL ngày đã xoá để phòng trả lời người yêu cầu và huỷ phiếu ghép cùng dòng tương ứng của bảng đối chiếu.
 7. **Tổng hợp trước khi khoá CSDL.** Ghi tổng số phiếu đã rút vào tệp `_so-rut-du-lieu.csv` (hai cột `chi_so,gia_tri`; một dòng `so_phieu_rut`), kể cả khi bằng 0. Phòng CNTT/QLCL xác nhận bằng văn bản tổng số yêu cầu rút đã chuyển, không nêu người yêu cầu. Bốn số phải bằng nhau: số ghi trong tệp, số biên bản rút, số do lệnh `trang-thai` in ra và số Phòng CNTT/QLCL xác nhận. Số này đi vào sơ đồ tuyển chọn (Hình 3.1). Tệp không chứa mã nghiên cứu.
+
+## 14. Xem, chỉnh sửa hoặc cung cấp bản sao dữ liệu theo yêu cầu
+
+Căn cứ: đề cương 2.6.4.3 bước 7; Nghị định số 356/2025/NĐ-CP, Điều 5. Áp dụng trong cùng thời gian với mục 13.
+
+1. **Nhận yêu cầu.** Phòng CNTT/QLCL nhận văn bản yêu cầu (Phụ lục 5, phần A), xác minh người yêu cầu và tra mã như mục 13 bước 1, rồi chuyển cho người giữ dữ liệu độc lập **chỉ** mã nghiên cứu, loại yêu cầu (xem, chỉnh sửa hay cung cấp bản sao) và hạn thực hiện: 10 ngày kể từ ngày phòng nhận được yêu cầu. Cần thêm thời gian thì người giữ dữ liệu báo phòng lý do trước khi hết hạn, để phòng báo người yêu cầu; chỉ gia hạn một lần, không quá 10 ngày.
+2. **Nội dung cần sửa.** Người yêu cầu ghi lên tờ riêng không ghi tên (Phụ lục 5, phần B), tự bỏ vào phong bì và dán kín. Nhân viên của phòng không đọc tờ này, chỉ ghi mã nghiên cứu lên phong bì và chuyển nguyên niêm phong cho người giữ dữ liệu. Người không tự viết được có thể nhờ người thân; nếu nhờ nhân viên của phòng thì nhân viên báo trước rằng mình sẽ biết nội dung sửa và chỉ ghi khi người yêu cầu đồng ý.
+3. **Đưa phiếu về trạng thái thực hiện được.** Phiếu chưa nhập hoặc chưa hoà giải xong thì người giữ dữ liệu đưa cả lô chứa phiếu đó lên nhập kép và hoà giải trước; chỉ báo số lô, không báo mã. Phiếu đang khoá thì mở khoá, lý do ghi “yêu cầu của người tham gia” và ngày nhận mã; làm xong thì khoá lại. Không kịp hạn thì gia hạn như bước 1.
+4. **Xem hoặc cung cấp bản sao.** Người giữ dữ liệu mở bản ghi mang mã đó trong hệ, không mở phiếu giấy; in câu hỏi kèm câu trả lời và các trường HIS, trừ `ma_ban_kham` (người yêu cầu biết bàn khám của mình, nên mã này sẽ làm lộ bảng khoá bàn khám). Bản in không ghi tên; cho vào phong bì niêm phong, ghi mã nghiên cứu ngoài phong bì, giao Phòng CNTT/QLCL. Không giữ bản in, không gửi qua thư điện tử.
+5. **Chỉnh sửa.** Chỉ sửa câu trả lời trên phiếu khảo sát.
+   - Người giữ dữ liệu và giám sát chất lượng cùng mở phong bì, đọc lại mã và trường được sửa, rồi ký vào tờ ghi nội dung sửa.
+   - Người giữ dữ liệu sửa bằng chức năng sửa bản chốt, lý do ghi “theo yêu cầu của người tham gia” và ngày nhận mã; hệ ghi giá trị trước và sau vào nhật ký.
+   - Nhập bằng Excel: sửa ở bản hợp nhất, giữ nguyên hai tệp nhập; ghi mã, trường, giá trị trước, giá trị sau, lý do, ngày và người thực hiện vào Nhật ký truy vấn (Phụ lục 3).
+   - Phiếu giấy giữ nguyên. Giám sát chất lượng ghi vào cột ghi chú của Sổ giao nhận phiếu: “sửa 1 phiếu theo yêu cầu, ngày …”. Trường đã sửa không đối chiếu ngược về phiếu giấy ở mục 7 và mục 9.
+   - Trường lấy từ HIS không sửa ở cơ sở dữ liệu này: Phòng CNTT/QLCL kiểm tra lại trên HIS và chuyển lại nếu có sai.
+6. **Trả kết quả.** Phòng CNTT/QLCL trao phong bì tận tay người yêu cầu sau khi so giấy tờ tuỳ thân, có ký nhận trên văn bản yêu cầu. Phong bì không có người nhận thì huỷ cùng bảng đối chiếu, ghi vào biên bản huỷ.
+7. **Hoàn tất.** Ghi mã nghiên cứu, loại yêu cầu, ngày nhận và ngày giao vào nhật ký truy cập; không ghi người yêu cầu là ai. Tờ ghi nội dung sửa do người giữ dữ liệu giữ và huỷ cùng phiếu giấy.
 
 ## Phụ lục 1. Sổ giao nhận phiếu (không ghi thông tin người bệnh)
 
@@ -205,11 +222,33 @@ Căn cứ: đề cương 2.6.4.3 bước 6; Nghị định số 356/2025/NĐ-CP,
 | Số biên bản | Mã nghiên cứu | Ngày nhận mã | Hạn xoá | Ngày ngừng sử dụng | Ngày xoá khỏi CSDL | Đầu chuỗi băm và tệp mốc sau khi rút | Ngày thay bản sao lưu | Tệp HIS và bản in đã xử lý | Ngày huỷ phiếu giấy | Người giữ dữ liệu (ký) | Giám sát chất lượng (ký) |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 
-## Phụ lục 5. Lịch sử phiên bản
+## Phụ lục 5. Mẫu yêu cầu của người tham gia
+
+**Phần A. Văn bản yêu cầu** (nộp và lưu tại Phòng CNTT/QLCL, không chuyển cho nhóm nghiên cứu hay Khoa C1a; huỷ cùng bảng đối chiếu)
+
+| Mục | Nội dung |
+|---|---|
+| Ngày khám; số thứ tự khám | |
+| Người yêu cầu | |
+| Loại yêu cầu | ☐ Rút (xoá) số liệu   ☐ Xem   ☐ Nhận bản sao   ☐ Sửa câu trả lời (nội dung ghi ở phần B) |
+| Ngày nộp; chữ ký hoặc điểm chỉ | |
+| Phòng ghi: đã so giấy tờ tuỳ thân; ngày nhận; hạn thực hiện; ngày trả kết quả; ký nhận | |
+
+Không ghi câu trả lời khảo sát hay lý do yêu cầu vào phần này.
+
+**Phần B. Tờ ghi nội dung sửa** (không ghi tên; người yêu cầu tự bỏ vào phong bì và dán kín)
+
+| Câu số | Câu trả lời mới |
+|---|---|
+| | |
+
+Ghi khi mở phong bì: mã nghiên cứu; trường đã sửa; ngày; chữ ký của người giữ dữ liệu và của giám sát chất lượng.
+
+## Phụ lục 6. Lịch sử phiên bản
 
 | Phiên bản | Ngày | Nội dung thay đổi |
 |---|---|---|
 | 1.0 | 18/10/2026 | Bản soạn đầu tiên |
 | 1.1 | 19/12/2026 | Đổi công cụ nhập liệu sang hệ nhập liệu cục bộ vì Bệnh viện chưa có REDCap; luật loại phiếu theo lĩnh vực nhiều câu A–E; giao thao tác trên CSDL cho người giữ dữ liệu độc lập và lưu trữ ngoài Khoa C1a, khớp đề cương mục 2.7.1, Bảng F.1 và Phụ lục F |
 | 1.2 | 22/12/2026 | Dẫn chiếu SAP phiên bản 1.6; bổ sung cách nạp lớp HIS bằng hệ nhập liệu cục bộ (mục 8); chỉnh câu chữ; không đổi quy tắc nhập liệu, đối chiếu và loại phiếu |
-| 1.3 | 22/12/2026 | Thêm mục 13 và Phụ lục 4 (rút dữ liệu theo yêu cầu của người tham gia khi bảng đối chiếu còn, theo đề cương 2.6.4.3 bước 6), có giám sát chất lượng cùng xác nhận; thời hạn giữ tối thiểu của bảng đối chiếu; phép đối chiếu số phiếu ở mục 11; thêm điều kiện khoá CSDL tương ứng; không đổi quy tắc nhập liệu, hoà giải và loại phiếu |
+| 1.3 | 22/12/2026 | Thêm mục 13 và Phụ lục 4 (rút dữ liệu theo yêu cầu của người tham gia khi bảng đối chiếu còn, theo đề cương 2.6.4.3 bước 6), có giám sát chất lượng cùng xác nhận; thêm mục 14 và Phụ lục 5 (xem, chỉnh sửa hoặc cung cấp bản sao dữ liệu, đề cương 2.6.4.3 bước 7; mẫu yêu cầu của người tham gia); thời hạn giữ tối thiểu của bảng đối chiếu; phép đối chiếu số phiếu ở mục 11; thêm điều kiện khoá CSDL tương ứng; không đổi quy tắc nhập liệu, hoà giải và loại phiếu |

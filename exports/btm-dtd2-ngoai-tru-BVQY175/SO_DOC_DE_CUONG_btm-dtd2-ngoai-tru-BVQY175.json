@@ -8891,11 +8891,11 @@
    "loai": "cau"
   },
   "cau:2.2:7": {
-   "bam": "a26635c9d880e853",
+   "bam": "a127d1eb7e019c8b",
    "ket_qua": "dat",
-   "can_cu": "Đọc trọn đơn vị sau sửa. Đối chiếu bản gốc 22/12/2026: văn bản hợp nhất 26/VBHN-VPQH (Luật 112/2025/QH15 hiệu lực 01/03/2026, Luật 113/2025/QH15 hiệu lực 01/07/2026; khoản 3 và khoản 4 Điều 69 không có chú thích sửa đổi); Luật 54/2026/QH16 bản ký số (Điều 3 không nhắc Điều 69; Điều 7: hiệu lực 01/03/2027).",
-   "vai": "agent Claude Opus 5.6 (phiên chính)",
-   "thoi_diem": "2026-12-22T20:37:08",
+   "can_cu": "Đọc trọn câu mới: khớp quyết định chủ nhiệm 22/12/2026 («Duyệt cả hai»), phản biện độc lập và SOP trích hồ sơ 1.2; số điều Luật 91/2025/QH15 đối chiếu bản Công báo 971 + 972.",
+   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
+   "thoi_diem": "2026-12-22T21:25:37+07:00",
    "loai": "cau"
   },
   "cau:2.5.2:5": {
@@ -9323,43 +9323,43 @@
    "loai": "cau"
   },
   "cau:ke-hoach-quan-ly-du-lieu:8": {
-   "bam": "6780c96ed1ee4e89",
+   "bam": "0c360610294f62ab",
    "ket_qua": "dat",
-   "can_cu": "Nội dung không đổi (trùng băm đã đọc đạt); dời chỉ số do chèn câu.",
-   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu báo cáo phản biện độc lập API vòng 2, công thức G3 §3, G6_DAC_TA_SAP và SAP v1.0 sửa nháp 12",
-   "thoi_diem": "2026-12-19T11:30:50",
+   "can_cu": "Đọc trọn câu mới: khớp quyết định chủ nhiệm 22/12/2026 («Duyệt cả hai»), phản biện độc lập và SOP trích hồ sơ 1.2; số điều Luật 91/2025/QH15 đối chiếu bản Công báo 971 + 972.",
+   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
+   "thoi_diem": "2026-12-22T21:25:37+07:00",
    "loai": "cau"
   },
   "cau:ke-hoach-quan-ly-du-lieu:9": {
-   "bam": "47bab5ec573e25e2",
+   "bam": "b574684333ae936b",
    "ket_qua": "dat",
-   "can_cu": "Nội dung không đổi (trùng băm đã đọc đạt); dời chỉ số do chèn câu.",
-   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu báo cáo phản biện độc lập API vòng 2, công thức G3 §3, G6_DAC_TA_SAP và SAP v1.0 sửa nháp 12",
-   "thoi_diem": "2026-12-19T11:30:50",
+   "can_cu": "Đọc trọn câu mới: khớp quyết định chủ nhiệm 22/12/2026 («Duyệt cả hai»), phản biện độc lập và SOP trích hồ sơ 1.2; số điều Luật 91/2025/QH15 đối chiếu bản Công báo 971 + 972.",
+   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
+   "thoi_diem": "2026-12-22T21:25:37+07:00",
    "loai": "cau"
   },
   "cau:ke-hoach-quan-ly-du-lieu:10": {
-   "bam": "e3b38528dc48754f",
+   "bam": "9afe46799af538c0",
    "ket_qua": "dat",
-   "can_cu": "Nội dung không đổi (trùng băm đã đọc đạt); dời chỉ số do chèn câu.",
-   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu báo cáo phản biện độc lập API vòng 2, công thức G3 §3, G6_DAC_TA_SAP và SAP v1.0 sửa nháp 12",
-   "thoi_diem": "2026-12-19T11:30:50",
+   "can_cu": "Đọc trọn câu mới: khớp quyết định chủ nhiệm 22/12/2026 («Duyệt cả hai»), phản biện độc lập và SOP trích hồ sơ 1.2; số điều Luật 91/2025/QH15 đối chiếu bản Công báo 971 + 972.",
+   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
+   "thoi_diem": "2026-12-22T21:25:37+07:00",
    "loai": "cau"
   },
   "cau:ke-hoach-quan-ly-du-lieu:11": {
-   "bam": "e3fc9ef4fd83a423",
+   "bam": "8fe1ae7577b1aacf",
    "ket_qua": "dat",
-   "can_cu": "Nội dung không đổi (trùng băm đã đọc đạt); dời chỉ số do chèn câu.",
-   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu báo cáo phản biện độc lập API vòng 2, công thức G3 §3, G6_DAC_TA_SAP và SAP v1.0 sửa nháp 12",
-   "thoi_diem": "2026-12-19T11:30:50",
+   "can_cu": "Đọc trọn câu mới: khớp quyết định chủ nhiệm 22/12/2026 («Duyệt cả hai»), phản biện độc lập và SOP trích hồ sơ 1.2; số điều Luật 91/2025/QH15 đối chiếu bản Công báo 971 + 972.",
+   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
+   "thoi_diem": "2026-12-22T21:25:37+07:00",
    "loai": "cau"
   },
   "cau:ke-hoach-quan-ly-du-lieu:12": {
-   "bam": "75a7110656f9212d",
+   "bam": "8b468bdcdd29f8aa",
    "ket_qua": "dat",
-   "can_cu": "Khớp thứ tự nộp → chấm phiếu → chấp thuận thay đổi → khoá SAP → đăng ký OSF → lập khung mẫu ở mục 2.2, 2.6.1, 2.6.2 và phần làm sạch số liệu.",
-   "vai": "agent Claude Opus 5.6 (phiên chính) — đọc trọn đơn vị sau sửa, theo lời chủ nhiệm 22/12/2026 «Duyệt sửa cả 3 điiêrm trong 2 đề cương» và 15 điểm phản biện độc lập",
-   "thoi_diem": "2026-12-22T18:30:23",
+   "can_cu": "Đọc trọn câu mới: khớp quyết định chủ nhiệm 22/12/2026 («Duyệt cả hai»), phản biện độc lập và SOP trích hồ sơ 1.2; số điều Luật 91/2025/QH15 đối chiếu bản Công báo 971 + 972.",
+   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
+   "thoi_diem": "2026-12-22T21:25:37+07:00",
    "loai": "cau"
   },
   "cau:2.6.1:25": {
@@ -9875,11 +9875,11 @@
    "loai": "cau"
   },
   "cau:ke-hoach-quan-ly-du-lieu:13": {
-   "bam": "557d2dbec17e497c",
+   "bam": "f2f519ffed1d8bb1",
    "ket_qua": "dat",
-   "can_cu": "Nội dung không đổi (trùng băm đã đọc đạt); dời chỉ số do chèn câu.",
-   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu báo cáo phản biện độc lập API vòng 2, công thức G3 §3, G6_DAC_TA_SAP và SAP v1.0 sửa nháp 12",
-   "thoi_diem": "2026-12-19T11:30:50",
+   "can_cu": "Đọc trọn câu mới: khớp quyết định chủ nhiệm 22/12/2026 («Duyệt cả hai»), phản biện độc lập và SOP trích hồ sơ 1.2; số điều Luật 91/2025/QH15 đối chiếu bản Công báo 971 + 972.",
+   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
+   "thoi_diem": "2026-12-22T21:25:37+07:00",
    "loai": "cau"
   },
   "cau:1.4:29": {
@@ -10016,6 +10016,46 @@
    "can_cu": "Nội dung không đổi (trùng băm với đơn vị đã đọc đạt cau:bia:10); chỉ dời số thứ tự.",
    "vai": "agent Claude Opus 5.6 (phiên chính) — đọc trọn đơn vị sau sửa, theo lời chủ nhiệm 22/12/2026 «Duyệt sửa cả 3 điiêrm trong 2 đề cương» và 15 điểm phản biện độc lập",
    "thoi_diem": "2026-12-22T18:30:23",
+   "loai": "cau"
+  },
+  "cau:ke-hoach-quan-ly-du-lieu:14": {
+   "bam": "882924269434a375",
+   "ket_qua": "dat",
+   "can_cu": "Đọc trọn câu mới: khớp quyết định chủ nhiệm 22/12/2026 («Duyệt cả hai»), phản biện độc lập và SOP trích hồ sơ 1.2; số điều Luật 91/2025/QH15 đối chiếu bản Công báo 971 + 972.",
+   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
+   "thoi_diem": "2026-12-22T21:25:37+07:00",
+   "loai": "cau"
+  },
+  "cau:ke-hoach-quan-ly-du-lieu:15": {
+   "bam": "e3b38528dc48754f",
+   "ket_qua": "dat",
+   "can_cu": "Nội dung không đổi (trùng băm với đơn vị đã đọc đạt cau:ke-hoach-quan-ly-du-lieu:10); chỉ dời số thứ tự.",
+   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
+   "thoi_diem": "2026-12-22T21:25:37+07:00",
+   "loai": "cau"
+  },
+  "cau:ke-hoach-quan-ly-du-lieu:16": {
+   "bam": "e3fc9ef4fd83a423",
+   "ket_qua": "dat",
+   "can_cu": "Nội dung không đổi (trùng băm với đơn vị đã đọc đạt cau:ke-hoach-quan-ly-du-lieu:11); chỉ dời số thứ tự.",
+   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
+   "thoi_diem": "2026-12-22T21:25:37+07:00",
+   "loai": "cau"
+  },
+  "cau:ke-hoach-quan-ly-du-lieu:17": {
+   "bam": "75a7110656f9212d",
+   "ket_qua": "dat",
+   "can_cu": "Nội dung không đổi (trùng băm với đơn vị đã đọc đạt cau:ke-hoach-quan-ly-du-lieu:12); chỉ dời số thứ tự.",
+   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
+   "thoi_diem": "2026-12-22T21:25:37+07:00",
+   "loai": "cau"
+  },
+  "cau:ke-hoach-quan-ly-du-lieu:18": {
+   "bam": "557d2dbec17e497c",
+   "ket_qua": "dat",
+   "can_cu": "Nội dung không đổi (trùng băm với đơn vị đã đọc đạt cau:ke-hoach-quan-ly-du-lieu:13); chỉ dời số thứ tự.",
+   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
+   "thoi_diem": "2026-12-22T21:25:37+07:00",
    "loai": "cau"
   }
  },
@@ -25993,6 +26033,114 @@
    "can_cu": "Đọc trọn đơn vị sau sửa. Đối chiếu bản gốc 22/12/2026: văn bản hợp nhất 26/VBHN-VPQH (Luật 112/2025/QH15 hiệu lực 01/03/2026, Luật 113/2025/QH15 hiệu lực 01/07/2026; khoản 3 và khoản 4 Điều 69 không có chú thích sửa đổi); Luật 54/2026/QH16 bản ký số (Điều 3 không nhắc Điều 69; Điều 7: hiệu lực 01/03/2027).",
    "vai": "agent Claude Opus 5.6 (phiên chính)",
    "thoi_diem": "2026-12-22T20:37:08",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:2.2:7",
+   "bam": "a127d1eb7e019c8b",
+   "ket_qua": "dat",
+   "can_cu": "Đọc trọn câu mới: khớp quyết định chủ nhiệm 22/12/2026 («Duyệt cả hai»), phản biện độc lập và SOP trích hồ sơ 1.2; số điều Luật 91/2025/QH15 đối chiếu bản Công báo 971 + 972.",
+   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
+   "thoi_diem": "2026-12-22T21:25:37+07:00",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:ke-hoach-quan-ly-du-lieu:8",
+   "bam": "0c360610294f62ab",
+   "ket_qua": "dat",
+   "can_cu": "Đọc trọn câu mới: khớp quyết định chủ nhiệm 22/12/2026 («Duyệt cả hai»), phản biện độc lập và SOP trích hồ sơ 1.2; số điều Luật 91/2025/QH15 đối chiếu bản Công báo 971 + 972.",
+   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
+   "thoi_diem": "2026-12-22T21:25:37+07:00",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:ke-hoach-quan-ly-du-lieu:9",
+   "bam": "b574684333ae936b",
+   "ket_qua": "dat",
+   "can_cu": "Đọc trọn câu mới: khớp quyết định chủ nhiệm 22/12/2026 («Duyệt cả hai»), phản biện độc lập và SOP trích hồ sơ 1.2; số điều Luật 91/2025/QH15 đối chiếu bản Công báo 971 + 972.",
+   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
+   "thoi_diem": "2026-12-22T21:25:37+07:00",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:ke-hoach-quan-ly-du-lieu:10",
+   "bam": "9afe46799af538c0",
+   "ket_qua": "dat",
+   "can_cu": "Đọc trọn câu mới: khớp quyết định chủ nhiệm 22/12/2026 («Duyệt cả hai»), phản biện độc lập và SOP trích hồ sơ 1.2; số điều Luật 91/2025/QH15 đối chiếu bản Công báo 971 + 972.",
+   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
+   "thoi_diem": "2026-12-22T21:25:37+07:00",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:ke-hoach-quan-ly-du-lieu:11",
+   "bam": "8fe1ae7577b1aacf",
+   "ket_qua": "dat",
+   "can_cu": "Đọc trọn câu mới: khớp quyết định chủ nhiệm 22/12/2026 («Duyệt cả hai»), phản biện độc lập và SOP trích hồ sơ 1.2; số điều Luật 91/2025/QH15 đối chiếu bản Công báo 971 + 972.",
+   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
+   "thoi_diem": "2026-12-22T21:25:37+07:00",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:ke-hoach-quan-ly-du-lieu:12",
+   "bam": "8b468bdcdd29f8aa",
+   "ket_qua": "dat",
+   "can_cu": "Đọc trọn câu mới: khớp quyết định chủ nhiệm 22/12/2026 («Duyệt cả hai»), phản biện độc lập và SOP trích hồ sơ 1.2; số điều Luật 91/2025/QH15 đối chiếu bản Công báo 971 + 972.",
+   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
+   "thoi_diem": "2026-12-22T21:25:37+07:00",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:ke-hoach-quan-ly-du-lieu:13",
+   "bam": "f2f519ffed1d8bb1",
+   "ket_qua": "dat",
+   "can_cu": "Đọc trọn câu mới: khớp quyết định chủ nhiệm 22/12/2026 («Duyệt cả hai»), phản biện độc lập và SOP trích hồ sơ 1.2; số điều Luật 91/2025/QH15 đối chiếu bản Công báo 971 + 972.",
+   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
+   "thoi_diem": "2026-12-22T21:25:37+07:00",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:ke-hoach-quan-ly-du-lieu:14",
+   "bam": "882924269434a375",
+   "ket_qua": "dat",
+   "can_cu": "Đọc trọn câu mới: khớp quyết định chủ nhiệm 22/12/2026 («Duyệt cả hai»), phản biện độc lập và SOP trích hồ sơ 1.2; số điều Luật 91/2025/QH15 đối chiếu bản Công báo 971 + 972.",
+   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
+   "thoi_diem": "2026-12-22T21:25:37+07:00",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:ke-hoach-quan-ly-du-lieu:15",
+   "bam": "e3b38528dc48754f",
+   "ket_qua": "dat",
+   "can_cu": "Nội dung không đổi (trùng băm với đơn vị đã đọc đạt cau:ke-hoach-quan-ly-du-lieu:10); chỉ dời số thứ tự.",
+   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
+   "thoi_diem": "2026-12-22T21:25:37+07:00",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:ke-hoach-quan-ly-du-lieu:16",
+   "bam": "e3fc9ef4fd83a423",
+   "ket_qua": "dat",
+   "can_cu": "Nội dung không đổi (trùng băm với đơn vị đã đọc đạt cau:ke-hoach-quan-ly-du-lieu:11); chỉ dời số thứ tự.",
+   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
+   "thoi_diem": "2026-12-22T21:25:37+07:00",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:ke-hoach-quan-ly-du-lieu:17",
+   "bam": "75a7110656f9212d",
+   "ket_qua": "dat",
+   "can_cu": "Nội dung không đổi (trùng băm với đơn vị đã đọc đạt cau:ke-hoach-quan-ly-du-lieu:12); chỉ dời số thứ tự.",
+   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
+   "thoi_diem": "2026-12-22T21:25:37+07:00",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:ke-hoach-quan-ly-du-lieu:18",
+   "bam": "557d2dbec17e497c",
+   "ket_qua": "dat",
+   "can_cu": "Nội dung không đổi (trùng băm với đơn vị đã đọc đạt cau:ke-hoach-quan-ly-du-lieu:13); chỉ dời số thứ tự.",
+   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
+   "thoi_diem": "2026-12-22T21:25:37+07:00",
    "loai": "cau"
   }
  ]

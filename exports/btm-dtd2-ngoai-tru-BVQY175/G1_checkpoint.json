@@ -3,7 +3,7 @@
   "gate": "G1",
   "gate_status": "DRAFT_READY — KIỂM TỰ ĐỘNG ĐÃ CHẠY; G1 CHƯA ĐƯỢC PI/METHODOLOGIST XÁC NHẬN",
   "automation_status": "AUTOMATED_CHECKS_PASS",
-  "generated_at": "2026-12-22T04:58:41.994785",
+  "generated_at": "2026-12-22T21:23:43.700891",
   "question_type": "descriptive",
   "design": {
     "primary": "Nghiên cứu Cắt ngang Mô tả có phân tích (Analytical cross-sectional)",
@@ -83,9 +83,9 @@
   "quality_gate": {
     "schema_version": "1.1",
     "contract_version": "G1-2026.1",
-    "status": "PASS_G1_CONFIRMED",
+    "status": "DRAFT_READY_NEEDS_HUMAN_REVIEW",
     "automated_checks_passed": true,
-    "human_confirmation_complete": true,
+    "human_confirmation_complete": false,
     "automatic_criteria": [
       {
         "id": "G1-AUTO-00",
@@ -246,20 +246,22 @@
       {
         "id": "G1-HUMAN-08",
         "label": "Có vai trò, thời điểm rà phương pháp và xác nhận gắn đúng nội dung",
-        "status": "PASS",
-        "evidence": "reviewed_by_role=chủ nhiệm; reviewed_at=2026-12-22T05:04:30+07:00; xác nhận gắn đúng nội dung hiện tại",
-        "action": "Ghi reviewed_by_role, reviewed_at dạng ISO-8601 (không ở tương lai) và dau_van_tay_chot=\"2c9f530d0a0afcb4\" (dấu của các quyết định G1 đang chốt); không cần lưu danh tính."
+        "status": "REVIEW",
+        "evidence": "reviewed_by_role=chủ nhiệm; reviewed_at=2026-12-22T05:04:30+07:00; nội dung đã đổi sau khi xác nhận (dấu lúc xác nhận 2c9f530d0a0afcb4 ≠ hiện tại d3abc2ad67271989) — chủ nhiệm đọc lại rồi xác nhận lại",
+        "action": "Ghi reviewed_by_role, reviewed_at dạng ISO-8601 (không ở tương lai) và dau_van_tay_chot=\"d3abc2ad67271989\" (dấu của các quyết định G1 đang chốt); không cần lưu danh tính."
       }
     ],
-    "pending_actions": [],
+    "pending_actions": [
+      "Ghi reviewed_by_role, reviewed_at dạng ISO-8601 (không ở tương lai) và dau_van_tay_chot=\"d3abc2ad67271989\" (dấu của các quyết định G1 đang chốt); không cần lưu danh tính."
+    ],
     "artifact_manifest": {
-      "A1b": {
-        "path": "exports/btm-dtd2-ngoai-tru-BVQY175/G1_A1b_PROJECT_CHARTER_btm-dtd2-ngoai-tru-BVQY175.md",
-        "sha256": "294f753125493e7194894f988d8ef5acead65a00beb353484073e56b0e1235ed"
-      },
       "A2": {
         "path": "exports/btm-dtd2-ngoai-tru-BVQY175/G1_A2_PROTOCOL_DESIGN_btm-dtd2-ngoai-tru-BVQY175.md",
-        "sha256": "f98f10827d9bc71a6e68affc4b8218c0a385f3017789807ecd44410a80b09f26"
+        "sha256": "38cee788fb22e369bb7b76ffe335a0152af615ae5c46b08974cd40cc5006a5c6"
+      },
+      "A1b": {
+        "path": "exports/btm-dtd2-ngoai-tru-BVQY175/G1_A1b_PROJECT_CHARTER_btm-dtd2-ngoai-tru-BVQY175.md",
+        "sha256": "c72f93e573e129de7d032d45be4c95f34a11bcb5171a622ef9c6d269fc527464"
       },
       "A2b": {
         "path": "exports/btm-dtd2-ngoai-tru-BVQY175/G1_A2b_EVIDENCE_LEDGER_btm-dtd2-ngoai-tru-BVQY175.md",
@@ -267,14 +269,14 @@
       },
       "A13": {
         "path": "exports/btm-dtd2-ngoai-tru-BVQY175/G1_A13_IMPLEMENTATION_PLAN_btm-dtd2-ngoai-tru-BVQY175.md",
-        "sha256": "fbc39d04d9e976203ceff6349eb99659e5b250360ad756d61eef15d686f4eabb"
+        "sha256": "42b8b1a7229834db7ea0e4fd6781b9e814a6d9458597a970a2cd3995a8e97712"
       },
       "A13b": {
         "path": "exports/btm-dtd2-ngoai-tru-BVQY175/G1_A13b_RISK_REGISTER_btm-dtd2-ngoai-tru-BVQY175.md",
         "sha256": "e71f2468cba8ee7a218505184c79f15cbc37b9c8c034ef2e1423c2ea58589434"
       }
     },
-    "dau_van_tay_hien_tai": "2c9f530d0a0afcb4",
+    "dau_van_tay_hien_tai": "d3abc2ad67271989",
     "standards_basis": [
       {
         "standard": "EQUATOR Network",
@@ -722,11 +724,11 @@
     "artifact_manifest_luc_sinh": {
       "A2": {
         "path": "exports/btm-dtd2-ngoai-tru-BVQY175/G1_A2_PROTOCOL_DESIGN_btm-dtd2-ngoai-tru-BVQY175.md",
-        "sha256": "f98f10827d9bc71a6e68affc4b8218c0a385f3017789807ecd44410a80b09f26"
+        "sha256": "38cee788fb22e369bb7b76ffe335a0152af615ae5c46b08974cd40cc5006a5c6"
       },
       "A1b": {
         "path": "exports/btm-dtd2-ngoai-tru-BVQY175/G1_A1b_PROJECT_CHARTER_btm-dtd2-ngoai-tru-BVQY175.md",
-        "sha256": "294f753125493e7194894f988d8ef5acead65a00beb353484073e56b0e1235ed"
+        "sha256": "c72f93e573e129de7d032d45be4c95f34a11bcb5171a622ef9c6d269fc527464"
       },
       "A2b": {
         "path": "exports/btm-dtd2-ngoai-tru-BVQY175/G1_A2b_EVIDENCE_LEDGER_btm-dtd2-ngoai-tru-BVQY175.md",
@@ -734,14 +736,13 @@
       },
       "A13": {
         "path": "exports/btm-dtd2-ngoai-tru-BVQY175/G1_A13_IMPLEMENTATION_PLAN_btm-dtd2-ngoai-tru-BVQY175.md",
-        "sha256": "fbc39d04d9e976203ceff6349eb99659e5b250360ad756d61eef15d686f4eabb"
+        "sha256": "42b8b1a7229834db7ea0e4fd6781b9e814a6d9458597a970a2cd3995a8e97712"
       },
       "A13b": {
         "path": "exports/btm-dtd2-ngoai-tru-BVQY175/G1_A13b_RISK_REGISTER_btm-dtd2-ngoai-tru-BVQY175.md",
         "sha256": "e71f2468cba8ee7a218505184c79f15cbc37b9c8c034ef2e1423c2ea58589434"
       }
-    },
-    "dau_van_tay_luc_cham": "2c9f530d0a0afcb4"
+    }
   },
   "quality_contract_version": "G1-2026.1",
   "artifacts": {
@@ -754,7 +755,7 @@
     "quality_report": "/Users/nguyenluan/Library/CloudStorage/OneDrive-Personal/Claude AI/medical-ebm-automation/exports/btm-dtd2-ngoai-tru-BVQY175/G1_QUALITY_REPORT.md"
   },
   "pending_doctor_actions": [
-    "Ghi reviewed_by_role, reviewed_at dạng ISO-8601 (không ở tương lai) và dau_van_tay_chot=\"2c9f530d0a0afcb4\" (dấu của các quyết định G1 đang chốt); không cần lưu danh tính."
+    "Ghi reviewed_by_role, reviewed_at dạng ISO-8601 (không ở tương lai) và dau_van_tay_chot=\"d3abc2ad67271989\" (dấu của các quyết định G1 đang chốt); không cần lưu danh tính."
   ],
   "next_gate": "G2 (Đạo đức IRB) song song với G3 (Cỡ mẫu + SAP hoàn thiện)",
   "g4_status": "PENDING — SAP chưa khóa (khóa sau G3 sau khi bác sĩ ký)",
@@ -770,7 +771,7 @@
     "masking": null,
     "alpha_sidedness": null,
     "dau_van_tay": "6ba26632a4c46b44",
-    "ghi_luc": "2026-12-22T04:58:41"
+    "ghi_luc": "2026-12-22T21:23:43"
   },
-  "dau_gate_params_g1": "2c9f530d0a0afcb4"
+  "dau_gate_params_g1": "d3abc2ad67271989"
 }

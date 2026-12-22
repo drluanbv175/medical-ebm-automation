@@ -725,8 +725,8 @@ def ap_nguon_du_lieu(risk: dict, design_code: str, meta: Optional[dict]) -> dict
     ra = dict(risk)
     ra["risks"] = [
         ("Rò rỉ thông tin cá nhân từ dữ liệu trích hồ sơ", "Rất thấp", "Nhẹ",
-         "Phiếu trích chỉ mang mã nghiên cứu, không ghi trường định danh; bảng nối mã lưu riêng, chỉ nhóm nghiên cứu "
-         "được cấp quyền truy cập"),
+         "Phiếu trích chỉ mang mã nghiên cứu, không ghi trường định danh; bảng nối mã lưu riêng, chỉ người được giao "
+         "giữ bảng mở được"),
         ("Gánh nặng cho người bệnh", "Không có", "Không có",
          "Không tiếp xúc người bệnh; chỉ trích hồ sơ có sẵn"),
     ]
