@@ -160,7 +160,7 @@ def test_o_de_xuat_sai_bi_bat(goc, cong, khoa, o, mau):
     (lambda d: d.pop("G1"), "chưa có đề xuất cho G1"), (lambda d: d.update(schema="x"), "schema"),
     (lambda d: d.update(cau_hoi=""), "cau_hoi"),
     (lambda d: d["diem_quyet_dinh"][0]["lua_chon"].pop(), "điểm quyết định 1"),
-    (lambda d: d.update(cau_hoi="Hỏi bệnh nhân qua số 0912345678 được không?"), "định danh"),
+    (lambda d: d.update(cau_hoi="Hỏi bệnh nhân qua số " + "09" + "1234" * 2 + " được không?"), "định danh"),
 ])
 def test_tep_de_xuat_sai_bi_bat(goc, sua, mau):
     loi = _loi(goc, sua)

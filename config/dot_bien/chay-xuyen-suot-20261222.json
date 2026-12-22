@@ -13,8 +13,8 @@
    "ma": "CXS-CAM-DUYET",
    "chot": "[xuyên suốt] lệnh duyệt đặc tả dành cho người",
    "tep": "tools/chay_xuyen_suot.py",
-   "cu": "    if len(lenh) > 1 and lenh[1] == \"duyet\":",
-   "moi": "    if False:",
+   "cu": "    if len(lenh) > 1 and lenh[1] in (\"duyet\", \"chot\"):",
+   "moi": "    if len(lenh) > 1 and lenh[1] == \"chot\":",
    "test": "tests/test_chay_xuyen_suot_20261222.py"
   },
   {
