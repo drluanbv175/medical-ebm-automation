@@ -8,11 +8,11 @@ Claude API có nguồn gốc kiểm được, còn CHỮ KÝ G8 vẫn là của 
 
 MỘT VÒNG:
  1. Đọc bản thảo G7 (`G7_A8_MANUSCRIPT_<mã>.md`); sàng mẫu định danh người bệnh (SĐT, CCCD) — có ⇒ DỪNG, không gửi.
- 2. HAI người phản biện API độc lập (mặc định Opus 5.5 và Sonnet 5.5 — khác model để bớt thiên lệch cùng nguồn), mỗi
+ 2. HAI người phản biện API độc lập (mặc định Opus 5.6 và Sonnet 5.6 — khác model để bớt thiên lệch cùng nguồn), mỗi
     người đọc TRỌN bản thảo (đánh số dòng) theo ba lăng kính của binh-duyet.md, không thấy nhận xét của người kia.
  3. MÁY kiểm từng phát hiện: «trích» phải có NGUYÊN VĂN trong bản thảo — không có thì gạt sang «không xác minh được»,
     không bao giờ trình như lỗi.
- 4. MỘT lượt THẨM TRA (mặc định Opus 5.5, ngữ cảnh mới, hoài nghi) giữ/loại/hạ mức/đánh dấu trùng từng phát hiện; thẩm
+ 4. MỘT lượt THẨM TRA (mặc định Opus 5.6, ngữ cảnh mới, hoài nghi) giữ/loại/hạ mức/đánh dấu trùng từng phát hiện; thẩm
     tra lỗi ⇒ giữ hết (an toàn) và ghi lỗi vào nguồn gốc (cổng sẽ đòi chạy lại).
  5. MÁY tổng hợp TẤT ĐỊNH: khuyến nghị = mức NGHIÊM NHẤT trong hai người phản biện (người nào mọi lỗi nghiêm trọng đều
     bị thẩm tra loại/hạ thì hạ về «sửa nhỏ»), và không nhẹ hơn «sửa lớn» khi còn lỗi nghiêm trọng; «sẵn sàng nộp» chỉ
@@ -66,9 +66,9 @@ if hasattr(sys.stdout, "reconfigure"):
 import api_claude_nc as API  # noqa: E402
 import nguon_goc_phan_bien as NG  # noqa: E402
 
-MODEL_A_MAC_DINH = "claude-opus-5-5"
-MODEL_B_MAC_DINH = "claude-sonnet-5-5"
-MODEL_THAM_TRA_MAC_DINH = "claude-opus-5-5"
+MODEL_A_MAC_DINH = "claude-opus-5-6"
+MODEL_B_MAC_DINH = "claude-sonnet-5-6"
+MODEL_THAM_TRA_MAC_DINH = "claude-opus-5-6"
 # 17/12/2026 — lượt bình duyệt ĐỀ CƯƠNG thật đầu tiên (bác sĩ duyệt chi): BTM 1.210 dòng ⇒ phản biện A (Opus, effort
 # high) dùng 15.924 token ra; C1a 1.628 dòng ⇒ A và BTM ⇒ B (Sonnet) chạm trần 16.000 ⇒ CẮT CỤT, ≈2,02 USD không ra bản
 # nhận xét.

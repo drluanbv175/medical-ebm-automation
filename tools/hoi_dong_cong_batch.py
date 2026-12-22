@@ -50,7 +50,7 @@ SCHEMA = "hoi_dong_cong_batch/v1"
 CONG_CU = "tools/hoi_dong_cong_batch.py"
 TRAN_KY_TU_TEP = 60_000
 TRAN_KY_TU_YEU_CAU = 240_000
-MAX_TOKENS = 16000
+MAX_TOKENS = API.MAX_TOKENS_KIEM  # suy nghĩ tính chung vào trần; Batch không có giới hạn 10 phút của lượt thường
 BUOC_TRANH = ("de_xuat", "phan_bien", "trong_tai")
 # Câu trả lời ĐỦ (không cụt/từ chối/errored) mà JSON hỏng hoặc sai khuôn là lỗi ngẫu nhiên của một lượt sinh ⇒ gửi
 # lại ĐÚNG phần đó tối đa 1 lần (21/11/2026: C1a G10-T2 cm_001 JSON hỏng bị ghi lỗi vĩnh viễn, không bao giờ chấm).

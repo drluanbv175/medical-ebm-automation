@@ -1,0 +1,37 @@
+{
+ "ma": "TD-20261221-v2-03",
+ "phien_ban": 2,
+ "luc": "2026-12-21T23:06:32Z",
+ "ly_do": "Khâu kiểm trích dẫn, kiểm G0 và phản biện đề cương chuyển sang Opus 5.6 suy nghĩ mức cao; ước chi phí tính cả token suy nghĩ",
+ "tep": [
+  "config/anh_xa_nist_ai.json",
+  "config/dot_bien/khau-kiem-opus-5-6-20261222.json",
+  "docs/BO-NHO-DEM-API.md",
+  "tests/test_api_batch_toi_uu_20261121.py",
+  "tests/test_api_claude_hoan_thien_20261118.py",
+  "tests/test_api_claude_nghien_cuu_20261117.py",
+  "tests/test_cache_nguong_va_ttl_20261121.py",
+  "tests/test_khau_kiem_opus_5_6_20261222.py",
+  "tests/test_phan_bien_tham_tra_20261121.py",
+  "tools/api_claude_nc.py",
+  "tools/engine_khoang_trong.py",
+  "tools/hoi_dong_cong_batch.py",
+  "tools/kiem_api_truoc_ky.py",
+  "tools/kiem_noi_dung_trich_dan.py",
+  "tools/kiem_tong_quan_g0_api.py",
+  "tools/kiem_trich_dan_toan_van.py",
+  "tools/phan_bien_doc_lap_api.py",
+  "tools/phan_bien_may_de_cuong.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "3989bd9e01fd8440253aceaee4c994643aee9fb5"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

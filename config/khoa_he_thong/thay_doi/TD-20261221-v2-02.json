@@ -1,0 +1,29 @@
+{
+ "ma": "TD-20261221-v2-02",
+ "phien_ban": 2,
+ "luc": "2026-12-21T22:55:21Z",
+ "ly_do": "Dựng lại hồ sơ Hội đồng Đạo đức không làm lệch gói nộp 22/12 (tên bìa giữ C1a, mục 6(f) theo đề cương không ấn định số năm, bìa theo quy trình nộp, bỏ chữ PAGE của mẫu) và số thứ tự Word trùng nguồn Markdown; kèm test và 12 đột biến",
+ "tep": [
+  "tools/ho_so_hdd_bvqy175.py",
+  "tools/ho_so_nguon_chung.py",
+  "tools/md2docx_vn.py",
+  "tests/test_ho_so_hdd_dung_lai_khong_lech_20261222.py",
+  "tests/test_md2docx_danh_so_dung_nguon_20261222.py",
+  "config/dot_bien/dung-lai-ho-so-20261222.json"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "d425d0c5"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "3a6d155c"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}
