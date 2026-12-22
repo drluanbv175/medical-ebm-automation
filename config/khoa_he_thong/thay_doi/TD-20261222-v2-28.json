@@ -1,0 +1,72 @@
+{
+ "ma": "TD-20261222-v2-28",
+ "phien_ban": 2,
+ "luc": "2026-12-22T11:33:00Z",
+ "ly_do": "Ba điểm chủ nhiệm duyệt 22/12/2026 («Duyệt sửa cả 3 điiêrm trong 2 đề cương») trong hai đề cương C1a và BTM: quyền rút dữ liệu (lệnh rút phiếu ở hệ nhập liệu cục bộ, vai giám sát chất lượng, số phiếu rút ở sơ đồ luồng G6–G7), đơn miễn đồng thuận đối chiếu Thông tư 43, chấm phiếu sau khi nộp; kèm test, sổ đột biến, hướng dẫn agent",
+ "tep": [
+  ".claude/agents/dao-duc-dang-ky.md",
+  ".claude/agents/quan-ly-du-lieu.md",
+  "config/dot_bien/mien-dong-thuan-tt43-20261222.json",
+  "config/dot_bien/nhap-lieu-rut-phieu-20261222.json",
+  "config/dot_bien/so-do-luong-tu-dong-20261222.json",
+  "config/dot_bien_thoi_gian.json",
+  "config/phan_cong_cong_cu.json",
+  "runtime/manifests/agent_source_manifest.csv",
+  "tests/test_g2_ghim_dang_ky_20261017.py",
+  "tests/test_g2_khoa_he_phu_thuoc_20261208.py",
+  "tests/test_g2_tai_lap_va_don_vi_chu_tri_20261122.py",
+  "tests/test_g7_cau_chu_20261222.py",
+  "tests/test_gia_lap_du_lieu_that_20261117.py",
+  "tests/test_ho_so_nguon_chung_20261122.py",
+  "tests/test_hon_hop_20261117.py",
+  "tests/test_khung_bieu_bang_ve_lai_20261122.py",
+  "tests/test_nhap_lieu_cuc_bo_20261123.py",
+  "tests/test_nhap_lieu_cuc_bo_web_20261123.py",
+  "tests/test_nhap_lieu_rut_phieu_20261222.py",
+  "tests/test_phan_tich_sap_bo_sung_20261122.py",
+  "tests/test_so_lieu_kem_20261222.py",
+  "tools/can_cu_dao_duc.py",
+  "tools/ho_so_hdd_bvqy175.py",
+  "tools/ho_so_nguon_chung.py",
+  "tools/khung_bieu_bang.py",
+  "tools/nhap_lieu_cuc_bo.py",
+  "tools/nhap_lieu_cuc_bo_web.py",
+  "tools/phan_tich_sap_bo_sung.py",
+  "tools/run_g2_auto.py",
+  "tools/run_g7_auto.py",
+  "tools/sinh_de_cuong_nop_hoi_dong.py",
+  "tools/so_lieu_kem.py",
+  "tools/xung_dot_loi_ich.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "c24d9eeb"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "6d533b0b"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "2cc8b4cb"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "488cc2c2"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "1dd9dffb"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "c84de5d2"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}
