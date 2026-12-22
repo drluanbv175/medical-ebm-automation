@@ -172,7 +172,7 @@ def test_lech_nhap_kep_noi_dung_viec(ctx, do, cum):
 
 
 def test_dau_ra_du_lieu_khong_lo_gia_tri_ca_the():
-    van = "Nhập kép: 10 mã chung · 4 ô lệch\nR0004 · tuoi: 65 ≠ 56\nmã chỉ có ở lần 1: R0007, R0008\n"
+    van = "Nhập kép: 10 mã chung · 4 ô lệch\nR0004 · tuoi: 65 ≠ 56\n🟠 2 mã chỉ có ở lần 1: R0007, R0008\n"
     ra = "\n".join(CXS.tom_dau_ra_du_lieu(van))
     assert "4 ô lệch" in ra
     assert not any(x in ra for x in ("R0004", "R0007", "65"))
