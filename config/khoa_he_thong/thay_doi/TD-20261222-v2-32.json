@@ -1,0 +1,23 @@
+{
+ "ma": "TD-20261222-v2-32",
+ "phien_ban": 2,
+ "luc": "2026-12-22T12:40:04Z",
+ "ly_do": "Bảng của đề cương nộp Hội đồng chia cột theo nội dung, hàng không cắt đôi, khối ký đi trọn trang (đo trên Word thật)",
+ "tep": [
+  "tools/md2docx_vn.py",
+  "tests/test_cot_bang_de_cuong_20261222.py",
+  "config/dot_bien/cot-bang-de-cuong-20261222.json",
+  "config/dot_bien_thoi_gian.json"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "26213c8aa34f7b33c51b992f46f92f20236f1f52"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}
