@@ -148,6 +148,9 @@ CAN_CU_LUAT_KBCB_TU_01_03_2027 = (
 #: Điều của Luật 15/2023 bị sửa hoặc bãi bỏ một phần — đề cương dẫn các điều này thì phải đọc lại nội dung mới.
 DIEU_KBCB_BI_SUA = ("28", "48", "51", "53", "54", "61", "77", "81", "93", "94", "110", "113")
 
+#: «xoá/xóa», «huỷ/hủy» — hai cách đặt dấu đều gặp trong đề cương thật.
+_XOA = r"(?:xo[áa]|xóa)"
+_HUY = r"(?:hu[ỷy]|hủy)"
 _MIEN = r"miễn (lấy |thu thập )?(sự |phiếu )?(đồng (ý|thuận)|chấp thuận)|khi không có sự đồng ý"
 #: (mã, nội dung hồ sơ nên nêu, hành vi bị phạt tương ứng, dấu hiệu nhận, "mien" | "dong_thuan" | "" = khi nào áp)
 NOI_DUNG_THEO_ND_330 = (
@@ -165,10 +168,17 @@ NOI_DUNG_THEO_ND_330 = (
      r"72 giờ|thông báo[^.\n]{0,40}cơ quan chuyên trách|Điều 23 Luật (Bảo vệ dữ liệu|(số )?91/2025)", ""),
     ("rut_dong_y", "ngừng xử lý khi người tham gia rút đồng ý, trong thời hạn nêu rõ",
      "Nghị định 330/2026/NĐ-CP, Điều 44 khoản 3 điểm a; Điều 45 khoản 1 điểm b",
-     r"rút (lại|khỏi|lui)?[^.\n]{0,160}(\d+ ngày|ngừng|dừng|xo[áa]|hu[ỷy])", "dong_thuan"),
-    ("thu_tuc_quyen", "cách gửi yêu cầu xem, chỉnh sửa, xoá dữ liệu và thời hạn trả lời",
-     "Nghị định 330/2026/NĐ-CP, Điều 44 khoản 1 điểm a, d; khoản 3 điểm b, c",
-     r"(yêu cầu|đề nghị)[^.\n]{0,80}(xem|chỉnh sửa|cung cấp|xo[áa])[^.\n]{0,160}\d+ ngày", "dong_thuan"),
+     rf"rút (lại|khỏi|lui)?[^.\n]{{0,160}}(\d+ ngày|ngừng|dừng|{_XOA}|{_HUY})", "dong_thuan"),
+    # Điều 44 đặt thời hạn RIÊNG cho từng quyền (xem, chỉnh sửa, cung cấp: 10 ngày; xoá: 20 ngày) ⇒ dò riêng: đề cương
+    # chỉ nêu quy trình xoá thì phần xem, chỉnh sửa vẫn còn thiếu.
+    ("quyen_xem_sua", "cách gửi yêu cầu xem, chỉnh sửa, cung cấp dữ liệu và thời hạn trả lời",
+     "Nghị định 330/2026/NĐ-CP, Điều 44 khoản 1 điểm a, d, đ; khoản 3 điểm b",
+     r"(yêu cầu|đề nghị)[^.\n]{0,80}(xem(?! xét)|chỉnh sửa|cung cấp)[^.\n]{0,160}\d+ ngày|"
+     r"(xem(?! xét)|chỉnh sửa|cung cấp)[^.\n]{0,60}\d+ ngày[^.\n]{0,80}nhận (được )?yêu cầu", "dong_thuan"),
+    ("quyen_xoa", "cách gửi yêu cầu xoá dữ liệu và thời hạn thực hiện",
+     "Nghị định 330/2026/NĐ-CP, Điều 44 khoản 1 điểm a, d; khoản 3 điểm c",
+     rf"(yêu cầu|đề nghị)[^.\n]{{0,80}}{_XOA}[^.\n]{{0,160}}\d+ ngày|"
+     rf"{_XOA}[^.\n]{{0,60}}\d+ ngày[^.\n]{{0,80}}nhận (được )?yêu cầu", "dong_thuan"),
     ("kiem_tra_dinh_ky", "kiểm tra, đánh giá định kỳ việc tuân thủ quy trình xử lý dữ liệu",
      "Nghị định 330/2026/NĐ-CP, Điều 47 khoản 1 điểm b",
      r"(kiểm tra|đánh giá|rà soát) (định kỳ|(hằng|hàng|mỗi) (tuần|tháng|quý))[^.\n]{0,120}(truy cập|bảo mật|dữ liệu cá "

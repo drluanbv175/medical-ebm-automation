@@ -192,6 +192,38 @@
    "cu": "return {\"ket\": \"CHUA_DO\" if thieu else \"DAT\", \"chi_tiet\": [f\"{dau}",
    "moi": "return {\"ket\": \"DAT\", \"chi_tiet\": [f\"{dau}",
    "test": "tests/test_strobe_epic_luat54_nd330_20261222.py"
+  },
+  {
+   "ma": "ND330-XOA-DAU",
+   "chot": "[pháp lý] «xóa» và «xoá» là một chữ — bỏ một cách đặt dấu thì đề cương thật bị báo thiếu oan",
+   "tep": "tools/can_cu_dao_duc.py",
+   "cu": "_XOA = r\"(?:xo[áa]|xóa)\"",
+   "moi": "_XOA = r\"(?:xo[áa])\"",
+   "test": "tests/test_strobe_epic_luat54_nd330_20261222.py"
+  },
+  {
+   "ma": "ND330-HUY-DAU",
+   "chot": "[pháp lý] «hủy» và «huỷ» là một chữ",
+   "tep": "tools/can_cu_dao_duc.py",
+   "cu": "_HUY = r\"(?:hu[ỷy]|hủy)\"",
+   "moi": "_HUY = r\"(?:hu[ỷy])\"",
+   "test": "tests/test_strobe_epic_luat54_nd330_20261222.py"
+  },
+  {
+   "ma": "ND330-XEM-XET",
+   "chot": "[pháp lý] «đề nghị xem xét» không phải yêu cầu xem dữ liệu",
+   "tep": "tools/can_cu_dao_duc.py",
+   "cu": "(yêu cầu|đề nghị)[^.\\n]{0,80}(xem(?! xét)|chỉnh sửa",
+   "moi": "(yêu cầu|đề nghị)[^.\\n]{0,80}(xem|chỉnh sửa",
+   "test": "tests/test_strobe_epic_luat54_nd330_20261222.py"
+  },
+  {
+   "ma": "ND330-XOA-KHONG-THAY-XEM",
+   "chot": "[pháp lý] quy trình xoá không thay cho phần xem, chỉnh sửa",
+   "tep": "tools/can_cu_dao_duc.py",
+   "cu": "r\"(xem(?! xét)|chỉnh sửa|cung cấp)[^.\\n]{0,60}",
+   "moi": "r\"(xem(?! xét)|chỉnh sửa|xóa|xoá)[^.\\n]{0,60}",
+   "test": "tests/test_strobe_epic_luat54_nd330_20261222.py"
   }
  ]
 }

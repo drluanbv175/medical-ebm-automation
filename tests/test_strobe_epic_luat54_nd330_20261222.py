@@ -310,7 +310,8 @@ DU = {
     "tai_nhan_dang": "Nhóm nghiên cứu cam kết không tái nhận dạng người bệnh.",
     "vi_pham_72_gio": "Khi có sự cố, chủ nhiệm thông báo cho cơ quan chuyên trách trong 72 giờ.",
     "rut_dong_y": "Khi người tham gia rút đồng ý, dữ liệu được xoá trong 15 ngày.",
-    "thu_tuc_quyen": "Người tham gia gửi yêu cầu xem hoặc chỉnh sửa dữ liệu, được trả lời trong 10 ngày.",
+    "quyen_xem_sua": "Người tham gia gửi yêu cầu xem hoặc chỉnh sửa dữ liệu, được trả lời trong 10 ngày.",
+    "quyen_xoa": "Người tham gia gửi yêu cầu xoá dữ liệu tới phòng đầu mối, được thực hiện trong 20 ngày.",
     "kiem_tra_dinh_ky": "Nhật ký truy cập được kiểm tra hằng tháng.",
     "tiep_nhan_phan_anh": "Phòng Kế hoạch tổng hợp tiếp nhận phản ánh của người bệnh.",
     "danh_gia_rui_ro": "Đánh giá rủi ro khi xử lý dữ liệu nêu ở Bảng 2.",
@@ -324,7 +325,7 @@ NEN = {"dong_thuan": "Người tham gia ký phiếu đồng thuận; dữ liệu
 def test_tung_noi_dung_nd_330_thieu_la_canh_bao_dung_cho(kieu: str) -> None:
     ap = [m for m, *_, khi in CC.NOI_DUNG_THEO_ND_330 if khi in ("", kieu)]
     assert {m for m, *_ in CC.NOI_DUNG_THEO_ND_330} == set(DU)
-    assert len(ap) == {"dong_thuan": 5, "mien": 7}[kieu]
+    assert len(ap) == {"dong_thuan": 6, "mien": 7}[kieu]
     du = "\n\n".join([NEN[kieu], *(DU[m] for m in ap)])
     assert CC.canh_bao_van_ban_moi(du) == []
     nd = {m: (noi, can_cu) for m, noi, can_cu, *_ in CC.NOI_DUNG_THEO_ND_330}
@@ -340,6 +341,31 @@ def test_tung_noi_dung_nd_330_thieu_la_canh_bao_dung_cho(kieu: str) -> None:
 def test_cach_neu_khac_van_nhan(ma: str, van: str) -> None:
     ap = [m for m, *_, khi in CC.NOI_DUNG_THEO_ND_330 if khi in ("", "mien") and m != ma]
     assert CC.canh_bao_van_ban_moi("\n\n".join([NEN["mien"], van, *(DU[m] for m in ap)])) == []
+
+
+@pytest.mark.parametrize("van", [
+    "Phòng phản hồi trong 02 ngày làm việc và xóa trong 20 ngày, kể từ ngày nhận được yêu cầu.",
+    "Phòng phản hồi trong 02 ngày làm việc và xoá trong 20 ngày, kể từ ngày nhận yêu cầu.",
+])
+def test_chi_neu_quy_trinh_xoa_thi_con_thieu_phan_xem_chinh_sua(van: str) -> None:
+    """Đề cương nêu thời hạn xoá ở câu riêng (cách viết của C1a) ⇒ nhận phần xoá, vẫn báo phần xem, chỉnh sửa."""
+    ap = [m for m, *_, khi in CC.NOI_DUNG_THEO_ND_330 if khi in ("", "dong_thuan") and not m.startswith("quyen_")]
+    ra = CC.canh_bao_van_ban_moi("\n\n".join([NEN["dong_thuan"], van, *(DU[m] for m in ap)]))
+    assert len(ra) == 1 and "yêu cầu xem, chỉnh sửa" in ra[0]
+
+
+def test_yeu_cau_xem_xet_khong_phai_quyen_xem_du_lieu() -> None:
+    ap = [m for m, *_, khi in CC.NOI_DUNG_THEO_ND_330 if khi in ("", "dong_thuan") and m != "quyen_xem_sua"]
+    van = "Chủ nhiệm đề nghị xem xét sửa đổi đề cương trong 15 ngày."
+    ra = CC.canh_bao_van_ban_moi("\n\n".join([NEN["dong_thuan"], van, *(DU[m] for m in ap)]))
+    assert len(ra) == 1 and "yêu cầu xem, chỉnh sửa" in ra[0]
+
+
+def test_rut_dong_y_nhan_ca_hai_cach_dat_dau() -> None:
+    ap = [m for m, *_, khi in CC.NOI_DUNG_THEO_ND_330 if khi in ("", "dong_thuan") and m != "rut_dong_y"]
+    for cach in ("hủy", "huỷ", "xóa", "xoá"):
+        van = f"Khi người tham gia rút lại đồng ý, phiếu được {cach}."
+        assert CC.canh_bao_van_ban_moi("\n\n".join([NEN["dong_thuan"], van, *(DU[m] for m in ap)])) == []
 
 
 def test_danh_gia_benh_dinh_ky_khong_phai_kiem_tra_tuan_thu() -> None:
