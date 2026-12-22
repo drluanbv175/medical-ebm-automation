@@ -43,6 +43,7 @@ WHO_DON_API = "https://www.who.int/api/emergencies/diseaseoutbreaknews"
 WHO_DON_ITEM_URL = "https://www.who.int/emergencies/disease-outbreak-news/item"
 KCB_PHAC_DO = "https://kcb.vn/phac-do"
 KCB_GOC = "https://kcb.vn"
+KCB_TIN_TUC = "https://kcb.vn/tin-tuc"
 CROSSREF_WORKS = "https://api.crossref.org/works"
 
 CUA_SO_MAC_DINH = 60          # ngày: lane cập nhật thường xuyên (Europe PMC, WHO)
@@ -345,13 +346,113 @@ def _ngay_kcb(tieu_de: str) -> Optional[str]:
         return None
 
 
-def kcb_vn_lane(http: Any, max_results: int, since_date: Optional[str] = None) -> List[Dict[str, Any]]:
-    """Quyết định ban hành «Hướng dẫn chẩn đoán, điều trị» của Bộ Y tế, từ trang danh sách kcb.vn/phac-do (1 GET)."""
+# ── Mục TIN TỨC của kcb.vn (22/12/2026) ──────────────────────────────────────────────────────────────────────────────
+# Đo thật 22/12/2026: trang /phac-do dừng ở Quyết định 2388 (12/8/2024), còn hướng dẫn mới đăng ở mục tin tức — «Mới:
+# Hướng dẫn chẩn đoán, điều trị Sốt xuất huyết Dengue» (Quyết định 3848/QĐ-BYT ngày 08/12/2026, thay Quyết định
+# 2760/QĐ-BYT năm 2023) không vào kho lần nào. Hai cửa sổ dưới nhìn LÙI quá mốc lượt trước vì trang đăng chậm hơn ngày
+# ký; lượt sau gặp lại thì CSDL khớp theo tiêu đề nên không nhân đôi.
+KCB_CUA_SO_TIN = 60
+KCB_CUA_SO_PHAC_DO = 365
+# Trang tin có vài máy chủ, mỗi máy giữ một bản đệm riêng: `pageNo=N` được đọc nhưng danh sách trả về là bản đệm của máy
+# trả lời (đo thật: 12 lượt chỉ ra 3 bản) ⇒ gộp nhiều lượt rồi lọc trùng; RSSFeedClient mở kết nối mới cho mỗi lượt.
+KCB_SO_TRANG_TIN = 5
+_RE_KCB_BAI = re.compile(r'<article\b[^>]*\barticle-news\b[^>]*>(.*?)</article>', re.IGNORECASE | re.DOTALL)
+_RE_KCB_LK_TIN = re.compile(r'<a\b[^>]*\bhref="(/tin-tuc/[^"#?]+)(?:\?[^"#]*)?"[^>]*>(.*?)</a>',
+                            re.IGNORECASE | re.DOTALL)
+_RE_KCB_NGAY_DANG = re.compile(r'article-date.{0,120}?(\d{1,2})/(\d{1,2})/(\d{4})', re.IGNORECASE | re.DOTALL)
+_RE_KCB_TOM_TAT = re.compile(r'<div\b[^>]*\barticle-brief\b[^>]*>(.*?)</div>', re.IGNORECASE | re.DOTALL)
+_KCB_VIEC = r"(?:chẩn đoán|điều trị|xử trí|dự phòng|sàng lọc|tầm soát|quản lý|chăm sóc|sử dụng (?:thuốc|kháng sinh))"
+_RE_KCB_TIN_HUONG_DAN = re.compile(rf"(?:hướng dẫn|phác đồ)(?:\s+\S+){{0,6}}?\s+{_KCB_VIEC}", re.IGNORECASE)
+_RE_KCB_TIN_QUYET_DINH = re.compile(
+    rf"quyết định[^.]{{0,60}}QĐ-BYT[^.]{{0,120}}hướng dẫn(?:\s+\S+){{0,3}}?\s+{_KCB_VIEC}", re.IGNORECASE)
+
+
+def _chu_kcb(x: object) -> str:
+    return sach_van_ban(unicodedata.normalize("NFC", html_lib.unescape(str(x or ""))))
+
+
+def _bai_tin_kcb(html: str) -> List[Dict[str, Any]]:
+    """Mọi bài trong các khối tin của một trang kcb.vn: tiêu đề, địa chỉ, ngày đăng (hoặc ngày quyết định), tóm tắt."""
+    ra: List[Dict[str, Any]] = []
+    for khoi in _RE_KCB_BAI.findall(html):
+        lk = [(h, _chu_kcb(t)) for h, t in _RE_KCB_LK_TIN.findall(khoi)]
+        lk = [(h, t) for h, t in lk if t and not t.lower().startswith("đọc thêm")]
+        if not lk:
+            continue
+        href, tieu_de = lk[0]
+        tt = _RE_KCB_TOM_TAT.search(khoi)
+        tom_tat = _chu_kcb(tt.group(1)) if tt else ""
+        ngay = None
+        d = _RE_KCB_NGAY_DANG.search(khoi)
+        if d:
+            try:
+                ngay = date(int(d.group(3)), int(d.group(2)), int(d.group(1))).isoformat()
+            except ValueError:
+                ngay = None
+        ra.append({"title": tieu_de, "url": KCB_GOC + href, "date": ngay or _ngay_kcb(tom_tat),
+                   "summary": tom_tat[:600]})
+    return ra
+
+
+def _huong_dan_trong_tin_kcb(http: Any, html_phac_do: str, tu: str, moc: str, ghi_chu: Optional[List[str]],
+                             ) -> List[Dict[str, Any]]:
+    """Bài tin công bố HƯỚNG DẪN chuyên môn từ ngày `tu`. Tin đọc được chưa phủ tới `moc` (lượt trước) ⇒ nói ra ở
+    `ghi_chu`, không im lặng."""
+    bai: Dict[str, Dict[str, Any]] = {}
+
+    def nap(html: str) -> int:
+        moi = _bai_tin_kcb(html)
+        for b in moi:
+            cu = bai.get(b["url"])
+            if cu is None or (b["date"] and not cu["date"]):
+                bai[b["url"]] = b
+        return len(moi)
+
+    nap(html_phac_do)                       # khối «tin nổi bật» nằm sẵn trên trang phác đồ
+    doc_duoc = False
+    for trang in range(1, KCB_SO_TRANG_TIN + 1):
+        try:
+            html = http.get_text(KCB_TIN_TUC, params={"pageNo": trang} if trang > 1 else None)
+        except Exception as exc:  # pragma: no cover - lỗi mạng thực tế
+            logger.warning("[kcb_vn_lane] lỗi tải %s trang %d: %s", KCB_TIN_TUC, trang, exc)
+            continue
+        doc_duoc = nap(html) > 0 or doc_duoc
+        co_ngay = [b["date"] for b in bai.values() if b["date"]]
+        if co_ngay and min(co_ngay) < tu:
+            break
+    co_ngay = [b["date"] for b in bai.values() if b["date"]]
+    if ghi_chu is not None:
+        if not doc_duoc:
+            ghi_chu.append("kcb_tin_tuc: không đọc được bài nào ở mục tin tức (nơi Bộ Y tế đăng hướng dẫn mới)")
+        elif min(co_ngay, default="9999") > moc:
+            ghi_chu.append(f"kcb_tin_tuc: chỉ đọc được tin từ {min(co_ngay, default='?')}, "
+                           f"chưa phủ tới lượt trước {moc}")
+    ra = []
+    for b in bai.values():
+        if not (_RE_KCB_TIN_HUONG_DAN.search(b["title"]) or _RE_KCB_TIN_QUYET_DINH.search(b["summary"])):
+            continue
+        if b["date"] and b["date"] < tu:
+            continue
+        ra.append({**b, "doi": None, "pmid": None, "guideline": True})
+    return ra
+
+
+def kcb_vn_lane(http: Any, max_results: int, since_date: Optional[str] = None,
+                ghi_chu: Optional[List[str]] = None) -> List[Dict[str, Any]]:
+    """Hướng dẫn chẩn đoán, điều trị của Bộ Y tế: danh sách kcb.vn/phac-do + mục tin tức của cùng trang (≤ 6 GET).
+
+    Trang phác đồ tải được mà không còn mục nào đọc ra ⇒ ném `ValueError` (đổi khuôn), không trả «0 hướng dẫn mới»."""
     try:
         html = http.get_text(KCB_PHAC_DO)
     except Exception as exc:  # pragma: no cover - lỗi mạng thực tế
         logger.warning("[kcb_vn_lane] lỗi tải %s, BỎ QUA (KHÔNG bịa dữ liệu): %s", KCB_PHAC_DO, exc)
         return []
+    if not _RE_KCB_HREF.search(html):
+        raise ValueError("kcb.vn/phac-do: không thấy liên kết phác đồ nào — trang đổi khuôn hoặc bị chặn")
+    tu_phac_do, tu_tin = since_date, _tu_ngay(None, KCB_CUA_SO_TIN)
+    if since_date:
+        tu_phac_do = min(since_date[:10], _tu_ngay(None, KCB_CUA_SO_PHAC_DO))
+        tu_tin = min(since_date[:10], tu_tin)
     da_thay: set = set()
     out: List[Dict[str, Any]] = []
     for thuoc_tinh, inner in _RE_KCB_THE_A.findall(html):
@@ -367,10 +468,11 @@ def kcb_vn_lane(http: Any, max_results: int, since_date: Optional[str] = None) -
             continue
         da_thay.add(href)
         ngay = _ngay_kcb(tieu_de)
-        if since_date and ngay and ngay < since_date[:10]:
+        if tu_phac_do and ngay and ngay < tu_phac_do:
             continue
         out.append({"title": tieu_de, "url": KCB_GOC + href, "date": ngay, "summary": "", "doi": None,
                     "pmid": None, "guideline": True})
+    out.extend(_huong_dan_trong_tin_kcb(http, html, tu_tin, since_date[:10] if since_date else tu_tin, ghi_chu))
     return _sap_giam_dan_theo_ngay(out)[: max(1, int(max_results))]
 
 

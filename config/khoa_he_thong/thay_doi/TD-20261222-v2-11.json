@@ -1,0 +1,25 @@
+{
+ "ma": "TD-20261222-v2-11",
+ "phien_ban": 2,
+ "luc": "2026-12-22T02:17:10Z",
+ "ly_do": "Lượt quét ngày 21/12/2026 ngã giữa chừng vì CSDL trong OneDrive thành chỉ đọc: live-update nay ghi trên đĩa máy (~/.ebm-csdl), xong mới trả về OneDrive bằng một giao dịch có thử lại và đọc lại; bản gốc đổi giữa lượt thì không ghi đè, không trả được thì lượt sau dùng tiếp",
+ "tep": [
+  "app/utils/csdl_cuc_bo.py",
+  "app/database.py",
+  "run.py",
+  "tests/test_csdl_cuc_bo_20261222.py",
+  "config/dot_bien/csdl-cuc-bo-20261222.json",
+  "docs/OPERATIONS.md"
+ ],
+ "can_cu": [
+  {
+   "loai": "pr",
+   "gia_tri": "752"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

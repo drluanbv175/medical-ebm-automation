@@ -63,8 +63,9 @@ def test_fda_recalls_rss_loi_thi_lui_openfda(monkeypatch):
     r = out[0]
     assert r.raw["_via"] == "openfda_enforcement" and r.raw["recall_number"] == "D-0836-2026"
     assert r.publication_date == "2026-09-16" and "Fluphenazine" in r.title
-    url, params = c.http.goi_json[0]
-    assert url.endswith("/drug/enforcement.json")
+    # 22/12/2026: thử bảng JSON của chính trang thu hồi FDA trước (ở đây sai khuôn ⇒ lùi tiếp), rồi mới openFDA.
+    assert [u.rsplit("/", 1)[-1] for u, _ in c.http.goi_json] == ["recalls-market-withdrawals.json", "enforcement.json"]
+    _url, params = c.http.goi_json[-1]
     assert params["search"] == "report_date:[20260901 TO 99991231]"
 
 

@@ -82,9 +82,9 @@ def _is_regulatory(r: EvidenceItem) -> bool:
 # lại là thu hồi bánh, ngũ cốc, giường điện, máy thở áp lực dương, thuốc thú y. Bộ phân loại lúc nạp
 # (`app/sources/rss_feed.py::phan_loai_canh_bao`) ĐÃ gắn nhãn thiết bị/thực phẩm vào clinical_area,
 # nhưng bản tin không đọc nhãn đó. Nguyên tắc an toàn giữ nguyên của bộ phân loại: KHÔNG chắc thì là
-# thuốc — chỉ tách khi nhãn lưu là thiết bị/thực phẩm, hoặc tiêu đề nói RÕ là sản phẩm thú y.
-NHAN_THU_Y = "Sản phẩm thú y"
-_NHAN_NGOAI_THUOC = frozenset({NHAN_CANH_BAO["thiet_bi"], NHAN_CANH_BAO["thuc_pham"]})
+# thuốc — chỉ tách khi nhãn lưu là thiết bị/thực phẩm/thú y/mỹ phẩm, hoặc tiêu đề nói RÕ là sản phẩm thú y.
+NHAN_THU_Y = NHAN_CANH_BAO["thu_y"]
+_NHAN_NGOAI_THUOC = frozenset(nhan for khoa, nhan in NHAN_CANH_BAO.items() if khoa != "thuoc")
 _THU_Y = re.compile(r"\b(veterinary|canine|feline|equine|bovine|porcine|"
                     r"for (dogs|cats|horses|pets)|pet (food|treats?))\b", re.I)
 

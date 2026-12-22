@@ -71,7 +71,7 @@ def test_every_crossref_mode_feed_has_a_valid_issn_and_ids_are_unique():
     for f in tat_ca:
         # who_hub/who_don (01/10/2026): API www.who.int — đường thay chạy được khi VPN bật (xem guideline_lanes.py).
         assert f.mode in {"rss", "crossref", "crossref_title", "europepmc", "who_iris", "who_hub", "who_don",
-                          "kcb_vn"}, f.id
+                          "kcb_vn", "ema_dhpc", "fda_dsc", "cgd_vn"}, f.id
         if f.mode == "crossref":
             assert ISSN_RE.match(f.issn or ""), f"{f.id}: ISSN không hợp lệ"
             assert f.kind == "guideline"
@@ -115,13 +115,17 @@ def test_source_log_endpoint_points_to_crossref_not_the_unused_rss_url():
 
 
 def test_drug_safety_feeds_keep_reading_rss():
-    assert all(f.mode == "rss" for f in DRUG_SAFETY_FEEDS)
+    """Ba feed gốc vẫn đọc RSS/Atom; 22/12/2026 thêm đúng ba lane của safety_lanes.py (EMA, FDA DSC, DI&ADR)."""
+    theo_mode = {f.id: f.mode for f in DRUG_SAFETY_FEEDS}
+    assert theo_mode == {"fda_medwatch": "rss", "fda_recalls": "rss", "mhra_dsu": "rss",
+                         "fda_dsc": "fda_dsc", "ema_dhpc": "ema_dhpc", "cgd_vn": "cgd_vn"}
 
 
 # ───────────────────────────── hành vi ─────────────────────────────
 
 def test_query_params_are_built_from_the_issn_and_window(monkeypatch):
     monkeypatch.setattr(settings, "openalex_email", "bs@example.org")
+    monkeypatch.setattr("app.sources.rss_feed.so_muc_theo_cua_so", lambda n, _tu: n)   # trần nở: có test riêng
     client, ghi = _client(monkeypatch, _feed(), items=[_bai()])
     client.search("", max_results=7, since_date="2026-08-01")
     (goi,) = ghi["calls"]
