@@ -5434,8 +5434,11 @@ def cau_so_nguon_g7(n_sr: int, n_rct: int, n_guideline: int = 0) -> str:
 #: dấu vết nội bộ trong lời khai đã chốt (mã sổ, khoá máy, lời ghi quyết định) — người đọc bài báo không tra được
 _DAU_VET_NOI_BO = (
     (re.compile(r"\b[Tt]heo G\d+_[A-Z_]+(?:\.md)?\s*(?:\([^()\n]*\))?\s*:?\s*"), ""),
-    (re.compile(r"\s*[—–;,-]?\s*\(?đã chốt ở gate_params(?:\.\w+)*\)?"), ""),
-    (re.compile(r"\s*\(gate_params(?:\.\w+)*\)"), ""),
+    # chỗ trỏ khoá máy: cả cụm trong ngoặc trước, rồi cụm nối đuôi câu — không ăn dấu đóng ngoặc của cụm bao ngoài. CI
+    # 22/12/2026 (đồng thuận hai phương pháp đo): nguồn cỡ mẫu «… Lu 2016 (PMID …) khai ở gate_params.G1…» vào thẳng Phương
+    # pháp, G8-AUTO-04 chặn; bản đầu chỉ biết cụm «đã chốt ở»
+    (re.compile(r"\s*\((?:[—–]\s*)?(?:(?:đã )?(?:chốt|khai|ghi|nêu|xem)\s+(?:ở|tại|trong)\s+)?`?gate_params(?:\.\w+)*`?\)"), ""),
+    (re.compile(r"\s*[—–;,-]?\s*(?:đã )?\b(?:chốt|khai|ghi|nêu|xem)\s+(?:ở|tại|trong)\s+`?gate_params(?:\.\w+)*`?"), ""),
     (re.compile(r"\s*\(tools/[\w/]+\.py\)"), ""),
     (re.compile(r"\s*\*\(G\d+ — đã chốt\)\*"), ""),
     (re.compile(r"[Cc]hủ nhiệm chọn [^:\n]{0,80}nguyên văn «[^»\n]*»[^:\n]{0,40}:\s*"), ""),
@@ -9277,8 +9280,8 @@ def generate_manuscript(
     if str(effect_type).upper() == "PLS_PATH" and isinstance(effect_val, (int, float)) and not isinstance(effect_val,
                                                                                                          bool):
         effect_type, effect_val = "hệ số đường dẫn nhỏ nhất |β_min|", QDSK.viet_so(abs(float(effect_val)), 2)
-    if do_chinh_xac and str(effect_type).upper() in ("PREVALENCE", "P", "PROPORTION"):
-        effect_type = "tỷ lệ ước tính"  # 22/12/2026 (L27): bản thảo từng in «với PREVALENCE = 0,5»
+    if str(effect_type).upper() in ("PREVALENCE", "P", "PROPORTION"):
+        effect_type = "tỷ lệ ước tính"  # 22/12/2026 (L27): bản thảo từng in «với PREVALENCE = 0,5» — mọi thiết kế
     effect_text = (
         (f"với {effect_type} = {so_viet(effect_val)} "
          + (f"(theo {nguon_effect})" if str(nguon_effect).upper().startswith(("PMID", "DOI"))

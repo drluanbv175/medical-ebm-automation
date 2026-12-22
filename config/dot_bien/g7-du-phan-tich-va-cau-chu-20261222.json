@@ -352,6 +352,22 @@
    "cu": "        except Exception as exc:  # noqa: BLE001 — 22/12/2026: biểu mẫu",
    "moi": "        except ZeroDivisionError as exc:  # noqa: BLE001 — 22/12/2026: biểu mẫu",
    "test": "tests/test_dung_goi_ky_20261123.py"
+  },
+  {
+   "ma": "G7C-KHOA-MAY-NGOAC",
+   "chot": "[bản thảo G7] cụm trỏ khoá máy trong ngoặc bỏ trọn cả ngoặc",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "(?:(?:đã )?(?:chốt|khai|ghi|nêu|xem)\\s+(?:ở|tại|trong)\\s+)?`?gate_params(?:\\.\\w+)*`?\\)\"), \"\"),",
+   "moi": "(?:(?:đã )?(?:chốt)\\s+(?:ở)\\s+)?`?gate_params_khong_co(?:\\.\\w+)*`?\\)\"), \"\"),",
+   "test": "tests/test_g7_du_phan_tich_sap_20261222.py"
+  },
+  {
+   "ma": "G7C-KHOA-MAY-DUOI-CAU",
+   "chot": "[bản thảo G7] cụm «khai ở gate_params…» nối đuôi câu bị bỏ, giữ dấu đóng ngoặc ngoài",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "\\b(?:chốt|khai|ghi|nêu|xem)\\s+(?:ở|tại|trong)\\s+`?gate_params(?:\\.\\w+)*`?\"), \"\"),",
+   "moi": "\\b(?:chốt)\\s+(?:ở)\\s+`?gate_params(?:\\.\\w+)*`?\\)?\"), \"\"),",
+   "test": "tests/test_g7_du_phan_tich_sap_20261222.py"
   }
  ]
 }

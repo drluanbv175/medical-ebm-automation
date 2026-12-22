@@ -309,6 +309,11 @@ def test_thieu_du_lieu_dem_tren_bien_phan_tich():
 @pytest.mark.parametrize("truoc, sau", [
     ("Đối tượng theo G1_THIET_KE.md (12/10/2026): người lớn", "Đối tượng người lớn"),
     ("Cỡ mẫu 385 — đã chốt ở gate_params.G3", "Cỡ mẫu 385"),
+    ("Có 0,5 (đối chiếu — theo Lu 2016 (PMID 27838682) khai ở gate_params.G1.bien_the_thiet_ke.co_mau).",
+     "Có 0,5 (đối chiếu — theo Lu 2016 (PMID 27838682))."),
+    ("Theo Turner 2021 (khai ở gate_params.G1.bien_the_thiet_ke.co_mau); 24 mốc", "Theo Turner 2021; 24 mốc"),
+    ("KTC Wilson — khai ở gate_params.G1.bien_the_thiet_ke.co_mau), bù 5%", "KTC Wilson), bù 5%"),
+    ("So trước và sau khi triển khai (`gate_params.G1.moc`).", "So trước và sau khi triển khai."),
     ("Tính bằng công thức một tỷ lệ (tools/run_g3_auto.py).", "Tính bằng công thức một tỷ lệ."),
     ("Tiêu chí nhận: từ 18 tuổi (mục 2.1 đề cương).", "Tiêu chí nhận: từ 18 tuổi.")])
 def test_bo_dau_vet_noi_bo(truoc, sau):
