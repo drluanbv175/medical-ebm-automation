@@ -47,6 +47,8 @@ import vn_prose_style as _VNSTYLE  # noqa: E402  (chuẩn hoá văn phong artifa
 # run_g3_auto.py::N_NOT_APPLICABLE_DESIGNS — sửa 1 nơi phải sửa cả 2 (2 file
 # độc lập, không cross-import CLI script khác để tránh side-effect).
 N_NOT_APPLICABLE_DESIGNS = {"sr_ma", "prediction", "qualitative"}
+#: phiên bản đầu của SAP sinh tự động — tiêu đề, PHẦN 1, PHẦN 2 và chứng chỉ PHẦN 5 cùng lấy từ đây
+PHIEN_BAN_SAP_DAU = "1.0"
 #: 11/12/2026: hai câu khuôn SAP của mã chuỗi sr_ma (phân tích gộp) — biến thể không gộp thay qua sổ biến thể
 _TUONG_TAC_SR = "kiểm định khác biệt giữa phân nhóm (Q giữa nhóm) hoặc meta-regression khi đủ nghiên cứu"
 _PHAN_MEM_SR = ("Python 3 qua công cụ phân tích của hệ thống (`tools/phan_tich_thiet_ke_dac_thu.py`) cho gộp hiệu ứng "
@@ -1128,7 +1130,7 @@ def generate(study, topic, design_code, design_primary, reporting_std,
     lines = [
         "# A5 — SAP FINAL + SAP LOCK CERTIFICATE (DRAFT — CHỜ BÁC SĨ KÝ)",
         f"**Đề tài:** {TDT.ten_chinh_thuc(BASE / 'exports' / study, topic)}  ",
-        f"**Mã:** {study} | **Phiên bản SAP:** 1.0 | **Ngày sinh:** {run_date}",
+        f"**Mã:** {study} | **Phiên bản SAP:** {PHIEN_BAN_SAP_DAU} | **Ngày sinh:** {run_date}",
         f"**Chuẩn báo cáo:** {reporting_std}",
         "",
         "> ⚠️ **CỔNG G4 — SAP LOCK:** SAP này ở trạng thái DRAFT. Bác sĩ phải đọc, điền [CẦN...], KÝ ở Phần 5.",
@@ -1145,7 +1147,7 @@ def generate(study, topic, design_code, design_primary, reporting_std,
         f"| Thiết kế | {design_primary} |",
         f"| Chuẩn báo cáo | {reporting_std} |",
         f"| Ngày soạn SAP | {run_date} |",
-        "| Phiên bản | 1.0 |",
+        f"| Phiên bản | {PHIEN_BAN_SAP_DAU} |",
         "",
         "---",
         "",
@@ -1153,7 +1155,7 @@ def generate(study, topic, design_code, design_primary, reporting_std,
         "",
         "| Phiên bản | Ngày | Người soạn | Thay đổi chính |",
         "|---|---|---|---|",
-        f"| 1.0 | {run_date} | [CẦN TÊN TÁC GIẢ] | Bản đầu tiên (tự động từ G1) |",
+        f"| {PHIEN_BAN_SAP_DAU} | {run_date} | [CẦN TÊN TÁC GIẢ] | Bản đầu tiên (tự động từ G1) |",
         "",
         "---",
         "",
@@ -1218,7 +1220,7 @@ def generate(study, topic, design_code, design_primary, reporting_std,
         "",
         "```",
         "╔══════════════════════════════════════════════════════════════╗",
-        "║              SAP LOCK CERTIFICATE — PHIÊN BẢN 1.0          ║",
+        f"║              SAP LOCK CERTIFICATE — PHIÊN BẢN {PHIEN_BAN_SAP_DAU}          ║",
         "╠══════════════════════════════════════════════════════════════╣",
         f"║ Đề tài    : {study:<48} ║",
         f"║ Ngày soạn : {run_date:<48} ║",

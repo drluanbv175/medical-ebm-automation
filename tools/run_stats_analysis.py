@@ -3307,6 +3307,18 @@ _COT_DINH_DANH_BANG1 = frozenset({"record_id", "ma_nguoi_tham_gia", "study_id", 
                                   "ma_dang_ky"})
 
 
+def _la_cot_ngay_thang(ten: str, cot: pd.Series) -> bool:
+    """Cột tên «ngay…» là NGÀY THÁNG, trừ khi nó là mã phân loại (số nguyên, ≤ 10 mức).
+
+    22/12/2026 (C1a, B1): `ngay_trong_tuan` — thứ trong tuần, mã 1–7, SAP §11 đòi có ở Bảng 1 — từng bị bỏ lặng lẽ chỉ
+    vì tên bắt đầu bằng «ngay»."""
+    if not str(ten).startswith("ngay"):
+        return False
+    s = cot.dropna()
+    ma = pd.api.types.is_numeric_dtype(s) and s.nunique() <= 10 and bool((s.astype(float) % 1 == 0).all())
+    return not ma
+
+
 def bien_bang1_mo_ta(df: pd.DataFrame, ung_vien: list, bo: tuple = ()) -> list:
     """Biến mô tả của Bảng 1 (17/11/2026, dùng chung với phan_tich_thiet_ke_dac_thu): bỏ cột định danh, ngày, văn bản
     tự do (chữ có nhiều giá trị), cột rỗng và các cột `bo` (biến chia nhóm, kết cục trình bày ở bảng khác). Bảng 1 của
@@ -3314,7 +3326,7 @@ def bien_bang1_mo_ta(df: pd.DataFrame, ung_vien: list, bo: tuple = ()) -> list:
     loai = set(_COT_DINH_DANH_BANG1) | {str(b) for b in bo if b}
     ra = []
     for c in ung_vien:
-        if c in loai or c not in df.columns or str(c).startswith("ngay"):
+        if c in loai or c not in df.columns or _la_cot_ngay_thang(c, df[c]):
             continue
         cot = df[c].dropna()
         if cot.empty:
@@ -4527,9 +4539,17 @@ def main():
         # G7 không chép được đặc điểm mẫu, bản thảo chỉ còn ô trống. Nay một nhóm «Toàn bộ», không kiểm định.
         try:
             df_t1 = df.assign(_nhom_bang1=NHOM_TOAN_BO)
-            t1 = table1_descriptive(df_t1, "_nhom_bang1", bien_bang1_mo_ta(df, vars_for_t1, (args.outcome,)))
+            bien_t1 = bien_bang1_mo_ta(df, vars_for_t1, (args.outcome,))
+            t1 = table1_descriptive(df_t1, "_nhom_bang1", bien_t1)
             t1_txt = format_table1_text(t1)
             summary["table1"] = bang1_cho_tom_tat(t1)
+            # 22/12/2026: biến SAP đã khai cho Bảng 1 mà không vào bảng thì nói tên, không bỏ im lặng
+            thieu_t1 = [c for c in vars_for_t1 if c not in bien_t1 and c != args.outcome] if args.vars.strip() else []
+            if thieu_t1:
+                t1_txt += ("\n⚠ Biến SAP khai cho Bảng 1 nhưng KHÔNG vào bảng (vắng cột, cột rỗng, định danh, ngày "
+                           f"tháng hoặc văn bản tự do): {', '.join(thieu_t1)}")
+                summary["table1"]["bien_khai_khong_vao_bang"] = thieu_t1
+                print(f"⚠ Bảng 1: biến đã khai nhưng không vào bảng: {', '.join(thieu_t1)}")
             print(f"✓ Bảng 1 (mô tả, một nhóm): {len(t1['rows'])} biến")
         except (ZeroDivisionError, ValueError) as exc:
             t1_txt = f"BẢNG 1 — ĐẶC ĐIỂM MẪU\nLỖI: {exc}\n[CẦN BIOSTATISTICIAN XÁC NHẬN]"

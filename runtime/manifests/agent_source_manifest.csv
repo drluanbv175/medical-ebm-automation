@@ -38,7 +38,7 @@ path,sha256,size_bytes
 
 .claude/agents/dieu-phoi-g3.md,88ec6b3754919206eba0c364632bab556693f58ba636a3ddd1ef0e901519328d,29971
 
-.claude/agents/dieu-phoi-g4.md,ddeb71bd2a51ccd07a6bdedee13af64baf093def27f6f4721515a0469d012e82,33692
+.claude/agents/dieu-phoi-g4.md,e39d3f977b31ee2f5b9037e3e94079af7612bd8eda5afd0b0a2b92afda1080cd,33826
 
 .claude/agents/dieu-phoi-g5.md,a62e2573a85d79e3b0bdf5f07abe9a746eb05463610c59e1d36b6d73f7629ced,34375
 
@@ -90,7 +90,7 @@ path,sha256,size_bytes
 
 .claude/agents/phan-bien-tranh-bien.md,0bf0c8f8d3fc68e57225e2ffdf8be743e6c03358831ce3862abdb2e2997b713e,12746
 
-.claude/agents/phan-tich-thong-ke.md,783f88cbd7664cf8c85d9ff0f5b29b6bf6e110be15c2d1e92cdf71bef613a959,177879
+.claude/agents/phan-tich-thong-ke.md,574a9226dd5f2e8ff2befbe5e1d6b3d96b8775b8c41910f102ad9601f1744cea,178377
 
 .claude/agents/pico-lam-sang.md,f5e105b48421c24edc3c3e952f551e5260f2d38d04cc6230c3cc501a5b22c328,18093
 
@@ -116,7 +116,7 @@ path,sha256,size_bytes
 
 .claude/agents/theo-doi-benh-man.md,c24609e03deef88cf345d3de0d4121ec7c2b636526574034702b808ca305e2e4,25915
 
-.claude/agents/thiet-ke-nghien-cuu.md,81defa42ceca4246326a684932b588ab7baf87d9caf02aea8b7b99d84dcd4cd0,171327
+.claude/agents/thiet-ke-nghien-cuu.md,25c90fb42973d10dbd660a1066cfbf9c2ba197b59d00ebe9a83a7a07dfb460b4,172106
 
 .claude/agents/thong-ke-vien-phan-bien.md,e08b7a746e71fe51409a11baff501cffe8b048655449e5b7fa155aac4cbae5b5,31616
 

@@ -422,7 +422,7 @@ Báo cáo: TRIPOD+AI (2024)
 ║    BIÊN BẢN KHÓA KẾ HOẠCH PHÂN TÍCH THỐNG KÊ (SAP)        ║
 ╠══════════════════════════════════════════════════════════════╣
 ║  Đề tài: ___                                                ║
-║  Phiên bản SAP: 1.0                                         ║
+║  Phiên bản SAP: ___ (đúng số ở dòng tiêu đề SAP)            ║
 ║  Ngày soạn SAP: ___/___/2026                                ║
 ║  Trạng thái dữ liệu lúc khóa: CHƯA CÓ (khóa trước phân tích) ║
 ║                                                              ║
@@ -522,6 +522,8 @@ python tools/gen_research_docx.py --study "<TEN>" --artifact sap
 
 ## Đồng bộ phân tích số liệu — độ sẵn sàng (15/11/2026 — giai đoạn 7)
 - **Đặc tả máy đọc `exports/<mã>/G6_DAC_TA_SAP.json` ↔ SAP HAI CHIỀU:** mỗi mục đặc tả khai `sap_neo` (cụm chữ NGUYÊN VĂN trong SAP; nhiều cụm cách « | » hoặc danh sách) — cụm không còn trong SAP = đặc tả trỏ phân tích đã bị bỏ; MỌI gạch đầu dòng cấp 1 của SAP §9 và mọi mục nhãn đậm là phân tích ở §1/§3/§5/§7 (trừ mục ghi «KHÔNG CÓ») phải có ít nhất một neo — thiếu = SAP cam kết phân tích mà đặc tả không có (`chay_sap_g6.kiem_phu_sap`).
+- **Số phiên bản SAP — bốn chỗ một số (22/12/2026):** dòng tiêu đề, bảng thông tin (PHẦN 1), dòng cuối bảng lịch sử (PHẦN 2) và chứng chỉ khoá (PHẦN 5). Lên phiên bản mới thì sửa ba chỗ đầu rồi chạy `python3 tools/hop_dong_sap.py ghi --study <mã>` — chứng chỉ lấy số theo tiêu đề; bản kế hoạch phân tích tách riêng nộp Hội đồng cũng phải cùng số. Lệch ⇒ G4-AUTO-13 REVIEW (chưa ký được) và trục `mo_ta_thiet_ke` lệch mềm.
+- **Bảng 1 (22/12/2026):** mục `chinh` của đặc tả khai `tham_so.vars` = ĐỦ các biến ở khung Bảng 1 của SAP §11, đúng thứ tự; không khai thì bảng chỉ có biến điều chỉnh của mô hình.
 - SAP sửa (SHA khác) ⇒ agent ĐỒNG BỘ LẠI đặc tả (thêm/bỏ mục, cập nhật `sha256_sap`, giữ nguyên thụt lề tệp), KHÔNG ghi `nguoi_duyet`; phân tích chưa có công cụ ⇒ `chua_tu_dong` kèm lý do (không bỏ im); phân tích mà SAP còn ô [CẦN …] ⇒ `chua_tu_dong` «chờ thống kê viên chọn phương pháp».
 - Kiểm: `python3 tools/chay_sap_g6.py kiem --study <mã>` + trục `dac_ta_phan_tich` của `nhat_quan_xuyen_cong` (lệch mềm khi SHA lệch/thiếu phủ/neo mất; cần xem khi chưa duyệt).
 

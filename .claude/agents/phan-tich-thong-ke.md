@@ -583,6 +583,7 @@ python tools/gen_research_docx.py --study "<TEN>" --gate G6
 
 ## Đồng bộ phân tích số liệu — độ sẵn sàng (15/11/2026 — giai đoạn 7)
 - **Đặc tả máy đọc `exports/<mã>/G6_DAC_TA_SAP.json` ↔ SAP HAI CHIỀU:** mỗi mục đặc tả khai `sap_neo` (cụm chữ NGUYÊN VĂN trong SAP; nhiều cụm cách « | » hoặc danh sách) — cụm không còn trong SAP = đặc tả trỏ phân tích đã bị bỏ; MỌI gạch đầu dòng cấp 1 của SAP §9 và mọi mục nhãn đậm là phân tích ở §1/§3/§5/§7 (trừ mục ghi «KHÔNG CÓ») phải có ít nhất một neo — thiếu = SAP cam kết phân tích mà đặc tả không có (`chay_sap_g6.kiem_phu_sap`).
+- **Bảng 1 (22/12/2026):** mục `chinh` khai `tham_so.vars` = ĐỦ các biến ở khung Bảng 1 của SAP §11, đúng thứ tự (bản thảo G7 lấy Bảng 1 từ lượt chính); không khai thì bảng chỉ có biến điều chỉnh của mô hình. Biến đã khai mà không vào bảng được nêu tên ở `table1.bien_khai_khong_vao_bang` và cuối `G6_table1_descriptive.txt` — còn tên nào thì sửa đặc tả hoặc báo chủ nhiệm, không nộp bảng thiếu.
 - SAP sửa (SHA khác) ⇒ agent ĐỒNG BỘ LẠI đặc tả (thêm/bỏ mục, cập nhật `sha256_sap`, giữ nguyên thụt lề tệp), KHÔNG ghi `nguoi_duyet`; phân tích chưa có công cụ ⇒ `chua_tu_dong` kèm lý do (không bỏ im); phân tích mà SAP còn ô [CẦN …] ⇒ `chua_tu_dong` «chờ thống kê viên chọn phương pháp».
 - **Trình bày kết quả phân tích (bác sĩ 19/11/2026: «tất cả vấn đề liên quan số liệu phân tích, kết quả phân tích»):**
   chỉ mục `G6_SAP_ket_qua.md` viết mỗi ước lượng theo chuẩn — thước đo, ước lượng (KTC 95%), p ba chữ số thập phân
