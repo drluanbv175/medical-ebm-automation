@@ -118,7 +118,7 @@
    "chot": "[G10 lắp lại] sửa ở tài liệu nguồn thì lắp lại gói",
    "tep": "tools/chay_xuyen_suot.py",
    "cu": "*(ctx.tep(k) for k in NGUON_G10), ",
-   "moi": "",
+   "moi": "*(ctx.tep(k) for k in NGUON_G10[:1]), ",
    "test": "tests/test_y_van_kinh_phi_rut_bai_g10_20261222.py"
   },
   {
