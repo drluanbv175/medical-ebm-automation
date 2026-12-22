@@ -571,7 +571,10 @@ def viec_cua_cong(ctx: NguCanh, chuoi: Dict[str, Any], gate: str) -> Buoc:
                     chi_tiet=[f"mục cần xác nhận: {', '.join(ht.get('muc_ky') or []) or 'xem gói xác thực'}",
                               dong_lenh(["goi_xac_thuc.py", "--study", ctx.study, "--gate", gate])])
     return Buoc(f"{gate}.noi_dung", gate, AGENT, f"{gate} chưa đạt chuẩn — agent {AGENT_CONG[gate]} hoàn thiện tại "
-                "nguồn của cổng này rồi chạy lại", chi_tiet=(ht.get("viec_he_lam_tiep") or ghi_chu)[:8])
+                "nguồn của tiêu chí hỏng rồi chạy lại", chi_tiet=[
+                *(ht.get("viec_he_lam_tiep") or ghi_chu),
+                *[f"{m['id']} (nguồn ở {', '.join(m['cong'])}): {m['viec']}" for m in ht.get("muc_cho_cong") or []],
+                ][:12])
 
 
 def _sinh_cong(ctx: NguCanh, gate: str, dau_vao: Sequence[Path] = (), dau_ra: Sequence[Path] = ()) -> Buoc:

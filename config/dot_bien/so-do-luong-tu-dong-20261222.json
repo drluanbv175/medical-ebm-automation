@@ -6,7 +6,7 @@
    "chot": "mỗi hồ sơ chỉ tính ở lý do loại đầu tiên",
    "tep": "tools/so_do_luong_tu_dong.py",
    "cu": "        self.con = self.con & ~mat_na\n",
-   "moi": "",
+   "moi": "        pass\n",
    "test": "tests/test_so_do_luong_tu_dong_20261222.py"
   },
   {
@@ -54,7 +54,7 @@
    "chot": "bản khai phải khớp từng hộp của sơ đồ",
    "tep": "tools/so_do_luong_tu_dong.py",
    "cu": "        loi += [f\"hộp «{x}» của sơ đồ chưa khai nguồn\" for x in hop if x not in ten]\n",
-   "moi": "",
+   "moi": "        pass\n",
    "test": "tests/test_so_do_luong_tu_dong_20261222.py"
   },
   {
@@ -62,7 +62,7 @@
    "chot": "nguồn mất thì số máy ghi lần trước bị xoá",
    "tep": "tools/so_do_luong_tu_dong.py",
    "cu": "            if may_ghi:  # nguồn không còn dùng được ⇒ số máy ghi lần trước cũng không còn căn cứ\n                r[\"n\"] = \"\"\n",
-   "moi": "",
+   "moi": "            pass\n",
    "test": "tests/test_so_do_luong_tu_dong_20261222.py"
   },
   {
@@ -160,6 +160,14 @@
    "cu": "r\"\\((?:biến|variable)\\s+[\\w`*]+\\)\"",
    "moi": "r\"\\([^()]*\\)\"",
    "test": "tests/test_g8_khoa_he_20261208.py"
+  },
+  {
+   "ma": "CXS-NOI-DUNG-RO",
+   "chot": "cổng kẹt thì nêu đúng tiêu chí hỏng và cổng giữ nguồn của nó",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "                *[f\"{m['id']} (nguồn ở {', '.join(m['cong'])}): {m['viec']}\" for m in ht.get(\"muc_cho_cong\") or []],\n",
+   "moi": "                *[],\n",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
   }
  ]
 }

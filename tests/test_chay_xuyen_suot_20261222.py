@@ -771,6 +771,18 @@ def test_con_muc_nguoi_khai_thi_chua_trinh_lenh_ky(ctx):
     assert b.ma == "G9.ky" and "ký G9" in b.chi_tiet
 
 
+def test_cong_ket_thi_neu_dung_tieu_chi_hong_va_cho_phai_sua(ctx):
+    """22/12/2026 (diễn tập BTM): G8 kẹt vì G8-AUTO-05 mà chỉ báo «phụ thuộc G7» ⇒ người sửa không biết sửa gì."""
+    import buoc_dang_mo as BDM  # noqa: PLC0415
+
+    ht = BDM._tom_hoan_thien({"ket_luan": "CHO_CONG_TRUOC", "cho_cong_truoc": [
+        {"id": "G8-AUTO-05", "cong": ["G7"], "viec": "nêu đúng kết cục chính trong bản thảo"}]})
+    b = CXS.viec_cua_cong(ctx, _chuoi("G7", G8=_hang("G8", "BLOCKED", ghi_chu="phụ thuộc cổng trước (G7)",
+                                                    hoan_thien=ht)), "G8")
+    assert (b.ma, b.loai) == ("G8.noi_dung", CXS.AGENT)
+    assert "G8-AUTO-05 (nguồn ở G7): nêu đúng kết cục chính trong bản thảo" in b.chi_tiet
+
+
 def test_khong_do_duoc_khong_phai_dat(ctx):
     b = CXS.viec_cua_cong(ctx, _chuoi("G2", G3=_hang("G3", "?", khong_do=True)), "G3")
     assert b.loai == CXS.LOI

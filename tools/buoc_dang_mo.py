@@ -400,6 +400,9 @@ def _tom_hoan_thien(phan: Optional[Dict[str, Any]]) -> Optional[Dict[str, Any]]:
                              for m in phan.get("agent_con_viec") or []][:8],
         "so_viec_he_lam_tiep": len(phan.get("agent_con_viec") or []),
         "cho_cong": cong_truoc,
+        # tiêu chí nào chờ cổng nào: chỉ nêu «chờ G7» thì người sửa không biết phải sửa gì (diễn tập BTM 22/12/2026)
+        "muc_cho_cong": [{"id": str(m.get("id")), "cong": [str(g) for g in m.get("cong") or []],
+                          "viec": str(m.get("viec") or "")[:200]} for m in phan.get("cho_cong_truoc") or []][:8],
         "ly_do": phan.get("ly_do_khong_do") if phan.get("ket_luan") == "KHONG_DO_DUOC" else None,
     }
 
