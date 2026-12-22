@@ -1,0 +1,21 @@
+{
+ "ma": "TD-20261222-v2-14",
+ "phien_ban": 2,
+ "luc": "2026-12-22T04:50:12Z",
+ "ly_do": "Giả lập trọn vòng đi đúng form lặp và chốt neo xuyên cổng: đặc tả phân tích, kế hoạch phân tích và bộ biến phải khớp trước khi giả lập khoá; sửa cùng lượt với chốt để máy kiểm không còn đường bỏ qua.",
+ "tep": [
+  "tools/gia_lap_tron_vong.py",
+  "tests/test_gia_lap_tron_vong_20261115.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "231fe668463d642d249adcb06e88f2eff2069570"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

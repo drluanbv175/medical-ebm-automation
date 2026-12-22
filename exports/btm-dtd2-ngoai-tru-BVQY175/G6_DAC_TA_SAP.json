@@ -1,7 +1,7 @@
 {
  "nguon_sap": "G4_A5_SAP_FINAL_btm-dtd2-ngoai-tru-BVQY175.md",
- "sha256_sap": "9fd6680123ee15cb7cf4978ef6c73af9774b2e17a1d30fc15db5cb9fb5c0742d",
- "trang_thai_de_xuat": "Soạn lại 22/11/2026 theo SAP hiện hành (sửa nháp 9, hội đồng nghiên cứu 22/11/2026): đủ mọi phân tích của SAP — chính, phụ (Phụ 1–3, chuỗi chăm sóc thận, điều trị theo tình trạng ghi nhận mã, MT3), nhóm con §7, độ nhạy ĐN1–ĐN11, mô tả (Bảng 1, sơ đồ chọn, so sánh người bị loại, dữ liệu thiếu, mã KDD, độ tin cậy giữa hai người trích); không còn mục chờ làm tay — các mục trước đây «chua_tu_dong» chạy bằng tools/phan_tich_sap_bo_sung.py (tham_so.loai_bo_sung). MT3 áp quy tắc giảm tham số theo EPV (SAP §5) bằng tham_so.quy_tac_epv. Chưa duyệt: thống kê viên/PI ghi bằng `chay_sap_g6.py duyet`. 19/12/2026 (phân xử bình duyệt API vòng 2, lời chủ nhiệm «Duyệt theo khuyến nghị»): Phụ 1 mẫu số xn_du = 1; thêm P1_mot_xet_nghiem; MT3 sai số vững theo cụm ma_bs_chinh; thêm DN11_MT3.",
+ "sha256_sap": "635c2ef4e914cbb74e30fc6ad566d5935c4e73175c1d7696e7ab8767e98344d8",
+ "trang_thai_de_xuat": "Soạn lại 22/11/2026 theo SAP hiện hành (sửa nháp 9, hội đồng nghiên cứu 22/11/2026): đủ mọi phân tích của SAP — chính, phụ (Phụ 1–3, chuỗi chăm sóc thận, điều trị theo tình trạng ghi nhận mã, MT3), nhóm con §7, độ nhạy ĐN1–ĐN11, mô tả (Bảng 1, sơ đồ chọn, so sánh người bị loại, dữ liệu thiếu, mã KDD, độ tin cậy giữa hai người trích); không còn mục chờ làm tay — các mục trước đây «chua_tu_dong» chạy bằng tools/phan_tich_sap_bo_sung.py (tham_so.loai_bo_sung). MT3 áp quy tắc giảm tham số theo EPV (SAP §5) bằng tham_so.quy_tac_epv. Chưa duyệt: thống kê viên/PI ghi bằng `chay_sap_g6.py duyet`. 19/12/2026 (phân xử bình duyệt API vòng 2, lời chủ nhiệm «Duyệt theo khuyến nghị»): Phụ 1 mẫu số xn_du = 1; thêm P1_mot_xet_nghiem; MT3 sai số vững theo cụm ma_bs_chinh; thêm DN11_MT3. 22/12/2026: SAP bổ sung §19 và cập nhật dấu G1 (sửa nháp 13), không đổi phân tích nào; 49 phân tích giữ nguyên, chỉ cập nhật sha256_sap. 22/12/2026 (soát lại từng phân tích với SAP và bộ biến, bác sĩ: «Giải quyết đừng để các vấn đề đã sửa lại bị lặp đi lặp lại»): MO_kdd đếm đủ 100 ô creatinin, 60 ô UACR của biểu mẫu lặp; P1_phan_loai neo lại câu SAP §4 hiện hành; MT3, ĐN9, ĐN11 khai cụm ma_bs_chinh cùng quy tắc cụm của SAP §5; MT3, ĐN11 khai biến vao_truoc_0107 của mô hình gán (SAP §6). Không thêm, bớt hay đổi phân tích nào của SAP.",
  "phu_thuoc_sua_doi_sap": "Đi cùng tệp sửa đổi btm-dtd2-ngoai-tru-BVQY175_g6_sap_bo_sung.json (hội đồng vai G6/G4): biến phái sinh nhom_doi_tuong_2, phong_kham_2 (quy tắc EPV), dung_raasi_nd, dung_sglt2i_nd (ĐN7); trường phần A sl_tuoi, sl_gioi, sl_nhom_doi_tuong (so sánh người bị loại vì chỉ có 1 lượt khám); tệp đầu vào so_khung_mau.csv (KTC có hiệu chỉnh quần thể hữu hạn) và trich_lai/ (Bảng S1); SAP §5/§9 ĐN9 bỏ điều kiện đồ thị phần dư, chia tứ phân vị. Sau khi áp, cập nhật sha256_sap theo SAP mới.",
  "phan_tich": [
   {
@@ -194,7 +194,7 @@
    "vai": "phu",
    "sap_muc": "§2, §4",
    "sap_neo": [
-    "ba mức còn lại của Phụ 1"
+    "ba mức của Phụ 1"
    ],
    "mo_ta": "Phân bố BTM xác nhận / nghi BTM / không BTM trên người có phan_loai_btm khác 9, mỗi mức KTC 95% Wilson — mẫu số: người được xét nghiệm đủ (xn_du = 1)",
    "tham_so": {
@@ -517,8 +517,7 @@
     "ĐN8 — dữ liệu thiếu",
     "sai số chuẩn vững theo cụm"
    ],
-   "mo_ta": "Poisson log + sai số vững HC0: PR thô (từng biến) và PR hiệu chỉnh của KHÔNG xét nghiệm đủ theo 12 biến G0 (thăm dò), gán đa trị m = 20 và complete case song song (ĐN8); giảm tham số theo thứ tự định trước khi EPV < 10; tuổi mỗi 10 năm, thời gian mắc mỗi 5 năm, BMI mỗi 5 kg/m², HbA1c 3 mức tham chiếu < 7%; sai số chuẩn vững theo cụm ma_bs_chinh (dưới 20 cụm hoặc một cụm chiếm hơn một nửa mẫu ⇒ sai số vững cấp người bệnh, SAP §5)",
-   "phu_thuoc": "SAP §6 đòi gán HbA1c (`hba1c_gt`) chỉ trong nhóm `co_hba1c` = 1 rồi tính lại `hba1c_3muc`, và `vao_truoc_0107` là biến phụ trợ của mô hình gán: năng lực gán đa trị trong nhóm con của run_stats_analysis.py thuộc nhánh claude/kiem-thong-ke-20261122 — khi gộp, khai tham số theo đúng tên khoá của nhánh đó vào mục này.",
+   "mo_ta": "Poisson liên kết log với phương sai vững: PR thô (từng biến) và PR hiệu chỉnh của KHÔNG xét nghiệm đủ theo 12 biến G0 (thăm dò), gán đa trị m = 20 và complete case song song (ĐN8); giảm tham số theo thứ tự định trước khi EPV < 10; tuổi mỗi 10 năm, thời gian mắc mỗi 5 năm, BMI mỗi 5 kg/m², HbA1c 3 mức tham chiếu < 7%; sai số chuẩn vững theo cụm ma_bs_chinh, mỗi người thiếu mã bác sĩ là một cụm riêng và được tính vào số cụm; dưới 20 cụm hoặc một cụm chiếm hơn một nửa mẫu thì dùng sai số chuẩn vững cấp người bệnh, báo số cụm và cỡ cụm lớn nhất (SAP §5); mô hình gán gồm mọi biến của mô hình phân tích cộng vao_truoc_0107, HbA1c chỉ gán trong nhóm có làm HbA1c rồi tính lại hba1c_3muc (SAP §6)",
    "tham_so": {
     "outcome": "khong_xn_du",
     "group": "tuoi",
@@ -565,7 +564,15 @@
       }
      ]
     },
-    "cot_cum": "ma_bs_chinh"
+    "cot_cum": "ma_bs_chinh",
+    "bien_phu_tro_gan": [
+     "vao_truoc_0107"
+    ],
+    "quy_tac_cum": {
+     "toi_thieu": 20,
+     "ty_le_lon_nhat": 0.5,
+     "thieu_ma": "cum_rieng"
+    }
    }
   },
   {
@@ -685,14 +692,14 @@
    "sap_neo": [
     "số người có ít nhất một kết quả xét nghiệm thận mang mã KDD được báo cáo"
    ],
-   "mo_ta": "Số người có ít nhất một kết quả xét nghiệm thận có trong eHospital nhưng không dùng được (mã KDD): số kết quả đã khai (tối đa số ô) lớn hơn số ô có giá trị",
+   "mo_ta": "Số người có ít nhất một kết quả xét nghiệm thận có trong eHospital nhưng không dùng được (mã KDD): số kết quả đã khai lớn hơn số kết quả có giá trị, đếm trên mọi lần xét nghiệm của biểu mẫu lặp",
    "tham_so": {
     "loai_bo_sung": "ty_le_khau",
     "cau_hinh": {
      "khau": [
       {
        "nhan": "Có ít nhất một kết quả creatinin hoặc UACR mang mã KDD",
-       "su_kien": "neu(so_lan_creat > 6, 6, so_lan_creat) > dem_co_gt(ho(\"creat_{k}_gt\", 1, 6)) or neu(so_lan_uacr > 4, 4, so_lan_uacr) > dem_co_gt(ho(\"uacr_{k}_gt\", 1, 4))",
+       "su_kien": "so_lan_creat > dem_co_gt(ho(\"creat_{k}_gt\", 1, 100)) or so_lan_uacr > dem_co_gt(ho(\"uacr_{k}_gt\", 1, 60))",
        "mau_so": "du_tieu_chuan == 1"
       }
      ]
@@ -1016,7 +1023,7 @@
     "ĐN9 —",
     "mô hình với biến chia nhóm"
    ],
-   "mo_ta": "ĐN9 — MT3 với tuổi, thời gian mắc, BMI, số lượt khám chia theo tứ phân vị quan sát (nhóm thấp nhất tham chiếu) so với mô hình tuyến tính, cùng tập ca đầy đủ, cùng bộ biến đã chọn theo quy tắc EPV",
+   "mo_ta": "ĐN9 — MT3 với tuổi, thời gian mắc, BMI, số lượt khám chia theo tứ phân vị quan sát (nhóm thấp nhất tham chiếu) so với mô hình tuyến tính, cùng tập ca đầy đủ, cùng bộ biến đã chọn theo quy tắc EPV, cùng cụm và quy tắc cụm với MT3 (SAP §5)",
    "tham_so": {
     "loai_bo_sung": "poisson_chia_nhom",
     "cau_hinh": {
@@ -1068,6 +1075,12 @@
         ]
        }
       ]
+     },
+     "cum": "ma_bs_chinh",
+     "quy_tac_cum": {
+      "toi_thieu": 20,
+      "ty_le_lon_nhat": 0.5,
+      "thieu_ma": "cum_rieng"
      }
     },
     "loc": "du_tieu_chuan == 1"
@@ -1194,7 +1207,15 @@
       }
      ]
     },
-    "cot_cum": "ma_bs_chinh"
+    "cot_cum": "ma_bs_chinh",
+    "bien_phu_tro_gan": [
+     "vao_truoc_0107"
+    ],
+    "quy_tac_cum": {
+     "toi_thieu": 20,
+     "ty_le_lon_nhat": 0.5,
+     "thieu_ma": "cum_rieng"
+    }
    }
   },
   {
