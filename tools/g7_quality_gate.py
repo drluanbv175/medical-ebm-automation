@@ -923,8 +923,10 @@ def doi_chieu_do_nhay_g6(out_dir: Path, manuscript_text: str) -> Optional[Dict[s
     if not isinstance(ds, list):
         return {"status": "REVIEW", "evidence": f"{TEP_DAC_TA_G6} không đọc được danh sách phân tích — không đo được"}
     sap = out_dir / str(dt.get("nguon_sap") or "")
+    import chay_sap_g6 as CS6  # noqa: PLC0415
+
     if dt.get("nguon_sap") and sap.is_file() and dt.get("sha256_sap") and \
-            hashlib.sha256(sap.read_bytes()).hexdigest() != dt["sha256_sap"]:
+            not CS6.sap_khop_bam(sap, str(dt["sha256_sap"])):
         return {"status": "REVIEW",
                 "evidence": f"SAP đã ĐỔI sau khi soạn {TEP_DAC_TA_G6} — danh sách phân tích độ nhạy chưa đối chiếu "
                             "được; soạn lại đặc tả, chạy lại chay_sap_g6"}

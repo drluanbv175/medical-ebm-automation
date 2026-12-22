@@ -570,6 +570,7 @@ LOAI_KET_CUC <- @@LOAI@@  # binary | continuous | ordinal | poisson_pr | auto (a
 THOI_GIAN <- @@THOI_GIAN@@
 BIEN_CO <- @@BIEN_CO@@
 CUM <- @@CUM@@
+CUM_THIEU_MA <- @@CUM_THIEU_MA@@  # SAP: người thiếu mã cụm là một cụm riêng ⇒ cho mỗi người một mã, như Python
 DON_VI_PHOI_NHIEM <- @@DON_VI@@  # --don-vi-phoi-nhiem của Python (mọi họ mô hình)
 TY_LE <- @@TY_LE@@  # Bảng 1b: cột tính tỷ lệ + KTC Wilson (--ty-le)
 NGUONG_TY_LE <- @@NGUONG_TY_LE@@  # --nguong-ty-le (sự kiện = giá trị ≥ ngưỡng); NA ⇒ cột 0/1
@@ -632,6 +633,12 @@ doc_nhu_pandas <- function(p) {
   d
 }
 D <- doc_nhu_pandas(DU_LIEU)
+
+if (identical(CUM_THIEU_MA, "cum_rieng") && !is.na(CUM)) {
+  .thieu <- is.na(D[[CUM]])
+  D[[CUM]] <- as.character(D[[CUM]])
+  D[[CUM]][.thieu] <- paste0("thieu_ma_", seq_len(sum(.thieu)))
+}
 
 KET <- list()
 LOI <- list()
@@ -973,7 +980,8 @@ if (MI_CO && co(KET_CUC) && co(NHOM)) {
     if (co(MI_BO_GHEP)) d0 <- d0[!is.na(d0[[MI_BO_GHEP]]), , drop = FALSE]
     pt <- MI_BIEN_PT[MI_BIEN_PT %in% names(d0)]
     khung_cot <- setdiff(pt, MI_THU_DONG)
-    # 23/11/2026: ghép cặp cá thể — biến dùng để ghép vào mô hình GÁN (Seaman & Keogh 2015), không vào mô hình phân tích
+    # biến dùng để ghép (23/11/2026, Seaman & Keogh 2015) và biến phụ trợ SAP §6 (22/12/2026) vào mô hình GÁN, không vào
+    # mô hình phân tích
     khung_cot <- c(khung_cot, setdiff(MI_BIEN_GHEP[MI_BIEN_GHEP %in% names(d0)], khung_cot))
     for (v in MI_THU_DONG) khung_cot <- c(khung_cot, setdiff(MI_NGUON[[v]], khung_cot))
     nhanh <- names(MI_NHANH)[names(MI_NHANH) %in% khung_cot]
@@ -999,6 +1007,14 @@ if (MI_CO && co(KET_CUC) && co(NHOM)) {
     # cụm) — xem tests/test_mi_pmm_do_phu_20261124.py.
     imp <- mice::mice(k, m = MI_M, method = "pmmboot", predictorMatrix = pred, maxit = 10, seed = MI_HAT,
                       printFlag = FALSE)
+    # mice tự bỏ biến dự báo hằng/gần trùng nhau (r > 0,99) — mô hình gán khi đó khác SAP và khác Python ⇒ phải nói ra
+    le <- imp$loggedEvents
+    if (!is.null(le) && nrow(le) > 0) {
+      bo_ten <- unique(unlist(strsplit(as.character(le$out), ", ", fixed = TRUE)))
+      bo_ten <- ifelse(bo_ten %in% an, names(an)[match(bo_ten, an)], bo_ten)
+      CANH_BAO <<- c(CANH_BAO, paste0("gán đa trị: mice bỏ biến khỏi mô hình gán (", paste(bo_ten, collapse = ", "),
+                                      ") — hằng hoặc gần trùng biến khác; so với Python có thể lệch"))
+    }
     bo <- lapply(seq_len(MI_M), function(i) {
       di <- d0
       ci <- mice::complete(imp, i)
@@ -1249,7 +1265,8 @@ def khoi_mi_r(tom: dict, d: Path, csv_p: Path) -> str:
         f"MI_MO_HINH <- {chuoi_r(mi['model'])}",
         f"MI_BIEN_PT <- {vec_r([b for b in bien if b])}",
         # 23/11/2026: gán đa trị ghép cặp — biến ghép (mô hình gán) + mã bộ ghép (mô hình có điều kiện)
-        f"MI_BIEN_GHEP <- {vec_r(list(mi.get('bien_ghep') or []))}",
+        # 22/12/2026: biến phụ trợ SAP §6 — cũng chỉ vào mô hình GÁN, không vào mô hình phân tích
+        f"MI_BIEN_GHEP <- {vec_r([*(mi.get('bien_ghep') or []), *(mi.get('bien_phu_tro') or [])])}",
         f"MI_BO_GHEP <- {gia_tri_r(mi.get('bo_ghep'))}",
         f"MI_PHAN_LOAI <- {vec_r(list((dt.get('hiep_bien_phan_loai') or {}).keys()))}",
         f"MI_THU_DONG <- {vec_r(thu_dong)}",
@@ -1282,6 +1299,7 @@ def sinh_script_r(
         "@@THOI_GIAN@@": gia_tri_r(dt.get("time")),
         "@@BIEN_CO@@": gia_tri_r(dt.get("event")),
         "@@CUM@@": gia_tri_r(dt.get("cot_cum")),
+        "@@CUM_THIEU_MA@@": gia_tri_r(dt.get("cum_thieu_ma") if dt.get("cot_cum") else None),
         "@@DON_VI@@": gia_tri_r(don_vi, so=True),
         "@@TY_LE@@": vec_r(dt.get("ty_le") or []),
         "@@NGUONG_TY_LE@@": gia_tri_r(dt.get("nguong_ty_le"), so=True),
@@ -2973,8 +2991,8 @@ def doi_chieu(tom: dict, r: dict) -> list[dict]:
 
 def _dac_ta_lech(dt_py: dict, dt_r: dict) -> list[str]:
     lech = []
-    for k in ("outcome", "group", "time", "event", "cot_cum", "loc", "nguong_ty_le", "kc_hieu_so", "bo_ghep",
-              "bien_ghep"):
+    for k in ("outcome", "group", "time", "event", "cot_cum", "cum_thieu_ma", "loc", "nguong_ty_le", "kc_hieu_so",
+              "bo_ghep", "bien_ghep"):
         if (dt_py.get(k) or None) != (dt_r.get(k) or None):
             lech.append(f"{k}: Python={dt_py.get(k)!r} · R={dt_r.get(k)!r}")
     if dt_py.get("ty_le") is not None and list(dt_py.get("ty_le") or []) != list(dt_r.get("ty_le") or []):
@@ -3296,9 +3314,31 @@ if (length(vi_pham) == 0) {
   f_loc <- stats::as.formula(paste(".y ~", if (length(loc_v)) paste(loc_v, collapse = " + ") else "1"))
   f_dn <- stats::as.formula(paste("~", paste(vv, collapse = " + ")))
   vx <- names(k$ten)[k$ten == x]
+  # Ô trống (22/12/2026, diễn tập C1a: không ai ở một khung giờ chấm mức 1): hệ số riêng của ĐÚNG mức × ngưỡng đó chạy
+  # ra vô cực và ma trận thông tin suy biến (mã 1 của clm), còn mọi hệ số khác vẫn đạt cực đại hợp lý — trùng
+  # VGAM::vglm tới 8 chữ số. Bản cũ dừng cả phân tích. Nay: hệ số ở ô trống = ±Inf (báo «không ước lượng được»),
+  # các hệ số còn lại giữ; suy biến KHÔNG do ô trống đếm được thì vẫn dừng.
+  o_vo_cuc <- function(dd) {
+    y <- as.integer(dd$.y)
+    ra <- c()
+    for (v in vv) {
+      z <- dd[[v]]
+      if (!all(z %in% c(0, 1))) next  # biến liên tục: không có ô để đếm
+      cung <- vv[vapply(k$ten[vv], goc, "") == goc(k$ten[[v]])]
+      nen <- rowSums(dd[, cung, drop = FALSE]) == 0  # mức tham chiếu của CÙNG biến gốc
+      for (j in seq_len(length(muc) - 1)) {
+        len <- c(sum(z == 1 & y <= j) == 0, sum(nen & y > j) == 0)    # đẩy hệ số Y > ngưỡng lên +Inf
+        xuong <- c(sum(z == 1 & y > j) == 0, sum(nen & y <= j) == 0)  # đẩy xuống -Inf
+        if (any(len) || any(xuong))
+          ra[paste0(k$ten[[v]], "@Y>", muc[j])] <- if (any(len) && any(xuong)) NA else if (any(len)) Inf else -Inf
+      }
+    }
+    ra
+  }
   uoc <- function(dd) {
     f <- ordinal::clm(f_loc, nominal = f_dn, data = dd, link = "logit")
-    if (f$convergence$code != 0) stop("không hội tụ")
+    vc <- o_vo_cuc(dd)
+    if (!(f$convergence$code == 0 || (f$convergence$code == 1 && length(vc) > 0))) stop("không hội tụ")
     a <- f$alpha
     ra <- c()
     if (!vx %in% vv) ra[paste0(x, "@chung")] <- f$beta[[vx]]  # phơi nhiễm không vi phạm: hệ số chung
@@ -3306,6 +3346,7 @@ if (length(vi_pham) == 0) {
       nh <- paste0(muc[j], "|", muc[j + 1], ".", v)
       ra[paste0(k$ten[[v]], "@Y>", muc[j])] <- -a[[nh]]
     }
+    ra[names(vc)] <- vc
     ra
   }
   goc_uoc <- uoc(k$df)
@@ -3323,8 +3364,13 @@ if (length(vi_pham) == 0) {
   }
   mau <- mau[stats::complete.cases(mau), , drop = FALSE]
   kq$theo_nguong <- lapply(stats::setNames(names(goc_uoc), names(goc_uoc)), function(t) {
-    ci <- stats::quantile(mau[, t], c(0.025, 0.975), names = FALSE)
-    list(or = exp(goc_uoc[[t]]), ci_95 = exp(ci), b = goc_uoc[[t]])
+    if (!is.finite(goc_uoc[[t]])) return(list(or = NULL, ci_95 = NULL, b = NULL, khong_uoc_luong = paste(
+      "ô trống: không có ca ở mức này (hoặc mức tham chiếu) nằm một phía của ngưỡng — hệ số vô hạn, không báo số")))
+    vo <- sum(is.infinite(mau[, t]))  # mẫu lặp có ô trống: xếp hạng ở đầu mút, không bỏ (bỏ làm KTC hẹp giả)
+    ci <- stats::quantile(mau[, t], c(0.025, 0.975), names = FALSE, type = if (vo > 0) 1 else 7)
+    c(list(or = exp(goc_uoc[[t]]), ci_95 = I(ifelse(is.finite(ci), exp(ci), NA)), b = goc_uoc[[t]]),
+      if (vo > 0) list(so_lap_vo_han = vo,
+                       ghi_chu = "đầu mút trống = vô hạn (mẫu lặp có ô trống được xếp hạng, không bỏ)"))
   })
   kq$bootstrap <- list(so_lap = CH$so_lap, hong = hong, dung = nrow(mau), hat_giong = CH$hat_giong,
                        cach = "bootstrap theo cụm (lấy lại bàn khám có hoàn lại), KTC bách phân vị")
@@ -3475,7 +3521,11 @@ if (can_svyolr) {
   fit <- survey::svyolr(stats::as.formula(paste(".y ~", paste(c(".x", CH$covariates), collapse = " + "))),
                         design = tk_du)
   hs <- coef(fit)[[".x"]]
-  se <- sqrt(diag(stats::vcov(fit)))[[".x"]]
+  # survey::svyolr trả ma trận phương sai KHÔNG tên khi có ca trọng số 0 (ca thiếu biến bị subset loại khỏi mô hình) ⇒
+  # gọi «.x» theo tên thì hỏng ở MỌI bộ dữ liệu có thiếu (22/12/2026, diễn tập C1a). Thứ tự cột: hệ số rồi ngưỡng.
+  V <- stats::vcov(fit)
+  if (is.null(rownames(V))) dimnames(V) <- rep(list(c(names(fit$coefficients), names(fit$zeta))), 2)
+  se <- sqrt(diag(V))[[".x"]]
   kq$svyolr <- c(mot_he_so(hs, se, Inf), list(n = sum(du), don_vi_phut = CH$x_don_vi,
                                                 ghi_chu = "survey::svyolr trên thiết kế chùm + hậu phân tầng"))
 }

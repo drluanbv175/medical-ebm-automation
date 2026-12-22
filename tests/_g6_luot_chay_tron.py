@@ -94,6 +94,7 @@ def ghi(d: Path, study: Optional[str] = None, phan_tich: Optional[list] = None, 
                       "tham_so": {"outcome": outcome}}]
     dt = {"nguon_sap": sap.name, "sha256_sap": CS6.sha256_tep(sap), "phan_tich": phan_tich}
     dt["nguoi_duyet"] = f"THONG_KE_VIEN:DO-GA:{datetime.now().date().isoformat()}:{CS6.dau_dac_ta(dt)}"
+    dong_dau_neo(d, study, dt)
     k = CS6.kiem_dac_ta(d, dt)
     assert not k["loi"] and k["duyet"] == "DA_DUYET", f"đặc tả đồ gá không hợp lệ: {k['loi'][:5]} · {k['duyet']}"
     (d / CS6.TEP_DAC_TA).write_text(json.dumps(dt, ensure_ascii=False), encoding="utf-8", newline="\n")
@@ -133,6 +134,19 @@ def ghi(d: Path, study: Optional[str] = None, phan_tich: Optional[list] = None, 
                                      newline="\n")
     ghi_bien_nhan_tai_chay(d)
     return dt
+
+
+def dong_dau_neo(d: Path, study: str, dt: dict) -> None:
+    """Tệp dấu neo xuyên cổng của đề tài thử (22/12/2026) — dựng bằng `neo_xuyen_cong.dau_hien_tai` trên SAP, đặc tả
+    và bộ biến hiện có, như sau khi đã soát từng phân tích. Ghi cả khi chưa có study_meta (test hay ghi meta SAU)."""
+    import hop_dong_sap as HD  # noqa: PLC0415
+    import neo_xuyen_cong as NXC  # noqa: PLC0415
+
+    hd = HD.doc_de_so(d, study)[0]
+    assert hd is not None, "đồ gá không đọc được SAP để đóng dấu neo"
+    nay = NXC.dau_hien_tai(d, study, dt, hd)
+    (d / NXC.ten_tep(study)).write_text(json.dumps({"schema": NXC.SCHEMA, "study": study, "dan_xuat": [], **nay},
+                                                   ensure_ascii=False), encoding="utf-8", newline="\n")
 
 
 def ghi_bien_nhan_tai_chay(d: Path) -> dict:
@@ -259,10 +273,12 @@ def tom_tat_chinh_thu(d: Path, study: str, tham_so: dict) -> dict:
 
 
 def phan_tich_chuoi_that(outcome: str = "primary_outcome", group: str = "exposure_var",
-                         bien_co_hiem: Optional[str] = "mo_ta_chinh_xac", so_bo_gan: int = 20) -> list:
+                         bien_co_hiem: Optional[str] = "mo_ta_chinh_xac", so_bo_gan: int = 20,
+                         bien_phu_tro: tuple = ("exposure",)) -> list:
     """Đặc tả phủ ĐỦ SAP khuôn run_g4_auto của chuỗi thử G0→G5 định lượng (rct/cohort/case_control): chính §4, nhóm con
     tiền định §7 (tuổi <65), ba phân tích độ nhạy §9 (định nghĩa thay thế · complete case vs MI với đúng m của §6 ·
-    theo đề cương). `bien_co_hiem` = phương pháp SAP §5 (None khi SAP không khai). kiem_dac_ta báo nếu SAP đổi khuôn."""
+    theo đề cương). `bien_co_hiem` = phương pháp SAP §5 (None khi SAP không khai); `bien_phu_tro` = biến SAP §6 đưa vào
+    mô hình gán mà mô hình phân tích chưa có. kiem_dac_ta báo nếu SAP đổi khuôn."""
     b = {"outcome": outcome, "group": group, **({"bien_co_hiem": bien_co_hiem} if bien_co_hiem else {})}
     return [{"id": "chinh", "vai": "chinh", "sap_muc": "§4", "mo_ta": "phân tích chính theo SAP §4",
              "tham_so": dict(b)},
@@ -271,7 +287,8 @@ def phan_tich_chuoi_that(outcome: str = "primary_outcome", group: str = "exposur
             {"id": "dn_thay_the", "vai": "do_nhay", "sap_muc": "§9", "mo_ta": "định nghĩa thay thế",
              "sap_neo": "Định nghĩa thay thế", "tham_so": dict(b)},
             {"id": "cc_vs_mi", "vai": "do_nhay", "sap_muc": "§9", "mo_ta": "complete case so với gán đa trị",
-             "sap_neo": "Complete case vs MI", "tham_so": dict(b, n_imputations=so_bo_gan)},
+             "sap_neo": "Complete case vs MI",
+             "tham_so": dict(b, n_imputations=so_bo_gan, bien_phu_tro_gan=list(bien_phu_tro))},
             {"id": "theo_de_cuong", "vai": "do_nhay", "sap_muc": "§9", "mo_ta": "độ nhạy theo đề cương",
              "sap_neo": "Đã xác định trong đề cương", "tham_so": dict(b)}]
 

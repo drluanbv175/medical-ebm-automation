@@ -2418,6 +2418,9 @@ def lenh_khoi_tao(args) -> int:
     for b in kh.bo_qua:
         print(f"   ⚪ không nhập tay: {b}")
     print(f"   Người quản lý dữ liệu: {args.quan_ly}. Khai người nhập: nguoi-them --vai nhap_lieu_1|nhap_lieu_2")
+    nhac = NLE._nhac_nguong(args.study)
+    if nhac:
+        print(f"   ⚠ {nhac}")
     print(QUY_TRACH)
     return MA_OK
 
@@ -2469,6 +2472,9 @@ def lenh_kiem_nhat_ky(args) -> int:
 
 def lenh_bao_cao_lech(args) -> int:
     kho = _mo_kho(args)
+    nhac = NLE._nhac_nguong(args.study)
+    if nhac:
+        raise TuChoi(f"chưa đo tỷ lệ lệch nhập kép: {nhac}")
     p = kho.ghi_bao_cao_lech()
     bc = kho.bao_cao_lech()
     print(f"Nhập kép: {bc['so_phieu_doi_chieu']} phiếu · {bc['so_o_so_sanh']} ô · {bc['so_o_lech']} ô lệch "

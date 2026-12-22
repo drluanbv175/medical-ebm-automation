@@ -213,8 +213,8 @@ def test_chay_sap_g6_tu_choi_phuong_phap_ngoai_pham_vi():
 def test_kiem_dac_ta_chay_sap_g6_goi_kiem_ngoai_pham_vi():
     """Lời gọi nằm TRONG đường `kiem` (đặc tả có SAP + hợp đồng hợp lệ) — không phải hàm mồ côi."""
     nguon = Path(CS6.__file__).read_text(encoding="utf-8")
-    dong = [d for d in nguon.splitlines() if "kiem_ngoai_pham_vi_sap(hd)" in d and not d.lstrip().startswith("#")]
-    assert dong == ["        loi += kiem_ngoai_pham_vi_sap(hd)"], dong
+    dong = [d for d in nguon.splitlines() if "+= kiem_ngoai_pham_vi_sap(" in d and not d.lstrip().startswith("#")]
+    assert dong == ["        loi += kiem_ngoai_pham_vi_sap(hd_so)"], dong
 
 
 # ───────────────────────────── (f) cổng G6-AUTO-09 ─────────────────────────────

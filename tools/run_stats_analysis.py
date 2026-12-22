@@ -1894,7 +1894,8 @@ NGUON_PMM = ("PMM kiểu 1 tham số bootstrap, k = 10 người cho chọn riên
 
 
 def _mi_ghep_cap(df: pd.DataFrame, outcome_col: str, predictors: list, bo_ghep: str, bien_ghep: list,
-                 n_imputations: int, bien_gia: dict | None = None, hat_giong: int = HAT_GIONG_MI) -> dict:
+                 n_imputations: int, bien_gia: dict | None = None, hat_giong: int = HAT_GIONG_MI,
+                 bien_phu_tro: list | None = None) -> dict:
     """Gán đa trị cho bệnh–chứng GHÉP CẶP CÁ THỂ (23/11/2026; Seaman & Keogh 2015, PMID 26237003 — cách thứ nhất, hiệu
     quả nhất trong mô phỏng của bài): mô hình gán theo phương trình nối tiếp (`BoGanPMM`, 24/11/2026: PMM kiểu 1 tham số
     bootstrap) cho từng biến thiếu, biến dự báo = tình trạng ca/chứng, phơi nhiễm, hiệp biến VÀ các biến dùng để ghép
@@ -1903,6 +1904,7 @@ def _mi_ghep_cap(df: pd.DataFrame, outcome_col: str, predictors: list, bo_ghep: 
     thông tin; gộp luật Rubin (`_gop_rubin`), KTC/p theo z. Mã bộ ghép không vào mô hình gán."""
     bien_gia = bien_gia or {}
     cot_gan = [outcome_col] + predictors + [b for b in bien_ghep if b not in predictors and b != outcome_col]
+    cot_gan += [b for b in bien_phu_tro or [] if b not in cot_gan]
     data = df[df[bo_ghep].notna()].reset_index(drop=True)
     khung = data[cot_gan].apply(pd.to_numeric, errors="coerce")
     if khung[outcome_col].isna().any():
@@ -2102,7 +2104,7 @@ def _gop_rubin(ds_he_so: list, ds_hiep_phuong_sai: list) -> tuple:
 
 def _mi_tu_lap(df: pd.DataFrame, outcome_col: str, predictors: list, outcome_type: str, poisson: bool,
                bien_gia: dict, cluster_col: str | None, n_imputations: int, gan_thu_dong,
-               hat_giong: int = HAT_GIONG_MI) -> dict:
+               hat_giong: int = HAT_GIONG_MI, bien_phu_tro: list | None = None) -> dict:
     """Bộ gán đa trị TỰ LẬP (22/11/2026) — dùng khi bộ MICE dựng sẵn của statsmodels không làm đúng được:
 
     (a) GÁN THEO NHÁNH: biến phân tích là biến phái sinh có cột nguồn chỉ áp cho nhóm con (Branching Logic REDCap,
@@ -2113,6 +2115,8 @@ def _mi_tu_lap(df: pd.DataFrame, outcome_col: str, predictors: list, outcome_typ
     (b) POISSON VỮNG THEO CỤM: mỗi bộ khớp GLM Poisson liên kết log với sai số chuẩn sandwich theo cụm (CR1), gộp Rubin;
         suy luận t(G−1) như mọi bảng hiệu chỉnh cụm khác (N11).
     (c) 24/11/2026: MỌI gán đa trị không ghép cặp đi qua bộ này (MICE dựng sẵn của statsmodels đã bỏ).
+    `bien_phu_tro` (22/12/2026): biến SAP §6 đưa vào mô hình GÁN ngoài biến của mô hình phân tích — làm biến dự báo cho
+    mọi cột được gán, KHÔNG vào mô hình phân tích.
     Gán: `BoGanPMM` (PMM kiểu 1 tham số bootstrap, k = 10 người cho chọn riêng từng ca, mỗi bộ một chuỗi độc lập —
     chú thích `K_NGUOI_CHO_PMM`). Gộp: luật Rubin (`_gop_rubin`; nguồn `NGUON_MI_TU_LAP`)."""
     import statsmodels.formula.api as smf  # noqa: PLC0415
@@ -2138,6 +2142,7 @@ def _mi_tu_lap(df: pd.DataFrame, outcome_col: str, predictors: list, outcome_typ
     if cot_ngay:
         raise LoiGanDaTri(f"cột nguồn là ngày ({', '.join(cot_ngay)}) — bộ gán chưa hỗ trợ gán cột ngày")
     khung_cot = [c for c in analysis_cols if c not in thu_dong]
+    khung_cot += [c for c in bien_phu_tro or [] if c not in analysis_cols]
     khung_cot += [c for v in thu_dong for c in nguon_cua[v] if c not in khung_cot]
     nhanh_khung = [c for c in khung_cot if c in nhanh]
     # biến điều kiện của nhánh còn thiếu cũng được gán (không thì không biết hàng có thuộc nhóm con hay không)
@@ -2271,7 +2276,8 @@ def multiple_imputation_model(df: pd.DataFrame, outcome_col: str, group_col: str
                                covariates: list, outcome_type: str = "auto",
                                n_imputations: int = 20, cluster_col: str | None = None,
                                bien_gia: dict | None = None, gan_thu_dong=None, bo_ghep: str | None = None,
-                               bien_ghep: list | None = None, hat_giong: int = HAT_GIONG_MI) -> dict:
+                               bien_ghep: list | None = None, hat_giong: int = HAT_GIONG_MI,
+                               bien_phu_tro: list | None = None) -> dict:
     """Multiple imputation THẬT (m=n_imputations mặc định 20, gộp theo luật Rubin) — vá 2026-07-15. 24/11/2026: bộ gán
     là `BoGanPMM` (PMM kiểu 1 tham số bootstrap, chú thích `K_NGUOI_CHO_PMM`) qua `_mi_tu_lap`/`_mi_ghep_cap`; hạt giống
     `hat_giong` (mặc định HAT_GIONG_MI) ⇒ chạy lại cho đúng cùng kết quả trên mọi máy. Các đoạn dưới nhắc MICEData/MICE
@@ -2300,7 +2306,10 @@ def multiple_imputation_model(df: pd.DataFrame, outcome_col: str, group_col: str
     F2 (14/11/2026): ``outcome_type="poisson_pr"`` ⇒ GLM Poisson liên kết log, SE vững HC0 trong MỖI lần fit, Rubin gộp
     (PR_adj). ``bien_gia`` (hiệp biến phân loại) ⇒ cột MÃ GỐC vào mô hình impute (pmm rút mã có thật — không impute rời
     từng biến giả, tránh hai biến giả cùng bằng 1) và mã hoá ``C()`` trong công thức phân tích; hệ số đổi tên về
-    ``<cột>_<mã>`` như mô hình complete-case."""
+    ``<cột>_<mã>`` như mô hình complete-case.
+
+    ``bien_phu_tro`` (22/12/2026): biến SAP §6 đưa vào mô hình GÁN ngoài biến của mô hình phân tích. Biến hằng hoặc
+    trống trong quần thể phân tích không mang thông tin ⇒ bỏ và ghi ở ``bien_phu_tro_bo``."""
     if not HAS_STATSMODELS:
         return {
             "error": "statsmodels chưa cài. Chạy: pip install statsmodels",
@@ -2347,6 +2356,16 @@ def multiple_imputation_model(df: pd.DataFrame, outcome_col: str, group_col: str
                       f"đã dùng toàn bộ {n_total} quan sát.",
         }
 
+    phu_tro, phu_tro_bo = [], []
+    for c in dict.fromkeys(bien_phu_tro or []):
+        if c in analysis_cols:
+            continue  # đã là biến của mô hình phân tích ⇒ đã ở trong mô hình gán
+        if c not in df.columns:
+            return {"error": f"biến phụ trợ của mô hình gán đa trị «{c}» không có trong dữ liệu"}
+        (phu_tro if pd.to_numeric(df[c], errors="coerce").nunique() > 1 else phu_tro_bo).append(c)
+    gan_them = {**({"bien_phu_tro": phu_tro} if phu_tro else {}),
+                **({"bien_phu_tro_bo": phu_tro_bo} if phu_tro_bo else {})}
+
     # 23/11/2026: bệnh–chứng ghép cặp cá thể ⇒ gán đa trị giữ cấu trúc ghép (mô hình gán gồm ca/chứng + biến ghép,
     # Seaman & Keogh 2015) và mô hình phân tích trong từng bộ là hồi quy logistic CÓ ĐIỀU KIỆN theo bộ ghép, gộp Rubin
     if bo_ghep:
@@ -2354,14 +2373,14 @@ def multiple_imputation_model(df: pd.DataFrame, outcome_col: str, group_col: str
             return {"error": LOI_MI_THIEU_BIEN_GHEP, "n_imputations": n_imputations}
         try:
             kq_dk = _mi_ghep_cap(df, outcome_col, predictors, bo_ghep, list(bien_ghep), int(n_imputations), bien_gia,
-                                 hat_giong)
+                                 hat_giong, phu_tro)
         except LoiGanDaTri as e:
             return {"error": f"gán đa trị cho dữ liệu ghép cặp không chạy được: {e}"}
         except Exception as e:  # noqa: BLE001 — lỗi khớp mô hình ⇒ báo, không sập lượt phân tích
             return {"error": f"{type(e).__name__}: {e}", "note": "[CẦN BIOSTATISTICIAN — MI không hội tụ]"}
         return {"model": "logistic_dk_mi", "n_imputations": n_imputations, "n_total": n_total,
                 "n_complete_case": n_complete, "n_missing_rows": n_missing_rows,
-                "pct_missing_rows": round(n_missing_rows / n_total * 100, 1), **kq_dk}
+                "pct_missing_rows": round(n_missing_rows / n_total * 100, 1), **gan_them, **kq_dk}
 
     # 24/11/2026: MỌI gán đa trị không ghép cặp đi qua bộ máy TỰ LẬP (`_mi_tu_lap`, bộ gán `BoGanPMM`) — gán theo
     # nhánh, Poisson theo cụm và mọi trường hợp còn lại. MICE dựng sẵn của statsmodels (impute_pmm) đã bỏ vì kết quả
@@ -2372,7 +2391,7 @@ def multiple_imputation_model(df: pd.DataFrame, outcome_col: str, group_col: str
                 "note": "[CẦN THỐNG KÊ VIÊN]"}
     try:
         kq_tl = _mi_tu_lap(df, outcome_col, predictors, outcome_type, poisson, bien_gia, cluster_col,
-                           n_imputations, gan_thu_dong, hat_giong)
+                           n_imputations, gan_thu_dong, hat_giong, phu_tro)
     except LoiGanDaTri as e:
         return {"error": f"gán đa trị tự lập không chạy được: {e}"}
     except Exception as e:  # noqa: BLE001 — lỗi khớp mô hình ⇒ báo, không sập lượt phân tích
@@ -2381,7 +2400,7 @@ def multiple_imputation_model(df: pd.DataFrame, outcome_col: str, group_col: str
         "logistic_mi" if outcome_type == "binary" else "linear_mi")
     out_tl = {"model": ten_mo_hinh, "n_imputations": n_imputations, "n_total": n_total,
               "n_complete_case": n_complete, "n_missing_rows": n_missing_rows,
-              "pct_missing_rows": round(n_missing_rows / n_total * 100, 1), **kq_tl}
+              "pct_missing_rows": round(n_missing_rows / n_total * 100, 1), **gan_them, **kq_tl}
     if cluster_col:
         out_tl.update(cov_type="cluster", cluster={"cot": cluster_col, "so_cum": so_cum_tl},
                       canh_bao=[_ghi_chu_so_cum(so_cum_tl)])
@@ -3455,6 +3474,11 @@ def format_mi_text(mi: dict, mv: dict = None) -> str:
         if mi.get("loai_thieu_ma_cum"):
             lines.append(f"  Loại {mi['loai_thieu_ma_cum']} hàng thiếu mã cụm trước khi impute.")
     lines += [f"  ⚠ {c}" for c in mi.get("canh_bao", [])]
+    if mi.get("bien_phu_tro"):
+        lines.append(f"  Biến phụ trợ của mô hình gán (không vào mô hình phân tích): {', '.join(mi['bien_phu_tro'])}")
+    if mi.get("bien_phu_tro_bo"):
+        lines.append(f"  Biến phụ trợ không mang thông tin (một giá trị hoặc trống), không dùng: "
+                     f"{', '.join(mi['bien_phu_tro_bo'])}")
     gn = mi.get("gan_theo_nhanh") or {}
     for v, tt in (gn.get("bien") or {}).items():
         ma = ", ".join(f"mã {k}: {n}" for k, n in sorted(tt.get("ma_da_gan", {}).items()))
@@ -3928,6 +3952,13 @@ def main():
                         help="Biến DÙNG ĐỂ GHÉP (vd gioi,tuoi) của bệnh–chứng ghép cặp cá thể — biến dự báo của mô "
                              "hình gán đa trị cùng tình trạng ca/chứng (Seaman & Keogh 2015, PMID 26237003). "
                              "23/11/2026")
+    parser.add_argument("--bien-phu-tro-gan", default="",
+                        help="Biến SAP §6 đưa vào mô hình GÁN đa trị ngoài biến của mô hình phân tích, cách nhau dấu "
+                             "phẩy (vd vao_truoc_0107). 22/12/2026")
+    parser.add_argument("--quy-tac-cum", default="",
+                        help="Quy tắc cụm định trước của SAP §5, JSON {toi_thieu, ty_le_lon_nhat, thieu_ma} — ít cụm "
+                             "hoặc một cụm áp đảo ⇒ sai số vững cấp người bệnh; thieu_ma = cum_rieng ⇒ người thiếu mã "
+                             "cụm là một cụm riêng. Cần --cot-cum. 22/12/2026")
     parser.add_argument("--bo-ghep", default="",
                         help="Cột MÃ BỘ GHÉP của bệnh–chứng ghép cặp cá thể (SAP §4 «logistic có điều kiện») ⇒ mô hình "
                              "đa biến là hồi quy logistic có điều kiện theo bộ ghép. 23/11/2026")
@@ -4188,12 +4219,28 @@ def main():
     df = load_data(args.data)
 
     covariates = [c.strip() for c in args.covariates.split(",") if c.strip()]
+    bien_phu_tro = [c.strip() for c in (args.bien_phu_tro_gan or "").split(",") if c.strip()]
+    quy_tac_cum = {}
+    if (args.quy_tac_cum or "").strip():
+        import phan_tich_sap_bo_sung as PSB  # noqa: PLC0415
+
+        try:
+            quy_tac_cum = json.loads(args.quy_tac_cum)
+            loi_qt = PSB.kiem_quy_tac_cum(quy_tac_cum, "--quy-tac-cum")
+        except ValueError as e:
+            loi_qt = [f"--quy-tac-cum không phải JSON hợp lệ ({e})"]
+        if not (args.cot_cum or "").strip():
+            loi_qt.append("--quy-tac-cum chỉ dùng kèm --cot-cum")
+        if loi_qt:
+            print("✗ DỪNG: " + "; ".join(loi_qt))
+            sys.exit(1)
 
     # 1b. BIẾN PHÁI SINH (F1, 14/11/2026 — bác sĩ chọn «biến phái sinh tự động»): biến mà đặc tả dùng tới nhưng dữ liệu
     # khoá không có, có công thức trong exports/<mã>/_bien-phai-sinh.csv ⇒ tính TẤT ĐỊNH ngay đây (dữ liệu khoá không
     # đổi, lượt sau tính lại ra đúng số). Công thức dùng tới chưa được thống kê viên/PI duyệt ⇒ DỪNG (đề tài giả lập:
     # cảnh báo). Trước bản vá: kết cục chính phái sinh (vd `xn_du` của BTM) không tồn tại ⇒ phân tích không chạy được.
     can_phai_sinh = [args.outcome, args.group, args.time, args.event, args.cot_cum, *covariates, *(args.ty_le or []),
+                     *bien_phu_tro,
                      *[v.strip() for v in args.vars.split(",") if v.strip()]]  # fmt: skip
     if args.loc.strip():  # F3: biến phái sinh mà biểu thức lọc dùng cũng phải tính (và đã duyệt)
         try:
@@ -4262,6 +4309,9 @@ def main():
     if [c for c in bien_ghep if c not in df.columns]:
         print(f"✗ DỪNG: --bien-ghep {[c for c in bien_ghep if c not in df.columns]} không có trong dữ liệu.")
         sys.exit(1)
+    if [c for c in bien_phu_tro if c not in df.columns]:
+        print(f"✗ DỪNG: --bien-phu-tro-gan {[c for c in bien_phu_tro if c not in df.columns]} không có trong dữ liệu.")
+        sys.exit(1)
     ten_bien_gia = {t for v in bien_gia.values() for t in v["ten"]}
     if bien_gia:
         print("✓ Hiệp biến phân loại (biến giả, tham chiếu = mã nhỏ nhất): " + "; ".join(
@@ -4320,6 +4370,7 @@ def main():
         "bo_ghep": (args.bo_ghep or "").strip() or None,  # 23/11/2026: mã bộ ghép ⇒ logistic có điều kiện
         # 23/11/2026: biến dùng để ghép — vào mô hình GÁN (không vào mô hình có điều kiện)
         "bien_ghep": [c.strip() for c in (args.bien_ghep or "").split(",") if c.strip()],
+        **({"bien_phu_tro_gan": bien_phu_tro} if bien_phu_tro else {}),  # 22/12/2026, SAP §6: chỉ vào mô hình GÁN
     }
     if args.loc.strip():
         summary["loc"] = {"bieu_thuc": args.loc.strip(), "n_truoc": n_truoc_loc, "n_sau": len(df)}
@@ -4395,13 +4446,22 @@ def main():
     if cot_cum and cot_cum not in df.columns:
         print(f"✗ DỪNG: không có cột cụm «{cot_cum}» trong dữ liệu.")
         sys.exit(1)
-    if cot_cum and args.outcome and args.outcome in df.columns:
-        ic = icc_cum(df, args.outcome, cot_cum)
+    cot_cum_khai = cot_cum
+    if cot_cum and quy_tac_cum:  # 22/12/2026: quyết định MỘT lần trên quần thể phân tích, trước khi bỏ ca thiếu
+        df, cot_cum, nk_cum = PSB.ap_quy_tac_cum(df, cot_cum, quy_tac_cum)
+        summary["quy_tac_cum"] = nk_cum
+        # cầu nối SPSS/R chạy ĐÚNG cột cụm hiệu lực và cho người thiếu mã một cụm riêng y hệt
+        summary["dac_ta_phan_tich"]["cot_cum"] = cot_cum
+        if cot_cum and nk_cum["so_thieu_ma"] and quy_tac_cum.get("thieu_ma"):
+            summary["dac_ta_phan_tich"]["cum_thieu_ma"] = quy_tac_cum["thieu_ma"]
+        print(f"{'⚠' if nk_cum['kich_hoat'] else '✓'} {PSB.dong_quy_tac_cum(nk_cum)}")
+    if cot_cum_khai and args.outcome and args.outcome in df.columns:
+        ic = icc_cum(df, args.outcome, cot_cum_khai)
         summary["icc_cluster"] = ic
         (prefix.parent / f"{args.gate}_icc_cluster.txt").write_text(format_icc_text(ic), encoding="utf-8",
                                                                      newline="\n")
-        print(f"✓ ICC theo cụm «{cot_cum}»: {ic.get('icc', ic.get('error'))}")
-        if args.outcome_type != "ordinal":
+        print(f"✓ ICC theo cụm «{cot_cum_khai}»: {ic.get('icc', ic.get('error'))}")
+        if cot_cum and args.outcome_type != "ordinal":
             print("⚠ --cot-cum: Bảng 2 có thêm dòng ước lượng thô hiệu chỉnh cụm; Bảng 4 (đa biến) và Bảng 5 (MI) "
                   "dùng SE hiệu chỉnh cụm; p Chi-square/t-test của Bảng 2 vẫn giả định độc lập — không dùng làm "
                   "kết quả chính [CẦN THỐNG KÊ VIÊN].")
@@ -4572,7 +4632,8 @@ def main():
                                  "trực tiếp")
         mi = multiple_imputation_model(df, args.outcome, args.group, covariates,
                                         args.outcome_type, args.n_imputations, cot_cum, bien_gia, gan_thu_dong,
-                                        bo_ghep=bo_ghep, bien_ghep=bien_ghep, hat_giong=args.hat_giong)
+                                        bo_ghep=bo_ghep, bien_ghep=bien_ghep, hat_giong=args.hat_giong,
+                                        bien_phu_tro=bien_phu_tro)
         if ly_do_khong_nhanh and not mi.get("skipped"):
             mi.setdefault("canh_bao", []).append(ly_do_khong_nhanh)
         summary["multiple_imputation"] = mi

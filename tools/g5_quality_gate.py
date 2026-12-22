@@ -26,6 +26,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Mapping, Optional
 
+import clean_research_dataset as CRD
 import gate_contract as GC
 import hien_chuong_dmc as DMC
 import import_real_dataset as RDI
@@ -408,6 +409,16 @@ def _read_redcap_dictionary(path: Path) -> Dict[str, Any]:
                 ma = lua.split(",", 1)[0].strip()
                 if re.fullmatch(r"[A-Za-z0-9_-]+", ma):
                     export_names.append(f"{ten}___{ma}")
+    # 22/12/2026 (diễn tập form lặp BTM): bộ dữ liệu khoá là bảng RỘNG sau xoay ⇒ cột ảo của biểu mẫu lặp là «có khai»,
+    # trường gốc dạng dài không đòi có mặt — cùng một cách mở rộng với bộ làm sạch và bộ khoá.
+    if (Path(path).parent / CRD.TEP_NHOM_LAP).is_file():
+        luat = CRD._load_dictionary(Path(path))
+        if luat.get("blocker"):
+            issues.append(str(luat["blocker"]))
+        chi_dai = {r["name"] for r in luat["variables"] if r.get("chi_dang_dai")}
+        ao = [r for r in luat["variables"] if r.get("o_lap")]
+        export_names += [r["name"] for r in ao]
+        required_names = [n for n in required_names if n not in chi_dai] + [r["name"] for r in ao if r.get("required")]
     return {
         "rows": len(rows),
         "names": names,
@@ -670,11 +681,19 @@ def dmp_chua_hoan_tat_khi_khoa(dmp_text: str) -> list:
     return ly_do
 
 
+# Nhãn NGƯỜI LÀM ở đầu một việc của danh sách DMP: «- [x] **[CẦN BÁC SĨ + ĐỘI NC]** Thu thập dữ liệu thật…».
+_VIEC_DA_DANH_DAU_RE = re.compile(r"^(\s*[-*]\s+\[[xX]\]\s+)\*\*\[CẦN BÁC SĨ[^\]\n]*\]\*\*(?=\s+\S)", re.M)
+
+
 def dmp_o_trong_muc_song(dmp_text: str) -> list:
-    """Dòng còn ô trống NGOÀI mục khoá CSDL (mục «sống» — lưu đồ N, ngưỡng thiếu…) — chỉ REVIEW sau khi khoá."""
+    """Dòng còn ô trống NGOÀI mục khoá CSDL (mục «sống» — lưu đồ N, ngưỡng thiếu…) — chỉ REVIEW sau khi khoá.
+
+    22/12/2026 (diễn tập G5 đúng bộ biến C1a/BTM): việc trong danh sách ĐÃ ĐÁNH DẤU XONG thì nhãn «[CẦN BÁC SĨ]» đứng
+    đầu dòng là tên người làm, không phải ô trống — bản cũ vẫn đếm nên G5 không bao giờ tới lượt ký dù mọi việc đã xong.
+    Ô trống nằm trong phần chữ của việc đó, và việc CHƯA đánh dấu, vẫn bị đếm."""
     khoi = _dmp_khoi_khoa(dmp_text)
     phan_con_lai = dmp_text.replace(khoi, "") if khoi else dmp_text
-    return PC.dong_con_trong(phan_con_lai)
+    return PC.dong_con_trong(_VIEC_DA_DANH_DAU_RE.sub(r"\1", phan_con_lai))
 
 
 def _moc_utc(value: Any) -> Optional[datetime]:
@@ -944,6 +963,21 @@ def nguong_sai_nhap_lieu(meta: Optional[Mapping[str, Any]]) -> Dict[str, Any]:
     if luc is None:
         return {"ty_le": None, "luc": None, "loi": "nguong_sai_nhap_lieu.khai_luc không đọc được (ISO 8601)"}
     return {"ty_le": tl, "luc": luc, "loi": ""}
+
+
+def nhac_khai_nguong(study: str, out_dir: Path) -> str:
+    """Câu nhắc khai ngưỡng sai nhập liệu TRƯỚC khi đo; rỗng = đã khai hợp lệ hoặc thư mục chưa có `study_meta.json`.
+
+    22/12/2026 (diễn tập G5 đúng bộ biến): không công cụ nhập liệu nào nhắc ⇒ người dùng nhập kép, đo xong mới gặp
+    G5-AUTO-14, mà ngưỡng khai SAU khi thấy số đo lại bị chính tiêu chí đó chặn — không còn đường sửa hợp lệ."""
+    p = Path(out_dir) / "study_meta.json"
+    if not p.is_file():
+        return ""
+    loi = nguong_sai_nhap_lieu(_read_json(p))["loi"]
+    return "" if not loi else (
+        f"{loi} — ngưỡng phải khai TRƯỚC lần so nhập kép đầu tiên (G5-AUTO-14 chặn ngưỡng khai sau khi thấy số đo). "
+        f"Người quản lý dữ liệu khai trong exports/{study}/study_meta.json: gate_params.G5.nguong_sai_nhap_lieu = "
+        '{"ty_le_toi_da": <tỷ lệ ô sai tối đa, 0 < x ≤ 0.05>, "khai_luc": "<thời điểm ISO>", "can_cu": "<mục DMP>"}')
 
 
 def so_do_sai_nhap_lieu(out_dir: Path, sdv: Mapping[str, Any]) -> Optional[Dict[str, Any]]:

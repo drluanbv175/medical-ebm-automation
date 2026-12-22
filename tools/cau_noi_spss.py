@@ -2183,6 +2183,8 @@ def dac_ta(args) -> dict:
         else None
     dt["bo_ghep"] = tom.get("bo_ghep")  # 23/11/2026: mã bộ ghép ⇒ logistic có điều kiện (COXREG theo STRATA)
     dt["bien_ghep"] = list(tom.get("bien_ghep") or []) or None  # biến dùng để ghép (mô hình gán đa trị)
+    # 22/12/2026: SAP cho người thiếu mã cụm một cụm riêng ⇒ SPSS/R cho mỗi người một mã, như Python
+    dt["cum_thieu_ma"] = tom.get("cum_thieu_ma") if dt.get("cot_cum") else None
     pl = dt["hiep_bien_phan_loai"]
     dt["covariates_mo_hinh"] = [t for c in dt["covariates"] for t in (pl[c]["ten"] if c in pl else [c])]
     # OR theo MỖI k đơn vị phơi nhiễm (C1a: mỗi 15 phút chờ) — thiếu thì SPSS tính theo mỗi phút ⇒ «lệch» giả
@@ -2213,6 +2215,23 @@ def dac_ta(args) -> dict:
     return dt
 
 
+def cum_rieng_spss(cum: str | None, dt: dict, so: dict[str, bool]) -> tuple[str | None, list[str]]:
+    """Biến cụm dùng trong lệnh SPSS + lệnh tạo nó: người thiếu mã cụm nhận mã riêng khi SAP định «thiếu mã là một cụm
+    riêng» (`dt["cum_thieu_ma"]`); không thì giữ nguyên biến gốc."""
+    if not cum or dt.get("cum_thieu_ma") != "cum_rieng":
+        return cum, []
+    moi = chuan_ten(f"{cum[:50]}_rieng")
+    while moi.upper() in {t.upper() for t in so}:
+        moi = chuan_ten(moi + "_")
+    if so.get(cum):
+        lenh = [f"COMPUTE {moi} = {cum}.", f"IF (MISSING({cum})) {moi} = -1000000 - $CASENUM."]
+    else:
+        lenh = [f"STRING {moi} (A64).", f"COMPUTE {moi} = {cum}.",
+                f"IF (RTRIM({cum}) = '') {moi} = CONCAT('thieu_ma_', LTRIM(STRING($CASENUM, F8.0)))."]
+    so[moi] = bool(so.get(cum))
+    return moi, [*lenh, f"VARIABLE LABELS {moi} {chuoi_spss(f'{cum}: người thiếu mã là một cụm riêng (SAP)')}."]
+
+
 def cu_phap_phan_tich(
     study: str,
     man: dict,
@@ -2237,6 +2256,8 @@ def cu_phap_phan_tich(
     y, g, t, e, cum = ten(dt["outcome"]), ten(dt["group"]), ten(dt["time"]), ten(dt["event"]), ten(dt["cot_cum"])
     cov = [ten(c) for c in (dt.get("covariates_mo_hinh") or dt["covariates"])]
     so = {b["ten"]: b["so"] for b in man["bien"]}
+    cum_goc = cum
+    cum, lenh_cum = cum_rieng_spss(cum, dt, so)
     if dt.get("ty_le"):
         trung = sorted(b["ten"] for b in man["bien"] if b["ten"].lower() in _BIEN_TAM_TY_LE)
         if trung:
@@ -2256,6 +2277,7 @@ def cu_phap_phan_tich(
         *([man["khoi_phai_sinh"].rstrip("\n")] if man.get("khoi_phai_sinh") else []),
         *([man["khoi_loc"].rstrip("\n")] if man.get("khoi_loc") else []),
         *([man["khoi_bien_gia"]] if man.get("khoi_bien_gia") else []),
+        *lenh_cum,
         f"OMS /SELECT ALL /DESTINATION FORMAT=SPV OUTFILE={dd_spss(thu_muc_kq / (study + '_phan_tich.spv'))}"
         " /TAG='ebm_spv'.",
     ]
@@ -2287,7 +2309,7 @@ def cu_phap_phan_tich(
         return [v for v in ds if so.get(v)], [v for v in ds if not so.get(v)]
 
     # Bảng 1
-    loai_tru = {x for x in (y, g, t, e, cum) if x}
+    loai_tru = {x for x in (y, g, t, e, cum_goc) if x}
     b1 = [ten(c) for c in bien_bang1] if bien_bang1 else [b["ten"] for b in man["bien"] if b["ten"] not in loai_tru]
     lt = [v for v in b1 if bien_ten(man, v).get("muc_do") == "SCALE" and so.get(v)]
     pl = [v for v in b1 if v not in lt and bien_ten(man, v).get("muc") is not None]
@@ -3554,7 +3576,7 @@ def doi_chieu(tom: dict, kq: dict) -> list[dict]:
 def lech_dac_ta(dt_spss: dict, dt_py: dict, tom: dict) -> list[str]:
     """Đặc tả SPSS đã chạy khác đặc tả Python ở đâu (rỗng = trùng)."""
     ra = []
-    for k in ("outcome", "group", "time", "event", "cot_cum", "loc", "nguong_ty_le"):
+    for k in ("outcome", "group", "time", "event", "cot_cum", "cum_thieu_ma", "loc", "nguong_ty_le"):
         if (dt_spss.get(k) or None) != (dt_py.get(k) or None):
             ra.append(f"{k}: SPSS {dt_spss.get(k)!r} · Python {dt_py.get(k)!r}")
     if dt_py.get("ty_le") is not None and list(dt_spss.get("ty_le") or []) != list(dt_py.get("ty_le") or []):
@@ -3863,6 +3885,7 @@ def cu_phap_bo_sung(
     if trung:
         raise TuChoi(f"biến trong .sav trùng tiền tố biến tạm của cầu nối (ebm_…): {', '.join(trung)} — đổi tên trước")
     y, g, cum = ten(dt.get("outcome")), ten(dt.get("group")), ten(dt.get("cot_cum"))
+    cum, lenh_cum = cum_rieng_spss(cum, dt, so)
     cov = [ten(c) for c in (dt.get("covariates_mo_hinh") or dt.get("covariates") or [])]
     loai = dt.get("outcome_type") or "auto"
     muc_y = bien[dt["outcome"]].get("muc") if y else None
@@ -3879,6 +3902,7 @@ def cu_phap_bo_sung(
         *([man["khoi_phai_sinh"].rstrip("\n")] if man.get("khoi_phai_sinh") else []),
         *([man["khoi_loc"].rstrip("\n")] if man.get("khoi_loc") else []),
         *([man["khoi_bien_gia"]] if man.get("khoi_bien_gia") else []),
+        *lenh_cum,
         f"OMS /SELECT ALL /DESTINATION FORMAT=SPV OUTFILE={dd_spss(thu_muc_kq / (study + '_phan_tich_bo_sung.spv'))}"
         " /TAG='ebm_spv_bs'.",
     ]
@@ -4285,7 +4309,9 @@ if (!is.null(P$trong_so)) ra$trong_so <- tryCatch({
     f <- stats::as.formula(paste(".yo ~", paste(c(".pn", sprintf("`%s`", hb)), collapse = " + ")))
     tt <- function(tk) {
       fit <- svyolr(f, design = tk)
-      est <- coef(fit); se <- sqrt(diag(stats::vcov(fit)))
+      V <- stats::vcov(fit)  # không tên khi có ca trọng số 0 (survey::svyolr) — đặt lại: hệ số rồi ngưỡng
+      if (is.null(rownames(V))) dimnames(V) <- rep(list(c(names(fit$coefficients), names(fit$zeta))), 2)
+      est <- coef(fit); se <- sqrt(diag(V))
       names(est)[names(est) == ".pn"] <- ts$phoi_nhiem; names(se)[names(se) == ".pn"] <- ts$phoi_nhiem
       hs_ra(est, se, c(ts$phoi_nhiem, hb))
     }

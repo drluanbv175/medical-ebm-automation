@@ -697,6 +697,25 @@ def _alpha_khong_ap_dung(add, thu_muc: Path, hd_nd: dict, art: str) -> None:
                                 "suy đoán hộ)")
 
 
+def _la_gia_tri_tung_lan_do(thu_muc: Path, ten: str, art_bd: str) -> bool:
+    """`ten` là công thức cho TỪNG LẦN ĐO (`lap_k` ở _bien-phai-sinh.csv, vd `egfr_k` ⇒ egfr_1…egfr_12), không phải
+    kết cục của một người, và có biến mức người dựng từ nó đang nằm trong script. 22/12/2026 (diễn tập BTM): dòng «Đơn
+    vị / ngưỡng» của SAP §2 nhắc `egfr_k` ⇒ cổng tưởng một kết cục bị bỏ. Không có biến mức người nào ⇒ vẫn là vắng."""
+    import bien_phai_sinh as BPS  # noqa: PLC0415 — chỉ cần khi có tên vắng
+
+    try:
+        bien = BPS.doc_dac_ta(Path(thu_muc))
+    except (BPS.TuChoi, BPS.LoiCongThuc, OSError, ValueError):
+        return False
+    goc = _bo_dau(ten)
+    cong_thuc = {b.goc: b for b in bien if b.lap_k and _bo_dau(b.goc) == goc}
+    if not cong_thuc:
+        return False
+    # «egfr_k» ⇒ mẫu ô «egfr_{k}» trong công thức của biến mức người
+    mau = re.compile("[\"']" + re.escape(re.sub(r"_k(?=_|$)", "_{k}", next(iter(cong_thuc)), count=1)) + "[\"']")
+    return any(not b.lap_k and mau.search(b.cong_thuc) and _bo_dau(b.goc) in art_bd for b in bien)
+
+
 def _nhom_con_trong_script(noi_dung: str) -> list[tuple[str, bool]]:
     """[(tên biến nhóm con, đã dán nhãn post-hoc CÙNG khối)] trong một script (VÁ 04/10/2026, G6-03).
 
@@ -1102,6 +1121,7 @@ def evaluate_study(study: str, out_dir: Path | None = None, write: bool = True,
     kc_chinh = kc_sap.get("bien_chinh")
     bien_kc = str((cp.get("variables_detected") or {}).get("outcome") or "").strip().lower()
     vang = sorted(t for t in ten_kc | ({kc_chinh} if kc_chinh else set()) if _bo_dau(t) not in art_bd)
+    vang = [t for t in vang if t == kc_chinh or not _la_gia_tri_tung_lan_do(thu_muc, t, art_bd)]
     if loi_hop_dong:
         add("G6-AUTO-04", None, "chưa đối chiếu được kết cục SAP §2 — hợp đồng SAP máy đọc không dùng được")
         trang_thai = _DRAFT

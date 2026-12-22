@@ -53,6 +53,7 @@ import argparse
 import hashlib
 import json
 import re
+import subprocess
 import sys
 import unicodedata
 from datetime import date
@@ -2058,7 +2059,8 @@ def chung_minh_suy_tu_ban_ky(out_dir: Path, study: str, goc_so_cai: Optional[Pat
              else "sổ cái không có phê duyệt G4 trùng nội dung SAP hiện tại")
     return (f"{ten_tep(study)} khai «suy từ bản ký» nhưng không chứng minh được SAP hiện tại đã ký G4 ({ly_do}) — "
             "CHƯA ĐO ĐƯỢC tính hợp lệ nên không dùng; lập lại bằng `python3 tools/hop_dong_sap.py ghi --study "
-            f"{study}` khi sổ cái đã có bản ghi (ở worktree: thêm --goc-so-cai <gốc repo cây chính>, chỉ đọc)")
+            f"{study}` (cần sổ cái có bản ghi, hoặc chứng minh được đề tài chưa ký lần nào; ở worktree: thêm "
+            "--goc-so-cai <gốc repo cây chính>, chỉ đọc)")
 
 
 def doc(out_dir: Path, study: str, goc_so_cai: Optional[Path] = None) -> Tuple[Optional[Dict[str, Any]], List[str]]:
@@ -2104,6 +2106,26 @@ def doc_hop_le(out_dir: Path, study: str, goc_so_cai: Optional[Path] = None) -> 
     """Hợp đồng nếu HỢP LỆ, ngược lại None (nơi tiêu thụ báo lỗi qua `doc`)."""
     hd, loi = doc(out_dir, study, goc_so_cai)
     return hd if hd is not None and not loi else None
+
+
+def doc_de_so(out_dir: Path, study: str, goc_so_cai: Optional[Path] = None
+              ) -> Tuple[Optional[Dict[str, Any]], List[str]]:
+    """(hợp đồng để SO, lỗi hợp đồng). Hợp đồng hợp lệ ⇒ như `doc`. Hợp đồng thiếu/cũ/lệch mà văn bản SAP còn đọc được
+    ⇒ hợp đồng TẠM lập trong bộ nhớ từ chính SAP hiện tại (khoá `tam`), kèm NGUYÊN các lỗi của `doc`.
+
+    22/12/2026 (bác sĩ: «đặc tả BTM lệch kế hoạch phân tích vấn đề này hay xảy ra mặc dù đã xây dựng và báo cáo tất cả
+    vấn đề phải đồng bộ xuyên cổng»): SAP BTM sửa 19/12, hợp đồng chưa lập lại được ⇒ `chay_sap_g6 kiem` và các trục
+    xuyên cổng coi như «không có hợp đồng» và BỎ QUA ÂM THẦM mọi phép so với SAP — lệch mới bị một dòng đỏ cũ che mất.
+    «Không dùng được hợp đồng» không phải là «không so được»: phép SO đọc SAP hiện tại, còn quyền CHẠY/KÝ vẫn đòi hợp
+    đồng hợp lệ (nơi gọi phải giữ lỗi trả về; bản tạm không bao giờ là bằng chứng hợp lệ)."""
+    hd, loi = doc(out_dir, study, goc_so_cai)
+    if hd is not None and not loi:
+        return hd, []
+    try:
+        sap_text = (Path(out_dir) / ten_sap(study)).read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError):
+        return None, loi
+    return {**lap(sap_text, study, out_dir, NGUON_SINH), "tam": True}, loi
 
 
 def kiem_cho_khoa(out_dir: Path, study: str) -> List[str]:
@@ -2304,6 +2326,50 @@ def _la_de_tai_tong_hop(out_dir: Path) -> bool:
     return isinstance(meta, dict) and str(meta.get("study_kind") or "").strip() == "synthetic_test"
 
 
+def _cay_chinh(repo: Path) -> Optional[Path]:
+    """Cây chính của repo (`git config ebm.cayChinh`) — nơi duy nhất có sổ cái thật; không cấu hình ⇒ None."""
+    try:
+        r = subprocess.run(["git", "-C", str(repo), "config", "--get", "ebm.cayChinh"], capture_output=True, text=True,
+                           encoding="utf-8", errors="replace", timeout=30)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    duong = (r.stdout or "").strip()
+    return Path(duong) if r.returncode == 0 and duong and Path(duong).is_dir() else None
+
+
+def chung_minh_chua_ky(study: str, out_dir: Path, goc_so_cai: Optional[Path] = None,
+                       repo: Optional[Path] = None) -> Tuple[bool, str]:
+    """(True, căn cứ) khi CHỨNG MINH được đề tài chưa có bản ghi phê duyệt nào ⇒ SAP chắc chắn chưa ký; không đủ bằng
+    chứng ⇒ (False, còn thiếu gì). Cần CẢ HAI, độc lập nhau:
+      (1) neo băm đã commit `qms/neo_bam/<mã>.json` ghi sổ cái 0 bản ghi (đúng băm của sổ rỗng);
+      (2) cây chính (`goc_so_cai`, hoặc `git config ebm.cayChinh`) có thư mục đề tài mà không có sổ cái lẫn con dấu
+          niêm phong (cùng điều kiện cho thư mục đang ghi).
+
+    22/12/2026: đề tài chỉ có sổ cái SAU lần ký đầu tiên (G2), nên luật cũ «không có sổ cái ⇒ không lập lại hợp đồng»
+    làm hợp đồng SAP của đề tài chưa ký lần nào (BTM) cũ vĩnh viễn sau mỗi lần sửa SAP. «Chưa ký» đo được thì không
+    phải «không biết đã ký chưa»; không đo được ⇒ vẫn từ chối như trước."""
+    import neo_bam as NB  # noqa: PLC0415
+
+    repo = Path(repo) if repo else BASE
+    neo = NB.doc_neo_da_commit(repo, study)
+    so = (neo or {}).get("so_cai")
+    if not isinstance(so, dict) or isinstance(so.get("n"), bool) or not isinstance(so.get("n"), int):
+        return False, f"chưa có neo băm đã commit ({NB.THU_MUC_NEO}/{study}.json) ghi số bản ghi sổ cái"
+    if so["n"] != 0 or so.get("bam") != NB.bam_so_cai([], 0):
+        return False, f"neo băm đã commit ghi sổ cái có {so['n']} bản ghi — đề tài đã có phê duyệt"
+    goc = Path(goc_so_cai) if goc_so_cai else _cay_chinh(repo)
+    if goc is None:
+        return False, "không biết cây chính ở đâu (thiếu `git config ebm.cayChinh` hoặc --goc-so-cai)"
+    d_chinh = goc / "exports" / study
+    if not (d_chinh / "study_meta.json").is_file():
+        return False, f"cây chính {goc} không có hồ sơ đề tài {study}"
+    for d in (d_chinh, Path(out_dir)):
+        for ten in ("approval_ledger.json", "approval_ledger.seal.json"):
+            if (d / ten).exists():
+                return False, f"{d / ten} đang có — đề tài đã có phê duyệt"
+    return True, "neo băm đã commit và cây chính đều ghi đề tài chưa có bản ghi phê duyệt nào"
+
+
 def ghi(study: str, out_dir: Optional[Path] = None, suy_tu_ban_ky: bool = False,
         goc_so_cai: Optional[Path] = None) -> Tuple[int, str]:
     """Lập/làm mới hợp đồng. (mã, thông điệp): 0 xong · 1 từ chối · 3 tham số sai.
@@ -2318,8 +2384,10 @@ def ghi(study: str, out_dir: Optional[Path] = None, suy_tu_ban_ky: bool = False,
     except (OSError, UnicodeDecodeError):
         return 3, f"không có {sap_p}"
     so_cai_p = _so_cai(study, out_dir, goc_so_cai)
-    if goc_so_cai and not so_cai_p.is_file():
-        return 3, f"--goc-so-cai: không có sổ cái {so_cai_p}"
+    chua_ky, vi_sao = ((False, "") if so_cai_p.is_file() or _la_de_tai_tong_hop(out_dir)
+                       else chung_minh_chua_ky(study, out_dir, goc_so_cai))
+    if goc_so_cai and not so_cai_p.is_file() and not chua_ky:
+        return 3, f"--goc-so-cai: không có sổ cái {so_cai_p}" + (f" ({vi_sao})" if vi_sao else "")
     da_ky = _da_ky(study, sap_p, goc_so_cai)
     if suy_tu_ban_ky or da_ky:
         if bam_trong_sap(sap_text):
@@ -2339,12 +2407,14 @@ def ghi(study: str, out_dir: Optional[Path] = None, suy_tu_ban_ky: bool = False,
         p = luu(out_dir, study, hd)
         return 0, f"đã lập {p.name} (suy từ bản ký — SAP giữ nguyên từng byte), sha256 {hd['sha256_hop_dong']}"
     # Chỉ SỬA SAP (ghi băm vào chứng chỉ) khi máy BIẾT CHẮC SAP chưa ký: có sổ cái phê duyệt của đề tài (không có bản
-    # ghi G4 trùng nội dung — đã xét ở trên), hoặc đề tài tổng hợp (study_kind = synthetic_test). Máy không có sổ cái
-    # (worktree, máy khác) ⇒ TỪ CHỐI: không bao giờ đụng SAP có thể đã ký (đo 23/11/2026: BTM không nằm trong danh sách
-    # đề tài thật bị chặn nên rào theo danh sách tên không đủ).
-    if not so_cai_p.is_file() and not _la_de_tai_tong_hop(out_dir):
-        return 1, ("máy này không có sổ cái phê duyệt của đề tài — không biết SAP đã ký chưa nên KHÔNG sửa SAP; chạy "
-                   "trên máy có sổ cái, hoặc thêm --goc-so-cai <gốc repo có sổ cái> (chỉ đọc) khi ở worktree")
+    # ghi G4 trùng nội dung — đã xét ở trên), hoặc đề tài tổng hợp (study_kind = synthetic_test), hoặc (22/12/2026)
+    # CHỨNG MINH được đề tài chưa có bản ghi phê duyệt nào (`chung_minh_chua_ky`: neo băm đã commit + cây chính). Không
+    # chứng minh được (máy khác, Cloud) ⇒ TỪ CHỐI: không bao giờ đụng SAP có thể đã ký (đo 23/11/2026: BTM không nằm
+    # trong danh sách đề tài thật bị chặn nên rào theo danh sách tên không đủ).
+    if not so_cai_p.is_file() and not _la_de_tai_tong_hop(out_dir) and not chua_ky:
+        return 1, ("máy này không có sổ cái phê duyệt của đề tài — không biết SAP đã ký chưa nên KHÔNG sửa SAP "
+                   f"({vi_sao}); chạy trên máy có sổ cái, hoặc thêm --goc-so-cai <gốc repo có sổ cái> (chỉ đọc) khi ở "
+                   "worktree")
     moi, hd = gan_vao_sap(sap_text, study, out_dir)
     if moi is None:
         return 1, "SAP không có chứng chỉ khoá (PHẦN 5 có khung ╚…╝) để ghi băm hợp đồng — sai khuôn G4"

@@ -132,18 +132,18 @@ def test_chua_co_xac_nhan_thi_lech_va_khai_vai_pi(tmp_path):
     assert "chưa có xác nhận" in k["ghi_chu"]
 
 
-def test_ham_tap_du_chi_ap_khi_hop_dong_khong_dung_duoc(tmp_path):
+def test_hop_dong_cu_thi_moi_truc_van_so_voi_sap_hien_tai(tmp_path):
+    """22/12/2026: hợp đồng cũ KHÔNG còn làm phía SAP của các trục thành «chưa có SAP» — so trên SAP hiện tại, và lỗi
+    hợp đồng vẫn được trả nguyên."""
     out = _de_tai_btm(tmp_path)
-    ba = [n for n in _kc(out)["nguon"] if n["cong"] != "G4"]
-    # Hợp đồng dùng được ⇒ không đọc SAP trực tiếp.
-    assert NQ.nguon_kc_kem_sap_khi_hop_dong_cu(out, STUDY, ba, []) is None
-    # Đã có nguồn G4 ⇒ không thêm lần nữa.
-    co_g4 = ba + [{"cong": "G4", "noi": NQ.NOI_KET_CUC_SAP, "gia_tri": KC_SAU}]
-    assert NQ.nguon_kc_kem_sap_khi_hop_dong_cu(out, STUDY, co_g4, ["cũ"]) is None
-    # Không có SAP ⇒ None.
-    assert NQ.nguon_kc_kem_sap_khi_hop_dong_cu(tmp_path / "khong-co", STUDY, ba, ["cũ"]) is None
-    du = NQ.nguon_kc_kem_sap_khi_hop_dong_cu(out, STUDY, ba, ["cũ"])
-    assert du[-1] == {"cong": "G4", "noi": NQ.NOI_KET_CUC_SAP, "gia_tri": KC_SAU} and du[:-1] == ba
+    nd0, ky0, loi0 = NQ._sap(out, STUDY)
+    assert nd0 and loi0 == []
+    _sua_sap(out, them="\n### §10 PHẦN MỀM\n\n- Python 3.12\n")
+    nd, ky, loi = NQ._sap(out, STUDY)
+    assert loi and "SAP đã ĐỔI" in loi[0]
+    assert nd["ket_cuc_sap"] == nd0["ket_cuc_sap"] and ky == ky0
+    assert "10" in nd["muc"] and "10" not in nd0["muc"], "phải đọc SAP HIỆN TẠI, không đọc hợp đồng cũ"
+    assert NQ._sap(tmp_path / "khong-co", STUDY) == ({}, {}, [])
 
 
 def test_noi_sap_dung_chung_mot_hang_so(tmp_path):

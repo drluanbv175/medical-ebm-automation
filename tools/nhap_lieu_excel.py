@@ -2202,6 +2202,13 @@ def so_sanh_lap_bang(b1: Bang, b2: Bang, chung: list[str]) -> tuple[list[dict], 
     return lech, theo_bien
 
 
+def _nhac_nguong(study: str) -> str:
+    """Nhắc khai ngưỡng sai nhập liệu (G5-AUTO-14) — nạp muộn để đường đọc/ghi mẫu không kéo theo cổng G5."""
+    import g5_quality_gate as G5Q  # noqa: PLC0415
+
+    return G5Q.nhac_khai_nguong(study, SP.thu_muc_de_tai(study))
+
+
 def lenh_mau(args) -> int:
     td_p, mt_p = tim_tu_dien(args.study, args.dictionary, args.ma_thieu)
     kiem_dong_bo_de_cuong(args.study, chan=True)
@@ -2257,6 +2264,9 @@ def lenh_mau(args) -> int:
             + ", ".join(kq["khong_kiem_excel"])
         )
     print(f"   Từ điển: {td_p.name}" + (f" · mã thiếu: {mt_p.name}" if mt_p else " · KHÔNG có tệp mã thiếu"))
+    nhac = _nhac_nguong(args.study)
+    if nhac:
+        print(f"   ⚠ {nhac}")
     print("→ Chép mẫu ra NGOÀI repo (vd ~/NhapLieu/lan1.xlsx, lan2.xlsx) rồi nhập. Nhập xong:")
     print(f"   {_py()} tools/nhap_lieu_excel.py nhap --study {args.study} --excel ~/NhapLieu/lan1.xlsx")
     print(CAN_KIEM)
@@ -2571,6 +2581,9 @@ def lenh_so_sanh(args) -> int:
     p1, p2 = Path(args.excel1).expanduser().resolve(), Path(args.excel2).expanduser().resolve()
     if p1 == p2:
         raise TuChoi("hai lần nhập là CÙNG một tệp")
+    nhac = _nhac_nguong(args.study)
+    if nhac:
+        raise TuChoi(f"chưa so nhập kép: {nhac}")
     ra = Path(args.ra).expanduser().resolve() if args.ra else p1.parent / f"nhap_kep_{p1.stem}_{p2.stem}"
     _ngoai_repo(ra)
     b1, cot, td_p, _ = _bang_tu_args(args, p1)
