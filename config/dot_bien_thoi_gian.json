@@ -345,6 +345,7 @@
   "tests/test_ho_so_nguon_chung_20261122.py::test_mien_dong_thuan_doc_lap_luan_g2_va_ke_hoach_du_lieu": 1.8,
   "tests/test_ho_so_nguon_chung_20261122.py::test_mien_lech_doi_chieu_tt43_bi_bat": 1.7,
   "tests/test_ho_so_sau_chap_thuan_can_cu_tt43_20261204.py": 6.3,
+  "tests/test_ho_so_word_mo_duoc_20261222.py": 2.0,
   "tests/test_hoan_thien_cong_20261120.py": 2.3,
   "tests/test_hoan_thien_cong_ban_do_20261213.py": 1.7,
   "tests/test_hoi_dong_bo_dem_doc_tep_20261212.py": 1.2,
