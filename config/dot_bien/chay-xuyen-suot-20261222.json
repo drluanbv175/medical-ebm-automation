@@ -192,6 +192,230 @@
    "cu": "        ctx.da_dung_giay = True\n",
    "moi": "        ctx.da_dung_giay = False\n",
    "test": "tests/test_chay_xuyen_suot_20261222.py"
+  },
+  {
+   "ma": "CXS-GOI-KY-DOI",
+   "chot": "[xuyên suốt] gói ký dựng lại khi tài liệu đổi",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "    can = not ra[0].is_file() or ctx.so.cu(\"GIAY.goi_ky\", vao) is not False",
+   "moi": "    can = not ra[0].is_file()",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
+  },
+  {
+   "ma": "CXS-GOI-KY-TRUOC",
+   "chot": "[xuyên suốt] mời ký chỉ sau khi gói ký đã dựng",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "        if goi.loai == MAY:\n            return goi",
+   "moi": "        if False:\n            return goi",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
+  },
+  {
+   "ma": "CXS-GOI-KY-HONG",
+   "chot": "[xuyên suốt] gói ký hỏng vì khâu đỏ thì agent sửa, không báo lỗi máy",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "    if ma == 1 and khau:",
+   "moi": "    if False and khau:",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
+  },
+  {
+   "ma": "CXS-KIEM-TRUOC",
+   "chot": "[xuyên suốt] đặc tả lệch SAP chặn trước khi nhận dữ liệu",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "        if loi:\n            return Buoc(\"G5.dac_ta\"",
+   "moi": "        if False:\n            return Buoc(\"G5.dac_ta\"",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
+  },
+  {
+   "ma": "CXS-KIEM-NEO",
+   "chot": "[xuyên suốt] kiểm trước gồm dấu neo xuyên cổng",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "        if ma != 0:\n            loi += [f\"đồng bộ G3",
+   "moi": "        if False:\n            loi += [f\"đồng bộ G3",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
+  },
+  {
+   "ma": "CXS-KIEM-BIEN",
+   "chot": "[xuyên suốt] kiểm trước gồm bộ biến ↔ đề cương",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "                    else [f\"bộ biến lệch đề cương — {x.bien}: {x.chi_tiet}\" for x in kq_bien.lech(DCB.PV_NHAP)][:6])",
+   "moi": "                    else [])",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
+  },
+  {
+   "ma": "CXS-KIEM-BIEN-MU",
+   "chot": "[xuyên suốt] bộ biến không đối chiếu được không được coi là khớp",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "            loi += ([f\"bộ biến: chưa đối chiếu được với đề cương — {kq_bien.khong_do_duoc}\"] if kq_bien.khong_do_duoc",
+   "moi": "            loi += ([] if kq_bien.khong_do_duoc",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
+  },
+  {
+   "ma": "CXS-RECORD",
+   "chot": "[xuyên suốt] đề tài dùng dữ liệu bệnh viện phải khai hai điều RECORD",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "        if any(\"RECORD\" in str(x).upper() for x in chuan):",
+   "moi": "        if False:",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
+  },
+  {
+   "ma": "CXS-LUAT-DQ",
+   "chot": "[xuyên suốt] luật dữ liệu chưa chạy được chỉ nhắc khi G2 đã khoá",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "        if luat.is_file() and _doc_json(self.out / \"G2_checkpoint.json\").get(\"g2_status\") == \"LOCKED\":",
+   "moi": "        if luat.is_file():",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
+  },
+  {
+   "ma": "CXS-THOI-GIAN",
+   "chot": "[xuyên suốt] ngày thu thập phải hợp lệ trước khi khoá G5",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "            if tu <= den:\n                return []",
+   "moi": "            if tu:\n                return []",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
+  },
+  {
+   "ma": "CXS-THOI-GIAN-KHOA",
+   "chot": "[xuyên suốt] thời gian thu thập nằm trong điều kiện khoá G5",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "        ra += self.thieu_thoi_gian_thu_thap()",
+   "moi": "        ra += []",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
+  },
+  {
+   "ma": "CXS-SO-DONG",
+   "chot": "[xuyên suốt] mẫu nhập đủ dòng cho cỡ mẫu",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "        n = max([1000.0] + [float(g3[k]) * 1.5",
+   "moi": "        n = max([1000.0] + [float(g3[k]) * 0.5",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
+  },
+  {
+   "ma": "CXS-MAU-CU",
+   "chot": "[xuyên suốt] mẫu cũ hơn từ điển không được mời dùng",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "        dung_duoc = mau.is_file() and ctx.mau_khop(mau) is True",
+   "moi": "        dung_duoc = mau.is_file()",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
+  },
+  {
+   "ma": "CXS-MAU-MU",
+   "chot": "[xuyên suốt] không đọc được dấu mẫu thì không coi là khớp",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "        dung_duoc = mau.is_file() and ctx.mau_khop(mau) is True",
+   "moi": "        dung_duoc = mau.is_file() and ctx.mau_khop(mau) is not False",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
+  },
+  {
+   "ma": "CXS-MAU-SAV",
+   "chot": "[xuyên suốt] mẫu SPSS cũ phải nói rõ",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "        if sav.is_file() and ctx.mau_khop(sav) is not True:",
+   "moi": "        if False:",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
+  },
+  {
+   "ma": "CXS-TU-CHOI",
+   "chot": "[xuyên suốt] tệp bị từ chối không báo thành ô lệch",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "    if b.ma in CHO_NGUOI_KHI_LOI and ma == 3:",
+   "moi": "    if False and ma == 3:",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
+  },
+  {
+   "ma": "CXS-DUYET-DT",
+   "chot": "[xuyên suốt] đặc tả chưa duyệt thì mời người duyệt, không gọi SAP",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "    if kiem.get(\"duyet\") != \"DA_DUYET\":\n        dau.append",
+   "moi": "    if False:\n        dau.append",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
+  },
+  {
+   "ma": "CXS-DUYET-CT",
+   "chot": "[xuyên suốt] công thức phái sinh chờ duyệt thì không gọi SAP",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "    dau = ([f\"{cho} công thức biến phái sinh: \"",
+   "moi": "    dau = ([] and [f\"{cho} công thức biến phái sinh: \"",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
+  },
+  {
+   "ma": "CXS-CT-LOI",
+   "chot": "[xuyên suốt] công thức phái sinh lỗi thì agent sửa",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "    if kiem.get(\"loi\") or loi_ct:",
+   "moi": "    if kiem.get(\"loi\"):",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
+  },
+  {
+   "ma": "CXS-CT-DOC",
+   "chot": "[xuyên suốt] đọc công thức hỏng là việc phải sửa",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "            return [f\"công thức biến phái sinh: {str(exc)[:240]}\"], 0",
+   "moi": "            return [], 0",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
+  },
+  {
+   "ma": "CXS-VE-LUONG",
+   "chot": "[xuyên suốt] sơ đồ luồng vẽ lại khi số luồng đổi",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "    if luong.is_file() and ctx.so.cu(\"G6.luong\", [luong]) is True:",
+   "moi": "    if False:",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
+  },
+  {
+   "ma": "NLX-MAU-KHOP",
+   "chot": "[xuyên suốt] so dấu từ điển của mẫu nhập liệu",
+   "tep": "tools/nhap_lieu_excel.py",
+   "cu": "    return cu == dau if cu else None",
+   "moi": "    return True if cu else None",
+   "test": "tests/test_nhap_lieu_excel_20261114.py"
+  },
+  {
+   "ma": "NLX-MAU-GIU",
+   "chot": "[xuyên suốt] mẫu còn khớp thì giữ nguyên",
+   "tep": "tools/nhap_lieu_excel.py",
+   "cu": "        if mau_khop_tu_dien(args.study, ra, args.dictionary, args.ma_thieu) is True:",
+   "moi": "        if False:",
+   "test": "tests/test_nhap_lieu_excel_20261114.py"
+  },
+  {
+   "ma": "NLX-MAU-XOA",
+   "chot": "[xuyên suốt] mẫu cũ dời nguyên vẹn, không xoá",
+   "tep": "tools/nhap_lieu_excel.py",
+   "cu": "    ra.rename(moi)\n",
+   "moi": "    ra.unlink()\n",
+   "test": "tests/test_nhap_lieu_excel_20261114.py"
+  },
+  {
+   "ma": "NLX-MAU-SPS",
+   "chot": "[xuyên suốt] .sps đi cùng .sav khi dời mẫu cũ",
+   "tep": "tools/nhap_lieu_excel.py",
+   "cu": "    if ra.suffix.lower() == \".sav\" and sps.is_file():",
+   "moi": "    if False:",
+   "test": "tests/test_nhap_lieu_excel_20261114.py"
+  },
+  {
+   "ma": "NLX-T0-G2",
+   "chot": "[xuyên suốt] T0 lấy từ G2 đã khoá",
+   "tep": "tools/nhap_lieu_excel.py",
+   "cu": "    ky = _iso(g2.get(\"g2_approval_date\")) if g2.get(\"g2_status\") == \"LOCKED\" else None",
+   "moi": "    ky = None",
+   "test": "tests/test_dq_so_sanh_ngay_t0_20261202.py"
+  },
+  {
+   "ma": "NLX-T0-CHUA-KHOA",
+   "chot": "[xuyên suốt] G2 chưa khoá thì không lấy ngày của nó",
+   "tep": "tools/nhap_lieu_excel.py",
+   "cu": "    ky = _iso(g2.get(\"g2_approval_date\")) if g2.get(\"g2_status\") == \"LOCKED\" else None",
+   "moi": "    ky = _iso(g2.get(\"g2_approval_date\"))",
+   "test": "tests/test_dq_so_sanh_ngay_t0_20261202.py"
+  },
+  {
+   "ma": "NLX-T0-LECH",
+   "chot": "[xuyên suốt] hai nơi ghi hai ngày thì không dùng ngày nào",
+   "tep": "tools/nhap_lieu_excel.py",
+   "cu": "    if ky and khai and ky != khai:",
+   "moi": "    if False:",
+   "test": "tests/test_dq_so_sanh_ngay_t0_20261202.py"
   }
  ]
 }
