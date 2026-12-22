@@ -582,11 +582,13 @@ def uu_tien_theo_sang_loc_g0(out_dir: Path, study: str, pmids: list[str]) -> lis
     G10 («TLTK trích bài G0 đã sàng là lạc đề», đo trên giả lập trọn vòng có G0-T3). Nay: bỏ bài sàng «khong» (cả nhánh
     không lọc), xếp «truc_tiep» trước «gian_tiep» rồi bài chưa sàng; giữ thứ tự gốc trong cùng mức. Tệp tổng hợp
     vắng/hỏng ⇒ trả nguyên danh sách (hành vi cũ — không đoán)."""
+    import danh_muc_trich_dan as DMT  # noqa: PLC0415
     import g0_tong_hop as GT  # noqa: PLC0415
 
+    pmids = DMT.bo_pmid_da_loai(out_dir, study, pmids)  # quyết định LOẠI của chủ nhiệm thắng mức liên quan đã sàng
     du, loi = GT.doc(out_dir, GT.TEP_TONG_HOP, study)
     if not du or loi:
-        return list(pmids)
+        return pmids
     muc: dict[str, str] = {}
     for x in du.get("sang_loc") or []:
         if isinstance(x, dict) and x.get("pmid"):

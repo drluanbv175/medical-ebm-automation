@@ -1622,12 +1622,11 @@ def _da_kiem_rut_bai(out_dir: Path, study: str) -> Tuple[Dict[str, Optional[str]
     _them({f"pmid:{str(p).strip()}" for p in cp0.get("pmids_verified") or []},
           str(cp0.get("generated_at") or "")[:10] or None)
     kq = KRB.doc_ket_qua(out_dir, study)
-    luc = str(kq.get("checked_at") or "")[:10] or None
     duong: Dict[str, str] = {}
     for k, v in (kq.get("ket_qua") or {}).items():
         st = str((v or {}).get("status") or "")
         if st in KRB.CO_PHAN_QUYET:
-            _them({k}, luc)
+            _them({k}, KRB.luc_kiem(kq, v)[:10] or None)
         if st in KRB.DUONG_TINH:
             duong[k] = st
     return ngay, duong
