@@ -1,0 +1,261 @@
+{
+ "ghi_chu": "22/12/2026 — C1a: người tham gia rút dữ liệu khi bảng đối chiếu còn (bác sĩ duyệt 22/12/2026). Chốt của lệnh rut-phieu (điều kiện rút, xoá hẳn, chuỗi băm còn kiểm được, phát lại), và hai lỗi bộ sinh lộ ra khi dựng lại hồ sơ C1a: thời gian lưu trữ G2, ghi chú sơ đồ luồng.",
+ "dot_bien": [
+  {
+   "ma": "NLR-MA-XAC-NHAN",
+   "chot": "rút phiếu phải gõ lại đúng mã (không hoàn tác được)",
+   "tep": "tools/nhap_lieu_cuc_bo.py",
+   "cu": "        if (xac_nhan_ma or \"\").strip() != rid:",
+   "moi": "        if False:",
+   "test": "tests/test_nhap_lieu_rut_phieu_20261222.py::test_rut_doi_du_dieu_kien"
+  },
+  {
+   "ma": "NLR-VAI-QLDL",
+   "chot": "chỉ vai quản lý dữ liệu được rút phiếu",
+   "tep": "tools/nhap_lieu_cuc_bo.py",
+   "cu": "                self._kiem_phien(gd.cn, phien, QLDL)\n                self._kiem_phien(gd.cn, phien_2, GSCL)\n                if rid in self._ma_da_rut(gd.cn):\n                    raise TuChoi(f\"phiếu «{rid}» đã rút trước đó\")",
+   "moi": "                self._kiem_phien(gd.cn, phien)\n                self._kiem_phien(gd.cn, phien_2, GSCL)\n                if rid in self._ma_da_rut(gd.cn):\n                    raise TuChoi(f\"phiếu «{rid}» đã rút trước đó\")",
+   "test": "tests/test_nhap_lieu_rut_phieu_20261222.py::test_rut_doi_du_dieu_kien"
+  },
+  {
+   "ma": "NLR-PHIEU-DANG-KHOA",
+   "chot": "phiếu đang khoá không rút được",
+   "tep": "tools/nhap_lieu_cuc_bo.py",
+   "cu": "                if p is not None and p[\"khoa\"]:\n                    raise TuChoi(\"phiếu đang khoá — mở khoá (kèm lý do) trước khi rút\")",
+   "moi": "                if False:\n                    raise TuChoi(\"phiếu đang khoá — mở khoá (kèm lý do) trước khi rút\")",
+   "test": "tests/test_nhap_lieu_rut_phieu_20261222.py::test_rut_doi_du_dieu_kien"
+  },
+  {
+   "ma": "NLR-NHAT-KY-PHAI-KHOP",
+   "chot": "nhật ký đã sai từ trước ⇒ từ chối rút, không để tính lại chuỗi che dấu vết",
+   "tep": "tools/nhap_lieu_cuc_bo.py",
+   "cu": "                if not kt[\"dat\"]:\n                    raise TuChoi(\"nhật ký KHÔNG đạt từ trước khi rút",
+   "moi": "                if False:\n                    raise TuChoi(\"nhật ký KHÔNG đạt từ trước khi rút",
+   "test": "tests/test_nhap_lieu_rut_phieu_20261222.py::test_rut_tu_choi_khi_nhat_ky_da_sai"
+  },
+  {
+   "ma": "NLR-XOA-NOI-DUNG-NHAT-KY",
+   "chot": "nội dung nhật ký của phiếu rút phải xoá hẳn",
+   "tep": "tools/nhap_lieu_cuc_bo.py",
+   "cu": "                r.update(_XOA_KHI_RUT)\n",
+   "moi": "                pass\n",
+   "test": "tests/test_nhap_lieu_rut_phieu_20261222.py::test_rut_xoa_han_o_kho_nhat_ky_va_tep"
+  },
+  {
+   "ma": "NLR-XOA-BANG",
+   "chot": "mọi bảng của phiếu rút phải xoá",
+   "tep": "tools/nhap_lieu_cuc_bo.py",
+   "cu": "                for bang in _BANG_CUA_PHIEU:\n                    gd.cn.execute(f\"DELETE",
+   "moi": "                for bang in ():\n                    gd.cn.execute(f\"DELETE",
+   "test": "tests/test_nhap_lieu_rut_phieu_20261222.py::test_rut_xoa_han_o_kho_nhat_ky_va_tep"
+  },
+  {
+   "ma": "NLR-VACUUM",
+   "chot": "dựng lại tệp kho để không còn byte cũ của phiếu rút",
+   "tep": "tools/nhap_lieu_cuc_bo.py",
+   "cu": "            cn.execute(\"VACUUM\")\n",
+   "moi": "            pass\n",
+   "test": "tests/test_nhap_lieu_rut_phieu_20261222.py::test_rut_xoa_han_o_kho_nhat_ky_va_tep"
+  },
+  {
+   "ma": "NLR-DUNG-LAI-TRIGGER",
+   "chot": "trigger chặn sửa nhật ký phải dựng lại ngay trong giao dịch rút",
+   "tep": "tools/nhap_lieu_cuc_bo.py",
+   "cu": "        cn.execute(_TRIGGER_CHAN_SUA)\n        return bam, n",
+   "moi": "        return bam, n",
+   "test": "tests/test_nhap_lieu_rut_phieu_20261222.py::test_rut_xoa_han_o_kho_nhat_ky_va_tep"
+  },
+  {
+   "ma": "NLR-VIET-LAI-NEO",
+   "chot": "tệp neo viết lại theo chuỗi mới, không giữ băm cũ",
+   "tep": "tools/nhap_lieu_cuc_bo.py",
+   "cu": "            if gd.bam_doi:\n                dong =",
+   "moi": "            if False:\n                dong =",
+   "test": "tests/test_nhap_lieu_rut_phieu_20261222.py::test_rut_giu_nguyen_phieu_khac_va_chuoi_kiem_duoc"
+  },
+  {
+   "ma": "NLR-KHONG-TAO-LAI-MA",
+   "chot": "mã đã rút không nhập lại",
+   "tep": "tools/nhap_lieu_cuc_bo.py",
+   "cu": "            if rid in self._ma_da_rut(gd.cn):\n                raise TuChoi(f\"phiếu «{rid}» đã rút theo yêu cầu",
+   "moi": "            if False:\n                raise TuChoi(f\"phiếu «{rid}» đã rút theo yêu cầu",
+   "test": "tests/test_nhap_lieu_rut_phieu_20261222.py::test_ma_da_rut_khong_dung_lai_va_khong_dem"
+  },
+  {
+   "ma": "NLR-BAN-SAO-PHAI-HUY",
+   "chot": "liệt kê bản sao lưu và tệp xuất còn chứa phiếu rút",
+   "tep": "tools/nhap_lieu_cuc_bo.py",
+   "cu": "and r[\"hanh_dong\"] in (\"SAO_LUU\", \"XUAT\")]",
+   "moi": "and r[\"hanh_dong\"] in ()]",
+   "test": "tests/test_nhap_lieu_rut_phieu_20261222.py::test_bang_chung_cu_van_kiem_duoc_sau_khi_rut"
+  },
+  {
+   "ma": "NLR-MOC-CU-TRONG-KHOANG",
+   "chot": "mốc chuỗi cũ chỉ nhận trong khoảng bị việc rút làm đổi",
+   "tep": "tools/nhap_lieu_cuc_bo.py",
+   "cu": "                       if dau[r[\"record_id\"]] <= int(a) < r[\"stt\"]}",
+   "moi": "                       if True}",
+   "test": "tests/test_nhap_lieu_rut_phieu_20261222.py::test_moc_cu_khai_ngoai_khoang_bi_rut_khong_duoc_nhan"
+  },
+  {
+   "ma": "NLR-PHAT-LAI-CON-NOI-DUNG",
+   "chot": "phát lại nhật ký bắt bản ghi của phiếu rút còn nội dung",
+   "tep": "tools/nhap_lieu_cuc_bo.py",
+   "cu": "            elif r[\"stt\"] < rut[r[\"record_id\"]] and any(",
+   "moi": "            elif False and any(",
+   "test": "tests/test_nhap_lieu_rut_phieu_20261222.py::test_nhat_ky_con_noi_dung_cua_phieu_rut_la_do"
+  },
+  {
+   "ma": "NLR-PHAT-LAI-SAU-KHI-RUT",
+   "chot": "phát lại nhật ký bắt bản ghi mới của mã đã rút",
+   "tep": "tools/nhap_lieu_cuc_bo.py",
+   "cu": "            if r[\"stt\"] > rut[r[\"record_id\"]]:",
+   "moi": "            if False:",
+   "test": "tests/test_nhap_lieu_rut_phieu_20261222.py::test_nhat_ky_con_noi_dung_cua_phieu_rut_la_do"
+  },
+  {
+   "ma": "NLR-BANG-CON-DU-LIEU",
+   "chot": "bảng còn dữ liệu của mã đã rút ⇒ kiểm nhật ký đỏ",
+   "tep": "tools/nhap_lieu_cuc_bo.py",
+   "cu": "    for bang in _BANG_CUA_PHIEU if rut else ():",
+   "moi": "    for bang in ():",
+   "test": "tests/test_nhap_lieu_rut_phieu_20261222.py::test_phieu_da_rut_bi_chen_lai_la_do"
+  },
+  {
+   "ma": "G2-LUU-KHONG-AN-DINH-SO-NAM",
+   "chot": "quyết định không ấn định số năm lưu trữ in đúng ở gói G2, không thành ô trống",
+   "tep": "tools/run_g2_auto.py",
+   "cu": "    if _re.search(r\"không ấn định số năm\", luu, _re.I):",
+   "moi": "    if False:",
+   "test": "tests/test_hon_hop_20261117.py::test_g2_luu_tru_khong_an_dinh_so_nam_khong_thanh_o_trong"
+  },
+  {
+   "ma": "KBB-GHI-CHU-KHONG-CAT-SO-MUC",
+   "chot": "thay câu máy của ghi chú sơ đồ không cắt ở dấu chấm số mục",
+   "tep": "tools/khung_bieu_bang.py",
+   "cu": "GHI_LY_DO_LOAI) + r\".*?\\.(?=\\s|$)\"",
+   "moi": "GHI_LY_DO_LOAI) + r\".*?\\.\"",
+   "test": "tests/test_khung_bieu_bang_ve_lai_20261122.py::test_ghi_chu_so_do_khong_cat_giua_so_muc"
+  },
+  {
+   "ma": "PTS-PHIEU-RUT-CONG-LAI",
+   "chot": "phiếu rút theo yêu cầu vẫn tính là phiếu đã nộp",
+   "tep": "tools/phan_tich_sap_bo_sung.py",
+   "cu": "    n_phieu = int(len(df)) + (so_rut or 0)",
+   "moi": "    n_phieu = int(len(df))",
+   "test": "tests/test_phan_tich_sap_bo_sung_20261122.py::test_dap_ung_cong_lai_phieu_rut_theo_yeu_cau"
+  },
+  {
+   "ma": "PTS-SO-RUT-LA-SO-DEM",
+   "chot": "số phiếu rút phải là số đếm, không nhận số âm hay số lẻ",
+   "tep": "tools/phan_tich_sap_bo_sung.py",
+   "cu": "    if v < 0 or v != int(v):\n        raise KhongDoDuoc(f\"tệp {p.name}: «{khoa}» phải là số đếm",
+   "moi": "    if False:\n        raise KhongDoDuoc(f\"tệp {p.name}: «{khoa}» phải là số đếm",
+   "test": "tests/test_phan_tich_sap_bo_sung_20261122.py::test_dap_ung_cong_lai_phieu_rut_theo_yeu_cau"
+  },
+  {
+   "ma": "PTS-TEP-RUT-KEM-KHOA",
+   "chot": "tệp số phiếu rút và tên dòng số phải khai cùng nhau",
+   "tep": "tools/phan_tich_sap_bo_sung.py",
+   "cu": "        if (\"tep_rut\" in ch) != (\"khoa_rut\" in ch):",
+   "moi": "        if False:",
+   "test": "tests/test_phan_tich_sap_bo_sung_20261122.py::test_dap_ung_tep_rut_va_khoa_rut_khai_cung_nhau"
+  },
+  {
+   "ma": "SLK-DOI-DONG-SO-PHIEU-RUT",
+   "chot": "tệp số phiếu rút thiếu dòng số ⇒ chưa đạt",
+   "tep": "tools/so_lieu_kem.py",
+   "cu": "[str(ch.get(\"khoa_rut\") or \"\")]",
+   "moi": "[]",
+   "test": "tests/test_so_lieu_kem_20261222.py::test_so_phieu_rut_khong_la_so_that_o_trong_thi_doi"
+  },
+  {
+   "ma": "G7-PHIEU-RUT-NEU-RIENG",
+   "chot": "bản thảo nêu phiếu rút riêng, không gộp vào phiếu bị loại",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "        mat, loai = dong_y - nhan_lai, nhan_lai - hop_le - rut",
+   "moi": "        mat, loai = dong_y - nhan_lai, nhan_lai - hop_le",
+   "test": "tests/test_g7_cau_chu_20261222.py::test_phieu_rut_theo_yeu_cau_neu_rieng_khong_tinh_la_bi_loai"
+  },
+  {
+   "ma": "NLR-GIAM-SAT-KHONG-LAM-VIEC-KHAC",
+   "chot": "vai giám sát chất lượng chỉ xác nhận rút phiếu, không nhập, không trả lời truy vấn, không xuất",
+   "tep": "tools/nhap_lieu_cuc_bo.py",
+   "cu": "        if phien.vai == GSCL and GSCL not in vai:",
+   "moi": "        if False:",
+   "test": "tests/test_nhap_lieu_rut_phieu_20261222.py::test_vai_giam_sat_khong_lam_viec_nao_khac"
+  },
+  {
+   "ma": "NLR-PHIEN-THU-HAI",
+   "chot": "rút phiếu cần giám sát chất lượng tự đăng nhập xác nhận",
+   "tep": "tools/nhap_lieu_cuc_bo.py",
+   "cu": "                self._kiem_phien(gd.cn, phien_2, GSCL)\n",
+   "moi": "                pass\n",
+   "test": "tests/test_nhap_lieu_rut_phieu_20261222.py::test_rut_can_giam_sat_chat_luong_xac_nhan"
+  },
+  {
+   "ma": "NLR-GHI-NGUOI-THU-HAI",
+   "chot": "nhật ký ghi giám sát chất lượng đã xác nhận, để đối chiếu với biên bản",
+   "tep": "tools/nhap_lieu_cuc_bo.py",
+   "cu": " · giám sát chất lượng: {phien_2.ma}\"",
+   "moi": " \"",
+   "test": "tests/test_nhap_lieu_rut_phieu_20261222.py::test_rut_can_giam_sat_chat_luong_xac_nhan"
+  },
+  {
+   "ma": "NLR-MOC-MOI-DUOC-DOC",
+   "chot": "mốc ghi ngay sau khi rút được đối chiếu với nhật ký",
+   "tep": "tools/nhap_lieu_cuc_bo.py",
+   "cu": "for tt in (TIEN_TO_BANG_CHUNG, TIEN_TO_MOC_RUT) for x in",
+   "moi": "for tt in (TIEN_TO_BANG_CHUNG,) for x in",
+   "test": "tests/test_nhap_lieu_rut_phieu_20261222.py::test_sua_phieu_khac_sau_khi_rut_van_bi_bat"
+  },
+  {
+   "ma": "NLR-CO-CHUA-DON",
+   "chot": "xoá phiếu mà chưa dọn xong tệp kho phải để lại dấu",
+   "tep": "tools/nhap_lieu_cuc_bo.py",
+   "cu": "VALUES (?, '1')\", (CO_DON_TEP,))",
+   "moi": "VALUES (?, '1')\", (\"x\",))",
+   "test": "tests/test_nhap_lieu_rut_phieu_20261222.py::test_don_tep_loi_thi_bao_do_va_chay_lai_duoc"
+  },
+  {
+   "ma": "NLR-CHUA-DON-LA-DO",
+   "chot": "tệp kho chưa dọn xong thì kiểm nhật ký đỏ",
+   "tep": "tools/nhap_lieu_cuc_bo.py",
+   "cu": "        if meta.get(CO_DON_TEP):",
+   "moi": "        if False:",
+   "test": "tests/test_nhap_lieu_rut_phieu_20261222.py::test_don_tep_loi_thi_bao_do_va_chay_lai_duoc"
+  },
+  {
+   "ma": "NLR-DON-XONG-BO-CO",
+   "chot": "dọn xong thì bỏ dấu chưa dọn, không đỏ giả",
+   "tep": "tools/nhap_lieu_cuc_bo.py",
+   "cu": "            cn.execute(\"DELETE FROM meta WHERE khoa = ?\", (CO_DON_TEP,))\n",
+   "moi": "            pass\n",
+   "test": "tests/test_nhap_lieu_rut_phieu_20261222.py::test_don_tep_loi_thi_bao_do_va_chay_lai_duoc"
+  },
+  {
+   "ma": "NLR-LENH-BAO-CHUA-DON",
+   "chot": "lệnh rút trả mã lỗi khi chưa dọn xong tệp kho",
+   "tep": "tools/nhap_lieu_cuc_bo.py",
+   "cu": "    if kq[\"loi_don_tep\"]:",
+   "moi": "    if False:",
+   "test": "tests/test_nhap_lieu_rut_phieu_20261222.py::test_don_tep_loi_thi_bao_do_va_chay_lai_duoc"
+  },
+  {
+   "ma": "NLR-DON-TEP-DUNG-VAI",
+   "chot": "chỉ vai quản lý dữ liệu được dọn tệp kho",
+   "tep": "tools/nhap_lieu_cuc_bo.py",
+   "cu": "                self._kiem_phien(cn, phien, QLDL)\n            return self._don_tep()",
+   "moi": "                self._kiem_phien(cn, phien)\n            return self._don_tep()",
+   "test": "tests/test_nhap_lieu_rut_phieu_20261222.py::test_don_tep_loi_thi_bao_do_va_chay_lai_duoc"
+  },
+  {
+   "ma": "NLR-WEB-CHAN-GIAM-SAT",
+   "chot": "giám sát chất lượng không vào được màn hình nhập liệu",
+   "tep": "tools/nhap_lieu_cuc_bo_web.py",
+   "cu": "            if ph.vai == M.GSCL:",
+   "moi": "            if False:",
+   "test": "tests/test_nhap_lieu_cuc_bo_web_20261123.py::test_giam_sat_chat_luong_khong_vao_man_hinh_nhap"
+  }
+ ]
+}

@@ -197,8 +197,15 @@ def test_khoi_tuyen_chon_tu_so_dap_ung(tmp_path):
         assert x in ra, x
 
 
+def test_phieu_rut_theo_yeu_cau_neu_rieng_khong_tinh_la_bi_loai(tmp_path):
+    ra = "".join(G7.khoi_tuyen_chon_tu_dap_ung_g7(_dap_ung(tmp_path, phieu_rut=3)))
+    for x in ("30 phiếu không thu lại được", "3 phiếu được rút theo yêu cầu của người tham gia",
+              "17 phiếu bị loại vì không đạt tiêu chuẩn phiếu hợp lệ"):
+        assert x in ra, x
+
+
 @pytest.mark.parametrize("n,doi", [(701, {}), (700, {"tu_choi": 151}), (700, {"duoc_chon": 1001}),
-                                   (700, {"phieu_nhan_lai": 751})])
+                                   (700, {"phieu_nhan_lai": 751}), (700, {"phieu_rut": 21})])
 def test_so_dap_ung_lech_thi_khong_viet(tmp_path, n, doi):
     assert G7.khoi_tuyen_chon_tu_dap_ung_g7(_dap_ung(tmp_path, n, **doi)) == []
 

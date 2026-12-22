@@ -49,11 +49,12 @@ TEP_PHAI_SINH = "_bien-phai-sinh.csv"
 TEP_KHOA = "DATA_LOCK_manifest.json"
 KHOA_MANIFEST = "so_lieu_kem"
 #: khoá cấu hình của đặc tả mang đường dẫn tệp (cùng tên với `phan_tich_sap_bo_sung.kiem_cau_hinh`)
-KHOA_TEP = ("tep_khung", "tep_so", "tep_n_tang", "tep_bo_ve", "tep_a", "tep_b")
+KHOA_TEP = ("tep_khung", "tep_so", "tep_rut", "tep_n_tang", "tep_bo_ve", "tep_a", "tep_b")
 COT_SO_CHON_MAU = ("loai_dong", "so_duoc_chon", "so_khong_vao_kham", "so_khong_du_tieu_chuan", "so_khong_gap", "so_moi",
                    "so_dong_y", "so_tu_choi")
 COT_BO_VE = ("luot_lay_so", "luot_bo_ve", "cho_trung_vi", "cho_p25", "cho_p75")
 TEN = {"tep_khung": "sổ khung mẫu (số tổng hợp)", "tep_so": "sổ chọn mẫu và từ chối",
+       "tep_rut": "số phiếu rút theo yêu cầu",
        "tep_n_tang": "số lượt khám theo ngày × khung giờ từ HIS", "tep_bo_ve": "số tổng hợp người bỏ về từ HIS",
        "tep_a": "bản chụp số liệu của người trích chính", "tep_b": "bản trích lại độc lập"}
 
@@ -71,7 +72,7 @@ def bam(p: Path) -> str:
 
 
 def tep_can(dt: Dict[str, Any]) -> Dict[str, Dict[str, Any]]:
-    """{đường dẫn tương đối: {ten, phan_tich, cot, khoa_khung?, trich_lai?}} đọc từ đặc tả phân tích."""
+    """{đường dẫn tương đối: {ten, phan_tich, cot, khoa_khung?, khoa_luong?, trich_lai?}} đọc từ đặc tả phân tích."""
     ra: Dict[str, Dict[str, Any]] = {}
     for p in dt.get("phan_tich") or []:
         ch = ((p or {}).get("tham_so") or {}).get("cau_hinh") if isinstance(p, dict) else None
@@ -89,6 +90,8 @@ def tep_can(dt: Dict[str, Any]) -> Dict[str, Dict[str, Any]]:
             elif k == "tep_so":
                 cot = [*COT_SO_CHON_MAU, *(str(v.get("so")) for v in (ch.get("so_sanh") or {}).values()
                                            if isinstance(v, dict) and v.get("so"))]
+            elif k == "tep_rut":
+                cot, m["khoa_luong"] = ["chi_so", "gia_tri"], [str(ch.get("khoa_rut") or "")]
             elif k == "tep_n_tang":
                 cot = [str(ch.get("bien_ngay")), str(ch.get("bien_khung")), "N_h"]
             elif k == "tep_bo_ve":
@@ -109,7 +112,7 @@ def can_cua_de_tai(d: Path) -> Dict[str, Dict[str, Any]]:
         x = ra.setdefault(rel, {"ten": "số tổng hợp cho sơ đồ luồng", "phan_tich": [], "cot": []})
         x["phan_tich"].append("sơ đồ luồng")
         x["cot"] += [c for c in m["cot"] if c not in x["cot"]]
-        x["khoa_luong"] = m["khoa"]
+        x["khoa_luong"] = list(dict.fromkeys([*(x.get("khoa_luong") or []), *m["khoa"]]))
     return ra
 
 

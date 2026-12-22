@@ -7,6 +7,8 @@
 
 **Cập nhật 20/11/2026:** chủ nhiệm chọn chấm độ giá trị nội dung phiếu trích (CVI) xong rồi mới nộp và «Lùi cả chuỗi» — mốc hiện hành ở sổ `tien_do/TIEN_DO_btm-dtd2-ngoai-tru-BVQY175.json` và đề cương nộp §4.7: CVI 23/11–11/12/2026, nộp Hội đồng 14/12/2026, trích hồ sơ 16/02–02/04/2027, nộp tạp chí từ 31/05/2027.
 
+**Cập nhật 22/12/2026:** chủ nhiệm duyệt nộp trước, chấm sau (thay lựa chọn 20/11/2026 và QĐ-1 ngày 12/12/2026) — nộp Hội đồng cuối tháng 12/2026; chấm độ giá trị nội dung dự kiến tháng 01/2027, trong thời gian Hội đồng xét duyệt; biên bản chấm gửi bổ sung cho hai Hội đồng trước khi trích thử; khoá SAP sau khi có biên bản chấm. Mốc trích hồ sơ và nộp tạp chí giữ nguyên. Căn cứ: `hoi_dong_khoa_hoc/QUYET_DINH_CHU_NHIEM_BA_DIEM_TRUOC_NOP_20261222.md`.
+
 ---
 
 ## 1. Đang ở đâu (đo bằng `tools/study_readiness.py`, 26/10/2026)
@@ -66,7 +68,7 @@ Ký hiệu người làm: 🤖 máy soạn (agent/công cụ) · 👤 bác sĩ/c
 | 1.9 | **G3** — cỡ mẫu ước lượng một tỷ lệ | `/tinh-co-mau` (`run_g3_auto.py --prevalence … --precision …`, thêm `--population-n` nếu lấy theo quần thể hữu hạn của khoa) | 🤖 → 👤 chọn p, d | N kèm NGUỒN p (gợi ý PMID 38922613: 24,9% làm đủ cả hai xét nghiệm; PMID 33722396: 43,3% có UACR) | — |
 | 1.10 | Bộ biến số + CRF/codebook | `/dat-bien-so` | 🤖 → 👤 | Codebook (tuổi, giới, thời gian mắc, HbA1c, huyết áp, BMI, creatinin/UACR kèm ngày, mã ICD, thuốc ACEi/ARB/SGLT2i/GLP-1 RA, số lượt khám, nhóm đối tượng) | — |
 
-### Giai đoạn 2 — Hồ sơ xét duyệt và chấm CVI (09/11 → 11/12/2026), cổng G2 · G4 ở mức SẴN SÀNG, ký G4 sau CVI
+### Giai đoạn 2 — Hồ sơ xét duyệt (09/11 → 31/12/2026), cổng G2 · G4 ở mức SẴN SÀNG
 
 | # | Việc | Lệnh / công cụ | Ai | Xong khi có | Trạng thái |
 |---|---|---|---|---|---|
@@ -75,7 +77,7 @@ Ký hiệu người làm: 🤖 máy soạn (agent/công cụ) · 👤 bác sĩ/c
 | 2.3 | Gói nộp hội đồng | `run_g10_assemble.py` với mục đích `ETHICS_SUBMISSION` (chỉ đòi G0–G4, G2/G4 ở mức READY) | 🤖 | Đề cương thống nhất + Word | — |
 | 2.4 | Kiểm nhất quán N, thiết kế, kết cục chính giữa các cổng | `python tools/nhat_quan_xuyen_cong.py --study btm-dtd2-ngoai-tru-BVQY175` | 🤖 | Không lệch cứng | — |
 
-### Giai đoạn 3 — Xét duyệt (ngoài hệ thống, ước 8–9 tuần: 14/12/2026 → 15/02/2027)
+### Giai đoạn 3 — Xét duyệt (cuối tháng 12/2026 → 15/02/2027) và chấm CVI (dự kiến tháng 01/2027), ký G4 sau CVI
 
 | # | Việc | Ai | Xong khi có |
 |---|---|---|---|

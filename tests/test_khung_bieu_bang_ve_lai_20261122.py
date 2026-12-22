@@ -328,3 +328,13 @@ def test_so_do_nhan_qua_khong_bi_coi_la_so_do_chon(tmp_path):
     assert not KBB._SO_DO_TEN_RE.search("Sơ đồ nhân quả (DAG) lựa chọn biến hiệu chỉnh")
     kh, ly_do = KBB._nguon_hinh("Hình", "Sơ đồ nhân quả (DAG) lựa chọn biến hiệu chỉnh", "", _ngu_canh(LUONG), [], [])
     assert kh is None and "không khớp khung chuẩn" in ly_do
+
+
+def test_ghi_chu_so_do_khong_cat_giua_so_muc():
+    """22/12/2026 (C1a): câu cũ dẫn «(mục 2.6.4.3)» — thay câu máy không được để lại nửa câu sau dấu chấm số mục."""
+    kh = KBB.Khung("hinh", "Sơ đồ", ghi_chu=[KBB.GHI_LY_DO_LOAI + " rút dữ liệu theo yêu cầu; không trả lời câu G1."])
+    cu = ("Câu soạn tay đầu. " + KBB.GHI_LY_DO_LOAI + " rút dữ liệu theo yêu cầu (mục 2.6.4.3); không trả lời câu G1. "
+          "Câu soạn tay cuối, xem mục 2.7.")
+    moi = KBB._cap_nhat_ghi_chu_so_do(cu, kh, False)
+    assert moi == ("Câu soạn tay đầu. Câu soạn tay cuối, xem mục 2.7. " + KBB.GHI_LY_DO_LOAI
+                   + " rút dữ liệu theo yêu cầu; không trả lời câu G1.")

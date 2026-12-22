@@ -2423,13 +2423,14 @@
    "chu": "quan-ly-du-lieu",
    "cong": ["G5"],
    "nhiem_vu": ["G5-T1"],
-   "viec": "hệ nhập liệu cục bộ theo từ điển REDCap của G5 (chưa có REDCap): kho SQLite ngoài OneDrive/git, nhập kép hai người, nhật ký chuỗi băm, truy vấn, khoá phiếu, xuất CSV khuôn REDCap + bằng chứng không giá trị cho G5, hồ sơ thẩm định hệ máy tính",
+   "viec": "hệ nhập liệu cục bộ theo từ điển REDCap của G5 (chưa có REDCap): kho SQLite ngoài OneDrive/git, nhập kép hai người, nhật ký chuỗi băm, truy vấn, khoá phiếu, rút phiếu theo yêu cầu của người tham gia, xuất CSV khuôn REDCap + bằng chứng không giá trị cho G5, hồ sơ thẩm định hệ máy tính",
    "nguoi_dung_phu": [],
    "nguoi_kiem": ["dieu-phoi-g5"],
-   "chot_kiem": ["tests/test_nhap_lieu_cuc_bo_20261123.py", "tools/g5_quality_gate.py"],
+   "chot_kiem": ["tests/test_nhap_lieu_cuc_bo_20261123.py", "tests/test_nhap_lieu_rut_phieu_20261222.py",
+                 "tools/g5_quality_gate.py"],
    "nguyen_tac": {
     "nt:trung_thuc": "mỗi thay đổi một bản ghi nhật ký chuỗi băm cũ→mới có lý do, kiểm lại được bằng kiem-nhat-ky",
-    "nt:ton_trong": "không lưu trường định danh, mã phiếu chỉ là mã nghiên cứu, kho ngoài đám mây và ngoài repo",
+    "nt:ton_trong": "không lưu trường định danh, mã phiếu chỉ là mã nghiên cứu, kho ngoài đám mây và ngoài repo; người tham gia rút dữ liệu thì xoá hẳn ở kho và nhật ký (rut-phieu)",
     "nt:kiem_soat_cl": "nhập kép độc lập hai người, đối chiếu từng ô theo phiếu gốc, truy vấn tự động, khoá phiếu trước khi xuất",
     "tong:kiem_chung": "CSV xuất tự kiểm bằng đường đọc của bộ làm sạch và pandas rồi qua cổng tiếp nhận chuẩn"
    }

@@ -47,6 +47,9 @@ def test_rui_ro_cat_ngang_chi_trich_ho_so():
     goc = G2.get_risk_profile("cross_sectional")
     moi = G2.ap_nguon_du_lieu(goc, "cross_sectional", META_HOI_CUU)
     assert not any("bộ câu hỏi" in r[0].lower() or "bộ câu hỏi" in r[3].lower() for r in moi["risks"])
+    # 22/12/2026: gói G2 từng in «chỉ nhóm nghiên cứu được cấp quyền», trái quy trình đã chốt (một người giữ bảng).
+    bang_noi = [r[3] for r in moi["risks"] if "bảng nối mã" in r[3]]
+    assert bang_noi and all("chỉ người được giao giữ bảng" in x and "nhóm nghiên cứu" not in x for x in bang_noi)
     assert G2.ap_nguon_du_lieu(goc, "cross_sectional", META_KHAO_SAT) is goc
     assert G2.ap_nguon_du_lieu(goc, "cohort", META_HOI_CUU) is goc
 

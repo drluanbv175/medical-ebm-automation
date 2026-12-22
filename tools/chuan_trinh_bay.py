@@ -745,6 +745,104 @@ def _lam_sach_run(r: Any, giu_o_kiem: bool = False) -> None:
         r.text = sach
 
 
+_NS_W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
+_NS_DCTERMS = "{http://purl.org/dc/terms/}"
+_XSI_TYPE = "{http://www.w3.org/2001/XMLSchema-instance}type"
+
+
+def _ten_dung_chuan(ten: str) -> str:
+    """`sz-cs` → `szCs`, `first-line` → `firstLine` (tên thẻ OOXML không bao giờ có gạch nối)."""
+    dau, _, duoi = ten.rpartition("}")
+    return f"{dau}}}" + re.sub(r"-([a-z])", lambda m: m.group(1).upper(), duoi)
+
+
+def ngat_trang_vao_doan(doc: Any) -> int:
+    """Đưa ngắt trang vào thuộc tính «sang trang mới» của đoạn kế tiếp và bỏ các dòng trống đứng ngay trước nó.
+
+    Ngắt trang nằm trong một đoạn riêng (hoặc sau một dãy dòng trống) tạo ra TRANG TRẮNG khi trang trước vừa đầy: đo
+    trên Word thật 22/12/2026, Mẫu 6 có ba trang trắng, đề cương BTM có hai. Trả số chỗ đã đổi."""
+    from docx.oxml.ns import qn  # noqa: PLC0415
+    from docx.text.paragraph import Paragraph  # noqa: PLC0415
+
+    giu = [qn(f"w:{t}") for t in ("sectPr", "drawing", "pict", "object", "br", "fldChar", "bookmarkStart")]
+    so = 0
+    for p in list(doc.element.body.findall(qn("w:p"))):
+        cac = list(p.iter())
+        vi_tri = next((i for i, e in enumerate(cac) if e.tag == qn("w:br") and e.get(qn("w:type")) == "page"), None)
+        chu = [i for i, e in enumerate(cac) if e.tag == qn("w:t") and (e.text or "").strip()]
+        if vi_tri is None or any(i < vi_tri for i in chu):  # chữ đứng trước ngắt trang: để nguyên
+            continue
+        dich = p if chu else p.getnext()
+        if dich is None or dich.tag != qn("w:p") or any(e.tag == qn("w:sectPr") for e in cac):
+            continue
+        cac[vi_tri].getparent().remove(cac[vi_tri])
+        if dich is not p:
+            p.getparent().remove(p)
+        Paragraph(dich, doc).paragraph_format.page_break_before = True
+        while (t := dich.getprevious()) is not None and t.tag == qn("w:p") and not any(
+                e.tag in giu or e.tag == qn("w:t") and (e.text or "").strip() for e in t.iter()):
+            t.getparent().remove(t)
+        so += 1
+    return so
+
+
+def va_goi_word(doc: Any) -> int:
+    """Sửa hai lỗi của .docx do `textutil` (macOS) đổi từ .doc; trả số chỗ đã sửa (0 = tệp vốn đúng chuẩn).
+
+    (1) `docProps/core.xml` ghi `dcterms:created/modified` THIẾU `xsi:type="dcterms:W3CDTF"` ⇒ Word 16 báo «Word found
+    unreadable content» và không mở tệp (22/12/2026: Mẫu 4–7 của hai bộ nộp Hội đồng Đạo đức). (2) tên thẻ/thuộc tính có
+    gạch nối (`w:sz-cs`, `w:first-line`) ⇒ Word bỏ qua, mất thụt đầu dòng của mẫu; giá trị âm phải ghi ở `w:hanging`.
+    """
+    so = 0
+    for e in doc.core_properties._element:
+        if isinstance(e.tag, str) and e.tag.startswith(_NS_DCTERMS) and _XSI_TYPE not in e.attrib:
+            e.set(_XSI_TYPE, "dcterms:W3CDTF")
+            so += 1
+    for e in list(doc.element.iter()):
+        if not isinstance(e.tag, str) or not e.tag.startswith(_NS_W):
+            continue
+        if "-" in e.tag.rpartition("}")[2]:
+            e.tag = _ten_dung_chuan(e.tag)
+            so += 1
+        for a in [a for a in e.attrib if a.startswith(_NS_W) and "-" in a.rpartition("}")[2]]:
+            gia_tri = e.attrib.pop(a)
+            dung = _ten_dung_chuan(a)
+            if dung == f"{_NS_W}firstLine" and gia_tri.startswith("-"):
+                dung, gia_tri = f"{_NS_W}hanging", gia_tri[1:]
+            if dung not in e.attrib:
+                e.set(dung, gia_tri)
+            so += 1
+    return so
+
+
+def loi_goi_word(duong: Any) -> list[str]:
+    """Lỗi vỏ gói khiến Word không mở được hoặc bỏ định dạng — đọc thẳng tệp .docx đã ghi, không sửa gì."""
+    import zipfile  # noqa: PLC0415
+    from xml.etree.ElementTree import ParseError  # noqa: PLC0415
+
+    # `defusedxml` thuộc THU_VIEN_CHUOI_CONG; `lxml` thì không — chuỗi cổng nạp mô-đun này nên không được kéo thêm.
+    from defusedxml import DefusedXmlException  # noqa: PLC0415
+    from defusedxml.ElementTree import fromstring  # noqa: PLC0415
+
+    loi: list[str] = []
+    try:
+        with zipfile.ZipFile(str(duong)) as z:
+            ten = set(z.namelist())
+            if "docProps/core.xml" in ten:
+                thieu = [e.tag.rpartition("}")[2] for e in fromstring(z.read("docProps/core.xml"))
+                         if isinstance(e.tag, str) and e.tag.startswith(_NS_DCTERMS) and _XSI_TYPE not in e.attrib]
+                if thieu:
+                    loi.append(f"thuộc tính ngày {thieu} thiếu xsi:type — Word báo «unreadable content»")
+            sai = {x.rpartition("}")[2] for e in fromstring(z.read("word/document.xml")).iter()
+                   if isinstance(e.tag, str) for x in (e.tag, *e.attrib)
+                   if x.startswith(_NS_W) and "-" in x.rpartition("}")[2]}
+            if sai:
+                loi.append(f"tên thẻ sai chuẩn {sorted(sai)} — Word bỏ qua định dạng")
+    except (OSError, KeyError, zipfile.BadZipFile, ParseError, DefusedXmlException) as e:
+        loi.append(f"không đọc được gói Word ({type(e).__name__})")
+    return loi
+
+
 def lam_sach_tai_lieu(doc: Any, giu_hoa: bool = False) -> Any:
     """CHỈ làm sạch ký tự trang trí trong mọi run/ô bảng — KHÔNG đụng font/cỡ.
 
@@ -765,6 +863,7 @@ def lam_sach_tai_lieu(doc: Any, giu_hoa: bool = False) -> Any:
                     for r in p.runs:
                         _lam_sach_run(r, giu_o_kiem=True)
     ap_chuan_chu_vn_tai_lieu(doc, giu_hoa=giu_hoa)  # chuẩn chữ tiếng Việt K11 (06/12/2026) — sau làm sạch
+    va_goi_word(doc)  # vỏ gói đúng chuẩn OOXML — tệp thiếu chuẩn thì Word không mở (22/12/2026)
     return doc
 
 

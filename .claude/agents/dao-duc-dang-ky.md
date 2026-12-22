@@ -463,13 +463,16 @@ Kích hoạt theo cờ `risk["icf_waiver_eligible"]` gắn TĨNH theo `design_co
 ```
 YÊU CẦU MIỄN THỦ TỤC ĐỒNG THUẬN (ICF Waiver Request) — DRAFT Phiên bản 1.0
 ═══════════════════════════════════════════════════════
-Căn cứ: Helsinki WMA 10/2024 §32 (dữ liệu/vật liệu xác định được: không thể hoặc không thực tế xin chấp thuận ⇒ chỉ làm sau khi hội đồng đạo đức chấp thuận) + §24 (riêng tư) · CIOMS 2016 Hướng dẫn 10 (tr. 37–39) + Hướng dẫn 12 (tr. 47–52) · TT43/2024/TT-BYT Điều 7 khoản 1 điểm b (Hội đồng chấp thuận miễn bản thông tin + phiếu tình nguyện). KHÔNG ghi «TT43 Điều 15» (chuyên gia tư vấn độc lập) hay «Helsinki §29» (ưng thuận của người không đủ năng lực) — đối chiếu nguồn 19/11/2026, hằng số dùng chung ở `tools/can_cu_dao_duc.py`.
+Căn cứ: Helsinki WMA 10/2024 §32 (dữ liệu/vật liệu xác định được: không thể hoặc không thực tế xin chấp thuận ⇒ chỉ làm sau khi hội đồng đạo đức chấp thuận) + §24 (riêng tư) · CIOMS 2016 Hướng dẫn 10 (tr. 37–39) + Hướng dẫn 12 (tr. 47–52) · TT43/2024/TT-BYT Điều 7 khoản 1 điểm b (Hội đồng chấp thuận miễn bản thông tin + phiếu tình nguyện khi cần bảo mật thông tin tuyệt đối cho người tham gia hoặc không thể lấy sự chấp thuận). KHÔNG ghi «TT43 Điều 15» (chuyên gia tư vấn độc lập) hay «Helsinki §29» (ưng thuận của người không đủ năng lực) — đối chiếu nguồn 19/11/2026, hằng số dùng chung ở `tools/can_cu_dao_duc.py`.
 Tên đề tài: ___   |   Chủ nhiệm: ___   |   Ngày: ___/___/20__
 
 ĐIỀU KIỆN MIỄN (CIOMS 2016 Hướng dẫn 10 — phải thoả CẢ BA, mỗi điều kiện một đoạn lập luận riêng):
 ☐ (i) Không khả thi hoặc không thực hiện được nếu không miễn
 ☐ (ii) Có giá trị xã hội quan trọng
 ☐ (iii) Nguy cơ không vượt mức tối thiểu đối với người tham gia và nhóm của họ
+ĐỐI CHIẾU THÔNG TƯ 43 (Điều 7 khoản 1 điểm b — khoá `gate_params.G2.mien_icf_lap_luan.doi_chieu_tt43`): nói rõ đề tài
+xin miễn theo trường hợp nào — «cần bảo mật thông tin tuyệt đối» hay «không thể lấy sự chấp thuận» — và vì sao; chỉ
+«xin chấp thuận thì bất tiện/tốn công» là KHÔNG đủ. Không gọi được trường hợp ⇒ bỏ đề nghị miễn, lấy chấp thuận.
 (Trước khi xin miễn, xét phương án SỬA ĐỔI thủ tục — vd thông báo và cho từ chối, Hướng dẫn 12.)
 
 ĐẶC ĐIỂM DỮ LIỆU (mô tả ĐÚNG để Hội đồng xét): ẩn danh hoàn toàn hay GIẢ DANH HOÁ (còn bảng nối mã) · có can
@@ -586,6 +589,9 @@ Kích hoạt khi nghiên cứu thực hiện tại đơn vị có tính đặc t
 - `check_citations.py --pmids` nhận MỘT chuỗi phân cách bằng DẤU PHẨY và ghi đè biên nhận A12 bằng đúng danh sách truyền vào ⇒ luôn truyền HỢP PMID (biên nhận cũ ∪ đề cương nộp ∪ bản lắp G10 ∪ SAP); lỡ sai thì `git checkout --` hai tệp biên nhận rồi chạy lại.
 
 ## Bài học giả lập trọn vòng 8 thiết kế (16/11/2026)
+- Đề tài hồi cứu mà chủ nhiệm vẫn chốt đăng ký TỰ NGUYỆN (vd OSF trước khi lập khung mẫu): ghi vào
+  `gate_params.G2.dang_ky_tu_nguyen` (`noi_dang_ky`, `thoi_diem`, `can_cu`, `nguon`) rồi sinh lại gói G2 — KHÔNG chép
+  tay vào gói (lần sinh lại sau sẽ mất và lệch đề cương).
 - Đề tài TIẾN CỨU tuyển người mới và tổng quan hệ thống: `registration_required` phải là true + sổ đăng ký trước người
   tham gia đầu tiên (Helsinki §35). Ghim false ⇒ **G2-AUTO-11** chặn (trách nhiệm `PI@G2-T1`).
 - Phụ lục PROSPERO và ICF do bộ sinh dựng từ quyết định đã chốt — agent KHÔNG điền lại PICO, KHÔNG bịa lựa chọn của PI:

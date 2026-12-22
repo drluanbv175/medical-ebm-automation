@@ -115,9 +115,11 @@ if str(_TOOLS) not in sys.path:
 import can_cu_dao_duc as CCDD  # noqa: E402
 import chuan_trinh_bay as CTB  # noqa: E402 — cửa ra Word chung (06/12/2026)
 import ho_so_nguon_chung as HSC  # noqa: E402
+import md2docx_vn as M2D  # noqa: E402
 
 try:
     import docx  # type: ignore
+    from docx.enum.text import WD_TAB_ALIGNMENT  # type: ignore
     from docx.oxml import OxmlElement  # type: ignore
     from docx.oxml.ns import qn  # type: ignore
     from docx.shared import Pt  # type: ignore
@@ -125,6 +127,7 @@ try:
 except ImportError:  # pragma: no cover - môi trường thiếu python-docx
     docx = None  # type: ignore
     OxmlElement = None  # type: ignore
+    WD_TAB_ALIGNMENT = None  # type: ignore
     qn = None  # type: ignore
     Pt = None  # type: ignore
     Paragraph = None  # type: ignore
@@ -856,6 +859,7 @@ def trich_du_kien(exports_root: Path, study: str) -> tuple[dict, list[str]]:
             "ngay": CAN_BAC_SI_DIEN,
             "tom_tat": CAN_BO_SUNG,
             "ba_dieu_kien_cioms": {khoa: CAN_BO_SUNG for khoa, _nhan in CCDD.BA_DIEU_KIEN_CIOMS},
+            CCDD.DIEU_KIEN_TT43[0]: CAN_BO_SUNG,
             "phuong_an_sua_doi_da_xem_xet": {
                 "xin_dong_y_khi_tai_kham": CAN_BO_SUNG,
                 "thong_bao_va_cho_tu_choi": CAN_BO_SUNG,
@@ -1260,6 +1264,9 @@ def ap_nguon_chung(du_lieu: dict, n: HSC.NguonDeTai, nguon: dict[str, str], ghi_
         if all(HSC.co(ll.get(k)) for k, _nhan in CCDD.BA_DIEU_KIEN_CIOMS):
             dat("mien_icf.ba_dieu_kien_cioms", {k: ll[k] for k, _nhan in CCDD.BA_DIEU_KIEN_CIOMS},
                 "study_meta.json#gate_params.G2.mien_icf_lap_luan (cùng nguồn với gói G2 và đề cương)")
+        khoa_tt = CCDD.DIEU_KIEN_TT43[0]
+        if HSC.co(ll.get(khoa_tt)):
+            dat(f"mien_icf.{khoa_tt}", ll[khoa_tt], f"study_meta.json#gate_params.G2.mien_icf_lap_luan.{khoa_tt}")
         bm = {}
         loai = HSC.co(_lay(n.gp("G2"), "da_soan", "tl6_loai_du_lieu")) or HSC.tim_nhan(n.dao_duc, "Bảo mật")
         for k, v in (("loai_du_lieu", loai), ("ma_hoa", HSC.tim_nhan(khdl, "Khử định danh", "Định danh")),
@@ -1591,7 +1598,101 @@ def bo_vet_so_trang(doc) -> int:
 def _cua_ra(doc) -> None:
     """Cửa ra của mọi biểu mẫu: bỏ vết số trang rồi qua cửa ra Word chung (mẫu chính thức ⇒ giữ chữ hoa của mẫu)."""
     bo_vet_so_trang(doc)
+    CTB.ngat_trang_vao_doan(doc)
+    for p in _doan_goc(doc):  # «Ngày://» của mẫu không có chỗ ghi
+        if re.fullmatch(r"Ngày:\s*/\s*/", _chuan(p.text)):
+            dat_text(p, "Ngày: ……/……/………", giu_dinh_dang=True)
+    for nen in list(doc.element.body.iter(qn("w:highlight"))):  # nền vàng «điền vào đây» của mẫu không theo vào bản nộp
+        nen.getparent().remove(nen)
     CTB.lam_sach_tai_lieu(doc, giu_hoa=True)
+
+
+def _doan_goc(doc) -> list:
+    """Đoạn nằm thẳng trong thân tài liệu (không tính đoạn trong ô bảng)."""
+    return [Paragraph(e, doc) for e in doc.element.body.findall(qn("w:p"))]
+
+
+def _bo_thut(p) -> None:
+    ppr = p._p.pPr
+    ind = None if ppr is None else ppr.find(qn("w:ind"))
+    if ind is not None:
+        ppr.remove(ind)
+
+
+def dan_khoi_ky(doc, cot_trai: tuple[str, ...], cot_phai: tuple[str, ...], cho_ky: int = 4) -> bool:
+    """Dựng lại bảng chữ ký HAI CỘT của mẫu gốc: bản .doc của bệnh viện có bảng này, lần đổi sang .docx làm rơi mất nên
+    hai khối ký xếp chồng và bị cắt trang. Hai dòng liền trước đi cùng trang với khối ký.
+    Thiếu nhãn nào ⇒ không đụng."""
+    ps = _doan_goc(doc)
+    trai, phai = ([next((p for p in ps if _chuan(p.text).startswith(_chuan(n))), None) for n in nhan]
+                  for nhan in (cot_trai, cot_phai))
+    if any(p is None for p in trai + phai):
+        return False
+    vi_tri_ky = [i for i, q in enumerate(ps) if any(q is p for p in trai + phai)]
+    vi_tri, cuoi = vi_tri_ky[0], vi_tri_ky[-1]
+    for q in ps[vi_tri:cuoi + 1]:  # đoạn trống xen giữa hai khối
+        if not q.text.strip():
+            xoa(q)
+    for q in ps[cuoi + 1:]:  # đoạn trống liền sau khối ký (mang ngắt phần thì giữ)
+        if q.text.strip() or q._p.pPr is not None and q._p.pPr.find(qn("w:sectPr")) is not None:
+            break
+        xoa(q)
+    bang = doc.add_table(rows=1, cols=2)
+    ps[vi_tri]._p.addprevious(bang._tbl)
+    trpr = bang.rows[0]._tr.get_or_add_trPr()
+    trpr.append(OxmlElement("w:cantSplit"))
+    for o, khoi in zip(bang.rows[0].cells, (trai, phai)):
+        for p in khoi:
+            _bo_thut(p)
+            o._tc.append(p._p)
+        o._tc.remove(o.paragraphs[0]._p)
+    for _ in range(cho_ky):  # chỗ ký tên
+        bang.rows[0].cells[1].add_paragraph()
+    con = 2
+    for q in reversed(ps[:vi_tri]):  # hai dòng có chữ liền trước đi cùng trang: không để trang chỉ có chữ ký
+        q.paragraph_format.keep_with_next = True
+        con -= bool(q.text.strip())
+        if not con:
+            break
+    return True
+
+
+def dan_tieu_ngu(doc) -> int:
+    """Hai dòng tiêu ngữ của đơn: đặt hai mốc căn giữa cho cơ quan (trái) và quốc hiệu (phải) — mẫu chỉ có một phím Tab
+    không mốc nên hai vế dính nhau."""
+    so = 0
+    for p in _doan_goc(doc)[:6]:
+        t = _chuan(p.text)
+        if p.text.count("\t") != 1 or not t.startswith(("BỘ QUỐC PHÒNG", "BỆNH VIỆN QUÂN Y")):
+            continue
+        _bo_thut(p)
+        rong = doc.sections[0].page_width - doc.sections[0].left_margin - doc.sections[0].right_margin
+        for ti_le in (0.185, 0.695):
+            p.paragraph_format.tab_stops.add_tab_stop(int(rong * ti_le), WD_TAB_ALIGNMENT.CENTER)
+        r = OxmlElement("w:r")
+        r.append(OxmlElement("w:tab"))
+        p.runs[0]._r.addprevious(r)
+        so += 1
+    return so
+
+
+_DE_MUC_PHIEU = re.compile(r"(?:\d{1,2}\s?(?:\([a-zđ]\)|[a-zđ]?[.)])\s*\S|Bộ môn _)")
+
+
+def giu_de_muc_cung_trang(doc) -> int:
+    """Đề mục in đậm («4(m) …», «5. …») và dòng «Bộ môn ____ Ngày …» không nằm lẻ cuối trang: đi cùng dòng kế tiếp."""
+    so = 0
+    ps = _doan_goc(doc)
+    for i, p in enumerate(ps):
+        chu = [r for r in p.runs if r.text.strip()]
+        if not chu or not all(r.bold for r in chu) or not _DE_MUC_PHIEU.match(_chuan(p.text)):
+            continue
+        for q in ps[i:i + 4]:  # qua các đoạn trống tới trước dòng trả lời
+            if q is not p and q.text.strip():
+                break
+            q.paragraph_format.keep_with_next = True
+        so += 1
+    return so
 
 
 def don_hop_con_lai(doc) -> None:
@@ -1621,6 +1722,7 @@ def ghi_nhieu_dong(p, text: str) -> None:
     """Ghi văn bản (có thể nhiều dòng '\\n' — ngắt dòng mềm) vào đoạn p, Times New Roman 12."""
     for r in list(p.runs):
         r._r.getparent().remove(r._r)
+    _bo_thut(p)  # ô trả lời của mẫu mang thụt dòng treo: câu dài sẽ lệch khối
     _run(p, text)
 
 
@@ -1712,9 +1814,31 @@ _BIA_DONG_5 = {
 }
 
 
+def _tong_so_dong(doc) -> int:
+    """Số dòng chữ in ra của trang bìa (cỡ 14), ước theo bề rộng chữ."""
+    t = doc.sections[0]
+    be_ngang = (t.page_width - t.left_margin - t.right_margin) / 635  # EMU ⇒ twips
+    return sum(max(1, -int(-(M2D._rong_chu(d) * 14 / 13) // be_ngang))
+               for p in doc.paragraphs for d in p.text.split("\n") if d.strip())
+
+
+def giu_bia_mot_trang(doc, so_dong_mau: int) -> int:
+    """Tên đề tài, tên khoa dài hơn chữ mẫu bao nhiêu dòng thì bỏ bấy nhiêu dòng trống trên dòng «TP. HỒ CHÍ MINH»: dòng
+    này từng rớt một mình sang trang hai."""
+    ps = _doan_goc(doc)
+    cuoi = next((i for i, p in enumerate(ps) if _chuan(p.text).startswith("TP. HỒ CHÍ MINH, 20")), None)
+    thua = _tong_so_dong(doc) - so_dong_mau
+    bo = 0
+    while cuoi is not None and bo < thua and cuoi - bo - 2 >= 0 and not ps[cuoi - bo - 2].text.strip():
+        xoa(ps[cuoi - bo - 1])  # luôn giữ lại ít nhất một dòng trống
+        bo += 1
+    return bo
+
+
 def dung_bia(mau: Path, out: Path, d: dict, nhat_ky: _NhatKyMau, quy_trinh: str = "ca_hai") -> Path:
     """Mẫu 2 (bìa Thuyết minh) và Mẫu 3 (bìa Hồ sơ đăng ký)."""
     doc = docx.Document(str(mau))
+    so_dong_mau = _tong_so_dong(doc)
     b = d["bia"]
     mien = d.get("mien_icf") is not None and d.get("icf") is None
     mot_co_quan = _nghien_cuu_mot_co_quan(d)
@@ -1753,6 +1877,7 @@ def dung_bia(mau: Path, out: Path, d: dict, nhat_ky: _NhatKyMau, quy_trinh: str 
             _noi_gia_tri(p, f"(không áp dụng — nghiên cứu chỉ thực hiện tại {BENH_VIEN})")
     if not thay_ten:
         nhat_ky.thieu.append("TÊN ĐỀ TÀI")
+    giu_bia_mot_trang(doc, so_dong_mau)
     _cua_ra(doc)
     doc.save(str(out))
     return out
@@ -1840,6 +1965,12 @@ def dung_don_mau4(mau: Path, out: Path, d: dict, quy_trinh: str, nhat_ky: _NhatK
                 else:
                     q = chen_sau(q, f"        – {ten}")
     don_hop_con_lai(doc)
+    dan_tieu_ngu(doc)
+    if tai_lieu_khac:  # dòng kẻ chừa để viết tay tên tài liệu: đã ghi tên thì bỏ
+        for p in [p for p in doc.paragraphs if p.text and not p.text.strip()]:
+            xoa(p)
+    dan_khoi_ky(doc, ("Thủ trưởng đơn vị chủ trì", "(Ký tên, đóng dấu)", "(CB, VC, NV"),
+                ("TP.HCM, ngày", "Chủ nhiệm đề tài", "(Ký và ghi rõ họ tên)"))
     _cua_ra(doc)
     doc.save(str(out))
     return out
@@ -1901,6 +2032,8 @@ def dung_ly_lich(mau: Path, out: Path, nguoi: dict, nhat_ky: _NhatKyMau) -> Path
                 dat_text(q, f"– {t}")
             else:
                 q = chen_sau(q, f"– {t}")
+    dan_khoi_ky(doc, ("CƠ QUAN - NƠI", "(Xác nhận và đóng dấu)", "(CBVC, SV, HV"),
+                ("CHỦ NHIỆM,", "(Họ tên và chữ ký)"))
     _cua_ra(doc)
     doc.save(str(out))
     return out
@@ -2034,6 +2167,7 @@ def dung_phu_luc_10(mau: Path, out: Path, d: dict, nhat_ky: _NhatKyMau) -> Path:
         if j is not None and gui.get(khoa) is not None:
             _thay_o(ps[j], [dau(gui[khoa] is True), dau(gui[khoa] is False)])
     don_hop_con_lai(doc)
+    giu_de_muc_cung_trang(doc)
     _cua_ra(doc)
     doc.save(str(out))
     return out
@@ -2248,6 +2382,7 @@ def dung_phu_luc_11(mau: Path, out: Path, d: dict, nhat_ky: _NhatKyMau) -> Path:
     if nhat_ky.can(j, "11. CAM KẾT — Tên NCYSH:") is not None:
         _run(ps[j], " " + str(pl.get("ten_ncysh", "")))
     don_hop_con_lai(doc)
+    giu_de_muc_cung_trang(doc)
     _cua_ra(doc)
     doc.save(str(out))
     return out
@@ -2356,6 +2491,7 @@ def dung_mien_icf(out: Path, d: dict) -> Path:
     def dong(t: str, **kw):
         p = doc.add_paragraph()
         _run(p, t, size=13, **kw)
+        p.paragraph_format.keep_with_next = bool(kw) or None  # đề mục, dòng đậm/nghiêng không nằm lẻ cuối trang
         return p
 
     for t in ("CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM", "Độc lập – Tự do – Hạnh phúc",
@@ -2373,6 +2509,8 @@ def dung_mien_icf(out: Path, d: dict) -> Path:
     for khoa, nhan in CCDD.BA_DIEU_KIEN_CIOMS:
         dong(f"{nhan}:", italic=True)
         dong(str(bk.get(khoa, CAN_BO_SUNG)))
+    dong(f"{CCDD.DIEU_KIEN_TT43[1]}:", italic=True)
+    dong(str(mi.get(CCDD.DIEU_KIEN_TT43[0]) or CAN_BO_SUNG))
     dong("4. Các phương án sửa đổi thủ tục đồng thuận đã xem xét", bold=True)
     pa = mi.get("phuong_an_sua_doi_da_xem_xet") or {}
     chu = "abcdefgh"
@@ -2398,9 +2536,11 @@ def dung_mien_icf(out: Path, d: dict) -> Path:
     cam_ket = _van_ban_list(mi.get("cam_ket"))
     for c in cam_ket or [CAN_BO_SUNG]:
         dong("– " + c)
-    dong("Kính đề nghị Hội đồng xem xét, chấp thuận miễn thủ tục đồng thuận tham gia nghiên cứu cho đề tài trên.")
+    ket = dong("Kính đề nghị Hội đồng xem xét, chấp thuận miễn thủ tục đồng thuận tham gia nghiên cứu cho đề tài trên.")
     ngay_ky = mi.get("ngay") or HSC.goi_ky("ngày ký Đơn đề nghị miễn thủ tục đồng thuận")
-    dong(f"TP. Hồ Chí Minh, ngày: {ngay_ky}").alignment = 2
+    ngay = dong(f"TP. Hồ Chí Minh, ngày: {ngay_ky}")
+    ngay.alignment = 2
+    ket.paragraph_format.keep_with_next = ngay.paragraph_format.keep_with_next = True  # khối ký đi trọn một trang
     dong("Chủ nhiệm đề tài", bold=True).alignment = 2
     dong("(Ký và ghi rõ họ tên)", italic=True).alignment = 2
     dong(HSC.goi_ky("chữ ký và họ tên chủ nhiệm đề tài — Đơn đề nghị miễn thủ tục đồng thuận")).alignment = 2
@@ -2991,6 +3131,9 @@ def lenh_kiem(args: argparse.Namespace) -> int:
         thieu_dk = [nhan for khoa, nhan in CCDD.BA_DIEU_KIEN_CIOMS if _cho_trong(bk.get(khoa))]
         if thieu_dk:
             con_viec.append(f"đơn miễn: chưa lập luận đủ ba điều kiện CIOMS — {thieu_dk}")
+        if _cho_trong(mi.get(CCDD.DIEU_KIEN_TT43[0])):
+            con_viec.append("đơn miễn: chưa nói đề tài thuộc trường hợp miễn nào của Thông tư 43 "
+                            "(Điều 7 khoản 1 điểm b)")
         co_xd, _ng, chung_cu = suy_du_lieu_xac_dinh_duoc(_doc_quy_trinh(_doc(exports_root, study)), g2)
         co_json = _lay(mi, "co_do", "co_du_lieu_ca_nhan_nhan_dang_duoc")
         if co_xd is True and co_json is False:
@@ -3035,6 +3178,7 @@ def lenh_kiem(args: argparse.Namespace) -> int:
     can_trong_word = 0
     dau_vet: list[str] = []
     for p in word_docs:
+        van_de += [f"{p.name}: {x} (chạy lại `dung --ghi`)" for x in CTB.loi_goi_word(p)]
         van_ban = _van_ban_tep(p)
         can_trong_word += van_ban.count("[CẦN") - van_ban.count(CAN_KY)
         if HSC.DAU_DANH_DAU.search(van_ban):

@@ -1,0 +1,21 @@
+{
+ "ma": "TD-20261222-v2-35",
+ "phien_ban": 2,
+ "luc": "2026-12-22T14:27:09Z",
+ "ly_do": "Bảng rủi ro G2 của đề tài chỉ trích hồ sơ ghi đúng người giữ bảng nối mã (một người được giao, không phải cả nhóm), kèm phép thử",
+ "tep": [
+  "tools/run_g2_auto.py",
+  "tests/test_g2_quy_trinh_du_lieu_20261115.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "7344d3f97bcd0128a953634a7c5b75ffaad26d29"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

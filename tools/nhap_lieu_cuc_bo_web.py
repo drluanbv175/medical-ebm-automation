@@ -33,7 +33,8 @@ import nhap_lieu_cuc_bo as M  # noqa: E402
 
 MAY_CHU = "127.0.0.1"
 HET_HAN_PHIEN = 30 * 60  # giây không thao tác
-TEN_VAI = {"nhap_lieu_1": "nhập lượt 1", "nhap_lieu_2": "nhập lượt 2", "quan_ly_du_lieu": "quản lý dữ liệu"}
+TEN_VAI = {"nhap_lieu_1": "nhập lượt 1", "nhap_lieu_2": "nhập lượt 2", "quan_ly_du_lieu": "quản lý dữ liệu",
+           "giam_sat_chat_luong": "giám sát chất lượng"}  # fmt: skip
 
 _CSS = """
 body{font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;margin:0;background:#f6f7f9;color:#1d2330;
@@ -402,6 +403,9 @@ def tao_ung_dung(kho: M.Kho, *, host_hop_le: set[str] | None = None):
             except M.TuChoi as e:
                 bao("loi", str(e))
                 return ve("dang_nhap.html", 401)
+            if ph.vai == M.GSCL:  # không xem phiếu, không nhập: chỉ gõ PIN xác nhận ở lệnh «rut-phieu»
+                bao("loi", "giám sát chất lượng không làm việc trên màn hình nhập liệu — chỉ xác nhận việc rút phiếu")
+                return ve("dang_nhap.html", 403)
             session.clear()
             session.update(ma=ph.ma, vai=ph.vai, luc=time.time(), csrf=secrets.token_urlsafe(32))
             return redirect(url_for("ds_phieu"))

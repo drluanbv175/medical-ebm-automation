@@ -7,6 +7,7 @@ Từ điển + dữ liệu đều GIẢ (không PII); chuỗi giống định da
 
 from __future__ import annotations
 
+import ast
 import csv
 import json
 import sqlite3
@@ -451,10 +452,17 @@ def test_phat_lai_bat_sua_thang_bang_gia_tri(kho, phien):
 
 
 def test_khong_co_lenh_xoa_nhat_ky():
-    """YC-09: không lệnh CLI nào xoá/sửa nhật ký; mã nguồn hai tệp hệ không có câu SQL sửa/xoá bảng nhật ký."""
+    """YC-09, YC-22: không lệnh CLI nào xoá/sửa nhật ký; SQL sửa bảng nhật ký chỉ có ở MỘT hàm (rút phiếu)."""
     nguon = Path(M.__file__).read_text(encoding="utf-8")
     nguon_web = (Path(M.__file__).parent / "nhap_lieu_cuc_bo_web.py").read_text(encoding="utf-8")
-    for van in (nguon, nguon_web):
+    # 22/12/2026 — ngoại lệ DUY NHẤT: xoá nội dung phiếu người tham gia yêu cầu rút. Hàm đó chỉ được gọi từ rut_phieu.
+    ham = next(n for n in ast.walk(ast.parse(nguon)) if getattr(n, "name", "") == "_xoa_noi_dung_nhat_ky")
+    dong = nguon.splitlines()
+    than = "\n".join(dong[ham.lineno - 1:ham.end_lineno])
+    assert len(M.re.findall(r"UPDATE\s+nhat_ky\s+SET", than)) == 1 and "DELETE" not in than
+    assert len(M.re.findall(r"_xoa_noi_dung_nhat_ky\(", nguon)) == 2, "một chỗ khai, một chỗ gọi"
+    ngoai = "\n".join(dong[:ham.lineno - 1] + dong[ham.end_lineno:])
+    for van in (ngoai, nguon_web):
         assert not M.re.search(r"DELETE\s+FROM\s+nhat_ky|UPDATE\s+nhat_ky\s+SET", van, M.re.I)
     lenh = M.re.findall(r'sub\.add_parser\("([a-z-]+)"', nguon)
     assert "kiem-nhat-ky" in lenh and len(lenh) >= 10

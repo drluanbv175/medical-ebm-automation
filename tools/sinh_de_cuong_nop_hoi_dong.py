@@ -921,7 +921,11 @@ def don_mien_dong_thuan(n: Nguon) -> List[str]:
         ly_do = f"Lý do đề nghị: {ly_do_bt}"
     import can_cu_dao_duc as CCDD  # noqa: PLC0415
 
-    return [ly_do, "", f"Căn cứ đề nghị: {CCDD.CAN_CU_MIEN_DONG_THUAN_VAN_BAN_NOP}", "",
+    ll = n.g2.get("mien_icf_lap_luan") if isinstance(n.g2.get("mien_icf_lap_luan"), dict) else {}
+    khoa, nhan = CCDD.DIEU_KIEN_TT43
+    doi_chieu = lam_sach(ll.get(khoa)) or CHAM  # Hội đồng cần biết đề tài thuộc trường hợp miễn nào của Thông tư 43
+    return [ly_do, "", f"{nhan}. {doi_chieu}", "",
+            f"Căn cứ đề nghị: {CCDD.CAN_CU_MIEN_DONG_THUAN_VAN_BAN_NOP}", "",
             "Nhóm nghiên cứu cam kết: chỉ trích những thông tin cần cho mục tiêu nghiên cứu; không ghi họ tên, địa "
             "chỉ, số điện thoại của người bệnh vào phiếu; bảng đối chiếu mã nghiên cứu với hồ sơ được lưu riêng, có "
             f"phân quyền và huỷ {_luc_huy_bang_noi(n.out)}; kết quả chỉ công bố ở dạng tổng hợp.", "",

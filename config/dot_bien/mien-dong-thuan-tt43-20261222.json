@@ -1,0 +1,85 @@
+{
+  "ghi_chu": "22/12/2026 — đơn miễn đồng thuận phải nói rõ đề tài thuộc trường hợp nào của Điều 7 khoản 1 điểm b Thông tư 43 (bác sĩ duyệt sửa 22/12/2026): gói G2, hồ sơ Hội đồng, đề cương và phép so khớp cùng đọc một nguồn. Kèm quyết định đăng ký tự nguyện (BTM, OSF) phải nằm ở nguồn, không chỉ chép tay vào gói G2.",
+  "dot_bien": [
+    {
+      "ma": "TT43-CAN-CU-MAT-DIEU-KIEN",
+      "tep": "tools/can_cu_dao_duc.py",
+      "cu": "    \"bản cung cấp thông tin nghiên cứu và phiếu tình nguyện tham gia nghiên cứu khi cần bảo mật thông tin tuyệt đối \"\n    \"cho người tham gia hoặc không thể lấy sự chấp thuận).\"\n",
+      "moi": "    \"bản cung cấp thông tin nghiên cứu và phiếu tình nguyện tham gia nghiên cứu).\"\n",
+      "test": "tests/test_g2_khoa_he_phu_thuoc_20261208.py::test_g2p_cc_dieu_kien_tt43_nam_trong_can_cu",
+      "chot": "căn cứ miễn lại bỏ mất vế điều kiện của Điều 7.1.b"
+    },
+    {
+      "ma": "TT43-GOI-G2-KHONG-IN",
+      "tep": "tools/run_g2_auto.py",
+      "cu": "for _k, nhan in (*CCDD.BA_DIEU_KIEN_CIOMS, CCDD.DIEU_KIEN_TT43))",
+      "moi": "for _k, nhan in CCDD.BA_DIEU_KIEN_CIOMS)",
+      "test": "tests/test_g2_tai_lap_va_don_vi_chu_tri_20261122.py::test_lap_luan_ba_dieu_kien_mien_dong_thuan",
+      "chot": "gói G2 không in trường hợp miễn của Thông tư 43"
+    },
+    {
+      "ma": "TT43-HDD-KHONG-TRICH",
+      "tep": "tools/ho_so_hdd_bvqy175.py",
+      "cu": "        if HSC.co(ll.get(khoa_tt)):\n",
+      "moi": "        if False:\n",
+      "test": "tests/test_ho_so_nguon_chung_20261122.py::test_mien_dong_thuan_doc_lap_luan_g2_va_ke_hoach_du_lieu",
+      "chot": "hồ sơ Hội đồng không lấy đoạn đối chiếu đã chốt ở G2"
+    },
+    {
+      "ma": "TT43-HDD-DON-KHONG-IN",
+      "tep": "tools/ho_so_hdd_bvqy175.py",
+      "cu": "    dong(str(mi.get(CCDD.DIEU_KIEN_TT43[0]) or CAN_BO_SUNG))\n",
+      "moi": "    dong(\"\")\n",
+      "test": "tests/test_g2_khoa_he_phu_thuoc_20261208.py::test_g2p_hd_don_mien_in_doi_chieu_tt43",
+      "chot": "đơn Word có tiêu đề mà mất đoạn đối chiếu"
+    },
+    {
+      "ma": "TT43-HDD-KIEM-IM",
+      "tep": "tools/ho_so_hdd_bvqy175.py",
+      "cu": "        if _cho_trong(mi.get(CCDD.DIEU_KIEN_TT43[0])):\n",
+      "moi": "        if False:\n",
+      "test": "tests/test_g2_khoa_he_phu_thuoc_20261208.py::test_g2p_hd_tt43_chua_noi_truong_hop_mien",
+      "chot": "kiem không báo khi đơn chưa nói trường hợp miễn"
+    },
+    {
+      "ma": "TT43-DOI-CHIEU-SOT",
+      "tep": "tools/ho_so_nguon_chung.py",
+      "cu": "(\"mien_icf.ba_dieu_kien_cioms\", \"mien_icf.doi_chieu_tt43\")",
+      "moi": "(\"mien_icf.ba_dieu_kien_cioms\", \"mien_icf.ba_dieu_kien_cioms\")",
+      "test": "tests/test_ho_so_nguon_chung_20261122.py::test_mien_lech_doi_chieu_tt43_bi_bat",
+      "chot": "so khớp bỏ sót đoạn đối chiếu ⇒ báo lệch giả"
+    },
+    {
+      "ma": "TT43-DE-CUONG-KHONG-IN",
+      "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
+      "cu": "    doi_chieu = lam_sach(ll.get(khoa)) or CHAM",
+      "moi": "    doi_chieu = CHAM",
+      "test": "tests/test_gia_lap_du_lieu_that_20261117.py::test_don_mien_de_cuong_noi_ro_truong_hop_thong_tu_43",
+      "chot": "phụ lục đơn miễn của đề cương bỏ đoạn đã chốt"
+    },
+    {
+      "ma": "G2-DK-TU-NGUYEN-MAT",
+      "chot": "quyết định đăng ký tự nguyện không mất khi sinh lại gói G2",
+      "tep": "tools/run_g2_auto.py",
+      "cu": "    return q if du else {}\n",
+      "moi": "    return {}\n",
+      "test": "tests/test_g2_ghim_dang_ky_20261017.py::test_dang_ky_tu_nguyen_khong_mat_khi_sinh_lai"
+    },
+    {
+      "ma": "G2-DK-TU-NGUYEN-HA-BUOC",
+      "chot": "đăng ký tự nguyện không hạ nghĩa vụ đăng ký của nghiên cứu tiến cứu",
+      "tep": "tools/run_g2_auto.py",
+      "cu": "            or g2.get(\"registration_required\") is True):\n        return {}\n",
+      "moi": "            or g2.get(\"registration_required\") is True):\n        pass\n",
+      "test": "tests/test_g2_ghim_dang_ky_20261017.py::test_dang_ky_tu_nguyen_khong_ha_nghia_vu_va_khong_doan"
+    },
+    {
+      "ma": "G2-DK-TU-NGUYEN-DOAN",
+      "chot": "thiếu nơi hoặc thời điểm đăng ký thì coi như chưa quyết",
+      "tep": "tools/run_g2_auto.py",
+      "cu": "    return q if du else {}\n",
+      "moi": "    return q\n",
+      "test": "tests/test_g2_ghim_dang_ky_20261017.py::test_dang_ky_tu_nguyen_khong_ha_nghia_vu_va_khong_doan"
+    }
+  ]
+}

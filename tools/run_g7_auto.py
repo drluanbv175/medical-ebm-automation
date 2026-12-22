@@ -2335,8 +2335,13 @@ def khoi_tuyen_chon_tu_dap_ung_g7(out_dir: Path, chi_ty_le: bool = False) -> lis
               f"{n_viet(khong_vao)} người không vào buồng khám, {n_viet(khong_du)} người không đủ tiêu chuẩn, "
               f"{n_viet(khong_gap)} người không gặp được.  ",
               f"Trong {n_viet(moi)} người được mời, {n_viet(dong_y)} người đồng ý tham gia và {n_viet(tu_choi)} người từ chối.  "]
-        mat, loai = dong_y - nhan_lai, nhan_lai - hop_le
+        # 22/12/2026 (C1a): phiếu rút theo yêu cầu đã nộp nhưng không phải phiếu bị loại — nêu riêng, không gộp lý do
+        rut = so.get("phieu_rut") or 0
+        if type(rut) is not int or not 0 <= rut <= nhan_lai - hop_le:
+            return []
+        mat, loai = dong_y - nhan_lai, nhan_lai - hop_le - rut
         ly = [x for x in (f"{n_viet(mat)} phiếu không thu lại được" if mat else "",
+                          f"{n_viet(rut)} phiếu được rút theo yêu cầu của người tham gia" if rut else "",
                           f"{n_viet(loai)} phiếu bị loại vì không đạt tiêu chuẩn phiếu hợp lệ" if loai else "") if x]
         ra.append((f"Sau khi đồng ý: {_noi_va(ly)}. " if ly else "") + f"{n_viet(hop_le)} người được đưa vào phân tích.  ")
         return ra + _cau_ty_le_dap_ung_g7(bs, hop_le, moi + khong_gap)
@@ -4519,6 +4524,7 @@ def _khoi_bs_hai_nhom(b: dict, tt: dict, gate: str) -> list[str]:
 _TEN_DAP_UNG = {"duoc_chon": "Được chọn", "khong_vao_buong_kham": "Không vào buồng khám",
                 "khong_du_tieu_chuan": "Không đủ tiêu chuẩn", "khong_gap_duoc": "Không gặp được", "duoc_moi": "Được mời",
                 "dong_y": "Đồng ý tham gia", "tu_choi": "Từ chối", "phieu_nhan_lai": "Phiếu nhận lại",
+                "phieu_rut": "Phiếu rút theo yêu cầu",
                 "phieu_hop_le": "Phiếu hợp lệ", "hoan_thanh_phieu": "Hoàn thành phiếu", "dap_ung_chung": "Đáp ứng chung"}
 
 

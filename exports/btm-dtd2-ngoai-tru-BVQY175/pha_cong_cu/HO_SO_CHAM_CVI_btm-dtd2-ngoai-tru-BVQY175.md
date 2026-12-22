@@ -10,7 +10,7 @@ Kính gửi Quý chuyên gia,
 
 Nhóm nghiên cứu trân trọng mời Quý chuyên gia tham gia hội đồng 5 chuyên gia thẩm định độ giá trị nội dung của phiếu trích hồ sơ bệnh án điện tử (eHospital) dùng trong đề tài trên. Phiếu ghi lại dữ kiện có sẵn trong hồ sơ (lượt khám, mã ICD-10, kết quả xét nghiệm, đơn thuốc) để đo ba mục tiêu: thực trạng phát hiện bệnh thận mạn, điều trị bảo vệ thận và một số yếu tố liên quan với việc không được xét nghiệm đủ. Việc chấm không dùng dữ liệu người bệnh và không cần truy cập eHospital.
 
-Thời hạn: [CẦN CHỦ NHIỆM ẤN ĐỊNH ngày gửi hồ sơ, hạn gửi lại phiếu chấm vòng 1 và lịch chấm vòng 2; ngày nộp Hội đồng Khoa học lùi tới khi có kết quả chấm (QĐ-1 ngày 12/12/2026)]. Mục được sửa sau vòng 1 sẽ gửi lại để chấm vòng 2; kết quả chốt trước khi nộp Hội đồng Khoa học, Đạo đức.
+Thời hạn: [CẦN CHỦ NHIỆM ẤN ĐỊNH ngày gửi hồ sơ, hạn gửi lại phiếu chấm vòng 1 và lịch chấm vòng 2]. Mục được sửa sau vòng 1 sẽ gửi lại để chấm vòng 2; kết quả chốt sau khi đề tài đã nộp xét duyệt và trước khi trích hồ sơ, rồi gửi bổ sung cho Hội đồng Khoa học, Hội đồng Y đức.
 
 ## 2. Cách chấm
 

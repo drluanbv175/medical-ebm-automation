@@ -9,8 +9,8 @@ Hai lệnh:
              nghĩa + công thức), hai câu hỏi mở;
            - pha_cong_cu/PHIEU_CHAM_CVI_<mã>.xlsx: phiếu chấm Excel (ô điểm chỉ nhận số nguyên 1–4), mỗi chuyên gia lưu
              một bản «PHIEU_CHAM_CVI_CG0x.xlsx».
-         Danh sách mục lấy từ pha_cong_cu/phieu_cvi.csv và phieu_cvi_bien_phai_sinh.csv (62 mục: phiếu đề xuất G1-T4 §2.2,
-         cập nhật theo bộ biến G3 v2 — QĐ-2/QĐ-4 ngày 12/12/2026, CAPA-20261212-01) — không tự thêm/bớt mục.
+         Danh sách mục lấy từ pha_cong_cu/phieu_cvi.csv và phieu_cvi_bien_phai_sinh.csv (62 mục: phiếu đề xuất G1-T4
+         §2.2, cập nhật theo bộ biến G3 v2 — QĐ-2/QĐ-4 ngày 12/12/2026, CAPA-20261212-01) — không tự thêm/bớt mục.
   nhap   Đọc các phiếu Excel chuyên gia gửi lại (thư mục --vao), ghép điểm vào phieu_cvi.csv,
          phieu_cvi_bien_phai_sinh.csv, thông tin chuyên gia + câu hỏi mở vào phieu_cvi_hoi_dong.csv và góp ý từng mục
          vào gop_y_cvi.csv. Chạy khô mặc định; `--ap-dung` mới ghi (sao lưu trước). Không ghi đè điểm đã có của một
@@ -40,16 +40,19 @@ MA_CG = ("CG01", "CG02", "CG03", "CG04", "CG05")
 NHOM = ("lam_sang", "quan_ly_chat_luong", "phuong_phap_thong_ke", "khac")
 THANG = (("1", "Không phù hợp"), ("2", "Chỉ phù hợp nếu sửa nhiều"),
          ("3", "Phù hợp, cần sửa nhỏ câu chữ hoặc quy tắc"), ("4", "Phù hợp và rõ ràng"))
-CAU_HOI = ("Định nghĩa vận hành của trường/biến này (dữ kiện lấy ở đâu trên eHospital, tính thế nào, mã hoá ra sao) phù "
-           "hợp đến mức nào với khái niệm cần đo theo KDIGO 2022, KDIGO 2024, ADA 2026 và mục tiêu nghiên cứu?")
-KM1 = ("Trong từng phần của phiếu (A–F), còn dữ kiện nào trên eHospital cần để xác định kết cục theo KDIGO/ADA mà phiếu "
-       "chưa trích, hoặc tình huống nào trong hồ sơ mà quy tắc hiện tại chưa nói cách ghi? (ghi phần + dữ kiện/tình huống)")
-KM2 = ("Ngoài các phần hiện có, còn thông tin nào cần cho ba mục tiêu (phát hiện bệnh thận mạn, điều trị bảo vệ thận, yếu "
-       "tố liên quan) mà phiếu chưa đề cập?")
-# G3 v2 (QĐ-2 ngày 12/12/2026): kết quả creatinin/UACR ghi dạng dài, mỗi kết quả một lần lặp ⇒ trường ngày đại diện cả form.
+CAU_HOI = ("Định nghĩa vận hành của trường/biến này (dữ kiện lấy ở đâu trên eHospital, tính thế nào, mã hoá ra sao) "
+           "phù hợp đến mức nào với khái niệm cần đo theo KDIGO 2022, KDIGO 2024, ADA 2026 và mục tiêu nghiên cứu?")
+KM1 = ("Trong từng phần của phiếu (A–F), còn dữ kiện nào trên eHospital cần để xác định kết cục theo KDIGO/ADA mà "
+       "phiếu chưa trích, hoặc tình huống nào trong hồ sơ mà quy tắc hiện tại chưa nói cách ghi? "
+       "(ghi phần + dữ kiện/tình huống)")
+KM2 = ("Ngoài các phần hiện có, còn thông tin nào cần cho ba mục tiêu (phát hiện bệnh thận mạn, điều trị bảo vệ thận, "
+       "yếu tố liên quan) mà phiếu chưa đề cập?")
+# G3 v2 (QĐ-2 ngày 12/12/2026): kết quả creatinin/UACR ghi dạng dài, mỗi kết quả một lần lặp ⇒ trường ngày
+# đại diện cả form.
 DAI_DIEN = {"creat_ngay": "đại diện form lặp kết quả creatinin: creat_ngay, creat_gt",
             "uacr_ngay": "đại diện form lặp kết quả UACR: uacr_ngay, uacr_gt"}
-# QĐ-1 ngày 12/12/2026: lùi ngày nộp tới khi CVI chấm xong — lịch do chủ nhiệm ấn định; None ⇒ in ô [CẦN…].
+# Quyết định 22/12/2026 (thay QĐ-1 ngày 12/12/2026): chấm sau khi nộp Hội đồng, trước khi trích hồ sơ; lịch chấm do chủ
+# nhiệm ấn định; None ⇒ in ô [CẦN…].
 LICH: dict[str, str | None] = {"gui": None, "han_vong1": None, "vong2": None, "chot": None}
 
 
@@ -121,11 +124,11 @@ def _thoi_han() -> str:
     """Câu thời hạn của thư mời; lịch chưa ấn định (QĐ-1) ⇒ ô [CẦN CHỦ NHIỆM ẤN ĐỊNH…], không tự đặt ngày."""
     if all(LICH.values()):
         return (f"Thời hạn: nhận hồ sơ {LICH['gui']}; gửi lại phiếu chấm trước {LICH['han_vong1']}. Mục được sửa sau "
-                f"vòng 1 sẽ gửi lại để chấm vòng 2 ({LICH['vong2']}); kết quả chốt trước {LICH['chot']}, trước khi nộp "
-                "Hội đồng Khoa học, Đạo đức.")
-    return ("Thời hạn: [CẦN CHỦ NHIỆM ẤN ĐỊNH ngày gửi hồ sơ, hạn gửi lại phiếu chấm vòng 1 và lịch chấm vòng 2; ngày "
-            "nộp Hội đồng Khoa học lùi tới khi có kết quả chấm (QĐ-1 ngày 12/12/2026)]. Mục được sửa sau vòng 1 sẽ gửi "
-            "lại để chấm vòng 2; kết quả chốt trước khi nộp Hội đồng Khoa học, Đạo đức.")
+                f"vòng 1 sẽ gửi lại để chấm vòng 2 ({LICH['vong2']}); kết quả chốt trước {LICH['chot']}, trước khi "
+                "trích hồ sơ, và gửi bổ sung cho Hội đồng Khoa học, Hội đồng Y đức.")
+    return ("Thời hạn: [CẦN CHỦ NHIỆM ẤN ĐỊNH ngày gửi hồ sơ, hạn gửi lại phiếu chấm vòng 1 và lịch chấm vòng 2]. "
+            "Mục được sửa sau vòng 1 sẽ gửi lại để chấm vòng 2; kết quả chốt sau khi đề tài đã nộp xét duyệt và trước "
+            "khi trích hồ sơ, rồi gửi bổ sung cho Hội đồng Khoa học, Hội đồng Y đức.")
 
 
 def _o(s: str) -> str:
@@ -138,8 +141,8 @@ def dung_md(goc: Path) -> str:
     dong = [
         "# HỒ SƠ CHẤM ĐỘ GIÁ TRỊ NỘI DUNG CỦA PHIẾU TRÍCH HỒ SƠ",
         "",
-        "**Đề tài:** Thực trạng phát hiện và điều trị bảo vệ thận ở bệnh nhân đái tháo đường típ 2 điều trị ngoại trú tại "
-        "Bệnh viện Quân y 175 theo KDIGO 2022, KDIGO 2024 và ADA 2026",
+        "**Đề tài:** Thực trạng phát hiện và điều trị bảo vệ thận ở bệnh nhân đái tháo đường típ 2 điều trị ngoại trú "
+        "tại Bệnh viện Quân y 175 theo KDIGO 2022, KDIGO 2024 và ADA 2026",
         "",
         "**Mã chuyên gia:** CG0__ (ghi mã chủ nhiệm đã gửi kèm; không ghi họ tên trên hồ sơ này)",
         "",
@@ -147,11 +150,11 @@ def dung_md(goc: Path) -> str:
         "",
         "Kính gửi Quý chuyên gia,",
         "",
-        "Nhóm nghiên cứu trân trọng mời Quý chuyên gia tham gia hội đồng 5 chuyên gia thẩm định độ giá trị nội dung của "
-        "phiếu trích hồ sơ bệnh án điện tử (eHospital) dùng trong đề tài trên. Phiếu ghi lại dữ kiện có sẵn trong hồ sơ "
-        "(lượt khám, mã ICD-10, kết quả xét nghiệm, đơn thuốc) để đo ba mục tiêu: thực trạng phát hiện bệnh thận mạn, "
-        "điều trị bảo vệ thận và một số yếu tố liên quan với việc không được xét nghiệm đủ. Việc chấm không dùng dữ liệu "
-        "người bệnh và không cần truy cập eHospital.",
+        "Nhóm nghiên cứu trân trọng mời Quý chuyên gia tham gia hội đồng 5 chuyên gia thẩm định độ giá trị nội dung "
+        "của phiếu trích hồ sơ bệnh án điện tử (eHospital) dùng trong đề tài trên. Phiếu ghi lại dữ kiện có sẵn trong "
+        "hồ sơ (lượt khám, mã ICD-10, kết quả xét nghiệm, đơn thuốc) để đo ba mục tiêu: thực trạng phát hiện bệnh thận "
+        "mạn, điều trị bảo vệ thận và một số yếu tố liên quan với việc không được xét nghiệm đủ. Việc chấm không dùng "
+        "dữ liệu người bệnh và không cần truy cập eHospital.",
         "",
         _thoi_han(),
         "",
@@ -165,21 +168,22 @@ def dung_md(goc: Path) -> str:
         "",
         "- Chấm độc lập, không trao đổi với chuyên gia khác trước khi gửi phiếu.",
         "- Mục chấm 1, 2 hoặc 3: xin ghi góp ý cụ thể (câu chữ đề nghị, dữ kiện cần thêm, tình huống chưa có quy tắc).",
-        "- Cách tính: điểm 3–4 được coi là phù hợp; chỉ số giá trị nội dung mức mục (I-CVI) = số chuyên gia chấm 3–4 / số "
-        "chuyên gia đã chấm. Mục có I-CVI dưới 0,78 được sửa và chấm lại, tối đa hai vòng.",
-        "- Có thể chấm trên bảng dưới đây hoặc trên tệp Excel gửi kèm (ô điểm chỉ nhận 1–4). Nếu dùng Excel, lưu tên tệp "
-        "theo mã chuyên gia, ví dụ PHIEU_CHAM_CVI_CG01.xlsx.",
+        "- Cách tính: điểm 3–4 được coi là phù hợp; chỉ số giá trị nội dung mức mục (I-CVI) = số chuyên gia chấm 3–4 / "
+        "số chuyên gia đã chấm. Mục có I-CVI dưới 0,78 được sửa và chấm lại, tối đa hai vòng.",
+        "- Có thể chấm trên bảng dưới đây hoặc trên tệp Excel gửi kèm (ô điểm chỉ nhận 1–4). Nếu dùng Excel, lưu tên "
+        "tệp theo mã chuyên gia, ví dụ PHIEU_CHAM_CVI_CG01.xlsx.",
         "",
         "Tài liệu gửi kèm: phiếu thu thập số liệu (5 phần A–F), bộ biến số (bảng biến, biến phái sinh, danh mục mã), "
-        "bảng truy xuất nguồn gốc từng câu hỏi; đoạn định nghĩa liên quan của KDIGO 2022, KDIGO 2024 và ADA 2026 do chủ "
-        "nhiệm trích.",
+        "bảng truy xuất nguồn gốc từng câu hỏi; đoạn định nghĩa liên quan của KDIGO 2022, KDIGO 2024 và ADA 2026 do "
+        "chủ nhiệm trích.",
         "",
         "## 3. Thông tin chuyên gia",
         "",
         "| Mục | Trả lời |",
         "|---|---|",
         "| Mã chuyên gia | CG0__ |",
-        "| Nhóm chuyên môn | ☐ Lâm sàng (nội tiết, thận học)  ☐ Quản lý chất lượng, mã hoá hồ sơ  ☐ Phương pháp, thống kê  "
+        "| Nhóm chuyên môn | ☐ Lâm sàng (nội tiết, thận học)  ☐ Quản lý chất lượng, mã hoá hồ sơ  ☐ Phương pháp, "
+        "thống kê  "
         "☐ Khác (dược lâm sàng…): ……… |",
         "| Công tác tại Khoa Khám bệnh | ☐ Có  ☐ Không |",
         "| Ngày chấm | ……/……/2026 |",
@@ -195,7 +199,8 @@ def dung_md(goc: Path) -> str:
     dong += ["", f"## 5. Phiếu 2 — {len(p2)} biến phái sinh định nghĩa kết cục", "",
              "| STT | Mã | Nội dung | Định nghĩa | Công thức | Điểm 1–4 | Góp ý |", "|---|---|---|---|---|---|---|"]
     for i, r in enumerate(p2, 1):
-        dong.append(f"| {i} | `{r['muc']}` | {_o(r['noi_dung'])} | {_o(r['dinh_nghia'])} | `{_o(r['cong_thuc'])}` | | |")
+        dong.append(f"| {i} | `{r['muc']}` | {_o(r['noi_dung'])} | {_o(r['dinh_nghia'])} "
+                    f"| `{_o(r['cong_thuc'])}` | | |")
     dong += ["", "## 6. Câu hỏi mở", "", f"**Câu 1.** {KM1}", "", "………………………………………………………………", "",
              f"**Câu 2.** {KM2}", "", "………………………………………………………………", "",
              "Xin chân thành cảm ơn Quý chuyên gia.", ""]

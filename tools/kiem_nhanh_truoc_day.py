@@ -126,6 +126,9 @@ NUT_HE_THAT_Y_KHOA = (
     "tests/test_giam_sat_agent_20261203.py::test_gs07_gate_contract_that_doc_dung_bang_vai_va_khoa_cong_cua_repo",
     "tests/test_trinh_bay_nghien_cuu_20261206.py::test_phu_ma_repo_that_khong_diem_nao_di_vong",
     "tests/test_khoa_he_thong_nam_truc_20261211.py::test_co_rui_ro_repo_that_xanh",
+    # 51060652983: mô-đun dùng chung nhập thư viện ngoài THU_VIEN_CHUOI_CONG (lxml, 22/12)
+    "tests/test_moi_truong_venv_20261118.py::test_danh_sach_thu_vien_phu_du_cay_import_cua_moi_diem_vao",
+    "tests/test_doi_chieu_nguon_g0_20261216.py::test_chot_noi_dung_g0_khong_keo_thu_vien_api_vao_chuoi_cong",
 )
 
 # Môi trường hermetic giống `scripts/run_offline_ci.sh` (không khoá API, chặn mạng, nguồn giả).

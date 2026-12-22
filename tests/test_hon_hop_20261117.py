@@ -280,3 +280,17 @@ def test_g2_dang_ky_va_luu_tru_doc_quyet_dinh_da_chot():
     assert G2._thoi_gian_luu(qt) == "2 năm sau kết thúc nghiên cứu"
     assert G2._huy_dinh_danh(qt) == "Bảng nối mã huỷ sau khi khoá dữ liệu."
     assert "___" in G2._thoi_gian_luu([]) and "___" in G2._huy_dinh_danh([])
+
+
+def test_g2_luu_tru_khong_an_dinh_so_nam_khong_thanh_o_trong():
+    """C1a (chủ nhiệm 19/12/2026) chốt KHÔNG ấn định số năm: gói G2 phải in quyết định ấy, không in «___ năm»."""
+    from tools import xung_dot_loi_ich as XDLI
+
+    qt = [{"muc": "luu_tru", "gia_tri": "Không ấn định số năm; lưu trong thời gian cần cho mục đích nghiên cứu "
+                                        "(phân tích, công bố), rà soát khi công bố và mỗi năm một lần, hết thì hủy"}]
+    luu = G2._thoi_gian_luu(qt)
+    assert luu == ("trong thời gian cần cho mục đích nghiên cứu, không ấn định số năm, "
+                   "rà soát khi công bố và mỗi năm một lần")
+    dong = XDLI.dong_luu_tru({}, luu, True, "CĂN-CỨ-THỬ")
+    assert "(quyết định đã chốt của đề tài; CĂN-CỨ-THỬ)" in dong and "___" not in dong
+    assert "(thời hạn đã chốt của đề tài; CĂN-CỨ-THỬ)" in XDLI.dong_luu_tru({}, "2 năm", True, "CĂN-CỨ-THỬ")

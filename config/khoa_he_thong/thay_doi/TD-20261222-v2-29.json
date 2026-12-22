@@ -1,0 +1,28 @@
+{
+ "ma": "TD-20261222-v2-29",
+ "phien_ban": 2,
+ "luc": "2026-12-22T12:14:34Z",
+ "ly_do": "Biểu mẫu Word nộp Hội đồng Đạo đức mở được bằng Word: ngày trong thuộc tính tệp có xsi:type, tên thẻ đúng chuẩn, tiêu ngữ và khối ký hai cột đúng mẫu gốc; lệnh kiem báo đỏ khi vỏ gói hỏng",
+ "tep": [
+  "config/dot_bien/word-mo-duoc-20261222.json",
+  "tests/test_ho_so_word_mo_duoc_20261222.py",
+  "tools/chuan_trinh_bay.py",
+  "tools/ho_so_hdd_bvqy175.py",
+  "config/dot_bien_thoi_gian.json"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "0925d017e51d2c8474b4915ccacf946f92a3736f"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "3ca61be5b62b2c3a5d0738e24b06b8ca1f5f5403"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

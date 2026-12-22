@@ -459,3 +459,15 @@ def test_cam_ket_huy_bang_noi_ma_theo_quy_trinh_da_chot(tmp_path):
                            "huỷ sau khi khoá dữ liệu", "SOP", ""]])  # fmt: skip
     moi = " ".join(SDC.don_mien_dong_thuan(n))
     assert "huỷ sau khi khoá dữ liệu" in moi and "kết thúc nghiên cứu" not in moi
+
+
+def test_don_mien_de_cuong_noi_ro_truong_hop_thong_tu_43(tmp_path):
+    """Phụ lục đơn miễn của đề cương in đoạn đối chiếu Thông tư 43 đã chốt ở G2; chưa chốt ⇒ chỗ trống, không im."""
+    import sinh_de_cuong_nop_hoi_dong as SDC
+
+    n = object.__new__(SDC.Nguon)
+    n.out, n.g1, n.g2, n.meta = tmp_path, {}, {"recruitment_mode": "RETROSPECTIVE_SECONDARY_DATA"}, {}
+    dau = "Điều 7 khoản 1 điểm b Thông tư 43/2024/TT-BYT. "
+    assert dau + SDC.CHAM in "\n".join(SDC.don_mien_dong_thuan(n))
+    n.g2["mien_icf_lap_luan"] = {"doi_chieu_tt43": "Đề tài thuộc trường hợp không thể lấy sự chấp thuận."}
+    assert dau + "Đề tài thuộc trường hợp không thể lấy sự chấp thuận." in "\n".join(SDC.don_mien_dong_thuan(n))

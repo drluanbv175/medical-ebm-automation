@@ -85,7 +85,7 @@
    "ma": "SDL-KEM-TEP",
    "chot": "tệp chỉ sơ đồ luồng cần cũng được đòi",
    "tep": "tools/so_lieu_kem.py",
-   "cu": "        x[\"khoa_luong\"] = m[\"khoa\"]\n",
+   "cu": "        x[\"khoa_luong\"] = list(dict.fromkeys([*(x.get(\"khoa_luong\") or []), *m[\"khoa\"]]))\n",
    "moi": "        x[\"khoa_luong\"] = []\n",
    "test": "tests/test_so_do_luong_tu_dong_20261222.py"
   },
