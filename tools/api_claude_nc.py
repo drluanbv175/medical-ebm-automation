@@ -53,11 +53,26 @@ NHAT_KY_API = os.path.join(os.path.expanduser("~"), ".ebm-api-claude.json")
 _KHO_THAT = KHO_BI_MAT
 _NK_THAT = NHAT_KY_API
 
-MODEL_MAC_DINH = "claude-sonnet-5-5"
+# 22/12/2026 (bác sĩ: «Như vậy dùng Opus là tối ưu nhất») — mặc định cũ Sonnet 5.5 với effort low: lượt kiểm tổng quan
+# G0 chỉ ra ~1.000 token/lượt (gần như không suy luận) và bắt 10/23 lỗi nhãn đã biết. Khâu KIỂM là chỗ bỏ lọt đắt nhất
+# (lỗi lọt qua ⇒ mở lại cổng đã khoá), số lượt ít (vài chục/đề tài) ⇒ dùng model mạnh, suy luận kỹ.
+MODEL_MAC_DINH = "claude-opus-5-6"
+# Mức suy luận của mọi KHÂU KIỂM (G0, khoảng trống, A12 abstract, A12 toàn văn, phản biện máy). Một chỗ duy nhất: khâu
+# kiểm không tự gõ mức riêng, để không khâu nào lặng lẽ chạy ở mức thấp.
+EFFORT_KIEM = "high"
+# Suy nghĩ tính CHUNG vào max_tokens (Opus 5.6 luôn suy nghĩ, không tắt được) ⇒ trần phải rộng xa phần chữ trả lời (mỗi
+# lô kiểm 1.000–2.000 token chữ). Trần chỉ là trần, tiền tính theo token thật dùng. Bằng đúng `NGUONG_STREAM`: mức rộng
+# nhất mà lượt thường (không stream) còn được SDK cho gửi. Lượt đọc trọn đề cương/bản thảo dùng trần riêng 64.000.
+MAX_TOKENS_KIEM = 21000
+# Token suy nghĩ ước cho MỖI lượt gọi khi chạy khô. Mốc đo gần nhất: thẩm tra phản biện bằng Opus 5.5 effort high ra
+# trung bình 3.018 token/lượt kể cả chữ (12 lượt, sổ chi phí 12/2026). Opus 5.6 CHƯA đo ⇒ ước dư, không ước thiếu.
+TOKEN_SUY_NGHI_UOC = {"low": 500, "medium": 2000, "high": 4000, "xhigh": 8000, "max": 16000}
 # Model nhận `output_config.effort` + `fallbacks` (beta dự phòng khi model từ chối) — cùng danh sách repo gốc đã chạy
 # thật 17/11/2026. Model khác gọi như cũ, không thêm tham số mới, để khỏi lỗi 400.
 MODEL_HIEN_HANH = frozenset(
     {
+        "claude-opus-5-6",
+        "claude-sonnet-5-6",
         "claude-sonnet-5-5",
         "claude-opus-5-5",
         "claude-haiku-5-5",
@@ -73,7 +88,11 @@ MAX_TOKENS_MAC_DINH = 16000
 # phút = HE_SO_GHI_CACHE × giá vào. Batch API = 50% mọi khoản. Haiku 5.5: giá cho lời nhắn ≤ 100K token (dài hơn
 # $0,50/$2,50 — các công cụ ở đây không gửi lời nhắn dài như vậy). Model không có trong bảng ⇒ None: chỉ báo token,
 # không bịa tiền — và khi trần chi phí đang bật thì KHÔNG gọi (không kiểm được trần).
+# Opus 5.6 · Sonnet 5.6: trang tổng quan model, đọc 22/12/2026 (phát hành 21/12/2026; đọc cache 0,05× giá vào). Opus 5.6
+# đòi tổ chức lưu dữ liệu 30 ngày theo chế độ chuẩn; tài khoản «zero data retention» sẽ nhận lỗi 400.
 GIA_USD_TRIEU_TOKEN = {
+    "claude-opus-5-6": {"vao": 4.00, "ra": 20.00, "doc_cache": 0.20},
+    "claude-sonnet-5-6": {"vao": 2.00, "ra": 10.00, "doc_cache": 0.10},
     "claude-sonnet-5-5": {"vao": 2.00, "ra": 10.00, "doc_cache": 0.10},
     "claude-opus-5-5": {"vao": 4.00, "ra": 20.00, "doc_cache": 0.20},
     "claude-haiku-5-5": {"vao": 0.10, "ra": 0.50, "doc_cache": 0.01},
@@ -95,6 +114,8 @@ CACHE_TTL_HOP_LE = ("5m", "1h")
 # Số token tối thiểu để một prefix được cache, theo model (tài liệu Prompt Caching, đọc 21/11/2026). Dưới ngưỡng thì
 # API không cache và không tính phí ghi — im lặng, không lỗi. Model không có trong bảng ⇒ lấy ngưỡng thận trọng nhất.
 NGUONG_CACHE_TOKEN = {
+    "claude-opus-5-6": 512,
+    "claude-sonnet-5-6": 512,
     "claude-sonnet-5-5": 512,
     "claude-opus-5-5": 512,
     "claude-opus-5": 512,
@@ -268,7 +289,7 @@ def tao_client(client: Any = None) -> Any:
 
 
 def chon_model(model: Optional[str], bien_moi_truong: str = "EBM_NC_API_MODEL") -> str:
-    """Model: tham số > biến môi trường > mặc định Sonnet 5.5. Tên trống/lạ ký tự ⇒ LoiApi (không gửi rác tới API)."""
+    """Model: tham số > biến môi trường > `MODEL_MAC_DINH`. Tên trống/lạ ký tự ⇒ LoiApi (không gửi rác tới API)."""
     m = (model or os.environ.get(bien_moi_truong) or MODEL_MAC_DINH).strip()
     if not re.fullmatch(r"[a-z0-9][a-z0-9.\-]{2,63}", m):
         raise LoiCucBo(f"Tên model không hợp lệ: «{m}».")
@@ -281,7 +302,7 @@ def tham_so(
     he_thong: Optional[str] = None,
     model: Optional[str] = None,
     max_tokens: int = MAX_TOKENS_MAC_DINH,
-    effort: str = "low",
+    effort: str = "medium",
     cache_he_thong: bool = False,
     cache_ttl: str = "5m",
 ) -> Dict[str, Any]:
@@ -360,7 +381,7 @@ def goi(
     he_thong: Optional[str] = None,
     model: Optional[str] = None,
     max_tokens: int = MAX_TOKENS_MAC_DINH,
-    effort: str = "low",
+    effort: str = "medium",
     client: Any = None,
     cache_he_thong: bool = False,
     cache_ttl: str = "5m",
@@ -519,6 +540,16 @@ def uoc_chi_phi(
         + token_ra * g["ra"]
     )
     return tong * he_so / 1e6
+
+
+def uoc_token_ra(token_chu: int, so_luot: int, effort: str = EFFORT_KIEM) -> int:
+    """Token RA ước cho chạy khô = phần chữ trả lời + phần suy nghĩ của từng lượt gọi (`TOKEN_SUY_NGHI_UOC`).
+
+    Thiếu phần suy nghĩ thì báo giá trước khi duyệt chi thấp hơn thật nhiều lần (đã gặp 17/12/2026 ở phản biện đề
+    cương). Mức lạ ⇒ LoiCucBo, không ngầm coi là 0."""
+    if effort not in TOKEN_SUY_NGHI_UOC:
+        raise LoiCucBo(f"effort «{effort}» không hợp lệ")
+    return max(0, int(token_chu)) + max(0, int(so_luot)) * TOKEN_SUY_NGHI_UOC[effort]
 
 
 def in_chi_phi(token_vao: int, token_ra: int, model: str, batch: bool = False) -> str:

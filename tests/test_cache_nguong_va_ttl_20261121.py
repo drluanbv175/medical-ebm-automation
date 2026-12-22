@@ -152,7 +152,7 @@ def test_doc_tach_ttl_tu_usage_va_ghi_so(so):
             cache_creation=SimpleNamespace(ephemeral_5m_input_tokens=0, ephemeral_1h_input_tokens=1000),
         )
     )
-    kq = API.goi("x", client=kh, nguon="kiem_noi_dung_trich_dan")
+    kq = API.goi("x", client=kh, model="claude-sonnet-5-5", nguon="kiem_noi_dung_trich_dan")
     assert kq.token_cache_ghi_1h == 1000
     d = _doc(so)
     assert d["usd"] == pytest.approx((100 * 2 + 1000 * 2 * 2.00 + 20 * 10) / 1e6)

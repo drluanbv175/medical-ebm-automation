@@ -6,6 +6,7 @@ khoá thật hay ghi nhật ký sức khoẻ thật.
 
 from __future__ import annotations
 
+import contextlib
 import json
 import sys
 from pathlib import Path
@@ -44,6 +45,11 @@ class _Msgs:
         self.goi.append(kw)
         r = self.tra(kw) if callable(self.tra) else self.tra
         return r if hasattr(r, "content") else _resp(r)
+
+    def stream(self, **kw):
+        """Đường stream của SDK (22/12/2026: phản biện trọn đề cương dùng trần 64.000 token) — cùng thông điệp cuối."""
+        r = self.create(**kw)
+        return contextlib.nullcontext(SimpleNamespace(get_final_message=lambda: r))
 
 
 class KhachGia:
@@ -471,6 +477,7 @@ class KhachBatch:
             else:
                 text = json.dumps(TRA[cid[:2]], ensure_ascii=False)
             msg = SimpleNamespace(
+                model="claude-sonnet-5-5",  # máy chủ luôn trả tên mô hình; sổ chi phí tính giá theo nó
                 stop_reason="max_tokens" if cid in self.cut else "end_turn",
                 stop_details=None,
                 content=[SimpleNamespace(text=text)],

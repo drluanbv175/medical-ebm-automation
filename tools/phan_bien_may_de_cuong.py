@@ -11,9 +11,10 @@ xuất hiện lần đầu sai luật Vancouver.
 
 THẨM TRA (21/11/2026, bác sĩ chọn «lọc báo động giả»): lượt đo thật trên C1a ra 12 phát hiện đã xác minh nguyên văn,
 trong đó 2 phát hiện «mức cao» và 3 phát hiện khác là báo động giả — chính phần «vấn đề» tự ghi «số khớp», «không
-mâu thuẫn». Nay mỗi phát hiện đã xác minh được một model thứ hai (mặc định Opus 5.5) thẩm tra trên đúng đoạn trích +
-ngữ cảnh ±1 dòng: «giữ» (có thể HẠ mức, không nâng) hoặc «loại». Phát hiện bị loại vẫn liệt kê ở mục riêng kèm lý do
-— không giấu. Thẩm tra lỗi/thiếu phán quyết ⇒ GIỮ phát hiện (fail-safe). Tắt bằng --khong-tham-tra.
+mâu thuẫn». Nay mỗi phát hiện đã xác minh được một model thứ hai (`MODEL_THAM_TRA_MAC_DINH`, luôn khác người
+phản biện) thẩm tra trên đúng đoạn trích + ngữ cảnh ±1 dòng: «giữ» (có thể HẠ mức, không nâng) hoặc «loại». Phát
+hiện bị loại vẫn liệt kê ở mục riêng kèm lý do — không giấu. Thẩm tra lỗi/thiếu phán quyết ⇒ GIỮ phát hiện (fail-safe).
+Tắt bằng --khong-tham-tra.
 Phát hiện thuật ngữ/viết tắt được gửi kèm DANH MỤC CHỮ VIẾT TẮT nguyên văn + đối chiếu máy từng chữ viết tắt
 (A/B thật 21/11: thiếu danh mục thì cả Sonnet lẫn Opus loại nhầm «thiếu AGReMA»; có danh mục thì Opus loại đúng
 7/7 báo động giả, giữ lỗi thật — Sonnet 5/7).
@@ -97,8 +98,14 @@ HE_THONG = (
 )
 
 
+# 22/12/2026: người phản biện chuyển sang Opus 5.6; người thẩm tra GIỮ Opus 5.5 — khác model người phản biện, và là
+# model đã được đo ở đúng vai này (21/11: loại đúng 7/7 báo động giả, giữ lỗi thật). Đổi thì đo lại trước.
 MODEL_THAM_TRA_MAC_DINH = "claude-opus-5-5"
-MAX_TOKENS_THAM_TRA = 8000
+MAX_TOKENS_THAM_TRA = API.MAX_TOKENS_KIEM
+# Một lượt đọc TRỌN đề cương với effort high: đo 12/2026 trung bình 21.291 token ra/lượt (Opus 5.5, 6 lượt).
+MAX_TOKENS_PHAN_BIEN = 64000
+TOKEN_RA_UOC_PHAN_BIEN = 24000
+TOKEN_RA_UOC_THAM_TRA = 6000
 HE_THONG_THAM_TRA = (
     "Bạn là người THẨM TRA THỨ HAI, hoài nghi, cho các phát hiện mà một mô hình khác nêu khi phản biện đề cương nộp "
     "Hội đồng khoa học và đạo đức. Với MỖI phát hiện, chỉ dựa trên đoạn trích và ngữ cảnh đã cho (dòng dạng «n| …»), "
@@ -230,12 +237,13 @@ SO_PHAT_HIEN_UOC = 20  # đo C1a 20–21/11: 12–14 phát hiện đã xác minh
 
 def uoc_usd_tham_tra(van: str, model: str) -> Optional[float]:
     """Ước chi phí MỘT lượt thẩm tra trước khi biết số phát hiện: lời dặn + `SO_PHAT_HIEN_UOC` phát hiện × ~700 ký tự
-    (trích + ngữ cảnh ±1 dòng) + danh mục viết tắt nếu có; ra 3.000 token (đo Opus 21/11: 2.300–2.550)."""
+    (trích + ngữ cảnh ±1 dòng) + danh mục viết tắt nếu có; ra `TOKEN_RA_UOC_THAM_TRA` token (đo Opus 5.5: 2.300–3.000;
+    ước dư cho lượt có nhiều phát hiện)."""
     dong = van.splitlines()
     kh = _khoang_danh_muc_vt(dong)
     danh_muc = "\n".join(dong[kh[0] - 1:kh[1]]) if kh else ""
     vao = API.uoc_token(HE_THONG_THAM_TRA + danh_muc) + API.uoc_token("x" * 700) * SO_PHAT_HIEN_UOC
-    return API.uoc_chi_phi(vao, 3000, model)
+    return API.uoc_chi_phi(vao, TOKEN_RA_UOC_THAM_TRA, model)
 
 
 def danh_so_dong(van: str) -> str:
@@ -445,7 +453,7 @@ def main(argv: Optional[Sequence[str]] = None, client: Any = None, goc: Path = R
     ap.add_argument("--tep", help="tệp Markdown (mặc định: đề cương nộp Hội đồng của đề tài)")
     ap.add_argument("--goi-api", action="store_true", help="GỌI Claude API (tính phí) + ghi báo cáo")
     ap.add_argument("--model", default=None)
-    ap.add_argument("--effort", default="medium", choices=("low", "medium", "high"))
+    ap.add_argument("--effort", default=API.EFFORT_KIEM, choices=("low", "medium", "high"))
     ap.add_argument("--khong-tham-tra", action="store_true", help="bỏ bước thẩm tra phát hiện (lọc báo động giả)")
     ap.add_argument("--model-tham-tra", default=None,
                     help=f"model thẩm tra (mặc định biến EBM_NC_API_MODEL_THAM_TRA hoặc {MODEL_THAM_TRA_MAC_DINH})")
@@ -480,6 +488,10 @@ def main(argv: Optional[Sequence[str]] = None, client: Any = None, goc: Path = R
     except API.LoiApi as exc:
         print(f"❌ {exc}")
         return 3
+    if not a.khong_tham_tra and model_tt == model:
+        print(f"❌ Người thẩm tra trùng model người phản biện ({model}) — không độc lập. Đổi --model-tham-tra, hoặc "
+              "--khong-tham-tra nếu chủ ý bỏ bước này.")
+        return 3
     van = tep.read_text(encoding="utf-8")
     tat_dinh = kiem_trich_dan_tat_dinh(van)
     loi_nhan = "ĐỀ CƯƠNG NỘP HỘI ĐỒNG (đánh số dòng):\n\n" + danh_so_dong(van)
@@ -493,8 +505,8 @@ def main(argv: Optional[Sequence[str]] = None, client: Any = None, goc: Path = R
             "tep": str(tep),
             "so_dong": len(van.splitlines()),
             "trich_dan_tat_dinh": tat_dinh,
-            "uoc_tinh": API.in_chi_phi(vao, 8000, model),
-            "uoc_usd": API.uoc_chi_phi(vao, 8000, model),
+            "uoc_tinh": API.in_chi_phi(vao, TOKEN_RA_UOC_PHAN_BIEN, model),
+            "uoc_usd": API.uoc_chi_phi(vao, TOKEN_RA_UOC_PHAN_BIEN, model),
             "uoc_usd_tham_tra": None if a.khong_tham_tra else uoc_usd_tham_tra(van, model_tt),
             "model_tham_tra": None if a.khong_tham_tra else model_tt,
         }
@@ -513,8 +525,8 @@ def main(argv: Optional[Sequence[str]] = None, client: Any = None, goc: Path = R
                       + (f"≈ {u:.2f} USD" if u is not None else "(chưa ghi giá model này)") + ".")
         return 0
     try:
-        kq = API.goi(loi_nhan, he_thong=HE_THONG, model=model, effort=a.effort, client=client,
-                     nguon="phan_bien_may_de_cuong")
+        kq = API.goi(loi_nhan, he_thong=HE_THONG, model=model, max_tokens=MAX_TOKENS_PHAN_BIEN,
+                     effort=a.effort, client=client, nguon="phan_bien_may_de_cuong")
         dat, khong = kiem_phat_hien(API.doc_json(kq.van_ban), van)
     except API.ThieuKhoa as exc:
         print(f"⚪ {exc}")

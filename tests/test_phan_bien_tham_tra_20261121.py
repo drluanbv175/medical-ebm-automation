@@ -7,6 +7,7 @@ phát hiện bị loại vẫn hiện trong báo cáo; thẩm tra lỗi/thiếu 
 
 from __future__ import annotations
 
+import contextlib
 import json
 import sys
 from pathlib import Path
@@ -39,6 +40,11 @@ class _Msgs:
         self.goi.append(kw)
         r = self.tra(kw) if callable(self.tra) else self.tra
         return r if hasattr(r, "content") else _resp(r)
+
+    def stream(self, **kw):
+        """Đường stream của SDK (22/12/2026: phản biện trọn đề cương dùng trần 64.000 token) — cùng thông điệp cuối."""
+        r = self.create(**kw)
+        return contextlib.nullcontext(SimpleNamespace(get_final_message=lambda: r))
 
 
 class KhachGia:

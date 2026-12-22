@@ -129,7 +129,8 @@ def _lo_can_kiem(cau_ds: Sequence[Cau], tai_lieu: Dict[int, Dict[str, Any]], lo:
 def tham_so_lo(nhom: Sequence[Cau], tai_lieu: Dict[int, Dict[str, Any]], *, model: str) -> Dict[str, Any]:
     """Tham số MỘT lô — cùng lời nhắn, cùng system, cùng cache như đường gọi trực tiếp (chỉ khác đường vận chuyển)."""
     return API.tham_so(
-        dung_loi_nhan(nhom, tai_lieu), he_thong=HE_THONG, model=model, effort="low", cache_he_thong=True
+        dung_loi_nhan(nhom, tai_lieu), he_thong=HE_THONG, model=model, effort=API.EFFORT_KIEM,
+        max_tokens=API.MAX_TOKENS_KIEM, cache_he_thong=True
     )
 
 
@@ -550,7 +551,8 @@ def chay(
         try:
             for lan in range(SO_LAN_THU_JSON_HONG):
                 kq = API.goi(
-                    dung_loi_nhan(nhom, tai_lieu), he_thong=HE_THONG, model=model, effort="low", client=client,
+                    dung_loi_nhan(nhom, tai_lieu), he_thong=HE_THONG, model=model, effort=API.EFFORT_KIEM,
+                    max_tokens=API.MAX_TOKENS_KIEM, client=client,
                     cache_he_thong=True,  # cùng lời dặn cho mọi lô ⇒ lô sau đọc từ cache
                     nguon="kiem_noi_dung_trich_dan",
                 )
@@ -997,7 +999,7 @@ def main(
         # abstract dài hơn giả định và mỗi lô mang mọi tài liệu khác nhau của nó. Ước theo số tài liệu THẬT của từng lô.
         vao = sum(API.uoc_token(HE_THONG) + TOKEN_MOI_ABSTRACT * len({n for c in lo for n in c.so if n in tltk})
                   + API.uoc_token(" ".join(c.cau for c in lo)) for lo in API.chia_lo(cau_ds, a.lo))
-        ra = so_cap * 90
+        ra = API.uoc_token_ra(so_cap * 90, so_lo)
         kh = {
             "study": a.study,
             "tep": str(tep),
