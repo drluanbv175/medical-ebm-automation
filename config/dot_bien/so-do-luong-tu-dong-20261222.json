@@ -1,0 +1,165 @@
+{
+ "ghi_chu": "22/12/2026 — sơ đồ luồng tự điền từ tệp đi kèm và dữ liệu đã khoá; khuôn tệp đi kèm; hình tỷ lệ theo ngưỡng SAP; kết cục chính kèm mã biến ở G8. Chạy: python -B tools/kiem_dot_bien_dinh_ky.py --chi <mã>.",
+ "dot_bien": [
+  {
+   "ma": "SDL-DEM-TRUNG",
+   "chot": "mỗi hồ sơ chỉ tính ở lý do loại đầu tiên",
+   "tep": "tools/so_do_luong_tu_dong.py",
+   "cu": "        self.con = self.con & ~mat_na\n",
+   "moi": "",
+   "test": "tests/test_so_do_luong_tu_dong_20261222.py"
+  },
+  {
+   "ma": "SDL-DE-SO-NGUOI",
+   "chot": "số người đã gõ khác nguồn thì báo lệch, không ghi đè",
+   "tep": "tools/so_do_luong_tu_dong.py",
+   "cu": "        if r[\"n\"].strip() and not may_ghi and r[\"n\"].strip() != str(h[\"n\"]):",
+   "moi": "        if False:",
+   "test": "tests/test_so_do_luong_tu_dong_20261222.py"
+  },
+  {
+   "ma": "SDL-DOAN-SO",
+   "chot": "dòng số còn trống thì hộp để trống, không coi là 0",
+   "tep": "tools/so_do_luong_tu_dong.py",
+   "cu": "        raise ChuaCo(f\"{nhan} chưa có số\") from e",
+   "moi": "        return 0",
+   "test": "tests/test_so_do_luong_tu_dong_20261222.py"
+  },
+  {
+   "ma": "SDL-BO-BAM",
+   "chot": "tệp đi kèm phải đúng bản đã khoá",
+   "tep": "tools/so_do_luong_tu_dong.py",
+   "cu": "            return PTS.doc_csv(PTS.tep_de_tai(self.d, rel))",
+   "moi": "            return PTS.doc_csv(self.d / rel)",
+   "test": "tests/test_so_do_luong_tu_dong_20261222.py"
+  },
+  {
+   "ma": "SDL-MAU-THUAN",
+   "chot": "lý do cộng lại khác n của hộp thì từ chối",
+   "tep": "tools/so_do_luong_tu_dong.py",
+   "cu": "or (ly and sum(x[\"so\"] for x in ly) != n):",
+   "moi": "or False:",
+   "test": "tests/test_so_do_luong_tu_dong_20261222.py"
+  },
+  {
+   "ma": "SDL-LOC",
+   "chot": "chỉ cộng các dòng đúng điều kiện lọc",
+   "tep": "tools/so_do_luong_tu_dong.py",
+   "cu": "if all((r.get(k) or \"\").strip() == str(v) for k, v in loc.items())]",
+   "moi": "if True]",
+   "test": "tests/test_so_do_luong_tu_dong_20261222.py"
+  },
+  {
+   "ma": "SDL-KHAI-LECH",
+   "chot": "bản khai phải khớp từng hộp của sơ đồ",
+   "tep": "tools/so_do_luong_tu_dong.py",
+   "cu": "        loi += [f\"hộp «{x}» của sơ đồ chưa khai nguồn\" for x in hop if x not in ten]\n",
+   "moi": "",
+   "test": "tests/test_so_do_luong_tu_dong_20261222.py"
+  },
+  {
+   "ma": "SDL-SO-CU",
+   "chot": "nguồn mất thì số máy ghi lần trước bị xoá",
+   "tep": "tools/so_do_luong_tu_dong.py",
+   "cu": "            if may_ghi:  # nguồn không còn dùng được ⇒ số máy ghi lần trước cũng không còn căn cứ\n                r[\"n\"] = \"\"\n",
+   "moi": "",
+   "test": "tests/test_so_do_luong_tu_dong_20261222.py"
+  },
+  {
+   "ma": "SDL-NOI-HINH",
+   "chot": "bộ hình G6 tự điền sơ đồ trước khi vẽ",
+   "tep": "tools/hinh_g6.py",
+   "cu": "        may = SDL.dien(study, Path(d), lambda cot: (nap or _nap_mac_dinh)(study, cot, None))",
+   "moi": "        may = None",
+   "test": "tests/test_so_do_luong_tu_dong_20261222.py"
+  },
+  {
+   "ma": "SDL-KEM-DONG",
+   "chot": "dòng số của sơ đồ luồng phải có trước khi khoá dữ liệu",
+   "tep": "tools/so_lieu_kem.py",
+   "cu": "        if k != can.get(\"khoa_khung\") and (len(so) != 1 or not _so_dem(so[0])):",
+   "moi": "        if False:",
+   "test": "tests/test_so_do_luong_tu_dong_20261222.py"
+  },
+  {
+   "ma": "SDL-KEM-TEP",
+   "chot": "tệp chỉ sơ đồ luồng cần cũng được đòi",
+   "tep": "tools/so_lieu_kem.py",
+   "cu": "        x[\"khoa_luong\"] = m[\"khoa\"]\n",
+   "moi": "        x[\"khoa_luong\"] = []\n",
+   "test": "tests/test_so_do_luong_tu_dong_20261222.py"
+  },
+  {
+   "ma": "SDL-KHUON-SO",
+   "chot": "khuôn máy dựng không bao giờ có sẵn số",
+   "tep": "tools/so_lieu_kem.py",
+   "cu": "w.writerows([k, \"\"] for k in _dong_can(m))",
+   "moi": "w.writerows([k, \"0\"] for k in _dong_can(m))",
+   "test": "tests/test_so_do_luong_tu_dong_20261222.py"
+  },
+  {
+   "ma": "SDL-KHUON-DE",
+   "chot": "không dựng khuôn đè tệp đã có",
+   "tep": "tools/so_lieu_kem.py",
+   "cu": "and not p.exists() and p.is_relative_to",
+   "moi": "and p.is_relative_to",
+   "test": "tests/test_so_do_luong_tu_dong_20261222.py"
+  },
+  {
+   "ma": "CXS-KHUON-KEM",
+   "chot": "máy dựng khuôn tệp đi kèm trước khi mời người điền",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "dau_ra=khuon) if khuon else None",
+   "moi": "dau_ra=khuon) if False else None",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
+  },
+  {
+   "ma": "CXS-LUONG-LECH",
+   "chot": "sơ đồ luồng mâu thuẫn thì dừng, không đi tiếp",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "            and x.get(\"trang_thai\") == \"LOI\"]\n    if lech:",
+   "moi": "            and x.get(\"trang_thai\") == \"LOI\"]\n    if False:",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
+  },
+  {
+   "ma": "HGT-NGUONG",
+   "chot": "hình tỷ lệ của thang điểm dùng đúng ngưỡng SAP",
+   "tep": "tools/hinh_g6.py",
+   "cu": "str(int(v if ng is None else v >= float(ng)))",
+   "moi": "str(int(v if ng is None else v > float(ng)))",
+   "test": "tests/test_hinh_g6_20261121.py"
+  },
+  {
+   "ma": "HGT-THANG-DIEM",
+   "chot": "thang điểm có ngưỡng thì được vẽ hình tỷ lệ",
+   "tep": "tools/hinh_g6.py",
+   "cu": "if ng is not None or loai_bien(df[c]) == \"nhi_phan\"",
+   "moi": "if loai_bien(df[c]) == \"nhi_phan\"",
+   "test": "tests/test_hinh_g6_20261121.py"
+  },
+  {
+   "ma": "HGT-GHI-NGUONG",
+   "chot": "hình ghi ngưỡng đã dùng",
+   "tep": "tools/hinh_g6.py",
+   "cu": "(\"Tỷ lệ\" if ngon_ngu == \"vi\" else \"Proportion\") + duoi",
+   "moi": "(\"Tỷ lệ\" if ngon_ngu == \"vi\" else \"Proportion\")",
+   "test": "tests/test_hinh_g6_20261121.py"
+  },
+  {
+   "ma": "G8K-MA-BIEN",
+   "chot": "mã biến trong ngoặc không làm lệch kết cục chính",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "t = re.sub(r\"\\((?:biến|variable)\\s+[\\w`*]+\\)\", \" \", _nfc(text).casefold())",
+   "moi": "t = _nfc(text).casefold()",
+   "test": "tests/test_g8_khoa_he_20261208.py"
+  },
+  {
+   "ma": "G8K-NGOAC-HET",
+   "chot": "ngoặc mang nội dung vẫn được so",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "r\"\\((?:biến|variable)\\s+[\\w`*]+\\)\"",
+   "moi": "r\"\\([^()]*\\)\"",
+   "test": "tests/test_g8_khoa_he_20261208.py"
+  }
+ ]
+}

@@ -618,8 +618,11 @@ def scan_internal_traces(manuscript: str) -> list[str]:
 
 def _chuan_kc(text: Any) -> str:
     """Chuẩn hoá để so một KẾT CỤC: NFC, chữ thường, bỏ đánh dấu Markdown/backtick, dấu thanh kiểu cũ/mới về một kiểu
-    (khoá → khóa), gọn khoảng trắng và dấu câu hai đầu."""
-    t = _nfc(text).casefold()
+    (khoá → khóa), gọn khoảng trắng và dấu câu hai đầu.
+
+    22/12/2026 (diễn tập trọn chuỗi BTM): bỏ chú thích mã biến «(biến XN_DU)» — tên trường của cơ sở dữ liệu, bản thảo
+    gửi tạp chí không mang; để lại thì bản thảo nêu ĐÚNG kết cục chính vẫn bị chặn là «không có mặt»."""
+    t = re.sub(r"\((?:biến|variable)\s+[\w`*]+\)", " ", _nfc(text).casefold())
     t = re.sub(r"[*_`>#|]", " ", t)
     for cu, moi in (("oá", "óa"), ("oà", "òa"), ("oả", "ỏa"), ("oã", "õa"), ("oạ", "ọa"),
                     ("uý", "úy"), ("uỳ", "ùy"), ("uỷ", "ủy"), ("uỹ", "ũy"), ("uỵ", "ụy")):

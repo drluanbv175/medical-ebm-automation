@@ -765,12 +765,16 @@ def hinh_cua_phan_tich(study: str, pt: Dict[str, Any], thu_muc: Path, nap: Calla
 
         cot = list(ts["ty_le"])
         df = nap(study, cot, loc)
-        dai = [{"chi_so": c, "gia_tri": str(int(v))} for c in cot if loai_bien(df[c]) == "nhi_phan"
-               for v in df[c].dropna().tolist()]
+        # 22/12/2026: SAP tính tỷ lệ «đạt từ ngưỡng trở lên» cho thang điểm (`nguong_ty_le`) ⇒ hình dùng ĐÚNG ngưỡng đó;
+        # trước đây chỉ vẽ biến 0/1 nên đề tài thang điểm luôn thiếu hình tỷ lệ bắt buộc
+        ng = ts.get("nguong_ty_le")
+        dai = [{"chi_so": c, "gia_tri": str(int(v if ng is None else v >= float(ng)))} for c in cot
+               if ng is not None or loai_bien(df[c]) == "nhi_phan" for v in df[c].dropna().tolist()]
         if dai:
             tu_dien = _nhan_de_tai(thu_muc.parent, study)
-            MT.ve_cot_ktc(dai, "gia_tri", _them("cot-ktc", "Tỷ lệ các chỉ số"), muc="1", cot_nhom="chi_so",
-                          ngon_ngu=ngon_ngu, nhan_bien="Tỷ lệ" if ngon_ngu == "vi" else "Proportion",
+            duoi = "" if ng is None else f" ({'giá trị' if ngon_ngu == 'vi' else 'value'} ≥ {float(ng):g})"
+            MT.ve_cot_ktc(dai, "gia_tri", _them("cot-ktc", "Tỷ lệ các chỉ số" + duoi), muc="1", cot_nhom="chi_so",
+                          ngon_ngu=ngon_ngu, nhan_bien=("Tỷ lệ" if ngon_ngu == "vi" else "Proportion") + duoi,
                           nhan_nhom={c: (tu_dien.get(c) or {}).get("nhan") or c for c in cot})
         return ra
 
@@ -963,7 +967,8 @@ def _bang_tho_hieu_chinh(chi_muc: Dict[str, Any]) -> Dict[str, List[Dict[str, st
     return dong
 
 
-TEP_LUONG = "SO_DO_LUONG_{study}.csv"   # số THẬT từ sổ sàng lọc — nghiên cứu viên điền, máy không bao giờ điền
+#: số THẬT từ sổ sàng lọc: người điền, hoặc `so_do_luong_tu_dong.py` lấy từ tệp/dữ liệu đã khoá mà đề tài khai nguồn
+TEP_LUONG = "SO_DO_LUONG_{study}.csv"
 
 
 def _n_phan_tich_chinh(chi_muc: Optional[Dict[str, Any]]) -> Optional[int]:
@@ -981,12 +986,16 @@ def _n_cuoi_luong(nhanh: Dict[str, List[Dict[str, Any]]]) -> int:
 
 
 def _so_do_luong(study: str, d: Path, thu_muc: Path, chi_muc: Optional[Dict[str, Any]], tk: str,
-                 ket: List[Dict[str, Any]], ngon_ngu: str) -> None:
+                 ket: List[Dict[str, Any]], ngon_ngu: str, nap: Optional[Callable] = None) -> None:
     """Sơ đồ luồng từ `SO_DO_LUONG_<mã>.csv` (21/11/2026). Chưa có ⇒ tạo MẪU đúng chuẩn của thiết kế (cột n trống) và
     ghi CHUA_DU_SO; còn ô trống ⇒ CHUA_DU_SO; đủ số ⇒ kiểm số học + đối chiếu n hộp cuối với n phân tích chính của
-    G6 TRƯỚC khi vẽ — lệch ⇒ LỖI (không vẽ hình nói khác số đã phân tích)."""
+    G6 TRƯỚC khi vẽ — lệch ⇒ LỖI (không vẽ hình nói khác số đã phân tích).
+
+    22/12/2026: đề tài khai nguồn từng hộp (`_nguon-so-do-luong.json`) ⇒ máy điền từ tệp đi kèm và dữ liệu đã khoá
+    trước khi kiểm; hộp không có nguồn vẫn chờ người."""
     import bieu_do_bao_cao as BB  # noqa: PLC0415
     import bieu_do_mo_ta as MT  # noqa: PLC0415
+    import so_do_luong_tu_dong as SDL  # noqa: PLC0415
     import ve_bieu_do as VB  # noqa: PLC0415
 
     p = Path(d) / TEP_LUONG.format(study=study)
@@ -1006,16 +1015,21 @@ def _so_do_luong(study: str, d: Path, thu_muc: Path, chi_muc: Optional[Dict[str,
             # biến thể có mẫu riêng (bắt chéo — hộp theo trình tự và giai đoạn, CONSORT crossover 2019 13a)
             VB.ghi_mau_so_do_luong(tk, p, hoi_cuu, ghep_cap=VB.ghep_cap_luong(tk, meta),
                                    bien_the=BTTK.mau_so_do_luong(meta))
-            ket.append({**goc, "trang_thai": "CHUA_DU_SO", "ly_do": f"đã tạo mẫu {p.name} theo chuẩn"
-                        + (" (hồ sơ có sẵn: khung mẫu → tiêu chuẩn lựa chọn → loại trừ → phân tích)" if hoi_cuu else "")
-                        + " — điền cột n bằng số THẬT từ sổ sàng lọc rồi chạy lại G6"})
-        return
+            if not (Path(d) / SDL.TEP_KHAI).is_file():
+                ket.append({**goc, "trang_thai": "CHUA_DU_SO", "ly_do": f"đã tạo mẫu {p.name} theo chuẩn"
+                            + (" (hồ sơ có sẵn: khung mẫu → tiêu chuẩn lựa chọn → loại trừ → phân tích)"
+                               if hoi_cuu else "")
+                            + " — điền cột n bằng số THẬT từ sổ sàng lọc rồi chạy lại G6"})
+        if not p.is_file() or not (Path(d) / SDL.TEP_KHAI).is_file():
+            return
     try:
+        may = SDL.dien(study, Path(d), lambda cot: (nap or _nap_mac_dinh)(study, cot, None))
         dong = MT.doc_csv(p)
         trong = [r["buoc"] for r in dong if not str(r.get("n", "")).strip()]
         if trong:
             ket.append({**goc, "trang_thai": "CHUA_DU_SO", "ly_do": f"{p.name}: {len(trong)} hộp chưa có số ("
-                                                                    f"{', '.join(trong[:3])}…)"})
+                                                                    f"{', '.join(trong[:3])}…)"
+                        + "".join(f"; {b}: {ly}" for b, ly in list((may or {}).get("chua_co", {}).items())[:3])})
             return
         k = BB.kiem_so_hoc_luong(dong)
         if k["loi"]:
@@ -1025,7 +1039,8 @@ def _so_do_luong(study: str, d: Path, thu_muc: Path, chi_muc: Optional[Dict[str,
             raise BB.LoiBieuDo(f"hộp «đưa vào phân tích» = {n_luong} nhưng phân tích chính G6 dùng N = {n_g6}")
         BB.ve_so_do_luong(dong, thu_muc / "g6-so-do-luong", (VB.DANH_MUC.get(tk) or {}).get("chuan", ""), ngon_ngu)
         ket.append({**goc, "tep": f"{THU_MUC}/g6-so-do-luong.png", "trang_thai": "DA_VE",
-                    "mo_ta": "Sơ đồ luồng người tham gia/nghiên cứu (số từ sổ sàng lọc, đã kiểm số học)"})
+                    "mo_ta": "Sơ đồ luồng người tham gia/nghiên cứu (số từ "
+                             + ("tệp đi kèm và dữ liệu đã khoá" if may else "sổ sàng lọc") + ", đã kiểm số học)"})
     except Exception as e:  # noqa: BLE001
         ket.append({**goc, "trang_thai": "LOI", "ly_do": f"{p.name}: {type(e).__name__}: {str(e)[:300]}"})
 
@@ -1115,7 +1130,7 @@ def sinh(study: str, d: Path, phan_tich: Sequence[Dict[str, Any]], chi_muc: Opti
     # 05/12/2026 (lượt trọn vòng ITS 4): biến thể có danh mục hình riêng đi trước mã chuỗi — trước đó G6 của ITS luôn
     # báo «thiếu bắt buộc: forest_uoc_luong» và bỏ qua hình chuỗi thời gian đã vẽ
     tk = _thiet_ke_hinh_bien_the(Path(d)) or VB.BI_DANH.get(thiet_ke or "", thiet_ke or "")
-    _so_do_luong(study, Path(d), thu_muc, chi_muc, tk, ket, ngon_ngu)
+    _so_do_luong(study, Path(d), thu_muc, chi_muc, tk, ket, ngon_ngu, nap)
     kiem = VB.kiem_thu_muc(thu_muc, tk, ngon_ngu) if tk in VB.DANH_MUC else {
         "thiet_ke": thiet_ke, "ghi_chu": "thiết kế chưa có trong danh mục hình — bỏ qua kiểm"}
     kq = {"study": study, "ngon_ngu": ngon_ngu, "hinh": ket,

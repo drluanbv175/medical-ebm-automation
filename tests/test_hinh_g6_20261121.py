@@ -254,6 +254,24 @@ def test_de_tai_mo_ta_ty_le_van_co_hinh_du_lieu_thieu_va_khong_doi_forest(du_lie
     assert kq["kiem_danh_muc"]["thieu_bat_buoc"] == ["so_do_luong"]  # mô tả thuần: forest hồi quy chỉ «khi phù hợp»
 
 
+def test_ty_le_thang_diem_ve_theo_dung_nguong_sap(du_lieu, tmp_path, monkeypatch):
+    """22/12/2026: SAP C1a tính tỷ lệ «điểm ≥ 4» (`nguong_ty_le`) nhưng bộ hình chỉ vẽ biến 0/1 ⇒ luôn thiếu hình bắt
+    buộc. Hình phải có, đếm sự kiện đúng «giá trị ≥ ngưỡng» như bộ phân tích, và ghi ngưỡng."""
+    import bieu_do_mo_ta as MT  # noqa: PLC0415
+
+    goi = []
+    that = MT.ve_cot_ktc
+    monkeypatch.setattr(MT, "ve_cot_ktc", lambda dai, *a, **k: (goi.append((dai, k)), that(dai, *a, **k))[1])
+    pt = [{"id": "MT1_ty_le", "vai": "chinh", "tham_so": {"ty_le": ["y_ord"], "nguong_ty_le": 2}}]
+    kq = HG.sinh("x", tmp_path, pt, None, "cross_sectional", nap=_nap(du_lieu))
+    assert _loai_cua(kq, "MT1_ty_le") >= {"cot-ktc"}
+    assert "cot_ktc" not in kq["kiem_danh_muc"]["thieu_bat_buoc"]
+    dai, k = goi[0]
+    y = du_lieu["ca"]["y_ord"].dropna()
+    assert (sum(r["gia_tri"] == "1" for r in dai), len(dai)) == (int((y >= 2).sum()), len(y))
+    assert 0 < int((y == 2).sum()) and "≥ 2" in k["nhan_bien"]
+
+
 def test_chu_thich_mang_mo_ta_phan_tich_sap(du_lieu, tmp_path):
     pt = [{"id": "NC_nam", "vai": "nhom_con", "mo_ta": "Nhóm nhỏ tiền định: nam",
            "tham_so": {"outcome": "y_bin", "group": "nhom"}},

@@ -429,6 +429,9 @@ def test_tep_so_lieu_kem_doi_tu_luc_dua_du_lieu(ctx):
     _du_dau_g5(ctx)
     _can_so_khung(ctx)
     ctx.ghi(f"nhap_lieu/MAU_NHAP_LIEU_{MA}.xlsx")
+    b = ctx.buoc()  # khuôn tệp đi kèm do máy dựng trước khi hỏi người
+    assert (b.ma, b.loai) == ("G5.mau_kem", CXS.MAY) and b.dau_ra == [(ctx.out / "so_khung_mau.csv").resolve()]
+    ctx.ghi("so_khung_mau.csv", "chi_so,gia_tri\nN,\n")
     b = ctx.buoc()
     assert b.ma == "G5.du_lieu" and any("--tep-kem" in x and "so_khung_mau.csv" in x for x in b.chi_tiet)
 
@@ -437,6 +440,8 @@ def test_thieu_tep_so_lieu_kem_thi_khong_moi_khoa(ctx):
     _da_nhan(_du_dau_g5(ctx))
     _can_so_khung(ctx)
     ctx.thieu_khoa = ["hồ sơ vận hành: backup"]
+    assert ctx.buoc().ma == "G5.mau_kem"
+    ctx.ghi("so_khung_mau.csv", "chi_so,gia_tri\nN,\n")  # khuôn chưa điền số vẫn là thiếu
     b = ctx.buoc()
     assert (b.ma, b.loai) == ("G5.tep_kem", CXS.NGUOI) and "so_khung_mau.csv" in b.chi_tiet[0]
     ctx.ghi("so_khung_mau.csv", "chi_so,gia_tri\nN,42\n")
@@ -545,6 +550,9 @@ def test_chi_so_do_luong_doi_thi_ve_lai_khong_chay_lai_sap(ctx):
     assert (b.ma, b.lenh) == ("G6.ve_luong", ["hinh_g6.py", "--study", MA])
     CXS.ghi_kem(ctx, b)
     assert ctx.buoc().ma == "G6.so_do"  # hình vẫn báo thiếu số ⇒ hỏi tiếp, không lặp bước máy
+    ctx.ghi("G6_bieu_do.json", {"hinh": [{"loai": "so-do-luong", "trang_thai": "LOI", "ly_do": "đã gõ 11, nguồn 10"}]})
+    b = ctx.buoc()  # số mâu thuẫn không được trôi qua cổng: người đối chiếu sổ gốc
+    assert (b.ma, b.loai) == ("G6.so_do_lech", CXS.NGUOI) and "đã gõ 11" in b.chi_tiet[1]
 
 
 # ── G7

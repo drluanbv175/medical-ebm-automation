@@ -172,6 +172,19 @@ def test_g8m_a05_dinh_tinh_neo_cau_hoi_nghien_cuu():
     assert G8Q.primary_outcome_consistency(sap, ban_thao, khai, design_code="cohort")[0] == "REVIEW"
 
 
+def test_g8m_a05_ma_bien_trong_ngoac_khong_lam_lech_ket_cuc():
+    """22/12/2026 (diễn tập trọn chuỗi BTM): G1/G8 khai «… (biến XN_DU)», bản thảo nêu đúng kết cục mà không mang tên
+    trường ⇒ PASS; kết cục KHÁC kèm cùng mã biến vẫn bị bắt."""
+    sap = "# SAP\n- **Kết cục chính:** Được xét nghiệm đủ trong cửa sổ 12 tháng — biến `xn_du`\n"
+    ban_thao = "## Phương pháp\nKết cục chính: Được xét nghiệm đủ trong cửa sổ 12 tháng, có hoặc không.\n"
+    khai = "Được xét nghiệm đủ trong cửa sổ 12 tháng (biến XN_DU)"
+    st, bc = G8Q.primary_outcome_consistency(sap, ban_thao, khai)
+    assert st == "PASS", bc
+    assert G8Q.primary_outcome_consistency(sap, ban_thao, "Được kê đơn đủ trong 12 tháng (biến XN_DU)")[0] != "PASS"
+    # ngoặc mang NỘI DUNG (không phải mã biến) vẫn được so
+    assert G8Q.primary_outcome_consistency(sap, ban_thao, khai.replace("(biến XN_DU)", "(tính tại nhà)"))[0] != "PASS"
+
+
 def test_g8m_a05_khong_cau_chan_doan_dung_khi_ban_thao_khong_neu_ket_cuc_chinh():
     """G8M-A05-KHONG-CAU: bản thảo có nhắc kết cục nhưng KHÔNG câu nào gọi nó là «kết cục chính» ⇒ REVIEW đúng chẩn
     đoán (thiếu câu nêu kết cục chính) — không nhầm sang «câu kết cục chính không chứa kết cục định trước»."""

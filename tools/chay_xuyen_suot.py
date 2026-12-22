@@ -380,6 +380,15 @@ class NguCanh:
 
         return SLK.mo_ta_can(self.out)
 
+    def khuon_kem_thieu(self) -> List[Path]:
+        """Khuôn tệp số tổng hợp đi kèm mà máy dựng được nhưng chưa dựng."""
+        import so_lieu_kem as SLK  # noqa: PLC0415
+
+        try:
+            return list(SLK.khuon_thieu(self.out))
+        except ValueError:  # bản khai nguồn sơ đồ luồng hỏng: `thieu_tep_kem` nói rõ lỗi
+            return []
+
     def kiem_truoc_du_lieu(self) -> Tuple[List[str], List[str]]:
         """Điều gì sẽ chặn phân tích sau khi có dữ liệu — đo NGAY từ bây giờ, không để lộ ra khi dữ liệu đã khoá.
         Trả (lỗi agent phải sửa, việc người còn phải làm). Chỉ đọc."""
@@ -452,7 +461,7 @@ class NguCanh:
                 "nghiem_trong": [f"dòng {x.get('dong')}: {x.get('van_de')}" for x in nang or [] if isinstance(x, dict)]}
 
     def so_he_da_dem(self) -> Dict[str, Any]:
-        """Số người theo mã kết quả mà G6 đã đếm từ dữ liệu khoá — để đối chiếu sổ sàng lọc, máy không tự điền."""
+        """Số người theo mã kết quả mà G6 đã đếm từ dữ liệu khoá — để đối chiếu các hộp chưa khai nguồn."""
         ra: Dict[str, Any] = {}
         for p in sorted(self.out.glob("G6_*_analysis_summary.json")):
             so = (_doc_json(p).get("bo_sung") or {}).get("so_theo_ma_ket_qua")
@@ -722,6 +731,9 @@ def buoc_g5(ctx: NguCanh, chuoi: Dict[str, Any]) -> Optional[Buoc]:
             return Buoc("G5.mau", "G5", MAY, "dựng mẫu Excel nhập liệu từ từ điển biến hiện tại",
                         ["nhap_lieu_excel.py", "mau", "--study", s, "--so-dong", str(ctx.so_dong_mau()),
                          "--thay-mau-cu"], dau_vao=[td], dau_ra=[mau])
+        khuon = _dung_khuon_kem(ctx)
+        if khuon:
+            return khuon
         sav = mau.with_suffix(".sav")
         if sav.is_file() and ctx.mau_khop(sav) is not True:
             dung_lai = ["nhap_lieu_excel.py", "mau", "--study", s, "--dang", "sav", "--thay-mau-cu"]
@@ -733,7 +745,8 @@ def buoc_g5(ctx: NguCanh, chuoi: Dict[str, Any]) -> Optional[Buoc]:
                               "một tệp (Excel, SPSS hoặc CSV): " + dong_lenh(
                                   ["chay_xuyen_suot.py", "chay", "--study", s, "--du-lieu", "<TỆP>"]),
                               "nhập kép: thêm --du-lieu-lan-2 '<TỆP LẦN 2>' để so từng ô trước khi nhận",
-                              *(f"kế hoạch phân tích cần thêm tệp (đưa vào bằng --tep-kem '<TỆP>', trước khi khoá): {x}"
+                              *(f"cần thêm tệp (điền khuôn có sẵn trong {ctx.out}, hoặc đưa tệp bằng --tep-kem "
+                                f"'<TỆP>'), trước khi khoá: {x}"
                                 for x in ctx.thieu_tep_kem()), *nhac])
 
     bc = _doc_json(ctx.out / "DATA_CLEANING_report.json")
@@ -751,10 +764,14 @@ def buoc_g5(ctx: NguCanh, chuoi: Dict[str, Any]) -> Optional[Buoc]:
                               f"trạng thái làm sạch: {bc.get('status')}",
                               "sửa ở tệp nguồn rồi đưa lại bằng --du-lieu, hoặc ghi quyết định từng truy vấn vào tệp "
                               "và thêm --giai-truy-van '<TỆP>'"])
+    khuon = _dung_khuon_kem(ctx)
+    if khuon:
+        return khuon
     kem = ctx.thieu_tep_kem()
     if kem:
-        return Buoc("G5.tep_kem", "G5", NGUOI, "đưa thêm tệp số liệu mà kế hoạch phân tích cần — phải khoá cùng dữ "
-                    "liệu, đưa vào sau khi khoá thì không được dùng", chi_tiet=[*kem, dong_lenh(
+        return Buoc("G5.tep_kem", "G5", NGUOI, f"điền khuôn có sẵn trong {ctx.out} hoặc đưa thêm tệp số liệu mà kế "
+                    "hoạch phân tích cần — phải khoá cùng dữ liệu, đưa vào sau khi khoá thì không được dùng",
+                    chi_tiet=[*kem, dong_lenh(
                         ["chay_xuyen_suot.py", "chay", "--study", s, "--tep-kem", "<TỆP>"])])
     thieu = ctx.con_thieu_truoc_khoa()
     if thieu:
@@ -770,6 +787,13 @@ def buoc_g5(ctx: NguCanh, chuoi: Dict[str, Any]) -> Optional[Buoc]:
         lenh += ["--query-log", str(ctx.out / str(bc["query_log"]))]
     return Buoc("G5.khoa", "G5", NGUOI, "kiểm từng điều dưới đây rồi khoá dữ liệu (điều nào đã kiểm thì thêm cờ đó)",
                 chi_tiet=[dong_lenh(lenh)] + [f"{co}: {nghia}" for co, nghia in XAC_NHAN_KHOA])
+
+
+def _dung_khuon_kem(ctx: NguCanh) -> Optional[Buoc]:
+    """Khuôn tệp số tổng hợp đi kèm còn thiếu: máy dựng sẵn tiêu đề cột và tên chỉ số, người chỉ điền số."""
+    khuon = ctx.khuon_kem_thieu()
+    return Buoc("G5.mau_kem", "G5", MAY, "dựng khuôn các tệp số tổng hợp đi kèm để người điền",
+                ["so_lieu_kem.py", "mau", "--study", ctx.study], dau_ra=khuon) if khuon else None
 
 
 def buoc_g6(ctx: NguCanh, chuoi: Dict[str, Any]) -> Optional[Buoc]:
@@ -829,6 +853,11 @@ def buoc_g6(ctx: NguCanh, chuoi: Dict[str, Any]) -> Optional[Buoc]:
                     chi_tiet=[f"tệp: {luong}"] + [str(x.get("ly_do")) for x in thieu]
                     + (["hệ đếm được từ dữ liệu khoá, để đối chiếu với sổ sàng lọc: "
                         + ", ".join(f"{k} = {v}" for k, v in dem_he.items())] if dem_he else []))
+    lech = [x for x in _doc_json(hinh).get("hinh") or [] if x.get("loai") == "so-do-luong"
+            and x.get("trang_thai") == "LOI"]
+    if lech:
+        return Buoc("G6.so_do_lech", "G6", NGUOI, "số người trong sơ đồ luồng mâu thuẫn — đối chiếu sổ gốc rồi sửa, "
+                    "không sửa số cho khớp", chi_tiet=[f"tệp: {luong}"] + [str(x.get("ly_do")) for x in lech])
     ma, ra = ctx.chay(["tai_chay_g6.py", "kiem", "--study", s])
     if ma != 0:
         return Buoc("G6.tai_chay", "G6", MAY, "tái chạy phân tích trên bản sao để chứng minh cho cùng kết quả",
