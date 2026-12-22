@@ -685,6 +685,23 @@ _CHI_SO_DUNG_SAN_RE = re.compile("([" + re.escape("".join(_SUBSCRIPT_MAP)) + "]+
                                  + re.escape("".join(_SUPERSCRIPT_MAP)) + "]+)")
 
 
+_DE_MUC_SAU_RE = re.compile(r"^(#{4,5})\s+(.*)$")
+
+
+def _thut_treo(paragraph, trai: int = 567, treo: int = 567) -> None:
+    """Thụt treo cho mục danh sách đánh số tay (twip; 567 ≈ 1 cm): số đứng lề, dòng sau thẳng chữ."""
+    from docx.oxml import OxmlElement
+    from docx.oxml.ns import qn
+
+    ppr = paragraph._element.get_or_add_pPr()
+    ind = ppr.find(qn("w:ind"))
+    if ind is None:
+        ind = OxmlElement("w:ind")
+        _chen_dung_cho(ppr, ind, _SAU_IND)
+    ind.set(qn("w:left"), str(trai))
+    ind.set(qn("w:hanging"), str(treo))
+
+
 def _dat_cap_de_muc(paragraph, cap: int) -> None:
     """Gắn CẤP đề mục (`w:outlineLvl`, 0 = cấp 1) cho đoạn đề mục — giữ nguyên định dạng trực tiếp đang có.
 
@@ -1202,6 +1219,17 @@ def markdown_to_docx(md_text: str, out_path, title_page: Optional[Dict] = None,
             i += 1
             continue
 
+        # 22/12/2026 — đề mục cấp 4 «#### …» (và cấp 5 «##### …») trước đây rơi xuống nhánh đoạn thường ⇒ Word in
+        # nguyên dấu «####» (đo trên đề cương BTM/C1a). Nay: nghiêng, không đậm, mang cấp đề mục 3/4.
+        m_dm = _DE_MUC_SAU_RE.match(stripped)
+        if m_dm:
+            p = doc.add_paragraph()
+            _spacing(p, before=4 if _doan_gon() else 8, after=3 if _doan_gon() else 4, line=1.3)
+            _add_text(p, _strip_md(m_dm.group(2)), italic=True)
+            _dat_cap_de_muc(p, len(m_dm.group(1)) - 1)
+            i += 1
+            continue
+
         if stripped.startswith("### "):
             p = doc.add_paragraph()
             _spacing(p, before=6 if _doan_gon() else 10, after=3 if _doan_gon() else 6, line=1.3)
@@ -1266,9 +1294,13 @@ def markdown_to_docx(md_text: str, out_path, title_page: Optional[Dict] = None,
 
         m = re.match(r"^(\d+)\.\s+(.*)$", stripped)
         if m:
-            p = doc.add_paragraph(style="List Number")
+            # 22/12/2026 — kiểu «List Number» của Word dùng MỘT chuỗi đánh số cho cả tài liệu ⇒ danh sách sau nối số
+            # của danh sách trước (danh mục tài liệu tham khảo của đề cương C1a bắt đầu từ 6, BTM từ 4 ⇒ lệch với trích
+            # dẫn [n]). Nay in ĐÚNG số của bản Markdown (nguồn sự thật của trích dẫn) với thụt treo, không tự đánh số.
+            p = doc.add_paragraph()
             _spacing(p, after=4 if _doan_gon() else 6, line=body_line, align=A.JUSTIFY)
-            _add_inline_runs(p, m.group(2))
+            _thut_treo(p)
+            _add_inline_runs(p, f"{m.group(1)}. {m.group(2)}")
             i += 1
             continue
 
