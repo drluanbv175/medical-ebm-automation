@@ -577,6 +577,18 @@ def test_do_nhay_doi_dinh_nghia_khong_doi_khai_bien_bi_thay():
     assert len(loi) == 1 and loi[0].startswith("phu: SAP §6 đưa `phoi_nhiem`"), loi
 
 
+def test_bien_bi_loc_thanh_hang_khong_doi_khai():
+    """Độ nhạy «chỉ người không dùng chống đông»: biến đã lọc về một giá trị là hằng ⇒ không đòi khai vào mô hình gán;
+    lọc theo khoảng hay có «or» thì biến vẫn thay đổi ⇒ vẫn đòi."""
+    bien = {"kq", "phoi_nhiem", "chong_dong", "tuoi"}
+    hd = _hd(p6="- **Biến đưa vào mô hình imputation:** `kq`, `phoi_nhiem`, `tuoi`, `chong_dong`.")
+    dn = {**_mot(loc="tuoi >= 60 and chong_dong == 0", bien_phu_tro_gan=[])[0], "id": "dn", "vai": "do_nhay"}
+    assert CS6.kiem_bien_gan_sap([dn], hd, bien) == []
+    for loc in ("chong_dong >= 0", "chong_dong == 0 or tuoi >= 60", "tuoi == 60", None):
+        loi = CS6.kiem_bien_gan_sap([{**dn, "tham_so": {**dn["tham_so"], "loc": loc}}], hd, bien)
+        assert len(loi) == 1 and "`chong_dong`" in loi[0], (loc, loi)
+
+
 def test_chot_cum_va_bien_gan_duoc_goi_trong_kiem_dac_ta(goc):
     d = _d(goc)
     ps = _phan_tich()

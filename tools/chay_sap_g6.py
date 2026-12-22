@@ -1430,12 +1430,27 @@ def bien_gan_sap(sap, bien_da_khai: set[str]) -> list[str] | None:
     return list(dict.fromkeys(t for x in dong for t in re.findall(r"`([^\W\d]\w*)`", x) if t in bien_da_khai))
 
 
+_LOC_BANG = re.compile(r"(?<![\w.])([A-Za-z_]\w*)\s*==\s*"
+                       r"(?:-?\d+(?:\.\d+)?\b(?!\s*[-+*/%])|'[^']*'|\"[^\"]*\")")
+
+
+def _bien_hang_theo_loc(loc) -> set[str]:
+    """Biến bị điều kiện lọc giữ ở đúng một giá trị (`bien == so` hoặc `bien == 'chữ'`, nối bằng `and`/`&`). Có `or`,
+    `|`, `not`, `~` ⇒ không suy ra gì: rỗng."""
+    v = str(loc or "")
+    if re.search(r"\bor\b|\||\bnot\b|~", v):
+        return set()
+    return {m.casefold() for m in _LOC_BANG.findall(v)}
+
+
 def kiem_bien_gan_sap(ds: list, sap, bien_da_khai: set[str]) -> list[str]:
     """Lỗi đặc tả ↔ biến của mô hình GÁN đa trị SAP §6 (22/12/2026 — BTM: SAP đưa `vao_truoc_0107` vào mô hình gán nhưng
     bộ máy chỉ gán bằng biến của mô hình phân tích). Phân tích khai gán đa trị phải khai `bien_phu_tro_gan` = đúng các
     biến SAP nêu mà mô hình phân tích chưa có; khai biến SAP không nêu cũng là lệch.
     Độ nhạy ĐỔI ĐỊNH NGHĨA kết cục/phơi nhiễm: biến cũ của phân tích chính đã được định nghĩa mới THAY, nên không đòi
-    khai nó làm biến phụ trợ (chỉ vai `do_nhay`; kết cục phụ vẫn phải khai đủ biến SAP nêu)."""
+    khai nó làm biến phụ trợ (chỉ vai `do_nhay`; kết cục phụ vẫn phải khai đủ biến SAP nêu).
+    Biến mà `loc` giữ ở MỘT giá trị (vd «chỉ người không dùng chống đông») là hằng trong mẫu phân tích, không mang thông
+    tin cho mô hình gán ⇒ cũng không đòi khai."""
     neu = bien_gan_sap(sap, bien_da_khai)
     goc = {k: {str(pt["tham_so"].get(k)).casefold() for pt in ds if isinstance(pt, dict) and pt.get("vai") == "chinh"
                and isinstance(pt.get("tham_so"), dict) and pt["tham_so"].get(k)} for k in ("outcome", "group")}
@@ -1457,7 +1472,8 @@ def kiem_bien_gan_sap(ds: list, sap, bien_da_khai: set[str]) -> list[str]:
         can = [x for x in neu or [] if x not in co]
         thay = {x for k, cu in goc.items() if n.get(k) and str(n[k]).casefold() not in cu for x in cu} if pt.get(
             "vai") == "do_nhay" else set()
-        if thieu := [x for x in can if x not in khai and x not in thay]:
+        hang = _bien_hang_theo_loc(ts.get("loc"))
+        if thieu := [x for x in can if x not in khai and x not in thay and x not in hang]:
             loi.append(f"{pt.get('id')}: SAP §6 đưa {', '.join(f'`{x}`' for x in thieu)} vào mô hình gán đa trị nhưng "
                        + ("phân tích này chưa nhận biến phụ trợ — không chạy với mô hình gán khác SAP"
                           if ts.get("loai_bo_sung") else "đặc tả chưa khai ở bien_phu_tro_gan — lệch SAP"))
