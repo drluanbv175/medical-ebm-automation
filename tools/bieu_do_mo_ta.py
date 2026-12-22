@@ -131,7 +131,7 @@ def _nhom(dong, cot_nhom: Optional[str]) -> List[str]:
 # ════════════════════════════════════════════════════════════════════════════════════════════════════════════════
 def ve_cot_ktc(dong, bien: str, dich: Path, muc: Optional[str] = None, cot_nhom: Optional[str] = None,
                trung_binh: bool = False, ktc: str = "clopper-pearson", ngon_ngu: str = "vi", don_vi: str = "",
-               nhan_bien: str = "") -> Dict[str, Any]:
+               nhan_bien: str = "", nhan_nhom: Optional[Dict[str, str]] = None, nhan_muc: str = "") -> Dict[str, Any]:
     BC.kiem_ngon_ngu(ngon_ngu)
     plt = BC.plt_chuan()
     vi = ngon_ngu == "vi"
@@ -167,14 +167,16 @@ def ve_cot_ktc(dong, bien: str, dich: Path, muc: Optional[str] = None, cot_nhom:
                f"{so(100 * v['ty_le'], 1, ngon_ngu)}%\n({v['k']}/{v['n']})")
         ax.text(i, hi[i] + (max(hi) * 0.02 if max(hi) > 0 else 0.5), chu, ha="center", va="bottom", fontsize=7.6)
     ax.set_xticks(x)
-    ax.set_xticklabels([k or ("Toàn mẫu" if vi else "Overall") for k in nhom_ds])
+    ax.set_xticklabels([BC.xuong_dong((nhan_nhom or {}).get(k, k) or ("Toàn mẫu" if vi else "Overall"), 20)
+                        for k in nhom_ds])
     if not trung_binh:
         ax.set_ylim(0, min(100, max(hi) * 1.25 + 5))
-        ax.set_ylabel(f"{nhan_bien or bien} = {muc} (%)")
+        ax.set_ylabel(BC.xuong_dong(f"{nhan_bien or bien}: {nhan_muc}" if nhan_muc else f"{nhan_bien or bien} = {muc}",
+                                    48) + " (%)")
     else:
         ax.set_ylim(min(0, min(lo) * 1.1), max(hi) * 1.25)
-        ax.set_ylabel(f"{nhan_bien or bien}" + (f" ({don_vi})" if don_vi else "") + (" — trung bình" if vi else
-                                                                                       " — mean"))
+        ax.set_ylabel(BC.xuong_dong(f"{nhan_bien or bien}" + (f" ({don_vi})" if don_vi else "")
+                                    + (" — trung bình" if vi else " — mean"), 48))
     BC.dinh_dang_truc(ax, ngon_ngu, "y")
     ax.yaxis.grid(True, color="#e5e5e5", lw=0.6)
     ax.set_axisbelow(True)
@@ -325,7 +327,8 @@ def ve_qq(x: Sequence[float], ten: str, dich: Path, ngon_ngu: str = "vi") -> Dic
 
 
 def ve_phan_bo(dong, bien: str, dich: Path, cot_nhom: Optional[str] = None, kieu: str = "hist",
-               ngon_ngu: str = "vi", don_vi: str = "") -> Dict[str, Any]:
+               ngon_ngu: str = "vi", don_vi: str = "", nhan_bien: str = "",
+               nhan_nhom: Optional[Dict[str, str]] = None) -> Dict[str, Any]:
     import numpy as np  # noqa: PLC0415
     from scipy import stats  # noqa: PLC0415
 
@@ -345,14 +348,14 @@ def ve_phan_bo(dong, bien: str, dich: Path, cot_nhom: Optional[str] = None, kieu
         q1, md, q3 = np.percentile(v, [25, 50, 75])
         tk[k] = {**ktc_trung_binh(v), "trung_vi": float(md), "q1": float(q1), "q3": float(q3), "min": min(v),
                  "max": max(v)}
-    ten_truc = bien + (f" ({don_vi})" if don_vi else "")
+    ten_truc = BC.xuong_dong((nhan_bien or bien) + (f" ({don_vi})" if don_vi else ""), 60)
     if kieu == "hist":
         fig, ax = plt.subplots(figsize=(5.4, 3.9))
         tat = [v for vv in du.values() for v in vv]
         bins = np.histogram_bin_edges(tat, bins="fd" if len(tat) > 30 else "sturges")
         for i, (k, v) in enumerate(du.items()):
             ax.hist(v, bins=bins, color=MAU[i % len(MAU)], alpha=0.45 if len(du) > 1 else 0.75, edgecolor="white",
-                    lw=0.4, label=f"{k or ('Toàn mẫu' if vi else 'All')} (n = {len(v)})")
+                    lw=0.4, label=f"{(nhan_nhom or {}).get(k, k) or ('Toàn mẫu' if vi else 'All')} (n = {len(v)})")
             xx = np.linspace(bins[0], bins[-1], 200)
             ax.plot(xx, stats.norm.pdf(xx, tk[k]["trung_binh"], tk[k]["dlc"]) * len(v) * (bins[1] - bins[0]),
                     color=MAU[i % len(MAU)], lw=1.2)
@@ -372,7 +375,8 @@ def ve_phan_bo(dong, bien: str, dich: Path, cot_nhom: Optional[str] = None, kieu
                    showfliers=True, flierprops={"marker": "o", "ms": 3, "mfc": "none", "mec": "#555555"},
                    medianprops={"color": "#222222", "lw": 1.3})
         ax.set_xticks(range(1, len(v_ds) + 1))
-        ax.set_xticklabels([f"{k or ('Toàn mẫu' if vi else 'All')}\n(n = {len(du[k])})" for k in du])
+        ax.set_xticklabels([BC.xuong_dong((nhan_nhom or {}).get(k, k) or ("Toàn mẫu" if vi else "All"), 20)
+                            + f"\n(n = {len(du[k])})" for k in du])
         ax.set_ylabel(ten_truc)
         BC.dinh_dang_truc(ax, ngon_ngu, "y")
     kq = {"loai": "phan_bo", "kieu": kieu, "bien": bien, "thong_ke": tk, "thieu": sum(1 for v in x if v is None),

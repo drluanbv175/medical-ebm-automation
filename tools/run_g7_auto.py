@@ -1310,7 +1310,8 @@ def dung_ket_cuc_phu_g6(out_dir: Path, vai: str = "phu", chon: Optional[Callable
             dong += [f"{tieu_de}: [CẦN THỐNG KÊ VIÊN — {ten} phân tích kết cục «{_trong_o(kc_tt, 40)}» nhưng đặc tả SAP "
                      f"là «{_trong_o(kc_dt, 40)}» — chạy lại đúng đặc tả]  ", ""]
             continue
-        if CSG is not None and isinstance(x.get("uoc_luong"), dict) and CSG._tom_tat_uoc_luong(tt) != x["uoc_luong"]:
+        if CSG is not None and isinstance(x.get("uoc_luong"), dict) and \
+                CSG._tom_tat_uoc_luong(tt, dt_pt.get("tham_so")) != x["uoc_luong"]:
             dong += [f"{tieu_de}: [CẦN THỐNG KÊ VIÊN — {ten} đã đổi sau khi lập chỉ mục (ước lượng khác chỉ mục) — "
                      "chạy lại `chay_sap_g6.py chay`]  ", ""]
             continue
