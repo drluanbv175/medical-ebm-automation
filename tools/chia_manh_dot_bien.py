@@ -15,9 +15,11 @@ Cách chia:
 Cân theo THỜI GIAN (10/12/2026): cân theo SỐ đột biến thì bốn mảnh bằng nhau về số mã (848) mà lệch gấp đôi về thời
 gian — tệp test chậm (vd `tests/test_its_gia_lap_20261204.py` 14 giây một lượt × 78 đột biến) dồn vào một mảnh; lượt
 `dot-bien` của PR #578 (head 83ca205e) có mảnh 3 bị HUỶ ở phút 60 trong khi mảnh 4 xong ở phút 27. Thời gian một
-lượt của từng tệp test lấy từ `config/dot_bien_thoi_gian.json` (đo lại: `--do-thoi-gian`); tệp test chưa có trong bảng
-dùng TRUNG VỊ của bảng; bảng vắng/hỏng ⇒ cảnh báo ra stderr và cân theo số đột biến như cũ (vẫn đúng: hợp = cả sổ,
-rời nhau — chỉ kém cân). Bảng chỉ ảnh hưởng cách CHIA, không ảnh hưởng đột biến nào được chạy.
+lượt của từng tệp test lấy từ `config/dot_bien_thoi_gian.json` (đo lại: `--do-thoi-gian`; chỉ đo tệp chưa có giờ:
+thêm `--chi-thieu`); tệp test chưa có trong bảng dùng TRUNG VỊ của bảng — sai xa với tệp chậm (22/12/2026, #754: tệp
+~190 giây/đột biến bị coi như ~3 giây, mảnh 4 bị huỷ ở phút 60), nên test đòi bảng phủ ĐỦ sổ;
+bảng vắng/hỏng ⇒ cảnh báo ra stderr và cân theo số đột biến như cũ (vẫn đúng: hợp = cả sổ, rời nhau — chỉ kém cân).
+Bảng chỉ ảnh hưởng cách CHIA, không ảnh hưởng đột biến nào được chạy.
 
 Fail-closed: mảnh rỗng, chỉ số mảnh ngoài khoảng hoặc mã trùng trong sổ ⇒ mã thoát 2 và không in gì. Lý do: `--chi ""`
 của `kiem_dot_bien_dinh_ky.py` rơi về chạy CẢ sổ (lại chạm trần), còn mã trùng sẽ bị hai mảnh cùng chạy.
@@ -25,6 +27,7 @@ của `kiem_dot_bien_dinh_ky.py` rơi về chạy CẢ sổ (lại chạm trần
 Dùng (CI: `--so-manh ${{ strategy.job-total }} --manh ${{ strategy.job-index }}`):
     python tools/chia_manh_dot_bien.py --so-manh 6 --manh 0      → mã của mảnh 0, ngăn bằng dấu phẩy
     python tools/chia_manh_dot_bien.py --do-thoi-gian            → đo lại bảng thời gian (chạy mỗi tệp test một lượt)
+    python tools/chia_manh_dot_bien.py --do-thoi-gian --chi-thieu → chỉ đo tệp chưa có giờ, giữ nguyên số cũ
 """
 from __future__ import annotations
 
@@ -43,6 +46,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import kiem_dot_bien_dinh_ky as KDB  # noqa: E402
 
 BANG_THOI_GIAN = "config/dot_bien_thoi_gian.json"
+TI_LE_CI_MAC = 0.75   # giây CI / giây Mac, trung vị trên 305 tệp (11/12/2026)
 
 
 class ChiaLoi(ValueError):
@@ -109,10 +113,15 @@ def _phan(ds: Sequence[Dict[str, Any]], so_manh: int,
     return [[ds[i]["ma"] for i in sorted(v)] for v in vao], tai
 
 
-def do_thoi_gian(goc: Path, so_luong: int = 4) -> Dict[str, float]:
+def con_thieu_gio(goc: Path) -> List[str]:
+    """Đích test sổ đang khai mà bảng chưa có giờ (sắp theo tên)."""
+    return sorted({m["test"] for m in KDB.doc_so(goc)} - set(doc_thoi_gian(goc)))
+
+
+def do_thoi_gian(goc: Path, so_luong: int = 4, cac_test: Optional[Sequence[str]] = None) -> Dict[str, float]:
     """Chạy MỘT lượt mỗi tệp test mà sổ khai (pytest -q, song song `so_luong`) và trả {tệp: giây}. Tệp đỏ vẫn ghi giờ
-    nhưng in cảnh báo (lượt nền của `kiem_dot_bien_dinh_ky` sẽ chặn nó riêng)."""
-    cac_test = sorted({m["test"] for m in KDB.doc_so(goc)})
+    nhưng in cảnh báo (lượt nền của `kiem_dot_bien_dinh_ky` sẽ chặn nó riêng). `cac_test`: chỉ đo các đích này."""
+    cac_test = sorted({m["test"] for m in KDB.doc_so(goc)}) if cac_test is None else list(cac_test)
 
     def _mot(test: str) -> Tuple[str, float, int]:
         bd = time.monotonic()
@@ -136,9 +145,20 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap.add_argument("--goc", default=None, help="thư mục repo (mặc định: repo chứa công cụ)")
     ap.add_argument("--do-thoi-gian", action="store_true",
                     help=f"đo lại giây một lượt của mọi tệp test trong sổ và ghi {BANG_THOI_GIAN}")
+    ap.add_argument("--chi-thieu", action="store_true",
+                    help="với --do-thoi-gian: chỉ đo tệp chưa có giờ (ghi × 0,75: Mac → CI), giữ số cũ")
     a = ap.parse_args(argv)
     goc = Path(a.goc).resolve() if a.goc else Path(__file__).resolve().parent.parent
     sys.stdout.reconfigure(encoding="utf-8")
+    if a.do_thoi_gian and a.chi_thieu:
+        p = goc / BANG_THOI_GIAN
+        bang = json.loads(p.read_text(encoding="utf-8"))
+        moi = {t: max(round(g * TI_LE_CI_MAC, 1), 0.1)
+               for t, g in do_thoi_gian(goc, cac_test=con_thieu_gio(goc)).items()}
+        bang["giay"] = dict(sorted({**bang["giay"], **moi}.items()))
+        p.write_text(json.dumps(bang, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
+        print(f"đã thêm giờ của {len(moi)} đích test vào {BANG_THOI_GIAN}")
+        return 0
     if a.do_thoi_gian:
         giay = do_thoi_gian(goc)
         bang = {"_ghi_chu": "Giây MỘT lượt pytest của mỗi tệp test mà sổ đột biến khai — chỉ dùng để CÂN mảnh CI "
