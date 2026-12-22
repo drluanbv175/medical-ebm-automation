@@ -818,24 +818,27 @@ def va_goi_word(doc: Any) -> int:
 def loi_goi_word(duong: Any) -> list[str]:
     """Lỗi vỏ gói khiến Word không mở được hoặc bỏ định dạng — đọc thẳng tệp .docx đã ghi, không sửa gì."""
     import zipfile  # noqa: PLC0415
+    from xml.etree.ElementTree import ParseError  # noqa: PLC0415
 
-    from lxml import etree  # noqa: PLC0415
+    # `defusedxml` thuộc THU_VIEN_CHUOI_CONG; `lxml` thì không — chuỗi cổng nạp mô-đun này nên không được kéo thêm.
+    from defusedxml import DefusedXmlException  # noqa: PLC0415
+    from defusedxml.ElementTree import fromstring  # noqa: PLC0415
 
     loi: list[str] = []
     try:
         with zipfile.ZipFile(str(duong)) as z:
             ten = set(z.namelist())
             if "docProps/core.xml" in ten:
-                thieu = [e.tag.rpartition("}")[2] for e in etree.fromstring(z.read("docProps/core.xml"))
+                thieu = [e.tag.rpartition("}")[2] for e in fromstring(z.read("docProps/core.xml"))
                          if isinstance(e.tag, str) and e.tag.startswith(_NS_DCTERMS) and _XSI_TYPE not in e.attrib]
                 if thieu:
                     loi.append(f"thuộc tính ngày {thieu} thiếu xsi:type — Word báo «unreadable content»")
-            sai = {x.rpartition("}")[2] for e in etree.fromstring(z.read("word/document.xml")).iter()
+            sai = {x.rpartition("}")[2] for e in fromstring(z.read("word/document.xml")).iter()
                    if isinstance(e.tag, str) for x in (e.tag, *e.attrib)
                    if x.startswith(_NS_W) and "-" in x.rpartition("}")[2]}
             if sai:
                 loi.append(f"tên thẻ sai chuẩn {sorted(sai)} — Word bỏ qua định dạng")
-    except (OSError, KeyError, zipfile.BadZipFile, etree.XMLSyntaxError) as e:
+    except (OSError, KeyError, zipfile.BadZipFile, ParseError, DefusedXmlException) as e:
         loi.append(f"không đọc được gói Word ({type(e).__name__})")
     return loi
 
