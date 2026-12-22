@@ -11,18 +11,21 @@
 
 ---
 
-## 1. Đang ở đâu (đo bằng `tools/study_readiness.py`, 26/10/2026)
+## 1. Đang ở đâu (đo ngày 23/12/2026)
 
 | Mục | Trạng thái thật |
 |---|---|
-| Vị trí trên lộ trình A | Bước 2 — **Cổng G0** |
-| G0 | 🟡 `DRAFT_READY_NEEDS_HUMAN_REVIEW` — PICO và kết cục chính CHƯA được bác sĩ chốt |
-| G1 → G10 | Chưa chạy |
-| Cổng cứng đã ký (G2 · G4 · G5 · G8 · G9 · G10) | **0/6** — mọi hồ sơ hiện có là DỰ THẢO |
-| Trích dẫn | 47 bài, **47/47 có toàn văn** trong nhóm EndNote đề tài (đã loại 19 bài ngày 25/10) |
+| Vị trí trên lộ trình | Giai đoạn 2 xong phần máy, chờ nộp hai Hội đồng |
+| G0, G1, G3 | Đã khoá; chủ nhiệm khoá lại G1 bản 8 ngày 23/12/2026 (đổi mốc chấm độ giá trị nội dung) |
+| G2 | Hồ sơ đạo đức sẵn sàng nộp; chưa ký vì chưa có quyết định của Hội đồng |
+| G4 | Kế hoạch phân tích sẵn sàng ký; ký sau khi có biên bản chấm độ giá trị nội dung |
+| G5 đến G10 | Chưa tới lượt; chưa có dữ liệu thật |
+| Cổng cứng đã ký (G2, G4, G5, G8, G9, G10) | **0/6** |
+| Cỡ mẫu | 385 người bệnh (p = 50%, d = 5%, độ tin cậy 95%) |
+| Trích dẫn | Đề cương nộp dùng 62 tài liệu; lượt kiểm rút bài 22/12/2026 lấy được bản ghi của cả 72 mã trong hồ sơ, không mã nào bị rút |
 
-- **Việc kế tiếp (một việc):** bác sĩ đọc `DE-XUAT-GATE-PARAMS-G0_20261025.json`, sửa theo ý mình rồi ghi vào `study_meta.json → gate_params.G0`. Sau đó chạy `python tools/g0_quality_gate.py --study btm-dtd2-ngoai-tru-BVQY175` để lên `PASS_G0_CONFIRMED`. Vì sao: mọi cổng sau (thiết kế, cỡ mẫu, SAP) đọc PICO đã chốt ở G0; chưa chốt thì G1 bị giữ lại.
-- **Cổng ký gần nhất phía trước:** **G2 — Đạo đức.** Hội đồng Đạo đức BVQY175 phê duyệt; sau khi có quyết định, chủ nhiệm ký G2 bằng `approve_gate.py --gate G2`. Không trích dữ liệu bệnh án trước khi G2 được ký.
+- **Việc kế tiếp (một việc):** chủ nhiệm đọc bộ hồ sơ, ký đơn rồi nộp Hội đồng Khoa học và Hội đồng Đạo đức. Hồ sơ và lệnh ký nằm trong thư mục gói ký của đề tài.
+- **Cổng ký gần nhất phía trước:** **G2, đạo đức.** Hội đồng Đạo đức phê duyệt thì chủ nhiệm ký G2. Không mở hồ sơ bệnh án cho đề tài trước khi G2 được ký.
 
 ---
 
@@ -59,23 +62,23 @@ Ký hiệu người làm: 🤖 máy soạn (agent/công cụ) · 👤 bác sĩ/c
 |---|---|---|---|---|---|
 | 1.1 | Khoảng trống + tính mới | `/tim-khoang-trong` | 🤖 | `G0_KHOANG_TRONG` | ✅ dự thảo xong 25/10 |
 | 1.2 | Tổng quan nền + danh mục trích dẫn có toàn văn | `/tong-quan-y-van`, EndNote | 🤖 | 47 bài, 47/47 toàn văn | ✅ 25/10 |
-| 1.3 | **Chốt PICO, kết cục, FINER** (khả thi, đạo đức), cửa sổ 12 tháng, danh sách biến giải thích | sửa đề xuất → `gate_params.G0` | 👤 | `pico_confirmed`, `reviewed_by_role`, `reviewed_at`, `dau_van_tay_chot` | ⏳ **việc kế tiếp** |
-| 1.4 | Tra WHO ICTRP | trialsearch.who.int | 👤 | `registry_manual_checked.ictrp` | ⏳ |
-| 1.5 | Hỏi phòng CNTT: HIS có xuất được creatinin, UACR, mã ICD, đơn thuốc theo mã ẩn danh trong 12 tháng không | — | 👤🏛 | Câu trả lời bằng văn bản | ⏳ rủi ro lớn nhất |
-| 1.6 | Lên G0 | `python tools/g0_quality_gate.py --study btm-dtd2-ngoai-tru-BVQY175` | 🤖 | `PASS_G0_CONFIRMED` | ⏳ |
-| 1.7 | **G1** — thiết kế, kiểm soát sai lệch, khung phân tích; chuẩn báo cáo STROBE + RECORD (dữ liệu thường quy) | `/thiet-ke-de-tai` (`run_g1_auto.py`, `g1_quality_gate.py`) | 🤖 → 👤 duyệt | Đề cương lõi + định nghĩa ca BTM (KDIGO 2024, 2 lần đo cách ≥ 90 ngày) và «đủ chỉ định» (KDIGO 2022) | — |
-| 1.8 | Kế hoạch triển khai: nhân lực trích dữ liệu, tiến độ, kinh phí | agent `ke-hoach-trien-khai` | 🤖 → 👤 điền đơn giá | A13 | — |
-| 1.9 | **G3** — cỡ mẫu ước lượng một tỷ lệ | `/tinh-co-mau` (`run_g3_auto.py --prevalence … --precision …`, thêm `--population-n` nếu lấy theo quần thể hữu hạn của khoa) | 🤖 → 👤 chọn p, d | N kèm NGUỒN p (gợi ý PMID 38922613: 24,9% làm đủ cả hai xét nghiệm; PMID 33722396: 43,3% có UACR) | — |
-| 1.10 | Bộ biến số + CRF/codebook | `/dat-bien-so` | 🤖 → 👤 | Codebook (tuổi, giới, thời gian mắc, HbA1c, huyết áp, BMI, creatinin/UACR kèm ngày, mã ICD, thuốc ACEi/ARB/SGLT2i/GLP-1 RA, số lượt khám, nhóm đối tượng) | — |
+| 1.3 | **Chốt PICO, kết cục, FINER** (khả thi, đạo đức), cửa sổ 12 tháng, danh sách biến giải thích | sửa đề xuất → `gate_params.G0` | 👤 | `pico_confirmed`, `reviewed_by_role`, `reviewed_at`, `dau_van_tay_chot` | ✅ chốt 28/10, chốt lại 15/12 |
+| 1.4 | Tra WHO ICTRP | trialsearch.who.int | 👤 | `registry_manual_checked.ictrp` | ✅ 28/10: chưa thấy nghiên cứu trùng |
+| 1.5 | Hỏi phòng CNTT: HIS có xuất được creatinin, UACR, mã ICD, đơn thuốc theo mã ẩn danh trong 12 tháng không | — | 👤🏛 | Câu trả lời bằng văn bản | ✅ 28/10: chủ nhiệm tự trích trên eHospital |
+| 1.6 | Lên G0 | `python tools/g0_quality_gate.py --study btm-dtd2-ngoai-tru-BVQY175` | 🤖 | `PASS_G0_CONFIRMED` | ✅ 28/10, đo lại 23/12 |
+| 1.7 | **G1** — thiết kế, kiểm soát sai lệch, khung phân tích; chuẩn báo cáo STROBE + RECORD (dữ liệu thường quy) | `/thiet-ke-de-tai` (`run_g1_auto.py`, `g1_quality_gate.py`) | 🤖 → 👤 duyệt | Đề cương lõi + định nghĩa ca BTM (KDIGO 2024, 2 lần đo cách ≥ 90 ngày) và «đủ chỉ định» (KDIGO 2022) | ✅ khoá bản 8 ngày 23/12 |
+| 1.8 | Kế hoạch triển khai: nhân lực trích dữ liệu, tiến độ, kinh phí | agent `ke-hoach-trien-khai` | 🤖 → 👤 điền đơn giá | A13 | ✅ 28/10, tự túc kinh phí |
+| 1.9 | **G3** — cỡ mẫu ước lượng một tỷ lệ | `/tinh-co-mau` (`run_g3_auto.py --prevalence … --precision …`, thêm `--population-n` nếu lấy theo quần thể hữu hạn của khoa) | 🤖 → 👤 chọn p, d | N kèm NGUỒN p (gợi ý PMID 38922613: 24,9% làm đủ cả hai xét nghiệm; PMID 33722396: 43,3% có UACR) | ✅ 28/10: N = 385 |
+| 1.10 | Bộ biến số + CRF/codebook | `/dat-bien-so` | 🤖 → 👤 | Codebook (tuổi, giới, thời gian mắc, HbA1c, huyết áp, BMI, creatinin/UACR kèm ngày, mã ICD, thuốc ACEi/ARB/SGLT2i/GLP-1 RA, số lượt khám, nhóm đối tượng) | ✅ duyệt 19/12 |
 
 ### Giai đoạn 2 — Hồ sơ xét duyệt (09/11 → 31/12/2026), cổng G2 · G4 ở mức SẴN SÀNG
 
 | # | Việc | Lệnh / công cụ | Ai | Xong khi có | Trạng thái |
 |---|---|---|---|---|---|
-| 2.1 | Hồ sơ Hội đồng Đạo đức: đề cương, đơn xin miễn đồng thuận (hồi cứu hồ sơ), cam kết bảo mật, kế hoạch quản lý dữ liệu (DMP), khai xung đột lợi ích; quyết định có đăng ký nghiên cứu hay không | `/lam-ho-so-dao-duc` | 🤖 → 👤 | Bộ hồ sơ G2 `READY` | — |
-| 2.2 | SAP: tỷ lệ kèm KTC 95%; phân bố G/A; Poisson phương sai vững (tỷ số tỷ lệ hiện mắc) cho yếu tố liên quan; xử lý dữ liệu thiếu; phân tích độ nhạy | `/thiet-ke-de-tai` (`run_g4_auto.py`, `g4_quality_gate.py`) | 🤖 → 👤 | SAP `READY` (chưa khoá) | — |
-| 2.3 | Gói nộp hội đồng | `run_g10_assemble.py` với mục đích `ETHICS_SUBMISSION` (chỉ đòi G0–G4, G2/G4 ở mức READY) | 🤖 | Đề cương thống nhất + Word | — |
-| 2.4 | Kiểm nhất quán N, thiết kế, kết cục chính giữa các cổng | `python tools/nhat_quan_xuyen_cong.py --study btm-dtd2-ngoai-tru-BVQY175` | 🤖 | Không lệch cứng | — |
+| 2.1 | Hồ sơ Hội đồng Đạo đức: đề cương, đơn xin miễn đồng thuận (hồi cứu hồ sơ), cam kết bảo mật, kế hoạch quản lý dữ liệu (DMP), khai xung đột lợi ích; quyết định có đăng ký nghiên cứu hay không | `/lam-ho-so-dao-duc` | 🤖 → 👤 | Bộ hồ sơ G2 `READY` | ✅ sẵn sàng nộp (đo 23/12) |
+| 2.2 | SAP: tỷ lệ kèm KTC 95%; phân bố G/A; Poisson phương sai vững (tỷ số tỷ lệ hiện mắc) cho yếu tố liên quan; xử lý dữ liệu thiếu; phân tích độ nhạy | `/thiet-ke-de-tai` (`run_g4_auto.py`, `g4_quality_gate.py`) | 🤖 → 👤 | SAP `READY` (chưa khoá) | ✅ sẵn sàng ký, chưa khoá |
+| 2.3 | Gói nộp hội đồng | `run_g10_assemble.py` với mục đích `ETHICS_SUBMISSION` (chỉ đòi G0–G4, G2/G4 ở mức READY) | 🤖 | Đề cương thống nhất + Word | ✅ đề cương nộp và bộ hồ sơ Word |
+| 2.4 | Kiểm nhất quán N, thiết kế, kết cục chính giữa các cổng | `python tools/nhat_quan_xuyen_cong.py --study btm-dtd2-ngoai-tru-BVQY175` | 🤖 | Không lệch cứng | ✅ 23/12: không lệch cứng |
 
 ### Giai đoạn 3 — Xét duyệt (cuối tháng 12/2026 → 15/02/2027) và chấm CVI (dự kiến tháng 01/2027), ký G4 sau CVI
 
