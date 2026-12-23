@@ -2511,6 +2511,8 @@ def kiem_ket_cuc_phu_sap(ds: Sequence[Any], hd: Any, bien_khai: Iterable[str]) -
     # PLS-SEM: tham số đặc tả chỉ có tên phép tính, biến nằm ở khối PLS-SEM của SAP §4
     pls = any((pt.get("tham_so") or {}).get("pls_sem") for pt in ds if isinstance(pt, dict))
     ket_cuc: set = _bien_trong_tham_so(nd.get("pls_sem")) if pls else set()
+    if pls and (chinh := ket_cuc_chinh_bien("\n".join(dong(hd, 2)))):
+        ket_cuc.add(chinh)  # điểm thang đo của cấu trúc kết cục: mô hình dùng các chỉ báo, điểm này là biến tính sẵn
     moi_cho: set = set()
     tay: List[str] = []
     for pt in ds:

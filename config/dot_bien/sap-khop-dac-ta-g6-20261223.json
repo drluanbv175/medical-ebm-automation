@@ -144,6 +144,22 @@
    "cu": "(\"group\", \"covariates\", \"hiep_bien_phan_loai\", \"cot_cum\", \"loc\", \"n_imputations\")",
    "moi": "(\"group\", \"hiep_bien_phan_loai\", \"cot_cum\", \"loc\", \"n_imputations\")",
    "test": "tests/test_sap_khop_dac_ta_g6_20261223.py::test_gia_lap_soan_phan_tich_cho_ket_cuc_phu_theo_phep_so_sanh_chinh"
+  },
+  {
+   "ma": "SK-G6-PHU-PLS",
+   "chot": "[SAP khớp đặc tả G6 23/12] mô hình cấu trúc đã phân tích điểm thang đo của kết cục",
+   "tep": "tools/hop_dong_sap.py",
+   "cu": "        ket_cuc.add(chinh)  # điểm thang đo của cấu trúc kết cục: mô hình dùng các chỉ báo, điểm này là biến tính sẵn",
+   "moi": "        pass",
+   "test": "tests/test_sap_khop_dac_ta_g6_20261223.py::test_mo_hinh_cau_truc_da_phan_tich_diem_thang_do_cua_ket_cuc"
+  },
+  {
+   "ma": "SK-G6-PHU-PLS-RONG",
+   "chot": "[SAP khớp đặc tả G6 23/12] chỉ mô hình cấu trúc được miễn, phép tính khác vẫn phải có biến",
+   "tep": "tools/hop_dong_sap.py",
+   "cu": "    if pls and (chinh := ket_cuc_chinh_bien(\"\\n\".join(dong(hd, 2)))):",
+   "moi": "    if (chinh := ket_cuc_chinh_bien(\"\\n\".join(dong(hd, 2)))):",
+   "test": "tests/test_sap_khop_dac_ta_g6_20261223.py::test_mo_hinh_cau_truc_da_phan_tich_diem_thang_do_cua_ket_cuc"
   }
  ]
 }
