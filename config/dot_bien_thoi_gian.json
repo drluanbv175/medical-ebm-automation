@@ -39,6 +39,7 @@
   "tests/test_buoc_dang_mo_20261122.py": 1.3,
   "tests/test_buoc_dang_mo_doc_capa_mo_lai_20261205.py": 1.3,
   "tests/test_buoc_dang_mo_goi_ky_cho_du_kien_20261216.py": 1.0,
+  "tests/test_byt_lvn_20261223.py": 1.5,
   "tests/test_cach_tinh_sap_doc_20261223.py": 1.7,
   "tests/test_cach_tinh_sap_g6_20261223.py": 3.7,
   "tests/test_cach_tinh_sap_g6_cli_20261223.py::test_cli_cach_tinh_cox_dung_sai_cho_thi_dung": 2.8,

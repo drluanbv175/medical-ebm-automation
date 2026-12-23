@@ -9,6 +9,8 @@ RSS). Mỗi lane dưới đây dùng đường công khai, chính thức, đã �
   * WHO IRIS (`who_iris_lane`): kho OAI-PMH chính thức của WHO (iris.who.int/oai/request), giao thức thu thập mở.
   * Bộ Y tế Việt Nam (`kcb_vn_lane`): trang danh sách «Hướng dẫn chẩn đoán, điều trị» của Cục Quản lý Khám chữa
     bệnh (kcb.vn/phac-do), HTML render phía máy chủ, robots.txt cho phép, mỗi lượt đúng 1 GET.
+  * Bộ Y tế Việt Nam (`byt_lvn_lane`): quyết định ban hành hướng dẫn mà kcb.vn không đăng, tìm qua sơ đồ trang của
+    luatvietnam.vn (khai trong robots.txt) — chỉ để biết CÓ văn bản, nội dung đọc ở bản của Bộ Y tế.
   * Crossref theo TIÊU ĐỀ (`crossref_title_lane`): khuyến cáo của hiệp hội đăng trên tạp chí của họ (ACC/AHA, ESC,
     ADA, IDSA, EULAR, AASLD, KDIGO, ATS, ERS, AGS, ACP, ASCO, ESMO, ASH, AGA, ACG, BTS, AAN, ACR): lọc theo ISSN +
     cụm từ tiêu đề, loại đính chính/thư.
@@ -473,6 +475,104 @@ def kcb_vn_lane(http: Any, max_results: int, since_date: Optional[str] = None,
         out.append({"title": tieu_de, "url": KCB_GOC + href, "date": ngay, "summary": "", "doi": None,
                     "pmid": None, "guideline": True})
     out.extend(_huong_dan_trong_tin_kcb(http, html, tu_tin, since_date[:10] if since_date else tu_tin, ghi_chu))
+    return _sap_giam_dan_theo_ngay(out)[: max(1, int(max_results))]
+
+
+# ── Hướng dẫn mới của Bộ Y tế qua sơ đồ trang của LuatVietnam (23/12/2026) ──────────────────────────────────────────
+# Đo thật 23/12/2026: Quyết định 3592/QĐ-BYT ngày 20/11/2026 (dị ứng, thay Quyết định 3942/QĐ-BYT năm 2014) và
+# 3347/QĐ-BYT ngày 29/10/2026 (Lão khoa) KHÔNG có ở kcb.vn, cả mục phác đồ lẫn tin tức; moh.gov.vn không mở được từ IP
+# nước ngoài; vbpl.vn và thuvienphapluat.vn chặn máy đọc (403). luatvietnam.vn khai sơ đồ trang (sitemap) trong
+# robots.txt cho máy đọc, và địa chỉ mỗi văn bản mang sẵn số quyết định cùng tên. Đây là nơi ĐĂNG LẠI: mục vào kho để
+# biết CÓ văn bản, còn nội dung phải đọc ở bản của Bộ Y tế.
+LVN_GOC = "https://luatvietnam.vn"
+LVN_SO_DO = LVN_GOC + "/sitemap_document{}.xml"       # trang 1 mới nhất, mỗi trang ~1000 văn bản (đo thật ≈ một tuần)
+LVN_SO_TRANG = 20
+LVN_SO_CHI_TIET = 25
+LVN_LUI_NGAY = 30                                    # trang đăng sau ngày ký vài ngày tới vài tuần
+_RE_LVN_MUC = re.compile(r"<loc>\s*(https://luatvietnam\.vn/[^<\s]+)\s*</loc>\s*(?:<lastmod>\s*(\d{4}-\d{2}-\d{2}))?",
+                         re.IGNORECASE)
+_RE_LVN_QD_BYT = re.compile(r"/quyet-dinh-(\d+)-qd-byt-(?:(\d{4})-)?([a-z0-9-]+?)-\d+-d\d+\.html$")
+_RE_LVN_HUONG_DAN = re.compile(r"huong-dan|phac-do|tieu-chuan-chat-luong-lam-sang")
+_RE_LVN_VIEC = re.compile(
+    r"chan-doan|dieu-tri|xu-tri|sang-loc|tam-soat|du-phong|cham-soc|quan-ly-benh|huong-dan-chuyen-mon")
+_RE_LVN_HANH_CHINH = re.compile(r"tap-huan|boi-duong|thiet-bi-y-te|ho-so|ket-noi|my-pham|danh-gia-chat-luong|sinh-pham")
+_RE_LVN_H1 = re.compile(r"<h1\b[^>]*>(.*?)</h1>", re.IGNORECASE | re.DOTALL)
+_RE_LVN_NGAY = re.compile(r"Ngày ban hành.{0,900}?\b(\d{2})/(\d{2})/(\d{4})\b", re.DOTALL)
+
+
+def _la_huong_dan_byt(url: str) -> Optional[str]:
+    """Trả «số/QĐ-BYT» khi địa chỉ là quyết định của Bộ Y tế ban hành hướng dẫn CHUYÊN MÔN; None với văn bản hành chính
+    và quy trình kỹ thuật không nêu việc chẩn đoán, điều trị, sàng lọc hay dự phòng."""
+    m = _RE_LVN_QD_BYT.search(url)
+    if not m:
+        return None
+    ten = m.group(3)
+    if not (_RE_LVN_HUONG_DAN.search(ten) and _RE_LVN_VIEC.search(ten)) or _RE_LVN_HANH_CHINH.search(ten):
+        return None
+    return f"{m.group(1)}/QĐ-BYT"
+
+
+def _ten_theo_dia_chi(url: str, so: str) -> str:
+    m = _RE_LVN_QD_BYT.search(url)
+    return f"Quyết định {so}: {m.group(3).replace('-', ' ')}" if m else f"Quyết định {so}"
+
+
+def _chi_tiet_lvn(http: Any, url: str, so: str) -> Dict[str, Any]:
+    """Tên chính thức và ngày ban hành ở trang văn bản. Không đọc được ⇒ tên ghép từ địa chỉ, ngày để trống."""
+    ten, ngay = "", None
+    try:
+        html = http.get_text(url)
+        h1 = _RE_LVN_H1.search(html)
+        ten = _chu_kcb(h1.group(1)) if h1 else ""
+        n = _RE_LVN_NGAY.search(_chu_kcb(html))
+        if n:
+            ngay = date(int(n.group(3)), int(n.group(2)), int(n.group(1))).isoformat()
+    except Exception as exc:
+        logger.warning("[byt_lvn_lane] không đọc được %s (giữ tên theo địa chỉ, KHÔNG bịa ngày): %s", url, exc)
+    return {"title": ten if so in ten else _ten_theo_dia_chi(url, so), "date": ngay}
+
+
+def byt_lvn_lane(http: Any, max_results: int, since_date: Optional[str] = None, so_ngay: int = 120,
+                 ghi_chu: Optional[List[str]] = None) -> List[Dict[str, Any]]:
+    """Quyết định của Bộ Y tế ban hành hướng dẫn chẩn đoán, điều trị: tìm trong sơ đồ trang của luatvietnam.vn.
+
+    Lọc theo ngày trang ĐĂNG (lùi ít nhất `LVN_LUI_NGAY` ngày), không theo ngày ký. Sơ đồ xếp theo MÃ văn bản nên một
+    trang lẫn vài mục cũ hơn hẳn: chỉ dừng khi quá nửa trang đã cũ hơn mốc. Trang đầu tải được mà không đọc ra mục nào
+    ⇒ ném `ValueError` (đổi khuôn). Chưa đọc lùi tới mốc ⇒ nói ở `ghi_chu`."""
+    lui = _tu_ngay(None, LVN_LUI_NGAY if since_date else so_ngay)
+    tu = min(since_date[:10], lui) if since_date else lui
+    thay: Dict[str, str] = {}
+    xa_nhat = "9999"
+    for trang in range(1, LVN_SO_TRANG + 1):
+        try:
+            muc = _RE_LVN_MUC.findall(http.get_text(LVN_SO_DO.format(trang)))
+        except Exception as exc:
+            logger.warning("[byt_lvn_lane] lỗi tải sơ đồ trang %d (KHÔNG bịa dữ liệu): %s", trang, exc)
+            break
+        if trang == 1 and not muc:
+            raise ValueError("luatvietnam.vn: sơ đồ trang tải được nhưng không đọc ra văn bản nào — đổi khuôn")
+        for url, ngay in muc:
+            so = _la_huong_dan_byt(url)
+            if so and (not ngay or ngay >= tu):
+                thay.setdefault(url, so)
+        co_ngay = sorted(n for _, n in muc if n)
+        if not co_ngay:
+            break
+        xa_nhat = co_ngay[len(co_ngay) // 2]
+        if xa_nhat < tu:
+            break
+    if ghi_chu is not None and xa_nhat > tu:
+        ghi_chu.append("byt_lvn: " + (f"chỉ đọc lùi được tới {xa_nhat}, chưa phủ tới {tu}" if xa_nhat != "9999"
+                                      else "không đọc được sơ đồ trang luatvietnam.vn"))
+    if ghi_chu is not None and len(thay) > LVN_SO_CHI_TIET:
+        ghi_chu.append(f"byt_lvn: {len(thay)} văn bản, chỉ đọc tên chính thức của {LVN_SO_CHI_TIET}")
+    out: List[Dict[str, Any]] = []
+    for i, (url, so) in enumerate(thay.items()):
+        ct = _chi_tiet_lvn(http, url, so) if i < LVN_SO_CHI_TIET else {"title": _ten_theo_dia_chi(url, so),
+                                                                       "date": None}
+        out.append({**ct, "url": url, "doi": None, "pmid": None, "guideline": True,
+                    "summary": f"Bộ Y tế ban hành Quyết định {so}. Trang này đăng lại văn bản; đọc bản của Bộ Y tế "
+                               "trước khi áp dụng."})
     return _sap_giam_dan_theo_ngay(out)[: max(1, int(max_results))]
 
 
