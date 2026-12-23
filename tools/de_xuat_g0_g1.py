@@ -12,6 +12,7 @@ vai, thời điểm, dấu vân tay, ngày tra sổ đăng ký.
 KHUÔN TỆP ĐỀ XUẤT (agent soạn; `mau` in khuôn trống theo đúng khoá của cổng):
   {"schema": "de_xuat_g0_g1/v1", "ngay_soan": "YYYY-MM-DD", "nguoi_soan": "<agent>", "cau_hoi": "<một câu>",
    "diem_quyet_dinh": [{"cau_hoi", "lua_chon": [{"ten", "he_qua"}, …], "khuyen_nghi", "ly_do"}],
+   "ly_do_khong_co_diem_quyet_dinh": "<chỉ khi danh sách trên để trống; bác sĩ đọc câu này trên phiếu>",
    "G0": {"<khoá>": {"gia_tri": …, "can_cu": ["PMID 123", "chuẩn: STROBE mục 6", …], "lua_chon_khac": "…",
                      "bac_si_kiem": "<câu hỏi đúng/sai mà chỉ bác sĩ trả lời được>"}, …},
    "G1": {…}}
@@ -109,6 +110,7 @@ NHAN = {
     "ứng", "stopping_rescue_rules": "Quy tắc dừng", "intervention_dose_adherence": "Liều / cách đo phơi nhiễm",
     "estimand": "Estimand", "protocol_version": "Phiên bản đề cương",
 }
+LY_DO_KHONG_LUA_CHON = "ly_do_khong_co_diem_quyet_dinh"
 _PMID = re.compile(r"\bPMID[:\s]*(\d{5,9})\b", re.IGNORECASE)
 _DOI = re.compile(r"\b10\.\d{4,9}/[^\s\"'»,;)\]]+", re.IGNORECASE)
 _CAN_CU = re.compile(r"^(?:PMID[:\s]*\d{5,9}|DOI[:\s]*10\.\d{4,9}/\S+|tệp:\s*\S.*|lời bác sĩ:\s*«.+»|chuẩn:\s*\S.*"
@@ -206,13 +208,17 @@ def kiem_tinh(dx: Any, meta: Mapping[str, Any], out: Path, study: str, can_cong:
             o = muc.get(khoa)
             if isinstance(o, Mapping) and not G0Q._present(o.get("bac_si_kiem")):
                 loi.append(f"{cong}.{khoa}: thiếu «bac_si_kiem» — dữ kiện này chỉ bác sĩ biết đúng hay sai")
+    # Một câu hỏi duy nhất, không nêu lựa chọn, là máy chọn thay chủ nhiệm mà bác sĩ không thấy (23/12/2026).
+    if "G0" in can_cong and not dx.get("diem_quyet_dinh") and not G0Q._present(dx.get(LY_DO_KHONG_LUA_CHON)):
+        loi.append("chưa nêu điểm quyết định nào: quần thể, kết cục chính, thiết kế thường có hơn một lựa chọn hợp lý "
+                   f"— nêu ở «diem_quyet_dinh», hoặc ghi vì sao không có ở «{LY_DO_KHONG_LUA_CHON}»")
     for i, d in enumerate(dx.get("diem_quyet_dinh") or [], 1):
         lc = d.get("lua_chon") if isinstance(d, Mapping) else None
         du = isinstance(lc, list) and len(lc) >= 2 and all(
             isinstance(x, Mapping) and x.get("ten") and x.get("he_qua") for x in lc)
         if not (du and all(d.get(k) for k in ("cau_hoi", "khuyen_nghi", "ly_do"))):
             loi.append(f"điểm quyết định {i}: cần cau_hoi, ít nhất hai lua_chon (ten + he_qua), khuyen_nghi, ly_do")
-    chu = {k: dx.get(k) for k in ("cau_hoi", "diem_quyet_dinh", *can_cong)}
+    chu = {k: dx.get(k) for k in ("cau_hoi", "diem_quyet_dinh", LY_DO_KHONG_LUA_CHON, *can_cong)}
     # Lịch và cửa sổ dữ liệu là nội dung đề cương ⇒ ngày tháng được phép; số điện thoại, email thì không ở bất kỳ ô nào.
     ph = PII.quet_pii_van_ban(chu, che_do=PII.HO_SO) + [
         x for x in PII.quet_pii_van_ban(chu, che_do=PII.CHAT) if "ngày" not in x.loai]
@@ -426,6 +432,8 @@ def dung_phieu(study: str, goc: Path, kq: Mapping[str, Any]) -> str:
             lc = "<br>".join(f"{_chu(y['ten'])}: {_chu(y['he_qua'])}" for y in x["lua_chon"])
             d.append(f"| {_chu(x['cau_hoi'])} | {lc} | {_chu(x['khuyen_nghi'])} | {_chu(x['ly_do'])} |")
         d += ["", "Muốn chọn khác khuyến nghị: nói với Claude, đề xuất và phiếu được soạn lại trước khi chốt.", ""]
+    elif G0Q._present(dx.get(LY_DO_KHONG_LUA_CHON)):
+        d += [muc("Điểm cần bác sĩ quyết"), "", f"Không có. Lý do: {_chu(dx.get(LY_DO_KHONG_LUA_CHON))}", ""]
     hoi = cau_hoi_bac_si(dx, can)
     if hoi:
         d += [muc("Dữ kiện chỉ bác sĩ biết"), "", "Lệnh chốt sẽ hỏi lại từng câu; sai một câu thì không ghi gì.", "",
@@ -565,7 +573,7 @@ def chot(study: str, goc: Path = REPO, *, vai: str = "chủ nhiệm", nhap: Call
 def khuon(study: str) -> Dict[str, Any]:
     o = {"gia_tri": None, "can_cu": [], "lua_chon_khac": ""}
     ra: Dict[str, Any] = {"schema": SCHEMA, "ngay_soan": date.today().isoformat(), "nguoi_soan": "", "cau_hoi": "",
-                          "diem_quyet_dinh": []}
+                          "diem_quyet_dinh": [], LY_DO_KHONG_LUA_CHON: ""}
     for cong in ("G0", "G1"):
         ra[cong] = {k: ({**o, "bac_si_kiem": ""} if k in PHAI_HOI_BAC_SI[cong] else dict(o))
                     for k in [*(x for x in GC._GATE_PARAMS_SKELETON[cong] if x in khoa_hop_le(cong)),

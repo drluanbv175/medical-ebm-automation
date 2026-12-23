@@ -198,6 +198,7 @@
   "tests/test_de_xuat_g0_g1_20261222.py::test_chuoi_giao_agent_soan_roi_may_in_phieu_roi_bac_si_chot": 5.4,
   "tests/test_de_xuat_g0_g1_20261222.py::test_doi_nen_bang_chung_sau_khi_in_phieu_thi_phieu_cu": 5.7,
   "tests/test_de_xuat_g0_g1_20261222.py::test_khong_de_len_gia_tri_bac_si_da_ghi": 1.2,
+  "tests/test_de_xuat_g0_g1_20261222.py::test_khong_neu_lua_chon_nao_thi_phai_noi_ly_do_va_bac_si_doc_duoc": 31.1,
   "tests/test_de_xuat_g0_g1_20261222.py::test_may_khong_bao_gio_goi_duoc_lenh_chot": 1.2,
   "tests/test_de_xuat_g0_g1_20261222.py::test_ngay_tra_phai_la_ngay_that_khong_o_tuong_lai": 1.2,
   "tests/test_de_xuat_g0_g1_20261222.py::test_nguon_ngoai_nen_chi_nhan_khi_da_kiem_sach": 1.3,
