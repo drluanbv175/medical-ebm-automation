@@ -4813,7 +4813,7 @@ def _khoi_bs_dong_thuan(b: dict, tt: dict, gate: str) -> list[str]:
 
 
 def _khoi_bs_don_bien(b: dict, tt: dict, gate: str) -> list[str]:
-    kc, loi, kd, theo = f"`{_mot_dong(b.get('ket_cuc'), 80)}`", [], [], []
+    kc, loi, kd, theo, bo_cum = f"`{_mot_dong(b.get('ket_cuc'), 80)}`", [], [], [], []
     thu_tu, nhi_phan = b.get("kieu_ket_cuc") == "thu_tu", b.get("kieu_ket_cuc") == "nhi_phan"
     for f, v in (b.get("yeu_to") or {}).items():
         t = _mot_dong(f, 80)
@@ -4825,6 +4825,8 @@ def _khoi_bs_don_bien(b: dict, tt: dict, gate: str) -> list[str]:
         kd.append([f"`{t}`", _so_g6(v.get("n")), f"{_mot_dong(p.get('ten'), 60)}; {_pbs(p.get('p'))}",
                    f"{_mot_dong(hu.get('ten'), 100)}: {_le_g6(hu.get('uoc_luong'))} ({_ci_le_g6(ci)})"])
         cor = v.get("cor_tho") if isinstance(v.get("cor_tho"), dict) else {}
+        if v.get("cor_tho_loai_thieu_ma_cum"):
+            bo_cum.append(f"`{t}`: {_so_g6(v['cor_tho_loai_thieu_ma_cum'])}")
 
         def _cor(x: Any) -> list[str]:
             return ([f"{_le_g6(x.get('uoc_luong'))} ({_ci_le_g6(x.get('ci_95'))})", _pbs(x.get("p"))]
@@ -4852,6 +4854,8 @@ def _khoi_bs_don_bien(b: dict, tt: dict, gate: str) -> list[str]:
                ["Mức", "n", "Trung vị; trung bình", "Hài lòng n/N", "OR thô (95% CI)", "p"] if thu_tu else
                ["Mức", "n", "Trung vị; trung bình"])
         ra += _td_bs(f"{kc} theo từng mức của yếu tố") + _bang_md(cot, theo)
+    if bo_cum:
+        ra += [f"Số người thiếu mã cụm không vào mô hình của OR thô — {'; '.join(bo_cum)} {NHAN_DOI_CHIEU_G6}  ", ""]
     return ra + _dong_canh_bao_g6(loi, nhan="G6 không tính được") + _ghi_chu_bs(b.get("ghi_chu"))
 
 
@@ -4910,10 +4914,15 @@ def _khoi_bs_thu_tu(b: dict, tt: dict, gate: str) -> list[str]:
         ra += _ghi_chu_bs(((b.get("tien_xu_ly") or {}).get("anh_huong") or {}).get("quy_tac"))
     else:
         ra = _td_bs(f"Hồi quy thứ tự, ca đủ dữ liệu — OR của {dv}; {nen}") + _bang_md(cot, _hang_ul_bs(b.get("x") or {}))
+        tc = (b.get("tham_chieu") or {}).get(ch.get("x")) if ch.get("x_phan_loai") else None
+        if tc is not None:  # tỷ số của một yếu tố phân loại vô nghĩa khi không nói so với nhóm nào
+            ra += [f"Nhóm tham chiếu của các tỷ số trên: {_muc_g6(ch['x'], tc)} {N}  ", ""]
         mi = b.get("mi")
         if isinstance(mi, dict):
             ra += _td_bs(f"Gán đa trị {_so_g6(mi.get('so_lan_gan'))} lần — OR của {dv}; n = {_so_g6(mi.get('n'))}, trong đó "
                          f"{_so_g6(mi.get('so_dong_co_thieu'))} người có ô được gán") + _bang_md(cot, _hang_ul_bs(mi.get("x") or {}))
+            if mi.get("loai_thieu_ma_cum"):
+                ra += [f"Mô hình gán đa trị loại {_so_g6(mi['loai_thieu_ma_cum'])} người thiếu mã cụm {N}  ", ""]
         br = b.get("brant")
         if isinstance(br, dict):
             ra += [f"Kiểm định giả định tỷ lệ odds (Brant, tổng thể): p = {_pbs(br.get('tong_p'))} {N}  ", ""]

@@ -1,0 +1,157 @@
+{
+ "ghi_chu": "23/12/2026 — nhóm tham chiếu khai trước, người thiếu mã cụm được giữ hoặc báo số, biến nhiều mức vào mô hình gán bằng biến giả (phân tích bổ sung G6).",
+ "dot_bien": [
+  {
+   "ma": "TC-GIAO-R",
+   "chot": "[nhóm tham chiếu 23/12] nhóm tham chiếu đã khai không tới được mô hình R",
+   "tep": "tools/phan_tich_sap_bo_sung.py",
+   "cu": "    df = ap_tham_chieu(df, tc)\n",
+   "moi": "    df = ap_tham_chieu(df, {})\n",
+   "test": "tests/test_tham_chieu_va_cum_rieng_g6_20261223.py::test_du_lieu_giao_cho_r_da_doi_nhom_tham_chieu_va_giu_nguoi_thieu_cum"
+  },
+  {
+   "ma": "TC-MA-0",
+   "chot": "[nhóm tham chiếu 23/12] mã 0 có sẵn mà nhóm tham chiếu vẫn đưa về 0 ⇒ hai mức nhập làm một",
+   "tep": "tools/phan_tich_sap_bo_sung.py",
+   "cu": "0 if thap > 0 else thap - 1)",
+   "moi": "0)",
+   "test": "tests/test_tham_chieu_va_cum_rieng_g6_20261223.py::test_ap_tham_chieu_dua_ve_ma_nho_nhat_va_giu_ma_khac"
+  },
+  {
+   "ma": "TC-TEN-MUC",
+   "chot": "[nhóm tham chiếu 23/12] tỷ số thô gắn nhầm mã sau khi đổi nhóm tham chiếu",
+   "tep": "tools/phan_tich_sap_bo_sung.py",
+   "cu": "{ten_goc.get(v, v): {",
+   "moi": "{v: {",
+   "test": "tests/test_tham_chieu_va_cum_rieng_g6_20261223.py::test_don_bien_nhieu_muc_giu_dung_ten_muc"
+  },
+  {
+   "ma": "TC-THU-TU",
+   "chot": "[nhóm tham chiếu 23/12] bảng 2×2 không theo nhóm tham chiếu ⇒ tỷ số chênh ngược chiều nhãn",
+   "tep": "tools/phan_tich_sap_bo_sung.py",
+   "cu": "pd.crosstab(d[f], d[yk]).loc[muc]",
+   "moi": "pd.crosstab(d[f], d[yk])",
+   "test": "tests/test_tham_chieu_va_cum_rieng_g6_20261223.py::test_don_bien_nhi_phan_ty_so_theo_nhom_tham_chieu"
+  },
+  {
+   "ma": "TC-MA-VANG",
+   "chot": "[nhóm tham chiếu 23/12] mã tham chiếu không có người vẫn chạy, tự lấy nhóm khác",
+   "tep": "tools/phan_tich_sap_bo_sung.py",
+   "cu": "    if ma not in muc:\n",
+   "moi": "    if ma not in muc and not muc:\n",
+   "test": "tests/test_tham_chieu_va_cum_rieng_g6_20261223.py::test_ma_tham_chieu_khong_co_nguoi_thi_dung"
+  },
+  {
+   "ma": "TC-KHAI-SAI",
+   "chot": "[nhóm tham chiếu 23/12] khai nhóm tham chiếu cho biến không phân loại mà không báo",
+   "tep": "tools/phan_tich_sap_bo_sung.py",
+   "cu": "        if b not in pl:\n",
+   "moi": "        if b not in pl and not pl:\n",
+   "test": "tests/test_tham_chieu_va_cum_rieng_g6_20261223.py::test_cau_hinh_sai_bi_tu_choi"
+  },
+  {
+   "ma": "TC-CO-KHONG",
+   "chot": "[nhóm tham chiếu 23/12] biến 1 = Có, 2 = Không chưa khai nhóm tham chiếu mà không báo",
+   "tep": "tools/phan_tich_sap_bo_sung.py",
+   "cu": "    return (str(dau), str(khong[0])) if re.match(r\"có\\b\", so[dau]) else None\n",
+   "moi": "    return None\n",
+   "test": "tests/test_tham_chieu_va_cum_rieng_g6_20261223.py::test_bien_co_khong_chua_khai_tham_chieu_bi_bat"
+  },
+  {
+   "ma": "TC-DAY-NOI",
+   "chot": "[nhóm tham chiếu 23/12] bước kiểm đặc tả không gọi chốt biến có/không",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "    loi += PSB_TC.kiem_tham_chieu_co_khong(d, d.name, ds)",
+   "moi": "    PSB_TC.kiem_tham_chieu_co_khong(d, d.name, ds)",
+   "test": "tests/test_tham_chieu_va_cum_rieng_g6_20261223.py::test_kiem_dac_ta_goi_chot_bien_co_khong"
+  },
+  {
+   "ma": "TC-TU-DIEN",
+   "chot": "[nhóm tham chiếu 23/12] từ điển hỏng mà báo như không có lỗi",
+   "tep": "tools/phan_tich_sap_bo_sung.py",
+   "cu": "        return [f\"không đọc được từ điển để kiểm",
+   "moi": "        return [] and [f\"không đọc được từ điển để kiểm",
+   "test": "tests/test_tham_chieu_va_cum_rieng_g6_20261223.py::test_tu_dien_hong_thi_noi_chua_doc_duoc"
+  },
+  {
+   "ma": "TC-CUM-RIENG",
+   "chot": "[nhóm tham chiếu 23/12] người thiếu mã cụm vẫn bị loại dù SAP giữ",
+   "tep": "tools/phan_tich_sap_bo_sung.py",
+   "cu": "nk[\"quy_tac_cum\"] = ap_quy_tac_cum(df, ch[\"cum\"], ch.pop(\"quy_tac_cum\"))",
+   "moi": "nk[\"quy_tac_cum\"] = ap_quy_tac_cum(df, ch[\"cum\"], ch.pop(\"quy_tac_cum\") and None)",
+   "test": "tests/test_tham_chieu_va_cum_rieng_g6_20261223.py::test_du_lieu_giao_cho_r_da_doi_nhom_tham_chieu_va_giu_nguoi_thieu_cum"
+  },
+  {
+   "ma": "TC-MO-TA",
+   "chot": "[nhóm tham chiếu 23/12] tỷ lệ mô tả mất người thiếu mã cụm",
+   "tep": "tools/phan_tich_sap_bo_sung.py",
+   "cu": "    d = d.dropna(subset=[yk, f])\n",
+   "moi": "    d = d.dropna()\n",
+   "test": "tests/test_tham_chieu_va_cum_rieng_g6_20261223.py::test_ty_le_mo_ta_khong_mat_nguoi_thieu_ma_cum"
+  },
+  {
+   "ma": "TC-BAO-LOAI",
+   "chot": "[nhóm tham chiếu 23/12] mô hình bỏ người thiếu mã cụm mà không ghi số",
+   "tep": "tools/phan_tich_sap_bo_sung.py",
+   "cu": "    if len(d) < n_day:\n",
+   "moi": "    if len(d) < 0:\n",
+   "test": "tests/test_tham_chieu_va_cum_rieng_g6_20261223.py::test_ty_le_mo_ta_khong_mat_nguoi_thieu_ma_cum"
+  },
+  {
+   "ma": "TC-R-THEO-SO",
+   "chot": "[nhóm tham chiếu 23/12] mã nhiều chữ số xếp theo chữ ⇒ nhóm tham chiếu khác Python",
+   "tep": "tools/cau_noi_r.py",
+   "cu": "    v <- if (anyNA(so)) as.character(d[[b]]) else so\n",
+   "moi": "    v <- as.character(d[[b]])\n",
+   "test": "tests/test_tham_chieu_va_cum_rieng_g6_20261223.py::test_ma_r_tham_chieu_theo_so_bien_gia_o_mo_hinh_gan_va_dem_cum_co_ma"
+  },
+  {
+   "ma": "TC-R-MI-MUC",
+   "chot": "[nhóm tham chiếu 23/12] biến nhiều mức vào mô hình gán như một con số",
+   "tep": "tools/cau_noi_r.py",
+   "cu": "    .MI_MUC <- lapply(stats::setNames(intersect(pl, cot_gan), intersect(pl, cot_gan)),\n",
+   "moi": "    .MI_BO <- lapply(stats::setNames(intersect(pl, cot_gan), intersect(pl, cot_gan)),\n",
+   "test": "tests/test_tham_chieu_va_cum_rieng_g6_20261223.py::test_ma_r_tham_chieu_theo_so_bien_gia_o_mo_hinh_gan_va_dem_cum_co_ma"
+  },
+  {
+   "ma": "TC-R-IT-CUM",
+   "chot": "[nhóm tham chiếu 23/12] người thiếu mã làm số cụm vượt ngưỡng ít cụm",
+   "tep": "tools/cau_noi_r.py",
+   "cu": "K <- so_cum_ma(dm[[CH$cum]])[[\"co_ma\"]]",
+   "moi": "K <- so_cum_ma(dm[[CH$cum]])[[\"moi\"]]",
+   "test": "tests/test_tham_chieu_va_cum_rieng_g6_20261223.py::test_ma_r_tham_chieu_theo_so_bien_gia_o_mo_hinh_gan_va_dem_cum_co_ma"
+  },
+  {
+   "ma": "TC-G7-THAM-CHIEU",
+   "chot": "[nhóm tham chiếu 23/12] bản thảo in tỷ số của một yếu tố mà không nói so với nhóm nào",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "        if tc is not None:  # tỷ số của",
+   "moi": "        if tc is None:  # tỷ số của",
+   "test": "tests/test_tham_chieu_va_cum_rieng_g6_20261223.py::test_g7_noi_ro_nhom_tham_chieu_va_so_nguoi_bi_loai"
+  },
+  {
+   "ma": "TC-G7-LOAI",
+   "chot": "[nhóm tham chiếu 23/12] bản thảo không nói số người thiếu mã cụm bị loại khỏi mô hình gán",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "            if mi.get(\"loai_thieu_ma_cum\"):\n",
+   "moi": "            if mi.get(\"loai_thieu_ma\"):\n",
+   "test": "tests/test_tham_chieu_va_cum_rieng_g6_20261223.py::test_g7_noi_ro_nhom_tham_chieu_va_so_nguoi_bi_loai"
+  },
+  {
+   "ma": "TC-CHOT-CUM",
+   "chot": "[nhóm tham chiếu 23/12] chốt đối chiếu SAP khuyên khai quy tắc cụm mà bộ máy từ chối",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "and not _lam_duoc_quy_tac_cum(bo_sung, khai[\"quy_tac\"]):",
+   "moi": "and False:",
+   "test": "tests/test_tham_chieu_va_cum_rieng_g6_20261223.py::test_chot_doi_chieu_sap_va_chot_dac_ta_cung_mot_cau_tra_loi"
+  },
+  {
+   "ma": "TC-LAM-DUOC",
+   "chot": "[nhóm tham chiếu 23/12] loại chỉ xếp được cụm riêng lại nhận trọn quy tắc ít cụm rồi bỏ qua im lặng",
+   "tep": "tools/phan_tich_sap_bo_sung.py",
+   "cu": "    return loai in LOAI_DU_QUY_TAC_CUM or q == {\"thieu_ma\": CUM_RIENG}\n",
+   "moi": "    return True\n",
+   "test": "tests/test_tham_chieu_va_cum_rieng_g6_20261223.py::test_chot_doi_chieu_sap_va_chot_dac_ta_cung_mot_cau_tra_loi"
+  }
+ ]
+}

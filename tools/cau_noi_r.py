@@ -3269,11 +3269,20 @@ D <- utils::read.csv(.a[1], stringsAsFactors = FALSE, na.strings = c("", "NA"), 
 TEP_KQ <- .a[2]
 CANH_BAO <- character(0)
 """ + R_HAM_MO_HINH + r"""# Vỏ mỏng trên hàm dùng chung: biến PHÂN LOẠI khai rõ (mã số vẫn là phân loại)
-# ⇒ biến giả <b>_<mã>, tham chiếu = mã
-# nhỏ nhất; biến còn lại ép số — rồi giao cho ma_tran_du_bao của cầu nối R.
+# ⇒ biến giả <b>_<mã>, tham chiếu = mã nhỏ nhất THEO SỐ (23/12/2026: trước đây xếp theo chữ nên bộ mã 2…10 lấy mã 10
+# làm tham chiếu, khác Python); biến còn lại ép số.
 ma_tran <- function(d, bien, phan_loai) {
-  for (b in bien) d[[b]] <- if (b %in% phan_loai) as.character(d[[b]]) else suppressWarnings(as.numeric(d[[b]]))
-  ma_tran_du_bao(d, bien)
+  X <- list()
+  for (b in bien) {
+    so <- suppressWarnings(as.numeric(d[[b]]))
+    if (!b %in% phan_loai) {
+      X[[b]] <- so
+      next
+    }
+    v <- if (anyNA(so)) as.character(d[[b]]) else so
+    for (m in sap_xep(v)[-1]) X[[paste0(b, "_", m)]] <- as.numeric(v == m)
+  }
+  X
 }
 # bang_he_so của cầu nối R, thang tỷ số (exp) mặc định; khoá KTC đổi «ci» → «ci_95» theo khuôn tóm tắt bổ sung.
 doi_ci <- function(r) {
@@ -3386,6 +3395,10 @@ if (bt %in% c("thuong", "yeu_to", "gop_muc")) {
     dd <- D[!is.na(D[[CH$outcome]]) & !is.na(D[[CH$cum]]), unique(c(CH$outcome, bien, CH$cum)), drop = FALSE]
     if (!isTRUE(CH$x_phan_loai) && co(CH$x_don_vi)) dd[[x]] <- suppressWarnings(as.numeric(dd[[x]])) / CH$x_don_vi
     cot_gan <- unique(c(CH$outcome, bien))
+    # 23/12/2026: biến phân loại nhiều mức vào mô hình GÁN bằng biến giả như mô hình phân tích; trước đây mã số của
+    # chúng vào mô hình gán như một con số nên giá trị gán của biến khác lệch theo thứ tự mã
+    .MI_MUC <- lapply(stats::setNames(intersect(pl, cot_gan), intersect(pl, cot_gan)),
+                      function(c) sort(unique(stats::na.omit(suppressWarnings(as.numeric(dd[[c]]))))))
     pm <- mice::make.predictorMatrix(dd[, cot_gan, drop = FALSE])
     phuong_phap <- stats::setNames(ifelse(colSums(is.na(dd[, cot_gan, drop = FALSE])) > 0, "pmmboot", ""), cot_gan)
     phuong_phap[CH$outcome] <- ""
@@ -3405,11 +3418,12 @@ if (bt %in% c("thuong", "yeu_to", "gop_muc")) {
     nu <- (CH$mi - 1) * (1 + ub / ((1 + 1 / CH$mi) * b))^2
     df_mi <- pmin(nu, df_cum(dd[[CH$cum]]))
     kq$mi <- list(so_lan_gan = CH$mi, n = nrow(dd), so_dong_co_thieu = sum(!stats::complete.cases(dd)),
+                  loai_thieu_ma_cum = sum(!is.na(D[[CH$outcome]]) & is.na(D[[CH$cum]])),
                   hat_giong = CH$hat_giong,
                   x = lapply(stats::setNames(seq_along(qb), ten_x), function(j) mot_he_so(qb[[j]], sqrt(tt[[j]]),
                                                                                          df_mi[[j]])),
                   cach = paste("mice pmmboot (PMM tham số bootstrap, 10 người cho) cho biến nền/phơi nhiễm có thiếu,",
-                               "kết cục làm biến dự báo không gán;",
+                               "kết cục làm biến dự báo không gán; biến phân loại vào mô hình gán bằng biến giả;",
                                "mỗi bộ: clm + sandwich theo cụm; gộp Rubin, bậc tự do min(Rubin, G−1)"))
   }
 } else if (bt == "anh_huong") {
@@ -3583,7 +3597,7 @@ fit <- ordinal::clmm(stats::as.formula(paste(".y ~", k$ve_phai, "+ (1 | .cum)"))
 s <- summary(fit)$coefficients
 vx <- names(k$ten)[k$ten == x]
 sd_u <- as.numeric(fit$ST[[1]])
-K <- length(unique(dm[[CH$cum]]))
+K <- so_cum_ma(dm[[CH$cum]])[["co_ma"]]  # người thiếu mã (mỗi người một cụm riêng) không đếm vào ngưỡng ít cụm
 b_x <- s[vx, 1]
 se_x <- s[vx, 2]
 bien_0 <- FALSE
@@ -3682,7 +3696,7 @@ if (inherits(fi, "error")) {
 kq$quy_tac <- if (epv >= CH$nguong_epv && !tach) "hop_ly_cuc_dai" else
   if (is.null(kq$firth$loi)) "firth" else "chi_bao_ty_le"
 # 30/11/2026: ít cụm hơn ngưỡng ⇒ KTC bootstrap theo cụm kém tin cậy ⇒ kết quả Firth chỉ báo là THĂM DÒ (không đổi số)
-kq$so_cum <- length(unique(dm[[CH$cum]]))
+kq$so_cum <- so_cum_ma(dm[[CH$cum]])[["co_ma"]]  # ngưỡng ít cụm chỉ đếm cụm có mã
 kq$nguong_cum <- CH$nguong_cum
 kq$tham_do <- kq$so_cum < CH$nguong_cum
 kq$giai_thich_quy_tac <- paste0("EPV = ", round(epv, 2), " (", bien_co, " trường hợp / ", so_tham_so,
