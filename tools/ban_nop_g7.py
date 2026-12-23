@@ -29,6 +29,7 @@ import hashlib
 import json
 import re
 import sys
+import unicodedata
 import zipfile
 from pathlib import Path
 from typing import Any, Dict, List, Mapping, Optional, Tuple
@@ -85,6 +86,10 @@ _CAU_NOI_BO = (
     re.compile(r"\s*(?<=[.;]) ?Biến `[^`]+`;?(?=\s|$)"),
     re.compile(r" \(nhãn từ từ điển G5\)"),
     re.compile(r"(?<=\d) — G6(?=\))"),
+    re.compile(r" \(số từ [^()]*, đã kiểm số học\)"),
+    re.compile(r" \| trạng thái do K18 chấm trên bản thảo"),
+    re.compile(r"(?<=đã báo cáo) theo K18"),
+    re.compile(r"(?<=\| )đạt trên bản thảo này(?= \|)"),
 )
 _SO = re.compile(r"\d[\d.]*(?:,\d+)?")
 MUC_PHU = re.compile(r"^\*\*(?:§\d+[a-z]?\s+)?(?:Phân nhóm tiền định|Phân tích nhạy cảm|Phân tích độ nhạy)")
@@ -96,6 +101,13 @@ SO_HINH_CHINH = 2
 
 def _viet_so_khoang(t: str) -> str:
     return _KHOANG_AM.sub(lambda m: f"{m[1] or m[3]} đến {m[2] or m[4]}", t)
+
+
+def _la_chu_thich(bien: str, chu: str, nhan: Mapping[str, Any]) -> bool:
+    """«tuoi (tuổi)»: tên biến máy đi kèm lời giải nghĩa — chỉ giữ lời."""
+    khong_dau = unicodedata.normalize("NFD", chu.casefold().replace("đ", "d"))
+    khong_dau = "".join(c for c in khong_dau if c.isalnum() and not unicodedata.combining(c))
+    return bien in nhan and khong_dau.startswith(bien.split("_")[0][:3])
 
 
 def _doi_khoi_ten_may(d: str, nhan: Mapping[str, Any], nhom: Mapping[str, str]) -> str:
@@ -123,7 +135,9 @@ def _doi_khoi_ten_may(d: str, nhan: Mapping[str, Any], nhom: Mapping[str, str]) 
                    lambda m: (f"{m[1]}hóm {nhom[m[2]]}" if m[2] in nhom else m[0]), d)
         d = re.sub(r"`([^`]+)`", lambda m: f"nhóm {nhom[m[1]]}" if m[1] in nhom else m[0], d)
     d = re.sub(r"`([A-Za-z][A-Za-z0-9_]*)`", lambda m: _nhan(m[1]) or TEN_MO_HINH.get(m[1]) or m[1], d)
-    d = re.sub(r"((?:hiệp biến|biến định trước:?|định trước:?) )((?:[^\s,;.()|]+, )*[^\s,;.()|]+)(?=[ .;,(]|$)",
+    d = re.sub(r"\b([a-z][a-z0-9_]*) \(([^()]+)\)", lambda m: m[2] if _la_chu_thich(m[1], m[2], nhan) else m[0], d)
+    d = re.sub(r"((?:hiệp biến định trước|hiệp biến|biến định trước|định trước):? )"
+               r"((?:[^\s,;.()|]+, )*[^\s,;.()|]+)(?=[ .;,(]|$)",
                lambda m: m[1] + ", ".join(_nhan_thuong(x) for x in m[2].split(", "))
                if all(_nhan(x) for x in m[2].split(", ")) else m[0], d)
     d = re.sub(r"\b[a-z0-9]+(?:_[a-z0-9]+)+\b(?!\.[a-z])", lambda m: _nhan(m[0]) or m[0], d) if "](" not in d else d
@@ -160,7 +174,7 @@ def _lam_sach_dong(d: str, nhan: Mapping[str, Any], nhom: Mapping[str, str]) -> 
     d = d.replace("ước tính theo G3", "ước tính ở bước tính cỡ mẫu").replace("(K18)", "").replace("K18: ", "")
     d = re.sub(r"\btheo tính toán G3\b", "theo tính toán trước", d).replace("ở bảng G6", "ở bảng kết quả")
     d = re.sub(r"(?<=Cỡ mẫu chốt trước khi thu thập dữ liệu) \(G3\)", "", d)
-    d = d.replace(" | trạng thái do K18 chấm trên bản thảo", "")
+    d = d.replace("| văn bản không có điều kiện: ", "| không có tình huống này: ")
     d = re.sub(r"\bp = ([<>])\s*", r"p \1 ", d)
     d = re.sub(r"\b95% CI\b", "KTC 95%", d)
     return _viet_so_khoang(d)
@@ -380,7 +394,7 @@ def ban_sach(van: str, out_dir: Path, study: str) -> Tuple[str, List[str]]:
             bo_sung += phu
         ho = [x for d in ds for x in [_lam_sach_dong(d, nhan, nhom)] if x is not None]
         if h:
-            ra.append(_NGOAC_ANH.sub("", h))
+            ra.append(_lam_sach_dong(h, nhan, nhom) or h)
         ra += ho
     if any(x.strip() for x in bo_sung):
         them = [x for d in bo_sung for x in [_lam_sach_dong(d, nhan, nhom)] if x is not None]

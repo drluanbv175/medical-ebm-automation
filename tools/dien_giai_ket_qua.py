@@ -44,7 +44,7 @@ import re
 import sys
 import unicodedata
 from pathlib import Path
-from typing import Iterable, List, Optional, Tuple
+from typing import Any, Iterable, List, Optional, Sequence, Tuple
 
 for _luong in (sys.stdout, sys.stderr):
     try:
@@ -475,6 +475,60 @@ def _co_trong_nguon(gia_tri: float, so_le: int, van_nguon: str) -> bool:
     return False
 
 
+def uoc_luong_gan_da_tri(study: str, out_dir: Path) -> Optional[dict]:
+    """{"chinh": [(ước lượng, cận dưới, cận trên)], "ca_day_du": [...]} của biến nhóm khi phân tích chính theo SAP là
+    gán đa trị và G6 đã chạy được; None khi phân tích chính không phải gán đa trị hoặc không có biến nhóm."""
+    import run_g7_auto as G7  # noqa: PLC0415 — cùng một nguồn quyết định «phân tích chính» với bản thảo
+
+    tom = _doc_json(Path(out_dir) / "G6_analysis_summary.json")
+    nhom = (tom.get("dac_ta_phan_tich") or {}).get("group")
+    if not nhom or G7._phan_tich_chinh_g6(tom, G7._dac_ta_chinh_g6(Path(out_dir)),
+                                          G7._sap_tom_tat(Path(out_dir), study)) != "mi":
+        return None
+
+    def lay(khoi: Any) -> List[Tuple[float, float, float]]:
+        ra = []
+        for x in (khoi.get("results") if isinstance(khoi, dict) else None) or []:
+            ten, ci = str(x.get("variable") or ""), x.get("CI_95") or []
+            uoc = next((x[k] for k in ("PR_adj", "OR_adj", "HR", "beta") if x.get(k) is not None), None)
+            if (ten == nhom or ten.startswith(f"{nhom}_")) and uoc is not None and len(ci) == 2 and None not in ci:
+                ra.append((float(uoc), float(ci[0]), float(ci[1])))
+        return ra
+
+    chinh = lay(tom.get("multiple_imputation"))
+    ca = [u for k in ("poisson_pr", "multivariate") for u in lay(tom.get(k))]
+    return {"chinh": chinh, "ca_day_du": ca} if chinh else None
+
+
+#: câu/hàng nói rõ ước lượng là của phân tích ca đầy đủ
+_NEU_CA_DAY_DU = re.compile(r"ca (?:đầy )?đủ|không (?:gán|điền|impute)|complete[- ]case|nhạy cảm|độ nhạy", re.I)
+
+
+def _khop_ktc(m: "re.Match[str]", u: Tuple[float, float, float]) -> bool:
+    return all(_bang_co(float(o.replace("−", "-").replace(",", ".")), _so_le(o), [g])
+               for o, g in zip(m.groups(), u[1:]))
+
+
+def cau_dung_nham_ca_day_du(van: str, ul: Optional[dict]) -> List[str]:
+    """Câu (hoặc hàng bảng) trình khoảng tin cậy của phân tích ca đầy đủ mà không nói đó là ca đầy đủ, khi phân tích
+    chính theo SAP là gán đa trị. Hai khoảng tin cậy trùng nhau ở số lẻ đã in ⇒ không phân biệt được, không báo."""
+    if not ul:
+        return []
+    ra = []
+    for cau in re.split(r"(?<=[.;])\s+|\n+", van):
+        if _NEU_CA_DAY_DU.search(cau):
+            continue
+        for m in _KTC.finditer(cau):
+            if any(_khop_ktc(m, u) for u in ul["ca_day_du"]) and not any(_khop_ktc(m, u) for u in ul["chinh"]):
+                ra.append(" ".join(cau.split()))
+                break
+    return ra
+
+
+def _chu_uoc_luong(ds: Sequence[Tuple[float, float, float]]) -> str:
+    return "; ".join("{:.2f} (KTC 95% {:.2f}–{:.2f})".format(*u).replace(".", ",") for u in ds)
+
+
 def _kiem_bang_chinh(out_dir: Path, bang: List[List[str]], ra: List[str]) -> None:
     tieu_de = bang[0]
     thieu = [c for c in COT_BANG_CHINH if c not in tieu_de]
@@ -585,6 +639,17 @@ def kiem(study: str, out_dir: Path, ma_thiet_ke: Optional[str] = None) -> List[s
         ra.append("mục 1 không có Bảng kết quả chính")
     else:
         _kiem_bang_chinh(out_dir, bang_chinh[0], ra)
+        # 23/12/2026: thử nghiệm giả lập chốt gán đa trị (1,46) mà bảng diễn giải, Tóm tắt và Bàn luận nêu ước lượng
+        # ca đầy đủ (1,42) như kết quả chính — mọi cổng vẫn xanh
+        ul = uoc_luong_gan_da_tri(study, out_dir)
+        if ul:
+            hang = [" | ".join(h) for h in bang_chinh[0][1:]]
+            if not any(_khop_ktc(m, u) for h in hang for m in _KTC.finditer(h) for u in ul["chinh"]):
+                ra.append("Bảng kết quả chính không có ước lượng sau gán đa trị — phân tích chính theo SAP: "
+                          + _chu_uoc_luong(ul["chinh"]))
+            chinh = _chu_uoc_luong(ul["chinh"])
+            ra += [f"trình ước lượng ca đầy đủ như kết quả chính (SAP chốt gán đa trị: {chinh}) — «{c[:110]}»"
+                   for c in cau_dung_nham_ca_day_du("\n".join(hang) + "\n" + _muc(van, MUC[1]), ul)]
     ra.extend(kiem_y_nghia_lam_sang(out_dir, van, bang_chinh[0] if bang_chinh else None, ma_thiet_ke))
     # Văn phong (ngoài bảng)
     ngoai_bang = "\n".join(d for d in van.splitlines() if not d.lstrip().startswith("|"))

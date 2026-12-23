@@ -10268,7 +10268,7 @@ def generate_manuscript(
         "**Công cụ AI:**  ",
         "EBM Copilot (Claude-based, Anthropic) được dùng để hỗ trợ tìm kiếm y văn (G0), "
         "đề xuất thiết kế (G1), soạn hồ sơ đạo đức (G2), tính cỡ mẫu (G3), "
-        "và sinh skeleton bản thảo (G7). "
+        "và dựng khung bản thảo (G7). "
         "Mọi nội dung khoa học được tác giả kiểm chứng độc lập. "
         "AI không được liệt kê là tác giả (ICMJE Recommendations, Updated "
         "January 2026 — Mục V).  ",

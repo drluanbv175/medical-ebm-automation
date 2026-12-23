@@ -1310,6 +1310,11 @@ def cham_chong_spin(text: str, out_dir: Path, study: str, meta: Mapping[str, Any
         for bt, cum in DG._CUM_NHAN_QUA:
             if bt.search(hai_muc):
                 loi.append(f"nhân quả: {cum} — thiết kế {design_code} chỉ cho thấy liên quan")
+    ul = DG.uoc_luong_gan_da_tri(study, Path(out_dir))
+    ban_luan = _muc_den_tieu_de_sau(text or "", "Tóm tắt phát hiện chính").split("\n**", 1)[0]
+    loi += [f"trình ước lượng ca đầy đủ như kết quả chính trong khi SAP chốt gán đa trị "
+            f"({DG._chu_uoc_luong(ul['chinh'])}): «{c[:110]}»"
+            for c in DG.cau_dung_nham_ca_day_du(hai_muc + "\n" + ban_luan, ul)]
     xem: List[str] = []
     ten = ket_cuc_chinh_da_chot(meta)
     if design_code == "qualitative":

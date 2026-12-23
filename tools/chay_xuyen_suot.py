@@ -1121,6 +1121,13 @@ def buoc_g7(ctx: NguCanh, chuoi: Dict[str, Any]) -> Optional[Buoc]:
         return Buoc("G7.go_khung", "G7", MAY, "gỡ khung bản nháp, chấm lại bảng kiểm chuẩn báo cáo",
                     ["go_khung_ban_thao_g7.py", "--study", s, "--ap-dung"], dau_vao=[kq, dg], dau_ra=[a8])
     b = _trich_dan(ctx, "G7")
+    if b is None:
+        import ban_nop_g7 as BN  # noqa: PLC0415
+
+        if BN.word_khop(ctx.out, s) is not True:  # sau khi trích dẫn đã kiểm: Word lấy tên tác giả từ biên nhận A12
+            return Buoc("G7.word", "G7", MAY, "dựng tệp Word gửi tạp chí từ bản thảo hiện tại",
+                        ["ban_nop_g7.py", "--study", s, "--ghi"], dau_vao=[a8, kq, dg],
+                        dau_ra=[BN.tep_word(ctx.out, s)])
     return b or viec_cua_cong(ctx, chuoi, "G7")
 
 

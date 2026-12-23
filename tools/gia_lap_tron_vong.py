@@ -3334,6 +3334,12 @@ class TronVong:
                 "mr_trung_vi", "n1_gop", "ctt_hr", "ctt_hr_phu", "sccs_irr", "sccs_irr_truoc", "st_rr",
                 "st_rr_qp", "dtr_or", "dtr_or_tho", "dtr_or_troi", "gt_a", "gt_b", "gt_tt", "gt_a_tho", "gt_b_tho")
 
+    def _chinh_gan_da_tri(self) -> bool:
+        """Phân tích chính của hồ sơ là gán đa trị mà lời văn không tự gọi tên ước lượng sau gán (`pr_mi`)."""
+        hs = self.kb.get("ho_so_tron_vong") or {}
+        chinh = next((p for p in hs.get("g6") or [] if p.get("vai") == "chinh"), {})
+        return bool((chinh.get("tham_so") or {}).get("n_imputations")) and "pr_mi" not in str(hs)
+
     def _uoc_luong(self, lay: str, gate: str) -> Optional[Dict[str, Any]]:
         tom = _doc_json(self.out / f"{gate}_analysis_summary.json")
         nhom = (tom.get("dac_ta_phan_tich") or {}).get("group")
@@ -3348,6 +3354,13 @@ class TronVong:
         def theo_bien(ds: Any, khoa: str) -> Optional[Dict[str, Any]]:
             return next((x for x in ds or [] if x.get("variable") == nhom and x.get(khoa) is not None), None)
 
+        if lay in ("pr_hieu_chinh", "or_hieu_chinh", "md_hieu_chinh") and self._chinh_gan_da_tri():
+            # 23/12/2026: SAP chốt gán đa trị thì người diễn giải chép ước lượng SAU GÁN, không phải ca đầy đủ
+            r = next((x for x in (tom.get("multiple_imputation") or {}).get("results") or []
+                      if x.get("variable") == nhom), None) or {}
+            uoc = r.get({"pr": "PR_adj", "or": "OR_adj", "md": "beta"}[lay[:2]])
+            if uoc is not None:
+                return kq(uoc, r.get("CI_95"), r.get("p"), f"{gate}_table5_multiple_imputation.txt", 2)
         if lay in ("pr_hieu_chinh", "pr_tho"):
             khoi = tom.get("poisson_pr") or {}
             r = theo_bien(khoi.get("results" if lay == "pr_hieu_chinh" else "tho"),
@@ -4721,6 +4734,7 @@ Kết luận tổng thể: {ket_luan}
         a8.write_text(s, encoding="utf-8", newline="\n")
         self.buoc.append({"buoc": f"Tác giả sửa bản thảo theo {len(vs['sua'])} lỗi nghiêm trọng của phản biện vòng 1",
                           "lenh": "(sửa bản thảo)", "ma": 0, "crash": False, "cuoi": [m for m, _d in vs["sua"]]})
+        self.chay("G7 dựng lại Word sau khi sửa theo phản biện", "ban_nop_g7.py", "--study", self.study, "--ghi")
         self.cong["G7_sau_sua_chua_xac_nhan"] = {
             "trang_thai": self.cham("G7"),
             "chua_dat": GL.GiaLap._chua_dat(GL.cham_song("G7", self.study, self.out, self.repo))}
