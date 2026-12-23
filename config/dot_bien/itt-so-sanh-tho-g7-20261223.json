@@ -174,7 +174,7 @@
    "chot": "[Bản thảo G7 23/12] không đủ lực là thiếu chính xác",
    "tep": "tools/tieu_chi_ban_thao.py",
    "cu": "(không|chưa) đủ lực|",
-   "moi": "",
+   "moi": "khong bao gio khop|",
    "test": "tests/test_ban_luan_doi_chieu_han_che_20261223.py::test_nhan_cau_thieu_chinh_xac"
   },
   {
