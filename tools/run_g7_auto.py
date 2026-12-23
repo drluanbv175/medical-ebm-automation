@@ -2492,8 +2492,9 @@ def cau_lech_itt_g7(lech: Optional[dict]) -> str:
     if lech["che"]:
         return ("một số người đã phân bổ không có trong tập phân tích (số không nêu theo quy tắc công bố của kế hoạch phân "
                 "tích)")
-    return (f"{n_viet(lech['ngoai'])} trong {n_viet(lech['phan_bo'])} người đã phân bổ "
-            f"({_le_g6(100 * lech['ngoai'] / lech['phan_bo'], 1)}%) không có trong tập phân tích")
+    ty_le = f"{100 * lech['ngoai'] / lech['phan_bo']:.1f}".replace(".", ",")
+    return (f"{n_viet(lech['ngoai'])} trong {n_viet(lech['phan_bo'])} người đã phân bổ ({ty_le}%) không có trong tập "
+            "phân tích")
 
 
 def khoi_lech_itt_g7(out_dir: Path, study: str, design_code: str) -> list:
