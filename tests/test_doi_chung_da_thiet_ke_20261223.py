@@ -178,3 +178,21 @@ def test_bo_khong_chay_duoc_van_hien_trong_bang(kq):
     for b in hong:
         assert b not in D.CHAY and f"| {b} |" in bang
     assert bang.count("KHÔNG CHẠY ĐƯỢC") == len(hong)
+
+
+# ───────────────────────────── mô hình dự báo ─────────────────────────────
+
+
+def test_pacd_he_so_trung_auc_con_ba_o_chua_ro(kq):
+    k = kq("du_bao_pacd")
+    he = {d["ma"]: d["he"] for d in k["dong"]}
+    assert (he["or_pacd"]["n"], he["or_pacd"]["bien_co"]) == (1342, 150)
+    assert (he["auc_than_kinh_pacd"]["n"], he["auc_than_kinh_pacd"]["bien_co"]) == (402, 94)
+    r = D.khai_tep()["du_bao_pacd"]["r_tham_chieu"]["gia_tri"]
+    for b in ("pacd", "spi"):
+        assert [he[f"or_{b}"]["gia_tri"], *he[f"or_{b}"]["ktc"]] == pytest.approx(r[b], abs=1e-5)
+    assert _theo(k) == {
+        "TRUNG": {"or_pacd", "or_spi"}, "LECH_KHAI_TRUOC": {"ktc_or_pacd", "ktc_or_spi"},
+        "LECH_CHUNG_MINH_SAU": {"auc_noi_khoa_pacd"},
+        "LECH_CHUA_RO": {"auc_noi_khoa_pacd_spi", "auc_than_kinh_pacd", "auc_than_kinh_pacd_spi"}}
+    assert k["ket"] == "KHONG_DAT"

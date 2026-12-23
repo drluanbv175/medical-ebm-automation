@@ -259,6 +259,47 @@
    "ghi_chu_du_lieu": [
     "README của tác giả có địa chỉ liên hệ cá nhân nên không chép vào git; tên cột đọc từ chính tệp dữ liệu."
    ]
+  },
+  "du_bao_pacd": {
+   "tep_goc": [
+    {
+     "ten": "Koch_PACD_SPI_v7.dta",
+     "byte": 256919,
+     "sha256": "7b2b0f00b3e02e42e788a0e7be4863ff1d09a5987c9bdfbd272f7e47cfc6b90b",
+     "url": "https://zenodo.org/records/4941575/files/Koch_PACD_SPI_v7.dta?download=1"
+    }
+   ],
+   "dan_xuat": {
+    "tep": "du_bao_pacd.csv",
+    "sha256": "9a0fe9384d9a15cf3d252329cc582f8729d57d3bdf5390bc25fccb43a5630736",
+    "so_dong": 1744,
+    "cot": {
+     "than_kinh": "Khoa thần kinh (1) hay nội khoa (0) — discipline",
+     "toi_co_so_cham_soc": "Xuất viện tới cơ sở chăm sóc sau cấp tính (1) hay về nhà (0) — discharge_location_endpoint",
+     "pacd": "Điểm PACD ngày 1",
+     "spi": "Điểm SPI"
+    }
+   },
+   "ghi_chu_du_lieu": [
+    "Bài ghi hiệu chỉnh lạc quan mọi chỉ số bằng bootstrap 1.000 lần (Harrell). Bộ máy tính theo cách đó cho mô hình ghép: nội khoa 0,834 (Kết quả của bài 0,833), thần kinh 0,793 (bài 0,778). Không trùng cả hai nhóm nên KHÔNG nhận làm nguyên nhân.",
+    "Trung vị PACD, SPI và độ nhạy/độ đặc hiệu ở ngưỡng PACD ≥ 8 của tệp khớp bài ⇒ quần thể xác định đúng."
+   ],
+   "r_tham_chieu": {
+    "lenh": "stats::glm(toi_co_so_cham_soc ~ pacd + spi, binomial) ở nhóm nội khoa, khoảng tin cậy Wald",
+    "phien_ban": "R 4.6.2",
+    "gia_tri": {
+     "pacd": [
+      1.086722,
+      1.043837,
+      1.131369
+     ],
+     "spi": [
+      0.896864,
+      0.871192,
+      0.923291
+     ]
+    }
+   }
   }
  }
 }

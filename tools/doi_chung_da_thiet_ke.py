@@ -325,6 +325,54 @@ def _chay_dengue(df) -> Dict[str, Dict[str, Any]]:
 DUNG["chan_doan_dengue"], CHAY["chan_doan_dengue"] = _dung_dengue, _chay_dengue
 
 
+# ───────────────────────────── mô hình dự báo ─────────────────────────────
+#: AUC in ở mục Kết quả của bài (3 số lẻ); Tóm tắt in 2 số lẻ và có chỗ khác mục Kết quả
+PACD_AUC_KET_QUA = {"auc_noi_khoa_pacd": 0.760, "auc_noi_khoa_pacd_spi": 0.833, "auc_than_kinh_pacd": 0.683,
+                    "auc_than_kinh_pacd_spi": 0.778}
+PACD_NHOM = {"noi_khoa": 0, "than_kinh": 1}
+
+
+def _dung_pacd(goc: Path):
+    """Quần thể xác định bằng CỠ MẪU của bài (nội khoa 1.342/150, thần kinh 402/94), không bằng OR hay AUC: người đủ
+    PACD ngày 1, SPI, nơi xuất viện, và trước nhập viện không ở viện dưỡng lão hay cơ sở khác."""
+    import pandas as pd  # noqa: PLC0415
+
+    g = pd.read_stata(goc / "Koch_PACD_SPI_v7.dta")
+    truoc = ["homewards", "homewards (External nursing care)", "others"]
+    g = g[g[["PACD_day1", "spi_score", "discharge_location_endpoint"]].notna().all(axis=1)
+          & g["Preentrylocation"].isin(truoc)]
+    return pd.DataFrame({
+        "than_kinh": (g["discipline"].astype(str) == "neurological").astype(int),
+        "toi_co_so_cham_soc": (g["discharge_location_endpoint"].astype(str) != "homewards").astype(int),
+        "pacd": g["PACD_day1"].astype(float), "spi": g["spi_score"].astype(float)}).reset_index(drop=True)
+
+
+def _chay_pacd(df) -> Dict[str, Dict[str, Any]]:
+    import phan_tich_thiet_ke_dac_thu as T  # noqa: PLC0415
+
+    ra: Dict[str, Dict[str, Any]] = {}
+    for ten, ma in PACD_NHOM.items():
+        hang = df[df["than_kinh"] == ma].to_dict("records")
+        for duoi, bien in (("pacd", ["pacd"]), ("pacd_spi", ["pacd", "spi"])):
+            k = T.du_bao(hang, "toi_co_so_cham_soc", bien)
+            ra[f"auc_{ten}_{duoi}"] = {"gia_tri": k["c_statistic"]["auc"], "n": k["n"], "bien_co": k["n_bien_co"]}
+            if ten == "noi_khoa" and len(bien) == 2:
+                for h in k["he_so"][1:]:
+                    x = {"gia_tri": h["or"], "ktc": h["ci_95"], "n": k["n"], "bien_co": k["n_bien_co"]}
+                    ra[f"or_{h['bien']}"] = ra[f"ktc_or_{h['bien']}"] = x
+    return ra
+
+
+def nguyen_nhan_sau_pacd(df, he) -> Dict[str, Dict[str, Any]]:
+    """Tóm tắt của bài khác chính mục Kết quả. Chỉ nhận ô mà AUC của hệ trùng số 3 số lẻ ở mục Kết quả."""
+    return {ma: {"ly_do": "Tóm tắt của bài in khác mục Kết quả",
+                 "bang_chung": f"hệ {he[ma]['gia_tri']:.4f}, mục Kết quả in {v:.3f}", "phan": ["gia_tri"]}
+            for ma, v in PACD_AUC_KET_QUA.items() if khop(he[ma]["gia_tri"], v, 3)}
+
+
+DUNG["du_bao_pacd"], CHAY["du_bao_pacd"], CHUNG_MINH["du_bao_pacd"] = _dung_pacd, _chay_pacd, nguyen_nhan_sau_pacd
+
+
 # ───────────────────────────── dòng lệnh ─────────────────────────────
 def main(argv: Optional[List[str]] = None) -> int:
     if hasattr(sys.stdout, "reconfigure"):

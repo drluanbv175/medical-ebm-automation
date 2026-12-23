@@ -80,6 +80,22 @@
    "cu": "for bo, k in khai_tep().items() if k.get(\"khong_chay_duoc\"))",
    "moi": "for bo, k in khai_tep().items() if k.get(\"an\"))",
    "test": "tests/test_doi_chung_da_thiet_ke_20261223.py"
+  },
+  {
+   "ma": "DCTK-PACD-NHOM",
+   "chot": "[đối chứng 23/12] tráo nhóm nội khoa với thần kinh ⇒ đỏ",
+   "tep": "tools/doi_chung_da_thiet_ke.py",
+   "cu": "PACD_NHOM = {\"noi_khoa\": 0, \"than_kinh\": 1}",
+   "moi": "PACD_NHOM = {\"noi_khoa\": 1, \"than_kinh\": 0}",
+   "test": "tests/test_doi_chung_da_thiet_ke_20261223.py"
+  },
+  {
+   "ma": "DCTK-PACD-KET-QUA",
+   "chot": "[đối chứng 23/12] nhận «Tóm tắt khác Kết quả» cho cả ô mà hệ cũng không trùng mục Kết quả ⇒ đỏ",
+   "tep": "tools/doi_chung_da_thiet_ke.py",
+   "cu": "if khop(he[ma][\"gia_tri\"], v, 3)}",
+   "moi": "if khop(he[ma][\"gia_tri\"], v, 1)}",
+   "test": "tests/test_doi_chung_da_thiet_ke_20261223.py"
   }
  ]
 }
