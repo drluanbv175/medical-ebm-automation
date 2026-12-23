@@ -46,6 +46,19 @@ def test_mau_giu_rieng_theo_nhan_cua_nguoi_gan_thu_hai():
     assert len(ds) - len(lech) >= MAU["san_nhan_2"]["33"], "tên suy lệch nhãn 2: " + " | ".join(lech)
 
 
+@pytest.mark.parametrize("nhan, dung_khac, so_khac", [("mong", 5, 7), ("mong_2", 17, 24)])
+def test_hon_duong_nen_luon_doan_cat_ngang(nhan, dung_khac, so_khac):
+    """Đa số đề tài là cắt ngang nên đoán bừa «cắt ngang» đã trúng nhiều: máy phải HƠN đường nền đó, và phải đúng ở
+    những tên không phải cắt ngang — nơi đoán bừa trúng 0."""
+    ds = MAU["mau"]["33"]
+    dung = sum(_ma(_suy(x["ten"])) in x[nhan] for x in ds)
+    nen = sum("cross_sectional" in x[nhan] for x in ds)
+    assert dung > nen, f"máy {dung}/60 không hơn đường nền {nen}/60"
+    khac = [x for x in ds if "cross_sectional" not in x[nhan]]
+    assert len(khac) == so_khac
+    assert sum(_ma(_suy(x["ten"])) in x[nhan] for x in khac) >= dung_khac
+
+
 @pytest.mark.parametrize("ten, ma, qt", [
     ("Đặc điểm lâm sàng, cận lâm sàng bệnh nhân sốt xuất huyết", "cross_sectional", "descriptive"),
     ("Kết quả phẫu thuật nội soi cắt túi mật tại Bệnh viện", "cohort", "treatment"),
