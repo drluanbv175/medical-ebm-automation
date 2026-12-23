@@ -2779,6 +2779,7 @@ class TronVong:
                                             "pls_sem")):
                     ts.setdefault("bien_co_hiem", bch_sap)
         CS6.dien_bien_phu_tro_gan(ds, hd, CS6._bien_da_khai(self.out), CS6._nguon_gan_thu_dong(self.out, ds, hd))
+        CS6.dien_mat_theo_doi(self.out, ds)
         dt: Dict[str, Any] = {"nguon_sap": sap.name, "sha256_sap": CS6.sha256_tep(sap), "phan_tich": ds}
         if duoi_pytest_khoa_gia():
             dt["nguoi_duyet"] = f"STATISTICIAN:GIA-LAP-TKV:{self.hom_nay.isoformat()}:{CS6.dau_dac_ta(dt)}"

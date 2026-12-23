@@ -2471,7 +2471,8 @@ def thuoc_do_hieu_ung(chu: Any) -> List[str]:
 
 
 #: Khoá tham_so KHÔNG phải vai trò của biến trong mô hình (Bảng 1, bộ lọc, mô hình gán…)
-_KHOA_NGOAI_MO_HINH = frozenset({"vars", "loc", "bien_phu_tro_gan", "bien_phu_tro_phan_loai", "dich_mnar"})
+_KHOA_NGOAI_MO_HINH = frozenset({"vars", "loc", "bien_phu_tro_gan", "bien_phu_tro_phan_loai", "dich_mnar",
+                                  "mat_theo_doi"})
 #: Khoá đưa biến vào làm hiệp biến/cụm — có mặt ở đây chưa phải là được PHÂN TÍCH như một kết cục
 _KHOA_HIEP_BIEN = frozenset({"covariates", "hiep_bien_phan_loai", "phan_loai", "cot_cum", "cum", "quy_tac_cum"})
 
