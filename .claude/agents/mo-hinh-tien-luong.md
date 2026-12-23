@@ -60,7 +60,7 @@ Kết cục cần dự báo (loại + thời điểm) · quần thể đích + b
 4. **Xử lý dữ liệu thiếu:** multiple imputation (nêu giả định MAR), không loại bỏ ca tùy tiện. Bản thảo luôn nói số người bị loại vì thiếu
    dữ liệu (kể cả bằng 0); SAP định gán đa trị mà mô hình chạy trên ca đủ dữ liệu ⇒ ô chờ thống kê viên, ghi thay đổi so
    với SAP kèm lý do (TRIPOD+AI 2024; 24/12/2026).
-5. **Xây mô hình:** hồi quy logistic/Cox (ưu tiên minh bạch) hoặc học máy nếu chính đáng; **penalization/shrinkage** (LASSO/ridge/uniform shrinkage) chống quá khớp; xử lý phi tuyến (spline) hợp lý.
+5. **Xây mô hình:** hồi quy logistic/Cox (ưu tiên minh bạch) hoặc học máy nếu chính đáng; bộ máy G6 mới chạy mô hình dự báo LOGISTIC — SAP khai mô hình dự báo Cox (kết cục theo thời gian) thì hợp đồng SAP ghi `ngoai_pham_vi: du_bao_song_con`, thống kê viên viết script riêng có cả mô hình lẫn thẩm định nội bộ (vd `rms::cph` + `validate`/`calibrate`), giữ phương pháp đúng câu hỏi chứ không đổi sang logistic cho máy chạy được (24/12/2026); **penalization/shrinkage** (LASSO/ridge/uniform shrinkage) chống quá khớp; xử lý phi tuyến (spline) hợp lý.
 
 > **Nhánh học máy trên dữ liệu EHR (2026-07-04):** hiện chưa có script Python nào cho nhánh "học máy" ở trên — code sườn có sẵn chỉ là R (`rms`/`dcurves`) cho hồi quy cổ điển + calibration/DCA. Khi lý do chính đáng cần mô hình học máy thật (Transformer/RETAIN/GAMENet...) trên dữ liệu dạng EHR (đặc biệt nếu dùng bộ dữ liệu công khai kiểu MIMIC/eICU/OMOP hoặc cấu trúc tương tự) — dùng skill `pyhealth` (pipeline Dataset→Task→Model→Trainer→Metrics). Yêu cầu cài đặt nặng (PyTorch) — chỉ dùng khi hồi quy cổ điển thực sự không đủ, KHÔNG thay thế bước hiệu chuẩn/DCA/kiểm định ngoại ở dưới.
 

@@ -514,11 +514,18 @@ _NOI_THONG_NHAT = re.compile(r"thống nhất|kappa|bất đồng|đồng thuậ
 _NHAC_PHU_LUC = re.compile(r"\b(?:Phụ lục [A-Z0-9]{1,2}|(?:ở|trong) phụ lục)\b"
                           r"(?! (?:của|số|trực tuyến|kèm theo|ban hành|Thông tư|Nghị định|Luật|TT|NĐ))")
 _LA_BAN_THAO = re.compile(r"^## .*BÀN LUẬN", re.MULTILINE)
+_LA_HON_HOP = re.compile(r"Thiết kế hỗn hợp định lượng – định tính")
+_HUA_BANG_TICH_HOP = re.compile(r"bằng bảng tích hợp|\(joint display\)", re.IGNORECASE)
+_BANG_TICH_HOP = re.compile(r"^\|\s*Nội dung tích hợp\s*\|", re.MULTILINE)
+_KET_LUAN_TOM_TAT = re.compile(r"^\*\*(?:Conclusions?|Kết luận):\*\*(.*)$", re.MULTILINE)
+_MUC_KET_LUAN = re.compile(r"^## (?:V\. )?KẾT LUẬN[^\n]*\n(.*?)(?=^## |\Z)", re.MULTILINE | re.DOTALL)
+_NHAC_DINH_TINH = re.compile(r"định tính|phỏng vấn|nhóm tiêu điểm|người (?:bệnh|tham gia|đạt|không đạt)[^.;]{0,80}?"
+                             r"(?: kể| nêu| cho biết)|trải nghiệm|rào cản|lý do", re.IGNORECASE)
 
 
 def _q6_ban_thao(van: str) -> List[Tuple[int, str]]:
-    """Hai chỗ bài báo tự mâu thuẫn (24/12/2026, bài định tính): kappa thấp mà Hạn chế không nhắc; dẫn một phụ lục mà
-    bài không có. Chỉ xét bản thảo (có mục Bàn luận)."""
+    """Chỗ bài báo tự mâu thuẫn (24/12/2026): kappa thấp mà Hạn chế không nhắc; dẫn một phụ lục mà bài không có; bài hỗn
+    hợp hứa bảng tích hợp mà không có bảng, hoặc kết luận bỏ quên cấu phần định tính. Chỉ xét bản thảo (có Bàn luận)."""
     if not _LA_BAN_THAO.search(van):
         return []
     ra = []
@@ -534,6 +541,24 @@ def _q6_ban_thao(van: str) -> List[Tuple[int, str]]:
         if any(re.search(rf"{ten}\b", d) for d in tieu_de):
             continue
         ra.append((van.count("\n", 0, m.start()) + 1, f"bài dẫn «{m[0]}» nhưng không có phụ lục đó"))
+    return ra + _q6_hon_hop(van)
+
+
+def _q6_hon_hop(van: str) -> List[Tuple[int, str]]:
+    """Bài thiết kế hỗn hợp: bảng tích hợp đã nói tới phải có thật (GRAMMS mục 4, 6); kết luận ở Tóm tắt và ở mục V phải
+    trả lời cả cấu phần định tính. Ô [CẦN] còn trống thì chưa xét — cổng đã chặn ô trống riêng."""
+    ra = []
+    m = _HUA_BANG_TICH_HOP.search(van)
+    if m and not _BANG_TICH_HOP.search(van):
+        ra.append((van.count("\n", 0, m.start()) + 1,
+                   f"bài nói «{m[0]}» nhưng không có bảng tích hợp nào ở phần Kết quả"))
+    if not _LA_HON_HOP.search(van):
+        return ra
+    for ten, mau in (("Kết luận của Tóm tắt", _KET_LUAN_TOM_TAT), ("mục Kết luận", _MUC_KET_LUAN)):
+        k = mau.search(van)
+        if k and k[1].strip() and "[CẦN" not in k[1] and not _NHAC_DINH_TINH.search(k[1]):
+            ra.append((van.count("\n", 0, k.start()) + 1,
+                       f"{ten} không nói gì về cấu phần định tính của thiết kế hỗn hợp"))
     return ra
 
 

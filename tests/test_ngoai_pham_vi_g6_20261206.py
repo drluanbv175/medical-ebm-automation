@@ -41,7 +41,8 @@ def test_bang_ngoai_pham_vi_nhat_quan():
     ma = [m for m, _, _ in HD.NGOAI_PHAM_VI]
     # 17/12/2026: + hai mục kết hợp ca–thuần tập, + ba mục chuỗi ca tự đối chứng, + ba mục nghiên cứu sinh thái,
     # + bốn mục liên quan di truyền (loại 12), + bốn mục thử nghiệm giai thừa (loại 13)
-    assert len(ma) == len(set(ma)) == 34
+    # 24/12/2026: + mô hình dự báo kết cục thời gian tới biến cố
+    assert len(ma) == len(set(ma)) == 35
     assert set(HD.GOI_Y_NGOAI_PHAM_VI) == set(ma) and all(HD.GOI_Y_NGOAI_PHAM_VI.values())
     # mọi mục có mẫu nhận diện script (thiếu ⇒ G6-AUTO-09 đỏ vĩnh viễn kể cả khi thống kê viên chạy đúng)
     assert set(G6Q._NGOAI_PHAM_VI_SCRIPT) == set(ma)
@@ -63,7 +64,8 @@ def test_bang_ngoai_pham_vi_nhat_quan():
                # 17/12/2026 (liên quan di truyền, loại 12/23 · thử nghiệm giai thừa, loại 13/23): chỉ dò khi §4 là
                # họ đó
                "di_truyen_toan_he_gen", "di_truyen_don_boi", "di_truyen_gan_kieu_gen", "di_truyen_gia_dinh",
-               "giai_thua_bo_phan", "giai_thua_nhieu_yeu_to", "giai_thua_cum", "giai_thua_ket_cuc_khac"}
+               "giai_thua_bo_phan", "giai_thua_nhieu_yeu_to", "giai_thua_cum", "giai_thua_ket_cuc_khac",
+               "du_bao_song_con"}
     assert set(HD._NPV_MAU) | ket_hop == set(ma) and not set(HD._NPV_MAU) & (ket_hop - {"nb_hon_hop"})
 
 
@@ -97,6 +99,10 @@ def test_bang_ngoai_pham_vi_nhat_quan():
      ["mot_nhanh_nhieu_giai_doan"]),
     ("Single-arm multi-stage design (Fleming 1982)", ["mot_nhanh_nhieu_giai_doan"]),
     ("Limits of agreement among more than two methods", ["dong_thuan_nhieu_pp"]),
+    # 24/12/2026: nguyên câu `run_g4_auto._phuong_phap_du_bao` sinh cho kết cục thời gian tới biến cố
+    ("Hồi quy Cox; đánh giá độ phân biệt (C-statistic), độ hiệu chuẩn và lợi ích ròng bằng đường cong quyết định (DCA)",
+     ["du_bao_song_con"]),
+    ("Development of a prognostic model with Cox regression; hazard ratio", ["du_bao_song_con"]),
     ("Bland–Altman; hồi quy Passing–Bablok; hồi quy Deming", ["passing_bablok", "deming"]),
     ("Bland–Altman và hệ số tương hợp Lin (CCC)", ["ccc_lin"]),
     ("Lin's concordance correlation coefficient with 95% CI", ["ccc_lin"]),
@@ -148,6 +154,9 @@ def test_do_dung_tung_phuong_phap(sap4, mong):
     "Mô hình Fine–Gray; HR dưới phân phối",
     "Hồi quy Cox; hazard ratio; Kaplan–Meier",
     "Hồi quy Poisson với sai số chuẩn vững; nguy cơ tương đối",
+    # 24/12/2026: dự báo kết cục nhị phân (bộ máy chạy được) và Cox tìm yếu tố tiên lượng (không phải mô hình dự báo)
+    "Hồi quy logistic; đánh giá độ phân biệt (C-statistic), độ hiệu chuẩn và lợi ích ròng bằng đường cong quyết định",
+    "Hồi quy Cox đa biến xác định yếu tố tiên lượng độc lập của tử vong; tỷ số nguy cơ",
     "Phân tích gộp random-effects (REML); I²",
     "Hồi quy logistic hiệu chỉnh điểm xu hướng như hiệp biến; tỷ số chênh",
 ])
@@ -239,6 +248,7 @@ def test_kiem_dac_ta_chay_sap_g6_goi_kiem_ngoai_pham_vi():
     ("ccc_lin", "kq <- epiR::epi.ccc(d$a, d$b)"),
     ("gop_mang_luoi_nhieu_nhanh", 'p <- pairwise(treat, event, n, studlab = id)\nkq <- netmeta(p, sm = "OR")'),
     ("bayes", "m <- brm(y ~ t, family = bernoulli(), data = d)"),
+    ("du_bao_song_con", "m <- cph(Surv(tg, su) ~ x1 + x2, data = d, x = TRUE, y = TRUE)\nvalidate(m, B = 500)"),
     ("sccs_tuoi_mua", "kq <- standardsccs(event ~ adrug + age, indiv = id, astart = a, aend = b, aevent = d, "
                       "adrug = e, aedrug = e + 29, agegrp = c(365, 730), data = s)"),
     ("sccs_nhieu_dot", "kq <- standardsccs(event ~ adrug, indiv = id, astart = a, aend = b, aevent = d, "
@@ -259,6 +269,7 @@ def test_script_co_loi_goi_dung_phuong_phap(ma, script):
     ("bland_altman_lap", "kq <- BlandAltmanLeh::bland.altman.stats(d$a, d$b)"),  # Bland–Altman bỏ qua đo lặp
     ("chon_poisson_nb", "nb <- MASS::glm.nb(y ~ t, data = d)"),  # thiếu nhánh Poisson của quy tắc chọn
     ("quasi_poisson", "m <- glm(y ~ t, family = poisson, data = d)"),
+    ("du_bao_song_con", "m <- coxph(Surv(tg, su) ~ x1 + x2, data = d)"),  # có mô hình, không thẩm định nội bộ
     ("bayes", "m <- glm(y ~ t, family = binomial, data = d)"),
     # bộ máy hai nhánh của hệ chạy trên mạng lưới có thử nghiệm nhiều nhánh (bộ máy từ chối — script phải tự viết)
     ("gop_mang_luoi_nhieu_nhanh", "kq <- gop_mang_luoi(d, \"study\", \"t1\", \"t2\", \"te\", \"se\")"),

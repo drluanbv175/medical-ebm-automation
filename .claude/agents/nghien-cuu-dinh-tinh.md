@@ -161,6 +161,12 @@ cổng G1-AUTO-02e chặn khi thiếu mục). Bảng khoá (theo GRAMMS — O'Ca
 | `cau_phan_dinh_tinh` | `muc_tieu` (số thứ tự mục tiêu G1 do cấu phần định tính trả lời, vd `[2]` — ma trận mục tiêu–biến không đòi biến định lượng cho mục tiêu đó; SAP §11 dựng bảng chủ đề), `central_phenomenon`, `qualitative_approach`, `chon_mau`, `co_mau_du_kien`, `data_collection_method` (ghi thời lượng «30–45 phút»), `saturation_criterion`, `phan_tich`, `interview_guide` [{chu_de, cau_hoi, goi_mo[]}] | 3 |
 | `tich_hop` | `thoi_diem`, `cach`, `nguoi`, `chu_de` [{chu_de, dinh_luong, dinh_tinh}] — dòng của bảng tích hợp | 4 |
 
+Sau khi phân tích xong, nhóm tích hợp ghi khoá `bang_tich_hop` vào tệp kết quả định tính
+`cau_phan_dinh_tinh/KET_QUA_DINH_TINH.json` (24/12/2026): mỗi `chu_de` của `tich_hop` một mục `{noi_dung, dinh_luong,
+chu_de: [tên chủ đề], nhan_dinh}`. `noi_dung` chép đúng chữ ở G1; `dinh_luong` là kết quả G6 (máy đối chiếu từng số, số
+không có trong G6 ⇒ ô [CẦN]); `nhan_dinh` mở đầu bằng «Hội tụ», «Bổ sung» hoặc «Bất đồng» rồi nêu lý do. Bất đồng thì
+viết thẳng, không ép thành hội tụ. Thiếu khoá này thì bản thảo có bảng nhưng mọi ô để chờ.
+
 Hệ tự lan khối này: SAP §17 (G4), bước phỏng vấn trong phiếu đồng ý VI/EN (G2), câu thiết kế + GRAMMS/COREQ kèm PMID ở
 bản thảo G7, và đề cương nộp (mục cấu phần định tính và tích hợp, bảng tích hợp, Phụ lục C2 hướng dẫn phỏng vấn).
 Đề tài định tính thuần (`design: qualitative`) khai `interview_guide` ngay ở `gate_params.G1` (COREQ mục 14) — không

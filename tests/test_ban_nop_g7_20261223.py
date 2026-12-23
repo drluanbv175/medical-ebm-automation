@@ -140,12 +140,13 @@ def test_hinh_uoc_luong_goi_dung_thuoc_do(tmp_path, monkeypatch):
     import bieu_do_hoi_quy as HQ
     import hinh_g6 as H
 
-    monkeypatch.setattr(H, "_bang_tho_hieu_chinh", lambda _c: {"PR": [{"bien": "x"}]})
-    monkeypatch.setattr(HQ, "ve_forest_uoc_luong", lambda _b, do, *_a: goi.append(do))
+    monkeypatch.setattr(H, "_bang_tho_hieu_chinh", lambda _c: {
+        "OR": [], "PR": [{"bien": "x", "muc": "Phân tích chính", "mo_hinh": "Hiệu chỉnh (SAP)"}]})
+    monkeypatch.setattr(HQ, "ve_forest_uoc_luong", lambda _b, do, *_a, **_k: goi.append(do))
     for thiet_ke, thuoc_do in (("rct", "RR"), ("cross_sectional", "PR")):
         goi = []
         kq = H.sinh(MA, tmp_path, [], {}, thiet_ke)
-        assert goi == [thuoc_do] and f"Ước lượng {thuoc_do} của" in str(kq)
+        assert goi == [thuoc_do] and f"({thuoc_do}) hiệu chỉnh, khoảng tin cậy 95%: phân tích chính" in str(kq)
 
 
 def test_bang_va_hinh_co_so_theo_thu_tu():

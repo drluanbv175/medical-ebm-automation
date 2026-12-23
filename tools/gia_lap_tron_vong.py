@@ -2450,6 +2450,8 @@ class TronVong:
         kq_dt = {"nguon": "MÔ PHỎNG CÓ KIỂM SOÁT — bộ giả lập trọn vòng; không phải dữ liệu người bệnh",
                  "so_moi": so_moi, "khong_tham_gia": khong, "so_phong_van": len(pv), "dac_diem": dac,
                  "chu_de": [c for c in chu_de if c["so_ban"]], "tong_ban": len(pv)}
+        kq_dt["bang_tich_hop"] = self._bang_tich_hop_mo_phong(
+            *([c["ten"] for c in kq_dt["chu_de"] if c["nhom"] == nhom_kq[k]] for k in (1, 0)))
         (self.out / G7A.TEP_KET_QUA_DINH_TINH_HH).write_text(json.dumps(kq_dt, ensure_ascii=False, indent=2),
                                                              encoding="utf-8", newline="\n")
         with (self.out / G7A.TEP_TRICH_LOI_HH).open("w", encoding="utf-8", newline="") as f:
@@ -2459,6 +2461,36 @@ class TronVong:
         self.buoc.append({"buoc": "Nhóm định tính: chọn có chủ đích, phỏng vấn, gỡ băng, phân tích chủ đề (đề tài "
                                   "hỗn hợp)", "lenh": G7A.TEP_KET_QUA_DINH_TINH_HH, "ma": 0, "crash": False,
                           "cuoi": [f"mời {so_moi} · phỏng vấn {len(pv)} · {len(kq_dt['chu_de'])} chủ đề"]})
+
+    def _bang_tich_hop_mo_phong(self, dat: List[str], khong_dat: List[str]) -> List[Dict[str, Any]]:
+        """Vai nhóm tích hợp (24/12/2026): đặt kết quả G6 cạnh chủ đề định tính theo từng nội dung G1 đã khai. Số ở ô
+        định lượng đọc từ chính tóm tắt G6 của lượt giả lập; chủ đề do kịch bản mô phỏng."""
+        import bieu_do_chung as BC  # noqa: PLC0415
+        import hon_hop as HH  # noqa: PLC0415
+
+        def nhanh(tep: str) -> List[str]:
+            po = _doc_json(self.out / tep).get("primary_outcome") or {}
+            return [f"{g['events']}/{g['n']} ({BC.phan_tram(g['events'] / g['n'], 1)})"
+                    for g in (po.get("group_1"), po.get("group_0")) if g and g.get("n")]
+
+        chinh, at = nhanh("G6_analysis_summary.json"), nhanh("G6_TH_bien_co_bat_loi_analysis_summary.json")
+        nd = [r["chu_de"] for r in HH.chu_de_tich_hop(self._meta())]
+        if len(chinh) != 2 or len(at) != 2 or len(nd) != 3:
+            return []
+        g = (_doc_json(self.out / "G6_analysis_summary.json").get("primary_outcome") or {})["group_1"]
+        return [
+            {"noi_dung": nd[0], "chu_de": dat,
+             "dinh_luong": f"Kiểm soát huyết áp tháng 6: nhóm tin nhắn {chinh[0]}, nhóm chứng {chinh[1]}",
+             "nhan_dinh": "Hội tụ: người đạt kiểm soát kể đúng cơ chế mà chương trình nhắm tới, tin nhắn đúng giờ "
+                          "thành thói quen uống thuốc"},
+            {"noi_dung": nd[1], "chu_de": khong_dat,
+             "dinh_luong": f"Không đạt kiểm soát trong nhóm tin nhắn: {g['n'] - g['events']}/{g['n']} "
+                           f"({BC.phan_tram((g['n'] - g['events']) / g['n'], 1)})",
+             "nhan_dinh": "Bổ sung: số liệu cho biết bao nhiêu người chưa đạt, lời kể cho biết vì sao"},
+            {"noi_dung": nd[2], "chu_de": khong_dat[-1:],
+             "dinh_luong": f"Biến cố bất lợi: nhóm tin nhắn {at[0]}, nhóm chứng {at[1]}",
+             "nhan_dinh": "Bổ sung: số biến cố còn ít để kết luận về an toàn; lời kể cho thấy giờ gửi cần chỉnh theo "
+                          "giờ làm của người bệnh trước khi áp dụng rộng"}]
 
     def _ban_go_bang(self, hang: Sequence[Mapping[str, Any]]) -> None:
         """Đề tài ĐỊNH TÍNH: quản lý dữ liệu nộp bản gỡ băng ĐÃ KHỬ ĐỊNH DANH (mỗi người tham gia một tệp .txt, chỉ

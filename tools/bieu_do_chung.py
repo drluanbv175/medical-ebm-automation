@@ -94,6 +94,18 @@ def so(x: Optional[float], nd: int = 2, ngon_ngu: str = "vi") -> str:
     return s.replace(".", ",") if ngon_ngu == "vi" else s
 
 
+def so_gon(x: Optional[float], nd: int = 2, ngon_ngu: str = "vi") -> str:
+    """Như `so` nhưng bỏ số 0 thừa ở cuối phần thập phân: 2,670 ⇒ «2,67»; 3,000 ⇒ «3»."""
+    s = so(x, nd, ngon_ngu)
+    return s.rstrip("0").rstrip(",.") if "," in s or "." in s else s
+
+
+def so_nghin(x: float, ngon_ngu: str = "vi") -> str:
+    """Số nguyên lớn có dấu tách nghìn: vi ⇒ «3.247.421», en ⇒ «3,247,421» (24/12/2026: hình kinh tế in «14000000»)."""
+    s = f"{x:,.0f}".replace("-", TRU)
+    return s.replace(",", ".") if ngon_ngu == "vi" else s
+
+
 def p_chu(p: Optional[float], ngon_ngu: str = "vi") -> str:
     """p ba chữ số thập phân; < 0,001 viết «< 0,001» (chuẩn trình bày K9)."""
     if p is None or (isinstance(p, float) and math.isnan(p)):
@@ -138,6 +150,8 @@ def dinh_dang_truc(ax, ngon_ngu: str = "vi", truc: str = "xy", nd: Optional[int]
     def _f(v, _pos):
         if nd is not None:
             return so(v, nd, ngon_ngu)
+        if abs(v) >= 10_000 and float(v).is_integer():
+            return so_nghin(v, ngon_ngu)
         s = f"{v:.6f}".rstrip("0").rstrip(".")
         s = s if s not in ("-0", "") else "0"
         s = s.replace("-", TRU)

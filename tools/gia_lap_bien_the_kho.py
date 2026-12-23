@@ -476,7 +476,7 @@ def kich_ban_kho() -> Dict[str, Dict[str, Any]]:  # noqa: PLR0915 — dữ liệ
                  "dinh_luong": "Tỷ lệ không đạt kiểm soát trong nhóm can thiệp",
                  "dinh_tinh": "Rào cản uống thuốc đều đặn"},
                 {"chu_de": "Khả năng áp dụng rộng",
-                 "dinh_luong": "Điểm tuân thủ thuốc tháng 6",
+                 "dinh_luong": "Biến cố bất lợi theo nhóm (kết cục an toàn)",
                  "dinh_tinh": "Đề xuất điều chỉnh nội dung và giờ gửi tin nhắn"}]}}
     hs = hh["ho_so_tron_vong"]
     dg = copy.deepcopy(hs["dien_giai"])
@@ -494,7 +494,12 @@ def kich_ban_kho() -> Dict[str, Dict[str, Any]]:  # noqa: PLR0915 — dữ liệ
     hs["tra_loi_G7"] = [(r"ai thuc hien can thiep", (
         "Điều dưỡng phụ trách chương trình tin nhắn (không tham gia đo huyết áp, không phỏng vấn sâu ở cấu phần định "
         "tính) cài lịch gửi tự động và kiểm nhật ký gửi tin hằng tuần; tuân thủ đo bằng tỷ lệ tin nhắn gửi thành "
-        "công")), *hs["tra_loi_G7"]]
+        "công")),
+        # 24/12/2026: kết luận của bài hỗn hợp trả lời cả hai mục tiêu
+        (r"^conclusions?$|2.3 cau tom tat", (
+            "Ở người tăng huyết áp điều trị ngoại trú, tin nhắn nhắc uống thuốc làm tăng tỷ lệ kiểm soát huyết áp sau "
+            "6 tháng so với chăm sóc thường quy. Người không đạt kiểm soát dù nhận tin nhắn nêu ba lý do: quên thuốc "
+            "khi đi làm xa, tự giảm thuốc vì lo tác dụng phụ và tin nhắn đến lúc không tiện đọc")), *hs["tra_loi_G7"]]
     # 06/12/2026 (SRQR 2014 S1): tiêu đề nêu cấu phần định tính của thiết kế hỗn hợp, như tác giả thật viết
     hh["tieu_de"] = f"{hh['topic']} kèm phỏng vấn sâu định tính"
     kb["rct_hon_hop"] = hh
@@ -5777,7 +5782,7 @@ def _ho_so_bien_the(kb, rct, coh, _ky_g2, _nhom_gioi, _sd_khong_ap_dung, _tra_lo
                              "hiep_bien_phan_loai": ["gioi"]}},
                 *_nhom_gioi(1, 2),
                 {"id": "DN_ca_day_du", "vai": "do_nhay", "sap_muc": "§9", "sap_neo": "Complete case vs MI",
-                 "mo_ta": "Phân tích ca đầy đủ (không impute) đối chiếu với phân tích chính", "ke_thua": True,
+                 "mo_ta": "Phân tích ca đầy đủ (không gán đa trị) đối chiếu với phân tích chính", "ke_thua": True,
                  "tham_so": {"n_imputations": 0}},
                 _sd_khong_ap_dung("kết cục và nhóm so sánh đều nhị phân — định nghĩa thay thế chưa khai cụ thể"),
                 # 22/11/2026: biến tuân thủ đề cương có trong bộ biến RCT (vai trò tuan_thu_de_cuong) ⇒ dựng từ ma trận

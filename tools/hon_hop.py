@@ -51,6 +51,8 @@ THIET_KE = {
 }
 UU_TIEN = {"ngang_nhau": "hai cấu phần có vai trò ngang nhau", "dinh_luong": "cấu phần định lượng là chính",
            "dinh_tinh": "cấu phần định tính là chính"}
+#: ba nhận định tích hợp SAP §17 và đề cương đã khai — một nguồn cho khung bảng và cho bảng của bản thảo
+NHAN_DINH_TICH_HOP = ("hội tụ", "bổ sung", "bất đồng")
 CAN_DINH_TINH = ("central_phenomenon", "qualitative_approach", "chon_mau", "data_collection_method",
                  "saturation_criterion", "phan_tich")
 CAN_TICH_HOP = ("thoi_diem", "cach", "nguoi")

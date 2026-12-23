@@ -655,8 +655,8 @@ def kiem_dinh_khac_biet_nhom(ket_nhom: Dict[str, Dict[str, Any]]) -> Dict[str, A
 
 def ve_forest(ds: Sequence[Dict[str, Any]], do: str, dich: Path, phuong_phap: str = "REML", hk: bool = False,
               ngon_ngu: str = "vi", nhan_trai: str = "", nhan_phai: str = "", tieu_de: str = "",
-              ghi_chu_loai: Sequence[str] = ()) -> Dict[str, Any]:
-    """Forest plot đầy đủ; trả số liệu đã vẽ (ghi kèm JSON)."""
+              ghi_chu_loai: Sequence[str] = (), ten_nhanh: Tuple[str, str] = ("", "")) -> Dict[str, Any]:
+    """Forest plot đầy đủ; trả số liệu đã vẽ (ghi kèm JSON). `ten_nhanh`: tên hai nhánh ở đầu cột n/N."""
     import matplotlib.patches as mp  # noqa: PLC0415
 
     BC.kiem_ngon_ngu(ngon_ngu)
@@ -727,8 +727,9 @@ def ve_forest(ds: Sequence[Dict[str, Any]], do: str, dich: Path, phuong_phap: st
     ax_t.text(0.0, y_tren, nhan("nghien_cuu", ngon_ngu), weight="bold", va="center")
     if co_2x2 or co_n:
         mau_cot = "n/N" if co_2x2 else "n"
-        ax_t.text(0.62, y_tren, f"{mau_cot} (1)", weight="bold", va="center", ha="center")
-        ax_t.text(0.86, y_tren, f"{mau_cot} (2)", weight="bold", va="center", ha="center")
+        for x_c, ten_c in ((0.62, ten_nhanh[0] or "(1)"), (0.86, ten_nhanh[1] or "(2)")):
+            ax_t.text(x_c, y_tren, f"{ten_c}\n{mau_cot}" if any(ten_nhanh) else f"{mau_cot} {ten_c}", weight="bold",
+                      va="center", ha="center", linespacing=0.95)
     ax_p.text(0.04, y_tren, f"{do if do != 'GEN' else ''} [{nhan('ktc95', ngon_ngu)}]".strip(), weight="bold",
               va="center")
     ax_p.text(0.98, y_tren, nhan("trong_so", ngon_ngu), weight="bold", va="center", ha="right")

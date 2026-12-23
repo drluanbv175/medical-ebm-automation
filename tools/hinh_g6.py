@@ -212,7 +212,7 @@ def hinh_cua_phan_tich(study: str, pt: Dict[str, Any], thu_muc: Path, nap: Calla
             x = df[x_ten].astype(float).to_numpy()
             # 24/12/2026: tên hình và trục mang nhãn từ điển, không mang tên cột («ROC của fib4»)
             x_nhan = (_nhan_de_tai(thu_muc.parent, study).get(x_ten) or {}).get("nhan") or x_ten
-            CD.ve_roc(y, {x_nhan: x}, _them("roc", f"Đường cong ROC của {x_nhan}"), ngon_ngu=ngon_ngu)
+            CD.ve_roc(y, {x_nhan: x}, _them("roc", f"Đường cong ROC của {x_nhan}"), ngon_ngu=ngon_ngu, diem_cat=ng)
             CD.ve_phan_bo(y, x, x_nhan, _them("phan-bo", f"Phân bố {x_nhan} theo tình trạng bệnh"), ng, ngon_ngu)
             tp = int(((y == 1) & (x >= ng)).sum())
             fn = int(((y == 1) & (x < ng)).sum())
@@ -256,6 +256,7 @@ def hinh_cua_phan_tich(study: str, pt: Dict[str, Any], thu_muc: Path, nap: Calla
             la_mh = ts.get("cach_gop") == "mantel_haenszel"
             pp_gop, ten_gop = (("DL-MH", "hiệu ứng ngẫu nhiên, Q quanh RR Mantel–Haenszel") if la_mh else
                                ("DL", "hiệu ứng ngẫu nhiên DerSimonian–Laird"))
+            hai_nhanh = ("Can thiệp", "Đối chứng") if ngon_ngu == "vi" else ("Intervention", "Control")
             if pn:  # forest theo phân nhóm (kim cương từng nhóm + Q giữa nhóm như G6); phễu, bỏ từng nghiên cứu: xem
                 # phân tích chính — không vẽ lại trùng lặp. Thứ tự phân nhóm theo mã, như bảng §3b của G7
                 ma_cua = {PT._ma_nhom(r[pn]): None for r in df.to_dict("records")}
@@ -263,9 +264,10 @@ def hinh_cua_phan_tich(study: str, pt: Dict[str, Any], thu_muc: Path, nap: Calla
                 ds.sort(key=lambda e: thu_tu.get(e["nhom"], len(thu_tu)))
                 pn_nhan = (_nhan_de_tai(thu_muc.parent, study).get(pn) or {}).get("nhan") or pn
                 GP.ve_forest(ds, "RR", _them("forest-phan-nhom", f"Biểu đồ rừng phân nhóm theo {pn_nhan} ({ten_gop})"),
-                             pp_gop, ngon_ngu=ngon_ngu)
+                             pp_gop, ngon_ngu=ngon_ngu, ten_nhanh=hai_nhanh)
                 return ra
-            kq_f = GP.ve_forest(ds, "RR", _them("forest", f"Biểu đồ rừng ({ten_gop})"), pp_gop, ngon_ngu=ngon_ngu)
+            kq_f = GP.ve_forest(ds, "RR", _them("forest", f"Biểu đồ rừng ({ten_gop})"), pp_gop, ngon_ngu=ngon_ngu,
+                                ten_nhanh=hai_nhanh)
             _hinh_rob(study, nap(study, cot, loc), df, cot[0], kq_f, thu_muc, _them, ra, ngon_ngu)
             if len(ds) >= 3:
                 GP.ve_bo_tung_nc(ds, "RR", _them("bo-tung-nc", "Bỏ từng nghiên cứu"), pp_gop, ngon_ngu)
@@ -752,9 +754,13 @@ def hinh_cua_phan_tich(study: str, pt: Dict[str, Any], thu_muc: Path, nap: Calla
             kt = PT.kinh_te(df.to_dict("records"), *cot, float(ts["nguong_wtp"]), tra_lap=True,
                             hat_giong=PT.hat_giong_cua(ts, PT.HAT_GIONG_KT))
             dc, de = [x[0] for x in kt["lap"]], [x[1] for x in kt["lap"]]
+            dv = re.search(r"\b(VND|đồng|USD|EUR)\b", str((_nhan_de_tai(thu_muc.parent, study).get(ts["chi_phi"]) or {})
+                                                        .get("nhan") or ""))
+            dv_tien = dv[1] if dv else ""
             BB.ve_ce_plane(dc, de, _them("ce-plane", "Mặt phẳng chi phí – hiệu quả (bootstrap như G6)"),
-                           float(ts["nguong_wtp"]), ngon_ngu=ngon_ngu)
-            BB.ve_ceac(dc, de, _them("ceac", "CEAC"), 3 * max(float(ts["nguong_wtp"]), 1.0), ngon_ngu=ngon_ngu)
+                           float(ts["nguong_wtp"]), don_vi_c=dv_tien, ngon_ngu=ngon_ngu)
+            BB.ve_ceac(dc, de, _them("ceac", "Đường cong chấp nhận chi phí – hiệu quả"),
+                       3 * max(float(ts["nguong_wtp"]), 1.0), dv_tien, ngon_ngu=ngon_ngu)
         return ra
 
     if ts.get("time") and ts.get("event"):
@@ -793,6 +799,7 @@ def hinh_cua_phan_tich(study: str, pt: Dict[str, Any], thu_muc: Path, nap: Calla
         if dai:
             MT.ve_cot_ktc(dai, "diem", _them("cot-ktc", "Điểm trung bình các cấu trúc đo lường kết quả"),
                           cot_nhom="cau_truc", trung_binh=True, ngon_ngu=ngon_ngu,
+                          nhan_nhom={c["ma"]: c.get("ten") or c["ma"] for c in ct},
                           nhan_bien="Điểm trung bình chỉ báo" if ngon_ngu == "vi" else "Mean indicator score")
         return ra
 
@@ -896,6 +903,40 @@ def hinh_cua_phan_tich(study: str, pt: Dict[str, Any], thu_muc: Path, nap: Calla
 
 TEN_VAI = {"chinh": "Phân tích chính", "phu": "Phân tích phụ", "nhom_con": "Nhóm nhỏ", "do_nhay": "Độ nhạy",
            "mo_ta": "Mô tả"}
+
+
+#: tên thước đo trong chú thích hình tổng hợp ước lượng
+TEN_THUOC_DO = {"OR": "Tỷ số chênh (OR)", "PR": "Tỷ số tỷ lệ hiện mắc (PR)", "RR": "Nguy cơ tương đối (RR)",
+                "HR": "Tỷ số nguy cơ tức thời (HR)", "SHR": "Tỷ số nguy cơ dưới phân bố (SHR)",
+                "β": "Hệ số hồi quy (β)", "RD": "Hiệu số nguy cơ (RD)", "MD": "Hiệu số trung bình (MD)",
+                "IRR": "Tỷ số tỷ suất (IRR)"}
+
+
+def _ten_phan_tich(mo_ta: str, nhan: Dict[str, Dict[str, Any]]) -> str:
+    """Tên phân tích in trên hình: tên cột đổi sang nhãn như bản thảo, lý do dài sau «Định nghĩa thay thế: A thay B» bỏ
+    (24/12/2026: hình in «kiem_soat_t6_130 thay kiem_soat_t6 — Đích huyết áp…» và bị cắt giữa chữ)."""
+    from run_g7_auto import gon_ten_may_g7  # noqa: PLC0415 — một bộ đổi tên cho bản thảo và cho hình
+
+    s = gon_ten_may_g7(str(mo_ta or ""), nhan)
+    return re.sub(r"^(Định nghĩa thay thế: «[^»]*» thay «[^»]*») — .*$", r"\1", s, flags=re.S)
+
+
+def _bo_or_tho_thua(bang: Dict[str, List[Dict[str, str]]]) -> Dict[str, List[Dict[str, str]]]:
+    """Thử nghiệm và thuần tập báo RR (Poisson vững): dòng «OR thô» của phân tích đã có RR bị bỏ khỏi hình. Hai thước đo
+    của cùng một so sánh đứng ở hai hình dễ bị đọc nhầm OR thành RR."""
+    co_rr = {(d["bien"], d["muc"]) for d in bang["PR"]}
+    return {**bang, "OR": [d for d in bang["OR"] if d["mo_hinh"] != "Thô" or (d["bien"], d["muc"]) not in co_rr]}
+
+
+def _chu_thich_uoc_luong(do: str, bang: List[Dict[str, str]]) -> str:
+    vai = [v for v in ("Phân tích chính", "Phân tích phụ", "Nhóm nhỏ", "Độ nhạy") if any(d["muc"] == v for d in bang)]
+    kieu = [k for k, co in (("thô", any(d["mo_hinh"].startswith("Thô") for d in bang)),
+                            ("hiệu chỉnh", any(d["mo_hinh"].startswith("Hiệu chỉnh") for d in bang))) if co]
+    ten = {"Phân tích chính": "phân tích chính", "Phân tích phụ": "phân tích phụ", "Nhóm nhỏ": "phân tích nhóm nhỏ",
+           "Độ nhạy": "phân tích độ nhạy"}
+    ds = [ten[v] for v in vai]
+    chu = ", ".join(ds[:-1]) + (" và " if len(ds) > 1 else "") + ds[-1] if ds else "các phân tích"
+    return f"{TEN_THUOC_DO.get(do, do)}{' ' + ' và '.join(kieu) if kieu else ''}, khoảng tin cậy 95%: {chu}"
 
 
 def _bang_tho_hieu_chinh(chi_muc: Dict[str, Any]) -> Dict[str, List[Dict[str, str]]]:
@@ -1129,7 +1170,13 @@ def sinh(study: str, d: Path, phan_tich: Sequence[Dict[str, Any]], chi_muc: Opti
         except Exception as e:  # noqa: BLE001 — một hình lỗi không làm hỏng các hình khác
             ket.append({"id": pt["id"], "vai": pt.get("vai"), "trang_thai": "LOI",
                         "ly_do": f"{type(e).__name__}: {str(e)[:300]}"})
-    for do, bang in _bang_tho_hieu_chinh(chi_muc or {}).items():
+    nhan_bien = _nhan_de_tai(Path(d), study)
+    bang_do = _bang_tho_hieu_chinh({"phan_tich": [
+        {**x, "mo_ta": _ten_phan_tich(x.get("mo_ta") or x.get("id") or "", nhan_bien)}
+        for x in (chi_muc or {}).get("phan_tich") or [] if isinstance(x, dict)]})
+    if thiet_ke in THIET_KE_HIEU_SO_NGUY_CO:
+        bang_do = _bo_or_tho_thua(bang_do)
+    for do, bang in bang_do.items():
         if not bang:
             continue
         ten = "g6-tho-hieu-chinh" + {"OR": "", "PR": "-pr", "HR": "-hr", "SHR": "-shr", "β": "-beta", "RD": "-rd",
@@ -1139,9 +1186,10 @@ def sinh(study: str, d: Path, phan_tich: Sequence[Dict[str, Any]], chi_muc: Opti
 
             # 23/12/2026: thử nghiệm và thuần tập đo nguy cơ tích luỹ ⇒ Poisson vững cho RR, không phải PR
             do = "RR" if do == "PR" and thiet_ke in THIET_KE_HIEU_SO_NGUY_CO else do
-            HQ.ve_forest_uoc_luong(bang, do, thu_muc / ten, ngon_ngu)
+            HQ.ve_forest_uoc_luong(bang, do, thu_muc / ten, ngon_ngu,
+                                   ten_cot="Phân tích" if ngon_ngu == "vi" else "Analysis")
             ket.append({"id": "G6", "loai": "forest-uoc-luong", "tep": f"{THU_MUC}/{ten}.png", "trang_thai": "DA_VE",
-                        "mo_ta": f"Ước lượng {do} của các phân tích SAP (thô/hiệu chỉnh)"})
+                        "mo_ta": _chu_thich_uoc_luong(do, bang)})
         except Exception as e:  # noqa: BLE001
             ket.append({"id": "G6", "loai": "forest-uoc-luong", "trang_thai": "LOI", "ly_do": str(e)[:300]})
     chinh = next((p for p in phan_tich if p.get("vai") == "chinh" and not p.get("chua_tu_dong")), None)
@@ -1173,11 +1221,23 @@ def sinh(study: str, d: Path, phan_tich: Sequence[Dict[str, Any]], chi_muc: Opti
             # 06/12/2026: đo lặp dạng rộng — «outcome» là tên cột của dạng DÀI dựng ra, không có trong dữ liệu khoá;
             # kiểu thiếu là của cột nhóm + từng lần đo (thấy rõ bỏ cuộc đơn điệu theo lịch) + biến nền
             can = [ts.get("nhom"), *ts["cot_lan_do"], *(ts.get("vars") or [])]
-        can = [c for c in can if c]
+        can = list(dict.fromkeys(c for c in can if c))
         if len(can) >= 2:
             try:
                 df = nap(study, can, None)
-                MT.ve_thieu(_dong(df[can]), thu_muc / "g6-du-lieu-thieu", can, ngon_ngu)
+                if not df[can].isna().to_numpy().any():
+                    # 24/12/2026: không ô nào thiếu mà vẫn vẽ ⇒ hình trống trục từ −0,05 tới 0,05
+                    ket.append({"id": chinh["id"], "loai": "thieu", "trang_thai": "KHONG_CAN",
+                                "ly_do": f"{len(can)} biến phân tích chính không có giá trị thiếu"})
+                    can = []
+                else:
+                    MT.ve_thieu(_dong(df[can]), thu_muc / "g6-du-lieu-thieu", can, ngon_ngu,
+                                nhan={c: (nhan_bien.get(c) or {}).get("nhan") or c for c in can})
+            except Exception as e:  # noqa: BLE001
+                ket.append({"id": chinh["id"], "loai": "thieu", "trang_thai": "LOI", "ly_do": str(e)[:300]})
+                can = []
+        if len(can) >= 2:
+            try:
                 ket.append({"id": chinh["id"], "loai": "thieu", "tep": f"{THU_MUC}/g6-du-lieu-thieu.png",
                             "mo_ta": "Kiểu dữ liệu thiếu của các biến phân tích chính", "trang_thai": "DA_VE"})
             except Exception as e:  # noqa: BLE001

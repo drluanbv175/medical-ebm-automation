@@ -8702,7 +8702,88 @@ def _ket_qua_dinh_tinh_hon_hop(out_dir: Path) -> dict:
                 theo_nhom.setdefault(_gia_tri_chot(c["nhom"]), []).append((str(c["ten"]), c["so_ban"]))
             ra["theo_nhom"] = theo_nhom
         ra |= _trich_loi_g7(out_dir / TEP_TRICH_LOI_HH, out_dir / THU_MUC_BAN_GO_BANG_HH, ra["chu_de"])
+    ra["bang_tich_hop"] = [x for x in kq.get("bang_tich_hop") or [] if isinstance(x, dict)]
     return ra
+
+
+def _gia_tri_g6(x: Any) -> tuple[set[int], set[float]]:
+    """Mọi số đếm và mọi trị số trong tóm tắt G6; nhóm có n và số biến cố thì nhận thêm phần bù (người KHÔNG đạt), tỷ lệ
+    0–1 nhận thêm dạng phần trăm — hai phép đổi người viết hay dùng khi trình bày cùng một kết quả."""
+    dem: set[int] = set()
+    tri: set[float] = set()
+    if isinstance(x, dict):
+        n, e = x.get("n"), x.get("events")
+        if isinstance(n, int) and isinstance(e, int) and 0 <= e <= n and n:
+            dem.add(n - e)
+            tri |= {100 * e / n, 100 * (n - e) / n}
+        con = list(x.values())
+    elif isinstance(x, (list, tuple)):
+        con = list(x)
+    else:
+        con = []
+        if isinstance(x, int) and not isinstance(x, bool):
+            dem.add(abs(x))
+        elif isinstance(x, float) and math.isfinite(x):
+            tri |= {abs(x), *([100 * abs(x)] if abs(x) <= 1 else [])}
+    for c in con:
+        d, t = _gia_tri_g6(c)
+        dem |= d
+        tri |= t
+    return dem, tri
+
+
+_SO_MOC_THOI_GIAN = re.compile(r"\b(?:tháng|tuần|ngày|năm|giờ|mục tiêu)(?: thứ)? \d+|\b\d+ (?:tháng|tuần|ngày|năm|giờ)\b|"
+                               r"\bKTC \d+%|\d+/\d+ mmHg", re.IGNORECASE)
+
+
+def so_ngoai_g6(out_dir: Path, chu: str) -> list[str]:
+    """Các số trong ô «kết quả định lượng» của bảng tích hợp KHÔNG khớp kết quả G6 nào ở đúng số chữ số lẻ đã viết. Ô do
+    nhóm tích hợp viết tay nên phải đối chiếu lại; mốc thời gian, mức tin cậy và ngưỡng huyết áp không phải kết quả."""
+    dem, tri = _gia_tri_g6([_doc_json_g7(p) for p in sorted(Path(out_dir).glob("G6_*analysis_summary.json"))])
+    van, sai = _SO_MOC_THOI_GIAN.sub(" ", chu or ""), []
+    for m in re.finditer(r"\d{1,3}(?:\.\d{3})+(?![\d,])|\d+(?:,\d+)?", van):
+        s = m[0]
+        le = len(s.split(",")[1]) if "," in s else 0
+        v = float(s.replace(".", "").replace(",", "."))
+        pt = van[m.end():m.end() + 1] == "%"
+        if not le and not pt:
+            if int(v) not in dem:
+                sai.append(s)
+        elif not any(abs(t - v) <= 0.5 * 10 ** -le + 1e-9 for t in tri | {float(d) for d in dem}):
+            sai.append(s)
+    return sai
+
+
+def bang_tich_hop_g7(out_dir: Path, meta: dict, kq: dict) -> list[str]:
+    """Bảng tích hợp (joint display) đã hứa ở SAP §17 và khung bảng của đề cương: mỗi nội dung G1 khai
+    (`hon_hop.chu_de_tich_hop`) một dòng. Nhóm tích hợp ghi ô định lượng, tên chủ đề và nhận định vào khoá
+    `bang_tich_hop` của tệp kết quả định tính ([{noi_dung, dinh_luong, chu_de: [tên], nhan_dinh}]); máy đếm số bản gỡ băng
+    của chủ đề và đối chiếu số ở ô định lượng với G6. Thiếu hoặc không khớp ⇒ ô [CẦN], không dựng thay.
+    24/12/2026: bài hỗn hợp nói «trình bày bằng bảng tích hợp» ở Phương pháp mà cả bài không có bảng nào."""
+    khoa = lambda t: re.sub(r"\s+", " ", str(t or "")).strip().rstrip(".").casefold()  # noqa: E731
+    da_ghi = {khoa(x.get("noi_dung")): x for x in kq.get("bang_tich_hop") or []}
+    ban = dict(kq.get("chu_de") or [])
+    o = lambda t: re.sub(r"\s*\n\s*", " ", str(t)).replace("|", "/").strip()  # noqa: E731
+    dong = []
+    for r in HH.chu_de_tich_hop(meta):
+        x = da_ghi.get(khoa(r["chu_de"])) or {}
+        dl = _gia_tri_chot(x.get("dinh_luong"))
+        lech = so_ngoai_g6(out_dir, dl) if dl else []
+        o_dl = dl.rstrip(".") if dl and not lech else _o_can(
+            f"đối chiếu lại số {', '.join(lech)}: không có trong kết quả G6" if lech else
+            "kết quả định lượng của nội dung này: " + (_ha_dau(r["dinh_luong"]) or "theo SAP §17"))
+        cd = [c for c in x.get("chu_de") or [] if c in ban]
+        o_dt = "; ".join(f"«{c}» ({ban[c]}/{kq.get('tong_ban')} bản gỡ băng)" for c in cd) if cd and \
+            len(cd) == len(x["chu_de"]) else _o_can("chủ đề định tính ứng với nội dung này: "
+                                                    + (_ha_dau(r["dinh_tinh"]) or "theo SAP §17"))
+        nd = _gia_tri_chot(x.get("nhan_dinh"))
+        o_nd = nd.rstrip(".") if any(khoa(nd).startswith(t) for t in HH.NHAN_DINH_TICH_HOP) else _o_can(
+            "nhận định hội tụ, bổ sung hoặc bất đồng, kèm lý do")
+        dong.append(f"| {o(r['chu_de'])} | {o(o_dl)} | {o(o_dt)} | {o(o_nd)} |")
+    return ["**Tích hợp kết quả định lượng và định tính:**  ", "",
+            "*Bảng tích hợp kết quả định lượng và định tính*", "",
+            "| Nội dung tích hợp | Kết quả định lượng | Kết quả định tính | Nhận định tích hợp |", "|---|---|---|---|",
+            *dong, ""]
 
 
 def _tuyen_chon_dinh_tinh_da_che_g7(out_dir: Path, kq: dict) -> str:
@@ -8731,6 +8812,19 @@ def _tuyen_chon_dinh_tinh_da_che_g7(out_dir: Path, kq: dict) -> str:
             + f"; {n_viet(chinh[-1]['n'])} người được phỏng vấn.  ")
 
 
+def _tom_tat_hon_hop_g7(meta: dict, kq: dict, da_che: bool) -> str:
+    """Dòng Tóm tắt của cấu phần định tính (24/12/2026: Tóm tắt bài hỗn hợp chỉ kể thử nghiệm, người đọc không biết bài có
+    phỏng vấn). Số người chỉ in khi câu Kết quả cũng in (không bị quy tắc ô nhỏ che)."""
+    tn = kq.get("theo_nhom") or {}
+    than = "; ".join(f"{_ha_chu_dau(nh)} nêu " + _noi_va([f"«{c}»" for c, _n in ds]) for nh, ds in tn.items()) or (
+        "chủ đề chính: " + _noi_va([f"«{c}»" for c, _n in kq["chu_de"]]) if kq.get("chu_de") else
+        _o_can("một câu kết quả của cấu phần định tính"))
+    so = f"{kq['so_phong_van']} người được phỏng vấn; " if "so_phong_van" in kq and not da_che else ""
+    ten = HH.THIET_KE.get(str(HH.khoi(meta).get("thiet_ke") or ""), ("",))[0].split(" (")[0]
+    return (f"**Cấu phần định tính:** Thiết kế hỗn hợp{' ' + ten if ten else ''}, báo cáo theo GRAMMS và COREQ; {so}"
+            f"{than}.  ")
+
+
 def khoi_dinh_tinh_g7(out_dir: Path, meta: dict, nguon: dict) -> dict:
     """COREQ 2007 và SRQR 2014 cho bản thảo đề tài định tính và cấu phần định tính của đề tài hỗn hợp (22/11/2026):
     `gioi_thieu` — câu hỏi nghiên cứu (G1); `phuong_phap_3` — quy trình định tính chủ nhiệm đã chốt (`nguon`: G1 hoặc
@@ -8742,7 +8836,8 @@ def khoi_dinh_tinh_g7(out_dir: Path, meta: dict, nguon: dict) -> dict:
     chính, không dựng)."""
     gp = meta.get("gate_params") if isinstance(meta.get("gate_params"), dict) else {}
     g1 = gp.get("G1") if isinstance(gp.get("G1"), dict) else {}
-    ra: dict = {"gioi_thieu": [], "phuong_phap_3": [], "ket_qua": [], "ban_luan_han_che": [], "ban_luan_ap_dung": []}
+    ra: dict = {"tom_tat": [], "gioi_thieu": [], "phuong_phap_3": [], "ket_qua": [], "ban_luan_han_che": [],
+                "ban_luan_ap_dung": []}
     cau_hoi = _gia_tri_chot(g1.get("research_question"))
     ra["gioi_thieu"].append(f"*Câu hỏi nghiên cứu:* {cau_hoi}  " if cau_hoi.endswith("?") else
                             _dong_khai("Câu hỏi nghiên cứu", cau_hoi, "câu hỏi nghiên cứu đã chốt ở G1"))
@@ -8795,6 +8890,8 @@ def khoi_dinh_tinh_g7(out_dir: Path, meta: dict, nguon: dict) -> dict:
                            "bão hoà đạt ở cuộc phỏng vấn thứ mấy theo tiêu chí đã chốt, hoặc nêu chưa đạt"))
     ra["ket_qua"] += dong + [""]
     if HH.khoi(meta):
+        ra["ket_qua"] += bang_tich_hop_g7(out_dir, meta, kq)
+        ra["tom_tat"] += [_tom_tat_hon_hop_g7(meta, kq, bool(che)), ""]
         # 22/11/2026 (GRAMMS 2008 mục 5, 6). Nhãn KHÔNG mang từ khoá của mục: ô [CẦN] cùng mệnh đề ⇒ K18 báo thiếu
         hc = _gia_tri_chot(HH.tich_hop(meta).get("han_che"))
         ra["ban_luan_han_che"].append(f"{hc[:1].upper()}{hc[1:]}.  " if hc else "*Ảnh hưởng qua lại giữa hai cấu phần:* "
@@ -10909,7 +11006,10 @@ def generate_manuscript(
         "## V. KẾT LUẬN  *(ước tính: ~80 từ | Tự điền: 0% — CẦN KẾT QUẢ THẬT)*",
         "",
         "[CẦN KẾT QUẢ THẬT — 2–3 câu tóm tắt:  ",
-        "*(1) Phát hiện chính (kết quả thật);  ",
+        "*(1) Phát hiện chính (kết quả thật)"
+        + ("; đề tài hỗn hợp: thêm câu trả lời mục tiêu của cấu phần định tính"
+           if any("Cấu phần định tính:" in x for x in _kt.get("tom_tat") or []) else "")
+        + ";  ",
         "*(2) Ý nghĩa lâm sàng + đối tượng áp dụng;  ",
         "*(3) Khuyến nghị/hướng nghiên cứu tiếp]  ",
         "",

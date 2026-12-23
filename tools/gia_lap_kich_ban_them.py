@@ -1274,7 +1274,7 @@ _CC_DAC_THU = {"id": "DN_ca_day_du", "vai": "do_nhay", "sap_muc": "§9", "sap_ne
                "mo_ta": "Ca đầy đủ — phân tích đặc thù không gán đa trị (trùng phân tích chính)", "ke_thua": True,
                "tham_so": {}}
 _CC_MI = {"id": "DN_ca_day_du", "vai": "do_nhay", "sap_muc": "§9", "sap_neo": "Complete case vs MI",
-          "mo_ta": "Phân tích ca đầy đủ (không impute) đối chiếu với phân tích chính", "ke_thua": True,
+          "mo_ta": "Phân tích ca đầy đủ (không gán đa trị) đối chiếu với phân tích chính", "ke_thua": True,
           "tham_so": {"n_imputations": 0}}
 
 

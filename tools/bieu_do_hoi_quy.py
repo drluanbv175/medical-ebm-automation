@@ -86,7 +86,7 @@ def doc_bang_uoc_luong(dong: Sequence[Dict[str, str]], do: str) -> Dict[str, Any
 
 
 def ve_forest_uoc_luong(dong, do: str, dich: Path, ngon_ngu: str = "vi", nhom_nho: bool = False,
-                        tieu_de: str = "") -> Dict[str, Any]:
+                        tieu_de: str = "", ten_cot: str = "") -> Dict[str, Any]:
     from bieu_do_gop import _gioi_han_truc, _truc_log  # noqa: PLC0415
 
     BC.kiem_ngon_ngu(ngon_ngu)
@@ -105,7 +105,7 @@ def ve_forest_uoc_luong(dong, do: str, dich: Path, ngon_ngu: str = "vi", nhom_nh
             hang.append(("muc", (ten_m, theo_mh)))
     # 22/12/2026 (diễn tập G6): tên phân tích dài bị cắt cụt hoặc đè lên trục ⇒ xuống dòng, hàng cao theo số dòng chữ
     chu_hang = [BC.xuong_dong(str(v[0]), 52 if loai == "bien" else 49) for loai, v in hang]
-    cao = [1.0 + 0.62 * c.count("\n") for c in chu_hang]
+    cao = [1.0 + 0.72 * c.count("\n") for c in chu_hang]
     n = sum(cao)
     tam, dinh = [], n - 0.5
     for c in cao:
@@ -113,7 +113,8 @@ def ve_forest_uoc_luong(dong, do: str, dich: Path, ngon_ngu: str = "vi", nhom_nh
         dinh -= c
     rong_chu = 2.2 * len(mh)
     dai = max(len(dg) for c in chu_hang for dg in c.split("\n"))
-    rong_trai = min(3.8, 0.075 * dai + 0.7 + (0.4 if nhom_nho else 0))
+    # 24/12/2026: trần 3,8 inch cắt mất chữ của nhãn 52 ký tự in đậm; nhãn đã ngắt dòng nên trần theo đúng độ dài đó
+    rong_trai = min(4.7, 0.075 * dai + 0.7 + (0.4 if nhom_nho else 0))
     fig = plt.figure(figsize=(rong_trai + 3.2 + rong_chu, 0.26 * (n + 2) + 0.7))
     gs = fig.add_gridspec(1, 3, width_ratios=[rong_trai, 3.2, rong_chu], wspace=0.03)
     ax_t, ax, ax_p = fig.add_subplot(gs[0]), fig.add_subplot(gs[1]), fig.add_subplot(gs[2])
@@ -122,7 +123,7 @@ def ve_forest_uoc_luong(dong, do: str, dich: Path, ngon_ngu: str = "vi", nhom_nh
         a.set_xlim(0, 1)
     for a in (ax_t, ax, ax_p):
         a.set_ylim(-0.6, n + 0.9)
-    ax_t.text(0, n + 0.4, "Biến / mức" if vi else "Variable / level", weight="bold", va="center")
+    ax_t.text(0, n + 0.4, ten_cot or ("Biến / mức" if vi else "Variable / level"), weight="bold", va="center")
     if nhom_nho:
         ax_t.text(0.97, n + 0.4, "n", weight="bold", va="center", ha="right")
     for j, m in enumerate(mh):
@@ -183,7 +184,8 @@ def ve_forest_uoc_luong(dong, do: str, dich: Path, ngon_ngu: str = "vi", nhom_nh
     from bieu_do_gop import TEN_DO  # noqa: PLC0415
 
     ten_do = {"PR": ("Tỷ số tỷ lệ hiện mắc", "Prevalence ratio"), "IRR": ("Tỷ số tỷ suất", "Incidence rate ratio"),
-              "B": ("Hệ số β", "β coefficient")}.get(do)
+              "B": ("Hệ số β", "β coefficient"), "β": ("Hệ số β", "β coefficient"),
+              "SHR": ("Tỷ số nguy cơ dưới phân bố", "Subdistribution hazard ratio")}.get(do)
     ax.set_xlabel(((ten_do[0] if vi else ten_do[1]) if ten_do else TEN_DO.get(do, TEN_DO["GEN"])["vi" if vi else "en"])
                   + f" ({BC.nhan('ktc95', ngon_ngu)})")
     if tieu_de:
@@ -389,11 +391,14 @@ def ve_spline(x, y, dich: Path, ten_x: str, kem=None, so_nut: int = 4, tham_chie
     ax.axhline(0.0 if tuyen_tinh else 1.0, color="#555555", lw=0.8, ls="--")
     ax.axvline(s["tham_chieu"], color="#999999", lw=0.6, ls=":")
     if not tuyen_tinh:
-        ax.set_yscale("log")
-        from matplotlib.ticker import FuncFormatter  # noqa: PLC0415
+        from bieu_do_gop import _nhan_vach, _vach_log  # noqa: PLC0415
+        from matplotlib.ticker import FixedLocator, NullLocator  # noqa: PLC0415
 
-        ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _p: BC.so(v, 2 if v < 1 else 1, ngon_ngu).rstrip("0")
-                                                   .rstrip(",.")))
+        ax.set_yscale("log")
+        vach = _vach_log(*ax.get_ylim())  # 24/12/2026: vạch phụ mặc định in «6 × 10⁰» cạnh «1»
+        ax.yaxis.set_major_locator(FixedLocator(vach))
+        ax.yaxis.set_minor_locator(NullLocator())
+        ax.set_yticklabels([_nhan_vach(v, ngon_ngu) for v in vach])
     else:
         BC.dinh_dang_truc(ax, ngon_ngu, "y")
     for t in s["nut"]:
@@ -402,12 +407,13 @@ def ve_spline(x, y, dich: Path, ten_x: str, kem=None, so_nut: int = 4, tham_chie
     ylab = ("Hiệu số so với tham chiếu" if vi else "Difference vs reference") if tuyen_tinh else \
         ("Tỷ số chênh so với tham chiếu (thang log)" if vi else "Odds ratio vs reference (log scale)")
     ax.set_ylabel(ylab)
-    chu = [BC.xuong_dong(f"{'Tham chiếu' if vi else 'Reference'}: {ten_x} = {so(s['tham_chieu'], 1, ngon_ngu)}", 62),
+    chu = [f"{'Tham chiếu' if vi else 'Reference'}: {ten_x} = {BC.so_gon(s['tham_chieu'], 1, ngon_ngu)}",
            f"{'Phi tuyến' if vi else 'Non-linearity'}: χ² = {so(s['phi_tuyen']['chi2'], 2, ngon_ngu)} "
            f"(df = {s['phi_tuyen']['df']}), {BC.p_chu(s['phi_tuyen']['p'], ngon_ngu)}",
            f"{len(s['nut'])} {'nút (|)' if vi else 'knots (|)'}" + (
                (f"; {'hiệu chỉnh' if vi else 'adjusted for'}: {chu_kem or ', '.join(ten_kem)}") if ten_kem else "")]
-    ax.text(0.02, 0.97, "\n".join(chu), transform=ax.transAxes, va="top", fontsize=7.6)
+    # trên khung, không đè lên dải khoảng tin cậy
+    ax.text(0.0, 1.02, "\n".join(BC.xuong_dong(c, 96) for c in chu), transform=ax.transAxes, va="bottom", fontsize=7.6)
     axh.hist(x, bins=30, color="#9aa7b5", edgecolor="white", lw=0.3)
     axh.set_yticks([])
     axh.spines["left"].set_visible(False)

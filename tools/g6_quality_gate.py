@@ -444,6 +444,9 @@ _NGOAI_PHAM_VI_SCRIPT = {
                          r"|\bbayesmeta\s*\(|\bpm\.sample\s*\("),),
     # 08/12/2026: thử nghiệm một nhánh > 2 giai đoạn — gsDesign::gsBinomialExact (biên nhị thức chính xác nhiều giai
     # đoạn) hoặc gói ph2mult; bộ máy mot_nhanh chỉ suy luận 1–2 giai đoạn (Koyama & Chen 2008, PMID 17960777)
+    # 24/12/2026: mô hình dự báo Cox — phải có cả mô hình và thẩm định nội bộ (độ phân biệt, độ hiệu chuẩn)
+    "du_bao_song_con": (re.compile(r"\b(?:cph|coxph)\s*\("),
+                        re.compile(r"\b(?:validate|calibrate|Score|val\.surv|pec)\s*\(")),
     "mot_nhanh_nhieu_giai_doan": (re.compile(r"\bgsBinomialExact\s*\(|\bph2mult\w*\s*\("),),
     # 17/12/2026 (ca–thuần tập, loại 8/23) — khớp gợi ý `hop_dong_sap.GOI_Y_NGOAI_PHAM_VI`: tiểu thuần tập phân tầng
     # ⇒ survival::cch(…, stratum = …) (Borgan 2000) hoặc survey::twophase(strata = …) rồi svycoxph; nguy cơ cạnh tranh

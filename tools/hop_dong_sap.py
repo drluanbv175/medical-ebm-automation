@@ -730,6 +730,11 @@ NGOAI_PHAM_VI = (
     ("mot_nhanh_nhieu_giai_doan", "thử nghiệm một nhánh nhiều hơn hai giai đoạn (Fleming, Simon mở rộng)",
      "R clinfun::ph2simon chỉ cho hai giai đoạn — nhiều giai đoạn: suy luận theo thứ tự giai đoạn (Jennison & "
      "Turnbull) do thống kê viên lập trình riêng"),
+    # 24/12/2026: SAP của đề tài dự báo ghi «Cox» khi kết cục là thời gian tới biến cố, bộ máy dự báo chỉ chạy logistic;
+    # trước đó chỉ lộ ở G6, sau khi SAP đã ký và dữ liệu đã khoá
+    ("du_bao_song_con", "mô hình dự báo kết cục thời gian tới biến cố (Cox)",
+     "R rms::cph kèm rms::validate và rms::calibrate (hiệu chỉnh lạc quan bằng bootstrap), hoặc riskRegression::Score; "
+     "đường cong quyết định bằng dcurves::dca"),
 )
 GOI_Y_NGOAI_PHAM_VI = {ma: goi_y for ma, _, goi_y in NGOAI_PHAM_VI}
 #: mẫu dò TRỰC TIẾP trên §4 đã bỏ dấu (bo_dau_d) và bỏ ô «[…]» chưa điền; các mục kết hợp dò trong
@@ -808,6 +813,12 @@ _NPV_GIAI_THUA_NHIEU_YT = re.compile(r"\b2\s*[x×]\s*2\s*[x×]\s*2\b|\b3\s*[x×]
 _NPV_GIAI_THUA_CUM = re.compile(r"ngau nhien (?:hoa )?theo cum|\bcluster[- ]randomi[sz]ed\b|\bcluster factorial\b")
 _NPV_GIAI_THUA_KET_CUC = re.compile(r"\bbinomial\b|\bpoisson\b|\bcox\b|\bhazard\b|ty so chenh|\bodds\b"
                                     r"|thoi gian den bien co|\btime[- ]to[- ]event\b")
+#: đề tài DỰ BÁO (đã bỏ dấu): tự gọi là mô hình dự báo/tiên lượng, hoặc báo C-statistic kèm hiệu chuẩn hay đường cong
+#: quyết định. «Yếu tố tiên lượng», «Cox đa biến» của nghiên cứu yếu tố nguy cơ không tính
+_NPV_DU_BAO = re.compile(r"mo hinh (?:du bao|tien luong|du doan)|\b(?:prediction|prognostic) model\b"
+                         r"|duong cong quyet dinh|\bdecision curve\b"
+                         r"|\bc-?statistic\b[^.\n]{0,80}?(?:hieu chuan|calibration)"
+                         r"|(?:hieu chuan|calibration)[^.\n]{0,80}?\bc-?statistic\b")
 _NPV_SONG_CON = re.compile(r"\bcox\b|hazard|log-?rank|kaplan|thoi gian den bien co|time-to-event|song con|survival")
 
 
@@ -832,6 +843,7 @@ def phuong_phap_ngoai_pham_vi(sap4: str) -> List[Dict[str, str]]:
     co["iptw_do_lap"] = iptw and do_lap
     co["bland_altman_lap"] = dong_thuan and (do_lap or bool(_NPV_DO_LAP_DONG_THUAN.search(bd)))
     co["dong_thuan_nhieu_pp"] = dong_thuan and bool(_NPV_NHIEU_PP.search(bd))
+    co["du_bao_song_con"] = bool(_NPV_SONG_CON.search(bd) and _NPV_DU_BAO.search(bd))
     co["mot_nhanh_nhieu_giai_doan"] = _co_mot_nhanh(sap4) and bool(_NPV_MOT_NHANH_NHIEU_GD.search(bd))
     co["gop_mang_luoi_nhieu_nhanh"] = _co_gop_mang_luoi(sap4) and bool(_NPV_NMA_NHIEU_NHANH.search(bd))
     ca_tt = _co_ca_thuan_tap(sap4)

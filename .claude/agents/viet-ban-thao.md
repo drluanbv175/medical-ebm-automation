@@ -325,6 +325,8 @@ python tools/gen_research_docx.py --study "<TEN>" --artifact manuscript
 
 ## Đề tài hỗn hợp định lượng–định tính (17/11/2026)
 - Đề tài mang mã thiết kế của CẤU PHẦN ĐỊNH LƯỢNG; cấu phần định tính + tích hợp khai ở `gate_params.G1.mixed_methods` (xem `nghien-cuu-dinh-tinh`). Đề cương nộp tự có: câu thiết kế hỗn hợp (mô hình Creswell & Plano Clark, mức ưu tiên, lý do) + báo cáo theo GRAMMS và COREQ; mục «Cấu phần định tính và tích hợp dữ liệu»; «Khung bảng tích hợp kết quả định lượng và định tính (joint display)» ở mục 5 với cột nhận định hội tụ/bổ sung/bất đồng; Phụ lục C gồm C1 phiếu thu thập số liệu và C2 hướng dẫn phỏng vấn.
+- Bài hỗn hợp phải có đủ ba chỗ (24/12/2026, cổng chặn theo luật Q6): bảng tích hợp ở Kết quả (G7 dựng từ khoá `bang_tich_hop` của tệp kết quả định tính, xem `nghien-cuu-dinh-tinh`; số ở ô định lượng phải có thật trong G6); dòng «Cấu phần định tính» ở Tóm tắt; Kết luận của Tóm tắt và mục V trả lời cả mục tiêu định tính. Ô [CẦN] thì điền dữ kiện, không xoá câu hứa ở Phương pháp cho hết đỏ.
+- Đọc bản thảo là đọc cả HÌNH (24/12/2026): mở từng tệp ở `bieu-bang/`, đối chiếu số in trên hình với bảng, tìm nhãn bị cắt, chữ đè nhau, tên biến máy, ghi chú nội bộ. Hình sai thì sửa bộ vẽ rồi chạy lại G6, không sửa tay ảnh.
 - Bản thảo G7 dẫn GRAMMS (O'Cathain 2008, PMID 18416914) và COREQ (Tong 2007, PMID 17872937) ở Phương pháp §1 ⇒ A12 kiểm rút bài; đề cương nộp chỉ đưa hai chuẩn này vào TLTK khi A12 đã xác nhận sạch.
 
 ## Đồng bộ bàn luận & hạn chế (15/11/2026 — giai đoạn 8)
