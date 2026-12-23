@@ -9,6 +9,7 @@ hạn LPT, và mảnh nặng nhất dự báo còn dưới trần job có đệm
 from __future__ import annotations
 
 import json
+import re
 import sys
 from collections import Counter
 from pathlib import Path
@@ -128,6 +129,19 @@ def test_bang_that_phu_so_va_bon_manh_can_theo_gio():
 PHUT_DUNG_MAY = 5
 DEM = 0.85
 CHAM_BON_LUONG = 1.65
+#: Trần cho dự báo của CẢ mảnh. 23/12/2026: 28 mảnh của bốn lượt CI thật (51312424247, 51313123870, 51324076068,
+#: 51335653391) chạy 14–35 phút trong khi công thức cũ (cộng dồn như một luồng) báo 51 phút; công thức bốn luồng báo 24
+#: phút, mảnh chậm nhất thật (34,5 phút) lâu gấp 1,43 lần dự báo. Vì vậy dự báo chỉ được tới 85 % / 1,43 ≈ 60 % trần:
+#: mảnh chậm nhất khi đó vẫn xong dưới 85 % trần.
+DEM_MANH = 0.6
+
+
+def _so_luong_workflow() -> int:
+    """Số luồng thật của mỗi mảnh — đọc từ dòng lệnh `--song-song N` của workflow, không chép tay."""
+    lenh = (GOC / ".github" / "workflows" / "dot-bien-dinh-ky.yml").read_text(encoding="utf-8")
+    so = {int(x) for x in re.findall(r"^\s+python tools/kiem_dot_bien_dinh_ky\.py .*--song-song (\d+)", lenh, re.M)}
+    assert len(so) == 1, f"workflow phải khai đúng một số luồng, đang có {sorted(so)}"
+    return so.pop()
 
 
 def _ma_tran_workflow() -> tuple:
@@ -141,8 +155,8 @@ def _ma_tran_workflow() -> tuple:
 
 def test_manh_nang_nhat_du_bao_duoi_tran_job():
     """11/12/2026: sổ ~3660 mã ⇒ bốn mảnh vượt trần 60 phút (mảnh 3 của #605 huỷ ở 708/918). Chốt SỚM ở lane test
-    nhanh: mảnh nặng nhất (bảng giờ đo trên CI) + phút dựng máy phải ≤ 85 % trần — đỏ ở đây nghĩa là thêm mảnh vào
-    ma trận workflow (hoặc làm nhanh tệp test chậm), KHÔNG nâng trần cho qua."""
+    nhanh: mảnh nặng nhất (bảng giờ đo trên CI, chia số luồng) + phút dựng máy phải ≤ 60 % trần — đỏ là phải
+    thêm mảnh vào ma trận workflow (hoặc làm nhanh tệp test chậm), KHÔNG nâng trần cho qua."""
     so_manh, tran = _ma_tran_workflow()
     tai = CM.tai_du_bao(KDB.doc_so(GOC), so_manh, CM.doc_thoi_gian(GOC))
     # 22/12/2026 (#754): mỗi nhóm (một đích test) chạy trọn trên MỘT luồng, bốn luồng cùng chạy thì mỗi lượt lâu gấp
@@ -151,7 +165,7 @@ def test_manh_nang_nhat_du_bao_duoi_tran_job():
     tg = CM.doc_thoi_gian(GOC)
     nang, tep = max(((n + 1) * tg.get(t, 0) * CHAM_BON_LUONG / 60, t) for t, n in so_mt.items())
     assert nang + PHUT_DUNG_MAY <= DEM * tran, f"{tep}: một mình {nang:.1f} phút trên một luồng — làm nhanh tệp này"
-    nang_nhat = max(tai) / 60 + PHUT_DUNG_MAY
-    assert nang_nhat <= DEM * tran, (
-        f"mảnh nặng nhất dự báo {nang_nhat:.1f} phút > {DEM:.0%} trần {tran} phút với {so_manh} mảnh — thêm mảnh vào "
-        f"matrix.manh của .github/workflows/dot-bien-dinh-ky.yml")
+    nang_nhat = max(tai) / 60 * CHAM_BON_LUONG / _so_luong_workflow() + PHUT_DUNG_MAY
+    assert nang_nhat <= DEM_MANH * tran, (
+        f"mảnh nặng nhất dự báo {nang_nhat:.1f} phút > {DEM_MANH:.0%} trần {tran} phút với {so_manh} mảnh — thêm "
+        f"mảnh vào matrix.manh của .github/workflows/dot-bien-dinh-ky.yml")
