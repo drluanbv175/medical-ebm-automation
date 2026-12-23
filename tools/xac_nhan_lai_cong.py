@@ -56,6 +56,8 @@ REPO = TOOLS.parent
 if str(TOOLS) not in sys.path:
     sys.path.insert(0, str(TOOLS))
 
+import cong_song as CS  # noqa: E402
+
 # Cổng → (mô-đun bộ chấm, mã tiêu chí xác nhận gắn dấu, vai được ghi trong gói). Thêm cổng mới chỉ khi bộ chấm của nó
 # dùng `cong_song.xac_nhan_gan_noi_dung` trên gate_params.GN.{reviewed_at, dau_van_tay_chot}.
 CONG_HO_TRO: Dict[str, Tuple[str, str, str]] = {
@@ -265,6 +267,9 @@ def xac_nhan(study: str, gate: str, repo_root: Path = REPO, *, nhap: Callable[[s
         f.write(json.dumps(bien_nhan, ensure_ascii=False) + "\n")
     print(f"✅ Đã xác nhận lại {goi['tieu_chi']} lúc {thoi_diem} (dấu {goi['dau_moi']}); biên nhận: "
           f"exports/{study}/{TEP_BIEN_NHAN}. Bước kế: `python3 tools/so_khoa.py kiem --study {study}`.")
+    # Cổng sau chấm theo cổng này: báo cáo đã lưu của chúng chụp lúc cổng này còn mở ⇒ ghi lại ngay (23/12/2026).
+    for x in CS.lam_tuoi_bao_cao(study, out_dir, repo_root, sau_cong=gate):
+        print(f"  · báo cáo {x['gate']}: {x['lech']} ⇒ {x['ket']}")
     return 0
 
 

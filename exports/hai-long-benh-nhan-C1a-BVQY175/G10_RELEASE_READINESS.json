@@ -30,7 +30,7 @@
     "external_release_permissions_confirmed": true
   },
   "archive_and_reproducibility": {
-    "archive_location_ref": "Ổ đĩa mã hoá AES-256 tại Khoa Khám bệnh C1a, Bệnh viện Quân y 175 (DMP §4, hồ sơ G2 Tài liệu 6)",
+    "archive_location_ref": "ngoài Khoa C1a — máy chủ của Bệnh viện do Phòng CNTT quản lý, hoặc ổ đĩa mã hóa AES-256 đặt tại Phòng QLCL nếu Phòng CNTT không bố trí được máy chủ; người giữ dữ liệu độc lập quản lý; không lưu số liệu cấp cá nhân trên thiết bị của Khoa C1a; chỉ người được phân quyền truy cập (kế hoạch quản lý dữ liệu, hồ sơ G2 Tài liệu 6)",
     "retention_policy_ref": "DMP G2 Tài liệu 6 — lưu trong thời gian cần cho mục đích nghiên cứu, không ấn định số năm",
     "software_environment_captured": false,
     "data_dictionary_included_or_not_applicable": true,

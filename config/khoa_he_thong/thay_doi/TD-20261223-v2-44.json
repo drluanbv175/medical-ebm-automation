@@ -1,0 +1,21 @@
+{
+ "ma": "TD-20261223-v2-44",
+ "phien_ban": 2,
+ "luc": "2026-12-23T00:36:07Z",
+ "ly_do": "Phép thử suy thiết kế từ tên đề tài thêm đường nền «luôn đoán cắt ngang» (53/60 theo nhãn 1, 36/60 theo nhãn 2): máy phải hơn đường nền ở cả hai nhãn và đúng ≥ 17/24 tên không phải cắt ngang. Không đổi luật suy.",
+ "tep": [
+  "tests/test_goi_y_thiet_ke_tu_ten_20261223.py",
+  "tests/fixtures/ten_de_tai_that_20261223.json"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "d5196163"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

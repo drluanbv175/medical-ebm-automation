@@ -1,13 +1,13 @@
 # BÁO CÁO CHẤT LƯỢNG G3 (CỠ MẪU) — hai-long-benh-nhan-C1a-BVQY175
 
-**Trạng thái:** `DRAFT_NEEDS_HUMAN_PARAMETERS`
+**Trạng thái:** `PASS_G3_CONFIRMED`
 **Phiên bản hợp đồng:** G3-2026.1
 
 ## Kiểm tự động (máy kiểm SỐ và NGUỒN)
 | Mã | Tiêu chí | Trạng thái | Bằng chứng |
 |---|---|---|---|
 | G3-AUTO-00 | Guardrail liêm chính G3 sạch | PASS | guardrail='✅ PASS' |
-| G3-AUTO-01 | Tiền đề G0/G1 có thật (thiết kế không do mặc định im lặng) | REVIEW | G1 chấm sống=DRAFT_READY_NEEDS_HUMAN_REVIEW — thiết kế chưa được PI/methodologist chốt |
+| G3-AUTO-01 | Tiền đề G0/G1 có thật (thiết kế không do mặc định im lặng) | PASS | G1 chấm sống=PASS_G1_CONFIRMED |
 | G3-AUTO-02 | Mã thiết kế thuộc từ vựng canonical | PASS | design_code='cross_sectional' |
 | G3-AUTO-03 | Loại effect size tương thích với thiết kế và dạng kết cục | PASS | effect_type=PREVALENCE hợp lệ cho cross_sectional |
 | G3-AUTO-04 | Có giá trị cỡ mẫu dùng được (hoặc N thay thế hợp lệ) | PASS | n_adjusted=630 |
@@ -39,7 +39,7 @@
 | G3-HUMAN-07 | Thử nghiệm then chốt: có nhà thống kê độc lập và lực đủ cao | PASS | không khai là thử nghiệm then chốt |
 
 ## Việc còn lại
-- Chạy G0/G1 trước; không tính cỡ mẫu trên thiết kế mặc định.
+- Không còn mục chờ trong hợp đồng G3.
 
 ## Nền chuẩn
 | Chuẩn | Phạm vi | PMID/DOI/URL |
@@ -72,6 +72,10 @@
 | CONSORT extension — stepped wedge CRT (2018) | SW-CRT KHÔNG dùng được DE = 1+(m−1)·ICC đơn giản; phải khai đủ tham số tương quan để tái lập phép tính | PMID:30413417; DOI:10.1136/bmj.k1614 |
 | Kahan BC và cs., 2016 | Số chùm nhỏ làm lạm phát sai lầm loại I — cần hiệu chỉnh mẫu nhỏ (Kenward-Roger/Satterthwaite hoặc sandwich hiệu chỉnh) | PMID:27600609; DOI:10.1186/s13063-016-1571-2 |
 | Eldridge SM và cs., 2006 | Cỡ chùm không đều: cần hệ số biến thiên CV; CV < 0,23 thì ảnh hưởng không đáng kể, từ 0,23 trở lên phải hiệu chỉnh | PMID:16943232; DOI:10.1093/ije/dyl129 |
+| Singapore Statement on Research Integrity (2010) | NTC-G3-1: trung thực về nguồn tham số cỡ mẫu | PMID:21390871; DOI:10.1080/08989621.2011.557296 |
+| TOP Guidelines 2025 (Transparency and Openness Promotion) | NTC-G3-3: phép tính cỡ mẫu tái lập được | https://www.cos.io/initiatives/top-guidelines |
+| WMA Declaration of Helsinki 2024 | NTC-G3-4: không đặt gánh nặng vô ích lên người tham gia | https://www.wma.net/policies-post/wma-declaration-of-helsinki/ |
+| COSMIN (Mokkink và cs., 2010) — thuật ngữ, định nghĩa đo lường | NTC-G3-5: định nghĩa đo lường của biến số | PMID:20494804; DOI:10.1016/j.jclinepi.2010.02.006 |
 
 ## Giới hạn phán định
 PASS_G3_CONFIRMED chỉ xác nhận rằng từng giả định đưa vào phép tính cỡ mẫu đã có nguồn khai báo và đã được người nhận vai trò thống kê viên/chủ nhiệm xác nhận. G3 KHÔNG phải cổng ký mật mã: chữ ký sổ cái không áp dụng cho cổng này, nên đây là lời tự khai có dấu vết, không phải bằng chứng độc lập. Hợp đồng này cũng không kiểm được tính đúng đắn lâm sàng của effect size — việc đó thuộc thống kê viên và bác sĩ.

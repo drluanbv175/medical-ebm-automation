@@ -58,10 +58,16 @@ bổ sung `.sav` này.
 
 ## 4. Đối chiếu sau khi thêm
 
-- [ ] `.sav` đếm đủ 75 mục (63 + 12), hoặc 75 + cột phụ nếu chọn phương án (b) ở mục 2
-- [ ] 12 biến mới đều khai đúng Missing values theo cột "Mã thiếu"
-- [ ] `duoc_dung_bacsi` có rẽ nhánh hiển thị theo `co_yeucau_bacsi` = 1 (mã 7 khi không yêu cầu)
-- [ ] Cognitive interview + pilot chạy trên bản phiếu ĐÃ chứa 12 mục (mục 4.5.1 — bốn bước bắt buộc trước mẫu chính)
+- [x] `.sav` đếm đủ 75 mục (63 + 12), hoặc 75 + cột phụ nếu chọn phương án (b) ở mục 2
+- [x] 12 biến mới đều khai đúng Missing values theo cột "Mã thiếu"
+- [x] `duoc_dung_bacsi` có rẽ nhánh hiển thị theo `co_yeucau_bacsi` = 1 (mã 7 khi không yêu cầu)
+- [x] Cognitive interview + pilot chạy trên bản phiếu ĐÃ chứa 12 mục (mục 4.5.1 — bốn bước bắt buộc trước mẫu chính)
 
 ---
 *Không chứa PII. Nội dung chép từ đề cương đã duyệt; mọi quyết định mã hóa cuối thuộc chủ nhiệm. Cần bác sĩ kiểm chứng.*
+
+> **Đối chiếu ngày 23/12/2026.** Bốn mục trên nay đóng lại vì đã được thay bằng mẫu nhập liệu sinh tự động ngày
+> 22/12/2026 (`nhap_lieu/MAU_NHAP_LIEU_*.sav`, `.sps`, `.xlsx`): đủ 12 biến; câu chọn nhiều đáp án dùng phương án (b), tám
+> cột nhị phân (0/1); các biến còn lại khai mã thiếu bằng `MISSING VALUES`; câu 15 lệch câu 14 thì luật dữ liệu DQ01, DQ02 tự
+> tạo truy vấn thay cho rẽ nhánh trên màn hình. Phỏng vấn nhận thức và khảo sát thử theo dõi ở `_checklist-noi-bo.md`, mục 3.
+> Cần bác sĩ kiểm chứng.

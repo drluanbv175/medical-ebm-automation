@@ -1,0 +1,50 @@
+{
+ "ma": "TD-20261222-v2-40",
+ "phien_ban": 2,
+ "luc": "2026-12-22T22:27:59Z",
+ "ly_do": "Kiểm toàn diện 23/12/2026: báo cáo cổng đã lưu khớp lượt chấm sống; một thước đo ký tự trình bày; nhật ký chạy ra ngoài OneDrive; G10 đòi nơi lưu dữ liệu trùng nơi đã khai với Hội đồng và nói rõ gói nộp Hội đồng chưa phải gói phát hành; Word xuất lại từ cùng nội dung giữ nguyên byte",
+ "tep": [
+  "app/utils/logging_config.py",
+  "config/dot_bien/bao-cao-luu-va-thuoc-do-20261223.json",
+  "tests/test_bao_cao_luu_khop_cham_song_20261223.py",
+  "tests/test_g10_noi_luu_khop_dmp_20261223.py",
+  "tests/test_md2docx_luu_on_dinh_20261223.py",
+  "tests/test_nhat_ky_ngoai_onedrive_va_o_kiem_20261223.py",
+  "tools/chay_xuyen_suot.py",
+  "tools/chuan_trinh_bay.py",
+  "tools/cong_song.py",
+  "tools/g10_quality_gate.py",
+  "tools/kiem_chi_tiet_he_nghien_cuu.py",
+  "tools/md2docx_vn.py",
+  "tools/run_g5_auto.py",
+  "tools/xac_nhan_lai_cong.py",
+  "tools/xuat_docx_chuan.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "91ba54d65aef907e68eec3e23c7efb06c1441120"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "5da8e7a2a8915b497135edfdcb6ef87c40497014"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "7995dc5e6ed4350c8a03b3fb5429874191f4c63a"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "4f3bdb707973ac6631ee2dcefbbbb85a3d8948b6"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "ca718b3825aca2c804201be09c636cb447f34dba"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

@@ -22,11 +22,14 @@ API chính:
 
 from __future__ import annotations
 
+import io
+import os
 import re
 
 # Windows: stdout mặc định cp1252 giết print() tiếng Việt — ép UTF-8 (chốt BH55/R4)
 import sys as _sys_r4
 import unicodedata
+import zipfile
 from pathlib import Path
 from typing import Dict, List, Optional, Sequence
 
@@ -1177,6 +1180,31 @@ def _them_anh(doc, tep: Path, chu_thay: str) -> None:
     p.add_run().add_picture(str(tep), width=Cm(rong))
 
 
+def _phan_docx(nguon) -> Optional[Dict[str, bytes]]:
+    try:
+        with zipfile.ZipFile(nguon) as z:
+            return {ten: z.read(ten) for ten in z.namelist()}
+    except (OSError, zipfile.BadZipFile, EOFError, KeyError):
+        return None
+
+
+def luu_on_dinh(doc, out_path) -> bool:
+    """Lưu .docx; nội dung y hệt tệp đang có thì giữ nguyên từng byte, chỉ cập nhật giờ tệp (kiểm Word cũ hơn .md theo
+    giờ này). python-docx đóng dấu giờ nén vào từng phần nên mỗi lượt chạy tự động từng làm đổi băm của đề cương nộp dù
+    không đổi một chữ (23/12/2026). Trả True khi thật sự ghi."""
+    import chuan_trinh_bay as _CTB
+
+    _CTB.lam_sach_tai_lieu(doc)
+    dem = io.BytesIO()
+    doc.save(dem)
+    out_path = Path(out_path)
+    if out_path.is_file() and _phan_docx(out_path) == _phan_docx(io.BytesIO(dem.getvalue())):
+        os.utime(out_path)
+        return False
+    out_path.write_bytes(dem.getvalue())
+    return True
+
+
 def markdown_to_docx(md_text: str, out_path, title_page: Optional[Dict] = None,
                      journal_profile: Optional[Dict] = None, khuon_bvqy175: bool = False):
     """Chuyển chuỗi Markdown -> .docx. Trả về Path đã lưu.
@@ -1397,8 +1425,7 @@ def markdown_to_docx(md_text: str, out_path, title_page: Optional[Dict] = None,
     import chuan_trinh_bay as _CTB
     if khuon_bvqy175:
         _CTB.ngat_trang_vao_doan(doc)  # không để trang trắng trước phụ lục
-    _CTB.lam_sach_tai_lieu(doc)
-    doc.save(str(out_path))
+    luu_on_dinh(doc, out_path)  # cửa ra: làm sạch theo chuẩn trình bày rồi lưu
     if _glyph_canh_bao:
         import sys
         chi_tiet = ", ".join(f"{c!r} (U+{ord(c):04X}) x{n}"

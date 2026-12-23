@@ -851,6 +851,16 @@ def _mien_chuan_moi(artifact_paths: Mapping[str, Path], meta: Mapping[str, Any])
             f"chuẩn {QUALITY_CONTRACT_VERSION} — và không mở bởi CAPA")
 
 
+def _goi_y_loai_cau_hoi(topic: Any) -> str:
+    """Câu máy đề xuất loại câu hỏi/thiết kế từ TÊN đề tài (23/12/2026) — «» khi tên không cho căn cứ.
+
+    Chỉ là chữ trong dòng hành động để PI chốt nhanh, không ghi vào study_meta."""
+    import run_g1_auto as RG1  # noqa: PLC0415 — nạp muộn: chỉ cần khi PI chưa chốt loại câu hỏi
+
+    cau = RG1.de_xuat_tu_ten(str(topic or ""))
+    return f" {cau}" if cau else ""
+
+
 def evaluate_g0_quality(
     *,
     checkpoint: Mapping[str, Any],
@@ -1151,7 +1161,8 @@ def evaluate_g0_quality(
         f"question_type={qtype or 'thiếu'}" + (f" (chuẩn hoá: {qtype_canon})" if qtype_canon else "")
         + (" — «sr» là THIẾT KẾ, không phải loại câu hỏi" if qtype_canon == "sr" else ""),
         "Điền question_type: treatment (≡ therapy)/diagnosis/prognosis/harm/descriptive/qualitative/prediction_model/"
-        "economic (kinh tế y tế — CHEERS 2022)/measurement (thuộc tính đo lường — COSMIN)/screening (sàng lọc).",
+        "economic (kinh tế y tế — CHEERS 2022)/measurement (thuộc tính đo lường — COSMIN)/screening (sàng lọc)."
+        + ("" if qtype_ok else _goi_y_loai_cau_hoi(checkpoint.get("topic"))),
     ))
 
     finer_keys = ("finer_feasible", "finer_interesting", "finer_novel",

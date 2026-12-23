@@ -8,7 +8,7 @@ path,sha256,size_bytes
 
 .claude/agents/cap-nhat-guideline.md,a2f237d7ccd72ae8ed628790b433d9ceb1e5ff4cca02c85a8fc6d5bf870e5680,25319
 
-.claude/agents/cau-hoi-nghien-cuu.md,8f35e54d2a1acf4013f6e41b4f74c9a5377c02128654944ed6f402601e3e8a43,37849
+.claude/agents/cau-hoi-nghien-cuu.md,92791b0c539be3c868ca30776e7e305f7b3f8c68516ae25dce1444f59bf94d00,38273
 
 .claude/agents/cham-soc-giam-nhe.md,3db3eb377542cffaffce4e6338aa4362e56db56265da37c87060b9cc24836eb9,30184
 
@@ -116,7 +116,7 @@ path,sha256,size_bytes
 
 .claude/agents/theo-doi-benh-man.md,c24609e03deef88cf345d3de0d4121ec7c2b636526574034702b808ca305e2e4,25915
 
-.claude/agents/thiet-ke-nghien-cuu.md,d6bc6f9aaf46fb0d0cbffc1c27c3089a59c7c17e0bebe54b1e2c36f77681d789,173309
+.claude/agents/thiet-ke-nghien-cuu.md,6c01d8c2e7f3f9865e4a98f2d62bf4580a3b09bacaf27bfbf3406c8e1e19b15f,174303
 
 .claude/agents/thong-ke-vien-phan-bien.md,e08b7a746e71fe51409a11baff501cffe8b048655449e5b7fa155aac4cbae5b5,31616
 

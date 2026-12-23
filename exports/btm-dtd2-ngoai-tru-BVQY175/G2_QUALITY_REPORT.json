@@ -2,9 +2,9 @@
   "contract_version": "G2-2026.1",
   "study": "btm-dtd2-ngoai-tru-BVQY175",
   "gate": "G2",
-  "status": "DRAFT_NEEDS_HUMAN_COMPLETION",
+  "status": "READY_FOR_IRB_SUBMISSION",
   "package_checks_passed": true,
-  "package_ready_for_submission": false,
+  "package_ready_for_submission": true,
   "human_approval_complete": false,
   "automatic_criteria": [
     {
@@ -17,8 +17,8 @@
     {
       "id": "G2-AUTO-02",
       "label": "G1 đã được PI/methodologist xác nhận (chấm sống)",
-      "status": "REVIEW",
-      "evidence": "G1 chấm sống=DRAFT_READY_NEEDS_HUMAN_REVIEW",
+      "status": "PASS",
+      "evidence": "G1 chấm sống=PASS_G1_CONFIRMED",
       "action": "Hoàn tất xác nhận phương pháp G1; có thể soạn G2 song song nhưng chưa khóa."
     },
     {
@@ -151,7 +151,6 @@
   ],
   "post_study_placeholders": [],
   "pending_actions": [
-    "Hoàn tất xác nhận phương pháp G1; có thể soạn G2 song song nhưng chưa khóa.",
     "Hội đồng/đầu mối được ủy quyền ghi quyết định bằng approve_gate.py.",
     "Người có thẩm quyền IRB tự ký; agent không được chạy lệnh phê duyệt."
   ],
@@ -197,6 +196,31 @@
       "standard": "Luật 91/2025/QH15 và Nghị định 356/2025/NĐ-CP",
       "scope": "Bảo vệ dữ liệu cá nhân tại Việt Nam",
       "url": "https://vanban.chinhphu.vn/?classid=1&docid=214590&pageid=27160&typegroup="
+    },
+    {
+      "standard": "Luật Khám bệnh, chữa bệnh số 15/2023/QH15",
+      "scope": "Khai thác hồ sơ bệnh án cho nghiên cứu khi cơ sở đồng ý, giữ bí mật, dùng đúng mục đích đã đề nghị — Luật Khám bệnh, chữa bệnh số 15/2023/QH15, Điều 69 khoản 3 điểm a; khoản 4 điểm b; khoản 5",
+      "url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/3/26-vbhn-vpqh.pdf"
+    },
+    {
+      "standard": "Luật số 112/2025/QH15 (Luật Quy hoạch — sửa đổi Luật Khám bệnh, chữa bệnh số 15/2023/QH15)",
+      "scope": "Cách dẫn Luật Khám bệnh, chữa bệnh từ 01/03/2026 (Điều 5 thay một cụm từ)",
+      "url": "https://vanban.chinhphu.vn/?pageid=27160&docid=216547"
+    },
+    {
+      "standard": "Luật số 113/2025/QH15 (Luật Dân số — sửa đổi Luật Khám bệnh, chữa bệnh số 15/2023/QH15)",
+      "scope": "Cách dẫn Luật Khám bệnh, chữa bệnh từ 01/07/2026 (Điều 34 thêm một điểm)",
+      "url": "https://vanban.chinhphu.vn/?pageid=27160&docid=216497"
+    },
+    {
+      "standard": "Luật số 54/2026/QH16 (sửa đổi Luật Khám bệnh, chữa bệnh số 15/2023/QH15)",
+      "scope": "Cách dẫn Luật Khám bệnh, chữa bệnh trong hồ sơ của đề tài còn hoạt động từ 01/03/2027",
+      "url": "https://vanban.chinhphu.vn/?pageid=27160&docid=220667"
+    },
+    {
+      "standard": "Nghị định 330/2026/NĐ-CP",
+      "scope": "Hành vi về dữ liệu cá nhân bị xử phạt — danh sách rà hồ sơ đạo đức và kế hoạch dữ liệu",
+      "url": "https://vanban.chinhphu.vn/?pageid=27160&docid=219266"
     },
     {
       "standard": "ICMJE Recommendations (Updated January 2026)",

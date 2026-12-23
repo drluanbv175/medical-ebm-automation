@@ -1,7 +1,7 @@
 {
   "gate": "G4",
   "study": "hai-long-benh-nhan-C1a-BVQY175",
-  "run_date": "2026-12-03",
+  "run_date": "2026-12-23",
   "g4_status": "PENDING — CHỜ BÁC SĨ KÝ SAP",
   "g4_sap_version": "1.0",
   "g4_lock_date": null,
@@ -11,10 +11,10 @@
   "design_code": "cross_sectional",
   "reporting_standard": "STROBE + CROSS + RECORD",
   "loai_muc_12": "chinh_xac",
-  "g3_trang_thai_luc_sinh": "DRAFT_NEEDS_HUMAN_PARAMETERS",
+  "g3_trang_thai_luc_sinh": "PASS_G3_CONFIRMED",
   "guardrail": "✅ PASS",
   "pending_doctor_actions": [
-    "Điền mọi ô [CẦN…] ở mục bắt buộc §1/§2/§4/§5/§9/§10 và chứng chỉ khoá (Phần 5); không xoá mục bắt buộc",
+    "Điền mọi ô [CẦN…] ở mục bắt buộc §1/§2/§4/§5/§9/§10/§19 và chứng chỉ khoá (Phần 5); không xoá mục bắt buộc",
     "Điền xong thì chạy python3 tools/hop_dong_sap.py ghi --study hai-long-benh-nhan-C1a-BVQY175 (hợp đồng SAP máy đọc + băm vào chứng chỉ khoá — G6/G7 đọc hợp đồng này)",
     "Xử lý các mục REVIEW/BLOCK của python3 tools/g4_quality_gate.py (G3 phải PASS_G3_CONFIRMED)",
     "Thống kê viên/PI ghi gate_params.G4 (EPV/VIF, cơ chế dữ liệu thiếu, nhóm nhỏ tiền định, reviewed_by_role, reviewed_at ISO, dau_van_tay_chot theo dấu bộ chấm in)",
@@ -25,7 +25,7 @@
   "sinh_lai": {
     "giu_ban_bien_tap": true,
     "trang_thai_dau": "KHONG_CO_DAU",
-    "ly_do": "chưa có dấu bản máy sinh (hồ sơ sinh trước 14/11/2026) và bản đang có ít ô trống hơn bản máy sắp sinh (4 vs 18 nhãn [CẦN...]) — coi như đã biên tập",
+    "ly_do": "chưa có dấu bản máy sinh (hồ sơ sinh trước 14/11/2026) và bản đang có ít ô trống hơn bản máy sắp sinh (3 vs 31 nhãn [CẦN...]) — coi như đã biên tập",
     "dau_vao_doi": "",
     "dau_vao_hien_hanh": {
       "design_code": "cross_sectional",
@@ -163,7 +163,7 @@
         "id": "G4-HUMAN-01",
         "label": "Sổ cái có phê duyệt G4 hợp lệ đúng vai trò thống kê/PI",
         "status": "REVIEW",
-        "evidence": "NỘI DUNG ĐÃ ĐỔI SAU KHI DUYỆT — G4_A5_SAP_FINAL_hai-long-benh-nhan-C1a-BVQY175.md hiện có hash bc2230e5f1d9… nhưng bản duyệt gắn với d854c16f5314…. Phải trình lại bản đã sửa cho người duyệt.",
+        "evidence": "NỘI DUNG ĐÃ ĐỔI SAU KHI DUYỆT — G4_A5_SAP_FINAL_hai-long-benh-nhan-C1a-BVQY175.md hiện có hash 022d72f9bd81… nhưng bản duyệt gắn với d854c16f5314…. Phải trình lại bản đã sửa cho người duyệt.",
         "action": "Thống kê viên/PI tự ký: approve_gate.py --gate G4 --reviewer-role METHODS_STATISTICS_REVIEWER / BIOSTATISTICIAN / STATISTICIAN HOẶC PI / PI_PROJECT_OWNER / PRINCIPAL_INVESTIGATOR"
       },
       {
@@ -211,13 +211,14 @@
       {
         "id": "G4-HUMAN-08",
         "label": "Xác nhận G4 của thống kê viên/PI gắn đúng nội dung SAP hiện tại (dấu vân tay)",
-        "status": "PASS",
-        "evidence": "xác nhận gắn đúng nội dung hiện tại",
-        "action": "Sau khi đọc lại SAP, ghi gate_params.G4.dau_van_tay_chot=\"7164e3db53eb825f\" (dấu nội dung PHẦN 3 hiện tại) cùng reviewed_at dạng ISO-8601; sửa SAP sau đó phải xác nhận lại."
+        "status": "REVIEW",
+        "evidence": "nội dung đã đổi sau khi xác nhận (dấu lúc xác nhận 7164e3db53eb825f ≠ hiện tại 47354598db6acbfd) — chủ nhiệm đọc lại rồi xác nhận lại",
+        "action": "Sau khi đọc lại SAP, ghi gate_params.G4.dau_van_tay_chot=\"47354598db6acbfd\" (dấu nội dung PHẦN 3 hiện tại) cùng reviewed_at dạng ISO-8601; sửa SAP sau đó phải xác nhận lại."
       }
     ],
     "pending_actions": [
-      "Thống kê viên/PI tự ký: approve_gate.py --gate G4 --reviewer-role METHODS_STATISTICS_REVIEWER / BIOSTATISTICIAN / STATISTICIAN HOẶC PI / PI_PROJECT_OWNER / PRINCIPAL_INVESTIGATOR"
+      "Thống kê viên/PI tự ký: approve_gate.py --gate G4 --reviewer-role METHODS_STATISTICS_REVIEWER / BIOSTATISTICIAN / STATISTICIAN HOẶC PI / PI_PROJECT_OWNER / PRINCIPAL_INVESTIGATOR",
+      "Sau khi đọc lại SAP, ghi gate_params.G4.dau_van_tay_chot=\"47354598db6acbfd\" (dấu nội dung PHẦN 3 hiện tại) cùng reviewed_at dạng ISO-8601; sửa SAP sau đó phải xác nhận lại."
     ],
     "standards_basis": [
       {
