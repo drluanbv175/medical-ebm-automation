@@ -359,6 +359,7 @@ def _dac_ta(d: Path, phan_tich: list) -> dict:
 CHINH = {"id": "chinh", "vai": "chinh", "sap_muc": "§4", "mo_ta": "thứ tự",
          "tham_so": {"outcome": "g1", "group": "cho", "covariates": ["kg", "hen"],
                      "hiep_bien_phan_loai": ["kg", "hen"], "outcome_type": "ordinal", "cot_cum": "ban",
+                     "don_vi_phoi_nhiem": 1,
                      "bien_thua": {"bien": ["hen"], "toi_thieu": 20}}}
 BANG = {"id": "bang", "vai": "mo_ta", "sap_muc": "§3", "mo_ta": "phân bố G1",
         "tham_so": {"loai_bo_sung": "bang_cheo", "cau_hinh": {"hang": "g1"}}}
@@ -449,7 +450,8 @@ def test_chay_quy_tac_epv_doi_bien_truoc_khi_chay(tmp_path, monkeypatch):
     _SC4.ghi(d)
     t = {"id": "chinh", "vai": "chinh", "sap_muc": "§4", "mo_ta": "poisson",
          "tham_so": {"outcome": "nhi", "group": "cho", "covariates": ["kg", "hen"], "hiep_bien_phan_loai": ["kg"],
-                     "outcome_type": "poisson_pr", "quy_tac_epv": {"nguong": 1e6, "buoc": [{"bo": ["hen"]}]}}}
+                     "don_vi_phoi_nhiem": 1, "outcome_type": "poisson_pr",
+                     "quy_tac_epv": {"nguong": 1e6, "buoc": [{"bo": ["hen"]}]}}}
     df = pd.read_csv(d / "05_clean_locked" / "k.csv")
     df["nhi"] = (df["g1"] >= 4).astype(int)
     k = d / "05_clean_locked" / "k.csv"

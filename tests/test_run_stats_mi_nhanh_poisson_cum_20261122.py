@@ -251,6 +251,7 @@ def test_main_noi_ke_hoach_gan_theo_nhanh(tmp_path, monkeypatch):
     monkeypatch.setattr(RSA, "_require_locked_analysis_dataset", lambda study, _d: man)
     monkeypatch.setattr(sys, "argv", ["run_stats_analysis.py", "--data", str(k), "--study", "NH", "--gate", "G6",
                                       "--n-imputations", "3", "--outcome", "y", "--group", "tuoi",
+                                      "--don-vi-phoi-nhiem", "1",
                                       "--covariates", "hba1c_3muc", "--outcome-type", "poisson_pr",
                                       "--hiep-bien-phan-loai", "hba1c_3muc"])
     np.random.seed(9)

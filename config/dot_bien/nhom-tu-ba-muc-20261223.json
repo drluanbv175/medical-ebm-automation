@@ -1,0 +1,285 @@
+{
+  "ghi_chu": "23/12/2026 — biến nhóm và hiệp biến mã số nhiều mức phải khai là phân loại hay là số: luật khai báo, bộ máy từng họ mô hình, kiểm định chung, chỉ mục, cổng G6-AUTO-09/13, cầu nối SPSS/R, bảng và hình G7. Mỗi luật một đột biến.",
+  "dot_bien": [
+    {
+      "ma": "NBM-NHOM-BA-MUC",
+      "chot": "[biến mã số nhiều mức 23/12] biến nhóm ba mức chưa khai mà lọt ⇒ đỏ",
+      "tep": "tools/nhom_nhieu_muc.py",
+      "cu": "    return len(muc) >= 3 or (len(muc) == 2",
+      "moi": "    return len(muc) >= 4 or (len(muc) == 2",
+      "test": "tests/test_nhom_ba_muc_quy_tac_20261223.py"
+    },
+    {
+      "ma": "NBM-HAI-MA-ROI",
+      "chot": "[biến mã số nhiều mức 23/12] hai mã 0/2 chưa khai (tỷ số «mỗi đơn vị» là căn bậc hai) mà lọt ⇒ đỏ",
+      "tep": "tools/nhom_nhieu_muc.py",
+      "cu": "not math.isclose(muc[1] - muc[0], 1.0))",
+      "moi": "False)",
+      "test": "tests/test_nhom_ba_muc_quy_tac_20261223.py"
+    },
+    {
+      "ma": "NBM-KHAI-TRAI",
+      "chot": "[biến mã số nhiều mức 23/12] vừa khai phân loại vừa khai đơn vị mà không báo ⇒ đỏ",
+      "tep": "tools/nhom_nhieu_muc.py",
+      "cu": "    if kieu_nhom == \"phan_loai\" and don_vi:",
+      "moi": "    if False:",
+      "test": "tests/test_nhom_ba_muc_quy_tac_20261223.py"
+    },
+    {
+      "ma": "NBM-HIEP-BIEN-SAN",
+      "chot": "[biến mã số nhiều mức 23/12] hiệp biến mã số ba mức chưa khai mà lọt ⇒ đỏ",
+      "tep": "tools/nhom_nhieu_muc.py",
+      "cu": "MUC_HIEP_BIEN = (3, 10)",
+      "moi": "MUC_HIEP_BIEN = (4, 10)",
+      "test": "tests/test_nhom_ba_muc_quy_tac_20261223.py"
+    },
+    {
+      "ma": "NBM-HIEP-BIEN-TRAN",
+      "chot": "[biến mã số nhiều mức 23/12] biến đếm mười một mức bị coi là mã lựa chọn ⇒ đỏ",
+      "tep": "tools/nhom_nhieu_muc.py",
+      "cu": "<= len(muc) <= MUC_HIEP_BIEN[1]",
+      "moi": "<= len(muc) <= 99",
+      "test": "tests/test_nhom_ba_muc_quy_tac_20261223.py"
+    },
+    {
+      "ma": "NBM-SAP-XU-HUONG",
+      "chot": "[biến mã số nhiều mức 23/12] khai xu hướng tuyến tính mà SAP không viết ⇒ đỏ",
+      "tep": "tools/nhom_nhieu_muc.py",
+      "cu": "    if kieu == \"xu_huong\" and not sap_xu_huong(dong, nhom):",
+      "moi": "    if False:",
+      "test": "tests/test_nhom_ba_muc_quy_tac_20261223.py"
+    },
+    {
+      "ma": "NBM-XU-HUONG-PHU-DINH",
+      "chot": "[biến mã số nhiều mức 23/12] câu SAP «không kiểm xu hướng» đọc thành khẳng định ⇒ đỏ",
+      "tep": "tools/nhom_nhieu_muc.py",
+      "cu": "    return any(not HD.bi_phu_dinh(c, m.start()) for c in",
+      "moi": "    return any(True for c in",
+      "test": "tests/test_nhom_ba_muc_quy_tac_20261223.py"
+    },
+    {
+      "ma": "NBM-DAC-TA-NHOM",
+      "chot": "[biến mã số nhiều mức 23/12] lớp kiểm đặc tả bỏ qua biến nhóm ba mức chưa khai ⇒ đỏ",
+      "tep": "tools/nhom_nhieu_muc.py",
+      "cu": "or k in (1, 2) or _trong_loc(ts.get(\"loc\"), nhom):",
+      "moi": "or True:",
+      "test": "tests/test_nhom_ba_muc_quy_tac_20261223.py"
+    },
+    {
+      "ma": "NBM-DAC-TA-HIEP-BIEN",
+      "chot": "[biến mã số nhiều mức 23/12] lớp kiểm đặc tả bỏ qua hiệp biến phân loại chưa khai ⇒ đỏ",
+      "tep": "tools/nhom_nhieu_muc.py",
+      "cu": "        elif la_phan_loai_nhieu_muc(loai, c):",
+      "moi": "        elif False:",
+      "test": "tests/test_nhom_ba_muc_quy_tac_20261223.py"
+    },
+    {
+      "ma": "NBM-DAC-TA-SO-TRAI-SAP",
+      "chot": "[biến mã số nhiều mức 23/12] khai hiệp biến dạng số trong khi SAP đếm từ hai tham số ⇒ đỏ",
+      "tep": "tools/nhom_nhieu_muc.py",
+      "cu": "            if sap is False:",
+      "moi": "            if False:",
+      "test": "tests/test_nhom_ba_muc_quy_tac_20261223.py"
+    },
+    {
+      "ma": "NBM-DAC-TA-BO-SUNG",
+      "chot": "[biến mã số nhiều mức 23/12] phân tích bổ sung không phải khai kiểu biến ⇒ đỏ",
+      "tep": "tools/nhom_nhieu_muc.py",
+      "cu": "        if ts.get(\"loai_bo_sung\"):",
+      "moi": "        if False:",
+      "test": "tests/test_nhom_ba_muc_quy_tac_20261223.py"
+    },
+    {
+      "ma": "NBM-MA-TRAN-THANG",
+      "chot": "[biến mã số nhiều mức 23/12] ô nhập số nguyên làm biến thứ bậc của ma trận thành «số» ⇒ đỏ",
+      "tep": "tools/nhom_nhieu_muc.py",
+      "cu": "(ten not in ra or (ra[ten] == 0 and v != 0))",
+      "moi": "ten not in ra",
+      "test": "tests/test_nhom_ba_muc_quy_tac_20261223.py"
+    },
+    {
+      "ma": "NBM-TOM-TAT-CU",
+      "chot": "[biến mã số nhiều mức 23/12] kết quả cũ thiếu khai kiểu biến nhóm không bị bắt ⇒ đỏ",
+      "tep": "tools/nhom_nhieu_muc.py",
+      "cu": "    return (False if k is not None else None,",
+      "moi": "    return (None,",
+      "test": "tests/test_nhom_ba_muc_quy_tac_20261223.py"
+    },
+    {
+      "ma": "NBM-WALD-F",
+      "chot": "[biến mã số nhiều mức 23/12] thống kê F không chia cho số hệ số nhóm ⇒ đỏ",
+      "tep": "tools/nhom_nhieu_muc.py",
+      "cu": "\"F\", w / q, q, float(",
+      "moi": "\"F\", w, q, float(",
+      "test": "tests/test_nhom_ba_muc_quy_tac_20261223.py"
+    },
+    {
+      "ma": "NBM-D1-TRAN-CUM",
+      "chot": "[biến mã số nhiều mức 23/12] gán đa trị theo cụm không chặn bậc tự do mẫu ở G − 1 ⇒ đỏ",
+      "tep": "tools/nhom_nhieu_muc.py",
+      "cu": "        nu = min(nu, float(tran_bac_tu_do))",
+      "moi": "        nu = nu",
+      "test": "tests/test_nhom_ba_muc_quy_tac_20261223.py"
+    },
+    {
+      "ma": "NBM-D1-PHUONG-SAI-GIUA",
+      "chot": "[biến mã số nhiều mức 23/12] D1 bỏ phương sai giữa các bộ gán ⇒ đỏ",
+      "tep": "tools/nhom_nhieu_muc.py",
+      "cu": "    F = float(tb @ U_nghich @ tb) / (q * (1 + r))",
+      "moi": "    F = float(tb @ U_nghich @ tb) / q",
+      "test": "tests/test_nhom_ba_muc_20261223.py::test_gan_da_tri_kiem_dinh_chung_d1_dung_so_r"
+    },
+    {
+      "ma": "NBM-MAY-DUNG",
+      "chot": "[biến mã số nhiều mức 23/12] bộ máy gặp nhóm/hiệp biến chưa khai mà vẫn chạy ⇒ đỏ",
+      "tep": "tools/run_stats_analysis.py",
+      "cu": "        if any(loi_khai):",
+      "moi": "        if False:",
+      "test": "tests/test_nhom_ba_muc_20261223.py::test_chay_truc_tiep_ma_so_ba_muc_chua_khai_thi_dung"
+    },
+    {
+      "ma": "NBM-MAY-HIEP-BIEN-SO",
+      "chot": "[biến mã số nhiều mức 23/12] khai hiệp biến dạng số không tới bộ máy ⇒ đỏ",
+      "tep": "tools/run_stats_analysis.py",
+      "cu": "[c.strip() for c in args.hiep_bien_phan_loai.split(\",\")], cot_hb_so))]",
+      "moi": "[c.strip() for c in args.hiep_bien_phan_loai.split(\",\")], []))]",
+      "test": "tests/test_nhom_ba_muc_20261223.py::test_hiep_bien_khai_mot_trong_hai_thi_chay"
+    },
+    {
+      "ma": "NBM-COX-PHAN-LOAI",
+      "chot": "[biến mã số nhiều mức 23/12] khai phân loại mà Cox vẫn khớp một cột mã nhóm ⇒ đỏ",
+      "tep": "tools/run_stats_analysis.py",
+      "cu": "    chung_nhom = bool(cox_nhieu_nhanh or nhom_phan_loai)",
+      "moi": "    chung_nhom = bool(cox_nhieu_nhanh)",
+      "test": "tests/test_nhom_ba_muc_20261223.py::test_cox_khai_phan_loai_la_mot_mo_hinh_chung"
+    },
+    {
+      "ma": "NBM-FIRTH-CHUNG",
+      "chot": "[biến mã số nhiều mức 23/12] kiểm định chung Firth cố định thiếu hệ số nhóm ⇒ đỏ",
+      "tep": "tools/run_stats_analysis.py",
+      "cu": "kd = NM.ty_so_hop_ly(l_max, _firth_toi_uu(X, y, co_dinh, b)[1], len(co_dinh)",
+      "moi": "kd = NM.ty_so_hop_ly(l_max, _firth_toi_uu(X, y, dict(list(co_dinh.items())[:1]), b)[1], len(co_dinh)",
+      "test": "tests/test_nhom_ba_muc_20261223.py::test_tung_ho_mo_hinh_bao_tung_cap_va_kiem_dinh_chung_dung_so_r"
+    },
+    {
+      "ma": "NBM-POISSON-CHUNG",
+      "chot": "[biến mã số nhiều mức 23/12] kiểm định chung Poisson lấy nhầm mô hình thô ⇒ đỏ",
+      "tep": "tools/run_stats_analysis.py",
+      "cu": "out[\"results\"], kd_nhom[-1])",
+      "moi": "out[\"results\"], kd_nhom[0])",
+      "test": "tests/test_nhom_ba_muc_20261223.py::test_tung_ho_mo_hinh_bao_tung_cap_va_kiem_dinh_chung_dung_so_r"
+    },
+    {
+      "ma": "NBM-DL-THU-TU",
+      "chot": "[biến mã số nhiều mức 23/12] dòng lệnh không đưa khai báo phân loại vào hồi quy thứ tự ⇒ đỏ",
+      "tep": "tools/run_stats_analysis.py",
+      "cu": "xu_ly_gia_dinh_cli(args.xu_ly_gia_dinh), nhom_gia=nhom_gia)",
+      "moi": "xu_ly_gia_dinh_cli(args.xu_ly_gia_dinh))",
+      "test": "tests/test_nhom_ba_muc_20261223.py::test_dong_lenh_dua_khai_bao_phan_loai_toi_moi_ho_mo_hinh"
+    },
+    {
+      "ma": "NBM-DL-OLS",
+      "chot": "[biến mã số nhiều mức 23/12] dòng lệnh không đưa khai báo phân loại vào OLS nhạy cảm ⇒ đỏ",
+      "tep": "tools/run_stats_analysis.py",
+      "cu": "covariates_mh, cot_cum, nhom_gia=nhom_gia)\n",
+      "moi": "covariates_mh, cot_cum)\n",
+      "test": "tests/test_nhom_ba_muc_20261223.py::test_dong_lenh_dua_khai_bao_phan_loai_toi_moi_ho_mo_hinh"
+    },
+    {
+      "ma": "NBM-DL-GHEP",
+      "chot": "[biến mã số nhiều mức 23/12] dòng lệnh không đưa khai báo phân loại vào logistic có điều kiện ⇒ đỏ",
+      "tep": "tools/run_stats_analysis.py",
+      "cu": "covariates_mh, bo_ghep, nhom_gia=nhom_gia)",
+      "moi": "covariates_mh, bo_ghep)",
+      "test": "tests/test_nhom_ba_muc_20261223.py::test_dong_lenh_dua_khai_bao_phan_loai_toi_moi_ho_mo_hinh"
+    },
+    {
+      "ma": "NBM-DL-COX",
+      "chot": "[biến mã số nhiều mức 23/12] dòng lệnh không đưa khai báo phân loại vào Cox ⇒ đỏ",
+      "tep": "tools/run_stats_analysis.py",
+      "cu": ", nhom_phan_loai=args.kieu_nhom == \"phan_loai\")",
+      "moi": ")",
+      "test": "tests/test_nhom_ba_muc_20261223.py::test_khai_phan_loai_qua_dong_lenh_vao_tom_tat_bang_in_va_script_r"
+    },
+    {
+      "ma": "NBM-KIEM-GOI",
+      "chot": "[biến mã số nhiều mức 23/12] `chay_sap_g6 kiem` không cộng lỗi khai kiểu biến ⇒ đỏ",
+      "tep": "tools/chay_sap_g6.py",
+      "cu": "    loi += loi_ma\n",
+      "moi": "    loi += []\n",
+      "test": "tests/test_nhom_ba_muc_quy_tac_20261223.py"
+    },
+    {
+      "ma": "NBM-CHI-MUC-P-CHUNG",
+      "chot": "[biến mã số nhiều mức 23/12] p của phân tích lấy từ cặp nhóm thay vì kiểm định chung ⇒ đỏ",
+      "tep": "tools/chay_sap_g6.py",
+      "cu": "    if isinstance(u.get(\"nhom_cap\"), dict):\n        return float",
+      "moi": "    if False:\n        return float",
+      "test": "tests/test_nhom_ba_muc_quy_tac_20261223.py"
+    },
+    {
+      "ma": "NBM-CHI-MUC-GAN",
+      "chot": "[biến mã số nhiều mức 23/12] khai gán đa trị mà chỉ mục vẫn lấy số ca đầy đủ ⇒ đỏ",
+      "tep": "tools/chay_sap_g6.py",
+      "cu": "            ra |= rut(mi[NM.KHOA]) | {\"gan_da_tri\"",
+      "moi": "            ra |= {\"gan_da_tri\"",
+      "test": "tests/test_nhom_ba_muc_quy_tac_20261223.py"
+    },
+    {
+      "ma": "NBM-CHI-MUC-CAP-DAU",
+      "chot": "[biến mã số nhiều mức 23/12] cặp nhóm đầu tiên bị chép làm ước lượng của cả biến ⇒ đỏ",
+      "tep": "tools/chay_sap_g6.py",
+      "cu": "        if mv.get(NM.KHOA):  # nhóm phân loại",
+      "moi": "        if False:  # nhóm phân loại",
+      "test": "tests/test_nhom_ba_muc_quy_tac_20261223.py"
+    },
+    {
+      "ma": "NBM-CONG-09",
+      "chot": "[biến mã số nhiều mức 23/12] cổng G6-AUTO-09 nhận kết quả cũ thiếu khai ⇒ đỏ",
+      "tep": "tools/g6_quality_gate.py",
+      "cu": "    if khai_nhom and khai_nhom[0] is False:",
+      "moi": "    if False:",
+      "test": "tests/test_nhom_ba_muc_quy_tac_20261223.py"
+    },
+    {
+      "ma": "NBM-CONG-13",
+      "chot": "[biến mã số nhiều mức 23/12] cổng G6-AUTO-13 nhận kết quả cũ của từng phân tích ⇒ đỏ",
+      "tep": "tools/g6_quality_gate.py",
+      "cu": "    if thieu_khai:",
+      "moi": "    if False:",
+      "test": "tests/test_nhom_ba_muc_quy_tac_20261223.py"
+    },
+    {
+      "ma": "NBM-SPSS-TY-LE-ODDS",
+      "chot": "[biến mã số nhiều mức 23/12] khối giả định tỷ lệ odds của SPSS đưa mã nhóm vào như một số ⇒ đỏ",
+      "tep": "tools/cau_noi_spss.py",
+      "cu": "    pred = (nhom_mh if g else []) + cov\n",
+      "moi": "    pred = ([g] if g else []) + cov\n",
+      "test": "tests/test_nhom_ba_muc_quy_tac_20261223.py"
+    },
+    {
+      "ma": "NBM-R-KIEM-CHUNG",
+      "chot": "[biến mã số nhiều mức 23/12] R lệch kiểm định chung mà không ra dòng đối chiếu ⇒ đỏ",
+      "tep": "tools/cau_noi_r.py",
+      "cu": "    if not kd and not r:\n        return []\n    ten = f\"{ten_mh} — kiểm",
+      "moi": "    if True:\n        return []\n    ten = f\"{ten_mh} — kiểm",
+      "test": "tests/test_nhom_ba_muc_quy_tac_20261223.py"
+    },
+    {
+      "ma": "NBM-HINH-CAP",
+      "chot": "[biến mã số nhiều mức 23/12] forest G7 bỏ các cặp nhóm của biến phân loại ⇒ đỏ",
+      "tep": "tools/hinh_g6.py",
+      "cu": "            for c in khoi.get(\"cap\") or []:\n                _them((nc",
+      "moi": "            for c in []:\n                _them((nc",
+      "test": "tests/test_nhom_ba_muc_quy_tac_20261223.py"
+    },
+    {
+      "ma": "NBM-G7-CHUNG",
+      "chot": "[biến mã số nhiều mức 23/12] bảng G7 không in nhóm tham chiếu và kiểm định chung ⇒ đỏ",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "_ghi_chu_bang_mo_hinh_g6(kq) + _dong_nhom_phan_loai_g7(mh.get(\"nhom_phan_loai\"))",
+      "moi": "_ghi_chu_bang_mo_hinh_g6(kq)",
+      "test": "tests/test_nhom_ba_muc_quy_tac_20261223.py"
+    }
+  ]
+}
