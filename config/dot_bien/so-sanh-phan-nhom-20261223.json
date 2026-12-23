@@ -109,8 +109,8 @@
    "ma": "SPN-G7-THIEU-KHOI",
    "chot": "[So sánh phân nhóm 23/12] bản thảo thiếu khối so sánh mà cổng G7 không chặn",
    "tep": "tools/g7_quality_gate.py",
-   "cu": "                        doi_chieu_so_sanh_phan_nhom_g6(out_dir, manuscript_text))",
-   "moi": "                        None)",
+   "cu": "                        doi_chieu_so_sanh_phan_nhom_g6(out_dir, manuscript_text),",
+   "moi": "                        None,",
    "test": "tests/test_so_sanh_phan_nhom_20261223.py::test_ban_thao_co_phep_so_sanh_va_cong_g7_doi_chieu"
   },
   {

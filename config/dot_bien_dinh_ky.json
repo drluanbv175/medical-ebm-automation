@@ -10941,8 +10941,8 @@
    "ma": "G6K-A05-02",
    "chot": "[khoá hệ G6] A05: phán quyết False không được đổi thành None — nhánh «chưa đối chiếu được nhóm con SAP §7 — hợp đồng SAP máy đọc k…»",
    "tep": "tools/g6_quality_gate.py",
-   "cu": "        add(\"G6-AUTO-05\", False,",
-   "moi": "        add(\"G6-AUTO-05\", None,",
+   "cu": "        add(\"G6-AUTO-05\", False,\n",
+   "moi": "        add(\"G6-AUTO-05\", None,\n",
    "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
   },
   {
