@@ -513,17 +513,40 @@ gop_rubin <- function(Q, U, df_t = Inf) {
        suy_luan = if (is.finite(df_t)) "t(G-1)" else "z")
 }
 # <<< ham-kiem-thu
-vc_cum <- function(fit, cum) sandwich::vcovCL(fit, cluster = cum, type = "HC1", cadjust = TRUE)
-df_cum <- function(cum) max(length(unique(cum)) - 1, 1)  # suy luận t(G−1) như Python (use_t=True, N11)
+# 23/12/2026 — quy tắc cụm `luon_theo_cum` của SAP (CUM_DEM_CO_MA): người thiếu mã là cụm một người khi cộng sandwich,
+# còn hệ số mẫu nhỏ và bậc tự do đếm theo G = số cụm CÓ MÃ: nhân [G/(G−1)] ÷ [Ga/(Ga−1)] (Ga = mọi cụm). G < 2 ⇒ không
+# ước lượng được phương sai: trả NA (chỉ báo ước lượng điểm).
+if (!exists("CUM_DEM_CO_MA")) CUM_DEM_CO_MA <- FALSE
+so_cum_ma <- function(cum) {
+  u <- unique(as.character(cum))
+  c(co_ma = sum(!startsWith(u, "thieu_ma_")), moi = length(u))
+}
+vc_cum <- function(fit, cum) {
+  if (!isTRUE(CUM_DEM_CO_MA)) return(sandwich::vcovCL(fit, cluster = cum, type = "HC1", cadjust = TRUE))
+  g <- so_cum_ma(cum)
+  if (g[["co_ma"]] < 2) return(stats::vcov(fit) * NA_real_)
+  sandwich::vcovCL(fit, cluster = cum, type = "HC1", cadjust = TRUE) *
+    (g[["co_ma"]] / (g[["co_ma"]] - 1)) / (g[["moi"]] / (g[["moi"]] - 1))
+}
+# suy luận t(G−1) như Python (use_t=True, N11)
+df_cum <- function(cum) max((if (isTRUE(CUM_DEM_CO_MA)) so_cum_ma(cum)[["co_ma"]] else length(unique(cum))) - 1, 1)
 # 24/11/2026 — phương pháp gán tự định nghĩa của mice (method = "pmmboot"): PMM kiểu 1 tham số BOOTSTRAP, k = 10 người
 # cho chọn RIÊNG từng ca, phá thế trùng ngẫu nhiên — cùng phương pháp với BoGanPMM của Python (cài đặt độc lập, dãy ngẫu
 # nhiên khác ⇒ đối chiếu theo sai số Monte Carlo). Thay "pmm" mặc định của mice: matchindex tách đồng hạng theo thứ tự
 # cố định và tham số không bootstrap; với dự báo rời rạc (vài ô trung bình dự đoán) cách này quy về ABB theo ô (Rubin &
 # Schenker 1986). k = 10 theo Morris, White & Royston 2014 (PMID 24903709).
+# 23/12/2026: `.MI_MUC` (danh sách cột phân loại ⇒ các mức) — cột phân loại vào mô hình gán dưới dạng BIẾN GIẢ (tham
+# chiếu = mức nhỏ nhất) như BoGanPMM; không khai ⇒ mọi cột vào dạng số như trước.
+.MI_MUC <- list()
 mice.impute.pmmboot <- function(y, ry, x, wy = NULL, donors = 10L, ...) {
   if (is.null(wy)) wy <- !ry
   yy <- as.numeric(y)
-  x <- cbind(1, as.matrix(x))
+  x <- as.matrix(x)
+  for (cc in intersect(colnames(x), names(.MI_MUC))) {
+    gia <- vapply(.MI_MUC[[cc]][-1], function(m) as.numeric(x[, cc] == m), numeric(nrow(x)))
+    x <- cbind(x[, colnames(x) != cc, drop = FALSE], gia)
+  }
+  x <- cbind(1, x)
   obs <- which(ry)
   b <- obs[sample.int(length(obs), length(obs), replace = TRUE)]  # mẫu bootstrap của người cho
   beta <- qr.coef(qr(x[b, , drop = FALSE]), yy[b])
@@ -572,6 +595,7 @@ BIEN_CO <- @@BIEN_CO@@
 COX_CHUNG <- @@COX_CHUNG@@  # TRUE: SAP định trước một mô hình Cox chung cho mọi nhóm (HR từng cặp)
 CUM <- @@CUM@@
 CUM_THIEU_MA <- @@CUM_THIEU_MA@@  # SAP: người thiếu mã cụm là một cụm riêng ⇒ cho mỗi người một mã, như Python
+CUM_DEM_CO_MA <- @@CUM_DEM_CO_MA@@  # SAP 23/12/2026: hệ số mẫu nhỏ và bậc tự do chỉ đếm cụm có mã
 DON_VI_PHOI_NHIEM <- @@DON_VI@@  # --don-vi-phoi-nhiem của Python (mọi họ mô hình)
 TY_LE <- @@TY_LE@@  # Bảng 1b: cột tính tỷ lệ + KTC Wilson (--ty-le)
 NGUONG_TY_LE <- @@NGUONG_TY_LE@@  # --nguong-ty-le (sự kiện = giá trị ≥ ngưỡng); NA ⇒ cột 0/1
@@ -635,7 +659,7 @@ doc_nhu_pandas <- function(p) {
 }
 D <- doc_nhu_pandas(DU_LIEU)
 
-if (identical(CUM_THIEU_MA, "cum_rieng") && !is.na(CUM)) {
+if (CUM_THIEU_MA %in% c("cum_rieng", "cum_mot_nguoi") && !is.na(CUM)) {
   .thieu <- is.na(D[[CUM]])
   D[[CUM]] <- as.character(D[[CUM]])
   D[[CUM]][.thieu] <- paste0("thieu_ma_", seq_len(sum(.thieu)))
@@ -971,8 +995,11 @@ if (co(KET_CUC) && co(NHOM) && LOAI == "ordinal") {
 # sandwich theo cụm CR1 (vc_cum) + suy luận t(G−1); không cụm ⇒ z — đúng quy ước Python (Poisson không cụm: HC0).
 # Gán theo NHÁNH (như _mi_tu_lap của Python): cột nguồn có Branching Logic không làm biến dự báo cho cột khác, giá trị
 # ở hàng nhánh không thoả không vào dữ liệu gán, sau mỗi bộ trở lại «không áp dụng» rồi TÍNH LẠI biến phái sinh từ công
-# thức đã duyệt. 24/11/2026: gán bằng mice + phương pháp "pmmboot" (cùng phương pháp với BoGanPMM của Python, cài
-# đặt độc lập, mỗi bộ một chuỗi) ⇒ đối chiếu theo sai số Monte Carlo (cau_noi_r.doi_chieu), không đòi khớp từng bộ.
+# thức đã duyệt. 23/12/2026: biến phái sinh đó được tính lại NGAY TRONG từng vòng của mice (gán thụ động — phương pháp
+# "~I(...)", cột nguồn không được chính nó dự báo) và làm biến dự báo cho các biến khác; dịch δ sau gán cho độ nhạy với
+# cơ chế thiếu không ngẫu nhiên; PR thô trên cùng các bộ gán. 24/11/2026: gán bằng mice + phương pháp "pmmboot" (cùng
+# phương pháp với BoGanPMM của Python, cài đặt độc lập, mỗi bộ một chuỗi) ⇒ đối chiếu theo sai số Monte Carlo
+# (cau_noi_r.doi_chieu), không đòi khớp từng bộ.
 if (!is.na(MI_KHONG_DUNG_DUOC)) KET$mi_khong_dung_duoc <- MI_KHONG_DUNG_DUOC
 if (MI_CO && co(KET_CUC) && co(NHOM)) {
   KET$mi <- khoi("mi", {
@@ -980,7 +1007,7 @@ if (MI_CO && co(KET_CUC) && co(NHOM)) {
     d0 <- if (co(CUM)) D[!is.na(D[[CUM]]), , drop = FALSE] else D
     if (co(MI_BO_GHEP)) d0 <- d0[!is.na(d0[[MI_BO_GHEP]]), , drop = FALSE]
     pt <- MI_BIEN_PT[MI_BIEN_PT %in% names(d0)]
-    khung_cot <- setdiff(pt, MI_THU_DONG)
+    khung_cot <- c(setdiff(pt, MI_THU_DONG), MI_THU_DONG)
     # biến dùng để ghép (23/11/2026, Seaman & Keogh 2015) và biến phụ trợ SAP §6 (22/12/2026) vào mô hình GÁN, không vào
     # mô hình phân tích
     khung_cot <- c(khung_cot, setdiff(MI_BIEN_GHEP[MI_BIEN_GHEP %in% names(d0)], khung_cot))
@@ -1000,14 +1027,41 @@ if (MI_CO && co(KET_CUC) && co(NHOM)) {
       kiem_nhanh[[s]] <- list(so_hang_ngoai_nhanh = sum(ngoai),
                               con_gia_tri_ngoai_nhanh = sum(!is.na(k[[an[[s]]]][ngoai])))
     }
+    .MI_MUC <- lapply(stats::setNames(MI_GAN_PHAN_LOAI[MI_GAN_PHAN_LOAI %in% khung_cot],
+                                      an[MI_GAN_PHAN_LOAI[MI_GAN_PHAN_LOAI %in% khung_cot]]),
+                      function(c) sort(unique(stats::na.omit(so_hoa(d0[[c]])))))
     pred <- mice::make.predictorMatrix(k)
     for (s in nhanh) pred[rownames(pred) != an[[s]], an[[s]]] <- 0
+    for (v in MI_THU_DONG) for (s in MI_NGUON[[v]]) pred[an[[s]], an[[v]]] <- 0
     for (s in nhanh) kiem_nhanh[[s]]$so_cot_dung_lam_du_bao <- sum(pred[, an[[s]]])
+    # gán thụ động: hàng thiếu của biến phái sinh v được tính lại từ giá trị hiện hành của mọi cột gán
+    .mi_hang <- lapply(stats::setNames(MI_THU_DONG, MI_THU_DONG), function(v) which(is.na(k[[an[[v]]]])))
+    .mi_td <- function(v, ...) {
+      hien <- list(...)
+      di <- d0[.mi_hang[[v]], , drop = FALSE]
+      for (i in seq_along(khung_cot)) di[[khung_cot[i]]] <- hien[[i]]
+      for (s in nhanh) {
+        th <- MI_NHANH[[s]](di)
+        di[[s]][is.na(th) | !th] <- NA
+      }
+      kq_v <- so_hoa(.mi_tinh_lai(di)[[v]])
+      if (anyNA(kq_v)) stop("còn ", sum(is.na(kq_v)), " hàng thiếu «", v, "» sau khi tính lại trong vòng gán")
+      kq_v
+    }
+    pp_gan <- stats::setNames(rep("pmmboot", ncol(k)), names(k))
+    for (v in MI_THU_DONG) pp_gan[[an[[v]]]] <- paste0("~I(.mi_td(", encodeString(v, quote = "\""), ", ",
+                                                       paste(names(k), collapse = ", "), "))")
+    can_gan <- setdiff(names(k)[vapply(k, anyNA, TRUE)], an[MI_THU_DONG])
+    thu_tu_gan <- c(unname(an[MI_THU_DONG]), unlist(lapply(can_gan, function(c) {
+      theo <- MI_THU_DONG[vapply(MI_THU_DONG, function(v) c %in% an[MI_NGUON[[v]]], TRUE)]
+      c(c, unname(an[theo]))
+    })))
+    thu_tu_gan <- match(thu_tu_gan, names(k))  # chỉ số: một tên đơn lẻ bị mice hiểu là từ khoá thứ tự («roman»…)
     # 24/11/2026: "pmmboot" (PMM kiểu 1 tham số bootstrap, k = 10 người cho chọn riêng từng ca — hàm ở khối dùng chung)
     # thay "pmm" + use.matcher: phân xử bằng độ phủ KTC 95 % qua mô phỏng 500 lần lặp (dự báo rời rạc/liên tục, có/không
     # cụm) — xem tests/test_mi_pmm_do_phu_20261124.py.
-    imp <- mice::mice(k, m = MI_M, method = "pmmboot", predictorMatrix = pred, maxit = 10, seed = MI_HAT,
-                      printFlag = FALSE)
+    imp <- mice::mice(k, m = MI_M, method = pp_gan, predictorMatrix = pred, visitSequence = thu_tu_gan, maxit = 10,
+                      seed = MI_HAT, printFlag = FALSE)
     # mice tự bỏ biến dự báo hằng/gần trùng nhau (r > 0,99) — mô hình gán khi đó khác SAP và khác Python ⇒ phải nói ra
     le <- imp$loggedEvents
     if (!is.null(le) && nrow(le) > 0) {
@@ -1025,6 +1079,11 @@ if (MI_CO && co(KET_CUC) && co(NHOM)) {
         di[[s]][is.na(th) | !th] <- NA
       }
       if (length(MI_THU_DONG)) di <- .mi_tinh_lai(di)
+      if (length(MI_DICH)) {  # dịch δ CHỈ ở các ô đã gán, không nhỏ hơn mức tối thiểu khai trong SAP
+        o <- is.na(so_hoa(d0[[MI_DICH$cot]]))
+        di[[MI_DICH$cot]] <- so_hoa(di[[MI_DICH$cot]])
+        di[[MI_DICH$cot]][o] <- pmax(di[[MI_DICH$cot]][o] + MI_DICH$luong, MI_DICH$toi_thieu)
+      }
       di
     })
     con <- sum(vapply(bo, function(di) sum(!stats::complete.cases(di[, pt, drop = FALSE])), 0))
@@ -1032,54 +1091,61 @@ if (MI_CO && co(KET_CUC) && co(NHOM)) {
     muc <- lapply(stats::setNames(MI_PHAN_LOAI, MI_PHAN_LOAI),
                   function(c) sort(unique(unlist(lapply(bo, function(di) so_hoa(di[[c]]))))))
     df_t <- if (co(CUM)) df_cum(d0[[CUM]]) else Inf
-    Q <- NULL
-    U <- list()
-    ten <- NULL
-    for (di in bo) {
-      X <- list()
-      for (b in pt[-1]) {
-        if (b %in% MI_PHAN_LOAI) {
-          for (mm in muc[[b]][-1]) X[[paste0(b, "_", as.integer(mm))]] <- as.numeric(so_hoa(di[[b]]) == mm)
-        } else {
-          X[[b]] <- so_hoa(di[[b]])
-        }
-      }
-      if (MI_LOAI == "clogit") {  # hồi quy logistic có điều kiện theo bộ ghép trong từng bộ gán (như Python)
-        yy <- so_hoa(di[[pt[1]]])
-        kh <- khung(as.numeric(yy == max(yy, na.rm = TRUE)), X, list(.bo = di[[MI_BO_GHEP]]))
-      } else {
-        kh <- khung(so_hoa(di[[pt[1]]]), X)
-      }
-      ct <- stats::as.formula(paste(".y ~", kh$ve_phai, if (MI_LOAI == "clogit") "+ strata(.bo)" else ""))
-      fit <- switch(MI_LOAI,
-        clogit = survival::clogit(ct, data = kh$df, method = "exact"),
-        poisson = stats::glm(ct, data = kh$df, family = stats::poisson(link = "log"),
-                             control = stats::glm.control(1e-10, 200)),
-        binary = stats::glm(ct, data = kh$df, family = stats::binomial(), control = stats::glm.control(1e-10, 200)),
-        stats::lm(ct, data = kh$df))
-      V <- if (co(CUM)) vc_cum(fit, di[[CUM]]) else if (MI_LOAI == "poisson") sandwich::vcovHC(fit, type = "HC0")
-           else stats::vcov(fit)
-      if (!is.null(ten) && !identical(names(coef(fit)), colnames(Q))) stop("tham số khác nhau giữa các bộ gán")
-      Q <- rbind(Q, coef(fit))
-      U[[length(U) + 1]] <- V
-      ten <- kh$ten
-    }
-    g <- gop_rubin(Q, U, df_t)
     mu <- MI_LOAI != "continuous"
-    he <- list()
-    for (vk in names(ten)) {
-      ci <- c(g$lo[[vk]], g$hi[[vk]])
-      he[[ten[[vk]]]] <- list(uoc_luong = if (mu) exp(g$b[[vk]]) else g$b[[vk]], ci = if (mu) exp(ci) else ci,
-                              p = g$p[[vk]], b = g$b[[vk]], se = g$se[[vk]], mcse = g$mcse[[vk]])
+    khop_gop <- function(ds_bien) {  # khớp trên từng bộ với các biến ds_bien rồi gộp Rubin
+      Q <- NULL
+      U <- list()
+      ten <- NULL
+      for (di in bo) {
+        X <- list()
+        for (b in ds_bien) {
+          if (b %in% MI_PHAN_LOAI) {
+            for (mm in muc[[b]][-1]) X[[paste0(b, "_", as.integer(mm))]] <- as.numeric(so_hoa(di[[b]]) == mm)
+          } else {
+            X[[b]] <- so_hoa(di[[b]])
+          }
+        }
+        if (MI_LOAI == "clogit") {  # hồi quy logistic có điều kiện theo bộ ghép trong từng bộ gán (như Python)
+          yy <- so_hoa(di[[pt[1]]])
+          kh <- khung(as.numeric(yy == max(yy, na.rm = TRUE)), X, list(.bo = di[[MI_BO_GHEP]]))
+        } else {
+          kh <- khung(so_hoa(di[[pt[1]]]), X)
+        }
+        ct <- stats::as.formula(paste(".y ~", kh$ve_phai, if (MI_LOAI == "clogit") "+ strata(.bo)" else ""))
+        fit <- switch(MI_LOAI,
+          clogit = survival::clogit(ct, data = kh$df, method = "exact"),
+          poisson = stats::glm(ct, data = kh$df, family = stats::poisson(link = "log"),
+                               control = stats::glm.control(1e-10, 200)),
+          binary = stats::glm(ct, data = kh$df, family = stats::binomial(), control = stats::glm.control(1e-10, 200)),
+          stats::lm(ct, data = kh$df))
+        V <- if (co(CUM)) vc_cum(fit, di[[CUM]]) else if (MI_LOAI == "poisson") sandwich::vcovHC(fit, type = "HC0")
+             else stats::vcov(fit)
+        if (!is.null(ten) && !identical(names(coef(fit)), colnames(Q))) stop("tham số khác nhau giữa các bộ gán")
+        Q <- rbind(Q, coef(fit))
+        U[[length(U) + 1]] <- V
+        ten <- kh$ten
+      }
+      g <- gop_rubin(Q, U, df_t)
+      he <- list()
+      for (vk in names(ten)) {
+        ci <- c(g$lo[[vk]], g$hi[[vk]])
+        he[[ten[[vk]]]] <- list(uoc_luong = if (mu) exp(g$b[[vk]]) else g$b[[vk]], ci = if (mu) exp(ci) else ci,
+                                p = g$p[[vk]], b = g$b[[vk]], se = g$se[[vk]], mcse = g$mcse[[vk]])
+      }
+      list(he = he, m = nrow(Q), suy_luan = g$suy_luan)
     }
+    chinh <- khop_gop(pt[-1])
+    # 23/12/2026: PR thô từng biến trên CÙNG các bộ gán (như _mi_tu_lap của Python)
+    he_tho <- if (MI_LOAI == "poisson") do.call(c, lapply(pt[-1], function(b) khop_gop(b)$he)) else NULL
     ma_gan <- list()
     for (v in MI_THU_DONG) {
       thieu <- is.na(so_hoa(d0[[v]]))
       tab <- table(unlist(lapply(bo, function(di) so_hoa(di[[v]])[thieu])))
       ma_gan[[v]] <- as.list(stats::setNames(as.integer(tab), names(tab)))
     }
-    list(mo_hinh = MI_MO_HINH, m = nrow(Q), n = nrow(d0), suy_luan = g$suy_luan,
-         so_cum = if (co(CUM)) length(unique(d0[[CUM]])) else NA, he_so = he,
+    list(mo_hinh = MI_MO_HINH, m = chinh$m, n = nrow(d0), suy_luan = chinh$suy_luan,
+         so_cum = if (co(CUM)) so_cum_ma(d0[[CUM]])[[if (isTRUE(CUM_DEM_CO_MA)) "co_ma" else "moi"]] else NA,
+         he_so = chinh$he, he_so_tho = he_tho,
          ma_da_gan = if (length(ma_gan)) ma_gan else NULL, kiem_nhanh = if (length(kiem_nhanh)) kiem_nhanh else NULL)
   })
 }
@@ -1265,6 +1331,7 @@ def khoi_mi_r(tom: dict, d: Path, csv_p: Path) -> str:
     tat = ("MI_CO <- FALSE\nMI_M <- 0L\nMI_HAT <- 0L\nMI_LOAI <- \"\"\nMI_MO_HINH <- \"\"\nMI_BIEN_PT <- character(0)\n"
            "MI_BIEN_GHEP <- character(0)\nMI_BO_GHEP <- NA_character_\n"
            "MI_PHAN_LOAI <- character(0)\nMI_THU_DONG <- character(0)\nMI_NGUON <- list()\nMI_NHANH <- list()\n"
+           "MI_GAN_PHAN_LOAI <- character(0)\nMI_DICH <- NULL\n"
            "MI_DIEU_KIEN <- list()\n.mi_tinh_lai <- function(di) di\nMI_KHONG_DUNG_DUOC <- NA_character_\n")
     if not mi.get("results") or mi.get("skipped") or mi.get("error") or mi.get("model") not in _MO_HINH_MI:
         return tat
@@ -1279,6 +1346,8 @@ def khoi_mi_r(tom: dict, d: Path, csv_p: Path) -> str:
         ma = BPS.ma_r_tinh_lai(d, csv_p, thu_dong, ((tom.get("bien_phai_sinh") or {}).get("cot_ngay")), "di")
         tinh_lai = "function(di) {\n" + ma + "di\n}"
     bien = [dt.get("outcome"), dt.get("group"), *(dt.get("covariates") or [])]
+    phan_loai = list((dt.get("hiep_bien_phan_loai") or {}).keys())
+    dich = mi.get("dich_mnar") or {}
     return "\n".join([
         "# Bảng 5 — gán đa trị (sinh từ multiple_imputation của lượt Python)",
         "MI_CO <- TRUE",
@@ -1291,7 +1360,12 @@ def khoi_mi_r(tom: dict, d: Path, csv_p: Path) -> str:
         # 22/12/2026: biến phụ trợ SAP §6 — cũng chỉ vào mô hình GÁN, không vào mô hình phân tích
         f"MI_BIEN_GHEP <- {vec_r([*(mi.get('bien_ghep') or []), *(mi.get('bien_phu_tro') or [])])}",
         f"MI_BO_GHEP <- {gia_tri_r(mi.get('bo_ghep'))}",
-        f"MI_PHAN_LOAI <- {vec_r(list((dt.get('hiep_bien_phan_loai') or {}).keys()))}",
+        f"MI_PHAN_LOAI <- {vec_r(phan_loai)}",
+        # 23/12/2026: cột phân loại của mô hình GÁN (hiệp biến phân loại + biến phụ trợ phân loại) ⇒ biến giả
+        f"MI_GAN_PHAN_LOAI <- {vec_r([*phan_loai, *(dt.get('bien_phu_tro_phan_loai') or [])])}",
+        "MI_DICH <- " + (f"list(cot = {chuoi_r(dich['cot'])}, luong = {float(dich['luong'])!r}, toi_thieu = "
+                         f"{'-Inf' if dich.get('toi_thieu') is None else repr(float(dich['toi_thieu']))})"
+                         if dich else "NULL"),
         f"MI_THU_DONG <- {vec_r(thu_dong)}",
         "MI_NGUON <- list(" + ", ".join(f"{chuoi_r(v)} = {vec_r(ds)}" for v, ds in nguon.items()) + ")",
         "MI_NHANH <- list(" + ", ".join(f"{chuoi_r(c)} = {nhanh_sang_r(bt)}" for c, bt in nhanh.items()) + ")",
@@ -1325,6 +1399,7 @@ def sinh_script_r(
         "@@COX_CHUNG@@": "TRUE" if dt.get("cox_nhieu_nhanh") else "FALSE",
         "@@CUM@@": gia_tri_r(dt.get("cot_cum")),
         "@@CUM_THIEU_MA@@": gia_tri_r(dt.get("cum_thieu_ma") if dt.get("cot_cum") else None),
+        "@@CUM_DEM_CO_MA@@": "TRUE" if dt.get("cot_cum") and dt.get("cum_dem_co_ma") else "FALSE",
         "@@DON_VI@@": gia_tri_r(don_vi, so=True),
         "@@TY_LE@@": vec_r(dt.get("ty_le") or []),
         "@@NGUONG_TY_LE@@": gia_tri_r(dt.get("nguong_ty_le"), so=True),
@@ -2859,11 +2934,14 @@ def dung_sai_mi(py: dict, r: dict, m_py: int, m_r: int) -> dict:
     return {"c": round(c, 3), "df": df, "B_lon": b_lon, "tol_b": tol_b, "tol_se_tuong_doi": tol_se}
 
 
+def dung_sai_mi_diem(py: dict, r: dict, m_py: int, m_r: int) -> float:
+    """Dung sai của riêng ước lượng gộp b khi SAP không cho báo sai số chuẩn (phần `tol_b` của `dung_sai_mi`)."""
+    return dung_sai_mi(dict(py, se=1.0), dict(r, se=1.0), m_py, m_r)["tol_b"]
+
+
 def _mi(tom: dict, kq: dict, loi_r: dict) -> list[dict]:
     """Đối chiếu Bảng 5 (MI) theo sai số Monte Carlo — mỗi hệ số một dòng; Python có MI mà R không ra ⇒ «không so được»
     kèm lý do (không bao giờ im lặng như trước 22/11/2026, khi Bảng 5 không có bản R)."""
-    import math  # noqa: PLC0415
-
     mi, rr = tom.get("multiple_imputation"), kq.get("mi")
     if not mi or mi.get("skipped"):
         return [] if rr is None else [_khong_so("Gán đa trị (Bảng 5) — toàn mô hình", "R chạy MI mà Python bỏ qua")]
@@ -2878,18 +2956,42 @@ def _mi(tom: dict, kq: dict, loi_r: dict) -> list[dict]:
     if min(m_py, m_r) < MI_M_TOI_THIEU:
         return [_khong_so(f"{ten_mh} — toàn mô hình", f"m = {min(m_py, m_r)} < {MI_M_TOI_THIEU}: sai số Monte Carlo "
                                                      "không chặn được (B ước lượng với m − 1 bậc tự do)")]
+    ra = _mi_he_so(ten_mh, mi, mi["results"], rr, rr.get("he_so"), m_py, m_r)
+    if mi.get("tho"):  # 23/12/2026: PR thô trên cùng các bộ gán
+        if rr.get("he_so_tho"):
+            ra += _mi_he_so(f"{ten_mh}, PR thô", mi, mi["tho"], rr, rr["he_so_tho"], m_py, m_r)
+        else:
+            ra.append(_khong_so(f"{ten_mh}, PR thô — toàn bộ", "R không có PR thô trên các bộ gán (script R cũ — sinh "
+                                                              "lại)"))
+    return ra
+
+
+def _mi_he_so(ten_mh: str, mi: dict, ds_py: list, rr: dict, he_so_r: dict | None, m_py: int, m_r: int) -> list[dict]:
+    """Các dòng đối chiếu của MỘT bộ hệ số gộp (mô hình hiệu chỉnh hoặc PR thô từng biến) theo sai số Monte Carlo."""
+    import math  # noqa: PLC0415
+
     suy_py = "t(G-1)" if mi.get("cluster") else "z"
     ra, da_dung = [], set()
     mu = mi.get("model") != "linear_mi"
-    for x in mi["results"]:
+    for x in ds_py:
         v = x.get("variable")
-        ten_r, hr = _tim(rr.get("he_so"), v)
+        ten_r, hr = _tim(he_so_r, v)
         if ten_r:
             da_dung.add(ten_r)
-        uoc = next((x[k] for k in ("PR_adj", "OR_adj", "beta") if k in x), None)
+        uoc = next((x[k] for k in ("PR_adj", "OR_adj", "beta", "PR") if k in x), None)
         py = {"uoc_luong": uoc, "ci": x.get("CI_95"), "p": x.get("p")}
         if hr is None:
             ra.append(_khong_so(f"{ten_mh} — {v}", "R không có hệ số cùng tên", py=py))
+            continue
+        if x.get("khong_ktc") and uoc is not None and x.get("b") is not None and x.get("mcse") is not None:
+            # SAP: dưới 2 cụm có mã ⇒ chỉ ước lượng điểm; hai phía cùng không có KTC, so b theo sai số Monte Carlo
+            tol = dung_sai_mi_diem(x, hr, m_py, m_r)
+            db = abs(float(hr["b"]) - float(x["b"]))
+            kiem = {"b": db <= tol, "ci": None if not _co_ci(hr.get("ci")) else False}
+            ra.append({"muc": f"{ten_mh} — {v}" + (f" (R: {ten_r})" if ten_r != v else ""), "python": py, "r": _r(hr),
+                       "kiem": kiem, "trang_thai": "khop" if all(k_ is not False for k_ in kiem.values()) else "lech",
+                       "ghi_chu": f"|Δb| {db:.4f} ≤ {tol:.4f} · chỉ ước lượng điểm: {x['khong_ktc']}",
+                       "n": {"python": mi.get("n_total"), "r": rr.get("n")}})
             continue
         if uoc is None or any(x.get(k) is None for k in ("b", "se", "mcse")):
             ly = ("Python: mô hình không hội tụ — đã gỡ số" if uoc is None
@@ -2919,7 +3021,7 @@ def _mi(tom: dict, kq: dict, loi_r: dict) -> list[dict]:
             ghi += f" · SỐ CA KHÁC: Python {n_py}, R {n_r}"
         ra.append({"muc": f"{ten_mh} — {v}" + (f" (R: {ten_r})" if ten_r != v else ""), "python": py, "r": _r(hr),
                    "kiem": kiem, "trang_thai": tt, "ghi_chu": ghi, "n": {"python": n_py, "r": n_r}, "dung_sai": ds})
-    for ten_r, hr in (rr.get("he_so") or {}).items():
+    for ten_r, hr in (he_so_r or {}).items():
         if ten_r not in da_dung:
             ra.append(_khong_so(f"{ten_mh} — {ten_r}", "Python không có hệ số này", r=_r(hr)))
     return ra
@@ -2945,6 +3047,11 @@ def _ty_le(tom: dict, kq: dict, loi_r: dict) -> list[dict]:
             continue
         if r is None:
             ra.append(_khong_so(f"Tỷ lệ — {cot}", "R không có cột này", py={"uoc_luong": x.get("ty_le")}))
+            continue
+        if x.get("chi_dem"):  # 23/12/2026: mẫu số dưới mức SAP ⇒ Python chỉ báo n/N ⇒ so số đếm
+            ra.append(_dong(f"Số đếm (mẫu số dưới mức SAP, không báo tỷ lệ) — {cot}",
+                            {"uoc_luong": x.get("so_su_kien")}, {"uoc_luong": r.get("so_su_kien")}, n_py=x.get("n"),
+                            n_r=r.get("n"), tran=0, ghi_chu=str(x["chi_dem"])))
             continue
         ra.append(_dong(f"Tỷ lệ + KTC Wilson độc lập — {cot}",
                         {"uoc_luong": x.get("ty_le"), "ci": x.get("CI_95_wilson_doc_lap")},

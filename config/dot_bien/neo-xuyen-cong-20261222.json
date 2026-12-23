@@ -61,7 +61,7 @@
    "ma": "NX-CUM-QUY-TAC",
    "chot": "[neo xuyên cổng 22/12] quy tắc ít cụm của SAP khác đặc tả mà không báo",
    "tep": "tools/chay_sap_g6.py",
-   "cu": "        if (qt or {}) != khai[\"quy_tac\"]:\n",
+   "cu": "        if so != khai[\"quy_tac\"]:\n",
    "moi": "        if False:\n",
    "test": "tests/test_neo_xuyen_cong_20261222.py"
   },
@@ -69,7 +69,7 @@
    "ma": "NX-GAN-GOI",
    "chot": "[neo xuyên cổng 22/12] mô hình gán thiếu biến SAP nêu mà không báo",
    "tep": "tools/chay_sap_g6.py",
-   "cu": "        loi += kiem_bien_gan_sap(ds, hd_so, _bien_da_khai(d))\n",
+   "cu": "        loi += kiem_bien_gan_sap(ds, hd_so, _bien_da_khai(d), _nguon_gan_thu_dong(d, ds, hd_so))\n",
    "moi": "        loi += []\n",
    "test": "tests/test_neo_xuyen_cong_20261222.py"
   },
@@ -189,7 +189,7 @@
    "ma": "CG-CUM-RIENG",
    "chot": "[neo xuyên cổng 22/12] người thiếu mã cụm bị loại thay vì là cụm riêng",
    "tep": "tools/phan_tich_sap_bo_sung.py",
-   "cu": "    if q.get(\"thieu_ma\") == CUM_RIENG and thieu.any():\n",
+   "cu": "    if q.get(\"thieu_ma\") in (CUM_RIENG, CUM_MOT_NGUOI) and thieu.any():\n",
    "moi": "    if False:\n",
    "test": "tests/test_cum_it_va_bien_gan_20261222.py"
   },

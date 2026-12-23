@@ -1028,7 +1028,8 @@ def buoc_g6(ctx: NguCanh, chuoi: Dict[str, Any]) -> Optional[Buoc]:
         return Buoc("G6.phan_tich_loi", "G6", AGENT, "còn phân tích lỗi hoặc chưa tự động — agent phan-tich-thong-ke "
                     "xử lý từng mục, không bỏ mục nào của SAP",
                     chi_tiet=[f"{x.get('id')}: {x.get('trang_thai')} {str(x.get('ly_do') or '')[:160]}"
-                              for x in kq.get("phan_tich") or [] if x.get("trang_thai") not in ("DA_CHAY", "DA_KIEM")])
+                              for x in kq.get("phan_tich") or []
+                              if x.get("trang_thai") not in ("DA_CHAY", "DA_KIEM", "KHONG_CHAY_THEO_SAP")])
     hinh = ctx.out / "G6_bieu_do.json"
     if luong.is_file() and ctx.so.cu("G6.luong", [luong]) is True:
         # chỉ số người ở sơ đồ luồng đổi: vẽ lại và đối chiếu với kết quả đã có, không chạy lại cả SAP

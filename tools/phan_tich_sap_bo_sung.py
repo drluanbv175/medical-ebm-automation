@@ -81,14 +81,19 @@ KHOA_TEP = SLK.KHOA_TEP
 CAN_KIEM = "Cần bác sĩ kiểm chứng."
 Z = 1.959963984540054
 TEN_RE = re.compile(r"^[A-Za-z.][A-Za-z0-9_]*$")
+#: mã gán cho người thiếu mã cụm — run_stats_analysis và cầu nối SPSS/R nhận ra người thiếu mã bằng tiền tố này
+TIEN_TO_THIEU_MA = "thieu_ma_"
 THOI_HAN_R = 3600
 
 #: loại → (khoá cấu hình bắt buộc, khoá tuỳ chọn)
 LOAI: Dict[str, Tuple[Tuple[str, ...], Tuple[str, ...]]] = {
     "bang_cheo": (("hang",), ("cot", "nhan_thieu_hang", "nhan_thieu_cot")),
-    "ty_le_khau": (("khau",), ()),
-    "ty_le_huu_han": (("bien", "tep_khung", "khoa_khung"), ()),
-    "so_sanh_hai_nhom": (("nhom_a", "nhom_b", "bien_phan_loai", "bien_lien_tuc"), ()),
+    # 23/12/2026: mau_so_toi_thieu ⇒ mẫu số nhỏ hơn chỉ báo n/N; mau_so_mo_ta ⇒ mẫu số nhỏ hơn chỉ diễn giải mô tả
+    "ty_le_khau": (("khau",), ("mau_so_toi_thieu", "mau_so_mo_ta")),
+    # 23/12/2026: mo_duoc · du_tieu_chuan (biểu thức) ⇒ N = số người đủ tiêu chuẩn ƯỚC TÍNH, không phải cả khung mẫu
+    "ty_le_huu_han": (("bien", "tep_khung", "khoa_khung"), ("mo_duoc", "du_tieu_chuan")),
+    # 23/12/2026: so sánh chỉ gồm biến liên tục (hoặc chỉ biến phân loại) là hợp lệ; phải có ít nhất một biến
+    "so_sanh_hai_nhom": (("nhom_a", "nhom_b"), ("bien_phan_loai", "bien_lien_tuc")),
     "dap_ung": (("tep_so", "dieu_kien_hop_le", "so_sanh"), ("tep_rut", "khoa_rut")),
     "phan_bo_diem": (("bien", "san", "tran"), ("nguong_san_tran",)),
     "tin_cay": (("thang",), ("cap_spearman", "omega", "ma_thieu", "so_lap", "hat_giong")),
@@ -96,7 +101,7 @@ LOAI: Dict[str, Tuple[Tuple[str, ...], Tuple[str, ...]]] = {
     "poisson_chia_nhom": (("outcome", "group", "covariates", "chia_nhom"),
                           ("hiep_bien_phan_loai", "don_vi_phoi_nhiem", "so_nhom", "quy_tac_epv", "cum",
                            "quy_tac_cum")),
-    "vif": (("bien",), ("phan_loai",)),
+    "vif": (("bien",), ("phan_loai", "outcome", "quy_tac_epv")),
     "ty_le_theo_muc": (("bien", "ket_cuc"), ()),
     "dong_thuan": (("tep_a", "tep_b", "khoa", "bien_phan_loai", "bien_dem"),
                    ("nhom_phu", "bo_cot", "so_lap", "hat_giong", "dieu_kien_a")),
@@ -189,6 +194,20 @@ def kiem_cau_hinh(loai: Any, ch: Any) -> List[str]:
         loi.append("cau_hinh.don_vi: cần {tên cột: số dương}")
     if "quy_tac_epv" in ch:
         loi += kiem_quy_tac_epv(ch["quy_tac_epv"], "cau_hinh.quy_tac_epv")
+        cov = ch.get("covariates") if loai != "vif" else ch.get("bien")
+        loi += kiem_quy_tac_epv_theo_mo_hinh(ch["quy_tac_epv"], cov or [], ch.get(
+            "hiep_bien_phan_loai" if loai != "vif" else "phan_loai") or [], "cau_hinh.quy_tac_epv")
+    if loai == "vif" and ("quy_tac_epv" in ch) != ("outcome" in ch):
+        loi.append("cau_hinh: vif của mô hình được chọn cần CẢ outcome lẫn quy_tac_epv")
+    for k in ("mau_so_toi_thieu", "mau_so_mo_ta"):
+        if k in ch and (isinstance(ch[k], bool) or not isinstance(ch[k], int) or not 1 <= ch[k] <= 1000):
+            loi.append(f"cau_hinh.{k}: cần số nguyên 1–1000")
+    if loai == "ty_le_huu_han":
+        if ("mo_duoc" in ch) != ("du_tieu_chuan" in ch):
+            loi.append("cau_hinh.mo_duoc và du_tieu_chuan (ước tính số người đủ tiêu chuẩn) phải khai cùng nhau")
+        for k in ("mo_duoc", "du_tieu_chuan"):
+            if k in ch:
+                loi += _kiem_bt(ch[k], f"cau_hinh.{k}")
     if "quy_tac_cum" in ch:
         loi += kiem_quy_tac_cum(ch["quy_tac_cum"], "cau_hinh.quy_tac_cum")
         if not ch.get("cum"):
@@ -247,13 +266,19 @@ def kiem_cau_hinh(loai: Any, ch: Any) -> List[str]:
             loi.append("cau_hinh.khau: cần danh sách khâu")
         else:
             for i, kh in enumerate(khau):
-                if not isinstance(kh, dict) or not kh.get("nhan") or set(kh) - {"nhan", "su_kien", "mau_so"}:
-                    loi.append(f"cau_hinh.khau[{i}]: cần {{nhan, su_kien, mau_so}}")
+                if not isinstance(kh, dict) or not kh.get("nhan") or set(kh) - {"nhan", "su_kien", "mau_so",
+                                                                                 "ap_nguong"}:
+                    loi.append(f"cau_hinh.khau[{i}]: cần {{nhan, su_kien, mau_so[, ap_nguong]}}")
                     continue
+                if "ap_nguong" in kh and (not isinstance(kh["ap_nguong"], bool) or not (
+                        ch.get("mau_so_toi_thieu") or ch.get("mau_so_mo_ta"))):
+                    loi.append(f"cau_hinh.khau[{i}].ap_nguong: cần true/false, chỉ kèm mau_so_toi_thieu/mau_so_mo_ta")
                 loi += _kiem_bt(kh.get("su_kien"), f"cau_hinh.khau[{i}].su_kien")
                 loi += _kiem_bt(kh.get("mau_so"), f"cau_hinh.khau[{i}].mau_so")
     if loai == "so_sanh_hai_nhom":
         bien = set(ch.get("bien_phan_loai") or []) | set(ch.get("bien_lien_tuc") or [])
+        if not bien:
+            loi.append("cau_hinh: cần ít nhất một biến ở bien_phan_loai hoặc bien_lien_tuc")
         for k in ("nhom_a", "nhom_b"):
             g = ch.get(k)
             if not isinstance(g, dict) or not g.get("nhan") or set(g) - {"nhan", "dieu_kien", "bien"}:
@@ -343,6 +368,9 @@ def cot_can(loai: str, ch: Dict[str, Any]) -> List[str]:
         ra += list(ch["bien"])
     for b in (ch.get("quy_tac_epv") or {}).get("buoc") or []:  # biến thay thế của quy tắc EPV (vd bản gộp mức)
         ra += list((b.get("thay") or {}).values())
+    for k in ("mo_duoc", "du_tieu_chuan"):
+        if ch.get(k):
+            ra += BPS.cot_cua_cay(BPS.phan_tich(ch[k]))
     for kh in ch.get("khau") or []:
         for k in ("su_kien", "mau_so"):
             ra += BPS.cot_cua_cay(BPS.phan_tich(kh[k]))
@@ -436,16 +464,39 @@ def bang_cheo(df: Any, hang: str, cot: Optional[str] = None, nhan_thieu_hang: Op
             "tong_cot": {b: sum(1 for _, y in cap if y == b) for b in mc}}
 
 
-def ty_le_khau(df: Any, khau: Sequence[Dict[str, str]], mat_na: Callable[[str], Any]) -> List[Dict[str, Any]]:
+def nguong_mau_so(N: int, toi_thieu: Optional[int], mo_ta: Optional[int]) -> Dict[str, Any]:
+    """Cờ báo cáo theo cỡ MẪU SỐ mà SAP định trước (23/12/2026 — BTM §4: dưới 10 người chỉ báo n/N, không báo tỷ lệ và
+    KTC; từ 10 đến dưới 30 người báo tỷ lệ kèm KTC và chỉ diễn giải mô tả). {} khi mẫu số đủ lớn hoặc SAP không định."""
+    if toi_thieu and N < toi_thieu:
+        return {"chi_dem": True, "ly_do_nguong": f"mẫu số {N} người, dưới {toi_thieu} — chỉ báo n/N"}
+    if mo_ta and N < mo_ta:
+        return {"chi_mo_ta": True, "ly_do_nguong": f"mẫu số {N} người, dưới {mo_ta} — chỉ diễn giải mô tả"}
+    return {}
+
+
+def ty_le_khau(df: Any, khau: Sequence[Dict[str, str]], mat_na: Callable[[str], Any],
+               toi_thieu: Optional[int] = None, mo_ta: Optional[int] = None) -> List[Dict[str, Any]]:
+    """n/N, tỷ lệ và KTC Wilson của từng khâu. `toi_thieu`/`mo_ta` (SAP) áp cho mọi khâu, trừ khâu khai
+    `ap_nguong: false` (khâu mà SAP không đặt trong phạm vi ngưỡng)."""
     ra = []
     for kh in khau:
         ms = mat_na(kh["mau_so"])
         sk = mat_na(kh["su_kien"])
         N = int(ms.sum())
         n = int((ms & sk).sum())
+        co = nguong_mau_so(N, toi_thieu, mo_ta) if kh.get("ap_nguong", True) else {}
+        dem = bool(co.get("chi_dem"))
         ra.append({"nhan": kh["nhan"], "su_kien": kh["su_kien"], "mau_so": kh["mau_so"], "n": n, "N": N,
-                   "ty_le": n / N if N else None, "ci_95": wilson(n, N)})
+                   "ty_le": n / N if N and not dem else None, "ci_95": [None, None] if dem else wilson(n, N), **co})
     return ra
+
+
+def n_du_tieu_chuan_uoc_tinh(N_khung: float, so_mo_duoc: int, so_du_tieu_chuan: int) -> int:
+    """Số người ĐỦ TIÊU CHUẨN ước tính của khung mẫu = N khung × đủ tiêu chuẩn / mở được, làm tròn xuống (23/12/2026 —
+    BTM §4: khung mẫu gồm cả người không đủ tiêu chuẩn nên không dùng thẳng N khung trong hiệu chỉnh hữu hạn)."""
+    if so_mo_duoc <= 0:
+        raise TuChoi("không có hồ sơ nào mở được — không ước tính được số người đủ tiêu chuẩn của khung mẫu")
+    return int(N_khung) * int(so_du_tieu_chuan) // int(so_mo_duoc)
 
 
 def ty_le_huu_han(k: int, n: int, N_khung: float) -> Dict[str, Any]:
@@ -468,7 +519,17 @@ def _mo_ta_lien_tuc(s: Any) -> Dict[str, Any]:
         return {"n": 0, "thieu": int(len(s))}
     return {"n": int(len(v)), "thieu": int(len(s) - len(v)), "trung_vi": float(v.median()),
             "p25": float(v.quantile(0.25)), "p75": float(v.quantile(0.75)), "tb": float(v.mean()),
-            "dlc": float(v.std(ddof=1)) if len(v) > 1 else None}
+            "dlc": float(v.std(ddof=1)) if len(v) > 1 else None, "do_lech": do_lech(v)}
+
+
+def do_lech(v: Any) -> Optional[float]:
+    """Độ lệch (skewness, hiệu chỉnh cỡ mẫu) của một biến — SAP dùng nó, không dùng kiểm định chuẩn, để chọn trình bày
+    trung bình ± SD hay trung vị [khoảng tứ phân vị]. Dưới 3 giá trị hoặc mọi giá trị bằng nhau ⇒ None."""
+    from scipy import stats  # noqa: PLC0415
+
+    if len(v) < 3 or float(v.max()) == float(v.min()):
+        return None
+    return float(stats.skew(v, bias=False))
 
 
 def _mo_ta_phan_loai(s: Any) -> Dict[str, Any]:
@@ -484,9 +545,9 @@ def so_sanh_hai_nhom(df: Any, ch: Dict[str, Any], mat_na: Callable[[str], Any]) 
         g = ch[k]
         sub = df[mat_na(g["dieu_kien"])]
         bien: Dict[str, Any] = {}
-        for b in ch["bien_phan_loai"]:
+        for b in ch.get("bien_phan_loai") or []:
             bien[b] = {"cot": g["bien"][b], **_mo_ta_phan_loai(sub[g["bien"][b]])}
-        for b in ch["bien_lien_tuc"]:
+        for b in ch.get("bien_lien_tuc") or []:
             bien[b] = {"cot": g["bien"][b], **_mo_ta_lien_tuc(sub[g["bien"][b]])}
         ra["nhom"][k] = {"nhan": g["nhan"], "dieu_kien": g["dieu_kien"], "n": int(len(sub)), "bien": bien}
     ra["ghi_chu"] = "Chỉ mô tả, không kiểm định (SAP)."
@@ -760,9 +821,10 @@ def gop_muc_thua_yeu_to(s: Any, toi_thieu: int, dich: Dict[str, str]) -> Tuple[A
     return moi, nhat_ky
 
 
-def poisson_chia_nhom(df: Any, ch: Dict[str, Any]) -> Dict[str, Any]:
+def poisson_chia_nhom(df: Any, ch: Dict[str, Any], df_chon: Any = None) -> Dict[str, Any]:
     """Poisson log + sai số vững (run_stats_analysis.poisson_pr_model — theo cụm khi khai `cum`, không thì HC0): mô hình
-    tuyến tính và mô hình biến liên tục chia theo tứ phân vị, trên CÙNG tập ca đầy đủ."""
+    tuyến tính và mô hình biến liên tục chia theo tứ phân vị, trên CÙNG tập ca đầy đủ. `df_chon`: quần thể dùng để CHỌN
+    mô hình khi quy tắc khai `chon_tren` (vắng ⇒ chính `df`)."""
     import pandas as pd  # noqa: PLC0415
     import run_stats_analysis as RSA  # noqa: PLC0415
 
@@ -773,11 +835,17 @@ def poisson_chia_nhom(df: Any, ch: Dict[str, Any]) -> Dict[str, Any]:
         df, cum, nk_cum = ap_quy_tac_cum(df, ch["cum"], ch.get("quy_tac_cum"))
     nk_epv = None
     if ch.get("quy_tac_epv"):  # cùng bộ biến mô hình MT3 đã chọn theo quy tắc EPV (đếm trên mô hình tuyến tính)
-        moi = [m for b in ch["quy_tac_epv"]["buoc"] for m in (b.get("thay") or {}).values()]
-        d0 = df[[ch["outcome"], g, *cov, *[m for m in moi if m in df.columns]]]
-        ts, nk_epv = quy_tac_epv(d0, {"outcome": ch["outcome"], "group": g, "covariates": cov,
-                                      "hiep_bien_phan_loai": pl}, ch["quy_tac_epv"])
+        ts, nk_epv = quy_tac_epv(df if df_chon is None else df_chon, {
+            "outcome": ch["outcome"], "group": g, "covariates": cov, "hiep_bien_phan_loai": pl}, ch["quy_tac_epv"], df,
+            ca_du=True)
+        if nk_epv.get("khong_chay"):
+            return {"khong_chay": nk_epv["khong_chay"], "quy_tac_epv": nk_epv, "quy_tac_cum": nk_cum}
         cov, pl = list(ts["covariates"]), list(ts.get("hiep_bien_phan_loai") or [])
+    chia_nhom = [b for b in ch["chia_nhom"] if b in (g, *cov)]
+    if not chia_nhom:
+        return {"khong_chay": {"ma": "khong_ap_dung", "ly_do": "mô hình được chọn không còn biến liên tục nào để chia "
+                               "nhóm: " + ", ".join(ch["chia_nhom"])}, "quy_tac_epv": nk_epv, "quy_tac_cum": nk_cum}
+    dem_co_ma = la_quy_tac_moi_so_cum(ch.get("quy_tac_cum"))
     cot = [ch["outcome"], g, *cov]
     d = df[cot].apply(pd.to_numeric, errors="coerce").dropna().copy()
     if cum:  # mã cụm là chữ (vd BS-01) — không ép số; người thiếu mã (khi SAP không cho cụm riêng) bị loại
@@ -785,11 +853,11 @@ def poisson_chia_nhom(df: Any, ch: Dict[str, Any]) -> Dict[str, Any]:
     if ch.get("don_vi_phoi_nhiem"):
         d = RSA.ap_don_vi_phoi_nhiem(d, g, ch["don_vi_phoi_nhiem"])
     d_tt, bg = RSA.mo_rong_bien_gia(d, pl)
-    tuyen_tinh = RSA.poisson_pr_model(d_tt, ch["outcome"], g, cov, bg, cum)
+    tuyen_tinh = RSA.poisson_pr_model(d_tt, ch["outcome"], g, cov, bg, cum, dem_cum_co_ma=dem_co_ma)
     so_nhom = int(ch.get("so_nhom") or 4)
     diem_cat, thay = {}, {}
     d2 = d.copy()
-    for b in ch["chia_nhom"]:
+    for b in chia_nhom:
         goc = df.loc[d.index, b]
         ma, q = nhom_tu_phan_vi(pd.to_numeric(goc, errors="coerce").rename(b), so_nhom)
         ten = f"{b}_q"
@@ -800,7 +868,8 @@ def poisson_chia_nhom(df: Any, ch: Dict[str, Any]) -> Dict[str, Any]:
     cov2 = [thay.get(c, c) for c in cov]
     pl2 = list(dict.fromkeys(pl + list(thay.values())))
     d2, bg2 = RSA.mo_rong_bien_gia(d2, pl2)
-    chia = RSA.poisson_pr_model(d2, ch["outcome"], g2, cov2, bg2, cum)
+    chia = RSA.poisson_pr_model(d2, ch["outcome"], g2, cov2, bg2, cum, dem_cum_co_ma=dem_co_ma)
+    danh_dau_chi_mo_ta(nk_cum, tuyen_tinh, chia)
     return {"n_ca_du": int(len(d)), "so_nhom": so_nhom, "diem_cat": diem_cat, "tuyen_tinh": tuyen_tinh,
             "chia_nhom": chia, "quy_tac_epv": nk_epv, "quy_tac_cum": nk_cum,
             "ghi_chu": "Hai mô hình trên CÙNG tập ca đầy đủ (complete case, như ĐN8); nhóm thấp nhất là tham chiếu."}
@@ -1133,18 +1202,115 @@ def so_tham_so(df: Any, group: str, covariates: Sequence[str], phan_loai: Sequen
     return n
 
 
-def quy_tac_epv(df: Any, ts: Dict[str, Any], quy_tac: Dict[str, Any]) -> Tuple[Dict[str, Any], Dict[str, Any]]:
-    """Giảm tham số theo THỨ TỰ ĐỊNH TRƯỚC khi EPV < ngưỡng (SAP BTM §5): EPV = số người ở nhóm kết cục ít hơn ÷ số
-    tham số; mỗi bước thay biến bằng bản gộp mức (`thay`) hoặc bỏ biến (`bo`), dừng NGAY khi EPV ≥ ngưỡng; hết bước mà
-    vẫn dưới ngưỡng thì giữ mô hình sau bước cuối. Chỉ đếm trên kết cục và cấu trúc biến (không xem mối liên quan).
+#: khoá mở rộng của `quy_tac_epv` (23/12/2026) — các điều kiện chọn mô hình định trước, áp trước bước EPV
+KHOA_CHON_MO_HINH = ("san_it_hon", "thieu_toi_da", "muc_it_nguoi", "xet_muc", "chon_tren", "giu_trong_mo_hinh_gan",
+                     "them_lai_bien_thieu", "bo_sau_chon")
+
+
+def _nhom_it_hon(y: Any) -> int:
+    return int(min((y == 1).sum(), (y == 0).sum()))
+
+
+def _vuong_muc(x: Any, y: Any, toi_thieu: int) -> List[str]:
+    """Vì sao một biến phân loại không dùng được ở dạng hiện tại (rỗng = dùng được): mức dưới `toi_thieu` người, mức
+    không có người nào ở một nhóm kết cục, hoặc chỉ còn một mức có người. Mức không ai mang thì không tạo tham số ⇒
+    coi như không có mức đó."""
+    co = x.notna() & y.notna()
+    muc = sorted(set(x[co].tolist()))
+    if len(muc) < 2:
+        return ["chỉ còn một mức có người"]
+    ra = []
+    for m in muc:
+        o = co & (x == m)
+        n, n1 = int(o.sum()), int((y[o] == 1).sum())
+        if n < toi_thieu:
+            ra.append(f"mức {_ma(m)} có {n} người, dưới {toi_thieu}")
+        elif n1 in (0, n):
+            ra.append(f"mức {_ma(m)} không có người nào ở một nhóm kết cục")
+    return ra
+
+
+def quy_tac_epv(df: Any, ts: Dict[str, Any], quy_tac: Dict[str, Any],
+                df_xet: Any = None, ca_du: bool = False) -> Tuple[Dict[str, Any], Dict[str, Any]]:
+    """Chọn mô hình theo THỨ TỰ ĐỊNH TRƯỚC của SAP (BTM §5) — chỉ đếm người và ô thiếu, không xem mối liên quan.
+
+    Quy tắc EPV (22/12/2026): EPV = số người ở nhóm kết cục ít hơn ÷ số tham số; mỗi bước thay biến bằng bản gộp mức
+    (`thay`) hoặc bỏ biến (`bo`), dừng NGAY khi EPV ≥ ngưỡng; hết bước mà vẫn dưới ngưỡng thì giữ mô hình sau bước cuối.
+
+    23/12/2026 — ba điều kiện đứng trước, chỉ áp khi quy tắc khai khoá tương ứng:
+    (a) `san_it_hon`: nhóm kết cục ít người hơn dưới sàn ⇒ `khong_chay` (không khớp mô hình nào, kể cả ước lượng thô).
+        Xét trên `df_xet` (tập người của chính phân tích); (b)–(d) xét trên `df` (quần thể chọn mô hình, `chon_tren`).
+    (b) `thieu_toi_da`: biến thiếu quá tỷ lệ này không vào mô hình chính; `them_lai_bien_thieu` (phân tích độ nhạy)
+        đưa đúng các biến đó trở lại mô hình đã chọn — không có biến nào ⇒ `khong_chay` (không áp dụng).
+    (c) `muc_it_nguoi` trên các biến ở `xet_muc`: mức quá ít người hoặc ô bằng 0 ⇒ dùng dạng gộp mức khai ở `thay`;
+        dạng gộp vẫn vướng, hoặc không có dạng gộp ⇒ bỏ biến khỏi mô hình (báo riêng n, %).
+    (d) các bước EPV; bước mà (c) đã áp thì không áp lại.
+    `bo_sau_chon`: biến bỏ khỏi mô hình SAU khi chọn (độ nhạy «bỏ biến»). `giu_trong_mo_hinh_gan`: biến bị bỏ ở bước EPV
+    hoặc ở `bo_sau_chon` ở lại mô hình GÁN đa trị (thành biến phụ trợ); biến bị bỏ ở (b), (c) thì không.
+    `ca_du`: phân tích chạy trên ca đủ dữ liệu ⇒ tập người của nó là người đủ mọi biến của mô hình đã chọn; (a) xét lại
+    trên tập đó. Ở tập người hẹp hơn quần thể chọn mô hình, biến có mức không ai ở một nhóm kết cục (ô bằng 0) được xử
+    lý như (c) CHỈ trong phân tích đó (`tap_hep`): tỷ số của mức ấy không ước lượng được, để lại là in một con số giả.
     Trả (tham số mô hình đã chọn, nhật ký)."""
     import pandas as pd  # noqa: PLC0415
 
-    y = pd.to_numeric(df[ts["outcome"]], errors="coerce").dropna()
-    it = int(min((y == 1).sum(), (y == 0).sum()))
+    y_day = pd.to_numeric(df[ts["outcome"]], errors="coerce")
+    it = _nhom_it_hon(y_day.dropna())
     cur = dict(ts)
     cur["covariates"] = list(ts.get("covariates") or [])
     cur["hiep_bien_phan_loai"] = list(ts.get("hiep_bien_phan_loai") or [])
+    mo_rong = any(k in quy_tac for k in KHOA_CHON_MO_HINH)
+    dieu_kien: Dict[str, Any] = {}
+    khong_chay: Optional[Dict[str, str]] = None
+    bo_giu_lai: List[str] = []  # biến rời mô hình phân tích nhưng ở lại mô hình gán
+
+    def doi(cu: str, moi: Optional[str]) -> None:
+        for k in ("covariates", "hiep_bien_phan_loai"):
+            cur[k] = [moi if c == cu else c for c in cur[k] if not (c == cu and moi is None)]
+
+    if "san_it_hon" in quy_tac:
+        n_xet = it if df_xet is None else _nhom_it_hon(pd.to_numeric(df_xet[ts["outcome"]], errors="coerce").dropna())
+        dieu_kien["a"] = {"so_nguoi_nhom_it_hon": n_xet, "san": quy_tac["san_it_hon"],
+                          "dat": n_xet >= quy_tac["san_it_hon"]}
+        if not dieu_kien["a"]["dat"]:
+            khong_chay = {"ma": "khong_du_nguoi",
+                          "ly_do": f"nhóm kết cục ít người hơn có {n_xet} người, dưới mức {quy_tac['san_it_hon']} "
+                                   "người mà SAP định trước — không chạy mô hình, chỉ báo số và tỷ lệ theo từng mức "
+                                   "của biến"}
+
+    bo_vi_thieu: List[str] = []
+    if "thieu_toi_da" in quy_tac:
+        n_thieu = {b: int(pd.to_numeric(df[b], errors="coerce").isna().sum())
+                   for b in [ts["group"], *cur["covariates"]]}
+        bo_vi_thieu = [b for b, n in n_thieu.items() if n > quy_tac["thieu_toi_da"] * len(df)]
+        if ts["group"] in bo_vi_thieu and khong_chay is None:
+            raise TuChoi(f"biến phơi nhiễm «{ts['group']}» thiếu {n_thieu[ts['group']]}/{len(df)} người, quá "
+                         f"{100 * quy_tac['thieu_toi_da']:g}% — SAP không định cách thay; thống kê viên quyết định")
+        for b in bo_vi_thieu:
+            doi(b, None)
+        dieu_kien["b"] = {"thieu_toi_da": quy_tac["thieu_toi_da"], "n": int(len(df)),
+                          "bo": {b: n_thieu[b] for b in bo_vi_thieu}}
+
+    hai_muc = {cu: moi for bu in quy_tac["buoc"] for cu, moi in (bu.get("thay") or {}).items()}
+    nk_muc: Dict[str, Any] = {}
+
+    def dang_dung_duoc(b: str) -> Optional[str]:
+        """Tên dạng dùng được của biến phân loại `b` theo điều kiện (c); None ⇒ phải bỏ."""
+        vuong = _vuong_muc(pd.to_numeric(df[b], errors="coerce"), y_day, quy_tac["muc_it_nguoi"])
+        if not vuong:
+            return b
+        nk_muc[b] = {"vuong": vuong, "thanh": None}
+        moi = hai_muc.get(b)
+        if moi is None:
+            return None
+        vuong_2 = _vuong_muc(pd.to_numeric(df[moi], errors="coerce"), y_day, quy_tac["muc_it_nguoi"])
+        nk_muc[b] |= {"dang_gop": moi, **({"vuong_dang_gop": vuong_2} if vuong_2 else {"thanh": moi})}
+        return None if vuong_2 else moi
+
+    if "muc_it_nguoi" in quy_tac:
+        for b in [c for c in quy_tac["xet_muc"] if c in cur["covariates"]]:
+            doi(b, dang_dung_duoc(b))
+        dieu_kien["c"] = {"muc_it_nguoi": quy_tac["muc_it_nguoi"], "bien": nk_muc,
+                          "bo": [b for b, x in nk_muc.items() if x["thanh"] is None]}
 
     def epv_cua(t: Dict[str, Any]) -> Tuple[float, int]:
         k = so_tham_so(df, t["group"], t["covariates"], t["hiep_bien_phan_loai"])
@@ -1155,23 +1321,93 @@ def quy_tac_epv(df: Any, ts: Dict[str, Any], quy_tac: Dict[str, Any]) -> Tuple[D
     for i, buoc in enumerate(quy_tac["buoc"], 1):
         if epv >= quy_tac["nguong"]:
             break
-        for cu, moi in (buoc.get("thay") or {}).items():
-            cur["covariates"] = [moi if c == cu else c for c in cur["covariates"]]
-            cur["hiep_bien_phan_loai"] = [moi if c == cu else c for c in cur["hiep_bien_phan_loai"]]
-        for b in buoc.get("bo") or []:
-            cur["covariates"] = [c for c in cur["covariates"] if c != b]
-            cur["hiep_bien_phan_loai"] = [c for c in cur["hiep_bien_phan_loai"] if c != b]
+        thay = {cu: moi for cu, moi in (buoc.get("thay") or {}).items() if cu in cur["covariates"]}
+        bo = [b for b in buoc.get("bo") or [] if b in cur["covariates"]]
+        if not thay and not bo:  # (c) hoặc (b) đã xử lý biến của bước này
+            nk.append({"buoc": i, "so_tham_so": k, "epv": epv, "thay": {}, "bo": [], "da_ap_truoc": True})
+            continue
+        for cu, moi in thay.items():
+            doi(cu, moi)
+        for b in bo:
+            doi(b, None)
+        bo_giu_lai += bo
         epv, k = epv_cua(cur)
-        nk.append({"buoc": i, "so_tham_so": k, "epv": epv, "thay": buoc.get("thay") or {}, "bo": buoc.get("bo") or []})
+        nk.append({"buoc": i, "so_tham_so": k, "epv": epv, "thay": thay, "bo": bo})
+
+    if quy_tac.get("them_lai_bien_thieu"):
+        them = []
+        for b in bo_vi_thieu:
+            ten = dang_dung_duoc(b) if b in (quy_tac.get("xet_muc") or []) else b
+            if ten:
+                them.append(ten)
+                cur["covariates"].append(ten)
+                if b in (ts.get("hiep_bien_phan_loai") or []):
+                    cur["hiep_bien_phan_loai"].append(ten)
+        dieu_kien["them_lai"] = them
+        if not them and khong_chay is None:
+            khong_chay = {"ma": "khong_ap_dung", "ly_do": f"không biến giải thích nào thiếu trên "
+                          f"{100 * quy_tac['thieu_toi_da']:g}% nên không có biến để thêm lại vào mô hình"}
+    if quy_tac.get("bo_sau_chon"):
+        co = [b for b in quy_tac["bo_sau_chon"] if b in cur["covariates"]]
+        for b in co:
+            doi(b, None)
+        bo_giu_lai += co
+        dieu_kien["bo_sau_chon"] = co
+        if not co and khong_chay is None:
+            khong_chay = {"ma": "khong_ap_dung", "ly_do": "mô hình được chọn không còn biến nào trong số cần bỏ: "
+                          + ", ".join(quy_tac["bo_sau_chon"])}
+    if quy_tac.get("giu_trong_mo_hinh_gan") and bo_giu_lai and cur.get("n_imputations"):
+        cur["bien_phu_tro_gan"] = list(dict.fromkeys([*(cur.get("bien_phu_tro_gan") or []), *bo_giu_lai]))
+        pl_giu = [b for b in bo_giu_lai if b in (ts.get("hiep_bien_phan_loai") or [])]
+        if pl_giu:
+            cur["bien_phu_tro_phan_loai"] = list(dict.fromkeys([*(cur.get("bien_phu_tro_phan_loai") or []), *pl_giu]))
+        dieu_kien["giu_trong_mo_hinh_gan"] = list(dict.fromkeys(bo_giu_lai))
+    if mo_rong and khong_chay is None and (df_xet is not None or ca_du):
+        nen = df if df_xet is None else df_xet
+
+        def tap_nguoi() -> Any:
+            cot = [ts["outcome"], *([ts["group"], *cur["covariates"]] if ca_du else [])]
+            return nen.loc[nen[cot].apply(pd.to_numeric, errors="coerce").notna().all(axis=1)]
+
+        hep: Dict[str, Any] = {}
+        xet = {*(quy_tac.get("xet_muc") or []), *hai_muc.values()}
+        for b in [c for c in cur["covariates"] if c in xet]:
+            t = tap_nguoi()
+            y_hep = pd.to_numeric(t[ts["outcome"]], errors="coerce")
+            vuong = _vuong_muc(pd.to_numeric(t[b], errors="coerce"), y_hep, 0)
+            if not vuong:
+                continue
+            moi = hai_muc.get(b)
+            if moi and _vuong_muc(pd.to_numeric(t[moi], errors="coerce"), y_hep, 0):
+                moi = None
+            hep[b] = {"vuong": vuong, "thanh": moi}
+            doi(b, moi)
+        if hep:
+            dieu_kien["tap_hep"] = {"bien": hep, "bo": [b for b, x in hep.items() if x["thanh"] is None]}
+        if ca_du and "san_it_hon" in quy_tac:
+            n_du = _nhom_it_hon(pd.to_numeric(tap_nguoi()[ts["outcome"]], errors="coerce"))
+            dieu_kien["a"] |= {"so_nguoi_nhom_it_hon": n_du, "dat": n_du >= quy_tac["san_it_hon"], "tren_ca_du": True}
+            if not dieu_kien["a"]["dat"]:
+                khong_chay = {"ma": "khong_du_nguoi",
+                              "ly_do": f"trên ca đủ dữ liệu, nhóm kết cục ít người hơn có {n_du} người, dưới mức "
+                                       f"{quy_tac['san_it_hon']} người mà SAP định trước — không chạy mô hình"}
     if not cur["hiep_bien_phan_loai"]:
         cur.pop("hiep_bien_phan_loai")
-    return cur, {"so_bien_co_nhom_it_hon": it, "nguong": quy_tac["nguong"], "cac_buoc": nk,
-                 "buoc_ap": nk[-1]["buoc"], "epv_cuoi": epv, "dat_nguong": epv >= quy_tac["nguong"]}
+    ra = {"so_bien_co_nhom_it_hon": it, "nguong": quy_tac["nguong"], "cac_buoc": nk, "buoc_ap": nk[-1]["buoc"],
+          "epv_cuoi": epv, "dat_nguong": epv >= quy_tac["nguong"]}
+    if mo_rong:
+        ra |= {"dieu_kien": dieu_kien, "mo_hinh": [ts["group"], *cur["covariates"]]}
+    if khong_chay:
+        ra["khong_chay"] = khong_chay
+    return cur, ra
 
 
 def kiem_quy_tac_epv(q: Any, nhan: str = "quy_tac_epv") -> List[str]:
-    if not isinstance(q, dict) or set(q) != {"nguong", "buoc"} or not isinstance(q.get("buoc"), list) or not q["buoc"]:
-        return [f"{nhan}: cần {{nguong, buoc: [{{thay: {{cũ: mới}}}} | {{bo: [cột]}}]}}"]
+    """Lỗi khai quy tắc chọn mô hình: {nguong, buoc} bắt buộc, khoá mở rộng `KHOA_CHON_MO_HINH` tuỳ SAP."""
+    if (not isinstance(q, dict) or not {"nguong", "buoc"} <= set(q) or set(q) - {"nguong", "buoc", *KHOA_CHON_MO_HINH}
+            or not isinstance(q.get("buoc"), list) or not q["buoc"]):
+        return [f"{nhan}: cần {{nguong, buoc: [{{thay: {{cũ: mới}}}} | {{bo: [cột]}}]}}, thêm được "
+                f"{', '.join(KHOA_CHON_MO_HINH)}"]
     if isinstance(q["nguong"], bool) or not isinstance(q["nguong"], (int, float)):
         return [f"{nhan}.nguong: cần một số"]
     loi = []
@@ -1183,27 +1419,82 @@ def kiem_quy_tac_epv(q: Any, nhan: str = "quy_tac_epv") -> List[str]:
             loi.append(f"{nhan}.buoc[{i}].thay: cần {{tên cũ: tên mới}}")
         if not all(_la_ten(x) for x in b.get("bo") or []):
             loi.append(f"{nhan}.buoc[{i}].bo: cần danh sách tên cột")
+    for k in ("san_it_hon", "muc_it_nguoi"):
+        if k in q and (isinstance(q[k], bool) or not isinstance(q[k], int) or not 1 <= q[k] <= 100000):
+            loi.append(f"{nhan}.{k}: cần số người (số nguyên dương)")
+    if "thieu_toi_da" in q and (isinstance(q["thieu_toi_da"], bool) or not isinstance(q["thieu_toi_da"], (int, float))
+                                or not 0 < q["thieu_toi_da"] < 1):
+        loi.append(f"{nhan}.thieu_toi_da: cần tỷ lệ trong khoảng 0–1")
+    for k in ("xet_muc", "bo_sau_chon"):
+        if k in q and not (isinstance(q[k], list) and q[k] and all(map(_la_ten, q[k]))):
+            loi.append(f"{nhan}.{k}: cần danh sách tên cột không rỗng")
+    for k in ("giu_trong_mo_hinh_gan", "them_lai_bien_thieu"):
+        if k in q and not isinstance(q[k], bool):
+            loi.append(f"{nhan}.{k}: cần true/false")
+    if ("muc_it_nguoi" in q) != ("xet_muc" in q):
+        loi.append(f"{nhan}: muc_it_nguoi và xet_muc (biến phân loại phải xét, kể cả nhị phân) phải khai cùng nhau")
+    if q.get("them_lai_bien_thieu") and "thieu_toi_da" not in q:
+        loi.append(f"{nhan}.them_lai_bien_thieu chỉ dùng kèm thieu_toi_da")
+    if "chon_tren" in q:
+        loi += _kiem_bt(q["chon_tren"], f"{nhan}.chon_tren")
+    return loi
+
+
+def kiem_quy_tac_epv_theo_mo_hinh(q: Any, covariates: Sequence[str], phan_loai: Sequence[str],
+                                  nhan: str = "quy_tac_epv") -> List[str]:
+    """Lỗi giữa quy tắc và mô hình: biến nêu trong quy tắc phải có trong mô hình; `xet_muc` phải gồm MỌI biến phân loại
+    của mô hình (bỏ sót một biến là một mức quá ít người lọt vào mô hình mà không ai xét)."""
+    if not isinstance(q, dict):
+        return []
+    loi = []
+    for k in ("xet_muc", "bo_sau_chon"):
+        ngoai = [b for b in q.get(k) or [] if b not in covariates]
+        if ngoai:
+            loi.append(f"{nhan}.{k} nêu biến không có trong mô hình: {', '.join(map(str, ngoai))}")
+    if "xet_muc" in q:
+        sot = [b for b in phan_loai if b in covariates and b not in (q.get("xet_muc") or [])]
+        if sot:
+            loi.append(f"{nhan}.xet_muc bỏ sót biến phân loại của mô hình: {', '.join(sot)}")
     return loi
 
 
 #: cách xử lý người thiếu mã cụm mà quy tắc nhận: mỗi người thiếu mã là một cụm riêng
 CUM_RIENG = "cum_rieng"
+#: 23/12/2026 — như trên khi tính phương sai, nhưng KHÔNG đếm vào số cụm G (bậc tự do, hiệu chỉnh mẫu nhỏ)
+CUM_MOT_NGUOI = "cum_mot_nguoi"
+#: 23/12/2026 — quy tắc «sai số theo cụm ở mọi số cụm» (không chuyển về sai số cấp người bệnh)
+LUON_THEO_CUM = "luon_theo_cum"
+KHOA_LUON_THEO_CUM = {"kieu", "thieu_ma", "g_toi_thieu_dien_giai", "ty_le_lon_nhat", "bien_gan_cum"}
+
+
+def la_quy_tac_moi_so_cum(q: Any) -> bool:
+    return isinstance(q, dict) and q.get("kieu") == LUON_THEO_CUM
 
 
 def kiem_quy_tac_cum(q: Any, nhan: str = "quy_tac_cum") -> List[str]:
-    """Lỗi khai quy tắc cụm {toi_thieu, ty_le_lon_nhat, thieu_ma} — ít nhất một khoá (rỗng = hợp lệ)."""
-    if not isinstance(q, dict) or not q or set(q) - {"toi_thieu", "ty_le_lon_nhat", "thieu_ma"}:
+    """Lỗi khai quy tắc cụm (rỗng = hợp lệ): {toi_thieu, ty_le_lon_nhat, thieu_ma} — ít nhất một khoá; hoặc kiểu
+    `luon_theo_cum` với đủ năm khoá `KHOA_LUON_THEO_CUM`."""
+    moi = isinstance(q, dict) and "kieu" in q
+    if moi:
+        if q["kieu"] != LUON_THEO_CUM or set(q) != KHOA_LUON_THEO_CUM:
+            return [f"{nhan}: kiểu «{LUON_THEO_CUM}» cần đúng các khoá {sorted(KHOA_LUON_THEO_CUM)}"]
+    elif not isinstance(q, dict) or not q or set(q) - {"toi_thieu", "ty_le_lon_nhat", "thieu_ma"}:
         return [f"{nhan}: cần {{toi_thieu, ty_le_lon_nhat, thieu_ma}} (ít nhất một khoá, không khoá khác)"]
     loi = []
-    if "toi_thieu" in q and (isinstance(q["toi_thieu"], bool) or not isinstance(q["toi_thieu"], int)
-                             or not 2 <= q["toi_thieu"] <= 1000):
-        loi.append(f"{nhan}.toi_thieu: cần số cụm nguyên 2–1000")
+    for k in ("toi_thieu", "g_toi_thieu_dien_giai"):
+        if k in q and (isinstance(q[k], bool) or not isinstance(q[k], int) or not 2 <= q[k] <= 1000):
+            loi.append(f"{nhan}.{k}: cần số cụm nguyên 2–1000")
     if "ty_le_lon_nhat" in q and (isinstance(q["ty_le_lon_nhat"], bool)
                                   or not isinstance(q["ty_le_lon_nhat"], (int, float))
                                   or not 0 < q["ty_le_lon_nhat"] < 1):
         loi.append(f"{nhan}.ty_le_lon_nhat: cần tỷ lệ trong khoảng 0–1")
-    if "thieu_ma" in q and q["thieu_ma"] != CUM_RIENG:
-        loi.append(f"{nhan}.thieu_ma: phải là «{CUM_RIENG}» (mỗi người thiếu mã là một cụm riêng)")
+    dich = CUM_MOT_NGUOI if moi else CUM_RIENG
+    if "thieu_ma" in q and q["thieu_ma"] != dich:
+        loi.append(f"{nhan}.thieu_ma: phải là «{dich}» "
+                   + ("(mỗi người thiếu mã là một cụm gồm một người, không đếm vào số cụm)" if moi
+                      else "(mỗi người thiếu mã là một cụm riêng)"))
+    if moi and not (isinstance(q["bien_gan_cum"], list) and all(map(_la_ten, q["bien_gan_cum"]))):
+        loi.append(f"{nhan}.bien_gan_cum: cần danh sách tên biến gắn với cụm (vd biến phòng khám)")
     return loi
 
 
@@ -1215,15 +1506,39 @@ def ap_quy_tac_cum(df: Any, cum: str, q: Optional[Dict[str, Any]]) -> Tuple[Any,
     Quyết định MỘT lần trên quần thể phân tích (sau lọc, trước khi bỏ ca thiếu dữ liệu) nên gán đa trị, ca đủ dữ liệu
     và các mô hình cùng quần thể nhận cùng một quyết định; chỉ đếm cụm, không nhìn kết cục. `thieu_ma` = cum_rieng ⇒
     mỗi người thiếu mã nhận một mã riêng (tính vào số cụm, đếm riêng để báo cáo).
+
+    Kiểu `luon_theo_cum` (23/12/2026 — BTM §5 bản sửa; bỏ hiệu chỉnh cụm khi ít bác sĩ làm khoảng tin cậy hẹp giả): sai
+    số theo cụm được giữ ở MỌI số cụm; người thiếu mã là một cụm gồm một người khi tính phương sai nhưng không đếm vào
+    số cụm G — G quyết định hiệu chỉnh mẫu nhỏ và bậc tự do của phân phối t (`run_stats_analysis`, `dem_cum_co_ma`). G
+    dưới `g_toi_thieu_dien_giai` hoặc một cụm quá `ty_le_lon_nhat` mẫu ⇒ ước lượng của `bien_gan_cum` chỉ mô tả.
     Trả (df, cột cụm hiệu lực — None khi quy tắc chuyển sang sai số vững cấp người bệnh —, nhật ký)."""
     q = q or {}
     ma = df[cum]
     thieu = ma.isna().to_numpy()
-    if q.get("thieu_ma") == CUM_RIENG and thieu.any():
+    moi_so_cum = la_quy_tac_moi_so_cum(q)
+    if moi_so_cum and ma[~thieu].astype(str).str.startswith(TIEN_TO_THIEU_MA).any():
+        raise TuChoi(f"cột cụm «{cum}» có mã thật bắt đầu bằng «{TIEN_TO_THIEU_MA}» — trùng mã dành cho người thiếu mã")
+    dem_ma = ma[~thieu].astype(str).value_counts()
+    if q.get("thieu_ma") in (CUM_RIENG, CUM_MOT_NGUOI) and thieu.any():
         moi = ma.astype(object).where(~thieu, None).map(lambda x: None if x is None else str(x)).to_numpy(dtype=object)
-        moi[thieu] = [f"thieu_ma_{i + 1}" for i in range(int(thieu.sum()))]
+        moi[thieu] = [f"{TIEN_TO_THIEU_MA}{i + 1}" for i in range(int(thieu.sum()))]
         df = df.copy()
         df[cum] = moi
+    if moi_so_cum:
+        n, g = int(len(df)), int(len(dem_ma))
+        lon = int(dem_ma.iloc[0]) if g else 0
+        ly_do = []
+        if g < q["g_toi_thieu_dien_giai"]:
+            ly_do.append(f"{g} cụm có mã, dưới {q['g_toi_thieu_dien_giai']} cụm")
+        if n and lon > q["ty_le_lon_nhat"] * n:
+            ly_do.append(f"cụm lớn nhất {lon}/{n} người, hơn {100 * q['ty_le_lon_nhat']:g}% mẫu")
+        return df, cum, {
+            "cot": cum, "quy_tac": dict(q), "n": n, "so_cum": g, "so_cum_phuong_sai": g + int(thieu.sum()),
+            "co_cum_lon_nhat": lon, "so_thieu_ma": int(thieu.sum()), "kich_hoat": False, "ly_do": [],
+            "bien_chi_mo_ta": list(q["bien_gan_cum"]) if ly_do else [], "ly_do_chi_mo_ta": ly_do,
+            "khong_ktc": g < 2,
+            "sai_so_chuan": (f"vững theo cụm «{cum}», hiệu chỉnh mẫu nhỏ CR1 và phân phối t với {g - 1} bậc tự do"
+                             if g >= 2 else f"không tính được theo cụm «{cum}» (dưới 2 cụm có mã)")}
     dem = df[cum].value_counts()
     n, so_cum = int(len(df)), int(len(dem))
     lon = int(dem.iloc[0]) if so_cum else 0
@@ -1238,11 +1553,50 @@ def ap_quy_tac_cum(df: Any, cum: str, q: Optional[Dict[str, Any]]) -> Tuple[Any,
     return df, (None if ly_do else cum), nk
 
 
+def kiem_dich_mnar(q: Any, nhan: str = "dich_mnar") -> List[str]:
+    """Lỗi khai độ nhạy dịch giá trị gán {cot, luong, toi_thieu} (toi_thieu tuỳ chọn)."""
+    if not isinstance(q, dict) or not {"cot", "luong"} <= set(q) <= {"cot", "luong", "toi_thieu"}:
+        return [f"{nhan}: cần {{cot, luong}} và tuỳ chọn toi_thieu"]
+    loi = [] if _la_ten(q["cot"]) else [f"{nhan}.cot: cần tên cột"]
+    for k in ("luong", "toi_thieu"):
+        if k in q and (isinstance(q[k], bool) or not isinstance(q[k], (int, float))):
+            loi.append(f"{nhan}.{k}: cần một số")
+    if q.get("luong") == 0:
+        loi.append(f"{nhan}.luong: phải khác 0")
+    return loi
+
+
+def danh_dau_chi_mo_ta(nk: Optional[Dict[str, Any]], *bang: Any) -> None:
+    """Gắn `chi_mo_ta` (lý do) vào từng ước lượng của biến gắn với cụm khi quy tắc cụm định chỉ được mô tả — để bảng,
+    chỉ mục và bản thảo không đọc khoảng tin cậy của biến đó như một kết luận."""
+    ten = (nk or {}).get("bien_chi_mo_ta") or []
+    if not ten:
+        return
+    ly_do = "; ".join(nk["ly_do_chi_mo_ta"])
+    for b in bang:
+        for r in [*((b or {}).get("tho") or []), *((b or {}).get("results") or [])]:
+            v = str(r.get("variable") or "")
+            if any(v == t or v.startswith(f"{t}_") for t in ten):
+                r["chi_mo_ta"] = ly_do
+
+
 def dong_quy_tac_cum(nk: Dict[str, Any]) -> str:
     """Một câu báo cáo quy tắc cụm: số cụm, cỡ cụm lớn nhất, người thiếu mã, sai số chuẩn đã dùng và hạn chế."""
+    qt = nk.get("quy_tac") or {}
+    if la_quy_tac_moi_so_cum(qt):
+        cau = (f"Cụm «{nk['cot']}»: {nk['so_cum']} cụm có mã, cụm lớn nhất {nk['co_cum_lon_nhat']}/{nk['n']} người, "
+               f"{nk['so_thieu_ma']} người thiếu mã cụm"
+               + (" (mỗi người là một cụm gồm một người khi tính phương sai, không đếm vào số cụm)"
+                  if nk["so_thieu_ma"] else "") + f"; sai số chuẩn {nk['sai_so_chuan']}")
+        if nk.get("khong_ktc"):
+            cau += " — chỉ báo ước lượng, không báo khoảng tin cậy"
+        elif nk.get("bien_chi_mo_ta"):
+            cau += (f" — ước lượng của biến gắn với cụm ({', '.join(nk['bien_chi_mo_ta'])}) chỉ mô tả, không diễn giải "
+                    f"khoảng tin cậy ({'; '.join(nk['ly_do_chi_mo_ta'])})")
+        return cau + "."
     cau = (f"Cụm «{nk['cot']}»: {nk['so_cum']} cụm, cụm lớn nhất {nk['co_cum_lon_nhat']}/{nk['n']} người"
            + (f", {nk['so_thieu_ma']} người thiếu mã cụm"
-              + (" (mỗi người một cụm riêng)" if (nk.get("quy_tac") or {}).get("thieu_ma") == CUM_RIENG else "")
+              + (" (mỗi người một cụm riêng)" if qt.get("thieu_ma") == CUM_RIENG else "")
               if nk.get("so_thieu_ma") else "")
            + f"; sai số chuẩn {nk['sai_so_chuan']}")
     if nk.get("kich_hoat"):
@@ -1466,6 +1820,15 @@ def chuan_bi_r(loai: str, ch: Dict[str, Any], df: Any) -> Tuple[Dict[str, Any], 
     return ch, df, cot, nk
 
 
+def _df_chon_mo_hinh(study: str, loai: str, ch: Dict[str, Any], loc: Optional[str]) -> Any:
+    """Quần thể dùng để CHỌN mô hình khi quy tắc khai `chon_tren` khác điều kiện lọc của chính phân tích (SAP BTM §5:
+    chọn một lần trên toàn bộ N, dùng nguyên cho phân tích hẹp hơn); None ⇒ chọn trên chính quần thể phân tích."""
+    chon = (ch.get("quy_tac_epv") or {}).get("chon_tren")
+    if not chon or str(chon).strip() == str(loc or "").strip():
+        return None
+    return doc_df(study, cot_can(loai, ch), chon)[0]
+
+
 def tinh(study: str, loai: str, ch: Dict[str, Any], loc: Optional[str], gate: str) -> Tuple[Dict[str, Any], int, Any]:
     """(kết quả, n dòng sau lọc, manifest khoá)."""
     d = thu_muc_de_tai(study)
@@ -1486,13 +1849,25 @@ def tinh(study: str, loai: str, ch: Dict[str, Any], loc: Optional[str], gate: st
     if loai == "bang_cheo":
         kq = bang_cheo(df, ch["hang"], ch.get("cot"), ch.get("nhan_thieu_hang"), ch.get("nhan_thieu_cot"))
     elif loai == "ty_le_khau":
-        kq = {"khau": ty_le_khau(df, ch["khau"], mat_na)}
+        kq = {"khau": ty_le_khau(df, ch["khau"], mat_na, ch.get("mau_so_toi_thieu"), ch.get("mau_so_mo_ta"))}
     elif loai == "ty_le_huu_han":
         import pandas as pd  # noqa: PLC0415
 
         s = pd.to_numeric(df[ch["bien"]], errors="coerce").dropna()
         N = doc_n_khung(tep_de_tai(d, ch["tep_khung"]), ch["khoa_khung"])
-        kq = ty_le_huu_han(int((s == 1).sum()), int(len(s)), N)
+        if ch.get("mo_duoc"):  # đếm trên MỌI hồ sơ đã chọn (không lọc quần thể) — cả hồ sơ bị loại
+            day, _c, _m = doc_df(study, cot_can(loai, ch), None)
+            so_mo, so_du = (int(danh_gia(day, ch[k], ngay).sum()) for k in ("mo_duoc", "du_tieu_chuan"))
+            uoc = {"N_khung_mau": N, "so_ho_so_da_chon": int(len(day)), "so_mo_duoc": so_mo, "so_du_tieu_chuan": so_du}
+            if len(day) >= N:
+                kq = {"khong_chay": {"ma": "khong_ap_dung", "ly_do": f"đã chọn hết khung mẫu ({len(day)}/{N:g} hồ sơ) "
+                                     "— n là toàn bộ người đủ tiêu chuẩn, không hiệu chỉnh quần thể hữu hạn"},
+                      "uoc_tinh_N": uoc}
+            else:
+                n_uoc = n_du_tieu_chuan_uoc_tinh(N, so_mo, so_du)
+                kq = {**ty_le_huu_han(int((s == 1).sum()), int(len(s)), n_uoc), "uoc_tinh_N": uoc}
+        else:
+            kq = ty_le_huu_han(int((s == 1).sum()), int(len(s)), N)
     elif loai == "so_sanh_hai_nhom":
         kq = so_sanh_hai_nhom(df, ch, mat_na)
     elif loai == "dap_ung":
@@ -1505,9 +1880,19 @@ def tinh(study: str, loai: str, ch: Dict[str, Any], loc: Optional[str], gate: st
     elif loai == "tuong_quan":
         kq = tuong_quan(df, ch["x"], ch["y"])
     elif loai == "poisson_chia_nhom":
-        kq = poisson_chia_nhom(df, ch)
+        kq = poisson_chia_nhom(df, ch, _df_chon_mo_hinh(study, loai, ch, loc))
     elif loai == "vif":
-        kq = he_so_phong_dai_phuong_sai(df, ch["bien"], ch.get("phan_loai") or [])
+        bien, pl, nk_epv = list(ch["bien"]), list(ch.get("phan_loai") or []), None
+        if ch.get("quy_tac_epv"):  # VIF của mô hình ĐƯỢC CHỌN, không phải mô hình đầy đủ
+            nen = _df_chon_mo_hinh(study, loai, ch, loc)
+            ts, nk_epv = quy_tac_epv(df if nen is None else nen, {
+                "outcome": ch["outcome"], "group": bien[0], "covariates": bien[1:], "hiep_bien_phan_loai": pl},
+                ch["quy_tac_epv"], df)
+            bien, pl = [ts["group"], *ts["covariates"]], list(ts.get("hiep_bien_phan_loai") or [])
+        kq = ({"khong_chay": nk_epv["khong_chay"]} if (nk_epv or {}).get("khong_chay")
+              else he_so_phong_dai_phuong_sai(df, bien, pl))
+        if nk_epv:
+            kq["quy_tac_epv"] = nk_epv
     elif loai == "ty_le_theo_muc":
         kq = ty_le_theo_muc(df, ch["bien"], ch["ket_cuc"])
     elif loai == "don_bien":

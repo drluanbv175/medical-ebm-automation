@@ -215,8 +215,13 @@ def test_script_cum_cr1_va_t_g_tru_1(tmp_path, monkeypatch):
     d = _de_tai(tmp_path, monkeypatch)
     assert _cu_phap() == R.MA_OK
     th = _dong_thi_hanh((d / "r" / "THU_phan_tich.R").read_text(encoding="utf-8"))
-    assert 'vc_cum <- function(fit, cum) sandwich::vcovCL(fit, cluster = cum, type = "HC1", cadjust = TRUE)' in th
-    assert "df_cum <- function(cum) max(length(unique(cum)) - 1, 1)" in th
+    # 23/12/2026: đề tài không khai quy tắc cụm `luon_theo_cum` ⇒ CR1 nguyên như trước, G = mọi mã cụm
+    assert "CUM_DEM_CO_MA <- FALSE" in th
+    i = th.index("vc_cum <- function(fit, cum) {")
+    assert th[i + 1] == ('if (!isTRUE(CUM_DEM_CO_MA)) return(sandwich::vcovCL(fit, cluster = cum, type = "HC1", '
+                         'cadjust = TRUE))')
+    assert ('df_cum <- function(cum) max((if (isTRUE(CUM_DEM_CO_MA)) so_cum_ma(cum)[["co_ma"]] else '
+            'length(unique(cum))) - 1, 1)') in th
 
 
 def test_script_r_tu_kiem_sha_khoa_ma_3(tmp_path, monkeypatch):

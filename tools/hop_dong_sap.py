@@ -1386,6 +1386,10 @@ def muc_sap_bat_buoc(sap_text: str) -> List[Tuple[str, str]]:
             if not dong.startswith("- "):
                 continue
             if so == "9":
+                # 23/12/2026: gạch đầu dòng chỉ nêu MỐC nhận xét («… nhạy với giả định khi …», không nhãn đậm) là quy
+                # ước trình bày của cả mục, không phải một phân tích
+                if "**" not in dong and "nhạy với giả định khi" in dong.casefold():
+                    continue
                 ra.append((f"§{so}", dong.strip()))
             elif so in ("1", "3", "5", "7"):
                 nhan = re.match(r"- \*\*(.+?)\*\*", dong)
