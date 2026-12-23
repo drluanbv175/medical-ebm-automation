@@ -168,14 +168,18 @@ def test_chup_chot_do_thi_khong_commit(cay, chot):
     assert HSR.chup("bản 2", [], [], True, cay.cay) == 1 and cay.dau() == truoc == cay.dau("xa")
 
 
-@pytest.mark.parametrize("tep", [
-    f"exports/{THAT}/approval_ledger.json", f"exports/{THAT}/approval_ledger.seal.json", f"exports/{THAT}/du_lieu.csv",
-    f"exports/{THAT}/qms/SO_KHOA.json", f"exports/{THAT}/toan_van_1.md", f"exports/{THAT}/a.sav",
-    f"exports/{THAT}/thu_muc_moi/a.md", f"exports/{GIA}/a.md", "README.md"])
-def test_chup_tu_choi_tep_khong_duoc_len_github(cay, chot, tep):
+@pytest.mark.parametrize("tep, ly_do", [
+    *[(f"exports/{THAT}/{x}", "không bao giờ lên GitHub") for x in (
+        "approval_ledger.json", "approval_ledger.seal.json", "du_lieu.csv", "qms/SO_KHOA.json", "toan_van_1.md",
+        "a.sav")],
+    (f"exports/{THAT}/thu_muc_moi/a.md", "loại hồ sơ mới"),
+    (f"exports/{GIA}/a.md", "không nằm trong exports/<đề tài thật>/"),
+    ("README.md", "không nằm trong exports/<đề tài thật>/")])
+def test_chup_tu_choi_tep_khong_duoc_len_github(cay, chot, capsys, tep, ly_do):
     truoc = cay.dau()
     _ghi(cay.cay / tep, "x")
     assert HSR.chup("thêm", [tep], [], True, cay.cay) == 1 and cay.dau() == truoc
+    assert ly_do in capsys.readouterr().out
 
 
 def test_chup_nhan_tep_moi_neu_dich_danh_va_khong_tu_nhat(cay, chot, capsys):
