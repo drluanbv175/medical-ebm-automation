@@ -244,10 +244,10 @@ def _danh_so_lai(van: str) -> Tuple[str, List[str]]:
 
     def _ngoac(m: "re.Match[str]") -> str:
         so = [pmid.get(x) for x in re.findall(r"\d{6,9}", m[0])]
-        return "".join(f"[{x}]" for x in so) if so and all(so) else m[0]
+        return " " + "".join(f"[{x}]" for x in so) if so and all(so) else m[0]
 
     def _le(m: "re.Match[str]") -> str:
-        return f"[{pmid[m[1]]}]" if m[1] in pmid else m[0]
+        return f" [{pmid[m[1]]}]" if m[1] in pmid else m[0]
 
     def _doi_pmid(t: str) -> str:
         t = re.sub(r"(\[\d+\]) \(PMID:?\s*\d{6,9}, năm (\d{4})\)", r"\1 (\2)", t)

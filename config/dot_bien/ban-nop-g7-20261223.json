@@ -5,7 +5,7 @@
    "ma": "BN-PMID-SO",
    "chot": "[Bản sạch G7 23/12] PMID trong thân không đổi thành số tham khảo",
    "tep": "tools/ban_nop_g7.py",
-   "cu": "        return f\"[{pmid[m[1]]}]\" if m[1] in pmid else m[0]",
+   "cu": "        return f\" [{pmid[m[1]]}]\" if m[1] in pmid else m[0]",
    "moi": "        return m[0]",
    "test": "tests/test_ban_nop_g7_20261223.py::test_trich_dan_danh_so_theo_thu_tu_xuat_hien"
   },

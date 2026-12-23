@@ -50,7 +50,7 @@ Can thiệp nhắc thuốc và kiểm soát huyết áp: thử nghiệm ngẫu n
 
 ## I. GIỚI THIỆU
 
-Tài liệu nền thứ hai [3]; tài liệu đầu nhắc lại [1].
+Tài liệu nền thứ hai [3]; tài liệu đầu nhắc lại [1]. Bài thứ ba báo tỷ lệ tương tự, PMID 33333333.
 
 ## III. KẾT QUẢ
 
@@ -110,7 +110,8 @@ def test_ban_sach_het_dau_vet_may_va_giu_moi_con_so(out):
 def test_trich_dan_danh_so_theo_thu_tu_xuat_hien(out):
     sach, _ = BN.ban_sach(VAN, out, MA)
     than, muc = sach.split(BN.TIEU_DE_TLTK)
-    assert "thường gặp[1]" in than and "thứ hai [2]; tài liệu đầu nhắc lại [1]" in than
+    assert "tỷ lệ tương tự [2]." in than and "PMID" not in than, "PMID viết trần trong câu cũng thành số tham khảo"
+    assert "thường gặp [1]" in than and "thứ hai [2]; tài liệu đầu nhắc lại [1]" in than
     assert "[1] Nguyen A." in muc and "[2] Le C." in muc and "Tran B." not in muc
 
 
