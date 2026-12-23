@@ -511,7 +511,7 @@ _KAPPA_MA_HOA = re.compile(r"mã hoá giữa hai người[^\n]{0,40}?kappa Cohen
 _MUC_HAN_CHE = re.compile(r"^\*\*(?:§\d+ )?Hạn chế[^\n]*?\*\*(.*?)(?=^\*\*[^*\n]+\*\*|^## |\Z)",
                           re.MULTILINE | re.DOTALL)
 _NOI_THONG_NHAT = re.compile(r"thống nhất|kappa|bất đồng|đồng thuận", re.IGNORECASE)
-_NHAC_PHU_LUC = re.compile(r"\b(?:Phụ lục [A-Z0-9]{1,2}|(?:ở|trong) phụ lục)\b"
+NHAC_PHU_LUC = re.compile(r"\b(?:Phụ lục [A-Z0-9]{1,2}|(?:ở|trong) phụ lục)\b"
                           r"(?! (?:của|số|trực tuyến|kèm theo|ban hành|Thông tư|Nghị định|Luật|TT|NĐ))")
 _LA_BAN_THAO = re.compile(r"^## .*BÀN LUẬN", re.MULTILINE)
 _LA_HON_HOP = re.compile(r"Thiết kế hỗn hợp định lượng – định tính")
@@ -536,7 +536,7 @@ def _q6_ban_thao(van: str) -> List[Tuple[int, str]]:
                    f"kappa mã hoá giữa hai người là {m[1]}, dưới 0,60 (McHugh 2012, PMID 23092060), mà phần Hạn chế "
                    "không nói tới độ thống nhất khi mã hoá"))
     tieu_de = [d.casefold() for d in re.findall(r"^#+ .*", van, re.MULTILINE) if "phụ lục" in d.casefold()]
-    for m in _NHAC_PHU_LUC.finditer(van):
+    for m in NHAC_PHU_LUC.finditer(van):
         ten = m[0].casefold() if m[0].startswith("P") else "phụ lục"
         if any(re.search(rf"{ten}\b", d) for d in tieu_de):
             continue
