@@ -90,7 +90,8 @@ QUY_TAC = {"toi_thieu": 20, "ty_le_lon_nhat": 0.5, "thieu_ma": "cum_rieng"}
 
 def _phan_tich() -> list[dict]:
     chung = {"outcome": "kq", "group": "phoi_nhiem", "outcome_type": "poisson_pr", "cot_cum": "bac_si",
-             "quy_tac_cum": dict(QUY_TAC), "n_imputations": 5, "bien_phu_tro_gan": ["vao_truoc"]}
+             "don_vi_phoi_nhiem": 1, "quy_tac_cum": dict(QUY_TAC), "n_imputations": 5,
+             "bien_phu_tro_gan": ["vao_truoc"]}
     return [
         {"id": "chinh", "vai": "chinh", "sap_muc": "§4", "mo_ta": "mô hình chính", "sap_neo": "Hồi quy Poisson sửa đổi",
          "tham_so": {**chung, "covariates": ["tuoi"]}},

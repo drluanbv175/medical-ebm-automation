@@ -708,7 +708,7 @@ def doi_chieu(study_dir: Path, study: str) -> KetQua:
                 ten = [ts.get(x) for x in ("ma_nguoi", "nhom") if ts.get(x)] + list(ts.get("cot_lan_do") or [])
             else:
                 ten = [ts.get(x) for x in ("outcome", "group", "time", "event", "cot_cum") if ts.get(x)]
-            for x in ("covariates", "hiep_bien_phan_loai", "ty_le", "vars", "bien_phu_tro_gan",
+            for x in ("covariates", "hiep_bien_phan_loai", "hiep_bien_so", "ty_le", "vars", "bien_phu_tro_gan",
                       "bien_phu_tro_phan_loai"):
                 v = ts.get(x) or []
                 ten += v if isinstance(v, list) else [s.strip() for s in str(v).split(",") if s.strip()]
