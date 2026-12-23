@@ -142,7 +142,7 @@
       "chot": "[cách tính SAP 23/12] tóm tắt G6 không ghi cách tính đã chạy ⇒ đỏ",
       "tep": "tools/run_stats_analysis.py",
       "cu": "        **({\"trung_thoi_diem\": args.trung_thoi_diem, \"cox_nhieu_nhanh\": args.cox_nhieu_nhanh}\n           if args.time and args.event else {}),",
-      "moi": "",
+      "moi": "        **{},",
       "test": "tests/test_cach_tinh_sap_g6_cli_20261223.py"
     },
     {
