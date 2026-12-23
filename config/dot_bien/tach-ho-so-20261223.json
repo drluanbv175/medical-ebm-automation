@@ -7,7 +7,7 @@
    "tep": "tools/ho_so_rieng.py",
    "cu": "if len(p.split(\"/\")) >= 3 and GC.is_real_study_denylisted(p.split(\"/\")[1])]",
    "moi": "if len(p.split(\"/\")) >= 3 and False]",
-   "test": "tests/test_ho_so_rieng_20261223.py"
+   "test": "tests/test_ho_so_rieng_20261223.py::test_chan_khi_ho_so_that_vao_chi_muc_cong_khai"
   },
   {
    "ma": "HSR-CHAN-MA-1",
@@ -15,7 +15,7 @@
    "tep": "tools/ho_so_rieng.py",
    "cu": "(tệp trên đĩa ở lại), rồi chụp vào kho riêng\")\n        return 1",
    "moi": "(tệp trên đĩa ở lại), rồi chụp vào kho riêng\")\n        return 0",
-   "test": "tests/test_ho_so_rieng_20261223.py"
+   "test": "tests/test_ho_so_rieng_20261223.py::test_chan_khi_ho_so_that_vao_chi_muc_cong_khai"
   },
   {
    "ma": "HSR-CHAN-CHUA-DO",
@@ -23,7 +23,7 @@
    "tep": "tools/ho_so_rieng.py",
    "cu": "print(f\"⚪ không đo được kho công khai: {exc}\")\n        return 2",
    "moi": "print(f\"⚪ không đo được kho công khai: {exc}\")\n        return 0",
-   "test": "tests/test_ho_so_rieng_20261223.py"
+   "test": "tests/test_ho_so_rieng_20261223.py::test_chan_khi_ho_so_that_vao_chi_muc_cong_khai"
   },
   {
    "ma": "HSR-KHO-DUOI-PYTEST",
@@ -31,7 +31,7 @@
    "tep": "tools/ho_so_rieng.py",
    "cu": "if not khai and os.environ.get(\"PYTEST_CURRENT_TEST\"):",
    "moi": "if False:",
-   "test": "tests/test_ho_so_rieng_20261223.py"
+   "test": "tests/test_ho_so_rieng_20261223.py::test_may_khong_co_kho_rieng_la_khong_do_duoc"
   },
   {
    "ma": "HSR-KIEM-DOI",
@@ -39,7 +39,7 @@
    "tep": "tools/ho_so_rieng.py",
    "cu": "if d[\"doi\"]:\n        ma = 1",
    "moi": "if d[\"doi\"]:\n        ma = ma",
-   "test": "tests/test_ho_so_rieng_20261223.py"
+   "test": "tests/test_ho_so_rieng_20261223.py::test_kiem_khop_doi_mat_va_chua_day"
   },
   {
    "ma": "HSR-KIEM-MAT",
@@ -47,7 +47,7 @@
    "tep": "tools/ho_so_rieng.py",
    "cu": "if d[\"mat\"]:\n        ma = 1",
    "moi": "if d[\"mat\"]:\n        ma = ma",
-   "test": "tests/test_ho_so_rieng_20261223.py"
+   "test": "tests/test_ho_so_rieng_20261223.py::test_kiem_khop_doi_mat_va_chua_day"
   },
   {
    "ma": "HSR-KIEM-CHUA-DAY",
@@ -55,7 +55,7 @@
    "tep": "tools/ho_so_rieng.py",
    "cu": "commit chưa đẩy\")\n        ma = 1",
    "moi": "commit chưa đẩy\")\n        ma = ma",
-   "test": "tests/test_ho_so_rieng_20261223.py"
+   "test": "tests/test_ho_so_rieng_20261223.py::test_kiem_khop_doi_mat_va_chua_day"
   },
   {
    "ma": "HSR-LAY-GHI-DE",
@@ -63,7 +63,7 @@
    "tep": "tools/ho_so_rieng.py",
    "cu": "for p in d[\"mat\"]:\n        dich = vao / p",
    "moi": "for p in d[\"mat\"] + d[\"doi\"]:\n        dich = vao / p",
-   "test": "tests/test_ho_so_rieng_20261223.py"
+   "test": "tests/test_ho_so_rieng_20261223.py::test_lay_chi_ghi_tep_thieu_khong_ghi_de"
   },
   {
    "ma": "HSR-CAM-LEN-KHO",
@@ -71,7 +71,7 @@
    "tep": "tools/ho_so_rieng.py",
    "cu": "if CAM_LEN_KHO.search(\"/\".join(phan[2:])):",
    "moi": "if False:",
-   "test": "tests/test_ho_so_rieng_20261223.py"
+   "test": "tests/test_ho_so_rieng_20261223.py::test_chup_tu_choi_tep_khong_duoc_len_github"
   },
   {
    "ma": "HSR-THU-MUC-MOI",
@@ -79,7 +79,7 @@
    "tep": "tools/ho_so_rieng.py",
    "cu": "if os.path.dirname(p) not in thu_muc_da_co:",
    "moi": "if False:",
-   "test": "tests/test_ho_so_rieng_20261223.py"
+   "test": "tests/test_ho_so_rieng_20261223.py::test_chup_tu_choi_tep_khong_duoc_len_github"
   },
   {
    "ma": "HSR-NGOAI-DE-TAI-THAT",
@@ -87,7 +87,7 @@
    "tep": "tools/ho_so_rieng.py",
    "cu": "or \"..\" in phan or not GC.is_real_study_denylisted(phan[1]):",
    "moi": "or \"..\" in phan:",
-   "test": "tests/test_ho_so_rieng_20261223.py"
+   "test": "tests/test_ho_so_rieng_20261223.py::test_chup_tu_choi_tep_khong_duoc_len_github"
   },
   {
    "ma": "HSR-MAT-LA-BO",
@@ -95,7 +95,7 @@
    "tep": "tools/ho_so_rieng.py",
    "cu": "mat = [p for p in d[\"mat\"] if p not in bo]",
    "moi": "mat = []",
-   "test": "tests/test_ho_so_rieng_20261223.py"
+   "test": "tests/test_ho_so_rieng_20261223.py::test_chup_tep_mat_la_su_co_chi_bo_khi_neu_dich_danh"
   },
   {
    "ma": "HSR-CHOT-DO-VAN-GHI",
@@ -103,7 +103,7 @@
    "tep": "tools/ho_so_rieng.py",
    "cu": "if loi:\n            print(\"🔴 chốt chặn",
    "moi": "if False:\n            print(\"🔴 chốt chặn",
-   "test": "tests/test_ho_so_rieng_20261223.py"
+   "test": "tests/test_ho_so_rieng_20261223.py::test_chup_chot_do_thi_khong_commit"
   },
   {
    "ma": "HSR-KHO-CHAY-KHO",
@@ -111,7 +111,7 @@
    "tep": "tools/ho_so_rieng.py",
    "cu": "print(\"Chạy khô — thêm --ghi để commit và đẩy.\")\n            return 0",
    "moi": "print(\"Chạy khô — thêm --ghi để commit và đẩy.\")",
-   "test": "tests/test_ho_so_rieng_20261223.py"
+   "test": "tests/test_ho_so_rieng_20261223.py::test_chup_chay_kho_khong_commit_ghi_thi_commit_va_day"
   },
   {
    "ma": "HSR-LECH-HAI-PHIA",
@@ -119,7 +119,7 @@
    "tep": "tools/ho_so_rieng.py",
    "cu": "if goc_chung not in (may, xa):",
    "moi": "if False:",
-   "test": "tests/test_ho_so_rieng_20261223.py"
+   "test": "tests/test_ho_so_rieng_20261223.py::test_chup_may_khac_da_day_truoc"
   },
   {
    "ma": "HSR-DI-TIEP-TU-XA",
@@ -127,7 +127,7 @@
    "tep": "tools/ho_so_rieng.py",
    "cu": "if goc_chung == may != xa:",
    "moi": "if False:",
-   "test": "tests/test_ho_so_rieng_20261223.py"
+   "test": "tests/test_ho_so_rieng_20261223.py::test_chup_may_khac_da_day_truoc"
   },
   {
    "ma": "HSR-CHOT-MA-THOAT",
@@ -135,7 +135,7 @@
    "tep": "tools/ho_so_rieng.py",
    "cu": "        if r.returncode != 0:\n            cuoi",
    "moi": "        if False:\n            cuoi",
-   "test": "tests/test_ho_so_rieng_20261223.py"
+   "test": "tests/test_ho_so_rieng_20261223.py::test_chot_chay_du_nam_buoc_va_phep_thu_khong_nhan_bien_git"
   },
   {
    "ma": "HSR-THU-DOI-HO-SO",
@@ -143,7 +143,7 @@
    "tep": "tools/ho_so_rieng.py",
    "cu": "\"EBM_DOI_HO_SO_THAT\": \"1\"}",
    "moi": "\"EBM_DOI_HO_SO_THAT\": \"0\"}",
-   "test": "tests/test_ho_so_rieng_20261223.py"
+   "test": "tests/test_ho_so_rieng_20261223.py::test_chot_chay_du_nam_buoc_va_phep_thu_khong_nhan_bien_git"
   },
   {
    "ma": "HSR-THU-BIEN-GIT",
@@ -151,7 +151,7 @@
    "tep": "tools/ho_so_rieng.py",
    "cu": "thu = {**_sach(),",
    "moi": "thu = {**env,",
-   "test": "tests/test_ho_so_rieng_20261223.py"
+   "test": "tests/test_ho_so_rieng_20261223.py::test_chot_chay_du_nam_buoc_va_phep_thu_khong_nhan_bien_git"
   },
   {
    "ma": "HSR-MT-DE-TAI-GIA",
@@ -159,7 +159,7 @@
    "tep": "tools/ho_so_rieng.py",
    "cu": "if vt is None or k is None or not GC.is_real_study_denylisted(vt[1]):",
    "moi": "if vt is None or k is None:",
-   "test": "tests/test_ho_so_rieng_20261223.py"
+   "test": "tests/test_ho_so_rieng_20261223.py::test_moi_truong_git_chi_cho_de_tai_that_co_trong_kho_rieng"
   },
   {
    "ma": "HSR-MT-KHONG-CO-TRONG-KHO",
@@ -167,7 +167,7 @@
    "tep": "tools/ho_so_rieng.py",
    "cu": "f\"exports/{vt[1]}\", env=env)):\n            return None",
    "moi": "f\"exports/{vt[1]}\", env=env)):\n            pass",
-   "test": "tests/test_ho_so_rieng_20261223.py"
+   "test": "tests/test_ho_so_rieng_20261223.py::test_moi_truong_git_chi_cho_de_tai_that_co_trong_kho_rieng"
   },
   {
    "ma": "DTM-CHUA-KHAI",
@@ -175,7 +175,7 @@
    "tep": "tests/de_tai_mau.py",
    "cu": "assert dang_chay() in CHI_CHAY_KHI_CO_HO_SO, (",
    "moi": "assert True, (",
-   "test": "tests/test_ho_so_rieng_20261223.py"
+   "test": "tests/test_ho_so_rieng_20261223.py::test_khong_co_ho_so_thi_bo_qua_co_khai_hoac_hong"
   },
   {
    "ma": "DTM-DOI-HO-SO",
@@ -183,7 +183,7 @@
    "tep": "tests/de_tai_mau.py",
    "cu": "if os.environ.get(BIEN_DOI) == \"1\":",
    "moi": "if False:",
-   "test": "tests/test_ho_so_rieng_20261223.py"
+   "test": "tests/test_ho_so_rieng_20261223.py::test_khong_co_ho_so_thi_bo_qua_co_khai_hoac_hong"
   },
   {
    "ma": "HSR-SK-HAI-KHO",
@@ -191,7 +191,7 @@
    "tep": "tools/so_khoa.py",
    "cu": "return [None] if mt is None else [mt, None]",
    "moi": "return [None]",
-   "test": "tests/test_ho_so_rieng_20261223.py"
+   "test": "tests/test_ho_so_rieng_20261223.py::test_so_khoa_tim_ban_khoa_o_kho_rieng"
   },
   {
    "ma": "HSR-SK-KHO-CU",
@@ -199,7 +199,7 @@
    "tep": "tools/so_khoa.py",
    "cu": "return [None] if mt is None else [mt, None]",
    "moi": "return [mt]",
-   "test": "tests/test_ho_so_rieng_20261223.py"
+   "test": "tests/test_ho_so_rieng_20261223.py::test_so_khoa_tim_ban_khoa_cu_o_kho_cong_khai"
   },
   {
    "ma": "HSR-SK-ROI-KHO",
@@ -207,7 +207,7 @@
    "tep": "tools/so_khoa.py",
    "cu": "if con is not None and not con.strip():\n            ra.add(study)",
    "moi": "if True:\n            ra.add(study)",
-   "test": "tests/test_ho_so_rieng_20261223.py"
+   "test": "tests/test_ho_so_rieng_20261223.py::test_bo_nguon_tltk_khong_tinh_khi_ho_so_roi_kho"
   },
   {
    "ma": "HSR-SK-ROI-CHI-THAT",
@@ -215,7 +215,7 @@
    "tep": "tools/so_khoa.py",
    "cu": "        if not GC.is_real_study_denylisted(study):\n            continue\n        goc = f\"exports/{study}/\"",
    "moi": "        goc = f\"exports/{study}/\"",
-   "test": "tests/test_ho_so_rieng_20261223.py"
+   "test": "tests/test_ho_so_rieng_20261223.py::test_du_bao_khong_coi_viec_go_tron_ho_so_la_pha_khoa"
   },
   {
    "ma": "HSR-SK-ROI-TLTK",
@@ -223,7 +223,7 @@
    "tep": "tools/so_khoa.py",
    "cu": "if not m or m.group(1) in roi or m.group(2)",
    "moi": "if not m or m.group(2)",
-   "test": "tests/test_ho_so_rieng_20261223.py"
+   "test": "tests/test_ho_so_rieng_20261223.py::test_bo_nguon_tltk_khong_tinh_khi_ho_so_roi_kho"
   },
   {
    "ma": "HSR-GT-HAI-KHO",
@@ -231,7 +231,7 @@
    "tep": "tools/giai_trinh_so_cai.py",
    "cu": "**(_truy_mot_kho(root, tep, mt) if mt is not None else {}), ",
    "moi": "**{}, ",
-   "test": "tests/test_ho_so_rieng_20261223.py"
+   "test": "tests/test_ho_so_rieng_20261223.py::test_giai_trinh_truy_ban_da_ky_o_ca_hai_kho"
   },
   {
    "ma": "HSR-GT-BLOB",
@@ -239,7 +239,7 @@
    "tep": "tools/giai_trinh_so_cai.py",
    "cu": "mt = _kho_rieng(tep) if b is None else None",
    "moi": "mt = None",
-   "test": "tests/test_ho_so_rieng_20261223.py"
+   "test": "tests/test_ho_so_rieng_20261223.py::test_giai_trinh_truy_ban_da_ky_o_ca_hai_kho"
   },
   {
    "ma": "HSR-PF-KHO-RIENG",
@@ -247,7 +247,7 @@
    "tep": "tools/pipeline_freshness.py",
    "cu": "self._mt = _moi_truong_kho_rieng(out_dir)",
    "moi": "self._mt = None",
-   "test": "tests/test_ho_so_rieng_20261223.py"
+   "test": "tests/test_ho_so_rieng_20261223.py::test_do_tuoi_hoi_kho_rieng"
   },
   {
    "ma": "HSR-NX-TREN-DIA",
@@ -255,7 +255,7 @@
    "tep": "tools/neo_xuyen_cong.py",
    "cu": "if (d / TEP_DAC_TA).is_file()})",
    "moi": "if False})",
-   "test": "tests/test_ho_so_rieng_20261223.py"
+   "test": "tests/test_ho_so_rieng_20261223.py::test_neo_xuyen_cong_van_thay_de_tai_that_ngoai_git"
   },
   {
    "ma": "HDS-BANG-DAU-DAM",
@@ -263,7 +263,7 @@
    "tep": "tools/hop_dong_sap.py",
    "cu": "return [d.replace(\"**\", \"\").strip(\" *:\") for d in dong(hd, 11)",
    "moi": "return [d.strip(\" *:\") for d in dong(hd, 11)",
-   "test": "tests/test_hop_dong_sap_20261123.py"
+   "test": "tests/test_hop_dong_sap_20261123.py::test_ten_bang_khung_khong_con_dau_dam"
   }
  ]
 }
