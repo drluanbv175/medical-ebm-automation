@@ -1,0 +1,21 @@
+{
+ "ma": "TD-20261223-v2-63",
+ "phien_ban": 2,
+ "luc": "2026-12-23T10:49:50Z",
+ "ly_do": "Đột biến quần thể của hình G6 theo chỗ lọc ca đầy đủ mới; thêm phép thử hình tỷ lệ mắc tích luỹ không hiệp biến",
+ "tep": [
+  "config/dot_bien_dinh_ky.json",
+  "tests/test_tron_vong_canh_tranh_20261206.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "e41c79cdf6823e51c2e77fd63efc6e59612a2e79"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}
