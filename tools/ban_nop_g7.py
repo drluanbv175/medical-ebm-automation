@@ -56,7 +56,19 @@ NHAN_TOM_TAT = {
     "Participants": "Đối tượng", "Intervention/Exposure": "Can thiệp/phơi nhiễm", "Outcomes": "Kết cục",
     "Results": "Kết quả", "Conclusions": "Kết luận", "Registration": "Đăng ký", "Keywords": "Từ khoá",
     "Eligibility criteria": "Tiêu chuẩn chọn", "Information sources": "Nguồn thông tin", "Funding": "Tài trợ",
+    "Synthesis methods": "Phương pháp tổng hợp", "Risk of bias": "Nguy cơ sai lệch", "Limitations": "Hạn chế",
+    "Included studies": "Nghiên cứu được đưa vào", "Allocation": "Phân bổ ngẫu nhiên", "Clusters": "Cụm",
+    "Crossover design": "Thiết kế bắt chéo", "Data source": "Nguồn dữ liệu", "Model development": "Xây dựng mô hình",
+    "Numbers analysed": "Số người được phân tích", "Economic evaluation": "Đánh giá kinh tế",
+    "Numbers randomised and analysed": "Số người được phân bổ và được phân tích",
+    "Budget impact": "Tác động ngân sách", "Phenomenon of interest": "Hiện tượng nghiên cứu",
 }
+#: tổng quan đếm nguồn hoặc nghiên cứu, không đếm người tham gia (PRISMA 2020 mục 16; PRISMA-ScR mục 14)
+_TONG_QUAN = (
+    (re.compile(r"^\*\*Tuyển chọn người tham gia(?=:?\*\*)", re.M), "**Tuyển chọn {dv}"),
+    (re.compile(r"^Số người được phân tích(?=: )", re.M), "Số {dv} được phân tích"),
+    (re.compile(r"\bSơ đồ luồng người tham gia/nghiên cứu\b"), "Sơ đồ luồng chọn {dv}"),
+)
 #: tên mô hình của tóm tắt G6 → cách gọi trong bài báo
 TEN_MO_HINH = {
     "logistic": "hồi quy logistic", "logistic_mi": "hồi quy logistic sau gán đa trị",
@@ -98,6 +110,7 @@ _CAU_NOI_BO = (
     re.compile(r"(?<=\| )đạt trên bản thảo này(?= \|)"),
     re.compile(r" \(biến và lý do chọn theo phần phân tích đa biến của SAP đã khoá\)"),
     re.compile(r" cố định trong công cụ [\w/]+\.py"),
+    re.compile(r" \(bộ máy [a-z0-9_]+\)"),
     re.compile(r" ở mục §\d+[a-z]?(?= của kế hoạch phân tích)"),
     re.compile(r"(?<=định trước) ở §\d+[a-z]?"),
     re.compile(r"(?<=phép kiểm \()G6; "),
@@ -246,7 +259,18 @@ def _thiet_ke(out_dir: Path) -> str:
     return str(g1.get("design") or meta.get("design_code") or "")
 
 
-def _chuan_thuat_ngu(van: str, thiet_ke: str) -> str:
+def _don_vi_tong_quan(out_dir: Path) -> str:
+    """Đơn vị đếm trong bản nộp của tổng quan: «nguồn bằng chứng» khi không gộp, «nghiên cứu» khi có gộp."""
+    import bien_the_thiet_ke as BTTK  # noqa: PLC0415
+
+    try:
+        meta = json.loads((Path(out_dir) / "study_meta.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return "nghiên cứu"
+    return "nguồn bằng chứng" if isinstance(meta, dict) and BTTK.khong_gop_dinh_luong(meta) else "nghiên cứu"
+
+
+def _chuan_thuat_ngu(van: str, thiet_ke: str, dv_tong_quan: str = "nghiên cứu") -> str:
     """Chữ nội bộ, cụm tiếng Anh → chữ của bài báo; thiết kế đo nguy cơ tích luỹ thì mô hình Poisson vững cho tỷ số
     nguy cơ (RR), không phải tỷ số tỷ lệ hiện mắc (PR). Danh mục tài liệu giữ nguyên chữ của nguồn."""
     from dien_giai_ket_qua import THIET_KE_HIEU_SO_NGUY_CO  # noqa: PLC0415
@@ -259,6 +283,9 @@ def _chuan_thuat_ngu(van: str, thiet_ke: str) -> str:
     def _doi(t: str) -> str:
         for mau, thay in _THUAT_NGU:
             t = mau.sub(thay, t)
+        for mau, thay in _TONG_QUAN if thiet_ke == "sr_ma" else ():
+            t = mau.sub(thay.format(dv=dv_tong_quan), t)
+        t = t.replace("Sơ đồ luồng người tham gia/nghiên cứu", "Sơ đồ luồng người tham gia")
         if thiet_ke in THIET_KE_HIEU_SO_NGUY_CO:
             t = re.sub(r"\bPR\b", "RR", re.sub(r"\b([Tt])ỷ số tỷ lệ hiện mắc(?: \(PR\))?", r"\1ỷ số nguy cơ (RR)", t))
         return t
@@ -496,7 +523,8 @@ def ban_sach(van: str, out_dir: Path, study: str) -> Tuple[str, List[str]]:
     moi = _danh_so_hinh(moi)
     if G7.mat_na_g7(Path(out_dir), study)["quy_tac"]["trang_thai"] == G7.CON.CO:
         moi, _ = G7.che_o_nho_g7(moi, Path(out_dir), study)  # bảng của bản diễn giải G6 chưa qua quy tắc ô nhỏ
-    moi = _chuan_thuat_ngu(re.sub(r"[ \t]+([.,;:)])", r"\1", moi), _thiet_ke(Path(out_dir)))
+    moi = _chuan_thuat_ngu(re.sub(r"[ \t]+([.,;:)])", r"\1", moi), _thiet_ke(Path(out_dir)),
+                           _don_vi_tong_quan(Path(out_dir)))
     return re.sub(r"\n{3,}", "\n\n", _gop_trich_dan(moi)).strip() + "\n", thua
 
 

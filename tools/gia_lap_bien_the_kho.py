@@ -8284,8 +8284,9 @@ def _ho_so_sau_g6_tong_quan_pham_vi(hs: Dict[str, Any]) -> None:
             # PRISMA-ScR 2018 mục 24: tóm tắt kết quả chính GẮN với câu hỏi và mục tiêu của tổng quan
             ("Về câu hỏi của tổng quan, bản đồ chứng cứ lập từ {so_nguon} nguồn đạt tiêu chí cho thấy cách định nghĩa "
              "nhập viện vì suy tim thay đổi theo loại nguồn. "
-             "Nhóm nhiều nhất là «{nhom_nhieu_nhat}» với {nhom_nhieu_nhat_n} nguồn ({nhom_nhieu_nhat_pct}%). Bảng chéo "
-             "loại nguồn × cách định nghĩa có {so_o_trong}/{so_o} ô không có nguồn nào — khoảng trống chứng cứ: "
+             "Nhóm nhiều nhất là «{nhom_nhieu_nhat}», {nhom_nhieu_nhat_moi}{nhom_nhieu_nhat_n} nguồn "
+             "({nhom_nhieu_nhat_pct}%). Bảng chéo loại nguồn × cách định nghĩa có {so_o_trong}/{so_o} ô không có nguồn "
+             "nào — khoảng trống chứng cứ: "
              "{o_trong_ds}. Về ý nghĩa lâm sàng, cách định nghĩa khác nhau giữa các loại nguồn làm khó so sánh trực "
              "tiếp và gộp kết quả; bản đồ chỉ cho biết chứng cứ tập trung ở đâu, không cho biết thuốc nào hiệu quả."),
             ("Phân tích gộp ba thử nghiệm kết cục tim mạch (34.322 người) của Zelniker và cộng sự (2019) dùng kết cục "
@@ -8305,9 +8306,9 @@ def _ho_so_sau_g6_tong_quan_pham_vi(hs: Dict[str, Any]) -> None:
              "Hướng tiếp: lấp các ô trống của bản đồ và cập nhật khi có nguồn mới."),
         ),
         tra_loi_g7=HS._tra_loi_g7(
-            ket_qua=("{so_nguon} nguồn được lập bản đồ; nhóm nhiều nhất là «{nhom_nhieu_nhat}» ({nhom_nhieu_nhat_n} "
-                     "nguồn, {nhom_nhieu_nhat_pct}%); {so_o_trong}/{so_o} ô của bảng chéo loại nguồn × cách định nghĩa "
-                     "không có nguồn nào."),
+            ket_qua=("{so_nguon} nguồn được lập bản đồ; nhóm nhiều nhất là «{nhom_nhieu_nhat}» "
+                     "({nhom_nhieu_nhat_moi}{nhom_nhieu_nhat_n} nguồn, {nhom_nhieu_nhat_pct}%); {so_o_trong}/{so_o} ô "
+                     "của bảng chéo loại nguồn × cách định nghĩa không có nguồn nào."),
             ket_luan=("Các nghiên cứu về thuốc ức chế SGLT2 định nghĩa nhập viện vì suy tim theo nhiều cách khác nhau "
                       "giữa các loại nguồn; còn khoảng trống chứng cứ ở một số cặp loại nguồn và định nghĩa."),
             ket_cuc_phu="Khu vực tiến hành của các nguồn trình bày ở bảng mô tả (mục tiêu phụ)",

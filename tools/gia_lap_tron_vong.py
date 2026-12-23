@@ -3859,8 +3859,10 @@ class TronVong:
         # 11/12/2026 (YC-06 tổng quan phạm vi): số của bản đồ chứng cứ — đọc thẳng khoá `mo_hinh_ban_do` ghi; không có
         # bản đồ ⇒ không có khoá (lời văn tổng quan phạm vi dùng chỗ giữ này sẽ KeyError — lộ ngay)
         if isinstance(dt.get("n_nguon"), int) and isinstance(dt.get("nhom"), list):
-            ln = dt.get("nhom_nhieu_nhat") or {}
-            gt.update({"so_nguon": dt["n_nguon"], "so_nhom": dt.get("so_nhom"), "nhom_nhieu_nhat": ln.get("nhan"),
+            ln, dh = dt.get("nhom_nhieu_nhat") or {}, dt.get("nhom_dong_hang") or []
+            gt.update({"so_nguon": dt["n_nguon"], "so_nhom": dt.get("so_nhom"),
+                       "nhom_nhieu_nhat": "» và «".join(map(str, dh)) or ln.get("nhan"),
+                       "nhom_nhieu_nhat_moi": "mỗi nhóm " if dh else "",
                        "nhom_nhieu_nhat_n": ln.get("n"),
                        "nhom_nhieu_nhat_pct": self._so_vn(float(ln.get("pct", 0)), 1)})
             for i, g in enumerate(dt["nhom"], 1):

@@ -515,6 +515,21 @@ def count_placeholders(text: str) -> Dict[str, int]:
     }
 
 
+_CHUA_CO_TT = re.compile(r"^(?P<nhan>.*[:=|][*_\s]*|[ \t*_]*(?:\(\d+\)[*_\s]*)?)chưa có thông tin\b", re.I)
+
+
+def nhan_chua_co_thong_tin(text: str) -> List[str]:
+    """Dòng bản thảo có nhãn mà nội dung là «chưa có thông tin»: người viết đã xoá ô [CẦN…] nhưng chưa viết gì.
+
+    23/12/2026: bài tổng quan để trống trích dẫn của các nguồn đưa vào (PRISMA 2020 mục 17) kiểu này vẫn qua cổng."""
+    ra = []
+    for d in text.splitlines():
+        m = _CHUA_CO_TT.match(d)
+        if m:
+            ra.append(re.sub(r"[*_`]+", "", m["nhan"]).strip(" :=|")[:80] or "dòng không có nội dung")
+    return ra
+
+
 def _section(text: str, start_marker: str, end_marker: str) -> str:
     """Cắt một mục của bản thảo (rỗng nếu không tìm thấy)."""
     i = text.find(start_marker)
@@ -1436,6 +1451,7 @@ def evaluate_g7_quality(
     chong_spin: Optional[Mapping[str, str]] = None,
     k18_nop: Optional[Mapping[str, Any]] = None,
     o_nho: Optional[Mapping[str, str]] = None,
+    la_gia_lap: bool = False,
 ) -> Dict[str, Any]:
     """Chấm G7 theo hai tầng: máy kiểm được vs người thật phải chốt.
 
@@ -1444,6 +1460,9 @@ def evaluate_g7_quality(
 
     `o_nho` (23/12/2026): kết quả doi_chieu_o_nho — quy tắc công bố ô nhỏ của SAP, gộp vào G7-AUTO-08; None ⇒ SAP không
     ghi quy tắc.
+
+    `la_gia_lap` (23/12/2026): đề tài kiểm thử dùng «chưa có thông tin» làm lời điền trung tính; đề tài thật để chữ đó
+    sau một nhãn là còn ô trống, G7-AUTO-05 không cho đạt.
 
     `checkpoints` là dict {"G0": {...}, "G1": {...}, …, "G7": {...}}.
     `tien_de` (04/10/2026, G7-01): trạng thái SỐNG G0–G6 do evaluate_study tính (tien_de_song); vắng ⇒ «không đo được»
@@ -1557,6 +1576,9 @@ def evaluate_g7_quality(
         con_trong = [f"{ph['total']} ô [CẦN…]"] if ph["total"] else []
     # Lỗi CẤU TRÚC đứng trước (bằng chứng chỉ hiện 3 dòng đầu).
     con_trong = [f"ô «[CẦN» KHÔNG đóng ngoặc: «{x}…»" for x in o_can_chua_dong(_chuan_hoa_chinh_ta(text))] + con_trong
+    trung_tinh = nhan_chua_co_thong_tin(text)
+    if trung_tinh and not la_gia_lap:
+        con_trong = con_trong + [f"nhãn chưa có nội dung: «{x}»" for x in trung_tinh]
     # 23/11/2026: ô chờ ở chỗ bộ sinh ĐÃ CÓ dữ kiện đã chốt để viết là LỖI BỘ SINH (không phải phần tác giả còn nợ)
     # ⇒ CHẶN, kể cả khi người điền đã lấp ô đó (bộ sinh ghi ô của bản vừa sinh vào G7_checkpoint).
     o_du_kien = list(dict.fromkeys(o_cho_du_kien or []))
@@ -1585,6 +1607,8 @@ def evaluate_g7_quality(
          f"{' · '.join(o_du_kien)}; " if o_du_kien else "")
         + (f"còn {len(con_trong)} dòng chưa soạn: {' · '.join(con_trong[:3])}" if con_trong
            else "không còn ô trống/ô mẫu") + f"; [CẦN KẾT QUẢ THẬT]={ph['results']}"
+        + (f"; đề tài kiểm thử còn {len(trung_tinh)} nhãn «chưa có thông tin», đề tài thật thì mục này không đạt"
+           if trung_tinh and la_gia_lap else "")
         + (f"; {ban_word}" if ban_word else ""),
         "Điền nội dung thật (kết quả, trích dẫn, tác giả/tạp chí/năm) — KHÔNG nộp khi còn ô này. Ô ở chỗ đã có dữ kiện "
         "đã chốt: sửa bộ sinh run_g7_auto.py rồi sinh lại — không điền tay. Tệp Word cũ hơn bản thảo: python3 "
@@ -1930,6 +1954,7 @@ def evaluate_study(study: str, out_dir: Path, *, write: bool = True,
         do_nhay_g6=doi_chieu_phan_tich_sap_g6(out_dir, text),
         o_nho=doi_chieu_o_nho(out_dir, study, text),
         ban_word=_word_lac_hau(out_dir, study, text),
+        la_gia_lap=GC.is_synthetic_test_study(study, root),
         lech_alpha=lech_alpha_g7(out_dir, study, text),
         dien_sai_kieu=_quet_dien_sai_kieu(text),
         chong_spin=cham_chong_spin(text, out_dir, study, meta, _dc_live),

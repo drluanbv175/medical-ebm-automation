@@ -103,9 +103,12 @@ def phan_tich(hang: List[Dict[str, Any]], cot: str, cot_cheo: Optional[str] = No
     nhom = [{"ma": m, "nhan": _nhan(nhan, m), "n": k, "pct": 100 * k / n, "ty_le": k / n,
              "ci_95_wilson": wilson(k, n)} for m, k in sorted(dem.items())]
     lon = max(nhom, key=lambda x: (x["n"], -x["ma"]))
+    # 23/12/2026: hai nhóm bằng nhau mà chỉ nêu một là «nhiều nhất» thì bài viết sai — ghi đủ các nhóm đồng hạng
+    dong_hang = [x["nhan"] for x in nhom if x["n"] == lon["n"]]
     kq: Dict[str, Any] = {
         "bien": cot, "n_nguon": n, "n_thieu": len(ma) - n, "so_nhom": len(nhom), "nhom": nhom,
         "nhom_nhieu_nhat": {k: lon[k] for k in ("ma", "nhan", "n", "pct")},
+        "nhom_dong_hang": dong_hang if len(dong_hang) > 1 else [],
         "phuong_phap": ("Tần suất mô tả các nguồn đã lập bản đồ (n, % trên số nguồn có giá trị, KTC 95% Wilson) — "
                         "không gộp hiệu ứng, không kiểm định"),
         "ghi_chu": ("Bản đồ chứng cứ: số nguồn ở mỗi nhóm cho biết chứng cứ TẬP TRUNG ở đâu, không cho biết can thiệp "

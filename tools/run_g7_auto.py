@@ -6361,6 +6361,9 @@ def diem_manh_tu_du_kien_g7(*, n_adjusted: int, formula_used: str, sample_size_d
     elif g3_n_chot:
         hai = (f"*(2)* Cỡ mẫu chốt trước khi thu thập dữ liệu (G3): N = {n_viet(g3_n_chot)} người — "
                f"{_N_THEO_THIET_KE.get(design_code, 'xem G3')}.  ")
+    elif design_code == "sr_ma":  # tổng quan không gộp không có cỡ mẫu: hỏi điểm mạnh của quy trình tổng quan
+        hai = ("*(2)* [CẦN — điểm mạnh khác của quy trình tổng quan, vd số nguồn đã tìm, sàng lọc và trích xuất do hai "
+               "người độc lập]  ")
     else:
         hai = "*(2)* [CẦN thêm điểm mạnh: cỡ mẫu đủ theo tính toán G3; tính đại diện; kiểm soát confounders...]  "
     bien_phap = []
@@ -6929,6 +6932,10 @@ def so_nguoi_tom_tat_g7(out_dir: Path, study: str, design_code: str, kq6: Option
         return ""
     phan_bo = so_phan_bo_ngau_nhien_g7(out_dir, study) if design_code == "rct" else {}
     dv = _don_vi_luong_g7(out_dir, don_vi) or "người"
+    if design_code == "sr_ma":  # 23/12/2026: n của G6 là số nguồn hoặc nghiên cứu, từng in «42 người được phân tích»
+        import bien_the_thiet_ke as BTTK  # noqa: PLC0415
+
+        dv = "nguồn bằng chứng" if BTTK.khong_gop_dinh_luong(_doc_meta_g7(out_dir)) else "nghiên cứu"
     n = n_viet(int(str(n).replace(".", "")))
     return (f"{n_viet(phan_bo['tong'])} người được phân bổ ngẫu nhiên, " if phan_bo else "") + f"{n} {dv} được phân tích"
 
@@ -9354,10 +9361,10 @@ def _ket_qua_ban_do_g7(bd: dict, nhan_cot: dict) -> list:
     và mục 27 (nguồn tài trợ của các nguồn đưa vào — ĐẾM từ cột tài trợ của bảng đặc điểm từng nguồn G6, như phân bố
     nguy cơ sai lệch ở trên; không có cột ⇒ ô [CẦN], máy không suy)."""
     ra = ["*Số nguồn qua từng bước:* số nguồn được sàng lọc, đánh giá đủ điều kiện và đưa vào ở từng bước, kèm lý do "
-          "loại ở mỗi bước, báo cáo ở §1 Tuyển chọn và sơ đồ luồng của mục hình kết quả.  ", "",
-          "*Kết quả lập bản đồ theo câu hỏi và mục tiêu của tổng quan:* mục tiêu chính ở §3 (bản đồ chứng cứ, bảng chéo, "
-          "ô không có nguồn là khoảng trống chứng cứ), các mục tiêu còn lại ở §4 — mỗi bảng ứng với một mục tiêu và câu "
-          "hỏi đã nêu ở phần Giới thiệu.  ", ""]
+          "loại ở mỗi bước, báo cáo ở phần Tuyển chọn và sơ đồ luồng.  ", "",
+          "*Kết quả lập bản đồ theo câu hỏi và mục tiêu của tổng quan:* mục tiêu chính ở phần Kết cục chính (bản đồ chứng "
+          "cứ, bảng chéo, ô không có nguồn là khoảng trống chứng cứ), các mục tiêu còn lại ở phần Kết cục phụ. Mỗi bảng "
+          "ứng với một mục tiêu và câu hỏi đã nêu ở phần Giới thiệu.  ", ""]
     cot = next((b for b, n in nhan_cot.items() if re.search(r"tài trợ|kinh phí|funding", n, re.I)), None)
     dem: dict = {}
     for d in (bd.get("dong") or []) if cot else []:
