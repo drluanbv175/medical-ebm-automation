@@ -247,8 +247,8 @@ LOAI = {
 #: («ngau_nhien» mặc định = DerSimonian–Laird của phân tích chính; «co_dinh» = nghịch đảo phương sai — độ nhạy SAP §9
 #: «Hiệu ứng cố định so với hiệu ứng ngẫu nhiên»). Cả hai luôn được tính trong MỘT lượt; `mo_hinh` chọn ước lượng báo
 #: làm kết quả của mục đặc tả và đại lượng kiểm chéo metafor (method = "DL" hay "FE"). Dự báo — số lần bootstrap hiệu
-#: chỉnh lạc quan (SAP §9).
-LOAI_TUY_CHON = {"gop": ("phan_nhom", "mo_hinh", "cot_tong_quan"),
+#: chỉnh lạc quan (SAP §9). `cach_gop` (23/12/2026): trọng số và ước lượng làm tâm của Q, I², τ² — SAP §4 định trước.
+LOAI_TUY_CHON = {"gop": ("phan_nhom", "mo_hinh", "cot_tong_quan", "cach_gop"),
                  # 10/12/2026 (YC-06, tổng quan ô): `cot_tong_quan` = danh sách cột 0/1 «nghiên cứu gốc có trong tổng
                  # quan X» ⇒ mức chồng lấn nghiên cứu gốc giữa các tổng quan (CCA — Pieper 2014; PRIOR 2022 mục
                  # 9b, 17), tính trên CÙNG tập nghiên cứu của phân tích (sau lọc)
@@ -312,8 +312,11 @@ LOAI_TUY_CHON = {"gop": ("phan_nhom", "mo_hinh", "cot_tong_quan"),
                  "gop_mang_luoi": ("can_thiep_tham_chieu", "huong_tot", "thang_hieu_ung", "ten_hieu_ung", "so_nguoi_1",
                                    "so_nguoi_2", "bien_co_1", "bien_co_2")}
 MO_HINH_GOP = ("ngau_nhien", "co_dinh")
+#: `nghich_dao` (mặc định): cố định nghịch đảo phương sai, Q quanh ước lượng đó. `mantel_haenszel` (kiểu RevMan): cố
+#: định Mantel–Haenszel trên số đếm gốc, Q quanh ước lượng Mantel–Haenszel ⇒ I², τ² và hiệu ứng ngẫu nhiên khác theo
+CACH_GOP = ("nghich_dao", "mantel_haenszel")
 #: tham số tuỳ chọn KHÔNG phải tên cột dữ liệu (số lần bootstrap, lựa chọn mô hình gộp) — không vào danh sách cột
-THAM_SO_KHONG_PHAI_COT = frozenset({"bootstrap", "mo_hinh", "hat_giong", "kieu_ket_cuc", "mo_hinh_do_lap",
+THAM_SO_KHONG_PHAI_COT = frozenset({"bootstrap", "mo_hinh", "cach_gop", "hat_giong", "kieu_ket_cuc", "mo_hinh_do_lap",
                                     # tổng quan ô: danh sách cột thành viên (đọc riêng như covariates)
                                     "cot_tong_quan",
                                     # `covariates` LÀ danh sách cột nhưng đã nối riêng (không thêm nguyên danh sách)
@@ -543,20 +546,47 @@ def _ma_nhom(v: Any) -> str:
     return str(v).strip()
 
 
-def _gop_dl(tung: Sequence[Dict[str, Any]]) -> Dict[str, Any]:
+def rr_mantel_haenszel(tung: Sequence[Dict[str, Any]]) -> tuple:
+    """(log RR gộp Mantel–Haenszel, sai số chuẩn Greenland–Robins) trên SỐ ĐẾM GỐC — không cộng 0,5 vào ô 0, như
+    metafor::rma.mh và RevMan. Nghiên cứu không cho thông tin về RR (không ai, hoặc mọi người, có biến cố ở CẢ HAI
+    nhánh) ⇒ TuChoi nêu tên: RevMan bỏ chúng khỏi phép gộp, bộ máy không tự bỏ — SAP phải định trước rồi lọc."""
+    R = S = P = 0.0
+    cam = []
+    for t in tung:
+        a, n1, c, n0 = (float(t[x]) for x in ("su_kien_can_thiep", "n_can_thiep", "su_kien_chung", "n_chung"))
+        if (a == 0 and c == 0) or (a == n1 and c == n0):
+            cam.append(t["nghien_cuu"])
+        N = n1 + n0
+        R, S = R + a * n0 / N, S + c * n1 / N
+        P += (n1 * n0 * (a + c) - a * c * N) / N ** 2
+    if cam:
+        raise TuChoi("gộp Mantel–Haenszel kiểu RevMan — nghiên cứu không có biến cố nào, hoặc mọi người đều có biến "
+                     f"cố, ở cả hai nhánh: {', '.join(map(str, cam))}. RevMan loại chúng khỏi phép gộp; bộ máy không "
+                     "tự loại — SAP định trước cách xử lý rồi khai bộ lọc `loc`")
+    if R <= 0 or S <= 0:
+        raise TuChoi("gộp Mantel–Haenszel — một nhánh không có biến cố ở mọi nghiên cứu, RR gộp không xác định")
+    return math.log(R / S), math.sqrt(P / (R * S))
+
+
+def _gop_dl(tung: Sequence[Dict[str, Any]], cach_gop: Optional[str] = None) -> Dict[str, Any]:
     """DerSimonian–Laird + nghịch đảo phương sai trên log RR của các nghiên cứu (`log_rr`, `var`). k = 1 ⇒ τ² = 0, Q = 0
-    (như metafor::rma). Trả cả μ, se ở thang log để phân nhóm kiểm định khác biệt giữa nhóm trên đúng các số này."""
+    (như metafor::rma). Trả cả μ, se ở thang log để phân nhóm kiểm định khác biệt giữa nhóm trên đúng các số này.
+
+    `cach_gop="mantel_haenszel"` (23/12/2026, SAP định trước): hiệu ứng cố định là RR Mantel–Haenszel; Q = Σ wᵢ(yᵢ −
+    ln RR_MH)² với wᵢ nghịch đảo phương sai; I², τ² (DerSimonian–Laird) lấy từ Q đó; hiệu ứng ngẫu nhiên vẫn gộp nghịch
+    đảo phương sai với τ² mới — cách RevMan và meta::metabin(method.tau = "DL", Q.Cochrane = TRUE) tính."""
     k = len(tung)
     w = [1 / t["var"] for t in tung]
     sw = sum(w)
-    tb_co_dinh = sum(wi * t["log_rr"] for wi, t in zip(w, tung)) / sw
-    q = sum(wi * (t["log_rr"] - tb_co_dinh) ** 2 for wi, t in zip(w, tung))
+    mh = rr_mantel_haenszel(tung) if cach_gop == "mantel_haenszel" else None
+    tb_co_dinh = mh[0] if mh else sum(wi * t["log_rr"] for wi, t in zip(w, tung)) / sw
+    q = 0.0 if mh and k == 1 else sum(wi * (t["log_rr"] - tb_co_dinh) ** 2 for wi, t in zip(w, tung))
     c = sw - sum(wi * wi for wi in w) / sw
     tau2 = max(0.0, (q - (k - 1)) / c) if c > 0 else 0.0
     ws = [1 / (t["var"] + tau2) for t in tung]
     sws = sum(ws)
     tb = sum(wi * t["log_rr"] for wi, t in zip(ws, tung)) / sws
-    se, se_cd = math.sqrt(1 / sws), math.sqrt(1 / sw)
+    se, se_cd = math.sqrt(1 / sws), mh[1] if mh else math.sqrt(1 / sw)
     return {"rr_gop_ngau_nhien": math.exp(tb), "ci_95": [math.exp(tb - Z * se), math.exp(tb + Z * se)],
             "rr_gop_co_dinh": math.exp(tb_co_dinh), "ci_95_co_dinh": [math.exp(tb_co_dinh - Z * se_cd),
                                                                         math.exp(tb_co_dinh + Z * se_cd)],
@@ -603,8 +633,8 @@ def khoa_ma_nhom(m: str) -> tuple:
     return (0, float(m), m) if re.fullmatch(r"-?\d+(\.\d+)?", m) else (1, 0.0, m)
 
 
-def phan_nhom_gop(tung: Sequence[Dict[str, Any]], bien: str, nhan_nhom: Optional[Dict[str, str]] = None
-                  ) -> Dict[str, Any]:
+def phan_nhom_gop(tung: Sequence[Dict[str, Any]], bien: str, nhan_nhom: Optional[Dict[str, str]] = None,
+                  cach_gop: Optional[str] = None) -> Dict[str, Any]:
     """Phân nhóm tiền định (SAP §7): gộp DL RIÊNG từng phân nhóm (τ² riêng, như RevMan và metafor fit từng tập con) rồi
     kiểm định khác biệt giữa nhóm Q = Σ w_g (μ_g − μ̄)², w_g = 1/se_g², df = G − 1 — tương đương metafor::rma(yi = μ_g,
     sei = se_g, method = "FE")$QE. Phân nhóm chỉ một nghiên cứu vẫn vào kiểm định bằng chính ước lượng của nó."""
@@ -615,13 +645,16 @@ def phan_nhom_gop(tung: Sequence[Dict[str, Any]], bien: str, nhan_nhom: Optional
     nhom = []
     for m in ma:
         con = [t for t in tung if t["nhom"] == m]
-        g = _gop_dl(con)
+        g = _gop_dl(con, cach_gop)
         nhom.append({"ma": m, "nhan": nhan_nhom.get(m, m), "k": g["k"], "rr": g["rr_gop_ngau_nhien"],
                      "ci_95": g["ci_95"], "tau2": g["tau2"], "q": g["q"], "df": g["df"], "i2_pct": g["i2_pct"],
                      "log_rr": g["log_rr_gop"], "se_log_rr": g["se_log_rr_gop"],
                      "nghien_cuu": [t["nghien_cuu"] for t in con]})
     ra: Dict[str, Any] = {"bien": bien, "nhom": nhom, "so_nhom": len(nhom),
-                          "phuong_phap": "Gộp DerSimonian–Laird riêng từng phân nhóm; kiểm định khác biệt giữa nhóm Q "
+                          "phuong_phap": "Gộp DerSimonian–Laird riêng từng phân nhóm"
+                                         + (" (τ² từ Q quanh ước lượng Mantel–Haenszel của nhóm)"
+                                            if cach_gop == "mantel_haenszel" else "")
+                                         + "; kiểm định khác biệt giữa nhóm Q "
                                          "= Σ w_g (μ_g − μ̄)², w_g = 1/se_g², χ² với G − 1 bậc tự do"}
     if len(nhom) < 2:
         return ra | {"ly_do": "chỉ có một phân nhóm trong dữ liệu — không kiểm định khác biệt giữa nhóm"}
@@ -668,8 +701,20 @@ def chong_lan_tong_quan(hang: List[Dict[str, Any]], cot: Sequence[str]) -> Dict[
             "nguon": "Pieper D và cs. J Clin Epidemiol 2014;67(4):368-75 (PMID 24581293)"}
 
 
+#: câu «cách tính đã dùng» của khâu gộp — in ở bảng G6, tóm tắt và bản thảo
+PHUONG_PHAP_GOP = {
+    "nghich_dao": "DerSimonian–Laird (ngẫu nhiên) + nghịch đảo phương sai (cố định); RR, log",
+    "mantel_haenszel": "Mantel–Haenszel (cố định, sai số chuẩn Greenland–Robins); Q, I² và τ² DerSimonian–Laird tính "
+                       "quanh ước lượng Mantel–Haenszel như RevMan; ngẫu nhiên gộp nghịch đảo phương sai với τ² đó; "
+                       "RR, log"}
+
+
 def gop(hang: List[Dict[str, Any]], nhan: str, a: str, n1: str, c: str, n0: str, phan_nhom: Optional[str] = None,
-        nhan_nhom: Optional[Dict[str, str]] = None, cot_tong_quan: Optional[Sequence[str]] = None) -> Dict[str, Any]:
+        nhan_nhom: Optional[Dict[str, str]] = None, cot_tong_quan: Optional[Sequence[str]] = None,
+        cach_gop: Optional[str] = None) -> Dict[str, Any]:
+    if cach_gop not in (None, "", *CACH_GOP):
+        raise TuChoi(f"cach_gop phải thuộc {list(CACH_GOP)}")
+    la_mh = cach_gop == "mantel_haenszel"
     tung = []
     for r in hang:
         yi, vi = _o_rr(float(r[a]), float(r[n1]), float(r[c]), float(r[n0]))
@@ -685,7 +730,7 @@ def gop(hang: List[Dict[str, Any]], nhan: str, a: str, n1: str, c: str, n0: str,
     k = len(tung)
     if k < 2:
         raise TuChoi("phân tích gộp cần ≥ 2 nghiên cứu")
-    g = _gop_dl(tung)
+    g = _gop_dl(tung, cach_gop)
     for t, wi in zip(tung, g.pop("trong_so")):
         t["trong_so_ngau_nhien_pct"] = wi
     tong = {x: _so_dem(sum(float(t[x]) for t in tung))
@@ -696,7 +741,8 @@ def gop(hang: List[Dict[str, Any]], nhan: str, a: str, n1: str, c: str, n0: str,
     ncc = float(tong["su_kien_chung"]) / float(tong["n_chung"])
     rr, (lo, hi) = g["rr_gop_ngau_nhien"], g["ci_95"]
     ra = {**{x: v for x, v in g.items() if x not in ("log_rr_gop", "se_log_rr_gop")},
-          "phuong_phap": "DerSimonian–Laird (ngẫu nhiên) + nghịch đảo phương sai (cố định); RR, log",
+          "phuong_phap": PHUONG_PHAP_GOP["mantel_haenszel" if la_mh else "nghich_dao"],
+          **({"cach_gop": "mantel_haenszel"} if la_mh else {}),
           "tung_nghien_cuu": tung, "tong": tong,
           "hieu_ung_tuyet_doi": {"nguy_co_nhom_chung": ncc, "bien_co_chung_moi_1000": 1000 * ncc,
                                  "bien_co_can_thiep_moi_1000": 1000 * ncc * rr,
@@ -706,7 +752,7 @@ def gop(hang: List[Dict[str, Any]], nhan: str, a: str, n1: str, c: str, n0: str,
                                               "1000 × nguy cơ chứng × (RR gộp ngẫu nhiên − 1), KTC theo KTC của RR"},
           "egger": egger([t["log_rr"] for t in tung], [t["var"] for t in tung])}
     if phan_nhom:
-        ra["phan_nhom"] = phan_nhom_gop(tung, phan_nhom, nhan_nhom)
+        ra["phan_nhom"] = phan_nhom_gop(tung, phan_nhom, nhan_nhom, cach_gop)
     if cot_tong_quan:
         ra["chong_lan"] = chong_lan_tong_quan(hang, cot_tong_quan)
     return ra
@@ -1163,7 +1209,8 @@ def tinh(loai: str, hang: List[Dict[str, Any]], ts: Dict[str, Any],
                       hat_giong_cua(ts, HAT_GIONG_BOOT))
     if loai == "gop":
         return gop(hang, ts["nhan_nghien_cuu"], ts["su_kien_can_thiep"], ts["n_can_thiep"], ts["su_kien_chung"],
-                   ts["n_chung"], ts.get("phan_nhom") or None, nhan_nhom, list(ts.get("cot_tong_quan") or []))
+                   ts["n_chung"], ts.get("phan_nhom") or None, nhan_nhom, list(ts.get("cot_tong_quan") or []),
+                   ts.get("cach_gop"))
     if loai == "kinh_te":
         return kinh_te(hang, ts["nhom"], ts["chi_phi"], ts["hieu_qua"], float(ts["nguong_wtp"]),
                        hat_giong=hat_giong_cua(ts, HAT_GIONG_KT))
@@ -2130,15 +2177,27 @@ def kich_ban_r(loai: str, ts: Dict[str, Any], csv_p: Path, ra: Path) -> str:
                    f'{" + ".join(cv)}, data = df, x = TRUE, '
                    'y = TRUE), B = 200)\nprint(v)\n'))
     elif loai == "gop":
+        la_mh = ts.get("cach_gop") == "mantel_haenszel"  # 23/12/2026: SAP định trước cách tính kiểu RevMan
+        # một hàm gộp dùng cho cả tổng lẫn từng phân nhóm: RR Mantel–Haenszel trên số đếm gốc, Q quanh nó, τ² DL từ Q đó
+        ham_mh = ('gop_mh <- function(i) {\n'
+                  '  f <- metafor::rma.mh(measure = "RR", ai = aa[i], n1i = m1[i], ci = cc[i], n2i = m0[i], '
+                  'correct = FALSE)\n'
+                  '  w <- 1 / es$vi[i]; k <- length(i)\n'
+                  '  q <- if (k > 1) sum(w * (es$yi[i] - as.numeric(f$b))^2) else 0\n'
+                  '  t2 <- if (k > 1) max(0, (q - (k - 1)) / (sum(w) - sum(w^2) / sum(w))) else 0\n'
+                  '  list(co_dinh = f, q = q, m = metafor::rma(yi, vi, data = es[i, ], tau2 = t2)) }\n'
+                  f'aa <- df[["{ts["su_kien_can_thiep"]}"]]; m1 <- df[["{ts["n_can_thiep"]}"]]\n'
+                  f'cc <- df[["{ts["su_kien_chung"]}"]]; m0 <- df[["{ts["n_chung"]}"]]\n')
         than = (f'es <- metafor::escalc(measure = "RR", ai = df[["{ts["su_kien_can_thiep"]}"]], '
                 f'n1i = df[["{ts["n_can_thiep"]}"]], ci = df[["{ts["su_kien_chung"]}"]], '
                 f'n2i = df[["{ts["n_chung"]}"]], '
                 f'slab = df[["{ts["nhan_nghien_cuu"]}"]])\n'
-                'm <- metafor::rma(yi, vi, data = es, method = "DL")\n'
+                + (ham_mh + 'mh <- gop_mh(seq_len(nrow(es))); m <- mh$m\n' if la_mh else
+                   'm <- metafor::rma(yi, vi, data = es, method = "DL")\n') +
                 'ghi("rr_gop", exp(as.numeric(m$b))); ghi("ci_duoi", exp(m$ci.lb)); ghi("ci_tren", exp(m$ci.ub))\n'
                 'ghi("tau2", m$tau2); ghi("i2", m$I2)\nprint(m)\n'
-                # SAP §9 «hiệu ứng cố định so với ngẫu nhiên»: nghịch đảo phương sai, cùng yi/vi
-                'mf <- metafor::rma(yi, vi, data = es, method = "FE")\n'
+                # SAP §9 «hiệu ứng cố định so với ngẫu nhiên»: nghịch đảo phương sai (cùng yi/vi) hoặc Mantel–Haenszel
+                + ('mf <- mh$co_dinh\n' if la_mh else 'mf <- metafor::rma(yi, vi, data = es, method = "FE")\n') +
                 'ghi("rr_gop_co_dinh", exp(as.numeric(mf$b))); ghi("ci_duoi_co_dinh", exp(mf$ci.lb)); '
                 'ghi("ci_tren_co_dinh", exp(mf$ci.ub))\nprint(mf)\n'
                 # 22/11/2026: hiệu ứng tuyệt đối của bảng tóm tắt phát hiện (GRADE) — cùng cách tính Python
@@ -2150,7 +2209,8 @@ def kich_ban_r(loai: str, ts: Dict[str, Any], csv_p: Path, ra: Path) -> str:
                 + (f'g <- as.character(df[["{ts["phan_nhom"]}"]]); g <- sub("\\\\.0+$", "", g)\n'
                    '# Phân nhóm SAP §7: DL riêng từng phân nhóm; Q giữa nhóm = QE mô hình cố định trên ước lượng nhóm\n'
                    'mu <- c(); se <- c()\n'
-                   'for (lv in unique(g)) { mg <- metafor::rma(yi, vi, data = es[g == lv, ], method = "DL")\n'
+                   + ('for (lv in unique(g)) { mg <- gop_mh(which(g == lv))$m\n' if la_mh else
+                      'for (lv in unique(g)) { mg <- metafor::rma(yi, vi, data = es[g == lv, ], method = "DL")\n') +
                    '  mu <- c(mu, as.numeric(mg$b)); se <- c(se, mg$se); ghi(paste0("rr_nhom_", lv), '
                    'exp(as.numeric(mg$b))) }\n'
                    'if (length(mu) >= 2) { mb <- metafor::rma(yi = mu, sei = se, method = "FE")\n'
@@ -2449,7 +2509,12 @@ def kich_ban_spss(loai: str, ts: Dict[str, Any], csv_p: Path, ra: Path) -> str:
                 "END IF.", "COMPUTE yi = LN((aa / m1) / (cc / m0)).", "COMPUTE vi = 1/aa - 1/m1 + 1/cc - 1/m0.",
                 "COMPUTE wi = 1 / vi.", "COMPUTE wy = wi * yi.", "COMPUTE w2 = wi * wi.",
                 "AGGREGATE /OUTFILE=* MODE=ADDVARIABLES /sw=SUM(wi) /swy=SUM(wy) /sw2=SUM(w2) /k=N(yi).",
-                "COMPUTE qi = wi * (yi - swy / sw) ** 2.", "AGGREGATE /OUTFILE=* MODE=ADDVARIABLES /q=SUM(qi).",
+                # 23/12/2026: tâm của Q — ước lượng nghịch đảo phương sai (mặc định) hay Mantel–Haenszel trên số đếm gốc
+                *([f"COMPUTE mhr = {a} * {n0} / ({n1} + {n0}).", f"COMPUTE mhs = {c} * {n1} / ({n1} + {n0}).",
+                   "AGGREGATE /OUTFILE=* MODE=ADDVARIABLES /smhr=SUM(mhr) /smhs=SUM(mhs).",
+                   "COMPUTE qi = wi * (yi - LN(smhr / smhs)) ** 2."] if ts.get("cach_gop") == "mantel_haenszel" else
+                  ["COMPUTE qi = wi * (yi - swy / sw) ** 2."]),
+                "AGGREGATE /OUTFILE=* MODE=ADDVARIABLES /q=SUM(qi).",
                 "COMPUTE tau2 = MAX(0, (q - (k - 1)) / (sw - sw2 / sw)).", "COMPUTE ws = 1 / (vi + tau2).",
                 "COMPUTE wsy = ws * yi.", "AGGREGATE /OUTFILE=* MODE=ADDVARIABLES /sws=SUM(ws) /swsy=SUM(wsy).",
                 "COMPUTE tb = swsy / sws.", "COMPUTE se = SQRT(1 / sws).", "COMPUTE rr_gop = EXP(tb).",
@@ -3134,8 +3199,10 @@ def md_ket_qua(study: str, gate: str, loai: str, kq: Dict[str, Any], kc: Optiona
                           f"{so(r.get(k + '_hieu_chinh'))} |")
             dl += ["", f"Đối chiếu Python ↔ R theo sai số Monte Carlo: {bt.get('kiem_cheo_r') or '—'}"]
     elif loai == "gop":
-        dl += [f"- RR gộp (ngẫu nhiên, DL) = {so(kq['rr_gop_ngau_nhien'])} (KTC 95% {so(kq['ci_95'][0])}–"
-               f"{so(kq['ci_95'][1])}); RR cố định = {so(kq['rr_gop_co_dinh'])}; τ² = {so(kq['tau2'], 4)}; "
+        co_dinh = "RR cố định Mantel–Haenszel" if kq.get("cach_gop") == "mantel_haenszel" else "RR cố định"
+        dl += [f"- Cách tính: {kq['phuong_phap']}" + (" (SAP định trước)" if kq.get("cach_gop") else ""),
+               f"- RR gộp (ngẫu nhiên, DL) = {so(kq['rr_gop_ngau_nhien'])} (KTC 95% {so(kq['ci_95'][0])}–"
+               f"{so(kq['ci_95'][1])}); {co_dinh} = {so(kq['rr_gop_co_dinh'])}; τ² = {so(kq['tau2'], 4)}; "
                f"I² = {so(kq['i2_pct'], 1)}%; Q = {so(kq['q'], 2)} (df {kq['df']}); k = {kq['k']}", "",
                "| Nghiên cứu | Biến cố/N can thiệp | Biến cố/N chứng | RR | KTC 95% | Trọng số (%) |",
                "|---|---|---|---|---|---|"]
@@ -3976,6 +4043,8 @@ def chay(study: str, gate: str, loai: str, ts: Dict[str, Any], kiem_cheo_bat: bo
         raise TuChoi(f"thiếu tham số: {', '.join(thieu)}")
     if ts.get("mo_hinh") not in (None, *MO_HINH_GOP):
         raise TuChoi(f"mo_hinh phải thuộc {list(MO_HINH_GOP)}")
+    if ts.get("cach_gop") not in (None, *CACH_GOP):
+        raise TuChoi(f"cach_gop phải thuộc {list(CACH_GOP)}")
     _g4_da_khoa(study)
     can = ([ts[k] for k in LOAI[loai] if k not in ("nguong", "covariates", "nguong_wtp")
             and k not in THAM_SO_KHONG_PHAI_COT]
@@ -4118,6 +4187,9 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap.add_argument("--mo-hinh", dest="mo_hinh", default=None, choices=MO_HINH_GOP,
                     help="gop: ước lượng báo làm kết quả — ngau_nhien (DL, mặc định) hoặc co_dinh "
                          "(nghịch đảo phương sai)")
+    ap.add_argument("--cach-gop", dest="cach_gop", default=None, choices=CACH_GOP,
+                    help="gop: cách tính SAP §4 định trước — nghich_dao (mặc định) hoặc mantel_haenszel (cố định "
+                         "Mantel–Haenszel; Q, I², τ² quanh ước lượng đó như RevMan)")
     ap.add_argument("--nguong", type=float, default=None)
     ap.add_argument("--kieu-ket-cuc", dest="kieu_ket_cuc", default=None, choices=KIEU_KET_CUC_TS,
                     help="truoc_sau: lien_tuc (t ghép cặp, mặc định) hoặc nhi_phan 0/1 (McNemar + KTC Newcombe); "

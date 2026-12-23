@@ -213,9 +213,12 @@ def tau2_reml(y, v, X, toi_da: int = 500, sai_so: float = 1e-12) -> float:
 
 
 def gop(yi: Sequence[float], vi: Sequence[float], phuong_phap: str = "REML", hk: bool = False,
-        muc: float = 0.95) -> Dict[str, Any]:
+        muc: float = 0.95, tam_q: Optional[float] = None) -> Dict[str, Any]:
     """Gộp nghịch đảo phương sai. Trả mu, se, KTC, z/t, p, τ², I² (theo τ² — như metafor), H², Q, df, p_Q,
-    khoảng dự báo (k ≥ 3, t_{k−2} — IntHout 2016), trọng số %, ước lượng hiệu ứng cố định đi kèm."""
+    khoảng dự báo (k ≥ 3, t_{k−2} — IntHout 2016), trọng số %, ước lượng hiệu ứng cố định đi kèm.
+
+    `tam_q` (23/12/2026, phương pháp «DL-MH» — `gop_ds`): log RR Mantel–Haenszel ⇒ Q, I², τ² tính quanh ước lượng đó như
+    RevMan, phần còn lại như DL."""
     import numpy as np  # noqa: PLC0415
     from scipy import stats  # noqa: PLC0415
 
@@ -224,16 +227,18 @@ def gop(yi: Sequence[float], vi: Sequence[float], phuong_phap: str = "REML", hk:
     if k < 2 or np.any(v <= 0):
         raise LoiBieuDo("cần ≥ 2 nghiên cứu, phương sai > 0")
     pp = phuong_phap.upper()
-    if pp not in ("FE", "DL", "REML"):
-        raise LoiBieuDo("phuong_phap phải là FE/DL/REML")
+    if pp not in ("FE", "DL", "REML", "DL-MH"):
+        raise LoiBieuDo("phuong_phap phải là FE/DL/REML/DL-MH")
+    if (pp == "DL-MH") != (tam_q is not None):
+        raise LoiBieuDo("DL-MH cần log RR Mantel–Haenszel từ số đếm từng nhánh (gọi qua gop_ds)")
     wf = 1 / v
-    mu_fe = float(np.sum(wf * y) / np.sum(wf))
+    mu_fe = float(np.sum(wf * y) / np.sum(wf)) if tam_q is None else float(tam_q)
     Q = float(np.sum(wf * (y - mu_fe) ** 2))
     df = k - 1
     c = float(np.sum(wf) - np.sum(wf ** 2) / np.sum(wf))
     if pp == "FE":
         tau2 = 0.0
-    elif pp == "DL":
+    elif pp in ("DL", "DL-MH"):
         tau2 = max(0.0, (Q - df) / c)
     else:
         tau2 = tau2_reml(y, v, np.ones((k, 1)))
@@ -265,6 +270,20 @@ def gop(yi: Sequence[float], vi: Sequence[float], phuong_phap: str = "REML", hk:
         "p_Q": float(stats.chi2.sf(Q, df)) if df > 0 else float("nan"), "khoang_du_bao": pi,
         "trong_so_pt": [float(x) for x in 100 * w / np.sum(w)], "mu_fe": mu_fe,
     }
+
+
+def gop_ds(ds: Sequence[Dict[str, Any]], phuong_phap: str = "REML", hk: bool = False) -> Dict[str, Any]:
+    """`gop` cho danh sách nghiên cứu. «DL-MH»: tâm của Q là RR Mantel–Haenszel trên số đếm từng nhánh — đúng hàm
+    `phan_tich_thiet_ke_dac_thu.rr_mantel_haenszel` của G6 nên hình trùng bảng."""
+    yi, vi = [e["yi"] for e in ds], [e["vi"] for e in ds]
+    if phuong_phap.upper() != "DL-MH":
+        return gop(yi, vi, phuong_phap, hk)
+    import phan_tich_thiet_ke_dac_thu as PT  # noqa: PLC0415
+
+    tam, _ = PT.rr_mantel_haenszel([{"nghien_cuu": e["nghien_cuu"], "su_kien_can_thiep": e["su_kien_1"],
+                                     "n_can_thiep": e["tong_1"], "su_kien_chung": e["su_kien_2"],
+                                     "n_chung": e["tong_2"]} for e in ds])
+    return gop(yi, vi, phuong_phap, hk, tam_q=tam)
 
 
 def egger(yi: Sequence[float], vi: Sequence[float]) -> Dict[str, Any]:
@@ -647,7 +666,7 @@ def ve_forest(ds: Sequence[Dict[str, Any]], do: str, dich: Path, phuong_phap: st
     tf = math.exp if log else (lambda z: z)
     nhom_ds = list(dict.fromkeys(e["nhom"] for e in ds))
     co_nhom = len([g for g in nhom_ds if g]) >= 2
-    g_tong = gop([e["yi"] for e in ds], [e["vi"] for e in ds], phuong_phap, hk)
+    g_tong = gop_ds(ds, phuong_phap, hk)
     trong_so = dict(zip([id(e) for e in ds], g_tong["trong_so_pt"]))
     hang: List[Dict[str, Any]] = []
     ket_nhom: Dict[str, Dict[str, Any]] = {}
@@ -661,7 +680,7 @@ def ve_forest(ds: Sequence[Dict[str, Any]], do: str, dich: Path, phuong_phap: st
         hang.extend({"loai": "nc", "e": e} for e in cac)
         if co_nhom:
             if len(cac) >= 2:
-                gn = gop([e["yi"] for e in cac], [e["vi"] for e in cac], phuong_phap, hk)
+                gn = gop_ds(cac, phuong_phap, hk)
                 ket_nhom[ten_nhom] = uoc_nhom[ten_nhom] = gn
                 hang.append({"loai": "kim_cuong", "g": gn, "chu": "Phân nhóm" if ngon_ngu == "vi" else "Subtotal",
                              "trong_so": sum(trong_so[id(e)] for e in cac)})
@@ -798,9 +817,11 @@ def ve_pheu(ds: Sequence[Dict[str, Any]], do: str, dich: Path, phuong_phap: str 
     tf = np.exp if log else (lambda z: z)
     y = np.array([e["yi"] for e in ds])
     se = np.array([e["sei"] for e in ds])
-    g = gop(y, se ** 2, phuong_phap)
+    g = gop_ds(ds, phuong_phap)
     eg = egger(y, se ** 2)
-    tfk = trim_fill(y, se ** 2, phuong_phap) if co_trim_fill else None
+    # nghiên cứu bù của trim-and-fill không có số đếm ⇒ không tính được Mantel–Haenszel: phần đó gộp DL thường
+    pp_tf = "DL" if phuong_phap.upper() == "DL-MH" else phuong_phap
+    tfk = trim_fill(y, se ** 2, pp_tf) if co_trim_fill else None
     se_max = float(se.max()) * 1.08
     fig, ax = plt.subplots(figsize=(6.8 if (duong_vien or co_trim_fill) else 5.2, 4.3))
     ss = np.linspace(0, se_max, 100)
@@ -881,11 +902,11 @@ def ve_bo_tung_nc(ds: Sequence[Dict[str, Any]], do: str, dich: Path, phuong_phap
     plt = BC.plt_chuan()
     log = do in TY_SO
     tf = math.exp if log else (lambda z: z)
-    g = gop([e["yi"] for e in ds], [e["vi"] for e in ds], phuong_phap)
+    g = gop_ds(ds, phuong_phap)
     kq = []
     for i, e in enumerate(ds):
         con = [x for j, x in enumerate(ds) if j != i]
-        gi = gop([x["yi"] for x in con], [x["vi"] for x in con], phuong_phap)
+        gi = gop_ds(con, phuong_phap)
         nam = e.get("nam")
         kq.append({"bo": e["nghien_cuu"] + (f" {nam}" if nam and nam not in e["nghien_cuu"] else ""), "mu": gi["mu"],
                    "ktc": gi["ktc"], "I2": gi["I2"], "tau2": gi["tau2"], "p": gi["p"]})

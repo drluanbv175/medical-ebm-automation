@@ -198,8 +198,10 @@ def log_rank(t, e, g) -> Dict[str, Any]:
             "p": float(stats.chi2.sf(chi2, G - 1))}
 
 
-def cox_nhom(t, e, g, tham_chieu: Optional[str] = None) -> Dict[str, Any]:
-    """Cox một biến phân nhóm (xử lý trùng Efron, như coxph mặc định) — HR mỗi nhóm so với nhóm tham chiếu."""
+def cox_nhom(t, e, g, tham_chieu: Optional[str] = None, trung_thoi_diem: str = "efron") -> Dict[str, Any]:
+    """Cox một biến phân nhóm (xử lý trùng Efron, như coxph mặc định) — HR mỗi nhóm so với nhóm tham chiếu.
+
+    `trung_thoi_diem="breslow"` (23/12/2026): SAP định trước Breslow ⇒ HR in trên hình trùng HR ở bảng G6."""
     import numpy as np  # noqa: PLC0415
     from scipy import stats  # noqa: PLC0415
 
@@ -207,6 +209,8 @@ def cox_nhom(t, e, g, tham_chieu: Optional[str] = None) -> Dict[str, Any]:
     ref = tham_chieu if tham_chieu is not None else nhom[0]
     if ref not in nhom:
         raise LoiBieuDo(f"nhóm tham chiếu «{ref}» không có trong dữ liệu ({', '.join(nhom)})")
+    if trung_thoi_diem not in ("efron", "breslow"):
+        raise LoiBieuDo("trung_thoi_diem phải là efron/breslow")
     khac = [k for k in nhom if k != ref]
     X = np.column_stack([(g == k).astype(float) for k in khac])
     b = np.zeros(X.shape[1])
@@ -225,8 +229,8 @@ def cox_nhom(t, e, g, tham_chieu: Optional[str] = None) -> Dict[str, Any]:
             c1 = (r[chet, None] * X[chet]).sum(0)
             c2 = (r[chet, None, None] * X[chet][:, :, None] * X[chet][:, None, :]).sum(0)
             U += X[chet].sum(0)
-            for j in range(d):  # Efron
-                f = j / d
+            for j in range(d):  # Efron: bớt dần phần của người có biến cố cùng lúc; Breslow: giữ nguyên tập nguy cơ
+                f = j / d if trung_thoi_diem == "efron" else 0.0
                 a0, a1, a2 = s0 - f * c0, s1 - f * c1, s2 - f * c2
                 U -= a1 / a0
                 info += a2 / a0 - np.outer(a1, a1) / a0 ** 2
@@ -299,7 +303,7 @@ def _bac_thang(t, S, t0: float = 0.0, y0: float = 1.0):
 
 def ve_km(t, e, g, dich: Path, ktc: str = "log-log", moc: Optional[Sequence[float]] = None, don_vi: str = "",
           tham_chieu: Optional[str] = None, dao: bool = False, ngon_ngu: str = "vi",
-          so_loai: int = 0) -> Dict[str, Any]:
+          so_loai: int = 0, trung_thoi_diem: str = "efron") -> Dict[str, Any]:
     import numpy as np  # noqa: PLC0415
 
     BC.kiem_ngon_ngu(ngon_ngu)
@@ -345,7 +349,7 @@ def ve_km(t, e, g, dich: Path, ktc: str = "log-log", moc: Optional[Sequence[floa
         lr = log_rank(t, e, g)
         kq["log_rank"] = lr
         chu.append(f"Log-rank: χ² = {so(lr['chi2'], 2, ngon_ngu)} (df = {lr['df']}), {BC.p_chu(lr['p'], ngon_ngu)}")
-        cx = cox_nhom(t, e, g, tham_chieu)
+        cx = cox_nhom(t, e, g, tham_chieu, trung_thoi_diem)
         kq["cox"] = cx
         for k, h in cx["hr"].items():
             chu.append(f"HR {k} vs {cx['tham_chieu']}: {so(h['hr'], 2, ngon_ngu)} ({so(h['ktc'][0], 2, ngon_ngu)}–"
@@ -386,7 +390,8 @@ def ve_km(t, e, g, dich: Path, ktc: str = "log-log", moc: Optional[Sequence[floa
                      color=MAU[i % len(MAU)])
         axb.get_yticklabels()[yb].set_color(MAU[i % len(MAU)])
     axb.set_title("Số đối tượng còn nguy cơ" if vi else "Number at risk", fontsize=8.5, loc="left")
-    kq["ghi_chu"] = (f"KM, phương sai Greenwood, KTC 95% kiểu {ktc}; HR từ Cox (Efron); trung vị đọc tại S = 0,5. "
+    kq["ghi_chu"] = (f"KM, phương sai Greenwood, KTC 95% kiểu {ktc}; HR từ Cox ({trung_thoi_diem.capitalize()}); "
+                     f"trung vị đọc tại S = 0,5. "
                      "Cần bác sĩ kiểm chứng.")
     BC.luu(fig, dich, so_lieu=kq)
     return kq

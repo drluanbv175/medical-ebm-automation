@@ -169,7 +169,9 @@ def test_pls_sem_doc_quyen_khong_do_ngoai_pham_vi():
 # ───────────────────────────── (d) hợp đồng v6 + phiên bản cũ ─────────────────────────────
 def test_hop_dong_v6_mang_ngoai_pham_vi():
     nd = HD.rut_noi_dung(_sap(pp4="Hồi quy nhị thức âm zero-inflated (ZINB); IRR"))
-    assert HD.SCHEMA == "ebm.g4_sap_contract/6"
+    # 23/12/2026: hiện hành lên v7 (`cach_tinh`); v6 — phiên bản đưa `ngoai_pham_vi` vào — vẫn hợp lệ
+    assert HD.SCHEMA_V6 == "ebm.g4_sap_contract/6" and HD.SCHEMA_V6 in HD.SCHEMA_HO_TRO
+    assert HD.KHOA_V6 == HD.KHOA_V5 + ("ngoai_pham_vi",) and HD.KHOA_THEO_SCHEMA[HD.SCHEMA_V6] == HD.KHOA_V6
     assert nd["ngoai_pham_vi"] == [{"ma": "zero_inflated", "ten": "mô hình zero-inflated (dư số 0)"}]
     assert nd["phan_tich_chinh"]["ho_mo_hinh"] == ["nhi_thuc_am"]  # họ giữ nguyên — bộ máy từ chối ở chay_sap_g6
     assert HD.rut_noi_dung(_sap())["ngoai_pham_vi"] == []

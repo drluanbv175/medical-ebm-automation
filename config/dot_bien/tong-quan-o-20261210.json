@@ -53,8 +53,8 @@
       "ma": "TQO-TINH-NOI-COT",
       "chot": "[tổng quan ô] tinh() chuyển cot_tong_quan vào phân tích gộp",
       "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
-      "cu": "ts[\"n_chung\"], ts.get(\"phan_nhom\") or None, nhan_nhom, list(ts.get(\"cot_tong_quan\") or []))",
-      "moi": "ts[\"n_chung\"], ts.get(\"phan_nhom\") or None, nhan_nhom, [])",
+      "cu": "ts[\"n_chung\"], ts.get(\"phan_nhom\") or None, nhan_nhom, list(ts.get(\"cot_tong_quan\") or []),",
+      "moi": "ts[\"n_chung\"], ts.get(\"phan_nhom\") or None, nhan_nhom, [],",
       "test": "tests/test_tong_quan_o_chong_lan_20261210.py"
     },
     {
