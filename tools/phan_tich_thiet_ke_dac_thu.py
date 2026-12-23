@@ -179,7 +179,7 @@ import sys
 import tempfile
 from datetime import datetime
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Sequence
+from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
 
 for _s in (sys.stdout, sys.stderr):
     try:
@@ -1961,6 +1961,66 @@ def _gia_tri_o(v: Any, lua: Optional[Dict[str, str]]) -> Any:
     return str(v).strip()
 
 
+def _truong_tu_dien(study: str) -> Dict[str, Tuple[str, Dict[str, str]]]:
+    """{biến: (kiểu trường, {mã: nhãn})} của từ điển G5 (hoặc bộ biến riêng G3) — cho bảng đặc điểm từng nghiên cứu.
+    `yesno`/`truefalse` không khai danh mục trong từ điển REDCap nên máy đặt nhãn «Có»/«Không»; `calc` không có nhãn."""
+    d = thu_muc_de_tai(study)
+    tep = next((x for x in (d / f"G5_REDCap_dictionary_{study}.csv", d / "_bo-bien-rieng.csv") if x.is_file()), None)
+    if tep is None:
+        return {}
+    ra: Dict[str, Tuple[str, Dict[str, str]]] = {}
+    with tep.open(encoding="utf-8-sig", newline="") as fh:
+        for r in csv.DictReader(fh):
+            kieu = (r.get("Field Type") or "").strip()
+            lua: Dict[str, str] = {}
+            if kieu in ("yesno", "truefalse"):
+                lua = {"1": "Có", "0": "Không"}
+            elif kieu in ("radio", "dropdown", "checkbox"):
+                for muc in str(r.get("Choices, Calculations, OR Slider Labels") or "").split("|"):
+                    ma, _, nhan = muc.partition(",")
+                    if ma.strip() and nhan.strip():
+                        lua[ma.strip()] = nhan.strip()
+            ra[str(r.get("Variable / Field Name") or "").strip()] = (kieu, lua)
+    return ra
+
+
+def _gom_cot_dac_diem(hang: List[Dict[str, Any]], cot: Sequence[str], truong: Dict[str, Tuple[str, Dict[str, str]]],
+                      ten: Dict[str, str], lua: Dict[str, Dict[str, str]], giu: Iterable[str]
+                      ) -> Tuple[List[Dict[str, str]], List[Dict[str, Any]], List[Dict[str, Any]]]:
+    """(cột, giá trị từng nghiên cứu, cột giống nhau) ở dạng người đọc cần. 24/12/2026: Bảng 1 của bài tổng quan in tên
+    biến máy `nguon_so_lieu___1`, mã 0/1 thay «Có»/«Không», và bảy cột tiêu chí chọn mang cùng một giá trị ở mọi dòng.
+
+    - trường nhiều lựa chọn (REDCap `x___1`, `x___2`…) về MỘT cột, liệt kê lựa chọn được đánh dấu;
+    - trường có/không ghi «Có»/«Không»;
+    - trường có/không (kể cả trường máy tính 0/1) giống nhau ở mọi nghiên cứu rời khỏi bảng, trả riêng để nói một câu.
+      Cột `giu` (tham số của phân tích: phân nhóm, «có trong tổng quan X») và miền nguy cơ sai lệch luôn ở lại."""
+    giu_set, da_gom = {str(x) for x in giu}, set()
+    cot_ra: List[Dict[str, str]] = []
+    o: List[Dict[str, Any]] = [{} for _ in hang]
+    giong: List[Dict[str, Any]] = []
+    for c in map(str, cot):
+        goc = c.split("___", 1)[0]
+        if "___" in c and truong.get(goc, ("",))[0] == "checkbox":
+            if goc in da_gom:
+                continue
+            da_gom.add(goc)
+            muc = [(x, truong[goc][1].get(x.split("___", 1)[1], x.split("___", 1)[1])) for x in map(str, cot)
+                   if x.startswith(goc + "___")]
+            bien, gt = goc, ["; ".join(n for x, n in muc if _ma_nhom(r[x]) == "1") or None for r in hang]
+        else:
+            kieu, nhan_co_khong = truong.get(c, ("", {}))
+            co_khong = kieu in ("yesno", "truefalse")
+            bien, gt = c, [_gia_tri_o(r[c], nhan_co_khong if co_khong else lua.get(c)) for r in hang]
+            if (len(hang) > 1 and c not in giu_set and (co_khong or (kieu == "calc" and gt[0] in (0, 1)))
+                    and gt[0] is not None and len(set(gt)) == 1):
+                giong.append({"bien": c, "nhan": ten.get(c) or c, "gia_tri": gt[0], "kieu": kieu})
+                continue
+        cot_ra.append({"bien": bien, "nhan": ten.get(bien) or bien})
+        for d, x in zip(o, gt):
+            d[bien] = x
+    return cot_ra, o, giong
+
+
 def bang_dac_diem_nghien_cuu(study: str, ts: Dict[str, Any], dung: Sequence[str]) -> Dict[str, Any]:
     """Bảng ĐẶC ĐIỂM TỪNG NGHIÊN CỨU được đưa vào tổng hợp (PRISMA 2020 mục 17, 22/11/2026) — thay «Bảng 1. Đặc điểm nền
     người tham gia» (trung bình gộp mọi nghiên cứu, khuôn nghiên cứu gốc) mà G7 từng chép cho tổng quan. Một dòng mỗi
@@ -1988,13 +2048,15 @@ def bang_dac_diem_nghien_cuu(study: str, ts: Dict[str, Any], dung: Sequence[str]
         cot = RSA.bien_bang1_mo_ta(df, [c for c in df.columns if not str(c).startswith("_")], bo)
         lua, ten = _nhan_lua_chon(study, toi_thieu=2), _nhan_truong(study)
         dung_set = {str(x) for x in dung}
-        dong = [{"nghien_cuu": str(r[nhan]), "gia_tri": {c: _gia_tri_o(r[c], lua.get(c)) for c in cot}}
-                for r in df.to_dict("records") if str(r[nhan]) in dung_set]
+        hang_dung = [r for r in df.to_dict("records") if str(r[nhan]) in dung_set]
+        giu = [x for v in ts.values() for x in (v if isinstance(v, (list, tuple)) else (v,)) if isinstance(x, str)]
+        cot_ra, gia_tri, giong = _gom_cot_dac_diem(hang_dung, cot, _truong_tu_dien(study), ten, lua, giu)
+        dong = [{"nghien_cuu": str(r[nhan]), "gia_tri": g} for r, g in zip(hang_dung, gia_tri)]
     except (TuChoi, ValueError, KeyError) as e:
         return {"error": f"không dựng được bảng đặc điểm từng nghiên cứu: {e}"}
     if not dong:
         return {"error": "không còn nghiên cứu nào của phân tích trong dữ liệu khoá"}
-    return {"cot": [{"bien": c, "nhan": ten.get(c) or c} for c in cot], "dong": dong, "k": len(dong),
+    return {"cot": cot_ra, "dong": dong, "k": len(dong), "giong_nhau": giong,
             "nhan_nghien_cuu": {"bien": nhan, "nhan": ten.get(nhan) or nhan},
             "ghi_chu": "Một dòng mỗi nghiên cứu được đưa vào tổng hợp; giá trị chép từ dữ liệu đã khoá, mã lựa chọn "
                        "đổi sang nhãn từ điển G5."}

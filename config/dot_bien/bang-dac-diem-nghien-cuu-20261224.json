@@ -1,0 +1,85 @@
+{
+  "ghi_chu": "24/12/2026 — đọc trọn bài tổng quan gộp chân thực: Bảng 1 in tên biến máy và mã 0/1, N không đơn vị cạnh cỡ mẫu tính bằng người, độ nhạy hiệu ứng cố định ghi «bằng đúng phân tích chính».",
+  "dot_bien": [
+    {
+      "ma": "BDN-NHIEU-LUA",
+      "chot": "[Đọc bài tổng quan gộp như phản biện 24/12] trường nhiều lựa chọn về một cột có nhãn, không in tên biến máy",
+      "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+      "cu": "        if \"___\" in c and truong.get(goc, (\"\",))[0] == \"checkbox\":",
+      "moi": "        if \"___\" in c and truong.get(goc, (\"\",))[0] == \"khong_co\":",
+      "test": "tests/test_bang_dac_diem_nghien_cuu_20261224.py::test_o_nhieu_lua_chon_ve_mot_cot_co_nhan"
+    },
+    {
+      "ma": "BDN-CO-KHONG",
+      "chot": "[Đọc bài tổng quan gộp như phản biện 24/12] trường có/không in chữ, không in mã 0/1",
+      "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+      "cu": "                lua = {\"1\": \"Có\", \"0\": \"Không\"}",
+      "moi": "                lua = {}",
+      "test": "tests/test_bang_dac_diem_nghien_cuu_20261224.py::test_truong_co_khong_in_chu"
+    },
+    {
+      "ma": "BDN-GIONG",
+      "chot": "[Đọc bài tổng quan gộp như phản biện 24/12] tiêu chí giống nhau ở mọi nghiên cứu rời Bảng 1",
+      "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+      "cu": "and gt[0] is not None and len(set(gt)) == 1):",
+      "moi": "and gt[0] is not None and len(set(gt)) == -1):",
+      "test": "tests/test_bang_dac_diem_nghien_cuu_20261224.py::test_tieu_chi_giong_nhau_roi_bang_cot_phan_tich_va_rob_o_lai"
+    },
+    {
+      "ma": "BDN-GIU",
+      "chot": "[Đọc bài tổng quan gộp như phản biện 24/12] cột tham số của phân tích luôn ở lại Bảng 1",
+      "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+      "cu": "            if (len(hang) > 1 and c not in giu_set and",
+      "moi": "            if (len(hang) > 1 and",
+      "test": "tests/test_bang_dac_diem_nghien_cuu_20261224.py::test_tieu_chi_giong_nhau_roi_bang_cot_phan_tich_va_rob_o_lai"
+    },
+    {
+      "ma": "BDN-CAU-CALC",
+      "chot": "[Đọc bài tổng quan gộp như phản biện 24/12] câu «giống nhau» không kể trường máy tính",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "if isinstance(x, dict) and x.get(\"kieu\") != \"calc\"]",
+      "moi": "if isinstance(x, dict)]",
+      "test": "tests/test_bang_dac_diem_nghien_cuu_20261224.py::test_cau_giong_nhau_bo_truong_may_tinh"
+    },
+    {
+      "ma": "BDN-DON-VI",
+      "chot": "[Đọc bài tổng quan gộp như phản biện 24/12] N của tổng quan ghi đơn vị nghiên cứu",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "    dv_n = {\"gop\": \" nghiên cứu\", ",
+      "moi": "    dv_n = {\"gop\": \"\", ",
+      "test": "tests/test_bang_dac_diem_nghien_cuu_20261224.py::test_g7_bang_1_va_so_nghien_cuu_co_don_vi"
+    },
+    {
+      "ma": "BDN-RIS-DAT",
+      "chot": "[Đọc bài tổng quan gộp như phản biện 24/12] nói đúng đạt hay chưa đạt cỡ thông tin cần thiết",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "người, {'đạt' if nguoi_gop >= n else 'chưa đạt'}\"",
+      "moi": "người, {'đạt' if nguoi_gop else 'chưa đạt'}\"",
+      "test": "tests/test_bang_dac_diem_nghien_cuu_20261224.py::test_co_thong_tin_can_thiet_neu_don_vi_va_dat_hay_chua"
+    },
+    {
+      "ma": "BDN-DIEM-MANH",
+      "chot": "[Đọc bài tổng quan gộp như phản biện 24/12] chưa đạt cỡ thông tin cần thiết thì không kể là điểm mạnh",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "if nguoi_gop >= g3_n_chot else \"\")",
+      "moi": "if nguoi_gop else \"\")",
+      "test": "tests/test_bang_dac_diem_nghien_cuu_20261224.py::test_chi_ke_diem_manh_khi_dat_co_thong_tin"
+    },
+    {
+      "ma": "BDN-CO-DINH",
+      "chot": "[Đọc bài tổng quan gộp như phản biện 24/12] độ nhạy hiệu ứng cố định nêu ước lượng của chính nó",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "                                _cau_do_nhay_co_dinh_g6(tt) or\n",
+      "moi": "                                [] or\n",
+      "test": "tests/test_bang_dac_diem_nghien_cuu_20261224.py::test_do_nhay_co_dinh_neu_uoc_luong_cua_no"
+    },
+    {
+      "ma": "BDN-TRICH-CALC",
+      "chot": "[Đọc bài tổng quan gộp như phản biện 24/12] biến trích xuất không kể trường máy tính",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "            and str(v.get(\"type\") or \"\").strip().lower() != \"calc\"]",
+      "moi": "            and str(v.get(\"type\") or \"\").strip().lower() != \"khong_co\"]",
+      "test": "tests/test_bang_dac_diem_nghien_cuu_20261224.py::test_bien_trich_xuat_khong_ke_truong_may_tinh"
+    }
+  ]
+}
