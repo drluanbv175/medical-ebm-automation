@@ -1,0 +1,51 @@
+{
+ "ma": "TD-20261223-v2-50",
+ "phien_ban": 2,
+ "luc": "2026-12-23T07:00:19Z",
+ "ly_do": "Khâu G6 có thêm ba cách tính chỉ chạy khi SAP định trước: trùng thời điểm Breslow, một mô hình Cox chung cho biến nhóm từ ba mức (HR từng cặp), gộp Mantel–Haenszel với Q, I², τ² quanh ước lượng đó như RevMan. Hợp đồng SAP lên v7 (trường cach_tinh); chay_sap_g6 kiem và G6-AUTO-09 đối chiếu hai chiều. SAP không khai thì mọi con số giữ nguyên: kết quả đối chứng công khai trước và sau trùng nhau hoàn toàn.",
+ "tep": [
+  ".claude/agents/meta-phan-tich.md",
+  ".claude/agents/phan-tich-thong-ke.md",
+  ".claude/agents/thiet-ke-nghien-cuu.md",
+  "config/dot_bien/cach-tinh-sap-g6-20261223.json",
+  "config/dot_bien/hoan-thien-cong-ban-do-20261213.json",
+  "config/dot_bien/tong-quan-o-20261210.json",
+  "config/dot_bien_dinh_ky.json",
+  "config/dot_bien_thoi_gian.json",
+  "config/phan_cong_cong_cu.json",
+  "docs/CAU-NOI-R.md",
+  "docs/CAU-NOI-SPSS.md",
+  "docs/CHAY-SAP-G6.md",
+  "runtime/manifests/agent_source_manifest.csv",
+  "tests/test_cach_tinh_sap_g6_20261223.py",
+  "tests/test_cach_tinh_sap_g6_cli_20261223.py",
+  "tests/test_ngoai_pham_vi_g6_20261206.py",
+  "tests/test_pls_sem_20261123.py",
+  "tools/bieu_do_gop.py",
+  "tools/bieu_do_song_con.py",
+  "tools/cau_noi_r.py",
+  "tools/cau_noi_spss.py",
+  "tools/chay_sap_g6.py",
+  "tools/cox_cach_tinh.py",
+  "tools/cox_vi_pham_ph.py",
+  "tools/dung_goi_ky.py",
+  "tools/g6_quality_gate.py",
+  "tools/hinh_g6.py",
+  "tools/hop_dong_sap.py",
+  "tools/phan_tich_thiet_ke_dac_thu.py",
+  "tools/run_g7_auto.py",
+  "tools/run_stats_analysis.py",
+  "tests/fixtures/spss_oxml/cox_chung/*"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "08c98a15"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}
