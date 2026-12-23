@@ -298,12 +298,32 @@ def test_so_bo_gan_theo_ty_le_nguoi_thieu_lam_tron_len(ty_le, khai, m, monkeypat
     assert kq["n_imputations"] == khai and "n_imputations_theo_thieu" not in kq
 
 
-def test_dich_gia_tri_gan_chi_dich_o_thieu_dung_chieu_va_khong_ap_dung_khi_khong_thieu():
+def test_dich_gia_tri_gan_chi_dich_o_thieu_dung_chieu_va_khong_ap_dung_khi_khong_thieu(monkeypatch):
+    import statsmodels.formula.api as smf
+
     df = _df_cum(20, moi=50, gan_thieu=0.4).assign(x1=lambda d: d.x1 + 5)
     ts = ("y", "pk", ["x1"], "poisson_pr", 10, None, {})
-    goc = RSA.multiple_imputation_model(df, *ts)
-    kq = {d: RSA.multiple_imputation_model(df, *ts, dich_mnar={"cot": "x1", "luong": d}) for d in (-2, 2)}
+    khung: list = []
+    glm = smf.glm
+    monkeypatch.setattr(smf, "glm", lambda ct, d, **k: khung.append(d.copy()) or glm(ct, d, **k))
+    bo: dict = {}
+
+    def chay(luong=None):
+        khung.clear()
+        ra = RSA.multiple_imputation_model(df, *ts, **({"dich_mnar": {"cot": "x1", "luong": luong}} if luong else {}))
+        bo[luong] = [d.astype(float).to_numpy() for d in khung]
+        return ra
+
+    goc, kq = chay(), {d: chay(d) for d in (-2, 2)}
     assert kq[2]["dich_mnar"]["so_o_dich"] == int(df.x1.isna().sum())
+    # từng ô của từng bộ: ô thiếu của x1 dịch đúng lượng, ô đo thật và mọi biến khác giữ nguyên (cùng hạt giống)
+    thieu = df.x1.isna().to_numpy()
+    for luong in (-2, 2):
+        assert len(bo[luong]) == len(bo[None]) >= 10
+        for a, b0 in zip(bo[luong], bo[None]):
+            lech = a - b0
+            assert np.allclose(lech[~thieu], 0) and np.allclose(np.sort(lech[thieu], axis=1).sum(axis=1), luong)
+            assert (np.abs(lech[thieu]) > 1e-9).sum(axis=1).max() == 1
 
     def b(k):
         return next(r["b"] for r in k["results"] if r["variable"] == "x1")

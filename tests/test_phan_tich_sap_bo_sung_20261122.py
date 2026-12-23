@@ -444,6 +444,9 @@ def test_chay_bien_thua_bo_bien_va_bo_sung_ghi_tom_tat(tmp_path, monkeypatch):
 
 def test_chay_quy_tac_epv_doi_bien_truoc_khi_chay(tmp_path, monkeypatch):
     d = _de_tai(tmp_path)
+    with open(d / "G4_A5_SAP_FINAL_BS.md", "a", encoding="utf-8", newline="\n") as f:  # SAP phải nêu ngưỡng đặc tả mang
+        f.write("- Nếu EPV < 1000000, giảm tham số theo thứ tự định trước.\n")
+    _SC4.ghi(d)
     t = {"id": "chinh", "vai": "chinh", "sap_muc": "§4", "mo_ta": "poisson",
          "tham_so": {"outcome": "nhi", "group": "cho", "covariates": ["kg", "hen"], "hiep_bien_phan_loai": ["kg"],
                      "outcome_type": "poisson_pr", "quy_tac_epv": {"nguong": 1e6, "buoc": [{"bo": ["hen"]}]}}}
