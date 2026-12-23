@@ -225,6 +225,41 @@ def _chay_suy_tim(df) -> Dict[str, Dict[str, Any]]:
 DUNG["thuan_tap_suy_tim"], CHAY["thuan_tap_suy_tim"] = _dung_suy_tim, _chay_suy_tim
 
 
+CKD_NEN = {"tuoi": "age", "gioi": "gender", "tang_huyet_ap": "hypertension", "dai_thao_duong": "diabetes",
+           "tim_mach_nen": "prevalence of CVD"}
+CKD_THEM = {"hemoglobin": "Hb", "albumin": "Alb", "uc_he_renin": "use of RAASi"}
+CKD_KET_CUC = {"tien_trien_than": "CKD progression", "tim_mach": "development of CVD", "tu_vong": "death"}
+CKD_MO_HINH = {"tho": [], "mh1": [*CKD_NEN], "mh2": [*CKD_NEN, *CKD_THEM]}
+
+
+def _dung_ckd_route(goc: Path):
+    """Người theo dõi trên 6 tháng và có phân nhóm protein niệu (926; bài ghi 927)."""
+    import pandas as pd  # noqa: PLC0415
+
+    g = pd.read_excel(goc / "ROUTE_proteinuria_dataset.xlsx")
+    g = g[(g["≥6M followed"] == 1) & g["proteinuria"].notna()].reset_index(drop=True)
+    ra = {"protein_nieu_binh_thuong": 1 - g["proteinuria"].astype(int),
+          **{k: g[c] for k, c in {**CKD_NEN, **CKD_THEM}.items()}}
+    for k, c in CKD_KET_CUC.items():
+        ra |= {k: g[c].astype(int), f"ngay_{k}": g[f"{c}_duration"]}
+    return pd.DataFrame(ra)
+
+
+def _chay_ckd_route(df) -> Dict[str, Dict[str, Any]]:
+    import run_stats_analysis as G  # noqa: PLC0415
+
+    ra = {}
+    for k in CKD_KET_CUC:
+        for ten, bien in CKD_MO_HINH.items():
+            m = G.survival_model(df, f"ngay_{k}", k, "protein_nieu_binh_thuong", bien)
+            x = (m.get("adjusted") if bien else m["crude"]) or {}
+            ra[f"hr_{k}_{ten}"] = {"gia_tri": x.get("HR"), "ktc": x.get("CI_95"), "n": m["n"], "bien_co": m["n_events"]}
+    return ra
+
+
+DUNG["thuan_tap_ckd_route"], CHAY["thuan_tap_ckd_route"] = _dung_ckd_route, _chay_ckd_route
+
+
 # ───────────────────────────── bệnh chứng ─────────────────────────────
 LOGIT_BIEN = ("tuoi", "bmi", "nong_dan", "tieu_hoc", "da_sinh", "kham_thai_tu_4", "tien_su_sinh_non", "ra_mau",
               "tien_san_giat", "thuoc_la_thu_dong")

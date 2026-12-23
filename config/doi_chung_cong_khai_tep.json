@@ -387,6 +387,93 @@
     "Tệp có bốn cặp bản ghi trùng nhau ở mọi cột. Không biết tác giả đã bỏ bản ghi nào, nên phép đối chứng vẫn chạy trên đủ 300 người và chỉ dùng phép bỏ một ca để chứng minh nguyên nhân lệch.",
     "AUC 0,852 của bài trùng trên 300 người (0,85195); khi bớt một ca thì ra 0,8506. Vậy hệ số Bảng 3 và AUC của bài không cùng một tập người."
    ]
+  },
+  "thuan_tap_ckd_route": {
+   "tep_goc": [
+    {
+     "ten": "ROUTE_proteinuria_dataset.xlsx",
+     "byte": 418552,
+     "sha256": "ba139b8300225f454d25f6e060784d05644940439033b9d247355bcf7b29776e",
+     "url": "https://zenodo.org/records/4995193/files/ROUTE_proteinuria_dataset.xlsx?download=1"
+    }
+   ],
+   "dan_xuat": {
+    "tep": "thuan_tap_ckd_route.csv",
+    "sha256": "06f33aefc50352da29bbd710ed076079fa5d9277a12800638bb0be1ba583a618",
+    "so_dong": 926,
+    "cot": {
+     "protein_nieu_binh_thuong": "Protein niệu bình thường (1) hay bất thường (0) — đảo cột proteinuria",
+     "tuoi": "age",
+     "gioi": "gender",
+     "tang_huyet_ap": "hypertension",
+     "dai_thao_duong": "diabetes",
+     "tim_mach_nen": "prevalence of CVD",
+     "hemoglobin": "Hb",
+     "albumin": "Alb",
+     "uc_he_renin": "use of RAASi",
+     "tien_trien_than": "CKD progression",
+     "ngay_tien_trien_than": "CKD progression_duration",
+     "tim_mach": "development of CVD",
+     "ngay_tim_mach": "development of CVD_duration",
+     "tu_vong": "death",
+     "ngay_tu_vong": "death_duration"
+    }
+   },
+   "ghi_chu_du_lieu": [
+    "Tệp còn 926 người đủ điều kiện, bài ghi 927; mười người theo dõi trên 6 tháng thiếu phân nhóm protein niệu. Mô hình 2 chạy trên 920 người đủ biến.",
+    "Đã thử bằng R survival 23/12/2026: kiểu Efron và Breslow; 1.536 tổ hợp hiệp biến của mô hình 2 (nhiều nhất 6/9 số trùng); thêm lần lượt từng người trong mười người thiếu nhóm (nhiều nhất 15/27 số trùng); phân nhóm bằng que thử hoặc UPCR; lấy mọi người trong tệp. Không cách nào ra đủ số bài. Bộ máy trùng R coxph ở cả 9 HR ⇒ lệch không do bộ máy, nguyên nhân CHƯA RÕ."
+   ],
+   "r_tham_chieu": {
+    "lenh": "survival::coxph(Surv(ngay_<kết cục>, <kết cục>) ~ protein_nieu_binh_thuong + hiệp biến của từng mô hình, ties = \"efron\")",
+    "phien_ban": "R 4.6.2",
+    "gia_tri": {
+     "tien_trien_than_tho": [
+      0.063924,
+      0.033898,
+      0.120548
+     ],
+     "tien_trien_than_mh1": [
+      0.073639,
+      0.038871,
+      0.139506
+     ],
+     "tien_trien_than_mh2": [
+      0.112936,
+      0.059023,
+      0.216094
+     ],
+     "tim_mach_tho": [
+      0.497177,
+      0.323643,
+      0.763758
+     ],
+     "tim_mach_mh1": [
+      0.516927,
+      0.333226,
+      0.801898
+     ],
+     "tim_mach_mh2": [
+      0.697348,
+      0.436669,
+      1.113644
+     ],
+     "tu_vong_tho": [
+      0.714436,
+      0.40666,
+      1.255151
+     ],
+     "tu_vong_mh1": [
+      0.589509,
+      0.331671,
+      1.047788
+     ],
+     "tu_vong_mh2": [
+      0.955321,
+      0.513415,
+      1.777584
+     ]
+    }
+   }
   }
  }
 }

@@ -144,6 +144,14 @@
    "cu": "df.drop(index=nhom.index[0])",
    "moi": "df.drop(index=nhom.index)",
    "test": "tests/test_doi_chung_da_thiet_ke_20261223.py"
+  },
+  {
+   "ma": "DCTK-CKD-HIEPBIEN",
+   "chot": "[đối chứng 23/12] mô hình 2 bỏ hemoglobin, albumin và thuốc ức chế hệ renin ⇒ đỏ",
+   "tep": "tools/doi_chung_da_thiet_ke.py",
+   "cu": "\"mh2\": [*CKD_NEN, *CKD_THEM]}",
+   "moi": "\"mh2\": [*CKD_NEN]}",
+   "test": "tests/test_doi_chung_da_thiet_ke_20261223.py"
   }
  ]
 }

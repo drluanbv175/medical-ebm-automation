@@ -51,9 +51,9 @@ def test_dung_sai_dung_nua_don_vi_cuoi():
 
 def test_moi_bo_da_dang_ky_deu_co_loi_ra():
     khai = D.khai_tep()
-    assert set(D.CHAY) == set(D.DUNG) <= set(D.dang_ky())
-    for bo in khai:
-        assert bo in D.CHAY or khai[bo].get("khong_chay_duoc")
+    khong = {b for b in khai if khai[b].get("khong_chay_duoc")}
+    assert set(D.CHAY) == set(D.DUNG) and not set(D.CHAY) & khong
+    assert set(D.CHAY) | khong == set(D.dang_ky()) == set(khai)
 
 
 @pytest.mark.parametrize("bo", BO)
@@ -268,3 +268,24 @@ def test_me_sang_ca_thua_phai_dung_so_ca_bai_ghi_moi_duoc_nhan():
     assert {d["ma"] for d in k["dong"] if d["ma"].startswith("or_")} <= _theo(k)["TRUNG"]
     k = D.chay(bo, df.drop(index=df.index[df["me_sang"] == 0][0]))
     assert k["ket"] == "KHONG_DAT" and "LECH_CHUNG_MINH_SAU" not in _theo(k)
+
+
+# ───────────────────────────── thuần tập thứ hai ─────────────────────────────
+
+
+def test_ckd_route_bo_may_trung_r_nhung_bai_khong_tai_lap_duoc(kq):
+    k = kq("thuan_tap_ckd_route")
+    he = {d["ma"]: d["he"] for d in k["dong"]}
+    r = D.khai_tep()["thuan_tap_ckd_route"]["r_tham_chieu"]["gia_tri"]
+    assert len(r) == 9
+    for ma, so in r.items():
+        assert [he[f"hr_{ma}"]["gia_tri"], *he[f"hr_{ma}"]["ktc"]] == pytest.approx(so, abs=6e-4)
+    assert (he["hr_tu_vong_tho"]["n"], he["hr_tu_vong_mh2"]["n"]) == (926, 920)
+    theo = _theo(k)
+    assert theo["TRUNG"] == {"hr_tim_mach_mh1", "hr_tu_vong_mh1"} and len(theo["LECH_CHUA_RO"]) == 7
+    assert set(theo) == {"TRUNG", "LECH_CHUA_RO"} and k["ket"] == "KHONG_DAT"
+
+
+def test_moi_thiet_ke_goc_co_it_nhat_mot_bo_chay_duoc():
+    dk = D.dang_ky()
+    assert {dk[b]["thiet_ke"] for b in D.CHAY} == {"RCT", "COHORT", "CASE_CONTROL", "DIAGNOSTIC", "PREDICTION", "META"}
