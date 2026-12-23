@@ -7,7 +7,7 @@
    "tep": "tools/phan_tich_sap_bo_sung.py",
    "cu": "\"dat\": n_xet >= quy_tac[\"san_it_hon\"]}",
    "moi": "\"dat\": True}",
-   "test": "tests/test_quy_tac_sap_20261223.py::test_a_san_nguoi_o_nhom_it_hon_xet_ca_hai_phia"
+   "test": "tests/test_quy_tac_sap_nhe_20261223.py"
   },
   {
    "ma": "QS-SAN-TAP",
@@ -15,7 +15,7 @@
    "tep": "tools/phan_tich_sap_bo_sung.py",
    "cu": "        n_xet = it if df_xet is None else _nhom_it_hon(",
    "moi": "        n_xet = it if True else _nhom_it_hon(",
-   "test": "tests/test_quy_tac_sap_20261223.py::test_a_xet_tren_quan_the_cua_chinh_phan_tich_con_chon_tren_toan_bo"
+   "test": "tests/test_quy_tac_sap_nhe_20261223.py"
   },
   {
    "ma": "QS-THIEU",
@@ -23,7 +23,7 @@
    "tep": "tools/phan_tich_sap_bo_sung.py",
    "cu": "if n > quy_tac[\"thieu_toi_da\"] * len(df)]",
    "moi": "if n > len(df)]",
-   "test": "tests/test_quy_tac_sap_20261223.py::test_b_bien_thieu_qua_nua_so_nguoi_roi_mo_hinh"
+   "test": "tests/test_quy_tac_sap_nhe_20261223.py"
   },
   {
    "ma": "QS-PHOI-NHIEM",
@@ -31,7 +31,7 @@
    "tep": "tools/phan_tich_sap_bo_sung.py",
    "cu": "        if ts[\"group\"] in bo_vi_thieu and khong_chay is None:",
    "moi": "        if False:",
-   "test": "tests/test_quy_tac_sap_20261223.py::test_b_bien_phoi_nhiem_thieu_qua_nua_thi_dung_khong_tu_thay"
+   "test": "tests/test_quy_tac_sap_nhe_20261223.py"
   },
   {
    "ma": "QS-THEM-LAI",
@@ -39,7 +39,7 @@
    "tep": "tools/phan_tich_sap_bo_sung.py",
    "cu": "        if not them and khong_chay is None:",
    "moi": "        if False:",
-   "test": "tests/test_quy_tac_sap_20261223.py::test_b_do_nhay_them_lai_bien_thieu_va_khong_co_bien_nao_thi_khong_ap_dung"
+   "test": "tests/test_quy_tac_sap_nhe_20261223.py"
   },
   {
    "ma": "QS-MUC-IT",
@@ -47,7 +47,7 @@
    "tep": "tools/phan_tich_sap_bo_sung.py",
    "cu": "        if n < toi_thieu:\n            ra.append(f\"mức",
    "moi": "        if n < 1:\n            ra.append(f\"mức",
-   "test": "tests/test_quy_tac_sap_20261223.py::test_c_muc_it_nguoi_hay_o_bang_khong_thi_dung_dang_gop"
+   "test": "tests/test_quy_tac_sap_nhe_20261223.py"
   },
   {
    "ma": "QS-O-KHONG",
@@ -55,7 +55,7 @@
    "tep": "tools/phan_tich_sap_bo_sung.py",
    "cu": "        elif n1 in (0, n):",
    "moi": "        elif False:",
-   "test": "tests/test_quy_tac_sap_20261223.py::test_c_muc_it_nguoi_hay_o_bang_khong_thi_dung_dang_gop"
+   "test": "tests/test_quy_tac_sap_nhe_20261223.py"
   },
   {
    "ma": "QS-GOP-VAN-VUONG",
@@ -63,7 +63,7 @@
    "tep": "tools/phan_tich_sap_bo_sung.py",
    "cu": "        return None if vuong_2 else moi\n",
    "moi": "        return moi\n",
-   "test": "tests/test_quy_tac_sap_20261223.py::test_c_dang_gop_van_vuong_hoac_khong_co_dang_gop_thi_bo_bien"
+   "test": "tests/test_quy_tac_sap_nhe_20261223.py"
   },
   {
    "ma": "QS-MOT-MUC",
@@ -71,7 +71,7 @@
    "tep": "tools/phan_tich_sap_bo_sung.py",
    "cu": "    if len(muc) < 2:\n        return [\"chỉ còn một mức có người\"]",
    "moi": "    if len(muc) < 1:\n        return [\"chỉ còn một mức có người\"]",
-   "test": "tests/test_quy_tac_sap_20261223.py::test_c_muc_khong_ai_mang_khong_tinh_la_muc_con_mot_muc_thi_bo"
+   "test": "tests/test_quy_tac_sap_nhe_20261223.py"
   },
   {
    "ma": "QS-GIU-GAN",
@@ -79,7 +79,7 @@
    "tep": "tools/phan_tich_sap_bo_sung.py",
    "cu": "        bo_giu_lai += bo\n",
    "moi": "        bo_giu_lai += []\n",
-   "test": "tests/test_quy_tac_sap_20261223.py::test_d_buoc_da_ap_o_c_khong_ap_lai_va_bien_bo_vi_epv_o_lai_mo_hinh_gan"
+   "test": "tests/test_quy_tac_sap_nhe_20261223.py"
   },
   {
    "ma": "QS-BO-SAU",
@@ -87,7 +87,7 @@
    "tep": "tools/phan_tich_sap_bo_sung.py",
    "cu": "        bo_giu_lai += co\n",
    "moi": "        bo_giu_lai += []\n",
-   "test": "tests/test_quy_tac_sap_20261223.py::test_do_nhay_bo_sau_chon_giu_bien_trong_mo_hinh_gan_dung_kieu"
+   "test": "tests/test_quy_tac_sap_nhe_20261223.py"
   },
   {
    "ma": "QS-XET-SOT",
@@ -95,7 +95,7 @@
    "tep": "tools/phan_tich_sap_bo_sung.py",
    "cu": "        if sot:\n            loi.append(f\"{nhan}.xet_muc bỏ sót",
    "moi": "        if False:\n            loi.append(f\"{nhan}.xet_muc bỏ sót",
-   "test": "tests/test_quy_tac_sap_20261223.py::test_khai_thieu_cap_va_bo_sot_bien_phan_loai_bi_bat"
+   "test": "tests/test_quy_tac_sap_nhe_20261223.py"
   },
   {
    "ma": "QS-CUM-G",
@@ -103,7 +103,7 @@
    "tep": "tools/phan_tich_sap_bo_sung.py",
    "cu": "        n, g = int(len(df)), int(len(dem_ma))\n",
    "moi": "        n, g = int(len(df)), int(len(dem_ma)) + int(thieu.sum())\n",
-   "test": "tests/test_quy_tac_sap_20261223.py::test_cum_moi_so_cum_g_chi_dem_bac_si_co_ma"
+   "test": "tests/test_quy_tac_sap_nhe_20261223.py"
   },
   {
    "ma": "QS-CUM-LON",
@@ -111,7 +111,7 @@
    "tep": "tools/phan_tich_sap_bo_sung.py",
    "cu": "        if n and lon > q[\"ty_le_lon_nhat\"] * n:",
    "moi": "        if False:",
-   "test": "tests/test_quy_tac_sap_20261223.py::test_cum_mot_bac_si_hon_nua_mau_thi_bien_phong_kham_chi_mo_ta"
+   "test": "tests/test_quy_tac_sap_nhe_20261223.py"
   },
   {
    "ma": "QS-CUM-TRUNG",
@@ -119,7 +119,7 @@
    "tep": "tools/phan_tich_sap_bo_sung.py",
    "cu": "    if moi_so_cum and ma[~thieu].astype(str).str.startswith(TIEN_TO_THIEU_MA).any():",
    "moi": "    if False:",
-   "test": "tests/test_quy_tac_sap_20261223.py::test_ma_that_trung_tien_to_nguoi_thieu_ma_thi_tu_choi"
+   "test": "tests/test_quy_tac_sap_nhe_20261223.py"
   },
   {
    "ma": "QS-CUM-HE-SO",
@@ -199,7 +199,7 @@
    "tep": "tools/phan_tich_sap_bo_sung.py",
    "cu": "    return int(N_khung) * int(so_du_tieu_chuan) // int(so_mo_duoc)",
    "moi": "    return int(N_khung)",
-   "test": "tests/test_quy_tac_sap_20261223.py::test_quan_the_huu_han_dung_so_nguoi_du_tieu_chuan_uoc_tinh"
+   "test": "tests/test_quy_tac_sap_nhe_20261223.py"
   },
   {
    "ma": "QS-TRUNG-NGAY",
@@ -215,7 +215,7 @@
    "tep": "tools/chay_sap_g6.py",
    "cu": "        if so != khai[\"quy_tac\"]:",
    "moi": "        if False:",
-   "test": "tests/test_quy_tac_sap_20261223.py::test_quy_tac_cum_doc_tu_cau_sap_va_dac_ta_lech_thi_do"
+   "test": "tests/test_quy_tac_sap_nhe_20261223.py"
   },
   {
    "ma": "QS-SAP-M",
@@ -223,7 +223,7 @@
    "tep": "tools/chay_sap_g6.py",
    "cu": "        if n > 0 and theo_thieu != bool(ts.get(\"n_imputations_theo_thieu\")):",
    "moi": "        if False:",
-   "test": "tests/test_quy_tac_sap_20261223.py::test_so_bo_gan_theo_ty_le_thieu_phai_khop_cau_sap"
+   "test": "tests/test_quy_tac_sap_nhe_20261223.py"
   },
   {
    "ma": "QS-SAP-NGUONG",
@@ -231,7 +231,7 @@
    "tep": "tools/chay_sap_g6.py",
    "cu": "for v, ids in sorted(dung[khoa].items()) if v not in co_sap[khoa]]",
    "moi": "for v, ids in []]",
-   "test": "tests/test_quy_tac_sap_20261223.py::test_nguong_dac_ta_khac_con_so_sap_thi_loi"
+   "test": "tests/test_quy_tac_sap_nhe_20261223.py"
   },
   {
    "ma": "QS-SAP-NGUONG-NGUOC",
@@ -239,7 +239,7 @@
    "tep": "tools/chay_sap_g6.py",
    "cu": "                    for v in sorted(co_sap[khoa] - set(dung[khoa]))]",
    "moi": "                    for v in []]",
-   "test": "tests/test_quy_tac_sap_20261223.py::test_hai_muc_cua_sap_neu_hai_nguong_khac_nhau_thi_loi"
+   "test": "tests/test_quy_tac_sap_nhe_20261223.py"
   },
   {
    "ma": "QS-SAP-NGUONG-DAY",
@@ -247,7 +247,7 @@
    "tep": "tools/chay_sap_g6.py",
    "cu": "        loi += kiem_nguong_sap(ds, hd_so)\n",
    "moi": "        pass\n",
-   "test": "tests/test_quy_tac_sap_20261223.py::test_lenh_kiem_goi_chot_nguong"
+   "test": "tests/test_quy_tac_sap_nhe_20261223.py"
   },
   {
    "ma": "QS-MOC-9",
@@ -255,7 +255,7 @@
    "tep": "tools/hop_dong_sap.py",
    "cu": "                if \"**\" not in dong and \"nhạy với giả định khi\" in dong.casefold():",
    "moi": "                if False:",
-   "test": "tests/test_quy_tac_sap_20261223.py::test_cau_moc_o_muc_9_khong_bi_tinh_la_mot_phan_tich"
+   "test": "tests/test_quy_tac_sap_nhe_20261223.py"
   },
   {
    "ma": "QS-DOI-CHIEU",
@@ -263,7 +263,7 @@
    "tep": "tools/chay_sap_g6.py",
    "cu": "    doi = (goc - 1) * (moi - 1) < 0\n",
    "moi": "    doi = False\n",
-   "test": "tests/test_quy_tac_sap_20261223.py::test_ty_so_doi_chieu_hoac_doi_tu_10_phan_tram_la_nhay"
+   "test": "tests/test_quy_tac_sap_nhe_20261223.py"
   },
   {
    "ma": "QS-SO-VOI",
@@ -271,7 +271,7 @@
    "tep": "tools/chay_sap_g6.py",
    "cu": "        elif goc.get(\"vai\") == \"do_nhay\":",
    "moi": "        elif False:",
-   "test": "tests/test_quy_tac_sap_20261223.py::test_so_voi_khai_sai_bi_bat"
+   "test": "tests/test_quy_tac_sap_nhe_20261223.py"
   },
   {
    "ma": "QS-CHINH-KHONG-CHAY",
@@ -295,7 +295,7 @@
    "tep": "tools/run_g3_auto.py",
    "cu": "                    if not str(b.get(\"ten\") or \"\").strip() or not str(b.get(\"nguon\") or \"\").strip():",
    "moi": "                    if False:",
-   "test": "tests/test_quy_tac_sap_20261223.py::test_kich_ban_thieu_nguon_hay_ty_le_sai_thi_in_cho_can_sua"
+   "test": "tests/test_quy_tac_sap_nhe_20261223.py"
   },
   {
    "ma": "QS-KHO-RIENG",
@@ -311,7 +311,7 @@
    "tep": "tools/phan_tich_sap_bo_sung.py",
    "cu": "\"dat\": n_du >= quy_tac[\"san_it_hon\"], \"tren_ca_du\": True}",
    "moi": "\"dat\": True, \"tren_ca_du\": True}",
-   "test": "tests/test_quy_tac_sap_20261223.py::test_ca_du_xet_lai_san_nguoi_tren_nguoi_du_bien"
+   "test": "tests/test_quy_tac_sap_nhe_20261223.py"
   },
   {
    "ma": "QS-CA-DU-BIEN",
@@ -319,7 +319,7 @@
    "tep": "tools/phan_tich_sap_bo_sung.py",
    "cu": "*([ts[\"group\"], *cur[\"covariates\"]] if ca_du else [])]",
    "moi": "*([ts[\"group\"], *ts[\"covariates\"]] if ca_du else [])]",
-   "test": "tests/test_quy_tac_sap_20261223.py::test_ca_du_dem_tren_bien_cua_mo_hinh_da_chon_khong_phai_mo_hinh_day_du"
+   "test": "tests/test_quy_tac_sap_nhe_20261223.py"
   },
   {
    "ma": "QS-CA-DU-NOI",
@@ -327,7 +327,7 @@
    "tep": "tools/chay_sap_g6.py",
    "cu": "ca_du=not ts.get(\"n_imputations\"))",
    "moi": "ca_du=False)",
-   "test": "tests/test_quy_tac_sap_20261223.py::test_luot_chay_sap_bao_dung_phan_tich_nao_dung_ca_du"
+   "test": "tests/test_quy_tac_sap_nhe_20261223.py"
   },
   {
    "ma": "QS-CA-DU-NHOM",
@@ -335,7 +335,7 @@
    "tep": "tools/phan_tich_sap_bo_sung.py",
    "cu": "\"hiep_bien_phan_loai\": pl}, ch[\"quy_tac_epv\"], df,\n            ca_du=True)",
    "moi": "\"hiep_bien_phan_loai\": pl}, ch[\"quy_tac_epv\"], df,\n            ca_du=False)",
-   "test": "tests/test_quy_tac_sap_20261223.py::test_poisson_chia_nhom_dem_lai_tren_ca_du"
+   "test": "tests/test_quy_tac_sap_nhe_20261223.py"
   },
   {
    "ma": "QS-TAP-HEP",
@@ -343,7 +343,7 @@
    "tep": "tools/phan_tich_sap_bo_sung.py",
    "cu": "            vuong = _vuong_muc(pd.to_numeric(t[b], errors=\"coerce\"), y_hep, 0)",
    "moi": "            vuong = []",
-   "test": "tests/test_quy_tac_sap_20261223.py::test_o_bang_khong_chi_o_tap_hep_thi_gop_hoac_bo_rieng_o_phan_tich_do"
+   "test": "tests/test_quy_tac_sap_nhe_20261223.py"
   },
   {
    "ma": "QS-TAP-HEP-GOP",
@@ -351,7 +351,7 @@
    "tep": "tools/phan_tich_sap_bo_sung.py",
    "cu": "if moi and _vuong_muc(pd.to_numeric(t[moi], errors=\"coerce\"), y_hep, 0):",
    "moi": "if False:",
-   "test": "tests/test_quy_tac_sap_20261223.py::test_dang_gop_cung_co_o_bang_khong_o_tap_hep_thi_bo_bien"
+   "test": "tests/test_quy_tac_sap_nhe_20261223.py"
   },
   {
    "ma": "QS-TAP-HEP-IN",
@@ -359,7 +359,7 @@
    "tep": "tools/run_g7_auto.py",
    "cu": "for kx in ((dk.get(\"tap_hep\") or {}).get(\"bien\") or {}).items()]",
    "moi": "for kx in {}.items()]",
-   "test": "tests/test_quy_tac_sap_20261223.py::test_ban_thao_noi_ro_tap_hep_va_ca_du"
+   "test": "tests/test_quy_tac_sap_nhe_20261223.py"
   },
   {
    "ma": "QS-DO-LECH",
@@ -383,7 +383,7 @@
    "tep": "tools/phan_tich_sap_bo_sung.py",
    "cu": "\"so_sanh_hai_nhom\": ((\"nhom_a\", \"nhom_b\"), (\"bien_phan_loai\", \"bien_lien_tuc\")),",
    "moi": "\"so_sanh_hai_nhom\": ((\"nhom_a\", \"nhom_b\", \"bien_phan_loai\"), (\"bien_lien_tuc\",)),",
-   "test": "tests/test_quy_tac_sap_20261223.py::test_so_sanh_hai_nhom_chi_gom_bien_lien_tuc"
+   "test": "tests/test_quy_tac_sap_nhe_20261223.py"
   },
   {
    "ma": "QS-HAI-NHOM-RONG",
@@ -391,7 +391,7 @@
    "tep": "tools/phan_tich_sap_bo_sung.py",
    "cu": "        if not bien:\n            loi.append(\"cau_hinh: cần ít nhất một biến",
    "moi": "        if False:\n            loi.append(\"cau_hinh: cần ít nhất một biến",
-   "test": "tests/test_quy_tac_sap_20261223.py::test_so_sanh_hai_nhom_chi_gom_bien_lien_tuc"
+   "test": "tests/test_quy_tac_sap_nhe_20261223.py"
   }
  ]
 }
