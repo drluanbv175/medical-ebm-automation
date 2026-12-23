@@ -10258,8 +10258,10 @@ def che_o_nho_g7(md: str, out_dir: Path, study: str) -> tuple[str, str]:
            "ly_do": qt["ly_do"], "nguon_sap": f"G4_A5_SAP_FINAL_{study}.md"}
     bao = f"Quy tắc công bố ô nhỏ của SAP: chưa đọc được ngưỡng — {qt['ly_do']}"
     if qt["trang_thai"] == CON.CO:
-        md, nk = CON.che_ban_thao(md, qt["nguong"], mn["dap_ung"], qt["gop"], qt["bo_tong"])
         luong = mn["luong"]["nhat_ky"] if mn["luong"] else []
+        o_luong = [o for ds in (mn["luong"]["nhanh"] if luong else {}).values() for b in ds for o in (b, *b["ly_do"])]
+        md, nk = CON.che_ban_thao(md, qt["nguong"], mn["dap_ung"], qt["gop"], qt["bo_tong"],
+                                  da_che_san=any(o.get("che") for o in o_luong) or bool((mn["dap_ung"] or {}).get("che")))
         bd = G7Q._read_json(Path(out_dir) / "G6_bieu_do.json")
         hinh = [x for x in (bd.get("hinh") or []) if isinstance(x, dict) and x.get("trang_thai") == "DA_VE" and x.get("tep")]
         ghi.update(bang_va_cau=nk, luong_nguoi_tham_gia=luong, hinh=hinh_cong_bo_g7(out_dir, hinh, ve=False)[2])

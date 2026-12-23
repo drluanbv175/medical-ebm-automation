@@ -1033,7 +1033,7 @@ def doi_chieu_o_nho(out_dir: Path, study: str, manuscript_text: str) -> Optional
                 "evidence": f"quy tắc công bố ô nhỏ: chưa đo được ({type(e).__name__}: {str(e)[:160]})"}
 
 
-def gop_xau_nhat(*ds: Optional[Dict[str, str]]) -> Optional[Dict[str, str]]:
+def gop_xau_nhat(*ds: Optional[Mapping[str, str]]) -> Optional[Dict[str, str]]:
     """Gộp nhiều phép đo của một tiêu chí: trạng thái XẤU nhất, giữ mọi bằng chứng; không phép nào áp dụng ⇒ None."""
     co = [x for x in ds if x]
     muc = {"PASS": 0, "REVIEW": 1, "BLOCK": 2}
@@ -1329,11 +1329,15 @@ def evaluate_g7_quality(
     dien_sai_kieu: Optional[List[str]] = None,
     chong_spin: Optional[Mapping[str, str]] = None,
     k18_nop: Optional[Mapping[str, Any]] = None,
+    o_nho: Optional[Mapping[str, str]] = None,
 ) -> Dict[str, Any]:
     """Chấm G7 theo hai tầng: máy kiểm được vs người thật phải chốt.
 
     `k18_nop` (08/12/2026): kết quả `cham_k18_nop` (K18 chế độ nộp trên thân bài) — có ⇒ G7-AUTO-04 chấm thêm từng mục
     chuẩn báo cáo của thiết kế; None ⇒ người gọi không đo (kiểm đơn vị), G7-AUTO-04 chỉ xét đề mục IMRAD.
+
+    `o_nho` (23/12/2026): kết quả doi_chieu_o_nho — quy tắc công bố ô nhỏ của SAP, gộp vào G7-AUTO-08; None ⇒ SAP không
+    ghi quy tắc.
 
     `checkpoints` là dict {"G0": {...}, "G1": {...}, …, "G7": {...}}.
     `tien_de` (04/10/2026, G7-01): trạng thái SỐNG G0–G6 do evaluate_study tính (tien_de_song); vắng ⇒ «không đo được»
@@ -1514,6 +1518,7 @@ def evaluate_g7_quality(
     ))
 
     # ── §5 đủ phân tích độ nhạy SAP cam kết (23/11/2026) ─────────────────────
+    do_nhay_g6 = gop_xau_nhat(do_nhay_g6, o_nho)
     if do_nhay_g6 is not None:
         automatic.append(_criterion(
             "G7-AUTO-08", "Kết quả có đủ mọi phân tích SAP cam kết (đặc tả G6: độ nhạy ở §5; phụ, nhóm nhỏ, mô tả) "
@@ -1814,7 +1819,8 @@ def evaluate_study(study: str, out_dir: Path, *, write: bool = True,
         tien_de=tien_de,
         ket_qua_g6=ket_qua_g6,
         citation_detail=citation_detail,
-        do_nhay_g6=gop_xau_nhat(doi_chieu_phan_tich_sap_g6(out_dir, text), doi_chieu_o_nho(out_dir, study, text)),
+        do_nhay_g6=doi_chieu_phan_tich_sap_g6(out_dir, text),
+        o_nho=doi_chieu_o_nho(out_dir, study, text),
         lech_alpha=lech_alpha_g7(out_dir, study, text),
         dien_sai_kieu=_quet_dien_sai_kieu(text),
         chong_spin=cham_chong_spin(text, out_dir, study, meta, _dc_live),

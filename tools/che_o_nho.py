@@ -1228,9 +1228,10 @@ def _da_in(dong: Sequence[str], k: int) -> Dict[str, int]:
 
 
 def che_ban_thao(md: str, k: int, dap_ung: Optional[Mapping[str, Any]] = None, gop: bool = True,
-                 bo_tong: bool = False) -> Tuple[str, List[Dict[str, Any]]]:
+                 bo_tong: bool = False, da_che_san: bool = False) -> Tuple[str, List[Dict[str, Any]]]:
     """Bản công bố của bản thảo: che bảng và câu ở Tóm tắt, Kết quả; chữ tỷ lệ đã che mà lặp ở Bàn luận, Kết luận được
-    thay theo. Trả (bản thảo mới, nhật ký). Không ô nào phải che ⇒ trả nguyên văn, không thêm chú thích."""
+    thay theo. `da_che_san`: bộ dựng đã in ô che ở câu luồng người tham gia ⇒ vẫn phải có chú thích. Trả (bản thảo mới,
+    nhật ký). Không ô nào phải che ⇒ trả nguyên văn, không thêm chú thích."""
     dong = md.split("\n")
     nk: List[Dict[str, Any]] = []
     thay: Dict[int, List[str]] = {}
@@ -1290,7 +1291,7 @@ def che_ban_thao(md: str, k: int, dap_ung: Optional[Mapping[str, Any]] = None, g
                 if m != dong[i]:
                     thay[i] = [m]
                     nk.append({"cau": m.strip()[:160], "cach": f"ghi «< {k}»", "so_cho": 1})
-    if not nk:
+    if not nk and not da_che_san:
         return md, []
     ra: List[str] = []
     for i, d in enumerate(dong):
