@@ -160,6 +160,14 @@
       "cu": "\"đông theo từng cửa sổ được hiệu chỉnh trong hồi quy logistic có điều kiện theo người\")}],",
       "moi": "\"đông theo từng cửa sổ được hiệu chỉnh trong logistic có điều kiện theo người\")}],",
       "test": "tests/test_bien_the_ca_bat_cheo_20261217.py"
+    },
+    {
+      "ma": "CB-DINH-NGHIA-THAY-PHOI-NHIEM",
+      "chot": "[Ca bắt chéo] Định nghĩa thay thế của phơi nhiễm không bị lấy làm kết cục",
+      "tep": "tools/gia_lap_bien_the_kho.py",
+      "cu": "\"1\", \"Dùng NSAID trong cửa sổ 30 ngày\", \"dinh_nghia_thay_the\"",
+      "moi": "\"1\", \"Phơi nhiễm NSAID trong 30 ngày\", \"dinh_nghia_thay_the\"",
+      "test": "tests/test_bien_the_ca_bat_cheo_20261217.py"
     }
   ]
 }
