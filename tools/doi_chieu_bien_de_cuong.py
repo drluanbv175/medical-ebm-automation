@@ -708,9 +708,19 @@ def doi_chieu(study_dir: Path, study: str) -> KetQua:
                 ten = [ts.get(x) for x in ("ma_nguoi", "nhom") if ts.get(x)] + list(ts.get("cot_lan_do") or [])
             else:
                 ten = [ts.get(x) for x in ("outcome", "group", "time", "event", "cot_cum") if ts.get(x)]
-            for x in ("covariates", "hiep_bien_phan_loai", "ty_le", "vars", "bien_phu_tro_gan"):
+            for x in ("covariates", "hiep_bien_phan_loai", "ty_le", "vars", "bien_phu_tro_gan",
+                      "bien_phu_tro_phan_loai"):
                 v = ts.get(x) or []
                 ten += v if isinstance(v, list) else [s.strip() for s in str(v).split(",") if s.strip()]
+            # 23/12/2026: biến nằm trong các quy tắc SAP khai dạng khối (chọn mô hình, cụm, dịch δ)
+            for khoi, khoa in (("quy_tac_epv", ("xet_muc", "bo_sau_chon")), ("quy_tac_cum", ("bien_gan_cum",)),
+                               ("dich_mnar", ("cot",))):
+                k = ts.get(khoi) if isinstance(ts.get(khoi), dict) else {}
+                for x in khoa:
+                    v = k.get(x) or []
+                    ten += v if isinstance(v, list) else [str(v)]
+                for bu in k.get("buoc") or []:  # dạng gộp mức thay vào mô hình
+                    ten += list((bu.get("thay") or {}).values()) if isinstance(bu, dict) else []
             if ts.get("loc"):
                 try:
                     ten += BPS.cot_cua_cay(BPS.phan_tich(ts["loc"]))

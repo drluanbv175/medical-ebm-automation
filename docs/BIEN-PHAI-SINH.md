@@ -68,7 +68,7 @@ Ngôn ngữ là tập con của biểu thức Python. Hàm nào ngoài danh sác
 | `dem_co_gt(ds)` | Đếm số mục không thiếu. |
 | `tat_ca(ds, [9], ke_ca_trong=True)` | 1 nếu mọi mục đều mang mã (hoặc trống, khi bật `ke_ca_trong`). |
 | `co_it_nhat(ds, ">=", 30)` | 1 nếu có ít nhất một mục thoả điều kiện. |
-| `gt_moi_nhat(ds_gia_tri, ds_ngay)` | Giá trị ở ngày muộn nhất. Trùng ngày thì lấy chỉ số k lớn hơn. |
+| `gt_moi_nhat(ds_gia_tri, ds_ngay, trung_ngay="nho_nhat")` | Giá trị ở ngày muộn nhất. Hai kết quả trùng ngày: `"nho_nhat"` lấy trị nhỏ hơn, `"lon_nhat"` lấy trị lớn hơn, theo quy tắc ghi ở SAP. Không khai `trung_ngay` thì lấy chỉ số k lớn hơn, tức phụ thuộc thứ tự nhập. |
 | `co_hai_lan(ds_gia_tri, ds_ngay, "<", 60, cach_ngay=90)` | 1 nếu có hai mục thoả điều kiện, cách nhau ít nhất 90 ngày. |
 | `ckd_epi_2021(scr_mg_dl, tuoi, la_nu)` | eGFR CKD-EPI 2021, không hệ số chủng tộc (Inker 2021, PMID 34554658). |
 | `ho("creat_{k}_gt", 1, 6)` | Danh sách cột từ `creat_1_gt` tới `creat_6_gt`. |

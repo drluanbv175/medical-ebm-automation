@@ -167,6 +167,23 @@ def test_chup_chay_kho_khong_commit_ghi_thi_commit_va_day(cay, chot):
     assert HSR.kiem(cay.cay) == 0 and not (cay.kho / "index-chup").exists()
 
 
+def test_chup_giu_nguyen_tung_byte_du_gitattributes_doi_xuong_dong(cay, chot, tmp_path):
+    """23/12/2026: tệp CRLF bị `.gitattributes` (`text=auto eol=lf`) đổi thành LF khi vào kho ⇒ `kiem` báo đổi mãi và
+    `lay` trả tệp khác bản gốc. Chụp xong đĩa phải trùng kho, lấy ra phải đúng từng byte."""
+    _ghi(cay.cay / ".gitattributes", "* text=auto eol=lf\n")
+    goc = "biến,thiếu\r\ntuoi,3\r\n".encode()
+    (cay.cay / DC).write_bytes(goc)
+    (cay.kho / "info").mkdir(exist_ok=True)
+    (cay.kho / "info" / "attributes").write_text("*.bin binary", encoding="utf-8", newline="\n")  # dòng có sẵn được giữ
+    assert HSR.chup("CRLF", [], [], True, cay.cay) == 0
+    assert HSR.kiem(cay.cay) == 0
+    assert (cay.kho / "info" / "attributes").read_text(encoding="utf-8").splitlines() == [
+        "*.bin binary", HSR.DONG_NGUYEN_BYTE]
+    moi = tmp_path / "wt2"
+    assert HSR.lay(moi) == 0 and (moi / DC).read_bytes() == goc
+    assert HSR.chup("không đổi gì", [], [], True, cay.cay) == 0  # chụp lại: không còn gì để chụp
+
+
 def test_chup_chot_do_thi_khong_commit(cay, chot):
     truoc = cay.dau()
     _ghi(cay.cay / DC, "đề cương bản 2\n")

@@ -49,6 +49,7 @@ NHANH = "main"
 CAM_LEN_KHO = re.compile(
     r"(^|/)(approval_ledger|qms/|toan_van|kiem_may_api|phan_bien_api|du_lieu|nhap_lieu|_luu_tru|_sao_luu|\.claude/|\.DS_Store)"
     r"|\.seal\.json|\.lock$|\.bak|(^|/)~\$|\.(sav|dta|rds|rdata|sqlite3?|db|parquet|pem|key)$", re.I)
+DONG_NGUYEN_BYTE = "* -text !eol"
 _BIEN_GIT = ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_COMMON_DIR", "GIT_PREFIX", "GIT_OBJECT_DIRECTORY")
 
 
@@ -111,6 +112,18 @@ def moi_truong_git(duong: Path) -> Optional[Dict[str, str]]:
     except Loi:
         return None
     return env
+
+
+def giu_nguyen_byte(k: Path) -> None:
+    """Kho riêng lưu tệp ĐÚNG TỪNG BYTE: `.gitattributes` của cây (`* text=auto eol=lf`) đổi CRLF thành LF khi `add`,
+    nên bản trong kho khác tệp trên đĩa, `kiem` báo đổi mãi và `lay` trả về tệp khác bản gốc. `info/attributes` của
+    chính kho thắng `.gitattributes`."""
+    p = k / "info" / "attributes"
+    cu = p.read_text(encoding="utf-8") if p.is_file() else ""
+    if DONG_NGUYEN_BYTE not in cu.splitlines():
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(cu + ("" if not cu or cu.endswith("\n") else "\n") + DONG_NGUYEN_BYTE + "\n", encoding="utf-8",
+                     newline="\n")
 
 
 def tep_kho(k: Path) -> Dict[str, str]:
@@ -301,6 +314,7 @@ def chup(ly_do: str, them: Sequence[str], bo: Sequence[str], ghi: bool, goc: Pat
     try:
         _git("read-tree", NHANH, env=env)
         if sua or moi:
+            giu_nguyen_byte(k)
             _git("-c", "core.autocrlf=false", "add", "-f", "--pathspec-from-file=-", "--pathspec-file-nul", env=env,
                  cwd=goc, dua_vao="\0".join(f":(literal){p}" for p in [*sua, *moi]).encode())
         if bo:

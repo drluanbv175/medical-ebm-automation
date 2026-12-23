@@ -818,6 +818,54 @@ def dong_luc_muc_tieu_phu(kq):
             "phơi nhiễm và R² tính lại khi có số liệu khảo sát thử và HIS")
 
 
+def _nua_do_rong_wilson(n, p=0.5, alpha=0.05):
+    """Nửa độ rộng khoảng tin cậy Wilson (điểm %) của một tỷ lệ p ở mẫu số n."""
+    q = z(alpha / 2)
+    return 100 * q * math.sqrt(p * (1 - p) / n + q * q / (4 * n * n)) / (1 + q * q / n)
+
+
+def tinh_kich_ban_muc_tieu_phu(cfg, n, alpha=0.05):
+    """Số người DỰ KIẾN ở mẫu số từng mục tiêu phụ, khai ở `gate_params.G3.kich_ban_muc_tieu_phu` (KHÔNG đổi N).
+
+    Vì sao (rà kế hoạch phân tích 23/12/2026): N tính cho kết cục chính; mẫu số của mục tiêu phụ là phần còn lại sau một
+    chuỗi điều kiện (được xét nghiệm → được đo lại → bất thường → …) nên có thể chỉ còn vài người mà đề cương không báo
+    trước. Mỗi hàng là một kịch bản: `nhanh` = một hay nhiều chuỗi tỷ lệ; mỗi mắt xích phải có tỷ lệ trong (0; 1] và
+    NGUỒN (PMID/DOI) hoặc ghi rõ là giả định. Nhiều nhánh là phép HỢP: nhánh lớn nhất (trùng người hết) đến tổng các
+    nhánh (không ai trùng). Khai sai ⇒ {"loi": …} để A4 in chỗ cần sửa, không đoán thay."""
+    try:
+        if not isinstance(cfg, dict) or not isinstance(cfg.get("hang"), list) or not cfg["hang"]:
+            raise ValueError("cần đối tượng có `hang` là danh sách kịch bản")
+        if not n or n <= 0:
+            raise ValueError("chưa có N (confirmed_n hoặc N tối thiểu)")
+        hang = []
+        for i, h in enumerate(cfg["hang"], 1):
+            nhanh = h.get("nhanh") if isinstance(h, dict) else None
+            if not isinstance(nhanh, list) or not nhanh or not h.get("muc_tieu") or not h.get("kich_ban"):
+                raise ValueError(f"hàng {i}: cần muc_tieu, kich_ban và nhanh")
+            so, chuoi = [], []
+            for chuoi_nhanh in nhanh:
+                gia_tri, mo_ta = float(n), []
+                for b in chuoi_nhanh or [{}]:
+                    ty_le = float(b.get("ty_le") or 0)
+                    if not 0 < ty_le <= 1:
+                        raise ValueError(f"hàng {i}: ty_le phải nằm trong (0; 1]")
+                    if not str(b.get("ten") or "").strip() or not str(b.get("nguon") or "").strip():
+                        raise ValueError(f"hàng {i}: mỗi mắt xích cần ten và nguon (PMID/DOI, hoặc ghi rõ «giả định»)")
+                    gia_tri *= ty_le
+                    mo_ta.append(f"{b['ten']} {_v(100 * ty_le, 1)}% ({b['nguon']})")
+                so.append(gia_tri)
+                chuoi.append(" × ".join(mo_ta))
+            hang.append({"muc_tieu": h["muc_tieu"], "kich_ban": h["kich_ban"], "chuoi": chuoi,
+                         "thap": int(math.floor(max(so) + 0.5)),
+                         "cao": int(math.floor(min(sum(so), float(n)) + 0.5))})
+    except (TypeError, ValueError, AttributeError) as exc:
+        return {"loi": str(exc)}
+    return {"n": n, "alpha": alpha, "hang": hang,
+            "do_chinh_xac": [{"n": k, "nua_do_rong": round(float(_nua_do_rong_wilson(k, 0.5, alpha)), 1)}
+                             for k in (cfg.get("co_mau_tham_chieu") or [10, 30, 50, 100])],
+            "ghi_chu": [str(x) for x in (cfg.get("ghi_chu") or [])]}
+
+
 def ap_fpc_cum(n_total, design_code, population_n=None, icc=None, cluster_size=None, cluster_cv=None, so_nhom=2):
     """(n_total sau FPC/cụm, n_per_group tương ứng, ghi chú, design_effect hoặc None, số cụm hoặc None,
     N NGAY TRƯỚC khi nhân DE — tức sau FPC nếu có). `so_nhom` (23/11/2026): bệnh–chứng ghép cặp cá thể 1:M ⇒ 1 + M
@@ -969,8 +1017,9 @@ def load_checkpoint(path):
             return json.load(f)
     return {}
 
-def guardrail_check(artifact, n_adjusted, effect_val, missing_sd=False, khong_co_mau=False):
-    """Kiểm guardrail R1-R7 cho G3. `khong_co_mau` (11/12/2026): biến thể KHÔNG có cỡ mẫu theo sổ biến thể (tổng quan
+def guardrail_check(artifact, n_adjusted, effect_val, missing_sd=False, khong_co_mau=False, da_xac_nhan=False):
+    """Kiểm guardrail R1-R7 cho G3. `da_xac_nhan` (23/12/2026): người có thẩm quyền đã xác nhận ⇒ A4 không còn ô xin
+    xác nhận, R6 không đòi nhãn [CẦN…]. `khong_co_mau` (11/12/2026): biến thể KHÔNG có cỡ mẫu theo sổ biến thể (tổng quan
     phạm vi) — A4 chỉ còn MỘT ô người chốt (xác nhận lý do), không có effect size/bỏ cuộc để xin ⇒ R6 cần ≥ 1 ô."""
     errors, warnings = [], []
     # R1 — Không bịa PMID
@@ -1028,7 +1077,7 @@ def guardrail_check(artifact, n_adjusted, effect_val, missing_sd=False, khong_co
     # không phản ánh đúng tiến độ; đánh giá hoàn thiện ĐÚNG đã có sẵn ở
     # g3_quality_gate.py (G3-HUMAN-01..07).
     can_count = len(re.findall(r'\[CẦN', artifact))
-    if can_count < (1 if khong_co_mau else 3):
+    if can_count < (0 if da_xac_nhan else 1 if khong_co_mau else 3):
         errors.append(f"R6 🔴 Quá ít trường [CẦN...] ({can_count})")
     else:
         warnings.append(f"R6 ✅ {can_count}+ trường [CẦN...] đã gắn nhãn")
@@ -1093,13 +1142,43 @@ def _phan_luc_muc_tieu_phu(kq):
     return dong
 
 
+def _phan_kich_ban_muc_tieu_phu(kq):
+    """PHẦN 3b của A4 — số người dự kiến cho từng mục tiêu phụ (chỉ khi `kich_ban_muc_tieu_phu` được khai)."""
+    if not kq:
+        return []
+    dong = ["", "---", "", "## PHẦN 3b — SỐ NGƯỜI DỰ KIẾN CHO MỤC TIÊU PHỤ (không đổi N của PHẦN 2)", ""]
+    if kq.get("loi"):
+        return dong + [f"[CẦN SỬA khai báo `gate_params.G3.kich_ban_muc_tieu_phu`] — {kq['loi']}"]
+    dong += [f"N = {kq['n']} tính cho kết cục chính. Bảng dưới nhân N với các tỷ lệ có nguồn để ước lượng còn bao nhiêu "
+             "người ở mẫu số của từng mục tiêu phụ; ô có hai số là từ «các nhánh trùng người hết» đến «không ai trùng».",
+             "", "| Mục tiêu | Kịch bản | Chuỗi tỷ lệ và nguồn | Số người dự kiến |", "|---|---|---|---|"]
+    for h in kq["hang"]:
+        so = f"{h['thap']}" if h["thap"] == h["cao"] else f"{h['thap']}–{h['cao']}"
+        dong.append(f"| {h['muc_tieu']} | {h['kich_ban']} | {'; cộng: '.join(h['chuoi'])} | {so} |")
+    dong += ["", f"Nửa độ rộng khoảng tin cậy {int(round(100 * (1 - kq['alpha'])))}% (Wilson) của một tỷ lệ quanh 50%: "
+             + "; ".join(f"{d['n']} người ±{_v(d['nua_do_rong'], 1)} điểm phần trăm" for d in kq["do_chinh_xac"]) + "."]
+    return dong + [d for g in kq["ghi_chu"] for d in ("", g)]
+
+
+def xac_nhan_g3(g3):
+    """Ngày + vai của lần xác nhận G3 đã ghi ở study_meta (None khi chưa). CHỈ thuật lại: còn hiệu lực hay không do
+    g3_quality_gate chấm bằng dấu vân tay — A4 không tự kết luận."""
+    g3 = g3 if isinstance(g3, dict) else {}
+    luc = str(g3.get("reviewed_at") or "")
+    if not (g3.get("assumptions_confirmed") is True and g3.get("effect_source_confirmed") is True
+            and re.match(r"\d{4}-\d{2}-\d{2}T", luc) and g3.get("dau_van_tay_chot")):
+        return None
+    return {"ngay": f"{luc[8:10]}/{luc[5:7]}/{luc[:4]}", "vai": str(g3.get("reviewed_by_role") or "người có thẩm quyền"),
+            "dropout_source": str(g3.get("dropout_source") or "").strip()}
+
+
 def generate_artifact(study, topic, design_code, design_primary, alpha, power, effect_val, effect_type,
                       n_per_group, n_total, n_adjusted, dropout, formula_used, sens_rows, sens_mults,
                       p_event, run_date, sd=None, design_ambiguous=False, confirmed_n=None,
                       hypothesis_type="superiority", nguon_tham_so=None, nguon_hieu_qua=None,
                       outcome_direction=None, margin=None, precision=0.05, prevalence=None, n_benh=None,
                       n_khong_benh=None, population_n=None, icc=None, cluster_size=None, cluster_cv=None, nguon_mo_ta=None,
-                      luc_phu=None, bien_the=None, ly_do_khong_co_mau=None):
+                      luc_phu=None, bien_the=None, ly_do_khong_co_mau=None, kich_ban_phu=None, xac_nhan=None):
     """Sinh A4 — Kế hoạch cỡ mẫu.
 
     VÁ 04/10/2026 (soát từng cổng, G3-08): cột «Nguồn» in theo XUẤT XỨ THẬT của từng tham số (CLI / study_meta / đặc
@@ -1152,10 +1231,17 @@ def generate_artifact(study, topic, design_code, design_primary, alpha, power, e
         _hang_gia_thuyet = f"| Loại giả thuyết | {hypothesis_type} | {_nguon('hypothesis_type')} |"
         _hang_alpha = f"| Mức ý nghĩa (α) | {alpha} ({_alpha_sidedness}) | Quy ước |"
         _hang_luc = [f"| Lực thống kê (1−β) | {int(power*100)}% | Quy ước |"]
+    # 23/12/2026: chữ «chờ bác sĩ xác nhận» từng in cứng cả khi chủ nhiệm đã chốt G3 (BTM 28/10) ⇒ tài liệu nói ngược hồ
+    # sơ. Nay thuật lại đúng lần xác nhận đã ghi; hiệu lực vẫn do cổng chấm.
+    trang_thai = (f"BẢN MÁY TÍNH (DRAFT) — {xac_nhan['vai']} đã xác nhận tham số ngày {xac_nhan['ngay']} "
+                  "(gate_params.G3); còn hiệu lực hay không do cổng G3 chấm" if xac_nhan
+                  else "DRAFT — CHỜ BÁC SĨ XÁC NHẬN")
+    nguon_bo_cuoc = ((xac_nhan["dropout_source"].replace("|", "/") or f"{xac_nhan['vai']} xác nhận {xac_nhan['ngay']}")
+                     if xac_nhan else "[CẦN BÁC SĨ XÁC NHẬN]")
     lines = [
         "# A4 — KẾ HOẠCH CỠ MẪU (DRAFT)",
         f"**Đề tài:** {TDT.ten_chinh_thuc(BASE / 'exports' / study, topic)}  ",
-        f"**Mã:** {study_safe} | **Ngày sinh:** {run_date} | **Trạng thái:** DRAFT — CHỜ BÁC SĨ XÁC NHẬN",
+        f"**Mã:** {study_safe} | **Ngày sinh:** {run_date} | **Trạng thái:** {trang_thai}",
         "",
         "---",
         "",
@@ -1171,7 +1257,7 @@ def generate_artifact(study, topic, design_code, design_primary, alpha, power, e
          "| Tỷ lệ bỏ cuộc dự kiến | không áp dụng | đơn vị là điểm thời gian của chuỗi tổng hợp — không bù bỏ cuộc |"
          if diem_tg else
          f"| Tỷ lệ {'không trả lời' if mo_ta_chinh_xac else 'bỏ cuộc'} dự kiến | {int(dropout*100)}% | "
-         "[CẦN BÁC SĨ XÁC NHẬN] |"),
+         f"{nguon_bo_cuoc} |"),
     ]
     if effect_val:
         if effect_type == "PREVALENCE":
@@ -1420,6 +1506,7 @@ def generate_artifact(study, topic, design_code, design_primary, alpha, power, e
             "> *Lưu ý: Nếu bác sĩ điều chỉnh effect size, cỡ mẫu thay đổi theo bảng trên.*",
             "",
         ]
+    lines += _phan_kich_ban_muc_tieu_phu(kich_ban_phu)
     lines += [
         "",
         "---",
@@ -1537,6 +1624,9 @@ def generate_artifact(study, topic, design_code, design_primary, alpha, power, e
         tieu_chi_g3.append("- [ ] Bác sĩ xác nhận tỷ lệ biến cố nền (thiết kế sống còn) [CẦN BÁC SĨ]")
     if icc is not None or cluster_size:
         tieu_chi_g3.append("- [ ] Bác sĩ xác nhận ICC và cỡ cụm (nguồn: PMID/DOI hoặc pilot) [CẦN BÁC SĨ]")
+    if xac_nhan:
+        tieu_chi_g3 = [d.replace("- [ ]", "- [x]").replace(
+            " [CẦN BÁC SĨ]", f" — {xac_nhan['vai']} đã xác nhận ngày {xac_nhan['ngay']}") for d in tieu_chi_g3]
     lines += [
         "---",
         "",
@@ -2243,6 +2333,9 @@ def main():
     luc_phu = (tinh_luc_muc_tieu_phu(_g3_pinned["luc_muc_tieu_phu"], args.confirmed_n or n_adjusted, dropout,
                                      design_effect, alpha, power)
                if _g3_pinned.get("luc_muc_tieu_phu") is not None else None)
+    kich_ban_phu = (tinh_kich_ban_muc_tieu_phu(_g3_pinned["kich_ban_muc_tieu_phu"], args.confirmed_n or n_adjusted, alpha)
+                    if _g3_pinned.get("kich_ban_muc_tieu_phu") is not None else None)
+    xac_nhan = xac_nhan_g3(_g3_pinned)
     print("📝 Bước 4/6: Sinh artifact A4...")
     artifact = generate_artifact(
         study, topic, design_code, design_primary, alpha, power,
@@ -2256,13 +2349,15 @@ def main():
         cluster_cv=args.cluster_cv,
         nguon_mo_ta={k: _g3_pinned.get(k) for k in ("effect_source", "prevalence_source", "margin_source")},
         luc_phu=luc_phu, bien_the=(bien_the_g3 or {}).get("ket_qua"), ly_do_khong_co_mau=_ly_do_kcm,
+        kich_ban_phu=kich_ban_phu, xac_nhan=xac_nhan,
     )
     md_path = out_dir / f"G3_A4_SAMPLE_SIZE_{study}.md"
     md_path.write_text(artifact, encoding="utf-8", newline="\n")
     print(f"  → Lưu: {md_path} ({len(artifact)//1000}KB)")
 
     print("🛡️  Bước 5/6: Kiểm guardrail R1-R7...")
-    errors, warnings = guardrail_check(artifact, n_adjusted, effect_val, missing_sd, khong_co_mau=bool(_ly_do_kcm))
+    errors, warnings = guardrail_check(artifact, n_adjusted, effect_val, missing_sd, khong_co_mau=bool(_ly_do_kcm),
+                                       da_xac_nhan=bool(xac_nhan))
     for w in warnings:
         print(f"  {w}")
     for e in errors:
@@ -2504,6 +2599,7 @@ def main():
         # 04/12/2026: N theo bộ tính của biến thể thiết kế G1 (cổng G3-AUTO-04 tính lại SỐNG và đối chiếu)
         **({"bien_the_co_mau": bien_the_g3["ket_qua"]} if bien_the_g3 else {}),
         **({"luc_muc_tieu_phu": luc_phu} if luc_phu is not None else {}),
+        **({"kich_ban_muc_tieu_phu": kich_ban_phu} if kich_ban_phu is not None else {}),
         "population_n": args.population_n,
         "nguon_tham_so": nguon_tham_so,
         # K8 (14/11/2026): tham số đang dùng MẶC ĐỊNH MÁY (không phải quyết định PI) — đọc nhanh, không cần dò nhãn.

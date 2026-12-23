@@ -2194,6 +2194,9 @@ def dac_ta(args) -> dict:
     dt["bien_ghep"] = list(tom.get("bien_ghep") or []) or None  # biến dùng để ghép (mô hình gán đa trị)
     # 22/12/2026: SAP cho người thiếu mã cụm một cụm riêng ⇒ SPSS/R cho mỗi người một mã, như Python
     dt["cum_thieu_ma"] = tom.get("cum_thieu_ma") if dt.get("cot_cum") else None
+    # 23/12/2026: quy tắc cụm `luon_theo_cum` ⇒ hệ số mẫu nhỏ và bậc tự do chỉ đếm cụm có mã
+    dt["cum_dem_co_ma"] = bool(dt.get("cot_cum")) and (
+        ((tom_day_du.get("quy_tac_cum") or {}).get("quy_tac") or {}).get("kieu") == "luon_theo_cum")
     pl = dt["hiep_bien_phan_loai"]
     dt["covariates_mo_hinh"] = [t for c in dt["covariates"] for t in (pl[c]["ten"] if c in pl else [c])]
     # OR theo MỖI k đơn vị phơi nhiễm (C1a: mỗi 15 phút chờ) — thiếu thì SPSS tính theo mỗi phút ⇒ «lệch» giả
@@ -2227,7 +2230,7 @@ def dac_ta(args) -> dict:
 def cum_rieng_spss(cum: str | None, dt: dict, so: dict[str, bool]) -> tuple[str | None, list[str]]:
     """Biến cụm dùng trong lệnh SPSS + lệnh tạo nó: người thiếu mã cụm nhận mã riêng khi SAP định «thiếu mã là một cụm
     riêng» (`dt["cum_thieu_ma"]`); không thì giữ nguyên biến gốc."""
-    if not cum or dt.get("cum_thieu_ma") != "cum_rieng":
+    if not cum or dt.get("cum_thieu_ma") not in ("cum_rieng", "cum_mot_nguoi"):
         return cum, []
     moi = chuan_ten(f"{cum[:50]}_rieng")
     while moi.upper() in {t.upper() for t in so}:

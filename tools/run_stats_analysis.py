@@ -538,6 +538,8 @@ def them_nnt(res: dict) -> dict:
     if not isinstance(res, dict) or res.get("error") or res.get("outcome_type") != "binary":
         return res
     cum = res.get("cum") if isinstance(res.get("cum"), dict) else {}
+    if cum.get("khong_ktc"):  # có cụm mà không ước lượng được phương sai: không lùi về KTC giả định độc lập
+        return {**res, "nnt_ghi_chu": f"không có KTC của hiệu số nguy cơ — {cum['khong_ktc']}"}
     if cum.get("risk_diff_ci_95_cum") and cum.get("risk_diff_cum") is not None:
         rd, kc, nguon = cum["risk_diff_cum"], cum["risk_diff_ci_95_cum"], "cum"
     elif res.get("risk_diff_ci_95") and res.get("risk_diff") is not None:
@@ -1141,7 +1143,8 @@ def bat_cheo_theo_giai_doan(df: pd.DataFrame, outcome: str, group: str,
 
 def compare_primary_outcome(df: pd.DataFrame, outcome_col: str,
                              group_col: str, outcome_type: str = "auto",
-                             cluster_col: str | None = None, kc_hieu_so_pp: str = "wald") -> dict:
+                             cluster_col: str | None = None, kc_hieu_so_pp: str = "wald",
+                             dem_cum_co_ma: bool = False) -> dict:
     """Tính crude effect (OR/MD) + 95%CI cho kết cục chính.
 
     Có ``cluster_col`` (28/09/2026, N7) ⇒ thêm khoá ``cum`` chứa ước lượng thô với SE sandwich theo cụm
@@ -1149,6 +1152,7 @@ def compare_primary_outcome(df: pd.DataFrame, outcome_col: str,
     vẫn giả định độc lập và được dán nhãn như vậy trong Bảng 2.
     ``kc_hieu_so_pp`` (23/11/2026): phương pháp KTC của hiệu nguy cơ do SAP khai (``KC_HIEU_SO``); tên lạ ⇒ ValueError
     ngay cả khi kết cục không nhị phân (không âm thầm bỏ qua lời khai của SAP).
+    ``dem_cum_co_ma`` (23/12/2026): xem ``poisson_pr_model`` — ước lượng thô theo cụm đếm G như mô hình.
     """
     if kc_hieu_so_pp not in KC_HIEU_SO:
         raise ValueError(f"phương pháp KTC hiệu số nguy cơ «{kc_hieu_so_pp}» chưa được G6 hỗ trợ "
@@ -1261,17 +1265,21 @@ def compare_primary_outcome(df: pd.DataFrame, outcome_col: str,
 
     if cluster_col:
         result["cum"] = _so_sanh_hai_nhom_cum(df, outcome_col, group_col, result["outcome_type"],
-                                              cluster_col, g1)
+                                              cluster_col, g1, dem_cum_co_ma)
     return result
 
 
 def _so_sanh_hai_nhom_cum(df: pd.DataFrame, outcome_col: str, group_col: str, outcome_type: str,
-                          cluster_col: str, g1) -> dict:
+                          cluster_col: str, g1, dem_cum_co_ma: bool = False) -> dict:
     """Ước lượng THÔ 2 nhóm với SE sandwich theo cụm (N7, 28/09/2026).
 
     Vì sao: Chi-square/t-test của Bảng 2 giả định các quan sát độc lập; dữ liệu gom cụm (bàn khám, bác sĩ, khoa)
     làm KTC hẹp giả và p nhỏ giả. Nhị phân: Logit y~nhóm (OR) + mô hình xác suất tuyến tính y~nhóm (RD); liên tục:
     OLS y~nhóm (MD). Ước lượng điểm trùng ước lượng thô, chỉ SE/KTC/p đổi. Hàng thiếu mã cụm bị loại (ghi số).
+
+    ``dem_cum_co_ma`` (23/12/2026 — đối chiếu R bắt được: OR/RD thô đếm mỗi người thiếu mã là một cụm, 10 bác sĩ + 45
+    người ⇒ t(54) thay vì t(9), KTC hẹp giả): hệ số mẫu nhỏ và bậc tự do theo G = số cụm CÓ MÃ, cùng quy ước
+    ``poisson_pr_model``; G < 2 ⇒ chỉ ước lượng điểm (``khong_ktc``).
     """
     if not HAS_STATSMODELS:
         return {"error": "Cần statsmodels để hiệu chỉnh cụm (pip install statsmodels)."}
@@ -1285,19 +1293,37 @@ def _so_sanh_hai_nhom_cum(df: pd.DataFrame, outcome_col: str, group_col: str, ou
         giu = np.isfinite(y)
         data, y = data[giu], y[giu]
     x = sm.add_constant((data[group_col] == g1).astype(float).rename("nhom"))
-    k = int(data[cluster_col].nunique())
+    k = k_ps = int(data[cluster_col].nunique())
+    if dem_cum_co_ma:
+        k, k_ps = so_cum_co_ma(data[cluster_col])
+    khong_ktc = ly_do_khong_ktc(cluster_col, k) if dem_cum_co_ma and k < 2 else None
     out = {"cot": cluster_col, "so_cum": k, "n": int(len(data)), "cov_type": "cluster",
            "canh_bao": [_ghi_chu_so_cum(k)]}
+    if dem_cum_co_ma:
+        out["so_cum_phuong_sai"] = k_ps
+    if khong_ktc:
+        out |= {"khong_ktc": khong_ktc, "canh_bao": []}
     if loai_thieu_cum:
         out["loai_thieu_ma_cum"] = loai_thieu_cum
-    if k < 2:
+    if k < 2 and not khong_ktc:
         return {"cot": cluster_col, "so_cum": k,
                 "error": f"Cột cụm «{cluster_col}» chỉ có {k} giá trị — không hiệu chỉnh cụm được."}
     fit_kw = {"cov_type": "cluster", "cov_kwds": {"groups": pd.factorize(data[cluster_col])[0]}, "use_t": True}
+    if k_ps < 2:  # một cụm duy nhất: chỉ cần ước lượng điểm
+        fit_kw = {}
 
     def _dong(fit):
+        b = float(fit.params["nhom"])
+        if khong_ktc:
+            return b, None, None, None
+        if dem_cum_co_ma:
+            ci, pv = _suy_luan_t_cum([b], [float(fit.bse["nhom"]) * math.sqrt(he_so_phuong_sai_cum(k, k_ps))], k)
+            return b, float(ci[0][0]), float(ci[0][1]), round(float(pv[0]), 4)
         lo, hi = fit.conf_int().loc["nhom"]
-        return float(fit.params["nhom"]), float(lo), float(hi), round(float(fit.pvalues["nhom"]), 4)
+        return b, float(lo), float(hi), round(float(fit.pvalues["nhom"]), 4)
+
+    def _kc(lo, hi, so_le: int, ham=float):
+        return None if lo is None else (round(float(ham(lo)), so_le), round(float(ham(hi)), so_le))
 
     try:
         if outcome_type == "binary":
@@ -1308,18 +1334,17 @@ def _so_sanh_hai_nhom_cum(df: pd.DataFrame, outcome_col: str, group_col: str, ou
                     lambda: sm.Logit(y, x).fit(disp=False, maxiter=200, **fit_kw))
                 b, lo, hi, pv = _dong(fit)
                 out.update(or_cum=round(float(np.exp(b)), 3),
-                           ci_95_cum=(round(float(np.exp(lo)), 3), round(float(np.exp(hi)), 3)),
+                           ci_95_cum=_kc(lo, hi, 3, np.exp),
                            p_cum=pv)
                 ly_do = _ly_do_tu_canh_bao(caught)
                 out = _gan_co_khong_hoi_tu(out, ly_do, ("or_cum", "ci_95_cum", "p_cum"))
             fit_rd = sm.OLS(y, x).fit(**fit_kw)
             b, lo, hi, pv = _dong(fit_rd)
-            out.update(risk_diff_cum=round(b, 4), risk_diff_ci_95_cum=(round(lo, 4), round(hi, 4)),
-                       p_rd_cum=pv)
+            out.update(risk_diff_cum=round(b, 4), risk_diff_ci_95_cum=_kc(lo, hi, 4), p_rd_cum=pv)
         else:
             fit = sm.OLS(y, x).fit(**fit_kw)
             b, lo, hi, pv = _dong(fit)
-            out.update(md_cum=round(b, 3), md_ci_95_cum=(round(lo, 3), round(hi, 3)), p_cum=pv)
+            out.update(md_cum=round(b, 3), md_ci_95_cum=_kc(lo, hi, 3), p_cum=pv)
     except (ValueError, np.linalg.LinAlgError) as exc:
         out["error"] = f"Không ước lượng được theo cụm: {exc}"
     return out
@@ -1783,8 +1808,29 @@ def mo_rong_hiep_bien(covariates: list, bien_gia: dict) -> list:
     return [t for c in covariates for t in (bien_gia[c]["ten"] if c in bien_gia else [c])]
 
 
+def so_cum_co_ma(ma_cum) -> tuple:
+    """(G — số cụm CÓ MÃ, số cụm dùng khi tính phương sai) của một cột cụm mà người thiếu mã đã nhận mã riêng một người
+    (`PSB.TIEN_TO_THIEU_MA`). 23/12/2026."""
+    import phan_tich_sap_bo_sung as PSB  # noqa: PLC0415 — nạp trễ: mô-đun đó nạp lại tệp này
+
+    ma = pd.Series(ma_cum).dropna().astype(str)
+    return int(ma[~ma.str.startswith(PSB.TIEN_TO_THIEU_MA)].nunique()), int(ma.nunique())
+
+
+def he_so_phuong_sai_cum(so_cum: int, so_cum_phuong_sai: int) -> float:
+    """Hệ số đổi hiệu chỉnh mẫu nhỏ CR1 từ mọi cụm (Ga, gồm cụm một người của người thiếu mã) sang số cụm có mã G:
+    [G/(G−1)] ÷ [Ga/(Ga−1)]. Tổng sandwich vẫn cộng trên mọi cụm; chỉ hệ số và bậc tự do theo G."""
+    return (so_cum / (so_cum - 1)) / (so_cum_phuong_sai / (so_cum_phuong_sai - 1))
+
+
+def ly_do_khong_ktc(cluster_col: str, so_cum: int) -> str:
+    return (f"chỉ có {so_cum} cụm có mã ở cột «{cluster_col}» — không ước lượng được phương sai theo cụm, chỉ báo ước "
+            "lượng điểm")
+
+
 def poisson_pr_model(df: pd.DataFrame, outcome_col: str, group_col: str, covariates: list,
-                     bien_gia: dict | None = None, cluster_col: str | None = None) -> dict:
+                     bien_gia: dict | None = None, cluster_col: str | None = None, *,
+                     dem_cum_co_ma: bool = False) -> dict:
     """F2 (14/11/2026): hồi quy POISSON liên kết log, phương sai VỮNG HC0 (sandwich — Zou 2004, PMID 15033648; Barros
     & Hirakata 2003, PMID 14567763) ⇒ tỷ số tỷ lệ hiện mắc (PR) cho kết cục nhị phân 0/1 (SAP BTM mục tiêu 3).
 
@@ -1793,7 +1839,11 @@ def poisson_pr_model(df: pd.DataFrame, outcome_col: str, group_col: str, covaria
     cụm: 16/11/2026 (giả lập biến thể «RCT theo cụm») — có ``cluster_col`` ⇒ sai số chuẩn sandwich THEO CỤM
     (``cov_type='cluster'``, hiệu chỉnh mẫu nhỏ G/(G−1)·(N−1)/(N−K) = R ``vcovCL(type="HC1")``; Zou & Donner, PMID
     22072596) + suy luận t(G−1) — cùng quy ước logistic/tuyến tính theo cụm (N11). Bản cũ trả lỗi ⇒ thử nghiệm cụm
-    không có ước lượng PR nào. Dòng thiếu mã cụm bị loại cùng complete-case."""
+    không có ước lượng PR nào. Dòng thiếu mã cụm bị loại cùng complete-case.
+
+    ``dem_cum_co_ma`` (23/12/2026, quy tắc cụm `luon_theo_cum`): người thiếu mã đã nhận mã riêng một người và ở lại mô
+    hình; sandwich cộng trên mọi cụm nhưng hiệu chỉnh mẫu nhỏ và bậc tự do t(G−1) dùng G = số cụm CÓ MÃ trong tập ca
+    khớp. G < 2 ⇒ chỉ báo PR, không KTC, không p (`khong_ktc`)."""
     if not HAS_STATSMODELS:
         return {"error": "statsmodels chưa cài. Chạy: pip install statsmodels"}
     bien_gia = bien_gia or {}
@@ -1802,11 +1852,15 @@ def poisson_pr_model(df: pd.DataFrame, outcome_col: str, group_col: str, covaria
     cot = [outcome_col] + [t for _b, ds in nhom_bien for t in ds]
     if cluster_col:
         data = df[cot].apply(pd.to_numeric, errors="coerce").assign(_cum_=df[cluster_col]).dropna()
-        so_cum = int(data["_cum_"].nunique())
-        if so_cum < 2:
+        so_cum = so_cum_ps = int(data["_cum_"].nunique())
+        if dem_cum_co_ma:
+            so_cum, so_cum_ps = so_cum_co_ma(data["_cum_"])
+        if so_cum < 2 and not dem_cum_co_ma:
             return {"error": f"Cột cụm «{cluster_col}» chỉ có {so_cum} giá trị — không hiệu chỉnh cụm được.",
                     "note": "[CẦN THỐNG KÊ VIÊN]"}
         fit_kw = {"cov_type": "cluster", "cov_kwds": {"groups": pd.factorize(data["_cum_"])[0]}, "use_t": True}
+        if so_cum_ps < 2:  # một cụm duy nhất: chỉ cần ước lượng điểm
+            fit_kw = {"cov_type": "HC0"}
         data = data.drop(columns="_cum_")
     else:
         data = df[cot].apply(pd.to_numeric, errors="coerce").dropna()
@@ -1816,6 +1870,7 @@ def poisson_pr_model(df: pd.DataFrame, outcome_col: str, group_col: str, covaria
         return {"error": f"Poisson vững cho PR cần kết cục 0/1 — «{outcome_col}» có {sorted(set(y.unique()))[:5]}"}
     if len(data) == 0 or y.sum() == 0:
         return {"error": "không có ca đầy đủ dữ liệu hoặc không có biến cố"}
+    khong_ktc = ly_do_khong_ktc(cluster_col, so_cum) if cluster_col and so_cum < 2 else None
 
     def khop(ds: list) -> tuple:
         X = sm.add_constant(data[ds].astype(float), has_constant="add")
@@ -1824,41 +1879,53 @@ def poisson_pr_model(df: pd.DataFrame, outcome_col: str, group_col: str, covaria
         ly_do = _ly_do_tu_canh_bao(caught)
         if not getattr(m, "converged", True):
             ly_do.append("statsmodels GLM converged = False")
-        conf = m.conf_int()
+        if khong_ktc:
+            return m, None, None, ly_do
+        bse, conf, pv = m.bse, m.conf_int(), m.pvalues
+        if dem_cum_co_ma and cluster_col:
+            bse = m.bse * np.sqrt(he_so_phuong_sai_cum(so_cum, so_cum_ps))
+            ci, p = _suy_luan_t_cum(m.params, bse, so_cum)
+            conf, pv = pd.DataFrame(ci, index=m.params.index), pd.Series(p, index=m.params.index)
         for v in m.params.index:
-            ly_do.extend(_ly_do_tu_uoc_luong(str(v), m.params[v], m.bse[v], conf.loc[v, 0], conf.loc[v, 1],
+            ly_do.extend(_ly_do_tu_uoc_luong(str(v), m.params[v], bse[v], conf.loc[v, 0], conf.loc[v, 1],
                                              kiem_do_lon=(v != "const")))
-        return m, conf, ly_do
+        return m, conf, pv, ly_do
 
-    def dong(m, conf, ly_do: list, ds: list, khoa: str) -> list:
+    def dong(m, conf, pv, ly_do: list, ds: list, khoa: str) -> list:
         ra = []
         for v in ds:
             with np.errstate(over="ignore", under="ignore"):
-                e = {"variable": v, khoa: round(float(np.exp(m.params[v])), 4),
-                     "CI_95": [round(float(np.exp(conf.loc[v, 0])), 4), round(float(np.exp(conf.loc[v, 1])), 4)],
-                     "p": round(float(m.pvalues[v]), 4)}
+                e = {"variable": v, khoa: round(float(np.exp(m.params[v])), 4)}
+                if conf is None:
+                    e |= {"CI_95": [None, None], "p": None, "khong_ktc": khong_ktc}
+                else:
+                    e |= {"CI_95": [round(float(np.exp(conf.loc[v, 0])), 4), round(float(np.exp(conf.loc[v, 1])), 4)],
+                          "p": round(float(pv[v]), 4)}
             ra.append(_gan_co_khong_hoi_tu(e, ly_do, (khoa, "CI_95", "p")))
         return ra
 
     try:
         tho = []
         for _b, ds in nhom_bien:
-            m, conf, ly_do = khop(ds)
-            tho += dong(m, conf, ly_do, ds, "PR")
+            m, conf, pv, ly_do = khop(ds)
+            tho += dong(m, conf, pv, ly_do, ds, "PR")
         tat_ca = [t for _b, ds in nhom_bien for t in ds]
-        m, conf, ly_do = khop(tat_ca)
+        m, conf, pv, ly_do = khop(tat_ca)
         out = {"model": "poisson_robust_cluster" if cluster_col else "poisson_robust_hc0", "n": len(data),
                "n_bien_co": int(y.sum()),
                "phuong_sai": (f"sandwich theo cụm «{cluster_col}» (CR1: G/(G−1)·(N−1)/(N−K), suy luận t(G−1)) — Zou & "
                               "Donner, PMID 22072596" if cluster_col else "HC0 (sandwich) — Zou 2004 PMID 15033648"),
-               "tho": tho, "results": dong(m, conf, ly_do, tat_ca, "PR_adj"),
+               "tho": tho, "results": dong(m, conf, pv, ly_do, tat_ca, "PR_adj"),
                "nhom_bien": {b: ds for b, ds in nhom_bien},
                # 05/12/2026 (G6-AUTO-15): χ² Pearson / bậc tự do phần dư — chỉ là thông tin: sai số vững (sandwich)
                # không dựa trên giả định phương sai = trung bình (Zou 2004, PMID 15033648)
                "phan_tan_pearson": (round(float(m.pearson_chi2 / m.df_resid), 4)
                                     if getattr(m, "df_resid", 0) else None)}
         if cluster_col:
-            out.update(cov_type="cluster", cluster={"cot": cluster_col, "so_cum": so_cum})
+            out.update(cov_type="cluster", cluster={"cot": cluster_col, "so_cum": so_cum,
+                                                    **({"so_cum_phuong_sai": so_cum_ps} if dem_cum_co_ma else {})})
+        if khong_ktc:
+            out["khong_ktc"] = khong_ktc
         if ly_do:
             out["khong_hoi_tu"] = True
             out["ly_do"] = ly_do
@@ -1909,7 +1976,7 @@ NGUON_PMM = ("PMM kiểu 1 tham số bootstrap, k = 10 người cho chọn riên
 
 def _mi_ghep_cap(df: pd.DataFrame, outcome_col: str, predictors: list, bo_ghep: str, bien_ghep: list,
                  n_imputations: int, bien_gia: dict | None = None, hat_giong: int = HAT_GIONG_MI,
-                 bien_phu_tro: list | None = None) -> dict:
+                 bien_phu_tro: list | None = None, phu_tro_phan_loai=()) -> dict:
     """Gán đa trị cho bệnh–chứng GHÉP CẶP CÁ THỂ (23/11/2026; Seaman & Keogh 2015, PMID 26237003 — cách thứ nhất, hiệu
     quả nhất trong mô phỏng của bài): mô hình gán theo phương trình nối tiếp (`BoGanPMM`, 24/11/2026: PMM kiểu 1 tham số
     bootstrap) cho từng biến thiếu, biến dự báo = tình trạng ca/chứng, phơi nhiễm, hiệp biến VÀ các biến dùng để ghép
@@ -1925,7 +1992,8 @@ def _mi_ghep_cap(df: pd.DataFrame, outcome_col: str, predictors: list, bo_ghep: 
         raise LoiGanDaTri("tình trạng ca/chứng thiếu ở một số hàng — không gán biến định nghĩa bộ ghép")
     if khung.isna().all().any():
         raise LoiGanDaTri("cột không có giá trị quan sát nào: " + ", ".join(khung.columns[khung.isna().all()]))
-    imp = BoGanPMM(khung, None, [c for c in cot_gan if c in bien_gia], rng=np.random.default_rng(hat_giong))
+    imp = BoGanPMM(khung, None, [c for c in cot_gan if c in bien_gia or c in phu_tro_phan_loai],
+                   rng=np.random.default_rng(hat_giong))
     muc_y = sorted(khung[outcome_col].unique())
     y = pd.Series((khung[outcome_col] == muc_y[-1]).astype(float).to_numpy())
     bo = data[bo_ghep]
@@ -2024,10 +2092,16 @@ class BoGanPMM:
 
     `khung`: các cột số cần đưa vào mô hình gán (NaN = thiếu). `du_bao`: {cột: [cột dự báo]} — mặc định mọi cột khác.
     `phan_loai`: cột phân loại ⇒ vào mô hình gán của cột khác dưới dạng biến giả (mức tham chiếu nhỏ nhất). Mỗi lần gọi
-    `mot_bo()` chạy MỘT chuỗi độc lập và trả DataFrame đã gán (cùng chỉ mục, cùng cột)."""
+    `mot_bo()` chạy MỘT chuỗi độc lập và trả DataFrame đã gán (cùng chỉ mục, cùng cột).
+
+    `thu_dong` (23/12/2026): {biến phái sinh trong `khung`: [cột nguồn trong `khung`]} — biến phái sinh không được gán
+    trực tiếp; sau mỗi lần gán một cột nguồn, giá trị ở các hàng nó thiếu được `tinh_lai(DataFrame hiện hành, [tên])`
+    tính lại ngay trong vòng, nên nó là biến dự báo cho các cột khác (gán thụ động — White, Royston & Wood 2011, PMID
+    21225900) nhưng không bao giờ dự báo chính cột nguồn của mình."""
 
     def __init__(self, khung: pd.DataFrame, du_bao: dict | None = None, phan_loai=(), *, k: int = K_NGUOI_CHO_PMM,
-                 so_vong: int = SO_VONG_GAN, rng: np.random.Generator | None = None):
+                 so_vong: int = SO_VONG_GAN, rng: np.random.Generator | None = None, thu_dong: dict | None = None,
+                 tinh_lai=None):
         self.cot = list(khung.columns)
         self.goc = khung.apply(pd.to_numeric, errors="coerce").to_numpy(dtype=float)
         self.thieu = np.isnan(self.goc)
@@ -2035,12 +2109,15 @@ class BoGanPMM:
             raise LoiGanDaTri("cột không có giá trị quan sát nào: "
                               + ", ".join(c for c, t in zip(self.cot, self.thieu.all(axis=0)) if t))
         mac_dinh = {c: [y for y in self.cot if y != c] for c in self.cot}
-        self.du_bao = {c: [x for x in (du_bao or {}).get(c, mac_dinh[c]) if x in self.cot and x != c] for c in self.cot}
+        self.thu_dong = {v: [c for c in ds if c in self.cot] for v, ds in (thu_dong or {}).items() if v in self.cot}
+        self.tinh_lai = tinh_lai
+        self.du_bao = {c: [x for x in (du_bao or {}).get(c, mac_dinh[c])
+                           if x in self.cot and x != c and c not in self.thu_dong.get(x, ())] for c in self.cot}
         self.phan_loai = {c for c in phan_loai if c in self.cot}
         self.muc = {c: np.unique(self.goc[~self.thieu[:, i], i]) for i, c in enumerate(self.cot) if c in self.phan_loai}
         self.k, self.so_vong = int(k), int(so_vong)
         self.rng = rng if rng is not None else np.random.default_rng(HAT_GIONG_MI)
-        self.can_gan = [i for i in range(len(self.cot)) if self.thieu[:, i].any()]
+        self.can_gan = [i for i, c in enumerate(self.cot) if self.thieu[:, i].any() and c not in self.thu_dong]
 
     def _thiet_ke(self, x: np.ndarray, i: int) -> np.ndarray:
         cot = [np.ones(len(x))]
@@ -2052,11 +2129,25 @@ class BoGanPMM:
                 cot.append(x[:, j])
         return np.column_stack(cot)
 
+    def _cap_nhat_thu_dong(self, x: np.ndarray, ten: list) -> None:
+        """Tính lại biến phái sinh `ten` ở đúng các hàng nó thiếu, từ giá trị hiện hành của cột nguồn."""
+        for v in ten:
+            j = self.cot.index(v)
+            hang = np.flatnonzero(self.thieu[:, j])
+            if not len(hang):
+                continue
+            moi = np.asarray(self.tinh_lai(pd.DataFrame(x[hang], columns=self.cot, index=hang), v), dtype=float)
+            if np.isnan(moi).any():
+                raise LoiGanDaTri(_loi_con_thieu_sau_gan(int(np.isnan(moi).sum())))
+            x[hang, j] = moi
+
     def mot_bo(self) -> pd.DataFrame:
         rng, x = self.rng, self.goc.copy()
         for i in self.can_gan:  # khởi tạo: rút ngẫu nhiên từ giá trị quan sát của chính cột
             t = self.thieu[:, i]
             x[t, i] = rng.choice(self.goc[~t, i], size=int(t.sum()), replace=True)
+        theo_nguon = {i: [v for v, ds in self.thu_dong.items() if self.cot[i] in ds] for i in self.can_gan}
+        self._cap_nhat_thu_dong(x, list(self.thu_dong))
         for _ in range(self.so_vong):
             for i in self.can_gan:
                 t = self.thieu[:, i]
@@ -2068,7 +2159,15 @@ class BoGanPMM:
                 du_cho = np.round(X[b] @ beta / thang, 10)
                 du_nhan = np.round(X[t] @ beta / thang, 10)
                 x[t, i] = _chon_nguoi_cho(du_cho, self.goc[b, i], du_nhan, self.k, rng)
+                self._cap_nhat_thu_dong(x, theo_nguon[i])
         return pd.DataFrame(x, columns=self.cot)
+
+
+def _loi_con_thieu_sau_gan(so_hang: int) -> str:
+    return (f"{so_hang} hàng còn thiếu biến phân tích sau gán — biến phái sinh không xác "
+            "định ở hàng ngoài nhóm con của nhánh (công thức không có giá trị cho hàng nhánh không "
+            "thoả) hoặc cần cột chưa gán được; biến chỉ có nghĩa trong nhóm con không làm hiệp biến "
+            "cho cả quần thể")
 
 
 def _gia_tri_logic(v) -> str:
@@ -2118,7 +2217,8 @@ def _gop_rubin(ds_he_so: list, ds_hiep_phuong_sai: list) -> tuple:
 
 def _mi_tu_lap(df: pd.DataFrame, outcome_col: str, predictors: list, outcome_type: str, poisson: bool,
                bien_gia: dict, cluster_col: str | None, n_imputations: int, gan_thu_dong,
-               hat_giong: int = HAT_GIONG_MI, bien_phu_tro: list | None = None) -> dict:
+               hat_giong: int = HAT_GIONG_MI, bien_phu_tro: list | None = None, phu_tro_phan_loai=(),
+               dich_mnar: dict | None = None, dem_cum_co_ma: bool = False) -> dict:
     """Bộ gán đa trị TỰ LẬP (22/11/2026) — dùng khi bộ MICE dựng sẵn của statsmodels không làm đúng được:
 
     (a) GÁN THEO NHÁNH: biến phân tích là biến phái sinh có cột nguồn chỉ áp cho nhóm con (Branching Logic REDCap,
@@ -2131,6 +2231,11 @@ def _mi_tu_lap(df: pd.DataFrame, outcome_col: str, predictors: list, outcome_typ
     (c) 24/11/2026: MỌI gán đa trị không ghép cặp đi qua bộ này (MICE dựng sẵn của statsmodels đã bỏ).
     `bien_phu_tro` (22/12/2026): biến SAP §6 đưa vào mô hình GÁN ngoài biến của mô hình phân tích — làm biến dự báo cho
     mọi cột được gán, KHÔNG vào mô hình phân tích.
+    23/12/2026 (SAP BTM §6, §9): (d) biến phái sinh của (a) được tính lại ở MỖI VÒNG và làm biến dự báo khi gán các
+    biến khác — bản trước chỉ tính lại sau khi gán xong nên biến đó vắng khỏi mô hình gán, dù nó có trong mô hình phân
+    tích; (e) `dich_mnar` {cot, luong, toi_thieu}: cộng `luong` vào ĐÚNG các ô đã gán của một biến (độ nhạy với cơ chế
+    thiếu không ngẫu nhiên), không nhỏ hơn `toi_thieu`; (f) Poisson: thêm ước lượng THÔ từng biến trên cùng các bộ gán;
+    (g) `dem_cum_co_ma`: xem `poisson_pr_model`.
     Gán: `BoGanPMM` (PMM kiểu 1 tham số bootstrap, k = 10 người cho chọn riêng từng ca, mỗi bộ một chuỗi độc lập —
     chú thích `K_NGUOI_CHO_PMM`). Gộp: luật Rubin (`_gop_rubin`; nguồn `NGUON_MI_TU_LAP`)."""
     import statsmodels.formula.api as smf  # noqa: PLC0415
@@ -2142,7 +2247,8 @@ def _mi_tu_lap(df: pd.DataFrame, outcome_col: str, predictors: list, outcome_typ
     nhanh_khai = dict(getattr(gan_thu_dong, "nhanh", {}) or {})
     # chỉ xét nhánh của cột nguồn thuộc biến phái sinh CÒN THIẾU; nhánh CÓ HIỆU LỰC = không thoả ở ít nhất một hàng
     # đánh giá được (nhánh luôn thoả sau lọc quần thể — «[du_tieu_chuan] = '1'» — coi như không nhánh)
-    ung_vien = [v for v in analysis_cols if v in nguon_cua and so[v].isna().any()]
+    ung_vien = [v for v in dict.fromkeys([*analysis_cols, *(bien_phu_tro or [])])
+                if v in nguon_cua and so[v].isna().any()]
     nhanh: dict = {}
     for c in dict.fromkeys(x for v in ung_vien for x in nguon_cua[v]):
         if c not in nhanh_khai or c not in data.columns:
@@ -2155,7 +2261,7 @@ def _mi_tu_lap(df: pd.DataFrame, outcome_col: str, predictors: list, outcome_typ
     cot_ngay = [c for v in thu_dong for c in nguon_cua[v] if c in ngay]
     if cot_ngay:
         raise LoiGanDaTri(f"cột nguồn là ngày ({', '.join(cot_ngay)}) — bộ gán chưa hỗ trợ gán cột ngày")
-    khung_cot = [c for c in analysis_cols if c not in thu_dong]
+    khung_cot = list(analysis_cols)
     khung_cot += [c for c in bien_phu_tro or [] if c not in analysis_cols]
     khung_cot += [c for v in thu_dong for c in nguon_cua[v] if c not in khung_cot]
     nhanh_khung = [c for c in khung_cot if c in nhanh]
@@ -2173,8 +2279,20 @@ def _mi_tu_lap(df: pd.DataFrame, outcome_col: str, predictors: list, outcome_typ
         raise LoiGanDaTri("cột không có giá trị quan sát nào: " + ", ".join(khung.columns[khung.isna().all()]))
     # cột nguồn có nhánh không làm biến dự báo cho cột khác (ngoài nhóm con nó không có nghĩa)
     du_bao = {c: [x for x in khung_cot if x != c and x not in nhanh_khung] for c in khung_cot}
-    imp = BoGanPMM(khung.reset_index(drop=True), du_bao, [c for c in khung_cot if c in bien_gia],
-                   rng=np.random.default_rng(hat_giong))
+
+    def tinh_lai_trong_vong(hien: pd.DataFrame, v: str) -> np.ndarray:
+        bo = data.loc[hien.index].copy()
+        for c in khung_cot:
+            bo[c] = hien[c].to_numpy()
+        for c in nhanh_khung:
+            thoa, _duoc = _mat_na_nhanh(bo, nhanh[c])
+            bo.loc[~thoa, c] = np.nan
+        return gan_thu_dong.tinh_lai(bo.drop(columns=thu_dong), [v])[v].to_numpy(dtype=float)
+
+    imp = BoGanPMM(khung.reset_index(drop=True), du_bao,
+                   [c for c in khung_cot if c in bien_gia or c in phu_tro_phan_loai],
+                   rng=np.random.default_rng(hat_giong), thu_dong={v: nguon_cua[v] for v in thu_dong},
+                   tinh_lai=tinh_lai_trong_vong)
     cac_bo = []
     for _ in range(n_imputations):
         bo = data.copy()
@@ -2184,10 +2302,10 @@ def _mi_tu_lap(df: pd.DataFrame, outcome_col: str, predictors: list, outcome_typ
         for c in nhanh_khung:
             thoa, _duoc = _mat_na_nhanh(bo, nhanh[c])
             bo.loc[~thoa, c] = np.nan
-        if thu_dong:
-            moi = gan_thu_dong.tinh_lai(bo, thu_dong)
-            for v in thu_dong:
-                bo[v] = moi[v].to_numpy()
+        if dich_mnar:
+            o_gan = so[dich_mnar["cot"]].isna()
+            bo.loc[o_gan, dich_mnar["cot"]] = (bo.loc[o_gan, dich_mnar["cot"]] + float(dich_mnar["luong"])).clip(
+                lower=dich_mnar.get("toi_thieu"))
         cac_bo.append(bo)
     gan_nhanh: dict = {}
     for v in thu_dong:
@@ -2198,48 +2316,31 @@ def _mi_tu_lap(df: pd.DataFrame, outcome_col: str, predictors: list, outcome_typ
     for b in cac_bo:
         con = b[analysis_cols].isna().any(axis=1)
         if con.any():
-            raise LoiGanDaTri(f"{int(con.sum())} hàng còn thiếu biến phân tích sau gán — biến phái sinh không xác "
-                              "định ở hàng ngoài nhóm con của nhánh (công thức không có giá trị cho hàng nhánh không "
-                              "thoả) hoặc cần cột chưa gán được; biến chỉ có nghĩa trong nhóm con không làm hiệp biến "
-                              "cho cả quần thể")
+            raise LoiGanDaTri(_loi_con_thieu_sau_gan(int(con.sum())))
     # mức của biến phân loại: hợp các bộ (mức vắng ở một bộ ⇒ tham số lệch giữa các bộ)
     muc = {c: sorted({float(x) for b in cac_bo for x in pd.to_numeric(b[c], errors="coerce").unique()})
            for c in predictors if c in bien_gia}
     cot_at = {c: f"v{i}" for i, c in enumerate(analysis_cols)}
     rev = {v: k for k, v in cot_at.items()}
-    cong_thuc = f"{cot_at[outcome_col]} ~ " + " + ".join(
-        f"C({cot_at[c]})" if c in bien_gia else cot_at[c] for c in predictors)
-    so_cum = int(data[cluster_col].nunique()) if cluster_col else 0
-    fit_kw = ({"cov_type": "cluster", "cov_kwds": {"groups": pd.factorize(data[cluster_col])[0]}} if cluster_col
-              else ({"cov_type": "HC0"} if poisson else {}))
-    def khop(d: pd.DataFrame):
+    so_cum = so_cum_ps = int(data[cluster_col].nunique()) if cluster_col else 0
+    if cluster_col and dem_cum_co_ma:
+        so_cum, so_cum_ps = so_cum_co_ma(data[cluster_col])
+    khong_ktc = ly_do_khong_ktc(cluster_col, so_cum) if cluster_col and so_cum < 2 else None
+    fit_kw = ({"cov_type": "cluster", "cov_kwds": {"groups": pd.factorize(data[cluster_col])[0]}}
+              if cluster_col and so_cum_ps >= 2 else ({"cov_type": "HC0"} if poisson else {}))
+    bo_so = []
+    for b in cac_bo:
+        d = b[analysis_cols].apply(pd.to_numeric, errors="coerce").rename(columns=cot_at).astype(float)
+        for c, ds in muc.items():
+            d[cot_at[c]] = pd.Categorical(d[cot_at[c]], categories=ds)
+        bo_so.append(d)
+
+    def khop(d: pd.DataFrame, cong_thuc: str):
         if poisson:
             return smf.glm(cong_thuc, d, family=sm.families.Poisson()).fit(maxiter=200, **fit_kw)
         if outcome_type == "binary":
             return smf.logit(cong_thuc, d).fit(disp=0, **fit_kw)
         return smf.ols(cong_thuc, d).fit(**fit_kw)
-
-    he_so, hiep_ps, canh_bao = [], [], []
-    ten_tham_so = None
-    for b in cac_bo:
-        d = b[analysis_cols].apply(pd.to_numeric, errors="coerce").rename(columns=cot_at).astype(float)
-        for c, ds in muc.items():
-            d[cot_at[c]] = pd.Categorical(d[cot_at[c]], categories=ds)
-        r, caught = _chay_fit_bat_canh_bao(lambda d=d: khop(d))
-        canh_bao += caught
-        if ten_tham_so is None:
-            ten_tham_so = list(r.params.index)
-        elif list(r.params.index) != ten_tham_so:
-            raise LoiGanDaTri("tham số mô hình khác nhau giữa các bộ gán")
-        he_so.append(r.params.to_numpy())
-        hiep_ps.append(r.cov_params().to_numpy())
-    q_bar, se, lam = _gop_rubin(he_so, hiep_ps)
-    if cluster_col:
-        ci, pvals = _suy_luan_t_cum(q_bar, se, so_cum)
-    else:
-        z = float(sp_stats.norm.ppf(0.975))
-        ci = np.column_stack([q_bar - z * se, q_bar + z * se])
-        pvals = 2 * sp_stats.norm.sf(np.abs(q_bar / se))
 
     def ten_goc(t: str) -> str:
         m = re.fullmatch(r"C\((v\d+)\)\[T\.([^\]]+)\]", t)
@@ -2247,23 +2348,57 @@ def _mi_tu_lap(df: pd.DataFrame, outcome_col: str, predictors: list, outcome_typ
             return f"{rev[m.group(1)]}_{int(float(m.group(2)))}"
         return rev.get(t, t)
 
-    ly_do = _ly_do_tu_canh_bao(canh_bao) if (poisson or outcome_type == "binary") else []
-    if poisson or outcome_type == "binary":
-        for i, t in enumerate(ten_tham_so):
-            ly_do.extend(_ly_do_tu_uoc_luong(ten_goc(t), float(q_bar[i]), float(se[i]), float(ci[i][0]),
-                                             float(ci[i][1]), kiem_do_lon=(t != "Intercept")))
+    def khop_va_gop(ds_bien: list) -> tuple:
+        """Khớp mô hình với các biến `ds_bien` trên từng bộ, gộp Rubin ⇒ (tên tham số, Q̄, SE, λ, KTC, p, lý do)."""
+        cong_thuc = f"{cot_at[outcome_col]} ~ " + " + ".join(
+            f"C({cot_at[c]})" if c in bien_gia else cot_at[c] for c in ds_bien)
+        he_so, hiep_ps, canh_bao = [], [], []
+        ten_tham_so = None
+        for d in bo_so:
+            r, caught = _chay_fit_bat_canh_bao(lambda d=d: khop(d, cong_thuc))
+            canh_bao += caught
+            if ten_tham_so is None:
+                ten_tham_so = list(r.params.index)
+            elif list(r.params.index) != ten_tham_so:
+                raise LoiGanDaTri("tham số mô hình khác nhau giữa các bộ gán")
+            he_so.append(r.params.to_numpy())
+            v_r = r.cov_params().to_numpy()
+            hiep_ps.append(v_r * he_so_phuong_sai_cum(so_cum, so_cum_ps)
+                           if dem_cum_co_ma and cluster_col and not khong_ktc else v_r)
+        q_bar, se, lam = _gop_rubin(he_so, hiep_ps)
+        if cluster_col:
+            ci, pvals = _suy_luan_t_cum(q_bar, se, so_cum)
+        else:
+            z = float(sp_stats.norm.ppf(0.975))
+            ci = np.column_stack([q_bar - z * se, q_bar + z * se])
+            pvals = 2 * sp_stats.norm.sf(np.abs(q_bar / se))
+        ly_do = _ly_do_tu_canh_bao(canh_bao) if (poisson or outcome_type == "binary") else []
+        if (poisson or outcome_type == "binary") and not khong_ktc:
+            for i, t in enumerate(ten_tham_so):
+                ly_do.extend(_ly_do_tu_uoc_luong(ten_goc(t), float(q_bar[i]), float(se[i]), float(ci[i][0]),
+                                                 float(ci[i][1]), kiem_do_lon=(t != "Intercept")))
+        return ten_tham_so, q_bar, se, lam, ci, pvals, ly_do
+
+    ten_tham_so, q_bar, se, lam, ci, pvals, ly_do = khop_va_gop(predictors)
     results = []
-    m_bo = len(he_so)
+    m_bo = len(cac_bo)
+
+    def thang_mo_hinh(est: float, s_i: float, lam_i: float) -> dict:
+        """Thang mô hình (log với PR/OR) — cho đối chiếu R theo sai số Monte Carlo: mcse = √(B/m)."""
+        b_giua = float(lam_i) * float(s_i) ** 2 / (1 + 1 / m_bo) if np.isfinite(lam_i) else 0.0
+        return {"b": round(float(est), 6), "se": round(float(s_i), 6),
+                "mcse": round(float(np.sqrt(b_giua / m_bo)), 6)}
+
     for i, t in enumerate(ten_tham_so):
         if t == "Intercept":
             continue
         est, lo, hi, p = float(q_bar[i]), float(ci[i][0]), float(ci[i][1]), round(float(pvals[i]), 4)
-        # thang mô hình (log với PR/OR) — cho đối chiếu R theo sai số Monte Carlo: mcse = √(B/m)
-        b_giua = float(lam[i]) * float(se[i]) ** 2 / (1 + 1 / m_bo) if np.isfinite(lam[i]) else 0.0
-        mc = {"b": round(est, 6), "se": round(float(se[i]), 6), "mcse": round(float(np.sqrt(b_giua / m_bo)), 6)}
+        mc = thang_mo_hinh(est, se[i], lam[i])
         if poisson:
             e = {"variable": ten_goc(t), "PR_adj": round(float(np.exp(est)), 4),
                  "CI_95": [round(float(np.exp(lo)), 4), round(float(np.exp(hi)), 4)], "p": p, **mc}
+            if khong_ktc:
+                e |= {"CI_95": [None, None], "p": None, "se": None, "khong_ktc": khong_ktc}
             results.append(_gan_co_khong_hoi_tu(e, ly_do, ("PR_adj", "CI_95", "p", "b", "se", "mcse")))
         elif outcome_type == "binary":
             e = {"variable": ten_goc(t), "OR_adj": round(float(np.exp(est)), 3),
@@ -2272,11 +2407,32 @@ def _mi_tu_lap(df: pd.DataFrame, outcome_col: str, predictors: list, outcome_typ
         else:
             results.append({"variable": ten_goc(t), "beta": round(est, 4), "CI_95": [round(lo, 4), round(hi, 4)],
                             "p": p, **mc})
+    tho = []
+    if poisson:  # 23/12/2026: PR thô trên CÙNG các bộ gán với PR hiệu chỉnh (cùng tập người, so được với nhau)
+        for c in predictors:
+            ten_c, q_c, se_c, lam_c, ci_c, p_c, ly_do_c = khop_va_gop([c])
+            for i, t in enumerate(ten_c):
+                if t == "Intercept":
+                    continue
+                e = {"variable": ten_goc(t), "PR": round(float(np.exp(q_c[i])), 4),
+                     "CI_95": [round(float(np.exp(ci_c[i][0])), 4), round(float(np.exp(ci_c[i][1])), 4)],
+                     "p": round(float(p_c[i]), 4), **thang_mo_hinh(q_c[i], se_c[i], lam_c[i])}
+                if khong_ktc:
+                    e |= {"CI_95": [None, None], "p": None, "se": None, "khong_ktc": khong_ktc}
+                tho.append(_gan_co_khong_hoi_tu(e, ly_do_c, ("PR", "CI_95", "p", "b", "se", "mcse")))
     out = {"bo_may": "tu_lap", "phuong_phap_gop": f"luật Rubin (Q̄, Ū + (1 + 1/m)·B) — {NGUON_MI_TU_LAP}",
            "phuong_phap_gan": NGUON_PMM, "hat_giong": int(hat_giong),
            "ty_le_thong_tin_thieu": {ten_goc(t): round(float(lam[i]), 3) for i, t in enumerate(ten_tham_so)
                                      if t != "Intercept" and np.isfinite(lam[i])},
            "results": results}
+    if tho:
+        out["tho"] = tho
+    if khong_ktc:
+        out["khong_ktc"] = khong_ktc
+    if cluster_col:
+        out["so_cum_suy_luan"] = {"so_cum": so_cum, "so_cum_phuong_sai": so_cum_ps}
+    if dich_mnar:
+        out["dich_mnar"] = {**dich_mnar, "so_o_dich": int(so[dich_mnar["cot"]].isna().sum())}
     if thu_dong:
         out["gan_theo_nhanh"] = {"bien": gan_nhanh, "nhanh": {c: nhanh[c] for c in nhanh_khung},
                                  "so_hang_ngoai_nhanh": ngoai_nhanh}
@@ -2291,7 +2447,9 @@ def multiple_imputation_model(df: pd.DataFrame, outcome_col: str, group_col: str
                                n_imputations: int = 20, cluster_col: str | None = None,
                                bien_gia: dict | None = None, gan_thu_dong=None, bo_ghep: str | None = None,
                                bien_ghep: list | None = None, hat_giong: int = HAT_GIONG_MI,
-                               bien_phu_tro: list | None = None) -> dict:
+                               bien_phu_tro: list | None = None, *, bien_phu_tro_phan_loai: list | None = None,
+                               theo_ty_le_thieu: bool = False, dich_mnar: dict | None = None,
+                               dem_cum_co_ma: bool = False) -> dict:
     """Multiple imputation THẬT (m=n_imputations mặc định 20, gộp theo luật Rubin) — vá 2026-07-15. 24/11/2026: bộ gán
     là `BoGanPMM` (PMM kiểu 1 tham số bootstrap, chú thích `K_NGUOI_CHO_PMM`) qua `_mi_tu_lap`/`_mi_ghep_cap`; hạt giống
     `hat_giong` (mặc định HAT_GIONG_MI) ⇒ chạy lại cho đúng cùng kết quả trên mọi máy. Các đoạn dưới nhắc MICEData/MICE
@@ -2323,7 +2481,13 @@ def multiple_imputation_model(df: pd.DataFrame, outcome_col: str, group_col: str
     ``<cột>_<mã>`` như mô hình complete-case.
 
     ``bien_phu_tro`` (22/12/2026): biến SAP §6 đưa vào mô hình GÁN ngoài biến của mô hình phân tích. Biến hằng hoặc
-    trống trong quần thể phân tích không mang thông tin ⇒ bỏ và ghi ở ``bien_phu_tro_bo``."""
+    trống trong quần thể phân tích không mang thông tin ⇒ bỏ và ghi ở ``bien_phu_tro_bo``. ``bien_phu_tro_phan_loai``
+    (23/12/2026): biến phụ trợ mã số vào mô hình gán dưới dạng biến giả.
+
+    ``theo_ty_le_thieu`` (23/12/2026, SAP BTM §6; White 2011 PMID 21225900: m ít nhất bằng % ca thiếu): m = số khai hoặc
+    % người thiếu ít nhất một biến của mô hình làm tròn lên, lấy số lớn hơn. ``dich_mnar``, ``dem_cum_co_ma``: xem
+    `_mi_tu_lap`. Biến của ``dich_mnar`` không có trong mô hình được chọn hoặc không thiếu ở người nào ⇒ `skipped` kèm
+    ``khong_ap_dung`` (không có gì để dịch)."""
     if not HAS_STATSMODELS:
         return {
             "error": "statsmodels chưa cài. Chạy: pip install statsmodels",
@@ -2348,6 +2512,13 @@ def multiple_imputation_model(df: pd.DataFrame, outcome_col: str, group_col: str
     n_total = len(sub)
     n_complete = int(sub.notna().all(axis=1).sum())
     n_missing_rows = n_total - n_complete
+    if dich_mnar:
+        cot_dich = dich_mnar["cot"]
+        ly_do_kad = (f"biến «{cot_dich}» không có trong mô hình được chọn" if cot_dich not in predictors
+                     else f"biến «{cot_dich}» không thiếu ở người nào" if not df[cot_dich].isna().any() else "")
+        if ly_do_kad:
+            return {"skipped": True, "khong_ap_dung": True,
+                    "reason": f"độ nhạy dịch giá trị gán không áp dụng: {ly_do_kad}"}
     # 23/11/2026 (G7 phát hiện ở DN_ca_day_du của cohort_mi): đặc tả khai n_imputations = 0 nghĩa là phân tích CA ĐẦY
     # ĐỦ (độ nhạy «complete case vs MI» của SAP §9) — bản cũ vẫn gọi MICE.fit(n_imputations=0) và ghi lỗi nội bộ
     # statsmodels «cannot access local variable 'result'». Nay không gán đa trị; ước lượng là mô hình ca đầy đủ
@@ -2370,6 +2541,9 @@ def multiple_imputation_model(df: pd.DataFrame, outcome_col: str, group_col: str
                       f"đã dùng toàn bộ {n_total} quan sát.",
         }
 
+    n_khai = int(n_imputations)
+    if theo_ty_le_thieu:
+        n_imputations = max(n_khai, -(-100 * n_missing_rows // n_total))
     phu_tro, phu_tro_bo = [], []
     for c in dict.fromkeys(bien_phu_tro or []):
         if c in analysis_cols:
@@ -2378,7 +2552,9 @@ def multiple_imputation_model(df: pd.DataFrame, outcome_col: str, group_col: str
             return {"error": f"biến phụ trợ của mô hình gán đa trị «{c}» không có trong dữ liệu"}
         (phu_tro if pd.to_numeric(df[c], errors="coerce").nunique() > 1 else phu_tro_bo).append(c)
     gan_them = {**({"bien_phu_tro": phu_tro} if phu_tro else {}),
-                **({"bien_phu_tro_bo": phu_tro_bo} if phu_tro_bo else {})}
+                **({"bien_phu_tro_bo": phu_tro_bo} if phu_tro_bo else {}),
+                **({"n_imputations_khai": n_khai, "n_imputations_theo_thieu": True} if theo_ty_le_thieu else {})}
+    phu_tro_pl = [c for c in bien_phu_tro_phan_loai or [] if c in phu_tro]
 
     # 23/11/2026: bệnh–chứng ghép cặp cá thể ⇒ gán đa trị giữ cấu trúc ghép (mô hình gán gồm ca/chứng + biến ghép,
     # Seaman & Keogh 2015) và mô hình phân tích trong từng bộ là hồi quy logistic CÓ ĐIỀU KIỆN theo bộ ghép, gộp Rubin
@@ -2387,7 +2563,7 @@ def multiple_imputation_model(df: pd.DataFrame, outcome_col: str, group_col: str
             return {"error": LOI_MI_THIEU_BIEN_GHEP, "n_imputations": n_imputations}
         try:
             kq_dk = _mi_ghep_cap(df, outcome_col, predictors, bo_ghep, list(bien_ghep), int(n_imputations), bien_gia,
-                                 hat_giong, phu_tro)
+                                 hat_giong, phu_tro, phu_tro_pl)
         except LoiGanDaTri as e:
             return {"error": f"gán đa trị cho dữ liệu ghép cặp không chạy được: {e}"}
         except Exception as e:  # noqa: BLE001 — lỗi khớp mô hình ⇒ báo, không sập lượt phân tích
@@ -2400,12 +2576,12 @@ def multiple_imputation_model(df: pd.DataFrame, outcome_col: str, group_col: str
     # nhánh, Poisson theo cụm và mọi trường hợp còn lại. MICE dựng sẵn của statsmodels (impute_pmm) đã bỏ vì kết quả
     # phụ thuộc CPU và thứ tự hàng (chú thích `K_NGUOI_CHO_PMM`).
     so_cum_tl = int(df[cluster_col].nunique()) if cluster_col else 0
-    if cluster_col and so_cum_tl < 2:
+    if cluster_col and so_cum_tl < 2 and not dem_cum_co_ma:
         return {"error": f"Cột cụm «{cluster_col}» chỉ có {so_cum_tl} giá trị — không hiệu chỉnh cụm được.",
                 "note": "[CẦN THỐNG KÊ VIÊN]"}
     try:
         kq_tl = _mi_tu_lap(df, outcome_col, predictors, outcome_type, poisson, bien_gia, cluster_col,
-                           n_imputations, gan_thu_dong, hat_giong, phu_tro)
+                           n_imputations, gan_thu_dong, hat_giong, phu_tro, phu_tro_pl, dich_mnar, dem_cum_co_ma)
     except LoiGanDaTri as e:
         return {"error": f"gán đa trị tự lập không chạy được: {e}"}
     except Exception as e:  # noqa: BLE001 — lỗi khớp mô hình ⇒ báo, không sập lượt phân tích
@@ -2415,9 +2591,11 @@ def multiple_imputation_model(df: pd.DataFrame, outcome_col: str, group_col: str
     out_tl = {"model": ten_mo_hinh, "n_imputations": n_imputations, "n_total": n_total,
               "n_complete_case": n_complete, "n_missing_rows": n_missing_rows,
               "pct_missing_rows": round(n_missing_rows / n_total * 100, 1), **gan_them, **kq_tl}
+    dem = out_tl.pop("so_cum_suy_luan", None)
     if cluster_col:
-        out_tl.update(cov_type="cluster", cluster={"cot": cluster_col, "so_cum": so_cum_tl},
-                      canh_bao=[_ghi_chu_so_cum(so_cum_tl)])
+        g = dem["so_cum"]
+        out_tl.update(cov_type="cluster", cluster={"cot": cluster_col, **(dem if dem_cum_co_ma else {"so_cum": g})},
+                      canh_bao=[_ghi_chu_so_cum(g)])
         if loai_thieu_cum:
             out_tl["loai_thieu_ma_cum"] = loai_thieu_cum
     return out_tl
@@ -3048,7 +3226,8 @@ def _wilson(p: float, n: float, z: float = Z_95) -> list:
 
 
 def ty_le_wilson_cum(df: pd.DataFrame, col: str, nguong: float | None = None,
-                     cluster_col: str | None = None) -> dict:
+                     cluster_col: str | None = None, mau_so_toi_thieu: int | None = None,
+                     mau_so_mo_ta: int | None = None) -> dict:
     """Tỷ lệ + KTC 95% Wilson; có cụm thì Wilson trên CỠ MẪU HIỆU DỤNG n/DE.
 
     - Không có ``nguong``: cột phải là 0/1 (1 = sự kiện). Có ``nguong``: sự kiện = giá trị ≥ ngưỡng
@@ -3059,7 +3238,12 @@ def ty_le_wilson_cum(df: pd.DataFrame, col: str, nguong: float | None = None,
     - 17/10/2026 (SAP C1a 1.2 §3): KTC chính = Wilson trên n hiệu dụng ĐÃ hiệu chỉnh bậc tự do thiết kế
       n/DE × (z/t_{K−1})² (Dean & Pagano 2015); báo kèm CV cỡ cụm (độ lệch chuẩn tổng thể ÷ trung bình số quan sát
       mỗi cụm) và DE theo ICC công thức cụm không đều 1 + ((CV²+1)·m̄ − 1)·ICC (Eldridge 2006, doi:10.1093/ije/dyl129).
+    - 23/12/2026 (SAP BTM §4): ``mau_so_toi_thieu`` — mẫu số nhỏ hơn mức này ⇒ `chi_dem`: chỉ n/N, không tỷ lệ, không
+      KTC; ``mau_so_mo_ta`` — mẫu số nhỏ hơn mức này ⇒ `chi_mo_ta`: có tỷ lệ và KTC, chỉ diễn giải mô tả. Mức do SAP
+      khai.
     """
+    import phan_tich_sap_bo_sung as PSB  # noqa: PLC0415 — nạp trễ: mô-đun đó nạp lại tệp này
+
     if col not in df.columns:
         return {"cot": col, "error": f"không có cột «{col}»"}
     cols = [col] + ([cluster_col] if cluster_col else [])
@@ -3074,6 +3258,11 @@ def ty_le_wilson_cum(df: pd.DataFrame, col: str, nguong: float | None = None,
     else:
         y = (x >= nguong).astype(int)
     n = int(len(y))
+    theo_nguong = PSB.nguong_mau_so(n, mau_so_toi_thieu, mau_so_mo_ta)
+    if theo_nguong.get("chi_dem"):
+        return {"cot": col, "dinh_nghia": (f"{col} ≥ {nguong:g}" if nguong is not None else f"{col} = 1"),
+                "n": n, "so_su_kien": int(y.sum()), "ty_le": None, "so_thieu_bo_qua": int(len(df) - n),
+                "canh_bao": [], "phuong_phap": "chỉ báo số người (n/N)", **theo_nguong}
     if n == 0:
         return {"cot": col, "error": "không còn quan sát sau khi bỏ dữ liệu thiếu"}
     su_kien = int(y.sum())
@@ -3082,7 +3271,7 @@ def ty_le_wilson_cum(df: pd.DataFrame, col: str, nguong: float | None = None,
     out = {"cot": col, "dinh_nghia": (f"{col} ≥ {nguong:g}" if nguong is not None else f"{col} = 1"),
            "n": n, "so_su_kien": su_kien, "ty_le": round(p, 4),
            "CI_95_wilson_doc_lap": [round(v, 4) for v in ci_doc_lap],
-           "so_thieu_bo_qua": int(len(df) - n), "canh_bao": []}
+           "so_thieu_bo_qua": int(len(df) - n), "canh_bao": [], **theo_nguong}
     if not cluster_col:
         out["phuong_phap"] = "Wilson score (giả định quan sát độc lập)"
         return out
@@ -3131,6 +3320,10 @@ def format_ty_le_text(ds: list) -> str:
         if "error" in r:
             lines.append(f"  {r['cot']}: LỖI — {r['error']}")
             continue
+        if r.get("chi_dem"):
+            lines.append(f"\n  {r['dinh_nghia']}: {r['so_su_kien']}/{r['n']}  (bỏ {r['so_thieu_bo_qua']} thiếu)")
+            lines.append(f"    Chỉ báo số người — {r['ly_do_nguong']}")
+            continue
         lines.append(f"\n  {r['dinh_nghia']}: {r['so_su_kien']}/{r['n']} = {r['ty_le'] * 100:.1f}%"
                      f"  (bỏ {r['so_thieu_bo_qua']} thiếu)")
         a, b = r["CI_95_wilson_doc_lap"]
@@ -3145,6 +3338,8 @@ def format_ty_le_text(ds: list) -> str:
                          f" | n hiệu dụng ≈ {r['co_mau_hieu_dung']}"
                          f" (× bậc tự do {r.get('he_so_bac_tu_do')} ⇒"
                          f" {r.get('co_mau_hieu_dung_hieu_chinh_bac_tu_do')})")
+        if r.get("chi_mo_ta"):
+            lines.append(f"    Chỉ diễn giải mô tả — {r['ly_do_nguong']}")
         for cb in r.get("canh_bao", []):
             lines.append(f"    ⚠ {cb}")
     lines.append("\n  " + "Báo KTC hiệu chỉnh cụm làm kết quả chính khi dữ liệu gom cụm; KTC độc lập chỉ để đối chiếu.")
@@ -3447,22 +3642,26 @@ def _dong_bang2_cum(cu: dict) -> list:
     dau = f"  ── HIỆU CHỈNH CỤM «{cu.get('cot')}» ({cu.get('so_cum')} cụm) — SE sandwich theo cụm ──"
     if cu.get("error"):
         return ["", dau, f"  {cu['error']} [CẦN THỐNG KÊ VIÊN]"]
+
+    def kc_p(ci, p) -> str:
+        return f"(95%CI {ci[0]}–{ci[1]}), p = {p}" if ci else "(không báo KTC, p)"
+
     dong = ["", dau, f"  n phân tích = {cu.get('n')}"]
+    if cu.get("khong_ktc"):
+        dong.append(f"  {cu['khong_ktc']}.")
     if cu.get("loai_thieu_ma_cum"):
         dong.append(f"  Loại {cu['loai_thieu_ma_cum']} hàng thiếu mã cụm.")
     if cu.get("khong_hoi_tu"):
         dong.append(f"  OR theo cụm: {DONG_KHONG_HOI_TU}")
     elif "or_cum" in cu:
-        a, b = cu["ci_95_cum"]
-        dong.append(f"  OR thô (cụm) = {cu['or_cum']} (95%CI {a}–{b}), p = {cu['p_cum']}")
+        dong.append(f"  OR thô (cụm) = {cu['or_cum']} " + kc_p(cu["ci_95_cum"], cu["p_cum"]))
     if cu.get("ghi_chu"):
         dong.append(f"  {cu['ghi_chu']}")
     if "risk_diff_cum" in cu:
-        a, b = cu["risk_diff_ci_95_cum"]
-        dong.append(f"  Risk difference (cụm) = {cu['risk_diff_cum']} (95%CI {a}–{b}), p = {cu['p_rd_cum']}")
+        dong.append(f"  Risk difference (cụm) = {cu['risk_diff_cum']} "
+                    + kc_p(cu["risk_diff_ci_95_cum"], cu["p_rd_cum"]))
     if "md_cum" in cu:
-        a, b = cu["md_ci_95_cum"]
-        dong.append(f"  MD thô (cụm) = {cu['md_cum']} (95%CI {a}–{b}), p = {cu['p_cum']}")
+        dong.append(f"  MD thô (cụm) = {cu['md_cum']} " + kc_p(cu["md_ci_95_cum"], cu["p_cum"]))
     dong += [f"  ⚠ {c}" for c in cu.get("canh_bao", [])]
     return dong
 
@@ -3531,6 +3730,14 @@ def format_multivariate_text(mv: dict) -> str:
 THIET_KE_NGUY_CO_TICH_LUY = ("rct", "cohort")
 
 
+def dong_ktc_p(r: dict) -> str:
+    """«(KTC 95% a–b)  p = …» của một ước lượng; không có KTC ⇒ nói lý do; ước lượng chỉ mô tả ⇒ nói kèm."""
+    ci = r.get("CI_95") or [None, None]
+    cau = (f"(không báo KTC: {r['khong_ktc']})" if r.get("khong_ktc")
+           else f"(KTC 95% {ci[0]}–{ci[1]})  p = {r.get('p')}")
+    return cau + (f"  [chỉ mô tả — {r['chi_mo_ta']}]" if r.get("chi_mo_ta") else "")
+
+
 def format_poisson_text(pr: dict, design_code: str | None = None) -> str:
     """Bảng PR/RR thô + hiệu chỉnh (Poisson log-link, SE vững HC0)."""
     if pr.get("error"):
@@ -3545,9 +3752,7 @@ def format_poisson_text(pr: dict, design_code: str | None = None) -> str:
     for nhan, ds, khoa in ((f"{ty_so} THÔ (từng biến)", pr.get("tho") or [], "PR"),
                            (f"{ty_so} HIỆU CHỈNH (mô hình đầy đủ)", pr.get("results") or [], "PR_adj")):
         dong.append(nhan)
-        for r in ds:
-            ci = r.get("CI_95") or [None, None]
-            dong.append(f"  {r['variable']:30} {r.get(khoa)}  (KTC 95% {ci[0]}–{ci[1]})  p = {r.get('p')}")
+        dong += [f"  {r['variable']:30} {r.get(khoa)}  {dong_ktc_p(r)}" for r in ds]
         dong.append("")
     if pr.get("khong_hoi_tu"):
         dong.append(f"{DONG_KHONG_HOI_TU}: " + "; ".join(pr.get("ly_do", [])[:5]))
@@ -3572,6 +3777,14 @@ def format_mi_text(mi: dict, mv: dict = None) -> str:
         if mi.get("loai_thieu_ma_cum"):
             lines.append(f"  Loại {mi['loai_thieu_ma_cum']} hàng thiếu mã cụm trước khi impute.")
     lines += [f"  ⚠ {c}" for c in mi.get("canh_bao", [])]
+    if mi.get("n_imputations_theo_thieu"):
+        lines.append(f"  Số bộ gán m = {mi['n_imputations']}: lấy số lớn hơn giữa {mi['n_imputations_khai']} (SAP "
+                     f"khai) và % người thiếu ít nhất một biến của mô hình ({mi['pct_missing_rows']}%, làm tròn lên)")
+    if mi.get("dich_mnar"):
+        dm = mi["dich_mnar"]
+        lines.append(f"  Độ nhạy thiếu không ngẫu nhiên: cộng {dm['luong']:g} vào {dm['so_o_dich']} ô đã gán của "
+                     f"«{dm['cot']}»" + (f" (không nhỏ hơn {dm['toi_thieu']:g})" if dm.get("toi_thieu") is not None
+                                          else ""))
     if mi.get("bien_phu_tro"):
         lines.append(f"  Biến phụ trợ của mô hình gán (không vào mô hình phân tích): {', '.join(mi['bien_phu_tro'])}")
     if mi.get("bien_phu_tro_bo"):
@@ -3602,6 +3815,8 @@ def format_mi_text(mi: dict, mv: dict = None) -> str:
         cc_str = ""
         if cc and (cc.get("khong_hoi_tu") or "CI_95" not in cc):
             cc_str = "complete-case: " + DONG_KHONG_HOI_TU
+        elif cc and cc.get("khong_ktc"):
+            cc_str = f"{cc.get('PR_adj')} (không báo KTC)"
         elif cc:
             cc_est = cc.get("PR_adj", cc.get("OR_adj", cc.get("beta", "?")))
             cc_str = f"{cc_est} ({cc['CI_95'][0]}–{cc['CI_95'][1]}, p={cc['p']})"
@@ -3609,10 +3824,19 @@ def format_mi_text(mi: dict, mv: dict = None) -> str:
             lines.append(f"  {r['variable'][:20]:<22} {DONG_KHONG_HOI_TU}   {cc_str}")
             continue
         est = r.get("PR_adj", r.get("OR_adj", r.get("beta", "?")))
+        if r.get("khong_ktc"):
+            lines.append(f"  {r['variable'][:20]:<22} {est:>14}  không báo KTC   {cc_str}")
+            continue
         ci = r["CI_95"]
         p = r["p"]
         star = "*" if p < 0.05 else " "
-        lines.append(f"  {r['variable'][:20]:<22} {est:>14}  {ci[0]}–{ci[1]:<10}  {p:>6}{star}   {cc_str}")
+        lines.append(f"  {r['variable'][:20]:<22} {est:>14}  {ci[0]}–{ci[1]:<10}  {p:>6}{star}   {cc_str}"
+                     + ("  [chỉ mô tả]" if r.get("chi_mo_ta") else ""))
+    if mi.get("khong_ktc"):
+        lines.append(f"  Không báo khoảng tin cậy: {mi['khong_ktc']}")
+    if mi.get("tho"):
+        lines.append("\n  PR THÔ (từng biến, cùng các bộ gán)")
+        lines += [f"  {r['variable']:30} {r.get('PR')}  {dong_ktc_p(r)}" for r in mi["tho"]]
     lines.append("\n* p < 0.05 (MI). So sánh với complete-case để đánh giá độ nhạy với giả định thiếu dữ liệu.")
     gan = mi.get("phuong_phap_gan") or "PMM"
     lines.append("Phương pháp: " + (f"gán đa trị tự lập ({gan}) — {mi['phuong_phap_gop']}"
@@ -4053,10 +4277,20 @@ def main():
     parser.add_argument("--bien-phu-tro-gan", default="",
                         help="Biến SAP §6 đưa vào mô hình GÁN đa trị ngoài biến của mô hình phân tích, cách nhau dấu "
                              "phẩy (vd vao_truoc_0107). 22/12/2026")
+    parser.add_argument("--bien-phu-tro-phan-loai", default="",
+                        help="Trong các biến của --bien-phu-tro-gan, biến nào là mã PHÂN LOẠI (vào mô hình gán dưới "
+                             "dạng biến giả), cách nhau dấu phẩy. 23/12/2026")
+    parser.add_argument("--n-imputations-theo-thieu", action="store_true",
+                        help="Số bộ gán m = số lớn hơn giữa --n-imputations và %% người thiếu ít nhất một biến của "
+                             "mô hình (làm tròn lên) — khi SAP §6 khai như vậy. 23/12/2026")
+    parser.add_argument("--dich-mnar", default="",
+                        help="Độ nhạy thiếu KHÔNG ngẫu nhiên, JSON {cot, luong, toi_thieu}: cộng `luong` vào đúng các "
+                             "ô đã gán của biến `cot`, không nhỏ hơn `toi_thieu` (tuỳ chọn). 23/12/2026")
     parser.add_argument("--quy-tac-cum", default="",
                         help="Quy tắc cụm định trước của SAP §5, JSON {toi_thieu, ty_le_lon_nhat, thieu_ma} — ít cụm "
                              "hoặc một cụm áp đảo ⇒ sai số vững cấp người bệnh; thieu_ma = cum_rieng ⇒ người thiếu mã "
-                             "cụm là một cụm riêng. Cần --cot-cum. 22/12/2026")
+                             "cụm là một cụm riêng. Hoặc {kieu: luon_theo_cum, …} ⇒ sai số theo cụm ở mọi số cụm, G "
+                             "chỉ đếm cụm có mã (23/12/2026). Cần --cot-cum. 22/12/2026")
     parser.add_argument("--bo-ghep", default="",
                         help="Cột MÃ BỘ GHÉP của bệnh–chứng ghép cặp cá thể (SAP §4 «logistic có điều kiện») ⇒ mô hình "
                              "đa biến là hồi quy logistic có điều kiện theo bộ ghép. 23/11/2026")
@@ -4079,6 +4313,12 @@ def main():
     parser.add_argument("--nguong-ty-le", type=float, default=None,
                         help="Ngưỡng sự kiện cho --ty-le (sự kiện = giá trị ≥ ngưỡng, vd 4 cho G1 ≥ 4/5). "
                              "Bỏ trống thì cột phải là 0/1. Ngưỡng phải lấy từ SAP đã khoá")
+    parser.add_argument("--mau-so-toi-thieu", type=int, default=None,
+                        help="Mức SAP khai cho --ty-le: mẫu số nhỏ hơn ⇒ chỉ báo n/N, không tỷ lệ, không KTC. "
+                             "23/12/2026")
+    parser.add_argument("--mau-so-mo-ta", type=int, default=None,
+                        help="Mức SAP khai cho --ty-le: mẫu số nhỏ hơn ⇒ có tỷ lệ và KTC nhưng chỉ diễn giải mô tả. "
+                             "23/12/2026")
     parser.add_argument("--study", default="STUDY", help="Tên đề tài (dùng đặt tên file đầu ra)")
     parser.add_argument("--gate", default="G6", help="Cổng phân tích (mặc định: G6)")
     parser.add_argument("--vars", default="", help="Biến cho Bảng 1 (mặc định: tất cả)")
@@ -4318,6 +4558,23 @@ def main():
 
     covariates = [c.strip() for c in args.covariates.split(",") if c.strip()]
     bien_phu_tro = [c.strip() for c in (args.bien_phu_tro_gan or "").split(",") if c.strip()]
+    phu_tro_pl = [c.strip() for c in (args.bien_phu_tro_phan_loai or "").split(",") if c.strip()]
+    if set(phu_tro_pl) - set(bien_phu_tro):
+        print("✗ DỪNG: --bien-phu-tro-phan-loai nêu biến không có ở --bien-phu-tro-gan: "
+              + ", ".join(sorted(set(phu_tro_pl) - set(bien_phu_tro))))
+        sys.exit(1)
+    dich_mnar = {}
+    if (args.dich_mnar or "").strip():
+        import phan_tich_sap_bo_sung as PSB  # noqa: PLC0415
+
+        try:
+            dich_mnar = json.loads(args.dich_mnar)
+            loi_dm = PSB.kiem_dich_mnar(dich_mnar, "--dich-mnar")
+        except ValueError as e:
+            loi_dm = [f"--dich-mnar không phải JSON hợp lệ ({e})"]
+        if loi_dm:
+            print("✗ DỪNG: " + "; ".join(loi_dm))
+            sys.exit(1)
     quy_tac_cum = {}
     if (args.quy_tac_cum or "").strip():
         import phan_tich_sap_bo_sung as PSB  # noqa: PLC0415
@@ -4415,6 +4672,10 @@ def main():
         print("✓ Hiệp biến phân loại (biến giả, tham chiếu = mã nhỏ nhất): " + "; ".join(
             f"{c} → {', '.join(v['ten'])} (tham chiếu {v['tham_chieu']})" for c, v in bien_gia.items()))
     poisson = args.outcome_type == "poisson_pr"
+    dem_co_ma = quy_tac_cum.get("kieu") == "luon_theo_cum"
+    if dem_co_ma and (not poisson or args.ty_le):  # các hàm khác đếm mọi cụm (gồm người thiếu mã) ⇒ KTC hẹp giả
+        print("✗ DỪNG: quy tắc cụm «luon_theo_cum» chỉ áp cho mô hình poisson_pr, không kèm --ty-le.")
+        sys.exit(1)
 
     vars_for_t1 = ([v.strip() for v in args.vars.split(",") if v.strip()]
                    or [c for c in df.columns if c not in [args.group, args.outcome] and c not in ten_bien_gia])
@@ -4469,6 +4730,12 @@ def main():
         # 23/11/2026: biến dùng để ghép — vào mô hình GÁN (không vào mô hình có điều kiện)
         "bien_ghep": [c.strip() for c in (args.bien_ghep or "").split(",") if c.strip()],
         **({"bien_phu_tro_gan": bien_phu_tro} if bien_phu_tro else {}),  # 22/12/2026, SAP §6: chỉ vào mô hình GÁN
+        # 23/12/2026: quy tắc SAP mà cầu nối SPSS/R phải làm y hệt
+        **({"bien_phu_tro_phan_loai": phu_tro_pl} if phu_tro_pl else {}),
+        **({"n_imputations_theo_thieu": True} if args.n_imputations_theo_thieu else {}),
+        **({"dich_mnar": dich_mnar} if dich_mnar else {}),
+        **({"mau_so_toi_thieu": args.mau_so_toi_thieu} if args.mau_so_toi_thieu else {}),
+        **({"mau_so_mo_ta": args.mau_so_mo_ta} if args.mau_so_mo_ta else {}),
     }
     if args.loc.strip():
         summary["loc"] = {"bieu_thuc": args.loc.strip(), "n_truoc": n_truoc_loc, "n_sau": len(df)}
@@ -4571,7 +4838,9 @@ def main():
             summary["dac_ta_phan_tich"]["cum_thieu_ma"] = quy_tac_cum["thieu_ma"]
         print(f"{'⚠' if nk_cum['kich_hoat'] else '✓'} {PSB.dong_quy_tac_cum(nk_cum)}")
     if cot_cum_khai and args.outcome and args.outcome in df.columns:
-        ic = icc_cum(df, args.outcome, cot_cum_khai)
+        # 23/12/2026: người thiếu mã (mỗi người một cụm khi tính phương sai) không phải cụm thật ⇒ không vào ICC
+        that = ~df[cot_cum_khai].astype(str).str.startswith(PSB.TIEN_TO_THIEU_MA) if dem_co_ma else slice(None)
+        ic = icc_cum(df.loc[that], args.outcome, cot_cum_khai)
         summary["icc_cluster"] = ic
         (prefix.parent / f"{args.gate}_icc_cluster.txt").write_text(format_icc_text(ic), encoding="utf-8",
                                                                      newline="\n")
@@ -4582,7 +4851,8 @@ def main():
                   "kết quả chính [CẦN THỐNG KÊ VIÊN].")
 
     if args.ty_le:
-        ds_ty_le = [ty_le_wilson_cum(df, c, args.nguong_ty_le, cot_cum) for c in args.ty_le]
+        ds_ty_le = [ty_le_wilson_cum(df, c, args.nguong_ty_le, cot_cum, args.mau_so_toi_thieu, args.mau_so_mo_ta)
+                    for c in args.ty_le]
         summary["ty_le"] = ds_ty_le
         (prefix.parent / f"{args.gate}_table1b_proportions.txt").write_text(
             format_ty_le_text(ds_ty_le), encoding="utf-8", newline="\n")
@@ -4643,7 +4913,7 @@ def main():
             else:
                 res = compare_primary_outcome(df, args.outcome, args.group,
                                               "binary" if poisson else args.outcome_type, cot_cum,
-                                              kc_hieu_so_pp=args.kc_hieu_so)
+                                              kc_hieu_so_pp=args.kc_hieu_so, dem_cum_co_ma=dem_co_ma)
                 if design_code == "case_control":
                     res = bo_hieu_so_benh_chung(res)
                 elif (design_code in THIET_KE_NGUY_CO_TICH_LUY and hypothesis_type not in GIA_THUYET_SO_VOI_BIEN
@@ -4687,7 +4957,10 @@ def main():
 
         # 6. Đa biến — Poisson vững (F2) thay logistic khi SAP khai PR
         if poisson:
-            mv = poisson_pr_model(df, args.outcome, args.group, covariates, bien_gia, cot_cum)
+            mv = poisson_pr_model(df, args.outcome, args.group, covariates, bien_gia, cot_cum,
+                                  dem_cum_co_ma=dem_co_ma)
+            if dem_co_ma:
+                PSB.danh_dau_chi_mo_ta(summary["quy_tac_cum"], mv)
             (prefix.parent / f"{args.gate}_table4_poisson_pr.txt").write_text(
                 format_poisson_text(mv, design_code), encoding="utf-8", newline="\n")
             summary["poisson_pr"] = mv
@@ -4741,14 +5014,19 @@ def main():
         gan_thu_dong, ly_do_khong_nhanh = None, ""
         try:
             gan_thu_dong = BPS.ke_hoach_gan_thu_dong(_thu_muc_de_tai(args.study), args.study,
-                                                     [args.outcome, args.group, *covariates], df.columns)
+                                                     [args.outcome, args.group, *covariates, *bien_phu_tro],
+                                                     df.columns)
         except (BPS.KhongDoDuoc, BPS.TuChoi, BPS.LoiCongThuc, OSError) as e:
             ly_do_khong_nhanh = (f"không đọc được nhánh của biến phái sinh ({e}) — biến phái sinh còn thiếu được gán "
                                  "trực tiếp")
         mi = multiple_imputation_model(df, args.outcome, args.group, covariates,
                                         args.outcome_type, args.n_imputations, cot_cum, bien_gia, gan_thu_dong,
                                         bo_ghep=bo_ghep, bien_ghep=bien_ghep, hat_giong=args.hat_giong,
-                                        bien_phu_tro=bien_phu_tro)
+                                        bien_phu_tro=bien_phu_tro, bien_phu_tro_phan_loai=phu_tro_pl,
+                                        theo_ty_le_thieu=args.n_imputations_theo_thieu, dich_mnar=dich_mnar or None,
+                                        dem_cum_co_ma=dem_co_ma)
+        if dem_co_ma:
+            PSB.danh_dau_chi_mo_ta(summary["quy_tac_cum"], mi)
         if ly_do_khong_nhanh and not mi.get("skipped"):
             mi.setdefault("canh_bao", []).append(ly_do_khong_nhanh)
         summary["multiple_imputation"] = mi

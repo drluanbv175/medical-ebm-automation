@@ -53,7 +53,10 @@ Ngôn ngữ công thức — tập con của biểu thức Python, chỉ hàm tr
     dem_co_gt(ds)                      số mục không thiếu
     tat_ca(ds, [9], ke_ca_trong=True)  1 nếu MỌI mục mang mã (± trống)
     co_it_nhat(ds, ">=", 30)           1 nếu có ít nhất một mục thoả (mục thiếu bỏ qua), ngược lại 0
-    gt_moi_nhat(ds_gia_tri, ds_ngay)   giá trị ở ngày muộn nhất (trùng ngày ⇒ chỉ số k lớn hơn)
+    gt_moi_nhat(ds_gia_tri, ds_ngay, trung_ngay="nho_nhat")
+                                       giá trị ở ngày muộn nhất; hai kết quả trùng ngày ⇒ lấy trị NHỎ hơn ("nho_nhat")
+                                       hoặc LỚN hơn ("lon_nhat") theo SAP; không khai trung_ngay ⇒ chỉ số k lớn hơn, tức
+                                       phụ thuộc thứ tự nhập (23/12/2026)
     co_hai_lan(ds_gia_tri, ds_ngay, "<", 60, cach_ngay=90)
                                        1 nếu có HAI mục thoả điều kiện cách nhau ≥ cach_ngay ngày, ngược lại 0
     ckd_epi_2021(scr_mg_dl, tuoi, la_nu)   eGFR CKD-EPI 2021 không hệ số chủng tộc (Inker 2021, PMID 34554658)
@@ -143,10 +146,11 @@ HAM: dict[str, dict] = {
     "dem_co_gt": {"vt": ["ds"], "kw": {}},
     "tat_ca": {"vt": ["ds", "so_ds"], "kw": {"ke_ca_trong": ("bool", False)}},
     "co_it_nhat": {"vt": ["ds", "phep", "so"], "kw": {}},
-    "gt_moi_nhat": {"vt": ["ds", "ds"], "kw": {}},
+    "gt_moi_nhat": {"vt": ["ds", "ds"], "kw": {"trung_ngay": ("trung_ngay", None)}},
     "co_hai_lan": {"vt": ["ds", "ds", "phep", "so"], "kw": {"cach_ngay": ("so", 90.0)}},
     "ckd_epi_2021": {"vt": ["bt", "bt", "bt"], "kw": {}},
 }
+TRUNG_NGAY = {"nho_nhat": "<", "lon_nhat": ">"}  # hai kết quả cùng ngày: kết quả nào thay kết quả đang giữ
 PHEP_SO = {ast.Add: "+", ast.Sub: "-", ast.Mult: "*", ast.Div: "/", ast.Pow: "**"}
 PHEP_SS_AST = {ast.Eq: "==", ast.NotEq: "!=", ast.Lt: "<", ast.LtE: "<=", ast.Gt: ">", ast.GtE: ">="}
 TEN_COT_RE = re.compile(r"^[A-Za-z][A-Za-z0-9_]*$")
@@ -434,6 +438,10 @@ def _tham_so(kieu: str, n: ast.AST, ten_ham: str) -> object:
     if kieu == "phep":
         if not (isinstance(n, ast.Constant) and n.value in PHEP_SS):
             raise LoiCongThuc(f'{ten_ham}: phép so sánh phải là một trong {sorted(PHEP_SS)} (dạng chuỗi, vd "<")')
+        return n.value
+    if kieu == "trung_ngay":
+        if not (isinstance(n, ast.Constant) and n.value in TRUNG_NGAY):
+            raise LoiCongThuc(f'{ten_ham}: trung_ngay phải là một trong {sorted(TRUNG_NGAY)} (dạng chuỗi)')
         return n.value
     if kieu == "bool":
         if isinstance(n, ast.Constant) and isinstance(n.value, bool):
@@ -1057,9 +1065,12 @@ def _ham_py(cay: dict, cot: dict, idx):
         g, d = _ma_tran(cot, a[0]), _ma_tran(cot, a[1])
         r = pd.Series(np.nan, index=idx, dtype="float64")
         tot = pd.Series(np.nan, index=idx, dtype="float64")
+        tn = kw.get("trung_ngay")
         for i in range(len(a[0])):
             gi, di = g.iloc[:, i], d.iloc[:, i]
-            chon = gi.notna() & di.notna() & (tot.isna() | (di >= tot))
+            hon = {"nho_nhat": gi < r, "lon_nhat": gi > r}.get(tn, True)
+            thay = (di > tot) | ((di == tot) & hon)
+            chon = gi.notna() & di.notna() & (tot.isna() | thay)
             r[chon], tot[chon] = gi[chon], di[chon]
         return r
     if ten == "co_hai_lan":
@@ -1274,9 +1285,11 @@ class SinhSpss:
             g, ng = self._ds(a[0], ps), self._ds(a[1], ps)
             t, tot = self._tam(), self._tam()
             d += [f"COMPUTE {t} = $SYSMIS.", f"COMPUTE {tot} = $SYSMIS."]
+            ss = TRUNG_NGAY.get(kw.get("trung_ngay") or "")
             for gi, di in zip(g, ng):
+                thay = f"{di} >= {tot}" if ss is None else f"{di} > {tot} OR ({di} = {tot} AND {gi} {ss} {t})"
                 d += [f"DO IF (NOT SYSMIS({gi}) AND NOT SYSMIS({di})).",
-                      f"  DO IF (SYSMIS({tot}) OR {di} >= {tot}).",
+                      f"  DO IF (SYSMIS({tot}) OR {thay}).",
                       f"    COMPUTE {tot} = {di}.", f"    COMPUTE {t} = {gi}.", "  END IF.", "END IF."]  # fmt: skip
             return t
         if ten == "co_hai_lan":
@@ -1369,8 +1382,9 @@ R_HAM = r"""
 .bps_co_gt <- function(ds) Reduce(`+`, lapply(ds, function(v) as.numeric(!is.na(v))))
 .bps_it_nhat <- function(ds, op, ng) { r <- rep(0, length(ds[[1]])); for (v in ds) { o <- .bps_ss(v, ng, op)
   r[!is.na(o) & o == 1] <- 1 }; r }
-.bps_moi_nhat <- function(g, d) { r <- rep(NA_real_, length(g[[1]])); tot <- rep(NA_real_, length(g[[1]]))
-  for (i in seq_along(g)) { chon <- !is.na(g[[i]]) & !is.na(d[[i]]) & (is.na(tot) | d[[i]] >= tot)
+.bps_moi_nhat <- function(g, d, tn = "") { r <- rep(NA_real_, length(g[[1]])); tot <- rep(NA_real_, length(g[[1]]))
+  for (i in seq_along(g)) { hon <- switch(tn, nho_nhat = g[[i]] < r, lon_nhat = g[[i]] > r, rep(TRUE, length(r)))
+    chon <- !is.na(g[[i]]) & !is.na(d[[i]]) & (is.na(tot) | d[[i]] > tot | (d[[i]] == tot & hon))
     r[chon] <- g[[i]][chon]; tot[chon] <- d[[i]][chon] }; r }
 .bps_hai_lan <- function(g, d, op, ng, cach) { r <- rep(0, length(g[[1]])); k <- length(g)
   if (k >= 2) for (i in 1:(k - 1)) for (j in (i + 1):k) { oi <- .bps_ss(g[[i]], ng, op); oj <- .bps_ss(g[[j]], ng, op)
@@ -1461,7 +1475,8 @@ class SinhR:
             if ten == "co_it_nhat":
                 return f".bps_it_nhat({self.ds(a[0], ps)}, {json.dumps(a[1])}, {_so_r(a[2])})"
             if ten == "gt_moi_nhat":
-                return f".bps_moi_nhat({self.ds(a[0], ps)}, {self.ds(a[1], ps)})"
+                tn = f", {json.dumps(kw['trung_ngay'])}" if kw.get("trung_ngay") else ""
+                return f".bps_moi_nhat({self.ds(a[0], ps)}, {self.ds(a[1], ps)}{tn})"
             if ten == "co_hai_lan":
                 return (f".bps_hai_lan({self.ds(a[0], ps)}, {self.ds(a[1], ps)}, {json.dumps(a[2])}, {_so_r(a[3])}, "
                         f"{_so_r(float(kw['cach_ngay']))})")  # fmt: skip

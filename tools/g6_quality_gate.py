@@ -1457,7 +1457,9 @@ def _cham_chay_tron_sap(thu_muc: Path, add, trang_thai: str, co_ket_qua: bool) -
     Đọc chỉ mục `G6_SAP_ket_qua.json` (chay_sap_g6 `chay`) và đối chiếu với đặc tả HIỆN HÀNH bằng ĐÚNG hàm
     `chay_sap_g6.kiem_dac_ta` (cấu trúc · SAP còn khớp · phủ mọi phân tích SAP bắt buộc — chính, phụ, nhóm con, độ nhạy
     §9, dữ liệu thiếu §6 — · trạng thái duyệt). Đạt khi: đặc tả không lỗi và DA_DUYET; chỉ mục chạy đúng dấu đặc tả đó
-    với đặc tả đã duyệt; MỌI phân tích của đặc tả có trong chỉ mục ở trạng thái DA_CHAY/DA_KIEM. Không bao giờ chặn:
+    với đặc tả đã duyệt; MỌI phân tích của đặc tả có trong chỉ mục ở trạng thái DA_CHAY/DA_KIEM, hoặc
+    KHONG_CHAY_THEO_SAP có căn cứ (23/12/2026: `chay_sap_g6.khong_chay_co_can_cu` — quy tắc nằm trong đặc tả đã
+    duyệt, không phải phân tích chính, tóm tắt của lượt ghi cùng lý do). Không bao giờ chặn:
     phân tích lỗi, chưa chạy, chờ làm tay hay thiếu bằng chứng là việc DỞ (cổng ở bản nháp, không đi tiếp được), không
     phải vi phạm — kết quả từ dữ liệu sai là việc của G6-AUTO-14."""
     import chay_sap_g6 as CS6  # noqa: PLC0415 — import lười (chay_sap_g6 import lười cổng này)
@@ -1497,16 +1499,25 @@ def _cham_chay_tron_sap(thu_muc: Path, add, trang_thai: str, co_ket_qua: bool) -
     ds = [pt for pt in k["phan_tich"] or [] if isinstance(pt, dict)]
     theo_id = {str(x.get("id")): x for x in cm.get("phan_tich") or [] if isinstance(x, dict)}
     nhom: dict[str, list[str]] = {}
+    khong_chay: list[str] = []
     for pt in ds:
         pid = str(pt.get("id"))
         tt = (theo_id.get(pid) or {}).get("trang_thai") if pid in theo_id else "CHUA_CHAY"
         if pt.get("chua_tu_dong"):  # đặc tả khai «chờ làm tay» ⇒ không bao giờ là xong, dù chỉ mục ghi gì
             tt = "CHUA_TU_DONG"
+        if tt == CS6.KHONG_CHAY_THEO_SAP:
+            ly = CS6.khong_chay_co_can_cu(thu_muc, pt, theo_id[pid])
+            if ly is None:
+                khong_chay.append(pid)
+                continue
+            nhom.setdefault(str(tt), []).append(f"{pid} ({ly})")
+            continue
         if tt not in TRANG_THAI_XONG:
             nhom.setdefault(str(tt), []).append(f"{pid} ({pt.get('vai')}, {pt.get('sap_muc') or '?'})")
     ten = {"CHUA_CHAY": "chưa có trong lượt chạy (lượt --chi?)", "LOI": "chạy LỖI",
            "CHUA_TU_DONG": "chờ thống kê viên làm tay — chưa có kết quả máy đọc",
-           "THIEU_BANG_CHUNG": "thiếu bằng chứng thủ tục định tính"}
+           "THIEU_BANG_CHUNG": "thiếu bằng chứng thủ tục định tính",
+           CS6.KHONG_CHAY_THEO_SAP: "ghi «không chạy theo SAP» mà không đủ căn cứ"}
     van_de += [f"{len(v)} phân tích {ten.get(t, f'trạng thái {t}')}: {', '.join(v[:4])}" for t, v in nhom.items()]
     if van_de:
         add("G6-AUTO-13", False, "SAP chưa chạy TRỌN: " + "; ".join(van_de)[:900])
@@ -1516,7 +1527,9 @@ def _cham_chay_tron_sap(thu_muc: Path, add, trang_thai: str, co_ket_qua: bool) -
         vai = str(pt.get("vai"))
         dem[vai] = dem.get(vai, 0) + 1
     add("G6-AUTO-13", True, f"chạy TRỌN SAP: {len(ds)} phân tích của đặc tả đã duyệt (dấu {k['dau']}) đều xong — "
-                            + ", ".join(f"{v} {n}" for v, n in sorted(dem.items())))
+                            + ", ".join(f"{v} {n}" for v, n in sorted(dem.items()))
+        + (f"; {len(khong_chay)} phân tích không chạy theo điều kiện SAP định trước: {', '.join(khong_chay[:6])}"
+           if khong_chay else ""))
     return trang_thai
 
 

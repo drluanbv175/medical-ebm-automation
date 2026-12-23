@@ -3733,7 +3733,7 @@
    "ma": "G3M-R6-CAN",
    "chot": "[G3 guardrail] R6 quá ít trường [CẦN…]",
    "tep": "tools/run_g3_auto.py",
-   "cu": "    if can_count < (1 if khong_co_mau else 3):",
+   "cu": "    if can_count < (0 if da_xac_nhan else 1 if khong_co_mau else 3):",
    "moi": "    if False:",
    "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
   },

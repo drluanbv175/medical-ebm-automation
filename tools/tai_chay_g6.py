@@ -70,6 +70,9 @@ THU_MUC_MA = ("tools", "app", "config", "templates", "runtime", "scripts")
 BO_QUA_CHEP = shutil.ignore_patterns("__pycache__", "*.pyc", ".DS_Store", "._*")
 #: trạng thái một phân tích ở chỉ mục coi là ĐÃ XONG (cùng g6_quality_gate.TRANG_THAI_XONG)
 TRANG_THAI_XONG = ("DA_CHAY", "DA_KIEM")
+#: 23/12/2026 — SAP định trước là không chạy (chay_sap_g6.KHONG_CHAY_THEO_SAP): tái chạy phải ra cùng quyết định và
+#: cùng lý do
+KHONG_CHAY = "KHONG_CHAY_THEO_SAP"
 DUNG_SAI_TUONG_DOI = 1e-6
 DUNG_SAI_TUYET_DOI = 1e-12
 SO_LE_TOI_THIEU_LAM_TRON, SO_LE_TOI_DA_LAM_TRON = 3, 8
@@ -249,7 +252,7 @@ def doi_chieu_luot(d_goc: Path, d_moi: Path, cm_goc: dict, cm_moi: dict | None) 
     theo_id = {str(x.get("id")): x for x in (cm_moi or {}).get("phan_tich") or [] if isinstance(x, dict)}
     ket: list[dict] = []
     for x in cm_goc.get("phan_tich") or []:
-        if not isinstance(x, dict) or x.get("trang_thai") not in TRANG_THAI_XONG:
+        if not isinstance(x, dict) or x.get("trang_thai") not in (*TRANG_THAI_XONG, KHONG_CHAY):
             continue
         pid, gate = str(x.get("id")), str(x.get("gate") or "")
         muc: dict = {"id": pid, "vai": x.get("vai"), "gate": gate, "trang_thai_goc": x.get("trang_thai")}
@@ -259,6 +262,15 @@ def doi_chieu_luot(d_goc: Path, d_moi: Path, cm_goc: dict, cm_moi: dict | None) 
             ket.append(muc | {"trang_thai": "KHONG_DO_DUOC", "so_doi_chieu": 0, "so_lech": 0,
                               "ly_do": f"bản sao: {tt}" + (f" — {y.get('ly_do')}"[:300] if (y or {}).get("ly_do")
                                                            else "")})
+            continue
+        if x.get("trang_thai") == KHONG_CHAY:  # quyết định suy từ số đếm nằm trong lý do ⇒ so nguyên văn lý do
+            khac = [k for k in ("ma_khong_chay", "ly_do") if x.get(k) != y.get(k)]
+            p_goc = d_goc / f"{gate}_analysis_summary.json" if gate else None
+            tom_tat = ({"tep": p_goc.name, "sha256": _sha(p_goc)} if p_goc is not None and p_goc.is_file() else None)
+            ket.append(muc | {"trang_thai": "LECH" if khac else "KHOP", "tom_tat": tom_tat, "so_doi_chieu": 2,
+                              "so_lech": len(khac), "lech_lon_nhat": 0.0,
+                              "lech": [{"duong_dan": k, "goc": x.get(k), "tai_chay": y.get(k),
+                                        "ly_do": "quyết định không chạy khác nhau"} for k in khac]})
             continue
         dem = {"so_doi_chieu": 0, "so_lech": 0, "lech": [], "lech_lon_nhat": 0.0}
         tom_tat = None
@@ -274,6 +286,11 @@ def doi_chieu_luot(d_goc: Path, d_moi: Path, cm_goc: dict, cm_moi: dict | None) 
             dem = doi_chieu(a, b)
         # khối ước lượng của chỉ mục (bằng chứng thủ tục định tính không có tóm tắt ⇒ so cả chuỗi)
         dk = doi_chieu(x.get("uoc_luong"), y.get("uoc_luong"), so_chuoi=x.get("trang_thai") == "DA_KIEM")
+        if x.get("so_voi_goc") is not None or y.get("so_voi_goc") is not None:  # độ nhạy so với phân tích gốc (SAP §9)
+            ds = doi_chieu(x.get("so_voi_goc"), y.get("so_voi_goc"))
+            dk = {"so_doi_chieu": dk["so_doi_chieu"] + ds["so_doi_chieu"], "so_lech": dk["so_lech"] + ds["so_lech"],
+                  "lech": dk["lech"] + [dict(z, duong_dan="so_voi_goc." + z["duong_dan"]) for z in ds["lech"]],
+                  "lech_lon_nhat": max(dk["lech_lon_nhat"], ds["lech_lon_nhat"])}
         dem = {"so_doi_chieu": dem["so_doi_chieu"] + dk["so_doi_chieu"], "so_lech": dem["so_lech"] + dk["so_lech"],
                "lech": (dem["lech"] + [dict(z, duong_dan="uoc_luong." + z["duong_dan"]) for z in dk["lech"]])
                [:SO_LECH_GHI], "lech_lon_nhat": max(dem["lech_lon_nhat"], dk["lech_lon_nhat"])}
@@ -338,7 +355,7 @@ def _cac_tom_tat(d: Path, cm: dict) -> dict[str, str]:
     """{tên tệp tóm tắt: sha256} của mọi phân tích đã xong ở chỉ mục — để kiểm không ai sửa trong lúc tái chạy."""
     ra = {}
     for x in cm.get("phan_tich") or []:
-        if isinstance(x, dict) and x.get("trang_thai") in TRANG_THAI_XONG and x.get("gate"):
+        if isinstance(x, dict) and x.get("trang_thai") in (*TRANG_THAI_XONG, KHONG_CHAY) and x.get("gate"):
             p = d / f"{x['gate']}_analysis_summary.json"
             if p.is_file():
                 ra[p.name] = _sha(p)
@@ -434,7 +451,7 @@ def cham_bien_nhan(thu_muc: Path) -> tuple[bool | None, bool, str]:
     theo_id = {str(m.get("id")): m for m in bn.get("phan_tich") or [] if isinstance(m, dict)}
     cu, lech, chua, khop = [], [], [], []
     for x in cm.get("phan_tich") or []:
-        if not isinstance(x, dict) or x.get("trang_thai") not in TRANG_THAI_XONG:
+        if not isinstance(x, dict) or x.get("trang_thai") not in (*TRANG_THAI_XONG, KHONG_CHAY):
             continue
         pid = str(x.get("id"))
         m = theo_id.get(pid)

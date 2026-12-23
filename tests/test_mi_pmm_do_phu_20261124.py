@@ -153,7 +153,9 @@ def test_script_r_gan_bang_pmmboot_o_moi_khoi():
     """Mọi khối gán đa trị của script R (Bảng 5 và phân tích bổ sung thứ tự) dùng method «pmmboot» định nghĩa ở khối hàm
     dùng chung — không phải «pmm» mặc định của mice (tách đồng hạng theo thứ tự cố định, tham số không bootstrap)."""
     assert "mice.impute.pmmboot <- function(y, ry, x, wy = NULL, donors = 10L, ...)" in R.R_HAM_MO_HINH
-    assert 'method = "pmmboot", predictorMatrix = pred' in R.MAU_R and 'method = "pmm"' not in R.MAU_R
+    # 23/12/2026: mọi cột gán bằng «pmmboot», riêng biến phái sinh gán thụ động ("~I(.mi_td(…))")
+    assert 'pp_gan <- stats::setNames(rep("pmmboot", ncol(k)), names(k))' in R.MAU_R
+    assert "method = pp_gan, predictorMatrix = pred" in R.MAU_R and 'method = "pmm"' not in R.MAU_R
     bo_sung = R.kich_ban_bo_sung("thu_tu")
     assert '"pmmboot", ""), cot_gan)' in bo_sung and "mice.impute.pmmboot" in bo_sung and '"pmm", ""' not in bo_sung
 
