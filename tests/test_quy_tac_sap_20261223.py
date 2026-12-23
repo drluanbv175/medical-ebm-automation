@@ -390,7 +390,7 @@ def test_mau_so_nho_chi_bao_so_nguoi(n, chi_dem, mo_ta):
     kq = RSA.ty_le_wilson_cum(df, "y", mau_so_toi_thieu=10, mau_so_mo_ta=30)
     khau = P.ty_le_khau(df.dropna(), [{"nhan": "k", "su_kien": "y == 1", "mau_so": "du == 1"},
                                       {"nhan": "ngoai", "su_kien": "y == 1", "mau_so": "tat_ca", "ap_nguong": False}],
-                        lambda b: df.dropna()["y"].eq(1) if "==" in b else pd.Series(True, index=df.dropna().index),
+                        lambda b: df.dropna()["y"].eq(1) if b == "y == 1" else pd.Series(True, index=df.dropna().index),
                         10, 30)
     for x in (kq, khau[0]):
         assert bool(x.get("chi_dem")) is chi_dem and bool(x.get("chi_mo_ta")) is mo_ta
@@ -662,6 +662,12 @@ def _phan_tich() -> list[dict]:
                 sap_neo="ĐN3")]
 
 
+P5_TRON = P5 + """
+- Mô hình chỉ được chạy khi nhóm kết cục ít người hơn có từ 60 người. Nếu EPV < 10, giảm tham số theo thứ tự.
+- Biến thiếu trên 50% không vào mô hình. Mức có dưới 10 người được gộp.
+- Mẫu số dưới 10 người thì chỉ báo n/N; từ 10 đến dưới 30 người thì chỉ diễn giải mô tả."""
+
+
 def _de_tai_tron(goc: Path, so_kc: int) -> Path:
     d = _de_tai(goc)
     df = _df_chon(it=so_kc).drop(columns=["g", "np"])
@@ -679,8 +685,8 @@ def _de_tai_tron(goc: Path, so_kc: int) -> Path:
         w = csv.writer(f)
         w.writerow(COT_TD)
         w.writerows([c, "f", "text", c, "", "", "", ""] for c in df.columns)
-    (d / "G4_A5_SAP_FINAL_BS.md").write_text(SAP.replace(P6, "- **Chiến lược:** gán đa trị, m = 5."),
-                                              encoding="utf-8", newline="\n")
+    (d / "G4_A5_SAP_FINAL_BS.md").write_text(
+        SAP.replace(P5, P5_TRON).replace(P6, "- **Chiến lược:** gán đa trị, m = 5."), encoding="utf-8", newline="\n")
     _so_cai_g4_thu.ghi(d)
     _dac_ta(d, _phan_tich())
     return d
