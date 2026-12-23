@@ -126,3 +126,28 @@ def test_suy_tim_bo_may_trung_r_nhung_khong_ra_so_bai(kq):
     assert _theo(k)["TRUNG"] == {"hr_tuoi"}
     assert Counter(d["trang_thai"] for d in k["dong"]) == {"TRUNG": 1, "LECH_CHUA_RO": 12}
     assert k["ket"] == "KHONG_DAT"
+
+
+# ───────────────────────────── bệnh chứng ─────────────────────────────
+
+
+def test_sinh_non_trung_r_va_lech_do_bai_cat_duoi(kq):
+    k = kq("benh_chung_sinh_non_vn")
+    r = D.khai_tep()["benh_chung_sinh_non_vn"]["r_tham_chieu"]["gia_tri"]
+    assert len(r) == 10 and k["tong"] == 10
+    for d in k["dong"]:
+        for he, ref in zip([d["he"]["gia_tri"], *d["he"]["ktc"]], r[d["ma"][3:]]):
+            assert abs(he - ref) <= 0.00051, (d["ma"], he, ref)
+    theo = _theo(k)
+    assert theo["TRUNG"] == {"or_nong_dan", "or_tien_su_sinh_non"} and set(theo) == {"TRUNG", "LECH_CHUNG_MINH_SAU"}
+    assert k["ket"] == "DAT"
+    assert all("cắt đuôi khớp 30/30" in d["bang_chung"] for d in k["dong"] if d["trang_thai"] != "TRUNG")
+
+
+def test_cat_duoi_sai_mot_so_thi_bo_ca_phep_chung_minh():
+    """Đổi một người trong dữ liệu ⇒ cắt đuôi không còn khớp trọn 30 số ⇒ mọi ô lệch quay về CHƯA RÕ."""
+    bo = "benh_chung_sinh_non_vn"
+    df = D.doc(bo).copy()
+    df.loc[0, "thuoc_la_thu_dong"] = 1 - df.loc[0, "thuoc_la_thu_dong"]
+    k = D.chay(bo, df)
+    assert k["dem"]["LECH_CHUNG_MINH_SAU"] == 0 and k["ket"] == "KHONG_DAT"

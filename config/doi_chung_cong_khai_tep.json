@@ -109,6 +109,93 @@
      ]
     }
    }
+  },
+  "benh_chung_sinh_non_vn": {
+   "tep_goc": [
+    {
+     "ten": "pone.0240289.s002.sav",
+     "byte": 31997,
+     "sha256": "d5272ac22b990a3072ab5b86cd57a20d2724b52db67b37ab84b347b76fc00ce2",
+     "url": "https://journals.plos.org/plosone/article/file?type=supplementary&id=10.1371/journal.pone.0240289.s002"
+    }
+   ],
+   "dan_xuat": {
+    "tep": "benh_chung_sinh_non_vn.csv",
+    "sha256": "f67c54687bbdcbeaec86cb7ebf92242379fc69f84916b4f5525eb27d044242af",
+    "so_dong": 576,
+    "cot": {
+     "sinh_non": "Ca sinh non (1) hay chứng (0) — preterm_cat",
+     "tuoi": "Tuổi mẹ (năm) — maternal_age",
+     "bmi": "BMI (kg/m²)",
+     "nong_dan": "Nghề nông dân — occu_cat",
+     "tieu_hoc": "Học vấn tiểu học trở xuống = 1 − edu_cat",
+     "da_sinh": "Đã từng sinh — parity_cat",
+     "kham_thai_tu_4": "Khám thai từ 4 lần — ANC_cat",
+     "tien_su_sinh_non": "preterm_history",
+     "ra_mau": "Ra máu trong thai kỳ — bleeding",
+     "tien_san_giat": "eclampsia",
+     "thuoc_la_thu_dong": "Hít khói thuốc thụ động — SHS_cat"
+    }
+   },
+   "ghi_chu_du_lieu": [
+    "Mã hoá xác định bằng số đếm ca/chứng của Bảng 1–2, không bằng OR."
+   ],
+   "r_tham_chieu": {
+    "lenh": "stats::glm(sinh_non ~ ., binomial), khoảng tin cậy Wald",
+    "phien_ban": "R 4.6.2",
+    "gia_tri": {
+     "tuoi": [
+      1.048364,
+      1.008828,
+      1.089448
+     ],
+     "bmi": [
+      1.04604,
+      0.993329,
+      1.101548
+     ],
+     "nong_dan": [
+      1.031988,
+      0.661435,
+      1.610135
+     ],
+     "tieu_hoc": [
+      1.42725,
+      0.886853,
+      2.296932
+     ],
+     "da_sinh": [
+      0.484576,
+      0.306976,
+      0.764928
+     ],
+     "kham_thai_tu_4": [
+      0.531622,
+      0.354732,
+      0.79672
+     ],
+     "tien_su_sinh_non": [
+      10.406342,
+      4.115014,
+      26.316303
+     ],
+     "ra_mau": [
+      22.669349,
+      5.25693,
+      97.756554
+     ],
+     "tien_san_giat": [
+      9.552401,
+      2.809461,
+      32.478954
+     ],
+     "thuoc_la_thu_dong": [
+      1.926107,
+      1.317284,
+      2.816318
+     ]
+    }
+   }
   }
  }
 }

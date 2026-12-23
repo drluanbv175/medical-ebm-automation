@@ -225,6 +225,76 @@ def _chay_suy_tim(df) -> Dict[str, Dict[str, Any]]:
 DUNG["thuan_tap_suy_tim"], CHAY["thuan_tap_suy_tim"] = _dung_suy_tim, _chay_suy_tim
 
 
+# ───────────────────────────── bệnh chứng ─────────────────────────────
+LOGIT_BIEN = ("tuoi", "bmi", "nong_dan", "tieu_hoc", "da_sinh", "kham_thai_tu_4", "tien_su_sinh_non", "ra_mau",
+              "tien_san_giat", "thuoc_la_thu_dong")
+#: Bảng 2 in «9.55 (2.80–32.4)»: cận trên của tiền sản giật chỉ có MỘT số lẻ, khác hai số còn lại của dòng
+SO_LE_IN_RIENG = {("or_tien_san_giat", 2): 1}
+
+
+def _dung_sinh_non(goc: Path):
+    """Đọc .sav bằng R (gói foreign): Python của dự án không có bộ đọc SPSS. Tham chiếu theo Bảng 2 của bài."""
+    import io  # noqa: PLC0415
+    import subprocess  # noqa: PLC0415
+
+    import pandas as pd  # noqa: PLC0415
+    from cau_noi_spss import tim_rscript  # noqa: PLC0415
+
+    rs = tim_rscript()
+    if not rs:
+        raise LoiDuLieu("cần Rscript để đọc tệp .sav gốc")
+    ma = ('a <- commandArgs(TRUE); suppressWarnings(d <- foreign::read.spss(a[1], to.data.frame = TRUE, '
+          'use.value.labels = FALSE)); write.csv(d, stdout(), row.names = FALSE, na = "")')
+    kq = subprocess.run([rs, "--vanilla", "-e", ma, str(goc / "pone.0240289.s002.sav")], capture_output=True,
+                        text=True, encoding="utf-8", timeout=120)
+    if kq.returncode:
+        raise LoiDuLieu(f"R không đọc được tệp .sav: {kq.stderr[-300:]}")
+    g = pd.read_csv(io.StringIO(kq.stdout))
+    df = pd.DataFrame({
+        "sinh_non": g["preterm_cat"], "tuoi": g["maternal_age"], "bmi": g["BMI"].round(10), "nong_dan": g["occu_cat"],
+        "tieu_hoc": 1 - g["edu_cat"], "da_sinh": g["parity_cat"], "kham_thai_tu_4": g["ANC_cat"],
+        "tien_su_sinh_non": g["preterm_history"], "ra_mau": g["bleeding"], "tien_san_giat": g["eclampsia"],
+        "thuoc_la_thu_dong": g["SHS_cat"]})
+    nguyen = [c for c in df.columns if c != "bmi"]
+    return df.astype({c: int for c in nguyen})
+
+
+def _chay_sinh_non(df) -> Dict[str, Dict[str, Any]]:
+    import run_stats_analysis as G  # noqa: PLC0415
+
+    nhom = "thuoc_la_thu_dong"
+    k = G.multivariate_model(df, "sinh_non", nhom, [b for b in LOGIT_BIEN if b != nhom], "binary")
+    return {f"or_{r['variable']}": {"gia_tri": r["OR_adj"], "ktc": r["CI_95"], "n": len(df)}
+            for r in k.get("results", [])}
+
+
+def nguyen_nhan_sau_sinh_non(df, he) -> Dict[str, Dict[str, Any]]:
+    """Bài CẮT ĐUÔI thay vì làm tròn. Chứng minh: mọi con số của Bảng 2 (10 OR, 20 cận KTC) đều bằng số của hệ bỏ chữ
+    số thừa; chỉ một số không khớp là phép chứng minh đổ và mọi ô lệch quay về CHƯA RÕ. Phát hiện SAU khi thấy kết quả.
+
+    Dùng `du_bao` (cùng hồi quy logistic, không làm tròn) vì cắt đuôi phải xét trên số đủ chữ số."""
+    import phan_tich_thiet_ke_dac_thu as T  # noqa: PLC0415
+
+    du = {h["bien"]: [h["or"], *h["ci_95"]]
+          for h in T.du_bao(df.to_dict("records"), "sinh_non", list(LOGIT_BIEN))["he_so"]}
+    cat = tron = tong = 0
+    for u in dang_ky()["benh_chung_sinh_non_vn"]["uoc_luong"]:
+        for i, (x, bai) in enumerate(zip(du[u["ma"][3:]], [u["gia_tri"], *u["ktc"]])):
+            le = SO_LE_IN_RIENG.get((u["ma"], i), u["so_le"])
+            tong += 1
+            cat += abs(cat_duoi(x, le) - bai) < 1e-9
+            tron += khop(x, bai, le)
+    if cat != tong:
+        return {}
+    bc = f"cắt đuôi khớp {cat}/{tong} con số của Bảng 2, làm tròn chỉ khớp {tron}/{tong}"
+    return {ma: {"ly_do": "bài in số cắt đuôi, không làm tròn", "bang_chung": bc, "phan": ["gia_tri", "ktc"]}
+            for ma in he}
+
+
+DUNG["benh_chung_sinh_non_vn"], CHAY["benh_chung_sinh_non_vn"] = _dung_sinh_non, _chay_sinh_non
+CHUNG_MINH["benh_chung_sinh_non_vn"] = nguyen_nhan_sau_sinh_non
+
+
 # ───────────────────────────── dòng lệnh ─────────────────────────────
 def main(argv: Optional[List[str]] = None) -> int:
     if hasattr(sys.stdout, "reconfigure"):

@@ -40,6 +40,22 @@
    "cu": "b, [c for c in COX_BIEN if c != b])",
    "moi": "b, [c for c in COX_BIEN[:9] if c != b])",
    "test": "tests/test_doi_chung_da_thiet_ke_20261223.py"
+  },
+  {
+   "ma": "DCTK-CAT-DUOI",
+   "chot": "[đối chứng 23/12] nhận nguyên nhân «cắt đuôi» khi không phải mọi con số đều khớp ⇒ đỏ",
+   "tep": "tools/doi_chung_da_thiet_ke.py",
+   "cu": "    if cat != tong:",
+   "moi": "    if cat == 0:",
+   "test": "tests/test_doi_chung_da_thiet_ke_20261223.py"
+  },
+  {
+   "ma": "DCTK-LOGIT-NHOM",
+   "chot": "[đối chứng 23/12] mô hình bệnh chứng thiếu hiệp biến tiền sử sinh non ⇒ đỏ",
+   "tep": "tools/doi_chung_da_thiet_ke.py",
+   "cu": "[b for b in LOGIT_BIEN if b != nhom], \"binary\")",
+   "moi": "[b for b in LOGIT_BIEN if b not in (nhom, \"tien_su_sinh_non\")], \"binary\")",
+   "test": "tests/test_doi_chung_da_thiet_ke_20261223.py"
   }
  ]
 }
