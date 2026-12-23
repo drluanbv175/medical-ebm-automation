@@ -863,6 +863,20 @@
     "tong:kiem_chung": "lệch chỉ được chấp nhận ở ô đã chứng minh nguyên nhân"
    }
   },
+  "doi_chung_da_thiet_ke.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "phan-tich-thong-ke",
+   "cong": ["G6"],
+   "nhiem_vu": ["G6-T1"],
+   "viec": "đối chứng công khai theo thiết kế — chạy hàm G6 trên dữ liệu thật đã công bố của từng thiết kế, so với ước lượng đăng ký trước",
+   "nguoi_dung_phu": [],
+   "nguoi_kiem": [],
+   "chot_kiem": ["tests/test_doi_chung_da_thiet_ke_20261223.py", "tests/test_doi_chung_dang_ky_truoc_20261223.py"],
+   "nguyen_tac": {
+    "nt:tai_lap": "tìm lại ước lượng đã công bố từ dữ liệu gốc trong sai số làm tròn",
+    "tong:kiem_chung": "nguyên nhân lệch khai trước khi mở dữ liệu, hoặc chứng minh được trên dữ liệu; còn lại báo chưa rõ"
+   }
+  },
   "dot_chuan.py": {
    "pham_vi": "nghien_cuu",
    "chu": "dieu-phoi-nghien-cuu",

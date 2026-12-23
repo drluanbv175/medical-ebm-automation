@@ -110,6 +110,7 @@
   "tests/test_doi_chieu_nguon_g0_20261216.py::test_lay_tom_tat_nhan_bai_khong_tom_tat_nhung_tu_choi_ban_ghi_rong": 1.0,
   "tests/test_doi_chieu_nguon_g0_20261216.py::test_tu_khai_cua_bai_bao_khong_phai_tu_bao_cao": 1.0,
   "tests/test_doi_chieu_so_muc_tieu_chi_20261212.py": 1.0,
+  "tests/test_doi_chung_da_thiet_ke_20261223.py": 5.1,
   "tests/test_dong_thuan_g6_20261206.py": 3.3,
   "tests/test_dot_bien_song_song_20261216.py": 12.5,
   "tests/test_dot_chuan_20261216.py": 1.0,

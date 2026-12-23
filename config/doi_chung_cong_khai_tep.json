@@ -1,0 +1,479 @@
+{
+ "_mo_ta": "Tệp dữ liệu của các bộ đối chứng công khai (23/12/2026). Tệp gốc KHÔNG vào git: tải lại từ `url` vào THƯ_MỤC/<bộ>/<tên>, kiểm số byte và SHA-256, rồi `python tools/doi_chung_da_thiet_ke.py --dan-xuat THƯ_MỤC` dựng lại CSV và so băm. CSV dẫn xuất chỉ giữ cột cần cho mô hình, bỏ mã người và mọi cột khác. Giấy phép và nguồn từng bộ: config/doi_chung_cong_khai_dang_ky.json. Cần bác sĩ kiểm chứng.",
+ "ngay_tai": "2026-12-23",
+ "bo": {
+  "thuan_tap_suy_tim": {
+   "tep_goc": [
+    {
+     "ten": "S1 Data.csv",
+     "byte": 12486,
+     "sha256": "e00ec2fdf5738290e045527592727837de7d2ebcb895c522295f325b8c74cdfe",
+     "url": "https://ndownloader.figshare.com/files/8937223"
+    }
+   ],
+   "dan_xuat": {
+    "tep": "thuan_tap_suy_tim.csv",
+    "sha256": "2ae8239cbbe394c9a139b9fffdf0d7043336eed1e8a736ac35f36b44b6b50043",
+    "so_dong": 299,
+    "cot": {
+     "theo_doi_ngay": "Thời gian theo dõi (ngày) — TIME",
+     "tu_vong": "Tử vong (1) hay kiểm duyệt (0) — Event",
+     "tuoi": "Tuổi (năm) — Age",
+     "gioi": "Giới, mã của tác giả — Gender",
+     "ef_30_45": "Phân suất tống máu > 30 và ≤ 45 (tham chiếu ≤ 30)",
+     "ef_tren_45": "Phân suất tống máu > 45",
+     "hut_thuoc": "Smoking",
+     "dai_thao_duong": "Diabetes",
+     "tang_huyet_ap": "BP",
+     "creatinin": "Creatinin > 1,5 mg/dL",
+     "natri": "Natri máu, liên tục — Sodium",
+     "log_cpk": "Logarit tự nhiên của CPK",
+     "thieu_mau": "Anaemia",
+     "tieu_cau_q1": "Tiểu cầu ≤ tứ phân vị 1",
+     "tieu_cau_q3": "Tiểu cầu ≥ tứ phân vị 3"
+    }
+   },
+   "ghi_chu_du_lieu": [
+    "Bài tự mâu thuẫn: Bảng 1 ghi 54 ca tử vong có thiếu máu và 40 ca có tăng huyết áp; tệp công khai và tổng Bảng 3 đều là 46 và 39.",
+    "Bảng 3 dùng ngưỡng EF ≥ 45, mục Phương pháp ghi > 45.",
+    "Đã thử 560 cách mã hoá bằng R survival 23/12/2026: nhiều nhất 2/13 HR trùng số bài. Bộ máy trùng R coxph ở cả 13 HR ⇒ lệch không do bộ máy, nguyên nhân trong bài CHƯA RÕ."
+   ],
+   "r_tham_chieu": {
+    "lenh": "survival::coxph(Surv(theo_doi_ngay, tu_vong) ~ ., ties = \"efron\")",
+    "phien_ban": "R 4.6.2",
+    "gia_tri": {
+     "tuoi": [
+      1.046955,
+      1.027555,
+      1.066721
+     ],
+     "gioi": [
+      0.828675,
+      0.515138,
+      1.333044
+     ],
+     "ef_30_45": [
+      0.378631,
+      0.233363,
+      0.614326
+     ],
+     "ef_tren_45": [
+      0.463093,
+      0.244306,
+      0.877811
+     ],
+     "hut_thuoc": [
+      1.133564,
+      0.699333,
+      1.837418
+     ],
+     "dai_thao_duong": [
+      1.220817,
+      0.787303,
+      1.89304
+     ],
+     "tang_huyet_ap": [
+      1.6323,
+      1.068469,
+      2.493663
+     ],
+     "creatinin": [
+      2.2264,
+      1.398282,
+      3.544963
+     ],
+     "natri": [
+      0.957516,
+      0.914852,
+      1.002171
+     ],
+     "log_cpk": [
+      1.103206,
+      0.900495,
+      1.35155
+     ],
+     "thieu_mau": [
+      1.322618,
+      0.86021,
+      2.033594
+     ],
+     "tieu_cau_q1": [
+      1.403843,
+      0.853814,
+      2.308204
+     ],
+     "tieu_cau_q3": [
+      1.193837,
+      0.705669,
+      2.019713
+     ]
+    }
+   }
+  },
+  "benh_chung_sinh_non_vn": {
+   "tep_goc": [
+    {
+     "ten": "pone.0240289.s002.sav",
+     "byte": 31997,
+     "sha256": "d5272ac22b990a3072ab5b86cd57a20d2724b52db67b37ab84b347b76fc00ce2",
+     "url": "https://journals.plos.org/plosone/article/file?type=supplementary&id=10.1371/journal.pone.0240289.s002"
+    }
+   ],
+   "dan_xuat": {
+    "tep": "benh_chung_sinh_non_vn.csv",
+    "sha256": "f67c54687bbdcbeaec86cb7ebf92242379fc69f84916b4f5525eb27d044242af",
+    "so_dong": 576,
+    "cot": {
+     "sinh_non": "Ca sinh non (1) hay chứng (0) — preterm_cat",
+     "tuoi": "Tuổi mẹ (năm) — maternal_age",
+     "bmi": "BMI (kg/m²)",
+     "nong_dan": "Nghề nông dân — occu_cat",
+     "tieu_hoc": "Học vấn tiểu học trở xuống = 1 − edu_cat",
+     "da_sinh": "Đã từng sinh — parity_cat",
+     "kham_thai_tu_4": "Khám thai từ 4 lần — ANC_cat",
+     "tien_su_sinh_non": "preterm_history",
+     "ra_mau": "Ra máu trong thai kỳ — bleeding",
+     "tien_san_giat": "eclampsia",
+     "thuoc_la_thu_dong": "Hít khói thuốc thụ động — SHS_cat"
+    }
+   },
+   "ghi_chu_du_lieu": [
+    "Mã hoá xác định bằng số đếm ca/chứng của Bảng 1–2, không bằng OR."
+   ],
+   "r_tham_chieu": {
+    "lenh": "stats::glm(sinh_non ~ ., binomial), khoảng tin cậy Wald",
+    "phien_ban": "R 4.6.2",
+    "gia_tri": {
+     "tuoi": [
+      1.048364,
+      1.008828,
+      1.089448
+     ],
+     "bmi": [
+      1.04604,
+      0.993329,
+      1.101548
+     ],
+     "nong_dan": [
+      1.031988,
+      0.661435,
+      1.610135
+     ],
+     "tieu_hoc": [
+      1.42725,
+      0.886853,
+      2.296932
+     ],
+     "da_sinh": [
+      0.484576,
+      0.306976,
+      0.764928
+     ],
+     "kham_thai_tu_4": [
+      0.531622,
+      0.354732,
+      0.79672
+     ],
+     "tien_su_sinh_non": [
+      10.406342,
+      4.115014,
+      26.316303
+     ],
+     "ra_mau": [
+      22.669349,
+      5.25693,
+      97.756554
+     ],
+     "tien_san_giat": [
+      9.552401,
+      2.809461,
+      32.478954
+     ],
+     "thuoc_la_thu_dong": [
+      1.926107,
+      1.317284,
+      2.816318
+     ]
+    }
+   }
+  },
+  "chan_doan_ai_viem_phoi": {
+   "khong_chay_duoc": "tệp công khai chỉ có 212 ca bệnh và một cột điểm, không có 212 người bình thường; bộ máy từ chối tính AUC khi thiếu một nhóm",
+   "tep_goc": [
+    {
+     "ten": "pone.0249399.s001.xlsx",
+     "byte": 28515,
+     "sha256": "ba4a07dc40228ebb8ac024404df2ee5b0c2bc00e7c4fc546ac4d4f1de917c39b",
+     "url": "https://journals.plos.org/plosone/article/file?type=supplementary&id=10.1371/journal.pone.0249399.s001"
+    }
+   ],
+   "ghi_chu_du_lieu": [
+    "Đếm tay trên tệp gốc: 204/212 ca có điểm ≥ 0,5 ⇒ 0,962, trùng độ nhạy mô hình ghép 1 + 4 của Bảng 4. Không tính là đối chứng bộ máy."
+   ]
+  },
+  "rct_rapit": {
+   "khong_chay_duoc": "tệp công khai có 377 người và 62 cột ban đầu, không có biến kết cục nào",
+   "tep_goc": [
+    {
+     "ten": "RapIT_Track1_Clean.csv",
+     "byte": 173302,
+     "sha256": "26c4afaa84f7f5d9a8c9aaed1725b5f04e6f49e156a568d1fa138ed267adaa11",
+     "url": "https://zenodo.org/records/4342199/files/RapIT_Track1_Clean.csv?download=1"
+    },
+    {
+     "ten": "Track1_README_Clean.csv",
+     "byte": 8292,
+     "sha256": "409148515a49b43ddb46eebd036b5e51f30145645693e9d0ad2f6b3e555c2d41",
+     "url": "https://zenodo.org/records/4342199/files/Track1_README_Clean.csv?download=1"
+    }
+   ],
+   "ghi_chu_du_lieu": [
+    "Biến dừng ở tuyển chọn, từ chối và rút khỏi nghiên cứu; không có ngày khởi trị, tải lượng virus hay tình trạng ở tháng thứ 10."
+   ]
+  },
+  "chan_doan_dengue": {
+   "tep_goc": [
+    {
+     "ten": "Dengue_F1000.xlsx",
+     "byte": 37126,
+     "sha256": "73f5b9ad4f07986ba3f068c484c3845727f18d4cab4be701b22de140e3a7c987",
+     "url": "https://zenodo.org/records/7849891/files/Dengue_F1000.xlsx?download=1"
+    }
+   ],
+   "dan_xuat": {
+    "tep": "chan_doan_dengue.csv",
+    "sha256": "e5c018444016048624838a027d1cb2f05352efc37401a00b0c11cfc554fccb60",
+    "so_dong": 150,
+    "cot": {
+     "nang": "Sốt xuất huyết nặng — Severe_Dengue",
+     "hct": "Hct_Rise",
+     "co_truong_tran_dich": "Ascite_Efusion",
+     "tut_hatt_tu_the": "Postural SBPFall >10.33%",
+     "gan_to": "Hepatomegaly",
+     "li_bi": "Lethargy",
+     "non_keo_dai": "Severe Vomiting",
+     "dau_bung": "Severe Abdominal pain",
+     "xuat_huyet_niem_mac": "Mucosal Bleeding"
+    }
+   },
+   "ghi_chu_du_lieu": [
+    "README của tác giả có địa chỉ liên hệ cá nhân nên không chép vào git; tên cột đọc từ chính tệp dữ liệu."
+   ]
+  },
+  "du_bao_pacd": {
+   "tep_goc": [
+    {
+     "ten": "Koch_PACD_SPI_v7.dta",
+     "byte": 256919,
+     "sha256": "7b2b0f00b3e02e42e788a0e7be4863ff1d09a5987c9bdfbd272f7e47cfc6b90b",
+     "url": "https://zenodo.org/records/4941575/files/Koch_PACD_SPI_v7.dta?download=1"
+    }
+   ],
+   "dan_xuat": {
+    "tep": "du_bao_pacd.csv",
+    "sha256": "9a0fe9384d9a15cf3d252329cc582f8729d57d3bdf5390bc25fccb43a5630736",
+    "so_dong": 1744,
+    "cot": {
+     "than_kinh": "Khoa thần kinh (1) hay nội khoa (0) — discipline",
+     "toi_co_so_cham_soc": "Xuất viện tới cơ sở chăm sóc sau cấp tính (1) hay về nhà (0) — discharge_location_endpoint",
+     "pacd": "Điểm PACD ngày 1",
+     "spi": "Điểm SPI"
+    }
+   },
+   "ghi_chu_du_lieu": [
+    "Bài ghi hiệu chỉnh lạc quan mọi chỉ số bằng bootstrap 1.000 lần (Harrell). Bộ máy tính theo cách đó cho mô hình ghép: nội khoa 0,834 (Kết quả của bài 0,833), thần kinh 0,793 (bài 0,778). Không trùng cả hai nhóm nên KHÔNG nhận làm nguyên nhân.",
+    "Trung vị PACD, SPI và độ nhạy/độ đặc hiệu ở ngưỡng PACD ≥ 8 của tệp khớp bài ⇒ quần thể xác định đúng."
+   ],
+   "r_tham_chieu": {
+    "lenh": "stats::glm(toi_co_so_cham_soc ~ pacd + spi, binomial) ở nhóm nội khoa, khoảng tin cậy Wald",
+    "phien_ban": "R 4.6.2",
+    "gia_tri": {
+     "pacd": [
+      1.086722,
+      1.043837,
+      1.131369
+     ],
+     "spi": [
+      0.896864,
+      0.871192,
+      0.923291
+     ]
+    }
+   }
+  },
+  "gop_polyphenol": {
+   "tep_goc": [
+    {
+     "ten": "stata.csv",
+     "byte": 480,
+     "sha256": "faad5d525b5aae29996833928884fae072c2e6d75634198f8cd9aebd3dbe5dcb",
+     "url": "https://zenodo.org/records/7414007/files/stata.csv?download=1"
+    }
+   ],
+   "dan_xuat": {
+    "tep": "gop_polyphenol.csv",
+    "sha256": "93ab74b34192a7b35ce33df7ba19b6c30ee0da0bdb94a8a554c9ad9019396973",
+    "so_dong": 12,
+    "cot": {
+     "nghien_cuu": "Tên nghiên cứu gốc đã công bố — Author",
+     "nhom": "Phân nhóm theo so sánh của Hình 4",
+     "bien_co_can_thiep": "Số tiệt trừ thành công, nhánh polyphenol — EN(TG)",
+     "n_can_thiep": "TN(TG)",
+     "bien_co_chung": "Số tiệt trừ thành công, nhánh chứng — EN(CG)",
+     "n_chung": "TN(CG)"
+    }
+   },
+   "ghi_chu_du_lieu": [
+    "Phân nhóm chép từ Hình 4 của bài; tệp công khai không có cột phân nhóm.",
+    "Ba tệp còn lại của bộ (chi tiết nghiên cứu, đặc điểm, README) không dùng cho phép so."
+   ]
+  },
+  "rct_prospect": {
+   "tep_goc": [
+    {
+     "ten": "2021-01-08_prospect.csv",
+     "byte": 128860,
+     "sha256": "804c6e9b31f96a838fa077c0c775a05a6e10882bcb6ca031bf1dfa231a3f9b57",
+     "url": "https://zenodo.org/records/5259372/files/2021-01-08_prospect.csv?download=1"
+    },
+    {
+     "ten": "README_prospect.rtf",
+     "byte": 6590,
+     "sha256": "afd75a9f37c6309c39337860903634b6306ff3c110ff7efc6454d166e4a1044d",
+     "url": "https://zenodo.org/records/5259372/files/README_prospect.rtf?download=1"
+    }
+   ],
+   "dan_xuat": {
+    "tep": "rct_prospect.csv",
+    "sha256": "a08ddbf60efa272c14324151065f6e0c5eab46cf624b7fe259e0c93c5dba17a3",
+    "so_dong": 1462,
+    "cot": {
+     "nhanh": "0 chăm sóc chuẩn · 1 xét nghiệm HIV · 2 HIV kèm X-quang có máy đọc — group",
+     "theo_doi_ngay": "Ngày tới khởi trị lao hoặc kiểm duyệt (tối đa 56)",
+     "khoi_tri_lao": "Khởi trị lao trong 56 ngày",
+     "lao_chua_phat_hien": "Lao có bằng chứng vi sinh chưa phát hiện/chưa trị ở ngày 56; trống = không đánh giá được",
+     "hiv_chua_phat_hien": "HIV chưa phát hiện/chưa trị ở ngày 56",
+     "tu_vong": "Tử vong trong thời gian theo dõi"
+    }
+   },
+   "ghi_chu_du_lieu": [
+    "R 4.6.2 survival::coxph: mô hình chung ba nhánh kiểu Breslow ra 1,511 (0,494–4,617), 1,893 (0,803–4,465), 2,859 (1,039–7,867); kiểu Efron hoặc khớp từng cặp thì không ra đủ chín số của bài."
+   ]
+  },
+  "du_bao_me_sang": {
+   "tep_goc": [
+    {
+     "ten": "delirium_data_300.xlsx",
+     "byte": 83443,
+     "sha256": "efc6749a34edc77479b2f5aa1d27fbf1247ed2e74e342f55c6a9e068a2755a31",
+     "url": "https://zenodo.org/records/4941022/files/delirium_data_300.xlsx?download=1"
+    }
+   ],
+   "dan_xuat": {
+    "tep": "du_bao_me_sang.csv",
+    "sha256": "c70646086b4df5f0ac9a03985e3974d258dea8035f8894413933f6125f134718",
+    "so_dong": 300,
+    "cot": {
+     "me_sang": "Mê sảng sau mổ (1) hay không (0) — Delirium",
+     "hon_me": "Tiền sử hôn mê của bài — cột Cognitive impairment của tệp",
+     "tang_huyet_ap": "History of hypertension",
+     "dai_thao_duong": "History of diabetes",
+     "toan_kiem": "Điểm rối loạn toan kiềm APACHE III — Acid-base imbalance",
+     "possum": "Điểm POSSUM"
+    }
+   },
+   "ghi_chu_du_lieu": [
+    "Tệp có 82 ca mê sảng, bài ghi 81. Bỏ một trong ba bản ghi giống hệt nhau ở sáu cột trên thì cả 15 số của Bảng 3 trùng tới ba số lẻ; hai trong ba bản ghi đó trùng nhau ở mọi cột của tệp.",
+    "Tệp có bốn cặp bản ghi trùng nhau ở mọi cột. Không biết tác giả đã bỏ bản ghi nào, nên phép đối chứng vẫn chạy trên đủ 300 người và chỉ dùng phép bỏ một ca để chứng minh nguyên nhân lệch.",
+    "AUC 0,852 của bài trùng trên 300 người (0,85195); khi bớt một ca thì ra 0,8506. Vậy hệ số Bảng 3 và AUC của bài không cùng một tập người."
+   ]
+  },
+  "thuan_tap_ckd_route": {
+   "tep_goc": [
+    {
+     "ten": "ROUTE_proteinuria_dataset.xlsx",
+     "byte": 418552,
+     "sha256": "ba139b8300225f454d25f6e060784d05644940439033b9d247355bcf7b29776e",
+     "url": "https://zenodo.org/records/4995193/files/ROUTE_proteinuria_dataset.xlsx?download=1"
+    }
+   ],
+   "dan_xuat": {
+    "tep": "thuan_tap_ckd_route.csv",
+    "sha256": "06f33aefc50352da29bbd710ed076079fa5d9277a12800638bb0be1ba583a618",
+    "so_dong": 926,
+    "cot": {
+     "protein_nieu_binh_thuong": "Protein niệu bình thường (1) hay bất thường (0) — đảo cột proteinuria",
+     "tuoi": "age",
+     "gioi": "gender",
+     "tang_huyet_ap": "hypertension",
+     "dai_thao_duong": "diabetes",
+     "tim_mach_nen": "prevalence of CVD",
+     "hemoglobin": "Hb",
+     "albumin": "Alb",
+     "uc_he_renin": "use of RAASi",
+     "tien_trien_than": "CKD progression",
+     "ngay_tien_trien_than": "CKD progression_duration",
+     "tim_mach": "development of CVD",
+     "ngay_tim_mach": "development of CVD_duration",
+     "tu_vong": "death",
+     "ngay_tu_vong": "death_duration"
+    }
+   },
+   "ghi_chu_du_lieu": [
+    "Tệp còn 926 người đủ điều kiện, bài ghi 927; mười người theo dõi trên 6 tháng thiếu phân nhóm protein niệu. Mô hình 2 chạy trên 920 người đủ biến.",
+    "Đã thử bằng R survival 23/12/2026: kiểu Efron và Breslow; 1.536 tổ hợp hiệp biến của mô hình 2 (nhiều nhất 6/9 số trùng); thêm lần lượt từng người trong mười người thiếu nhóm (nhiều nhất 15/27 số trùng); phân nhóm bằng que thử hoặc UPCR; lấy mọi người trong tệp. Không cách nào ra đủ số bài. Bộ máy trùng R coxph ở cả 9 HR ⇒ lệch không do bộ máy, nguyên nhân CHƯA RÕ."
+   ],
+   "r_tham_chieu": {
+    "lenh": "survival::coxph(Surv(ngay_<kết cục>, <kết cục>) ~ protein_nieu_binh_thuong + hiệp biến của từng mô hình, ties = \"efron\")",
+    "phien_ban": "R 4.6.2",
+    "gia_tri": {
+     "tien_trien_than_tho": [
+      0.063924,
+      0.033898,
+      0.120548
+     ],
+     "tien_trien_than_mh1": [
+      0.073639,
+      0.038871,
+      0.139506
+     ],
+     "tien_trien_than_mh2": [
+      0.112936,
+      0.059023,
+      0.216094
+     ],
+     "tim_mach_tho": [
+      0.497177,
+      0.323643,
+      0.763758
+     ],
+     "tim_mach_mh1": [
+      0.516927,
+      0.333226,
+      0.801898
+     ],
+     "tim_mach_mh2": [
+      0.697348,
+      0.436669,
+      1.113644
+     ],
+     "tu_vong_tho": [
+      0.714436,
+      0.40666,
+      1.255151
+     ],
+     "tu_vong_mh1": [
+      0.589509,
+      0.331671,
+      1.047788
+     ],
+     "tu_vong_mh2": [
+      0.955321,
+      0.513415,
+      1.777584
+     ]
+    }
+   }
+  }
+ }
+}
