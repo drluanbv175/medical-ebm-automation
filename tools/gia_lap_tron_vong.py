@@ -2925,6 +2925,7 @@ class TronVong:
         import hashlib  # noqa: PLC0415
 
         import hinh_g6 as HG6  # noqa: PLC0415
+        import ve_bieu_do as VB  # noqa: PLC0415
 
         p = self.out / HG6.TEP_LUONG.format(study=self.study)
         if not p.is_file():
@@ -2955,6 +2956,9 @@ class TronVong:
         # tích» = khung − số khu vực phân tích
         n_st = int(((self.kb.get("bien_the") or {}).get("sinh_thai") or {}).get("n_khung") or 0)
         ctt_dau = self._dem_phan_mau_ctt(ten_nhanh, dt) if n_ctt else {}
+        # 23/12/2026: thử nghiệm ngẫu nhiên theo khuôn CONSORT — ba số của từng nhóm đếm từ dữ liệu đã khoá
+        dem_rct = self._dem_nhanh_rct(ten_nhanh, n_cuoi, dt)
+        cuoi.update({t: v["phan_tich"] for t, v in dem_rct.items()})
 
         def _dien(hop: List[Dict[str, str]], n_hop_cuoi: int, nhanh: str = "") -> int:
             """Điền ngược từ hộp chính cuối; trả n hộp chính ĐẦU của chuỗi."""
@@ -2978,6 +2982,13 @@ class TronVong:
                     ty = next((t for khoa, t in self._TY_LE_LOAI_LUONG if khoa in ten), 0.03)
                     k = min(cur, max(1, round(cur * ty * rng.uniform(0.8, 1.2))))
                     khong_nhan = k
+                elif r["loai"] == "ghi_nhan" and ten == VB.MAT_THEO_DOI_RCT.casefold():
+                    # 23/12/2026: người mất theo dõi vẫn ở tập phân tích ý định điều trị. Số lấy từ người THIẾU kết cục
+                    # chính trong dữ liệu khoá; đặc tả không khai cột kết cục (thời gian đến biến cố…) ⇒ số mô phỏng nhỏ
+                    mat = (dem_rct.get(nhanh) or {}).get("mat")
+                    k = min(cur, max(1, round(cur * 0.05 * rng.uniform(0.8, 1.2))) if mat is None else mat)
+                elif r["loai"] == "loai" and ten == VB.LOAI_PHAN_TICH_RCT.casefold() and nhanh in dem_rct:
+                    k = dem_rct[nhanh]["loai"]
                 elif r["loai"] == "ghi_nhan":
                     # 06/12/2026 (đo lặp): bỏ cuộc trước lần đo cuối — ĐẾM TỪ DỮ LIỆU KHOÁ (người thiếu lần đo cuối,
                     # theo nhóm như `_chia_nhanh_luong`: nhánh đầu = giá trị 1); KHÔNG cộng vào luồng (vẫn phân tích).
@@ -3005,6 +3016,9 @@ class TronVong:
                 if ly and its and r.get("nhanh") in its:
                     # điểm loại của ITS đếm từ dữ liệu = điểm THIẾU kết cục ⇒ cả vào lý do đầu (thiếu dữ liệu nguồn)
                     r["ly_do"] = "; ".join(f"{a}: {k if i == 0 else 0}" for i, a in enumerate(ly))
+                elif ly and r["loai"] == "loai" and nhanh in dem_rct and ten == VB.LOAI_PHAN_TICH_RCT.casefold():
+                    thieu = min(k, dem_rct[nhanh]["mat"] or 0)   # lý do đầu của khuôn: thiếu kết cục chính
+                    r["ly_do"] = "; ".join(f"{a}: {b}" for a, b in zip(ly, [thieu, k - thieu]))
                 elif ly:
                     w = [rng.uniform(0.2, 1.0) * (0.55 ** i) for i in range(len(ly))]
                     so = [int(k * x / sum(w)) for x in w]
@@ -3031,6 +3045,37 @@ class TronVong:
         self.buoc.append({"buoc": "Nghiên cứu viên điền sổ sàng lọc (sơ đồ luồng)", "lenh": "—", "ma": 0,
                           "crash": False, "cuoi": [f"{len(dong)} hộp · n phân tích = {n_cuoi}"]})
         return True
+
+    def _dem_nhanh_rct(self, ten_nhanh: Sequence[str], n_cuoi: int,
+                       dt: Optional[Mapping[str, Any]]) -> Dict[str, Dict[str, Optional[int]]]:
+        """Thử nghiệm ngẫu nhiên hai nhóm (23/12/2026): đếm TỪNG nhóm trong dữ liệu đã khoá — `phan_tich` (mọi người khi
+        phân tích chính gán đa trị; người đủ mọi biến của mô hình khi phân tích ca đầy đủ), `loai` (có trong dữ liệu mà
+        không vào phân tích chính) và `mat` (thiếu kết cục chính; None khi đặc tả không khai cột kết cục). Không phải
+        hai nhánh Can thiệp/Chứng, thiếu cột nhóm, hoặc tổng lệch n phân tích chính ⇒ {} (lùi về cách chia chung)."""
+        if tuple(ten_nhanh) != ("Can thiệp", "Chứng"):
+            return {}
+        ts = next((x.get("tham_so") or {} for x in ((dt or {}).get("phan_tich") or []) if x.get("vai") == "chinh"),
+                  {})
+        nhom, kc = ts.get("group") or ts.get("nhom"), ts.get("outcome")
+        loc = re.fullmatch(r"\s*(\w+)\s*==\s*(\S+)\s*", str(ts.get("loc") or ""))
+        for tep in sorted((self.out / "05_clean_locked").glob("*.csv")) if nhom else []:
+            with tep.open(encoding="utf-8", newline="") as f:
+                hang = [{k: str(v or "").strip() for k, v in r.items() if k} for r in csv.DictReader(f)]
+            if not hang or nhom not in hang[0]:
+                return {}
+            hang = [r for r in hang if r[nhom] and (not loc or r.get(loc.group(1), "").removesuffix(".0")
+                                                    == loc.group(2).removesuffix(".0"))]
+            cot = {x for v in ts.values() for x in (v if isinstance(v, list) else [v])
+                   if isinstance(x, str) and x in (hang[0] if hang else {})}
+            du = hang if n_cuoi == len(hang) else [r for r in hang if all(r[c] for c in cot)]
+            if len(du) != n_cuoi:
+                return {}
+            theo = {t: (lambda r, a=a: (r[nhom].removesuffix(".0") == "1") is a)
+                    for t, a in zip(ten_nhanh, (True, False))}
+            return {t: {"phan_tich": sum(map(la, du)), "loai": sum(map(la, hang)) - sum(map(la, du)),
+                        "mat": sum(1 for r in hang if la(r) and not r[kc]) if kc in cot else None}
+                    for t, la in theo.items()}
+        return {}
 
     def _bo_cuoc_do_lap(self, dt: Optional[Mapping[str, Any]]) -> Dict[str, int]:
         """Số người BỎ CUỘC trước lần đo cuối trong dữ liệu đã khoá (06/12/2026, đo lặp dạng rộng): có ít nhất một lần
@@ -3337,8 +3382,10 @@ class TronVong:
 
     def _chinh_gan_da_tri(self) -> bool:
         """Phân tích chính của hồ sơ là gán đa trị mà lời văn không tự gọi tên ước lượng sau gán (`pr_mi`)."""
+        # 23/12/2026: đọc ĐẶC TẢ G6 đã sinh (hồ sơ kịch bản chân thực không ghi số bộ gán — số đó do hợp đồng SAP đặt)
+        ds = _doc_json(self.out / "G6_DAC_TA_SAP.json").get("phan_tich") or []
         hs = self.kb.get("ho_so_tron_vong") or {}
-        chinh = next((p for p in hs.get("g6") or [] if p.get("vai") == "chinh"), {})
+        chinh = next((p for p in ds or hs.get("g6") or [] if p.get("vai") == "chinh"), {})
         return bool((chinh.get("tham_so") or {}).get("n_imputations")) and "pr_mi" not in str(hs)
 
     def _uoc_luong(self, lay: str, gate: str) -> Optional[Dict[str, Any]]:
@@ -3780,6 +3827,8 @@ class TronVong:
                    "rr_tren": self._so_vn(ci[1], 2), "rd_phan_tram": self._so_vn(100 * rd.get("uoc", 0), 1),
                    "pct1": self._so_vn((pc.get("group_1") or {}).get("pct", 0), 1),
                    "pct0": self._so_vn((pc.get("group_0") or {}).get("pct", 0), 1),
+                   **{f"dem{i}": f"{(pc.get(f'group_{i}') or {}).get('events', '—')}/"
+                                 f"{(pc.get(f'group_{i}') or {}).get('n', '—')}" for i in (0, 1)},
                    # 05/12/2026 (Đ6): NNT/NNH là số ENGINE ghi (⌈1/|hiệu số|⌉, Altman 1998) — không tự tính lại ở
                    # lời văn; engine không tính (KTC chứa 0, biến thể G1, giả thuyết so với biên) ⇒ «—»
                    "nnh": pc["nnt"] if pc.get("nnt") is not None else "—",
@@ -4388,6 +4437,13 @@ class TronVong:
             if tg.get(k) and not g7.get(k):
                 g7[k] = tg[k]
                 ghi[f"gate_params.G7.{k}"] = "tác giả G7"
+        # 23/12/2026: tác giả khai ĐÚNG chỗ khác kế hoạch khi tập phân tích hẹp hơn quần thể ý định điều trị đã chốt
+        lech = G7A.lech_quan_the_itt_g7(self.out, self.study, self.thiet_ke)
+        if lech and str(g7.get("protocol_changes_statement") or "").startswith("Không có thay đổi"):
+            g7["protocol_changes_statement"] = (
+                f"Phân tích chính chạy trên {lech['phan_tich']} trong {lech['phan_bo']} người đã phân bổ vì những "
+                "người còn lại thiếu dữ liệu của mô hình, trong khi kế hoạch chốt phân tích mọi người đã phân bổ; kết "
+                "cục, mô hình và ngưỡng ý nghĩa giữ như kế hoạch")
         for k in G7A.KHOA_DAC_TA_BAN_THAO:
             if dt.get(k) and not meta.get(k):
                 meta[k] = dt[k]

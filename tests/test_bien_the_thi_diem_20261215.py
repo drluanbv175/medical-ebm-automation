@@ -297,9 +297,11 @@ def test_so_do_luong_thi_diem_giu_moi_nguoi_duoc_phan_bo_trong_mau_so():
     assert [lo for b, lo in loai.items() if not b.startswith(("Được phân bổ", "Đưa vào"))] == ["ghi_nhan"] * 3
     k = BB.kiem_so_hoc_luong(hop)
     assert not k["loi"], k["loi"]
-    # cùng số trên khuôn RCT chung ⇒ lệch số học (người mất theo dõi bị trừ khỏi luồng) — đúng lỗi lượt giả lập
-    chung = VB.mau_so_do_luong("rct")
+    # cùng số mà người không nhận can thiệp, người mất theo dõi bị TRỪ khỏi luồng (khuôn RCT chung tới 23/12/2026) ⇒
+    # lệch số học — đúng lỗi lượt giả lập
+    chung = [r for r in VB.mau_so_do_luong("rct") if r["buoc"] != VB.LOAI_PHAN_TICH_RCT]
     for r in chung:
+        r["loai"] = {"Nhận can thiệp theo phân bổ": "chinh"}.get(r["buoc"], r["loai"].replace("ghi_nhan", "loai"))
         r["n"] = str(next(v for (nh, tt), v in _SO_TD.items() if nh == r["nhanh"] and r["buoc"].startswith(tt)))
         r["ly_do"] = ""
     assert BB.kiem_so_hoc_luong(chung)["loi"]

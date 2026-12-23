@@ -2425,6 +2425,10 @@ def khoi_tuyen_chon_g7(k: Optional[dict], design_code: str, don_vi: Optional[str
         for t in ten_nhanh:
             ra.append(f"*{nn[:1].upper() + nn[1:]} {_ha_chu_dau(t)}:* "
                       + " ".join(_cau_buoc_luong(b, dv) for b in nhanh[t]) + "  ")
+        mat = [b["n"] for t in ten_nhanh for b in nhanh[t]
+               if b["loai"] != "chinh" and b["buoc"].casefold().startswith("mất theo dõi")]
+        if design_code == "rct" and mat and all(n == 0 for n in mat):
+            ra.append(f"Không có người mất theo dõi hoặc ngừng can thiệp ở {nn} nào.  ")
         cuoi = {t: _cuoi(nhanh[t]) for t in ten_nhanh}
         if all(cuoi.values()):
             ra.append(f"{n_viet(sum(b['n'] for b in cuoi.values()))}{dv} được đưa vào phân tích ("
@@ -2443,6 +2447,61 @@ def khoi_tuyen_chon_g7(k: Optional[dict], design_code: str, don_vi: Optional[str
         ra.append(CON.o_cho("hộp «" + "», «".join(k["con"]) + "» của sơ đồ luồng vẫn tính ngược được từ các hộp khác")
                   + "  ")
     return ra
+
+
+_ITT_SAP = re.compile(r"\W*(?:ITT\b|(?:phân tích )?theo ý định điều trị|ý định điều trị|intention[- ]to[- ]treat)",
+                      re.IGNORECASE)
+_ITT_SUA_DOI = re.compile(r"\W*(?:ITT|ý định điều trị|intention[- ]to[- ]treat)\W{0,3}(?:có )?(?:điều chỉnh|sửa đổi|hiệu chỉnh|"
+                          r"rút gọn|modified)", re.IGNORECASE)
+
+
+def lech_quan_the_itt_g7(out_dir: Path, study: str, design_code: Optional[str] = None) -> Optional[dict]:
+    """Thử nghiệm ngẫu nhiên mà SAP §4 chốt quần thể CHÍNH là ý định điều trị nhưng số người đưa vào phân tích ít hơn số
+    người đã phân bổ (23/12/2026 — đọc bản thảo giả lập như phản biện: 234 người phân bổ, 218 người phân tích, bài vẫn
+    viết «không có thay đổi nào so với đề cương» và mọi cổng xanh). CONSORT 2025 mục 21b, 22a, 10. Đọc hợp đồng SAP và
+    sổ sàng lọc GỐC đã kiểm số học. Trả {phan_bo, phan_tich, ngoai, che}; `che` = quy tắc ô nhỏ đã gộp hoặc che ít nhất
+    một hộp nên không nêu số người bị loại. Không lệch, ITT điều chỉnh (định nghĩa riêng), hoặc chưa có sổ ⇒ None."""
+    import hop_dong_sap as HD  # noqa: PLC0415
+
+    if design_code is None:
+        import gate_contract as GC  # noqa: PLC0415
+
+        design_code = GC.resolve_design_code(Path(out_dir))[0]
+    if design_code != "rct":
+        return None
+    qt = HD.nhan_tho(_hop_dong_sap(Path(out_dir), study), 4, "Quần thể phân tích CHÍNH")
+    if not _ITT_SAP.match(qt or "") or _ITT_SUA_DOI.match(qt or ""):
+        return None
+    goc = ((_so_do_luong_goc_g7(Path(out_dir), study) or {}).get("nhanh") or {})
+    hop = [[b for b in ds if b["loai"] == "chinh"] for t, ds in goc.items() if t]
+    if not hop or not all(hop):
+        return None
+    phan_bo, phan_tich = sum(int(h[0]["n"]) for h in hop), sum(int(h[-1]["n"]) for h in hop)
+    if phan_tich >= phan_bo:
+        return None
+    viet = ((doc_so_do_luong_g7(Path(out_dir), study) or {}).get("nhanh") or {})
+    return {"phan_bo": phan_bo, "phan_tich": phan_tich, "ngoai": phan_bo - phan_tich,
+            "che": {t: [(b["buoc"], str(b["n"])) for b in ds] for t, ds in viet.items()}
+            != {t: [(b["buoc"], str(b["n"])) for b in ds] for t, ds in goc.items()}}
+
+
+def cau_lech_itt_g7(lech: Optional[dict]) -> str:
+    """Câu khai chỗ lệch của `lech_quan_the_itt_g7` — chỉ nêu dữ kiện, không nêu lý do (lý do do tác giả khai)."""
+    if not lech:
+        return ""
+    if lech["che"]:
+        return ("một số người đã phân bổ không có trong tập phân tích (số không nêu theo quy tắc công bố của kế hoạch phân "
+                "tích)")
+    return (f"{n_viet(lech['ngoai'])} trong {n_viet(lech['phan_bo'])} người đã phân bổ "
+            f"({_le_g6(100 * lech['ngoai'] / lech['phan_bo'], 1)}%) không có trong tập phân tích")
+
+
+def khoi_lech_itt_g7(out_dir: Path, study: str, design_code: str) -> list:
+    """Câu của mục Tuyển chọn khi tập phân tích hẹp hơn quần thể ý định điều trị đã chốt; không lệch ⇒ []."""
+    lech = lech_quan_the_itt_g7(out_dir, study, design_code)
+    return [f"Kế hoạch phân tích chốt quần thể chính theo ý định điều trị, tức mọi người đã phân bổ; {cau_lech_itt_g7(lech)}, nên "
+            "kết quả chính là của những người còn lại, xếp theo nhóm đã phân bổ, chưa phải phân tích ý định điều trị đầy đủ.  "
+            ] if lech else []
 
 
 def tuyen_chon_kem_dap_ung_g7(khoi_so: list, out_dir: Path) -> list:
@@ -6748,7 +6807,8 @@ def _ha_dau_giua_cau(x: str) -> str:
     hai cũng viết hoa) (23/12/2026 — bản thảo in «Tuy nhiên, Thiếu…», «sử dụng thiết kế Thử nghiệm…»)."""
     x = str(x or "").strip()
     tu = x.split(maxsplit=2)
-    return x if len(tu) > 1 and tu[1][:1].isupper() else _ha_dau(x)
+    # chữ thứ hai là từ viết tắt («Thiếu RCT tại Việt Nam…») thì chữ đầu vẫn là từ thường
+    return x if len(tu) > 1 and tu[1][:1].isupper() and not tu[1].isupper() else _ha_dau(x)
 
 
 _CHU_HOA_GIUA_CAU_RE = re.compile(r"(?<=giả thuyết rằng )(?=[A-ZÀ-ỸĐ])[^\n]+|(?<=\bTuy nhiên, )(?=[A-ZÀ-ỸĐ])[^\n]+")
@@ -7045,10 +7105,19 @@ def khoi_consort_bo_sung_g7(out_dir: Path, study: str, design_code: str) -> dict
     thay = _thay_doi_sau_khoa_g7(out_dir, study)
     if thay:
         pp.append(f"*Thay đổi so với kế hoạch phân tích sau khi khoá:* {'; '.join(thay)}.  ")
+    lech_itt = lech_quan_the_itt_g7(out_dir, study, design_code)
+    if lech_itt:
+        pp.append("*Quần thể phân tích so với kế hoạch đã khoá:* kế hoạch chốt phân tích mọi người đã phân bổ ngẫu nhiên (ý "
+                  f"định điều trị); {cau_lech_itt_g7(lech_itt)} chính.  ")
     khai_td = _gia_tri_chot(g7.get("protocol_changes_statement"))
     nhan_td = "*Thay đổi so với đề cương sau khi bắt đầu nghiên cứu:* "
-    if khai_td and not (thay and re.match(r"không\b", khai_td, re.IGNORECASE)):
+    khong_doi = bool(khai_td and re.match(r"không\b", khai_td, re.IGNORECASE))
+    if khai_td and not ((thay or lech_itt) and khong_doi):
         pp.append(f"{nhan_td}{khai_td}.  ")
+    elif khai_td and not thay:
+        pp.append(nhan_td + _o_can("lời khai «không có thay đổi» mâu thuẫn với số người phân tích ít hơn số người đã phân bổ "
+                                   "trong khi kế hoạch chốt ý định điều trị; đưa đủ người đã phân bổ vào phân tích chính "
+                                   "(gán đa trị khi thiếu kết cục) hoặc khai lại thay đổi này kèm lý do") + "  ")
     elif khai_td:
         pp.append(nhan_td + _o_can("lời khai «không có thay đổi» mâu thuẫn với bảng thay đổi sau khi khoá của kế hoạch "
                                    "phân tích; khai lại thay đổi so với đề cương kèm lý do") + "  ")
@@ -7761,8 +7830,8 @@ def _khoi_mo_rong_consort_g7(out_dir: Path, study: str, meta: dict, g1: dict, g3
     mat_nguoi = []
     nn = _nhan_nhanh_luong_g7(out_dir)  # 05/12/2026: bậc thang — nhánh của sổ là ĐIỀU KIỆN, không phải nhóm
     for t, buoc in ((doc_so_do_luong_g7(out_dir, study) or {}).get("nhanh") or {}).items():
-        b = next((x for x in buoc if t and x["loai"] == "loai" and x["buoc"].casefold().startswith("mất theo dõi")),
-                 None)
+        b = next((x for x in buoc if t and x["loai"] in ("loai", "ghi_nhan")
+                  and x["buoc"].casefold().startswith("mất theo dõi")), None)
         if b is not None:
             mat_nguoi.append(f"{b['n']} người ở {nn} {_ha_chu_dau(t)}")
     if mat_cum and mat_nguoi:
@@ -11353,7 +11422,8 @@ def main() -> None:
             (lambda k: khoi_tuyen_chon_g7(k, design_code, _don_vi_luong_g7(out_dir, don_vi_tuyen_chon_g7(g3)[0]),
                                           _nhan_nhanh_luong_g7(out_dir, don_vi_tuyen_chon_g7(g3)[1]),
                                           _cau_phan_bo_luong_g7(out_dir))
-             + khoi_so_sanh_chinh_giai_thua_g7(k) + khoi_dinh_kieu_gen_g7(k))(doc_so_do_luong_g7(out_dir, study)),
+             + khoi_so_sanh_chinh_giai_thua_g7(k) + khoi_dinh_kieu_gen_g7(k)
+             + khoi_lech_itt_g7(out_dir, study, design_code))(doc_so_do_luong_g7(out_dir, study)),
             out_dir),
         boi_canh_vn=_boi_canh_vn(out_dir),
         ban_luan=ban_luan_tu_dien_giai_g7(out_dir, study) if ket_qua_g6.get("da_dung") else None,

@@ -108,7 +108,7 @@ def ho_so_sau_g6() -> Dict[str, Dict[str, Any]]:  # noqa: PLR0915 — dữ liệ
             _dong("Kiểm soát huyết áp tháng 6", "Hiệu số nguy cơ thô", "hieu_so_nguy_co", "G6",
                   "Nhắn tin cho {nnh} người thì thêm 1 người đạt kiểm soát (NNT {nnh})"),
             _dong(_GIOI.format(gioi="nữ"), "RR hiệu chỉnh", "pr_hieu_chinh", "G6_NC_nu", "Thăm dò; cùng chiều chính"),
-            _dong(_GIOI.format(gioi="nam"), "RR hiệu chỉnh", "pr_hieu_chinh", "G6_NC_nam", "Thăm dò; KTC rộng hơn"),
+            _dong(_GIOI.format(gioi="nam"), "RR hiệu chỉnh", "pr_hieu_chinh", "G6_NC_nam", "Thăm dò; cùng chiều chính"),
             _dong("Độ nhạy: không hiệu chỉnh hiệp biến", "RR", "pr_hieu_chinh", "G6_DN_tho",
                   "Ước lượng thô gần với ước lượng hiệu chỉnh — phù hợp ngẫu nhiên hoá cân bằng"),
         ],
@@ -133,8 +133,8 @@ def ho_so_sau_g6() -> Dict[str, Dict[str, Any]]:  # noqa: PLR0915 — dữ liệ
         ),
         tra_loi_g7=_tra_loi_g7(
             ket_qua=("Trong {n} người được phân tích, nhóm nhắn tin đạt kiểm soát huyết áp tháng 6 nhiều hơn: "
-                     "{pct1}% so với {pct0}% (RR hiệu chỉnh {rr}; KTC 95% {rr_duoi}–{rr_tren}); hiệu số "
-                     "{rd_phan_tram} điểm phần trăm, NNT khoảng {nnh}."),
+                     "{dem1} ({pct1}%) so với {dem0} ({pct0}%) người có số đo (RR hiệu chỉnh {rr}; KTC 95% "
+                     "{rr_duoi}–{rr_tren}); hiệu số {rd_phan_tram} điểm phần trăm, NNT khoảng {nnh}."),
             ket_luan=("Ở người tăng huyết áp điều trị ngoại trú, tin nhắn nhắc uống thuốc làm tăng tỷ lệ kiểm soát "
                       "huyết áp sau 6 tháng so với chăm sóc thường quy."),
             ket_cuc_phu="{kc_phu_khong_phan_tich}",
