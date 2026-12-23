@@ -1869,11 +1869,20 @@ def _ghi_chu_bang_mo_hinh_g6(kq: list) -> list[str]:
     return [*ra, ""] if ra else []
 
 
-def _bang_mo_hinh_g6(tieu_de: str, mh: Any) -> list[str]:
+def _khong_hiep_bien_g6(tt: Any) -> bool:
+    """Lượt G6 khai danh sách hiệp biến RỖNG và không ghép ⇒ mô hình chỉ có biến nhóm, ước lượng của nó CHƯA hiệu chỉnh.
+    24/12/2026: phân tích «So sánh thô hai nhóm» từng in thành «Mô hình đa biến… RR hiệu chỉnh». Tóm tắt không khai
+    danh sách ⇒ False (không đoán)."""
+    dt = tt.get("dac_ta_phan_tich") if isinstance(tt, dict) else None
+    return (isinstance(dt, dict) and dt.get("covariates") == [] and not dt.get("bo_ghep") and not dt.get("bien_ghep"))
+
+
+def _bang_mo_hinh_g6(tieu_de: str, mh: Any, chua_hieu_chinh: bool = False) -> list[str]:
     """Bảng Markdown cho MỘT mô hình của G6 ({model, n, results:[{variable, OR_adj|beta, CI_95, p}]}). Mục G6 gắn cờ
     không hội tụ (số đã bị G6 gỡ khỏi khoá chính) ⇒ ô [CẦN THỐNG KÊ VIÊN], không in số «không tin cậy». Cảnh báo G6
     của chính mô hình (`warning` kể cả khi CÓ results, `epv_warning`, danh sách `canh_bao` — vd ít cụm ⇒ SE sandwich
-    thiên thấp) ⇒ mỗi cảnh báo một ô [CẦN THỐNG KÊ VIÊN] ngay dưới bảng (thẩm định PR #261)."""
+    thiên thấp) ⇒ mỗi cảnh báo một ô [CẦN THỐNG KÊ VIÊN] ngay dưới bảng (thẩm định PR #261). `chua_hieu_chinh`: mô
+    hình chỉ có biến nhóm ⇒ cột ghi OR/PR, không ghi «hiệu chỉnh»."""
     if not isinstance(mh, dict):
         return []
     if mh.get("error"):
@@ -1891,6 +1900,8 @@ def _bang_mo_hinh_g6(tieu_de: str, mh: Any) -> list[str]:
     co_pr = any("PR_adj" in r or "PR_adj" in (r.get("so_tho_khong_tin_cay") or {}) for r in kq)  # Poisson robust
     khoa, cot = (("OR_adj", "OR hiệu chỉnh") if co_or else ("PR_adj", "PR hiệu chỉnh") if co_pr
                  else ("beta", "β"))
+    if chua_hieu_chinh:
+        cot = cot.removesuffix(" hiệu chỉnh")
     n = mh.get("n", mh.get("n_total"))
     dong = [f"*{tieu_de} — mô hình `{_mot_dong(mh.get('model', '?'))}`, n = {_so_g6(n)}* {NHAN_DOI_CHIEU_G6}  ", "",
             f"| Biến | {cot} | 95% CI | p |", "|---|---|---|---|"]
@@ -4120,8 +4131,8 @@ def _khoi_kinh_te_g6(kq: dict, nguon: str) -> list[str]:
     Số chép theo cách trình bày của CHÍNH G6 trong `<gate>_ket_qua.md` cùng lượt (tiền làm tròn tới đồng, tỷ lệ 3 chữ số
     thập phân) — tóm tắt JSON giữ số chưa làm tròn cho kiểm chéo R/SPSS; chép nguyên chuỗi «2382054.5454545454» vào bản
     thảo vừa không đọc được vừa bị guardrail R1 nhận là dãy số định danh (đo trên giả lập 22/11/2026). Bộ tự kiểm
-    `kiem_so_trich_g6` đối chiếu cả tóm tắt lẫn tệp kết quả G6 đó (`dung_ket_cuc_phu_g6`): lệch ⇒ bỏ cả khối. Không ghi
-    đơn vị tiền tệ (G6 không mang; khối phương pháp «Đánh giá kinh tế y tế» chép từ SAP §16 — `_khoi_kinh_te_g7`)."""
+    `kiem_so_trich_g6` đối chiếu cả tóm tắt lẫn tệp kết quả G6 đó (`dung_ket_cuc_phu_g6`): lệch ⇒ bỏ cả khối. Đơn vị
+    tiền tệ G6 không mang: `_ghi_tien_te_g7` thêm từ SAP §16 sau tự kiểm."""
     N = NHAN_DOI_CHIEU_G6
 
     def _d(k: str) -> dict:
@@ -4138,7 +4149,7 @@ def _khoi_kinh_te_g6(kq: dict, nguon: str) -> list[str]:
             else "không tính được — đọc theo góc phần tư")
     ra = [f"Đánh giá chi phí–hiệu quả (G6, `{nguon}`): nhánh can thiệp n = {_so_g6(n.get('can_thiep'))}, nhánh so sánh "
           f"n = {_so_g6(n.get('so_sanh'))} {N}  ", "",
-          "*Tham số đầu vào và kết quả của phân tích chi phí–hiệu quả — giá trị, bất định và nguồn*  ", "",
+          f"*Tham số đầu vào và kết quả của {_TEN_BANG_KINH_TE}*  ", "",
           "| Tham số | Giá trị | KTC 95% | Nguồn |", "|---|---|---|---|",
           f"| Chi phí trung bình mỗi người — nhánh can thiệp | {_tien_g6(cp.get('can_thiep'))} | — | dữ liệu cá thể đã "
           "khoá |",
@@ -4304,10 +4315,20 @@ def _khoi_poisson_g6(tt: dict, tien_to: str = "G6", tien_to_tieu_de: str = "") -
     pp = tt.get("poisson_pr")
     if not isinstance(pp, dict):
         return []
-    return (_bang_mo_hinh_g6(f"{tien_to_tieu_de}Mô hình đa biến Poisson sai số robust — PR hiệu chỉnh theo các biến "
-                             f"trong bảng (G6, `{tien_to}_table4_poisson_pr.txt`; {_so_g6(pp.get('n_bien_co'))} biến cố)",
-                             pp)
+    tho = _khong_hiep_bien_g6(tt)
+    ten = ("Mô hình Poisson sai số robust chỉ có biến nhóm — PR chưa hiệu chỉnh hiệp biến" if tho else
+           "Mô hình đa biến Poisson sai số robust — PR hiệu chỉnh theo các biến trong bảng")
+    return (_bang_mo_hinh_g6(f"{tien_to_tieu_de}{ten} (G6, `{tien_to}_table4_poisson_pr.txt`; "
+                             f"{_so_g6(pp.get('n_bien_co'))} biến cố)", pp, chua_hieu_chinh=tho)
             + _ghi_chu_hang_nhom_g6(tt, pp))
+
+
+def _bang_da_bien_g6(tt: dict, tien_to: str, tien_to_tieu_de: str = "") -> list[str]:
+    """Bảng mô hình logistic hoặc tuyến tính của lượt G6; chỉ có biến nhóm thì gọi đúng là chưa hiệu chỉnh hiệp biến."""
+    tho = _khong_hiep_bien_g6(tt)
+    ten = "Mô hình chỉ có biến nhóm, chưa hiệu chỉnh hiệp biến" if tho else "Mô hình đa biến"
+    return _bang_mo_hinh_g6(f"{tien_to_tieu_de}{ten} (G6, `{tien_to}_table4_multivariate.txt`)", tt["multivariate"],
+                            chua_hieu_chinh=tho)
 
 
 def _khoi_mi_g6(tt: dict, tien_to_tieu_de: str = "", tien_to: str = "G6") -> list[str]:
@@ -4324,7 +4345,8 @@ def _khoi_mi_g6(tt: dict, tien_to_tieu_de: str = "", tien_to: str = "G6") -> lis
     return ([f"Gán đa trị (G6): m = {_so_g6(mi.get('n_imputations'))}; {_so_g6(mi.get('n_missing_rows'))}/"
              f"{_so_g6(mi.get('n_total'))} hàng có dữ liệu thiếu được gán {N}  ", ""]
             + _dong_dich_mnar_g7(mi.get("dich_mnar"))
-            + _bang_mo_hinh_g6(f"{tien_to_tieu_de}Gán đa trị (G6, `{tien_to}_table5_multiple_imputation.txt`)", mi)
+            + _bang_mo_hinh_g6(f"{tien_to_tieu_de}Gán đa trị (G6, `{tien_to}_table5_multiple_imputation.txt`)", mi,
+                               chua_hieu_chinh=_khong_hiep_bien_g6(tt))
             + _bang_pr_tho_mi_g7(mi) + _ghi_chu_hang_nhom_g6(tt, mi))
 
 
@@ -4371,8 +4393,7 @@ def _khoi_theo_vai_g6(tt: dict, nguon: str, tien_to: str, chinh: Optional[str], 
     if khoa_cdd == "poisson_pr":
         return khoi, _khoi_poisson_g6(tt, tien_to, cdd)
     if isinstance(tt.get("multivariate"), dict):
-        return khoi, (_bang_mo_hinh_g6(f"{cdd}Mô hình đa biến (G6, `{tien_to}_table4_multivariate.txt`)",
-                                       tt["multivariate"]) + _ghi_chu_hang_nhom_g6(tt, tt["multivariate"]))
+        return khoi, (_bang_da_bien_g6(tt, tien_to, cdd) + _ghi_chu_hang_nhom_g6(tt, tt["multivariate"]))
     return khoi, []
 
 
@@ -5522,8 +5543,7 @@ def _khoi_uoc_luong_g6(tt: dict, nguon: str, tien_to: str = "G6", chinh: Optiona
         if "logrank_p" in km:
             s3 += [f"Log-rank: p = {_p_g6(km['logrank_p'])} {N}  ", ""]
     if isinstance(tt.get("multivariate"), dict):
-        s3 += _bang_mo_hinh_g6((hoa if chinh == "multivariate" else "")
-                               + f"Mô hình đa biến (G6, `{tien_to}_table4_multivariate.txt`)", tt["multivariate"])
+        s3 += _bang_da_bien_g6(tt, tien_to, hoa if chinh == "multivariate" else "")
     s3 += _bang_bien_co_hiem_g6(tt.get("bien_co_hiem"), tien_to)
     s3 += _khoi_dac_thu_g6(tt.get("loai_dac_thu"), tt.get("dac_thu"), nguon, chinh=chinh, nhan=nhan, tom=tt)
     if isinstance(tt.get("pls_sem"), dict):
@@ -7646,7 +7666,7 @@ def _cau_kinh_te_g6(tt: dict) -> str:
     icer = (f"ICER {_tien_g6(kq['icer'])}" if isinstance(kq.get("icer"), (int, float))
             and not isinstance(kq.get("icer"), bool) else "ICER không tính được")
     goc = f" (góc phần tư {_mot_dong(kq['goc_phan_tu'], 60).split(' (')[0]})" if kq.get("goc_phan_tu") else ""
-    cau = (f"Phân tích chi phí–hiệu quả đi kèm thử nghiệm: chi phí gia tăng ΔC {_tien_g6(kq['delta_c'])}"
+    cau = (f"{_DAU_CAU_KINH_TE}: chi phí gia tăng ΔC {_tien_g6(kq['delta_c'])}"
            f"{_ci('ci_95_delta_c', _tien_g6)}, hiệu quả gia tăng ΔE {_ty_g6(kq['delta_e'])}"
            f"{_ci('ci_95_delta_e', _ty_g6)}, {icer}{goc}")
     if bs.get("so_lap") and isinstance(kq.get("nmb_tai_wtp"), (int, float)):
@@ -7658,6 +7678,31 @@ def _cau_kinh_te_g6(tt: dict) -> str:
                 + (f", đường cong chấp nhận chi phí–hiệu quả (CEAC) {_ty_g6(ceac['ty_le_chi_phi_hieu_qua'])} tại "
                    "ngưỡng này" if ceac else ""))
     return cau + f". {NHAN_DOI_CHIEU_G6}"
+
+
+def _tien_te_g7(out_dir: Path, study: str) -> str:
+    """Đơn vị tiền tệ và năm giá đã khai ở SAP §16 («VND, giá năm 2026»); chưa khai ⇒ ""."""
+    gt = (_sap_muc_16_g7(out_dir, study) or {}).get("Đơn vị tiền tệ và năm giá", "")
+    return "" if "[CẦN" in gt.upper() else gt.strip()
+
+
+_TEN_BANG_KINH_TE = "phân tích chi phí–hiệu quả — giá trị, bất định và nguồn"
+_DAU_CAU_KINH_TE = "Phân tích chi phí–hiệu quả đi kèm thử nghiệm"
+
+
+def _ghi_tien_te_g7(dong: list, out_dir: Path, study: str) -> list:
+    """Bảng và câu tóm tắt kinh tế nêu đơn vị tiền tệ kèm năm giá (CHEERS 2022 mục 15). 24/12/2026: tóm tắt in «ΔC
+    649.953», người đọc không biết là đồng hay đô la, giá năm nào. Ghi SAU khi mọi số đã đối chiếu với tóm tắt G6 vì
+    năm giá đến từ SAP, không phải từ G6."""
+    can = [i for i, d in enumerate(dong) if _TEN_BANG_KINH_TE in d or _DAU_CAU_KINH_TE + ":" in d]
+    tien = _tien_te_g7(out_dir, study) if can else ""
+    if not tien:
+        return dong
+    ra = list(dong)
+    for i in can:
+        for cu in (_TEN_BANG_KINH_TE, _DAU_CAU_KINH_TE):
+            ra[i] = ra[i].replace(cu, f"{cu} (số tiền tính bằng {tien})", 1)
+    return ra
 
 
 def _tom_tat_kinh_te_g7(out_dir: Path, study: str) -> list:
@@ -7675,7 +7720,7 @@ def _tom_tat_kinh_te_g7(out_dir: Path, study: str) -> list:
         d = _dong_g6_da_kiem(out_dir, vai, lambda pt: (pt.get("tham_so") or {}).get("loai_dac_thu") == "kinh_te",
                              _cau_kinh_te_g6)
         if d:
-            return [f"**Economic evaluation:** {d}  ", ""]
+            return _ghi_tien_te_g7([f"**Economic evaluation:** {d}  ", ""], out_dir, study)
     return ["**Economic evaluation:** [CẦN KẾT QUẢ THẬT — chi phí và hiệu quả gia tăng kèm KTC, ICER, phân tích bất "
             "định (bootstrap, CEAC) từ phân tích kinh tế G6 theo SAP §16]  ", ""]
 
@@ -11300,7 +11345,10 @@ def main() -> None:
                                     dac_ta_chinh=_dac_ta_chinh_g6(out_dir), sap=_sap_tom_tat(out_dir, study))
     if ket_qua_g6.get("da_dung"):
         # kết cục phụ của chay_sap_g6 (giả lập lần 3) và (22/11/2026) tác hại theo nhóm SAP §15 — tên nhóm gắn SAU tự kiểm
-        ket_qua_g6["s4"] = gan_ten_nhom(dung_ket_cuc_phu_g6(out_dir), ket_qua_g6.get("nhan_nhom")) or None
+        ket_qua_g6["s4"] = _ghi_tien_te_g7(gan_ten_nhom(dung_ket_cuc_phu_g6(out_dir), ket_qua_g6.get("nhan_nhom")) or [],
+                                           out_dir, study) or None
+        if ket_qua_g6.get("s3"):
+            ket_qua_g6["s3"] = _ghi_tien_te_g7(ket_qua_g6["s3"], out_dir, study)
         ket_qua_g6["da_so_sanh"] = khoi_da_so_sanh_g7(out_dir)   # 08/12/2026: p hiệu chỉnh SAP §8 (G6 phương án b)
         ket_qua_g6["ton_hai"] = gan_ten_nhom(dung_ket_cuc_phu_g6(out_dir, ton_hai=True),
                                              ket_qua_g6.get("nhan_nhom")) or None

@@ -69,7 +69,7 @@
       "ma": "KCP-BANG-HUA",
       "chot": "[Kết cục phụ bỏ phân tích 23/12] bản nộp hứa «bảng ngay dưới» ở phần tác hại",
       "tep": "tools/ban_nop_g7.py",
-      "cu": "r\"Mô hình đa biến\\b)\")",
+      "cu": "r\"Mô hình (?:đa biến|chỉ có biến nhóm)\\b)\")",
       "moi": "r\"Mô hình khác\\b)\")",
       "test": "tests/test_ket_cuc_phu_khong_phan_tich_20261223.py::test_ban_nop_khong_hua_bang_o_phan_tac_hai"
     }

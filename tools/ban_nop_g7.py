@@ -262,10 +262,16 @@ _MD_KTC = re.compile(r"^MD\s*=\s*(-?[\d.]+(?:,\d+)?) \((?:95% ?CI|KTC 95%) (-?[\
 _TRUNG_VI = re.compile(r"^Median diff\s*=\s*(-?\d+(?:[.,]\d+)?)$")
 _TAC_HAI = re.compile(r"^\*\*(?:`[A-Za-z0-9_]+`\*\*(?: \(SAP §[^)]*\))? — )?Tác hại\b(?! theo nhóm)")
 _BO_TAC_HAI = re.compile(r"^(?:\||\*[^*]+\*\s*$|Ước lượng thô|p (?:[=<>]|chính xác)|Gán đa trị|"
-                         r"Mô hình đa biến\b)")
+                         r"Mô hình (?:đa biến|chỉ có biến nhóm)\b)")
 #: khối tác hại có ước lượng theo cụm: chỉ giữ số người, hiệu số nguy cơ đã tính cụm và ô còn chờ người điền
 _TAC_HAI_CUM = re.compile(r"^Hiệu chỉnh cụm \((?:(?! so với ).)*\): RD = ")
 _GIU_TAC_HAI_CUM = re.compile(r"^(?:\s*$|Nhóm |\[|Các? cụm|Đã loại )")
+#: 24/12/2026: khối đã có ước lượng tính cấu trúc cụm thì số và p «giả định quan sát độc lập» chỉ là số đối chiếu của
+#: bản làm việc (khoảng tin cậy hẹp giả); bài báo in cả hai làm người đọc không biết tin số nào
+_UOC_LUONG_CUM = re.compile(r"^Hiệu chỉnh cụm \(.*?\): (OR|RD|MD) = ")
+_OR_CUM = re.compile(r"^Hiệu chỉnh cụm \(.*?\): OR = ")
+_DOC_LAP = re.compile(r"giả định quan sát độc lập", re.I)
+_TEN_UOC_LUONG_CUM = {"RD": "Hiệu số nguy cơ", "MD": "Hiệu số trung bình", "OR": "Tỷ số chênh"}
 
 
 def _thiet_ke(out_dir: Path) -> str:
@@ -434,7 +440,10 @@ def _rut_ket_qua(dong: List[str], bang: List[str]) -> Tuple[List[str], List[str]
     khoi: List[List[str]] = [[]]
     for d in dong:
         if d.startswith("**") and re.match(r"^\*\*[^*`]+:?\*\*\s*$", d) and not d.startswith("**Hình"):
-            khoi.append([])
+            # 23/12/2026 (bài PLS-SEM): tiêu đề con không có dấu hai chấm («Mô hình đo lường…») thuộc phân nhóm đang mở;
+            # tách ra thì bảng của nhóm nam nằm lẫn trong phần chính mà không có tên nhóm
+            if not (khoi[-1] and MUC_PHU.match(khoi[-1][0]) and not d.rstrip().endswith(":**")):
+                khoi.append([])
         khoi[-1].append(d)
     da_bang = False
     for k in khoi:
@@ -474,16 +483,21 @@ def _danh_so_hinh(van: str) -> str:
 
 def _danh_so_bang(dong: List[str]) -> List[str]:
     """Mỗi bảng của phần Kết quả có số và tên («Bảng 2. …»), phần Kết quả bổ sung đánh «Bảng S1. …». Tên lấy từ dòng
-    nghiêng ngay trên bảng, không có thì từ tiêu đề đậm gần nhất."""
+    nghiêng ngay trên bảng, không có thì từ tiêu đề đậm gần nhất. Bảng của phân nhóm, độ nhạy, kết cục phụ mang thêm tên
+    phân tích, vì người đọc mở bảng mà không có đoạn văn đi kèm."""
     ra: List[str] = []
-    dem, tien_to, bat, tieu_de, trong_bang = 0, "", False, "", False
+    dem, tien_to, bat, tieu_de, trong_bang, pt = 0, "", False, "", False, ""
     for d in dong:
         if d.startswith("## "):
             bat = "KẾT QUẢ" in d
-            dem, tien_to = 0, "S" if d.startswith(TIEU_DE_BO_SUNG) else ""
+            dem, tien_to, pt = 0, "S" if d.startswith(TIEU_DE_BO_SUNG) else "", ""
         la_bang = d.startswith("|")
         if d.startswith("**"):
             tieu_de = re.sub(r"\*|:\s*$", "", d.split("** (n =")[0]).strip().rstrip(":").split(" — _")[0]
+            if "** (n =" in d:
+                pt = tieu_de.rstrip(".")
+            elif d.rstrip().endswith(":**"):
+                pt = ""
         if bat and re.match(r"^\*Bảng 1\.", d):
             dem = 1
             tieu_de = "\0"  # Bảng 1 đã có tên; bảng kế tiếp là chính nó
@@ -494,10 +508,12 @@ def _danh_so_bang(dong: List[str]) -> List[str]:
             else:
                 dem += 1
                 m = re.match(r"^\*([^*].*?):?\*\s*$", ra[j]) if j is not None else None
+                ten = (m[1] if m else tieu_de or "Kết quả").removeprefix("Ước lượng của phân tích độ nhạy này — ")
+                ten = f"{pt} — {ten}" if pt and pt not in ten else ten
                 if m:
-                    ra[j] = f"*Bảng {tien_to}{dem}. {m[1][:1].upper() + m[1][1:]}*  "
+                    ra[j] = f"*Bảng {tien_to}{dem}. {ten[:1].upper() + ten[1:]}*  "
                 else:
-                    ra += [f"*Bảng {tien_to}{dem}. {tieu_de or 'Kết quả'}*  ", ""]
+                    ra += [f"*Bảng {tien_to}{dem}. {ten}*  ", ""]
         trong_bang = la_bang
         ra.append(d)
     return ra
@@ -553,6 +569,12 @@ def _dao(x: str) -> str:
     return x[1:] if x.startswith(("-", "−")) else x if not x.strip("0.,") else f"-{x}"
 
 
+def _goi_ten_cum(d: str) -> str:
+    """«Hiệu chỉnh cụm (A − B): RD = …» ⇒ «Hiệu số nguy cơ, sai số chuẩn theo cụm (A − B): RD = …»."""
+    m = _UOC_LUONG_CUM.match(d)
+    return d.replace("Hiệu chỉnh cụm", f"{_TEN_UOC_LUONG_CUM[m[1]]}, sai số chuẩn theo cụm", 1) if m else d
+
+
 def _dong_tac_hai_cum(d: str) -> str:
     """Dòng hiệu số nguy cơ đã tính cụm của khối tác hại, viết mô tả (không p); dòng khác giữ nguyên."""
     if not _TAC_HAI_CUM.match(d):
@@ -581,6 +603,9 @@ def _gon_so_sanh_tho(dong: List[str], rr_chinh: bool) -> List[str]:
         elif k and _TAC_HAI.match(k[0]) and any(d.startswith("Hiệu số nguy cơ thô") for d in k):
             k = [re.sub(r" — _Phân tích thăm dò[^_]*_(?=\*\*)", "", k[0]),
                  *(d for d in k[1:] if not _BO_TAC_HAI.match(d))]
+        elif any(_UOC_LUONG_CUM.match(d) for d in k):
+            k = [_goi_ten_cum(d) for d in k if not (_DOC_LAP.search(d) and not d.startswith("[")
+                                                    or rr_chinh and _OR_CUM.match(d))]
         for d in k:
             if rr_chinh and _OR_THO.match(d):
                 continue
