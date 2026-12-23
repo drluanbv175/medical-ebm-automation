@@ -1,0 +1,109 @@
+{
+  "ghi_chu": "24/12/2026 — gộp nghiên cứu bằng REML và khoảng tin cậy Hartung–Knapp: số trùng metafor, hình trùng bảng, SAP in đúng mô hình thống kê viên khai và G6 chạy đúng mô hình đó.",
+  "dot_bien": [
+    {
+      "ma": "GRH-TAU2",
+      "chot": "[Gộp REML, Hartung–Knapp 24/12] τ² REML thay bằng DerSimonian–Laird ⇒ đỏ",
+      "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+      "cu": "        tau2 = GP.tau2_reml(y, v, np.ones((k, 1)))",
+      "moi": "        tau2 = tau2",
+      "test": "tests/test_gop_reml_hartung_knapp_20261224.py::test_trung_metafor"
+    },
+    {
+      "ma": "GRH-I2",
+      "chot": "[Gộp REML, Hartung–Knapp 24/12] I² của REML không suy từ τ² ⇒ đỏ",
+      "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+      "cu": "        i2 = 100 * tau2 / (tau2 + (k - 1) / c)",
+      "moi": "        i2 = i2",
+      "test": "tests/test_gop_reml_hartung_knapp_20261224.py::test_trung_metafor"
+    },
+    {
+      "ma": "GRH-HE-SO",
+      "chot": "[Gộp REML, Hartung–Knapp 24/12] quên hệ số Hartung–Knapp của sai số chuẩn ⇒ đỏ",
+      "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+      "cu": "        se, z = se * he_so, float(stats.t.ppf(0.975, k - 1))",
+      "moi": "        se, z = se, float(stats.t.ppf(0.975, k - 1))",
+      "test": "tests/test_gop_reml_hartung_knapp_20261224.py::test_trung_metafor"
+    },
+    {
+      "ma": "GRH-BAC-TU-DO",
+      "chot": "[Gộp REML, Hartung–Knapp 24/12] Hartung–Knapp dùng phân phối chuẩn thay phân phối t ⇒ đỏ",
+      "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+      "cu": "        se, z = se * he_so, float(stats.t.ppf(0.975, k - 1))",
+      "moi": "        se, z = se * he_so, Z",
+      "test": "tests/test_gop_reml_hartung_knapp_20261224.py::test_trung_metafor"
+    },
+    {
+      "ma": "GRH-MOT-NC",
+      "chot": "[Gộp REML, Hartung–Knapp 24/12] phân nhóm một nghiên cứu vẫn áp Hartung–Knapp ⇒ đỏ",
+      "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+      "cu": "    if cach_gop in CACH_GOP_HK and k > 1:",
+      "moi": "    if cach_gop in CACH_GOP_HK:",
+      "test": "tests/test_gop_reml_hartung_knapp_20261224.py::test_phan_nhom_mot_nghien_cuu_giu_khoang_thuong"
+    },
+    {
+      "ma": "GRH-HEP",
+      "chot": "[Gộp REML, Hartung–Knapp 24/12] khoảng Hartung–Knapp hẹp hơn mà không ghi ra ⇒ đỏ",
+      "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+      "cu": "\"hk_hep_hon\": bool(z * se < Z * se_thuong)}",
+      "moi": "\"hk_hep_hon\": False}",
+      "test": "tests/test_gop_reml_hartung_knapp_20261224.py::test_hep_hon_khoang_thuong_thi_ghi_ra"
+    },
+    {
+      "ma": "GRH-BAN-THAO",
+      "chot": "[Gộp REML, Hartung–Knapp 24/12] bản thảo không báo khoảng không hiệu chỉnh cạnh Hartung–Knapp ⇒ đỏ",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "               *([f\"{CAU_HK_HEP_HON}  \"] if kq.get(\"hk_hep_hon\") else []),",
+      "moi": "",
+      "test": "tests/test_gop_reml_hartung_knapp_20261224.py::test_hep_hon_khoang_thuong_thi_ghi_ra"
+    },
+    {
+      "ma": "GRH-HINH",
+      "chot": "[Gộp REML, Hartung–Knapp 24/12] hình dùng khoảng thường khi bảng dùng Hartung–Knapp ⇒ đỏ",
+      "tep": "tools/hinh_g6.py",
+      "cu": "    \"reml_hk\": (\"REML\", True, ",
+      "moi": "    \"reml_hk\": (\"REML\", False, ",
+      "test": "tests/test_gop_reml_hartung_knapp_20261224.py::test_hinh_mang_dung_so_cua_bang"
+    },
+    {
+      "ma": "GRH-MO-HO",
+      "chot": "[Gộp REML, Hartung–Knapp 24/12] SAP nêu cả REML lẫn DerSimonian–Laird mà máy tự chọn ⇒ đỏ",
+      "tep": "tools/hop_dong_sap.py",
+      "cu": "        return None, True\n    if \"mantel_haenszel\" in dau:",
+      "moi": "        return \"reml\", False\n    if \"mantel_haenszel\" in dau:",
+      "test": "tests/test_gop_reml_hartung_knapp_20261224.py::test_hai_cach_khong_di_cung_nhau_la_chua_dinh_truoc"
+    },
+    {
+      "ma": "GRH-NEN",
+      "chot": "[Gộp REML, Hartung–Knapp 24/12] độ nhạy chỉ đổi τ² mà mất Hartung–Knapp của phân tích chính ⇒ đỏ",
+      "tep": "tools/hop_dong_sap.py",
+      "cu": "    hk = \"~hk\" in dau or nen in (\"reml_hk\", \"dl_hk\")",
+      "moi": "    hk = \"~hk\" in dau",
+      "test": "tests/test_gop_reml_hartung_knapp_20261224.py::test_do_nhay_chi_neu_phan_no_doi"
+    },
+    {
+      "ma": "GRH-HON-HOP",
+      "chot": "[Gộp REML, Hartung–Knapp 24/12] REML của mô hình hỗn hợp bị đọc thành cách gộp nghiên cứu ⇒ đỏ",
+      "tep": "tools/hop_dong_sap.py",
+      "cu": "        khai = [x for x in khai if x[1] != \"~reml\"]",
+      "moi": "        khai = list(khai)",
+      "test": "tests/test_gop_reml_hartung_knapp_20261224.py::test_reml_cua_mo_hinh_hon_hop_khong_phai_cach_gop"
+    },
+    {
+      "ma": "GRH-SAP-KHAI",
+      "chot": "[Gộp REML, Hartung–Knapp 24/12] SAP bỏ qua mô hình gộp thống kê viên khai ở G4 ⇒ đỏ",
+      "tep": "tools/run_g4_auto.py",
+      "cu": "    khai = str(g4.get(\"cach_gop\") or \"nghich_dao\").strip()",
+      "moi": "    khai = \"nghich_dao\"",
+      "test": "tests/test_gop_reml_hartung_knapp_20261224.py::test_sap_in_dung_mo_hinh_thong_ke_vien_chon_va_doc_lai_dung"
+    },
+    {
+      "ma": "GRH-SAP-LA",
+      "chot": "[Gộp REML, Hartung–Knapp 24/12] mô hình gộp lạ lặng lẽ về mặc định ⇒ đỏ",
+      "tep": "tools/run_g4_auto.py",
+      "cu": "    return _MO_HINH_GOP.get(khai) or (f\"[CẦN",
+      "moi": "    return _MO_HINH_GOP.get(khai) or _MO_HINH_GOP[\"nghich_dao\"] or (f\"[CẦN",
+      "test": "tests/test_gop_reml_hartung_knapp_20261224.py::test_sap_khong_lang_le_ve_mac_dinh_khi_khai_cach_la"
+    }
+  ]
+}
