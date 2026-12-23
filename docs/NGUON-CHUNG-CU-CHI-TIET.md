@@ -599,6 +599,14 @@
   dẫn mới đăng ở `kcb.vn/tin-tuc` (ca thật: Quyết định 3848/QĐ-BYT ngày 08/12/2026 về Sốt xuất huyết Dengue, thay Quyết
   định 2760/QĐ-BYT năm 2023). `kcb_vn_lane` nay đọc cả hai, ≤ 6 GET/lượt. Giới hạn: máy chủ tin tức trả bản lưu đệm bất kể
   `pageNo`, nên không bảo đảm đọc hết mọi trang; chưa phủ tới lượt trước ⇒ Source Log ghi `degraded` kèm lý do.
+- **Bộ Y tế VN — thêm quyết định mà kcb.vn không đăng (`feed_byt_lvn`, `byt_lvn_lane`, 23/12/2026)**: Quyết định 3592/QĐ-BYT
+  ngày 20/11/2026 (dị ứng, thay Quyết định 3942/QĐ-BYT năm 2014) và 3347/QĐ-BYT ngày 29/10/2026 (Lão khoa) không có ở kcb.vn.
+  - **Đường đọc:** sơ đồ trang `luatvietnam.vn/sitemap_document{n}.xml` khai trong robots.txt; địa chỉ mang sẵn số quyết định.
+    `moh.gov.vn` không mở được từ IP nước ngoài; `vbpl.vn` và `thuvienphapluat.vn` chặn máy đọc (403), không cố đọc.
+  - **Đo sống 23/12/2026, mốc 01/09/2026:** 7 quyết định, đúng tên và ngày: 3848, 3682, 3592, 3347, 2956, 2818, 2730.
+  - **Bẫy đã gặp:** sơ đồ xếp theo mã văn bản, không theo ngày; dừng ở mục cũ đầu tiên thì sót Quyết định 2730. Nay chỉ dừng
+    khi quá nửa trang cũ hơn mốc. Lọc theo ngày trang đăng, lùi ít nhất 30 ngày; ≤ 45 GET/lượt.
+  - **Giới hạn:** đây là nơi đăng lại, chỉ dùng để biết CÓ văn bản. Nội dung phải đọc ở bản của Bộ Y tế trước khi áp dụng.
 - **An toàn thuốc — đo và sửa 22/12/2026** (`app/sources/safety_lanes.py`):
   - **EMA** (`feed_ema_dhpc`): thư gửi nhân viên y tế (DHPC) qua báo cáo JSON công khai, 1 GET, 177 thư (173 thuốc người).
     Trước đó KHÔNG connector nào quét EMA dù kho nguồn ghi «EMA + MHRA». Bị CloudFront chặn khi VPN bật ⇒ chỉ ghi chú
