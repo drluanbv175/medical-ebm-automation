@@ -1,0 +1,30 @@
+{
+ "ma": "TD-20261223-v2-69",
+ "phien_ban": 2,
+ "luc": "2026-12-23T13:28:41Z",
+ "ly_do": "Đồ gá phép thử theo hợp đồng mới: SAP nêu biến hoặc lý do của kết cục phụ, bộ đọc số khai mã đề tài",
+ "tep": [
+  "tests/_chuoi_da_chot.py",
+  "tests/_g6_luot_chay_tron.py",
+  "tests/test_ban_thuc_nghiem_gia_lap_20261206.py",
+  "tests/test_bootstrap_lac_quan_20261122.py",
+  "tests/test_g4_khoa_he_dot_bien_20261208.py",
+  "tests/test_g4_quality_gate.py",
+  "tests/test_gia_lap_8_thiet_ke_tron_vong_20261116.py",
+  "tests/test_hop_dong_sap_20261123.py",
+  "tests/test_sinh_de_cuong_nop_hoi_dong_20261116.py",
+  "tests/test_tron_vong_nhi_thuc_am_20261206.py",
+  "tests/test_truoc_sau_gia_lap_20261205.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "85cabd060f0f6a39db9f4f9ee8f762c929de8ecf"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}
