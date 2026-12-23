@@ -99,6 +99,13 @@ def _ghi_json(p: Path, obj: Any) -> None:
     Path(p).write_text(json.dumps(obj, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
 
 
+def _phan_so_gan(x: float) -> str:
+    """Phân số quen dùng gần `x` nhất, viết bằng chữ — lời văn «giảm khoảng …» phải theo số thật của lượt chạy."""
+    ds = ((0.1, "một phần mười"), (0.2, "một phần năm"), (0.25, "một phần tư"), (1 / 3, "một phần ba"),
+          (0.4, "hai phần năm"), (0.5, "một nửa"), (0.6, "ba phần năm"), (2 / 3, "hai phần ba"), (0.75, "ba phần tư"))
+    return min(ds, key=lambda d: abs(d[0] - x))[1]
+
+
 def _text(v: Any) -> str:
     if isinstance(v, (list, tuple)):
         return "; ".join(_text(x) for x in v if _text(x))
@@ -3922,6 +3929,17 @@ class TronVong:
                 "Khoảng tin cậy của AUC chứa 0,5 nên chưa loại trừ được khả năng FIB-4 không phân biệt tốt hơn đoán "
                 "ngẫu nhiên trong mẫu này." if ngau_nhien else
                 f"Khoảng tin cậy của AUC nằm trên 0,5, khả năng phân biệt ở mức {muc}.")
+        # mức giảm và lời so hai mô hình gộp cũng theo số: RR 0,75 từng bị kể là «giảm một phần ba», I² 5,5% bị kể là
+        # «không có không đồng nhất»
+        gop = self._uoc_luong("rr_gop", "G6")
+        if gop:
+            gt["rr_gop_muc"] = _phan_so_gan(1 - gop["uoc"])
+            cd = self._uoc_luong("rr_gop_co_dinh", "G6") or gop
+            hai = [[round(x, 2) for x in (u["uoc"], *u["ci"])] for u in (gop, cd)]
+            gt["co_dinh_nhan_xet"] = (
+                "Trùng mô hình ngẫu nhiên do không thấy không đồng nhất" if hai[0] == hai[1] and not dt.get("i2_pct")
+                else "Ước lượng gần trùng mô hình ngẫu nhiên, khoảng tin cậy khác nhau"
+                if abs(hai[0][0] - hai[1][0]) <= 0.02 else "Cùng chiều với mô hình ngẫu nhiên")
         rob = _doc_json(self.out / "G6_DN_rob_thap_analysis_summary.json")
         if rob:
             gt["rob_thap_nhan_xet"] = (

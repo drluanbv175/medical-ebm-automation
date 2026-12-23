@@ -7934,7 +7934,7 @@ def _ho_so_sau_g6_tong_quan_o(hs: Dict[str, Any]) -> None:
         thiet_ke="Tổng quan ô (tổng quan của các tổng quan hệ thống)",
         bang=[
             HS._dong("Nhập viện vì suy tim — thử nghiệm gốc duy nhất", "RR gộp (ngẫu nhiên, DerSimonian–Laird)",
-                     "rr_gop", "G6", "Giảm khoảng một phần ba nguy cơ tương đối"),
+                     "rr_gop", "G6", "Giảm khoảng {rr_gop_muc} nguy cơ tương đối"),
             HS._dong("Nhập viện vì suy tim — thử nghiệm gốc duy nhất", "RR gộp (cố định)", "rr_gop_co_dinh", "G6",
                      "Gần trùng mô hình ngẫu nhiên"),
             *[HS._dong(f"Tái phân tích tập thử nghiệm của {TONG_QUAN_O['nhan'][c]}", "RR gộp (ngẫu nhiên)", "rr_gop",
@@ -7946,7 +7946,7 @@ def _ho_so_sau_g6_tong_quan_o(hs: Dict[str, Any]) -> None:
              "vào); mức chồng lấn theo CCA là {cca_pct}% («{cca_muc}»), nên kết quả của từng tổng quan không độc "
              "lập với nhau. Tái phân tích gộp {k} thử nghiệm gốc duy nhất (mỗi thử nghiệm một lần) cho RR nhập viện "
              "vì suy tim {rr_gop} (KTC 95% {rr_gop_duoi}–{rr_gop_tren}); I² {i2_pct}%, τ² {tau2}. Về ý nghĩa lâm "
-             "sàng, mức giảm khoảng một phần ba nguy cơ tương đối là đáng kể; nguy cơ tuyệt đối phụ thuộc nguy cơ "
+             "sàng, mức giảm khoảng {rr_gop_muc} nguy cơ tương đối là đáng kể; nguy cơ tuyệt đối phụ thuộc nguy cơ "
              "nền của từng nhóm người bệnh."),
             ("Chiều và độ lớn phù hợp với phân tích gộp 3 thử nghiệm kết cục tim mạch (34.322 người) của Zelniker và "
              "cộng sự (2019): SGLT2i giảm tử vong tim mạch hoặc nhập viện vì suy tim với HR 0,77 (KTC 95% 0,71–0,84), "
@@ -7971,7 +7971,7 @@ def _ho_so_sau_g6_tong_quan_o(hs: Dict[str, Any]) -> None:
                      "tái phân tích {k} thử nghiệm: SGLT2i giảm nhập viện vì suy tim với RR {rr_gop} (KTC 95% "
                      "{rr_gop_duoi}–{rr_gop_tren}); I² {i2_pct}%."),
             ket_luan=("Các tổng quan hệ thống thống nhất rằng ở người đái tháo đường típ 2 không có suy tim lúc đầu, "
-                      "SGLT2i giảm nhập viện vì suy tim khoảng một phần ba."),
+                      "SGLT2i giảm nhập viện vì suy tim khoảng {rr_gop_muc}."),
             ket_cuc_phu="{kc_phu_khong_phan_tich}",
             du_lieu_thieu="Tổng hợp ở cấp tổng quan và thử nghiệm — không có dữ liệu thiếu cấp cá nhân (khớp SAP §6)",
             giai_thich=("Một giả thuyết được nêu trong y văn là tác dụng lợi niệu thải natri và giảm tiền gánh; tổng "

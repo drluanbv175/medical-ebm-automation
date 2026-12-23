@@ -1427,6 +1427,10 @@ def cham_chong_spin(text: str, out_dir: Path, study: str, meta: Mapping[str, Any
     loi += [f"trình ước lượng ca đầy đủ như kết quả chính trong khi SAP chốt gán đa trị "
             f"({DG._chu_uoc_luong(ul['chinh'])}): «{c[:110]}»"
             for c in DG.cau_dung_nham_ca_day_du(hai_muc + "\n" + ban_luan, ul)]
+    # 24/12/2026: Kết luận «giảm khoảng một phần ba» trong khi RR gộp là 0,75 — độ lớn viết bằng chữ so với bảng G6.5
+    ty_so = DG.ty_so_bang_chinh(study, Path(out_dir))
+    if ty_so:
+        loi += [f"độ lớn viết bằng chữ sai: {x}" for x in DG.do_lon_viet_sai(hai_muc + "\n" + ban_luan, ty_so)]
     xem: List[str] = []
     ten = ket_cuc_chinh_da_chot(meta)
     if design_code == "qualitative":

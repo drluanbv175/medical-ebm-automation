@@ -585,15 +585,14 @@ def ho_so_sau_g6() -> Dict[str, Dict[str, Any]]:  # noqa: PLR0915 — dữ liệ
         thiet_ke="Tổng quan hệ thống và phân tích gộp",
         bang=[
             _dong("Nhập viện vì suy tim", "RR gộp (ngẫu nhiên, DerSimonian–Laird)", "rr_gop", "G6",
-                  "Giảm khoảng một phần ba nguy cơ tương đối"),
-            _dong("Nhập viện vì suy tim", "RR gộp (cố định)", "rr_gop_co_dinh", "G6", "Trùng mô hình ngẫu nhiên "
-                  "do không có không đồng nhất"),
+                  "Giảm khoảng {rr_gop_muc} nguy cơ tương đối"),
+            _dong("Nhập viện vì suy tim", "RR gộp (cố định)", "rr_gop_co_dinh", "G6", "{co_dinh_nhan_xet}"),
             _dong("Độ nhạy: loại thử nghiệm nguy cơ sai lệch cao", "RR gộp (ngẫu nhiên)", "rr_gop", "G6_DN_rob_thap",
                   "{rob_thap_nhan_xet}"),
         ],
         muc=(
             ("Gộp {k} thử nghiệm cho RR nhập viện vì suy tim {rr_gop} (KTC 95% {rr_gop_duoi}–{rr_gop_tren}); I² "
-             "{i2_pct}%, τ² {tau2}. Về ý nghĩa lâm sàng, mức giảm khoảng một phần ba nguy cơ tương đối là đáng kể; "
+             "{i2_pct}%, τ² {tau2}. Về ý nghĩa lâm sàng, mức giảm khoảng {rr_gop_muc} nguy cơ tương đối là đáng kể; "
              "nguy cơ tuyệt đối phụ thuộc nguy cơ nền của từng nhóm người bệnh, nên cần đọc cùng tỷ lệ biến cố ở nhóm "
              "chứng."),
             ("Chiều và độ lớn phù hợp với phân tích gộp 3 thử nghiệm kết cục tim mạch (34.322 người) của Zelniker và "
@@ -613,7 +612,7 @@ def ho_so_sau_g6() -> Dict[str, Dict[str, Any]]:  # noqa: PLR0915 — dữ liệ
             ket_qua=("Gộp {k} thử nghiệm: SGLT2i giảm nhập viện vì suy tim với RR {rr_gop} (KTC 95% {rr_gop_duoi}–"
                      "{rr_gop_tren}); I² {i2_pct}%."),
             ket_luan=("Ở người đái tháo đường típ 2 không có suy tim lúc đầu, SGLT2i giảm nhập viện vì suy tim khoảng "
-                      "một phần ba."),
+                      "{rr_gop_muc}."),
             ket_cuc_phu="{kc_phu_khong_phan_tich}",
             du_lieu_thieu="Gộp ở cấp nghiên cứu — không có dữ liệu thiếu cấp cá nhân (khớp SAP §6)",
             giai_thich=("Một giả thuyết được nêu trong y văn là tác dụng lợi niệu thải natri và giảm tiền gánh; tổng "

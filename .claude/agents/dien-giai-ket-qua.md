@@ -231,6 +231,11 @@ python tools/gen_research_docx.py --study "<TEN>" --artifact interpretation
 
 **Cổng G6 chấm bản diễn giải (30/11/2026 — G6-AUTO-12, NTC-G6-5 «diễn giải không nói quá»):** `g6_quality_gate` gọi CHÍNH hàm kiểm trên, với thiết kế đã chốt (G1). Lỗi văn phong — «đã chứng minh», «gần có ý nghĩa», «xu hướng có ý nghĩa», «rất có ý nghĩa thống kê», «p = 0,000», hay ngôn ngữ nhân quả («gây ra», «là nguyên nhân») với thiết kế quan sát — là lỗi LIÊM CHÍNH ⇒ cổng G6 CHẶN; lỗi số liệu/bảng ⇒ cổng về bản nháp tới khi sửa. Chưa có bản hoặc chưa suy được thiết kế ⇒ ◌ «chưa đo được», không bao giờ xanh. Bản thảo G7 dùng Bảng kết quả chính của tệp này để chấm chống «spin» (G7-AUTO-10) — giữ đúng tiêu đề cột «Kết cục · Thước đo · … · KTC 95%» và ghi kết cục chính ở hàng đầu.
 - **Năm mục cố định:** 1. Kết quả chính · 2. Ý nghĩa thống kê và ý nghĩa lâm sàng · 3. Đối chiếu y văn (PMID/DOI) · 4. Điểm mạnh và hạn chế · 5. Hàm ý thực hành và hướng nghiên cứu tiếp; hết «[CẦN …]»; kèm «Cần bác sĩ kiểm chứng».
+- **Độ lớn viết bằng chữ (24/12/2026):** «giảm/tăng khoảng <phân số> nguy cơ tương đối» phải khớp tỷ số cùng dòng, đúng
+  chiều: mức giảm = 1 − tỷ số (RR 0,75 là «một phần tư», không phải «một phần ba»), mức tăng = tỷ số − 1. Máy kiểm
+  `kiem_do_lon_chu` báo lỗi khi lệch quá 5 điểm phần trăm; G7-AUTO-10 soi cùng luật ở Tóm tắt và Kết luận. Với OR của
+  biến cố không hiếm thì nói «số chênh», không nói «nguy cơ». Lời so hai mô hình («trùng», «không có không đồng nhất»)
+  cũng theo số I², τ² và hai khoảng tin cậy, không viết sẵn trước khi có kết quả.
 - **Ước lượng chính theo SAP (23/12/2026):** SAP chốt gán đa trị thì hàng kết cục chính chép ước lượng sau gán (tệp
   bảng gán đa trị của G6), ca đầy đủ đứng ở hàng riêng ghi rõ «ca đầy đủ» hoặc «phân tích độ nhạy»; bộ kiểm báo lỗi khi
   khoảng tin cậy của ca đầy đủ đứng ở vị trí kết quả chính.
