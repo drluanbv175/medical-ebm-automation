@@ -1,0 +1,27 @@
+{
+ "ma": "TD-20261223-v2-80",
+ "phien_ban": 2,
+ "luc": "2026-12-23T21:24:14Z",
+ "ly_do": "định nghĩa thay thế lạc khái niệm ở ma trận G3 bị máy gán vào kết cục chính mà không báo; nay G3 báo lỗi MT-16, SAP không chép, G6 dừng; kịch bản ca bắt chéo chép đúng khái niệm phơi nhiễm; dạy agent soạn ma trận",
+ "tep": [
+  ".claude/agents/bien-so-nghien-cuu.md",
+  "config/dot_bien/dinh-nghia-thay-the-lac-20261224.json",
+  "config/dot_bien_thoi_gian.json",
+  "runtime/manifests/agent_source_manifest.csv",
+  "tests/test_dinh_nghia_thay_the_lac_20261224.py",
+  "tools/dinh_nghia_thay_the.py",
+  "tools/gia_lap_bien_the_kho.py",
+  "tools/ma_tran_muc_tieu_bien.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "9f0ee54716b64924a3d802eef43a97fd788b4ea8"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

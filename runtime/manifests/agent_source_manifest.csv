@@ -2,13 +2,13 @@ path,sha256,size_bytes
 
 .claude/agents/an-toan-nghien-cuu.md,404fac236603182267c2dbbb7a8424596437c84c794ace53030c22b394b463f3,30399
 
-.claude/agents/bien-so-nghien-cuu.md,7abb2d06457927f53d9fb1f1731443455788f2c8f6f333d342e40a9e69569650,52122
+.claude/agents/bien-so-nghien-cuu.md,9e52d00dbb344718c45f08a35def940a713be69a5ec0cc2707cc0d7227b4636b,52763
 
 .claude/agents/binh-duyet.md,35bc7cb65ab8b1ad990d92b5a582a753f3c2e4dcb7de6b8283ddfd381623d185,43525
 
 .claude/agents/cap-nhat-guideline.md,a2f237d7ccd72ae8ed628790b433d9ceb1e5ff4cca02c85a8fc6d5bf870e5680,25319
 
-.claude/agents/cau-hoi-nghien-cuu.md,92791b0c539be3c868ca30776e7e305f7b3f8c68516ae25dce1444f59bf94d00,38273
+.claude/agents/cau-hoi-nghien-cuu.md,8d5769d4de12b8601b8f5f6c198f18d7dc990bd5859e834910c73f9164dd504a,38488
 
 .claude/agents/cham-soc-giam-nhe.md,3db3eb377542cffaffce4e6338aa4362e56db56265da37c87060b9cc24836eb9,30184
 
@@ -52,7 +52,7 @@ path,sha256,size_bytes
 
 .claude/agents/dieu-phoi-lam-sang.md,02820231f7dc6ce7505151d4a9e171f9608e21f25be43cebc8a3eb083a0dff00,41712
 
-.claude/agents/dieu-phoi-nghien-cuu.md,22dd59202fd37080687f672b769a78b0eb2887f233bb7f75656ec47bee71c902,184437
+.claude/agents/dieu-phoi-nghien-cuu.md,c79efdb4051dd4adb067f61a00030d5a5939a3a18f7f67eb0d475349810a0501,186471
 
 .claude/agents/du-phong-tam-soat.md,327b1f48fe71244f631bf2b9a804e463bc3ade68a860201e44d55d47ff2de983,21628
 

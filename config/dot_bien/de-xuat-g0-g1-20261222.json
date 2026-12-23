@@ -256,6 +256,30 @@
    "cu": "        tep = [*G10A.tep_phu_a12(self.study, self.out, \"G9\"), self.tep(",
    "moi": "        tep = [*G10A.tep_phu_a12(self.study, self.out, \"G8\"), self.tep(",
    "test": "tests/test_chay_xuyen_suot_20261222.py"
+  },
+  {
+   "ma": "DX-KHONG-LUA-CHON",
+   "chot": "[đề xuất G0–G1] không nêu lựa chọn nào thì phải nói lý do",
+   "tep": "tools/de_xuat_g0_g1.py",
+   "cu": "    if \"G0\" in can_cong and not dx.get(\"diem_quyet_dinh\") and not ",
+   "moi": "    if False and not ",
+   "test": "tests/test_de_xuat_g0_g1_20261222.py::test_khong_neu_lua_chon_nao_thi_phai_noi_ly_do_va_bac_si_doc_duoc"
+  },
+  {
+   "ma": "DX-LY-DO-TREN-PHIEU",
+   "chot": "[đề xuất G0–G1] lý do không có lựa chọn phải hiện trên phiếu bác sĩ đọc",
+   "tep": "tools/de_xuat_g0_g1.py",
+   "cu": "    elif G0Q._present(dx.get(LY_DO_KHONG_LUA_CHON)):\n",
+   "moi": "    elif False:\n",
+   "test": "tests/test_de_xuat_g0_g1_20261222.py::test_khong_neu_lua_chon_nao_thi_phai_noi_ly_do_va_bac_si_doc_duoc"
+  },
+  {
+   "ma": "DX-LUA-CHON-CHI-KHI-CON-G0",
+   "chot": "[đề xuất G0–G1] câu hỏi đã chốt thì không đòi lại lựa chọn",
+   "tep": "tools/de_xuat_g0_g1.py",
+   "cu": "    if \"G0\" in can_cong and not dx.get(\"diem_quyet_dinh\")",
+   "moi": "    if not dx.get(\"diem_quyet_dinh\")",
+   "test": "tests/test_de_xuat_g0_g1_20261222.py::test_khong_neu_lua_chon_nao_thi_phai_noi_ly_do_va_bac_si_doc_duoc"
   }
  ]
 }

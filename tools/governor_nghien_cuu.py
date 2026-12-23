@@ -221,9 +221,8 @@ def kiem_hien_chuong(hc: Any, *, repo: Path, goc: Path, agent_md: Optional[str],
     """Kiểm truy nguyên P → R → F của hiến chương. Trả {loi, chua_do, dem}. Hàm thuần — mọi tệp do người gọi đọc.
 
     `so_khoa_nt`/`ntd` = None nghĩa là tệp của repo gốc VẮNG ⇒ ⚪ (chưa đối chiếu được), không bao giờ là đạt.
-    `lich` = {"ky_vong": <sync/lich-nen-ky-vong.json>, "skill": <văn bản SKILL của tác vụ tuần hoặc None>}; `lich` None
-    hoặc `ky_vong` None ⇒ ⚪ (vắng repo gốc) — nhịp tuần khai trong hiến chương mà lịch nền không có thì lượt tuần không
-    bao giờ nổ và không ai canh (cảm biến lịch nền chỉ canh tác vụ có trong sổ kỳ vọng)."""
+    `lich` = {"ky_vong": <sync/lich-nen-ky-vong.json>, "kich_hoat": <mã công cụ phóng ở repo gốc hoặc None>};
+    `lich` None hoặc `ky_vong` None ⇒ ⚪ (vắng repo gốc)."""
     loi: List[str] = []
     chua_do: List[str] = []
     if not isinstance(hc, dict):
@@ -321,15 +320,11 @@ def kiem_hien_chuong(hc: Any, *, repo: Path, goc: Path, agent_md: Optional[str],
             if not (_la_ngay(tn.get("tu")) and _la_ngay(tn.get("den"))
                     and che_do_tu_thi_cong(ttc, dt.date.fromisoformat(str(tn["tu"]))) is not None):
                 loi.append("nhip.tu_thi_cong.thu_nghiem phải có ngày «tu»/«den» đọc được")
+            if ttc.get("kich_hoat") != "bac_si_xac_thuc":
+                loi.append("nhip.tu_thi_cong.kich_hoat phải là «bac_si_xac_thuc» — không tự chạy theo lịch")
             if not str(((ttc.get("duyet") or {}).get("loi_bac_si")) or "").strip():
                 loi.append("nhip.tu_thi_cong thiếu lời duyệt nguyên văn của bác sĩ")
-    nhip = ((hc.get("nhip") or {}).get("luot_tuan")) or {}
-    if not nhip.get("tac_vu") or not nhip.get("cron"):
-        loi.append("nhip.luot_tuan thiếu tac_vu/cron")
-    tdn = nhip.get("toi_da_ngay")
-    if not isinstance(tdn, int) or isinstance(tdn, bool) or not 1 <= tdn <= 14:
-        loi.append("nhip.luot_tuan.toi_da_ngay phải là số nguyên 1–14")
-    _kiem_nhip_lich(nhip, lich, loi, chua_do)
+    _kiem_khi_co_van_de((hc.get("nhip") or {}).get("khi_co_van_de") or {}, lich, loi, chua_do)
     # Agent phải mang hiến chương: mọi mã, mọi nguyên văn, tên công cụ và tệp hiến chương.
     if agent_md is None:
         loi.append(f"không đọc được agent {AGENT}.md")
@@ -386,30 +381,41 @@ def _la_ngay(x: Any) -> bool:
         return False
 
 
-LENH_LUOT_TUAN = "governor_nghien_cuu.py luot --ghi"
+LENH_LUOT = "governor_nghien_cuu.py luot --ghi"
+# Bác sĩ 23/12/2026: có vấn đề thì xác thực trước, khuyến nghị sau, rồi bác sĩ xác thực — thứ tự này không được đảo.
+QUY_TRINH_KHI_CO_VAN_DE = ["xac_thuc", "khuyen_nghi", "bac_si_xac_thuc"]
 
 
-def _kiem_nhip_lich(nhip: Dict[str, Any], lich: Optional[Dict[str, Any]], loi: List[str], chua_do: List[str]) -> None:
-    """Nhịp tuần của hiến chương phải KHỚP lịch nền thật: cùng id + cron trong sổ kỳ vọng, có SKILL chạy lệnh lượt."""
-    tv = str(nhip.get("tac_vu") or "")
-    if not tv:
-        return
+def _kiem_khi_co_van_de(kcv: Dict[str, Any], lich: Optional[Dict[str, Any]], loi: List[str],
+                        chua_do: List[str]) -> None:
+    """R-31: lượt rà chạy theo DẤU HIỆU. Khai đủ lệnh, hạn, thứ tự ba bước, lời bác sĩ; tác vụ lịch đã bỏ không được
+    quay lại sổ lịch nền; công cụ phóng ở repo gốc phải có, chạy đúng lệnh rà và không gọi vòng tự thi công."""
+    if LENH_LUOT not in str(kcv.get("lenh") or ""):
+        loi.append(f"nhip.khi_co_van_de.lenh phải chạy «{LENH_LUOT}»")
+    tdn = kcv.get("toi_da_ngay")
+    if not isinstance(tdn, int) or isinstance(tdn, bool) or not 1 <= tdn <= 14:
+        loi.append("nhip.khi_co_van_de.toi_da_ngay phải là số nguyên 1–14")
+    if kcv.get("quy_trinh") != QUY_TRINH_KHI_CO_VAN_DE:
+        loi.append("nhip.khi_co_van_de.quy_trinh phải đúng thứ tự: " + " → ".join(QUY_TRINH_KHI_CO_VAN_DE))
+    if not str((kcv.get("duyet") or {}).get("loi_bac_si") or "").strip():
+        loi.append("nhip.khi_co_van_de thiếu lời duyệt nguyên văn của bác sĩ")
     ky_vong = (lich or {}).get("ky_vong")
     if ky_vong is None:
-        chua_do.append("sổ lịch nền (sync/lich-nen-ky-vong.json) vắng ở repo gốc — chưa đối chiếu nhịp tuần «"
-                       + tv + "» với lịch nền")
+        chua_do.append("sổ lịch nền (sync/lich-nen-ky-vong.json) vắng ở repo gốc — chưa đối chiếu cách kích hoạt")
         return
-    ds = ky_vong.get("tac_vu") if isinstance(ky_vong, dict) else None
-    muc = next((t for t in (ds or []) if isinstance(t, dict) and t.get("id") == tv), None)
-    if muc is None:
-        loi.append(f"nhịp tuần khai tác vụ «{tv}» mà sổ lịch nền không có — lượt tuần không được canh (kiem_lich_nen)")
-    elif str(muc.get("cron")) != str(nhip.get("cron")):
-        loi.append(f"cron nhịp tuần «{nhip.get('cron')}» lệch sổ lịch nền «{muc.get('cron')}» ({tv})")
-    skill = (lich or {}).get("skill")
-    if skill is None:
-        loi.append(f"không có sync/scheduled-tasks/{tv}/SKILL.md — nhịp tuần khai mà không có tác vụ lịch")
-    elif LENH_LUOT_TUAN not in skill:
-        loi.append(f"SKILL của {tv} không chạy «{LENH_LUOT_TUAN}» — lượt tuần không lưu được trạng thái")
+    ds = (ky_vong.get("tac_vu") or []) if isinstance(ky_vong, dict) else []
+    con = {str(t.get("id")) for t in ds if isinstance(t, dict)}
+    for tv in kcv.get("tac_vu_lich_da_bo") or []:
+        if tv in con:
+            loi.append(f"tác vụ lịch «{tv}» đã bỏ mà sổ lịch nền còn khai")
+    ma = (lich or {}).get("kich_hoat")
+    if ma is None:
+        loi.append(f"không có công cụ phóng {kcv.get('kich_hoat')} — có vấn đề mà không ai rà")
+        return
+    if '"governor_nghien_cuu.py"' not in ma or '"luot", "--ghi"' not in ma:
+        loi.append(f"{kcv.get('kich_hoat')} không chạy «{LENH_LUOT}»")
+    if '"tu-thi-cong"' in ma:
+        loi.append(f"{kcv.get('kich_hoat')} tự gọi vòng tự thi công — phải chờ bác sĩ xác thực khuyến nghị")
 
 
 def kiem_hien_chuong_tep(repo: Path = REPO, goc: Optional[Path] = None) -> Dict[str, Any]:
@@ -421,17 +427,16 @@ def kiem_hien_chuong_tep(repo: Path = REPO, goc: Optional[Path] = None) -> Dict[
     except OSError:
         md = None
     hc = _doc_json(repo / "config" / "research_governor.json")
-    nhip = ((hc.get("nhip") or {}).get("luot_tuan") or {}) if isinstance(hc, dict) else {}
-    tv = str(nhip.get("tac_vu") or "") if isinstance(nhip, dict) else ""
+    kcv = ((hc.get("nhip") or {}).get("khi_co_van_de") or {}) if isinstance(hc, dict) else {}
     try:
-        skill = (goc / "sync" / "scheduled-tasks" / tv / "SKILL.md").read_text(encoding="utf-8") if tv else None
+        kich_hoat = _giai_duong(str(kcv.get("kich_hoat") or ""), repo, goc)[0].read_text(encoding="utf-8")
     except OSError:
-        skill = None
+        kich_hoat = None
     return kiem_hien_chuong(hc, repo=repo, goc=goc, agent_md=md,
                             phan_cong=_doc_json(repo / "config" / "phan_cong_cong_cu.json"),
                             so_khoa_nt=_doc_json(goc / "sync" / "khoa-nguyen-tac.json"),
                             ntd=_doc_json(goc / "sync" / "nguyen-tac-duyet.json"),
-                            lich={"ky_vong": _doc_json(goc / "sync" / "lich-nen-ky-vong.json"), "skill": skill})
+                            lich={"ky_vong": _doc_json(goc / "sync" / "lich-nen-ky-vong.json"), "kich_hoat": kich_hoat})
 
 
 # ───────────────────────────────────────────────────────────────────────────── LƯỢT GIÁM SÁT
@@ -1452,7 +1457,7 @@ def bao_cao_md(kq: Dict[str, Any], toi_da_ngay: Optional[int] = None,
     t = tuoi_ngay(kq, bay_gio)
     if toi_da_ngay is not None and (t is None or t > toi_da_ngay):
         d += [f"⚪ Lượt này cũ {'?' if t is None else f'{t:.1f}'} ngày (hạn {toi_da_ngay}) — "
-              "chưa đo được tuần này.", ""]
+              "chưa đo lại.", ""]
     for x in kq.get("khong_do_chung") or []:
         d.append(f"⚪ {x['mo_ta']}")
     for x in kq.get("viec_he_chung") or []:
@@ -1771,7 +1776,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         return 2
     toi_da = a.toi_da_ngay
     if toi_da is None:
-        toi_da = (((_doc_json(TEP_HIEN_CHUONG) or {}).get("nhip") or {}).get("luot_tuan") or {}).get("toi_da_ngay")
+        toi_da = (((_doc_json(TEP_HIEN_CHUONG) or {}).get("nhip") or {}).get("khi_co_van_de") or {}).get("toi_da_ngay")
     print(bao_cao_md(kq, toi_da))
     t = tuoi_ngay(kq)
     if toi_da is not None and (t is None or t > toi_da):
