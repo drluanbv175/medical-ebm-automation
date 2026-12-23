@@ -1,0 +1,23 @@
+{
+ "ma": "TD-20261223-v2-53",
+ "phien_ban": 2,
+ "luc": "2026-12-23T08:17:51Z",
+ "ly_do": "Tách năm phép thử gọi bộ tính cỡ mẫu chuỗi thời gian (mô phỏng lực, mất vài giây một lượt) sang tệp riêng để các đột biến của kịch bản không phải trả giá đó; mảnh đột biến nặng nhất về dưới trần đã duyệt mà không thêm mảnh. Nội dung phép thử giữ nguyên.",
+ "tep": [
+  "tests/test_its_gia_lap_20261204.py",
+  "tests/test_its_co_mau_g3_20261223.py",
+  "config/dot_bien_dinh_ky.json",
+  "config/dot_bien_thoi_gian.json"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "6a85dac2"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}
