@@ -161,6 +161,95 @@ def test_do_nhay_bo_sau_chon_giu_bien_trong_mo_hinh_gan_dung_kieu():
     assert nk["dieu_kien"]["bo_sau_chon"] == ["k3"]
 
 
+# ── phân tích chạy trên tập người hẹp hơn quần thể chọn mô hình ──
+@pytest.mark.parametrize("so_thieu, chay", [(40, True), (41, False)])
+def test_ca_du_xet_lai_san_nguoi_tren_nguoi_du_bien(so_thieu, chay):
+    """100 người có kết cục, `so_thieu` người trong đó thiếu biến `sc`: phân tích ca đủ dữ liệu còn 60 ⇒ chạy, 59 ⇒
+    không; gán đa trị (không `ca_du`) giữ đủ 100 người nên luôn chạy."""
+    df = _df_chon()
+    df.loc[df.index[:so_thieu], "sc"] = np.nan
+    _ts, nk = P.quy_tac_epv(df, TS, Q, ca_du=True)
+    a = nk["dieu_kien"]["a"]
+    assert (a["so_nguoi_nhom_it_hon"], a["tren_ca_du"], a["dat"]) == (100 - so_thieu, True, chay)
+    assert ("khong_chay" not in nk) is chay
+    if not chay:
+        assert "trên ca đủ dữ liệu, nhóm kết cục ít người hơn có 59 người, dưới mức 60" in nk["khong_chay"]["ly_do"]
+    assert "khong_chay" not in P.quy_tac_epv(df, TS, Q)[1]
+
+
+def test_ca_du_dem_tren_bien_cua_mo_hinh_da_chon_khong_phai_mo_hinh_day_du():
+    """`sc` bị bỏ ở bước EPV thì người thiếu `sc` vẫn là ca đủ của mô hình đã chọn."""
+    df = _df_chon()
+    df.loc[df.index[:60], "sc"] = np.nan
+    ts, nk = P.quy_tac_epv(df, TS, {**Q, "nguong": 30}, ca_du=True)
+    assert "sc" not in ts["covariates"] and nk["dieu_kien"]["a"]["so_nguoi_nhom_it_hon"] == 100
+
+
+def test_poisson_chia_nhom_dem_lai_tren_ca_du():
+    """Mô hình chia tứ phân vị luôn chạy trên ca đủ dữ liệu ⇒ 100 người có kết cục nhưng còn 59 ca đủ thì không chạy."""
+    df = _df_chon()
+    df.loc[df.index[:41], "sc"] = np.nan
+    ch = {"outcome": "y", "group": "g", "covariates": TS["covariates"], "hiep_bien_phan_loai": ["k3"],
+          "chia_nhom": ["sc"], "quy_tac_epv": Q}
+    kq = P.poisson_chia_nhom(df, ch)
+    assert kq["khong_chay"]["ma"] == "khong_du_nguoi" and "có 59 người" in kq["khong_chay"]["ly_do"]
+    assert P.poisson_chia_nhom(df.fillna({"sc": 0.1}), ch)["n_ca_du"] == 400
+
+
+@pytest.mark.parametrize("so_bo_gan, chay", [(20, True), (0, False)])
+def test_luot_chay_sap_bao_dung_phan_tich_nao_dung_ca_du(monkeypatch, so_bo_gan, chay):
+    """Cùng dữ liệu, cùng quy tắc: gán đa trị đếm mọi người, không gán thì đếm lại trên ca đủ dữ liệu."""
+    df = _df_chon()
+    df.loc[df.index[:41], "sc"] = np.nan
+    monkeypatch.setattr(P, "doc_df", lambda study, can, loc=None: (df, None, {}))
+    ts = {k: v for k, v in TS.items() if k != "n_imputations" or so_bo_gan} | {"quy_tac_epv": Q}
+    _pt, nk = CS.ap_quy_tac_epv_dac_ta("X", {"id": "a", "tham_so": ts})
+    assert ("khong_chay" not in nk) is chay
+
+
+def _df_hep(cot: str, muc: int) -> tuple:
+    """Quần thể đủ có người ở mọi ô; tập hẹp mất mọi người có kết cục ở mức `muc` của `cot` (ô bằng 0)."""
+    day = _df_chon(n=600, it=200)
+    return day, day[~((day.y == 1) & (day[cot] == muc))]
+
+
+def test_o_bang_khong_chi_o_tap_hep_thi_gop_hoac_bo_rieng_o_phan_tich_do():
+    day, hep = _df_hep("k3", 3)
+    ts, nk = P.quy_tac_epv(day, TS, Q, hep)
+    assert ts["covariates"][0] == "k2" and ts["hiep_bien_phan_loai"] == ["k2"]
+    th = nk["dieu_kien"]["tap_hep"]
+    assert th["bo"] == [] and th["bien"]["k3"]["thanh"] == "k2" and nk["dieu_kien"]["c"]["bien"] == {}
+    assert "không có người nào" in " ".join(th["bien"]["k3"]["vuong"])
+    day, hep = _df_hep("np", 1)  # biến không có dạng gộp ⇒ bỏ
+    ts, nk = P.quy_tac_epv(day, TS, Q, hep)
+    assert "np" not in ts["covariates"] and nk["dieu_kien"]["tap_hep"]["bo"] == ["np"]
+    ts, nk = P.quy_tac_epv(day, TS, Q)  # cùng quần thể đủ, không tập hẹp ⇒ giữ nguyên
+    assert ts["covariates"] == TS["covariates"] and "tap_hep" not in nk["dieu_kien"]
+
+
+def test_tap_hep_chi_xu_ly_o_bang_khong_khong_ap_lai_muc_it_nguoi():
+    day = _df_chon(n=600, it=200)
+    ba = day[(day.y == 1) & (day.k3 == 3)].index
+    hep = day.drop(ba[2:])  # mức 3 còn 2 người có kết cục: ít người nhưng không phải ô bằng 0
+    assert "tap_hep" not in P.quy_tac_epv(day, TS, Q, hep)[1]["dieu_kien"]
+
+
+def test_dang_gop_cung_co_o_bang_khong_o_tap_hep_thi_bo_bien():
+    day = _df_chon(n=600, it=200)
+    hep = day[~((day.y == 1) & (day.k3 >= 2))]
+    ts, nk = P.quy_tac_epv(day, TS, Q, hep)
+    assert ts["covariates"] == ["np", "sc"] and nk["dieu_kien"]["tap_hep"]["bien"]["k3"]["thanh"] is None
+
+
+def test_ban_thao_noi_ro_tap_hep_va_ca_du():
+    day, hep = _df_hep("k3", 3)
+    chu = " ".join(G7._dong_dieu_kien_mo_hinh(P.quy_tac_epv(day, TS, Q, hep, ca_du=True)[1]["dieu_kien"]))
+    assert "người trên ca đủ dữ liệu (mức tối thiểu 60)" in chu.replace("  ", " ")
+    assert "riêng ở tập người của phân tích này, `k3`" in chu and "dùng dạng gộp mức `k2`" in chu
+    chu = " ".join(G7._dong_dieu_kien_mo_hinh(P.quy_tac_epv(day, TS, Q)[1]["dieu_kien"]))
+    assert "trên ca đủ dữ liệu" not in chu and "riêng ở tập người" not in chu
+
+
 @pytest.mark.parametrize("sua, mau", [
     ({"san_it_hon": 0}, "san_it_hon"), ({"thieu_toi_da": 1.0}, "thieu_toi_da"), ({"xet_muc": []}, "xet_muc"),
     ({"xet_muc": None}, "xet_muc"), ({"giu_trong_mo_hinh_gan": 1}, "true/false"), ({"la": 1}, "thêm được"),
@@ -548,12 +637,46 @@ def _ds_nguong(**sua) -> list[dict]:
             {"id": "tl", "vai": "phu", "tham_so": tl}]
 
 
+# ── trình bày biến liên tục theo độ lệch, không theo kiểm định chuẩn ──
+def test_gan_chuan_theo_do_lech_khac_kiem_dinh_chuan():
+    """400 người, phân phối lệch nhẹ: kiểm định chuẩn bác bỏ, độ lệch dưới 1 ⇒ SAP cho trình bày trung bình ± SD."""
+    v = pd.Series(np.random.default_rng(3).gamma(8, 1, 400))
+    g1 = P.do_lech(v)
+    assert 0.3 < g1 < 1 and abs(g1 - sps.skew(v, bias=False)) < 1e-12
+    assert RSA.gan_chuan(v) is False and RSA.gan_chuan(v, 1.0) is True and RSA.gan_chuan(v, g1) is False
+    assert RSA.gan_chuan(-v, 1.0) is True and RSA.gan_chuan(-v, abs(g1) / 2) is False  # trị tuyệt đối
+    lech = pd.Series(np.random.default_rng(3).exponential(1, 400))
+    assert RSA.gan_chuan(lech, 1.0) is False
+    assert P.do_lech(pd.Series([1.0, 2.0])) is None and P.do_lech(pd.Series([3.0] * 9)) is None
+    assert RSA.gan_chuan(pd.Series([3.0] * 9), 1.0) is False
+
+
+def test_bang_1_doi_cach_trinh_bay_theo_nguong_do_lech():
+    df = pd.DataFrame({"v": np.random.default_rng(3).gamma(8, 1, 400), "n": "mọi người"})
+    o = {k: RSA.table1_descriptive(df, "n", ["v"], nguong_do_lech=k)["rows"][0]["grp_mọi người"] for k in (None, 1.0)}
+    assert "±" in o[1.0] and "[" in o[None] and "±" not in o[None]
+
+
+def test_so_sanh_hai_nhom_ghi_do_lech_de_chon_cach_trinh_bay():
+    x = P._mo_ta_lien_tuc(pd.Series([1, 2, 3, 10, None]))
+    assert x["do_lech"] == pytest.approx(sps.skew([1, 2, 3, 10], bias=False)) and x["n"] == 4
+
+
+def test_nguong_do_lech_hai_chieu_voi_sap():
+    hd = _hd(p5=P5 + "\n- Biến liên tục gần chuẩn khi trị tuyệt đối của độ lệch (skewness) dưới 1 thì báo trung bình.")
+    pt = lambda **k: [{"id": "b1", "vai": "phu", "tham_so": {"vars": "auto", **k}}]  # noqa: E731
+    assert {k: v for k, v in CS.nguong_sap(hd).items() if v} == {"nguong_do_lech": {1.0}}
+    assert CS.kiem_nguong_sap(pt(nguong_do_lech=1), hd) == []
+    assert len(CS.kiem_nguong_sap(pt(nguong_do_lech=2), hd)) == 2
+    assert "không phân tích nào của đặc tả mang con số đó" in CS.kiem_nguong_sap(pt(), hd)[0]
+
+
 def test_nguong_dac_ta_phai_la_con_so_sap_viet():
     """23/12/2026: cụm neo chỉ báo SAP đổi câu, không báo đặc tả khai sai con số ngay từ đầu."""
     hd = _hd(p5=P5_NGUONG)
     assert CS.nguong_sap(hd) == {"quy_tac_epv.nguong": {12.0}, "quy_tac_epv.san_it_hon": {40.0},
                                  "quy_tac_epv.thieu_toi_da": {0.6}, "quy_tac_epv.muc_it_nguoi": {8.0},
-                                 "mau_so_toi_thieu": {7.0}, "mau_so_mo_ta": {25.0}}
+                                 "mau_so_toi_thieu": {7.0}, "mau_so_mo_ta": {25.0}, "nguong_do_lech": set()}
     assert CS.kiem_nguong_sap(_ds_nguong(), hd) == []
     trong_cau_hinh = [{"id": "vif", "tham_so": {"loai_bo_sung": "vif", "cau_hinh": NGUONG_DUNG}}, _ds_nguong()[1]]
     assert CS.kiem_nguong_sap(trong_cau_hinh, hd) == []
@@ -624,7 +747,7 @@ def test_so_voi_khai_sai_bi_bat(sua, mau):
     ({"bien_phu_tro_phan_loai": ["la"]}, "không có trong bien_phu_tro_gan"),
     ({"n_imputations": 0}, "chỉ dùng kèm n_imputations > 0"),
     ({"dich_mnar": {"cot": "la", "luong": 1}}, "không phải biến của mô hình"),
-    ({"mau_so_toi_thieu": 10}, "chỉ dùng kèm ty_le"),
+    ({"mau_so_toi_thieu": 10}, "chỉ dùng kèm ty_le"), ({"nguong_do_lech": 1}, "chỉ dùng kèm vars"),
     ({"quy_tac_cum": {**CUM, "bien_gan_cum": ["la"]}}, "không có trong mô hình: la"),
     ({"outcome_type": "binary"}, "chỉ áp cho outcome_type poisson_pr")])
 def test_tham_so_di_cung_nhau(ts, mau):

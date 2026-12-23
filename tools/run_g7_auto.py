@@ -4694,15 +4694,18 @@ def _dong_dieu_kien_mo_hinh(dk: Any) -> list[str]:
     ten = lambda ds: ", ".join(f"`{_mot_dong(x, 80)}`" for x in ds)  # noqa: E731
     ve = []
     if a := dk.get("a"):
-        ve.append(f"nhóm kết cục ít người hơn có {_so_g6(a.get('so_nguoi_nhom_it_hon'))} người (mức tối thiểu "
-                  f"{_so_g6(a.get('san'))})")
+        ve.append(f"nhóm kết cục ít người hơn có {_so_g6(a.get('so_nguoi_nhom_it_hon'))} người "
+                  f"{'trên ca đủ dữ liệu ' if a.get('tren_ca_du') else ''}(mức tối thiểu {_so_g6(a.get('san'))})")
     if b := dk.get("b"):
         ve.append("biến thiếu quá mức SAP cho phép nên không vào mô hình chính: " + "; ".join(
             f"`{_mot_dong(k, 80)}` ({_so_g6(n)}/{_so_g6(b.get('n'))} người thiếu)" for k, n in b["bo"].items())
             if b.get("bo") else "không biến nào thiếu quá mức SAP cho phép")
-    for k, x in ((dk.get("c") or {}).get("bien") or {}).items():
+    muc_c = [("", *kx) for kx in ((dk.get("c") or {}).get("bien") or {}).items()]
+    muc_c += [("riêng ở tập người của phân tích này, ", *kx)
+              for kx in ((dk.get("tap_hep") or {}).get("bien") or {}).items()]
+    for dau, k, x in muc_c:
         ly = _mot_dong("; ".join(map(str, x.get("vuong") or [])), 300)
-        ve.append(f"`{_mot_dong(k, 80)}` ({ly}) " + (f"dùng dạng gộp mức {ten([x['thanh']])}" if x.get("thanh")
+        ve.append(f"{dau}`{_mot_dong(k, 80)}` ({ly}) " + (f"dùng dạng gộp mức {ten([x['thanh']])}" if x.get("thanh")
                                                     else "bị bỏ khỏi mô hình, chỉ báo số người và tỷ lệ"))
     if dk.get("them_lai"):
         ve.append(f"thêm lại {ten(dk['them_lai'])} vào mô hình")

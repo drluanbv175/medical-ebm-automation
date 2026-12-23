@@ -134,6 +134,8 @@ THAM_SO = {
     "dich_mnar": ("--dich-mnar", "dich_mnar"),
     "mau_so_toi_thieu": ("--mau-so-toi-thieu", "nguyen"),
     "mau_so_mo_ta": ("--mau-so-mo-ta", "nguyen"),
+    # Bảng 1 chọn trung bình ± SD hay trung vị theo ĐỘ LỆCH khi SAP định vậy (mặc định của engine là kiểm định chuẩn)
+    "nguong_do_lech": ("--nguong-do-lech", "so"),
     # 16/11/2026 (giả lập 8 thiết kế): phân tích ĐẶC THÙ — chẩn đoán · dự báo · tổng quan–gộp · định tính — chạy bằng
     # phan_tich_thiet_ke_dac_thu.py (run_stats_analysis chưa có đường); cùng nhật ký/tóm tắt/kiểm chéo SPSS–R.
     "loai_dac_thu": ("--loai", "loai"),
@@ -635,6 +637,8 @@ def _kiem_tham_so_di_cung(ts: dict) -> list[str]:
             loi.append(f"dich_mnar.cot «{ts['dich_mnar'].get('cot')}» không phải biến của mô hình")
     if (ts.get("mau_so_toi_thieu") or ts.get("mau_so_mo_ta")) and not ts.get("ty_le"):
         loi.append("mau_so_toi_thieu/mau_so_mo_ta chỉ dùng kèm ty_le")
+    if ts.get("nguong_do_lech") is not None and not ts.get("vars"):
+        loi.append("nguong_do_lech chỉ dùng kèm vars (Bảng 1)")
     q = ts.get("quy_tac_cum")
     if isinstance(q, dict) and q.get("kieu") == "luon_theo_cum" and (
             ts.get("outcome_type") != "poisson_pr" or ts.get("ty_le")):
@@ -1717,6 +1721,7 @@ _NGUONG_SAP = {
     "mau_so_toi_thieu": (re.compile(r"\b(?:mẫu số|nhóm)[^.;]{0,15}\b(?:dưới|ít hơn)\s+(\d+)\s+người[^.;]{0,30}"
                                     r"(?:báo số|n/n)"), True),
     "mau_so_mo_ta": (re.compile(r"\btừ\s+\d+\s+đến dưới\s+(\d+)\s+người[^.;]{0,60}mô tả"), True),
+    "nguong_do_lech": (re.compile(r"trị tuyệt đối của độ lệch[^.;]{0,20}\bdưới\s+(\d+(?:,\d+)?)"), True),
 }
 
 
@@ -2355,7 +2360,7 @@ def ap_bien_thua_dac_ta(study: str, pt: dict) -> tuple[dict, dict]:
 def ap_quy_tac_epv_dac_ta(study: str, pt: dict) -> tuple[dict, dict]:
     """Áp quy tắc chọn mô hình (tham_so.quy_tac_epv) lên MỘT mục: đếm trên ĐÚNG quần thể phân tích, hoặc trên quần thể
     `chon_tren` khi SAP định chọn mô hình một lần cho mọi tập người (điều kiện (a) «đủ người» vẫn xét trên quần thể của
-    chính phân tích). Trả (mục đã sửa — bản sao; nhật ký từng bước)."""
+    chính phân tích; không gán đa trị thì đó là ca đủ dữ liệu). Trả (mục đã sửa — bản sao; nhật ký từng bước)."""
     import phan_tich_sap_bo_sung as PSB  # noqa: PLC0415
 
     ts = dict(pt["tham_so"])
@@ -2365,7 +2370,7 @@ def ap_quy_tac_epv_dac_ta(study: str, pt: dict) -> tuple[dict, dict]:
     df, _csv, _man = PSB.doc_df(study, can, ts.get("loc"))
     chon = str(q.get("chon_tren") or "").strip()
     nen = df if chon in ("", str(ts.get("loc") or "").strip()) else PSB.doc_df(study, can, chon)[0]
-    ts, nk = PSB.quy_tac_epv(nen, ts, q, df)
+    ts, nk = PSB.quy_tac_epv(nen, ts, q, df, ca_du=not ts.get("n_imputations"))
     return dict(pt, tham_so=ts), nk
 
 

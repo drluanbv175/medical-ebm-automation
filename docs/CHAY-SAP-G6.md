@@ -60,7 +60,7 @@ SAP tốt định trước **khi nào** một mô hình được chạy, biến 
 | Khoá | SAP phải viết gì trước | Máy làm gì |
 |---|---|---|
 | `quy_tac_epv.nguong` + `buoc` | ngưỡng EPV và thứ tự giảm tham số | mỗi bước `thay` (biến gộp mức) hoặc `bo`; dừng ngay khi EPV đạt ngưỡng |
-| `quy_tac_epv.san_it_hon` | số người tối thiểu ở nhóm kết cục ít người hơn | dưới sàn ⇒ `KHONG_CHAY_THEO_SAP`: không khớp mô hình nào, kể cả ước lượng thô |
+| `quy_tac_epv.san_it_hon` | số người tối thiểu ở nhóm kết cục ít người hơn | dưới sàn ⇒ `KHONG_CHAY_THEO_SAP`: không khớp mô hình nào, kể cả ước lượng thô. Phân tích ca đủ dữ liệu (không khai `n_imputations`, `poisson_chia_nhom`) đếm lại trên người đủ mọi biến của mô hình đã chọn. Ở tập người hẹp hơn quần thể chọn mô hình, biến có mức không ai ở một nhóm kết cục thì gộp hoặc bỏ CHỈ trong phân tích đó (`dieu_kien.tap_hep`) |
 | `quy_tac_epv.thieu_toi_da` | tỷ lệ thiếu tối đa của một biến trong mô hình chính | biến thiếu quá mức rời mô hình và rời cả mô hình gán |
 | `quy_tac_epv.them_lai_bien_thieu` | độ nhạy «đưa biến thiếu nhiều trở lại» | thêm đúng các biến vừa rời; không có biến nào ⇒ `KHONG_CHAY_THEO_SAP` |
 | `quy_tac_epv.muc_it_nguoi` + `xet_muc` | mức quá ít người hoặc ô bằng 0 thì xử lý ra sao | dùng dạng gộp mức ở `thay`; dạng gộp vẫn vướng thì bỏ biến |
@@ -71,6 +71,7 @@ SAP tốt định trước **khi nào** một mô hình được chạy, biến 
 | `quy_tac_cum.thieu_ma`, `g_toi_thieu_dien_giai`, `ty_le_lon_nhat`, `bien_gan_cum` | người thiếu mã cụm; khi nào KTC phải diễn giải dè dặt; biến gắn với cụm | mỗi người thiếu mã là một cụm riêng; in cảnh báo kèm kết quả |
 | `n_imputations_theo_thieu` | số bộ gán tăng theo tỷ lệ người thiếu dữ liệu | m = giá trị lớn hơn giữa `n_imputations` và phần trăm người thiếu, tính trên tập người của từng phân tích |
 | `dich_mnar` `{cot, luong, toi_thieu}` | độ nhạy dịch giá trị gán | cộng `luong` vào ô **được gán**, không dưới `toi_thieu`; ô đo thật giữ nguyên |
+| `nguong_do_lech` | biến liên tục «gần chuẩn» theo độ lệch, không theo kiểm định chuẩn | Bảng 1 báo trung bình ± SD khi trị tuyệt đối của độ lệch dưới mốc SAP, ngược lại trung vị [khoảng tứ phân vị]; chỉ dùng kèm `vars` |
 | `mau_so_toi_thieu`, `mau_so_mo_ta` | mẫu số nhỏ thì báo gì | dưới sàn thứ nhất chỉ báo n/N; dưới sàn thứ hai báo KTC và ghi «chỉ mô tả» |
 | `so_voi` | độ nhạy này so với phân tích nào, lệch bao nhiêu là đáng nói | bảng độ nhạy tính sẵn chênh lệch và so với mốc SAP §9 |
 | `ty_le_huu_han` với `mo_duoc`, `du_tieu_chuan` | hiệu chỉnh quần thể hữu hạn | ước tính số người đủ tiêu chuẩn từ khung mẫu, không lấy cả khung |

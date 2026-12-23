@@ -304,6 +304,78 @@
    "cu": "            giu_nguyen_byte(k)\n",
    "moi": "            pass\n",
    "test": "tests/test_ho_so_rieng_20261223.py::test_chup_giu_nguyen_tung_byte_du_gitattributes_doi_xuong_dong"
+  },
+  {
+   "ma": "QS-CA-DU",
+   "chot": "[quy tắc SAP 23/12] sàn số người của phân tích ca đủ dữ liệu vẫn đếm trên toàn bộ người",
+   "tep": "tools/phan_tich_sap_bo_sung.py",
+   "cu": "\"dat\": n_du >= quy_tac[\"san_it_hon\"], \"tren_ca_du\": True}",
+   "moi": "\"dat\": True, \"tren_ca_du\": True}",
+   "test": "tests/test_quy_tac_sap_20261223.py::test_ca_du_xet_lai_san_nguoi_tren_nguoi_du_bien"
+  },
+  {
+   "ma": "QS-CA-DU-BIEN",
+   "chot": "[quy tắc SAP 23/12] ca đủ đếm trên biến của mô hình đầy đủ thay vì mô hình đã chọn",
+   "tep": "tools/phan_tich_sap_bo_sung.py",
+   "cu": "*([ts[\"group\"], *cur[\"covariates\"]] if ca_du else [])]",
+   "moi": "*([ts[\"group\"], *ts[\"covariates\"]] if ca_du else [])]",
+   "test": "tests/test_quy_tac_sap_20261223.py::test_ca_du_dem_tren_bien_cua_mo_hinh_da_chon_khong_phai_mo_hinh_day_du"
+  },
+  {
+   "ma": "QS-CA-DU-NOI",
+   "chot": "[quy tắc SAP 23/12] lượt chạy SAP không báo cho bộ chọn mô hình rằng phân tích dùng ca đủ dữ liệu",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "ca_du=not ts.get(\"n_imputations\"))",
+   "moi": "ca_du=False)",
+   "test": "tests/test_quy_tac_sap_20261223.py::test_luot_chay_sap_bao_dung_phan_tich_nao_dung_ca_du"
+  },
+  {
+   "ma": "QS-CA-DU-NHOM",
+   "chot": "[quy tắc SAP 23/12] mô hình ba mức kết cục (ca đủ) không đếm lại số người tối thiểu",
+   "tep": "tools/phan_tich_sap_bo_sung.py",
+   "cu": "\"hiep_bien_phan_loai\": pl}, ch[\"quy_tac_epv\"], df,\n            ca_du=True)",
+   "moi": "\"hiep_bien_phan_loai\": pl}, ch[\"quy_tac_epv\"], df,\n            ca_du=False)",
+   "test": "tests/test_quy_tac_sap_20261223.py::test_poisson_chia_nhom_dem_lai_tren_ca_du"
+  },
+  {
+   "ma": "QS-TAP-HEP",
+   "chot": "[quy tắc SAP 23/12] ô bằng 0 ở tập người hẹp vẫn vào mô hình",
+   "tep": "tools/phan_tich_sap_bo_sung.py",
+   "cu": "            vuong = _vuong_muc(pd.to_numeric(t[b], errors=\"coerce\"), y_hep, 0)",
+   "moi": "            vuong = []",
+   "test": "tests/test_quy_tac_sap_20261223.py::test_o_bang_khong_chi_o_tap_hep_thi_gop_hoac_bo_rieng_o_phan_tich_do"
+  },
+  {
+   "ma": "QS-TAP-HEP-GOP",
+   "chot": "[quy tắc SAP 23/12] bản gộp mức cũng có ô bằng 0 mà vẫn dùng",
+   "tep": "tools/phan_tich_sap_bo_sung.py",
+   "cu": "if moi and _vuong_muc(pd.to_numeric(t[moi], errors=\"coerce\"), y_hep, 0):",
+   "moi": "if False:",
+   "test": "tests/test_quy_tac_sap_20261223.py::test_dang_gop_cung_co_o_bang_khong_o_tap_hep_thi_bo_bien"
+  },
+  {
+   "ma": "QS-TAP-HEP-IN",
+   "chot": "[quy tắc SAP 23/12] bản thảo không nói biến bị gộp hay bỏ riêng ở tập người hẹp",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "for kx in ((dk.get(\"tap_hep\") or {}).get(\"bien\") or {}).items()]",
+   "moi": "for kx in {}.items()]",
+   "test": "tests/test_quy_tac_sap_20261223.py::test_ban_thao_noi_ro_tap_hep_va_ca_du"
+  },
+  {
+   "ma": "QS-DO-LECH",
+   "chot": "[quy tắc SAP 23/12] Bảng 1 chọn cách trình bày theo kiểm định chuẩn dù SAP định theo độ lệch",
+   "tep": "tools/run_stats_analysis.py",
+   "cu": "normal = gan_chuan(s, nguong_do_lech)",
+   "moi": "normal = gan_chuan(s)",
+   "test": "tests/test_quy_tac_sap_20261223.py::test_bang_1_doi_cach_trinh_bay_theo_nguong_do_lech"
+  },
+  {
+   "ma": "QS-DO-LECH-DAU",
+   "chot": "[quy tắc SAP 23/12] độ lệch âm lớn vẫn được coi là gần chuẩn",
+   "tep": "tools/run_stats_analysis.py",
+   "cu": "abs(g1) < nguong_do_lech",
+   "moi": "g1 < nguong_do_lech",
+   "test": "tests/test_quy_tac_sap_20261223.py::test_gan_chuan_theo_do_lech_khac_kiem_dinh_chuan"
   }
  ]
 }

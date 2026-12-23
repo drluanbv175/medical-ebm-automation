@@ -516,7 +516,17 @@ def _mo_ta_lien_tuc(s: Any) -> Dict[str, Any]:
         return {"n": 0, "thieu": int(len(s))}
     return {"n": int(len(v)), "thieu": int(len(s) - len(v)), "trung_vi": float(v.median()),
             "p25": float(v.quantile(0.25)), "p75": float(v.quantile(0.75)), "tb": float(v.mean()),
-            "dlc": float(v.std(ddof=1)) if len(v) > 1 else None}
+            "dlc": float(v.std(ddof=1)) if len(v) > 1 else None, "do_lech": do_lech(v)}
+
+
+def do_lech(v: Any) -> Optional[float]:
+    """Độ lệch (skewness, hiệu chỉnh cỡ mẫu) của một biến — SAP dùng nó, không dùng kiểm định chuẩn, để chọn trình bày
+    trung bình ± SD hay trung vị [khoảng tứ phân vị]. Dưới 3 giá trị hoặc mọi giá trị bằng nhau ⇒ None."""
+    from scipy import stats  # noqa: PLC0415
+
+    if len(v) < 3 or float(v.max()) == float(v.min()):
+        return None
+    return float(stats.skew(v, bias=False))
 
 
 def _mo_ta_phan_loai(s: Any) -> Dict[str, Any]:
@@ -823,7 +833,8 @@ def poisson_chia_nhom(df: Any, ch: Dict[str, Any], df_chon: Any = None) -> Dict[
     nk_epv = None
     if ch.get("quy_tac_epv"):  # cùng bộ biến mô hình MT3 đã chọn theo quy tắc EPV (đếm trên mô hình tuyến tính)
         ts, nk_epv = quy_tac_epv(df if df_chon is None else df_chon, {
-            "outcome": ch["outcome"], "group": g, "covariates": cov, "hiep_bien_phan_loai": pl}, ch["quy_tac_epv"], df)
+            "outcome": ch["outcome"], "group": g, "covariates": cov, "hiep_bien_phan_loai": pl}, ch["quy_tac_epv"], df,
+            ca_du=True)
         if nk_epv.get("khong_chay"):
             return {"khong_chay": nk_epv["khong_chay"], "quy_tac_epv": nk_epv, "quy_tac_cum": nk_cum}
         cov, pl = list(ts["covariates"]), list(ts.get("hiep_bien_phan_loai") or [])
@@ -1217,7 +1228,7 @@ def _vuong_muc(x: Any, y: Any, toi_thieu: int) -> List[str]:
 
 
 def quy_tac_epv(df: Any, ts: Dict[str, Any], quy_tac: Dict[str, Any],
-                df_xet: Any = None) -> Tuple[Dict[str, Any], Dict[str, Any]]:
+                df_xet: Any = None, ca_du: bool = False) -> Tuple[Dict[str, Any], Dict[str, Any]]:
     """Chọn mô hình theo THỨ TỰ ĐỊNH TRƯỚC của SAP (BTM §5) — chỉ đếm người và ô thiếu, không xem mối liên quan.
 
     Quy tắc EPV (22/12/2026): EPV = số người ở nhóm kết cục ít hơn ÷ số tham số; mỗi bước thay biến bằng bản gộp mức
@@ -1233,6 +1244,9 @@ def quy_tac_epv(df: Any, ts: Dict[str, Any], quy_tac: Dict[str, Any],
     (d) các bước EPV; bước mà (c) đã áp thì không áp lại.
     `bo_sau_chon`: biến bỏ khỏi mô hình SAU khi chọn (độ nhạy «bỏ biến»). `giu_trong_mo_hinh_gan`: biến bị bỏ ở bước EPV
     hoặc ở `bo_sau_chon` ở lại mô hình GÁN đa trị (thành biến phụ trợ); biến bị bỏ ở (b), (c) thì không.
+    `ca_du`: phân tích chạy trên ca đủ dữ liệu ⇒ tập người của nó là người đủ mọi biến của mô hình đã chọn; (a) xét lại
+    trên tập đó. Ở tập người hẹp hơn quần thể chọn mô hình, biến có mức không ai ở một nhóm kết cục (ô bằng 0) được xử
+    lý như (c) CHỈ trong phân tích đó (`tap_hep`): tỷ số của mức ấy không ước lượng được, để lại là in một con số giả.
     Trả (tham số mô hình đã chọn, nhật ký)."""
     import pandas as pd  # noqa: PLC0415
 
@@ -1345,6 +1359,35 @@ def quy_tac_epv(df: Any, ts: Dict[str, Any], quy_tac: Dict[str, Any],
         if pl_giu:
             cur["bien_phu_tro_phan_loai"] = list(dict.fromkeys([*(cur.get("bien_phu_tro_phan_loai") or []), *pl_giu]))
         dieu_kien["giu_trong_mo_hinh_gan"] = list(dict.fromkeys(bo_giu_lai))
+    if mo_rong and khong_chay is None and (df_xet is not None or ca_du):
+        nen = df if df_xet is None else df_xet
+
+        def tap_nguoi() -> Any:
+            cot = [ts["outcome"], *([ts["group"], *cur["covariates"]] if ca_du else [])]
+            return nen.loc[nen[cot].apply(pd.to_numeric, errors="coerce").notna().all(axis=1)]
+
+        hep: Dict[str, Any] = {}
+        xet = {*(quy_tac.get("xet_muc") or []), *hai_muc.values()}
+        for b in [c for c in cur["covariates"] if c in xet]:
+            t = tap_nguoi()
+            y_hep = pd.to_numeric(t[ts["outcome"]], errors="coerce")
+            vuong = _vuong_muc(pd.to_numeric(t[b], errors="coerce"), y_hep, 0)
+            if not vuong:
+                continue
+            moi = hai_muc.get(b)
+            if moi and _vuong_muc(pd.to_numeric(t[moi], errors="coerce"), y_hep, 0):
+                moi = None
+            hep[b] = {"vuong": vuong, "thanh": moi}
+            doi(b, moi)
+        if hep:
+            dieu_kien["tap_hep"] = {"bien": hep, "bo": [b for b, x in hep.items() if x["thanh"] is None]}
+        if ca_du and "san_it_hon" in quy_tac:
+            n_du = _nhom_it_hon(pd.to_numeric(tap_nguoi()[ts["outcome"]], errors="coerce"))
+            dieu_kien["a"] |= {"so_nguoi_nhom_it_hon": n_du, "dat": n_du >= quy_tac["san_it_hon"], "tren_ca_du": True}
+            if not dieu_kien["a"]["dat"]:
+                khong_chay = {"ma": "khong_du_nguoi",
+                              "ly_do": f"trên ca đủ dữ liệu, nhóm kết cục ít người hơn có {n_du} người, dưới mức "
+                                       f"{quy_tac['san_it_hon']} người mà SAP định trước — không chạy mô hình"}
     if not cur["hiep_bien_phan_loai"]:
         cur.pop("hiep_bien_phan_loai")
     ra = {"so_bien_co_nhom_it_hon": it, "nguong": quy_tac["nguong"], "cac_buoc": nk, "buoc_ap": nk[-1]["buoc"],

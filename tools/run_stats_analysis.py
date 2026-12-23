@@ -224,6 +224,20 @@ def detect_normality(series: pd.Series) -> bool:
     return p > 0.05
 
 
+def gan_chuan(series: pd.Series, nguong_do_lech: float | None = None) -> bool:
+    """Biến liên tục được trình bày bằng trung bình ± SD (True) hay trung vị [khoảng tứ phân vị] (False).
+
+    `nguong_do_lech` (23/12/2026 — SAP định «theo độ lệch, không theo kiểm định chuẩn»): gần chuẩn khi |độ lệch| dưới
+    mốc SAP. Cỡ mẫu vài trăm người thì kiểm định chuẩn bác bỏ cả những phân phối chỉ lệch nhẹ, nên hai cách cho hai
+    bảng khác nhau. Không khai ⇒ giữ cách cũ (`detect_normality`)."""
+    if nguong_do_lech is None:
+        return bool(detect_normality(series)) if HAS_SCIPY else True
+    import phan_tich_sap_bo_sung as PSB  # noqa: PLC0415
+
+    g1 = PSB.do_lech(series.dropna())
+    return g1 is not None and abs(g1) < nguong_do_lech
+
+
 # ════════════════════════════════════════════════════════════════════════════
 # 3. PHÂN TÍCH DỮ LIỆU THIẾU
 # ════════════════════════════════════════════════════════════════════════════
@@ -406,7 +420,8 @@ def _so_nhom_co_du_lieu(grp_data: dict) -> int:
     return sum(1 for s in grp_data.values() if s.notna().any())
 
 
-def table1_descriptive(df: pd.DataFrame, group_col: str, vars_: list, kiem_dinh_nen: bool = True) -> dict:
+def table1_descriptive(df: pd.DataFrame, group_col: str, vars_: list, kiem_dinh_nen: bool = True,
+                       nguong_do_lech: float | None = None) -> dict:
     """Tạo Bảng 1 đặc điểm mẫu theo nhóm.
 
     `kiem_dinh_nen=False` (RCT — VÁ 04/10/2026, điều phối G4→G6): KHÔNG kiểm định ý nghĩa khác biệt đặc điểm nền giữa
@@ -443,7 +458,7 @@ def table1_descriptive(df: pd.DataFrame, group_col: str, vars_: list, kiem_dinh_
                 if s.empty:
                     row[f"grp_{g}"] = "N/A (toàn bộ giá trị không hữu hạn)"
                     continue
-                normal = detect_normality(s) if HAS_SCIPY else True
+                normal = gan_chuan(s, nguong_do_lech)
                 if normal:
                     row[f"grp_{g}"] = f"{s.mean():.2f} ± {s.std():.2f}"
                 else:
@@ -4313,6 +4328,9 @@ def main():
     parser.add_argument("--nguong-ty-le", type=float, default=None,
                         help="Ngưỡng sự kiện cho --ty-le (sự kiện = giá trị ≥ ngưỡng, vd 4 cho G1 ≥ 4/5). "
                              "Bỏ trống thì cột phải là 0/1. Ngưỡng phải lấy từ SAP đã khoá")
+    parser.add_argument("--nguong-do-lech", type=float, default=None,
+                        help="Bảng 1: |độ lệch| dưới mốc này thì trình bày trung bình ± SD, ngược lại trung vị "
+                             "[khoảng tứ phân vị] (SAP định theo độ lệch, không theo kiểm định chuẩn)")
     parser.add_argument("--mau-so-toi-thieu", type=int, default=None,
                         help="Mức SAP khai cho --ty-le: mẫu số nhỏ hơn ⇒ chỉ báo n/N, không tỷ lệ, không KTC. "
                              "23/12/2026")
@@ -4734,6 +4752,7 @@ def main():
         **({"bien_phu_tro_phan_loai": phu_tro_pl} if phu_tro_pl else {}),
         **({"n_imputations_theo_thieu": True} if args.n_imputations_theo_thieu else {}),
         **({"dich_mnar": dich_mnar} if dich_mnar else {}),
+        **({"nguong_do_lech": args.nguong_do_lech} if args.nguong_do_lech is not None else {}),
         **({"mau_so_toi_thieu": args.mau_so_toi_thieu} if args.mau_so_toi_thieu else {}),
         **({"mau_so_mo_ta": args.mau_so_mo_ta} if args.mau_so_mo_ta else {}),
     }
@@ -4792,7 +4811,8 @@ def main():
             bo_t1 = [c for c in vars_for_t1 if c not in bien_t1 and c not in (args.group, args.outcome)]
             if bo_t1:
                 print(f"ℹ️  Bảng 1: bỏ {len(bo_t1)} cột định danh/ngày/văn bản tự do/rỗng: {', '.join(bo_t1[:8])}")
-            t1 = table1_descriptive(df, args.group, bien_t1, kiem_dinh_nen=design_code != "rct")
+            t1 = table1_descriptive(df, args.group, bien_t1, kiem_dinh_nen=design_code != "rct",
+                                    nguong_do_lech=args.nguong_do_lech)
             t1_txt = format_table1_text(t1)
             summary["table1"] = bang1_cho_tom_tat(t1)
             print(f"✓ Bảng 1: {len(t1['rows'])} biến, {len(t1['groups'])} nhóm")
@@ -4807,7 +4827,7 @@ def main():
         try:
             df_t1 = df.assign(_nhom_bang1=NHOM_TOAN_BO)
             bien_t1 = bien_bang1_mo_ta(df, vars_for_t1, (args.outcome,))
-            t1 = table1_descriptive(df_t1, "_nhom_bang1", bien_t1)
+            t1 = table1_descriptive(df_t1, "_nhom_bang1", bien_t1, nguong_do_lech=args.nguong_do_lech)
             t1_txt = format_table1_text(t1)
             summary["table1"] = bang1_cho_tom_tat(t1)
             # 22/12/2026: biến SAP đã khai cho Bảng 1 mà không vào bảng thì nói tên, không bỏ im lặng
