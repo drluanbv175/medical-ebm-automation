@@ -110,6 +110,10 @@ def test_muc_thu_bac_gop_voi_muc_lien_ke_muc_dinh_danh_gop_vao_khac():
     assert _hang(md, "Mức độ")[1] == "Nhẹ: 50 (50%); Vừa, Nặng hoặc Rất nặng: 50 (50%)"
     assert _hang(md, "Nghề")[1] == "Nông dân: 40 (40%); Bộ đội hoặc Khác: 10 (10%); Thợ: 50 (50%)"
     assert {e["cach"] for e in nk} == {"gộp mức"}
+    # mức liền kề ít người nhất, KHÔNG phải mức ít người nhất trong cả thang
+    md, _ = _che("| Biến | Toàn mẫu (N=100) |\n|---|---|\n| Mức độ | Nhẹ: 10 (10%); Vừa: 60 (60%); Nặng: 3 (3%); "
+                 "Rất nặng: 27 (27%) |")
+    assert _hang(md, "Mức độ")[1] == "Nhẹ: 10 (10%); Vừa: 60 (60%); Nặng hoặc Rất nặng: 30 (30%)"
     # SAP chỉ cho che, không cho gộp ⇒ giữ đủ mức, che ô nhỏ
     md, _ = _che(bang, gop=False)
     assert "hoặc" not in _hang(md, "Nghề")[1] and "Bộ đội: < 5" in _hang(md, "Nghề")[1]
@@ -192,21 +196,49 @@ def test_bang_mot_chieu_hai_muc_an_ca_hai_vi_tong_la_n():
     assert _hang(md, "Giới: nam")[1:] == ["không nêu", "—"] and _hang(md, "Giới: nữ")[1:] == ["< 5", "—"]
 
 
+def _hai_bang(nam: str, nu: str, tong: str, n_nam: int = 50, n_nu: int = 50) -> str:
+    """Bảng một chiều in số nam, số nữ rồi tới bảng chéo cùng hai mức đó."""
+    n = n_nam + n_nu
+    return "\n".join(["## III. KẾT QUẢ", "", f"**Phân bố giới (n = {n})**", "", "| Mức | n | Tỷ lệ |", "|---|---|---|",
+                      f"| Giới: nam | {n_nam} | {n_nam}% |", f"| Giới: nữ | {n_nu} | {n_nu}% |", "",
+                      f"**Bảng chéo (n = {n})**", "", "| Mức | Đạt | Không đạt | Tổng |", "|---|---|---|---|",
+                      f"| Giới: nam | {nam} |", f"| Giới: nữ | {nu} |", f"| Tổng | {tong} |", ""])
+
+
 def test_tong_da_in_o_bang_khac_thi_khong_dua_vao_viec_an_tong():
     """SAP chọn bỏ tổng: tổng hàng «nam» đã in ở bảng một chiều nên bỏ ở bảng chéo không giấu được gì — cổng phải
     thấy."""
-    def ban_thao(nam: str, nu: str, tong: str) -> str:
-        return "\n".join(["## III. KẾT QUẢ", "", "**Phân bố giới (n = 100)**", "", "| Mức | n | Tỷ lệ |",
-                          "|---|---|---|",
-                          "| Giới: nam | 50 | 50,0% |", "| Giới: nữ | 50 | 50,0% |", "", "**Bảng chéo (n = 100)**", "",
-                          "| Mức | Đạt | Không đạt | Tổng |", "|---|---|---|---|", f"| Giới: nam | {nam} |",
-                          f"| Giới: nữ | {nu} |", f"| Tổng | {tong} |", ""])
-
-    md, _ = C.che_ban_thao(ban_thao("3 (3%) | 47 (47%) | 50", "20 (20%) | 30 (30%) | 50", "23 | 77 | 100"), K,
+    md, _ = C.che_ban_thao(_hai_bang("3 (3%) | 47 (47%) | 50", "20 (20%) | 30 (30%) | 50", "23 | 77 | 100"), K,
                            bo_tong=True)
     assert C.kiem_ban_thao(md, K)["vi_pham"] == []
-    hong = ban_thao("< 5 | 47 (47%) | không nêu", "20 (20%) | 30 (30%) | 50", "không nêu | 77 | 100")
+    # chỉ nhìn bảng chéo thì hai ô nhỏ là (3, 4) hoặc (4, 3); biết 50 nam từ bảng kia thì ra đúng 3
+    hong = _hai_bang("< 5 | 47 (47%) | không nêu", "< 5 | 46 (46%) | không nêu", "7 | 93 | 100")
     assert any("tính ngược được" in x for x in C.kiem_ban_thao(hong, K)["vi_pham"])
+
+
+@pytest.mark.parametrize("bo_tong", [False, True], ids=["giu_tong", "bo_tong"])
+def test_khong_giau_duoc_thi_de_o_cho_chu_nhiem_khong_gia_vo_da_giau(bo_tong):
+    """8 nam (đã in ở bảng một chiều) = 4 + 4: hai ô «< 5» cộng lại bằng 8 thì chỉ có thể là 4 và 4."""
+    md, nk = C.che_ban_thao(_hai_bang("4 (4%) | 4 (4%) | 8", "60 (60%) | 32 (32%) | 92", "64 | 36 | 100", 8, 92), K,
+                            bo_tong=bo_tong)
+    assert "[CẦN CHỦ NHIỆM QUYẾT — quy tắc công bố ô nhỏ" in md and "hàng Giới: nam" in md
+    assert any(e["cach"] == "chờ chủ nhiệm quyết" for e in nk)
+    assert "4 (4%)" not in md, "chờ người quyết thì ô nhỏ vẫn phải che"
+
+
+def test_cong_thay_o_chi_lo_khi_cong_tru_nhieu_dong_tong():
+    """Ô «< 5» ở hàng B không lộ từ riêng dòng nào; (hàng A + hàng B) − (nhóm 1 + nhóm 2) mới trả lại đúng 3."""
+    bang = """
+| Mức | Nhóm 1 | Nhóm 2 | Nhóm 3 | Nhóm 4 | Tổng |
+|---|---|---|---|---|---|
+| A | không nêu | không nêu | 11 | 12 | 73 |
+| B | không nêu | không nêu | < 5 | 14 | 77 |
+| C | 15 | 16 | không nêu | không nêu | 86 |
+| D | 17 | 18 | không nêu | không nêu | 95 |
+| Tổng | 77 | 99 | 60 | 95 | 331 |
+"""
+    loi = C.kiem_ban_thao("## III. KẾT QUẢ\n" + bang, K)["vi_pham"]
+    assert len(loi) == 1 and "hàng «B», cột «Nhóm 3»: tính ngược được" in loi[0]
 
 
 # ═════════════════════════════════════════════════════════════════════════════ 3. Bảng chẩn đoán
@@ -319,6 +351,9 @@ def test_so_tiep_can_dung_mot_mat_na_ty_le_dap_ung_chung_duoc_giu():
     assert "phieu_hop_le" not in mn["che"] and "mau_dap_ung" not in mn["che"], \
         "tử và mẫu của tỷ lệ đáp ứng chung phải còn"
     assert 427 in mn["so_an"], "số người được mời phải ẩn: 430 − 427 trả lại ô 3 người"
+    # chỉ một ô nhỏ: ẩn mẫu số rẻ hơn về số ô, nhưng phải chọn cách khác để tỷ lệ đáp ứng chung còn đủ tử và mẫu
+    mn = C.che_dap_ung({**so, "phieu_nhan_lai": 390, "phieu_mat": 10, "phieu_hop_le": 384}, K)
+    assert "mau_dap_ung" not in mn["che"] and not mn["con"]
 
 
 # ═════════════════════════════════════════════════════════════════ 6. Phép đo của cổng — độc lập với bộ dựng

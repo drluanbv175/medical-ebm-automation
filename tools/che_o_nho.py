@@ -702,8 +702,8 @@ class Bang:
 
     def che(self, bo_tong: bool = False, da_in: Optional[Mapping[str, int]] = None
             ) -> Tuple[List[Dict[str, Any]], List[tuple]]:
-        """Che ô nhỏ và ô ẩn thêm. `bo_tong`: SAP chọn bỏ tổng hàng, tổng cột (trừ tổng đã in ở bảng khác). Trả (nhật
-        ký, ô vẫn tính ngược được)."""
+        """Che ô nhỏ và ô ẩn thêm. `bo_tong`: SAP chọn bỏ tổng hàng, tổng cột; `da_in`: số từng mức đã in ở bảng khác.
+        Trả (nhật ký, ô vẫn tính ngược được)."""
         gt = {o: so for o, (kieu, so) in self.o.items() if kieu == "so" and o[2] != "thieu"}
         che = {o: "nho" for o, (kieu, so) in self.o.items()
                if kieu == "so" and o[2] == "thieu" and 1 <= so < self.k}  # type: ignore[operator]
@@ -712,8 +712,8 @@ class Bang:
         # tổng cả bảng (N) luôn được in; tổng hàng, tổng cột giữ hay bỏ theo SAP
         cd = self.o_chan_doan()
         luon = [o for o in gt if (o[2] == "mau" and not cd) or (o[0] in hang_tong and o[1] in tong_tran)]
-        co_dinh = [*luon, *(self.tong_da_biet(da_in or {}) if bo_tong else
-                            [o for o in gt if o[1] in tong_tran or o[0] in hang_tong])]
+        luon += self.tong_da_biet(da_in or {})      # đã in ở bảng khác thì ẩn ở đây không giấu được gì
+        co_dinh = luon if bo_tong else [*luon, *(o for o in gt if o[1] in tong_tran or o[0] in hang_tong)]
         # cột tổng có N ở đầu (Bảng 1) rẻ hơn ô của một nhóm: ẩn tổng thì hai nhóm vẫn so được với nhau
         gia = {o: 0.5 for o in gt if self.loai[o[1]] == "tong" or o[0] in hang_tong}
         # bảng chẩn đoán: bỏ số người test dương/âm trước, giữ số người bệnh và không bệnh (STARD 2015 mục 20)
@@ -1236,7 +1236,7 @@ def che_ban_thao(md: str, k: int, dap_ung: Optional[Mapping[str, Any]] = None, g
     nk: List[Dict[str, Any]] = []
     thay: Dict[int, List[str]] = {}
     cu: Dict[str, str] = {}
-    da_in = _da_in(dong, k) if bo_tong else {}
+    da_in = _da_in(dong, k)
     lr_che = False
     for muc, loai, i, j, truoc in _khoi(dong):
         ten = re.sub(r"[*`_]", "", truoc).strip()[:120]
@@ -1323,7 +1323,6 @@ def _kiem_bang(t: Sequence[str], k: int, truoc: str, da_in: Mapping[str, int],
     biet = {o: n for o, n in b.tong_da_biet(da_in).items() if che.get(o) == "an"}   # tổng ẩn ở đây nhưng in ở bảng khác
     b.o.update({o: ("so", n) for o, n in biet.items()})
     che = {o: v for o, v in che.items() if o not in biet}
-    # type: ignore[misc]
     for o in o_tinh_nguoc_duoc(b.quan_he(), {o: s for o, (v, s) in b.o.items() if v == "so"}, che, k):
         loi.append(f"{ten} — hàng «{b.hang[o[0]][0]}», cột «{b.dau[o[1]]}»: tính ngược được ô «< {k}» từ các tổng")
     for i in {o[0] for o, v in che.items() if v == "nho" and o[2] != "thieu"}:
