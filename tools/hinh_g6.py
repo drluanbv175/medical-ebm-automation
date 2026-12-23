@@ -1087,6 +1087,7 @@ def sinh(study: str, d: Path, phan_tich: Sequence[Dict[str, Any]], chi_muc: Opti
          thiet_ke: Optional[str] = None, nap: Optional[Callable] = None, ngon_ngu: str = "vi") -> Dict[str, Any]:
     import bieu_do_mo_ta as MT  # noqa: PLC0415
     import ve_bieu_do as VB  # noqa: PLC0415
+    from dien_giai_ket_qua import THIET_KE_HIEU_SO_NGUY_CO  # noqa: PLC0415
 
     nap = nap or _nap_mac_dinh
     thu_muc = Path(d) / THU_MUC
@@ -1111,6 +1112,8 @@ def sinh(study: str, d: Path, phan_tich: Sequence[Dict[str, Any]], chi_muc: Opti
         try:
             import bieu_do_hoi_quy as HQ  # noqa: PLC0415
 
+            # 23/12/2026: thử nghiệm và thuần tập đo nguy cơ tích luỹ ⇒ Poisson vững cho RR, không phải PR
+            do = "RR" if do == "PR" and thiet_ke in THIET_KE_HIEU_SO_NGUY_CO else do
             HQ.ve_forest_uoc_luong(bang, do, thu_muc / ten, ngon_ngu)
             ket.append({"id": "G6", "loai": "forest-uoc-luong", "tep": f"{THU_MUC}/{ten}.png", "trang_thai": "DA_VE",
                         "mo_ta": f"Ước lượng {do} của các phân tích SAP (thô/hiệu chỉnh)"})

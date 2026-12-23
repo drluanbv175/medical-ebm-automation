@@ -115,6 +115,39 @@ def test_trich_dan_danh_so_theo_thu_tu_xuat_hien(out):
     assert "[1] Nguyen A." in muc and "[2] Le C." in muc and "Tran B." not in muc
 
 
+@pytest.mark.parametrize("thiet_ke, thuoc_do", [("rct", "RR"), ("cohort", "RR"), ("cross_sectional", "PR"),
+                                                  ("case_control", "PR")])
+def test_thuoc_do_goi_dung_theo_thiet_ke(out, thiet_ke, thuoc_do):
+    """Poisson vững ở thử nghiệm và thuần tập cho tỷ số nguy cơ (RR); chỉ cắt ngang mới là tỷ số tỷ lệ hiện mắc."""
+    (out / "study_meta.json").write_text(json.dumps({"gate_params": {"G1": {"design": thiet_ke}}}),
+                                         encoding="utf-8", newline="\n")
+    sach, _ = BN.ban_sach(VAN.replace("Bài một.", "Bài một PR."), out, MA)
+    than, muc = sach.split(BN.TIEU_DE_TLTK)
+    assert f"({thuoc_do} 1,46)" in than and f"| {thuoc_do} |" in than
+    assert "Bài một PR." in muc, "tên bài trong danh mục giữ nguyên chữ của nguồn"
+
+
+def test_chu_noi_bo_va_tieng_anh_thanh_chu_bai_bao():
+    van = ("Khai ở bộ biến G3, trước khi xem dữ liệu; complete case vs MI; tỷ lệ theo phân nhóm tiền định ở §7. "
+           "Multiple Imputation (MI, m=20, method=pmm); sai số chuẩn robust; sai số robust; 95%CI; ký ngày 2026-12-23.")
+    assert BN._chuan_thuat_ngu(van, "") == (
+        "Khai ở bộ biến số, trước khi xem dữ liệu; phân tích ca đầy đủ so với gán đa trị; tỷ lệ theo phân nhóm tiền "
+        "định trong kế hoạch phân tích. gán đa trị (multiple imputation, m = 20, ghép trung bình dự báo); sai số chuẩn "
+        "vững; sai số chuẩn vững; KTC 95%; ký ngày 23/12/2026.")
+
+
+def test_hinh_uoc_luong_goi_dung_thuoc_do(tmp_path, monkeypatch):
+    import bieu_do_hoi_quy as HQ
+    import hinh_g6 as H
+
+    monkeypatch.setattr(H, "_bang_tho_hieu_chinh", lambda _c: {"PR": [{"bien": "x"}]})
+    monkeypatch.setattr(HQ, "ve_forest_uoc_luong", lambda _b, do, *_a: goi.append(do))
+    for thiet_ke, thuoc_do in (("rct", "RR"), ("cross_sectional", "PR")):
+        goi = []
+        kq = H.sinh(MA, tmp_path, [], {}, thiet_ke)
+        assert goi == [thuoc_do] and f"Ước lượng {thuoc_do} của" in str(kq)
+
+
 def test_bang_va_hinh_co_so_theo_thu_tu():
     assert BN._danh_so_bang(["## III. KẾT QUẢ", "*ước lượng chính*", "", "|a|", "|-|", "", "**Kết cục phụ:**", "|b|"])[
         1:] == ["*Bảng 1. Ước lượng chính*  ", "", "|a|", "|-|", "", "**Kết cục phụ:**",

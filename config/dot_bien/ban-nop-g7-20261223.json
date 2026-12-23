@@ -136,6 +136,38 @@
    "cu": "    if len(groups) > KM_SO_NHOM_TOI_DA and pd.api.types.is_numeric_dtype(df[group_col]):",
    "moi": "    if False:",
    "test": "tests/test_ban_nop_g7_20261223.py::test_km_khong_chia_nhom_theo_tung_gia_tri_dinh_luong"
+  },
+  {
+   "ma": "BN-THUOC-DO",
+   "chot": "[Bản sạch G7 23/12] thử nghiệm và thuần tập vẫn gọi RR là PR",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "        if thiet_ke in THIET_KE_HIEU_SO_NGUY_CO:",
+   "moi": "        if False:",
+   "test": "tests/test_ban_nop_g7_20261223.py::test_thuoc_do_goi_dung_theo_thiet_ke"
+  },
+  {
+   "ma": "BN-THUOC-DO-TLTK",
+   "chot": "[Bản sạch G7 23/12] đổi chữ cả trong danh mục tài liệu",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "    return _doi(van[:dau]) + van[dau:het] + _doi(van[het:])",
+   "moi": "    return _doi(van)",
+   "test": "tests/test_ban_nop_g7_20261223.py::test_thuoc_do_goi_dung_theo_thiet_ke"
+  },
+  {
+   "ma": "BN-THUAT-NGU",
+   "chot": "[Bản sạch G7 23/12] chữ nội bộ và cụm tiếng Anh lọt vào bài",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "            t = mau.sub(thay, t)",
+   "moi": "            t = t",
+   "test": "tests/test_ban_nop_g7_20261223.py::test_chu_noi_bo_va_tieng_anh_thanh_chu_bai_bao"
+  },
+  {
+   "ma": "HINH-G6-THUOC-DO",
+   "chot": "[Hình G6 23/12] hình của thử nghiệm và thuần tập ghi nhãn PR",
+   "tep": "tools/hinh_g6.py",
+   "cu": "            do = \"RR\" if do == \"PR\" and thiet_ke in THIET_KE_HIEU_SO_NGUY_CO else do",
+   "moi": "            do = do",
+   "test": "tests/test_ban_nop_g7_20261223.py::test_hinh_uoc_luong_goi_dung_thuoc_do"
   }
  ]
 }

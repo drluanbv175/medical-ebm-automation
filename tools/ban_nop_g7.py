@@ -199,8 +199,52 @@ def _lam_sach_dong(d: str, nhan: Mapping[str, Any], nhom: Mapping[str, str]) -> 
     d = re.sub(r"(?<=Cỡ mẫu chốt trước khi thu thập dữ liệu) \(G3\)", "", d)
     d = d.replace("| văn bản không có điều kiện: ", "| không có tình huống này: ")
     d = re.sub(r"\bp = ([<>])\s*", r"p \1 ", d)
-    d = re.sub(r"\b95% CI\b", "KTC 95%", d)
     return _viet_so_khoang(d)
+
+
+#: chữ của hệ và cụm tiếng Anh còn lọt vào câu văn → chữ của bài báo tiếng Việt
+_THUAT_NGU = (
+    (re.compile(r"\bbộ biến G\d+\b"), "bộ biến số"),
+    (re.compile(r" ở §\d+[a-z]?\b"), " trong kế hoạch phân tích"),
+    (re.compile(r"\b[Cc]omplete case (?:vs|so với) MI\b"), "phân tích ca đầy đủ so với gán đa trị"),
+    (re.compile(r"\bMultiple Imputation \(MI, ?m ?= ?(\d+), ?method ?= ?pmm\)"),
+     r"gán đa trị (multiple imputation, m = \1, ghép trung bình dự báo)"),
+    (re.compile(r"\bsai số chuẩn robust\b"), "sai số chuẩn vững"),
+    (re.compile(r"\bsai số robust\b"), "sai số chuẩn vững"),
+    (re.compile(r"\b95% ?CI\b"), "KTC 95%"),
+    (re.compile(r" \(máy tự tính\)"), ""),
+    (re.compile(r"\b(\d{4})-(\d{2})-(\d{2})\b"), r"\3/\2/\1"),
+)
+
+
+def _thiet_ke(out_dir: Path) -> str:
+    try:
+        meta = json.loads((Path(out_dir) / "study_meta.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return ""
+    meta = meta if isinstance(meta, dict) else {}
+    g1 = (meta.get("gate_params") or {}).get("G1") or {}
+    return str(g1.get("design") or meta.get("design_code") or "")
+
+
+def _chuan_thuat_ngu(van: str, thiet_ke: str) -> str:
+    """Chữ nội bộ, cụm tiếng Anh → chữ của bài báo; thiết kế đo nguy cơ tích luỹ thì mô hình Poisson vững cho tỷ số
+    nguy cơ (RR), không phải tỷ số tỷ lệ hiện mắc (PR). Danh mục tài liệu giữ nguyên chữ của nguồn."""
+    from dien_giai_ket_qua import THIET_KE_HIEU_SO_NGUY_CO  # noqa: PLC0415
+
+    dau = van.find(TIEU_DE_TLTK)
+    dau = len(van) if dau < 0 else dau
+    het = van.find("\n## ", dau + 5)
+    het = len(van) if het < 0 else het
+
+    def _doi(t: str) -> str:
+        for mau, thay in _THUAT_NGU:
+            t = mau.sub(thay, t)
+        if thiet_ke in THIET_KE_HIEU_SO_NGUY_CO:
+            t = re.sub(r"\bPR\b", "RR", re.sub(r"\b([Tt])ỷ số tỷ lệ hiện mắc(?: \(PR\))?", r"\1ỷ số nguy cơ (RR)", t))
+        return t
+
+    return _doi(van[:dau]) + van[dau:het] + _doi(van[het:])
 
 
 def _nhom_cua(out_dir: Path, nhan: Mapping[str, Any]) -> Dict[str, str]:
@@ -427,7 +471,7 @@ def ban_sach(van: str, out_dir: Path, study: str) -> Tuple[str, List[str]]:
     moi = _danh_so_hinh(moi)
     if G7.mat_na_g7(Path(out_dir), study)["quy_tac"]["trang_thai"] == G7.CON.CO:
         moi, _ = G7.che_o_nho_g7(moi, Path(out_dir), study)  # bảng của bản diễn giải G6 chưa qua quy tắc ô nhỏ
-    moi = re.sub(r"[ \t]+([.,;:)])", r"\1", moi)
+    moi = _chuan_thuat_ngu(re.sub(r"[ \t]+([.,;:)])", r"\1", moi), _thiet_ke(Path(out_dir)))
     return re.sub(r"\n{3,}", "\n\n", moi).strip() + "\n", thua
 
 

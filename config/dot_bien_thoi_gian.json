@@ -1,5 +1,5 @@
 {
- "_ghi_chu": "Giây MỘT lượt pytest của mỗi tệp test mà sổ đột biến khai — chỉ dùng để CÂN mảnh CI (tools/chia_manh_dot_bien.py). 11/12/2026: trung vị giây/đột biến ĐO TRÊN CI (ubuntu-latest, lượt dot-bien-dinh-ky 48714658587, head d075d7af, 3464 đột biến in giây nhờ #600); tệp chưa có số CI dùng số đo Mac 10/12 × 0,75 (tỉ lệ CI/Mac trung vị trên 305 tệp). Đo lại tại máy: python tools/chia_manh_dot_bien.py --do-thoi-gian 16/12/2026: bổ sung 83 tệp test của sổ chưa có giờ (đo Mac một lượt × 0,75 như quy ước trên; số cũ giữ nguyên) — sổ 411 tệp, bảng phủ 100 %. 22/12/2026: bổ sung 74 đích test chưa có giờ (trung vị giây/đột biến của lượt CI 51021258319 chia 1,65 — tỉ lệ đo được giữa bốn luồng và một luồng trên các tệp đã có giờ; tests/test_de_xuat_g0_g1_20261222.py và hai tệp chưa có số CI: đo Mac × 0,75) — thiếu giờ làm mảnh 4 của #754 bị huỷ ở phút 60; từ nay test bắt bảng phủ đủ, điền thêm bằng --do-thoi-gian --chi-thieu. 23/12/2026: 24 đích của tests/test_sap_khop_dac_ta_g6_20261223.py và tests/test_gan_da_tri_mat_theo_doi_20261223.py ghi giờ CPU × 0,75, không ghi giờ thực, vì máy đang chạy nhiều phiên (tải ~180) làm giờ thực phồng ba tới bốn lần. 23/12/2026 tối: 13 đích của tests/test_ban_nop_g7_20261223.py cũng ghi giờ CPU × 0,75.",
+ "_ghi_chu": "Giây MỘT lượt pytest của mỗi tệp test mà sổ đột biến khai — chỉ dùng để CÂN mảnh CI (tools/chia_manh_dot_bien.py). 11/12/2026: trung vị giây/đột biến ĐO TRÊN CI (ubuntu-latest, lượt dot-bien-dinh-ky 48714658587, head d075d7af, 3464 đột biến in giây nhờ #600); tệp chưa có số CI dùng số đo Mac 10/12 × 0,75 (tỉ lệ CI/Mac trung vị trên 305 tệp). Đo lại tại máy: python tools/chia_manh_dot_bien.py --do-thoi-gian 16/12/2026: bổ sung 83 tệp test của sổ chưa có giờ (đo Mac một lượt × 0,75 như quy ước trên; số cũ giữ nguyên) — sổ 411 tệp, bảng phủ 100 %. 22/12/2026: bổ sung 74 đích test chưa có giờ (trung vị giây/đột biến của lượt CI 51021258319 chia 1,65 — tỉ lệ đo được giữa bốn luồng và một luồng trên các tệp đã có giờ; tests/test_de_xuat_g0_g1_20261222.py và hai tệp chưa có số CI: đo Mac × 0,75) — thiếu giờ làm mảnh 4 của #754 bị huỷ ở phút 60; từ nay test bắt bảng phủ đủ, điền thêm bằng --do-thoi-gian --chi-thieu. 23/12/2026: 24 đích của tests/test_sap_khop_dac_ta_g6_20261223.py và tests/test_gan_da_tri_mat_theo_doi_20261223.py ghi giờ CPU × 0,75, không ghi giờ thực, vì máy đang chạy nhiều phiên (tải ~180) làm giờ thực phồng ba tới bốn lần. 23/12/2026 tối: 16 đích của tests/test_ban_nop_g7_20261223.py cũng ghi giờ CPU × 0,75.",
  "do_ngay": "2026-12-11",
  "giay": {
   "tests/test_agent_manifest_khong_diem_nong_20261209.py": 1.4,
@@ -14,13 +14,16 @@
   "tests/test_ban_nop_g7_20261223.py::test_ban_sach_het_dau_vet_may_va_giu_moi_con_so": 7.79,
   "tests/test_ban_nop_g7_20261223.py::test_bo_sinh_khung_cung_dong_dau_va_giu_word_sua_tay": 7.8,
   "tests/test_ban_nop_g7_20261223.py::test_cho_sua_thang_trong_word_khong_mat": 7.19,
+  "tests/test_ban_nop_g7_20261223.py::test_chu_noi_bo_va_tieng_anh_thanh_chu_bai_bao": 6.41,
   "tests/test_ban_nop_g7_20261223.py::test_chuoi_tu_dung_word_va_giao_agent_khi_word_bi_sua_tay": 6.82,
   "tests/test_ban_nop_g7_20261223.py::test_cong_g7_chan_tom_tat_trinh_ca_day_du": 6.61,
   "tests/test_ban_nop_g7_20261223.py::test_doc_dung_hai_uoc_luong_cua_bien_nhom": 6.5,
   "tests/test_ban_nop_g7_20261223.py::test_hai_khoang_trung_nhau_khi_lam_tron_thi_khong_bao": 6.36,
+  "tests/test_ban_nop_g7_20261223.py::test_hinh_uoc_luong_goi_dung_thuoc_do": 6.59,
   "tests/test_ban_nop_g7_20261223.py::test_km_khong_chia_nhom_theo_tung_gia_tri_dinh_luong": 6.58,
   "tests/test_ban_nop_g7_20261223.py::test_so_bi_roi_khoi_ban_sach_thi_bao_va_ma_thoat_1": 6.32,
   "tests/test_ban_nop_g7_20261223.py::test_so_ngau_nhien_hoa_phai_khop_so_sang_loc": 6.48,
+  "tests/test_ban_nop_g7_20261223.py::test_thuoc_do_goi_dung_theo_thiet_ke": 6.12,
   "tests/test_ban_nop_g7_20261223.py::test_trich_dan_danh_so_theo_thu_tu_xuat_hien": 5.67,
   "tests/test_ban_nop_g7_20261223.py::test_word_biet_minh_dung_tu_ban_md_nao": 6.8,
   "tests/test_ban_nop_g7_20261223.py::test_word_khong_mang_dau_thi_giu_ban_cu": 6.55,
