@@ -488,10 +488,10 @@ def ho_so_sau_g6() -> Dict[str, Dict[str, Any]]:  # noqa: PLR0915 — dữ liệ
              "là C-statistic sau hiệu chỉnh lạc quan {c_hieu_chinh}; tác giả " + _KC_TRUNG + "."),
             ("Điểm mạnh: yếu tố dự báo chọn theo y văn trước khi xem dữ liệu, số biến cố trên mỗi yếu tố đủ lớn, cỡ "
              "mẫu {n} người, kiểm chéo SPSS–R khớp, hiệu chỉnh lạc quan bằng bootstrap {boot_b} lần. Hạn chế: mới "
-             "kiểm định nội bộ, chưa kiểm định ngoài, một cơ sở, và chưa có biểu đồ hiệu chuẩn trong bản này."),
+             "kiểm định nội bộ, chưa kiểm định ngoài, một cơ sở, và hiệu chuẩn mới xem trên chính mẫu phát triển."),
             ("Hàm ý cho thực hành: chưa dùng mô hình cho quyết định cá nhân trước khi kiểm định ngoài; có thể dùng để "
-             "thử phân tầng theo dõi. Hướng tiếp: kiểm định ngoài ở cơ sở khác, báo hiệu chuẩn và lợi ích ròng "
-             "(decision curve)."),
+             "thử phân tầng theo dõi. Hướng tiếp: kiểm định ngoài ở cơ sở khác, báo lại hiệu chuẩn và lợi ích ròng ở "
+             "quần thể đó."),
         ),
         tra_loi_g7=_tra_loi_g7(
             ket_qua=("Trong {n} người suy tim, mô hình gồm tuổi, LVEF, NT-proBNP và eGFR có C-statistic trong mẫu "

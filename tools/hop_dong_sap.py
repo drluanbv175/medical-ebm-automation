@@ -2588,6 +2588,36 @@ def kiem_hiep_bien_sap(ds: Sequence[Any], hd: Any) -> Tuple[List[str], List[str]
     return loi, canh
 
 
+def so_yeu_to_ung_vien(v: Any) -> int:
+    """Số yếu tố dự báo ứng viên G1 khai: danh sách ⇒ số mục; chuỗi ⇒ số phần tách bằng «;», «,» hoặc xuống dòng (dấu
+    trong ngoặc đơn không tách)."""
+    if isinstance(v, (list, tuple)):
+        return sum(1 for x in v if str(x or "").strip())
+    chu = re.sub(r"\([^()]*\)", "", str(v or ""))
+    return 0 if not chu.strip() or "[CẦN" in chu.upper() else sum(1 for x in re.split(r"[;,\n]", chu) if x.strip())
+
+
+def kiem_yeu_to_du_bao(hd: Any, meta: Any) -> List[str]:
+    """Mô hình dự báo: số yếu tố ứng viên G1 khai ↔ số biến SAP §5 đưa vào (24/12/2026, đọc bài dự báo giả lập: G1 khai
+    mười yếu tố, G3 tính cỡ mẫu theo mười tham số, mô hình chỉ có bốn, bài không nói vì sao và không cổng nào hỏi).
+    TRIPOD+AI 2024 mục 9a đòi mô tả cách chọn yếu tố ban đầu và việc chọn trước khi dựng mô hình ⇒ hai số khác nhau thì
+    `gate_params.G1.predictor_selection` phải nói cách chọn. Thiếu một trong hai số ⇒ không kết luận."""
+    meta = meta if isinstance(meta, dict) else {}
+    gp = meta.get("gate_params") if isinstance(meta.get("gate_params"), dict) else {}
+    g1 = gp.get("G1") if isinstance(gp.get("G1"), dict) else {}
+    if not str(g1.get("design") or meta.get("design_code") or "").strip().lower().startswith("prediction"):
+        return []
+    nd = (hd.get("noi_dung") or hd) if isinstance(hd, dict) else {}
+    vao = [str(b) for b in (nd.get("phan_tich_chinh") or {}).get("bien_doc_lap") or []]
+    ung = so_yeu_to_ung_vien(g1.get("candidate_predictors"))
+    khai = str(g1.get("predictor_selection") or "").strip()
+    if not vao or not ung or ung == len(vao) or (khai and "[CẦN" not in khai.upper()):
+        return []
+    return [f"G1 khai {ung} yếu tố dự báo ứng viên nhưng SAP §5 đưa {len(vao)} biến vào mô hình ({', '.join(vao)}) và "
+            "chưa nơi nào nói vì sao — khai gate_params.G1.predictor_selection (cách chọn yếu tố vào mô hình, chốt "
+            "trước khi xem dữ liệu; TRIPOD+AI 2024 mục 9a) hoặc sửa một trong hai danh sách"]
+
+
 def _so_cai(study: str, out_dir: Path, goc_so_cai: Optional[Path]) -> Path:
     """Đường dẫn sổ cái phê duyệt dùng để biết SAP đã ký chưa: `<goc_so_cai>/exports/<mã>/approval_ledger.json` khi
     chạy ở worktree (sổ cái nằm ngoài git, chỉ có ở cây chính — CHỈ ĐỌC), ngược lại sổ cái cạnh SAP."""

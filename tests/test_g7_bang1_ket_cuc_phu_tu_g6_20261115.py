@@ -336,6 +336,6 @@ def test_g7_ket_cuc_phu_tu_kiem_so_bia_thi_o_cho(tmp_path, monkeypatch):
     out = _de_tai(tmp_path)
     _kcp1(out)
     _chi_muc(out, [{"id": "KCP1", "vai": "phu", "trang_thai": "DA_CHAY", "gate": "G6_KCP1"}])
-    monkeypatch.setattr(G7A, "_khoi_uoc_luong_g6", lambda tt, nguon, tien_to="G6": ["MD = 9.9999 (bịa)  "])
+    monkeypatch.setattr(G7A, "_khoi_uoc_luong_g6", lambda tt, nguon, tien_to="G6", **_kw: ["MD = 9.9999 (bịa)  "])
     text = "\n".join(G7A.dung_ket_cuc_phu_g6(out))
     assert "tự kiểm" in text and "MD = 9.9999" not in text

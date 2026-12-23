@@ -1,0 +1,215 @@
+# -*- coding: utf-8 -*-
+"""Lỗi thấy khi đọc bài mô hình dự báo và bài tổng quan giả lập như một phản biện (24/12/2026), mọi cổng vẫn cho qua.
+
+G1 khai mười yếu tố dự báo, mô hình dùng bốn, không nơi nào nói vì sao; Phương pháp chép câu «logistic/Cox hoặc ML»;
+Bảng 1 in «Nhóm 0», «Nhóm 1»; hệ số của biến thang lớn làm tròn còn một chữ số; độ nhạy bootstrap in lại bảng của phân
+tích chính mà không có chỉ số sau hiệu chỉnh; SAP hứa REML và Hartung–Knapp trong khi máy chạy DerSimonian–Laird. Dữ
+liệu tổng hợp, không mạng."""
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+import pytest
+
+TOOLS = Path(__file__).resolve().parent.parent / "tools"
+if str(TOOLS) not in sys.path:
+    sys.path.insert(0, str(TOOLS))
+
+import chay_sap_g6 as CS6  # noqa: E402
+import hop_dong_sap as HD  # noqa: E402
+import nhat_quan_xuyen_cong as NQ  # noqa: E402
+import run_g4_auto as G4  # noqa: E402
+import run_g7_auto as G7  # noqa: E402
+
+
+# ── yếu tố dự báo: G1 ↔ biến vào mô hình ─────────────────────────────────────────────────────────────────────────────
+def _hd(bien: list) -> dict:
+    return {"noi_dung": {"phan_tich_chinh": {"bien_doc_lap": bien}}}
+
+
+def _meta(**g1) -> dict:
+    return {"gate_params": {"G1": {"design": "prediction_model", **g1}}}
+
+
+@pytest.mark.parametrize("v, n", [(["a", "b", ""], 2), ("tuổi (năm; làm tròn), giới; eGFR", 3), ("[CẦN — liệt kê]", 0),
+                                  ("", 0), (None, 0)])
+def test_dem_yeu_to_ung_vien(v, n):
+    assert HD.so_yeu_to_ung_vien(v) == n
+
+
+def test_mo_hinh_dung_it_yeu_to_hon_phai_noi_cach_chon():
+    ung = ["tuổi", "giới", "LVEF", "eGFR", "natri"]
+    loi = HD.kiem_yeu_to_du_bao(_hd(["tuoi", "lvef"]), _meta(candidate_predictors=ung))
+    assert len(loi) == 1 and "5 yếu tố" in loi[0] and "2 biến" in loi[0] and "predictor_selection" in loi[0]
+    khai = _meta(candidate_predictors=ung, predictor_selection="Hai yếu tố rõ vai trò nhất, chốt trước khi xem số liệu")
+    assert HD.kiem_yeu_to_du_bao(_hd(["tuoi", "lvef"]), khai) == []
+    cho = _meta(candidate_predictors=ung, predictor_selection="[CẦN — cách chọn]")
+    assert HD.kiem_yeu_to_du_bao(_hd(["tuoi", "lvef"]), cho)  # ô chờ chưa phải lời khai
+    assert HD.kiem_yeu_to_du_bao(_hd(["a", "b", "c", "d", "e"]), _meta(candidate_predictors=ung)) == []
+
+
+def test_thieu_mot_trong_hai_so_hoac_thiet_ke_khac_thi_khong_ket_luan():
+    ung = ["tuổi", "giới", "LVEF"]
+    assert HD.kiem_yeu_to_du_bao(_hd([]), _meta(candidate_predictors=ung)) == []
+    assert HD.kiem_yeu_to_du_bao(_hd(["tuoi"]), _meta()) == []
+    assert HD.kiem_yeu_to_du_bao(None, None) == []
+    thuan_tap = {"gate_params": {"G1": {"design": "cohort", "candidate_predictors": ung}}}
+    assert HD.kiem_yeu_to_du_bao(_hd(["tuoi"]), thuan_tap) == []
+
+
+def test_truc_muc_tieu_bao_lech_mem(monkeypatch):
+    monkeypatch.setattr(NQ, "_nd_sap", lambda _t: _hd(["tuoi", "lvef"])["noi_dung"])
+    meta = _meta(candidate_predictors=["a", "b", "c"], objectives=["MT1: xây dựng mô hình"])
+    kq = NQ._truc_muc_tieu(meta, "SAP")
+    assert kq["muc"] == NQ.MUC_LECH_MEM and "3 yếu tố" in kq["ghi_chu"]
+
+
+def test_ban_thao_in_cach_chon_yeu_to(monkeypatch):
+    g1 = {"candidate_predictors": ["tuổi", "giới"], "predictor_selection": "Chọn theo y văn, chốt từ đề cương"}
+    monkeypatch.setattr(G7, "_g1_g2_g7", lambda _d: (g1, {}))
+    khoi = "\n".join(G7._khoi_chan_doan_du_bao_g7(Path("."), "prediction"))
+    assert "Cách chọn yếu tố vào mô hình:* Chọn theo y văn" in khoi
+
+
+# ── câu phương pháp ở SAP: một phương pháp ───────────────────────────────────────────────────────────────────────────
+def test_phuong_phap_du_bao_theo_loai_ket_cuc():
+    assert G4._phuong_phap_du_bao({"ket_cuc": {"type": "nhị phân"}}).startswith("Hồi quy logistic;")
+    assert G4._phuong_phap_du_bao({"ket_cuc": {"type": "thời gian tới biến cố"}}).startswith("Hồi quy Cox;")
+    assert G4._phuong_phap_du_bao({}).startswith("[CẦN CHỐT loại kết cục")
+    nguon = (TOOLS / "run_g4_auto.py").read_text(encoding="utf-8")
+    assert "(hoặc log-binomial) → RR\"" not in nguon and '"Random/Fixed effects meta-analysis"' not in nguon
+
+
+def _sap_gop(phuong_phap: str, mo_hinh: str) -> dict:
+    return {"noi_dung": {"muc": {"4": {"nhan": {"Phương pháp": phuong_phap}}, "5": {"nhan": {"Mô hình gộp": mo_hinh}}}}}
+
+
+GOP = [{"id": "MT1", "vai": "chinh", "tham_so": {"loai_dac_thu": "gop"}}]
+
+
+@pytest.mark.parametrize("mo_hinh, chu", [
+    ("hiệu ứng ngẫu nhiên (REML) là chính", "REML"),
+    ("hiệu ứng ngẫu nhiên, Paule–Mandel", "Paule–Mandel"),
+    ("hiệu ứng ngẫu nhiên (DerSimonian–Laird), KTC Hartung–Knapp", "Hartung–Knapp"),
+])
+def test_sap_hua_cach_gop_may_khong_chay_thi_loi(mo_hinh, chu):
+    loi = CS6.kiem_cach_tinh_sap(GOP, _sap_gop("Phân tích gộp", mo_hinh))
+    assert len(loi) == 1 and f"SAP định trước {chu} nhưng" in loi[0]
+
+
+def test_sap_gop_dung_cach_may_chay_thi_khong_bao():
+    for mo_hinh in ("hiệu ứng ngẫu nhiên (REML hoặc DerSimonian–Laird) là chính", "DerSimonian–Laird là chính", ""):
+        assert CS6.kiem_cach_tinh_sap(GOP, _sap_gop("Phân tích gộp", mo_hinh)) == []
+    khac = [{"id": "MT1", "vai": "chinh", "tham_so": {"outcome": "y", "group": "g"}}]
+    assert CS6.kiem_cach_tinh_sap(khac, _sap_gop("Mô hình hỗn hợp, REML", "")) == []
+
+
+# ── bản thảo ─────────────────────────────────────────────────────────────────────────────────────────────────────────
+def test_gia_thuyet_khong_ap_dung_khong_thanh_cau_chung_toi_gia_thuyet(tmp_path):
+    def cau(design: str, h1: str) -> object:
+        (tmp_path / "study_meta.json").write_text(json.dumps({"gate_params": {
+            "G0": {"hypothesis_h1": h1}, "G1": {"design": design}}}, ensure_ascii=False),
+            encoding="utf-8", newline="\n")
+        return G7._cau_gia_thuyet_g7(tmp_path)
+
+    assert cau("prediction_model", "Không áp dụng — nghiên cứu dự báo") == (
+        "Nghiên cứu phát triển mô hình dự báo, không kiểm định giả thuyết định trước.")
+    assert cau("cohort", "Không áp dụng") == "Nghiên cứu không đặt giả thuyết thống kê định trước."
+    assert cau("cohort", "Phơi nhiễm làm tăng nguy cơ") is None
+
+
+def test_bang1_cua_bai_du_bao_va_chan_doan_co_ten_nhom():
+    tu_dien = [{"variable": "nhap_vien", "label": "Nhập viện trong 12 tháng", "field_type": "yesno"},
+               {"variable": "sinh_thiet", "label": "Xơ hoá trên sinh thiết", "choices": "0, Không xơ | 1, Xơ nặng"}]
+    t1 = {"n_per_group": {"0": 718, "1.0": 182}}
+    du_bao = {"loai_dac_thu": "du_bao", "dac_ta_phan_tich": {"outcome": "nhap_vien"}, "table1": t1}
+    assert G7.nhan_nhom_bang1(du_bao, tu_dien) == {"0": "Nhập viện trong 12 tháng: không",
+                                                   "1.0": "Nhập viện trong 12 tháng: có"}
+    chan_doan = {"loai_dac_thu": "chan_doan", "dac_ta_phan_tich": {"tham_chieu": "sinh_thiet"}, "table1": t1}
+    assert G7.nhan_nhom_bang1(chan_doan, tu_dien) == {"0": "Không xơ", "1.0": "Xơ nặng"}
+    # hồi quy thường không có `group` ⇒ không tự lấy kết cục làm nhóm
+    assert G7.nhan_nhom_bang1({**du_bao, "loai_dac_thu": None}, tu_dien) == {}
+
+
+@pytest.mark.parametrize("beta, chu", [(0.0003305432, "0,0003305"), (-2.5531, "-2,553"), (0.038354, "0,03835"),
+                                       (0.0, "0,000"), (12.34567, "12,346")])
+def test_he_so_mo_hinh_du_chu_so_co_nghia(beta, chu):
+    assert G7.hien_so_g6(f"x = {G7._le_g6(beta, G7._le_he_so(beta))}; y") == f"x = {chu}; y"
+
+
+def test_he_so_nho_khong_bi_cat_con_mot_chu_so(tmp_path, monkeypatch):
+    tt = {"dac_thu": {"he_so": [{"bien": "(hằng số)", "beta": -2.5531}, {"bien": "ntprobnp", "beta": 0.0003305432}]}}
+    monkeypatch.setattr(G7, "doc_tom_tat_g6_hop_le", lambda _d: {"hop_le": True, "tom_tat": tt})
+    dong = G7._he_so_mo_hinh_g7(tmp_path)
+    assert "`ntprobnp` = 0,0003305" in dong and "hằng số = -2,553" in dong
+
+
+def _dac_thu(**them) -> dict:
+    return {"loai_dac_thu": "du_bao", "n_total": 900,
+            "dac_thu": {"n": 900, "c_statistic": {"auc": 0.7059}, "he_so": [{"bien": "tuoi", "or": 1.04}], **them}}
+
+
+BOOT = {"B": 500, "B_hop_le": 498, "bieu_kien": {"c": 0.7059, "do_doc": 1.0, "citl": 0.0},
+        "lac_quan_tb": {"c": 0.0079, "do_doc": 0.037, "citl": -0.003}, "c_hieu_chinh": 0.698,
+        "do_doc_hieu_chinh": 0.963, "citl_hieu_chinh": 0.003}
+
+
+def _khoi_do_nhay(monkeypatch, tmp_path, tt: dict) -> str:
+    (tmp_path / "G6_analysis_summary.json").write_text(json.dumps(_dac_thu()), encoding="utf-8", newline="\n")
+    monkeypatch.setattr(G7, "dung_ket_cuc_phu_g6", lambda *_a, **k: k["khoi_fn_dt"](tt, "x", "G6_DN", {}))
+    return "\n".join(G7.hien_so_g6(G7.dung_do_nhay_g6(tmp_path)))
+
+
+def test_do_nhay_bootstrap_in_chi_so_hieu_chinh_khong_lap_bang(monkeypatch, tmp_path):
+    van = _khoi_do_nhay(monkeypatch, tmp_path, _dac_thu(bootstrap=BOOT))
+    assert "| C-statistic | 0,706 | 0,008 | 0,698 |" in van and "| Độ dốc hiệu chuẩn | 1,000 | 0,037 | 0,963 |" in van
+    assert "498 mẫu bootstrap" in van and "Yếu tố dự báo" not in van
+
+
+def test_do_nhay_trung_phan_tich_chinh_chi_mot_cau(monkeypatch, tmp_path):
+    van = _khoi_do_nhay(monkeypatch, tmp_path, _dac_thu())
+    assert van.startswith("Mọi ước lượng trùng với phân tích chính") and "|" not in van
+    khac = _dac_thu()
+    khac["dac_thu"]["he_so"][0]["or"] = 1.07  # hệ số khác ⇒ in đủ bảng
+    assert "| Yếu tố dự báo | OR |" in _khoi_do_nhay(monkeypatch, tmp_path, khac)
+
+
+def test_bang_lac_quan_thieu_so_thi_khong_dung():
+    assert G7._bang_lac_quan_g6({**BOOT, "citl_hieu_chinh": None}) == [] and G7._bang_lac_quan_g6(None) == []
+
+
+def test_ket_cuc_phu_khong_phan_tich_chi_noi_mot_lan():
+    sap = {"phu_khong_phan_tich": [("Nhập viện vì suy tim", "Bộ biến không ghi nguyên nhân")]}
+
+    def cau(khoi_phu: str, phu: list) -> str:
+        khung = G7.khung_theo_thiet_ke_g7("prediction", phu, sap_tom_tat=sap)
+        return "\n".join(khung["muc_ket_cuc"]("x", "chính", khoi_phu))
+
+    mot = cau("- Nhập viện vì suy tim", ["Nhập viện vì suy tim"])
+    assert mot.count("Nhập viện vì suy tim") == 1 and "Kết cục phụ x" not in mot and "không được phân tích" in mot
+    hai = cau("- Nhập viện vì suy tim\n- Tử vong", ["Nhập viện vì suy tim", "Tử vong"])
+    assert "Kết cục phụ x" in hai and "- Tử vong" in hai and hai.count("Nhập viện vì suy tim") == 1
+
+
+def test_muc_ma_chu_xep_theo_thu_tu():
+    o = "III: 212(30%); IV: 189(26%); II: 169(24%); I: 148(21%)"
+    assert G7._o_muc_bang1(o, {}) == "I: 148 (21%); II: 169 (24%); III: 212 (30%); IV: 189 (26%)"
+    ma = {"nhe": "Nhẹ", "nang": "Nặng"}
+    assert G7._o_muc_bang1("nang: 5(50%); nhe: 5(50%)", ma) == "Nhẹ: 5 (50%); Nặng: 5 (50%)"
+    assert G7._o_muc_bang1("12,5 [3–20]", {}) == "12,5 [3–20]"
+
+
+def test_ten_bien_khong_gach_duoi_sau_chu_thay():
+    nhan = {"ntprobnp": {"nhan": "NT-proBNP (pg/mL)"}}
+    assert "thay «NT-proBNP (pg/mL)» — căn" in G7.gon_ten_may_g7("Định nghĩa thay thế: can2 thay ntprobnp — căn", nhan)
+    assert G7.gon_ten_may_g7("dùng để thay thuoc — cũ", nhan) == "dùng để thay thuoc — cũ"
+
+
+def test_cau_hoi_du_bao_khong_neu_vang_thu_nghiem_ngau_nhien():
+    for tk in ("prediction", "diagnostic", "qualitative"):
+        assert "ngẫu nhiên" not in G7.cau_so_nguon_g7(1, 0, design_code=tk)
+        assert "chưa ghi nhận tổng quan hệ thống" in G7.cau_so_nguon_g7(0, 0, design_code=tk)
+    assert "chưa ghi nhận thử nghiệm ngẫu nhiên" in G7.cau_so_nguon_g7(1, 0, design_code="rct")
+    assert "2 thử nghiệm ngẫu nhiên" in G7.cau_so_nguon_g7(1, 2, design_code="prediction")

@@ -936,6 +936,7 @@ def kiem_dac_ta(d: Path, dt: dict, goc_so_cai: Path | None = None, xet_neo: bool
         loi_hb, canh_hb = HD.kiem_hiep_bien_sap(ds, hd_so)
         loi += loi_hb
         canh_bao += canh_hb
+        loi += HD.kiem_yeu_to_du_bao(hd_so, _doc_json(d / "study_meta.json"))
         loi += kiem_bien_gan_sap(ds, hd_so, _bien_da_khai(d), _nguon_gan_thu_dong(d, ds, hd_so))
         loi += [f"{pid}: kết cục chính được gán cho cả người mất theo dõi, còn kết cục này coi họ là «không áp dụng» — "
                 f"khai mat_theo_doi = [{', '.join(cot)}]" for pid, cot in can_mat_theo_doi(d, ds).items()]
@@ -1095,6 +1096,20 @@ def ten_cach_tinh(khoa: str, gia: str) -> str:
     return f"{khoa} = {gia} ({HD.TEN_CACH_TINH[khoa][gia]})" if gia else f"{khoa} không khai"
 
 
+def _gop_ngoai_bo_may(nd: dict) -> list[str]:
+    """SAP định trước một cách gộp mà bộ máy KHÔNG chạy (24/12/2026, đọc bài tổng quan giả lập: SAP hứa REML và
+    Hartung–Knapp, máy chạy DerSimonian–Laird với KTC phân phối chuẩn, không chốt nào nói). Xét §4 «Phương pháp» và §5
+    «Mô hình gộp»; câu nêu DerSimonian–Laird cạnh REML ⇒ không kết luận."""
+    hd = {"noi_dung": nd}
+    chu = f"{HD.nhan_tho(hd, 4, 'Phương pháp')} {HD.nhan_tho(hd, 5, 'Mô hình gộp')}"
+    ten = [t for t, mau in (("REML", r"\bREML\b"), ("Paule–Mandel", r"Paule\W{0,3}Mandel")) if re.search(mau, chu)]
+    ten = [] if re.search(r"DerSimonian", chu, re.IGNORECASE) else ten
+    ten += ["Hartung–Knapp"] if re.search(r"Hartung\W{0,3}Knapp", chu, re.IGNORECASE) else []
+    return [f"SAP định trước {' và '.join(ten)} nhưng bộ máy gộp của G6 chỉ ước lượng phương sai giữa các nghiên cứu "
+            "theo DerSimonian–Laird, KTC theo phân phối chuẩn — sửa SAP trước khi khoá, hoặc khai phân tích bổ sung "
+            "thống kê viên chạy bằng phần mềm có cách tính đó"] if ten else []
+
+
 def kiem_cach_tinh_sap(ds: list, sap) -> list[str]:
     """Lỗi đặc tả ↔ cách tính SAP ĐỊNH TRƯỚC (23/12/2026 — trường hợp đồng `cach_tinh`), đối chiếu HAI CHIỀU nên không
     ai đổi được cách tính sau khi thấy kết quả:
@@ -1109,6 +1124,8 @@ def kiem_cach_tinh_sap(ds: list, sap) -> list[str]:
     loi = [f"SAP §4/§5 khai hai cách trái nhau cho «{k}» ({' và '.join(HD.TEN_CACH_TINH[k].values())}) — sửa SAP cho "
            "rõ cách nào là của phân tích chính (cách còn lại ghi là độ nhạy, §9); hệ không tự chọn"
            for k in ct.get("mo_ho") or []]
+    if any(isinstance(pt, dict) and (pt.get("tham_so") or {}).get("loai_dac_thu") == "gop" for pt in ds):
+        loi += _gop_ngoai_bo_may(_noi_dung(sap))
     da_mang: dict[str, set] = {k: set() for k in HD.CACH_TINH}
     co_phan_tich: dict[str, int] = {k: 0 for k in HD.CACH_TINH}
     for pt in ds:

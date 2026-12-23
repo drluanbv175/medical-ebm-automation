@@ -265,7 +265,7 @@ def test_ban_thao_khong_kem_hon_alpha_mot_phia_so_kieu_viet():
                effect_val=0.6, effect_type="NI_PROPORTION", sap_tom_tat=sap, hypothesis_type="non_inferiority")
     than = md.split("## TÀI LIỆU THAM KHẢO", 1)[0]
     assert "Ngưỡng ý nghĩa thống kê: α = 0,025 (một phía, khung không kém hơn);" in than
-    assert "α = 0,025 (một phía), power = 80%" in than
+    assert "α = 0,025 (một phía), lực mẫu (power) 80%" in than  # 24/12/2026: câu văn, không phải ghi chép bộ tính
     assert "two-sided" not in than and "0.025" not in than and "alpha=" not in than
     assert G7Q.lech_alpha_g7.__doc__ and not G7Q.re.search(r"(?:α|alpha)\s*=\s*\d+\.\d", than)
 

@@ -476,7 +476,8 @@ Báo cáo: TRIPOD+AI (2024)
   định thiết kế ghi vào `gate_params.G1` (team_roles, background_problem, evidence_summary, knowledge_gap,
   benefit_risk_rationale, study_schema_timeline, intervention_dose_adherence, stopping_rescue_rules, critical_to_quality,
   monitoring_plan, randomisation, allocation_concealment, blinding, target_condition, reference_standard,
-  case_definition, control_source, candidate_predictors, prediction_horizon, risk_register[], budget[],
+  case_definition, control_source, candidate_predictors, predictor_selection (mô hình dự báo: cách chọn yếu tố khi mô
+  hình dùng ít hơn danh sách ứng viên), prediction_horizon, risk_register[], budget[],
   annex2{applicable}) — RCT PHẢI khai `annex2.applicable`; estimand (5 thuộc tính ICH E9(R1)) ở
   `gate_params.G1.estimand`. Thiết kế ngoài 8 mã chuỗi ⇒ G1-AUTO-02c CHẶN. Agent KHÔNG bật cờ xác nhận
   (`design_confirmed`…) — PI xác nhận gắn dấu vân tay `dau_van_tay_chot`. Đề cương G10 đọc THẲNG các quyết định này qua

@@ -530,9 +530,13 @@ def kich_ban_them(vi: Callable[[str], str], tien_to: str, hom_nay: str = "<HOM_N
                 "study_period": "2027-03 đến 2029-03",
                 "intervention_or_exposure": "Không can thiệp — yếu tố dự báo đo tại lần khám tuyển",
                 "comparator": "Không áp dụng",
-                "candidate_predictors": ["Tuổi", "Giới", "Phân suất tống máu thất trái", "NYHA", "NT-proBNP (log)",
+                "candidate_predictors": ["Tuổi", "Giới", "Phân suất tống máu thất trái", "NYHA", "NT-proBNP",
                                          "eGFR", "Natri máu", "Hemoglobin", "Đái tháo đường",
                                          "Nhập viện vì suy tim trong 12 tháng trước"],
+                "predictor_selection": vi("Mô hình chính gồm bốn yếu tố liên tục có vai trò tiên lượng rõ nhất trong y "
+                                          "văn và đo được ở mọi lần khám (tuổi, phân suất tống máu thất trái, "
+                                          "NT-proBNP, eGFR), chốt trước khi xem dữ liệu; sáu yếu tố còn lại chỉ mô tả; "
+                                          "cỡ mẫu tính cho đủ mười yếu tố nên dư cho bốn yếu tố"),
                 "prediction_horizon": "12 tháng kể từ lần khám tuyển",
                 "recruitment_strategy": "Tuyển liên tiếp người bệnh đủ tiêu chuẩn đến khám",
                 "follow_up_schedule": "Tái khám thường quy; kiểm biến cố nhập viện tại tháng 6 và tháng 12",
@@ -663,8 +667,8 @@ def kich_ban_them(vi: Callable[[str], str], tien_to: str, hom_nay: str = "<HOM_N
                              "treatment_condition": "SGLT2 so với giả dược hoặc điều trị chuẩn",
                              "variable": "Nhập viện vì suy tim",
                              "intercurrent_events_strategy": "Theo định nghĩa của từng thử nghiệm (ITT)",
-                             "population_summary_measure": "RR gộp (mô hình hiệu ứng ngẫu nhiên, REML, "
-                                                           "Hartung–Knapp)"},
+                             "population_summary_measure": "RR gộp (mô hình hiệu ứng ngẫu nhiên, "
+                                                           "DerSimonian–Laird)"},
                 # 21/11/2026 — K15: kịch bản không có nguồn dịch tễ ⇒ phát biểu VẤN ĐỀ, không khẳng định không nguồn
                 "background_problem": vi("Cần ước lượng gộp tác dụng của thuốc ức chế SGLT2 lên nhập viện vì suy tim "
                                          "riêng ở người ĐTĐ típ 2 chưa có suy tim lúc đầu"),

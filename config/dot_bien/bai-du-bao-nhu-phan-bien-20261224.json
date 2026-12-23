@@ -1,0 +1,149 @@
+{
+  "ghi_chu": "24/12/2026 — đọc bài mô hình dự báo và bài tổng quan giả lập như một phản biện: cách chọn yếu tố dự báo phải khai, câu phương pháp nêu đúng một cách, Bảng 1 có tên nhóm, hệ số đủ chữ số có nghĩa, độ nhạy bootstrap in chỉ số sau hiệu chỉnh, SAP không hứa cách gộp máy không chạy.",
+  "dot_bien": [
+    {
+      "ma": "DBB-YEU-TO",
+      "chot": "[Đọc bài dự báo như phản biện 24/12] mô hình dùng ít yếu tố hơn danh sách ứng viên phải nói cách chọn",
+      "tep": "tools/hop_dong_sap.py",
+      "cu": "    if not vao or not ung or ung == len(vao) or (khai",
+      "moi": "    if vao or not ung or ung == len(vao) or (khai",
+      "test": "tests/test_bai_du_bao_nhu_phan_bien_20261224.py::test_mo_hinh_dung_it_yeu_to_hon_phai_noi_cach_chon"
+    },
+    {
+      "ma": "DBB-O-CHO",
+      "chot": "[Đọc bài dự báo như phản biện 24/12] ô chờ ở lời khai cách chọn chưa phải lời khai",
+      "tep": "tools/hop_dong_sap.py",
+      "cu": "(khai and \"[CẦN\" not in khai.upper()):",
+      "moi": "bool(khai):",
+      "test": "tests/test_bai_du_bao_nhu_phan_bien_20261224.py::test_mo_hinh_dung_it_yeu_to_hon_phai_noi_cach_chon"
+    },
+    {
+      "ma": "DBB-THIET-KE",
+      "chot": "[Đọc bài dự báo như phản biện 24/12] chỉ đối chiếu số yếu tố ở thiết kế dự báo",
+      "tep": "tools/hop_dong_sap.py",
+      "cu": ".strip().lower().startswith(\"prediction\"):\n        return []",
+      "moi": ".strip().lower().startswith(\"khong-co\"):\n        pass",
+      "test": "tests/test_bai_du_bao_nhu_phan_bien_20261224.py::test_thieu_mot_trong_hai_so_hoac_thiet_ke_khac_thi_khong_ket_luan"
+    },
+    {
+      "ma": "DBB-TRUC",
+      "chot": "[Đọc bài dự báo như phản biện 24/12] trục mục tiêu báo lệch số yếu tố dự báo",
+      "tep": "tools/nhat_quan_xuyen_cong.py",
+      "cu": "    if du_bao:\n        return _ket(\"muc_tieu_phan_tich\"",
+      "moi": "    if not du_bao and du_bao:\n        return _ket(\"muc_tieu_phan_tich\"",
+      "test": "tests/test_bai_du_bao_nhu_phan_bien_20261224.py::test_truc_muc_tieu_bao_lech_mem"
+    },
+    {
+      "ma": "DBB-G7-CHON",
+      "chot": "[Đọc bài dự báo như phản biện 24/12] bản thảo in cách chọn yếu tố vào mô hình",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "(\"predictor_selection\", \"Cách chọn yếu tố vào mô hình\"),  # 24",
+      "moi": "(\"predictor_khong_co\", \"Cách chọn yếu tố vào mô hình\"),  # 24",
+      "test": "tests/test_bai_du_bao_nhu_phan_bien_20261224.py::test_ban_thao_in_cach_chon_yeu_to"
+    },
+    {
+      "ma": "DBB-SAP-MOT",
+      "chot": "[Đọc bài dự báo như phản biện 24/12] SAP nêu đúng một họ mô hình dự báo theo loại kết cục",
+      "tep": "tools/run_g4_auto.py",
+      "cu": "ho = \"Cox\" if re.search(",
+      "moi": "ho = \"logistic/Cox\" if re.search(",
+      "test": "tests/test_bai_du_bao_nhu_phan_bien_20261224.py::test_phuong_phap_du_bao_theo_loai_ket_cuc"
+    },
+    {
+      "ma": "DBB-GOP",
+      "chot": "[Đọc bài dự báo như phản biện 24/12] SAP hứa cách gộp máy không chạy thì G6 từ chối",
+      "tep": "tools/chay_sap_g6.py",
+      "cu": "        loi += _gop_ngoai_bo_may(_noi_dung(sap))",
+      "moi": "        loi += []",
+      "test": "tests/test_bai_du_bao_nhu_phan_bien_20261224.py::test_sap_hua_cach_gop_may_khong_chay_thi_loi"
+    },
+    {
+      "ma": "DBB-GOP-DL",
+      "chot": "[Đọc bài dự báo như phản biện 24/12] SAP nêu DerSimonian–Laird cạnh REML không bị báo oan",
+      "tep": "tools/chay_sap_g6.py",
+      "cu": "    ten = [] if re.search(r\"DerSimonian\", chu, re.IGNORECASE) else ten",
+      "moi": "    ten = list(ten)",
+      "test": "tests/test_bai_du_bao_nhu_phan_bien_20261224.py::test_sap_gop_dung_cach_may_chay_thi_khong_bao"
+    },
+    {
+      "ma": "DBB-GIA-THUYET",
+      "chot": "[Đọc bài dự báo như phản biện 24/12] giả thuyết «Không áp dụng» không thành câu «Chúng tôi giả thuyết»",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "if any(re.match(r\"\\s*không áp dụng\"",
+      "moi": "if any(re.match(r\"\\s*khong ap dung\"",
+      "test": "tests/test_bai_du_bao_nhu_phan_bien_20261224.py::test_gia_thuyet_khong_ap_dung_khong_thanh_cau_chung_toi_gia_thuyet"
+    },
+    {
+      "ma": "DBB-NHOM",
+      "chot": "[Đọc bài dự báo như phản biện 24/12] Bảng 1 của bài dự báo và chẩn đoán mang tên nhóm",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "theo = {\"du_bao\": \"outcome\", \"chan_doan\": \"tham_chieu\"}.get(",
+      "moi": "theo = {\"du_bao\": \"\", \"chan_doan\": \"\"}.get(",
+      "test": "tests/test_bai_du_bao_nhu_phan_bien_20261224.py::test_bang1_cua_bai_du_bao_va_chan_doan_co_ten_nhom"
+    },
+    {
+      "ma": "DBB-HE-SO",
+      "chot": "[Đọc bài dự báo như phản biện 24/12] hệ số nhỏ của mô hình in đủ chữ số có nghĩa",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "    return min(9, max(3, 3 - math.floor(math.log10(abs(beta)))))",
+      "moi": "    return 3 if beta else 9",
+      "test": "tests/test_bai_du_bao_nhu_phan_bien_20261224.py::test_he_so_mo_hinh_du_chu_so_co_nghia"
+    },
+    {
+      "ma": "DBB-HE-SO-CAT",
+      "chot": "[Đọc bài dự báo như phản biện 24/12] bước đổi số kiểu Việt không cắt hệ số nhỏ",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "            if m.group(2) in \"56789\" and",
+      "moi": "            if m.group(2) in \"x\" and",
+      "test": "tests/test_bai_du_bao_nhu_phan_bien_20261224.py::test_he_so_nho_khong_bi_cat_con_mot_chu_so"
+    },
+    {
+      "ma": "DBB-LAC-QUAN",
+      "chot": "[Đọc bài dự báo như phản biện 24/12] độ nhạy bootstrap in chỉ số sau hiệu chỉnh lạc quan",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "            lac_quan = _bang_lac_quan_g6((tt.get(\"dac_thu\") or {}).get(\"bootstrap\"))",
+      "moi": "            lac_quan = []",
+      "test": "tests/test_bai_du_bao_nhu_phan_bien_20261224.py::test_do_nhay_bootstrap_in_chi_so_hieu_chinh_khong_lap_bang"
+    },
+    {
+      "ma": "DBB-TRUNG",
+      "chot": "[Đọc bài dự báo như phản biện 24/12] độ nhạy khác phân tích chính vẫn in đủ bảng",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "                and _loi(tt) and _loi(tt) == _loi(chinh))",
+      "moi": "                and _loi(tt))",
+      "test": "tests/test_bai_du_bao_nhu_phan_bien_20261224.py::test_do_nhay_trung_phan_tich_chinh_chi_mot_cau"
+    },
+    {
+      "ma": "DBB-PHU",
+      "chot": "[Đọc bài dự báo như phản biện 24/12] Phương pháp không liệt kê kết cục phụ rồi phủ nhận",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "        khoi_phu = \"\\n\".join(tren)",
+      "moi": "        khoi_phu = str(khoi_phu or \"\")",
+      "test": "tests/test_bai_du_bao_nhu_phan_bien_20261224.py::test_ket_cuc_phu_khong_phan_tich_chi_noi_mot_lan"
+    },
+    {
+      "ma": "DBB-MUC-CHU",
+      "chot": "[Đọc bài dự báo như phản biện 24/12] mức mang mã chữ xếp theo thứ tự, không theo số người",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "            chu.sort(key=lambda m: thu_tu[m.group(1)])",
+      "moi": "            chu.sort(key=lambda m: 0)",
+      "test": "tests/test_bai_du_bao_nhu_phan_bien_20261224.py::test_muc_ma_chu_xep_theo_thu_tu"
+    },
+    {
+      "ma": "DBB-THAY",
+      "chot": "[Đọc bài dự báo như phản biện 24/12] tên biến không gạch dưới sau chữ «thay» đổi sang nhãn",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "van = re.sub(r\"(?<=\\bthay )(",
+      "moi": "van = re.sub(r\"(?<=\\bthax )(",
+      "test": "tests/test_bai_du_bao_nhu_phan_bien_20261224.py::test_ten_bien_khong_gach_duoi_sau_chu_thay"
+    },
+    {
+      "ma": "DBB-NGUON",
+      "chot": "[Đọc bài dự báo như phản biện 24/12] bài dự báo, chẩn đoán, định tính không nêu vắng thử nghiệm ngẫu nhiên",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "    if design_code in (\"prediction\", \"diagnostic\", \"qualitative\"):\n        # 24",
+      "moi": "    if design_code in (\"khong-co\",):\n        # 24",
+      "test": "tests/test_bai_du_bao_nhu_phan_bien_20261224.py::test_cau_hoi_du_bao_khong_neu_vang_thu_nghiem_ngau_nhien"
+    }
+  ]
+}

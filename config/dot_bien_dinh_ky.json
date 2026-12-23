@@ -293,7 +293,7 @@
    "ma": "QDSK-G7-HIEN-SO",
    "chot": "số G6 in vào bản thảo theo quy ước tiếng Việt sau tự kiểm nguyên văn (hien_so_g6)",
    "tep": "tools/run_g7_auto.py",
-   "cu": "        return re.sub(r\"= (?=< \\d)\", \"\", QDSK.viet_hoa_so(_DAU_IN_RE.sub(_in_theo_dau, dong)))\n",
+   "cu": "        return re.sub(r\"\\x00(x+)\\x00\", lambda m: giu[len(m.group(1)) - 1], ra)\n",
    "moi": "        return dong\n",
    "test": "tests/test_quet_dien_sai_kieu_20261123.py"
   },

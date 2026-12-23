@@ -2902,6 +2902,7 @@ def chuong_phuong_phap(n: Nguon) -> List[str]:
         muc("Biến dự báo và kết cục dự báo")
         dong += [f"- Các biến dự báo ứng viên: {_cau(n.g1.get('candidate_predictors')) or CHAM}",
                  f"- Khoảng thời gian dự báo: {_cau(n.g1.get('prediction_horizon')) or CHAM}"]
+        dong += _dong_khai(n, "Cách chọn yếu tố vào mô hình", _khai(n, "predictor_selection"), False)
         dong += _dong_khai(n, "Cách đo và thời điểm đo yếu tố dự báo", _khai(n, "predictor_measurement_timing"),
                            True) + [""]
     elif tk == "sr_ma":

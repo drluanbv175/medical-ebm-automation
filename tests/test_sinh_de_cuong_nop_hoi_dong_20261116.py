@@ -743,7 +743,9 @@ def test_g7_cong_thuc_g3_bo_loi_dan_dong_lenh():
     f = ("Two-proportion (rct, RR=1.46 → tỷ lệ biến cố can thiệp≈0.70 vs chứng=0.48). [CẦN — --p0 ở đây là TỶ LỆ BIẾN "
          "CỐ NỀN; dùng --effect-type HR …].")
     s = G7._cong_thuc_g3_sach(f)
-    assert "[CẦN" not in s and "--p0" not in s and s.startswith("công thức so sánh hai tỷ lệ (") and " so với " in s
+    assert "[CẦN" not in s and "--p0" not in s and s.startswith("công thức so sánh hai tỷ lệ (")
+    # 24/12/2026: hai tỷ lệ phải gắn đúng nhóm, viết thành câu («khoảng 0.70 ở nhóm can thiệp và 0.48 ở nhóm chứng»)
+    assert "0.70 ở nhóm can thiệp và 0.48 ở nhóm chứng" in s and "≈" not in s and "→" not in s
     assert G7._cong_thuc_g3_sach("[CẦN CÔNG THỨC CỤ THỂ — chưa có]").startswith("[CẦN")  # chỉ là lời dặn ⇒ giữ
 
 

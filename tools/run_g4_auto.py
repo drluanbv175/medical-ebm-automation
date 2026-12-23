@@ -167,6 +167,18 @@ def _n(gia_tri):
     return QDSK.viet_so(gia_tri) if isinstance(gia_tri, int) and not isinstance(gia_tri, bool) else str(gia_tri)
 
 
+def _phuong_phap_du_bao(khung):
+    """SAP §4 của mô hình dự báo theo LOẠI kết cục đã chốt ở G1 (24/12/2026): nhị phân ⇒ logistic, thời gian tới biến cố
+    ⇒ Cox. Chưa chốt ⇒ ô [CẦN …] như kiểu ghép của bệnh–chứng — bản thảo từng in «logistic/Cox hoặc ML»."""
+    loai = str(((khung or {}).get("ket_cuc") or {}).get("type") or "").casefold()
+    if not loai.strip():
+        return ("[CẦN CHỐT loại kết cục ở G1 (gate_params.G1.primary_outcome.type: nhị phân | thời gian tới biến cố) — "
+                "quyết định hồi quy logistic hay Cox]")
+    ho = "Cox" if re.search(r"thời gian|sống còn|time|survival", loai) else "logistic"
+    return (f"Hồi quy {ho}; đánh giá độ phân biệt (C-statistic), độ hiệu chuẩn và lợi ích ròng bằng đường cong quyết "
+            "định (DCA)")
+
+
 def _phan_tram(ty_le, mac_dinh="[CẦN từ G3]"):
     """0.8 ⇒ «80%» (làm tròn — int(0.29 * 100) của bản cũ ra 28)."""
     try:
@@ -581,7 +593,10 @@ def generate(study, topic, design_code, design_primary, reporting_std,
         "cohort": ("Nhóm phơi nhiễm vs không phơi nhiễm", "Phân tích đầy đủ (complete case + MI)", "Cox regression; logistic regression"),
         "cross_sectional": ("Toàn bộ mẫu đủ tiêu chí", "Phân tích đầy đủ", "Hồi quy logistic/tuyến tính"),
         "diagnostic": ("Bệnh nhân có xét nghiệm chỉ số và tiêu chuẩn vàng", "Phân tích đầy đủ", "ROC, AUC, độ nhạy/đặc hiệu"),
-        "sr_ma": ("Tất cả nghiên cứu đủ tiêu chí đưa vào", "Phân tích đầy đủ", "Random/Fixed effects meta-analysis"),
+        # 24/12/2026 (đọc bản thảo như phản biện): «Random/Fixed effects», «logistic/Cox hoặc ML», «Poisson (hoặc
+        # log-binomial)» đi thẳng vào Phương pháp của bài báo — người đọc không biết đã dùng cách nào
+        "sr_ma": ("Tất cả nghiên cứu đủ tiêu chí đưa vào", "Phân tích đầy đủ",
+                  "Phân tích gộp (meta-analysis) theo mô hình hiệu ứng ngẫu nhiên"),
         # 23/11/2026: bệnh–chứng chọn phương pháp theo KIỂU GHÉP G1 đã chốt (khối dưới) — giá trị này chỉ là chỗ giữ.
         "case_control": ("Ca bệnh vs chứng", "Phân tích đầy đủ", "[CẦN]"),
         # THÊM 2026-07-17 (round audit gate — tiếp nối vòng 5): "prediction"
@@ -591,8 +606,7 @@ def generate(study, topic, design_code, design_primary, reporting_std,
         # trống hoàn toàn.
         "prediction": ("Người tham gia đủ tiêu chí phát triển/đánh giá mô hình",
                        "Phân tích đầy đủ (complete case + MI); internal validation qua bootstrap",
-                       "Hồi quy logistic/Cox hoặc ML — discrimination (C-statistic) + "
-                       "calibration + DCA (TRIPOD+AI)"),
+                       _phuong_phap_du_bao(khung)),
         # THÊM 2026-07-20 (vòng lặp kiểm tra-hoàn thiện): trước rơi vào .get()
         # fallback ("Toàn bộ mẫu", "Phân tích đầy đủ", "[CẦN]") — an toàn
         # nhưng mơ hồ, cùng lớp thiếu sót vừa vá cho §5-§9 bên dưới.
@@ -608,7 +622,7 @@ def generate(study, topic, design_code, design_primary, reporting_std,
     if design_code in ("rct", "cohort"):
         main_method = {
             "HR": "Cox proportional hazards (HR) + Kaplan–Meier, log-rank cho so sánh thô",
-            "RR": "Hồi quy Poisson với sai số chuẩn robust (hoặc log-binomial) → RR",
+            "RR": "Hồi quy Poisson với sai số chuẩn robust → RR",
             "OR": "Hồi quy logistic → OR",
             "ARR%": "Hiệu nguy cơ (risk difference) + 95%CI; hiệu chỉnh: hồi quy nhị thức liên kết đồng nhất",
             "NI_PROPORTION": "Hiệu tỷ lệ (risk difference) + 95%CI (Newcombe) so với biên Δ",
@@ -813,8 +827,8 @@ def generate(study, topic, design_code, design_primary, reporting_std,
             *(BT.sap_g4(hon_hop, "tong_hop_sr") or [
                 "- **Thước đo hiệu ứng:** [CẦN THỐNG KÊ VIÊN — RR/OR/HR cho kết cục nhị phân/sống còn; MD/SMD cho liên "
                 "tục]  ",
-                "- **Mô hình gộp:** hiệu ứng ngẫu nhiên (REML hoặc DerSimonian–Laird) là chính; hiệu ứng cố định ở độ "
-                "nhạy  ",
+                "- **Mô hình gộp:** hiệu ứng ngẫu nhiên (phương sai giữa các nghiên cứu theo DerSimonian–Laird) là chính; "
+                "hiệu ứng cố định ở độ nhạy  ",
                 "- **Không đồng nhất:** I², τ², kiểm định Q và khoảng dự báo 95%  ",
                 "- **Sai lệch công bố / hiệu ứng nghiên cứu nhỏ:** biểu đồ phễu + kiểm định Egger khi ≥ 10 nghiên cứu  ",
                 "- **Mức chắc chắn:** GRADE cho từng kết cục (bảng tóm tắt phát hiện)  ",

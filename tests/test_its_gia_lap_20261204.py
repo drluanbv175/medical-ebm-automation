@@ -681,7 +681,7 @@ def test_co_mau_g7_its_dem_diem_thoi_gian_khong_bu_bo_cuoc():
     cau = G7.chi_tiet_co_mau_g7(40, "[CẦN — tỷ lệ bù thất lạc từ G3]", "α = 0,05 (hai phía)", 0.8, True)
     assert cau.startswith("N = 40 điểm thời gian (không bù bỏ cuộc") and "bù thất lạc" not in cau, cau
     assert G7.chi_tiet_co_mau_g7(40, "20%", "α = 0,05 (hai phía)", 0.8) == \
-        "N = 40 (bao gồm bù thất lạc 20%), α = 0,05 (hai phía), power = 80%"  # thiết kế khác giữ nguyên câu cũ
+        "N = 40 (bao gồm bù thất lạc 20%), α = 0,05 (hai phía), lực mẫu (power) 80%"  # thiết kế khác giữ câu cũ
     assert G7.don_vi_n_g7(True) == "điểm thời gian" and G7.don_vi_n_g7(False) == "người tham gia"
 
 

@@ -55,7 +55,7 @@ Kết cục cần dự báo (loại + thời điểm) · quần thể đích + b
 
 ## 3. Quy trình (TRIPOD+AI)
 1. **Định khung dự báo:** kết cục (nhị phân/sống còn/liên tục) + horizon thời gian; bối cảnh sử dụng (sàng lọc/chẩn đoán/tiên lượng); người dùng cuối.
-2. **Chọn ứng viên dự báo theo lý luận** (không dò mù từ dữ liệu); định nghĩa + thời điểm đo (chỉ dùng biến có TRƯỚC kết cục, tránh rò rỉ).
+2. **Chọn ứng viên dự báo theo lý luận** (không dò mù từ dữ liệu); định nghĩa + thời điểm đo (chỉ dùng biến có TRƯỚC kết cục, tránh rò rỉ). Mô hình dùng ít yếu tố hơn danh sách ứng viên ⇒ ghi cách chọn, chốt trước khi xem dữ liệu, ở `gate_params.G1.predictor_selection` (TRIPOD+AI 2024 mục 9a); vắng thì G6 từ chối đặc tả và lệch G1 ↔ SAP hiện ở `nhat_quan_xuyen_cong.py`.
 3. **Kích thước mẫu/EPV–EPP:** kiểm đủ số biến cố trên mỗi biến (phối hợp `co-mau-nghien-cuu` dùng tiêu chí cỡ mẫu cho mô hình dự báo); thiếu → cảnh báo nguy cơ quá khớp.
 4. **Xử lý dữ liệu thiếu:** multiple imputation (nêu giả định MAR), không loại bỏ ca tùy tiện.
 5. **Xây mô hình:** hồi quy logistic/Cox (ưu tiên minh bạch) hoặc học máy nếu chính đáng; **penalization/shrinkage** (LASSO/ridge/uniform shrinkage) chống quá khớp; xử lý phi tuyến (spline) hợp lý.
