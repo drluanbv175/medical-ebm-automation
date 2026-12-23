@@ -86,3 +86,33 @@ def test_ai_viem_phoi_mo_hinh_bat_buoc_viet_duoc_thanh_phan_so_212():
     for u in BO["chan_doan_ai_viem_phoi"]["uoc_luong"]:
         if u["dai_luong"] in ("Se", "Sp") and u["vai_tro"] == "bat_buoc":
             assert _khop(round(u["gia_tri"] * 212) / 212, u["gia_tri"], 3), u["ma"]
+
+
+def test_prospect_rr_tinh_lai_tu_so_dem_cua_bai():
+    b, uoc = BO["rct_prospect"], _uoc("rct_prospect")
+    assert not _khai_truoc("rct_prospect")
+    for kc in ("lao_chua_phat_hien", "hiv_chua_phat_hien", "tu_vong"):
+        chuan, hiv, hivlao = b["so_dem_bai"][kc]
+        for cap, (a, n1), (c, n0) in (("hiv_so_chuan", hiv, chuan), ("hivlao_so_hiv", hivlao, hiv),
+                                      ("hivlao_so_chuan", hivlao, chuan)):
+            rr, se = (a / n1) / (c / n0), math.sqrt(1 / a - 1 / n1 + 1 / c - 1 / n0)
+            u = uoc[f"rr_{kc}_{cap}"]
+            for he, bai in zip([rr, rr * math.exp(-1.959964 * se), rr * math.exp(1.959964 * se)],
+                               [u["gia_tri"], *u["ktc"]]):
+                assert _khop(he, bai, 2), (u["ma"], he, bai)
+
+
+def test_me_sang_or_khop_he_so_va_dong_possum_tu_mau_thuan():
+    uoc = _uoc("du_bao_me_sang")
+    for ma, beta in BO["du_bao_me_sang"]["so_dem_bai"]["he_so"].items():
+        u = uoc[ma]
+        assert math.exp(beta - 0.0005) - 5e-4 <= u["gia_tri"] <= math.exp(beta + 0.0005) + 5e-4, ma
+        assert math.sqrt(u["ktc"][0] * u["ktc"][1]) == pytest.approx(u["gia_tri"], abs=2e-3), ma
+    lo, hi = uoc["or_possum"]["ktc"]
+    assert 0.113 / (math.log(hi / lo) / 3.92) > 5  # KTC in ứng với p < 0,001, bài in p = 0,017
+    assert ("or_possum", "ktc") in _khai_truoc("du_bao_me_sang")
+
+
+@pytest.mark.parametrize("ma", [m for m, b in BO.items() if "dang_ky_bo_sung" in b])
+def test_bo_bo_sung_ghi_ro_ly_do_va_luc_dang_ky(ma):
+    assert "TRƯỚC khi tải" in BO[ma]["dang_ky_bo_sung"] and BO[ma]["vai"] != "chinh"

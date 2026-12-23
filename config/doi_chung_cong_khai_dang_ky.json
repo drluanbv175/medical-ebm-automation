@@ -1579,6 +1579,555 @@
      "can_cu": "Mục Phân tích thống kê của bài"
     }
    ]
+  },
+  "rct_prospect": {
+   "thiet_ke": "RCT",
+   "vai": "thay_rapit",
+   "dang_ky_bo_sung": "Đăng ký bổ sung 23/12/2026, ghi và commit TRƯỚC khi tải tệp của bộ này; lý do thêm: tệp công khai của RapIT không có biến kết cục.",
+   "nguon": {
+    "bai": "MacPherson P, Webb EL, Kamchedzera W, et al. Computer-aided X-ray screening for tuberculosis and HIV testing among adults with cough in Malawi (the PROSPECT study): a randomised trial and cost-effectiveness analysis. PLoS Med 2021;18(9):e1003752",
+    "pmid": "34499665",
+    "pmcid": "PMC8459969",
+    "doi_bai": "10.1371/journal.pmed.1003752",
+    "giay_phep_bai": "CC BY",
+    "kho": "Dryad (gương Zenodo 5259372)",
+    "doi_du_lieu": "10.5061/dryad.ffbg79ctb",
+    "giay_phep_du_lieu": "CC0-1.0",
+    "tep": [
+     {
+      "ten": "2021-01-08_prospect.csv",
+      "byte": 128860,
+      "sha256": null,
+      "url": "https://zenodo.org/records/5259372/files/2021-01-08_prospect.csv?download=1"
+     },
+     {
+      "ten": "README_prospect.rtf",
+      "byte": 6590,
+      "sha256": null,
+      "url": "https://zenodo.org/records/5259372/files/README_prospect.rtf?download=1"
+     }
+    ]
+   },
+   "phuong_phap_bai": "Ba nhánh 473/492/497 người, phân tích theo phân nhóm ban đầu. Kết cục chính: thời gian tới khởi trị lao trong 56 ngày, Cox không hiệu chỉnh cho TỪNG CẶP nhánh, mất dấu thì kiểm duyệt ở lần liên hệ cuối. Kết cục phụ nhị phân: hồi quy nhị thức liên kết log ⇒ RR. So bằng Cox trên hai nhánh của mỗi cặp và RR thô của bộ máy.",
+   "so_dem_bai": {
+    "n": [
+     473,
+     492,
+     497
+    ],
+    "khoi_tri_lao": [
+     5,
+     8,
+     15
+    ],
+    "lao_chua_phat_hien": [
+     [
+      2,
+      382
+     ],
+     [
+      4,
+      414
+     ],
+     [
+      2,
+      410
+     ]
+    ],
+    "hiv_chua_phat_hien": [
+     [
+      10,
+      377
+     ],
+     [
+      2,
+      414
+     ],
+     [
+      1,
+      415
+     ]
+    ],
+    "tu_vong": [
+     [
+      3,
+      420
+     ],
+     [
+      3,
+      450
+     ],
+     [
+      4,
+      450
+     ]
+    ]
+   },
+   "uoc_luong": [
+    {
+     "ma": "hr_hiv_so_chuan",
+     "dai_luong": "HR",
+     "gia_tri": 1.51,
+     "ktc": [
+      0.49,
+      4.62
+     ],
+     "so_le": 2,
+     "nguon_bang": "Bảng 2",
+     "vai_tro": "bat_buoc",
+     "mo_hinh_chinh": false
+    },
+    {
+     "ma": "hr_hivlao_so_hiv",
+     "dai_luong": "HR",
+     "gia_tri": 1.89,
+     "ktc": [
+      0.8,
+      4.46
+     ],
+     "so_le": 2,
+     "nguon_bang": "Bảng 2",
+     "vai_tro": "bat_buoc",
+     "mo_hinh_chinh": false
+    },
+    {
+     "ma": "hr_hivlao_so_chuan",
+     "dai_luong": "HR",
+     "gia_tri": 2.86,
+     "ktc": [
+      1.04,
+      7.87
+     ],
+     "so_le": 2,
+     "nguon_bang": "Bảng 2",
+     "vai_tro": "bat_buoc",
+     "mo_hinh_chinh": true
+    },
+    {
+     "ma": "rr_lao_chua_phat_hien_hiv_so_chuan",
+     "dai_luong": "RR",
+     "gia_tri": 1.85,
+     "ktc": [
+      0.34,
+      10.02
+     ],
+     "so_le": 2,
+     "nguon_bang": "Bảng 2",
+     "vai_tro": "bat_buoc",
+     "mo_hinh_chinh": false
+    },
+    {
+     "ma": "rr_lao_chua_phat_hien_hivlao_so_hiv",
+     "dai_luong": "RR",
+     "gia_tri": 0.5,
+     "ktc": [
+      0.09,
+      2.74
+     ],
+     "so_le": 2,
+     "nguon_bang": "Bảng 2",
+     "vai_tro": "bat_buoc",
+     "mo_hinh_chinh": false
+    },
+    {
+     "ma": "rr_lao_chua_phat_hien_hivlao_so_chuan",
+     "dai_luong": "RR",
+     "gia_tri": 0.93,
+     "ktc": [
+      0.13,
+      6.58
+     ],
+     "so_le": 2,
+     "nguon_bang": "Bảng 2",
+     "vai_tro": "bat_buoc",
+     "mo_hinh_chinh": false
+    },
+    {
+     "ma": "rr_hiv_chua_phat_hien_hiv_so_chuan",
+     "dai_luong": "RR",
+     "gia_tri": 0.18,
+     "ktc": [
+      0.04,
+      0.83
+     ],
+     "so_le": 2,
+     "nguon_bang": "Bảng 2",
+     "vai_tro": "bat_buoc",
+     "mo_hinh_chinh": false
+    },
+    {
+     "ma": "rr_hiv_chua_phat_hien_hivlao_so_hiv",
+     "dai_luong": "RR",
+     "gia_tri": 0.5,
+     "ktc": [
+      0.05,
+      5.48
+     ],
+     "so_le": 2,
+     "nguon_bang": "Bảng 2",
+     "vai_tro": "bat_buoc",
+     "mo_hinh_chinh": false
+    },
+    {
+     "ma": "rr_hiv_chua_phat_hien_hivlao_so_chuan",
+     "dai_luong": "RR",
+     "gia_tri": 0.09,
+     "ktc": [
+      0.01,
+      0.71
+     ],
+     "so_le": 2,
+     "nguon_bang": "Bảng 2",
+     "vai_tro": "bat_buoc",
+     "mo_hinh_chinh": false
+    },
+    {
+     "ma": "rr_tu_vong_hiv_so_chuan",
+     "dai_luong": "RR",
+     "gia_tri": 0.93,
+     "ktc": [
+      0.19,
+      4.6
+     ],
+     "so_le": 2,
+     "nguon_bang": "Bảng 2",
+     "vai_tro": "bat_buoc",
+     "mo_hinh_chinh": false
+    },
+    {
+     "ma": "rr_tu_vong_hivlao_so_hiv",
+     "dai_luong": "RR",
+     "gia_tri": 1.33,
+     "ktc": [
+      0.3,
+      5.92
+     ],
+     "so_le": 2,
+     "nguon_bang": "Bảng 2",
+     "vai_tro": "bat_buoc",
+     "mo_hinh_chinh": false
+    },
+    {
+     "ma": "rr_tu_vong_hivlao_so_chuan",
+     "dai_luong": "RR",
+     "gia_tri": 1.24,
+     "ktc": [
+      0.28,
+      5.53
+     ],
+     "so_le": 2,
+     "nguon_bang": "Bảng 2",
+     "vai_tro": "bat_buoc",
+     "mo_hinh_chinh": false
+    }
+   ],
+   "nguyen_nhan_khai_truoc": [],
+   "ghi_chu": "Bảng 2 ghi OR ở nhãn dòng tử vong nhưng cột là RR; tính lại từ số đếm ra đúng RR. Chỉ 5–15 biến cố mỗi nhánh ở kết cục chính nên khoảng tin cậy rộng; ở đây chỉ kiểm khả năng tái lập phép tính."
+  },
+  "du_bao_me_sang": {
+   "thiet_ke": "PREDICTION",
+   "vai": "bo_sung_auc",
+   "dang_ky_bo_sung": "Đăng ký bổ sung 23/12/2026, ghi và commit TRƯỚC khi tải tệp của bộ này; lý do thêm: bộ AI viêm phổi thiếu nhóm không bệnh nên không có AUC nào để so, và PACD còn ba AUC lệch chưa rõ.",
+   "nguon": {
+    "bai": "Xing H, Zhou W, Fan Y, Wen T, Wang X, Chang G. Development and validation of a postoperative delirium prediction model for patients admitted to an intensive care unit in China: a prospective study. BMJ Open 2019;9(11):e030733",
+    "pmid": "31722939",
+    "pmcid": "PMC6858207",
+    "doi_bai": "10.1136/bmjopen-2019-030733",
+    "giay_phep_bai": "CC BY-NC",
+    "kho": "Dryad (gương Zenodo 4941022)",
+    "doi_du_lieu": "10.5061/dryad.0277m5h",
+    "giay_phep_du_lieu": "CC0-1.0",
+    "tep": [
+     {
+      "ten": "delirium_data_300.xlsx",
+      "byte": 83443,
+      "sha256": null,
+      "url": "https://zenodo.org/records/4941022/files/delirium_data_300.xlsx?download=1"
+     }
+    ]
+   },
+   "phuong_phap_bai": "Tập xây dựng 300 người, 81 mê sảng (EPV 16,2). Logistic năm biến: tiền sử hôn mê, tăng huyết áp, đái tháo đường, rối loạn toan kiềm (điểm APACHE III), điểm POSSUM; AUC trên tập xây dựng.",
+   "so_dem_bai": {
+    "n": 300,
+    "me_sang": 81,
+    "he_so": {
+     "or_hon_me": 3.428,
+     "or_tang_huyet_ap": 1.308,
+     "or_dai_thao_duong": 1.228,
+     "or_toan_kiem": 0.31,
+     "or_possum": 0.113
+    }
+   },
+   "uoc_luong": [
+    {
+     "ma": "or_hon_me",
+     "dai_luong": "OR",
+     "gia_tri": 30.821,
+     "ktc": [
+      3.153,
+      301.264
+     ],
+     "so_le": 3,
+     "nguon_bang": "Bảng 3",
+     "vai_tro": "bat_buoc",
+     "mo_hinh_chinh": true
+    },
+    {
+     "ma": "or_tang_huyet_ap",
+     "dai_luong": "OR",
+     "gia_tri": 3.7,
+     "ktc": [
+      1.886,
+      7.26
+     ],
+     "so_le": 3,
+     "nguon_bang": "Bảng 3",
+     "vai_tro": "bat_buoc",
+     "mo_hinh_chinh": true
+    },
+    {
+     "ma": "or_dai_thao_duong",
+     "dai_luong": "OR",
+     "gia_tri": 3.415,
+     "ktc": [
+      1.531,
+      7.614
+     ],
+     "so_le": 3,
+     "nguon_bang": "Bảng 3",
+     "vai_tro": "bat_buoc",
+     "mo_hinh_chinh": true
+    },
+    {
+     "ma": "or_toan_kiem",
+     "dai_luong": "OR",
+     "gia_tri": 1.363,
+     "ktc": [
+      1.198,
+      1.551
+     ],
+     "so_le": 3,
+     "nguon_bang": "Bảng 3",
+     "vai_tro": "bat_buoc",
+     "mo_hinh_chinh": true
+    },
+    {
+     "ma": "or_possum",
+     "dai_luong": "OR",
+     "gia_tri": 1.12,
+     "ktc": [
+      1.072,
+      1.169
+     ],
+     "so_le": 3,
+     "nguon_bang": "Bảng 3",
+     "vai_tro": "bat_buoc",
+     "mo_hinh_chinh": true
+    },
+    {
+     "ma": "auc",
+     "dai_luong": "AUC",
+     "gia_tri": 0.852,
+     "ktc": null,
+     "so_le": 3,
+     "nguon_bang": "Tóm tắt, Kết quả",
+     "vai_tro": "bat_buoc",
+     "mo_hinh_chinh": true
+    },
+    {
+     "ma": "ktc_auc",
+     "dai_luong": "AUC_KTC",
+     "gia_tri": 0.852,
+     "ktc": [
+      0.802,
+      0.902
+     ],
+     "so_le": 3,
+     "nguon_bang": "Tóm tắt, Kết quả",
+     "vai_tro": "phu",
+     "mo_hinh_chinh": false
+    }
+   ],
+   "nguyen_nhan_khai_truoc": [
+    {
+     "ma": [
+      "or_possum"
+     ],
+     "phan": "ktc",
+     "ly_do": "Dòng POSSUM của Bảng 3 tự mâu thuẫn: KTC 1,072–1,169 ứng với p < 0,001, bài in p = 0,017.",
+     "can_cu": "log(1,169/1,072)/3,92 = 0,022 ⇒ z = 5,1; p = 0,017 ứng với z = 2,4."
+    },
+    {
+     "ma": [
+      "ktc_auc"
+     ],
+     "phan": "ktc",
+     "ly_do": "Bài không nêu cách tính KTC của AUC; bộ máy dùng Hanley–McNeil.",
+     "can_cu": "Mục phương pháp chỉ ghi phân tích ROC."
+    }
+   ]
+  },
+  "thuan_tap_ckd_route": {
+   "thiet_ke": "COHORT",
+   "vai": "du_phong",
+   "dang_ky_bo_sung": "Đăng ký bổ sung 23/12/2026, ghi và commit TRƯỚC khi tải tệp của bộ này; lý do thêm: bộ suy tim lệch 12/13 HR chưa rõ nguyên nhân dù bộ máy trùng R; đây là bộ dự phòng đã khai từ đầu.",
+   "nguon": {
+    "bai": "Iimori S, Naito S, Noda Y, et al. Prognosis of chronic kidney disease with normal-range proteinuria: the CKD-ROUTE study. PLoS One 2018;13(1):e0190493",
+    "pmid": "29342207",
+    "pmcid": "PMC5771558",
+    "doi_bai": "10.1371/journal.pone.0190493",
+    "giay_phep_bai": "CC BY",
+    "kho": "Dryad (gương Zenodo 4995193)",
+    "doi_du_lieu": "10.5061/dryad.kq23s",
+    "giay_phep_du_lieu": "CC0-1.0",
+    "tep": [
+     {
+      "ten": "ROUTE_proteinuria_dataset.xlsx",
+      "byte": 418552,
+      "sha256": null,
+      "url": "https://zenodo.org/records/4995193/files/ROUTE_proteinuria_dataset.xlsx?download=1"
+     }
+    ]
+   },
+   "phuong_phap_bai": "927 người theo dõi trên 6 tháng; protein niệu bình thường (352) so với bất thường (575). Cox thô; mô hình 1 thêm tuổi, giới, tăng huyết áp, đái tháo đường, tiền sử tim mạch; mô hình 2 thêm hemoglobin, albumin, thuốc ức chế hệ renin.",
+   "so_dem_bai": {
+    "n": [
+     352,
+     575
+    ],
+    "tien_trien_than": [
+     10,
+     213
+    ],
+    "tim_mach": [
+     28,
+     82
+    ],
+    "tu_vong": [
+     18,
+     37
+    ]
+   },
+   "uoc_luong": [
+    {
+     "ma": "hr_tien_trien_than_tho",
+     "dai_luong": "HR",
+     "gia_tri": 0.07,
+     "ktc": [
+      0.03,
+      0.12
+     ],
+     "so_le": 2,
+     "nguon_bang": "Bảng 3",
+     "vai_tro": "bat_buoc",
+     "mo_hinh_chinh": false
+    },
+    {
+     "ma": "hr_tien_trien_than_mh1",
+     "dai_luong": "HR",
+     "gia_tri": 0.08,
+     "ktc": [
+      0.04,
+      0.14
+     ],
+     "so_le": 2,
+     "nguon_bang": "Bảng 3",
+     "vai_tro": "bat_buoc",
+     "mo_hinh_chinh": false
+    },
+    {
+     "ma": "hr_tien_trien_than_mh2",
+     "dai_luong": "HR",
+     "gia_tri": 0.2,
+     "ktc": [
+      0.1,
+      0.38
+     ],
+     "so_le": 2,
+     "nguon_bang": "Bảng 3",
+     "vai_tro": "bat_buoc",
+     "mo_hinh_chinh": true
+    },
+    {
+     "ma": "hr_tim_mach_tho",
+     "dai_luong": "HR",
+     "gia_tri": 0.5,
+     "ktc": [
+      0.32,
+      0.8
+     ],
+     "so_le": 2,
+     "nguon_bang": "Bảng 3",
+     "vai_tro": "bat_buoc",
+     "mo_hinh_chinh": false
+    },
+    {
+     "ma": "hr_tim_mach_mh1",
+     "dai_luong": "HR",
+     "gia_tri": 0.52,
+     "ktc": [
+      0.33,
+      0.8
+     ],
+     "so_le": 2,
+     "nguon_bang": "Bảng 3",
+     "vai_tro": "bat_buoc",
+     "mo_hinh_chinh": false
+    },
+    {
+     "ma": "hr_tim_mach_mh2",
+     "dai_luong": "HR",
+     "gia_tri": 0.73,
+     "ktc": [
+      0.45,
+      1.19
+     ],
+     "so_le": 2,
+     "nguon_bang": "Bảng 3",
+     "vai_tro": "bat_buoc",
+     "mo_hinh_chinh": true
+    },
+    {
+     "ma": "hr_tu_vong_tho",
+     "dai_luong": "HR",
+     "gia_tri": 0.72,
+     "ktc": [
+      0.41,
+      1.26
+     ],
+     "so_le": 2,
+     "nguon_bang": "Bảng 3",
+     "vai_tro": "bat_buoc",
+     "mo_hinh_chinh": false
+    },
+    {
+     "ma": "hr_tu_vong_mh1",
+     "dai_luong": "HR",
+     "gia_tri": 0.59,
+     "ktc": [
+      0.33,
+      1.05
+     ],
+     "so_le": 2,
+     "nguon_bang": "Bảng 3",
+     "vai_tro": "bat_buoc",
+     "mo_hinh_chinh": false
+    },
+    {
+     "ma": "hr_tu_vong_mh2",
+     "dai_luong": "HR",
+     "gia_tri": 1.07,
+     "ktc": [
+      0.56,
+      2.03
+     ],
+     "so_le": 2,
+     "nguon_bang": "Bảng 3",
+     "vai_tro": "bat_buoc",
+     "mo_hinh_chinh": true
+    }
+   ],
+   "nguyen_nhan_khai_truoc": []
   }
  }
 }
