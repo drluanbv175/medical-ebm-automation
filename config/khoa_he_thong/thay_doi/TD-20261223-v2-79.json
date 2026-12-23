@@ -1,0 +1,43 @@
+{
+ "ma": "TD-20261223-v2-79",
+ "phien_ban": 2,
+ "luc": "2026-12-23T17:21:52Z",
+ "ly_do": "Đọc bài giả lập như một phản biện: thử nghiệm ngẫu nhiên theo cụm phải được phân tích, gọi tên, vẽ sơ đồ luồng và diễn giải đúng đơn vị phân bổ; bảng của bản nộp có tên riêng, ở đúng phân tích, mô hình chỉ có biến nhóm không gọi là đã hiệu chỉnh, số tiền có đơn vị và năm giá",
+ "tep": [
+  ".claude/agents/phan-tich-thong-ke.md",
+  ".claude/agents/thiet-ke-nghien-cuu.md",
+  ".claude/agents/viet-ban-thao.md",
+  "config/dot_bien/ket-cuc-phu-bo-20261223.json",
+  "config/dot_bien/ten-bang-ban-nop-20261224.json",
+  "config/dot_bien/thu-nghiem-theo-cum-20261223.json",
+  "runtime/manifests/agent_source_manifest.csv",
+  "tests/test_g7_muc_bai_bao_k18_20261206.py",
+  "tests/test_ten_bang_ban_nop_20261224.py",
+  "tests/test_thu_nghiem_theo_cum_20261223.py",
+  "tools/ban_nop_g7.py",
+  "tools/bien_the_thiet_ke.py",
+  "tools/chay_sap_g6.py",
+  "tools/gia_lap_bien_the_kho.py",
+  "tools/gia_lap_tron_vong.py",
+  "tools/khung_bieu_bang.py",
+  "tools/pls_sem.py",
+  "tools/run_g7_auto.py",
+  "tools/run_stats_analysis.py",
+  "tools/ve_bieu_do.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "cc93f6ad"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "1e7efb8c"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

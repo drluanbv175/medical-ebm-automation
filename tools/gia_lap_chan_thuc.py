@@ -60,6 +60,12 @@ def _ap_loc(kb: Dict[str, Any], loc: str) -> None:
             ts["loc"] = f"{loc} and {ts['loc']}" if ts.get("loc") else loc
 
 
+def _them_hiep_bien(kb: Dict[str, Any], *bien: str) -> None:
+    """Đưa hiệp biến ma trận G3 đã khai vào mô hình chính của đặc tả G6 — SAP §5 liệt kê mọi biến vai «hiep_bien»."""
+    ts = next(p for p in kb["ho_so_tron_vong"]["g6"] if p.get("vai") == "chinh")["tham_so"]
+    ts["covariates"] = list(dict.fromkeys([*ts["covariates"], *bien]))
+
+
 def _sao(goc: Dict[str, Any], id_test: str, ma_goc: str, mo_ta: str) -> Dict[str, Any]:
     kb = copy.deepcopy(goc)
     kb.update(id_test=id_test, goc=ma_goc, nen_g0_tu=ma_goc, mo_ta=mo_ta)
@@ -146,8 +152,10 @@ def _rct(goc: Dict[str, Any]) -> Dict[str, Any]:
     # 22/11/2026: biến tổn hại của RCT gốc (bien_co_*) không có trong bộ biến chân thực — tổn hại ở đây là co_bien_co
     bs["ma_tran"] = _dong_bo_ma_cau([d for d in bs["ma_tran"] if not str(d[3]).startswith("bien_co_")] + [
         ("1", "huyết áp tâm thu ban đầu", "hiep_bien", "ha_tt_nen", "lien_tuc", "", "đo huyết áp chuẩn hoá",
-         "SAP §3 mô tả nền"),
-        ("1", "đái tháo đường", "hiep_bien", "dtd", "nhi_phan", "", "hồ sơ bệnh án", "SAP §3 mô tả nền"),
+         "SAP §5 hiệp biến"),
+        ("1", "đái tháo đường", "hiep_bien", "dtd", "nhi_phan", "", "hồ sơ bệnh án", "SAP §5 hiệp biến"),
+        ("1", "điểm tuân thủ dùng thuốc tự báo cáo tháng 6", "ket_cuc_phu", "tuan_thu_t6", "lien_tuc", "",
+         "phiếu tái khám", "SAP §2 kết cục phụ"),
         ("1", "tình trạng theo dõi tháng 6", "mo_ta", "theo_doi_t6", "danh_dinh", "", "phiếu tái khám",
          "SAP §6 dữ liệu thiếu"),
         # 05/12/2026: biến cố bất lợi là TỔN HẠI (SAP §15), không phải đặc điểm mô tả — vai «mo_ta» cũ đưa nó vào
@@ -155,6 +163,7 @@ def _rct(goc: Dict[str, Any]) -> Dict[str, Any]:
         ("1", "biến cố bất lợi", "ton_hai", "co_bien_co", "nhi_phan", "", "phiếu biến cố", "SAP §15 tổn hại"),
     ], meta)
     kb["du_lieu_redcap"] = {"hinh_mau": HINH_MAU_RCT, "so_ho_so_he_so": 2.5, "dung_khi": [DU, "N_G3"]}
+    _them_hiep_bien(kb, "ha_tt_nen", "dtd")
     _ap_loc(kb, "du_tieu_chuan == 1")
     # 23/11/2026: ô §3 «ai thực hiện can thiệp» của bản thảo — tin nhắn bắt đầu từ ngày ngẫu nhiên hoá trên phiếu
     # sàng lọc/ngẫu nhiên hoá; người gửi tin tách khỏi người đo huyết áp (cách làm mù đã chốt)
@@ -327,8 +336,10 @@ def _thuan_tap(goc: Dict[str, Any]) -> Dict[str, Any]:
     ], [
         ("1", "lý do kết thúc theo dõi", "mo_ta", "trang_thai_ket_thuc", "danh_dinh", "", "hồ sơ bệnh án",
          "SAP §6 dữ liệu thiếu"),
-        ("1", "ngã trong 12 tháng trước", "hiep_bien", "nga_12t", "nhi_phan", "", "hồ sơ bệnh án", "SAP §3 mô tả"),
+        ("1", "ngã trong 12 tháng trước", "hiep_bien", "nga_12t", "nhi_phan", "", "hồ sơ bệnh án",
+         "SAP §5 hiệp biến"),
     ])
+    _them_hiep_bien(kb, "nga_12t")
     kb["du_lieu_redcap"] = {"hinh_mau": HINH_MAU_THUAN_TAP, "so_ho_so_he_so": 1.6, "dung_khi": [DU, "N_G3"]}
     _ap_loc(kb, "du_tieu_chuan == 1")
     return kb
@@ -407,7 +418,8 @@ def _benh_chung(goc: Dict[str, Any]) -> Dict[str, Any]:
         _t("ppi_dang_dung", "yesno", "Đang dùng thuốc ức chế bơm proton", form="thuoc", nhanh=DU),
         _t("tien_su_loet", "yesno", "Tiền sử loét dạ dày–tá tràng", form="thuoc", nhanh=DU),
     ], [
-        ("1", "nhiễm H. pylori", "hiep_bien", "h_pylori", "danh_dinh", "", "hồ sơ xét nghiệm", "SAP §3 mô tả"),
+        # chỉ mô tả: một phần ba số người chưa xét nghiệm, đưa vào mô hình chính là hiệu chỉnh theo việc có xét nghiệm
+        ("1", "nhiễm H. pylori", "mo_ta", "h_pylori", "danh_dinh", "", "hồ sơ xét nghiệm", "SAP §3 mô tả"),
     ])
     kb["du_lieu_redcap"] = {"hinh_mau": HINH_MAU_BENH_CHUNG, "so_ho_so_he_so": 1.6, "dung_khi": [DU, "N_G3"]}
     _ap_loc(kb, "du_tieu_chuan == 1")

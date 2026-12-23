@@ -1,0 +1,69 @@
+{
+  "ghi_chu": "23/12/2026 — bài tổng quan đọc như một phản biện: đơn vị đếm, nhãn tóm tắt, tên bộ máy, nhóm đồng hạng, nhãn «chưa có thông tin» ở cổng G7.",
+  "dot_bien": [
+    {
+      "ma": "TQ-TOM-TAT-NGUOI",
+      "chot": "[Bài tổng quan 23/12] tóm tắt gọi nguồn tài liệu là người",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "    if design_code == \"sr_ma\":  # 23/12/2026: n của G6 là số nguồn hoặc nghiên cứu",
+      "moi": "    if design_code == \"khong-co\":  # 23/12/2026: n của G6 là số nguồn hoặc nghiên cứu",
+      "test": "tests/test_ban_thao_tong_quan_20261223.py::test_tom_tat_dem_nguon_khong_dem_nguoi"
+    },
+    {
+      "ma": "TQ-BAN-SACH-NGUOI",
+      "chot": "[Bài tổng quan 23/12] bản nộp để «Tuyển chọn người tham gia» cho nguồn tài liệu",
+      "tep": "tools/ban_nop_g7.py",
+      "cu": "in _TONG_QUAN if thiet_ke == \"sr_ma\" else ():",
+      "moi": "in ():",
+      "test": "tests/test_ban_thao_tong_quan_20261223.py::test_ban_sach_goi_dung_don_vi_cua_tong_quan"
+    },
+    {
+      "ma": "TQ-NHAN-ANH",
+      "chot": "[Bài tổng quan 23/12] nhãn tóm tắt tiếng Anh lọt vào bản nộp",
+      "tep": "tools/ban_nop_g7.py",
+      "cu": "\"Risk of bias\": \"Nguy cơ sai lệch\", ",
+      "moi": " ",
+      "test": "tests/test_ban_thao_tong_quan_20261223.py::test_moi_nhan_tom_tat_tieng_anh_co_chu_tieng_viet"
+    },
+    {
+      "ma": "TQ-TEN-BO-MAY",
+      "chot": "[Bài tổng quan 23/12] tên bộ máy nội bộ lọt vào bản nộp",
+      "tep": "tools/ban_nop_g7.py",
+      "cu": "    re.compile(r\" \\(bộ máy [a-z0-9_]+\\)\"),\n",
+      "moi": "    re.compile(r\"khong bao gio khop\"),\n",
+      "test": "tests/test_ban_thao_tong_quan_20261223.py::test_ten_bo_may_noi_bo_khong_vao_bai"
+    },
+    {
+      "ma": "TQ-DONG-HANG",
+      "chot": "[Bài tổng quan 23/12] hai nhóm bằng nhau mà chỉ ghi một nhóm nhiều nhất",
+      "tep": "tools/mo_hinh_ban_do.py",
+      "cu": "dong_hang if len(dong_hang) > 1 else []",
+      "moi": "[]",
+      "test": "tests/test_ban_thao_tong_quan_20261223.py::test_nhom_bang_nhau_neu_du_ten"
+    },
+    {
+      "ma": "TQ-G7-NHAN-TRONG",
+      "chot": "[Bài tổng quan 23/12] đề tài thật để nhãn «chưa có thông tin» mà cổng G7 cho đạt",
+      "tep": "tools/g7_quality_gate.py",
+      "cu": "    if trung_tinh and not la_gia_lap:",
+      "moi": "    if trung_tinh and la_gia_lap:",
+      "test": "tests/test_ban_thao_tong_quan_20261223.py::test_cong_g7_khong_cho_de_tai_that_de_nhan_trong"
+    },
+    {
+      "ma": "TQ-G7-LOAI-DE-TAI",
+      "chot": "[Bài tổng quan 23/12] cổng G7 coi mọi đề tài là đề tài kiểm thử",
+      "tep": "tools/g7_quality_gate.py",
+      "cu": "        la_gia_lap=GC.is_synthetic_test_study(study, root),",
+      "moi": "        la_gia_lap=True,",
+      "test": "tests/test_ban_thao_tong_quan_20261223.py::test_evaluate_study_doc_dung_loai_de_tai"
+    },
+    {
+      "ma": "TQ-DIEM-MANH",
+      "chot": "[Bài tổng quan 23/12] ô điểm mạnh của tổng quan hỏi cỡ mẫu",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "    elif design_code == \"sr_ma\":  # tổng quan không gộp không có cỡ mẫu",
+      "moi": "    elif design_code == \"khong-co\":  # tổng quan không gộp không có cỡ mẫu",
+      "test": "tests/test_ban_thao_tong_quan_20261223.py::test_o_diem_manh_cua_tong_quan_hoi_quy_trinh_khong_hoi_co_mau"
+    }
+  ]
+}

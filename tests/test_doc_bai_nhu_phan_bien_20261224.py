@@ -1,0 +1,297 @@
+# -*- coding: utf-8 -*-
+"""Lỗi trình bày mà mọi cổng vẫn cho qua, thấy khi đọc bài bệnh–chứng giả lập như một phản biện (24/12/2026).
+
+Bảng 1, câu kết quả chính và hình chia theo phơi nhiễm thay vì theo nhóm ca và nhóm chứng; bản nộp đổi khoảng tứ phân
+vị thành số trích dẫn; phân tích độ nhạy khác phía với phân tích chính không được nhắc; bảng mô hình in «Giới | 0,926»
+mà không nói giới nào so với giới nào; phần mềm chép câu kế hoạch thay vì phiên bản đã chạy. Dữ liệu tổng hợp, không
+mạng."""
+from __future__ import annotations
+
+import contextlib
+import hashlib
+import io
+import json
+import sys
+from pathlib import Path
+
+import pytest
+
+TOOLS = Path(__file__).resolve().parent.parent / "tools"
+if str(TOOLS) not in sys.path:
+    sys.path.insert(0, str(TOOLS))
+
+np = pytest.importorskip("numpy")
+pd = pytest.importorskip("pandas")
+
+import ban_nop_g7 as BN  # noqa: E402
+import bao_cao_tong_hop as BC  # noqa: E402
+import cap_trich_dan as CTD  # noqa: E402
+import chay_sap_g6 as CS6  # noqa: E402
+import kiem_ban_thao_tap_chi as KB  # noqa: E402
+import run_g7_auto as G7  # noqa: E402
+import run_stats_analysis as RSA  # noqa: E402
+import so_sanh_phan_nhom as SPN  # noqa: E402
+import tai_chay_g6 as TC  # noqa: E402
+
+DE_TAI = "ZZ-BC"
+
+
+def _ghi(p: Path, d: dict) -> None:
+    p.write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8", newline="\n")
+
+
+# ── bệnh–chứng: đặc điểm và phơi nhiễm theo nhóm ca và nhóm chứng (STROBE mục 14a, 15) ───────────────────────────────
+def _benh_chung(n_ca: int = 60) -> "pd.DataFrame":
+    """Hai chứng cho một ca; phơi nhiễm 30/60 ca và 24/120 chứng."""
+    benh = np.r_[np.ones(n_ca, int), np.zeros(2 * n_ca, int)]
+    pn = np.r_[np.repeat([1, 0], [30, n_ca - 30]), np.repeat([1, 0], [24, 2 * n_ca - 24])]
+    rng = np.random.default_rng(3)
+    return pd.DataFrame({"record_id": [f"R{i:03d}" for i in range(3 * n_ca)], "benh": benh, "thuoc": pn,
+                         "tuoi": rng.integers(40, 80, 3 * n_ca), "gioi": rng.integers(0, 2, 3 * n_ca)})
+
+
+def test_bang1_va_phoi_nhiem_theo_ca_chung():
+    tb = RSA.theo_tinh_trang_benh(_benh_chung(), "benh", "thuoc", ["tuoi", "gioi", "benh", "thuoc"])
+    assert tb["table1"]["n_per_group"] == {"ca bệnh": 60, "chứng": 120}
+    assert [r["variable"] for r in tb["table1"]["rows"]] == ["thuoc", "tuoi", "gioi"]
+    assert tb["phoi_nhiem"] == {"muc": "1", "nhom": {"ca bệnh": {"n": 60, "events": 30, "pct": 50.0},
+                                                      "chứng": {"n": 120, "events": 24, "pct": 20.0}}}
+
+
+def test_ghep_cap_ca_the_khong_kiem_dinh_va_phoi_nhiem_nhieu_muc_khong_dem():
+    df = _benh_chung()
+    tb = RSA.theo_tinh_trang_benh(df, "benh", "thuoc", ["tuoi"], ghep_ca_the=True)
+    assert all(r["p"] is None and "ghép cặp" in r["test"] for r in tb["table1"]["rows"])
+    df["thuoc"] = [i % 3 for i in range(len(df))]
+    assert "phoi_nhiem" not in RSA.theo_tinh_trang_benh(df, "benh", "thuoc", ["tuoi"])
+    df["benh"] = [i % 3 for i in range(len(df))]
+    assert RSA.theo_tinh_trang_benh(df, "benh", "thuoc", ["tuoi"]) is None
+
+
+def _chay_g6(tmp_path: Path, monkeypatch, thiet_ke: str) -> dict:
+    """`run_stats_analysis.main` thật trên dữ liệu bệnh–chứng, cổng trước giả đã khoá."""
+    pytest.importorskip("statsmodels")
+    monkeypatch.setattr(RSA, "BASE", tmp_path)
+    monkeypatch.setattr(RSA, "_load_checkpoint", lambda study, gate: {"g2_status": "LOCKED", "g5_status": "LOCKED"})
+    monkeypatch.setattr(RSA, "_ledger_approved", lambda *a, **k: True)
+    monkeypatch.setattr(RSA, "_g4_khoa_song", lambda study: (True, "giả lập: G4 khoá sống"))
+    monkeypatch.setattr(RSA.GC, "g2_quality_contract_satisfied", lambda *a, **k: True)
+    monkeypatch.setattr(RSA.GC, "resolve_design_code", lambda *a, **k: (thiet_ke, None))
+    monkeypatch.setattr(RSA.G5Q, "evaluate_study", lambda *a, **k: {"status": RSA.G5Q.STATUS_LOCKED})
+    d = tmp_path / "exports" / DE_TAI
+    (d / "05_clean_locked").mkdir(parents=True)
+    k = d / "05_clean_locked" / "k.csv"
+    _benh_chung().to_csv(k, index=False)
+    man = {"locked_dataset_path": "05_clean_locked/k.csv", "sha256": hashlib.sha256(k.read_bytes()).hexdigest(),
+           "status": "LOCKED_FOR_ANALYSIS", "analysis_allowed": True}
+    monkeypatch.setattr(RSA, "_require_locked_analysis_dataset", lambda study, _d: man)
+    monkeypatch.setattr(sys, "argv", ["run_stats_analysis.py", "--data", str(k), "--study", DE_TAI, "--gate", "G6",
+                                      "--outcome", "benh", "--group", "thuoc", "--covariates", "tuoi,gioi",
+                                      "--outcome-type", "binary"])
+    with contextlib.redirect_stdout(io.StringIO()):
+        RSA.main()
+    return json.loads((d / "G6_analysis_summary.json").read_text(encoding="utf-8"))
+
+
+def _ket_qua(tt: dict) -> dict:
+    ket = G7.dung_ket_qua_tu_g6({"hop_le": True, "tom_tat": tt, "nguon": "G6_analysis_summary.json",
+                                 "van_ban": json.dumps(tt, ensure_ascii=False)})
+    assert ket["da_dung"], ket.get("ly_do")
+    return ket
+
+
+def test_luot_g6_that_ghi_khoi_theo_benh_va_ban_thao_dung_khoi_do(tmp_path, monkeypatch):
+    tt = _chay_g6(tmp_path, monkeypatch, "case_control")
+    assert tt["primary_outcome"]["phoi_nhiem_theo_benh"] == tt["theo_benh"]["phoi_nhiem"]
+    ket = _ket_qua(tt)
+    s2, s3 = "\n".join(ket["s2"]), "\n".join(ket["s3"])
+    assert "ca bệnh (N=60) |" in s2 and "chứng (N=120) |" in s2 and ket["bang1_theo_benh"] is True
+    assert "Nhóm ca bệnh: 30/60 (50,0%) có phơi nhiễm; nhóm chứng: 24/120 (20,0%) có phơi nhiễm" in s3
+    assert "STROBE mục 14a và 15" in G7.chu_giai_bang1_g6([], ["thuoc"], theo_benh=True)
+
+
+def test_thiet_ke_khac_giu_bang_theo_phoi_nhiem(tmp_path, monkeypatch):
+    tt = _chay_g6(tmp_path, monkeypatch, "cohort")
+    assert "theo_benh" not in tt and "phoi_nhiem_theo_benh" not in tt["primary_outcome"]
+    ket = _ket_qua(tt)
+    assert ket["bang1_theo_benh"] is False and "ca bệnh" not in "\n".join([*ket["s2"], *ket["s3"]])
+
+
+@pytest.mark.parametrize("thiet_ke, cot, nhom", [("case_control", "thuoc", "benh"), ("cohort", "benh", "thuoc")])
+def test_hinh_cot_cua_benh_chung_la_ty_le_phoi_nhiem(tmp_path, monkeypatch, thiet_ke, cot, nhom):
+    import bieu_do_mo_ta as MT
+    import hinh_g6 as H
+
+    goi = []
+    monkeypatch.setattr(MT, "ve_cot_ktc", lambda dong, bien, dich, **k: goi.append((bien, k)))
+    df = _benh_chung().astype({"benh": float, "thuoc": float})
+    pt = {"id": "P", "vai": "chinh", "tham_so": {"outcome": "benh", "group": "thuoc", "outcome_type": "binary",
+                                                 "group_type": "binary"}}
+    H.hinh_cua_phan_tich(DE_TAI, pt, tmp_path, lambda _s, can, _l: df, thiet_ke=thiet_ke)
+    assert [(b, k["cot_nhom"]) for b, k in goi] == [(cot, nhom)]
+
+
+# ── «[a–b]» sau một số là khoảng giá trị, không phải số trích dẫn ────────────────────────────────────────────────────
+@pytest.mark.parametrize("truoc, trong, khoang", [
+    ("| LDL (mmol/L) | 6,90 ", "6,50–7,10", True), ("| Tuổi | 62 ", "51–72", True),
+    ("tuổi trung vị là 62 ", "51–72", True),
+    ("tỷ lệ là 24,9% ", "20,1–30,2", True), ("OR ", "1,08–2,54", True),
+    ("bệnh thận mạn giai đoạn 3 ", "1–5", False), ("| Bệnh thận mạn giai đoạn 3 ", "1–5", False),
+    ("năm 2014 ", "2–4", False), ("cao gấp 4,3 lần ", "12", False), ("các thử nghiệm trước ", "3–6", False)])
+def test_phan_biet_khoang_gia_tri_voi_so_trich_dan(truoc, trong, khoang):
+    assert CTD.la_khoang_so(truoc, trong) is khoang
+
+
+VAN = ("## KẾT QUẢ\n\n| Biến | Ca | Chứng |\n|---|---|---|\n| Số ngày | 6 [5–7] | 3,50 [2,25–6,75] |\n\n"
+       "Kết quả này phù hợp các nghiên cứu trước [3–4], kể cả ở bệnh thận giai đoạn 3 [1].\n\n"
+       "## TÀI LIỆU THAM KHẢO\n\n" + "\n".join(f"[{i}] Tài liệu số {i}." for i in range(1, 8)) + "\n")
+
+
+def test_ban_nop_khong_doi_khoang_tu_phan_vi_thanh_trich_dan():
+    van, khong_dan = BN._danh_so_lai(VAN)
+    assert "| Số ngày | 6 [5–7] | 3,50 [2,25–6,75] |" in van
+    assert "nghiên cứu trước [1][2], kể cả ở bệnh thận giai đoạn 3 [3]" in van
+    assert "[1] Tài liệu số 3." in van and len(khong_dan) == 4
+
+
+def test_khoang_so_trung_so_tai_lieu_dang_dan_van_giu_nguyen():
+    """Khoảng 1–3 trùng đúng ba số tài liệu bài có dẫn: chỉ ngữ cảnh ô bảng cho biết đó là khoảng tứ phân vị."""
+    van, _ = BN._danh_so_lai("## III. KẾT QUẢ\n\n| Biến | Trung vị [TPV] |\n|---|---|\n| Số ngày | 2 [1–3] |\n\n"
+                             "## IV. BÀN LUẬN\n\nPhù hợp nghiên cứu trước [3], [2] và [1].\n\n"
+                             "## TÀI LIỆU THAM KHẢO\n\n[1] Tài liệu A.\n[2] Tài liệu B.\n[3] Tài liệu C.\n")
+    assert "| Số ngày | 2 [1–3] |" in van and "nghiên cứu trước [1], [2] và [3]" in van
+
+
+def test_cac_bo_doc_trich_dan_khac_cung_bo_qua_khoang_gia_tri():
+    van, _ = BC.doi_so_trich_dan("| Số ngày | 6 [5–7] | thấy ở [5] |", {"5": 1, "6": 2, "7": 3})
+    assert van == "| Số ngày | 6 [5–7] | thấy ở [1] |"
+    assert CTD.tach_cau_khang_dinh("| Số ngày | 6 [5–7] | 3 [2–6] |") == []
+    assert "20,1" in " ".join(CTD.so_lieu("tỷ lệ là 24,9% [20,1–30,2]")).replace(".", ",")
+    gop = [m[0] for m in CTD.tim_dau_trich(KB._TRICH_GOP_RE, "| 6 [5–7] | theo [2–4] |")]
+    assert gop and all("5–7" not in x for x in gop)
+
+
+# ── phân tích độ nhạy khác phía với phân tích chính phải được nói ra ─────────────────────────────────────────────────
+def _pt(ma: str, vai: str, mo_ta: str, uoc: float, lo: float, hi: float) -> dict:
+    return {"id": ma, "vai": vai, "mo_ta": mo_ta, "trang_thai": "DA_CHAY",
+            "uoc_luong": {"n_total": 300,
+                          "da_bien": {"variable": "thuoc", "OR_adj": uoc, "CI_95": [lo, hi], "p": 0.03}}}
+
+
+CHINH = _pt("P1", "chinh", "Chính", 1.655, 1.078, 2.541)
+KHAC = _pt("DN_ngay", "do_nhay", "Định nghĩa thay thế: số ngày dùng thuốc", 1.106, 0.934, 1.308)
+CUNG = _pt("DN_cc", "do_nhay", "Ca đầy đủ", 1.7, 1.1, 2.6)
+DAC_TA = [{"id": x["id"], "vai": x["vai"], "tham_so": {"outcome": "benh", "group": "thuoc"}}
+          for x in (CHINH, KHAC, CUNG)]
+
+
+def _dt(tmp_path: Path, monkeypatch, *pt: dict, loai: str = "") -> Path:
+    _ghi(tmp_path / G7.TEP_SAP_KET_QUA_G6, {"phan_tich": list(pt)})
+    monkeypatch.setattr(G7, "_phan_tich_dac_ta_g7", lambda d: DAC_TA)
+    monkeypatch.setattr(G7, "_sap_tom_tat", lambda d, s: {"loai_gia_thuyet": loai})
+    return tmp_path
+
+
+def test_doi_chieu_do_nhay_dem_dung_phan_tich_khac_phia():
+    dc = SPN.doi_chieu_do_nhay(DAC_TA, [CHINH, KHAC, CUNG])
+    assert dc["tong"] == 2 and [x["id"] for x in dc["khac"]] == ["DN_ngay"]
+    assert SPN.doi_chieu_do_nhay(DAC_TA, [CHINH, {**KHAC, "vai": "phu"}]) == {"tong": 0, "khac": []}
+
+
+def test_ket_qua_va_han_che_noi_ro_do_nhay_khac_phia(tmp_path, monkeypatch):
+    d = _dt(tmp_path, monkeypatch, CHINH, KHAC, CUNG)
+    cau = "".join(G7.cau_doi_chieu_do_nhay_g7(d, DE_TAI, {}))
+    assert cau.startswith("Đối chiếu với phân tích chính: 1/2 phân tích độ nhạy có khoảng tin cậy chứa giá trị")
+    assert "OR = 1,655 (95% CI 1,078–2,541)" in cau and "số ngày dùng thuốc, OR = 1,106 (95% CI 0,934–1,308)" in cau
+    assert "Kết quả chính chưa vững: 1/2" in "".join(G7.han_che_do_nhay_g7(d, DE_TAI))
+    assert G7.han_che_do_nhay_g7(d, DE_TAI, "Phân tích độ nhạy theo số ngày cho kết quả yếu hơn.") == []
+
+
+def test_do_nhay_cung_phia_hoac_gia_thuyet_co_bien(tmp_path, monkeypatch):
+    d = _dt(tmp_path, monkeypatch, CHINH, CUNG)
+    assert "cùng phía với phân tích chính" in "".join(G7.cau_doi_chieu_do_nhay_g7(d, DE_TAI, {}))
+    assert G7.han_che_do_nhay_g7(d, DE_TAI) == []
+    d = _dt(tmp_path, monkeypatch, CHINH, KHAC, loai="non_inferiority")
+    assert G7.cau_doi_chieu_do_nhay_g7(d, DE_TAI, {}) == []
+
+
+def test_ban_nop_giu_cau_doi_chieu_o_phan_chinh():
+    cau = G7.DAU_DOI_CHIEU_DO_NHAY + "1/2 phân tích độ nhạy có khoảng tin cậy chứa giá trị không có liên quan.  "
+    chinh, phu = BN._rut_ket_qua(["**Kết cục chính:**  ", "OR.  ", "**Phân tích độ nhạy:**  ", cau, "Chi tiết dài.  "],
+                                 ["| Phân tích | OR |", "|---|---|"])
+    assert cau in chinh and cau not in phu and "Chi tiết dài.  " in phu
+
+
+def test_sap_khong_neu_phep_so_sanh_thi_phuong_phap_noi_khong_kiem_dinh():
+    hd = {"noi_dung": {"muc": {"7": {"tieu_de": "PHÂN TÍCH NHÓM NHỎ", "dong": ["- **Nhóm nhỏ tiền định:** Giới"]}}}}
+    assert "không kiểm định tương tác" in SPN.cau_phuong_phap(hd, co_hieu_qua=False)
+
+
+# ── bảng và câu văn đọc được mà không cần từ điển ────────────────────────────────────────────────────────────────────
+NHAN = {"gioi": {"nhan": "Giới", "ma": {"0": "Nữ", "1": "Nam"}}, "tuoi": {"nhan": "Tuổi", "ma": {}},
+        "bac": {"nhan": "Bậc", "ma": {"1": "Thấp", "3": "Cao"}}}
+
+
+def test_bang_mo_hinh_noi_muc_nao_so_voi_muc_nao():
+    bang = ["| Biến | OR hiệu chỉnh | 95% CI | p |", "|---|---|---|---|", "| `gioi` | 0,926 | 0,63–1,37 | 0,70 |",
+            "| `bac` | 1,2 | 0,9–1,5 | 0,2 |", "| `tuoi` | 1,01 | 0,99–1,03 | 0,3 |"]
+    ra = G7.gan_ten_bien(bang, NHAN)
+    assert ra[2] == "| Giới: Nam so với Nữ | 0,926 | 0,63–1,37 | 0,70 |"
+    assert ra[3].startswith("| Bậc |") and ra[4].startswith("| Tuổi |")  # mã cách nhau, biến liên tục: không ghi
+    khac = G7.gan_ten_bien(["| Biến | Nhóm A | Nhóm B |", "|---|---|---|", "| `gioi` | 10 | 12 |"], NHAN)
+    assert khac[2] == "| Giới | 10 | 12 |"
+
+
+def _po(p: float, ci: list, test: str = "Chi-square") -> dict:
+    return {"outcome_type": "binary", "groups": ["0", "1"], "group_0": {"n": 100, "events": 20, "pct": 20.0},
+            "group_1": {"n": 100, "events": 30, "pct": 30.0}, "or_crude": 1.71, "ci_95": ci, "p_value": p, "test": test}
+
+
+def test_ten_phep_kiem_day_du_va_giai_thich_khi_ktc_va_p_khac_phia():
+    van = "\n".join(G7._khoi_ket_cuc_chinh_g6(_po(0.061, [1.01, 2.9])))
+    assert "(kiểm định χ² có hiệu chỉnh liên tục Yates)" in van and "tính theo hai cách khác nhau" in van
+    assert "hai cách khác nhau" not in "\n".join(G7._khoi_ket_cuc_chinh_g6(_po(0.04, [1.01, 2.9])))
+    assert "(phép kiểm chính xác Fisher)" in "\n".join(G7._khoi_ket_cuc_chinh_g6(_po(0.3, [0.8, 2.9], "Fisher exact")))
+
+
+def test_cau_co_mau_la_cau_van():
+    f = "Two-proportion (case-control, OR=1,84 → tỷ lệ phơi nhiễm ca≈0,25 vs chứng=0,15). [CẦN — xác nhận p0]"
+    assert G7._cong_thuc_g3_sach(f) == ("công thức so sánh hai tỷ lệ (OR = 1,84; tỷ lệ phơi nhiễm khoảng 0,25 ở nhóm "
+                                        "ca và 0,15 ở nhóm chứng).")
+    assert G7.chi_tiet_co_mau_g7(120, "5%", "α = 0,05", 0.8).endswith("lực mẫu (power) 80%")
+
+
+def test_ten_bien_co_loi_giai_nghia_mang_ngoac_rieng():
+    ra = BN._doi_khoi_ten_may("Hiệu chỉnh cho gioi (Giới (biến ghép theo tần suất)) và tuoi (Tuổi).", NHAN, {})
+    assert ra == "Hiệu chỉnh cho Giới (biến ghép theo tần suất) và Tuổi."
+
+
+# ── phần mềm: phiên bản thực chạy ────────────────────────────────────────────────────────────────────────────────────
+def test_chi_muc_g6_ghi_phien_ban_va_tai_chay_khong_so_phien_ban():
+    pm = CS6.phan_mem_da_dung()
+    assert pm["python"] == ".".join(map(str, sys.version_info[:3])) and pm["goi"]["numpy"] == np.__version__
+    assert TC._bo_qua("phan_mem")
+
+
+def test_ban_thao_neu_phan_mem_thuc_chay(tmp_path):
+    assert G7.phan_mem_da_chay_g7(tmp_path) == ""
+    _ghi(tmp_path / G7.TEP_SAP_KET_QUA_G6, {"phan_mem": {"python": "3.12.1", "goi": {"statsmodels": "0.14.6",
+                                                                                      "lifelines": "0.30.0"}}})
+    assert G7.phan_mem_da_chay_g7(tmp_path) == "Python 3.12.1 (statsmodels 0.14.6)"
+    _ghi(tmp_path / "G6_kiem_cheo.json", {"phan_mem": {"r": {"trang_thai": "KHOP"}, "spss": {"trang_thai": "LECH"}}})
+    _ghi(tmp_path / "G6_r_ket_qua.json", {"r_phien_ban": "R version 4.6.2 (2026-10-29)"})
+    _ghi(tmp_path / "G6_spss_ket_qua.json", {"spss_phien_ban": "31.0"})
+    _ghi(tmp_path / "G6_analysis_summary.json", {"kaplan_meier": {}})
+    cau = G7.phan_mem_da_chay_g7(tmp_path)
+    assert "lifelines 0.30.0" in cau and "SPSS" not in cau
+    assert "tính lại độc lập bằng R 4.6.2 và cho kết quả khớp" in cau
+
+
+def test_phuong_phap_uu_tien_phien_ban_thuc_chay():
+    def cau(sap: dict, tk: str = "cohort") -> str:
+        k = G7.khung_theo_thiet_ke_g7(tk, [], sap_tom_tat=sap)
+        return "\n".join(k["muc_phan_tich"]("kế hoạch", "", "", "0,05"))
+
+    sap = {"phan_mem": "R ≥ 4.3 khi SAP có", "phan_mem_da_chay": "Python 3.12.1"}
+    assert "Phần mềm: Python 3.12.1." in cau(sap) and "R ≥ 4.3" not in cau(sap)
+    assert "R ≥ 4.3 khi SAP có" in cau(sap, "qualitative")  # định tính: công cụ mã hoá do SAP nêu

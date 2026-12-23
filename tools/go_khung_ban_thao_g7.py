@@ -64,7 +64,12 @@ def go_khung(van: str, tieu_de: Optional[str] = None) -> Tuple[str, int]:
         if moi != d:
             bo += 1
         ra.append(moi)
-    return re.sub(r"\n{3,}", "\n\n", "\n".join(ra)).rstrip() + "\n", bo
+    sach = re.sub(r"\n{3,}", "\n\n", "\n".join(ra)).rstrip() + "\n"
+    # 24/12/2026: câu «Cần bác sĩ kiểm chứng» của bản nháp chỉ nằm trong các dòng khung ⇒ gỡ xong thì tự kiểm G7 (R7)
+    # chặn chính bản thảo vừa dọn. Giữ lại một dòng ở cuối; tệp Word gửi tạp chí bỏ dòng này (`ban_nop_g7._DONG_MAY`).
+    if bo and "cần bác sĩ kiểm chứng" not in sach.casefold():
+        sach += "\nCần bác sĩ kiểm chứng.\n"
+    return sach, bo
 
 
 def cham_lai_bang_kiem(van: str, out_dir: Path) -> Tuple[str, int]:
@@ -92,10 +97,21 @@ def don_cau_chu(van: str, out_dir: Path, study: str) -> Tuple[str, List[str]]:
     try:
         import run_g7_auto as G7  # noqa: PLC0415
 
-        moi = G7.don_dau_cau_g7(G7.bo_dau_vet_noi_bo_g7(van))
+        moi = G7.ha_hoa_giua_cau_g7(G7.don_dau_cau_g7(G7.bo_dau_vet_noi_bo_g7(van)))
         return G7.bo_sung_tltk_g7(moi, out_dir, study)
     except Exception:  # noqa: BLE001 — công cụ gỡ khung không được hỏng vì bước dọn phụ
         return van, []
+
+
+def dung_lai_word(out_dir: Path, study: str, meta: dict) -> None:
+    """Dựng lại tệp Word gửi tạp chí từ bản thảo hiện tại (23/12/2026: trước đó Word là bản khung, còn ô chờ)."""
+    try:
+        import ban_nop_g7 as BN  # noqa: PLC0415
+
+        g7 = ((meta.get("gate_params") or {}).get("G7") or {}) if isinstance(meta.get("gate_params"), dict) else {}
+        BN.bao_ket_qua(BN.ghi_word(out_dir, study, str(g7.get("target_journal") or "")))
+    except ImportError as e:
+        print(f"⚠ Chưa dựng lại được tệp Word ({e}) — chạy: python3 tools/ban_nop_g7.py --study {study} --ghi")
 
 
 def con_chua_soan(van: str) -> List[str]:
@@ -141,6 +157,8 @@ def main(argv: Optional[List[str]] = None) -> int:
         shutil.copy2(p, bak)
         p.write_text(moi, encoding="utf-8", newline="\n")
         print(f"  Sao lưu: {bak.name}. Chạy lại g7_quality_gate.py rồi chốt lại dấu xác nhận G7 (bản thảo đã đổi).")
+    if a.ap_dung:
+        dung_lai_word(out_dir, a.study, meta)
     if con:
         print(f"⚠ Còn {len(con)} dòng chưa soạn (ô [CẦN…] phải điền — không phải khung):")
         for d in con[:20]:

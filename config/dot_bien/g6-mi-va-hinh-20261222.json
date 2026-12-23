@@ -85,7 +85,7 @@
       "ma": "MIH-NHAN-BPS",
       "chot": "[L16] hình không đọc nhãn biến phái sinh ⇒ in tên máy",
       "tep": "tools/hinh_g6.py",
-      "cu": "            ra[b.ten] = {\"nhan\": b.nhan or cu.get(\"nhan\") or b.ten,",
+      "cu": "            ra[b.ten] = {\"nhan\": bo_nhan_vai(b.nhan) or cu.get(\"nhan\") or b.ten,",
       "moi": "            ra[b.ten] = {\"nhan\": b.ten,",
       "test": "tests/test_g6_gan_da_tri_va_hinh_20261222.py"
     },

@@ -1,0 +1,77 @@
+{
+  "ghi_chu": "23/12/2026 — đọc bản thảo thử nghiệm giả lập như một phản biện: kết cục phụ SAP khai không phân tích phải được nói rõ; bản nộp không hứa bảng đã bỏ.",
+  "dot_bien": [
+    {
+      "ma": "KCP-DOC-SAP",
+      "chot": "[Kết cục phụ bỏ phân tích 23/12] không đọc được tên và lý do từ SAP §2",
+      "tep": "tools/hop_dong_sap.py",
+      "cu": "        if len(phan) == 2:\n            ly_do = re.split(",
+      "moi": "        if len(phan) == 9:\n            ly_do = re.split(",
+      "test": "tests/test_ket_cuc_phu_khong_phan_tich_20261223.py::test_doc_ten_va_ly_do_tu_sap"
+    },
+    {
+      "ma": "KCP-TOM-TAT-SAP",
+      "chot": "[Kết cục phụ bỏ phân tích 23/12] tóm tắt SAP cho G7 không mang danh sách",
+      "tep": "tools/hop_dong_sap.py",
+      "cu": "    return ra | ({\"phu_khong_phan_tich\": khong} if khong else {})",
+      "moi": "    return ra | ({\"phu_khong_phan_tich\": khong} if not khong else {})",
+      "test": "tests/test_ket_cuc_phu_khong_phan_tich_20261223.py::test_tom_tat_g7_mang_danh_sach_nay"
+    },
+    {
+      "ma": "KCP-TOM-TAT-BAI",
+      "chot": "[Kết cục phụ bỏ phân tích 23/12] Tóm tắt vẫn nêu kết cục không phân tích",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "    phu_lam = [x for x in phu if HD.ten_ket_cuc_gon(x) not in ten_bo]",
+      "moi": "    phu_lam = [x for x in phu if HD.ten_ket_cuc_gon(x) not in ()]",
+      "test": "tests/test_ket_cuc_phu_khong_phan_tich_20261223.py::test_tom_tat_chi_neu_ket_cuc_co_phan_tich_con_phuong_phap_va_ket_qua_noi_ly_do"
+    },
+    {
+      "ma": "KCP-PHUONG-PHAP",
+      "chot": "[Kết cục phụ bỏ phân tích 23/12] Phương pháp không nói lý do bỏ",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "                + ([*(f\"{c}  \" for c in cau_bo), \"\"] if cau_bo else [])",
+      "moi": "                + ([*(f\"{c}  \" for c in cau_bo), \"\"] if not cau_bo else [])",
+      "test": "tests/test_ket_cuc_phu_khong_phan_tich_20261223.py::test_tom_tat_chi_neu_ket_cuc_co_phan_tich_con_phuong_phap_va_ket_qua_noi_ly_do"
+    },
+    {
+      "ma": "KCP-KET-QUA",
+      "chot": "[Kết cục phụ bỏ phân tích 23/12] Kết quả im lặng về kết cục bị bỏ",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "                            if phu_bo else []),",
+      "moi": "                            if not phu_bo else []),",
+      "test": "tests/test_ket_cuc_phu_khong_phan_tich_20261223.py::test_tom_tat_chi_neu_ket_cuc_co_phan_tich_con_phuong_phap_va_ket_qua_noi_ly_do"
+    },
+    {
+      "ma": "KCP-TAT-CA-BO",
+      "chot": "[Kết cục phụ bỏ phân tích 23/12] mọi kết cục phụ bị bỏ mà vẫn để ô chờ kết quả",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "            \"co_phu_phan_tich\": bool(phu_lam) or not phu,",
+      "moi": "            \"co_phu_phan_tich\": bool(phu) or not phu,",
+      "test": "tests/test_ket_cuc_phu_khong_phan_tich_20261223.py::test_moi_ket_cuc_phu_deu_khong_phan_tich"
+    },
+    {
+      "ma": "KCP-CONG-G7",
+      "chot": "[Kết cục phụ bỏ phân tích 23/12] cổng G7 không hỏi",
+      "tep": "tools/g7_quality_gate.py",
+      "cu": "    im = [t for t, _ in ds if not _da_noi(t)]",
+      "moi": "    im = [t for t, _ in ds if t is None]",
+      "test": "tests/test_ket_cuc_phu_khong_phan_tich_20261223.py::test_cong_g7_hoi_ket_cuc_phu_bi_bo"
+    },
+    {
+      "ma": "KCP-CONG-NOI-DAY",
+      "chot": "[Kết cục phụ bỏ phân tích 23/12] phép đo không nối vào G7-AUTO-08",
+      "tep": "tools/g7_quality_gate.py",
+      "cu": "                        doi_chieu_ket_cuc_phu_bo(out_dir, manuscript_text))",
+      "moi": "                        None)",
+      "test": "tests/test_ket_cuc_phu_khong_phan_tich_20261223.py::test_cong_g7_hoi_ket_cuc_phu_bi_bo"
+    },
+    {
+      "ma": "KCP-BANG-HUA",
+      "chot": "[Kết cục phụ bỏ phân tích 23/12] bản nộp hứa «bảng ngay dưới» ở phần tác hại",
+      "tep": "tools/ban_nop_g7.py",
+      "cu": "r\"Mô hình (?:đa biến|chỉ có biến nhóm)\\b)\")",
+      "moi": "r\"Mô hình khác\\b)\")",
+      "test": "tests/test_ket_cuc_phu_khong_phan_tich_20261223.py::test_ban_nop_khong_hua_bang_o_phan_tac_hai"
+    }
+  ]
+}

@@ -83,7 +83,10 @@ def test_khai_truoc_ban_thao_ghi_dung_vai_dung_khoa(tmp_path):
                                                       "concomitant_care_policy", "blinding_how",
                                                       # 06/12/2026: khung lý thuyết PI khai trước G7 (TREND 2004
                                                       # mục 2) — kịch bản mặc định khai «không áp dụng» kèm lý do
-                                                      "theoretical_framework_not_applicable"}
+                                                      "theoretical_framework_not_applicable",
+                                                      # 24/12/2026: biện pháp kiểm soát sai lệch của ĐỀ TÀI
+                                                      # đi vào Phương pháp, thay câu khuôn theo thiết kế
+                                                      "bias_controls"}
 
 
 def test_khai_truoc_ban_thao_khong_de_loi_khai_da_co(tmp_path):

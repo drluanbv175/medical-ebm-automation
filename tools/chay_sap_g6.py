@@ -71,6 +71,7 @@ import bien_phai_sinh as BPS  # noqa: E402
 import gia_dinh_mo_hinh as GD  # noqa: E402 — G6-AUTO-15: chẩn đoán giả định mô hình chính theo SAP §5
 import hop_dong_sap as HD  # noqa: E402 — hợp đồng SAP máy đọc: `kiem` đọc HỢP ĐỒNG, không dò chữ SAP
 import nhom_nhieu_muc as NM  # noqa: E402 — biến mã số nhiều mức phải khai là phân loại hay là số
+import so_sanh_phan_nhom as SPN  # noqa: E402 — so sánh ước lượng giữa các phân nhóm theo SAP §7
 
 TEP_DAC_TA = "G6_DAC_TA_SAP.json"
 TEP_KQ_JSON, TEP_KQ_MD = "G6_SAP_ket_qua.json", "G6_SAP_ket_qua.md"
@@ -138,6 +139,9 @@ THAM_SO = {
     # riêng). Trước đó cả hai chỉ nằm trong lời mô tả, không công cụ nào thực hiện. `kiem` đối chiếu hai chiều với SAP
     # (kiem_bien_gan_sap, kiem_cum_sap).
     "bien_phu_tro_gan": ("--bien-phu-tro-gan", "ds"),
+    # 23/12/2026 (đọc sản phẩm thử nghiệm giả lập): biến «đã tới lần đo» — cột nguồn có nhánh theo biến này là THIẾU do
+    # mất theo dõi, phải gán. `kiem` đòi khai khi kết cục chính (được gán) mang cùng nhánh (can_mat_theo_doi)
+    "mat_theo_doi": ("--mat-theo-doi", "ds"),
     "quy_tac_cum": ("--quy-tac-cum", "quy_tac_cum"),
     # 23/12/2026 (BTM — bác sĩ duyệt sáu điểm của lượt rà thống kê): biến phụ trợ của mô hình gán là biến PHÂN LOẠI;
     # số bộ gán m tăng theo tỷ lệ người thiếu; dịch giá trị gán (độ nhạy MNAR); mẫu số nhỏ chỉ báo n/N hoặc chỉ diễn
@@ -371,6 +375,21 @@ def sha256_tep(p: Path) -> str:
 
 #: phần mở rộng tệp mã của bộ máy phân tích tính vào dấu mã nguồn (G6-AUTO-17)
 DUOI_MA_NGUON = (".py", ".r")
+
+
+def phan_mem_da_dung() -> dict:
+    """Phiên bản Python và các gói thống kê của lượt chạy này (24/12/2026): bản thảo phải nêu phần mềm và phiên bản THỰC
+    chạy; trước đây chỉ mục không ghi nên bản thảo in câu «phiên bản thực chạy ghi trong nhật ký phân tích»."""
+    import platform  # noqa: PLC0415
+    from importlib import metadata  # noqa: PLC0415
+
+    goi = {}
+    for ten in ("statsmodels", "lifelines", "scipy", "pandas", "numpy"):
+        try:
+            goi[ten] = metadata.version(ten)
+        except metadata.PackageNotFoundError:
+            continue
+    return {"python": platform.python_version(), "goi": goi}
 
 
 def dau_ma_nguon(goc: Path | None = None) -> str:
@@ -647,6 +666,8 @@ def _kiem_tham_so_di_cung(ts: dict) -> list[str]:
     ngoai = [b for b in ts.get("bien_phu_tro_phan_loai") or [] if b not in (ts.get("bien_phu_tro_gan") or [])]
     if ngoai:
         loi.append(f"bien_phu_tro_phan_loai nêu biến không có trong bien_phu_tro_gan: {', '.join(map(str, ngoai))}")
+    if ts.get("mat_theo_doi") and not ts.get("n_imputations"):
+        loi.append("mat_theo_doi chỉ dùng kèm n_imputations > 0 (nói người mất theo dõi được GÁN)")
     if ts.get("n_imputations_theo_thieu") and not ts.get("n_imputations"):
         loi.append("n_imputations_theo_thieu chỉ dùng kèm n_imputations > 0 (số bộ gán tối thiểu)")
     if isinstance(ts.get("dich_mnar"), dict):
@@ -911,7 +932,14 @@ def kiem_dac_ta(d: Path, dt: dict, goc_so_cai: Path | None = None, xet_neo: bool
         loi += kiem_du_lieu_thieu_sap(ds, hd_so)
         loi += kiem_nguong_sap(ds, hd_so)
         loi += kiem_cum_sap(ds, hd_so)
+        loi += HD.kiem_ket_cuc_phu_sap(ds, hd_so, _bien_da_khai(d))
+        loi_hb, canh_hb = HD.kiem_hiep_bien_sap(ds, hd_so)
+        loi += loi_hb
+        canh_bao += canh_hb
+        loi += HD.kiem_yeu_to_du_bao(hd_so, _doc_json(d / "study_meta.json"))
         loi += kiem_bien_gan_sap(ds, hd_so, _bien_da_khai(d), _nguon_gan_thu_dong(d, ds, hd_so))
+        loi += [f"{pid}: kết cục chính được gán cho cả người mất theo dõi, còn kết cục này coi họ là «không áp dụng» — "
+                f"khai mat_theo_doi = [{', '.join(cot)}]" for pid, cot in can_mat_theo_doi(d, ds).items()]
         loi_dn, canh_dn = kiem_moc_do_nhay_sap(ds, hd_so)
         loi += loi_dn
         canh_bao += canh_dn
@@ -920,6 +948,9 @@ def kiem_dac_ta(d: Path, dt: dict, goc_so_cai: Path | None = None, xet_neo: bool
         loi_dss, canh_dss = kiem_da_so_sanh_sap(ds, hd_so)
         loi += loi_dss
         canh_bao += canh_dss
+        loi_pn, canh_pn = SPN.kiem_dac_ta(ds, hd_so)  # 23/12/2026: SAP §7 hứa so sánh giữa các phân nhóm
+        loi += loi_pn
+        canh_bao += canh_pn
         qt = quan_the_chinh_sap(hd_so)
         for pt in ds:
             if not qt or not isinstance(pt, dict) or not isinstance(pt.get("tham_so"), dict):
@@ -957,6 +988,7 @@ def kiem_dac_ta(d: Path, dt: dict, goc_so_cai: Path | None = None, xet_neo: bool
             "seed_sap": seed_sap_so(hd) if hd is not None else None,
             "moc_do_nhay_sap": moc_do_nhay_sap(hd) if hd is not None else None,
             "da_so_sanh_sap": dss_hop_dong(hd) if hd is not None else None,
+            "cach_phan_nhom_sap": SPN.cach_sap7(hd) if hd is not None else None,
             # 05/12/2026 (G6-AUTO-15): ô «Giả định» §5 + phương pháp biến cố hiếm §5 của hợp đồng — cách xử lý
             # SAP định trước khi giả định bị vi phạm
             "gia_dinh_sap": GD.sap_tu_hop_dong(hd) if hd is not None else None,
@@ -1068,6 +1100,20 @@ def ten_cach_tinh(khoa: str, gia: str) -> str:
     return f"{khoa} = {gia} ({HD.TEN_CACH_TINH[khoa][gia]})" if gia else f"{khoa} không khai"
 
 
+def _gop_ngoai_bo_may(nd: dict) -> list[str]:
+    """SAP định trước một cách gộp mà bộ máy KHÔNG chạy (24/12/2026, đọc bài tổng quan giả lập: SAP hứa REML và
+    Hartung–Knapp, máy chạy DerSimonian–Laird với KTC phân phối chuẩn, không chốt nào nói). Xét §4 «Phương pháp» và §5
+    «Mô hình gộp»; câu nêu DerSimonian–Laird cạnh REML ⇒ không kết luận."""
+    hd = {"noi_dung": nd}
+    chu = f"{HD.nhan_tho(hd, 4, 'Phương pháp')} {HD.nhan_tho(hd, 5, 'Mô hình gộp')}"
+    ten = [t for t, mau in (("REML", r"\bREML\b"), ("Paule–Mandel", r"Paule\W{0,3}Mandel")) if re.search(mau, chu)]
+    ten = [] if re.search(r"DerSimonian", chu, re.IGNORECASE) else ten
+    ten += ["Hartung–Knapp"] if re.search(r"Hartung\W{0,3}Knapp", chu, re.IGNORECASE) else []
+    return [f"SAP định trước {' và '.join(ten)} nhưng bộ máy gộp của G6 chỉ ước lượng phương sai giữa các nghiên cứu "
+            "theo DerSimonian–Laird, KTC theo phân phối chuẩn — sửa SAP trước khi khoá, hoặc khai phân tích bổ sung "
+            "thống kê viên chạy bằng phần mềm có cách tính đó"] if ten else []
+
+
 def kiem_cach_tinh_sap(ds: list, sap) -> list[str]:
     """Lỗi đặc tả ↔ cách tính SAP ĐỊNH TRƯỚC (23/12/2026 — trường hợp đồng `cach_tinh`), đối chiếu HAI CHIỀU nên không
     ai đổi được cách tính sau khi thấy kết quả:
@@ -1082,6 +1128,8 @@ def kiem_cach_tinh_sap(ds: list, sap) -> list[str]:
     loi = [f"SAP §4/§5 khai hai cách trái nhau cho «{k}» ({' và '.join(HD.TEN_CACH_TINH[k].values())}) — sửa SAP cho "
            "rõ cách nào là của phân tích chính (cách còn lại ghi là độ nhạy, §9); hệ không tự chọn"
            for k in ct.get("mo_ho") or []]
+    if any(isinstance(pt, dict) and (pt.get("tham_so") or {}).get("loai_dac_thu") == "gop" for pt in ds):
+        loi += _gop_ngoai_bo_may(_noi_dung(sap))
     da_mang: dict[str, set] = {k: set() for k in HD.CACH_TINH}
     co_phan_tich: dict[str, int] = {k: 0 for k in HD.CACH_TINH}
     for pt in ds:
@@ -1602,12 +1650,27 @@ def cum_sap(sap) -> dict:
     return {"cot": cot, "quy_tac": qt}
 
 
+def _cum_phan_tich_chinh(ds: list) -> str:
+    """Tên cột cụm mà phân tích chính của đặc tả đang dùng; "" khi phân tích chính không theo cụm."""
+    for pt in ds:
+        ts = pt.get("tham_so") if isinstance(pt, dict) and pt.get("vai") == "chinh" else None
+        if isinstance(ts, dict):
+            ch = ts.get("cau_hinh") if isinstance(ts.get("cau_hinh"), dict) else {}
+            if cot := ts.get("cot_cum") or ch.get("cum"):
+                return str(cot)
+    return ""
+
+
 def kiem_cum_sap(ds: list, sap) -> list[str]:
     """Lỗi đặc tả ↔ cụm của SAP §4–§5 (22/12/2026 — BTM: SAP khai cụm `ma_bs_chinh` cho MT3, ĐN8, ĐN9, ĐN11 nhưng ĐN9
     chạy sai số không cụm, và quy tắc ít cụm chỉ nằm trong lời mô tả). MỌI phân tích là mô hình hồi quy phải khai đúng
     cột cụm SAP nêu; SAP định quy tắc ít cụm/người thiếu mã ⇒ phải khai `quy_tac_cum` đúng số; khai quy tắc SAP không
-    nêu cũng là lệch. Phân tích neo vào câu SAP nói rõ «không hiệu chỉnh cụm» được miễn cột cụm."""
+    nêu cũng là lệch. Phân tích neo vào câu SAP nói rõ «không hiệu chỉnh cụm» được miễn cột cụm.
+
+    23/12/2026 (đọc bản thảo thử nghiệm cụm): SAP chỉ nói «sai số chuẩn theo cụm» mà không ghi tên cột thì cột cụm lấy
+    theo phân tích chính — trước đây luật im lặng và so sánh tác hại giữa hai nhóm chạy như quan sát độc lập."""
     khai = cum_sap(sap)
+    cum_chinh = "" if khai else _cum_phan_tich_chinh(ds)
     loi: list[str] = []
     for pt in ds:
         ts = pt.get("tham_so") if isinstance(pt, dict) else None
@@ -1624,6 +1687,10 @@ def kiem_cum_sap(ds: list, sap) -> list[str]:
             continue
         pid = pt.get("id")
         if not khai:
+            if cum_chinh and not cot and not any(_KHONG_CUM_RE.search(n.casefold()) for n in neo_cua(pt)):
+                loi.append(f"{pid}: phân tích chính tính cụm `{cum_chinh}` nhưng {noi} trống — so sánh này đang coi "
+                           "các quan sát là độc lập; khai cùng cột cụm, hoặc neo vào câu SAP nói rõ không hiệu chỉnh "
+                           "cụm")
             if qt:
                 loi.append(f"{pid}: khai quy_tac_cum nhưng SAP §4–§5 không nêu cụm của sai số chuẩn — lệch SAP")
             continue
@@ -1712,6 +1779,86 @@ def _nguon_gan_thu_dong(d: Path, ds: list, sap) -> dict[str, set[str]]:
     return {t.casefold(): {c.casefold() for c in ng if c in kh.nhanh} for t, ng in kh.nguon_cua.items()} if kh else {}
 
 
+def can_mat_theo_doi(d: Path, ds: list) -> dict[str, list[str]]:
+    """{mã phân tích: biến «đã tới lần đo» phải khai ở `mat_theo_doi`} (23/12/2026).
+
+    Kết cục chính nhập trực tiếp mang nhánh «[theo_doi_t6] = '1'» và SAP gán đa trị ⇒ người ngoài nhánh là THIẾU. Một
+    kết cục khác tính từ cột nguồn mang ĐÚNG nhánh đó (định nghĩa thay thế, kết cục phụ) phải xử lý họ cùng cách; không
+    khai thì bộ gán coi là «không áp dụng» và chỉ ra ước lượng ca đầy đủ. Biến đã bị `loc` cố định không cần khai."""
+    gan = [pt for pt in ds if isinstance(pt, dict) and isinstance(pt.get("tham_so"), dict)
+           and _la_so_duong(pt["tham_so"].get("n_imputations")) and pt["tham_so"].get("outcome")]
+    chinh = [pt["tham_so"]["outcome"] for pt in gan if pt.get("vai") == "chinh"]
+    try:
+        nhanh = BPS.doc_danh_muc_tu_dien(d, d.name).nhanh if chinh else {}
+        goc = {" ".join(nhanh[y].split()): BPS.cot_cua_nhanh(nhanh[y]) for y in chinh if nhanh.get(y)}
+        kh = BPS.ke_hoach_gan_thu_dong(d, d.name, [pt["tham_so"]["outcome"] for pt in gan], set()) if goc else None
+    except (BPS.TuChoi, BPS.KhongDoDuoc, BPS.LoiCongThuc, OSError):
+        return {}  # không đọc được từ điển: các phép kiểm khác báo; G6-AUTO-13 vẫn bắt lượt gán hỏng
+    ra: dict[str, list[str]] = {}
+    for pt in gan if kh else []:
+        ts = pt["tham_so"]
+        ds_nhanh = [" ".join(kh.nhanh.get(ng, "").split()) for ng in kh.nguon_cua.get(ts["outcome"], [])]
+        cot = [c for bt in ds_nhanh for c in goc.get(bt, [])
+               if not re.search(rf"\b{re.escape(c)}\b", str(ts.get("loc") or ""))]
+        if thieu := [c for c in dict.fromkeys(cot) if c not in (ts.get("mat_theo_doi") or [])]:
+            ra[str(pt.get("id"))] = thieu
+    return ra
+
+
+def _la_so_duong(m) -> bool:
+    return isinstance(m, int) and not isinstance(m, bool) and m > 0
+
+
+def dien_mat_theo_doi(d: Path, ds: list) -> list[str]:
+    """Điền `mat_theo_doi` khi soạn đặc tả (`can_mat_theo_doi`); trả mã phân tích đã điền."""
+    can = can_mat_theo_doi(d, ds)
+    for pt in ds:
+        if isinstance(pt, dict) and str(pt.get("id")) in can:
+            ts = pt["tham_so"]
+            ts["mat_theo_doi"] = [*(ts.get("mat_theo_doi") or []), *can[str(pt["id"])]]
+    return list(can)
+
+
+def _goc_ket_cuc_phoi_nhiem(ds: list) -> dict[str, set[str]]:
+    """{outcome, group: tên biến (thường) của các phân tích chính}."""
+    return {k: {str(pt["tham_so"].get(k)).casefold() for pt in ds if isinstance(pt, dict) and pt.get("vai") == "chinh"
+                and isinstance(pt.get("tham_so"), dict) and pt["tham_so"].get(k)} for k in ("outcome", "group")}
+
+
+def _bien_gan_con_thieu(pt: dict, goc: dict[str, set[str]], neu: list[str] | None,
+                        thu_dong: dict[str, set[str]] | None = None) -> tuple[list[str], list[str]]:
+    """(biến SAP §6 nêu mà mô hình phân tích của `pt` chưa có, phần trong đó phải khai ở `bien_phu_tro_gan`)."""
+    ts = pt["tham_so"]
+    n = (ts.get("cau_hinh") if isinstance(ts.get("cau_hinh"), dict) else {}) if ts.get("loai_bo_sung") else ts
+    co = {str(x).casefold() for x in [n.get("outcome"), n.get("group"), n.get("x"), n.get("z"),
+                                      *(n.get("covariates") or [])] if x}
+    co |= {c for b in list(co) for c in (thu_dong or {}).get(b, ())}
+    can = [x for x in neu or [] if x not in co]
+    thay = {x for k, cu in goc.items() if n.get(k) and str(n[k]).casefold() not in cu for x in cu} if pt.get(
+        "vai") == "do_nhay" else set()
+    hang = _bien_hang_theo_loc(ts.get("loc"))
+    return can, [x for x in can if x not in thay and x not in hang]
+
+
+def dien_bien_phu_tro_gan(ds: list, sap, bien_da_khai: set[str],
+                          thu_dong: dict[str, set[str]] | None = None) -> list[str]:
+    """Điền `bien_phu_tro_gan` cho mỗi phân tích so sánh có gán đa trị mà còn để trống: đúng các biến SAP §6 nêu mà mô
+    hình phân tích chưa có (23/12/2026 — kết cục phụ và phân tích thô vẫn gán bằng mô hình SAP đã khoá). Trả mã phân
+    tích đã điền. Dùng khi soạn đặc tả; `kiem_bien_gan_sap` vẫn kiểm lại."""
+    neu, goc, ra = bien_gan_sap(sap, bien_da_khai), _goc_ket_cuc_phoi_nhiem(ds), []
+    for pt in ds:
+        ts = pt.get("tham_so") if isinstance(pt, dict) else None
+        if not isinstance(ts, dict) or ts.get("loai_bo_sung") or ts.get("loai_dac_thu") or not ts.get("outcome"):
+            continue
+        m = ts.get("n_imputations")
+        if isinstance(m, bool) or not isinstance(m, int) or m <= 0 or ts.get("bien_phu_tro_gan"):
+            continue
+        if phai_khai := _bien_gan_con_thieu(pt, goc, neu, thu_dong)[1]:
+            ts["bien_phu_tro_gan"] = phai_khai
+            ra.append(str(pt.get("id")))
+    return ra
+
+
 def kiem_bien_gan_sap(ds: list, sap, bien_da_khai: set[str], thu_dong: dict[str, set[str]] | None = None) -> list[str]:
     """Lỗi đặc tả ↔ biến của mô hình GÁN đa trị SAP §6 (22/12/2026 — BTM: SAP đưa `vao_truoc_0107` vào mô hình gán nhưng
     bộ máy chỉ gán bằng biến của mô hình phân tích). Phân tích khai gán đa trị phải khai `bien_phu_tro_gan` = đúng các
@@ -1722,8 +1869,7 @@ def kiem_bien_gan_sap(ds: list, sap, bien_da_khai: set[str], thu_dong: dict[str,
     tin cho mô hình gán ⇒ cũng không đòi khai. `thu_dong` (`_nguon_gan_thu_dong`): cột nguồn mà bộ máy đã gán khi biến
     phái sinh của nó ở trong mô hình."""
     neu = bien_gan_sap(sap, bien_da_khai)
-    goc = {k: {str(pt["tham_so"].get(k)).casefold() for pt in ds if isinstance(pt, dict) and pt.get("vai") == "chinh"
-               and isinstance(pt.get("tham_so"), dict) and pt["tham_so"].get(k)} for k in ("outcome", "group")}
+    goc = _goc_ket_cuc_phoi_nhiem(ds)
     loi: list[str] = []
     for pt in ds:
         ts = pt.get("tham_so") if isinstance(pt, dict) else None
@@ -1736,15 +1882,8 @@ def kiem_bien_gan_sap(ds: list, sap, bien_da_khai: set[str], thu_dong: dict[str,
             if khai:
                 loi.append(f"{pt.get('id')}: khai bien_phu_tro_gan nhưng không khai số bộ gán đa trị")
             continue
-        n = ch if ts.get("loai_bo_sung") else ts
-        co = {str(x).casefold() for x in [n.get("outcome"), n.get("group"), n.get("x"), n.get("z"),
-                                          *(n.get("covariates") or [])] if x}
-        co |= {c for b in list(co) for c in (thu_dong or {}).get(b, ())}
-        can = [x for x in neu or [] if x not in co]
-        thay = {x for k, cu in goc.items() if n.get(k) and str(n[k]).casefold() not in cu for x in cu} if pt.get(
-            "vai") == "do_nhay" else set()
-        hang = _bien_hang_theo_loc(ts.get("loc"))
-        if thieu := [x for x in can if x not in khai and x not in thay and x not in hang]:
+        can, phai_khai = _bien_gan_con_thieu(pt, goc, neu, thu_dong)
+        if thieu := [x for x in phai_khai if x not in khai]:
             loi.append(f"{pt.get('id')}: SAP §6 đưa {', '.join(f'`{x}`' for x in thieu)} vào mô hình gán đa trị nhưng "
                        + ("phân tích này chưa nhận biến phụ trợ — không chạy với mô hình gán khác SAP"
                           if ts.get("loai_bo_sung") else "đặc tả chưa khai ở bien_phu_tro_gan — lệch SAP"))
@@ -1792,14 +1931,22 @@ def kiem_du_lieu_thieu_sap(ds: list, sap) -> list[str]:
     """Lỗi đặc tả ↔ chiến lược dữ liệu thiếu của hợp đồng SAP §6 (23/11/2026 — một trong các lệch G6↔G7: «phân tích
     chính khi gán đa trị»). Chỉ bắt mâu thuẫn RÕ: SAP chốt phân tích chính là ca đầy đủ mà phân tích CHÍNH khai
     `n_imputations` > 0; SAP chốt gán đa trị là phân tích chính mà phân tích CHÍNH khai `n_imputations` = 0; SAP khai số
-    bộ gán m (hoặc m tối thiểu) mà một phân tích khai số bộ khác. Đặc tả không khai `n_imputations` ⇒ engine mặc định
-    (gán đa trị song song khi có dữ liệu thiếu) — không phải mâu thuẫn."""
+    bộ gán m (hoặc m tối thiểu) mà một phân tích khai số bộ khác. 23/12/2026: SAP chốt gán đa trị mà phân tích CHÍNH (so
+    sánh nhóm trên một kết cục) để trống `n_imputations` ⇒ lỗi — engine vẫn gán song song nhưng bản thảo trình ca đầy đủ
+    làm kết quả chính. Các trường hợp khác để trống ⇒ engine mặc định, không phải mâu thuẫn."""
     dlt = _noi_dung(sap).get("du_lieu_thieu") or {}
     theo_thieu = bool(_M_THEO_THIEU_RE.search(str(dlt.get("chien_luoc") or "").casefold()))
     loi: list[str] = []
     for pt in ds:
         ts = pt.get("tham_so") if isinstance(pt, dict) else None
-        if not isinstance(ts, dict) or "n_imputations" not in ts:
+        if not isinstance(ts, dict):
+            continue
+        if ts.get("n_imputations") is None:
+            if (pt.get("vai") == "chinh" and dlt.get("phan_tich_chinh") == "mi" and ts.get("outcome")
+                    and not any(ts.get(k) for k in ("loai_dac_thu", "loai_bo_sung"))):
+                loi.append(f"{pt.get('id')}: SAP §6 chốt gán đa trị (MI) cho phân tích chính nhưng đặc tả không khai "
+                           f"n_imputations — khai {dlt.get('m') or 'số bộ gán của SAP'}; để trống thì bản thảo trình "
+                           "ca đầy đủ làm kết quả chính")
             continue
         n = ts.get("n_imputations")
         if not isinstance(n, int) or isinstance(n, bool):
@@ -2838,6 +2985,7 @@ def lenh_chay(args) -> int:
         "kiem_cheo": bool(args.kiem_cheo),
         # 05/12/2026 (G6-AUTO-17): dấu mã nguồn bộ máy lúc chạy — tái chạy so dấu này để phán lệch do mã đổi hay không
         "dau_ma_nguon": dau_ma_nguon(),
+        "phan_mem": phan_mem_da_dung(),
         "phan_tich": ket,
         # trạng thái kiểm bằng chứng định tính (DA_KIEM · THIEU_BANG_CHUNG) chỉ ghi khi có — giữ khuôn đếm cũ
         "dem": {t: n for t in ("DA_CHAY", "LOI", "CHUA_TU_DONG", "DA_KIEM", "THIEU_BANG_CHUNG", KHONG_CHAY_THEO_SAP)
@@ -2847,6 +2995,8 @@ def lenh_chay(args) -> int:
     }
     # 05/12/2026 (G6-AUTO-16): p hiệu chỉnh theo SAP §8 + nhãn thăm dò — cổng tính lại bằng ĐÚNG khoi_da_so_sanh
     chi_muc["da_so_sanh"] = khoi_da_so_sanh(k.get("da_so_sanh_sap"), k["phan_tich"], ket, k.get("alpha_sap"))
+    # 23/12/2026 (G6-AUTO-05): so sánh ước lượng giữa các phân nhóm theo SAP §7 — cổng tính lại bằng ĐÚNG SPN.khoi
+    chi_muc["phan_nhom"] = SPN.khoi(k.get("cach_phan_nhom_sap"), k["phan_tich"], ket)
     # 05/12/2026 (G6-AUTO-15): giả định của MÔ HÌNH CHÍNH (chẩn đoán THẬT trong tóm tắt của lượt chính) phán theo cách
     # xử lý SAP §5 định trước — cổng tính lại bằng ĐÚNG GD.khoi_tu_sap từ cùng tệp tóm tắt + hợp đồng rồi so
     chi_muc["gia_dinh"] = GD.khoi_tu_sap(_doc_json(d / TEP_TOM_TAT_CHINH) or None, k.get("gia_dinh_sap"),
@@ -3279,6 +3429,7 @@ def md_chi_muc(cm: dict, hinh: str | None = None) -> str:
                  *(f"- **{x['id']}** ({x.get('sap_muc')}): {x.get('ly_do')}." for x in kc)]
     dong += md_quy_tac_cum(cm["phan_tich"])
     dong += md_so_voi_goc(cm["phan_tich"])
+    dong += SPN.md_khoi(cm.get("phan_nhom"), _so, _ktc, _p)
     dong += md_da_so_sanh(dss)
     dong += GD.md_gia_dinh(cm.get("gia_dinh"))
     cho = [x for x in cm["phan_tich"] if x["trang_thai"] == "CHUA_TU_DONG"]

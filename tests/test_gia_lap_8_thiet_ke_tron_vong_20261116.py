@@ -313,6 +313,7 @@ def _bo_doc(tmp_path, tom: dict):
         THUOC_DO = TV.TronVong.THUOC_DO
         _so_vn = staticmethod(TV.TronVong._so_vn)
         _uoc_luong = TV.TronVong._uoc_luong
+        _chinh_gan_da_tri = TV.TronVong._chinh_gan_da_tri  # 23/12/2026: ước lượng sau gán khi SAP chốt gán đa trị
         _gia_tri_ket_qua = TV.TronVong._gia_tri_ket_qua
         _gia_tri_kinh_te = TV.TronVong._gia_tri_kinh_te  # 16/11/2026: _gia_tri_ket_qua gộp khoá lời văn kinh tế
         _gia_tri_bootstrap = TV.TronVong._gia_tri_bootstrap  # 22/11/2026: khoá lời văn hiệu chỉnh lạc quan (dự báo)
@@ -325,9 +326,10 @@ def _bo_doc(tmp_path, tom: dict):
         _ton_hai_ty_le_g6 = TV.TronVong._ton_hai_ty_le_g6
         _tom_ty_le_ton_hai = TV.TronVong._tom_ty_le_ton_hai
         _cau_ton_hai = TV.TronVong._cau_ton_hai
+        _kc_phu_khong_phan_tich = TV.TronVong._kc_phu_khong_phan_tich  # 23/12/2026: đọc kết cục phụ của SAP
 
     o = _O()
-    o.out = tmp_path
+    o.out, o.study = tmp_path, "GIA-LAP-DOC-SO"
     o.kb = {}  # kịch bản không có phân tích kinh tế ⇒ _gia_tri_kinh_te trả {}
     (tmp_path / "G6_analysis_summary.json").write_text(json.dumps(tom), encoding="utf-8", newline="\n")
     return o
@@ -345,7 +347,9 @@ def _bo_doc(tmp_path, tom: dict):
 def test_bo_doc_uoc_luong_dung_khoa_va_tep_nguon_tung_thiet_ke(tmp_path, ma, lay, uoc, nguon):
     o = _bo_doc(tmp_path, _tom_tat_theo_thiet_ke()[ma])
     u = o._uoc_luong(lay, "G6")
-    assert u and u["nguon"] == nguon and u["ci"][0] <= u["uoc"] <= u["ci"][1]
+    assert u and u["nguon"] == nguon
+    # 24/12/2026: tần suất chủ đề của mẫu chọn có chủ đích không có khoảng tin cậy
+    assert u["ci"] is None if ma == "dinh_tinh" else u["ci"][0] <= u["uoc"] <= u["ci"][1]
     if uoc is not None:
         assert abs(u["uoc"] - uoc) < 1e-9
     assert o._uoc_luong("hieu_so_nguy_co", "G6") is None or ma == "rct_nhi_phan"  # bệnh–chứng KHÔNG có hiệu số
@@ -374,6 +378,9 @@ def test_moi_cho_giu_trong_ho_so_sau_g6_deu_co_gia_tri(tmp_path):
                 hang = [{"y": int(i % 3 == 0 or i > 25), "t": float(i), "u": float((i * 7) % 11)} for i in range(40)]
                 (d / f"G6_{pt['id']}_analysis_summary.json").write_text(json.dumps(
                     {"dac_thu": P.du_bao(hang, "y", ["t", "u"], 20)}), encoding="utf-8", newline="\n")
+            if pt["id"] == "DN_rob_thap":  # 24/12/2026: lời nhận xét độ nhạy đọc số nghiên cứu còn lại sau khi loại
+                (d / "G6_DN_rob_thap_analysis_summary.json").write_text(json.dumps(tom[ma]), encoding="utf-8",
+                                                                        newline="\n")
         gt = o._gia_tri_ket_qua()
         dg = hs["dien_giai"]
         gt.update({f"muc_{i}": dg[f"muc_{i}"].format(**gt) for i in range(2, 6)})

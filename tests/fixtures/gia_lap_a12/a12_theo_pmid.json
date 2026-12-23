@@ -2968,7 +2968,17 @@
    "authors": "Tong A, Sainsbury P, Craig J",
    "journal": "International journal for quality in health care : journal of the International Society for Quality in Health Care",
    "year": "2007",
-   "doi": "10.1093/intqhc/mzm042"
+   "doi": "10.1093/intqhc/mzm042",
+   "n_authors": 3,
+   "authors_6": [
+    "Tong A",
+    "Sainsbury P",
+    "Craig J"
+   ],
+   "journal_abbr": "Int J Qual Health Care",
+   "volume": "19",
+   "issue": "6",
+   "pages": "349-57"
   },
   "17960777": {
    "status": "resolved",
@@ -3014,7 +3024,17 @@
    "authors": "O'Cathain A, Murphy E, Nicholl J",
    "journal": "Journal of health services research & policy",
    "year": "2008",
-   "doi": "10.1258/jhsrp.2007.007074"
+   "doi": "10.1258/jhsrp.2007.007074",
+   "n_authors": 3,
+   "authors_6": [
+    "O'Cathain A",
+    "Murphy E",
+    "Nicholl J"
+   ],
+   "journal_abbr": "J Health Serv Res Policy",
+   "volume": "13",
+   "issue": "2",
+   "pages": "92-8"
   },
   "18453793": {
    "status": "resolved",
@@ -3022,7 +3042,19 @@
    "authors": "Morisky DE, Ang A, Krousel-Wood M, Ward HJ",
    "journal": "Journal of clinical hypertension (Greenwich, Conn.)",
    "year": "2008",
-   "doi": "10.1111/j.1751-7176.2008.07572.x"
+   "doi": "10.1111/j.1751-7176.2008.07572.x",
+   "n_authors": 4,
+   "authors_6": [
+    "Morisky DE",
+    "Ang A",
+    "Krousel-Wood M",
+    "Ward HJ"
+   ],
+   "journal_abbr": "J Clin Hypertens (Greenwich)",
+   "volume": "10",
+   "issue": "5",
+   "pages": "348-54",
+   "pmcid": "PMC2562622"
   },
   "18480115": {
    "status": "resolved",
@@ -3152,7 +3184,24 @@
    "authors": "Shah AG, Lydecker A, Murray K, Tetri BN, Contos MJ",
    "journal": "Clinical gastroenterology and hepatology : the official clinical practice journal of the American Gastroenterological Association",
    "year": "2009",
-   "doi": "10.1016/j.cgh.2009.05.033"
+   "doi": "10.1016/j.cgh.2009.05.033",
+   "n_authors": 6,
+   "authors_6": [
+    "Shah AG",
+    "Lydecker A",
+    "Murray K",
+    "Tetri BN",
+    "Contos MJ",
+    "Sanyal AJ"
+   ],
+   "nhom_tac_gia": [
+    "Nash Clinical Research Network"
+   ],
+   "journal_abbr": "Clin Gastroenterol Hepatol",
+   "volume": "7",
+   "issue": "10",
+   "pages": "1104-12",
+   "pmcid": "PMC3079239"
   },
   "19757444": {
    "status": "resolved",
@@ -3291,7 +3340,20 @@
    "authors": "Jenkins N, Hallowell N, Farmer AJ, Holman RR, Lawton J",
    "journal": "Diabetes care",
    "year": "2010",
-   "doi": "10.2337/dc10-0494"
+   "doi": "10.2337/dc10-0494",
+   "n_authors": 5,
+   "authors_6": [
+    "Jenkins N",
+    "Hallowell N",
+    "Farmer AJ",
+    "Holman RR",
+    "Lawton J"
+   ],
+   "journal_abbr": "Diabetes Care",
+   "volume": "33",
+   "issue": "10",
+   "pages": "2178-80",
+   "pmcid": "PMC2945156"
   },
   "20659284": {
    "status": "resolved",
@@ -3381,7 +3443,18 @@
    "authors": "Polonsky WH, Hajos TR, Dain MP, Snoek FJ",
    "journal": "Current medical research and opinion",
    "year": "2011",
-   "doi": "10.1185/03007995.2011.573623"
+   "doi": "10.1185/03007995.2011.573623",
+   "n_authors": 4,
+   "authors_6": [
+    "Polonsky WH",
+    "Hajos TR",
+    "Dain MP",
+    "Snoek FJ"
+   ],
+   "journal_abbr": "Curr Med Res Opin",
+   "volume": "27",
+   "issue": "6",
+   "pages": "1169-74"
   },
   "21605729": {
    "status": "resolved",
@@ -3469,7 +3542,21 @@
    "authors": "Whellan DJ, Nigam A, Arnold M, Starr AZ, Hill J",
    "journal": "American heart journal",
    "year": "2011",
-   "doi": "10.1016/j.ahj.2011.09.017"
+   "doi": "10.1016/j.ahj.2011.09.017",
+   "n_authors": 14,
+   "authors_6": [
+    "Whellan DJ",
+    "Nigam A",
+    "Arnold M",
+    "Starr AZ",
+    "Hill J",
+    "Fletcher G"
+   ],
+   "journal_abbr": "Am Heart J",
+   "volume": "162",
+   "issue": "6",
+   "pages": "1003-10",
+   "pmcid": "PMC3233980"
   },
   "22951546": {
    "status": "resolved",
@@ -3477,7 +3564,20 @@
    "authors": "Campbell MK, Piaggio G, Elbourne DR, Altman DG,",
    "journal": "BMJ (Clinical research ed.)",
    "year": "2012",
-   "doi": "10.1136/bmj.e5661"
+   "doi": "10.1136/bmj.e5661",
+   "n_authors": 4,
+   "authors_6": [
+    "Campbell MK",
+    "Piaggio G",
+    "Elbourne DR",
+    "Altman DG"
+   ],
+   "nhom_tac_gia": [
+    "CONSORT Group"
+   ],
+   "journal_abbr": "BMJ",
+   "volume": "345",
+   "pages": "e5661"
   },
   "23137151": {
    "status": "resolved",
@@ -3527,7 +3627,20 @@
    "authors": "Lou Z, Yu ED, Meng RG, Zhang W, Liu LJ",
    "journal": "Zhonghua wei chang wai ke za zhi = Chinese journal of gastrointestinal surgery",
    "year": "2012",
-   "doi": null
+   "doi": null,
+   "n_authors": 7,
+   "authors_6": [
+    "Lou Z",
+    "Yu ED",
+    "Meng RG",
+    "Zhang W",
+    "Liu LJ",
+    "Wang HT"
+   ],
+   "journal_abbr": "Zhonghua Wei Chang Wai Ke Za Zhi",
+   "volume": "15",
+   "issue": "12",
+   "pages": "1244-6"
   },
   "23268518": {
    "status": "resolved",
@@ -3558,7 +3671,20 @@
    "authors": "Gaggin HK, Truong QA, Rehman SU, Mohammed AA, Bhardwaj A",
    "journal": "Congestive heart failure (Greenwich, Conn.)",
    "year": "2013",
-   "doi": "10.1111/chf.12016"
+   "doi": "10.1111/chf.12016",
+   "n_authors": 16,
+   "authors_6": [
+    "Gaggin HK",
+    "Truong QA",
+    "Rehman SU",
+    "Mohammed AA",
+    "Bhardwaj A",
+    "Parks KA"
+   ],
+   "journal_abbr": "Congest Heart Fail",
+   "volume": "19",
+   "issue": "3",
+   "pages": "135-42"
   },
   "23415868": {
    "status": "resolved",
@@ -3622,7 +3748,24 @@
    "authors": "McCullough PA, Barnard D, Clare R, Ellis SJ, Fleg JL",
    "journal": "Clinical cardiology",
    "year": "2013",
-   "doi": "10.1002/clc.22181"
+   "doi": "10.1002/clc.22181",
+   "n_authors": 14,
+   "authors_6": [
+    "McCullough PA",
+    "Barnard D",
+    "Clare R",
+    "Ellis SJ",
+    "Fleg JL",
+    "Fonarow GC"
+   ],
+   "nhom_tac_gia": [
+    "HF-ACTION Investigators"
+   ],
+   "journal_abbr": "Clin Cardiol",
+   "volume": "36",
+   "issue": "10",
+   "pages": "611-20",
+   "pmcid": "PMC4008125"
   },
   "23989679": {
    "status": "resolved",
@@ -3810,7 +3953,20 @@
    "authors": "Gula LJ, Wells GA, Yee R, Koehler J, Sarkar S",
    "journal": "Heart rhythm",
    "year": "2014",
-   "doi": "10.1016/j.hrthm.2014.05.015"
+   "doi": "10.1016/j.hrthm.2014.05.015",
+   "n_authors": 11,
+   "authors_6": [
+    "Gula LJ",
+    "Wells GA",
+    "Yee R",
+    "Koehler J",
+    "Sarkar S",
+    "Sharma V"
+   ],
+   "journal_abbr": "Heart Rhythm",
+   "volume": "11",
+   "issue": "9",
+   "pages": "1626-31"
   },
   "24933494": {
    "status": "resolved",
@@ -3988,7 +4144,19 @@
    "authors": "He Y, Chan EW, Leung WK, Anand S, Wong IC",
    "journal": "Alimentary pharmacology & therapeutics",
    "year": "2015",
-   "doi": "10.1111/apt.13211"
+   "doi": "10.1111/apt.13211",
+   "n_authors": 5,
+   "authors_6": [
+    "He Y",
+    "Chan EW",
+    "Leung WK",
+    "Anand S",
+    "Wong IC"
+   ],
+   "journal_abbr": "Aliment Pharmacol Ther",
+   "volume": "41",
+   "issue": "12",
+   "pages": "1246-55"
   },
   "25976398": {
    "status": "resolved",
@@ -4097,7 +4265,23 @@
    "authors": "Maurizi AR, Suraci C, Pitocco D, Schiaffini R, Tubili C",
    "journal": "Journal of diabetes",
    "year": "2016",
-   "doi": "10.1111/1753-0407.12321"
+   "doi": "10.1111/1753-0407.12321",
+   "n_authors": 12,
+   "authors_6": [
+    "Maurizi AR",
+    "Suraci C",
+    "Pitocco D",
+    "Schiaffini R",
+    "Tubili C",
+    "Morviducci L"
+   ],
+   "nhom_tac_gia": [
+    "C.S.I.I. Study Group of Lazio Region Italy"
+   ],
+   "journal_abbr": "J Diabetes",
+   "volume": "8",
+   "issue": "1",
+   "pages": "41-4"
   },
   "26147376": {
    "status": "resolved",
@@ -4105,7 +4289,19 @@
    "authors": "Ng CJ, Lai PS, Lee YK, Azmi SA, Teo CH",
    "journal": "International journal of clinical practice",
    "year": "2015",
-   "doi": "10.1111/ijcp.12691"
+   "doi": "10.1111/ijcp.12691",
+   "n_authors": 5,
+   "authors_6": [
+    "Ng CJ",
+    "Lai PS",
+    "Lee YK",
+    "Azmi SA",
+    "Teo CH"
+   ],
+   "journal_abbr": "Int J Clin Pract",
+   "volume": "69",
+   "issue": "10",
+   "pages": "1050-70"
   },
   "26227148": {
    "status": "resolved",
@@ -4229,7 +4425,20 @@
    "authors": "Gleason-Comstock J, Streater A, Ager J, Goodman A, Brody A",
    "journal": "BMC emergency medicine",
    "year": "2015",
-   "doi": "10.1186/s12873-015-0052-3"
+   "doi": "10.1186/s12873-015-0052-3",
+   "n_authors": 11,
+   "authors_6": [
+    "Gleason-Comstock J",
+    "Streater A",
+    "Ager J",
+    "Goodman A",
+    "Brody A",
+    "Kivell L"
+   ],
+   "journal_abbr": "BMC Emerg Med",
+   "volume": "15",
+   "pages": "38",
+   "pmcid": "PMC4687379"
   },
   "26823263": {
    "status": "resolved",
@@ -4237,7 +4446,20 @@
    "authors": "Rushforth B, McCrorie C, Glidewell L, Midgley E, Foy R",
    "journal": "The British journal of general practice : the journal of the Royal College of General Practitioners",
    "year": "2016",
-   "doi": "10.3399/bjgp16X683509"
+   "doi": "10.3399/bjgp16X683509",
+   "n_authors": 5,
+   "authors_6": [
+    "Rushforth B",
+    "McCrorie C",
+    "Glidewell L",
+    "Midgley E",
+    "Foy R"
+   ],
+   "journal_abbr": "Br J Gen Pract",
+   "volume": "66",
+   "issue": "643",
+   "pages": "e114-27",
+   "pmcid": "PMC4723210"
   },
   "26831740": {
    "status": "resolved",
@@ -4306,7 +4528,17 @@
    "authors": "Ogundimu EO, Altman DG, Collins GS",
    "journal": "Journal of clinical epidemiology",
    "year": "2016",
-   "doi": "10.1016/j.jclinepi.2016.02.031"
+   "doi": "10.1016/j.jclinepi.2016.02.031",
+   "n_authors": 3,
+   "authors_6": [
+    "Ogundimu EO",
+    "Altman DG",
+    "Collins GS"
+   ],
+   "journal_abbr": "J Clin Epidemiol",
+   "volume": "76",
+   "pages": "175-82",
+   "pmcid": "PMC5045274"
   },
   "2702835": {
    "status": "resolved",
@@ -4448,7 +4680,19 @@
    "authors": "Andrade S, Bartels DB, Lange R, Sandford L, Gurwitz J",
    "journal": "Journal of clinical pharmacy and therapeutics",
    "year": "2016",
-   "doi": "10.1111/jcpt.12422"
+   "doi": "10.1111/jcpt.12422",
+   "n_authors": 5,
+   "authors_6": [
+    "Andrade S",
+    "Bartels DB",
+    "Lange R",
+    "Sandford L",
+    "Gurwitz J"
+   ],
+   "journal_abbr": "J Clin Pharm Ther",
+   "volume": "41",
+   "issue": "5",
+   "pages": "459-77"
   },
   "27492293": {
    "status": "resolved",
@@ -4456,7 +4700,16 @@
    "authors": "Li WW, Lai WS",
    "journal": "Hu li za zhi The journal of nursing",
    "year": "2016",
-   "doi": "10.6224/JN.63.4.25"
+   "doi": "10.6224/JN.63.4.25",
+   "n_authors": 2,
+   "authors_6": [
+    "Li WW",
+    "Lai WS"
+   ],
+   "journal_abbr": "Hu Li Za Zhi",
+   "volume": "63",
+   "issue": "4",
+   "pages": "25-34"
   },
   "27616674": {
    "status": "resolved",
@@ -4621,7 +4874,21 @@
    "authors": "Boghossian TA, Rashid FJ, Thompson W, Welch V, Moayyedi P",
    "journal": "The Cochrane database of systematic reviews",
    "year": "2017",
-   "doi": "10.1002/14651858.CD011969.pub2"
+   "doi": "10.1002/14651858.CD011969.pub2",
+   "n_authors": 8,
+   "authors_6": [
+    "Boghossian TA",
+    "Rashid FJ",
+    "Thompson W",
+    "Welch V",
+    "Moayyedi P",
+    "Rojas-Fernandez C"
+   ],
+   "journal_abbr": "Cochrane Database Syst Rev",
+   "volume": "3",
+   "issue": "3",
+   "pages": "CD011969",
+   "pmcid": "PMC6464703"
   },
   "28529185": {
    "status": "resolved",
@@ -4649,7 +4916,20 @@
    "authors": "Xiao G, Zhu S, Xiao X, Yan L, Yang J",
    "journal": "Hepatology (Baltimore, Md.)",
    "year": "2017",
-   "doi": "10.1002/hep.29302"
+   "doi": "10.1002/hep.29302",
+   "n_authors": 6,
+   "authors_6": [
+    "Xiao G",
+    "Zhu S",
+    "Xiao X",
+    "Yan L",
+    "Yang J",
+    "Wu G"
+   ],
+   "journal_abbr": "Hepatology",
+   "volume": "66",
+   "issue": "5",
+   "pages": "1486-1501"
   },
   "28678979": {
    "status": "resolved",
@@ -4778,7 +5058,16 @@
    "authors": "Hatemi İ, Esatoğlu SN",
    "journal": "The Turkish journal of gastroenterology : the official journal of Turkish Society of Gastroenterology",
    "year": "2017",
-   "doi": "10.5152/tjg.2017.15"
+   "doi": "10.5152/tjg.2017.15",
+   "n_authors": 2,
+   "authors_6": [
+    "Hatemi İ",
+    "Esatoğlu SN"
+   ],
+   "journal_abbr": "Turk J Gastroenterol",
+   "volume": "28",
+   "issue": "Suppl 1",
+   "pages": "S57-S60"
   },
   "29211509": {
    "status": "resolved",
@@ -4867,7 +5156,21 @@
    "authors": "Shelley D, Blechter B, Siman N, Jiang N, Cleland C",
    "journal": "Annals of family medicine",
    "year": "2018",
-   "doi": "10.1370/afm.2174"
+   "doi": "10.1370/afm.2174",
+   "n_authors": 10,
+   "authors_6": [
+    "Shelley D",
+    "Blechter B",
+    "Siman N",
+    "Jiang N",
+    "Cleland C",
+    "Ogedegbe G"
+   ],
+   "journal_abbr": "Ann Fam Med",
+   "volume": "16",
+   "issue": "Suppl 1",
+   "pages": "S21-S28",
+   "pmcid": "PMC5891310"
   },
   "29846171": {
    "status": "resolved",
@@ -5000,7 +5303,18 @@
    "authors": "Martín Arias LH, Martín González A, Sanz Fadrique R, Salgueiro Vázquez E",
    "journal": "Fundamental & clinical pharmacology",
    "year": "2019",
-   "doi": "10.1111/fcp.12430"
+   "doi": "10.1111/fcp.12430",
+   "n_authors": 4,
+   "authors_6": [
+    "Martín Arias LH",
+    "Martín González A",
+    "Sanz Fadrique R",
+    "Salgueiro Vázquez E"
+   ],
+   "journal_abbr": "Fundam Clin Pharmacol",
+   "volume": "33",
+   "issue": "2",
+   "pages": "134-147"
   },
   "30413417": {
    "status": "resolved",
@@ -5065,7 +5379,20 @@
    "authors": "Polonsky WH, Fisher L, Hessler D, Stuckey H, Snoek FJ",
    "journal": "Journal of diabetes and its complications",
    "year": "2019",
-   "doi": "10.1016/j.jdiacomp.2019.01.001"
+   "doi": "10.1016/j.jdiacomp.2019.01.001",
+   "n_authors": 16,
+   "authors_6": [
+    "Polonsky WH",
+    "Fisher L",
+    "Hessler D",
+    "Stuckey H",
+    "Snoek FJ",
+    "Tang T"
+   ],
+   "journal_abbr": "J Diabetes Complications",
+   "volume": "33",
+   "issue": "4",
+   "pages": "307-314"
   },
   "31366597": {
    "status": "resolved",
@@ -5157,7 +5484,23 @@
    "authors": "Pieske B, Patel MJ, Westerhout CM, Anstrom KJ, Butler J",
    "journal": "European journal of heart failure",
    "year": "2019",
-   "doi": "10.1002/ejhf.1664"
+   "doi": "10.1002/ejhf.1664",
+   "n_authors": 14,
+   "authors_6": [
+    "Pieske B",
+    "Patel MJ",
+    "Westerhout CM",
+    "Anstrom KJ",
+    "Butler J",
+    "Ezekowitz J"
+   ],
+   "nhom_tac_gia": [
+    "VICTORIA Study Group"
+   ],
+   "journal_abbr": "Eur J Heart Fail",
+   "volume": "21",
+   "issue": "12",
+   "pages": "1596-1604"
   },
   "31855113": {
    "status": "resolved",
@@ -5165,7 +5508,17 @@
    "authors": "Choi WS, Shin IS, Yang JS",
    "journal": "Telemedicine journal and e-health : the official journal of the American Telemedicine Association",
    "year": "2020",
-   "doi": "10.1089/tmj.2019.0205"
+   "doi": "10.1089/tmj.2019.0205",
+   "n_authors": 3,
+   "authors_6": [
+    "Choi WS",
+    "Shin IS",
+    "Yang JS"
+   ],
+   "journal_abbr": "Telemed J E Health",
+   "volume": "26",
+   "issue": "8",
+   "pages": "1016-1034"
   },
   "32107202": {
    "status": "resolved",
@@ -5385,7 +5738,20 @@
    "authors": "Dankoly US, Vissers D, El Farkouch Z, Kolasa E, Ziyyat A",
    "journal": "Current diabetes reviews",
    "year": "2021",
-   "doi": "10.2174/1573399816999201110200126"
+   "doi": "10.2174/1573399816999201110200126",
+   "n_authors": 7,
+   "authors_6": [
+    "Dankoly US",
+    "Vissers D",
+    "El Farkouch Z",
+    "Kolasa E",
+    "Ziyyat A",
+    "Rompaey BV"
+   ],
+   "journal_abbr": "Curr Diabetes Rev",
+   "volume": "17",
+   "issue": "6",
+   "pages": "e111020187812"
   },
   "33200892": {
    "status": "resolved",
@@ -5479,7 +5845,18 @@
    "authors": "Noorian S, Patel A, Ashkar C, Saab S",
    "journal": "Journal of clinical gastroenterology",
    "year": "2022",
-   "doi": "10.1097/MCG.0000000000001517"
+   "doi": "10.1097/MCG.0000000000001517",
+   "n_authors": 4,
+   "authors_6": [
+    "Noorian S",
+    "Patel A",
+    "Ashkar C",
+    "Saab S"
+   ],
+   "journal_abbr": "J Clin Gastroenterol",
+   "volume": "56",
+   "issue": "3",
+   "pages": "266-272"
   },
   "33993727": {
    "status": "resolved",
@@ -5509,7 +5886,24 @@
    "authors": "Mózes FE, Lee JA, Selvaraj EA, Jayaswal ANA, Trauner M",
    "journal": "Gut",
    "year": "2022",
-   "doi": "10.1136/gutjnl-2021-324243"
+   "doi": "10.1136/gutjnl-2021-324243",
+   "n_authors": 53,
+   "authors_6": [
+    "Mózes FE",
+    "Lee JA",
+    "Selvaraj EA",
+    "Jayaswal ANA",
+    "Trauner M",
+    "Boursier J"
+   ],
+   "nhom_tac_gia": [
+    "LITMUS Investigators"
+   ],
+   "journal_abbr": "Gut",
+   "volume": "71",
+   "issue": "5",
+   "pages": "1006-1019",
+   "pmcid": "PMC8995830"
   },
   "34112122": {
    "status": "resolved",
@@ -5581,7 +5975,20 @@
    "authors": "Byrne J, Willis A, Dunkley A, Fitzpatrick C, Campbell S",
    "journal": "Diabetic medicine : a journal of the British Diabetic Association",
    "year": "2022",
-   "doi": "10.1111/dme.14678"
+   "doi": "10.1111/dme.14678",
+   "n_authors": 9,
+   "authors_6": [
+    "Byrne J",
+    "Willis A",
+    "Dunkley A",
+    "Fitzpatrick C",
+    "Campbell S",
+    "Sidhu MS"
+   ],
+   "journal_abbr": "Diabet Med",
+   "volume": "39",
+   "issue": "1",
+   "pages": "e14678"
   },
   "34450083": {
    "status": "resolved",
@@ -5645,7 +6052,20 @@
    "authors": "Veettil SK, Sadoyu S, Bald EM, Chandran VP, Khuu SAT",
    "journal": "British journal of clinical pharmacology",
    "year": "2022",
-   "doi": "10.1111/bcp.15103"
+   "doi": "10.1111/bcp.15103",
+   "n_authors": 11,
+   "authors_6": [
+    "Veettil SK",
+    "Sadoyu S",
+    "Bald EM",
+    "Chandran VP",
+    "Khuu SAT",
+    "Pitak P"
+   ],
+   "journal_abbr": "Br J Clin Pharmacol",
+   "volume": "88",
+   "issue": "4",
+   "pages": "1551-1566"
   },
   "34690012": {
    "status": "resolved",
@@ -5757,7 +6177,23 @@
    "authors": "Husereau D, Drummond M, Augustovski F, de Bekker-Grob E, Briggs AH",
    "journal": "BMJ (Clinical research ed.)",
    "year": "2022",
-   "doi": "10.1136/bmj-2021-067975"
+   "doi": "10.1136/bmj-2021-067975",
+   "n_authors": 15,
+   "authors_6": [
+    "Husereau D",
+    "Drummond M",
+    "Augustovski F",
+    "de Bekker-Grob E",
+    "Briggs AH",
+    "Carswell C"
+   ],
+   "nhom_tac_gia": [
+    "CHEERS 2022 ISPOR Good Research Practices Task Force"
+   ],
+   "journal_abbr": "BMJ",
+   "volume": "376",
+   "pages": "e067975",
+   "pmcid": "PMC8749494"
   },
   "35068257": {
    "status": "resolved",
@@ -5848,7 +6284,23 @@
    "authors": "Sun Y, Mu J, Wang DW, Ouyang N, Xing L",
    "journal": "Lancet (London, England)",
    "year": "2022",
-   "doi": "10.1016/S0140-6736(22)00325-7"
+   "doi": "10.1016/S0140-6736(22)00325-7",
+   "n_authors": 16,
+   "authors_6": [
+    "Sun Y",
+    "Mu J",
+    "Wang DW",
+    "Ouyang N",
+    "Xing L",
+    "Guo X"
+   ],
+   "nhom_tac_gia": [
+    "CRHCP Study Group"
+   ],
+   "journal_abbr": "Lancet",
+   "volume": "399",
+   "issue": "10339",
+   "pages": "1964-1975"
   },
   "35545655": {
    "status": "resolved",
@@ -5957,7 +6409,18 @@
    "authors": "Chinzon D, Domingues G, Tosetto N, Perrotti M",
    "journal": "Arquivos de gastroenterologia",
    "year": "2022",
-   "doi": "10.1590/S0004-2803.202202000-40"
+   "doi": "10.1590/S0004-2803.202202000-40",
+   "n_authors": 4,
+   "authors_6": [
+    "Chinzon D",
+    "Domingues G",
+    "Tosetto N",
+    "Perrotti M"
+   ],
+   "journal_abbr": "Arq Gastroenterol",
+   "volume": "59",
+   "issue": "2",
+   "pages": "219-225"
   },
   "35944924": {
    "status": "resolved",
@@ -6049,7 +6512,17 @@
    "authors": "Langerman C, Forbes A, Robert G",
    "journal": "Primary care diabetes",
    "year": "2022",
-   "doi": "10.1016/j.pcd.2022.08.008"
+   "doi": "10.1016/j.pcd.2022.08.008",
+   "n_authors": 3,
+   "authors_6": [
+    "Langerman C",
+    "Forbes A",
+    "Robert G"
+   ],
+   "journal_abbr": "Prim Care Diabetes",
+   "volume": "16",
+   "issue": "5",
+   "pages": "614-626"
   },
   "36240838": {
    "status": "resolved",
@@ -6125,7 +6598,20 @@
    "authors": "Lee AYL, Wong AKC, Hung TTM, Yan J, Yang S",
    "journal": "Journal of medical Internet research",
    "year": "2022",
-   "doi": "10.2196/40364"
+   "doi": "10.2196/40364",
+   "n_authors": 5,
+   "authors_6": [
+    "Lee AYL",
+    "Wong AKC",
+    "Hung TTM",
+    "Yan J",
+    "Yang S"
+   ],
+   "journal_abbr": "J Med Internet Res",
+   "volume": "24",
+   "issue": "11",
+   "pages": "e40364",
+   "pmcid": "PMC9669889"
   },
   "36526813": {
    "status": "resolved",
@@ -6264,7 +6750,20 @@
    "authors": "Pennisi G, Enea M, Falco V, Aithal GP, Palaniyappan N",
    "journal": "Hepatology (Baltimore, Md.)",
    "year": "2023",
-   "doi": "10.1097/HEP.0000000000000351"
+   "doi": "10.1097/HEP.0000000000000351",
+   "n_authors": 38,
+   "authors_6": [
+    "Pennisi G",
+    "Enea M",
+    "Falco V",
+    "Aithal GP",
+    "Palaniyappan N",
+    "Yilmaz Y"
+   ],
+   "journal_abbr": "Hepatology",
+   "volume": "78",
+   "issue": "1",
+   "pages": "195-211"
   },
   "36972254": {
    "status": "resolved",
@@ -6336,7 +6835,21 @@
    "authors": "Kim BK, Bergstrom J, Loomba R, Tamaki N, Izumi N",
    "journal": "Hepatology (Baltimore, Md.)",
    "year": "2023",
-   "doi": "10.1097/HEP.0000000000000470"
+   "doi": "10.1097/HEP.0000000000000470",
+   "n_authors": 16,
+   "authors_6": [
+    "Kim BK",
+    "Bergstrom J",
+    "Loomba R",
+    "Tamaki N",
+    "Izumi N",
+    "Nakajima A"
+   ],
+   "journal_abbr": "Hepatology",
+   "volume": "78",
+   "issue": "6",
+   "pages": "1858-1866",
+   "pmcid": "PMC10663382"
   },
   "37257517": {
    "status": "resolved",
@@ -6381,7 +6894,21 @@
    "authors": "Nelson KM, Taylor L, Williams JL, Rao M, Gray KE",
    "journal": "JAMA network open",
    "year": "2023",
-   "doi": "10.1001/jamanetworkopen.2023.17046"
+   "doi": "10.1001/jamanetworkopen.2023.17046",
+   "n_authors": 8,
+   "authors_6": [
+    "Nelson KM",
+    "Taylor L",
+    "Williams JL",
+    "Rao M",
+    "Gray KE",
+    "Kramer CB"
+   ],
+   "journal_abbr": "JAMA Netw Open",
+   "volume": "6",
+   "issue": "6",
+   "pages": "e2317046",
+   "pmcid": "PMC10245194"
   },
   "37290471": {
    "status": "resolved",
@@ -6389,7 +6916,23 @@
    "authors": "Mózes FE, Lee JA, Vali Y, Alzoubi O, Staufer K",
    "journal": "The lancet. Gastroenterology & hepatology",
    "year": "2023",
-   "doi": "10.1016/S2468-1253(23)00141-3"
+   "doi": "10.1016/S2468-1253(23)00141-3",
+   "n_authors": 62,
+   "authors_6": [
+    "Mózes FE",
+    "Lee JA",
+    "Vali Y",
+    "Alzoubi O",
+    "Staufer K",
+    "Trauner M"
+   ],
+   "nhom_tac_gia": [
+    "LITMUS investigators"
+   ],
+   "journal_abbr": "Lancet Gastroenterol Hepatol",
+   "volume": "8",
+   "issue": "8",
+   "pages": "704-713"
   },
   "37295501": {
    "status": "resolved",
@@ -6415,7 +6958,20 @@
    "authors": "Steele DW, Adam GP, Saldanha IJ, Kanaan G, Zahradnik ML",
    "journal": "Obstetrics and gynecology",
    "year": "2023",
-   "doi": "10.1097/AOG.0000000000005270"
+   "doi": "10.1097/AOG.0000000000005270",
+   "n_authors": 10,
+   "authors_6": [
+    "Steele DW",
+    "Adam GP",
+    "Saldanha IJ",
+    "Kanaan G",
+    "Zahradnik ML",
+    "Danilack-Fekete VA"
+   ],
+   "journal_abbr": "Obstet Gynecol",
+   "volume": "142",
+   "issue": "2",
+   "pages": "285-295"
   },
   "37551735": {
    "status": "resolved",
@@ -6423,7 +6979,21 @@
    "authors": "Natale P, Chen S, Chow CK, Cheung NW, Martinez-Martin D",
    "journal": "Journal of diabetes",
    "year": "2023",
-   "doi": "10.1111/1753-0407.13454"
+   "doi": "10.1111/1753-0407.13454",
+   "n_authors": 11,
+   "authors_6": [
+    "Natale P",
+    "Chen S",
+    "Chow CK",
+    "Cheung NW",
+    "Martinez-Martin D",
+    "Caillaud C"
+   ],
+   "journal_abbr": "J Diabetes",
+   "volume": "15",
+   "issue": "12",
+   "pages": "1048-1069",
+   "pmcid": "PMC10755613"
   },
   "37900994": {
    "status": "resolved",
@@ -6431,7 +7001,21 @@
    "authors": "Chen H, Shen Y, Wu SD, Zhu Q, Weng CZ",
    "journal": "World journal of gastroenterology",
    "year": "2023",
-   "doi": "10.3748/wjg.v29.i39.5503"
+   "doi": "10.3748/wjg.v29.i39.5503",
+   "n_authors": 8,
+   "authors_6": [
+    "Chen H",
+    "Shen Y",
+    "Wu SD",
+    "Zhu Q",
+    "Weng CZ",
+    "Zhang J"
+   ],
+   "journal_abbr": "World J Gastroenterol",
+   "volume": "29",
+   "issue": "39",
+   "pages": "5503-5525",
+   "pmcid": "PMC10600811"
   },
   "38262663": {
    "status": "resolved",
@@ -6540,7 +7124,20 @@
    "authors": "Mózes FE, Lee JA, Vali Y, Selvaraj EA, Jayaswal ANA",
    "journal": "Liver international : official journal of the International Association for the Study of the Liver",
    "year": "2024",
-   "doi": "10.1111/liv.15914"
+   "doi": "10.1111/liv.15914",
+   "n_authors": 44,
+   "authors_6": [
+    "Mózes FE",
+    "Lee JA",
+    "Vali Y",
+    "Selvaraj EA",
+    "Jayaswal ANA",
+    "Boursier J"
+   ],
+   "journal_abbr": "Liver Int",
+   "volume": "44",
+   "issue": "8",
+   "pages": "1872-1885"
   },
   "38628013": {
    "status": "resolved",
@@ -6590,7 +7187,20 @@
    "authors": "Ambrosy AP, Chang AJ, Davison B, Voors A, Cohen-Solal A",
    "journal": "JACC. Heart failure",
    "year": "2024",
-   "doi": "10.1016/j.jchf.2024.04.017"
+   "doi": "10.1016/j.jchf.2024.04.017",
+   "n_authors": 31,
+   "authors_6": [
+    "Ambrosy AP",
+    "Chang AJ",
+    "Davison B",
+    "Voors A",
+    "Cohen-Solal A",
+    "Damasceno A"
+   ],
+   "journal_abbr": "JACC Heart Fail",
+   "volume": "12",
+   "issue": "9",
+   "pages": "1566-1582"
   },
   "38851427": {
    "status": "resolved",
@@ -6657,7 +7267,20 @@
    "authors": "Gumede SB, de Wit JBF, Venter WDF, Wensing AMJ, Lalla-Edward ST",
    "journal": "Journal of the International AIDS Society",
    "year": "2024",
-   "doi": "10.1002/jia2.26266"
+   "doi": "10.1002/jia2.26266",
+   "n_authors": 5,
+   "authors_6": [
+    "Gumede SB",
+    "de Wit JBF",
+    "Venter WDF",
+    "Wensing AMJ",
+    "Lalla-Edward ST"
+   ],
+   "journal_abbr": "J Int AIDS Soc",
+   "volume": "27",
+   "issue": "6",
+   "pages": "e26266",
+   "pmcid": "PMC11197966"
   },
   "38977877": {
    "status": "resolved",
@@ -6665,7 +7288,20 @@
    "authors": "Sakima A, Akagi Y, Akasaki Y, Fujii T, Haze T",
    "journal": "Hypertension research : official journal of the Japanese Society of Hypertension",
    "year": "2025",
-   "doi": "10.1038/s41440-024-01792-7"
+   "doi": "10.1038/s41440-024-01792-7",
+   "n_authors": 14,
+   "authors_6": [
+    "Sakima A",
+    "Akagi Y",
+    "Akasaki Y",
+    "Fujii T",
+    "Haze T",
+    "Kawakami-Mori F"
+   ],
+   "journal_abbr": "Hypertens Res",
+   "volume": "48",
+   "issue": "2",
+   "pages": "478-491"
   },
   "39194352": {
    "status": "resolved",
@@ -6673,7 +7309,21 @@
    "authors": "Mihevc M, Virtič Potočnik T, Zavrnik Č, Klemenc-Ketiš Z, Poplas Susič A",
    "journal": "Chronic illness",
    "year": "2025",
-   "doi": "10.1177/17423953241277896"
+   "doi": "10.1177/17423953241277896",
+   "n_authors": 6,
+   "authors_6": [
+    "Mihevc M",
+    "Virtič Potočnik T",
+    "Zavrnik Č",
+    "Klemenc-Ketiš Z",
+    "Poplas Susič A",
+    "Petek Šter M"
+   ],
+   "journal_abbr": "Chronic Illn",
+   "volume": "21",
+   "issue": "1",
+   "pages": "3-24",
+   "pmcid": "PMC11969891"
   },
   "39196688": {
    "status": "resolved",
@@ -6706,7 +7356,20 @@
    "authors": "Sun S, Simonsson O, McGarvey S, Torous J, Goldberg SB",
    "journal": "The Lancet. Digital health",
    "year": "2024",
-   "doi": "10.1016/S2589-7500(24)00119-5"
+   "doi": "10.1016/S2589-7500(24)00119-5",
+   "n_authors": 5,
+   "authors_6": [
+    "Sun S",
+    "Simonsson O",
+    "McGarvey S",
+    "Torous J",
+    "Goldberg SB"
+   ],
+   "journal_abbr": "Lancet Digit Health",
+   "volume": "6",
+   "issue": "11",
+   "pages": "e857-e870",
+   "pmcid": "PMC11534496"
   },
   "39357612": {
    "status": "resolved",
@@ -6714,7 +7377,19 @@
    "authors": "Munir A, Farooqi HA, Nabi R, Hasnain U, Khan M",
    "journal": "Journal of stroke and cerebrovascular diseases : the official journal of National Stroke Association",
    "year": "2024",
-   "doi": "10.1016/j.jstrokecerebrovasdis.2024.108046"
+   "doi": "10.1016/j.jstrokecerebrovasdis.2024.108046",
+   "n_authors": 5,
+   "authors_6": [
+    "Munir A",
+    "Farooqi HA",
+    "Nabi R",
+    "Hasnain U",
+    "Khan M"
+   ],
+   "journal_abbr": "J Stroke Cerebrovasc Dis",
+   "volume": "33",
+   "issue": "12",
+   "pages": "108046"
   },
   "3945130": {
    "status": "resolved",
@@ -6722,7 +7397,17 @@
    "authors": "Morisky DE, Green LW, Levine DM",
    "journal": "Medical care",
    "year": "1986",
-   "doi": "10.1097/00005650-198601000-00007"
+   "doi": "10.1097/00005650-198601000-00007",
+   "n_authors": 3,
+   "authors_6": [
+    "Morisky DE",
+    "Green LW",
+    "Levine DM"
+   ],
+   "journal_abbr": "Med Care",
+   "volume": "24",
+   "issue": "1",
+   "pages": "67-74"
   },
   "39578837": {
    "status": "resolved",
@@ -6750,7 +7435,17 @@
    "authors": "Rajkumar T, Hennessy A, Makris A",
    "journal": "International journal of gynaecology and obstetrics: the official organ of the International Federation of Gynaecology and Obstetrics",
    "year": "2025",
-   "doi": "10.1002/ijgo.16059"
+   "doi": "10.1002/ijgo.16059",
+   "n_authors": 3,
+   "authors_6": [
+    "Rajkumar T",
+    "Hennessy A",
+    "Makris A"
+   ],
+   "journal_abbr": "Int J Gynaecol Obstet",
+   "volume": "169",
+   "issue": "1",
+   "pages": "89-104"
   },
   "39635965": {
    "status": "resolved",
@@ -6758,7 +7453,20 @@
    "authors": "Dones V, Velasquez AAG, Dacuya MG, Ignacio KET, Cavite ETM",
    "journal": "Physiotherapy research international : the journal for researchers and clinicians in physical therapy",
    "year": "2025",
-   "doi": "10.1002/pri.70014"
+   "doi": "10.1002/pri.70014",
+   "n_authors": 7,
+   "authors_6": [
+    "Dones V",
+    "Velasquez AAG",
+    "Dacuya MG",
+    "Ignacio KET",
+    "Cavite ETM",
+    "Ibuna RS"
+   ],
+   "journal_abbr": "Physiother Res Int",
+   "volume": "30",
+   "issue": "1",
+   "pages": "e70014"
   },
   "39657401": {
    "status": "resolved",
@@ -6766,7 +7474,18 @@
    "authors": "Motta-Yanac E, Riley V, Ellis NJ, Mankoo A, Gidlow CJ",
    "journal": "International journal of medical informatics",
    "year": "2025",
-   "doi": "10.1016/j.ijmedinf.2024.105755"
+   "doi": "10.1016/j.ijmedinf.2024.105755",
+   "n_authors": 5,
+   "authors_6": [
+    "Motta-Yanac E",
+    "Riley V",
+    "Ellis NJ",
+    "Mankoo A",
+    "Gidlow CJ"
+   ],
+   "journal_abbr": "Int J Med Inform",
+   "volume": "195",
+   "pages": "105755"
   },
   "39695330": {
    "status": "resolved",
@@ -6774,7 +7493,23 @@
    "authors": "Saafi M, Bel Haj Ali K, Dhaoui R, Toumia M, Sassi S",
    "journal": "Hypertension research : official journal of the Japanese Society of Hypertension",
    "year": "2025",
-   "doi": "10.1038/s41440-024-02018-6"
+   "doi": "10.1038/s41440-024-02018-6",
+   "n_authors": 29,
+   "authors_6": [
+    "Saafi M",
+    "Bel Haj Ali K",
+    "Dhaoui R",
+    "Toumia M",
+    "Sassi S",
+    "Bendaya Y"
+   ],
+   "nhom_tac_gia": [
+    "HOROSCOPE study group"
+   ],
+   "journal_abbr": "Hypertens Res",
+   "volume": "48",
+   "issue": "3",
+   "pages": "1135-1143"
   },
   "39703127": {
    "status": "resolved",
@@ -6782,7 +7517,21 @@
    "authors": "Malandris K, Katsoula A, Liakos A, Karagiannis T, Sinakos E",
    "journal": "Diabetes, obesity & metabolism",
    "year": "2025",
-   "doi": "10.1111/dom.16142"
+   "doi": "10.1111/dom.16142",
+   "n_authors": 11,
+   "authors_6": [
+    "Malandris K",
+    "Katsoula A",
+    "Liakos A",
+    "Karagiannis T",
+    "Sinakos E",
+    "Giouleme O"
+   ],
+   "journal_abbr": "Diabetes Obes Metab",
+   "volume": "27",
+   "issue": "3",
+   "pages": "1406-1414",
+   "pmcid": "PMC11802403"
   },
   "39719284": {
    "status": "resolved",
@@ -6790,7 +7539,20 @@
    "authors": "Yang Y, Xu H, Chang W, Li C, Cao P",
    "journal": "BMJ open",
    "year": "2024",
-   "doi": "10.1136/bmjopen-2023-083461"
+   "doi": "10.1136/bmjopen-2023-083461",
+   "n_authors": 5,
+   "authors_6": [
+    "Yang Y",
+    "Xu H",
+    "Chang W",
+    "Li C",
+    "Cao P"
+   ],
+   "journal_abbr": "BMJ Open",
+   "volume": "14",
+   "issue": "12",
+   "pages": "e083461",
+   "pmcid": "PMC11667429"
   },
   "39775770": {
    "status": "resolved",
@@ -6842,7 +7604,21 @@
    "authors": "Grant B, Soroka O, Baquero E, Ringel JB, Cherrington A",
    "journal": "Journal of general internal medicine",
    "year": "2025",
-   "doi": "10.1007/s11606-024-09025-w"
+   "doi": "10.1007/s11606-024-09025-w",
+   "n_authors": 9,
+   "authors_6": [
+    "Grant B",
+    "Soroka O",
+    "Baquero E",
+    "Ringel JB",
+    "Cherrington A",
+    "Cummings DM"
+   ],
+   "journal_abbr": "J Gen Intern Med",
+   "volume": "40",
+   "issue": "10",
+   "pages": "2218-2225",
+   "pmcid": "PMC12344043"
   },
   "39932099": {
    "status": "resolved",
@@ -6893,7 +7669,20 @@
    "authors": "Penfield CA, Oakes MC, Caballero D, Marty LN, Berger DS",
    "journal": "American journal of obstetrics and gynecology",
    "year": "2025",
-   "doi": "10.1016/j.ajog.2025.02.012"
+   "doi": "10.1016/j.ajog.2025.02.012",
+   "n_authors": 7,
+   "authors_6": [
+    "Penfield CA",
+    "Oakes MC",
+    "Caballero D",
+    "Marty LN",
+    "Berger DS",
+    "Nageotte MP"
+   ],
+   "journal_abbr": "Am J Obstet Gynecol",
+   "volume": "233",
+   "issue": "3",
+   "pages": "199.e1-199.e8"
   },
   "39987031": {
    "status": "resolved",
@@ -6944,7 +7733,18 @@
    "authors": "Lemche E, Hortobágyi T, Kiecker C, Turkheimer F",
    "journal": "Physiological reviews",
    "year": "2025",
-   "doi": "10.1152/physrev.00040.2024"
+   "doi": "10.1152/physrev.00040.2024",
+   "n_authors": 4,
+   "authors_6": [
+    "Lemche E",
+    "Hortobágyi T",
+    "Kiecker C",
+    "Turkheimer F"
+   ],
+   "journal_abbr": "Physiol Rev",
+   "volume": "105",
+   "issue": "3",
+   "pages": "1429-1486"
   },
   "40108568": {
    "status": "resolved",
@@ -6974,7 +7774,20 @@
    "authors": "Zullo F, Di Mascio D, Amro FH, Sorrenti S, D'Alberti E",
    "journal": "Journal of perinatal medicine",
    "year": "2025",
-   "doi": "10.1515/jpm-2024-0515"
+   "doi": "10.1515/jpm-2024-0515",
+   "n_authors": 8,
+   "authors_6": [
+    "Zullo F",
+    "Di Mascio D",
+    "Amro FH",
+    "Sorrenti S",
+    "D'Alberti E",
+    "Giancotti A"
+   ],
+   "journal_abbr": "J Perinat Med",
+   "volume": "53",
+   "issue": "4",
+   "pages": "439-448"
   },
   "40251431": {
    "status": "resolved",
@@ -7065,7 +7878,20 @@
    "authors": "Mihevc M, Mori Lukančič M, Zavrnik Č, Virtič Potočnik T, Ružić Gorenjec N",
    "journal": "JMIR mHealth and uHealth",
    "year": "2025",
-   "doi": "10.2196/59733"
+   "doi": "10.2196/59733",
+   "n_authors": 8,
+   "authors_6": [
+    "Mihevc M",
+    "Mori Lukančič M",
+    "Zavrnik Č",
+    "Virtič Potočnik T",
+    "Ružić Gorenjec N",
+    "Petek Šter M"
+   ],
+   "journal_abbr": "JMIR Mhealth Uhealth",
+   "volume": "13",
+   "pages": "e59733",
+   "pmcid": "PMC12140507"
   },
   "40546292": {
    "status": "resolved",
@@ -7217,7 +8043,21 @@
    "authors": "Li Z, Wu J, Yuan W, Lan D, Chang R",
    "journal": "Medicine",
    "year": "2025",
-   "doi": "10.1097/MD.0000000000042455"
+   "doi": "10.1097/MD.0000000000042455",
+   "n_authors": 8,
+   "authors_6": [
+    "Li Z",
+    "Wu J",
+    "Yuan W",
+    "Lan D",
+    "Chang R",
+    "Li Z"
+   ],
+   "journal_abbr": "Medicine (Baltimore)",
+   "volume": "104",
+   "issue": "30",
+   "pages": "e42455",
+   "pmcid": "PMC12303511"
   },
   "40764400": {
    "status": "resolved",
@@ -7225,7 +8065,21 @@
    "authors": "Lindsay-Perez A, Jurdon R, King T, Koffman L, Roberts N",
    "journal": "Journal of human hypertension",
    "year": "2025",
-   "doi": "10.1038/s41371-025-01051-3"
+   "doi": "10.1038/s41371-025-01051-3",
+   "n_authors": 7,
+   "authors_6": [
+    "Lindsay-Perez A",
+    "Jurdon R",
+    "King T",
+    "Koffman L",
+    "Roberts N",
+    "McManus RJ"
+   ],
+   "journal_abbr": "J Hum Hypertens",
+   "volume": "39",
+   "issue": "10",
+   "pages": "690-700",
+   "pmcid": "PMC12500467"
   },
   "40764960": {
    "status": "resolved",
@@ -7233,7 +8087,21 @@
    "authors": "Teng TQ, Sun GX, Yu ZY, Liu ZS, Wang T",
    "journal": "BMC medicine",
    "year": "2025",
-   "doi": "10.1186/s12916-025-04278-6"
+   "doi": "10.1186/s12916-025-04278-6",
+   "n_authors": 15,
+   "authors_6": [
+    "Teng TQ",
+    "Sun GX",
+    "Yu ZY",
+    "Liu ZS",
+    "Wang T",
+    "Wu Q"
+   ],
+   "journal_abbr": "BMC Med",
+   "volume": "23",
+   "issue": "1",
+   "pages": "459",
+   "pmcid": "PMC12326676"
   },
   "40848405": {
    "status": "resolved",
@@ -7262,7 +8130,18 @@
    "authors": "Liang W, Chow KM, Ni X, Tola YO, Lo SHS",
    "journal": "International journal of nursing studies",
    "year": "2025",
-   "doi": "10.1016/j.ijnurstu.2025.105200"
+   "doi": "10.1016/j.ijnurstu.2025.105200",
+   "n_authors": 5,
+   "authors_6": [
+    "Liang W",
+    "Chow KM",
+    "Ni X",
+    "Tola YO",
+    "Lo SHS"
+   ],
+   "journal_abbr": "Int J Nurs Stud",
+   "volume": "171",
+   "pages": "105200"
   },
   "40929717": {
    "status": "resolved",
@@ -7270,7 +8149,20 @@
    "authors": "Hu H, Noori N, Lee V, Chow C, Cheung NW",
    "journal": "Journal of medical Internet research",
    "year": "2025",
-   "doi": "10.2196/77064"
+   "doi": "10.2196/77064",
+   "n_authors": 7,
+   "authors_6": [
+    "Hu H",
+    "Noori N",
+    "Lee V",
+    "Chow C",
+    "Cheung NW",
+    "Ekanayake K"
+   ],
+   "journal_abbr": "J Med Internet Res",
+   "volume": "27",
+   "pages": "e77064",
+   "pmcid": "PMC12422594"
   },
   "40959886": {
    "status": "resolved",
@@ -7343,7 +8235,19 @@
    "authors": "Liu Y, Qin Y, Chen Q, Liu Y, Wang Z",
    "journal": "International journal of nursing studies",
    "year": "2025",
-   "doi": "10.1016/j.ijnurstu.2025.105225"
+   "doi": "10.1016/j.ijnurstu.2025.105225",
+   "n_authors": 11,
+   "authors_6": [
+    "Liu Y",
+    "Qin Y",
+    "Chen Q",
+    "Liu Y",
+    "Wang Z",
+    "Jia A"
+   ],
+   "journal_abbr": "Int J Nurs Stud",
+   "volume": "172",
+   "pages": "105225"
   },
   "41144091": {
    "status": "resolved",
@@ -7416,7 +8320,17 @@
    "authors": null,
    "journal": "Diabetes care",
    "year": "2026",
-   "doi": "10.2337/dc26-S002"
+   "doi": "10.2337/dc26-S002",
+   "n_authors": 0,
+   "authors_6": [],
+   "nhom_tac_gia": [
+    "American Diabetes Association Professional Practice Committee for Diabetes"
+   ],
+   "journal_abbr": "Diabetes Care",
+   "volume": "49",
+   "issue": "Supplement_1",
+   "pages": "S27-S49",
+   "pmcid": "PMC12690183"
   },
   "41358900": {
    "status": "resolved",
@@ -7424,7 +8338,17 @@
    "authors": null,
    "journal": "Diabetes care",
    "year": "2026",
-   "doi": "10.2337/dc26-S009"
+   "doi": "10.2337/dc26-S009",
+   "n_authors": 0,
+   "authors_6": [],
+   "nhom_tac_gia": [
+    "American Diabetes Association Professional Practice Committee for Diabetes"
+   ],
+   "journal_abbr": "Diabetes Care",
+   "volume": "49",
+   "issue": "Suppl 1",
+   "pages": "S183-S215",
+   "pmcid": "PMC12690185"
   },
   "41361824": {
    "status": "resolved",
@@ -7432,7 +8356,21 @@
    "authors": "Ng SN, Yip BH, Wang S, Leung M, Choi SYK",
    "journal": "Trials",
    "year": "2025",
-   "doi": "10.1186/s13063-025-09350-3"
+   "doi": "10.1186/s13063-025-09350-3",
+   "n_authors": 14,
+   "authors_6": [
+    "Ng SN",
+    "Yip BH",
+    "Wang S",
+    "Leung M",
+    "Choi SYK",
+    "Leung SY"
+   ],
+   "journal_abbr": "Trials",
+   "volume": "27",
+   "issue": "1",
+   "pages": "31",
+   "pmcid": "PMC12797787"
   },
   "41379039": {
    "status": "resolved",
@@ -7484,7 +8422,20 @@
    "authors": "Ono R, Chimura M, Docherty KF, Jhund PS, Yang M",
    "journal": "JACC. Heart failure",
    "year": "2026",
-   "doi": "10.1016/j.jchf.2025.102900"
+   "doi": "10.1016/j.jchf.2025.102900",
+   "n_authors": 16,
+   "authors_6": [
+    "Ono R",
+    "Chimura M",
+    "Docherty KF",
+    "Jhund PS",
+    "Yang M",
+    "Henderson AD"
+   ],
+   "journal_abbr": "JACC Heart Fail",
+   "volume": "14",
+   "issue": "5",
+   "pages": "102900"
   },
   "41533456": {
    "status": "resolved",
@@ -7492,7 +8443,20 @@
    "authors": "Gunalan SZ, Law MSN, Kua YX, Yu Z, Lim RYZ",
    "journal": "The American journal of gastroenterology",
    "year": "2026",
-   "doi": "10.14309/ajg.0000000000003919"
+   "doi": "10.14309/ajg.0000000000003919",
+   "n_authors": 19,
+   "authors_6": [
+    "Gunalan SZ",
+    "Law MSN",
+    "Kua YX",
+    "Yu Z",
+    "Lim RYZ",
+    "Selvakumar A"
+   ],
+   "journal_abbr": "Am J Gastroenterol",
+   "volume": "121",
+   "issue": "10",
+   "pages": "2465-2472"
   },
   "41541610": {
    "status": "resolved",
@@ -7500,7 +8464,21 @@
    "authors": "van Steenkiste J, Mbau L, Nguchu H, Okinda K, de Neef R",
    "journal": "Global heart",
    "year": "2026",
-   "doi": "10.5334/gh.1516"
+   "doi": "10.5334/gh.1516",
+   "n_authors": 7,
+   "authors_6": [
+    "van Steenkiste J",
+    "Mbau L",
+    "Nguchu H",
+    "Okinda K",
+    "de Neef R",
+    "Samia B"
+   ],
+   "journal_abbr": "Glob Heart",
+   "volume": "21",
+   "issue": "1",
+   "pages": "1",
+   "pmcid": "PMC12802096"
   },
   "41568975": {
    "status": "resolved",
@@ -7822,7 +8800,20 @@
    "authors": "Longhini J, Pedrotti D, Foladori F, Stedile M, Stefani F",
    "journal": "Journal of medical Internet research",
    "year": "2026",
-   "doi": "10.2196/88708"
+   "doi": "10.2196/88708",
+   "n_authors": 10,
+   "authors_6": [
+    "Longhini J",
+    "Pedrotti D",
+    "Foladori F",
+    "Stedile M",
+    "Stefani F",
+    "Dal Ben M"
+   ],
+   "journal_abbr": "J Med Internet Res",
+   "volume": "28",
+   "pages": "e88708",
+   "pmcid": "PMC13291736"
   },
   "42264594": {
    "status": "resolved",
@@ -7854,7 +8845,21 @@
    "authors": "Sugita H, Sato MT, Yamaji N, Maeda M, Ichimura T",
    "journal": "The Cochrane database of systematic reviews",
    "year": "2026",
-   "doi": "10.1002/14651858.CD015136.pub2"
+   "doi": "10.1002/14651858.CD015136.pub2",
+   "n_authors": 13,
+   "authors_6": [
+    "Sugita H",
+    "Sato MT",
+    "Yamaji N",
+    "Maeda M",
+    "Ichimura T",
+    "Sunaga T"
+   ],
+   "journal_abbr": "Cochrane Database Syst Rev",
+   "volume": "6",
+   "issue": "6",
+   "pages": "CD015136",
+   "pmcid": "PMC13262344"
   },
   "42287444": {
    "status": "resolved",
@@ -7862,7 +8867,19 @@
    "authors": "Lu Z, Zong D, Yang Z, Yue B",
    "journal": "International journal of colorectal disease",
    "year": "2026",
-   "doi": "10.1007/s00384-026-05172-0"
+   "doi": "10.1007/s00384-026-05172-0",
+   "n_authors": 4,
+   "authors_6": [
+    "Lu Z",
+    "Zong D",
+    "Yang Z",
+    "Yue B"
+   ],
+   "journal_abbr": "Int J Colorectal Dis",
+   "volume": "41",
+   "issue": "1",
+   "pages": "137",
+   "pmcid": "PMC13490213"
   },
   "42374016": {
    "status": "resolved",
@@ -7870,7 +8887,21 @@
    "authors": "Polonsky WH, Low EL, Dias-Barbosa C, Clark A, Bailey K",
    "journal": "The patient",
    "year": "2026",
-   "doi": "10.1007/s40271-026-00829-y"
+   "doi": "10.1007/s40271-026-00829-y",
+   "n_authors": 12,
+   "authors_6": [
+    "Polonsky WH",
+    "Low EL",
+    "Dias-Barbosa C",
+    "Clark A",
+    "Bailey K",
+    "Ilag L"
+   ],
+   "journal_abbr": "Patient",
+   "volume": "19",
+   "issue": "6",
+   "pages": "845-856",
+   "pmcid": "PMC13723564"
   },
   "42394207": {
    "status": "resolved",
@@ -7878,7 +8909,24 @@
    "authors": "Liguori A, D'Ambrosio F, Angelini G, Cefalo C, Galletti S",
    "journal": "Liver international : official journal of the International Association for the Study of the Liver",
    "year": "2026",
-   "doi": "10.1111/liv.70774"
+   "doi": "10.1111/liv.70774",
+   "n_authors": 17,
+   "authors_6": [
+    "Liguori A",
+    "D'Ambrosio F",
+    "Angelini G",
+    "Cefalo C",
+    "Galletti S",
+    "Cardinali S"
+   ],
+   "nhom_tac_gia": [
+    "FPG‐UCSC PROMETEO‐ELF substudy Research Group"
+   ],
+   "journal_abbr": "Liver Int",
+   "volume": "46",
+   "issue": "8",
+   "pages": "e70774",
+   "pmcid": "PMC13329087"
   },
   "42426564": {
    "status": "resolved",
@@ -7886,7 +8934,20 @@
    "authors": "Sun WT, Liu RX, Jiang YH, Zhao YK, Yi-Cai",
    "journal": "Diabetes, obesity & metabolism",
    "year": "2026",
-   "doi": "10.1111/dom.71094"
+   "doi": "10.1111/dom.71094",
+   "n_authors": 8,
+   "authors_6": [
+    "Sun WT",
+    "Liu RX",
+    "Jiang YH",
+    "Zhao YK",
+    "Yi-Cai",
+    "Wu YF"
+   ],
+   "journal_abbr": "Diabetes Obes Metab",
+   "volume": "28",
+   "issue": "11",
+   "pages": "9753-9766"
   },
   "42434646": {
    "status": "resolved",
@@ -8042,7 +9103,21 @@
    "authors": "Allen AM, Bobek OJ, Canning RE, Eslami M, Benson J",
    "journal": "Hepatology communications",
    "year": "2026",
-   "doi": "10.1097/HC9.0000000000001012"
+   "doi": "10.1097/HC9.0000000000001012",
+   "n_authors": 10,
+   "authors_6": [
+    "Allen AM",
+    "Bobek OJ",
+    "Canning RE",
+    "Eslami M",
+    "Benson J",
+    "Graham R"
+   ],
+   "journal_abbr": "Hepatol Commun",
+   "volume": "10",
+   "issue": "9",
+   "pages": "e1012",
+   "pmcid": "PMC13456783"
   },
   "42587114": {
    "status": "resolved",
@@ -8093,7 +9168,18 @@
    "authors": "Banerjee M, Basu M, Mukhopadhyay P, Ghosh S",
    "journal": "Endocrine",
    "year": "2026",
-   "doi": "10.1007/s12020-026-04752-y"
+   "doi": "10.1007/s12020-026-04752-y",
+   "n_authors": 4,
+   "authors_6": [
+    "Banerjee M",
+    "Basu M",
+    "Mukhopadhyay P",
+    "Ghosh S"
+   ],
+   "journal_abbr": "Endocrine",
+   "volume": "91",
+   "issue": "1",
+   "pages": "281"
   },
   "42641153": {
    "status": "resolved",
@@ -8142,7 +9228,20 @@
    "authors": "Santos MCF, Mamede I, Bessa R, Carvalhal G, Leão LA",
    "journal": "Journal of diabetes and its complications",
    "year": "2026",
-   "doi": "10.1016/j.jdiacomp.2026.109393"
+   "doi": "10.1016/j.jdiacomp.2026.109393",
+   "n_authors": 6,
+   "authors_6": [
+    "Santos MCF",
+    "Mamede I",
+    "Bessa R",
+    "Carvalhal G",
+    "Leão LA",
+    "Pinto M"
+   ],
+   "journal_abbr": "J Diabetes Complications",
+   "volume": "40",
+   "issue": "10",
+   "pages": "109393"
   },
   "42688114": {
    "status": "resolved",
@@ -8192,7 +9291,21 @@
    "authors": "Ortega PM, Sabatella L, Manousou P, Arregui A, Ahmed AR",
    "journal": "Diabetes, obesity & metabolism",
    "year": "2026",
-   "doi": "10.1111/dom.71357"
+   "doi": "10.1111/dom.71357",
+   "n_authors": 6,
+   "authors_6": [
+    "Ortega PM",
+    "Sabatella L",
+    "Manousou P",
+    "Arregui A",
+    "Ahmed AR",
+    "Izzi-Engbeaya C"
+   ],
+   "journal_abbr": "Diabetes Obes Metab",
+   "volume": "28",
+   "issue": "12",
+   "pages": "11578-11590",
+   "pmcid": "PMC13731011"
   },
   "42767245": {
    "status": "resolved",
@@ -8200,7 +9313,17 @@
    "authors": "Kratzer W, Binzberger A, Kauschke SG, Dolze F, Werner M",
    "journal": "Ultraschall in der Medizin (Stuttgart, Germany : 1980)",
    "year": "2026",
-   "doi": "10.1055/a-2942-6555"
+   "doi": "10.1055/a-2942-6555",
+   "n_authors": 12,
+   "authors_6": [
+    "Kratzer W",
+    "Binzberger A",
+    "Kauschke SG",
+    "Dolze F",
+    "Werner M",
+    "Barth TFE"
+   ],
+   "journal_abbr": "Ultraschall Med"
   },
   "42824443": {
    "status": "resolved",
@@ -8404,7 +9527,16 @@
    "authors": "Hanley JA, McNeil BJ",
    "journal": "Radiology",
    "year": "1982",
-   "doi": "10.1148/radiology.143.1.7063747"
+   "doi": "10.1148/radiology.143.1.7063747",
+   "n_authors": 2,
+   "authors_6": [
+    "Hanley JA",
+    "McNeil BJ"
+   ],
+   "journal_abbr": "Radiology",
+   "volume": "143",
+   "issue": "1",
+   "pages": "29-36"
   },
   "7501743": {
    "status": "resolved",

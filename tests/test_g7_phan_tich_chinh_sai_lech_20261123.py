@@ -64,9 +64,9 @@ def test_bang_sai_lech_chot_ba_cot_dung_tung_muc_va_khong_khuon_chung():
     assert "xem thiết kế G1" not in b and "Selection bias" not in b
 
 
-def test_chua_chot_so_thi_khuon_theo_thiet_ke_nhu_cu():
+def test_chua_chot_so_thi_khuon_theo_thiet_ke_la_o_cho():
     b = G7.build_bias_control_block([("Selection bias", "Chọn mẫu đại diện")])
-    assert "| Selection bias | Chọn mẫu đại diện |" in b and "Chiều tác động" not in b
+    assert b.startswith("[CẦN") and "Selection bias" in b and "Chọn mẫu đại diện" not in b  # luật 23/12/2026
     assert G7.build_bias_control_block([]).startswith("[CẦN — liệt kê nguồn sai lệch")
 
 
@@ -230,8 +230,8 @@ def test_gop_nhan_mo_hinh_chinh_va_do_nhay_theo_sap():
     dt = {"loai_dac_thu": "gop"}
     sap = {"mo_hinh_gop": "hiệu ứng ngẫu nhiên (REML hoặc DerSimonian–Laird) là chính; hiệu ứng cố định ở độ nhạy"}
     s3 = "\n".join(G7.dung_ket_qua_tu_g6(_g6(_tom_tat_gop()), dac_ta_chinh=dt, sap=sap)["s3"])
-    assert ("RR gộp (hiệu ứng ngẫu nhiên — phân tích chính theo SAP) = 0,6932 (95% CI 0,6404–0,7505); RR gộp (hiệu "
-            "ứng cố định — phân tích độ nhạy theo SAP) = 0,7011") in s3
+    assert ("RR gộp (hiệu ứng ngẫu nhiên — phân tích chính theo SAP) = 0,69 (95% CI 0,64–0,75); RR gộp (hiệu "
+            "ứng cố định — phân tích độ nhạy theo SAP) = 0,70") in s3
     sap_cd = {"mo_hinh_gop": "hiệu ứng ngẫu nhiên ở độ nhạy; hiệu ứng cố định là chính"}
     s3_cd = "\n".join(G7.dung_ket_qua_tu_g6(_g6(_tom_tat_gop()), dac_ta_chinh=dt, sap=sap_cd)["s3"])
     assert "(hiệu ứng ngẫu nhiên — phân tích độ nhạy theo SAP)" in s3_cd
@@ -239,7 +239,7 @@ def test_gop_nhan_mo_hinh_chinh_va_do_nhay_theo_sap():
     # SAP không nói rõ ⇒ không đoán
     s3_mo = "\n".join(G7.dung_ket_qua_tu_g6(_g6(_tom_tat_gop()), dac_ta_chinh=dt,
                                             sap={"mo_hinh_gop": "Random/Fixed effects"})["s3"])
-    assert "RR gộp (hiệu ứng ngẫu nhiên) = 0,6932" in s3_mo and "theo SAP" not in s3_mo
+    assert "RR gộp (hiệu ứng ngẫu nhiên) = 0,69 " in s3_mo and "theo SAP" not in s3_mo
 
 
 def test_khong_kem_hon_hieu_so_nguy_co_la_chinh():

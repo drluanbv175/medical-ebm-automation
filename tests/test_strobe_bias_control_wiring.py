@@ -39,13 +39,15 @@ def test_g1_checkpoint_carries_bias_controls_for_every_design(tmp_path):
         assert [tuple(row) for row in cp["design"]["bias_controls"]] == list(bias_list)
 
 
-def test_build_bias_control_block_renders_full_table_when_present():
+def test_khuon_theo_thiet_ke_chi_la_goi_y_khong_in_nhu_viec_da_lam():
+    """23/12/2026 (đọc bản thảo giả lập như một phản biện): khuôn chung theo thiết kế từng được in thành bảng «biện pháp
+    kiểm soát» — bản thảo khai việc nghiên cứu này chưa chắc đã làm. Nay tên nguồn sai lệch là gợi ý trong ô chờ."""
     bias_list = G1.BIAS_CONTROLS["cross_sectional"]
     out = G7.build_bias_control_block(bias_list)
-    assert "[CẦN" not in out
+    assert out.startswith("[CẦN") and "| " not in out
     for bias, control in bias_list:
         assert bias in out
-        assert control in out
+        assert control not in out
 
 
 def test_build_bias_control_block_falls_back_to_cần_when_absent():

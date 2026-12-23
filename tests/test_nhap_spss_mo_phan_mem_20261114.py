@@ -10,7 +10,6 @@ from __future__ import annotations
 import csv
 import json
 import shutil
-import subprocess
 import sys
 from datetime import datetime
 from pathlib import Path
@@ -271,9 +270,8 @@ def test_mau_sav_that_nhap_lai_khu_hoi(de_tai, tmp_path):
         encoding="utf-8",
         newline="\n",
     )
-    k = subprocess.run([str(SP.tim_spss()), "-I", str(N.TOOLS / "spss_chay_nen.py"), "--cu-phap", str(sps)],
-                       capture_output=True, text=True, check=False)  # fmt: skip
-    assert k.returncode == 0, k.stderr
+    ma, _out, err = SP.chay_spss(SP.tim_spss(), ["--cu-phap", str(sps)], thu_muc=tmp_path)
+    assert ma == 0, err
     assert _nhap(tmp_path, tmp_path / "lan1.sav") == N.MA_OK
     with open(tmp_path / "ra" / "lan1.csv", encoding="utf-8", newline="") as f:
         doc = list(csv.DictReader(f))

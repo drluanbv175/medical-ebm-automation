@@ -215,8 +215,11 @@ def test_mau_so_rct_co_hop_nhan_can_thiep_va_ve_duoc(tmp_path):
     for nh in ("Can thiệp", "Chứng"):
         buoc = [r["buoc"] for r in rct if r["nhanh"] == nh]
         assert buoc == [f"Được phân bổ nhóm {nh.lower()}", "Không nhận can thiệp theo phân bổ",
-                        "Nhận can thiệp theo phân bổ", "Mất theo dõi / ngừng can thiệp", "Đưa vào phân tích"]
-    assert [(r["buoc"], r["loai"], r["nhanh"]) for r in rct] == [(b, lo, nh) for b, _n, lo, nh, _l in SO_RCT]
+                        "Nhận can thiệp theo phân bổ", "Mất theo dõi / ngừng can thiệp", "Loại khỏi phân tích",
+                        "Đưa vào phân tích"]
+        # 23/12/2026: chỉ «Loại khỏi phân tích» trừ vào luồng — người mất theo dõi vẫn ở tập phân tích ý định điều trị
+        assert [r["loai"] for r in rct if r["nhanh"] == nh] == ["chinh", "ghi_nhan", "ghi_nhan", "ghi_nhan", "loai",
+                                                                "chinh"]
     pytest.importorskip("matplotlib")
     import bieu_do_bao_cao as BB
 

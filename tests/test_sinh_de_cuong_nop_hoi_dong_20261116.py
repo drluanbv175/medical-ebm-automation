@@ -169,7 +169,9 @@ def _de_tai(tmp_path: Path, thiet_ke: str = "rct") -> Path:
             },
             "G2": {"icf_waiver_requested": False, "recruitment_mode": "PROSPECTIVE_NEW_PARTICIPANTS"},
             "G3": {"effect_source": "PMID: 11111111 (TRIAL) — tỷ lệ 70% so với 48%",
-                   "p0_source": "PMID: 11111111 — tỷ lệ nhóm chứng 48%", "hypothesis_type": "superiority"},
+                   "p0_source": "PMID: 11111111 — tỷ lệ nhóm chứng 48%", "hypothesis_type": "superiority",
+                   "ket_cuc_phu_khai": [{"ket_cuc": x, "ly_do_khong_phan_tich": "phiếu thử chỉ ghi kết cục chính"}
+                                        for x in ("Thay đổi huyết áp tâm thu tại tháng 6", "Tử vong tim mạch")]},
         },
     }
     (d / "study_meta.json").write_text(json.dumps(meta, ensure_ascii=False), encoding="utf-8", newline="\n")
@@ -741,7 +743,9 @@ def test_g7_cong_thuc_g3_bo_loi_dan_dong_lenh():
     f = ("Two-proportion (rct, RR=1.46 → tỷ lệ biến cố can thiệp≈0.70 vs chứng=0.48). [CẦN — --p0 ở đây là TỶ LỆ BIẾN "
          "CỐ NỀN; dùng --effect-type HR …].")
     s = G7._cong_thuc_g3_sach(f)
-    assert "[CẦN" not in s and "--p0" not in s and s.startswith("công thức so sánh hai tỷ lệ (") and " so với " in s
+    assert "[CẦN" not in s and "--p0" not in s and s.startswith("công thức so sánh hai tỷ lệ (")
+    # 24/12/2026: hai tỷ lệ phải gắn đúng nhóm, viết thành câu («khoảng 0.70 ở nhóm can thiệp và 0.48 ở nhóm chứng»)
+    assert "0.70 ở nhóm can thiệp và 0.48 ở nhóm chứng" in s and "≈" not in s and "→" not in s
     assert G7._cong_thuc_g3_sach("[CẦN CÔNG THỨC CỤ THỂ — chưa có]").startswith("[CẦN")  # chỉ là lời dặn ⇒ giữ
 
 

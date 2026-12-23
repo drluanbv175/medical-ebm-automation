@@ -1,0 +1,85 @@
+{
+ "ghi_chu": "YC-26 / R-31 — Research Governor chạy khi có vấn đề: xác thực → khuyến nghị → bác sĩ xác thực (bác sĩ 23/12/2026). Mỗi đột biến phải bị test bắt.",
+ "dot_bien": [
+  {
+   "ma": "KCV-THU-TU",
+   "chot": "[YC-26] thứ tự ba bước",
+   "tep": "tools/governor_nghien_cuu.py",
+   "cu": "    if kcv.get(\"quy_trinh\") != QUY_TRINH_KHI_CO_VAN_DE:",
+   "moi": "    if not kcv.get(\"quy_trinh\"):",
+   "test": "tests/test_governor_khi_co_van_de_20261223.py"
+  },
+  {
+   "ma": "KCV-LOI-BAC-SI",
+   "chot": "[YC-26] phải có lời bác sĩ",
+   "tep": "tools/governor_nghien_cuu.py",
+   "cu": "    if not str((kcv.get(\"duyet\") or {}).get(\"loi_bac_si\") or \"\").strip():\n        loi.append(\"nhip.khi_co_van_de",
+   "moi": "    if False:\n        loi.append(\"nhip.khi_co_van_de",
+   "test": "tests/test_governor_khi_co_van_de_20261223.py"
+  },
+  {
+   "ma": "KCV-LENH",
+   "chot": "[YC-26] lệnh rà phải ghi trạng thái",
+   "tep": "tools/governor_nghien_cuu.py",
+   "cu": "    if LENH_LUOT not in str(kcv.get(\"lenh\") or \"\"):",
+   "moi": "    if False:",
+   "test": "tests/test_governor_khi_co_van_de_20261223.py"
+  },
+  {
+   "ma": "KCV-HAN",
+   "chot": "[YC-26] hạn tuổi 1–14 ngày",
+   "tep": "tools/governor_nghien_cuu.py",
+   "cu": "or not 1 <= tdn <= 14:\n        loi.append(\"nhip.khi_co_van_de",
+   "moi": "or not 0 <= tdn <= 99:\n        loi.append(\"nhip.khi_co_van_de",
+   "test": "tests/test_governor_khi_co_van_de_20261223.py"
+  },
+  {
+   "ma": "KCV-LICH-QUAY-LAI",
+   "chot": "[YC-26] tác vụ đã bỏ không quay lại sổ lịch",
+   "tep": "tools/governor_nghien_cuu.py",
+   "cu": "        if tv in con:",
+   "moi": "        if False:",
+   "test": "tests/test_governor_khi_co_van_de_20261223.py"
+  },
+  {
+   "ma": "KCV-THIEU-PHONG",
+   "chot": "[YC-26] thiếu công cụ phóng là lỗi",
+   "tep": "tools/governor_nghien_cuu.py",
+   "cu": "    if ma is None:\n        loi.append(f\"không có công cụ phóng",
+   "moi": "    if False:\n        loi.append(f\"không có công cụ phóng",
+   "test": "tests/test_governor_khi_co_van_de_20261223.py"
+  },
+  {
+   "ma": "KCV-PHONG-SAI-LENH",
+   "chot": "[YC-26] công cụ phóng chạy đúng lệnh rà",
+   "tep": "tools/governor_nghien_cuu.py",
+   "cu": "    if '\"governor_nghien_cuu.py\"' not in ma or '\"luot\", \"--ghi\"' not in ma:",
+   "moi": "    if \"governor_nghien_cuu.py\" not in ma:",
+   "test": "tests/test_governor_khi_co_van_de_20261223.py"
+  },
+  {
+   "ma": "KCV-TU-THI-CONG",
+   "chot": "[YC-26] công cụ phóng không tự thi công",
+   "tep": "tools/governor_nghien_cuu.py",
+   "cu": "    if '\"tu-thi-cong\"' in ma:",
+   "moi": "    if False:",
+   "test": "tests/test_governor_khi_co_van_de_20261223.py"
+  },
+  {
+   "ma": "KCV-VANG-GOC",
+   "chot": "[YC-26] vắng repo gốc là chưa đo",
+   "tep": "tools/governor_nghien_cuu.py",
+   "cu": "        chua_do.append(\"sổ lịch nền (sync/lich-nen-ky-vong.json) vắng",
+   "moi": "        str(\"sổ lịch nền (sync/lich-nen-ky-vong.json) vắng",
+   "test": "tests/test_governor_khi_co_van_de_20261223.py"
+  },
+  {
+   "ma": "KCV-TTC-KICH-HOAT",
+   "chot": "[YC-26] tự thi công chờ bác sĩ xác thực",
+   "tep": "tools/governor_nghien_cuu.py",
+   "cu": "            if ttc.get(\"kich_hoat\") != \"bac_si_xac_thuc\":",
+   "moi": "            if False:",
+   "test": "tests/test_governor_khi_co_van_de_20261223.py"
+  }
+ ]
+}

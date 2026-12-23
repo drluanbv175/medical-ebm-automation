@@ -1,0 +1,181 @@
+{
+  "ghi_chu": "24/12/2026 — soi hình của mười một loại đề tài giả lập và đọc bài hỗn hợp như một phản biện: hình phải nói đúng số và đúng điểm cắt đã định, bài hỗn hợp phải có bảng tích hợp như đã hứa; mỗi lúc một lượt SPSS; mô hình dự báo Cox báo sớm từ kế hoạch phân tích.",
+  "dot_bien": [
+    {
+      "ma": "HBB-ROC",
+      "chot": "[Hình, bài hỗn hợp, SPSS 24/12] đường ROC vẽ bậc thang, trái AUC in trên hình",
+      "tep": "tools/bieu_do_chan_doan.py",
+      "cu": "ax.plot(r[\"fpr\"], r[\"tpr\"], color=mau",
+      "moi": "ax.step(r[\"fpr\"], r[\"tpr\"], where=\"post\", color=mau",
+      "test": "tests/test_hinh_bai_bao_nhu_phan_bien_20261224.py::test_dien_tich_duoi_duong_roc_da_ve_bang_auc_in_tren_hinh"
+    },
+    {
+      "ma": "HBB-CAT",
+      "chot": "[Hình, bài hỗn hợp, SPSS 24/12] hình ROC đánh dấu điểm Youden thay điểm cắt SAP định trước",
+      "tep": "tools/hinh_g6.py",
+      "cu": "ngon_ngu=ngon_ngu, diem_cat=ng)",
+      "moi": "ngon_ngu=ngon_ngu)",
+      "test": "tests/test_hinh_bai_bao_nhu_phan_bien_20261224.py::test_sinh_hinh_dua_diem_cat_cua_sap_va_ten_nhanh_vao_ham_ve"
+    },
+    {
+      "ma": "HBB-LUONG",
+      "chot": "[Hình, bài hỗn hợp, SPSS 24/12] sơ đồ luồng in ghi chú nội bộ",
+      "tep": "tools/bieu_do_bao_cao.py",
+      "cu": "    kq = {\"loai\": \"so_do_luong\", \"chuan\": chuan,",
+      "moi": "    ax.text(0.1, 0.15, chuan)\n    kq = {\"loai\": \"so_do_luong\", \"chuan\": chuan,",
+      "test": "tests/test_hinh_bai_bao_nhu_phan_bien_20261224.py::test_so_do_luong_khong_in_ghi_chu_noi_bo_nhung_van_ghi_o_tep_so_lieu"
+    },
+    {
+      "ma": "HBB-ROB",
+      "chot": "[Hình, bài hỗn hợp, SPSS 24/12] chú giải bảng nguy cơ sai lệch đè tên trục",
+      "tep": "tools/bieu_do_bao_cao.py",
+      "cu": "ScaledTranslation(0, -0.48,",
+      "moi": "ScaledTranslation(0, -0.05,",
+      "test": "tests/test_hinh_bai_bao_nhu_phan_bien_20261224.py::test_rob_mot_mien_chu_giai_khong_de_ten_truc_va_khong_lap_ten_cong_cu"
+    },
+    {
+      "ma": "HBB-OR",
+      "chot": "[Hình, bài hỗn hợp, SPSS 24/12] tỷ số chênh thô đứng cạnh nguy cơ tương đối của cùng phân tích",
+      "tep": "tools/hinh_g6.py",
+      "cu": "or (d[\"bien\"], d[\"muc\"]) not in co_rr]",
+      "moi": "or co_rr]",
+      "test": "tests/test_hinh_bai_bao_nhu_phan_bien_20261224.py::test_or_tho_bi_bo_khi_cung_phan_tich_da_co_rr"
+    },
+    {
+      "ma": "HBB-THIEU",
+      "chot": "[Hình, bài hỗn hợp, SPSS 24/12] không ô nào thiếu vẫn vẽ hình trống",
+      "tep": "tools/hinh_g6.py",
+      "cu": "if not df[can].isna().to_numpy().any():",
+      "moi": "if df.empty:",
+      "test": "tests/test_hinh_bai_bao_nhu_phan_bien_20261224.py::test_khong_o_nao_thieu_thi_khong_ve_hinh_trong"
+    },
+    {
+      "ma": "HBB-TIEN",
+      "chot": "[Hình, bài hỗn hợp, SPSS 24/12] số tiền trên hình không tách nghìn",
+      "tep": "tools/bieu_do_chung.py",
+      "cu": "if abs(v) >= 10_000 and float(v).is_integer():",
+      "moi": "if abs(v) >= 1e30:",
+      "test": "tests/test_hinh_bai_bao_nhu_phan_bien_20261224.py::test_so_tien_co_dau_tach_nghin"
+    },
+    {
+      "ma": "HBB-NHAN",
+      "chot": "[Hình, bài hỗn hợp, SPSS 24/12] tên phân tích dài lấn sang khung hình",
+      "tep": "tools/bieu_do_hoi_quy.py",
+      "cu": "rong_trai = max(rong_trai, (rong_that",
+      "moi": "rong_trai = max(rong_trai, 0 * (rong_that",
+      "test": "tests/test_hinh_bai_bao_nhu_phan_bien_20261224.py::test_ten_phan_tich_dai_khong_bi_cat_va_khong_lan_sang_khung_hinh"
+    },
+    {
+      "ma": "BHH-SO",
+      "chot": "[Hình, bài hỗn hợp, SPSS 24/12] số bảng tích hợp không đối chiếu G6",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "lech = so_ngoai_g6(out_dir, dl) if dl else []",
+      "moi": "lech = []",
+      "test": "tests/test_bai_hon_hop_nhu_phan_bien_20261224.py::test_o_sai_hoac_thieu_thi_de_o_can_khong_dung_thay"
+    },
+    {
+      "ma": "BHH-BANG",
+      "chot": "[Hình, bài hỗn hợp, SPSS 24/12] bản thảo hỗn hợp không có bảng tích hợp",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "ra[\"ket_qua\"] += bang_tich_hop_g7(out_dir, meta, kq)",
+      "moi": "ra[\"ket_qua\"] += []",
+      "test": "tests/test_bai_hon_hop_nhu_phan_bien_20261224.py::test_khoi_g7_co_bang_o_ket_qua_va_dong_tom_tat"
+    },
+    {
+      "ma": "BHH-TOM",
+      "chot": "[Hình, bài hỗn hợp, SPSS 24/12] Tóm tắt bài hỗn hợp bỏ quên cấu phần định tính",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "ra[\"tom_tat\"] += [_tom_tat_hon_hop_g7(meta, kq, bool(che)), \"\"]",
+      "moi": "ra[\"tom_tat\"] += []",
+      "test": "tests/test_bai_hon_hop_nhu_phan_bien_20261224.py::test_khoi_g7_co_bang_o_ket_qua_va_dong_tom_tat"
+    },
+    {
+      "ma": "BHH-Q6",
+      "chot": "[Hình, bài hỗn hợp, SPSS 24/12] cổng không bắt bài hứa bảng tích hợp mà không có",
+      "tep": "tools/quet_dien_sai_kieu.py",
+      "cu": "if m and not _BANG_TICH_HOP.search(van):",
+      "moi": "if m and not van:",
+      "test": "tests/test_bai_hon_hop_nhu_phan_bien_20261224.py::test_q6_bai_hon_hop"
+    },
+    {
+      "ma": "BHH-KL",
+      "chot": "[Hình, bài hỗn hợp, SPSS 24/12] cổng không bắt kết luận bỏ quên cấu phần định tính",
+      "tep": "tools/quet_dien_sai_kieu.py",
+      "cu": "and not _NHAC_DINH_TINH.search(k[1]):",
+      "moi": "and not k[1]:",
+      "test": "tests/test_bai_hon_hop_nhu_phan_bien_20261224.py::test_q6_bai_hon_hop"
+    },
+    {
+      "ma": "SPS-LUOT",
+      "chot": "[Hình, bài hỗn hợp, SPSS 24/12] nhiều lượt SPSS chạy cùng lúc",
+      "tep": "tools/cau_noi_spss.py",
+      "cu": "with mot_luot_spss() as duoc:",
+      "moi": "with contextlib.nullcontext(True) as duoc:",
+      "test": "tests/test_spss_mot_luot_20261224.py::test_chay_spss_giu_khoa_suot_luot_chay"
+    },
+    {
+      "ma": "SPS-GIA",
+      "chot": "[Hình, bài hỗn hợp, SPSS 24/12] bản đóng vai SPSS phải chờ khoá của lượt SPSS thật",
+      "tep": "tools/cau_noi_spss.py",
+      "cu": "    if Path(py) not in ung_vien_python_spss():",
+      "moi": "    if False:",
+      "test": "tests/test_spss_mot_luot_20261224.py::test_ban_dong_vai_khong_phai_spss_thi_khong_xep_hang"
+    },
+    {
+      "ma": "SPS-CUA",
+      "chot": "[Hình, bài hỗn hợp, SPSS 24/12] công cụ gọi SPSS ngoài khoá từng lượt",
+      "tep": "tools/gia_lap_tron_vong.py",
+      "cu": "            ma, out, err = SP.chay_python_spss(SP.tim_spss(), [str(tam / \"nhap.py\"), str(tam / \"mau.sav\"),",
+      "moi": "            ma, out, err = subprocess.run(SP.tim_spss(), [str(tam / \"nhap.py\"), str(tam / \"mau.sav\"),",
+      "test": "tests/test_spss_mot_luot_20261224.py::test_khong_cong_cu_nao_goi_spss_ngoai_khoa"
+    },
+    {
+      "ma": "SPS-SOT",
+      "chot": "[Hình, bài hỗn hợp, SPSS 24/12] lõi SPSS treo sống sang lượt sau",
+      "tep": "tools/cau_noi_spss.py",
+      "cu": "        os.killpg(p.pid, signal.SIGKILL)",
+      "moi": "        time.sleep(0)",
+      "test": "tests/test_spss_mot_luot_20261224.py::test_loi_con_sot_bo_qua_sigterm_van_bi_dung"
+    },
+    {
+      "ma": "NPV-COX",
+      "chot": "[Hình, bài hỗn hợp, SPSS 24/12] SAP khai mô hình dự báo Cox không được báo sớm",
+      "tep": "tools/hop_dong_sap.py",
+      "cu": "co[\"du_bao_song_con\"] = bool(",
+      "moi": "co[\"du_bao_song_con\"] = False and bool(",
+      "test": "tests/test_ngoai_pham_vi_g6_20261206.py::test_do_dung_tung_phuong_phap"
+    },
+    {
+      "ma": "BLG-THI-DIEM",
+      "chot": "[Bàn luận giả lập, bệnh đích 24/12] lời bàn luận mẫu mất một mục CONSORT Pilot",
+      "tep": "tools/gia_lap_bien_the_kho.py",
+      "cu": "áp dụng lại được cho thử nghiệm xác định",
+      "moi": "dùng cho thử nghiệm sau",
+      "test": "tests/test_ban_luan_gia_lap_du_muc_20261224.py::test_moi_kich_ban_du_muc_chuan_o_ban_luan_va_ket_luan"
+    },
+    {
+      "ma": "BLG-CAI-TIEN",
+      "chot": "[Bàn luận giả lập, bệnh đích 24/12] lời bàn luận mẫu mất một mục SQUIRE",
+      "tep": "tools/gia_lap_bien_the_kho.py",
+      "cu": "Can thiệp cải tiến đi cùng thay đổi của tỷ lệ kiểm soát ngay từ\"",
+      "moi": "Tỷ lệ kiểm soát khác đi ngay từ\"",
+      "test": "tests/test_ban_luan_gia_lap_du_muc_20261224.py::test_moi_kich_ban_du_muc_chuan_o_ban_luan_va_ket_luan"
+    },
+    {
+      "ma": "CDN-BENH-DICH",
+      "chot": "[Bàn luận giả lập, bệnh đích 24/12] bài chẩn đoán hỏi lại bệnh đích ở mục kết cục",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "                + ([] if design_code == \"diagnostic\" else [",
+      "moi": "                + ([] if design_code == \"\" else [",
+      "test": "tests/test_bai_dinh_tinh_gop_chan_doan_nhu_phan_bien_20261224.py::test_benh_dich_neu_mot_lan_o_muc_xet_nghiem"
+    },
+    {
+      "ma": "CDN-CAN",
+      "chot": "[Bàn luận giả lập, bệnh đích 24/12] bài chẩn đoán vắng bệnh đích mà không hỏi",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "    if design_code == \"diagnostic\" and not _gia_tri_chot(g1.get(\"target_condition\")):",
+      "moi": "    if False:",
+      "test": "tests/test_bai_dinh_tinh_gop_chan_doan_nhu_phan_bien_20261224.py::test_benh_dich_neu_mot_lan_o_muc_xet_nghiem"
+    }
+  ]
+}

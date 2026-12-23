@@ -896,7 +896,7 @@ def lam_tom_tat(args, c: dict, kq: dict, ma_r: int, loi_r: str, chay_bang: str) 
            "mo_hinh": {"cau_truc": mh["cau_truc"], "duong_dan": mh["duong_dan"], "plspredict": mh["plspredict"]},
            "thong_ke_tap": dac["thong_ke_tap"], "seminr": s or None, "danh_gia": dg,
            "q2_predict_csem": q2, "ghi_chu_q2": KHAC_DINH_NGHIA_Q2 if q2 else None,
-           "trinh_bay_md": trinh_bay_ket_qua(dg, q2, kc),
+           "trinh_bay_md": trinh_bay_ket_qua(dg, q2, kc, mh["cau_truc"]),
            "phien_ban": {"r": kq.get("phien_ban_r"), **(kq.get("goi") or {})}, "chay_bang": chay_bang,
            "nguong": NGUONG if mh["nguong_sap"] else None,
            "nguon": {k: {"trich": t, "doi": d} for k, (t, d) in NGUON.items()}, "xac_minh_nguon": XAC_MINH_NGUON,
@@ -928,15 +928,18 @@ def lam_tom_tat(args, c: dict, kq: dict, ma_r: int, loi_r: str, chay_bang: str) 
     return tom, kc, ma
 
 
-def trinh_bay_ket_qua(dg: dict | None, q2: dict | None, kc: dict) -> list[str]:
+def trinh_bay_ket_qua(dg: dict | None, q2: dict | None, kc: dict, cau_truc: list | None = None) -> list[str]:
     """Dòng Markdown trình bày Kết quả PLS-SEM theo thứ tự Hair và cộng sự 2019 (mô hình đo lường trước, cấu trúc sau)
     — số in bằng `so3` (đúng cách `run_g7_auto.hien_so_g6` in giá trị: dấu phẩy thập phân, tối đa 4 chữ số lẻ).
     G6 dựng MỘT lần, ghi vào tóm tắt; G7 CHÉP NGUYÊN VĂN các dòng này sau khi đối chiếu từng số ở hàng dữ liệu với
-    giá trị tính của tóm tắt (`run_g7_auto._khoi_pls_sem_g6`) — không làm tròn/tính lại ở G7."""
+    giá trị tính của tóm tắt (`run_g7_auto._khoi_pls_sem_g6`) — không làm tròn/tính lại ở G7. `cau_truc` (mô hình của
+    SAP, 23/12/2026): chú giải mã cấu trúc in trong bảng (GT, NT…) — thiếu thì người đọc không hiểu bảng."""
     if not dg:
         return []
     L = [f"Trình bày theo Hair và cộng sự 2019 ({trich('hair2019')}): mô hình đo lường trước, mô hình cấu trúc sau; "
          "KTC là KTC phân vị bootstrap.", ""]
+    if ten := [f"{c['ma']}: {c['ten']}" for c in cau_truc or [] if c.get("ma") and c.get("ten")]:
+        L += [f"Chữ viết tắt trong các bảng: {'; '.join(ten)}.", ""]
     ket = [x for x in dg["do_luong_ket_qua"] if not x.get("tong_hop")]
     tong = {x["cau_truc"]: x for x in dg["do_luong_ket_qua"] if x.get("tong_hop")}
     if ket:
@@ -964,11 +967,12 @@ def trinh_bay_ket_qua(dg: dict | None, q2: dict | None, kc: dict) -> list[str]:
         L.append("")
     L += ["**Mô hình cấu trúc** — β: hệ số đường dẫn, ước lượng hiệu chỉnh cho các cấu trúc tiền tố còn lại của cùng "
           "cấu trúc nội sinh (KTC 95% bootstrap phân vị); r: tương quan thô, chưa hiệu chỉnh, giữa điểm hai cấu trúc "
-          "(KTC 95% theo biến đổi Fisher z)", "",
+          "(KTC 95% theo biến đổi Fisher z)", "", "*Hệ số đường dẫn của mô hình cấu trúc*", "",
           "| Đường dẫn | r thô (KTC 95%) | β hiệu chỉnh (KTC 95%) | f² | VIF |", "|---|---|---|---|---|"]
     L += [f"| {x['duong_dan'].replace(' -> ', ' → ')} | {so3(x.get('r_tho'))} ({ktc3(x.get('ktc_r_tho'))}) | "
           f"{so3(x['he_so'])} ({ktc3(x['ktc'])}) | {so3(x['f2'])} | {so3(x['vif'])} |" for x in dg["cau_truc"]]
-    L += ["", "| Cấu trúc nội sinh | R² | R² hiệu chỉnh |", "|---|---|---|"]
+    L += ["", "*Phần phương sai được giải thích (R²) của các cấu trúc nội sinh*", "",
+          "| Cấu trúc nội sinh | R² | R² hiệu chỉnh |", "|---|---|---|"]
     da = set()
     for x in dg["cau_truc"]:
         if x["noi_sinh"] not in da:

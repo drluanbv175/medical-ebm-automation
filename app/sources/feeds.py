@@ -27,7 +27,8 @@ class FeedConfig:
     # ── LANE guideline (20/09/2026, xem app/sources/guideline_lanes.py) ──
     # mode: "rss" | "crossref" (bài mới nhất theo ISSN) | "crossref_title" (khuyến cáo của hiệp hội trên tạp chí của
     # họ; `issn` có thể là NHIỀU ISSN ngăn bằng "|", kèm `title_query` + `title_regex`) | "europepmc" (`epmc_query`) |
-    # "who_iris" (OAI-PMH) | "who_hub" / "who_don" (API www.who.int — đường thay khi VPN bật) | "kcb_vn".
+    # "who_iris" (OAI-PMH) | "who_hub" / "who_don" (API www.who.int — đường thay khi VPN bật) | "kcb_vn" |
+    # "byt_lvn" (quyết định của Bộ Y tế ban hành hướng dẫn, tìm qua sơ đồ trang của luatvietnam.vn).
     # An toàn thuốc (22/12/2026, xem app/sources/safety_lanes.py): "ema_dhpc" (báo cáo JSON của EMA) | "fda_dsc" |
     # "cgd_vn" (thu hồi, cảnh báo của Cục Quản lý Dược do Trung tâm DI&ADR Quốc gia đăng).
     title_query: str | None = None
@@ -330,6 +331,9 @@ GUIDELINE_LANES: list[FeedConfig] = [
                mode="who_don", clinical_area="Nhiễm khuẩn", window_days=60),
     FeedConfig(id="kcb_vn", name="Bộ Y tế VN — Hướng dẫn chẩn đoán, điều trị (kcb.vn)", url="https://kcb.vn/phac-do",
                org="Bộ Y tế VN", kind="guideline", mode="kcb_vn"),
+    FeedConfig(id="byt_lvn", name="Bộ Y tế VN — quyết định ban hành hướng dẫn (qua luatvietnam.vn)",
+               url="https://luatvietnam.vn/sitemap.xml", org="Bộ Y tế VN", kind="guideline", mode="byt_lvn",
+               window_days=120, cap_results=50),
     # RSS trực tiếp của hiệp hội/tổ chức (đo 20/09/2026: HTTP 200, có mục thật)
     FeedConfig(id="gold_copd", name="GOLD — Global Initiative for COPD", url="https://goldcopd.org/feed/", org="GOLD",
                kind="guideline", clinical_area="Hô hấp"),

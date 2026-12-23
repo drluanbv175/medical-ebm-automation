@@ -444,6 +444,9 @@ _NGOAI_PHAM_VI_SCRIPT = {
                          r"|\bbayesmeta\s*\(|\bpm\.sample\s*\("),),
     # 08/12/2026: thử nghiệm một nhánh > 2 giai đoạn — gsDesign::gsBinomialExact (biên nhị thức chính xác nhiều giai
     # đoạn) hoặc gói ph2mult; bộ máy mot_nhanh chỉ suy luận 1–2 giai đoạn (Koyama & Chen 2008, PMID 17960777)
+    # 24/12/2026: mô hình dự báo Cox — phải có cả mô hình và thẩm định nội bộ (độ phân biệt, độ hiệu chuẩn)
+    "du_bao_song_con": (re.compile(r"\b(?:cph|coxph)\s*\("),
+                        re.compile(r"\b(?:validate|calibrate|Score|val\.surv|pec)\s*\(")),
     "mot_nhanh_nhieu_giai_doan": (re.compile(r"\bgsBinomialExact\s*\(|\bph2mult\w*\s*\("),),
     # 17/12/2026 (ca–thuần tập, loại 8/23) — khớp gợi ý `hop_dong_sap.GOI_Y_NGOAI_PHAM_VI`: tiểu thuần tập phân tầng
     # ⇒ survival::cch(…, stratum = …) (Borgan 2000) hoặc survey::twophase(strata = …) rồi svycoxph; nguy cơ cạnh tranh
@@ -1201,6 +1204,9 @@ def evaluate_study(study: str, out_dir: Path | None = None, write: bool = True,
     ngoai = sorted({(ten, tep) for ten, nhan, tep in nhom_con
                     if ten not in sap7 and not (ten == "age" and "tuoi" in sap7) and not nhan})
     co_nhan = sorted({ten for ten, nhan, _ in nhom_con if nhan and ten not in sap7})
+    # 23/12/2026: SAP §7 hứa so sánh ước lượng giữa các phân nhóm ⇒ chỉ mục phải có phép so sánh, đúng số tính lại
+    pn_dat, pn_chu = (True, "") if loi_hop_dong else _so_sanh_phan_nhom(thu_muc, hop_dong)
+    pn_chu = f"; {pn_chu}" if pn_chu else ""
     if loi_hop_dong:
         add("G6-AUTO-05", None, "chưa đối chiếu được nhóm con SAP §7 — hợp đồng SAP máy đọc không dùng được")
         trang_thai = _DRAFT
@@ -1208,13 +1214,16 @@ def evaluate_study(study: str, out_dir: Path | None = None, write: bool = True,
         add("G6-AUTO-05", False,
             f"script phân tích nhóm con NGOÀI SAP §7 mà không dán nhãn post-hoc cùng khối: "
             f"{[f'{t} ({f})' for t, f in ngoai][:4]} — HARKing", True)
+    elif not pn_dat:
+        add("G6-AUTO-05", False, pn_chu[2:], True)
+        trang_thai = _DRAFT
     elif co_nhan:
         add("G6-AUTO-05", True, f"{len(co_nhan)} nhóm con ngoài SAP nhưng ĐÃ dán nhãn post-hoc cùng khối "
-                                "— hợp lệ, phải giữ nhãn tới tận bản thảo")
+                                f"— hợp lệ, phải giữ nhãn tới tận bản thảo{pn_chu}")
     else:
         add("G6-AUTO-05", True,
-            f"nhóm con trong script ({len({t for t, _, _ in nhom_con})}) đều thuộc SAP §7" if nhom_con
-            else "script không có phân tích nhóm con — khớp khi SAP §7 trống")
+            (f"nhóm con trong script ({len({t for t, _, _ in nhom_con})}) đều thuộc SAP §7" if nhom_con
+             else "script không có phân tích nhóm con — khớp khi SAP §7 trống") + pn_chu)
 
     # ── G6-AUTO-06: kỷ luật DATA LOCK khi ĐÃ có kết quả chạy thật ───────────
     # VÁ 04/10/2026 (G6-06): mốc khoá lấy từ DATA_LOCK_manifest (LOCKED_FOR_ANALYSIS + locked_at) và chữ ký G5 thật —
@@ -1556,9 +1565,14 @@ def _cham_chay_tron_sap(thu_muc: Path, add, trang_thai: str, co_ket_qua: bool) -
             continue
         if tt not in TRANG_THAI_XONG:
             nhom.setdefault(str(tt), []).append(f"{pid} ({pt.get('vai')}, {pt.get('sap_muc') or '?'})")
+        else:  # 23/12/2026: SAP định gán đa trị mà lượt chạy chỉ ra được ca đầy đủ ⇒ chưa làm đúng SAP
+            mi = ((theo_id[pid].get("uoc_luong") or {}).get("mi_khong_chay") or "").strip()
+            if mi:
+                nhom.setdefault("MI_KHONG_CHAY", []).append(f"{pid} ({mi[:120]})")
     ten = {"CHUA_CHAY": "chưa có trong lượt chạy (lượt --chi?)", "LOI": "chạy LỖI",
            "CHUA_TU_DONG": "chờ thống kê viên làm tay — chưa có kết quả máy đọc",
            "THIEU_BANG_CHUNG": "thiếu bằng chứng thủ tục định tính",
+           "MI_KHONG_CHAY": "SAP định gán đa trị nhưng bộ gán không chạy được, chỉ có ước lượng ca đầy đủ",
            CS6.KHONG_CHAY_THEO_SAP: "ghi «không chạy theo SAP» mà không đủ căn cứ"}
     van_de += [f"{len(v)} phân tích {ten.get(t, f'trạng thái {t}')}: {', '.join(v[:4])}" for t, v in nhom.items()]
     if thieu_khai:
@@ -1619,6 +1633,22 @@ def _cham_tai_chay(thu_muc: Path, add, trang_thai: str) -> str:
     dat, chan, chi_tiet = TC.cham_bien_nhan(thu_muc)
     add("G6-AUTO-17", dat, chi_tiet, chan)
     return trang_thai if dat is True else _DRAFT
+
+
+def _so_sanh_phan_nhom(thu_muc: Path, hop_dong: dict | None) -> tuple[bool, str]:
+    """(đạt, chi tiết) của phép so sánh ước lượng giữa các phân nhóm SAP §7 — tính lại bằng ĐÚNG `SPN.khoi`. Chưa có chỉ
+    mục (SAP chưa chạy) ⇒ không áp dụng; đọc hỏng ⇒ không đạt."""
+    import chay_sap_g6 as CS6  # noqa: PLC0415 — import lười (chay_sap_g6 import lười cổng này)
+
+    cm_p = thu_muc / CS6.TEP_KQ_JSON
+    if not cm_p.is_file():
+        return True, ""
+    try:
+        cm = json.loads(cm_p.read_text(encoding="utf-8"))
+        ds = [pt for pt in CS6.doc_dac_ta(thu_muc).get("phan_tich") or [] if isinstance(pt, dict)]
+    except Exception as exc:  # noqa: BLE001 — không đọc được chỉ mục/đặc tả ≠ đạt
+        return False, f"không đọc được chỉ mục/đặc tả ({type(exc).__name__}) — chưa đo được so sánh phân nhóm SAP §7"
+    return CS6.SPN.cham(hop_dong, ds, cm if isinstance(cm, dict) else {})
 
 
 def _cham_da_so_sanh(thu_muc: Path, add, trang_thai: str, hop_dong: dict | None) -> str:

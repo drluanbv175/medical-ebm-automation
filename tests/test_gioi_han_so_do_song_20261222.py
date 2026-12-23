@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """CÂU GIỚI HẠN ĐỌC SỐ TỪ MÃ (22/12/2026) — hệ không được tự khai thiếu giới hạn của chính nó.
 
-Đo 22/12/2026: `hop_dong_sap.NGOAI_PHAM_VI` có 34 phương pháp máy không tự chạy, còn YC-06/YC-14 ở
+Đo 22/12/2026: `hop_dong_sap.NGOAI_PHAM_VI` có 34 phương pháp máy không tự chạy (24/12/2026: 35), còn YC-06/YC-14 ở
 `config/yeu_cau_hoan_thien.json` gõ tay «18 phương pháp …» — đúng tới 13/12, cũ từ 17/12 (thêm loại 8–13/23) mà mục
 vẫn «đạt». Chốt giữ:
   • ô `{so_ngoai_pham_vi}` ⇒ số đọc thẳng từ danh sách của repo đang đo;

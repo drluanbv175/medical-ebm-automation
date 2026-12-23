@@ -1062,6 +1062,12 @@ def _truc_muc_tieu(meta: Dict[str, Any], sap_text: str) -> Optional[Dict[str, An
     if not ob or not sap_text:
         return None
     ten = "Mục tiêu (G1) ↔ phân tích (SAP)"
+    # 24/12/2026: mô hình dự báo — số yếu tố ứng viên G1 khác số biến SAP §5 mà không nói cách chọn
+    du_bao = HD.kiem_yeu_to_du_bao(_nd_sap(sap_text), meta)
+    if du_bao:
+        return _ket("muc_tieu_phan_tich", ten, [{"cong": "G1", "noi": "candidate_predictors",
+                                                 "gia_tri": _gp(meta, "G1").get("candidate_predictors")}],
+                    MUC_LECH_MEM, "; ".join(du_bao))
     thieu = []
     for o in ob:
         m = re.match(r"\s*(MT\s*\d+)", str(o))

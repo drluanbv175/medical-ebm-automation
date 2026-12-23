@@ -290,8 +290,16 @@ def _q2(s: str, dau_bang: Sequence[str] = ()) -> Optional[str]:
     return None
 
 
+#: 24/12/2026 (bài dự báo dừng ở G7): TRIPOD+AI 2024 mục 22 đòi công bố hệ số đủ để người đọc tính lại nguy cơ — hệ số
+#: của biến thang lớn («0,0003305» cho NT-proBNP) cần nhiều chữ số lẻ; vẫn báo khi quá bốn chữ số có nghĩa
+_HE_SO_MO_HINH_RE = re.compile(r"^\W*Hệ số hồi quy đầy đủ của mô hình\b")
+
+
 def _q3(s: str) -> Optional[str]:
+    he_so = bool(_HE_SO_MO_HINH_RE.match(unicodedata.normalize("NFC", s)))
     for m in _THAP_PHAN_DAI_RE.finditer(s):
+        if he_so and len(re.sub(r"[.,]", "", m.group(0)).lstrip("0")) <= 4:
+            continue
         if not _la_tham_chieu(s[max(0, m.start() - 40):m.start()]):  # «tiền tố DOI 10.59354» là số hiệu
             return f"số thập phân chưa làm tròn «{m.group(0)}»"
     return None
@@ -471,6 +479,106 @@ def _q5(s: str) -> Optional[str]:
     return None
 
 
+#: (tên việc, dấu vết đã làm và có số trong bài, câu nói chưa làm) — 24/12/2026: bài gộp in kiểm định Egger, Q giữa
+#: phân nhóm và bảng GRADE, rồi Bàn luận viết «chưa đánh giá sai lệch công bố», «chưa phân nhóm theo thuốc»,
+#: «hướng tiếp: đánh giá mức chắc chắn GRADE»
+_MAU_THUAN = (
+    ("sai lệch công bố", re.compile(r"hệ số bất đối xứng\s*=\s*[-−]?\d"),
+     re.compile(r"chưa (?:được )?(?:đánh giá|kiểm định|khảo sát|xét)(?: được)? (?:sai lệch|thiên lệch|sai số) công bố"
+                r"|cần (?:thêm )?đánh giá (?:sai lệch|thiên lệch) công bố", re.IGNORECASE)),
+    ("phân nhóm", re.compile(r"Khác biệt giữa các phân nhóm: Q\s*=\s*\d|p tương tác\s*[=<]\s*[<\d]"),
+     re.compile(r"chưa (?:được )?(?:phân tích )?(?:phân nhóm|dưới nhóm)(?: theo (?P<theo>[^.,;()\n]{2,60}))?"
+                r"|không kiểm định tương tác|không (?:làm|thực hiện) phân tích (?:phân nhóm|dưới nhóm)",
+                re.IGNORECASE)),
+    ("mức chắc chắn GRADE",
+     re.compile(r"^\|.*\|[ \t]*(?:Cao|Trung bình|Thấp|Rất thấp)[ \t]*\|[ \t]*$", re.MULTILINE),
+     re.compile(r"chưa (?:được )?(?:đánh giá|xếp)[^.;\n]{0,40}GRADE|[Hh]ướng tiếp[^.\n]{0,160}(?:đánh giá|xếp)"
+                r"[^.\n]{0,30}GRADE|cần (?:thêm )?(?:đánh giá|xếp)[^.\n]{0,60}GRADE")),
+)
+_DAU_BANG_GRADE = re.compile(r"^\|.*Mức chắc chắn \(GRADE\)", re.MULTILINE)
+#: biến phân nhóm bài đã báo cáo («… phân nhóm theo `thuoc` …»)
+_PHAN_NHOM_DA_BAO_CAO = re.compile(r"phân nhóm theo `([^`\n]+)`", re.IGNORECASE)
+
+
+def _khong_dau(s: str) -> str:
+    s = unicodedata.normalize("NFD", s.lower().replace("đ", "d").replace("_", " "))
+    return re.sub(r"\s+", " ", "".join(c for c in s if not unicodedata.combining(c))).strip()
+
+
+#: McHugh 2012 (PMID 23092060): kappa dưới 0,60 là chưa đủ thống nhất giữa hai người
+KAPPA_TOI_THIEU = 0.60
+_KAPPA_MA_HOA = re.compile(r"mã hoá giữa hai người[^\n]{0,40}?kappa Cohen\s*=\s*([-−]?\d+[.,]\d+)")
+_MUC_HAN_CHE = re.compile(r"^\*\*(?:§\d+ )?Hạn chế[^\n]*?\*\*(.*?)(?=^\*\*[^*\n]+\*\*|^## |\Z)",
+                          re.MULTILINE | re.DOTALL)
+_NOI_THONG_NHAT = re.compile(r"thống nhất|kappa|bất đồng|đồng thuận", re.IGNORECASE)
+_NHAC_PHU_LUC = re.compile(r"\b(?:Phụ lục [A-Z0-9]{1,2}|(?:ở|trong) phụ lục)\b"
+                          r"(?! (?:của|số|trực tuyến|kèm theo|ban hành|Thông tư|Nghị định|Luật|TT|NĐ))")
+_LA_BAN_THAO = re.compile(r"^## .*BÀN LUẬN", re.MULTILINE)
+_LA_HON_HOP = re.compile(r"Thiết kế hỗn hợp định lượng – định tính")
+_HUA_BANG_TICH_HOP = re.compile(r"bằng bảng tích hợp|\(joint display\)", re.IGNORECASE)
+_BANG_TICH_HOP = re.compile(r"^\|\s*Nội dung tích hợp\s*\|", re.MULTILINE)
+_KET_LUAN_TOM_TAT = re.compile(r"^\*\*(?:Conclusions?|Kết luận):\*\*(.*)$", re.MULTILINE)
+_MUC_KET_LUAN = re.compile(r"^## (?:V\. )?KẾT LUẬN[^\n]*\n(.*?)(?=^## |\Z)", re.MULTILINE | re.DOTALL)
+_NHAC_DINH_TINH = re.compile(r"định tính|phỏng vấn|nhóm tiêu điểm|người (?:bệnh|tham gia|đạt|không đạt)[^.;]{0,80}?"
+                             r"(?: kể| nêu| cho biết)|trải nghiệm|rào cản|lý do", re.IGNORECASE)
+
+
+def _q6_ban_thao(van: str) -> List[Tuple[int, str]]:
+    """Chỗ bài báo tự mâu thuẫn (24/12/2026): kappa thấp mà Hạn chế không nhắc; dẫn một phụ lục mà bài không có; bài hỗn
+    hợp hứa bảng tích hợp mà không có bảng, hoặc kết luận bỏ quên cấu phần định tính. Chỉ xét bản thảo (có Bàn luận)."""
+    if not _LA_BAN_THAO.search(van):
+        return []
+    ra = []
+    m, hc = _KAPPA_MA_HOA.search(van), _MUC_HAN_CHE.search(van)
+    if m and hc and "[CẦN" not in hc[1] and not _NOI_THONG_NHAT.search(hc[1]) \
+            and float(m[1].replace(",", ".").replace("−", "-")) < KAPPA_TOI_THIEU:
+        ra.append((van.count("\n", 0, hc.start()) + 1,
+                   f"kappa mã hoá giữa hai người là {m[1]}, dưới 0,60 (McHugh 2012, PMID 23092060), mà phần Hạn chế "
+                   "không nói tới độ thống nhất khi mã hoá"))
+    tieu_de = [d.casefold() for d in re.findall(r"^#+ .*", van, re.MULTILINE) if "phụ lục" in d.casefold()]
+    for m in _NHAC_PHU_LUC.finditer(van):
+        ten = m[0].casefold() if m[0].startswith("P") else "phụ lục"
+        if any(re.search(rf"{ten}\b", d) for d in tieu_de):
+            continue
+        ra.append((van.count("\n", 0, m.start()) + 1, f"bài dẫn «{m[0]}» nhưng không có phụ lục đó"))
+    return ra + _q6_hon_hop(van)
+
+
+def _q6_hon_hop(van: str) -> List[Tuple[int, str]]:
+    """Bài thiết kế hỗn hợp: bảng tích hợp đã nói tới phải có thật (GRAMMS mục 4, 6); kết luận ở Tóm tắt và ở mục V phải
+    trả lời cả cấu phần định tính. Ô [CẦN] còn trống thì chưa xét — cổng đã chặn ô trống riêng."""
+    ra = []
+    m = _HUA_BANG_TICH_HOP.search(van)
+    if m and not _BANG_TICH_HOP.search(van):
+        ra.append((van.count("\n", 0, m.start()) + 1,
+                   f"bài nói «{m[0]}» nhưng không có bảng tích hợp nào ở phần Kết quả"))
+    if not _LA_HON_HOP.search(van):
+        return ra
+    for ten, mau in (("Kết luận của Tóm tắt", _KET_LUAN_TOM_TAT), ("mục Kết luận", _MUC_KET_LUAN)):
+        k = mau.search(van)
+        if k and k[1].strip() and "[CẦN" not in k[1] and not _NHAC_DINH_TINH.search(k[1]):
+            ra.append((van.count("\n", 0, k.start()) + 1,
+                       f"{ten} không nói gì về cấu phần định tính của thiết kế hỗn hợp"))
+    return ra
+
+
+def _q6(van: str) -> List[Tuple[int, str]]:
+    """Câu nói «chưa làm» một việc mà chính văn bản đã báo cáo số: (dòng, lỗi)."""
+    ra = _q6_ban_thao(van)
+    for ten, da_lam, chua in _MAU_THUAN:
+        if not da_lam.search(van) or ("GRADE" in ten and not _DAU_BANG_GRADE.search(van)):
+            continue
+        da_bao_cao = {_khong_dau(x) for x in _PHAN_NHOM_DA_BAO_CAO.findall(van)}
+        for m in chua.finditer(van):
+            theo = m.groupdict().get("theo")
+            # «chưa phân nhóm theo <biến khác>» là hạn chế thật; chỉ mâu thuẫn khi đúng biến bài đã phân nhóm
+            if theo and not any(_khong_dau(theo).startswith(x) for x in da_bao_cao):
+                continue
+            ra.append((van.count("\n", 0, m.start()) + 1,
+                       f"bài tự mâu thuẫn về {ten}: «{m[0][:90]}» trong khi bài đã báo cáo kết quả của việc này"))
+    return ra
+
+
 def quet(van: str) -> List[str]:
     """Lỗi điền sai kiểu của một văn bản: «Qn dòng N: …» (rỗng = sạch)."""
     loi: List[str] = []
@@ -487,7 +595,7 @@ def quet(van: str) -> List[str]:
                 loi.append(f"{ma} dòng {so}: {kq}")
         if s.strip():
             truoc = s
-    return loi
+    return loi + [f"Q6 dòng {so}: {kq}" for so, kq in _q6(van)]
 
 
 # ══════════════════════════════════════════════════════════ tệp, thư mục đề tài

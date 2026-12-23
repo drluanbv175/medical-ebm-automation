@@ -285,15 +285,16 @@ def xac_nhan_g3(out_dir: Path, checkpoint: Dict[str, Any]) -> None:
 # 15/11/2026 (bác sĩ duyệt — đồng bộ xuyên cổng): một đề tài «đã chốt tới G3» phải có BỘ BIẾN riêng + MA TRẬN mục tiêu →
 # biến (G3-AUTO-19; G5 dừng khi thiếu bộ biến). Đồ gá dựng đúng như đề tài làm đúng: mục tiêu G1 «So sánh hiệu quả X với
 # chăm sóc chuẩn trong 12 tuần» ⇒ kết cục chính liên tục (thang Y, kiểu khớp G1 «liên tục») + biến phân nhóm. Tên biến
-# giữ `primary_outcome`/`exposure` như bộ mẫu cũ để SAP/G6 của các test sau không phải đổi.
+# trùng cột dữ liệu khoá của đồ gá G5 (`primary_outcome`, `exposure_var`): từ 23/12/2026 đặc tả G6 phải dùng đúng biến
+# ở SAP §5.
 BO_BIEN_DO_GA = [
     ("record_id", "text", "Mã nghiên cứu", "", ""),
-    ("exposure", "radio", "Nhóm (can thiệp X / chăm sóc chuẩn)", "0, Chăm sóc chuẩn | 1, Can thiệp X", ""),
+    ("exposure_var", "radio", "Nhóm (can thiệp X / chăm sóc chuẩn)", "0, Chăm sóc chuẩn | 1, Can thiệp X", ""),
     ("primary_outcome", "text", "Thay đổi điểm số Y (0–100) tại tuần 12", "", "integer"),
 ]
 MA_TRAN_DO_GA = [
     ("1", "Thay đổi điểm số Y", "ket_cuc_chinh", "primary_outcome", "lien_tuc", "", "Thang điểm Y", "§4"),
-    ("1", "hiệu quả X so với chăm sóc chuẩn", "phoi_nhiem", "exposure", "nhi_phan", "", "phân bổ nhóm", "§4"),
+    ("1", "hiệu quả X so với chăm sóc chuẩn", "phoi_nhiem", "exposure_var", "nhi_phan", "", "phân bổ nhóm", "§4"),
 ]
 
 
@@ -328,6 +329,20 @@ def ghi_bo_bien_va_ma_tran(out_dir: Path) -> None:
                 w.writerow([*dong, ""])
 
 
+def khai_ket_cuc_phu_do_ga(out_dir: Path) -> None:
+    """PI của đồ gá khai mỗi kết cục phụ G1 không được phân tích (MT-15, 23/12/2026): bộ dữ liệu thử chỉ có kết cục
+    chính. Đã khai thì giữ nguyên."""
+    p = Path(out_dir) / "study_meta.json"
+    meta = json.loads(p.read_text(encoding="utf-8"))
+    gp = meta.setdefault("gate_params", {})
+    phu = (gp.get("G1") or {}).get("secondary_outcomes")
+    phu = [phu] if isinstance(phu, str) else phu
+    if phu and not gp.setdefault("G3", {}).get("ket_cuc_phu_khai"):
+        gp["G3"]["ket_cuc_phu_khai"] = [
+            {"ket_cuc": str(x), "ly_do_khong_phan_tich": "bộ dữ liệu tổng hợp chỉ có kết cục chính"} for x in phu]
+        p.write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8", newline="\n")
+
+
 def dung_g0_g3_da_chot(out_dir: Path, study: str, *, thiet_ke: str = "rct", g3_argv: Optional[list] = None,
                        them_meta: Optional[Dict[str, Any]] = None, chot_g3: bool = True,
                        kiem: bool = True) -> Dict[str, Any]:
@@ -343,6 +358,7 @@ def dung_g0_g3_da_chot(out_dir: Path, study: str, *, thiet_ke: str = "rct", g3_a
         else:
             them[khoa] = gia_tri
     dung_g0_g1_da_chot(out_dir, study, thiet_ke=thiet_ke, mau_hieu_qua=[], them_meta=them, kiem=kiem)
+    khai_ket_cuc_phu_do_ga(out_dir)
     ghi_bo_bien_va_ma_tran(out_dir)
     cp, rc = chay_g3_that(out_dir, study, g3_argv or argv_mac_dinh)
     if chot_g3:

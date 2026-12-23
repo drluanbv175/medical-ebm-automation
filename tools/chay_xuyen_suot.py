@@ -1121,6 +1121,19 @@ def buoc_g7(ctx: NguCanh, chuoi: Dict[str, Any]) -> Optional[Buoc]:
         return Buoc("G7.go_khung", "G7", MAY, "gỡ khung bản nháp, chấm lại bảng kiểm chuẩn báo cáo",
                     ["go_khung_ban_thao_g7.py", "--study", s, "--ap-dung"], dau_vao=[kq, dg], dau_ra=[a8])
     b = _trich_dan(ctx, "G7")
+    if b is None:
+        import ban_nop_g7 as BN  # noqa: PLC0415
+
+        w = BN.tep_word(ctx.out, s)
+        if w.is_file() and BN.da_sua_tay(w):  # người viết sửa thẳng trong Word: đưa vào .md trước, không dựng đè
+            return Buoc("G7.word_sua_tay", "G7", AGENT, "tệp Word có chỗ người viết sửa thẳng — agent viet-ban-thao "
+                        "đưa các chỗ đó vào bản thảo .md rồi dựng lại Word", chi_tiet=[
+                            f"tệp: {w}", "xem chỗ sửa: " + dong_lenh(["ban_nop_g7.py", "--study", s, "--so-word"]),
+                            "đưa xong thì dựng lại: " + dong_lenh(["ban_nop_g7.py", "--study", s, "--ghi"])])
+        if BN.word_khop(ctx.out, s) is not True:  # sau khi trích dẫn đã kiểm: Word lấy tên tác giả từ biên nhận A12
+            return Buoc("G7.word", "G7", MAY, "dựng tệp Word gửi tạp chí từ bản thảo hiện tại",
+                        ["ban_nop_g7.py", "--study", s, "--ghi"], dau_vao=[a8, kq, dg],
+                        dau_ra=[BN.tep_word(ctx.out, s)])
     return b or viec_cua_cong(ctx, chuoi, "G7")
 
 

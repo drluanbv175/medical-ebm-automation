@@ -1,0 +1,141 @@
+{
+  "ghi_chu": "23/12/2026 — đọc bản thảo thử nghiệm theo cụm giả lập như một phản biện: tên thiết kế, sơ đồ luồng, tác hại và diễn giải không kém hơn phải theo cụm; bản nộp không còn chữ nội bộ.",
+  "dot_bien": [
+    {
+      "ma": "CUM-NHAN",
+      "chot": "[Bài theo cụm 23/12] nhận sai thử nghiệm ngẫu nhiên theo cụm",
+      "tep": "tools/bien_the_thiet_ke.py",
+      "cu": "            and _so(g3.get(\"icc\")) and _so(g3.get(\"cluster_size\")))",
+      "moi": "            and _so(g3.get(\"icc\")))",
+      "test": "tests/test_thu_nghiem_theo_cum_20261223.py::test_nhan_dung_thu_nghiem_theo_cum_song_song"
+    },
+    {
+      "ma": "CUM-BIEN-THE",
+      "chot": "[Bài theo cụm 23/12] biến thể bậc thang bị coi là cụm song song",
+      "tep": "tools/bien_the_thiet_ke.py",
+      "cu": "_ma_chuoi_de_tai(meta) == \"rct\" and not khoi(meta).get(\"ma\")",
+      "moi": "_ma_chuoi_de_tai(meta) == \"rct\"",
+      "test": "tests/test_thu_nghiem_theo_cum_20261223.py::test_nhan_dung_thu_nghiem_theo_cum_song_song"
+    },
+    {
+      "ma": "CUM-KHUON",
+      "chot": "[Bài theo cụm 23/12] sơ đồ luồng của bài theo cụm quay về khuôn ngẫu nhiên từng người",
+      "tep": "tools/bien_the_thiet_ke.py",
+      "cu": "(RCT_THEO_CUM[\"mau_so_do_luong\"] if ngau_nhien_theo_cum(meta) else None)",
+      "moi": "None",
+      "test": "tests/test_thu_nghiem_theo_cum_20261223.py::test_so_do_luong_dem_nguoi_duoc_tuyen_o_cum"
+    },
+    {
+      "ma": "CUM-HOP-NHOM",
+      "chot": "[Bài theo cụm 23/12] hộp đầu mỗi nhóm vẫn ghi người bệnh được phân bổ ngẫu nhiên",
+      "tep": "tools/ve_bieu_do.py",
+      "cu": "if i % 6 == 0 else (b, lo, nh, ly)\n    for i, (b, lo, nh, ly) in enumerate(MAU_SO_DO_LUONG[\"rct\"][3:])]",
+      "moi": "if i % 6 == 7 else (b, lo, nh, ly)\n    for i, (b, lo, nh, ly) in enumerate(MAU_SO_DO_LUONG[\"rct\"][3:])]",
+      "test": "tests/test_thu_nghiem_theo_cum_20261223.py::test_so_do_luong_dem_nguoi_duoc_tuyen_o_cum"
+    },
+    {
+      "ma": "CUM-KHUNG-DC",
+      "chot": "[Bài theo cụm 23/12] khung sơ đồ của đề cương không đếm cụm",
+      "tep": "tools/khung_bieu_bang.py",
+      "cu": "    elif tk == \"rct\" and nc.theo_cum:",
+      "moi": "    elif tk == \"rct\" and not nc.theo_cum and False:",
+      "test": "tests/test_thu_nghiem_theo_cum_20261223.py::test_khung_so_do_cua_de_cuong_dem_ca_cum_lan_nguoi"
+    },
+    {
+      "ma": "CUM-CHUAN-KEM",
+      "chot": "[Bài theo cụm 23/12] bản thảo không khai phần mở rộng CONSORT cho cụm",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "    return f\" và {BTTK.RCT_THEO_CUM['chuan_kem']}\" if BTTK.ngau_nhien_theo_cum(_doc_meta_g7(out_dir)) else \"\"",
+      "moi": "    return \"\" if BTTK.ngau_nhien_theo_cum(_doc_meta_g7(out_dir)) else \"\"",
+      "test": "tests/test_thu_nghiem_theo_cum_20261223.py::test_ban_thao_goi_dung_ten_chuan_va_don_vi_phan_bo"
+    },
+    {
+      "ma": "CUM-TEN",
+      "chot": "[Bài theo cụm 23/12] bản thảo không tự gọi là thử nghiệm theo cụm",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "    if theo_cum:\n        return BTTK.RCT_THEO_CUM[\"ten\"]",
+      "moi": "    if False:\n        return BTTK.RCT_THEO_CUM[\"ten\"]",
+      "test": "tests/test_thu_nghiem_theo_cum_20261223.py::test_ban_thao_goi_dung_ten_chuan_va_don_vi_phan_bo"
+    },
+    {
+      "ma": "CUM-CAU-PHAN-BO",
+      "chot": "[Bài theo cụm 23/12] câu phân bổ của bài theo cụm là câu của ngẫu nhiên từng người",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "    if BTTK.ngau_nhien_theo_cum(meta):\n        return",
+      "moi": "    if False:\n        return",
+      "test": "tests/test_thu_nghiem_theo_cum_20261223.py::test_ban_thao_goi_dung_ten_chuan_va_don_vi_phan_bo"
+    },
+    {
+      "ma": "CUM-NI-KTC",
+      "chot": "[Bài theo cụm 23/12] không kém hơn so biên với khoảng tin cậy bỏ qua cụm",
+      "tep": "tools/run_stats_analysis.py",
+      "cu": "cu.get(\"risk_diff_ci_95_cum\") if cu is not None else res[\"risk_diff_ci_95\"]",
+      "moi": "res[\"risk_diff_ci_95\"]",
+      "test": "tests/test_thu_nghiem_theo_cum_20261223.py::test_khong_kem_hon_so_bien_voi_khoang_tin_cay_da_tinh_cum"
+    },
+    {
+      "ma": "CUM-NI-THIEU",
+      "chot": "[Bài theo cụm 23/12] thiếu khoảng tin cậy theo cụm mà vẫn kết luận",
+      "tep": "tools/run_stats_analysis.py",
+      "cu": "cu.get(\"risk_diff_ci_95_cum\") if cu is not None else",
+      "moi": "cu.get(\"risk_diff_ci_95_cum\") if cu else",
+      "test": "tests/test_thu_nghiem_theo_cum_20261223.py::test_khong_kem_hon_so_bien_voi_khoang_tin_cay_da_tinh_cum"
+    },
+    {
+      "ma": "CUM-DAC-TA",
+      "chot": "[Bài theo cụm 23/12] đặc tả thiếu cột cụm ở so sánh hai nhóm mà không báo",
+      "tep": "tools/chay_sap_g6.py",
+      "cu": "    cum_chinh = \"\" if khai else _cum_phan_tich_chinh(ds)",
+      "moi": "    cum_chinh = \"\"",
+      "test": "tests/test_thu_nghiem_theo_cum_20261223.py::test_so_sanh_hai_nhom_phai_theo_cum_nhu_phan_tich_chinh"
+    },
+    {
+      "ma": "CUM-DAC-TA-NEO",
+      "chot": "[Bài theo cụm 23/12] neo «không hiệu chỉnh cụm» không được miễn",
+      "tep": "tools/chay_sap_g6.py",
+      "cu": "if cum_chinh and not cot and not any(_KHONG_CUM_RE",
+      "moi": "if cum_chinh and not cot and any(_KHONG_CUM_RE",
+      "test": "tests/test_thu_nghiem_theo_cum_20261223.py::test_so_sanh_hai_nhom_phai_theo_cum_nhu_phan_tich_chinh"
+    },
+    {
+      "ma": "CUM-TAC-HAI",
+      "chot": "[Bài theo cụm 23/12] khối tác hại theo cụm không được dọn",
+      "tep": "tools/ban_nop_g7.py",
+      "cu": "any(_TAC_HAI_CUM.match(d) for d in k):",
+      "moi": "False:",
+      "test": "tests/test_thu_nghiem_theo_cum_20261223.py::test_tac_hai_cua_ban_nop_giu_hieu_so_da_tinh_cum_khong_p"
+    },
+    {
+      "ma": "CUM-TAC-HAI-P",
+      "chot": "[Bài theo cụm 23/12] tác hại mô tả vẫn in p",
+      "tep": "tools/ban_nop_g7.py",
+      "cu": "d = re.sub(r\", p [=<>] [\\d.,]+\", \"\", d)",
+      "moi": "d = re.sub(r\", q [=<>] [\\d.,]+\", \"\", d)",
+      "test": "tests/test_thu_nghiem_theo_cum_20261223.py::test_tac_hai_cua_ban_nop_giu_hieu_so_da_tinh_cum_khong_p"
+    },
+    {
+      "ma": "CUM-CHU-HE",
+      "chot": "[Bài theo cụm 23/12] bản nộp còn chữ nội bộ mà không báo",
+      "tep": "tools/ban_nop_g7.py",
+      "cu": "        if not bo and _CHU_CUA_HE.search(d):",
+      "moi": "        if bo and _CHU_CUA_HE.search(d):",
+      "test": "tests/test_thu_nghiem_theo_cum_20261223.py::test_ban_nop_khong_con_chu_cua_he_va_bao_khi_con"
+    },
+    {
+      "ma": "CUM-CHU-HE-DONG",
+      "chot": "[Bài theo cụm 23/12] câu mở đầu khối ước lượng theo cụm còn tên khâu G6",
+      "tep": "tools/ban_nop_g7.py",
+      "cu": "r\" — G6 hiệu chỉnh cụm «(.+?)»",
+      "moi": "r\" — G7 hiệu chỉnh cụm «(.+?)»",
+      "test": "tests/test_thu_nghiem_theo_cum_20261223.py::test_ban_nop_khong_con_chu_cua_he_va_bao_khi_con"
+    },
+    {
+      "ma": "CUM-CHU-HE-IN",
+      "chot": "[Bài theo cụm 23/12] cảnh báo chữ nội bộ không hiện ra",
+      "tep": "tools/ban_nop_g7.py",
+      "cu": "    for x in kq.get(\"chu_cua_he\") or []:",
+      "moi": "    for x in []:",
+      "test": "tests/test_thu_nghiem_theo_cum_20261223.py::test_ghi_word_tra_ve_va_in_canh_bao_chu_cua_he"
+    }
+  ]
+}

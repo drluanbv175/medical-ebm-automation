@@ -528,11 +528,15 @@ def kich_ban_them(vi: Callable[[str], str], tien_to: str, hom_nay: str = "<HOM_N
                                        "Kỳ vọng sống < 12 tháng vì bệnh khác"],
                 "setting": "Phòng khám suy tim ngoại trú bệnh viện",
                 "study_period": "2027-03 đến 2029-03",
-                "intervention_or_exposure": "Không can thiệp — yếu tố dự báo đo tại lần khám tuyển",
+                "intervention_or_exposure": "Mười yếu tố dự báo ứng viên đo tại lần khám tuyển",
                 "comparator": "Không áp dụng",
-                "candidate_predictors": ["Tuổi", "Giới", "Phân suất tống máu thất trái", "NYHA", "NT-proBNP (log)",
+                "candidate_predictors": ["Tuổi", "Giới", "Phân suất tống máu thất trái", "NYHA", "NT-proBNP",
                                          "eGFR", "Natri máu", "Hemoglobin", "Đái tháo đường",
                                          "Nhập viện vì suy tim trong 12 tháng trước"],
+                "predictor_selection": vi("Mô hình chính gồm bốn yếu tố liên tục có vai trò tiên lượng rõ nhất trong y "
+                                          "văn và đo được ở mọi lần khám (tuổi, phân suất tống máu thất trái, "
+                                          "NT-proBNP, eGFR), chốt trước khi xem dữ liệu; sáu yếu tố còn lại chỉ mô tả; "
+                                          "cỡ mẫu tính cho đủ mười yếu tố nên dư cho bốn yếu tố"),
                 "prediction_horizon": "12 tháng kể từ lần khám tuyển",
                 "recruitment_strategy": "Tuyển liên tiếp người bệnh đủ tiêu chuẩn đến khám",
                 "follow_up_schedule": "Tái khám thường quy; kiểm biến cố nhập viện tại tháng 6 và tháng 12",
@@ -663,8 +667,8 @@ def kich_ban_them(vi: Callable[[str], str], tien_to: str, hom_nay: str = "<HOM_N
                              "treatment_condition": "SGLT2 so với giả dược hoặc điều trị chuẩn",
                              "variable": "Nhập viện vì suy tim",
                              "intercurrent_events_strategy": "Theo định nghĩa của từng thử nghiệm (ITT)",
-                             "population_summary_measure": "RR gộp (mô hình hiệu ứng ngẫu nhiên, REML, "
-                                                           "Hartung–Knapp)"},
+                             "population_summary_measure": "RR gộp (mô hình hiệu ứng ngẫu nhiên, "
+                                                           "DerSimonian–Laird)"},
                 # 21/11/2026 — K15: kịch bản không có nguồn dịch tễ ⇒ phát biểu VẤN ĐỀ, không khẳng định không nguồn
                 "background_problem": vi("Cần ước lượng gộp tác dụng của thuốc ức chế SGLT2 lên nhập viện vì suy tim "
                                          "riêng ở người ĐTĐ típ 2 chưa có suy tim lúc đầu"),
@@ -765,7 +769,9 @@ def kich_ban_them(vi: Callable[[str], str], tien_to: str, hom_nay: str = "<HOM_N
                                                     "insulin thuận lợi hơn?",
                      "goi_mo": ["Thông tin nào anh/chị mong được biết sớm hơn?"]},
                 ],
-                "qualitative_approach": "Phân tích chủ đề phản tư (reflexive thematic analysis, Braun & Clarke)",
+                # 24/12/2026: hai người mã hoá độc lập và kappa đi với phân tích chủ đề theo BỘ MÃ; phân tích phản
+                # tư không tính độ thống nhất (Braun & Clarke) — kịch bản cũ khai phản tư mà vẫn báo kappa
+                "qualitative_approach": "Phân tích chủ đề theo bộ mã (codebook thematic analysis)",
                 "data_collection_method": "Phỏng vấn sâu bán cấu trúc 45–60 phút, ghi âm có đồng ý, gỡ băng nguyên văn",
                 "saturation_criterion": "Dừng khi 3 phỏng vấn liên tiếp không xuất hiện mã mới (tối thiểu 12 phỏng "
                                         "vấn)",
@@ -858,8 +864,8 @@ QUY_TRINH_DINH_TINH_INSULIN = {
                               " ý; người phỏng vấn ghi chép thực địa ngay sau mỗi cuộc phỏng vấn"),
     "transcript_return": ("Không gửi lại bản gỡ băng cho người tham gia; bản tóm tắt chủ đề được kiểm tra lại với"
                           " người tham gia"),
-    "coding_process": ("Bộ mã do hai người mã hoá độc lập xây dựng từ 3 bản gỡ băng đầu, cây mã trình bày ở phụ "
-                       "lục; chủ đề rút ra từ dữ liệu theo hướng quy nạp, phân tích tiến hành song song với thu "
+    "coding_process": ("Bộ mã do hai người mã hoá độc lập xây dựng từ 3 bản gỡ băng đầu, cây mã gửi kèm ở tệp "
+                       "bổ sung; chủ đề rút ra từ dữ liệu theo hướng quy nạp, phân tích tiến hành song song với thu "
                        "thập dữ liệu; mã được quản lý bằng bảng tính có kiểm soát phiên bản, không dùng phần mềm "
                        "phân tích định tính chuyên dụng; nhật ký quyết định mã hoá được lưu; bản tóm tắt chủ đề "
                        "được kiểm tra lại với người tham gia; kết quả trình bày theo chủ đề kèm trích lời minh "
@@ -1268,7 +1274,7 @@ _CC_DAC_THU = {"id": "DN_ca_day_du", "vai": "do_nhay", "sap_muc": "§9", "sap_ne
                "mo_ta": "Ca đầy đủ — phân tích đặc thù không gán đa trị (trùng phân tích chính)", "ke_thua": True,
                "tham_so": {}}
 _CC_MI = {"id": "DN_ca_day_du", "vai": "do_nhay", "sap_muc": "§9", "sap_neo": "Complete case vs MI",
-          "mo_ta": "Phân tích ca đầy đủ (không impute) đối chiếu với phân tích chính", "ke_thua": True,
+          "mo_ta": "Phân tích ca đầy đủ (không gán đa trị) đối chiếu với phân tích chính", "ke_thua": True,
           "tham_so": {"n_imputations": 0}}
 
 
@@ -1366,8 +1372,7 @@ _TRA_LOI_G7_THUAN_TAP: List[Tuple[str, str]] = [
      "({pct1}% so với {pct0}%)."),
     (r"^conclusions?$|2.3 cau tom tat", "Ở người từ 60 tuổi khám ngoại trú, dùng PPI kéo dài liên quan với nguy cơ gãy "
      "xương cao hơn khoảng một phần ba; hiệu số tuyệt đối nhỏ. Cần rà chỉ định khi kê PPI kéo dài."),
-    (r"khong chua ket cuc phu", "Kết cục phụ (gãy cổ xương đùi; thời gian đến gãy xương đầu tiên) chưa phân tích ở đợt "
-     "này — báo cáo riêng theo SAP §2"),
+    (r"khong chua ket cuc phu", "{kc_phu_khong_phan_tich}"),
     (r"khong chay gan da tri", "Không có dữ liệu thiếu ở 5 biến phân tích nên không gán đa trị; phân tích ca đầy đủ "
      "là phân tích chính (khớp SAP §6)"),
     (r"dien sau khi co section iii|tom tat phat hien chinh", "{muc_2}"),
@@ -1396,7 +1401,7 @@ _PHAN_BIEN_THUAN_TAP: Dict[str, Any] = {
         ("Từ khoá (trang đầu)", "Dòng từ khoá do máy tách từng chữ của tiêu đề — thay bằng thuật ngữ MeSH"),
         ("Phương pháp — phơi nhiễm", "Mô tả cách xác định dùng PPI liên tục ≥ 12 tháng từ đơn cấp phát (STROBE "
                                      "mục 7)"),
-        ("Kết quả — kết cục phụ", "Hai kết cục phụ SAP §2 chưa phân tích; ghi rõ là báo cáo riêng"),
+        ("Kết quả — kết cục phụ", "Đưa lý do không phân tích kết cục phụ vào mục Hạn chế"),
         ("Độ nhạy SAP §9", "Mục định nghĩa thay thế ở SAP §9 chưa khai cụ thể — cần SAP sửa đổi hoặc ghi lý do"),
     ],
     "cau_hoi": ["Tỷ lệ mất theo dõi trước 3 năm là bao nhiêu và có khác giữa hai nhóm không?",
@@ -1621,9 +1626,9 @@ def sap_g6_tron_vong() -> Dict[str, Dict[str, Any]]:
             # 16/11/2026: ô §5/§10 SAP định tính — trước rơi vào câu trả lời chung «R 4.6 …» (khớp chữ «phần mềm»)
             (r"so nguoi ma hoa", "2 người mã hoá độc lập theo bộ mã (codebook) trên bảng tính có kiểm soát phiên bản; "
                                  "không dùng phần mềm QDA thương mại"),
-            (r"lien.nguoi.ma", "Thảo luận đồng thuận sau mỗi 5 bản gỡ băng; bất đồng do người thứ ba phân xử"),
-            (r"phan mem phan tich dinh tinh", "Bảng tính LibreOffice Calc 24.8 (mã tay theo codebook) — không dùng "
-                                              "phần mềm QDA"),
+            (r"lien.nguoi.ma", "Kappa Cohen giữa hai người mã hoá; thảo luận đồng thuận sau mỗi 5 bản gỡ băng, bất "
+                                "đồng do người thứ ba phân xử"),
+            (r"phan mem", "Bảng tính LibreOffice Calc 24.8 (mã hoá thủ công theo bộ mã)"),
             (r"tieu chi da dang", "Đã/chưa bắt đầu insulin; nam/nữ; mắc ĐTĐ dưới/từ 10 năm"),
             (r"credibility", "Kiểm tra lại với người tham gia (member checking) trên tóm tắt chủ đề"),
             (r"transferability", "Mô tả dày bối cảnh phòng khám và đặc điểm người tham gia"),
@@ -1643,9 +1648,9 @@ def sap_g6_tron_vong() -> Dict[str, Dict[str, Any]]:
                    # gia · nhật ký quyết định mã hoá · mô tả dày bối cảnh) — tools/bang_chung_dinh_tinh.py
                    *[{"id": f"TT_{ma}", "vai": "do_nhay", "sap_muc": "§9", "sap_neo": neo, "mo_ta": mo,
                       "tham_so": {"bang_chung": ma}} for ma, neo, mo in (
-                       ("credibility", "Credibility", "Bằng chứng kiểm lại với người tham gia (member checking)"),
-                       ("transferability", "Transferability", "Bằng chứng mô tả dày bối cảnh và người tham gia"),
-                       ("dependability", "Dependability", "Bằng chứng nhật ký quyết định mã hoá (audit trail)"))],
+                       ("credibility", "Credibility", "Kiểm lại với người tham gia (member checking)"),
+                       ("transferability", "Transferability", "Mô tả dày bối cảnh và người tham gia"),
+                       ("dependability", "Dependability", "Nhật ký quyết định mã hoá (audit trail)"))],
                    # 22/11/2026: người mã hoá thứ hai gán mã độc lập (cột chu_de_nguoi_2) ⇒ kappa Cohen tự tính
                    {"id": "DN_hai_nguoi_ma", "vai": "do_nhay", "sap_muc": "§9", "sap_neo": "Confirmability",
                     "mo_ta": "Độ thống nhất mã hoá giữa hai người (kappa Cohen)", "ke_thua": True,

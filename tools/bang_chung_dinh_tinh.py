@@ -16,7 +16,9 @@ from __future__ import annotations
 
 import argparse
 import csv
+import re
 import sys
+import unicodedata
 from pathlib import Path
 from typing import Any, Dict, List
 
@@ -36,6 +38,13 @@ KHUON: Dict[str, Dict[str, Any]] = {
         "nhan": "Mô tả dày bối cảnh và người tham gia",
         "tep": "G6_MO_TA_BOI_CANH_{study}.md",
         "muc": ["## Bối cảnh nơi nghiên cứu", "## Đặc điểm người tham gia", "## Cách thu thập dữ liệu"],
+    },
+    # 24/12/2026: trích lời minh hoạ là lựa chọn phân tích của nhóm mã hoá (COREQ 29, SRQR S17). Bộ dựng bản thảo từng
+    # tự lấy câu trả lời ĐẦU TIÊN của người tham gia — ở phỏng vấn thật câu đầu thường là câu làm quen
+    "trich_loi": {
+        "nhan": "Trích lời minh hoạ do nhóm mã hoá chọn",
+        "tep": "G6_TRICH_LOI_{study}.csv",
+        "cot": ["transcript_id", "chu_de", "trich_loi"],
     },
 }
 DA_KIEM, THIEU = "DA_KIEM", "THIEU"
@@ -81,6 +90,41 @@ def kiem(d: Path, study: str, loai: str) -> Dict[str, Any]:
                 ra["thieu"].append(f"mục «{m.lstrip('# ')}» chưa có nội dung")
         ra["so_ky_tu_muc"] = than
     ra["trang_thai"] = THIEU if ra["thieu"] else DA_KIEM
+    return ra
+
+
+def _chuan_loi(t: str) -> str:
+    return " ".join(unicodedata.normalize("NFC", str(t or "")).split()).strip(" .…")
+
+
+def doc_trich_loi(tep: Path, thu_muc_ban: Path) -> Dict[str, Any]:
+    """{dong: [(lời, mã bản gỡ băng, chủ đề)], loi: [lý do]} — mỗi trích lời phải có NGUYÊN VĂN trong bản gỡ băng đã khử
+    định danh, ở lời của người tham gia (không phải câu của người phỏng vấn). Một dòng sai ⇒ `loi` nêu đúng dòng; máy
+    không tự chọn, không sửa, không rút gọn lời."""
+    try:
+        with Path(tep).open(encoding="utf-8-sig", newline="") as f:
+            hang = list(csv.DictReader(f))
+    except (OSError, csv.Error):
+        return {"dong": [], "loi": [f"chưa có tệp {Path(tep).name}"]}
+    ra: Dict[str, Any] = {"dong": [], "loi": []}
+    for i, r in enumerate(hang, 2):
+        ma, cd, loi = (str(r.get(c) or "").strip() for c in KHUON["trich_loi"]["cot"])
+        if not (ma and cd and loi):
+            ra["loi"].append(f"dòng {i} chưa đủ mã bản gỡ băng, chủ đề và lời trích")
+            continue
+        if not re.fullmatch(r"[\w-]+", ma):
+            ra["loi"].append(f"dòng {i}: mã bản gỡ băng không hợp lệ")
+            continue
+        try:
+            van = (Path(thu_muc_ban) / f"{ma}.txt").read_text(encoding="utf-8")
+        except OSError:
+            ra["loi"].append(f"dòng {i}: không có bản gỡ băng {ma}")
+            continue
+        noi = _chuan_loi("\n".join(d for d in van.splitlines() if not d.lstrip().startswith("Người phỏng vấn:")))
+        if len(_chuan_loi(loi)) < 10 or _chuan_loi(loi) not in noi:
+            ra["loi"].append(f"dòng {i}: lời trích không có nguyên văn trong lời người tham gia của {ma}")
+            continue
+        ra["dong"].append((loi, ma, cd))
     return ra
 
 

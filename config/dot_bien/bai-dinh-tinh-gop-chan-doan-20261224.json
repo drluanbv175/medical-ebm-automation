@@ -1,0 +1,301 @@
+{
+  "ghi_chu": "24/12/2026 — đọc bài định tính, bài tổng quan gộp và bài chẩn đoán giả lập như một phản biện: nhiều chủ đề mỗi bản gỡ băng, trích lời do nhóm mã hoá chọn, quy trình theo cách tiếp cận, khoảng dự báo và p của Q, bài không tự mâu thuẫn, AUC chứa mức ngẫu nhiên, KTC của tỷ số khả dĩ, bản nộp còn câu kiểm chứng và lời khai AI.",
+  "dot_bien": [
+    {
+      "ma": "DTG-NHIEU-CD",
+      "chot": "[Đọc bài định tính, gộp, chẩn đoán như phản biện 24/12] một bản gỡ băng mang nhiều chủ đề được tách trước khi đếm",
+      "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+      "cu": "        ds = tach_chu_de(r.get(chu_de))\n        n += bool(ds)",
+      "moi": "        ds = [str(r.get(chu_de) or \"\").strip()] if r.get(chu_de) else []\n        n += bool(ds)",
+      "test": "tests/test_bai_dinh_tinh_gop_chan_doan_nhu_phan_bien_20261224.py::test_mot_ban_go_bang_mang_nhieu_chu_de"
+    },
+    {
+      "ma": "DTG-MAU-SO",
+      "chot": "[Đọc bài định tính, gộp, chẩn đoán như phản biện 24/12] mẫu số là số bản gỡ băng, không phải số lần gán",
+      "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+      "cu": "        n += bool(ds)",
+      "moi": "        n += len(ds)",
+      "test": "tests/test_bai_dinh_tinh_gop_chan_doan_nhu_phan_bien_20261224.py::test_mot_ban_go_bang_mang_nhieu_chu_de"
+    },
+    {
+      "ma": "DTG-KAPPA",
+      "chot": "[Đọc bài định tính, gộp, chẩn đoán như phản biện 24/12] kappa tính trên từng quyết định bản gỡ băng × chủ đề",
+      "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+      "cu": "    if any(NGAN_CHU_DE in x or NGAN_CHU_DE in y for x, y in cap):",
+      "moi": "    if not cap:",
+      "test": "tests/test_bai_dinh_tinh_gop_chan_doan_nhu_phan_bien_20261224.py::test_kappa_tinh_tren_tung_quyet_dinh_gan_chu_de"
+    },
+    {
+      "ma": "DTG-BANG-CD",
+      "chot": "[Đọc bài định tính, gộp, chẩn đoán như phản biện 24/12] bảng chủ đề không in khoảng tin cậy cho mẫu chọn có chủ đích",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "               \"| Chủ đề | Số bản gỡ băng có chủ đề |\", \"|---|---|\"]",
+      "moi": "               \"| Chủ đề | Số bản gỡ băng có chủ đề (95% CI Wilson) |\", \"|---|---|\"]",
+      "test": "tests/test_bai_dinh_tinh_gop_chan_doan_nhu_phan_bien_20261224.py::test_bang_chu_de_khong_co_khoang_tin_cay"
+    },
+    {
+      "ma": "DTG-BANG1",
+      "chot": "[Đọc bài định tính, gộp, chẩn đoán như phản biện 24/12] mã của người mã hoá thứ hai không đứng trong bảng đặc điểm người tham gia",
+      "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+      "cu": "    if loai == \"dinh_tinh\" and ts.get(\"chu_de\") in df.columns:",
+      "moi": "    if loai == \"khong_co\" and ts.get(\"chu_de\") in df.columns:",
+      "test": "tests/test_bai_dinh_tinh_gop_chan_doan_nhu_phan_bien_20261224.py::test_ma_nguoi_thu_hai_khong_vao_bang_dac_diem_nguoi_tham_gia"
+    },
+    {
+      "ma": "DTG-TRICH-NV",
+      "chot": "[Đọc bài định tính, gộp, chẩn đoán như phản biện 24/12] trích lời phải có nguyên văn trong bản gỡ băng",
+      "tep": "tools/bang_chung_dinh_tinh.py",
+      "cu": "        if len(_chuan_loi(loi)) < 10 or _chuan_loi(loi) not in noi:",
+      "moi": "        if len(_chuan_loi(loi)) < 10:",
+      "test": "tests/test_bai_dinh_tinh_gop_chan_doan_nhu_phan_bien_20261224.py::test_trich_loi_phai_co_nguyen_van_o_loi_nguoi_tham_gia"
+    },
+    {
+      "ma": "DTG-TRICH-PV",
+      "chot": "[Đọc bài định tính, gộp, chẩn đoán như phản biện 24/12] câu của người phỏng vấn không phải trích lời người tham gia",
+      "tep": "tools/bang_chung_dinh_tinh.py",
+      "cu": "if not d.lstrip().startswith(\"Người phỏng vấn:\")",
+      "moi": "if d is not None",
+      "test": "tests/test_bai_dinh_tinh_gop_chan_doan_nhu_phan_bien_20261224.py::test_trich_loi_phai_co_nguyen_van_o_loi_nguoi_tham_gia"
+    },
+    {
+      "ma": "DTG-TRICH-CD",
+      "chot": "[Đọc bài định tính, gộp, chẩn đoán như phản biện 24/12] trích lời gắn chủ đề không có trong kết quả thì báo, không in",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "    if loi:\n        return {\"loi_trich\"",
+      "moi": "    if kq[\"loi\"]:\n        return {\"loi_trich\"",
+      "test": "tests/test_bai_dinh_tinh_gop_chan_doan_nhu_phan_bien_20261224.py::test_ban_thao_khong_tu_chon_trich_loi"
+    },
+    {
+      "ma": "DTG-CACH-PT",
+      "chot": "[Đọc bài định tính, gộp, chẩn đoán như phản biện 24/12] quy trình phân tích theo đúng cách tiếp cận đã chốt",
+      "tep": "tools/hon_hop.py",
+      "cu": "        if re.search(mau, _tiep_can(tiep_can)):\n            return cach",
+      "moi": "        if re.search(\"grounded\", mau):\n            return cach",
+      "test": "tests/test_bai_dinh_tinh_gop_chan_doan_nhu_phan_bien_20261224.py::test_quy_trinh_phan_tich_theo_cach_tiep_can"
+    },
+    {
+      "ma": "DTG-PHAN-TU",
+      "chot": "[Đọc bài định tính, gộp, chẩn đoán như phản biện 24/12] SAP của phân tích chủ đề phản tư không đòi kappa giữa hai người mã hoá",
+      "tep": "tools/run_g4_auto.py",
+      "cu": "             if HH.la_phan_tu((khung or {}).get(\"tiep_can\")) else",
+      "moi": "             if not khung else",
+      "test": "tests/test_bai_dinh_tinh_gop_chan_doan_nhu_phan_bien_20261224.py::test_sap_phan_tu_khong_doi_do_thong_nhat_nguoi_ma"
+    },
+    {
+      "ma": "DTG-COREQ",
+      "chot": "[Đọc bài định tính, gộp, chẩn đoán như phản biện 24/12] COREQ chỉ đi kèm khi có phỏng vấn hoặc nhóm tiêu điểm",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "    return \" và COREQ 2007\" if re.search(",
+      "moi": "    return \" và COREQ 2007\" if True or re.search(",
+      "test": "tests/test_bai_dinh_tinh_gop_chan_doan_nhu_phan_bien_20261224.py::test_coreq_chi_di_kem_khi_co_phong_van"
+    },
+    {
+      "ma": "DTG-DU-BAO",
+      "chot": "[Đọc bài định tính, gộp, chẩn đoán như phản biện 24/12] khoảng dự báo dùng t với k − 2 bậc tự do trên căn tau bình phương cộng SE bình phương",
+      "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+      "cu": "stats.t.ppf(0.975, k - 2)) * math.sqrt(tau2 + se * se)",
+      "moi": "stats.t.ppf(0.975, k - 2)) * math.sqrt(tau2)",
+      "test": "tests/test_bai_dinh_tinh_gop_chan_doan_nhu_phan_bien_20261224.py::test_khoang_du_bao_va_p_cua_q_khop_cong_cu_ve_hinh"
+    },
+    {
+      "ma": "DTG-P-Q",
+      "chot": "[Đọc bài định tính, gộp, chẩn đoán như phản biện 24/12] p của Q tính với k − 1 bậc tự do",
+      "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+      "cu": "\"p_q\": float(stats.chi2.sf(q, k - 1))",
+      "moi": "\"p_q\": float(stats.chi2.sf(q, k))",
+      "test": "tests/test_bai_dinh_tinh_gop_chan_doan_nhu_phan_bien_20261224.py::test_khoang_du_bao_va_p_cua_q_khop_cong_cu_ve_hinh"
+    },
+    {
+      "ma": "DTG-DU-BAO-K2",
+      "chot": "[Đọc bài định tính, gộp, chẩn đoán như phản biện 24/12] hai nghiên cứu thì không có khoảng dự báo",
+      "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+      "cu": "math.sqrt(tau2 + se * se) if k >= 3 else None",
+      "moi": "math.sqrt(tau2 + se * se) if k >= 3 else 0.0",
+      "test": "tests/test_bai_dinh_tinh_gop_chan_doan_nhu_phan_bien_20261224.py::test_hai_nghien_cuu_thi_khong_co_khoang_du_bao"
+    },
+    {
+      "ma": "DTG-95",
+      "chot": "[Đọc bài định tính, gộp, chẩn đoán như phản biện 24/12] mức 95% của khoảng dự báo không làm tự kiểm bỏ cả khối kết quả",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "r\"95\\s*%\\s*CI|(?<=[Kk]hoảng dự báo )95\\s*%\"",
+      "moi": "r\"95\\s*%\\s*CI\"",
+      "test": "tests/test_bai_dinh_tinh_gop_chan_doan_nhu_phan_bien_20261224.py::test_ban_thao_in_khoang_du_bao_ma_khong_bi_tu_kiem_bo_ca_khoi"
+    },
+    {
+      "ma": "DTG-PN-GOP",
+      "chot": "[Đọc bài định tính, gộp, chẩn đoán như phản biện 24/12] câu Phương pháp của bài gộp nêu phép kiểm Q giữa các phân nhóm",
+      "tep": "tools/so_sanh_phan_nhom.py",
+      "cu": "    if gop:\n        return (f\"Phân tích phân nhóm",
+      "moi": "    if not gop and gop:\n        return (f\"Phân tích phân nhóm",
+      "test": "tests/test_bai_dinh_tinh_gop_chan_doan_nhu_phan_bien_20261224.py::test_cau_phuong_phap_phan_nhom_cua_bai_gop"
+    },
+    {
+      "ma": "DTG-Q6",
+      "chot": "[Đọc bài định tính, gộp, chẩn đoán như phản biện 24/12] bài nói chưa làm việc mà chính bài đã báo cáo số",
+      "tep": "tools/quet_dien_sai_kieu.py",
+      "cu": "    return loi + [f\"Q6 dòng {so}: {kq}\" for so, kq in _q6(van)]",
+      "moi": "    return loi",
+      "test": "tests/test_bai_dinh_tinh_gop_chan_doan_nhu_phan_bien_20261224.py::test_noi_chua_lam_viec_bai_da_bao_cao"
+    },
+    {
+      "ma": "DTG-Q6-KHAC",
+      "chot": "[Đọc bài định tính, gộp, chẩn đoán như phản biện 24/12] hạn chế về biến phân nhóm khác không bị báo nhầm",
+      "tep": "tools/quet_dien_sai_kieu.py",
+      "cu": "            if theo and not any(",
+      "moi": "            if not theo and not any(",
+      "test": "tests/test_bai_dinh_tinh_gop_chan_doan_nhu_phan_bien_20261224.py::test_han_che_that_khong_bi_bao_nham"
+    },
+    {
+      "ma": "DTG-Q3-HS",
+      "chot": "[Đọc bài định tính, gộp, chẩn đoán như phản biện 24/12] hệ số mô hình quá bốn chữ số có nghĩa vẫn bị báo",
+      "tep": "tools/quet_dien_sai_kieu.py",
+      "cu": ".lstrip(\"0\")) <= 4:",
+      "moi": ".lstrip(\"0\")) <= 40:",
+      "test": "tests/test_bai_dinh_tinh_gop_chan_doan_nhu_phan_bien_20261224.py::test_he_so_mo_hinh_in_du_chu_so_co_nghia"
+    },
+    {
+      "ma": "DTG-HINH",
+      "chot": "[Đọc bài định tính, gộp, chẩn đoán như phản biện 24/12] độ nhạy trùng phân tích chính không vẽ lại hình, độ nhạy khác vẫn vẽ",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "                and _trung_phan_tich_chinh_g6(_doc_json_g7(Path(out_dir) / f\"{gate}_analysis_summary.json\"), chinh):",
+      "moi": "                and chinh:",
+      "test": "tests/test_bai_dinh_tinh_gop_chan_doan_nhu_phan_bien_20261224.py::test_do_nhay_trung_phan_tich_chinh_khong_ve_lai_hinh"
+    },
+    {
+      "ma": "DTG-LR",
+      "chot": "[Đọc bài định tính, gộp, chẩn đoán như phản biện 24/12] khoảng tin cậy của tỷ số khả dĩ theo Simel",
+      "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+      "cu": "math.sqrt(1 / a - 1 / n1 + 1 / b - 1 / n0)",
+      "moi": "math.sqrt(1 / a + 1 / b)",
+      "test": "tests/test_bai_dinh_tinh_gop_chan_doan_nhu_phan_bien_20261224.py::test_ktc_ty_so_kha_di_theo_simel_va_o_bang_khong"
+    },
+    {
+      "ma": "DTG-AUC",
+      "chot": "[Đọc bài định tính, gộp, chẩn đoán như phản biện 24/12] khoảng tin cậy của AUC chứa mức ngẫu nhiên phải nói rõ",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "                and ci_auc[0] <= 0.5 <= ci_auc[1]:",
+      "moi": "                and ci_auc[0] < 0.4 <= ci_auc[1]:",
+      "test": "tests/test_bai_dinh_tinh_gop_chan_doan_nhu_phan_bien_20261224.py::test_auc_chua_muc_ngau_nhien_phai_noi_ro"
+    },
+    {
+      "ma": "DTG-NHAN-VAI",
+      "chot": "[Đọc bài định tính, gộp, chẩn đoán như phản biện 24/12] nhãn biến bỏ ghi chú dành cho người nhập liệu",
+      "tep": "tools/hinh_g6.py",
+      "cu": "lambda m: \"\" if m[1] == m[1].upper()",
+      "moi": "lambda m: m[0] if m[1] == m[1].upper()",
+      "test": "tests/test_bai_dinh_tinh_gop_chan_doan_nhu_phan_bien_20261224.py::test_nhan_bien_bo_ghi_chu_cho_nguoi_nhap_lieu"
+    },
+    {
+      "ma": "DTG-KIEM-CHUNG",
+      "chot": "[Đọc bài định tính, gộp, chẩn đoán như phản biện 24/12] gỡ khung bản nháp giữ một câu «Cần bác sĩ kiểm chứng»",
+      "tep": "tools/go_khung_ban_thao_g7.py",
+      "cu": "    if bo and \"cần bác sĩ kiểm chứng\" not in sach.casefold():",
+      "moi": "    if not bo and \"cần bác sĩ kiểm chứng\" not in sach.casefold():",
+      "test": "tests/test_bai_dinh_tinh_gop_chan_doan_nhu_phan_bien_20261224.py::test_go_khung_giu_mot_cau_can_bac_si_kiem_chung"
+    },
+    {
+      "ma": "DTG-KHAI-AI",
+      "chot": "[Đọc bài định tính, gộp, chẩn đoán như phản biện 24/12] khai báo AI trong bản thảo gọi đúng tên trí tuệ nhân tạo",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "        \"Các tác giả dùng công cụ trí tuệ nhân tạo EBM Copilot",
+      "moi": "        \"Các tác giả dùng công cụ EBM Copilot",
+      "test": "tests/test_bai_dinh_tinh_gop_chan_doan_nhu_phan_bien_20261224.py::test_khai_bao_ai_trong_ban_thao_duoc_g8_nhan"
+    },
+    {
+      "ma": "DTG-TRICH-DU",
+      "chot": "[Đọc bài định tính, gộp, chẩn đoán như phản biện 24/12] mỗi chủ đề có một trích lời, không chỉ hai chủ đề đầu",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "return {\"trich\": ra, \"thieu_trich\"",
+      "moi": "return {\"trich\": ra[:2], \"thieu_trich\"",
+      "test": "tests/test_bai_dinh_tinh_gop_chan_doan_nhu_phan_bien_20261224.py::test_moi_chu_de_deu_co_trich_loi_trong_bai"
+    },
+    {
+      "ma": "DTG-TRICH-THIEU",
+      "chot": "[Đọc bài định tính, gộp, chẩn đoán như phản biện 24/12] chủ đề chưa có trích lời phải nói ra",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "[c for c, _n in chu_de if c not in co]}",
+      "moi": "[]}",
+      "test": "tests/test_bai_dinh_tinh_gop_chan_doan_nhu_phan_bien_20261224.py::test_ban_thao_khong_tu_chon_trich_loi"
+    },
+    {
+      "ma": "DTG-PL-DE-CUONG",
+      "chot": "[Đọc bài định tính, gộp, chẩn đoán như phản biện 24/12] phụ lục của đề cương nói rõ khi chép sang bài",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "return _PHU_LUC_DE_CUONG.sub(r\"\\1 của đề cương\", cau)",
+      "moi": "return cau",
+      "test": "tests/test_bai_dinh_tinh_gop_chan_doan_nhu_phan_bien_20261224.py::test_phu_luc_cua_de_cuong_noi_ro_khi_chep_sang_bai"
+    },
+    {
+      "ma": "DTG-KAPPA-THAP",
+      "chot": "[Đọc bài định tính, gộp, chẩn đoán như phản biện 24/12] kappa mã hoá dưới 0,60 phải được bàn ở Hạn chế",
+      "tep": "tools/quet_dien_sai_kieu.py",
+      "cu": "KAPPA_TOI_THIEU = 0.60",
+      "moi": "KAPPA_TOI_THIEU = 0.40",
+      "test": "tests/test_bai_dinh_tinh_gop_chan_doan_nhu_phan_bien_20261224.py::test_kappa_thap_phai_duoc_ban_o_han_che"
+    },
+    {
+      "ma": "DTG-KAPPA-MUC",
+      "chot": "[Đọc bài định tính, gộp, chẩn đoán như phản biện 24/12] chỉ đọc phần Hạn chế, không lấy chữ ở mục khác",
+      "tep": "tools/quet_dien_sai_kieu.py",
+      "cu": "not _NOI_THONG_NHAT.search(hc[1])",
+      "moi": "not _NOI_THONG_NHAT.search(van[hc.start():])",
+      "test": "tests/test_bai_dinh_tinh_gop_chan_doan_nhu_phan_bien_20261224.py::test_kappa_thap_phai_duoc_ban_o_han_che"
+    },
+    {
+      "ma": "DTG-PL-VANG",
+      "chot": "[Đọc bài định tính, gộp, chẩn đoán như phản biện 24/12] bài không dẫn phụ lục không có",
+      "tep": "tools/quet_dien_sai_kieu.py",
+      "cu": "        if any(re.search(rf\"{ten}\\b\", d) for d in tieu_de):",
+      "moi": "        if tieu_de:",
+      "test": "tests/test_bai_dinh_tinh_gop_chan_doan_nhu_phan_bien_20261224.py::test_bai_khong_dan_phu_luc_khong_co"
+    },
+    {
+      "ma": "DTG-BANG1-P",
+      "chot": "[Đọc bài định tính, gộp, chẩn đoán như phản biện 24/12] bảng đặc điểm một nhóm bỏ cột p trống",
+      "tep": "tools/ban_nop_g7.py",
+      "cu": "if any(len(o) != 3 or o[2] != \"—\" for o in than):",
+      "moi": "if than:",
+      "test": "tests/test_bai_dinh_tinh_gop_chan_doan_nhu_phan_bien_20261224.py::test_bang_dac_diem_mot_nhom_bo_cot_p_trong"
+    },
+    {
+      "ma": "DTG-BANG1-GIU",
+      "chot": "[Đọc bài định tính, gộp, chẩn đoán như phản biện 24/12] cột p có số thì giữ bảng",
+      "tep": "tools/ban_nop_g7.py",
+      "cu": "if any(len(o) != 3 or o[2] != \"—\" for o in than):",
+      "moi": "if any(len(o) != 3 for o in than):",
+      "test": "tests/test_bai_dinh_tinh_gop_chan_doan_nhu_phan_bien_20261224.py::test_bang_dac_diem_mot_nhom_bo_cot_p_trong"
+    },
+    {
+      "ma": "DTG-KHONG-UOC",
+      "chot": "[Đọc bài định tính, gộp, chẩn đoán như phản biện 24/12] bài định tính không có bảng ước lượng",
+      "tep": "tools/ban_nop_g7.py",
+      "cu": "chinh += _DINH_TINH_PHU if dinh_tinh else [",
+      "moi": "chinh += _DINH_TINH_PHU if not dinh_tinh else [",
+      "test": "tests/test_bai_dinh_tinh_gop_chan_doan_nhu_phan_bien_20261224.py::test_bai_dinh_tinh_khong_co_bang_uoc_luong"
+    },
+    {
+      "ma": "DTG-HINH-KAPPA",
+      "chot": "[Đọc bài định tính, gộp, chẩn đoán như phản biện 24/12] lượt kappa không vẽ lại hình chủ đề",
+      "tep": "tools/hinh_g6.py",
+      "cu": "elif dac_thu == \"dinh_tinh\" and ts.get(\"chu_de_nguoi_2\"):",
+      "moi": "elif dac_thu == \"dinh_tinh\" and ts.get(\"khong_co\"):",
+      "test": "tests/test_bai_dinh_tinh_gop_chan_doan_nhu_phan_bien_20261224.py::test_kappa_khong_ve_lai_hinh_chu_de"
+    },
+    {
+      "ma": "DTG-CHU-NHAT-KY",
+      "chot": "[Đọc bài định tính, gộp, chẩn đoán như phản biện 24/12] chữ của công cụ kiểm thành chữ của bài",
+      "tep": "tools/ban_nop_g7.py",
+      "cu": "r\"đã thực hiện, nhật ký có \\1 mục\"",
+      "moi": "r\"đã thực hiện, \\1 mục ghi đủ nội dung\"",
+      "test": "tests/test_bai_dinh_tinh_gop_chan_doan_nhu_phan_bien_20261224.py::test_chu_cua_may_thanh_chu_cua_bai"
+    },
+    {
+      "ma": "DTG-CHU-LINCOLN",
+      "chot": "[Đọc bài định tính, gộp, chẩn đoán như phản biện 24/12] bốn tiêu chí độ tin cậy có tên tiếng Việt",
+      "tep": "tools/ban_nop_g7.py",
+      "cu": "\"tính chuyển giao (transferability)\"",
+      "moi": "\"Transferability\"",
+      "test": "tests/test_bai_dinh_tinh_gop_chan_doan_nhu_phan_bien_20261224.py::test_chu_cua_may_thanh_chu_cua_bai"
+    }
+  ]
+}

@@ -76,6 +76,7 @@ SAP tốt định trước **khi nào** một mô hình được chạy, biến 
 | `cau_hinh.quy_tac_cum = {"thieu_ma": "cum_rieng"}` (cùng các loại trên) | người thiếu mã cụm có được giữ không | mỗi người là một cụm riêng, không đếm vào ngưỡng ít cụm; không khai ⇒ mô hình loại họ và ghi số người bị loại |
 | `thu_tu` với `bien_the = "trong_cum"` | độ nhạy tách phơi nhiễm thành phần trong cụm (người của cùng bác sĩ, cùng phòng khám) và phần giữa các cụm | trừ trung bình cụm tính trên đúng người vào mô hình; báo tỷ số của từng phần và phép so hai phần. Phơi nhiễm không thay đổi bên trong cụm nào ⇒ dừng |
 | `n_imputations_theo_thieu` | số bộ gán tăng theo tỷ lệ người thiếu dữ liệu | m = giá trị lớn hơn giữa `n_imputations` và phần trăm người thiếu, tính trên tập người của từng phân tích |
+| `mat_theo_doi` `[biến]` | người mất theo dõi được gán | cột nguồn chỉ hiện khi «đã tới lần đo» là THIẾU ở người bỏ tái khám và được gán; không khai ⇒ coi là «không áp dụng», không gán. `kiem` đòi khai khi kết cục chính mang cùng nhánh |
 | `dich_mnar` `{cot, luong, toi_thieu}` | độ nhạy dịch giá trị gán | cộng `luong` vào ô **được gán**, không dưới `toi_thieu`; ô đo thật giữ nguyên |
 | `nguong_do_lech` | biến liên tục «gần chuẩn» theo độ lệch, không theo kiểm định chuẩn | Bảng 1 báo trung bình ± SD khi trị tuyệt đối của độ lệch dưới mốc SAP, ngược lại trung vị [khoảng tứ phân vị]; chỉ dùng kèm `vars` |
 | `mau_so_toi_thieu`, `mau_so_mo_ta` | mẫu số nhỏ thì báo gì | dưới sàn thứ nhất chỉ báo n/N; dưới sàn thứ hai báo KTC và ghi «chỉ mô tả» |
@@ -100,6 +101,26 @@ Bốn điều phải nhớ:
 2. **Ngưỡng là do SAP chọn, máy không tự đề xuất.** Ngưỡng lấy từ mô phỏng của chính đề tài thì SAP ghi rõ như vậy, không viết như chuẩn đã công bố.
 3. **`kiem` so từng con số với SAP, hai chiều.** Ngưỡng EPV, sàn số người, tỷ lệ thiếu, mức ít người, hai mức của mẫu số, quy tắc cụm và số bộ gán đều đọc từ câu SAP. Đặc tả khai con số SAP không viết, hoặc SAP viết con số mà không phân tích nào mang, đều là lỗi. SAP viết theo khuôn: «nhóm kết cục ít người hơn có từ 60 người», «thiếu trên 50%», «mức có dưới 10 người», «mẫu số dưới 10 người … n/N», «từ 10 đến dưới 30 người … mô tả».
 4. **Phần máy chưa so được số:** lượng dịch của `dich_mnar` (SAP viết theo đơn vị gốc, đặc tả khai theo đơn vị của cột đã quy đổi) và thứ tự `buoc`. Hai phần này do dấu neo giữ khi SAP đổi câu, và người soạn phải đọc đối chiếu khi đóng dấu.
+
+## Ô dưới k người khi công bố (khâu G7, 23/12/2026)
+
+SAP có thể định trước rằng bảng và hình công bố không được nêu nhóm quá ít người. G6 vẫn tính và lưu số đủ; khâu dựng bản thảo G7 (`tools/che_o_nho.py`) mới gộp hoặc che, và cổng G7 (G7-AUTO-08) đo lại trên chính bản thảo.
+
+Mẫu câu máy đọc được (con số là ví dụ, người soạn SAP chọn):
+
+> Mọi bảng và hình công bố gộp mức có dưới 5 người với mức liền kề, hoặc ghi «< 5».
+
+| Trong SAP | Trong bản thảo |
+|---|---|
+| Không có câu nào | Không đổi con số nào |
+| Có một ngưỡng k | Ô 1 đến k−1 người ghi «< k»; số 0 ghi 0; n/N ghi «< k/N», bỏ tỷ lệ và khoảng tin cậy |
+| Có chữ «gộp» | Mức ít người gộp với mức liền kề (biến thứ bậc) hoặc với mức «khác»; lý do loại ít người vào «lý do khác» |
+| Có câu bỏ tổng hàng, tổng cột | Chống tính ngược bằng cách bỏ tổng; không có câu này thì ẩn thêm ô («không nêu») và giữ tổng |
+| Hai ngưỡng khác nhau, hoặc nhắc ô nhỏ mà không có số | Không che; cổng ghi «chưa đo được» |
+
+Chỗ không giấu được bằng cách nào (ví dụ hai ô nhỏ có tổng đã in ở bảng khác) thì bản thảo có ô `[CẦN CHỦ NHIỆM QUYẾT — quy tắc công bố ô nhỏ: …]`. Nhật ký `G7_CHE_O_NHO_<mã>.json` ghi ô nào bị gộp hay che và câu SAP làm căn cứ, không ghi số thật.
+
+Bốn giới hạn: giá trị p tính từ bảng nhỏ vẫn được giữ; phần còn lại của mẫu số (N − n) không được bảo vệ khi bảng không ghi nó thành ô; OR và hiệu số nguy cơ thô cạnh ô đã che được giữ và cổng ghi «chưa đo được» để người quyết; hình còn nhóm dưới k người không được nhúng, phải gộp mức rồi vẽ lại.
 
 ## Những gì đổi kèm F3
 

@@ -365,8 +365,8 @@
    "ma": "QS-DO-LECH",
    "chot": "[quy tắc SAP 23/12] Bảng 1 chọn cách trình bày theo kiểm định chuẩn dù SAP định theo độ lệch",
    "tep": "tools/run_stats_analysis.py",
-   "cu": "normal = gan_chuan(s, nguong_do_lech)",
-   "moi": "normal = gan_chuan(s)",
+   "cu": "normal = all(gan_chuan(x, nguong_do_lech) for x in cac_nhom if not x.empty)",
+   "moi": "normal = all(gan_chuan(x) for x in cac_nhom if not x.empty)",
    "test": "tests/test_quy_tac_sap_20261223.py::test_bang_1_doi_cach_trinh_bay_theo_nguong_do_lech"
   },
   {

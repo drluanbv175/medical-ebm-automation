@@ -613,6 +613,7 @@ _GATE_PARAMS_SKELETON: Dict[str, Any] = {
         "target_condition": None, "reference_standard": None,                          # diagnostic
         "case_definition": None, "control_source": None,                               # case_control
         "candidate_predictors": None, "prediction_horizon": None,                      # prediction
+        "predictor_selection": None,  # prediction: cách chọn yếu tố vào mô hình khi ít hơn danh sách ứng viên
         # 04/10/2026 (G1-03): risk register và kinh phí THẬT ghi ở đây (A13/A13b sinh lại từ đó; sửa tay .md bị
         # ghi đè). Mỗi dòng risk: id/loai/rui_ro/xac_suat/tac_dong/giam_thieu/capa/chu_nhan/trang_thai/ngay_ra;
         # mỗi dòng budget: nhom/so_luong/don_gia/thanh_tien/trang_thai.

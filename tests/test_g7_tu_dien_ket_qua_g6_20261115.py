@@ -268,7 +268,7 @@ def test_n16_nhap_chep_nguyen_van_so_g6_va_tu_kiem_sach(de_tai_g6):
                   "Nhóm `0`: 31/94 (33,0%); nhóm `1`: 52/90 (57,8%)",
                   "Ước lượng thô (nhóm `1` so với `0`): OR = 2,783 (95% CI 1,536–5,043)",
                   "Hiệu số nguy cơ thô (`1` − `0`): RD = 0,2481 (95% CI 0,1093–0,3869)",
-                  "p = 0,0008 (Chi-square)", "| `nhom` | 2,914 | 1,581–5,371 | 0,0006 |",
+                  "p = 0,0008 (kiểm định χ² có hiệu chỉnh liên tục Yates)", "| `nhom` | 2,914 | 1,581–5,371 | 0,0006 |",
                   "| `tuoi` | 1,012 | 0,987–1,038 | 0,3471 |", "m = 20; 34/218",
                   "| `nhom` | 2,651 | 1,512–4,648 | 0,0 [CẦN KẾT QUẢ THẬT — G6 làm tròn về 0"):
         assert chuoi in nhap, chuoi
@@ -439,7 +439,7 @@ def test_n16_lien_tuc_song_con_thu_tu_ty_le(tmp_path):
     nhap = "\n".join(kq["s1"] + kq["s2"] + kq["s3"] + kq["s5"])
     for chuoi in ("trung bình 132,418 (SD 14,207)", "Hiệu số trung bình thô (`B` − `A`): MD = -7,325",
                   "chiều `A` − `B` — NGƯỢC chiều MD thô ở trên): MD=7,325 (95%CI 1,189–13,461)",
-                  "p = 0,0197 (Welch's t-test)", "Cox thô: HR = 0,642 (95% CI 0,451–0,914), p = 0,0139",
+                  "p = 0,0197 (kiểm định t Welch)", "Cox thô: HR = 0,642 (95% CI 0,451–0,914), p = 0,0139",
                   # 22/11/2026: nêu rõ ước lượng hiệu chỉnh THEO biến nào (STROBE 2007 16a)
                   "Cox hiệu chỉnh theo các hiệp biến tuoi, bmi: HR = 0,668 (95% CI 0,468–0,954), p = 0,0265",
                   "| `A` | 40 | 22 | 14,25 |", "| `B` | 41 | 15 | chưa đạt trung vị (G6) |", "Log-rank: p = 0,0144",
@@ -609,7 +609,7 @@ def test_tham_dinh_canh_bao_g6_va_cum_khong_bi_bo_am_tham(tmp_path):
     i_or = _vi_tri(s3, "Ước lượng thô — giả định quan sát ĐỘC LẬP (nhóm `1` so với `0`): OR = 2,783 "
                        "(95% CI 1,536–5,043)")
     i_rd = _vi_tri(s3, "Hiệu số nguy cơ thô — giả định quan sát ĐỘC LẬP (`1` − `0`): RD = 0,2481")
-    i_p = _vi_tri(s3, "p = 0,0412 (Chi-square) — giả định quan sát ĐỘC LẬP")
+    i_p = _vi_tri(s3, "p = 0,0412 (kiểm định χ² có hiệu chỉnh liên tục Yates) — giả định quan sát ĐỘC LẬP")
     assert i_cum < i_rd_cum < i_cb_cum < i_chan < i_or < i_rd < i_p
     assert s3[i_chan].startswith("[CẦN THỐNG KÊ VIÊN") and "KHÔNG phải ước lượng chính" in s3[i_chan]
     assert "G6 có thêm ước lượng hiệu chỉnh cụm" not in nhap, "không còn dòng chung chung thay cho số cụm"
@@ -709,7 +709,10 @@ def test_dau_cuoi_g7_doc_tu_dien_g5_that_va_dung_nhap_tu_g6(tmp_path, monkeypatc
     from tests import _g6_luot_chay_tron as _G6LT  # noqa: PLC0415
     _ghi_tom_tat(out, _G6LT.co_nguon_goc(_tom_tat_nhi_phan(
         study=study, n_total=6, missing_data={"n_total": 6, "n_complete_cases": 6, "pct_complete": 100.0},
-        table1={"n_per_group": {"0": 3, "1": 3}}), out))
+        table1={"n_per_group": {"0": 3, "1": 3}},
+        # 24/12/2026: SAP §4 của thuần tập nay chốt ĐÚNG MỘT phương pháp (Poisson sai số vững, không còn «Poisson hoặc
+        # logistic») ⇒ tóm tắt của lượt chạy phải có khối Poisson, thiếu là G6-AUTO-09 chặn đúng; sửa đồ gá
+        poisson_pr=dict(_G6LT._HO_THU)["poisson"]["poisson_pr"]), out))
     _G6LT.cap_nhat_gia_dinh(out)  # 05/12/2026 (G6-AUTO-15): lượt chạy ghi tóm tắt + khối giả định của chỉ mục cùng lúc
     assert _chay_g7(goc, study, monkeypatch) == GC.EXIT_BLOCKED, \
         "có nháp Kết quả: guardrail không chặn (mã 3), vẫn DỪNG chờ bác sĩ đối chiếu (mã 2)"

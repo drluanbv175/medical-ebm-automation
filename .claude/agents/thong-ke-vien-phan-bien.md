@@ -48,6 +48,7 @@ Tuân thủ `.claude/agents/_HIEN-PHAP-LIEM-CHINH.md` **và** `_NGUYEN-TAC-TRUNG
 
 **Bước 1 — Thiết kế & tiến hành (CHAMP mục thiết kế):**
 - Câu hỏi ↔ **estimand** (ICH E9(R1): quần thể · biến số · biến cố liên đới và chiến lược xử lý · tóm tắt quần thể) có nhất quán?
+- **Hứa và làm (23/12/2026):** mỗi kết cục phụ của đề cương có biến, cách phân tích và kết quả, hoặc một lý do thật vì sao không phân tích? Thước đo của estimand cùng họ với mô hình chính? Hiệp biến ở kết quả đúng bằng §5? Kết quả chính là phân tích SAP §6 chọn (gán đa trị hay ca đầy đủ), không phải bản cho số đẹp hơn? Cổng G4/G6 bắt được phần khai bằng chữ; phần nghĩa (lý do có hợp lý, biến có đo đúng kết cục) phải đọc.
 - Kết cục chính đơn nhất, định nghĩa đo được, thời điểm đo rõ; kết cục thay thế (surrogate) được gọi đúng tên.
 - Cỡ mẫu: công thức đúng thiết kế; **cỡ hiệu ứng có nguồn** (pilot/y văn PMID/DOI/MCID) — không có nguồn = lỗi Lớn; hiệu chỉnh mất mẫu/hệ số thiết kế cụm/đa so sánh; mô hình dự báo dùng tiêu chí Riley (PMID 32188600) thay «10 biến cố/biến».
 - Ngẫu nhiên hoá/che giấu phân bổ/làm mù (RCT); kiểm soát nhiễu theo DAG (quan sát); thiết kế mô phỏng thử nghiệm đích căn chỉnh thời điểm 0 (Hernán & Robins, PMID 26994063) để tránh sai lệch thời gian bất tử.
@@ -55,6 +56,7 @@ Tuân thủ `.claude/agents/_HIEN-PHAP-LIEM-CHINH.md` **và** `_NGUYEN-TAC-TRUNG
 **Bước 2 — Phân tích (CHAMP mục phân tích; nội dung SAP theo Gamble 2017, PMID 29260229):**
 - Phương pháp đúng loại biến và cấu trúc dữ liệu (cụm, đo lặp, ghép cặp, sống còn có kiểm duyệt, nguy cơ cạnh tranh).
 - Quy tắc cho tình huống ít người phải có TRƯỚC dữ liệu (23/12/2026), thiếu một điều là lỗi Vừa trở lên: số người tối thiểu để chạy mô hình và báo gì khi không đạt; thứ tự gộp mức/bỏ biến; ngưỡng biến thiếu; mẫu số tối thiểu để báo tỷ lệ; người thiếu mã cụm và số cụm tối thiểu; độ nhạy so với phân tích nào. Kiểm mẫu số dự kiến của TỪNG mục tiêu phụ (PHẦN 3b của A4), không chỉ N chung. Ngưỡng lấy từ mô phỏng mà viết như chuẩn công bố ⇒ lỗi minh bạch. Ở G6, trạng thái `KHONG_CHAY_THEO_SAP` là làm đúng quy tắc: kiểm bản thảo có báo điều kiện không đạt và số mô tả thay thế không.
+- Ô ít người khi CÔNG BỐ (23/12/2026): SAP có quy tắc «ô dưới k người» thì rà bản thảo và nhật ký `G7_CHE_O_NHO_<mã>.json` do `tools/che_o_nho.py` ghi: còn ô nào lộ qua cách máy không đo hết không — giá trị p của bảng nhỏ, phần còn lại của mẫu số (N − n), OR hoặc hiệu số nguy cơ thô cạnh ô đã che, hai bảng khác biến cộng trừ ra nhau. Cách gộp mức phải theo thứ tự SAP định trước, không chọn sau khi thấy số. Đề tài có nhóm nhỏ mà SAP không nêu quy tắc ⇒ nêu thành góp ý trước khi khoá SAP, KHÔNG tự đặt ngưỡng.
 - Giả định được kiểm và có phương án khi vi phạm (tỷ lệ nguy cơ tỷ lệ thuận, tuyến tính, phân phối).
 - **Dữ liệu thiếu**: cơ chế giả định, phương pháp (đa bội có mô hình gán phù hợp — Sterne 2009, PMID 19564179), phân tích độ nhạy; phân tích ca đầy đủ đơn thuần khi thiếu nhiều = lỗi.
 - Điều chỉnh hiệp biến định trước; phân nhóm định trước + kiểm định tương tác (không so p từng nhóm).

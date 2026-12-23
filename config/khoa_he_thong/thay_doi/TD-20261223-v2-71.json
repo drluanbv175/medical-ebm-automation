@@ -1,0 +1,20 @@
+{
+ "ma": "TD-20261223-v2-71",
+ "phien_ban": 2,
+ "luc": "2026-12-23T13:42:16Z",
+ "ly_do": "Dự báo giờ mảnh đột biến tính theo bốn luồng thật của CI, trần 60 phần trăm; công thức cũ báo gấp đôi giờ thật",
+ "tep": [
+  "tests/test_can_manh_thoi_gian_20261210.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "5113c94d4a95acf86392af2425453c67d23470f3"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

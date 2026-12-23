@@ -143,7 +143,8 @@ def test_kich_ban_r_spss_co_egger_phan_nhom():
     assert "rr_nhom_" not in P.kich_ban_r("gop", TS, Path("/tmp/dl.csv"), Path("/tmp/kq.txt"))
     sps = P.kich_ban_spss("gop", ts, Path("/tmp/dl.csv"), Path("/tmp/kq.csv"))
     assert "COMPUTE egger_t = b1 / SQRT(rss / (k - 2) * sw / dd)." in sps and "CDF.T(ABS(egger_t), k - 2)" in sps
-    assert "/KEEP=rr_gop ci_duoi ci_tren tau2 i2 nguy_co_chung hieu_so_1000 egger_t egger_p." in sps
+    assert ("/KEEP=rr_gop ci_duoi ci_tren tau2 i2 nguy_co_chung hieu_so_1000 egger_t egger_p p_q du_bao_duoi "
+            "du_bao_tren.") in sps  # 24/12/2026: thêm p của Q và khoảng dự báo 95%
     assert ("g", "A60") in P._gia_tri_spss("gop", ts) and ("g", "A60") not in P._gia_tri_spss("gop", TS)
 
 
@@ -168,8 +169,9 @@ def test_kich_ban_r_that_khop_python_tung_dai_luong(tmp_path):
     py = P.cac_so_doi_chieu("gop", _gop(phan_nhom="g"))
     kq = P.so_khop(py, P._doc_kq_r(ra))
     # 22/11/2026: + 3 đại lượng hiệu ứng cố định (rr_gop_co_dinh, KTC) — metafor method = "FE"
-    assert kq["trang_thai"] == "KHOP" and kq["so_dai_luong"] == 18, kq
-    assert {"rr_gop_co_dinh", "ci_duoi_co_dinh", "ci_tren_co_dinh"} <= set(py)
+    # 24/12/2026: + p của Q và hai cận khoảng dự báo 95% — metafor QEp và t(k − 2)
+    assert kq["trang_thai"] == "KHOP" and kq["so_dai_luong"] == 21, kq
+    assert {"rr_gop_co_dinh", "ci_duoi_co_dinh", "ci_tren_co_dinh", "p_q", "du_bao_duoi", "du_bao_tren"} <= set(py)
 
 
 # ─────────────────────────────────── bảng đặc điểm từng nghiên cứu (PRISMA 17) ───────────────────────────────────
@@ -340,10 +342,12 @@ def test_g7_khoi_gop_chep_bien_co_tung_nhanh_egger_tuyet_doi_nguyen_van():
     khoi = G7._khoi_dac_thu_g6("gop", tt["dac_thu"], "G6_analysis_summary.json")
     text = "\n".join(khoi)
     t0 = tt["dac_thu"]["tung_nghien_cuu"][0]
-    assert f"| TN01 | {t0['rr']!r} | {t0['ci_95'][0]!r}–{t0['ci_95'][1]!r} | 77/3264 | 110/3217 |" in text
+    # 24/12/2026: số vẫn chép nguyên văn, kèm dấu ⟦k⟧ báo số chữ số lẻ sẽ in; `hien_so_g6` đổi sau tự kiểm
+    assert (f"| TN01 | {t0['rr']!r}⟦2⟧ | {t0['ci_95'][0]!r}⟦2⟧–{t0['ci_95'][1]!r}⟦2⟧ | 77/3264 | 110/3217 |") in text
+    assert "| TN01 | 0,69 | 0,52–0,92 | 77/3264 | 110/3217 |" in G7.hien_so_g6(text)
     eg = tt["dac_thu"]["egger"]
-    assert f"t = {eg['t']!r}, df = 13, p = {eg['p']!r}" in text and "Sai lệch công bố — kiểm định Egger" in text
-    assert f"{sum(_N1) + sum(_N0)} người" in text and "Hiệu ứng tuyệt đối" in text
+    assert f"t = {eg['t']!r}⟦2⟧, df = 13, p = {eg['p']!r}⟦3⟧" in text and "Sai lệch công bố — kiểm định Egger" in text
+    assert f"Tổng số người của các nghiên cứu: {sum(_N1) + sum(_N0)}" in text and "Hiệu ứng tuyệt đối" in text
     assert G7.kiem_so_trich_g6(text, _vb(tt)) == []  # không tính lại, không làm tròn
     assert "Phân nhóm theo" not in text  # phân tích chính không có phân nhóm
 
@@ -404,7 +408,7 @@ def test_g7_khung_tom_tat_phat_hien_khong_xep_muc_grade():
     hang = next(x for x in dong if x.startswith("| HbA1c sau 12 tháng |"))
     # 23/11/2026: số G6 qua tự kiểm nguyên văn rồi in theo quy ước tiếng Việt (`hien_so_g6`)
     assert f"| {15} ({G7.n_viet(sum(_N1) + sum(_N0))}) |" in hang  # 23/11/2026: K11 nhóm nghìn «79.845»
-    assert G7.hien_so_g6(repr(tt["dac_thu"]["rr_gop_ngau_nhien"])) in hang
+    assert "| 0,69 (0,64–0,75) |" in hang  # 24/12/2026: RR in hai chữ số lẻ như mọi bảng của bài
     assert "[CẦN XẾP MỨC CHẮC CHẮN GRADE" in hang and "Mức chắc chắn (GRADE)" in text
     assert "tác giả" not in hang.lower()  # bước điền của giả lập từng chép TÊN người vào ô có chữ «tác giả»
     import re
@@ -446,11 +450,11 @@ def test_g7_phan_nhom_tu_chi_muc_sap_chep_nguyen_van(tmp_path):
     text = "\n".join(dong)
     pn = json.loads(_vb(tt))["dac_thu"]["phan_nhom"]
     assert dong[0] == "**§3b Phân nhóm tiền định (SAP):**  " and "**`NC_thuoc`** (SAP §7)" in text
-    assert f"| Empagliflozin | 5 | {G7.hien_so_g6(repr(pn['nhom'][0]['rr']))} |" in text
-    assert (f"Khác biệt giữa các phân nhóm: Q = {G7.hien_so_g6(repr(pn['q_giua_nhom']))}, df = 3, "
-            f"p = {G7.hien_so_g6(repr(pn['p_giua_nhom']))}") in text
-    khoi = text.split("`G6_NC_thuoc_analysis_summary.json`, n = 15")[1]
-    assert G7.kiem_so_trich_g6(khoi, _vb(tt)) == []
+    assert f"| Empagliflozin | 5 | {pn['nhom'][0]['rr']:.2f} |".replace(".", ",") in text
+    assert (f"Khác biệt giữa các phân nhóm: Q = {pn['q_giua_nhom']:.2f}, df = 3, "
+            f"p = {pn['p_giua_nhom']:.3f}").replace(".", ",") in text
+    # 24/12/2026: bản in đã rút gọn số chữ số lẻ ⇒ tự kiểm nguyên văn đo trên khối TRƯỚC khi đổi cách in
+    assert G7.kiem_so_trich_g6("\n".join(G7._khoi_phan_nhom_gop_g6(pn)), _vb(tt)) == []
     assert "TN01" in text and "77/3264" not in text  # chỉ khối phân nhóm — không lặp bảng từng nghiên cứu
 
 
@@ -487,7 +491,7 @@ def _ket_qua_tu_bo_sinh(grade: str = "") -> str:
                                        "Nhập viện vì suy tim")
     md = "\n".join(["## 3. KẾT QUẢ", "", "*Bảng 1. Đặc điểm các nghiên cứu được đưa vào tổng hợp (k = 15 — G6)*", "",
                     *s3, *pn, "", *sof])
-    md = md.replace(G7.NHAN_DOI_CHIEU_G6, "")  # bước tác giả đối chiếu xong gỡ nhãn
+    md = G7.hien_so_g6(md.replace(G7.NHAN_DOI_CHIEU_G6, ""))  # bước tác giả đối chiếu xong gỡ nhãn; số in như bản thảo
     dau = md.index("[CẦN XẾP MỨC CHẮC CHẮN")
     return md.replace(md[dau:md.index("]", dau) + 1], grade or "—")
 

@@ -167,6 +167,7 @@ def test_nhac_mcid_bo_phu_dinh_va_so_khong_phai_nguong():
     ("NNT 5", ["5"]), ("NNT khoảng 5", ["5"]), ("NNT = 4,5", ["4,5"]), ("(NNH 12)", ["12"]), ("NNT: 7", ["7"]),
     ("NNT là 9", ["9"]), ("NNT xấp xỉ 3", ["3"]), ("NNTB 5", ["5"]), ("NNTH ước tính 20", ["20"]),
     ("cứ 5 người thì thêm 1 (NNT) | G6_table2", []), ("NNT — không báo", []),
+    ("Số người cần can thiệp (NNT) khoảng 5", ["5"]), ("số người cần điều trị (NNT) là 12", ["12"]),
 ])
 def test_bo_do_nnt_chi_bat_so_ngay_sau(cau, so):
     assert [m.group(3) for m in DG._NHAC_NNT.finditer(cau)] == so

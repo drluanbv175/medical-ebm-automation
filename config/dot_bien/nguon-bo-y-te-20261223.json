@@ -1,0 +1,93 @@
+{
+ "ghi_chu": "Nguồn hướng dẫn mới của Bộ Y tế qua sơ đồ trang luatvietnam.vn (23/12/2026): đủ kỳ, đúng tên, không bịa ngày, hỏng thì nói ra.",
+ "dot_bien": [
+  {
+   "ma": "LVN-HANH-CHINH",
+   "chot": "[lọc] văn bản hành chính không vào kho hướng dẫn",
+   "tep": "app/sources/guideline_lanes.py",
+   "cu": " or _RE_LVN_HANH_CHINH.search(ten):",
+   "moi": ":",
+   "test": "tests/test_byt_lvn_20261223.py"
+  },
+  {
+   "ma": "LVN-VIEC",
+   "chot": "[lọc] phải nêu việc chẩn đoán, điều trị, sàng lọc hay dự phòng",
+   "tep": "app/sources/guideline_lanes.py",
+   "cu": "if not (_RE_LVN_HUONG_DAN.search(ten) and _RE_LVN_VIEC.search(ten))",
+   "moi": "if not _RE_LVN_HUONG_DAN.search(ten)",
+   "test": "tests/test_byt_lvn_20261223.py"
+  },
+  {
+   "ma": "LVN-DUNG-SOM",
+   "chot": "[đủ kỳ] một mục cũ lẫn vào trang không làm dừng sớm (Quyết định 2730)",
+   "tep": "app/sources/guideline_lanes.py",
+   "cu": "xa_nhat = co_ngay[len(co_ngay) // 2]",
+   "moi": "xa_nhat = co_ngay[0]",
+   "test": "tests/test_byt_lvn_20261223.py"
+  },
+  {
+   "ma": "LVN-LUI-NGAY",
+   "chot": "[đủ kỳ] nhìn lùi quá mốc lượt trước vì trang đăng chậm",
+   "tep": "app/sources/guideline_lanes.py",
+   "cu": "tu = min(since_date[:10], lui) if since_date else lui",
+   "moi": "tu = since_date[:10] if since_date else lui",
+   "test": "tests/test_byt_lvn_20261223.py"
+  },
+  {
+   "ma": "LVN-DOI-KHUON",
+   "chot": "[ồn ào] sơ đồ đổi khuôn thì ném lỗi, không trả «không có gì mới»",
+   "tep": "app/sources/guideline_lanes.py",
+   "cu": "        if trang == 1 and not muc:\n",
+   "moi": "        if False:\n",
+   "test": "tests/test_byt_lvn_20261223.py"
+  },
+  {
+   "ma": "LVN-CHUA-PHU",
+   "chot": "[ồn ào] chưa đọc lùi tới mốc thì nói ra",
+   "tep": "app/sources/guideline_lanes.py",
+   "cu": "if ghi_chu is not None and xa_nhat > tu:",
+   "moi": "if False:",
+   "test": "tests/test_byt_lvn_20261223.py"
+  },
+  {
+   "ma": "LVN-TEN-LAC",
+   "chot": "[trung thực] trang trả về văn bản khác thì không lấy tên của nó",
+   "tep": "app/sources/guideline_lanes.py",
+   "cu": "\"title\": ten if so in ten else _ten_theo_dia_chi(url, so)",
+   "moi": "\"title\": ten or _ten_theo_dia_chi(url, so)",
+   "test": "tests/test_byt_lvn_20261223.py"
+  },
+  {
+   "ma": "LVN-NGAY-DANG",
+   "chot": "[trung thực] không mở được trang văn bản thì để trống ngày",
+   "tep": "app/sources/guideline_lanes.py",
+   "cu": "        logger.warning(\"[byt_lvn_lane] không đọc được %s",
+   "moi": "        ngay = date.today().isoformat()\n        logger.warning(\"[byt_lvn_lane] không đọc được %s",
+   "test": "tests/test_byt_lvn_20261223.py"
+  },
+  {
+   "ma": "LVN-TRAN-CHI-TIET",
+   "chot": "[ồn ào] vượt trần số trang chi tiết thì nói ra",
+   "tep": "app/sources/guideline_lanes.py",
+   "cu": "if ghi_chu is not None and len(thay) > LVN_SO_CHI_TIET:",
+   "moi": "if False:",
+   "test": "tests/test_byt_lvn_20261223.py"
+  },
+  {
+   "ma": "LVN-DOC-BAN-GOC",
+   "chot": "[trung thực] mục nhắc đọc bản của Bộ Y tế",
+   "tep": "app/sources/guideline_lanes.py",
+   "cu": "Trang này đăng lại văn bản; đọc bản của Bộ Y tế ",
+   "moi": "Áp dụng ngay ",
+   "test": "tests/test_byt_lvn_20261223.py"
+  },
+  {
+   "ma": "LVN-THAM-QUYEN",
+   "chot": "[xếp hạng] nguồn mang thẩm quyền Bộ Y tế",
+   "tep": "app/sources/authority.py",
+   "cu": "\"feed_byt_lvn\": \"moh_vietnam\"",
+   "moi": "\"feed_byt_lvn\": \"unknown\"",
+   "test": "tests/test_byt_lvn_20261223.py"
+  }
+ ]
+}

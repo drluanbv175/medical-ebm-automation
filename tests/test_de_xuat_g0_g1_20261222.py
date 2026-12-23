@@ -218,6 +218,24 @@ def test_tep_de_xuat_sai_bi_bat(goc, sua, mau):
     assert any(mau in x for x in loi), loi
 
 
+def test_khong_neu_lua_chon_nao_thi_phai_noi_ly_do_va_bac_si_doc_duoc(goc):
+    """23/12/2026: một câu hỏi duy nhất, không nêu lựa chọn, là máy chọn thay chủ nhiệm ⇒ phải nói lý do ở phiếu."""
+    cho_ho = "chưa nêu điểm quyết định nào"
+    for trong in ([], None):
+        assert any(cho_ho in x for x in _loi(goc, lambda dx, t=trong: dx.update(diem_quyet_dinh=t)))
+    assert any(cho_ho in x for x in _loi(goc, lambda dx: dx.pop("diem_quyet_dinh")))
+    rong = {"diem_quyet_dinh": [], "ly_do_khong_co_diem_quyet_dinh": " "}
+    assert any(cho_ho in x for x in _loi(goc, lambda dx: dx.update(rong)))
+    dx = _dx(goc)
+    dx.update(diem_quyet_dinh=[], ly_do_khong_co_diem_quyet_dinh="Chủ nhiệm đã nêu đủ quần thể, kết cục, thiết kế")
+    # câu hỏi đã chốt, chỉ còn đề cương lõi ⇒ không đòi lại lựa chọn của câu hỏi
+    dx_g1 = {k: v for k, v in dx.items() if k != "ly_do_khong_co_diem_quyet_dinh"}
+    assert not any(cho_ho in x for x in DX.kiem_tinh(dx_g1, _meta(goc), goc / "exports" / MA, MA, ["G1"]))
+    _ghi(goc / "exports" / MA, dx)
+    van = _phieu(goc).read_text(encoding="utf-8")
+    assert "Điểm cần bác sĩ quyết" in van and "Không có. Lý do: Chủ nhiệm đã nêu đủ quần thể" in van
+
+
 def test_khong_de_len_gia_tri_bac_si_da_ghi(goc):
     m = _meta(goc)
     m["gate_params"]["G0"]["population"] = "người bệnh bác sĩ đã chọn"

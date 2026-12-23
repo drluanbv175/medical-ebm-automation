@@ -1681,14 +1681,17 @@ def cham_muc(muc: MucKiem, md: str, cac_phan: Sequence[Phan], *,
     don_vi = [dv for p in khoi for dv in _don_vi(p)]
     don_vi_dm = [dv for p in khoi for dv in _don_vi(p, de_muc=True)]
     if muc.cung_doan and len(can) > 1:
-        tot_nhat: Tuple[int, List[str], List[str]] = (-1, [], [y.ten for y in can])
+        # hai đoạn đủ số yếu tố như nhau ⇒ báo theo đoạn có yếu tố ĐẦU (chủ đề của mục): bài gộp có mục Hạn chế từng bị
+        # báo «thiếu: hạn chế» theo một đoạn khác, trong khi thứ thiếu là hạn chế của quy trình tổng quan (24/12/2026)
+        tot_nhat: Tuple[Tuple[int, bool], List[str], List[str]] = ((-1, False), [], [y.ten for y in can])
         for dv in don_vi:
             co, thieu = [], []
             for yt in can:
                 bc = _tim(yt.mau, [dv], yt.nhan)
                 (co.append(f"{yt.ten} — {bc}") if bc else thieu.append(yt.ten))
-            if len(co) > tot_nhat[0]:
-                tot_nhat = (len(co), co, thieu)
+            hang = (len(co), can[0].ten not in thieu)
+            if hang > tot_nhat[0]:
+                tot_nhat = (hang, co, thieu)
             if not thieu:
                 break
         _, kq.bang_chung, thieu = tot_nhat

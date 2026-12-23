@@ -1,0 +1,173 @@
+{
+ "ghi_chu": "Bản sạch gửi tạp chí, tệp Word và các chốt đọc bản thảo như phản biện (23/12/2026)",
+ "dot_bien": [
+  {
+   "ma": "BN-PMID-SO",
+   "chot": "[Bản sạch G7 23/12] PMID trong thân không đổi thành số tham khảo",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "        return f\" [{pmid[m[1]]}]\" if m[1] in pmid else m[0]",
+   "moi": "        return m[0]",
+   "test": "tests/test_ban_nop_g7_20261223.py::test_trich_dan_danh_so_theo_thu_tu_xuat_hien"
+  },
+  {
+   "ma": "BN-TLTK-THUA",
+   "chot": "[Bản sạch G7 23/12] không báo tài liệu không được dẫn",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "    bo = [f\"[{n}] {dong[n][:90]}\" for n in dong if n not in moi]",
+   "moi": "    bo = []",
+   "test": "tests/test_ban_nop_g7_20261223.py::test_ban_sach_het_dau_vet_may_va_giu_moi_con_so"
+  },
+  {
+   "ma": "BN-SO-MAT",
+   "chot": "[Bản sạch G7 23/12] số rơi khỏi bản Word mà không báo",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "    return sorted(_tap_so(lay) - _tap_so(sach))",
+   "moi": "    return []",
+   "test": "tests/test_ban_nop_g7_20261223.py::test_so_bi_roi_khoi_ban_sach_thi_bao_va_ma_thoat_1"
+  },
+  {
+   "ma": "BN-MA-THOAT",
+   "chot": "[Bản sạch G7 23/12] rơi số mà mã thoát vẫn 0",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "        print(f\"⚠ Số có ở bản thảo mà bản Word không còn: {', '.join(kq['so_mat'][:20])}\")\n        return 1",
+   "moi": "        print(f\"⚠ Số có ở bản thảo mà bản Word không còn: {', '.join(kq['so_mat'][:20])}\")\n        return 0",
+   "test": "tests/test_ban_nop_g7_20261223.py::test_so_bi_roi_khoi_ban_sach_thi_bao_va_ma_thoat_1"
+  },
+  {
+   "ma": "BN-WORD-CU",
+   "chot": "[Bản sạch G7 23/12] Word của bản thảo cũ được coi là khớp",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "    return dau_trong_word(w) == dau_ban_md(md.read_text(encoding=\"utf-8\")) and not da_sua_tay(w)",
+   "moi": "    return not da_sua_tay(w)",
+   "test": "tests/test_ban_nop_g7_20261223.py::test_word_biet_minh_dung_tu_ban_md_nao"
+  },
+  {
+   "ma": "BN-SUA-TAY",
+   "chot": "[Bản sạch G7 23/12] chỗ sửa thẳng trong Word bị dựng đè mất",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "    return None if m is None else m[1] != _dau_chu(docx)",
+   "moi": "    return None if m is None else False",
+   "test": "tests/test_ban_nop_g7_20261223.py::test_cho_sua_thang_trong_word_khong_mat"
+  },
+  {
+   "ma": "BN-KHONG-DAU",
+   "chot": "[Bản sạch G7 23/12] Word không rõ nguồn bị ghi đè không giữ bản cũ",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "    if not docx.is_file() or da_sua_tay(docx) is False:",
+   "moi": "    if not docx.is_file() or not da_sua_tay(docx):",
+   "test": "tests/test_ban_nop_g7_20261223.py::test_word_khong_mang_dau_thi_giu_ban_cu"
+  },
+  {
+   "ma": "BN-KHUNG-DAU",
+   "chot": "[Bản sạch G7 23/12] Word của khung không mang dấu",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "        BN.dong_dau(docx_path)\n",
+   "moi": "        pass\n",
+   "test": "tests/test_ban_nop_g7_20261223.py::test_bo_sinh_khung_cung_dong_dau_va_giu_word_sua_tay"
+  },
+  {
+   "ma": "BN-KHUNG-GIU",
+   "chot": "[Bản sạch G7 23/12] sinh lại khung làm mất Word người viết đã sửa",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "        luu = BN.giu_ban_sua_tay(docx_path)",
+   "moi": "        luu = None",
+   "test": "tests/test_ban_nop_g7_20261223.py::test_bo_sinh_khung_cung_dong_dau_va_giu_word_sua_tay"
+  },
+  {
+   "ma": "BN-CHUOI-WORD",
+   "chot": "[Bản sạch G7 23/12] chuỗi không dựng lại Word sau khi viết xong",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "        if BN.word_khop(ctx.out, s) is not True:  # sau",
+   "moi": "        if False:  # sau",
+   "test": "tests/test_ban_nop_g7_20261223.py::test_chuoi_tu_dung_word_va_giao_agent_khi_word_bi_sua_tay"
+  },
+  {
+   "ma": "BN-CHUOI-SUA-TAY",
+   "chot": "[Bản sạch G7 23/12] chuỗi dựng đè Word có chỗ sửa thẳng",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "        if w.is_file() and BN.da_sua_tay(w):",
+   "moi": "        if False:",
+   "test": "tests/test_ban_nop_g7_20261223.py::test_chuoi_tu_dung_word_va_giao_agent_khi_word_bi_sua_tay"
+  },
+  {
+   "ma": "BN-CONG-WORD",
+   "chot": "[Bản sạch G7 23/12] cổng G7 không báo Word lạc hậu",
+   "tep": "tools/g7_quality_gate.py",
+   "cu": "    if not text.strip() or BN.word_khop(out_dir, study) is not False:",
+   "moi": "    if True:",
+   "test": "tests/test_ban_nop_g7_20261223.py::test_word_biet_minh_dung_tu_ban_md_nao"
+  },
+  {
+   "ma": "G7-NGAU-NHIEN",
+   "chot": "[Bản sạch G7 23/12] số người ngẫu nhiên hoá viết sai mà không chặn",
+   "tep": "tools/g7_quality_gate.py",
+   "cu": "                   if int(m[1].replace(\".\", \"\")) not in dung})",
+   "moi": "                   if False})",
+   "test": "tests/test_ban_nop_g7_20261223.py::test_so_ngau_nhien_hoa_phai_khop_so_sang_loc"
+  },
+  {
+   "ma": "G7-CA-DAY-DU",
+   "chot": "[Bản sạch G7 23/12] Tóm tắt trình ca đầy đủ khi SAP chốt gán đa trị",
+   "tep": "tools/dien_giai_ket_qua.py",
+   "cu": "            if any(_khop_ktc(m, u) for u in ul[\"ca_day_du\"]) and not any(_khop_ktc(m, u) for u in ul[\"chinh\"]):",
+   "moi": "            if False:",
+   "test": "tests/test_ban_nop_g7_20261223.py::test_cong_g7_chan_tom_tat_trinh_ca_day_du"
+  },
+  {
+   "ma": "G7-CA-DAY-DU-TRUNG",
+   "chot": "[Bản sạch G7 23/12] hai khoảng tin cậy trùng nhau mà vẫn báo nhầm",
+   "tep": "tools/dien_giai_ket_qua.py",
+   "cu": "            if any(_khop_ktc(m, u) for u in ul[\"ca_day_du\"]) and not any(_khop_ktc(m, u) for u in ul[\"chinh\"]):",
+   "moi": "            if any(_khop_ktc(m, u) for u in ul[\"ca_day_du\"]):",
+   "test": "tests/test_ban_nop_g7_20261223.py::test_hai_khoang_trung_nhau_khi_lam_tron_thi_khong_bao"
+  },
+  {
+   "ma": "G7-CA-DAY-DU-SAP",
+   "chot": "[Bản sạch G7 23/12] áp luật gán đa trị khi SAP không chốt",
+   "tep": "tools/dien_giai_ket_qua.py",
+   "cu": "                                          G7._sap_tom_tat(Path(out_dir), study)) != \"mi\":",
+   "moi": "                                          G7._sap_tom_tat(Path(out_dir), study)) == \"\":",
+   "test": "tests/test_ban_nop_g7_20261223.py::test_doc_dung_hai_uoc_luong_cua_bien_nhom"
+  },
+  {
+   "ma": "KM-DINH-LUONG",
+   "chot": "[Bản sạch G7 23/12] Kaplan–Meier coi mỗi giá trị định lượng là một nhóm",
+   "tep": "tools/run_stats_analysis.py",
+   "cu": "    if len(groups) > KM_SO_NHOM_TOI_DA and pd.api.types.is_numeric_dtype(df[group_col]):",
+   "moi": "    if False:",
+   "test": "tests/test_ban_nop_g7_20261223.py::test_km_khong_chia_nhom_theo_tung_gia_tri_dinh_luong"
+  },
+  {
+   "ma": "BN-THUOC-DO",
+   "chot": "[Bản sạch G7 23/12] thử nghiệm và thuần tập vẫn gọi RR là PR",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "        if thiet_ke in THIET_KE_HIEU_SO_NGUY_CO:",
+   "moi": "        if False:",
+   "test": "tests/test_ban_nop_g7_20261223.py::test_thuoc_do_goi_dung_theo_thiet_ke"
+  },
+  {
+   "ma": "BN-THUOC-DO-TLTK",
+   "chot": "[Bản sạch G7 23/12] đổi chữ cả trong danh mục tài liệu",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "    return _doi(van[:dau]) + van[dau:het] + _doi(van[het:])",
+   "moi": "    return _doi(van)",
+   "test": "tests/test_ban_nop_g7_20261223.py::test_thuoc_do_goi_dung_theo_thiet_ke"
+  },
+  {
+   "ma": "BN-THUAT-NGU",
+   "chot": "[Bản sạch G7 23/12] chữ nội bộ và cụm tiếng Anh lọt vào bài",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "            t = mau.sub(thay, t)",
+   "moi": "            t = t",
+   "test": "tests/test_ban_nop_g7_20261223.py::test_chu_noi_bo_va_tieng_anh_thanh_chu_bai_bao"
+  },
+  {
+   "ma": "HINH-G6-THUOC-DO",
+   "chot": "[Hình G6 23/12] hình của thử nghiệm và thuần tập ghi nhãn PR",
+   "tep": "tools/hinh_g6.py",
+   "cu": "            do = \"RR\" if do == \"PR\" and thiet_ke in THIET_KE_HIEU_SO_NGUY_CO else do",
+   "moi": "            do = do",
+   "test": "tests/test_ban_nop_g7_20261223.py::test_hinh_uoc_luong_goi_dung_thuoc_do"
+  }
+ ]
+}

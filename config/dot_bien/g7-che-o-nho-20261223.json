@@ -1,0 +1,453 @@
+{
+ "ghi_chu": "23/12/2026 — SAP định trước «ô có dưới k người phải gộp hoặc che khi công bố»: khâu dựng bản thảo G7 tự làm (bảng, câu, sơ đồ luồng, hình), không để tính ngược từ tổng, và cổng G7 đo lại trên bản thảo. SAP không ghi thì không đổi số nào. Mỗi mục dưới đây bỏ một phần của luật đó; test phải đỏ. Dữ liệu thử là dữ liệu giả.",
+ "dot_bien": [
+  {
+   "ma": "ON-SAP-MO-HINH",
+   "chot": "[ô nhỏ công bố 23/12] ngưỡng của mô hình bị coi là quy tắc công bố",
+   "tep": "tools/che_o_nho.py",
+   "cu": "if not _HANH_DONG_RE.search(c) or not (ngu_canh or _KHONG_CONG_BO_RE.search(c)):",
+   "moi": "if not _HANH_DONG_RE.search(c):",
+   "test": "tests/test_che_o_nho_20261223.py"
+  },
+  {
+   "ma": "ON-SAP-HAI-NGUONG",
+   "chot": "[ô nhỏ công bố 23/12] SAP ghi hai ngưỡng khác nhau mà máy tự chọn một",
+   "tep": "tools/che_o_nho.py",
+   "cu": "    if len(nguong) == 1:\n        k, cau",
+   "moi": "    if nguong:\n        k, cau",
+   "test": "tests/test_che_o_nho_20261223.py"
+  },
+  {
+   "ma": "ON-SAP-NHAC",
+   "chot": "[ô nhỏ công bố 23/12] SAP nhắc quy tắc mà không có con số bị đọc thành «không có quy tắc»",
+   "tep": "tools/che_o_nho.py",
+   "cu": "    if nhac:\n        return",
+   "moi": "    if False:\n        return",
+   "test": "tests/test_che_o_nho_20261223.py"
+  },
+  {
+   "ma": "ON-SAP-CACH-LAM",
+   "chot": "[ô nhỏ công bố 23/12] cách làm viết ở mệnh đề khác của cùng dòng bị bỏ qua",
+   "tep": "tools/che_o_nho.py",
+   "cu": "        cau = [*cau, *cach]\n",
+   "moi": "        cau = [*cau]\n",
+   "test": "tests/test_che_o_nho_20261223.py"
+  },
+  {
+   "ma": "ON-SAP-KHONG-GOP",
+   "chot": "[ô nhỏ công bố 23/12] SAP viết «không gộp» mà máy đọc thành cho gộp",
+   "tep": "tools/che_o_nho.py",
+   "cu": "_CHO_GOP_RE = re.compile(r\"(?<!không )(?<!không được )\\bgộp\")",
+   "moi": "_CHO_GOP_RE = re.compile(r\"\\bgộp\")",
+   "test": "tests/test_che_o_nho_20261223.py"
+  },
+  {
+   "ma": "ON-SAP-LICH-SU",
+   "chot": "[ô nhỏ công bố 23/12] hàng lịch sử sửa đổi nhắc ngưỡng mô hình bị đọc thành ngưỡng công bố thứ hai",
+   "tep": "tools/che_o_nho.py",
+   "cu": "dong_cong_bo and not la_hang_bang and",
+   "moi": "dong_cong_bo and",
+   "test": "tests/test_che_o_nho_20261223.py"
+  },
+  {
+   "ma": "ON-SAP-MO-HINH-CUNG-DONG",
+   "chot": "[ô nhỏ công bố 23/12] mệnh đề mô hình cùng dòng với quy tắc công bố bị đọc thành ngưỡng thứ hai",
+   "tep": "tools/che_o_nho.py",
+   "cu": " and \"mô hình\" not in c\n",
+   "moi": "\n",
+   "test": "tests/test_che_o_nho_20261223.py"
+  },
+  {
+   "ma": "ON-SAP-NGOAI-MUC",
+   "chot": "[ô nhỏ công bố 23/12] câu quy tắc nằm ngoài mục đánh số của SAP bị bỏ qua",
+   "tep": "tools/che_o_nho.py",
+   "cu": "    if qt[\"trang_thai\"] != KHONG_CO:\n        return qt\n    try:",
+   "moi": "    if True:\n        return qt\n    try:",
+   "test": "tests/test_g7_che_o_nho_20261223.py::test_cau_quy_tac_nam_ngoai_muc_danh_so_van_doc_duoc"
+  },
+  {
+   "ma": "ON-O-1",
+   "chot": "[ô nhỏ công bố 23/12] ô đúng 1 người không bị che",
+   "tep": "tools/che_o_nho.py",
+   "cu": "    che = {o: \"nho\" for o, v in gia_tri.items() if 1 <= v < k}",
+   "moi": "    che = {o: \"nho\" for o, v in gia_tri.items() if 1 < v < k}",
+   "test": "tests/test_che_o_nho_20261223.py"
+  },
+  {
+   "ma": "ON-O-0",
+   "chot": "[ô nhỏ công bố 23/12] ô 0 người bị che",
+   "tep": "tools/che_o_nho.py",
+   "cu": "    che = {o: \"nho\" for o, v in gia_tri.items() if 1 <= v < k}",
+   "moi": "    che = {o: \"nho\" for o, v in gia_tri.items() if 0 <= v < k}",
+   "test": "tests/test_che_o_nho_20261223.py"
+  },
+  {
+   "ma": "ON-AN-THEM",
+   "chot": "[ô nhỏ công bố 23/12] không ẩn thêm ô nên tính ngược được từ tổng hàng, tổng cột",
+   "tep": "tools/che_o_nho.py",
+   "cu": "        ho = o_tinh_nguoc_duoc(quan_he, gia_tri, che, k)\n        if not ho:",
+   "moi": "        ho = o_tinh_nguoc_duoc(quan_he, gia_tri, che, k)\n        if True:",
+   "test": "tests/test_che_o_nho_20261223.py"
+  },
+  {
+   "ma": "ON-MOT-GIA-TRI",
+   "chot": "[ô nhỏ công bố 23/12] ô chỉ còn một giá trị khả dĩ không bị coi là tính ngược được",
+   "tep": "tools/che_o_nho.py",
+   "cu": "if v == \"nho\" and kh[o][0] >= kh[o][1]]",
+   "moi": "if v == \"nho\" and kh[o][0] > kh[o][1]]",
+   "test": "tests/test_che_o_nho_20261223.py"
+  },
+  {
+   "ma": "ON-GAUSS",
+   "chot": "[ô nhỏ công bố 23/12] không khử hệ tổng nên bỏ sót ô tính ngược được khi cộng trừ nhiều dòng",
+   "tep": "tools/che_o_nho.py",
+   "cu": " + _khu_gauss(pt)\n",
+   "moi": "\n",
+   "test": "tests/test_che_o_nho_20261223.py"
+  },
+  {
+   "ma": "ON-TY-LE",
+   "chot": "[ô nhỏ công bố 23/12] tử số đã che mà còn in tỷ lệ và khoảng tin cậy",
+   "tep": "tools/che_o_nho.py",
+   "cu": "if (lo == \"phu\" and re.search(r\"\\d\", self.hang[i][j])) or self._la_ty_le_cua_hang(i, j):",
+   "moi": "if self._la_ty_le_cua_hang(i, j):",
+   "test": "tests/test_che_o_nho_20261223.py"
+  },
+  {
+   "ma": "ON-UOC-LUONG",
+   "chot": "[ô nhỏ công bố 23/12] bảng chẩn đoán còn in ước lượng chính là tử trên mẫu đã che",
+   "tep": "tools/che_o_nho.py",
+   "cu": "if (lo == \"phu\" and re.search(r\"\\d\", self.hang[i][j])) or self._la_ty_le_cua_hang(i, j):",
+   "moi": "if lo == \"phu\" and re.search(r\"\\d\", self.hang[i][j]):",
+   "test": "tests/test_che_o_nho_20261223.py"
+  },
+  {
+   "ma": "ON-CHAN-DOAN",
+   "chot": "[ô nhỏ công bố 23/12] quan hệ 2×2 của bảng chẩn đoán không được giải",
+   "tep": "tools/che_o_nho.py",
+   "cu": "        if cd:\n            return self._qh_chan_doan(cd)",
+   "moi": "        if cd:\n            return []",
+   "test": "tests/test_che_o_nho_20261223.py"
+  },
+  {
+   "ma": "ON-LR",
+   "chot": "[ô nhỏ công bố 23/12] còn in tỷ số khả dĩ cạnh bảng chẩn đoán đã che",
+   "tep": "tools/che_o_nho.py",
+   "cu": "            if lr_che and _TY_SO_KHA_DI.search(dong[i]):",
+   "moi": "            if False:",
+   "test": "tests/test_che_o_nho_20261223.py"
+  },
+  {
+   "ma": "ON-THU-BAC",
+   "chot": "[ô nhỏ công bố 23/12] mức thứ bậc gộp với mức không liền kề",
+   "tep": "tools/che_o_nho.py",
+   "cu": "if 0 <= x < len(nhom)] if thu_bac else",
+   "moi": "if 0 <= x < len(nhom)] if False else",
+   "test": "tests/test_che_o_nho_20261223.py"
+  },
+  {
+   "ma": "ON-KHONG-CHO-GOP",
+   "chot": "[ô nhỏ công bố 23/12] SAP chỉ cho che mà máy vẫn gộp mức",
+   "tep": "tools/che_o_nho.py",
+   "cu": "x = b.gop() if gop and not b.o_chan_doan() else []",
+   "moi": "x = b.gop() if not b.o_chan_doan() else []",
+   "test": "tests/test_che_o_nho_20261223.py"
+  },
+  {
+   "ma": "ON-CAU-PHAN-SO",
+   "chot": "[ô nhỏ công bố 23/12] câu văn còn in tử số dưới ngưỡng",
+   "tep": "tools/che_o_nho.py",
+   "cu": "    for m in _CAU_PHAN_SO.finditer(\"\" if tieu_de else d):",
+   "moi": "    for m in _CAU_PHAN_SO.finditer(\"\"):",
+   "test": "tests/test_che_o_nho_20261223.py"
+  },
+  {
+   "ma": "ON-CAU-NGUOI",
+   "chot": "[ô nhỏ công bố 23/12] câu văn còn in số người dưới ngưỡng",
+   "tep": "tools/che_o_nho.py",
+   "cu": "    for m in _CAU_NGUOI.finditer(\"\" if tieu_de else d):",
+   "moi": "    for m in _CAU_NGUOI.finditer(\"\"):",
+   "test": "tests/test_che_o_nho_20261223.py"
+  },
+  {
+   "ma": "ON-BAN-LUAN",
+   "chot": "[ô nhỏ công bố 23/12] tỷ lệ đã che ở Kết quả còn nguyên ở Bàn luận",
+   "tep": "tools/che_o_nho.py",
+   "cu": "    if cu:\n        for muc, loai, i, j, _ in _khoi(dong):",
+   "moi": "    if False:\n        for muc, loai, i, j, _ in _khoi(dong):",
+   "test": "tests/test_che_o_nho_20261223.py"
+  },
+  {
+   "ma": "ON-TRICH-DAN",
+   "chot": "[ô nhỏ công bố 23/12] số của nghiên cứu khác trong câu trích dẫn bị sửa",
+   "tep": "tools/che_o_nho.py",
+   "cu": "            if muc == \"bl\" and loai == \"van\" and not _TRICH_DAN.search(dong[i]):",
+   "moi": "            if muc == \"bl\" and loai == \"van\":",
+   "test": "tests/test_che_o_nho_20261223.py"
+  },
+  {
+   "ma": "ON-CHO-NGUOI",
+   "chot": "[ô nhỏ công bố 23/12] bảng không giấu được ô nhỏ mà không để ô chờ cho người quyết",
+   "tep": "tools/che_o_nho.py",
+   "cu": "                if con or nho:\n",
+   "moi": "                if nho:\n",
+   "test": "tests/test_che_o_nho_20261223.py"
+  },
+  {
+   "ma": "ON-LY-DO",
+   "chot": "[ô nhỏ công bố 23/12] lý do loại quá ít người vẫn in riêng",
+   "tep": "tools/che_o_nho.py",
+   "cu": "    tap = [d for d in co if d[\"n\"] < k]",
+   "moi": "    tap = [d for d in co if d[\"n\"] < 0]",
+   "test": "tests/test_che_o_nho_20261223.py"
+  },
+  {
+   "ma": "ON-GOP-HOP",
+   "chot": "[ô nhỏ công bố 23/12] hai bước loại kề nhau có bước quá ít người mà không gộp",
+   "tep": "tools/che_o_nho.py",
+   "cu": "        cap = [(a, b) for a, b in zip(loai, loai[1:]) if (a in nho or b in nho)",
+   "moi": "        cap = [(a, b) for a, b in zip(loai, loai[1:]) if False",
+   "test": "tests/test_che_o_nho_20261223.py"
+  },
+  {
+   "ma": "ON-LUONG-CON-LO",
+   "chot": "[ô nhỏ công bố 23/12] sơ đồ luồng không giấu được ô nhỏ mà không báo",
+   "tep": "tools/che_o_nho.py",
+   "cu": "\"con\": [moi[o[0]][o[1]][\"buoc\"] for o in con], \"so_an\": an}",
+   "moi": "\"con\": [], \"so_an\": an}",
+   "test": "tests/test_che_o_nho_20261223.py"
+  },
+  {
+   "ma": "ON-PRISMA",
+   "chot": "[ô nhỏ công bố 23/12] sơ đồ đếm nghiên cứu bị che như đếm người",
+   "tep": "tools/che_o_nho.py",
+   "cu": "            if nhanh and luong_dem_nguoi(nhanh) else None}",
+   "moi": "            if nhanh else None}",
+   "test": "tests/test_g7_che_o_nho_20261223.py::test_so_do_tong_quan_dem_nghien_cuu_thi_giu_nguyen"
+  },
+  {
+   "ma": "ON-DAP-UNG-MAU",
+   "chot": "[ô nhỏ công bố 23/12] mẫu số của tỷ lệ đáp ứng chung bị ẩn khi còn cách khác",
+   "tep": "tools/che_o_nho.py",
+   "cu": "{\"mau_dap_ung\": 4, \"duoc_chon\": 2})",
+   "moi": "{\"mau_dap_ung\": 0.1, \"duoc_chon\": 2})",
+   "test": "tests/test_che_o_nho_20261223.py"
+  },
+  {
+   "ma": "ON-CONG-O",
+   "chot": "[ô nhỏ công bố 23/12] cổng không thấy ô bảng dưới ngưỡng",
+   "tep": "tools/che_o_nho.py",
+   "cu": "        if kieu == \"so\" and 1 <= (so or 0) < k:\n            loi.append",
+   "moi": "        if False:\n            loi.append",
+   "test": "tests/test_che_o_nho_20261223.py"
+  },
+  {
+   "ma": "ON-CONG-NGUOC",
+   "chot": "[ô nhỏ công bố 23/12] cổng không thấy ô tính ngược được",
+   "tep": "tools/che_o_nho.py",
+   "cu": "        loi.append(f\"{ten} — hàng «{b.hang[o[0]][0]}», cột «{b.dau[o[1]]}»: tính ngược được ô «< {k}» từ các tổng\")",
+   "moi": "        pass",
+   "test": "tests/test_che_o_nho_20261223.py"
+  },
+  {
+   "ma": "ON-CONG-NGUONG",
+   "chot": "[ô nhỏ công bố 23/12] bản thảo che theo ngưỡng khác SAP mà cổng cho qua",
+   "tep": "tools/che_o_nho.py",
+   "cu": "        elif kieu == \"nho\" and so != k:",
+   "moi": "        elif False:",
+   "test": "tests/test_che_o_nho_20261223.py"
+  },
+  {
+   "ma": "ON-CONG-TY-LE",
+   "chot": "[ô nhỏ công bố 23/12] cổng không thấy tỷ lệ còn in cạnh ô đã che",
+   "tep": "tools/che_o_nho.py",
+   "cu": "        if con and so_cot == 1:",
+   "moi": "        if False:",
+   "test": "tests/test_che_o_nho_20261223.py"
+  },
+  {
+   "ma": "ON-TONG-DA-IN",
+   "chot": "[ô nhỏ công bố 23/12] tổng đã in ở bảng khác bị coi là ẩn được nên ô nhỏ lộ mà không có ô chờ",
+   "tep": "tools/che_o_nho.py",
+   "cu": "        luon += self.tong_da_biet(da_in or {})",
+   "moi": "        luon += self.tong_da_biet({})",
+   "test": "tests/test_che_o_nho_20261223.py"
+  },
+  {
+   "ma": "ON-CONG-TONG-KHAC",
+   "chot": "[ô nhỏ công bố 23/12] cổng không đối chiếu tổng đã in ở bảng khác",
+   "tep": "tools/che_o_nho.py",
+   "cu": "    biet = {o: n for o, n in b.tong_da_biet(da_in).items() if che.get(o) == \"an\"}",
+   "moi": "    biet = {o: n for o, n in b.tong_da_biet({}).items() if che.get(o) == \"an\"}",
+   "test": "tests/test_che_o_nho_20261223.py"
+  },
+  {
+   "ma": "ON-CONG-LR",
+   "chot": "[ô nhỏ công bố 23/12] cổng không thấy tỷ số khả dĩ cạnh bảng chẩn đoán đã che",
+   "tep": "tools/che_o_nho.py",
+   "cu": "        if lr_che and _TY_SO_KHA_DI.search(d):",
+   "moi": "        if False:",
+   "test": "tests/test_che_o_nho_20261223.py"
+  },
+  {
+   "ma": "ON-CONG-CAU",
+   "chot": "[ô nhỏ công bố 23/12] cổng không thấy câu văn in số người dưới ngưỡng",
+   "tep": "tools/che_o_nho.py",
+   "cu": "for a, b, _, _ in _vi_pham_cau(d, k)]\n        so_o +=",
+   "moi": "for a, b, _, _ in []]\n        so_o +=",
+   "test": "tests/test_che_o_nho_20261223.py"
+  },
+  {
+   "ma": "ON-CONG-O-CHO",
+   "chot": "[ô nhỏ công bố 23/12] cổng cho qua bản thảo còn ô chờ chủ nhiệm quyết",
+   "tep": "tools/che_o_nho.py",
+   "cu": "        if _DAU_CHO in d:\n",
+   "moi": "        if False:\n",
+   "test": "tests/test_che_o_nho_20261223.py"
+  },
+  {
+   "ma": "ON-CONG-COT-LA",
+   "chot": "[ô nhỏ công bố 23/12] cột chưa biết có phải số người mà cổng im lặng",
+   "tep": "tools/che_o_nho.py",
+   "cu": "                        if kieu != \"so\" or 1 <= (so or 0) < self.k:",
+   "moi": "                        if False:",
+   "test": "tests/test_che_o_nho_20261223.py"
+  },
+  {
+   "ma": "ON-CONG-UOC-THO",
+   "chot": "[ô nhỏ công bố 23/12] ước lượng thô cạnh ô che không được đưa ra cho người quyết",
+   "tep": "tools/che_o_nho.py",
+   "cu": "        if che_gan and _UOC_LUONG_THO.search(d)",
+   "moi": "        if False and _UOC_LUONG_THO.search(d)",
+   "test": "tests/test_che_o_nho_20261223.py"
+  },
+  {
+   "ma": "ON-CONG-HINH-SO",
+   "chot": "[ô nhỏ công bố 23/12] số người dưới ngưỡng trong tệp số liệu cạnh hình không bị thấy",
+   "tep": "tools/che_o_nho.py",
+   "cu": "                and 1 <= x < k:\n            ra.append(duong)",
+   "moi": "                and 1 <= x < 0:\n            ra.append(duong)",
+   "test": "tests/test_che_o_nho_20261223.py"
+  },
+  {
+   "ma": "ON-CHAM-NGUOC-CHIEU",
+   "chot": "[ô nhỏ công bố 23/12] bản thảo che ô mà SAP không ghi quy tắc, cổng cho qua",
+   "tep": "tools/che_o_nho.py",
+   "cu": "        che = _o_ghi_nho_hon(md)\n",
+   "moi": "        che = []\n",
+   "test": "tests/test_g7_che_o_nho_20261223.py::test_cong_doi_chieu_hai_chieu_voi_sap"
+  },
+  {
+   "ma": "ON-CHAM-KHONG-SO",
+   "chot": "[ô nhỏ công bố 23/12] không đọc được ngưỡng mà cổng báo đạt",
+   "tep": "tools/che_o_nho.py",
+   "cu": "        return {\"status\": \"REVIEW\", \"evidence\": f\"quy tắc công bố ô nhỏ: chưa đo được — {qt['ly_do']}\"}",
+   "moi": "        return {\"status\": \"PASS\", \"evidence\": f\"quy tắc công bố ô nhỏ: chưa đo được — {qt['ly_do']}\"}",
+   "test": "tests/test_g7_che_o_nho_20261223.py::test_sap_nhac_quy_tac_ma_khong_co_con_so_thi_chua_do_duoc"
+  },
+  {
+   "ma": "ON-CHAM-TRONG",
+   "chot": "[ô nhỏ công bố 23/12] bản thảo chưa có ô số người nào mà cổng báo đạt",
+   "tep": "tools/che_o_nho.py",
+   "cu": "    if chua or not kq[\"so_o\"]:",
+   "moi": "    if chua:",
+   "test": "tests/test_g7_che_o_nho_20261223.py::test_khong_do_duoc_thi_noi_chua_do_duoc_khong_tinh_la_dat"
+  },
+  {
+   "ma": "ON-CHAM-LUONG",
+   "chot": "[ô nhỏ công bố 23/12] số luồng đã in cộng trừ ra bước ít người mà cổng không thấy",
+   "tep": "tools/che_o_nho.py",
+   "cu": " + _doi_chieu_nguon(md, k, nhanh, so_tiep_can(out_dir), so_hinh)",
+   "moi": " + []",
+   "test": "tests/test_g7_che_o_nho_20261223.py::test_cong_do_ca_so_luong_con_lo_trong_cau_va_hinh_thieu_tep_so_lieu"
+  },
+  {
+   "ma": "ON-CHAM-HINH-THIEU",
+   "chot": "[ô nhỏ công bố 23/12] hình không có tệp số liệu mà cổng coi là sạch",
+   "tep": "tools/che_o_nho.py",
+   "cu": "            chua.append(f\"hình {ten}: không có tệp số liệu cạnh hình\")",
+   "moi": "            pass",
+   "test": "tests/test_g7_che_o_nho_20261223.py::test_cong_do_ca_so_luong_con_lo_trong_cau_va_hinh_thieu_tep_so_lieu"
+  },
+  {
+   "ma": "ON-CHAM-FAGAN",
+   "chot": "[ô nhỏ công bố 23/12] toán đồ Fagan mang tỷ số khả dĩ đã ẩn mà cổng không thấy",
+   "tep": "tools/che_o_nho.py",
+   "cu": "        loi += [f\"hình {ten}: {x} cho tính ngược ô đã che\" for x in ty_so_da_an(js, out_dir, k)]",
+   "moi": "        loi += []",
+   "test": "tests/test_g7_che_o_nho_20261223.py::test_ty_so_kha_di_tren_hinh_fagan_cung_bi_an"
+  },
+  {
+   "ma": "ON-G7-MAIN",
+   "chot": "[ô nhỏ công bố 23/12] khâu dựng G7 không gọi bước che",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    manuscript, dong_che = che_o_nho_g7(manuscript, out_dir, study)",
+   "moi": "    manuscript, dong_che = manuscript, \"\"",
+   "test": "tests/test_g7_che_o_nho_20261223.py::test_dau_cuoi_ban_thao_va_word_da_che_tep_g6_khong_doi_cong_do_lai"
+  },
+  {
+   "ma": "ON-G7-LUONG",
+   "chot": "[ô nhỏ công bố 23/12] câu luồng người tham gia đọc sổ chưa che",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "if mn and mn[\"nhat_ky\"] else k",
+   "moi": "if False else k",
+   "test": "tests/test_g7_che_o_nho_20261223.py::test_so_luong_cho_ban_cong_bo_khong_con_hop_duoi_k"
+  },
+  {
+   "ma": "ON-G7-CHU-THICH",
+   "chot": "[ô nhỏ công bố 23/12] chỉ sơ đồ luồng bị che thì bản thảo thiếu chú thích «< k»",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "da_che_san=any(o.get(\"che\") for o in o_luong)",
+   "moi": "da_che_san=any(False for o in o_luong)",
+   "test": "tests/test_g7_che_o_nho_20261223.py::test_chi_so_do_luong_bi_che_thi_ban_thao_van_co_chu_thich"
+  },
+  {
+   "ma": "ON-G7-HINH",
+   "chot": "[ô nhỏ công bố 23/12] hình còn nhóm dưới ngưỡng vẫn được nhúng",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "        if js and not nho and not ty_so:",
+   "moi": "        if js:",
+   "test": "tests/test_g7_che_o_nho_20261223.py::test_ty_so_kha_di_tren_hinh_fagan_cung_bi_an"
+  },
+  {
+   "ma": "ON-G7-HINH-LUONG",
+   "chot": "[ô nhỏ công bố 23/12] sơ đồ luồng công bố vẽ từ số chưa che",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "nhanh_cong_bo=mn[\"luong\"][\"nhanh\"])",
+   "moi": "nhanh_cong_bo=None)",
+   "test": "tests/test_g7_che_o_nho_20261223.py::test_hinh_so_do_luong_cong_bo_va_hinh_khac"
+  },
+  {
+   "ma": "ON-G7-CAN-THIEP",
+   "chot": "[ô nhỏ công bố 23/12] câu số người nhận can thiệp để lộ nhánh đã che",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    che = _can_thiep_da_che_g7(out_dir, study, nhanh)\n    if che:",
+   "moi": "    che = _can_thiep_da_che_g7(out_dir, study, nhanh)\n    if False:",
+   "test": "tests/test_g7_che_o_nho_20261223.py::test_thu_nghiem_hai_nhom_mat_vai_nguoi_thi_cau_can_thiep_khong_de_lo"
+  },
+  {
+   "ma": "ON-CONG-NOI",
+   "chot": "[ô nhỏ công bố 23/12] cổng G7 không nối phép đo ô nhỏ",
+   "tep": "tools/g7_quality_gate.py",
+   "cu": "        o_nho=doi_chieu_o_nho(out_dir, study, text),",
+   "moi": "        o_nho=None,",
+   "test": "tests/test_g7_che_o_nho_20261223.py::test_dau_cuoi_ban_thao_va_word_da_che_tep_g6_khong_doi_cong_do_lai"
+  },
+  {
+   "ma": "ON-CONG-GOP",
+   "chot": "[ô nhỏ công bố 23/12] gộp hai phép đo lấy trạng thái tốt nhất",
+   "tep": "tools/g7_quality_gate.py",
+   "cu": "    return {\"status\": max((x[\"status\"] for x in co)",
+   "moi": "    return {\"status\": min((x[\"status\"] for x in co)",
+   "test": "tests/test_g7_che_o_nho_20261223.py::test_gop_hai_phep_do_lay_trang_thai_xau_nhat_giu_ca_hai_bang_chung"
+  },
+  {
+   "ma": "ON-CONG-HONG",
+   "chot": "[ô nhỏ công bố 23/12] phép đo hỏng mà cổng báo đạt",
+   "tep": "tools/g7_quality_gate.py",
+   "cu": "        return {\"status\": \"REVIEW\",\n                \"evidence\": f\"quy tắc công bố ô nhỏ: chưa đo được (",
+   "moi": "        return {\"status\": \"PASS\",\n                \"evidence\": f\"quy tắc công bố ô nhỏ: chưa đo được (",
+   "test": "tests/test_g7_che_o_nho_20261223.py::test_khong_do_duoc_thi_noi_chua_do_duoc_khong_tinh_la_dat"
+  }
+ ]
+}

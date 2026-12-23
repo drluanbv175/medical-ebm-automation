@@ -36,6 +36,7 @@ import hop_dong_sap as HD  # noqa: E402  (hợp đồng SAP máy đọc — 23/1
 import pls_sem as PLS  # noqa: E402  (khối PLS-SEM của §4 — 23/11/2026)
 import quet_dien_sai_kieu as QDSK  # noqa: E402  (quy ước số tiếng Việt — K11 nhóm nghìn, 23/11/2026)
 import skill_standards as S  # noqa: E402  (đặc tả thiết kế khoá ở G1, chuẩn báo cáo theo thiết kế)
+import so_sanh_phan_nhom as SPN  # noqa: E402  (câu SAP §7: phép so sánh phân nhóm G6 chạy được — 23/12/2026)
 import ten_de_tai as TDT  # noqa: E402  (tên đề tài chính thức — 15/11/2026)
 import vn_prose_style as _VNSTYLE  # noqa: E402  (chuẩn hoá văn phong artifact)
 
@@ -164,6 +165,18 @@ def _n(gia_tri):
     """Số NGUYÊN của SAP (N, số cụm, số ca, quần thể FPC) theo K11: từ 5 chữ số nhóm nghìn («25462» ⇒ «25.462») —
     23/11/2026; `g4_quality_gate.parse_signed_numbers` đọc cả dạng có và không nhóm nghìn (SAP đã ký trước)."""
     return QDSK.viet_so(gia_tri) if isinstance(gia_tri, int) and not isinstance(gia_tri, bool) else str(gia_tri)
+
+
+def _phuong_phap_du_bao(khung):
+    """SAP §4 của mô hình dự báo theo LOẠI kết cục đã chốt ở G1 (24/12/2026): nhị phân ⇒ logistic, thời gian tới biến cố
+    ⇒ Cox. Chưa chốt ⇒ ô [CẦN …] như kiểu ghép của bệnh–chứng — bản thảo từng in «logistic/Cox hoặc ML»."""
+    loai = str(((khung or {}).get("ket_cuc") or {}).get("type") or "").casefold()
+    if not loai.strip():
+        return ("[CẦN CHỐT loại kết cục ở G1 (gate_params.G1.primary_outcome.type: nhị phân | thời gian tới biến cố) — "
+                "quyết định hồi quy logistic hay Cox]")
+    ho = "Cox" if re.search(r"thời gian|sống còn|time|survival", loai) else "logistic"
+    return (f"Hồi quy {ho}; đánh giá độ phân biệt (C-statistic), độ hiệu chuẩn và lợi ích ròng bằng đường cong quyết "
+            "định (DCA)")
 
 
 def _phan_tram(ty_le, mac_dinh="[CẦN từ G3]"):
@@ -580,7 +593,10 @@ def generate(study, topic, design_code, design_primary, reporting_std,
         "cohort": ("Nhóm phơi nhiễm vs không phơi nhiễm", "Phân tích đầy đủ (complete case + MI)", "Cox regression; logistic regression"),
         "cross_sectional": ("Toàn bộ mẫu đủ tiêu chí", "Phân tích đầy đủ", "Hồi quy logistic/tuyến tính"),
         "diagnostic": ("Bệnh nhân có xét nghiệm chỉ số và tiêu chuẩn vàng", "Phân tích đầy đủ", "ROC, AUC, độ nhạy/đặc hiệu"),
-        "sr_ma": ("Tất cả nghiên cứu đủ tiêu chí đưa vào", "Phân tích đầy đủ", "Random/Fixed effects meta-analysis"),
+        # 24/12/2026 (đọc bản thảo như phản biện): «Random/Fixed effects», «logistic/Cox hoặc ML», «Poisson (hoặc
+        # log-binomial)» đi thẳng vào Phương pháp của bài báo — người đọc không biết đã dùng cách nào
+        "sr_ma": ("Tất cả nghiên cứu đủ tiêu chí đưa vào", "Phân tích đầy đủ",
+                  "Phân tích gộp (meta-analysis) theo mô hình hiệu ứng ngẫu nhiên"),
         # 23/11/2026: bệnh–chứng chọn phương pháp theo KIỂU GHÉP G1 đã chốt (khối dưới) — giá trị này chỉ là chỗ giữ.
         "case_control": ("Ca bệnh vs chứng", "Phân tích đầy đủ", "[CẦN]"),
         # THÊM 2026-07-17 (round audit gate — tiếp nối vòng 5): "prediction"
@@ -590,15 +606,13 @@ def generate(study, topic, design_code, design_primary, reporting_std,
         # trống hoàn toàn.
         "prediction": ("Người tham gia đủ tiêu chí phát triển/đánh giá mô hình",
                        "Phân tích đầy đủ (complete case + MI); internal validation qua bootstrap",
-                       "Hồi quy logistic/Cox hoặc ML — discrimination (C-statistic) + "
-                       "calibration + DCA (TRIPOD+AI)"),
+                       _phuong_phap_du_bao(khung)),
         # THÊM 2026-07-20 (vòng lặp kiểm tra-hoàn thiện): trước rơi vào .get()
         # fallback ("Toàn bộ mẫu", "Phân tích đầy đủ", "[CẦN]") — an toàn
         # nhưng mơ hồ, cùng lớp thiếu sót vừa vá cho §5-§9 bên dưới.
         "qualitative": ("Người tham gia phỏng vấn/nhóm tiêu điểm đủ tiêu chí (chọn mẫu có chủ đích)",
                         "Toàn bộ bản ghi/bản gỡ băng đã mã hóa tới khi bão hòa dữ liệu",
-                        "Mã hóa chủ đề (thematic analysis) — mở mã → mã trục → chủ đề "
-                        "(COREQ/SRQR, xem A4)"),
+                        HH.phuong_phap_dinh_tinh((khung or {}).get("tiep_can"))),
     }
     pop, analysis_pop, main_method = sap_sections.get(design_code, ("Toàn bộ mẫu", "Phân tích đầy đủ", "[CẦN]"))
     # VÁ 04/10/2026 (điều phối G4↔G6, lộ khi soát G6-04): RCT/cohort từng in phương pháp CHUNG CHUNG theo thiết kế
@@ -607,7 +621,7 @@ def generate(study, topic, design_code, design_primary, reporting_std,
     if design_code in ("rct", "cohort"):
         main_method = {
             "HR": "Cox proportional hazards (HR) + Kaplan–Meier, log-rank cho so sánh thô",
-            "RR": "Hồi quy Poisson với sai số chuẩn robust (hoặc log-binomial) → RR",
+            "RR": "Hồi quy Poisson với sai số chuẩn robust → RR",
             "OR": "Hồi quy logistic → OR",
             "ARR%": "Hiệu nguy cơ (risk difference) + 95%CI; hiệu chỉnh: hồi quy nhị thức liên kết đồng nhất",
             "NI_PROPORTION": "Hiệu tỷ lệ (risk difference) + 95%CI (Newcombe) so với biên Δ",
@@ -633,8 +647,9 @@ def generate(study, topic, design_code, design_primary, reporting_std,
     # THÊM 16/11/2026 (giả lập trọn vòng 8 thiết kế): cắt ngang MÔ TẢ (G3 «descriptive…» hoặc cỡ mẫu theo độ chính xác
     # của tỷ lệ, không thước đo hiệu ứng) — phân tích chính là ƯỚC LƯỢNG TỶ LỆ + KTC, không phải hồi quy. Khuôn cũ in
     # «Hồi quy logistic/tuyến tính» ⇒ G6 sinh script logistic trái mục tiêu đã chốt và G6-AUTO-09 không đối chiếu được.
-    if design_code == "cross_sectional" and (str(hypothesis_type or "").lower().startswith("descriptive")
-                                             or (g3.get("precision") and not effect_type)):
+    cat_ngang_mo_ta = design_code == "cross_sectional" and (
+        str(hypothesis_type or "").lower().startswith("descriptive") or bool(g3.get("precision") and not effect_type))
+    if cat_ngang_mo_ta:
         main_method = "Ước lượng tỷ lệ + KTC 95% (Wilson); tỷ lệ theo phân nhóm tiền định ở §7"
 
     # 04/12/2026 (kịch bản trọn vòng cohort_its): biến thể có phân tích chính RIÊNG (chuỗi thời gian ngắt quãng ⇒ hồi
@@ -762,7 +777,11 @@ def generate(study, topic, design_code, design_primary, reporting_std,
             "",
             "- **Tiếp cận:** [CẦN BÁC SĨ — quy nạp (inductive)/diễn dịch (deductive)/hỗn hợp]  ",
             "- **Mã hóa:** [CẦN — số người mã hóa độc lập, phần mềm QDA (NVivo/ATLAS.ti/MAXQDA) hoặc mã tay theo codebook]  ",
-            "- **Độ tin cậy liên-người-mã (nếu ≥ 2 người):** [CẦN — Cohen's kappa hoặc thảo luận đồng thuận]  ",
+            # 24/12/2026: phân tích chủ đề PHẢN TƯ không đo độ thống nhất giữa hai người mã hoá (hon_hop.la_phan_tu)
+            ("- **Độ tin cậy liên-người-mã:** KHÔNG ÁP DỤNG — phân tích chủ đề phản tư không tính độ thống nhất giữa hai "
+             "người mã hoá; người thứ hai cùng thảo luận để làm giàu diễn giải, nhật ký phản tư ghi lại thay đổi  "
+             if HH.la_phan_tu((khung or {}).get("tiep_can")) else
+             "- **Độ tin cậy liên-người-mã (nếu ≥ 2 người):** [CẦN — Cohen's kappa hoặc thảo luận đồng thuận]  "),
             "",
             "### §6 BÃO HÒA DỮ LIỆU (thay Dữ liệu thiếu — không áp dụng cho định tính)",
             "",
@@ -811,8 +830,8 @@ def generate(study, topic, design_code, design_primary, reporting_std,
             *(BT.sap_g4(hon_hop, "tong_hop_sr") or [
                 "- **Thước đo hiệu ứng:** [CẦN THỐNG KÊ VIÊN — RR/OR/HR cho kết cục nhị phân/sống còn; MD/SMD cho liên "
                 "tục]  ",
-                "- **Mô hình gộp:** hiệu ứng ngẫu nhiên (REML hoặc DerSimonian–Laird) là chính; hiệu ứng cố định ở độ "
-                "nhạy  ",
+                "- **Mô hình gộp:** hiệu ứng ngẫu nhiên (phương sai giữa các nghiên cứu theo DerSimonian–Laird) là chính; "
+                "hiệu ứng cố định ở độ nhạy  ",
                 "- **Không đồng nhất:** I², τ², kiểm định Q và khoảng dự báo 95%  ",
                 "- **Sai lệch công bố / hiệu ứng nghiên cứu nhỏ:** biểu đồ phễu + kiểm định Egger khi ≥ 10 nghiên cứu  ",
                 "- **Mức chắc chắn:** GRADE cho từng kết cục (bảng tóm tắt phát hiện)  ",
@@ -912,14 +931,21 @@ def generate(study, topic, design_code, design_primary, reporting_std,
             # 23/11/2026: bệnh–chứng ghép cặp cá thể — gán giữ cấu trúc ghép, phân tích có điều kiện trong từng bộ
             *([DONG_MI_GHEP_CAP] if design_code == "case_control" and (khung or {}).get("kieu_ghep") == "ca_the"
               else []),
-            *([] if pls_sem or thieu_bt else ["- **Phân tích hoàn chỉnh (complete case):** báo cáo song song với MI  "]),
+            # 23/12/2026: «báo cáo song song» không nói cách nào là kết quả chính ⇒ G6/G7 trình ca đầy đủ ở chỗ phân tích
+            # chính; thiết kế có mô hình so sánh nhóm nói thẳng vai của từng cách
+            *([] if pls_sem or thieu_bt else ["- **Phân tích hoàn chỉnh (complete case):** " + (
+                "phân tích độ nhạy; kết quả chính là ước lượng gộp từ gán đa trị. Không ai thiếu dữ liệu ở biến của mô "
+                "hình thì hai cách cho cùng một kết quả và báo cáo một lần  "
+                if design_code in ("rct", "cohort", "case_control") else "báo cáo song song với MI  ")]),
             "",
             "### §7 PHÂN TÍCH NHÓM NHỎ (Subgroup Analysis)",
             "",
             "- **Nhóm nhỏ tiền định:** [CẦN BÁC SĨ — phải ghi TRƯỚC khi xem dữ liệu]  ",
             ("- **So sánh nhóm:** mô hình PLS-SEM riêng từng nhóm, mô tả hệ số đường dẫn kèm KTC (thăm dò — không kiểm "
              "định khác biệt giữa nhóm)  " if pls_sem else
-             f"- **Kiểm định tương tác:** {BT.tuong_tac_sap7(hon_hop) or 'Mô hình với interaction term'}  "),
+             # 23/12/2026: khuôn từng hứa «Mô hình với interaction term» cho mọi thiết kế, G6 không chạy mô hình nào như
+             # vậy ⇒ chỉ hứa phép so sánh ước lượng mà `so_sanh_phan_nhom.khoi` chạy, hoặc «Không áp dụng»
+             f"- **Kiểm định tương tác:** {BT.tuong_tac_sap7(hon_hop) or SPN.cau_sap7(design_code, cat_ngang_mo_ta)}  "),
             "- **Cảnh báo:** Phân tích nhóm nhỏ chỉ diễn giải thăm dò  ",
             "",
             "### §8 ĐA SO SÁNH",
@@ -1076,7 +1102,9 @@ def generate(study, topic, design_code, design_primary, reporting_std,
                           else "- **SD kết cục:** [CẦN từ G3 — bắt buộc khi effect_type=MD]  ")
         for khoa, nhan in (("p0", "Tỷ lệ biến cố nhóm chứng (p0)"), ("p_event", "Tỷ lệ biến cố (log-rank, p_event)")):
             # 10/12/2026 (YC-06): bộ tính theo lực của biến thể không dùng p0/p_event (mặc định máy còn trong checkpoint)
-            if g3.get(khoa) is not None and not _bt_luc:
+            # 23/12/2026: p_event là tham số của công thức log-rank — đề tài khác HR vẫn mang giá trị mặc định 0,25 của bộ
+            # tính trong checkpoint, in ra là đưa con số không ai giả định vào khối người ký
+            if g3.get(khoa) is not None and not _bt_luc and not (khoa == "p_event" and effect_type != "HR"):
                 muc_12.append(f"- **{nhan}:** {_so(g3.get(khoa))}  ")
         if design_code == "diagnostic" and g3.get("n_benh") is not None:
             muc_12 += [f"- **Số ca bệnh cần:** {_n(g3.get('n_benh'))}  ",
@@ -1288,6 +1316,39 @@ def _dong_bo_chung_chi(sap: str) -> str:
     return sap.replace("║ KQ chính  : [CẦN BÁC SĨ ĐIỀN — từ SAP §2]                 ║", f"║ KQ chính  : {kc} ║", 1)
 
 
+#: Cách phân tích một kết cục phụ theo kiểu biến của ma trận G3 — (đề tài so sánh nhóm, đề tài mô tả)
+_CACH_PHU = {
+    "nhi_phan": ("tỷ lệ từng nhóm, tỷ số nguy cơ và hiệu số tỷ lệ kèm KTC 95%", "tỷ lệ kèm KTC 95%"),
+    "lien_tuc": ("trung bình từng nhóm, hiệu số trung bình kèm KTC 95%", "trung bình (độ lệch chuẩn) hoặc trung vị (tứ "
+                 "phân vị)"),
+    "dem": ("tần suất từng nhóm, tỷ số tỷ suất kèm KTC 95%", "trung vị (tứ phân vị)"),
+    "thoi_gian_den_su_kien": ("đường Kaplan–Meier, tỷ số hazard kèm KTC 95%", "đường Kaplan–Meier"),
+}
+_CACH_PHU_KHAC = ("phân bố theo mức ở từng nhóm", "phân bố theo mức kèm tỷ lệ")
+
+
+def _dong_ket_cuc_phu(ten: str, dc, design_code, bien_the: bool) -> str:
+    """Nội dung dòng «Kết cục phụ» của SAP §2 (23/12/2026): kết cục G1 + biến + cách phân tích. Trước đây máy chỉ chép
+    tên kết cục ⇒ SAP khoá lời hứa không có biến, không phương pháp, G6 bỏ qua mà không cổng nào hỏi. `dc` là mục của
+    `ma_tran_muc_tieu_bien.doi_chieu_ket_cuc_phu`; None (đề tài chưa có ma trận) ⇒ chép tên như cũ."""
+    if not dc:
+        return ten
+    if dc["trang_thai"] == "khong_phan_tich":
+        return f"{ten} — KHÔNG phân tích trong đề tài này: {dc['ly_do'].rstrip('. ')} (PI chốt ở G3)"
+    if dc["trang_thai"] == "chua_co":
+        return f"{ten} — [CẦN biến và cách phân tích — khai gate_params.G3.ket_cuc_phu_khai rồi chạy lại G3 → G4]"
+    thieu = [f"`{b}`" for b, _ in dc["bien"] if f"`{b}`" not in ten]
+    cach = dc["cach"]
+    if not cach:
+        o = 0 if design_code in ("rct", "cohort", "case_control") and not bien_the else 1
+        cach = "; ".join(dict.fromkeys(_CACH_PHU.get(k, _CACH_PHU_KHAC)[o] for _, k in dc["bien"]))
+        if bien_the:
+            cach += ", theo khung phân tích của §4"
+        elif o == 0:
+            cach += ", hiệu chỉnh cùng hiệp biến với phân tích chính"
+    return f"{ten}" + (f" — biến {', '.join(thieu)}" if thieu else "") + f"; phân tích: {cach}; diễn giải thăm dò"
+
+
 def _dien_khung(sap: str, khung, design_code, hypothesis_type: str = "superiority") -> str:
     """Điền ô [CẦN …] của SAP bằng khung đề tài ĐÃ CHỐT (15/11/2026). Chỉ thay đúng các dòng khuôn; vắng dữ kiện ⇒ giữ
     nguyên [CẦN …]. §2 định tính có nhánh riêng; riêng hai dòng «Kết cục phụ 1/2» định tính điền theo danh sách G1
@@ -1325,6 +1386,10 @@ def _dien_khung(sap: str, khung, design_code, hypothesis_type: str = "superiorit
             thay["- **Đơn vị / ngưỡng:** [CẦN]  "] = (
                 f"- **Đơn vị / ngưỡng:** {kc['type']}" + (f" — {kc['measure']}" if kc.get("measure") else "") + "  ")
     phu = list(khung.get("ket_cuc_phu") or [])
+    if design_code != "qualitative":
+        dc = {x["ten"]: x for x in khung.get("ket_cuc_phu_ma_tran") or []}
+        phu = [_dong_ket_cuc_phu(str(x), dc.get(str(x)), design_code, bool(khung.get("bien_the_thiet_ke")))
+               for x in phu]
     # 15/12/2026 (giả lập thí điểm — 4 kết cục phụ): khuôn có HAI ô; kết cục phụ thứ 3 trở đi G1 đã chốt nối ngay sau
     # ô 2 (trước đây bị cắt mất ⇒ SAP không nhắc biến của chúng, MT-09 «SAP chưa gọi đúng tên biến»)
     du_phu = "".join(f"\n- **Kết cục phụ {j + 1}:** {phu[j]}{nhan}  " for j in range(2, len(phu)))
@@ -1493,6 +1558,9 @@ def _khung_sap(out, meta):
         "ket_cuc": KD.ket_cuc_chinh(meta), "ket_cuc_bien": vt.get("ket_cuc"),
         "ket_cuc_phu": KD.danh_sach(KD.gia_tri(meta, "secondary_outcomes")[0]),
         "phu_da_khai": isinstance(g1.get("secondary_outcomes"), list),
+        # 23/12/2026: mỗi kết cục phụ ↔ biến và cách phân tích (chỉ khi có ma trận mục tiêu–biến ĐẠT)
+        "ket_cuc_phu_ma_tran": MT.doi_chieu_ket_cuc_phu(dong_mt, meta) if dong_mt else [],
+        "bien_the_thiet_ke": g1.get("bien_the_thiet_ke"),
         # 23/11/2026: danh sách G1 ĐÃ CHỐT nguyên dạng (định tính quyết câu hỏi/chủ đề phụ theo G1, không lùi về G0)
         "ket_cuc_phu_g1": g1.get("secondary_outcomes") if isinstance(g1.get("secondary_outcomes"), list) else None,
         "ngung_mot_nguoi": g1.get("stopping_rescue_rules"),

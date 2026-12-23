@@ -1,0 +1,69 @@
+{
+ "ghi_chu": "Người mất theo dõi là thiếu, không phải không áp dụng; gán đa trị hỏng thì G6 không đạt (23/12/2026)",
+ "dot_bien": [
+  {
+   "ma": "MTD-KHONG-GAN",
+   "chot": "[Mất theo dõi là thiếu 23/12] đặc tả đã khai mà người mất theo dõi vẫn bị coi là «không áp dụng»",
+   "tep": "tools/run_stats_analysis.py",
+   "cu": "    return bool(dieu_kien) and set(dieu_kien) <= set(mat_theo_doi)",
+   "moi": "    return False",
+   "test": "tests/test_gan_da_tri_mat_theo_doi_20261223.py::test_nguoi_mat_theo_doi_duoc_gan_khi_dac_ta_khai"
+  },
+  {
+   "ma": "MTD-KHAI-MOT-NUA",
+   "chot": "[Mất theo dõi là thiếu 23/12] khai một phần điều kiện của nhánh mà gán cho cả người ngoài nhóm con",
+   "tep": "tools/run_stats_analysis.py",
+   "cu": "    return bool(dieu_kien) and set(dieu_kien) <= set(mat_theo_doi)",
+   "moi": "    return bool(set(dieu_kien) & set(mat_theo_doi))",
+   "test": "tests/test_gan_da_tri_mat_theo_doi_20261223.py::test_nhanh_con_dieu_kien_khac_thi_van_la_khong_ap_dung"
+  },
+  {
+   "ma": "MTD-TU-DOAN",
+   "chot": "[Mất theo dõi là thiếu 23/12] không khai mà máy tự gán ngoài nhánh",
+   "tep": "tools/run_stats_analysis.py",
+   "cu": "    return bool(dieu_kien) and set(dieu_kien) <= set(mat_theo_doi)",
+   "moi": "    return bool(dieu_kien)",
+   "test": "tests/test_gan_da_tri_mat_theo_doi_20261223.py::test_khong_khai_thi_khong_doan_va_loi_chi_ro_cach_khai"
+  },
+  {
+   "ma": "MTD-CLI",
+   "chot": "[Mất theo dõi là thiếu 23/12] lượt chạy thật bỏ rơi khai báo của đặc tả",
+   "tep": "tools/run_stats_analysis.py",
+   "cu": "dem_cum_co_ma=dem_co_ma, mat_theo_doi=mat_theo_doi)",
+   "moi": "dem_cum_co_ma=dem_co_ma, mat_theo_doi=None)",
+   "test": "tests/test_gan_da_tri_mat_theo_doi_20261223.py::test_luot_chay_that_nhan_khai_bao_tu_dac_ta"
+  },
+  {
+   "ma": "MTD-KIEM",
+   "chot": "[Mất theo dõi là thiếu 23/12] đặc tả thiếu khai báo mà chay_sap_g6 kiem vẫn đạt",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "for pid, cot in can_mat_theo_doi(d, ds).items()]",
+   "moi": "for pid, cot in ()]",
+   "test": "tests/test_gan_da_tri_mat_theo_doi_20261223.py::test_kiem_dac_ta_bao_loi_khi_thieu_khai"
+  },
+  {
+   "ma": "MTD-NHANH-KHAC",
+   "chot": "[Mất theo dõi là thiếu 23/12] đòi khai cho nhánh khác nhánh của kết cục chính",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "cot = [c for bt in ds_nhanh for c in goc.get(bt, [])",
+   "moi": "cot = [c for bt in ds_nhanh for c in sum(goc.values(), [])",
+   "test": "tests/test_gan_da_tri_mat_theo_doi_20261223.py::test_nhanh_khac_nhanh_cua_ket_cuc_chinh_thi_khong_doi_khai"
+  },
+  {
+   "ma": "MTD-KHONG-KEM-GAN",
+   "chot": "[Mất theo dõi là thiếu 23/12] mat_theo_doi khai khi không gán đa trị mà không báo",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "    if ts.get(\"mat_theo_doi\") and not ts.get(\"n_imputations\"):",
+   "moi": "    if False and not ts.get(\"n_imputations\"):",
+   "test": "tests/test_gan_da_tri_mat_theo_doi_20261223.py::test_mat_theo_doi_khong_kem_gan_da_tri_la_loi"
+  },
+  {
+   "ma": "G6-MI-KHONG-CHAY",
+   "chot": "[Mất theo dõi là thiếu 23/12] gán đa trị hỏng, chỉ còn ca đầy đủ mà G6-AUTO-13 vẫn đạt",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "            if mi:\n                nhom.setdefault(\"MI_KHONG_CHAY\"",
+   "moi": "            if False:\n                nhom.setdefault(\"MI_KHONG_CHAY\"",
+   "test": "tests/test_gan_da_tri_mat_theo_doi_20261223.py::test_cong_g6_khong_dat_khi_gan_da_tri_khong_chay_duoc"
+  }
+ ]
+}

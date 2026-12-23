@@ -24,6 +24,7 @@ TOOLS = Path(__file__).resolve().parent.parent / "tools"
 if str(TOOLS) not in sys.path:
     sys.path.insert(0, str(TOOLS))
 
+import bang_chung_dinh_tinh as BCD  # noqa: E402
 import gia_lap_bien_the_kho as BTK  # noqa: E402
 import gia_lap_dinh_ky as GL  # noqa: E402
 import gia_lap_tron_vong as TV  # noqa: E402
@@ -108,6 +109,10 @@ def _de_tai_dinh_tinh(d: Path, monkeypatch) -> Path:
     for tid, loi in (("GB01", TV.LOI_KE_CHU_DE["Ngại hạ đường huyết khi đi làm"]),
                      ("GB02", TV.LOI_KE_CHU_DE["Gia đình hỗ trợ học cách tiêm"])):
         _ghi(d / f"transcripts/{tid}.txt", f"BẢN GỠ BĂNG — {tid}\n\nNgười phỏng vấn: Hỏi?\nNgười tham gia: {loi}\n")
+    # 24/12/2026: lời minh hoạ do nhóm mã hoá chọn, khớp nguyên văn bản gỡ băng
+    _ghi(BCD.tep_cua(d, d.name, "trich_loi"), "transcript_id,chu_de,trich_loi\n" + "".join(
+        f'{tid},{cd},"{TV.LOI_KE_CHU_DE[cd]}"\n' for tid, cd in (("GB01", "Ngại hạ đường huyết khi đi làm"),
+                                                                 ("GB02", "Gia đình hỗ trợ học cách tiêm"))))
     g6 = {"hop_le": True, "nguon": "G6_analysis_summary.json", "tom_tat": {"loai_dac_thu": "dinh_tinh", "dac_thu": {
         "n_ban_go_bang": 20, "chu_de": [{"chu_de": "Gia đình hỗ trợ học cách tiêm", "n": 8},
                                         {"chu_de": "Ngại hạ đường huyết khi đi làm", "n": 6}]}}}
@@ -142,8 +147,9 @@ def test_ban_thao_dinh_tinh_vang_du_kien_thi_o_can(tmp_path, monkeypatch):
     _meta(tmp_path, {"G1": {"design": "qualitative"}})
     k = G7.khoi_dinh_tinh_g7(tmp_path, G7._doc_meta_g7(tmp_path), HH.nguon_dinh_tinh(G7._doc_meta_g7(tmp_path)))
     van = "\n".join(k["phuong_phap_3"] + k["ket_qua"] + k["gioi_thieu"])
-    # 12 khoá quy trình + câu hỏi + 5 dòng kết quả (06/12/2026: thêm «Chủ đề phụ và trường hợp khác biệt», COREQ 32)
-    assert van.count("[CẦN — ") == len(KHOA) + 6
+    # 12 khoá quy trình + câu hỏi + 6 dòng kết quả (06/12/2026: thêm «Chủ đề phụ và trường hợp khác biệt», COREQ 32;
+    # 24/12/2026: thêm «Bão hoà dữ liệu trong thực tế», COREQ 22)
+    assert van.count("[CẦN — ") == len(KHOA) + 7
     assert "*Chủ đề phụ và trường hợp khác biệt:* [CẦN — " in van
     assert "«" not in van  # không dựng trích lời khi không có bản gỡ băng
 
@@ -158,6 +164,8 @@ def test_ban_thao_hon_hop_doc_ket_qua_cau_phan_dinh_tinh(tmp_path):
                    {"ten": "Tin nhắn đến đúng giờ giúp hình thành thói quen uống thuốc", "so_ban": 4,
                     "ban_go_bang": ["PV01"]}]}, ensure_ascii=False))
     _ghi(tmp_path / G7.THU_MUC_BAN_GO_BANG_HH / "PV01.txt", "X\n\nNgười tham gia: Tin nhắn đến đúng giờ sáng.\n")
+    _ghi(tmp_path / G7.TEP_TRICH_LOI_HH, "transcript_id,chu_de,trich_loi\nPV01,Tin nhắn đến đúng giờ giúp hình thành "
+                                         "thói quen uống thuốc,Tin nhắn đến đúng giờ sáng.\n")
     meta = G7._doc_meta_g7(tmp_path)
     kq = "\n".join(G7.khoi_dinh_tinh_g7(tmp_path, meta, HH.nguon_dinh_tinh(meta))["ket_qua"])
     assert "20 người được mời; 3 người từ chối hoặc không tham gia" in kq and "17 người được phỏng vấn" in kq

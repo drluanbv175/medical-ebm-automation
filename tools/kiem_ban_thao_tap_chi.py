@@ -47,6 +47,7 @@ TOOLS = Path(__file__).resolve().parent
 if str(TOOLS) not in sys.path:
     sys.path.insert(0, str(TOOLS))
 
+import cap_trich_dan as CTD  # noqa: E402
 import kiem_chuan_de_cuong_theo_muc as KCM  # noqa: E402
 import kiem_de_cuong_nop_hoi_dong as K  # noqa: E402
 import md2docx_vn as M2D  # noqa: E402
@@ -179,12 +180,12 @@ def do_ban_thao(md: str, gh: Dict) -> Dict:
             vi_pham.append(f"{so[khoa]} {'bảng' if khoa == 'bang' else 'hình'} > {gh[khoa]}")
 
     than = _TLTK_DE_MUC_RE.split(md, maxsplit=1)[0]
-    gop = sorted(set(_TRICH_GOP_RE.findall(than)))
+    gop = sorted({m[0] for m in CTD.tim_dau_trich(_TRICH_GOP_RE, than)})
     if gop:
         vi_pham.append(f"Trích dẫn gộp trong một ngoặc ({', '.join(gop[:5])}) — thể lệ: mỗi số một ngoặc «[4],[5]»")
     for khoa, phan in muc.items():
         if any(khoa.startswith(c) for c in gh["khong_trich_dan_o"]):
-            co = _TRICH_RE.findall(_CAN_RE.sub("", phan))
+            co = [m[0] for m in CTD.tim_dau_trich(_TRICH_RE, _CAN_RE.sub("", phan))]
             if co:
                 vi_pham.append(f"Có trích dẫn ở mục {khoa} ({', '.join(co[:3])}) — thể lệ không đặt trích dẫn ở đây")
 

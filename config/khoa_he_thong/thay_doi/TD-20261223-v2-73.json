@@ -1,0 +1,28 @@
+{
+ "ma": "TD-20261223-v2-73",
+ "phien_ban": 2,
+ "luc": "2026-12-23T15:04:02Z",
+ "ly_do": "Thêm nguồn hướng dẫn mới của Bộ Y tế mà kcb.vn không đăng (Quyết định 3592 dị ứng, 3347 Lão khoa): đọc sơ đồ trang luatvietnam.vn, chỉ để biết có văn bản; không đổi cổng, không nới phép kiểm nào.",
+ "tep": [
+  "app/sources/guideline_lanes.py",
+  "app/sources/feeds.py",
+  "app/sources/rss_feed.py",
+  "app/sources/authority.py",
+  "tests/test_byt_lvn_20261223.py",
+  "tests/test_rss_feed_crossref_mode.py",
+  "config/dot_bien/nguon-bo-y-te-20261223.json",
+  "config/dot_bien_thoi_gian.json",
+  "docs/NGUON-CHUNG-CU-CHI-TIET.md"
+ ],
+ "can_cu": [
+  {
+   "loai": "tep",
+   "gia_tri": "docs/NGUON-CHUNG-CU-CHI-TIET.md"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

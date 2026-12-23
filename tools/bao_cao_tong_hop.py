@@ -134,9 +134,13 @@ def _gon(so: Sequence[int]) -> str:
 
 def doi_so_trich_dan(van: str, ban_do: Dict[str, int]) -> Tuple[str, List[str]]:
     """Đánh số lại mọi «[n]», «[n, m]», «[n–m]» theo ``ban_do``; số không có trong bản đồ giữ nguyên và được báo."""
+    import cap_trich_dan as CTD  # noqa: PLC0415
+
     thieu: List[str] = []
 
     def thay(m: "re.Match[str]") -> str:
+        if CTD.la_khoang_so(van[:m.start()], m[1]):
+            return m[0]
         moi = []
         for n in _mo_rong(m.group(1)):
             if str(n) in ban_do:

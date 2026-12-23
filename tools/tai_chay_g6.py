@@ -78,7 +78,7 @@ DUNG_SAI_TUYET_DOI = 1e-12
 SO_LE_TOI_THIEU_LAM_TRON, SO_LE_TOI_DA_LAM_TRON = 3, 8
 #: khoá KHÔNG phải ước lượng của lượt chạy (mốc giờ, nhật ký, kiểm chéo tư vấn, hình) — bỏ qua cả nhánh con
 KHOA_BO_QUA = frozenset({"luc", "chay_luc", "nhat_ky", "bieu_do", "kiem_cheo", "kiem_cheo_lech", "canh_bao",
-                         "disclaimer", "ghi_chu"})
+                         "disclaimer", "ghi_chu", "phan_mem"})
 TIEN_TO_BO_QUA = ("kiem_cheo",)
 SO_LECH_GHI = 12
 THOI_HAN = 4 * 3600
@@ -167,10 +167,20 @@ def _ngan(x: Any) -> Any:
     return x
 
 
+def _so_cua_kiem_cheo(khoa: str, khoi: dict) -> bool:
+    """Số của R đặt cạnh trạng thái `kiem_cheo_r` (kiểm định nội bộ bootstrap của mô hình dự báo) là số KIỂM CHÉO, không
+    phải ước lượng của phân tích — bỏ qua như mọi khoá `kiem_cheo*`.
+
+    24/12/2026: lượt tái chạy cố ý không gọi kiểm chéo ⇒ `bootstrap.r` luôn vắng ở lượt đó; trên máy có R, mọi đề tài mô
+    hình dự báo bị chặn với câu «kết quả đã lưu không tái lập được» dù 100% ước lượng trùng khít. CI không cài R nên hai
+    lượt cùng vắng và không ai thấy. Python ↔ R đã có trục kiểm chéo riêng ở G6."""
+    return khoa == "r" and "kiem_cheo_r" in khoi
+
+
 def _so_sanh(goc: Any, moi: Any, duong: str, bd: _BoDem) -> None:
     if isinstance(goc, dict) and isinstance(moi, dict):
         for k in sorted(set(goc) | set(moi), key=str):
-            if _bo_qua(str(k)):
+            if _bo_qua(str(k)) or _so_cua_kiem_cheo(str(k), goc):
                 continue
             con = f"{duong}.{k}" if duong else str(k)
             if k not in moi:
@@ -306,10 +316,16 @@ def doi_chieu_luot(d_goc: Path, d_moi: Path, cm_goc: dict, cm_moi: dict | None) 
     for ten in ("da_so_sanh", "gia_dinh"):  # khối chỉ mục tính từ tóm tắt — tái chạy phải ra cùng khối
         if (cm_goc.get(ten) is not None or (cm_moi or {}).get(ten) is not None) and cm_moi is not None:
             khoi[ten] = doi_chieu(cm_goc.get(ten), cm_moi.get(ten))
-    if any(m["trang_thai"] == "LECH" for m in ket) or any(k["so_lech"] for k in khoi.values()):
+    # 23/12/2026: so sánh giữa các phân nhóm — chỉ mục lập trước khi có khối này thì G6-AUTO-05 đòi chạy lại, không tính
+    # là lệch của phép tái chạy
+    if isinstance(cm_goc.get("phan_nhom"), dict) and cm_moi is not None:
+        khoi["phan_nhom"] = doi_chieu(cm_goc["phan_nhom"], cm_moi.get("phan_nhom"))
+    if any(m["trang_thai"] == "LECH" for m in ket):
         tong = "LECH"
     elif not ket or any(m["trang_thai"] == "KHONG_DO_DUOC" for m in ket):
-        tong = "KHONG_DO_DUOC"
+        tong = "KHONG_DO_DUOC"  # khối chỉ mục tính TỪ các phân tích: còn phân tích chưa đo thì chưa phán khối
+    elif any(k["so_lech"] for k in khoi.values()):
+        tong = "LECH"
     else:
         tong = "KHOP"
     return {"phan_tich": ket, "khoi_chi_muc": khoi, "ket": tong}
@@ -478,7 +494,7 @@ def cham_bien_nhan(thu_muc: Path) -> tuple[bool | None, bool, str]:
         return None, False, f"biên nhận tái chạy CŨ — {', '.join(cu[:4])}; chạy lại `{lenh}`"
     kci = bn.get("khoi_chi_muc") if isinstance(bn.get("khoi_chi_muc"), dict) else {}
     lech += [f"khối chỉ mục «{k}» ({v.get('so_lech')} số lệch)" for k, v in kci.items()
-             if isinstance(v, dict) and v.get("so_lech")]
+             if isinstance(v, dict) and v.get("so_lech") and not chua]  # khối tính từ các phân tích
     if lech:
         dmn = bn.get("dau_ma_nguon") if isinstance(bn.get("dau_ma_nguon"), dict) else {}
         if dmn.get("luot_goc") and dmn.get("luot_goc") == dmn.get("tai_chay"):
