@@ -882,6 +882,7 @@ def kiem_dac_ta(d: Path, dt: dict, goc_so_cai: Path | None = None, xet_neo: bool
         loi += kiem_xu_ly_gia_dinh_sap(ds, hd_so)
         loi += kiem_bo_ghep_sap(ds, hd_so)
         loi += kiem_du_lieu_thieu_sap(ds, hd_so)
+        loi += kiem_nguong_sap(ds, hd_so)
         loi += kiem_cum_sap(ds, hd_so)
         loi += kiem_bien_gan_sap(ds, hd_so, _bien_da_khai(d), _nguon_gan_thu_dong(d, ds, hd_so))
         loi_dn, canh_dn = kiem_moc_do_nhay_sap(ds, hd_so)
@@ -1702,6 +1703,58 @@ def kiem_du_lieu_thieu_sap(ds: list, sap) -> list[str]:
                 "SAP §6 định m tăng theo tỷ lệ người thiếu dữ liệu nhưng đặc tả chưa khai n_imputations_theo_thieu"
                 if theo_thieu else "đặc tả khai n_imputations_theo_thieu mà SAP §6 không định m theo tỷ lệ thiếu")
                 + " — lệch SAP")
+    return loi
+
+
+#: khoá ngưỡng của đặc tả → (câu SAP định ngưỡng, SAP có câu thì phải có phân tích mang khoá) — văn bản đã casefold.
+#: Ngưỡng EPV chỉ xét một chiều: nhiều SAP nêu EPV làm mức tham khảo mà không định thứ tự giảm tham số.
+_NGUONG_SAP = {
+    "quy_tac_epv.nguong": (re.compile(r"\bepv\s*(?:≥|<|dưới)\s*(\d+)"), False),
+    "quy_tac_epv.san_it_hon": (
+        re.compile(r"ít người hơn\s+(?:có\s+)?(?:từ|dưới|ít nhất|tối thiểu)\s+(\d+)\s+người"), True),
+    "quy_tac_epv.thieu_toi_da": (re.compile(r"\bthiếu\s+(?:trên|quá|hơn)\s+(\d+(?:,\d+)?)\s*%"), True),
+    "quy_tac_epv.muc_it_nguoi": (re.compile(r"\bmức\s+(?:có\s+)?dưới\s+(\d+)\s+người"), True),
+    "mau_so_toi_thieu": (re.compile(r"\b(?:mẫu số|nhóm)[^.;]{0,15}\b(?:dưới|ít hơn)\s+(\d+)\s+người[^.;]{0,30}"
+                                    r"(?:báo số|n/n)"), True),
+    "mau_so_mo_ta": (re.compile(r"\btừ\s+\d+\s+đến dưới\s+(\d+)\s+người[^.;]{0,60}mô tả"), True),
+}
+
+
+def nguong_sap(sap) -> dict[str, set[float]]:
+    """{khoá đặc tả: các con số SAP định cho khoá đó}, đọc ở mọi § của hợp đồng SAP (tỷ lệ % đổi về 0–1)."""
+    vb = "\n".join(_dong_sap(sap, tuple(_noi_dung(sap).get("muc") or {})))
+    return {k: {float(m.replace(",", ".")) / (100 if k.endswith("thieu_toi_da") else 1) for m in mau.findall(vb)}
+            for k, (mau, _) in _NGUONG_SAP.items()}
+
+
+def kiem_nguong_sap(ds: list, sap) -> list[str]:
+    """Lỗi khi con số ngưỡng của đặc tả không phải con số SAP viết (23/12/2026).
+
+    Vì sao: cụm neo chỉ báo SAP ĐỔI câu, không báo đặc tả khai một con số khác câu đó ngay từ đầu — loại lệch G4↔G6 mà
+    chủ nhiệm nhắc nhiều lần. Hai chiều: đặc tả khai ngưỡng SAP không viết ⇒ lỗi; SAP viết ngưỡng mà không phân tích nào
+    mang ⇒ lỗi (kể cả khi hai § của SAP nêu hai con số khác nhau)."""
+    co_sap = nguong_sap(sap)
+    dung: dict[str, dict[float, list[str]]] = {k: {} for k in _NGUONG_SAP}
+    for pt in ds:
+        ts = pt.get("tham_so") if isinstance(pt, dict) else None
+        if not isinstance(ts, dict):
+            continue
+        ch = ts.get("cau_hinh") if isinstance(ts.get("cau_hinh"), dict) else {}
+        for khoa in _NGUONG_SAP:
+            goc, _, con = khoa.partition(".")
+            for nguon in (ts, ch):
+                v = nguon.get(goc)
+                v = v.get(con) if con and isinstance(v, dict) else None if con else v
+                if isinstance(v, (int, float)) and not isinstance(v, bool):
+                    dung[khoa].setdefault(float(v), []).append(str(pt.get("id")))
+    loi = []
+    for khoa, (_, hai_chieu) in _NGUONG_SAP.items():
+        viet = ", ".join(f"{x:g}" for x in sorted(co_sap[khoa])) or "không có câu nào"
+        loi += [f"{khoa} = {v:g} ({', '.join(ids[:4])}{'…' if len(ids) > 4 else ''}) không phải ngưỡng SAP viết "
+                f"(SAP: {viet})" for v, ids in sorted(dung[khoa].items()) if v not in co_sap[khoa]]
+        if hai_chieu:
+            loi += [f"SAP định ngưỡng {v:g} cho {khoa} nhưng không phân tích nào của đặc tả mang con số đó"
+                    for v in sorted(co_sap[khoa] - set(dung[khoa]))]
     return loi
 
 

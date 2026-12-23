@@ -53,6 +53,47 @@ Trước bản vá có bốn chỗ hở:
    - Kết quả ghi vào `G6_SAP_ket_qua.json` / `.md`, nhật ký từng phân tích ở `G6_SAP_nhat_ky/`.
 5. **Xem lại**: `python3 tools/chay_sap_g6.py ket-qua --study <mã>`.
 
+## Quy tắc định trước của SAP — khoá đặc tả (23/12/2026)
+
+SAP tốt định trước **khi nào** một mô hình được chạy, biến nào phải rời mô hình và bao nhiêu người thì mới báo tỷ lệ. Các khoá dưới đây để máy làm đúng câu đã định, không ai phải quyết lúc nhìn thấy kết quả. Mọi khoá chỉ **đếm người và ô thiếu**, không nhìn mối liên quan.
+
+| Khoá | SAP phải viết gì trước | Máy làm gì |
+|---|---|---|
+| `quy_tac_epv.nguong` + `buoc` | ngưỡng EPV và thứ tự giảm tham số | mỗi bước `thay` (biến gộp mức) hoặc `bo`; dừng ngay khi EPV đạt ngưỡng |
+| `quy_tac_epv.san_it_hon` | số người tối thiểu ở nhóm kết cục ít người hơn | dưới sàn ⇒ `KHONG_CHAY_THEO_SAP`: không khớp mô hình nào, kể cả ước lượng thô |
+| `quy_tac_epv.thieu_toi_da` | tỷ lệ thiếu tối đa của một biến trong mô hình chính | biến thiếu quá mức rời mô hình và rời cả mô hình gán |
+| `quy_tac_epv.them_lai_bien_thieu` | độ nhạy «đưa biến thiếu nhiều trở lại» | thêm đúng các biến vừa rời; không có biến nào ⇒ `KHONG_CHAY_THEO_SAP` |
+| `quy_tac_epv.muc_it_nguoi` + `xet_muc` | mức quá ít người hoặc ô bằng 0 thì xử lý ra sao | dùng dạng gộp mức ở `thay`; dạng gộp vẫn vướng thì bỏ biến |
+| `quy_tac_epv.chon_tren` | mô hình chọn một lần trên tập người nào | các độ nhạy đổi tập người vẫn dùng cùng mô hình; riêng sàn số người xét trên tập của từng phân tích |
+| `quy_tac_epv.bo_sau_chon` | độ nhạy «bỏ biến X» | bỏ X **sau** khi chọn mô hình, nên phần còn lại không đổi |
+| `quy_tac_epv.giu_trong_mo_hinh_gan` | biến rời mô hình phân tích có ở lại mô hình gán không | `true` ⇒ biến rời ở bước EPV hoặc `bo_sau_chon` thành biến phụ trợ |
+| `quy_tac_cum.kieu = "luon_theo_cum"` | sai số chuẩn theo cụm bất kể số cụm | dùng cho `poisson_pr`; dưới 2 cụm thì không báo KTC |
+| `quy_tac_cum.thieu_ma`, `g_toi_thieu_dien_giai`, `ty_le_lon_nhat`, `bien_gan_cum` | người thiếu mã cụm; khi nào KTC phải diễn giải dè dặt; biến gắn với cụm | mỗi người thiếu mã là một cụm riêng; in cảnh báo kèm kết quả |
+| `n_imputations_theo_thieu` | số bộ gán tăng theo tỷ lệ người thiếu dữ liệu | m = giá trị lớn hơn giữa `n_imputations` và phần trăm người thiếu, tính trên tập người của từng phân tích |
+| `dich_mnar` `{cot, luong, toi_thieu}` | độ nhạy dịch giá trị gán | cộng `luong` vào ô **được gán**, không dưới `toi_thieu`; ô đo thật giữ nguyên |
+| `mau_so_toi_thieu`, `mau_so_mo_ta` | mẫu số nhỏ thì báo gì | dưới sàn thứ nhất chỉ báo n/N; dưới sàn thứ hai báo KTC và ghi «chỉ mô tả» |
+| `so_voi` | độ nhạy này so với phân tích nào, lệch bao nhiêu là đáng nói | bảng độ nhạy tính sẵn chênh lệch và so với mốc SAP §9 |
+| `ty_le_huu_han` với `mo_duoc`, `du_tieu_chuan` | hiệu chỉnh quần thể hữu hạn | ước tính số người đủ tiêu chuẩn từ khung mẫu, không lấy cả khung |
+
+Mẫu (tên cột chỉ để minh hoạ):
+
+```json
+{"outcome": "ket_cuc", "group": "tuoi", "covariates": ["gioi", "khu_kham", "bmi"], "outcome_type": "poisson_pr",
+ "hiep_bien_phan_loai": ["khu_kham"], "n_imputations": 20, "n_imputations_theo_thieu": true,
+ "quy_tac_epv": {"nguong": 10, "buoc": [{"thay": {"khu_kham": "khu_kham_2"}}], "san_it_hon": 60, "thieu_toi_da": 0.5,
+                 "muc_it_nguoi": 10, "xet_muc": ["gioi", "khu_kham"], "chon_tren": "du_tieu_chuan == 1"},
+ "cot_cum": "ma_nguoi_kham",
+ "quy_tac_cum": {"kieu": "luon_theo_cum", "thieu_ma": "cum_mot_nguoi", "g_toi_thieu_dien_giai": 10,
+                 "ty_le_lon_nhat": 0.5, "bien_gan_cum": ["khu_kham", "khu_kham_2"]}}
+```
+
+Bốn điều phải nhớ:
+
+1. **`KHONG_CHAY_THEO_SAP` không phải lỗi và không phải «chưa làm».** Đó là kết quả đúng của quy tắc đã định. Bản thảo phải báo điều kiện nào không đạt và báo số mô tả thay thế.
+2. **Ngưỡng là do SAP chọn, máy không tự đề xuất.** Ngưỡng lấy từ mô phỏng của chính đề tài thì SAP ghi rõ như vậy, không viết như chuẩn đã công bố.
+3. **`kiem` so từng con số với SAP, hai chiều.** Ngưỡng EPV, sàn số người, tỷ lệ thiếu, mức ít người, hai mức của mẫu số, quy tắc cụm và số bộ gán đều đọc từ câu SAP. Đặc tả khai con số SAP không viết, hoặc SAP viết con số mà không phân tích nào mang, đều là lỗi. SAP viết theo khuôn: «nhóm kết cục ít người hơn có từ 60 người», «thiếu trên 50%», «mức có dưới 10 người», «mẫu số dưới 10 người … n/N», «từ 10 đến dưới 30 người … mô tả».
+4. **Phần máy chưa so được số:** lượng dịch của `dich_mnar` (SAP viết theo đơn vị gốc, đặc tả khai theo đơn vị của cột đã quy đổi) và thứ tự `buoc`. Hai phần này do dấu neo giữ khi SAP đổi câu, và người soạn phải đọc đối chiếu khi đóng dấu.
+
 ## Những gì đổi kèm F3
 
 - **`run_stats_analysis.py --loc "<biểu thức>"`** lọc quần thể.

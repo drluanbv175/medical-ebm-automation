@@ -511,6 +511,66 @@ def test_so_bo_gan_theo_ty_le_thieu_phai_khop_cau_sap():
     assert "không định m theo tỷ lệ thiếu" in CS.kiem_du_lieu_thieu_sap([pt], co_dinh)[0]
 
 
+P5_NGUONG = P5 + """
+- Mô hình chỉ được chạy khi nhóm kết cục ít người hơn có từ 40 người.
+- Biến thiếu trên 60% không vào mô hình. Mức có dưới 8 người được gộp.
+- Nếu EPV < 12, giảm tham số theo thứ tự.
+- Mẫu số dưới 7 người thì chỉ báo n/N; từ 7 đến dưới 25 người thì chỉ diễn giải mô tả."""
+NGUONG_DUNG = {"quy_tac_epv": {"nguong": 12, "buoc": [{"bo": ["sc"]}], "san_it_hon": 40, "thieu_toi_da": 0.6,
+                               "muc_it_nguoi": 8, "xet_muc": ["k3"]}}
+TY_LE_DUNG = {"ty_le": ["y"], "mau_so_toi_thieu": 7, "mau_so_mo_ta": 25}
+
+
+def _ds_nguong(**sua) -> list[dict]:
+    epv = {**NGUONG_DUNG["quy_tac_epv"], **{k: v for k, v in sua.items() if k in NGUONG_DUNG["quy_tac_epv"]}}
+    tl = {**TY_LE_DUNG, **{k: v for k, v in sua.items() if k in TY_LE_DUNG}}
+    return [{"id": "mh", "vai": "phu", "tham_so": {**MO_HINH, "quy_tac_epv": epv}},
+            {"id": "tl", "vai": "phu", "tham_so": tl}]
+
+
+def test_nguong_dac_ta_phai_la_con_so_sap_viet():
+    """23/12/2026: cụm neo chỉ báo SAP đổi câu, không báo đặc tả khai sai con số ngay từ đầu."""
+    hd = _hd(p5=P5_NGUONG)
+    assert CS.nguong_sap(hd) == {"quy_tac_epv.nguong": {12.0}, "quy_tac_epv.san_it_hon": {40.0},
+                                 "quy_tac_epv.thieu_toi_da": {0.6}, "quy_tac_epv.muc_it_nguoi": {8.0},
+                                 "mau_so_toi_thieu": {7.0}, "mau_so_mo_ta": {25.0}}
+    assert CS.kiem_nguong_sap(_ds_nguong(), hd) == []
+    trong_cau_hinh = [{"id": "vif", "tham_so": {"loai_bo_sung": "vif", "cau_hinh": NGUONG_DUNG}}, _ds_nguong()[1]]
+    assert CS.kiem_nguong_sap(trong_cau_hinh, hd) == []
+
+
+@pytest.mark.parametrize("khoa,sai", [("nguong", 10), ("san_it_hon", 30), ("thieu_toi_da", 0.5), ("muc_it_nguoi", 5),
+                                      ("mau_so_toi_thieu", 10), ("mau_so_mo_ta", 30)])
+def test_nguong_dac_ta_khac_con_so_sap_thi_loi(khoa, sai):
+    loi = CS.kiem_nguong_sap(_ds_nguong(**{khoa: sai}), _hd(p5=P5_NGUONG))
+    assert f"{khoa} = {sai:g} (" in loi[0] and "không phải ngưỡng SAP viết" in loi[0]
+    # con số SAP viết không còn phân tích nào mang ⇒ lỗi chiều ngược (trừ EPV: nhiều SAP chỉ nêu làm mức tham khảo)
+    assert len(loi) == (1 if khoa == "nguong" else 2), loi
+    assert khoa == "nguong" or "không phân tích nào của đặc tả mang con số đó" in loi[1]
+
+
+def test_sap_khong_viet_nguong_ma_dac_ta_tu_dat_thi_loi():
+    loi = CS.kiem_nguong_sap(_ds_nguong(), _hd())
+    assert len(loi) == 6 and all("(SAP: không có câu nào)" in x for x in loi), loi
+
+
+def test_hai_muc_cua_sap_neu_hai_nguong_khac_nhau_thi_loi():
+    hd = _hd(p5=P5_NGUONG, p9=P9 + "\n- ĐN4 — nhóm kết cục ít người hơn dưới 50 người thì không chạy.")
+    assert CS.kiem_nguong_sap(_ds_nguong(), hd) == [
+        "SAP định ngưỡng 50 cho quy_tac_epv.san_it_hon nhưng không phân tích nào của đặc tả mang con số đó"]
+
+
+def test_lenh_kiem_goi_chot_nguong(tmp_path):
+    """Chốt phải nằm trên đường `kiem` thật, không chỉ là hàm rời."""
+    d = tmp_path / "exports" / "zz-nguong"
+    d.mkdir(parents=True)
+    sap = d / "G4_A5_SAP_FINAL_zz-nguong.md"
+    sap.write_text(SAP.replace(P5, P5_NGUONG), encoding="utf-8", newline="\n")
+    for sua, mong in (({}, 0), ({"san_it_hon": 30}, 2)):
+        kq = CS.kiem_dac_ta(d, {"nguon_sap": sap.name, "phan_tich": _ds_nguong(**sua)}, tmp_path / "exports")
+        assert len([x for x in kq["loi"] if "san_it_hon" in x]) == mong, kq["loi"]
+
+
 def test_cau_moc_o_muc_9_khong_bi_tinh_la_mot_phan_tich():
     """23/12/2026: câu mốc viết dạng gạch đầu dòng từng bị đòi có một phân tích trong đặc tả."""
     dong = [x["dong"] for x in _hd()["noi_dung"]["phan_tich_bat_buoc"] if x["muc"] == "§9"]
