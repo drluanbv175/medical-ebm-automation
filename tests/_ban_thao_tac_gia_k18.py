@@ -124,7 +124,8 @@ _NOI_DUNG: Dict[str, Dict[str, str]] = {
             "Trong thử nghiệm này, kết quả chính là MD -2,40 (KTC 95% -3,90 đến -0,90) cho kết cục chính.",
             "Lợi ích trên điểm số Y cần được cân nhắc cùng dữ liệu an toàn (không ghi nhận biến cố bất lợi); kết quả "
             "tương tự các thử nghiệm trước [2,3].",
-            "Hạn chế gồm nguy cơ sai lệch thông tin còn lại, cỡ mẫu nhỏ nên ước lượng thiếu chính xác, khả năng suy "
+            "Hạn chế gồm nguy cơ sai lệch thông tin còn lại, cỡ mẫu nhỏ nên ước lượng thiếu chính xác, phân tích "
+            "phân nhóm chưa hiệu chỉnh đa so sánh nên chỉ có giá trị thăm dò, khả năng suy "
             "rộng giới hạn vì nghiên cứu đơn trung tâm.")),
     },
     "diagnostic": {

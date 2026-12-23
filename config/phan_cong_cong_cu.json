@@ -2589,6 +2589,21 @@
     "tong:kiem_chung": "đối chiếu máy, không dựa lời khai"
    }
   },
+  "so_sanh_phan_nhom.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "phan-tich-thong-ke",
+   "cong": ["G6"],
+   "nhiem_vu": ["G6-T1"],
+   "viec": "so sánh ước lượng giữa các phân nhóm định trước theo SAP §7, kèm câu SAP §7 và câu Phương pháp của bản thảo",
+   "nguoi_dung_phu": [],
+   "nguoi_kiem": ["thiet-ke-nghien-cuu"],
+   "chot_kiem": ["tools/g6_quality_gate.py", "tools/g7_quality_gate.py", "tests/test_so_sanh_phan_nhom_20261223.py"],
+   "nguyen_tac": {
+    "nt:khoa_hoc": "một phép so sánh cho mỗi đặc điểm thay cho việc so hai giá trị p riêng của từng phân nhóm",
+    "nt:khach_quan": "chỉ tính p tương tác khi SAP §7 định trước, không so được thì ghi lý do",
+    "tong:kiem_chung": "cổng tính lại khối so sánh từ ước lượng của chỉ mục"
+   }
+  },
   "nhom_nhieu_muc.py": {
    "pham_vi": "nghien_cuu",
    "chu": "phan-tich-thong-ke",

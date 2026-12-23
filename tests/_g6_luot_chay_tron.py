@@ -111,6 +111,12 @@ def ghi(d: Path, study: Optional[str] = None, phan_tich: Optional[list] = None, 
     for x in ket:  # khối ước lượng như lượt thật (chay_sap_g6: _tom_tat_uoc_luong ⇒ n_total; định tính ⇒ bằng chứng)
         x["uoc_luong"] = ({"trang_thai": "DA_KIEM", "nhan": "đủ bằng chứng thủ tục (đồ gá)", "thieu": []}
                           if x["trang_thai"] == "DA_KIEM" else {"n_total": _so_dong_khoa(d)})
+    # 23/12/2026: mỗi phân nhóm có hai nhóm so sánh mang ước lượng thử và số người của riêng nó (SAP §7 so giữa chúng)
+    con = [i for i, pt in enumerate(phan_tich)
+           if CS6.SPN._la_nhom_con(pt) and CS6.SPN.co_so_sanh_hai_nhom(pt["tham_so"])]
+    for thu, i in enumerate(con):
+        ket[i]["uoc_luong"] = {"n_total": _so_dong_khoa(d) // max(len(con), 1),
+                               "da_bien": {"OR_adj": 1.2 + thu / 10, "CI_95": [0.8, 1.9 + thu / 10], "p": 0.4}}
     dem = {t: sum(1 for x in ket if x["trang_thai"] == t) for t in ("DA_CHAY", "DA_KIEM")}
     chi_muc = {"study": study, "chay_luc": datetime.now().isoformat(timespec="seconds"),
                "dac_ta": {"tep": CS6.TEP_DAC_TA, "dau": k["dau"], "duyet": k["duyet"], "sha256_sap": dt["sha256_sap"]},
@@ -130,6 +136,9 @@ def ghi(d: Path, study: Optional[str] = None, phan_tich: Optional[list] = None, 
                                     ensure_ascii=False), encoding="utf-8", newline="\n")
     # khối giả định (G6-AUTO-15) bằng ĐÚNG hàm lượt chạy dùng — tóm tắt chính + ô «Giả định» SAP §5
     chi_muc["gia_dinh"] = _khoi_gia_dinh(d, k, ket)
+    # khối đa so sánh (G6-AUTO-16) và so sánh giữa phân nhóm (G6-AUTO-05) cũng bằng ĐÚNG hàm lượt chạy dùng
+    chi_muc["da_so_sanh"] = CS6.khoi_da_so_sanh(k.get("da_so_sanh_sap"), k["phan_tich"], ket, k.get("alpha_sap"))
+    chi_muc["phan_nhom"] = CS6.SPN.khoi(k.get("cach_phan_nhom_sap"), k["phan_tich"], ket)
     (d / CS6.TEP_KQ_JSON).write_text(json.dumps(chi_muc, ensure_ascii=False, indent=1), encoding="utf-8",
                                      newline="\n")
     ghi_bien_nhan_tai_chay(d)
@@ -276,17 +285,20 @@ def phan_tich_chuoi_that(outcome: str = "primary_outcome", group: str = "exposur
                          bien_co_hiem: Optional[str] = "mo_ta_chinh_xac", so_bo_gan: int = 20,
                          bien_phu_tro: tuple = ()) -> list:
     """Đặc tả phủ ĐỦ SAP khuôn run_g4_auto của chuỗi thử G0→G5 định lượng (rct/cohort/case_control): chính §4, nhóm con
-    tiền định §7 (tuổi <65), ba phân tích độ nhạy §9 (định nghĩa thay thế · complete case vs MI với đúng m của §6 ·
-    theo đề cương). `bien_co_hiem` = phương pháp SAP §5 (None khi SAP không khai); `bien_phu_tro` = biến SAP §6 đưa vào
-    mô hình gán mà mô hình phân tích chưa có. SAP §6 chốt gán đa trị nên mọi phân tích kế thừa khai m của §6 và ca đầy
-    đủ là phân tích độ nhạy (n_imputations = 0). kiem_dac_ta báo nếu SAP đổi khuôn."""
+    tiền định §7 (tuổi dưới 65 và từ 65), ba phân tích độ nhạy §9 (định nghĩa thay thế · complete case vs MI với đúng
+    m của §6 · theo đề cương). `bien_co_hiem` = phương pháp SAP §5 (None khi SAP không khai); `bien_phu_tro` =
+    biến SAP §6 đưa vào mô hình gán mà mô hình phân tích chưa có. SAP §6 chốt gán đa trị nên mọi phân tích kế thừa
+    khai m của §6 và ca đầy đủ là phân tích độ nhạy (n_imputations = 0). kiem_dac_ta báo nếu SAP đổi khuôn."""
     b = {"outcome": outcome, "group": group, "n_imputations": so_bo_gan,
          **({"bien_co_hiem": bien_co_hiem} if bien_co_hiem else {}),
          **({"bien_phu_tro_gan": list(bien_phu_tro)} if bien_phu_tro else {})}
     return [{"id": "chinh", "vai": "chinh", "sap_muc": "§4", "mo_ta": "phân tích chính theo SAP §4",
              "tham_so": dict(b)},
-            {"id": "nc_tuoi", "vai": "nhom_con", "sap_muc": "§7", "mo_ta": "nhóm con tiền định theo tuổi",
+            {"id": "nc_tuoi", "vai": "nhom_con", "sap_muc": "§7", "mo_ta": "Nhóm nhỏ: dưới 65 tuổi",
              "sap_neo": "Nhóm nhỏ tiền định", "tham_so": dict(b, loc="age < 65")},
+            # 23/12/2026: SAP §7 so ước lượng GIỮA các phân nhóm ⇒ đặc tả phải có đủ hai phân nhóm của biến tuổi
+            {"id": "nc_tuoi_cao", "vai": "nhom_con", "sap_muc": "§7", "mo_ta": "Nhóm nhỏ tiền định: tuổi từ 65",
+             "sap_neo": "Nhóm nhỏ tiền định", "tham_so": dict(b, loc="age >= 65")},
             {"id": "dn_thay_the", "vai": "do_nhay", "sap_muc": "§9", "mo_ta": "định nghĩa thay thế",
              "sap_neo": "Định nghĩa thay thế", "tham_so": dict(b)},
             {"id": "cc_vs_mi", "vai": "do_nhay", "sap_muc": "§9", "mo_ta": "complete case so với gán đa trị",
@@ -303,7 +315,7 @@ def phan_tich_theo_thiet_ke(thiet_ke: str) -> list:
 
     def _ke_thua(chinh: dict, them: list) -> list:
         ts = chinh["tham_so"]
-        return [chinh, {"id": "nc_tuoi", "vai": "nhom_con", "sap_muc": "§7", "mo_ta": "nhóm con tiền định theo tuổi",
+        return [chinh, {"id": "nc_tuoi", "vai": "nhom_con", "sap_muc": "§7", "mo_ta": "Nhóm nhỏ: dưới 65 tuổi",
                         "sap_neo": "Nhóm nhỏ tiền định", "tham_so": dict(ts, loc="age < 65")}, *them]
 
     if thiet_ke in ("rct", "cohort", "case_control"):

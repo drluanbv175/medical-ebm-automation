@@ -1,0 +1,157 @@
+{
+ "ghi_chu": "So sánh ước lượng giữa các phân nhóm theo SAP §7: phép tính, ghép phân nhóm, cổng G6, bản thảo và cổng G7 (23/12/2026)",
+ "dot_bien": [
+  {
+   "ma": "SPN-THANG-LOG",
+   "chot": "[So sánh phân nhóm 23/12] tỷ số so trên thang gốc thay vì thang log",
+   "tep": "tools/so_sanh_phan_nhom.py",
+   "cu": "    log = thuoc_do in THANG_LOG",
+   "moi": "    log = False",
+   "test": "tests/test_so_sanh_phan_nhom_20261223.py::test_hai_phan_nhom_khop_phep_tinh_tay_tren_thang_log"
+  },
+  {
+   "ma": "SPN-SE",
+   "chot": "[So sánh phân nhóm 23/12] SE tính sai từ KTC 95%",
+   "tep": "tools/so_sanh_phan_nhom.py",
+   "cu": "if log else hi - lo) / (2 * Z_95))",
+   "moi": "if log else hi - lo) / Z_95)",
+   "test": "tests/test_so_sanh_phan_nhom_20261223.py::test_hai_phan_nhom_khop_phep_tinh_tay_tren_thang_log"
+  },
+  {
+   "ma": "SPN-BAC-TU-DO",
+   "chot": "[So sánh phân nhóm 23/12] ba phân nhóm trở lên sai bậc tự do",
+   "tep": "tools/so_sanh_phan_nhom.py",
+   "cu": "\"df\": len(muc) - 1, \"p\"",
+   "moi": "\"df\": len(muc), \"p\"",
+   "test": "tests/test_so_sanh_phan_nhom_20261223.py::test_thang_cong_bao_hieu_va_ba_phan_nhom_bao_cochran_q"
+  },
+  {
+   "ma": "SPN-CHI2-LE",
+   "chot": "[So sánh phân nhóm 23/12] p của χ² bậc tự do lẻ",
+   "tep": "tools/so_sanh_phan_nhom.py",
+   "cu": "    return math.erfc(math.sqrt(x)) + tong",
+   "moi": "    return math.erfc(math.sqrt(x))",
+   "test": "tests/test_so_sanh_phan_nhom_20261223.py::test_p_chi2_khop_scipy"
+  },
+  {
+   "ma": "SPN-LOAI-TRU",
+   "chot": "[So sánh phân nhóm 23/12] phân nhóm chung người vẫn được so sánh",
+   "tep": "tools/so_sanh_phan_nhom.py",
+   "cu": "            elif not all(_loai_tru(x[\"khoang\"], y[\"khoang\"]) for i, x in enumerate(nhom) for y in nhom[i + 1:]):",
+   "moi": "            elif False:",
+   "test": "tests/test_so_sanh_phan_nhom_20261223.py::test_phan_nhom_khong_so_duoc_co_ly_do"
+  },
+  {
+   "ma": "SPN-CHUNG-NGUOI",
+   "chot": "[So sánh phân nhóm 23/12] tổng số người vượt phân tích chính mà không báo",
+   "tep": "tools/so_sanh_phan_nhom.py",
+   "cu": " and sum(n) > n_chinh:",
+   "moi": " and sum(n) > 10 * n_chinh:",
+   "test": "tests/test_so_sanh_phan_nhom_20261223.py::test_phan_nhom_thieu_ket_qua_hoac_chung_nguoi"
+  },
+  {
+   "ma": "SPN-P-NGOAI-SAP",
+   "chot": "[So sánh phân nhóm 23/12] tính p tương tác khi SAP không định trước",
+   "tep": "tools/so_sanh_phan_nhom.py",
+   "cu": "    if cach != CACH_SO_SANH:  #",
+   "moi": "    if cach is None:  #",
+   "test": "tests/test_so_sanh_phan_nhom_20261223.py::test_khong_tinh_p_khi_sap_khong_dinh_truoc_phep_so_sanh"
+  },
+  {
+   "ma": "SPN-CA-DAY-DU",
+   "chot": "[So sánh phân nhóm 23/12] so ước lượng ca đầy đủ hoặc thô thay cho mô hình SAP",
+   "tep": "tools/so_sanh_phan_nhom.py",
+   "cu": "    if \"ca đầy đủ\" in r[\"mo_hinh\"] or not r[\"co_p\"]:\n        return 2\n    return 1 if r[\"mo_hinh\"].startswith(\"Thô\") else 0",
+   "moi": "    return 0",
+   "test": "tests/test_so_sanh_phan_nhom_20261223.py::test_so_mo_hinh_cua_sap_khong_lay_ca_day_du"
+  },
+  {
+   "ma": "SPN-SAP-PHU-DINH",
+   "chot": "[So sánh phân nhóm 23/12] câu SAP «không kiểm định» bị đọc thành có",
+   "tep": "tools/so_sanh_phan_nhom.py",
+   "cu": "    if t.startswith(\"không\") or",
+   "moi": "    if",
+   "test": "tests/test_so_sanh_phan_nhom_20261223.py::test_doc_cach_so_sanh_tu_sap"
+  },
+  {
+   "ma": "SPN-SAP-HUA-SUONG",
+   "chot": "[So sánh phân nhóm 23/12] SAP hứa số hạng tương tác mà đặc tả không có mô hình đó",
+   "tep": "tools/so_sanh_phan_nhom.py",
+   "cu": "    if cach == CACH_SO_HANG and not any(",
+   "moi": "    if False and not any(",
+   "test": "tests/test_so_sanh_phan_nhom_20261223.py::test_kiem_dac_ta_bao_truoc_khi_chay"
+  },
+  {
+   "ma": "SPN-CONG-LECH",
+   "chot": "[So sánh phân nhóm 23/12] khối so sánh bị sửa mà cổng G6 vẫn đạt",
+   "tep": "tools/so_sanh_phan_nhom.py",
+   "cu": "    if not _bang(json.loads(json.dumps(can)), ghi):",
+   "moi": "    if False:",
+   "test": "tests/test_so_sanh_phan_nhom_20261223.py::test_cong_g6_tinh_lai_va_bat_khoi_thieu_hoac_lech"
+  },
+  {
+   "ma": "SPN-CONG-HE",
+   "chot": "[So sánh phân nhóm 23/12] phép so sánh hỏng vì lượt chạy mà cổng G6 cho qua",
+   "tep": "tools/so_sanh_phan_nhom.py",
+   "cu": "    if hong:\n        return False,",
+   "moi": "    if False:\n        return False,",
+   "test": "tests/test_so_sanh_phan_nhom_20261223.py::test_cong_g6_tinh_lai_va_bat_khoi_thieu_hoac_lech"
+  },
+  {
+   "ma": "SPN-G6-NOI",
+   "chot": "[So sánh phân nhóm 23/12] cổng G6 không gọi phép kiểm phân nhóm",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "    return CS6.SPN.cham(hop_dong, ds, cm if isinstance(cm, dict) else {})",
+   "moi": "    return True, \"\"",
+   "test": "tests/test_so_sanh_phan_nhom_20261223.py::test_g6_quality_gate_doc_chi_muc_that"
+  },
+  {
+   "ma": "SPN-G7-THIEU-KHOI",
+   "chot": "[So sánh phân nhóm 23/12] bản thảo thiếu khối so sánh mà cổng G7 không chặn",
+   "tep": "tools/g7_quality_gate.py",
+   "cu": "                        doi_chieu_so_sanh_phan_nhom_g6(out_dir, manuscript_text))",
+   "moi": "                        None)",
+   "test": "tests/test_so_sanh_phan_nhom_20261223.py::test_ban_thao_co_phep_so_sanh_va_cong_g7_doi_chieu"
+  },
+  {
+   "ma": "SPN-G7-P-LECH",
+   "chot": "[So sánh phân nhóm 23/12] p tương tác bản thảo khác chỉ mục mà cổng G7 không chặn",
+   "tep": "tools/g7_quality_gate.py",
+   "cu": "if co != can\n           else [])",
+   "moi": "if False\n           else [])",
+   "test": "tests/test_so_sanh_phan_nhom_20261223.py::test_ban_thao_co_phep_so_sanh_va_cong_g7_doi_chieu"
+  },
+  {
+   "ma": "SPN-G7-KHONG-NOI",
+   "chot": "[So sánh phân nhóm 23/12] bản thảo không nói họ phân nhóm không so được",
+   "tep": "tools/g7_quality_gate.py",
+   "cu": "    if n_noi < n_ko:",
+   "moi": "    if False:",
+   "test": "tests/test_so_sanh_phan_nhom_20261223.py::test_ban_thao_noi_ro_khi_khong_so_duoc_vi_du_lieu"
+  },
+  {
+   "ma": "SPN-G7-BAN-KHOA",
+   "chot": "[So sánh phân nhóm 23/12] chép phép so sánh của dữ liệu khác bản khoá",
+   "tep": "tools/run_g7_auto.py",
+   "cu": " or not sha_cm or sha_cm != sha_khoa:",
+   "moi": ":",
+   "test": "tests/test_so_sanh_phan_nhom_20261223.py::test_ban_thao_khong_chep_khi_du_lieu_khac_ban_khoa"
+  },
+  {
+   "ma": "SPN-CAN-TRONG-PP",
+   "chot": "[So sánh phân nhóm 23/12] ô chờ của SAP §7 lọt vào phần Phương pháp",
+   "tep": "tools/so_sanh_phan_nhom.py",
+   "cu": "    if not ten or \"[CẦN\" in ten.upper() or re.match",
+   "moi": "    if not ten or re.match",
+   "test": "tests/test_so_sanh_phan_nhom_20261223.py::test_cau_phuong_phap_theo_sap"
+  },
+  {
+   "ma": "SPN-DIEN-GIAI",
+   "chot": "[So sánh phân nhóm 23/12] p lớn bị diễn giải thành các phân nhóm như nhau",
+   "tep": "tools/so_sanh_phan_nhom.py",
+   "cu": "phép so sánh có lực thấp nên không chứng \"\n            \"minh các phân nhóm như nhau\")",
+   "moi": "hiệu quả \"\n            \"như nhau ở mọi phân nhóm\")",
+   "test": "tests/test_so_sanh_phan_nhom_20261223.py::test_ban_thao_co_phep_so_sanh_va_cong_g7_doi_chieu"
+  }
+ ]
+}

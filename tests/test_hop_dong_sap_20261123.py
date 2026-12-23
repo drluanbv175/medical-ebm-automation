@@ -445,7 +445,9 @@ def test_g7_doc_hop_dong_tom_tat_va_chan_khi_lech(tmp_path):
     d = _thu_muc(tmp_path, _sap())
     assert HD.ghi(MA, d)[0] == 0
     tt = G7._sap_tom_tat(d, MA)
-    assert tt == HD.tom_tat_g7(HD.doc_hop_le(d, MA))
+    # 23/12/2026: câu phân nhóm định trước (SAP §7) đọc thêm chỉ mục G6 nên ghép ở G7, phần còn lại đúng hợp đồng
+    assert {k: v for k, v in tt.items() if k != "phan_nhom"} == HD.tom_tat_g7(HD.doc_hop_le(d, MA))
+    assert "Phân tích phân nhóm định trước theo giới" in tt["phan_nhom"]
     assert tt["alpha"] == 0.025 and tt["alpha_phia"] == "một phía" and tt["loai_gia_thuyet"] == "non_inferiority"
     assert tt["du_lieu_thieu"] == "Multiple Imputation (MI, m=20, method=pmm)"
     assert tt["do_nhay"].startswith("complete case vs MI; ĐN2 — định nghĩa thay thế")

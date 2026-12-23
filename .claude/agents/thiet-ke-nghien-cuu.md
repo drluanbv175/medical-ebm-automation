@@ -266,9 +266,11 @@ Ngưỡng thiếu được chấp nhận: < ___% (trên ngưỡng → phân tíc
 ```
 Nhóm nhỏ 1: ___ (tiêu chí: ___) | Giả thuyết tương tác: ___
 Nhóm nhỏ 2: ___ (tiêu chí: ___)
-Kiểm định tương tác (interaction test): mô hình chính + biến nhóm x can thiệp
-Kết quả nhóm nhỏ là THĂM DÒ nếu interaction test p > 0.05
+Kiểm định tương tác: so sánh ước lượng giữa các phân nhóm (z cho hiệu của hai ước lượng độc lập, thang log khi là tỷ số;
+từ ba phân nhóm dùng Cochran Q) — hoặc «Không áp dụng» khi phân tích chính không so sánh hai nhóm
+Kết quả nhóm nhỏ luôn là THĂM DÒ, trừ khi cỡ mẫu đã tính đủ lực cho tương tác
 ```
+- **SAP chỉ hứa phép máy chạy được (23/12/2026):** câu mẫu do `tools/so_sanh_phan_nhom.py` (`cau_sap7`) sinh; mỗi biến phân nhóm khai đủ các mức, mỗi mức MỘT phân tích `nhom_con`, điều kiện lọc loại trừ nhau và chỉ khác quần thể chính ở một biến. Viết «mô hình có số hạng tương tác» thì đặc tả G6 phải có đúng mô hình đó (hoặc mục `chua_tu_dong` cho thống kê viên), nếu không `chay_sap_g6.py kiem` báo lỗi. p tương tác lớn KHÔNG chứng minh hai phân nhóm như nhau; không kết luận từ p riêng của từng phân nhóm.
 
 ### SAP §8 — Kiểm soát đa so sánh
 ```
@@ -638,6 +640,7 @@ Phân công máy đọc ở `config/phan_cong_cong_cu.json` (repo y khoa), đo C
 - Công cụ `tools/skill_standards.py` (chủ) — canon chuẩn của skill nghiên cứu (thiết kế, khoá phần đề cương); chốt kiểm `tools/check_de_cuong.py`; nguyên tắc: khoa học · đạt chuẩn định trước.
 - Công cụ `tools/neo_xuyen_cong.py` (kiểm, 22/12/2026) — đầu ra của `phan-tich-thong-ke`: dấu neo giữa đặc tả G6, câu SAP và bộ biến. Sửa SAP (G4) hay bộ biến (G3) của đề tài ĐÃ CÓ đặc tả G6 thì trong CÙNG lượt phải chạy `python3 tools/hop_dong_sap.py ghi --study <mã>` rồi `python3 tools/neo_xuyen_cong.py kiem --study <mã>`; còn mục đỏ ⇒ giao `phan-tich-thong-ke` sửa đặc tả, chưa được báo xong. Chốt kiểm `tools/g6_quality_gate.py`; nguyên tắc: khách quan · tái lập.
 - Công cụ `tools/hop_dong_sap.py` (chủ, 23/11/2026) — hợp đồng SAP máy đọc `G4_SAP_CONTRACT_<mã>.json`, bộ đọc SAP DUY NHẤT: `run_g4_auto` dựng SAP kèm hợp đồng và dòng băm trong chứng chỉ khoá (PHẦN 5); điền xong SAP thì chạy `python3 tools/hop_dong_sap.py ghi --study <mã>` TRƯỚC khi chấm/ký (văn bản đổi ⇒ hợp đồng cũ). G6 (`chay_sap_g6 kiem`, G6-AUTO-09) và G7 (G7-AUTO-05/06/08) đọc HỢP ĐỒNG — họ mô hình, KTC hiệu số nguy cơ, phân tích chính khi gán đa trị, danh sách độ nhạy, α/số phía — không dò chữ SAP; từ 24/11/2026 (hợp đồng v2) cả seed/α/kết cục/nhóm con/postStratify của cổng G6 (G6-AUTO-02–05, 11), phía SAP của `nhat_quan_xuyen_cong` (§12 số liệu đã ký, kết cục chính và thời điểm đo, mục tiêu, chọn mẫu, phiên bản), `quyet_dinh_da_chot` (G9/G10) và `gate_contract.sap_declares_ordinal/proportion` cũng đọc hợp đồng; hợp đồng lệch văn bản ⇒ chặn. SAP đã ký trước khi có hợp đồng: `ghi --suy-tu-ban-ky` — không sửa SAP, không bắt ký lại, CHỈ khi sổ cái có phê duyệt G4 trùng nội dung SAP hiện tại (01/12/2026: không chứng minh được ⇒ công cụ từ chối; SAP sửa sau khi ký — như C1a sửa đổi số 6 — thì `ghi` không cờ để băm hợp đồng vào chứng chỉ khoá rồi mới trình ký). Ở worktree (sổ cái nằm ngoài git) thêm `--goc-so-cai <gốc cây chính>` — chỉ đọc sổ cái; máy không có sổ cái thì công cụ từ chối sửa SAP. Chốt kiểm `tools/g4_quality_gate.py` (G4-AUTO-13); nguyên tắc: khách quan · tái lập · kiểm chứng khách quan.
+- Công cụ `tools/so_sanh_phan_nhom.py` (kiểm, 23/12/2026) — đầu ra của `phan-tich-thong-ke`: phép so sánh ước lượng giữa các phân nhóm và câu SAP §7; chốt kiểm `tools/g6_quality_gate.py`; nguyên tắc: khoa học · khách quan.
 - Công cụ `tools/nhom_nhieu_muc.py` (kiểm, 23/12/2026) — đầu ra của `phan-tich-thong-ke`: luật khai biến mã số nhiều mức ở đặc tả G6; chốt kiểm `tools/chay_sap_g6.py`; nguyên tắc: khoa học · khách quan.
 - Công cụ `tools/bang_bien_g3.py` (kiểm) — đầu ra của `bien-so-nghien-cuu`: bảng bộ biến G3 cho PI duyệt; chốt kiểm `tools/hoi_dong_cong.py`; nguyên tắc: hợp lệ–tin cậy · trung thực–minh bạch.
 - Công cụ `tools/g6_trong_so_survey.py` (kiểm) — đầu ra của `phan-tich-thong-ke`: script R trọng số hậu phân tầng + phân tích giới hạn theo SAP; chốt kiểm `tools/g6_quality_gate.py`; nguyên tắc: khách quan · tái lập.
