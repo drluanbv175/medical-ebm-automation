@@ -10877,9 +10877,15 @@ def export_docx_g7(artifact_md: str, study: str, out_dir: Path,
     }
 
     try:
+        import ban_nop_g7 as BN  # noqa: PLC0415 — import lười (mô-đun đó gọi lại bộ sinh này)
+
         docx_path = out_dir / f"G7_A8_MANUSCRIPT_{study}.docx"
+        luu = BN.giu_ban_sua_tay(docx_path)
+        if luu:
+            print(f"  ↩ Tệp Word cũ có chữ khác lúc máy dựng, hoặc không rõ — giữ lại ở {luu.name}")
         M2D.markdown_to_docx(artifact_md, docx_path, title_page=title_page,
                              journal_profile=journal_profile)
+        BN.dong_dau(docx_path)
         return docx_path
     except Exception as e:
         print(f"  ⚠ Lỗi khi xuất DOCX: {e}")

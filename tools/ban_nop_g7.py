@@ -18,19 +18,25 @@ Con số chỉ đổi cách trình bày khoảng («-0,31–-0,01» thành «-0,
 còn trong bản sạch để cổng G7 chặn.
 
 Dùng (chạy sau `go_khung_ban_thao_g7.py --ap-dung`, lệnh đó tự gọi):
-  python3 tools/ban_nop_g7.py --study <mã> [--ghi]
+  python3 tools/ban_nop_g7.py --study <mã> [--ghi | --so-word]
+`--so-word` liệt kê chỗ người viết đã sửa thẳng trong tệp Word để đưa vào bản .md; `--ghi` không làm mất chỗ sửa đó: tệp
+Word có chữ khác lúc máy dựng được giữ lại dưới tên `.bak-<giờ>.docx`.
 Mã thoát: 0 Word khớp bản .md (hoặc vừa ghi) · 1 Word chưa khớp · 2 không thấy bản thảo.
 Cần bác sĩ kiểm chứng.
 """
 from __future__ import annotations
 
 import argparse
+import difflib
 import hashlib
 import json
 import re
+import shutil
 import sys
+import tempfile
 import unicodedata
 import zipfile
+from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, List, Mapping, Optional, Tuple
 
@@ -59,7 +65,7 @@ TEN_MO_HINH = {
     "poisson_cluster_mi": "hồi quy Poisson với sai số chuẩn vững theo cụm sau gán đa trị",
     "linear": "hồi quy tuyến tính", "linear_mi": "hồi quy tuyến tính sau gán đa trị", "cox": "hồi quy Cox",
 }
-_CHEP_TU = re.compile(r"^\*[^*]*\bchép (?:nguyên văn )?từ (?:chỉ mục|tóm tắt|sổ)[^*]*\*\s*$")
+_CHEP_TU = re.compile(r"^\*[^*]*\b[Cc]hép (?:nguyên văn )?từ (?:chỉ mục|tóm tắt|sổ)[^*]*\*\s*$")
 _DONG_MAY = re.compile(r"^\*(?:Số liệu đã vẽ:|Bảng 1 gồm đúng các biến nền G6|Bảng kiểm chấm lại tự động)|"
                        r"^Định dạng theo hướng dẫn tác giả:|^Cần bác sĩ kiểm chứng\.?\s*$")
 _TIEU_DE_PT = re.compile(r"^\*\*`([A-Za-z0-9_]+)`\*\*(?: \(SAP §[^)]*\))? — (.+?) — `G6_[^`]+`(?:, n = ([\d.]+))?\s*$")
@@ -426,8 +432,10 @@ def ban_sach(van: str, out_dir: Path, study: str) -> Tuple[str, List[str]]:
 
 
 def _tap_so(van: str) -> set:
-    """Các số trong phần Tóm tắt, Kết quả, Kết luận (bỏ tên tệp, mã, số trích dẫn, PMID)."""
-    t = re.sub(r"`[^`]*`|\]\([^)]*\)|\[\d+\]|PMID:?\s*\d+|\bG\d+\w*|§\d+\w?", " ", van)
+    """Các số trong phần Tóm tắt, Kết quả, Kết luận (bỏ tên tệp, mã, số trích dẫn, PMID, số thứ tự bảng và hình, mã
+    nhóm đã đổi thành tên nhóm)."""
+    t = re.sub(r"`[^`]*`|\]\([^)]*\)|\[\d+\]|PMID:?\s*\d+|\bG\d+\w*|§\d+\w?|\b(?:Bảng|Hình) S?\d+|"
+               r"\b[Nn]hóm \d+(?:\.0)?(?![\d.,]*\d)|\(\d+(?:\.0)? so với \d+(?:\.0)?\)", " ", van)
     return {x.strip(".,") for x in _SO.findall(t)}
 
 
@@ -442,8 +450,7 @@ def dau_ban_md(van: str) -> str:
     return "sha256:" + hashlib.sha256(van.encode("utf-8")).hexdigest()
 
 
-def dau_trong_word(docx: Path) -> str:
-    """Dấu của bản .md mà tệp Word được dựng từ đó (thuộc tính `identifier`); không có ⇒ ''."""
+def _dinh_danh(docx: Path) -> str:
     try:
         with zipfile.ZipFile(docx) as z:
             x = z.read("docProps/core.xml").decode("utf-8", "replace")
@@ -453,37 +460,108 @@ def dau_trong_word(docx: Path) -> str:
     return m[1] if m else ""
 
 
+def dau_trong_word(docx: Path) -> str:
+    """Dấu của bản .md mà tệp Word được dựng từ đó (thuộc tính `identifier`); không có ⇒ ''."""
+    return _dinh_danh(docx).split(";")[0]
+
+
+def _dau_chu(docx: Path) -> str:
+    """Dấu của phần CHỮ trong thân tệp Word — Word lưu lại mà không ai sửa chữ thì dấu giữ nguyên."""
+    try:
+        with zipfile.ZipFile(docx) as z:
+            x = z.read("word/document.xml").decode("utf-8", "replace")
+    except (OSError, KeyError, zipfile.BadZipFile):
+        return ""
+    return hashlib.sha256("".join(re.findall(r"<w:t(?:\s[^>]*)?>([^<]*)</w:t>", x)).encode("utf-8")).hexdigest()[:16]
+
+
+def dong_dau(docx: Path, dau_md: str = "") -> None:
+    """Ghi vào tệp Word: dựng từ bản .md nào và phần chữ lúc máy dựng."""
+    import docx as D  # noqa: PLC0415
+
+    d = D.Document(str(docx))
+    d.save(str(docx))  # chuẩn hoá trước khi lấy dấu chữ
+    d.core_properties.identifier = f"{dau_md};chu={_dau_chu(docx)}"
+    d.save(str(docx))
+
+
+def da_sua_tay(docx: Path) -> Optional[bool]:
+    """Chữ trong Word có khác lúc máy dựng không; None khi tệp không mang dấu (không biết)."""
+    m = re.search(r";chu=([0-9a-f]+)$", _dinh_danh(docx))
+    return None if m is None else m[1] != _dau_chu(docx)
+
+
+def giu_ban_sua_tay(docx: Path) -> Optional[Path]:
+    """Sao tệp Word sắp bị ghi đè khi người viết đã sửa chữ trong đó, hoặc khi không biết. Trả tệp sao; None khi không
+    có gì để giữ."""
+    if not docx.is_file() or da_sua_tay(docx) is False:
+        return None
+    luu = docx.with_name(f"{docx.stem}.bak-{datetime.now():%Y%m%d-%H%M%S}.docx")
+    shutil.copy2(docx, luu)
+    return luu
+
+
 def tep_word(out_dir: Path, study: str) -> Path:
     return Path(out_dir) / f"G7_A8_MANUSCRIPT_{study}.docx"
 
 
 def word_khop(out_dir: Path, study: str) -> Optional[bool]:
-    """Word có dựng từ đúng bản .md hiện tại không; None khi chưa có tệp Word hoặc bản .md."""
+    """Word có đúng là bản máy dựng từ bản .md hiện tại không; None khi chưa có tệp Word hoặc bản .md."""
     md, w = Path(out_dir) / f"G7_A8_MANUSCRIPT_{study}.md", tep_word(out_dir, study)
     if not md.is_file() or not w.is_file():
         return None
-    return dau_trong_word(w) == dau_ban_md(md.read_text(encoding="utf-8"))
+    return dau_trong_word(w) == dau_ban_md(md.read_text(encoding="utf-8")) and not da_sua_tay(w)
+
+
+def _dung_word(out_dir: Path, study: str, dich: Path, tap_chi: str = "") -> Tuple[str, str, List[str]]:
+    import md2docx_vn as M2D  # noqa: PLC0415
+
+    van = (Path(out_dir) / f"G7_A8_MANUSCRIPT_{study}.md").read_text(encoding="utf-8")
+    sach, thua = ban_sach(van, out_dir, study)
+    M2D.markdown_to_docx(sach, dich, journal_profile=M2D.resolve_journal_profile(tap_chi) if tap_chi else None)
+    return van, sach, thua
 
 
 def ghi_word(out_dir: Path, study: str, tap_chi: str = "") -> Dict[str, Any]:
-    """Dựng lại tệp Word từ bản .md hiện tại. Trả {tep, tltk_khong_dan, so_mat}."""
-    import docx  # noqa: PLC0415
-    import md2docx_vn as M2D  # noqa: PLC0415
-
-    md = Path(out_dir) / f"G7_A8_MANUSCRIPT_{study}.md"
-    van = md.read_text(encoding="utf-8")
-    sach, thua = ban_sach(van, out_dir, study)
+    """Dựng lại tệp Word từ bản .md hiện tại. Trả {tep, tltk_khong_dan, so_mat, ban_luu}."""
     p = tep_word(out_dir, study)
-    M2D.markdown_to_docx(sach, p, journal_profile=M2D.resolve_journal_profile(tap_chi) if tap_chi else None)
-    d = docx.Document(str(p))
-    d.core_properties.identifier = dau_ban_md(van)
-    d.save(str(p))
-    return {"tep": p, "tltk_khong_dan": thua, "so_mat": so_mat(van, sach)}
+    luu = giu_ban_sua_tay(p)
+    van, sach, thua = _dung_word(out_dir, study, p, tap_chi)
+    dong_dau(p, dau_ban_md(van))
+    return {"tep": p, "tltk_khong_dan": thua, "so_mat": so_mat(van, sach), "ban_luu": luu}
+
+
+def _dong_word(docx: Path) -> List[str]:
+    """Từng đoạn và từng hàng bảng của tệp Word, theo thứ tự."""
+    import docx as D  # noqa: PLC0415
+    from docx.table import Table  # noqa: PLC0415
+    from docx.text.paragraph import Paragraph  # noqa: PLC0415
+
+    d, ra = D.Document(str(docx)), []
+    for x in d.element.body.iterchildren():
+        if x.tag.endswith("}p"):
+            ra.append(Paragraph(x, d).text.strip())
+        elif x.tag.endswith("}tbl"):
+            ra += [" | ".join(o.text.strip() for o in h.cells) for h in Table(x, d).rows]
+    return [r for r in ra if r]
+
+
+def khac_voi_ban_md(out_dir: Path, study: str) -> List[Tuple[str, str]]:
+    """[(chữ máy dựng từ .md, chữ đang có trong Word)] ở từng chỗ khác nhau — để đưa phần người viết sửa vào .md."""
+    with tempfile.TemporaryDirectory() as tam:
+        moi = Path(tam) / "moi.docx"
+        _dung_word(out_dir, study, moi)
+        a, b = _dong_word(moi), _dong_word(tep_word(out_dir, study))
+    return [("\n".join(a[i1:i2]), "\n".join(b[j1:j2]))
+            for loai, i1, i2, j1, j2 in difflib.SequenceMatcher(None, a, b, autojunk=False).get_opcodes()
+            if loai != "equal"]
 
 
 def bao_ket_qua(kq: Mapping[str, Any]) -> int:
     """In kết quả dựng Word; 1 khi bản sạch làm rơi số."""
     print(f"✓ Đã dựng {kq['tep'].name} từ bản thảo hiện tại.")
+    if kq.get("ban_luu"):
+        print(f"  Tệp Word trước đó có chữ khác lúc máy dựng, hoặc không rõ — giữ lại ở {kq['ban_luu'].name}.")
     if kq["tltk_khong_dan"]:
         print(f"  {len(kq['tltk_khong_dan'])} tài liệu trong danh mục chưa được dẫn ở thân bài nên không in:")
         for x in kq["tltk_khong_dan"]:
@@ -498,6 +576,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap = argparse.ArgumentParser(description="Dựng bản Word sạch gửi tạp chí từ bản thảo G7 — chạy khô mặc định.")
     ap.add_argument("--study", required=True)
     ap.add_argument("--ghi", action="store_true", help="ghi lại tệp Word từ bản .md hiện tại")
+    ap.add_argument("--so-word", action="store_true", help="liệt kê chỗ đã sửa thẳng trong tệp Word")
     a = ap.parse_args(argv)
     out_dir = BASE / "exports" / a.study
     if not (out_dir / f"G7_A8_MANUSCRIPT_{a.study}.md").is_file():
@@ -511,6 +590,9 @@ def main(argv: Optional[List[str]] = None) -> int:
         g7 = ((meta.get("gate_params") or {}).get("G7") or {}) if isinstance(meta, dict) else {}
         if bao_ket_qua(ghi_word(out_dir, a.study, str(g7.get("target_journal") or ""))):
             return 1
+    if a.so_word and tep_word(out_dir, a.study).is_file():
+        for cu, moi in khac_voi_ban_md(out_dir, a.study):
+            print(f"— bản .md: {cu or '(không có)'}\n+ tệp Word: {moi or '(đã xoá)'}\n")
     khop = word_khop(out_dir, a.study)
     print({True: "Word khớp bản .md.", False: "Word CHƯA khớp bản .md — chạy lại với --ghi.",
            None: "Chưa có tệp Word — chạy với --ghi."}[khop])

@@ -26,7 +26,7 @@ path,sha256,size_bytes
 
 .claude/agents/dien-giai-can-lam-sang.md,b99a2abb292e2f52a7cb05449b035991dea5491f887ff0d83231d60481f187f8,23402
 
-.claude/agents/dien-giai-ket-qua.md,03ef8c78612b7d3b3e24ac6ce40b85d75e4e90d29101a530e73dd69003ccd34e,35286
+.claude/agents/dien-giai-ket-qua.md,6844e5ddbcca3f0a20fd35e1449e32d8c25e4cf5805a77b04e48581fd395d3bd,35685
 
 .claude/agents/dieu-phoi-g0.md,7f4a8d510be047332b67ac5fefac6d6b16370c9831d48895affb26756b0bb403,38809
 
@@ -44,7 +44,7 @@ path,sha256,size_bytes
 
 .claude/agents/dieu-phoi-g6.md,f6d0036856bb561ebc489ef70616b14d1066b6ae76efbefcb7f6d3f67665a195,38372
 
-.claude/agents/dieu-phoi-g7.md,945bccda8cd89a9b026f774904d52380998aaf331dd7a0185e4f99679c07d86e,34579
+.claude/agents/dieu-phoi-g7.md,c5ef47fdecf90fd4bb16d7e1afb8ca21ea5a0208a3835e0788124b2d7ec79779,34866
 
 .claude/agents/dieu-phoi-g8.md,622c052c82dc4211394ff482ed4e18f6cd7d6b33a0e168493d9e21c4a739a5ce,28801
 
@@ -132,4 +132,4 @@ path,sha256,size_bytes
 
 .claude/agents/trong-tai-tranh-bien.md,f1d2453110afe19d45aaf22a0cf67b0b6d30e48617019723fb54b67b9a8b7bd6,14071
 
-.claude/agents/viet-ban-thao.md,48f16dfde1cdfb0e4f70bbba9f3ff7e32f0d673468504e1752dd5417dc9f69f8,127025
+.claude/agents/viet-ban-thao.md,92f51cd5504eb4e9a01d9d96053523b568eb1a06254c9c3b231d10b31f88c8c4,128343

@@ -313,6 +313,7 @@ def _bo_doc(tmp_path, tom: dict):
         THUOC_DO = TV.TronVong.THUOC_DO
         _so_vn = staticmethod(TV.TronVong._so_vn)
         _uoc_luong = TV.TronVong._uoc_luong
+        _chinh_gan_da_tri = TV.TronVong._chinh_gan_da_tri  # 23/12/2026: ước lượng sau gán khi SAP chốt gán đa trị
         _gia_tri_ket_qua = TV.TronVong._gia_tri_ket_qua
         _gia_tri_kinh_te = TV.TronVong._gia_tri_kinh_te  # 16/11/2026: _gia_tri_ket_qua gộp khoá lời văn kinh tế
         _gia_tri_bootstrap = TV.TronVong._gia_tri_bootstrap  # 22/11/2026: khoá lời văn hiệu chỉnh lạc quan (dự báo)

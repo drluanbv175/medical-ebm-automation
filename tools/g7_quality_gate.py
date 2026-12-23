@@ -1883,7 +1883,10 @@ def _word_lac_hau(out_dir: Path, study: str, text: str) -> str:
 
     if not text.strip() or BN.word_khop(out_dir, study) is not False:
         return ""
-    return f"tệp Word {BN.tep_word(out_dir, study).name} dựng từ bản thảo cũ, chưa mang nội dung hiện tại"
+    w = BN.tep_word(out_dir, study)
+    if BN.da_sua_tay(w):
+        return f"tệp Word {w.name} có chỗ sửa thẳng trong Word, chưa đưa vào bản thảo .md (`ban_nop_g7.py --so-word`)"
+    return f"tệp Word {w.name} dựng từ bản thảo cũ, chưa mang nội dung hiện tại"
 
 
 def _quet_dien_sai_kieu(text: str) -> List[str]:

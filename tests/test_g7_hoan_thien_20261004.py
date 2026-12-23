@@ -275,6 +275,9 @@ def _ghi_a12_that(out: Path, study: str, goc: Path, monkeypatch) -> None:
 
 
 def _chot_g7(out: Path, text: str) -> None:
+    import ban_nop_g7 as BN  # noqa: PLC0415 — 23/12/2026: chuỗi thật dựng lại Word từ bản đã viết (bước G7.word)
+
+    BN.ghi_word(out, out.name)
     meta_p = out / "study_meta.json"
     meta = json.loads(meta_p.read_text(encoding="utf-8"))
     meta["results_final"] = True
