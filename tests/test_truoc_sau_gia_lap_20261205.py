@@ -233,7 +233,7 @@ def test_gia_tri_ket_qua_lay_hieu_trung_binh_tu_phan_tich_phu(tmp_path):
     _tom(tmp_path, "truoc_sau", _NHI)
     _tom(tmp_path, "truoc_sau", _LT, gate="G6_MT1_ha_tt")
     tv = object.__new__(TV.TronVong)
-    tv.out, tv.kb = tmp_path, KB
+    tv.out, tv.kb, tv.study = tmp_path, KB, "GIA-LAP"
     gt = tv._gia_tri_ket_qua()
     assert gt["ts_hieu_ty_le"] == "14,2" and gt["ts_hieu_ty_le_duoi"] == "5,0" and gt["ts_hieu_ty_le_tren"] == "23,0"
     assert gt["ts_hieu_tb"] == "-8,6" and gt["ts_hieu_tb_duoi"] == "-12,4" and gt["ts_hieu_tb_p"] == "< 0,001"
