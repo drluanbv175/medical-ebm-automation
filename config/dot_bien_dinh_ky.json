@@ -8283,10 +8283,10 @@
   },
   {
    "ma": "NPV-G6-HD-SCHEMA6",
-   "chot": "hợp đồng SAP lên schema v6 khi thêm trường ngoai_pham_vi",
+   "chot": "hợp đồng SAP v6 (phiên bản thêm trường ngoai_pham_vi) vẫn đọc được",
    "tep": "tools/hop_dong_sap.py",
-   "cu": "SCHEMA = \"ebm.g4_sap_contract/6\"\n",
-   "moi": "SCHEMA = \"ebm.g4_sap_contract/5\"\n",
+   "cu": "SCHEMA_V6 = \"ebm.g4_sap_contract/6\"\n",
+   "moi": "SCHEMA_V6 = \"ebm.g4_sap_contract/5\"\n",
    "test": "tests/test_ngoai_pham_vi_g6_20261206.py"
   },
   {
@@ -8301,8 +8301,8 @@
    "ma": "NPV-G6-HD-V5-HO-TRO",
    "chot": "hợp đồng v5 lập trước 06/12 vẫn đọc được (không bắt lập lại/ký lại)",
    "tep": "tools/hop_dong_sap.py",
-   "cu": "SCHEMA_HO_TRO = (SCHEMA, SCHEMA_V5, SCHEMA_V4,",
-   "moi": "SCHEMA_HO_TRO = (SCHEMA, SCHEMA_V4,",
+   "cu": "SCHEMA_HO_TRO = (SCHEMA, SCHEMA_V6, SCHEMA_V5, SCHEMA_V4,",
+   "moi": "SCHEMA_HO_TRO = (SCHEMA, SCHEMA_V6, SCHEMA_V4,",
    "test": "tests/test_ngoai_pham_vi_g6_20261206.py"
   },
   {

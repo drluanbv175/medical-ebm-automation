@@ -1,0 +1,293 @@
+{
+  "ghi_chu": "23/12/2026 — cách tính SAP định trước ở G6: trùng thời điểm Breslow, mô hình Cox chung nhiều nhóm, Mantel–Haenszel kiểu RevMan. Mỗi luật (đọc SAP, đặc tả hai chiều, bộ máy, bảng in, cầu nối R/SPSS, G6-AUTO-09, G7, hình, gói ký) có một đột biến.",
+  "dot_bien": [
+    {
+      "ma": "CTS-DOC-TEN-KHAC",
+      "chot": "[cách tính SAP 23/12] tên Breslow của khái niệm khác (Breslow–Day, Gehan–Breslow) bị đọc thành cách trùng thời điểm ⇒ đỏ",
+      "tep": "tools/hop_dong_sap.py",
+      "cu": "    if any(k.start() <= m.start() < k.end() for k in _TEN_KHAC_RE.finditer(cau)):",
+      "moi": "    if False:",
+      "test": "tests/test_cach_tinh_sap_doc_20261223.py"
+    },
+    {
+      "ma": "CTS-DOC-TEN-TRAN",
+      "chot": "[cách tính SAP 23/12] tên tác giả trần («Breslow 1974») đủ để đổi cách tính ⇒ đỏ",
+      "tep": "tools/hop_dong_sap.py",
+      "cu": "    return bool(_TRUNG_TD_RE.search(cau) or re.search(_KIEU_TAC_GIA + r\"$\", cau[:m.start()]))",
+      "moi": "    return True",
+      "test": "tests/test_cach_tinh_sap_doc_20261223.py"
+    },
+    {
+      "ma": "CTS-DOC-PHU-DINH",
+      "chot": "[cách tính SAP 23/12] «không dùng Breslow» bị đọc thành lời khai ⇒ đỏ",
+      "tep": "tools/hop_dong_sap.py",
+      "cu": "                    if not _la_cach_tinh(khoa, cau, m) or bi_phu_dinh(cau, m.start()) \\",
+      "moi": "                    if not _la_cach_tinh(khoa, cau, m) \\",
+      "test": "tests/test_cach_tinh_sap_doc_20261223.py"
+    },
+    {
+      "ma": "CTS-DOC-MO-HO",
+      "chot": "[cách tính SAP 23/12] SAP khai hai cách trái nhau mà không báo mơ hồ ⇒ đỏ",
+      "tep": "tools/hop_dong_sap.py",
+      "cu": "            mo_ho.append(khoa)",
+      "moi": "            pass",
+      "test": "tests/test_cach_tinh_sap_doc_20261223.py"
+    },
+    {
+      "ma": "CTS-DOC-DO-NHAY",
+      "chot": "[cách tính SAP 23/12] cách khai ở §9 (độ nhạy) bị tính cho phân tích chính ⇒ đỏ",
+      "tep": "tools/hop_dong_sap.py",
+      "cu": "    khai += [(k, v, True) for k, v, _dn, _c in _khai_cach_tinh(sap9)]",
+      "moi": "    khai += [(k, v, False) for k, v, _dn, _c in _khai_cach_tinh(sap9)]",
+      "test": "tests/test_cach_tinh_sap_doc_20261223.py"
+    },
+    {
+      "ma": "CTS-HD-TRUONG",
+      "chot": "[cách tính SAP 23/12] hợp đồng SAP v7 không mang trường cach_tinh ⇒ đỏ",
+      "tep": "tools/hop_dong_sap.py",
+      "cu": "        \"cach_tinh\": cach_tinh_sap(than(4), than(5), than(9)),",
+      "moi": "        \"cach_tinh\": cach_tinh_sap(\"\", \"\", \"\"),",
+      "test": "tests/test_cach_tinh_sap_doc_20261223.py"
+    },
+    {
+      "ma": "CTS-DT-NOI",
+      "chot": "[cách tính SAP 23/12] `kiem` đặc tả không gọi luật cách tính ⇒ đỏ",
+      "tep": "tools/chay_sap_g6.py",
+      "cu": "        loi += kiem_cach_tinh_sap(ds, hd_so)\n",
+      "moi": "        pass\n",
+      "test": "tests/test_cach_tinh_sap_doc_20261223.py"
+    },
+    {
+      "ma": "CTS-DT-SAP-KHAI",
+      "chot": "[cách tính SAP 23/12] đặc tả chạy khác cách SAP định trước mà qua ⇒ đỏ",
+      "tep": "tools/chay_sap_g6.py",
+      "cu": "            if k in (ct.get(\"mo_ho\") or []) or chay == can or (dn and chay in (dn_sap.get(k) or [])):",
+      "moi": "            if k in (ct.get(\"mo_ho\") or []) or chay == can or chinh_sap.get(k) or (dn and chay in (dn_sap.get(k) or [])):",
+      "test": "tests/test_cach_tinh_sap_doc_20261223.py"
+    },
+    {
+      "ma": "CTS-DT-TU-CHON",
+      "chot": "[cách tính SAP 23/12] SAP không khai mà đặc tả tự chọn cách tính ⇒ đỏ",
+      "tep": "tools/chay_sap_g6.py",
+      "cu": "            if k in (ct.get(\"mo_ho\") or []) or chay == can or (dn and chay in (dn_sap.get(k) or [])):",
+      "moi": "            if k in (ct.get(\"mo_ho\") or []) or chay == can or not chinh_sap.get(k):",
+      "test": "tests/test_cach_tinh_sap_doc_20261223.py"
+    },
+    {
+      "ma": "CTS-DT-DO-NHAY-THIEU",
+      "chot": "[cách tính SAP 23/12] SAP khai độ nhạy Breslow mà không phân tích nào chạy ⇒ đỏ",
+      "tep": "tools/chay_sap_g6.py",
+      "cu": "        if co_phan_tich.get(k):",
+      "moi": "        if False:",
+      "test": "tests/test_cach_tinh_sap_doc_20261223.py"
+    },
+    {
+      "ma": "CTS-DT-KHOA-THUA",
+      "chot": "[cách tính SAP 23/12] khoá cách tính khai cho phân tích không dùng tới bị bỏ qua im lặng ⇒ đỏ",
+      "tep": "tools/chay_sap_g6.py",
+      "cu": "for k in HD.CACH_TINH if ts.get(k) and k not in ap]",
+      "moi": "for k in HD.CACH_TINH if False]",
+      "test": "tests/test_cach_tinh_sap_doc_20261223.py"
+    },
+    {
+      "ma": "CTS-DT-P-CHUNG",
+      "chot": "[cách tính SAP 23/12] p của mô hình Cox chung không vào hiệu chỉnh đa so sánh ⇒ đỏ",
+      "tep": "tools/chay_sap_g6.py",
+      "cu": "        return float(u[\"hr_cap\"][\"p_chung\"]) if _la_p(u[\"hr_cap\"].get(\"p_chung\")) else None",
+      "moi": "        return None",
+      "test": "tests/test_cach_tinh_sap_g6_20261223.py"
+    },
+    {
+      "ma": "CTS-RS-RE-NHANH",
+      "chot": "[cách tính SAP 23/12] chọn Breslow nhưng bộ máy vẫn chạy Efron ⇒ đỏ",
+      "tep": "tools/run_stats_analysis.py",
+      "cu": "        kq = CT.khop(t, e, X, trung_thoi_diem)",
+      "moi": "        kq = CT.khop(t, e, X, \"efron\")",
+      "test": "tests/test_cach_tinh_sap_g6_20261223.py"
+    },
+    {
+      "ma": "CTS-RS-BA-MUC",
+      "chot": "[cách tính SAP 23/12] mô hình Cox chung cho biến nhóm hai mức vẫn ra số ⇒ đỏ",
+      "tep": "tools/run_stats_analysis.py",
+      "cu": "        if len(muc) < 3:",
+      "moi": "        if len(muc) < 2:",
+      "test": "tests/test_cach_tinh_sap_g6_20261223.py"
+    },
+    {
+      "ma": "CTS-RS-PH-CHUNG",
+      "chot": "[cách tính SAP 23/12] mô hình chung vi phạm PH đi vào Cox theo log t hai nhóm ⇒ đỏ",
+      "tep": "tools/run_stats_analysis.py",
+      "cu": "    if result.get(\"cox_nhieu_nhanh\"):  # hai cách xử lý dưới đây chỉ định nghĩa cho MỘT biến nhóm hai mức",
+      "moi": "    if False:",
+      "test": "tests/test_cach_tinh_sap_g6_20261223.py"
+    },
+    {
+      "ma": "CTS-RS-TT-CACH",
+      "chot": "[cách tính SAP 23/12] Cox theo log t dùng Efron khi SAP chọn Breslow ⇒ đỏ",
+      "tep": "tools/run_stats_analysis.py",
+      "cu": "                                                 trung_thoi_diem=trung_thoi_diem)",
+      "moi": "                                                 trung_thoi_diem=\"efron\")",
+      "test": "tests/test_cach_tinh_sap_g6_20261223.py"
+    },
+    {
+      "ma": "CTS-RS-IN",
+      "chot": "[cách tính SAP 23/12] bảng Cox không in cách tính đã dùng ⇒ đỏ",
+      "tep": "tools/run_stats_analysis.py",
+      "cu": "    lines.append(\"  Cách tính: \" + (f\"{res['cach_tinh']} (SAP định trước)\" if res.get(\"cach_tinh\") else",
+      "moi": "    lines.append(\"  Cách tính: \" + (\"xem SAP\" if res.get(\"cach_tinh\") else",
+      "test": "tests/test_cach_tinh_sap_g6_20261223.py"
+    },
+    {
+      "ma": "CTS-RS-DAC-TA",
+      "chot": "[cách tính SAP 23/12] tóm tắt G6 không ghi cách tính đã chạy ⇒ đỏ",
+      "tep": "tools/run_stats_analysis.py",
+      "cu": "        **({\"trung_thoi_diem\": args.trung_thoi_diem, \"cox_nhieu_nhanh\": args.cox_nhieu_nhanh}\n           if args.time and args.event else {}),",
+      "moi": "        **{},",
+      "test": "tests/test_cach_tinh_sap_g6_cli_20261223.py::test_cli_cox_chung_breslow_qua_cong_khoa_du_lieu"
+    },
+    {
+      "ma": "CTS-RS-CO-THUA",
+      "chot": "[cách tính SAP 23/12] cờ cách tính Cox ngoài phân tích sống còn bị bỏ qua im lặng ⇒ đỏ",
+      "tep": "tools/run_stats_analysis.py",
+      "cu": "    if (args.trung_thoi_diem != \"efron\" or args.cox_nhieu_nhanh) and not (args.time and args.event):",
+      "moi": "    if False:",
+      "test": "tests/test_cach_tinh_sap_g6_cli_20261223.py::test_cli_cach_tinh_cox_dung_sai_cho_thi_dung"
+    },
+    {
+      "ma": "CTS-GOP-TAM-Q",
+      "chot": "[cách tính SAP 23/12] Q quanh ước lượng nghịch đảo phương sai khi SAP chọn Mantel–Haenszel ⇒ đỏ",
+      "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+      "cu": "    tb_co_dinh = mh[0] if mh else sum(",
+      "moi": "    tb_co_dinh = sum(",
+      "test": "tests/test_cach_tinh_sap_gop_20261223.py"
+    },
+    {
+      "ma": "CTS-GOP-PHAN-NHOM",
+      "chot": "[cách tính SAP 23/12] phân nhóm gộp cách khác tổng ⇒ đỏ",
+      "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+      "cu": "        g = _gop_dl(con, cach_gop)",
+      "moi": "        g = _gop_dl(con)",
+      "test": "tests/test_cach_tinh_sap_gop_20261223.py"
+    },
+    {
+      "ma": "CTS-GOP-KHONG-LOAI",
+      "chot": "[cách tính SAP 23/12] nghiên cứu 0–0 bị đưa vào hoặc bỏ im lặng ⇒ đỏ",
+      "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+      "cu": "            cam.append(t[\"nghien_cuu\"])",
+      "moi": "            pass",
+      "test": "tests/test_cach_tinh_sap_gop_20261223.py"
+    },
+    {
+      "ma": "CTS-GOP-NOI",
+      "chot": "[cách tính SAP 23/12] tinh() không chuyển cach_gop vào phân tích gộp ⇒ đỏ",
+      "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+      "cu": "                   ts.get(\"cach_gop\"))\n",
+      "moi": "                   None)\n",
+      "test": "tests/test_cach_tinh_sap_gop_20261223.py"
+    },
+    {
+      "ma": "CTS-GOP-IN",
+      "chot": "[cách tính SAP 23/12] bảng gộp không in cách tính ⇒ đỏ",
+      "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+      "cu": "        dl += [f\"- Cách tính: {kq['phuong_phap']}\" + (\" (SAP định trước)\" if kq.get(\"cach_gop\") else \"\"),",
+      "moi": "        dl += [",
+      "test": "tests/test_cach_tinh_sap_gop_20261223.py"
+    },
+    {
+      "ma": "CTS-GOP-SPSS",
+      "chot": "[cách tính SAP 23/12] cú pháp SPSS tính Q quanh ước lượng khác Python ⇒ đỏ",
+      "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+      "cu": "\"COMPUTE qi = wi * (yi - LN(smhr / smhs)) ** 2.\"]",
+      "moi": "\"COMPUTE qi = wi * (yi - swy / sw) ** 2.\"]",
+      "test": "tests/test_cach_tinh_sap_gop_20261223.py"
+    },
+    {
+      "ma": "CTS-CONG-NOI",
+      "chot": "[cách tính SAP 23/12] G6-AUTO-09 không đối chiếu cách tính đã chạy ⇒ đỏ",
+      "tep": "tools/g6_quality_gate.py",
+      "cu": "    loi += loi_cach_tinh_da_chay(hd_nd, tom)",
+      "moi": "    pass",
+      "test": "tests/test_cach_tinh_sap_doc_20261223.py"
+    },
+    {
+      "ma": "CTS-CONG-SO",
+      "chot": "[cách tính SAP 23/12] G6-AUTO-09 thấy khác mà không báo ⇒ đỏ",
+      "tep": "tools/g6_quality_gate.py",
+      "cu": "        if can != chay:",
+      "moi": "        if False:",
+      "test": "tests/test_cach_tinh_sap_doc_20261223.py"
+    },
+    {
+      "ma": "CTS-R-TIES",
+      "chot": "[cách tính SAP 23/12] kiểm chéo R chạy Efron khi SAP chọn Breslow ⇒ đỏ",
+      "tep": "tools/cau_noi_r.py",
+      "cu": "        \"@@TRUNG_THOI_DIEM@@\": chuoi_r(dt.get(\"trung_thoi_diem\") or \"efron\"),",
+      "moi": "        \"@@TRUNG_THOI_DIEM@@\": chuoi_r(\"efron\"),",
+      "test": "tests/test_cach_tinh_sap_gop_20261223.py"
+    },
+    {
+      "ma": "CTS-SPSS-KHAC-PP",
+      "chot": "[cách tính SAP 23/12] SPSS lệch số bị ghi «khác phương pháp» dù cả hai là Breslow ⇒ đỏ",
+      "tep": "tools/cau_noi_spss.py",
+      "cu": "        khac = None if sv.get(\"trung_thoi_diem\") == \"breslow\" else ",
+      "moi": "        khac = ",
+      "test": "tests/test_cach_tinh_sap_gop_20261223.py"
+    },
+    {
+      "ma": "CTS-G7-CAP",
+      "chot": "[cách tính SAP 23/12] bản thảo G7 không chép HR từng cặp ⇒ đỏ",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "            if c.get(\"khong_hoi_tu\") or (\"HR\" not in c and not c.get(\"cap\")):",
+      "moi": "            if c.get(\"khong_hoi_tu\") or \"HR\" not in c:",
+      "test": "tests/test_cach_tinh_sap_g6_20261223.py"
+    },
+    {
+      "ma": "CTS-G7-CACH",
+      "chot": "[cách tính SAP 23/12] bản thảo G7 không nói cách tính ⇒ đỏ",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "        if sv.get(\"cach_tinh\"):  # chỉ có khi SAP định trước cách khác mặc định",
+      "moi": "        if False:",
+      "test": "tests/test_cach_tinh_sap_g6_20261223.py"
+    },
+    {
+      "ma": "CTS-KM-CACH",
+      "chot": "[cách tính SAP 23/12] HR trên hình Kaplan–Meier kiểu Efron khi bảng là Breslow ⇒ đỏ",
+      "tep": "tools/bieu_do_song_con.py",
+      "cu": "                f = j / d if trung_thoi_diem == \"efron\" else 0.0",
+      "moi": "                f = j / d",
+      "test": "tests/test_cach_tinh_sap_hinh_20261223.py"
+    },
+    {
+      "ma": "CTS-KM-NOI",
+      "chot": "[cách tính SAP 23/12] hình G6 không nhận cách tính từ đặc tả ⇒ đỏ",
+      "tep": "tools/hinh_g6.py",
+      "cu": "                 trung_thoi_diem=ts.get(\"trung_thoi_diem\") or \"efron\")",
+      "moi": "                 trung_thoi_diem=\"efron\")",
+      "test": "tests/test_cach_tinh_sap_doc_20261223.py"
+    },
+    {
+      "ma": "CTS-GK-MO-HO",
+      "chot": "[cách tính SAP 23/12] gói ký G4 không báo SAP mơ hồ về cách tính ⇒ đỏ",
+      "tep": "tools/dung_goi_ky.py",
+      "cu": "        mo_ho = [\" và \".join(ten[k].values()) for k in ct.get(\"mo_ho\") or []]",
+      "moi": "        mo_ho = []",
+      "test": "tests/test_cach_tinh_sap_doc_20261223.py"
+    },
+    {
+      "ma": "CTS-COX-TIES",
+      "chot": "[cách tính SAP 23/12] bộ máy Cox tính Efron dù được yêu cầu Breslow ⇒ đỏ",
+      "tep": "tools/cox_cach_tinh.py",
+      "cu": "        self.c = thu_tu_trong_moc / dem[self.nhom_moc] if cach == \"efron\" else np.zeros(self.i_bc.size)",
+      "moi": "        self.c = thu_tu_trong_moc / dem[self.nhom_moc]",
+      "test": "tests/test_cach_tinh_sap_gop_20261223.py"
+    },
+    {
+      "ma": "CTS-COX-DAU",
+      "chot": "[cách tính SAP 23/12] HR từng cặp đảo chiều (mức thấp so với mức cao) ⇒ đỏ",
+      "tep": "tools/cox_cach_tinh.py",
+      "cu": "        for m, dau in ((cao, 1.0), (thap, -1.0)):",
+      "moi": "        for m, dau in ((cao, -1.0), (thap, 1.0)):",
+      "test": "tests/test_cach_tinh_sap_gop_20261223.py"
+    }
+  ]
+}

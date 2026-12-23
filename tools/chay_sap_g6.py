@@ -113,6 +113,13 @@ THAM_SO = {
     "xu_ly_gia_dinh": ("--xu-ly-gia-dinh", "xu_ly_gd"),
     # 07/12/2026: τ của RMST khi SAP định trước (đơn vị của cột thời gian); vắng ⇒ quy tắc mặc định survRM2, ghi nguồn τ
     "rmst_tau": ("--rmst-tau", "so"),
+    # 23/12/2026 (đối chứng dữ liệu công khai: bài PROSPECT, bài polyphenol): cách tính SAP §4 ĐỊNH TRƯỚC — trùng thời
+    # điểm của Cox (efron mặc định | breslow), mô hình Cox chung cho biến nhóm từ ba mức (chung), trọng số phân tích gộp
+    # (nghich_dao mặc định | mantel_haenszel kiểu RevMan). Danh mục ở hop_dong_sap.CACH_TINH; `kiem` đối chiếu HAI CHIỀU
+    # với hợp đồng SAP (kiem_cach_tinh_sap) nên không đổi được sau khi thấy kết quả.
+    "trung_thoi_diem": ("--trung-thoi-diem", "cach_tinh"),
+    "cox_nhieu_nhanh": ("--cox-nhieu-nhanh", "cach_tinh"),
+    "cach_gop": ("--cach-gop", "cach_tinh"),
     # 23/11/2026 (bệnh–chứng ghép cặp CÁ THỂ): cột MÃ BỘ GHÉP ⇒ engine chạy hồi quy logistic có điều kiện theo bộ ghép.
     # `kiem`: SAP §4 họ «logistic có điều kiện» ⇒ phân tích cùng kết cục chính phải khai; SAP không khai họ đó mà đặc
     # tả khai ⇒ LỖI (lượt chạy sẽ lệch họ SAP).
@@ -502,6 +509,9 @@ def _kiem_gia_tri(ten: str, kieu: str, v) -> list[str]:
         if (not isinstance(v, list) or not v or len(set(v)) != len(v)
                 or any(not isinstance(x, str) or x not in GD.XU_LY_QUA_CO for x in v)):
             return [f"{ten}: cần danh sách mã không trùng thuộc {list(GD.XU_LY_QUA_CO)} (cách xử lý bộ máy chạy được)"]
+    elif kieu == "cach_tinh":
+        if not isinstance(v, str) or v not in HD.CACH_TINH[ten]:
+            return [f"{ten}: phải thuộc {list(HD.CACH_TINH[ten])} (cách tính bộ máy chạy được)"]
     elif kieu == "bang_chung":
         import bang_chung_dinh_tinh as BCD  # noqa: PLC0415
 
@@ -884,6 +894,7 @@ def kiem_dac_ta(d: Path, dt: dict, goc_so_cai: Path | None = None, xet_neo: bool
         canh_bao += canh_kc
         loi += kiem_bien_co_hiem_sap(ds, hd_so)
         loi += kiem_xu_ly_gia_dinh_sap(ds, hd_so)
+        loi += kiem_cach_tinh_sap(ds, hd_so)
         loi += kiem_bo_ghep_sap(ds, hd_so)
         loi += kiem_du_lieu_thieu_sap(ds, hd_so)
         loi += kiem_nguong_sap(ds, hd_so)
@@ -1014,6 +1025,74 @@ def kiem_xu_ly_gia_dinh_sap(ds: list, sap) -> list[str]:
                        "chạy cách xử lý")
         if ts.get("rmst_tau") is not None and "cox_thoi_gian" not in khai:
             loi.append(f"{pt.get('id')}: rmst_tau chỉ có nghĩa khi khai xu_ly_gia_dinh [\"cox_thoi_gian\"]")
+    return loi
+
+
+def ap_dung_cach_tinh(ts: dict) -> tuple[str, ...]:
+    """Các khoá `HD.CACH_TINH` có nghĩa với một phân tích: Cox của run_stats_analysis (time + event, không loại đặc thù)
+    ⇒ trùng thời điểm + Cox chung; phân tích gộp ⇒ trọng số gộp; phân tích khác ⇒ không khoá nào."""
+    if ts.get("loai_dac_thu") == "gop":
+        return ("cach_gop",)
+    if ts.get("time") and ts.get("event") and not any(ts.get(k) for k in KHOA_DAC_BIET):
+        return ("trung_thoi_diem", "cox_nhieu_nhanh")
+    return ()
+
+
+def cach_tinh_hieu_luc(khoa: str, gia_tri) -> str:
+    """Giá trị THẬT SỰ chạy: không khai ⇒ mặc định của bộ máy («» cho khoá không có mặc định)."""
+    return str(gia_tri or ("" if khoa == "cox_nhieu_nhanh" else HD.CACH_TINH[khoa][0]))
+
+
+def ten_cach_tinh(khoa: str, gia: str) -> str:
+    return f"{khoa} = {gia} ({HD.TEN_CACH_TINH[khoa][gia]})" if gia else f"{khoa} không khai"
+
+
+def kiem_cach_tinh_sap(ds: list, sap) -> list[str]:
+    """Lỗi đặc tả ↔ cách tính SAP ĐỊNH TRƯỚC (23/12/2026 — trường hợp đồng `cach_tinh`), đối chiếu HAI CHIỀU nên không
+    ai đổi được cách tính sau khi thấy kết quả:
+
+      1. SAP §4/§5 khai hai cách trái nhau cho phân tích chính ⇒ LỖI (không tự chọn bên nào);
+      2. mọi phân tích KHÔNG phải độ nhạy phải chạy ĐÚNG cách tính của SAP (SAP không khai ⇒ mặc định của bộ máy);
+      3. phân tích độ nhạy chỉ được chạy cách của phân tích chính hoặc cách SAP khai cho độ nhạy;
+      4. cách tính SAP §9 khai cho độ nhạy mà không phân tích độ nhạy nào mang ⇒ LỖI;
+      5. khoá khai cho phân tích không dùng tới nó ⇒ LỖI (bộ máy sẽ bỏ qua — người đọc tưởng đã áp)."""
+    ct = _noi_dung(sap).get("cach_tinh") or {}
+    chinh_sap, dn_sap = ct.get("chinh") or {}, ct.get("do_nhay") or {}
+    loi = [f"SAP §4/§5 khai hai cách trái nhau cho «{k}» ({' và '.join(HD.TEN_CACH_TINH[k].values())}) — sửa SAP cho "
+           "rõ cách nào là của phân tích chính (cách còn lại ghi là độ nhạy, §9); hệ không tự chọn"
+           for k in ct.get("mo_ho") or []]
+    da_mang: dict[str, set] = {k: set() for k in HD.CACH_TINH}
+    co_phan_tich: dict[str, int] = {k: 0 for k in HD.CACH_TINH}
+    for pt in ds:
+        ts = pt.get("tham_so") if isinstance(pt, dict) else None
+        if not isinstance(ts, dict):
+            continue
+        ap = ap_dung_cach_tinh(ts)
+        loi += [f"{pt.get('id')}: khai {k} nhưng phân tích này không dùng tới (trung_thoi_diem, cox_nhieu_nhanh: Cox "
+                "có time và event; cach_gop: loai_dac_thu «gop»)" for k in HD.CACH_TINH if ts.get(k) and k not in ap]
+        if ts.get("cox_nhieu_nhanh") and ts.get("don_vi_phoi_nhiem") is not None:
+            loi.append(f"{pt.get('id')}: cox_nhieu_nhanh coi biến nhóm là các mức riêng — không đi cùng "
+                       "don_vi_phoi_nhiem")
+        for k in ap:
+            co_phan_tich[k] += 1
+            chay = cach_tinh_hieu_luc(k, ts.get(k))
+            can = cach_tinh_hieu_luc(k, chinh_sap.get(k))
+            dn = pt.get("vai") == "do_nhay"
+            if dn:
+                da_mang[k].add(chay)
+            if k in (ct.get("mo_ho") or []) or chay == can or (dn and chay in (dn_sap.get(k) or [])):
+                continue
+            if chinh_sap.get(k):
+                loi.append(f"{pt.get('id')}: SAP §4 định trước {ten_cach_tinh(k, can)} nhưng đặc tả chạy "
+                           f"{ten_cach_tinh(k, chay)} — sửa đặc tả theo SAP")
+            else:
+                loi.append(f"{pt.get('id')}: đặc tả khai {ten_cach_tinh(k, chay)} nhưng SAP không định trước — cách "
+                           "tính phải do SAP khai trước khi thấy kết quả, không được tự chọn")
+    for k, ds_gia in dn_sap.items():
+        thieu = [g for g in ds_gia if g != cach_tinh_hieu_luc(k, chinh_sap.get(k)) and g not in da_mang.get(k, set())]
+        if co_phan_tich.get(k):
+            loi += [f"SAP khai độ nhạy với {ten_cach_tinh(k, g)} nhưng không phân tích độ nhạy nào trong đặc tả chạy "
+                    "cách đó" for g in thieu]
     return loi
 
 
@@ -1161,12 +1240,15 @@ def _la_p(x) -> bool:
 def p_chinh(u: dict) -> float | None:
     """p của ước lượng chính MỘT lượt trong chỉ mục — cùng thước đo `ty_so_g6` chọn để in, rồi hiệu số trung bình, rồi
     thay đổi mức của chuỗi thời gian ngắt quãng. Thước đo được chọn mà không có p số hợp lệ (0–1) ⇒ None: lượt mô tả,
-    AUC, tỷ lệ không có kiểm định giả thuyết."""
+    AUC, tỷ lệ không có kiểm định giả thuyết. Mô hình Cox chung nhiều nhóm (23/12/2026): p của kiểm định chung «mọi nhóm
+    cùng nguy cơ» — một p cho cả phân tích; p từng cặp nhóm chỉ báo cáo."""
     u = u or {}
     for khoa, _nhan, k_ul, _k_ci in _THUOC_DO_G6:
         x = u.get(khoa)
         if isinstance(x, dict) and (x.get(k_ul) is not None or (khoa == "da_bien" and x.get("beta") is not None)):
             return float(x["p"]) if _la_p(x.get("p")) else None
+    if isinstance(u.get("hr_cap"), dict):
+        return float(u["hr_cap"]["p_chung"]) if _la_p(u["hr_cap"].get("p_chung")) else None
     ctg = u.get("chuoi_thoi_gian") if isinstance(u.get("chuoi_thoi_gian"), dict) else {}
     for x in (u.get("md_tho"), ctg.get("muc")):
         if isinstance(x, dict) and x.get("uoc_luong") is not None:
@@ -1968,7 +2050,8 @@ def _tom_tat_uoc_luong(tom: dict, ts: dict | None = None) -> dict:
             co_dinh = (tom.get("dac_ta_phan_tich") or {}).get("mo_hinh") == "co_dinh"
             ra["gop"] = {"rr": dt_["rr_gop_co_dinh" if co_dinh else "rr_gop_ngau_nhien"],
                          "ci_95": dt_["ci_95_co_dinh" if co_dinh else "ci_95"], "i2": dt_["i2_pct"], "k": dt_["k"],
-                         "mo_hinh": "co_dinh" if co_dinh else "ngau_nhien"}
+                         "mo_hinh": "co_dinh" if co_dinh else "ngau_nhien",
+                         **({"cach_gop": dt_["cach_gop"]} if dt_.get("cach_gop") else {})}
             eg, pn = dt_.get("egger") or {}, dt_.get("phan_nhom") or {}
             if eg.get("da_chay"):
                 ra["gop"]["egger_p"] = eg["p"]
@@ -2205,6 +2288,15 @@ def _tom_tat_uoc_luong(tom: dict, ts: dict | None = None) -> dict:
     sv = tom.get("survival") or {}
     if (sv.get("adjusted") or {}).get("HR") is not None:
         ra["hr_hieu_chinh"] = {k: sv["adjusted"].get(k) for k in ("HR", "CI_95", "p")}
+    # 23/12/2026: mô hình Cox chung nhiều nhóm (SAP định trước) — HR từng cặp thay cho một HR; lượt không hiệp biến thì
+    # lấy mô hình thô. `cach_tinh` chỉ có khi cách tính khác mặc định ⇒ chỉ mục nói rõ con số ra từ cách nào.
+    for khoa, mh in (("adjusted", "hiệu chỉnh"), ("crude", "thô")):
+        if (sv.get(khoa) or {}).get("cap"):
+            ra["hr_cap"] = {"mo_hinh": mh, "cap": sv[khoa]["cap"],
+                            "p_chung": (sv[khoa].get("wald_chung") or {}).get("p")}
+            break
+    if sv.get("cach_tinh"):
+        ra["cach_tinh"] = sv["cach_tinh"]
     return ra
 
 
@@ -2780,8 +2872,15 @@ def dinh_dang_uoc_luong(u: dict) -> str:
         x = next((u[k] for k, _n, k_ul, _c in _THUOC_DO_G6
                   if isinstance(u.get(k), dict) and (u[k].get(k_ul) is not None or u[k].get("beta") is not None)), {})
         return (f"{nhan} {_so(ul)}{_ktc(ci)}" + (f"; {_p(x.get('p'))}" if _p(x.get("p")) else "")
-                + _chu_gan_da_tri(u, x) + (f"; không báo KTC: {x['khong_ktc']}" if x.get("khong_ktc") else "")
+                + _chu_gan_da_tri(u, x) + (f"; {u['cach_tinh']}" if u.get("cach_tinh") else "")
+                + (f"; không báo KTC: {x['khong_ktc']}" if x.get("khong_ktc") else "")
                 + (f"; chỉ mô tả: {x['chi_mo_ta']}" if x.get("chi_mo_ta") else ""))
+    if u.get("hr_cap"):
+        x = u["hr_cap"]
+        return (f"HR {x['mo_hinh']}: " + "; ".join(
+            f"nhóm {c['nhom']} so với {c['chuan']} {_so(c.get('HR'))}{_ktc(c.get('CI_95'))}" for c in x["cap"])
+            + (f"; kiểm định chung {_p(x['p_chung'])}" if _p(x.get("p_chung")) else "")
+            + (f"; {u['cach_tinh']}" if u.get("cach_tinh") else ""))
     if u.get("md_tho"):
         x = u["md_tho"]
         return f"Hiệu số trung bình {_so(x.get('uoc_luong'))}" + (f"; {_p(x.get('p'))}" if _p(x.get("p")) else "")
@@ -2804,7 +2903,8 @@ def dinh_dang_uoc_luong(u: dict) -> str:
     if u.get("gop"):
         x = u["gop"]
         return (f"RR gộp {_so(x.get('rr'))}{_ktc(x.get('ci_95'))}; I² {_so(x.get('i2'), 1)}%; "
-                f"số nghiên cứu {x.get('k')}")
+                f"số nghiên cứu {x.get('k')}"
+                + (f"; {HD.TEN_CACH_TINH['cach_gop'][x['cach_gop']]}" if x.get("cach_gop") else ""))
     if u.get("kinh_te"):
         x = u["kinh_te"]
         return f"ICER {_so(x.get('icer'), 0)}; chênh chi phí {_so(x.get('delta_c'), 0)}; chênh hiệu quả " \

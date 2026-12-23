@@ -2627,7 +2627,8 @@ def multiple_imputation_model(df: pd.DataFrame, outcome_col: str, group_col: str
 
 def survival_model(df: pd.DataFrame, time_col: str, event_col: str,
                     group_col: str, covariates: list, xu_ly_ph: bool = False,
-                    rmst_tau: float | None = None) -> dict:
+                    rmst_tau: float | None = None, trung_thoi_diem: str = "efron",
+                    cox_nhieu_nhanh: str | None = None) -> dict:
     """Cox proportional-hazards THẬT (lifelines.CoxPHFitter) — mô hình thô (chỉ
     group_col) rồi hiệu chỉnh (thêm covariates nếu có). EPV (Events-Per-Variable,
     Peduzzi 1995 — SỬA 2026-07-24, vòng lặp kiểm tra-hoàn thiện vòng 22, phát hiện
@@ -2636,7 +2637,11 @@ def survival_model(df: pd.DataFrame, time_col: str, event_col: str,
     Holford TR. "Importance of events per independent variable in proportional
     hazards regression analysis. II." J Clin Epidemiol. 1995;48(12):1503-1510)
     tính theo SỐ BIẾN CỐ — cùng ngưỡng ≥10 biến cố/biến áp dụng cho logistic ở
-    multivariate_model() (đó mới đúng là Peduzzi 1996)."""
+    multivariate_model() (đó mới đúng là Peduzzi 1996).
+
+    23/12/2026 — hai lựa chọn SAP §4 định trước (cox_cach_tinh, kiểm chéo R survival): `trung_thoi_diem="breslow"` và
+    `cox_nhieu_nhanh="chung"` (biến nhóm từ ba mức: MỘT mô hình, HR từng cặp ở khoá `cap`). Không khai ⇒ đường mặc định
+    lifelines Efron, kết quả giữ nguyên từng khoá."""
     if not HAS_LIFELINES:
         return {
             "error": "lifelines chưa cài. Chạy: pip install lifelines",
@@ -2658,6 +2663,9 @@ def survival_model(df: pd.DataFrame, time_col: str, event_col: str,
             f"Số biến cố {n_events} có thể không đủ EPV cho {n_predictors} biến dự "
             f"báo (cần ≥ 10 biến cố/biến — Peduzzi 1995, J Clin Epidemiol 1995;48(12):1503-1510)."
         )
+    if trung_thoi_diem != "efron" or cox_nhieu_nhanh:
+        return _cox_cach_tinh_sap(result, data, time_col, event_col, group_col, avail_covs, trung_thoi_diem,
+                                  cox_nhieu_nhanh, xu_ly_ph, rmst_tau)
 
     def _schoenfeld(cph, cols: list) -> dict:
         """Kiểm định phần dư Schoenfeld (Grambsch & Therneau 1994, Biometrika 81:515–526) cho giả định nguy cơ tỷ lệ —
@@ -2713,8 +2721,94 @@ def survival_model(df: pd.DataFrame, time_col: str, event_col: str,
     return result
 
 
+def _cox_cach_tinh_sap(result: dict, data: pd.DataFrame, time_col: str, event_col: str, group_col: str, covs: list,
+                       trung_thoi_diem: str, cox_nhieu_nhanh: str | None, xu_ly_ph: bool,
+                       rmst_tau: float | None) -> dict:
+    """Cox theo cách tính SAP §4 định trước (23/12/2026). Cùng khuôn khoá với đường mặc định; mô hình chung thay `HR`
+    đơn bằng `cap` (HR từng cặp nhóm) + `wald_chung`, và luôn ghi `cach_tinh` để bảng, cổng G6 và bản thảo in đúng cách
+    đã dùng. Không hội tụ ⇒ `crude_error`/`adjusted_error`, không trả số dở dang."""
+    import cox_cach_tinh as CT  # noqa: PLC0415 — chỉ nạp khi SAP định trước
+    from lifelines.utils import concordance_index  # noqa: PLC0415
+
+    if trung_thoi_diem not in CT.CACH or cox_nhieu_nhanh not in (None, "", "chung"):
+        raise ValueError(f"cách tính Cox không hợp lệ: {trung_thoi_diem!r}, {cox_nhieu_nhanh!r}")
+    result.update({"trung_thoi_diem": trung_thoi_diem, "cach_tinh": CT.mo_ta(trung_thoi_diem, cox_nhieu_nhanh)})
+    muc = sorted(float(x) for x in data[group_col].unique())
+    if cox_nhieu_nhanh:
+        result["cox_nhieu_nhanh"] = cox_nhieu_nhanh
+        if len(muc) < 3:
+            result["error"] = (f"SAP định trước mô hình Cox chung nhiều nhóm nhưng «{group_col}» chỉ có {len(muc)} mức "
+                               "trong quần thể phân tích — mô hình chung cần từ ba mức")
+            return result
+        can = len(muc) - 1 + len(covs)
+        if result["n_events"] < can * 10:
+            result["epv_warning"] = (f"Số biến cố {result['n_events']} có thể không đủ EPV cho {can} tham số "
+                                     f"({len(muc)} nhóm và hiệp biến; cần ≥ 10 biến cố/tham số — Peduzzi 1995, J Clin "
+                                     "Epidemiol 1995;48(12):1503-1510).")
+    nhom = data[group_col].to_numpy(float)
+    X_nhom = np.column_stack([(nhom == m).astype(float) for m in muc[1:]]) if cox_nhieu_nhanh else nhom[:, None]
+    k_nhom = X_nhom.shape[1]
+    t, e = data[time_col].to_numpy(float), data[event_col].to_numpy(float)
+
+    def _hr(b: float, se: float, p: float) -> dict:
+        return {"HR": round(float(np.exp(b)), 3),
+                "CI_95": [round(float(np.exp(b - _Z_975 * se)), 3), round(float(np.exp(b + _Z_975 * se)), 3)],
+                "p": round(p, 4)}
+
+    def _schoenfeld(kq: dict, hiep_bien: list) -> dict:
+        try:
+            khoi = {group_col: list(range(k_nhom)), **{c: [k_nhom + i] for i, c in enumerate(hiep_bien)}}
+            theo = {}
+            for ten, cot in khoi.items():
+                s = CT.kiem_schoenfeld(kq, cot)
+                theo[ten] = {"chi2": round(s["chi2"], 3), "p": round(s["p"], 4),
+                             **({"bac_tu_do": s["bac_tu_do"]} if s["bac_tu_do"] > 1 else {})}
+            return {"phuong_phap": f"Schoenfeld theo cách xử lý trùng thời điểm {CT.TEN_CACH[trung_thoi_diem]} "
+                                   "(Grambsch–Therneau), thời gian đổi theo hạng", "theo_bien": theo,
+                    "bien_nhom": group_col, "p_nhom": theo[group_col]["p"]}
+        except Exception as exc:  # noqa: BLE001 — không tính được ⇒ ghi lỗi, G6-AUTO-15 coi là chưa đo được
+            return {"loi": f"{type(exc).__name__}: {exc}"}
+
+    def _fit(hiep_bien: list) -> dict:
+        X = np.column_stack([X_nhom, data[hiep_bien].to_numpy(float)]) if hiep_bien else X_nhom
+        kq = CT.khop(t, e, X, trung_thoi_diem)
+        b, se = kq["beta"], np.sqrt(np.diag(kq["V"]))
+        ly_do = []
+        for i in range(len(b)):
+            ten = group_col if i < k_nhom else hiep_bien[i - k_nhom]
+            ly_do.extend(_ly_do_tu_uoc_luong(ten, b[i], se[i], b[i] - _Z_975 * se[i], b[i] + _Z_975 * se[i]))
+        chung = {"concordance": round(float(concordance_index(t, -(X @ b), e)), 4),
+                 "schoenfeld": _schoenfeld(kq, hiep_bien)}
+        if not cox_nhieu_nhanh:
+            from scipy import stats as st  # noqa: PLC0415
+
+            return _gan_co_khong_hoi_tu({**_hr(b[0], se[0], float(2 * st.norm.sf(abs(b[0] / se[0])))), **chung}, ly_do,
+                                        ("HR", "CI_95", "p", "concordance"))
+        w = CT.wald_chung(kq, range(k_nhom))
+        cap = [{"nhom": c["nhom"], "chuan": c["chuan"], **_hr(c["b"], c["se"], c["p"])}
+               for c in CT.tuong_phan(kq, k_nhom, muc)]
+        return _gan_co_khong_hoi_tu(
+            {"cap": cap,
+             "wald_chung": {"chi2": round(w["chi2"], 3), "bac_tu_do": w["bac_tu_do"], "p": round(w["p"], 4)},
+             **chung}, ly_do, ("cap", "wald_chung", "concordance"))
+
+    for khoa, hiep_bien in (("crude", []), ("adjusted", covs)):
+        if khoa == "adjusted" and not covs:
+            continue
+        try:
+            result[khoa] = _fit(hiep_bien)
+            if khoa == "adjusted":
+                result["adjusted_covariates"] = covs
+        except (ValueError, np.linalg.LinAlgError) as exc:
+            result[f"{khoa}_error"] = str(exc)
+    if xu_ly_ph:
+        result.update(xu_ly_ph=chay_xu_ly_ph(result, data, time_col, event_col, group_col, covs, rmst_tau,
+                                             trung_thoi_diem))
+    return result
+
+
 def chay_xu_ly_ph(result: dict, data: pd.DataFrame, time_col: str, event_col: str, group_col: str,
-                  covs: list, rmst_tau: float | None = None) -> dict:
+                  covs: list, rmst_tau: float | None = None, trung_thoi_diem: str = "efron") -> dict:
     """Cách xử lý SAP §5 định trước khi Schoenfeld bác bỏ giả định nguy cơ tỷ lệ của BIẾN NHÓM (07/12/2026,
     cox_vi_pham_ph — kiểm chéo R survival). Mô hình xét = hiệu chỉnh nếu có, không thì thô (CÙNG lựa chọn với
     gia_dinh_mo_hinh._cox). Schoenfeld giữ ⇒ {"khong_can"}; không có p ⇒ {"error"} (fail-closed). Vi phạm ⇒ chạy CẢ
@@ -2734,11 +2828,16 @@ def chay_xu_ly_ph(result: dict, data: pd.DataFrame, time_col: str, event_col: st
     if p >= 0.05:
         return {"khong_can": True, "ly_do": f"Schoenfeld biến nhóm p = {p} ≥ 0,05 (mô hình {loai}) — giả định nguy cơ "
                                             "tỷ lệ giữ, HR của mô hình chính là kết quả"}
+    if result.get("cox_nhieu_nhanh"):  # hai cách xử lý dưới đây chỉ định nghĩa cho MỘT biến nhóm hai mức
+        return {"error": f"Schoenfeld biến nhóm p = {p} < 0,05 trong mô hình Cox chung nhiều nhóm — bộ máy chưa có "
+                         "cách xử lý vi phạm nguy cơ tỷ lệ cho biến nhóm từ ba mức (Cox theo log t và RMST chỉ so "
+                         "hai nhóm)"}
     cot = [group_col] + (list(result.get("adjusted_covariates") or covs) if mh_hc is not None else [])
     ra: dict = {"mo_hinh": loai, "schoenfeld_p_nhom": p}
     try:
         X = data[cot].astype(float).to_numpy()
-        ra["tt"] = CPH.cox_he_so_theo_thoi_gian(data[time_col], data[event_col], X, cot, gcot=0)
+        ra["tt"] = CPH.cox_he_so_theo_thoi_gian(data[time_col], data[event_col], X, cot, gcot=0,
+                                                 trung_thoi_diem=trung_thoi_diem)
     except Exception as exc:  # noqa: BLE001 — lỗi riêng của một cách xử lý, không giết cả khối
         ra["tt"] = {"error": f"{type(exc).__name__}: {exc}"}
     try:
@@ -3865,37 +3964,52 @@ def format_mi_text(mi: dict, mv: dict = None) -> str:
     return "\n".join(lines)
 
 
+def cox_khong_co_so(c: dict) -> bool:
+    """Mô hình Cox không có con số dùng được: gắn cờ không hội tụ, hoặc thiếu cả HR đơn lẫn HR từng cặp (`cap`)."""
+    return bool(c.get("khong_hoi_tu") or ("HR" not in c and not c.get("cap")))
+
+
+def dong_cox(c: dict) -> str:
+    """Số của MỘT mô hình Cox: HR đơn, hoặc từng cặp nhóm của mô hình chung (23/12/2026)."""
+    if not c.get("cap"):
+        return f"HR = {c['HR']} (95%CI {c['CI_95'][0]}–{c['CI_95'][1]}), p = {c['p']}, C-index = {c['concordance']}"
+    w = c["wald_chung"]
+    return (f"mọi nhóm cùng nguy cơ — Wald χ² = {w['chi2']} ({w['bac_tu_do']} bậc tự do), p = {w['p']}, "
+            f"C-index = {c['concordance']}" + "".join(
+                f"\n    Nhóm {x['nhom']} so với nhóm {x['chuan']}: HR = {x['HR']} "
+                f"(95%CI {x['CI_95'][0]}–{x['CI_95'][1]}), "
+                f"p = {x['p']}" for x in c["cap"]))
+
+
 def format_survival_text(res: dict, km: dict = None, hypothesis_interp: dict = None) -> str:
     if "error" in res:
         return f"PHÂN TÍCH SỐNG CÒN: {res['error']}\n{res.get('note', '')}"
     lines = [f"BẢNG 3 — PHÂN TÍCH SỐNG CÒN (Cox PH) — {res.get('group_col', '')}", "=" * 70]
     lines.append(f"  n = {res.get('n', '?')} | Biến cố = {res.get('n_events', '?')}")
+    lines.append("  Cách tính: " + (f"{res['cach_tinh']} (SAP định trước)" if res.get("cach_tinh") else
+                                    "Cox, trùng thời điểm theo Efron (mặc định của bộ máy)"))
     if res.get("epv_warning"):
         lines.append(f"  ⚠ {res['epv_warning']} [CẦN BIOSTATISTICIAN XÁC NHẬN]")
     if "crude_error" in res:
         lines.append(f"  Mô hình thô: LỖI — {res['crude_error']}")
-    elif "crude" in res and (res["crude"].get("khong_hoi_tu") or "HR" not in res["crude"]):
+    elif "crude" in res and cox_khong_co_so(res["crude"]):
         lines.append(f"  Thô: {DONG_KHONG_HOI_TU}")
         lines.append(f"    {GHI_CHU_KHONG_HOI_TU}")
         for ld in res["crude"].get("ly_do", [])[:6]:
             lines.append(f"    - {ld}")
     elif "crude" in res:
-        c = res["crude"]
-        lines.append(f"  Thô: HR = {c['HR']} (95%CI {c['CI_95'][0]}–{c['CI_95'][1]}), "
-                      f"p = {c['p']}, C-index = {c['concordance']}")
+        lines.append(f"  Thô: {dong_cox(res['crude'])}")
     if "adjusted_error" in res:
         lines.append(f"  Mô hình hiệu chỉnh: LỖI — {res['adjusted_error']}")
-    elif "adjusted" in res and (res["adjusted"].get("khong_hoi_tu") or "HR" not in res["adjusted"]):
+    elif "adjusted" in res and cox_khong_co_so(res["adjusted"]):
         covs = ", ".join(res.get("adjusted_covariates", [])[:4])
         lines.append(f"  Hiệu chỉnh ({covs}): {DONG_KHONG_HOI_TU}")
         lines.append(f"    {GHI_CHU_KHONG_HOI_TU}")
         for ld in res["adjusted"].get("ly_do", [])[:6]:
             lines.append(f"    - {ld}")
     elif "adjusted" in res:
-        a = res["adjusted"]
         covs = ", ".join(res.get("adjusted_covariates", [])[:4])
-        lines.append(f"  Hiệu chỉnh ({covs}): HR = {a['HR']} (95%CI {a['CI_95'][0]}–{a['CI_95'][1]}), "
-                      f"p = {a['p']}, C-index = {a['concordance']}")
+        lines.append(f"  Hiệu chỉnh ({covs}): {dong_cox(res['adjusted'])}")
     if km and not km.get("error"):
         lines.append("\n  KAPLAN-MEIER:")
         for g, info in km.get("groups", {}).items():
@@ -3926,13 +4040,24 @@ def format_survival_text(res: dict, km: dict = None, hypothesis_interp: dict = N
 
 
 def _generate_r_script_survival(study: str, gate: str, time_col: str, event_col: str,
-                                 group_col: str, covariates: list) -> str:
+                                 group_col: str, covariates: list, trung_thoi_diem: str = "efron",
+                                 cox_nhieu_nhanh: str | None = None) -> str:
     """Script R tái lặp cho thiết kế sống còn (coxph, package `survival`) — KHÔNG
     comment sẵn như bản Cox trong run_g6_auto.py's template (nơi Cox bị # vì chờ
     dữ liệu thật/G4 SAP locked); script NÀY mô tả một phân tích ĐÃ CHẠY THẬT trên
     dataset đã khóa (qua _require_locked_analysis_dataset ở main()), nên chạy được
     ngay để đối chiếu độc lập."""
-    formula = " + ".join([group_col] + covariates)
+    nhom = f"factor({group_col})" if cox_nhieu_nhanh else group_col
+    formula = " + ".join([nhom] + covariates)
+    # 23/12/2026: script tái lặp PHẢI khai cùng cách xử lý trùng thời điểm với lượt G6 (R mặc định Efron)
+    ties = f', ties = "{trung_thoi_diem}"' if trung_thoi_diem != "efron" else ""
+    cap = ("# HR từng cặp nhóm: đổi mức chuẩn rồi khớp lại CÙNG mô hình chung\n"
+           f"for (m in levels(factor(data${group_col}))) {{\n"
+           f"  data$nhom_chuan <- relevel(factor(data${group_col}), ref = m)\n"
+           f"  fit_m <- coxph(Surv({time_col}, {event_col}) ~ {' + '.join(['nhom_chuan'] + covariates)}, "
+           f"data = data{ties})\n"
+           "  cat(\"Mức chuẩn:\", m, \"\\n\"); print(exp(cbind(HR = coef(fit_m), confint(fit_m))))\n"
+           "}\n\n" if cox_nhieu_nhanh else "")
     run_date = datetime.now().strftime("%Y-%m-%d %H:%M")
     return (
         f"# ══════════════════════════════════════════════\n"
@@ -3958,10 +4083,11 @@ def _generate_r_script_survival(study: str, gate: str, time_col: str, event_col:
         f'survdiff(Surv({time_col}, {event_col}) ~ {group_col}, data = data)  # log-rank p\n'
         'ggsurvplot(fit_km, data = data, pval = TRUE, conf.int = TRUE, risk.table = TRUE)\n\n'
         f"# 4. Cox proportional-hazards\n"
-        f"model_crude <- coxph(Surv({time_col}, {event_col}) ~ {group_col}, data = data)\n"
-        f"model_adj   <- coxph(Surv({time_col}, {event_col}) ~ {formula}, data = data)\n\n"
+        f"model_crude <- coxph(Surv({time_col}, {event_col}) ~ {nhom}, data = data{ties})\n"
+        f"model_adj   <- coxph(Surv({time_col}, {event_col}) ~ {formula}, data = data{ties})\n\n"
         "# HR + 95%CI (không chỉ p-value)\n"
         "exp(cbind(HR = coef(model_adj), confint(model_adj)))\n\n"
+        + cap +
         "# 5. Kiểm tra giả định proportional-hazards (Schoenfeld residuals)\n"
         "cox.zph(model_adj)\n\n"
         "# 6. Ghi session info (tái lặp)\n"
@@ -4277,6 +4403,12 @@ def main():
     parser.add_argument("--rmst-tau", type=float, default=None,
                         help="07/12/2026: τ của RMST SAP định trước (đơn vị thời gian của --time); vắng ⇒ quy tắc "
                              "mặc định min theo nhóm của thời gian theo dõi lớn nhất (survRM2)")
+    parser.add_argument("--trung-thoi-diem", default="efron", choices=("efron", "breslow"),
+                        help="23/12/2026: cách xử lý trùng thời điểm của Cox (--time, --event) mà SAP §4 định trước; "
+                             "mặc định efron. chay_sap_g6 truyền từ đặc tả và đối chiếu hai chiều với SAP")
+    parser.add_argument("--cox-nhieu-nhanh", default=None, choices=("chung",),
+                        help="23/12/2026: biến nhóm từ ba mức ⇒ MỘT mô hình Cox chung, báo HR từng cặp nhóm — SAP §4 "
+                             "định trước. Không khai ⇒ biến nhóm vào mô hình như một cột số (cách cũ)")
     parser.add_argument("--bien-co-hiem", default=None, choices=sorted(BIEN_CO_HIEM_G6),
                         help="Phương pháp biến cố hiếm SAP §5 khai, chạy khi rào EPV chặn hồi quy logistic "
                              "(mo_ta_chinh_xac = số biến cố từng nhóm + KTC Clopper–Pearson + p Fisher; firth = hồi "
@@ -4361,6 +4493,13 @@ def main():
         # «biến cố», HR vô nghĩa mà vẫn chạy ra số — dừng trước khi mở dữ liệu
         print(f"✗ DỪNG: --event `{args.event}` trùng --time — --event phải là CHỈ BÁO biến cố (1 = biến cố, 0 = kiểm "
               "duyệt; ma trận mục tiêu–biến, vai «su_kien»).")
+        sys.exit(1)
+    # 23/12/2026: cách tính Cox SAP định trước mà lượt chạy không có mô hình Cox ⇒ DỪNG, không lặng lẽ bỏ qua lựa chọn
+    if (args.trung_thoi_diem != "efron" or args.cox_nhieu_nhanh) and not (args.time and args.event):
+        print("✗ DỪNG: --trung-thoi-diem/--cox-nhieu-nhanh chỉ dùng cho phân tích sống còn (cần --time và --event).")
+        sys.exit(1)
+    if args.cox_nhieu_nhanh and args.don_vi_phoi_nhiem:
+        print("✗ DỪNG: --cox-nhieu-nhanh coi biến nhóm là các mức riêng — không đi cùng --don-vi-phoi-nhiem.")
         sys.exit(1)
     if args.time and args.event and not args.group:
         print("✗ DỪNG: Cox PH cần --group (biến phơi nhiễm/exposure chính của mô hình).")
@@ -4755,6 +4894,10 @@ def main():
         **({"nguong_do_lech": args.nguong_do_lech} if args.nguong_do_lech is not None else {}),
         **({"mau_so_toi_thieu": args.mau_so_toi_thieu} if args.mau_so_toi_thieu else {}),
         **({"mau_so_mo_ta": args.mau_so_mo_ta} if args.mau_so_mo_ta else {}),
+        # 23/12/2026: cách tính của mô hình Cox — G6-AUTO-09 đối chiếu với hợp đồng SAP, cầu nối R/SPSS tính lại ĐÚNG
+        # cách
+        **({"trung_thoi_diem": args.trung_thoi_diem, "cox_nhieu_nhanh": args.cox_nhieu_nhanh}
+           if args.time and args.event else {}),
     }
     if args.loc.strip():
         summary["loc"] = {"bieu_thuc": args.loc.strip(), "n_truoc": n_truoc_loc, "n_sau": len(df)}
@@ -5078,7 +5221,8 @@ def main():
             sys.exit(1)
         surv = survival_model(df, args.time, args.event, args.group, covariates_mh,
                               xu_ly_ph="cox_thoi_gian" in xu_ly_gia_dinh_cli(args.xu_ly_gia_dinh),
-                              rmst_tau=args.rmst_tau)
+                              rmst_tau=args.rmst_tau, trung_thoi_diem=args.trung_thoi_diem,
+                              cox_nhieu_nhanh=args.cox_nhieu_nhanh)
         km_path = prefix.parent / f"{args.gate}_km_curve.png"
         km = kaplan_meier_summary(df, args.time, args.event, args.group, out_path=km_path)
         # THÊM 2026-07-24 (vòng lặp kiểm tra-hoàn thiện vòng 22, phát hiện HIGH):
@@ -5097,8 +5241,10 @@ def main():
         summary["kaplan_meier"] = km
         if surv_hyp_interp.get("note"):
             summary["survival_hypothesis_interpretation"] = surv_hyp_interp
-        if "crude" in surv and (surv["crude"].get("khong_hoi_tu") or "HR" not in surv["crude"]):
+        if "crude" in surv and cox_khong_co_so(surv["crude"]):
             print(f"⚠ Cox PH thô: {DONG_KHONG_HOI_TU}")
+        elif (surv.get("crude") or {}).get("cap"):
+            print(f"✓ Cox PH thô — {surv['cach_tinh']}: {dong_cox(surv['crude'])}")
         elif "crude" in surv:
             c = surv["crude"]
             print(f"✓ Cox PH thô: HR={c['HR']} (95%CI {c['CI_95'][0]}–{c['CI_95'][1]}), p={c['p']}")
@@ -5106,7 +5252,8 @@ def main():
             print(f"✗ Cox PH: {surv['error']}")
 
         r_script_surv = _generate_r_script_survival(
-            args.study, args.gate, args.time, args.event, args.group, covariates)
+            args.study, args.gate, args.time, args.event, args.group, covariates, args.trung_thoi_diem,
+            args.cox_nhieu_nhanh)
         (prefix.parent / f"{args.gate}_survival_syntax.R").write_text(r_script_surv, encoding="utf-8", newline="\n")
         print("✓ Script R (sống còn) tái lặp đã tạo")
 

@@ -6,7 +6,8 @@ trước (bộ đọc DUY NHẤT của chữ SAP là `hop_dong_sap.cach_cox_sap`
 
   • `tt` — Cox có hệ số thay đổi theo thời gian: h(t|x) = h0(t)·exp(β_g·g + γ·g·log t + δ'z)
     ⇒ HR(t) = exp(β_g + γ log t).
-    Khả năng riêng phần Efron (mặc định của R `coxph` và lifelines), biến phụ thuộc thời gian tính tại MỖI thời điểm
+    Khả năng riêng phần Efron (mặc định của R `coxph` và lifelines; Breslow khi SAP §4 định trước, 23/12/2026 — cùng
+    cách xử lý trùng thời điểm với mô hình chính), biến phụ thuộc thời gian tính tại MỖI thời điểm
     biến cố trên cả tập nguy cơ. Newton–Raphson có chia đôi bước; SE = nghịch đảo thông tin quan sát (giải tích).
     Kiểm chéo R: `coxph(Surv(t, e) ~ g + z + tt(g), tt = function(x, t, ...) x * log(t))` — tham chiếu ghim trong test.
   • `rmst` — hiệu và tỷ số thời gian sống trung bình giới hạn tới τ giữa hai nhóm (ước lượng Kaplan–Meier, KHÔNG giả
@@ -119,8 +120,10 @@ def rmst_hai_nhom(t: Sequence[float], e: Sequence[int], g: Sequence[Any], tau: O
 
 
 # ───────────────────────────────────────────────────────────────────────────── Cox hệ số theo thời gian
-def _efron(theta: np.ndarray, t: np.ndarray, e: np.ndarray, X: np.ndarray, gcot: int, moc: np.ndarray):
-    """(ℓ, ∇ℓ, ∇²ℓ) khả năng riêng phần Efron với biến phụ thuộc thời gian g·log t (cột cuối của vector hiệp biến)."""
+def _efron(theta: np.ndarray, t: np.ndarray, e: np.ndarray, X: np.ndarray, gcot: int, moc: np.ndarray,
+           cach: str = "efron"):
+    """(ℓ, ∇ℓ, ∇²ℓ) khả năng riêng phần Efron (hoặc Breslow) với biến phụ thuộc thời gian g·log t (cột cuối của vector
+    hiệp biến)."""
     p = X.shape[1]
     beta, gamma = theta[:p], theta[p]
     ll = 0.0
@@ -144,7 +147,7 @@ def _efron(theta: np.ndarray, t: np.ndarray, e: np.ndarray, X: np.ndarray, gcot:
         ll += float(eta[dr].sum())
         grad += v[dr].sum(axis=0)
         for lth in range(d):
-            c = lth / d
+            c = lth / d if cach == "efron" else 0.0
             den = s0r - c * s0d
             s1 = s1r - c * s1d
             ll -= math.log(den) + m
@@ -154,7 +157,7 @@ def _efron(theta: np.ndarray, t: np.ndarray, e: np.ndarray, X: np.ndarray, gcot:
 
 
 def cox_he_so_theo_thoi_gian(t: Sequence[float], e: Sequence[int], X: np.ndarray, ten: List[str], gcot: int = 0,
-                             alpha: float = 0.05) -> Dict[str, Any]:
+                             alpha: float = 0.05, trung_thoi_diem: str = "efron") -> Dict[str, Any]:
     """Cox với hệ số của cột `gcot` (biến nhóm) thay đổi theo log t. Trả hệ số, γ (tương tác log t) và HR(t) tại tứ
     phân vị thời điểm biến cố. Thời gian phải > 0 (log t)."""
     t = np.asarray(t, dtype=float)
@@ -168,7 +171,9 @@ def cox_he_so_theo_thoi_gian(t: Sequence[float], e: Sequence[int], X: np.ndarray
     if float(moc.min()) <= 0:
         raise ValueError("thời gian biến cố ≤ 0 — không lấy log t được")
     theta = np.zeros(X.shape[1] + 1)
-    ll, grad, hess = _efron(theta, t, e, X, gcot, moc)
+    if trung_thoi_diem not in ("efron", "breslow"):
+        raise ValueError(f"cách xử lý trùng thời điểm không hợp lệ: {trung_thoi_diem!r}")
+    ll, grad, hess = _efron(theta, t, e, X, gcot, moc, trung_thoi_diem)
     for _ in range(SO_VONG_TOI_DA):
         try:
             buoc = np.linalg.solve(-hess, grad)
@@ -177,7 +182,7 @@ def cox_he_so_theo_thoi_gian(t: Sequence[float], e: Sequence[int], X: np.ndarray
         k = 1.0
         while True:
             moi = theta + k * buoc
-            ll_moi, g_moi, h_moi = _efron(moi, t, e, X, gcot, moc)
+            ll_moi, g_moi, h_moi = _efron(moi, t, e, X, gcot, moc, trung_thoi_diem)
             if ll_moi >= ll - 1e-12 or k < 1e-8:
                 break
             k /= 2
@@ -209,7 +214,8 @@ def cox_he_so_theo_thoi_gian(t: Sequence[float], e: Sequence[int], X: np.ndarray
         s = math.sqrt(v)
         hr_t.append({"phan_vi": q, "t": _r(tq, 6), "HR": _r(math.exp(lp), 3),
                      "CI_95": [_r(math.exp(lp - z * s), 3), _r(math.exp(lp + z * s), 3)]})
-    return {"phuong_phap": "Cox hệ số biến nhóm thay đổi theo log t (Efron; HR(t) = exp(β + γ·log t))",
+    return {"phuong_phap": f"Cox hệ số biến nhóm thay đổi theo log t ({trung_thoi_diem.capitalize()}; "
+                           "HR(t) = exp(β + γ·log t))",
             "can_cu": CAN_CU_TT, "ham_thoi_gian": "log(t)", "bien_nhom": ten[gcot], "he_so": he_so,
             "tuong_tac_log_t": gam, "HR_theo_thoi_diem": hr_t, "log_likelihood": _r(ll, 4), "hoi_tu": True,
             "gradient_max": g_max, "n": int(t.size), "so_bien_co": int(e.sum())}

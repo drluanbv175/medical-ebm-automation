@@ -231,7 +231,8 @@ KHÔNG lùi về so với mô hình không hiệu chỉnh cụm.
 - **⚠ lệch nhỏ**: khác phương pháp đã biết, ước lượng điểm lệch ≤ 10 % SE:
   - hiệu chỉnh cụm — SPSS GENLIN (GEE độc lập, SE robust) so với Python (sandwich theo cụm có hiệu chỉnh mẫu nhỏ, phân
     phối t); số cụm ít thì KTC của Python rộng hơn rõ;
-  - Cox — SPSS xử lý thời điểm trùng bằng Breslow, lifelines bằng Efron;
+  - Cox — SPSS xử lý thời điểm trùng bằng Breslow, lifelines bằng Efron. Khi SAP định trước Breslow (23/12/2026) hai bên
+    cùng cách tính nên HR phải khớp, lệch là lệch thật;
   - hồi quy thứ tự — statsmodels lấy SE từ Hessian xấp xỉ (KTC lệch ~0,3 %).
   Thống kê viên chọn cách báo cáo theo SAP.
 - **✗ LỆCH**: tìm nguyên nhân (mã hoá biến, tập ca phân tích, nhóm tham chiếu) trước khi dùng số. Không sửa Python cho

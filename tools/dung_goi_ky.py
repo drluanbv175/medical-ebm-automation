@@ -648,7 +648,11 @@ def g6_chay_duoc_sap(out_dir: Path, study: str) -> Dict[str, Any]:
     khai mà bộ máy G6 CHƯA chạy (`hop_dong_sap.NGOAI_PHAM_VI`) — trước nay chỉ lộ ra ở G6 (`chay_sap_g6`, G6-AUTO-09)
     khi dữ liệu đã khoá. Đọc SAP bằng bộ đọc SAP DUY NHẤT (`hop_dong_sap.rut_noi_dung`), lời báo lấy từ
     `chay_sap_g6.kiem_ngoai_pham_vi_sap` (một nguồn). Thông tin cho người duyệt, KHÔNG chặn: phương pháp ngoài phạm vi
-    vẫn hợp lệ — thống kê viên chuẩn bị script riêng + kiểm chéo. Thiếu SAP/hỏng ⇒ «chưa đo được», không im lặng."""
+    vẫn hợp lệ — thống kê viên chuẩn bị script riêng + kiểm chéo. Thiếu SAP/hỏng ⇒ «chưa đo được», không im lặng.
+
+    23/12/2026: kèm cách tính SAP định trước khác mặc định (Breslow, Cox chung, Mantel–Haenszel) để người ký thấy, và
+    `SAP_MO_HO` khi SAP khai hai cách trái nhau cho phân tích chính — khoá SAP như vậy thì G6 từ chối chạy, mà sửa SAP
+    đã khoá phải qua CAPA."""
     import chay_sap_g6 as CS6  # noqa: PLC0415
     import hop_dong_sap as HDS  # noqa: PLC0415
 
@@ -661,10 +665,16 @@ def g6_chay_duoc_sap(out_dir: Path, study: str) -> Dict[str, Any]:
         nd = HDS.rut_noi_dung(van_ban)
         ngoai = [str(x.get("ten")) for x in nd.get("ngoai_pham_vi") or [] if isinstance(x, dict)]
         bao = CS6.kiem_ngoai_pham_vi_sap(van_ban)
+        ct = nd.get("cach_tinh") or {}
+        ten = HDS.TEN_CACH_TINH
+        cach = [ten[k][v] for k, v in (ct.get("chinh") or {}).items()
+                if v and CS6.cach_tinh_hieu_luc(k, v) != CS6.cach_tinh_hieu_luc(k, None)]
+        mo_ho = [" và ".join(ten[k].values()) for k in ct.get("mo_ho") or []]
     except Exception as exc:  # noqa: BLE001 — bộ đọc SAP hỏng không được làm sập gói ký; báo «chưa đo được»
         return {"loi": f"chưa đo được — không đọc được hợp đồng SAP ({type(exc).__name__})"}
-    return {"ket": "CAN_SCRIPT_RIENG" if ngoai else "CHAY_DUOC", "ngoai_pham_vi": ngoai, "bao": bao,
-            "so_phan_tich_bat_buoc": len(nd.get("phan_tich_bat_buoc") or [])}
+    return {"ket": "CAN_SCRIPT_RIENG" if ngoai else "SAP_MO_HO" if mo_ho else "CHAY_DUOC", "ngoai_pham_vi": ngoai,
+            "bao": bao, "so_phan_tich_bat_buoc": len(nd.get("phan_tich_bat_buoc") or []),
+            **({"cach_tinh": cach} if cach else {}), **({"cach_tinh_mo_ho": mo_ho} if mo_ho else {})}
 
 
 def _dong_g6_chay_duoc(x: Dict[str, Any]) -> List[str]:
@@ -672,11 +682,16 @@ def _dong_g6_chay_duoc(x: Dict[str, Any]) -> List[str]:
     dau = "- Bộ máy G6 chạy được SAP này không (đo lúc khoá G4, thông tin — không chặn):"
     if x.get("loi"):
         return [f"{dau} ⚪ {x['loi']}"]
+    them = [f"  - Cách tính SAP định trước: {c}" for c in x.get("cach_tinh") or []]
+    them += [f"  - ⚠ SAP §4/§5 khai hai cách trái nhau cho phân tích chính ({m}) — sửa trước khi khoá; để vậy G6 từ "
+             "chối chạy" for m in x.get("cach_tinh_mo_ho") or []]
     if not x.get("ngoai_pham_vi"):
+        if x.get("cach_tinh_mo_ho"):
+            return [f"{dau} `SAP_MO_HO` — chưa rõ cách tính của phân tích chính", *them]
         return [f"{dau} `CHAY_DUOC` — mọi phương pháp §4 nằm trong phạm vi bộ máy G6 "
-                f"({x.get('so_phan_tich_bat_buoc', 0)} phân tích bắt buộc theo hợp đồng SAP)"]
+                f"({x.get('so_phan_tich_bat_buoc', 0)} phân tích bắt buộc theo hợp đồng SAP)", *them]
     return [f"{dau} `CAN_SCRIPT_RIENG` — {len(x['ngoai_pham_vi'])} phương pháp ngoài phạm vi: "
-            + ", ".join(x["ngoai_pham_vi"])] + [f"  - {b}" for b in x.get("bao") or []]
+            + ", ".join(x["ngoai_pham_vi"])] + [f"  - {b}" for b in x.get("bao") or []] + them
 
 
 def _rut_khau(k: Dict[str, Any]) -> Dict[str, Any]:

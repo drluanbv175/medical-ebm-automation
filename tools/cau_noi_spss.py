@@ -2166,6 +2166,20 @@ def ty_le_tu_tom_tat(tom: dict) -> tuple[list[str], float | None]:
     return [x["cot"] for x in ds], nguong
 
 
+#: khoá cách tính Cox SAP định trước và giá trị khi đặc tả không ghi (kết quả sinh trước 23/12/2026)
+CACH_TINH_COX = (("trung_thoi_diem", "efron"), ("cox_nhieu_nhanh", None))
+
+
+def muc_cox_chung(sv: dict | None) -> list[str]:
+    """Các mức nhóm của mô hình Cox chung (mã chữ, tăng dần) đọc từ các cặp HR Python đã ra; [] khi Python không
+    ra số."""
+    for khoa in ("crude", "adjusted"):
+        cap = ((sv or {}).get(khoa) or {}).get("cap") or []
+        if cap:
+            return sorted({c[x] for c in cap for x in ("nhom", "chuan")}, key=float)
+    return []
+
+
 def dac_ta(args) -> dict:
     tom_day_du = _doc_json(thu_muc_de_tai(args.study) / f"{args.gate}_analysis_summary.json")
     tom = tom_day_du.get("dac_ta_phan_tich") or {}
@@ -2190,6 +2204,11 @@ def dac_ta(args) -> dict:
     bch = tom_day_du.get("bien_co_hiem")
     dt["bien_co_hiem_da_chay"] = (bch.get("phuong_phap") or None) if isinstance(bch, dict) and not bch.get("error") \
         else None
+    # 23/12/2026: cách tính Cox SAP định trước — SPSS/R tính lại ĐÚNG cách đó. Mô hình chung: các mức nhóm lấy từ kết
+    # quả Python (cùng tập ca) để biết HR nào của COXREG là cặp nào.
+    dt["trung_thoi_diem"], dt["cox_nhieu_nhanh"] = tom.get("trung_thoi_diem"), tom.get("cox_nhieu_nhanh")
+    if dt["cox_nhieu_nhanh"]:
+        dt["cox_muc"] = muc_cox_chung(tom_day_du.get("survival"))
     dt["bo_ghep"] = tom.get("bo_ghep")  # 23/11/2026: mã bộ ghép ⇒ logistic có điều kiện (COXREG theo STRATA)
     dt["bien_ghep"] = list(tom.get("bien_ghep") or []) or None  # biến dùng để ghép (mô hình gán đa trị)
     # 22/12/2026: SAP cho người thiếu mã cụm một cụm riêng ⇒ SPSS/R cho mỗi người một mã, như Python
@@ -2442,17 +2461,29 @@ def cu_phap_phan_tich(
         # hơn, HR thô lệch.
         dk = [f"{'AND ' if k else ''}NOT MISSING({v})" for k, v in enumerate(cov)]
         loc = ["TEMPORARY.", f"SELECT IF ({goi_ds(dk)})."] if cov else []
-        khoi("song_con_tho", [*loc, f"COXREG {t} /STATUS={e}(1) /METHOD=ENTER {g_mh} /PRINT=CI(95)."])
-        if cov:
-            khoi(
-                "song_con_hieu_chinh",
-                [f"COXREG {t} /STATUS={e}(1)\n  /METHOD=ENTER {goi_ds([g_mh] + cov)}\n  /PRINT=CI(95)."],
-            )
+        if dt.get("cox_nhieu_nhanh"):
+            # 23/12/2026: mô hình chung — COXREG in HR so với MỘT mức chuẩn, nên chạy lại cùng mô hình cho từng mức
+            # chuẩn
+            for r in range(1, len(dt.get("cox_muc") or [])):
+                pl = f"/CATEGORICAL={g}\n  /CONTRAST ({g})=INDICATOR({r})"
+                khoi(f"song_con_tho_chuan{r}", [*loc, f"COXREG {t} /STATUS={e}(1)\n  {pl}\n  /METHOD=ENTER {g}\n"
+                                                      "  /PRINT=CI(95)."])
+                if cov:
+                    khoi(f"song_con_hieu_chinh_chuan{r}", [f"COXREG {t} /STATUS={e}(1)\n  {pl}\n  /METHOD=ENTER "
+                                                           f"{goi_ds([g] + cov)}\n  /PRINT=CI(95)."])
+        else:
+            khoi("song_con_tho", [*loc, f"COXREG {t} /STATUS={e}(1) /METHOD=ENTER {g_mh} /PRINT=CI(95)."])
+            if cov:
+                khoi(
+                    "song_con_hieu_chinh",
+                    [f"COXREG {t} /STATUS={e}(1)\n  /METHOD=ENTER {goi_ds([g_mh] + cov)}\n  /PRINT=CI(95)."],
+                )
         khoi("kaplan_meier", [f"KM {t} BY {g} /STATUS={e}(1) /PRINT TABLE MEAN /TEST LOGRANK /COMPARE OVERALL POOLED."])
-        canh_bao.append(
-            "Cox: SPSS xử lý thời điểm trùng bằng Breslow, lifelines bằng Efron ⇒ HR lệch rất nhỏ "
-            "khi có nhiều thời điểm trùng"
-        )
+        if dt.get("trung_thoi_diem") != "breslow":
+            canh_bao.append(
+                "Cox: SPSS xử lý thời điểm trùng bằng Breslow, lifelines bằng Efron ⇒ HR lệch rất nhỏ "
+                "khi có nhiều thời điểm trùng"
+            )
     if dt.get("ty_le"):
         dong += _cu_phap_ty_le(dt, ten, so, cum, thu_muc_kq)
     dong += ["OMSEND TAG='ebm_spv'.", ""]
@@ -2833,6 +2864,15 @@ def doc_ket_qua(thu_muc_kq: Path, dt: dict, man: dict) -> dict:
         bs = bang(tag, "variablesintheequation")
         if bs:
             ra[tag] = {"thang": "HR", "he_so": doi_ten(he_so(bs[-1], mu=True))}
+        muc, cap = dt.get("cox_muc") or [], []
+        for r in range(1, len(muc)):  # mô hình chung: «nhóm(i)» = mức thứ i trong các mức KHÔNG phải mức chuẩn r
+            bs = bang(f"{tag}_chuan{r}", "variablesintheequation")
+            for ten_hang, so_ in (he_so(bs[-1], mu=True) if bs else {}).items():
+                m = re.search(r"\((\d+)\)$", ten_hang)
+                if m and int(m.group(1)) >= r:
+                    cap.append({"nhom": muc[int(m.group(1))], "chuan": muc[r - 1], **so_})
+        if cap:
+            ra[tag] = {"thang": "HR", "cap": cap}
     # F2: Poisson vững — PR thô (mỗi biến một tệp OXML) + PR hiệu chỉnh
     tho: dict = {}
     for p in sorted(thu_muc_kq.glob("oms_poisson_tho_*.xml")):
@@ -3565,6 +3605,16 @@ def doi_chieu(tom: dict, kq: dict) -> list[dict]:
         dong.append(_khong_so("Cox", f"Python lỗi: {sv['error']}"))
     for khoa_py, khoa_sp, nhan in (("crude", "song_con_tho", "thô"), ("adjusted", "song_con_hieu_chinh", "hiệu chỉnh")):
         r = sv.get(khoa_py) or {}
+        # 23/12/2026: SAP định trước Breslow ⇒ hai phần mềm CÙNG cách xử lý trùng thời điểm, lệch là lệch thật
+        khac = None if sv.get("trung_thoi_diem") == "breslow" else "thời điểm trùng: Breslow (SPSS) ≠ Efron (lifelines)"
+        for c in r.get("cap") or []:  # mô hình Cox chung: từng cặp nhóm
+            ten_cap = f"Cox chung — HR {nhan} ({nhom}: {c['nhom']} so với {c['chuan']})"
+            sp = next((x for x in (kq.get(khoa_sp) or {}).get("cap") or []
+                       if (x["nhom"], x["chuan"]) == (c["nhom"], c["chuan"])), None)
+            dong.append(so_mot(ten_cap, {"uoc_luong": c.get("HR"), "ci": c.get("CI_95"), "p": c.get("p")},
+                               {k: sp[k] for k in ("uoc_luong", "ci", "p")}, phuong_phap_khac=khac, ty_so=True,
+                               lam_tron=LAM_TRON["ty_so"]) if sp else
+                        _khong_so(ten_cap, "SPSS thiếu HR của cặp này", py={"uoc_luong": c.get("HR")}))
         sp = ((kq.get(khoa_sp) or {}).get("he_so") or {}).get(nhom) if nhom else None
         if r.get("HR") is None:
             continue
@@ -3576,7 +3626,7 @@ def doi_chieu(tom: dict, kq: dict) -> list[dict]:
                 f"Cox — HR {nhan} ({nhom})",
                 {"uoc_luong": r.get("HR"), "ci": r.get("CI_95"), "p": r.get("p")},
                 {"uoc_luong": sp["uoc_luong"], "ci": sp["ci"], "p": sp["p"]},
-                phuong_phap_khac="thời điểm trùng: Breslow (SPSS) ≠ Efron (lifelines)",
+                phuong_phap_khac=khac,
                 ty_so=True,
                 lam_tron=LAM_TRON["ty_so"],
             )
@@ -3591,6 +3641,8 @@ def lech_dac_ta(dt_spss: dict, dt_py: dict, tom: dict) -> list[str]:
     for k in ("outcome", "group", "time", "event", "cot_cum", "cum_thieu_ma", "loc", "nguong_ty_le"):
         if (dt_spss.get(k) or None) != (dt_py.get(k) or None):
             ra.append(f"{k}: SPSS {dt_spss.get(k)!r} · Python {dt_py.get(k)!r}")
+    ra += [f"{k}: SPSS {dt_spss.get(k)!r} · Python {dt_py.get(k)!r}" for k, mac_dinh in CACH_TINH_COX
+           if (dt_spss.get(k) or mac_dinh) != (dt_py.get(k) or mac_dinh)]
     if dt_py.get("ty_le") is not None and list(dt_spss.get("ty_le") or []) != list(dt_py.get("ty_le") or []):
         ra.append(f"ty_le: SPSS {dt_spss.get('ty_le')} · Python {dt_py.get('ty_le')}")
     if sorted(dt_spss.get("covariates") or []) != sorted(dt_py.get("covariates") or []):

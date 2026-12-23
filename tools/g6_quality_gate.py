@@ -106,7 +106,8 @@ EXPORTS = HERE.parent / "exports"
 # hướng làm đổi phán quyết ⇒ tăng số này; sổ đột biến `config/dot_bien_dinh_ky.json` (mã G6K-*) canh mọi
 # dòng quyết định của bộ chấm.
 QUALITY_CONTRACT_VERSION = "G6-2026.1"
-VERSION = "1.12.0"  # 08/12/2026: khoá hệ G6 — hợp đồng G6-2026.1 + sổ đột biến phủ mọi dòng quyết định
+VERSION = "1.13.0"  # 23/12/2026: G6-AUTO-09 — cách tính SAP định trước (Breslow, Cox chung, Mantel–Haenszel)
+# 1.12.0 (08/12/2026): khoá hệ G6 — hợp đồng G6-2026.1 + sổ đột biến phủ mọi dòng quyết định
 # 1.11.0 (08/12/2026): G6-AUTO-06 v2 — thứ tự khoá theo mốc sinh GHI TRONG tệp kết quả (không chỉ mtime)
 # 1.10.0 (06/12/2026): G6-AUTO-09 — phương pháp NGOÀI PHẠM VI bộ máy (hợp đồng v6 `ngoai_pham_vi`)
 # 1.9.0 (05/12/2026): G6-AUTO-17 (tái chạy tất định trên bản sao tạm — NTC-G6-4; Đ5a)
@@ -855,8 +856,31 @@ def doi_chieu_phuong_phap_da_chay(sap4: str, tom: dict | None, sap5: str = "") -
     nd = {"phan_tich_chinh": {"ho_mo_hinh": sorted(HD.ho_mo_hinh(sap4))},
           "khoang_tin_cay": {"hieu_so_nguy_co": kc["phuong_phap"], "hieu_so_chua_ho_tro": kc["chua_ho_tro"]},
           "bien_co_hiem": HD.phuong_phap_bien_co_hiem(sap5) if sap5 else {},
+          "cach_tinh": HD.cach_tinh_sap(sap4, sap5),
           "ngoai_pham_vi": HD.phuong_phap_ngoai_pham_vi(sap4)}
     return doi_chieu_hop_dong_da_chay(nd, tom)
+
+
+def loi_cach_tinh_da_chay(hd_nd: dict, tom: dict) -> list[str]:
+    """Cách tính SAP định trước ↔ cách lượt CHÍNH đã chạy (23/12/2026), HAI CHIỀU: SAP khai Breslow, mô hình Cox chung
+    hay Mantel–Haenszel mà lượt chạy dùng cách khác, hoặc lượt chạy dùng cách khác mặc định mà SAP không khai ⇒ không
+    đạt. Đọc cách đã chạy từ `dac_ta_phan_tich` của tóm tắt; tóm tắt cũ không ghi ⇒ mặc định (bộ máy cũ chỉ có mặc
+    định)."""
+    import chay_sap_g6 as CS6  # noqa: PLC0415 — import lười (chay_sap_g6 import lười cổng này)
+
+    ct = hd_nd.get("cach_tinh") or {}
+    da_chay = tom.get("dac_ta_phan_tich") if isinstance(tom.get("dac_ta_phan_tich"), dict) else {}
+    loi = []
+    for k in CS6.ap_dung_cach_tinh(da_chay):
+        if k in (ct.get("mo_ho") or []):
+            loi.append(f"SAP §4/§5 khai hai cách trái nhau cho «{k}» — không biết lượt chạy đúng cách nào")
+            continue
+        can = CS6.cach_tinh_hieu_luc(k, (ct.get("chinh") or {}).get(k))
+        chay = CS6.cach_tinh_hieu_luc(k, da_chay.get(k))
+        if can != chay:
+            loi.append(f"SAP định trước {CS6.ten_cach_tinh(k, can)} nhưng phân tích chính đã chạy "
+                       f"{CS6.ten_cach_tinh(k, chay)}")
+    return loi
 
 
 def doi_chieu_hop_dong_da_chay(hd_nd: dict, tom: dict | None) -> tuple[bool | None, str]:
@@ -896,6 +920,7 @@ def doi_chieu_hop_dong_da_chay(hd_nd: dict, tom: dict | None) -> tuple[bool | No
     if kc["chua_ho_tro"]:
         loi.append(f"SAP §4 khai KTC hiệu số nguy cơ theo {', '.join(kc['chua_ho_tro'])} — G6 CHƯA tính được phương "
                    "pháp này (hỗ trợ: Newcombe hybrid score, Wald); không tự lùi về Wald")
+    loi += loi_cach_tinh_da_chay(hd_nd, tom)
     if not ho_sap or not ho_chay:
         if loi:
             return False, "; ".join(loi)

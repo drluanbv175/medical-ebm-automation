@@ -592,6 +592,7 @@ NHOM_BIEN <- @@NHOM_BIEN@@  # Poisson: mỗi phần tử = biến của MỘT m�
 LOAI_KET_CUC <- @@LOAI@@  # binary | continuous | ordinal | poisson_pr | auto (auto: luật detect_var_type của Python)
 THOI_GIAN <- @@THOI_GIAN@@
 BIEN_CO <- @@BIEN_CO@@
+COX_CHUNG <- @@COX_CHUNG@@  # TRUE: SAP định trước một mô hình Cox chung cho mọi nhóm (HR từng cặp)
 CUM <- @@CUM@@
 CUM_THIEU_MA <- @@CUM_THIEU_MA@@  # SAP: người thiếu mã cụm là một cụm riêng ⇒ cho mỗi người một mã, như Python
 CUM_DEM_CO_MA <- @@CUM_DEM_CO_MA@@  # SAP 23/12/2026: hệ số mẫu nhỏ và bậc tự do chỉ đếm cụm có mã
@@ -1201,10 +1202,32 @@ if (co(THOI_GIAN) && co(BIEN_CO) && co(NHOM)) {
   cox <- function(bien) {
     k <- khung(as.numeric(ds[[THOI_GIAN]]), ma_tran_du_bao(ds, bien),
                list(.e = as.numeric(as.numeric(ds[[BIEN_CO]]) != 0)))  # lifelines: khác 0 là CÓ biến cố
-    fit <- survival::coxph(stats::as.formula(paste("Surv(.y, .e) ~", k$ve_phai)), data = k$df, ties = "efron")
+    fit <- survival::coxph(stats::as.formula(paste("Surv(.y, .e) ~", k$ve_phai)), data = k$df,
+                           ties = @@TRUNG_THOI_DIEM@@)
     list(thang = "HR", n = fit$n, so_bien_co = fit$nevent,
          concordance = unname(fit$concordance[["concordance"]]),
          he_so = bang_he_so(coef(fit), stats::vcov(fit), k$ten, Inf, TRUE))
+  }
+  if (COX_CHUNG) cox <- function(bien) {
+    # SAP định trước MỘT mô hình cho mọi nhóm: khớp lại cùng mô hình với từng mức chuẩn, lấy HR của các mức cao hơn
+    g <- ds[[NHOM]]
+    muc <- sap_xep(g)
+    if (length(muc) < 3) stop("mô hình Cox chung cần từ ba mức nhóm")
+    cap <- list()
+    for (i in seq_len(length(muc) - 1)) {
+      khac <- setdiff(seq_along(muc), i)
+      X <- c(stats::setNames(lapply(khac, function(j) as.numeric(g == muc[j])), paste0("ebm_muc_", khac)),
+             ma_tran_du_bao(ds, setdiff(bien, NHOM)))
+      k <- khung(as.numeric(ds[[THOI_GIAN]]), X, list(.e = as.numeric(as.numeric(ds[[BIEN_CO]]) != 0)))
+      fit <- survival::coxph(stats::as.formula(paste("Surv(.y, .e) ~", k$ve_phai)), data = k$df,
+                             ties = @@TRUNG_THOI_DIEM@@)
+      hs <- bang_he_so(coef(fit), stats::vcov(fit), k$ten, Inf, TRUE)
+      for (j in khac[khac > i]) {
+        cap[[length(cap) + 1]] <- c(list(nhom = muc[j], chuan = muc[i]), hs[[paste0("ebm_muc_", j)]])
+      }
+    }
+    list(thang = "HR", n = fit$n, so_bien_co = fit$nevent,
+         concordance = unname(fit$concordance[["concordance"]]), cap = cap)
   }
   KET$song_con_tho <- khoi("song_con_tho", cox(NHOM))
   if (length(hb)) KET$song_con_hieu_chinh <- khoi("song_con_hieu_chinh", cox(c(NHOM, hb)))
@@ -1372,6 +1395,8 @@ def sinh_script_r(
         "@@LOAI@@": chuoi_r(loai),
         "@@THOI_GIAN@@": gia_tri_r(dt.get("time")),
         "@@BIEN_CO@@": gia_tri_r(dt.get("event")),
+        "@@TRUNG_THOI_DIEM@@": chuoi_r(dt.get("trung_thoi_diem") or "efron"),
+        "@@COX_CHUNG@@": "TRUE" if dt.get("cox_nhieu_nhanh") else "FALSE",
         "@@CUM@@": gia_tri_r(dt.get("cot_cum")),
         "@@CUM_THIEU_MA@@": gia_tri_r(dt.get("cum_thieu_ma") if dt.get("cot_cum") else None),
         "@@CUM_DEM_CO_MA@@": "TRUE" if dt.get("cot_cum") and dt.get("cum_dem_co_ma") else "FALSE",
@@ -2761,9 +2786,19 @@ def _song_con(tom: dict, kq: dict, loi_r: dict) -> list[dict]:
         co_py = bool(r) or bool((sv or {}).get(f"{k_py}_error"))
         if not co_py and not kr and not (k_py == "crude" and sv is not None and sv.get("error")):
             continue
-        ten = f"Cox (Efron) — HR {nhan} ({nhom})"
+        cach = "Breslow" if (sv or {}).get("trung_thoi_diem") == "breslow" else "Efron"
+        ten = f"Cox{' chung' if (sv or {}).get('cox_nhieu_nhanh') else ''} ({cach}) — HR {nhan} ({nhom})"
         if not kr:
             ra.append(_khong_so(ten, f"R KHÔNG ra HR {nhan}: {loi_r.get(k_r) or 'vắng'}", n_py=(sv or {}).get("n")))
+            continue
+        if (r or {}).get("cap"):  # mô hình Cox chung (23/12/2026): so từng cặp nhóm
+            for c in r["cap"]:
+                rr = next((x for x in kr.get("cap") or [] if (float(x["nhom"]), float(x["chuan"]))
+                           == (float(c["nhom"]), float(c["chuan"]))), None)
+                ten_c = f"{ten[:-1]}: {c['nhom']} so với {c['chuan']})"
+                py = {"uoc_luong": c.get("HR"), "ci": c.get("CI_95"), "p": c.get("p")}
+                ra.append(_dong(ten_c, py, _r(rr), n_py=sv.get("n"), n_r=kr.get("n")) if rr else
+                          _khong_so(ten_c, "R không có HR của cặp này", py=py))
             continue
         ten_r, rr = _tim(kr.get("he_so"), nhom)
         if not r:
@@ -3102,6 +3137,8 @@ def _dac_ta_lech(dt_py: dict, dt_r: dict) -> list[str]:
               "bo_ghep", "bien_ghep"):
         if (dt_py.get(k) or None) != (dt_r.get(k) or None):
             lech.append(f"{k}: Python={dt_py.get(k)!r} · R={dt_r.get(k)!r}")
+    lech += [f"{k}: Python={dt_py.get(k)!r} · R={dt_r.get(k)!r}" for k, mac_dinh in S.CACH_TINH_COX
+             if (dt_py.get(k) or mac_dinh) != (dt_r.get(k) or mac_dinh)]
     if dt_py.get("ty_le") is not None and list(dt_py.get("ty_le") or []) != list(dt_r.get("ty_le") or []):
         lech.append(f"ty_le: Python={dt_py.get('ty_le')} · R={dt_r.get('ty_le')}")
     if list(dt_py.get("covariates") or []) != list(dt_r.get("covariates") or []):

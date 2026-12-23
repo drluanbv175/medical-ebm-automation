@@ -223,20 +223,24 @@ def hinh_cua_phan_tich(study: str, pt: Dict[str, Any], thu_muc: Path, nap: Calla
                 ds.append({"nghien_cuu": str(r[cot[0]]), "nhom": nhom, "yi": yi, "vi": vi, "sei": vi ** 0.5,
                            "su_kien_1": int(r[cot[1]]), "tong_1": int(r[cot[2]]), "su_kien_2": int(r[cot[3]]),
                            "tong_2": int(r[cot[4]])})
+            # 23/12/2026: SAP định trước Mantel–Haenszel ⇒ hình dùng cùng Q, I², τ² với bảng G6
+            la_mh = ts.get("cach_gop") == "mantel_haenszel"
+            pp_gop, ten_gop = (("DL-MH", "ngẫu nhiên, Q quanh RR Mantel–Haenszel kiểu RevMan, như G6") if la_mh else
+                               ("DL", "DL, như G6"))
             if pn:  # forest theo phân nhóm (kim cương từng nhóm + Q giữa nhóm như G6); phễu, bỏ từng nghiên cứu: xem
                 # phân tích chính — không vẽ lại trùng lặp. Thứ tự phân nhóm theo mã, như bảng §3b của G7
                 ma_cua = {PT._ma_nhom(r[pn]): None for r in df.to_dict("records")}
                 thu_tu = {ma_nhan.get(m, m): i for i, m in enumerate(sorted(ma_cua, key=PT.khoa_ma_nhom))}
                 ds.sort(key=lambda e: thu_tu.get(e["nhom"], len(thu_tu)))
-                GP.ve_forest(ds, "RR", _them("forest-phan-nhom", f"Forest plot phân nhóm theo {pn} (DL, như G6)"),
-                             "DL", ngon_ngu=ngon_ngu)
+                GP.ve_forest(ds, "RR", _them("forest-phan-nhom", f"Forest plot phân nhóm theo {pn} ({ten_gop})"),
+                             pp_gop, ngon_ngu=ngon_ngu)
                 return ra
-            kq_f = GP.ve_forest(ds, "RR", _them("forest", "Forest plot gộp (DL, như G6)"), "DL", ngon_ngu=ngon_ngu)
+            kq_f = GP.ve_forest(ds, "RR", _them("forest", f"Forest plot gộp ({ten_gop})"), pp_gop, ngon_ngu=ngon_ngu)
             _hinh_rob(study, nap(study, cot, loc), df, cot[0], kq_f, thu_muc, _them, ra, ngon_ngu)
             if len(ds) >= 3:
-                GP.ve_bo_tung_nc(ds, "RR", _them("bo-tung-nc", "Bỏ từng nghiên cứu"), "DL", ngon_ngu)
+                GP.ve_bo_tung_nc(ds, "RR", _them("bo-tung-nc", "Bỏ từng nghiên cứu"), pp_gop, ngon_ngu)
             if len(ds) >= PT.EGGER_K_TOI_THIEU:  # cùng ngưỡng kiểm định Egger của G6 (SAP §5)
-                GP.ve_pheu(ds, "RR", _them("pheu", "Funnel plot"), "DL", True, True, ngon_ngu)
+                GP.ve_pheu(ds, "RR", _them("pheu", "Funnel plot"), pp_gop, True, True, ngon_ngu)
         elif dac_thu == "dinh_tinh":
             import bieu_do_bao_cao as BB  # noqa: PLC0415
 
@@ -731,7 +735,8 @@ def hinh_cua_phan_tich(study: str, pt: Dict[str, Any], thu_muc: Path, nap: Calla
         nhom = df[g].astype(str).to_numpy(dtype=object) if g and loai_bien(df[g]) != "lien_tuc" else \
             np.array([""] * len(df), dtype=object)
         t, e = df[ts["time"]].astype(float).to_numpy(), df[ts["event"]].astype(int).to_numpy()
-        SC.ve_km(t, e, nhom, _them("km", "Kaplan–Meier"), ngon_ngu=ngon_ngu)
+        SC.ve_km(t, e, nhom, _them("km", "Kaplan–Meier"), ngon_ngu=ngon_ngu,
+                 trung_thoi_diem=ts.get("trung_thoi_diem") or "efron")
         if vai == "chinh" and len(set(nhom.tolist())) > 1:
             SC.ve_loglog(t, e, nhom, _them("loglog", "log(−log S) — giả định nguy cơ tỷ lệ"), ngon_ngu=ngon_ngu)
         return ra
@@ -895,6 +900,9 @@ def _bang_tho_hieu_chinh(chi_muc: Dict[str, Any]) -> Dict[str, List[Dict[str, st
         hr = u.get("hr_hieu_chinh") or {}
         if isinstance(hr, dict) and not hr.get("loi"):
             _them("HR", ten, x.get("vai") or "", hr.get("HR"), hr.get("CI_95"), hr.get("p"), "Hiệu chỉnh (Cox)")
+        for c in (u.get("hr_cap") or {}).get("cap") or []:  # 23/12/2026: Cox chung nhiều nhóm — mỗi cặp một dòng
+            _them("HR", f"{ten}: {c['nhom']} so với {c['chuan']}", x.get("vai") or "", c.get("HR"), c.get("CI_95"),
+                  c.get("p"), "Hiệu chỉnh (Cox)" if u["hr_cap"].get("mo_hinh") == "hiệu chỉnh" else "Thô (Cox)")
         # 06/12/2026 (trọn vòng thuan_tap_canh_tranh): SHR Fine–Gray của từng lượt SAP (chính · nhóm nhỏ · độ nhạy thô)
         # — trục riêng (SHR không chung trục với HR Cox: khác đại lượng ước lượng); thô = lượt không hiệp biến
         ct = u.get("canh_tranh") or {}
