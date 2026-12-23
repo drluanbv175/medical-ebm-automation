@@ -264,6 +264,14 @@ STANDARDS_BASIS = (
         "scope": "Tập dữ liệu có thuộc danh mục hay không quyết định mức bảo vệ khi thu thập, lưu trữ, bàn giao",
         "url": "https://vanban.chinhphu.vn/?pageid=27160&docid=214354",
     },
+    {
+        "standard": "Thông tư 230/2026/TT-BQP (dữ liệu cá nhân thuộc phạm vi quản lý của Bộ Quốc phòng)",
+        "scope": "Đề tài tại đơn vị quân đội, từ 01/02/2027: chỉnh sửa trong 05 ngày làm việc, giám sát khử nhận dạng, "
+                 "báo vi phạm trong 48 giờ, kiểm tra ít nhất mỗi năm một lần, dùng cho trí tuệ nhân tạo phải có quyết "
+                 "định — Thông tư 230/2026/TT-BQP, Điều 7 khoản 2; Điều 8 khoản 4; Điều 12 khoản 1; Điều 13 khoản 3; "
+                 "Điều 14 khoản 3; Điều 27 khoản 2",
+        "url": "https://bqp.vn/wcm/connect/af12e6c3-c0c4-42b1-9c11-0571e0ba80b9/TT230.2026BQP.pdf?MOD=AJPERES",
+    },
 )
 
 

@@ -194,6 +194,14 @@ STANDARDS_BASIS = (
         "url": "https://vanban.chinhphu.vn/?pageid=27160&docid=214354",
     },
     {
+        "standard": "Thông tư 230/2026/TT-BQP (dữ liệu cá nhân thuộc phạm vi quản lý của Bộ Quốc phòng)",
+        "scope": "Đề tài tại đơn vị quân đội, từ 01/02/2027: xác định dữ liệu có thuộc phạm vi; dữ liệu đặc thù quân "
+                 "sự do người có thẩm quyền thu thập; nơi nhận hồ sơ đánh giá tác động — Thông tư 230/2026/TT-BQP, "
+                 "Điều 3 khoản 1; khoản 4 điểm c; Điều 5 khoản 1, 2; Điều 10 khoản 1, 2; Điều 17 khoản 1; "
+                 "Điều 25 khoản 5",
+        "url": "https://bqp.vn/wcm/connect/af12e6c3-c0c4-42b1-9c11-0571e0ba80b9/TT230.2026BQP.pdf?MOD=AJPERES",
+    },
+    {
         "standard": "ICMJE Recommendations (Updated January 2026)",
         "scope": "NTC-G2-3: đăng ký thử nghiệm trước khi tuyển người tham gia đầu tiên",
         "url": "https://www.icmje.org/recommendations/",

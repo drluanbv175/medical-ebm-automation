@@ -1,0 +1,35 @@
+{
+ "ma": "TD-20261222-v2-42",
+ "phien_ban": 2,
+ "luc": "2026-12-22T23:42:10Z",
+ "ly_do": "Thông tư 230/2026/TT-BQP (dữ liệu cá nhân thuộc phạm vi quản lý của Bộ Quốc phòng, hiệu lực 01/02/2027) vào sổ quy chuẩn; cảnh báo G2, G5 cho đề tài tại đơn vị quân đội về phạm vi áp dụng, dữ liệu đặc thù, báo vi phạm 48 giờ, nơi nhận hồ sơ đánh giá tác động, chỉnh sửa 05 ngày làm việc; chỉ cảnh báo, không chặn",
+ "tep": [
+  ".claude/agents/README.md",
+  ".claude/agents/_NGUYEN-TAC-TRUNG-THUC-BAO-MAT-PHAP-LY-LIEM-CHINH.md",
+  ".claude/agents/_QUAN-TRI-DU-LIEU-PII.md",
+  ".claude/agents/dao-duc-dang-ky.md",
+  ".claude/agents/quan-ly-du-lieu.md",
+  "config/dot_bien/tt-230-2026-bqp-20261223.json",
+  "config/dot_bien_thoi_gian.json",
+  "config/lop_quy_chuan.json",
+  "runtime/manifests/agent_source_manifest.csv",
+  "tests/test_tt_230_2026_bqp_20261223.py",
+  "tools/can_cu_dao_duc.py",
+  "tools/g2_quality_gate.py",
+  "tools/g5_quality_gate.py",
+  "tools/kiem_de_cuong_nop_hoi_dong.py",
+  "tools/lop_quy_chuan.py",
+  "tools/skill_standards.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "59e81939518a7cc753547e1689f1e76fccefc739"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

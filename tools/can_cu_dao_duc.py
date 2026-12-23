@@ -181,6 +181,8 @@ CAN_CU_LUAT_KBCB_TU_01_03_2027 = dan_luat_kbcb(tu_01_03_2027=True)
 #: «xoá/xóa», «huỷ/hủy» — hai cách đặt dấu đều gặp trong đề cương thật.
 _XOA = r"(?:xo[áa]|xóa)"
 _HUY = r"(?:hu[ỷy]|hủy)"
+#: Đề cương có xử lý dữ liệu của từng người.
+_CO_DU_LIEU_CA_NHAN = r"dữ liệu cá nhân|khử định danh|ẩn danh|bệnh án|mã hoá|mã hóa"
 _MIEN = r"miễn (lấy |thu thập )?(sự |phiếu )?(đồng (ý|thuận)|chấp thuận)|khi không có sự đồng ý"
 #: (mã, nội dung hồ sơ nên nêu, hành vi bị phạt tương ứng, dấu hiệu nhận, "mien" | "dong_thuan" | "" = khi nào áp)
 NOI_DUNG_THEO_ND_330 = (
@@ -269,7 +271,7 @@ def canh_bao_van_ban_moi(van_ban: str) -> list:
     chặn."""
     vb = unicodedata.normalize("NFC", van_ban or "")
     ra = canh_bao_luat_kbcb(vb)
-    if not re.search(r"dữ liệu cá nhân|khử định danh|ẩn danh|bệnh án|mã hoá|mã hóa", vb):
+    if not re.search(_CO_DU_LIEU_CA_NHAN, vb):
         return ra
     mien = bool(re.search(_MIEN, vb, re.IGNORECASE))
     for _ma, noi_dung, can_cu, mau, khi in NOI_DUNG_THEO_ND_330:
@@ -329,7 +331,7 @@ def canh_bao_luat_du_lieu(van_ban: str) -> list:
     (ten_116, so_116, *_), (ten_39, so_39, *_) = LUAT_SUA_DU_LIEU
     if re.search(r"Luật Dữ liệu|60/2024/QH15", vb) and not _da_dan_luat(vb, ten_116, so_116):
         ra.append(f"dẫn Luật Dữ liệu mà chưa nêu luật sửa đổi {so_116} — nên ghi «{dan_luat_du_lieu(bool(moc))}»")
-    if not re.search(r"dữ liệu cá nhân|khử định danh|ẩn danh|bệnh án|mã hoá|mã hóa", vb):
+    if not re.search(_CO_DU_LIEU_CA_NHAN, vb):
         return ra
     if not re.search(r"dữ liệu (cốt lõi|quan trọng)|20/2025/QĐ-TTg", vb, re.IGNORECASE):
         ra.append("chưa nêu dữ liệu của đề tài được đơn vị chủ quản phân loại là cốt lõi, quan trọng hay dữ liệu khác "
@@ -345,6 +347,73 @@ def canh_bao_luat_du_lieu(van_ban: str) -> list:
     if moc and not _da_dan_luat(vb, ten_39, so_39):
         ra.append(f"đề tài có mốc {moc}, từ 01/07/2027 trở đi: nêu việc rà lại kế hoạch quản lý dữ liệu theo năm cấp "
                   "độ rủi ro trước ngày này — Luật An ninh dữ liệu số 39/2026/QH16, Điều 9 khoản 1; Điều 27 khoản 1")
+    return ra
+
+
+# ── Thông tư 230/2026/TT-BQP — dữ liệu cá nhân thuộc phạm vi quản lý của Bộ Quốc phòng — 23/12/2026 ──────────────────
+# Đọc BẢN GỐC: bản quét có chữ ký số trên Cổng thông tin điện tử Bộ Quốc phòng (bqp.vn), đủ 20 trang, 32 điều. Ký
+# 16/12/2026, hiệu lực 01/02/2027, thay Thông tư số 04 năm 2025 của Bộ Quốc phòng.
+# - Phạm vi: danh sách «cá nhân thuộc phạm vi quản lý» không có người bệnh dân sự, và dữ liệu thuộc phạm vi là dữ liệu
+#   được xử lý khi thực hiện chức năng quân sự, quốc phòng, cơ yếu. Hồ sơ khám chữa bệnh hay phiếu khảo sát của bệnh
+#   viện quân đội có thuộc phạm vi này không: đơn vị bảo mật và pháp chế xác định, máy không kết luận.
+# - Dữ liệu sức khoẻ: Thông tư không có điều riêng, dẫn về dữ liệu nhạy cảm của Nghị định 356/2025. Nghề nghiệp, đơn vị
+#   công tác, số thẻ bảo hiểm y tế do Bảo hiểm xã hội Quân đội quản lý thì xếp vào dữ liệu đặc thù quân sự.
+# - Không có điều nào về nghiên cứu khoa học hay thẩm quyền cho phép dùng dữ liệu để nghiên cứu. Phần Thông tư không
+#   quy định thì theo pháp luật chung về bảo vệ dữ liệu cá nhân.
+# - Khác luật chung ở hai thời hạn: chỉnh sửa dữ liệu 05 ngày làm việc (Nghị định 356: 10 ngày), báo vi phạm 48 giờ cho
+#   cơ quan chuyên trách trong quân đội (Luật 91: 72 giờ).
+# Hàm ở khối này chỉ CẢNH BÁO, chỉ khi đề tài làm tại đơn vị quân đội và còn mốc từ 01/02/2027.
+
+#: Tháng Thông tư 230/2026/TT-BQP bắt đầu có hiệu lực (năm, tháng).
+HIEU_LUC_TT_230 = (2027, 2)
+_DON_VI_QUAN_DOI = r"Bệnh viện (?:Trung ương )?Quân (?:y|đội)|BVQY|Quân y viện|Bộ Quốc phòng"
+#: Trường dữ liệu mà Thông tư xếp vào dữ liệu đặc thù quân sự và hay có trong phiếu nghiên cứu («quân nhân» là nghề
+#: nghiệp). «Bệnh», «đạo đức», «lợi ích» nghề nghiệp không phải trường dữ liệu; «đơn vị công tác» trong đề cương thường
+#: là của người làm nghiên cứu nên chỉ tính khi nói rõ của người bệnh.
+_TRUONG_DAC_THU = (r"quân nhân|sĩ quan|(?<!bệnh )(?<!đạo đức )(?<!lợi ích )nghề nghiệp|"
+                   r"đơn vị công tác(?= của (?:người bệnh|người tham gia|quân nhân))|"
+                   r"số thẻ (?:bảo hiểm y tế|BHYT)|số bảo hiểm xã hội")
+#: (mã, nội dung hồ sơ nên nêu, căn cứ, dấu hiệu đã nêu, "dong_thuan" = chỉ áp khi có lấy đồng ý | "" = luôn áp)
+NOI_DUNG_THEO_TT_230 = (
+    ("bao_48_gio", "báo vi phạm dữ liệu bằng văn bản cho Bộ Tư lệnh 86 và Cục Bảo vệ an ninh Quân đội trong 48 giờ",
+     "Thông tư 230/2026/TT-BQP, Điều 12 khoản 1",
+     r"(vi phạm|sự cố)[^.\n]{0,160}48 giờ|48 giờ[^.\n]{0,160}(vi phạm|sự cố)", ""),
+    ("noi_nhan_ho_so", "nơi nhận hồ sơ đánh giá tác động khi cơ quan chuyên trách là của Bộ Quốc phòng (Bộ Tư lệnh 86 "
+                       "thẩm định, phê duyệt hồ sơ đối với hệ thống thông tin quân sự)",
+     "Thông tư 230/2026/TT-BQP, Điều 17 khoản 1; Điều 25 khoản 5",
+     r"đánh giá tác động[^\n]{0,900}Bộ Tư lệnh 86|Bộ Tư lệnh 86[^.\n]{0,160}đánh giá tác động", ""),
+    ("chinh_sua_5_ngay", "chỉnh sửa dữ liệu theo yêu cầu của người tham gia trong 05 ngày làm việc",
+     "Thông tư 230/2026/TT-BQP, Điều 7 khoản 2",
+     r"chỉnh sửa[^.\n]{0,160}(?<!\d)0?5 ngày làm việc|(?<!\d)0?5 ngày làm việc[^.\n]{0,160}chỉnh sửa", "dong_thuan"),
+)
+
+
+def canh_bao_tt_230_bqp(van_ban: str) -> list:
+    """Cảnh báo đề tài tại đơn vị quân đội, còn mốc từ 01/02/2027, chưa theo Thông tư 230/2026/TT-BQP — chỉ báo, không
+    chặn. Đề cương đã ghi kết luận «không thuộc phạm vi» của Thông tư thì hết cảnh báo."""
+    vb = unicodedata.normalize("NFC", van_ban or "")
+    moc = moc_tu_thang(vb, HIEU_LUC_TT_230)
+    if not (moc and re.search(_DON_VI_QUAN_DOI, vb, re.IGNORECASE) and re.search(_CO_DU_LIEU_CA_NHAN, vb)):
+        return []
+    if re.search(r"không thuộc[^.;\n]{0,80}230/2026|230/2026[^.;\n]{0,80}không (thuộc|áp dụng)", vb):
+        return []
+    ra = []
+    if "230/2026" not in vb:
+        ra.append(f"đề tài tại đơn vị quân đội có mốc {moc}, từ 01/02/2027 trở đi: đơn vị bảo mật và pháp chế xác định "
+                  "dữ liệu của đề tài (người bệnh là quân nhân, người bệnh dân sự) có thuộc phạm vi quản lý của Bộ "
+                  "Quốc phòng không, rồi ghi kết luận — Thông tư 230/2026/TT-BQP, Điều 3 khoản 1; Điều 5 khoản 1; "
+                  "Điều 31 khoản 1")
+    dau = "nếu dữ liệu thuộc phạm vi Thông tư 230: "
+    thu = re.sub(r"không (ghi|hỏi|thu thập|khai thác|chứa|nhập|có ô)[^.;\n]*", "", vb, flags=re.IGNORECASE)
+    truong = list(dict.fromkeys(x.lower().replace("bhyt", "BHYT")
+                                for x in re.findall(_TRUONG_DAC_THU, thu, re.IGNORECASE)))
+    if truong and not re.search(r"dữ liệu (cá nhân )?đặc thù", vb, re.IGNORECASE):
+        ra.append(f"{dau}có nhắc {', '.join(truong)} mà chưa nêu người có thẩm quyền thu thập, phân tích, chuyển giao; "
+                  "nghề nghiệp, đơn vị công tác, số thẻ bảo hiểm y tế do Bảo hiểm xã hội Quân đội quản lý là dữ liệu "
+                  "đặc thù quân sự — Thông tư 230/2026/TT-BQP, Điều 3 khoản 4 điểm c; Điều 10 khoản 1, 2")
+    mien = bool(re.search(_MIEN, vb, re.IGNORECASE))
+    ra += [f"{dau}chưa nêu {noi_dung} — {can_cu}" for _ma, noi_dung, can_cu, mau, khi in NOI_DUNG_THEO_TT_230
+           if not (khi and mien) and not re.search(mau, vb, re.IGNORECASE)]
     return ra
 
 
