@@ -112,6 +112,7 @@
   "tests/test_dieu_khoan_toan_van_api_20261215.py": 1.0,
   "tests/test_dieu_phoi_thong_nhat_g0g10_20261004.py": 2.2,
   "tests/test_dinh_danh_dong_trich_dan_20261215.py": 1.0,
+  "tests/test_dinh_nghia_thay_the_lac_20261224.py": 2.9,
   "tests/test_do_lap_g6_20261206.py": 4.0,
   "tests/test_doi_chieu_bien_de_cuong_20261115.py": 1.4,
   "tests/test_doi_chieu_nguon_g0_20261216.py": 1.4,

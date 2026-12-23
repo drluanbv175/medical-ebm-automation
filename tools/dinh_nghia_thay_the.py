@@ -11,7 +11,9 @@ NGUỒN SỰ THẬT: ma trận mục tiêu–biến của G3 (`_ma-tran-muc-tieu
   vai_tro = `dinh_nghia_thay_the` · bien = biến mang định nghĩa thay thế (trường nhập hoặc trường tính calc của bộ
   biến) · khai_niem = TRÙNG khái niệm của dòng biến được thay (kết cục chính / phơi nhiễm / yếu tố dự báo) · kieu = kiểu
   của biến thay thế · cong_cu = định nghĩa + căn cứ (PMID/hướng dẫn) · phan_tich_sap = «SAP §9 …».
-Khái niệm không khớp dòng nào ⇒ thay cho kết cục chính (mặc định an toàn: không lẳng lặng bỏ).
+Khái niệm không khớp dòng nào ⇒ DỪNG, không đoán (24/12/2026): cổng G3 báo lỗi MT-16, `tu_dong_ma_tran` ném
+`KhaiNiemLac`. Trước đó máy lấy kết cục chính làm mặc định: một định nghĩa thay thế của PHƠI NHIỄM gõ lệch khái niệm bị
+đem làm KẾT CỤC, SAP §9 và G6 vẫn ghi «đã chạy» trên một mô hình không ai định trước.
 
 - G4 (`run_g4_auto`): `dong_sap(ds)` thay dòng chung của §9 bằng từng định nghĩa CỤ THỂ (biến, định nghĩa, căn cứ).
 - G6: `phan_tich_g6(ds, ts_chinh, loai)` dựng mục đặc tả: cùng mô hình phân tích chính, chỉ thay biến — kết cục nhị
@@ -23,7 +25,7 @@ Không bịa ngưỡng: ngưỡng và căn cứ do người soạn bộ biến G
 from __future__ import annotations
 
 import re
-from typing import Any, Dict, Iterable, List, Mapping, Optional
+from typing import Any, Dict, Iterable, List, Mapping, Optional, Tuple
 
 VAI_TRO = "dinh_nghia_thay_the"
 #: vai trò của dòng được thay, theo thứ tự ưu tiên khi khái niệm trùng nhiều dòng
@@ -49,11 +51,19 @@ def _chuan(s: Any) -> str:
     return MT.bo_dau(s)
 
 
-def tu_dong_ma_tran(dong: Optional[Iterable[Mapping[str, Any]]]) -> List[Dict[str, Any]]:
-    """Danh sách định nghĩa thay thế từ các dòng ma trận: {bien, kieu, dinh_nghia, khai_niem, thay, vai_thay}."""
+class KhaiNiemLac(ValueError):
+    """Định nghĩa thay thế mang khái niệm không trùng dòng nào được thay — máy không biết thay cho biến nào."""
+
+
+def ghep(dong: Optional[Iterable[Mapping[str, Any]]]) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]]]:
+    """Ghép mỗi định nghĩa thay thế với dòng được thay theo khái niệm (bỏ dấu, chữ thường, trùng NGUYÊN khái niệm).
+
+    Trả (định nghĩa đã ghép, dòng LẠC): dòng lạc = khái niệm không trùng dòng nào ở vai `_VAI_DICH`. MỘT chỗ ghép cho
+    MT-16 (G3), SAP §9 (G4) và đặc tả G6. Không ghép mờ, không gán mặc định."""
     dong = [dict(r) for r in (dong or [])]
     chinh = [r for r in dong if r.get("vai_tro") in _VAI_DICH and str(r.get("bien") or "").strip()]
     ra: List[Dict[str, Any]] = []
+    lac: List[Dict[str, Any]] = []
     for r in dong:
         if r.get("vai_tro") != VAI_TRO or not str(r.get("bien") or "").strip():
             continue
@@ -63,17 +73,63 @@ def tu_dong_ma_tran(dong: Optional[Iterable[Mapping[str, Any]]]) -> List[Dict[st
             dich = next((x for x in chinh if x.get("vai_tro") == vai and _chuan(x.get("khai_niem")) == kn), None)
             if dich:
                 break
-        dich = dich or next((x for x in chinh if x.get("vai_tro") == "ket_cuc_chinh"), None)
         if not dich:
+            lac.append(r)
             continue
         ra.append({"bien": str(r["bien"]).strip(), "kieu": str(r.get("kieu") or "").strip(),
                    "dinh_nghia": str(r.get("cong_cu") or "").strip(), "khai_niem": str(r.get("khai_niem") or ""),
                    "thay": str(dich["bien"]).strip(), "vai_thay": dich["vai_tro"]})
+    return ra, lac
+
+
+def loi_lac(dong: Optional[Iterable[Mapping[str, Any]]]) -> List[str]:
+    """Câu lỗi cho từng định nghĩa thay thế lạc khái niệm: biến nào, đang ghi gì, chép khái niệm nào vào (gợi ý dòng gần
+    nghĩa trước). Chỉ GỢI Ý — không tự ghép."""
+    import ma_tran_muc_tieu_bien as MT  # noqa: PLC0415
+
+    dong = [dict(r) for r in (dong or [])]
+    lac = ghep(dong)[1]
+    ra = []
+    for r in lac:
+        kn = str(r.get("khai_niem") or "").strip()
+        dau = f"định nghĩa thay thế «{str(r['bien']).strip()}» ghi khái niệm «{kn}»"
+        thieu_bien = next((x for x in dong if x.get("vai_tro") in _VAI_DICH and kn
+                           and _chuan(x.get("khai_niem")) == _chuan(kn)), None)
+        if thieu_bien:
+            ra.append(f"{dau} — dòng được thay ({_NHAN_VAI[thieu_bien['vai_tro']]}) chưa ghi tên biến")
+            continue
+        khac = next((x for x in dong if x.get("vai_tro") not in (*_VAI_DICH, VAI_TRO)
+                     and kn and _chuan(x.get("khai_niem")) == _chuan(kn)), None)
+        if khac:
+            ra.append(f"{dau} — trùng biến «{khac.get('bien')}» ở vai «{khac.get('vai_tro')}», vai này chưa có phân "
+                      "tích thay thế tự động (chỉ có: " + ", ".join(_NHAN_VAI.values()) + ")")
+            continue
+        co: Dict[str, str] = {}
+        for x in dong:
+            if x.get("vai_tro") in _VAI_DICH and str(x.get("khai_niem") or "").strip():
+                co.setdefault(str(x["khai_niem"]).strip(), f"«{str(x['khai_niem']).strip()}» "
+                                                          f"({_NHAN_VAI[x['vai_tro']]} «{x.get('bien')}»)")
+        gan = [v for k, v in co.items() if MT.khop_khai_niem(kn, k) or MT.khop_khai_niem(k, kn)]
+        goi_y = ("gần nhất: " + "; ".join(gan)) if gan else ("đang có: " + "; ".join(co.values())) if co else \
+            "ma trận chưa có dòng nào để thay"
+        ra.append(f"{dau} — không trùng dòng nào nên không biết thay cho biến nào; chép NGUYÊN VĂN khai_niem của dòng "
+                  f"được thay ({goi_y})")
+    return ra
+
+
+def tu_dong_ma_tran(dong: Optional[Iterable[Mapping[str, Any]]]) -> List[Dict[str, Any]]:
+    """Danh sách định nghĩa thay thế từ các dòng ma trận: {bien, kieu, dinh_nghia, khai_niem, thay, vai_thay}.
+    Có dòng lạc khái niệm ⇒ ném `KhaiNiemLac` (không gán cho kết cục chính, cũng không lẳng lặng bỏ dòng)."""
+    dong = [dict(r) for r in (dong or [])]
+    ra, lac = ghep(dong)
+    if lac:
+        raise KhaiNiemLac("MT-16: " + " · ".join(loi_lac(dong)) + ". Sửa ma trận G3 (_ma-tran-muc-tieu-bien.csv) rồi "
+                          "chạy lại.")
     return ra
 
 
 def doc(out_dir) -> List[Dict[str, Any]]:
-    """Định nghĩa thay thế của đề tài (ma trận G3); ma trận vắng/lỗi ⇒ []."""
+    """Định nghĩa thay thế của đề tài (ma trận G3); ma trận vắng/lỗi cấu trúc ⇒ []; lạc khái niệm ⇒ `KhaiNiemLac`."""
     from pathlib import Path  # noqa: PLC0415
 
     import ma_tran_muc_tieu_bien as MT  # noqa: PLC0415
