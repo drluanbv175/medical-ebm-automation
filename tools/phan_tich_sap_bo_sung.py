@@ -132,7 +132,7 @@ LOAI: Dict[str, Tuple[Tuple[str, ...], Tuple[str, ...]]] = {
 }
 LOAI_R = ("thu_tu", "ppo", "hon_hop", "firth", "trong_so", "trung_gian")
 PHUONG_PHAP_TRUNG_GIAN = ("quasi_bayes", "bootstrap_cum")
-BIEN_THE = ("thuong", "rcs", "phan_vi", "tuong_tac", "gop_muc", "anh_huong", "yeu_to")
+BIEN_THE = ("thuong", "rcs", "phan_vi", "tuong_tac", "gop_muc", "anh_huong", "yeu_to", "trong_cum")
 CHE_DO_TRONG_SO = ("kich_hoat", "thiet_ke", "gioi_han_bo_ve")
 #: loại tự định nghĩa quần thể trong cấu hình (không lọc theo quần thể chính SAP §1)
 QUAN_THE_RIENG = ("dap_ung", "so_sanh_hai_nhom", "dong_thuan")
@@ -335,6 +335,10 @@ def kiem_cau_hinh(loai: Any, ch: Any) -> List[str]:
             loi += kiem_gop_muc_thua(ch["gop_muc_thua"])
         if ch.get("mi") and bt not in ("thuong", "yeu_to"):
             loi.append("mi (gán đa trị) chỉ áp cho bien_the thuong/yeu_to")
+        if bt == "trong_cum" and ch.get("x_phan_loai"):
+            loi.append("bien_the trong_cum cần x là số đo (trung bình của mã phân loại không có nghĩa)")
+        if bt == "trong_cum" and ch.get("quy_tac_cum"):
+            loi.append("bien_the trong_cum chỉ dùng người có mã cụm: người thiếu mã không có ai cùng cụm để so")
     if loai == "trong_so" and ch.get("che_do") not in CHE_DO_TRONG_SO:
         loi.append(f"cau_hinh.che_do phải thuộc {CHE_DO_TRONG_SO}")
     if loai == "trong_so" and ch.get("che_do") in ("kich_hoat", "thiet_ke") and not ch.get("x"):
@@ -1898,6 +1902,24 @@ def _ghi(p: Path, noi_dung: str) -> None:
 
 
 # ─────────────────────────────── điều phối một lượt ───────────────────────────────
+def kiem_tach_trong_cum(df: Any, ch: Dict[str, Any]) -> Tuple[Any, Dict[str, Any]]:
+    """Điều kiện để tách phơi nhiễm thành phần trong cụm và phần giữa các cụm (Begg và Parides 2003, PMID 12898546).
+
+    Giữ ca đủ dữ liệu, vì trung bình của cụm phải tính trên đúng những người vào mô hình. Phơi nhiễm không thay đổi bên
+    trong cụm nào ⇒ `TuChoi`: khi đó phơi nhiễm là đặc điểm của cụm, không có phép so trong cụm."""
+    x, cum = ch["x"], ch["cum"]
+    du = df.dropna(subset=list(dict.fromkeys([ch["outcome"], x, *ch["covariates"], cum]))).copy()
+    if du.empty:
+        raise TuChoi("trong_cum: không còn người nào đủ dữ liệu")
+    nhom = du.groupby(cum)[x]
+    so_doi = int((nhom.nunique() > 1).sum())
+    if not so_doi:
+        raise TuChoi(f"trong_cum: `{x}` không thay đổi bên trong bất kỳ cụm `{cum}` nào — phơi nhiễm là đặc điểm của "
+                     "cụm, không tách được phần trong cụm")
+    return du, {"so_cum": int(nhom.ngroups), "so_cum_co_thay_doi": so_doi,
+                "so_nguoi_cum_khong_thay_doi": int((nhom.transform("nunique") <= 1).sum())}
+
+
 def chuan_bi_r(loai: str, ch: Dict[str, Any], df: Any) -> Tuple[Dict[str, Any], Any, List[str], Dict[str, Any]]:
     """Biến đổi dữ liệu ở Python (quy tắc định trước, có test) rồi trả (cấu hình cho R, df, cột đưa ra R, nhật ký)."""
     nk: Dict[str, Any] = {}
@@ -1940,6 +1962,8 @@ def chuan_bi_r(loai: str, ch: Dict[str, Any], df: Any) -> Tuple[Dict[str, Any], 
             df = du.assign(**{".giu": giu})
             nk["anh_huong"] = {"quy_tac": "khoảng cách Cook > 4/n trong mô hình tuyến tính tương ứng", "nguong": ng,
                                "so_bo": int((giu == 0).sum())}
+        if bt == "trong_cum":
+            df, nk["trong_cum"] = kiem_tach_trong_cum(df, ch)
         ch.pop("gop_muc_thua", None)
         ch.pop("ma_loai_z", None)
         ch.pop("nguong_gop", None)

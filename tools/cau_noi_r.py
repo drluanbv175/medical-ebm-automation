@@ -3363,7 +3363,7 @@ ghi_kq <- function(kq) {
 
 # ─────────────────────────────── thứ tự: các biến thể trên mô hình chính ───────────────────────────────
 # CH: outcome, x, x_don_vi, x_phan_loai (TRUE: phơi nhiễm/yếu tố là biến phân loại), covariates, phan_loai, cum,
-#     bien_the ∈ thuong · rcs · phan_vi · tuong_tac · gop_muc · anh_huong · yeu_to; tuong_tac: z, z_don_vi;
+#     bien_the ∈ thuong · rcs · phan_vi · tuong_tac · gop_muc · anh_huong · yeu_to · trong_cum; tuong_tac: z, z_don_vi;
 #     anh_huong: cột .giu (1 = giữ sau khi bỏ điểm ảnh hưởng — Python đã đánh dấu); phan_vi: cột .q (nhóm tứ phân vị).
 R_THU_TU = r"""
 x <- CH$x
@@ -3481,6 +3481,21 @@ if (bt %in% c("thuong", "yeu_to", "gop_muc")) {
     l <- c(1, 0, z)
     mot_he_so(sum(l * b), sqrt(as.numeric(t(l) %*% Vb %*% l)), m$df_t)
   })
+} else if (bt == "trong_cum") {
+  # 23/12/2026: đặc điểm không đo của cụm (vd bác sĩ được quý vừa đông khách vừa được chấm cao) gây nhiễu; sai số chuẩn
+  # theo cụm không khử được. Tách x = (x − trung bình cụm) + trung bình cụm: phần trong cụm chỉ so người CÙNG cụm
+  xs <- suppressWarnings(as.numeric(dm[[x]]))
+  dm$.giua <- stats::ave(xs, dm[[CH$cum]])
+  dm$.trong <- xs - dm$.giua
+  m <- clm_cum(dm, CH$outcome, c(".trong", ".giua", CH$covariates), CH$phan_loai, CH$cum)
+  v <- names(m$k$ten)[match(c(".trong", ".giua"), m$k$ten)]
+  b <- m$fit$beta[v]
+  Vb <- m$V[v, v]
+  kq$x_trong_cum <- mot_he_so(b[[1]], sqrt(Vb[1, 1]), m$df_t)
+  kq$x_giua_cum <- mot_he_so(b[[2]], sqrt(Vb[2, 2]), m$df_t)
+  l <- c(-1, 1)
+  kq$giua_so_trong <- mot_he_so(sum(l * b), sqrt(as.numeric(t(l) %*% Vb %*% l)), m$df_t)
+  kq$ty_phan_phuong_sai_trong_cum <- stats::var(dm$.trong) / stats::var(xs)
 } else {
   stop("bien_the không hỗ trợ: ", bt)
 }

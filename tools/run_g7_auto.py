@@ -4897,6 +4897,16 @@ def _khoi_bs_thu_tu(b: dict, tt: dict, gate: str) -> list[str]:
                                                for k, x in (b.get("nhom_phan_vi") or {}).items()])
         if cat:
             ra += [f"Các mốc chia (nhỏ nhất, các tứ phân vị, lớn nhất): {'; '.join(_le_g6(x, 1) for x in cat)} {N}  ", ""]
+    elif bt == "trong_cum":
+        cum, kd = f"`{_mot_dong(ch.get('cum', '?'), 80)}`", (b.get("tien_xu_ly") or {}).get("trong_cum") or {}
+        ra = _td_bs(f"OR của {dv}, tách phần trong cụm và phần giữa các cụm {cum}; {nen}") + _bang_md(
+            ["So sánh", *cot[1:]], [[ten, *_hang_ul_bs({"_": b.get(k)})[0][1:]] for ten, k in
+                                    (("Người trong cùng một cụm", "x_trong_cum"),
+                                     ("Trung bình của cụm này so với cụm khác", "x_giua_cum")) if isinstance(b.get(k), dict)])
+        lech = b.get("giua_so_trong") or {}
+        ra += [f"Khác nhau giữa hai phần: tỷ số OR = {_le_g6(lech.get('uoc_luong'))} (95% CI {_ci_le_g6(lech.get('ci_95'))}), "
+               f"p = {_pbs(lech.get('p'))}; phơi nhiễm thay đổi bên trong {_so_g6(kd.get('so_cum_co_thay_doi'))} trên "
+               f"{_so_g6(kd.get('so_cum'))} cụm {N}  ", ""]
     elif bt == "tuong_tac":
         z, pv = f"`{_mot_dong(ch.get('z', '?'), 80)}`", b.get("diem_z") or {}
         ra = _td_bs(f"OR của {dv} tại từng giá trị của {z}; {nen}") + _bang_md(
