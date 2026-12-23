@@ -1,0 +1,20 @@
+{
+ "ma": "TD-20261223-v2-87",
+ "phien_ban": 2,
+ "luc": "2026-12-23T23:23:09Z",
+ "ly_do": "Phép thử sơ đồ điều phối nhận dieu-phoi-chung-cu là điều phối thứ ba: không nằm ở bảng bước của nhạc trưởng ca bệnh, đổi lại phải đạt E1/E2 và năm agent được giao việc phải có chủ thường trực",
+ "tep": [
+  "tests/test_agent_co_dieu_phoi_20261010.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "f1839748"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}
