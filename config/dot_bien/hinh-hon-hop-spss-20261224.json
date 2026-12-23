@@ -61,8 +61,8 @@
       "ma": "HBB-NHAN",
       "chot": "[Hình, bài hỗn hợp, SPSS 24/12] tên phân tích dài lấn sang khung hình",
       "tep": "tools/bieu_do_hoi_quy.py",
-      "cu": "rong_trai = min(4.7,",
-      "moi": "rong_trai = min(2.4,",
+      "cu": "rong_trai = max(rong_trai, (rong_that",
+      "moi": "rong_trai = max(rong_trai, 0 * (rong_that",
       "test": "tests/test_hinh_bai_bao_nhu_phan_bien_20261224.py::test_ten_phan_tich_dai_khong_bi_cat_va_khong_lan_sang_khung_hinh"
     },
     {
