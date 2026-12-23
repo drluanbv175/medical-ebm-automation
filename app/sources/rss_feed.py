@@ -458,13 +458,10 @@ class RSSFeedClient(SourceClient):
             muc = who_hub_lane(self.http, n, since_date, so_ngay=f.window_days or 60)
         elif f.mode == "who_don":
             muc = who_don_lane(self.http, n, since_date, so_ngay=f.window_days or 60)
-        elif f.mode == "kcb_vn":
+        elif f.mode in ("kcb_vn", "byt_lvn"):
             ghi_chu: List[str] = []
-            muc = kcb_vn_lane(self.http, n, since_date, ghi_chu=ghi_chu)
-            self.ghi_chu_suy_giam = " · ".join(ghi_chu)[:300] or None
-        elif f.mode == "byt_lvn":
-            ghi_chu = []
-            muc = byt_lvn_lane(self.http, n, since_date, so_ngay=f.window_days or 120, ghi_chu=ghi_chu)
+            muc = (kcb_vn_lane(self.http, n, since_date, ghi_chu=ghi_chu) if f.mode == "kcb_vn" else
+                   byt_lvn_lane(self.http, n, since_date, so_ngay=f.window_days or 120, ghi_chu=ghi_chu))
             self.ghi_chu_suy_giam = " · ".join(ghi_chu)[:300] or None
         elif f.mode == "ema_dhpc":
             muc = ema_dhpc_lane(self.http, n, since_date, so_ngay=f.window_days or 180)
