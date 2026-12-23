@@ -4051,12 +4051,8 @@ class TronVong:
         import hop_dong_sap as HD  # noqa: PLC0415
 
         hd, loi = HD.doc(self.out, self.study)
-        ra = []
-        for d in HD.dong_ket_cuc_phu(hd) if hd is not None and not loi else ():
-            if HD.KHONG_PHAN_TICH_RE.search(HD.bo_dau_d(d)):
-                ten, _, ly_do = d.split(":**", 1)[-1].partition("KHÔNG phân tích trong đề tài này:")
-                ly_do = re.split(r"\(PI chốt|\*\(", ly_do)[0]
-                ra.append(f"{ten.strip(' .*')}: {ly_do.strip(' .*')}")
+        ra = [f"{ten}: {ly_do}" for ten, ly_do in
+              (HD.ket_cuc_phu_khong_phan_tich(hd) if hd is not None and not loi else ())]
         if not ra:
             return "Mọi kết cục phụ của kế hoạch phân tích có kết quả ở mục Kết quả"
         return "Kết cục phụ không phân tích, kèm lý do đã chốt trước khi khoá dữ liệu — " + "; ".join(ra)

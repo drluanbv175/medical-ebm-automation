@@ -45,8 +45,8 @@
    "ma": "ITT-CONG-NOI",
    "chot": "[Bản thảo G7 23/12] chốt ITT không nối vào G7-AUTO-08",
    "tep": "tools/g7_quality_gate.py",
-   "cu": "                        doi_chieu_quan_the_itt(out_dir, manuscript_text))",
-   "moi": "                        None)",
+   "cu": "                        doi_chieu_quan_the_itt(out_dir, manuscript_text),",
+   "moi": "                        None,",
    "test": "tests/test_itt_va_so_sanh_tho_g7_20261223.py::test_cong_g7_chan_khi_thieu_cau_khai_hoac_con_loi_khong_doi"
   },
   {

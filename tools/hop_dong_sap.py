@@ -2440,7 +2440,8 @@ def tom_tat_g7(hd: Optional[Dict[str, Any]]) -> Dict[str, Any]:
     tb = nhan_tho(hd, 4, "Trình bày")
     if tb and "[CẦN" not in tb.upper():
         ra["trinh_bay"] = _sach(tb)
-    return ra
+    khong = ket_cuc_phu_khong_phan_tich(hd)
+    return ra | ({"phu_khong_phan_tich": khong} if khong else {})
 
 
 # ─────────────────────────── lệnh ───────────────────────────
@@ -2499,6 +2500,24 @@ def dong_ket_cuc_phu(sap: Any) -> List[str]:
 
 #: SAP nói thẳng kết cục phụ này không được phân tích ở đề tài (kèm lý do sau dấu hai chấm)
 KHONG_PHAN_TICH_RE = re.compile(r"khong\s+phan\s+tich\s+trong\s+de\s+tai\s+nay\s*:\s*\S")
+_TACH_KHONG_PHAN_TICH = re.compile(r"không\s+phân\s+tích\s+trong\s+đề\s+tài\s+này\s*:", re.IGNORECASE)
+
+
+def ket_cuc_phu_khong_phan_tich(sap: Any) -> List[Tuple[str, str]]:
+    """[(tên kết cục phụ, lý do)] mà SAP §2 khai không phân tích (23/12/2026). Bản thảo phải nói đủ hai điều này: kết
+    cục có trong đề cương rồi vắng mặt không lời giải thích là dấu hiệu báo cáo chọn lọc."""
+    ra = []
+    for d in dong_ket_cuc_phu(sap):
+        phan = _TACH_KHONG_PHAN_TICH.split(unicodedata.normalize("NFC", d).split(":**", 1)[-1], maxsplit=1)
+        if len(phan) == 2:
+            ly_do = re.split(r"\(PI chốt|\*\(", phan[1])[0]
+            ra.append((phan[0].strip(" .*—–-"), ly_do.strip(" .*")))
+    return [x for x in ra if all(x)]
+
+
+def ten_ket_cuc_gon(ten: Any) -> str:
+    """Tên kết cục để so khớp giữa SAP, G1 và bản thảo: không dấu, chữ thường, chỉ giữ chữ và số."""
+    return re.sub(r"[^a-z0-9]+", " ", bo_dau_d(str(ten or ""))).strip()
 
 
 def kiem_ket_cuc_phu_sap(ds: Sequence[Any], hd: Any, bien_khai: Iterable[str]) -> List[str]:

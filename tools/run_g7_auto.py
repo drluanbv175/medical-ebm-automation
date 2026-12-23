@@ -6432,20 +6432,30 @@ def khung_theo_thiet_ke_g7(design_code: str, ket_cuc_phu_g1: Optional[list],
       tom_tat_ket_cuc / muc_ket_cuc / muc_phan_tich — hàm dựng dòng Tóm tắt «Outcomes», Phương pháp §4 và §6:
         định tính (COREQ/SRQR) ⇒ «hiện tượng/câu hỏi nghiên cứu trọng tâm», câu hỏi/chủ đề phụ chỉ khi G1 khai, §6
         «Phân tích dữ liệu định tính» với độ tin cậy (trustworthiness — SAP §9) và bão hoà dữ liệu (SAP §6), không có
-        α/KTC 95%; thiết kế khác ⇒ như cũ (bỏ kết cục phụ khi G1 chốt không có)."""
+        α/KTC 95%; thiết kế khác ⇒ như cũ (bỏ kết cục phụ khi G1 chốt không có);
+      dong_phu_bo — câu ở phần Kết quả cho kết cục phụ SAP §2 khai không phân tích (23/12/2026)."""
+    import hop_dong_sap as HD  # noqa: PLC0415
+
     sap = sap_tom_tat or {}
     dinh_tinh = design_code == "qualitative"
     phu = [str(x).strip() for x in (ket_cuc_phu_g1 or []) if str(x).strip()]
     co_phu = bool(phu) or ket_cuc_phu_g1 is None
+    # 23/12/2026 (đọc như phản biện): bản thảo liệt kê kết cục phụ ở Tóm tắt và Phương pháp mà Kết quả im lặng, trong khi
+    # SAP đã ghi không phân tích kèm lý do. Tóm tắt chỉ nêu kết cục có phân tích; Phương pháp và Kết quả nói rõ lý do.
+    phu_bo = [] if dinh_tinh else list(sap.get("phu_khong_phan_tich") or [])
+    ten_bo = {HD.ten_ket_cuc_gon(t) for t, _ in phu_bo}
+    phu_lam = [x for x in phu if HD.ten_ket_cuc_gon(x) not in ten_bo]
+    cau_bo = [f"{t} — định trước trong đề cương nhưng không được phân tích trong nghiên cứu này: {HD._ha_chu_dau(vi)}."
+              for t, vi in phu_bo]
 
     def tom_tat_ket_cuc(chinh: str, phu_crf: str) -> list[str]:
         if dinh_tinh:
             return [f"**Phenomenon of interest:** Hiện tượng/câu hỏi nghiên cứu trọng tâm: {chinh}"
                     + (f"; câu hỏi/chủ đề nghiên cứu phụ: {'; '.join(phu)}" if phu else "") + "  "]
-        if not co_phu:
+        if not co_phu or (phu and not phu_lam and phu_crf.strip() == "[CẦN]"):
             return [f"**Outcomes:** Kết cục chính: {chinh}  "]
         return [f"**Outcomes:** Kết cục chính: {chinh};  ",
-                f"Kết cục phụ: {'; '.join(phu) if phu and phu_crf.strip() == '[CẦN]' else phu_crf}  "]
+                f"Kết cục phụ: {'; '.join(phu_lam) if phu and phu_crf.strip() == '[CẦN]' else phu_crf}  "]
 
     def muc_ket_cuc(nhan: str, khoi_chinh: str, khoi_phu: str) -> list[str]:
         if dinh_tinh:
@@ -6454,6 +6464,7 @@ def khung_theo_thiet_ke_g7(design_code: str, ket_cuc_phu_g1: Optional[list],
                     + (["*Câu hỏi/chủ đề nghiên cứu phụ (G1):*  ", *[f"- {x}" for x in phu], "  "] if phu else []))
         return (["**§4 Kết cục nghiên cứu:**  ", f"*Kết cục chính {nhan}:*  ", khoi_chinh, "  "]
                 + ([f"*Kết cục phụ {nhan}:*  ", khoi_phu, "  "] if co_phu else [])
+                + ([*(f"{c}  " for c in cau_bo), ""] if cau_bo else [])
                 + ["*Định nghĩa biến cố:* [CẦN — ICD-10 hoặc tiêu chí lâm sàng cụ thể cho từng biến cố trên]  "])
 
     def muc_phan_tich(sap_lock_text: str, method_line: str, cau_them: str, nguong_alpha: str) -> list[str]:
@@ -6497,6 +6508,9 @@ def khung_theo_thiet_ke_g7(design_code: str, ket_cuc_phu_g1: Optional[list],
                          if dinh_tinh else []),
             "nhan_do_nhay": ("**§5 Kiểm tra độ tin cậy (trustworthiness):**  " if dinh_tinh
                              else "**§5 Phân tích nhạy cảm:**  "),
+            "co_phu_phan_tich": bool(phu_lam) or not phu,
+            "dong_phu_bo": ([f"Kết cục phụ không được phân tích: {'; '.join(f'{t} ({vi})' for t, vi in phu_bo)}.  "]
+                            if phu_bo else []),
             "tom_tat_ket_cuc": tom_tat_ket_cuc, "muc_ket_cuc": muc_ket_cuc, "muc_phan_tich": muc_phan_tich}
 
 
@@ -10062,9 +10076,10 @@ def generate_manuscript(
             *(kq6.get("tom_tat_phat_hien") or []),
             *(khoi_rob_me or []),
             *(["**§4 Kết cục phụ — Bảng 3:**  ",
-               *(kq6.get("s4") or ["[CẦN KẾT QUẢ THẬT — tóm tắt G6 không chứa kết cục phụ; phân tích theo SAP "
-                                   "§2/§8]  "]),
-               "*(Xem file Table3.docx — từ G6)*",
+               *(kq6.get("s4") or (["[CẦN KẾT QUẢ THẬT — tóm tắt G6 không chứa kết cục phụ; phân tích theo SAP "
+                                    "§2/§8]  "] if khung_dt["co_phu_phan_tich"] else [])),
+               *khung_dt["dong_phu_bo"],
+               *(["*(Xem file Table3.docx — từ G6)*"] if kq6.get("s4") or khung_dt["co_phu_phan_tich"] else []),
                ""] if khung_dt["co_ket_cuc_phu"] or kq6.get("s4") else []),
             *(kq6.get("da_so_sanh") or []),
             *(_khoi_ton_hai_ket_qua(kq6.get("ton_hai")) if design_code == "rct" else
@@ -10107,7 +10122,9 @@ def generate_manuscript(
                 "(95%CI: ___–___), p = ___ [CẦN KẾT QUẢ THẬT]*  "]),
             *khung_dt["dong_bang_2"],
             "",
-            *(["**§4 Kết cục phụ — Bảng 3:**  ", "[CẦN KẾT QUẢ THẬT]  ", "*(Xem file Table3.docx — từ G6)*", ""]
+            *(["**§4 Kết cục phụ — Bảng 3:**  ",
+               *(["[CẦN KẾT QUẢ THẬT]  "] if khung_dt["co_phu_phan_tich"] else []),
+               *khung_dt["dong_phu_bo"], "*(Xem file Table3.docx — từ G6)*", ""]
               if khung_dt["co_ket_cuc_phu"] else []),
             *(_khoi_ton_hai_ket_qua(None) if design_code == "rct" else []),
             khung_dt["nhan_do_nhay"],

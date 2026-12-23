@@ -246,7 +246,7 @@ _MD_KTC = re.compile(r"^MD\s*=\s*(-?[\d.]+(?:,\d+)?) \((?:95% ?CI|KTC 95%) (-?[\
                      r"(-?[\d.]+(?:,\d+)?)\)$")
 _TRUNG_VI = re.compile(r"^Median diff\s*=\s*(-?\d+(?:[.,]\d+)?)$")
 _TAC_HAI = re.compile(r"^\*\*(?:`[A-Za-z0-9_]+`\*\*(?: \(SAP §[^)]*\))? — )?Tác hại\b(?! theo nhóm)")
-_BO_TAC_HAI = re.compile(r"^(?:\||\*[^*]+\*\s*$|Ước lượng thô|p [=<>]|Gán đa trị)")
+_BO_TAC_HAI = re.compile(r"^(?:\||\*[^*]+\*\s*$|Ước lượng thô|p [=<>]|Gán đa trị|Mô hình đa biến\b)")
 
 
 def _thiet_ke(out_dir: Path) -> str:

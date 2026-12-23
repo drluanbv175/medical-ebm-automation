@@ -1098,7 +1098,37 @@ def doi_chieu_phan_tich_sap_g6(out_dir: Path, manuscript_text: str) -> Optional[
     return gop_xau_nhat(doi_chieu_do_nhay_g6(out_dir, manuscript_text),
                         doi_chieu_phan_tich_khac_g6(out_dir, manuscript_text),
                         doi_chieu_so_sanh_phan_nhom_g6(out_dir, manuscript_text),
-                        doi_chieu_quan_the_itt(out_dir, manuscript_text))
+                        doi_chieu_quan_the_itt(out_dir, manuscript_text),
+                        doi_chieu_ket_cuc_phu_bo(out_dir, manuscript_text))
+
+
+_NEU_KHONG_PT = re.compile(r"khong (?:duoc |the )?phan tich|chua phan tich|not (?:be |been )?analy[sz]ed")
+
+
+def doi_chieu_ket_cuc_phu_bo(out_dir: Path, manuscript_text: str) -> Optional[Dict[str, str]]:
+    """Kết cục phụ SAP §2 khai «KHÔNG phân tích trong đề tài này: <lý do>» phải được bản thảo nói thẳng, cạnh tên kết
+    cục (23/12/2026). SAP không có dòng nào như vậy ⇒ None. So bằng tên nên chỉ kết luận «chưa thấy», không khẳng định
+    là giấu ⇒ REVIEW."""
+    import hop_dong_sap as HD  # noqa: PLC0415
+
+    out_dir = Path(out_dir)
+    hd, loi = HD.doc(out_dir, out_dir.name)
+    ds = HD.ket_cuc_phu_khong_phan_tich(hd) if hd is not None and not loi else []
+    if not ds:
+        return None
+    dong = [HD.ten_ket_cuc_gon(d) for d in (manuscript_text or "").splitlines()]
+
+    def _da_noi(ten: str) -> bool:
+        gon = re.escape(HD.ten_ket_cuc_gon(ten))
+        return any(_NEU_KHONG_PT.search(d[max(0, m.start() - 80):m.end() + 80])
+                   for d in dong for m in re.finditer(gon, d))
+
+    im = [t for t, _ in ds if not _da_noi(t)]
+    if im:
+        return {"status": "REVIEW", "evidence": (
+            f"SAP §2 khai không phân tích {'; '.join(im)} mà bản thảo chưa có câu nào nói rõ — nêu tên kết cục và lý "
+            "do ở Phương pháp hoặc Kết quả (kết cục định trước vắng mặt là dấu hiệu báo cáo chọn lọc)")}
+    return {"status": "PASS", "evidence": f"bản thảo nói rõ {len(ds)} kết cục phụ không phân tích"}
 
 
 _NEU_ITT = re.compile(r"ý định điều trị|(?<!\w)ITT(?!\w)|intention[- ]to[- ]treat", re.IGNORECASE)
