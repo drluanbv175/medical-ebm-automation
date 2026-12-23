@@ -24,6 +24,8 @@ Tệp `exports/<mã>/_ma-tran-muc-tieu-bien.csv` (UTF-8, có/không BOM), mỗi 
 
 MT-13 (lỗi): dòng vai «mo_ta» mà cột phan_tich_sap trỏ SAP §15 (tổn hại) — biến tổn hại phải khai vai «ton_hai».
 
+MT-16 (lỗi): dòng vai «dinh_nghia_thay_the» có khái niệm không trùng dòng kết cục chính/phơi nhiễm/yếu tố/hiệp biến nào.
+
 MT-12 (cảnh báo): nguồn người duyệt của bộ biến — `G3_BO_BIEN_SO_<mã>.md` (tools/bang_bien_g3.py soạn, PI duyệt)
 hoặc bảng biến số của đề cương nộp.
 
@@ -614,6 +616,7 @@ def kiem(out_dir: Path, study: str, *, meta: Optional[Mapping[str, Any]] = None,
 
     vd += _mt13(dong, meta)   # MT-13 — lần đo trước ghép đúng kết cục (trước–sau ghép cặp)
     vd += _mt14(dong, meta)   # MT-14 — lần đo lặp ghép đúng kết cục, đủ số thời điểm G1 khai (đo lặp dạng rộng)
+    vd += _mt16(dong)         # MT-16 — định nghĩa thay thế trùng khái niệm với đúng dòng được thay
 
     # MT-06/07/08 — biến có thật, đúng kiểu; phái sinh có nguồn (nguồn được là cột ảo của nhóm lặp dạng dài)
     bo_bien_va_ao = {**cot_ao_nhom_lap(out_dir, bo_bien or {}), **(bo_bien or {})}
@@ -852,6 +855,18 @@ def _mt14(dong: Sequence[Mapping[str, str]], meta: Mapping[str, Any]) -> List[Di
                                               f"G1 khai {len(lich)} thời điểm ({', '.join(f'{x:g}' for x in lich)}) "
                                               "— mỗi thời điểm một cột, khai theo thứ tự lịch đo"))
     return ra
+
+
+def _mt16(dong: Sequence[Mapping[str, str]]) -> List[Dict[str, str]]:
+    """MT-16 (24/12/2026): định nghĩa thay thế phải mang NGUYÊN khái niệm của dòng nó thay. Lệch khái niệm ⇒ máy không
+    biết thay cho biến nào; bản cũ lấy kết cục chính làm mặc định nên SAP §9 và G6 chạy sai mô hình mà không báo.
+    Khái niệm trống/[CẦN…] và biến trống đã do MT-02 báo — không báo hai lần. Phép ghép nằm ở MỘT chỗ
+    (`dinh_nghia_thay_the.ghep`), dùng chung với SAP và G6."""
+    import dinh_nghia_thay_the as DTT  # noqa: PLC0415
+
+    du = [r for r in dong if r.get("vai_tro") != DTT.VAI_TRO
+          or not (_trong(r.get("khai_niem")) or _trong(r.get("bien")))]
+    return [_van_de("MT-16", "loi", x) for x in DTT.loi_lac(du)]
 
 
 def _ket(trang_thai: str, vd: List[Dict[str, str]], dong: Sequence[Mapping[str, str]],
