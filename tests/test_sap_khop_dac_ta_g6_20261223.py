@@ -178,6 +178,21 @@ def test_ket_cuc_phu_khong_phan_tich_co_ly_do_va_de_tai_mo_ta():
     assert HD.kiem_ket_cuc_phu_sap([chon], _hd(_PHU), _BIEN)
 
 
+def test_mo_hinh_cau_truc_da_phan_tich_diem_thang_do_cua_ket_cuc():
+    """PLS-SEM chạy trên các chỉ báo; SAP §2 gọi kết cục bằng điểm trung bình thang đo (biến tính sẵn, không nằm trong
+    mô hình đo lường). Kịch bản giả lập PLS-SEM từng bị từ chối đặc tả vì điểm đó «không có mặt»."""
+    dong = ("- **Kết cục chính:** Tuân thủ điều trị — biến `diem_tt`",
+            "- **Kết cục phụ 1:** Hệ số đường dẫn, biến `diem_tt`, `gt_1`; phân tích: hệ số đường dẫn")
+    pls = {"id": "MT1", "vai": "chinh", "tham_so": {"pls_sem": "pls_pm", "bootstrap_pls": 5000}}
+    khoi = {"do_luong": {"TT": ["tt_1", "tt_2"], "GT": ["gt_1"]}}
+    khai = ["diem_tt", "gt_1", "tt_1", "tt_2", "ha_tt_t6"]
+    assert HD.kiem_ket_cuc_phu_sap([pls], _hd(*dong, pls_sem=khoi), khai) == []
+    # biến khác không thuộc mô hình thì vẫn là chưa phân tích; phép tính khác PLS-SEM không được miễn
+    assert HD.kiem_ket_cuc_phu_sap([pls], _hd(dong[0], _PHU, pls_sem=khoi), khai)
+    khac = {"id": "MT1", "vai": "chinh", "tham_so": {"outcome": "ha_tt_t6", "group": "gt_1"}}
+    assert HD.kiem_ket_cuc_phu_sap([khac], _hd(*dong), khai)
+
+
 def test_hiep_bien_sap_da_khoa_thieu_o_mo_hinh_chinh_la_loi_thua_la_canh_bao():
     hd = _hd(phan_tich_chinh={"bien_doc_lap": ["nhom", "tuoi", "gioi"]})
     loi, canh = HD.kiem_hiep_bien_sap([_CHINH], hd)
