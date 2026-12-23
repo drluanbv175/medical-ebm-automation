@@ -234,6 +234,9 @@ python tools/gen_research_docx.py --study "<TEN>" --artifact interpretation
 - **Ước lượng chính theo SAP (23/12/2026):** SAP chốt gán đa trị thì hàng kết cục chính chép ước lượng sau gán (tệp
   bảng gán đa trị của G6), ca đầy đủ đứng ở hàng riêng ghi rõ «ca đầy đủ» hoặc «phân tích độ nhạy»; bộ kiểm báo lỗi khi
   khoảng tin cậy của ca đầy đủ đứng ở vị trí kết quả chính.
+- **Số người được phân tích (23/12/2026):** thử nghiệm mà phân tích chính có ít người hơn số đã phân bổ thì mục 4 (điểm
+  mạnh và hạn chế) nêu số người và tỷ lệ bị bỏ ở từng nhóm, lý do, và chiều sai lệch có thể có; không gọi kết quả đó là
+  kết quả theo ý định điều trị.
 - **Số liệu:** Bảng kết quả chính có đủ cột «Kết cục · Thước đo · Ước lượng điểm · KTC 95% · p · Ý nghĩa lâm sàng · Nguồn kết quả»; mỗi dòng dẫn MỘT tệp kết quả có thật trong `06_ket_qua/` hoặc `06_phan_tich_R/output/` và mọi số (ước lượng, hai cận) phải CÓ trong tệp đó (theo số chữ số thập phân đã báo) — chép đúng, không làm tròn khác, không tự tính lại; cận dưới ≤ ước lượng ≤ cận trên; p dưới 0,001 ghi «< 0,001» (không «0,000»); một dấu thập phân thống nhất.
 - **Ý nghĩa lâm sàng (05/12/2026 — Đ6, mở rộng G6-AUTO-12, NTC-G6-5; bác sĩ duyệt phương án (b)):** `kiem` chạy thêm
   `kiem_y_nghia_lam_sang` — (1) mọi số MCID/MID/«ngưỡng (khác biệt tối thiểu) có ý nghĩa lâm sàng» nêu khẳng định trong
