@@ -1,0 +1,128 @@
+"""Đối chứng công khai theo thiết kế (23/12/2026): bộ máy G6 chạy trên dữ liệu THẬT, so với số bài báo in.
+
+Mỗi thiết kế khoá đúng tập ô trùng / lệch đã đo. Bộ máy đổi làm một ô trùng thành lệch (hoặc ngược lại) ⇒ đỏ. Bộ không
+tái lập được vẫn nằm trong test với kết KHONG_DAT, để không ai đọc nhầm thành đạt.
+"""
+from __future__ import annotations
+
+import csv
+import re
+import sys
+from collections import Counter
+from pathlib import Path
+
+import pytest
+
+GOC = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(GOC / "tools"))
+import doi_chung_da_thiet_ke as D  # noqa: E402
+
+BO = sorted(D.CHAY)
+
+
+@pytest.fixture(scope="module")
+def kq():
+    nho: dict = {}
+
+    def lay(bo: str) -> dict:
+        if bo not in nho:
+            nho[bo] = D.chay(bo)
+        return nho[bo]
+
+    return lay
+
+
+def _theo(k: dict) -> dict:
+    ra: dict = {}
+    for d in k["dong"]:
+        ra.setdefault(d["trang_thai"], set()).add(d["ma"])
+    return ra
+
+
+# ───────────────────────────── phép so và tệp dữ liệu ─────────────────────────────
+
+
+def test_dung_sai_dung_nua_don_vi_cuoi():
+    assert D.khop(0.8249, 0.82, 2) and D.khop(0.825, 0.82, 2)
+    assert not D.khop(0.8251, 0.82, 2) and not D.khop(0.8149, 0.82, 2)
+    assert not D.khop(None, 0.82, 2) and not D.khop(float("nan"), 0.82, 2)
+    assert D.cat_duoi(1.4299, 2) == 1.42 and D.cat_duoi(1.43, 2) == 1.43
+
+
+def test_moi_bo_da_dang_ky_deu_co_loi_ra():
+    khai = D.khai_tep()
+    assert set(D.CHAY) == set(D.DUNG) <= set(D.dang_ky())
+    for bo in khai:
+        assert bo in D.CHAY or khai[bo].get("khong_chay_duoc")
+
+
+@pytest.mark.parametrize("bo", BO)
+def test_tep_dan_xuat_dung_bam_va_khong_ma_nguoi(bo):
+    k = D.khai_tep()[bo]
+    assert all(re.fullmatch(r"[0-9a-f]{64}", t["sha256"]) and t["byte"] > 0 and t["url"].startswith("https://")
+               for t in k["tep_goc"])
+    assert len(D.doc(bo)) == k["dan_xuat"]["so_dong"]
+    with (D.THU_MUC_CSV / k["dan_xuat"]["tep"]).open(encoding="utf-8", newline="") as f:
+        cot = next(csv.reader(f))
+    cam = re.compile(r"(^|_)(id|stt|ma|ten|name|email|ngay_sinh|dob|dia_chi|record)($|_)")
+    assert not [c for c in cot if cam.search(c)]
+
+
+def test_tep_bi_sua_thi_tu_choi_doc(tmp_path):
+    bo = "thuan_tap_suy_tim"
+    p = tmp_path / "x.csv"
+    nd = (D.THU_MUC_CSV / f"{bo}.csv").read_text(encoding="utf-8")
+    p.write_text(nd, encoding="utf-8", newline="\r\n")
+    assert len(D.doc(bo, p)) == 299  # đổi xuống dòng kiểu Windows vẫn là cùng dữ liệu
+    p.write_text(nd.replace("97,0,43.0", "97,1,43.0", 1), encoding="utf-8", newline="\n")
+    with pytest.raises(D.LoiDuLieu):
+        D.doc(bo, p)
+
+
+def test_nguyen_nhan_sau_chi_nhan_dung_phan_da_chung_minh(monkeypatch):
+    uoc = {"ma": "x", "gia_tri": 1.0, "ktc": [0.5, 2.0], "so_le": 1, "vai_tro": "bat_buoc", "mo_hinh_chinh": True}
+    gia = {"g": {"thiet_ke": "COHORT", "nguon": {"pmid": "1"}, "uoc_luong": [uoc], "nguyen_nhan_khai_truoc": []}}
+    monkeypatch.setattr(D, "dang_ky", lambda: gia)
+
+    def tt(gt, ktc, sau=None):
+        k = D.doi_chieu("g", {"x": {"gia_tri": gt, "ktc": ktc}} if gt else {}, sau or {})
+        return k["dong"][0]["trang_thai"], k["ket"]
+
+    cm = {"x": {"ly_do": "a", "bang_chung": "b", "phan": ["gia_tri"]}}
+    assert tt(1.0, [0.5, 2.0]) == ("TRUNG", "DAT")
+    assert tt(1.2, [0.5, 2.0]) == ("LECH_CHUA_RO", "KHONG_DAT")
+    assert tt(1.2, [0.5, 2.0], cm) == ("LECH_CHUNG_MINH_SAU", "DAT")
+    assert tt(1.2, [0.5, 2.2], cm) == ("LECH_CHUA_RO", "KHONG_DAT")  # KTC lệch thêm, chưa ai chứng minh
+    assert tt(1.0, None) == ("LECH_CHUA_RO", "KHONG_DAT")
+    assert tt(None, None) == ("KHONG_CO_SO", "KHONG_DAT")
+    gia["g"]["nguyen_nhan_khai_truoc"] = [{"ma": ["x"], "phan": "so_le_cuoi", "ly_do": "c"}]
+    assert tt(1.2, [0.5, 2.0]) == ("LECH_CHUA_RO", "KHONG_DAT")  # khai trước có điều kiện: phải chứng minh được
+    assert tt(1.2, [0.5, 2.2], cm) == ("LECH_KHAI_TRUOC", "DAT")
+    gia["g"]["nguyen_nhan_khai_truoc"] = [{"ma": ["x"], "phan": "ktc", "ly_do": "c"}]
+    assert tt(1.0, [0.5, 2.2]) == ("LECH_KHAI_TRUOC", "DAT")
+    assert tt(1.2, [0.5, 2.0]) == ("LECH_CHUA_RO", "KHONG_DAT")
+
+
+def test_bang_tong_hop_du_moi_bo_va_cong_du(kq):
+    ds = [kq(b) for b in BO]
+    bang = D.bang_tong_hop(ds)
+    for k in ds:
+        assert sum(k["dem"].values()) == k["tong"] == len(D.dang_ky()[k["bo"]]["uoc_luong"])
+        assert any(k["bo"] in d and d.rstrip(" |").endswith(k["ket"]) for d in bang.splitlines())
+
+
+# ───────────────────────────── thuần tập sống còn ─────────────────────────────
+
+
+def test_suy_tim_bo_may_trung_r_nhung_khong_ra_so_bai(kq):
+    """Bộ máy trùng R coxph ở cả 13 HR và KTC, còn số bài in thì chỉ HR của tuổi tái lập được ⇒ KHÔNG ĐẠT, chưa rõ."""
+    k = kq("thuan_tap_suy_tim")
+    r = D.khai_tep()["thuan_tap_suy_tim"]["r_tham_chieu"]["gia_tri"]
+    assert len(r) == 13
+    for d in k["dong"]:
+        assert (d["he"]["n"], d["he"]["bien_co"]) == (299, 96)
+        for he, ref in zip([d["he"]["gia_tri"], *d["he"]["ktc"]], r[d["ma"][3:]]):
+            assert abs(he - ref) <= 0.00051, (d["ma"], he, ref)
+    assert _theo(k)["TRUNG"] == {"hr_tuoi"}
+    assert Counter(d["trang_thai"] for d in k["dong"]) == {"TRUNG": 1, "LECH_CHUA_RO": 12}
+    assert k["ket"] == "KHONG_DAT"

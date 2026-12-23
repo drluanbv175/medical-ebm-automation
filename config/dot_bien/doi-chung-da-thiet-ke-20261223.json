@@ -1,0 +1,45 @@
+{
+ "ghi_chu": "23/12/2026 — đối chứng công khai theo thiết kế: phép so ± nửa đơn vị cuối, nguyên nhân sau chỉ nhận khi chứng minh được trên dữ liệu, từng bộ khoá đúng tập ô trùng/lệch đã đo.",
+ "dot_bien": [
+  {
+   "ma": "DCTK-DUNG-SAI",
+   "chot": "[đối chứng 23/12] nới dung sai thành trọn một đơn vị cuối ⇒ đỏ",
+   "tep": "tools/doi_chung_da_thiet_ke.py",
+   "cu": "abs(he - bai) <= 0.5 * 10 ** -so_le + 1e-9",
+   "moi": "abs(he - bai) <= 1.0 * 10 ** -so_le + 1e-9",
+   "test": "tests/test_doi_chung_da_thiet_ke_20261223.py"
+  },
+  {
+   "ma": "DCTK-BAM",
+   "chot": "[đối chứng 23/12] đọc CSV đã bị sửa (bỏ kiểm SHA-256) ⇒ đỏ",
+   "tep": "tools/doi_chung_da_thiet_ke.py",
+   "cu": "    if bam_van_ban(p) != k[\"sha256\"]:",
+   "moi": "    if False:",
+   "test": "tests/test_doi_chung_da_thiet_ke_20261223.py"
+  },
+  {
+   "ma": "DCTK-SAU-DU-PHAN",
+   "chot": "[đối chứng 23/12] nguyên nhân chứng minh cho ước lượng điểm được dùng để tha cả KTC lệch ⇒ đỏ",
+   "tep": "tools/doi_chung_da_thiet_ke.py",
+   "cu": "        elif cm and lech <= phu_truoc | set(cm[\"phan\"]):",
+   "moi": "        elif cm:",
+   "test": "tests/test_doi_chung_da_thiet_ke_20261223.py"
+  },
+  {
+   "ma": "DCTK-KET",
+   "chot": "[đối chứng 23/12] bộ còn ô lệch chưa rõ mà vẫn kết ĐẠT ⇒ đỏ",
+   "tep": "tools/doi_chung_da_thiet_ke.py",
+   "cu": "x[\"trang_thai\"] in TRANG_THAI[3:]]",
+   "moi": "x[\"trang_thai\"] in TRANG_THAI[4:]]",
+   "test": "tests/test_doi_chung_da_thiet_ke_20261223.py"
+  },
+  {
+   "ma": "DCTK-COX-BIEN",
+   "chot": "[đối chứng 23/12] mô hình Cox thiếu hiệp biến (khớp thô thay vì 13 biến) ⇒ đỏ",
+   "tep": "tools/doi_chung_da_thiet_ke.py",
+   "cu": "b, [c for c in COX_BIEN if c != b])",
+   "moi": "b, [c for c in COX_BIEN[:9] if c != b])",
+   "test": "tests/test_doi_chung_da_thiet_ke_20261223.py"
+  }
+ ]
+}

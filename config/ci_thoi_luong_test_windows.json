@@ -225,6 +225,7 @@
   "tests/test_doi_chieu_bien_de_cuong_20261115.py": 0.6,
   "tests/test_doi_chieu_so_muc_tieu_chi_20261212.py": 0.3,
   "tests/test_doi_chung_cong_khai_20261124.py": 12.0,
+  "tests/test_doi_chung_da_thiet_ke_20261223.py": 12.0,
   "tests/test_doi_chung_dang_ky_truoc_20261223.py": 0.3,
   "tests/test_dong_bo_danh_sach_can_bo_20261201.py": 0.2,
   "tests/test_dong_bo_xuyen_cong_20261115.py": 3.8,

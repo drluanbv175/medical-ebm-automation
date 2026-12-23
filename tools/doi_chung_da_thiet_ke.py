@@ -1,0 +1,264 @@
+#!/usr/bin/env python3
+"""ĐỐI CHỨNG CÔNG KHAI THEO THIẾT KẾ — chạy bộ máy G6 trên dữ liệu THẬT đã công bố, so với số bài báo in (23/12/2026).
+
+VÌ SAO
+------
+`doi_chung_cong_khai.py` mới có MỘT bộ (cắt ngang). Mọi thiết kế khác chỉ được đo bằng dữ liệu tự sinh: bộ máy tìm lại
+tham số do chính hệ đặt ra, chưa chứng tỏ tái lập được kết quả người khác đã công bố. Mô-đun này thêm thuần tập sống
+còn, bệnh chứng, độ chính xác chẩn đoán, mô hình dự báo và phân tích gộp.
+
+LUẬT SO
+-------
+* Ước lượng phải trùng, dung sai và nguyên nhân lệch đã biết nằm ở `config/doi_chung_cong_khai_dang_ky.json`, ghi TRƯỚC
+  khi mở dữ liệu; mô-đun chỉ ĐỌC tệp đó. Trùng = số của hệ nằm trong ± nửa đơn vị cuối của số bài in; KTC so từng cận.
+* Nguyên nhân thấy SAU khi chạy chỉ được nhận khi có phép chứng minh chạy trên chính dữ liệu (hàm `nguyen_nhan_sau_*`);
+  phép chứng minh không còn đúng thì ô quay về LECH_CHUA_RO.
+* Năm trạng thái: TRUNG · LECH_KHAI_TRUOC · LECH_CHUNG_MINH_SAU · LECH_CHUA_RO · KHONG_CO_SO (tệp công khai không đủ
+  biến để tính). Bộ ĐẠT khi không ước lượng bắt buộc nào ở hai trạng thái cuối.
+* Số của hệ lấy thẳng từ hàm G6 đang chạy cho đề tài thật (`run_stats_analysis`, `phan_tich_thiet_ke_dac_thu`), không có
+  công thức riêng cho đối chứng.
+
+DỮ LIỆU
+-------
+Tệp gốc KHÔNG vào git: nguồn, số byte, SHA-256 và cách tải ở `config/doi_chung_cong_khai_tep.json`. Trong git chỉ có CSV
+dẫn xuất tối thiểu (cột cần cho mô hình, không mã người) ở `tests/fixtures/doi_chung_cong_khai/<bộ>.csv`, kiểm SHA-256
+trước mỗi lần đọc; `--dan-xuat THƯ_MỤC` dựng lại từ tệp gốc và so băm.
+
+Dùng:  python tools/doi_chung_da_thiet_ke.py [--bo MÃ] [--chi-tiet] [--json]
+       python tools/doi_chung_da_thiet_ke.py --dan-xuat THƯ_MỤC [--bo MÃ] [--ghi]
+Mã thoát: 0 mọi bộ ĐẠT · 1 có bộ KHÔNG ĐẠT · 2 lỗi dữ liệu.
+Cần bác sĩ kiểm chứng.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import math
+import sys
+from pathlib import Path
+from typing import Any, Callable, Dict, List, Optional
+
+GOC = Path(__file__).resolve().parents[1]
+if str(GOC / "tools") not in sys.path:
+    sys.path.insert(0, str(GOC / "tools"))
+TEP_DANG_KY = GOC / "config" / "doi_chung_cong_khai_dang_ky.json"
+TEP_KHAI = GOC / "config" / "doi_chung_cong_khai_tep.json"
+THU_MUC_CSV = GOC / "tests" / "fixtures" / "doi_chung_cong_khai"
+
+TRANG_THAI = ("TRUNG", "LECH_KHAI_TRUOC", "LECH_CHUNG_MINH_SAU", "LECH_CHUA_RO", "KHONG_CO_SO")
+#: bộ ⇒ hàm dựng bảng phân tích từ tệp gốc / hàm chạy bộ máy / hàm chứng minh nguyên nhân sau
+DUNG: Dict[str, Callable[[Path], Any]] = {}
+CHAY: Dict[str, Callable[[Any], Dict[str, Dict[str, Any]]]] = {}
+CHUNG_MINH: Dict[str, Callable[[Any, Dict[str, Any]], Dict[str, Dict[str, Any]]]] = {}
+
+
+class LoiDuLieu(ValueError):
+    """Tệp sai SHA-256, thiếu cột hoặc chưa khai — không đọc bừa."""
+
+
+def _json(p: Path) -> Dict[str, Any]:
+    return json.loads(p.read_text(encoding="utf-8"))
+
+
+def dang_ky() -> Dict[str, Any]:
+    return _json(TEP_DANG_KY)["bo"]
+
+
+def khai_tep() -> Dict[str, Any]:
+    return _json(TEP_KHAI)["bo"]
+
+
+def bam_van_ban(p: Path) -> str:
+    """SHA-256 của tệp chữ sau khi quy mọi xuống dòng về LF (git trên Windows có thể đổi thành CRLF)."""
+    return hashlib.sha256(Path(p).read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+
+
+def doc(bo: str, p: Optional[Path] = None):
+    """DataFrame dẫn xuất của một bộ; sai băm hoặc sai cột ⇒ LoiDuLieu."""
+    import pandas as pd  # noqa: PLC0415
+
+    k = khai_tep()[bo]["dan_xuat"]
+    p = Path(p or THU_MUC_CSV / k["tep"])
+    if bam_van_ban(p) != k["sha256"]:
+        raise LoiDuLieu(f"{p.name}: SHA-256 không khớp sổ khai — không dùng tệp đã bị sửa")
+    df = pd.read_csv(p)
+    if list(df.columns) != list(k["cot"]) or len(df) != k["so_dong"]:
+        raise LoiDuLieu(f"{p.name}: cột hoặc số dòng khác sổ khai")
+    return df
+
+
+def dan_xuat(bo: str, thu_muc: Path, ghi: bool = False) -> Dict[str, Any]:
+    """Dựng lại CSV từ tệp gốc đã tải (kiểm số byte + SHA-256 từng tệp) rồi so băm với bản trong git."""
+    k = khai_tep()[bo]
+    goc = Path(thu_muc) / bo
+    for t in k["tep_goc"]:
+        p = goc / t["ten"]
+        if not p.is_file():
+            raise LoiDuLieu(f"{bo}: thiếu tệp gốc {t['ten']} — tải từ {t['url']}")
+        nd = p.read_bytes()
+        if len(nd) != t["byte"] or hashlib.sha256(nd).hexdigest() != t["sha256"]:
+            raise LoiDuLieu(f"{bo}: {t['ten']} khác bản đã khai (số byte hoặc SHA-256)")
+    df = DUNG[bo](goc)
+    noi_dung = df.to_csv(index=False, lineterminator="\n")
+    bam = hashlib.sha256(noi_dung.encode("utf-8")).hexdigest()
+    if ghi:
+        (THU_MUC_CSV / k["dan_xuat"]["tep"]).write_text(noi_dung, encoding="utf-8", newline="\n")
+    return {"bo": bo, "sha256": bam, "so_dong": len(df), "cot": list(df.columns),
+            "khop": bam == k["dan_xuat"].get("sha256")}
+
+
+# ───────────────────────────── phép so ─────────────────────────────
+def khop(he: Optional[float], bai: float, so_le: int) -> bool:
+    """Số của hệ nằm trong ± nửa đơn vị cuối của số bài in (sai số làm tròn, không rộng hơn)."""
+    return he is not None and math.isfinite(he) and abs(he - bai) <= 0.5 * 10 ** -so_le + 1e-9
+
+
+def cat_duoi(x: float, so_le: int) -> float:
+    """Bỏ chữ số thừa, KHÔNG làm tròn (một số bài in kiểu này)."""
+    return math.floor(x * 10 ** so_le + 1e-9) / 10 ** so_le
+
+
+def _phan_lech(u: Dict[str, Any], x: Dict[str, Any]) -> List[str]:
+    lech = []
+    if not khop(x["gia_tri"], u["gia_tri"], u["so_le"]):
+        lech.append("gia_tri")
+    if u["ktc"] is not None:
+        ktc = x.get("ktc") or [None, None]
+        if not all(khop(a, b, u["so_le"]) for a, b in zip(ktc, u["ktc"])):
+            lech.append("ktc")
+    return lech
+
+
+def doi_chieu(bo: str, he: Dict[str, Dict[str, Any]], sau: Dict[str, Dict[str, Any]]) -> Dict[str, Any]:
+    """So từng ước lượng đã đăng ký với số của hệ. `sau[ma]` = {ly_do, bang_chung, phan} từ phép chứng minh.
+
+    Nguyên nhân khai trước có `phan` = so_le_cuoi chỉ được nhận khi phép chứng minh trên dữ liệu cũng nhận ô đó (điều
+    kiện đã ghi trong tệp đăng ký); hai loại `gia_tri`/`ktc` được nhận đúng phần đã khai."""
+    d = dang_ky()[bo]
+    truoc: Dict[str, List[Dict[str, Any]]] = {}
+    for n in d["nguyen_nhan_khai_truoc"]:
+        for ma in n["ma"]:
+            truoc.setdefault(ma, []).append(n)
+    dong = []
+    for u in d["uoc_luong"]:
+        x, ma = he.get(u["ma"]), u["ma"]
+        ra = {**u, "he": x, "nguyen_nhan": None, "bang_chung": None}
+        if not x or x.get("gia_tri") is None:
+            ra.update(trang_thai="KHONG_CO_SO", nguyen_nhan=(x or {}).get("ly_do"))
+            dong.append(ra)
+            continue
+        lech = set(_phan_lech(u, x))
+        cm = sau.get(ma)
+        nhan_truoc = [n for n in truoc.get(ma, []) if (n["phan"] in lech) or (n["phan"] == "so_le_cuoi" and cm)]
+        phu_truoc = {p for n in nhan_truoc for p in (lech if n["phan"] == "so_le_cuoi" else {n["phan"]})}
+        if not lech:
+            ra["trang_thai"] = "TRUNG"
+        elif lech <= phu_truoc:
+            ra.update(trang_thai="LECH_KHAI_TRUOC", nguyen_nhan=nhan_truoc[0]["ly_do"],
+                      bang_chung=(cm or {}).get("bang_chung"))
+        elif cm and lech <= phu_truoc | set(cm["phan"]):
+            ra.update(trang_thai="LECH_CHUNG_MINH_SAU", nguyen_nhan=cm["ly_do"], bang_chung=cm["bang_chung"])
+        else:
+            ra["trang_thai"] = "LECH_CHUA_RO"
+        ra["phan_lech"] = sorted(lech)
+        dong.append(ra)
+    dem = {t: sum(x["trang_thai"] == t for x in dong) for t in TRANG_THAI}
+    hong = [x["ma"] for x in dong if x["vai_tro"] == "bat_buoc" and x["trang_thai"] in TRANG_THAI[3:]]
+    return {"bo": bo, "thiet_ke": d["thiet_ke"], "pmid": d["nguon"]["pmid"], "tong": len(dong), "dem": dem,
+            "bat_buoc_hong": hong, "ket": "KHONG_DAT" if hong else "DAT", "dong": dong}
+
+
+def chay(bo: str, df: Any = None) -> Dict[str, Any]:
+    df = doc(bo) if df is None else df
+    he = CHAY[bo](df)
+    sau = CHUNG_MINH[bo](df, he) if bo in CHUNG_MINH else {}
+    return doi_chieu(bo, he, sau)
+
+
+def bang_tong_hop(kq: List[Dict[str, Any]]) -> str:
+    ra = ["| Bộ | Thiết kế | PMID | Ước lượng | Trùng | Lệch, khai trước | Lệch, chứng minh sau | Lệch chưa rõ | "
+          "Không có số | Kết |", "|---|---|---|---:|---:|---:|---:|---:|---:|---|"]
+    for k in kq:
+        ra.append("| " + " | ".join([k["bo"], k["thiet_ke"], k["pmid"], str(k["tong"]),
+                                      *(str(k["dem"][t]) for t in TRANG_THAI), k["ket"]]) + " |")
+    ra.extend(f"| {bo} | {dang_ky()[bo]['thiet_ke']} | {dang_ky()[bo]['nguon']['pmid']} | "
+              f"{len(dang_ky()[bo]['uoc_luong'])} | — | — | — | — | — | KHÔNG CHẠY ĐƯỢC: {k['khong_chay_duoc']} |"
+              for bo, k in khai_tep().items() if k.get("khong_chay_duoc"))
+    return "\n".join(ra)
+
+
+# ───────────────────────────── thuần tập sống còn ─────────────────────────────
+COX_BIEN = ("tuoi", "gioi", "ef_30_45", "ef_tren_45", "hut_thuoc", "dai_thao_duong", "tang_huyet_ap", "creatinin",
+            "natri", "log_cpk", "thieu_mau", "tieu_cau_q1", "tieu_cau_q3")
+
+
+def _dung_suy_tim(goc: Path):
+    """Mã hoá đúng mục Phương pháp của bài: EF ≤ 30 tham chiếu, tiểu cầu so với khoảng giữa hai tứ phân vị."""
+    import numpy as np  # noqa: PLC0415
+    import pandas as pd  # noqa: PLC0415
+
+    g = pd.read_csv(goc / "S1 Data.csv")
+    ef, tc = g["Ejection.Fraction"], g["Pletelets"]
+    q1, q3 = tc.quantile([0.25, 0.75])
+    return pd.DataFrame({
+        "theo_doi_ngay": g["TIME"], "tu_vong": g["Event"], "tuoi": g["Age"], "gioi": g["Gender"],
+        "ef_30_45": ((ef > 30) & (ef <= 45)).astype(int), "ef_tren_45": (ef > 45).astype(int),
+        "hut_thuoc": g["Smoking"], "dai_thao_duong": g["Diabetes"], "tang_huyet_ap": g["BP"],
+        "creatinin": (g["Creatinine"] > 1.5).astype(int), "natri": g["Sodium"],
+        "log_cpk": np.log(g["CPK"]).round(10), "thieu_mau": g["Anaemia"],
+        "tieu_cau_q1": (tc <= q1).astype(int), "tieu_cau_q3": (tc >= q3).astype(int)})
+
+
+def _chay_suy_tim(df) -> Dict[str, Dict[str, Any]]:
+    """Bộ máy chỉ in HR của biến nhóm ⇒ khớp lại CÙNG mô hình 13 biến, lần lượt đặt từng biến làm biến nhóm."""
+    import run_stats_analysis as G  # noqa: PLC0415
+
+    ra = {}
+    for b in COX_BIEN:
+        k = G.survival_model(df, "theo_doi_ngay", "tu_vong", b, [c for c in COX_BIEN if c != b])
+        a = k.get("adjusted") or {}
+        ra[f"hr_{b}"] = {"gia_tri": a.get("HR"), "ktc": a.get("CI_95"), "n": k["n"], "bien_co": k["n_events"]}
+    return ra
+
+
+DUNG["thuan_tap_suy_tim"], CHAY["thuan_tap_suy_tim"] = _dung_suy_tim, _chay_suy_tim
+
+
+# ───────────────────────────── dòng lệnh ─────────────────────────────
+def main(argv: Optional[List[str]] = None) -> int:
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
+    ap = argparse.ArgumentParser(description="Đối chứng công khai theo thiết kế: bộ máy G6 so với số đã công bố")
+    ap.add_argument("--bo", action="append", choices=sorted(CHAY), help="chỉ chạy bộ này (lặp được)")
+    ap.add_argument("--chi-tiet", action="store_true", help="in từng ước lượng không trùng")
+    ap.add_argument("--json", action="store_true")
+    ap.add_argument("--dan-xuat", metavar="THƯ_MỤC", help="dựng lại CSV từ THƯ_MỤC/<bộ>/<tệp gốc> và so băm")
+    ap.add_argument("--ghi", action="store_true", help="kèm --dan-xuat: ghi CSV vào fixture")
+    a = ap.parse_args(argv)
+    cac_bo = a.bo or list(CHAY)
+    try:
+        if a.dan_xuat:
+            kq = [dan_xuat(b, Path(a.dan_xuat), a.ghi) for b in cac_bo]
+            print(json.dumps(kq, ensure_ascii=False, indent=1))
+            return 0 if all(k["khop"] for k in kq) else 1
+        kq = [chay(b) for b in cac_bo]
+    except LoiDuLieu as e:
+        print(f"LỖI DỮ LIỆU: {e}", file=sys.stderr)
+        return 2
+    if a.json:
+        print(json.dumps(kq, ensure_ascii=False, indent=1))
+    else:
+        print(bang_tong_hop(kq))
+        for k in kq if a.chi_tiet else []:
+            for d in k["dong"]:
+                if d["trang_thai"] != "TRUNG":
+                    x = d["he"] or {}
+                    print(f"- {k['bo']} · {d['ma']} · {d['trang_thai']}: bài {d['gia_tri']} {d['ktc'] or ''}, hệ "
+                          f"{x.get('gia_tri')} {x.get('ktc') if d['ktc'] else ''} — {d['nguyen_nhan'] or 'chưa rõ'}")
+        print("\nCần bác sĩ kiểm chứng.")
+    return 0 if all(k["ket"] == "DAT" for k in kq) else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

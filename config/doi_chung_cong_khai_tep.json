@@ -1,0 +1,114 @@
+{
+ "_mo_ta": "Tệp dữ liệu của các bộ đối chứng công khai (23/12/2026). Tệp gốc KHÔNG vào git: tải lại từ `url` vào THƯ_MỤC/<bộ>/<tên>, kiểm số byte và SHA-256, rồi `python tools/doi_chung_da_thiet_ke.py --dan-xuat THƯ_MỤC` dựng lại CSV và so băm. CSV dẫn xuất chỉ giữ cột cần cho mô hình, bỏ mã người và mọi cột khác. Giấy phép và nguồn từng bộ: config/doi_chung_cong_khai_dang_ky.json. Cần bác sĩ kiểm chứng.",
+ "ngay_tai": "2026-12-23",
+ "bo": {
+  "thuan_tap_suy_tim": {
+   "tep_goc": [
+    {
+     "ten": "S1 Data.csv",
+     "byte": 12486,
+     "sha256": "e00ec2fdf5738290e045527592727837de7d2ebcb895c522295f325b8c74cdfe",
+     "url": "https://ndownloader.figshare.com/files/8937223"
+    }
+   ],
+   "dan_xuat": {
+    "tep": "thuan_tap_suy_tim.csv",
+    "sha256": "2ae8239cbbe394c9a139b9fffdf0d7043336eed1e8a736ac35f36b44b6b50043",
+    "so_dong": 299,
+    "cot": {
+     "theo_doi_ngay": "Thời gian theo dõi (ngày) — TIME",
+     "tu_vong": "Tử vong (1) hay kiểm duyệt (0) — Event",
+     "tuoi": "Tuổi (năm) — Age",
+     "gioi": "Giới, mã của tác giả — Gender",
+     "ef_30_45": "Phân suất tống máu > 30 và ≤ 45 (tham chiếu ≤ 30)",
+     "ef_tren_45": "Phân suất tống máu > 45",
+     "hut_thuoc": "Smoking",
+     "dai_thao_duong": "Diabetes",
+     "tang_huyet_ap": "BP",
+     "creatinin": "Creatinin > 1,5 mg/dL",
+     "natri": "Natri máu, liên tục — Sodium",
+     "log_cpk": "Logarit tự nhiên của CPK",
+     "thieu_mau": "Anaemia",
+     "tieu_cau_q1": "Tiểu cầu ≤ tứ phân vị 1",
+     "tieu_cau_q3": "Tiểu cầu ≥ tứ phân vị 3"
+    }
+   },
+   "ghi_chu_du_lieu": [
+    "Bài tự mâu thuẫn: Bảng 1 ghi 54 ca tử vong có thiếu máu và 40 ca có tăng huyết áp; tệp công khai và tổng Bảng 3 đều là 46 và 39.",
+    "Bảng 3 dùng ngưỡng EF ≥ 45, mục Phương pháp ghi > 45.",
+    "Đã thử 560 cách mã hoá bằng R survival 23/12/2026: nhiều nhất 2/13 HR trùng số bài. Bộ máy trùng R coxph ở cả 13 HR ⇒ lệch không do bộ máy, nguyên nhân trong bài CHƯA RÕ."
+   ],
+   "r_tham_chieu": {
+    "lenh": "survival::coxph(Surv(theo_doi_ngay, tu_vong) ~ ., ties = \"efron\")",
+    "phien_ban": "R 4.6.2",
+    "gia_tri": {
+     "tuoi": [
+      1.046955,
+      1.027555,
+      1.066721
+     ],
+     "gioi": [
+      0.828675,
+      0.515138,
+      1.333044
+     ],
+     "ef_30_45": [
+      0.378631,
+      0.233363,
+      0.614326
+     ],
+     "ef_tren_45": [
+      0.463093,
+      0.244306,
+      0.877811
+     ],
+     "hut_thuoc": [
+      1.133564,
+      0.699333,
+      1.837418
+     ],
+     "dai_thao_duong": [
+      1.220817,
+      0.787303,
+      1.89304
+     ],
+     "tang_huyet_ap": [
+      1.6323,
+      1.068469,
+      2.493663
+     ],
+     "creatinin": [
+      2.2264,
+      1.398282,
+      3.544963
+     ],
+     "natri": [
+      0.957516,
+      0.914852,
+      1.002171
+     ],
+     "log_cpk": [
+      1.103206,
+      0.900495,
+      1.35155
+     ],
+     "thieu_mau": [
+      1.322618,
+      0.86021,
+      2.033594
+     ],
+     "tieu_cau_q1": [
+      1.403843,
+      0.853814,
+      2.308204
+     ],
+     "tieu_cau_q3": [
+      1.193837,
+      0.705669,
+      2.019713
+     ]
+    }
+   }
+  }
+ }
+}
