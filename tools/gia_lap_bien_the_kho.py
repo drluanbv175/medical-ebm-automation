@@ -3750,7 +3750,7 @@ def _do_lap(rct: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, Any]:  #
         r"ai thuc hien can thiep": ("Điều dưỡng phụ trách chương trình tin nhắn (không tham gia đo huyết áp) cài lịch "
                                     "gửi tự động theo giờ uống thuốc của từng người, kiểm nhật ký gửi tin hằng tuần "
                                     "và gửi lại tin bị lỗi"),
-        r"khong dien truoc khi phan tich": ("Trong {n} người được ngẫu nhiên hoá, hiệu độ dốc huyết áp tâm thu (tin "
+        r"khong dien truoc khi phan tich": ("Trong {n} người được phân tích, hiệu độ dốc huyết áp tâm thu (tin "
                                             "nhắn − chăm sóc thường quy) là {dl_hieu_doc} mmHg mỗi tháng (KTC 95% "
                                             "{dl_hieu_doc_duoi} đến {dl_hieu_doc_tren})."),
         r"^conclusions?$|2.3 cau tom tat": ("Ở người tăng huyết áp điều trị ngoại trú, tin nhắn nhắc uống thuốc so với "
@@ -5356,7 +5356,7 @@ def _nhi_thuc_am(rct: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, Any
         r"ai thuc hien can thiep": ("Điều dưỡng phụ trách chương trình tin nhắn (không tham gia đọc hộp thuốc) cài "
                                     "lịch gửi tự động theo giờ uống thuốc của từng người, kiểm nhật ký gửi tin hằng "
                                     "tuần và gửi lại tin bị lỗi"),
-        r"khong dien truoc khi phan tich": ("Trong {nb_n} người được ngẫu nhiên hoá, tỷ số tỷ suất liều bỏ lỡ (tin "
+        r"khong dien truoc khi phan tich": ("Trong {nb_n} người được phân tích, tỷ số tỷ suất liều bỏ lỡ (tin "
                                             "nhắn / chăm sóc thường quy) là {nb_irr} (KTC 95% "
                                             "{nb_irr_duoi}–{nb_irr_tren})."),
         r"^conclusions?$|2.3 cau tom tat": ("Ở người tăng huyết áp điều trị ngoại trú, tin nhắn nhắc uống thuốc so với "
@@ -5794,7 +5794,7 @@ def _ho_so_bien_the(kb, rct, coh, _ky_g2, _nhom_gioi, _sd_khong_ap_dung, _tra_lo
                   "đánh giá chi phí và sự hài lòng."),
     }
     tl = dict(hs["tra_loi_G7"])
-    tl.update({r"khong dien truoc khi phan tich": ("Trong {n} người được ngẫu nhiên hoá, hiệu số tỷ lệ kiểm soát huyết "
+    tl.update({r"khong dien truoc khi phan tich": ("Trong {n} người được phân tích, hiệu số tỷ lệ kiểm soát huyết "
                                                    "áp (điện thoại − trực tiếp) là {hieu_so_phan_tram} điểm % (KTC 95% "
                                                    "{hieu_so_duoi_pt} đến {hieu_so_tren_pt}); so với biên −{bien_ni} "
                                                    "điểm %: {ni_ket_luan}."),

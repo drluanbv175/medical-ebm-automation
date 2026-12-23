@@ -2941,6 +2941,10 @@ def chay_xu_ly_ph(result: dict, data: pd.DataFrame, time_col: str, event_col: st
     return ra
 
 
+#: biến định lượng có nhiều hơn chừng này giá trị khác nhau không phải là «nhóm» của Kaplan–Meier
+KM_SO_NHOM_TOI_DA = 10
+
+
 def kaplan_meier_summary(df: pd.DataFrame, time_col: str, event_col: str,
                           group_col: str, out_path: Path = None) -> dict:
     """Kaplan-Meier median survival theo nhóm + log-rank test THẬT (lifelines) —
@@ -2952,6 +2956,10 @@ def kaplan_meier_summary(df: pd.DataFrame, time_col: str, event_col: str,
     from lifelines.statistics import logrank_test
 
     groups = sorted(df[group_col].dropna().unique())
+    if len(groups) > KM_SO_NHOM_TOI_DA and pd.api.types.is_numeric_dtype(df[group_col]):
+        # 23/12/2026: phơi nhiễm định lượng (số tháng dùng thuốc, trên 1 SD) từng ra bảng 73 «nhóm»
+        return {"groups": {}, "bo_qua": f"{group_col} là biến định lượng ({len(groups)} giá trị khác nhau) nên không "
+                                        "ước lượng Kaplan–Meier và log-rank theo từng giá trị; đọc ở mô hình Cox"}
     per_group = {}
     fitted = {}
     warnings_km: list[str] = []
@@ -4117,7 +4125,9 @@ def format_survival_text(res: dict, km: dict = None, hypothesis_interp: dict = N
     elif "adjusted" in res:
         covs = ", ".join(res.get("adjusted_covariates", [])[:4])
         lines.append(f"  Hiệu chỉnh ({covs}): {dong_cox(res['adjusted'])}")
-    if km and not km.get("error"):
+    if km and km.get("bo_qua"):
+        lines.append(f"\n  KAPLAN-MEIER: {km['bo_qua']}")
+    elif km and not km.get("error"):
         lines.append("\n  KAPLAN-MEIER:")
         for g, info in km.get("groups", {}).items():
             med = info.get("median_survival")

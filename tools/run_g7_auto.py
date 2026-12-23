@@ -815,7 +815,9 @@ def build_bias_control_block(bias_controls: list) -> str:
       chieu} — `bang_sai_lech_chot_g7`) ⇒ bảng ba cột nguồn sai lệch · biện pháp kiểm soát · chiều tác động có thể có
       (23/11/2026: trước đây bản thảo luôn in bảng khuôn chung theo thiết kế dù đề tài đã chốt sổ — «Selection bias |
       Chọn mẫu đại diện…» không phải sai lệch của đề tài; ô vắng của một mục ⇒ [CẦN] nói rõ thiếu gì);
-    - chưa chốt sổ ⇒ khuôn theo thiết kế của checkpoint G1 (BIAS_CONTROLS theo design_code, run_g1_auto.py), như cũ.
+    - chưa chốt sổ ⇒ ô [CẦN…], khuôn theo thiết kế của checkpoint G1 (BIAS_CONTROLS) chỉ là GỢI Ý trong ô (23/12/2026,
+      đọc như phản biện: bản thảo in «Làm mù người tham gia (nếu khả thi)», «tipping-point sensitivity» như việc đã làm
+      ở thử nghiệm không làm mù, không có phân tích đó — lời khai sai).
     Rỗng → [CẦN] như cũ."""
     if not bias_controls:
         return "[CẦN — liệt kê nguồn sai lệch tiềm ẩn theo thiết kế + biện pháp kiểm soát tương ứng]"
@@ -830,14 +832,25 @@ def build_bias_control_block(bias_controls: list) -> str:
                 "| Nguồn sai lệch | Biện pháp kiểm soát | Chiều tác động có thể có |\n"
                 "|---|---|---|\n"
                 f"{hang}")
-    rows = "\n".join(f"| {bias} | {control} |" for bias, control in bias_controls)
-    return (
-        "Các nguồn sai lệch tiềm ẩn theo thiết kế và biện pháp kiểm soát tương ứng "
-        "(xem thiết kế G1):  \n\n"
-        "| Nguồn sai lệch | Biện pháp kiểm soát |\n"
-        "|---|---|\n"
-        f"{rows}"
-    )
+    goi_y = "; ".join(str(x[0]) for x in bias_controls)
+    return ("[CẦN — từng nguồn sai lệch có thể có của chính nghiên cứu này và biện pháp ĐÃ làm, chốt ở "
+            f"gate_params.G1.bias_controls; gợi ý theo thiết kế: {goi_y}]")
+
+
+#: chuẩn báo cáo có mục riêng về nỗ lực xử lý sai lệch (STROBE mục 9) ⇒ bản thảo phải có đoạn này; chuẩn khác (CONSORT,
+#: STARD, TRIPOD+AI, PRISMA, SRQR) đã có mục của mình cho từng biện pháp ⇒ chỉ in khi đề tài đã chốt sổ sai lệch
+THIET_KE_CO_MUC_SAI_LECH = ("cohort", "case_control", "cross_sectional", "non_randomized")
+
+
+def muc_sai_lech_g7(bias_controls: Optional[list], design_code: str) -> list:
+    """Các dòng của Phương pháp §6b; [] khi chuẩn báo cáo không đòi và đề tài chưa chốt sổ sai lệch."""
+    da_chot = bool(bias_controls) and all(isinstance(x, dict) for x in bias_controls or [])
+    if not da_chot and design_code not in THIET_KE_CO_MUC_SAI_LECH:
+        return []
+    # VÁ 04/10/2026 (G7-10): «STROBE mục 9» chỉ đúng cho thiết kế quan sát theo STROBE — bản cũ in cho MỌI thiết kế.
+    return ["**§6b Kiểm soát sai lệch (Bias)"
+            + (" — STROBE mục 9" if design_code in ("cohort", "case_control", "cross_sectional") else "") + ":**  ",
+            build_bias_control_block(bias_controls or []), ""]
 
 
 def bang_sai_lech_chot_g7(out_dir: Path) -> list:
@@ -5718,16 +5731,17 @@ def _cite_gioi_thieu_2(pmids: list[str]) -> str:
     return " [CẦN PMID]"
 
 
-def cau_so_nguon_g7(n_sr: int, n_rct: int, n_guideline: int = 0) -> str:
+def cau_so_nguon_g7(n_sr: int, n_rct: int, n_guideline: int = 0, chu_de: str = "") -> str:
     """Câu số nguồn bằng chứng của lượt tìm G0 (22/12/2026, L29: bản thảo từng in «Hiện có 0 tổng quan hệ thống/phân tích gộp
     và 1 thử nghiệm»). Loại có số bằng 0 nói là chưa ghi nhận TRONG lượt tìm đó, không nói «không có»."""
     loai = [(n_sr, "tổng quan hệ thống hoặc phân tích gộp"), (n_rct, "thử nghiệm ngẫu nhiên có đối chứng"),
             (n_guideline, "guideline hoặc khuyến cáo")]
     co = [f"{n} {ten}" for n, ten in loai if n > 0]
     khong = [ten for n, ten in loai[:2] if n <= 0]
+    ve = f"về {_ha_dau_giua_cau(chu_de)}" if str(chu_de or "").strip() else "về chủ đề"
     if not co:
-        return "Lượt tìm tài liệu của nghiên cứu này chưa ghi nhận " + " hay ".join(khong) + " nào về chủ đề"
-    return (f"Lượt tìm tài liệu của nghiên cứu này ghi nhận {_noi_va(co)} về chủ đề"
+        return "Lượt tìm tài liệu của nghiên cứu này chưa ghi nhận " + " hay ".join(khong) + f" nào {ve}"
+    return (f"Lượt tìm tài liệu của nghiên cứu này ghi nhận {_noi_va(co)} {ve}"
             + (f", chưa ghi nhận {' hay '.join(khong)}" if khong else ""))
 
 
@@ -6211,7 +6225,8 @@ def bo_cham_cuoi_g7(t: Any) -> str:
 
 def diem_manh_tu_du_kien_g7(*, n_adjusted: int, formula_used: str, sample_size_detail: str, effect_text: str,
                             g3_n_chot: Optional[int], design_code: str, bias_controls: Optional[list],
-                            tom_tat_g6: Optional[dict], sap_tom_tat: Optional[dict]) -> list[str]:
+                            tom_tat_g6: Optional[dict], sap_tom_tat: Optional[dict],
+                            diem_manh_g6: str = "") -> list[str]:
     """Bàn luận §4 Điểm mạnh (2)–(4) dựng từ DỮ KIỆN ĐÃ CHỐT, không câu khen chung (23/11/2026 — giả lập: câu (2) mang
     ô «[CẦN bổ sung: tính đại diện quần thể…]» và nhánh không tính cỡ mẫu theo lực chỉ có ô chờ dù G3 đã chốt N; ô rơi
     về «chưa có thông tin» trong bản thảo):
@@ -6224,9 +6239,9 @@ def diem_manh_tu_du_kien_g7(*, n_adjusted: int, formula_used: str, sample_size_d
           chưa có số ⇒ không in (không phải điểm mạnh khi chưa đo).
     Tính đại diện của quần thể là NHẬN ĐỊNH sau khi có dữ liệu — không phải dữ kiện đã chốt, không để ô chờ ở đây."""
     if n_adjusted > 0:
-        cong_thuc = bo_cham_cuoi_g7(formula_used) or "công thức thống kê phù hợp"
-        hai = (f"*(2)* Cỡ mẫu được tính TRƯỚC (a priori) theo {cong_thuc}: "
-               f"{sample_size_detail}, {effect_text} — không phải cỡ mẫu tiện lợi (convenience sample).  ")
+        # 23/12/2026: câu cũ chép lại nguyên đoạn công thức của Phương pháp §5 (có bài dài hơn 150 từ)
+        hai = (f"*(2)* Cỡ mẫu được tính trước khi thu thập dữ liệu (N = {_n_nghin(n_adjusted)}, cách tính ở mục Cỡ mẫu) — "
+               "không phải cỡ mẫu tiện lợi.  ")
     elif g3_n_chot:
         hai = (f"*(2)* Cỡ mẫu chốt trước khi thu thập dữ liệu (G3): N = {n_viet(g3_n_chot)} người — "
                f"{_N_THEO_THIET_KE.get(design_code, 'xem G3')}.  ")
@@ -6242,6 +6257,7 @@ def diem_manh_tu_du_kien_g7(*, n_adjusted: int, formula_used: str, sample_size_d
             bien_phap.append(f"{_ha_chu_dau(sl.split(':')[0].strip())}: {_ha_chu_dau(bp).replace(';', ',')}")
     ba = (f"*(3)* Mỗi nguồn sai lệch tiềm ẩn xác định ở thiết kế có biện pháp kiểm soát định trước (G1, xem §6b) — "
           f"{'; '.join(bien_phap)}.  " if bien_phap else
+          f"*(3)* {diem_manh_g6}  " if diem_manh_g6 else
           "*(3)* [CẦN — điểm mạnh khác, vd kiểm soát nhiễu/thiết kế thu thập dữ liệu]  ")
     ra = [hai, ba]
     md = _thieu_du_lieu_g6(tom_tat_g6)
@@ -6725,6 +6741,82 @@ def _ha_dau(x: str) -> str:
     x = str(x or "").strip()
     dau = x.split(maxsplit=1)[0] if x else ""
     return x[0].lower() + x[1:] if (len(x) > 1 and x[0].isupper() and not any(c.isupper() for c in dau[1:])) else x
+
+
+def _ha_dau_giua_cau(x: str) -> str:
+    """`_ha_dau` cho cụm đứng giữa câu, giữ nguyên tên riêng nhiều chữ («Việt Nam», «Tuyên ngôn Helsinki» giữ khi chữ thứ
+    hai cũng viết hoa) (23/12/2026 — bản thảo in «Tuy nhiên, Thiếu…», «sử dụng thiết kế Thử nghiệm…»)."""
+    x = str(x or "").strip()
+    tu = x.split(maxsplit=2)
+    return x if len(tu) > 1 and tu[1][:1].isupper() else _ha_dau(x)
+
+
+_CHU_HOA_GIUA_CAU_RE = re.compile(r"(?<=giả thuyết rằng )(?=[A-ZÀ-ỸĐ])[^\n]+|(?<=\bTuy nhiên, )(?=[A-ZÀ-ỸĐ])[^\n]+")
+
+
+def ha_hoa_giua_cau_g7(van: str) -> str:
+    """Chữ hoa giữa câu do ghép lời khai vào khung câu, kể cả lời người viết điền sau lúc sinh khung."""
+    return _CHU_HOA_GIUA_CAU_RE.sub(lambda m: _ha_dau_giua_cau(m[0]) + m[0][len(m[0].rstrip()):], van)
+
+
+_HAN_CHE_RE = re.compile(r"(?:^|(?<=[.;]\s)|(?<=\n))\*{0,2}Hạn chế\*{0,2}\s*:\*{0,2}\s*")
+_DIEM_MANH_RE = re.compile(r"^\*{0,2}Điểm mạnh\*{0,2}\s*:\*{0,2}\s*")
+
+
+def ban_luan_tu_dien_giai_g7(out_dir: Path, study: str) -> dict:
+    """Bốn đoạn Bàn luận từ bản diễn giải G6.5 `G6_DIEN_GIAI_<mã>.md` — cùng tệp mà cổng G6 chấm: phát hiện chính (mục 2),
+    đối chiếu y văn (mục 3), điểm mạnh và hạn chế (mục 4, tách hai phần), hàm ý (mục 5).
+
+    23/12/2026 (đọc như phản biện): bản thảo hỏi lại từng đoạn đã viết ở G6.5, nên phần Đối chiếu có ba câu «Đối chiếu
+    chi tiết ở đoạn so sánh…» rỗng và Hạn chế mở đầu bằng «Điểm mạnh:». Mục còn ô [CẦN…] hoặc vắng ⇒ không trả (khung
+    giữ ô chờ như cũ)."""
+    import dien_giai_ket_qua as DG  # noqa: PLC0415
+
+    try:
+        van = (Path(out_dir) / DG.TEN_TEP.format(study=study)).read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError):
+        return {}
+    ra: dict = {}
+
+    def _lay(k: int) -> str:
+        m = DG._muc(van, DG.MUC[k])[len(DG.MUC[k]):]
+        dong = [re.sub(r"^#+\s+(.*)$", r"*\1*", d) for d in m.splitlines()
+                if d.strip() != "---" and not re.fullmatch(r"[*_ ]*Cần bác sĩ kiểm chứng\.?[*_ ]*", d.strip())]
+        m = "\n".join(dong).strip()
+        return "" if "[CẦN" in m else m
+
+    ra["phat_hien"], ra["doi_chieu"], ra["ham_y"] = _lay(1), _lay(2), _lay(4)
+    muc_4 = _lay(3)
+    m = _HAN_CHE_RE.search(muc_4)
+    if m:
+        ra["diem_manh"], ra["han_che"] = (x[:1].upper() + x[1:] for x in (
+            _DIEM_MANH_RE.sub("", muc_4[:m.start()].strip()), muc_4[m.end():].strip()))
+    return {k: v for k, v in ra.items() if v}
+
+
+def so_nguoi_tom_tat_g7(out_dir: Path, study: str, design_code: str, kq6: Optional[dict], don_vi: Optional[str]) -> str:
+    """Số người cho dòng «Đối tượng» của Tóm tắt sau khi có kết quả: số phân bổ ngẫu nhiên từ sổ sàng lọc đã kiểm, số đưa
+    vào phân tích từ G6. 23/12/2026: dòng này từng ghi «N kế hoạch = 708» dù nghiên cứu đã phân bổ 769 và phân tích 708."""
+    n = (kq6 or {}).get("n_total_txt")
+    if not (kq6 or {}).get("da_dung") or not re.fullmatch(r"\d[\d.]*", str(n or "")):
+        return ""
+    phan_bo = so_phan_bo_ngau_nhien_g7(out_dir, study) if design_code == "rct" else {}
+    dv = _don_vi_luong_g7(out_dir, don_vi) or "người"
+    n = n_viet(int(str(n).replace(".", "")))
+    return (f"{n_viet(phan_bo['tong'])} người được phân bổ ngẫu nhiên, " if phan_bo else "") + f"{n} {dv} được phân tích"
+
+
+def so_phan_bo_ngau_nhien_g7(out_dir: Path, study: str) -> dict:
+    """{«tong»: số người được phân bổ ngẫu nhiên, «nhanh»: [số từng nhánh]} theo sổ sàng lọc; {} khi không có sổ dùng được,
+    số đã che, hoặc biến thể không ngẫu nhiên hoá TỪNG NGƯỜI (cụm, bậc thang: câu phân bổ khác khuôn)."""
+    k = doc_so_do_luong_g7(out_dir, study)
+    if not k or _cau_phan_bo_luong_g7(out_dir) != "được phân bổ ngẫu nhiên":
+        return {}
+    chung = [b for b in k["nhanh"].get("", []) if b["loai"] == "chinh"]
+    nhanh = [next((b["n"] for b in ds if b["loai"] == "chinh"), None) for t, ds in k["nhanh"].items() if t]
+    if not chung or not nhanh or not all(type(x) is int for x in [chung[-1]["n"], *nhanh]):
+        return {}
+    return {"tong": chung[-1]["n"], "nhanh": nhanh} if sum(nhanh) == chung[-1]["n"] else {}
 
 
 # ── 22/11/2026 (K18, CONSORT 2025 mục 3, 4, 8, 10, 21a, 23a, 24b) ─────────────────────────────────────────────────────
@@ -9505,6 +9597,8 @@ def generate_manuscript(
     tom_tat_tong_quan: Optional[list] = None,  # 22/11/2026: PRISMA 2020 for Abstracts A4/A6/A11 (`_tom_tat_tong_quan_g7`)
     khoi_tuyen_chon: Optional[list] = None,  # 22/11/2026: §1 Tuyển chọn từ sổ sàng lọc đã kiểm (`khoi_tuyen_chon_g7`)
     boi_canh_vn: Optional[str] = None,
+    ban_luan: Optional[dict] = None,  # 23/12/2026: Bàn luận từ bản diễn giải G6.5 (`ban_luan_tu_dien_giai_g7`)
+    so_nguoi_tham_gia: str = "",  # 23/12/2026: số người thật cho Tóm tắt (`so_nguoi_tom_tat_g7`)
     hon_hop_cau: Optional[str] = None,
     khoi_chuan: Optional[dict] = None,  # 22/11/2026 chiều: RECORD/STARD/TRIPOD+AI/PRISMA theo thiết kế (`khoi_chuan_bao_cao_g7`)
     khong_bu_that_lac: bool = False,  # 22/12/2026: G3 chốt dropout = 0 kèm nguồn (`khong_bu_that_lac_g3`)
@@ -9711,6 +9805,7 @@ def generate_manuscript(
     # «Dữ liệu thiếu: multiple imputation», «α … 95%CI» cho định tính, «N kế hoạch = 0» — ô chờ rơi về «chưa có thông
     # tin». Quyết bằng THIẾT KẾ và dữ kiện G1.
     khung_dt = khung_theo_thiet_ke_g7(design_code, ket_cuc_phu_g1, sap_tom_tat)
+    bl = ban_luan or {}
 
     # ── Chuẩn bị snippet cho Discussion §2 (đối chiếu y văn) ──
     lit_compare_lines = []
@@ -9936,8 +10031,9 @@ def generate_manuscript(
         "",
         "> **Lưu ý:** Mục Results và Conclusions trong tóm tắt **chỉ điền sau khi có kết quả thật.**",
         "",
-        f"**Background:** {_chu_de_lam_sang_g7(topic)} là vấn đề lâm sàng quan trọng. "
-        f"{cau_so_nguon_g7(n_sr, n_rct)}{cite_intro_1}. Tuy nhiên, {gaps_text}.  ",
+        # 23/12/2026: bỏ câu khuôn «… là vấn đề lâm sàng quan trọng» — phản biện coi là câu không có thông tin
+        f"**Background:** {cau_so_nguon_g7(n_sr, n_rct, chu_de=_chu_de_lam_sang_g7(topic))}{cite_intro_1}. "
+        f"Tuy nhiên, {_ha_dau_giua_cau(gaps_text)}.  ",
         "",
         "**Objective:** [CẦN — câu hỏi PICO chính một câu]  ",
         "",
@@ -9945,7 +10041,8 @@ def generate_manuscript(
         "",
         "**Setting:** [CẦN — đơn vị/bệnh viện, tỉnh/thành, thời gian nghiên cứu]  ",
         "",
-        "**Participants:** " + (f"N kế hoạch = {n_viet(n_ke_hoach)}; " if n_ke_hoach else "")
+        "**Participants:** " + (f"{so_nguoi_tham_gia}; " if so_nguoi_tham_gia
+                                else f"N kế hoạch = {n_viet(n_ke_hoach)}; " if n_ke_hoach else "")
         + "[CẦN tiêu chí nhận: …]; [CẦN tiêu chí loại: …]  ",
         "",
         *([f"**Intervention/Exposure:** {exposure_compact}  ", ""] if khung_dt["co_dong_can_thiep"] else []),
@@ -9969,9 +10066,8 @@ def generate_manuscript(
         "## I. GIỚI THIỆU  *(ước tính: ~350 từ | Tự điền: ~70%)*",
         "",
         "**§1 Bối cảnh và gánh nặng bệnh:**  ",
-        f"{topic} là vấn đề y tế có tầm quan trọng đáng kể. "
-        f"{cau_so_nguon_g7(n_sr, n_rct, n_guideline)}{cite_intro_1}. "
-        + "[CẦN bổ sung: dịch tễ học/tỷ lệ mắc/gánh nặng kinh tế tại Việt Nam].  ",
+        "[CẦN bổ sung: dịch tễ học/tỷ lệ mắc/gánh nặng kinh tế tại Việt Nam]. "
+        f"{cau_so_nguon_g7(n_sr, n_rct, n_guideline, chu_de=_chu_de_lam_sang_g7(topic))}{cite_intro_1}.  ",
         "",
         "**§2 Khoảng trống nghiên cứu:**  ",
         f"Mặc dù có bằng chứng đáng kể trên thế giới{cite_intro_2}, "
@@ -9981,7 +10077,7 @@ def generate_manuscript(
            "(quần thể Việt Nam, hệ thống y tế, gene/lối sống đặc thù…)].  "),
         "",
         "**§3 Mục tiêu và giả thuyết:**  ",
-        f"Nghiên cứu này sử dụng thiết kế {design_primary} nhằm [CẦN câu hỏi PICO chính]. " + (
+        f"Nghiên cứu này sử dụng thiết kế {_ha_dau_giua_cau(design_primary)} nhằm [CẦN câu hỏi PICO chính]. " + (
             cau_gia_thuyet or "Chúng tôi giả thuyết rằng [CẦN nêu chiều hướng kỳ vọng của mối liên quan/hiệu quả].")
         + "  ",
         # 22/11/2026 (CONSORT 2025 mục 7: mục tiêu cụ thể về CẢ lợi ích và tác hại): thử nghiệm có tổn hại định trước ở
@@ -10055,11 +10151,7 @@ def generate_manuscript(
         *(_kc.get("phuong_phap") or []),
         "",
         *(_kt.get("phuong_phap") or []),
-        # VÁ 04/10/2026 (G7-10): «STROBE mục 9» chỉ đúng cho thiết kế quan sát theo STROBE — bản cũ in cho MỌI thiết kế.
-        "**§6b Kiểm soát sai lệch (Bias)"
-        + (" — STROBE mục 9" if design_code in ("cohort", "case_control", "cross_sectional") else "") + ":**  ",
-        build_bias_control_block(bias_controls or []),
-        "",
+        *muc_sai_lech_g7(bias_controls, design_code),
         "**§7 Đạo đức và đăng ký:**  ",
         # ★ VÁ 2026-07-28 — ĐÂY LÀ ĐOẠN NGUY HIỂM NHẤT CỦA BẢN THẢO.
         # Câu cũ khẳng định TRẦN ba việc: "Nghiên cứu ĐƯỢC Hội đồng Đạo đức phê
@@ -10100,11 +10192,12 @@ def generate_manuscript(
         "## IV. BÀN LUẬN  *(ước tính: ~800 từ | Tự điền: ~30%)*",
         "",
         "**§1 Tóm tắt phát hiện chính:**  ",
-        "[CẦN KẾT QUẢ THẬT — điền sau khi có Section III hoàn chỉnh]  ",
-        "*(Bắt đầu bằng: 'Trong nghiên cứu [loại thiết kế] gồm N=[kết quả thật] người tham gia...')*",
+        *([bl["phat_hien"] + "  "] if bl.get("phat_hien") else [
+            "[CẦN KẾT QUẢ THẬT — điền sau khi có Section III hoàn chỉnh]  ",
+            "*(Bắt đầu bằng: 'Trong nghiên cứu [loại thiết kế] gồm N=[kết quả thật] người tham gia...')*"]),
         "",
         "**§2 Đối chiếu với y văn (Literature context):**  ",
-        lit_compare_block + "  ",
+        (bl.get("doi_chieu") or lit_compare_block) + "  ",
         "",
         "**§3 Giải thích cơ chế (Mechanistic interpretation):**  ",
         "[CẦN — giải thích sinh học/lâm sàng cho phát hiện sau khi có kết quả thật]  ",
@@ -10116,7 +10209,7 @@ def generate_manuscript(
         # branching đúng theo n_adjusted. Một đề tài G4 còn PENDING (chưa
         # khóa SAP) vẫn tự nhận đã kiểm soát sai lệch phân tích sau dữ liệu.
         (
-            f"*(1)* Thiết kế {design_primary} với SAP khóa trước khi xem dữ liệu "
+            f"*(1)* Thiết kế {_ha_dau_giua_cau(design_primary)} với SAP khóa trước khi xem dữ liệu "
             f"(G4, khóa {g4_lock_date}) giảm thiểu sai lệch phân tích sau dữ liệu.  "
             if g4_status == "LOCKED" and g4_lock_date
             else f"*(1)* [CẦN — SAP CHƯA khóa (G4 hiện {g4_status}); KHÔNG viết "
@@ -10126,18 +10219,19 @@ def generate_manuscript(
         *diem_manh_tu_du_kien_g7(
             n_adjusted=n_adjusted, formula_used=formula_used, sample_size_detail=sample_size_detail,
             effect_text=effect_text, g3_n_chot=g3_n_chot, design_code=design_code, bias_controls=bias_controls,
-            tom_tat_g6=(kq6 or {}).get("tom_tat_g6"), sap_tom_tat=sap_tom_tat),
+            tom_tat_g6=(kq6 or {}).get("tom_tat_g6"), sap_tom_tat=sap_tom_tat, diem_manh_g6=bl.get("diem_manh")),
         "",
         "**§5 Hạn chế (Limitations):**  ",
-        "[CẦN — liệt kê hạn chế cụ thể của thiết kế và thực hiện nghiên cứu này.  ",
-        f"Ví dụ với {design_primary}: "
-        + ("thiếu ngẫu nhiên hóa có thể có confounding chưa đo được; " if "cohort" in design_code else "")
-        + ("cỡ mẫu có thể không đủ cho subgroup nhỏ; " if n_adjusted < 500 else "")
-        + "LTFU có thể không ngẫu nhiên; dữ liệu tự báo cáo có recall bias...]  ",
+        *([bl["han_che"] + "  "] if bl.get("han_che") else [
+            "[CẦN — liệt kê hạn chế cụ thể của thiết kế và thực hiện nghiên cứu này.  ",
+            f"Ví dụ với {design_primary}: "
+            + ("thiếu ngẫu nhiên hóa có thể có confounding chưa đo được; " if "cohort" in design_code else "")
+            + ("cỡ mẫu có thể không đủ cho subgroup nhỏ; " if n_adjusted < 500 else "")
+            + "LTFU có thể không ngẫu nhiên; dữ liệu tự báo cáo có recall bias...]  "]),
         *(_kt.get("ban_luan_han_che") or []),
         "",
         "**§6 Ý nghĩa lâm sàng và chính sách (Implications):**  ",
-        "[CẦN — tác động với thực hành lâm sàng + khuyến cáo + hướng nghiên cứu tiếp theo]  ",
+        (bl.get("ham_y") or "[CẦN — tác động với thực hành lâm sàng + khuyến cáo + hướng nghiên cứu tiếp theo]") + "  ",
         *(_kt.get("ban_luan_ap_dung") or []),
         "",
         "---",
@@ -11256,6 +11350,8 @@ def main() -> None:
              + khoi_so_sanh_chinh_giai_thua_g7(k) + khoi_dinh_kieu_gen_g7(k))(doc_so_do_luong_g7(out_dir, study)),
             out_dir),
         boi_canh_vn=_boi_canh_vn(out_dir),
+        ban_luan=ban_luan_tu_dien_giai_g7(out_dir, study) if ket_qua_g6.get("da_dung") else None,
+        so_nguoi_tham_gia=so_nguoi_tom_tat_g7(out_dir, study, design_code, ket_qua_g6, don_vi_tuyen_chon_g7(g3)[0]),
         hon_hop_cau=_hon_hop_g7(out_dir),
         g3_n_chot=g3.get("confirmed_n"),
         ket_cuc_phu_g1=(lambda v: v if isinstance(v, list) else None)(_g1_g2_g7(out_dir)[0].get("secondary_outcomes")),
@@ -11287,7 +11383,7 @@ def main() -> None:
     manuscript, da_lap_g7 = lap_o_da_chot_g7(manuscript, out_dir, study)
     manuscript = thoi_gian_thu_thap_g7(manuscript, out_dir)
     manuscript = ha_chu_nhan_manh_g7(bo_dau_vet_noi_bo_g7(manuscript))
-    manuscript = gop_canh_bao_lap_g7(don_dau_cau_g7(manuscript))
+    manuscript = gop_canh_bao_lap_g7(ha_hoa_giua_cau_g7(don_dau_cau_g7(manuscript)))
     manuscript, pmid_chua_co_g7 = bo_sung_tltk_g7(manuscript, out_dir, study)
     # 23/12/2026: quy tắc công bố «ô có dưới k người» của SAP — che SAU mọi bước sửa chữ, TRƯỚC bảng kiểm K18 và Word
     manuscript, dong_che = che_o_nho_g7(manuscript, out_dir, study)

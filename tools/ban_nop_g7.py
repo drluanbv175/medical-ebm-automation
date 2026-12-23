@@ -1,0 +1,491 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""ban_nop_g7.py — BẢN SẠCH gửi tạp chí của bản thảo G7 và tệp Word đi kèm.
+
+Vì sao (23/12/2026, đọc sản phẩm giả lập như một phản biện của tạp chí): tệp Word `G7_A8_MANUSCRIPT_<mã>.docx` chỉ được
+dựng một lần lúc sinh khung, nên khi bản .md đã viết xong thì Word vẫn là bản nháp đầy ô [CẦN…] — đúng tệp người dùng mở
+để gửi tạp chí. Bản .md là bản TRUY NGUYÊN (mang tên tệp G6, mã phân tích, PMID để cổng đối chiếu từng số), không phải
+bản cho phản biện đọc.
+
+Công cụ này dựng bản sạch từ .md (KHÔNG sửa .md, KHÔNG đổi số liệu hay nội dung khoa học):
+- bỏ tên tệp máy, mã phân tích, mã cổng, tên biến máy; mã nhóm đổi thành tên nhóm của từ điển G5;
+- PMID trong thân đổi thành số tham khảo; danh mục đánh số theo thứ tự xuất hiện, tài liệu không được dẫn thì không in
+  (khuyến cáo ICMJE về tài liệu tham khảo) và được liệt kê để người viết biết;
+- nhãn tóm tắt và tiêu đề mục bằng tiếng Việt;
+- chi tiết phân nhóm, độ nhạy và hình phụ chuyển sang «Kết quả bổ sung»; phần chính giữ bảng tổng hợp của bản diễn giải
+  G6 (mỗi ước lượng một dòng, kèm khoảng tin cậy).
+Con số chỉ đổi cách trình bày khoảng («-0,31–-0,01» thành «-0,31 đến -0,01»); `so_mat` liệt kê số nào của bản .md không
+còn trong bản sạch để cổng G7 chặn.
+
+Dùng (chạy sau `go_khung_ban_thao_g7.py --ap-dung`, lệnh đó tự gọi):
+  python3 tools/ban_nop_g7.py --study <mã> [--ghi]
+Mã thoát: 0 Word khớp bản .md (hoặc vừa ghi) · 1 Word chưa khớp · 2 không thấy bản thảo.
+Cần bác sĩ kiểm chứng.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import re
+import sys
+import zipfile
+from pathlib import Path
+from typing import Any, Dict, List, Mapping, Optional, Tuple
+
+for _s in (sys.stdout, sys.stderr):
+    try:
+        _s.reconfigure(encoding="utf-8")
+    except (AttributeError, ValueError):
+        pass
+
+TOOLS = Path(__file__).resolve().parent
+BASE = TOOLS.parent
+if str(TOOLS) not in sys.path:
+    sys.path.insert(0, str(TOOLS))
+
+NHAN_TOM_TAT = {
+    "Background": "Đặt vấn đề", "Objective": "Mục tiêu", "Design": "Thiết kế", "Setting": "Địa điểm và thời gian",
+    "Participants": "Đối tượng", "Intervention/Exposure": "Can thiệp/phơi nhiễm", "Outcomes": "Kết cục",
+    "Results": "Kết quả", "Conclusions": "Kết luận", "Registration": "Đăng ký", "Keywords": "Từ khoá",
+    "Eligibility criteria": "Tiêu chuẩn chọn", "Information sources": "Nguồn thông tin", "Funding": "Tài trợ",
+}
+#: tên mô hình của tóm tắt G6 → cách gọi trong bài báo
+TEN_MO_HINH = {
+    "logistic": "hồi quy logistic", "logistic_mi": "hồi quy logistic sau gán đa trị",
+    "poisson_robust_hc0": "hồi quy Poisson với sai số chuẩn vững",
+    "poisson_hc0_mi": "hồi quy Poisson với sai số chuẩn vững sau gán đa trị",
+    "poisson_cluster_mi": "hồi quy Poisson với sai số chuẩn vững theo cụm sau gán đa trị",
+    "linear": "hồi quy tuyến tính", "linear_mi": "hồi quy tuyến tính sau gán đa trị", "cox": "hồi quy Cox",
+}
+_CHEP_TU = re.compile(r"^\*[^*]*\bchép (?:nguyên văn )?từ (?:chỉ mục|tóm tắt|sổ)[^*]*\*\s*$")
+_DONG_MAY = re.compile(r"^\*(?:Số liệu đã vẽ:|Bảng 1 gồm đúng các biến nền G6|Bảng kiểm chấm lại tự động)|"
+                       r"^Định dạng theo hướng dẫn tác giả:|^Cần bác sĩ kiểm chứng\.?\s*$")
+_TIEU_DE_PT = re.compile(r"^\*\*`([A-Za-z0-9_]+)`\*\*(?: \(SAP §[^)]*\))? — (.+?) — `G6_[^`]+`(?:, n = ([\d.]+))?\s*$")
+_MUC_DAM = re.compile(r"^(\*\*)§\d+[a-z]?\s+")
+_NGOAC_ANH = re.compile(r" \((?:Literature context|Mechanistic interpretation|Strengths|Limitations|Implications|Bias|"
+                        r"COI|Vancouver format|SAP)\)")
+_XOA = (
+    re.compile(r"\s*\(G\d+(?:, xem §\d+[a-z]?)?\)"),
+    re.compile(r"\s*\((?:xem )?§\d+[a-z]?\)"),
+    re.compile(r"\s*\(G6 tự sinh[^)]*\)"),
+    re.compile(r"\s*\(xem (?:thiết kế G1|Phụ lục[^)]*)\)"),
+    re.compile(r"\s*\(chi tiết xem [^)]*checkpoint\)"),
+    re.compile(r"\s*\(SAP(?: đã khoá)? §\d+[a-z]?(?:[^()]*)?\)"),
+)
+_PMID_NGOAC = re.compile(r"\s*\(\s*PMID:?\s*\d{6,9}(?:\s*[;,]\s*(?:PMID:?\s*)?\d{6,9})*\s*\)")
+_PMID_LE = re.compile(r"[,;]?\s*\bPMID:?\s*(\d{6,9})\b")
+_TLTK_DONG = re.compile(r"^\[(\d+)\]\s+(.*)$")
+_TRICH = re.compile(r"\[(\d+(?:\s*[,–-]\s*\d+)*)\]")
+_KHOANG_AM = re.compile(r"(-\d[\d.]*(?:,\d+)?)–(-?\d[\d.]*(?:,\d+)?)|(\d[\d.]*(?:,\d+)?)–(-\d[\d.]*(?:,\d+)?)")
+#: câu chỉ có ích cho người vận hành hệ, không phải nội dung khoa học của bài
+_CAU_NOI_BO = (
+    re.compile(r"\s*Công thức của mã thiết kế chuỗi [^.]*?— chỉ để đối chiếu, không dùng cho thiết kế này[.,]?"),
+    re.compile(r" qua công cụ phân tích của hệ thống"),
+    re.compile(r"\s*(?<=[.;]) ?Biến `[^`]+`;?(?=\s|$)"),
+    re.compile(r" \(nhãn từ từ điển G5\)"),
+    re.compile(r"(?<=\d) — G6(?=\))"),
+)
+_SO = re.compile(r"\d[\d.]*(?:,\d+)?")
+MUC_PHU = re.compile(r"^\*\*(?:§\d+[a-z]?\s+)?(?:Phân nhóm tiền định|Phân tích nhạy cảm|Phân tích độ nhạy)")
+TIEU_DE_BO_SUNG = "## KẾT QUẢ BỔ SUNG"
+TIEU_DE_TLTK = "## TÀI LIỆU THAM KHẢO"
+#: số hình giữ ở phần chính: sơ đồ luồng và hình của phân tích chính
+SO_HINH_CHINH = 2
+
+
+def _viet_so_khoang(t: str) -> str:
+    return _KHOANG_AM.sub(lambda m: f"{m[1] or m[3]} đến {m[2] or m[4]}", t)
+
+
+def _doi_khoi_ten_may(d: str, nhan: Mapping[str, Any], nhom: Mapping[str, str]) -> str:
+    """Tên biến, mã nhóm, mã mô hình trong một dòng → chữ của người đọc."""
+    def _nhan(b: str) -> str:
+        goc, _, ma = b.partition("___")  # ô chọn nhiều của REDCap: <biến>___<mã>
+        v = nhan.get(goc)
+        ten = str((v or {}).get("nhan") if isinstance(v, dict) else v or "").strip()
+        chon = str(((v or {}).get("ma") or {}).get(ma) or "").strip() if ma and isinstance(v, dict) else ""
+        return f"{ten}: {chon}" if ten and chon else ten
+
+    def _nhan_thuong(b: str) -> str:
+        t = (_nhan(b) or b).split(" (")[0]
+        return t[:1].lower() + t[1:] if t[1:2].islower() else t
+
+    d = re.sub(r"^(- )`[A-Za-z0-9_]+` — ", r"\1", d)
+    d = re.sub(r"\s*\((?:G6|G5)(?:, `[^`]+`)+\)", "", d)
+    d = re.sub(r"\((?:G6|G5)(?:, `[^`]+`)+;\s*", "(", d)
+    d = re.sub(r"\s*— mô hình `([A-Za-z0-9_]+)`(, n = [\d.]+)?",
+               lambda m: f" — {TEN_MO_HINH.get(m[1], m[1].replace('_', ' '))}{m[2] or ''}", d)
+    if nhom:
+        d = re.sub(r"\((\S+) so với (\S+)\)",
+                   lambda m: f"({nhom[m[1]]} so với {nhom[m[2]]})" if m[1] in nhom and m[2] in nhom else m[0], d)
+        d = re.sub(r"\b([Nn])hóm `?([^\s`|():;,]+)`?(?=[\s(:;,|)]|$)",
+                   lambda m: (f"{m[1]}hóm {nhom[m[2]]}" if m[2] in nhom else m[0]), d)
+        d = re.sub(r"`([^`]+)`", lambda m: f"nhóm {nhom[m[1]]}" if m[1] in nhom else m[0], d)
+    d = re.sub(r"`([A-Za-z][A-Za-z0-9_]*)`", lambda m: _nhan(m[1]) or TEN_MO_HINH.get(m[1]) or m[1], d)
+    d = re.sub(r"((?:hiệp biến|biến định trước:?|định trước:?) )((?:[^\s,;.()|]+, )*[^\s,;.()|]+)(?=[ .;,(]|$)",
+               lambda m: m[1] + ", ".join(_nhan_thuong(x) for x in m[2].split(", "))
+               if all(_nhan(x) for x in m[2].split(", ")) else m[0], d)
+    d = re.sub(r"\b[a-z0-9]+(?:_[a-z0-9]+)+\b(?!\.[a-z])", lambda m: _nhan(m[0]) or m[0], d) if "](" not in d else d
+    d = re.sub(r"`([^`]*)`", r"\1", d)  # còn trong dấu mã là chữ thường của bài, vd tên nhóm «Toàn bộ»
+    return d.replace("Nhóm phơi nhiễm Nhóm", "Nhóm").replace("nhóm Nhóm", "nhóm").replace("Nhóm Nhóm", "Nhóm")
+
+
+def _lam_sach_dong(d: str, nhan: Mapping[str, Any], nhom: Mapping[str, str]) -> Optional[str]:
+    """Một dòng của bản sạch; None = bỏ dòng chỉ dành cho máy đối chiếu."""
+    if _CHEP_TU.match(d) or _DONG_MAY.match(d):
+        return None
+    for mau in _CAU_NOI_BO:
+        d = mau.sub("", d)
+    m = _TIEU_DE_PT.match(d)
+    if m:
+        return f"**{_doi_khoi_ten_may(m[2], nhan, nhom)}**" + (f" (n = {m[3]})" if m[3] else "")
+    if d.startswith("**") and _MUC_DAM.match(d):
+        d = _MUC_DAM.sub(r"\1", d)
+    if d.startswith(("**", "#", "*")):
+        d = _NGOAC_ANH.sub("", d)
+        d = re.sub(r"^(\*\*(?:Đặc điểm nền|Kết cục chính|Kết cục phụ)) — Bảng \d(?=:?\*\*)", r"\1", d)
+        d = re.sub(r"^(\*\*Tuyển chọn) — \w[\w+ ]*flow diagram(?: \([^)]*\))?(?=:?\*\*)", r"\1 người tham gia", d)
+    t = re.match(r"^\*\*([A-Za-z/ ]+):\*\*", d)
+    if t and t[1] in NHAN_TOM_TAT:
+        d = f"**{NHAN_TOM_TAT[t[1]]}:**" + d[t.end():]
+    d = _doi_khoi_ten_may(d, nhan, nhom)
+    for mau in _XOA:
+        d = mau.sub("", d)
+    d = re.sub(r"^Phân tích(?: \(G6\))?: N = ", "Số người được phân tích: ", d)
+    d = re.sub(r"^Cỡ mẫu kế hoạch(?: \(G3\))?: N = ", "Cỡ mẫu kế hoạch: ", d)
+    d = re.sub(r"^Số người theo nhóm(?: \(G6\))?:", "Số người theo nhóm:", d)
+    d = re.sub(r"\btheo SAP §\d+[a-z]?", "theo kế hoạch phân tích", d)
+    d = re.sub(r"\bSAP §\d+[a-z]?", "kế hoạch phân tích", d)
+    d = d.replace("ước tính theo G3", "ước tính ở bước tính cỡ mẫu").replace("(K18)", "").replace("K18: ", "")
+    d = re.sub(r"\btheo tính toán G3\b", "theo tính toán trước", d).replace("ở bảng G6", "ở bảng kết quả")
+    d = re.sub(r"(?<=Cỡ mẫu chốt trước khi thu thập dữ liệu) \(G3\)", "", d)
+    d = d.replace(" | trạng thái do K18 chấm trên bản thảo", "")
+    d = re.sub(r"\bp = ([<>])\s*", r"p \1 ", d)
+    d = re.sub(r"\b95% CI\b", "KTC 95%", d)
+    return _viet_so_khoang(d)
+
+
+def _nhom_cua(out_dir: Path, nhan: Mapping[str, Any]) -> Dict[str, str]:
+    """{mã nhóm → tên nhóm viết thường} của phân tích chính (đặc tả G6 + từ điển G5)."""
+    try:
+        tom = json.loads((Path(out_dir) / "G6_analysis_summary.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    dt = tom.get("dac_ta_phan_tich") if isinstance(tom, dict) else None
+    dt = dt if isinstance(dt, dict) else {}
+    bien = next((str(dt[k]) for k in ("group", "nhom", "bien_nhom", "phoi_nhiem") if isinstance(dt.get(k), str)), "")
+    ma = (nhan.get(bien) or {}).get("ma") if isinstance(nhan.get(bien), dict) else None
+    ra: Dict[str, str] = {}
+    for k, v in (ma or {}).items():
+        ten = str(v).strip()
+        if ten:
+            ten = ten[:1].lower() + ten[1:] if ten[1:2].islower() else ten
+            ra[str(k)] = ra[f"{k}.0"] = ten
+    return ra
+
+
+def _danh_so_lai(van: str) -> Tuple[str, List[str]]:
+    """PMID trong thân → số tham khảo; đánh số lại theo thứ tự xuất hiện. Trả (văn bản, tài liệu không được dẫn)."""
+    dau = van.find(TIEU_DE_TLTK)
+    if dau < 0:
+        return van, []
+    het = van.find("\n## ", dau + 5)
+    het = len(van) if het < 0 else het
+    than, muc, sau = van[:dau], van[dau:het], van[het:]
+    dong = {}
+    pmid = {}
+    for x in muc.splitlines():
+        m = _TLTK_DONG.match(x.strip())
+        if m:
+            dong[int(m[1])] = m[2]
+            p = re.search(r"PMID:?\s*(\d{6,9})", m[2])
+            if p:
+                pmid[p[1]] = int(m[1])
+    if not dong:
+        return van, []
+
+    def _ngoac(m: "re.Match[str]") -> str:
+        so = [pmid.get(x) for x in re.findall(r"\d{6,9}", m[0])]
+        return "".join(f"[{x}]" for x in so) if so and all(so) else m[0]
+
+    def _le(m: "re.Match[str]") -> str:
+        return f"[{pmid[m[1]]}]" if m[1] in pmid else m[0]
+
+    def _doi_pmid(t: str) -> str:
+        t = re.sub(r"(\[\d+\]) \(PMID:?\s*\d{6,9}, năm (\d{4})\)", r"\1 (\2)", t)
+        return re.sub(r"(\[\d+\])(?:\s*\1)+", r"\1", _PMID_LE.sub(_le, _PMID_NGOAC.sub(_ngoac, t)))
+
+    than, sau = _doi_pmid(than), _doi_pmid(sau)
+    thu_tu: List[int] = []
+
+    def _tach(chu: str) -> List[int]:
+        ra: List[int] = []
+        for ph in re.split(r"\s*,\s*", chu):
+            k = re.split(r"\s*[–-]\s*", ph)
+            ra += list(range(int(k[0]), int(k[-1]) + 1)) if len(k) > 1 and int(k[-1]) - int(k[0]) < 50 else [int(k[0])]
+        return ra
+
+    for m in _TRICH.finditer(than + sau):
+        for n in _tach(m[1]):
+            if n in dong and n not in thu_tu:
+                thu_tu.append(n)
+    if not thu_tu:
+        return van, []
+    moi = {n: i for i, n in enumerate(thu_tu, 1)}
+
+    def _so(m: "re.Match[str]") -> str:
+        ds = _tach(m[1])
+        return "".join(f"[{moi[n]}]" for n in ds) if all(n in moi for n in ds) else m[0]
+
+    than, sau = _TRICH.sub(_so, than), _TRICH.sub(_so, sau)
+    ds = "\n".join(f"[{moi[n]}] {dong[n]}" for n in thu_tu)
+    bo = [f"[{n}] {dong[n][:90]}" for n in dong if n not in moi]
+    return than + f"{TIEU_DE_TLTK}\n\n{ds}\n" + sau, bo
+
+
+def _bang_dien_giai(out_dir: Path, study: str) -> List[str]:
+    """Bảng tổng hợp ước lượng (bảng đầu của `G6_DIEN_GIAI`), bỏ cột nguồn tệp; không có ⇒ []."""
+    try:
+        van = (Path(out_dir) / f"G6_DIEN_GIAI_{study}.md").read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError):
+        return []
+    khoi: List[str] = []
+    for d in van.splitlines():
+        if d.startswith("|"):
+            khoi.append(d)
+        elif khoi:
+            break
+    if len(khoi) < 3:
+        return []
+    cot = [c.strip().casefold() for c in khoi[0].strip().strip("|").split("|")]
+    if not any("khoảng tin cậy" in c or "ktc" in c or "ci" in c for c in cot):
+        return []
+    giu = [i for i, c in enumerate(cot) if not c.startswith("nguồn")]
+
+    def _o(d: str) -> List[str]:
+        o = [c.strip() for c in d.strip().strip("|").split("|")]
+        return [o[i] if i < len(o) else "" for i in giu]
+
+    return [f"| {' | '.join(_o(khoi[0]))} |", "|" + "---|" * len(giu)] + [f"| {' | '.join(_o(d))} |" for d in khoi[2:]]
+
+
+def _tach_phan(van: str) -> List[Tuple[str, List[str]]]:
+    """[(tiêu đề «## …», các dòng)] — phần đầu trước «##» mang tiêu đề ''."""
+    ra: List[Tuple[str, List[str]]] = [("", [])]
+    for d in van.splitlines():
+        if d.startswith("## "):
+            ra.append((d, []))
+        else:
+            ra[-1][1].append(d)
+    return ra
+
+
+def _rut_ket_qua(dong: List[str], bang: List[str]) -> Tuple[List[str], List[str]]:
+    """(phần Kết quả gọn, phần chuyển sang Kết quả bổ sung): chi tiết phân nhóm và độ nhạy, hình từ thứ ba."""
+    chinh: List[str] = []
+    phu: List[str] = []
+    khoi: List[List[str]] = [[]]
+    for d in dong:
+        if d.startswith("**") and re.match(r"^\*\*[^*`]+:?\*\*\s*$", d) and not d.startswith("**Hình"):
+            khoi.append([])
+        khoi[-1].append(d)
+    da_bang = False
+    for k in khoi:
+        if bang and k and MUC_PHU.match(k[0]):
+            phu += k
+            if not da_bang:
+                chinh += ["**Phân nhóm và phân tích độ nhạy định trước:**  ",
+                          "Bảng chi tiết của từng phân tích ở phần Kết quả bổ sung; ước lượng phân nhóm chỉ mang tính "
+                          "thăm dò.  ", "",
+                          "*Ước lượng của kết cục chính đặt cạnh các ước lượng định trước khác*  ", "", *bang, ""]
+                da_bang = True
+            continue
+        if k and any(x.startswith("![") for x in k):
+            vi_tri = [i for i, x in enumerate(k) if x.startswith("![")]
+            hinh = [k[i:j] for i, j in zip(vi_tri, vi_tri[1:] + [len(k)])]
+            duoi: List[str] = []
+            for i, x in enumerate(hinh[-1]):  # đoạn chữ sau hình cuối không thuộc hình
+                if i > 1 and x.strip() and not x.startswith(("**Hình", "*")):
+                    duoi, hinh[-1] = hinh[-1][i:], hinh[-1][:i]
+                    break
+            uu_tien = sorted(range(len(hinh)), key=lambda i: (0 if "luồng" in hinh[i][0].casefold() else 1, i))
+            giu = set(uu_tien[:SO_HINH_CHINH])
+            chinh += k[:vi_tri[0]] + [x for i, h in enumerate(hinh) if i in giu for x in h] + duoi
+            phu += [x for i, h in enumerate(hinh) if i not in giu for x in h]
+            continue
+        chinh += k
+    return chinh, phu
+
+
+def _danh_so_hinh(van: str) -> str:
+    """Hình đánh số lại theo thứ tự xuất hiện (sơ đồ luồng đứng đầu, hình phụ ở Kết quả bổ sung)."""
+    thu_tu: Dict[str, int] = {}
+    for m in re.finditer(r"^!\[Hình (\d+)\.", van, re.M):
+        thu_tu.setdefault(m[1], len(thu_tu) + 1)
+    return re.sub(r"\bHình (\d+)(?=[.\s,;:)])", lambda m: f"Hình {thu_tu.get(m[1], m[1])}", van) if thu_tu else van
+
+
+def _danh_so_bang(dong: List[str]) -> List[str]:
+    """Mỗi bảng của phần Kết quả có số và tên («Bảng 2. …»), phần Kết quả bổ sung đánh «Bảng S1. …». Tên lấy từ dòng
+    nghiêng ngay trên bảng, không có thì từ tiêu đề đậm gần nhất."""
+    ra: List[str] = []
+    dem, tien_to, bat, tieu_de, trong_bang = 0, "", False, "", False
+    for d in dong:
+        if d.startswith("## "):
+            bat = "KẾT QUẢ" in d
+            dem, tien_to = 0, "S" if d.startswith(TIEU_DE_BO_SUNG) else ""
+        la_bang = d.startswith("|")
+        if d.startswith("**"):
+            tieu_de = re.sub(r"\*|:\s*$", "", d.split("** (n =")[0]).strip().rstrip(":").split(" — _")[0]
+        if bat and re.match(r"^\*Bảng 1\.", d):
+            dem = 1
+            tieu_de = "\0"  # Bảng 1 đã có tên; bảng kế tiếp là chính nó
+        if bat and la_bang and not trong_bang:
+            j = next((i for i in range(len(ra) - 1, -1, -1) if ra[i].strip()), None)
+            if tieu_de == "\0":
+                tieu_de = ""
+            else:
+                dem += 1
+                m = re.match(r"^\*([^*].*?):?\*\s*$", ra[j]) if j is not None else None
+                if m:
+                    ra[j] = f"*Bảng {tien_to}{dem}. {m[1][:1].upper() + m[1][1:]}*  "
+                else:
+                    ra += [f"*Bảng {tien_to}{dem}. {tieu_de or 'Kết quả'}*  ", ""]
+        trong_bang = la_bang
+        ra.append(d)
+    return ra
+
+
+def ban_sach(van: str, out_dir: Path, study: str) -> Tuple[str, List[str]]:
+    """(bản sạch gửi tạp chí dạng Markdown, tài liệu trong danh mục mà thân bài không dẫn)."""
+    import run_g7_auto as G7  # noqa: PLC0415
+
+    nhan = G7.nhan_bien_g7(Path(out_dir), study)
+    nhom = _nhom_cua(Path(out_dir), nhan)
+    bang = [x for d in _bang_dien_giai(Path(out_dir), study) for x in [_lam_sach_dong(d, nhan, nhom)] if x is not None]
+    ra: List[str] = []
+    bo_sung: List[str] = []
+    phan = _tach_phan(van)
+    tieu_de = next((next((x.strip() for x in ds if x.strip() and x.strip() != "---"), "") for h, ds in phan
+                    if h.startswith("## TIÊU ĐỀ")), "")
+    co_tieu_de = bool(tieu_de)
+    if co_tieu_de:
+        ra += [f"# {tieu_de}", ""]
+    for h, ds in phan:
+        if (h == "" and co_tieu_de) or h.startswith("## TIÊU ĐỀ"):
+            continue
+        if h.startswith("## III."):
+            ds, phu = _rut_ket_qua(ds, bang)
+            bo_sung += phu
+        ho = [x for d in ds for x in [_lam_sach_dong(d, nhan, nhom)] if x is not None]
+        if h:
+            ra.append(_NGOAC_ANH.sub("", h))
+        ra += ho
+    if any(x.strip() for x in bo_sung):
+        them = [x for d in bo_sung for x in [_lam_sach_dong(d, nhan, nhom)] if x is not None]
+        vi = next((i for i, d in enumerate(ra) if d.startswith("## PHỤ LỤC")), len(ra))
+        ra[vi:vi] = [TIEU_DE_BO_SUNG, "", *them, "", "---", ""]
+    moi, thua = _danh_so_lai("\n".join(_danh_so_bang(ra)))
+    moi = _danh_so_hinh(moi)
+    if G7.mat_na_g7(Path(out_dir), study)["quy_tac"]["trang_thai"] == G7.CON.CO:
+        moi, _ = G7.che_o_nho_g7(moi, Path(out_dir), study)  # bảng của bản diễn giải G6 chưa qua quy tắc ô nhỏ
+    moi = re.sub(r"[ \t]+([.,;:)])", r"\1", moi)
+    return re.sub(r"\n{3,}", "\n\n", moi).strip() + "\n", thua
+
+
+def _tap_so(van: str) -> set:
+    """Các số trong phần Tóm tắt, Kết quả, Kết luận (bỏ tên tệp, mã, số trích dẫn, PMID)."""
+    t = re.sub(r"`[^`]*`|\]\([^)]*\)|\[\d+\]|PMID:?\s*\d+|\bG\d+\w*|§\d+\w?", " ", van)
+    return {x.strip(".,") for x in _SO.findall(t)}
+
+
+def so_mat(van: str, sach: str) -> List[str]:
+    """Số ở Tóm tắt, Kết quả, Kết luận của bản .md không còn trong bản sạch — phải rỗng."""
+    lay = "\n".join("\n".join(d for d in ds if not (_CHEP_TU.match(d) or _DONG_MAY.match(d)))
+                    for h, ds in _tach_phan(van) if h.startswith(("## TÓM TẮT", "## III.", "## V.")))
+    return sorted(_tap_so(lay) - _tap_so(sach))
+
+
+def dau_ban_md(van: str) -> str:
+    return "sha256:" + hashlib.sha256(van.encode("utf-8")).hexdigest()
+
+
+def dau_trong_word(docx: Path) -> str:
+    """Dấu của bản .md mà tệp Word được dựng từ đó (thuộc tính `identifier`); không có ⇒ ''."""
+    try:
+        with zipfile.ZipFile(docx) as z:
+            x = z.read("docProps/core.xml").decode("utf-8", "replace")
+    except (OSError, KeyError, zipfile.BadZipFile):
+        return ""
+    m = re.search(r"<dc:identifier>([^<]*)</dc:identifier>", x)
+    return m[1] if m else ""
+
+
+def tep_word(out_dir: Path, study: str) -> Path:
+    return Path(out_dir) / f"G7_A8_MANUSCRIPT_{study}.docx"
+
+
+def word_khop(out_dir: Path, study: str) -> Optional[bool]:
+    """Word có dựng từ đúng bản .md hiện tại không; None khi chưa có tệp Word hoặc bản .md."""
+    md, w = Path(out_dir) / f"G7_A8_MANUSCRIPT_{study}.md", tep_word(out_dir, study)
+    if not md.is_file() or not w.is_file():
+        return None
+    return dau_trong_word(w) == dau_ban_md(md.read_text(encoding="utf-8"))
+
+
+def ghi_word(out_dir: Path, study: str, tap_chi: str = "") -> Dict[str, Any]:
+    """Dựng lại tệp Word từ bản .md hiện tại. Trả {tep, tltk_khong_dan, so_mat}."""
+    import docx  # noqa: PLC0415
+    import md2docx_vn as M2D  # noqa: PLC0415
+
+    md = Path(out_dir) / f"G7_A8_MANUSCRIPT_{study}.md"
+    van = md.read_text(encoding="utf-8")
+    sach, thua = ban_sach(van, out_dir, study)
+    p = tep_word(out_dir, study)
+    M2D.markdown_to_docx(sach, p, journal_profile=M2D.resolve_journal_profile(tap_chi) if tap_chi else None)
+    d = docx.Document(str(p))
+    d.core_properties.identifier = dau_ban_md(van)
+    d.save(str(p))
+    return {"tep": p, "tltk_khong_dan": thua, "so_mat": so_mat(van, sach)}
+
+
+def bao_ket_qua(kq: Mapping[str, Any]) -> int:
+    """In kết quả dựng Word; 1 khi bản sạch làm rơi số."""
+    print(f"✓ Đã dựng {kq['tep'].name} từ bản thảo hiện tại.")
+    if kq["tltk_khong_dan"]:
+        print(f"  {len(kq['tltk_khong_dan'])} tài liệu trong danh mục chưa được dẫn ở thân bài nên không in:")
+        for x in kq["tltk_khong_dan"]:
+            print(f"   - {x}")
+    if kq["so_mat"]:
+        print(f"⚠ Số có ở bản thảo mà bản Word không còn: {', '.join(kq['so_mat'][:20])}")
+        return 1
+    return 0
+
+
+def main(argv: Optional[List[str]] = None) -> int:
+    ap = argparse.ArgumentParser(description="Dựng bản Word sạch gửi tạp chí từ bản thảo G7 — chạy khô mặc định.")
+    ap.add_argument("--study", required=True)
+    ap.add_argument("--ghi", action="store_true", help="ghi lại tệp Word từ bản .md hiện tại")
+    a = ap.parse_args(argv)
+    out_dir = BASE / "exports" / a.study
+    if not (out_dir / f"G7_A8_MANUSCRIPT_{a.study}.md").is_file():
+        print(f"✗ Không thấy bản thảo của {a.study}")
+        return 2
+    if a.ghi:
+        try:
+            meta = json.loads((out_dir / "study_meta.json").read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            meta = {}
+        g7 = ((meta.get("gate_params") or {}).get("G7") or {}) if isinstance(meta, dict) else {}
+        if bao_ket_qua(ghi_word(out_dir, a.study, str(g7.get("target_journal") or ""))):
+            return 1
+    khop = word_khop(out_dir, a.study)
+    print({True: "Word khớp bản .md.", False: "Word CHƯA khớp bản .md — chạy lại với --ghi.",
+           None: "Chưa có tệp Word — chạy với --ghi."}[khop])
+    print("Cần bác sĩ kiểm chứng.")
+    return 0 if khop else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -2927,7 +2927,7 @@ def _song_con(tom: dict, kq: dict, loi_r: dict) -> list[dict]:
 
 def _kaplan_meier(tom: dict, kq: dict, loi_r: dict) -> list[dict]:
     km, rk = tom.get("kaplan_meier"), kq.get("kaplan_meier")
-    if km is None and rk is None:
+    if (km is None and rk is None) or (km or {}).get("bo_qua"):  # biến định lượng: không có nhóm để đối chiếu
         return []
     if not rk:
         return [_khong_so("Kaplan–Meier", f"R KHÔNG ra: {loi_r.get('kaplan_meier') or 'vắng'}")]

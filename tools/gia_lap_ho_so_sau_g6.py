@@ -132,7 +132,7 @@ def ho_so_sau_g6() -> Dict[str, Dict[str, Any]]:  # noqa: PLR0915 — dữ liệ
              "≥ 12 tháng, đo tuân thủ khách quan và biến cố tim mạch."),
         ),
         tra_loi_g7=_tra_loi_g7(
-            ket_qua=("Trong {n} người được ngẫu nhiên hoá, nhóm nhắn tin đạt kiểm soát huyết áp tháng 6 nhiều hơn: "
+            ket_qua=("Trong {n} người được phân tích, nhóm nhắn tin đạt kiểm soát huyết áp tháng 6 nhiều hơn: "
                      "{pct1}% so với {pct0}% (RR hiệu chỉnh {rr}; KTC 95% {rr_duoi}–{rr_tren}); hiệu số "
                      "{rd_phan_tram} điểm phần trăm, NNT khoảng {nnh}."),
             ket_luan=("Ở người tăng huyết áp điều trị ngoại trú, tin nhắn nhắc uống thuốc làm tăng tỷ lệ kiểm soát "

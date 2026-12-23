@@ -756,11 +756,44 @@ def doi_chieu_ket_qua_g6(study: str, out_dir: Path, manuscript_text: str,
     dss = doi_chieu_da_so_sanh_g6(out_dir, manuscript_text)
     if dss is not None:
         ket.append(dss)
+    # 23/12/2026: số người «được ngẫu nhiên hoá» trong lời văn phải là số của sổ sàng lọc
+    nn = doi_chieu_so_ngau_nhien(out_dir, study, manuscript_text)
+    if nn is not None:
+        ket.append(nn)
     for muc in ("BLOCK", "REVIEW"):
         xau = [k["evidence"] for k in ket if k["status"] == muc]
         if xau:
             return {"status": muc, "evidence": "; ".join(xau)}
     return {"status": "PASS", "evidence": "; ".join(k["evidence"] for k in ket)}
+
+
+_NGAU_NHIEN_RE = (
+    re.compile(r"(\d[\d.]*)\s+(?:người|bệnh nhân)(?:\s+(?:bệnh|tham gia))?\s+(?:đã\s+)?được\s+"
+               r"(?:phân bổ\s+)?ngẫu nhiên"),
+    re.compile(r"ngẫu nhiên h(?:oá|óa)\s+(\d[\d.]*)\s+(?:người|bệnh nhân)"),
+)
+
+
+def doi_chieu_so_ngau_nhien(out_dir: Path, study: str, manuscript_text: str) -> Optional[Dict[str, str]]:
+    """Mỗi «N người được (phân bổ) ngẫu nhiên» của thân bài phải là tổng hoặc một nhánh của sổ sàng lọc đã kiểm; None
+    khi không có sổ dùng được hoặc biến thể không ngẫu nhiên hoá từng người.
+
+    23/12/2026 (đọc như phản biện): Tóm tắt viết «Trong 708 người được ngẫu nhiên hoá» khi sổ ghi 769 người được phân bổ
+    và 708 người được phân tích — giấu 61 người mất sau ngẫu nhiên hoá (CONSORT 2025 mục 22a), và mọi cổng vẫn xanh."""
+    import run_g7_auto as G7  # noqa: PLC0415 — import lười, tránh vòng import
+
+    so = G7.so_phan_bo_ngau_nhien_g7(Path(out_dir), study)
+    if not so:
+        return None
+    than = _chuan_hoa_chinh_ta((manuscript_text or "").split("## TÀI LIỆU THAM KHẢO")[0])
+    dung = {so["tong"], *so["nhanh"]}
+    lech = sorted({m[1].rstrip(".") for mau in _NGAU_NHIEN_RE for m in mau.finditer(than)
+                   if int(m[1].replace(".", "")) not in dung})
+    if lech:
+        return {"status": "BLOCK", "evidence": (
+            f"bản thảo viết {', '.join(lech)} người được ngẫu nhiên hoá, sổ sàng lọc ghi {so['tong']} "
+            f"({' + '.join(str(x) for x in so['nhanh'])}) — số được phân tích phải viết là «được phân tích»")}
+    return {"status": "PASS", "evidence": f"số người ngẫu nhiên hoá khớp sổ sàng lọc ({so['tong']})"}
 
 
 # ── Đa so sánh SAP §8 sang bản thảo (08/12/2026 — G6 phương án b, phần «nhãn thăm dò + p hiệu chỉnh sang G7») ─────
@@ -1321,6 +1354,7 @@ def evaluate_g7_quality(
     guardrail_passed: Optional[bool] = None,
     design_drift_warning: Any = _UNSET,
     tien_de: Optional[Mapping[str, Mapping[str, str]]] = None,
+    ban_word: str = "",  # 23/12/2026: lời báo tệp Word lạc hậu (`_word_lac_hau`)
     ket_qua_g6: Optional[Mapping[str, str]] = None,
     citation_detail: str = "",
     do_nhay_g6: Optional[Mapping[str, str]] = None,
@@ -1474,13 +1508,15 @@ def evaluate_g7_quality(
 
     automatic.append(_criterion(
         "G7-AUTO-05", "Không còn ô trống / ô mẫu chưa soạn trong phần bản thảo gửi tạp chí",
-        "BLOCK" if o_du_kien else "PASS" if not con_trong and ph["results"] == 0 else "REVIEW",
+        "BLOCK" if o_du_kien else "PASS" if not con_trong and ph["results"] == 0 and not ban_word else "REVIEW",
         (f"ô chờ ở chỗ bộ sinh đã có dữ kiện đã chốt, hoặc ô/dòng cho trường không áp dụng với thiết kế (lỗi bộ sinh): "
          f"{' · '.join(o_du_kien)}; " if o_du_kien else "")
         + (f"còn {len(con_trong)} dòng chưa soạn: {' · '.join(con_trong[:3])}" if con_trong
-           else "không còn ô trống/ô mẫu") + f"; [CẦN KẾT QUẢ THẬT]={ph['results']}",
+           else "không còn ô trống/ô mẫu") + f"; [CẦN KẾT QUẢ THẬT]={ph['results']}"
+        + (f"; {ban_word}" if ban_word else ""),
         "Điền nội dung thật (kết quả, trích dẫn, tác giả/tạp chí/năm) — KHÔNG nộp khi còn ô này. Ô ở chỗ đã có dữ kiện "
-        "đã chốt: sửa bộ sinh run_g7_auto.py rồi sinh lại — không điền tay.",
+        "đã chốt: sửa bộ sinh run_g7_auto.py rồi sinh lại — không điền tay. Tệp Word cũ hơn bản thảo: python3 "
+        "tools/ban_nop_g7.py --study <mã> --ghi.",
     ))
 
     # ── Khẳng định trần về việc chưa làm (G7-02) ─────────────────────────────
@@ -1821,6 +1857,7 @@ def evaluate_study(study: str, out_dir: Path, *, write: bool = True,
         citation_detail=citation_detail,
         do_nhay_g6=doi_chieu_phan_tich_sap_g6(out_dir, text),
         o_nho=doi_chieu_o_nho(out_dir, study, text),
+        ban_word=_word_lac_hau(out_dir, study, text),
         lech_alpha=lech_alpha_g7(out_dir, study, text),
         dien_sai_kieu=_quet_dien_sai_kieu(text),
         chong_spin=cham_chong_spin(text, out_dir, study, meta, _dc_live),
@@ -1832,6 +1869,16 @@ def evaluate_study(study: str, out_dir: Path, *, write: bool = True,
     if write:
         write_quality_report(study, out_dir, report)
     return report
+
+
+def _word_lac_hau(out_dir: Path, study: str, text: str) -> str:
+    """Lời báo khi tệp Word gửi tạp chí không dựng từ bản thảo hiện tại, hoặc bản dựng làm rơi số; "" khi khớp, khi chưa
+    có tệp Word, hoặc khi bản thảo còn là khung (23/12/2026: Word chỉ dựng lúc sinh khung nên giữ nguyên ô chờ)."""
+    import ban_nop_g7 as BN  # noqa: PLC0415 — import lười
+
+    if not text.strip() or BN.word_khop(out_dir, study) is not False:
+        return ""
+    return f"tệp Word {BN.tep_word(out_dir, study).name} dựng từ bản thảo cũ, chưa mang nội dung hiện tại"
 
 
 def _quet_dien_sai_kieu(text: str) -> List[str]:
