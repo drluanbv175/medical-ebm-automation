@@ -895,19 +895,20 @@ def ve_pheu(ds: Sequence[Dict[str, Any]], do: str, dich: Path, phuong_phap: str 
 
 
 def ve_bo_tung_nc(ds: Sequence[Dict[str, Any]], do: str, dich: Path, phuong_phap: str = "REML",
-                  ngon_ngu: str = "vi") -> Dict[str, Any]:
-    """Leave-one-out: mỗi dòng là ước lượng gộp khi BỎ nghiên cứu đó; vạch đứt là ước lượng gộp đủ."""
+                  ngon_ngu: str = "vi", hk: bool = False) -> Dict[str, Any]:
+    """Leave-one-out: mỗi dòng là ước lượng gộp khi BỎ nghiên cứu đó; vạch đứt là ước lượng gộp đủ. `hk` (24/12/2026):
+    khoảng tin cậy Hartung–Knapp cho mọi dòng — trước đó hình này luôn dùng KTC thường dù biểu đồ rừng dùng `hk`."""
     BC.kiem_ngon_ngu(ngon_ngu)
     if len(ds) < 3:
         raise LoiBieuDo("bỏ-từng-nghiên-cứu cần ≥ 3 nghiên cứu")
     plt = BC.plt_chuan()
     log = do in TY_SO
     tf = math.exp if log else (lambda z: z)
-    g = gop_ds(ds, phuong_phap)
+    g = gop_ds(ds, phuong_phap, hk)
     kq = []
     for i, e in enumerate(ds):
         con = [x for j, x in enumerate(ds) if j != i]
-        gi = gop_ds(con, phuong_phap)
+        gi = gop_ds(con, phuong_phap, hk)
         nam = e.get("nam")
         kq.append({"bo": e["nghien_cuu"] + (f" {nam}" if nam and nam not in e["nghien_cuu"] else ""), "mu": gi["mu"],
                    "ktc": gi["ktc"], "I2": gi["I2"], "tau2": gi["tau2"], "p": gi["p"]})
@@ -1250,7 +1251,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                 sl = ve_pheu(ds, a.do, a.ra, a.phuong_phap, a.duong_vien, a.trim_fill, a.ngon_ngu)
                 print(f"✅ phễu: Egger p = {so(sl['egger'].get('p'), 3)} → {a.ra.with_suffix('.png')}")
             else:
-                ve_bo_tung_nc(ds, a.do, a.ra, a.phuong_phap, a.ngon_ngu)
+                ve_bo_tung_nc(ds, a.do, a.ra, a.phuong_phap, a.ngon_ngu, a.hk)
                 print(f"✅ bỏ-từng-nghiên-cứu → {a.ra.with_suffix('.png')}")
             for x in loai:
                 print(f"   ⚠ {x}")

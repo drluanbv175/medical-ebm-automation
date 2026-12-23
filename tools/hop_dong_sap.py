@@ -59,7 +59,7 @@ import sys
 import unicodedata
 from datetime import date
 from pathlib import Path
-from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
+from typing import Any, Dict, Iterable, List, Optional, Sequence, Set, Tuple
 
 for _s in (sys.stdout, sys.stderr):
     try:
@@ -1259,14 +1259,18 @@ def gia_dinh_sap(sap5: str) -> Dict[str, Any]:
 CACH_TINH: Dict[str, Tuple[str, ...]] = {
     "trung_thoi_diem": ("efron", "breslow"),
     "cox_nhieu_nhanh": ("chung",),
-    "cach_gop": ("nghich_dao", "mantel_haenszel"),
+    "cach_gop": ("nghich_dao", "mantel_haenszel", "reml", "reml_hk", "dl_hk"),
 }
+CACH_GOP_REML = ("reml", "reml_hk")
 #: tên đọc được của từng giá trị — dùng chung cho lỗi đặc tả, bảng G6 và bản thảo G7
 TEN_CACH_TINH: Dict[str, Dict[str, str]] = {
     "trung_thoi_diem": {"efron": "trùng thời điểm theo Efron", "breslow": "trùng thời điểm theo Breslow"},
     "cox_nhieu_nhanh": {"chung": "một mô hình Cox chung cho mọi nhóm, tỷ số nguy cơ của từng cặp"},
     "cach_gop": {"nghich_dao": "trọng số nghịch đảo phương sai (Q quanh ước lượng nghịch đảo phương sai)",
-                 "mantel_haenszel": "trọng số Mantel–Haenszel kiểu RevMan (Q, I², τ² quanh ước lượng Mantel–Haenszel)"},
+                 "mantel_haenszel": "trọng số Mantel–Haenszel kiểu RevMan (Q, I², τ² quanh ước lượng Mantel–Haenszel)",
+                 "reml": "phương sai giữa các nghiên cứu theo REML",
+                 "reml_hk": "phương sai giữa các nghiên cứu theo REML, khoảng tin cậy Hartung–Knapp",
+                 "dl_hk": "phương sai giữa các nghiên cứu theo DerSimonian–Laird, khoảng tin cậy Hartung–Knapp"},
 }
 #: tên tác giả đứng trong một khái niệm KHÁC — Breslow–Day (kiểm đồng nhất OR), Gehan–Breslow (kiểm so đường cong),
 #: độ dày Breslow (u hắc tố), Efron–Tibshirani/bootstrap — không phải lời khai cách xử lý trùng thời điểm
@@ -1289,6 +1293,18 @@ _CACH_TINH_RE: Dict[str, Dict[str, "re.Pattern[str]"]] = {
     "cach_gop": {"nghich_dao": re.compile(r"nghịch\s+đảo\s+phương\s+sai|inverse[\s-]+variance"),
                  "mantel_haenszel": re.compile(r"mantel\s*[-–—]?\s*haenszel")},
 }
+#: 24/12/2026: hai THÀNH PHẦN của mô hình ngẫu nhiên, ghép thành giá trị `cach_gop` ở `_ghep_cach_gop`.
+#: DerSimonian–Laird là mặc định của bộ máy nên đứng một mình thì không phải lời khai (hợp đồng đã lập không đổi); nó
+#: chỉ có nghĩa khi đứng cùng REML (mơ hồ) hoặc Hartung–Knapp. REML là tên chung của mọi mô hình hỗn hợp ⇒ chỉ đọc
+#: trong SAP có gộp
+_CACH_TINH_RE["cach_gop"] |= {
+    "~dl": re.compile(r"der\s*simonian"),
+    "~hk": re.compile(r"hartung\W{0,3}knapp|(?<![a-z])(?:hksj|knha)(?![a-z])"),
+    "~reml": re.compile(r"(?<![a-z])reml(?![a-z])|restricted\s+maximum\s+likelihood"),
+}
+_BOI_CANH_GOP_RE = re.compile(
+    r"mô\s+hình\s+gộp|phân\s+tích\s+gộp|gộp\s+(?:rr|or|hr|md|smd|hiệu\s+ứng|nghiên\s+cứu|kết\s+quả)"
+    r"|giữa\s+các\s+nghiên\s+cứu|meta[\s-]*analy")
 _DO_NHAY_RE = re.compile(r"độ\s+nhạy|sensitivity")
 
 
@@ -1321,6 +1337,24 @@ def _khai_cach_tinh(van_ban: str) -> List[Tuple[str, str, bool, str]]:
     return ra
 
 
+def _ghep_cach_gop(dau: Set[str], nen: Optional[str] = None) -> Tuple[Optional[str], bool]:
+    """(giá trị `cach_gop` | None, mơ hồ?) từ các dấu của một lời khai. `nen`: cách của phân tích chính — lời khai độ
+    nhạy chỉ nêu phần nó ĐỔI («τ² theo DerSimonian–Laird» trên nền REML + Hartung–Knapp ⇒ DerSimonian–Laird +
+    Hartung–Knapp). Trọng số nghịch đảo phương sai đi được với cả hai cách ước lượng τ² nên đứng cạnh chúng không
+    thêm gì."""
+    if "~reml" in dau and "~dl" in dau or "mantel_haenszel" in dau and dau & {"~reml", "~hk"}:
+        return None, True
+    if "mantel_haenszel" in dau:
+        return "mantel_haenszel", False
+    nen_ngau_nhien = nen in ("reml", "reml_hk", "dl_hk")
+    if not dau & {"~reml", "~hk"} and not (nen_ngau_nhien and "~dl" in dau):
+        return ("nghich_dao" if "nghich_dao" in dau and not nen_ngau_nhien else None), False
+    reml = "~reml" in dau or ("~dl" not in dau and nen in CACH_GOP_REML)
+    hk = "~hk" in dau or nen in ("reml_hk", "dl_hk")
+    return {(True, True): "reml_hk", (True, False): "reml", (False, True): "dl_hk", (False, False): "nghich_dao"}[
+        (reml, hk)], False
+
+
 def cach_tinh_sap(sap4: str, sap5: str = "", sap9: str = "") -> Dict[str, Any]:
     """Cách tính SAP ĐỊNH TRƯỚC cho hai bộ máy có lựa chọn — bộ đọc DUY NHẤT (G6 không dò chữ SAP):
 
@@ -1331,21 +1365,34 @@ def cach_tinh_sap(sap4: str, sap5: str = "", sap9: str = "") -> Dict[str, Any]:
     None = SAP không khai ⇒ bộ máy dùng mặc định (Efron · nghịch đảo phương sai). «Mantel–Haenszel» chỉ có tác dụng với
     phân tích gộp (nơi tiêu thụ chỉ áp cho loai_dac_thu «gop»): kiểm định Mantel–Haenszel phân tầng của thử nghiệm không
     đổi gì. SAP khai cả Mantel–Haenszel lẫn nghịch đảo phương sai KHÔNG phải trái nhau: kiểu RevMan gộp cố định bằng
-    Mantel–Haenszel rồi gộp ngẫu nhiên bằng nghịch đảo phương sai với τ² tính quanh ước lượng Mantel–Haenszel."""
-    khai = [(k, v, dn) for van in (sap4, sap5) for k, v, dn, _c in _khai_cach_tinh(van)]
-    khai += [(k, v, True) for k, v, _dn, _c in _khai_cach_tinh(sap9)]
+    Mantel–Haenszel rồi gộp ngẫu nhiên bằng nghịch đảo phương sai với τ² tính quanh ước lượng Mantel–Haenszel.
+
+    24/12/2026: REML và Hartung–Knapp của phân tích gộp (`_ghep_cach_gop`). SAP nêu cả REML lẫn DerSimonian–Laird cho
+    phân tích chính («REML hoặc DerSimonian–Laird») là chưa định trước ⇒ mơ hồ. Lời khai độ nhạy ghép theo TỪNG CÂU; câu
+    so hai cách («DerSimonian–Laird so với REML») đòi cách KHÁC phân tích chính."""
+    khai = [(k, v, dn, c) for van in (sap4, sap5) for k, v, dn, c in _khai_cach_tinh(van)]
+    khai += [(k, v, True, c) for k, v, _dn, c in _khai_cach_tinh(sap9)]
+    if not _BOI_CANH_GOP_RE.search(unicodedata.normalize("NFC", f"{sap4}\n{sap5}").casefold()):
+        khai = [x for x in khai if x[1] != "~reml"]
     chinh: Dict[str, Optional[str]] = {}
     mo_ho: List[str] = []
     for khoa in CACH_TINH:
-        gia = {v for k, v, dn in khai if k == khoa and not dn}
-        if khoa == "cach_gop" and "mantel_haenszel" in gia:
-            gia = {"mantel_haenszel"}
-        if len(gia) > 1:
+        gia = {v for k, v, dn, _c in khai if k == khoa and not dn}
+        if khoa == "cach_gop":
+            chinh[khoa], roi = _ghep_cach_gop(gia)
+        else:
+            chinh[khoa], roi = (next(iter(gia)) if len(gia) == 1 else None), len(gia) > 1
+        if roi:
             mo_ho.append(khoa)
-        chinh[khoa] = next(iter(gia)) if len(gia) == 1 else None
-    do_nhay = {khoa: sorted({v for k, v, dn in khai if k == khoa and dn}) for khoa in CACH_TINH}
-    if "mantel_haenszel" in do_nhay["cach_gop"] and chinh["cach_gop"] != "mantel_haenszel":
-        do_nhay["cach_gop"] = ["mantel_haenszel"]
+    do_nhay = {khoa: sorted({v for k, v, dn, _c in khai if k == khoa and dn}) for khoa in CACH_TINH}
+    cau_dn = {c: {v for k, v, dn, c2 in khai if k == "cach_gop" and dn and c2 == c}
+              for k, _v, dn, c in khai if k == "cach_gop" and dn}
+    trung_nen = "~reml" if chinh["cach_gop"] in CACH_GOP_REML else "~dl"
+    gop_dn = {_ghep_cach_gop(dau - ({trung_nen} if {"~reml", "~dl"} <= dau else set()), chinh["cach_gop"])[0]
+              for dau in cau_dn.values()} - {None}
+    if "mantel_haenszel" in gop_dn and chinh["cach_gop"] != "mantel_haenszel":
+        gop_dn -= {"nghich_dao"}
+    do_nhay["cach_gop"] = sorted(gop_dn)
     return {"chinh": chinh, "do_nhay": do_nhay, "mo_ho": mo_ho}
 
 

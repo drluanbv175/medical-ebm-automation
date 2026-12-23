@@ -42,6 +42,15 @@ if str(TOOLS) not in sys.path:
 THU_MUC = "bieu-bang"
 TEP_KQ = "G6_bieu_do.json"
 MAX_NHOM = 8
+#: `cach_gop` của đặc tả → (phương pháp của `bieu_do_gop`, KTC Hartung–Knapp?, tên trong tiêu đề hình) — hình phải mang
+#: đúng cách gộp của bảng G6 (23/12/2026: Q quanh RR Mantel–Haenszel; 24/12/2026: REML, Hartung–Knapp)
+CACH_GOP_HINH = {
+    "nghich_dao": ("DL", False, "hiệu ứng ngẫu nhiên DerSimonian–Laird"),
+    "mantel_haenszel": ("DL-MH", False, "hiệu ứng ngẫu nhiên, Q quanh RR Mantel–Haenszel"),
+    "reml": ("REML", False, "hiệu ứng ngẫu nhiên REML"),
+    "reml_hk": ("REML", True, "hiệu ứng ngẫu nhiên REML, khoảng tin cậy Hartung–Knapp"),
+    "dl_hk": ("DL", True, "hiệu ứng ngẫu nhiên DerSimonian–Laird, khoảng tin cậy Hartung–Knapp"),
+}
 CAN_KIEM = "Cần bác sĩ kiểm chứng."
 
 
@@ -253,9 +262,8 @@ def hinh_cua_phan_tich(study: str, pt: Dict[str, Any], thu_muc: Path, nap: Calla
                            "su_kien_1": int(r[cot[1]]), "tong_1": int(r[cot[2]]), "su_kien_2": int(r[cot[3]]),
                            "tong_2": int(r[cot[4]])})
             # 23/12/2026: SAP định trước Mantel–Haenszel ⇒ hình dùng cùng Q, I², τ² với bảng G6
-            la_mh = ts.get("cach_gop") == "mantel_haenszel"
-            pp_gop, ten_gop = (("DL-MH", "hiệu ứng ngẫu nhiên, Q quanh RR Mantel–Haenszel") if la_mh else
-                               ("DL", "hiệu ứng ngẫu nhiên DerSimonian–Laird"))
+            # 24/12/2026: REML và khoảng tin cậy Hartung–Knapp cũng đi thẳng từ đặc tả vào hình
+            pp_gop, hk, ten_gop = CACH_GOP_HINH[ts.get("cach_gop") or "nghich_dao"]
             hai_nhanh = ("Can thiệp", "Đối chứng") if ngon_ngu == "vi" else ("Intervention", "Control")
             if pn:  # forest theo phân nhóm (kim cương từng nhóm + Q giữa nhóm như G6); phễu, bỏ từng nghiên cứu: xem
                 # phân tích chính — không vẽ lại trùng lặp. Thứ tự phân nhóm theo mã, như bảng §3b của G7
@@ -264,13 +272,13 @@ def hinh_cua_phan_tich(study: str, pt: Dict[str, Any], thu_muc: Path, nap: Calla
                 ds.sort(key=lambda e: thu_tu.get(e["nhom"], len(thu_tu)))
                 pn_nhan = (_nhan_de_tai(thu_muc.parent, study).get(pn) or {}).get("nhan") or pn
                 GP.ve_forest(ds, "RR", _them("forest-phan-nhom", f"Biểu đồ rừng phân nhóm theo {pn_nhan} ({ten_gop})"),
-                             pp_gop, ngon_ngu=ngon_ngu, ten_nhanh=hai_nhanh)
+                             pp_gop, hk, ngon_ngu=ngon_ngu, ten_nhanh=hai_nhanh)
                 return ra
-            kq_f = GP.ve_forest(ds, "RR", _them("forest", f"Biểu đồ rừng ({ten_gop})"), pp_gop, ngon_ngu=ngon_ngu,
+            kq_f = GP.ve_forest(ds, "RR", _them("forest", f"Biểu đồ rừng ({ten_gop})"), pp_gop, hk, ngon_ngu=ngon_ngu,
                                 ten_nhanh=hai_nhanh)
             _hinh_rob(study, nap(study, cot, loc), df, cot[0], kq_f, thu_muc, _them, ra, ngon_ngu)
             if len(ds) >= 3:
-                GP.ve_bo_tung_nc(ds, "RR", _them("bo-tung-nc", "Bỏ từng nghiên cứu"), pp_gop, ngon_ngu)
+                GP.ve_bo_tung_nc(ds, "RR", _them("bo-tung-nc", "Bỏ từng nghiên cứu"), pp_gop, ngon_ngu, hk)
             if len(ds) >= PT.EGGER_K_TOI_THIEU:  # cùng ngưỡng kiểm định Egger của G6 (SAP §5)
                 GP.ve_pheu(ds, "RR", _them("pheu", "Biểu đồ phễu"), pp_gop, True, True, ngon_ngu)
         elif dac_thu == "dinh_tinh" and ts.get("chu_de_nguoi_2"):

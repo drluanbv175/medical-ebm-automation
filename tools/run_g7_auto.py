@@ -3168,6 +3168,10 @@ def _khoi_dac_thu_g6(loai: Any, kq: Any, nguon: str, chinh: Optional[str] = None
                   f"số nghiên cứu trừ hai bậc tự do) {N}  "] if kq.get("khoang_du_bao_95") else
                  ["Khoảng dự báo 95% không tính vì có dưới ba nghiên cứu.  "] if "khoang_du_bao_95" in kq else []),
                *([f"Cách tính (SAP định trước): {_mot_dong(kq.get('phuong_phap'), 300)}  "] if kq.get("cach_gop") else []),
+               # 24/12/2026 (Jackson 2017, PMID 28748567): KTC Hartung–Knapp đi kèm KTC thường; hẹp hơn thì nói ra
+               *([f"Khoảng tin cậy 95% của RR gộp ở trên theo Hartung–Knapp; khoảng không hiệu chỉnh: "
+                  f"{_ci_le_g6(kq['ci_95_thuong'], 2)} {N}  "] if kq.get("ci_95_thuong") else []),
+               *([f"{CAU_HK_HEP_HON}  "] if kq.get("hk_hep_hon") else []),
                "",
                "| Nghiên cứu | RR | 95% CI |" + (" Biến cố/số người — nhánh can thiệp | Biến cố/số người — nhánh chứng |"
                                                   if co_dem else ""),
@@ -4508,6 +4512,9 @@ def _khoi_kinh_te_g6(kq: dict, nguon: str) -> list[str]:
 
 
 #: câu máy viết khi KTC 95% của AUC chứa mức đoán ngẫu nhiên — không nêu số (mọi số của khối phải có trong tệp G6)
+#: Hartung–Knapp nhân sai số chuẩn với một hệ số có thể dưới 1 (Jackson 2017, PMID 28748567)
+CAU_HK_HEP_HON = ("Khoảng Hartung–Knapp ở đây hẹp hơn khoảng không hiệu chỉnh, vì các nghiên cứu cho kết quả gần nhau hơn mức "
+                  "sai số chuẩn của chúng dự báo; hai khoảng vì thế được báo cùng nhau.")
 CAU_AUC_NGAU_NHIEN = ("Khoảng tin cậy của AUC chứa mức đoán ngẫu nhiên, nên số liệu chưa đủ để kết luận xét nghiệm phân biệt "
                       "được người có bệnh với người không có bệnh.")
 

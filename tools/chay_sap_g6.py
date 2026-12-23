@@ -122,8 +122,9 @@ THAM_SO = {
     "rmst_tau": ("--rmst-tau", "so"),
     # 23/12/2026 (đối chứng dữ liệu công khai: bài PROSPECT, bài polyphenol): cách tính SAP §4 ĐỊNH TRƯỚC — trùng thời
     # điểm của Cox (efron mặc định | breslow), mô hình Cox chung cho biến nhóm từ ba mức (chung), trọng số phân tích gộp
-    # (nghich_dao mặc định | mantel_haenszel kiểu RevMan). Danh mục ở hop_dong_sap.CACH_TINH; `kiem` đối chiếu HAI CHIỀU
-    # với hợp đồng SAP (kiem_cach_tinh_sap) nên không đổi được sau khi thấy kết quả.
+    # (nghich_dao mặc định | mantel_haenszel kiểu RevMan; 24/12/2026: reml | reml_hk | dl_hk — τ² REML, KTC
+    # Hartung–Knapp). Danh mục ở hop_dong_sap.CACH_TINH; `kiem` đối chiếu HAI CHIỀU với hợp đồng SAP
+    # (kiem_cach_tinh_sap) nên không đổi được sau khi thấy kết quả.
     "trung_thoi_diem": ("--trung-thoi-diem", "cach_tinh"),
     "cox_nhieu_nhanh": ("--cox-nhieu-nhanh", "cach_tinh"),
     "cach_gop": ("--cach-gop", "cach_tinh"),
@@ -1097,17 +1098,26 @@ def ten_cach_tinh(khoa: str, gia: str) -> str:
 
 
 def _gop_ngoai_bo_may(nd: dict) -> list[str]:
-    """SAP định trước một cách gộp mà bộ máy KHÔNG chạy (24/12/2026, đọc bài tổng quan giả lập: SAP hứa REML và
-    Hartung–Knapp, máy chạy DerSimonian–Laird với KTC phân phối chuẩn, không chốt nào nói). Xét §4 «Phương pháp» và §5
-    «Mô hình gộp»; câu nêu DerSimonian–Laird cạnh REML ⇒ không kết luận."""
+    """SAP định trước một cách ước lượng phương sai giữa các nghiên cứu mà bộ máy KHÔNG chạy. Xét §4 «Phương pháp» và §5
+    «Mô hình gộp». 24/12/2026 (sáng): chốt sinh ra vì SAP hứa REML và Hartung–Knapp mà máy chạy DerSimonian–Laird, không
+    chốt nào nói; cùng ngày bộ máy có REML và Hartung–Knapp nên hai cách đó do `HD.cach_tinh_sap` đối chiếu."""
     hd = {"noi_dung": nd}
     chu = f"{HD.nhan_tho(hd, 4, 'Phương pháp')} {HD.nhan_tho(hd, 5, 'Mô hình gộp')}"
-    ten = [t for t, mau in (("REML", r"\bREML\b"), ("Paule–Mandel", r"Paule\W{0,3}Mandel")) if re.search(mau, chu)]
-    ten = [] if re.search(r"DerSimonian", chu, re.IGNORECASE) else ten
-    ten += ["Hartung–Knapp"] if re.search(r"Hartung\W{0,3}Knapp", chu, re.IGNORECASE) else []
+    ten = [t for t, mau in (("Paule–Mandel", r"Paule\W{0,3}Mandel"),
+                            ("Sidik–Jonkman", r"(?<!Knapp)(?<!Knapp.)(?<!Knapp..)Sidik\W{0,3}Jonkman"))
+           if re.search(mau, chu, re.IGNORECASE)]
     return [f"SAP định trước {' và '.join(ten)} nhưng bộ máy gộp của G6 chỉ ước lượng phương sai giữa các nghiên cứu "
-            "theo DerSimonian–Laird, KTC theo phân phối chuẩn — sửa SAP trước khi khoá, hoặc khai phân tích bổ sung "
-            "thống kê viên chạy bằng phần mềm có cách tính đó"] if ten else []
+            "theo DerSimonian–Laird hoặc REML — sửa SAP trước khi khoá, hoặc khai phân tích bổ sung thống kê viên chạy "
+            "bằng phần mềm có cách tính đó"] if ten else []
+
+
+def _chu_mo_ho(khoa: str) -> str:
+    """Câu báo SAP khai hai cách không đi cùng nhau. `cach_gop` có năm giá trị ghép từ hai thành phần nên nêu thẳng
+    những cặp trái nhau, không liệt kê cả năm."""
+    if khoa == "cach_gop":
+        return ("SAP §4/§5 nêu các cách gộp không đi cùng nhau được cho phân tích chính (REML cạnh DerSimonian–Laird, "
+                "hoặc Mantel–Haenszel kiểu RevMan cạnh REML hay Hartung–Knapp)")
+    return f"SAP §4/§5 khai hai cách trái nhau cho «{khoa}» ({' và '.join(HD.TEN_CACH_TINH[khoa].values())})"
 
 
 def kiem_cach_tinh_sap(ds: list, sap) -> list[str]:
@@ -1121,10 +1131,10 @@ def kiem_cach_tinh_sap(ds: list, sap) -> list[str]:
       5. khoá khai cho phân tích không dùng tới nó ⇒ LỖI (bộ máy sẽ bỏ qua — người đọc tưởng đã áp)."""
     ct = _noi_dung(sap).get("cach_tinh") or {}
     chinh_sap, dn_sap = ct.get("chinh") or {}, ct.get("do_nhay") or {}
-    loi = [f"SAP §4/§5 khai hai cách trái nhau cho «{k}» ({' và '.join(HD.TEN_CACH_TINH[k].values())}) — sửa SAP cho "
-           "rõ cách nào là của phân tích chính (cách còn lại ghi là độ nhạy, §9); hệ không tự chọn"
-           for k in ct.get("mo_ho") or []]
-    if any(isinstance(pt, dict) and (pt.get("tham_so") or {}).get("loai_dac_thu") == "gop" for pt in ds):
+    co_gop = any(isinstance(pt, dict) and (pt.get("tham_so") or {}).get("loai_dac_thu") == "gop" for pt in ds)
+    loi = [f"{_chu_mo_ho(k)} — sửa SAP cho rõ cách nào là của phân tích chính (cách còn lại ghi là độ nhạy, §9); hệ "
+           "không tự chọn" for k in ct.get("mo_ho") or [] if co_gop or k != "cach_gop"]
+    if co_gop:
         loi += _gop_ngoai_bo_may(_noi_dung(sap))
     da_mang: dict[str, set] = {k: set() for k in HD.CACH_TINH}
     co_phan_tich: dict[str, int] = {k: 0 for k in HD.CACH_TINH}

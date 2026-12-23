@@ -8,7 +8,8 @@ qua G6 mà KHÔNG có một con số nào (chay_sap_g6 ghi «không tự động
 
   chan_doan  AUC (thống kê Mann–Whitney, KTC Hanley–McNeil) + độ nhạy/độ đặc hiệu/PPV/NPV tại NGƯỠNG SAP (KTC Wilson).
   du_bao     hồi quy logistic: OR từng yếu tố dự báo, C-statistic (AUC của xác suất dự đoán), điểm Brier.
-  gop        RR gộp hiệu ứng ngẫu nhiên DerSimonian–Laird + RR hiệu ứng cố định (nghịch đảo phương sai), τ², Q, I²;
+  gop        RR gộp hiệu ứng ngẫu nhiên DerSimonian–Laird (hoặc REML, KTC Hartung–Knapp khi SAP định trước) + RR hiệu
+             ứng cố định (nghịch đảo phương sai), τ², Q, I²;
              (22/11/2026, PRISMA 2020 mục 17/19/20c/21) biến cố/số người từng nhánh của từng nghiên cứu, tổng và hiệu
              ứng tuyệt đối trên 1000 người, kiểm định Egger khi k ≥ 10 (SAP §5), phân nhóm tiền định `--phan-nhom`
              (SAP §7: DL riêng từng nhóm + Q giữa nhóm), bảng đặc điểm từng nghiên cứu cho Bảng 1 của tổng quan;
@@ -320,7 +321,12 @@ for _loai in LOAI_CO_HIEP_BIEN:
 MO_HINH_GOP = ("ngau_nhien", "co_dinh")
 #: `nghich_dao` (mặc định): cố định nghịch đảo phương sai, Q quanh ước lượng đó. `mantel_haenszel` (kiểu RevMan): cố
 #: định Mantel–Haenszel trên số đếm gốc, Q quanh ước lượng Mantel–Haenszel ⇒ I², τ² và hiệu ứng ngẫu nhiên khác theo
-CACH_GOP = ("nghich_dao", "mantel_haenszel")
+#: `reml` · `reml_hk` · `dl_hk` (24/12/2026): τ² theo REML (Langan 2019, PMID 30067315 khuyến nghị thay
+#: DerSimonian–Laird); «hk» là KTC Hartung–Knapp, t với k − 1 bậc tự do (IntHout 2014, PMID 24548571). Cố định và Q giữ
+#: nghịch đảo phương sai
+CACH_GOP = ("nghich_dao", "mantel_haenszel", "reml", "reml_hk", "dl_hk")
+CACH_GOP_REML = ("reml", "reml_hk")
+CACH_GOP_HK = ("reml_hk", "dl_hk")
 #: tham số tuỳ chọn KHÔNG phải tên cột dữ liệu (số lần bootstrap, lựa chọn mô hình gộp) — không vào danh sách cột
 THAM_SO_KHONG_PHAI_COT = frozenset({"bootstrap", "mo_hinh", "cach_gop", "hat_giong", "kieu_ket_cuc", "mo_hinh_do_lap",
                                     # tổng quan ô: danh sách cột thành viên (đọc riêng như covariates)
@@ -625,7 +631,13 @@ def _gop_dl(tung: Sequence[Dict[str, Any]], cach_gop: Optional[str] = None) -> D
 
     `cach_gop="mantel_haenszel"` (23/12/2026, SAP định trước): hiệu ứng cố định là RR Mantel–Haenszel; Q = Σ wᵢ(yᵢ −
     ln RR_MH)² với wᵢ nghịch đảo phương sai; I², τ² (DerSimonian–Laird) lấy từ Q đó; hiệu ứng ngẫu nhiên vẫn gộp nghịch
-    đảo phương sai với τ² mới — cách RevMan và meta::metabin(method.tau = "DL", Q.Cochrane = TRUE) tính."""
+    đảo phương sai với τ² mới — cách RevMan và meta::metabin(method.tau = "DL", Q.Cochrane = TRUE) tính.
+
+    `reml` · `reml_hk` · `dl_hk` (24/12/2026, SAP định trước): τ² REML bằng đúng hàm của biểu đồ
+    (`bieu_do_gop.tau2_reml`), I² khi đó suy từ τ² như metafor. Đuôi «hk»: SE nhân căn của Σ wᵢ(yᵢ − μ)²/(k − 1), KTC
+    theo t với k − 1 bậc tự do. Bản Hartung–Knapp có thể HẸP hơn KTC thường khi các nghiên cứu gần nhau; khi đó ghi
+    `hk_hep_hon` để bảng và bản thảo nói ra (Jackson 2017, PMID 28748567: luôn báo cùng KTC thường làm độ nhạy). k = 1
+    không có bản Hartung–Knapp."""
     from scipy import stats  # noqa: PLC0415
 
     k = len(tung)
@@ -636,20 +648,37 @@ def _gop_dl(tung: Sequence[Dict[str, Any]], cach_gop: Optional[str] = None) -> D
     q = 0.0 if mh and k == 1 else sum(wi * (t["log_rr"] - tb_co_dinh) ** 2 for wi, t in zip(w, tung))
     c = sw - sum(wi * wi for wi in w) / sw
     tau2 = max(0.0, (q - (k - 1)) / c) if c > 0 else 0.0
+    i2 = (max(0.0, (q - (k - 1)) / q) * 100) if q > 0 else 0.0
+    if cach_gop in CACH_GOP_REML and k > 1:
+        import bieu_do_gop as GP  # noqa: PLC0415 — cùng một phép với biểu đồ rừng nên hình trùng bảng
+        import numpy as np  # noqa: PLC0415
+
+        y, v = (np.array([t[x] for t in tung]) for x in ("log_rr", "var"))
+        tau2 = GP.tau2_reml(y, v, np.ones((k, 1)))
+        i2 = 100 * tau2 / (tau2 + (k - 1) / c)
     ws = [1 / (t["var"] + tau2) for t in tung]
     sws = sum(ws)
     tb = sum(wi * t["log_rr"] for wi, t in zip(ws, tung)) / sws
     se, se_cd = math.sqrt(1 / sws), mh[1] if mh else math.sqrt(1 / sw)
+    z, se_thuong, hk = Z, se, {}
+    if cach_gop in CACH_GOP_HK and k > 1:
+        he_so = math.sqrt(sum(wi * (t["log_rr"] - tb) ** 2 for wi, t in zip(ws, tung)) / (k - 1))
+        if he_so <= 0:
+            raise TuChoi("Hartung–Knapp: mọi nghiên cứu cho cùng một ước lượng nên sai số chuẩn bằng 0 — SAP định "
+                         "trước cách xử lý, hoặc dùng KTC thường")
+        se, z = se * he_so, float(stats.t.ppf(0.975, k - 1))
+        hk = {"ci_95_thuong": [math.exp(tb - Z * se_thuong), math.exp(tb + Z * se_thuong)],
+              "hk_he_so": he_so, "hk_df": k - 1, "hk_hep_hon": bool(z * se < Z * se_thuong)}
     # 24/12/2026: SAP §5 hứa khoảng dự báo 95% và kiểm định Q mà tóm tắt G6 không có — bản thảo hứa ở Phương pháp rồi im
     # ở Kết quả. t với k − 2 bậc tự do trên √(τ² + SE²) (Higgins 2009, PMID 19381330), cùng phép của `bieu_do_gop.gop`
     rong = float(stats.t.ppf(0.975, k - 2)) * math.sqrt(tau2 + se * se) if k >= 3 else None
-    return {"rr_gop_ngau_nhien": math.exp(tb), "ci_95": [math.exp(tb - Z * se), math.exp(tb + Z * se)],
+    return {"rr_gop_ngau_nhien": math.exp(tb), "ci_95": [math.exp(tb - z * se), math.exp(tb + z * se)], **hk,
             "rr_gop_co_dinh": math.exp(tb_co_dinh), "ci_95_co_dinh": [math.exp(tb_co_dinh - Z * se_cd),
                                                                         math.exp(tb_co_dinh + Z * se_cd)],
             "khoang_du_bao_95": [math.exp(tb - rong), math.exp(tb + rong)] if rong is not None else None,
             "p_q": float(stats.chi2.sf(q, k - 1)) if k > 1 else None,
-            "tau2": tau2, "q": q, "df": k - 1, "i2_pct": (max(0.0, (q - (k - 1)) / q) * 100) if q > 0 else 0.0,
-            "k": k, "log_rr_gop": tb, "se_log_rr_gop": se, "trong_so": [100 * wi / sws for wi in ws]}
+            "tau2": tau2, "q": q, "df": k - 1, "i2_pct": i2,
+            "k": k, "log_rr_gop": tb, "se_log_rr_gop": se_thuong, "trong_so": [100 * wi / sws for wi in ws]}
 
 
 #: SAP §5 của khuôn tổng quan («biểu đồ phễu + kiểm định Egger khi ≥ 10 nghiên cứu») = Cochrane Handbook 13.3.5.4
@@ -709,7 +738,10 @@ def phan_nhom_gop(tung: Sequence[Dict[str, Any]], bien: str, nhan_nhom: Optional
                      "log_rr": g["log_rr_gop"], "se_log_rr": g["se_log_rr_gop"],
                      "nghien_cuu": [t["nghien_cuu"] for t in con]})
     ra: Dict[str, Any] = {"bien": bien, "nhom": nhom, "so_nhom": len(nhom),
-                          "phuong_phap": "Gộp DerSimonian–Laird riêng từng phân nhóm"
+                          "phuong_phap": ("Gộp REML" if cach_gop in CACH_GOP_REML else "Gộp DerSimonian–Laird")
+                                         + " riêng từng phân nhóm"
+                                         + (" (KTC Hartung–Knapp cho phân nhóm từ hai nghiên cứu; kiểm định khác biệt "
+                                            "dùng sai số chuẩn thường)" if cach_gop in CACH_GOP_HK else "")
                                          + (" (τ² từ Q quanh ước lượng Mantel–Haenszel của nhóm)"
                                             if cach_gop == "mantel_haenszel" else "")
                                          + "; kiểm định khác biệt giữa nhóm Q "
@@ -764,7 +796,13 @@ PHUONG_PHAP_GOP = {
     "nghich_dao": "DerSimonian–Laird (ngẫu nhiên) + nghịch đảo phương sai (cố định); RR, log",
     "mantel_haenszel": "Mantel–Haenszel (cố định, sai số chuẩn Greenland–Robins); Q, I² và τ² DerSimonian–Laird tính "
                        "quanh ước lượng Mantel–Haenszel như RevMan; ngẫu nhiên gộp nghịch đảo phương sai với τ² đó; "
-                       "RR, log"}
+                       "RR, log",
+    "reml": "REML cho phương sai giữa các nghiên cứu (ngẫu nhiên) + nghịch đảo phương sai (cố định); I² tính từ τ²; "
+            "RR, log",
+    "reml_hk": "REML cho phương sai giữa các nghiên cứu, khoảng tin cậy Hartung–Knapp (phân phối t, bậc tự do bằng số "
+               "nghiên cứu trừ một) + nghịch đảo phương sai (cố định); I² tính từ τ²; RR, log",
+    "dl_hk": "DerSimonian–Laird, khoảng tin cậy Hartung–Knapp (phân phối t, bậc tự do bằng số nghiên cứu trừ một) + "
+             "nghịch đảo phương sai (cố định); RR, log"}
 
 
 def gop(hang: List[Dict[str, Any]], nhan: str, a: str, n1: str, c: str, n0: str, phan_nhom: Optional[str] = None,
@@ -772,7 +810,6 @@ def gop(hang: List[Dict[str, Any]], nhan: str, a: str, n1: str, c: str, n0: str,
         cach_gop: Optional[str] = None) -> Dict[str, Any]:
     if cach_gop not in (None, "", *CACH_GOP):
         raise TuChoi(f"cach_gop phải thuộc {list(CACH_GOP)}")
-    la_mh = cach_gop == "mantel_haenszel"
     tung = []
     for r in hang:
         yi, vi = _o_rr(float(r[a]), float(r[n1]), float(r[c]), float(r[n0]))
@@ -799,8 +836,8 @@ def gop(hang: List[Dict[str, Any]], nhan: str, a: str, n1: str, c: str, n0: str,
     ncc = float(tong["su_kien_chung"]) / float(tong["n_chung"])
     rr, (lo, hi) = g["rr_gop_ngau_nhien"], g["ci_95"]
     ra = {**{x: v for x, v in g.items() if x not in ("log_rr_gop", "se_log_rr_gop")},
-          "phuong_phap": PHUONG_PHAP_GOP["mantel_haenszel" if la_mh else "nghich_dao"],
-          **({"cach_gop": "mantel_haenszel"} if la_mh else {}),
+          "phuong_phap": PHUONG_PHAP_GOP[cach_gop or "nghich_dao"],
+          **({"cach_gop": cach_gop} if cach_gop not in (None, "", "nghich_dao") else {}),
           "tung_nghien_cuu": tung, "tong": tong,
           "hieu_ung_tuyet_doi": {"nguy_co_nhom_chung": ncc, "bien_co_chung_moi_1000": 1000 * ncc,
                                  "bien_co_can_thiep_moi_1000": 1000 * ncc * rr,
@@ -1352,6 +1389,8 @@ def cac_so_doi_chieu(loai: str, kq: Dict[str, Any]) -> Dict[str, float]:
               # hiệu ứng cố định (nghịch đảo phương sai) — metafor::rma(method = "FE"); so ở MỌI lượt gộp
               "rr_gop_co_dinh": kq["rr_gop_co_dinh"], "ci_duoi_co_dinh": kq["ci_95_co_dinh"][0],
               "ci_tren_co_dinh": kq["ci_95_co_dinh"][1],
+              **({"ci_duoi_thuong": kq["ci_95_thuong"][0], "ci_tren_thuong": kq["ci_95_thuong"][1]}
+                 if kq.get("ci_95_thuong") else {}),
               **({"p_q": kq["p_q"]} if kq.get("p_q") is not None else {}),
               **({"du_bao_duoi": kq["khoang_du_bao_95"][0], "du_bao_tren": kq["khoang_du_bao_95"][1]}
                  if kq.get("khoang_du_bao_95") else {})}
@@ -2265,6 +2304,10 @@ def kich_ban_r(loai: str, ts: Dict[str, Any], csv_p: Path, ra: Path) -> str:
                    'y = TRUE), B = 200)\nprint(v)\n'))
     elif loai == "gop":
         la_mh = ts.get("cach_gop") == "mantel_haenszel"  # 23/12/2026: SAP định trước cách tính kiểu RevMan
+        la_hk = ts.get("cach_gop") in CACH_GOP_HK
+        # 24/12/2026: REML siết ngưỡng hội tụ (mặc định 1e-5 của metafor lệch τ² ở chữ số thứ sáu)
+        pp_r = ('method = "REML", control = list(threshold = 1e-12, maxiter = 1000)'
+                if ts.get("cach_gop") in CACH_GOP_REML else 'method = "DL"')
         # một hàm gộp dùng cho cả tổng lẫn từng phân nhóm: RR Mantel–Haenszel trên số đếm gốc, Q quanh nó, τ² DL từ Q đó
         ham_mh = ('gop_mh <- function(i) {\n'
                   '  f <- metafor::rma.mh(measure = "RR", ai = aa[i], n1i = m1[i], ci = cc[i], n2i = m0[i], '
@@ -2280,7 +2323,10 @@ def kich_ban_r(loai: str, ts: Dict[str, Any], csv_p: Path, ra: Path) -> str:
                 f'n2i = df[["{ts["n_chung"]}"]], '
                 f'slab = df[["{ts["nhan_nghien_cuu"]}"]])\n'
                 + (ham_mh + 'mh <- gop_mh(seq_len(nrow(es))); m <- mh$m\n' if la_mh else
-                   'm <- metafor::rma(yi, vi, data = es, method = "DL")\n') +
+                   f'm0r <- metafor::rma(yi, vi, data = es, {pp_r})\n'
+                   + ('m <- update(m0r, test = "knha")\n'
+                      'ghi("ci_duoi_thuong", exp(m0r$ci.lb)); ghi("ci_tren_thuong", exp(m0r$ci.ub))\n' if la_hk else
+                      'm <- m0r\n')) +
                 'ghi("rr_gop", exp(as.numeric(m$b))); ghi("ci_duoi", exp(m$ci.lb)); ghi("ci_tren", exp(m$ci.ub))\n'
                 'ghi("tau2", m$tau2); ghi("i2", m$I2)\nprint(m)\n'
                 # khoảng dự báo 95% (k ≥ 3, t với k − 2 bậc tự do) và p của Q — SAP §5
@@ -2299,10 +2345,11 @@ def kich_ban_r(loai: str, ts: Dict[str, Any], csv_p: Path, ra: Path) -> str:
                 f'if (nrow(es) >= {EGGER_K_TOI_THIEU}) {{ e <- metafor::regtest(m, model = "lm", predictor = "sei")\n'
                 '  ghi("egger_t", e$zval); ghi("egger_p", e$pval); print(e) }\n'
                 + (f'g <- as.character(df[["{ts["phan_nhom"]}"]]); g <- sub("\\\\.0+$", "", g)\n'
-                   '# Phân nhóm SAP §7: DL riêng từng phân nhóm; Q giữa nhóm = QE mô hình cố định trên ước lượng nhóm\n'
+                   '# Phân nhóm SAP §7: gộp riêng từng phân nhóm (cùng cách ước lượng τ²); '
+                   'Q giữa nhóm = QE mô hình cố định trên ước lượng nhóm\n'
                    'mu <- c(); se <- c()\n'
                    + ('for (lv in unique(g)) { mg <- gop_mh(which(g == lv))$m\n' if la_mh else
-                      'for (lv in unique(g)) { mg <- metafor::rma(yi, vi, data = es[g == lv, ], method = "DL")\n') +
+                      f'for (lv in unique(g)) {{ mg <- metafor::rma(yi, vi, data = es[g == lv, ], {pp_r})\n') +
                    '  mu <- c(mu, as.numeric(mg$b)); se <- c(se, mg$se); ghi(paste0("rr_nhom_", lv), '
                    'exp(as.numeric(mg$b))) }\n'
                    'if (length(mu) >= 2) { mb <- metafor::rma(yi = mu, sei = se, method = "FE")\n'
@@ -2567,6 +2614,23 @@ def _goi_ds_spss(ds: List[str]) -> str:
     return S.goi_ds(ds)
 
 
+def _sps_tau2_reml(c: str, n0: str) -> List[str]:
+    """τ² REML trong SPSS: Fisher scoring dạng đóng của mô hình chỉ có hằng số, cùng phép lặp `bieu_do_gop.tau2_reml`
+    (P = W − ww'/Σw ⇒ y'PPy = Σw²(y − μ)², tr P = Σw − Σw²/Σw, tr PP = Σw² − 2Σw³/Σw + (Σw²)²/(Σw)²). MATRIX đọc rồi ghi
+    lại đúng các cột những dòng sau cần, thêm cột tau2."""
+    cot = f"yi vi wi wy k sw swy sw2 q {c} {n0}"
+    return ["PRESERVE.", "SET MXLOOPS=1000.", "MATRIX.", f"GET dl /VARIABLES={cot}.",
+            "COMPUTE y = dl(:,1).", "COMPUTE v = dl(:,2).", "COMPUTE kk = NROW(dl).", "COMPUTE w = 1 / v.",
+            "COMPUTE r = y - MSUM(w &* y) / MSUM(w).",
+            "COMPUTE t2 = MMAX({0; MSSQ(r) / (kk - 1) - MSUM(v) / kk}).", "COMPUTE lech = 1.",
+            "LOOP IF (lech >= 1E-12).",
+            "COMPUTE w = 1 / (v + t2).", "COMPUTE s1 = MSUM(w).", "COMPUTE s2 = MSSQ(w).",
+            "COMPUTE s3 = MSUM(w &** 3).", "COMPUTE r = w &* (y - MSUM(w &* y) / s1).",
+            "COMPUTE moi = MMAX({0; t2 + (MSSQ(r) - (s1 - s2 / s1)) / (s2 - 2 * s3 / s1 + s2 * s2 / (s1 * s1))}).",
+            "COMPUTE lech = ABS(moi - t2).", "COMPUTE t2 = moi.", "END LOOP.",
+            f"SAVE {{dl, MAKE(kk, 1, t2)}} /OUTFILE=* /VARIABLES={cot} tau2.", "END MATRIX.", "RESTORE."]
+
+
 def kich_ban_spss(loai: str, ts: Dict[str, Any], csv_p: Path, ra: Path) -> str:
     bien = _gia_tri_spss(loai, ts)
     dau = ["* SPSS — " + loai + " (sinh bởi phan_tich_thiet_ke_dac_thu.py; mở và Run trong SPSS).",
@@ -2603,6 +2667,8 @@ def kich_ban_spss(loai: str, ts: Dict[str, Any], csv_p: Path, ra: Path) -> str:
                 "/KEEP=c_statistic brier."]
     elif loai == "gop":
         a, n1, c, n0 = (ts[k] for k in LOAI["gop"][1:])
+        co_hk = ts.get("cach_gop") in CACH_GOP_HK
+        them_hk = " ci_duoi_thuong ci_tren_thuong" if co_hk else ""
         than = [f"COMPUTE aa = {a}.", f"COMPUTE cc = {c}.", f"COMPUTE m1 = {n1}.", f"COMPUTE m0 = {n0}.",
                 "DO IF (MIN(aa, cc) = 0 OR aa = m1 OR cc = m0).",
                 "  COMPUTE aa = aa + 0.5.", "  COMPUTE cc = cc + 0.5.",
@@ -2616,11 +2682,18 @@ def kich_ban_spss(loai: str, ts: Dict[str, Any], csv_p: Path, ra: Path) -> str:
                    "COMPUTE qi = wi * (yi - LN(smhr / smhs)) ** 2."] if ts.get("cach_gop") == "mantel_haenszel" else
                   ["COMPUTE qi = wi * (yi - swy / sw) ** 2."]),
                 "AGGREGATE /OUTFILE=* MODE=ADDVARIABLES /q=SUM(qi).",
-                "COMPUTE tau2 = MAX(0, (q - (k - 1)) / (sw - sw2 / sw)).", "COMPUTE ws = 1 / (vi + tau2).",
+                *(_sps_tau2_reml(c, n0) if ts.get("cach_gop") in CACH_GOP_REML else
+                  ["COMPUTE tau2 = MAX(0, (q - (k - 1)) / (sw - sw2 / sw))."]), "COMPUTE ws = 1 / (vi + tau2).",
                 "COMPUTE wsy = ws * yi.", "AGGREGATE /OUTFILE=* MODE=ADDVARIABLES /sws=SUM(ws) /swsy=SUM(wsy).",
                 "COMPUTE tb = swsy / sws.", "COMPUTE se = SQRT(1 / sws).", "COMPUTE rr_gop = EXP(tb).",
-                f"COMPUTE ci_duoi = EXP(tb - {Z!r} * se).", f"COMPUTE ci_tren = EXP(tb + {Z!r} * se).",
-                "COMPUTE i2 = 0.", "IF (q > 0) i2 = MAX(0, (q - (k - 1)) / q) * 100.",
+                f"COMPUTE zt = {Z!r}.",
+                *([f"COMPUTE ci_duoi_thuong = EXP(tb - {Z!r} * se).", f"COMPUTE ci_tren_thuong = EXP(tb + {Z!r} * se).",
+                   "COMPUTE qh = ws * (yi - tb) ** 2.", "AGGREGATE /OUTFILE=* MODE=ADDVARIABLES /sqh=SUM(qh).",
+                   "COMPUTE se = se * SQRT(sqh / (k - 1)).", "COMPUTE zt = IDF.T(0.975, k - 1)."] if co_hk else []),
+                "COMPUTE ci_duoi = EXP(tb - zt * se).", "COMPUTE ci_tren = EXP(tb + zt * se).",
+                *(["COMPUTE i2 = 100 * tau2 / (tau2 + (k - 1) / (sw - sw2 / sw))."]
+                  if ts.get("cach_gop") in CACH_GOP_REML else
+                  ["COMPUTE i2 = 0.", "IF (q > 0) i2 = MAX(0, (q - (k - 1)) / q) * 100."]),
                 "COMPUTE p_q = 1 - CDF.CHISQ(q, k - 1).",
                 "IF (k > 2) rg = IDF.T(0.975, k - 2) * SQRT(tau2 + se ** 2).",
                 "COMPUTE du_bao_duoi = EXP(tb - rg).", "COMPUTE du_bao_tren = EXP(tb + rg).",
@@ -2637,10 +2710,10 @@ def kich_ban_spss(loai: str, ts: Dict[str, Any], csv_p: Path, ra: Path) -> str:
                 "COMPUTE egger_p = 2 * (1 - CDF.T(ABS(egger_t), k - 2)).",
                 "SELECT IF $CASENUM = 1.",
                 "FORMATS rr_gop ci_duoi ci_tren tau2 i2 nguy_co_chung hieu_so_1000 egger_t egger_p p_q du_bao_duoi "
-                "du_bao_tren (F24.15).",
+                f"du_bao_tren{them_hk} (F24.15).",
                 f"SAVE TRANSLATE /OUTFILE='{ra}' /TYPE=CSV /ENCODING='UTF8' /FIELDNAMES /CELLS=VALUES /REPLACE "
                 "/KEEP=rr_gop ci_duoi ci_tren tau2 i2 nguy_co_chung hieu_so_1000 egger_t egger_p p_q du_bao_duoi "
-                "du_bao_tren."]
+                f"du_bao_tren{them_hk}."]
     elif loai == "kinh_te":
         g, cc, ee = ts["nhom"], ts["chi_phi"], ts["hieu_qua"]
         than = [f"COMPUTE cc1 = {cc} * ({g} = 1).", f"COMPUTE ee1 = {ee} * ({g} = 1).",
@@ -3323,10 +3396,15 @@ def md_ket_qua(study: str, gate: str, loai: str, kq: Dict[str, Any], kc: Optiona
     elif loai == "gop":
         co_dinh = "RR cố định Mantel–Haenszel" if kq.get("cach_gop") == "mantel_haenszel" else "RR cố định"
         dl += [f"- Cách tính: {kq['phuong_phap']}" + (" (SAP định trước)" if kq.get("cach_gop") else ""),
-               f"- RR gộp (ngẫu nhiên, DL) = {so(kq['rr_gop_ngau_nhien'])} (KTC 95% {so(kq['ci_95'][0])}–"
+               f"- RR gộp (ngẫu nhiên, {'REML' if kq.get('cach_gop') in CACH_GOP_REML else 'DL'}"
+               f"{', Hartung–Knapp' if kq.get('cach_gop') in CACH_GOP_HK else ''}) = {so(kq['rr_gop_ngau_nhien'])} "
+               f"(KTC 95% {so(kq['ci_95'][0])}–"
                f"{so(kq['ci_95'][1])}); {co_dinh} = {so(kq['rr_gop_co_dinh'])}; τ² = {so(kq['tau2'], 4)}; "
                f"I² = {so(kq['i2_pct'], 1)}%; Q = {so(kq['q'], 2)} (df {kq['df']}, p = {so(kq.get('p_q'), 3)}); "
                f"k = {kq['k']}",
+               *([f"- KTC 95% thường (không hiệu chỉnh Hartung–Knapp) = {so(kq['ci_95_thuong'][0])}–"
+                  f"{so(kq['ci_95_thuong'][1])}" + (" — RỘNG hơn KTC Hartung–Knapp, phải báo cả hai" if
+                                                     kq.get("hk_hep_hon") else "")] if kq.get("ci_95_thuong") else []),
                *([f"- Khoảng dự báo 95% cho RR của một nghiên cứu mới (t, k − 2 bậc tự do): "
                   f"{so(kq['khoang_du_bao_95'][0])}–{so(kq['khoang_du_bao_95'][1])}"] if kq.get("khoang_du_bao_95")
                  else ["- Khoảng dự báo 95%: không tính khi có dưới 3 nghiên cứu"]), "",
@@ -4381,8 +4459,9 @@ def main(argv: Optional[List[str]] = None) -> int:
                     help="gop: ước lượng báo làm kết quả — ngau_nhien (DL, mặc định) hoặc co_dinh "
                          "(nghịch đảo phương sai)")
     ap.add_argument("--cach-gop", dest="cach_gop", default=None, choices=CACH_GOP,
-                    help="gop: cách tính SAP §4 định trước — nghich_dao (mặc định) hoặc mantel_haenszel (cố định "
-                         "Mantel–Haenszel; Q, I², τ² quanh ước lượng đó như RevMan)")
+                    help="gop: cách tính SAP §4 định trước — nghich_dao (mặc định: DerSimonian–Laird, KTC thường), "
+                         "mantel_haenszel (cố định Mantel–Haenszel; Q, I², τ² quanh ước lượng đó như RevMan), reml, "
+                         "reml_hk (REML + KTC Hartung–Knapp), dl_hk")
     ap.add_argument("--nguong", type=float, default=None)
     ap.add_argument("--kieu-ket-cuc", dest="kieu_ket_cuc", default=None, choices=KIEU_KET_CUC_TS,
                     help="truoc_sau: lien_tuc (t ghép cặp, mặc định) hoặc nhi_phan 0/1 (McNemar + KTC Newcombe); "
