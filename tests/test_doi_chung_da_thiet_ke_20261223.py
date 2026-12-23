@@ -247,3 +247,24 @@ def test_prospect_doi_mot_bien_co_thi_khong_con_nhan_nguyen_nhan():
     k = D.chay(bo, df)
     tt = {d["ma"]: d["trang_thai"] for d in k["dong"]}
     assert tt["hr_hiv_so_chuan"] == tt["hr_hivlao_so_chuan"] == "LECH_CHUA_RO" and k["ket"] == "KHONG_DAT"
+
+
+def test_me_sang_auc_trung_he_so_lech_do_tep_thua_mot_ca(kq):
+    k = kq("du_bao_me_sang")
+    he = {d["ma"]: d["he"] for d in k["dong"]}
+    assert (he["auc"]["n"], he["auc"]["bien_co"]) == (300, 82)
+    assert _theo(k) == {"TRUNG": {"auc"}, "LECH_KHAI_TRUOC": {"ktc_auc"},
+                        "LECH_CHUNG_MINH_SAU": {f"or_{b}" for b in D.ME_SANG_BIEN}}
+    assert k["ket"] == "DAT"
+
+
+def test_me_sang_ca_thua_phai_dung_so_ca_bai_ghi_moi_duoc_nhan():
+    """Bớt sẵn một ca thì cả 15 số trùng thẳng; bớt nhầm một người không mê sảng thì nguyên nhân không còn được nhận."""
+    bo = "du_bao_me_sang"
+    df = D.doc(bo)
+    ho_so = (df == [1, 0, 1, 1, 6, 30]).all(axis=1)
+    assert ho_so.sum() == 3
+    k = D.chay(bo, df.drop(index=df.index[ho_so][0]))
+    assert {d["ma"] for d in k["dong"] if d["ma"].startswith("or_")} <= _theo(k)["TRUNG"]
+    k = D.chay(bo, df.drop(index=df.index[df["me_sang"] == 0][0]))
+    assert k["ket"] == "KHONG_DAT" and "LECH_CHUNG_MINH_SAU" not in _theo(k)

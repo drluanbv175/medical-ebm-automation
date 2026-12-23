@@ -128,6 +128,22 @@
    "cu": "        if _phan_lech(uoc[f\"hr_{cap}\"], so):\n            return {}",
    "moi": "        if False:\n            return {}",
    "test": "tests/test_doi_chung_da_thiet_ke_20261223.py"
+  },
+  {
+   "ma": "DCTK-MESANG-SOCA",
+   "chot": "[đối chứng 23/12] nhận nguyên nhân «tệp thừa một ca» khi bộ máy chưa ra đủ 15 số ⇒ đỏ",
+   "tep": "tools/doi_chung_da_thiet_ke.py",
+   "cu": "        if not any(_phan_lech(u, x[u[\"ma\"]]) for u in uoc):\n",
+   "moi": "        if not all(_phan_lech(u, x[u[\"ma\"]]) for u in uoc):\n",
+   "test": "tests/test_doi_chung_da_thiet_ke_20261223.py"
+  },
+  {
+   "ma": "DCTK-MESANG-MOT-CA",
+   "chot": "[đối chứng 23/12] bỏ cả nhóm hồ sơ giống hệt thay vì đúng một ca khi chứng minh ⇒ đỏ",
+   "tep": "tools/doi_chung_da_thiet_ke.py",
+   "cu": "df.drop(index=nhom.index[0])",
+   "moi": "df.drop(index=nhom.index)",
+   "test": "tests/test_doi_chung_da_thiet_ke_20261223.py"
   }
  ]
 }

@@ -359,6 +359,34 @@
    "ghi_chu_du_lieu": [
     "R 4.6.2 survival::coxph: mô hình chung ba nhánh kiểu Breslow ra 1,511 (0,494–4,617), 1,893 (0,803–4,465), 2,859 (1,039–7,867); kiểu Efron hoặc khớp từng cặp thì không ra đủ chín số của bài."
    ]
+  },
+  "du_bao_me_sang": {
+   "tep_goc": [
+    {
+     "ten": "delirium_data_300.xlsx",
+     "byte": 83443,
+     "sha256": "efc6749a34edc77479b2f5aa1d27fbf1247ed2e74e342f55c6a9e068a2755a31",
+     "url": "https://zenodo.org/records/4941022/files/delirium_data_300.xlsx?download=1"
+    }
+   ],
+   "dan_xuat": {
+    "tep": "du_bao_me_sang.csv",
+    "sha256": "c70646086b4df5f0ac9a03985e3974d258dea8035f8894413933f6125f134718",
+    "so_dong": 300,
+    "cot": {
+     "me_sang": "Mê sảng sau mổ (1) hay không (0) — Delirium",
+     "hon_me": "Tiền sử hôn mê của bài — cột Cognitive impairment của tệp",
+     "tang_huyet_ap": "History of hypertension",
+     "dai_thao_duong": "History of diabetes",
+     "toan_kiem": "Điểm rối loạn toan kiềm APACHE III — Acid-base imbalance",
+     "possum": "Điểm POSSUM"
+    }
+   },
+   "ghi_chu_du_lieu": [
+    "Tệp có 82 ca mê sảng, bài ghi 81. Bỏ một trong ba bản ghi giống hệt nhau ở sáu cột trên thì cả 15 số của Bảng 3 trùng tới ba số lẻ; hai trong ba bản ghi đó trùng nhau ở mọi cột của tệp.",
+    "Tệp có bốn cặp bản ghi trùng nhau ở mọi cột. Không biết tác giả đã bỏ bản ghi nào, nên phép đối chứng vẫn chạy trên đủ 300 người và chỉ dùng phép bỏ một ca để chứng minh nguyên nhân lệch.",
+    "AUC 0,852 của bài trùng trên 300 người (0,85195); khi bớt một ca thì ra 0,8506. Vậy hệ số Bảng 3 và AUC của bài không cùng một tập người."
+   ]
   }
  }
 }

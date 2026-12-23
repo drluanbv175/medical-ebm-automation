@@ -510,6 +510,52 @@ DUNG["rct_prospect"], CHAY["rct_prospect"] = _dung_prospect, _chay_prospect
 CHUNG_MINH["rct_prospect"] = nguyen_nhan_sau_prospect
 
 
+ME_SANG_BIEN = {"hon_me": "Cognitive impairment", "tang_huyet_ap": "History of hypertension",
+                "dai_thao_duong": "History of diabetes", "toan_kiem": "Acid-base imbalance", "possum": "POSSUM score"}
+
+
+def _dung_me_sang(goc: Path):
+    """Tiền sử hôn mê của bài là cột `Cognitive impairment`: xác định bằng số đếm ở Bảng 2 (13 và 1), không bằng OR."""
+    import pandas as pd  # noqa: PLC0415
+
+    g = pd.read_excel(goc / "delirium_data_300.xlsx", sheet_name="all data")
+    return pd.DataFrame({"me_sang": g["Delirium"], **{k: g[c] for k, c in ME_SANG_BIEN.items()}}).astype(int)
+
+
+def _chay_me_sang(df) -> Dict[str, Dict[str, Any]]:
+    import phan_tich_thiet_ke_dac_thu as T  # noqa: PLC0415
+
+    k = T.du_bao(df.to_dict("records"), "me_sang", list(ME_SANG_BIEN))
+    n = {"n": k["n"], "bien_co": k["n_bien_co"]}
+    c = k["c_statistic"]
+    ra = {f"or_{h['bien']}": {"gia_tri": h["or"], "ktc": h["ci_95"], **n} for h in k["he_so"][1:]}
+    return {**ra, "auc": {"gia_tri": c["auc"], **n}, "ktc_auc": {"gia_tri": c["auc"], "ktc": c["ci_95"], **n}}
+
+
+def nguyen_nhan_sau_me_sang(df, he) -> Dict[str, Dict[str, Any]]:
+    """Tệp công khai có 82 ca mê sảng, bài ghi 81. Chứng minh: bỏ lần lượt từng ca mê sảng rồi chạy CÙNG bộ máy; chỉ
+    nhận khi có ca mà bỏ đi thì mọi OR và cận của Bảng 3 đều trùng, và còn đúng 81 ca. Phát hiện SAU khi chạy."""
+    d = dang_ky()["du_bao_me_sang"]
+    uoc = [u for u in d["uoc_luong"] if u["ma"].startswith("or_")]
+    hop, hang = 0, None
+    ca = df[df["me_sang"] == 1]
+    for _, nhom in ca.groupby(list(df.columns)):
+        x = _chay_me_sang(df.drop(index=nhom.index[0]))
+        if not any(_phan_lech(u, x[u["ma"]]) for u in uoc):
+            hop, hang, ket = hop + 1, len(nhom), x
+    if hop != 1 or ket["auc"]["bien_co"] != d["so_dem_bai"]["me_sang"]:
+        return {}
+    return {u["ma"]: {
+        "ly_do": "Bảng 3 của bài khớp trên 299 người (81 ca mê sảng như bài ghi); tệp công khai có 82 ca",
+        "phan": ["gia_tri", "ktc"],
+        "bang_chung": f"bỏ một ca (duy nhất một kiểu hồ sơ, {hang} người giống hệt) thì cả 15 số trùng; ô này ra "
+                      + " · ".join(f"{v:.3f}" for v in [ket[u["ma"]]["gia_tri"], *ket[u["ma"]]["ktc"]])} for u in uoc}
+
+
+DUNG["du_bao_me_sang"], CHAY["du_bao_me_sang"] = _dung_me_sang, _chay_me_sang
+CHUNG_MINH["du_bao_me_sang"] = nguyen_nhan_sau_me_sang
+
+
 # ───────────────────────────── dòng lệnh ─────────────────────────────
 def main(argv: Optional[List[str]] = None) -> int:
     if hasattr(sys.stdout, "reconfigure"):
