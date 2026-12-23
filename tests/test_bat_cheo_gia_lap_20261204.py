@@ -123,7 +123,7 @@ def test_ap_bien_the_goi_bo_sinh_bat_cheo():
 def _tom(tmp_path: Path, mv: dict) -> SimpleNamespace:
     (tmp_path / "G6_analysis_summary.json").write_text(
         json.dumps({"dac_ta_phan_tich": {"group": "trinh_tu"}, "multivariate": mv}), encoding="utf-8", newline="\n")
-    return SimpleNamespace(out=tmp_path, kb=KB)
+    return SimpleNamespace(out=tmp_path, kb=KB, _chinh_gan_da_tri=lambda: False)
 
 
 def test_md_hieu_chinh_doc_beta_cua_bien_nhom_mo_hinh_tuyen_tinh(tmp_path):

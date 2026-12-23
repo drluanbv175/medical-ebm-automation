@@ -3963,10 +3963,10 @@
   },
   {
    "ma": "KC-ITS-G7-CHAM-CUOI-BL",
-   "chot": "[G7·Bàn luận (2)] câu cỡ mẫu dùng bo_cham_cuoi_g7",
+   "chot": "[G7·Bàn luận (2)] điểm mạnh về cỡ mẫu dẫn về mục Cỡ mẫu, không chép lại công thức",
    "tep": "tools/run_g7_auto.py",
-   "cu": "        cong_thuc = bo_cham_cuoi_g7(formula_used) or \"công thức thống kê phù hợp\"",
-   "moi": "        cong_thuc = formula_used or \"công thức thống kê phù hợp\"",
+   "cu": "        hai = (f\"*(2)* Cỡ mẫu được tính trước khi thu thập dữ liệu (N = {_n_nghin(n_adjusted)}, cách tính ở mục Cỡ mẫu) — \"",
+   "moi": "        hai = (f\"*(2)* Cỡ mẫu được tính trước khi thu thập dữ liệu (N = {_n_nghin(n_adjusted)}, {formula_used}) — \"",
    "test": "tests/test_its_gia_lap_20261204.py"
   },
   {

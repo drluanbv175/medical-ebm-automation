@@ -108,7 +108,7 @@ def ho_so_sau_g6() -> Dict[str, Dict[str, Any]]:  # noqa: PLR0915 — dữ liệ
             _dong("Kiểm soát huyết áp tháng 6", "Hiệu số nguy cơ thô", "hieu_so_nguy_co", "G6",
                   "Nhắn tin cho {nnh} người thì thêm 1 người đạt kiểm soát (NNT {nnh})"),
             _dong(_GIOI.format(gioi="nữ"), "RR hiệu chỉnh", "pr_hieu_chinh", "G6_NC_nu", "Thăm dò; cùng chiều chính"),
-            _dong(_GIOI.format(gioi="nam"), "RR hiệu chỉnh", "pr_hieu_chinh", "G6_NC_nam", "Thăm dò; KTC rộng hơn"),
+            _dong(_GIOI.format(gioi="nam"), "RR hiệu chỉnh", "pr_hieu_chinh", "G6_NC_nam", "Thăm dò; cùng chiều chính"),
             _dong("Độ nhạy: không hiệu chỉnh hiệp biến", "RR", "pr_hieu_chinh", "G6_DN_tho",
                   "Ước lượng thô gần với ước lượng hiệu chỉnh — phù hợp ngẫu nhiên hoá cân bằng"),
         ],
@@ -124,17 +124,18 @@ def ho_so_sau_g6() -> Dict[str, Dict[str, Any]]:  # noqa: PLR0915 — dữ liệ
              "tác giả " + _KC_TRUNG + "."),
             ("Điểm mạnh: ngẫu nhiên hoá, kết cục đo khách quan tại phòng khám, cỡ mẫu {n} người, phân tích theo SAP "
              "đã khoá và kiểm chéo SPSS–R khớp. Hạn chế: không làm mù người tham gia (bản chất can thiệp) nên không "
-             "loại được sai lệch thực hiện, dù kết cục được đo khách quan; một cơ sở, "
-             "theo dõi 6 tháng nên chưa biết hiệu quả có duy trì, và kết quả chỉ khái quát cho người tăng huyết áp có "
-             "điện thoại nhận tin nhắn."),
+             "loại được sai lệch thực hiện, dù kết cục được đo khách quan; độ chính xác có hạn — KTC 95% của RR trải "
+             "từ {rr_duoi} đến {rr_tren}, nên hiệu quả thật có thể nhỏ hoặc lớn hơn rõ so với ước lượng điểm; một cơ "
+             "sở, theo dõi 6 tháng nên chưa biết hiệu quả có duy trì, và kết quả chỉ khái quát cho người tăng huyết áp "
+             "có điện thoại nhận tin nhắn."),
             ("Hàm ý cho thực hành: có thể cân nhắc tin nhắn nhắc thuốc như biện pháp bổ trợ chi phí thấp cho người "
              "tăng huyết áp ngoại trú, kèm đánh giá chi phí triển khai. Hướng tiếp: thử nghiệm đa trung tâm theo dõi "
              "≥ 12 tháng, đo tuân thủ khách quan và biến cố tim mạch."),
         ),
         tra_loi_g7=_tra_loi_g7(
             ket_qua=("Trong {n} người được phân tích, nhóm nhắn tin đạt kiểm soát huyết áp tháng 6 nhiều hơn: "
-                     "{pct1}% so với {pct0}% (RR hiệu chỉnh {rr}; KTC 95% {rr_duoi}–{rr_tren}); hiệu số "
-                     "{rd_phan_tram} điểm phần trăm, NNT khoảng {nnh}."),
+                     "{dem1} ({pct1}%) so với {dem0} ({pct0}%) người có số đo (RR hiệu chỉnh {rr}; KTC 95% "
+                     "{rr_duoi}–{rr_tren}); hiệu số {rd_phan_tram} điểm phần trăm, NNT khoảng {nnh}."),
             ket_luan=("Ở người tăng huyết áp điều trị ngoại trú, tin nhắn nhắc uống thuốc làm tăng tỷ lệ kiểm soát "
                       "huyết áp sau 6 tháng so với chăm sóc thường quy."),
             ket_cuc_phu="{kc_phu_khong_phan_tich}",

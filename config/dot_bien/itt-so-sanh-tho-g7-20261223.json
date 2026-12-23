@@ -1,0 +1,213 @@
+{
+ "ghi_chu": "Bản thảo thử nghiệm: quần thể ý định điều trị, sơ đồ luồng, so sánh thô, Bảng 1 (23/12/2026)",
+ "dot_bien": [
+  {
+   "ma": "ITT-KHUON-MAT",
+   "chot": "[Bản thảo G7 23/12] khuôn luồng lại trừ người mất theo dõi khỏi tập phân tích",
+   "tep": "tools/ve_bieu_do.py",
+   "cu": "        (MAT_THEO_DOI_RCT, \"ghi_nhan\", nh,",
+   "moi": "        (MAT_THEO_DOI_RCT, \"loai\", nh,",
+   "test": "tests/test_itt_va_so_sanh_tho_g7_20261223.py::test_khuon_luong_giu_nguoi_mat_theo_doi_trong_tap_phan_tich"
+  },
+  {
+   "ma": "ITT-LECH-IM",
+   "chot": "[Bản thảo G7 23/12] tập phân tích hẹp hơn số đã phân bổ mà không báo",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    if phan_tich >= phan_bo:\n        return None",
+   "moi": "    if phan_tich >= phan_bo or phan_bo:\n        return None",
+   "test": "tests/test_itt_va_so_sanh_tho_g7_20261223.py::test_ban_thao_khai_so_nguoi_ngoai_tap_phan_tich"
+  },
+  {
+   "ma": "ITT-SUA-DOI",
+   "chot": "[Bản thảo G7 23/12] quần thể ITT điều chỉnh cũng bị coi là lệch",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    if not _ITT_SAP.match(qt or \"\") or _ITT_SUA_DOI.match(qt or \"\"):",
+   "moi": "    if not _ITT_SAP.match(qt or \"\"):",
+   "test": "tests/test_itt_va_so_sanh_tho_g7_20261223.py::test_quan_the_khac_thi_khong_bao"
+  },
+  {
+   "ma": "ITT-KHAI-KHONG-DOI",
+   "chot": "[Bản thảo G7 23/12] lời «không có thay đổi» vẫn in khi tập phân tích hẹp hơn ITT",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    if khai_td and not ((thay or lech_itt) and khong_doi):",
+   "moi": "    if khai_td and not (thay and khong_doi):",
+   "test": "tests/test_itt_va_so_sanh_tho_g7_20261223.py::test_loi_khai_khong_doi_thanh_o_can_khai_lai"
+  },
+  {
+   "ma": "ITT-CONG-THIEU",
+   "chot": "[Bản thảo G7 23/12] G7 không chặn bản thảo im lặng về chỗ lệch ITT",
+   "tep": "tools/g7_quality_gate.py",
+   "cu": "    if not neu:\n        return {\"status\": \"BLOCK\", \"evidence\": f\"{ta}; bản thảo không nói",
+   "moi": "    if not neu:\n        return {\"status\": \"PASS\", \"evidence\": f\"{ta}; bản thảo không nói",
+   "test": "tests/test_itt_va_so_sanh_tho_g7_20261223.py::test_cong_g7_chan_khi_thieu_cau_khai_hoac_con_loi_khong_doi"
+  },
+  {
+   "ma": "ITT-CONG-NOI",
+   "chot": "[Bản thảo G7 23/12] chốt ITT không nối vào G7-AUTO-08",
+   "tep": "tools/g7_quality_gate.py",
+   "cu": "                        doi_chieu_quan_the_itt(out_dir, manuscript_text))",
+   "moi": "                        None)",
+   "test": "tests/test_itt_va_so_sanh_tho_g7_20261223.py::test_cong_g7_chan_khi_thieu_cau_khai_hoac_con_loi_khong_doi"
+  },
+  {
+   "ma": "ITT-CONG-KHONG-DOI",
+   "chot": "[Bản thảo G7 23/12] G7 không chặn lời «không có thay đổi» trái với chỗ lệch ITT",
+   "tep": "tools/g7_quality_gate.py",
+   "cu": "    if _KHAI_KHONG_DOI.search(manuscript_text or \"\"):",
+   "moi": "    if not manuscript_text:",
+   "test": "tests/test_itt_va_so_sanh_tho_g7_20261223.py::test_cong_g7_chan_khi_thieu_cau_khai_hoac_con_loi_khong_doi"
+  },
+  {
+   "ma": "ITT-CHUA-DO",
+   "chot": "[Bản thảo G7 23/12] phép đo ITT hỏng mà cổng im lặng",
+   "tep": "tools/g7_quality_gate.py",
+   "cu": "        return {\"status\": \"REVIEW\",\n                \"evidence\": f\"quần thể ý định điều trị: chưa đo được",
+   "moi": "        return {\"status\": \"PASS\",\n                \"evidence\": f\"quần thể ý định điều trị: chưa đo được",
+   "test": "tests/test_itt_va_so_sanh_tho_g7_20261223.py::test_khong_do_duoc_thi_noi_chua_do"
+  },
+  {
+   "ma": "ITT-O-NHO",
+   "chot": "[Bản thảo G7 23/12] câu khai ITT để lộ số ở ô đã che",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    if lech[\"che\"]:\n        return (\"một số người",
+   "moi": "    if not lech:\n        return (\"một số người",
+   "test": "tests/test_itt_va_so_sanh_tho_g7_20261223.py::test_o_nho_da_che_thi_cau_khai_khong_lo_so"
+  },
+  {
+   "ma": "ITT-KHONG-AI-MAT",
+   "chot": "[Bản thảo G7 23/12] không nói rõ khi không ai mất theo dõi",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "        if design_code == \"rct\" and mat and all(n == 0 for n in mat):",
+   "moi": "        if design_code == \"\" and mat and all(n == 0 for n in mat):",
+   "test": "tests/test_itt_va_so_sanh_tho_g7_20261223.py::test_khong_ai_mat_theo_doi_thi_noi_ro"
+  },
+  {
+   "ma": "ITT-GL-DEM",
+   "chot": "[Bản thảo G7 23/12] giả lập đếm luồng cả người ngoài tiêu chuẩn",
+   "tep": "tools/gia_lap_tron_vong.py",
+   "cu": "            hang = [r for r in hang if r[nhom] and (not loc or",
+   "moi": "            hang = [r for r in hang if r[nhom] and (True or not loc or",
+   "test": "tests/test_itt_va_so_sanh_tho_g7_20261223.py::test_gia_lap_dem_luong_tu_du_lieu_da_khoa"
+  },
+  {
+   "ma": "ST-MD-CHIEU",
+   "chot": "[Bản thảo G7 23/12] hiệu số trung bình in hai chiều ngược nhau",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "                if kt:\n                    lo, hi = _dao(kt[3]), _dao(kt[2])",
+   "moi": "                if kt and not md:\n                    lo, hi = _dao(kt[3]), _dao(kt[2])",
+   "test": "tests/test_itt_va_so_sanh_tho_g7_20261223.py::test_hieu_so_trung_binh_mot_chieu_kem_khoang_tin_cay"
+  },
+  {
+   "ma": "ST-OR-THO",
+   "chot": "[Bản thảo G7 23/12] tỷ số chênh thô đứng cạnh tỷ số nguy cơ",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "            if rr_chinh and _OR_THO.match(d):",
+   "moi": "            if not rr_chinh and _OR_THO.match(d):",
+   "test": "tests/test_itt_va_so_sanh_tho_g7_20261223.py::test_bo_ty_so_chenh_tho_khi_uoc_luong_chinh_la_ty_so_nguy_co"
+  },
+  {
+   "ma": "ST-TAC-HAI",
+   "chot": "[Bản thảo G7 23/12] tác hại in mô hình ngoài phần mô tả",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "                 *(d for d in k[1:] if not _BO_TAC_HAI.match(d))]",
+   "moi": "                 *k[1:]]",
+   "test": "tests/test_itt_va_so_sanh_tho_g7_20261223.py::test_tac_hai_chi_mo_ta"
+  },
+  {
+   "ma": "ST-TRICH-DAN",
+   "chot": "[Bản thảo G7 23/12] số trích dẫn liền nhau không gộp",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "            if khoang and x == khoang[-1][1] + 1:",
+   "moi": "            if khoang and x == khoang[-1][1] + 9:",
+   "test": "tests/test_itt_va_so_sanh_tho_g7_20261223.py::test_gop_so_trich_dan_lien_nhau"
+  },
+  {
+   "ma": "ST-BANG1",
+   "chot": "[Bản thảo G7 23/12] một biến hai cách trình bày trong Bảng 1",
+   "tep": "tools/run_stats_analysis.py",
+   "cu": "            normal = all(gan_chuan(x, nguong_do_lech) for x in cac_nhom if not x.empty)",
+   "moi": "            normal = any(gan_chuan(x, nguong_do_lech) for x in cac_nhom if not x.empty)",
+   "test": "tests/test_itt_va_so_sanh_tho_g7_20261223.py::test_bang1_mot_bien_mot_cach_trinh_bay_cho_moi_nhom"
+  },
+  {
+   "ma": "ST-CHU-DAU",
+   "chot": "[Bản thảo G7 23/12] chữ đầu không hạ khi chữ sau là từ viết tắt",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    return x if len(tu) > 1 and tu[1][:1].isupper() and not tu[1].isupper() else _ha_dau(x)",
+   "moi": "    return x if len(tu) > 1 and tu[1][:1].isupper() else _ha_dau(x)",
+   "test": "tests/test_itt_va_so_sanh_tho_g7_20261223.py::test_chu_dau_ha_khi_chu_sau_la_tu_viet_tat"
+  },
+  {
+   "ma": "BL-PMID",
+   "chot": "[Bản thảo G7 23/12] trích dẫn bằng PMID/DOI cũng là trích dẫn",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "TRICH_DAN = r\"(?:\\[\\d+|PMID:?\\s*\\d{5,8}|(?:doi:?\\s*|doi\\.org/)10\\.\\d{4,9}/)\"",
+   "moi": "TRICH_DAN = r\"(?:\\[\\d+)\"",
+   "test": "tests/test_ban_luan_doi_chieu_han_che_20261223.py::test_nhan_cau_doi_chieu_y_van"
+  },
+  {
+   "ma": "BL-MUC-SO",
+   "chot": "[Bản thảo G7 23/12] câu nói rõ mức so được với bài vừa dẫn là đối chiếu",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "_MUC_SO_DUOC = r\"đối chiếu (?:được )?(?:chiều|mức|độ lớn)|không so (?:sánh )?trực tiếp được|đặt cạnh\"",
+   "moi": "_MUC_SO_DUOC = r\"khong bao gio khop\"",
+   "test": "tests/test_ban_luan_doi_chieu_han_che_20261223.py::test_nhan_cau_doi_chieu_y_van"
+  },
+  {
+   "ma": "BL-SO-NOI-BO",
+   "chot": "[Bản thảo G7 23/12] «70% so với 48%» của chính bài được dẫn không phải đối chiếu",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "{TRICH_DAN}{_TRONG_CAU}(?:{_TU_SO_SANH})|\"",
+   "moi": "{TRICH_DAN}{_TRONG_CAU}(?:{_TU_SO_SANH}|so với)|\"",
+   "test": "tests/test_ban_luan_doi_chieu_han_che_20261223.py::test_khong_nhan_cau_chi_ke_so"
+  },
+  {
+   "ma": "BL-CACH-DOAN",
+   "chot": "[Bản thảo G7 23/12] câu ở đoạn khác không được tính là đối chiếu bài vừa dẫn",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "{TRICH_DAN}[^\\n]{{0,700}}(?:{_MUC_SO_DUOC})\")",
+   "moi": "{TRICH_DAN}[\\s\\S]{{0,700}}(?:{_MUC_SO_DUOC})\")",
+   "test": "tests/test_ban_luan_doi_chieu_han_che_20261223.py::test_khong_nhan_cau_chi_ke_so"
+  },
+  {
+   "ma": "BL-DU-LUC",
+   "chot": "[Bản thảo G7 23/12] không đủ lực là thiếu chính xác",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "(không|chưa) đủ lực|",
+   "moi": "khong bao gio khop|",
+   "test": "tests/test_ban_luan_doi_chieu_han_che_20261223.py::test_nhan_cau_thieu_chinh_xac"
+  },
+  {
+   "ma": "BL-NHAN-HC",
+   "chot": "[Bản thảo G7 23/12] «Hạn chế của bằng chứng…:» mở phần hạn chế",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "Hạn chế(?P<cua> (?:của|về) [^:.;\\n]{1,80})?\\*{0,2}",
+   "moi": "Hạn chế(?P<cua>khong co)?\\*{0,2}",
+   "test": "tests/test_ban_luan_doi_chieu_han_che_20261223.py::test_tach_han_che_cua_tong_quan_giu_nhan"
+  },
+  {
+   "ma": "BL-GIU-NHAN",
+   "chot": "[Bản thảo G7 23/12] giữ nhãn hạn chế của bằng chứng, của quy trình",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "(f\"Hạn chế{m['cua']}: \" if m[\"cua\"] else \"\") + muc_4",
+   "moi": "\"\" + muc_4",
+   "test": "tests/test_ban_luan_doi_chieu_han_che_20261223.py::test_tach_han_che_cua_tong_quan_giu_nhan"
+  },
+  {
+   "ma": "BL-ITT-HC",
+   "chot": "[Bản thảo G7 23/12] Hạn chế nêu số người đã phân bổ không được phân tích",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "        ra[\"ban_luan_han_che\"] += han_che_lech_itt_g7(out_dir, study)\n",
+   "moi": "        ra[\"ban_luan_han_che\"] += []\n",
+   "test": "tests/test_itt_va_so_sanh_tho_g7_20261223.py::test_han_che_neu_so_nguoi_ngoai_tap_phan_tich"
+  },
+  {
+   "ma": "BL-KICH-BAN",
+   "chot": "[Bản thảo G7 23/12] tác giả giả lập bỏ câu độ chính xác thì phép quét bắt",
+   "tep": "tools/gia_lap_ho_so_sau_g6.py",
+   "cu": "độ chính xác có hạn — KTC 95% của RR trải \"",
+   "moi": "\"",
+   "test": "tests/test_ban_luan_doi_chieu_han_che_20261223.py::test_moi_kich_ban_gia_lap_co_ban_luan_du_noi_dung"
+  }
+ ]
+}

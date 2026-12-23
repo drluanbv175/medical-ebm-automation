@@ -443,6 +443,10 @@ def table1_descriptive(df: pd.DataFrame, group_col: str, vars_: list, kiem_dinh_
             # không biết là nam hay nữ. max() dựng sẵn vì ExtensionArray của pandas không có .max().
             row["muc_dem"] = max(df[var].dropna().unique())
         if vtype == "continuous":
+            # 23/12/2026 (đọc như phản biện): huyết áp ban đầu in «151,82 ± 12,92» ở nhóm này mà «151,00 [140–159]» ở
+            # nhóm kia, người đọc không so được. Một biến một cách trình bày: mọi nhóm gần chuẩn mới dùng trung bình.
+            cac_nhom = [_finite_only(grp_data[g].dropna())[0] for g in groups]
+            normal = all(gan_chuan(x, nguong_do_lech) for x in cac_nhom if not x.empty)
             for g in groups:
                 s = grp_data[g].dropna()
                 # SỬA 2026-09-03 (Workflow đối kháng đa-agent vòng 2, phát hiện HIGH):
@@ -459,7 +463,6 @@ def table1_descriptive(df: pd.DataFrame, group_col: str, vars_: list, kiem_dinh_
                 if s.empty:
                     row[f"grp_{g}"] = "N/A (toàn bộ giá trị không hữu hạn)"
                     continue
-                normal = gan_chuan(s, nguong_do_lech)
                 if normal:
                     row[f"grp_{g}"] = f"{s.mean():.2f} ± {s.std():.2f}"
                 else:

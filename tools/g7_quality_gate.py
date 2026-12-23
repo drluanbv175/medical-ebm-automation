@@ -1078,11 +1078,45 @@ def doi_chieu_so_sanh_phan_nhom_g6(out_dir: Path, manuscript_text: str) -> Optio
 
 def doi_chieu_phan_tich_sap_g6(out_dir: Path, manuscript_text: str) -> Optional[Dict[str, str]]:
     """G7-AUTO-08 trọn vẹn: độ nhạy ở §5 (`doi_chieu_do_nhay_g6`), các vai còn lại (`doi_chieu_phan_tich_khac_g6`) và
-    phép so sánh giữa các phân nhóm (`doi_chieu_so_sanh_phan_nhom_g6`) — lấy trạng thái XẤU nhất, giữ mọi bằng chứng.
-    Tất cả không áp dụng ⇒ None."""
+    phép so sánh giữa các phân nhóm (`doi_chieu_so_sanh_phan_nhom_g6`), quần thể ý định điều trị
+    (`doi_chieu_quan_the_itt`) — lấy trạng thái XẤU nhất, giữ mọi bằng chứng. Không phép nào áp dụng ⇒ None."""
     return gop_xau_nhat(doi_chieu_do_nhay_g6(out_dir, manuscript_text),
                         doi_chieu_phan_tich_khac_g6(out_dir, manuscript_text),
-                        doi_chieu_so_sanh_phan_nhom_g6(out_dir, manuscript_text))
+                        doi_chieu_so_sanh_phan_nhom_g6(out_dir, manuscript_text),
+                        doi_chieu_quan_the_itt(out_dir, manuscript_text))
+
+
+_NEU_ITT = re.compile(r"ý định điều trị|(?<!\w)ITT(?!\w)|intention[- ]to[- ]treat", re.IGNORECASE)
+_NEU_NGOAI_PHAN_TICH = re.compile(r"không có trong tập phân tích|(?:không|chưa)[^.;]{0,30}(?:được |đưa vào )phân tích|"
+                                  r"loại khỏi[^.;]{0,20}phân tích|not included in the[^.;]{0,30}analys", re.IGNORECASE)
+_KHAI_KHONG_DOI = re.compile(r"không có (?:bất kỳ )?thay đổi(?: nào)? so với[^.;]{0,40}(?:đề cương|kế hoạch)",
+                             re.IGNORECASE)
+
+
+def doi_chieu_quan_the_itt(out_dir: Path, manuscript_text: str) -> Optional[Dict[str, str]]:
+    """Thử nghiệm có SAP chốt ý định điều trị mà tập phân tích hẹp hơn số đã phân bổ
+    (`run_g7_auto.lech_quan_the_itt_g7`, 23/12/2026): bản thảo phải nói thẳng ở một câu, và không được khai «không có
+    thay đổi nào so với đề cương». CONSORT 2025 mục 10, 21b, 22a. Không lệch ⇒ None; không đo được ⇒ REVIEW."""
+    import run_g7_auto as G7  # noqa: PLC0415 — import lười (run_g7_auto nhập module này)
+
+    out_dir = Path(out_dir)
+    try:
+        lech = G7.lech_quan_the_itt_g7(out_dir, out_dir.name)
+    except Exception as e:  # noqa: BLE001 — phép đo hỏng ⇒ «chưa đo được», không im lặng thành đạt
+        return {"status": "REVIEW",
+                "evidence": f"quần thể ý định điều trị: chưa đo được ({type(e).__name__}: {str(e)[:120]})"}
+    if not lech:
+        return None
+    ta = f"{lech['phan_tich']}/{lech['phan_bo']} người đã phân bổ được phân tích trong khi SAP §4 chốt ý định điều trị"
+    cach = ("đưa đủ người đã phân bổ vào phân tích chính (gán đa trị khi thiếu kết cục) rồi chạy lại G6, hoặc khai đây "
+            "là thay đổi so với kế hoạch kèm lý do")
+    neu = any(_NEU_ITT.search(c) and _NEU_NGOAI_PHAN_TICH.search(c)
+              for c in re.split(r"(?<=[^\d\s])\.\s+|\n", manuscript_text or ""))
+    if not neu:
+        return {"status": "BLOCK", "evidence": f"{ta}; bản thảo không nói chỗ lệch này — {cach}"}
+    if _KHAI_KHONG_DOI.search(manuscript_text or ""):
+        return {"status": "BLOCK", "evidence": f"{ta}; bản thảo lại khai không có thay đổi so với đề cương — {cach}"}
+    return {"status": "PASS", "evidence": f"{ta}; bản thảo đã khai"}
 
 
 def doi_chieu_o_nho(out_dir: Path, study: str, manuscript_text: str) -> Optional[Dict[str, str]]:

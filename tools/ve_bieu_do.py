@@ -338,6 +338,9 @@ _TRUC_QS = [("Đối tượng tiềm năng được tiếp cận", "chinh", "", 
             ("Tham gia nghiên cứu", "chinh", "", ""),
             ("Loại khỏi phân tích", "loai", "", "Thiếu dữ liệu kết cục chính: ; Lý do khác: "),
             ("Đưa vào phân tích", "chinh", "", "")]
+#: hai hộp của khuôn thử nghiệm ngẫu nhiên mà người mất theo dõi và người bị loại khỏi phân tích KHÔNG còn là một
+MAT_THEO_DOI_RCT = "Mất theo dõi / ngừng can thiệp"
+LOAI_PHAN_TICH_RCT = "Loại khỏi phân tích"
 MAU_SO_DO_LUONG: Dict[str, List[Tuple[str, str, str, str]]] = {
     "rct": [("Đánh giá đủ tiêu chuẩn", "chinh", "", ""),
             ("Loại trừ", "loai", "", "Không đủ tiêu chuẩn: ; Từ chối tham gia: ; Lý do khác: "),
@@ -345,11 +348,17 @@ MAU_SO_DO_LUONG: Dict[str, List[Tuple[str, str, str, str]]] = {
     # 22/11/2026: CONSORT 2025 mục 22a đòi theo từng nhóm số được phân bổ, số NHẬN can thiệp dự định và số được phân
     # tích — hộp «Nhận can thiệp theo phân bổ» (CONSORT: «Received allocated intervention») là số duy nhất máy không
     # suy ra được từ các hộp khác, nên phải có ô để nghiên cứu viên điền.
+    # 23/12/2026 (đọc bản thảo giả lập như phản biện): khuôn cũ TRỪ người không nhận can thiệp và người mất theo dõi
+    # khỏi số phân tích, nên thử nghiệm phân tích theo ý định điều trị (gán đa trị cho người thiếu kết cục) không khai
+    # đúng được — 234 người phân bổ, 218 người phân tích, SAP vẫn ghi «mọi người được ngẫu nhiên hoá». Sơ đồ CONSORT
+    # tách ba việc: nhận can thiệp, mất theo dõi (đều chỉ GHI NHẬN) và «loại khỏi phân tích, kèm lý do» — chỉ việc thứ
+    # ba mới trừ.
     + [x for nh in ("Can thiệp", "Chứng") for x in (
         (f"Được phân bổ nhóm {nh.lower()}", "chinh", nh, ""),
-        ("Không nhận can thiệp theo phân bổ", "loai", nh, "Từ chối can thiệp: ; Lý do khác: "),
-        ("Nhận can thiệp theo phân bổ", "chinh", nh, ""),
-        ("Mất theo dõi / ngừng can thiệp", "loai", nh, "Mất liên lạc: ; Rút đồng ý: ; Lý do khác: "),
+        ("Không nhận can thiệp theo phân bổ", "ghi_nhan", nh, "Từ chối can thiệp: ; Lý do khác: "),
+        ("Nhận can thiệp theo phân bổ", "ghi_nhan", nh, ""),
+        (MAT_THEO_DOI_RCT, "ghi_nhan", nh, "Mất liên lạc: ; Rút đồng ý: ; Lý do khác: "),
+        (LOAI_PHAN_TICH_RCT, "loai", nh, "Thiếu kết cục chính: ; Lý do khác: "),
         ("Đưa vào phân tích", "chinh", nh, ""))],
     "cross_sectional": _TRUC_QS, "cohort": _TRUC_QS, "survival": _TRUC_QS,
     "case_control": [x for nh in ("Ca bệnh", "Chứng") for x in (
