@@ -129,10 +129,18 @@ def kiem_so_hoc_luong(dong: Sequence[Dict[str, str]]) -> Dict[str, Any]:
     return {"nhanh": nhanh, "loi": loi}
 
 
+def _chu_n(d: Dict[str, Any]) -> str:
+    """« (n = 412)»; ô đã che theo quy tắc công bố (`che_o_nho.che_luong`) ⇒ « (n < 5)» hoặc « (n: không nêu)»; lý do
+    chỉ kể tên ⇒ rỗng."""
+    if d.get("che"):
+        return f" (n < {d['nguong']})" if d["che"] == "nho" else " (n: không nêu)"
+    return f" (n = {d['n']})" if d["n"] is not None else ""
+
+
 def _chu_hop(b: Dict[str, Any]) -> str:
-    chu = f"{b['buoc']} (n = {b['n']})"
+    chu = f"{b['buoc']}{_chu_n(b)}"
     if b["ly_do"]:
-        chu += "\n" + "\n".join(f"• {d['ly_do']} (n = {d['n']})" for d in b["ly_do"])
+        chu += "\n" + "\n".join(f"• {d['ly_do']}{_chu_n(d)}" for d in b["ly_do"])
     return chu
 
 
@@ -196,13 +204,18 @@ def dan_trang_luong(k: Dict[str, Any]) -> Dict[str, Any]:
     return {"hop": hop, "mui": mui, "ten_nhanh": ten_nhanh, "rong": rong, "cao": -y + 0.6}
 
 
-def ve_so_do_luong(dong, dich: Path, chuan: str = "", ngon_ngu: str = "vi", bo_kiem_so: bool = False) -> Dict:
+def ve_so_do_luong(dong, dich: Path, chuan: str = "", ngon_ngu: str = "vi", bo_kiem_so: bool = False,
+                   nhanh_cong_bo: Optional[Dict[str, Any]] = None) -> Dict:
+    """`nhanh_cong_bo`: cấu trúc đã che ô nhỏ (`che_o_nho.che_luong`) — số học vẫn kiểm trên `dong` đủ số, còn hình và
+    tệp số liệu cạnh hình chỉ mang bản đã che."""
     import matplotlib.patches as mp  # noqa: PLC0415
 
     BC.kiem_ngon_ngu(ngon_ngu)
     k = kiem_so_hoc_luong(dong)
     if k["loi"] and not bo_kiem_so:
         raise LoiBieuDo("số học sơ đồ luồng không khớp — " + " | ".join(k["loi"]))
+    if nhanh_cong_bo is not None:
+        k = {**k, "nhanh": nhanh_cong_bo}
     plt = BC.plt_chuan()
     dt = dan_trang_luong(k)
     fig = plt.figure(figsize=(dt["rong"], dt["cao"]))

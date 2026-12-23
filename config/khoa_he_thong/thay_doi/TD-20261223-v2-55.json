@@ -1,0 +1,58 @@
+{
+ "ma": "TD-20261223-v2-55",
+ "phien_ban": 2,
+ "luc": "2026-12-23T10:04:10Z",
+ "ly_do": "Khâu dựng bản thảo G7 tự gộp hoặc che ô có dưới k người khi kế hoạch phân tích định trước quy tắc công bố đó, ẩn thêm ô để không tính ngược được, và cổng G7 (G7-AUTO-08) đo lại trên chính bản thảo. Kế hoạch không có quy tắc thì không đổi con số nào; tệp kết quả G6 giữ số đủ. Dạy bốn agent cùng quy tắc; kèm phép thử và đột biến.",
+ "tep": [
+  ".claude/agents/phan-tich-thong-ke.md",
+  ".claude/agents/thiet-ke-nghien-cuu.md",
+  ".claude/agents/thong-ke-vien-phan-bien.md",
+  ".claude/agents/viet-ban-thao.md",
+  "config/dot_bien/g7-che-o-nho-20261223.json",
+  "config/dot_bien_thoi_gian.json",
+  "config/phan_cong_cong_cu.json",
+  "docs/CHAY-SAP-G6.md",
+  "runtime/manifests/agent_source_manifest.csv",
+  "tests/test_che_o_nho_20261223.py",
+  "tests/test_g7_che_o_nho_20261223.py",
+  "tools/bieu_do_bao_cao.py",
+  "tools/che_o_nho.py",
+  "tools/g7_quality_gate.py",
+  "tools/run_g7_auto.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "6847f6bd"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "fba694f2"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "1d12ace0"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "d43ea3d6"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "5861d13b"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "f4981724"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "244d4a70"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

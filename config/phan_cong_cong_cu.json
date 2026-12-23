@@ -454,6 +454,20 @@
     "tong:kiem_chung": "kiểm chéo bằng phần mềm thứ hai"
    }
   },
+  "che_o_nho.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "viet-ban-thao",
+   "cong": ["G7"],
+   "nhiem_vu": ["G7-T1"],
+   "viec": "thực thi quy tắc công bố «ô dưới k người» của SAP trên bản thảo: gộp mức, ghi «< k», ẩn thêm ô để không tính ngược được; cổng G7 đo lại",
+   "nguoi_dung_phu": ["phan-tich-thong-ke"],
+   "nguoi_kiem": ["thong-ke-vien-phan-bien"],
+   "chot_kiem": ["tools/g7_quality_gate.py", "tests/test_che_o_nho_20261223.py", "tests/test_g7_che_o_nho_20261223.py"],
+   "nguyen_tac": {
+    "nt:dao_duc": "không công bố nhóm quá ít người đến mức nhận ra được",
+    "tong:kiem_chung": "cổng đo lại trên bản thảo, không tin bộ dựng"
+   }
+  },
   "neo_xuyen_cong.py": {
    "pham_vi": "nghien_cuu",
    "chu": "phan-tich-thong-ke",

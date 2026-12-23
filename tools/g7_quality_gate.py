@@ -1015,13 +1015,30 @@ def doi_chieu_phan_tich_khac_g6(out_dir: Path, manuscript_text: str) -> Optional
 def doi_chieu_phan_tich_sap_g6(out_dir: Path, manuscript_text: str) -> Optional[Dict[str, str]]:
     """G7-AUTO-08 trọn vẹn: độ nhạy ở §5 (`doi_chieu_do_nhay_g6`) và các vai còn lại (`doi_chieu_phan_tich_khac_g6`) —
     lấy trạng thái XẤU hơn, giữ cả hai bằng chứng. Cả hai không áp dụng ⇒ None."""
-    ds = [x for x in (doi_chieu_do_nhay_g6(out_dir, manuscript_text),
-                      doi_chieu_phan_tich_khac_g6(out_dir, manuscript_text)) if x]
-    if not ds:
-        return None
+    return gop_xau_nhat(doi_chieu_do_nhay_g6(out_dir, manuscript_text),
+                        doi_chieu_phan_tich_khac_g6(out_dir, manuscript_text))
+
+
+def doi_chieu_o_nho(out_dir: Path, study: str, manuscript_text: str) -> Optional[Dict[str, str]]:
+    """Quy tắc công bố «ô có dưới k người» của SAP trên bản thảo (23/12/2026; `che_o_nho.cham`): còn ô vi phạm ⇒ BLOCK;
+    không đo được ⇒ REVIEW «chưa đo được»; SAP không ghi quy tắc và bản thảo không che ⇒ None."""
+    import che_o_nho as CON  # noqa: PLC0415
+    import run_g7_auto as G7  # noqa: PLC0415 — import lười (run_g7_auto nhập module này)
+
+    try:
+        return CON.cham(Path(out_dir), study, manuscript_text,
+                        (G7._so_do_luong_goc_g7(Path(out_dir), study) or {}).get("nhanh"))
+    except Exception as e:  # noqa: BLE001 — phép đo hỏng ⇒ «chưa đo được», không im lặng thành đạt
+        return {"status": "REVIEW",
+                "evidence": f"quy tắc công bố ô nhỏ: chưa đo được ({type(e).__name__}: {str(e)[:160]})"}
+
+
+def gop_xau_nhat(*ds: Optional[Mapping[str, str]]) -> Optional[Dict[str, str]]:
+    """Gộp nhiều phép đo của một tiêu chí: trạng thái XẤU nhất, giữ mọi bằng chứng; không phép nào áp dụng ⇒ None."""
+    co = [x for x in ds if x]
     muc = {"PASS": 0, "REVIEW": 1, "BLOCK": 2}
-    return {"status": max((x["status"] for x in ds), key=lambda s: muc.get(s, 1)),
-            "evidence": " · ".join(x["evidence"] for x in ds)}
+    return {"status": max((x["status"] for x in co), key=lambda s: muc.get(s, 1)),
+            "evidence": " · ".join(x["evidence"] for x in co)} if co else None
 
 
 def o_cho_co_du_kien(out_dir: Path, study: str, text: str, design_code: Optional[str] = None) -> List[str]:
@@ -1312,11 +1329,15 @@ def evaluate_g7_quality(
     dien_sai_kieu: Optional[List[str]] = None,
     chong_spin: Optional[Mapping[str, str]] = None,
     k18_nop: Optional[Mapping[str, Any]] = None,
+    o_nho: Optional[Mapping[str, str]] = None,
 ) -> Dict[str, Any]:
     """Chấm G7 theo hai tầng: máy kiểm được vs người thật phải chốt.
 
     `k18_nop` (08/12/2026): kết quả `cham_k18_nop` (K18 chế độ nộp trên thân bài) — có ⇒ G7-AUTO-04 chấm thêm từng mục
     chuẩn báo cáo của thiết kế; None ⇒ người gọi không đo (kiểm đơn vị), G7-AUTO-04 chỉ xét đề mục IMRAD.
+
+    `o_nho` (23/12/2026): kết quả doi_chieu_o_nho — quy tắc công bố ô nhỏ của SAP, gộp vào G7-AUTO-08; None ⇒ SAP không
+    ghi quy tắc.
 
     `checkpoints` là dict {"G0": {...}, "G1": {...}, …, "G7": {...}}.
     `tien_de` (04/10/2026, G7-01): trạng thái SỐNG G0–G6 do evaluate_study tính (tien_de_song); vắng ⇒ «không đo được»
@@ -1497,13 +1518,16 @@ def evaluate_g7_quality(
     ))
 
     # ── §5 đủ phân tích độ nhạy SAP cam kết (23/11/2026) ─────────────────────
+    do_nhay_g6 = gop_xau_nhat(do_nhay_g6, o_nho)
     if do_nhay_g6 is not None:
         automatic.append(_criterion(
-            "G7-AUTO-08", "Kết quả có đủ mọi phân tích SAP cam kết (đặc tả G6: độ nhạy ở §5; phụ, nhóm nhỏ, mô tả)",
+            "G7-AUTO-08", "Kết quả có đủ mọi phân tích SAP cam kết (đặc tả G6: độ nhạy ở §5; phụ, nhóm nhỏ, mô tả) "
+            "và theo quy tắc công bố ô nhỏ của SAP",
             str(do_nhay_g6.get("status") or "REVIEW"), str(do_nhay_g6.get("evidence") or ""),
             "Chạy `chay_sap_g6.py chay` đủ đặc tả trên dữ liệu đã khoá rồi sinh lại bản thảo (run_g7_auto.py) — §5 "
             "phải có mọi mục vai «do_nhay», các mục còn lại có mọi phân tích phụ/nhóm nhỏ/mô tả; không bỏ mục nào, "
-            "không thêm mục ngoài đặc tả.",
+            "không thêm mục ngoài đặc tả. Ô dưới ngưỡng công bố của SAP: gộp mức hoặc ghi «< k» rồi chấm lại; máy chỉ "
+            "che trên bản thảo, tệp kết quả G6 giữ số đủ.",
         ))
 
     # ── G7-AUTO-10 — chống spin ở Tóm tắt/Kết luận (30/11/2026, NTC-G7-6) — xem cham_chong_spin ──
@@ -1796,6 +1820,7 @@ def evaluate_study(study: str, out_dir: Path, *, write: bool = True,
         ket_qua_g6=ket_qua_g6,
         citation_detail=citation_detail,
         do_nhay_g6=doi_chieu_phan_tich_sap_g6(out_dir, text),
+        o_nho=doi_chieu_o_nho(out_dir, study, text),
         lech_alpha=lech_alpha_g7(out_dir, study, text),
         dien_sai_kieu=_quet_dien_sai_kieu(text),
         chong_spin=cham_chong_spin(text, out_dir, study, meta, _dc_live),
