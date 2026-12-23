@@ -10252,10 +10252,12 @@ def che_o_nho_g7(md: str, out_dir: Path, study: str) -> tuple[str, str]:
     """Bản công bố của bản thảo theo quy tắc ô nhỏ của SAP (23/12/2026): (bản thảo, dòng báo màn hình). Ghi nhật ký
     `G7_CHE_O_NHO_<mã>.json` — ô nào bị gộp, che, vì câu nào của SAP; không ghi số thật (số đủ ở tệp kết quả G6). SAP không
     ghi quy tắc ⇒ trả nguyên văn, không ghi tệp (tệp của lượt trước thì ghi lại trạng thái)."""
+    import hop_dong_sap as HD  # noqa: PLC0415 — tên tệp SAP chỉ khai ở hợp đồng SAP
+
     mn = mat_na_g7(out_dir, study)
     qt, p = mn["quy_tac"], Path(out_dir) / CON.TEP_NHAT_KY.format(study=study)
     ghi = {"study": study, "trang_thai": qt["trang_thai"], "nguong": qt["nguong"], "cau_sap": qt["cau"],
-           "ly_do": qt["ly_do"], "nguon_sap": f"G4_A5_SAP_FINAL_{study}.md"}
+           "ly_do": qt["ly_do"], "nguon_sap": HD.ten_sap(study)}
     bao = f"Quy tắc công bố ô nhỏ của SAP: chưa đọc được ngưỡng — {qt['ly_do']}"
     if qt["trang_thai"] == CON.CO:
         luong = mn["luong"]["nhat_ky"] if mn["luong"] else []
