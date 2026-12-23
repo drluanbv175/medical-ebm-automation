@@ -2325,8 +2325,8 @@ def _cau_buoc_luong(b: dict, dv: str) -> str:
         return f"{b['buoc']}: không có{dv} nào."
     ly = [d for d in b.get("ly_do") or [] if d["n"] is None or d["n"] > 0]   # n None: lý do chỉ kể tên (che ô nhỏ)
     return (f"{b['buoc']}: {n_viet(b['n'])}{dv}"
-            + (", vì " + _noi_va([_ha_chu_dau(d["ly_do"]) + (f" ({n_viet(d['n'])})" if d["n"] is not None else "")
-                                  for d in ly]) if ly else "") + ".")
+            + (", vì " + _noi_va([_ha_chu_dau(d["ly_do"]) if d["n"] is None else
+                                  f"{_ha_chu_dau(d['ly_do'])} ({n_viet(d['n'])})" for d in ly]) if ly else "") + ".")
 
 
 def _nhan_nhanh_luong_g7(out_dir: Path, mac_dinh: str = "nhóm") -> str:
