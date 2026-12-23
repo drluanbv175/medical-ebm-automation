@@ -1,0 +1,53 @@
+{
+ "ma": "TD-20261223-v2-59",
+ "phien_ban": 2,
+ "luc": "2026-12-23T10:21:15Z",
+ "ly_do": "Bộ máy phân tích G6 coi biến nhóm và hiệp biến mã số nhiều mức như một con số và báo một tỷ số gần 1 không cảnh báo. Nay phải khai là phân loại hay là số: lớp kiểm đặc tả báo lỗi trước khi chạy, bộ máy dừng, cổng G6 chặn kết quả cũ; khai phân loại thì báo từng cặp và một kiểm định chung. Cầu nối R, SPSS, hình, bảng G7 và hai agent theo cùng luật; kèm phép thử và đột biến.",
+ "tep": [
+  ".claude/agents/phan-tich-thong-ke.md",
+  ".claude/agents/thiet-ke-nghien-cuu.md",
+  "config/dot_bien/nhom-tu-ba-muc-20261223.json",
+  "config/dot_bien_thoi_gian.json",
+  "config/phan_cong_cong_cu.json",
+  "docs/CHAY-SAP-G6.md",
+  "runtime/manifests/agent_source_manifest.csv",
+  "tests/_du_lieu_ba_nhom.py",
+  "tests/fixtures/spss_oxml/poisson/tom_tat_python.json",
+  "tests/test_cach_tinh_sap_doc_20261223.py",
+  "tests/test_chay_sap_g6_20261114.py",
+  "tests/test_doi_chung_cong_khai_20261124.py",
+  "tests/test_hat_giong_sap_20261130.py",
+  "tests/test_neo_xuyen_cong_20261222.py",
+  "tests/test_nhom_ba_muc_20261223.py",
+  "tests/test_nhom_ba_muc_quy_tac_20261223.py",
+  "tests/test_nhom_ba_muc_r_20261223.py",
+  "tests/test_phan_tich_sap_bo_sung_20261122.py",
+  "tests/test_phien_ban_sap_va_bang1_20261222.py",
+  "tests/test_run_stats_data_lock_gate.py",
+  "tests/test_run_stats_mi_nhanh_poisson_cum_20261122.py",
+  "tests/test_run_stats_ordinal_cluster_20260928.py",
+  "tools/cau_noi_r.py",
+  "tools/cau_noi_spss.py",
+  "tools/chay_sap_g6.py",
+  "tools/doi_chieu_bien_de_cuong.py",
+  "tools/g6_quality_gate.py",
+  "tools/gia_lap_doi_chung.py",
+  "tools/gia_lap_tron_vong.py",
+  "tools/hinh_g6.py",
+  "tools/nhom_nhieu_muc.py",
+  "tools/run_g6_auto.py",
+  "tools/run_g7_auto.py",
+  "tools/run_stats_analysis.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "45a615f4"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}
