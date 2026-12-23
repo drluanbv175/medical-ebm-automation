@@ -808,6 +808,17 @@ def chu_cua_he_con_lai(sach: str) -> List[str]:
     return ra
 
 
+_CHUA_DOC = re.compile(r"[^.;\n|]*chưa (?:được )?đọc (?:được )?toàn văn[^.;\n|]*", re.I)
+
+
+def nguon_chua_doc(sach: str) -> List[str]:
+    """Câu trong bản nộp tự khai tác giả CHƯA đọc toàn văn nguồn mình đang đối chiếu (24/12/2026, đọc bài hỗn hợp).
+
+    Khai như thế là trung thực, nhưng bài gửi tạp chí mà còn câu này thì tác giả phải đọc nguồn trước. Chỉ
+    nhắc, không xoá câu — xoá mà chưa đọc là giấu người đọc."""
+    return list(dict.fromkeys(re.sub(r"\s+", " ", m[0]).strip(" *—-") for m in _CHUA_DOC.finditer(sach)))
+
+
 def dau_ban_md(van: str) -> str:
     return "sha256:" + hashlib.sha256(van.encode("utf-8")).hexdigest()
 
@@ -893,7 +904,7 @@ def ghi_word(out_dir: Path, study: str, tap_chi: str = "") -> Dict[str, Any]:
     van, sach, thua = _dung_word(out_dir, study, p, tap_chi)
     dong_dau(p, dau_ban_md(van))
     return {"tep": p, "tltk_khong_dan": thua, "so_mat": so_mat(van, sach), "ban_luu": luu,
-            "chu_cua_he": chu_cua_he_con_lai(sach)}
+            "chu_cua_he": chu_cua_he_con_lai(sach), "nguon_chua_doc": nguon_chua_doc(sach)}
 
 
 def _dong_word(docx: Path) -> List[str]:
@@ -933,6 +944,8 @@ def bao_ket_qua(kq: Mapping[str, Any]) -> int:
             print(f"   - {x}")
     for x in kq.get("chu_cua_he") or []:
         print(f"⚠ Bản Word còn chữ nội bộ của hệ: {x[:160]}")
+    for x in kq.get("nguon_chua_doc") or []:
+        print(f"⚠ Đọc toàn văn nguồn này rồi sửa câu trước khi gửi tạp chí: «{x[:200]}»")
     if kq["so_mat"]:
         print(f"⚠ Số có ở bản thảo mà bản Word không còn: {', '.join(kq['so_mat'][:20])}")
         return 1

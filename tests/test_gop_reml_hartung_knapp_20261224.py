@@ -7,6 +7,7 @@ thì đề tài phải dừng. Số tham chiếu của hai bộ dữ liệu tổ
 """
 from __future__ import annotations
 
+import json
 import math
 import sys
 from pathlib import Path
@@ -94,6 +95,16 @@ def test_hep_hon_khoang_thuong_thi_ghi_ra():
     khoi = "\n".join(G7._khoi_dac_thu_g6("gop", kq, "G6_analysis_summary.json"))
     assert G7.CAU_HK_HEP_HON in khoi and "khoảng không hiệu chỉnh" in khoi
     assert G7.CAU_HK_HEP_HON not in "\n".join(G7._khoi_dac_thu_g6("gop", tinh(XA, "reml_hk"), "x.json"))
+
+
+@pytest.mark.parametrize("x", [XA, GAN])
+@pytest.mark.parametrize("cach", ["nghich_dao", "mantel_haenszel", "reml", "reml_hk", "dl_hk"])
+def test_moi_so_cua_khoi_ket_qua_qua_duoc_tu_kiem(x, cach):
+    """24/12/2026: chạy trọn vòng mới lộ — câu Hartung–Knapp viết «tin cậy 95%» làm G7 bỏ cả bản nháp Kết quả."""
+    kq = tinh(x, cach)
+    khoi = "\n".join(G7._khoi_dac_thu_g6("gop", kq, "x.json"))
+    assert G7.kiem_so_trich_g6(khoi, json.dumps(kq, ensure_ascii=False)) == []
+
 
 
 # ── SAP → cách gộp ───────────────────────────────────────────────────────────────────────────────────────────────────

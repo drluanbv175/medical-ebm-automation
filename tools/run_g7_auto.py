@@ -3169,7 +3169,8 @@ def _khoi_dac_thu_g6(loai: Any, kq: Any, nguon: str, chinh: Optional[str] = None
                  ["Khoảng dự báo 95% không tính vì có dưới ba nghiên cứu.  "] if "khoang_du_bao_95" in kq else []),
                *([f"Cách tính (SAP định trước): {_mot_dong(kq.get('phuong_phap'), 300)}  "] if kq.get("cach_gop") else []),
                # 24/12/2026 (Jackson 2017, PMID 28748567): KTC Hartung–Knapp đi kèm KTC thường; hẹp hơn thì nói ra
-               *([f"Khoảng tin cậy 95% của RR gộp ở trên theo Hartung–Knapp; khoảng không hiệu chỉnh: "
+               # (viết «95% CI»: cụm «tin cậy 95%» bị tự kiểm số coi là số không có trong tệp G6, bỏ cả bản nháp Kết quả)
+               *([f"Khoảng tin cậy của RR gộp ở trên theo Hartung–Knapp; khoảng không hiệu chỉnh: 95% CI "
                   f"{_ci_le_g6(kq['ci_95_thuong'], 2)} {N}  "] if kq.get("ci_95_thuong") else []),
                *([f"{CAU_HK_HEP_HON}  "] if kq.get("hk_hep_hon") else []),
                "",
@@ -10823,9 +10824,10 @@ def generate_manuscript(
         *khung_dt["tom_tat_ket_cuc"](outcome_primary_compact, outcome_secondary_compact),
         "",
         *(tom_tat_tong_quan or []),
-        *(_kt.get("tom_tat") or []),
         "**Results:** [CẦN KẾT QUẢ THẬT — không điền trước khi phân tích xong]  ",
         "",
+        # 24/12/2026: dòng này là KẾT QUẢ của phỏng vấn nên đứng sau Results, trước Conclusions
+        *(_kt.get("tom_tat") or []),
         "**Conclusions:** [CẦN KẾT QUẢ THẬT]  ",
         "",
         f"**Registration:** {registration}  ",

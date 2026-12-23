@@ -104,6 +104,14 @@
       "cu": "    return _MO_HINH_GOP.get(khai) or (f\"[CẦN",
       "moi": "    return _MO_HINH_GOP.get(khai) or _MO_HINH_GOP[\"nghich_dao\"] or (f\"[CẦN",
       "test": "tests/test_gop_reml_hartung_knapp_20261224.py::test_sap_khong_lang_le_ve_mac_dinh_khi_khai_cach_la"
+    },
+    {
+      "ma": "GRH-TU-KIEM",
+      "chot": "[Gộp REML, Hartung–Knapp 24/12] câu Hartung–Knapp mang số ngoài tệp G6 làm mất bản nháp Kết quả",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "khoảng không hiệu chỉnh: 95% CI \"",
+      "moi": "khoảng tin cậy 95% không hiệu chỉnh: \"",
+      "test": "tests/test_gop_reml_hartung_knapp_20261224.py::test_moi_so_cua_khoi_ket_qua_qua_duoc_tu_kiem"
     }
   ]
 }

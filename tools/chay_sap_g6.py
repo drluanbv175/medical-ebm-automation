@@ -2234,6 +2234,8 @@ def _tom_tat_uoc_luong(tom: dict, ts: dict | None = None) -> dict:
             if r.get("variable") in (nhom, f"{nhom}_dv") or str(r.get("variable", "")).startswith(f"{nhom}"):
                 ra[nhan] = {k: r.get(k) for k in ("variable", "OR_adj", "beta", "PR_adj", "OR", "CI_95", "p",
                                                   "khong_ktc", "chi_mo_ta") if k in r}
+                if mv.get("nhom_bien") and set(mv["nhom_bien"]) == {nhom}:  # chỉ có biến nhóm: không hiệu chỉnh gì
+                    ra[nhan]["chi_bien_nhom"] = True
                 break
     _uu_tien_gan_da_tri(ra, tom, ts, nhom)
     if nc := _nhom_cap(tom, ts):
@@ -3075,10 +3077,12 @@ def ty_so_g6(u: dict):
         return (nc["thuoc_do"], c.get("uoc_luong"), c.get("CI_95")) if len(nc["cap"]) == 1 else None
     for khoa, nhan, k_ul, k_ci in _THUOC_DO_G6:
         x = u.get(khoa) or {}
+        # 24/12/2026: «So sánh thô hai nhóm» (mô hình chỉ có biến nhóm) từng in «PR hiệu chỉnh»
+        muc = " thô" if x.get("chi_bien_nhom") else " hiệu chỉnh"
         if x.get(k_ul) is not None:
-            return nhan, x.get(k_ul), x.get(k_ci)
+            return nhan.replace(" hiệu chỉnh", muc), x.get(k_ul), x.get(k_ci)
         if khoa == "da_bien" and x.get("beta") is not None:
-            return "β hiệu chỉnh", x.get("beta"), x.get("CI_95")
+            return f"β{muc}", x.get("beta"), x.get("CI_95")
     return None
 
 
@@ -3378,16 +3382,24 @@ def ve_forest_g6(cm: dict, d: Path) -> str | None:
             vai = {"chinh": "Phân tích chính", "phu": "Phân tích phụ", "nhom_con": "Nhóm nhỏ",
                    "do_nhay": "Độ nhạy"}.get(x.get("vai"), x.get("vai") or "")
             mo_ta = re.sub(r"\s+", " ", str(x.get("mo_ta") or "")).split(" — ")[-1].strip()
-            ten = f"{vai}: {mo_ta}" if mo_ta and x.get("vai") != "chinh" else vai or x["id"]
+            lap = vai and mo_ta.lower().startswith(vai.lower())  # «Nhóm nhỏ: Nhóm nhỏ tiền định: nam»
+            ten = vai or x["id"] if x.get("vai") == "chinh" or not mo_ta else mo_ta if lap else f"{vai}: {mo_ta}"
             hang.append((ten, float(ts[1]),  # khung vẽ tự ngắt dòng
                          float(ts[2][0]), float(ts[2][1]), ts[0]))
+    # 24/12/2026: hệ số β và khoảng chạm 0 không nằm được trên thang log quanh 1 (trước đó thành một dòng trống); các tỷ
+    # số khác loại (OR của tác hại cạnh PR của kết cục chính) thì mỗi dòng nêu thước đo, trục không mang tên một loại
+    hang = [h for h in hang if not str(h[4]).startswith("β") and min(h[1:4]) > 0]
     if len(hang) < 2:
         return None
+    if len({h[4] for h in hang}) > 1:
+        hang, truc = [(f"{h[0]} [{h[4]}]", *h[1:]) for h in hang], "Tỷ số"
+    else:
+        truc = hang[0][4]
     try:
         import khung_bieu_bang as KBB  # noqa: PLC0415
 
         kh = KBB.Khung("bieu_do", "", dac_ta={"kieu": "forest", "nhan": [h[0] for h in hang], "ref": 1.0,
-                                              "truc_x": f"{hang[0][4]} (KTC 95%)", "log": True})
+                                              "truc_x": f"{truc} (KTC 95%)", "log": True})
         rel = f"{KBB.THU_MUC_HINH}/g6-uoc-luong.png"
         KBB.ve_hinh(kh, d / rel, du_lieu={"uoc_luong": [h[1] for h in hang], "duoi": [h[2] for h in hang],
                                           "tren": [h[3] for h in hang]})

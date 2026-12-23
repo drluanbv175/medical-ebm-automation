@@ -123,7 +123,7 @@ def test_forest_chi_muc_khong_cat_ten(tmp_path, monkeypatch):
     bat: dict = {}
     monkeypatch.setattr(KBB, "ve_hinh", lambda kh, dich, du_lieu=None: bat.update(nhan=kh.dac_ta["nhan"]))
     assert CS6.ve_forest_g6({"phan_tich": [_muc("A", "x", "chinh"), _muc("B", ten, "do_nhay")]}, tmp_path)
-    assert bat["nhan"][1] == f"Độ nhạy: {ten}"
+    assert bat["nhan"][1] == ten  # 24/12/2026: tên đã mở đầu bằng «Độ nhạy» thì không ghép thêm «Độ nhạy: »
 
 
 # ─────────────────────────── L16: nhãn trong hình ───────────────────────────
