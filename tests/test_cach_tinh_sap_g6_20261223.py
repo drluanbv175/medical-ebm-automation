@@ -80,6 +80,8 @@ def test_doc_cach_tinh_sap_nhan_loi_khai(cau, khoa, gia):
 @pytest.mark.parametrize("cau", [
     "Kiểm đồng nhất OR giữa các tầng bằng Breslow–Day",
     "So đường sống còn bằng kiểm định Gehan–Breslow; độ dày Breslow là hiệp biến",
+    "Kiểm đồng nhất OR giữa các tầng theo phương pháp Breslow–Day",
+    "Hồi quy Cox, trùng thời điểm theo mặc định của phần mềm, độ dày Breslow là hiệp biến",
     "KTC bootstrap Efron–Tibshirani, 2000 lần",
     "Hồi quy Cox (Breslow 1974)",
     "Hồi quy Cox, không dùng xấp xỉ Breslow cho trùng thời điểm",
