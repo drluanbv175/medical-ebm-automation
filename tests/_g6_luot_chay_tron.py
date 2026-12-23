@@ -274,12 +274,15 @@ def tom_tat_chinh_thu(d: Path, study: str, tham_so: dict) -> dict:
 
 def phan_tich_chuoi_that(outcome: str = "primary_outcome", group: str = "exposure_var",
                          bien_co_hiem: Optional[str] = "mo_ta_chinh_xac", so_bo_gan: int = 20,
-                         bien_phu_tro: tuple = ("exposure",)) -> list:
+                         bien_phu_tro: tuple = ()) -> list:
     """Đặc tả phủ ĐỦ SAP khuôn run_g4_auto của chuỗi thử G0→G5 định lượng (rct/cohort/case_control): chính §4, nhóm con
     tiền định §7 (tuổi <65), ba phân tích độ nhạy §9 (định nghĩa thay thế · complete case vs MI với đúng m của §6 ·
     theo đề cương). `bien_co_hiem` = phương pháp SAP §5 (None khi SAP không khai); `bien_phu_tro` = biến SAP §6 đưa vào
-    mô hình gán mà mô hình phân tích chưa có. kiem_dac_ta báo nếu SAP đổi khuôn."""
-    b = {"outcome": outcome, "group": group, **({"bien_co_hiem": bien_co_hiem} if bien_co_hiem else {})}
+    mô hình gán mà mô hình phân tích chưa có. SAP §6 chốt gán đa trị nên mọi phân tích kế thừa khai m của §6 và ca đầy
+    đủ là phân tích độ nhạy (n_imputations = 0). kiem_dac_ta báo nếu SAP đổi khuôn."""
+    b = {"outcome": outcome, "group": group, "n_imputations": so_bo_gan,
+         **({"bien_co_hiem": bien_co_hiem} if bien_co_hiem else {}),
+         **({"bien_phu_tro_gan": list(bien_phu_tro)} if bien_phu_tro else {})}
     return [{"id": "chinh", "vai": "chinh", "sap_muc": "§4", "mo_ta": "phân tích chính theo SAP §4",
              "tham_so": dict(b)},
             {"id": "nc_tuoi", "vai": "nhom_con", "sap_muc": "§7", "mo_ta": "nhóm con tiền định theo tuổi",
@@ -288,7 +291,7 @@ def phan_tich_chuoi_that(outcome: str = "primary_outcome", group: str = "exposur
              "sap_neo": "Định nghĩa thay thế", "tham_so": dict(b)},
             {"id": "cc_vs_mi", "vai": "do_nhay", "sap_muc": "§9", "mo_ta": "complete case so với gán đa trị",
              "sap_neo": "Complete case vs MI",
-             "tham_so": dict(b, n_imputations=so_bo_gan, bien_phu_tro_gan=list(bien_phu_tro))},
+             "tham_so": {**{k: v for k, v in b.items() if k != "bien_phu_tro_gan"}, "n_imputations": 0}},
             {"id": "theo_de_cuong", "vai": "do_nhay", "sap_muc": "§9", "mo_ta": "độ nhạy theo đề cương",
              "sap_neo": "Đã xác định trong đề cương", "tham_so": dict(b)}]
 
@@ -308,9 +311,9 @@ def phan_tich_theo_thiet_ke(thiet_ke: str) -> list:
     if thiet_ke == "cross_sectional":
         return phan_tich_chuoi_that(bien_co_hiem=None)
     if thiet_ke in ("diagnostic", "prediction"):
-        ts = ({"loai_dac_thu": "chan_doan", "tham_chieu": "primary_outcome", "chi_so": "age", "nguong": 45}
+        ts = ({"loai_dac_thu": "chan_doan", "tham_chieu": "primary_outcome", "chi_so": "exposure_var", "nguong": 1}
               if thiet_ke == "diagnostic" else {"loai_dac_thu": "du_bao", "outcome": "primary_outcome",
-                                                "covariates": ["age"]})
+                                                "covariates": ["exposure_var", "age"]})
         chinh = {"id": "chinh", "vai": "chinh", "sap_muc": "§4", "mo_ta": "phân tích chính theo SAP §4", "tham_so": ts}
         return _ke_thua(chinh, [{"id": i, "vai": "do_nhay", "sap_muc": "§9", "mo_ta": neo, "sap_neo": neo,
                                  "tham_so": dict(ts)} for i, neo in [*neo_9, ("cc_vs_mi", "Complete case vs MI")]])
