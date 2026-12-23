@@ -83,6 +83,7 @@ def _cau(dong: str) -> List[str]:
     return [c.strip() for c in re.split(r"(?<!\d)[.;]\s+|(?<=\d)[.;]\s+|;\s*", dong) if c.strip()]
 
 
+_CHO_GOP_RE = re.compile(r"(?<!không )(?<!không được )\bgộp")
 _BO_TONG_RE = re.compile(r"(?:không\s+(?:được\s+)?(?:trình bày|công bố|nêu|in|ghi)|bỏ)\s+(?:cả\s+)?tổng\b")
 
 
@@ -96,12 +97,18 @@ def doc_quy_tac(sap: Any) -> Dict[str, Any]:
     CO              một ngưỡng k duy nhất (k ≥ 2), kèm nguyên câu SAP;
     KHONG_DOC_DUOC  có nhắc quy tắc mà không ra con số, hoặc hai ngưỡng khác nhau ⇒ «chưa đo được».
     Ngưỡng của MÔ HÌNH («mức có dưới 20 người thì gộp trước khi vào mô hình») không phải quy tắc công bố: đòi ngữ cảnh
-    công bố/bảng trong cùng dòng, hoặc chính hành động là «không trình bày/không công bố»."""
+    công bố/bảng trong cùng dòng, hoặc chính hành động là «không trình bày/không công bố». Mệnh đề nói về mô hình và
+    hàng của bảng (vd lịch sử sửa đổi, một hàng kể nhiều quy tắc) phải tự có ngữ cảnh, không mượn của cả dòng. Cách làm
+    (gộp, bỏ tổng) viết ở mệnh đề khác của CÙNG dòng với ngưỡng thì vẫn thuộc quy tắc này."""
     nguong: Dict[int, List[str]] = {}
+    cach: List[str] = []
     nhac: List[str] = []
     for d in _dong_sap(sap):
-        ngu_canh = bool(_NGU_CANH_RE.search(d))
+        dong_cong_bo, truoc = bool(_NGU_CANH_RE.search(d)), sum(map(len, nguong.values()))
+        la_hang_bang = d.lstrip().startswith("|")
         for c in _cau(d):
+            muon = dong_cong_bo and not la_hang_bang and "mô hình" not in c
+            ngu_canh = muon or bool(_NGU_CANH_RE.search(c))
             if not _HANH_DONG_RE.search(c) or not (ngu_canh or _KHONG_CONG_BO_RE.search(c)):
                 continue
             so = [m.group(1) for m in _NGUONG_RE.finditer(c)] + [m.group(1) for m in _GHI_NHO_HON_RE.finditer(c)]
@@ -109,11 +116,14 @@ def doc_quy_tac(sap: Any) -> Dict[str, Any]:
                 nguong.setdefault(_SO_CHU.get(s) or int(s), []).append(c)
             if not so and ngu_canh and _NHAC_O_NHO_RE.search(c):
                 nhac.append(c)
+        if sum(map(len, nguong.values())) > truoc:
+            cach += [c for c in _cau(d) if _CHO_GOP_RE.search(c) or _BO_TONG_RE.search(c)]
     if len(nguong) == 1:
         k, cau = next(iter(nguong.items()))
+        cau = [*cau, *cach]
         if k >= 2:
             return {"trang_thai": CO, "nguong": k, "cau": list(dict.fromkeys(cau)), "ly_do": "",
-                    "gop": any("gộp" in c for c in cau), "bo_tong": any(_BO_TONG_RE.search(c) for c in cau)}
+                    "gop": any(_CHO_GOP_RE.search(c) for c in cau), "bo_tong": any(_BO_TONG_RE.search(c) for c in cau)}
         return {"trang_thai": KHONG_DOC_DUOC, "nguong": None, "cau": cau, "ly_do": f"ngưỡng {k} không có nghĩa"}
     if nguong:
         return {"trang_thai": KHONG_DOC_DUOC, "nguong": None, "cau": [c for ds in nguong.values() for c in ds],

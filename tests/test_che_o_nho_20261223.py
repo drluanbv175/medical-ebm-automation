@@ -62,6 +62,18 @@ def test_doc_cach_gop_va_cach_bo_tong():
                        "ngược.")
     assert qt["gop"] is False and qt["bo_tong"] is True
     assert qt["cau"] and "không trình bày tổng hàng" in qt["cau"][0], "nhật ký cần nguyên câu của SAP"
+    # cách làm viết ở mệnh đề sau của cùng dòng vẫn thuộc quy tắc; «không gộp» không phải là cho gộp
+    qt = C.doc_quy_tac("- Mọi bảng công bố ghi «< 5» cho ô dưới 5 người, không gộp mức; bỏ tổng hàng và tổng cột.")
+    assert (qt["nguong"], qt["gop"], qt["bo_tong"]) == (5, False, True)
+    assert "bỏ tổng hàng và tổng cột" in " ".join(qt["cau"])
+    # hàng của bảng lịch sử sửa đổi kể cả ngưỡng mô hình lẫn quy tắc công bố: không thành ngưỡng thứ hai
+    qt = C.doc_quy_tac("| 0.9 | 2026-01-02 | Mức dưới 12 người được gộp trước khi hồi quy; có quy tắc công bố ô nhỏ |\n"
+                       "- Mọi bảng công bố ghi «< 5» cho ô dưới 5 người; mô hình bỏ biến có mức dưới 20 người, không "
+                       "gộp.")
+    assert (qt["trang_thai"], qt["nguong"]) == (C.CO, 5)
+    qt = C.doc_quy_tac("- Mọi bảng công bố ghi «< 5» cho ô dưới 5 người. Mức quá ít người gộp với mức liền kề.\n"
+                       "- Biến hiếm: bỏ tổng điểm khỏi mô hình.")
+    assert (qt["nguong"], qt["gop"], qt["bo_tong"]) == (5, True, False)
 
 
 # ═════════════════════════════════════════════════════════════════════════════ 2. Bảng

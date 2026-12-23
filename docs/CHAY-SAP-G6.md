@@ -96,6 +96,26 @@ Bốn điều phải nhớ:
 3. **`kiem` so từng con số với SAP, hai chiều.** Ngưỡng EPV, sàn số người, tỷ lệ thiếu, mức ít người, hai mức của mẫu số, quy tắc cụm và số bộ gán đều đọc từ câu SAP. Đặc tả khai con số SAP không viết, hoặc SAP viết con số mà không phân tích nào mang, đều là lỗi. SAP viết theo khuôn: «nhóm kết cục ít người hơn có từ 60 người», «thiếu trên 50%», «mức có dưới 10 người», «mẫu số dưới 10 người … n/N», «từ 10 đến dưới 30 người … mô tả».
 4. **Phần máy chưa so được số:** lượng dịch của `dich_mnar` (SAP viết theo đơn vị gốc, đặc tả khai theo đơn vị của cột đã quy đổi) và thứ tự `buoc`. Hai phần này do dấu neo giữ khi SAP đổi câu, và người soạn phải đọc đối chiếu khi đóng dấu.
 
+## Ô dưới k người khi công bố (khâu G7, 23/12/2026)
+
+SAP có thể định trước rằng bảng và hình công bố không được nêu nhóm quá ít người. G6 vẫn tính và lưu số đủ; khâu dựng bản thảo G7 (`tools/che_o_nho.py`) mới gộp hoặc che, và cổng G7 (G7-AUTO-08) đo lại trên chính bản thảo.
+
+Mẫu câu máy đọc được (con số là ví dụ, người soạn SAP chọn):
+
+> Mọi bảng và hình công bố gộp mức có dưới 5 người với mức liền kề, hoặc ghi «< 5».
+
+| Trong SAP | Trong bản thảo |
+|---|---|
+| Không có câu nào | Không đổi con số nào |
+| Có một ngưỡng k | Ô 1 đến k−1 người ghi «< k»; số 0 ghi 0; n/N ghi «< k/N», bỏ tỷ lệ và khoảng tin cậy |
+| Có chữ «gộp» | Mức ít người gộp với mức liền kề (biến thứ bậc) hoặc với mức «khác»; lý do loại ít người vào «lý do khác» |
+| Có câu bỏ tổng hàng, tổng cột | Chống tính ngược bằng cách bỏ tổng; không có câu này thì ẩn thêm ô («không nêu») và giữ tổng |
+| Hai ngưỡng khác nhau, hoặc nhắc ô nhỏ mà không có số | Không che; cổng ghi «chưa đo được» |
+
+Chỗ không giấu được bằng cách nào (ví dụ hai ô nhỏ có tổng đã in ở bảng khác) thì bản thảo có ô `[CẦN CHỦ NHIỆM QUYẾT — quy tắc công bố ô nhỏ: …]`. Nhật ký `G7_CHE_O_NHO_<mã>.json` ghi ô nào bị gộp hay che và câu SAP làm căn cứ, không ghi số thật.
+
+Bốn giới hạn: giá trị p tính từ bảng nhỏ vẫn được giữ; phần còn lại của mẫu số (N − n) không được bảo vệ khi bảng không ghi nó thành ô; OR và hiệu số nguy cơ thô cạnh ô đã che được giữ và cổng ghi «chưa đo được» để người quyết; hình còn nhóm dưới k người không được nhúng, phải gộp mức rồi vẽ lại.
+
 ## Những gì đổi kèm F3
 
 - **`run_stats_analysis.py --loc "<biểu thức>"`** lọc quần thể.

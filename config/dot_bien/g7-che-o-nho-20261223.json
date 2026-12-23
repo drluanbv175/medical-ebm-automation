@@ -26,6 +26,38 @@
    "test": "tests/test_che_o_nho_20261223.py"
   },
   {
+   "ma": "ON-SAP-CACH-LAM",
+   "chot": "[ô nhỏ công bố 23/12] cách làm viết ở mệnh đề khác của cùng dòng bị bỏ qua",
+   "tep": "tools/che_o_nho.py",
+   "cu": "        cau = [*cau, *cach]\n",
+   "moi": "        cau = [*cau]\n",
+   "test": "tests/test_che_o_nho_20261223.py"
+  },
+  {
+   "ma": "ON-SAP-KHONG-GOP",
+   "chot": "[ô nhỏ công bố 23/12] SAP viết «không gộp» mà máy đọc thành cho gộp",
+   "tep": "tools/che_o_nho.py",
+   "cu": "_CHO_GOP_RE = re.compile(r\"(?<!không )(?<!không được )\\bgộp\")",
+   "moi": "_CHO_GOP_RE = re.compile(r\"\\bgộp\")",
+   "test": "tests/test_che_o_nho_20261223.py"
+  },
+  {
+   "ma": "ON-SAP-LICH-SU",
+   "chot": "[ô nhỏ công bố 23/12] hàng lịch sử sửa đổi nhắc ngưỡng mô hình bị đọc thành ngưỡng công bố thứ hai",
+   "tep": "tools/che_o_nho.py",
+   "cu": "dong_cong_bo and not la_hang_bang and",
+   "moi": "dong_cong_bo and",
+   "test": "tests/test_che_o_nho_20261223.py"
+  },
+  {
+   "ma": "ON-SAP-MO-HINH-CUNG-DONG",
+   "chot": "[ô nhỏ công bố 23/12] mệnh đề mô hình cùng dòng với quy tắc công bố bị đọc thành ngưỡng thứ hai",
+   "tep": "tools/che_o_nho.py",
+   "cu": " and \"mô hình\" not in c\n",
+   "moi": "\n",
+   "test": "tests/test_che_o_nho_20261223.py"
+  },
+  {
    "ma": "ON-SAP-NGOAI-MUC",
    "chot": "[ô nhỏ công bố 23/12] câu quy tắc nằm ngoài mục đánh số của SAP bị bỏ qua",
    "tep": "tools/che_o_nho.py",
