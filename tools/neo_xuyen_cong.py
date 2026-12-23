@@ -421,12 +421,16 @@ def cham_de_tai(d: Path, study: str) -> List[str]:
 
 
 def de_tai_that(repo: Path) -> List[str]:
-    """Đề tài có đặc tả G6 theo dõi trong git và không phải đề tài tổng hợp."""
+    """Đề tài có đặc tả G6 theo dõi trong git, cộng đề tài thật đã khai có đặc tả trên đĩa (hồ sơ của chúng ở kho riêng
+    từ 23/12/2026 nên git của repo này không còn thấy); bỏ đề tài tổng hợp."""
+    import thu_muc_test_exports as TMTE  # noqa: PLC0415
+
     r = subprocess.run(["git", "-C", str(repo), "ls-files", "-z", "--", f"exports/*/{TEP_DAC_TA}"],
                        capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60)
     if r.returncode != 0:
         raise RuntimeError(f"git ls-files lỗi: {r.stderr.strip()[:200]}")
-    ds = sorted({x.split("/")[1] for x in r.stdout.split("\0") if x})
+    ds = sorted({x.split("/")[1] for x in r.stdout.split("\0") if x}
+                | {d.name for d in TMTE.thu_muc_de_tai_that(repo / "exports") if (d / TEP_DAC_TA).is_file()})
     return [m for m in ds if ap_dung_cho(repo / "exports" / m)]
 
 

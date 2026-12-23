@@ -22,7 +22,7 @@ import research_study_spec as RS  # noqa: E402
 import run_g8_auto as G8A  # noqa: E402
 import skill_standards as S  # noqa: E402
 
-C1A = ROOT / "exports" / "hai-long-benh-nhan-C1a-BVQY175"
+from tests import de_tai_mau as DTM  # noqa: E402
 
 O_MAU = ["[TO BE COMPLETED]", "___", "[đơn vị]", "[nơi thực hiện]", "thuốc/can thiệp X", "<CẦN ĐIỀN>",
          "[XÁC NHẬN THỦ CÔNG NGOÀI HỆ THỐNG]", "CHƯA XÁC NHẬN", "……"]
@@ -94,9 +94,8 @@ def test_dem_o_chua_dien_khong_nho_hon_ban_cu():
     assert KCT.dem_o_theo_ho(vb)["trong"] == 1
 
 
-@pytest.mark.skipif(not C1A.is_dir(), reason="thư mục C1a không có trong checkout này")
 def test_dem_o_chua_dien_tren_c1a_that_khong_nho_hon():
-    for f in sorted(C1A.glob("*.md")):
+    for f in sorted(DTM.ho_so_that(DTM.C1A).glob("*.md")):
         vb = f.read_text(encoding="utf-8")
         assert KCT.dem_tag_can(vb) >= len(KCT.SO_TAG_CAN.findall(vb)), f.name
 

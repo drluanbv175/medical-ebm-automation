@@ -1529,6 +1529,20 @@
     "nt:kiem_soat_cl": "chín trường đối chiếu giữa các tài liệu nộp, lệch ⇒ báo"
    }
   },
+  "ho_so_rieng.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "dieu-phoi-nghien-cuu",
+   "cong": ["*"],
+   "viec": "giữ hồ sơ đề tài thật ở kho git riêng tư: chặn đưa hồ sơ lên kho công khai (pre-commit), đối chiếu đĩa với kho riêng, chụp phiên bản mới sau năm chốt, lấy lại tệp thiếu (không ghi đè)",
+   "nguoi_dung_phu": [],
+   "nguoi_kiem": [],
+   "chot_kiem": ["tests/test_ho_so_rieng_20261223.py"],
+   "nguyen_tac": {
+    "nt:dao_duc": "đề cương, kế hoạch phân tích và hồ sơ đạo đức của đề tài chưa duyệt không nằm trên kho công khai",
+    "tong:dat_chuan": "bản mới chỉ vào kho riêng khi liêm chính nội dung, dự báo phá khoá, neo xuyên cổng, bí mật/PII và phép thử chấm hồ sơ thật đều đạt",
+    "nt:tai_lap": "mỗi phiên bản hồ sơ truy lại được bằng commit của kho riêng; tệp mất trên đĩa lấy lại được"
+   }
+  },
   "ho_so_sau_chap_thuan.py": {
    "pham_vi": "nghien_cuu",
    "chu": "dao-duc-dang-ky",

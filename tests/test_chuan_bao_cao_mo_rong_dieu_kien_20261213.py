@@ -39,6 +39,8 @@ import kiem_chuan_de_cuong_theo_muc as K  # noqa: E402
 import tieu_chi_ban_thao as TB  # noqa: E402
 import tieu_chi_chuan_de_cuong as TC  # noqa: E402
 
+from tests import de_tai_mau as DTM  # noqa: E402
+
 MOI = ("SPIRIT-PRO 2018", "CONSORT Pilot 2016", "SAGER 2016", "GRIPP2 2017", "CHART 2025")
 KHONG_THEO_THIET_KE = ("SAGER 2016", "GRIPP2 2017", "CHART 2025")
 
@@ -219,17 +221,15 @@ def test_moi_chuan_co_nguon_trong_so_va_co_so_cong(ten: str) -> None:
 
 # ───────────────────────────── văn bản thật ─────────────────────────────
 _THAT = (
-    "exports/hai-long-benh-nhan-C1a-BVQY175/DE_CUONG_NOP_HOI_DONG_hai-long-benh-nhan-C1a-BVQY175.md",
-    "exports/hai-long-benh-nhan-C1a-BVQY175/Bai-bao-giao-thuc_Hai-long-C1a_BVQY175.md",
-    "exports/btm-dtd2-ngoai-tru-BVQY175/DE_CUONG_NOP_HOI_DONG_btm-dtd2-ngoai-tru-BVQY175.md",
+    (DTM.C1A, f"DE_CUONG_NOP_HOI_DONG_{DTM.C1A}.md"),
+    (DTM.C1A, "Bai-bao-giao-thuc_Hai-long-C1a_BVQY175.md"),
+    (DTM.BTM, f"DE_CUONG_NOP_HOI_DONG_{DTM.BTM}.md"),
 )
 
 
-@pytest.mark.parametrize("tep", _THAT)
-def test_van_ban_that_khong_kich_hoat(tep: str) -> None:
-    p = BASE / tep
-    assert p.is_file(), f"{tep} được theo dõi trong git — mất tệp là đổi hợp đồng, phải sửa danh sách có chủ ý"
-    md = p.read_text(encoding="utf-8")
+@pytest.mark.parametrize("ma, tep", _THAT)
+def test_van_ban_that_khong_kich_hoat(ma: str, tep: str) -> None:
+    md = (DTM.ho_so_that(ma, tep) / tep).read_text(encoding="utf-8")
     assert not K.chuan_dieu_kien_thiet_ke("cross_sectional", md), tep  # thiết kế thật của cả hai đề tài
     for tk in K.CHUAN_CO_SO:
         kich = {c for c, _ in K.chuan_dieu_kien_thiet_ke(tk, md)}

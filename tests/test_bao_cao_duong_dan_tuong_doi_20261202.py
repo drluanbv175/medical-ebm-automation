@@ -12,19 +12,19 @@ from __future__ import annotations
 
 import json
 import re
-import shutil
 import sys
 from pathlib import Path
 
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-if str(ROOT / "tools") not in sys.path:
-    sys.path.insert(0, str(ROOT / "tools"))
+sys.path.insert(0, str(ROOT / "tools"))
 
 import cong_song as CS  # noqa: E402
 
-DE_TAI = "btm-dtd2-ngoai-tru-BVQY175"  # đề tài thật track trong git (chỉ CHÉP sang thư mục tạm, không ghi vào)
+from tests import de_tai_mau as DTM  # noqa: E402
+
+DE_TAI = DTM.MAU  # đề tài mẫu giả lập (chỉ CHÉP sang thư mục tạm, không ghi vào)
 #: đường dẫn tuyệt đối POSIX thường gặp + ổ đĩa Windows (C:\\… hoặc C:/…; không bắt «https://»)
 TUYET_DOI = re.compile(r"/Users/|/home/|/private/|/var/folders/|(?<![A-Za-z0-9])[A-Za-z]:(?:\\|/(?!/))")
 
@@ -87,11 +87,7 @@ def test_gia_lap_windows_duong_dan_posix_cua_mac(monkeypatch):
 # ───────────────────────── bộ sinh báo cáo thật ─────────────────────────
 @pytest.fixture()
 def de_tai(tmp_path: Path) -> Path:
-    goc = ROOT / "exports" / DE_TAI
-    assert goc.is_dir(), "đề tài mẫu phải track trong git — thiếu là lỗi, không bỏ qua"
-    d = tmp_path / "exports" / DE_TAI
-    shutil.copytree(goc, d)
-    return d
+    return DTM.chep_mau(tmp_path / "exports")
 
 
 @pytest.mark.parametrize("cong,ten", [("g0_quality_gate", "G0"), ("g1_quality_gate", "G1"), ("g3_quality_gate", "G3")])

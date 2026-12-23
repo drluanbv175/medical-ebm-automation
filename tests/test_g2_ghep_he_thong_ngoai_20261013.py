@@ -13,8 +13,6 @@ import json
 import sys
 from pathlib import Path
 
-import pytest
-
 ROOT = Path(__file__).resolve().parents[1]
 for _p in (str(ROOT / "tools"), str(ROOT)):
     if _p not in sys.path:
@@ -22,8 +20,9 @@ for _p in (str(ROOT / "tools"), str(ROOT)):
 
 import hoi_dong_cong as HD  # noqa: E402
 
+from tests import de_tai_mau as DTM  # noqa: E402
+
 STUDY = "GHEP-THU"
-C1A = "hai-long-benh-nhan-C1a-BVQY175"
 
 _HO_SO_CO_GHEP = """# A3
 ## TÀI LIỆU 4. PHIẾU ĐỒNG Ý
@@ -87,7 +86,6 @@ def test_chu_this_khong_bi_nhan_nham_la_his(tmp_path):
     assert HD._kiem_g2_ghep_ngoai(_dung(tmp_path, g1, "## TÀI LIỆU 4. ICF\nx\n"), STUDY) == []
 
 
-@pytest.mark.skipif(not (ROOT / "exports" / C1A / f"G2_A3_ETHICS_PACKAGE_{C1A}.md").is_file(),
-                    reason="hồ sơ G2 của C1a không có trong checkout này")
 def test_ho_so_c1a_that_neu_du_viec_ghep_his():
-    assert HD._kiem_g2_ghep_ngoai(ROOT / "exports" / C1A, C1A) == []
+    d = DTM.ho_so_that(DTM.C1A, f"G2_A3_ETHICS_PACKAGE_{DTM.C1A}.md")
+    assert HD._kiem_g2_ghep_ngoai(d, DTM.C1A) == []

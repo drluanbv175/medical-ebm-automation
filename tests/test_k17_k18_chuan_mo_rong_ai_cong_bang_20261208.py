@@ -36,6 +36,8 @@ import kiem_chuan_de_cuong_theo_muc as K  # noqa: E402
 import tieu_chi_ban_thao as TB  # noqa: E402
 import tieu_chi_chuan_de_cuong as TC  # noqa: E402
 
+from tests import de_tai_mau as DTM  # noqa: E402
+
 MO_RONG = ("STARD-AI 2025", "SPIRIT-AI 2020", "TRIPOD-LLM 2025", "STROBE-Equity 2025")
 
 
@@ -202,17 +204,15 @@ def test_moi_chuan_co_nguon_da_tra(chuan: str, pmid: str) -> None:
 
 # ───────────────────────────── văn bản thật ─────────────────────────────
 _THAT = (
-    "exports/hai-long-benh-nhan-C1a-BVQY175/DE_CUONG_NOP_HOI_DONG_hai-long-benh-nhan-C1a-BVQY175.md",
-    "exports/hai-long-benh-nhan-C1a-BVQY175/Bai-bao-giao-thuc_Hai-long-C1a_BVQY175.md",
-    "exports/btm-dtd2-ngoai-tru-BVQY175/DE_CUONG_NOP_HOI_DONG_btm-dtd2-ngoai-tru-BVQY175.md",
+    (DTM.C1A, f"DE_CUONG_NOP_HOI_DONG_{DTM.C1A}.md"),
+    (DTM.C1A, "Bai-bao-giao-thuc_Hai-long-C1a_BVQY175.md"),
+    (DTM.BTM, f"DE_CUONG_NOP_HOI_DONG_{DTM.BTM}.md"),
 )
 
 
-@pytest.mark.parametrize("tep", _THAT)
-def test_van_ban_that_khong_kich_hoat_duoi_moi_thiet_ke(tep: str) -> None:
-    p = BASE / tep
-    assert p.is_file(), f"{tep} được theo dõi trong git — mất tệp là đổi hợp đồng, phải sửa danh sách có chủ ý"
-    md = p.read_text(encoding="utf-8")
+@pytest.mark.parametrize("ma, tep", _THAT)
+def test_van_ban_that_khong_kich_hoat_duoi_moi_thiet_ke(ma: str, tep: str) -> None:
+    md = (DTM.ho_so_that(ma, tep) / tep).read_text(encoding="utf-8")
     for tk in K.CHUAN_CO_SO:
-        cho_phep = {"STROBE-EPIC 2026"} if ("btm-dtd2" in tep and tk == "cross_sectional") else set()
+        cho_phep = {"STROBE-EPIC 2026"} if (ma == DTM.BTM and tk == "cross_sectional") else set()
         assert {c for c, _ in K.chuan_theo_cau_phan(tk, md)} == cho_phep, (tep, tk)

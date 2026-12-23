@@ -3,8 +3,8 @@
 Khoá: (1) marker CŨ của G0/G1 vẫn bắt nguyên ngữ nghĩa (chuỗi con trên value.upper()); (2) ô mẫu khuôn sinh và nhãn
 nháp trong GIÁ TRỊ TRƯỜNG không còn tới PASS (đo 03/10: novelty_justification của C1a mở đầu bằng «[DỰ THẢO — CHỜ
 BÁC SĨ…]» mà G0 vẫn PASS_G0_CONFIRMED); (3) giá trị hợp lệ không bị báo nhầm («[Đã pin bởi bác sĩ — …]», «N/A — lý
-do», «...» trong văn xuôi) và một đề tài điền thật VẪN tới PASS. Chỉ ĐỌC dữ liệu C1a đã vào git (chép sang tmp,
-write=False). """
+do», «...» trong văn xuôi) và một đề tài điền thật VẪN tới PASS. Chấm trên bản sao đề tài mẫu giả lập
+(23/12/2026: hồ sơ đề tài thật ở kho riêng), write=False. """
 from __future__ import annotations
 
 import json
@@ -20,8 +20,9 @@ sys.path.insert(0, str(ROOT / "tools"))
 import g0_quality_gate as G0  # noqa: E402
 import g1_quality_gate as G1  # noqa: E402
 
-STUDY = "hai-long-benh-nhan-C1a-BVQY175"
-C1A = ROOT / "exports" / STUDY
+from tests import de_tai_mau as DTM  # noqa: E402
+
+STUDY = DTM.MAU
 CU_G0 = ("[CẦN", "[REQUIRE_HUMAN", "CHƯA XÁC NHẬN", "[TODO", "___", "SUY RA TỪ TOPIC", "XXX")
 
 
@@ -53,28 +54,13 @@ def test_g0_danh_sach_doi_moi_phan_tu_that():
     assert G0._present([]) is False
 
 
-def _ban_sao_c1a(tmp_path: Path) -> Path:
-    d = tmp_path / STUDY
-    d.mkdir()
-    for ten in ("G0_checkpoint.json", "study_meta.json", f"G0_A1_PICO_FINER_{STUDY}.md"):
-        shutil.copy2(C1A / ten, d / ten)
-    # 11/10/2026: hai tệp agent G0-T3/T4 là một phần hồ sơ — checkpoint ghi danh mục đọc bổ sung lúc dựng A1 và
-    # G0-AUTO-05 đối chiếu nó với G0_TONG_HOP_BANG_CHUNG; bản sao thiếu tệp này là bản sao SAI (A1 «lệch danh mục»).
-    for ten in (f"G0_TONG_HOP_BANG_CHUNG_{STUDY}.json", f"G0_KHOANG_TRONG_{STUDY}.json"):
-        if (C1A / ten).is_file():
-            shutil.copy2(C1A / ten, d / ten)
-    return d
-
-
 NHAN_NHAP = "[DỰ THẢO — CHỜ BÁC SĨ ĐỌC 12 PMID Ở §3 CỦA A1 RỒI CHỐT]"
 
 
-def _ban_sao_c1a_nhan_nhap(tmp_path: Path) -> Path:
-    """Bản sao C1a mà tính mới MANG nhãn nháp như đo ngày 03/10 — chèn trên bản sao, không phụ thuộc trạng thái sống.
-
-    11/10/2026: PI đã chốt G0 thật (bỏ nhãn) ⇒ hai test đọc thẳng dữ liệu sống vỡ (CI #117). Đồ gá tự tạo đúng tình
-    huống cần khoá thay vì giả định đề tài thật dừng mãi ở đó."""
-    d = _ban_sao_c1a(tmp_path)
+def _ban_sao_nhan_nhap(tmp_path: Path) -> Path:
+    """Bản sao đề tài mẫu mà tính mới MANG nhãn nháp như C1a đo ngày 03/10."""
+    d = DTM.chep_mau(tmp_path, mau_ten="*G0_*")
+    shutil.copy2(DTM.THU_MUC_MAU / "study_meta.json", d / "study_meta.json")
     p = d / "study_meta.json"
     meta = json.loads(p.read_text(encoding="utf-8"))
     g0 = meta["gate_params"]["G0"]
@@ -84,9 +70,8 @@ def _ban_sao_c1a_nhan_nhap(tmp_path: Path) -> Path:
     return d
 
 
-@pytest.mark.skipif(not C1A.is_dir(), reason="thư mục C1a không có trong checkout này")
-def test_g0_c1a_nhan_nhap_o_tinh_moi_khong_con_pass(tmp_path):
-    d = _ban_sao_c1a_nhan_nhap(tmp_path)
+def test_g0_nhan_nhap_o_tinh_moi_khong_con_pass(tmp_path):
+    d = _ban_sao_nhan_nhap(tmp_path)
     r = G0.evaluate_study(STUDY, d, write=False)
     h6 = next(c for c in r["human_criteria"] if c["id"] == "G0-HUMAN-06")
     assert r["status"] == "DRAFT_READY_NEEDS_HUMAN_REVIEW", r["status"]
@@ -94,16 +79,15 @@ def test_g0_c1a_nhan_nhap_o_tinh_moi_khong_con_pass(tmp_path):
     assert "Gỡ hết nhãn nháp" in h6["action"]
 
 
-@pytest.mark.skipif(not C1A.is_dir(), reason="thư mục C1a không có trong checkout này")
-def test_g0_c1a_dien_that_van_toi_pass(tmp_path):
-    """Không tạo báo nhầm vĩnh viễn: bác sĩ làm ĐÚNG các việc cổng đòi thì G0 của C1a lại PASS.
+def test_g0_dien_that_van_toi_pass(tmp_path):
+    """Không tạo báo nhầm vĩnh viễn: bác sĩ làm ĐÚNG các việc cổng đòi thì G0 lại PASS.
 
     04/10/2026 (soát từng cổng): ngoài bỏ nhãn nháp ở tính mới, một lần chốt hợp lệ nay cần lý do cho từng tiêu chí
     FINER (C1a đang để True trơn — G0-03), ngày PI tự tra WHO ICTRP (G0-HUMAN-08, QĐ-17) và dấu vân tay của nội dung
-    đang chốt (G0-07). Dấu tính SAU cùng, trên đúng nội dung đã sửa (mọi giá trị ở đây là của test, không ghi C1a)."""
+    đang chốt (G0-07). Dấu tính SAU cùng, trên đúng nội dung đã sửa (mọi giá trị ở đây là của test)."""
     import g0_quality_gate as G0Q
 
-    d = _ban_sao_c1a_nhan_nhap(tmp_path)
+    d = _ban_sao_nhan_nhap(tmp_path)
     meta = json.loads((d / "study_meta.json").read_text(encoding="utf-8"))
     g0 = meta["gate_params"]["G0"]
     g0["novelty_justification"] = g0["novelty_justification"].split("]", 1)[1].strip()

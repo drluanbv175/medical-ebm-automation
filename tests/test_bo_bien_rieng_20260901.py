@@ -31,6 +31,8 @@ if str(TOOLS_DIR) not in sys.path:
 import run_g5_auto as G5  # noqa: E402
 import run_g6_auto as G6  # noqa: E402
 
+from tests import de_tai_mau as DTM  # noqa: E402
+
 _HDR = ('"Variable / Field Name","Form Name","Section Header","Field Type",'
         '"Field Label","Choices, Calculations, OR Slider Labels","Field Note",'
         '"Text Validation Type OR Show Slider Number","Text Validation Min",'
@@ -148,12 +150,10 @@ class TestG1CoCli:
         assert "chưa từng được chấm" in r.stdout
 
     def test_c1a_in_trang_thai_da_luu(self):
-        out = REPO_ROOT / "exports" / "hai-long-benh-nhan-C1a-BVQY175"
-        if not (out / "G1_QUALITY_REPORT.json").exists():
-            pytest.skip("không có exports C1a trên máy này")
+        DTM.ho_so_that(DTM.C1A, "G1_QUALITY_REPORT.json")
         r = subprocess.run(
             [sys.executable, str(TOOLS_DIR / "g1_quality_gate.py"),
-             "--study", "hai-long-benh-nhan-C1a-BVQY175"],
+             "--study", DTM.C1A],
             capture_output=True, text=True, timeout=60)
         assert "G1 QUALITY" in r.stdout and "ĐÃ LƯU" in r.stdout.upper() or "đã lưu" in r.stdout.lower()
         assert r.returncode in (0, 2, 3)
@@ -163,10 +163,7 @@ class TestC1aTronLane:
     """Đề tài thật C1a: bộ biến riêng → dictionary → G6 → script tên thật."""
 
     def _out(self):
-        out = REPO_ROOT / "exports" / "hai-long-benh-nhan-C1a-BVQY175"
-        if not (out / G5.BO_BIEN_RIENG_TEN_FILE).exists():
-            pytest.skip("không có _bo-bien-rieng.csv của C1a trên máy này")
-        return out
+        return DTM.ho_so_that(DTM.C1A, G5.BO_BIEN_RIENG_TEN_FILE)
 
     def test_forced_in_khop_sap_5(self):
         out = self._out()

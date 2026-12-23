@@ -23,6 +23,8 @@ sys.path.insert(0, str(ROOT / "tools"))
 
 import sinh_bo_bien_xlsx as S  # noqa: E402
 
+from tests import de_tai_mau as DTM  # noqa: E402
+
 openpyxl = pytest.importorskip("openpyxl")
 
 MA = "zz-xlsx-tong-hop"
@@ -367,16 +369,14 @@ def test_ma_thoat_cli(tmp_path, monkeypatch, capsys):
     assert S.main(["ghi", "--study", MA]) == 2
 
 
-# ───────────────────────── (f) dữ liệu thật — chốt CI ─────────────────────────
-def _xlsx_that():
-    return sorted((ROOT / "exports").glob("*/G3_BO_BIEN_SO_*.xlsx"))
-
-
-@pytest.mark.parametrize("p", _xlsx_that(), ids=lambda p: p.parent.name)
-def test_xlsx_bo_bien_that_khop_nguon_tung_o(p):
-    """Mọi xlsx bộ biến có trong exports/ phải khớp nguồn đã duyệt. Đỏ ⇒ chạy
+# ───────────────────────── (f) dữ liệu thật ─────────────────────────
+def test_xlsx_bo_bien_that_khop_nguon_tung_o():
+    """Mọi xlsx bộ biến của hai đề tài thật phải khớp nguồn đã duyệt. Đỏ ⇒ chạy
     `python3 tools/sinh_bo_bien_xlsx.py ghi --study <mã>`; nguồn lỗi ⇒ sửa nguồn, không nới chốt."""
-    study = p.parent.name
-    assert p.name == S.ten_tep(study)
-    kq = S.kiem(p.parent, study)
-    assert kq["trang_thai"] == S.KHOP, kq["loi"] + kq["lech"]
+    co = {ma: [p.name for p in DTM.ho_so_that(ma).glob("G3_BO_BIEN_SO_*.xlsx")] for ma in (DTM.BTM, DTM.C1A)}
+    assert co[DTM.BTM], "BTM đã xuất bản xlsx (02/12/2026) — mất tệp là đổi hồ sơ"
+    for ma, ten in co.items():
+        assert ten in ([], [S.ten_tep(ma)])
+        if ten:
+            kq = S.kiem(DTM.ho_so_that(ma), ma)
+            assert kq["trang_thai"] == S.KHOP, kq["loi"] + kq["lech"]

@@ -31,6 +31,8 @@ import hop_dong_sap as HD  # noqa: E402
 import quyet_dinh_da_chot as QD  # noqa: E402
 import run_g7_auto as G7  # noqa: E402
 
+from tests import de_tai_mau as DTM  # noqa: E402
+
 MA = "ZZHD-SAP"
 
 
@@ -340,11 +342,8 @@ def test_hop_dong_that_btm_c1a_hop_le_va_c1a_ky_duoc():
     lệ: khớp văn bản SAP nhưng lời khai «SAP đã ký» không có sổ cái chứng minh ⇒ «chưa đo được» (trạng thái trung
     thực); lập lại bằng `hop_dong_sap.py ghi` khi sổ cái BTM có bản ghi đầu tiên/sinh lại G4 BTM. Sau khi áp quyết
     định C (SAP nháp 11) hợp đồng báo «SAP đã ĐỔI» — cũng là trạng thái trung thực, cũng chặn khoá/ký."""
-    for ma in ("btm-dtd2-ngoai-tru-BVQY175", "hai-long-benh-nhan-C1a-BVQY175"):
-        d = REPO_ROOT / "exports" / ma  # SAP đề tài thật được track trong git — luôn có
-        assert (d / HD.ten_tep(ma)).is_file(), f"{ma}: thiếu tệp hợp đồng"
-    ma = "btm-dtd2-ngoai-tru-BVQY175"
-    d = REPO_ROOT / "exports" / ma
+    ma = DTM.BTM
+    d = DTM.ho_so_that(ma, HD.ten_tep(ma))
     hd, loi = HD.doc(d, ma)
     if hd is not None and hd.get("nguon") == HD.NGUON_SUY and not (d / "approval_ledger.json").is_file():
         # Hợp đồng «suy từ bản ký» mà không có sổ cái chứng minh thì KHÔNG BAO GIỜ hợp lệ. Hai trạng thái trung thực:
@@ -355,8 +354,8 @@ def test_hop_dong_that_btm_c1a_hop_le_va_c1a_ky_duoc():
         assert HD.kiem_cho_khoa(d, ma) != []
     else:  # có sổ cái, hoặc đã lập lại sinh khi dựng ⇒ phải hợp lệ
         assert loi == [] and hd is not None, loi
-    ma = "hai-long-benh-nhan-C1a-BVQY175"
-    d = REPO_ROOT / "exports" / ma
+    ma = DTM.C1A
+    d = DTM.ho_so_that(ma, HD.ten_tep(ma))
     hd, _ = HD.doc(d, ma)
     assert hd["nguon"] == HD.NGUON_SINH, "SAP C1a chưa ký lại — hợp đồng phải sinh khi dựng"
     assert HD.bam_trong_sap((d / HD.ten_sap(ma)).read_text(encoding="utf-8")) == [hd["sha256_hop_dong"]]

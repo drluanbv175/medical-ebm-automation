@@ -1,9 +1,10 @@
 """Giá trị cấu trúc bộ câu hỏi (21/11/2026): tools/phan_tich_nhan_to_r.py — EFA nửa 1 + CFA nửa 2 qua R, ĐÚNG phương
 pháp SAP đã khoá (C1a, đề cương 4.5.3 ý 4) + tuyến `phan_tich_nhan_to` trong chay_sap_g6.py.
 
-Đọc (chỉ đọc) SAP + từ điển G5 + `_bien-phai-sinh.csv` THẬT của C1a để chứng minh công cụ bám đúng văn bản đã khoá;
-mọi dữ liệu là GIẢ LẬP, mọi đầu ra ghi vào tmp_path (không ghi exports/ hay data/). Phần R thật tự bỏ qua khi máy không
-có Rscript hoặc thiếu psych/lavaan/GPArotation/jsonlite.
+Hành vi công cụ đo trên đề tài mẫu giả lập `ZZCANARY-BANG-HOI` (23/12/2026: hồ sơ đề tài thật ở kho riêng); một phép thử
+đọc SAP + từ điển G5 THẬT của C1a khi máy có hồ sơ, để chứng minh công cụ bám đúng văn bản đã khoá. Mọi dữ liệu là GIẢ
+LẬP, mọi đầu ra ghi vào tmp_path. Phần R thật tự bỏ qua khi máy không có Rscript hoặc thiếu psych/lavaan/GPArotation/
+jsonlite.
 """
 
 from __future__ import annotations
@@ -28,13 +29,20 @@ import chay_sap_g6 as CS  # noqa: E402
 import phan_tich_nhan_to_r as NT  # noqa: E402
 
 from tests import _so_cai_g4_thu as _SC4  # noqa: E402 — dấu vết ký G4 cho SAP của đồ gá (02/12/2026)
+from tests import de_tai_mau as DTM  # noqa: E402
 
-C1A = "hai-long-benh-nhan-C1a-BVQY175"
-D_C1A = NT.BASE / "exports" / C1A
-SAP_C1A = D_C1A / f"G4_A5_SAP_FINAL_{C1A}.md"
-TD_C1A = D_C1A / f"G5_REDCap_dictionary_{C1A}.csv"
-CAU_C1A = ([f"a{i}" for i in range(1, 7)] + [f"b{i}" for i in range(1, 9)] + [f"c{i}" for i in range(1, 11)]
+MA = DTM.MAU_BANG_HOI
+D_MAU = DTM.GOC_MAU / MA
+SAP_MAU = D_MAU / f"G4_A5_SAP_FINAL_{MA}.md"
+TD_MAU = D_MAU / f"G5_REDCap_dictionary_{MA}.csv"
+CAU = ([f"a{i}" for i in range(1, 7)] + [f"b{i}" for i in range(1, 9)] + [f"c{i}" for i in range(1, 11)]
            + ["d1", "d2", "d3", "e1", "e2"])  # fmt: skip
+
+
+@pytest.fixture(autouse=True)
+def _exports_mau(monkeypatch):
+    """Công cụ tìm hồ sơ `--study` trong thư mục đề tài mẫu (chỉ đọc), không trong exports/."""
+    monkeypatch.setattr(S, "EXPORTS", DTM.GOC_MAU)
 
 
 def _main(*doi_so: str) -> tuple[int, str]:
@@ -47,11 +55,29 @@ def _main(*doi_so: str) -> tuple[int, str]:
 # ───────────────────────── SAP đã khoá ─────────────────────────
 
 
-def test_sap_c1a_doc_dung_phuong_phap_da_khoa():
-    pp = NT.doc_phuong_phap_sap(SAP_C1A)
+def _dung_phuong_phap(sap: Path) -> None:
+    pp = NT.doc_phuong_phap_sap(sap)
     assert (pp["so_cau"], pp["linh_vuc"], pp["so_nhan_to"], pp["seed"]) == (29, list("ABCDE"), 5, 20260830)
     assert pp["nguong_sap"] is True
     assert "polychoric" in pp["menh_de"] and "WLSMV" in pp["menh_de"]
+
+
+def _dung_cau(td: Path) -> None:
+    lv = NT.cau_theo_linh_vuc(td, list("ABCDE"))
+    assert {k: len(v) for k, v in lv.items()} == {"A": 6, "B": 8, "C": 10, "D": 3, "E": 2}
+    assert [c for k in "ABCDE" for c in lv[k]] == CAU  # f1 (lĩnh vực F) và trường HIS không lọt vào
+
+
+def test_sap_doc_dung_phuong_phap_da_khoa():
+    _dung_phuong_phap(SAP_MAU)
+
+
+def test_ho_so_that_c1a_sap_va_tu_dien():
+    """SAP và từ điển THẬT của C1a: đúng phương pháp đã khoá, đúng 29 câu theo lĩnh vực."""
+    sap, td = f"G4_A5_SAP_FINAL_{DTM.C1A}.md", f"G5_REDCap_dictionary_{DTM.C1A}.csv"
+    d = DTM.ho_so_that(DTM.C1A, sap, td)
+    _dung_phuong_phap(d / sap)
+    _dung_cau(d / td)
 
 
 @pytest.mark.parametrize(
@@ -68,17 +94,17 @@ def test_sap_c1a_doc_dung_phuong_phap_da_khoa():
     ],
 )
 def test_sap_doi_phuong_phap_thi_tu_choi(tmp_path, cu, moi, mau):
-    vb = SAP_C1A.read_text(encoding="utf-8")
+    vb = SAP_MAU.read_text(encoding="utf-8")
     assert cu in vb
-    p = tmp_path / SAP_C1A.name
+    p = tmp_path / SAP_MAU.name
     p.write_text(vb.replace(cu, moi), encoding="utf-8", newline="\n")
     with pytest.raises(NT.TuChoi, match=mau):
         NT.doc_phuong_phap_sap(p)
 
 
 def test_sap_doi_nguong_thi_chi_in_so(tmp_path):
-    p = tmp_path / SAP_C1A.name
-    p.write_text(SAP_C1A.read_text(encoding="utf-8").replace("RMSEA ≤ 0,06", "RMSEA ≤ 0,07"), encoding="utf-8",
+    p = tmp_path / SAP_MAU.name
+    p.write_text(SAP_MAU.read_text(encoding="utf-8").replace("RMSEA ≤ 0,06", "RMSEA ≤ 0,07"), encoding="utf-8",
                  newline="\n")  # fmt: skip
     assert NT.doc_phuong_phap_sap(p)["nguong_sap"] is False
 
@@ -91,22 +117,20 @@ def test_sap_vang_la_khong_do_duoc(tmp_path):
 # ───────────────────────── từ điển G5 ─────────────────────────
 
 
-def test_cau_theo_linh_vuc_c1a_tu_tieu_de_phan():
-    lv = NT.cau_theo_linh_vuc(TD_C1A, list("ABCDE"))
-    assert {k: len(v) for k, v in lv.items()} == {"A": 6, "B": 8, "C": 10, "D": 3, "E": 2}
-    assert [c for k in "ABCDE" for c in lv[k]] == CAU_C1A  # f1 (lĩnh vực F) và trường HIS không lọt vào
+def test_cau_theo_linh_vuc_tu_tieu_de_phan():
+    _dung_cau(TD_MAU)
 
 
 def test_thang_hop_le_ma_sau_khoang_trong_la_thieu():
-    td = S.doc_tu_dien(TD_C1A)
+    td = S.doc_tu_dien(TD_MAU)
     assert NT.thang_hop_le(td["a1"]) == [1, 2, 3, 4, 5]  # 8, 9 là mã thiếu
     assert NT.thang_hop_le({"loai": "radio", "lua_chon": "0, x | 1, y | 2, z | 9, kb"}) == [0, 1, 2]
 
 
 def test_kiem_pii_cot():
-    td = S.doc_tu_dien(TD_C1A)
-    NT.kiem_pii_cot(td, ["khunggio_kham", "ma_ban_kham", *CAU_C1A])
-    with pytest.raises(NT.TuChoi, match="ĐỊNH DANH"):  # từ điển C1a không có trường Identifier=y ⇒ dựng giả
+    td = S.doc_tu_dien(TD_MAU)
+    NT.kiem_pii_cot(td, ["khunggio_kham", "ma_ban_kham", *CAU])
+    with pytest.raises(NT.TuChoi, match="ĐỊNH DANH"):  # từ điển mẫu không có trường Identifier=y ⇒ dựng giả
         NT.kiem_pii_cot({**td, "ho_ten": {"dinh_danh": "y"}}, ["ho_ten", "a1"])
     with pytest.raises(NT.TuChoi, match="không có trong từ điển"):
         NT.kiem_pii_cot(td, ["cot_la", "a1"])
@@ -210,10 +234,10 @@ def test_doc_ket_qua_r_r_sap_khong_ghi_json(tmp_path):
 
 
 def test_script_hien_thuc_dung_phuong_phap_sap():
-    pp = NT.doc_phuong_phap_sap(SAP_C1A)
+    pp = NT.doc_phuong_phap_sap(SAP_MAU)
     tang = ["khunggio_kham", "x@@SEED@@"]
-    vb = NT.sinh_script(C1A, pp, pp["seed"], Path("/t/dl.csv"), "AB" * 32, Path("/t/kq.json"), Path("/t/c.csv"),
-                        CAU_C1A, list("A" * 6 + "B" * 8 + "C" * 10 + "D" * 3 + "E" * 2), tang, "listwise")
+    vb = NT.sinh_script(MA, pp, pp["seed"], Path("/t/dl.csv"), "AB" * 32, Path("/t/kq.json"), Path("/t/c.csv"),
+                        CAU, list("A" * 6 + "B" * 8 + "C" * 10 + "D" * 3 + "E" * 2), tang, "listwise")
     ma = "\n".join(d for d in vb.splitlines() if not d.strip().startswith("#"))
     assert "SEED     <- 20260830L" in ma and ma.count("set.seed(SEED)") == 3
     # thứ tự tầng theo MÃ KÝ TỰ (radix), không theo locale — chia nửa giống nhau trên Mac lẫn Windows
@@ -232,7 +256,7 @@ def test_script_hien_thuc_dung_phuong_phap_sap():
 def test_gia_lap_tat_dinh_va_rao_ghi(tmp_path):
     t1, d1 = NT.sinh_gia_lap(200, 5, "nam_nhan_to")
     t2, d2 = NT.sinh_gia_lap(200, 5, "nam_nhan_to")
-    assert (t1, d1) == (t2, d2) and t1[:2] == ["khunggio_kham", "ma_ban_kham"] and t1[2:31] == CAU_C1A
+    assert (t1, d1) == (t2, d2) and t1[:2] == ["khunggio_kham", "ma_ban_kham"] and t1[2:31] == CAU
     assert "record_id" not in t1
     assert any(sum(1 for x in h[2:31] if x == "9") >= 7 for h in d1)  # có phiếu bị PhieuHopLe loại
     assert NT.sinh_gia_lap(200, 5, "khong_cau_truc")[1] != d1
@@ -244,11 +268,11 @@ def test_gia_lap_tat_dinh_va_rao_ghi(tmp_path):
     assert _main("gia-lap", "--ra", str(ra), "--n", "50")[0] == 3  # không ghi đè khi thiếu --ghi-de
 
 
-# ───────────────────────── chuẩn bị tập phân tích (bản nháp, C1a thật chỉ đọc) ─────────────────────────
+# ───────────────────────── chuẩn bị tập phân tích (bản nháp, đề tài mẫu chỉ đọc) ─────────────────────────
 
 
 def _csv_nho(p: Path) -> None:
-    tieu_de = ["khunggio_kham", "ma_ban_kham", *CAU_C1A, "f1", "g1"]
+    tieu_de = ["khunggio_kham", "ma_ban_kham", *CAU, "f1", "g1"]
     dong = []
     for i in range(12):
         o = [str(1 + (i + j) % 5) for j in range(29)]
@@ -259,17 +283,14 @@ def _csv_nho(p: Path) -> None:
 
 
 @pytest.fixture
-def c1a_ban_chep_duyet_thu(tmp_path, monkeypatch):
-    """Bản chép TẠM thư mục C1a cho test logic: công thức biến phái sinh đã đổi (dấu duyệt thật HẾT HIỆU LỰC, chờ thống
-    kê viên ký trong gói ký) được đóng dấu KIỂM THỬ trên bản chép — test đo logic chuẩn bị tập/cú pháp, không phụ
-    thuộc trạng thái chữ ký đời thực của đề tài (22/11/2026: hội đồng đổi công thức PhieuHopLe ⇒ 3 test kín đỏ). Tệp
-    thật không đổi."""
+def ban_chep_duyet_thu(tmp_path, monkeypatch):
+    """Bản chép TẠM đề tài mẫu, công thức biến phái sinh đóng dấu duyệt KIỂM THỬ — đo logic chuẩn bị tập/cú pháp."""
     import bien_phai_sinh as BPS  # noqa: PLC0415
 
     goc = tmp_path / "exports_thu"
-    dich = goc / C1A
+    dich = goc / MA
     dich.mkdir(parents=True)
-    for f in D_C1A.iterdir():
+    for f in D_MAU.iterdir():
         if f.is_file() and f.suffix in (".csv", ".md", ".json"):
             shutil.copy2(f, dich / f.name)
     p = dich / "_bien-phai-sinh.csv"
@@ -278,8 +299,7 @@ def c1a_ban_chep_duyet_thu(tmp_path, monkeypatch):
         cot, dong = doc.fieldnames, list(doc)
     for r in dong:
         dau = BPS.dau_cong_thuc(r["ten_bien"], r["cong_thuc"], r.get("lap_k") or "")
-        if BPS.trang_thai_duyet(r.get("nguoi_duyet") or "", dau) == "HET_HIEU_LUC":
-            r["nguoi_duyet"] = f"KIEM-THU:fixture-tam:2026-11-22:{dau}"
+        r["nguoi_duyet"] = f"KIEM-THU:fixture-tam:2026-11-22:{dau}"
     with open(p, "w", encoding="utf-8", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=cot)
         w.writeheader()
@@ -288,13 +308,13 @@ def c1a_ban_chep_duyet_thu(tmp_path, monkeypatch):
     return dich
 
 
-def test_chuan_bi_tap_dem_ma_ngoai_thang_va_loc_quan_the(tmp_path, c1a_ban_chep_duyet_thu):
+def test_chuan_bi_tap_dem_ma_ngoai_thang_va_loc_quan_the(tmp_path, ban_chep_duyet_thu):
     pytest.importorskip("pandas")
     p = tmp_path / "x.csv"
     _csv_nho(p)
-    td = S.doc_tu_dien(TD_C1A)
-    dong, tk = NT.chuan_bi_tap(C1A, p, CAU_C1A, ["khunggio_kham", "ma_ban_kham"], "PhieuHopLe == 1",
-                               {c: NT.thang_hop_le(td[c]) for c in CAU_C1A})  # fmt: skip
+    td = S.doc_tu_dien(TD_MAU)
+    dong, tk = NT.chuan_bi_tap(MA, p, CAU, ["khunggio_kham", "ma_ban_kham"], "PhieuHopLe == 1",
+                               {c: NT.thang_hop_le(td[c]) for c in CAU})  # fmt: skip
     assert (tk["n_ban_dau"], tk["n_sau_loc"]) == (12, 11)
     assert tk["ma_ngoai_thang"] == {"(trống)": 1, "8": 1, "9": 1, "KDD": 1}
     assert len(dong) == 11 and dong[0][3] == "" and dong[0][4] != ""
@@ -303,26 +323,26 @@ def test_chuan_bi_tap_dem_ma_ngoai_thang_va_loc_quan_the(tmp_path, c1a_ban_chep_
 def _cu_phap_nhap(tmp_path: Path, *them: str) -> tuple[int, str]:
     p = tmp_path / "x.csv"
     _csv_nho(p)
-    return _main("cu-phap", "--study", C1A, "--data", str(p), "--ban-nhap", "--thu-muc-ra", str(tmp_path / "ra"),
+    return _main("cu-phap", "--study", MA, "--data", str(p), "--ban-nhap", "--thu-muc-ra", str(tmp_path / "ra"),
                  "--tang", "khunggio_kham,ma_ban_kham", "--loc", "PhieuHopLe == 1", *them)
 
 
-def test_cu_phap_ban_nhap_ghi_ngoai_repo_dung_seed_sap(tmp_path, c1a_ban_chep_duyet_thu):
+def test_cu_phap_ban_nhap_ghi_ngoai_repo_dung_seed_sap(tmp_path, ban_chep_duyet_thu):
     pytest.importorskip("pandas")
-    truoc = sorted((x.name, x.stat().st_mtime_ns) for x in D_C1A.iterdir())
+    truoc = sorted((x.name, x.stat().st_mtime_ns) for x in D_MAU.iterdir())
     ma, ra = _cu_phap_nhap(tmp_path)
     assert ma == 0, ra
-    assert sorted((x.name, x.stat().st_mtime_ns) for x in D_C1A.iterdir()) == truoc  # exports/ thật không đổi
+    assert sorted((x.name, x.stat().st_mtime_ns) for x in D_MAU.iterdir()) == truoc  # hồ sơ đề tài không đổi
     dac = json.loads((tmp_path / "ra" / "nhan_to_dac_ta.json").read_text(encoding="utf-8"))
-    assert dac["seed"] == 20260830 and dac["ban_nhap"] is True and dac["cau"] == CAU_C1A
+    assert dac["seed"] == 20260830 and dac["ban_nhap"] is True and dac["cau"] == CAU
     assert any("BẢN NHÁP" in x for x in dac["canh_bao"])
     with open(tmp_path / "ra" / "nhan_to_du_lieu.csv", encoding="utf-8") as f:
-        assert next(csv.reader(f)) == ["dong", "khunggio_kham", "ma_ban_kham", *CAU_C1A]
+        assert next(csv.reader(f)) == ["dong", "khunggio_kham", "ma_ban_kham", *CAU]
     assert dac["sha256_tap"] == hashlib.sha256((tmp_path / "ra" / "nhan_to_du_lieu.csv").read_bytes()).hexdigest()
-    assert (tmp_path / "ra" / f"{C1A}_nhan_to.R").is_file()
+    assert (tmp_path / "ra" / f"{MA}_nhan_to.R").is_file()
 
 
-def test_cu_phap_seed_khac_sap_ghi_ro(tmp_path, c1a_ban_chep_duyet_thu):
+def test_cu_phap_seed_khac_sap_ghi_ro(tmp_path, ban_chep_duyet_thu):
     pytest.importorskip("pandas")
     ma, ra = _cu_phap_nhap(tmp_path, "--seed", "1")
     assert ma == 0 and "KHÁC SAP" in ra
@@ -338,14 +358,14 @@ def test_cu_phap_seed_khac_sap_ghi_ro(tmp_path, c1a_ban_chep_duyet_thu):
     ],
 )
 def test_rao_ban_nhap(doi_so, mau):
-    ma, ra = _main("cu-phap", "--study", C1A, "--tang", "khunggio_kham", *doi_so)
+    ma, ra = _main("cu-phap", "--study", MA, "--tang", "khunggio_kham", *doi_so)
     assert ma == 3 and mau in ra
 
 
 def test_tu_dien_lech_so_cau_sap_thi_tu_choi(tmp_path):
     pytest.importorskip("pandas")
     td = tmp_path / "td.csv"
-    with open(TD_C1A, encoding="utf-8-sig", newline="") as f, open(td, "w", encoding="utf-8", newline="") as g:
+    with open(TD_MAU, encoding="utf-8-sig", newline="") as f, open(td, "w", encoding="utf-8", newline="") as g:
         w = csv.writer(g)
         for r in csv.reader(f):
             if r[0] != "e2":
@@ -358,7 +378,7 @@ def test_che_do_khoa_doi_g4_va_du_lieu_khoa(monkeypatch):
     import run_stats_analysis as RSA
 
     monkeypatch.setattr(RSA, "_g4_khoa_song", lambda s: (False, "chưa ký"))
-    ma, ra = _main("cu-phap", "--study", C1A, "--tang", "khunggio_kham")
+    ma, ra = _main("cu-phap", "--study", MA, "--tang", "khunggio_kham")
     assert ma == 3 and "G4" in ra
     monkeypatch.setattr(RSA, "_g4_khoa_song", lambda s: (True, "giả"))
 
@@ -366,7 +386,7 @@ def test_che_do_khoa_doi_g4_va_du_lieu_khoa(monkeypatch):
         raise NT.KhongDoDuoc("chưa có manifest khoá dữ liệu")
 
     monkeypatch.setattr(S, "tim_du_lieu_khoa", chua_khoa)
-    assert _main("cu-phap", "--study", C1A, "--tang", "khunggio_kham")[0] == 2
+    assert _main("cu-phap", "--study", MA, "--tang", "khunggio_kham")[0] == 2
 
 
 def test_khong_co_r_ma_2_van_sinh_script(tmp_path, monkeypatch):
@@ -378,9 +398,9 @@ def test_khong_co_r_ma_2_van_sinh_script(tmp_path, monkeypatch):
     monkeypatch.setattr(R, "tim_r", khong_r)
     p = tmp_path / "x.csv"
     _csv_nho(p)
-    ma, ra = _main("chay", "--study", C1A, "--data", str(p), "--ban-nhap", "--thu-muc-ra", str(tmp_path / "ra"),
+    ma, ra = _main("chay", "--study", MA, "--data", str(p), "--ban-nhap", "--thu-muc-ra", str(tmp_path / "ra"),
                    "--tang", "khunggio_kham,ma_ban_kham")  # fmt: skip
-    assert ma == 2 and (tmp_path / "ra" / f"{C1A}_nhan_to.R").is_file()
+    assert ma == 2 and (tmp_path / "ra" / f"{MA}_nhan_to.R").is_file()
 
 
 # ───────────────────────── tuyến chay_sap_g6 ─────────────────────────
@@ -476,14 +496,14 @@ def _chay_gia_lap(tmp_path: Path, kich_ban: str, ten: str, n: int = 600) -> tupl
     if not p.exists():
         assert _main("gia-lap", "--ra", str(p), "--n", str(n), "--kich-ban", kich_ban)[0] == 0
     ra = tmp_path / ten
-    ma, out = _main("chay", "--study", C1A, "--data", str(p), "--ban-nhap", "--thu-muc-ra", str(ra), "--tang",
+    ma, out = _main("chay", "--study", MA, "--data", str(p), "--ban-nhap", "--thu-muc-ra", str(ra), "--tang",
                     "khunggio_kham,ma_ban_kham", "--loc", "PhieuHopLe == 1", "--thieu", "pairwise")  # fmt: skip
     tom = json.loads((ra / f"{NT.GATE_MAC_DINH}_analysis_summary.json").read_text(encoding="utf-8"))
     return ma, tom, ra
 
 
 @can_r
-def test_r_that_nam_nhan_to_tai_lap_va_dung_uoc_luong(tmp_path, c1a_ban_chep_duyet_thu):
+def test_r_that_nam_nhan_to_tai_lap_va_dung_uoc_luong(tmp_path, ban_chep_duyet_thu):
     pytest.importorskip("pandas")
     ma, tom, ra = _chay_gia_lap(tmp_path, "nam_nhan_to", "l1")
     assert ma == 0, tom["nhan_to"]["loi"]
@@ -498,7 +518,7 @@ def test_r_that_nam_nhan_to_tai_lap_va_dung_uoc_luong(tmp_path, c1a_ban_chep_duy
     assert all(p >= t for p, t in zip(ss["tri_rieng_pv95"], ss["tri_rieng_tai_chon"]))
     cfa = nt["cfa"]
     assert cfa["hoi_tu"] and cfa["uoc_luong"]["estimator"] == "DWLS" and "scaled" in cfa["uoc_luong"]["test"]
-    assert cfa["uoc_luong"]["bien_thu_bac"] == CAU_C1A
+    assert cfa["uoc_luong"]["bien_thu_bac"] == CAU
     assert set(nt["phan_loai_theo_nguong_dinh_truoc"]) == {"thuong", "scaled", "robust"}
     md = (ra / f"{NT.GATE_MAC_DINH}_ket_qua.md").read_text(encoding="utf-8")
     assert "[CẦN THỐNG KÊ VIÊN XÁC NHẬN]" in md and "BẢN NHÁP" in md and "PMID 29869222" in md
@@ -511,7 +531,7 @@ def test_r_that_nam_nhan_to_tai_lap_va_dung_uoc_luong(tmp_path, c1a_ban_chep_duy
 
 
 @can_r
-def test_r_that_du_lieu_nhieu_khong_trich_thua_khong_phan_loai_dat(tmp_path, c1a_ban_chep_duyet_thu):
+def test_r_that_du_lieu_nhieu_khong_trich_thua_khong_phan_loai_dat(tmp_path, ban_chep_duyet_thu):
     pytest.importorskip("pandas")
     ma, tom, _ra = _chay_gia_lap(tmp_path, "khong_cau_truc", "n1", n=1000)
     nt = tom["nhan_to"]
