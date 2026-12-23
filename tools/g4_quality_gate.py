@@ -1357,12 +1357,25 @@ def evaluate_g4_quality(
             f"§2 KHÔNG chứa kết cục chính đã chốt {declared_outcome[:60]!r} ở G0/G1 — "
             "kiểm bằng containment đơn giản, không phải NLP chính xác; có thể là diễn đạt khác nghĩa giống nhau"
         )
+    # 23/12/2026: mỗi kết cục phụ ở §2 phải nói rõ phân tích trên biến nào, hoặc không phân tích vì sao. SAP chỉ chép
+    # tên kết cục thì G6 không có gì để đối chiếu và lời hứa bị bỏ im (48/60 kịch bản giả lập).
+    phu_mo = [] if design_code == "qualitative" else [
+        d for d in HD.dong_ket_cuc_phu(body2)
+        if not HD.ket_cuc_phu_bien(d) and not PC.co_o_trong(d)
+        and not re.search(r"khong\s+(?:co\b|ap\s+dung)", HD.bo_dau_d(d))
+        and not HD.KHONG_PHAN_TICH_RE.search(HD.bo_dau_d(d))]
+    if phu_mo:
+        outcome_status = "REVIEW"
+        outcome_evidence += (f"; {len(phu_mo)} kết cục phụ §2 chưa nêu biến và cách phân tích, cũng chưa ghi lý do "
+                             "không phân tích: " + "; ".join(HD._sach(d.lstrip("- "))[:70] for d in phu_mo[:4]))
     automatic.append(_criterion(
         "G4-AUTO-11",
-        "Kết cục chính §2 khớp câu hỏi nghiên cứu đã chốt (G0/G1)",
+        "Kết cục §2 khớp câu hỏi nghiên cứu đã chốt (G0/G1); kết cục phụ có biến và cách phân tích",
         outcome_status,
         outcome_evidence,
-        "Đối chiếu §2 với gate_params.G0.primary_outcome/G1.primary_outcome; đổi kết cục chính phải giải trình.",
+        "Đối chiếu §2 với gate_params.G0.primary_outcome/G1.primary_outcome; đổi kết cục chính phải giải trình. Kết "
+        "cục phụ: ghi tên biến trong dấu nháy ngược kèm cách phân tích, hoặc khai gate_params.G3.ket_cuc_phu_khai rồi "
+        "chạy lại G3 → G4.",
     ))
 
     # ── G4-AUTO-12 — G3 CHẤM SỐNG đã chốt, không bị chặn (G4-04 ≡ G3-05, CHUNG-A) ───────────────────────────────────
@@ -1526,12 +1539,24 @@ def evaluate_g4_quality(
                 est_status, est_evidence = "REVIEW", "§4 chưa nêu «Quần thể phân tích CHÍNH»"
             else:
                 est_status, est_evidence = "PASS", "§4 chứa đủ 5 thuộc tính estimand của G1 và quần thể phân tích chính"
+                # 23/12/2026: có mặt đủ chữ chưa phải là khớp — estimand khai hiệu số tỷ lệ mà mô hình chính cho tỷ số
+                # nguy cơ thì con số báo cáo không trả lời câu hỏi đã khai (ICH E9(R1): estimand quyết ước lượng)
+                do_est = HD.thuoc_do_hieu_ung(est.get("population_summary_measure"))
+                do_pp = HD.thuoc_do_hieu_ung(HD.dong_dau(re.compile(r"^-\s+\*\*Phương pháp:\*\*(.*)$", re.M),
+                                                         _section_body(artifact_text, "§4")))
+                if do_est and do_pp and do_est[0] not in do_pp:
+                    est_status = "REVIEW"
+                    est_evidence = (f"estimand G1 lấy thước đo chính là {do_est[0]} nhưng phương pháp ở §4 cho "
+                                    f"{', '.join(do_pp)} — hai bên phải cùng một thước đo")
+                elif not (do_est and do_pp):
+                    est_evidence += " (thước đo chưa đối chiếu được bằng máy — thống kê viên đọc)"
     automatic.append(_criterion(
         "G4-AUTO-15",
         "RCT: §4 chứa estimand ICH E9(R1) đã khai ở G1 và quần thể phân tích chính",
         est_status,
         est_evidence,
-        "Khai gate_params.G1.estimand (5 thuộc tính) rồi chạy lại G1 → G4; chốt «Quần thể phân tích CHÍNH» ở §4.",
+        "Khai gate_params.G1.estimand (5 thuộc tính) rồi chạy lại G1 → G4; chốt «Quần thể phân tích CHÍNH» ở §4; thước "
+        "đo khác nhau thì PI chọn: đổi thước đo của estimand ở G1, hoặc đổi effect_type ở G3 rồi tính lại cỡ mẫu.",
     ))
 
     # THÊM 01/12/2026: biến thể thiết kế ngoài 8 mã (gate_params.G1.bien_the_thiet_ke) ⇒ SAP §18 phải khoá đủ yếu tố

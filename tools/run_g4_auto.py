@@ -1076,7 +1076,9 @@ def generate(study, topic, design_code, design_primary, reporting_std,
                           else "- **SD kết cục:** [CẦN từ G3 — bắt buộc khi effect_type=MD]  ")
         for khoa, nhan in (("p0", "Tỷ lệ biến cố nhóm chứng (p0)"), ("p_event", "Tỷ lệ biến cố (log-rank, p_event)")):
             # 10/12/2026 (YC-06): bộ tính theo lực của biến thể không dùng p0/p_event (mặc định máy còn trong checkpoint)
-            if g3.get(khoa) is not None and not _bt_luc:
+            # 23/12/2026: p_event là tham số của công thức log-rank — đề tài khác HR vẫn mang giá trị mặc định 0,25 của bộ
+            # tính trong checkpoint, in ra là đưa con số không ai giả định vào khối người ký
+            if g3.get(khoa) is not None and not _bt_luc and not (khoa == "p_event" and effect_type != "HR"):
                 muc_12.append(f"- **{nhan}:** {_so(g3.get(khoa))}  ")
         if design_code == "diagnostic" and g3.get("n_benh") is not None:
             muc_12 += [f"- **Số ca bệnh cần:** {_n(g3.get('n_benh'))}  ",
@@ -1288,6 +1290,39 @@ def _dong_bo_chung_chi(sap: str) -> str:
     return sap.replace("║ KQ chính  : [CẦN BÁC SĨ ĐIỀN — từ SAP §2]                 ║", f"║ KQ chính  : {kc} ║", 1)
 
 
+#: Cách phân tích một kết cục phụ theo kiểu biến của ma trận G3 — (đề tài so sánh nhóm, đề tài mô tả)
+_CACH_PHU = {
+    "nhi_phan": ("tỷ lệ từng nhóm, tỷ số nguy cơ và hiệu số tỷ lệ kèm KTC 95%", "tỷ lệ kèm KTC 95%"),
+    "lien_tuc": ("trung bình từng nhóm, hiệu số trung bình kèm KTC 95%", "trung bình (độ lệch chuẩn) hoặc trung vị (tứ "
+                 "phân vị)"),
+    "dem": ("tần suất từng nhóm, tỷ số tỷ suất kèm KTC 95%", "trung vị (tứ phân vị)"),
+    "thoi_gian_den_su_kien": ("đường Kaplan–Meier, tỷ số hazard kèm KTC 95%", "đường Kaplan–Meier"),
+}
+_CACH_PHU_KHAC = ("phân bố theo mức ở từng nhóm", "phân bố theo mức kèm tỷ lệ")
+
+
+def _dong_ket_cuc_phu(ten: str, dc, design_code, bien_the: bool) -> str:
+    """Nội dung dòng «Kết cục phụ» của SAP §2 (23/12/2026): kết cục G1 + biến + cách phân tích. Trước đây máy chỉ chép
+    tên kết cục ⇒ SAP khoá lời hứa không có biến, không phương pháp, G6 bỏ qua mà không cổng nào hỏi. `dc` là mục của
+    `ma_tran_muc_tieu_bien.doi_chieu_ket_cuc_phu`; None (đề tài chưa có ma trận) ⇒ chép tên như cũ."""
+    if not dc:
+        return ten
+    if dc["trang_thai"] == "khong_phan_tich":
+        return f"{ten} — KHÔNG phân tích trong đề tài này: {dc['ly_do'].rstrip('. ')} (PI chốt ở G3)"
+    if dc["trang_thai"] == "chua_co":
+        return f"{ten} — [CẦN biến và cách phân tích — khai gate_params.G3.ket_cuc_phu_khai rồi chạy lại G3 → G4]"
+    thieu = [f"`{b}`" for b, _ in dc["bien"] if f"`{b}`" not in ten]
+    cach = dc["cach"]
+    if not cach:
+        o = 0 if design_code in ("rct", "cohort", "case_control") and not bien_the else 1
+        cach = "; ".join(dict.fromkeys(_CACH_PHU.get(k, _CACH_PHU_KHAC)[o] for _, k in dc["bien"]))
+        if bien_the:
+            cach += ", theo khung phân tích của §4"
+        elif o == 0:
+            cach += ", hiệu chỉnh cùng hiệp biến với phân tích chính"
+    return f"{ten}" + (f" — biến {', '.join(thieu)}" if thieu else "") + f"; phân tích: {cach}; diễn giải thăm dò"
+
+
 def _dien_khung(sap: str, khung, design_code, hypothesis_type: str = "superiority") -> str:
     """Điền ô [CẦN …] của SAP bằng khung đề tài ĐÃ CHỐT (15/11/2026). Chỉ thay đúng các dòng khuôn; vắng dữ kiện ⇒ giữ
     nguyên [CẦN …]. §2 định tính có nhánh riêng; riêng hai dòng «Kết cục phụ 1/2» định tính điền theo danh sách G1
@@ -1325,6 +1360,10 @@ def _dien_khung(sap: str, khung, design_code, hypothesis_type: str = "superiorit
             thay["- **Đơn vị / ngưỡng:** [CẦN]  "] = (
                 f"- **Đơn vị / ngưỡng:** {kc['type']}" + (f" — {kc['measure']}" if kc.get("measure") else "") + "  ")
     phu = list(khung.get("ket_cuc_phu") or [])
+    if design_code != "qualitative":
+        dc = {x["ten"]: x for x in khung.get("ket_cuc_phu_ma_tran") or []}
+        phu = [_dong_ket_cuc_phu(str(x), dc.get(str(x)), design_code, bool(khung.get("bien_the_thiet_ke")))
+               for x in phu]
     # 15/12/2026 (giả lập thí điểm — 4 kết cục phụ): khuôn có HAI ô; kết cục phụ thứ 3 trở đi G1 đã chốt nối ngay sau
     # ô 2 (trước đây bị cắt mất ⇒ SAP không nhắc biến của chúng, MT-09 «SAP chưa gọi đúng tên biến»)
     du_phu = "".join(f"\n- **Kết cục phụ {j + 1}:** {phu[j]}{nhan}  " for j in range(2, len(phu)))
@@ -1493,6 +1532,9 @@ def _khung_sap(out, meta):
         "ket_cuc": KD.ket_cuc_chinh(meta), "ket_cuc_bien": vt.get("ket_cuc"),
         "ket_cuc_phu": KD.danh_sach(KD.gia_tri(meta, "secondary_outcomes")[0]),
         "phu_da_khai": isinstance(g1.get("secondary_outcomes"), list),
+        # 23/12/2026: mỗi kết cục phụ ↔ biến và cách phân tích (chỉ khi có ma trận mục tiêu–biến ĐẠT)
+        "ket_cuc_phu_ma_tran": MT.doi_chieu_ket_cuc_phu(dong_mt, meta) if dong_mt else [],
+        "bien_the_thiet_ke": g1.get("bien_the_thiet_ke"),
         # 23/11/2026: danh sách G1 ĐÃ CHỐT nguyên dạng (định tính quyết câu hỏi/chủ đề phụ theo G1, không lùi về G0)
         "ket_cuc_phu_g1": g1.get("secondary_outcomes") if isinstance(g1.get("secondary_outcomes"), list) else None,
         "ngung_mot_nguoi": g1.get("stopping_rescue_rules"),

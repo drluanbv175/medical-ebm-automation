@@ -1696,7 +1696,7 @@ class TronVong:
 
     def __init__(self, ma: str, repo: Path, *, hom_nay: Optional[date] = None,
                  chay: Callable[..., Dict[str, Any]] = GL.chay_lenh, nen_g0_dir: Path = GL.NEN_G0_DIR):
-        self.ma, self.kb = ma, (GL.KICH_BAN.get(ma) or _kich_ban_kho()[ma])
+        self.ma, self.kb = ma, GL.khai_ket_cuc_phu(GL.KICH_BAN.get(ma) or _kich_ban_kho()[ma])
         self.repo = Path(repo)
         self.study = self.kb["study"]
         self.out = self.repo / "exports" / self.study
