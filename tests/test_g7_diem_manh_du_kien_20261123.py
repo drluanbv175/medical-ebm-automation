@@ -48,8 +48,8 @@ def _ghi(p: Path, s: str) -> Path:
 def test_diem_manh_tu_du_kien_da_chot_khong_o_cho():
     dm = G7.diem_manh_tu_du_kien_g7(**KHUNG, bias_controls=SAI_LECH, tom_tat_g6=TT_THIEU,
                                     sap_tom_tat={"du_lieu_thieu": "Multiple Imputation (MI, m=20, method=pmm)"})
-    assert dm[0] == ("*(2)* Cỡ mẫu được tính TRƯỚC (a priori) theo so sánh hai tỷ lệ: N = 4396, alpha = 0.05, với RR = "
-                     "1.33 (theo PMID: 26462494) — không phải cỡ mẫu tiện lợi (convenience sample).  ")
+    assert dm[0] == ("*(2)* Cỡ mẫu được tính trước khi thu thập dữ liệu (N = 4396, cách tính ở mục Cỡ mẫu) — "
+                     "không phải cỡ mẫu tiện lợi.  ")
     assert dm[1] == ("*(3)* Mỗi nguồn sai lệch tiềm ẩn xác định ở thiết kế có biện pháp kiểm soát định trước (G1, "
                      "xem §6b) — nhiễu do chỉ định: hiệu chỉnh đa biến theo DAG, phân tích độ nhạy; sai lệch thông tin "
                      "do mã chẩn đoán: kiểm 10% hồ sơ biến cố bằng phim X-quang.  ")

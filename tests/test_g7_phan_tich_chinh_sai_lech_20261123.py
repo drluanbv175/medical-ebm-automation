@@ -64,9 +64,9 @@ def test_bang_sai_lech_chot_ba_cot_dung_tung_muc_va_khong_khuon_chung():
     assert "xem thiết kế G1" not in b and "Selection bias" not in b
 
 
-def test_chua_chot_so_thi_khuon_theo_thiet_ke_nhu_cu():
+def test_chua_chot_so_thi_khuon_theo_thiet_ke_la_o_cho():
     b = G7.build_bias_control_block([("Selection bias", "Chọn mẫu đại diện")])
-    assert "| Selection bias | Chọn mẫu đại diện |" in b and "Chiều tác động" not in b
+    assert b.startswith("[CẦN") and "Selection bias" in b and "Chọn mẫu đại diện" not in b  # luật 23/12/2026
     assert G7.build_bias_control_block([]).startswith("[CẦN — liệt kê nguồn sai lệch")
 
 

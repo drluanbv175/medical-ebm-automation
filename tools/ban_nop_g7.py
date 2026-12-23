@@ -90,6 +90,11 @@ _CAU_NOI_BO = (
     re.compile(r" \| trạng thái do K18 chấm trên bản thảo"),
     re.compile(r"(?<=đã báo cáo) theo K18"),
     re.compile(r"(?<=\| )đạt trên bản thảo này(?= \|)"),
+    re.compile(r" \(biến và lý do chọn theo phần phân tích đa biến của SAP đã khoá\)"),
+    re.compile(r" cố định trong công cụ [\w/]+\.py"),
+    re.compile(r" ở mục §\d+[a-z]?(?= của kế hoạch phân tích)"),
+    re.compile(r"(?<=định trước) ở §\d+[a-z]?"),
+    re.compile(r"(?<=phép kiểm \()G6; "),
 )
 _SO = re.compile(r"\d[\d.]*(?:,\d+)?")
 MUC_PHU = re.compile(r"^\*\*(?:§\d+[a-z]?\s+)?(?:Phân nhóm tiền định|Phân tích nhạy cảm|Phân tích độ nhạy)")
@@ -108,6 +113,14 @@ def _la_chu_thich(bien: str, chu: str, nhan: Mapping[str, Any]) -> bool:
     khong_dau = unicodedata.normalize("NFD", chu.casefold().replace("đ", "d"))
     khong_dau = "".join(c for c in khong_dau if c.isalnum() and not unicodedata.combining(c))
     return bien in nhan and khong_dau.startswith(bien.split("_")[0][:3])
+
+
+def _bo_nhan_lap(d: str) -> str:
+    """«Huyết áp ban đầu, trung bình 2 lần đo (mmHg) (huyết áp ban đầu)» ⇒ bỏ lời giải nghĩa lặp lại đầu nhãn."""
+    def _thay(m: re.Match) -> str:
+        return m[1] if m[1].strip(" *").casefold().startswith(m[2].strip().casefold()) else m[0]
+
+    return re.sub(r"([^|:;.()]+(?:\([^()]*\))?) \(([^()]{4,})\)", _thay, d)
 
 
 def _doi_khoi_ten_may(d: str, nhan: Mapping[str, Any], nhom: Mapping[str, str]) -> str:
@@ -141,6 +154,7 @@ def _doi_khoi_ten_may(d: str, nhan: Mapping[str, Any], nhom: Mapping[str, str]) 
                lambda m: m[1] + ", ".join(_nhan_thuong(x) for x in m[2].split(", "))
                if all(_nhan(x) for x in m[2].split(", ")) else m[0], d)
     d = re.sub(r"\b[a-z0-9]+(?:_[a-z0-9]+)+\b(?!\.[a-z])", lambda m: _nhan(m[0]) or m[0], d) if "](" not in d else d
+    d = _bo_nhan_lap(d)
     d = re.sub(r"`([^`]*)`", r"\1", d)  # còn trong dấu mã là chữ thường của bài, vd tên nhóm «Toàn bộ»
     return d.replace("Nhóm phơi nhiễm Nhóm", "Nhóm").replace("nhóm Nhóm", "nhóm").replace("Nhóm Nhóm", "Nhóm")
 
@@ -164,6 +178,9 @@ def _lam_sach_dong(d: str, nhan: Mapping[str, Any], nhom: Mapping[str, str]) -> 
     if t and t[1] in NHAN_TOM_TAT:
         d = f"**{NHAN_TOM_TAT[t[1]]}:**" + d[t.end():]
     d = _doi_khoi_ten_may(d, nhan, nhom)
+    if d.startswith("*Nhóm (mã trong dữ liệu khoá):*") and nhom:
+        return None  # chú giải mã nhóm: bản sạch đã viết tên nhóm ở mọi chỗ
+    d = re.sub(r"^\*?Ghi chú của G6:\*?", "Ghi chú:", d)
     for mau in _XOA:
         d = mau.sub("", d)
     d = re.sub(r"^Phân tích(?: \(G6\))?: N = ", "Số người được phân tích: ", d)
