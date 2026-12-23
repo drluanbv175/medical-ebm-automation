@@ -1,0 +1,25 @@
+{
+ "ma": "TD-20261223-v2-70",
+ "phien_ban": 2,
+ "luc": "2026-12-23T13:33:26Z",
+ "ly_do": "Tệp đề xuất G0–G1 để trống phần lựa chọn vẫn đạt kiểm, nên máy có thể chọn thay chủ nhiệm một câu hỏi duy nhất mà phiếu không báo. Nay phải nêu ít nhất một điểm quyết định khi còn chốt G0, hoặc ghi lý do không có; phiếu in lý do đó. Kèm phép thử, ba đột biến và một câu dạy agent.",
+ "tep": [
+  "tools/de_xuat_g0_g1.py",
+  "tests/test_de_xuat_g0_g1_20261222.py",
+  "config/dot_bien/de-xuat-g0-g1-20261222.json",
+  "config/dot_bien_thoi_gian.json",
+  ".claude/agents/cau-hoi-nghien-cuu.md",
+  "runtime/manifests/agent_source_manifest.csv"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "0c0e7c07"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}
