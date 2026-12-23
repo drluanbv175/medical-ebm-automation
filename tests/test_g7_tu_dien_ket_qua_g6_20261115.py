@@ -709,7 +709,10 @@ def test_dau_cuoi_g7_doc_tu_dien_g5_that_va_dung_nhap_tu_g6(tmp_path, monkeypatc
     from tests import _g6_luot_chay_tron as _G6LT  # noqa: PLC0415
     _ghi_tom_tat(out, _G6LT.co_nguon_goc(_tom_tat_nhi_phan(
         study=study, n_total=6, missing_data={"n_total": 6, "n_complete_cases": 6, "pct_complete": 100.0},
-        table1={"n_per_group": {"0": 3, "1": 3}}), out))
+        table1={"n_per_group": {"0": 3, "1": 3}},
+        # 24/12/2026: SAP §4 của thuần tập nay chốt ĐÚNG MỘT phương pháp (Poisson sai số vững, không còn «Poisson hoặc
+        # logistic») ⇒ tóm tắt của lượt chạy phải có khối Poisson, thiếu là G6-AUTO-09 chặn đúng; sửa đồ gá
+        poisson_pr=dict(_G6LT._HO_THU)["poisson"]["poisson_pr"]), out))
     _G6LT.cap_nhat_gia_dinh(out)  # 05/12/2026 (G6-AUTO-15): lượt chạy ghi tóm tắt + khối giả định của chỉ mục cùng lúc
     assert _chay_g7(goc, study, monkeypatch) == GC.EXIT_BLOCKED, \
         "có nháp Kết quả: guardrail không chặn (mã 3), vẫn DỪNG chờ bác sĩ đối chiếu (mã 2)"

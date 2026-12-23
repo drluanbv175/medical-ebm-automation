@@ -458,14 +458,20 @@ def cham(hd: Optional[Dict[str, Any]], ds: List[Any], chi_muc: Dict[str, Any]) -
 TIEU_DE_BAN_THAO = "So sánh ước lượng giữa các phân nhóm"
 
 
-def cau_phuong_phap(hd: Optional[Dict[str, Any]], co_hieu_qua: bool = True) -> str:
+def cau_phuong_phap(hd: Optional[Dict[str, Any]], co_hieu_qua: bool = True, gop: bool = False) -> str:
     """Câu Phương pháp của bản thảo (STROBE 12b, CONSORT 2025 mục 21d): phân nhóm nào, so sánh bằng phép nào. SAP không
-    định trước phân nhóm ⇒ chuỗi rỗng. `co_hieu_qua` False ⇒ phân nhóm chỉ ước lượng mô tả, không có gì để so sánh."""
+    định trước phân nhóm ⇒ chuỗi rỗng. `co_hieu_qua` False ⇒ phân nhóm chỉ ước lượng mô tả, không có gì để so sánh.
+    `gop` ⇒ phân nhóm của phân tích gộp: G6 kiểm định Q giữa nhóm (24/12/2026: bài gộp từng ghi «không kiểm định tương
+    tác» trong khi bảng phân nhóm in Q và p)."""
     ten = next((re.sub(r"\s*[—–-]\s*ghi trước khi xem dữ liệu.*$", "", m[1]).strip(" .;*") for d in HD.dong(hd, 7)
                 if (m := re.match(r"^\W*(?:nhóm nhỏ|phân nhóm)[^:]*:[\s*]*(.+)$", unicodedata.normalize("NFC", d),
                                   re.IGNORECASE))), "")
     if not ten or "[CẦN" in ten.upper() or re.match(r"không\b", ten, re.IGNORECASE):
         return ""
+    if gop:
+        return (f"Phân tích phân nhóm định trước theo {ten[:1].lower() + ten[1:]}: mỗi phân nhóm được gộp riêng bằng "
+                "cùng mô hình, khác biệt giữa các phân nhóm được kiểm định bằng Q giữa nhóm (một giá trị p), không kết "
+                "luận từ giá trị p riêng của từng phân nhóm. ")
     cach = cach_sap7(hd) if co_hieu_qua else None
     sau = {CACH_SO_SANH: ". Ước lượng giữa các phân nhóm được so sánh bằng kiểm định z cho hiệu của hai ước "
                          "lượng độc lập, trên thang log khi thước đo là tỷ số, hoặc Cochran Q khi có từ ba phân nhóm "

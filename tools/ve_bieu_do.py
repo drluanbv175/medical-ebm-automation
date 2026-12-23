@@ -80,7 +80,7 @@ HINH: Dict[str, tuple] = {
     "ce_plane": ("bieu_do_bao_cao.py", "ce-plane", "mặt phẳng chi phí – hiệu quả"),
     "ceac": ("bieu_do_bao_cao.py", "ceac", "đường cong chấp nhận hiệu quả chi phí"),
     "tornado": ("bieu_do_bao_cao.py", "tornado", "lốc xoáy phân tích độ nhạy một chiều"),
-    "chu_de": ("bieu_do_bao_cao.py", "chu-de", "tần suất chủ đề/mã đã gán + KTC 95% Wilson (mô tả, định tính)"),
+    "chu_de": ("bieu_do_bao_cao.py", "chu-de", "số bản gỡ băng mang từng chủ đề (mô tả, định tính)"),
     # 05/12/2026: hình G6 của chuỗi thời gian ngắt quãng (hinh_g6 đã vẽ từ 04/12 nhưng danh mục không biết loại này ⇒
     # kiem_thu_muc bỏ qua nó)
     "chuoi_thoi_gian": ("bieu_do_bao_cao.py", "chuoi-thoi-gian", "chuỗi thời gian ngắt quãng: quan sát + hồi quy phân "

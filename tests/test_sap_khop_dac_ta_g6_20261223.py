@@ -329,4 +329,4 @@ def test_loi_van_ket_cuc_phu_khong_phan_tich_chep_tu_sap(monkeypatch, tmp_path):
     cau = tv._kc_phu_khong_phan_tich()
     assert "Tuân thủ: phiếu không hỏi" in cau and "Huyết áp" not in cau and "PI chốt" not in cau
     monkeypatch.setattr(HD, "doc", lambda *_a: (_hd_gan("- **Kết cục phụ 1:** Biến `ha_tt_t6`; phân tích: x"), []))
-    assert "mục Kết quả" in tv._kc_phu_khong_phan_tich()
+    assert "Mọi kết cục phụ định trước đều đã được phân tích" in tv._kc_phu_khong_phan_tich()

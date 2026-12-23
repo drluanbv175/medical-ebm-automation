@@ -116,8 +116,12 @@ def test_kappa_hai_nguoi_ma_hoa_vao_ban_thao():
     kq = {"n_ban_go_bang": 20, "so_chu_de": 4, "chu_de": [],
           "dong_thuan_hai_nguoi": {"kappa": 0.6516, "n_trung": 15, "n_cap": 20, "ty_le_trung": 0.75}}
     dong = G7._khoi_dac_thu_g6("dinh_tinh", kq, "G6_DN_hai_nguoi_ma_analysis_summary.json")
-    assert ("Độ thống nhất mã hoá giữa hai người (G6): kappa Cohen = 0.6516; 15/20 cặp mã trùng (tỷ lệ trùng 0.75) "
+    assert ("Độ thống nhất mã hoá giữa hai người (G6): kappa Cohen = 0.6516⟦3⟧; 15/20 bản gỡ băng được gán cùng chủ đề "
             f"{G7.NHAN_DOI_CHIEU_G6}  ") in dong
+    # 24/12/2026: bản mang nhiều chủ đề ⇒ đơn vị so là từng quyết định gán một chủ đề cho một bản
+    kq["dong_thuan_hai_nguoi"].update(don_vi="ban_x_chu_de", n_trung=71, n_cap=80)
+    assert any("71/80 quyết định gán chủ đề trùng nhau" in d for d in
+               G7._khoi_dac_thu_g6("dinh_tinh", kq, "G6_DN_hai_nguoi_ma_analysis_summary.json"))
     assert G7._dong_thuan_hai_nguoi_g6({"chu_de": []}) == []
 
 
@@ -238,7 +242,7 @@ def test_muc_do_nhay_kappa_chi_chep_do_thong_nhat(tmp_path):
     text = "\n".join(G7.dung_do_nhay_g6(out, dinh_tinh=True))
     assert text.startswith("*Kiểm tra độ tin cậy theo SAP")
     # 23/11/2026: số G6 qua tự kiểm nguyên văn rồi mới in theo quy ước tiếng Việt (chốt «điền sai kiểu»)
-    assert "kappa Cohen = 0,6516; 15/20 cặp mã trùng" in text and "Gia đình hỗ trợ" not in text
+    assert "kappa Cohen = 0,652; 15/20 bản gỡ băng được gán cùng chủ đề" in text and "Gia đình hỗ trợ" not in text
 
 
 # ── α, số phía, khung giả thuyết theo SAP §12/G3 (agent thống kê phát hiện ở bản thảo không kém hơn) ─────────────────

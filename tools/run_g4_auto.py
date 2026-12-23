@@ -612,8 +612,7 @@ def generate(study, topic, design_code, design_primary, reporting_std,
         # nhưng mơ hồ, cùng lớp thiếu sót vừa vá cho §5-§9 bên dưới.
         "qualitative": ("Người tham gia phỏng vấn/nhóm tiêu điểm đủ tiêu chí (chọn mẫu có chủ đích)",
                         "Toàn bộ bản ghi/bản gỡ băng đã mã hóa tới khi bão hòa dữ liệu",
-                        "Mã hóa chủ đề (thematic analysis) — mở mã → mã trục → chủ đề "
-                        "(COREQ/SRQR, xem A4)"),
+                        HH.phuong_phap_dinh_tinh((khung or {}).get("tiep_can"))),
     }
     pop, analysis_pop, main_method = sap_sections.get(design_code, ("Toàn bộ mẫu", "Phân tích đầy đủ", "[CẦN]"))
     # VÁ 04/10/2026 (điều phối G4↔G6, lộ khi soát G6-04): RCT/cohort từng in phương pháp CHUNG CHUNG theo thiết kế
@@ -778,7 +777,11 @@ def generate(study, topic, design_code, design_primary, reporting_std,
             "",
             "- **Tiếp cận:** [CẦN BÁC SĨ — quy nạp (inductive)/diễn dịch (deductive)/hỗn hợp]  ",
             "- **Mã hóa:** [CẦN — số người mã hóa độc lập, phần mềm QDA (NVivo/ATLAS.ti/MAXQDA) hoặc mã tay theo codebook]  ",
-            "- **Độ tin cậy liên-người-mã (nếu ≥ 2 người):** [CẦN — Cohen's kappa hoặc thảo luận đồng thuận]  ",
+            # 24/12/2026: phân tích chủ đề PHẢN TƯ không đo độ thống nhất giữa hai người mã hoá (hon_hop.la_phan_tu)
+            ("- **Độ tin cậy liên-người-mã:** KHÔNG ÁP DỤNG — phân tích chủ đề phản tư không tính độ thống nhất giữa hai "
+             "người mã hoá; người thứ hai cùng thảo luận để làm giàu diễn giải, nhật ký phản tư ghi lại thay đổi  "
+             if HH.la_phan_tu((khung or {}).get("tiep_can")) else
+             "- **Độ tin cậy liên-người-mã (nếu ≥ 2 người):** [CẦN — Cohen's kappa hoặc thảo luận đồng thuận]  "),
             "",
             "### §6 BÃO HÒA DỮ LIỆU (thay Dữ liệu thiếu — không áp dụng cho định tính)",
             "",

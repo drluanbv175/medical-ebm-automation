@@ -64,7 +64,12 @@ def go_khung(van: str, tieu_de: Optional[str] = None) -> Tuple[str, int]:
         if moi != d:
             bo += 1
         ra.append(moi)
-    return re.sub(r"\n{3,}", "\n\n", "\n".join(ra)).rstrip() + "\n", bo
+    sach = re.sub(r"\n{3,}", "\n\n", "\n".join(ra)).rstrip() + "\n"
+    # 24/12/2026: câu «Cần bác sĩ kiểm chứng» của bản nháp chỉ nằm trong các dòng khung ⇒ gỡ xong thì tự kiểm G7 (R7)
+    # chặn chính bản thảo vừa dọn. Giữ lại một dòng ở cuối; tệp Word gửi tạp chí bỏ dòng này (`ban_nop_g7._DONG_MAY`).
+    if bo and "cần bác sĩ kiểm chứng" not in sach.casefold():
+        sach += "\nCần bác sĩ kiểm chứng.\n"
+    return sach, bo
 
 
 def cham_lai_bang_kiem(van: str, out_dir: Path) -> Tuple[str, int]:

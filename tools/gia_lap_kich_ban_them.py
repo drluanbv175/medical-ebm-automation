@@ -769,7 +769,9 @@ def kich_ban_them(vi: Callable[[str], str], tien_to: str, hom_nay: str = "<HOM_N
                                                     "insulin thuận lợi hơn?",
                      "goi_mo": ["Thông tin nào anh/chị mong được biết sớm hơn?"]},
                 ],
-                "qualitative_approach": "Phân tích chủ đề phản tư (reflexive thematic analysis, Braun & Clarke)",
+                # 24/12/2026: hai người mã hoá độc lập và kappa đi với phân tích chủ đề theo BỘ MÃ; phân tích phản
+                # tư không tính độ thống nhất (Braun & Clarke) — kịch bản cũ khai phản tư mà vẫn báo kappa
+                "qualitative_approach": "Phân tích chủ đề theo bộ mã (codebook thematic analysis)",
                 "data_collection_method": "Phỏng vấn sâu bán cấu trúc 45–60 phút, ghi âm có đồng ý, gỡ băng nguyên văn",
                 "saturation_criterion": "Dừng khi 3 phỏng vấn liên tiếp không xuất hiện mã mới (tối thiểu 12 phỏng "
                                         "vấn)",
@@ -1624,9 +1626,9 @@ def sap_g6_tron_vong() -> Dict[str, Dict[str, Any]]:
             # 16/11/2026: ô §5/§10 SAP định tính — trước rơi vào câu trả lời chung «R 4.6 …» (khớp chữ «phần mềm»)
             (r"so nguoi ma hoa", "2 người mã hoá độc lập theo bộ mã (codebook) trên bảng tính có kiểm soát phiên bản; "
                                  "không dùng phần mềm QDA thương mại"),
-            (r"lien.nguoi.ma", "Thảo luận đồng thuận sau mỗi 5 bản gỡ băng; bất đồng do người thứ ba phân xử"),
-            (r"phan mem phan tich dinh tinh", "Bảng tính LibreOffice Calc 24.8 (mã tay theo codebook) — không dùng "
-                                              "phần mềm QDA"),
+            (r"lien.nguoi.ma", "Kappa Cohen giữa hai người mã hoá; thảo luận đồng thuận sau mỗi 5 bản gỡ băng, bất "
+                                "đồng do người thứ ba phân xử"),
+            (r"phan mem", "Bảng tính LibreOffice Calc 24.8 (mã hoá thủ công theo bộ mã)"),
             (r"tieu chi da dang", "Đã/chưa bắt đầu insulin; nam/nữ; mắc ĐTĐ dưới/từ 10 năm"),
             (r"credibility", "Kiểm tra lại với người tham gia (member checking) trên tóm tắt chủ đề"),
             (r"transferability", "Mô tả dày bối cảnh phòng khám và đặc điểm người tham gia"),
@@ -1646,9 +1648,9 @@ def sap_g6_tron_vong() -> Dict[str, Dict[str, Any]]:
                    # gia · nhật ký quyết định mã hoá · mô tả dày bối cảnh) — tools/bang_chung_dinh_tinh.py
                    *[{"id": f"TT_{ma}", "vai": "do_nhay", "sap_muc": "§9", "sap_neo": neo, "mo_ta": mo,
                       "tham_so": {"bang_chung": ma}} for ma, neo, mo in (
-                       ("credibility", "Credibility", "Bằng chứng kiểm lại với người tham gia (member checking)"),
-                       ("transferability", "Transferability", "Bằng chứng mô tả dày bối cảnh và người tham gia"),
-                       ("dependability", "Dependability", "Bằng chứng nhật ký quyết định mã hoá (audit trail)"))],
+                       ("credibility", "Credibility", "Kiểm lại với người tham gia (member checking)"),
+                       ("transferability", "Transferability", "Mô tả dày bối cảnh và người tham gia"),
+                       ("dependability", "Dependability", "Nhật ký quyết định mã hoá (audit trail)"))],
                    # 22/11/2026: người mã hoá thứ hai gán mã độc lập (cột chu_de_nguoi_2) ⇒ kappa Cohen tự tính
                    {"id": "DN_hai_nguoi_ma", "vai": "do_nhay", "sap_muc": "§9", "sap_neo": "Confirmability",
                     "mo_ta": "Độ thống nhất mã hoá giữa hai người (kappa Cohen)", "ke_thua": True,

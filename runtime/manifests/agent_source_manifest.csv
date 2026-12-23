@@ -82,7 +82,7 @@ path,sha256,size_bytes
 
 .claude/agents/mo-hinh-tien-luong.md,1184e0a0034810ef618f33f06509f6424fa531bc9afdcfa0ceea951e0a389401,27675
 
-.claude/agents/nghien-cuu-dinh-tinh.md,016ea12bd860472ad0668f2618010afbc5abdd0318e04bb4e1687f36752766ee,29248
+.claude/agents/nghien-cuu-dinh-tinh.md,a7ff56681fc1a64596f650b7078c0aa8649b6785c0d0cbf87e9ac7df19a48ef2,30850
 
 .claude/agents/nop-bai-phan-hoi.md,167c6f199fdf9191dc2e407e801ce355651c0ddae17924084c762467d9204965,43922
 
@@ -132,4 +132,4 @@ path,sha256,size_bytes
 
 .claude/agents/trong-tai-tranh-bien.md,f1d2453110afe19d45aaf22a0cf67b0b6d30e48617019723fb54b67b9a8b7bd6,14071
 
-.claude/agents/viet-ban-thao.md,1024d186ca99b37d093c73d1f35472a7b3adc59e2421e84fb95eaccd4e0bc6f0,133352
+.claude/agents/viet-ban-thao.md,cc0d8ac9476e774f378ae64247c7f262f773ccc6d7c2a72da16168c629a81331,134078

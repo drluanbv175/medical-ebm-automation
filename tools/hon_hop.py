@@ -25,7 +25,9 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
+import unicodedata
 from pathlib import Path
 from typing import Any, Dict, List, Mapping, Optional
 
@@ -52,6 +54,42 @@ UU_TIEN = {"ngang_nhau": "hai cấu phần có vai trò ngang nhau", "dinh_luong
 CAN_DINH_TINH = ("central_phenomenon", "qualitative_approach", "chon_mau", "data_collection_method",
                  "saturation_criterion", "phan_tich")
 CAN_TICH_HOP = ("thoi_diem", "cach", "nguoi")
+#: (mẫu nhận cách tiếp cận G1, quy trình phân tích của ĐÚNG cách đó) — một nguồn cho SAP §4 và đề cương G10. «Mã mở → mã
+#: trục» là của lý thuyết nền, không phải của phân tích chủ đề; khuôn cũ in một quy trình cho mọi đề tài định tính
+#: (24/12/2026, đọc bài định tính như phản biện)
+CACH_PHAN_TICH_DINH_TINH = (
+    (r"lý thuyết nền|grounded", "Phân tích định tính theo lý thuyết nền (grounded theory): mã mở → mã trục → mã "
+                                "chọn lọc, so sánh liên tục giữa các dữ liệu"),
+    (r"phản tư|reflexive", "Phân tích chủ đề phản tư (reflexive thematic analysis): làm quen dữ liệu → mã hoá → "
+                           "dựng chủ đề → rà soát → đặt tên chủ đề"),
+    (r"hiện tượng học|phenomenolog", "Phân tích định tính theo hiện tượng học: đọc toàn bộ → tách đơn vị ý nghĩa → "
+                                     "gom cụm ý nghĩa → mô tả bản chất trải nghiệm"),
+    (r"phân tích khung|framework", "Phân tích định tính theo khung (framework analysis): làm quen dữ liệu → lập "
+                                   "khung → gán mã theo khung → lập ma trận → diễn giải"),
+    (r"phân tích nội dung|content analysis", "Phân tích nội dung định tính (content analysis): chọn đơn vị phân tích → "
+                                             "mã hoá → gom nhóm → rút ra phạm trù"),
+)
+
+
+def _tiep_can(v: Any) -> str:
+    return unicodedata.normalize("NFC", str(v or "")).casefold()
+
+
+def phuong_phap_dinh_tinh(tiep_can: Any) -> str:
+    """Quy trình phân tích theo cách tiếp cận đã chốt ở G1 (`qualitative_approach`); không nhận ra ⇒ phân tích chủ
+    đề."""
+    for mau, cach in CACH_PHAN_TICH_DINH_TINH:
+        if re.search(mau, _tiep_can(tiep_can)):
+            return cach
+    return "Phân tích chủ đề (thematic analysis): làm quen dữ liệu → mã hoá → dựng chủ đề → rà soát → đặt tên chủ đề"
+
+
+def la_phan_tu(tiep_can: Any) -> bool:
+    """Phân tích chủ đề PHẢN TƯ (Braun và Clarke): diễn giải của người phân tích là một phần của phương pháp, nên đo độ
+    thống nhất giữa hai người mã hoá độc lập là trái cách tiếp cận."""
+    return bool(re.search(r"phản tư|reflexive", _tiep_can(tiep_can)))
+
+
 # Chuẩn báo cáo của đề tài hỗn hợp — PMID đã tra PubMed 17/11/2026: GRAMMS (O'Cathain A, Murphy E, Nicholl J. J Health
 # Serv Res Policy 2008;13(2):92-8, doi:10.1258/jhsrp.2007.007074) · COREQ (Tong A, Sainsbury P, Craig J. Int J Qual
 # Health Care 2007;19(6):349-57, doi:10.1093/intqhc/mzm042). Bản thảo G7 dẫn kèm PMID ⇒ A12 kiểm rút bài.

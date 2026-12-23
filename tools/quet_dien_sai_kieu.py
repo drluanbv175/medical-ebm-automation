@@ -290,8 +290,16 @@ def _q2(s: str, dau_bang: Sequence[str] = ()) -> Optional[str]:
     return None
 
 
+#: 24/12/2026 (bài dự báo dừng ở G7): TRIPOD+AI 2024 mục 22 đòi công bố hệ số đủ để người đọc tính lại nguy cơ — hệ số
+#: của biến thang lớn («0,0003305» cho NT-proBNP) cần nhiều chữ số lẻ; vẫn báo khi quá bốn chữ số có nghĩa
+_HE_SO_MO_HINH_RE = re.compile(r"^\W*Hệ số hồi quy đầy đủ của mô hình\b")
+
+
 def _q3(s: str) -> Optional[str]:
+    he_so = bool(_HE_SO_MO_HINH_RE.match(unicodedata.normalize("NFC", s)))
     for m in _THAP_PHAN_DAI_RE.finditer(s):
+        if he_so and len(re.sub(r"[.,]", "", m.group(0)).lstrip("0")) <= 4:
+            continue
         if not _la_tham_chieu(s[max(0, m.start() - 40):m.start()]):  # «tiền tố DOI 10.59354» là số hiệu
             return f"số thập phân chưa làm tròn «{m.group(0)}»"
     return None
@@ -471,6 +479,49 @@ def _q5(s: str) -> Optional[str]:
     return None
 
 
+#: (tên việc, dấu vết đã làm và có số trong bài, câu nói chưa làm) — 24/12/2026: bài gộp in kiểm định Egger, Q giữa
+#: phân nhóm và bảng GRADE, rồi Bàn luận viết «chưa đánh giá sai lệch công bố», «chưa phân nhóm theo thuốc»,
+#: «hướng tiếp: đánh giá mức chắc chắn GRADE»
+_MAU_THUAN = (
+    ("sai lệch công bố", re.compile(r"hệ số bất đối xứng\s*=\s*[-−]?\d"),
+     re.compile(r"chưa (?:được )?(?:đánh giá|kiểm định|khảo sát|xét)(?: được)? (?:sai lệch|thiên lệch|sai số) công bố"
+                r"|cần (?:thêm )?đánh giá (?:sai lệch|thiên lệch) công bố", re.IGNORECASE)),
+    ("phân nhóm", re.compile(r"Khác biệt giữa các phân nhóm: Q\s*=\s*\d|p tương tác\s*[=<]\s*[<\d]"),
+     re.compile(r"chưa (?:được )?(?:phân tích )?(?:phân nhóm|dưới nhóm)(?: theo (?P<theo>[^.,;()\n]{2,60}))?"
+                r"|không kiểm định tương tác|không (?:làm|thực hiện) phân tích (?:phân nhóm|dưới nhóm)",
+                re.IGNORECASE)),
+    ("mức chắc chắn GRADE",
+     re.compile(r"^\|.*\|[ \t]*(?:Cao|Trung bình|Thấp|Rất thấp)[ \t]*\|[ \t]*$", re.MULTILINE),
+     re.compile(r"chưa (?:được )?(?:đánh giá|xếp)[^.;\n]{0,40}GRADE|[Hh]ướng tiếp[^.\n]{0,160}(?:đánh giá|xếp)"
+                r"[^.\n]{0,30}GRADE|cần (?:thêm )?(?:đánh giá|xếp)[^.\n]{0,60}GRADE")),
+)
+_DAU_BANG_GRADE = re.compile(r"^\|.*Mức chắc chắn \(GRADE\)", re.MULTILINE)
+#: biến phân nhóm bài đã báo cáo («… phân nhóm theo `thuoc` …»)
+_PHAN_NHOM_DA_BAO_CAO = re.compile(r"phân nhóm theo `([^`\n]+)`", re.IGNORECASE)
+
+
+def _khong_dau(s: str) -> str:
+    s = unicodedata.normalize("NFD", s.lower().replace("đ", "d").replace("_", " "))
+    return re.sub(r"\s+", " ", "".join(c for c in s if not unicodedata.combining(c))).strip()
+
+
+def _q6(van: str) -> List[Tuple[int, str]]:
+    """Câu nói «chưa làm» một việc mà chính văn bản đã báo cáo số: (dòng, lỗi)."""
+    ra = []
+    for ten, da_lam, chua in _MAU_THUAN:
+        if not da_lam.search(van) or ("GRADE" in ten and not _DAU_BANG_GRADE.search(van)):
+            continue
+        da_bao_cao = {_khong_dau(x) for x in _PHAN_NHOM_DA_BAO_CAO.findall(van)}
+        for m in chua.finditer(van):
+            theo = m.groupdict().get("theo")
+            # «chưa phân nhóm theo <biến khác>» là hạn chế thật; chỉ mâu thuẫn khi đúng biến bài đã phân nhóm
+            if theo and not any(_khong_dau(theo).startswith(x) for x in da_bao_cao):
+                continue
+            ra.append((van.count("\n", 0, m.start()) + 1,
+                       f"bài tự mâu thuẫn về {ten}: «{m[0][:90]}» trong khi bài đã báo cáo kết quả của việc này"))
+    return ra
+
+
 def quet(van: str) -> List[str]:
     """Lỗi điền sai kiểu của một văn bản: «Qn dòng N: …» (rỗng = sạch)."""
     loi: List[str] = []
@@ -487,7 +538,7 @@ def quet(van: str) -> List[str]:
                 loi.append(f"{ma} dòng {so}: {kq}")
         if s.strip():
             truoc = s
-    return loi
+    return loi + [f"Q6 dòng {so}: {kq}" for so, kq in _q6(van)]
 
 
 # ══════════════════════════════════════════════════════════ tệp, thư mục đề tài

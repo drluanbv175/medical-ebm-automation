@@ -221,7 +221,8 @@ def test_gia_lap_khai_chu_de_phu_truoc_ban_thao(tmp_path):
     luu: dict = {"m": _meta_dt({})}
     o = SimpleNamespace(kb={}, out=tmp_path, study="ZZ", thiet_ke="qualitative", du_lieu={},
                         _meta=lambda: json.loads(json.dumps(luu["m"])),
-                        _ghi_meta=lambda m: luu.update(m=m), _chu_de_phu_tac_gia=lambda m: "Chủ đề phụ «C»")
+                        _ghi_meta=lambda m: luu.update(m=m), _chu_de_phu_tac_gia=lambda m: "Chủ đề phụ «C»",
+                        _bao_hoa_tac_gia=lambda m: "")
     GL.TronVong._khai_truoc_ban_thao(o)
     assert luu["m"]["gate_params"]["G7"]["minor_themes_diverse_cases"] == "Chủ đề phụ «C»"
     assert "gate_params.G7.minor_themes_diverse_cases" in o.du_lieu["khai_truoc_ban_thao"]

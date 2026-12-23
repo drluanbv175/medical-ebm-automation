@@ -380,7 +380,7 @@ def ho_so_sau_g6() -> Dict[str, Dict[str, Any]]:  # noqa: PLR0915 — dữ liệ
         ten_bai="Giá trị chẩn đoán của FIB-4 phát hiện xơ hoá gan tiến triển",
         thiet_ke="Nghiên cứu độ chính xác chẩn đoán, cắt ngang",
         bang=[
-            _dong("Xơ hoá tiến triển", "AUC (Hanley–McNeil)", "auc", "G6", "Khả năng phân biệt thấp"),
+            _dong("Xơ hoá tiến triển", "AUC (Hanley–McNeil)", "auc", "G6", "{auc_nhan_xet}"),
             _dong("Xơ hoá tiến triển, ngưỡng {nguong}", "Độ nhạy (Wilson)", "do_nhay", "G6",
                   "Bỏ sót phần lớn người có xơ hoá tiến triển ở ngưỡng này"),
             _dong("Xơ hoá tiến triển, ngưỡng {nguong}", "Độ đặc hiệu (Wilson)", "do_dac_hieu", "G6",
@@ -390,7 +390,7 @@ def ho_so_sau_g6() -> Dict[str, Dict[str, Any]]:  # noqa: PLR0915 — dữ liệ
         muc=(
             ("AUC của FIB-4 là {auc} (KTC 95% {auc_duoi}–{auc_tren}); tại ngưỡng {nguong}, độ nhạy {do_nhay} "
              "({do_nhay_duoi}–{do_nhay_tren}) và độ đặc hiệu {do_dac_hieu} ({do_dac_hieu_duoi}–{do_dac_hieu_tren}); "
-             "LR+ {lr_duong}, LR− {lr_am}. Đây là ước lượng độ chính xác, không kiểm định giả thuyết. Về ý nghĩa lâm "
+             "LR+ {lr_duong}, LR− {lr_am}. {auc_so_ngau_nhien} Về ý nghĩa lâm "
              "sàng, ở ngưỡng {nguong} FIB-4 bỏ sót phần lớn người có xơ hoá tiến triển ({so_fn} âm tính giả so "
              "với {so_tp} dương tính thật) nên không dùng một mình để loại trừ."),
             ("Kết quả thấp hơn nghiên cứu gốc của Shah và cộng sự (2009) trên 541 người NAFLD: AUROC 0,802 (KTC 95% "
@@ -398,8 +398,8 @@ def ho_so_sau_g6() -> Dict[str, Dict[str, Any]]:  # noqa: PLR0915 — dữ liệ
              "nên KTC rộng, và quần thể khác (ngoại trú, gan nhiễm mỡ liên quan chuyển hoá); tác giả " + _KC_TRUNG
              + "."),
             ("Điểm mạnh: chuẩn tham chiếu đo trên mọi người tham gia, ngưỡng định trước trong SAP, kiểm chéo SPSS–R "
-             "khớp. Hạn chế: cỡ mẫu {n} người với {so_tp} + {so_fn} người có bệnh nên KTC rộng, một cơ sở, chưa đánh "
-             "giá ngưỡng thứ hai 1,3 (SAP §5), và phổ bệnh tại cơ sở khám có thể khác cộng đồng, nên khả năng khái "
+             "khớp. Hạn chế: chỉ {so_benh} trong {n} người có bệnh nên KTC rộng, một cơ sở, chưa đánh giá chiến lược "
+             "hai ngưỡng dùng chung, và phổ bệnh tại cơ sở khám có thể khác cộng đồng, nên khả năng khái "
              "quát cho sàng lọc cộng đồng còn hạn chế."),
             ("Hàm ý cho thực hành: tại ngưỡng {nguong}, FIB-4 không đủ để loại trừ xơ hoá tiến triển; nên phối hợp "
              "ngưỡng thấp và đo độ đàn hồi gan theo hướng dẫn hiện hành. Hướng tiếp: nghiên cứu cỡ mẫu lớn hơn, đánh "
@@ -407,7 +407,7 @@ def ho_so_sau_g6() -> Dict[str, Dict[str, Any]]:  # noqa: PLR0915 — dữ liệ
         ),
         tra_loi_g7=_tra_loi_g7(
             ket_qua=("Trong {n} người, AUC của FIB-4 là {auc} (KTC 95% {auc_duoi}–{auc_tren}); tại ngưỡng {nguong} độ "
-                     "nhạy {do_nhay} và độ đặc hiệu {do_dac_hieu}."),
+                     "nhạy {do_nhay} và độ đặc hiệu {do_dac_hieu}. {auc_so_ngau_nhien}"),
             ket_luan=("Ở người gan nhiễm mỡ liên quan chuyển hoá điều trị ngoại trú, FIB-4 tại ngưỡng 2,67 có độ nhạy "
                       "thấp, không đủ để loại trừ xơ hoá tiến triển."),
             ket_cuc_phu="{kc_phu_khong_phan_tich}",
@@ -444,7 +444,7 @@ def ho_so_sau_g6() -> Dict[str, Dict[str, Any]]:  # noqa: PLR0915 — dữ liệ
                      "ngưỡng định trước."),
             pilot="Thử quy trình lấy mẫu và đo chuẩn tham chiếu trên 5 người ngoài mẫu",
             safety_plan="Chỉ lấy máu xét nghiệm thường quy; không có can thiệp do nghiên cứu",
-            limitations="Cỡ mẫu nhỏ; một cơ sở; chưa đánh giá ngưỡng 1,3",
+            limitations="Cỡ mẫu nhỏ; một cơ sở; chưa đánh giá chiến lược hai ngưỡng dùng chung",
             # 22/11/2026 (chiều, STARD 2015 mục 3, 11, 12a, 12b, 21a): PI khai vai trò dự kiến của FIB-4, lý do chọn
             # chuẩn tham chiếu và ngưỡng, biến đo mức độ bệnh — khớp G1 (bệnh đích F3–F4, đo đàn hồi ≥ 10 kPa) và SAP
             # (ngưỡng 1,3 và 2,67 định trước); nguồn ngưỡng 2,67 là bài gốc Shah 2009 đã tra ở hồ sơ G6.5
@@ -589,7 +589,7 @@ def ho_so_sau_g6() -> Dict[str, Dict[str, Any]]:  # noqa: PLR0915 — dữ liệ
             _dong("Nhập viện vì suy tim", "RR gộp (cố định)", "rr_gop_co_dinh", "G6", "Trùng mô hình ngẫu nhiên "
                   "do không có không đồng nhất"),
             _dong("Độ nhạy: loại thử nghiệm nguy cơ sai lệch cao", "RR gộp (ngẫu nhiên)", "rr_gop", "G6_DN_rob_thap",
-                  "Kết quả không đổi khi loại thử nghiệm chất lượng thấp"),
+                  "{rob_thap_nhan_xet}"),
         ],
         muc=(
             ("Gộp {k} thử nghiệm cho RR nhập viện vì suy tim {rr_gop} (KTC 95% {rr_gop_duoi}–{rr_gop_tren}); I² "
@@ -602,11 +602,12 @@ def ho_so_sau_g6() -> Dict[str, Dict[str, Any]]:  # noqa: PLR0915 — dữ liệ
              "nhập viện vì suy tim); tác giả " + _KC_TRUNG + "."),
             ("Điểm mạnh: chiến lược tìm theo PRISMA-S, đánh giá RoB 2 cho từng thử nghiệm, độ nhạy loại thử nghiệm "
              "nguy cơ sai lệch cao, kiểm chéo R (metafor) và SPSS khớp. Hạn chế: không đồng nhất có thể bị ước lượng "
-             "thấp khi ít thử nghiệm lớn chi phối, chưa đánh giá sai lệch công bố (cần ≥ 10 thử nghiệm và biểu đồ "
-             "phễu), và chưa phân nhóm theo thuốc."),
+             "thấp khi ít thử nghiệm lớn chi phối; kiểm định bất đối xứng của biểu đồ phễu có lực thấp với số thử "
+             "nghiệm này nên không loại trừ được sai lệch công bố; và chưa có số liệu để xét tác dụng theo chức năng "
+             "thận."),
             ("Hàm ý cho thực hành: chứng cứ gộp ủng hộ cân nhắc SGLT2i ở người đái tháo đường típ 2 có nguy cơ tim "
-             "mạch để giảm nhập viện vì suy tim, theo hướng dẫn hiện hành. Hướng tiếp: phân nhóm theo thuốc và chức "
-             "năng thận, đánh giá mức chắc chắn GRADE."),
+             "mạch để giảm nhập viện vì suy tim, theo hướng dẫn hiện hành. Hướng tiếp: phân tích dữ liệu cá thể theo "
+             "chức năng thận và nguy cơ nền."),
         ),
         tra_loi_g7=_tra_loi_g7(
             ket_qua=("Gộp {k} thử nghiệm: SGLT2i giảm nhập viện vì suy tim với RR {rr_gop} (KTC 95% {rr_gop_duoi}–"
@@ -622,16 +623,15 @@ def ho_so_sau_g6() -> Dict[str, Dict[str, Any]]:  # noqa: PLR0915 — dữ liệ
             mesh="Sodium-Glucose Transporter 2 Inhibitors; Heart Failure; Diabetes Mellitus, Type 2; Meta-Analysis",
         ),
         ly_do=("Tìm theo PRISMA-S, RoB 2 từng thử nghiệm; RR gộp {rr_gop} (KTC 95% {rr_gop_duoi}–{rr_gop_tren}) "
-               "kiểm chéo metafor khớp. Cần thêm đánh giá sai lệch công bố và GRADE."),
+               "kiểm chéo metafor khớp; đã kiểm định bất đối xứng của biểu đồ phễu và xếp mức chắc chắn GRADE."),
         gop_y=[
             ("Từ khoá (trang đầu)", "Dòng từ khoá do máy tách từng chữ của tiêu đề — thay bằng thuật ngữ MeSH"),
-            ("Kết quả — sai lệch công bố", "Thêm biểu đồ phễu và kiểm định Egger (PRISMA 2020 mục 21)"),
-            ("Kết quả — GRADE", "Thêm bảng tóm tắt phát hiện với mức chắc chắn GRADE (PRISMA 2020 mục 22)"),
+            ("Bàn luận — sai lệch công bố", "Nêu lực thấp của kiểm định bất đối xứng (PRISMA 2020 mục 21)"),
+            ("Kết quả — GRADE", "Nêu lý do hạ mức chắc chắn ở từng lĩnh vực (PRISMA 2020 mục 22)"),
         ],
         cau_hoi=["Các thử nghiệm có định nghĩa nhập viện vì suy tim thống nhất không?",
                  "Có thử nghiệm nào bị loại vì thiếu dữ liệu biến cố không?"],
-        checklist=("PRISMA 2020", "24/27 mục (89%)",
-                   "mục 21 (sai lệch công bố), mục 22 (mức chắc chắn), mục 24c (sửa đổi đề cương)"),
+        checklist=("PRISMA 2020", "26/27 mục (96%)", "mục 24c (sửa đổi đề cương)"),
         dac_ta=_dac_ta_g10(
             team="Chủ nhiệm đề tài (BS. Nguyễn Văn A), thống kê viên, 2 người sàng lọc và trích dữ liệu độc lập",
             budget="Kinh phí đơn vị cấp cho truy cập toàn văn và phân tích",
@@ -651,7 +651,8 @@ def ho_so_sau_g6() -> Dict[str, Dict[str, Any]]:  # noqa: PLR0915 — dữ liệ
                      "bằng mô hình ngẫu nhiên DerSimonian–Laird."),
             pilot="Thử chiến lược tìm và phiếu trích trên 3 thử nghiệm đã biết",
             safety_plan="Không có người tham gia — tổng quan dữ liệu đã công bố",
-            limitations="Ít thử nghiệm lớn chi phối; chưa đánh giá sai lệch công bố; chưa phân nhóm theo thuốc",
+            limitations=("Ít thử nghiệm lớn chi phối; kiểm định sai lệch công bố có lực thấp; không có dữ liệu cá thể "
+                         "để xét theo chức năng thận"),
             # 22/11/2026 (chiều, PRISMA 2020 mục 7, 11 và tóm tắt A5): PI khai câu lệnh tìm đầy đủ và cách đánh giá
             # nguy cơ sai lệch — khớp G1 (MeSH + từ khoá, bộ lọc RCT Cochrane; hai người sàng lọc độc lập) và biến
             # «RoB 2 — đánh giá chung» của bảng trích xuất
@@ -678,19 +679,21 @@ def ho_so_sau_g6() -> Dict[str, Dict[str, Any]]:  # noqa: PLR0915 — dữ liệ
         ten_bai="Trải nghiệm và rào cản khi bắt đầu tiêm insulin ở người đái tháo đường típ 2",
         thiet_ke="Nghiên cứu định tính, phân tích chủ đề",
         bang=[
-            _dong("Chủ đề phổ biến nhất: {chu_de_1_ten}", "Tỷ lệ bản gỡ băng có chủ đề (Wilson, mô tả)", "chu_de_1",
+            _dong("Chủ đề phổ biến nhất: {chu_de_1_ten}", "Tỷ lệ bản gỡ băng có chủ đề (mô tả)", "chu_de_1",
                   "G6", "Mô tả độ phổ biến; không suy rộng thống kê"),
-            _dong("Chủ đề phổ biến nhất — người đã bắt đầu insulin", "Tỷ lệ (mô tả)", "chu_de_1", "G6_NC_da_tiem",
+            # 24/12/2026: hai nhóm được so trên CÙNG một chủ đề — bản cũ lấy chủ đề đứng đầu của từng nhóm nên đặt hai
+            # chủ đề khác nhau cạnh nhau
+            _dong("«{chu_de_1_ten}» — người đã bắt đầu insulin", "Tỷ lệ (mô tả)", "chu_de_1", "G6_NC_da_tiem",
                   "So sánh mô tả theo tiêu chí đa dạng"),
-            _dong("Chủ đề phổ biến nhất — người chưa bắt đầu insulin", "Tỷ lệ (mô tả)", "chu_de_1", "G6_NC_chua_tiem",
+            _dong("«{chu_de_1_ten}» — người chưa bắt đầu insulin", "Tỷ lệ (mô tả)", "chu_de_1", "G6_NC_chua_tiem",
                   "So sánh mô tả theo tiêu chí đa dạng"),
         ],
         muc=(
             ("Phân tích {n_ban_go_bang} bản gỡ băng cho {so_chu_de} chủ đề; phổ biến nhất là «{chu_de_1_ten}» "
-             "({chu_de_1_n}/{n_ban_go_bang} bản, tỷ lệ {chu_de_1}; KTC 95% {chu_de_1_duoi}–{chu_de_1_tren}), tiếp "
-             "theo là «{chu_de_2_ten}». Nghiên cứu định tính không kiểm định ý nghĩa thống kê; tần suất chỉ mô tả độ "
-             "phổ biến. Ý nghĩa lâm sàng: hỗ trợ của gia đình và nỗi lo hạ đường huyết là hai điểm bác sĩ có thể "
-             "chủ động trao đổi khi đề xuất insulin."),
+             "({chu_de_1_n}/{n_ban_go_bang} bản), tiếp theo là «{chu_de_2_ten}» ({chu_de_2_n}/{n_ban_go_bang} bản); "
+             "một bản có thể mang nhiều chủ đề. Nghiên cứu định tính không kiểm định ý nghĩa thống kê; tần suất chỉ mô "
+             "tả độ phổ biến. Ý nghĩa lâm sàng: hai chủ đề này là điểm bác sĩ có thể chủ động trao đổi khi đề xuất "
+             "insulin."),
             ("Phù hợp với khảo sát 1.400 người đái tháo đường típ 2 chưa dùng insulin ở 8 nước của Polonsky và cộng sự "
              "(2011): 17,2% không sẵn sàng và 34,7% phân vân khi được đề nghị insulin (PMID 21469914); nghiên cứu "
              "quốc tế sau đó ghi nhận người bệnh đánh giá việc được hướng dẫn cách tiêm là hữu ích (PMID 30709604). "
@@ -706,8 +709,8 @@ def ho_so_sau_g6() -> Dict[str, Dict[str, Any]]:  # noqa: PLR0915 — dữ liệ
         tra_loi_g7=_tra_loi_g7(
             ket_qua=("Từ {n_ban_go_bang} bản gỡ băng, {so_chu_de} chủ đề được xác định; phổ biến nhất là "
                      "«{chu_de_1_ten}» ({chu_de_1_n}/{n_ban_go_bang} bản) và «{chu_de_2_ten}»."),
-            ket_luan=("Hỗ trợ của gia đình và nỗi lo hạ đường huyết khi đi làm định hình trải nghiệm bắt đầu insulin "
-                      "của người đái tháo đường típ 2 ngoại trú."),
+            ket_luan=("Trải nghiệm bắt đầu insulin của người đái tháo đường típ 2 ngoại trú nổi bật ở hai chủ đề: "
+                      "«{chu_de_1_ten}» và «{chu_de_2_ten}»."),
             ket_cuc_phu="Không áp dụng — nghiên cứu định tính không có kết cục phụ định lượng",
             du_lieu_thieu="Không áp dụng — dữ liệu là bản gỡ băng phỏng vấn, không có biến thiếu cần gán",
             giai_thich="Không áp dụng — nghiên cứu định tính mô tả trải nghiệm, không đánh giá cơ chế sinh học",
@@ -759,8 +762,14 @@ def ho_so_sau_g6() -> Dict[str, Dict[str, Any]]:  # noqa: PLR0915 — dữ liệ
     )
     # 22/11/2026 (chiều, PRISMA 2020 for Abstracts A9): tóm tắt tổng quan có ô «Limitations» — tác giả viết hạn chế
     # chính của BẰNG CHỨNG (ít thử nghiệm lớn chi phối — như bản diễn giải; định nghĩa kết cục theo từng thử nghiệm —
-    # như G1; chưa phân nhóm theo thuốc — như hạn chế đã khai ở đặc tả)
+    # như G1; kiểm định sai lệch công bố có lực thấp — như hạn chế đã khai ở đặc tả)
     hs["tong_quan_gop"]["tra_loi_G7"] = [*hs["tong_quan_gop"]["tra_loi_G7"], (
         r"^limitations$", "Ít thử nghiệm lớn chi phối kết quả gộp; định nghĩa nhập viện vì suy tim theo từng thử "
-                          "nghiệm, không thống nhất; chưa phân nhóm theo thuốc.")]
+                          "nghiệm, không thống nhất; kiểm định sai lệch công bố có lực thấp."), (
+        # tổng quan không có người tham gia ⇒ không cảm ơn người bệnh, không nói bảo mật dữ liệu cá thể (24/12/2026)
+        r"ho tro ky thuat", "Cảm ơn thư viện đơn vị chủ trì đã hỗ trợ truy cập toàn văn; nghiên cứu không nhận tài trợ "
+                            "bên ngoài")]
+    hs["tong_quan_gop"]["tac_gia_G7"] = {**hs["tong_quan_gop"]["tac_gia_G7"], "data_sharing_statement": (
+        "Bảng dữ liệu trích từ các thử nghiệm đã công bố, mã phân tích (kịch bản R) và từ điển dữ liệu được cung cấp "
+        "theo yêu cầu gửi tác giả liên lạc")}
     return hs

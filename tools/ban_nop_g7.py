@@ -62,6 +62,7 @@ NHAN_TOM_TAT = {
     "Numbers analysed": "Số người được phân tích", "Economic evaluation": "Đánh giá kinh tế",
     "Numbers randomised and analysed": "Số người được phân bổ và được phân tích",
     "Budget impact": "Tác động ngân sách", "Phenomenon of interest": "Hiện tượng nghiên cứu",
+    "Index test": "Xét nghiệm đánh giá",
 }
 #: tổng quan đếm nguồn hoặc nghiên cứu, không đếm người tham gia (PRISMA 2020 mục 16; PRISMA-ScR mục 14)
 _TONG_QUAN = (
@@ -87,6 +88,11 @@ _CHEP_TU = re.compile(r"^\*[^*]*\b[Cc]hép (?:nguyên văn )?từ (?:chỉ mục
 _DONG_MAY = re.compile(r"^\*(?:Số liệu đã vẽ:|Bảng 1 gồm đúng các biến nền G6|Bảng kiểm chấm lại tự động)|"
                        r"^Định dạng theo hướng dẫn tác giả:|^Cần bác sĩ kiểm chứng\.?\s*$")
 _TIEU_DE_PT = re.compile(r"^\*\*`([A-Za-z0-9_]+)`\*\*(?: \(SAP §[^)]*\))? — (.+?) — `G6_[^`]+`(?:, n = ([\d.]+))?\s*$")
+#: 24/12/2026: dòng kiểm quy trình định tính mở bằng mã phân tích, không có tên tệp bảng ở cuối
+_TIEU_DE_ID = re.compile(r"^\*\*`[A-Za-z0-9_]+`\*\*(?: \(SAP §[^)]*\))? — ([^:`]+): ")
+#: số mục của bảng kiểm báo cáo trong tiêu đề chỉ giúp người soạn đối chiếu; bảng kiểm kèm bài đã có cột mục
+_MUC_CHUAN = re.compile(r" \((?:CONSORT|STROBE|STARD|TRIPOD|PRISMA|SRQR|COREQ|GRAMMS|CHEERS|RECORD|TREND)\b[^()]*\bmục "
+                        r"[^()]*\)(?=:?\*\*)")
 _MUC_DAM = re.compile(r"^(\*\*)§\d+[a-z]?\s+")
 _NGOAC_ANH = re.compile(r" \((?:Literature context|Mechanistic interpretation|Strengths|Limitations|Implications|Bias|"
                         r"COI|Vancouver format|SAP)\)")
@@ -204,18 +210,23 @@ def _lam_sach_dong(d: str, nhan: Mapping[str, Any], nhom: Mapping[str, str]) -> 
     m = _TIEU_DE_PT.match(d)
     if m:
         return f"**{_doi_khoi_ten_may(m[2], nhan, nhom)}**" + (f" (n = {m[3]})" if m[3] else "")
+    d = _TIEU_DE_ID.sub(r"**\1:** ", d)
     if d.startswith("**") and _MUC_DAM.match(d):
         d = _MUC_DAM.sub(r"\1", d)
     if d.startswith(("**", "#", "*")):
         d = _NGOAC_ANH.sub("", d)
         d = re.sub(r"^(\*\*(?:Đặc điểm nền|Kết cục chính|Kết cục phụ)) — Bảng \d(?=:?\*\*)", r"\1", d)
-        d = re.sub(r"^(\*\*Tuyển chọn) — \w[\w+ ]*flow diagram(?: \([^)]*\))?(?=:?\*\*)", r"\1 người tham gia", d)
+        d = _MUC_CHUAN.sub("", d)
+        d = re.sub(r"^(\*\*Tuyển chọn) — (?:\w[\w+ ]*flow diagram(?: \([^)]*\))?|Mô tả tuyển chọn tường thuật)"
+                   r"(?=:?\*\*)", r"\1 người tham gia", d)
     t = re.match(r"^\*\*([A-Za-z/ ]+):\*\*", d)
     if t and t[1] in NHAN_TOM_TAT:
         d = f"**{NHAN_TOM_TAT[t[1]]}:**" + d[t.end():]
     d = _doi_khoi_ten_may(d, nhan, nhom)
-    if d.startswith("*Nhóm (mã trong dữ liệu khoá):*") and nhom:
+    if d.startswith("*Nhóm (mã trong dữ liệu khoá):*"):
         return None  # chú giải mã nhóm: bản sạch đã viết tên nhóm ở mọi chỗ
+    if re.match(r"^[²³⁴⁵⁶⁷⁸⁹]\s*(?:Không có|Không áp dụng)\b", d):
+        return None  # đơn vị thứ hai của tác giả mà người viết trả lời «Không có»
     d = re.sub(r"^\*?Ghi chú của G6:\*?", "Ghi chú:", d)
     # 23/12/2026 (bản nộp của thử nghiệm cụm): dòng mở đầu khối ước lượng theo cụm là câu của máy
     d = re.sub(r" — G6 hiệu chỉnh cụm «(.+?)» \(SE sandwich theo cụm; ([\d.]+) cụm; n phân tích = ([\d.]+)\)",
@@ -246,7 +257,8 @@ _THUAT_NGU = (
     (re.compile(r"\bsai số chuẩn robust\b"), "sai số chuẩn vững"),
     (re.compile(r"\bsai số robust\b"), "sai số chuẩn vững"),
     (re.compile(r"\b95% ?CI\b"), "KTC 95%"),
-    (re.compile(r" \(máy tự tính\)"), ""),
+    (re.compile(r"\s*(?:[—–;,-]\s*máy tự tính(?=\))|\(máy tự tính\))"), ""),
+    (re.compile(r"(?<=chỉ thay biến) \(khai ở bộ biến số, trước khi xem dữ liệu\)"), ", định trước khi xem dữ liệu"),
     (re.compile(r"\b(\d{4})-(\d{2})-(\d{2})\b"), r"\3/\2/\1"),
     (re.compile(r"(?<![\d;:(/-])\b(20\d{2})-(0[1-9]|1[0-2])\b(?!-)"), lambda m: f"tháng {int(m[2])}/{m[1]}"),
     (re.compile(r"\b(T|t)hử nghiệm Ngẫu nhiên Đối chứng\b"), r"\1hử nghiệm ngẫu nhiên có đối chứng"),

@@ -88,7 +88,7 @@ def test_so_khop_chi_so_dai_luong_phan_mem_xuat_duoc():
     ("du_bao", {"outcome": "y", "covariates": ["tuoi", "egfr"]}, "rms::validate", "LOGISTIC REGRESSION VARIABLES y"),
     ("gop", {"nhan_nghien_cuu": "s", "su_kien_can_thiep": "a", "n_can_thiep": "n1", "su_kien_chung": "c",
              "n_chung": "n0"}, 'method = "DL"', "COMPUTE tau2 = MAX(0"),
-    ("dinh_tinh", {"chu_de": "chu_de"}, "table(", "AGGREGATE /OUTFILE=* /BREAK=chu_de"),
+    ("dinh_tinh", {"chu_de": "chu_de"}, "table(", "AGGREGATE /OUTFILE=* /BREAK=cd_ten"),
 ])
 def test_kich_ban_r_va_spss_dung_phep_tinh(loai, ts, lenh_r, lenh_spss):
     r = P.kich_ban_r(loai, ts, Path("/tmp/dl.csv"), Path("/tmp/kq.txt"))

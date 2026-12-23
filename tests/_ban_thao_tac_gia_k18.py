@@ -260,8 +260,10 @@ _NOI_DUNG: Dict[str, Dict[str, str]] = {
             "Phỏng vấn diễn ra trong phòng riêng, không có người khác có mặt. Bộ hướng dẫn phỏng vấn gồm câu hỏi gợi "
             "mở, đã thử trước trên hai người bệnh. Mỗi người tham gia có một cuộc phỏng vấn, không phỏng vấn lại; "
             "thời lượng mỗi cuộc 30–45 phút.",
-            "Hai người mã hoá độc lập; bộ mã (codebook) được xây dựng và thống nhất qua thảo luận. Kết quả được kiểm "
-            "tra lại với người tham gia (member check).")),
+            # COREQ 26: câu phương pháp máy sinh thôi in «mở mã» cho mọi đề tài (24/12/2026) ⇒ tác giả khai cách hình
+            # thành chủ đề
+            "Hai người mã hoá độc lập; bộ mã (codebook) được xây dựng và thống nhất qua thảo luận; chủ đề được rút ra "
+            "từ dữ liệu (quy nạp). Kết quả được kiểm tra lại với người tham gia (member check).")),
         "ket_qua": "\n\n".join((
             "Hai người từ chối tham gia với lý do bận công việc.",
             "Chủ đề 1 — gánh nặng tái khám: «Tôi phải nghỉ làm mỗi lần tái khám» (NTG-03).")),

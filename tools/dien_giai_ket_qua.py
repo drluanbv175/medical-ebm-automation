@@ -546,7 +546,11 @@ def _kiem_bang_chinh(out_dir: Path, bang: List[List[str]], ra: List[str]) -> Non
     # 16/12/2026 (loại 4/23 — consensus_delphi): hội đồng chuyên gia chọn có chủ đích — tỷ lệ đồng ý mô tả ý kiến của
     # chính hội đồng, không suy rộng ra quần thể nên không có KTC (ACCORD 2024, PMID 38261576; Diamond 2014, PMID
     # 24581294)
-    mo_ta_mot_ca = bien_the_g1(out_dir) in ("case_report", "consensus_delphi")
+    # 24/12/2026: đề tài định tính chọn mẫu có chủ đích — số bản gỡ băng mang chủ đề chỉ mô tả, không có KTC
+    import gate_contract as GC  # noqa: PLC0415
+
+    mo_ta_mot_ca = (bien_the_g1(out_dir) in ("case_report", "consensus_delphi")
+                    or GC.resolve_design_code(Path(out_dir))[0] == "qualitative")
     for k, h in enumerate(bang[1:], 1):
         if len(h) != len(tieu_de):
             continue  # đã báo ở kiểm bảng chung
