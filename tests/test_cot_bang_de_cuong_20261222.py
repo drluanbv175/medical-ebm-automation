@@ -15,6 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 docx = pytest.importorskip("docx")
 
 import md2docx_vn as M2D  # noqa: E402
+from docx import Document  # noqa: E402
 from docx.enum.text import WD_ALIGN_PARAGRAPH as A  # noqa: E402
 from docx.oxml.ns import qn  # noqa: E402
 
@@ -97,3 +98,18 @@ def test_ngoai_khuon_de_cuong_khong_doi(tmp_path):
     t = _bang(tmp_path, [["STT", "Nội dung"], ["1", DAI]], khuon=False)
     o = [int(c._tc.tcPr.find(qn("w:tcW")).get(qn("w:w"))) for c in t.rows[1].cells]
     assert o[0] == o[1] and t.rows[1]._tr.trPr is None
+
+
+def test_bang_dai_khong_duyet_lai_ca_bang_cho_moi_o(monkeypatch, tmp_path):
+    """`table.cell(r, c)` dựng lại danh sách mọi ô mỗi lần gọi: bảng bằng chứng 1.500 ô mất hơn 40 giây."""
+    from docx.table import Table
+    lan = []
+    goc = Table._cells.fget
+    monkeypatch.setattr(Table, "_cells", property(lambda t: lan.append(1) or goc(t)))
+    bang = ["| A | B | C |", "|---|---|---|", *(f"| {i} | b{i} | c{i} |" for i in range(60))]
+    out = tmp_path / "dai.docx"
+    M2D.markdown_to_docx("\n".join(bang), out, khuon_bvqy175=True)
+    assert len(lan) <= 1
+    monkeypatch.undo()
+    t = Document(out).tables[0]
+    assert [c.text for c in t.rows[60].cells] == ["59", "b59", "c59"] and len(t.rows) == 61
