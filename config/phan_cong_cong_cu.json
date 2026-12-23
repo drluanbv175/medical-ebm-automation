@@ -1389,6 +1389,20 @@
     "nt:dao_duc": "không ký, không ghi gate_params/sổ cái, không đổi loại tiêu chí người"
    }
   },
+  "goi_y_thiet_ke.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "thiet-ke-nghien-cuu",
+   "cong": ["G0", "G1"],
+   "nhiem_vu": ["G0-T1", "G1-T1"],
+   "viec": "gợi ý loại câu hỏi và thiết kế từ TÊN đề tài khi chủ nhiệm chưa chốt (luôn kèm cờ mơ hồ); gọi tên loại hình ngoài chuỗi (động vật, ống nghiệm, bào chế, trắc lượng thư mục, xây dựng hướng dẫn, dược động học, tìm liều)",
+   "nguoi_dung_phu": ["cau-hoi-nghien-cuu"],
+   "nguoi_kiem": [],
+   "chot_kiem": ["tools/g1_quality_gate.py", "tools/g0_quality_gate.py", "tests/test_goi_y_thiet_ke_tu_ten_20261223.py"],
+   "nguyen_tac": {
+    "nt:khoa_hoc": "độ đúng đo trên tên đề tài thật, mẫu giữ riêng 51–55/60 tuỳ người gán nhãn; loại hình ngoài chuỗi chỉ dẫn đúng chuẩn báo cáo của nó",
+    "nt:trung_thuc": "gợi ý chỉ là chữ chờ chủ nhiệm xác nhận, máy không ghi vào study_meta"
+   }
+  },
   "gom_toan_van_oa.py": {
    "pham_vi": "nghien_cuu",
    "chu": "thu-thu-tai-lieu",

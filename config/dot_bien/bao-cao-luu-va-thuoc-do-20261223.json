@@ -1,0 +1,237 @@
+{
+ "ghi_chu": "Kiểm toàn diện 23/12/2026: báo cáo đã lưu khớp lượt chấm sống; nhật ký ra ngoài OneDrive; một thước đo ký tự trang trí. Quy ước như config/dot_bien_dinh_ky.json.",
+ "dot_bien": [
+  {
+   "ma": "KTD-LOG-NGOAI",
+   "chot": "[kiểm toàn diện 23/12] nhật ký ra ngoài thư mục đồng bộ",
+   "tep": "app/utils/logging_config.py",
+   "cu": "        return Path.home() / \".ebm-logs\" / \"medical-ebm-automation\"",
+   "moi": "        return mac_dinh",
+   "test": "tests/test_nhat_ky_ngoai_onedrive_va_o_kiem_20261223.py"
+  },
+  {
+   "ma": "KTD-LOG-BIEN",
+   "chot": "[kiểm toàn diện 23/12] EBM_LOG_DIR thắng mặc định",
+   "tep": "app/utils/logging_config.py",
+   "cu": "    if khai:\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_nhat_ky_ngoai_onedrive_va_o_kiem_20261223.py"
+  },
+  {
+   "ma": "KTD-LOG-MOTDONG",
+   "chot": "[kiểm toàn diện 23/12] ghi hỏng chỉ báo một dòng",
+   "tep": "app/utils/logging_config.py",
+   "cu": "        self.da_hong = True\n",
+   "moi": "        self.da_hong = False\n",
+   "test": "tests/test_nhat_ky_ngoai_onedrive_va_o_kiem_20261223.py"
+  },
+  {
+   "ma": "KTD-LOG-DUNGCHO",
+   "chot": "[kiểm toàn diện 23/12] setup_logging dùng thu_muc_nhat_ky",
+   "tep": "app/utils/logging_config.py",
+   "cu": "            thu_muc / \"app.log\"",
+   "moi": "            settings.archive_dir / \"app.log\"",
+   "test": "tests/test_nhat_ky_ngoai_onedrive_va_o_kiem_20261223.py"
+  },
+  {
+   "ma": "KTD-OKIEM",
+   "chot": "[kiểm toàn diện 23/12] ô kiểm biểu mẫu không phải ký tự trang trí",
+   "tep": "tools/chuan_trinh_bay.py",
+   "cu": "if ch not in O_KIEM_MAU and (",
+   "moi": "if (",
+   "test": "tests/test_nhat_ky_ngoai_onedrive_va_o_kiem_20261223.py"
+  },
+  {
+   "ma": "KTD-BOHAN",
+   "chot": "[kiểm toàn diện 23/12] ký tự bị xoá hẳn vẫn bị đếm",
+   "tep": "tools/chuan_trinh_bay.py",
+   "cu": "or ch in _BO_HAN))",
+   "moi": "))",
+   "test": "tests/test_nhat_ky_ngoai_onedrive_va_o_kiem_20261223.py"
+  },
+  {
+   "ma": "KTD-DO-KCT",
+   "chot": "[kiểm toàn diện 23/12] bộ kiểm chi tiết dùng thước chung",
+   "tep": "tools/kiem_chi_tiet_he_nghien_cuu.py",
+   "cu": "    return CTB.dem_ky_tu_trang_tri(text)",
+   "moi": "    return sum(1 for ch in text if CTB._la_ky_tu_ve(ch) or ch in CTB._THAY_KY_HIEU or ch in CTB._BO_HAN)",
+   "test": "tests/test_nhat_ky_ngoai_onedrive_va_o_kiem_20261223.py"
+  },
+  {
+   "ma": "KTD-DO-XDC",
+   "chot": "[kiểm toàn diện 23/12] bộ xuất Word dùng thước chung",
+   "tep": "tools/xuat_docx_chuan.py",
+   "cu": "        n += _CTB.dem_ky_tu_trang_tri(p.text)",
+   "moi": "        n += 0",
+   "test": "tests/test_nhat_ky_ngoai_onedrive_va_o_kiem_20261223.py"
+  },
+  {
+   "ma": "BCL-SO",
+   "chot": "[kiểm toàn diện 23/12] báo cáo lưu so với lượt chấm sống",
+   "tep": "tools/cong_song.py",
+   "cu": "for ten, st in ghi.items() if st and str(st) != nay]",
+   "moi": "for ten, st in ghi.items() if False]",
+   "test": "tests/test_bao_cao_luu_khop_cham_song_20261223.py"
+  },
+  {
+   "ma": "BCL-CHAN",
+   "chot": "[kiểm toàn diện 23/12] cổng đang bị chặn không gọi là lệch",
+   "tep": "tools/cong_song.py",
+   "cu": "    if not cp or (isinstance(cp.get(\"needs_input\"), dict) and cp[\"needs_input\"].get(\"blocked\")):\n",
+   "moi": "    if not cp:\n",
+   "test": "tests/test_bao_cao_luu_khop_cham_song_20261223.py"
+  },
+  {
+   "ma": "BCL-KHONGDO",
+   "chot": "[kiểm toàn diện 23/12] không chấm sống được thì không nói là lệch",
+   "tep": "tools/cong_song.py",
+   "cu": "    if song[\"nguon\"] != NGUON_SONG:\n        return []\n",
+   "moi": "    if False:\n        return []\n",
+   "test": "tests/test_bao_cao_luu_khop_cham_song_20261223.py"
+  },
+  {
+   "ma": "BCL-CPKY",
+   "chot": "[kiểm toàn diện 23/12] checkpoint đã ký đứng yên",
+   "tep": "tools/cong_song.py",
+   "cu": "           if isinstance(qg, dict) and gate not in CONG_KY_TREN_CHECKPOINT else None}",
+   "moi": "           if isinstance(qg, dict) else None}",
+   "test": "tests/test_bao_cao_luu_khop_cham_song_20261223.py"
+  },
+  {
+   "ma": "BCL-KHONGGHIKY",
+   "chot": "[kiểm toàn diện 23/12] không tự ghi lại cổng ký trên checkpoint",
+   "tep": "tools/cong_song.py",
+   "cu": "        if gate in CONG_KY_TREN_CHECKPOINT:\n            continue\n",
+   "moi": "        if False:\n            continue\n",
+   "test": "tests/test_bao_cao_luu_khop_cham_song_20261223.py"
+  },
+  {
+   "ma": "BCL-G9",
+   "chot": "[kiểm toàn diện 23/12] G9 thuộc nhóm ký trên checkpoint",
+   "tep": "tools/cong_song.py",
+   "cu": "CONG_KY_TREN_CHECKPOINT = (\"G5\", \"G9\", \"G10\")",
+   "moi": "CONG_KY_TREN_CHECKPOINT = (\"G5\", \"G10\")",
+   "test": "tests/test_bao_cao_luu_khop_cham_song_20261223.py"
+  },
+  {
+   "ma": "BCL-SAU",
+   "chot": "[kiểm toàn diện 23/12] chỉ làm tươi các cổng phía sau",
+   "tep": "tools/cong_song.py",
+   "cu": "ds[ds.index(sau_cong) + 1:] if sau_cong else ds",
+   "moi": "ds",
+   "test": "tests/test_bao_cao_luu_khop_cham_song_20261223.py"
+  },
+  {
+   "ma": "BCL-VANLECH",
+   "chot": "[kiểm toàn diện 23/12] ghi xong vẫn lệch thì nói ra",
+   "tep": "tools/cong_song.py",
+   "cu": "\"ket\": f\"vẫn lệch: {con[0]}\" if con else \"đã làm tươi\"",
+   "moi": "\"ket\": \"đã làm tươi\"",
+   "test": "tests/test_bao_cao_luu_khop_cham_song_20261223.py"
+  },
+  {
+   "ma": "BCL-KCT",
+   "chot": "[kiểm toàn diện 23/12] bộ kiểm chi tiết tô đỏ báo cáo cũ",
+   "tep": "tools/kiem_chi_tiet_he_nghien_cuu.py",
+   "cu": "            if lech:\n",
+   "moi": "            if False:\n",
+   "test": "tests/test_bao_cao_luu_khop_cham_song_20261223.py"
+  },
+  {
+   "ma": "BCL-XNL",
+   "chot": "[kiểm toàn diện 23/12] xác nhận lại cổng làm tươi cổng sau",
+   "tep": "tools/xac_nhan_lai_cong.py",
+   "cu": "    for x in CS.lam_tuoi_bao_cao(study, out_dir, repo_root, sau_cong=gate):\n",
+   "moi": "    for x in []:\n",
+   "test": "tests/test_bao_cao_luu_khop_cham_song_20261223.py"
+  },
+  {
+   "ma": "BCL-CXS",
+   "chot": "[kiểm toàn diện 23/12] chạy xuyên suốt làm tươi trước khi chọn bước",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "        lam_tuoi_bao_cao(ctx, bao)\n        b = ke_tiep",
+   "moi": "        b = ke_tiep",
+   "test": "tests/test_bao_cao_luu_khop_cham_song_20261223.py"
+  },
+  {
+   "ma": "KTD-G10-GOI-HDD",
+   "chot": "[kiểm toàn diện 23/12] G10 của gói trước dữ liệu nói rõ không phải gói phát hành",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "    if muc_dich not in MUC_DICH_TRUOC_DU_LIEU:\n        return \"\"\n",
+   "moi": "    if True:\n        return \"\"\n",
+   "test": "tests/test_bao_cao_luu_khop_cham_song_20261223.py"
+  },
+  {
+   "ma": "KTD-G10-CHI-G10",
+   "chot": "[kiểm toàn diện 23/12] chữ «gói nộp» chỉ gắn vào G10",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "(chu_goi_g10(ctx) if r[\"gate\"] == \"G10\" else \"\")",
+   "moi": "chu_goi_g10(ctx)",
+   "test": "tests/test_bao_cao_luu_khop_cham_song_20261223.py"
+  },
+  {
+   "ma": "KTD-NOI-LUU-CONG",
+   "chot": "[kiểm toàn diện 23/12] nơi lưu của gói cuối là nơi đã khai với Hội đồng Đạo đức",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "        not missing and not text_missing and not lech,",
+   "moi": "        not missing and not text_missing,",
+   "test": "tests/test_g10_noi_luu_khop_dmp_20261223.py"
+  },
+  {
+   "ma": "KTD-NOI-LUU-NGUON",
+   "chot": "[kiểm toàn diện 23/12] nơi lưu của gói cuối là nơi đã khai với Hội đồng Đạo đức",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "_archive_ok(readiness, purpose, da_khai)",
+   "moi": "_archive_ok(readiness, purpose)",
+   "test": "tests/test_g10_noi_luu_khop_dmp_20261223.py"
+  },
+  {
+   "ma": "KTD-NOI-LUU-MA",
+   "chot": "[kiểm toàn diện 23/12] nơi lưu của gói cuối là nơi đã khai với Hội đồng Đạo đức",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "    if not da_khai or len(str(ref or \"\").split()) < 2:",
+   "moi": "    if not da_khai:",
+   "test": "tests/test_g10_noi_luu_khop_dmp_20261223.py"
+  },
+  {
+   "ma": "KTD-NOI-LUU-CHU",
+   "chot": "[kiểm toàn diện 23/12] nơi lưu của gói cuối là nơi đã khai với Hội đồng Đạo đức",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "    return _chu_tran(da_khai) not in _chu_tran(ref)",
+   "moi": "    return da_khai not in str(ref)",
+   "test": "tests/test_g10_noi_luu_khop_dmp_20261223.py"
+  },
+  {
+   "ma": "KTD-WORD-BYTE",
+   "chot": "[kiểm toàn diện 23/12] Word xuất lại từ cùng nội dung giữ nguyên byte",
+   "tep": "tools/md2docx_vn.py",
+   "cu": "    if out_path.is_file() and _phan_docx(out_path) ==",
+   "moi": "    if False and _phan_docx(out_path) ==",
+   "test": "tests/test_md2docx_luu_on_dinh_20261223.py"
+  },
+  {
+   "ma": "KTD-WORD-GIO",
+   "chot": "[kiểm toàn diện 23/12] Word xuất lại từ cùng nội dung giữ nguyên byte",
+   "tep": "tools/md2docx_vn.py",
+   "cu": "        os.utime(out_path)\n",
+   "moi": "        pass\n",
+   "test": "tests/test_md2docx_luu_on_dinh_20261223.py"
+  },
+  {
+   "ma": "KTD-WORD-HONG",
+   "chot": "[kiểm toàn diện 23/12] Word xuất lại từ cùng nội dung giữ nguyên byte",
+   "tep": "tools/md2docx_vn.py",
+   "cu": "    except (OSError, zipfile.BadZipFile, EOFError, KeyError):",
+   "moi": "    except EOFError:",
+   "test": "tests/test_md2docx_luu_on_dinh_20261223.py"
+  },
+  {
+   "ma": "KTD-WORD-NOI-DUNG",
+   "chot": "[kiểm toàn diện 23/12] Word xuất lại từ cùng nội dung giữ nguyên byte",
+   "tep": "tools/md2docx_vn.py",
+   "cu": "            return {ten: z.read(ten) for ten in z.namelist()}",
+   "moi": "            return {ten: b\"\" for ten in z.namelist()}",
+   "test": "tests/test_md2docx_luu_on_dinh_20261223.py"
+  }
+ ]
+}

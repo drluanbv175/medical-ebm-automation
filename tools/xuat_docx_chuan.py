@@ -82,8 +82,7 @@ def do_ky_tu_la(docx_path: Path) -> int:
     doc = Document(docx_path)
     n = 0
     for p in doc.paragraphs:
-        n += sum(1 for ch in p.text if _CTB._la_ky_tu_ve(ch) or ch in _CTB._THAY_KY_HIEU
-                 or ch in _CTB._BO_HAN)
+        n += _CTB.dem_ky_tu_trang_tri(p.text)
     return n
 
 

@@ -17173,8 +17173,8 @@
    "ma": "G0M3-G0-HUONG-DAN",
    "chot": "[M3] hướng dẫn HUMAN-04 liệt kê loại mới",
    "tep": "tools/g0_quality_gate.py",
-   "cu": "        \"economic (kinh tế y tế — CHEERS 2022)/measurement (thuộc tính đo lường — COSMIN)/screening (sàng lọc).\",",
-   "moi": "        \"economic.\",",
+   "cu": "        \"economic (kinh tế y tế — CHEERS 2022)/measurement (thuộc tính đo lường — COSMIN)/screening (sàng lọc).\"\n",
+   "moi": "        \"economic.\"\n",
    "test": "tests/test_g0_m3_loai_cau_hoi_20261208.py"
   },
   {

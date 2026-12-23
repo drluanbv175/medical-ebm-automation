@@ -136,6 +136,7 @@ TIEN_TO_VN: Dict[str, re.Pattern] = {
     "LUAT-39-2026": re.compile(r"Luật\s*(?:An ninh dữ liệu\s*)?(?:số\s*)?39/2026(?:/QH16)?"),
     "ND-165-2025": re.compile(r"(?:Nghị định|NĐ)\s*(?:số\s*)?165/2025(?:/NĐ-CP)?"),
     "QD-20-2025": re.compile(r"(?:Quyết định|QĐ)\s*(?:số\s*)?20/2025(?:/QĐ-TTg)?"),
+    "TT-230-2026-BQP": re.compile(r"(?:TT|Thông tư)\s*(?:số\s*)?230/2026(?:/TT-BQP)?"),
 }
 _VB_KHAC = (r"(?:Thông tư|TT|Luật(?:\s*Khám bệnh,?\s*chữa bệnh)?|Luật\s*(?:Dữ liệu|An ninh mạng|"
             r"An ninh dữ liệu)|Nghị định|NĐ|Quyết định|QĐ)\s*(?:số\s*)?\d+/\d{4}")

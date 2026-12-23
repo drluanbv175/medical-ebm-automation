@@ -1,7 +1,7 @@
 {
   "gate": "G10",
   "study": "hai-long-benh-nhan-C1a-BVQY175",
-  "generated_at": "2026-12-22T16:00:19.655306",
+  "generated_at": "2026-12-23T05:15:46.834082",
   "gate_status": "BLOCKED — chờ input đời-thực",
   "quality_contract_version": "G10-2026.1",
   "guardrail": {
@@ -113,13 +113,13 @@
     "study_spec_json": "exports/hai-long-benh-nhan-C1a-BVQY175/STUDY_SPEC_hai-long-benh-nhan-C1a-BVQY175.json",
     "decision_package_md": "exports/hai-long-benh-nhan-C1a-BVQY175/GOI_QUYET_DINH_hai-long-benh-nhan-C1a-BVQY175.md",
     "release_readiness_json": "exports/hai-long-benh-nhan-C1a-BVQY175/G10_RELEASE_READINESS.json",
-    "de_cuong_md_sha256": "9a7f85e577ed1c96be32b726d431a07c5d7d6babbe4d96b76db3cb46136ce354",
-    "de_cuong_docx_sha256": "39ee682e90601e2b93009b21a857577d22f7230a9acdcd4174266879ee7d260a"
+    "de_cuong_md_sha256": "65d5daf49b660db41fbc108696a9c8ba0cda0ebab30d0b8398c98aa576a6297e",
+    "de_cuong_docx_sha256": "01a99a13d6f4516e052235871d09b7717338835273d4698240e61fc1a418e72d"
   },
   "quality_gate": {
     "status": "READY_FOR_G10_PI_RELEASE_APPROVAL",
     "report": "G10_QUALITY_REPORT.json",
-    "package_sha256": "f2b14abf30836230ac5f12461579a8666fcd7e56580967b7ef8e47edae32ec5b",
+    "package_sha256": "078cb272331d7a09e1d7be982c509054b522800431bb22458e352c5e4c16aab0",
     "human_approval_valid": false,
     "external_submission_state": "NOT_PERFORMED_OR_PROVEN_BY_G10"
   },
@@ -133,23 +133,23 @@
     "files": {
       "final_protocol_md": {
         "path": "DE_CUONG_THONG_NHAT_hai-long-benh-nhan-C1a-BVQY175.md",
-        "sha256": "9a7f85e577ed1c96be32b726d431a07c5d7d6babbe4d96b76db3cb46136ce354"
+        "sha256": "65d5daf49b660db41fbc108696a9c8ba0cda0ebab30d0b8398c98aa576a6297e"
       },
       "final_protocol_docx": {
         "path": "DE_CUONG_THONG_NHAT_hai-long-benh-nhan-C1a-BVQY175.docx",
-        "sha256": "39ee682e90601e2b93009b21a857577d22f7230a9acdcd4174266879ee7d260a"
+        "sha256": "01a99a13d6f4516e052235871d09b7717338835273d4698240e61fc1a418e72d"
       },
       "study_spec": {
         "path": "STUDY_SPEC_hai-long-benh-nhan-C1a-BVQY175.json",
-        "sha256": "4590e881b73944dd1d3a90243081aa39fd45f6dfa4a5f13a62d4f3d70894df33"
+        "sha256": "7486aa1c7d90fb7e64fd81d4b1b61e7393ee56721cd79d2b8ebf283ccc835052"
       },
       "decision_package": {
         "path": "GOI_QUYET_DINH_hai-long-benh-nhan-C1a-BVQY175.md",
-        "sha256": "e62ff5bf11ba185611813b1b8904ec58a3ca940722694bceb1f3cb6dffeb6278"
+        "sha256": "0a7e6dfdd829d9313d7c697b5516f3cb8c769f5d859f14845a3b74efab647dc1"
       },
       "release_readiness": {
         "path": "G10_RELEASE_READINESS.json",
-        "sha256": "322435934a16abcb4b405289dc4102550bf21e74576e6c2d60d6a48d761ff5ee"
+        "sha256": "aa5b9fa5d9ae81d2485a01ff5524a377efcf04248682941dff0801e014a69c36"
       },
       "citation_verification": {
         "path": "A12_CITATION_VERIFICATION_hai-long-benh-nhan-C1a-BVQY175.md",
@@ -165,11 +165,11 @@
       },
       "g2_ethics_package": {
         "path": "G2_A3_ETHICS_PACKAGE_hai-long-benh-nhan-C1a-BVQY175.md",
-        "sha256": "37cf808c14b3242b7f75df4a4135c21d6b21118448c04da47720c42399aa573b"
+        "sha256": "bbfdfae8954f604a2e932c157a31b60f9b16896b81e508db3a2c65d07917bd13"
       },
       "g4_sap_final": {
         "path": "G4_A5_SAP_FINAL_hai-long-benh-nhan-C1a-BVQY175.md",
-        "sha256": "bc2230e5f1d92a42dcc18fcc3e056ddd766ba1761d0a70828efd6ae62a9c1755"
+        "sha256": "022d72f9bd81a56f61eb915ff710fde50ec9254b7a9deb3893524d51e5a3c1cb"
       },
       "checkpoint_g0": {
         "path": "G0_checkpoint.json",
@@ -181,15 +181,15 @@
       },
       "checkpoint_g2": {
         "path": "G2_checkpoint.json",
-        "sha256": "85e4244d007c052502c819926767f4b9b668a1964ebdf5e77c622eb1d89d461d"
+        "sha256": "8168c0937dcd45eb5be7ac4eb366935681bdf036cd311052bb3355e40dcd1de7"
       },
       "checkpoint_g3": {
         "path": "G3_checkpoint.json",
-        "sha256": "94143e25fb80e69947bc2f632bfa8375763d8327cc8d59b270260dea47a5dca0"
+        "sha256": "000600f141bded857c983912e8ad3b5426524e3db2677fe7639d059dc62eab51"
       },
       "checkpoint_g4": {
         "path": "G4_checkpoint.json",
-        "sha256": "1e94d68e0cc7a4d63155277d72227a4f0bab5072ab99bd0ab4483f3a787c6a75"
+        "sha256": "053fa96d2699fe399d3dd57fa3924d92dd7b7a8cab59d057666baf1e71b179b1"
       },
       "g1_protocol_design": {
         "path": "G1_A2_PROTOCOL_DESIGN_hai-long-benh-nhan-C1a-BVQY175.md",
@@ -197,7 +197,7 @@
       },
       "g2_registration_draft": {
         "path": "G2_REGISTRATION_DRAFT_hai-long-benh-nhan-C1a-BVQY175.json",
-        "sha256": "8138e9b66d49b116b59d1cb6c6544261311fda16b34198a3d6f1dd26621ceff3"
+        "sha256": "8ab19689426fd6d890fe796c0df8a475a6e32b02738849808959269bbc36fa73"
       },
       "g3_sample_size": {
         "path": "G3_A4_SAMPLE_SIZE_hai-long-benh-nhan-C1a-BVQY175.md",
@@ -205,16 +205,16 @@
       },
       "irb_protocol_md": {
         "path": "DE_CUONG_NOP_HOI_DONG_hai-long-benh-nhan-C1a-BVQY175.md",
-        "sha256": "c2df86865001b28c043244afcbbe4945fe6790c6abc2dfb9da151f3868f7255f"
+        "sha256": "49c654dee77c3ffd983d110f318d8369ec2aee23a92335ad14e401dbdd0128dc"
       },
       "irb_protocol_docx": {
         "path": "DE_CUONG_NOP_HOI_DONG_hai-long-benh-nhan-C1a-BVQY175.docx",
-        "sha256": "9a13b3b29cca0c0c76d0d5ab0aad51a1a2ef0ac5785935ae1f9f85930dcbe03b"
+        "sha256": "037dffe35b5f5664cc666fd6e4aa4d6c546fa97b1573281daa6607a82dd98778"
       }
     },
-    "package_sha256": "f2b14abf30836230ac5f12461579a8666fcd7e56580967b7ef8e47edae32ec5b"
+    "package_sha256": "078cb272331d7a09e1d7be982c509054b522800431bb22458e352c5e4c16aab0"
   },
-  "release_manifest_written_at": "2026-12-22T09:00:34.602212+00:00",
+  "release_manifest_written_at": "2026-12-22T22:16:10.708139+00:00",
   "needs_input": {
     "blocked": true,
     "reason_code": "MISSING_G10_RELEASE_APPROVAL",

@@ -1,0 +1,24 @@
+{
+ "ma": "TD-20261222-v2-43",
+ "phien_ban": 2,
+ "luc": "2026-12-22T23:45:13Z",
+ "ly_do": "Đính chính số đo ở TD-20261222-v2-41: 55/60 là theo nhãn của người soạn luật; người gán thứ hai cho 51/60 ⇒ số báo là 51–55/60. Thêm nhãn 2 vào mẫu và phép thử theo cả hai nhãn.",
+ "tep": [
+  "tests/test_goi_y_thiet_ke_tu_ten_20261223.py",
+  "tests/fixtures/ten_de_tai_that_20261223.json",
+  "config/phan_cong_cong_cu.json",
+  ".claude/agents/thiet-ke-nghien-cuu.md",
+  "runtime/manifests/agent_source_manifest.csv"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "432effaeeff6ffee6073af2d00d36610af6d7f0e"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

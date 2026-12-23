@@ -1,0 +1,141 @@
+{
+ "ghi_chu": "Suy thiết kế từ TÊN đề tài 23/12/2026: lớp gợi ý yếu luôn chờ chủ nhiệm xác nhận, loại hình ngoài chuỗi được gọi tên, từ khoá mạnh không khớp nhầm. Quy ước như config/dot_bien_dinh_ky.json.",
+ "dot_bien": [
+  {
+   "ma": "GYT-MO-HO",
+   "chot": "Gợi ý yếu từ tên luôn dựng cờ mơ hồ — máy không tự chốt thiết kế",
+   "tep": "tools/run_g1_auto.py",
+   "cu": "    if yeu:\n        ambiguous = True\n",
+   "moi": "    if yeu:\n        ambiguous = False\n",
+   "test": "tests/test_goi_y_thiet_ke_tu_ten_20261223.py::test_goi_y_yeu_luon_kem_co_mo_ho"
+  },
+  {
+   "ma": "GYT-DA-CHOT",
+   "chot": "Loại câu hỏi PI đã chốt thì lớp gợi ý yếu không đụng tới",
+   "tep": "tools/run_g1_auto.py",
+   "cu": "    if nhom_ap_dung is None and not loai_cau_hoi_da_chot and question_type == \"treatment\":",
+   "moi": "    if nhom_ap_dung is None and question_type == \"treatment\":",
+   "test": "tests/test_goi_y_thiet_ke_tu_ten_20261223.py::test_loai_cau_hoi_da_chot_thi_goi_y_yeu_khong_dung_toi"
+  },
+  {
+   "ma": "GYT-KHAI-ROI",
+   "chot": "Tên đã khai thiết kế thì lớp gợi ý yếu không ghi đè",
+   "tep": "tools/run_g1_auto.py",
+   "cu": "    if nhom_ap_dung is None and not loai_cau_hoi_da_chot and question_type == \"treatment\":",
+   "moi": "    if not loai_cau_hoi_da_chot and question_type == \"treatment\":",
+   "test": "tests/test_goi_y_thiet_ke_tu_ten_20261223.py::test_ten_khai_thiet_ke_khong_bi_goi_y_yeu_ghi_de"
+  },
+  {
+   "ma": "GYT-NGOAI-MO-HO",
+   "chot": "Loại hình ngoài chuỗi luôn dựng cờ mơ hồ, kể cả khi loại câu hỏi đã chốt",
+   "tep": "tools/run_g1_auto.py",
+   "cu": "    if ngoai:\n        ambiguous = True\n",
+   "moi": "    if ngoai:\n",
+   "test": "tests/test_goi_y_thiet_ke_tu_ten_20261223.py::test_loai_hinh_ngoai_chuoi_duoc_goi_ten"
+  },
+  {
+   "ma": "GYT-NGOAI-R6",
+   "chot": "Kiểm lệch tên–thiết kế vẫn nhắc loại hình ngoài chuỗi khi PI đã ghim mã",
+   "tep": "tools/run_g1_auto.py",
+   "cu": "        warns.append(f\"R6 {TTD.cau_ngoai_chuoi(ngoai)}\")",
+   "moi": "        pass",
+   "test": "tests/test_goi_y_thiet_ke_tu_ten_20261223.py::test_loai_hinh_ngoai_chuoi_duoc_goi_ten"
+  },
+  {
+   "ma": "GYT-GHIM-GIU",
+   "chot": "PI ghim thiết kế không làm mất cảnh báo ngoài chuỗi",
+   "tep": "tools/run_g1_auto.py",
+   "cu": "    d[\"goi_y_tu_ten\"] = None  # gợi ý yếu",
+   "moi": "    d[\"goi_y_tu_ten\"] = d[\"ngoai_chuoi\"] = None  # gợi ý yếu",
+   "test": "tests/test_goi_y_thiet_ke_tu_ten_20261223.py::test_pi_ghim_thi_het_mo_ho_nhung_van_giu_canh_bao_ngoai_chuoi"
+  },
+  {
+   "ma": "GYT-MOI-CHAN-DOAN",
+   "chot": "«mới chẩn đoán» nói về người bệnh, không khai nghiên cứu độ chính xác chẩn đoán",
+   "tep": "tools/run_g1_auto.py",
+   "cu": "        topic_lower = _CHAN_DOAN_KHONG_KHAI_RE.sub(\" \", unicodedata.normalize(\"NFC\", topic_lower))",
+   "moi": "        pass",
+   "test": "tests/test_goi_y_thiet_ke_tu_ten_20261223.py::test_tu_khoa_manh_khong_khop_nham"
+  },
+  {
+   "ma": "GYT-KHAO-SAT",
+   "chot": "Khảo sát định lượng về trải nghiệm không bị đề xuất thành định tính",
+   "tep": "tools/run_g1_auto.py",
+   "cu": "        if _KHAO_SAT_DINH_LUONG_RE.search(topic_lower) and not _kw_in(cu_the, topic_lower):",
+   "moi": "        if False:",
+   "test": "tests/test_goi_y_thiet_ke_tu_ten_20261223.py::test_tu_khoa_manh_khong_khop_nham"
+  },
+  {
+   "ma": "GYT-BAO-CAO-CA",
+   "chot": "Báo cáo ca kèm tổng quan y văn không phải tổng quan hệ thống",
+   "tep": "tools/run_g1_auto.py",
+   "cu": "    if nhom == \"sr\" and TTD.la_bao_cao_ca(topic_lower):",
+   "moi": "    if False:",
+   "test": "tests/test_goi_y_thiet_ke_tu_ten_20261223.py::test_goi_y_yeu_luon_kem_co_mo_ho"
+  },
+  {
+   "ma": "GYT-DAU-CUOI",
+   "chot": "Chuẩn hoá lối đặt dấu chỉ ở cuối âm tiết — «ngoài», «đoán» không bị đổi",
+   "tep": "tools/goi_y_thiet_ke.py",
+   "cu": "_DAU_CU_RE = re.compile(\"(?:\" + \"|\".join(_DAU_CU) + r\")(?!\\w)\")",
+   "moi": "_DAU_CU_RE = re.compile(\"(?:\" + \"|\".join(_DAU_CU) + r\")\")",
+   "test": "tests/test_goi_y_thiet_ke_tu_ten_20261223.py::test_chuan_hoa_chi_doi_dau_o_cuoi_am_tiet"
+  },
+  {
+   "ma": "GYT-G0-HUMAN-04",
+   "chot": "G0-HUMAN-04 chỉ in đề xuất khi loại câu hỏi chưa chốt",
+   "tep": "tools/g0_quality_gate.py",
+   "cu": "        + (\"\" if qtype_ok else _goi_y_loai_cau_hoi(checkpoint.get(\"topic\"))),",
+   "moi": "        + _goi_y_loai_cau_hoi(checkpoint.get(\"topic\")),",
+   "test": "tests/test_goi_y_thiet_ke_tu_ten_20261223.py::test_g0_in_de_xuat_chi_khi_chua_chot_loai_cau_hoi"
+  },
+  {
+   "ma": "GYT-G0-CO-IN",
+   "chot": "G0-HUMAN-04 thật sự in đề xuất khi loại câu hỏi còn trống",
+   "tep": "tools/g0_quality_gate.py",
+   "cu": "    return f\" {cau}\" if cau else \"\"\n\n\ndef evaluate_g0_quality(",
+   "moi": "    return \"\"\n\n\ndef evaluate_g0_quality(",
+   "test": "tests/test_goi_y_thiet_ke_tu_ten_20261223.py::test_g0_in_de_xuat_chi_khi_chua_chot_loai_cau_hoi"
+  },
+  {
+   "ma": "GYT-G1-NEU-GOI-Y",
+   "chot": "G1-AUTO-04 nêu gợi ý máy suy từ kiểu đặt tên",
+   "tep": "tools/g1_quality_gate.py",
+   "cu": "           if goi_y and ambiguous else \"\")",
+   "moi": "           if False else \"\")",
+   "test": "tests/test_goi_y_thiet_ke_tu_ten_20261223.py::test_g1_auto_04_neu_goi_y_va_loai_hinh_ngoai_chuoi"
+  },
+  {
+   "ma": "GYT-G1-NEU-NGOAI",
+   "chot": "G1-AUTO-04 nêu loại hình ngoài chuỗi kèm chuẩn báo cáo đúng",
+   "tep": "tools/g1_quality_gate.py",
+   "cu": "— chuẩn {ngoai.get('chuan')}\" if ngoai else \"\"),",
+   "moi": "— chuẩn {ngoai.get('chuan')}\" if False else \"\"),",
+   "test": "tests/test_goi_y_thiet_ke_tu_ten_20261223.py::test_g1_auto_04_neu_goi_y_va_loai_hinh_ngoai_chuoi"
+  },
+  {
+   "ma": "GYT-NGUOI-KHONG-NGOAI",
+   "chot": "Kỹ thuật phòng thí nghiệm trên mẫu của người bệnh không bị gọi là ngoài chuỗi",
+   "tep": "tools/goi_y_thiet_ke.py",
+   "cu": "    elif not _NGUOI.search(t) and not _THU_TINH.search(t):",
+   "moi": "    elif True:",
+   "test": "tests/test_goi_y_thiet_ke_tu_ten_20261223.py::test_nghien_cuu_tren_nguoi_va_tong_quan_khong_bi_goi_la_ngoai_chuoi"
+  },
+  {
+   "ma": "GYT-TONG-QUAN-DV",
+   "chot": "Tổng quan các nghiên cứu động vật vẫn là tổng quan, không phải nghiên cứu động vật",
+   "tep": "tools/goi_y_thiet_ke.py",
+   "cu": "    if _BAO_CAO_CA.search(t) or (_TONG_QUAN.search(t) and not _TRAC_LUONG.search(t)):\n        return None",
+   "moi": "    if _BAO_CAO_CA.search(t):\n        return None",
+   "test": "tests/test_goi_y_thiet_ke_tu_ten_20261223.py::test_nghien_cuu_tren_nguoi_va_tong_quan_khong_bi_goi_la_ngoai_chuoi"
+  },
+  {
+   "ma": "GYT-TEN-THAT",
+   "chot": "Độ đúng trên tên đề tài thật không tụt: tên nói kết quả điều trị không rơi về RCT",
+   "tep": "tools/goi_y_thiet_ke.py",
+   "cu": "    if _KET_QUA.search(t) or (dac_diem and _CAN_THIEP.search(t)):",
+   "moi": "    if False:",
+   "test": "tests/test_goi_y_thiet_ke_tu_ten_20261223.py::test_khong_tut_so_ten_that_suy_dung"
+  }
+ ]
+}

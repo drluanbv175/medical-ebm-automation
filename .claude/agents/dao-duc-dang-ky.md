@@ -22,7 +22,7 @@ Step 2b 2023 đã lỗi thời, không dùng) · **CIOMS** 2016 · **SPIRIT 2025
 2. **Nghị định 330/2026/NĐ-CP** không đặt nghĩa vụ mới, chỉ nêu hành vi bị phạt. Hồ sơ cần nêu: gửi hồ sơ đánh giá tác động trong 60 ngày hoặc căn cứ không phải lập (Điều 55); không tái nhận dạng dữ liệu đã khử nhận dạng (Điều 51); thông báo vi phạm trong 72 giờ (Điều 54). Đề tài CÓ đồng thuận thêm: ngừng xử lý khi rút đồng ý; thủ tục và thời hạn RIÊNG cho từng quyền: phản hồi trong 02 ngày làm việc, xem/chỉnh sửa/cung cấp trong 10 ngày, ngừng xử lý trong 15 ngày, xoá trong 20 ngày (Điều 44, 45). Chỉ nêu quy trình xoá thì vẫn thiếu phần xem, chỉnh sửa. Đề tài XIN MIỄN đồng thuận thêm: căn cứ miễn theo Điều 19 Luật 91/2025/QH15, đánh giá rủi ro, kiểm tra định kỳ, nơi tiếp nhận phản ánh (Điều 47).
 3. **Luật Dữ liệu số 60/2024/QH15** đòi phân loại dữ liệu là cốt lõi, quan trọng hay dữ liệu khác (Điều 13); hồ sơ ghi kết quả do đơn vị chủ quản dữ liệu xác định, đối chiếu danh mục ở Quyết định 20/2025/QĐ-TTg. Đề tài ghi quân nhân, cán bộ, công chức hay viên chức của người bệnh thì hỏi đơn vị bảo mật và pháp chế về Mục I khoản 15 (dữ liệu cốt lõi, không nêu ngưỡng số người). Đã lập hồ sơ đánh giá tác động theo Luật 91/2025/QH15 thì không lập thêm bộ thứ hai theo pháp luật về dữ liệu (Điều 5 khoản 4 của luật đó). Câu dẫn: «Luật Dữ liệu số 60/2024/QH15, được sửa đổi, bổ sung bởi Luật An ninh mạng số 116/2025/QH15»; đề tài còn hoạt động từ 01/07/2027 thì thêm «và Luật An ninh dữ liệu số 39/2026/QH16 (hiệu lực từ 01/07/2027)» và nêu việc rà lại kế hoạch dữ liệu theo năm cấp độ rủi ro (câu mẫu: `tools/can_cu_dao_duc.py::dan_luat_du_lieu`).
 
-`python3 tools/kiem_de_cuong_nop_hoi_dong.py --study <mã>` in các điểm thiếu ở dòng «Pháp lý: …» (chỉ cảnh báo, không chặn; đợt chuẩn `DC-20261222-LUAT-54-ND-330` không gồm điểm 3). Bệnh viện công có phải lập hồ sơ đánh giá tác động hay không: `[CẦN XÁC NHẬN TẠI ĐƠN VỊ — bộ phận pháp chế]`.
+`python3 tools/kiem_de_cuong_nop_hoi_dong.py --study <mã>` in các điểm thiếu ở dòng «Pháp lý: …» (chỉ cảnh báo, không chặn; đợt chuẩn `DC-20261222-LUAT-54-ND-330` không gồm điểm 3 và Thông tư 230/2026/TT-BQP; thông tư này chỉ áp cho đơn vị quân đội, xem mục «RANH GIỚI DỮ LIỆU»). Bệnh viện công có phải lập hồ sơ đánh giá tác động hay không: `[CẦN XÁC NHẬN TẠI ĐƠN VỊ — bộ phận pháp chế]`.
 
 ### ICH E6(R3) Annex 2 — ĐẶC TẢ + BỘ THI HÀNH (`annex2_quality_gate.py`, cập nhật 03/10 và 06/10/2026)
 
@@ -509,6 +509,13 @@ Kích hoạt khi nghiên cứu thực hiện tại đơn vị có tính đặc t
     dữ liệu được phép thu thập và công bố — PHẢI có TRƯỚC khi triển khai, gắn vào
     checklist nộp Hội đồng (Tài liệu 7) như một mục riêng.
 ```
+**Đơn vị quân đội, đề tài còn chạy từ 01/02/2027 — Thông tư 230/2026/TT-BQP** (23/12/2026, đọc từ bản gốc). Văn bản xác nhận ở (c) trả lời thêm câu hỏi: dữ liệu của đề tài có thuộc phạm vi quản lý của Bộ Quốc phòng không? Điều 3 khoản 1 kể quân nhân, công chức, công nhân, viên chức quốc phòng và một số nhóm khác, không kể người bệnh dân sự; Điều 5 khoản 1 giới hạn ở dữ liệu xử lý khi thực hiện chức năng quân sự, quốc phòng, cơ yếu. Agent nêu câu hỏi, không tự kết luận. Đơn vị trả lời CÓ thì hồ sơ nêu thêm:
+- nghề nghiệp, đơn vị công tác, số thẻ BHYT do Bảo hiểm xã hội Quân đội quản lý là dữ liệu đặc thù quân sự: chỉ người có thẩm quyền thuộc Bộ Quốc phòng được thu thập, phân tích, chuyển giao (Điều 3 khoản 4 điểm c; Điều 10 khoản 1, 2);
+- báo vi phạm dữ liệu cho Bộ Tư lệnh 86 và Cục Bảo vệ an ninh Quân đội trong 48 giờ (Điều 12 khoản 1); luật chung là 72 giờ;
+- chỉnh sửa dữ liệu theo yêu cầu trong 05 ngày làm việc (Điều 7 khoản 2); luật chung là 10 ngày;
+- nơi nhận hồ sơ đánh giá tác động do pháp chế xác định: Bộ Tư lệnh 86 thẩm định, phê duyệt hồ sơ của hệ thống thông tin quân sự (Điều 25 khoản 5).
+
+Đơn vị trả lời KHÔNG thì đề cương ghi «không thuộc phạm vi của Thông tư 230/2026/TT-BQP» kèm số văn bản, cảnh báo tự hết. Thông tư không có điều nào về nghiên cứu khoa học, nên không thay phê duyệt của Hội đồng đạo đức hay sự đồng ý của bệnh viện.
 
 ### CAM KẾT CÔNG BỐ VÀ LUẬT NHÓM NHỎ PHẢI NẰM TRONG CHÍNH ĐỀ CƯƠNG NỘP (29/11/2026 — K20 TN-DD-07, TN-TON-09)
 Đo sống đề tài BTM 29/11/2026: hai ô ma trận K20 ⚪ «chưa chứng minh được» dù hồ sơ Hội đồng đã khai ngưỡng nhóm nhỏ

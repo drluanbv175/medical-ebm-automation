@@ -1,0 +1,36 @@
+{
+ "ma": "TD-20261222-v2-41",
+ "phien_ban": 2,
+ "luc": "2026-12-22T23:19:12Z",
+ "ly_do": "Suy thiết kế từ TÊN đề tài: đo trên tên thật bản cũ đúng 20/60, nay 55/60 trên mẫu giữ riêng; loại hình ngoài chuỗi được gọi tên kèm chuẩn đúng; gợi ý luôn chờ chủ nhiệm xác nhận, không ghi study_meta. Kèm giờ chạy của các đích test mới.",
+ "tep": [
+  "tools/goi_y_thiet_ke.py",
+  "tools/run_g1_auto.py",
+  "tools/g0_quality_gate.py",
+  "tools/g1_quality_gate.py",
+  "tests/test_goi_y_thiet_ke_tu_ten_20261223.py",
+  "tests/fixtures/ten_de_tai_that_20261223.json",
+  "config/dot_bien/goi-y-thiet-ke-20261223.json",
+  "config/dot_bien_dinh_ky.json",
+  "config/dot_bien_thoi_gian.json",
+  "config/phan_cong_cong_cu.json",
+  "runtime/manifests/agent_source_manifest.csv",
+  ".claude/agents/thiet-ke-nghien-cuu.md",
+  ".claude/agents/cau-hoi-nghien-cuu.md"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "63a63a67957ed77673e1ee37b64b415df2e88e26"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "69214e121a99ed282e09e26b194eb61d20df26fa"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}
