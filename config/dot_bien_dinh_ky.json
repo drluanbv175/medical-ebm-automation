@@ -2613,8 +2613,8 @@
    "ma": "KC-ITS-SAP7-TUONG-TAC",
    "chot": "[ITS·SAP §7] dòng «Kiểm định tương tác» hỏi biến thể trước khi in khuôn",
    "tep": "tools/run_g4_auto.py",
-   "cu": "             f\"- **Kiểm định tương tác:** {BT.tuong_tac_sap7(hon_hop) or 'Mô hình với interaction term'}  \"),",
-   "moi": "             f\"- **Kiểm định tương tác:** {'Mô hình với interaction term'}  \"),",
+   "cu": "             f\"- **Kiểm định tương tác:** {BT.tuong_tac_sap7(hon_hop) or SPN.cau_sap7(design_code, cat_ngang_mo_ta)}  \"),",
+   "moi": "             f\"- **Kiểm định tương tác:** {SPN.cau_sap7(design_code, cat_ngang_mo_ta)}  \"),",
    "test": "tests/test_its_gia_lap_20261204.py"
   },
   {

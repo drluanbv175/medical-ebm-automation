@@ -1937,10 +1937,14 @@ def bien_dieu_chinh_tac_dong(n: "Nguon") -> List[str]:
     ds = list(dict.fromkeys(x for x in ds if x))
     if not ds:
         return []
-    tuong_tac = any(re.search(r"tương tác|interaction", f"{nh} {nd}", re.I)
-                    for nh, nd in muc_sap(n.sap_text).get(7, []))
-    return ["- Biến điều chỉnh tác động (phân nhóm tiền định" + (", đánh giá bằng số hạng tương tác" if tuong_tac
-                                                                  else "") + "): " + "; ".join(ds) + "."]
+    import so_sanh_phan_nhom as SPN  # noqa: PLC0415
+
+    # 23/12/2026: nói đúng phép SAP §7 định trước; «Không áp dụng» thì không nhận là có đánh giá tương tác
+    cach = next((SPN.phan_cach(nd) for nh, nd in muc_sap(n.sap_text).get(7, [])
+                 if re.search(r"tương tác|interaction|so sánh", str(nh), re.I)), None)
+    cau = {SPN.CACH_SO_HANG: ", đánh giá bằng số hạng tương tác",
+           SPN.CACH_SO_SANH: ", đánh giá bằng so sánh ước lượng giữa các phân nhóm"}.get(cach or "", "")
+    return [f"- Biến điều chỉnh tác động (phân nhóm tiền định{cau}): " + "; ".join(ds) + "."]
 
 
 def do_luong_nhu_nhau(n: "Nguon") -> List[str]:

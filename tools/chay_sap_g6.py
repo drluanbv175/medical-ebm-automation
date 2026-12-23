@@ -71,6 +71,7 @@ import bien_phai_sinh as BPS  # noqa: E402
 import gia_dinh_mo_hinh as GD  # noqa: E402 — G6-AUTO-15: chẩn đoán giả định mô hình chính theo SAP §5
 import hop_dong_sap as HD  # noqa: E402 — hợp đồng SAP máy đọc: `kiem` đọc HỢP ĐỒNG, không dò chữ SAP
 import nhom_nhieu_muc as NM  # noqa: E402 — biến mã số nhiều mức phải khai là phân loại hay là số
+import so_sanh_phan_nhom as SPN  # noqa: E402 — so sánh ước lượng giữa các phân nhóm theo SAP §7
 
 TEP_DAC_TA = "G6_DAC_TA_SAP.json"
 TEP_KQ_JSON, TEP_KQ_MD = "G6_SAP_ket_qua.json", "G6_SAP_ket_qua.md"
@@ -931,6 +932,9 @@ def kiem_dac_ta(d: Path, dt: dict, goc_so_cai: Path | None = None, xet_neo: bool
         loi_dss, canh_dss = kiem_da_so_sanh_sap(ds, hd_so)
         loi += loi_dss
         canh_bao += canh_dss
+        loi_pn, canh_pn = SPN.kiem_dac_ta(ds, hd_so)  # 23/12/2026: SAP §7 hứa so sánh giữa các phân nhóm
+        loi += loi_pn
+        canh_bao += canh_pn
         qt = quan_the_chinh_sap(hd_so)
         for pt in ds:
             if not qt or not isinstance(pt, dict) or not isinstance(pt.get("tham_so"), dict):
@@ -964,6 +968,7 @@ def kiem_dac_ta(d: Path, dt: dict, goc_so_cai: Path | None = None, xet_neo: bool
             "seed_sap": seed_sap_so(hd) if hd is not None else None,
             "moc_do_nhay_sap": moc_do_nhay_sap(hd) if hd is not None else None,
             "da_so_sanh_sap": dss_hop_dong(hd) if hd is not None else None,
+            "cach_phan_nhom_sap": SPN.cach_sap7(hd) if hd is not None else None,
             # 05/12/2026 (G6-AUTO-15): ô «Giả định» §5 + phương pháp biến cố hiếm §5 của hợp đồng — cách xử lý
             # SAP định trước khi giả định bị vi phạm
             "gia_dinh_sap": GD.sap_tu_hop_dong(hd) if hd is not None else None,
@@ -2926,6 +2931,8 @@ def lenh_chay(args) -> int:
     }
     # 05/12/2026 (G6-AUTO-16): p hiệu chỉnh theo SAP §8 + nhãn thăm dò — cổng tính lại bằng ĐÚNG khoi_da_so_sanh
     chi_muc["da_so_sanh"] = khoi_da_so_sanh(k.get("da_so_sanh_sap"), k["phan_tich"], ket, k.get("alpha_sap"))
+    # 23/12/2026 (G6-AUTO-05): so sánh ước lượng giữa các phân nhóm theo SAP §7 — cổng tính lại bằng ĐÚNG SPN.khoi
+    chi_muc["phan_nhom"] = SPN.khoi(k.get("cach_phan_nhom_sap"), k["phan_tich"], ket)
     # 05/12/2026 (G6-AUTO-15): giả định của MÔ HÌNH CHÍNH (chẩn đoán THẬT trong tóm tắt của lượt chính) phán theo cách
     # xử lý SAP §5 định trước — cổng tính lại bằng ĐÚNG GD.khoi_tu_sap từ cùng tệp tóm tắt + hợp đồng rồi so
     chi_muc["gia_dinh"] = GD.khoi_tu_sap(_doc_json(d / TEP_TOM_TAT_CHINH) or None, k.get("gia_dinh_sap"),
@@ -3358,6 +3365,7 @@ def md_chi_muc(cm: dict, hinh: str | None = None) -> str:
                  *(f"- **{x['id']}** ({x.get('sap_muc')}): {x.get('ly_do')}." for x in kc)]
     dong += md_quy_tac_cum(cm["phan_tich"])
     dong += md_so_voi_goc(cm["phan_tich"])
+    dong += SPN.md_khoi(cm.get("phan_nhom"), _so, _ktc, _p)
     dong += md_da_so_sanh(dss)
     dong += GD.md_gia_dinh(cm.get("gia_dinh"))
     cho = [x for x in cm["phan_tich"] if x["trang_thai"] == "CHUA_TU_DONG"]

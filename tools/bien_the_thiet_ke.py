@@ -925,8 +925,10 @@ BIEN_THE: Dict[str, Dict[str, Any]] = {
         # §7 khuôn in «Kiểm định tương tác: Mô hình với interaction term» — với đo lặp, số hạng nhóm × thời gian LÀ ước
         # lượng chính (§4), không phải phép kiểm điều chỉnh tác động; nhóm nhỏ thêm tương tác ba chiều chỉ thăm dò.
         "tuong_tac_sap7": ("Số hạng nhóm × thời gian là ước lượng CHÍNH (§4), không phải phép kiểm điều chỉnh tác "
-                           "động; nhóm nhỏ tiền định (nếu có) đánh giá bằng tương tác ba chiều nhóm × thời gian × đặc "
-                           "điểm, chỉ diễn giải thăm dò (cỡ mẫu cho tương tác ba chiều gấp bốn lần — Heo & Leon 2010)"),
+                           "động; nhóm nhỏ tiền định (nếu có) đánh giá bằng so sánh ước lượng nhóm × thời gian giữa "
+                           "các phân nhóm (tương tác ba chiều nhóm × thời gian × đặc điểm; kiểm định z cho hiệu của "
+                           "hai ước lượng độc lập, từ ba phân nhóm dùng Cochran Q), chỉ diễn giải thăm dò (cỡ mẫu cho "
+                           "tương tác ba chiều gấp bốn lần — Heo & Leon 2010)"),
         # danh mục hình (ve_bieu_do.DANH_MUC) theo mã chuỗi: luồng CONSORT theo nhóm (rct) / STROBE (thuần tập)
         "thiet_ke_hinh": {"theo_ma_chuoi": {"rct": "do_lap", "cohort": "do_lap_thuan_tap"}},
         "hinh_2_g10": ("Biểu đồ trung bình kết cục theo từng thời điểm đo ở mỗi nhóm, kèm KTC 95%",
@@ -2324,7 +2326,9 @@ BIEN_THE["factorial_rct"] = {
     "tuong_tac_sap7": ("Tương tác A × B định trước giữa hai can thiệp: ước lượng trên thang cộng (hiệu số trung bình) "
                        "kèm KTC 95% cho kết cục chính dù không có ý nghĩa thống kê (CONSORT giai thừa 2023 mục 17a); "
                        "cỡ mẫu không đủ lực phát hiện tương tác nên kết quả tương tác chỉ mang tính thăm dò và không "
-                       "dùng để chọn cách phân tích"),
+                       "dùng để chọn cách phân tích. Nhóm nhỏ tiền định (nếu có): so sánh ước lượng của từng "
+                       "yếu tố giữa các phân nhóm (kiểm định z cho hiệu của hai ước lượng độc lập, từ ba phân nhóm "
+                       "dùng Cochran Q), chỉ diễn giải thăm dò"),
     "sap_g4": {
         "quan_the": ("Mọi người được ngẫu nhiên hoá vào một trong bốn nhóm điều trị, phân tích theo nhóm được phân bổ "
                      "(ITT) với kết cục chính, giá trị nền và hiệp biến định trước đo được; người thiếu kết cục báo ở "

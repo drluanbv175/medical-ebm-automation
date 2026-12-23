@@ -1625,7 +1625,55 @@ def dung_phan_nhom_g6(out_dir: Path) -> Optional[list[str]]:
     khac = dung_ket_cuc_phu_g6(out_dir, vai="nhom_con", chon=lambda pt: not _la_phan_nhom_gop(pt), ten_loai="phân nhóm",
                                tieu_de_khoi=tieu_de)
     tat_ca = [*(dong or []), *((khac or [])[2:] if dong else khac or [])]
-    return ["**§3b Phân nhóm tiền định (SAP):**  ", *tat_ca] if tat_ca else None
+    return ["**§3b Phân nhóm tiền định (SAP):**  ", *tat_ca, *khoi_so_sanh_phan_nhom_g7(out_dir)] if tat_ca else None
+
+
+def khoi_so_sanh_phan_nhom_g7(out_dir: Path) -> list[str]:
+    """§3c So sánh ước lượng GIỮA các phân nhóm — chép khối `phan_nhom` của chỉ mục G6 (23/12/2026, SAP §7). Bản thảo từng
+    chỉ đặt hai ước lượng nam/nữ cạnh nhau: người đọc tự suy ra khác biệt từ hai giá trị p riêng, trái STROBE 12b và
+    CONSORT 2025. Mỗi phép so sánh một đoạn: ước lượng từng phân nhóm, tỷ số hoặc hiệu giữa hai phân nhóm kèm KTC 95%,
+    một p tương tác, diễn giải thăm dò. SAP không định trước ⇒ rỗng; không so được vì dữ liệu ⇒ nói rõ lý do."""
+    import so_sanh_phan_nhom as SPN  # noqa: PLC0415
+
+    out_dir = Path(out_dir)
+    cm = G7Q._read_json(out_dir / TEP_SAP_KET_QUA_G6)
+    kh = cm.get("phan_nhom") if isinstance(cm, dict) and isinstance(cm.get("phan_nhom"), dict) else {}
+    if not (kh.get("so_sanh") or kh.get("khong_so")):
+        return []
+    dau = ["", f"**§3c {SPN.TIEU_DE_BAN_THAO} (SAP §7):**  "]
+    khoa = G7Q._read_json(out_dir / "DATA_LOCK_manifest.json")
+    sha_khoa, sha_cm = (str((x or {}).get("sha256") or "").strip().lower() for x in (khoa, cm.get("du_lieu_khoa")))
+    if khoa.get("status") != "LOCKED_FOR_ANALYSIS" or not sha_cm or sha_cm != sha_khoa:
+        return [*dau, f"[CẦN KẾT QUẢ THẬT — {TEP_SAP_KET_QUA_G6} không chạy trên bản khoá hiện hành — không chép phép so "
+                      "sánh giữa các phân nhóm]  "]
+    nguyen_van = json.dumps(kh, ensure_ascii=False)
+    ra: list[str] = []
+    for s in kh.get("so_sanh") or []:
+        ten = [_mot_dong(m["ten"], 80) for m in s["muc"]]
+        so = [f"{_le_g6(m['uoc_luong'])} (95% CI {_ci_le_g6(m['ci_95'])})" for m in s["muc"]]
+        if "kieu" in s:
+            giua = (f"{'tỷ số' if s['kieu'] == 'ty_so' else 'hiệu'} giữa hai phân nhóm",
+                    f"{_le_g6(s['uoc_luong'])} (95% CI {_ci_le_g6(s['ci_95'])})")
+        else:
+            giua = (f"Cochran Q với {s['df']} bậc tự do", _le_g6(s["q"], 2))
+        lech = kiem_so_trich_g6(" ".join([*so, giua[1]]), nguyen_van)  # số trong tên phân nhóm («≥ 60 tuổi») không xét
+        tung = [f"{x} ở phân nhóm {t}" for x, t in zip(so, ten)]
+        cau = (f"{s['thuoc_do']} {s['mo_hinh'][:1].lower() + s['mo_hinh'][1:]} {', '.join(tung[:-1])} và {tung[-1]}; "
+               f"{giua[0]}{f' ({ten[1]} so với {ten[0]})' if 'kieu' in s else ''} {giua[1]}")
+        nhan = f"Theo `{s['bien']}`" + (f", {_mot_dong(s['cap'], 80)}" if s.get("cap") else "")
+        if lech:
+            ra.append(f"{nhan}: [CẦN THỐNG KÊ VIÊN — tự kiểm: số không có nguyên văn trong {TEP_SAP_KET_QUA_G6}: "
+                      f"{', '.join(lech[:6])}]  ")
+            continue
+        cum = (" Các phân nhóm có chung cụm nên hai ước lượng không hoàn toàn độc lập, phép so sánh chỉ gần đúng."
+               if s.get("chung_cum") else "")
+        dien_giai = SPN.cau_dien_giai(s, (cm.get("da_so_sanh") or {}).get("alpha"))
+        ra += [f"{nhan}: {hien_so_g6(cau)}, p tương tác {SPN.chu_p(s['p'])} {NHAN_DOI_CHIEU_G6}. "
+               f"{dien_giai[:1].upper() + dien_giai[1:]}.{cum}  ", ""]
+    for x in kh.get("khong_so") or []:
+        theo = f" theo `{x['bien']}`" if x.get("bien") else ""
+        ra.append(f"Không so sánh được ước lượng giữa các phân nhóm{theo}: {_mot_dong(x.get('ly_do'), 260)}.  ")
+    return [*dau, *ra]
 
 
 def dung_mo_ta_g6(out_dir: Path) -> Optional[list[str]]:
@@ -6352,6 +6400,7 @@ def khung_theo_thiet_ke_g7(design_code: str, ket_cuc_phu_g1: Optional[list],
         cau_dn = (f"Phân tích độ nhạy định trước trong SAP đã khoá: {dn}. "
                   if dn and sap_lock_text.startswith("kế hoạch phân tích thống kê (SAP) đã khoá")
                   else f"Phân tích độ nhạy: {dn or '[CẦN — từ SAP]'}. ")
+        cau_dn += sap.get("phan_nhom") or ""
         # 08/12/2026 (việc 3, K18 TREND 2004 mục 10): quần thể và đơn vị phân tích đã khoá ở SAP §1 (chỉ khi câu SAP nêu
         # đơn vị phân tích — `hop_dong_sap.tom_tat_g7`)
         qt = sap.get("quan_the")
@@ -6394,8 +6443,15 @@ def _sap_tom_tat(out_dir: Path, study: str) -> dict:
     pháp và hiệu chỉnh cụm, §5 mô hình gộp, §13/§15 của RCT. Hợp đồng không hợp lệ ⇒ {} (các ô giữ nguyên chờ, cổng chặn
     với lỗi hợp đồng)."""
     import hop_dong_sap as HD  # noqa: PLC0415
+    import so_sanh_phan_nhom as SPN  # noqa: PLC0415
 
-    return HD.tom_tat_g7(_hop_dong_sap(out_dir, study))
+    hd = _hop_dong_sap(out_dir, study)
+    ra = HD.tom_tat_g7(hd)
+    # 23/12/2026 (STROBE 12b, CONSORT 2025 mục 21d): phân nhóm định trước và phép so sánh giữa các phân nhóm (SAP §7).
+    # Chỉ mục G6 ghi KHONG_CO_PHAN_NHOM ⇒ phân nhóm chỉ mô tả (tỷ lệ, chẩn đoán…), không viết là có kiểm định tương tác
+    kh = (G7Q._read_json(Path(out_dir) / TEP_SAP_KET_QUA_G6) or {}).get("phan_nhom")
+    cau = SPN.cau_phuong_phap(hd, (kh or {}).get("trang_thai") != "KHONG_CO_PHAN_NHOM") if hd else ""
+    return ra | ({"phan_nhom": cau} if cau else {})
 
 
 _KHUNG_SO_SANH = {"superiority": "vượt trội", "non_inferiority": "không kém", "non-inferiority": "không kém",

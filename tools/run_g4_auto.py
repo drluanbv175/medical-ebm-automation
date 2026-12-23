@@ -36,6 +36,7 @@ import hop_dong_sap as HD  # noqa: E402  (hợp đồng SAP máy đọc — 23/1
 import pls_sem as PLS  # noqa: E402  (khối PLS-SEM của §4 — 23/11/2026)
 import quet_dien_sai_kieu as QDSK  # noqa: E402  (quy ước số tiếng Việt — K11 nhóm nghìn, 23/11/2026)
 import skill_standards as S  # noqa: E402  (đặc tả thiết kế khoá ở G1, chuẩn báo cáo theo thiết kế)
+import so_sanh_phan_nhom as SPN  # noqa: E402  (câu SAP §7: phép so sánh phân nhóm G6 chạy được — 23/12/2026)
 import ten_de_tai as TDT  # noqa: E402  (tên đề tài chính thức — 15/11/2026)
 import vn_prose_style as _VNSTYLE  # noqa: E402  (chuẩn hoá văn phong artifact)
 
@@ -633,8 +634,9 @@ def generate(study, topic, design_code, design_primary, reporting_std,
     # THÊM 16/11/2026 (giả lập trọn vòng 8 thiết kế): cắt ngang MÔ TẢ (G3 «descriptive…» hoặc cỡ mẫu theo độ chính xác
     # của tỷ lệ, không thước đo hiệu ứng) — phân tích chính là ƯỚC LƯỢNG TỶ LỆ + KTC, không phải hồi quy. Khuôn cũ in
     # «Hồi quy logistic/tuyến tính» ⇒ G6 sinh script logistic trái mục tiêu đã chốt và G6-AUTO-09 không đối chiếu được.
-    if design_code == "cross_sectional" and (str(hypothesis_type or "").lower().startswith("descriptive")
-                                             or (g3.get("precision") and not effect_type)):
+    cat_ngang_mo_ta = design_code == "cross_sectional" and (
+        str(hypothesis_type or "").lower().startswith("descriptive") or bool(g3.get("precision") and not effect_type))
+    if cat_ngang_mo_ta:
         main_method = "Ước lượng tỷ lệ + KTC 95% (Wilson); tỷ lệ theo phân nhóm tiền định ở §7"
 
     # 04/12/2026 (kịch bản trọn vòng cohort_its): biến thể có phân tích chính RIÊNG (chuỗi thời gian ngắt quãng ⇒ hồi
@@ -924,7 +926,9 @@ def generate(study, topic, design_code, design_primary, reporting_std,
             "- **Nhóm nhỏ tiền định:** [CẦN BÁC SĨ — phải ghi TRƯỚC khi xem dữ liệu]  ",
             ("- **So sánh nhóm:** mô hình PLS-SEM riêng từng nhóm, mô tả hệ số đường dẫn kèm KTC (thăm dò — không kiểm "
              "định khác biệt giữa nhóm)  " if pls_sem else
-             f"- **Kiểm định tương tác:** {BT.tuong_tac_sap7(hon_hop) or 'Mô hình với interaction term'}  "),
+             # 23/12/2026: khuôn từng hứa «Mô hình với interaction term» cho mọi thiết kế, G6 không chạy mô hình nào như
+             # vậy ⇒ chỉ hứa phép so sánh ước lượng mà `so_sanh_phan_nhom.khoi` chạy, hoặc «Không áp dụng»
+             f"- **Kiểm định tương tác:** {BT.tuong_tac_sap7(hon_hop) or SPN.cau_sap7(design_code, cat_ngang_mo_ta)}  "),
             "- **Cảnh báo:** Phân tích nhóm nhỏ chỉ diễn giải thăm dò  ",
             "",
             "### §8 ĐA SO SÁNH",

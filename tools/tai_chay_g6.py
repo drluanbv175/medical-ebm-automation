@@ -306,6 +306,10 @@ def doi_chieu_luot(d_goc: Path, d_moi: Path, cm_goc: dict, cm_moi: dict | None) 
     for ten in ("da_so_sanh", "gia_dinh"):  # khối chỉ mục tính từ tóm tắt — tái chạy phải ra cùng khối
         if (cm_goc.get(ten) is not None or (cm_moi or {}).get(ten) is not None) and cm_moi is not None:
             khoi[ten] = doi_chieu(cm_goc.get(ten), cm_moi.get(ten))
+    # 23/12/2026: so sánh giữa các phân nhóm — chỉ mục lập trước khi có khối này thì G6-AUTO-05 đòi chạy lại, không tính
+    # là lệch của phép tái chạy
+    if isinstance(cm_goc.get("phan_nhom"), dict) and cm_moi is not None:
+        khoi["phan_nhom"] = doi_chieu(cm_goc["phan_nhom"], cm_moi.get("phan_nhom"))
     if any(m["trang_thai"] == "LECH" for m in ket) or any(k["so_lech"] for k in khoi.values()):
         tong = "LECH"
     elif not ket or any(m["trang_thai"] == "KHONG_DO_DUOC" for m in ket):

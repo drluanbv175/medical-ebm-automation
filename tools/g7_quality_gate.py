@@ -59,6 +59,7 @@ import sys
 # Windows: stdout mặc định cp1252 giết print() tiếng Việt — ép UTF-8 (chốt BH55/R4)
 import sys as _sys_r4
 import unicodedata
+from collections import Counter
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, List, Mapping, Optional, Sequence
@@ -1045,11 +1046,43 @@ def doi_chieu_phan_tich_khac_g6(out_dir: Path, manuscript_text: str) -> Optional
         "status": "PASS", "evidence": du}
 
 
+def doi_chieu_so_sanh_phan_nhom_g6(out_dir: Path, manuscript_text: str) -> Optional[Dict[str, str]]:
+    """{status, evidence} — phép so sánh ước lượng GIỮA các phân nhóm (SAP §7) của G6 có ở mục Kết quả, đúng p tương tác
+    (23/12/2026). Hai ước lượng nam/nữ đặt cạnh nhau mà thiếu phép so sánh ⇒ người đọc suy khác biệt từ hai giá trị p
+    riêng (STROBE 12b, CONSORT 2025) ⇒ CHẶN. Phân nhóm G6 không so được vì dữ liệu ⇒ bản thảo phải nói ra. Chỉ mục
+    không có phép so sánh nào ⇒ None."""
+    import so_sanh_phan_nhom as SPN  # noqa: PLC0415
+
+    kh = _read_json(Path(out_dir) / TEP_SAP_KET_QUA_G6).get("phan_nhom")
+    if not isinstance(kh, dict) or not (kh.get("so_sanh") or kh.get("khong_so")):
+        return None
+    kq = _section(manuscript_text or "", "III. KẾT QUẢ", "IV. BÀN LUẬN")
+    m = re.search(rf"^\*\*[^*\n]*{SPN.TIEU_DE_BAN_THAO}[^*\n]*\*\*[^\n]*\n(.*?)(?=^\*\*|^---|^##\s|\Z)", kq,
+                  re.MULTILINE | re.DOTALL)
+    if m is None:
+        return {"status": "BLOCK", "evidence": "G6 đã so sánh ước lượng giữa các phân nhóm (SAP §7) mà mục Kết quả "
+                                               f"không có khối «{SPN.TIEU_DE_BAN_THAO}»"}
+    can = Counter(SPN.chu_p(s["p"]) for s in kh.get("so_sanh") or [])
+    co = Counter(re.findall(r"p tương tác ((?:=|<) \d,\d{3})", m.group(1)))
+    loi = ([f"p tương tác bản thảo {sorted(co.elements())} ≠ chỉ mục G6 {sorted(can.elements())}"] if co != can
+           else [])
+    n_ko = len(kh.get("khong_so") or [])
+    n_noi = len(re.findall(r"^Không so sánh được ước lượng", m.group(1), re.MULTILINE))
+    if n_noi < n_ko:
+        loi.append(f"{n_ko} họ phân nhóm G6 không so sánh được, bản thảo mới nói {n_noi}")
+    if loi:
+        return {"status": "BLOCK", "evidence": "so sánh giữa các phân nhóm SAP §7: " + "; ".join(loi)}
+    return {"status": "PASS", "evidence": f"so sánh giữa các phân nhóm SAP §7: {sum(can.values())} p tương tác khớp "
+                                          "chỉ mục G6" + (f", {n_ko} họ không so được đã nêu lý do" if n_ko else "")}
+
+
 def doi_chieu_phan_tich_sap_g6(out_dir: Path, manuscript_text: str) -> Optional[Dict[str, str]]:
-    """G7-AUTO-08 trọn vẹn: độ nhạy ở §5 (`doi_chieu_do_nhay_g6`) và các vai còn lại (`doi_chieu_phan_tich_khac_g6`) —
-    lấy trạng thái XẤU hơn, giữ cả hai bằng chứng. Cả hai không áp dụng ⇒ None."""
+    """G7-AUTO-08 trọn vẹn: độ nhạy ở §5 (`doi_chieu_do_nhay_g6`), các vai còn lại (`doi_chieu_phan_tich_khac_g6`) và
+    phép so sánh giữa các phân nhóm (`doi_chieu_so_sanh_phan_nhom_g6`) — lấy trạng thái XẤU nhất, giữ mọi bằng chứng.
+    Tất cả không áp dụng ⇒ None."""
     return gop_xau_nhat(doi_chieu_do_nhay_g6(out_dir, manuscript_text),
-                        doi_chieu_phan_tich_khac_g6(out_dir, manuscript_text))
+                        doi_chieu_phan_tich_khac_g6(out_dir, manuscript_text),
+                        doi_chieu_so_sanh_phan_nhom_g6(out_dir, manuscript_text))
 
 
 def doi_chieu_o_nho(out_dir: Path, study: str, manuscript_text: str) -> Optional[Dict[str, str]]:

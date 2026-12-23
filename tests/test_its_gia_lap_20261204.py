@@ -345,7 +345,7 @@ def _yt(ma: str, ten: str):
 
 
 def test_sap7_its_khong_cam_ket_kiem_dinh_tuong_tac():
-    """Một chuỗi tổng hợp không có số hạng tương tác để kiểm — SAP §7 khuôn («Mô hình với interaction term») là cam kết
+    """Một chuỗi tổng hợp không có số hạng tương tác để kiểm — SAP §7 khuôn (so sánh giữa các phân nhóm) là cam kết
     không thực hiện được và bật điều kiện STROBE 7 «biến điều chỉnh tác động» ở đề cương nộp."""
     dong = BTTK.tuong_tac_sap7(_meta_its())
     assert dong and dong.startswith("Không áp dụng")
@@ -354,8 +354,8 @@ def test_sap7_its_khong_cam_ket_kiem_dinh_tuong_tac():
 
     nguon = [d.strip() for d in inspect.getsource(G4.generate).splitlines()
              if "Kiểm định tương tác" in d and not d.strip().startswith("#")]
-    # dòng khuôn chung (không phải nhánh gộp/PLS-SEM) phải hỏi biến thể trước khi in «interaction term»
-    assert any("BT.tuong_tac_sap7(hon_hop)" in d and "interaction term" in d for d in nguon), nguon
+    # dòng khuôn chung (không phải nhánh gộp/PLS-SEM) phải hỏi biến thể trước khi in câu so sánh phân nhóm
+    assert any("BT.tuong_tac_sap7(hon_hop) or SPN.cau_sap7(" in d for d in nguon), nguon
 
 
 def test_dieu_kien_strobe7_khong_bat_tu_cau_phu_dinh_cua_its():
