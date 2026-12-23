@@ -246,7 +246,7 @@
    "chot": "[quy tắc SAP 23/12] chốt so ngưỡng không nằm trên đường kiểm thật",
    "tep": "tools/chay_sap_g6.py",
    "cu": "        loi += kiem_nguong_sap(ds, hd_so)\n",
-   "moi": "",
+   "moi": "        pass\n",
    "test": "tests/test_quy_tac_sap_20261223.py::test_lenh_kiem_goi_chot_nguong"
   },
   {
