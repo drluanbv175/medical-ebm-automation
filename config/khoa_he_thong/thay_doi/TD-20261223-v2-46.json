@@ -1,0 +1,21 @@
+{
+ "ma": "TD-20261223-v2-46",
+ "phien_ban": 2,
+ "luc": "2026-12-23T02:57:28Z",
+ "ly_do": "Tên bảng khung đọc từ hợp đồng SAP không còn mang dấu đậm lẻ, nên đề cương thống nhất in đúng chữ. Không đổi luật của cổng.",
+ "tep": [
+  "tools/hop_dong_sap.py",
+  "tests/test_hop_dong_sap_20261123.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "180d414e"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

@@ -1,0 +1,22 @@
+{
+ "ma": "TD-20261223-v2-47",
+ "phien_ban": 2,
+ "luc": "2026-12-23T02:57:28Z",
+ "ly_do": "Bộ xuất Word lấy ô theo từng hàng thay vì duyệt lại cả bảng cho mỗi ô: bảng khoảng 1.500 ô từ hơn 40 giây còn dưới 5 giây, nội dung tệp Word giữ nguyên từng byte.",
+ "tep": [
+  "tools/md2docx_vn.py",
+  "tests/test_cot_bang_de_cuong_20261222.py",
+  "config/dot_bien/cot-bang-de-cuong-20261222.json"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "58e38b55"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}
