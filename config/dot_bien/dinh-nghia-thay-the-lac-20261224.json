@@ -1,0 +1,61 @@
+{
+  "ghi_chu": "24/12/2026 — định nghĩa thay thế lạc khái niệm (MT-16): khái niệm không trùng dòng được thay thì G3 báo lỗi, SAP không chép, G6 dừng; bản cũ lấy kết cục chính làm mặc định nên phơi nhiễm thay thế bị đem làm kết cục mà vẫn ghi «đã chạy».",
+  "dot_bien": [
+    {
+      "ma": "DNTT-GAN-KET-CUC-CHINH",
+      "chot": "[Định nghĩa thay thế] Khái niệm lạc không được gán cho kết cục chính",
+      "tep": "tools/dinh_nghia_thay_the.py",
+      "cu": "        if not dich:\n            lac.append(r)\n            continue\n",
+      "moi": "        dich = dich or next((x for x in chinh if x.get(\"vai_tro\") == \"ket_cuc_chinh\"), None)\n        if not dich:\n            lac.append(r)\n            continue\n",
+      "test": "tests/test_dinh_nghia_thay_the_lac_20261224.py"
+    },
+    {
+      "ma": "DNTT-BO-AM-THAM",
+      "chot": "[Định nghĩa thay thế] Dòng lạc không được bỏ im lặng",
+      "tep": "tools/dinh_nghia_thay_the.py",
+      "cu": "            lac.append(r)\n            continue\n",
+      "moi": "            continue\n",
+      "test": "tests/test_dinh_nghia_thay_the_lac_20261224.py"
+    },
+    {
+      "ma": "DNTT-G6-KHONG-DUNG",
+      "chot": "[Định nghĩa thay thế] SAP/G6 dừng khi còn dòng lạc",
+      "tep": "tools/dinh_nghia_thay_the.py",
+      "cu": "    if lac:\n        raise KhaiNiemLac(",
+      "moi": "    if False:\n        raise KhaiNiemLac(",
+      "test": "tests/test_dinh_nghia_thay_the_lac_20261224.py"
+    },
+    {
+      "ma": "DNTT-KET-CUC-PHU",
+      "chot": "[Định nghĩa thay thế] Trùng kết cục phụ thì nói rõ vai chưa được hỗ trợ",
+      "tep": "tools/dinh_nghia_thay_the.py",
+      "cu": "        if khac:\n",
+      "moi": "        if False:\n",
+      "test": "tests/test_dinh_nghia_thay_the_lac_20261224.py"
+    },
+    {
+      "ma": "DNTT-MT16-TAT",
+      "chot": "[Định nghĩa thay thế] G3 gọi luật MT-16",
+      "tep": "tools/ma_tran_muc_tieu_bien.py",
+      "cu": "    vd += _mt16(dong)         # MT-16",
+      "moi": "    vd += []                  # MT-16",
+      "test": "tests/test_dinh_nghia_thay_the_lac_20261224.py"
+    },
+    {
+      "ma": "DNTT-MT16-CANH-BAO",
+      "chot": "[Định nghĩa thay thế] MT-16 là lỗi chặn, không phải cảnh báo",
+      "tep": "tools/ma_tran_muc_tieu_bien.py",
+      "cu": "_van_de(\"MT-16\", \"loi\", x)",
+      "moi": "_van_de(\"MT-16\", \"canh_bao\", x)",
+      "test": "tests/test_dinh_nghia_thay_the_lac_20261224.py"
+    },
+    {
+      "ma": "DNTT-MT16-BAO-HAI-LAN",
+      "chot": "[Định nghĩa thay thế] Khái niệm còn [CẦN…] chỉ báo MT-02",
+      "tep": "tools/ma_tran_muc_tieu_bien.py",
+      "cu": "          or not (_trong(r.get(\"khai_niem\")) or _trong(r.get(\"bien\")))]",
+      "moi": "          or True]",
+      "test": "tests/test_dinh_nghia_thay_the_lac_20261224.py"
+    }
+  ]
+}

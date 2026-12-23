@@ -210,6 +210,7 @@
   "tests/test_dieu_khoan_toan_van_api_20261215.py": 1.0,
   "tests/test_dieu_phoi_thong_nhat_g0g10_20261004.py": 2.2,
   "tests/test_dinh_danh_dong_trich_dan_20261215.py": 1.0,
+  "tests/test_dinh_nghia_thay_the_lac_20261224.py": 2.9,
   "tests/test_do_lap_g6_20261206.py": 4.0,
   "tests/test_doc_bai_nhu_phan_bien_20261224.py::test_ban_nop_giu_cau_doi_chieu_o_phan_chinh": 4.0,
   "tests/test_doc_bai_nhu_phan_bien_20261224.py::test_ban_nop_khong_doi_khoang_tu_phan_vi_thanh_trich_dan": 4.0,

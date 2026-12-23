@@ -4943,6 +4943,13 @@ def _ca_bat_cheo(gc: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, Any]
     bs["ma_tran"] = _thay_ma_tran(bs["ma_tran"], "nsaid_30ngay", (
         "1", "Dùng NSAID trong cửa sổ 30 ngày", "phoi_nhiem", "nsaid_30ngay", "nhi_phan", "PN1",
         "Hồ sơ kê đơn bao phủ cửa sổ 30 ngày (cùng phiếu cho 3 cửa sổ)", "§4"))
+    # 23/12/2026: định nghĩa thay thế phải mang CÙNG khái niệm với dòng phơi nhiễm vừa đổi tên. Trước bản vá dòng này
+    # giữ tên khái niệm của kịch bản gốc ⇒ `dinh_nghia_thay_the` không khớp dòng nào, rơi về mặc định «thay cho kết
+    # cục chính»: G6 lấy số ngày dùng NSAID (0–30) làm KẾT CỤC của logistic có điều kiện mà vẫn ghi «đã chạy».
+    bs["ma_tran"] = _thay_ma_tran(bs["ma_tran"], "so_ngay_nsaid_30", (
+        "1", "Dùng NSAID trong cửa sổ 30 ngày", "dinh_nghia_thay_the", "so_ngay_nsaid_30", "lien_tuc", "PN2",
+        "Số ngày dùng NSAID trong cửa sổ 30 ngày ở thang liên tục, hiệu ứng trên mỗi 1 SD — thang đo gốc thay cho "
+        "«có dùng» (Altman & Royston 2006, PMID 16675816)", "§9"))
     bs["ma_tran"] = _thay_ma_tran(bs["ma_tran"], "chong_dong", (
         "1", "Thuốc chống đông dùng trong cửa sổ (đổi theo cửa sổ)", "hiep_bien", "chong_dong", "nhi_phan", "PN2",
         "Hồ sơ kê đơn và bệnh án", "§5"))
