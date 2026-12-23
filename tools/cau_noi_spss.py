@@ -2118,11 +2118,25 @@ def them_loc(study: str, man: dict, gate: str) -> dict:
     return man2
 
 
+def bien_phan_loai_mh(dt: dict) -> dict:
+    """{cột: {tham_chieu, muc, ten}} mọi biến phân loại của mô hình: hiệp biến và (23/12/2026) biến nhóm phân loại —
+    một chỗ cho cả hai cầu nối SPSS và R."""
+    nhom = {dt["group"]: dt["nhom_phan_loai"]} if dt.get("group") and dt.get("nhom_phan_loai") else {}
+    return {**nhom, **(dt.get("hiep_bien_phan_loai") or {})}
+
+
+def nhom_mo_hinh(dt: dict) -> list[str]:
+    """Cột của nhóm trong mô hình (tên cột nguồn): các biến giả khi nhóm là phân loại, còn lại chính nó."""
+    if not dt.get("group"):
+        return []
+    return list((dt.get("nhom_phan_loai") or {}).get("ten") or [dt["group"]])
+
+
 def them_bien_gia(man: dict, dt: dict) -> dict:
-    """F2 (14/11/2026): biến giả TƯỜNG MINH cho hiệp biến phân loại (dt["hiep_bien_phan_loai"] từ tóm tắt Python) ⇒
+    """F2 (14/11/2026): biến giả TƯỜNG MINH cho nhóm và hiệp biến phân loại (`bien_phan_loai_mh`, từ tóm tắt Python) ⇒
     manifest mở rộng (biến giả như biến số trong .sav) + khoá `khoi_bien_gia` = cú pháp COMPUTE chèn sau GET FILE (sau
     khối biến phái sinh — biến phái sinh cũng có thể là biến phân loại). Biến giả thiếu khi biến gốc thiếu."""
-    bg = dt.get("hiep_bien_phan_loai") or {}
+    bg = bien_phan_loai_mh(dt)
     if not bg:
         return man
     bien = {b["cot"]: b for b in man["bien"]}
@@ -2132,9 +2146,9 @@ def them_bien_gia(man: dict, dt: dict) -> dict:
     for c, v in bg.items():
         b = bien.get(c)
         if b is None:
-            raise TuChoi(f"hiệp biến phân loại «{c}» không có trong .sav")
+            raise TuChoi(f"biến phân loại «{c}» không có trong .sav")
         if not b["so"]:
-            raise TuChoi(f"hiệp biến phân loại «{c}» là biến CHUỖI trong .sav — cần mã số")
+            raise TuChoi(f"biến phân loại «{c}» là biến CHUỖI trong .sav — cần mã số")
         for muc, t in zip(v["muc"], v["ten"]):
             if not ten_hop_le(t) or t.upper() in co:
                 raise TuChoi(f"biến giả «{t}» không hợp lệ hoặc trùng tên biến đã có trong .sav")
@@ -2207,7 +2221,11 @@ def dac_ta(args) -> dict:
     # 23/12/2026: cách tính Cox SAP định trước — SPSS/R tính lại ĐÚNG cách đó. Mô hình chung: các mức nhóm lấy từ kết
     # quả Python (cùng tập ca) để biết HR nào của COXREG là cặp nào.
     dt["trung_thoi_diem"], dt["cox_nhieu_nhanh"] = tom.get("trung_thoi_diem"), tom.get("cox_nhieu_nhanh")
-    if dt["cox_nhieu_nhanh"]:
+    # 23/12/2026: nhóm từ ba mức khai phân loại ⇒ cùng biến giả với Python, Cox báo từng cặp
+    cung_nhom = dt["group"] == tom.get("group")
+    dt["kieu_nhom"] = tom.get("kieu_nhom") if cung_nhom else None
+    dt["nhom_phan_loai"] = tom.get("nhom_phan_loai") if cung_nhom else None
+    if dt["cox_nhieu_nhanh"] or dt["kieu_nhom"] == "phan_loai":
         dt["cox_muc"] = muc_cox_chung(tom_day_du.get("survival"))
     dt["bo_ghep"] = tom.get("bo_ghep")  # 23/11/2026: mã bộ ghép ⇒ logistic có điều kiện (COXREG theo STRATA)
     dt["bien_ghep"] = list(tom.get("bien_ghep") or []) or None  # biến dùng để ghép (mô hình gán đa trị)
@@ -2243,6 +2261,8 @@ def dac_ta(args) -> dict:
             print(f"  ⚠ trọng số: SAP/dictionary chưa cho {', '.join(ts['thieu'])} — bỏ khối Complex Samples")
         else:
             dt["trong_so"] = {k: v for k, v in ts.items() if k not in ("thieu", "can_trong_so")}
+            if dt["nhom_phan_loai"]:  # mô hình có trọng số chỉ nhận một cột phơi nhiễm dạng số
+                dt["trong_so"]["chay_svyolr"] = False
     return dt
 
 
@@ -2372,7 +2392,8 @@ def cu_phap_phan_tich(
             else:
                 g0, g1 = (v if so.get(g) else "'" + v + "'" for v in muc_g or [])
                 khoi("ket_cuc_chinh", [f"T-TEST GROUPS={g}({g0} {g1}) /VARIABLES={y} /CRITERIA=CI(.95)."])
-        pred = [g_mh] + cov
+        nhom_mh = [ten(x) for x in nhom_mo_hinh(dt)] if dt.get("nhom_phan_loai") else [g_mh]
+        pred = nhom_mh + cov
         ps, pc = tach(pred)
         by = f"\n    BY {goi_ds(pc)}" if pc else ""
         wi = f"\n    WITH {goi_ds(ps)}" if ps else ""
@@ -2410,7 +2431,7 @@ def cu_phap_phan_tich(
                              "phân loại để thành biến giả")  # fmt: skip
             bg = dt.get("hiep_bien_phan_loai") or {}
             # 22/11/2026: phơi nhiễm đã chia đơn vị (g_mh) — như run_stats_analysis áp đơn vị cho mọi họ mô hình
-            nhom_bien = [[g_mh]] + [[ten(x) for x in bg[c]["ten"]] if c in bg else [ten(c)]
+            nhom_bien = [nhom_mh] + [[ten(x) for x in bg[c]["ten"]] if c in bg else [ten(c)]
                                     for c in dt["covariates"]]  # fmt: skip
             tat = [v for ds in nhom_bien for v in ds]
             dk = "\n    AND ".join(f"NOT MISSING({v})" for v in [y, *tat])
@@ -2461,7 +2482,7 @@ def cu_phap_phan_tich(
         # hơn, HR thô lệch.
         dk = [f"{'AND ' if k else ''}NOT MISSING({v})" for k, v in enumerate(cov)]
         loc = ["TEMPORARY.", f"SELECT IF ({goi_ds(dk)})."] if cov else []
-        if dt.get("cox_nhieu_nhanh"):
+        if dt.get("cox_nhieu_nhanh") or dt.get("kieu_nhom") == "phan_loai":
             # 23/12/2026: mô hình chung — COXREG in HR so với MỘT mức chuẩn, nên chạy lại cùng mô hình cho từng mức
             # chuẩn
             for r in range(1, len(dt.get("cox_muc") or [])):
@@ -2741,7 +2762,7 @@ def cu_phap_clogit(y: str, bo: str, pred: list[str], cov: list[str], b_y: dict, 
                 "  /PRINT=CI(95) /CRITERIA=ITERATE(100) LCON(0.00000001) BCON(0.00000001).")
 
     dk = " AND ".join(f"NOT MISSING({v})" for v in cov)
-    tho = [tinh, *(["TEMPORARY.", f"SELECT IF ({dk})."] if cov else []), cox(pred[:1])]
+    tho = [tinh, *(["TEMPORARY.", f"SELECT IF ({dk})."] if cov else []), cox(pred[:len(pred) - len(cov)])]
     return ([tinh, cox(pred)], tho), [
         "Logistic có điều kiện: SPSS COXREG phân tầng theo bộ ghép (Breslow) — trùng hợp lý có điều kiện chính xác khi "
         "mỗi bộ ghép có đúng một ca"]
@@ -3641,6 +3662,8 @@ def lech_dac_ta(dt_spss: dict, dt_py: dict, tom: dict) -> list[str]:
     for k in ("outcome", "group", "time", "event", "cot_cum", "cum_thieu_ma", "loc", "nguong_ty_le"):
         if (dt_spss.get(k) or None) != (dt_py.get(k) or None):
             ra.append(f"{k}: SPSS {dt_spss.get(k)!r} · Python {dt_py.get(k)!r}")
+    if (dt_spss.get("nhom_phan_loai") or None) != (dt_py.get("nhom_phan_loai") or None):
+        ra.append(f"kiểu biến nhóm: SPSS {dt_spss.get('nhom_phan_loai')!r} · Python {dt_py.get('nhom_phan_loai')!r}")
     ra += [f"{k}: SPSS {dt_spss.get(k)!r} · Python {dt_py.get(k)!r}" for k, mac_dinh in CACH_TINH_COX
            if (dt_spss.get(k) or mac_dinh) != (dt_py.get(k) or mac_dinh)]
     if dt_py.get("ty_le") is not None and list(dt_spss.get("ty_le") or []) != list(dt_py.get("ty_le") or []):
@@ -3985,7 +4008,8 @@ def cu_phap_bo_sung(
         dong.extend(lenh)
         dong.append(f"OMSEND TAG='{tag}'.")
 
-    pred = ([g_mh if loai == "ordinal" else g] if g else []) + cov
+    nhom_mh = [ten(x) for x in nhom_mo_hinh(dt)] if dt.get("nhom_phan_loai") else [g_mh if loai == "ordinal" else g]
+    pred = (nhom_mh if g else []) + cov
     so_pred = [v for v in pred if so.get(v)]
     chu_pred = [v for v in pred if not so.get(v)]
 
@@ -4013,7 +4037,11 @@ def cu_phap_bo_sung(
             canh_bao.append("giả định tỷ lệ odds: kết cục thứ tự cần ≥ 3 mức đọc được trong .sav — bỏ qua")
 
     # (1) Mô hình hỗn hợp: intercept ngẫu nhiên theo cụm (GENLINMIXED) — SAP C1a: phân tích CHÍNH khi < 15 cụm
-    if y and g and cum and loai in ("ordinal", "binary") and dt.get("hon_hop", True):
+    if dt.get("nhom_phan_loai") and ((cum and dt.get("hon_hop", True)) or dt.get("trong_so")):
+        # 23/12/2026: hai mô hình này nhận MỘT cột phơi nhiễm — đưa mã nhóm vào như một số là đúng lỗi đang chặn
+        canh_bao.append(f"biến nhóm {g} là phân loại từ ba mức — bỏ mô hình hỗn hợp và mô hình thứ tự có trọng số (hai "
+                        "mô hình này chỉ nhận một hệ số phơi nhiễm)")
+    if y and g and cum and loai in ("ordinal", "binary") and dt.get("hon_hop", True) and not dt.get("nhom_phan_loai"):
         tuy_chon = "DISTRIBUTION=MULTINOMIAL LINK=LOGIT"
         if loai == "binary":
             ma0 = sorted(muc_y or [], key=lambda m: (_so(m) is None, _so(m) or 0, m))
@@ -4404,7 +4432,7 @@ def ma_r_chuan_bi_tham_chieu(study: str, gate: str, man: dict, dt: dict) -> str:
     if (tom.get("bien_phai_sinh") or {}).get("bien"):
         ma, _ds, _muc = BPS.khoi_cho_cau_noi(thu_muc_de_tai(study), tom, "r", csv_khoa, bien_d="d")
     ma += BPS.khoi_loc_cau_noi(tom, "r", bien_d="d")
-    for c, v in (dt.get("hiep_bien_phan_loai") or {}).items():
+    for c, v in bien_phan_loai_mh(dt).items():
         for muc, t in zip(v["muc"], v["ten"]):
             ma += (f"d[[{json.dumps(t)}]] <- ifelse(is.na(d[[{json.dumps(c)}]]), NA_real_, "
                    f"as.numeric(d[[{json.dumps(c)}]] == {float(muc)!r}))\n")  # fmt: skip

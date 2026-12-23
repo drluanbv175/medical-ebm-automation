@@ -135,7 +135,7 @@ def _run_stats(study: str, data_path: Path) -> subprocess.CompletedProcess:
             "--data", str(data_path),
             "--outcome", "primary_outcome",
             "--group", "exposure_var",
-            "--covariates", "age",
+            "--covariates", "age", "--hiep-bien-so", "age",
             "--i-confirm-sap-locked",
             "--i-confirm-irb-approved",
         ],

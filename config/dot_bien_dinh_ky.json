@@ -10317,8 +10317,8 @@
    "ma": "RSA-PPO-GOI",
    "chot": "[run_stats] cờ --xu-ly-gia-dinh partial_po tới được ordinal_model",
    "tep": "tools/run_stats_analysis.py",
-   "cu": "po_tung_phan=\"partial_po\" in xu_ly_gia_dinh_cli(args.xu_ly_gia_dinh))",
-   "moi": "po_tung_phan=False)",
+   "cu": "po_tung_phan=\"partial_po\" in xu_ly_gia_dinh_cli(args.xu_ly_gia_dinh), nhom_gia=nhom_gia)",
+   "moi": "po_tung_phan=False, nhom_gia=nhom_gia)",
    "test": "tests/test_g6_auto_15_gia_dinh_mo_hinh_20261205.py"
   },
   {

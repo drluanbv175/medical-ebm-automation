@@ -109,15 +109,15 @@
       "ma": "CTS-RS-BA-MUC",
       "chot": "[cách tính SAP 23/12] mô hình Cox chung cho biến nhóm hai mức vẫn ra số ⇒ đỏ",
       "tep": "tools/run_stats_analysis.py",
-      "cu": "        if len(muc) < 3:",
-      "moi": "        if len(muc) < 2:",
+      "cu": "        if cox_nhieu_nhanh and len(muc) < 3:",
+      "moi": "        if cox_nhieu_nhanh and len(muc) < 2:",
       "test": "tests/test_cach_tinh_sap_g6_20261223.py"
     },
     {
       "ma": "CTS-RS-PH-CHUNG",
       "chot": "[cách tính SAP 23/12] mô hình chung vi phạm PH đi vào Cox theo log t hai nhóm ⇒ đỏ",
       "tep": "tools/run_stats_analysis.py",
-      "cu": "    if result.get(\"cox_nhieu_nhanh\"):  # hai cách xử lý dưới đây chỉ định nghĩa cho MỘT biến nhóm hai mức",
+      "cu": "    if phan_loai and data[group_col].nunique() > 2:  # hai cách xử lý dưới đây chỉ định nghĩa cho biến nhóm HAI mức",
       "moi": "    if False:",
       "test": "tests/test_cach_tinh_sap_g6_20261223.py"
     },

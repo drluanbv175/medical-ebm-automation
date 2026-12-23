@@ -530,6 +530,8 @@ _MUC_PHAN_BO_CON_DAU = unicodedata.normalize("NFC", "phân bổ")
 #: Tiêu đề mơ hồ — «Phân nhóm nguy cơ», «phan bo» viết không dấu — CHỈ nhận khi thiết kế đã giải quyết là RCT.
 _MUC_PHAN_NHOM_CHI_RCT = ("phan nhom", "phan bo")
 #: Gợi ý trong tên/nhãn biến (token) ⇒ đúng biến nhánh, không phải ngày/khối/tầng ngẫu nhiên hoá cùng mục.
+#: 23/12/2026: nhóm mã số từ ba mức phải khai kiểu (nhom_nhieu_muc) — lệnh mẫu nhắc ngay tại chỗ người đọc chép
+_NHAC_KIEU_NHOM = "# nhóm từ ba mức: thêm --kieu-nhom phan_loai; phơi nhiễm liên tục: --don-vi-phoi-nhiem <k>"
 _GOI_Y_BIEN_NHOM = ("nhanh", "nhom", "arm", "phan bo", "allocation", "group")
 
 
@@ -3097,7 +3099,7 @@ def _make_py_dan_duong(v: dict, study: str, design_code: str, ten_tep: str,
         cum = f" --cot-cum {v['cluster_col']}" if v.get("cluster_col") else ""
         lenh += [f"python3 tools/kiem_khoa_phan_tich.py --study {study}   # in LOCKED_DATA=<tệp đã khoá>",
                  f"python3 tools/run_stats_analysis.py --study {study} --data <LOCKED_DATA> --outcome {outcome} "
-                 f"--outcome-type {loai} --group {exposure}{cum}"]
+                 f"--outcome-type {loai} --group {exposure}{cum}   {_NHAC_KIEU_NHOM}"]
     if dac_thu:
         lenh += [f"python3 tools/kiem_khoa_phan_tich.py --study {study}   # in LOCKED_DATA=<tệp đã khoá>",
                  f"python3 tools/chay_sap_g6.py chay --study {study} --kiem-cheo   # ước lượng chính thức theo SAP"]
@@ -4601,7 +4603,7 @@ def _khoi_chay_py_a7(study, design_code, v, exposure, outcome, time_col, covars)
         loai = "ordinal" if v.get("outcome_ordinal") else "binary"
         cum = f" --cot-cum {v['cluster_col']}" if v.get("cluster_col") else ""
         return dau + [f"python3 tools/run_stats_analysis.py --study {study} --data <LOCKED_DATA> \\",
-                      f"    --outcome {outcome} --outcome-type {loai} --group {exposure}{cum}", "```"]
+                      f"    --outcome {outcome} --outcome-type {loai} --group {exposure}{cum}   {_NHAC_KIEU_NHOM}", "```"]
     if design_code in _WRONG_METHOD_DESIGNS:
         return dau[:1] + ["Thiết kế này không có CLI Python phân tích — dùng đường R ở trên "
                           "(`run_analysis_cli.py` chỉ in lệnh, thoát mã 2)."]

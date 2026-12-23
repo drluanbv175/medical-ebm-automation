@@ -243,7 +243,8 @@ def kich_ban_doi_chung() -> Dict[str, Dict[str, Any]]:  # noqa: PLR0915 — dữ
         "thuốc lá")
     don_bien = [{"id": f"DB_{b}", "vai": "phu", "sap_muc": "§5", "sap_neo": "phân tích đơn biến từng yếu tố",
                  "mo_ta": f"Mục tiêu 2 — phân tích đơn biến: {_NHAN_YEU_TO[b]} (OR thô)",
-                 "tham_so": {"outcome": "qft_duong", "group": b, "outcome_type": "binary"}}
+                 "tham_so": {"outcome": "qft_duong", "group": b, "outcome_type": "binary",
+                             **({"don_vi_phoi_nhiem": 1} if b == "bmi" else {})}}  # biến liên tục: OR cho mỗi 1 kg/m²
                 for b in [x for x in _YEU_TO_DA_BIEN if x != "tuoi"] + ["cung_nha"]]
     hs["g6"] = [
         {"id": "MT1_ty_le", "vai": "chinh", "sap_muc": "§4", "sap_neo": "<§4>",

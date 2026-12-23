@@ -106,7 +106,8 @@ EXPORTS = HERE.parent / "exports"
 # hướng làm đổi phán quyết ⇒ tăng số này; sổ đột biến `config/dot_bien_dinh_ky.json` (mã G6K-*) canh mọi
 # dòng quyết định của bộ chấm.
 QUALITY_CONTRACT_VERSION = "G6-2026.1"
-VERSION = "1.13.0"  # 23/12/2026: G6-AUTO-09 — cách tính SAP định trước (Breslow, Cox chung, Mantel–Haenszel)
+VERSION = "1.14.0"  # 23/12/2026: G6-AUTO-09, G6-AUTO-13 — kết quả có nhóm nhiều mức phải khai kiểu biến nhóm
+# 1.13.0 (23/12/2026): G6-AUTO-09 — cách tính SAP định trước (Breslow, Cox chung, Mantel–Haenszel)
 # 1.12.0 (08/12/2026): khoá hệ G6 — hợp đồng G6-2026.1 + sổ đột biến phủ mọi dòng quyết định
 # 1.11.0 (08/12/2026): G6-AUTO-06 v2 — thứ tự khoá theo mốc sinh GHI TRONG tệp kết quả (không chỉ mtime)
 # 1.10.0 (06/12/2026): G6-AUTO-09 — phương pháp NGOÀI PHẠM VI bộ máy (hợp đồng v6 `ngoai_pham_vi`)
@@ -124,6 +125,7 @@ if str(HERE) not in sys.path:
 # G6-AUTO-11 dùng CHUNG điều kiện «SAP §4 gọi postStratify(» với bộ sinh g6_trong_so_survey.
 import g6_trong_so_survey as TSS  # noqa: E402
 import hop_dong_sap as HD  # noqa: E402 — bộ đọc SAP duy nhất + hợp đồng SAP máy đọc
+import nhom_nhieu_muc as NM  # noqa: E402 — biến nhóm nhiều mức phải khai là phân loại hay là số
 import placeholder_contract as PC  # noqa: E402
 import rob_me as ROBME  # noqa: E402 — ROB-ME 2023 (nguy cơ sai lệch do thiếu bằng chứng)
 
@@ -828,7 +830,8 @@ def _doi_chieu_luot_chay_vao_auto09(ket: list[dict], thu_muc: Path, hd_nd: dict,
                                              "phương pháp đã chạy với SAP §4",
                       **({"pass": None} if k9["pass"] is True else {}))
             return _DRAFT if trang_thai != "BLOCKED" else trang_thai
-    dat, chi_tiet = doi_chieu_hop_dong_da_chay(hd_nd, tom if isinstance(tom, dict) else None)
+    dat, chi_tiet = doi_chieu_hop_dong_da_chay(hd_nd, tom if isinstance(tom, dict) else None,
+                                               NM.loai_bien_tu_dien(thu_muc, thu_muc.name))
     k9["detail"] = f"{k9['detail']} · LƯỢT CHẠY: {chi_tiet}"
     if dat is False:
         k9.update({"pass": False, "blocking": True})
@@ -883,9 +886,11 @@ def loi_cach_tinh_da_chay(hd_nd: dict, tom: dict) -> list[str]:
     return loi
 
 
-def doi_chieu_hop_dong_da_chay(hd_nd: dict, tom: dict | None) -> tuple[bool | None, str]:
+def doi_chieu_hop_dong_da_chay(hd_nd: dict, tom: dict | None, loai_bien: dict | None = None
+                               ) -> tuple[bool | None, str]:
     """Phần «lượt chạy» của G6-AUTO-09: (đạt?, chi tiết) — phương pháp HỢP ĐỒNG SAP (họ mô hình §4, KTC hiệu số nguy
-    cơ, biến cố hiếm §5) ↔ tóm tắt G6 đã chạy. None = không đo được (chưa có tóm tắt / không nhận ra họ)."""
+    cơ, biến cố hiếm §5) ↔ tóm tắt G6 đã chạy, và biến nhóm nhiều mức đã khai kiểu (`loai_bien`: từ điển của đề tài,
+    `NM.loai_bien_tu_dien`). None = không đo được (chưa có tóm tắt / không nhận ra họ / không biết số nhóm)."""
     if not tom:
         return None, ("chưa có G6_analysis_summary.json (phân tích chính chưa chạy) — chưa đối chiếu được phương pháp "
                       "SAP §4 với lượt chạy thật")
@@ -921,6 +926,11 @@ def doi_chieu_hop_dong_da_chay(hd_nd: dict, tom: dict | None) -> tuple[bool | No
         loi.append(f"SAP §4 khai KTC hiệu số nguy cơ theo {', '.join(kc['chua_ho_tro'])} — G6 CHƯA tính được phương "
                    "pháp này (hỗ trợ: Newcombe hybrid score, Wald); không tự lùi về Wald")
     loi += loi_cach_tinh_da_chay(hd_nd, tom)
+    # 23/12/2026: kết quả của bộ máy cũ coi nhóm mã 0/1/2 là MỘT con số mà không cảnh báo ⇒ thiếu khai kiểu biến nhóm
+    # thì chặn; không biết số mức thì chưa đối chiếu được
+    khai_nhom = NM.loi_tom_tat_cu(tom, loai_bien)
+    if khai_nhom and khai_nhom[0] is False:
+        loi.append(khai_nhom[1])
     if not ho_sap or not ho_chay:
         if loi:
             return False, "; ".join(loi)
@@ -945,6 +955,8 @@ def doi_chieu_hop_dong_da_chay(hd_nd: dict, tom: dict | None) -> tuple[bool | No
                        f"«{po.get('risk_diff_ci_method') or 'không ghi phương pháp (Wald cũ)'}»")
     if loi:
         return False, "; ".join(loi)
+    if khai_nhom:
+        return None, khai_nhom[1]
     kc_ghi = (f"; KTC hiệu số nguy cơ «{po.get('risk_diff_ci_method')}» đúng SAP" if kc["phuong_phap"] else
               (f"; SAP không khai phương pháp KTC hiệu số — G6 ghi «{po.get('risk_diff_ci_method')}»"
                if po.get("risk_diff") is not None else ""))
@@ -1525,8 +1537,13 @@ def _cham_chay_tron_sap(thu_muc: Path, add, trang_thai: str, co_ket_qua: bool) -
     theo_id = {str(x.get("id")): x for x in cm.get("phan_tich") or [] if isinstance(x, dict)}
     nhom: dict[str, list[str]] = {}
     khong_chay: list[str] = []
+    loai_bien = NM.loai_bien_tu_dien(thu_muc, thu_muc.name)
+    thieu_khai: list[str] = []
     for pt in ds:
         pid = str(pt.get("id"))
+        tom_pt = CS6._doc_json(thu_muc / f"{CS6.gate_cua(pt)}_analysis_summary.json") if pt.get("id") else {}
+        if (theo_id.get(pid) or {}).get("trang_thai") == "DA_CHAY" and NM.loi_tom_tat_cu(tom_pt, loai_bien):
+            thieu_khai.append(pid)
         tt = (theo_id.get(pid) or {}).get("trang_thai") if pid in theo_id else "CHUA_CHAY"
         if pt.get("chua_tu_dong"):  # đặc tả khai «chờ làm tay» ⇒ không bao giờ là xong, dù chỉ mục ghi gì
             tt = "CHUA_TU_DONG"
@@ -1549,6 +1566,9 @@ def _cham_chay_tron_sap(thu_muc: Path, add, trang_thai: str, co_ket_qua: bool) -
            "MI_KHONG_CHAY": "SAP định gán đa trị nhưng bộ gán không chạy được, chỉ có ước lượng ca đầy đủ",
            CS6.KHONG_CHAY_THEO_SAP: "ghi «không chạy theo SAP» mà không đủ căn cứ"}
     van_de += [f"{len(v)} phân tích {ten.get(t, f'trạng thái {t}')}: {', '.join(v[:4])}" for t, v in nhom.items()]
+    if thieu_khai:
+        van_de.append(f"{len(thieu_khai)} phân tích có biến nhóm nhiều mức mà kết quả không ghi là phân loại hay là số "
+                      f"({', '.join(thieu_khai[:4])}) — khai kieu_nhom/don_vi_phoi_nhiem rồi chạy lại")
     if van_de:
         add("G6-AUTO-13", False, "SAP chưa chạy TRỌN: " + "; ".join(van_de)[:900])
         return _DRAFT
