@@ -33,6 +33,8 @@ cương lõi phải đạt sự tự động»).** Không đưa bác sĩ các ô
 3. `python3 tools/de_xuat_g0_g1.py mau --study <mã>` in khuôn; ghi `exports/<mã>/DE_XUAT_G0_G1_<mã>.json`: agent này soạn
    phần `G0`, `thiet-ke-nghien-cuu` và `ke-hoach-trien-khai` soạn phần `G1`. Mỗi ô có giá trị, căn cứ, phương án khác.
    Chỗ có hơn một lựa chọn hợp lý (quần thể, kết cục chính, thiết kế) thì nêu ở `diem_quyet_dinh` kèm hệ quả và khuyến nghị.
+   Không có lựa chọn nào thì ghi vì sao ở `ly_do_khong_co_diem_quyet_dinh`; để trống cả hai thì `kiem` báo lỗi, vì như vậy là
+   máy chọn thay chủ nhiệm mà bác sĩ không thấy.
 4. Dữ kiện chỉ bác sĩ biết (khả thi, đạo đức, nơi thực hiện, thời gian, nhân lực, kinh phí): đề xuất giá trị hợp lý, ghi
    `giả định: …` và đặt câu hỏi đúng/sai ở `bac_si_kiem`. KHÔNG bịa số người bệnh, đơn giá, tên người.
 5. `python3 tools/de_xuat_g0_g1.py kiem --study <mã>` tới khi chấm thử G0 và G1 đều đạt, rồi `chay_xuyen_suot.py chay` in
