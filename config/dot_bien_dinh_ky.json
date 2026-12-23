@@ -8165,8 +8165,8 @@
    "ma": "M5-G6-THAM-SO-NGUONG",
    "chot": "nguong_lam_sang là tham số, không phải tên cột",
    "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
-   "cu": "\"covariates\", \"moc_cif\", \"uoc_luong\", \"nguong_lam_sang\",\n",
-   "moi": "\"covariates\", \"moc_cif\", \"uoc_luong\",\n",
+   "cu": "\"covariates\", \"hiep_bien_phan_loai\", \"moc_cif\", \"uoc_luong\", \"nguong_lam_sang\",\n",
+   "moi": "\"covariates\", \"hiep_bien_phan_loai\", \"moc_cif\", \"uoc_luong\",\n",
    "test": "tests/test_dong_thuan_g6_20261206.py"
   },
   {
