@@ -351,6 +351,7 @@
   "tests/test_gom_toan_van_oa_esummary_20261215.py": 1.0,
   "tests/test_governor_chuan_khoa_20261203.py": 1.3,
   "tests/test_governor_hieu_luc_khoa_20261203.py": 1.3,
+  "tests/test_governor_khi_co_van_de_20261223.py": 3.4,
   "tests/test_governor_lop_he_20261203.py": 1.3,
   "tests/test_governor_lop_he_song_20261205.py": 1.3,
   "tests/test_governor_ma_thoat_con_20261202.py": 1.3,
