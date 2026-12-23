@@ -864,8 +864,8 @@ QUY_TRINH_DINH_TINH_INSULIN = {
                               " ý; người phỏng vấn ghi chép thực địa ngay sau mỗi cuộc phỏng vấn"),
     "transcript_return": ("Không gửi lại bản gỡ băng cho người tham gia; bản tóm tắt chủ đề được kiểm tra lại với"
                           " người tham gia"),
-    "coding_process": ("Bộ mã do hai người mã hoá độc lập xây dựng từ 3 bản gỡ băng đầu, cây mã trình bày ở phụ "
-                       "lục; chủ đề rút ra từ dữ liệu theo hướng quy nạp, phân tích tiến hành song song với thu "
+    "coding_process": ("Bộ mã do hai người mã hoá độc lập xây dựng từ 3 bản gỡ băng đầu, cây mã gửi kèm ở tệp "
+                       "bổ sung; chủ đề rút ra từ dữ liệu theo hướng quy nạp, phân tích tiến hành song song với thu "
                        "thập dữ liệu; mã được quản lý bằng bảng tính có kiểm soát phiên bản, không dùng phần mềm "
                        "phân tích định tính chuyên dụng; nhật ký quyết định mã hoá được lưu; bản tóm tắt chủ đề "
                        "được kiểm tra lại với người tham gia; kết quả trình bày theo chủ đề kèm trích lời minh "

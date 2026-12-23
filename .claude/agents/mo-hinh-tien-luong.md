@@ -57,7 +57,9 @@ Kết cục cần dự báo (loại + thời điểm) · quần thể đích + b
 1. **Định khung dự báo:** kết cục (nhị phân/sống còn/liên tục) + horizon thời gian; bối cảnh sử dụng (sàng lọc/chẩn đoán/tiên lượng); người dùng cuối.
 2. **Chọn ứng viên dự báo theo lý luận** (không dò mù từ dữ liệu); định nghĩa + thời điểm đo (chỉ dùng biến có TRƯỚC kết cục, tránh rò rỉ). Mô hình dùng ít yếu tố hơn danh sách ứng viên ⇒ ghi cách chọn, chốt trước khi xem dữ liệu, ở `gate_params.G1.predictor_selection` (TRIPOD+AI 2024 mục 9a); vắng thì G6 từ chối đặc tả và lệch G1 ↔ SAP hiện ở `nhat_quan_xuyen_cong.py`.
 3. **Kích thước mẫu/EPV–EPP:** kiểm đủ số biến cố trên mỗi biến (phối hợp `co-mau-nghien-cuu` dùng tiêu chí cỡ mẫu cho mô hình dự báo); thiếu → cảnh báo nguy cơ quá khớp.
-4. **Xử lý dữ liệu thiếu:** multiple imputation (nêu giả định MAR), không loại bỏ ca tùy tiện.
+4. **Xử lý dữ liệu thiếu:** multiple imputation (nêu giả định MAR), không loại bỏ ca tùy tiện. Bản thảo luôn nói số người bị loại vì thiếu
+   dữ liệu (kể cả bằng 0); SAP định gán đa trị mà mô hình chạy trên ca đủ dữ liệu ⇒ ô chờ thống kê viên, ghi thay đổi so
+   với SAP kèm lý do (TRIPOD+AI 2024; 24/12/2026).
 5. **Xây mô hình:** hồi quy logistic/Cox (ưu tiên minh bạch) hoặc học máy nếu chính đáng; **penalization/shrinkage** (LASSO/ridge/uniform shrinkage) chống quá khớp; xử lý phi tuyến (spline) hợp lý.
 
 > **Nhánh học máy trên dữ liệu EHR (2026-07-04):** hiện chưa có script Python nào cho nhánh "học máy" ở trên — code sườn có sẵn chỉ là R (`rms`/`dcurves`) cho hồi quy cổ điển + calibration/DCA. Khi lý do chính đáng cần mô hình học máy thật (Transformer/RETAIN/GAMENet...) trên dữ liệu dạng EHR (đặc biệt nếu dùng bộ dữ liệu công khai kiểu MIMIC/eICU/OMOP hoặc cấu trúc tương tự) — dùng skill `pyhealth` (pipeline Dataset→Task→Model→Trainer→Metrics). Yêu cầu cài đặt nặng (PyTorch) — chỉ dùng khi hồi quy cổ điển thực sự không đủ, KHÔNG thay thế bước hiệu chuẩn/DCA/kiểm định ngoại ở dưới.

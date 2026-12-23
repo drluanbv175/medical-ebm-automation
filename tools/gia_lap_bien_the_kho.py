@@ -431,7 +431,7 @@ def kich_ban_kho() -> Dict[str, Dict[str, Any]]:  # noqa: PLR0915 — dữ liệ
             "transcript_return": ("Không gửi lại bản gỡ băng cho người tham gia; bản tóm tắt chủ đề được kiểm tra"
                                   " lại với người tham gia"),
             "coding_process": ("Bộ mã do hai nghiên cứu viên mã hoá độc lập xây dựng từ 3 bản gỡ băng đầu, cây mã"
-                               " trình bày ở phụ lục; chủ đề rút ra từ dữ liệu theo hướng quy nạp, phân tích tiến"
+                               " gửi kèm ở tệp bổ sung; chủ đề rút ra từ dữ liệu theo hướng quy nạp, phân tích tiến"
                                " hành song song với thu thập dữ liệu; mã được quản lý bằng bảng tính có kiểm soát"
                                " phiên bản, không dùng phần mềm phân tích định tính chuyên dụng; nhật ký quyết "
                                "định mã hoá được lưu; kết quả trình bày theo chủ đề kèm trích lời minh hoạ đã khử"

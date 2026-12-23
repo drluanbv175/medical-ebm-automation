@@ -73,11 +73,12 @@ def test_ma_nguoi_thu_hai_khong_vao_bang_dac_diem_nguoi_tham_gia():
 
 
 # ── định tính: trích lời do nhóm mã hoá chọn ─────────────────────────────────────────────────────────────────────────
-def _trich_loi(tmp_path: Path, dong: list) -> tuple:
+def _trich_loi(tmp_path: Path, dong: list, them: list = ()) -> tuple:
     ban = tmp_path / "transcripts"
     ban.mkdir(exist_ok=True)
     (ban / "P01.txt").write_text("Người phỏng vấn: Thưa bác, điều gì khó nhất khi uống thuốc?\n"
-                                 "Người tham gia: Chào cháu, bác khoẻ.\nKhó nhất là tiền thuốc mỗi tháng.\n",
+                                 "Người tham gia: Chào cháu, bác khoẻ.\nKhó nhất là tiền thuốc mỗi tháng.\n"
+                                 + "".join(f"{x}.\n" for x in them),
                                  encoding="utf-8", newline="\n")
     tep = tmp_path / f"G6_TRICH_LOI_{MA}.csv"
     tep.write_text("transcript_id,chu_de,trich_loi\n" + "".join(f'{a},{b},"{c}"\n' for a, b, c in dong),
@@ -99,9 +100,88 @@ def test_trich_loi_phai_co_nguyen_van_o_loi_nguoi_tham_gia(tmp_path):
 def test_ban_thao_khong_tu_chon_trich_loi(tmp_path):
     ban = _trich_loi(tmp_path, [("P01", "Chi phí", "Khó nhất là tiền thuốc mỗi tháng")])
     assert G7._trich_loi_g7(*ban, [("Chi phí", 3)])["trich"][0][1] == "P01"
+    thieu = G7._trich_loi_g7(*ban, [("Chi phí", 3), ("Hay quên", 2)])  # chủ đề chưa có lời minh hoạ phải nói ra
+    assert thieu["thieu_trich"] == ["Hay quên"] and len(thieu["trich"]) == 1
     la = G7._trich_loi_g7(*ban, [("Chủ đề khác", 3)])
     assert "trich" not in la and "không có trong kết quả phân tích" in la["loi_trich"]
     assert "chưa có tệp" in G7._trich_loi_g7(tmp_path / "khong_co.csv", ban[1], [("Chi phí", 3)])["loi_trich"]
+
+
+def test_moi_chu_de_deu_co_trich_loi_trong_bai(tmp_path):
+    loi = ["Khó nhất là tiền thuốc mỗi tháng", "Có hôm tôi đi xa nên quên mang thuốc", "Con gái tôi nhắc uống mỗi tối"]
+    ten = ["Chi phí", "Hay quên", "Gia đình nhắc"]
+    ban = _trich_loi(tmp_path, [("P01", t, x) for t, x in zip(ten, loi)], loi)
+    kq = G7._trich_loi_g7(*ban, [(t, 3) for t in ten])
+    assert [x[2] for x in kq["trich"]] == ten and kq["thieu_trich"] == []
+
+
+@pytest.mark.parametrize("cau, ra", [
+    ("câu hỏi gợi mở (Phụ lục C), đã thử trước", "câu hỏi gợi mở (Phụ lục C của đề cương), đã thử trước"),
+    ("cây mã trình bày ở phụ lục; chủ đề", "cây mã trình bày ở phụ lục của đề cương; chủ đề"),
+    ("Phụ lục 2 của đề cương", "Phụ lục 2 của đề cương"), ("theo phụ lục hợp đồng", "theo phụ lục hợp đồng")])
+def test_phu_luc_cua_de_cuong_noi_ro_khi_chep_sang_bai(cau, ra):
+    assert G7._phu_luc_de_cuong_g7(cau) == ra
+
+
+_BL = "Độ thống nhất mã hoá giữa hai người (G6): kappa Cohen = {k}; 60/80 quyết định trùng nhau\n\n## IV. BÀN LUẬN\n\n"
+
+
+@pytest.mark.parametrize("k, tieu_de, han_che, bao", [
+    ("0,451", "**Hạn chế:**", "Một cơ sở, không suy rộng thống kê.", True),
+    ("0,451", "**§5 Hạn chế (Limitations):**", "Một cơ sở, không suy rộng thống kê.", True),
+    ("0,451", "**Hạn chế:**", "Hai người mã hoá chưa thống nhất ở một phần quyết định.", False),
+    ("0,612", "**Hạn chế:**", "Một cơ sở, không suy rộng thống kê.", False),
+    ("0,451", "**Hạn chế:**", "[CẦN — nêu hạn chế]", False)])
+def test_kappa_thap_phai_duoc_ban_o_han_che(k, tieu_de, han_che, bao):
+    van = _BL.format(k=k) + f"{tieu_de}\n{han_che}\n\n**Ý nghĩa lâm sàng:**\nĐồng thuận với người bệnh.\n"
+    assert bool([x for x in QDSK.quet(van) if "McHugh" in x]) is bao
+
+
+@pytest.mark.parametrize("cau, bao", [
+    ("Bộ câu hỏi ở Phụ lục C.", True), ("Bộ câu hỏi ở Phụ lục C của đề cương.", False),
+    ("Bảng kiểm ở phụ lục.", False), ("Bảng kiểm ở Phụ lục A.", False), ("Theo Phụ lục I Thông tư 43.", False)])
+def test_bai_khong_dan_phu_luc_khong_co(cau, bao):
+    van = f"{cau}\n\n## IV. BÀN LUẬN\n\nĐoạn văn.\n\n## PHỤ LỤC A. BẢNG KIỂM\n\nĐoạn văn.\n"
+    assert bool([x for x in QDSK.quet(van) if "không có phụ lục đó" in x]) is bao
+    assert not [x for x in QDSK.quet(cau) if "phụ lục" in x]                 # văn bản không phải bản thảo
+
+
+def test_bang_dac_diem_mot_nhom_bo_cot_p_trong():
+    dau = ["**Đặc điểm nền:**", "Số người theo nhóm: Toàn bộ: 20", "",
+           "| Biến | Nhóm `Toàn bộ` (N=20) | p / kiểm định |", "|---|---|---|",
+           "| `tuoi` | 60,8 ± 13,9 | — |", "", "Câu sau."]
+    ra = BN._bang_mot_nhom(dau)
+    assert ra == ["**Đặc điểm nền:**", "", "| Biến | Toàn bộ (N = 20) |", "|---|---|", "| `tuoi` | 60,8 ± 13,9 |", "",
+                  "Câu sau."]
+    co_p = [d.replace("| — |", "| 0,03 |") for d in dau]
+    assert BN._bang_mot_nhom(co_p) == co_p
+
+
+def test_bai_dinh_tinh_khong_co_bang_uoc_luong():
+    dong = ["**Kết cục chính:**", "a", "**Phân nhóm tiền định (đa dạng mẫu):**", "| Chủ đề | n |", "|---|---|",
+            "| X | 3/6 |"]
+    bang = ["| Kết cục | Ước lượng điểm | KTC 95% |", "|---|---|---|", "| X | 0,40 | — |"]
+    chinh, phu = BN._rut_ket_qua(dong, bang, True)
+    van = "\n".join(chinh)
+    assert "Ước lượng" not in van and "thăm dò" not in van and "So sánh mô tả giữa các nhóm" in van
+    assert "| X | 3/6 |" in phu
+    assert "Ước lượng" in "\n".join(BN._rut_ket_qua(dong, bang)[0])
+
+
+def test_kappa_khong_ve_lai_hinh_chu_de(tmp_path):
+    pt = {"id": "dn1", "vai": "do_nhay", "tham_so": {"loai_dac_thu": "dinh_tinh", "chu_de": "a", "chu_de_nguoi_2": "b"}}
+    assert HG.hinh_cua_phan_tich("S", pt, tmp_path, None) == [] and not list(tmp_path.iterdir())
+
+
+@pytest.mark.parametrize("tho, ra", [
+    ("Credibility: kiểm lại; Transferability: mô tả dày", "tính đáng tin (credibility): kiểm lại; tính chuyển giao "
+                                                         "(transferability): mô tả dày"),
+    ("Dependability: nhật ký; Confirmability: hai người", "tính nhất quán (dependability): nhật ký; tính xác nhận "
+                                                         "(confirmability): hai người"),
+    ("Nhật ký mã hoá: đã thực hiện, 4/4 mục ghi đủ nội dung", "Nhật ký mã hoá: đã thực hiện, nhật ký có 4 mục"),
+    ("Nhật ký mã hoá: đã thực hiện, 3/4 mục ghi đủ nội dung", "Nhật ký mã hoá: đã thực hiện, 3/4 mục ghi đủ nội dung")])
+def test_chu_cua_may_thanh_chu_cua_bai(tho, ra):
+    assert BN._chuan_thuat_ngu(tho, "qualitative") == ra
 
 
 # ── định tính: quy trình phân tích theo đúng cách tiếp cận ───────────────────────────────────────────────────────────

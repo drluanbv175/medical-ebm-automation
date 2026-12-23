@@ -701,8 +701,9 @@ def ho_so_sau_g6() -> Dict[str, Dict[str, Any]]:  # noqa: PLR0915 — dữ liệ
             ("Điểm mạnh: chọn mẫu có chủ đích theo tiêu chí đa dạng định trước, hai người mã hoá, nhật ký quyết định "
              "mã hoá, kiểm tra lại với người tham gia. Hạn chế: một cơ sở, người đồng ý phỏng vấn có thể cởi mở hơn, "
              "vai trò của người phỏng vấn (nhân viên y tế) có thể ảnh hưởng câu trả lời, và kết quả không suy rộng "
-             "thống kê; khả năng chuyển giao giới hạn ở người bệnh được đề xuất khởi trị insulin tại cơ sở ngoại trú "
-             "có bối cảnh tương tự."),
+             "thống kê; trước khi thảo luận, hai người mã hoá chưa thống nhất ở một phần quyết định gán chủ đề nên chủ "
+             "đề cuối cùng dựa nhiều vào đồng thuận; khả năng chuyển giao giới hạn ở người bệnh được đề xuất khởi trị "
+             "insulin tại cơ sở ngoại trú có bối cảnh tương tự."),
             ("Hàm ý cho thực hành: khi đề xuất insulin, mời người nhà cùng học cách tiêm và trao đổi kế hoạch phòng hạ "
              "đường huyết khi đi làm. Hướng tiếp: xây dựng và thử nghiệm can thiệp giáo dục có người nhà tham gia."),
         ),

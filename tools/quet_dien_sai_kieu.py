@@ -505,9 +505,41 @@ def _khong_dau(s: str) -> str:
     return re.sub(r"\s+", " ", "".join(c for c in s if not unicodedata.combining(c))).strip()
 
 
+#: McHugh 2012 (PMID 23092060): kappa dưới 0,60 là chưa đủ thống nhất giữa hai người
+KAPPA_TOI_THIEU = 0.60
+_KAPPA_MA_HOA = re.compile(r"mã hoá giữa hai người[^\n]{0,40}?kappa Cohen\s*=\s*([-−]?\d+[.,]\d+)")
+_MUC_HAN_CHE = re.compile(r"^\*\*(?:§\d+ )?Hạn chế[^\n]*?\*\*(.*?)(?=^\*\*[^*\n]+\*\*|^## |\Z)",
+                          re.MULTILINE | re.DOTALL)
+_NOI_THONG_NHAT = re.compile(r"thống nhất|kappa|bất đồng|đồng thuận", re.IGNORECASE)
+_NHAC_PHU_LUC = re.compile(r"\b(?:Phụ lục [A-Z0-9]{1,2}|(?:ở|trong) phụ lục)\b"
+                          r"(?! (?:của|số|trực tuyến|kèm theo|ban hành|Thông tư|Nghị định|Luật|TT|NĐ))")
+_LA_BAN_THAO = re.compile(r"^## .*BÀN LUẬN", re.MULTILINE)
+
+
+def _q6_ban_thao(van: str) -> List[Tuple[int, str]]:
+    """Hai chỗ bài báo tự mâu thuẫn (24/12/2026, bài định tính): kappa thấp mà Hạn chế không nhắc; dẫn một phụ lục mà
+    bài không có. Chỉ xét bản thảo (có mục Bàn luận)."""
+    if not _LA_BAN_THAO.search(van):
+        return []
+    ra = []
+    m, hc = _KAPPA_MA_HOA.search(van), _MUC_HAN_CHE.search(van)
+    if m and hc and "[CẦN" not in hc[1] and not _NOI_THONG_NHAT.search(hc[1]) \
+            and float(m[1].replace(",", ".").replace("−", "-")) < KAPPA_TOI_THIEU:
+        ra.append((van.count("\n", 0, hc.start()) + 1,
+                   f"kappa mã hoá giữa hai người là {m[1]}, dưới 0,60 (McHugh 2012, PMID 23092060), mà phần Hạn chế "
+                   "không nói tới độ thống nhất khi mã hoá"))
+    tieu_de = [d.casefold() for d in re.findall(r"^#+ .*", van, re.MULTILINE) if "phụ lục" in d.casefold()]
+    for m in _NHAC_PHU_LUC.finditer(van):
+        ten = m[0].casefold() if m[0].startswith("P") else "phụ lục"
+        if any(re.search(rf"{ten}\b", d) for d in tieu_de):
+            continue
+        ra.append((van.count("\n", 0, m.start()) + 1, f"bài dẫn «{m[0]}» nhưng không có phụ lục đó"))
+    return ra
+
+
 def _q6(van: str) -> List[Tuple[int, str]]:
     """Câu nói «chưa làm» một việc mà chính văn bản đã báo cáo số: (dòng, lỗi)."""
-    ra = []
+    ra = _q6_ban_thao(van)
     for ten, da_lam, chua in _MAU_THUAN:
         if not da_lam.search(van) or ("GRADE" in ten and not _DAU_BANG_GRADE.search(van)):
             continue

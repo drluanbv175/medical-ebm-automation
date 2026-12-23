@@ -257,6 +257,13 @@ _THUAT_NGU = (
     (re.compile(r"\bMultiple Imputation \(MI, ?m ?= ?(\d+), ?method ?= ?pmm\)"),
      r"gán đa trị (multiple imputation, m = \1, ghép trung bình dự báo)"),
     (re.compile(r"\bsai số chuẩn robust\b"), "sai số chuẩn vững"),
+    # 24/12/2026 (bài định tính): bốn tiêu chí Lincoln và Guba
+    (re.compile(r"\bCredibility(?=:)"), "tính đáng tin (credibility)"),
+    (re.compile(r"\bTransferability(?=:)"), "tính chuyển giao (transferability)"),
+    (re.compile(r"\bDependability(?=:)"), "tính nhất quán (dependability)"),
+    (re.compile(r"\bConfirmability(?=:)"), "tính xác nhận (confirmability)"),
+    (re.compile(r"(?:đã thực hiện|nhật ký kiểm lại với người tham gia(?: \(member checking\))?), "
+                r"([\d.]+)/\1 mục ghi đủ nội dung"), r"đã thực hiện, nhật ký có \1 mục"),
     (re.compile(r"\bsai số robust\b"), "sai số chuẩn vững"),
     (re.compile(r"\b95% ?CI\b"), "KTC 95%"),
     (re.compile(r"\s*(?:[—–;,-]\s*máy tự tính(?=\))|\(máy tự tính\))"), ""),
@@ -442,6 +449,24 @@ def _bang_dien_giai(out_dir: Path, study: str) -> List[str]:
     return [f"| {' | '.join(_o(khoi[0]))} |", "|" + "---|" * len(giu)] + [f"| {' | '.join(_o(d))} |" for d in khoi[2:]]
 
 
+_DAU_MOT_NHOM = re.compile(r"^\| Biến \| Nhóm `?([^`|]+?)`? \(N=([\d.]+)\) \| p / kiểm định \|\s*$")
+
+
+def _bang_mot_nhom(dong: List[str]) -> List[str]:
+    """Bảng đặc điểm nền chỉ có một nhóm: không có gì để so sánh nên bỏ cột p toàn «—» và dòng «Số người theo nhóm»
+    (24/12/2026). Cột còn một ô khác «—» thì giữ nguyên bảng."""
+    i = next((j for j, d in enumerate(dong) if _DAU_MOT_NHOM.match(d)), None)
+    if i is None:
+        return dong
+    het = next((j for j in range(i, len(dong)) if not dong[j].startswith("|")), len(dong))
+    than = [[o.strip() for o in d.strip().strip("|").split("|")] for d in dong[i + 2:het]]
+    if any(len(o) != 3 or o[2] != "—" for o in than):
+        return dong
+    m = _DAU_MOT_NHOM.match(dong[i])
+    dau = [d for d in dong[:i] if not re.match(r"^Số người theo nhóm[^|\n]*$", d)]
+    return [*dau, f"| Biến | {m[1]} (N = {m[2]}) |", "|---|---|", *(f"| {o[0]} | {o[1]} |" for o in than), *dong[het:]]
+
+
 def _tach_phan(van: str) -> List[Tuple[str, List[str]]]:
     """[(tiêu đề «## …», các dòng)] — phần đầu trước «##» mang tiêu đề ''."""
     ra: List[Tuple[str, List[str]]] = [("", [])]
@@ -453,7 +478,13 @@ def _tach_phan(van: str) -> List[Tuple[str, List[str]]]:
     return ra
 
 
-def _rut_ket_qua(dong: List[str], bang: List[str]) -> Tuple[List[str], List[str]]:
+#: 24/12/2026: bài định tính không có ước lượng, khoảng tin cậy hay phép so sánh nào để đặt cạnh nhau
+_DINH_TINH_PHU = ["**So sánh mô tả giữa các nhóm người tham gia:**  ",
+                  "Số bản gỡ băng mang từng chủ đề theo nhóm người tham gia trình bày ở phần Kết quả bổ sung, chỉ để "
+                  "mô tả sự đa dạng của mẫu.  ", ""]
+
+
+def _rut_ket_qua(dong: List[str], bang: List[str], dinh_tinh: bool = False) -> Tuple[List[str], List[str]]:
     """(phần Kết quả gọn, phần chuyển sang Kết quả bổ sung): chi tiết phân nhóm và độ nhạy, hình từ thứ ba."""
     chinh: List[str] = []
     phu: List[str] = []
@@ -467,14 +498,15 @@ def _rut_ket_qua(dong: List[str], bang: List[str]) -> Tuple[List[str], List[str]
         khoi[-1].append(d)
     da_bang = False
     for k in khoi:
-        if bang and k and MUC_PHU.match(k[0]):
+        if (bang or dinh_tinh) and k and MUC_PHU.match(k[0]):
             import run_g7_auto as G7  # noqa: PLC0415 — mô-đun lớn, chỉ nạp khi cần
 
             # 24/12/2026: độ nhạy khác phía với phân tích chính phải ở phần chính, không nằm riêng ở phần bổ sung
             dc = [d for d in k if d.startswith(G7.DAU_DOI_CHIEU_DO_NHAY)]
             phu += [d for d in k if d not in dc]
             if not da_bang:
-                chinh += ["**Phân nhóm và phân tích độ nhạy định trước:**  ",
+                chinh += _DINH_TINH_PHU if dinh_tinh else [
+                          "**Phân nhóm và phân tích độ nhạy định trước:**  ",
                           "Bảng chi tiết của từng phân tích ở phần Kết quả bổ sung; ước lượng phân nhóm chỉ mang tính "
                           "thăm dò.  ", "",
                           "*Ước lượng của kết cục chính đặt cạnh các ước lượng định trước khác*  ", "", *bang, ""]
@@ -568,7 +600,7 @@ def ban_sach(van: str, out_dir: Path, study: str) -> Tuple[str, List[str]]:
         if (h == "" and co_tieu_de) or h.startswith("## TIÊU ĐỀ"):
             continue
         if h.startswith("## III."):
-            ds, phu = _rut_ket_qua(ds, bang)
+            ds, phu = _rut_ket_qua(_bang_mot_nhom(ds), bang, _thiet_ke(Path(out_dir)) == "qualitative")
             bo_sung += phu
         ho = [x for d in ds for x in [_lam_sach_dong(d, nhan, nhom)] if x is not None]
         if h:

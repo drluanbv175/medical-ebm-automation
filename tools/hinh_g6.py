@@ -271,6 +271,8 @@ def hinh_cua_phan_tich(study: str, pt: Dict[str, Any], thu_muc: Path, nap: Calla
                 GP.ve_bo_tung_nc(ds, "RR", _them("bo-tung-nc", "Bỏ từng nghiên cứu"), pp_gop, ngon_ngu)
             if len(ds) >= PT.EGGER_K_TOI_THIEU:  # cùng ngưỡng kiểm định Egger của G6 (SAP §5)
                 GP.ve_pheu(ds, "RR", _them("pheu", "Biểu đồ phễu"), pp_gop, True, True, ngon_ngu)
+        elif dac_thu == "dinh_tinh" and ts.get("chu_de_nguoi_2"):
+            return ra  # 24/12/2026: lượt kappa hai người mã hoá — vẽ tần suất chủ đề là lặp hình của lượt chính
         elif dac_thu == "dinh_tinh":
             import bieu_do_bao_cao as BB  # noqa: PLC0415
 
