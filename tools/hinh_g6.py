@@ -177,12 +177,25 @@ def hinh_cua_phan_tich(study: str, pt: Dict[str, Any], thu_muc: Path, nap: Calla
     if dac_thu:
         import phan_tich_thiet_ke_dac_thu as PT  # noqa: PLC0415
 
+        if dac_thu in PT.LOAI_CO_HIEP_BIEN and ts.get("covariates"):
+            # 23/12/2026: cùng người, cùng biến giả với lượt G6 (`PT.mo_hiep_bien`) — hình không tự tính mã nhiều mức
+            # như số đo, nhóm con không dừng vì hiệp biến hằng sau lọc
+            import pandas as pd  # noqa: PLC0415
+
+            cot_g6 = list(dict.fromkeys(PT.cot_can(dac_thu, ts)))
+            dong_g6, ts, _goc, _bang, _bo = PT.mo_hiep_bien(
+                nap(study, cot_g6, loc)[cot_g6].dropna().to_dict("records"), ts)
+            bang_g6 = pd.DataFrame(dong_g6)
+
+            def nap(_study, _cot, _loc):
+                return bang_g6
         if dac_thu == "chan_doan":
             import bieu_do_chan_doan as CD  # noqa: PLC0415
 
             y_ten, x_ten, ng = ts["tham_chieu"], ts["chi_so"], float(ts["nguong"])
             df = nap(study, [y_ten, x_ten], loc)[[y_ten, x_ten]].dropna()
-            y, x = df[y_ten].astype(int).to_numpy(), df[x_ten].astype(float).to_numpy()
+            y = np.array(PT.ma_01(df[y_ten].tolist(), y_ten, "chẩn đoán — chuẩn tham chiếu"))
+            x = df[x_ten].astype(float).to_numpy()
             CD.ve_roc(y, {x_ten: x}, _them("roc", f"ROC của {x_ten}"), ngon_ngu=ngon_ngu)
             CD.ve_phan_bo(y, x, x_ten, _them("phan-bo", f"Phân bố {x_ten} theo tình trạng bệnh"), ng, ngon_ngu)
             tp = int(((y == 1) & (x >= ng)).sum())
@@ -198,7 +211,7 @@ def hinh_cua_phan_tich(study: str, pt: Dict[str, Any], thu_muc: Path, nap: Calla
 
             yt, cov = ts["outcome"], list(ts.get("covariates") or [])
             df = nap(study, [yt, *cov], loc)[[yt, *cov]].dropna()
-            y = df[yt].astype(int).to_numpy()
+            y = np.array(PT.ma_01(df[yt].tolist(), yt, "dự báo — kết cục"))
             X = np.column_stack([np.ones(len(y)), df[cov].astype(float).to_numpy()])
             b, _ = CD._hoi_quy_logistic(X, y)
             p = 1 / (1 + np.exp(-(X @ b)))
