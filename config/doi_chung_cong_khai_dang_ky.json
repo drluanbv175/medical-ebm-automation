@@ -1,0 +1,1584 @@
+{
+ "_mo_ta": "ĐĂNG KÝ TRƯỚC các bộ đối chứng công khai (23/12/2026): ghi ước lượng phải trùng, dung sai và nguyên nhân lệch đã biết TRƯỚC khi tải và mở tệp dữ liệu. Mọi số chép từ bài đã công bố; nguyên nhân khai trước chỉ suy từ chính bài. Thêm nguyên nhân sau khi thấy kết quả thì phải ghi ở mã đối chứng kèm phép chứng minh bằng dữ liệu, KHÔNG sửa tệp này. Cần bác sĩ kiểm chứng.",
+ "ngay_dang_ky": "2026-12-23",
+ "trang_thai_du_lieu_luc_dang_ky": "CHUA_TAI",
+ "dung_sai": "Khớp khi ước lượng của hệ làm tròn về đúng số bài in (± nửa đơn vị cuối cùng của số in); KTC so từng cận theo cùng quy tắc.",
+ "rut_bai": "check_citation_retraction.py 23/12/2026 (Retraction Watch + PubMed): không bài nào bị rút hay có cảnh báo.",
+ "du_phong": [
+  {
+   "thiet_ke": "COHORT",
+   "pmid": "29342207",
+   "doi_du_lieu": "10.5061/dryad.kq23s",
+   "byte": 418552
+  },
+  {
+   "thiet_ke": "CASE_CONTROL",
+   "pmid": "31488477",
+   "doi_du_lieu": "10.5061/dryad.8nn2j46",
+   "byte": 65033,
+   "luu_y": "Bảng 3 của bài tự mâu thuẫn ở nhóm nam: OR từ số đếm 1,00/1,11/0,58/1,49, OR in 1,00/0,90/1,73/0,67 (nghịch đảo)."
+  },
+  {
+   "thiet_ke": "META",
+   "pmid": "27363819",
+   "doi_du_lieu": "10.5061/dryad.hb34s",
+   "byte": 17637
+  }
+ ],
+ "bo": {
+  "rct_rapit": {
+   "thiet_ke": "RCT",
+   "vai": "chinh",
+   "nguon": {
+    "bai": "Rosen S, et al. Initiating antiretroviral therapy for HIV at a patient's first clinic visit: the RapIT randomized controlled trial. PLoS Med 2016",
+    "pmid": "27163694",
+    "pmcid": "PMC4862681",
+    "doi_bai": "10.1371/journal.pmed.1002015",
+    "giay_phep_bai": "CC BY",
+    "kho": "Dryad",
+    "doi_du_lieu": "10.5061/dryad.vx0k6djp9",
+    "giay_phep_du_lieu": "CC0-1.0",
+    "tep": [
+     {
+      "ten": "RapIT_Track1_Clean.csv",
+      "byte": 173302,
+      "sha256": "26c4afaa84f7f5d9a8c9aaed1725b5f04e6f49e156a568d1fa138ed267adaa11",
+      "url": "https://datadryad.org/api/v2/files/519823/download"
+     },
+     {
+      "ten": "Track1_README_Clean.csv",
+      "byte": 8292,
+      "sha256": "409148515a49b43ddb46eebd036b5e51f30145645693e9d0ad2f6b3e555c2d41",
+      "url": "https://datadryad.org/api/v2/files/519822/download"
+     }
+    ]
+   },
+   "phuong_phap_bai": "Tỷ số nguy cơ và hiệu nguy cơ thô kèm KTC 95%, nhánh nhanh so nhánh chuẩn (187 so 190); Cox cho bỏ trị sau khởi trị trong 90 ngày (318 người).",
+   "so_dem_bai": {
+    "chuan": 190,
+    "nhanh": 187,
+    "ket_cuc_chinh": [
+     96,
+     119
+    ],
+    "khoi_tri_90": [
+     136,
+     182
+    ],
+    "giu_chan_10_thang": [
+     121,
+     151
+    ]
+   },
+   "uoc_luong": [
+    {
+     "ma": "rr_ket_cuc_chinh",
+     "dai_luong": "RR",
+     "gia_tri": 1.26,
+     "ktc": [
+      1.05,
+      1.5
+     ],
+     "so_le": 2,
+     "nguon_bang": "Bảng 2",
+     "vai_tro": "bat_buoc",
+     "mo_hinh_chinh": true
+    },
+    {
+     "ma": "rr_khoi_tri_90",
+     "dai_luong": "RR",
+     "gia_tri": 1.36,
+     "ktc": [
+      1.24,
+      1.49
+     ],
+     "so_le": 2,
+     "nguon_bang": "Bảng 2",
+     "vai_tro": "bat_buoc",
+     "mo_hinh_chinh": false
+    },
+    {
+     "ma": "rr_giu_chan",
+     "dai_luong": "RR",
+     "gia_tri": 1.27,
+     "ktc": [
+      1.12,
+      1.44
+     ],
+     "so_le": 2,
+     "nguon_bang": "Bảng 2",
+     "vai_tro": "bat_buoc",
+     "mo_hinh_chinh": false
+    },
+    {
+     "ma": "rd_ket_cuc_chinh",
+     "dai_luong": "RD_%",
+     "gia_tri": 13,
+     "ktc": [
+      3,
+      23
+     ],
+     "so_le": 0,
+     "nguon_bang": "Bảng 2",
+     "vai_tro": "bat_buoc",
+     "mo_hinh_chinh": false
+    },
+    {
+     "ma": "rd_khoi_tri_90",
+     "dai_luong": "RD_%",
+     "gia_tri": 25,
+     "ktc": [
+      19,
+      33
+     ],
+     "so_le": 0,
+     "nguon_bang": "Bảng 2",
+     "vai_tro": "bat_buoc",
+     "mo_hinh_chinh": false
+    },
+    {
+     "ma": "rd_giu_chan",
+     "dai_luong": "RD_%",
+     "gia_tri": 17,
+     "ktc": [
+      5,
+      23
+     ],
+     "so_le": 0,
+     "nguon_bang": "Bảng 2",
+     "vai_tro": "bat_buoc",
+     "mo_hinh_chinh": false
+    },
+    {
+     "ma": "hr_bo_tri",
+     "dai_luong": "HR",
+     "gia_tri": 1.06,
+     "ktc": [
+      0.61,
+      1.84
+     ],
+     "so_le": 2,
+     "nguon_bang": "Kết quả (văn bản)",
+     "vai_tro": "bat_buoc",
+     "mo_hinh_chinh": true
+    }
+   ],
+   "nguyen_nhan_khai_truoc": [
+    {
+     "ma": [
+      "rd_khoi_tri_90"
+     ],
+     "phan": "gia_tri",
+     "ly_do": "Bài lấy hiệu của hai tỷ lệ ĐÃ làm tròn (97% − 72% = 25%); từ tử/mẫu số in trong bài hiệu là 25,7% ⇒ 26%.",
+     "can_cu": "Bảng 2: 136/190 và 182/187"
+    },
+    {
+     "ma": [
+      "rd_giu_chan"
+     ],
+     "phan": "ktc",
+     "ly_do": "KTC in 5–23% không đối xứng quanh 17% và không suy ra được từ tử/mẫu số của chính bài (Wald 8,2–25,9%).",
+     "can_cu": "Bảng 2: 121/190 và 151/187"
+    }
+   ]
+  },
+  "thuan_tap_suy_tim": {
+   "thiet_ke": "COHORT",
+   "vai": "chinh",
+   "nguon": {
+    "bai": "Ahmad T, Munir A, Bhatti SH, Aftab M, Raza MA. Survival analysis of heart failure patients: A case study. PLoS One 2017;12(7):e0181001",
+    "pmid": "28727739",
+    "pmcid": "PMC5519051",
+    "doi_bai": "10.1371/journal.pone.0181001",
+    "giay_phep_bai": "CC BY 4.0",
+    "kho": "Phụ lục PLOS (gương figshare 5227684)",
+    "doi_du_lieu": "10.1371/journal.pone.0181001.s001",
+    "giay_phep_du_lieu": "CC BY 4.0",
+    "tep": [
+     {
+      "ten": "S1 Data.csv",
+      "byte": 12486,
+      "md5": "6b866105444de5ee4fc565f64fb25521",
+      "sha256": null,
+      "url": "https://ndownloader.figshare.com/files/8937223"
+     }
+    ]
+   },
+   "phuong_phap_bai": "Cox 13 tham số, 299 người, 96 tử vong. Mã hoá theo mục Phương pháp: phân suất tống máu ≤ 30 (tham chiếu) / 30–45 / > 45; tiểu cầu ≤ Q1 và ≥ Q3 so với khoảng giữa; creatinin > 1,5 so với ≤ 1,5; log tự nhiên của CPK; tuổi và natri liên tục.",
+   "so_dem_bai": {
+    "n": 299,
+    "tu_vong": 96
+   },
+   "uoc_luong": [
+    {
+     "ma": "hr_tuoi",
+     "dai_luong": "HR",
+     "gia_tri": 1.0473,
+     "ktc": null,
+     "so_le": 3,
+     "nguon_bang": "Bảng 2",
+     "vai_tro": "bat_buoc",
+     "mo_hinh_chinh": true
+    },
+    {
+     "ma": "hr_gioi",
+     "dai_luong": "HR",
+     "gia_tri": 0.8205,
+     "ktc": null,
+     "so_le": 3,
+     "nguon_bang": "Bảng 2",
+     "vai_tro": "bat_buoc",
+     "mo_hinh_chinh": true
+    },
+    {
+     "ma": "hr_ef_30_45",
+     "dai_luong": "HR",
+     "gia_tri": 0.3306,
+     "ktc": null,
+     "so_le": 3,
+     "nguon_bang": "Bảng 2",
+     "vai_tro": "bat_buoc",
+     "mo_hinh_chinh": true
+    },
+    {
+     "ma": "hr_ef_tren_45",
+     "dai_luong": "HR",
+     "gia_tri": 0.4109,
+     "ktc": null,
+     "so_le": 3,
+     "nguon_bang": "Bảng 2",
+     "vai_tro": "bat_buoc",
+     "mo_hinh_chinh": true
+    },
+    {
+     "ma": "hr_hut_thuoc",
+     "dai_luong": "HR",
+     "gia_tri": 1.2127,
+     "ktc": null,
+     "so_le": 3,
+     "nguon_bang": "Bảng 2",
+     "vai_tro": "bat_buoc",
+     "mo_hinh_chinh": true
+    },
+    {
+     "ma": "hr_dai_thao_duong",
+     "dai_luong": "HR",
+     "gia_tri": 1.1043,
+     "ktc": null,
+     "so_le": 3,
+     "nguon_bang": "Bảng 2",
+     "vai_tro": "bat_buoc",
+     "mo_hinh_chinh": true
+    },
+    {
+     "ma": "hr_tang_huyet_ap",
+     "dai_luong": "HR",
+     "gia_tri": 1.6558,
+     "ktc": null,
+     "so_le": 3,
+     "nguon_bang": "Bảng 2",
+     "vai_tro": "bat_buoc",
+     "mo_hinh_chinh": true
+    },
+    {
+     "ma": "hr_creatinin",
+     "dai_luong": "HR",
+     "gia_tri": 2.2368,
+     "ktc": null,
+     "so_le": 3,
+     "nguon_bang": "Bảng 2",
+     "vai_tro": "bat_buoc",
+     "mo_hinh_chinh": true
+    },
+    {
+     "ma": "hr_natri",
+     "dai_luong": "HR",
+     "gia_tri": 0.9363,
+     "ktc": null,
+     "so_le": 3,
+     "nguon_bang": "Bảng 2",
+     "vai_tro": "bat_buoc",
+     "mo_hinh_chinh": true
+    },
+    {
+     "ma": "hr_log_cpk",
+     "dai_luong": "HR",
+     "gia_tri": 1.1554,
+     "ktc": null,
+     "so_le": 3,
+     "nguon_bang": "Bảng 2",
+     "vai_tro": "bat_buoc",
+     "mo_hinh_chinh": true
+    },
+    {
+     "ma": "hr_thieu_mau",
+     "dai_luong": "HR",
+     "gia_tri": 1.7699,
+     "ktc": null,
+     "so_le": 3,
+     "nguon_bang": "Bảng 2",
+     "vai_tro": "bat_buoc",
+     "mo_hinh_chinh": true
+    },
+    {
+     "ma": "hr_tieu_cau_q1",
+     "dai_luong": "HR",
+     "gia_tri": 1.4999,
+     "ktc": null,
+     "so_le": 3,
+     "nguon_bang": "Bảng 2",
+     "vai_tro": "bat_buoc",
+     "mo_hinh_chinh": true
+    },
+    {
+     "ma": "hr_tieu_cau_q3",
+     "dai_luong": "HR",
+     "gia_tri": 1.48,
+     "ktc": null,
+     "so_le": 3,
+     "nguon_bang": "Bảng 2",
+     "vai_tro": "bat_buoc",
+     "mo_hinh_chinh": true
+    }
+   ],
+   "ghi_chu": "Bài in 4 số lẻ; bộ máy in 3 số lẻ ⇒ so ở 3 số lẻ. Bài không in KTC nên không so KTC.",
+   "nguyen_nhan_khai_truoc": []
+  },
+  "benh_chung_sinh_non_vn": {
+   "thiet_ke": "CASE_CONTROL",
+   "vai": "chinh",
+   "nguon": {
+    "bai": "Rang NN, Hien TQ, Chanh TQ, Thuyen TK. Preterm birth and secondhand smoking during pregnancy: A case-control study from Vietnam. PLoS One 2020;15(10):e0240289",
+    "pmid": "33027283",
+    "pmcid": "PMC7540896",
+    "doi_bai": "10.1371/journal.pone.0240289",
+    "giay_phep_bai": "CC BY 4.0",
+    "kho": "Phụ lục PLOS",
+    "doi_du_lieu": "10.1371/journal.pone.0240289.s002",
+    "giay_phep_du_lieu": "CC BY 4.0",
+    "tep": [
+     {
+      "ten": "pone.0240289.s002.sav",
+      "byte": 31997,
+      "sha256": null,
+      "url": "https://journals.plos.org/plosone/article/file?type=supplementary&id=10.1371/journal.pone.0240289.s002"
+     }
+    ]
+   },
+   "phuong_phap_bai": "Logistic đa biến, đưa vào đồng thời (Enter) 10 biến; 288 ca, 288 chứng (EPV 28,8); tuổi và BMI liên tục.",
+   "so_dem_bai": {
+    "ca": 288,
+    "chung": 288,
+    "thuoc_la_thu_dong": [
+     194,
+     147
+    ]
+   },
+   "uoc_luong": [
+    {
+     "ma": "or_tuoi",
+     "dai_luong": "OR",
+     "gia_tri": 1.04,
+     "ktc": [
+      1.0,
+      1.08
+     ],
+     "so_le": 2,
+     "nguon_bang": "Bảng 2",
+     "vai_tro": "bat_buoc",
+     "mo_hinh_chinh": true
+    },
+    {
+     "ma": "or_bmi",
+     "dai_luong": "OR",
+     "gia_tri": 1.04,
+     "ktc": [
+      0.99,
+      1.1
+     ],
+     "so_le": 2,
+     "nguon_bang": "Bảng 2",
+     "vai_tro": "bat_buoc",
+     "mo_hinh_chinh": true
+    },
+    {
+     "ma": "or_nong_dan",
+     "dai_luong": "OR",
+     "gia_tri": 1.03,
+     "ktc": [
+      0.66,
+      1.61
+     ],
+     "so_le": 2,
+     "nguon_bang": "Bảng 2",
+     "vai_tro": "bat_buoc",
+     "mo_hinh_chinh": true
+    },
+    {
+     "ma": "or_tieu_hoc",
+     "dai_luong": "OR",
+     "gia_tri": 1.42,
+     "ktc": [
+      0.88,
+      2.29
+     ],
+     "so_le": 2,
+     "nguon_bang": "Bảng 2",
+     "vai_tro": "bat_buoc",
+     "mo_hinh_chinh": true
+    },
+    {
+     "ma": "or_da_sinh",
+     "dai_luong": "OR",
+     "gia_tri": 0.48,
+     "ktc": [
+      0.3,
+      0.76
+     ],
+     "so_le": 2,
+     "nguon_bang": "Bảng 2",
+     "vai_tro": "bat_buoc",
+     "mo_hinh_chinh": true
+    },
+    {
+     "ma": "or_kham_thai_tu_4",
+     "dai_luong": "OR",
+     "gia_tri": 0.53,
+     "ktc": [
+      0.35,
+      0.79
+     ],
+     "so_le": 2,
+     "nguon_bang": "Bảng 2",
+     "vai_tro": "bat_buoc",
+     "mo_hinh_chinh": true
+    },
+    {
+     "ma": "or_tien_su_sinh_non",
+     "dai_luong": "OR",
+     "gia_tri": 10.4,
+     "ktc": [
+      4.1,
+      26.3
+     ],
+     "so_le": 1,
+     "nguon_bang": "Bảng 2",
+     "vai_tro": "bat_buoc",
+     "mo_hinh_chinh": true
+    },
+    {
+     "ma": "or_ra_mau",
+     "dai_luong": "OR",
+     "gia_tri": 22.6,
+     "ktc": [
+      5.2,
+      97.7
+     ],
+     "so_le": 1,
+     "nguon_bang": "Bảng 2",
+     "vai_tro": "bat_buoc",
+     "mo_hinh_chinh": true
+    },
+    {
+     "ma": "or_tien_san_giat",
+     "dai_luong": "OR",
+     "gia_tri": 9.55,
+     "ktc": [
+      2.8,
+      32.4
+     ],
+     "so_le": 2,
+     "nguon_bang": "Bảng 2",
+     "vai_tro": "bat_buoc",
+     "mo_hinh_chinh": true,
+     "so_le_ktc_tren": 1
+    },
+    {
+     "ma": "or_thuoc_la_thu_dong",
+     "dai_luong": "OR",
+     "gia_tri": 1.92,
+     "ktc": [
+      1.31,
+      2.81
+     ],
+     "so_le": 2,
+     "nguon_bang": "Bảng 2",
+     "vai_tro": "bat_buoc",
+     "mo_hinh_chinh": true
+    }
+   ],
+   "nguyen_nhan_khai_truoc": []
+  },
+  "chan_doan_dengue": {
+   "thiet_ke": "DIAGNOSTIC",
+   "vai": "chinh",
+   "nguon": {
+    "bai": "Postural fall in systolic blood pressure is a useful warning sign in dengue fever. F1000Research 2023",
+    "pmid": "38178940",
+    "pmcid": "PMC10765096",
+    "giay_phep_bai": "CC BY",
+    "kho": "Dryad",
+    "doi_du_lieu": "10.5061/dryad.jwstqjqfc",
+    "giay_phep_du_lieu": "CC0-1.0",
+    "tep": [
+     {
+      "ten": "Dengue_F1000.xlsx",
+      "byte": 37126,
+      "sha256": "73f5b9ad4f07986ba3f068c484c3845727f18d4cab4be701b22de140e3a7c987",
+      "url": "https://datadryad.org/api/v2/files/2248455/download"
+     },
+     {
+      "ten": "README.md",
+      "byte": 4383,
+      "sha256": null,
+      "url": "https://datadryad.org/api/v2/files/2248453/download"
+     }
+    ]
+   },
+   "phuong_phap_bai": "Độ nhạy, độ đặc hiệu, giá trị tiên đoán của 8 dấu hiệu cho sốt xuất huyết nặng; 150 người, 23 nặng; tụt huyết áp tâm thu tư thế > 10,33%.",
+   "so_dem_bai": {
+    "n": 150,
+    "nang": 23,
+    "duong_tinh_that_am_tinh_that": {
+     "hct": [
+      3,
+      123
+     ],
+     "co_truong_tran_dich": [
+      19,
+      112
+     ],
+     "tut_hatt_tu_the": [
+      20,
+      105
+     ],
+     "gan_to": [
+      7,
+      116
+     ],
+     "li_bi": [
+      1,
+      126
+     ],
+     "non_keo_dai": [
+      15,
+      82
+     ],
+     "dau_bung": [
+      19,
+      84
+     ],
+     "xuat_huyet_niem_mac": [
+      14,
+      113
+     ]
+    }
+   },
+   "uoc_luong": [
+    {
+     "ma": "se_hct",
+     "dai_luong": "Se_%",
+     "gia_tri": 13,
+     "ktc": null,
+     "so_le": 0,
+     "nguon_bang": "Bảng 2",
+     "vai_tro": "bat_buoc",
+     "mo_hinh_chinh": false
+    },
+    {
+     "ma": "sp_hct",
+     "dai_luong": "Sp_%",
+     "gia_tri": 96.9,
+     "ktc": null,
+     "so_le": 1,
+     "nguon_bang": "Bảng 2",
+     "vai_tro": "bat_buoc",
+     "mo_hinh_chinh": false
+    },
+    {
+     "ma": "npv_hct",
+     "dai_luong": "NPV_%",
+     "gia_tri": 86.0,
+     "ktc": null,
+     "so_le": 1,
+     "nguon_bang": "Bảng 2",
+     "vai_tro": "bat_buoc",
+     "mo_hinh_chinh": false
+    },
+    {
+     "ma": "ppv_hct",
+     "dai_luong": "PPV_%",
+     "gia_tri": 42.8,
+     "ktc": null,
+     "so_le": 1,
+     "nguon_bang": "Bảng 2",
+     "vai_tro": "bat_buoc",
+     "mo_hinh_chinh": false
+    },
+    {
+     "ma": "se_co_truong_tran_dich",
+     "dai_luong": "Se_%",
+     "gia_tri": 82.6,
+     "ktc": null,
+     "so_le": 1,
+     "nguon_bang": "Bảng 2",
+     "vai_tro": "bat_buoc",
+     "mo_hinh_chinh": true
+    },
+    {
+     "ma": "sp_co_truong_tran_dich",
+     "dai_luong": "Sp_%",
+     "gia_tri": 88.2,
+     "ktc": null,
+     "so_le": 1,
+     "nguon_bang": "Bảng 2",
+     "vai_tro": "bat_buoc",
+     "mo_hinh_chinh": true
+    },
+    {
+     "ma": "npv_co_truong_tran_dich",
+     "dai_luong": "NPV_%",
+     "gia_tri": 96.6,
+     "ktc": null,
+     "so_le": 1,
+     "nguon_bang": "Bảng 2",
+     "vai_tro": "bat_buoc",
+     "mo_hinh_chinh": true
+    },
+    {
+     "ma": "ppv_co_truong_tran_dich",
+     "dai_luong": "PPV_%",
+     "gia_tri": 55.9,
+     "ktc": null,
+     "so_le": 1,
+     "nguon_bang": "Bảng 2",
+     "vai_tro": "bat_buoc",
+     "mo_hinh_chinh": true
+    },
+    {
+     "ma": "se_tut_hatt_tu_the",
+     "dai_luong": "Se_%",
+     "gia_tri": 87,
+     "ktc": null,
+     "so_le": 0,
+     "nguon_bang": "Bảng 2",
+     "vai_tro": "bat_buoc",
+     "mo_hinh_chinh": true
+    },
+    {
+     "ma": "sp_tut_hatt_tu_the",
+     "dai_luong": "Sp_%",
+     "gia_tri": 82.7,
+     "ktc": null,
+     "so_le": 1,
+     "nguon_bang": "Bảng 2",
+     "vai_tro": "bat_buoc",
+     "mo_hinh_chinh": true
+    },
+    {
+     "ma": "npv_tut_hatt_tu_the",
+     "dai_luong": "NPV_%",
+     "gia_tri": 97.2,
+     "ktc": null,
+     "so_le": 1,
+     "nguon_bang": "Bảng 2",
+     "vai_tro": "bat_buoc",
+     "mo_hinh_chinh": true
+    },
+    {
+     "ma": "ppv_tut_hatt_tu_the",
+     "dai_luong": "PPV_%",
+     "gia_tri": 47.6,
+     "ktc": null,
+     "so_le": 1,
+     "nguon_bang": "Bảng 2",
+     "vai_tro": "bat_buoc",
+     "mo_hinh_chinh": true
+    },
+    {
+     "ma": "se_gan_to",
+     "dai_luong": "Se_%",
+     "gia_tri": 30.4,
+     "ktc": null,
+     "so_le": 1,
+     "nguon_bang": "Bảng 2",
+     "vai_tro": "bat_buoc",
+     "mo_hinh_chinh": false
+    },
+    {
+     "ma": "sp_gan_to",
+     "dai_luong": "Sp_%",
+     "gia_tri": 91.3,
+     "ktc": null,
+     "so_le": 1,
+     "nguon_bang": "Bảng 2",
+     "vai_tro": "bat_buoc",
+     "mo_hinh_chinh": false
+    },
+    {
+     "ma": "npv_gan_to",
+     "dai_luong": "NPV_%",
+     "gia_tri": 87.9,
+     "ktc": null,
+     "so_le": 1,
+     "nguon_bang": "Bảng 2",
+     "vai_tro": "bat_buoc",
+     "mo_hinh_chinh": false
+    },
+    {
+     "ma": "ppv_gan_to",
+     "dai_luong": "PPV_%",
+     "gia_tri": 38.9,
+     "ktc": null,
+     "so_le": 1,
+     "nguon_bang": "Bảng 2",
+     "vai_tro": "bat_buoc",
+     "mo_hinh_chinh": false
+    },
+    {
+     "ma": "se_li_bi",
+     "dai_luong": "Se_%",
+     "gia_tri": 4.3,
+     "ktc": null,
+     "so_le": 1,
+     "nguon_bang": "Bảng 2",
+     "vai_tro": "bat_buoc",
+     "mo_hinh_chinh": false
+    },
+    {
+     "ma": "sp_li_bi",
+     "dai_luong": "Sp_%",
+     "gia_tri": 99.2,
+     "ktc": null,
+     "so_le": 1,
+     "nguon_bang": "Bảng 2",
+     "vai_tro": "bat_buoc",
+     "mo_hinh_chinh": false
+    },
+    {
+     "ma": "npv_li_bi",
+     "dai_luong": "NPV_%",
+     "gia_tri": 85.1,
+     "ktc": null,
+     "so_le": 1,
+     "nguon_bang": "Bảng 2",
+     "vai_tro": "bat_buoc",
+     "mo_hinh_chinh": false
+    },
+    {
+     "ma": "ppv_li_bi",
+     "dai_luong": "PPV_%",
+     "gia_tri": 15.3,
+     "ktc": null,
+     "so_le": 1,
+     "nguon_bang": "Bảng 2",
+     "vai_tro": "bat_buoc",
+     "mo_hinh_chinh": false
+    },
+    {
+     "ma": "se_non_keo_dai",
+     "dai_luong": "Se_%",
+     "gia_tri": 65.2,
+     "ktc": null,
+     "so_le": 1,
+     "nguon_bang": "Bảng 2",
+     "vai_tro": "bat_buoc",
+     "mo_hinh_chinh": false
+    },
+    {
+     "ma": "sp_non_keo_dai",
+     "dai_luong": "Sp_%",
+     "gia_tri": 64.6,
+     "ktc": null,
+     "so_le": 1,
+     "nguon_bang": "Bảng 2",
+     "vai_tro": "bat_buoc",
+     "mo_hinh_chinh": false
+    },
+    {
+     "ma": "npv_non_keo_dai",
+     "dai_luong": "NPV_%",
+     "gia_tri": 91.1,
+     "ktc": null,
+     "so_le": 1,
+     "nguon_bang": "Bảng 2",
+     "vai_tro": "bat_buoc",
+     "mo_hinh_chinh": false
+    },
+    {
+     "ma": "ppv_non_keo_dai",
+     "dai_luong": "PPV_%",
+     "gia_tri": 25.0,
+     "ktc": null,
+     "so_le": 1,
+     "nguon_bang": "Bảng 2",
+     "vai_tro": "bat_buoc",
+     "mo_hinh_chinh": false
+    },
+    {
+     "ma": "se_dau_bung",
+     "dai_luong": "Se_%",
+     "gia_tri": 82.6,
+     "ktc": null,
+     "so_le": 1,
+     "nguon_bang": "Bảng 2",
+     "vai_tro": "bat_buoc",
+     "mo_hinh_chinh": false
+    },
+    {
+     "ma": "sp_dau_bung",
+     "dai_luong": "Sp_%",
+     "gia_tri": 66.1,
+     "ktc": null,
+     "so_le": 1,
+     "nguon_bang": "Bảng 2",
+     "vai_tro": "bat_buoc",
+     "mo_hinh_chinh": false
+    },
+    {
+     "ma": "npv_dau_bung",
+     "dai_luong": "NPV_%",
+     "gia_tri": 95.5,
+     "ktc": null,
+     "so_le": 1,
+     "nguon_bang": "Bảng 2",
+     "vai_tro": "bat_buoc",
+     "mo_hinh_chinh": false
+    },
+    {
+     "ma": "ppv_dau_bung",
+     "dai_luong": "PPV_%",
+     "gia_tri": 30.6,
+     "ktc": null,
+     "so_le": 1,
+     "nguon_bang": "Bảng 2",
+     "vai_tro": "bat_buoc",
+     "mo_hinh_chinh": false
+    },
+    {
+     "ma": "se_xuat_huyet_niem_mac",
+     "dai_luong": "Se_%",
+     "gia_tri": 60.9,
+     "ktc": null,
+     "so_le": 1,
+     "nguon_bang": "Bảng 2",
+     "vai_tro": "bat_buoc",
+     "mo_hinh_chinh": false
+    },
+    {
+     "ma": "sp_xuat_huyet_niem_mac",
+     "dai_luong": "Sp_%",
+     "gia_tri": 89.0,
+     "ktc": null,
+     "so_le": 1,
+     "nguon_bang": "Bảng 2",
+     "vai_tro": "bat_buoc",
+     "mo_hinh_chinh": false
+    },
+    {
+     "ma": "npv_xuat_huyet_niem_mac",
+     "dai_luong": "NPV_%",
+     "gia_tri": 92.6,
+     "ktc": null,
+     "so_le": 1,
+     "nguon_bang": "Bảng 2",
+     "vai_tro": "bat_buoc",
+     "mo_hinh_chinh": false
+    },
+    {
+     "ma": "ppv_xuat_huyet_niem_mac",
+     "dai_luong": "PPV_%",
+     "gia_tri": 50.0,
+     "ktc": null,
+     "so_le": 1,
+     "nguon_bang": "Bảng 2",
+     "vai_tro": "bat_buoc",
+     "mo_hinh_chinh": false
+    }
+   ],
+   "nguyen_nhan_khai_truoc": [
+    {
+     "ma": [
+      "ppv_li_bi"
+     ],
+     "phan": "gia_tri",
+     "ly_do": "PPV in 15,3% không suy ra được từ Se 4,3% và Sp 99,2% của chính bài (1 dương tính thật, 1 dương tính giả ⇒ 50,0%).",
+     "can_cu": "Bảng 2, 23 nặng và 127 không nặng"
+    },
+    {
+     "ma": [
+      "ppv_hct"
+     ],
+     "phan": "gia_tri",
+     "ly_do": "PPV 3/7 = 42,857% bài in 42,8 (cắt đuôi thay vì làm tròn).",
+     "can_cu": "Bảng 2: Se 13% = 3/23, Sp 96,9% = 123/127"
+    }
+   ],
+   "khong_so": [
+    {
+     "noi_dung": "Logistic 8 biến (Bảng 3)",
+     "ly_do": "23 biến cố / 8 tham số = EPV 2,9; bộ máy chặn logistic theo rào EPV < 10 đã có từ trước, không phải ước lượng để so."
+    }
+   ]
+  },
+  "chan_doan_ai_viem_phoi": {
+   "thiet_ke": "DIAGNOSTIC",
+   "vai": "bo_sung_auc",
+   "nguon": {
+    "bai": "Kwon T, Lee SP, Kim D, et al. Diagnostic performance of artificial intelligence model for pneumonia from chest radiography. PLoS One 2021;16(4):e0249399",
+    "pmid": "33857181",
+    "pmcid": "PMC8049482",
+    "doi_bai": "10.1371/journal.pone.0249399",
+    "giay_phep_bai": "CC BY 4.0",
+    "kho": "Phụ lục PLOS",
+    "doi_du_lieu": "10.1371/journal.pone.0249399.s001",
+    "giay_phep_du_lieu": "CC BY 4.0",
+    "tep": [
+     {
+      "ten": "pone.0249399.s001.xlsx",
+      "byte": 28515,
+      "sha256": null,
+      "url": "https://journals.plos.org/plosone/article/file?type=supplementary&id=10.1371/journal.pone.0249399.s001"
+     }
+    ]
+   },
+   "phuong_phap_bai": "AUC, độ nhạy, độ đặc hiệu ở ngưỡng điểm xác suất 0,5; tập kiểm 212 viêm phổi, 212 bình thường.",
+   "so_dem_bai": {
+    "benh": 212,
+    "khong_benh": 212
+   },
+   "uoc_luong": [
+    {
+     "ma": "auc_mo_hinh_1",
+     "dai_luong": "AUC",
+     "gia_tri": 0.973,
+     "ktc": null,
+     "so_le": 3,
+     "nguon_bang": "Bảng 3",
+     "vai_tro": "bat_buoc",
+     "mo_hinh_chinh": true
+    },
+    {
+     "ma": "se_mo_hinh_1",
+     "dai_luong": "Se",
+     "gia_tri": 0.972,
+     "ktc": null,
+     "so_le": 3,
+     "nguon_bang": "Bảng 3",
+     "vai_tro": "bat_buoc",
+     "mo_hinh_chinh": true
+    },
+    {
+     "ma": "sp_mo_hinh_1",
+     "dai_luong": "Sp",
+     "gia_tri": 0.764,
+     "ktc": null,
+     "so_le": 3,
+     "nguon_bang": "Bảng 3",
+     "vai_tro": "bat_buoc",
+     "mo_hinh_chinh": true
+    },
+    {
+     "ma": "auc_mo_hinh_2",
+     "dai_luong": "AUC",
+     "gia_tri": 0.311,
+     "ktc": null,
+     "so_le": 3,
+     "nguon_bang": "Bảng 3",
+     "vai_tro": "phu",
+     "mo_hinh_chinh": false
+    },
+    {
+     "ma": "se_mo_hinh_2",
+     "dai_luong": "Se",
+     "gia_tri": 0.873,
+     "ktc": null,
+     "so_le": 3,
+     "nguon_bang": "Bảng 3",
+     "vai_tro": "phu",
+     "mo_hinh_chinh": false
+    },
+    {
+     "ma": "sp_mo_hinh_2",
+     "dai_luong": "Sp",
+     "gia_tri": 0.024,
+     "ktc": null,
+     "so_le": 3,
+     "nguon_bang": "Bảng 3",
+     "vai_tro": "phu",
+     "mo_hinh_chinh": false
+    },
+    {
+     "ma": "auc_mo_hinh_3",
+     "dai_luong": "AUC",
+     "gia_tri": 0.63,
+     "ktc": null,
+     "so_le": 3,
+     "nguon_bang": "Bảng 3",
+     "vai_tro": "phu",
+     "mo_hinh_chinh": false
+    },
+    {
+     "ma": "se_mo_hinh_3",
+     "dai_luong": "Se",
+     "gia_tri": 0.802,
+     "ktc": null,
+     "so_le": 3,
+     "nguon_bang": "Bảng 3",
+     "vai_tro": "phu",
+     "mo_hinh_chinh": false
+    },
+    {
+     "ma": "sp_mo_hinh_3",
+     "dai_luong": "Sp",
+     "gia_tri": 0.425,
+     "ktc": null,
+     "so_le": 3,
+     "nguon_bang": "Bảng 3",
+     "vai_tro": "phu",
+     "mo_hinh_chinh": false
+    },
+    {
+     "ma": "auc_mo_hinh_4",
+     "dai_luong": "AUC",
+     "gia_tri": 0.96,
+     "ktc": null,
+     "so_le": 3,
+     "nguon_bang": "Bảng 3",
+     "vai_tro": "bat_buoc",
+     "mo_hinh_chinh": true
+    },
+    {
+     "ma": "se_mo_hinh_4",
+     "dai_luong": "Se",
+     "gia_tri": 0.646,
+     "ktc": null,
+     "so_le": 3,
+     "nguon_bang": "Bảng 3",
+     "vai_tro": "bat_buoc",
+     "mo_hinh_chinh": true
+    },
+    {
+     "ma": "sp_mo_hinh_4",
+     "dai_luong": "Sp",
+     "gia_tri": 0.995,
+     "ktc": null,
+     "so_le": 3,
+     "nguon_bang": "Bảng 3",
+     "vai_tro": "bat_buoc",
+     "mo_hinh_chinh": true
+    },
+    {
+     "ma": "auc_mo_hinh_5",
+     "dai_luong": "AUC",
+     "gia_tri": 0.726,
+     "ktc": null,
+     "so_le": 3,
+     "nguon_bang": "Bảng 3",
+     "vai_tro": "phu",
+     "mo_hinh_chinh": false
+    },
+    {
+     "ma": "se_mo_hinh_5",
+     "dai_luong": "Se",
+     "gia_tri": 0.49,
+     "ktc": null,
+     "so_le": 3,
+     "nguon_bang": "Bảng 3",
+     "vai_tro": "phu",
+     "mo_hinh_chinh": false
+    },
+    {
+     "ma": "sp_mo_hinh_5",
+     "dai_luong": "Sp",
+     "gia_tri": 0.962,
+     "ktc": null,
+     "so_le": 3,
+     "nguon_bang": "Bảng 3",
+     "vai_tro": "phu",
+     "mo_hinh_chinh": false
+    },
+    {
+     "ma": "auc_mo_hinh_6",
+     "dai_luong": "AUC",
+     "gia_tri": 0.711,
+     "ktc": null,
+     "so_le": 3,
+     "nguon_bang": "Bảng 3",
+     "vai_tro": "phu",
+     "mo_hinh_chinh": false
+    },
+    {
+     "ma": "se_mo_hinh_6",
+     "dai_luong": "Se",
+     "gia_tri": 0.448,
+     "ktc": null,
+     "so_le": 3,
+     "nguon_bang": "Bảng 3",
+     "vai_tro": "phu",
+     "mo_hinh_chinh": false
+    },
+    {
+     "ma": "sp_mo_hinh_6",
+     "dai_luong": "Sp",
+     "gia_tri": 0.975,
+     "ktc": null,
+     "so_le": 3,
+     "nguon_bang": "Bảng 3",
+     "vai_tro": "phu",
+     "mo_hinh_chinh": false
+    },
+    {
+     "ma": "auc_mo_hinh_7",
+     "dai_luong": "AUC",
+     "gia_tri": 0.665,
+     "ktc": null,
+     "so_le": 3,
+     "nguon_bang": "Bảng 3",
+     "vai_tro": "phu",
+     "mo_hinh_chinh": false
+    },
+    {
+     "ma": "se_mo_hinh_7",
+     "dai_luong": "Se",
+     "gia_tri": 0.412,
+     "ktc": null,
+     "so_le": 3,
+     "nguon_bang": "Bảng 3",
+     "vai_tro": "phu",
+     "mo_hinh_chinh": false
+    },
+    {
+     "ma": "sp_mo_hinh_7",
+     "dai_luong": "Sp",
+     "gia_tri": 0.914,
+     "ktc": null,
+     "so_le": 3,
+     "nguon_bang": "Bảng 3",
+     "vai_tro": "phu",
+     "mo_hinh_chinh": false
+    },
+    {
+     "ma": "auc_mo_hinh_8",
+     "dai_luong": "AUC",
+     "gia_tri": 0.623,
+     "ktc": null,
+     "so_le": 3,
+     "nguon_bang": "Bảng 3",
+     "vai_tro": "phu",
+     "mo_hinh_chinh": false
+    },
+    {
+     "ma": "se_mo_hinh_8",
+     "dai_luong": "Se",
+     "gia_tri": 0.31,
+     "ktc": null,
+     "so_le": 3,
+     "nguon_bang": "Bảng 3",
+     "vai_tro": "phu",
+     "mo_hinh_chinh": false
+    },
+    {
+     "ma": "sp_mo_hinh_8",
+     "dai_luong": "Sp",
+     "gia_tri": 0.935,
+     "ktc": null,
+     "so_le": 3,
+     "nguon_bang": "Bảng 3",
+     "vai_tro": "phu",
+     "mo_hinh_chinh": false
+    },
+    {
+     "ma": "auc_mo_hinh_9",
+     "dai_luong": "AUC",
+     "gia_tri": 0.723,
+     "ktc": null,
+     "so_le": 3,
+     "nguon_bang": "Bảng 3",
+     "vai_tro": "phu",
+     "mo_hinh_chinh": false
+    },
+    {
+     "ma": "se_mo_hinh_9",
+     "dai_luong": "Se",
+     "gia_tri": 0.624,
+     "ktc": null,
+     "so_le": 3,
+     "nguon_bang": "Bảng 3",
+     "vai_tro": "phu",
+     "mo_hinh_chinh": false
+    },
+    {
+     "ma": "sp_mo_hinh_9",
+     "dai_luong": "Sp",
+     "gia_tri": 0.822,
+     "ktc": null,
+     "so_le": 3,
+     "nguon_bang": "Bảng 3",
+     "vai_tro": "phu",
+     "mo_hinh_chinh": false
+    },
+    {
+     "ma": "auc_mo_hinh_10",
+     "dai_luong": "AUC",
+     "gia_tri": 0.641,
+     "ktc": null,
+     "so_le": 3,
+     "nguon_bang": "Bảng 3",
+     "vai_tro": "phu",
+     "mo_hinh_chinh": false
+    },
+    {
+     "ma": "se_mo_hinh_10",
+     "dai_luong": "Se",
+     "gia_tri": 0.297,
+     "ktc": null,
+     "so_le": 3,
+     "nguon_bang": "Bảng 3",
+     "vai_tro": "phu",
+     "mo_hinh_chinh": false
+    },
+    {
+     "ma": "sp_mo_hinh_10",
+     "dai_luong": "Sp",
+     "gia_tri": 0.987,
+     "ktc": null,
+     "so_le": 3,
+     "nguon_bang": "Bảng 3",
+     "vai_tro": "phu",
+     "mo_hinh_chinh": false
+    },
+    {
+     "ma": "auc_ghep_1_4",
+     "dai_luong": "AUC",
+     "gia_tri": 0.983,
+     "ktc": null,
+     "so_le": 3,
+     "nguon_bang": "Bảng 4",
+     "vai_tro": "bat_buoc",
+     "mo_hinh_chinh": true
+    },
+    {
+     "ma": "se_ghep_1_4",
+     "dai_luong": "Se",
+     "gia_tri": 0.962,
+     "ktc": null,
+     "so_le": 3,
+     "nguon_bang": "Bảng 4",
+     "vai_tro": "bat_buoc",
+     "mo_hinh_chinh": true
+    },
+    {
+     "ma": "sp_ghep_1_4",
+     "dai_luong": "Sp",
+     "gia_tri": 0.901,
+     "ktc": null,
+     "so_le": 3,
+     "nguon_bang": "Bảng 4",
+     "vai_tro": "bat_buoc",
+     "mo_hinh_chinh": true
+    }
+   ],
+   "nguyen_nhan_khai_truoc": [
+    {
+     "ma": [
+      "se_mo_hinh_5",
+      "sp_mo_hinh_5",
+      "se_mo_hinh_6",
+      "sp_mo_hinh_6",
+      "se_mo_hinh_7",
+      "sp_mo_hinh_7",
+      "se_mo_hinh_8",
+      "sp_mo_hinh_8",
+      "se_mo_hinh_9",
+      "sp_mo_hinh_9",
+      "se_mo_hinh_10",
+      "sp_mo_hinh_10"
+     ],
+     "phan": "gia_tri",
+     "ly_do": "Độ nhạy/độ đặc hiệu in của mô hình 5–10 có số không viết được thành x/212 ⇒ bài tính trên mẫu số khác tập kiểm 212 + 212.",
+     "can_cu": "Bảng 3 so với Bảng 1"
+    }
+   ]
+  },
+  "du_bao_pacd": {
+   "thiet_ke": "PREDICTION",
+   "vai": "chinh",
+   "nguon": {
+    "bai": "Koch D, Schuetz P, Haubitz S, et al. Improving the post-acute care discharge score (PACD) by adding patients' self-care abilities: A prospective cohort study. PLoS One 2019;14(3):e0214194",
+    "pmid": "30921356",
+    "pmcid": "PMC6438596",
+    "doi_bai": "10.1371/journal.pone.0214194",
+    "giay_phep_bai": "CC BY",
+    "kho": "Dryad",
+    "doi_du_lieu": "10.5061/dryad.3jh80",
+    "giay_phep_du_lieu": "CC0-1.0",
+    "tep": [
+     {
+      "ten": "Koch_PACD_SPI_v7.dta",
+      "byte": 256919,
+      "md5": "c3629d2972f0acd3e0bec0e0fc97eb25",
+      "sha256": null,
+      "url": "https://datadryad.org/api/v2/files/32607/download"
+     }
+    ]
+   },
+   "phuong_phap_bai": "Logistic hai biến liên tục (PACD, SPI) cho xuất viện tới cơ sở chăm sóc sau cấp tính; nội khoa 1.342 người (150 biến cố), thần kinh 402 người (94 biến cố); AUC. Bảng 4 không ghi nhóm; ước lượng SPI trùng con số Tóm tắt nêu cho nội khoa ⇒ so với nhóm NỘI KHOA.",
+   "so_dem_bai": {
+    "noi_khoa": [
+     1342,
+     150
+    ],
+    "than_kinh": [
+     402,
+     94
+    ]
+   },
+   "uoc_luong": [
+    {
+     "ma": "or_pacd",
+     "dai_luong": "OR",
+     "gia_tri": 1.087,
+     "ktc": null,
+     "so_le": 3,
+     "nguon_bang": "Bảng 4",
+     "vai_tro": "bat_buoc",
+     "mo_hinh_chinh": true
+    },
+    {
+     "ma": "or_spi",
+     "dai_luong": "OR",
+     "gia_tri": 0.897,
+     "ktc": null,
+     "so_le": 3,
+     "nguon_bang": "Bảng 4",
+     "vai_tro": "bat_buoc",
+     "mo_hinh_chinh": true
+    },
+    {
+     "ma": "ktc_or_pacd",
+     "dai_luong": "OR_KTC",
+     "gia_tri": 1.087,
+     "ktc": [
+      1.038,
+      1.137
+     ],
+     "so_le": 3,
+     "nguon_bang": "Bảng 4",
+     "vai_tro": "phu",
+     "mo_hinh_chinh": false
+    },
+    {
+     "ma": "ktc_or_spi",
+     "dai_luong": "OR_KTC",
+     "gia_tri": 0.897,
+     "ktc": [
+      0.864,
+      0.93
+     ],
+     "so_le": 3,
+     "nguon_bang": "Bảng 4",
+     "vai_tro": "phu",
+     "mo_hinh_chinh": false
+    },
+    {
+     "ma": "auc_noi_khoa_pacd",
+     "dai_luong": "AUC",
+     "gia_tri": 0.77,
+     "ktc": null,
+     "so_le": 2,
+     "nguon_bang": "Tóm tắt",
+     "vai_tro": "bat_buoc",
+     "mo_hinh_chinh": false
+    },
+    {
+     "ma": "auc_noi_khoa_pacd_spi",
+     "dai_luong": "AUC",
+     "gia_tri": 0.83,
+     "ktc": null,
+     "so_le": 2,
+     "nguon_bang": "Tóm tắt",
+     "vai_tro": "bat_buoc",
+     "mo_hinh_chinh": true
+    },
+    {
+     "ma": "auc_than_kinh_pacd",
+     "dai_luong": "AUC",
+     "gia_tri": 0.68,
+     "ktc": null,
+     "so_le": 2,
+     "nguon_bang": "Tóm tắt",
+     "vai_tro": "bat_buoc",
+     "mo_hinh_chinh": false
+    },
+    {
+     "ma": "auc_than_kinh_pacd_spi",
+     "dai_luong": "AUC",
+     "gia_tri": 0.78,
+     "ktc": null,
+     "so_le": 2,
+     "nguon_bang": "Tóm tắt",
+     "vai_tro": "bat_buoc",
+     "mo_hinh_chinh": true
+    }
+   ],
+   "nguyen_nhan_khai_truoc": [
+    {
+     "ma": [
+      "ktc_or_pacd",
+      "ktc_or_spi"
+     ],
+     "phan": "ktc",
+     "ly_do": "Bài in hai KTC khác nhau cho cùng hệ số (log của KTC OR PACD là 0,037–0,128, KTC hệ số in 0,036–0,130) và nêu có dùng bootstrap 1.000 lần ⇒ KTC không chắc là Wald.",
+     "can_cu": "Bảng 4 và mục Phân tích thống kê"
+    }
+   ]
+  },
+  "gop_polyphenol": {
+   "thiet_ke": "META",
+   "vai": "chinh",
+   "nguon": {
+    "bai": "Effect of polyphenol compounds on Helicobacter pylori eradication: a systematic review with meta-analysis. BMJ Open 2023",
+    "pmid": "36604137",
+    "pmcid": "PMC9827256",
+    "giay_phep_bai": "CC BY-NC",
+    "kho": "Dryad",
+    "doi_du_lieu": "10.5061/dryad.7pvmcvdxs",
+    "giay_phep_du_lieu": "CC0-1.0",
+    "tep": [
+     {
+      "ten": "stata.csv",
+      "byte": 480,
+      "sha256": "faad5d525b5aae29996833928884fae072c2e6d75634198f8cd9aebd3dbe5dcb",
+      "url": "https://datadryad.org/api/v2/files/1968473/download"
+     },
+     {
+      "ten": "Study_details_.csv",
+      "byte": 3428,
+      "sha256": null
+     },
+     {
+      "ten": "study_characteristics.xls",
+      "byte": 25600,
+      "sha256": null
+     },
+     {
+      "ten": "README.md",
+      "byte": 680,
+      "sha256": null
+     }
+    ]
+   },
+   "phuong_phap_bai": "RevMan 5.3: Mantel–Haenszel; mô hình ngẫu nhiên khi I² > 50%, còn lại cố định; 12 thử nghiệm, 624 so 627 người.",
+   "so_dem_bai": {
+    "k": 12,
+    "can_thiep": 624,
+    "chung": 627
+   },
+   "uoc_luong": [
+    {
+     "ma": "rr_gop",
+     "dai_luong": "RR",
+     "gia_tri": 1.19,
+     "ktc": [
+      1.03,
+      1.38
+     ],
+     "so_le": 2,
+     "nguon_bang": "Hình 2",
+     "vai_tro": "bat_buoc",
+     "mo_hinh_chinh": true
+    },
+    {
+     "ma": "i2_gop",
+     "dai_luong": "I2_%",
+     "gia_tri": 68,
+     "ktc": null,
+     "so_le": 0,
+     "nguon_bang": "Kết quả",
+     "vai_tro": "bat_buoc",
+     "mo_hinh_chinh": false
+    },
+    {
+     "ma": "rr_so_gia_duoc",
+     "dai_luong": "RR",
+     "gia_tri": 4.23,
+     "ktc": [
+      1.38,
+      12.95
+     ],
+     "so_le": 2,
+     "nguon_bang": "Hình 4",
+     "vai_tro": "bat_buoc",
+     "mo_hinh_chinh": false
+    },
+    {
+     "ma": "rr_them_phac_do_3",
+     "dai_luong": "RR",
+     "gia_tri": 1.11,
+     "ktc": [
+      1.01,
+      1.22
+     ],
+     "so_le": 2,
+     "nguon_bang": "Hình 4",
+     "vai_tro": "bat_buoc",
+     "mo_hinh_chinh": false
+    },
+    {
+     "ma": "rr_so_bismuth",
+     "dai_luong": "RR",
+     "gia_tri": 1.23,
+     "ktc": [
+      0.87,
+      1.73
+     ],
+     "so_le": 2,
+     "nguon_bang": "Hình 4",
+     "vai_tro": "bat_buoc",
+     "mo_hinh_chinh": false
+    },
+    {
+     "ma": "rr_them_phac_do_4",
+     "dai_luong": "RR",
+     "gia_tri": 1.18,
+     "ktc": [
+      0.82,
+      1.7
+     ],
+     "so_le": 2,
+     "nguon_bang": "Hình 4",
+     "vai_tro": "bat_buoc",
+     "mo_hinh_chinh": false
+    },
+    {
+     "ma": "rr_tac_dung_phu",
+     "dai_luong": "RR",
+     "gia_tri": 1.47,
+     "ktc": [
+      0.83,
+      2.58
+     ],
+     "so_le": 2,
+     "nguon_bang": "Hình 3",
+     "vai_tro": "phu",
+     "mo_hinh_chinh": false
+    }
+   ],
+   "nguyen_nhan_khai_truoc": [
+    {
+     "ma": [
+      "rr_gop",
+      "rr_so_gia_duoc",
+      "rr_them_phac_do_3",
+      "rr_so_bismuth",
+      "rr_tac_dung_phu"
+     ],
+     "phan": "so_le_cuoi",
+     "ly_do": "RevMan tính Q quanh ước lượng Mantel–Haenszel, bộ máy tính quanh ước lượng nghịch đảo phương sai ⇒ τ² có thể khác nhẹ. Chỉ nhận khi phép tính theo công thức RevMan trên cùng dữ liệu ra ĐÚNG số của bài.",
+     "can_cu": "Mục Phân tích thống kê của bài"
+    }
+   ]
+  }
+ }
+}
