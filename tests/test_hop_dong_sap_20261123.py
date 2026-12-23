@@ -432,6 +432,15 @@ def test_kiem_du_lieu_thieu_theo_hop_dong(cl6, n, vai, co_loi):
     assert bool(CS6.kiem_du_lieu_thieu_sap(ds, _sap(cl6=cl6))) is co_loi
 
 
+def test_ten_bang_khung_khong_con_dau_dam():
+    """23/12/2026: dòng «**Bảng 3, …:** mô tả» giữ lại dấu đóng ⇒ hồ sơ G10 lẻ dấu «**», bản Word hỏng định dạng."""
+    hd = {"noi_dung": {"muc": {"11": {"tieu_de": "DUMMY TABLES", "dong": [
+        "**Bảng 1, Đặc điểm nền:**", "**Bảng 3, Phân loại — MT1 (người đủ xét nghiệm):** xác nhận / nghi, n (%)",
+        "| cột | cột |", "Ghi chú **đậm**"]}}}}
+    assert HD.bang(hd) == ["Bảng 1, Đặc điểm nền",
+                           "Bảng 3, Phân loại — MT1 (người đủ xét nghiệm): xác nhận / nghi, n (%)"]
+
+
 def test_g7_doc_hop_dong_tom_tat_va_chan_khi_lech(tmp_path):
     d = _thu_muc(tmp_path, _sap())
     assert HD.ghi(MA, d)[0] == 0

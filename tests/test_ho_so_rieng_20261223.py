@@ -270,20 +270,30 @@ def test_danh_sach_khai_dung_bang_phep_thu_co_that():
     assert HSR.phep_thu_ho_so(ROOT) == sorted(f"tests/{x}" for x in DTM.CHI_CHAY_KHI_CO_HO_SO)
 
 
+def _loi_cua(*tep):
+    """Ngoại lệ mà `ho_so_that` ném ra. Bắt cả `skip`: để nó lọt thì phép thử này bị «bỏ qua» thay vì hỏng."""
+    try:
+        DTM.ho_so_that(THAT, *tep)
+    except (Exception, pytest.skip.Exception, pytest.fail.Exception) as exc:
+        return type(exc), str(exc)
+    return None, ""
+
+
 def test_khong_co_ho_so_thi_bo_qua_co_khai_hoac_hong(monkeypatch, tmp_path):
-    with pytest.raises(AssertionError, match="chưa khai"):
-        DTM.ho_so_that(THAT)
-    monkeypatch.setattr(DTM, "dang_chay", lambda: next(iter(DTM.CHI_CHAY_KHI_CO_HO_SO)))
     monkeypatch.setattr(DTM, "EXPORTS", tmp_path)
-    with pytest.raises(pytest.skip.Exception, match="kho riêng"):
-        DTM.ho_so_that(THAT)
+    monkeypatch.delenv(DTM.BIEN_DOI, raising=False)
+    loai, chu = _loi_cua()
+    assert loai is AssertionError and "chưa khai" in chu
+    monkeypatch.setattr(DTM, "dang_chay", lambda: next(iter(DTM.CHI_CHAY_KHI_CO_HO_SO)))
+    loai, chu = _loi_cua()
+    assert loai is pytest.skip.Exception and "kho riêng" in chu
     monkeypatch.setenv(DTM.BIEN_DOI, "1")
-    with pytest.raises(pytest.fail.Exception, match="kho riêng"):
-        DTM.ho_so_that(THAT)
+    loai, chu = _loi_cua()
+    assert loai is pytest.fail.Exception and "kho riêng" in chu
     _ghi(tmp_path / THAT / "study_meta.json", "{}")
     assert DTM.ho_so_that(THAT) == tmp_path / THAT
-    with pytest.raises(AssertionError, match="thiếu"):
-        DTM.ho_so_that(THAT, "khong_co.md")
+    loai, chu = _loi_cua("khong_co.md")
+    assert loai is AssertionError and "thiếu" in chu
 
 
 # ───────────────────────── công cụ hỏi đúng kho ─────────────────────────
@@ -291,6 +301,9 @@ def test_moi_truong_git_chi_cho_de_tai_that_co_trong_kho_rieng(cay, monkeypatch,
     ex = cay.cay / "exports"
     assert HSR.moi_truong_git(ex / THAT / "G1_A2.md")["GIT_DIR"] == str(cay.kho)
     assert HSR.moi_truong_git(ex / GIA) is None and HSR.moi_truong_git(ex / DTM.C1A) is None
+    _ghi(ex / GIA / "a.md", "lạc vào kho riêng\n")
+    cay.commit("đề tài giả lập lạc vào kho riêng", f"exports/{GIA}/a.md")
+    assert HSR.moi_truong_git(ex / GIA) is None
     monkeypatch.setenv(HSR.BIEN_KHO, str(tmp_path / "khong-co"))
     assert HSR.moi_truong_git(ex / THAT) is None
 

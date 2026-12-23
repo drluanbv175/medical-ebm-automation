@@ -2227,8 +2227,9 @@ def cac_nhan(hd: Optional[Dict[str, Any]], so: Any) -> List[Tuple[str, str]]:
 
 
 def bang(hd: Optional[Dict[str, Any]]) -> List[str]:
-    """Tên các bảng khung của SAP §11 («**Bảng …:**»)."""
-    return [re.sub(r"^\*\*|\*\*:?$|:$", "", d.strip()).strip(" *:") for d in dong(hd, 11)
+    """Tên các bảng khung của SAP §11 («**Bảng …:**»), kèm phần mô tả đứng sau tên trên cùng dòng. Bỏ MỌI dấu đậm:
+    dòng «**Bảng 3, …:** mô tả» trước 23/12/2026 còn giữ dấu đóng, làm hồ sơ G10 lẻ dấu «**» (Word hỏng định dạng)."""
+    return [d.replace("**", "").strip(" *:") for d in dong(hd, 11)
             if d.strip().startswith("**Bảng")]
 
 

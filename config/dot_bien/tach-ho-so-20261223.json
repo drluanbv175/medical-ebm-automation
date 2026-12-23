@@ -256,6 +256,14 @@
    "cu": "if (d / TEP_DAC_TA).is_file()})",
    "moi": "if False})",
    "test": "tests/test_ho_so_rieng_20261223.py"
+  },
+  {
+   "ma": "HDS-BANG-DAU-DAM",
+   "chot": "[tên bảng khung 23/12] tên bảng SAP còn dấu đậm lẻ",
+   "tep": "tools/hop_dong_sap.py",
+   "cu": "return [d.replace(\"**\", \"\").strip(\" *:\") for d in dong(hd, 11)",
+   "moi": "return [d.strip(\" *:\") for d in dong(hd, 11)",
+   "test": "tests/test_hop_dong_sap_20261123.py"
   }
  ]
 }
