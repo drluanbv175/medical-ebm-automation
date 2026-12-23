@@ -251,6 +251,8 @@ _SIMON = ("Simon 1989 (thiết kế hai giai đoạn)", "Simon R. Control Clin T
 #: ước lượng không chệch trung vị) — bộ máy G6 `mo_hinh_mot_nhanh.py`; xác minh PubMed 08/12/2026 (DOI 10.1002/sim.3123)
 _KOYAMA = ("Koyama & Chen 2008 (suy luận sau thiết kế Simon)", "Koyama T, Chen H. Stat Med 2008;27(16):3145-54",
            "17960777")
+#: phân tích thử nghiệm bắt chéo 2 × 2 (đối chiếu PubMed 24/12/2026)
+_HILLS_ARMITAGE = ("Hills–Armitage 1979", "Hills M, Armitage P. Br J Clin Pharmacol 1979;8(1):7-20", "552299")
 _CONSORT_BAT_CHEO = ("CONSORT crossover 2019", "Dwan K và cs. BMJ 2019;366:l4378", "31366597")
 _JULIOUS = ("Julious 2004 (cỡ mẫu song song và bắt chéo, dữ liệu chuẩn)", "Julious SA. Stat Med 2004;23(12):1921-86",
             "15195324")
@@ -389,6 +391,19 @@ BIEN_THE: Dict[str, Dict[str, Any]] = {
         # người theo từng trình tự và từng giai đoạn (mục 13a, 13b) — mẫu riêng ở `ve_bieu_do.MAU_SO_DO_LUONG_BIEN_THE`.
         "nhan_thiet_ke": "Thử nghiệm ngẫu nhiên bắt chéo (Randomised crossover trial)",
         "mau_so_do_luong": "crossover",
+        # 24/12/2026 (đọc bản sạch rct_bat_cheo như phản biện): §4 theo effect_type in «t-test hoặc Mann-Whitney;
+        # ANCOVA… hiệu chỉnh giá trị nền» — phép so sánh HAI NHÓM ĐỘC LẬP của RCT song song, trong khi G6 chạy so
+        # sánh trong người (Hills–Armitage). Kết cục không liên tục: bộ máy chưa có mô hình ⇒ ô chờ thống kê viên,
+        # không in phương pháp của hai nhóm độc lập.
+        "nguon_phuong_phap": (_HILLS_ARMITAGE,),
+        "phuong_phap_sap4": {
+            "MD": ("Hồi quy tuyến tính của nửa hiệu số giữa hai giai đoạn (giai đoạn 1 − giai đoạn 2) theo trình tự "
+                   "được phân bổ (Hills 1979, PMID 552299): so sánh trong người, hệ số của trình tự là hiệu can thiệp "
+                   "đã loại hiệu ứng giai đoạn, kèm KTC 95%; nửa hiệu số chỉ tính được ở người có kết cục của cả hai "
+                   "giai đoạn; không dùng kiểm định hiệu ứng mang sang để chọn mô hình"),
+            "khac": ("[CẦN THỐNG KÊ VIÊN CHỐT mô hình so sánh TRONG người cho kết cục không liên tục của thử nghiệm "
+                     "bắt chéo — không dùng phép so sánh hai nhóm độc lập]"),
+        },
         "ban_thao_g7": {"nhan_nhanh_luong": "trình tự"},
     },
     "n_of_1": {
@@ -3074,8 +3089,13 @@ def phuong_phap_sap4(meta: Optional[Mapping[str, Any]]) -> Optional[str]:
     chuỗi (04/12/2026 — ITS: hồi quy phân đoạn); None khi không khai biến thể hoặc biến thể dùng phương pháp của mã
     chuỗi. `run_g4_auto` dùng dòng này thay dòng theo effect_type, nên họ mô hình SAP (hop_dong_sap.ho_mo_hinh) khớp
     phân tích G6 thật. Mục sổ là dict (05/12/2026 — trước–sau) ⇒ chọn theo `co_mau.tham_so.ket_cuc` (vắng ⇒
-    «lien_tuc», như bộ tính G3); khối khai KHÔNG ghép cặp ⇒ None (hai mẫu độc lập — dòng của mã chuỗi đúng)."""
+    «lien_tuc», như bộ tính G3); khối khai KHÔNG ghép cặp ⇒ None (hai mẫu độc lập — dòng của mã chuỗi đúng). Dict có
+    khoá «khac» (24/12/2026 — bắt chéo) ⇒ chọn theo thước đo hiệu ứng ở G3 (vắng ⇒ MD, kết cục liên tục của bộ tính
+    Julious)."""
     v = tra(meta).get("phuong_phap_sap4")
+    if isinstance(v, Mapping) and "khac" in v:
+        g3 = ((meta or {}).get("gate_params") or {}).get("G3") or {}
+        return str(v.get(str(g3.get("effect_type") or "MD").strip().upper()) or v["khac"])
     if isinstance(v, Mapping):
         if not truoc_sau_ghep_cap(meta):
             return None

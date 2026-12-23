@@ -2321,7 +2321,11 @@ def _nhan_gon(v: Any, dai: int = 160) -> str:
     if m:
         s = s[m.end():]
         s = s[:1].upper() + s[1:]
-    return s if len(s) <= dai else s[:dai].rsplit(" ", 1)[0].rstrip(" ,;:(") + "…"
+    if len(s) <= dai:
+        return s
+    # 24/12/2026 (đọc bài bậc thang): tiêu đề bảng cắt giữa định nghĩa («…không vi phạm đề…»); định nghĩa đã ở Phương pháp
+    goc = re.sub(r"\s*\([^()]*\)$", "", s)
+    return goc if goc != s and 8 <= len(goc) <= dai else s[:dai].rsplit(" ", 1)[0].rstrip(" ,;:(") + "…"
 
 
 def _bien_gia_trung_ten(dong: list, nhan: dict) -> tuple[set, set]:
@@ -6750,18 +6754,24 @@ def don_vi_n_g7(don_vi_diem: bool) -> str:
 KHONG_BU_THAT_LAC = "không bù thất lạc"
 
 
+#: bộ tính của biến thể đã nêu lực ĐẠT ĐƯỢC của cỡ mẫu chọn («lực 82,5%»)
+_LUC_DAT_DUOC = re.compile(r"\blực (?:đạt(?: được)? )?\d{2}(?:[.,]\d+)?\s?%")
+
+
 def chi_tiet_co_mau_g7(n_adjusted: int, dropout_display: Optional[str], alpha_txt: str, power: Optional[float],
-                       don_vi_diem: bool = False) -> str:
+                       don_vi_diem: bool = False, cong_thuc: str = "") -> str:
     """Chi tiết N của câu cỡ mẫu §5. 05/12/2026 (lượt trọn vòng 5): ITS đếm điểm thời gian của chuỗi tổng hợp — câu cũ
     in «N = 40 (bao gồm bù thất lạc [CẦN — tỷ lệ bù thất lạc từ G3])» (ô rơi về «chưa có thông tin») trong khi G3 đã
-    chốt «không bù bỏ cuộc»."""
+    chốt «không bù bỏ cuộc». 24/12/2026: `cong_thuc` đã nêu lực đạt được thì lực ở đây ghi rõ là mức đặt trước — bài bậc
+    thang in «lực 82,5%» rồi «lực mẫu (power) 80%» trong cùng một đoạn, người đọc không biết số nào đúng."""
     if n_adjusted <= 0:
         return "N = [CẦN — từ G3]"
     bu = ("điểm thời gian (không bù bỏ cuộc — đơn vị là điểm của chuỗi tổng hợp)" if don_vi_diem
           else f"({KHONG_BU_THAT_LAC})" if dropout_display == KHONG_BU_THAT_LAC
           else f"(bao gồm bù thất lạc {dropout_display})")
+    dat = "đặt trước " if _LUC_DAT_DUOC.search(cong_thuc or "") else ""
     return f"N = {n_viet(n_adjusted)} {bu}, {alpha_txt}" + ("" if power is None else
-                                                            f", lực mẫu (power) {int(round(power * 100))}%")
+                                                            f", lực mẫu (power) {dat}{int(round(power * 100))}%")
 
 
 # Câu mô tả cỡ mẫu đã chốt cho thiết kế không dùng công thức lực (G3 ghi confirmed_n, formula_used là lời hướng dẫn)
@@ -8999,6 +9009,24 @@ def _ly_do_hop_g7(b: dict) -> str:
     return f" (lý do: {_noi_va(ly)})" if ly and b["n"] else ""
 
 
+_KHONG_NHAN = re.compile(r"\s*không nhận\b", re.IGNORECASE)
+
+
+def cau_tuan_thu_mau_so_g7(luong: Optional[dict]) -> str:
+    """Vế cuối của câu mẫu số thử nghiệm bậc thang và bắt chéo. 24/12/2026 (đọc bài bậc thang): bài viết «không lọc theo
+    tuân thủ» trong khi sơ đồ luồng cùng mục trừ 41 người không nhận điều kiện được phân bổ khỏi tập phân tích. Sổ có
+    người như vậy ⇒ nêu họ không ở trong phân tích; sổ không có hoặc chưa có ⇒ giữ câu cũ."""
+    hop = [b for ds in ((luong or {}).get("nhanh") or {}).values() for b in ds
+           if b["loai"] == "loai" and _KHONG_NHAN.match(str(b["buoc"])) and b["n"]]
+    if not hop:
+        return ", không lọc theo tuân thủ"
+    ten = {_ha_chu_dau(str(b["buoc"]).strip()) for b in hop}
+    ten_chung = ten.pop() if len(ten) == 1 else "không nhận can thiệp theo phân bổ"
+    if all(type(b["n"]) is int for b in hop):
+        return f"; {n_viet(sum(b['n'] for b in hop))} người {ten_chung} không có trong phân tích này"
+    return f"; những người {ten_chung} không có trong phân tích này"
+
+
 def _khoi_bat_cheo_g7(out_dir: Path, study: str, meta: dict, g1: dict, redcap_vars: Optional[list]) -> dict:
     """Thử nghiệm ngẫu nhiên bắt chéo — phần mở rộng CONSORT crossover 2019 (Dwan 2019, PMID 31366597). 05/12/2026
     (chip «K18 bản thảo áp chuẩn của biến thể»): kịch bản rct_bat_cheo thiếu 1b, 3a, 5, 7a, 12a, 13a, 13b, 15, 16, 17a
@@ -9095,7 +9123,7 @@ def _khoi_bat_cheo_g7(out_dir: Path, study: str, meta: dict, g1: dict, redcap_va
             f"Mẫu số của từng phân tích: phân tích chính gồm {_so_g6(mv['n'])} người"
             + (" (" + ", ".join(f"{_so_g6(v.get('n'))} người ở trình tự {ten_ma(g)}" for g, v in theo.items()) + ")"
                if theo else "")
-            + (f", theo trình tự đã phân bổ ban đầu (biến `{nhom}`), không lọc theo tuân thủ"
+            + (f", theo trình tự đã phân bổ ban đầu (biến `{nhom}`){cau_tuan_thu_mau_so_g7(k)}"
                if not dac_ta.get("loc") else f", lọc theo `{_mot_dong(dac_ta.get('loc'))}`")
             + f". {N}  "),
             hien_so_g6(f"Ước lượng hiệu can thiệp từ so sánh trong người — hệ số của `{nhom}` trong mô hình chính "
@@ -9354,7 +9382,7 @@ def _khoi_bac_thang_g7(out_dir: Path, study: str, meta: dict, g1: dict, redcap_v
         ra["ket_qua"] += [hien_so_g6(
             f"*Mẫu số của từng phân tích:* số quan sát và số cụm đưa vào phân tích chính: {_so_g6(n_mh)} quan sát ở "
             f"{_so_g6(so_cum)} cụm, theo quần thể ITT của SAP §4 — mỗi người mang điều kiện theo lịch đã phân bổ của "
-            f"cụm ở giai đoạn vào nghiên cứu, không lọc theo tuân thủ. {N}  "), ""]
+            f"cụm ở giai đoạn vào nghiên cứu{cau_tuan_thu_mau_so_g7(doc_so_do_luong_g7(out_dir, study))}. {N}  "), ""]
     else:
         ra["ket_qua"] += [_dong_khai("Mẫu số của từng phân tích", "", "số quan sát và số cụm của phân tích chính (tóm "
                                      "tắt G6 hợp lệ) và phân tích theo lịch đã phân bổ (quần thể ITT ở SAP §4, không "
@@ -10538,7 +10566,7 @@ def generate_manuscript(
     nguong_alpha = f"α = {so_viet(_a)} ({_phia}" + (f", khung {_khung_gt}" if _khung_gt else "") + ")"
     do_chinh_xac = "theo độ chính xác" in str(formula_used or "")  # không có kiểm định nên không có lực thống kê
     sample_size_detail = chi_tiet_co_mau_g7(n_adjusted, dropout_display, f"α = {so_viet(_a)} ({_phia})",
-                                            None if do_chinh_xac else power, don_vi_diem)
+                                            None if do_chinh_xac else power, don_vi_diem, formula_used)
 
     # 23/11/2026 (chốt «điền sai kiểu» Q4): tham số G3 in dấu phẩy thập phân («RR = 0,7»)
     # 23/11/2026 (PLS-SEM): mã nội bộ «PLS_PATH = 0.2» không vào bản thảo ⇒ tên đại lượng + số kiểu Việt hai chữ số

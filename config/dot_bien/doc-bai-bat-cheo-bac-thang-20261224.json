@@ -1,0 +1,85 @@
+{
+  "ghi_chu": "Đọc bản sạch bài bắt chéo và bậc thang như phản biện (24/12/2026)",
+  "dot_bien": [
+    {
+      "ma": "BCBT-SAP4-LIEN-TUC",
+      "chot": "SAP §4 bắt chéo kết cục liên tục là so sánh trong người",
+      "tep": "tools/bien_the_thiet_ke.py",
+      "cu": "return str(v.get(str(g3.get(\"effect_type\") or \"MD\").strip().upper()) or v[\"khac\"])",
+      "moi": "return None",
+      "test": "tests/test_doc_bai_bat_cheo_bac_thang_20261224.py::test_sap4_bat_cheo_lien_tuc_so_sanh_trong_nguoi"
+    },
+    {
+      "ma": "BCBT-SAP4-KHAC",
+      "chot": "SAP §4 bắt chéo kết cục không liên tục là ô chờ thống kê viên",
+      "tep": "tools/bien_the_thiet_ke.py",
+      "cu": "return str(v.get(str(g3.get(\"effect_type\") or \"MD\").strip().upper()) or v[\"khac\"])",
+      "moi": "return str(v[\"MD\"])",
+      "test": "tests/test_doc_bai_bat_cheo_bac_thang_20261224.py::test_sap4_bat_cheo_khong_lien_tuc_la_o_cho_thong_ke_vien"
+    },
+    {
+      "ma": "BCBT-DE",
+      "chot": "dòng hiệu chỉnh cụm không in ô DE khi G3 không có hiệu ứng thiết kế",
+      "tep": "tools/run_g4_auto.py",
+      "cu": "de = f\"DE = {_so(design_effect)}, \" if design_effect not in (None, \"\") else \"\"",
+      "moi": "de = f\"DE = {_so(design_effect)}, \"",
+      "test": "tests/test_doc_bai_bat_cheo_bac_thang_20261224.py::test_dong_hieu_chinh_cum_chi_co_de_khi_g3_co"
+    },
+    {
+      "ma": "BCBT-MU-NHAN",
+      "chot": "người đo không biết điều kiện nào là làm mù người đánh giá",
+      "tep": "tools/tieu_chi_chuan_de_cuong.py",
+      "cu": "r\"(người (đo|đánh giá|phân tích|đọc)|thống kê viên)[^.;\\n]{0,80}không biết",
+      "moi": "r\"(người (đo|đánh giá|phân tích|đọc)|thống kê viên)[^.;\\n]{0,80}chẳng biết",
+      "test": "tests/test_doc_bai_bat_cheo_bac_thang_20261224.py::test_lam_mu_nhan_dien"
+    },
+    {
+      "ma": "BCBT-MU-KHONG",
+      "chot": "«không làm mù người tham gia» không phải là có làm mù",
+      "tep": "tools/tieu_chi_chuan_de_cuong.py",
+      "cu": "(?<!không )(?<!chưa )làm mù (người",
+      "moi": "làm mù (người",
+      "test": "tests/test_doc_bai_bat_cheo_bac_thang_20261224.py::test_khong_phai_lam_mu"
+    },
+    {
+      "ma": "BCBT-MAU-SO",
+      "chot": "câu mẫu số nêu người không nhận can thiệp đã ra khỏi phân tích",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "if b[\"loai\"] == \"loai\" and _KHONG_NHAN.match(str(b[\"buoc\"])) and b[\"n\"]]",
+      "moi": "if b[\"loai\"] == \"loai\" and _KHONG_NHAN.match(str(b[\"buoc\"])) and not b[\"n\"]]",
+      "test": "tests/test_doc_bai_bat_cheo_bac_thang_20261224.py::test_mau_so_neu_nguoi_khong_nhan_can_thiep"
+    },
+    {
+      "ma": "BCBT-MAU-SO-CHE",
+      "chot": "câu mẫu số không cộng số đã che",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "if all(type(b[\"n\"]) is int for b in hop):\n        return f\"; {n_viet(sum(",
+      "moi": "if hop:\n        return f\"; {n_viet(sum(",
+      "test": "tests/test_doc_bai_bat_cheo_bac_thang_20261224.py::test_mau_so_khong_lo_so_da_che"
+    },
+    {
+      "ma": "BCBT-LUC",
+      "chot": "lực ở câu cỡ mẫu ghi là đặt trước khi công thức đã nêu lực đạt được",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "dat = \"đặt trước \" if _LUC_DAT_DUOC.search(cong_thuc or \"\") else \"\"",
+      "moi": "dat = \"\"",
+      "test": "tests/test_doc_bai_bat_cheo_bac_thang_20261224.py::test_luc_dat_truoc_khi_cong_thuc_da_neu_luc_dat_duoc"
+    },
+    {
+      "ma": "BCBT-LOC-MAY",
+      "chot": "bản nộp không in điều kiện lọc «= 1» của máy",
+      "tep": "tools/ban_nop_g7.py",
+      "cu": "(re.compile(r\"\\b([Cc]hỉ người có) «?[Tt](uân thủ[^«»;|=\\n]{0,400}?)»? = 1\\b\"), r\"\\1 t\\2\"),",
+      "moi": "(re.compile(r\"(?!)\"), \"\"),",
+      "test": "tests/test_doc_bai_bat_cheo_bac_thang_20261224.py::test_ban_nop_khong_in_dieu_kien_loc_cua_may"
+    },
+    {
+      "ma": "BCBT-NHAN-DAI",
+      "chot": "nhãn dài bỏ định nghĩa trong ngoặc thay vì cắt giữa câu",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "return goc if goc != s and 8 <= len(goc) <= dai else",
+      "moi": "return goc if goc != s and 8 > len(goc) <= dai else",
+      "test": "tests/test_doc_bai_bat_cheo_bac_thang_20261224.py::test_nhan_dai_bo_dinh_nghia_thay_vi_cat_giua_cau"
+    }
+  ]
+}

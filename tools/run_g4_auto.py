@@ -772,8 +772,11 @@ def generate(study, topic, design_code, design_primary, reporting_std,
         design_effect = round(float(design_effect), 4)
     co_cum = icc is not None and cluster_size is not None
     if co_cum:
+        # 24/12/2026 (đọc bài bậc thang như phản biện): bộ tính Hussey–Hughes không qua hiệu ứng thiết kế ⇒ G3 không có
+        # DE; ô «DE = [CẦN từ G3]» nằm TRƯỚC ô chọn phương pháp nên câu trả lời của thống kê viên rơi nhầm vào đó
+        de = f"DE = {_so(design_effect)}, " if design_effect not in (None, "") else ""
         dong_muc4.append(
-            f"- **Hiệu chỉnh cụm:** phân tích chính phải tính cấu trúc cụm (DE = {_so(design_effect)}, ICC = {_so(icc)}, "
+            f"- **Hiệu chỉnh cụm:** phân tích chính phải tính cấu trúc cụm ({de}ICC = {_so(icc)}, "
             f"m = {_so(cluster_size)}) — [CẦN THỐNG KÊ VIÊN chọn phương pháp, vd mô hình hiệu ứng hỗn hợp hoặc GEE]  ")
     if hypothesis_type in ("non_inferiority", "equivalence"):
         # 22/11/2026 (CONSORT mở rộng NI mục 12a — khoảng tin cậy một phía hay hai phía): G3 tính cỡ mẫu với α MỘT

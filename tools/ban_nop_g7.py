@@ -275,6 +275,8 @@ _THUAT_NGU = (
     (re.compile(r"\b95% ?CI\b"), "KTC 95%"),
     (re.compile(r"\s*(?:[—–;,-]\s*máy tự tính(?=\))|\(máy tự tính\))"), ""),
     (re.compile(r"(?<=chỉ thay biến) \(khai ở bộ biến số, trước khi xem dữ liệu\)"), ", định trước khi xem dữ liệu"),
+    # 24/12/2026 (bài bậc thang, bắt chéo): «chỉ người có «Tuân thủ đề cương (≥ 80%…)» = 1» là câu điều kiện lọc của máy
+    (re.compile(r"\b([Cc]hỉ người có) «?[Tt](uân thủ[^«»;|=\n]{0,400}?)»? = 1\b"), r"\1 t\2"),
     (re.compile(r"\b(\d{4})-(\d{2})-(\d{2})\b"), r"\3/\2/\1"),
     (re.compile(r"(?<![\d;:(/-])\b(20\d{2})-(0[1-9]|1[0-2])\b(?!-)"), lambda m: f"tháng {int(m[2])}/{m[1]}"),
     (re.compile(r"\b(T|t)hử nghiệm Ngẫu nhiên Đối chứng\b"), r"\1hử nghiệm ngẫu nhiên có đối chứng"),

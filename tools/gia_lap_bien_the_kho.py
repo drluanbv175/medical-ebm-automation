@@ -1255,6 +1255,10 @@ def _bat_cheo(rct: Dict[str, Any], vi: Callable[[str], str], tt: str) -> Dict[st
         (r"^gia dinh", "Phân phối chuẩn của nửa hiệu số (biểu đồ Q–Q), phương sai bằng nhau giữa hai trình tự; "
                        "VIF < 5"),
         *[x for x in hs["tra_loi_G4"] if x[0] in (r"nhom nho tien dinh", r"^dieu chinh", r"bien co hiem")],
+        # 24/12/2026: lời đáp RCT gốc nói «tháng 3 và tháng 6» — bắt chéo đo cuối mỗi giai đoạn 8 tuần
+        (r"cai thien va theo doi tuan thu", "Đếm viên thuốc còn lại và thu nhật ký giờ uống thuốc ở lần khám cuối mỗi "
+                                            "giai đoạn; điều dưỡng gọi nhắc khung giờ uống ở tuần đầu của mỗi giai "
+                                            "đoạn"),
         (r"kich ban cu the", "Mô hình không hiệu chỉnh hiệp biến (so sánh thô nửa hiệu số giữa hai trình tự)"),
         # 04/12/2026 (CONSORT 2025 mục 27, 29; CONSORT bắt chéo 2019): tác hại của bắt chéo báo theo TỪNG ĐIỀU KIỆN,
         # không «theo nhóm phân bổ» — mỗi người nhận cả hai điều kiện nên hiệu số nguy cơ giữa hai trình tự không phải
