@@ -2505,6 +2505,14 @@ def khoi_lech_itt_g7(out_dir: Path, study: str, design_code: str) -> list:
             ] if lech else []
 
 
+def han_che_lech_itt_g7(out_dir: Path, study: str) -> list:
+    """Câu cuối §5 Hạn chế khi tập phân tích hẹp hơn quần thể ý định điều trị đã chốt (CONSORT 2025 mục 30: nguồn sai
+    lệch). Trước 23/12/2026 chỗ lệch chỉ có ở Tuyển chọn và Phương pháp, Bàn luận không nhắc. Không lệch ⇒ []."""
+    cau = cau_lech_itt_g7(lech_quan_the_itt_g7(out_dir, study, "rct"))
+    return [f"{cau[:1].upper()}{cau[1:]}, nên phân tích chính không giữ trọn sự cân bằng của phân bổ ngẫu nhiên: nếu những "
+            "người này khác người còn lại về kết cục thì ước lượng có sai lệch, theo cả hai hướng.  "] if cau else []
+
+
 def tuyen_chon_kem_dap_ung_g7(khoi_so: list, out_dir: Path) -> list:
     """§1 Tuyển chọn: khối từ sổ sàng lọc + câu tỷ lệ đáp ứng của G6; không có sổ ⇒ dựng cả khối từ phân tích đáp ứng.
     22/12/2026 (diễn tập trọn chuỗi C1a): có sổ thì câu tỷ lệ đáp ứng (CROSS 2021 mục 11c) từng biến mất khỏi bản thảo."""
@@ -6820,7 +6828,8 @@ def ha_hoa_giua_cau_g7(van: str) -> str:
     return _CHU_HOA_GIUA_CAU_RE.sub(lambda m: _ha_dau_giua_cau(m[0]) + m[0][len(m[0].rstrip()):], van)
 
 
-_HAN_CHE_RE = re.compile(r"(?:^|(?<=[.;]\s)|(?<=\n))\*{0,2}Hạn chế\*{0,2}\s*:\*{0,2}\s*")
+#: «Hạn chế của bằng chứng được đưa vào: …» (tổng quan, PRISMA 2020 mục 23b–23c) cũng mở phần hạn chế, giữ cả nhãn
+_HAN_CHE_RE = re.compile(r"(?:^|(?<=[.;]\s)|(?<=\n))\*{0,2}Hạn chế(?P<cua> (?:của|về) [^:.;\n]{1,80})?\*{0,2}\s*:\*{0,2}\s*")
 _DIEM_MANH_RE = re.compile(r"^\*{0,2}Điểm mạnh\*{0,2}\s*:\*{0,2}\s*")
 
 
@@ -6851,7 +6860,8 @@ def ban_luan_tu_dien_giai_g7(out_dir: Path, study: str) -> dict:
     m = _HAN_CHE_RE.search(muc_4)
     if m:
         ra["diem_manh"], ra["han_che"] = (x[:1].upper() + x[1:] for x in (
-            _DIEM_MANH_RE.sub("", muc_4[:m.start()].strip()), muc_4[m.end():].strip()))
+            _DIEM_MANH_RE.sub("", muc_4[:m.start()].strip()),
+            (f"Hạn chế{m['cua']}: " if m["cua"] else "") + muc_4[m.end():].strip()))
     return {k: v for k, v in ra.items() if v}
 
 
@@ -9477,6 +9487,7 @@ def khoi_chuan_bao_cao_g7(out_dir: Path, study: str, design_code: str, redcap_va
         ra["goi_y_tieu_de"].append("> *(thiết kế hỗn hợp — SRQR 2014 S1: tiêu đề nên nêu cấu phần định tính hoặc cách "
                                    "tiếp cận, phương pháp thu thập, vd «kèm phỏng vấn sâu»)*  ")
     if design_code == "rct":  # phần mở rộng CONSORT cho thử nghiệm cụm / không kém hơn
+        ra["ban_luan_han_che"] += han_che_lech_itt_g7(out_dir, study)
         g3 = gp.get("G3") if isinstance(gp.get("G3"), dict) else {}
         for k, v in _khoi_mo_rong_consort_g7(out_dir, study, meta, g1, g3, redcap_vars).items():
             ra[k] += v

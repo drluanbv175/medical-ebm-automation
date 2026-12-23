@@ -91,6 +91,13 @@ def test_ban_thao_khai_so_nguoi_ngoai_tap_phan_tich(de_tai):
     assert "chưa phải phân tích ý định điều trị đầy đủ" in khoi
 
 
+def test_han_che_neu_so_nguoi_ngoai_tap_phan_tich(de_tai):
+    cau = G7.khoi_chuan_bao_cao_g7(de_tai(_so(9, 7)), MA, "rct")["ban_luan_han_che"]
+    assert any("16 trong 234 người đã phân bổ (6,8%)" in x and "sai lệch" in x for x in cau)
+    khong = G7.khoi_chuan_bao_cao_g7(de_tai(_so(0, 0)), MA, "rct")["ban_luan_han_che"]
+    assert not any("đã phân bổ" in x for x in khong)
+
+
 @pytest.mark.parametrize("quan_the, thiet_ke", [
     ("mITT — người có ít nhất một lần đo", "rct"), ("ITT điều chỉnh — người có ít nhất một lần đo", "rct"),
     ("Per-protocol", "rct"), ("", "rct"), (ITT, "cohort")])

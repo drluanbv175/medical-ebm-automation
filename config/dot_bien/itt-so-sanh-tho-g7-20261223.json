@@ -136,6 +136,78 @@
    "cu": "    return x if len(tu) > 1 and tu[1][:1].isupper() and not tu[1].isupper() else _ha_dau(x)",
    "moi": "    return x if len(tu) > 1 and tu[1][:1].isupper() else _ha_dau(x)",
    "test": "tests/test_itt_va_so_sanh_tho_g7_20261223.py::test_chu_dau_ha_khi_chu_sau_la_tu_viet_tat"
+  },
+  {
+   "ma": "BL-PMID",
+   "chot": "[Bản thảo G7 23/12] trích dẫn bằng PMID/DOI cũng là trích dẫn",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "TRICH_DAN = r\"(?:\\[\\d+|PMID:?\\s*\\d{5,8}|(?:doi:?\\s*|doi\\.org/)10\\.\\d{4,9}/)\"",
+   "moi": "TRICH_DAN = r\"(?:\\[\\d+)\"",
+   "test": "tests/test_ban_luan_doi_chieu_han_che_20261223.py::test_nhan_cau_doi_chieu_y_van"
+  },
+  {
+   "ma": "BL-MUC-SO",
+   "chot": "[Bản thảo G7 23/12] câu nói rõ mức so được với bài vừa dẫn là đối chiếu",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "_MUC_SO_DUOC = r\"đối chiếu (?:được )?(?:chiều|mức|độ lớn)|không so (?:sánh )?trực tiếp được|đặt cạnh\"",
+   "moi": "_MUC_SO_DUOC = r\"khong bao gio khop\"",
+   "test": "tests/test_ban_luan_doi_chieu_han_che_20261223.py::test_nhan_cau_doi_chieu_y_van"
+  },
+  {
+   "ma": "BL-SO-NOI-BO",
+   "chot": "[Bản thảo G7 23/12] «70% so với 48%» của chính bài được dẫn không phải đối chiếu",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "{TRICH_DAN}{_TRONG_CAU}(?:{_TU_SO_SANH})|\"",
+   "moi": "{TRICH_DAN}{_TRONG_CAU}(?:{_TU_SO_SANH}|so với)|\"",
+   "test": "tests/test_ban_luan_doi_chieu_han_che_20261223.py::test_khong_nhan_cau_chi_ke_so"
+  },
+  {
+   "ma": "BL-CACH-DOAN",
+   "chot": "[Bản thảo G7 23/12] câu ở đoạn khác không được tính là đối chiếu bài vừa dẫn",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "{TRICH_DAN}[^\\n]{{0,700}}(?:{_MUC_SO_DUOC})\")",
+   "moi": "{TRICH_DAN}[\\s\\S]{{0,700}}(?:{_MUC_SO_DUOC})\")",
+   "test": "tests/test_ban_luan_doi_chieu_han_che_20261223.py::test_khong_nhan_cau_chi_ke_so"
+  },
+  {
+   "ma": "BL-DU-LUC",
+   "chot": "[Bản thảo G7 23/12] không đủ lực là thiếu chính xác",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "(không|chưa) đủ lực|",
+   "moi": "",
+   "test": "tests/test_ban_luan_doi_chieu_han_che_20261223.py::test_nhan_cau_thieu_chinh_xac"
+  },
+  {
+   "ma": "BL-NHAN-HC",
+   "chot": "[Bản thảo G7 23/12] «Hạn chế của bằng chứng…:» mở phần hạn chế",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "Hạn chế(?P<cua> (?:của|về) [^:.;\\n]{1,80})?\\*{0,2}",
+   "moi": "Hạn chế(?P<cua>khong co)?\\*{0,2}",
+   "test": "tests/test_ban_luan_doi_chieu_han_che_20261223.py::test_tach_han_che_cua_tong_quan_giu_nhan"
+  },
+  {
+   "ma": "BL-GIU-NHAN",
+   "chot": "[Bản thảo G7 23/12] giữ nhãn hạn chế của bằng chứng, của quy trình",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "(f\"Hạn chế{m['cua']}: \" if m[\"cua\"] else \"\") + muc_4",
+   "moi": "\"\" + muc_4",
+   "test": "tests/test_ban_luan_doi_chieu_han_che_20261223.py::test_tach_han_che_cua_tong_quan_giu_nhan"
+  },
+  {
+   "ma": "BL-ITT-HC",
+   "chot": "[Bản thảo G7 23/12] Hạn chế nêu số người đã phân bổ không được phân tích",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "        ra[\"ban_luan_han_che\"] += han_che_lech_itt_g7(out_dir, study)\n",
+   "moi": "        ra[\"ban_luan_han_che\"] += []\n",
+   "test": "tests/test_itt_va_so_sanh_tho_g7_20261223.py::test_han_che_neu_so_nguoi_ngoai_tap_phan_tich"
+  },
+  {
+   "ma": "BL-KICH-BAN",
+   "chot": "[Bản thảo G7 23/12] tác giả giả lập bỏ câu độ chính xác thì phép quét bắt",
+   "tep": "tools/gia_lap_ho_so_sau_g6.py",
+   "cu": "độ chính xác có hạn — KTC 95% của RR trải \"",
+   "moi": "\"",
+   "test": "tests/test_ban_luan_doi_chieu_han_che_20261223.py::test_moi_kich_ban_gia_lap_co_ban_luan_du_noi_dung"
   }
  ]
 }

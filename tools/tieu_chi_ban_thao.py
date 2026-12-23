@@ -312,9 +312,17 @@ NHAN_PP = r"Phương pháp|Đối tượng|Thiết kế|Methods?|Design|Setting|
 NHAN_KQ = r"Kết quả|Results?"
 NHAN_KL = r"Kết luận|Conclusions?"
 SO_KQ = r"\d+[,.]\d+\s*%|\d+\s*%|\bKTC\b|\bCI\b|\b(OR|PR|RR|HR)\b\s*[=:(]?\s*\d|\bp\s*[<=>]\s*0"
-SO_SANH_Y_VAN = (r"(tương tự|tương đồng|phù hợp|khác biệt|khác với|cao hơn|thấp hơn|so với|tương đương)[^.]{0,220}"
-                 r"\[\d+|\[\d+\][^.]{0,220}(tương tự|tương đồng|phù hợp|khác biệt|khác với|cao hơn|thấp hơn|"
-                 r"tương đương)")
+#: một trích dẫn trong văn xuôi: số tham khảo, hoặc PMID/DOI (bản .md giữ mã định danh, bản Word mới đổi ra số)
+TRICH_DAN = r"(?:\[\d+|PMID:?\s*\d{5,8}|(?:doi:?\s*|doi\.org/)10\.\d{4,9}/)"
+#: trong một câu; dấu chấm trong mã định danh và số thập phân kiểu Anh không phải hết câu
+_TRONG_CAU = r"(?:[^.\n]|\.(?=\S)){0,260}"
+_TU_SO_SANH = (r"tương tự|tương đồng|phù hợp|nhất quán|cùng chiều|khác biệt|khác với|trái với|cao hơn|thấp hơn|"
+               r"tương đương|trùng (?:với|khớp|trung vị)")
+#: tác giả nói rõ mức so được với bài vừa dẫn (23/12/2026): câu này thường đứng SAU câu nêu số của bài đó, nên tìm
+#: trong cùng đoạn sau trích dẫn. «70% so với 48%» của chính bài được dẫn không phải là đối chiếu với nghiên cứu này
+_MUC_SO_DUOC = r"đối chiếu (?:được )?(?:chiều|mức|độ lớn)|không so (?:sánh )?trực tiếp được|đặt cạnh"
+SO_SANH_Y_VAN = (rf"(?:{_TU_SO_SANH}|so với){_TRONG_CAU}{TRICH_DAN}|{TRICH_DAN}{_TRONG_CAU}(?:{_TU_SO_SANH})|"
+                 rf"{TRICH_DAN}[^\n]{{0,700}}(?:{_MUC_SO_DUOC})")
 #: (22/11/2026, phiên «G7 đọc sổ sàng lọc» báo) số NGƯỜI phải kèm đơn vị và không dính chữ: «G6 không có (sàng lọc…»
 #: (dòng chỉ dẫn máy) và «Bảng 1 … đã phân tích» từng làm STROBE 13a đạt giả, CONSORT 22a có bằng chứng giả
 SO_NGUOI = (r"(?<![\w/.,])\d[\d.,]*\s*(người bệnh|người tham gia|người|hồ sơ|đối tượng|bệnh nhân|trường hợp|lượt|"
@@ -1549,8 +1557,8 @@ _CONSORT: Dict[str, tuple] = {
             _y("đối chiếu bằng chứng khác (có trích dẫn)", SO_SANH_Y_VAN))),
     "30": (("ban_luan",), "Bàn hạn chế: nguồn sai lệch, thiếu chính xác, suy rộng và (khi có) đa so sánh.",
            (_y("sai lệch", r"sai lệch|sai số|thiên lệch|bias"),
-            _y("thiếu chính xác", r"(thiếu )?chính xác|cỡ mẫu (nhỏ|hạn chế|không đủ)|khoảng tin cậy rộng|lực (thống kê"
-                                  r"|mẫu)|imprecis|power"),
+            _y("thiếu chính xác", r"(thiếu )?chính xác|cỡ mẫu (nhỏ|hạn chế|không đủ)|(khoảng tin cậy|KTC)[^.;\n]{0,40}"
+                                  r"rộng|(không|chưa) đủ lực|lực (thống kê|mẫu)|imprecis|power"),
             _y("suy rộng", TC.SUY_RONG + r"|một (cơ sở|trung tâm|bệnh viện)|đơn trung tâm|generali[sz]ab"),
             _y("đa so sánh", r"đa (so sánh|kiểm định)|nhiều (so sánh|kiểm định|phép kiểm)|multiplicity|Bonferroni",
                khi=r"phân tích (phân nhóm|nhóm nhỏ)|nhiều kết cục phụ|subgroup"))),
@@ -1950,8 +1958,8 @@ _PRISMA_2020: Dict[str, tuple] = {
             (_y("hạn chế", r"hạn chế|limitations?"),
              _y("hạn chế của bằng chứng", r"nguy cơ sai lệch|không đồng nhất|không nhất quán|thiếu chính xác|gián tiếp|"
                                           r"sai lệch công bố|ít (thử nghiệm|nghiên cứu)|(thử nghiệm|nghiên cứu) lớn "
-                                          r"chi phối|chất lượng (bằng chứng|các nghiên cứu)|risk of bias|inconsisten|"
-                                          r"imprecis|indirect")), None, "", True),
+                                          r"chi phối|chất lượng (của )?(bằng chứng|các nghiên cứu)|risk of bias|"
+                                          r"inconsisten|imprecis|indirect")), None, "", True),
     "23c": (("ban_luan",), "Bàn hạn chế của chính quy trình tổng quan (tìm kiếm, chọn, trích, tổng hợp).",
             (_y("hạn chế", r"hạn chế|limitations?"),
              _y("hạn chế của quy trình tổng quan", r"tìm kiếm|chiến lược tìm|ngôn ngữ|sàng lọc|chọn nghiên cứu|"

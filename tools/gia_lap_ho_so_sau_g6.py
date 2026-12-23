@@ -124,9 +124,10 @@ def ho_so_sau_g6() -> Dict[str, Dict[str, Any]]:  # noqa: PLR0915 — dữ liệ
              "tác giả " + _KC_TRUNG + "."),
             ("Điểm mạnh: ngẫu nhiên hoá, kết cục đo khách quan tại phòng khám, cỡ mẫu {n} người, phân tích theo SAP "
              "đã khoá và kiểm chéo SPSS–R khớp. Hạn chế: không làm mù người tham gia (bản chất can thiệp) nên không "
-             "loại được sai lệch thực hiện, dù kết cục được đo khách quan; một cơ sở, "
-             "theo dõi 6 tháng nên chưa biết hiệu quả có duy trì, và kết quả chỉ khái quát cho người tăng huyết áp có "
-             "điện thoại nhận tin nhắn."),
+             "loại được sai lệch thực hiện, dù kết cục được đo khách quan; độ chính xác có hạn — KTC 95% của RR trải "
+             "từ {rr_duoi} đến {rr_tren}, nên hiệu quả thật có thể nhỏ hoặc lớn hơn rõ so với ước lượng điểm; một cơ "
+             "sở, theo dõi 6 tháng nên chưa biết hiệu quả có duy trì, và kết quả chỉ khái quát cho người tăng huyết áp "
+             "có điện thoại nhận tin nhắn."),
             ("Hàm ý cho thực hành: có thể cân nhắc tin nhắn nhắc thuốc như biện pháp bổ trợ chi phí thấp cho người "
              "tăng huyết áp ngoại trú, kèm đánh giá chi phí triển khai. Hướng tiếp: thử nghiệm đa trung tâm theo dõi "
              "≥ 12 tháng, đo tuân thủ khách quan và biến cố tim mạch."),

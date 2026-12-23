@@ -952,7 +952,9 @@ def _buoc_thang(cum: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, Any]
                    "tích hiệu chỉnh giai đoạn và tính cấu trúc cụm, cỡ mẫu {n} người. Hạn chế: thời gian lịch là "
                    "yếu tố gây nhiễu nên kết luận phụ thuộc mô hình xu hướng thời gian; giả định hiệu ứng không đổi "
                    "theo thời gian kể từ khi phòng khám triển khai; người tuyển biết phòng khám đã hay chưa triển "
-                   "khai; kết quả khái quát cho các phòng khám có cách tổ chức tương tự.")
+                   "khai nên có thể có sai lệch chọn khi tuyển; số phòng khám ít nên độ chính xác có hạn (KTC 95% của "
+                   "RR trải từ {rr_duoi} đến {rr_tren}); kết quả khái quát cho các phòng khám có cách tổ chức tương "
+                   "tự.")
     hs["dien_giai"] = dg
     hs["phan_bien_G8"] = {**hs["phan_bien_G8"], "thiet_ke": "Thử nghiệm ngẫu nhiên theo cụm bậc thang (stepped-wedge)",
                           "checklist": "CONSORT-SW 2018 (PMID 30413417)"}
@@ -1288,9 +1290,11 @@ def _bat_cheo(rct: Dict[str, Any], vi: Callable[[str], str], tt: str) -> Dict[st
                   "đây là huyết áp phòng khám, nên chỉ đối chiếu được chiều và độ lớn tương đối; tác giả chưa đọc "
                   "toàn văn bài này."),
         "muc_4": ("Điểm mạnh: ngẫu nhiên hoá trình tự, mỗi người là đối chứng của chính mình, phân tích trong người đã "
-                  "loại hiệu ứng giai đoạn, cỡ mẫu {n} người, kiểm chéo SPSS–R. Hạn chế: không làm mù người tham gia; "
-                  "dù có rửa thải 2 tuần và đo cuối giai đoạn, vẫn còn khả năng hiệu ứng mang sang; chỉ đo huyết áp "
-                  "phòng khám, không đo huyết áp 24 giờ; kết quả chỉ khái quát cho người dùng một thuốc hạ áp."),
+                  "loại hiệu ứng giai đoạn, cỡ mẫu {n} người, kiểm chéo SPSS–R. Hạn chế: không làm mù người tham gia "
+                  "nên không loại được sai lệch thực hiện; dù có rửa thải 2 tuần và đo cuối giai đoạn, vẫn còn khả "
+                  "năng hiệu ứng mang sang; độ chính xác có hạn — KTC 95% của hiệu trải từ {md_hieu_chinh_duoi} đến "
+                  "{md_hieu_chinh_tren} mmHg; chỉ đo huyết áp phòng khám, không đo huyết áp 24 giờ; kết quả chỉ khái "
+                  "quát cho người dùng một thuốc hạ áp."),
         "muc_5": ("Hàm ý cho thực hành: thời điểm uống thuốc là lựa chọn không tốn kém, có thể bàn với người bệnh theo "
                   "thói quen sinh hoạt; chưa đủ để đổi khuyến cáo khi chưa có kết cục tim mạch. Hướng tiếp: thử nghiệm "
                   "đo huyết áp 24 giờ và biến cố tim mạch, ở người dùng nhiều thuốc hạ áp.")}
@@ -1661,7 +1665,9 @@ def _giai_thua(rct: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, Any]:
                   "chiếu được chiều và độ lớn tương đối; tác giả chưa đọc toàn văn hai bài này."),
         "muc_4": ("Điểm mạnh: ngẫu nhiên hoá một lần vào bốn nhóm điều trị, phân tích giai thừa định trước có hiệu "
                   "chỉnh giá trị nền, hai câu hỏi trả lời với cùng cỡ mẫu {n} người, kiểm chéo SPSS–R. Hạn chế: không "
-                  "làm mù người tham gia; thử nghiệm không đủ lực phát hiện tương tác — nếu hai can thiệp tương tác "
+                  "làm mù người tham gia nên không loại được sai lệch thực hiện; thử nghiệm không đủ lực phát hiện "
+                  "tương tác — ước lượng tương tác thiếu chính xác (KTC 95% từ {gt_tt_duoi} đến {gt_tt_tren} mmHg) và "
+                  "nếu hai can thiệp tương tác "
                   "thật, hiệu ứng của mỗi yếu tố lấy trung bình trên hai mức của yếu tố kia không phản ánh hiệu ứng "
                   "khi dùng riêng lẻ; chỉ đo huyết áp phòng khám; một cơ sở, nên kết quả chỉ khái quát cho người tăng "
                   "huyết áp có điện thoại di động khám ngoại trú ở cơ sở tương tự."),
@@ -2013,7 +2019,8 @@ def _ho_so_thi_diem(goc: Dict[str, Any], th: int) -> Dict[str, Any]:  # noqa: PL
                   "nghiệm xác định."),
         "muc_3": ("Phân tích gộp 16 thử nghiệm của Thakkar và cộng sự (2016) cho thấy tin nhắn làm tăng tuân thủ dùng "
                   "thuốc ở bệnh mạn tính (PMID 26831740); thí điểm này không so hiệu quả mà kiểm tra quy trình tuyển, "
-                  "giữ chân và đo kết cục trước khi làm thử nghiệm xác định; tác giả chưa đọc toàn văn bài này."),
+                  "giữ chân và đo kết cục trước khi làm thử nghiệm xác định, nên kết quả hai bên không so trực tiếp "
+                  "được; tác giả chưa đọc toàn văn bài này."),
         "muc_4": ("Điểm mạnh: ngẫu nhiên hoá đúng quy trình của thử nghiệm xác định, tiêu chí chuyển tiếp ấn định "
                   "trước, chỉ số khả thi báo kèm KTC 95% Wilson, cỡ mẫu {n} người theo độ chính xác, kiểm chéo SPSS–R. "
                   "Hạn chế: KTC của chỉ số khả thi còn rộng nên còn bất định về khả thi khi chuyển sang nhiều cơ sở; "
@@ -3738,8 +3745,10 @@ def _do_lap(rct: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, Any]:  #
                   "6 tháng, nên chỉ đối chiếu được chiều và độ lớn tương đối; tác giả chưa đọc toàn văn bài này."),
         "muc_4": ("Điểm mạnh: ngẫu nhiên hoá, đo chuẩn hoá cùng quy trình ở 4 lần, mô hình hỗn hợp dùng mọi lần đo sẵn "
                   "có nên giữ người bỏ cuộc giữa chừng, cỡ mẫu {n} người, kiểm chéo SPSS–R. Hạn chế: không làm mù "
-                  "người tham gia; mô hình giả định quỹ đạo tuyến tính và lần đo thiếu là MAR — bỏ cuộc phụ thuộc trị "
-                  "số huyết áp chưa đo (MNAR) có thể làm lệch ước lượng; chỉ đo huyết áp phòng khám; một cơ sở, nên "
+                  "người tham gia nên không loại được sai lệch thực hiện; mô hình giả định quỹ đạo tuyến tính và lần "
+                  "đo thiếu là MAR — bỏ cuộc phụ thuộc trị số huyết áp chưa đo (MNAR) có thể làm lệch ước lượng; độ "
+                  "chính xác có hạn — KTC 95% của hiệu độ dốc trải từ {dl_hieu_doc_duoi} đến {dl_hieu_doc_tren} mmHg "
+                  "mỗi tháng; chỉ đo huyết áp phòng khám; một cơ sở, nên "
                   "kết quả chỉ khái quát cho người tăng huyết áp dùng điện thoại di động khám ngoại trú ở cơ sở "
                   "tương tự."),
         "muc_5": ("Hàm ý cho thực hành: tin nhắn nhắc uống thuốc là can thiệp chi phí thấp; chưa đủ để đổi khuyến cáo "
@@ -3958,9 +3967,9 @@ def _canh_tranh(sc: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, Any]:
                   "này."),
         "muc_4": ("Điểm mạnh: mô hình hoá tử vong là biến cố cạnh tranh, báo cả SHR lẫn HR theo nguyên nhân như khuyến "
                   "cáo (Latouche 2013, PMID 23415868), cỡ mẫu {n} người, kiểm chéo R khớp. Hạn chế: nhiễu do chỉ định "
-                  "và nhiễu tồn dư của thiết kế hồi cứu có thể làm SHR cao hơn thực; SHR gộp tác động lên cả gãy xương "
-                  "lẫn tử vong nên không đọc theo hướng nguyên nhân; giả định hazard dưới phân phối tỷ lệ; kết quả chỉ "
-                  "khái quát cho người từ 60 tuổi khám ngoại trú ở cơ sở tương tự."),
+                  "và nhiễu tồn dư của thiết kế hồi cứu có thể làm SHR cao hơn thực tế; SHR gộp tác động lên cả gãy "
+                  "xương lẫn tử vong nên không đọc theo hướng nguyên nhân; giả định hazard dưới phân phối tỷ lệ; kết "
+                  "quả chỉ khái quát cho người từ 60 tuổi khám ngoại trú ở cơ sở tương tự."),
         "muc_5": ("Hàm ý cho thực hành: cân nhắc rà soát chỉ định PPI kéo dài ở người cao tuổi có nguy cơ gãy xương; "
                   "chưa đủ để đổi khuyến cáo khi chưa có thử nghiệm ngừng thuốc. Hướng tiếp: thuần tập nhiều cơ sở có "
                   "dữ liệu mật độ xương.")}
@@ -4152,9 +4161,9 @@ def _ca_thuan_tap(sc: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, Any
         "muc_4": ("Điểm mạnh: ca xác định cho toàn thuần tập nguồn, tiểu thuần tập chọn ngẫu nhiên trước khi biết ca, "
                   "phân tích Cox có trọng số với sai số chuẩn vững theo người và kiểm chéo R khớp; chỉ trích tay phơi "
                   "nhiễm cho {n} người thay vì toàn thuần tập. Hạn chế: kém hiệu quả hơn phân tích toàn thuần tập; "
-                  "nhiễu do chỉ định và nhiễu tồn dư của thiết kế hồi cứu có thể làm HR cao hơn thực; tử vong là biến "
-                  "cố cạnh tranh chưa mô hình hoá; kết quả chỉ khái quát cho người từ 60 tuổi khám ngoại trú ở cơ sở "
-                  "tương tự."),
+                  "nhiễu do chỉ định và nhiễu tồn dư của thiết kế hồi cứu có thể làm HR cao hơn thực tế; tử vong là "
+                  "biến cố cạnh tranh chưa mô hình hoá; kết quả chỉ khái quát cho người từ 60 tuổi khám ngoại trú ở cơ "
+                  "sở tương tự."),
         "muc_5": ("Hàm ý cho thực hành: cân nhắc rà soát chỉ định PPI kéo dài ở người cao tuổi có nguy cơ gãy xương; "
                   "chưa đủ để đổi khuyến cáo khi chưa có thử nghiệm ngừng thuốc. Hướng tiếp: thuần tập nhiều cơ sở có "
                   "dữ liệu mật độ xương.")}
@@ -4487,9 +4496,10 @@ def _mo_phong_tn_dich(dx: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str,
                    "các biến gây nhiễu định trước được kiểm trước khi đọc kết cục; cỡ mẫu {dx_n} người tính theo hệ số "
                    "phóng đại phương sai của trọng số (Austin 2021); kiểm chéo R khớp. Hạn chế: khác biệt giữa thử "
                    "nghiệm đích và bản mô phỏng — không phân bổ ngẫu nhiên nên kết quả chỉ nhân quả khi giả định không "
-                   "có nhiễu không đo được đúng (thể trạng, té ngã chưa đo); thuốc mua ngoài không ghi trong hồ sơ; "
-                   "chỉ ước lượng hiệu ứng theo ý định điều trị; kết quả khái quát cho người từ 60 tuổi khám ngoại trú "
-                   "ở cơ sở tương tự.")
+                   "có nhiễu không đo được đúng (thể trạng, té ngã chưa đo) — nhiễu do chỉ định còn sót có thể làm ước "
+                   "lượng cao hơn thực tế; thuốc mua ngoài không ghi trong hồ sơ làm phân loại sai phơi nhiễm, thường "
+                   "kéo ước lượng về phía giá trị không; chỉ ước lượng hiệu ứng theo ý định điều trị; kết quả khái "
+                   "quát cho người từ 60 tuổi khám ngoại trú ở cơ sở tương tự.")
     tl = dict(hs["tra_loi_G7"])
     tl.update({
         r"khong dien truoc khi phan tich": ("Trong {dx_n} người mới khởi trị hoặc không khởi trị, sau trọng số IPTW "
@@ -4662,9 +4672,10 @@ def _duoc_dich_te_rwd(dx: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str,
                    "tránh sai lệch người đang dùng; cân bằng các biến gây nhiễu định trước được kiểm trước khi đọc kết "
                    "cục; cỡ mẫu {dx_n} người tính theo hệ số phóng đại phương sai của trọng số (Austin 2021); kiểm "
                    "chéo R khớp. Hạn chế: thuốc mua ở nhà thuốc ngoài bệnh viện không ghi trong hồ sơ nên ghi nhận "
-                   "phơi nhiễm chưa đầy đủ; nhiễu do chỉ định còn lại (người bệnh nặng hơn được ưu tiên kê PPI) và "
-                   "hiệu ứng người tuân thủ khoẻ mạnh có thể làm ước lượng lệch về một hướng; kết quả khái quát cho "
-                   "người từ 60 tuổi khám ngoại trú ở cơ sở tương tự.")
+                   "phơi nhiễm chưa đầy đủ, thường kéo ước lượng về phía giá trị không; nhiễu do chỉ định còn lại "
+                   "(người bệnh nặng hơn được ưu tiên kê PPI) có thể làm ước lượng cao hơn thực tế, còn hiệu ứng người "
+                   "tuân thủ khoẻ mạnh kéo theo chiều ngược lại; kết quả khái quát cho người từ 60 tuổi khám ngoại trú "
+                   "ở cơ sở tương tự.")
     tl = dict(hs["tra_loi_G7"])
     tl.update({
         r"khong dien truoc khi phan tich": ("Trong {dx_n} người dùng mới, sau trọng số IPTW (|SMD| lớn nhất "
@@ -5344,8 +5355,10 @@ def _nhi_thuc_am(rct: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, Any
                   "chỉ đối chiếu được chiều tác động; tác giả chưa đọc toàn văn hai bài này."),
         "muc_4": ("Điểm mạnh: ngẫu nhiên hoá, kết cục đo khách quan bằng hộp thuốc điện tử, mô hình nhị thức âm có "
                   "offset log giữ người ngừng theo dõi sớm trong phân tích, cỡ mẫu {nb_n} người, kiểm chéo R khớp. Hạn "
-                  "chế: mở hộp không chắc là đã uống thuốc; không làm mù người tham gia; giả định tỷ suất bỏ liều "
-                  "không đổi theo thời gian theo dõi; người ngừng sớm có thể bỏ liều nhiều hơn trước khi ngừng; một "
+                  "chế: mở hộp không chắc là đã uống thuốc nên có thể có sai lệch đo lường; không làm mù người tham "
+                  "gia; giả định tỷ suất bỏ liều không đổi theo thời gian theo dõi; người ngừng sớm có thể bỏ liều "
+                  "nhiều hơn trước khi ngừng; độ chính xác có hạn — KTC 95% của tỷ số tỷ suất trải từ {nb_irr_duoi} "
+                  "đến {nb_irr_tren}; một "
                   "cơ sở, nên kết quả chỉ khái quát cho người tăng huyết áp dùng điện thoại di động khám ngoại trú ở "
                   "cơ sở tương tự."),
         "muc_5": ("Hàm ý cho thực hành: tin nhắn nhắc uống thuốc là can thiệp chi phí thấp; giảm liều bỏ lỡ chưa đủ để "
@@ -5787,7 +5800,8 @@ def _ho_so_bien_the(kb, rct, coh, _ky_g2, _nhom_gioi, _sd_khong_ap_dung, _tra_lo
                   "toàn văn bài này."),
         "muc_4": ("Điểm mạnh: ngẫu nhiên hoá, biên định trước trong SAP, cỡ mẫu {n} người, kiểm chéo SPSS–R khớp. Hạn "
                   "chế: phân tích theo đề cương chỉ gồm người tuân thủ (≥ 80% số lần can thiệp theo nhánh) nên có "
-                  "thể lệch do chọn lọc sau ngẫu nhiên hoá và phải đọc cùng ITT; không làm mù người tham gia; một cơ "
+                  "thể có sai lệch chọn sau ngẫu nhiên hoá và phải đọc cùng ITT; không làm mù người tham gia; độ chính "
+                  "xác có hạn — KTC 95% của hiệu số trải từ {hieu_so_duoi_pt} đến {hieu_so_tren_pt} điểm %; một cơ "
                   "sở, nên kết quả chỉ khái quát cho người tăng huyết áp ổn định khám tại cơ sở tương tự."),
         "muc_5": ("Hàm ý cho thực hành: nếu kết luận vững ở cả ITT và per-protocol, tái khám qua điện thoại có thể "
                   "thay một phần tái khám trực tiếp cho người tăng huyết áp ổn định. Hướng tiếp: đo tuân thủ đề cương, "
@@ -5864,8 +5878,9 @@ def _ho_so_bien_the(kb, rct, coh, _ky_g2, _nhom_gioi, _sd_khong_ap_dung, _tra_lo
         "được báo tách riêng: ý nghĩa thống kê không đồng nghĩa với độ lớn lâm sàng.")
     hs["dien_giai"]["muc_4"] = (
         "Điểm mạnh: ngẫu nhiên hoá theo cụm tránh nhiễm chéo giữa người bệnh cùng phòng khám, phân tích tính ICC, cỡ "
-        "mẫu {n} người, kiểm chéo SPSS–R khớp. Hạn chế: số cụm ít làm KTC theo cụm kém ổn định, người bệnh trong cùng "
-        "phòng khám không độc lập, không làm mù; kết quả khái quát cho các phòng khám có cách tổ chức tương tự.")
+        "mẫu {n} người, kiểm chéo SPSS–R khớp. Hạn chế: số cụm ít làm KTC theo cụm kém ổn định nên ước lượng thiếu "
+        "chính xác, người bệnh trong cùng phòng khám không độc lập; không làm mù và biết trước nhánh của phòng khám "
+        "nên có thể có sai lệch chọn khi tuyển người; kết quả khái quát cho các phòng khám có cách tổ chức tương tự.")
     hs["phan_bien_G8"].update({"thiet_ke": "Thử nghiệm ngẫu nhiên theo cụm",
                                "ten_bai": "Chương trình tin nhắn theo phòng khám và kiểm soát huyết áp",
                                "checklist": "CONSORT 2010 mở rộng thử nghiệm cụm (PMID 22951546)"})
@@ -6002,7 +6017,8 @@ def _ho_so_bien_the(kb, rct, coh, _ky_g2, _nhom_gioi, _sd_khong_ap_dung, _tra_lo
         "SPSS–R khớp. Hạn chế: gán đa trị đúng khi thiếu ngẫu nhiên có điều kiện (MAR) — không kiểm chứng được từ "
         "dữ liệu; nếu thiếu phụ thuộc chính giá trị bị thiếu (MNAR) thì cả hai cách đều có thể sai lệch. Hướng của sai "
         "lệch phụ thuộc cơ chế thiếu, nên kết quả ca đầy đủ được báo song song để người đọc thấy độ lớn chênh lệch; "
-        "nhiễu tồn dư của thiết kế hồi cứu vẫn còn, và kết quả chỉ khái quát cho người từ 60 tuổi khám ngoại trú.")
+        "nhiễu do chỉ định còn sót (người nhiều bệnh nền được kê PPI hơn) có thể làm ước lượng cao hơn thực tế, và kết "
+        "quả chỉ khái quát cho người từ 60 tuổi khám ngoại trú.")
     tl = dict(hs["tra_loi_G7"])
     tl.update({r"khong dien truoc khi phan tich": ("Trong {n} người ({pct_thieu}% số dòng thiếu ≥ 1 hiệp biến), sau "
                                                    "gán đa trị (m = 20) dùng PPI kéo dài đi kèm nguy cơ gãy xương cao "
@@ -7624,9 +7640,9 @@ def _ho_so_delphi(goc: Dict[str, Any], cot_muc: List[str], ten: str) -> Dict[str
                   "đối ba chuyên ngành và ba tuyến; phân tích độ nhạy với ngưỡng 80%. Hạn chế: hội đồng chọn có chủ "
                   "đích nên không suy rộng; phản hồi vòng cuối dưới 70% số được mời; người bất đồng có thể bỏ cuộc "
                   "nhiều "
-                  "hơn (sai lệch do bỏ cuộc) nên phần trăm đồng ý ở vòng cuối có thể cao hơn thực; phản hồi nhóm giữa "
-                  "các vòng có thể tạo đồng thuận theo số đông. Đồng thuận không phải bằng chứng về hiệu quả của việc "
-                  "chuyển khám."),
+                  "hơn (sai lệch do bỏ cuộc) nên phần trăm đồng ý ở vòng cuối có thể cao hơn thực tế; phản hồi nhóm "
+                  "giữa các vòng có thể tạo đồng thuận theo số đông. Đồng thuận không phải bằng chứng về hiệu quả của "
+                  "việc chuyển khám."),
         "muc_5": ("Hướng tiếp: thử áp dụng bộ tiêu chí đạt đồng thuận tại phòng khám ngoại trú tuyến cơ sở và đánh giá "
                   "tỷ lệ chuyển khám phù hợp; các tiêu chí chưa đồng thuận cần thêm bằng chứng trước khi đưa vào.")}
     hs["tra_loi_G7"] = [
@@ -9467,8 +9483,9 @@ def _n_cua_1(rct: Dict[str, Any], vi: Callable[[str], str], tt: str) -> Dict[str
                   "tác giả chưa đọc toàn văn bài này."),
         "muc_4": ("Điểm mạnh: thứ tự ngẫu nhiên trong từng chu kỳ, mỗi người là đối chứng của chính mình qua 3 chu kỳ, "
                   "ước lượng cả hiệu từng người lẫn hiệu gộp, cỡ mẫu {n} người, kiểm chéo SPSS–R. Hạn chế: không làm "
-                  "mù người tham gia; không có rửa thải riêng nên vẫn còn khả năng hiệu ứng mang sang; chỉ 3 chu kỳ "
-                  "nên KTC của từng người rộng; chỉ đo huyết áp phòng khám; kết quả chỉ khái quát cho người dùng một "
+                  "mù người tham gia nên không loại được sai lệch thực hiện; không có rửa thải riêng nên vẫn còn khả "
+                  "năng hiệu ứng mang sang; chỉ 3 chu kỳ nên hiệu của từng người thiếu chính xác (KTC rộng); chỉ đo "
+                  "huyết áp phòng khám; kết quả chỉ khái quát cho người dùng một "
                   "thuốc hạ áp."),
         "muc_5": ("Hàm ý cho thực hành: giờ uống thuốc là lựa chọn không tốn kém, có thể quyết định theo kết quả của "
                   "chính người bệnh thay vì theo hiệu trung bình nhóm; chưa đủ để đổi khuyến cáo khi chưa có kết cục "
