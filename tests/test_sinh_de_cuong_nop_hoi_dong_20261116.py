@@ -169,7 +169,9 @@ def _de_tai(tmp_path: Path, thiet_ke: str = "rct") -> Path:
             },
             "G2": {"icf_waiver_requested": False, "recruitment_mode": "PROSPECTIVE_NEW_PARTICIPANTS"},
             "G3": {"effect_source": "PMID: 11111111 (TRIAL) — tỷ lệ 70% so với 48%",
-                   "p0_source": "PMID: 11111111 — tỷ lệ nhóm chứng 48%", "hypothesis_type": "superiority"},
+                   "p0_source": "PMID: 11111111 — tỷ lệ nhóm chứng 48%", "hypothesis_type": "superiority",
+                   "ket_cuc_phu_khai": [{"ket_cuc": x, "ly_do_khong_phan_tich": "phiếu thử chỉ ghi kết cục chính"}
+                                        for x in ("Thay đổi huyết áp tâm thu tại tháng 6", "Tử vong tim mạch")]},
         },
     }
     (d / "study_meta.json").write_text(json.dumps(meta, ensure_ascii=False), encoding="utf-8", newline="\n")

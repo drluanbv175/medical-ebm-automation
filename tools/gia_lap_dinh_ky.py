@@ -676,14 +676,20 @@ _KHAI_KET_CUC_PHU: Tuple[Tuple[str, Tuple[str, ...], str, str], ...] = (
     ("Tuân thủ dùng thuốc tự báo cáo", (), "", "phiếu thu thập không có câu hỏi tuân thủ tự khai"),
     ("Đặc điểm điều trị hạ áp hiện tại", ("so_thuoc",), "trung vị (tứ phân vị) và phân bố số thuốc hạ áp", ""),
     ("Đặc điểm lúc chẩn đoán", ("ha_tt_vao", "so_thuoc"), "trung bình (độ lệch chuẩn) hoặc trung vị (tứ phân vị)", ""),
+    ("Gãy cổ xương đùi", ("vi_tri_gay",), "",
+     "vị trí gãy chép từ giấy ra viện nhiều nơi, chưa đọc lại phim để xác nhận"),
     ("Gãy cổ xương đùi", (), "", "hồ sơ chỉ ghi gãy xương mới, không tách vị trí cổ xương đùi"),
+    ("Thời gian đến gãy xương đầu tiên", ("ngay_ket_thuc",), "",
+     "hồ sơ ghi ngày khám sau gãy, không ghi ngày gãy, nên thời gian đến biến cố không đủ chính xác"),
     ("Thời gian đến gãy xương đầu tiên", (), "", "ngày gãy xương không ghi đủ trong hồ sơ hồi cứu"),
+    ("Phơi nhiễm theo từng loại NSAID", ("loai_nsaid",), "", "cỡ mẫu đã chốt không đủ lực cho từng loại NSAID"),
     ("Phơi nhiễm theo từng loại NSAID", (), "", "phiếu không tách từng loại NSAID"),
-    ("Phơi nhiễm đồng thời NSAID", (), "", "số người dùng đồng thời quá ít để ước lượng tương tác"),
+    ("Phơi nhiễm đồng thời NSAID", (), "", "cỡ mẫu đã chốt không đủ lực cho tương tác giữa hai thuốc"),
     ("Xuất huyết tiêu hoá trên theo từng loại", (), "", "phiếu không tách từng loại NSAID"),
     ("Xuất huyết tiêu hoá trên khi dùng đồng thời", (), "", "phiếu không ghi ngày dùng thuốc chống đông"),
     ("Độ nhạy, độ đặc hiệu", ("fib4", "fib4_tren_1_3"),
      "độ nhạy, độ đặc hiệu, giá trị dự báo kèm KTC 95% tại từng ngưỡng", ""),
+    ("Nhập viện vì suy tim", ("ly_do_nhap_vien",), "", "số biến cố dự kiến không đủ cho một mô hình dự báo riêng"),
     ("Nhập viện vì suy tim", (), "", "bộ biến ghi nhập viện mọi nguyên nhân, không phân định nguyên nhân"),
     ("Tử vong tim mạch", (), "", "phiếu trích của đợt này chỉ lấy số liệu của kết cục chính"),
     ("Biến cố bất lợi nghiêm trọng", ("bien_co_nghiem_trong",), "", ""),
@@ -731,7 +737,7 @@ def khai_ket_cuc_phu(kb: Dict[str, Any]) -> Dict[str, Any]:
         return kb
     dong = [dict(zip(MT.COT, [*map(str, r), *[""] * 9])) for r in (kb.get("bien_so") or {}).get("ma_tran") or ()]
     phu = [r for r in dong if r["vai_tro"] == "ket_cuc_phu"]
-    co = {r["bien"] for r in dong}
+    co = {r["bien"] for r in dong} | {str(r[0]) for r in (kb.get("bien_so") or {}).get("bo_bien") or ()}
     khai = []
     for ten in pi["G1"].get("secondary_outcomes") or ():
         if MT.doi_chieu_ket_cuc_phu(phu, {"gate_params": {"G1": {"secondary_outcomes": [ten]}}})[0]["bien"]:
