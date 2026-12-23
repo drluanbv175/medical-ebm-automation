@@ -513,6 +513,23 @@
     "TTC-HC-LOI-DUYET",
     "TTC-CLI-CAP"
    ]
+  },
+  "R-31": {
+   "test": [
+    "tests/test_governor_khi_co_van_de_20261223.py"
+   ],
+   "dot_bien": [
+    "KCV-THU-TU",
+    "KCV-LOI-BAC-SI",
+    "KCV-LENH",
+    "KCV-HAN",
+    "KCV-LICH-QUAY-LAI",
+    "KCV-THIEU-PHONG",
+    "KCV-PHONG-SAI-LENH",
+    "KCV-TU-THI-CONG",
+    "KCV-VANG-GOC",
+    "KCV-TTC-KICH-HOAT"
+   ]
   }
  }
 }

@@ -1,6 +1,6 @@
 {
  "schema": "ebm.yeu_cau_hoan_thien/1",
- "cap_nhat": "2026-12-13",
+ "cap_nhat": "2026-12-23",
  "mo_ta": "SỔ YÊU CẦU HOÀN THIỆN CỦA BÁC SĨ — mỗi yêu cầu bác sĩ từng giao cho hệ nghiên cứu, kèm lời nguyên văn và PHÉP ĐO máy. Trạng thái do tools/yeu_cau_hoan_thien.py TÍNH, không ai ghi tay «đạt». Governor đọc như một lớp hệ thống ⇒ hòm việc hiện mọi mục chưa đạt ở mọi phiên. Thêm/sửa phép đo: sửa sổ + test; KHÔNG nới phép đo để xanh (§0.11). Lời duyệt (khoá duyet.da_duyet / duyet.quyet_dinh) chỉ ghi từ lời bác sĩ nói trong chat, nguyên văn. Cần bác sĩ kiểm chứng.",
  "nguon": {
   "ngay": "2026-12-07",
@@ -326,7 +326,7 @@
      "pham_vi": "lựa chọn A — thử 4 tuần chỉ mở PR nháp, sau đó theo luật gộp hiện hành"
     }
    },
-   "gioi_han": "12/12/2026 (duyệt A): lệnh tu-thi-cong chỉ chọn việc và rào; sửa mã do tác nhân thi công theo lịch trên máy bác sĩ (bác sĩ bật). Thử nghiệm 12/12/2026–09/01/2027 chỉ mở PR nháp, không tự gộp."
+   "gioi_han": "12/12/2026 (duyệt A): lệnh tu-thi-cong chỉ chọn việc và rào. 23/12/2026: bác sĩ bỏ lịch tự chạy — vòng này chỉ chạy khi bác sĩ đã xác thực khuyến nghị (YC-26); trong thử nghiệm đến 09/01/2027 chỉ mở PR nháp, không tự gộp."
   },
   {
    "ma": "YC-13",
@@ -820,6 +820,47 @@
      "pham_vi": "duyệt nguyên văn bảng §3 của gói: NTC-G8-1 ten + noi_dung, khung_cong.G8.toi_cao, khung_cong.G8.huong_hoan_thien[0]"
     }
    }
+  },
+  {
+   "ma": "YC-26",
+   "ten": "Research Governor chạy khi có vấn đề: xác thực → khuyến nghị → bác sĩ xác thực",
+   "loi_bac_si": "hai tác vụ Research Governor có cần thiết nữa không,tôi thấy không cần thiết nên gỡ;Research Governor đã được xây dựng để giải quyết vấn đề nên khi có vấn đề phải thực hiện các bước xác thực và sau đó đưa khuyến nghị tôi xác thực.",
+   "phep_do": [
+    {
+     "loai": "json_duong",
+     "tep": "config/research_governor.json",
+     "duong": "nhip.khi_co_van_de"
+    },
+    {
+     "loai": "ham_ast",
+     "tep": "tools/governor_nghien_cuu.py",
+     "ham": [
+      "_kiem_khi_co_van_de"
+     ]
+    },
+    {
+     "loai": "ham_ast",
+     "tep": "goc:tools/governor_khi_co_van_de.py",
+     "ham": [
+      "dau_hieu",
+      "chay"
+     ]
+    },
+    {
+     "loai": "ham_ast",
+     "tep": "goc:tools/hom_viec_mot_cua.py",
+     "ham": [
+      "phong_governor"
+     ]
+    },
+    {
+     "loai": "ton_tai",
+     "tep": [
+      "tests/test_governor_khi_co_van_de_20261223.py"
+     ]
+    }
+   ],
+   "lenh": "python3 tools/governor_nghien_cuu.py hien-chuong · python3 ../tools/governor_khi_co_van_de.py"
   }
  ],
  "engine": [

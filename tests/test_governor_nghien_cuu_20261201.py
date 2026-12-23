@@ -210,7 +210,10 @@ def _hc():
                          "do_bang": ["tools/a.py", "../tools/goc.py"]}],
             "chuc_nang": [{"ma": "F-01", "ten": "f", "dap_ung": ["R-01"], "cong_cu": ["tools/b.py"]}],
             "tham_quyen": {"duoc": ["đo"], "khong": ["ký"]},
-            "nhip": {"luot_tuan": {"tac_vu": "t", "cron": "0 7 * * 1", "toi_da_ngay": 8}}}
+            "nhip": {"khi_co_van_de": {"lenh": "python3 tools/governor_nghien_cuu.py luot --ghi", "toi_da_ngay": 8,
+                                       "kich_hoat": "../tools/phong.py", "tac_vu_lich_da_bo": ["t"],
+                                       "quy_trinh": ["xac_thuc", "khuyen_nghi", "bac_si_xac_thuc"],
+                                       "duyet": {"loi_bac_si": "gỡ"}}}}
 
 
 def _md(hc):
@@ -219,9 +222,8 @@ def _md(hc):
                      G.TEN_CONG_CU, "research_governor.json"])
 
 
-_LICH_KHOP = {"ky_vong": {"tac_vu": [{"id": "t", "cron": "0 7 * * 1"}]},
-              "skill": "Bước 2: `~/.ebm-venv/bin/python medical-ebm-automation/tools/"
-                       "governor_nghien_cuu.py luot --ghi`"}
+_LICH_KHOP = {"ky_vong": {"tac_vu": [{"id": "khac", "cron": "0 7 * * 1"}]},
+              "kich_hoat": 'chay([py, "governor_nghien_cuu.py", "luot", "--ghi"])'}
 
 
 def _kiem(tmp_path, hc=None, md=None, so_khoa="mac_dinh", ntd="mac_dinh", phan_cong="mac_dinh", goc_co_tools=True,
@@ -329,51 +331,6 @@ def test_agent_vang(tmp_path):
 def test_so_phan_cong_sai_chu(tmp_path):
     kq = _kiem(tmp_path, phan_cong={"cong_cu": {G.TEN_CONG_CU: {"chu": "agent-khac"}}})
     assert _co(kq, f"sổ phân công: {G.TEN_CONG_CU} phải có chủ {G.AGENT}")
-
-
-@pytest.mark.parametrize("tdn", [0, 15, "7", True, None])
-def test_nhip_toi_da_ngay_sai(tmp_path, tdn):
-    hc = _hc()
-    hc["nhip"]["luot_tuan"]["toi_da_ngay"] = tdn
-    assert _co(_kiem(tmp_path, hc), "toi_da_ngay phải là số nguyên 1–14")
-
-
-def test_lich_nen_vang_la_chua_do_khong_phai_dat(tmp_path):
-    for i, lich in enumerate((None, {"ky_vong": None, "skill": None})):
-        kq = _kiem(tmp_path / str(i), lich=lich)
-        assert kq["loi"] == [] and any("lich-nen-ky-vong" in x and "«t»" in x for x in kq["chua_do"])
-
-
-def test_nhip_tuan_khong_co_trong_so_lich_nen(tmp_path):
-    kq = _kiem(tmp_path, lich={**_LICH_KHOP, "ky_vong": {"tac_vu": [{"id": "khac", "cron": "0 7 * * 1"}]}})
-    assert _co(kq, "nhịp tuần khai tác vụ «t» mà sổ lịch nền không có")
-
-
-def test_nhip_tuan_cron_lech_so_lich_nen(tmp_path):
-    kq = _kiem(tmp_path, lich={**_LICH_KHOP, "ky_vong": {"tac_vu": [{"id": "t", "cron": "0 8 * * 1"}]}})
-    assert _co(kq, "cron nhịp tuần «0 7 * * 1» lệch sổ lịch nền «0 8 * * 1»")
-
-
-def test_nhip_tuan_thieu_skill(tmp_path):
-    assert _co(_kiem(tmp_path, lich={**_LICH_KHOP, "skill": None}), "không có sync/scheduled-tasks/t/SKILL.md")
-
-
-def test_nhip_tuan_skill_khong_chay_lenh_luot(tmp_path):
-    kq = _kiem(tmp_path, lich={**_LICH_KHOP, "skill": "`python3 tools/governor_nghien_cuu.py luot`"})
-    assert _co(kq, "SKILL của t không chạy «governor_nghien_cuu.py luot --ghi»")
-
-
-def test_hien_chuong_tep_doc_lich_that_tu_goc(tmp_path, monkeypatch):
-    goc = tmp_path / "goc"
-    tv = json.loads(G.TEP_HIEN_CHUONG.read_text(encoding="utf-8"))["nhip"]["luot_tuan"]
-    (goc / "sync" / "scheduled-tasks" / tv["tac_vu"]).mkdir(parents=True)
-    (goc / "sync" / "lich-nen-ky-vong.json").write_text(
-        json.dumps({"tac_vu": [{"id": tv["tac_vu"], "cron": "1 1 * * 1"}]}), encoding="utf-8", newline="\n")
-    (goc / "sync" / "scheduled-tasks" / tv["tac_vu"] / "SKILL.md").write_text(
-        "`python3 x/" + G.LENH_LUOT_TUAN + "`", encoding="utf-8", newline="\n")
-    kq = G.kiem_hien_chuong_tep(goc=goc)
-    assert any("lệch sổ lịch nền «1 1 * * 1»" in x for x in kq["loi"]), kq["loi"]
-    assert not any("SKILL" in x for x in kq["loi"]), kq["loi"]
 
 
 def test_tham_quyen_thieu_khong(tmp_path):
