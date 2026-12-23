@@ -352,14 +352,22 @@ def mot_luot_spss(cho_toi_da: float = 3600.0):
 
 
 def chay_spss(py: Path, doi_so: list[str], *, thu_muc: Path, thoi_han: int = 1200) -> tuple[int, str, str]:
-    """Chạy trình nền `spss_chay_nen.py` bằng Python của SPSS (xem _chay_lenh), lần lượt từng lượt trên máy.
+    """Chạy trình nền `spss_chay_nen.py` bằng Python của SPSS (xem `chay_python_spss`)."""
+    return chay_python_spss(py, [str(TRINH_CHAY), *doi_so], thu_muc=thu_muc, thoi_han=thoi_han)
 
-    Thời gian chờ tới lượt KHÔNG tính vào `thoi_han`."""
+
+def chay_python_spss(py: Path, lenh: list[str], *, thu_muc: Path, thoi_han: int = 1200) -> tuple[int, str, str]:
+    """Chạy một tệp mã bằng Python của SPSS, lần lượt từng lượt trên máy — CỬA DUY NHẤT gọi SPSS từ `tools/`.
+
+    Thời gian chờ tới lượt KHÔNG tính vào `thoi_han`. Trình thông dịch không phải của SPSS (bản đóng vai trong phép thử)
+    không đụng lõi SPSS nên không xếp hàng: đo 24/12/2026, phép thử hết hạn 3 giây chờ khoá của một lượt SPSS thật."""
+    day_du = [str(py), "-I", *lenh]
+    if Path(py) not in ung_vien_python_spss():
+        return _chay_lenh(day_du, thu_muc=thu_muc, thoi_han=thoi_han, nhan="LOI_SPSS")
     with mot_luot_spss() as duoc:
         if not duoc:
             return 1, "", "LOI_SPSS chờ quá lâu mà chưa tới lượt: một lượt SPSS khác trên máy chưa xong"
-        return _chay_lenh([str(py), "-I", str(TRINH_CHAY), *doi_so], thu_muc=thu_muc, thoi_han=thoi_han,
-                          nhan="LOI_SPSS")
+        return _chay_lenh(day_du, thu_muc=thu_muc, thoi_han=thoi_han, nhan="LOI_SPSS")
 
 
 def tim_spss() -> Path:
