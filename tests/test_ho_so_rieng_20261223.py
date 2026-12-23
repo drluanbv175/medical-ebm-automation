@@ -241,8 +241,7 @@ def test_chot_chay_du_nam_buoc_va_phep_thu_khong_nhan_bien_git(monkeypatch):
 
     monkeypatch.setattr(HSR.subprocess, "run", gia)
     loi = HSR._chot({"GIT_DIR": "/kho", "PATH": ""}, ROOT)
-    chay = [" ".join(x[0][2:]) for x in goi]
-    assert [c.split()[0].rsplit("/", 1)[-1] for c in chay] == [
+    assert [Path(lenh[2]).name for lenh, _ in goi] == [
         "verify_exports_integrity.py", "so_khoa.py", "neo_xuyen_cong.py", "kiem_bi_mat_truoc_commit.py", "-m"]
     assert all(e.get("GIT_DIR") == "/kho" for _, e in goi[:4])
     assert "GIT_DIR" not in goi[4][1] and goi[4][1][DTM.BIEN_DOI] == "1"
