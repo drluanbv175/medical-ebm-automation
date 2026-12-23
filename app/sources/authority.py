@@ -392,7 +392,8 @@ FEED_TO_AUTHORITY: dict[str, str] = {
     "feed_aasld_hep": "aasld_easl", "feed_aasld_rss": "aasld_easl", "feed_easl": "aasld_easl",
     "feed_ash_bloodadv": "ash_isth", "feed_ags_jags": "ags", "feed_ats_ajrccm": "ats_ers_bts",
     "feed_ers_erj": "ats_ers_bts", "feed_bts_thorax": "ats_ers_bts", "feed_aga_gastro": "acg_aga_asge",
-    "feed_acg_ajg": "acg_aga_asge", "feed_kcb_vn": "moh_vietnam", "feed_cochrane_cdsr": "cochrane",
+    "feed_acg_ajg": "acg_aga_asge", "feed_kcb_vn": "moh_vietnam", "feed_byt_lvn": "moh_vietnam",
+    "feed_cochrane_cdsr": "cochrane",
 }
 
 
