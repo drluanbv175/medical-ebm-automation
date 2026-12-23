@@ -376,6 +376,22 @@
    "cu": "abs(g1) < nguong_do_lech",
    "moi": "g1 < nguong_do_lech",
    "test": "tests/test_quy_tac_sap_20261223.py::test_gan_chuan_theo_do_lech_khac_kiem_dinh_chuan"
+  },
+  {
+   "ma": "QS-HAI-NHOM-LT",
+   "chot": "[quy tắc SAP 23/12] so sánh hai nhóm chỉ gồm biến liên tục vẫn bị từ chối",
+   "tep": "tools/phan_tich_sap_bo_sung.py",
+   "cu": "\"so_sanh_hai_nhom\": ((\"nhom_a\", \"nhom_b\"), (\"bien_phan_loai\", \"bien_lien_tuc\")),",
+   "moi": "\"so_sanh_hai_nhom\": ((\"nhom_a\", \"nhom_b\", \"bien_phan_loai\"), (\"bien_lien_tuc\",)),",
+   "test": "tests/test_quy_tac_sap_20261223.py::test_so_sanh_hai_nhom_chi_gom_bien_lien_tuc"
+  },
+  {
+   "ma": "QS-HAI-NHOM-RONG",
+   "chot": "[quy tắc SAP 23/12] so sánh hai nhóm không có biến nào vẫn được nhận",
+   "tep": "tools/phan_tich_sap_bo_sung.py",
+   "cu": "        if not bien:\n            loi.append(\"cau_hinh: cần ít nhất một biến",
+   "moi": "        if False:\n            loi.append(\"cau_hinh: cần ít nhất một biến",
+   "test": "tests/test_quy_tac_sap_20261223.py::test_so_sanh_hai_nhom_chi_gom_bien_lien_tuc"
   }
  ]
 }

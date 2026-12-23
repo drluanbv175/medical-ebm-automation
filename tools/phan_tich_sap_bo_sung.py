@@ -92,7 +92,8 @@ LOAI: Dict[str, Tuple[Tuple[str, ...], Tuple[str, ...]]] = {
     "ty_le_khau": (("khau",), ("mau_so_toi_thieu", "mau_so_mo_ta")),
     # 23/12/2026: mo_duoc · du_tieu_chuan (biểu thức) ⇒ N = số người đủ tiêu chuẩn ƯỚC TÍNH, không phải cả khung mẫu
     "ty_le_huu_han": (("bien", "tep_khung", "khoa_khung"), ("mo_duoc", "du_tieu_chuan")),
-    "so_sanh_hai_nhom": (("nhom_a", "nhom_b", "bien_phan_loai", "bien_lien_tuc"), ()),
+    # 23/12/2026: so sánh chỉ gồm biến liên tục (hoặc chỉ biến phân loại) là hợp lệ; phải có ít nhất một biến
+    "so_sanh_hai_nhom": (("nhom_a", "nhom_b"), ("bien_phan_loai", "bien_lien_tuc")),
     "dap_ung": (("tep_so", "dieu_kien_hop_le", "so_sanh"), ("tep_rut", "khoa_rut")),
     "phan_bo_diem": (("bien", "san", "tran"), ("nguong_san_tran",)),
     "tin_cay": (("thang",), ("cap_spearman", "omega", "ma_thieu", "so_lap", "hat_giong")),
@@ -276,6 +277,8 @@ def kiem_cau_hinh(loai: Any, ch: Any) -> List[str]:
                 loi += _kiem_bt(kh.get("mau_so"), f"cau_hinh.khau[{i}].mau_so")
     if loai == "so_sanh_hai_nhom":
         bien = set(ch.get("bien_phan_loai") or []) | set(ch.get("bien_lien_tuc") or [])
+        if not bien:
+            loi.append("cau_hinh: cần ít nhất một biến ở bien_phan_loai hoặc bien_lien_tuc")
         for k in ("nhom_a", "nhom_b"):
             g = ch.get(k)
             if not isinstance(g, dict) or not g.get("nhan") or set(g) - {"nhan", "dieu_kien", "bien"}:
@@ -542,9 +545,9 @@ def so_sanh_hai_nhom(df: Any, ch: Dict[str, Any], mat_na: Callable[[str], Any]) 
         g = ch[k]
         sub = df[mat_na(g["dieu_kien"])]
         bien: Dict[str, Any] = {}
-        for b in ch["bien_phan_loai"]:
+        for b in ch.get("bien_phan_loai") or []:
             bien[b] = {"cot": g["bien"][b], **_mo_ta_phan_loai(sub[g["bien"][b]])}
-        for b in ch["bien_lien_tuc"]:
+        for b in ch.get("bien_lien_tuc") or []:
             bien[b] = {"cot": g["bien"][b], **_mo_ta_lien_tuc(sub[g["bien"][b]])}
         ra["nhom"][k] = {"nhan": g["nhan"], "dieu_kien": g["dieu_kien"], "n": int(len(sub)), "bien": bien}
     ra["ghi_chu"] = "Chỉ mô tả, không kiểm định (SAP)."

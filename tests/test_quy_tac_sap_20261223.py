@@ -662,6 +662,19 @@ def test_so_sanh_hai_nhom_ghi_do_lech_de_chon_cach_trinh_bay():
     assert x["do_lech"] == pytest.approx(sps.skew([1, 2, 3, 10], bias=False)) and x["n"] == 4
 
 
+def test_so_sanh_hai_nhom_chi_gom_bien_lien_tuc():
+    """23/12/2026: mô tả biến liên tục theo hai nhóm kết cục không cần kèm biến phân loại nào."""
+    df = pd.DataFrame({"y": [1, 1, 0, 0, 0], "tuoi": [60, 70, 50, 52, 54]})
+    ch = {k: {"nhan": k, "dieu_kien": f"y == {v}", "bien": {"tuoi": "tuoi"}} for k, v in (("nhom_a", 1), ("nhom_b", 0))}
+    ch["bien_lien_tuc"] = ["tuoi"]
+    assert P.kiem_cau_hinh("so_sanh_hai_nhom", ch) == []
+    assert P.kiem_cau_hinh("so_sanh_hai_nhom", {**ch, "bien_phan_loai": []}) == []
+    kq = P.so_sanh_hai_nhom(df, ch, lambda bt: P.danh_gia(df, bt))["nhom"]
+    assert [kq[k]["bien"]["tuoi"]["tb"] for k in ("nhom_a", "nhom_b")] == [65, 52]
+    khong_bien = {k: {**ch[k], "bien": {}} for k in ("nhom_a", "nhom_b")}
+    assert any("ít nhất một biến" in x for x in P.kiem_cau_hinh("so_sanh_hai_nhom", khong_bien))
+
+
 def test_nguong_do_lech_hai_chieu_voi_sap():
     hd = _hd(p5=P5 + "\n- Biến liên tục gần chuẩn khi trị tuyệt đối của độ lệch (skewness) dưới 1 thì báo trung bình.")
     pt = lambda **k: [{"id": "b1", "vai": "phu", "tham_so": {"vars": "auto", **k}}]  # noqa: E731
