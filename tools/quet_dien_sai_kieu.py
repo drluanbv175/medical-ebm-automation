@@ -481,7 +481,7 @@ def _q5(s: str) -> Optional[str]:
 
 #: (tên việc, dấu vết đã làm và có số trong bài, câu nói chưa làm) — 24/12/2026: bài gộp in kiểm định Egger, Q giữa
 #: phân nhóm và bảng GRADE, rồi Bàn luận viết «chưa đánh giá sai lệch công bố», «chưa phân nhóm theo thuốc»,
-#: «hướng tiếp: đánh giá mức chắc chắn GRADE»
+#: «hướng tiếp: đánh giá mức chắc chắn GRADE». «Đánh giá LẠI khi có tổng quan mới» là kế hoạch cập nhật, không mâu thuẫn
 _MAU_THUAN = (
     ("sai lệch công bố", re.compile(r"hệ số bất đối xứng\s*=\s*[-−]?\d"),
      re.compile(r"chưa (?:được )?(?:đánh giá|kiểm định|khảo sát|xét)(?: được)? (?:sai lệch|thiên lệch|sai số) công bố"
@@ -492,8 +492,8 @@ _MAU_THUAN = (
                 re.IGNORECASE)),
     ("mức chắc chắn GRADE",
      re.compile(r"^\|.*\|[ \t]*(?:Cao|Trung bình|Thấp|Rất thấp)[ \t]*\|[ \t]*$", re.MULTILINE),
-     re.compile(r"chưa (?:được )?(?:đánh giá|xếp)[^.;\n]{0,40}GRADE|[Hh]ướng tiếp[^.\n]{0,160}(?:đánh giá|xếp)"
-                r"[^.\n]{0,30}GRADE|cần (?:thêm )?(?:đánh giá|xếp)[^.\n]{0,60}GRADE")),
+     re.compile(r"chưa (?:được )?(?:đánh giá|xếp)[^.;\n]{0,40}GRADE|[Hh]ướng tiếp[^.\n]{0,160}(?:đánh giá|xếp)(?! lại)"
+                r"[^.\n]{0,30}GRADE|cần (?:thêm )?(?:đánh giá|xếp)(?! lại)[^.\n]{0,60}GRADE")),
 )
 _DAU_BANG_GRADE = re.compile(r"^\|.*Mức chắc chắn \(GRADE\)", re.MULTILINE)
 #: biến phân nhóm bài đã báo cáo («… phân nhóm theo `thuoc` …»)
