@@ -165,7 +165,7 @@
    "ma": "HTC-G4-NGOAI-PHAM-VI-AN",
    "chot": "[Gói ký G4] phương pháp ngoài phạm vi G6 bị báo là chạy được",
    "tep": "tools/dung_goi_ky.py",
-   "cu": "\"ket\": \"CAN_SCRIPT_RIENG\" if ngoai else \"CHAY_DUOC\"",
+   "cu": "\"ket\": \"CAN_SCRIPT_RIENG\" if ngoai else \"SAP_MO_HO\" if mo_ho else \"CHAY_DUOC\"",
    "moi": "\"ket\": \"CHAY_DUOC\"",
    "test": "tests/test_hoan_thien_cong_ban_do_20261213.py"
   },

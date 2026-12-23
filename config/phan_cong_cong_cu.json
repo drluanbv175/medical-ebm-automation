@@ -2242,6 +2242,20 @@
     "nt:tai_lap": "khớp R survival (finegray + coxph cluster, survfit đa trạng thái, coxph tt) và SPSS COXREG trên cùng dữ liệu"
    }
   },
+  "cox_cach_tinh.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "phan-tich-thong-ke",
+   "cong": ["G6"],
+   "nhiem_vu": ["G6-T1"],
+   "viec": "mô hình Cox theo cách tính SAP §4 định trước: trùng thời điểm Breslow hoặc Efron, một mô hình Cox chung cho biến nhóm từ ba mức (HR từng cặp + Wald chung) và phần dư Schoenfeld cùng cách — chỉ chạy khi SAP khai, đường mặc định không đổi",
+   "nguoi_dung_phu": [],
+   "nguoi_kiem": [],
+   "chot_kiem": ["tests/test_cach_tinh_sap_gop_20261223.py", "tests/test_cach_tinh_sap_g6_20261223.py"],
+   "nguyen_tac": {
+    "nt:khoa_hoc": "cách tính do SAP khai trước, đối chiếu hai chiều ở đặc tả và G6-AUTO-09 — không đổi được sau khi thấy kết quả",
+    "nt:tai_lap": "khớp R survival coxph(ties = \"breslow\" | \"efron\") tới 1e-9, SPSS COXREG từng cặp, và đúng 9 số HR của bài PROSPECT"
+   }
+  },
   "cox_vi_pham_ph.py": {
    "pham_vi": "nghien_cuu",
    "chu": "phan-tich-thong-ke",

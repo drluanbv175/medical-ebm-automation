@@ -2545,7 +2545,9 @@ def _khoi_dac_thu_g6(loai: Any, kq: Any, nguon: str, chinh: Optional[str] = None
                f"{vai[0]}) = {_so_g6(kq.get('rr_gop_ngau_nhien'))} (95% CI {_ci_g6(kq.get('ci_95'))}); RR gộp (hiệu ứng "
                f"cố định{vai[1]}) = {_so_g6(kq.get('rr_gop_co_dinh'))} (95% CI {_ci_g6(kq.get('ci_95_co_dinh'))}) {N}  ",
                f"Không đồng nhất: Q = {_so_g6(kq.get('q'))} (df = {_so_g6(kq.get('df'))}), I² = "
-               f"{_so_g6(kq.get('i2_pct'))}%, τ² = {_so_g6(kq.get('tau2'))} {N}  ", "",
+               f"{_so_g6(kq.get('i2_pct'))}%, τ² = {_so_g6(kq.get('tau2'))} {N}  ",
+               *([f"Cách tính (SAP định trước): {_mot_dong(kq.get('phuong_phap'), 300)}  "] if kq.get("cach_gop") else []),
+               "",
                "| Nghiên cứu | RR | 95% CI |" + (" Biến cố/số người — nhánh can thiệp | Biến cố/số người — nhánh chứng |"
                                                   if co_dem else ""),
                "|---|---|---|" + ("---|---|" if co_dem else "")]
@@ -5067,7 +5069,7 @@ def _khoi_uoc_luong_g6(tt: dict, nguon: str, tien_to: str = "G6", chinh: Optiona
                 if loi:
                     s3.append(f"{ten}: [CẦN THỐNG KÊ VIÊN — G6 báo lỗi: {_trong_o(loi)}]  ")
                 continue
-            if c.get("khong_hoi_tu") or "HR" not in c:
+            if c.get("khong_hoi_tu") or ("HR" not in c and not c.get("cap")):
                 s3.append(f"{ten}: [CẦN THỐNG KÊ VIÊN — G6 gắn cờ không hội tụ, không dùng số này]  ")
                 continue
             # 22/11/2026 (giả lập thuần tập sống còn): «Cox hiệu chỉnh (hiệp biến: …)» là nhãn cụt, không nói rõ ước
@@ -5076,8 +5078,18 @@ def _khoi_uoc_luong_g6(tt: dict, nguon: str, tien_to: str = "G6", chinh: Optiona
                   if khoa == "adjusted" and sv.get("adjusted_covariates") else "")
             khoa_chinh = "adjusted" if isinstance(sv.get("adjusted"), dict) else "crude"
             vai = f" — {nhan[0]}" if chinh == "cox" and khoa == khoa_chinh else ""
+            if c.get("cap"):  # 23/12/2026: mô hình Cox chung nhiều nhóm — HR từng cặp
+                s3 += [f"{ten}{hb}{vai}: HR nhóm {_mot_dong(x.get('nhom'))} so với nhóm {_mot_dong(x.get('chuan'))} = "
+                       f"{_so_g6(x.get('HR'))} (95% CI {_ci_g6(x.get('CI_95'))}), p = {_p_g6(x.get('p'))} {N}  "
+                       for x in c["cap"]]
+                w = c.get("wald_chung") or {}
+                s3.append(f"{ten}: kiểm định chung mọi nhóm (Wald) χ² = {_so_g6(w.get('chi2'))}, df = "
+                          f"{_so_g6(w.get('bac_tu_do'))}, p = {_p_g6(w.get('p'))} {N}  ")
+                continue
             s3.append(f"{ten}{hb}{vai}: HR = {_so_g6(c['HR'])} (95% CI {_ci_g6(c.get('CI_95'))}), p = "
                       f"{_p_g6(c.get('p'))} {N}  ")
+        if sv.get("cach_tinh"):  # chỉ có khi SAP định trước cách khác mặc định
+            s3.append(f"Cách tính (SAP định trước): {_mot_dong(sv['cach_tinh'])}  ")
         s3 += _dong_canh_bao_g6(sv.get("epv_warning"), nhan="G6 cảnh báo EPV của mô hình Cox ở trên")
         s3 += _khoi_xu_ly_ph_g7(sv.get("xu_ly_ph"), N)
         s3.append("")

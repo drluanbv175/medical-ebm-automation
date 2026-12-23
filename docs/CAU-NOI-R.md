@@ -20,7 +20,8 @@ từng ước lượng.
 Khác SPSS ở chỗ R tái lập **đúng phương pháp** Python dùng ở MỌI mục:
 
 - hiệu chỉnh cụm dùng sandwich CR1 cộng suy luận t(G−1), như `statsmodels cov_type="cluster"`;
-- Cox dùng Efron, như lifelines;
+- Cox dùng Efron, như lifelines; SAP định trước Breslow hoặc một mô hình Cox chung nhiều nhóm thì R tính đúng cách đó
+  (23/12/2026, so từng cặp nhóm);
 - Mann–Whitney chọn phép chính xác hoặc xấp xỉ theo đúng luật của scipy;
 - trung vị Kaplan–Meier tính theo đúng phép tính số thực của lifelines.
 

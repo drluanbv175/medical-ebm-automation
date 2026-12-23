@@ -1,0 +1,25 @@
+{
+ "ma": "TD-20261223-v2-51",
+ "phien_ban": 2,
+ "luc": "2026-12-23T07:14:58Z",
+ "ly_do": "Tách tệp test cách tính SAP định trước ở G6 thành phần đọc SAP, phần gộp và bộ máy Cox, phần hình, phần dòng lệnh để mỗi đột biến chỉ chạy tệp liên quan; sổ đột biến giữ dưới trần mảnh CI mà không thêm mảnh. Không đổi mã tính nào.",
+ "tep": [
+  "tests/test_cach_tinh_sap_*.py",
+  "config/dot_bien/cach-tinh-sap-g6-20261223.json",
+  "config/dot_bien_thoi_gian.json",
+  "config/phan_cong_cong_cu.json",
+  ".claude/agents/phan-tich-thong-ke.md",
+  "runtime/manifests/agent_source_manifest.csv"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "401605e3"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

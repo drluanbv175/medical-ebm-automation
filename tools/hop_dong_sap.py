@@ -19,8 +19,9 @@ Hợp đồng (schema `SCHEMA`):
   khi SAP không khai); v4 (05/12/2026) thêm da_so_sanh (§8: phương pháp hiệu chỉnh đa so sánh, số kết cục chính —
   `da_so_sanh_sap`); v5 (05/12/2026) thêm gia_dinh (ô «Giả định» của §5: cách xử lý SAP định trước khi giả định
   của mô hình chính bị vi phạm — `gia_dinh_sap`); v6 (06/12/2026) thêm ngoai_pham_vi (§4: phương pháp có tên trong y
-  văn mà bộ máy G6 CHƯA chạy — danh sách máy đọc `NGOAI_PHAM_VI`, `phuong_phap_ngoai_pham_vi`). Hợp đồng v1/v2/v3/v4/v5
-  vẫn hợp lệ: `kiem` chỉ so khoá của phiên bản đó.
+  văn mà bộ máy G6 CHƯA chạy — danh sách máy đọc `NGOAI_PHAM_VI`, `phuong_phap_ngoai_pham_vi`); v7 (23/12/2026) thêm
+  cach_tinh (§4/§5/§9: cách xử lý trùng thời điểm của Cox, mô hình Cox chung cho biến nhóm từ ba mức, trọng số phân
+  tích gộp — `cach_tinh_sap`). Hợp đồng v1…v6 vẫn hợp lệ: `kiem` chỉ so khoá của phiên bản đó.
 
 Khoá và băm:
   • `sha256_sap_noi_dung` = SHA-256 văn bản SAP (bỏ đúng dòng băm hợp đồng) — SAP đổi sau khi lập ⇒ hợp đồng cũ;
@@ -73,7 +74,7 @@ if str(TOOLS) not in sys.path:
 
 import placeholder_contract as PC  # noqa: E402
 
-SCHEMA = "ebm.g4_sap_contract/6"
+SCHEMA = "ebm.g4_sap_contract/7"
 #: phiên bản 1 (23/11/2026) — vẫn đọc được: kiểm đúng các khoá v1, các trường v2 suy từ CHÍNH văn bản SAP đã khớp băm
 SCHEMA_V1 = "ebm.g4_sap_contract/1"
 KHOA_V1 = ("thiet_ke", "kieu_ghep", "phan_tich_chinh", "khoang_tin_cay", "gia_thuyet", "du_lieu_thieu", "bien_co_hiem",
@@ -95,10 +96,14 @@ KHOA_V4 = KHOA_V3 + ("da_so_sanh",)
 #: văn bản SAP đã khớp băm (không lập lại, không ký lại SAP)
 SCHEMA_V5 = "ebm.g4_sap_contract/5"
 KHOA_V5 = KHOA_V4 + ("gia_dinh",)
-SCHEMA_HO_TRO = (SCHEMA, SCHEMA_V5, SCHEMA_V4, SCHEMA_V3, SCHEMA_V2, SCHEMA_V1)
+#: phiên bản 6 (06/12/2026) — vẫn đọc được: kiểm đúng các khoá v6; trường v7 (`cach_tinh`, 23/12/2026) suy từ CHÍNH văn
+#: bản SAP đã khớp băm (không lập lại, không ký lại SAP)
+SCHEMA_V6 = "ebm.g4_sap_contract/6"
+KHOA_V6 = KHOA_V5 + ("ngoai_pham_vi",)
+SCHEMA_HO_TRO = (SCHEMA, SCHEMA_V6, SCHEMA_V5, SCHEMA_V4, SCHEMA_V3, SCHEMA_V2, SCHEMA_V1)
 #: khoá nội dung mà mỗi phiên bản cũ khoá trong băm — `kiem` chỉ đối chiếu đúng các khoá đó
 KHOA_THEO_SCHEMA = {SCHEMA_V1: KHOA_V1, SCHEMA_V2: KHOA_V2, SCHEMA_V3: KHOA_V3, SCHEMA_V4: KHOA_V4,
-                    SCHEMA_V5: KHOA_V5}
+                    SCHEMA_V5: KHOA_V5, SCHEMA_V6: KHOA_V6}
 NGUON_SINH = "sinh_khi_dung"
 NGUON_SUY = "suy_tu_ban_ky"
 NGUON_HOP_LE = (NGUON_SINH, NGUON_SUY)
@@ -1236,6 +1241,102 @@ def gia_dinh_sap(sap5: str) -> Dict[str, Any]:
     return {"nguyen_van": _sach(van)[:600] or None, "xu_ly": xu_ly, "o_trong": not van}
 
 
+# ─────────────────────────── cách tính SAP định trước (v7, 23/12/2026) ───────────────────────────
+#: khoá → giá trị bộ máy G6 chạy được. Giá trị ĐẦU của `trung_thoi_diem` và `cach_gop` là mặc định của bộ máy (không
+#: khai ⇒ dùng nó); `cox_nhieu_nhanh` không có mặc định tương ứng (không khai ⇒ cách cũ của bộ máy).
+CACH_TINH: Dict[str, Tuple[str, ...]] = {
+    "trung_thoi_diem": ("efron", "breslow"),
+    "cox_nhieu_nhanh": ("chung",),
+    "cach_gop": ("nghich_dao", "mantel_haenszel"),
+}
+#: tên đọc được của từng giá trị — dùng chung cho lỗi đặc tả, bảng G6 và bản thảo G7
+TEN_CACH_TINH: Dict[str, Dict[str, str]] = {
+    "trung_thoi_diem": {"efron": "trùng thời điểm theo Efron", "breslow": "trùng thời điểm theo Breslow"},
+    "cox_nhieu_nhanh": {"chung": "một mô hình Cox chung cho mọi nhóm, tỷ số nguy cơ của từng cặp"},
+    "cach_gop": {"nghich_dao": "trọng số nghịch đảo phương sai (Q quanh ước lượng nghịch đảo phương sai)",
+                 "mantel_haenszel": "trọng số Mantel–Haenszel kiểu RevMan (Q, I², τ² quanh ước lượng Mantel–Haenszel)"},
+}
+#: tên tác giả đứng trong một khái niệm KHÁC — Breslow–Day (kiểm đồng nhất OR), Gehan–Breslow (kiểm so đường cong),
+#: độ dày Breslow (u hắc tố), Efron–Tibshirani/bootstrap — không phải lời khai cách xử lý trùng thời điểm
+_TEN_KHAC_RE = re.compile(
+    r"breslow\s*[-–—]\s*day|(?:gehan|peto)\s*[-–—]\s*breslow|(?:độ\s+dày|kiểm\s+định|chỉ\s+số|test)\s+(?:của\s+)?breslow"
+    r"|breslow(?:'s)?\s+(?:thickness|depth|test)|efron\s*(?:[-–—&,]|và|and)\s*tibshirani|bootstrap\s+(?:của\s+)?efron"
+    r"|efron\s+bootstrap")
+_TRUNG_TD_RE = re.compile(r"trùng\s+(?:nhau\s+)?(?:về\s+)?thời\s+(?:điểm|gian)|thời\s+(?:điểm|gian)\s+trùng|"
+                          r"biến\s+cố\s+(?:trùng|"
+                          r"đồng\s+thời|cùng\s+thời\s+điểm)|(?<![a-z])(?:ties?|tied)(?![a-z])")
+_KIEU_TAC_GIA = r"(?:kiểu|phương\s+pháp|xấp\s+xỉ|theo|hợp\s+lý\s+riêng\s+phần|ties\s*=?)\s*(?:của\s+)?[\"'«“`]?\s*"
+#: mẫu NGỮ CẢNH của từng giá trị — tên tác giả trần (không «kiểu/theo/phương pháp…», không nói tới trùng thời điểm)
+#: không đủ để đổi cách tính
+_CACH_TINH_RE: Dict[str, Dict[str, "re.Pattern[str]"]] = {
+    "trung_thoi_diem": {ma: re.compile(ma) for ma in ("efron", "breslow")},
+    "cox_nhieu_nhanh": {"chung": re.compile(
+        r"(?:mô\s+hình\s+)?cox\s+chung(?!\s+frailty)|một\s+mô\s+hình\s+cox\s+(?:duy\s+nhất\s+)?(?:cho|gồm|có)\s+"
+        r"(?:cả\s+|tất\s+cả\s+|mọi\s+|các\s+|\d+\s+|ba\s+|bốn\s+|năm\s+){1,3}(?:nhánh|nhóm|mức)"
+        r"|(?:single|joint|common|one)\s+cox\s+(?:proportional[\s-]hazards?\s+)?(?:regression\s+)?model")},
+    "cach_gop": {"nghich_dao": re.compile(r"nghịch\s+đảo\s+phương\s+sai|inverse[\s-]+variance"),
+                 "mantel_haenszel": re.compile(r"mantel\s*[-–—]?\s*haenszel")},
+}
+_DO_NHAY_RE = re.compile(r"độ\s+nhạy|sensitivity")
+
+
+def _la_cach_tinh(khoa: str, cau: str, m: "re.Match[str]") -> bool:
+    """Cụm khớp có đúng là LỜI KHAI cách tính không (tên tác giả của khái niệm khác, tên trần ⇒ không)."""
+    if khoa != "trung_thoi_diem":
+        return True
+    if any(k.start() <= m.start() < k.end() for k in _TEN_KHAC_RE.finditer(cau)):
+        return False
+    return bool(_TRUNG_TD_RE.search(cau) or re.search(_KIEU_TAC_GIA + r"$", cau[:m.start()]))
+
+
+def _khai_cach_tinh(van_ban: str) -> List[Tuple[str, str, bool, str]]:
+    """[(khoá, giá trị, thuộc độ nhạy?, câu)] — mỗi lời khai KHÔNG bị phủ định trong một đoạn SAP (đã bóc nhãn chưa
+    điền). Đơn vị là CÂU (cắt ở dấu chấm hết câu, chấm phẩy, xuống dòng). Lời khai thuộc độ nhạy khi đứng sau chữ «độ
+    nhạy» của cùng câu, hoặc cùng vế (giữa hai dấu phẩy) với chữ đó."""
+    ra: List[Tuple[str, str, bool, str]] = []
+    cf = unicodedata.normalize("NFC", bo_nhan_chua_dien(van_ban or "")).casefold().replace("*", "")
+    for cau in re.split(r"[;\n]|\.(?=\s|$)", cf):
+        dn = [m.start() for m in _DO_NHAY_RE.finditer(cau)]
+        for khoa, gia in _CACH_TINH_RE.items():
+            for ma, mau in gia.items():
+                for m in mau.finditer(cau):
+                    if not _la_cach_tinh(khoa, cau, m) or bi_phu_dinh(cau, m.start()) \
+                            or re.search(r"thay\s+(?:cho|thế)\s+(?:cách\s+|phương\s+pháp\s+|kiểu\s+)?$",
+                                         cau[:m.start()]):
+                        continue
+                    ve = cau[cau.rfind(",", 0, m.start()) + 1:(cau.find(",", m.end()) + 1 or len(cau) + 1) - 1]
+                    ra.append((khoa, ma, any(v < m.start() for v in dn) or bool(_DO_NHAY_RE.search(ve)), cau.strip()))
+    return ra
+
+
+def cach_tinh_sap(sap4: str, sap5: str = "", sap9: str = "") -> Dict[str, Any]:
+    """Cách tính SAP ĐỊNH TRƯỚC cho hai bộ máy có lựa chọn — bộ đọc DUY NHẤT (G6 không dò chữ SAP):
+
+      chinh    {trung_thoi_diem · cox_nhieu_nhanh · cach_gop: giá trị | None} của phân tích chính (§4, §5)
+      do_nhay  {khoá: [giá trị…]} khai cho phân tích độ nhạy (§9, hoặc câu «độ nhạy» của §4/§5)
+      mo_ho    khoá mà §4/§5 khai HAI cách trái nhau cho phân tích chính ⇒ chay_sap_g6 chặn (không tự chọn bên nào)
+
+    None = SAP không khai ⇒ bộ máy dùng mặc định (Efron · nghịch đảo phương sai). «Mantel–Haenszel» chỉ có tác dụng với
+    phân tích gộp (nơi tiêu thụ chỉ áp cho loai_dac_thu «gop»): kiểm định Mantel–Haenszel phân tầng của thử nghiệm không
+    đổi gì. SAP khai cả Mantel–Haenszel lẫn nghịch đảo phương sai KHÔNG phải trái nhau: kiểu RevMan gộp cố định bằng
+    Mantel–Haenszel rồi gộp ngẫu nhiên bằng nghịch đảo phương sai với τ² tính quanh ước lượng Mantel–Haenszel."""
+    khai = [(k, v, dn) for van in (sap4, sap5) for k, v, dn, _c in _khai_cach_tinh(van)]
+    khai += [(k, v, True) for k, v, _dn, _c in _khai_cach_tinh(sap9)]
+    chinh: Dict[str, Optional[str]] = {}
+    mo_ho: List[str] = []
+    for khoa in CACH_TINH:
+        gia = {v for k, v, dn in khai if k == khoa and not dn}
+        if khoa == "cach_gop" and "mantel_haenszel" in gia:
+            gia = {"mantel_haenszel"}
+        if len(gia) > 1:
+            mo_ho.append(khoa)
+        chinh[khoa] = next(iter(gia)) if len(gia) == 1 else None
+    do_nhay = {khoa: sorted({v for k, v, dn in khai if k == khoa and dn}) for khoa in CACH_TINH}
+    if "mantel_haenszel" in do_nhay["cach_gop"] and chinh["cach_gop"] != "mantel_haenszel":
+        do_nhay["cach_gop"] = ["mantel_haenszel"]
+    return {"chinh": chinh, "do_nhay": do_nhay, "mo_ho": mo_ho}
+
+
 _ALPHA_CHAT_RE = re.compile(r"\*\*Alpha \((one|two)-sided\):\*\*\s*([0-9]+(?:[.,][0-9]+)?)")
 #: α trên CÙNG một dòng, cho phép ngoặc chú thích/dấu ** ở giữa («- **Alpha (two-sided):** 0.05»)
 MAU_ALPHA = r"(?:alpha|α)[^0-9\n]{0,40}0[\.,](\d+)"
@@ -1971,6 +2072,9 @@ def rut_noi_dung(sap_text: str, out_dir: Optional[Path] = None) -> Dict[str, Any
         # v6 (06/12/2026): phương pháp §4 NGOÀI PHẠM VI bộ máy G6 — chay_sap_g6 kiem (từ chối) và G6-AUTO-09 đọc trường
         # này, không dò chữ SAP. PLS-SEM là phân tích chính độc quyền (bộ máy riêng) ⇒ không dò trong khối đó
         "ngoai_pham_vi": [] if pls is not None else phuong_phap_ngoai_pham_vi(nguyen_van(4)),
+        # v7 (23/12/2026): cách tính SAP định trước (trùng thời điểm của Cox · Cox chung nhiều nhánh · trọng số gộp) —
+        # chay_sap_g6 kiem (đối chiếu hai chiều với đặc tả) và G6-AUTO-09 đọc trường này, không dò chữ SAP
+        "cach_tinh": cach_tinh_sap(than(4), than(5), than(9)),
     }
 
 
@@ -2116,7 +2220,7 @@ def doc(out_dir: Path, study: str, goc_so_cai: Optional[Path] = None) -> Tuple[O
             cm = chung_minh_suy_tu_ban_ky(out_dir, study, goc_so_cai)
             loi = [cm] if cm else []
         if isinstance(hd, dict) and not loi and hd.get("schema") in KHOA_THEO_SCHEMA:
-            # v1/v2/v3/v4/v5 hợp lệ: nội dung đầy đủ bản hiện hành suy từ CHÍNH văn bản SAP vừa khớp băm
+            # v1…v6 hợp lệ: nội dung đầy đủ bản hiện hành suy từ CHÍNH văn bản SAP vừa khớp băm
             # (không lập lại/ký lại)
             hd = {**hd, "noi_dung": rut_noi_dung(sap_text, out_dir), "nang_cap_tu": hd.get("schema")}
         return (hd if isinstance(hd, dict) else None), loi
