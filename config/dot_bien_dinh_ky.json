@@ -2479,7 +2479,7 @@
    "tep": "tools/run_g3_auto.py",
    "cu": "    diem_tg = bool(bien_the and not bien_the.get(\"loi\") and bien_the.get(\"don_vi\") == \"diem_thoi_gian\")",
    "moi": "    diem_tg = False",
-   "test": "tests/test_its_gia_lap_20261204.py"
+   "test": "tests/test_its_co_mau_g3_20261223.py"
   },
   {
    "ma": "KC-ITS-G3-A4-BO-CUOC",
@@ -2487,7 +2487,7 @@
    "tep": "tools/run_g3_auto.py",
    "cu": "         \"| Tỷ lệ bỏ cuộc dự kiến | không áp dụng | đơn vị là điểm thời gian của chuỗi tổng hợp — không bù bỏ cuộc |\"",
    "moi": "         \"| Tỷ lệ bỏ cuộc dự kiến | 20% | [CẦN BÁC SĨ XÁC NHẬN] |\"",
-   "test": "tests/test_its_gia_lap_20261204.py"
+   "test": "tests/test_its_co_mau_g3_20261223.py"
   },
   {
    "ma": "KC-ITS-G3-A4-KET-QUA",
@@ -2495,7 +2495,7 @@
    "tep": "tools/run_g3_auto.py",
    "cu": "    elif effect_val and n_total and diem_tg:",
    "moi": "    elif effect_val and n_total and False:",
-   "test": "tests/test_its_gia_lap_20261204.py"
+   "test": "tests/test_its_co_mau_g3_20261223.py"
   },
   {
    "ma": "KC-ITS-G3-A4-KHOI-DE-CUONG",
@@ -2503,7 +2503,7 @@
    "tep": "tools/run_g3_auto.py",
    "cu": "        elif diem_tg:",
    "moi": "        elif False:",
-   "test": "tests/test_its_gia_lap_20261204.py"
+   "test": "tests/test_its_co_mau_g3_20261223.py"
   },
   {
    "ma": "KC-ITS-G3-A4-TIEU-CHI",
@@ -2511,7 +2511,7 @@
    "tep": "tools/run_g3_auto.py",
    "cu": "    elif diem_tg:\n        tieu_chi_g3.append(",
    "moi": "    elif False:\n        tieu_chi_g3.append(",
-   "test": "tests/test_its_gia_lap_20261204.py"
+   "test": "tests/test_its_co_mau_g3_20261223.py"
   },
   {
    "ma": "KC-ITS-G3-CP-DROPOUT",
@@ -2519,7 +2519,7 @@
    "tep": "tools/run_g3_auto.py",
    "cu": "        \"dropout\": None if diem_tg else dropout, \"formula_used\": formula_used, \"p_event\": p_event,",
    "moi": "        \"dropout\": dropout, \"formula_used\": formula_used, \"p_event\": p_event,",
-   "test": "tests/test_its_gia_lap_20261204.py"
+   "test": "tests/test_its_co_mau_g3_20261223.py"
   },
   {
    "ma": "KC-ITS-G3Q-08-BO-CUOC",
@@ -2527,7 +2527,7 @@
    "tep": "tools/g3_quality_gate.py",
    "cu": "        and not diem_tg  # ITS: điểm thời gian của chuỗi tổng hợp — tỷ lệ bỏ cuộc không vào phép tính nào",
    "moi": "        and True",
-   "test": "tests/test_its_gia_lap_20261204.py"
+   "test": "tests/test_its_co_mau_g3_20261223.py"
   },
   {
    "ma": "KC-ITS-G3Q-09-SO-NHOM",
@@ -2535,7 +2535,7 @@
    "tep": "tools/g3_quality_gate.py",
    "cu": "        so_nhom = int(_as_int(bt_cp.get(\"so_nhom\")))  # ITS: 1 chuỗi ⇒ n_per_group = n_total (trước: 40×2 ≠ 40)",
    "moi": "        so_nhom = 2",
-   "test": "tests/test_its_gia_lap_20261204.py"
+   "test": "tests/test_its_co_mau_g3_20261223.py"
   },
   {
    "ma": "KC-ITS-DE-CUONG-DIEM",
@@ -2543,7 +2543,7 @@
    "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
    "cu": "    diem = co_mau_bien_the_dung(n) and bt.get(\"don_vi\") == \"diem_thoi_gian\"",
    "moi": "    diem = False",
-   "test": "tests/test_its_gia_lap_20261204.py"
+   "test": "tests/test_its_co_mau_g3_20261223.py"
   },
   {
    "ma": "KC-ITS-DE-CUONG-MAT-THEO-DOI",
@@ -2551,7 +2551,7 @@
    "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
    "cu": "    elif bo and n_dc and not diem:",
    "moi": "    elif bo and n_dc:",
-   "test": "tests/test_its_gia_lap_20261204.py"
+   "test": "tests/test_its_co_mau_g3_20261223.py"
   },
   {
    "ma": "KC-ITS-DE-CUONG-CHOT",
@@ -2559,7 +2559,7 @@
    "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
    "cu": "    if diem and chot and n_dc and int(chot) != int(n_dc):",
    "moi": "    if False and chot and n_dc and int(chot) != int(n_dc):",
-   "test": "tests/test_its_gia_lap_20261204.py"
+   "test": "tests/test_its_co_mau_g3_20261223.py"
   },
   {
    "ma": "KC-BT-SAP18-CHUAN-HOA",
