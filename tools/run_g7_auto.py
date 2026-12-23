@@ -4359,7 +4359,11 @@ def _phan_tich_chinh_g6(tt: dict, dac_ta: Optional[dict], sap: Optional[dict] = 
         return tt[khoa].get("model") if isinstance(tt.get(khoa), dict) else None
 
     n_mi = dac_ta.get("n_imputations")
-    if isinstance(n_mi, int) and not isinstance(n_mi, bool) and n_mi > 0:
+    mi = tt.get("multiple_imputation")
+    # 23/12/2026: không người nào thiếu dữ liệu ở biến của mô hình ⇒ không có gì để gán, mô hình trên mọi quan sát chính
+    # là phân tích SAP định; mọi lý do bỏ qua khác vẫn là «mi» (ô chờ, không để ca đầy đủ đứng thay)
+    khong_thieu = isinstance(mi, dict) and mi.get("khong_co_o_thieu") is True
+    if isinstance(n_mi, int) and not isinstance(n_mi, bool) and n_mi > 0 and not khong_thieu:
         # G6 không chạy được gán đa trị (không có mô hình) vẫn là «mi»: §3 hiện ô lỗi của phân tích chính, ước lượng ca
         # đầy đủ không được đứng vào chỗ đó
         return "mi" if model("multiple_imputation") is None or _ho_mo_hinh_khop_sap(model("multiple_imputation"), pp) \

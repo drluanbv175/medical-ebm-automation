@@ -2550,7 +2550,7 @@ def multiple_imputation_model(df: pd.DataFrame, outcome_col: str, group_col: str
         }
     if n_missing_rows == 0:
         return {
-            "skipped": True,
+            "skipped": True, "khong_co_o_thieu": True,
             "reason": f"Không có dữ liệu thiếu trong {len(analysis_cols)} biến phân tích "
                       f"({', '.join(analysis_cols)}) — MI không cần thiết, complete-case "
                       f"đã dùng toàn bộ {n_total} quan sát.",

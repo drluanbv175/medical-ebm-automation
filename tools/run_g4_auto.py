@@ -912,7 +912,12 @@ def generate(study, topic, design_code, design_primary, reporting_std,
             # 23/11/2026: bệnh–chứng ghép cặp cá thể — gán giữ cấu trúc ghép, phân tích có điều kiện trong từng bộ
             *([DONG_MI_GHEP_CAP] if design_code == "case_control" and (khung or {}).get("kieu_ghep") == "ca_the"
               else []),
-            *([] if pls_sem or thieu_bt else ["- **Phân tích hoàn chỉnh (complete case):** báo cáo song song với MI  "]),
+            # 23/12/2026: «báo cáo song song» không nói cách nào là kết quả chính ⇒ G6/G7 trình ca đầy đủ ở chỗ phân tích
+            # chính; thiết kế có mô hình so sánh nhóm nói thẳng vai của từng cách
+            *([] if pls_sem or thieu_bt else ["- **Phân tích hoàn chỉnh (complete case):** " + (
+                "phân tích độ nhạy; kết quả chính là ước lượng gộp từ gán đa trị. Không ai thiếu dữ liệu ở biến của mô "
+                "hình thì hai cách cho cùng một kết quả và báo cáo một lần  "
+                if design_code in ("rct", "cohort", "case_control") else "báo cáo song song với MI  ")]),
             "",
             "### §7 PHÂN TÍCH NHÓM NHỎ (Subgroup Analysis)",
             "",

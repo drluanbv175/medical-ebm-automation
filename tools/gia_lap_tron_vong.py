@@ -2734,6 +2734,11 @@ class TronVong:
                 ts_chinh.setdefault("bo_ghep", vt0["bo_ghep"])
             if vt0.get("bien_ghep"):
                 ts_chinh.setdefault("bien_ghep", list(vt0["bien_ghep"]))
+        # 23/12/2026: SAP §6 chốt gán đa trị là phân tích CHÍNH ⇒ đặc tả khai đúng số bộ gán; để trống thì ca đầy đủ
+        # đứng ở chỗ kết quả chính của bản thảo
+        if (HD.truong(hd, "du_lieu_thieu", "phan_tich_chinh") == "mi" and ts_chinh.get("outcome")
+                and not ts_chinh.get("loai_dac_thu")):
+            ts_chinh.setdefault("n_imputations", HD.truong(hd, "du_lieu_thieu", "m") or 20)
         ds: List[Dict[str, Any]] = []
         for x in mau:
             if x.get("tu_ma_tran"):  # 22/11/2026: dựng từ ma trận G3 + SAP §9 ở dưới, không từ hồ sơ
@@ -2760,6 +2765,7 @@ class TronVong:
         if (self.thiet_ke == "rct" and tt and DTT.NEO_THEO_DE_CUONG.casefold() in text.casefold()
                 and not any(pt.get("id") == "DN_theo_de_cuong" for pt in ds)):
             ds.append(DTT.phan_tich_theo_de_cuong(tt, ts_chinh))
+        ds += self._dac_ta_ket_cuc_phu(ts_chinh, ds, hd, self.kb.get("bien_so") or {})
         for i, (muc, dong) in enumerate(CS6.kiem_phu_sap({"phan_tich": ds}, hd)["muc_chua_phu"], 1):
             neo = dong[2:].strip()[:60].strip()
             ds.append({"id": f"CHO_LAM_TAY_{i}", "vai": "do_nhay" if muc == "§9" else "phu", "sap_muc": muc,
@@ -2777,6 +2783,37 @@ class TronVong:
             dt["nguoi_duyet"] = f"STATISTICIAN:GIA-LAP-TKV:{self.hom_nay.isoformat()}:{CS6.dau_dac_ta(dt)}"
         _ghi_json(self.out / CS6.TEP_DAC_TA, dt)
         return dt
+
+    #: kiểu biến ở ma trận G3 → kiểu kết cục của run_stats_analysis
+    _LOAI_KC_PHU = {"nhi_phan": "binary", "lien_tuc": "continuous", "dem": "continuous"}
+
+    @classmethod
+    def _dac_ta_ket_cuc_phu(cls, ts_chinh: Mapping[str, Any], ds: Sequence[Mapping[str, Any]], sap: Any,
+                            bien_so: Mapping[str, Any]) -> List[Dict[str, Any]]:
+        """Phân tích vai «phu» cho mỗi kết cục phụ SAP §2 gọi tên biến mà `ds` chưa tính (23/12/2026): cùng phép so
+        sánh, hiệp biến, cụm và bộ lọc của phân tích chính. `sap` là hợp đồng SAP hoặc văn bản §2. Phân tích chính không
+        thuộc loại so sánh hai nhóm thường, hoặc kiểu biến chưa có mô hình tương ứng ⇒ không tự thêm: `kiem_dac_ta` báo
+        thiếu, người soạn đặc tả khai."""
+        import hop_dong_sap as HD  # noqa: PLC0415
+
+        if not (ts_chinh.get("outcome") and ts_chinh.get("group")) or ts_chinh.get("loai_dac_thu"):
+            return []
+        khai = {str(b[0]) for b in bien_so.get("bo_bien") or ()}
+        kieu = {str(d[3]): str(d[4]) for d in bien_so.get("ma_tran") or ()}
+        mang = ("group", "covariates", "hiep_bien_phan_loai", "cot_cum", "loc", "n_imputations")
+        ra: List[Dict[str, Any]] = []
+        for dong in HD.dong_ket_cuc_phu(sap):
+            if not HD.kiem_ket_cuc_phu_sap([*ds, *ra], {"noi_dung": {"muc": {"2": {"dong": [dong]}}}}, khai):
+                continue
+            ten = re.split(r" — biến |; phân tích:", dong.split(":**", 1)[-1])[0].strip()
+            for bien in HD.ket_cuc_phu_bien(dong):
+                loai = cls._LOAI_KC_PHU.get(kieu.get(bien, ""))
+                if bien not in khai or loai is None:
+                    continue
+                ra.append({"id": f"KP_{bien}", "vai": "phu", "sap_muc": "§2", "sap_neo": ten, "mo_ta": ten,
+                           "tham_so": {"outcome": bien, "outcome_type": loai,
+                                       **{k: ts_chinh[k] for k in mang if ts_chinh.get(k)}}})
+        return ra
 
     #: đuôi «(tổn hại)» của khái niệm ở ma trận mục tiêu–biến — bỏ khi đặt tên biến cố trong lời văn
     _DUOI_TON_HAI = re.compile(r"\s*\(tổn hại\)\s*$")

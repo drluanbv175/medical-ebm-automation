@@ -1768,14 +1768,22 @@ def kiem_du_lieu_thieu_sap(ds: list, sap) -> list[str]:
     """Lỗi đặc tả ↔ chiến lược dữ liệu thiếu của hợp đồng SAP §6 (23/11/2026 — một trong các lệch G6↔G7: «phân tích
     chính khi gán đa trị»). Chỉ bắt mâu thuẫn RÕ: SAP chốt phân tích chính là ca đầy đủ mà phân tích CHÍNH khai
     `n_imputations` > 0; SAP chốt gán đa trị là phân tích chính mà phân tích CHÍNH khai `n_imputations` = 0; SAP khai số
-    bộ gán m (hoặc m tối thiểu) mà một phân tích khai số bộ khác. Đặc tả không khai `n_imputations` ⇒ engine mặc định
-    (gán đa trị song song khi có dữ liệu thiếu) — không phải mâu thuẫn."""
+    bộ gán m (hoặc m tối thiểu) mà một phân tích khai số bộ khác. 23/12/2026: SAP chốt gán đa trị mà phân tích CHÍNH (so
+    sánh nhóm trên một kết cục) để trống `n_imputations` ⇒ lỗi — engine vẫn gán song song nhưng bản thảo trình ca đầy đủ
+    làm kết quả chính. Các trường hợp khác để trống ⇒ engine mặc định, không phải mâu thuẫn."""
     dlt = _noi_dung(sap).get("du_lieu_thieu") or {}
     theo_thieu = bool(_M_THEO_THIEU_RE.search(str(dlt.get("chien_luoc") or "").casefold()))
     loi: list[str] = []
     for pt in ds:
         ts = pt.get("tham_so") if isinstance(pt, dict) else None
-        if not isinstance(ts, dict) or "n_imputations" not in ts:
+        if not isinstance(ts, dict):
+            continue
+        if ts.get("n_imputations") is None:
+            if (pt.get("vai") == "chinh" and dlt.get("phan_tich_chinh") == "mi" and ts.get("outcome")
+                    and not any(ts.get(k) for k in ("loai_dac_thu", "loai_bo_sung"))):
+                loi.append(f"{pt.get('id')}: SAP §6 chốt gán đa trị (MI) cho phân tích chính nhưng đặc tả không khai "
+                           f"n_imputations — khai {dlt.get('m') or 'số bộ gán của SAP'}; để trống thì bản thảo trình "
+                           "ca đầy đủ làm kết quả chính")
             continue
         n = ts.get("n_imputations")
         if not isinstance(n, int) or isinstance(n, bool):

@@ -287,7 +287,8 @@ KICH_BAN: Dict[str, Dict[str, Any]] = {
                     "treatment_condition": "Tin nhắn SMS nhắc uống thuốc so với chăm sóc thường quy",
                     "variable": "Đạt kiểm soát huyết áp (< 140/90 mmHg) tại tháng 6",
                     "intercurrent_events_strategy": "Treatment-policy cho ngừng nhận tin nhắn hoặc đổi thuốc",
-                    "population_summary_measure": "Hiệu số tỷ lệ (risk difference)",
+                    "population_summary_measure": ("Tỷ số nguy cơ (RR) đạt kiểm soát huyết áp giữa hai nhóm; trình bày "
+                                                   "kèm hiệu số tỷ lệ"),
                 },
                 "team_roles": _vi("Chủ nhiệm (PI), nhà phương pháp, thống kê viên, quản lý dữ liệu — vai trò, không "
                                   "ghi danh tính"),

@@ -293,8 +293,13 @@ def doi_chieu_ket_cuc_phu(dong: Sequence[Mapping[str, str]], meta: Mapping[str, 
             o["bien"].append((b, kieu[b]))
 
     cho = [o for o in ra if not (o["bien"] or o["la"] or o["ly_do"])]
+    # biến của kết cục CHÍNH có thể xuất hiện lại ở vai khác (vd đơn vị hiệu quả của phân tích kinh tế): chỉ ghép khi G1
+    # gọi đúng tên biến, không ghép vì trùng vài chữ
+    chinh = {str(r.get("bien") or "").strip() for r in dong if r.get("vai_tro") == "ket_cuc_chinh"}
     for r in dong:
         diem = [_diem_ket_cuc_phu(o["ten"], r) for o in cho] if r.get("vai_tro") == "ket_cuc_phu" else []
+        if str(r.get("bien") or "").strip() in chinh:
+            diem = [d if d >= 3 else 0.0 for d in diem]
         for o, d in zip(cho, diem):
             if d and d == max(diem):
                 them(o, r)
