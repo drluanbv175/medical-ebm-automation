@@ -12,6 +12,7 @@ import json
 import math
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 import pandas as pd
@@ -205,6 +206,22 @@ def test_du_bao_tu_choi_thay_vi_bao_so_hong(df, ts, loi):
     hang = df.assign(mot=1, lap=df.yb * 2 - 1).to_dict("records")
     with pytest.raises(P.TuChoi, match=loi):
         P.du_bao(hang, ts["outcome"], ts["covariates"])
+
+
+@pytest.mark.parametrize("hong", ["khong_hoi_tu", "ktc_vo_han", "dong_qua_lon"])
+def test_du_bao_mo_hinh_khop_xong_ma_hong_thi_tu_choi(df, monkeypatch, hong):
+    """Tách hoàn toàn trên Linux ném lỗi ma trận suy biến ngay trong `fit`, trên macOS thì khớp xong với hệ số khổng lồ
+    (CI 767, 23/12/2026) ⇒ phép thử bằng dữ liệu không chạm được chốt sau bước khớp trên mọi máy. Nay giả kết quả."""
+    import statsmodels.api as sm
+
+    b = np.array([0.1, 40.0 if hong == "dong_qua_lon" else 0.2])
+    kq = SimpleNamespace(
+        params=b, pvalues=np.array([0.5, 0.5]), mle_retvals={"converged": hong != "khong_hoi_tu"},
+        predict=lambda X: 1 / (1 + np.exp(-(X @ b))),
+        conf_int=lambda: np.column_stack([b - 1, b + (np.inf if hong == "ktc_vo_han" else 1)]))
+    monkeypatch.setattr(sm, "Logit", lambda y, X: SimpleNamespace(fit=lambda **k: kq))
+    with pytest.raises(P.TuChoi, match="không hội tụ"):
+        P.du_bao(df.to_dict("records"), "yb", ["x1"])
 
 
 def test_du_bao_hop_le_khong_bi_tu_choi(df):

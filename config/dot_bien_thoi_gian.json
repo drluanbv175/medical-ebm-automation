@@ -364,6 +364,7 @@
   "tests/test_hiep_bien_nhieu_muc_dac_thu_20261223.py::test_chan_doan_chuan_tham_chieu_ma_1_2_bi_tu_choi": 2.3,
   "tests/test_hiep_bien_nhieu_muc_dac_thu_20261223.py::test_chay_mo_bien_gia_dung_nhu_tu_ma_hoa_tay[giai_thua-ts1-hiep_bien]": 4.6,
   "tests/test_hiep_bien_nhieu_muc_dac_thu_20261223.py::test_dong_lenh_chuyen_tham_so_va_tu_choi_loai_khong_co_hiep_bien": 2.3,
+  "tests/test_hiep_bien_nhieu_muc_dac_thu_20261223.py::test_du_bao_mo_hinh_khop_xong_ma_hong_thi_tu_choi": 8.7,
   "tests/test_hiep_bien_nhieu_muc_dac_thu_20261223.py::test_du_bao_tu_choi_thay_vi_bao_so_hong": 4.1,
   "tests/test_hiep_bien_nhieu_muc_dac_thu_20261223.py::test_hinh_du_bao_dung_bien_gia_nhu_g6": 5.6,
   "tests/test_hiep_bien_nhieu_muc_dac_thu_20261223.py::test_hinh_khong_ve_tu_ket_cuc_ma_1_2": 2.4,
