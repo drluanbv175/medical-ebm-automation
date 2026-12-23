@@ -85,8 +85,8 @@ chưa theo SAP: thống kê viên đối chiếu SAP §5 với dictionary rồi 
 `…`» bằng SAP AMENDMENT) — agent không đoán tên biến, không sửa SAP đã khoá.
 
 **RCT kết cục nhị phân — thước đo chính (N6):** báo đúng thước đo SAP cam kết (RD/RR), không thay bằng OR. Tự động hiện
-có: RD thô + KTC 95% Wald trên ca đủ dữ liệu (`risk_diff`, KHÔNG phải ITT có MI); RR/PR Poisson SE vững chỉ có khi PR y
-khoa #254 được gộp (xem khối F2/F3 dưới); RD theo ITT gộp Rubin sau MI CHƯA tự động ⇒ SAP cam kết ITT/MI thì ghi
+có: RD thô + KTC 95% Wald trên ca đủ dữ liệu (`risk_diff`, KHÔNG phải ITT có MI); RR/PR Poisson SE vững (`--outcome-type
+poisson_pr`, xem khối F2/F3 dưới); RD theo ITT gộp Rubin sau MI CHƯA tự động ⇒ SAP cam kết ITT/MI thì ghi
 [CẦN THỐNG KÊ VIÊN] và để người chạy tay — không gắn nhãn ITT cho RD ca đủ. Bảng 4/5 còn in p < 0,001 thành «0.0»
 (N15 chưa vá hết) ⇒ chép là «< 0,001», không bao giờ «p = 0».
 
@@ -109,14 +109,16 @@ kém tin cậy, chép nguyên cảnh báo và để thống kê viên quyết; (
 (5) ngưỡng `--nguong-ty-le` lấy từ SAP, không chọn sau khi nhìn dữ liệu.
 
 **Poisson vững · hiệp biến phân loại · lọc quần thể · chạy trọn SAP (F2/F3, 14/11/2026):** chỉ khi SAP đã khoá khai TƯỜNG MINH.
-⚠️ **Phụ thuộc PR y khoa #254 — CHƯA gộp vào nền `feat/r1-1-2-design-gap-remediation` (đo 15/11/2026):** trên nền hiện
-hành `--outcome-type poisson_pr`, `--hiep-bien-phan-loai`, `--loc`, `tools/chay_sap_g6.py`, `docs/CHAY-SAP-G6.md` CHƯA
-có ⇒ lệnh báo cờ/tệp không tồn tại thì DỪNG, ghi [CẦN THỐNG KÊ VIÊN] — không lách bằng công cụ khác.
-Sau khi #254 gộp, `run_stats_analysis.py` (vẫn `--data <bản_khoá.csv> --outcome … --group … --study … --gate G6
+`run_stats_analysis.py` (vẫn `--data <bản_khoá.csv> --outcome … --group … --study … --gate G6
 --kiem-cheo`) nhận thêm: `--outcome-type poisson_pr` (GLM Poisson log + SE vững HC0, Zou 2004, PMID 15033648 → PR, kết
 cục nhị phân phổ biến) · `--hiep-bien-phan-loai <cột>` (mã nguyên ≥ 0 → biến giả `<cột>_<mã>`, tham chiếu = mã nhỏ nhất)
-· `--loc "PhieuHopLe == 1"` (quần thể phân tích theo SAP — ngôn ngữ công thức biến phái sinh, giữ ca = 1). Chưa gộp thì
-KHÔNG đưa các cờ này vào lệnh (công cụ thoát ở argparse).
+· `--loc "PhieuHopLe == 1"` (quần thể phân tích theo SAP — ngôn ngữ công thức biến phái sinh, giữ ca = 1).
+**Hiệp biến mã nhiều mức ở thiết kế ĐẶC THÙ (23/12/2026):** mọi loại của `phan_tich_thiet_ke_dac_thu.py` có `covariates` (dự
+báo, cạnh tranh, điểm xu hướng, nhị thức âm, ca–thuần tập, sinh thái, di truyền, giai thừa) nhận cùng tham số
+`hiep_bien_phan_loai`. Biến danh mục (nghề, thuốc, nơi khám) mã 1–4 mà không khai thì máy tính mã như số đo: giả lập cho IRR
+2,41 thay 1,49. Kết quả có dòng «⚠️ Hiệp biến nhiều mức đang tính như số đo» ⇒ đối chiếu SAP §5: danh mục thì khai rồi chạy
+lại; thang thứ bậc dùng làm điểm số thì SAP phải ghi rõ, nêu câu đó trong phần Phương pháp. Kết cục của `du_bao` và chuẩn tham
+chiếu của `chan_doan` phải mã 0/1 (1 = có); dữ liệu mã 1/2 ⇒ soạn biến phái sinh 0/1, không tự đảo mã.
 **Quần thể phân tích (17/11/2026, giả lập dữ liệu trên khung BTM):** SAP §1 khoanh «Quần thể chính» bằng một biến
 («mọi hồ sơ có `du_tieu_chuan` = 1») ⇒ mọi phân tích có `tham_so` trong đặc tả G6 PHẢI có `tham_so.loc` lọc theo biến đó
 (phân tích chính thiếu ⇒ `chay_sap_g6.py kiem` báo LỖI; phân tích khác ⇒ cảnh báo). Bộ dữ liệu ghi cả bản ghi bị loại ở
@@ -125,7 +127,7 @@ bước sàng lọc (phiếu phần A) — thiếu `loc` thì Bảng 1 và N c�
 SAP nhiều phân tích ⇒ đặc tả máy đọc `exports/<mã>/G6_DAC_TA_SAP.json` (agent SOẠN từ SAP đã khoá, gắn `sha256_sap`; thống
 kê viên/PI ghi `nguoi_duyet` — agent KHÔNG ghi) rồi `python3 medical-ebm-automation/tools/chay_sap_g6.py kiem|chay|ket-qua
 --study <mã>`: đúng một mục vai `chinh` (gate G6), mục khác gate `G6_<id>` nên không ghi đè nhau; phân tích SAP cam kết mà
-chưa có công cụ (spline RCS…) khai `chua_tu_dong` để thống kê viên làm tay — KHÔNG lặng lẽ bỏ. Luật đọc:
+hệ chưa có công cụ (danh sách `hop_dong_sap.NGOAI_PHAM_VI`) khai `chua_tu_dong` để thống kê viên làm tay — KHÔNG lặng lẽ bỏ. Luật đọc:
 (1) phơi nhiễm liên tục/nhiều mức ⇒ Python, SPSS, R đều BỎ so thô hai nhóm có chủ đích (ước lượng nằm ở mô hình đa biến);
 (2) biến phái sinh/biểu thức lọc dùng biến CHƯA DUYỆT ⇒ công cụ dừng — không lách; (3) PR là tỷ số tỷ lệ hiện mắc, không viết
 thành OR/RR. Qua MCP `spss-r-ebm`: `phan_tich_g6` (nhận `poisson_pr`, `hiep_bien_phan_loai`, `loc`), `chay_sap_g6`,

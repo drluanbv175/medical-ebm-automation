@@ -166,7 +166,8 @@ nguồn ở cột `nguon` — không bịa), KHÔNG ghi `nguoi_duyet`: thống k
 công thức ⇒ lần duyệt hết hiệu lực; biến CHƯA DUYỆT không được tính ở G6. Kiểm: `python3
 medical-ebm-automation/tools/bien_phai_sinh.py kiem --study <mã>` hoặc MCP `spss-r-ebm` → `bien_phai_sinh` (lenh=kiem).
 Hiệp biến PHÂN LOẠI (mã nguyên ≥ 0, vd khung giờ khám) khai riêng để G6 mở thành biến giả (`hiep_bien_phan_loai`), không để
-mô hình coi mã số là liên tục.
+mô hình coi mã số là liên tục; từ 23/12/2026 thiết kế đặc thù (dự báo, cạnh tranh, điểm xu hướng, nhị thức âm…) nhận cùng tham
+số này. Biến nhị phân đi vào mô hình phải mã 0/1 (1 = có): trường CRF mã 1/2 cần kèm biến phái sinh 0/1 trong bộ biến.
 
 **ĐỒNG BỘ VỚI ĐỀ CƯƠNG (15/11/2026, bác sĩ: «biến xác định không đúng, nhập liệu không đúng thì không thể phân tích được»):**
 nguồn chuẩn của biến là bảng biến số của đề cương nộp (cột «Mã biến») và bộ biến G3 ĐÃ DUYỆT; `_bo-bien-rieng.csv`, từ điển
