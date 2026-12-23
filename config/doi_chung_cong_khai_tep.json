@@ -327,6 +327,38 @@
     "Phân nhóm chép từ Hình 4 của bài; tệp công khai không có cột phân nhóm.",
     "Ba tệp còn lại của bộ (chi tiết nghiên cứu, đặc điểm, README) không dùng cho phép so."
    ]
+  },
+  "rct_prospect": {
+   "tep_goc": [
+    {
+     "ten": "2021-01-08_prospect.csv",
+     "byte": 128860,
+     "sha256": "804c6e9b31f96a838fa077c0c775a05a6e10882bcb6ca031bf1dfa231a3f9b57",
+     "url": "https://zenodo.org/records/5259372/files/2021-01-08_prospect.csv?download=1"
+    },
+    {
+     "ten": "README_prospect.rtf",
+     "byte": 6590,
+     "sha256": "afd75a9f37c6309c39337860903634b6306ff3c110ff7efc6454d166e4a1044d",
+     "url": "https://zenodo.org/records/5259372/files/README_prospect.rtf?download=1"
+    }
+   ],
+   "dan_xuat": {
+    "tep": "rct_prospect.csv",
+    "sha256": "a08ddbf60efa272c14324151065f6e0c5eab46cf624b7fe259e0c93c5dba17a3",
+    "so_dong": 1462,
+    "cot": {
+     "nhanh": "0 chăm sóc chuẩn · 1 xét nghiệm HIV · 2 HIV kèm X-quang có máy đọc — group",
+     "theo_doi_ngay": "Ngày tới khởi trị lao hoặc kiểm duyệt (tối đa 56)",
+     "khoi_tri_lao": "Khởi trị lao trong 56 ngày",
+     "lao_chua_phat_hien": "Lao có bằng chứng vi sinh chưa phát hiện/chưa trị ở ngày 56; trống = không đánh giá được",
+     "hiv_chua_phat_hien": "HIV chưa phát hiện/chưa trị ở ngày 56",
+     "tu_vong": "Tử vong trong thời gian theo dõi"
+    }
+   },
+   "ghi_chu_du_lieu": [
+    "R 4.6.2 survival::coxph: mô hình chung ba nhánh kiểu Breslow ra 1,511 (0,494–4,617), 1,893 (0,803–4,465), 2,859 (1,039–7,867); kiểu Efron hoặc khớp từng cặp thì không ra đủ chín số của bài."
+   ]
   }
  }
 }

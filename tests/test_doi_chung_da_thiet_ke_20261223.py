@@ -222,3 +222,28 @@ def test_polyphenol_cong_thuc_revman_khong_ra_so_bai_thi_khong_nhan():
     k = D.chay(bo, df)
     tt = {d["ma"]: d["trang_thai"] for d in k["dong"]}
     assert tt["rr_gop"] == tt["rr_so_gia_duoc"] == "LECH_CHUA_RO" and k["ket"] == "KHONG_DAT"
+
+
+# ───────────────────────────── thử nghiệm ngẫu nhiên ─────────────────────────────
+
+
+def test_prospect_rr_trung_het_hr_lech_do_mo_hinh_chung_breslow(kq):
+    k = kq("rct_prospect")
+    theo = _theo(k)
+    assert theo["LECH_CHUNG_MINH_SAU"] == {"hr_hiv_so_chuan", "hr_hivlao_so_chuan"}
+    assert set(theo) == {"TRUNG", "LECH_CHUNG_MINH_SAU"} and len(theo["TRUNG"]) == 10
+    assert all(d["phan_lech"] == ["ktc"] for d in k["dong"] if d["trang_thai"] != "TRUNG")
+    assert k["ket"] == "DAT"
+    he = {d["ma"]: d["he"] for d in k["dong"]}
+    assert [he[f"hr_{c}"]["bien_co"] for c in D.PROSPECT_CAP] == [13, 23, 20]
+    assert he["rr_tu_vong_hivlao_so_chuan"]["n"] == 870
+
+
+def test_prospect_doi_mot_bien_co_thi_khong_con_nhan_nguyen_nhan():
+    bo = "rct_prospect"
+    df = D.doc(bo).copy()
+    i = df.index[(df["nhanh"] == 0) & (df["khoi_tri_lao"] == 1)][0]
+    df.loc[i, "khoi_tri_lao"] = 0
+    k = D.chay(bo, df)
+    tt = {d["ma"]: d["trang_thai"] for d in k["dong"]}
+    assert tt["hr_hiv_so_chuan"] == tt["hr_hivlao_so_chuan"] == "LECH_CHUA_RO" and k["ket"] == "KHONG_DAT"

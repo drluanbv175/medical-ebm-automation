@@ -445,6 +445,71 @@ DUNG["gop_polyphenol"], CHAY["gop_polyphenol"] = _dung_polyphenol, _chay_polyphe
 CHUNG_MINH["gop_polyphenol"] = nguyen_nhan_sau_polyphenol
 
 
+# ───────────────────────────── thử nghiệm ngẫu nhiên ─────────────────────────────
+PROSPECT_NHANH = {"SOC": 0, "HIV": 1, "HIV-TB": 2}
+#: cặp so sánh ⇒ (nhánh can thiệp, nhánh tham chiếu)
+PROSPECT_CAP = {"hiv_so_chuan": (1, 0), "hivlao_so_hiv": (2, 1), "hivlao_so_chuan": (2, 0)}
+PROSPECT_KET_CUC = {"lao_chua_phat_hien": "secondary_outcome_undiagnsed_tb",
+                    "hiv_chua_phat_hien": "secondary_outcome_undiagnosed_hiv", "tu_vong": "secondary_outcome_mortality"}
+
+
+def _dung_prospect(goc: Path):
+    import pandas as pd  # noqa: PLC0415
+
+    g = pd.read_csv(goc / "2021-01-08_prospect.csv")
+    nhi = {"yes": 1, "no": 0}
+    return pd.DataFrame({
+        "nhanh": g["group"].map(PROSPECT_NHANH), "theo_doi_ngay": g["primary_outcome_days_to_tb_initiation"],
+        "khoi_tri_lao": g["primary_outcome_tb_treatment_initiation"],
+        **{k: g[c].map(nhi) for k, c in PROSPECT_KET_CUC.items()}}).astype("Int64")
+
+
+def _chay_prospect(df) -> Dict[str, Dict[str, Any]]:
+    """Mỗi cặp nhánh: Cox không hiệu chỉnh trên hai nhánh đó và RR thô của từng kết cục nhị phân."""
+    import run_stats_analysis as G  # noqa: PLC0415
+
+    ra = {}
+    for cap, (can, chuan) in PROSPECT_CAP.items():
+        d = df[df["nhanh"].isin([can, chuan])].assign(can_thiep=lambda x, c=can: (x["nhanh"] == c).astype(int))
+        k = G.survival_model(d, "theo_doi_ngay", "khoi_tri_lao", "can_thiep", [])
+        ra[f"hr_{cap}"] = {"gia_tri": k["crude"]["HR"], "ktc": k["crude"]["CI_95"], "n": k["n"],
+                           "bien_co": k["n_events"]}
+        for kc in PROSPECT_KET_CUC:
+            z = d[[kc, "can_thiep"]].dropna().astype(int)
+            r = G.poisson_pr_model(z, kc, "can_thiep", [])["results"][0]
+            ra[f"rr_{kc}_{cap}"] = {"gia_tri": r["PR_adj"], "ktc": r["CI_95"], "n": len(z)}
+    return ra
+
+
+def nguyen_nhan_sau_prospect(df, he) -> Dict[str, Dict[str, Any]]:
+    """Bài khớp MỘT mô hình Cox cho cả ba nhánh và xử lý trùng thời điểm kiểu Breslow; bộ máy khớp từng cặp nhánh, kiểu
+    Efron. Chứng minh: mô hình đó, chạy trên cùng dữ liệu, ra đúng cả chín số HR của Bảng 2. Phát hiện SAU."""
+    import numpy as np  # noqa: PLC0415
+    from statsmodels.duration.hazard_regression import PHReg  # noqa: PLC0415
+
+    nh = df["nhanh"].to_numpy(int)
+    ngay, bc = df["theo_doi_ngay"].to_numpy(float), df["khoi_tri_lao"].to_numpy(int)
+    uoc = {u["ma"]: u for u in dang_ky()["rct_prospect"]["uoc_luong"]}
+    ra = {}
+    for cap, (can, chuan) in PROSPECT_CAP.items():
+        khac = ({0, 1, 2} - {can, chuan}).pop()
+        X = np.column_stack([(nh == can).astype(float), (nh == khac).astype(float)])
+        m = PHReg(ngay, X, status=bc, ties="breslow").fit()
+        b, se = float(m.params[0]), float(m.bse[0])
+        so = {"gia_tri": math.exp(b), "ktc": [math.exp(b - 1.959964 * se), math.exp(b + 1.959964 * se)]}
+        if _phan_lech(uoc[f"hr_{cap}"], so):
+            return {}
+        cac = " · ".join(f"{x:.3f}" for x in [so["gia_tri"], *so["ktc"]])
+        ra[f"hr_{cap}"] = {"ly_do": "bài dùng một mô hình Cox chung ba nhánh, trùng thời điểm kiểu Breslow; bộ máy "
+                                    "khớp từng cặp nhánh, kiểu Efron", "phan": ["gia_tri", "ktc"],
+                           "bang_chung": f"mô hình chung Breslow trên cùng dữ liệu: {cac}"}
+    return ra
+
+
+DUNG["rct_prospect"], CHAY["rct_prospect"] = _dung_prospect, _chay_prospect
+CHUNG_MINH["rct_prospect"] = nguyen_nhan_sau_prospect
+
+
 # ───────────────────────────── dòng lệnh ─────────────────────────────
 def main(argv: Optional[List[str]] = None) -> int:
     if hasattr(sys.stdout, "reconfigure"):

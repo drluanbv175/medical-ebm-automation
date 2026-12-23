@@ -112,6 +112,22 @@
    "cu": "GOP_COT = (\"nghien_cuu\", \"bien_co_can_thiep\", \"n_can_thiep\", \"bien_co_chung\", \"n_chung\")",
    "moi": "GOP_COT = (\"nghien_cuu\", \"bien_co_chung\", \"n_chung\", \"bien_co_can_thiep\", \"n_can_thiep\")",
    "test": "tests/test_doi_chung_da_thiet_ke_20261223.py"
+  },
+  {
+   "ma": "DCTK-RCT-NHANH",
+   "chot": "[đối chứng 23/12] đổi chiều so sánh hai nhánh của thử nghiệm ⇒ đỏ",
+   "tep": "tools/doi_chung_da_thiet_ke.py",
+   "cu": "(x[\"nhanh\"] == c).astype(int))",
+   "moi": "(x[\"nhanh\"] != c).astype(int))",
+   "test": "tests/test_doi_chung_da_thiet_ke_20261223.py"
+  },
+  {
+   "ma": "DCTK-RCT-BRESLOW",
+   "chot": "[đối chứng 23/12] nhận nguyên nhân «mô hình chung Breslow» khi mô hình đó không ra số bài ⇒ đỏ",
+   "tep": "tools/doi_chung_da_thiet_ke.py",
+   "cu": "        if _phan_lech(uoc[f\"hr_{cap}\"], so):\n            return {}",
+   "moi": "        if False:\n            return {}",
+   "test": "tests/test_doi_chung_da_thiet_ke_20261223.py"
   }
  ]
 }
