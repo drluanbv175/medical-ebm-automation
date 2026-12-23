@@ -280,6 +280,43 @@ def _hang_uu_tien(r: Dict[str, Any]) -> int:
     return 1 if r["mo_hinh"].startswith("Thô") else 0
 
 
+def _phia(r: Dict[str, Any]) -> int:
+    """Khoảng tin cậy nằm trên (1), dưới (−1) hay chứa (0) giá trị không có liên quan của thước đo."""
+    moc = 1.0 if r["thuoc_do"] in THANG_LOG else 0.0
+    return 1 if r["ci_95"][0] > moc else -1 if r["ci_95"][1] < moc else 0
+
+
+def doi_chieu_do_nhay(ds: List[Any], ket: List[Any]) -> Dict[str, Any]:
+    """Đặt mỗi phân tích độ nhạy cạnh phân tích chính của CÙNG kết cục: khoảng tin cậy có cùng phía không.
+
+    24/12/2026 (đọc bài bệnh–chứng như phản biện): phân tích chính OR 1,66 (1,08–2,54), còn ở định nghĩa phơi nhiễm khác
+    OR 1,11 (0,93–1,31); cả Kết quả lẫn Bàn luận đều không nhắc, đó là báo cáo chọn lọc. Trả {tong, khac: [{id, mo_ta,
+    chinh, do_nhay}]}; phân tích không có đúng một ước lượng so được (nhiều mức, tỷ lệ…) không tính vào tổng."""
+    ts = {str(p.get("id")): p.get("tham_so") or {} for p in ds or [] if isinstance(p, dict)}
+
+    def _kc(ma: str) -> str:
+        t = ts.get(ma) or {}
+        return str(next((t[k] for k in ("outcome", "event", "bien_co", "su_kien") if t.get(k)), ""))
+
+    def _mot(x: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+        hang = _hang(x)
+        tot = [r for r in hang if _hang_uu_tien(r) == min(map(_hang_uu_tien, hang))]
+        return tot[0] if len(tot) == 1 else None
+
+    co = [x for x in ket or [] if isinstance(x, dict) and x.get("trang_thai") == "DA_CHAY"]
+    chinh = [(x, _mot(x)) for x in co if x.get("vai") == "chinh"]
+    ra: Dict[str, Any] = {"tong": 0, "khac": []}
+    for x in co:
+        r = _mot(x) if x.get("vai") == "do_nhay" else None
+        c = [m for p, m in chinh if m and (len(chinh) == 1 or _kc(str(p.get("id"))) == _kc(str(x.get("id"))))]
+        if r is None or len(c) != 1:
+            continue
+        ra["tong"] += 1
+        if _phia(r) != _phia(c[0]):
+            ra["khac"].append({"id": x.get("id"), "mo_ta": x.get("mo_ta") or "", "chinh": c[0], "do_nhay": r})
+    return ra
+
+
 def ten_muc(m: Dict[str, Any]) -> str:
     """Tên một phân nhóm cho người đọc: phần sau «Nhóm nhỏ tiền định:» của mô tả, không có thì điều kiện lọc."""
     ten = re.sub(r"\s+", " ", str(m.get("mo_ta") or "")).strip()
@@ -435,8 +472,7 @@ def cau_phuong_phap(hd: Optional[Dict[str, Any]], co_hieu_qua: bool = True) -> s
                          "trở lên; báo một giá trị p tương tác cho mỗi đặc điểm, không kết luận từ giá trị p riêng của "
                          "từng phân nhóm",
            CACH_SO_HANG: "; tương tác được kiểm định bằng số hạng tương tác trong mô hình",
-           CACH_KHONG: "; chỉ mô tả ước lượng của từng phân nhóm, không kiểm định tương tác"}.get(
-        cach or "", "; chỉ mô tả ước lượng của từng phân nhóm")
+           CACH_KHONG: "; chỉ mô tả ước lượng của từng phân nhóm, không kiểm định tương tác"}.get(cach or CACH_KHONG)
     return f"Phân tích phân nhóm định trước theo {ten[:1].lower() + ten[1:]}{sau}. "
 
 

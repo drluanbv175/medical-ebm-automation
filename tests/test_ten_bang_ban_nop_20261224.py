@@ -71,7 +71,7 @@ Hiệu chỉnh cụm (nhóm tin nhắn so với nhóm chăm sóc thường quy):
 Hiệu chỉnh cụm (nhóm tin nhắn − nhóm chăm sóc thường quy): RD = 0,2187 (KTC 95% 0,1109–0,3266), p = 0,0002
 Các ước lượng thô và p dưới đây giả định quan sát độc lập (không tính cấu trúc cụm) — chỉ để đối chiếu.
 Hiệu số nguy cơ thô — giả định quan sát ĐỘC LẬP (nhóm tin nhắn − nhóm thường quy): RD = 0,2188 (KTC 95% 0,1132–0,3243)
-p = 0,0001 (Chi-square) — giả định quan sát ĐỘC LẬP""".splitlines()
+p = 0,0001 (kiểm định χ² có hiệu chỉnh liên tục Yates) — giả định quan sát ĐỘC LẬP""".splitlines()
 
 
 def test_khoi_co_uoc_luong_cum_khong_in_so_gia_dinh_doc_lap():

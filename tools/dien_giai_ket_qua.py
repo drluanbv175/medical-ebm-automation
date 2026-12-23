@@ -193,7 +193,9 @@ HO_THUOC_DO_BIEN_THE = {
 #: «NNT/NNH/NNTB/NNTH» + số NGAY sau — giữa chỉ được khoảng trắng, «=», «:», «≈», «~», «là», «khoảng», «xấp xỉ»,
 #: «ước tính», «bằng» (cửa sổ ký tự tự do từng đọc «(NNT) | G6» của ô bảng kế bên thành «NNT 6»)
 _NOI_NNT = r"(?:\s|[=:≈~]|là\b|khoảng\b|xấp\s+xỉ\b|ước\s+tính\b|bằng\b)*"
-_NHAC_NNT = re.compile(r"\b(NNT[BH]?|NNH)\b(" + _NOI_NNT + r")(\d+(?:[.,]\d+)?)")  # nhóm 1 = tên, 3 = số
+#: 24/12/2026: chữ viết tắt trong ngoặc ở lần đầu — «số người cần can thiệp (NNT) khoảng 5» — là cách viết chuẩn, nhận
+#: một dấu «)» ngay sau tên (bài thử nghiệm theo cụm viết đúng vậy mà bị báo «phải báo NNT»)
+_NHAC_NNT = re.compile(r"\b(NNT[BH]?|NNH)\b(\)?" + _NOI_NNT + r")(\d+(?:[.,]\d+)?)")  # nhóm 1 = tên, 3 = số
 THIET_KE_HIEU_SO_NGUY_CO = ("rct", "cohort")  # cùng tập engine báo nguy cơ tích luỹ (THIET_KE_NGUY_CO_TICH_LUY)
 
 

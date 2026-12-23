@@ -377,6 +377,21 @@ def sha256_tep(p: Path) -> str:
 DUOI_MA_NGUON = (".py", ".r")
 
 
+def phan_mem_da_dung() -> dict:
+    """Phiên bản Python và các gói thống kê của lượt chạy này (24/12/2026): bản thảo phải nêu phần mềm và phiên bản THỰC
+    chạy; trước đây chỉ mục không ghi nên bản thảo in câu «phiên bản thực chạy ghi trong nhật ký phân tích»."""
+    import platform  # noqa: PLC0415
+    from importlib import metadata  # noqa: PLC0415
+
+    goi = {}
+    for ten in ("statsmodels", "lifelines", "scipy", "pandas", "numpy"):
+        try:
+            goi[ten] = metadata.version(ten)
+        except metadata.PackageNotFoundError:
+            continue
+    return {"python": platform.python_version(), "goi": goi}
+
+
 def dau_ma_nguon(goc: Path | None = None) -> str:
     """Dấu SHA-256 của mã nguồn bộ máy phân tích (mọi tệp .py/.R dưới tools/, theo đường dẫn tương đối + nội dung) lúc
     chạy — 05/12/2026 (G6-AUTO-17, NTC-G6-4): chỉ mục ghi dấu này để lượt TÁI CHẠY (tai_chay_g6) phân biệt «mã nguồn đã
@@ -2941,6 +2956,7 @@ def lenh_chay(args) -> int:
         "kiem_cheo": bool(args.kiem_cheo),
         # 05/12/2026 (G6-AUTO-17): dấu mã nguồn bộ máy lúc chạy — tái chạy so dấu này để phán lệch do mã đổi hay không
         "dau_ma_nguon": dau_ma_nguon(),
+        "phan_mem": phan_mem_da_dung(),
         "phan_tich": ket,
         # trạng thái kiểm bằng chứng định tính (DA_KIEM · THIEU_BANG_CHUNG) chỉ ghi khi có — giữ khuôn đếm cũ
         "dem": {t: n for t in ("DA_CHAY", "LOI", "CHUA_TU_DONG", "DA_KIEM", "THIEU_BANG_CHUNG", KHONG_CHAY_THEO_SAP)

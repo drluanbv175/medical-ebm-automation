@@ -27,6 +27,39 @@ if str(_TOOLS) not in sys.path:
     sys.path.insert(0, str(_TOOLS))
 
 _DAU = re.compile(r"\[(\d+(?:\s*[-–]\s*\d+)?(?:\s*[,;]\s*\d+(?:\s*[-–]\s*\d+)?)*)\]")
+# 24/12/2026 (đọc bài bệnh–chứng như phản biện): «6,90 [6,50–7,10]» là trung vị kèm khoảng tứ phân vị, khớp luôn mẫu số
+# trích dẫn. Bản sạch của G7 đã đổi ô đó thành «6,90 [3, 4]» — số liệu biến thành trích dẫn mà không báo.
+_SO_THUC = r"\d{1,3}(?:\.\d{3})+(?:,\d+)?|\d+(?:[.,]\d+)?"
+_KHOANG_SO = re.compile(rf"\s*({_SO_THUC})\s*[–-]\s*({_SO_THUC})\s*")
+_SO_DUNG_TRUOC = re.compile(rf"(?<![\w.,])({_SO_THUC})\s*%?\s*$")
+_LE_HAI_CHU_SO = re.compile(r"\s*\d+[.,]\d{2,}\s*[–-]\s*\d+[.,]\d{2,}\s*")
+_HAI_DAU_LE = re.compile(r"\s*\d+,\d+\s*[–-]\s*\d+,\d+\s*")
+#: chỗ một số nguyên đứng trước «[a–b]» là trung vị: đầu ô bảng, hoặc ngay sau chữ «trung vị»
+_CHO_TRUNG_VI = re.compile(r"(?:\|[\s*]*|(?:trung vị|tứ phân vị|median|IQR)[^.;|\[\]]{0,60})$", re.I)
+
+
+def _ra_so(x: str) -> float:
+    return float(x.replace(".", "").replace(",", ".") if "," in x or re.fullmatch(r"\d{1,3}(?:\.\d{3})+", x) else x)
+
+
+def la_khoang_so(truoc: str, trong: str) -> bool:
+    """«[a–b]» là khoảng giá trị (tứ phân vị, khoảng tin cậy), không phải trích dẫn. Hai đầu từ hai chữ số lẻ ⇒ khoảng.
+    Còn lại phải đứng ngay sau một số nằm trong khoảng, và hai đầu có phần lẻ hoặc số đó ở đầu ô bảng hay sau chữ «trung
+    vị» — «bệnh thận giai đoạn 3 [1–5]» là trích dẫn. `truoc` là chữ trước ngoặc, `trong` là chữ trong ngoặc."""
+    if _LE_HAI_CHU_SO.fullmatch(trong):
+        return True
+    truoc = truoc[-120:]
+    m, t = _KHOANG_SO.fullmatch(trong), _SO_DUNG_TRUOC.search(truoc)
+    if not (m and t and _ra_so(m[1]) <= _ra_so(t[1]) <= _ra_so(m[2])):
+        return False
+    return bool(_HAI_DAU_LE.fullmatch(trong) or _CHO_TRUNG_VI.search(truoc[:t.start()]))
+
+
+def tim_dau_trich(mau: "re.Pattern[str]", van: str) -> List["re.Match[str]"]:
+    """Các chỗ khớp mẫu «[n]» mà thật sự là số trích dẫn (bỏ khoảng giá trị)."""
+    return [m for m in mau.finditer(van) if not la_khoang_so(van[:m.start()], m[0].strip("[]"))]
+
+
 _TLTK = re.compile(r"^#{1,3}\s*(?:\d+\.?\s*)?(TÀI LIỆU THAM KHẢO|REFERENCES)\b", re.I)
 _SO_LIEU = re.compile(r"(?<![\w.,])(\d{1,3}(?:[.,]\d+)?)\s*%|(?<![\w.,])(\d+[,.]\d+)(?![\w.,])")
 _SO_MUC_TRUOC = re.compile(r"(?:\b(?:[Mm]ục|[Pp]hụ lục|[Bb]ảng|[Hh]ình|[Ss]ơ đồ|[Cc]hương)|§)\s*$")
@@ -125,7 +158,7 @@ def tach_cau_khang_dinh(van: str) -> List[Cau]:
             trong_tltk = bool(_TLTK.match(s))
             vi_tri = _bo_dinh_dang(s.lstrip("#").strip())[:90]
             continue
-        if trong_tltk or not _DAU.search(s):
+        if trong_tltk or not tim_dau_trich(_DAU, s):
             continue
         if s.startswith("|"):
             o = [c.strip() for c in s.strip("|").split("|") if c.strip() and not re.fullmatch(r"[-: ]+", c.strip())]
@@ -134,7 +167,7 @@ def tach_cau_khang_dinh(van: str) -> List[Cau]:
             cau_ds = _tach_cau(s)
         for cau in cau_ds:
             cau = _bo_dinh_dang(cau)
-            dau = list(_DAU.finditer(cau))
+            dau = tim_dau_trich(_DAU, cau)
             truoc = 0
             for m in dau:
                 doan = cau[truoc : m.end()].lstrip(" ;,.:").strip()
@@ -149,7 +182,7 @@ def tach_cau_khang_dinh(van: str) -> List[Cau]:
 
 def so_lieu(doan: str) -> List[str]:
     """Số cần đối chiếu trong một đoạn: % và số thập phân (bỏ dấu [n]); «24,9» chuẩn thành «24.9»."""
-    sach = _DAU.sub(" ", doan)
+    sach = _DAU.sub(lambda m: m[0] if la_khoang_so(doan[:m.start()], m[1]) else " ", doan)
     ra = []
     for m in _SO_LIEU.finditer(sach):
         if m.group(2) and _SO_MUC_TRUOC.search(sach[:m.start()]):
@@ -171,7 +204,7 @@ def phan_cua_tai_lieu(doan: str) -> str:
     """Phần đoạn khẳng định QUY CHO số trích dẫn cuối của nó: cắt sau dấu [n] cuối, rồi lấy mệnh đề cuối tách bằng «;»
     ở ngoài ngoặc. 21/11/2026 (phân xử BTM mục 60): «… (15,32% đến 31,1%) hoặc …; trong phạm vi đã tra … (34,3%, [4])»
     — hai số đầu thuộc mệnh đề khác, trước đây bị bắt «so_khong_thay» cho tài liệu [4]."""
-    ds = list(_DAU.finditer(doan or ""))
+    ds = tim_dau_trich(_DAU, doan or "")
     s = (doan or "")[: ds[-1].end()] if ds else (doan or "")
     muc_ngoac = 0
     dau_menh_de = 0

@@ -182,7 +182,9 @@ def _doi_khoi_ten_may(d: str, nhan: Mapping[str, Any], nhom: Mapping[str, str]) 
                    lambda m: (f"{m[1]}hóm {nhom[m[2]]}" if m[2] in nhom else m[0]), d)
         d = re.sub(r"`([^`]+)`", lambda m: f"nhóm {nhom[m[1]]}" if m[1] in nhom else m[0], d)
     d = re.sub(r"`([A-Za-z][A-Za-z0-9_]*)`", lambda m: _nhan(m[1]) or TEN_MO_HINH.get(m[1]) or m[1], d)
-    d = re.sub(r"\b([a-z][a-z0-9_]*) \(([^()]+)\)", lambda m: m[2] if _la_chu_thich(m[1], m[2], nhan) else m[0], d)
+    # lời giải nghĩa có thể mang ngoặc riêng: «gioi (Giới (biến ghép theo tần suất))» (24/12/2026, bài bệnh–chứng)
+    d = re.sub(r"\b([a-z][a-z0-9_]*) \(((?:[^()]|\([^()]*\))+)\)",
+               lambda m: m[2] if _la_chu_thich(m[1], m[2], nhan) else m[0], d)
     d = re.sub(r"((?:hiệp biến định trước|hiệp biến|biến định trước|định trước):? )"
                r"((?:[^\s,;.()|]+, )*[^\s,;.()|]+)(?=[ .;,(]|$)",
                lambda m: m[1] + ", ".join(_nhan_thuong(x) for x in m[2].split(", "))
@@ -378,7 +380,9 @@ def _danh_so_lai(van: str) -> Tuple[str, List[str]]:
             ra += list(range(int(k[0]), int(k[-1]) + 1)) if len(k) > 1 and int(k[-1]) - int(k[0]) < 50 else [int(k[0])]
         return ra
 
-    for m in _TRICH.finditer(than + sau):
+    import cap_trich_dan as CTD  # noqa: PLC0415
+
+    for m in CTD.tim_dau_trich(_TRICH, than + sau):
         for n in _tach(m[1]):
             if n in dong and n not in thu_tu:
                 thu_tu.append(n)
@@ -387,6 +391,8 @@ def _danh_so_lai(van: str) -> Tuple[str, List[str]]:
     moi = {n: i for i, n in enumerate(thu_tu, 1)}
 
     def _so(m: "re.Match[str]") -> str:
+        if CTD.la_khoang_so(m.string[:m.start()], m[1]):   # trung vị [tứ phân vị] trong bảng, không phải trích dẫn
+            return m[0]
         ds = _tach(m[1])
         return "".join(f"[{moi[n]}]" for n in ds) if all(n in moi for n in ds) else m[0]
 
@@ -448,13 +454,18 @@ def _rut_ket_qua(dong: List[str], bang: List[str]) -> Tuple[List[str], List[str]
     da_bang = False
     for k in khoi:
         if bang and k and MUC_PHU.match(k[0]):
-            phu += k
+            import run_g7_auto as G7  # noqa: PLC0415 — mô-đun lớn, chỉ nạp khi cần
+
+            # 24/12/2026: độ nhạy khác phía với phân tích chính phải ở phần chính, không nằm riêng ở phần bổ sung
+            dc = [d for d in k if d.startswith(G7.DAU_DOI_CHIEU_DO_NHAY)]
+            phu += [d for d in k if d not in dc]
             if not da_bang:
                 chinh += ["**Phân nhóm và phân tích độ nhạy định trước:**  ",
                           "Bảng chi tiết của từng phân tích ở phần Kết quả bổ sung; ước lượng phân nhóm chỉ mang tính "
                           "thăm dò.  ", "",
                           "*Ước lượng của kết cục chính đặt cạnh các ước lượng định trước khác*  ", "", *bang, ""]
                 da_bang = True
+            chinh += [*dc, ""] if dc else []
             continue
         if k and any(x.startswith("![") for x in k):
             vi_tri = [i for i, x in enumerate(k) if x.startswith("![")]

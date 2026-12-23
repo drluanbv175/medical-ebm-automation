@@ -537,6 +537,42 @@ def bo_hieu_so_benh_chung(res: dict) -> dict:
     return ra
 
 
+# 24/12/2026 (đọc bài bệnh–chứng như phản biện): Bảng 1 và câu kết quả chính chia theo PHƠI NHIỄM, in «146/468 (31,2%)
+# mắc bệnh ở nhóm không phơi nhiễm» — tỷ lệ đó do người nghiên cứu ấn định khi chọn hai chứng cho một ca. STROBE mục 14a
+# và 15 (bản bệnh–chứng) đòi đặc điểm và phơi nhiễm theo nhóm CA và nhóm CHỨNG; khung bảng của đề cương và SAP cũng vậy.
+CA_BENH, NHOM_CHUNG = "ca bệnh", "chứng"
+KHONG_KIEM_DINH_GHEP_CAP = "không kiểm định (ca và chứng ghép cặp cá thể)"
+
+
+def theo_tinh_trang_benh(df: pd.DataFrame, outcome: str, group: str, vars_: list, ghep_ca_the: bool = False,
+                         nguong_do_lech: float | None = None) -> dict | None:
+    """Đề tài bệnh–chứng: `table1` (phơi nhiễm rồi các biến nền, theo nhóm ca bệnh/chứng, khuôn `bang1_cho_tom_tat`) và
+    `phoi_nhiem` (số, mẫu số, phần trăm người ở mức phơi nhiễm trong từng nhóm; chỉ khi phơi nhiễm có hai mức). Mức phơi
+    nhiễm là nhóm thứ hai của kết quả thô (`groups[1]`) để cùng chiều với OR. Kết cục không có đúng hai mức ⇒ None."""
+    if outcome not in df.columns or group not in df.columns:
+        return None
+    muc_kc = sorted(df[outcome].dropna().unique())
+    if len(muc_kc) != 2:
+        return None
+    d = df.loc[df[outcome].notna()]
+    d = d.assign(_ca_chung=[CA_BENH if v == muc_kc[1] else NHOM_CHUNG for v in d[outcome]])
+    bien = [group, *[v for v in vars_ if v not in (group, outcome)]]
+    t1 = table1_descriptive(d, "_ca_chung", bien, kiem_dinh_nen=not ghep_ca_the, nguong_do_lech=nguong_do_lech)
+    if ghep_ca_the:  # phép kiểm hai mẫu độc lập bỏ qua bộ ghép; so sánh nằm ở mô hình có điều kiện
+        for r in t1["rows"]:
+            r["test"] = KHONG_KIEM_DINH_GHEP_CAP
+    ra = {"ket_cuc": outcome, "bien_phoi_nhiem": group, "table1": bang1_cho_tom_tat(t1)}
+    muc_pn = sorted(d[group].dropna().unique())
+    if len(muc_pn) == 2:
+        dem = {}
+        for ten in (CA_BENH, NHOM_CHUNG):
+            s = d.loc[d["_ca_chung"] == ten, group].dropna()
+            k = int((s == muc_pn[1]).sum())
+            dem[ten] = {"n": int(len(s)), "events": k, "pct": round(k / len(s) * 100, 1) if len(s) else None}
+        ra["phoi_nhiem"] = {"muc": _ma_gon(muc_pn[1]), "nhom": dem}
+    return ra
+
+
 # 05/12/2026 (Đ6 — mở rộng G6-AUTO-12, NTC-G6-5; bác sĩ duyệt phương án (b)): kết cục nhị phân chính của thử nghiệm/
 # thuần tập (nguy cơ tích luỹ) báo số cần điều trị/phơi nhiễm để thêm hoặc bớt MỘT biến cố. Người diễn giải từng tự tính
 # 1/hiệu số rồi làm tròn GẦN NHẤT, không ai đối chiếu được với tệp kết quả. Quy tắc: NNT = 1/|hiệu số nguy cơ| làm tròn
@@ -5142,6 +5178,12 @@ def main():
     (prefix.parent / f"{args.gate}_missing_data_summary.txt").write_text(miss_txt, encoding="utf-8", newline="\n")
 
     # 4. Bảng 1 — phơi nhiễm liên tục (nhiều giá trị, vd thời gian chờ) không làm biến phân nhóm được
+    if design_code == "case_control" and args.outcome_type != "ordinal" and args.group and args.outcome:
+        theo_benh = theo_tinh_trang_benh(
+            df, args.outcome, args.group, bien_bang1_mo_ta(df, vars_for_t1, (args.group, args.outcome)),
+            ghep_ca_the=bool(bo_ghep), nguong_do_lech=args.nguong_do_lech)
+        if theo_benh:
+            summary["theo_benh"] = theo_benh
     phoi_nhiem_lien_tuc = bool(args.group and args.group in df.columns
                                and args.outcome_type == "ordinal" and df[args.group].nunique() > 10)
     if phoi_nhiem_lien_tuc:
@@ -5285,6 +5327,9 @@ def main():
                                               kc_hieu_so_pp=args.kc_hieu_so, dem_cum_co_ma=dem_co_ma)
                 if design_code == "case_control":
                     res = bo_hieu_so_benh_chung(res)
+                    phoi_nhiem = (summary.get("theo_benh") or {}).get("phoi_nhiem")
+                    if phoi_nhiem and not res.get("error"):
+                        res["phoi_nhiem_theo_benh"] = phoi_nhiem
                 elif (design_code in THIET_KE_NGUY_CO_TICH_LUY and hypothesis_type not in GIA_THUYET_SO_VOI_BIEN
                       and not bien_the_g1):
                     # 05/12/2026 Đ6: NNT có nguồn trong tệp kết quả — chỉ thiết kế song song chuẩn, giả thuyết vượt

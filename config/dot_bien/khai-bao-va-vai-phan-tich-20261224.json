@@ -1,0 +1,101 @@
+{
+  "ghi_chu": "24/12/2026 — chạy trọn chín đề tài giả lập: bản thảo phải chép điều đề tài đã khai (kiểm soát sai lệch, che giấu kết quả, tính công bằng), nói nhiều phép so sánh chưa hiệu chỉnh, không hỏi lại điều SAP đã trả lời ở phân tích phụ theo cụm; lượt tái chạy G6 mà R không xong là chưa đo được, không phải ra số khác.",
+  "dot_bien": [
+    {
+      "ma": "KBV-SAI-LECH",
+      "chot": "[Lời khai và vai phân tích 24/12] lời khai biện pháp kiểm soát sai lệch không vào bản thảo",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "    if not da_chot and bien_phap:\n",
+      "moi": "    if not da_chot and bien_phap and design_code is None:\n",
+      "test": "tests/test_khai_bao_va_vai_phan_tich_20261224.py::test_bien_phap_khai_thanh_cau_thi_chep_vao_phuong_phap"
+    },
+    {
+      "ma": "KBV-CHE-GIAU",
+      "chot": "[Lời khai và vai phân tích 24/12] bài chẩn đoán không nói cách che giấu kết quả",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "_gia_tri_chot(g1.get(\"blinding\")),\n                       \"người đọc",
+      "moi": "\"\",\n                       \"người đọc",
+      "test": "tests/test_khai_bao_va_vai_phan_tich_20261224.py::test_chan_doan_in_cach_che_giau_ket_qua"
+    },
+    {
+      "ma": "KBV-CONG-BANG",
+      "chot": "[Lời khai và vai phân tích 24/12] bài dự báo không nói tính công bằng của mô hình",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "pi(\"model_fairness_approach\"),",
+      "moi": "\"\",",
+      "test": "tests/test_khai_bao_va_vai_phan_tich_20261224.py::test_du_bao_in_tinh_cong_bang_cua_mo_hinh"
+    },
+    {
+      "ma": "KBV-DA-SO-SANH",
+      "chot": "[Lời khai và vai phân tích 24/12] Hạn chế không nói nhiều phép so sánh chưa hiệu chỉnh",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "    if not tham_do or _DA_BAN_DA_SO_SANH",
+      "moi": "    if tham_do or _DA_BAN_DA_SO_SANH",
+      "test": "tests/test_khai_bao_va_vai_phan_tich_20261224.py::test_han_che_neu_dung_loai_phan_tich_chua_hieu_chinh"
+    },
+    {
+      "ma": "KBV-DA-SO-SANH-LAP",
+      "chot": "[Lời khai và vai phân tích 24/12] máy lặp lời tác giả đã viết về đa so sánh",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "    if not tham_do or _DA_BAN_DA_SO_SANH.search(str(da_viet or \"\")):",
+      "moi": "    if not tham_do:",
+      "test": "tests/test_khai_bao_va_vai_phan_tich_20261224.py::test_han_che_khong_lap_loi_tac_gia_va_khong_bia_khi_khong_tham_do"
+    },
+    {
+      "ma": "KBV-CUM-PHU",
+      "chot": "[Lời khai và vai phân tích 24/12] phân tích phụ theo cụm hỏi lại điều SAP đã trả lời",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "if mo_hinh_cum_chinh or vai_phu else",
+      "moi": "if mo_hinh_cum_chinh else",
+      "test": "tests/test_khai_bao_va_vai_phan_tich_20261224.py::test_phan_tich_phu_theo_cum_chi_ghi_doi_chieu_khong_hoi"
+    },
+    {
+      "ma": "KBV-CUM-NHAN",
+      "chot": "[Lời khai và vai phân tích 24/12] phân tích phụ theo cụm tự xưng ước lượng chính",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "            \"Ước lượng theo thiết kế cụm\" if vai_phu else \"Ước lượng CHÍNH theo thiết kế cụm\")",
+      "moi": "            \"Ước lượng CHÍNH theo thiết kế cụm\")",
+      "test": "tests/test_khai_bao_va_vai_phan_tich_20261224.py::test_phan_tich_phu_theo_cum_chi_ghi_doi_chieu_khong_hoi"
+    },
+    {
+      "ma": "KBV-CUM-DN",
+      "chot": "[Lời khai và vai phân tích 24/12] phân tích độ nhạy theo cụm hỏi lại thống kê viên",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "    phu = nhan[0] != NHAN_UOC_LUONG_CHINH[0]",
+      "moi": "    phu = False",
+      "test": "tests/test_khai_bao_va_vai_phan_tich_20261224.py::test_phan_tich_do_nhay_theo_cum_cung_khong_hoi"
+    },
+    {
+      "ma": "KBV-R-VANG",
+      "chot": "[Lời khai và vai phân tích 24/12] số R của kiểm chéo vắng ở lượt tái chạy bị báo là không tái lập được",
+      "tep": "tools/tai_chay_g6.py",
+      "cu": "    return khoa == \"r\" and \"kiem_cheo_r\" in khoi",
+      "moi": "    return False",
+      "test": "tests/test_khai_bao_va_vai_phan_tich_20261224.py::test_so_r_cua_kiem_cheo_khong_tinh_vao_tai_chay"
+    },
+    {
+      "ma": "KBV-R-TUONG-QUAN",
+      "chot": "[Lời khai và vai phân tích 24/12] bỏ qua cả hệ số tương quan tên r khi tái chạy",
+      "tep": "tools/tai_chay_g6.py",
+      "cu": "    return khoa == \"r\" and \"kiem_cheo_r\" in khoi",
+      "moi": "    return khoa == \"r\"",
+      "test": "tests/test_khai_bao_va_vai_phan_tich_20261224.py::test_he_so_tuong_quan_ten_r_van_phai_trung"
+    },
+    {
+      "ma": "KBV-KHOI-LOI",
+      "chot": "[Lời khai và vai phân tích 24/12] bản sao lỗi bị gọi là không tái lập được",
+      "tep": "tools/tai_chay_g6.py",
+      "cu": "    if any(m[\"trang_thai\"] == \"LECH\" for m in ket):\n",
+      "moi": "    if any(m[\"trang_thai\"] == \"LECH\" for m in ket) or any(k[\"so_lech\"] for k in khoi.values()):\n",
+      "test": "tests/test_khai_bao_va_vai_phan_tich_20261224.py::test_khoi_chi_muc_khac_khi_ban_sao_loi_khong_bi_goi_la_lech"
+    },
+    {
+      "ma": "KBV-NNT-NGOAC",
+      "chot": "[Lời khai và vai phân tích 24/12] «số người cần can thiệp (NNT) khoảng 5» bị báo là chưa nêu NNT",
+      "tep": "tools/dien_giai_ket_qua.py",
+      "cu": "(NNT[BH]?|NNH)\\b(\\)?\" + _NOI_NNT",
+      "moi": "(NNT[BH]?|NNH)\\b(\" + _NOI_NNT",
+      "test": "tests/test_g6_auto_12_y_nghia_lam_sang_20261205.py::test_bo_do_nnt_chi_bat_so_ngay_sau"
+    }
+  ]
+}

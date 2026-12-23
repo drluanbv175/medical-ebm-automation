@@ -160,8 +160,10 @@ def _hinh_rob(study: str, df_day, df, cot_ten: str, kq_f: Dict[str, Any], thu_mu
 
 
 def hinh_cua_phan_tich(study: str, pt: Dict[str, Any], thu_muc: Path, nap: Callable,
-                       ngon_ngu: str = "vi") -> List[Dict]:
-    """Sinh mọi hình của MỘT phân tích; trả danh sách {tep, loai, mo_ta} (ném lỗi nếu không vẽ được)."""
+                       ngon_ngu: str = "vi", thiet_ke: Optional[str] = None) -> List[Dict]:
+    """Sinh mọi hình của MỘT phân tích; trả danh sách {tep, loai, mo_ta} (ném lỗi nếu không vẽ được). `thiet_ke`
+    bệnh–chứng ⇒ cột là tỷ lệ PHƠI NHIỄM ở nhóm ca và nhóm chứng (24/12/2026: tỷ lệ ca theo phơi nhiễm do cách chọn mẫu
+    ấn định, không phải kết quả)."""
     import numpy as np  # noqa: PLC0415
 
     ts = pt.get("tham_so") or {}
@@ -828,6 +830,13 @@ def hinh_cua_phan_tich(study: str, pt: Dict[str, Any], thu_muc: Path, nap: Calla
     if ly == "nhi_phan" and lg != "lien_tuc":
         import bieu_do_mo_ta as MT  # noqa: PLC0415
 
+        if thiet_ke == "case_control" and lg == "nhi_phan":
+            muc_pn = max(r[g] for r in _dong(df))
+            nhan_cc = {"0": "Nhóm chứng", "1": "Nhóm ca bệnh"} if ngon_ngu == "vi" else {"0": "Controls", "1": "Cases"}
+            MT.ve_cot_ktc(_dong(df), g, _them("cot-ktc", f"Tỷ lệ {_ten(g)} ở nhóm ca bệnh và nhóm chứng"),
+                          muc=muc_pn, cot_nhom=yt, ngon_ngu=ngon_ngu, nhan_bien=_ten(g),
+                          nhan_nhom={**nhan_cc, **_ma(yt)}, nhan_muc=_ma(g).get(muc_pn, ""))
+            return ra
         MT.ve_cot_ktc(_dong(df), yt, _them("cot-ktc", f"Tỷ lệ {_ten(yt)} theo {_ten(g)}"), muc="1", cot_nhom=g,
                       ngon_ngu=ngon_ngu, nhan_bien=_ten(yt), nhan_nhom=_ma(g), nhan_muc=_ma(yt).get("1", ""))
     elif ly in ("nhi_phan", "lien_tuc") and lg == "lien_tuc":
@@ -1097,7 +1106,7 @@ def sinh(study: str, d: Path, phan_tich: Sequence[Dict[str, Any]], chi_muc: Opti
         if pt.get("chua_tu_dong"):
             continue
         try:
-            for h in hinh_cua_phan_tich(study, pt, thu_muc, nap, ngon_ngu):
+            for h in hinh_cua_phan_tich(study, pt, thu_muc, nap, ngon_ngu, thiet_ke):
                 if pt.get("mo_ta") and h.get("mo_ta"):  # chú thích nói rõ hình thuộc phân tích SAP nào
                     h = {**h, "mo_ta": f"{pt['mo_ta']} — {h['mo_ta']}"}
                 ket.append({"id": pt["id"], "vai": pt.get("vai"), "trang_thai": "DA_VE", **h})
