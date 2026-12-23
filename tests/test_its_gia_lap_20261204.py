@@ -794,4 +794,5 @@ def test_co_mau_g7_khong_noi_dau_cham_voi_dau_phay():
                                      effect_text="MD = 10", g3_n_chot=None, design_code="cohort", bias_controls=None,
                                      tom_tat_g6=None, sap_tom_tat=None)
     van = " ".join(hai)
-    assert "thiết kế này: N = 40" in van and "này.:" not in van, van
+    # 23/12/2026: Bàn luận không chép lại công thức cỡ mẫu đã nêu ở Phương pháp, chỉ dẫn về mục đó
+    assert "(N = 40, cách tính ở mục Cỡ mẫu)" in van and "này.:" not in van, van
