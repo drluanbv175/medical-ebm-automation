@@ -6882,9 +6882,10 @@ def khung_theo_thiet_ke_g7(design_code: str, ket_cuc_phu_g1: Optional[list],
         return (["**§4 Kết cục nghiên cứu:**  ", f"*Kết cục chính {nhan}:*  ", khoi_chinh, "  "]
                 + ([f"*Kết cục phụ {nhan}:*  ", khoi_phu, "  "] if co_phu_in else [])
                 + ([*(f"{c}  " for c in cau_bo), ""] if cau_bo else [])
-                + ["*Định nghĩa bệnh đích:* [CẦN — tiêu chí lâm sàng hoặc ngưỡng của chuẩn tham chiếu xác định người có "
-                   "bệnh]  " if design_code == "diagnostic" else
-                   "*Định nghĩa biến cố:* [CẦN — ICD-10 hoặc tiêu chí lâm sàng cụ thể cho từng biến cố trên]  "])
+                # 24/12/2026: bài chẩn đoán nêu bệnh đích, chuẩn tham chiếu và ngưỡng ở §3c; hỏi lại ở §4 thì ô nhận nhầm
+                # định nghĩa của kết cục chính («Định nghĩa bệnh đích: Diện tích dưới đường cong ROC…»)
+                + ([] if design_code == "diagnostic" else [
+                   "*Định nghĩa biến cố:* [CẦN — ICD-10 hoặc tiêu chí lâm sàng cụ thể cho từng biến cố trên]  "]))
 
     def muc_phan_tich(sap_lock_text: str, method_line: str, cau_them: str, nguong_alpha: str) -> list[str]:
         phan_mem = ((sap.get("phan_mem_da_chay") if not dinh_tinh else None) or sap.get("phan_mem")
@@ -7056,6 +7057,8 @@ def _khoi_chan_doan_du_bao_g7(out_dir: Path, design_code: str) -> list[str]:
     else:
         return []
     dong = [f"*{nhan}:* {_gia_tri_chot(g1.get(k))}.  " for k, nhan in cap if _gia_tri_chot(g1.get(k))]
+    if design_code == "diagnostic" and not _gia_tri_chot(g1.get("target_condition")):
+        dong.append("*Bệnh đích:* [CẦN — bệnh hoặc tình trạng mà chuẩn tham chiếu xác định]  ")
     return [tieu_de, *dong, ""] if dong else []
 
 

@@ -48,7 +48,6 @@ import re
 import secrets
 import shutil
 import statistics
-import subprocess
 import sys
 import unicodedata
 from datetime import date, datetime, timedelta, timezone
@@ -2140,13 +2139,13 @@ class TronVong:
             dl = [{k: sai.get((str(r.get(khoa)), k), v) for k, v in r.items()} for r in hang]
             (tam / "dl.json").write_text(json.dumps(dl, ensure_ascii=False), encoding="utf-8", newline="\n")
             (tam / "nhap.py").write_text(MA_NHAP_SAV, encoding="utf-8", newline="\n")
-            kq = subprocess.run([str(SP.tim_spss()), "-I", str(tam / "nhap.py"), str(tam / "mau.sav"),
-                                 str(tam / "dl.json"), str(tam / "ra.sav")], capture_output=True, text=True,
-                                encoding="utf-8", errors="replace", timeout=900, cwd=str(tam))
+            ma, out, err = SP.chay_python_spss(SP.tim_spss(), [str(tam / "nhap.py"), str(tam / "mau.sav"),
+                                                               str(tam / "dl.json"), str(tam / "ra.sav")],
+                                               thu_muc=tam, thoi_han=900)
             if (tam / "ra.sav").is_file():
                 shutil.copy2(tam / "ra.sav", ra)
-            return {"ma": kq.returncode, "loi": [x for x in (kq.stderr or "").splitlines() if x.strip()][-4:],
-                    "ra": kq.stdout.strip().splitlines()[-2:]}
+            return {"ma": ma, "loi": [x for x in err.splitlines() if x.strip()][-4:],
+                    "ra": out.strip().splitlines()[-2:]}
         finally:
             shutil.rmtree(tam, ignore_errors=True)
 

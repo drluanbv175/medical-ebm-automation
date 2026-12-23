@@ -323,6 +323,19 @@ def test_nhan_bien_bo_ghi_chu_cho_nguoi_nhap_lieu(nhan, ra):
     assert HG.bo_nhan_vai(nhan) == ra
 
 
+@pytest.mark.parametrize("benh_dich, o", [("Xơ hoá gan tiến triển", "*Bệnh đích:* Xơ hoá gan tiến triển.  "),
+                                          ("", "*Bệnh đích:* [CẦN")])
+def test_benh_dich_neu_mot_lan_o_muc_xet_nghiem(tmp_path, benh_dich, o):
+    """Ô «Định nghĩa bệnh đích» ở §4 hỏi lại điều G1 đã chốt và được điền bằng định nghĩa của kết cục chính (AUC)."""
+    (tmp_path / "study_meta.json").write_text(json.dumps({"gate_params": {"G1": {
+        "intervention_or_exposure": "Chỉ số FIB-4", "reference_standard": "Đo đàn hồi gan ≥ 10 kPa",
+        "target_condition": benh_dich}}}, ensure_ascii=False), encoding="utf-8", newline="\n")
+    muc_3c = G7._khoi_chan_doan_du_bao_g7(tmp_path, "diagnostic")
+    muc_4 = G7.khung_theo_thiet_ke_g7("diagnostic", [], {})["muc_ket_cuc"]("(SAP §2)", "- AUC của FIB-4", "")
+    assert [d for d in muc_3c + muc_4 if "ệnh đích" in d] == [d for d in muc_3c if d.startswith(o)] != []
+    assert not any("Định nghĩa biến cố" in d for d in muc_4)
+
+
 # ── bản nộp: gỡ khung, khai báo AI ───────────────────────────────────────────────────────────────────────────────────
 _NHAP = ("# A8 — BẢN THẢO IMRAD SKELETON (DRAFT — CHỜ KẾT QUẢ THẬT)\n\n> ⚠️ **DRAFT**  \n> • Cần bác sĩ kiểm "
          "chứng toàn bộ nội dung.  \n\n## III. KẾT QUẢ\n\nAUC 0,65.\n\n"

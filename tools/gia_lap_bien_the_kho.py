@@ -2030,7 +2030,9 @@ def _ho_so_thi_diem(goc: Dict[str, Any], th: int) -> Dict[str, Any]:  # noqa: PL
                   "trước, chỉ số khả thi báo kèm KTC 95% Wilson, cỡ mẫu {n} người theo độ chính xác, kiểm chéo SPSS–R. "
                   "Hạn chế: KTC của chỉ số khả thi còn rộng nên còn bất định về khả thi khi chuyển sang nhiều cơ sở; "
                   "chỉ một cơ sở nên khả năng khái quát hoá các chỉ số khả thi sang cơ sở khác còn hạn chế; tuân "
-                  "thủ dựa một phần vào tự báo cáo nên có thể bị sai lệch theo hướng cao."),
+                  "thủ dựa một phần vào tự báo cáo nên có thể bị sai lệch theo hướng cao. Quy trình tuyển, gửi tin "
+                  "nhắn và đo kết cục áp dụng lại được cho thử nghiệm xác định ở phòng khám có cách tổ chức tương tự; "
+                  "tỷ lệ giữ chân và tuân thủ thì phải đo lại khi thêm cơ sở mới."),
         "muc_5": ("Hàm ý: các chỉ số khả thi được đối chiếu với tiêu chí chuyển tiếp định trước để quyết định tiến "
                   "hành thử nghiệm xác định, tiến hành có sửa đổi hay không tiến hành; sửa đổi đề xuất cho thử "
                   "nghiệm xác định gồm gọi nhắc hẹn trước lần khám tháng 3 và nhật ký đọc tin nhắn tự động. "
@@ -2506,14 +2508,16 @@ def _ho_so_cai_tien_chat_luong(goc: Dict[str, Any]) -> Dict[str, Any]:
     dg["muc_4"] = dg["muc_4"].replace(
         "Điểm mạnh: chuỗi {n} tháng", "Điểm mạnh: sáng kiến được thiết kế theo Mô hình cải tiến và đánh giá bằng "
                                       "chuỗi {n} tháng")
-    dg["muc_5"] = ("Thay đổi mức quan sát được ({its_muc} điểm %) được đặt cạnh mức kỳ vọng 10 điểm % dùng khi tính số "
-                   "điểm thời gian; khác biệt giữa hai con số, nếu có, cần đọc cùng bối cảnh của phòng khám (số điều "
-                   "dưỡng, đổi phần mềm hồ sơ). Tác động lên nhân viên và quy trình: điều dưỡng nhận thêm việc đo lại, "
-                   "sổ quản lý thành một bước cố định của buổi khám. Hàm ý cho thực hành: nếu thay đổi mức vững ở định "
-                   "nghĩa thay thế và độ nhạy, sáng kiến hữu ích cho phòng khám và có căn cứ duy trì; tính bền vững "
-                   "phụ thuộc nhân lực điều dưỡng; chưa đủ để kết luận về biến cố tim mạch. Khả năng nhân rộng sang "
-                   "phòng khám khác cần đánh giá bối cảnh tương tự. Bước tiếp theo: nghiên cứu tiếp bằng chuỗi có đối "
-                   "chứng ở phòng khám chưa triển khai và đánh giá chi phí.")
+    dg["muc_5"] = ("Thay đổi mức quan sát được ({its_muc} điểm %) được đặt cạnh mức kỳ vọng 10 điểm % dùng khi tính "
+                   "số điểm thời gian; khác biệt giữa hai con số, nếu có, cần đọc cùng bối cảnh của phòng khám (số "
+                   "điều dưỡng, đổi phần mềm hồ sơ). Can thiệp cải tiến đi cùng thay đổi của tỷ lệ kiểm soát ngay từ"
+                   " tháng bắt đầu, đúng mục tiêu của sáng kiến, nhưng thiết kế không có chuỗi đối chứng nên chưa "
+                   "tách được phần do sự kiện khác cùng lúc. Tác động lên nhân viên và quy trình: điều dưỡng nhận "
+                   "thêm việc đo lại, sổ quản lý thành một bước cố định của buổi khám. Hàm ý cho thực hành: nếu thay"
+                   " đổi mức vững ở định nghĩa thay thế và độ nhạy, sáng kiến hữu ích cho phòng khám và có căn cứ "
+                   "duy trì; tính bền vững phụ thuộc nhân lực điều dưỡng; chưa đủ để kết luận về biến cố tim mạch. "
+                   "Khả năng nhân rộng sang phòng khám khác cần đánh giá bối cảnh tương tự. Bước tiếp theo: nghiên "
+                   "cứu tiếp bằng chuỗi có đối chứng ở phòng khám chưa triển khai và đánh giá chi phí.")
     hs["phan_bien_G8"] = {
         **hs["phan_bien_G8"],
         "ten_bai": "Sáng kiến cải tiến chất lượng kiểm soát tăng huyết áp: chuỗi thời gian ngắt quãng",

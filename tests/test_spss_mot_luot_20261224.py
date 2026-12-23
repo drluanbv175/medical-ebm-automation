@@ -7,6 +7,7 @@ lượt chạy bị dừng hẳn.
 """
 from __future__ import annotations
 
+import ast
 import os
 import subprocess
 import sys
@@ -26,6 +27,7 @@ def khoa_rieng(tmp_path, monkeypatch):
     """Khoá riêng của phép thử — không chờ lượt SPSS thật của người khác trên máy."""
     p = tmp_path / "luot.khoa"
     monkeypatch.setattr(C, "tep_khoa_luot_spss", lambda: p)
+    monkeypatch.setenv("EBM_SPSS_PYTHON", sys.executable)  # trình thông dịch này đóng vai Python của SPSS
     return p
 
 
@@ -78,6 +80,41 @@ def test_cho_qua_han_thi_bao_loi_va_khong_chay(khoa_rieng, tmp_path, monkeypatch
     with that():
         ma, out, err = C.chay_spss(Path(sys.executable), [], thu_muc=tmp_path)
     assert ma == 1 and out == "" and "chưa tới lượt" in err
+
+
+def test_ban_dong_vai_khong_phai_spss_thi_khong_xep_hang(khoa_rieng, tmp_path, monkeypatch):
+    """Phép thử thay SPSS bằng một tệp giả từng chờ khoá của lượt SPSS thật đang chạy rồi báo đỏ vì quá giờ."""
+    monkeypatch.setenv("EBM_SPSS_PYTHON", str(tmp_path / "khong-co"))
+    monkeypatch.setattr(C, "_chay_lenh", lambda lenh, **k: (0, lenh[1], ""))
+    with C.mot_luot_spss() as dau:
+        assert dau is True
+        t0 = time.monotonic()
+        assert C.chay_spss(Path(sys.executable), [], thu_muc=tmp_path) == (0, "-I", "")
+        assert time.monotonic() - t0 < 1
+
+
+def _goi_spss_ngoai_cua(nguon: str) -> list[int]:
+    """Dòng gọi `subprocess.*` có dùng `tim_spss()` hoặc tên biến gán từ nó — SPSS chạy ngoài khoá từng lượt."""
+    cay = ast.parse(nguon)
+
+    def co_tim(nut: ast.AST) -> bool:
+        return any(isinstance(x, ast.Call) and getattr(x.func, "attr", getattr(x.func, "id", "")) == "tim_spss"
+                   for x in ast.walk(nut))
+
+    ten = {t.id for x in ast.walk(cay) if isinstance(x, ast.Assign) and co_tim(x.value)
+           for t in x.targets if isinstance(t, ast.Name)}
+    return [x.lineno for x in ast.walk(cay) if isinstance(x, ast.Call) and isinstance(x.func, ast.Attribute)
+            and getattr(x.func.value, "id", "") == "subprocess"
+            and (co_tim(x) or ten & {n.id for n in ast.walk(x) if isinstance(n, ast.Name)})]
+
+
+def test_khong_cong_cu_nao_goi_spss_ngoai_khoa():
+    """24/12/2026: bộ giả lập ghi tệp .sav bằng một lệnh `subprocess` riêng nên chạy chồng lên lượt đang giữ khoá."""
+    xau = "py = S.tim_spss()\nsubprocess.run([str(py), 'x'])\nsubprocess.run([str(S.tim_spss())])\n"
+    assert _goi_spss_ngoai_cua(xau) == [2, 3]
+    sai = {p.name: d for p in sorted((ROOT / "tools").glob("*.py"))
+           if "tim_spss" in (chu := p.read_text(encoding="utf-8")) and (d := _goi_spss_ngoai_cua(chu))}
+    assert sai == {}
 
 
 @pytest.mark.skipif(os.name == "nt", reason="Windows dùng thư mục tạm của người dùng")

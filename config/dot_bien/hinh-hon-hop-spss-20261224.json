@@ -114,6 +114,22 @@
       "test": "tests/test_spss_mot_luot_20261224.py::test_chay_spss_giu_khoa_suot_luot_chay"
     },
     {
+      "ma": "SPS-GIA",
+      "chot": "[Hình, bài hỗn hợp, SPSS 24/12] bản đóng vai SPSS phải chờ khoá của lượt SPSS thật",
+      "tep": "tools/cau_noi_spss.py",
+      "cu": "    if Path(py) not in ung_vien_python_spss():",
+      "moi": "    if False:",
+      "test": "tests/test_spss_mot_luot_20261224.py::test_ban_dong_vai_khong_phai_spss_thi_khong_xep_hang"
+    },
+    {
+      "ma": "SPS-CUA",
+      "chot": "[Hình, bài hỗn hợp, SPSS 24/12] công cụ gọi SPSS ngoài khoá từng lượt",
+      "tep": "tools/gia_lap_tron_vong.py",
+      "cu": "            ma, out, err = SP.chay_python_spss(SP.tim_spss(), [str(tam / \"nhap.py\"), str(tam / \"mau.sav\"),",
+      "moi": "            ma, out, err = subprocess.run(SP.tim_spss(), [str(tam / \"nhap.py\"), str(tam / \"mau.sav\"),",
+      "test": "tests/test_spss_mot_luot_20261224.py::test_khong_cong_cu_nao_goi_spss_ngoai_khoa"
+    },
+    {
       "ma": "SPS-SOT",
       "chot": "[Hình, bài hỗn hợp, SPSS 24/12] lõi SPSS treo sống sang lượt sau",
       "tep": "tools/cau_noi_spss.py",
@@ -128,6 +144,38 @@
       "cu": "co[\"du_bao_song_con\"] = bool(",
       "moi": "co[\"du_bao_song_con\"] = False and bool(",
       "test": "tests/test_ngoai_pham_vi_g6_20261206.py::test_do_dung_tung_phuong_phap"
+    },
+    {
+      "ma": "BLG-THI-DIEM",
+      "chot": "[Bàn luận giả lập, bệnh đích 24/12] lời bàn luận mẫu mất một mục CONSORT Pilot",
+      "tep": "tools/gia_lap_bien_the_kho.py",
+      "cu": "áp dụng lại được cho thử nghiệm xác định",
+      "moi": "dùng cho thử nghiệm sau",
+      "test": "tests/test_ban_luan_gia_lap_du_muc_20261224.py::test_moi_kich_ban_du_muc_chuan_o_ban_luan_va_ket_luan"
+    },
+    {
+      "ma": "BLG-CAI-TIEN",
+      "chot": "[Bàn luận giả lập, bệnh đích 24/12] lời bàn luận mẫu mất một mục SQUIRE",
+      "tep": "tools/gia_lap_bien_the_kho.py",
+      "cu": "Can thiệp cải tiến đi cùng thay đổi của tỷ lệ kiểm soát ngay từ\"",
+      "moi": "Tỷ lệ kiểm soát khác đi ngay từ\"",
+      "test": "tests/test_ban_luan_gia_lap_du_muc_20261224.py::test_moi_kich_ban_du_muc_chuan_o_ban_luan_va_ket_luan"
+    },
+    {
+      "ma": "CDN-BENH-DICH",
+      "chot": "[Bàn luận giả lập, bệnh đích 24/12] bài chẩn đoán hỏi lại bệnh đích ở mục kết cục",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "                + ([] if design_code == \"diagnostic\" else [",
+      "moi": "                + ([] if design_code == \"\" else [",
+      "test": "tests/test_bai_dinh_tinh_gop_chan_doan_nhu_phan_bien_20261224.py::test_benh_dich_neu_mot_lan_o_muc_xet_nghiem"
+    },
+    {
+      "ma": "CDN-CAN",
+      "chot": "[Bàn luận giả lập, bệnh đích 24/12] bài chẩn đoán vắng bệnh đích mà không hỏi",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "    if design_code == \"diagnostic\" and not _gia_tri_chot(g1.get(\"target_condition\")):",
+      "moi": "    if False:",
+      "test": "tests/test_bai_dinh_tinh_gop_chan_doan_nhu_phan_bien_20261224.py::test_benh_dich_neu_mot_lan_o_muc_xet_nghiem"
     }
   ]
 }
