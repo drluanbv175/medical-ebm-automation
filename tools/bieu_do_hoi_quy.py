@@ -85,6 +85,10 @@ def doc_bang_uoc_luong(dong: Sequence[Dict[str, str]], do: str) -> Dict[str, Any
     return {"bien": bien, "mo_hinh": mo_hinh}
 
 
+#: phần bề ngang hình mà các ô vẽ chiếm được: lề mặc định của matplotlib (0,125–0,9) trừ khe hở giữa ba ô
+_PHAN_KHUNG = 0.76
+
+
 def ve_forest_uoc_luong(dong, do: str, dich: Path, ngon_ngu: str = "vi", nhom_nho: bool = False,
                         tieu_de: str = "", ten_cot: str = "") -> Dict[str, Any]:
     from bieu_do_gop import _gioi_han_truc, _truc_log  # noqa: PLC0415
@@ -115,6 +119,11 @@ def ve_forest_uoc_luong(dong, do: str, dich: Path, ngon_ngu: str = "vi", nhom_nh
     dai = max(len(dg) for c in chu_hang for dg in c.split("\n"))
     # 24/12/2026: trần 3,8 inch cắt mất chữ của nhãn 52 ký tự in đậm; nhãn đã ngắt dòng nên trần theo đúng độ dài đó
     rong_trai = min(4.7, 0.075 * dai + 0.7 + (0.4 if nhom_nho else 0))
+    # máy không có Times New Roman (Linux, máy GitHub) vẽ bằng phông thay thế rộng hơn ⇒ đo bề rộng chữ thật; cột chỉ
+    # nới khi chữ không vừa, nên hình trên máy có Times New Roman giữ nguyên
+    rong_that = max(BC.rong_chu_inch(c, dam=loai == "bien") / (1.0 if loai == "bien" else 0.95)
+                    for c, (loai, _v) in zip(chu_hang, hang))
+    rong_trai = max(rong_trai, (rong_that + (0.4 if nhom_nho else 0)) / _PHAN_KHUNG)
     fig = plt.figure(figsize=(rong_trai + 3.2 + rong_chu, 0.26 * (n + 2) + 0.7))
     gs = fig.add_gridspec(1, 3, width_ratios=[rong_trai, 3.2, rong_chu], wspace=0.03)
     ax_t, ax, ax_p = fig.add_subplot(gs[0]), fig.add_subplot(gs[1]), fig.add_subplot(gs[2])

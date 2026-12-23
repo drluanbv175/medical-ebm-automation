@@ -1,0 +1,22 @@
+{
+ "ma": "TD-20261223-v2-82",
+ "phien_ban": 2,
+ "luc": "2026-12-23T22:13:52Z",
+ "ly_do": "Đo 166 đột biến của nhánh: thêm phép thử khoảng số trùng số tài liệu đang dẫn (DPB-DANH-SO), phép thử bản đóng vai SPSS đỏ ngay thay vì treo tới hết hạn chờ (SPS-GIA)",
+ "tep": [
+  "tests/test_doc_bai_nhu_phan_bien_20261224.py",
+  "tests/test_spss_mot_luot_20261224.py",
+  "config/dot_bien/doc-bai-nhu-phan-bien-20261224.json"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "3ff2a2ae"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

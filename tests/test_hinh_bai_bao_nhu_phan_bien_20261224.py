@@ -135,7 +135,17 @@ def test_so_gon_bo_so_0_thua():
 
 
 # ───────────────────────────── Forest ước lượng, spline ─────────────────────────────
-def test_ten_phan_tich_dai_khong_bi_cat_va_khong_lan_sang_khung_hinh(hinh, tmp_path):
+@pytest.mark.parametrize("phong", ["", "DejaVu Serif"])  # DejaVu Serif: máy không có Times New Roman (Linux, GitHub)
+def test_ten_phan_tich_dai_khong_bi_cat_va_khong_lan_sang_khung_hinh(hinh, tmp_path, monkeypatch, phong):
+    if phong:
+        chuan = BC.plt_chuan
+
+        def _thay_phong():
+            plt = chuan()
+            plt.rcParams.update({"font.family": [phong], "font.serif": [phong]})
+            return plt
+
+        monkeypatch.setattr(BC, "plt_chuan", _thay_phong)
     dai = "Phân tích theo đúng đề cương trong nhóm người dùng đủ thuốc và tái khám đúng hẹn ở tháng thứ sáu"
     bang = [{"bien": dai, "muc": "Phân tích chính", "mo_hinh": "Hiệu chỉnh (SAP)", "uoc_luong": "1.4",
              "duoi": "1.1", "tren": "1.8", "p": "0.01"},

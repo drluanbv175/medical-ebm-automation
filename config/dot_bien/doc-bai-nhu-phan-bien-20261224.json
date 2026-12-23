@@ -71,7 +71,7 @@
       "tep": "tools/ban_nop_g7.py",
       "cu": "        if CTD.la_khoang_so(m.string[:m.start()], m[1]):",
       "moi": "        if CTD.la_khoang_so(\"\", \"\"):",
-      "test": "tests/test_doc_bai_nhu_phan_bien_20261224.py::test_ban_nop_khong_doi_khoang_tu_phan_vi_thanh_trich_dan"
+      "test": "tests/test_doc_bai_nhu_phan_bien_20261224.py::test_khoang_so_trung_so_tai_lieu_dang_dan_van_giu_nguyen"
     },
     {
       "ma": "DPB-THU-TU",

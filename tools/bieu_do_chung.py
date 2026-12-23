@@ -143,6 +143,17 @@ def plt_chuan():
     return plt
 
 
+def rong_chu_inch(chu: str, dam: bool = False, co: Optional[float] = None) -> float:
+    """Bề ngang (inch) của khối chữ (nhiều dòng: dòng dài nhất) theo ĐÚNG phông đang dùng trên máy."""
+    from matplotlib.backends.backend_agg import FigureCanvasAgg  # noqa: PLC0415
+    from matplotlib.figure import Figure  # noqa: PLC0415
+
+    fig = Figure(dpi=100)
+    FigureCanvasAgg(fig)
+    t = fig.text(0, 0, chu, weight="bold" if dam else "normal", **({"fontsize": co} if co else {}))
+    return float(t.get_window_extent(fig.canvas.get_renderer()).width) / 100
+
+
 def dinh_dang_truc(ax, ngon_ngu: str = "vi", truc: str = "xy", nd: Optional[int] = None) -> None:
     """Nhãn vạch trục theo ngôn ngữ (dấu phẩy thập phân cho vi). `nd` None ⇒ số chữ số tự gọn (bỏ số 0 thừa)."""
     from matplotlib.ticker import FuncFormatter  # noqa: PLC0415
