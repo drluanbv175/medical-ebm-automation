@@ -255,6 +255,17 @@ STANDARDS_BASIS = (
         "scope": "NTC-G10-4: bảo vệ dữ liệu cá nhân trong gói phát hành",
         "url": "https://vanban.chinhphu.vn/?classid=1&docid=214590&pageid=27160&typegroup=",
     },
+    # 23/12/2026 — khi gói phát hành có bộ dữ liệu; chỉ khai cơ sở chuẩn, không thêm tiêu chí cổng
+    {
+        "standard": "Luật Dữ liệu số 60/2024/QH15",
+        "scope": "Dữ liệu công khai phản ánh đúng dữ liệu gốc — Luật Dữ liệu số 60/2024/QH15, Điều 21 khoản 1",
+        "url": "https://congbao.chinhphu.vn/van-ban/van-ban-hop-nhat-so-42-vbhn-vpqh-469127.htm",
+    },
+    {
+        "standard": "Nghị định 165/2025/NĐ-CP",
+        "scope": "Đánh giá tác động trước khi công khai dữ liệu — Nghị định 165/2025/NĐ-CP, Điều 17 khoản 6",
+        "url": "https://vanban.chinhphu.vn/?pageid=27160&docid=214331",
+    },
     {
         "standard": "TOP Guidelines 2025 (Transparency and Openness Promotion)",
         "scope": "NTC-G10-2/5: khớp đề cương–báo cáo, tái lập được",

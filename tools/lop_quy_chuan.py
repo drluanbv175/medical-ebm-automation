@@ -131,9 +131,15 @@ TIEN_TO_VN: Dict[str, re.Pattern] = {
     "LUAT-54-2026": re.compile(r"Luật\s*(?:số\s*)?54/2026(?:/QH16)?"),
     "ND-330-2026": re.compile(r"(?:Nghị định|NĐ)\s*(?:số\s*)?330/2026(?:/NĐ-CP)?"),
     "ND-363-2026": re.compile(r"(?:Nghị định|NĐ)\s*(?:số\s*)?363/2026(?:/NĐ-CP)?"),
+    "LUAT-60-2024": re.compile(r"Luật\s*(?:Dữ liệu\s*)?(?:số\s*)?60/2024(?:/QH15)?"),
+    "LUAT-116-2025": re.compile(r"Luật\s*(?:An ninh mạng\s*)?(?:số\s*)?116/2025(?:/QH15)?"),
+    "LUAT-39-2026": re.compile(r"Luật\s*(?:An ninh dữ liệu\s*)?(?:số\s*)?39/2026(?:/QH16)?"),
+    "ND-165-2025": re.compile(r"(?:Nghị định|NĐ)\s*(?:số\s*)?165/2025(?:/NĐ-CP)?"),
+    "QD-20-2025": re.compile(r"(?:Quyết định|QĐ)\s*(?:số\s*)?20/2025(?:/QĐ-TTg)?"),
+    "TT-230-2026-BQP": re.compile(r"(?:TT|Thông tư)\s*(?:số\s*)?230/2026(?:/TT-BQP)?"),
 }
-_VB_KHAC = (r"(?:Thông tư|TT|Luật(?:\s*Khám bệnh,?\s*chữa bệnh)?|Nghị định|NĐ|Quyết định|QĐ)\s*(?:số\s*)?"
-            r"\d+/\d{4}")
+_VB_KHAC = (r"(?:Thông tư|TT|Luật(?:\s*Khám bệnh,?\s*chữa bệnh)?|Luật\s*(?:Dữ liệu|An ninh mạng|"
+            r"An ninh dữ liệu)|Nghị định|NĐ|Quyết định|QĐ)\s*(?:số\s*)?\d+/\d{4}")
 # Khoảng từ tiền tố tới điều khoản đầu tiên: ≤ 40 ký tự (được qua MỘT chỗ xuống dòng của docstring/chuỗi dài — tiền
 # tố cuối dòng, điều khoản đầu dòng sau), không vượt qua tiền tố của văn bản KHÁC.
 _KHE_DAU = re.compile(r"(?:(?!" + _VB_KHAC + r")[^\n]){0,40}?(?:\n\s*)?(?=Điều\s*\d|Phụ lục\s*[IVXLC])")

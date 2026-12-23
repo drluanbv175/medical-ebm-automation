@@ -249,7 +249,11 @@ NHẬT KÝ TRUY VẤN (QUERY LOG):
 
 ### TÀI LIỆU 4 — KHỬ ĐỊNH DANH
 ```
-QUY TRÌNH KHỬ ĐỊNH DANH (theo Luật 91/2025/QH15; hành vi bị phạt: NĐ 330/2026/NĐ-CP Điều 51, 54; dữ liệu đã khử nhận dạng: NĐ 363/2026/NĐ-CP)
+QUY TRÌNH KHỬ ĐỊNH DANH (theo Luật 91/2025/QH15; hành vi bị phạt: NĐ 330/2026/NĐ-CP Điều 51, 54; dữ liệu đã khử nhận dạng: Luật Dữ liệu 60/2024/QH15, hành vi bị phạt ở NĐ 363/2026/NĐ-CP)
+
+PHÂN LOẠI DỮ LIỆU (Luật Dữ liệu 60/2024/QH15, Điều 13): ghi kết quả đơn vị chủ quản dữ liệu xếp tập dữ liệu của đề tài là cốt lõi, quan trọng hay dữ liệu khác, đối chiếu QĐ 20/2025/QĐ-TTg. Có biến quân nhân, cán bộ, công chức, viên chức thì nêu riêng Mục I khoản 15 để đơn vị bảo mật và pháp chế kết luận trước khi thu thập; agent không tự phân loại
+
+ĐƠN VỊ QUÂN ĐỘI, đề tài còn chạy từ 01/02/2027 (Thông tư 230/2026/TT-BQP, chỉ khi đơn vị bảo mật và pháp chế xác nhận dữ liệu thuộc phạm vi): báo vi phạm trong 48 giờ (Điều 12), chỉnh sửa trong 05 ngày làm việc (Điều 7), kiểm tra ít nhất mỗi năm một lần (Điều 13), giám sát khử nhận dạng (Điều 8), có quyết định của người đứng đầu đơn vị quản lý dữ liệu trước khi đưa vào hệ thống trí tuệ nhân tạo (Điều 14)
 
 CAM KẾT BẮT BUỘC GHI: không tái nhận dạng dữ liệu đã khử nhận dạng · thông báo cơ quan chuyên trách trong 72 giờ khi có vi phạm dữ liệu · nhật ký truy cập được kiểm tra định kỳ (nêu chu kỳ và người kiểm tra) · mỗi người một tài khoản, không dùng chung; không xoá, sửa nhật ký (NĐ 363/2026/NĐ-CP Điều 12); riêng người tham gia rút dữ liệu thì chỉ làm bằng lệnh `rut-phieu`: xoá giá trị của phiếu, giữ người, thời điểm, hành động và số biên bản, pháp chế xác nhận cách làm trước khi thu thập · có biên bản bàn giao, sao chép và huỷ dữ liệu (Điều 21)
 

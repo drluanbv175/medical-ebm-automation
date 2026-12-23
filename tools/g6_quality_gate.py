@@ -200,6 +200,12 @@ STANDARDS_BASIS = (
                  "quả phân tích bị xử phạt — Nghị định 363/2026/NĐ-CP, Điều 14 khoản 1 điểm a, c; khoản 3 điểm c",
         "url": "https://congbao.chinhphu.vn/van-ban/nghi-dinh-so-363-2026-nd-cp-470550.htm",
     },
+    {
+        # 23/12/2026 — nghĩa vụ gốc của mục trên; chỉ khai cơ sở chuẩn
+        "standard": "Luật Dữ liệu số 60/2024/QH15",
+        "scope": "Chỉ phân tích dữ liệu được phép truy cập, sử dụng — Luật Dữ liệu số 60/2024/QH15, Điều 19 khoản 2",
+        "url": "https://congbao.chinhphu.vn/van-ban/van-ban-hop-nhat-so-42-vbhn-vpqh-469127.htm",
+    },
 )
 _KHONG_AP_DUNG = HD.KHONG_AP_DUNG_RE
 # 18/11/2026 — bước ngẫu nhiên / kiểm định thống kê trong script (R hoặc Python): có một trong hai thì «không áp dụng»
