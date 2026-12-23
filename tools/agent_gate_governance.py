@@ -34,6 +34,7 @@ EXPECTED_CLINICAL_AGENTS = frozenset({
     "chan-doan-xac-suat",
     "dau-man-tinh",
     "dien-giai-can-lam-sang",
+    "dieu-phoi-chung-cu",
     "dieu-phoi-lam-sang",
     "du-phong-tam-soat",
     "ke-don-an-toan",

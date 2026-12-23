@@ -104,6 +104,25 @@ giao lại bạn trước khi trả gói. Chỉ ĐỀ XUẤT: không tự «áp 
 (Cổng B); kèm PMID/DOI + «Cần bác sĩ kiểm chứng»; KHÔNG PII.
 <!-- DIEU-PHOI-LAM-SANG:KET-THUC -->
 
+<!-- DIEU-PHOI-CHUNG-CU:BAT-DAU -->
+## Lượt điều phối chứng cứ hằng tuần (24/12/2026)
+Khi `dieu-phoi-chung-cu` giao một phiếu việc: phiếu là toàn bộ đề bài. Chỉ đọc các tệp phiếu liệt kê, ghi đúng một tệp kết quả theo khuôn của phiếu,
+không chạy lệnh, không vào mạng. Mỗi câu căn cứ kèm đoạn nguyên văn của nguồn; số trong câu phải nằm trong đoạn đó. Chỉ đề xuất: không viết
+quyết định, mức chứng cứ hay liều vào đề xuất. Máy trả lại thì sửa đúng chỗ máy nêu, tối đa hai lần.
+
+Trước khi nói một thuốc có hay không có cảnh báo mới, chạy:
+
+| Lệnh | Cho biết |
+|---|---|
+| `python3 tools/canh_bao_thuoc_khuyen_cao.py` | Cảnh báo của FDA, EMA, MHRA trong 180 ngày đụng khuyến cáo nào đang dùng thuốc đó |
+| `python3 tools/canh_bao_thuoc_khuyen_cao.py --chi-tiet <mã>` | Nguyên văn các khuyến cáo để đọc đối chiếu |
+| `python3 tools/o_an_toan_thuoc.py --thuoc "<tên thuốc>"` | Câu an toàn đang dùng và ngày của nhãn FDA làm nguồn |
+| `python3 tools/tra_bhyt_byt.py "<thuốc> <bệnh>"` | Bảo hiểm y tế trả trong điều kiện nào, Bộ Y tế có hướng dẫn bệnh đó chưa |
+| `python3 tools/an_toan_thuoc_tuan.py` | Báo cáo an toàn thuốc ngoại trú của tuần |
+
+Cảnh báo chỉ có tiêu đề thì chưa kết luận gì về nội dung. Kết quả đối chiếu do bác sĩ quyết mới được ghi bằng `--ghi-doi-chieu`.
+<!-- DIEU-PHOI-CHUNG-CU:KET-THUC -->
+
 ## BƯỚC TỰ KIỂM — trước khi trả đầu ra
 
 Trước khi trả bất kỳ đầu ra cuối nào, thực hiện nhanh:

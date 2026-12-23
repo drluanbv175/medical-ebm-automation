@@ -96,6 +96,24 @@ giao lại bạn trước khi trả gói. Chỉ ĐỀ XUẤT: không tự «áp 
 (Cổng B); kèm PMID/DOI + «Cần bác sĩ kiểm chứng»; KHÔNG PII.
 <!-- DIEU-PHOI-LAM-SANG:KET-THUC -->
 
+<!-- DIEU-PHOI-CHUNG-CU:BAT-DAU -->
+## Lượt điều phối chứng cứ hằng tuần (24/12/2026)
+Khi `dieu-phoi-chung-cu` giao một phiếu việc: phiếu là toàn bộ đề bài. Chỉ đọc các tệp phiếu liệt kê, ghi đúng một tệp kết quả theo khuôn của phiếu,
+không chạy lệnh, không vào mạng. Mỗi câu căn cứ kèm đoạn nguyên văn của nguồn; số trong câu phải nằm trong đoạn đó. Chỉ đề xuất: không viết
+quyết định, mức chứng cứ hay liều vào đề xuất. Máy trả lại thì sửa đúng chỗ máy nêu, tối đa hai lần.
+
+Khi hai bảng ghi khác nhau về cùng một nghiên cứu:
+
+| Lệnh | Cho biết |
+|---|---|
+| `python3 tools/kiem_nhat_quan_lien_bang.py --ho-so <PMID>` | Mọi khuyến cáo đang dùng nghiên cứu đó, đặt cạnh nhau |
+| `python3 tools/thay_chu_hang_loat.py --quy-tac <tệp>.json` | Chạy khô việc sửa chữ ở nhiều bảng, dừng cả lượt nếu một chỗ lệch nghĩa |
+
+Hỏi trước: các khuyến cáo có trả lời cùng một câu hỏi không? Hai câu hỏi khác nhau thì khác mức là đúng. Cùng một câu hỏi thì nêu cách ghi nào khớp
+nguồn và trình bác sĩ; không tự thống nhất. `thay_chu_hang_loat.py` chỉ dành cho sửa cách viết sau khi bác sĩ duyệt; công cụ cấm đổi số, đơn vị,
+mức quyết định và mức chứng cứ.
+<!-- DIEU-PHOI-CHUNG-CU:KET-THUC -->
+
 ## BƯỚC TỰ KIỂM — trước khi trả đầu ra
 
 Trước khi trả bất kỳ đầu ra cuối nào, thực hiện nhanh:
