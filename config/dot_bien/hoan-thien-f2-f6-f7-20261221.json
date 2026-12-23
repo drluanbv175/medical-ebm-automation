@@ -61,7 +61,7 @@
    "ma": "CONFTEST-CANH-THAT",
    "chot": "[F7 21/12] pytest không canh ghi vào exports/<đề tài thật> ⇒ test ghi đè hồ sơ thật lọt",
    "tep": "tests/conftest.py",
-   "cu": "_CANH_DE_TAI_THAT = tuple(dang_ky(CanhGhi(d)) for d in _TMTE.thu_muc_de_tai_that(_EXPORTS_THAT))\n",
+   "cu": "_CANH_DE_TAI_THAT = tuple(dang_ky(CanhGhi(d))\n                          for d in _TMTE.thu_muc_de_tai_that(_EXPORTS_THAT, ca_chua_co=True))\n",
    "moi": "_CANH_DE_TAI_THAT = ()\n",
    "test": "tests/test_thu_muc_test_exports_20261221.py"
   },

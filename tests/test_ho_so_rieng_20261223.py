@@ -130,8 +130,14 @@ def test_may_khong_co_kho_rieng_la_khong_do_duoc(cay, monkeypatch, tmp_path):
     monkeypatch.setenv(HSR.BIEN_KHO, str(tmp_path / "khong-co"))
     assert HSR.kho() is None and HSR.kiem(cay.cay) == 2 and HSR.lay(cay.cay) == 2
     assert HSR.chup("x", [], [], True, cay.cay) == 2
+    # máy có kho thật ở vị trí mặc định: dưới pytest vẫn không bao giờ rơi về kho đó
+    mac_dinh = tmp_path / "kho-that.git"
+    _ghi(mac_dinh / "HEAD", "ref: refs/heads/main\n")
+    monkeypatch.setattr(HSR, "KHO_MAC_DINH", mac_dinh)
     monkeypatch.delenv(HSR.BIEN_KHO)
-    assert HSR.kho() is None  # dưới pytest không bao giờ rơi về kho thật ở ~/.ebm-git
+    assert HSR.kho() is None
+    monkeypatch.delenv("PYTEST_CURRENT_TEST")
+    assert HSR.kho() == mac_dinh
 
 
 def test_lay_chi_ghi_tep_thieu_khong_ghi_de(cay, tmp_path):

@@ -197,13 +197,24 @@ def test_conftest_bao_thu_muc_test_moi_so_voi_dau_phien(tmp_path, monkeypatch):
     assert C.thu_muc_test_moi() == ["PYTEST-MOI"]
 
 
-def test_conftest_canh_ghi_moi_de_tai_that_dang_co():
+def test_thu_muc_de_tai_that_ca_chua_co(tmp_path):
+    goc = _goc(tmp_path)
+    co = _de_tai(goc, "DE-TAI-THAT-A")  # khác hoa thường với tên đã khai: vẫn là đề tài đó, không thêm bản thứ hai
+    ds = TMTE.thu_muc_de_tai_that(goc / "exports", goc, ca_chua_co=True)
+    assert co in ds and {TMTE._chuan(d.name) for d in ds} == set(TMTE.de_tai_that(goc)) and len(ds) > 1
+    assert len(ds) == len(TMTE.de_tai_that(goc))
+    assert TMTE.thu_muc_de_tai_that(goc / "exports", goc) == [co]
+    assert TMTE.thu_muc_de_tai_that(goc / "khong-co", goc) == []
+
+
+@pytest.mark.parametrize("ma", ["hai-long-benh-nhan-C1a-BVQY175", "btm-dtd2-ngoai-tru-BVQY175"])
+def test_conftest_canh_ghi_moi_de_tai_that_da_khai(ma):
+    """Canh cả khi cây không có hồ sơ (CI): phép thử tạo ra thư mục đó thì ở máy bác sĩ là ghi đè hồ sơ thật."""
     from tests import conftest as C
 
-    goc_canh = sorted(c.goc.name for c in C._CANH_DE_TAI_THAT)
-    co_that = sorted(d.name for d in TMTE.thu_muc_de_tai_that(ROOT / "exports"))
-    assert goc_canh == co_that
-    assert all(c in C.cac_canh() for c in C._CANH_DE_TAI_THAT)
+    canh = [c for c in C._CANH_DE_TAI_THAT if c.goc.name == ma]
+    assert len(canh) == 1 and canh[0] in C.cac_canh()
+    assert canh[0].tuong_doi(ROOT / "exports" / ma / "study_meta.json") == "study_meta.json"
 
 
 def _unlink_kieu_windows(monkeypatch):
