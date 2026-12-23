@@ -1,0 +1,21 @@
+{
+ "ma": "TD-20261223-v2-64",
+ "phien_ban": 2,
+ "luc": "2026-12-23T11:39:18Z",
+ "ly_do": "Phép thử mô hình dự báo khớp hỏng không phụ thuộc hệ điều hành (đột biến HB-DU-BAO-TACH sống sót trên CI Linux)",
+ "tep": [
+  "tests/test_hiep_bien_nhieu_muc_dac_thu_20261223.py",
+  "config/dot_bien/hiep-bien-dac-thu-20261223.json"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "b1d01843558912d1a281bd105b5adaa390fcb10c"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

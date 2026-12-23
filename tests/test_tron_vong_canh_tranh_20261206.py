@@ -291,6 +291,22 @@ def test_hinh_cif_cung_quan_the_va_so_voi_g6(tmp_path):
     assert abs(nhom0["tai_moc"][0]["cif_1"] - g6["cif"]["nhom"]["0"][0]["quan_tam"]["uoc"]) < 1e-9
 
 
+def test_hinh_cif_khong_hiep_bien_van_bo_nguoi_thieu_nhom(tmp_path):
+    # 23/12/2026: lượt thô không đi qua chỗ mở biến phân loại, nên hình phải tự bỏ người thiếu biến nhóm
+    import pandas as pd
+
+    hang = _hang_mo_phong()
+    for r in hang[:5]:
+        r["ppi"] = None
+    df = pd.DataFrame(hang)
+    pt = {"id": "DN1", "vai": "do_nhay", "tham_so": {"loai_dac_thu": "canh_tranh", "thoi_gian": "tg", "su_kien": "sk",
+                                                      "nhom": "ppi", "covariates": [], "moc_cif": [12, 24]}}
+    thu_muc = tmp_path / "bieu-bang"
+    thu_muc.mkdir()
+    ra = HG6.hinh_cua_phan_tich("X", pt, thu_muc, lambda s, c, loc: df[list(dict.fromkeys(c))])
+    assert [h["loai"] for h in ra] == ["cif"] and "n = 395" in ra[0]["mo_ta"]
+
+
 # ─────────────────────────────────────────────── (7) K8 đề cương ──────────────────────────────────────────────────
 @pytest.mark.parametrize("dong", ["Giả thuyết không (H0): hazard dưới phân phối bằng nhau giữa hai nhóm (SHR = 1).",
                                   "Không khác biệt (IRR = 1).", "tỷ số csHR = 1 theo nguyên nhân"])

@@ -71,6 +71,9 @@ SAP tốt định trước **khi nào** một mô hình được chạy, biến 
 | `quy_tac_epv.giu_trong_mo_hinh_gan` | biến rời mô hình phân tích có ở lại mô hình gán không | `true` ⇒ biến rời ở bước EPV hoặc `bo_sau_chon` thành biến phụ trợ |
 | `quy_tac_cum.kieu = "luon_theo_cum"` | sai số chuẩn theo cụm bất kể số cụm | dùng cho `poisson_pr`; dưới 2 cụm thì không báo KTC |
 | `quy_tac_cum.thieu_ma`, `g_toi_thieu_dien_giai`, `ty_le_lon_nhat`, `bien_gan_cum` | người thiếu mã cụm; khi nào KTC phải diễn giải dè dặt; biến gắn với cụm | mỗi người thiếu mã là một cụm riêng; in cảnh báo kèm kết quả |
+| `cau_hinh.tham_chieu` `{biến: mã}` (`don_bien` và sáu loại mô hình R) | nhóm tham chiếu của biến phân loại | đưa đúng nhóm đó làm tham chiếu, tên các mức khác giữ mã gốc; mã không có người ⇒ dừng. Biến mã 1 = Có, 2 = Không **phải** khai: không khai thì tỷ số là «Không» so với «Có» và `kiem` báo lỗi |
+| `cau_hinh.quy_tac_cum = {"thieu_ma": "cum_rieng"}` (cùng các loại trên) | người thiếu mã cụm có được giữ không | mỗi người là một cụm riêng, không đếm vào ngưỡng ít cụm; không khai ⇒ mô hình loại họ và ghi số người bị loại |
+| `thu_tu` với `bien_the = "trong_cum"` | độ nhạy tách phơi nhiễm thành phần trong cụm (người của cùng bác sĩ, cùng phòng khám) và phần giữa các cụm | trừ trung bình cụm tính trên đúng người vào mô hình; báo tỷ số của từng phần và phép so hai phần. Phơi nhiễm không thay đổi bên trong cụm nào ⇒ dừng |
 | `n_imputations_theo_thieu` | số bộ gán tăng theo tỷ lệ người thiếu dữ liệu | m = giá trị lớn hơn giữa `n_imputations` và phần trăm người thiếu, tính trên tập người của từng phân tích |
 | `dich_mnar` `{cot, luong, toi_thieu}` | độ nhạy dịch giá trị gán | cộng `luong` vào ô **được gán**, không dưới `toi_thieu`; ô đo thật giữ nguyên |
 | `nguong_do_lech` | biến liên tục «gần chuẩn» theo độ lệch, không theo kiểm định chuẩn | Bảng 1 báo trung bình ± SD khi trị tuyệt đối của độ lệch dưới mốc SAP, ngược lại trung vị [khoảng tứ phân vị]; chỉ dùng kèm `vars` |

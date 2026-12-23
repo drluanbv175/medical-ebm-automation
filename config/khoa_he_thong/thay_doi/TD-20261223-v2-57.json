@@ -1,0 +1,20 @@
+{
+ "ma": "TD-20261223-v2-57",
+ "phien_ban": 2,
+ "luc": "2026-12-23T10:09:57Z",
+ "ly_do": "Phép thử nhị thức âm nhận thêm tham số hiep_bien_phan_loai của bản vá TD-20261223-v2-54",
+ "tep": [
+  "tests/test_nhi_thuc_am_g6_20261206.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "60b599a0e047bdda03e6c23265a37b123252cfbc"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

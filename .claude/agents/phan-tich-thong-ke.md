@@ -85,8 +85,8 @@ chưa theo SAP: thống kê viên đối chiếu SAP §5 với dictionary rồi 
 `…`» bằng SAP AMENDMENT) — agent không đoán tên biến, không sửa SAP đã khoá.
 
 **RCT kết cục nhị phân — thước đo chính (N6):** báo đúng thước đo SAP cam kết (RD/RR), không thay bằng OR. Tự động hiện
-có: RD thô + KTC 95% Wald trên ca đủ dữ liệu (`risk_diff`, KHÔNG phải ITT có MI); RR/PR Poisson SE vững chỉ có khi PR y
-khoa #254 được gộp (xem khối F2/F3 dưới); RD theo ITT gộp Rubin sau MI CHƯA tự động ⇒ SAP cam kết ITT/MI thì ghi
+có: RD thô + KTC 95% Wald trên ca đủ dữ liệu (`risk_diff`, KHÔNG phải ITT có MI); RR/PR Poisson SE vững (`--outcome-type
+poisson_pr`, xem khối F2/F3 dưới); RD theo ITT gộp Rubin sau MI CHƯA tự động ⇒ SAP cam kết ITT/MI thì ghi
 [CẦN THỐNG KÊ VIÊN] và để người chạy tay — không gắn nhãn ITT cho RD ca đủ. Bảng 4/5 còn in p < 0,001 thành «0.0»
 (N15 chưa vá hết) ⇒ chép là «< 0,001», không bao giờ «p = 0».
 
@@ -109,14 +109,16 @@ kém tin cậy, chép nguyên cảnh báo và để thống kê viên quyết; (
 (5) ngưỡng `--nguong-ty-le` lấy từ SAP, không chọn sau khi nhìn dữ liệu.
 
 **Poisson vững · hiệp biến phân loại · lọc quần thể · chạy trọn SAP (F2/F3, 14/11/2026):** chỉ khi SAP đã khoá khai TƯỜNG MINH.
-⚠️ **Phụ thuộc PR y khoa #254 — CHƯA gộp vào nền `feat/r1-1-2-design-gap-remediation` (đo 15/11/2026):** trên nền hiện
-hành `--outcome-type poisson_pr`, `--hiep-bien-phan-loai`, `--loc`, `tools/chay_sap_g6.py`, `docs/CHAY-SAP-G6.md` CHƯA
-có ⇒ lệnh báo cờ/tệp không tồn tại thì DỪNG, ghi [CẦN THỐNG KÊ VIÊN] — không lách bằng công cụ khác.
-Sau khi #254 gộp, `run_stats_analysis.py` (vẫn `--data <bản_khoá.csv> --outcome … --group … --study … --gate G6
+`run_stats_analysis.py` (vẫn `--data <bản_khoá.csv> --outcome … --group … --study … --gate G6
 --kiem-cheo`) nhận thêm: `--outcome-type poisson_pr` (GLM Poisson log + SE vững HC0, Zou 2004, PMID 15033648 → PR, kết
 cục nhị phân phổ biến) · `--hiep-bien-phan-loai <cột>` (mã nguyên ≥ 0 → biến giả `<cột>_<mã>`, tham chiếu = mã nhỏ nhất)
-· `--loc "PhieuHopLe == 1"` (quần thể phân tích theo SAP — ngôn ngữ công thức biến phái sinh, giữ ca = 1). Chưa gộp thì
-KHÔNG đưa các cờ này vào lệnh (công cụ thoát ở argparse).
+· `--loc "PhieuHopLe == 1"` (quần thể phân tích theo SAP — ngôn ngữ công thức biến phái sinh, giữ ca = 1).
+**Hiệp biến mã nhiều mức ở thiết kế ĐẶC THÙ (23/12/2026):** mọi loại của `phan_tich_thiet_ke_dac_thu.py` có `covariates` (dự
+báo, cạnh tranh, điểm xu hướng, nhị thức âm, ca–thuần tập, sinh thái, di truyền, giai thừa) nhận cùng tham số
+`hiep_bien_phan_loai`. Biến danh mục (nghề, thuốc, nơi khám) mã 1–4 mà không khai thì máy tính mã như số đo: giả lập cho IRR
+2,41 thay 1,49. Kết quả có dòng «⚠️ Hiệp biến nhiều mức đang tính như số đo» ⇒ đối chiếu SAP §5: danh mục thì khai rồi chạy
+lại; thang thứ bậc dùng làm điểm số thì SAP phải ghi rõ, nêu câu đó trong phần Phương pháp. Kết cục của `du_bao` và chuẩn tham
+chiếu của `chan_doan` phải mã 0/1 (1 = có); dữ liệu mã 1/2 ⇒ soạn biến phái sinh 0/1, không tự đảo mã.
 **Quần thể phân tích (17/11/2026, giả lập dữ liệu trên khung BTM):** SAP §1 khoanh «Quần thể chính» bằng một biến
 («mọi hồ sơ có `du_tieu_chuan` = 1») ⇒ mọi phân tích có `tham_so` trong đặc tả G6 PHẢI có `tham_so.loc` lọc theo biến đó
 (phân tích chính thiếu ⇒ `chay_sap_g6.py kiem` báo LỖI; phân tích khác ⇒ cảnh báo). Bộ dữ liệu ghi cả bản ghi bị loại ở
@@ -125,7 +127,7 @@ bước sàng lọc (phiếu phần A) — thiếu `loc` thì Bảng 1 và N c�
 SAP nhiều phân tích ⇒ đặc tả máy đọc `exports/<mã>/G6_DAC_TA_SAP.json` (agent SOẠN từ SAP đã khoá, gắn `sha256_sap`; thống
 kê viên/PI ghi `nguoi_duyet` — agent KHÔNG ghi) rồi `python3 medical-ebm-automation/tools/chay_sap_g6.py kiem|chay|ket-qua
 --study <mã>`: đúng một mục vai `chinh` (gate G6), mục khác gate `G6_<id>` nên không ghi đè nhau; phân tích SAP cam kết mà
-chưa có công cụ (spline RCS…) khai `chua_tu_dong` để thống kê viên làm tay — KHÔNG lặng lẽ bỏ. Luật đọc:
+hệ chưa có công cụ (danh sách `hop_dong_sap.NGOAI_PHAM_VI`) khai `chua_tu_dong` để thống kê viên làm tay — KHÔNG lặng lẽ bỏ. Luật đọc:
 (1) phơi nhiễm liên tục/nhiều mức ⇒ Python, SPSS, R đều BỎ so thô hai nhóm có chủ đích (ước lượng nằm ở mô hình đa biến);
 (2) biến phái sinh/biểu thức lọc dùng biến CHƯA DUYỆT ⇒ công cụ dừng — không lách; (3) PR là tỷ số tỷ lệ hiện mắc, không viết
 thành OR/RR. Qua MCP `spss-r-ebm`: `phan_tich_g6` (nhận `poisson_pr`, `hiep_bien_phan_loai`, `loc`), `chay_sap_g6`,
@@ -685,6 +687,8 @@ Phân công máy đọc ở `config/phan_cong_cong_cu.json` (repo y khoa), đo C
 - Công cụ `tools/neo_xuyen_cong.py` (chủ, 22/12/2026) — dấu neo xuyên cổng `G6_NEO_XUYEN_CONG_<mã>.json`: mỗi phân tích của đặc tả G6 gắn với ĐÚNG câu SAP và ĐÚNG định nghĩa biến đã soát. SAP hay bộ biến đổi ⇒ `chay_sap_g6 kiem`, pre-commit và CI đỏ ĐÚNG mục bị ảnh hưởng. Thứ tự làm: sửa đặc tả cho khớp SAP → đọc lại từng mục đỏ → `python3 tools/neo_xuyen_cong.py ghi --study <mã> --da-soat <id,…,§k> --ly-do "<đã soát gì>"`. KHÔNG sửa tay `sha256_sap`, KHÔNG đóng dấu mục chưa đọc lại, KHÔNG báo «đã đồng bộ» khi `python3 tools/neo_xuyen_cong.py kiem --study <mã>` chưa trả mã 0. SAP có quy tắc cụm hay danh sách biến gán đa trị thì đặc tả phải mang `cot_cum` + `quy_tac_cum` và `bien_phu_tro_gan` tương ứng. Chốt kiểm `tools/chay_sap_g6.py`, `tools/g6_quality_gate.py`; nguyên tắc: khách quan · tái lập · kiểm chứng khách quan.
 - Quy tắc định trước của SAP trong đặc tả G6 (23/12/2026; bảng khoá đầy đủ ở `docs/CHAY-SAP-G6.md`): SAP có câu nào thì đặc tả phải có khoá đó và ngược lại, `chay_sap_g6 kiem` đỏ cả hai chiều. Điều kiện chạy mô hình ⇒ `quy_tac_epv.san_it_hon`; biến thiếu nhiều ⇒ `thieu_toi_da` (độ nhạy `them_lai_bien_thieu`); mức ít người ⇒ `muc_it_nguoi` + `xet_muc`; chọn mô hình một lần ⇒ `chon_tren`; bỏ biến ở độ nhạy ⇒ `bo_sau_chon`; sai số chuẩn theo cụm bất kể số cụm ⇒ `quy_tac_cum.kieu = "luon_theo_cum"`; số bộ gán theo tỷ lệ thiếu ⇒ `n_imputations_theo_thieu`; dịch giá trị gán ⇒ `dich_mnar`; mẫu số nhỏ ⇒ `mau_so_toi_thieu`, `mau_so_mo_ta`; trình bày biến liên tục theo độ lệch ⇒ `nguong_do_lech`; độ nhạy so với phân tích nào ⇒ `so_voi`. Phân tích ca đủ dữ liệu đếm lại số người tối thiểu trên người đủ biến; ô bằng 0 chỉ có ở tập người hẹp thì gộp hoặc bỏ biến riêng ở phân tích đó, và biến bị bỏ KHÔNG được diễn giải là «không liên quan». Trạng thái `KHONG_CHAY_THEO_SAP` là KẾT QUẢ ĐÚNG của quy tắc, không phải lỗi: báo điều kiện nào không đạt kèm số mô tả thay thế; KHÔNG hạ ngưỡng, KHÔNG chạy «thử cho biết», KHÔNG đổi quy tắc sau khi thấy số. Chốt kiểm `tests/test_quy_tac_sap_20261223.py`; nguyên tắc: khách quan · đạt chuẩn định trước.
 - Công cụ `tools/nhom_nhieu_muc.py` (chủ, 23/12/2026) — luật khai biến mã số nhiều mức (phân loại hay là số) và kiểm định chung cho biến nhóm từ ba mức, dùng chung cho `run_stats_analysis.py`, `chay_sap_g6.py kiem` và cổng G6; chốt kiểm `tests/test_nhom_ba_muc_20261223.py`; nguyên tắc: khoa học · khách quan.
+- Nhóm tham chiếu và người thiếu mã cụm ở phân tích bổ sung G6 (23/12/2026): biến phân loại lấy MÃ NHỎ NHẤT làm tham chiếu, nên biến mã 1 = Có, 2 = Không cho tỷ số «Không» so với «Có». Đặc tả phải khai `cau_hinh.tham_chieu` đúng nhóm SAP hoặc đề cương nêu; `chay_sap_g6 kiem` đỏ khi biến có/không chưa khai, và đỏ khi biến đó làm nhóm so sánh của mô hình chính (dùng biến phái sinh 0 = Không, 1 = Có). SAP giữ người thiếu mã cụm ⇒ `cau_hinh.quy_tac_cum = {"thieu_ma": "cum_rieng"}`; không giữ ⇒ báo số người bị loại (`loai_thieu_ma_cum`, `cor_tho_loai_thieu_ma_cum`). KHÔNG đổi nhóm tham chiếu sau khi thấy số. Chốt kiểm `tests/test_tham_chieu_va_cum_rieng_g6_20261223.py`; nguyên tắc: khách quan · đạt chuẩn định trước.
+- Nhiễu theo cụm (23/12/2026): sai số chuẩn theo cụm chỉ sửa khoảng tin cậy, KHÔNG khử nhiễu do đặc điểm không đo của bác sĩ hoặc phòng khám. SAP có độ nhạy tách phần trong cụm ⇒ `loai_bo_sung: "thu_tu"`, `bien_the: "trong_cum"`; báo cả hai phần và phép so giữa chúng. Hai phần khác nhau rõ ⇒ nêu ở Bàn luận là dấu hiệu nhiễu theo cụm, KHÔNG thay kết quả chính sau khi thấy số. Biến thể này chưa có cho kết cục nhị phân, đếm, liên tục: SAP cần thì báo thiếu, không tự tính. Chốt kiểm `tests/test_tach_trong_cum_g6_20261223.py`; nguyên tắc: khách quan · đạt chuẩn định trước.
 - Công cụ `tools/hop_dong_sap.py` (dùng phụ, 23/11/2026) — `chay_sap_g6 kiem` đọc HỢP ĐỒNG SAP máy đọc (họ mô hình, KTC hiệu số nguy cơ, biến cố hiếm, kiểu ghép, quần thể chính, dữ liệu thiếu, danh sách phân tích bắt buộc), không dò chữ SAP; hợp đồng thiếu/cũ/lệch ⇒ `kiem` báo LỖI «hợp đồng SAP: …», không chạy; đặc tả mâu thuẫn §6 (SAP chốt ca đầy đủ là phân tích chính mà phân tích chính khai `n_imputations` > 0, hoặc ngược lại, hoặc số bộ m khác SAP) ⇒ LỖI; chốt kiểm `tools/g6_quality_gate.py` (G6-AUTO-09 cũng đọc hợp đồng); nguyên tắc: khách quan.
 - Công cụ `tools/goi_ra_khuon_sap.py` (kiểm) — đầu ra của `thiet-ke-nghien-cuu`: trang rà khuôn SAP chép đúng SAP đã điền, không ghi nhận xét thay thống kê viên; chốt kiểm `tests/test_goi_ra_khuon_sap_20261123.py`; nguyên tắc: khách quan.
 

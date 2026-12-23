@@ -199,8 +199,8 @@ trỏ `nguon_bat_dong` = id biên bản đánh giá.
   thay chữ ký sổ cái/hợp đồng G2/G5; lượt dùng cờ ghi `khoa_g4` trong `G6_analysis_summary.json` — kiểm khoá này
   khi đánh giá chéo, cờ bật mà G4 sống đã khoá là dấu hiệu lạm dụng.
 - Mọi sai lệch so với SAP phải khai; không phân tích ngoài SAP rồi trình như định trước.
-- Nhị phân báo RR/OR/RD đúng thước đo SAP; Bảng 1 RCT không p nền. Tự động hiện chỉ có RD thô Wald trên ca đủ
-  dữ liệu; RR/PR Poisson vững cần PR y khoa #254 (CHƯA gộp); RD ITT + MI chưa tự động ⇒ [CẦN THỐNG KÊ VIÊN]
+- Nhị phân báo RR/OR/RD đúng thước đo SAP; Bảng 1 RCT không p nền. Tự động hiện có RD thô trên ca đủ dữ liệu
+  và RR/PR Poisson vững (`--outcome-type poisson_pr`); RD ITT + MI chưa tự động ⇒ [CẦN THỐNG KÊ VIÊN]
   (`phan-tich-thong-ke` khối N6). p < 0,001 in «0.0» ở Bảng 4/5 (N15 chưa vá hết) ⇒ chép «< 0,001».
 - **Khuôn theo SAP §5 (y khoa #260 — đã gộp, N6):** biến phân nhóm RCT lấy từ mục ngẫu nhiên hoá của dictionary,
   hiệp biến mô hình chính từ SAP §5 khi mọi mục là tên biến. Dòng ⚠️ về SAP §5 ở «Log phát hiện biến» của A17b ⇒

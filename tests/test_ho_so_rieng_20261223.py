@@ -184,6 +184,19 @@ def test_chup_giu_nguyen_tung_byte_du_gitattributes_doi_xuong_dong(cay, chot, tm
     assert HSR.chup("không đổi gì", [], [], True, cay.cay) == 0  # chụp lại: không còn gì để chụp
 
 
+@pytest.mark.skipif(os.name == "nt", reason="Windows không có bit thực thi")
+def test_chup_khong_theo_doi_bit_thuc_thi(cay, chot):
+    """23/12/2026: OneDrive đặt bit thực thi cho một tệp .csv, nội dung không đổi; kho riêng theo dõi bit đó nên chốt
+    neo xuyên cổng báo tệp «đã sửa» và chặn cả lượt chụp."""
+    _git(cay.kho, "config", "core.fileMode", "true")
+    (cay.cay / META).chmod(0o755)
+    assert META in _git(cay.cay, "diff", "--name-only", "main", env=cay.env)
+    _ghi(cay.cay / DC, "đề cương bản 2\n")
+    assert HSR.chup("chỉ đề cương đổi", [], [], True, cay.cay) == 0
+    assert _git(cay.kho, "show", "--name-only", "--format=", "main").split() == [DC]
+    assert _git(cay.cay, "diff", "--name-only", "main", env=cay.env).split() == []
+
+
 def test_chup_chot_do_thi_khong_commit(cay, chot):
     truoc = cay.dau()
     _ghi(cay.cay / DC, "đề cương bản 2\n")

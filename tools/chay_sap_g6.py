@@ -869,6 +869,9 @@ def kiem_dac_ta(d: Path, dt: dict, goc_so_cai: Path | None = None, xet_neo: bool
     if so_chinh != 1:
         loi.append(f"cần ĐÚNG một phân tích vai «chinh» có tham_so (đang có {so_chinh})")
     loi += kiem_o_form_lap(d, ds)
+    import phan_tich_sap_bo_sung as PSB_TC  # noqa: PLC0415
+
+    loi += PSB_TC.kiem_tham_chieu_co_khong(d, d.name, ds)  # biến 1 = Có, 2 = Không phải khai nhóm tham chiếu
     loi += kiem_so_voi(ds)
     phu: dict = {}
     hd = None  # hợp đồng HỢP LỆ — nguồn tham số khi chạy (hạt giống, α, giả định…)
@@ -1632,7 +1635,7 @@ def kiem_cum_sap(ds: list, sap) -> list[str]:
             loi.append(f"{pid}: SAP định ước lượng của biến gắn với cụm chỉ được mô tả khi ít cụm — khai tên các biến "
                        "đó ở quy_tac_cum.bien_gan_cum")
         if so != khai["quy_tac"]:
-            if khai["quy_tac"] and bo_sung and "quy_tac_cum" not in _tuy_chon_bo_sung(bo_sung):
+            if khai["quy_tac"] and bo_sung and not _lam_duoc_quy_tac_cum(bo_sung, khai["quy_tac"]):
                 loi.append(f"{pid}: SAP định quy tắc cụm {_viet_quy_tac(khai['quy_tac'])} nhưng phân tích «{bo_sung}» "
                            "chưa thực hiện được quy tắc này — không chạy với cách khác SAP")
             else:
@@ -1645,10 +1648,10 @@ def _viet_quy_tac(q) -> str:
     return json.dumps(q, ensure_ascii=False, sort_keys=True) if q else "(không có)"
 
 
-def _tuy_chon_bo_sung(loai: str) -> tuple:
+def _lam_duoc_quy_tac_cum(loai: str, quy_tac: dict) -> bool:
     import phan_tich_sap_bo_sung as PSB  # noqa: PLC0415
 
-    return PSB.LOAI.get(loai, ((), ()))[1]
+    return PSB.lam_duoc_quy_tac_cum(loai, quy_tac)
 
 
 def _bien_da_khai(d: Path) -> set[str]:
