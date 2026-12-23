@@ -54,7 +54,7 @@
       "chot": "[Gộp REML, Hartung–Knapp 24/12] bản thảo không báo khoảng không hiệu chỉnh cạnh Hartung–Knapp ⇒ đỏ",
       "tep": "tools/run_g7_auto.py",
       "cu": "               *([f\"{CAU_HK_HEP_HON}  \"] if kq.get(\"hk_hep_hon\") else []),",
-      "moi": "",
+      "moi": "               *([f\"{CAU_HK_HEP_HON}  \"] if False else []),",
       "test": "tests/test_gop_reml_hartung_knapp_20261224.py::test_hep_hon_khoang_thuong_thi_ghi_ra"
     },
     {
