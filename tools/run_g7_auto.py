@@ -1713,8 +1713,20 @@ def dung_phan_nhom_g6(out_dir: Path) -> Optional[list[str]]:
     # cam kết, G6 đã chạy, bản thảo không nhắc
     khac = dung_ket_cuc_phu_g6(out_dir, vai="nhom_con", chon=lambda pt: not _la_phan_nhom_gop(pt), ten_loai="phân nhóm",
                                tieu_de_khoi=tieu_de)
-    tat_ca = [*(dong or []), *((khac or [])[2:] if dong else khac or [])]
+    khac = [_CHUA_CHAY_MO_HINH.sub(_cau_phan_nhom_nho, d) for d in khac or []]
+    tat_ca = [*(dong or []), *(khac[2:] if dong else khac)]
     return ["**§3b Phân nhóm tiền định (SAP):**  ", *tat_ca, *khoi_so_sanh_phan_nhom_g7(out_dir)] if tat_ca else None
+
+
+_CHUA_CHAY_MO_HINH = re.compile(r": \[CẦN THỐNG KÊ VIÊN — G6 không chạy mô hình: ([^\[\]]+)\]")
+
+
+def _cau_phan_nhom_nho(m: Any) -> str:
+    """24/12/2026 (kịch bản rct_bat_cheo, phân nhóm nữ 18 người): rào cỡ mẫu của G6 không cho chạy mô hình ở MỘT PHÂN NHÓM
+    là kết quả phải báo cáo kèm lý do, không phải ô chờ ai quyết — ô đó từng thành «chưa có thông tin». Phân tích chính
+    và độ nhạy bị rào thì vẫn là ô chờ thống kê viên."""
+    ly = m[1].strip().rstrip(".")
+    return f": không ước lượng ở phân nhóm này, vì {ly[:1].lower() + ly[1:]}."
 
 
 def khoi_so_sanh_phan_nhom_g7(out_dir: Path) -> list[str]:
