@@ -1539,9 +1539,14 @@ def _cham_chay_tron_sap(thu_muc: Path, add, trang_thai: str, co_ket_qua: bool) -
             continue
         if tt not in TRANG_THAI_XONG:
             nhom.setdefault(str(tt), []).append(f"{pid} ({pt.get('vai')}, {pt.get('sap_muc') or '?'})")
+        else:  # 23/12/2026: SAP định gán đa trị mà lượt chạy chỉ ra được ca đầy đủ ⇒ chưa làm đúng SAP
+            mi = ((theo_id[pid].get("uoc_luong") or {}).get("mi_khong_chay") or "").strip()
+            if mi:
+                nhom.setdefault("MI_KHONG_CHAY", []).append(f"{pid} ({mi[:120]})")
     ten = {"CHUA_CHAY": "chưa có trong lượt chạy (lượt --chi?)", "LOI": "chạy LỖI",
            "CHUA_TU_DONG": "chờ thống kê viên làm tay — chưa có kết quả máy đọc",
            "THIEU_BANG_CHUNG": "thiếu bằng chứng thủ tục định tính",
+           "MI_KHONG_CHAY": "SAP định gán đa trị nhưng bộ gán không chạy được, chỉ có ước lượng ca đầy đủ",
            CS6.KHONG_CHAY_THEO_SAP: "ghi «không chạy theo SAP» mà không đủ căn cứ"}
     van_de += [f"{len(v)} phân tích {ten.get(t, f'trạng thái {t}')}: {', '.join(v[:4])}" for t, v in nhom.items()]
     if van_de:

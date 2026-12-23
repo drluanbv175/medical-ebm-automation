@@ -132,6 +132,9 @@ THAM_SO = {
     # riêng). Trước đó cả hai chỉ nằm trong lời mô tả, không công cụ nào thực hiện. `kiem` đối chiếu hai chiều với SAP
     # (kiem_bien_gan_sap, kiem_cum_sap).
     "bien_phu_tro_gan": ("--bien-phu-tro-gan", "ds"),
+    # 23/12/2026 (đọc sản phẩm thử nghiệm giả lập): biến «đã tới lần đo» — cột nguồn có nhánh theo biến này là THIẾU do
+    # mất theo dõi, phải gán. `kiem` đòi khai khi kết cục chính (được gán) mang cùng nhánh (can_mat_theo_doi)
+    "mat_theo_doi": ("--mat-theo-doi", "ds"),
     "quy_tac_cum": ("--quy-tac-cum", "quy_tac_cum"),
     # 23/12/2026 (BTM — bác sĩ duyệt sáu điểm của lượt rà thống kê): biến phụ trợ của mô hình gán là biến PHÂN LOẠI;
     # số bộ gán m tăng theo tỷ lệ người thiếu; dịch giá trị gán (độ nhạy MNAR); mẫu số nhỏ chỉ báo n/N hoặc chỉ diễn
@@ -638,6 +641,8 @@ def _kiem_tham_so_di_cung(ts: dict) -> list[str]:
     ngoai = [b for b in ts.get("bien_phu_tro_phan_loai") or [] if b not in (ts.get("bien_phu_tro_gan") or [])]
     if ngoai:
         loi.append(f"bien_phu_tro_phan_loai nêu biến không có trong bien_phu_tro_gan: {', '.join(map(str, ngoai))}")
+    if ts.get("mat_theo_doi") and not ts.get("n_imputations"):
+        loi.append("mat_theo_doi chỉ dùng kèm n_imputations > 0 (nói người mất theo dõi được GÁN)")
     if ts.get("n_imputations_theo_thieu") and not ts.get("n_imputations"):
         loi.append("n_imputations_theo_thieu chỉ dùng kèm n_imputations > 0 (số bộ gán tối thiểu)")
     if isinstance(ts.get("dich_mnar"), dict):
@@ -907,6 +912,8 @@ def kiem_dac_ta(d: Path, dt: dict, goc_so_cai: Path | None = None, xet_neo: bool
         loi += loi_hb
         canh_bao += canh_hb
         loi += kiem_bien_gan_sap(ds, hd_so, _bien_da_khai(d), _nguon_gan_thu_dong(d, ds, hd_so))
+        loi += [f"{pid}: kết cục chính được gán cho cả người mất theo dõi, còn kết cục này coi họ là «không áp dụng» — "
+                f"khai mat_theo_doi = [{', '.join(cot)}]" for pid, cot in can_mat_theo_doi(d, ds).items()]
         loi_dn, canh_dn = kiem_moc_do_nhay_sap(ds, hd_so)
         loi += loi_dn
         canh_bao += canh_dn
@@ -1686,6 +1693,46 @@ def _nguon_gan_thu_dong(d: Path, ds: list, sap) -> dict[str, set[str]]:
     except (BPS.TuChoi, BPS.KhongDoDuoc, BPS.LoiCongThuc):
         return {}
     return {t.casefold(): {c.casefold() for c in ng if c in kh.nhanh} for t, ng in kh.nguon_cua.items()} if kh else {}
+
+
+def can_mat_theo_doi(d: Path, ds: list) -> dict[str, list[str]]:
+    """{mã phân tích: biến «đã tới lần đo» phải khai ở `mat_theo_doi`} (23/12/2026).
+
+    Kết cục chính nhập trực tiếp mang nhánh «[theo_doi_t6] = '1'» và SAP gán đa trị ⇒ người ngoài nhánh là THIẾU. Một
+    kết cục khác tính từ cột nguồn mang ĐÚNG nhánh đó (định nghĩa thay thế, kết cục phụ) phải xử lý họ cùng cách; không
+    khai thì bộ gán coi là «không áp dụng» và chỉ ra ước lượng ca đầy đủ. Biến đã bị `loc` cố định không cần khai."""
+    gan = [pt for pt in ds if isinstance(pt, dict) and isinstance(pt.get("tham_so"), dict)
+           and _la_so_duong(pt["tham_so"].get("n_imputations")) and pt["tham_so"].get("outcome")]
+    chinh = [pt["tham_so"]["outcome"] for pt in gan if pt.get("vai") == "chinh"]
+    try:
+        nhanh = BPS.doc_danh_muc_tu_dien(d, d.name).nhanh if chinh else {}
+        goc = {" ".join(nhanh[y].split()): BPS.cot_cua_nhanh(nhanh[y]) for y in chinh if nhanh.get(y)}
+        kh = BPS.ke_hoach_gan_thu_dong(d, d.name, [pt["tham_so"]["outcome"] for pt in gan], set()) if goc else None
+    except (BPS.TuChoi, BPS.KhongDoDuoc, BPS.LoiCongThuc, OSError):
+        return {}  # không đọc được từ điển: các phép kiểm khác báo; G6-AUTO-13 vẫn bắt lượt gán hỏng
+    ra: dict[str, list[str]] = {}
+    for pt in gan if kh else []:
+        ts = pt["tham_so"]
+        ds_nhanh = [" ".join(kh.nhanh.get(ng, "").split()) for ng in kh.nguon_cua.get(ts["outcome"], [])]
+        cot = [c for bt in ds_nhanh for c in goc.get(bt, [])
+               if not re.search(rf"\b{re.escape(c)}\b", str(ts.get("loc") or ""))]
+        if thieu := [c for c in dict.fromkeys(cot) if c not in (ts.get("mat_theo_doi") or [])]:
+            ra[str(pt.get("id"))] = thieu
+    return ra
+
+
+def _la_so_duong(m) -> bool:
+    return isinstance(m, int) and not isinstance(m, bool) and m > 0
+
+
+def dien_mat_theo_doi(d: Path, ds: list) -> list[str]:
+    """Điền `mat_theo_doi` khi soạn đặc tả (`can_mat_theo_doi`); trả mã phân tích đã điền."""
+    can = can_mat_theo_doi(d, ds)
+    for pt in ds:
+        if isinstance(pt, dict) and str(pt.get("id")) in can:
+            ts = pt["tham_so"]
+            ts["mat_theo_doi"] = [*(ts.get("mat_theo_doi") or []), *can[str(pt["id"])]]
+    return list(can)
 
 
 def _goc_ket_cuc_phoi_nhiem(ds: list) -> dict[str, set[str]]:

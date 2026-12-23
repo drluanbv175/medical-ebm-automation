@@ -709,7 +709,7 @@ def doi_chieu(study_dir: Path, study: str) -> KetQua:
             else:
                 ten = [ts.get(x) for x in ("outcome", "group", "time", "event", "cot_cum") if ts.get(x)]
             for x in ("covariates", "hiep_bien_phan_loai", "ty_le", "vars", "bien_phu_tro_gan",
-                      "bien_phu_tro_phan_loai"):
+                      "bien_phu_tro_phan_loai", "mat_theo_doi"):
                 v = ts.get(x) or []
                 ten += v if isinstance(v, list) else [s.strip() for s in str(v).split(",") if s.strip()]
             # 23/12/2026: biến nằm trong các quy tắc SAP khai dạng khối (chọn mô hình, cụm, dịch δ)

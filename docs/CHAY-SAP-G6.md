@@ -74,6 +74,7 @@ SAP tốt định trước **khi nào** một mô hình được chạy, biến 
 | `cau_hinh.quy_tac_cum = {"thieu_ma": "cum_rieng"}` (cùng các loại trên) | người thiếu mã cụm có được giữ không | mỗi người là một cụm riêng, không đếm vào ngưỡng ít cụm; không khai ⇒ mô hình loại họ và ghi số người bị loại |
 | `thu_tu` với `bien_the = "trong_cum"` | độ nhạy tách phơi nhiễm thành phần trong cụm (người của cùng bác sĩ, cùng phòng khám) và phần giữa các cụm | trừ trung bình cụm tính trên đúng người vào mô hình; báo tỷ số của từng phần và phép so hai phần. Phơi nhiễm không thay đổi bên trong cụm nào ⇒ dừng |
 | `n_imputations_theo_thieu` | số bộ gán tăng theo tỷ lệ người thiếu dữ liệu | m = giá trị lớn hơn giữa `n_imputations` và phần trăm người thiếu, tính trên tập người của từng phân tích |
+| `mat_theo_doi` `[biến]` | người mất theo dõi được gán | cột nguồn chỉ hiện khi «đã tới lần đo» là THIẾU ở người bỏ tái khám và được gán; không khai ⇒ coi là «không áp dụng», không gán. `kiem` đòi khai khi kết cục chính mang cùng nhánh |
 | `dich_mnar` `{cot, luong, toi_thieu}` | độ nhạy dịch giá trị gán | cộng `luong` vào ô **được gán**, không dưới `toi_thieu`; ô đo thật giữ nguyên |
 | `nguong_do_lech` | biến liên tục «gần chuẩn» theo độ lệch, không theo kiểm định chuẩn | Bảng 1 báo trung bình ± SD khi trị tuyệt đối của độ lệch dưới mốc SAP, ngược lại trung vị [khoảng tứ phân vị]; chỉ dùng kèm `vars` |
 | `mau_so_toi_thieu`, `mau_so_mo_ta` | mẫu số nhỏ thì báo gì | dưới sàn thứ nhất chỉ báo n/N; dưới sàn thứ hai báo KTC và ghi «chỉ mô tả» |
