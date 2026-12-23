@@ -200,7 +200,7 @@ def test_gia_tri_ket_qua_lay_md_hieu_chinh_tu_phan_tich_phu(tmp_path):
     _tom(tmp_path, "G6_MT2_ha_tt", {"multivariate": {"model": "linear", "results": [
         {"variable": BT["nhom"], "beta": -3.42, "CI_95": [-5.1, -1.7], "p": 0.0001}]}})
     tv = object.__new__(TV.TronVong)
-    tv.out, tv.kb = tmp_path, KB
+    tv.out, tv.kb, tv.study = tmp_path, KB, "GIA-LAP"
     gt = tv._gia_tri_ket_qua()
     assert (gt["md_hieu_chinh"], gt["md_hieu_chinh_duoi"], gt["md_hieu_chinh_tren"]) == ("-3,42", "-5,10", "-1,70")
     assert gt["md_hieu_chinh_p"] == "< 0,001"
@@ -213,7 +213,7 @@ def test_md_hieu_chinh_khong_lay_tu_mo_hinh_khong_tuyen_tinh(tmp_path):
     _tom(tmp_path, "G6_MT2_ha_tt", {"multivariate": {"model": "logistic", "results": [
         {"variable": BT["nhom"], "beta": -3.42, "CI_95": [-5.1, -1.7], "p": 0.0001}]}})
     tv = object.__new__(TV.TronVong)
-    tv.out, tv.kb = tmp_path, KB
+    tv.out, tv.kb, tv.study = tmp_path, KB, "GIA-LAP"
     assert "md_hieu_chinh" not in tv._gia_tri_ket_qua()
 
 

@@ -280,6 +280,7 @@ def test_gia_lap_doc_so_bootstrap_cho_loi_van_dien_giai(tmp_path):
     o._uoc_luong = lambda *a, **k: None
     o._gia_tri_kinh_te = lambda: {}
     o._cau_ton_hai = lambda: ""
+    o._kc_phu_khong_phan_tich = lambda: ""
     o.THUOC_DO = ()
     (tmp_path / "G6_analysis_summary.json").write_text(json.dumps({"n_total": 900, "dac_thu": {"epv": 45.5}}),
                                                        encoding="utf-8", newline="\n")

@@ -1,0 +1,36 @@
+{
+ "ma": "TD-20261223-v2-67",
+ "phien_ban": 2,
+ "luc": "2026-12-23T13:28:40Z",
+ "ly_do": "Kế hoạch phân tích khớp đặc tả G6: mỗi kết cục phụ có biến và phân tích hoặc lý do, hiệp biến và thước đo cùng một nguồn, gán đa trị là kết quả chính khi SAP chốt (G4-AUTO-11, 15; MT-15)",
+ "tep": [
+  "tools/ma_tran_muc_tieu_bien.py",
+  "tools/hop_dong_sap.py",
+  "tools/chay_sap_g6.py",
+  "tools/run_g4_auto.py",
+  "tools/g4_quality_gate.py",
+  "tools/run_g7_auto.py",
+  "tools/run_stats_analysis.py",
+  "tools/thu_dau_cuoi_cong_nghien_cuu.py",
+  "tools/gia_lap_*.py",
+  ".claude/agents/bien-so-nghien-cuu.md",
+  ".claude/agents/thiet-ke-nghien-cuu.md",
+  ".claude/agents/thong-ke-vien-phan-bien.md",
+  ".claude/agents/phan-tich-thong-ke.md",
+  "runtime/manifests/agent_source_manifest.csv",
+  "config/dot_bien/sap-khop-dac-ta-g6-20261223.json",
+  "config/dot_bien/neo-xuyen-cong-20261222.json",
+  "tests/test_sap_khop_dac_ta_g6_20261223.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "85cabd060f0f6a39db9f4f9ee8f762c929de8ecf"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

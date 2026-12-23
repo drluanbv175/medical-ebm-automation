@@ -326,9 +326,10 @@ def _bo_doc(tmp_path, tom: dict):
         _ton_hai_ty_le_g6 = TV.TronVong._ton_hai_ty_le_g6
         _tom_ty_le_ton_hai = TV.TronVong._tom_ty_le_ton_hai
         _cau_ton_hai = TV.TronVong._cau_ton_hai
+        _kc_phu_khong_phan_tich = TV.TronVong._kc_phu_khong_phan_tich  # 23/12/2026: đọc kết cục phụ của SAP
 
     o = _O()
-    o.out = tmp_path
+    o.out, o.study = tmp_path, "GIA-LAP-DOC-SO"
     o.kb = {}  # kịch bản không có phân tích kinh tế ⇒ _gia_tri_kinh_te trả {}
     (tmp_path / "G6_analysis_summary.json").write_text(json.dumps(tom), encoding="utf-8", newline="\n")
     return o
