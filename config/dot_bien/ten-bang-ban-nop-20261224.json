@@ -29,8 +29,8 @@
       "ma": "TBN-CHAM",
       "chot": "[Tên bảng bản nộp 24/12] tên bảng có dấu chấm thừa giữa câu",
       "tep": "tools/ban_nop_g7.py",
-      "cu": "pt = tieu_de.rstrip(\".\")",
-      "moi": "pt = tieu_de",
+      "cu": "_LY_DO_SAU_TEN.sub(r\"\\1\", tieu_de).rstrip(\".\")",
+      "moi": "_LY_DO_SAU_TEN.sub(r\"\\1\", tieu_de)",
       "test": "tests/test_ten_bang_ban_nop_20261224.py::test_bang_cua_phan_tich_phu_mang_ten_phan_tich"
     },
     {

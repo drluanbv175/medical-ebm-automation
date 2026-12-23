@@ -2754,6 +2754,35 @@ def han_che_lech_itt_g7(out_dir: Path, study: str) -> list:
             "người này khác người còn lại về kết cục thì ước lượng có sai lệch, theo cả hai hướng.  "] if cau else []
 
 
+#: lý do loại của sổ sàng lọc nghĩa là «đã vào nghiên cứu nhưng không biết kết cục»
+_KHONG_BIET_KET_CUC = re.compile(r"(?:thiếu|không có|không đo được) (?:dữ liệu )?(?:về )?kết cục|mất (?:theo dõi|liên lạc|dấu)|"
+                                 r"(?:không (?:làm|có)|thiếu) tiêu chuẩn tham chiếu|kết quả không xác định", re.IGNORECASE)
+_DA_BAN_THIEU_KET_CUC = re.compile(r"kết cục (?:bị )?thiếu|" + _KHONG_BIET_KET_CUC.pattern, re.IGNORECASE)
+
+
+def han_che_thieu_ket_cuc_g7(out_dir: Path, study: str, da_viet: str = "") -> list:
+    """Câu cuối §5 Hạn chế khi sổ sàng lọc có người bị loại vì không biết kết cục (STROBE mục 19, TRIPOD+AI, STARD): bao
+    nhiêu người, vì sao, ảnh hưởng thế nào. 24/12/2026: bài dự báo loại 66 người «thiếu kết cục» mà Hạn chế im lặng; chỉ
+    thử nghiệm ngẫu nhiên có câu này (`han_che_lech_itt_g7`). Tác giả đã bàn, hoặc không có ai như vậy ⇒ []."""
+    if _DA_BAN_THIEU_KET_CUC.search(da_viet or ""):
+        return []
+    nhanh = [ds for ds in ((doc_so_do_luong_g7(Path(out_dir), study) or {}).get("nhanh") or {}).values() if ds]
+    ly = [d for ds in nhanh for b in ds if b["loai"] == "loai" for d in b.get("ly_do") or []
+          if _KHONG_BIET_KET_CUC.search(str(d["ly_do"])) and (d["n"] is None or d["n"] > 0)]
+    if not ly:
+        return []
+    cuoi = [next((b["n"] for b in reversed(ds) if b["loai"] == "chinh"), None) for ds in nhanh]
+    ten = _noi_va(list(dict.fromkeys(_ha_chu_dau(d["ly_do"]) for d in ly)))
+    so = "Một số người đã được tuyển"
+    if all(type(n) is int for n in [*(d["n"] for d in ly), *cuoi]):
+        n = sum(d["n"] for d in ly)
+        tong = n + sum(cuoi)
+        ty_le = f"{100 * n / tong:.1f}".replace(".", ",")
+        so = f"{n_viet(n)} trong {n_viet(tong)} người đã qua các bước chọn khác ({ty_le}%)"
+    return [f"{so} không được phân tích vì {ten}; nếu những người này khác người còn lại thì ước lượng có sai lệch, chưa rõ "
+            "theo hướng nào.  "]
+
+
 #: lời bàn về nhiều phép so sánh mà tác giả đã tự viết — có rồi thì máy không thêm câu thứ hai
 _DA_BAN_DA_SO_SANH = re.compile(r"đa (?:so sánh|kiểm định)|nhiều (?:phép )?(?:so sánh|kiểm định|phép kiểm)|multiplicity", re.IGNORECASE)
 
@@ -8410,7 +8439,8 @@ def _phan_bo_muc_do_benh_g7(out_dir: Path, meta: dict, redcap_vars: Optional[lis
         gt = (dong.get("gia_tri") or {}).get(nhom[0]) if dong and len(nhom) == 1 else None
         if gt not in (None, ""):
             ten = _nhan_bien_g7(redcap_vars, bien)
-            return hien_so_g6(f"{nhan} ({ten or f'`{bien}`'}):* {_mot_dong(gt)} (n = {n_benh}) "
+            dang = "trung vị [khoảng tứ phân vị] " if re.fullmatch(r"[-\d.,]+ \[[^\]]+\]", str(gt).strip()) else ""
+            return hien_so_g6(f"{nhan} ({ten or f'`{bien}`'}):* {dang}{_o_bang1(gt)} (n = {n_benh}) "
                               f"{NHAN_DOI_CHIEU_G6}  ")  # 23/11/2026: số G6 theo quy ước tiếng Việt
     return f"{nhan}:* " + _o_can("phân bố mức độ bệnh ở người có bệnh đích: khai biến đo mức độ bệnh và chạy phân tích "
                                  "trên dữ liệu đã khoá") + "  "
@@ -10025,6 +10055,8 @@ def khoi_chuan_bao_cao_g7(out_dir: Path, study: str, design_code: str, redcap_va
     da_ban = ban_luan_tu_dien_giai_g7(out_dir, study) or {}
     ra["ban_luan_han_che"] += han_che_da_so_sanh_g7(out_dir, da_ban.get("han_che"))
     ra["ban_luan_han_che"] += han_che_do_nhay_g7(out_dir, study, " ".join(str(v) for v in da_ban.values() if v))
+    if design_code not in ("rct", "sr_ma", "qualitative"):
+        ra["ban_luan_han_che"] += han_che_thieu_ket_cuc_g7(out_dir, study, da_ban.get("han_che"))
     if design_code == "rct":  # phần mở rộng CONSORT cho thử nghiệm cụm / không kém hơn
         ra["ban_luan_han_che"] += han_che_lech_itt_g7(out_dir, study)
         g3 = gp.get("G3") if isinstance(gp.get("G3"), dict) else {}

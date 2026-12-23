@@ -413,7 +413,7 @@ def ho_so_sau_g6() -> Dict[str, Dict[str, Any]]:  # noqa: PLR0915 — dữ liệ
             ket_cuc_phu="{kc_phu_khong_phan_tich}",
             du_lieu_thieu=("Không có dữ liệu thiếu ở chỉ số và chuẩn tham chiếu nên không gán đa trị (khớp SAP §6)"),
             giai_thich="Không áp dụng — nghiên cứu độ chính xác chẩn đoán, không đánh giá cơ chế",
-            diem_manh="Chuẩn tham chiếu đo trên mọi người tham gia; kiểm chéo độc lập bằng SPSS và R",
+            diem_manh="Chuẩn tham chiếu đo trên mọi người được phân tích; kiểm chéo độc lập bằng SPSS và R",
             so_sanh="Đối chiếu ở đoạn so sánh với Shah 2009 (PMID 19523535); tác giả " + _KC_TRUNG,
             mesh="Liver Cirrhosis; Non-alcoholic Fatty Liver Disease; Sensitivity and Specificity; ROC Curve",
         ),
@@ -472,7 +472,7 @@ def ho_so_sau_g6() -> Dict[str, Dict[str, Any]]:  # noqa: PLR0915 — dữ liệ
         thiet_ke="Phát triển mô hình dự báo, thuần tập",
         bang=[
             _dong("Nhập viện trong 12 tháng", "C-statistic (trong mẫu)", "c_statistic", "G6",
-                  "Phân biệt mức vừa; giá trị sau hiệu chỉnh lạc quan ở mục 2"),
+                  "Phân biệt mức vừa; chưa hiệu chỉnh lạc quan"),
             _dong(_GIOI.format(gioi="nữ"), "C-statistic", "c_statistic", "G6_NC_nu", "Thăm dò"),
             _dong(_GIOI.format(gioi="nam"), "C-statistic", "c_statistic", "G6_NC_nam", "Thăm dò"),
         ],

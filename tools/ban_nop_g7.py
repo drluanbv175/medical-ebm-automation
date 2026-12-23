@@ -37,6 +37,7 @@ import tempfile
 import unicodedata
 import zipfile
 from datetime import datetime
+from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 from typing import Any, Dict, List, Mapping, Optional, Tuple
 
@@ -150,6 +151,10 @@ def _la_chu_thich(bien: str, chu: str, nhan: Mapping[str, Any]) -> bool:
     khong_dau = "".join(c for c in khong_dau if c.isalnum() and not unicodedata.combining(c))
     if bien not in nhan:
         return False
+    # 24/12/2026: «lvef (Phân suất tống máu)» — lời giải nghĩa là phần đầu của nhãn từ điển
+    goc = str((nhan[bien] or {}).get("nhan") if isinstance(nhan[bien], dict) else nhan[bien] or "").casefold()
+    if len(chu.strip()) >= 4 and goc.startswith(chu.strip().casefold()):
+        return True
     # «dtd (đái tháo đường)»: tên biến là chữ cái đầu của lời giải nghĩa
     dau = "".join(t[:1] for t in re.split(r"[\s–-]+", chu.casefold().replace("đ", "d")) if t[:1].isalnum())
     return khong_dau.startswith(bien.split("_")[0][:3]) or dau == bien.split("_")[0]
@@ -191,6 +196,8 @@ def _doi_khoi_ten_may(d: str, nhan: Mapping[str, Any], nhom: Mapping[str, str]) 
     # lời giải nghĩa có thể mang ngoặc riêng: «gioi (Giới (biến ghép theo tần suất))» (24/12/2026, bài bệnh–chứng)
     d = re.sub(r"\b([a-z][a-z0-9_]*) \(((?:[^()]|\([^()]*\))+)\)",
                lambda m: m[2] if _la_chu_thich(m[1], m[2], nhan) else m[0], d)
+    d = re.sub(r"((?:yếu tố dự báo|phơi nhiễm|hiệp biến|kết cục) )([a-z][a-z0-9_]{2,})(?=:)",
+               lambda m: m[1] + (_nhan_thuong(m[2]) if _nhan(m[2]) else m[2]), d)
     d = re.sub(r"((?:hiệp biến định trước|hiệp biến|biến định trước|định trước):? )"
                r"((?:[^\s,;.()|]+, )*[^\s,;.()|]+)(?=[ .;,(]|$)",
                lambda m: m[1] + ", ".join(_nhan_thuong(x) for x in m[2].split(", "))
@@ -449,6 +456,72 @@ def _bang_dien_giai(out_dir: Path, study: str) -> List[str]:
     return [f"| {' | '.join(_o(khoi[0]))} |", "|" + "---|" * len(giu)] + [f"| {' | '.join(_o(d))} |" for d in khoi[2:]]
 
 
+#: lý do dài sau tên «Định nghĩa thay thế: «A» thay «B»» — giữ ở dòng tiêu đề của phân tích, bỏ ở tên bảng và tên hình
+_LY_DO_SAU_TEN = re.compile(r"(Định nghĩa thay thế: «[^»]*» thay «[^»]*»)( — .+)")
+_P_TRONG_CAU = re.compile(r"(?<!\w)(p = )(\d,\d{4,})(?![\d%])")
+
+
+def _p_ba_so(o: str) -> str:
+    """Giá trị p của bản nộp: ba chữ số lẻ, dưới 0,001 ghi «< 0,001». Làm tròn mà chạm đúng mốc 0,05 thì giữ nguyên, vì
+    người đọc không còn biết p nằm phía nào của ngưỡng."""
+    t = o.strip()
+    if re.fullmatch(r"< 0,000\d*", t):
+        return "< 0,001"
+    if not re.fullmatch(r"[01],\d+", t):
+        return o
+    v = Decimal(t.replace(",", "."))
+    if v < Decimal("0.001"):
+        return "< 0,001"
+    tron = v.quantize(Decimal("0.001"), rounding=ROUND_HALF_UP)
+    return t if v != tron == Decimal("0.05") else str(tron).replace(".", ",")
+
+
+def _p_cua_ban_nop(dong: List[str]) -> List[str]:
+    """Cột p của mọi bảng và «p = …» trong câu cùng một cách viết (24/12/2026: một bảng từng có «0,0068», «0,73»,
+    «< 0,0001» cạnh nhau). Chữ «p = 0,50» của phần Cỡ mẫu là tỷ lệ, không phải giá trị p: câu văn chỉ rút số dài hơn ba
+    chữ số lẻ, không thêm số 0."""
+    ra: List[str] = []
+    cot: List[int] = []
+    for i, d in enumerate(dong):
+        if d.startswith("|"):
+            o = d.strip().strip("|").split("|")
+            if not (i and dong[i - 1].startswith("|")):
+                cot = [j for j, x in enumerate(o) if re.match(r"^\s*(?:p|giá trị p)(?:\s*/|\s*$|\s*\()", x, re.I)]
+            elif cot and not re.fullmatch(r"[|\s:-]+", d):
+                o = [f" {_p_ba_so(x)} ".replace("  ", " ") if j in cot else x for j, x in enumerate(o)]
+                d = f"|{'|'.join(o)}|"
+        else:
+            d = _P_TRONG_CAU.sub(lambda m: ("p " if _p_ba_so(m[2]).startswith("<") else m[1]) + _p_ba_so(m[2]), d)
+        ra.append(d)
+    return ra
+
+
+def _ten_hinh_gon(dong: List[str]) -> List[str]:
+    """Tên hình không chép lại lý do của định nghĩa thay thế. Lý do lấy đúng nguyên văn từ dòng tiêu đề của phân tích,
+    nên phần tên riêng của hình phía sau («— Đường cong ROC…») còn nguyên, kể cả khi lý do có gạch ngang."""
+    ly = [m[2] for d in dong for m in [_LY_DO_SAU_TEN.match(d.split("** (n =")[0].lstrip("*"))]
+          if m and d.startswith("**") and "** (n =" in d]
+    ra: List[str] = []
+    for d in dong:
+        if d.startswith(("![Hình", "**Hình")):
+            for x in ly:
+                d = d.replace(x, "", 1)
+        ra.append(d)
+    return ra
+
+
+def _bo_so_nguoi_lap(dong: List[str]) -> List[str]:
+    """«Số người theo nhóm: …» đứng ngay trên bảng mà tiêu đề cột đã ghi (N = …) của từng nhóm ⇒ bỏ."""
+    ra: List[str] = []
+    for i, d in enumerate(dong):
+        if d.startswith("Số người theo nhóm:"):
+            sau = next((x for x in dong[i + 1:] if x.strip()), "")
+            if sau.startswith("|") and len(re.findall(r"\(N ?= ?[\d.]+\)", sau)) >= 2:
+                continue
+        ra.append(d)
+    return ra
+
+
 _DAU_MOT_NHOM = re.compile(r"^\| Biến \| Nhóm `?([^`|]+?)`? \(N=([\d.]+)\) \| p / kiểm định \|\s*$")
 
 
@@ -552,7 +625,7 @@ def _danh_so_bang(dong: List[str]) -> List[str]:
         if d.startswith("**"):
             tieu_de = re.sub(r"\*|:\s*$", "", d.split("** (n =")[0]).strip().rstrip(":").split(" — _")[0]
             if "** (n =" in d:
-                pt = tieu_de.rstrip(".")
+                pt = tieu_de = _LY_DO_SAU_TEN.sub(r"\1", tieu_de).rstrip(".")
             elif d.rstrip().endswith(":**"):
                 pt = ""
         if bat and re.match(r"^\*Bảng 1\.", d):
@@ -611,6 +684,7 @@ def ban_sach(van: str, out_dir: Path, study: str) -> Tuple[str, List[str]]:
                                 rr_chinh)
         vi = next((i for i, d in enumerate(ra) if d.startswith("## PHỤ LỤC")), len(ra))
         ra[vi:vi] = [TIEU_DE_BO_SUNG, "", *them, "", "---", ""]
+    ra = _ten_hinh_gon(_bo_so_nguoi_lap(_p_cua_ban_nop(ra)))
     moi, thua = _danh_so_lai("\n".join(_danh_so_bang(ra)))
     moi = _danh_so_hinh(moi)
     if G7.mat_na_g7(Path(out_dir), study)["quy_tac"]["trang_thai"] == G7.CON.CO:

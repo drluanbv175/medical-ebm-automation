@@ -17,6 +17,7 @@ TOOLS = Path(__file__).resolve().parent.parent / "tools"
 if str(TOOLS) not in sys.path:
     sys.path.insert(0, str(TOOLS))
 
+import ban_nop_g7 as BN  # noqa: E402
 import chay_sap_g6 as CS6  # noqa: E402
 import hop_dong_sap as HD  # noqa: E402
 import nhat_quan_xuyen_cong as NQ  # noqa: E402
@@ -282,3 +283,95 @@ def test_muc_thieu_bao_dung_yeu_to_con_thieu():
     van = "Tổng quan theo quy trình tổng quan chuẩn.\n\nHạn chế: ít thử nghiệm.\n"
     kq = K.cham_muc(muc, van, [], khoi_fn=lambda _p: [K.Phan("Bàn luận", 1, van)])
     assert kq.trang_thai == "thieu" and len(kq.thieu) == 1 and kq.thieu[0].startswith("quy trình tổng quan")
+
+
+# ── người bị loại vì không biết kết cục ──────────────────────────────────────────────────────────────────────────────
+def _so_luong(tmp_path, ly_do: str, n_loai: int = 218, dau: int = 1118) -> Path:
+    (tmp_path / "SO_DO_LUONG_X.csv").write_text(
+        f"buoc,n,loai,nhanh,ly_do\nNgười trong nguồn dữ liệu,{dau},chinh,,\nLoại trừ,{n_loai},loai,,{ly_do}\n"
+        f"Đưa vào phân tích,{dau - n_loai},chinh,,\n", encoding="utf-8", newline="\n")
+    return tmp_path
+
+
+def test_nguoi_thieu_ket_cuc_phai_duoc_ban_o_han_che(tmp_path):
+    d = _so_luong(tmp_path, "Không đủ tiêu chuẩn: 152; Thiếu kết cục: 66")
+    cau = G7.han_che_thieu_ket_cuc_g7(d, "X", "Một cơ sở, chưa kiểm định ngoài")
+    assert len(cau) == 1
+    assert cau[0].startswith("66 trong 966 người") and "(6,8%)" in cau[0] and "vì thiếu kết cục" in cau[0]
+    assert "152" not in cau[0]  # người không đủ tiêu chuẩn không phải người thiếu kết cục
+    assert G7.han_che_thieu_ket_cuc_g7(d, "X", "66 người thiếu dữ liệu kết cục đã bị loại") == []
+
+
+@pytest.mark.parametrize("tk, co", [("prediction", True), ("cohort", True), ("diagnostic", True),
+                                    ("cross_sectional", True), ("sr_ma", False)])
+def test_cau_thieu_ket_cuc_vao_ban_thao_theo_thiet_ke(tmp_path, tk, co):
+    d = _so_luong(tmp_path, "Không đủ tiêu chuẩn: 152; Thiếu kết cục: 66")
+    (d / "study_meta.json").write_text(json.dumps({"gate_params": {"G1": {"design": tk}}}), encoding="utf-8",
+                                       newline="\n")
+    han_che = "".join(G7.khoi_chuan_bao_cao_g7(d, "X", tk)["ban_luan_han_che"])
+    assert ("66 trong 966 người" in han_che) is co
+
+
+def test_khong_ai_thieu_ket_cuc_thi_khong_them_cau(tmp_path):
+    assert G7.han_che_thieu_ket_cuc_g7(_so_luong(tmp_path, "Không đủ tiêu chuẩn: 218"), "X", "") == []
+    assert G7.han_che_thieu_ket_cuc_g7(_so_luong(tmp_path, "Từ chối: 218; Thiếu dữ liệu kết cục chính: 0"), "X") == []
+    assert G7.han_che_thieu_ket_cuc_g7(tmp_path / "khong-co", "X", "") == []
+
+
+def test_thieu_ket_cuc_hai_nhanh_cong_ca_hai_mau_so(tmp_path):
+    (tmp_path / "SO_DO_LUONG_X.csv").write_text(
+        "buoc,n,loai,nhanh,ly_do\nVào nghiên cứu,110,chinh,Dùng,\nLoại,10,loai,Dùng,Mất theo dõi: 10\n"
+        "Phân tích,100,chinh,Dùng,\nVào nghiên cứu,205,chinh,Không,\nLoại,5,loai,Không,Mất liên lạc: 5\n"
+        "Phân tích,200,chinh,Không,\n", encoding="utf-8", newline="\n")
+    cau = G7.han_che_thieu_ket_cuc_g7(tmp_path, "X", "")
+    assert cau and cau[0].startswith("15 trong 315 người") and "mất theo dõi và mất liên lạc" in cau[0]
+
+
+def test_o_da_che_thi_khong_neu_so(tmp_path, monkeypatch):
+    so = {"nhanh": {"": [{"buoc": "Vào", "n": 60, "loai": "chinh"},
+                         {"buoc": "Loại", "n": None, "loai": "loai", "ly_do": [{"ly_do": "Mất theo dõi", "n": None}]},
+                         {"buoc": "Phân tích", "n": 57, "loai": "chinh"}]}}
+    monkeypatch.setattr(G7, "doc_so_do_luong_g7", lambda *a, **k: so)
+    cau = G7.han_che_thieu_ket_cuc_g7(tmp_path, "X", "")
+    assert cau and cau[0].startswith("Một số người") and not any(c.isdigit() for c in cau[0])
+
+
+# ── bản nộp: giá trị p, tên bảng và hình, tên biến máy ───────────────────────────────────────────────────────────────
+@pytest.mark.parametrize("o, chu", [("0,0068", "0,007"), ("0,73", "0,730"), ("1,0", "1,000"), ("0,3685", "0,369"),
+                                    ("< 0,0001", "< 0,001"), ("0,0003", "< 0,001"), ("0,0497", "0,0497"),
+                                    ("0,05", "0,050"), ("—", "—"), ("< 0,001", "< 0,001")])
+def test_gia_tri_p_ba_chu_so_le(o, chu):
+    assert BN._p_ba_so(o) == chu
+
+
+def test_chi_doi_cot_p_va_p_trong_cau():
+    ra = BN._p_cua_ban_nop([
+        "| Biến | OR | KTC 95% | p |", "|---|---|---|---|", "| Tuổi | 1,0391 | 1,0252–1,0533 | 0,0011 |", "",
+        "p = 0,0236 (kiểm định χ²)", "p = 0,0002 (kiểm định χ²)", "tỷ lệ hiện mắc p = 0,50"])
+    assert ra[2] == "| Tuổi | 1,0391 | 1,0252–1,0533 | 0,001 |"
+    assert ra[4].startswith("p = 0,024 ") and ra[5].startswith("p < 0,001 ") and ra[6].endswith("p = 0,50")
+
+
+def test_so_nguoi_theo_nhom_da_co_o_tieu_de_cot_thi_bo():
+    dong = "Số người theo nhóm: nhóm ca: 193; nhóm chứng: 384"
+    assert BN._bo_so_nguoi_lap([dong, "", "| Biến | Ca (N=193) | Chứng (N=384) | p |"]) == [
+        "", "| Biến | Ca (N=193) | Chứng (N=384) | p |"]
+    assert dong in BN._bo_so_nguoi_lap([dong, "", "| Biến | Ca | Chứng | p |"])
+
+
+def test_ten_bang_va_hinh_bo_ly_do_dai():
+    ten = "Định nghĩa thay thế: «A» thay «B» — hiệu ứng trên mỗi 1 SD — thang đo gốc (Shah 2009 [6])"
+    bang = BN._danh_so_bang(["## KẾT QUẢ BỔ SUNG", "", f"**{ten}** (n = 53)", "", "| a |", "|---|", "| 1 |"])
+    assert "*Bảng S1. Định nghĩa thay thế: «A» thay «B»*  " in bang and f"**{ten}** (n = 53)" in bang
+    hinh = BN._ten_hinh_gon([f"**{ten}** (n = 53)", f"![Hình 1. {ten} — Đường cong ROC](h.png)",
+                             "![Hình 2. Khác](k.png)"])
+    assert hinh == [f"**{ten}** (n = 53)", "![Hình 1. Định nghĩa thay thế: «A» thay «B» — Đường cong ROC](h.png)",
+                    "![Hình 2. Khác](k.png)"]
+
+
+def test_ten_bien_may_cua_bai_du_bao():
+    nhan = {"lvef": {"nhan": "Phân suất tống máu thất trái (%)"}, "ntprobnp": {"nhan": "NT-proBNP (pg/mL)"}}
+    assert BN._doi_khoi_ten_may("Theo lvef (Phân suất tống máu).", nhan, {}) == "Theo Phân suất tống máu."
+    assert BN._doi_khoi_ten_may("thay thế yếu tố dự báo ntprobnp: bỏ biến", nhan, {}).startswith(
+        "thay thế yếu tố dự báo NT-proBNP:")
+    assert "yếu tố dự báo creatinin:" in BN._doi_khoi_ten_may("yếu tố dự báo creatinin: bỏ", nhan, {})
