@@ -146,6 +146,14 @@
       "test": "tests/test_bai_dinh_tinh_gop_chan_doan_nhu_phan_bien_20261224.py::test_han_che_that_khong_bi_bao_nham"
     },
     {
+      "ma": "DTG-Q6-LAI",
+      "chot": "Q6: kế hoạch đánh giá LẠI mức chắc chắn khi có tổng quan mới không bị coi là việc chưa làm",
+      "tep": "tools/quet_dien_sai_kieu.py",
+      "cu": "{0,160}(?:đánh giá|xếp)(?! lại)\"",
+      "moi": "{0,160}(?:đánh giá|xếp)\"",
+      "test": "tests/test_bai_dinh_tinh_gop_chan_doan_nhu_phan_bien_20261224.py::test_han_che_that_khong_bi_bao_nham"
+    },
+    {
       "ma": "DTG-Q3-HS",
       "chot": "[Đọc bài định tính, gộp, chẩn đoán như phản biện 24/12] hệ số mô hình quá bốn chữ số có nghĩa vẫn bị báo",
       "tep": "tools/quet_dien_sai_kieu.py",

@@ -279,6 +279,9 @@ def test_noi_chua_lam_viec_bai_da_bao_cao(van, dinh):
     "Hạn chế: nghiên cứu chưa phân nhóm theo loại thuốc.",                             # bài không có phân nhóm
     "Bài này chưa đánh giá sai lệch công bố.",
     "Hướng tiếp: đánh giá mức chắc chắn theo GRADE.",
+    # bài tổng quan ô: đánh giá LẠI khi có tổng quan mới là kế hoạch cập nhật, không phải việc chưa làm
+    ("| Kết cục | Mức chắc chắn (GRADE) |\n|---|---|\n| Tử vong | Trung bình |\n\nHướng tiếp: cập nhật khi có "
+     "tổng quan mới và đánh giá lại mức chắc chắn GRADE cho từng kết cục."),
 ])
 def test_han_che_that_khong_bi_bao_nham(van):
     assert not [x for x in QDSK.quet(van) if x.startswith("Q6")]
