@@ -141,7 +141,7 @@ def _chay(tmp_path: Path, monkeypatch, *them) -> tuple[dict, str, str]:
     monkeypatch.setattr(RSA, "_require_locked_analysis_dataset", lambda study, _d: man)
     monkeypatch.setattr(sys, "argv", [
         "run_stats_analysis.py", "--data", str(k), "--study", "RS", "--gate", "G6", "--outcome", "g1", "--group", "cho",
-        "--covariates", "tuoi", "--outcome-type", "ordinal", *them])
+        "--don-vi-phoi-nhiem", "1", "--covariates", "tuoi", "--outcome-type", "ordinal", *them])
     buf = io.StringIO()
     with contextlib.redirect_stdout(buf):
         RSA.main()

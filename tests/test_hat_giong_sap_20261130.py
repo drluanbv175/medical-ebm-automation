@@ -34,7 +34,7 @@ SAP_KHONG_SEED = "# SAP\n§4\n\n### §10 Phần mềm và tái lập\n- R ≥ 4.
 
 def _engine(pid: str, **them) -> dict:
     return {"id": pid, "vai": "phu", "sap_muc": "§5", "mo_ta": "x",
-            "tham_so": {"outcome": "g1", "group": "cho", **them}}
+            "tham_so": {"outcome": "g1", "group": "cho", "don_vi_phoi_nhiem": 1, **them}}
 
 
 def _bo_sung(pid: str, loai: str, **cau_hinh) -> dict:

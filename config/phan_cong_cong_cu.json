@@ -2576,6 +2576,21 @@
     "tong:kiem_chung": "đối chiếu máy, không dựa lời khai"
    }
   },
+  "nhom_nhieu_muc.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "phan-tich-thong-ke",
+   "cong": ["G6"],
+   "nhiem_vu": ["G6-T1"],
+   "viec": "luật khai biến mã số nhiều mức (phân loại hay là số) và kiểm định chung cho biến nhóm từ ba mức, dùng chung cho bộ máy, lớp kiểm đặc tả và cổng G6",
+   "nguoi_dung_phu": [],
+   "nguoi_kiem": ["thiet-ke-nghien-cuu"],
+   "chot_kiem": ["tools/chay_sap_g6.py", "tools/g6_quality_gate.py", "tests/test_nhom_ba_muc_20261223.py"],
+   "nguyen_tac": {
+    "nt:khoa_hoc": "nhóm mã 0/1/2 vào mô hình bằng biến giả, báo từng cặp so với tham chiếu kèm kiểm định chung",
+    "nt:khach_quan": "cách coi biến lấy từ SAP và từ điển biến, thiếu khai thì dừng trước khi có số",
+    "tong:kiem_chung": "đối chiếu bằng R trên cùng dữ liệu cho mọi họ mô hình"
+   }
+  },
   "normal_dist.py": {
    "pham_vi": "nghien_cuu",
    "chu": "phan-tich-thong-ke",

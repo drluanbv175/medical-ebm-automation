@@ -1,0 +1,21 @@
+{
+ "ma": "TD-20261223-v2-60",
+ "phien_ban": 2,
+ "luc": "2026-12-23T10:26:15Z",
+ "ly_do": "Ba mục đột biến cũ của bộ máy G6 khớp lại đoạn mã mới sau bản vá TD-20261223-v2-59; ý phá của từng mục giữ nguyên.",
+ "tep": [
+  "config/dot_bien_dinh_ky.json",
+  "config/dot_bien/cach-tinh-sap-g6-20261223.json"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "5c5c0496"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

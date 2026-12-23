@@ -593,6 +593,8 @@ LOAI_KET_CUC <- @@LOAI@@  # binary | continuous | ordinal | poisson_pr | auto (a
 THOI_GIAN <- @@THOI_GIAN@@
 BIEN_CO <- @@BIEN_CO@@
 COX_CHUNG <- @@COX_CHUNG@@  # TRUE: SAP định trước một mô hình Cox chung cho mọi nhóm (HR từng cặp)
+NHOM_MH <- @@NHOM_MH@@  # 23/12/2026: cột của nhóm trong mô hình — các biến giả khi nhóm là phân loại, còn lại chính nó
+NHOM_PL <- @@NHOM_PL@@  # TRUE: nhóm phân loại ⇒ thêm kiểm định chung «mọi nhóm như nhau» cho từng mô hình
 CUM <- @@CUM@@
 CUM_THIEU_MA <- @@CUM_THIEU_MA@@  # SAP: người thiếu mã cụm là một cụm riêng ⇒ cho mỗi người một mã, như Python
 CUM_DEM_CO_MA <- @@CUM_DEM_CO_MA@@  # SAP 23/12/2026: hệ số mẫu nhỏ và bậc tự do chỉ đếm cụm có mã
@@ -695,6 +697,19 @@ if (co(KET_CUC) && LOAI == "auto") {
 POISSON <- identical(LOAI, "poisson_pr")
 if (POISSON) LOAI <- "binary"
 
+# 23/12/2026: kiểm định chung cho biến nhóm phân loại — Wald W = b'V⁻¹b: χ²(q) khi suy luận z, F = W/q (q; bậc tự do
+# mẫu) khi suy luận t — như nhom_nhieu_muc.wald của Python
+kiem_chung <- function(b, V, ten, df_t = Inf) {
+  if (!NHOM_PL) return(NULL)
+  i <- names(ten)[match(NHOM_MH, ten)]
+  if (anyNA(i) || !all(i %in% names(b))) stop("mô hình thiếu hệ số của biến nhóm")
+  bb <- as.numeric(b[i])
+  W <- as.numeric(t(bb) %*% solve(as.matrix(V[i, i, drop = FALSE])) %*% bb)
+  q <- length(i)
+  if (is.finite(df_t)) list(uoc_luong = W / q, p = stats::pf(W / q, q, df_t, lower.tail = FALSE))
+  else list(uoc_luong = W, p = stats::pchisq(W, q, lower.tail = FALSE))
+}
+
 # ── 3. Kết cục chính — compare_primary_outcome() ──────────────────────────────────────────────────────
 # F3: phơi nhiễm liên tục/nhiều mức ⇒ Python BỎ so sánh thô hai nhóm (có chủ đích) — R bỏ y hệt
 HAI_NHOM <- co(NHOM) && length(sap_xep(D[[NHOM]][!is.na(D[[NHOM]])])) == 2
@@ -788,19 +803,23 @@ if (co(KET_CUC) && co(NHOM) && LOAI %in% c("binary", "continuous")) {
     hb <- HIEP_BIEN[HIEP_BIEN %in% names(D)]
     dm <- ca_du(D, c(KET_CUC, NHOM, hb, BO_GHEP))
     gt <- sap_xep(dm[[KET_CUC]])
-    k <- khung(as.numeric(dm[[KET_CUC]] == gt[length(gt)]), ma_tran_du_bao(dm, c(NHOM, hb)), list(.bo = dm[[BO_GHEP]]))
+    k <- khung(as.numeric(dm[[KET_CUC]] == gt[length(gt)]), ma_tran_du_bao(dm, c(NHOM_MH, hb)),
+               list(.bo = dm[[BO_GHEP]]))
     fit <- clogit(stats::as.formula(paste(".y ~", k$ve_phai, "+ strata(.bo)")), data = k$df, method = "exact")
-    vn <- names(k$ten)[k$ten == NHOM | startsWith(k$ten, paste0(NHOM, "_"))]
+    vn <- names(k$ten)[if (NHOM_PL) k$ten %in% NHOM_MH else k$ten == NHOM |
+                         (!is.numeric(D[[NHOM]]) & startsWith(k$ten, paste0(NHOM, "_")))]
     tho <- clogit(stats::as.formula(paste(".y ~", paste(vn, collapse = " + "), "+ strata(.bo)")), data = k$df,
                   method = "exact")
     list(thuong = list(mo_hinh = "logistic_dk", thang = "OR", n = nrow(dm),
-                       he_so = bang_he_so(coef(fit), stats::vcov(fit), k$ten, Inf, TRUE)),
+                       he_so = bang_he_so(coef(fit), stats::vcov(fit), k$ten, Inf, TRUE),
+                       nhom_chung = kiem_chung(coef(fit), stats::vcov(fit), k$ten)),
          tho = list(mo_hinh = "logistic_dk", thang = "OR", n = nrow(dm),
-                    he_so = bang_he_so(coef(tho), stats::vcov(tho), k$ten[vn], Inf, TRUE)))
+                    he_so = bang_he_so(coef(tho), stats::vcov(tho), k$ten[vn], Inf, TRUE),
+                    nhom_chung = kiem_chung(coef(tho), stats::vcov(tho), k$ten[vn])))
   }) else .kq <- khoi("da_bien", {
     hb <- HIEP_BIEN[HIEP_BIEN %in% names(D)]
     dm <- ca_du(D, c(KET_CUC, NHOM, hb, if (co(CUM)) CUM))
-    k <- khung(as.numeric(dm[[KET_CUC]]), ma_tran_du_bao(dm, c(NHOM, hb)))
+    k <- khung(as.numeric(dm[[KET_CUC]]), ma_tran_du_bao(dm, c(NHOM_MH, hb)))
     ct <- stats::as.formula(paste(".y ~", k$ve_phai))
     if (LOAI == "binary") {
       fit <- stats::glm(ct, data = k$df, family = stats::binomial(), control = stats::glm.control(1e-10, 200))
@@ -812,10 +831,12 @@ if (co(KET_CUC) && co(NHOM) && LOAI %in% c("binary", "continuous")) {
     }
     mu <- LOAI == "binary"
     list(thuong = list(mo_hinh = if (mu) "logistic" else "linear", thang = if (mu) "OR" else "B", n = nrow(dm),
-                       he_so = bang_he_so(coef(fit), stats::vcov(fit), k$ten, df_t, mu)),
+                       he_so = bang_he_so(coef(fit), stats::vcov(fit), k$ten, df_t, mu),
+                       nhom_chung = kiem_chung(coef(fit), stats::vcov(fit), k$ten, df_t)),
          cum = if (co(CUM)) list(mo_hinh = if (mu) "logistic" else "linear", thang = if (mu) "OR" else "B",
                                  n = nrow(dm), so_cum = length(unique(dm[[CUM]])),
-                                 he_so = bang_he_so(coef(fit), vc_cum(fit, dm[[CUM]]), k$ten, df_cum(dm[[CUM]]), mu)))
+                                 he_so = bang_he_so(coef(fit), vc_cum(fit, dm[[CUM]]), k$ten, df_cum(dm[[CUM]]), mu),
+                                 nhom_chung = kiem_chung(coef(fit), vc_cum(fit, dm[[CUM]]), k$ten, df_cum(dm[[CUM]]))))
   })
   KET$da_bien <- .kq$thuong
   KET$da_bien_cum <- .kq$cum
@@ -827,7 +848,7 @@ if (co(KET_CUC) && co(NHOM) && LOAI %in% c("binary", "continuous")) {
     hb <- HIEP_BIEN[HIEP_BIEN %in% names(D)]
     dm <- ca_du(D, c(KET_CUC, NHOM, hb))
     gt <- sap_xep(dm[[KET_CUC]])
-    k <- khung(as.numeric(dm[[KET_CUC]] == gt[length(gt)]), ma_tran_du_bao(dm, c(NHOM, hb)))
+    k <- khung(as.numeric(dm[[KET_CUC]] == gt[length(gt)]), ma_tran_du_bao(dm, c(NHOM_MH, hb)))
     fi <- logistf::logistf(stats::as.formula(paste(".y ~", k$ve_phai)), data = k$df, pl = TRUE,
                            control = logistf::logistf.control(maxit = 500, lconv = 1e-10, gconv = 1e-10, xconv = 1e-10),
                            plcontrol = logistf::logistpl.control(maxit = 500, lconv = 1e-10, xconv = 1e-10))
@@ -837,7 +858,15 @@ if (co(KET_CUC) && co(NHOM) && LOAI %in% c("binary", "continuous")) {
       he[[k$ten[[v]]]] <- list(uoc_luong = exp(fi$coefficients[[i]]), ci = exp(c(fi$ci.lower[[i]], fi$ci.upper[[i]])),
                               p = fi$prob[[i]], b = unname(fi$coefficients[[i]]))
     }
-    list(mo_hinh = "firth", thang = "OR", n = nrow(dm), so_bien_co = sum(k$df$.y), he_so = he)
+    # kiểm định chung của nhóm phân loại: tỷ số hợp lý phạt khi mọi hệ số nhóm = 0 (logistftest, cùng ma trận thông tin)
+    chung <- if (NHOM_PL) {
+      ln <- names(k$ten)[match(NHOM_MH, k$ten)]
+      lt <- logistf::logistftest(fi, test = stats::as.formula(paste("~", paste(ln, collapse = " + "), "- 1")),
+                                 control = logistf::logistf.control(maxit = 500, lconv = 1e-10, gconv = 1e-10,
+                                                                    xconv = 1e-10))
+      list(uoc_luong = 2 * abs(as.numeric(diff(lt$loglik))), p = as.numeric(lt$prob))
+    }
+    list(mo_hinh = "firth", thang = "OR", n = nrow(dm), so_bien_co = sum(k$df$.y), he_so = he, nhom_chung = chung)
   })
   # 30/11/2026: biến cố hiếm, thiết kế CÓ CỤM (firth_bootstrap_cum_model) — OR Firth (logistf) trên toàn bộ dữ liệu; KTC
   # bootstrap theo cụm: khớp logistf trên ĐÚNG từng mẫu lặp của kế hoạch Python ghi (lan, thu_tu, cum) — kiểm chéo
@@ -847,7 +876,7 @@ if (co(KET_CUC) && co(NHOM) && LOAI %in% c("binary", "continuous")) {
     hb <- HIEP_BIEN[HIEP_BIEN %in% names(D)]
     dm <- ca_du(D, unique(c(KET_CUC, NHOM, hb, CUM)))
     gt <- sap_xep(dm[[KET_CUC]])
-    k <- khung(as.numeric(dm[[KET_CUC]] == gt[length(gt)]), ma_tran_du_bao(dm, c(NHOM, hb)))
+    k <- khung(as.numeric(dm[[KET_CUC]] == gt[length(gt)]), ma_tran_du_bao(dm, c(NHOM_MH, hb)))
     ct <- stats::as.formula(paste(".y ~", k$ve_phai))
     dk <- logistf::logistf.control(maxit = 500, lconv = 1e-10, gconv = 1e-10, xconv = 1e-10)
     fi <- logistf::logistf(ct, data = k$df, pl = FALSE, control = dk)
@@ -880,8 +909,17 @@ if (co(KET_CUC) && co(NHOM) && LOAI %in% c("binary", "continuous")) {
                                 ci = exp(stats::quantile(mau[, vv], c(0.025, 0.975), names = FALSE, type = 7)),
                                 p = min(1, 2 * (kk + 1) / (nrow(mau) + 1)), b = unname(fi$coefficients[[i]]))
     }
+    chung <- if (NHOM_PL) {  # T = b'S^{-1}b, S = hiệp phương sai mẫu lặp; p = (1 + #{T* >= T}) / (B + 1)
+      ln <- names(k$ten)[match(NHOM_MH, k$ten)]
+      b0 <- fi$coefficients[ln]
+      S <- solve(stats::cov(mau[, ln, drop = FALSE]))
+      T0 <- as.numeric(t(b0) %*% S %*% b0)
+      ch <- sweep(mau[, ln, drop = FALSE], 2, b0)
+      list(uoc_luong = T0, p = (1 + sum(rowSums((ch %*% S) * ch) >= T0)) / (nrow(mau) + 1))
+    }
     list(mo_hinh = "firth_bootstrap_cum", thang = "OR", n = nrow(dm), so_bien_co = sum(k$df$.y),
-         so_cum = length(o_cum), so_lap = length(theo_lan), hong = hong, dung = nrow(mau), he_so = he)
+         so_cum = length(o_cum), so_lap = length(theo_lan), hong = hong, dung = nrow(mau), he_so = he,
+         nhom_chung = chung)
   })
   # 23/11/2026: biến cố hiếm của bệnh–chứng ghép cặp (firth_conditional_logit_model) — hợp lý CÓ ĐIỀU KIỆN có phạt
   # Firth (Heinze & Puhr 2010): ℓ_c và I_c lấy từ survival::clogit(method = "exact") tại β (iter.max = 0, cài đặt độc
@@ -890,7 +928,8 @@ if (co(KET_CUC) && co(NHOM) && LOAI %in% c("binary", "continuous")) {
     hb <- HIEP_BIEN[HIEP_BIEN %in% names(D)]
     dm <- ca_du(D, c(KET_CUC, NHOM, hb, BO_GHEP))
     gt <- sap_xep(dm[[KET_CUC]])
-    k <- khung(as.numeric(dm[[KET_CUC]] == gt[length(gt)]), ma_tran_du_bao(dm, c(NHOM, hb)), list(.bo = dm[[BO_GHEP]]))
+    k <- khung(as.numeric(dm[[KET_CUC]] == gt[length(gt)]), ma_tran_du_bao(dm, c(NHOM_MH, hb)),
+               list(.bo = dm[[BO_GHEP]]))
     ct <- stats::as.formula(paste(".y ~", k$ve_phai, "+ strata(.bo)"))
     vn <- names(k$ten)
     pll <- function(b) {
@@ -926,7 +965,19 @@ if (co(KET_CUC) && co(NHOM) && LOAI %in% c("binary", "continuous")) {
       he[[k$ten[[vn[j]]]]] <- list(uoc_luong = exp(o$par[j]), ci = exp(c(can(-1), can(1))),
                                     p = stats::pchisq(2 * (lmax - ho_so(j, 0)), 1, lower.tail = FALSE), b = o$par[j])
     }
-    list(mo_hinh = "firth_dk", thang = "OR", n = nrow(dm), so_bien_co = sum(k$df$.y), he_so = he)
+    chung <- if (NHOM_PL) {  # tỷ số hợp lý phạt khi mọi hệ số nhóm = 0
+      ln <- match(NHOM_MH, k$ten)
+      l0 <- if (length(ln) == length(vn)) pll(rep(0, length(vn))) else {
+        g0 <- function(bb) {
+          b <- numeric(length(vn))
+          b[-ln] <- bb
+          -pll(b)
+        }
+        -stats::optim(o$par[-ln], g0, method = "BFGS", control = dk)$value
+      }
+      list(uoc_luong = 2 * (lmax - l0), p = stats::pchisq(2 * (lmax - l0), length(ln), lower.tail = FALSE))
+    }
+    list(mo_hinh = "firth_dk", thang = "OR", n = nrow(dm), so_bien_co = sum(k$df$.y), he_so = he, nhom_chung = chung)
   })
 }
 
@@ -943,13 +994,16 @@ if (co(KET_CUC) && co(NHOM) && POISSON) {
                         control = stats::glm.control(1e-10, 200))
       if (!fit$converged) CANH_BAO <<- c(CANH_BAO, "poisson: glm không hội tụ")
       # cụm (16/11/2026): sandwich theo cụm HC1 + t(G−1) — như Python cov_type="cluster", use_t=True
-      if (co(CUM)) bang_he_so(coef(fit), vc_cum(fit, dm[[CUM]]), k$ten, df_cum(dm[[CUM]]), TRUE)
-      else bang_he_so(coef(fit), sandwich::vcovHC(fit, type = "HC0"), k$ten, Inf, TRUE)
+      V <- if (co(CUM)) vc_cum(fit, dm[[CUM]]) else sandwich::vcovHC(fit, type = "HC0")
+      df_t <- if (co(CUM)) df_cum(dm[[CUM]]) else Inf
+      list(he_so = bang_he_so(coef(fit), V, k$ten, df_t, TRUE),
+           nhom_chung = if (all(NHOM_MH %in% ds)) kiem_chung(coef(fit), V, k$ten, df_t))
     }
-    tho <- list()
-    for (ds in NHOM_BIEN) tho <- c(tho, mot(ds))
-    list(tho = list(mo_hinh = mh, thang = "PR", n = nrow(dm), he_so = tho),
-         hieu_chinh = list(mo_hinh = mh, thang = "PR", n = nrow(dm), he_so = mot(tat)))
+    tho <- lapply(NHOM_BIEN, mot)
+    hc <- mot(tat)
+    list(tho = list(mo_hinh = mh, thang = "PR", n = nrow(dm), he_so = do.call(c, lapply(tho, `[[`, "he_so")),
+                    nhom_chung = tho[[1]]$nhom_chung),
+         hieu_chinh = list(mo_hinh = mh, thang = "PR", n = nrow(dm), he_so = hc$he_so, nhom_chung = hc$nhom_chung))
   })
   KET$poisson_tho <- .kp$tho
   KET$poisson_hieu_chinh <- .kp$hieu_chinh
@@ -966,26 +1020,30 @@ if (co(KET_CUC) && co(NHOM) && LOAI == "ordinal") {
     if (anyNA(y)) stop("kết cục thứ tự phải là mã số có thứ tự (vd 1–5)")
     muc <- sort(unique(y))
     if (length(muc) < 3) stop("kết cục chỉ có ", length(muc), " mức — hồi quy thứ tự cần ≥ 3 mức")
-    k <- khung(factor(y, levels = muc, ordered = TRUE), ma_tran_du_bao(dm, c(NHOM, hb)))
+    k <- khung(factor(y, levels = muc, ordered = TRUE), ma_tran_du_bao(dm, c(NHOM_MH, hb)))
     fit <- ordinal::clm(stats::as.formula(paste(".y ~", k$ve_phai)), data = k$df, link = "logit")
     if (fit$convergence$code != 0) CANH_BAO <<- c(CANH_BAO, "da_bien: clm báo hội tụ chưa sạch")
     list(thuong = list(mo_hinh = "ordinal_logit_po", thang = "OR", n = nrow(dm), so_muc = length(muc),
-                       he_so = bang_he_so(fit$beta, stats::vcov(fit), k$ten, Inf, TRUE)),
+                       he_so = bang_he_so(fit$beta, stats::vcov(fit), k$ten, Inf, TRUE),
+                       nhom_chung = kiem_chung(fit$beta, stats::vcov(fit), k$ten)),
          cum = if (co(CUM)) list(mo_hinh = "ordinal_logit_po", thang = "OR", n = nrow(dm),
                                  so_cum = length(unique(dm[[CUM]])),
-                                 he_so = bang_he_so(fit$beta, vc_cum(fit, dm[[CUM]]), k$ten, df_cum(dm[[CUM]]), TRUE)))
+                                 he_so = bang_he_so(fit$beta, vc_cum(fit, dm[[CUM]]), k$ten, df_cum(dm[[CUM]]), TRUE),
+                                 nhom_chung = kiem_chung(fit$beta, vc_cum(fit, dm[[CUM]]), k$ten, df_cum(dm[[CUM]]))))
   })
   KET$da_bien <- .kq$thuong
   KET$da_bien_cum <- .kq$cum
   KET$nhay_cam_ols <- khoi("nhay_cam_ols", {
-    k <- khung(suppressWarnings(as.numeric(dm[[KET_CUC]])), ma_tran_du_bao(dm, c(NHOM, hb)))
+    k <- khung(suppressWarnings(as.numeric(dm[[KET_CUC]])), ma_tran_du_bao(dm, c(NHOM_MH, hb)))
     fit <- stats::lm(stats::as.formula(paste(".y ~", k$ve_phai)), data = k$df)
     if (co(CUM)) {
       list(cov_type = "cluster", thang = "B", n = nrow(dm),
-           he_so = bang_he_so(coef(fit), vc_cum(fit, dm[[CUM]]), k$ten, df_cum(dm[[CUM]])))
+           he_so = bang_he_so(coef(fit), vc_cum(fit, dm[[CUM]]), k$ten, df_cum(dm[[CUM]])),
+           nhom_chung = kiem_chung(coef(fit), vc_cum(fit, dm[[CUM]]), k$ten, df_cum(dm[[CUM]])))
     } else {  # statsmodels HC3 không use_t ⇒ z
       list(cov_type = "HC3", thang = "B", n = nrow(dm),
-           he_so = bang_he_so(coef(fit), sandwich::vcovHC(fit, type = "HC3"), k$ten, Inf))
+           he_so = bang_he_so(coef(fit), sandwich::vcovHC(fit, type = "HC3"), k$ten, Inf),
+           nhom_chung = kiem_chung(coef(fit), sandwich::vcovHC(fit, type = "HC3"), k$ten))
     }
   })
 }
@@ -1212,8 +1270,9 @@ if (co(THOI_GIAN) && co(BIEN_CO) && co(NHOM)) {
     # SAP định trước MỘT mô hình cho mọi nhóm: khớp lại cùng mô hình với từng mức chuẩn, lấy HR của các mức cao hơn
     g <- ds[[NHOM]]
     muc <- sap_xep(g)
-    if (length(muc) < 3) stop("mô hình Cox chung cần từ ba mức nhóm")
+    if (length(muc) < (if (NHOM_PL) 2 else 3)) stop("mô hình Cox chung cần từ ba mức nhóm")
     cap <- list()
+    chung <- NULL
     for (i in seq_len(length(muc) - 1)) {
       khac <- setdiff(seq_along(muc), i)
       X <- c(stats::setNames(lapply(khac, function(j) as.numeric(g == muc[j])), paste0("ebm_muc_", khac)),
@@ -1222,12 +1281,17 @@ if (co(THOI_GIAN) && co(BIEN_CO) && co(NHOM)) {
       fit <- survival::coxph(stats::as.formula(paste("Surv(.y, .e) ~", k$ve_phai)), data = k$df,
                              ties = @@TRUNG_THOI_DIEM@@)
       hs <- bang_he_so(coef(fit), stats::vcov(fit), k$ten, Inf, TRUE)
+      if (i == 1) {  # kiểm định chung «mọi nhóm cùng nguy cơ» — không phụ thuộc mức chuẩn
+        ln <- names(k$ten)[match(paste0("ebm_muc_", khac), k$ten)]
+        W <- as.numeric(t(coef(fit)[ln]) %*% solve(stats::vcov(fit)[ln, ln, drop = FALSE]) %*% coef(fit)[ln])
+        chung <- list(uoc_luong = W, p = stats::pchisq(W, length(ln), lower.tail = FALSE))
+      }
       for (j in khac[khac > i]) {
         cap[[length(cap) + 1]] <- c(list(nhom = muc[j], chuan = muc[i]), hs[[paste0("ebm_muc_", j)]])
       }
     }
     list(thang = "HR", n = fit$n, so_bien_co = fit$nevent,
-         concordance = unname(fit$concordance[["concordance"]]), cap = cap)
+         concordance = unname(fit$concordance[["concordance"]]), cap = cap, nhom_chung = chung)
   }
   KET$song_con_tho <- khoi("song_con_tho", cox(NHOM))
   if (length(hb)) KET$song_con_hieu_chinh <- khoi("song_con_hieu_chinh", cox(c(NHOM, hb)))
@@ -1258,6 +1322,9 @@ if (co(THOI_GIAN) && co(BIEN_CO) && co(NHOM)) {
 
 # ── 7. Ghi kết quả (cùng khuôn với cau_noi_spss.doc_ket_qua) ──────────────────────────────────────────
 rong <- stats::setNames(list(), character(0))
+# không có nhóm phân loại ⇒ bỏ khoá rỗng, kết quả giữ đúng các khoá như trước 23/12/2026
+KET <- lapply(KET, function(k) if (is.list(k) && "nhom_chung" %in% names(k) && is.null(k[["nhom_chung"]]))
+  k[names(k) != "nhom_chung"] else k)
 ra <- list(r_phien_ban = R.version.string, goi = lapply(stats::setNames(GOI_CAN, GOI_CAN),
            function(g) as.character(utils::packageVersion(g))),
            sha256_du_lieu = SHA_THUC, so_ca_doc = nrow(D), loai_ket_cuc = if (POISSON) "poisson_pr" else LOAI,
@@ -1270,15 +1337,15 @@ cat("XONG_R ", TEP_RA, "\n", sep = "")
 
 def nhom_bien_r(dt: dict) -> list[list[str]]:
     """F2: nhóm biến cho PR thô — [biến nhóm] rồi từng hiệp biến (biến phân loại ⇒ các biến giả của nó)."""
-    bg = dt.get("hiep_bien_phan_loai") or {}
-    ra = [[dt["group"]]] if dt.get("group") else []
+    bg = S.bien_phan_loai_mh(dt)
+    ra = [S.nhom_mo_hinh(dt)] if dt.get("group") else []
     return ra + [list(bg[c]["ten"]) if c in bg else [c] for c in dt.get("covariates") or []]
 
 
 def ma_r_bien_gia(dt: dict) -> str:
-    """F2: biến giả TƯỜNG MINH <cột>_<mã> cho hiệp biến phân loại — thiếu khi cột gốc thiếu (như Python)."""
+    """F2: biến giả TƯỜNG MINH <cột>_<mã> cho nhóm và hiệp biến phân loại — thiếu khi cột gốc thiếu (như Python)."""
     dong = []
-    for c, v in (dt.get("hiep_bien_phan_loai") or {}).items():
+    for c, v in S.bien_phan_loai_mh(dt).items():
         for muc, t in zip(v["muc"], v["ten"]):
             dong.append(f"D[[{chuoi_r(t)}]] <- ifelse(is.na(D[[{chuoi_r(c)}]]), NA_real_, "
                         f"as.numeric(D[[{chuoi_r(c)}]] == {float(muc)!r}))")  # fmt: skip
@@ -1346,7 +1413,7 @@ def khoi_mi_r(tom: dict, d: Path, csv_p: Path) -> str:
         ma = BPS.ma_r_tinh_lai(d, csv_p, thu_dong, ((tom.get("bien_phai_sinh") or {}).get("cot_ngay")), "di")
         tinh_lai = "function(di) {\n" + ma + "di\n}"
     bien = [dt.get("outcome"), dt.get("group"), *(dt.get("covariates") or [])]
-    phan_loai = list((dt.get("hiep_bien_phan_loai") or {}).keys())
+    phan_loai = list(S.bien_phan_loai_mh(dt))
     dich = mi.get("dich_mnar") or {}
     return "\n".join([
         "# Bảng 5 — gán đa trị (sinh từ multiple_imputation của lượt Python)",
@@ -1396,7 +1463,9 @@ def sinh_script_r(
         "@@THOI_GIAN@@": gia_tri_r(dt.get("time")),
         "@@BIEN_CO@@": gia_tri_r(dt.get("event")),
         "@@TRUNG_THOI_DIEM@@": chuoi_r(dt.get("trung_thoi_diem") or "efron"),
-        "@@COX_CHUNG@@": "TRUE" if dt.get("cox_nhieu_nhanh") else "FALSE",
+        "@@COX_CHUNG@@": "TRUE" if dt.get("cox_nhieu_nhanh") or dt.get("kieu_nhom") == "phan_loai" else "FALSE",
+        "@@NHOM_MH@@": vec_r(S.nhom_mo_hinh(dt)),
+        "@@NHOM_PL@@": "TRUE" if dt.get("nhom_phan_loai") else "FALSE",
         "@@CUM@@": gia_tri_r(dt.get("cot_cum")),
         "@@CUM_THIEU_MA@@": gia_tri_r(dt.get("cum_thieu_ma") if dt.get("cot_cum") else None),
         "@@CUM_DEM_CO_MA@@": "TRUE" if dt.get("cot_cum") and dt.get("cum_dem_co_ma") else "FALSE",
@@ -2689,7 +2758,8 @@ def _firth_r(tom: dict, kq: dict, loi_r: dict) -> list[dict]:
     khoa = pp if pp in _HO_FIRTH else next((k for k in _HO_FIRTH if kq.get(k)), None)
     if khoa is None:
         return []
-    return _he_so_hai_phia(_TEN_FIRTH_R[khoa], b, kq.get(khoa), loi_r.get(khoa), ("OR_adj",))
+    return [*_he_so_hai_phia(_TEN_FIRTH_R[khoa], b, kq.get(khoa), loi_r.get(khoa), ("OR_adj",)),
+            *_kiem_dinh_chung(_TEN_FIRTH_R[khoa], _kd(b), kq.get(khoa), (b or {}).get("n"))]
 
 
 def _ket_cuc_chinh_cum(tom: dict, kq: dict, loi_r: dict) -> list[dict]:
@@ -2777,6 +2847,26 @@ def _he_so_hai_phia(ten_mh: str, mv: dict | None, nguon: dict | None, loi: str |
     return ra
 
 
+def _kd(mv: dict | None, khoa: str = "nhom_phan_loai") -> dict | None:
+    return ((mv or {}).get(khoa) or {}).get("kiem_dinh_chung")
+
+
+def _kiem_dinh_chung(ten_mh: str, kd: dict | None, nguon: dict | None, n_py=None) -> list[dict]:
+    """Kiểm định chung cho biến nhóm phân loại (23/12/2026): thống kê (χ² hoặc F) và p của Python ↔ R. Một phía có mà
+    phía kia không ⇒ vẫn hiện dòng. `kd` = kiem_dinh_chung của khối `nhom_phan_loai` (hoặc wald_chung của Cox)."""
+    r = (nguon or {}).get("nhom_chung")
+    if not kd and not r:
+        return []
+    ten = f"{ten_mh} — kiểm định chung cho mọi nhóm"
+    kd = kd or {}
+    py = {"uoc_luong": kd.get("gia_tri", kd.get("chi2")), "p": kd.get("p")}
+    if not r:
+        return [_khong_so(ten, "R không có kiểm định chung", py=py)]
+    if py["uoc_luong"] is None:
+        return [_khong_so(ten, f"Python không báo: {kd.get('loi') or kd.get('khong_ktc') or 'vắng'}", r=_r(r))]
+    return [_dong(ten, py, _r(r), n_py=n_py, n_r=nguon.get("n"))]
+
+
 def _song_con(tom: dict, kq: dict, loi_r: dict) -> list[dict]:
     sv = tom.get("survival")
     nhom = (tom.get("dac_ta_phan_tich") or {}).get("group") or (sv or {}).get("group_col")
@@ -2787,7 +2877,8 @@ def _song_con(tom: dict, kq: dict, loi_r: dict) -> list[dict]:
         if not co_py and not kr and not (k_py == "crude" and sv is not None and sv.get("error")):
             continue
         cach = "Breslow" if (sv or {}).get("trung_thoi_diem") == "breslow" else "Efron"
-        ten = f"Cox{' chung' if (sv or {}).get('cox_nhieu_nhanh') else ''} ({cach}) — HR {nhan} ({nhom})"
+        chung = " chung" if (sv or {}).get("cox_nhieu_nhanh") or (sv or {}).get("kieu_nhom") == "phan_loai" else ""
+        ten = f"Cox{chung} ({cach}) — HR {nhan} ({nhom})"
         if not kr:
             ra.append(_khong_so(ten, f"R KHÔNG ra HR {nhan}: {loi_r.get(k_r) or 'vắng'}", n_py=(sv or {}).get("n")))
             continue
@@ -2799,6 +2890,7 @@ def _song_con(tom: dict, kq: dict, loi_r: dict) -> list[dict]:
                 py = {"uoc_luong": c.get("HR"), "ci": c.get("CI_95"), "p": c.get("p")}
                 ra.append(_dong(ten_c, py, _r(rr), n_py=sv.get("n"), n_r=kr.get("n")) if rr else
                           _khong_so(ten_c, "R không có HR của cặp này", py=py))
+            ra += _kiem_dinh_chung(ten, r.get("wald_chung"), kr, sv.get("n"))
             continue
         ten_r, rr = _tim(kr.get("he_so"), nhom)
         if not r:
@@ -3101,6 +3193,7 @@ def doi_chieu(tom: dict, r: dict) -> list[dict]:
         loi_r.get("da_bien"),
         ("OR_adj", "beta"),
     )
+    dong += _kiem_dinh_chung(f"Đa biến ({mo_hinh})", _kd(mv), nguon, (mv or {}).get("n"))
     if la_tt:
         sl = tom.get("sensitivity_linear")
         dong += _he_so_hai_phia(
@@ -3110,12 +3203,16 @@ def doi_chieu(tom: dict, r: dict) -> list[dict]:
             loi_r.get("nhay_cam_ols"),
             ("beta",),
         )
+        dong += _kiem_dinh_chung("Nhạy cảm OLS", _kd(sl), kq.get("nhay_cam_ols"), (sl or {}).get("n"))
     pr = tom.get("poisson_pr")
     if pr is not None or kq.get("poisson_hieu_chinh"):
         tho_py = {"results": (pr or {}).get("tho"), "n": (pr or {}).get("n")} if pr and not pr.get("error") else pr
         dong += _he_so_hai_phia("Poisson HC0 — PR thô", tho_py, kq.get("poisson_tho"), loi_r.get("poisson"), ("PR",))
         dong += _he_so_hai_phia("Poisson HC0 — PR hiệu chỉnh", pr, kq.get("poisson_hieu_chinh"), loi_r.get("poisson"),
                                 ("PR_adj",))  # fmt: skip
+        dong += _kiem_dinh_chung("Poisson — PR thô", _kd(pr, "nhom_phan_loai_tho"), kq.get("poisson_tho"),
+                                 (pr or {}).get("n"))
+        dong += _kiem_dinh_chung("Poisson — PR hiệu chỉnh", _kd(pr), kq.get("poisson_hieu_chinh"), (pr or {}).get("n"))
     # rào EPV chặn hồi quy có điều kiện (thay bằng Firth có điều kiện theo SAP) ⇒ không so OR thô của mô hình cố ý không
     # chạy (R vẫn khớp clogit) — như mô hình hiệu chỉnh ở trên
     if ((mv or {}).get("model") == "logistic_dk" or kq.get("da_bien_tho")) and not (
@@ -3123,6 +3220,8 @@ def doi_chieu(tom: dict, r: dict) -> list[dict]:
         tho = {"results": (mv or {}).get("crude"), "n": (mv or {}).get("n")} if mv and not mv.get("error") else mv
         dong += _he_so_hai_phia("Logistic có điều kiện theo bộ ghép — OR thô (chỉ phơi nhiễm)", tho,
                                 kq.get("da_bien_tho"), loi_r.get("da_bien"), ("OR_adj",))
+        dong += _kiem_dinh_chung("Logistic có điều kiện theo bộ ghép — OR thô", _kd(mv, "nhom_phan_loai_tho"),
+                                 kq.get("da_bien_tho"), (mv or {}).get("n"))
     dong += _firth_r(tom, kq, loi_r)
     dong += _mi(tom, kq, loi_r)
     dong += _ty_le(tom, kq, loi_r)
@@ -3137,6 +3236,8 @@ def _dac_ta_lech(dt_py: dict, dt_r: dict) -> list[str]:
               "bo_ghep", "bien_ghep"):
         if (dt_py.get(k) or None) != (dt_r.get(k) or None):
             lech.append(f"{k}: Python={dt_py.get(k)!r} · R={dt_r.get(k)!r}")
+    if (dt_py.get("nhom_phan_loai") or None) != (dt_r.get("nhom_phan_loai") or None):
+        lech.append(f"kiểu biến nhóm: Python={dt_py.get('nhom_phan_loai')!r} · R={dt_r.get('nhom_phan_loai')!r}")
     lech += [f"{k}: Python={dt_py.get(k)!r} · R={dt_r.get(k)!r}" for k, mac_dinh in S.CACH_TINH_COX
              if (dt_py.get(k) or mac_dinh) != (dt_r.get(k) or mac_dinh)]
     if dt_py.get("ty_le") is not None and list(dt_py.get("ty_le") or []) != list(dt_r.get("ty_le") or []):

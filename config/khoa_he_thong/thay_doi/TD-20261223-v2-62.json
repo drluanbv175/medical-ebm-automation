@@ -1,0 +1,20 @@
+{
+ "ma": "TD-20261223-v2-62",
+ "phien_ban": 2,
+ "luc": "2026-12-23T10:38:49Z",
+ "ly_do": "Đồ gá phép thử tỷ lệ theo cụm khai đơn vị phơi nhiễm liên tục theo luật khai biến nhóm của TD-20261223-v2-59; không nới phép kiểm nào.",
+ "tep": [
+  "tests/test_run_stats_ty_le_wilson_cum_20260928.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "a231e079"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

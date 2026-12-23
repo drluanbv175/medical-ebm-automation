@@ -142,7 +142,7 @@ def test_dac_ta_gia_tri_co_va_truyen_xuong_dong_lenh(tmp_path):
 # ───────────────────────────────── cổng G6, hình, gói ký ─────────────────────────────────
 def test_cong_g6_auto_09_doi_chieu_cach_da_chay():
     br = _sap_ct({"trung_thoi_diem": "breslow"})["noi_dung"]
-    cox = {"time": "t", "event": "e", "group": "g"}
+    cox = {"time": "t", "event": "e", "group": "g", "so_muc_nhom": 2}
     loi = G6Q.loi_cach_tinh_da_chay(br, {"dac_ta_phan_tich": {**cox, "trung_thoi_diem": "efron"}})
     assert len(loi) == 1 and "SAP định trước trung_thoi_diem = breslow" in loi[0]
     assert G6Q.loi_cach_tinh_da_chay(br, {"dac_ta_phan_tich": {**cox, "trung_thoi_diem": "breslow"}}) == []
