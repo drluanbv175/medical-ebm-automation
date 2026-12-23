@@ -144,6 +144,70 @@
       "cu": "    if design_code in (\"prediction\", \"diagnostic\", \"qualitative\"):\n        # 24",
       "moi": "    if design_code in (\"khong-co\",):\n        # 24",
       "test": "tests/test_bai_du_bao_nhu_phan_bien_20261224.py::test_cau_hoi_du_bao_khong_neu_vang_thu_nghiem_ngau_nhien"
+    },
+    {
+      "ma": "DBB-CITL-0",
+      "chot": "[Đọc bài dự báo như phản biện 24/12] chênh hiệu chuẩn gần 0 in 0,000, không in như giá trị p",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "\"z\" if ten.startswith(\"Hiệu chuẩn chung\") else 3",
+      "moi": "3",
+      "test": "tests/test_bai_du_bao_nhu_phan_bien_20261224.py::test_hieu_chuan_chung_gan_khong_in_so_khong"
+    },
+    {
+      "ma": "DBB-CITL-AM",
+      "chot": "[Đọc bài dự báo như phản biện 24/12] chênh hiệu chuẩn âm rất nhỏ in 0,000, không in -0,000",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "QDSK.viet_so(abs(round(x, 3)) if not round(x, 3) else round(x, 3), 3)",
+      "moi": "QDSK.viet_so(abs(round(x, 3)), 3)",
+      "test": "tests/test_bai_du_bao_nhu_phan_bien_20261224.py::test_hieu_chuan_chung_gan_khong_in_so_khong"
+    },
+    {
+      "ma": "DBB-THIEU-0",
+      "chot": "[Đọc bài dự báo như phản biện 24/12] không ai thiếu dữ liệu thì nói phép gán đa trị không cần dùng",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "if gan else \"\") + \".  \"]",
+      "moi": "if not gan else \"\") + \".  \"]",
+      "test": "tests/test_bai_du_bao_nhu_phan_bien_20261224.py::test_khong_ai_thieu_du_lieu_thi_noi_khong_can_gan"
+    },
+    {
+      "ma": "DBB-THIEU-SAP",
+      "chot": "[Đọc bài dự báo như phản biện 24/12] có người bị loại mà SAP định gán đa trị thì chờ thống kê viên",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "\"ghi thay đổi so với SAP kèm lý do]  \"] if gan else [])",
+      "moi": "\"ghi thay đổi so với SAP kèm lý do]  \"] if not gan else [])",
+      "test": "tests/test_bai_du_bao_nhu_phan_bien_20261224.py::test_co_nguoi_bi_loai_ma_sap_dinh_gan_thi_cho_thong_ke_vien"
+    },
+    {
+      "ma": "DBB-THIEU-NOI",
+      "chot": "[Đọc bài dự báo như phản biện 24/12] câu dữ liệu thiếu phải vào phần Kết quả",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "    s1 += _dong_thieu_dac_thu(tt, sap)\n",
+      "moi": "    _dong_thieu_dac_thu(tt, sap)\n",
+      "test": "tests/test_bai_du_bao_nhu_phan_bien_20261224.py::test_ket_qua_mang_cau_du_lieu_thieu_va_ten_bang_mo_hinh"
+    },
+    {
+      "ma": "DBB-NHAN-YTDB",
+      "chot": "[Đọc bài dự báo như phản biện 24/12] bài dự báo dùng nhãn yếu tố dự báo, không dùng can thiệp/phơi nhiễm",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "\"prediction\": (\"Predictors\", \"Yếu tố dự báo\")}",
+      "moi": "\"prediction\": (\"Intervention/Exposure\", \"Phơi nhiễm/Can thiệp\")}",
+      "test": "tests/test_bai_du_bao_nhu_phan_bien_20261224.py::test_nhan_phoi_nhiem_theo_thiet_ke"
+    },
+    {
+      "ma": "DBB-CO-CHE",
+      "chot": "[Đọc bài dự báo như phản biện 24/12] mục cơ chế không áp dụng không vào bản nộp",
+      "tep": "tools/ban_nop_g7.py",
+      "cu": "\\n+Không áp dụng\\b[^\\n]*\\n+\", re.M)",
+      "moi": "\\n+Không bao giờ\\b[^\\n]*\\n+\", re.M)",
+      "test": "tests/test_bai_du_bao_nhu_phan_bien_20261224.py::test_ban_nop_bo_muc_co_che_khong_ap_dung"
+    },
+    {
+      "ma": "DBB-K18-BAO",
+      "chot": "[Đọc bài dự báo như phản biện 24/12] mục thiếu báo đúng yếu tố còn thiếu",
+      "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
+      "cu": "hang = (len(co), can[0].ten not in thieu)",
+      "moi": "hang = (len(co), False)",
+      "test": "tests/test_bai_du_bao_nhu_phan_bien_20261224.py::test_muc_thieu_bao_dung_yeu_to_con_thieu"
     }
   ]
 }

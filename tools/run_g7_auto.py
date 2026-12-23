@@ -1114,13 +1114,15 @@ def _dang_viet_so_g6(chuoi: str) -> str:
 #: dấu in đặt NGAY SAU số nguyên văn của G6 (22/12/2026): ⟦%⟧ = tỷ lệ in phần trăm một chữ số lẻ, ⟦p⟧ = như trên nhưng
 #: không kèm «%» (đầu mút thứ nhất của một khoảng), ⟦0⟧…⟦9⟧ = số chữ số lẻ khi in. Số trong bản nháp vẫn là nguyên văn
 #: tệp G6 cho tới khi tự kiểm chạy xong; dấu chỉ được đổi ở `hien_so_g6`
-_DAU_IN_RE = re.compile(r"(-?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?)⟦([%p0-9])⟧")
+_DAU_IN_RE = re.compile(r"(-?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?)⟦([%pz0-9])⟧")
 
 
 def _in_theo_dau(m: "re.Match[str]") -> str:
     """Một số nguyên văn kèm dấu in ⇒ chuỗi in ra; số khác không mà làm tròn thành không ⇒ «< 0,1%» hoặc giữ nguyên văn
     (`viet_hoa_so` in tới bốn chữ số lẻ) — không bao giờ in một tỷ lệ/ước lượng khác không thành «0»."""
     x, d = float(m.group(1)), m.group(2)
+    if d == "z":  # 24/12/2026: chênh lệch mà 0 là giá trị lý tưởng (hiệu chuẩn chung) in «0,000», không in «< 0,0001»
+        return QDSK.viet_so(abs(round(x, 3)) if not round(x, 3) else round(x, 3), 3)
     if d in "%p":
         pt = round(x * 100, 1)
         return ("< 0,1" if not pt and x else QDSK.viet_so(pt, 1)) + ("%" if d == "%" else "")
@@ -1609,7 +1611,8 @@ def _bang_lac_quan_g6(bt: Any) -> list[str]:
         return []
     return [f"Khớp lại mô hình trên {_so_g6(bt['B_hop_le'])} mẫu bootstrap {NHAN_DOI_CHIEU_G6}  ", "",
             "| Chỉ số | Biểu kiến | Lạc quan trung bình | Sau hiệu chỉnh |", "|---|---|---|---|",
-            *[f"| {ten} | " + " | ".join(_le_g6(x) for x in so) + " |" for ten, *so in hang]]
+            *[f"| {ten} | " + " | ".join(_le_g6(x, "z" if ten.startswith("Hiệu chuẩn chung") else 3) for x in so) + " |"
+              for ten, *so in hang]]
 
 
 def _trung_phan_tich_chinh_g6(tt: dict, chinh: Any) -> bool:
@@ -3108,6 +3111,7 @@ def _khoi_dac_thu_g6(loai: Any, kq: Any, nguon: str, chinh: Optional[str] = None
                f"EPV = {_so_g6(kq.get('epv'))} {N}  ",
                f"C-statistic (AUC trong mẫu) = {_so_g6(cs.get('auc'))} (95% CI {_ci_g6(cs.get('ci_95'))}); điểm Brier "
                f"= {_so_g6(kq.get('brier'))} {N}  ", "",
+               "*Mô hình dự báo kết cục chính: tỷ số chênh của từng yếu tố dự báo*  ", "",
                "| Yếu tố dự báo | OR | 95% CI | p |", "|---|---|---|---|"]
         for h in kq.get("he_so") or []:
             if isinstance(h, dict) and h.get("bien") != "(hằng số)":
@@ -5046,7 +5050,7 @@ def _la_so(v: Any) -> bool:
     return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v)
 
 
-def _le_g6(v: Any, le: int = 3) -> str:
+def _le_g6(v: Any, le: Any = 3) -> str:
     """Số G6 nguyên văn kèm dấu in `le` chữ số lẻ (ước lượng: ba; trung bình, trung vị: hai; số đếm kiểu thực: không)."""
     s = _so_g6(v)
     return f"{s}⟦{le}⟧" if _la_so(v) else s
@@ -5885,6 +5889,25 @@ def _thieu_du_lieu_g6(tt: Any) -> Optional[dict]:
     return ra
 
 
+def _dong_thieu_dac_thu(tt: dict, sap: Optional[dict]) -> list[str]:
+    """Dữ liệu thiếu của phân tích dự báo và chẩn đoán (TRIPOD+AI 2024 mục 11, STARD 2015 mục 16). 24/12/2026: Phương
+    pháp chép «gán đa trị m = 20» của SAP mà hai phân tích này chỉ dùng ca đủ dữ liệu, và Kết quả không nói có ai thiếu
+    dữ liệu hay không. Không ai thiếu ⇒ nói phép gán không cần dùng; có người bị loại mà SAP định gán đa trị ⇒ ô chờ
+    thống kê viên, vì đó là chỗ làm khác SAP."""
+    n, tb = tt.get("n_loai_thieu"), tt.get("thieu_theo_bien")
+    if tt.get("loai_dac_thu") not in ("du_bao", "chan_doan") or not isinstance(n, int) or not isinstance(tb, dict):
+        return []
+    gan = bool(re.search(r"gán đa trị|multiple imputation|\bMI\b", str((sap or {}).get("du_lieu_thieu") or ""), re.I))
+    if n == 0:
+        return ["Không người nào thiếu dữ liệu ở các biến của phân tích chính"
+                + (", nên phép gán đa trị định trước trong SAP không cần dùng" if gan else "") + ".  "]
+    ds = " · ".join(f"`{_mot_dong(k, 60)}` ({_so_g6(v)} người)" for k, v in tb.items() if v)
+    return [f"Số người không vào phân tích chính vì thiếu dữ liệu: {_so_g6(n)}" + (f"; biến thiếu: {ds}" if ds else "")
+            + f" {NHAN_DOI_CHIEU_G6}  "] + (
+        ["[CẦN THỐNG KÊ VIÊN — SAP định gán đa trị nhưng phân tích này chỉ dùng người đủ dữ liệu: chạy bản gán đa trị, hoặc "
+         "ghi thay đổi so với SAP kèm lý do]  "] if gan else [])
+
+
 def dung_ket_qua_tu_g6(g6: dict, tu_dien: Optional[list] = None, dac_ta_chinh: Optional[dict] = None,
                        sap: Optional[dict] = None, chi_phoi_nhiem: bool = False) -> dict:
     """NHÁP các khối mục Kết quả từ tóm tắt G6 hợp lệ (`doc_tom_tat_g6_hop_le`) — N16.
@@ -5910,6 +5933,7 @@ def dung_ket_qua_tu_g6(g6: dict, tu_dien: Optional[list] = None, dac_ta_chinh: O
         pct = f" ({_so_g6(md['pct_complete'])}%)" if _la_so(md.get("pct_complete")) else ""
         s1.append(f"Đủ dữ liệu mọi biến phân tích (complete case): {_so_g6(md['n_complete_cases'])}/{_so_g6(md['n_total'])}"
                   f"{pct} {N}  ")
+    s1 += _dong_thieu_dac_thu(tt, sap)
 
     s2: list[str] = []
     n_theo_nhom: Optional[dict] = None
@@ -6973,6 +6997,10 @@ def _khoi_doi_tuong_g7(out_dir: Path) -> list[str]:
     if theo_doi:
         dong.append(f"*Cách theo dõi:* {_ha_dau(theo_doi)}.  ")
     return dong
+
+
+#: 24/12/2026: nghiên cứu chẩn đoán và mô hình dự báo không có «can thiệp/phơi nhiễm» — (nhãn Tóm tắt, tiêu đề §3)
+_NHAN_PHOI_NHIEM = {"diagnostic": ("Index test", "Xét nghiệm đánh giá"), "prediction": ("Predictors", "Yếu tố dự báo")}
 
 
 def _khoi_chan_doan_du_bao_g7(out_dir: Path, design_code: str) -> list[str]:
@@ -10242,7 +10270,7 @@ def generate_manuscript(
     )
     exposure_label = (
         "*Biến CRF đã định nghĩa (từ REDCap dictionary G5):*  " if has_exposure
-        else "*Mô tả can thiệp/phơi nhiễm:*  "
+        else "*Mô tả:*  " if design_code in _NHAN_PHOI_NHIEM else "*Mô tả can thiệp/phơi nhiễm:*  "
     )
     outcome_label = (
         "(biến CRF từ G5)" if has_outcome else "(SAP §2)"
@@ -10640,8 +10668,7 @@ def generate_manuscript(
                                 else f"N kế hoạch = {n_viet(n_ke_hoach)}; " if n_ke_hoach else "")
         + "[CẦN tiêu chí nhận: …]; [CẦN tiêu chí loại: …]  ",
         "",
-        # 24/12/2026: nghiên cứu chẩn đoán không có «can thiệp/phơi nhiễm»
-        *([f"**{'Index test' if design_code == 'diagnostic' else 'Intervention/Exposure'}:** {exposure_compact}  ", ""]
+        *([f"**{_NHAN_PHOI_NHIEM.get(design_code, ('Intervention/Exposure', ''))[0]}:** {exposure_compact}  ", ""]
           if khung_dt["co_dong_can_thiep"] else []),
         *khung_dt["tom_tat_ket_cuc"](outcome_primary_compact, outcome_secondary_compact),
         "",
@@ -10708,7 +10735,7 @@ def generate_manuscript(
         "*Thời gian thu thập:* [CẦN — từ tháng/năm đến tháng/năm]  ",
         *(khoi_doi_tuong or []),
         "",
-        *([f"**§3 {'Xét nghiệm đánh giá' if design_code == 'diagnostic' else 'Phơi nhiễm/Can thiệp'}:**  ",
+        *([f"**§3 {_NHAN_PHOI_NHIEM.get(design_code, ('', 'Phơi nhiễm/Can thiệp'))[1]}:**  ",
            exposure_label, exposure_block, "  "] if khung_dt["co_dong_can_thiep"]
           else ["**§3 Quy trình nghiên cứu định tính:**  "]),
         # 23/11/2026: chỉ thiết kế CÓ can thiệp mới hỏi ai thực hiện can thiệp

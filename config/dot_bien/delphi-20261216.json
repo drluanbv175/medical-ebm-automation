@@ -133,8 +133,8 @@
    "ma": "DP-DG-KTC-GACH",
    "chot": "[Delphi] Bảng diễn giải nhận «—» ở cột KTC cho Delphi",
    "tep": "tools/dien_giai_ket_qua.py",
-   "cu": "    mo_ta_mot_ca = bien_the_g1(out_dir) in (\"case_report\", \"consensus_delphi\")",
-   "moi": "    mo_ta_mot_ca = bien_the_g1(out_dir) in (\"case_report\",)",
+   "cu": "    mo_ta_mot_ca = (bien_the_g1(out_dir) in (\"case_report\", \"consensus_delphi\")\n                    or GC.resolve_design_code(Path(out_dir))[0] == \"qualitative\")",
+   "moi": "    mo_ta_mot_ca = (bien_the_g1(out_dir) in (\"case_report\",)\n                    or GC.resolve_design_code(Path(out_dir))[0] == \"qualitative\")",
    "test": "tests/test_bien_the_delphi_20261216.py"
   },
   {

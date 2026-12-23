@@ -170,7 +170,7 @@ def test_do_nhay_bootstrap_in_chi_so_hieu_chinh_khong_lap_bang(monkeypatch, tmp_
 
 def test_do_nhay_trung_phan_tich_chinh_chi_mot_cau(monkeypatch, tmp_path):
     van = _khoi_do_nhay(monkeypatch, tmp_path, _dac_thu())
-    assert van.startswith("Mọi ước lượng trùng với phân tích chính") and "|" not in van
+    assert van.startswith("Ước lượng bằng đúng phân tích chính") and "|" not in van
     khac = _dac_thu()
     khac["dac_thu"]["he_so"][0]["or"] = 1.07  # hệ số khác ⇒ in đủ bảng
     assert "| Yếu tố dự báo | OR |" in _khoi_do_nhay(monkeypatch, tmp_path, khac)
@@ -213,3 +213,72 @@ def test_cau_hoi_du_bao_khong_neu_vang_thu_nghiem_ngau_nhien():
         assert "chưa ghi nhận tổng quan hệ thống" in G7.cau_so_nguon_g7(0, 0, design_code=tk)
     assert "chưa ghi nhận thử nghiệm ngẫu nhiên" in G7.cau_so_nguon_g7(1, 0, design_code="rct")
     assert "2 thử nghiệm ngẫu nhiên" in G7.cau_so_nguon_g7(1, 2, design_code="prediction")
+
+
+# ── đọc lần hai: hiệu chuẩn gần 0, dữ liệu thiếu, nhãn yếu tố dự báo, mục «không áp dụng» ─────────────────────────────
+def test_hieu_chuan_chung_gan_khong_in_so_khong():
+    van = "\n".join(G7.hien_so_g6(G7._bang_lac_quan_g6({**BOOT, "bieu_kien": {**BOOT["bieu_kien"], "citl": 1.2e-15}})))
+    assert "| Hiệu chuẩn chung (calibration-in-the-large) | 0,000 |" in van and "0,0001" not in van
+    assert G7.hien_so_g6("-0.0001⟦z⟧ và -0.0031⟦z⟧") == "0,000 và -0,003"
+
+
+def _tom_thieu(n: int, loai: str = "du_bao") -> dict:
+    return {"loai_dac_thu": loai, "n_loai_thieu": n, "thieu_theo_bien": {"tuoi": 0, "egfr": n}}
+
+
+MI_SAP = {"du_lieu_thieu": "Multiple Imputation (MI, m=20, method=pmm)"}
+
+
+@pytest.mark.parametrize("loai", ["du_bao", "chan_doan"])
+def test_khong_ai_thieu_du_lieu_thi_noi_khong_can_gan(loai):
+    mot = "\n".join(G7._dong_thieu_dac_thu(_tom_thieu(0, loai), MI_SAP))
+    assert "Không người nào thiếu dữ liệu" in mot and "gán đa trị định trước trong SAP không cần dùng" in mot
+    assert "gán đa trị" not in "\n".join(G7._dong_thieu_dac_thu(_tom_thieu(0, loai), {"du_lieu_thieu": "Ca đầy đủ"}))
+
+
+def test_co_nguoi_bi_loai_ma_sap_dinh_gan_thi_cho_thong_ke_vien():
+    van = "\n".join(G7._dong_thieu_dac_thu(_tom_thieu(37), MI_SAP))
+    assert "vì thiếu dữ liệu: 37" in van and "`egfr` (37 người)" in van and "`tuoi`" not in van
+    assert "[CẦN THỐNG KÊ VIÊN" in van
+    assert "[CẦN THỐNG KÊ" not in "\n".join(G7._dong_thieu_dac_thu(_tom_thieu(37), {"du_lieu_thieu": "Ca đầy đủ"}))
+    assert G7._dong_thieu_dac_thu(_tom_thieu(37, "gop"), MI_SAP) == []  # loại hình khác có câu riêng
+    assert G7._dong_thieu_dac_thu({"loai_dac_thu": "du_bao"}, MI_SAP) == []  # tóm tắt cũ: không suy
+
+
+def test_ket_qua_mang_cau_du_lieu_thieu_va_ten_bang_mo_hinh():
+    tt = {**_dac_thu(), **_tom_thieu(0), "table1": {}}
+    kq = G7.dung_ket_qua_tu_g6({"hop_le": True, "tom_tat": tt, "nguon": "x", "van_ban": json.dumps(tt)}, sap=MI_SAP)
+    assert kq["da_dung"] and any("Không người nào thiếu dữ liệu" in d for d in kq["s1"]), kq
+    assert any("tỷ số chênh của từng yếu tố dự báo" in d for d in kq["s3"])
+
+
+@pytest.mark.parametrize("tk, tom_tat, muc", [("prediction", "Predictors", "Yếu tố dự báo"),
+                                              ("diagnostic", "Index test", "Xét nghiệm đánh giá"),
+                                              ("cohort", "Intervention/Exposure", "Phơi nhiễm/Can thiệp")])
+def test_nhan_phoi_nhiem_theo_thiet_ke(tk, tom_tat, muc):
+    from tests.test_g7_khung_thiet_ke_20261123 import _sinh  # noqa: PLC0415 — chung bộ tham số bản thảo tối thiểu
+
+    van = _sinh(tk)
+    assert f"**{tom_tat}:**" in van and f"**§3 {muc}:**" in van
+    assert ("Mô tả can thiệp/phơi nhiễm" in van) == (tk == "cohort")
+
+
+def test_ban_nop_bo_muc_co_che_khong_ap_dung():
+    import ban_nop_g7 as BN  # noqa: PLC0415
+
+    van = "**Giải thích cơ chế:**  \n{}  \n\n**Điểm mạnh:**  \nMột.\n"
+    assert BN._CO_CHE_BO.sub("", van.format("Không áp dụng — mô hình dự báo")) == "**Điểm mạnh:**  \nMột.\n"
+    giu = van.format("Cơ chế giả định là giảm tiền gánh")
+    assert BN._CO_CHE_BO.sub("", giu) == giu
+    assert BN.NHAN_TOM_TAT["Predictors"] == "Yếu tố dự báo"
+
+
+def test_muc_thieu_bao_dung_yeu_to_con_thieu():
+    import kiem_chuan_de_cuong_theo_muc as K  # noqa: PLC0415
+
+    muc = K.MucKiem("PRISMA 2020", "23c", "Bàn luận", None, "Hạn chế của quy trình", ("ban_luan",),
+                    (K.YeuTo("hạn chế", "hạn chế"), K.YeuTo("quy trình tổng quan", "quy trình tổng quan")),
+                    cung_doan=True)
+    van = "Tổng quan theo quy trình tổng quan chuẩn.\n\nHạn chế: ít thử nghiệm.\n"
+    kq = K.cham_muc(muc, van, [], khoi_fn=lambda _p: [K.Phan("Bàn luận", 1, van)])
+    assert kq.trang_thai == "thieu" and len(kq.thieu) == 1 and kq.thieu[0].startswith("quy trình tổng quan")

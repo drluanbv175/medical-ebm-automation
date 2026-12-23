@@ -528,7 +528,7 @@ def kich_ban_them(vi: Callable[[str], str], tien_to: str, hom_nay: str = "<HOM_N
                                        "Kỳ vọng sống < 12 tháng vì bệnh khác"],
                 "setting": "Phòng khám suy tim ngoại trú bệnh viện",
                 "study_period": "2027-03 đến 2029-03",
-                "intervention_or_exposure": "Không can thiệp — yếu tố dự báo đo tại lần khám tuyển",
+                "intervention_or_exposure": "Mười yếu tố dự báo ứng viên đo tại lần khám tuyển",
                 "comparator": "Không áp dụng",
                 "candidate_predictors": ["Tuổi", "Giới", "Phân suất tống máu thất trái", "NYHA", "NT-proBNP",
                                          "eGFR", "Natri máu", "Hemoglobin", "Đái tháo đường",

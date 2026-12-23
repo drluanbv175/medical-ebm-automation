@@ -603,8 +603,8 @@ def ho_so_sau_g6() -> Dict[str, Dict[str, Any]]:  # noqa: PLR0915 — dữ liệ
             ("Điểm mạnh: chiến lược tìm theo PRISMA-S, đánh giá RoB 2 cho từng thử nghiệm, độ nhạy loại thử nghiệm "
              "nguy cơ sai lệch cao, kiểm chéo R (metafor) và SPSS khớp. Hạn chế: không đồng nhất có thể bị ước lượng "
              "thấp khi ít thử nghiệm lớn chi phối; kiểm định bất đối xứng của biểu đồ phễu có lực thấp với số thử "
-             "nghiệm này nên không loại trừ được sai lệch công bố; và chưa có số liệu để xét tác dụng theo chức năng "
-             "thận."),
+             "nghiệm này nên không loại trừ được sai lệch công bố. Quy trình tổng quan này chỉ dùng số liệu cấp nghiên "
+             "cứu, không có dữ liệu cá thể, nên không xét được tác dụng theo chức năng thận."),
             ("Hàm ý cho thực hành: chứng cứ gộp ủng hộ cân nhắc SGLT2i ở người đái tháo đường típ 2 có nguy cơ tim "
              "mạch để giảm nhập viện vì suy tim, theo hướng dẫn hiện hành. Hướng tiếp: phân tích dữ liệu cá thể theo "
              "chức năng thận và nguy cơ nền."),

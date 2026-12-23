@@ -62,7 +62,7 @@ NHAN_TOM_TAT = {
     "Numbers analysed": "Số người được phân tích", "Economic evaluation": "Đánh giá kinh tế",
     "Numbers randomised and analysed": "Số người được phân bổ và được phân tích",
     "Budget impact": "Tác động ngân sách", "Phenomenon of interest": "Hiện tượng nghiên cứu",
-    "Index test": "Xét nghiệm đánh giá",
+    "Index test": "Xét nghiệm đánh giá", "Predictors": "Yếu tố dự báo",
 }
 #: tổng quan đếm nguồn hoặc nghiên cứu, không đếm người tham gia (PRISMA 2020 mục 16; PRISMA-ScR mục 14)
 _TONG_QUAN = (
@@ -247,6 +247,8 @@ def _lam_sach_dong(d: str, nhan: Mapping[str, Any], nhom: Mapping[str, str]) -> 
     return _viet_so_khoang(d)
 
 
+#: 24/12/2026: mục cơ chế mà người viết trả lời «Không áp dụng» (bài dự báo, chẩn đoán) không in thành mục của bài báo
+_CO_CHE_BO = re.compile(r"^\*\*Giải thích cơ chế:?\*\*[ \t]*\n+Không áp dụng\b[^\n]*\n+", re.M)
 #: chữ của hệ và cụm tiếng Anh còn lọt vào câu văn → chữ của bài báo tiếng Việt
 _THUAT_NGU = (
     (re.compile(r"\bbộ biến G\d+\b"), "bộ biến số"),
@@ -583,7 +585,7 @@ def ban_sach(van: str, out_dir: Path, study: str) -> Tuple[str, List[str]]:
         moi, _ = G7.che_o_nho_g7(moi, Path(out_dir), study)  # bảng của bản diễn giải G6 chưa qua quy tắc ô nhỏ
     moi = _chuan_thuat_ngu(re.sub(r"[ \t]+([.,;:)])", r"\1", moi), _thiet_ke(Path(out_dir)),
                            _don_vi_tong_quan(Path(out_dir)))
-    return re.sub(r"\n{3,}", "\n\n", _gop_trich_dan(moi)).strip() + "\n", thua
+    return re.sub(r"\n{3,}", "\n\n", _CO_CHE_BO.sub("", _gop_trich_dan(moi))).strip() + "\n", thua
 
 
 def _dao(x: str) -> str:
