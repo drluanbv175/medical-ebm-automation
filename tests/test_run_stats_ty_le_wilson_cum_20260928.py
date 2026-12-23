@@ -103,6 +103,7 @@ def test_main_ghi_bang_ty_le(tmp_path, monkeypatch):
     df.to_csv(duong, index=False)
     monkeypatch.setattr(sys, "argv", [
         "run_stats_analysis.py", "--data", str(duong), "--outcome", "G1", "--group", "cho_phut",
+        "--don-vi-phoi-nhiem", "1",
         "--outcome-type", "ordinal", "--cot-cum", "ma_ban", "--ty-le", "G1", "A_diem",
         "--nguong-ty-le", "4", "--study", "SYN", "--gate", "G6"])
     RSA.main()

@@ -70,6 +70,7 @@ sys.path.insert(0, str(TOOLS))
 import bien_phai_sinh as BPS  # noqa: E402
 import gia_dinh_mo_hinh as GD  # noqa: E402 — G6-AUTO-15: chẩn đoán giả định mô hình chính theo SAP §5
 import hop_dong_sap as HD  # noqa: E402 — hợp đồng SAP máy đọc: `kiem` đọc HỢP ĐỒNG, không dò chữ SAP
+import nhom_nhieu_muc as NM  # noqa: E402 — biến mã số nhiều mức phải khai là phân loại hay là số
 
 TEP_DAC_TA = "G6_DAC_TA_SAP.json"
 TEP_KQ_JSON, TEP_KQ_MD = "G6_SAP_ket_qua.json", "G6_SAP_ket_qua.md"
@@ -87,6 +88,11 @@ THAM_SO = {
     "cot_tong_quan": ("--cot-tong-quan", "ds"),
     "hiep_bien_phan_loai": ("--hiep-bien-phan-loai", "ds"),
     "outcome_type": ("--outcome-type", "s"),
+    # 23/12/2026: biến nhóm từ ba mức phải khai phan_loai (biến giả, từng cặp + kiểm định chung) | xu_huong (một hệ số
+    # theo mã, SAP phải viết xu hướng tuyến tính) | đơn vị phơi nhiễm; hiệp biến mã số giữ dạng số khai ở hiep_bien_so
+    # (`chay` tự thêm biến từ điển hoặc SAP nói là số). Không khai ⇒ `kiem` LỖI (nhom_nhieu_muc.kiem_dac_ta).
+    "kieu_nhom": ("--kieu-nhom", "kieu_nhom"),
+    "hiep_bien_so": ("--hiep-bien-so", "ds"),
     "don_vi_phoi_nhiem": ("--don-vi-phoi-nhiem", "so"),
     "cot_cum": ("--cot-cum", "s"),
     "ty_le": ("--ty-le", "ds_rieng"),
@@ -509,6 +515,9 @@ def _kiem_gia_tri(ten: str, kieu: str, v) -> list[str]:
         if (not isinstance(v, list) or not v or len(set(v)) != len(v)
                 or any(not isinstance(x, str) or x not in GD.XU_LY_QUA_CO for x in v)):
             return [f"{ten}: cần danh sách mã không trùng thuộc {list(GD.XU_LY_QUA_CO)} (cách xử lý bộ máy chạy được)"]
+    elif kieu == "kieu_nhom":
+        if v not in NM.KIEU_NHOM:
+            return [f"{ten}: phải thuộc {list(NM.KIEU_NHOM)}"]
     elif kieu == "cach_tinh":
         if not isinstance(v, str) or v not in HD.CACH_TINH[ten]:
             return [f"{ten}: phải thuộc {list(HD.CACH_TINH[ten])} (cách tính bộ máy chạy được)"]
@@ -927,6 +936,10 @@ def kiem_dac_ta(d: Path, dt: dict, goc_so_cai: Path | None = None, xet_neo: bool
             (loi if pt.get("vai") == "chinh" else canh_bao).append(
                 f"{pt.get('id')}: SAP §1 khoanh quần thể chính «`{bien}` = {gia}» nhưng tham_so.loc không lọc theo "
                 f"`{bien}` — kết quả (kể cả Bảng 1) sẽ tính cả bản ghi ngoài quần thể")
+    # 23/12/2026: nhóm mã 0/1/2 không khai từng vào mô hình như một con số ⇒ một tỷ số ≈ 1 dù một nhóm khác hẳn
+    loi_ma, hb_so = NM.kiem_dac_ta(ds, NM.loai_bien_tu_dien(d, d.name),
+                                   _dong_sap(hd_so, tuple("23456789")) if hd_so is not None else [])
+    loi += loi_ma
     if xet_neo:
         import neo_xuyen_cong as NXC  # noqa: PLC0415 — module đó nhập lại chay_sap_g6 lúc chạy
 
@@ -939,6 +952,7 @@ def kiem_dac_ta(d: Path, dt: dict, goc_so_cai: Path | None = None, xet_neo: bool
                         "--vai PI|THONG_KE_VIEN --tham-chieu <mã người duyệt> --ap-dung` "
                         f"(ghi nguoi_duyet «<VAI>:<tham chiếu>:<YYYY-MM-DD>:{dau}»)")
     return {"loi": loi, "canh_bao": canh_bao, "dau": dau, "duyet": duyet, "sap_khop": sap_khop, "phan_tich": ds,
+            "hiep_bien_so": hb_so,
             "phu_sap": phu, "hop_dong_sap": (hd or {}).get("sha256_hop_dong"),
             "seed_sap": seed_sap_so(hd) if hd is not None else None,
             "moc_do_nhay_sap": moc_do_nhay_sap(hd) if hd is not None else None,
@@ -1247,9 +1261,11 @@ def _la_p(x) -> bool:
 def p_chinh(u: dict) -> float | None:
     """p của ước lượng chính MỘT lượt trong chỉ mục — cùng thước đo `ty_so_g6` chọn để in, rồi hiệu số trung bình, rồi
     thay đổi mức của chuỗi thời gian ngắt quãng. Thước đo được chọn mà không có p số hợp lệ (0–1) ⇒ None: lượt mô tả,
-    AUC, tỷ lệ không có kiểm định giả thuyết. Mô hình Cox chung nhiều nhóm (23/12/2026): p của kiểm định chung «mọi nhóm
-    cùng nguy cơ» — một p cho cả phân tích; p từng cặp nhóm chỉ báo cáo."""
+    AUC, tỷ lệ không có kiểm định giả thuyết. Biến nhóm phân loại và mô hình Cox chung nhiều nhóm (23/12/2026): p của
+    kiểm định chung «mọi nhóm như nhau» — một p cho cả phân tích; p từng cặp nhóm chỉ báo cáo."""
     u = u or {}
+    if isinstance(u.get("nhom_cap"), dict):
+        return float(u["nhom_cap"]["p_chung"]) if _la_p(u["nhom_cap"].get("p_chung")) else None
     for khoa, _nhan, k_ul, _k_ci in _THUOC_DO_G6:
         x = u.get(khoa)
         if isinstance(x, dict) and (x.get(k_ul) is not None or (khoa == "da_bien" and x.get("beta") is not None)):
@@ -1975,6 +1991,18 @@ def gate_cua(pt: dict) -> str:
     return "G6" if pt.get("vai") == "chinh" else f"G6_{pt['id']}"
 
 
+def voi_hiep_bien_so(pt: dict, nhan: dict) -> dict:
+    """Thêm vào phân tích `run_stats_analysis` các hiệp biến mà `kiem` đã nhận là SỐ (từ điển nói số/đếm, hoặc SAP giữ
+    dạng số) — bộ máy đòi khai mọi hiệp biến mã số 3–10 mức. Chỉ biến còn trong mô hình; đặc tả không bị sửa."""
+    ts = pt.get("tham_so") or {}
+    if any(ts.get(k) for k in KHOA_DAC_BIET):
+        return pt
+    so = [c for c in dict.fromkeys([*(ts.get("hiep_bien_so") or []), *(nhan.get(str(pt.get("id"))) or [])])
+          if c in (ts.get("covariates") or []) and c not in (ts.get("hiep_bien_phan_loai") or [])]
+    return dict(pt, tham_so={**{k: v for k, v in ts.items() if k != "hiep_bien_so"},
+                             **({"hiep_bien_so": so} if so else {})})
+
+
 def doi_so_run_stats(pt: dict) -> list[str]:
     ds: list[str] = []
     for k, v in (pt.get("tham_so") or {}).items():
@@ -2033,6 +2061,36 @@ def _uu_tien_gan_da_tri(ra: dict, tom: dict, ts: dict | None, nhom: str | None) 
                     "ca_day_du": {k: v for k, v in cu.items() if k != "variable"}}
 
 
+_THUOC_DO_NHOM_CAP = {"OR_adj": "OR hiệu chỉnh", "PR_adj": "PR hiệu chỉnh", "beta": "β hiệu chỉnh"}
+
+
+def _nhom_cap(tom: dict, ts: dict | None) -> dict | None:
+    """Ước lượng của lượt có biến NHÓM PHÂN LOẠI (23/12/2026): mọi nhóm so với nhóm tham chiếu + kiểm định chung, từ
+    khối `nhom_phan_loai` của mô hình; đặc tả khai gán đa trị ⇒ lấy khối gộp Rubin, ca đầy đủ giữ ở `ca_day_du` (cùng
+    luật `_uu_tien_gan_da_tri`). None ⇒ nhóm không phải phân loại, đọc một hệ số như trước."""
+    def rut(khoi: dict) -> dict:
+        do = next((k for k in _THUOC_DO_NHOM_CAP if any(c.get(k) is not None for c in khoi["cap"])), None)
+        kd = khoi.get("kiem_dinh_chung") or {}
+        return {"thuoc_do": _THUOC_DO_NHOM_CAP.get(do), "tham_chieu": khoi["tham_chieu"],
+                "cap": [{"nhom": c["nhom"], "chuan": c["chuan"], "uoc_luong": c.get(do) if do else None,
+                         **{k: c[k] for k in ("CI_95", "p", "khong_ktc", "chi_mo_ta") if k in c}}
+                        for c in khoi["cap"]], "kiem_dinh_chung": kd, "p_chung": kd.get("p")}
+
+    for khoa in ("poisson_pr", "ordinal", "multivariate"):
+        khoi = (tom.get(khoa) or {}).get(NM.KHOA)
+        if not khoi:
+            continue
+        ra = {"mo_hinh": khoa} | rut(khoi)
+        if khoa == "ordinal" and ra["thuoc_do"]:
+            ra["thuoc_do"] = "OR chung hiệu chỉnh"
+        m, mi = (ts or {}).get("n_imputations"), tom.get("multiple_imputation") or {}
+        if isinstance(m, int) and not isinstance(m, bool) and m > 0 and mi.get(NM.KHOA) and not mi.get("error"):
+            ra |= rut(mi[NM.KHOA]) | {"gan_da_tri": int(mi.get("n_imputations") or m),
+                                      "ca_day_du": {k: ra[k] for k in ("cap", "p_chung")}}
+        return ra
+    return None
+
+
 def _tom_tat_uoc_luong(tom: dict, ts: dict | None = None) -> dict:
     """Vài ước lượng chính của MỘT lượt (để chỉ mục đọc nhanh) — không thay bảng đầy đủ. `ts` = tham số của đặc tả:
     khai gán đa trị thì ước lượng là số gộp Rubin (`_uu_tien_gan_da_tri`)."""
@@ -2057,12 +2115,16 @@ def _tom_tat_uoc_luong(tom: dict, ts: dict | None = None) -> dict:
         if mv.get("error"):
             ra[nhan] = {"loi": mv["error"]}
             continue
+        if mv.get(NM.KHOA):  # nhóm phân loại: một hệ số không đại diện cho cả biến — đọc `nhom_cap`
+            continue
         for r in mv.get("results") or []:
             if r.get("variable") in (nhom, f"{nhom}_dv") or str(r.get("variable", "")).startswith(f"{nhom}"):
                 ra[nhan] = {k: r.get(k) for k in ("variable", "OR_adj", "beta", "PR_adj", "OR", "CI_95", "p",
                                                   "khong_ktc", "chi_mo_ta") if k in r}
                 break
     _uu_tien_gan_da_tri(ra, tom, ts, nhom)
+    if nc := _nhom_cap(tom, ts):
+        ra["nhom_cap"] = nc
     if tom.get("ty_le"):
         # 22/11/2026: tóm tắt ghi tỷ lệ 0–1 + «CI_95» (cụm) / «CI_95_wilson_doc_lap»; chỉ mục (và
         # dinh_dang_uoc_luong) dùng PHẦN TRĂM + «ci_95». Bản cũ chép thẳng ⇒ «Tỷ lệ 0,4%» và mất KTC.
@@ -2762,7 +2824,8 @@ def lenh_chay(args) -> int:
             cong_cu = "phan_tich_thiet_ke_dac_thu.py" if (pt.get("tham_so") or {}).get("loai_dac_thu") else \
                 "run_stats_analysis.py"
             lenh = [sys.executable, str(TOOLS / cong_cu), "--data", str(csv_khoa), "--study", args.study,
-                    "--gate", gate, *doi_so_run_stats(pt), *(["--kiem-cheo"] if args.kiem_cheo else [])]  # fmt: skip
+                    "--gate", gate, *doi_so_run_stats(voi_hiep_bien_so(pt, k["hiep_bien_so"])),
+                    *(["--kiem-cheo"] if args.kiem_cheo else [])]  # fmt: skip
         print(f"▶  {pt['id']} ({pt['vai']}, {pt.get('sap_muc')}) — gate {gate}", flush=True)
         bat_dau_pt = time.time()
         try:
@@ -2888,7 +2951,12 @@ _THUOC_DO_G6 = (("poisson_pr", "PR hiệu chỉnh", "PR_adj", "CI_95"),
 
 
 def ty_so_g6(u: dict):
-    """(nhãn, ước lượng, KTC) của tỷ số chính một lượt G6 — None khi lượt không có tỷ số (tỷ lệ, AUC…)."""
+    """(nhãn, ước lượng, KTC) của tỷ số chính một lượt G6 — None khi lượt không có tỷ số (tỷ lệ, AUC…) hoặc có nhiều
+    cặp nhóm (`nhom_cap`: không một con số nào đại diện cho cả biến)."""
+    if u.get("nhom_cap"):
+        nc = u["nhom_cap"]
+        c = nc["cap"][0]
+        return (nc["thuoc_do"], c.get("uoc_luong"), c.get("CI_95")) if len(nc["cap"]) == 1 else None
     for khoa, nhan, k_ul, k_ci in _THUOC_DO_G6:
         x = u.get(khoa) or {}
         if x.get(k_ul) is not None:
@@ -2908,11 +2976,27 @@ def _chu_gan_da_tri(u: dict, x: dict) -> str:
     return "; ca đầy đủ — gán đa trị không chạy được" if u.get("mi_khong_chay") else ""
 
 
+def _dong_nhom_cap(u: dict) -> str:
+    """«OR hiệu chỉnh: nhóm 1 so với 0 3,14 (KTC 95% …); …; kiểm định chung p < 0,001» cho biến nhóm phân loại."""
+    x = u["nhom_cap"]
+    kd = x.get("kiem_dinh_chung") or {}
+    chung = _p(x.get("p_chung")) or f"không báo ({kd.get('loi') or kd.get('khong_ktc') or 'không tính được'})"
+    ly = next((c.get(k) for k in ("khong_ktc", "chi_mo_ta") for c in x["cap"] if c.get(k)), None)
+    return (f"{x.get('thuoc_do') or 'Ước lượng'}: " + "; ".join(
+        f"nhóm {c['nhom']} so với {c['chuan']} {_so(c.get('uoc_luong'))}{_ktc(c.get('CI_95'))}" for c in x["cap"])
+        + f"; kiểm định chung {chung}"
+        + (f"; gán đa trị m = {x['gan_da_tri']}" if x.get("gan_da_tri") else
+           "; ca đầy đủ — gán đa trị không chạy được" if u.get("mi_khong_chay") else "")
+        + (f"; {ly}" if ly else ""))
+
+
 def dinh_dang_uoc_luong(u: dict) -> str:
     """Ước lượng chính của MỘT lượt viết theo chuẩn trình bày: thước đo, ước lượng (KTC 95%), p — thay chuỗi JSON thô
     (19/11/2026, bác sĩ: «tất cả vấn đề liên quan số liệu phân tích, kết quả phân tích» phải đúng chuẩn)."""
     if not u:
         return ""
+    if u.get("nhom_cap"):
+        return _dong_nhom_cap(u)
     ts = ty_so_g6(u)
     if ts:
         nhan, ul, ci = ts
@@ -3164,7 +3248,16 @@ def ve_forest_g6(cm: dict, d: Path) -> str | None:
     tỷ số hoặc thiếu matplotlib ⇒ None (chỉ mục vẫn có bảng)."""
     hang = []
     for x in cm.get("phan_tich") or []:
-        ts = ty_so_g6(x.get("uoc_luong") or {})
+        u = x.get("uoc_luong") or {}
+        ts = ty_so_g6(u)
+        nc = u.get("nhom_cap") or {}
+        cap = [(nc.get("thuoc_do"), c, c.get("uoc_luong")) for c in nc.get("cap") or []] or \
+            [(f"HR {u['hr_cap']['mo_hinh']}", c, c.get("HR")) for c in (u.get("hr_cap") or {}).get("cap") or []]
+        if ts is None and not str(nc.get("thuoc_do") or "").startswith("β"):  # nhiều cặp nhóm: mỗi cặp một dòng
+            ten = re.sub(r"\s+", " ", str(x.get("mo_ta") or x["id"])).split(" — ")[-1].strip()
+            hang += [(f"{ten}: nhóm {c['nhom']} so với {c['chuan']}", float(ul), float(c["CI_95"][0]),
+                      float(c["CI_95"][1]), nhan) for nhan, c, ul in cap
+                     if ul is not None and isinstance(c.get("CI_95"), (list, tuple)) and None not in c["CI_95"]]
         if ts and isinstance(ts[2], (list, tuple)) and len(ts[2]) == 2 and ts[1] is not None:
             vai = {"chinh": "Phân tích chính", "phu": "Phân tích phụ", "nhom_con": "Nhóm nhỏ",
                    "do_nhay": "Độ nhạy"}.get(x.get("vai"), x.get("vai") or "")

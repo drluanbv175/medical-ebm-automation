@@ -2863,7 +2863,8 @@ class TronVong:
             if bien in da_phan_tich or pid in da_co:
                 continue
             mo_ta = f"Tác hại: người có {self._ten_ton_hai(khai_niem)}, theo nhóm"
-            ts = {"outcome": bien, "group": nhom, "outcome_type": "binary"}
+            ts = {"outcome": bien, "group": nhom, "outcome_type": "binary",  # 23/12/2026: cùng cách coi biến nhóm
+                  **{k: ts_chinh[k] for k in ("kieu_nhom", "don_vi_phoi_nhiem") if ts_chinh.get(k)}}
             if ts_chinh.get("loc"):
                 ts["loc"] = ts_chinh["loc"]
             if ts_chinh.get("bien_co_hiem"):  # 23/11/2026: tổn hại hiếm ⇒ rào EPV chặn ⇒ phương pháp SAP §5

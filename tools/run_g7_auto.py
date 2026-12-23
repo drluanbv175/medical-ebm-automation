@@ -1689,6 +1689,27 @@ def _bang_bien_co_hiem_g6(b: Any, tien_to: str) -> list[str]:
     return dong
 
 
+def _dong_nhom_phan_loai_g7(khoi: Any, tho: bool = False) -> list[str]:
+    """Dưới bảng mô hình có biến nhóm PHÂN LOẠI từ ba mức (23/12/2026): nhóm tham chiếu của từng hàng và kiểm định
+    chung cho mọi nhóm. Số từng cặp đã ở bảng; số của kiểm định chung chép nguyên văn. Không có khối ⇒ []."""
+    if not isinstance(khoi, dict) or not khoi.get("cap"):
+        return []
+    ten = _mot_dong(khoi.get("bien", "?"))
+    cap = ", ".join(f"`{ten}_{_mot_dong(c.get('nhom'))}`" for c in khoi["cap"])
+    dau = (f"Biến nhóm `{ten}` là biến phân loại: mỗi hàng {cap} so nhóm mang mã đó với nhóm tham chiếu "
+           f"`{_mot_dong(khoi.get('tham_chieu'))}`")
+    kd = khoi.get("kiem_dinh_chung") or {}
+    cua = " (mô hình thô)" if tho else ""
+    if kd.get("loi") or kd.get("khong_ktc") or kd.get("p") is None:
+        ly_do = _trong_o(kd.get("loi") or kd.get("khong_ktc") or "G6 không ghi")
+        return [f"*{dau}.* [CẦN THỐNG KÊ VIÊN — không có kiểm định chung cho mọi nhóm{cua}: {ly_do}]  ", ""]
+    f = kd.get("thong_ke") == "F"
+    mau = f"; bậc tự do mẫu = {_so_g6(kd['bac_tu_do_mau'])}" if kd.get("bac_tu_do_mau") is not None else ""
+    return [f"*{dau}. Kiểm định chung cho mọi nhóm{cua} — {_mot_dong(kd.get('phuong_phap'))}: {'F' if f else 'χ²'} = "
+            f"{_so_g6(kd.get('gia_tri'))}; bậc tự do = {_so_g6(kd.get('bac_tu_do'))}{mau}; p = {_p_g6(kd.get('p'))}.* "
+            f"{NHAN_DOI_CHIEU_G6}  ", ""]
+
+
 def _bang_firth_g6(b: dict, tieu_de: str) -> list[str]:
     """Biến cố hiếm theo Firth (23/11/2026): OR hợp lý phạt + KTC hợp lý phạt hồ sơ + p tỷ số hợp lý phạt của G6 —
     chép NGUYÊN VĂN. Cận KTC hồ sơ G6 không tìm được (None) ⇒ ô [CẦN THỐNG KÊ VIÊN], không in số."""
@@ -1705,7 +1726,7 @@ def _bang_firth_g6(b: dict, tieu_de: str) -> list[str]:
         o_ci = (_ci_g6(ci) if isinstance(ci, (list, tuple)) and None not in ci
                 else f"[CẦN THỐNG KÊ VIÊN — G6 không tìm được cận KTC{'' if boot else ' hồ sơ'}]")
         dong.append(f"| `{_mot_dong(r.get('variable', '?'))}` | {_so_g6(r.get('OR_adj'))} | {o_ci} | {_p_g6(r.get('p'))} |")
-    return dong + [""]
+    return dong + [""] + _dong_nhom_phan_loai_g7(b.get("nhom_phan_loai"))
 
 
 def _khoi_po_tung_phan_g7(pp: Any, N: str) -> list[str]:
@@ -1820,7 +1841,7 @@ def _bang_mo_hinh_g6(tieu_de: str, mh: Any) -> list[str]:
         dong.append(f"| `{ten}` | {_so_g6(r[khoa])} | " + ("không báo | không báo |" if r.get("khong_ktc") else
                                                            f"{_ci_g6(r.get('CI_95'))} | {_p_g6(r.get('p'))} |"))
     dong.append("")
-    dong += _ghi_chu_bang_mo_hinh_g6(kq)
+    dong += _ghi_chu_bang_mo_hinh_g6(kq) + _dong_nhom_phan_loai_g7(mh.get("nhom_phan_loai"))
     if mh.get("khong_hoi_tu"):
         ly_do = _trong_o("; ".join(map(str, mh.get("ly_do") or [])))
         dong += [f"[CẦN THỐNG KÊ VIÊN — G6: mô hình không hội tụ ({ly_do})]  ", ""]
@@ -1835,7 +1856,7 @@ def _bang_mo_hinh_g6(tieu_de: str, mh: Any) -> list[str]:
                 continue
             dong.append(f"| `{_mot_dong(r.get('variable', '?'))}` | {_so_g6(r['OR_adj'])} | {_ci_g6(r.get('CI_95'))} | "
                         f"{_p_g6(r.get('p'))} |")
-        dong.append("")
+        dong += ["", *_dong_nhom_phan_loai_g7(mh.get("nhom_phan_loai_tho"), tho=True)]
     canh_bao = _dong_canh_bao_g6(mh.get("warning"), mh.get("epv_warning"), mh.get("canh_bao"))
     if canh_bao:
         dong += canh_bao + [""]
@@ -4197,7 +4218,7 @@ def _bang_pr_tho_mi_g7(mi: dict) -> list[str]:
             continue
         dong.append(f"| `{ten}` | {_so_g6(r['PR'])} | " + ("không báo | không báo |" if r.get("khong_ktc") else
                                                           f"{_ci_g6(r.get('CI_95'))} | {_p_g6(r.get('p'))} |"))
-    return [*dong, ""]
+    return [*dong, "", *_dong_nhom_phan_loai_g7(mi.get("nhom_phan_loai_tho"), tho=True)]
 
 
 def _khoi_theo_vai_g6(tt: dict, nguon: str, tien_to: str, chinh: Optional[str], ts: Optional[dict],
