@@ -64,6 +64,7 @@ BASE = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(BASE))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+import che_o_nho as CON  # noqa: E402  (quy tắc công bố ô nhỏ của SAP, 23/12/2026)
 import g7_quality_gate as G7Q  # noqa: E402  (hợp đồng CHẤT LƯỢNG riêng G7)
 import gate_contract as GC  # noqa: E402  (hợp đồng DỪNG dùng chung)
 import hon_hop as HH  # noqa: E402  (thiết kế hỗn hợp, 17/11/2026)
@@ -1190,6 +1191,48 @@ TEP_SAP_KET_QUA_G6 = "G6_SAP_ket_qua.json"   # chỉ mục của tools/chay_sap_
 _GATE_PHAN_TICH_G6 = re.compile(r"G6(?:_[A-Za-z0-9_\-]+)?")
 
 
+#: Sơ đồ luồng bản công bố (đã che ô nhỏ) — vẽ riêng, hình G6 giữ số đủ
+HINH_LUONG_CONG_BO = "bieu-bang/g7-so-do-luong-cong-bo"
+
+
+def hinh_cong_bo_g7(out_dir: Path, hinh: list, ve: bool = True) -> tuple[list, list, list]:
+    """Hình được phép vào bản công bố theo quy tắc ô nhỏ của SAP (23/12/2026): (hình nhúng, [(tên, lý do không nhúng)],
+    nhật ký). SAP không ghi quy tắc ⇒ giữ nguyên danh sách. Sơ đồ luồng có ô phải che ⇒ vẽ BẢN RIÊNG đã gộp và che từ
+    cùng sổ sàng lọc; hình khác còn số dưới k người trong tệp số liệu, hoặc không có tệp đó ⇒ không nhúng, nêu lý do. `ve=False`: chỉ lấy nhật ký, không vẽ lại."""
+    out_dir = Path(out_dir)
+    mn = mat_na_g7(out_dir, out_dir.name)
+    if mn["quy_tac"]["trang_thai"] != CON.CO:
+        return hinh, [], []
+    k, giu, bo, nk = mn["quy_tac"]["nguong"], [], [], []
+    for h in hinh:
+        ten = str(h.get("mo_ta") or h.get("loai"))
+        js = _doc_json_g7((out_dir / str(h["tep"])).with_suffix(".json"))
+        if js.get("loai") == "so_do_luong" and mn["luong"]:
+            if mn["luong"]["nhat_ky"]:
+                try:
+                    if ve:
+                        import bieu_do_bao_cao as BB  # noqa: PLC0415 — chỉ nạp khi phải vẽ lại
+
+                        BB.ve_so_do_luong(_dong_so_do_luong_g7(out_dir, out_dir.name), out_dir / HINH_LUONG_CONG_BO,
+                                          str(js.get("chuan") or ""), nhanh_cong_bo=mn["luong"]["nhanh"])
+                except Exception as e:  # noqa: BLE001 — không vẽ được bản che thì không nhúng bản đủ số
+                    bo.append((ten, f"chưa vẽ được bản đã che: {type(e).__name__}"))
+                    continue
+                h = {**h, "tep": f"{HINH_LUONG_CONG_BO}.png"}
+                nk.append({"hinh": h["tep"], "cach": "vẽ bản công bố đã gộp và che, thay hình G6"})
+            giu.append(h)
+            continue
+        nho, ty_so = CON.so_nho_trong_hinh(js, k), CON.ty_so_da_an(js, out_dir, k)
+        if js and not nho and not ty_so:
+            giu.append(h)
+            continue
+        bo.append((ten, f"hình còn nhóm dưới {k} người, cần gộp mức rồi vẽ lại" if nho else
+                   f"tỷ số khả dĩ trên hình cho tính ngược ô dưới {k} người" if ty_so else
+                   "không có tệp số liệu cạnh hình để đo"))
+        nk.append({"hinh": str(h["tep"]), "cach": f"không nhúng: {bo[-1][1]}"})
+    return giu, bo, nk
+
+
 def dung_hinh_g6(out_dir: Path) -> list[str]:
     """§6 Hình kết quả — danh mục hình G6 tự sinh (21/11/2026, bác sĩ: mọi biểu đồ phải đầy đủ, chính xác, tự động).
 
@@ -1207,6 +1250,7 @@ def dung_hinh_g6(out_dir: Path) -> list[str]:
             and x.get("tep") and (out_dir / str(x["tep"])).is_file()] if isinstance(bd, dict) else []
     if not hinh:
         return []
+    hinh, khong_nhung, _ = hinh_cong_bo_g7(out_dir, hinh)   # 23/12/2026: quy tắc công bố ô nhỏ của SAP
     dong = ["**§6 Hình kết quả (G6 tự sinh từ dữ liệu đã khoá):**  ", ""]
     for i, h in enumerate(hinh, 1):
         # «![…](tệp)» ⇒ md2docx_vn nhúng ẢNH THẬT vào bản Word (đường dẫn tương đối theo thư mục đề tài, nơi ghi .docx);
@@ -1215,6 +1259,9 @@ def dung_hinh_g6(out_dir: Path) -> list[str]:
         json_cung_ten = str(h["tep"]).rsplit(".", 1)[0] + ".json"
         dong += [f"![Hình {i}. {ten}]({h['tep']})", f"**Hình {i}. {ten}**",
                  f"*Số liệu đã vẽ: `{json_cung_ten}` · bản vector: PDF cùng tên.*", ""]
+    if khong_nhung:
+        dong.append("> Hình không đưa vào bản công bố theo quy tắc ô nhỏ của kế hoạch phân tích: "
+                    + "; ".join(f"{ten} ({ly})" for ten, ly in khong_nhung) + ".  ")
     thieu = (bd.get("kiem_danh_muc") or {}).get("thieu_bat_buoc") or []
     if thieu:
         # ghi chú, KHÔNG thêm ô [CẦN …] (§1 đã giữ ô sàng lọc; không đổi cách cổng G7 đếm ô chờ)
@@ -2223,7 +2270,28 @@ def _dong_bien_dieu_chinh(tt: dict) -> list[str]:
 TEP_SO_DO_LUONG_G7 = "SO_DO_LUONG_{study}.csv"   # = hinh_g6.TEP_LUONG — sổ sàng lọc do nghiên cứu viên điền
 
 
+def _dong_so_do_luong_g7(out_dir: Path, study: str) -> list:
+    """Các dòng của sổ sàng lọc `SO_DO_LUONG_<mã>.csv`."""
+    with (Path(out_dir) / TEP_SO_DO_LUONG_G7.format(study=study)).open(encoding="utf-8-sig", newline="") as f:
+        return [{k: (v or "") for k, v in r.items() if k} for r in csv.DictReader(f)]
+
+
+def mat_na_g7(out_dir: Path, study: str) -> dict:
+    """Quy tắc công bố ô nhỏ của SAP và mặt nạ chung cho số luồng, số tiếp cận (`che_o_nho.mat_na`) — bộ dựng câu văn,
+    bảng, hình và cổng G7 cùng gọi hàm này."""
+    return CON.mat_na(Path(out_dir), study, (_so_do_luong_goc_g7(out_dir, study) or {}).get("nhanh"))
+
+
 def doc_so_do_luong_g7(out_dir: Path, study: str) -> Optional[dict]:
+    """Sổ sàng lọc cho BẢN CÔNG BỐ: `_so_do_luong_goc_g7`, và khi SAP ghi quy tắc ô nhỏ (23/12/2026) thì hộp dưới k người
+    đã gộp hoặc che — ô che mang `che_o_nho.SoChe`, không còn số thật, nên mọi khối đọc sổ này đều in bản đã che. `con`:
+    hộp che rồi vẫn tính ngược được từ các hộp khác."""
+    k = _so_do_luong_goc_g7(out_dir, study)
+    mn = mat_na_g7(out_dir, study)["luong"] if k else None
+    return {**k, "nhanh": CON.luong_viet_van(mn["nhanh"]), "con": mn["con"]} if mn and mn["nhat_ky"] else k
+
+
+def _so_do_luong_goc_g7(out_dir: Path, study: str) -> Optional[dict]:
     """Sổ sàng lọc `SO_DO_LUONG_<mã>.csv` DÙNG ĐƯỢC cho chương Kết quả (22/11/2026) — chỉ khi MỌI hộp đã có số và bộ kiểm
     số học dùng chung với hình G6 (`bieu_do_bao_cao.kiem_so_hoc_luong`) không báo lỗi; trả {"nhanh": …} của bộ kiểm đó.
     Vắng tệp, còn ô trống, sai dạng hay lệch số học ⇒ None: chương Kết quả giữ nguyên ô chờ số (không viết số dở dang).
@@ -2232,8 +2300,7 @@ def doc_so_do_luong_g7(out_dir: Path, study: str) -> Optional[dict]:
     if not p.is_file():
         return None
     try:
-        with p.open(encoding="utf-8-sig", newline="") as f:
-            dong = [{k: (v or "") for k, v in r.items() if k} for r in csv.DictReader(f)]
+        dong = _dong_so_do_luong_g7(out_dir, study)
         if not dong or any(not str(r.get("n") or "").strip() for r in dong):
             return None
         import bieu_do_bao_cao as BB  # noqa: PLC0415 — chỉ nạp khi có sổ
@@ -2256,9 +2323,10 @@ def _cau_buoc_luong(b: dict, dv: str) -> str:
         return f"{b['buoc']}: {n_viet(b['n'])}{dv}."
     if b["n"] == 0:  # 05/12/2026: đúng đơn vị của sổ («không có điểm thời gian nào» cho ITS)
         return f"{b['buoc']}: không có{dv} nào."
-    ly = [d for d in b.get("ly_do") or [] if d["n"] > 0]
+    ly = [d for d in b.get("ly_do") or [] if d["n"] is None or d["n"] > 0]   # n None: lý do chỉ kể tên (che ô nhỏ)
     return (f"{b['buoc']}: {n_viet(b['n'])}{dv}"
-            + (", vì " + _noi_va([f"{_ha_chu_dau(d['ly_do'])} ({n_viet(d['n'])})" for d in ly]) if ly else "") + ".")
+            + (", vì " + _noi_va([_ha_chu_dau(d["ly_do"]) + (f" ({n_viet(d['n'])})" if d["n"] is not None else "")
+                                  for d in ly]) if ly else "") + ".")
 
 
 def _nhan_nhanh_luong_g7(out_dir: Path, mac_dinh: str = "nhóm") -> str:
@@ -2337,6 +2405,9 @@ def khoi_tuyen_chon_g7(k: Optional[dict], design_code: str, don_vi: Optional[str
                   + f"{n_viet(b['n'])} nghiên cứu được đưa vào tổng quan.  " if tong_quan
                   else f"{n_viet(b['n'])}{dv} được đưa vào phân tích.  " if b["buoc"].casefold().startswith("đưa vào")
                   else f"{n_viet(b['n'])}{dv} ở bước cuối ({_ha_chu_dau(b['buoc'])}).  ")
+    if k.get("con"):
+        ra.append(CON.o_cho("hộp «" + "», «".join(k["con"]) + "» của sơ đồ luồng vẫn tính ngược được từ các hộp khác")
+                  + "  ")
     return ra
 
 
@@ -2365,11 +2436,14 @@ def khoi_tuyen_chon_tu_dap_ung_g7(out_dir: Path, chi_ty_le: bool = False) -> lis
                 or hop_le != n_chinh):
             return []
         if chi_ty_le:
-            return _cau_ty_le_dap_ung_g7(bs, hop_le, moi + khong_gap)
+            return _cau_ty_le_dap_ung_g7(bs, hop_le, moi + khong_gap, Path(out_dir))
         ra = [f"{n_viet(chon)} người được chọn theo quy trình chọn mẫu. Không mời tham gia {n_viet(chon - moi)} người: "
               f"{n_viet(khong_vao)} người không vào buồng khám, {n_viet(khong_du)} người không đủ tiêu chuẩn, "
               f"{n_viet(khong_gap)} người không gặp được.  ",
               f"Trong {n_viet(moi)} người được mời, {n_viet(dong_y)} người đồng ý tham gia và {n_viet(tu_choi)} người từ chối.  "]
+        che = _cau_dap_ung_da_che_g7(Path(out_dir), so)
+        if che is not None:
+            return che + _cau_ty_le_dap_ung_g7(bs, hop_le, moi + khong_gap, Path(out_dir))
         # 22/12/2026 (C1a): phiếu rút theo yêu cầu đã nộp nhưng không phải phiếu bị loại — nêu riêng, không gộp lý do
         rut = so.get("phieu_rut") or 0
         if type(rut) is not int or not 0 <= rut <= nhan_lai - hop_le:
@@ -2383,7 +2457,30 @@ def khoi_tuyen_chon_tu_dap_ung_g7(out_dir: Path, chi_ty_le: bool = False) -> lis
     return []
 
 
-def _cau_ty_le_dap_ung_g7(bs: dict, hop_le: int, mau: int) -> list:
+def _cau_dap_ung_da_che_g7(out_dir: Path, so: dict) -> Optional[list]:
+    """Khối §1 từ phân tích đáp ứng khi quy tắc ô nhỏ của SAP phải che số nào (23/12/2026); không phải che ⇒ None. Viết dạng
+    «bước: số» vì chỗ che không ghép được vào câu «N người đồng ý»."""
+    mn = mat_na_g7(out_dir, out_dir.name)["dap_ung"]
+    if not mn or not mn["che"]:
+        return None
+    k = mat_na_g7(out_dir, out_dir.name)["quy_tac"]["nguong"]
+
+    def viet(x: str) -> str:
+        v = mn["che"].get(x)
+        return str(CON.SoChe(k if v == "nho" else None)) if v else n_viet(mn["so"][x])
+
+    ten = {"phieu_mat": "phiếu không thu lại được", "phieu_loai": "phiếu không đạt tiêu chuẩn hợp lệ",
+           **{x: _ha_chu_dau(t) for x, t in _TEN_DAP_UNG.items()}}
+    buoc = [x for x in ("duoc_chon", "khong_vao_buong_kham", "khong_du_tieu_chuan", "khong_gap_duoc", "duoc_moi", "tu_choi",
+                        "dong_y", "phieu_mat", "phieu_nhan_lai", "phieu_rut", "phieu_loai", "phieu_hop_le")
+            if x in mn["so"] and (x in so or mn["so"][x])]
+    ra = ["Số người theo từng bước tiếp cận: " + "; ".join(f"{ten[x]}: {viet(x)}" for x in buoc) + ".  ",
+          f"{n_viet(so['phieu_hop_le'])} người được đưa vào phân tích.  "]
+    return ra + ([CON.o_cho("số người theo từng bước tiếp cận vẫn tính ngược được từ các bước khác") + "  "]
+                 if mn["con"] else [])
+
+
+def _cau_ty_le_dap_ung_g7(bs: dict, hop_le: int, mau: int, out_dir: Optional[Path] = None) -> list:
     """Câu tỷ lệ đáp ứng kèm cách tính (CROSS 2021 mục 11c, STROBE 2007 mục 13) từ phân tích đáp ứng của G6 (22/12/2026).
 
     Chỉ viết khi tử, mẫu của G6 đúng bằng số người tính lại từ sổ và công thức G6 nói đúng phép chia đó; lệch ⇒ []."""
@@ -2392,6 +2489,8 @@ def _cau_ty_le_dap_ung_g7(bs: dict, hop_le: int, mau: int) -> list:
     if (not isinstance(d, dict) or d.get("tu") != hop_le or d.get("mau") != mau or "÷" not in cong_thuc or not mau
             or not _la_so(d.get("ty_le")) or abs(d["ty_le"] - hop_le / mau) > 1e-9):
         return []
+    if out_dir is not None and "mau_dap_ung" in ((mat_na_g7(out_dir, out_dir.name)["dap_ung"] or {}).get("che") or {}):
+        return []       # mẫu số đã che theo quy tắc ô nhỏ: tỷ lệ kèm tử số cho tính ngược ra nó
     tu_so, mau_so = (x.strip(" ()") for x in cong_thuc.split("÷", 1))
     ci = d.get("ci_95")
     ktc = (f"; khoảng tin cậy 95% {_phan_tram_viet(ci[0])}–{_phan_tram_viet(ci[1])}%"
@@ -2423,6 +2522,10 @@ def khoi_so_sanh_chinh_giai_thua_g7(k: Optional[dict]) -> list:
     nhanh = {t: b for t, b in (k.get("nhanh") or {}).items() if t}
     if set(nhanh) != {"A + B", "Chỉ A", "Chỉ B", "Chứng kép"}:
         return []
+    if any(isinstance(b["n"], CON.SoChe) or any(not isinstance(d["n"], int) for d in b.get("ly_do") or [])
+           for ds in nhanh.values() for b in ds):   # tổng hai nhóm sẽ làm lộ lại ô đã che
+        return ["Số người theo từng so sánh chính không nêu riêng vì sơ đồ luồng có ô phải che theo quy tắc công bố của kế "
+                "hoạch phân tích; số theo từng nhóm điều trị ở đoạn trên.  "]
 
     def _dem(ten: tuple) -> dict:
         chinh = [[b for b in nhanh[t] if b["loai"] == "chinh"] for t in ten]
@@ -2492,9 +2595,9 @@ def khoi_dinh_kieu_gen_g7(k: Optional[dict]) -> list:
         b_thu, b_tc = chinh[thu], chinh[thu + 1]
         that = [b for b in buoc if b["loai"] == "loai" and "kiểu gen" in b["buoc"].casefold()
                 and buoc.index(b_thu) < buoc.index(b) < buoc.index(b_tc)]
-        if len(that) != 1 or b_thu["n"] - that[0]["n"] != b_tc["n"]:
+        if len(that) != 1 or (not isinstance(that[0]["n"], CON.SoChe) and b_thu["n"] - that[0]["n"] != b_tc["n"]):
             return []
-        ly = [d for d in that[0].get("ly_do") or [] if d["n"] > 0]
+        ly = [d for d in that[0].get("ly_do") or [] if d["n"] is not None and d["n"] > 0]
         cau.append(f"nhóm {_ha_chu_dau(ten)}: số người được thử định kiểu gen là {n_viet(b_thu['n'])}, số người định "
                    f"kiểu gen thành công là {n_viet(b_tc['n'])}"
                    + (f", {n_viet(that[0]['n'])} người không có kết quả kiểu gen vì "
@@ -6880,6 +6983,23 @@ def khoi_consort_bo_sung_g7(out_dir: Path, study: str, design_code: str) -> dict
     return {"phuong_phap": pp, "khai_bao": kb, "chia_se": _chia_se_du_lieu_g7(out_dir), "ket_qua": kq}
 
 
+def _can_thiep_da_che_g7(out_dir: Path, study: str, nhanh: dict) -> list:
+    """Câu thay cho «a/b người thực tế nhận can thiệp» khi quy tắc ô nhỏ của SAP đã gộp hoặc che hộp đó ở ít nhất một nhánh
+    (23/12/2026): chỉ còn nhánh đủ người thì in số của nhánh ấy sẽ để lộ nhánh kia; không che ⇒ []."""
+    def hop(ds: list) -> dict:
+        return {b["buoc"]: b["n"] for b in ds if b["buoc"].casefold().startswith(("nhận can thiệp", "nhận điều kiện"))}
+
+    goc = ((_so_do_luong_goc_g7(out_dir, study) or {}).get("nhanh") or {})
+    cap = [(hop(goc[t]), hop(nhanh.get(t) or [])) for t in goc if t]
+    if not cap or not all(a for a, _ in cap) or all(a == b for a, b in cap):
+        return []
+    k = mat_na_g7(out_dir, study)["quy_tac"]["nguong"]
+    return ["**Can thiệp như đã thực hiện:**  ",
+            "*Can thiệp và nhóm chứng như đã triển khai:* số người thực tế nhận can thiệp theo phân bổ không nêu riêng, vì có nhóm "
+            f"dưới {k} người không nhận can thiệp theo phân bổ (quy tắc công bố của kế hoạch phân tích); sơ đồ luồng trình bày "
+            "số đã gộp.  ", ""]
+
+
 def _can_thiep_thuc_te_g7(out_dir: Path, study: str) -> list:
     """CONSORT 2025 mục 24a — can thiệp và nhóm chứng NHƯ THỰC TẾ đã nhận (22/11/2026, giả lập biến thể kinh tế y tế).
     Đo trên các bản thảo RCT giả lập: mục này «đạt» chỉ nhờ câu tình cờ «… tuân thủ tự khai) chưa phân tích ở đợt này»
@@ -6888,6 +7008,9 @@ def _can_thiep_thuc_te_g7(out_dir: Path, study: str) -> list:
     bổ. Sổ chưa dùng được hoặc thiếu hộp «Nhận can thiệp theo phân bổ» ⇒ không in (chương Kết quả đã giữ ô chờ số của
     sổ ở §1; K18 báo thiếu 24a — trung thực, không thêm ô trùng). Tiêu đề không mang từ khoá của mục."""
     nhanh = ((doc_so_do_luong_g7(out_dir, study) or {}).get("nhanh") or {})
+    che = _can_thiep_da_che_g7(out_dir, study, nhanh)
+    if che:
+        return che
     # 05/12/2026 (chip K18 biến thể): nhánh của sổ biến thể không phải NHÓM — bắt chéo là trình tự (mỗi giai đoạn một hộp
     # «Nhận can thiệp theo phân bổ ở giai đoạn k»), bậc thang là điều kiện (hộp «Nhận điều kiện theo lịch đã phân bổ»).
     # Trước ngày này: bắt chéo in «… người ở NHÓM can thiệp trước» (chỉ giai đoạn 1) — câu đó làm CONSORT 2025 22a/25 «theo
@@ -7015,7 +7138,8 @@ def _loc_du_lieu_record_g7(out_dir: Path, study: str) -> list:
         for b in buoc:
             for ly in b.get("ly_do") or [] if b.get("loai") == "loai" else []:
                 if _LY_DO_LOC_DU_LIEU.search(str(ly.get("ly_do") or "")):
-                    phan.append(f"{'không hồ sơ nào' if ly['n'] == 0 else str(ly['n']) + ' hồ sơ'} bị loại vì "
+                    phan.append(f"{'không hồ sơ nào' if ly['n'] == 0 else ('có' if ly['n'] is None else str(ly['n'])) + ' hồ sơ'} "
+                                "bị loại vì "
                                 f"{_ha_chu_dau(str(ly['ly_do']))} (sổ sàng lọc, hộp «{b['buoc']}»)")
     g6 = doc_tom_tat_g6_hop_le(out_dir)
     tt = g6.get("tom_tat") if g6.get("hop_le") and isinstance(g6.get("tom_tat"), dict) else {}
@@ -7817,6 +7941,32 @@ def _ket_qua_dinh_tinh_hon_hop(out_dir: Path) -> dict:
     return ra
 
 
+def _tuyen_chon_dinh_tinh_da_che_g7(out_dir: Path, kq: dict) -> str:
+    """Câu «người được mời và người không tham gia» khi quy tắc ô nhỏ của SAP phải gộp hoặc che (23/12/2026); không phải ⇒ "".
+    Đề tài định tính thuần: đọc hộp đầu, hộp loại, hộp cuối của sổ ĐÃ che (`doc_so_do_luong_g7`) để khớp §1; đề tài hỗn hợp:
+    số của tệp kết quả định tính, che bằng cùng phép."""
+    out_dir = Path(out_dir)
+    qt = mat_na_g7(out_dir, out_dir.name)["quy_tac"]
+    if qt["trang_thai"] != CON.CO:
+        return ""
+    so = (doc_so_do_luong_g7(out_dir, out_dir.name) or {}).get("nhanh") or {}
+    ds = so.get("") or []
+    if not (len(so) == 1 and len(ds) >= 3 and _so_luong_dinh_tinh(out_dir)):
+        ly = [{"ly_do": t, "n": n} for t, n in kq["khong_tham_gia"]]
+        goc = {"": [{"buoc": "Được mời", "n": kq["so_moi"], "loai": "chinh", "ly_do": []},
+                    {"buoc": "Không tham gia", "n": sum(d["n"] for d in ly), "loai": "loai", "ly_do": ly},
+                    {"buoc": "Được phỏng vấn", "n": kq["so_phong_van"], "loai": "chinh", "ly_do": []}]}
+        mn = CON.che_luong(goc, qt["nguong"])
+        ds = CON.luong_viet_van(mn["nhanh"])[""] if mn["nhat_ky"] else []
+    if not ds or not any(isinstance(x["n"], CON.SoChe) or x["n"] is None or x.get("ly_do") == CON.LY_DO_KHAC
+                         for b in ds for x in (b, *(b.get("ly_do") or []))):
+        return ""
+    chinh, loai = [b for b in ds if b["loai"] == "chinh"], [b for b in ds if b["loai"] == "loai"]
+    return (f"*Người được mời và người không tham gia:* {n_viet(chinh[0]['n'])} người được mời; "
+            + "; ".join(f"{n_viet(b['n'])} người không tham gia{_ly_do_hop_g7(b)}" for b in loai)
+            + f"; {n_viet(chinh[-1]['n'])} người được phỏng vấn.  ")
+
+
 def khoi_dinh_tinh_g7(out_dir: Path, meta: dict, nguon: dict) -> dict:
     """COREQ 2007 và SRQR 2014 cho bản thảo đề tài định tính và cấu phần định tính của đề tài hỗn hợp (22/11/2026):
     `gioi_thieu` — câu hỏi nghiên cứu (G1); `phuong_phap_3` — quy trình định tính chủ nhiệm đã chốt (`nguon`: G1 hoặc
@@ -7839,7 +7989,10 @@ def khoi_dinh_tinh_g7(out_dir: Path, meta: dict, nguon: dict) -> dict:
     ra["phuong_phap_3"] += pp + [""]
     kq = _ket_qua_dinh_tinh_hon_hop(out_dir) if HH.khoi(meta) else _ket_qua_dinh_tinh_de_tai(out_dir)
     dong = ["**Người tham gia, chủ đề và trích lời minh hoạ (định tính):**  "]
-    if "so_moi" in kq:
+    che = _tuyen_chon_dinh_tinh_da_che_g7(out_dir, kq) if "so_moi" in kq else ""
+    if che:
+        dong.append(che)
+    elif "so_moi" in kq:
         ly = kq["khong_tham_gia"]
         k = sum(n for _l, n in ly)
         dong.append(f"*Người được mời và người không tham gia:* {kq['so_moi']} người được mời; {k} người từ chối hoặc "
@@ -7911,7 +8064,8 @@ def _so_nguoi_hop_g7(b: dict) -> str:
 
 def _ly_do_hop_g7(b: dict) -> str:
     """« (lý do: mất liên lạc 1 và rút đồng ý 1)» — lý do có số của một hộp loại (bỏ lý do 0); không có ⇒ ""."""
-    ly = [f"{_ha_chu_dau(d['ly_do'])} {d['n']}" for d in b.get("ly_do") or [] if d["n"] > 0]
+    ly = [_ha_chu_dau(d["ly_do"]) + ("" if d["n"] is None else f" {d['n']}") for d in b.get("ly_do") or []
+          if d["n"] is None or d["n"] > 0]
     return f" (lý do: {_noi_va(ly)})" if ly and b["n"] else ""
 
 
@@ -10094,6 +10248,30 @@ def bien_the_g7(out_dir: Path) -> str:
     return KCM.bien_the_tu_meta(_doc_meta_g7(out_dir))
 
 
+def che_o_nho_g7(md: str, out_dir: Path, study: str) -> tuple[str, str]:
+    """Bản công bố của bản thảo theo quy tắc ô nhỏ của SAP (23/12/2026): (bản thảo, dòng báo màn hình). Ghi nhật ký
+    `G7_CHE_O_NHO_<mã>.json` — ô nào bị gộp, che, vì câu nào của SAP; không ghi số thật (số đủ ở tệp kết quả G6). SAP không
+    ghi quy tắc ⇒ trả nguyên văn, không ghi tệp (tệp của lượt trước thì ghi lại trạng thái)."""
+    mn = mat_na_g7(out_dir, study)
+    qt, p = mn["quy_tac"], Path(out_dir) / CON.TEP_NHAT_KY.format(study=study)
+    ghi = {"study": study, "trang_thai": qt["trang_thai"], "nguong": qt["nguong"], "cau_sap": qt["cau"],
+           "ly_do": qt["ly_do"], "nguon_sap": f"G4_A5_SAP_FINAL_{study}.md"}
+    bao = f"Quy tắc công bố ô nhỏ của SAP: chưa đọc được ngưỡng — {qt['ly_do']}"
+    if qt["trang_thai"] == CON.CO:
+        md, nk = CON.che_ban_thao(md, qt["nguong"], mn["dap_ung"], qt["gop"], qt["bo_tong"])
+        luong = mn["luong"]["nhat_ky"] if mn["luong"] else []
+        bd = G7Q._read_json(Path(out_dir) / "G6_bieu_do.json")
+        hinh = [x for x in (bd.get("hinh") or []) if isinstance(x, dict) and x.get("trang_thai") == "DA_VE" and x.get("tep")]
+        ghi.update(bang_va_cau=nk, luong_nguoi_tham_gia=luong, hinh=hinh_cong_bo_g7(out_dir, hinh, ve=False)[2])
+        bao = f"Quy tắc công bố ô nhỏ của SAP (dưới {qt['nguong']} người): {len(nk) + len(luong)} chỗ gộp hoặc che — {p.name}"
+    elif qt["trang_thai"] == CON.KHONG_CO:
+        bao = ""
+        if not p.is_file():
+            return md, bao
+    p.write_text(json.dumps(ghi, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
+    return md, bao
+
+
 def ket_qua_k18_g7(md: str, design_code: str, bien_the: Optional[str] = None) -> dict:
     """{chuẩn: {mã: KetQua}} của K18 trên bản thảo (`doi_chieu_ban_thao`, chế độ tự nhận: còn ô [CẦN…] ⇒ nháp — mục
     Kết quả/Bàn luận «chưa đo»). Chỉ chấm THÂN bài: cắt từ phụ lục bảng kiểm trở đi (ô/ghi chú của chính phụ lục không
@@ -11063,6 +11241,10 @@ def main() -> None:
     manuscript = ha_chu_nhan_manh_g7(bo_dau_vet_noi_bo_g7(manuscript))
     manuscript = gop_canh_bao_lap_g7(don_dau_cau_g7(manuscript))
     manuscript, pmid_chua_co_g7 = bo_sung_tltk_g7(manuscript, out_dir, study)
+    # 23/12/2026: quy tắc công bố «ô có dưới k người» của SAP — che SAU mọi bước sửa chữ, TRƯỚC bảng kiểm K18 và Word
+    manuscript, dong_che = che_o_nho_g7(manuscript, out_dir, study)
+    if dong_che:
+        print(f"  → {dong_che}")
     if pmid_chua_co_g7:
         print(f"  ⚠ PMID trích trong thân chưa có trong danh mục đã xác minh: {', '.join(pmid_chua_co_g7)}")
     if da_lap_g7:
