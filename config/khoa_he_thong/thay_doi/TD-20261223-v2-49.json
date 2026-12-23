@@ -1,0 +1,30 @@
+{
+ "ma": "TD-20261223-v2-49",
+ "phien_ban": 2,
+ "luc": "2026-12-23T03:43:18Z",
+ "ly_do": "Thêm đối chứng bằng dữ liệu công khai THẬT cho sáu thiết kế gốc (RCT, thuần tập, bệnh chứng, chẩn đoán, dự báo, phân tích gộp): mười bộ đăng ký ước lượng và dung sai trước khi mở dữ liệu, tám bộ chạy được, hai bộ ghi rõ vì sao không chạy được. Không đổi hàm tính nào của khâu G6. Ba bộ có kết KHONG_DAT được khoá nguyên trạng trong test.",
+ "tep": [
+  "tools/doi_chung_da_thiet_ke.py",
+  "tests/test_doi_chung_da_thiet_ke_20261223.py",
+  "tests/test_doi_chung_dang_ky_truoc_20261223.py",
+  "tests/fixtures/doi_chung_cong_khai/*.csv",
+  "config/doi_chung_cong_khai_dang_ky.json",
+  "config/doi_chung_cong_khai_tep.json",
+  "config/dot_bien/doi-chung-da-thiet-ke-20261223.json",
+  "config/phan_cong_cong_cu.json",
+  "config/ci_thoi_luong_test_windows.json",
+  ".claude/agents/phan-tich-thong-ke.md",
+  "runtime/manifests/agent_source_manifest.csv"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "e7712d61"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

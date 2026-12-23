@@ -1,0 +1,157 @@
+{
+ "ghi_chu": "23/12/2026 — đối chứng công khai theo thiết kế: phép so ± nửa đơn vị cuối, nguyên nhân sau chỉ nhận khi chứng minh được trên dữ liệu, từng bộ khoá đúng tập ô trùng/lệch đã đo.",
+ "dot_bien": [
+  {
+   "ma": "DCTK-DUNG-SAI",
+   "chot": "[đối chứng 23/12] nới dung sai thành trọn một đơn vị cuối ⇒ đỏ",
+   "tep": "tools/doi_chung_da_thiet_ke.py",
+   "cu": "abs(he - bai) <= 0.5 * 10 ** -so_le + 1e-9",
+   "moi": "abs(he - bai) <= 1.0 * 10 ** -so_le + 1e-9",
+   "test": "tests/test_doi_chung_da_thiet_ke_20261223.py"
+  },
+  {
+   "ma": "DCTK-BAM",
+   "chot": "[đối chứng 23/12] đọc CSV đã bị sửa (bỏ kiểm SHA-256) ⇒ đỏ",
+   "tep": "tools/doi_chung_da_thiet_ke.py",
+   "cu": "    if bam_van_ban(p) != k[\"sha256\"]:",
+   "moi": "    if False:",
+   "test": "tests/test_doi_chung_da_thiet_ke_20261223.py"
+  },
+  {
+   "ma": "DCTK-SAU-DU-PHAN",
+   "chot": "[đối chứng 23/12] nguyên nhân chứng minh cho ước lượng điểm được dùng để tha cả KTC lệch ⇒ đỏ",
+   "tep": "tools/doi_chung_da_thiet_ke.py",
+   "cu": "        elif cm and lech <= phu_truoc | set(cm[\"phan\"]):",
+   "moi": "        elif cm:",
+   "test": "tests/test_doi_chung_da_thiet_ke_20261223.py"
+  },
+  {
+   "ma": "DCTK-KET",
+   "chot": "[đối chứng 23/12] bộ còn ô lệch chưa rõ mà vẫn kết ĐẠT ⇒ đỏ",
+   "tep": "tools/doi_chung_da_thiet_ke.py",
+   "cu": "x[\"trang_thai\"] in TRANG_THAI[3:]]",
+   "moi": "x[\"trang_thai\"] in TRANG_THAI[4:]]",
+   "test": "tests/test_doi_chung_da_thiet_ke_20261223.py"
+  },
+  {
+   "ma": "DCTK-COX-BIEN",
+   "chot": "[đối chứng 23/12] mô hình Cox thiếu hiệp biến (khớp thô thay vì 13 biến) ⇒ đỏ",
+   "tep": "tools/doi_chung_da_thiet_ke.py",
+   "cu": "b, [c for c in COX_BIEN if c != b])",
+   "moi": "b, [c for c in COX_BIEN[:9] if c != b])",
+   "test": "tests/test_doi_chung_da_thiet_ke_20261223.py"
+  },
+  {
+   "ma": "DCTK-CAT-DUOI",
+   "chot": "[đối chứng 23/12] nhận nguyên nhân «cắt đuôi» khi không phải mọi con số đều khớp ⇒ đỏ",
+   "tep": "tools/doi_chung_da_thiet_ke.py",
+   "cu": "    if cat != tong:",
+   "moi": "    if cat == 0:",
+   "test": "tests/test_doi_chung_da_thiet_ke_20261223.py"
+  },
+  {
+   "ma": "DCTK-LOGIT-NHOM",
+   "chot": "[đối chứng 23/12] mô hình bệnh chứng thiếu hiệp biến tiền sử sinh non ⇒ đỏ",
+   "tep": "tools/doi_chung_da_thiet_ke.py",
+   "cu": "[b for b in LOGIT_BIEN if b != nhom], \"binary\")",
+   "moi": "[b for b in LOGIT_BIEN if b not in (nhom, \"tien_su_sinh_non\")], \"binary\")",
+   "test": "tests/test_doi_chung_da_thiet_ke_20261223.py"
+  },
+  {
+   "ma": "DCTK-NGUONG",
+   "chot": "[đối chứng 23/12] ngưỡng chỉ số chẩn đoán đổi từ 1 thành 0 (mọi người đều dương tính) ⇒ đỏ",
+   "tep": "tools/doi_chung_da_thiet_ke.py",
+   "cu": "T.chan_doan(hang, \"nang\", dau, 1)",
+   "moi": "T.chan_doan(hang, \"nang\", dau, 0)",
+   "test": "tests/test_doi_chung_da_thiet_ke_20261223.py"
+  },
+  {
+   "ma": "DCTK-PPV-NPV",
+   "chot": "[đối chứng 23/12] tráo giá trị tiên đoán dương với âm ⇒ đỏ",
+   "tep": "tools/doi_chung_da_thiet_ke.py",
+   "cu": "\"npv\": \"npv\", \"ppv\": \"ppv\"}",
+   "moi": "\"npv\": \"ppv\", \"ppv\": \"npv\"}",
+   "test": "tests/test_doi_chung_da_thiet_ke_20261223.py"
+  },
+  {
+   "ma": "DCTK-GIAU-BO",
+   "chot": "[đối chứng 23/12] bộ không chạy được bị bỏ khỏi bảng tổng hợp ⇒ đỏ",
+   "tep": "tools/doi_chung_da_thiet_ke.py",
+   "cu": "for bo, k in khai_tep().items() if k.get(\"khong_chay_duoc\"))",
+   "moi": "for bo, k in khai_tep().items() if k.get(\"an\"))",
+   "test": "tests/test_doi_chung_da_thiet_ke_20261223.py"
+  },
+  {
+   "ma": "DCTK-PACD-NHOM",
+   "chot": "[đối chứng 23/12] tráo nhóm nội khoa với thần kinh ⇒ đỏ",
+   "tep": "tools/doi_chung_da_thiet_ke.py",
+   "cu": "PACD_NHOM = {\"noi_khoa\": 0, \"than_kinh\": 1}",
+   "moi": "PACD_NHOM = {\"noi_khoa\": 1, \"than_kinh\": 0}",
+   "test": "tests/test_doi_chung_da_thiet_ke_20261223.py"
+  },
+  {
+   "ma": "DCTK-PACD-KET-QUA",
+   "chot": "[đối chứng 23/12] nhận «Tóm tắt khác Kết quả» cho cả ô mà hệ cũng không trùng mục Kết quả ⇒ đỏ",
+   "tep": "tools/doi_chung_da_thiet_ke.py",
+   "cu": "if khop(he[ma][\"gia_tri\"], v, 3)}",
+   "moi": "if khop(he[ma][\"gia_tri\"], v, 1)}",
+   "test": "tests/test_doi_chung_da_thiet_ke_20261223.py"
+  },
+  {
+   "ma": "DCTK-REVMAN",
+   "chot": "[đối chứng 23/12] nhận nguyên nhân RevMan khi công thức RevMan không ra số bài ⇒ đỏ",
+   "tep": "tools/doi_chung_da_thiet_ke.py",
+   "cu": "        if not _phan_lech(u, so):",
+   "moi": "        if True:",
+   "test": "tests/test_doi_chung_da_thiet_ke_20261223.py"
+  },
+  {
+   "ma": "DCTK-GOP-NHANH",
+   "chot": "[đối chứng 23/12] tráo nhánh can thiệp với nhánh chứng khi gộp ⇒ đỏ",
+   "tep": "tools/doi_chung_da_thiet_ke.py",
+   "cu": "GOP_COT = (\"nghien_cuu\", \"bien_co_can_thiep\", \"n_can_thiep\", \"bien_co_chung\", \"n_chung\")",
+   "moi": "GOP_COT = (\"nghien_cuu\", \"bien_co_chung\", \"n_chung\", \"bien_co_can_thiep\", \"n_can_thiep\")",
+   "test": "tests/test_doi_chung_da_thiet_ke_20261223.py"
+  },
+  {
+   "ma": "DCTK-RCT-NHANH",
+   "chot": "[đối chứng 23/12] đổi chiều so sánh hai nhánh của thử nghiệm ⇒ đỏ",
+   "tep": "tools/doi_chung_da_thiet_ke.py",
+   "cu": "(x[\"nhanh\"] == c).astype(int))",
+   "moi": "(x[\"nhanh\"] != c).astype(int))",
+   "test": "tests/test_doi_chung_da_thiet_ke_20261223.py"
+  },
+  {
+   "ma": "DCTK-RCT-BRESLOW",
+   "chot": "[đối chứng 23/12] nhận nguyên nhân «mô hình chung Breslow» khi mô hình đó không ra số bài ⇒ đỏ",
+   "tep": "tools/doi_chung_da_thiet_ke.py",
+   "cu": "        if _phan_lech(uoc[f\"hr_{cap}\"], so):\n            return {}",
+   "moi": "        if False:\n            return {}",
+   "test": "tests/test_doi_chung_da_thiet_ke_20261223.py"
+  },
+  {
+   "ma": "DCTK-MESANG-SOCA",
+   "chot": "[đối chứng 23/12] nhận nguyên nhân «tệp thừa một ca» khi bộ máy chưa ra đủ 15 số ⇒ đỏ",
+   "tep": "tools/doi_chung_da_thiet_ke.py",
+   "cu": "        if not any(_phan_lech(u, x[u[\"ma\"]]) for u in uoc):\n",
+   "moi": "        if not all(_phan_lech(u, x[u[\"ma\"]]) for u in uoc):\n",
+   "test": "tests/test_doi_chung_da_thiet_ke_20261223.py"
+  },
+  {
+   "ma": "DCTK-MESANG-MOT-CA",
+   "chot": "[đối chứng 23/12] bỏ cả nhóm hồ sơ giống hệt thay vì đúng một ca khi chứng minh ⇒ đỏ",
+   "tep": "tools/doi_chung_da_thiet_ke.py",
+   "cu": "df.drop(index=nhom.index[0])",
+   "moi": "df.drop(index=nhom.index)",
+   "test": "tests/test_doi_chung_da_thiet_ke_20261223.py"
+  },
+  {
+   "ma": "DCTK-CKD-HIEPBIEN",
+   "chot": "[đối chứng 23/12] mô hình 2 bỏ hemoglobin, albumin và thuốc ức chế hệ renin ⇒ đỏ",
+   "tep": "tools/doi_chung_da_thiet_ke.py",
+   "cu": "\"mh2\": [*CKD_NEN, *CKD_THEM]}",
+   "moi": "\"mh2\": [*CKD_NEN]}",
+   "test": "tests/test_doi_chung_da_thiet_ke_20261223.py"
+  }
+ ]
+}
