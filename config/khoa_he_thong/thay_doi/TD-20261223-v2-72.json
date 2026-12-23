@@ -1,0 +1,25 @@
+{
+ "ma": "TD-20261223-v2-72",
+ "phien_ban": 2,
+ "luc": "2026-12-23T13:46:03Z",
+ "ly_do": "Bác sĩ 23/12/2026 gỡ hai tác vụ lịch Research Governor: Governor chạy khi có vấn đề, theo thứ tự xác thực → khuyến nghị → bác sĩ xác thực; hiến chương thay nhip.luot_tuan bằng nhip.khi_co_van_de (R-31, F-24, YC-26), vòng tự thi công chờ lời bác sĩ.",
+ "tep": [
+  "config/dot_bien/governor-khi-co-van-de-20261223.json",
+  "config/kiem_chung_he_thong.json",
+  "config/research_governor.json",
+  "tests/test_governor_khi_co_van_de_20261223.py",
+  "tests/test_governor_nghien_cuu_20261201.py",
+  "tools/governor_nghien_cuu.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "53dbaa0ffa0753456cf9ac7d1051848ff724d0f4"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}
