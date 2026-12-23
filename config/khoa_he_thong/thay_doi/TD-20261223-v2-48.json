@@ -1,0 +1,25 @@
+{
+ "ma": "TD-20261223-v2-48",
+ "phien_ban": 2,
+ "luc": "2026-12-23T03:34:26Z",
+ "ly_do": "Chốt pytest canh ghi vào hồ sơ đề tài thật phủ mọi đề tài đã khai, kể cả khi cây không có thư mục (hồ sơ ở kho riêng); phép thử kho riêng không phụ thuộc máy có kho thật.",
+ "tep": [
+  "tools/thu_muc_test_exports.py",
+  "tests/conftest.py",
+  "tests/test_thu_muc_test_exports_20261221.py",
+  "config/dot_bien/hoan-thien-f2-f6-f7-20261221.json",
+  "config/dot_bien/tach-ho-so-20261223.json",
+  "tests/test_ho_so_rieng_20261223.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "bd22af9e"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}
