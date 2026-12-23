@@ -196,3 +196,29 @@ def test_pacd_he_so_trung_auc_con_ba_o_chua_ro(kq):
         "LECH_CHUNG_MINH_SAU": {"auc_noi_khoa_pacd"},
         "LECH_CHUA_RO": {"auc_noi_khoa_pacd_spi", "auc_than_kinh_pacd", "auc_than_kinh_pacd_spi"}}
     assert k["ket"] == "KHONG_DAT"
+
+
+# ───────────────────────────── phân tích gộp ─────────────────────────────
+
+
+def test_polyphenol_lech_chi_do_cach_tinh_q_cua_revman(kq):
+    k = kq("gop_polyphenol")
+    assert _theo(k) == {
+        "TRUNG": {"rr_so_bismuth", "rr_them_phac_do_4"},
+        "LECH_KHAI_TRUOC": {"rr_gop", "rr_so_gia_duoc", "rr_them_phac_do_3"},
+        "LECH_CHUNG_MINH_SAU": {"i2_gop"}, "KHONG_CO_SO": {"rr_tac_dung_phu"}}
+    assert k["ket"] == "DAT"  # ô không có số là ước lượng phụ
+    he = {d["ma"]: d["he"] for d in k["dong"]}
+    assert he["rr_gop"]["k"] == 12 and he["rr_gop"]["gia_tri"] == pytest.approx(1.1707, abs=1e-4)
+    rm = D.gop_revman(D.doc("gop_polyphenol"))
+    assert [rm["rr"], *rm["ktc"], rm["i2"]] == pytest.approx([1.193, 1.030, 1.382, 68.27], abs=1e-2)
+
+
+def test_polyphenol_cong_thuc_revman_khong_ra_so_bai_thi_khong_nhan():
+    """Sửa một số đếm ⇒ công thức RevMan không còn ra số bài ⇒ nguyên nhân «phần mềm» không được nhận."""
+    bo = "gop_polyphenol"
+    df = D.doc(bo).copy()
+    df.loc[df["nghien_cuu"] == "Zhang L", "bien_co_can_thiep"] += 6
+    k = D.chay(bo, df)
+    tt = {d["ma"]: d["trang_thai"] for d in k["dong"]}
+    assert tt["rr_gop"] == tt["rr_so_gia_duoc"] == "LECH_CHUA_RO" and k["ket"] == "KHONG_DAT"

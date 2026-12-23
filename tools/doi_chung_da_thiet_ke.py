@@ -373,6 +373,78 @@ def nguyen_nhan_sau_pacd(df, he) -> Dict[str, Dict[str, Any]]:
 DUNG["du_bao_pacd"], CHAY["du_bao_pacd"], CHUNG_MINH["du_bao_pacd"] = _dung_pacd, _chay_pacd, nguyen_nhan_sau_pacd
 
 
+# ───────────────────────────── phân tích gộp ─────────────────────────────
+#: phân nhóm theo so sánh của Hình 4; nghiên cứu không có tên ở đây thuộc nhóm thêm vào phác đồ ba thuốc
+POLYPHENOL_NHOM = {"Zhang L": "so_gia_duoc", "Li ZX": "so_gia_duoc", "Puram S": "so_gia_duoc",
+                   "Rahnama M": "so_bismuth", "Momeni A": "so_bismuth", "Hekmatdoost A": "them_phac_do_4"}
+GOP_COT = ("nghien_cuu", "bien_co_can_thiep", "n_can_thiep", "bien_co_chung", "n_chung")
+
+
+def _dung_polyphenol(goc: Path):
+    import pandas as pd  # noqa: PLC0415
+
+    g = pd.read_csv(goc / "stata.csv")
+    ten = g["Author"].str.strip()
+    return pd.DataFrame({"nghien_cuu": ten, "nhom": [POLYPHENOL_NHOM.get(t, "them_phac_do_3") for t in ten],
+                         "bien_co_can_thiep": g["EN(TG)"], "n_can_thiep": g["TN(TG)"], "bien_co_chung": g["EN(CG)"],
+                         "n_chung": g["TN(CG)"]})
+
+
+def _chay_polyphenol(df) -> Dict[str, Dict[str, Any]]:
+    import phan_tich_thiet_ke_dac_thu as T  # noqa: PLC0415
+
+    k = T.gop(df.to_dict("records"), *GOP_COT, phan_nhom="nhom")
+    ra = {"rr_gop": {"gia_tri": k["rr_gop_ngau_nhien"], "ktc": k["ci_95"], "k": k["k"]},
+          "i2_gop": {"gia_tri": k["i2_pct"]},
+          "rr_tac_dung_phu": {"gia_tri": None, "ly_do": "tệp công khai không có số đếm tác dụng phụ"}}
+    ra.update({f"rr_{n['ma']}": {"gia_tri": n["rr"], "ktc": n["ci_95"], "k": n["k"]} for n in k["phan_nhom"]["nhom"]})
+    return ra
+
+
+def gop_revman(df) -> Dict[str, Any]:
+    """Hiệu ứng ngẫu nhiên theo RevMan 5 khi chọn Mantel–Haenszel: Q tính quanh RR gộp Mantel–Haenszel (bộ máy tính
+    quanh ước lượng nghịch đảo phương sai), τ² DerSimonian–Laird từ Q đó, rồi gộp nghịch đảo phương sai như thường."""
+    ln = []
+    tu = mau = 0.0
+    for r in df.to_dict("records"):
+        a, n1, c, n0 = (float(r[x]) for x in GOP_COT[1:])
+        ln.append((math.log((a / n1) / (c / n0)), 1 / (1 / a - 1 / n1 + 1 / c - 1 / n0)))
+        tu, mau = tu + a * n0 / (n1 + n0), mau + c * n1 / (n1 + n0)
+    mh, sw, bac = math.log(tu / mau), sum(w for _, w in ln), len(ln) - 1
+    q = sum(w * (y - mh) ** 2 for y, w in ln)
+    c = sw - sum(w * w for _, w in ln) / sw
+    tau2 = max(0.0, (q - bac) / c) if bac else 0.0
+    ws = [(y, 1 / (1 / w + tau2)) for y, w in ln]
+    s = sum(w for _, w in ws)
+    tb, se = sum(y * w for y, w in ws) / s, math.sqrt(1 / s)
+    return {"rr": math.exp(tb), "ktc": [math.exp(tb - 1.959964 * se), math.exp(tb + 1.959964 * se)],
+            "i2": max(0.0, 100 * (q - bac) / q) if q > 0 else 0.0}
+
+
+def nguyen_nhan_sau_polyphenol(df, he) -> Dict[str, Dict[str, Any]]:
+    """Điều kiện đã khai trước: chỉ nhận chênh do phần mềm khi công thức RevMan, chạy trên CÙNG dữ liệu, ra đúng số bài
+    (ước lượng và cả hai cận). `i2_gop` không nằm trong danh sách khai trước nên tính là chứng minh sau."""
+    tong = gop_revman(df)
+    con = {f"rr_{m}": gop_revman(g) for m, g in df.groupby("nhom")}
+    ra = {}
+    for u in dang_ky()["gop_polyphenol"]["uoc_luong"]:
+        ma = u["ma"]
+        k = tong if ma in ("rr_gop", "i2_gop") else con.get(ma)
+        if k is None:
+            continue
+        so = {"gia_tri": k["i2"], "ktc": None} if ma == "i2_gop" else {"gia_tri": k["rr"], "ktc": k["ktc"]}
+        if not _phan_lech(u, so):
+            cac = [so["gia_tri"], *(so["ktc"] or [])]
+            ra[ma] = {"ly_do": "RevMan tính Q quanh RR Mantel–Haenszel, bộ máy tính quanh ước lượng nghịch đảo phương "
+                               "sai", "phan": ["gia_tri", "ktc"],
+                      "bang_chung": "công thức RevMan trên cùng dữ liệu: " + " · ".join(f"{x:.3f}" for x in cac)}
+    return ra
+
+
+DUNG["gop_polyphenol"], CHAY["gop_polyphenol"] = _dung_polyphenol, _chay_polyphenol
+CHUNG_MINH["gop_polyphenol"] = nguyen_nhan_sau_polyphenol
+
+
 # ───────────────────────────── dòng lệnh ─────────────────────────────
 def main(argv: Optional[List[str]] = None) -> int:
     if hasattr(sys.stdout, "reconfigure"):

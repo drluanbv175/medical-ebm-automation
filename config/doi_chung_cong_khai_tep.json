@@ -300,6 +300,33 @@
      ]
     }
    }
+  },
+  "gop_polyphenol": {
+   "tep_goc": [
+    {
+     "ten": "stata.csv",
+     "byte": 480,
+     "sha256": "faad5d525b5aae29996833928884fae072c2e6d75634198f8cd9aebd3dbe5dcb",
+     "url": "https://zenodo.org/records/7414007/files/stata.csv?download=1"
+    }
+   ],
+   "dan_xuat": {
+    "tep": "gop_polyphenol.csv",
+    "sha256": "93ab74b34192a7b35ce33df7ba19b6c30ee0da0bdb94a8a554c9ad9019396973",
+    "so_dong": 12,
+    "cot": {
+     "nghien_cuu": "Tên nghiên cứu gốc đã công bố — Author",
+     "nhom": "Phân nhóm theo so sánh của Hình 4",
+     "bien_co_can_thiep": "Số tiệt trừ thành công, nhánh polyphenol — EN(TG)",
+     "n_can_thiep": "TN(TG)",
+     "bien_co_chung": "Số tiệt trừ thành công, nhánh chứng — EN(CG)",
+     "n_chung": "TN(CG)"
+    }
+   },
+   "ghi_chu_du_lieu": [
+    "Phân nhóm chép từ Hình 4 của bài; tệp công khai không có cột phân nhóm.",
+    "Ba tệp còn lại của bộ (chi tiết nghiên cứu, đặc điểm, README) không dùng cho phép so."
+   ]
   }
  }
 }

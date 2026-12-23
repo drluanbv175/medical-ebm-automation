@@ -96,6 +96,22 @@
    "cu": "if khop(he[ma][\"gia_tri\"], v, 3)}",
    "moi": "if khop(he[ma][\"gia_tri\"], v, 1)}",
    "test": "tests/test_doi_chung_da_thiet_ke_20261223.py"
+  },
+  {
+   "ma": "DCTK-REVMAN",
+   "chot": "[đối chứng 23/12] nhận nguyên nhân RevMan khi công thức RevMan không ra số bài ⇒ đỏ",
+   "tep": "tools/doi_chung_da_thiet_ke.py",
+   "cu": "        if not _phan_lech(u, so):",
+   "moi": "        if True:",
+   "test": "tests/test_doi_chung_da_thiet_ke_20261223.py"
+  },
+  {
+   "ma": "DCTK-GOP-NHANH",
+   "chot": "[đối chứng 23/12] tráo nhánh can thiệp với nhánh chứng khi gộp ⇒ đỏ",
+   "tep": "tools/doi_chung_da_thiet_ke.py",
+   "cu": "GOP_COT = (\"nghien_cuu\", \"bien_co_can_thiep\", \"n_can_thiep\", \"bien_co_chung\", \"n_chung\")",
+   "moi": "GOP_COT = (\"nghien_cuu\", \"bien_co_chung\", \"n_chung\", \"bien_co_can_thiep\", \"n_can_thiep\")",
+   "test": "tests/test_doi_chung_da_thiet_ke_20261223.py"
   }
  ]
 }
