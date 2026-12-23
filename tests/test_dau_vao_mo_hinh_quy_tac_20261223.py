@@ -128,6 +128,7 @@ def test_quan_he_trong_bo_ghep_bao_tren_du_lieu_goc():
 def test_cot_chu_thanh_bien_gia_nhu_mo_hinh():
     df = _khung().assign(chu=lambda d: np.where(d["c"] == 1, "Nu", "Nam"))
     assert "«chu_Nu» là tổ hợp tuyến tính của «c»" in DV.loi_thieu_hang_du_lieu(df, ["a", "c", "chu"])
+    assert DV.loi_thieu_hang_du_lieu(df, ["a", "chu"]) == ""  # bỏ mức đầu ⇒ một biến chữ không tự thiếu hạng
 
 
 # ───────────────────────── lớp kiểm đặc tả ─────────────────────────

@@ -16,6 +16,7 @@ import sys
 from pathlib import Path
 
 import pandas as pd
+import pytest
 
 TOOLS_DIR = Path(__file__).resolve().parent.parent / "tools"
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -113,12 +114,12 @@ class TestSurvivalModelUnit:
         assert a["CI_95"][0] < a["CI_95"][1]
         assert res["adjusted_covariates"] == ["age"]
 
-    def test_missing_covariate_column_silently_dropped_not_crashed(self):
-        """Covariate không có trong df bị loại (giống multivariate_model()), không crash."""
+    def test_missing_covariate_column_stops_with_its_name(self):
+        """23/12/2026: covariate không có trong df từng bị loại im lặng ⇒ bảng «hiệu chỉnh» thiếu biến SAP đã định. Nay
+        dừng và nêu tên (dau_vao_mo_hinh.hiep_bien_co, chung cho mọi họ mô hình)."""
         df = _survival_df()
-        res = RSA.survival_model(df, "follow_time", "event_flag", "exposure_var", ["age", "khong_ton_tai"])
-        assert "adjusted" in res
-        assert res["adjusted_covariates"] == ["age"]
+        with pytest.raises(ValueError, match="hiệp biến không có trong dữ liệu: khong_ton_tai"):
+            RSA.survival_model(df, "follow_time", "event_flag", "exposure_var", ["age", "khong_ton_tai"])
 
     def test_kaplan_meier_median_and_logrank(self):
         df = _survival_df()

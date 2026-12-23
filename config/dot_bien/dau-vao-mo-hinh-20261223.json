@@ -150,7 +150,7 @@
    "chot": "[đầu vào mô hình G6] chay_sap_g6 kiem báo hiệp biến sai tên trước khi chạy",
    "tep": "tools/chay_sap_g6.py",
    "cu": "    loi += DV.kiem_dac_ta(ds, _ten_bien_du_lieu(d))\n",
-   "moi": "",
+   "moi": "    DV.kiem_dac_ta(ds, _ten_bien_du_lieu(d))\n",
    "test": "tests/test_dau_vao_mo_hinh_quy_tac_20261223.py::test_kiem_cua_chay_sap_g6_bao_truoc_khi_chay"
   },
   {
@@ -206,7 +206,7 @@
    "chot": "[đầu vào mô hình G6] Cox kiểm biến cố 0/1",
    "tep": "tools/run_stats_analysis.py",
    "cu": "    DV.kiem_01(df[event_col], event_col, \"Cox — biến cố\", song_con=True)\n",
-   "moi": "",
+   "moi": "    pass\n",
    "test": "tests/test_dau_vao_mo_hinh_quy_tac_20261223.py"
   },
   {
@@ -214,7 +214,7 @@
    "chot": "[đầu vào mô hình G6] Kaplan–Meier kiểm biến cố 0/1",
    "tep": "tools/run_stats_analysis.py",
    "cu": "    DV.kiem_01(df[event_col], event_col, \"Kaplan–Meier — biến cố\", song_con=True)\n",
-   "moi": "",
+   "moi": "    pass\n",
    "test": "tests/test_dau_vao_mo_hinh_quy_tac_20261223.py"
   },
   {
@@ -238,7 +238,7 @@
    "chot": "[đầu vào mô hình G6] Cox dừng khi ma trận thiếu hạng",
    "tep": "tools/run_stats_analysis.py",
    "cu": "        if loi := DV.loi_thieu_hang(data[cols[2:]]):\n            raise DV.LoiDauVao(loi)\n",
-   "moi": "",
+   "moi": "        if DV.loi_thieu_hang(data[cols[2:]]):\n            pass\n",
    "test": "tests/test_dau_vao_mo_hinh_quy_tac_20261223.py"
   },
   {
@@ -262,7 +262,7 @@
    "chot": "[đầu vào mô hình G6] main dừng trước khi ghi kết quả khi đầu vào trái luật",
    "tep": "tools/run_stats_analysis.py",
    "cu": "        if loi_dv:\n            sys.exit(1)\n",
-   "moi": "",
+   "moi": "        if loi_dv:\n            pass\n",
    "test": "tests/test_dau_vao_mo_hinh_tung_ho_20261223.py::test_main_dung_truoc_khi_ghi_ket_qua"
   },
   {
