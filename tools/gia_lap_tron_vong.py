@@ -2807,7 +2807,7 @@ class TronVong:
         for dong in HD.dong_ket_cuc_phu(sap):
             if not HD.kiem_ket_cuc_phu_sap([*ds, *ra], {"noi_dung": {"muc": {"2": {"dong": [dong]}}}}, khai):
                 continue
-            ten = re.split(r" — biến |; phân tích:", dong.split(":**", 1)[-1])[0].strip()
+            ten = re.split(r" — biến |; phân tích:|\. Biến `", dong.split(":**", 1)[-1])[0].strip()
             for bien in HD.ket_cuc_phu_bien(dong):
                 loai = cls._LOAI_KC_PHU.get(kieu.get(bien, ""))
                 if bien not in khai or loai is None:
@@ -2870,6 +2870,8 @@ class TronVong:
                 ts["loc"] = ts_chinh["loc"]
             if ts_chinh.get("bien_co_hiem"):  # 23/11/2026: tổn hại hiếm ⇒ rào EPV chặn ⇒ phương pháp SAP §5
                 ts["bien_co_hiem"] = ts_chinh["bien_co_hiem"]
+            # 23/12/2026: tác hại của thử nghiệm theo cụm cũng phải tính cụm như phân tích chính
+            ts.update({k: ts_chinh[k] for k in ("cot_cum", "quy_tac_cum") if ts_chinh.get(k)})
             ds.append({"id": pid, "vai": "phu", "sap_muc": "§15", "sap_neo": "Cách phân tích tổn hại", "mo_ta": mo_ta,
                        "tham_so": ts})
 
@@ -3425,6 +3427,10 @@ class TronVong:
                       f"{gate}_table5_multiple_imputation.txt", 2)
         if lay == "hieu_so_nguy_co":
             pc = tom.get("primary_outcome") or {}
+            cu = pc.get("cum") if isinstance(pc.get("cum"), dict) else {}
+            if cu.get("risk_diff_ci_95_cum"):  # 23/12/2026: có cụm ⇒ chép KTC đã tính cụm, không phải KTC hẹp giả
+                return kq(cu.get("risk_diff_cum"), cu["risk_diff_ci_95_cum"], cu.get("p_rd_cum"),
+                          f"{gate}_table2_main_outcome.txt", 3)
             return kq(pc.get("risk_diff"), pc.get("risk_diff_ci_95"), pc.get("p_value"),
                       f"{gate}_table2_main_outcome.txt", 3)
         if lay.startswith("ty_le:"):

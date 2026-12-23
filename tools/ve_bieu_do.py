@@ -610,6 +610,15 @@ MAU_SO_DO_LUONG_BIEN_THE: Dict[str, List[Tuple[str, str, str, str]]] = {
             ("Mất theo dõi / ngừng", "loai", nh, "Mất liên lạc: ; Rút đồng ý: ; Lý do khác: "),
             ("Đưa vào phân tích", "chinh", nh, ""))],
 }
+# 23/12/2026: thử nghiệm ngẫu nhiên THEO CỤM song song — CONSORT mở rộng cho cụm 2012 mục 13a (Campbell 2012, PMID
+# 22951546): đơn vị được phân bổ là cụm, người tham gia được TUYỂN ở cụm. Số cụm mỗi nhóm in ở khối «Cụm và người tham
+# gia» của bản thảo (đếm trên dữ liệu đã khoá). Các hộp sau phân bổ giữ khuôn ý định điều trị của mã «rct».
+MAU_SO_DO_LUONG_BIEN_THE["rct_cum"] = [
+    ("Đánh giá đủ tiêu chuẩn", "chinh", "", ""),
+    ("Loại trừ", "loai", "", "Không đủ tiêu chuẩn: ; Từ chối tham gia: ; Lý do khác: "),
+    ("Được tuyển vào nghiên cứu", "chinh", "", "")] + [
+    (f"Được tuyển ở các cụm thuộc nhóm {nh.lower()}", lo, nh, ly) if i % 6 == 0 else (b, lo, nh, ly)
+    for i, (b, lo, nh, ly) in enumerate(MAU_SO_DO_LUONG["rct"][3:])]
 # 15/12/2026: thử nghiệm ngẫu nhiên THÍ ĐIỂM/KHẢ THI — CONSORT Pilot 2016 mục 13a (Eldridge 2016, PMID 27777223): theo
 # từng nhóm, số được phân bổ, số nhận can thiệp dự định và số được đánh giá cho TỪNG mục tiêu khả thi. Các chỉ số khả
 # thi (giữ chân, tuân thủ, đủ dữ liệu) tính trên MỌI người được phân bổ — người không nhận can thiệp hay mất theo dõi

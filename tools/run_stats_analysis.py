@@ -1411,7 +1411,14 @@ def interpret_hypothesis_type(res: dict, hypothesis_type: str, margin) -> dict:
         )}
     if margin is None:
         return {"note": "[CẦN — thiếu margin từ G3 checkpoint, KHÔNG thể diễn giải non_inferiority/equivalence.]"}
-    lo, hi = res["risk_diff_ci_95"]
+    # 23/12/2026: thử nghiệm theo cụm phải so biên với KTC hiệu số ĐÃ tính cụm — KTC giả định quan sát độc lập hẹp giả,
+    # dễ cho kết luận «đạt không kém hơn» sai
+    cu = res.get("cum") if isinstance(res.get("cum"), dict) else None
+    ci = cu.get("risk_diff_ci_95_cum") if cu is not None else res["risk_diff_ci_95"]
+    if not ci or None in ci:
+        return {"note": ("[CẦN THỐNG KÊ VIÊN — thiết kế theo cụm nhưng chưa có KTC hiệu số nguy cơ theo cụm; KHÔNG "
+                         "diễn giải non_inferiority/equivalence bằng KTC giả định quan sát độc lập.]")}
+    lo, hi = ci
     g0, g1 = res.get("groups", ["A", "B"])
     if hypothesis_type == "non_inferiority":
         cond_group1_is_test = lo > -margin

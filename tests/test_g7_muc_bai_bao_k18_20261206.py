@@ -219,7 +219,8 @@ def test_gia_lap_chu_de_phu_theo_quy_tac_dinh_truoc(monkeypatch, tmp_path):
 def test_gia_lap_khai_chu_de_phu_truoc_ban_thao(tmp_path):
     """`_khai_truoc_ban_thao` ghi lời khai chủ đề phụ vào `gate_params.G7` khi còn trống, không ghi đè lời đã có."""
     luu: dict = {"m": _meta_dt({})}
-    o = SimpleNamespace(kb={}, thiet_ke="qualitative", du_lieu={}, _meta=lambda: json.loads(json.dumps(luu["m"])),
+    o = SimpleNamespace(kb={}, out=tmp_path, study="ZZ", thiet_ke="qualitative", du_lieu={},
+                        _meta=lambda: json.loads(json.dumps(luu["m"])),
                         _ghi_meta=lambda m: luu.update(m=m), _chu_de_phu_tac_gia=lambda m: "Chủ đề phụ «C»")
     GL.TronVong._khai_truoc_ban_thao(o)
     assert luu["m"]["gate_params"]["G7"]["minor_themes_diverse_cases"] == "Chủ đề phụ «C»"

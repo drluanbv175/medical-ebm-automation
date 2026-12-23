@@ -1614,12 +1614,27 @@ def cum_sap(sap) -> dict:
     return {"cot": cot, "quy_tac": qt}
 
 
+def _cum_phan_tich_chinh(ds: list) -> str:
+    """Tên cột cụm mà phân tích chính của đặc tả đang dùng; "" khi phân tích chính không theo cụm."""
+    for pt in ds:
+        ts = pt.get("tham_so") if isinstance(pt, dict) and pt.get("vai") == "chinh" else None
+        if isinstance(ts, dict):
+            ch = ts.get("cau_hinh") if isinstance(ts.get("cau_hinh"), dict) else {}
+            if cot := ts.get("cot_cum") or ch.get("cum"):
+                return str(cot)
+    return ""
+
+
 def kiem_cum_sap(ds: list, sap) -> list[str]:
     """Lỗi đặc tả ↔ cụm của SAP §4–§5 (22/12/2026 — BTM: SAP khai cụm `ma_bs_chinh` cho MT3, ĐN8, ĐN9, ĐN11 nhưng ĐN9
     chạy sai số không cụm, và quy tắc ít cụm chỉ nằm trong lời mô tả). MỌI phân tích là mô hình hồi quy phải khai đúng
     cột cụm SAP nêu; SAP định quy tắc ít cụm/người thiếu mã ⇒ phải khai `quy_tac_cum` đúng số; khai quy tắc SAP không
-    nêu cũng là lệch. Phân tích neo vào câu SAP nói rõ «không hiệu chỉnh cụm» được miễn cột cụm."""
+    nêu cũng là lệch. Phân tích neo vào câu SAP nói rõ «không hiệu chỉnh cụm» được miễn cột cụm.
+
+    23/12/2026 (đọc bản thảo thử nghiệm cụm): SAP chỉ nói «sai số chuẩn theo cụm» mà không ghi tên cột thì cột cụm lấy
+    theo phân tích chính — trước đây luật im lặng và so sánh tác hại giữa hai nhóm chạy như quan sát độc lập."""
     khai = cum_sap(sap)
+    cum_chinh = "" if khai else _cum_phan_tich_chinh(ds)
     loi: list[str] = []
     for pt in ds:
         ts = pt.get("tham_so") if isinstance(pt, dict) else None
@@ -1636,6 +1651,10 @@ def kiem_cum_sap(ds: list, sap) -> list[str]:
             continue
         pid = pt.get("id")
         if not khai:
+            if cum_chinh and not cot and not any(_KHONG_CUM_RE.search(n.casefold()) for n in neo_cua(pt)):
+                loi.append(f"{pid}: phân tích chính tính cụm `{cum_chinh}` nhưng {noi} trống — so sánh này đang coi "
+                           "các quan sát là độc lập; khai cùng cột cụm, hoặc neo vào câu SAP nói rõ không hiệu chỉnh "
+                           "cụm")
             if qt:
                 loi.append(f"{pid}: khai quy_tac_cum nhưng SAP §4–§5 không nêu cụm của sai số chuẩn — lệch SAP")
             continue

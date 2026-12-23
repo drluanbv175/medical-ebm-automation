@@ -2429,10 +2429,14 @@ def _don_vi_luong_g7(out_dir: Path, mac_dinh: Optional[str] = None) -> Optional[
 
 def _cau_phan_bo_luong_g7(out_dir: Path) -> str:
     """Động từ của câu phân bổ trong §1 Tuyển chọn theo biến thể G1 (bậc thang: người tham gia «được tuyển theo lịch
-    chuyển đã phân bổ ngẫu nhiên của cụm» — không phải «được phân bổ ngẫu nhiên»); không khai ⇒ khuôn RCT song song."""
+    chuyển đã phân bổ ngẫu nhiên của cụm» — không phải «được phân bổ ngẫu nhiên»; 23/12/2026: ngẫu nhiên theo cụm song
+    song cũng vậy); không khai ⇒ khuôn RCT song song."""
     import bien_the_thiet_ke as BTTK  # noqa: PLC0415
 
-    return str(BTTK.ban_thao_g7(_doc_meta_g7(out_dir), "cau_phan_bo_luong") or "được phân bổ ngẫu nhiên")
+    meta = _doc_meta_g7(out_dir)
+    if BTTK.ngau_nhien_theo_cum(meta):
+        return BTTK.RCT_THEO_CUM["cau_phan_bo_luong"]
+    return str(BTTK.ban_thao_g7(meta, "cau_phan_bo_luong") or "được phân bổ ngẫu nhiên")
 
 
 def khoi_tuyen_chon_g7(k: Optional[dict], design_code: str, don_vi: Optional[str] = None,
@@ -9757,6 +9761,7 @@ def generate_manuscript(
     boi_canh_vn: Optional[str] = None,
     ban_luan: Optional[dict] = None,  # 23/12/2026: Bàn luận từ bản diễn giải G6.5 (`ban_luan_tu_dien_giai_g7`)
     so_nguoi_tham_gia: str = "",  # 23/12/2026: số người thật cho Tóm tắt (`so_nguoi_tom_tat_g7`)
+    chuan_kem: str = "",  # 23/12/2026: phần mở rộng của chuẩn báo cáo (`chuan_kem_g7`)
     hon_hop_cau: Optional[str] = None,
     khoi_chuan: Optional[dict] = None,  # 22/11/2026 chiều: RECORD/STARD/TRIPOD+AI/PRISMA theo thiết kế (`khoi_chuan_bao_cao_g7`)
     khong_bu_that_lac: bool = False,  # 22/12/2026: G3 chốt dropout = 0 kèm nguồn (`khong_bu_that_lac_g3`)
@@ -10198,7 +10203,7 @@ def generate_manuscript(
         "",
         "**Objective:** [CẦN — câu hỏi PICO chính một câu]  ",
         "",
-        f"**Design:** {design_primary}. Báo cáo theo chuẩn {reporting_std}.  ",
+        f"**Design:** {design_primary}. Báo cáo theo chuẩn {reporting_std}{chuan_kem}.  ",
         "",
         "**Setting:** [CẦN — đơn vị/bệnh viện, tỉnh/thành, thời gian nghiên cứu]  ",
         "",
@@ -10260,7 +10265,7 @@ def generate_manuscript(
         "",
         "**§1 Loại nghiên cứu và chuẩn báo cáo:**  ",
         # 22/11/2026: design_primary đã mở bằng «Nghiên cứu …» — câu cũ in «Đây là nghiên cứu Nghiên cứu Đoàn hệ…»
-        f"Đây là nghiên cứu {_ten_thiet_ke}, báo cáo theo chuẩn {reporting_std} "
+        f"Đây là nghiên cứu {_ten_thiet_ke}, báo cáo theo chuẩn {reporting_std}{chuan_kem} "
         f"(xem Phụ lục — Checklist {reporting_std}).  ",
         *([hon_hop_cau + "  "] if hon_hop_cau else []),
         "",
@@ -10528,13 +10533,24 @@ _DAU_KAD_K18 = "— không áp dụng"
 _DAU_CHUA_DO_K18 = "☐ chưa đo được"
 
 
-def ten_thiet_ke_g7(design_primary: str, bien_the: Optional[str]) -> str:
+def chuan_kem_g7(out_dir: Path) -> str:
+    """« và phần mở rộng … cho thử nghiệm theo cụm» đứng sau tên chuẩn báo cáo (23/12/2026: bản thảo thử nghiệm cụm chỉ
+    khai CONSORT 2025 trong khi đã viết theo phần mở rộng cho cụm); thiết kế khác ⇒ chuỗi rỗng."""
+    import bien_the_thiet_ke as BTTK  # noqa: PLC0415
+
+    return f" và {BTTK.RCT_THEO_CUM['chuan_kem']}" if BTTK.ngau_nhien_theo_cum(_doc_meta_g7(out_dir)) else ""
+
+
+def ten_thiet_ke_g7(design_primary: str, bien_the: Optional[str], theo_cum: bool = False) -> str:
     """Tên thiết kế in trong bản thảo (§1 Loại nghiên cứu, Điểm mạnh) — 06/12/2026 (M7, trọn vòng `cohort_quasi`): mã
     chuỗi của biến thể chỉ là KHUÔN phân tích (can thiệp có nhóm chứng không ngẫu nhiên chạy trên khuôn thuần tập), nên
     bản thảo từng tự gọi nghiên cứu bán thực nghiệm là «đoàn hệ (Cohort)» — sai tên thiết kế (STROBE 4, TREND 1).
-    Biến thể có tên trong sổ `bien_the_thiet_ke.BIEN_THE` ⇒ dùng tên đó (viết hoa chữ đầu); không có ⇒ giữ tên G1."""
+    Biến thể có tên trong sổ `bien_the_thiet_ke.BIEN_THE` ⇒ dùng tên đó (viết hoa chữ đầu); không có ⇒ giữ tên G1.
+    `theo_cum` (23/12/2026): thử nghiệm ngẫu nhiên theo cụm phải tự gọi đúng tên (CONSORT cụm mục 1a, 1b)."""
     import bien_the_thiet_ke as BTTK  # noqa: PLC0415
 
+    if theo_cum:
+        return BTTK.RCT_THEO_CUM["ten"]
     ten = str((BTTK.BIEN_THE.get(str(bien_the or "").strip()) or {}).get("ten") or "").strip()
     return (ten[:1].upper() + ten[1:]) if ten else design_primary
 
@@ -11392,7 +11408,7 @@ def main() -> None:
     if design_drift_warning:
         print(f"  {design_drift_warning}")
     design_primary = design_info.get("primary") or g1.get("design_primary") or "Cohort tiến cứu"
-    design_primary = ten_thiet_ke_g7(design_primary, bien_the_g7(out_dir))
+    design_primary = ten_thiet_ke_g7(design_primary, bien_the_g7(out_dir), bool(chuan_kem_g7(out_dir)))
     # STROBE mục 9 (Bias) — bảng kiểm soát sai lệch đã tính sẵn ở G1 (BIAS_CONTROLS theo
     # design_code), nay đọc lại từ checkpoint thay vì luôn để trống [CẦN].
     # 23/11/2026: sổ sai lệch ĐÃ CHỐT của đề tài (G1.bias_controls) thắng khuôn chung theo thiết kế
@@ -11484,6 +11500,7 @@ def main() -> None:
         design_code=design_code,
         design_primary=design_primary,
         reporting_std=reporting_std,
+        chuan_kem=chuan_kem_g7(out_dir),
         irb_number=irb_number,
         icf_version=icf_version,
         registration=registration,

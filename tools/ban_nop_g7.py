@@ -76,6 +76,12 @@ TEN_MO_HINH = {
     "poisson_hc0_mi": "hồi quy Poisson với sai số chuẩn vững sau gán đa trị",
     "poisson_cluster_mi": "hồi quy Poisson với sai số chuẩn vững theo cụm sau gán đa trị",
     "linear": "hồi quy tuyến tính", "linear_mi": "hồi quy tuyến tính sau gán đa trị", "cox": "hồi quy Cox",
+    "poisson_robust_cluster": "hồi quy Poisson với sai số chuẩn vững theo cụm",
+    "logistic_dk": "hồi quy logistic có điều kiện", "logistic_dk_mi": "hồi quy logistic có điều kiện sau gán đa trị",
+    "ordinal_logit_po": "hồi quy logistic thứ tự (tỷ số chênh tỷ lệ)",
+    "partial_po": "hồi quy logistic thứ tự (tỷ số chênh tỷ lệ một phần)",
+    "linear_sensitivity": "hồi quy tuyến tính (phân tích độ nhạy)",
+    "firth_dk": "hồi quy logistic có điều kiện với phạt Firth",
 }
 _CHEP_TU = re.compile(r"^\*[^*]*\b[Cc]hép (?:nguyên văn )?từ (?:chỉ mục|tóm tắt|sổ)[^*]*\*\s*$")
 _DONG_MAY = re.compile(r"^\*(?:Số liệu đã vẽ:|Bảng 1 gồm đúng các biến nền G6|Bảng kiểm chấm lại tự động)|"
@@ -103,7 +109,10 @@ _CAU_NOI_BO = (
     re.compile(r" qua công cụ phân tích của hệ thống"),
     re.compile(r"\s*(?<=[.;]) ?Biến `[^`]+`;?(?=\s|$)"),
     re.compile(r" \(nhãn từ từ điển G5\)"),
-    re.compile(r"(?<=\d) — G6(?=\))"),
+    re.compile(r" — G6(?=\))"),
+    re.compile(r" \(bootstrap như G6\)"),
+    re.compile(r"; giá trị chép từ dữ liệu đã khoá qua G6, mã lựa chọn đổi sang nhãn từ điển G5"),
+    re.compile(r"; phiên bản thực chạy ghi trong tóm tắt G6"),
     re.compile(r" \(số từ [^()]*, đã kiểm số học\)"),
     re.compile(r" \| trạng thái do K18 chấm trên bản thảo"),
     re.compile(r"(?<=đã báo cáo) theo K18"),
@@ -114,6 +123,8 @@ _CAU_NOI_BO = (
     re.compile(r" ở mục §\d+[a-z]?(?= của kế hoạch phân tích)"),
     re.compile(r"(?<=định trước) ở §\d+[a-z]?"),
     re.compile(r"(?<=phép kiểm \()G6; "),
+    re.compile(r"(?<=\(cỡ mẫu) G3(?= tính theo cụm\))"),
+    re.compile(r"(?<=cảnh báo số cụm) của G6"),
 )
 _SO = re.compile(r"\d[\d.]*(?:,\d+)?")
 MUC_PHU = re.compile(r"^\*\*(?:§\d+[a-z]?\s+)?(?:Phân nhóm tiền định|Phân tích nhạy cảm|Phân tích độ nhạy)")
@@ -204,6 +215,10 @@ def _lam_sach_dong(d: str, nhan: Mapping[str, Any], nhom: Mapping[str, str]) -> 
     if d.startswith("*Nhóm (mã trong dữ liệu khoá):*") and nhom:
         return None  # chú giải mã nhóm: bản sạch đã viết tên nhóm ở mọi chỗ
     d = re.sub(r"^\*?Ghi chú của G6:\*?", "Ghi chú:", d)
+    # 23/12/2026 (bản nộp của thử nghiệm cụm): dòng mở đầu khối ước lượng theo cụm là câu của máy
+    d = re.sub(r" — G6 hiệu chỉnh cụm «(.+?)» \(SE sandwich theo cụm; ([\d.]+) cụm; n phân tích = ([\d.]+)\)",
+               r": sai số chuẩn vững theo cụm «\1», \2 cụm, n = \3", d)
+    d = re.sub(r"^G6 (?=loại [\d.]+ hàng thiếu mã cụm)", "Đã ", d)
     for mau in _XOA:
         d = mau.sub("", d)
     d = re.sub(r"^Phân tích(?: \(G6\))?: N = ", "Số người được phân tích: ", d)
@@ -246,7 +261,11 @@ _MD_KTC = re.compile(r"^MD\s*=\s*(-?[\d.]+(?:,\d+)?) \((?:95% ?CI|KTC 95%) (-?[\
                      r"(-?[\d.]+(?:,\d+)?)\)$")
 _TRUNG_VI = re.compile(r"^Median diff\s*=\s*(-?\d+(?:[.,]\d+)?)$")
 _TAC_HAI = re.compile(r"^\*\*(?:`[A-Za-z0-9_]+`\*\*(?: \(SAP §[^)]*\))? — )?Tác hại\b(?! theo nhóm)")
-_BO_TAC_HAI = re.compile(r"^(?:\||\*[^*]+\*\s*$|Ước lượng thô|p [=<>]|Gán đa trị|Mô hình đa biến\b)")
+_BO_TAC_HAI = re.compile(r"^(?:\||\*[^*]+\*\s*$|Ước lượng thô|p (?:[=<>]|chính xác)|Gán đa trị|"
+                         r"Mô hình đa biến\b)")
+#: khối tác hại có ước lượng theo cụm: chỉ giữ số người, hiệu số nguy cơ đã tính cụm và ô còn chờ người điền
+_TAC_HAI_CUM = re.compile(r"^Hiệu chỉnh cụm \((?:(?! so với ).)*\): RD = ")
+_GIU_TAC_HAI_CUM = re.compile(r"^(?:\s*$|Nhóm |\[|Các? cụm|Đã loại )")
 
 
 def _thiet_ke(out_dir: Path) -> str:
@@ -534,6 +553,14 @@ def _dao(x: str) -> str:
     return x[1:] if x.startswith(("-", "−")) else x if not x.strip("0.,") else f"-{x}"
 
 
+def _dong_tac_hai_cum(d: str) -> str:
+    """Dòng hiệu số nguy cơ đã tính cụm của khối tác hại, viết mô tả (không p); dòng khác giữ nguyên."""
+    if not _TAC_HAI_CUM.match(d):
+        return d
+    d = re.sub(r", p [=<>] [\d.,]+", "", d)
+    return d.replace("Hiệu chỉnh cụm (", "Hiệu số nguy cơ, sai số chuẩn theo cụm (", 1)
+
+
 def _gon_so_sanh_tho(dong: List[str], rr_chinh: bool) -> List[str]:
     """Khối so sánh thô của phần Kết quả viết như bài báo: một chiều duy nhất cho hiệu số trung bình (kèm KTC), bỏ tỷ số
     chênh thô khi ước lượng chính là tỷ số nguy cơ, và tác hại chỉ để số người, tỷ lệ, hiệu số nguy cơ (mô tả).
@@ -547,7 +574,11 @@ def _gon_so_sanh_tho(dong: List[str], rr_chinh: bool) -> List[str]:
         khoi[-1].append(d)
     ra: List[str] = []
     for k in khoi:
-        if k and _TAC_HAI.match(k[0]) and any(d.startswith("Hiệu số nguy cơ thô") for d in k):
+        if k and _TAC_HAI.match(k[0]) and any(_TAC_HAI_CUM.match(d) for d in k):
+            # 23/12/2026: tác hại của thử nghiệm cụm — hiệu số nguy cơ đã tính cụm, không p, không tỷ số chênh
+            k = [re.sub(r" — _Phân tích thăm dò[^_]*_(?=\*\*)", "", k[0]),
+                 *(_dong_tac_hai_cum(d) for d in k[1:] if _TAC_HAI_CUM.match(d) or _GIU_TAC_HAI_CUM.match(d))]
+        elif k and _TAC_HAI.match(k[0]) and any(d.startswith("Hiệu số nguy cơ thô") for d in k):
             k = [re.sub(r" — _Phân tích thăm dò[^_]*_(?=\*\*)", "", k[0]),
                  *(d for d in k[1:] if not _BO_TAC_HAI.match(d))]
         for d in k:
@@ -603,6 +634,22 @@ def so_mat(van: str, sach: str) -> List[str]:
     lay = "\n".join("\n".join(_giu(ds))
                     for h, ds in _tach_phan(van) if h.startswith(("## TÓM TẮT", "## III.", "## V.")))
     return sorted(_tap_so(lay) - _tap_so(sach))
+
+
+#: chữ của hệ không được có trong bài gửi tạp chí: mã khâu, tên công cụ, dấu mã
+_CHU_CUA_HE = re.compile(r"(?<![\w./-])G(?:10|[0-9])(?![\w%])|\bengine\b|\bSE sandwich\b|\bK18\b|\bcheckpoint\b|`")
+
+
+def chu_cua_he_con_lai(sach: str) -> List[str]:
+    """Dòng của bản sạch còn chữ nội bộ của hệ, trừ danh mục tài liệu và phụ lục bảng kiểm (23/12/2026: bản nộp của thử
+    nghiệm cụm còn «G6 hiệu chỉnh cụm… (SE sandwich theo cụm)» ở chín chỗ mà không ai báo)."""
+    ra, bo = [], False
+    for d in sach.splitlines():
+        if d.startswith("## "):
+            bo = d.startswith((TIEU_DE_TLTK, "## PHỤ LỤC"))
+        if not bo and _CHU_CUA_HE.search(d):
+            ra.append(d.strip())
+    return ra
 
 
 def dau_ban_md(van: str) -> str:
@@ -689,7 +736,8 @@ def ghi_word(out_dir: Path, study: str, tap_chi: str = "") -> Dict[str, Any]:
     luu = giu_ban_sua_tay(p)
     van, sach, thua = _dung_word(out_dir, study, p, tap_chi)
     dong_dau(p, dau_ban_md(van))
-    return {"tep": p, "tltk_khong_dan": thua, "so_mat": so_mat(van, sach), "ban_luu": luu}
+    return {"tep": p, "tltk_khong_dan": thua, "so_mat": so_mat(van, sach), "ban_luu": luu,
+            "chu_cua_he": chu_cua_he_con_lai(sach)}
 
 
 def _dong_word(docx: Path) -> List[str]:
@@ -727,6 +775,8 @@ def bao_ket_qua(kq: Mapping[str, Any]) -> int:
         print(f"  {len(kq['tltk_khong_dan'])} tài liệu trong danh mục chưa được dẫn ở thân bài nên không in:")
         for x in kq["tltk_khong_dan"]:
             print(f"   - {x}")
+    for x in kq.get("chu_cua_he") or []:
+        print(f"⚠ Bản Word còn chữ nội bộ của hệ: {x[:160]}")
     if kq["so_mat"]:
         print(f"⚠ Số có ở bản thảo mà bản Word không còn: {', '.join(kq['so_mat'][:20])}")
         return 1

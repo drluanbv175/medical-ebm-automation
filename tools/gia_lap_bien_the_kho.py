@@ -5867,8 +5867,8 @@ def _ho_so_bien_the(kb, rct, coh, _ky_g2, _nhom_gioi, _sd_khong_ap_dung, _tra_lo
     hs["dien_giai"]["bang"] = [
         _dong("Kiểm soát huyết áp tháng 6", "RR hiệu chỉnh (Poisson, sai số theo cụm)", "pr_hieu_chinh", "G6",
               "ICC {icc}, hiệu ứng thiết kế {de}"),
-        _dong("Kiểm soát huyết áp tháng 6", "Hiệu số nguy cơ thô", "hieu_so_nguy_co", "G6",
-              "NNT khoảng {nnh} (engine tính từ hiệu số theo cụm)"),
+        _dong("Kiểm soát huyết áp tháng 6", "Hiệu số nguy cơ (sai số theo cụm)", "hieu_so_nguy_co", "G6",
+              "Số người cần can thiệp (NNT) khoảng {nnh}"),
         _dong("Nhóm nhỏ: nữ", "RR hiệu chỉnh", "pr_hieu_chinh", "G6_NC_nu", "Thăm dò"),
         _dong("Nhóm nhỏ: nam", "RR hiệu chỉnh", "pr_hieu_chinh", "G6_NC_nam", "Thăm dò")]
     hs["dien_giai"]["muc_2"] = (
@@ -5908,7 +5908,7 @@ def _ho_so_bien_the(kb, rct, coh, _ky_g2, _nhom_gioi, _sd_khong_ap_dung, _tra_lo
                          "người bệnh của phòng khám mình và kiểm nhật ký gửi tin hằng tuần; nhóm nghiên cứu đối chiếu "
                          "tỷ lệ tin gửi thành công theo từng phòng khám hằng tháng"),
                         (r"g6 canh bao gan voi so o tren: so cum",
-                         "Thống kê viên đã xét cảnh báo số cụm của G6: giữ sai số chuẩn hiệu chỉnh cụm có hiệu "
+                         "Thống kê viên đã xét cảnh báo số cụm: giữ sai số chuẩn hiệu chỉnh cụm có hiệu "
                          "chỉnh cỡ mẫu nhỏ và suy luận theo phân phối t với số bậc tự do bằng số cụm trừ một, đúng "
                          "cách tính cấu trúc cụm đã chốt ở SAP")] + list(hs.get("tra_loi_G7") or [])
     kb["rct_cum"]["ho_so_tron_vong"] = hs
