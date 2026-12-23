@@ -295,6 +295,36 @@ DUNG["benh_chung_sinh_non_vn"], CHAY["benh_chung_sinh_non_vn"] = _dung_sinh_non,
 CHUNG_MINH["benh_chung_sinh_non_vn"] = nguyen_nhan_sau_sinh_non
 
 
+# ───────────────────────────── độ chính xác chẩn đoán ─────────────────────────────
+#: dấu hiệu (mã đăng ký) ⇒ tên cột của tác giả; cả tám đều đã mã 0/1
+DENGUE_COT = {"hct": "Hct_Rise", "co_truong_tran_dich": "Ascite_Efusion", "tut_hatt_tu_the": "Postural SBPFall >10.33%",
+              "gan_to": "Hepatomegaly", "li_bi": "Lethargy", "non_keo_dai": "Severe Vomiting",
+              "dau_bung": "Severe Abdominal pain", "xuat_huyet_niem_mac": "Mucosal Bleeding"}
+CHI_SO_CHAN_DOAN = {"se": "do_nhay", "sp": "do_dac_hieu", "npv": "npv", "ppv": "ppv"}
+
+
+def _dung_dengue(goc: Path):
+    import pandas as pd  # noqa: PLC0415
+
+    g = pd.read_excel(goc / "Dengue_F1000.xlsx")
+    return pd.DataFrame({"nang": g["Severe_Dengue"], **{k: g[c] for k, c in DENGUE_COT.items()}}).astype(int)
+
+
+def _chay_dengue(df) -> Dict[str, Dict[str, Any]]:
+    import phan_tich_thiet_ke_dac_thu as T  # noqa: PLC0415
+
+    hang, ra = df.to_dict("records"), {}
+    for dau in DENGUE_COT:
+        k = T.chan_doan(hang, "nang", dau, 1)
+        for ma, ten in CHI_SO_CHAN_DOAN.items():
+            v = k[ten]
+            ra[f"{ma}_{dau}"] = {"gia_tri": 100 * v["uoc_luong"], "k": v["k"], "n": v["n"]}
+    return ra
+
+
+DUNG["chan_doan_dengue"], CHAY["chan_doan_dengue"] = _dung_dengue, _chay_dengue
+
+
 # ───────────────────────────── dòng lệnh ─────────────────────────────
 def main(argv: Optional[List[str]] = None) -> int:
     if hasattr(sys.stdout, "reconfigure"):

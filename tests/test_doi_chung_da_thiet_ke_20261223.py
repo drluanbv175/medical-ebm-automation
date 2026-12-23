@@ -151,3 +151,30 @@ def test_cat_duoi_sai_mot_so_thi_bo_ca_phep_chung_minh():
     df.loc[0, "thuoc_la_thu_dong"] = 1 - df.loc[0, "thuoc_la_thu_dong"]
     k = D.chay(bo, df)
     assert k["dem"]["LECH_CHUNG_MINH_SAU"] == 0 and k["ket"] == "KHONG_DAT"
+
+
+# ───────────────────────────── độ chính xác chẩn đoán ─────────────────────────────
+
+
+def test_dengue_trung_moi_o_tru_hai_ppv_da_khai_truoc(kq):
+    k = kq("chan_doan_dengue")
+    theo = _theo(k)
+    assert theo["LECH_KHAI_TRUOC"] == {"ppv_hct", "ppv_li_bi"} and len(theo["TRUNG"]) == 30
+    assert k["ket"] == "DAT"
+    bai = D.dang_ky()["chan_doan_dengue"]["so_dem_bai"]
+    he = {d["ma"]: d["he"] for d in k["dong"]}
+    for dau, (tp, tn) in bai["duong_tinh_that_am_tinh_that"].items():
+        assert (he[f"se_{dau}"]["k"], he[f"se_{dau}"]["n"]) == (tp, 23)
+        assert (he[f"sp_{dau}"]["k"], he[f"sp_{dau}"]["n"]) == (tn, 127)
+    assert (he["ppv_li_bi"]["k"], he["ppv_li_bi"]["n"]) == (1, 2)  # 50,0 %, bài in 15,3
+    assert (he["ppv_hct"]["k"], he["ppv_hct"]["n"]) == (3, 7)  # 42,857 %, bài in 42,8
+
+
+def test_bo_khong_chay_duoc_van_hien_trong_bang(kq):
+    khai = D.khai_tep()
+    bang = D.bang_tong_hop([kq(b) for b in BO])
+    hong = [b for b in khai if khai[b].get("khong_chay_duoc")]
+    assert hong
+    for b in hong:
+        assert b not in D.CHAY and f"| {b} |" in bang
+    assert bang.count("KHÔNG CHẠY ĐƯỢC") == len(hong)

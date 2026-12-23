@@ -56,6 +56,30 @@
    "cu": "[b for b in LOGIT_BIEN if b != nhom], \"binary\")",
    "moi": "[b for b in LOGIT_BIEN if b not in (nhom, \"tien_su_sinh_non\")], \"binary\")",
    "test": "tests/test_doi_chung_da_thiet_ke_20261223.py"
+  },
+  {
+   "ma": "DCTK-NGUONG",
+   "chot": "[đối chứng 23/12] ngưỡng chỉ số chẩn đoán đổi từ 1 thành 0 (mọi người đều dương tính) ⇒ đỏ",
+   "tep": "tools/doi_chung_da_thiet_ke.py",
+   "cu": "T.chan_doan(hang, \"nang\", dau, 1)",
+   "moi": "T.chan_doan(hang, \"nang\", dau, 0)",
+   "test": "tests/test_doi_chung_da_thiet_ke_20261223.py"
+  },
+  {
+   "ma": "DCTK-PPV-NPV",
+   "chot": "[đối chứng 23/12] tráo giá trị tiên đoán dương với âm ⇒ đỏ",
+   "tep": "tools/doi_chung_da_thiet_ke.py",
+   "cu": "\"npv\": \"npv\", \"ppv\": \"ppv\"}",
+   "moi": "\"npv\": \"ppv\", \"ppv\": \"npv\"}",
+   "test": "tests/test_doi_chung_da_thiet_ke_20261223.py"
+  },
+  {
+   "ma": "DCTK-GIAU-BO",
+   "chot": "[đối chứng 23/12] bộ không chạy được bị bỏ khỏi bảng tổng hợp ⇒ đỏ",
+   "tep": "tools/doi_chung_da_thiet_ke.py",
+   "cu": "for bo, k in khai_tep().items() if k.get(\"khong_chay_duoc\"))",
+   "moi": "for bo, k in khai_tep().items() if k.get(\"an\"))",
+   "test": "tests/test_doi_chung_da_thiet_ke_20261223.py"
   }
  ]
 }

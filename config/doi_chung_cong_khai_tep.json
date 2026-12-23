@@ -196,6 +196,69 @@
      ]
     }
    }
+  },
+  "chan_doan_ai_viem_phoi": {
+   "khong_chay_duoc": "tệp công khai chỉ có 212 ca bệnh và một cột điểm, không có 212 người bình thường; bộ máy từ chối tính AUC khi thiếu một nhóm",
+   "tep_goc": [
+    {
+     "ten": "pone.0249399.s001.xlsx",
+     "byte": 28515,
+     "sha256": "ba4a07dc40228ebb8ac024404df2ee5b0c2bc00e7c4fc546ac4d4f1de917c39b",
+     "url": "https://journals.plos.org/plosone/article/file?type=supplementary&id=10.1371/journal.pone.0249399.s001"
+    }
+   ],
+   "ghi_chu_du_lieu": [
+    "Đếm tay trên tệp gốc: 204/212 ca có điểm ≥ 0,5 ⇒ 0,962, trùng độ nhạy mô hình ghép 1 + 4 của Bảng 4. Không tính là đối chứng bộ máy."
+   ]
+  },
+  "rct_rapit": {
+   "khong_chay_duoc": "tệp công khai có 377 người và 62 cột ban đầu, không có biến kết cục nào",
+   "tep_goc": [
+    {
+     "ten": "RapIT_Track1_Clean.csv",
+     "byte": 173302,
+     "sha256": "26c4afaa84f7f5d9a8c9aaed1725b5f04e6f49e156a568d1fa138ed267adaa11",
+     "url": "https://zenodo.org/records/4342199/files/RapIT_Track1_Clean.csv?download=1"
+    },
+    {
+     "ten": "Track1_README_Clean.csv",
+     "byte": 8292,
+     "sha256": "409148515a49b43ddb46eebd036b5e51f30145645693e9d0ad2f6b3e555c2d41",
+     "url": "https://zenodo.org/records/4342199/files/Track1_README_Clean.csv?download=1"
+    }
+   ],
+   "ghi_chu_du_lieu": [
+    "Biến dừng ở tuyển chọn, từ chối và rút khỏi nghiên cứu; không có ngày khởi trị, tải lượng virus hay tình trạng ở tháng thứ 10."
+   ]
+  },
+  "chan_doan_dengue": {
+   "tep_goc": [
+    {
+     "ten": "Dengue_F1000.xlsx",
+     "byte": 37126,
+     "sha256": "73f5b9ad4f07986ba3f068c484c3845727f18d4cab4be701b22de140e3a7c987",
+     "url": "https://zenodo.org/records/7849891/files/Dengue_F1000.xlsx?download=1"
+    }
+   ],
+   "dan_xuat": {
+    "tep": "chan_doan_dengue.csv",
+    "sha256": "e5c018444016048624838a027d1cb2f05352efc37401a00b0c11cfc554fccb60",
+    "so_dong": 150,
+    "cot": {
+     "nang": "Sốt xuất huyết nặng — Severe_Dengue",
+     "hct": "Hct_Rise",
+     "co_truong_tran_dich": "Ascite_Efusion",
+     "tut_hatt_tu_the": "Postural SBPFall >10.33%",
+     "gan_to": "Hepatomegaly",
+     "li_bi": "Lethargy",
+     "non_keo_dai": "Severe Vomiting",
+     "dau_bung": "Severe Abdominal pain",
+     "xuat_huyet_niem_mac": "Mucosal Bleeding"
+    }
+   },
+   "ghi_chu_du_lieu": [
+    "README của tác giả có địa chỉ liên hệ cá nhân nên không chép vào git; tên cột đọc từ chính tệp dữ liệu."
+   ]
   }
  }
 }
