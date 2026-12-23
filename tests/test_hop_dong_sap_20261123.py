@@ -398,7 +398,7 @@ def _dac_ta(d: Path, *pt: dict) -> dict:
 _CHINH = {"id": "MT1", "vai": "chinh", "sap_muc": "§4", "mo_ta": "OR", "sap_neo": "Hồi quy logistic có điều kiện",
           "tham_so": {"outcome": "nhom_ca", "group": "nsaid_30", "covariates": ["tuoi"], "bo_ghep": "bo",
                       "bien_ghep": ["tuoi"], "kc_hieu_so": "newcombe", "bien_co_hiem": "firth_dk",
-                      "loc": "du_tieu_chuan == 1"}}
+                      "loc": "du_tieu_chuan == 1", "n_imputations": 20}}  # SAP mẫu §6 chốt gán đa trị m = 20
 
 
 def test_kiem_dac_ta_doc_hop_dong_va_chan_khi_hop_dong_lech(tmp_path):

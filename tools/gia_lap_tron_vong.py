@@ -2778,6 +2778,7 @@ class TronVong:
                         ts.get(k) for k in ("loai_dac_thu", "loai_bo_sung", "phan_tich_nhan_to", "bang_chung",
                                             "pls_sem")):
                     ts.setdefault("bien_co_hiem", bch_sap)
+        CS6.dien_bien_phu_tro_gan(ds, hd, CS6._bien_da_khai(self.out), CS6._nguon_gan_thu_dong(self.out, ds, hd))
         dt: Dict[str, Any] = {"nguon_sap": sap.name, "sha256_sap": CS6.sha256_tep(sap), "phan_tich": ds}
         if duoi_pytest_khoa_gia():
             dt["nguoi_duyet"] = f"STATISTICIAN:GIA-LAP-TKV:{self.hom_nay.isoformat()}:{CS6.dau_dac_ta(dt)}"
@@ -3972,10 +3973,27 @@ class TronVong:
         gt.update(self._gia_tri_kinh_te())
         gt.update(self._gia_tri_bootstrap())
         gt["cau_ton_hai"] = self._cau_ton_hai()
+        gt["kc_phu_khong_phan_tich"] = self._kc_phu_khong_phan_tich()
         if pc.get("group_1"):
             gt.update({"n1": pc["group_1"].get("n"), "n0": (pc.get("group_0") or {}).get("n"),
                        "su_kien1": pc["group_1"].get("events"), "su_kien0": (pc.get("group_0") or {}).get("events")})
         return gt
+
+    def _kc_phu_khong_phan_tich(self) -> str:
+        """Câu nêu từng kết cục phụ SAP §2 khai không phân tích và lý do (23/12/2026) — chép từ SAP đã khoá để bản thảo
+        không nói «báo cáo riêng» cho một kết cục đề tài không hề phân tích."""
+        import hop_dong_sap as HD  # noqa: PLC0415
+
+        hd, loi = HD.doc(self.out, self.study)
+        ra = []
+        for d in HD.dong_ket_cuc_phu(hd) if hd is not None and not loi else ():
+            if HD.KHONG_PHAN_TICH_RE.search(HD.bo_dau_d(d)):
+                ten, _, ly_do = d.split(":**", 1)[-1].partition("KHÔNG phân tích trong đề tài này:")
+                ly_do = re.split(r"\(PI chốt|\*\(", ly_do)[0]
+                ra.append(f"{ten.strip(' .*')}: {ly_do.strip(' .*')}")
+        if not ra:
+            return "Mọi kết cục phụ của kế hoạch phân tích có kết quả ở mục Kết quả"
+        return "Kết cục phụ không phân tích, kèm lý do đã chốt trước khi khoá dữ liệu — " + "; ".join(ra)
 
     def _gia_tri_dong_thuan(self, dt: Mapping[str, Any]) -> Dict[str, Any]:
         """06/12/2026 (M5): chỗ giữ lời văn của phân tích đồng thuận — n, số và % người có hiệu ngoài giới hạn, chệch tỷ

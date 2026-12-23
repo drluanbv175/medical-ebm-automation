@@ -4166,7 +4166,7 @@ def _ca_thuan_tap(sc: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, Any
                                             "{ctt_hr_tren})."),
         r"^conclusions?$|2.3 cau tom tat": ("Ở người từ 60 tuổi khám ngoại trú, dùng PPI kéo dài liên quan với nguy cơ "
                                             "tức thời gãy xương cao hơn trong thiết kế ca–thuần tập."),
-        r"khong chua ket cuc phu": "Kết cục phụ (gãy cổ xương đùi) chưa phân tích ở đợt này — báo cáo riêng",
+        r"khong chua ket cuc phu": "{kc_phu_khong_phan_tich}",
         r"mesh terms": ("Proton Pump Inhibitors; Fractures, Bone; Aged; Case-Cohort Studies; Proportional Hazards "
                          "Models")})
     hs["tra_loi_G7"] = list(tl.items())
@@ -5947,7 +5947,7 @@ def _ho_so_bien_the(kb, rct, coh, _ky_g2, _nhom_gioi, _sd_khong_ap_dung, _tra_lo
                                                    "(KTC 95% {hr_hieu_chinh_duoi}–{hr_hieu_chinh_tren})."),
                r"^conclusions?$|2.3 cau tom tat": ("Ở người từ 60 tuổi khám ngoại trú, dùng PPI kéo dài liên quan với "
                                                    "nguy cơ tức thời gãy xương cao hơn."),
-               r"khong chua ket cuc phu": "Kết cục phụ (gãy cổ xương đùi) chưa phân tích ở đợt này — báo cáo riêng"})
+               r"khong chua ket cuc phu": "{kc_phu_khong_phan_tich}"})
     hs["tra_loi_G7"] = list(tl.items())
     hs["phan_bien_G8"].update({"ten_bai": "PPI kéo dài và thời gian đến gãy xương",
                                "ly_do": ("Phân tích sống còn theo SAP, HR hiệu chỉnh {hr_hieu_chinh} (KTC 95% "
@@ -7940,8 +7940,7 @@ def _ho_so_sau_g6_tong_quan_o(hs: Dict[str, Any]) -> None:
                      "{rr_gop_duoi}–{rr_gop_tren}); I² {i2_pct}%."),
             ket_luan=("Các tổng quan hệ thống thống nhất rằng ở người đái tháo đường típ 2 không có suy tim lúc đầu, "
                       "SGLT2i giảm nhập viện vì suy tim khoảng một phần ba."),
-            ket_cuc_phu=("Kết cục phụ (tử vong tim mạch; biến cố thận) chưa tổng hợp ở đợt này — báo cáo riêng theo "
-                         "đề cương PROSPERO"),
+            ket_cuc_phu="{kc_phu_khong_phan_tich}",
             du_lieu_thieu="Tổng hợp ở cấp tổng quan và thử nghiệm — không có dữ liệu thiếu cấp cá nhân (khớp SAP §6)",
             giai_thich=("Một giả thuyết được nêu trong y văn là tác dụng lợi niệu thải natri và giảm tiền gánh; tổng "
                         "quan ô này không đánh giá cơ chế"),
@@ -8656,8 +8655,7 @@ def _ho_so_sau_g6_gop_mang_luoi(hs: Dict[str, Any]) -> None:
                      "{nma_dpp4i_tren}); I² {i2_pct}%, không nhất quán giữa thiết kế p {p_giua}."),
             ket_luan=("Ở người đái tháo đường típ 2 không có suy tim lúc đầu, SGLT2i giảm nhập viện vì suy tim nhiều "
                       "nhất trong ba nhóm thuốc; GLP-1 RA giảm ít hơn; DPP-4i chưa thấy khác giả dược."),
-            ket_cuc_phu=("Kết cục phụ (tử vong tim mạch; biến cố bất lợi nghiêm trọng) chưa gộp mạng lưới ở đợt này — "
-                         "báo cáo riêng theo đề cương PROSPERO"),
+            ket_cuc_phu="{kc_phu_khong_phan_tich}",
             du_lieu_thieu=("Gộp ở cấp thử nghiệm — thử nghiệm không báo log HR và sai số chuẩn được ghi lại, không gán "
                            "(khớp SAP §6)"),
             giai_thich="Không áp dụng — tổng quan không đánh giá cơ chế",
@@ -9844,8 +9842,7 @@ def _sccs(bc: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, Any]:  # no
         r"^conclusions?$|2.3 cau tom tat": ("Ở người từ 60 tuổi, 30 ngày đầu của một đợt NSAID liên quan với tỷ suất "
                                             "xuất huyết tiêu hoá trên cao hơn; cần cân nhắc chỉ định và bảo vệ dạ dày "
                                             "ngay từ đầu đợt dùng."),
-        r"khong chua ket cuc phu": ("Kết cục phụ (theo từng loại NSAID, khi dùng kèm thuốc chống đông) chưa phân tích "
-                                    "ở đợt này — báo cáo riêng theo SAP §2"),
+        r"khong chua ket cuc phu": "{kc_phu_khong_phan_tich}",
         r"diem manh khac": ("Mỗi ca tự làm chứng; ngày phơi nhiễm và ngày biến cố lấy từ hồ sơ ghi trước; kết quả kiểm "
                             "chéo độc lập bằng R"),
         r"mesh terms": ("Anti-Inflammatory Agents, Non-Steroidal; Gastrointestinal Hemorrhage; Aged; Research Design; "
@@ -10224,8 +10221,7 @@ def _ho_so_sinh_thai(goc: Dict[str, Any], vi: Callable[[str], str], ky_g2: Calla
         r"^conclusions?$|2.3 cau tom tat": ("Tỷ suất gãy xương ở người từ 60 tuổi theo khu vực tăng theo tỷ lệ dùng "
                                             "PPI kéo dài của xã/phường; kết luận ở mức khu vực, không suy ra nguy cơ "
                                             "của từng người."),
-        r"khong chua ket cuc phu": ("Kết cục phụ (tỷ suất gãy cổ xương đùi theo khu vực) chưa phân tích ở đợt này — "
-                                    "báo cáo riêng theo SAP §2"),
+        r"khong chua ket cuc phu": "{kc_phu_khong_phan_tich}",
         r"khong chay gan da tri": ("Không gán đa trị — phân tích chỉ gồm khu vực có đủ số liệu (khu vực đầy đủ), khu "
                                    "vực thiếu số liệu báo ở sơ đồ luồng, khớp SAP §6"),
         r"giai thich sinh hoc": ("PPI giảm hấp thu canxi; nghiên cứu này ở mức khu vực nên không đánh giá cơ chế ở "

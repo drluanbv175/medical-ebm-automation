@@ -1688,6 +1688,46 @@ def _nguon_gan_thu_dong(d: Path, ds: list, sap) -> dict[str, set[str]]:
     return {t.casefold(): {c.casefold() for c in ng if c in kh.nhanh} for t, ng in kh.nguon_cua.items()} if kh else {}
 
 
+def _goc_ket_cuc_phoi_nhiem(ds: list) -> dict[str, set[str]]:
+    """{outcome, group: tên biến (thường) của các phân tích chính}."""
+    return {k: {str(pt["tham_so"].get(k)).casefold() for pt in ds if isinstance(pt, dict) and pt.get("vai") == "chinh"
+                and isinstance(pt.get("tham_so"), dict) and pt["tham_so"].get(k)} for k in ("outcome", "group")}
+
+
+def _bien_gan_con_thieu(pt: dict, goc: dict[str, set[str]], neu: list[str] | None,
+                        thu_dong: dict[str, set[str]] | None = None) -> tuple[list[str], list[str]]:
+    """(biến SAP §6 nêu mà mô hình phân tích của `pt` chưa có, phần trong đó phải khai ở `bien_phu_tro_gan`)."""
+    ts = pt["tham_so"]
+    n = (ts.get("cau_hinh") if isinstance(ts.get("cau_hinh"), dict) else {}) if ts.get("loai_bo_sung") else ts
+    co = {str(x).casefold() for x in [n.get("outcome"), n.get("group"), n.get("x"), n.get("z"),
+                                      *(n.get("covariates") or [])] if x}
+    co |= {c for b in list(co) for c in (thu_dong or {}).get(b, ())}
+    can = [x for x in neu or [] if x not in co]
+    thay = {x for k, cu in goc.items() if n.get(k) and str(n[k]).casefold() not in cu for x in cu} if pt.get(
+        "vai") == "do_nhay" else set()
+    hang = _bien_hang_theo_loc(ts.get("loc"))
+    return can, [x for x in can if x not in thay and x not in hang]
+
+
+def dien_bien_phu_tro_gan(ds: list, sap, bien_da_khai: set[str],
+                          thu_dong: dict[str, set[str]] | None = None) -> list[str]:
+    """Điền `bien_phu_tro_gan` cho mỗi phân tích so sánh có gán đa trị mà còn để trống: đúng các biến SAP §6 nêu mà mô
+    hình phân tích chưa có (23/12/2026 — kết cục phụ và phân tích thô vẫn gán bằng mô hình SAP đã khoá). Trả mã phân
+    tích đã điền. Dùng khi soạn đặc tả; `kiem_bien_gan_sap` vẫn kiểm lại."""
+    neu, goc, ra = bien_gan_sap(sap, bien_da_khai), _goc_ket_cuc_phoi_nhiem(ds), []
+    for pt in ds:
+        ts = pt.get("tham_so") if isinstance(pt, dict) else None
+        if not isinstance(ts, dict) or ts.get("loai_bo_sung") or ts.get("loai_dac_thu") or not ts.get("outcome"):
+            continue
+        m = ts.get("n_imputations")
+        if isinstance(m, bool) or not isinstance(m, int) or m <= 0 or ts.get("bien_phu_tro_gan"):
+            continue
+        if phai_khai := _bien_gan_con_thieu(pt, goc, neu, thu_dong)[1]:
+            ts["bien_phu_tro_gan"] = phai_khai
+            ra.append(str(pt.get("id")))
+    return ra
+
+
 def kiem_bien_gan_sap(ds: list, sap, bien_da_khai: set[str], thu_dong: dict[str, set[str]] | None = None) -> list[str]:
     """Lỗi đặc tả ↔ biến của mô hình GÁN đa trị SAP §6 (22/12/2026 — BTM: SAP đưa `vao_truoc_0107` vào mô hình gán nhưng
     bộ máy chỉ gán bằng biến của mô hình phân tích). Phân tích khai gán đa trị phải khai `bien_phu_tro_gan` = đúng các
@@ -1698,8 +1738,7 @@ def kiem_bien_gan_sap(ds: list, sap, bien_da_khai: set[str], thu_dong: dict[str,
     tin cho mô hình gán ⇒ cũng không đòi khai. `thu_dong` (`_nguon_gan_thu_dong`): cột nguồn mà bộ máy đã gán khi biến
     phái sinh của nó ở trong mô hình."""
     neu = bien_gan_sap(sap, bien_da_khai)
-    goc = {k: {str(pt["tham_so"].get(k)).casefold() for pt in ds if isinstance(pt, dict) and pt.get("vai") == "chinh"
-               and isinstance(pt.get("tham_so"), dict) and pt["tham_so"].get(k)} for k in ("outcome", "group")}
+    goc = _goc_ket_cuc_phoi_nhiem(ds)
     loi: list[str] = []
     for pt in ds:
         ts = pt.get("tham_so") if isinstance(pt, dict) else None
@@ -1712,15 +1751,8 @@ def kiem_bien_gan_sap(ds: list, sap, bien_da_khai: set[str], thu_dong: dict[str,
             if khai:
                 loi.append(f"{pt.get('id')}: khai bien_phu_tro_gan nhưng không khai số bộ gán đa trị")
             continue
-        n = ch if ts.get("loai_bo_sung") else ts
-        co = {str(x).casefold() for x in [n.get("outcome"), n.get("group"), n.get("x"), n.get("z"),
-                                          *(n.get("covariates") or [])] if x}
-        co |= {c for b in list(co) for c in (thu_dong or {}).get(b, ())}
-        can = [x for x in neu or [] if x not in co]
-        thay = {x for k, cu in goc.items() if n.get(k) and str(n[k]).casefold() not in cu for x in cu} if pt.get(
-            "vai") == "do_nhay" else set()
-        hang = _bien_hang_theo_loc(ts.get("loc"))
-        if thieu := [x for x in can if x not in khai and x not in thay and x not in hang]:
+        can, phai_khai = _bien_gan_con_thieu(pt, goc, neu, thu_dong)
+        if thieu := [x for x in phai_khai if x not in khai]:
             loi.append(f"{pt.get('id')}: SAP §6 đưa {', '.join(f'`{x}`' for x in thieu)} vào mô hình gán đa trị nhưng "
                        + ("phân tích này chưa nhận biến phụ trợ — không chạy với mô hình gán khác SAP"
                           if ts.get("loai_bo_sung") else "đặc tả chưa khai ở bien_phu_tro_gan — lệch SAP"))

@@ -1,0 +1,149 @@
+{
+ "ghi_chu": "23/12/2026 — SAP hứa gì thì G6 tính đúng cái đó: kết cục phụ có biến và phân tích, hiệp biến §5, thước đo của estimand, gán đa trị là kết quả chính khi SAP chốt.",
+ "dot_bien": [
+  {
+   "ma": "SK-MT15-THIEU",
+   "chot": "[SAP khớp đặc tả G6 23/12] kết cục phụ không có biến mà ma trận vẫn đạt",
+   "tep": "tools/ma_tran_muc_tieu_bien.py",
+   "cu": "    vd += _mt15(dong, meta, thiet_ke)  # MT-15",
+   "moi": "    vd += []  # MT-15",
+   "test": "tests/test_sap_khop_dac_ta_g6_20261223.py::test_mt15_di_qua_cua_kiem_ma_tran"
+  },
+  {
+   "ma": "SK-MT15-BIEN-LA",
+   "chot": "[SAP khớp đặc tả G6 23/12] PI khai biến không có trong ma trận",
+   "tep": "tools/ma_tran_muc_tieu_bien.py",
+   "cu": "    if la:\n        return [_van_de(\"MT-15\", \"loi\", f\"gate_params.G3",
+   "moi": "    if False:\n        return [_van_de(\"MT-15\", \"loi\", f\"gate_params.G3",
+   "test": "tests/test_sap_khop_dac_ta_g6_20261223.py::test_mt15_pi_khai_bien_khong_co_trong_ma_tran_la_loi"
+  },
+  {
+   "ma": "SK-MT15-MUC",
+   "chot": "[SAP khớp đặc tả G6 23/12] kết cục phụ thiếu biến chỉ còn là cảnh báo",
+   "tep": "tools/ma_tran_muc_tieu_bien.py",
+   "cu": "    return [_van_de(\"MT-15\", \"loi\", f\"kết cục phụ G1 chưa có biến",
+   "moi": "    return [_van_de(\"MT-15\", \"canh_bao\", f\"kết cục phụ G1 chưa có biến",
+   "test": "tests/test_sap_khop_dac_ta_g6_20261223.py::test_mt15_ket_cuc_phu_khong_co_bien_la_loi_co_bien_hoac_ly_do_thi_dat"
+  },
+  {
+   "ma": "SK-MT15-GHEP-CHINH",
+   "chot": "[SAP khớp đặc tả G6 23/12] biến kết cục chính ghép nhầm vào kết cục phụ",
+   "tep": "tools/ma_tran_muc_tieu_bien.py",
+   "cu": "            diem = [d if d >= 3 else 0.0 for d in diem]",
+   "moi": "            pass",
+   "test": "tests/test_sap_khop_dac_ta_g6_20261223.py::test_bien_ket_cuc_chinh_lap_o_vai_khac_khong_ghep_nham_ket_cuc_phu"
+  },
+  {
+   "ma": "SK-SAP2-PHU",
+   "chot": "[SAP khớp đặc tả G6 23/12] SAP §2 chép tên kết cục phụ mà không gọi biến",
+   "tep": "tools/run_g4_auto.py",
+   "cu": "    return f\"{ten}\" + (f\" — biến {', '.join(thieu)}\" if thieu else \"\")",
+   "moi": "    return f\"{ten}\" + \"\"",
+   "test": "tests/test_sap_khop_dac_ta_g6_20261223.py::test_dong_ket_cuc_phu_cua_sap_goi_bien_va_cach_phan_tich"
+  },
+  {
+   "ma": "SK-SAP12-PEVENT",
+   "chot": "[SAP khớp đặc tả G6 23/12] SAP §12 in p_event của công thức khác",
+   "tep": "tools/run_g4_auto.py",
+   "cu": "not (khoa == \"p_event\" and effect_type != \"HR\")",
+   "moi": "True",
+   "test": "tests/test_sap_khop_dac_ta_g6_20261223.py::test_muc_12_chi_in_p_event_khi_co_mau_theo_log_rank"
+  },
+  {
+   "ma": "SK-AUTO11-PHU",
+   "chot": "[SAP khớp đặc tả G6 23/12] kết cục phụ chỉ có tên mà G4 vẫn xanh",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "    if phu_mo:\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_sap_khop_dac_ta_g6_20261223.py::test_auto11_ket_cuc_phu_chi_co_ten_thi_phai_xem_lai"
+  },
+  {
+   "ma": "SK-AUTO15-THUOC-DO",
+   "chot": "[SAP khớp đặc tả G6 23/12] thước đo estimand khác thước đo mô hình",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "                if do_est and do_pp and do_est[0] not in do_pp:",
+   "moi": "                if False:",
+   "test": "tests/test_sap_khop_dac_ta_g6_20261223.py::test_auto15_thuoc_do_estimand_phai_cung_thuoc_do_mo_hinh"
+  },
+  {
+   "ma": "SK-THUOC-DO-OR",
+   "chot": "[SAP khớp đặc tả G6 23/12] liên từ «or» đọc thành tỷ số chênh",
+   "tep": "tools/hop_dong_sap.py",
+   "cu": "rf\"(?<![A-Za-z])(?:{viet_tat})(?![A-Za-z])\", s)",
+   "moi": "rf\"(?<![A-Za-z])(?:{viet_tat})(?![A-Za-z])\", s, re.I)",
+   "test": "tests/test_sap_khop_dac_ta_g6_20261223.py::test_doc_thuoc_do_hieu_ung"
+  },
+  {
+   "ma": "SK-G6-PHU-GOI",
+   "chot": "[SAP khớp đặc tả G6 23/12] cửa kiểm đặc tả không hỏi kết cục phụ",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "        loi += HD.kiem_ket_cuc_phu_sap(ds, hd_so, _bien_da_khai(d))",
+   "moi": "        loi += []",
+   "test": "tests/test_sap_khop_dac_ta_g6_20261223.py::test_kiem_dac_ta_chan_ca_hai_loai_lech"
+  },
+  {
+   "ma": "SK-G6-HIEP-BIEN-GOI",
+   "chot": "[SAP khớp đặc tả G6 23/12] cửa kiểm đặc tả không hỏi hiệp biến",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "        loi += loi_hb\n",
+   "moi": "        loi += []\n",
+   "test": "tests/test_sap_khop_dac_ta_g6_20261223.py::test_kiem_dac_ta_chan_ca_hai_loai_lech"
+  },
+  {
+   "ma": "SK-G6-PHU-HIEP-BIEN",
+   "chot": "[SAP khớp đặc tả G6 23/12] biến chỉ làm hiệp biến được coi là đã phân tích",
+   "tep": "tools/hop_dong_sap.py",
+   "cu": "                                       | _KHOA_HIEP_BIEN)",
+   "moi": "                                       )",
+   "test": "tests/test_sap_khop_dac_ta_g6_20261223.py::test_ket_cuc_phu_sap_hua_thi_dac_ta_phai_tinh"
+  },
+  {
+   "ma": "SK-G6-PHU-BANG1",
+   "chot": "[SAP khớp đặc tả G6 23/12] biến ở Bảng 1 chia nhóm được coi là đã phân tích",
+   "tep": "tools/hop_dong_sap.py",
+   "cu": "(frozenset() if co_nhom else {\"vars\"})",
+   "moi": "{\"vars\"}",
+   "test": "tests/test_sap_khop_dac_ta_g6_20261223.py::test_ket_cuc_phu_sap_hua_thi_dac_ta_phai_tinh"
+  },
+  {
+   "ma": "SK-G6-HIEP-BIEN",
+   "chot": "[SAP khớp đặc tả G6 23/12] mô hình chính thiếu hiệp biến SAP §5",
+   "tep": "tools/hop_dong_sap.py",
+   "cu": "    thieu = [b for b in dinh if b.lower() not in co]",
+   "moi": "    thieu = []",
+   "test": "tests/test_sap_khop_dac_ta_g6_20261223.py::test_hiep_bien_sap_da_khoa_thieu_o_mo_hinh_chinh_la_loi_thua_la_canh_bao"
+  },
+  {
+   "ma": "SK-G6-MI-CHINH",
+   "chot": "[SAP khớp đặc tả G6 23/12] SAP chốt gán đa trị mà đặc tả để trống số bộ gán",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "            if (pt.get(\"vai\") == \"chinh\" and dlt.get(\"phan_tich_chinh\") == \"mi\" and ts.get(\"outcome\")",
+   "moi": "            if (False and dlt.get(\"phan_tich_chinh\") == \"mi\" and ts.get(\"outcome\")",
+   "test": "tests/test_sap_khop_dac_ta_g6_20261223.py::test_sap_chot_gan_da_tri_thi_phan_tich_chinh_phai_khai_so_bo_gan"
+  },
+  {
+   "ma": "SK-G7-MI-KHONG-THIEU",
+   "chot": "[SAP khớp đặc tả G6 23/12] gán đa trị bỏ qua vì lý do khác mà ca đầy đủ đứng thay",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "mi.get(\"khong_co_o_thieu\") is True",
+   "moi": "bool(mi.get(\"skipped\"))",
+   "test": "tests/test_sap_khop_dac_ta_g6_20261223.py::test_ban_thao_khong_co_o_thieu_thi_mo_hinh_tren_moi_quan_sat_la_ket_qua_chinh"
+  },
+  {
+   "ma": "SK-G6-MI-CO-MAY-DOC",
+   "chot": "[SAP khớp đặc tả G6 23/12] mất cờ máy đọc «không có ô thiếu»",
+   "tep": "tools/run_stats_analysis.py",
+   "cu": "\"skipped\": True, \"khong_co_o_thieu\": True,",
+   "moi": "\"skipped\": True,",
+   "test": "tests/test_sap_khop_dac_ta_g6_20261223.py::test_gan_da_tri_khong_co_o_thieu_mang_co_may_doc"
+  },
+  {
+   "ma": "SK-GL-KET-CUC-PHU",
+   "chot": "[SAP khớp đặc tả G6 23/12] phân tích kết cục phụ của giả lập bỏ hiệp biến",
+   "tep": "tools/gia_lap_tron_vong.py",
+   "cu": "(\"group\", \"covariates\", \"hiep_bien_phan_loai\", \"cot_cum\", \"loc\", \"n_imputations\")",
+   "moi": "(\"group\", \"hiep_bien_phan_loai\", \"cot_cum\", \"loc\", \"n_imputations\")",
+   "test": "tests/test_sap_khop_dac_ta_g6_20261223.py::test_gia_lap_soan_phan_tich_cho_ket_cuc_phu_theo_phep_so_sanh_chinh"
+  }
+ ]
+}

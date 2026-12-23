@@ -1366,8 +1366,7 @@ _TRA_LOI_G7_THUAN_TAP: List[Tuple[str, str]] = [
      "({pct1}% so với {pct0}%)."),
     (r"^conclusions?$|2.3 cau tom tat", "Ở người từ 60 tuổi khám ngoại trú, dùng PPI kéo dài liên quan với nguy cơ gãy "
      "xương cao hơn khoảng một phần ba; hiệu số tuyệt đối nhỏ. Cần rà chỉ định khi kê PPI kéo dài."),
-    (r"khong chua ket cuc phu", "Kết cục phụ (gãy cổ xương đùi; thời gian đến gãy xương đầu tiên) chưa phân tích ở đợt "
-     "này — báo cáo riêng theo SAP §2"),
+    (r"khong chua ket cuc phu", "{kc_phu_khong_phan_tich}"),
     (r"khong chay gan da tri", "Không có dữ liệu thiếu ở 5 biến phân tích nên không gán đa trị; phân tích ca đầy đủ "
      "là phân tích chính (khớp SAP §6)"),
     (r"dien sau khi co section iii|tom tat phat hien chinh", "{muc_2}"),
@@ -1396,7 +1395,7 @@ _PHAN_BIEN_THUAN_TAP: Dict[str, Any] = {
         ("Từ khoá (trang đầu)", "Dòng từ khoá do máy tách từng chữ của tiêu đề — thay bằng thuật ngữ MeSH"),
         ("Phương pháp — phơi nhiễm", "Mô tả cách xác định dùng PPI liên tục ≥ 12 tháng từ đơn cấp phát (STROBE "
                                      "mục 7)"),
-        ("Kết quả — kết cục phụ", "Hai kết cục phụ SAP §2 chưa phân tích; ghi rõ là báo cáo riêng"),
+        ("Kết quả — kết cục phụ", "Đưa lý do không phân tích kết cục phụ vào mục Hạn chế"),
         ("Độ nhạy SAP §9", "Mục định nghĩa thay thế ở SAP §9 chưa khai cụ thể — cần SAP sửa đổi hoặc ghi lý do"),
     ],
     "cau_hoi": ["Tỷ lệ mất theo dõi trước 3 năm là bao nhiêu và có khác giữa hai nhóm không?",

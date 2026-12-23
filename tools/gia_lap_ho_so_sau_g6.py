@@ -137,8 +137,7 @@ def ho_so_sau_g6() -> Dict[str, Dict[str, Any]]:  # noqa: PLR0915 — dữ liệ
                      "{rd_phan_tram} điểm phần trăm, NNT khoảng {nnh}."),
             ket_luan=("Ở người tăng huyết áp điều trị ngoại trú, tin nhắn nhắc uống thuốc làm tăng tỷ lệ kiểm soát "
                       "huyết áp sau 6 tháng so với chăm sóc thường quy."),
-            ket_cuc_phu=("Kết cục phụ (huyết áp tâm thu trung bình tháng 6; tuân thủ tự khai) chưa phân tích ở đợt này "
-                         "— báo cáo riêng theo SAP §2"),
+            ket_cuc_phu="{kc_phu_khong_phan_tich}",
             du_lieu_thieu=("Không có dữ liệu thiếu ở các biến phân tích nên không gán đa trị; phân tích ca đầy đủ là "
                            "phân tích chính (khớp SAP §6)"),
             giai_thich=("Cơ chế giả định là tin nhắn giảm quên liều, tăng tuân thủ dùng thuốc hạ áp; nghiên cứu này "
@@ -155,7 +154,7 @@ def ho_so_sau_g6() -> Dict[str, Dict[str, Any]]:  # noqa: PLR0915 — dữ liệ
             ("Từ khoá (trang đầu)", "Dòng từ khoá do máy tách từng chữ của tiêu đề — thay bằng thuật ngữ MeSH"),
             ("Phương pháp — ngẫu nhiên hoá", "Nêu người tạo và người giữ danh sách ngẫu nhiên (CONSORT 2025 mục "
                                              "10–11)"),
-            ("Kết quả — kết cục phụ", "Hai kết cục phụ SAP §2 chưa phân tích; ghi rõ là báo cáo riêng"),
+            ("Kết quả — kết cục phụ", "Nêu rõ kết cục phụ là thăm dò, không điều chỉnh đa kiểm định"),
             ("Độ nhạy SAP §9", "Mục định nghĩa thay thế ở SAP §9 chưa khai cụ thể — cần SAP sửa đổi hoặc ghi lý do"),
         ],
         cau_hoi=["Bao nhiêu người mất theo dõi trước tháng 6 ở mỗi nhánh và đã xử lý thế nào?",
@@ -326,8 +325,7 @@ def ho_so_sau_g6() -> Dict[str, Dict[str, Any]]:  # noqa: PLR0915 — dữ liệ
                      "{or_hieu_chinh_duoi}–{or_hieu_chinh_tren})."),
             ket_luan=("Ở người từ 60 tuổi, dùng NSAID trong 30 ngày trước liên quan với odds xuất huyết tiêu hoá trên "
                       "cao hơn; cần cân nhắc chỉ định và bảo vệ dạ dày."),
-            ket_cuc_phu=("Kết cục phụ (mức độ nặng của xuất huyết) chưa phân tích ở đợt này — báo cáo riêng theo SAP "
-                         "§2"),
+            ket_cuc_phu="{kc_phu_khong_phan_tich}",
             du_lieu_thieu=("Không có dữ liệu thiếu ở các biến phân tích nên không gán đa trị; phân tích ca đầy đủ là "
                            "phân tích chính (khớp SAP §6)"),
             giai_thich=("Một giả thuyết được nêu trong y văn là NSAID ức chế prostaglandin bảo vệ niêm mạc dạ dày; "
@@ -411,7 +409,7 @@ def ho_so_sau_g6() -> Dict[str, Dict[str, Any]]:  # noqa: PLR0915 — dữ liệ
                      "nhạy {do_nhay} và độ đặc hiệu {do_dac_hieu}."),
             ket_luan=("Ở người gan nhiễm mỡ liên quan chuyển hoá điều trị ngoại trú, FIB-4 tại ngưỡng 2,67 có độ nhạy "
                       "thấp, không đủ để loại trừ xơ hoá tiến triển."),
-            ket_cuc_phu="Độ chính xác tại ngưỡng 1,3 chưa phân tích ở đợt này — báo cáo riêng theo SAP §5",
+            ket_cuc_phu="{kc_phu_khong_phan_tich}",
             du_lieu_thieu=("Không có dữ liệu thiếu ở chỉ số và chuẩn tham chiếu nên không gán đa trị (khớp SAP §6)"),
             giai_thich="Không áp dụng — nghiên cứu độ chính xác chẩn đoán, không đánh giá cơ chế",
             diem_manh="Chuẩn tham chiếu đo trên mọi người tham gia; kiểm chéo độc lập bằng SPSS và R",
@@ -614,8 +612,7 @@ def ho_so_sau_g6() -> Dict[str, Dict[str, Any]]:  # noqa: PLR0915 — dữ liệ
                      "{rr_gop_tren}); I² {i2_pct}%."),
             ket_luan=("Ở người đái tháo đường típ 2 không có suy tim lúc đầu, SGLT2i giảm nhập viện vì suy tim khoảng "
                       "một phần ba."),
-            ket_cuc_phu=("Kết cục phụ (tử vong tim mạch; biến cố thận) chưa gộp ở đợt này — báo cáo riêng theo "
-                         "đề cương PROSPERO"),
+            ket_cuc_phu="{kc_phu_khong_phan_tich}",
             du_lieu_thieu="Gộp ở cấp nghiên cứu — không có dữ liệu thiếu cấp cá nhân (khớp SAP §6)",
             giai_thich=("Một giả thuyết được nêu trong y văn là tác dụng lợi niệu thải natri và giảm tiền gánh; tổng "
                         "quan này không đánh giá cơ chế"),

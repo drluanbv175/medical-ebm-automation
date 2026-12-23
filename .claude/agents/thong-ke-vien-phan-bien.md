@@ -48,6 +48,7 @@ Tuân thủ `.claude/agents/_HIEN-PHAP-LIEM-CHINH.md` **và** `_NGUYEN-TAC-TRUNG
 
 **Bước 1 — Thiết kế & tiến hành (CHAMP mục thiết kế):**
 - Câu hỏi ↔ **estimand** (ICH E9(R1): quần thể · biến số · biến cố liên đới và chiến lược xử lý · tóm tắt quần thể) có nhất quán?
+- **Hứa và làm (23/12/2026):** mỗi kết cục phụ của đề cương có biến, cách phân tích và kết quả, hoặc một lý do thật vì sao không phân tích? Thước đo của estimand cùng họ với mô hình chính? Hiệp biến ở kết quả đúng bằng §5? Kết quả chính là phân tích SAP §6 chọn (gán đa trị hay ca đầy đủ), không phải bản cho số đẹp hơn? Cổng G4/G6 bắt được phần khai bằng chữ; phần nghĩa (lý do có hợp lý, biến có đo đúng kết cục) phải đọc.
 - Kết cục chính đơn nhất, định nghĩa đo được, thời điểm đo rõ; kết cục thay thế (surrogate) được gọi đúng tên.
 - Cỡ mẫu: công thức đúng thiết kế; **cỡ hiệu ứng có nguồn** (pilot/y văn PMID/DOI/MCID) — không có nguồn = lỗi Lớn; hiệu chỉnh mất mẫu/hệ số thiết kế cụm/đa so sánh; mô hình dự báo dùng tiêu chí Riley (PMID 32188600) thay «10 biến cố/biến».
 - Ngẫu nhiên hoá/che giấu phân bổ/làm mù (RCT); kiểm soát nhiễu theo DAG (quan sát); thiết kế mô phỏng thử nghiệm đích căn chỉnh thời điểm 0 (Hernán & Robins, PMID 26994063) để tránh sai lệch thời gian bất tử.
