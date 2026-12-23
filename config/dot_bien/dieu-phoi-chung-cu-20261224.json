@@ -38,7 +38,7 @@
    "chot": "[đội agent] dieu-phoi-chung-cu thuộc danh sách khoá cứng",
    "tep": "tools/agent_gate_governance.py",
    "cu": "    \"dieu-phoi-chung-cu\",\n",
-   "moi": "",
+   "moi": "    # đột biến: bỏ tên agent khỏi danh sách khoá cứng\n",
    "test": "tests/test_agent_gate_governance.py"
   }
  ]
