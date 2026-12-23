@@ -65,7 +65,7 @@ Mỗi lần Bash chạy MỘT lệnh, theo đúng thứ tự; lệnh sau đượ
    ghi «chưa làm», không giao. Đọc được trang gốc qua làn hợp lệ thì nạp bằng `dieu_phoi_chung_cu.py them-nguon`, ghi rõ vì sao được phép đọc.
 3. `dieu_phoi_chung_cu.py cho-giao`: lệnh in tên agent và lời giao. Gọi ĐÚNG agent đó bằng công cụ Agent, chép NGUYÊN lời giao, không thêm ý của bạn. Tối đa ba agent
    cùng lúc; máy không in thêm khi đủ ba hoặc hết trần token của tuần.
-4. Agent xong thì `dieu_phoi_chung_cu.py ghi-ket-qua --viec <mã> --token <số>`. Số token lấy từ thông báo kết thúc của agent; không có số thì ghi `--token khong-do-duoc`, không
+4. Agent xong thì `dieu_phoi_chung_cu.py ghi-ket-qua --viec <mã> --token <số>`. Số token chép nguyên từ thông báo kết thúc của agent (số cộng dồn, máy tự trừ phần đã ghi; giao lần sửa cho agent khác thì thêm `--agent-moi`); không có số thì ghi `--token khong-do-duoc`, không
    đoán. Cổng máy báo lỗi thì gửi lại cho CHÍNH agent đó bằng lời giao vừa in. Quá hai lần sửa, máy bỏ việc và ghi lý do. Bạn không tự sửa tệp kết quả.
 5. Lặp bước 3 và 4 tới khi máy in «Tiếp theo: lap-kiem».
 6. `dieu_phoi_chung_cu.py lap-kiem`, rồi gọi MỘT agent `tham-dinh-dau-ra` ngữ cảnh mới với lời giao vừa in. Không nói cho agent đó biết câu nào cài sẵn, không mở tệp đáp án.
