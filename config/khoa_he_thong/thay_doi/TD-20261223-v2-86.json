@@ -1,0 +1,23 @@
+{
+ "ma": "TD-20261223-v2-86",
+ "phien_ban": 2,
+ "luc": "2026-12-23T23:16:00Z",
+ "ly_do": "Phụ lục nhắc ở mục Phương pháp của bản thảo ghi rõ là của đề cương, ở mọi thiết kế; kịch bản tổng quan phạm vi khoá được G7 đến G10",
+ "tep": [
+  "tools/run_g7_auto.py",
+  "tools/quet_dien_sai_kieu.py",
+  "tests/test_bai_dinh_tinh_gop_chan_doan_nhu_phan_bien_20261224.py",
+  "config/dot_bien/bai-dinh-tinh-gop-chan-doan-20261224.json"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "a0bd2e27abf48ea6ea200c52a77f223b65382205"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

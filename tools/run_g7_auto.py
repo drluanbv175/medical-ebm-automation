@@ -8660,13 +8660,17 @@ _CO_BAN_DINH_TINH_G7 = (("central_phenomenon", "Hiện tượng trung tâm"), ("
                         ("saturation_criterion", "Tiêu chí bão hoà"), ("phan_tich", "Phân tích dữ liệu định tính"))
 
 
-_PHU_LUC_DE_CUONG = re.compile(r"\b(Phụ lục [A-Z0-9]{1,2}|(?:ở|trong) phụ lục)\b(?! (?:của|số))")
-
-
 def _phu_luc_de_cuong_g7(cau: str) -> str:
     """Lời khai ở G1 dẫn «Phụ lục C» của ĐỀ CƯƠNG; chép sang bài báo mà không nói rõ thì người đọc tìm một phụ lục bài
     không có (24/12/2026)."""
-    return _PHU_LUC_DE_CUONG.sub(r"\1 của đề cương", cau)
+    return QDSK.NHAC_PHU_LUC.sub(r"\g<0> của đề cương", cau)
+
+
+def _phu_luc_phuong_phap_g7(van: str) -> str:
+    """Mục Phương pháp chép lời khai G1 từ nhiều chỗ (biểu mẫu trích dữ liệu, cách đo kết cục, quy trình phỏng vấn…); mọi
+    phụ lục nhắc ở đó là của ĐỀ CƯƠNG. Tổng quan phạm vi từng in «ở Phụ lục D» mà bài không có phụ lục đó."""
+    dau, cuoi = van.find("\n## II. PHƯƠNG PHÁP"), van.find("\n## III. KẾT QUẢ")
+    return van if not 0 <= dau < cuoi else van[:dau] + _phu_luc_de_cuong_g7(van[dau:cuoi]) + van[cuoi:]
 
 
 def _trich_loi_g7(tep: Path, thu_muc_ban: Path, chu_de: list) -> dict:
@@ -8903,7 +8907,7 @@ def khoi_dinh_tinh_g7(out_dir: Path, meta: dict, nguon: dict) -> dict:
     pp += [_dong_khai(nhan, _gia_tri_chot(nguon.get(k)), nhan.lower()) for k, nhan in _CO_BAN_DINH_TINH_G7
            if _gia_tri_chot(nguon.get(k))]
     pp += [_dong_khai(nhan, _gia_tri_chot(nguon.get(k)), viec) for k, nhan, viec, _c in HH.KHOA_QUY_TRINH_DINH_TINH]
-    ra["phuong_phap_3"] += [_phu_luc_de_cuong_g7(d) for d in pp] + [""]
+    ra["phuong_phap_3"] += pp + [""]
     kq = _ket_qua_dinh_tinh_hon_hop(out_dir) if HH.khoi(meta) else _ket_qua_dinh_tinh_de_tai(out_dir)
     dong = ["**Người tham gia, chủ đề và trích lời minh hoạ (định tính):**  "]
     che = _tuyen_chon_dinh_tinh_da_che_g7(out_dir, kq) if "so_moi" in kq else ""
@@ -11144,7 +11148,7 @@ def generate_manuscript(
         "---",
     ]
 
-    return "\n".join(lines)
+    return _phu_luc_phuong_phap_g7("\n".join(lines))
 
 
 # ════════════════════════════════════════════════════════════════════════════
