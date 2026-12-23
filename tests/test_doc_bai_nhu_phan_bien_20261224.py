@@ -154,6 +154,14 @@ def test_ban_nop_khong_doi_khoang_tu_phan_vi_thanh_trich_dan():
     assert "[1] Tài liệu số 3." in van and len(khong_dan) == 4
 
 
+def test_khoang_so_trung_so_tai_lieu_dang_dan_van_giu_nguyen():
+    """Khoảng 1–3 trùng đúng ba số tài liệu bài có dẫn: chỉ ngữ cảnh ô bảng cho biết đó là khoảng tứ phân vị."""
+    van, _ = BN._danh_so_lai("## III. KẾT QUẢ\n\n| Biến | Trung vị [TPV] |\n|---|---|\n| Số ngày | 2 [1–3] |\n\n"
+                             "## IV. BÀN LUẬN\n\nPhù hợp nghiên cứu trước [3], [2] và [1].\n\n"
+                             "## TÀI LIỆU THAM KHẢO\n\n[1] Tài liệu A.\n[2] Tài liệu B.\n[3] Tài liệu C.\n")
+    assert "| Số ngày | 2 [1–3] |" in van and "nghiên cứu trước [1], [2] và [3]" in van
+
+
 def test_cac_bo_doc_trich_dan_khac_cung_bo_qua_khoang_gia_tri():
     van, _ = BC.doi_so_trich_dan("| Số ngày | 6 [5–7] | thấy ở [5] |", {"5": 1, "6": 2, "7": 3})
     assert van == "| Số ngày | 6 [5–7] | thấy ở [1] |"

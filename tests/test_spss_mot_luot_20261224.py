@@ -86,11 +86,11 @@ def test_ban_dong_vai_khong_phai_spss_thi_khong_xep_hang(khoa_rieng, tmp_path, m
     """Phép thử thay SPSS bằng một tệp giả từng chờ khoá của lượt SPSS thật đang chạy rồi báo đỏ vì quá giờ."""
     monkeypatch.setenv("EBM_SPSS_PYTHON", str(tmp_path / "khong-co"))
     monkeypatch.setattr(C, "_chay_lenh", lambda lenh, **k: (0, lenh[1], ""))
-    with C.mot_luot_spss() as dau:
+    that = C.mot_luot_spss
+    monkeypatch.setattr(C, "mot_luot_spss", lambda: that(cho_toi_da=0.2))  # xếp hàng nhầm thì đỏ ngay, không treo
+    with that() as dau:
         assert dau is True
-        t0 = time.monotonic()
         assert C.chay_spss(Path(sys.executable), [], thu_muc=tmp_path) == (0, "-I", "")
-        assert time.monotonic() - t0 < 1
 
 
 def _goi_spss_ngoai_cua(nguon: str) -> list[int]:

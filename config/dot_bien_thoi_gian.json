@@ -224,6 +224,7 @@
   "tests/test_doc_bai_nhu_phan_bien_20261224.py::test_ghep_cap_ca_the_khong_kiem_dinh_va_phoi_nhiem_nhieu_muc_khong_dem": 4.0,
   "tests/test_doc_bai_nhu_phan_bien_20261224.py::test_hinh_cot_cua_benh_chung_la_ty_le_phoi_nhiem": 6.0,
   "tests/test_doc_bai_nhu_phan_bien_20261224.py::test_ket_qua_va_han_che_noi_ro_do_nhay_khac_phia": 4.0,
+  "tests/test_doc_bai_nhu_phan_bien_20261224.py::test_khoang_so_trung_so_tai_lieu_dang_dan_van_giu_nguyen": 5.0,
   "tests/test_doc_bai_nhu_phan_bien_20261224.py::test_luot_g6_that_ghi_khoi_theo_benh_va_ban_thao_dung_khoi_do": 8.0,
   "tests/test_doc_bai_nhu_phan_bien_20261224.py::test_phan_biet_khoang_gia_tri_voi_so_trich_dan": 4.0,
   "tests/test_doc_bai_nhu_phan_bien_20261224.py::test_phuong_phap_uu_tien_phien_ban_thuc_chay": 4.0,
