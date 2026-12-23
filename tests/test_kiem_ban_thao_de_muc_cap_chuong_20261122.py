@@ -11,14 +11,14 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
-import pytest
-
 GOC = Path(__file__).resolve().parent.parent
 TOOLS = GOC / "tools"
 if str(TOOLS) not in sys.path:
     sys.path.insert(0, str(TOOLS))
 
 import kiem_ban_thao_tap_chi as KB  # noqa: E402
+
+from tests import de_tai_mau as DTM  # noqa: E402
 
 GH = KB.GIOI_HAN["tap_chi_y_duoc_thuc_hanh_175"]
 TEN_BAI = "THỰC TRẠNG XÉT NGHIỆM ALBUMIN NIỆU Ở NGƯỜI ĐÁI THÁO ĐƯỜNG: GIAO THỨC NGHIÊN CỨU CẮT NGANG"
@@ -149,10 +149,8 @@ def test_ban_khong_co_chuong_giu_cach_cu():
 
 
 def test_bai_bao_giao_thuc_c1a_that_doc_dung_cap_chuong():
-    p = GOC / "exports" / "hai-long-benh-nhan-C1a-BVQY175" / "Bai-bao-giao-thuc_Hai-long-C1a_BVQY175.md"
-    if not p.is_file():
-        pytest.skip("không có bài báo giao thức C1a trong cây")
-    md = p.read_text(encoding="utf-8")
+    ten = "Bai-bao-giao-thuc_Hai-long-C1a_BVQY175.md"
+    md = (DTM.ho_so_that(DTM.C1A, ten) / ten).read_text(encoding="utf-8")
     assert KB._cap_chuong(md) == 1
     kq = _do(md)
     assert "Thiếu mục TÓM TẮT" not in kq["vi_pham"]

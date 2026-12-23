@@ -171,6 +171,15 @@ def _parse_stamp(s: str) -> Optional[float]:
     return None
 
 
+def _moi_truong_kho_rieng(out_dir: Path) -> Optional[Dict[str, str]]:
+    """Biến môi trường để git hỏi kho riêng cho hồ sơ đề tài thật; None ⇒ hỏi repo chứa thư mục như cũ."""
+    try:
+        import ho_so_rieng  # noqa: PLC0415
+    except ImportError:  # gói tái lập/bản sao chỉ mang vài công cụ
+        return None
+    return ho_so_rieng.moi_truong_git(Path(out_dir))
+
+
 class _NhanChungGit:
     """Đọc lịch sử git của thư mục đề tài — CHỈ để GỠ cảnh báo «cũ» GIẢ do git ghi lại tệp (pull, checkout, trả tệp).
 
@@ -182,6 +191,7 @@ class _NhanChungGit:
 
     def __init__(self, out_dir: Path) -> None:
         self.goc: Optional[Path] = None
+        self._mt = _moi_truong_kho_rieng(out_dir)  # hồ sơ đề tài thật ở kho riêng (23/12/2026) ⇒ hỏi kho riêng
         ra = self._git(["rev-parse", "--show-toplevel"], Path(out_dir))
         if isinstance(ra, str) and ra.strip():
             try:
@@ -191,10 +201,9 @@ class _NhanChungGit:
         self._sach: Dict[str, bool] = {}
         self._commit: Dict[str, Optional[tuple]] = {}
 
-    @staticmethod
-    def _git(args: List[str], cwd: Path, *, ma_thoat: bool = False):
+    def _git(self, args: List[str], cwd: Path, *, ma_thoat: bool = False):
         try:
-            kq = subprocess.run(["git", *args], cwd=str(cwd), capture_output=True, text=True, timeout=20)
+            kq = subprocess.run(["git", *args], cwd=str(cwd), capture_output=True, text=True, timeout=20, env=self._mt)
         except (OSError, subprocess.SubprocessError):
             return None
         if ma_thoat:

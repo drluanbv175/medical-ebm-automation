@@ -145,13 +145,15 @@ _CANH_DU_LIEU_THAT = dang_ky(CanhGhi(
 # Đo 21/12: 56 thư mục PYTEST-*/TEST-* nằm cạnh hai đề tài thật trong exports/ của cây OneDrive (test tự dọn, OneDrive
 # tải về lại sau lần liên kết lại 09:45 20/12). Hai chốt, cùng khuôn với chốt dữ liệu thật ở trên:
 #   • canh GHI vào exports/<đề tài thật> (REAL_STUDY_DENYLIST của gate_contract) — test nào ghi/đổi tên/xoá ở đó ⇒ đỏ
-#     ngay test đó. Test chỉ được dựng đề tài giả (PYTEST-*/TEST-*) hoặc làm trong thư mục tạm.
+#     ngay test đó. Test chỉ được dựng đề tài giả (PYTEST-*/TEST-*) hoặc làm trong thư mục tạm. Canh cả đề tài đã
+#     khai mà cây này không có thư mục (23/12: hồ sơ thật ở kho riêng, cây CI không có).
 #   • cuối phiên: thư mục PYTEST-*/TEST-* MỚI so với đầu phiên còn nằm trong exports/ ⇒ đỏ (test không tự dọn).
 from tools import thu_muc_test_exports as _TMTE  # noqa: E402
 
 _EXPORTS_THAT = Path(__file__).resolve().parents[1] / "exports"
 _THU_MUC_TEST_DAU = frozenset(_TMTE.ten_thu_muc_test(_EXPORTS_THAT))
-_CANH_DE_TAI_THAT = tuple(dang_ky(CanhGhi(d)) for d in _TMTE.thu_muc_de_tai_that(_EXPORTS_THAT))
+_CANH_DE_TAI_THAT = tuple(dang_ky(CanhGhi(d))
+                          for d in _TMTE.thu_muc_de_tai_that(_EXPORTS_THAT, ca_chua_co=True))
 
 
 def thu_muc_test_moi() -> list:

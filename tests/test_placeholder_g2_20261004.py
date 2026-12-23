@@ -20,10 +20,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import g2_quality_gate as G2Q  # noqa: E402
 from test_g2_quality_gate import _attestation, _evaluate, _package  # noqa: E402
 
+from tests import de_tai_mau as DTM  # noqa: E402
 from tests.de_tai_tam import ten_tam  # noqa: E402
-
-STUDY = "hai-long-benh-nhan-C1a-BVQY175"
-C1A_G2 = ROOT / "exports" / STUDY / f"G2_A3_ETHICS_PACKAGE_{STUDY}.md"
 
 
 def _ao05(report):
@@ -130,9 +128,9 @@ def test_placeholder_total_giam_khi_dien_o_khong_mang_can():
     assert len(_CU_RE.findall(truoc)) == len(_CU_RE.findall(sau)) == 0   # rào cũ (đếm «[CẦN») không thấy khác biệt
 
 
-@pytest.mark.skipif(not C1A_G2.is_file(), reason="hồ sơ G2 của C1a không có trong checkout này")
 def test_c1a_that_khong_it_hon_bo_cu_va_o_sau_phe_duyet_duoc_tach():
-    vb = C1A_G2.read_text(encoding="utf-8")
+    ten = f"G2_A3_ETHICS_PACKAGE_{DTM.C1A}.md"
+    vb = (DTM.ho_so_that(DTM.C1A, ten) / ten).read_text(encoding="utf-8")
     cu = [d for d in G2Q.strip_attestation(vb).splitlines() if _cu_bat(d)]
     moi = G2Q.unresolved_critical_placeholders(vb)
     assert len(moi) >= len({re.sub(r"\s+", " ", d.strip())[:240] for d in cu if d.strip()})

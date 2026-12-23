@@ -1,0 +1,301 @@
+{
+  "title": "Tỷ lệ kiểm soát huyết áp ở người tăng huyết áp điều trị ngoại trú: nghiên cứu cắt ngang mô tả",
+  "topic": "Tỷ lệ kiểm soát huyết áp ở người tăng huyết áp điều trị ngoại trú: nghiên cứu cắt ngang mô tả",
+  "query_en": "(hypertension[MeSH] OR hypertension[tiab]) AND (\"blood pressure control\"[tiab] OR \"controlled hypertension\"[tiab] OR \"hypertension control\"[tiab]) AND (outpatient*[tiab] OR \"primary care\"[tiab]) AND (prevalence[tiab] OR \"cross-sectional\"[tiab])",
+  "gate_params": {
+    "G0": {
+      "population": "Người trưởng thành ≥ 18 tuổi tăng huyết áp đang điều trị ngoại trú",
+      "intervention": "Không áp dụng — nghiên cứu mô tả (yếu tố khảo sát: đặc điểm điều trị hiện tại)",
+      "comparison": "Không áp dụng — nghiên cứu mô tả một nhóm",
+      "outcomes": [
+        "Tỷ lệ kiểm soát huyết áp (< 140/90 mmHg) tại thời điểm khảo sát",
+        "Đặc điểm điều trị hạ áp hiện tại"
+      ],
+      "primary_outcome": "Tỷ lệ người bệnh đạt kiểm soát huyết áp",
+      "primary_outcome_measure": "Huyết áp phòng khám trung bình 2 lần đo < 140/90 mmHg",
+      "primary_outcome_timepoint": "Tại lần khám khảo sát",
+      "hypothesis_h0": "Không áp dụng — nghiên cứu mô tả, không kiểm định giả thuyết",
+      "hypothesis_h1": "Không áp dụng — nghiên cứu mô tả, không kiểm định giả thuyết",
+      "expected_direction": "Không áp dụng — ước lượng tỷ lệ kèm khoảng tin cậy 95%",
+      "test_type": "descriptive",
+      "question_type": "descriptive",
+      "descriptive_justification": "Mục tiêu là ước lượng tỷ lệ kiểm soát huyết áp hiện tại để làm nền cho can thiệp sau; không so sánh nhóm",
+      "finer_feasible": "Đạt — phòng khám ngoại trú có lượng bệnh nhân tăng huyết áp lớn",
+      "finer_interesting": "Đạt — kiểm soát huyết áp ngoại trú là vấn đề thực hành thường gặp",
+      "finer_novel": "Đạt — dữ liệu trong bối cảnh ngoại trú Việt Nam còn ít (theo nền bằng chứng G0)",
+      "finer_ethical": "Đạt — nguy cơ tối thiểu cho người tham gia",
+      "finer_relevant": "Đạt — kết quả áp dụng trực tiếp cho quản lý tăng huyết áp ngoại trú",
+      "evidence_reviewed_confirmed": true,
+      "novelty_justification": "Chưa có số liệu tỷ lệ kiểm soát huyết áp cập nhật cho phòng khám ngoại trú này",
+      "registry_manual_checked": {
+        "ictrp": "2026-12-23",
+        "prospero": null
+      },
+      "registry_overlap_assessment": "Đã tra WHO ICTRP và ClinicalTrials.gov, không thấy đề tài trùng; nghiên cứu mô tả tại một cơ sở",
+      "bo_ket_cuc_cot_loi": {
+        "ngay_tra": "2026-12-23",
+        "ket_qua": "chua_co",
+        "ly_do": "PI giả lập không tra COMET thật — giá trị chỉ để đo đường chạy của cổng"
+      },
+      "ket_cuc_quan_trong_voi_nguoi_benh": "Kết cục chính «Tỷ lệ người bệnh đạt kiểm soát huyết áp» gắn trực tiếp với quyết định điều trị hoặc trải nghiệm của người bệnh (nhận định của PI giả lập)",
+      "pico_confirmed": true,
+      "reviewed_by_role": "PI",
+      "reviewed_at": "2026-12-23T08:11:57+07:00",
+      "dau_van_tay_chot": "5b097e013ca5eea4"
+    },
+    "G1": {
+      "protocol_version": "1.0",
+      "design": "cross_sectional",
+      "design_confirmed": true,
+      "design_rationale": "Câu hỏi mô tả (G0 descriptive) — cắt ngang tại một thời điểm",
+      "objectives": [
+        "Xác định tỷ lệ kiểm soát huyết áp ở người tăng huyết áp điều trị ngoại trú"
+      ],
+      "research_question": "Tỷ lệ người tăng huyết áp điều trị ngoại trú đạt kiểm soát huyết áp là bao nhiêu?",
+      "primary_outcome": {
+        "name": "Tỷ lệ người bệnh đạt kiểm soát huyết áp",
+        "measure": "Huyết áp phòng khám trung bình 2 lần đo < 140/90 mmHg",
+        "timepoint": "Tại lần khám khảo sát",
+        "type": "nhị phân"
+      },
+      "secondary_outcomes": [
+        "Đặc điểm điều trị hạ áp hiện tại"
+      ],
+      "population": "Người trưởng thành ≥ 18 tuổi tăng huyết áp đang điều trị ngoại trú",
+      "inclusion_criteria": [
+        "Tuổi ≥ 18",
+        "Chẩn đoán tăng huyết áp, đang điều trị ngoại trú ≥ 3 tháng"
+      ],
+      "exclusion_criteria": [
+        "Đang mang thai (theo khai báo của người bệnh)",
+        "Không đồng ý tham gia"
+      ],
+      "setting": "Phòng khám ngoại trú bệnh viện",
+      "study_period": "2027-03 đến 2027-09",
+      "intervention_or_exposure": "Không áp dụng — mô tả đặc điểm điều trị hiện tại",
+      "comparator": "Không áp dụng",
+      "recruitment_strategy": "Chọn mẫu liên tiếp người bệnh đủ tiêu chuẩn đến khám",
+      "follow_up_schedule": "Không theo dõi — một lần khảo sát",
+      "central_phenomenon": null,
+      "qualitative_approach": null,
+      "data_collection_method": "Phỏng vấn và đo huyết áp một lần tại phòng khám, ghi vào phiếu thu thập",
+      "saturation_criterion": null,
+      "information_sources": [],
+      "search_strategy": null,
+      "search_last_date": null,
+      "study_selection_process": null,
+      "estimand": {
+        "population": "Người tăng huyết áp điều trị ngoại trú đủ tiêu chuẩn",
+        "treatment_condition": "Không áp dụng (mô tả)",
+        "variable": "Đạt kiểm soát huyết áp (< 140/90 mmHg) tại lần khảo sát",
+        "intercurrent_events_strategy": "Không áp dụng (một lần đo)",
+        "population_summary_measure": "Tỷ lệ kèm khoảng tin cậy 95%"
+      },
+      "team_roles": "Chủ nhiệm (PI), thống kê viên, quản lý dữ liệu — vai trò, không ghi danh tính",
+      "background_problem": "Kiểm soát huyết áp ở người điều trị ngoại trú chưa được đo định kỳ",
+      "evidence_summary": "Nghiên cứu cắt ngang trên 400 người bệnh tăng huyết áp tại 10 trung tâm chăm sóc ban đầu ở Thụy Điển (PMID 40583484) ghi nhận tỷ lệ kiểm soát huyết áp (< 140/90 mmHg) là 41%, trong đó dùng từ hai thuốc hạ áp trở lên đi kèm khả năng đạt kiểm soát cao hơn (OR 1,62; KTC 95%: 1,07–2,46)",
+      "knowledge_gap": "Thiếu số liệu tỷ lệ kiểm soát cập nhật tại cơ sở này",
+      "benefit_risk_rationale": "Không can thiệp, nguy cơ tối thiểu (chỉ đo huyết áp và hỏi thông tin)",
+      "study_schema_timeline": "Sàng lọc → đồng ý tham gia → đo huyết áp và phỏng vấn một lần tại lần khám",
+      "intervention_dose_adherence": "N/A — nghiên cứu mô tả, không có can thiệp; đặc điểm điều trị hiện tại ghi từ hồ sơ khám",
+      "stopping_rescue_rules": "N/A — không can thiệp; huyết áp ≥ 180/110 mmHg chuyển bác sĩ điều trị xử trí theo phác đồ",
+      "critical_to_quality": "Đo huyết áp chuẩn hoá (máy đã hiệu chuẩn, 2 lần đo)",
+      "monitoring_plan": "Giám sát chất lượng dữ liệu hằng tháng",
+      "randomisation": null,
+      "allocation_concealment": null,
+      "blinding": null,
+      "target_condition": null,
+      "reference_standard": null,
+      "case_definition": null,
+      "control_source": null,
+      "candidate_predictors": null,
+      "prediction_horizon": null,
+      "risk_register": [
+        {
+          "id": "R1",
+          "loai": "Tuyển mẫu",
+          "rui_ro": "Không đạt cỡ mẫu kế hoạch trong thời gian thu thập",
+          "giam_thieu": "Theo dõi tiến độ tuyển hằng tháng so với kế hoạch",
+          "capa": "Kéo dài thời gian thu thập theo sửa đổi đề cương đã được chấp thuận",
+          "chu_nhan": "Chủ nhiệm đề tài",
+          "xac_suat": "Trung bình",
+          "tac_dong": "Trung bình",
+          "trang_thai": "Mở"
+        },
+        {
+          "id": "R2",
+          "loai": "Sai lệch",
+          "rui_ro": "Sai lệch chọn hoặc sai lệch thông tin làm lệch ước lượng chính so với giá trị thật",
+          "giam_thieu": "Áp dụng đúng các biện pháp trong bảng kiểm soát sai lệch của đề cương",
+          "capa": "Phân tích độ nhạy theo kế hoạch; nêu chiều sai lệch ở phần hạn chế",
+          "chu_nhan": "Nhà phương pháp",
+          "xac_suat": "Trung bình",
+          "tac_dong": "Trung bình",
+          "trang_thai": "Mở"
+        },
+        {
+          "id": "R3",
+          "loai": "Phân tích số liệu",
+          "rui_ro": "Dữ liệu thiếu vượt mức dự kiến làm sai kết quả phân tích",
+          "giam_thieu": "Báo tỷ lệ thiếu từng biến; xử lý dữ liệu thiếu đúng kế hoạch phân tích đã khoá",
+          "capa": "Báo cáo song song phân tích trên ca đủ dữ liệu; ghi sai lệch so với kế hoạch",
+          "chu_nhan": "Thống kê viên",
+          "xac_suat": "Trung bình",
+          "tac_dong": "Trung bình",
+          "trang_thai": "Mở"
+        },
+        {
+          "id": "R4",
+          "loai": "Dữ liệu cá nhân",
+          "rui_ro": "Lộ dữ liệu người tham gia khi trích xuất hoặc chép tệp",
+          "giam_thieu": "Khử định danh trước phân tích; phân quyền và sao lưu theo kế hoạch quản lý dữ liệu",
+          "capa": "Báo sự cố theo quy trình đơn vị; đánh giá tác động",
+          "chu_nhan": "Quản lý dữ liệu",
+          "xac_suat": "Trung bình",
+          "tac_dong": "Trung bình",
+          "trang_thai": "Mở"
+        }
+      ],
+      "budget": [],
+      "annex2": {
+        "applicable": false,
+        "methodologies": []
+      },
+      "bias_controls_confirmed": true,
+      "protocol_core_confirmed": true,
+      "feasibility_confirmed": true,
+      "evidence_review_confirmed": true,
+      "reviewed_by_role": "methodologist",
+      "reviewed_at": "2026-12-23T08:14:05+07:00",
+      "dau_van_tay_chot": "7309680481014d00",
+      "bias_controls": [
+        {
+          "sai_lech": "Sai lệch chọn do chọn mẫu liên tiếp người đến khám",
+          "bien_phap": "Tuyển liên tiếp mọi người đủ tiêu chuẩn trong các ngày khám; ghi số người từ chối và lý do",
+          "chieu": "Người tái khám đều đặn có khả năng kiểm soát tốt hơn người bỏ khám nên tỷ lệ kiểm soát có thể được ước lượng cao hơn thực tế"
+        },
+        {
+          "sai_lech": "Sai lệch đo lường huyết áp (hiệu ứng áo choàng trắng)",
+          "bien_phap": "Đo chuẩn hoá bằng máy đã hiệu chuẩn, đo 2 lần",
+          "chieu": "Huyết áp đo tại phòng khám cao hơn huyết áp thường ngày nên tỷ lệ kiểm soát có thể được ước lượng thấp hơn thực tế"
+        }
+      ],
+      "sampling_design": [
+        "khac:chọn mẫu liên tiếp"
+      ]
+    },
+    "G2": {
+      "protocol_version": null,
+      "icf_version": null,
+      "public_title": null,
+      "health_condition": null,
+      "primary_purpose": null,
+      "safety_plan_confirmed": false,
+      "recruitment_mode": null,
+      "registration_required": null,
+      "registration_registry": null,
+      "registration_id": null,
+      "registration_date": null,
+      "first_enrolment_date": null,
+      "icf_waiver_requested": false,
+      "safety_plan_required": null
+    },
+    "G7": {
+      "title": null,
+      "authors": null,
+      "target_journal": null,
+      "author_contributions": null,
+      "coi_declared": null,
+      "funding_declared": null,
+      "data_sharing_statement": null,
+      "ai_use_declared": null,
+      "manuscript_reviewed_confirmed": false,
+      "reviewed_by_role": null,
+      "reviewed_at": null
+    },
+    "G3": {
+      "effect_size": null,
+      "effect_type": null,
+      "dropout": 0.1,
+      "p_event": null,
+      "sd": null,
+      "underpowered_acceptance_justification": null,
+      "bo_bien_so_duyet": {
+        "reviewed_at": "2026-12-23T08:14:13+07:00",
+        "dau_van_tay": "ce1c7343ae394c9c"
+      },
+      "prevalence": 0.5,
+      "precision": 0.05,
+      "alpha": 0.05,
+      "hypothesis_type": "descriptive_precision",
+      "prevalence_source": "Giả định p = 0,5 cho cỡ mẫu lớn nhất khi chưa có ước tính tại cơ sở",
+      "dropout_source": "Giả định 10% phiếu không dùng được — chưa có nguồn y văn",
+      "effect_source_confirmed": true,
+      "assumptions_confirmed": true,
+      "hypothesis_confirmed": true,
+      "powered_for_outcome": "Tỷ lệ người bệnh đạt kiểm soát huyết áp",
+      "recruitment_feasibility_confirmed": true,
+      "software": "run_g3_auto.py (ước lượng một tỷ lệ theo độ chính xác)",
+      "reviewed_by_role": "STATISTICIAN",
+      "reviewed_at": "2026-12-23T08:15:05+07:00",
+      "dau_van_tay_chot": "fd4142b98225de97"
+    },
+    "G4": {
+      "epv_vif_reviewed": false,
+      "missing_data_mechanism_confirmed": false,
+      "subgroup_multiplicity_predefined_confirmed": false,
+      "reviewed_by_role": null,
+      "reviewed_at": null,
+      "dau_van_tay_chot": null
+    }
+  },
+  "gia_lap_pi_dien": [
+    {
+      "luc": "2026-12-23T08:11:56+07:00",
+      "cong": "G0",
+      "loai": "dien_noi_dung",
+      "nhan": "GIẢ LẬP CANARY — dữ liệu tổng hợp, không PII"
+    },
+    {
+      "luc": "2026-12-23T08:11:57+07:00",
+      "cong": "G0",
+      "loai": "xac_nhan_dau_van_tay",
+      "nhan": "GIẢ LẬP CANARY — dữ liệu tổng hợp, không PII"
+    },
+    {
+      "luc": "2026-12-23T08:13:06+07:00",
+      "cong": "G1",
+      "loai": "dien_noi_dung",
+      "nhan": "GIẢ LẬP CANARY — dữ liệu tổng hợp, không PII"
+    },
+    {
+      "luc": "2026-12-23T08:14:05+07:00",
+      "cong": "G1",
+      "loai": "xac_nhan_dau_van_tay",
+      "nhan": "GIẢ LẬP CANARY — dữ liệu tổng hợp, không PII"
+    },
+    {
+      "luc": "2026-12-23T08:14:13+07:00",
+      "cong": "G3",
+      "loai": "duyet_bang_bien_g3",
+      "nhan": "GIẢ LẬP CANARY — dữ liệu tổng hợp, không PII"
+    },
+    {
+      "luc": "2026-12-23T08:14:15+07:00",
+      "cong": "G3",
+      "loai": "dien_noi_dung",
+      "nhan": "GIẢ LẬP CANARY — dữ liệu tổng hợp, không PII"
+    },
+    {
+      "luc": "2026-12-23T08:15:05+07:00",
+      "cong": "G3",
+      "loai": "xac_nhan_dau_van_tay",
+      "nhan": "GIẢ LẬP CANARY — dữ liệu tổng hợp, không PII"
+    }
+  ],
+  "irb_approved": false,
+  "sap_lock_date": null,
+  "data_lock_date": null,
+  "results_final": false,
+  "integrity_signed": false
+}

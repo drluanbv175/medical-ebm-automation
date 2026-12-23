@@ -39,6 +39,8 @@ import tam_nguyen_tac_de_cuong as TNT  # noqa: E402
 import tieu_chi_ban_thao as TB  # noqa: E402
 import tieu_chi_chuan_de_cuong as TC  # noqa: E402
 
+from tests import de_tai_mau as DTM  # noqa: E402
+
 EPIC = "STROBE-EPIC 2026"
 DOT_EPIC = "DC-20261222-STROBE-EPIC"
 DOT_PL = "DC-20261222-LUAT-54-ND-330"
@@ -123,7 +125,8 @@ def test_epic_bi_thay_cung_strobe(bien_the: str, thay: str) -> None:
 
 def test_van_ban_that_btm_kich_hoat_c1a_khong() -> None:
     for study, co in ((BTM, True), (C1A, False)):
-        md = (BASE / "exports" / study / f"DE_CUONG_NOP_HOI_DONG_{study}.md").read_text(encoding="utf-8")
+        ten = f"DE_CUONG_NOP_HOI_DONG_{study}.md"
+        md = (DTM.ho_so_that(study, ten) / ten).read_text(encoding="utf-8")
         assert (EPIC in _chuan(md)) is co, study
 
 

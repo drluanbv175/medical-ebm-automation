@@ -27,6 +27,7 @@ import run_g6_auto as G6  # noqa: E402
 import run_g7_auto as G7  # noqa: E402
 
 from tests import _so_cai_g4_thu as _SC4  # noqa: E402 — dấu vết ký G4 cho SAP của đồ gá (02/12/2026)
+from tests import de_tai_mau as DTM  # noqa: E402
 
 
 def _kwargs(**override):
@@ -100,8 +101,5 @@ class TestGoiYThuBac:
         assert errors == [], f"guardrail G7 phải sạch: {errors}"
 
     def test_sap_that_c1a_kich_hoat(self):
-        out = Path(__file__).resolve().parent.parent / "exports" / "hai-long-benh-nhan-C1a-BVQY175"
-        if not (out / "G4_A5_SAP_FINAL_hai-long-benh-nhan-C1a-BVQY175.md").exists():
-            import pytest
-            pytest.skip("không có exports C1a trên máy này")
-        assert GC.sap_declares_ordinal(out, "hai-long-benh-nhan-C1a-BVQY175")
+        out = DTM.ho_so_that(DTM.C1A, f"G4_A5_SAP_FINAL_{DTM.C1A}.md")
+        assert GC.sap_declares_ordinal(out, DTM.C1A)

@@ -15,6 +15,8 @@ sys.path.insert(0, str(GOC / "tools"))
 
 import khuon_de_cuong_bvqy175 as K  # noqa: E402
 
+from tests import de_tai_mau as DTM  # noqa: E402
+
 CHAM = K.CHAM
 
 
@@ -105,25 +107,28 @@ def test_khong_co_bang_nhan_luc_thi_khong_dung():
 
 
 def _that(ma: str) -> str:
-    return (GOC / "exports" / ma / f"DE_CUONG_NOP_HOI_DONG_{ma}.md").read_text(encoding="utf-8")
+    ten = f"DE_CUONG_NOP_HOI_DONG_{ma}.md"
+    return (DTM.ho_so_that(ma, ten) / ten).read_text(encoding="utf-8")
 
 
 def test_de_cuong_that_c1a_du_13_vai_giu_chu_nhiem_va_lan_hai_khong_doi():
-    md, bao, _ = K.sua_ban_da_theo_khuon(_that("hai-long-benh-nhan-C1a-BVQY175"))
+    goc = _that(DTM.C1A)
+    md, bao, _ = K.sua_ban_da_theo_khuon(goc)
     bang = _bang(md.splitlines())
     vai = [x[3] for x in bang]
     # 22/12/2026: bác sĩ yêu cầu bỏ dòng «Nhà thống kê (kiêm nhiệm)» — chủ nhiệm trực tiếp phân tích ⇒ 13 vai
     assert len(bang) == 13 and vai[3] == "Người chuyên trách chọn mẫu"
     assert not [x for x in vai if "thống kê" in x.lower()]
     assert vai[5].startswith("Điều tra viên ở pha phát triển bộ câu hỏi")
-    assert bang[0][1] == "BS.CKI Nguyễn Hà Luân" and bang[0][3] == "Chủ nhiệm đề tài"
+    chu_nhiem = _bang(goc.splitlines())[0]
+    assert bang[0][1] == chu_nhiem[1] and CHAM not in bang[0][1] and bang[0][3] == "Chủ nhiệm đề tài"
     assert "Người giữ dữ liệu độc lập" in vai and "Người giám sát độc lập" in vai
     lai, bao2, _ = K.sua_ban_da_theo_khuon(md)
     assert lai == md and not [x for x in bao2 if "danh sách cán bộ" in x]
 
 
 def test_de_cuong_that_btm_da_du_vai_khong_doi_danh_sach():
-    goc = _that("btm-dtd2-ngoai-tru-BVQY175")
+    goc = _that(DTM.BTM)
     md, bao, _ = K.sua_ban_da_theo_khuon(goc)
     assert _bang(md.splitlines()) == _bang(goc.splitlines())
     assert not [x for x in bao if "danh sách cán bộ" in x]

@@ -3,14 +3,13 @@
 Ca thật: CAPA-20261203-01 (BTM) bổ sung R10–R13 vào sổ rủi ro G1 ⇒ G1-HUMAN-08 về REVIEW (dấu bf5ea4ffe3612398 →
 01bae922182beffc); governor chỉ ghi «👤 chờ người [PI]», người ký phải gõ tay chuỗi hex vào study_meta.json.
 Phần lớn test dùng bộ chấm GIẢ (cùng luật `cong_song.xac_nhan_gan_noi_dung`) để kiểm luồng ghi, hoàn nguyên, rào
-terminal; một test chạy bộ chấm G1 THẬT trên bản sao tạm của đề tài BTM.
+terminal; một test chạy bộ chấm G1 THẬT trên bản sao tạm của đề tài mẫu giả lập.
 """
 from __future__ import annotations
 
 import hashlib
 import io
 import json
-import shutil
 import sys
 import types
 from pathlib import Path
@@ -21,6 +20,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import cong_song as CS  # noqa: E402
 import xac_nhan_lai_cong as XNL  # noqa: E402
+
+from tests import de_tai_mau as DTM  # noqa: E402
 
 STUDY = "PYTEST-xac-nhan-lai"
 KHOA_XN = {"reviewed_by_role", "reviewed_at", "dau_van_tay_chot"}
@@ -198,26 +199,21 @@ def test_governor_tro_viec_xac_nhan_lai_toi_goi_ky():
     assert GOV._lenh_cho_nguoi("X", "G2", {"id": "G2-HUMAN-01"}, mac_dinh) == mac_dinh
 
 
-BTM = ROOT / "exports" / "btm-dtd2-ngoai-tru-BVQY175"
-
-
-@pytest.mark.skipif(not (BTM / "G1_checkpoint.json").exists(), reason="không có đề tài BTM trong cây này")
-def test_bo_cham_g1_that_tren_ban_sao_btm(tmp_path):
+def test_bo_cham_g1_that_tren_de_tai_mau(tmp_path):
     """Bộ chấm G1 THẬT: dấu cũ ⇒ REVIEW; gói tính đúng dấu hiện tại; xác nhận ⇒ PASS; nội dung không đổi."""
-    dich = tmp_path / "exports" / BTM.name
-    shutil.copytree(BTM, dich, ignore=shutil.ignore_patterns("*.pdf", "*.docx", "*.xlsx"))
+    dich = DTM.chep_mau(tmp_path / "exports")
     p = dich / "study_meta.json"
     meta = json.loads(p.read_text(encoding="utf-8"))
     meta["gate_params"]["G1"]["dau_van_tay_chot"] = "0000000000000000"
     meta["gate_params"]["G1"]["reviewed_by_role"] = "chủ nhiệm"
     p.write_text(json.dumps(meta, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
-    goi = XNL.dung_goi(BTM.name, "G1", tmp_path)
+    goi = XNL.dung_goi(dich.name, "G1", tmp_path)
     assert goi["trang_thai"] == "REVIEW" and goi["dau_cu"] == "0000000000000000"
     assert goi["du_kien"] == "PASS" and goi["san_sang"] is True
-    rc = XNL.xac_nhan(BTM.name, "G1", tmp_path, nhap=lambda _: "DONG-Y")
+    rc = XNL.xac_nhan(dich.name, "G1", tmp_path, nhap=lambda _: "DONG-Y")
     sau = json.loads(p.read_text(encoding="utf-8"))
     assert rc == 0 and sau["gate_params"]["G1"]["dau_van_tay_chot"] == goi["dau_moi"]
-    assert XNL.dung_goi(BTM.name, "G1", tmp_path)["trang_thai"] == "PASS"
+    assert XNL.dung_goi(dich.name, "G1", tmp_path)["trang_thai"] == "PASS"
     sau["gate_params"]["G1"].pop("reviewed_at"), meta["gate_params"]["G1"].pop("reviewed_at")
     sau["gate_params"]["G1"].pop("dau_van_tay_chot"), meta["gate_params"]["G1"].pop("dau_van_tay_chot")
     assert sau == meta, "ngoài hai trường xác nhận, study_meta không được đổi"

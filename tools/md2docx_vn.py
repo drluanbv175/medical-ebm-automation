@@ -1035,11 +1035,11 @@ def _add_table(doc, rows):
         rong_cot = [max(900, CONTENT_WIDTH_TWIPS // max(1, ncols))] * ncols
     if table.rows:
         _repeat_header_row(table.rows[0])
-    for r, row in enumerate(rows):
+    # Lấy ô theo từng hàng: `table.cell(r, c)` duyệt lại cả bảng cho MỖI ô, bảng 1.000 ô trở lên mất hàng chục giây.
+    for r, (hang, row) in enumerate(zip(table.rows, rows)):
         if theo_chu:  # một hàng không bị cắt đôi giữa hai trang
-            table.rows[r]._tr.get_or_add_trPr().append(OxmlElement("w:cantSplit"))
-        for c in range(ncols):
-            cell = table.cell(r, c)
+            hang._tr.get_or_add_trPr().append(OxmlElement("w:cantSplit"))
+        for c, cell in enumerate(hang.cells):
             cell.vertical_alignment = WD_CELL_VERTICAL_ALIGNMENT.TOP
             _set_cell_width(cell, rong_cot[c])
             _set_cell_margins(cell, margin=57 if gon else 108)

@@ -31,6 +31,7 @@ sys.path.insert(0, str(TOOLS_DIR))
 import run_g6_auto as G6  # noqa: E402
 
 from tests import _so_cai_g4_thu as _SC4  # noqa: E402 — dấu vết ký G4 cho SAP của đồ gá (02/12/2026)
+from tests import de_tai_mau as DTM  # noqa: E402
 
 _HEADER = ('"Variable / Field Name","Form Name","Section Header","Field Type",'
            '"Field Label","Choices, Calculations, OR Slider Labels","Field Note"')
@@ -201,9 +202,5 @@ class TestArtifactHaiLopKhop:
 
     def test_sap_that_c1a_kich_hoat_co(self):
         """Đề tài thật C1a (SAP v1.1 đã đồng bộ 30/08) phải kích hoạt nhánh này."""
-        out = Path(__file__).resolve().parent.parent / "exports" / "hai-long-benh-nhan-C1a-BVQY175"
-        sap = out / "G4_A5_SAP_FINAL_hai-long-benh-nhan-C1a-BVQY175.md"
-        if not sap.exists():
-            import pytest
-            pytest.skip("không có exports C1a trên máy này")
-        assert G6._sap_declares_ordinal(out, "hai-long-benh-nhan-C1a-BVQY175")
+        out = DTM.ho_so_that(DTM.C1A, f"G4_A5_SAP_FINAL_{DTM.C1A}.md")
+        assert G6._sap_declares_ordinal(out, DTM.C1A)

@@ -47,9 +47,12 @@ MA_THOAT_TU_CHOI = 2
 DICH_MAC_DINH = Path.home() / ".ebm-rac" / "exports-test"
 
 
-@lru_cache(maxsize=8)
-def de_tai_that(goc: Path = BASE) -> Optional[FrozenSet[str]]:
-    """`REAL_STUDY_DENYLIST` của `tools/gate_contract.py` (ast, chuẩn hoá NFC + casefold). Không đọc được ⇒ None."""
+def _chuan(ten: str) -> str:
+    return unicodedata.normalize("NFC", str(ten)).strip().casefold()
+
+
+def ma_de_tai_that(goc: Path = BASE) -> Optional[FrozenSet[str]]:
+    """`REAL_STUDY_DENYLIST` của `tools/gate_contract.py`, đúng chữ đã khai (đọc bằng ast). Không đọc được ⇒ None."""
     try:
         cay = ast.parse((Path(goc) / "tools" / "gate_contract.py").read_text(encoding="utf-8"))
     except (OSError, SyntaxError, ValueError):
@@ -65,8 +68,15 @@ def de_tai_that(goc: Path = BASE) -> Optional[FrozenSet[str]]:
             ds = ast.literal_eval(gt)
         except (ValueError, TypeError, SyntaxError):
             return None
-        return frozenset(unicodedata.normalize("NFC", str(x)).strip().casefold() for x in ds) or None
+        return frozenset(str(x).strip() for x in ds) or None
     return None
+
+
+@lru_cache(maxsize=8)
+def de_tai_that(goc: Path = BASE) -> Optional[FrozenSet[str]]:
+    """Mã đề tài thật đã khai, chuẩn hoá NFC + casefold để so tên thư mục. Không đọc được ⇒ None."""
+    ds = ma_de_tai_that(goc)
+    return ds and frozenset(_chuan(x) for x in ds)
 
 
 def la_ma_test(ten: str, goc: Path = BASE) -> bool:
@@ -75,7 +85,7 @@ def la_ma_test(ten: str, goc: Path = BASE) -> bool:
     if not ten.startswith(TIEN_TO_TEST):
         return False
     that = de_tai_that(Path(goc)) or frozenset()
-    return unicodedata.normalize("NFC", ten).strip().casefold() not in that
+    return _chuan(ten) not in that
 
 
 def _bam_cay(thu_muc: Path) -> Dict[str, Any]:
@@ -102,14 +112,18 @@ def ten_thu_muc_test(exports_dir: Path, goc: Path = BASE) -> List[str]:
                   if d.is_dir() and not d.is_symlink() and la_ma_test(d.name, goc))
 
 
-def thu_muc_de_tai_that(exports_dir: Path, goc: Path = BASE) -> List[Path]:
-    """Thư mục `exports/<mã>` đang có của các đề tài THẬT đã khai (so tên chuẩn hoá NFC + casefold)."""
+def thu_muc_de_tai_that(exports_dir: Path, goc: Path = BASE, ca_chua_co: bool = False) -> List[Path]:
+    """Thư mục `exports/<mã>` đang có của các đề tài THẬT đã khai (so tên chuẩn hoá NFC + casefold).
+
+    `ca_chua_co`: thêm thư mục của đề tài đã khai mà cây này chưa có — hồ sơ thật ở kho riêng nên cây CI không có
+    thư mục nào, nhưng phép thử tạo ra nó ở đó thì trên máy bác sĩ là ghi đè hồ sơ thật."""
     that = de_tai_that(Path(goc)) or frozenset()
     exports_dir = Path(exports_dir)
-    if not that or not exports_dir.is_dir():
-        return []
-    return sorted(d for d in exports_dir.iterdir()
-                  if d.is_dir() and unicodedata.normalize("NFC", d.name).strip().casefold() in that)
+    co = [d for d in exports_dir.iterdir() if d.is_dir() and _chuan(d.name) in that] if exports_dir.is_dir() else []
+    if ca_chua_co:
+        ten_co = {_chuan(d.name) for d in co}
+        co += [exports_dir / x for x in ma_de_tai_that(Path(goc)) or () if _chuan(x) not in ten_co]
+    return sorted(co)
 
 
 def liet_ke(exports_dir: Path, goc: Path = BASE) -> List[Dict[str, Any]]:

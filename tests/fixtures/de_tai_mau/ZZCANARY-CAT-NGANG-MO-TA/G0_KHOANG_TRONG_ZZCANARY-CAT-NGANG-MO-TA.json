@@ -1,0 +1,56 @@
+{
+  "schema": "g0/khoang_trong/v2",
+  "nguoi_soan": "khoang-trong-nghien-cuu",
+  "ngay_soan": "2026-12-23",
+  "guideline_lien_quan": [
+    {
+      "ten": "Resistant hypertension: diagnosis, evaluation, and treatment: a scientific statement from the American Heart Association Professional Education Committee of the Council for High Blood Pressure Research.",
+      "nguon": "PMID 18574054 — Circulation, 2008",
+      "noi_dung": "PARTIAL — chưa đọc văn bản; mới có tiêu đề từ nhánh guideline của truy vấn G0, đối chiếu khuyến cáo khi soạn đề cương."
+    },
+    {
+      "ten": "Resistant hypertension: diagnosis, evaluation, and treatment. A scientific statement from the American Heart Association Professional Education Committee of the Council for High Blood Pressure Research.",
+      "nguon": "PMID 18391085 — Hypertension (Dallas, Tex. : 1979), 2008",
+      "noi_dung": "PARTIAL — chưa đọc văn bản; mới có tiêu đề từ nhánh guideline của truy vấn G0, đối chiếu khuyến cáo khi soạn đề cương."
+    }
+  ],
+  "phat_bieu_khoang_trong": "Chưa có số liệu tỷ lệ kiểm soát huyết áp cập nhật cho phòng khám ngoại trú này",
+  "loai_khoang_trong": [
+    "boi_canh",
+    "cap_nhat"
+  ],
+  "muc_novelty": {
+    "muc": "mo_rong_boi_canh",
+    "y_nghia": "Kiểm chứng câu hỏi đã có bằng chứng ở nơi khác trong bối cảnh ngoại trú tại Việt Nam, trong phạm vi các nguồn đã tra."
+  },
+  "dac_trung_picos": {
+    "boi_canh": "Ngoại trú tại Việt Nam",
+    "can_thiep_phoi_nhiem": "Không áp dụng — nghiên cứu mô tả (yếu tố khảo sát: đặc điểm điều trị hiện tại)"
+  },
+  "ly_do_khoang_trong": [
+    {
+      "ly_do": "khong_dung_thong_tin",
+      "giai_thich": "Bằng chứng đã sàng ở T3 đo ở quần thể, bối cảnh hoặc bằng công cụ khác nên chưa trả lời đúng câu hỏi này (trong phạm vi đã tra)."
+    },
+    {
+      "ly_do": "thieu_hoac_khong_chinh_xac",
+      "giai_thich": "Số nghiên cứu liên quan đã sàng ở T3 còn ít hoặc ước lượng chưa đủ chính xác để kết luận (trong phạm vi đã tra)."
+    }
+  ],
+  "tong_quan_lam_nen": {
+    "khong_co": "Đã sàng 372 bản ghi ở T3 (nền G0 và nhánh không lọc thiết kế); không có tổng quan hệ thống hoặc phân tích gộp liên quan trong phạm vi đã tra."
+  },
+  "trang_thai_nguon": {
+    "pubmed": "day_du",
+    "clinicaltrials_gov": "day_du",
+    "who_ictrp": "day_du"
+  },
+  "ghi_chu_trang_thai_nguon": "PubMed theo truy vấn G0; ClinicalTrials.gov theo bước tra đăng ký tự động của G0; WHO ICTRP theo ngày PI tự tra (<HOM_NAY>)",
+  "nhap_finer": {
+    "finer_feasible": "CẦN PI QUYẾT — khả năng tuyển đủ người tham gia trong thời gian dự kiến và nguồn lực thu thập số liệu tại cơ sở; cỡ mẫu chốt ở G3.",
+    "finer_interesting": "kiểm soát huyết áp ngoại trú là vấn đề thực hành thường gặp",
+    "finer_novel": "dữ liệu trong bối cảnh ngoại trú Việt Nam còn ít (theo nền bằng chứng G0)",
+    "finer_ethical": "CẦN PI QUYẾT — bảo mật thông tin người tham gia, đồng thuận và mức nguy cơ của quy trình thu thập; Hội đồng Đạo đức xét ở G2.",
+    "finer_relevant": "kết quả áp dụng trực tiếp cho quản lý tăng huyết áp ngoại trú"
+  }
+}

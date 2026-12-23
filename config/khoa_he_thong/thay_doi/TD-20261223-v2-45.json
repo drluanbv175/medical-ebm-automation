@@ -1,0 +1,68 @@
+{
+ "ma": "TD-20261223-v2-45",
+ "phien_ban": 2,
+ "luc": "2026-12-23T02:57:27Z",
+ "ly_do": "Hồ sơ hai đề tài thật rời kho công khai sang kho riêng tư (bác sĩ 23/12/2026: «Đồng ý, tạo kho riêng»). Repo thôi theo dõi exports của hai đề tài; ho_so_rieng.py kiểm, chụp, lấy lại hồ sơ và chặn commit nhầm lên kho công khai; bốn công cụ đọc lịch sử hồ sơ đọc được cả hai kho; phép thử chạy trên đề tài mẫu tổng hợp, phép thử chấm hồ sơ thật chạy ở bước chụp hồ sơ.",
+ "tep": [
+  "tests/fixtures/de_tai_mau/*",
+  ".claude/agents/_HOI-DONG-CONG.md",
+  ".claude/agents/dieu-phoi-nghien-cuu.md",
+  ".githooks/pre-commit",
+  "CLAUDE.md",
+  "config/dot_bien/tach-ho-so-20261223.json",
+  "config/dot_bien_thoi_gian.json",
+  "config/phan_cong_cong_cu.json",
+  "runtime/manifests/agent_source_manifest.csv",
+  "tests/de_tai_mau.py",
+  "tests/test_bao_cao_duong_dan_tuong_doi_20261202.py",
+  "tests/test_bo_bien_rieng_20260901.py",
+  "tests/test_chuan_bao_cao_mo_rong_dieu_kien_20261213.py",
+  "tests/test_de_tai_that_dong_bo_xuyen_cong_20261222.py",
+  "tests/test_de_xuat_g0_g1_20261222.py",
+  "tests/test_dong_bo_danh_sach_can_bo_20261201.py",
+  "tests/test_dq_so_sanh_ngay_t0_20261202.py",
+  "tests/test_g2_ghep_he_thong_ngoai_20261013.py",
+  "tests/test_g6_ordinal_20260901.py",
+  "tests/test_g7_ordinal_hint_20260901.py",
+  "tests/test_ho_so_rieng_20261223.py",
+  "tests/test_k17_k18_chuan_mo_rong_ai_cong_bang_20261208.py",
+  "tests/test_kiem_ban_thao_de_muc_cap_chuong_20261122.py",
+  "tests/test_kiem_cheo_phan_mem_de_cuong_20261202.py",
+  "tests/test_phan_tich_nhan_to_r_20261121.py",
+  "tests/test_placeholder_g0_g1_20261004.py",
+  "tests/test_placeholder_g2_20261004.py",
+  "tests/test_placeholder_tieu_thu_20261004.py",
+  "tests/test_sinh_bo_bien_xlsx_20261202.py",
+  "tests/test_so_do_luong_tu_dong_20261222.py",
+  "tests/test_strobe_epic_luat54_nd330_20261222.py",
+  "tests/test_xac_nhan_lai_cong_20261204.py",
+  "tools/giai_trinh_so_cai.py",
+  "tools/ho_so_rieng.py",
+  "tools/neo_xuyen_cong.py",
+  "tools/pipeline_freshness.py",
+  "tools/so_khoa.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "4fb90341"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "41d46ac0"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "180d414e"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "7ec18c63"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

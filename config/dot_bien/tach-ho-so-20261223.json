@@ -1,0 +1,285 @@
+{
+ "ghi_chu": "Hồ sơ đề tài thật ở kho riêng tư (bác sĩ 23/12/2026: «Đồng ý, tạo kho riêng»): không lộ lại, không mất tệp, công cụ cần lịch sử hỏi đúng kho.",
+ "dot_bien": [
+  {
+   "ma": "HSR-CHAN-DE-TAI-THAT",
+   "chot": "[hồ sơ ở kho riêng 23/12] kho công khai theo dõi hồ sơ đề tài thật mà không báo",
+   "tep": "tools/ho_so_rieng.py",
+   "cu": "if len(p.split(\"/\")) >= 3 and GC.is_real_study_denylisted(p.split(\"/\")[1])]",
+   "moi": "if len(p.split(\"/\")) >= 3 and False]",
+   "test": "tests/test_ho_so_rieng_20261223.py::test_chan_khi_ho_so_that_vao_chi_muc_cong_khai"
+  },
+  {
+   "ma": "HSR-CHAN-MA-1",
+   "chot": "[hồ sơ ở kho riêng 23/12] thấy hồ sơ lộ mà không chặn commit",
+   "tep": "tools/ho_so_rieng.py",
+   "cu": "(tệp trên đĩa ở lại), rồi chụp vào kho riêng\")\n        return 1",
+   "moi": "(tệp trên đĩa ở lại), rồi chụp vào kho riêng\")\n        return 0",
+   "test": "tests/test_ho_so_rieng_20261223.py::test_chan_khi_ho_so_that_vao_chi_muc_cong_khai"
+  },
+  {
+   "ma": "HSR-CHAN-CHUA-DO",
+   "chot": "[hồ sơ ở kho riêng 23/12] không đo được kho công khai mà coi là sạch",
+   "tep": "tools/ho_so_rieng.py",
+   "cu": "print(f\"⚪ không đo được kho công khai: {exc}\")\n        return 2",
+   "moi": "print(f\"⚪ không đo được kho công khai: {exc}\")\n        return 0",
+   "test": "tests/test_ho_so_rieng_20261223.py::test_chan_khi_ho_so_that_vao_chi_muc_cong_khai"
+  },
+  {
+   "ma": "HSR-KHO-DUOI-PYTEST",
+   "chot": "[hồ sơ ở kho riêng 23/12] phép thử chạm kho hồ sơ thật",
+   "tep": "tools/ho_so_rieng.py",
+   "cu": "if not khai and os.environ.get(\"PYTEST_CURRENT_TEST\"):",
+   "moi": "if False:",
+   "test": "tests/test_ho_so_rieng_20261223.py::test_may_khong_co_kho_rieng_la_khong_do_duoc"
+  },
+  {
+   "ma": "HSR-KIEM-DOI",
+   "chot": "[hồ sơ ở kho riêng 23/12] tệp đổi chưa chụp mà báo khớp",
+   "tep": "tools/ho_so_rieng.py",
+   "cu": "if d[\"doi\"]:\n        ma = 1",
+   "moi": "if d[\"doi\"]:\n        ma = ma",
+   "test": "tests/test_ho_so_rieng_20261223.py::test_kiem_khop_doi_mat_va_chua_day"
+  },
+  {
+   "ma": "HSR-KIEM-MAT",
+   "chot": "[hồ sơ ở kho riêng 23/12] tệp mất trên đĩa mà báo khớp",
+   "tep": "tools/ho_so_rieng.py",
+   "cu": "if d[\"mat\"]:\n        ma = 1",
+   "moi": "if d[\"mat\"]:\n        ma = ma",
+   "test": "tests/test_ho_so_rieng_20261223.py::test_kiem_khop_doi_mat_va_chua_day"
+  },
+  {
+   "ma": "HSR-KIEM-CHUA-DAY",
+   "chot": "[hồ sơ ở kho riêng 23/12] commit chưa đẩy lên GitHub mà báo khớp",
+   "tep": "tools/ho_so_rieng.py",
+   "cu": "commit chưa đẩy\")\n        ma = 1",
+   "moi": "commit chưa đẩy\")\n        ma = ma",
+   "test": "tests/test_ho_so_rieng_20261223.py::test_kiem_khop_doi_mat_va_chua_day"
+  },
+  {
+   "ma": "HSR-LAY-GHI-DE",
+   "chot": "[hồ sơ ở kho riêng 23/12] lấy hồ sơ ghi đè bản đang sửa dở",
+   "tep": "tools/ho_so_rieng.py",
+   "cu": "for p in d[\"mat\"]:\n        dich = vao / p",
+   "moi": "for p in d[\"mat\"] + d[\"doi\"]:\n        dich = vao / p",
+   "test": "tests/test_ho_so_rieng_20261223.py::test_lay_chi_ghi_tep_thieu_khong_ghi_de"
+  },
+  {
+   "ma": "HSR-CAM-LEN-KHO",
+   "chot": "[hồ sơ ở kho riêng 23/12] đưa sổ cái/con dấu/số liệu lên GitHub",
+   "tep": "tools/ho_so_rieng.py",
+   "cu": "if CAM_LEN_KHO.search(\"/\".join(phan[2:])):",
+   "moi": "if False:",
+   "test": "tests/test_ho_so_rieng_20261223.py::test_chup_tu_choi_tep_khong_duoc_len_github"
+  },
+  {
+   "ma": "HSR-THU-MUC-MOI",
+   "chot": "[hồ sơ ở kho riêng 23/12] đưa loại hồ sơ mới lên GitHub khi bác sĩ chưa quyết",
+   "tep": "tools/ho_so_rieng.py",
+   "cu": "if os.path.dirname(p) not in thu_muc_da_co:",
+   "moi": "if False:",
+   "test": "tests/test_ho_so_rieng_20261223.py::test_chup_tu_choi_tep_khong_duoc_len_github"
+  },
+  {
+   "ma": "HSR-NGOAI-DE-TAI-THAT",
+   "chot": "[hồ sơ ở kho riêng 23/12] nhận tệp ngoài hồ sơ đề tài thật",
+   "tep": "tools/ho_so_rieng.py",
+   "cu": "or \"..\" in phan or not GC.is_real_study_denylisted(phan[1]):",
+   "moi": "or \"..\" in phan:",
+   "test": "tests/test_ho_so_rieng_20261223.py::test_chup_tu_choi_tep_khong_duoc_len_github"
+  },
+  {
+   "ma": "HSR-MAT-LA-BO",
+   "chot": "[hồ sơ ở kho riêng 23/12] tệp mất trên đĩa bị coi như đã bỏ",
+   "tep": "tools/ho_so_rieng.py",
+   "cu": "mat = [p for p in d[\"mat\"] if p not in bo]",
+   "moi": "mat = []",
+   "test": "tests/test_ho_so_rieng_20261223.py::test_chup_tep_mat_la_su_co_chi_bo_khi_neu_dich_danh"
+  },
+  {
+   "ma": "HSR-CHOT-DO-VAN-GHI",
+   "chot": "[hồ sơ ở kho riêng 23/12] chốt đỏ mà vẫn commit",
+   "tep": "tools/ho_so_rieng.py",
+   "cu": "if loi:\n            print(\"🔴 chốt chặn",
+   "moi": "if False:\n            print(\"🔴 chốt chặn",
+   "test": "tests/test_ho_so_rieng_20261223.py::test_chup_chot_do_thi_khong_commit"
+  },
+  {
+   "ma": "HSR-KHO-CHAY-KHO",
+   "chot": "[hồ sơ ở kho riêng 23/12] chạy khô mà vẫn commit",
+   "tep": "tools/ho_so_rieng.py",
+   "cu": "print(\"Chạy khô — thêm --ghi để commit và đẩy.\")\n            return 0",
+   "moi": "print(\"Chạy khô — thêm --ghi để commit và đẩy.\")",
+   "test": "tests/test_ho_so_rieng_20261223.py::test_chup_chay_kho_khong_commit_ghi_thi_commit_va_day"
+  },
+  {
+   "ma": "HSR-LECH-HAI-PHIA",
+   "chot": "[hồ sơ ở kho riêng 23/12] máy và GitHub lệch hai phía mà vẫn commit",
+   "tep": "tools/ho_so_rieng.py",
+   "cu": "if goc_chung not in (may, xa):",
+   "moi": "if False:",
+   "test": "tests/test_ho_so_rieng_20261223.py::test_chup_may_khac_da_day_truoc"
+  },
+  {
+   "ma": "HSR-DI-TIEP-TU-XA",
+   "chot": "[hồ sơ ở kho riêng 23/12] commit chồng lên bản cũ khi GitHub đã mới hơn",
+   "tep": "tools/ho_so_rieng.py",
+   "cu": "if goc_chung == may != xa:",
+   "moi": "if False:",
+   "test": "tests/test_ho_so_rieng_20261223.py::test_chup_may_khac_da_day_truoc"
+  },
+  {
+   "ma": "HSR-CHOT-MA-THOAT",
+   "chot": "[hồ sơ ở kho riêng 23/12] chốt trả mã đỏ mà không ghi nhận",
+   "tep": "tools/ho_so_rieng.py",
+   "cu": "        if r.returncode != 0:\n            cuoi",
+   "moi": "        if False:\n            cuoi",
+   "test": "tests/test_ho_so_rieng_20261223.py::test_chot_chay_du_nam_buoc_va_phep_thu_khong_nhan_bien_git"
+  },
+  {
+   "ma": "HSR-THU-DOI-HO-SO",
+   "chot": "[hồ sơ ở kho riêng 23/12] phép thử chấm hồ sơ thật bị bỏ qua khi chụp",
+   "tep": "tools/ho_so_rieng.py",
+   "cu": "\"EBM_DOI_HO_SO_THAT\": \"1\"}",
+   "moi": "\"EBM_DOI_HO_SO_THAT\": \"0\"}",
+   "test": "tests/test_ho_so_rieng_20261223.py::test_chot_chay_du_nam_buoc_va_phep_thu_khong_nhan_bien_git"
+  },
+  {
+   "ma": "HSR-THU-BIEN-GIT",
+   "chot": "[hồ sơ ở kho riêng 23/12] phép thử nhận nhầm biến git của kho riêng",
+   "tep": "tools/ho_so_rieng.py",
+   "cu": "thu = {**_sach(),",
+   "moi": "thu = {**env,",
+   "test": "tests/test_ho_so_rieng_20261223.py::test_chot_chay_du_nam_buoc_va_phep_thu_khong_nhan_bien_git"
+  },
+  {
+   "ma": "HSR-MT-DE-TAI-GIA",
+   "chot": "[hồ sơ ở kho riêng 23/12] đề tài giả lập hỏi nhầm kho riêng",
+   "tep": "tools/ho_so_rieng.py",
+   "cu": "if vt is None or k is None or not GC.is_real_study_denylisted(vt[1]):",
+   "moi": "if vt is None or k is None:",
+   "test": "tests/test_ho_so_rieng_20261223.py::test_moi_truong_git_chi_cho_de_tai_that_co_trong_kho_rieng"
+  },
+  {
+   "ma": "HSR-MT-KHONG-CO-TRONG-KHO",
+   "chot": "[hồ sơ ở kho riêng 23/12] đề tài chưa có ở kho riêng vẫn hỏi kho riêng",
+   "tep": "tools/ho_so_rieng.py",
+   "cu": "f\"exports/{vt[1]}\", env=env)):\n            return None",
+   "moi": "f\"exports/{vt[1]}\", env=env)):\n            pass",
+   "test": "tests/test_ho_so_rieng_20261223.py::test_moi_truong_git_chi_cho_de_tai_that_co_trong_kho_rieng"
+  },
+  {
+   "ma": "DTM-CHUA-KHAI",
+   "chot": "[hồ sơ ở kho riêng 23/12] phép thử chung lặng lẽ thành chỉ chạy ở một máy",
+   "tep": "tests/de_tai_mau.py",
+   "cu": "assert dang_chay() in CHI_CHAY_KHI_CO_HO_SO, (",
+   "moi": "assert True, (",
+   "test": "tests/test_ho_so_rieng_20261223.py::test_khong_co_ho_so_thi_bo_qua_co_khai_hoac_hong"
+  },
+  {
+   "ma": "DTM-DOI-HO-SO",
+   "chot": "[hồ sơ ở kho riêng 23/12] thiếu hồ sơ lúc chụp mà bỏ qua",
+   "tep": "tests/de_tai_mau.py",
+   "cu": "if os.environ.get(BIEN_DOI) == \"1\":",
+   "moi": "if False:",
+   "test": "tests/test_ho_so_rieng_20261223.py::test_khong_co_ho_so_thi_bo_qua_co_khai_hoac_hong"
+  },
+  {
+   "ma": "HSR-SK-HAI-KHO",
+   "chot": "[hồ sơ ở kho riêng 23/12] sổ khoá không tìm bản khoá ở kho riêng",
+   "tep": "tools/so_khoa.py",
+   "cu": "return [None] if mt is None else [mt, None]",
+   "moi": "return [None]",
+   "test": "tests/test_ho_so_rieng_20261223.py::test_so_khoa_tim_ban_khoa_o_kho_rieng"
+  },
+  {
+   "ma": "HSR-SK-KHO-CU",
+   "chot": "[hồ sơ ở kho riêng 23/12] sổ khoá bỏ bản khoá trước ngày tách kho",
+   "tep": "tools/so_khoa.py",
+   "cu": "return [None] if mt is None else [mt, None]",
+   "moi": "return [mt]",
+   "test": "tests/test_ho_so_rieng_20261223.py::test_so_khoa_tim_ban_khoa_cu_o_kho_cong_khai"
+  },
+  {
+   "ma": "HSR-SK-ROI-KHO",
+   "chot": "[hồ sơ ở kho riêng 23/12] gỡ một phần hồ sơ mà không chấm phá khoá",
+   "tep": "tools/so_khoa.py",
+   "cu": "if con is not None and not con.strip():\n            ra.add(study)",
+   "moi": "if True:\n            ra.add(study)",
+   "test": "tests/test_ho_so_rieng_20261223.py::test_bo_nguon_tltk_khong_tinh_khi_ho_so_roi_kho"
+  },
+  {
+   "ma": "HSR-SK-ROI-CHI-THAT",
+   "chot": "[hồ sơ ở kho riêng 23/12] xoá trọn đề tài khác mà không chấm phá khoá",
+   "tep": "tools/so_khoa.py",
+   "cu": "        if not GC.is_real_study_denylisted(study):\n            continue\n        goc = f\"exports/{study}/\"",
+   "moi": "        goc = f\"exports/{study}/\"",
+   "test": "tests/test_ho_so_rieng_20261223.py::test_du_bao_khong_coi_viec_go_tron_ho_so_la_pha_khoa"
+  },
+  {
+   "ma": "HSR-SK-ROI-TLTK",
+   "chot": "[hồ sơ ở kho riêng 23/12] gỡ trọn hồ sơ bị báo nhầm là bỏ nguồn",
+   "tep": "tools/so_khoa.py",
+   "cu": "if not m or m.group(1) in roi or m.group(2)",
+   "moi": "if not m or m.group(2)",
+   "test": "tests/test_ho_so_rieng_20261223.py::test_bo_nguon_tltk_khong_tinh_khi_ho_so_roi_kho"
+  },
+  {
+   "ma": "HSR-GT-HAI-KHO",
+   "chot": "[hồ sơ ở kho riêng 23/12] giải trình sổ cái không thấy bản ký ở kho riêng",
+   "tep": "tools/giai_trinh_so_cai.py",
+   "cu": "**(_truy_mot_kho(root, tep, mt) if mt is not None else {}), ",
+   "moi": "**{}, ",
+   "test": "tests/test_ho_so_rieng_20261223.py::test_giai_trinh_truy_ban_da_ky_o_ca_hai_kho"
+  },
+  {
+   "ma": "HSR-GT-BLOB",
+   "chot": "[hồ sơ ở kho riêng 23/12] giải trình sổ cái không đọc được bản ký ở kho riêng",
+   "tep": "tools/giai_trinh_so_cai.py",
+   "cu": "mt = _kho_rieng(tep) if b is None else None",
+   "moi": "mt = None",
+   "test": "tests/test_ho_so_rieng_20261223.py::test_giai_trinh_truy_ban_da_ky_o_ca_hai_kho"
+  },
+  {
+   "ma": "HSR-PF-KHO-RIENG",
+   "chot": "[hồ sơ ở kho riêng 23/12] độ tươi mất nhân chứng git của hồ sơ",
+   "tep": "tools/pipeline_freshness.py",
+   "cu": "self._mt = _moi_truong_kho_rieng(out_dir)",
+   "moi": "self._mt = None",
+   "test": "tests/test_ho_so_rieng_20261223.py::test_do_tuoi_hoi_kho_rieng"
+  },
+  {
+   "ma": "HSR-NX-TREN-DIA",
+   "chot": "[hồ sơ ở kho riêng 23/12] đề tài thật không còn được chấm neo xuyên cổng",
+   "tep": "tools/neo_xuyen_cong.py",
+   "cu": "if (d / TEP_DAC_TA).is_file()})",
+   "moi": "if False})",
+   "test": "tests/test_ho_so_rieng_20261223.py::test_neo_xuyen_cong_van_thay_de_tai_that_ngoai_git"
+  },
+  {
+   "ma": "HDS-BANG-DAU-DAM",
+   "chot": "[tên bảng khung 23/12] tên bảng SAP còn dấu đậm lẻ",
+   "tep": "tools/hop_dong_sap.py",
+   "cu": "return [d.replace(\"**\", \"\").strip(\" *:\") for d in dong(hd, 11)",
+   "moi": "return [d.strip(\" *:\") for d in dong(hd, 11)",
+   "test": "tests/test_hop_dong_sap_20261123.py::test_ten_bang_khung_khong_con_dau_dam"
+  },
+  {
+   "ma": "CONFTEST-CANH-CHI-DANG-CO",
+   "chot": "[hồ sơ ở kho riêng 23/12] cây không có hồ sơ thì pytest thôi canh ghi vào exports/<đề tài thật>",
+   "tep": "tests/conftest.py",
+   "cu": "_EXPORTS_THAT, ca_chua_co=True",
+   "moi": "_EXPORTS_THAT",
+   "test": "tests/test_thu_muc_test_exports_20261221.py"
+  },
+  {
+   "ma": "TMTE-CHUA-CO-TRUNG",
+   "chot": "[hồ sơ ở kho riêng 23/12] thư mục đã có mà khác hoa thường bị thêm bản thứ hai",
+   "tep": "tools/thu_muc_test_exports.py",
+   "cu": " if _chuan(x) not in ten_co]",
+   "moi": "]",
+   "test": "tests/test_thu_muc_test_exports_20261221.py"
+  }
+ ]
+}

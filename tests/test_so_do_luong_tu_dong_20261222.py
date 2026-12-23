@@ -16,6 +16,8 @@ import hinh_g6 as HG  # noqa: E402
 import so_do_luong_tu_dong as SDL  # noqa: E402
 import so_lieu_kem as SLK  # noqa: E402
 
+from tests import de_tai_mau as DTM  # noqa: E402
+
 MA = "ZZCANARY-SO-DO-LUONG"
 KHUNG = {"tep": "so_khung.csv", "khoa": "N_khung"}
 KHAC = {"tep": "so_khung.csv", "khoa": "N_khac"}
@@ -217,11 +219,9 @@ def test_so_lieu_kem_doi_du_dong_truoc_khi_khoa_va_dung_khuon(d):
     assert "có dòng N_khung, N_khac, N_tap" in SLK.mo_ta_can(d)[0]
 
 
-@pytest.mark.parametrize("ma", ["btm-dtd2-ngoai-tru-BVQY175", "hai-long-benh-nhan-C1a-BVQY175"])
+@pytest.mark.parametrize("ma", [DTM.BTM, DTM.C1A])
 def test_ban_khai_hai_de_tai_that_khop_so_do_va_tu_dien(ma):
-    d = BASE / "exports" / ma
-    if not (d / SDL.TEP_KHAI).is_file():
-        pytest.skip("bản sao kho không có đề tài thật")
+    d = DTM.ho_so_that(ma, SDL.TEP_KHAI)
     dong = SDL._doc_bang(d / SDL.TEP_LUONG.format(study=ma))
     khai = SDL.doc_khai(d)
     assert SDL.kiem_khai(khai, dong, SDL.cot_cua_de_tai(d, ma)) == []

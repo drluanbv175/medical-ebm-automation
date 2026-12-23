@@ -22,7 +22,11 @@ import hoi_dong_cong as H  # noqa: E402
 import nhap_lieu_excel as N  # noqa: E402
 import tam_nguyen_tac_de_cuong as T  # noqa: E402
 
+from tests import de_tai_mau as DTM  # noqa: E402
+
 BTM = "btm-dtd2-ngoai-tru-BVQY175"
+COT_BO_BIEN = ["Variable / Field Name", "Form Name", "Section Header", "Field Type", "Field Label",
+               "Choices, Calculations, OR Slider Labels", "Field Note", "Text Validation Type OR Show Slider Number"]
 LUAT_T0 = "[ngay_trich] <> '' and [ngay_trich] < '{{T0}}'"
 
 
@@ -245,8 +249,8 @@ def test_hoi_dong_nhan_tham_so_dung(tmp_path):
 def test_tn_qc_05_t0_vang_thi_chua_do_co_thi_xanh(tmp_path):
     d = tmp_path / "de_tai"
     _luat(d)
-    (d / "_bo-bien-rieng.csv").write_text((ROOT / "exports" / BTM / "_bo-bien-rieng.csv").read_text(encoding="utf-8"),
-                                          encoding="utf-8", newline="\n")
+    with (d / "_bo-bien-rieng.csv").open("w", encoding="utf-8", newline="") as f:
+        csv.writer(f, lineterminator="\n").writerows([COT_BO_BIEN, *_rows()])
     kq = T.tn_qc_05(T.NguCanh(study="thu", out_dir=d))
     assert kq.trang_thai == T.CHUA_DO and "chưa có giá trị thật" in " ".join(kq.chi_tiet)
     _meta(d, irb_approved=True, irb_approval_date="2026-12-14")
@@ -255,7 +259,7 @@ def test_tn_qc_05_t0_vang_thi_chua_do_co_thi_xanh(tmp_path):
 
 # ───────────────────────── luật THẬT của BTM ─────────────────────────
 def test_luat_that_btm_chan_ngay_trich_truoc_t0():
-    d = ROOT / "exports" / BTM
+    d = DTM.ho_so_that(BTM, "_luat-dq.csv", "_bo-bien-rieng.csv")
     ds = list(csv.DictReader((d / "_luat-dq.csv").open(encoding="utf-8-sig", newline="")))
     t0 = [r for r in ds if "{{T0}}" in r["bieu_thuc_redcap"]]
     assert len(t0) == 1 and t0[0]["muc_do"] == "chan" and "[ngay_trich]" in t0[0]["bieu_thuc_redcap"]

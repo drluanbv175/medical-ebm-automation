@@ -284,7 +284,8 @@ lịch tự chạy (tốn token, chưa bảo đảm hoàn thiện) ⇒ KHÔNG c�
 2. **Họp MỘT cổng:** `ho-so … --json` → workflow `hoi-dong-cong` với `args.ho_so` (trần 16 agent, một vòng tranh
    biện). Lỗi/dừng giữa chừng ⇒ không resume, không chạy lại; đọc journal, báo đã ghi được gì.
 3. **Hoàn thiện đầu ra đề tài:** mục «agent còn việc» của `trach-nhiem --gate G<N>` (gồm đầu ra bị trả về sửa) ⇒
-   sửa bằng CÔNG CỤ THẬT của cổng theo biên bản, trong worktree `~/.ebm-worktrees`, xuất Word, commit + push + PR.
+   sửa bằng CÔNG CỤ THẬT của cổng theo biên bản, xuất Word; hồ sơ đề tài thật lưu phiên bản ở KHO RIÊNG TƯ bằng
+   `python3 tools/ho_so_rieng.py chup --ly-do "…" --ghi` (repo công khai không chứa hồ sơ), không commit vào repo này.
    Ô thuộc người (PI/IRB/thống kê viên…) và mọi cờ xác nhận: KHÔNG điền — đưa vào GÓI KÝ của sản phẩm (§1c).
 4. **Hoàn thiện HỆ:** `bai-hoc --study <mã> --chua-xu-ly` ⇒ mỗi bài học: kiểm lại trên mã sống (đúng mới sửa), sửa
    công cụ/tài liệu agent/điều phối/doctrine trong worktree, test + kiểm đột biến cho chốt mới, commit + push + PR;

@@ -1,5 +1,5 @@
 """Khâu đề xuất G0–G1 (bác sĩ 22/12/2026: «G0 … và G1 … phải đạt sự tự động»): agent soạn đủ ở tệp riêng, máy chấm thử,
-bác sĩ đọc một phiếu rồi chốt. Chạy bộ sinh và bộ chấm G0/G1 THẬT trên bản sao đề tài BTM đã xoá trắng phần chốt.
+bác sĩ đọc một phiếu rồi chốt. Chạy bộ sinh và bộ chấm G0/G1 THẬT trên bản sao đề tài mẫu đã xoá trắng phần chốt.
 """
 from __future__ import annotations
 
@@ -20,7 +20,8 @@ import g0_quality_gate as G0Q  # noqa: E402
 import gate_contract as GC  # noqa: E402
 import md2docx_vn  # noqa: E402
 
-BTM = "btm-dtd2-ngoai-tru-BVQY175"
+from tests import de_tai_mau as DTM  # noqa: E402
+
 MA = "PYTEST-de-xuat"
 CAN_CU = ["chuẩn: STROBE"]
 
@@ -91,11 +92,8 @@ def nen(tmp_path_factory):
     goc = tmp_path_factory.mktemp("nen")
     out = goc / "exports" / MA
     out.mkdir(parents=True)
-    for p in (REPO / "exports" / BTM).glob("G0_*"):
-        if p.is_file():
-            van = p.read_bytes().replace(BTM.encode(), MA.encode())
-            (out / p.name.replace(BTM, MA)).write_bytes(van)
-    meta = json.loads((REPO / "exports" / BTM / "study_meta.json").read_text(encoding="utf-8"))
+    DTM.chep_mau(goc / "exports", MA, "G0_*")
+    meta = json.loads((DTM.THU_MUC_MAU / "study_meta.json").read_text(encoding="utf-8"))
     dx = {"schema": DX.SCHEMA, "ngay_soan": "2026-12-22", "nguoi_soan": "cau-hoi-nghien-cuu, thiet-ke-nghien-cuu",
           "cau_hoi": "Bao nhiêu phần trăm người bệnh được xét nghiệm đủ hai chỉ số trong 12 tháng?",
           "diem_quyet_dinh": [{"cau_hoi": "Lấy mẫu hay lấy hết?", "khuyen_nghi": "Lấy mẫu", "ly_do": "đủ độ chính xác",
@@ -104,7 +102,7 @@ def nen(tmp_path_factory):
     for cong in ("G0", "G1"):
         dx[cong] = {}
         for k, v in meta["gate_params"][cong].items():
-            if k in DX.khoa_hop_le(cong) and G0Q._present(v) or k == "budget":
+            if (k in DX.khoa_hop_le(cong) or k == "budget") and G0Q._present(v):
                 dx[cong][k] = {"gia_tri": _bo_dinh_danh(v), "can_cu": list(CAN_CU)}
                 if k in DX.PHAI_HOI_BAC_SI[cong]:
                     dx[cong][k]["bac_si_kiem"] = f"{k} đúng thực tế đơn vị?"
@@ -248,7 +246,8 @@ def test_phieu_du_noi_dung_de_doc_va_chot(goc):
     assert dx["cau_hoi"] in van and f"`{DX.dau_de_xuat(goc / 'exports' / MA, MA)}`" in van
     assert "Lấy hết: tốn công hơn" in van and "finer_feasible đúng thực tế đơn vị?" in van
     assert "WHO ICTRP" in van and "PROSPERO" not in van and "| None |" not in van
-    assert f"chot --study {MA}" in van and "Khoảng trống: Y văn" in van
+    t4 = json.loads((goc / "exports" / MA / f"G0_KHOANG_TRONG_{MA}.json").read_text(encoding="utf-8"))
+    assert f"chot --study {MA}" in van and f"Khoảng trống: {t4['phat_bieu_khoang_trong']}" in van
     for cong in ("G0", "G1"):
         for k in dx[cong]:
             assert f"| {DX.NHAN.get(k, k)} |" in van, k

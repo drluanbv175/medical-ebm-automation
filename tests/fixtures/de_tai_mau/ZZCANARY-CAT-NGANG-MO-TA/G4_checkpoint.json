@@ -1,0 +1,35 @@
+{
+  "gate": "G4",
+  "study": "ZZCANARY-CAT-NGANG-MO-TA",
+  "run_date": "2026-12-23",
+  "g4_status": "PENDING — CHỜ BÁC SĨ KÝ SAP",
+  "g4_sap_version": "1.0",
+  "g4_lock_date": null,
+  "n_from_g3": 428,
+  "alpha": 0.05,
+  "power": 0.8,
+  "design_code": "cross_sectional",
+  "reporting_standard": "STROBE",
+  "loai_muc_12": "chinh_xac",
+  "g3_trang_thai_luc_sinh": "DRAFT_READY_NEEDS_STATISTICIAN_REVIEW",
+  "guardrail": "✅ PASS",
+  "pending_doctor_actions": [
+    "Điền mọi ô [CẦN…] ở mục bắt buộc §1/§2/§4/§5/§9/§10/§19 và chứng chỉ khoá (Phần 5); không xoá mục bắt buộc",
+    "Điền xong thì chạy python3 tools/hop_dong_sap.py ghi --study ZZCANARY-CAT-NGANG-MO-TA (hợp đồng SAP máy đọc + băm vào chứng chỉ khoá — G6/G7 đọc hợp đồng này)",
+    "Xử lý các mục REVIEW/BLOCK của python3 tools/g4_quality_gate.py (G3 phải PASS_G3_CONFIRMED)",
+    "Thống kê viên/PI ghi gate_params.G4 (EPV/VIF, cơ chế dữ liệu thiếu, nhóm nhỏ tiền định, reviewed_by_role, reviewed_at ISO, dau_van_tay_chot theo dấu bộ chấm in)",
+    "Thống kê viên/PI TỰ ký: python3 tools/approve_gate.py --gate G4 (agent không ký thay)"
+  ],
+  "lock_instruction": "G4 chỉ khoá khi thống kê viên/PI TỰ ký bằng approve_gate.py --gate G4 (sổ cái phê duyệt có niêm phong) sau khi g4_quality_gate.py báo READY_FOR_SIGNATURE — hệ thống không tự ghi trạng thái khoá",
+  "sinh_lai": {
+    "giu_ban_bien_tap": false,
+    "trang_thai_dau": "MAY_SINH_NGUYEN",
+    "ly_do": "bản đang có là bản MÁY SINH NGUYÊN (khớp dấu SHA-256 lần sinh trước, chưa ai sửa) — đầu vào đã đổi (N: 482 → 428), tự sinh lại",
+    "dau_vao_doi": "N: 482 → 428",
+    "dau_vao_hien_hanh": {
+      "design_code": "cross_sectional",
+      "n": 428
+    },
+    "co_sinh_lai": "--regenerate"
+  }
+}

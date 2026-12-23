@@ -94,6 +94,21 @@ fi
 
 # (Chot mirror .codex/agents them 14/10/2026 da GO 19/11/2026 cung ban sao Codex — bac si khong con dung Codex.)
 
+# Them 23/12/2026 (bac si: «Dong y, tao kho rieng»): ho so de tai that o kho rieng tu, repo nay CONG KHAI. Commit co tep
+# exports/<de tai that>/ (git add -f, nhanh cu tron vao) ⇒ day len la lo, go sau khong rut lai duoc ⇒ CHAN truoc commit.
+# Ma 2 = khong do duoc ⇒ ⚪ bao, KHONG chan (CI chay cung phep do va CHAN).
+if [ -f tools/ho_so_rieng.py ]; then
+  python3 tools/ho_so_rieng.py chan-cong-khai
+  MA_HSR=$?
+  if [ "$MA_HSR" -eq 1 ]; then
+    echo "" >&2
+    echo "CHAN COMMIT: ho so de tai that dang duoc dua vao kho CONG KHAI (xem 🔴 o tren)." >&2
+    exit 1
+  elif [ "$MA_HSR" -ne 0 ]; then
+    echo "⚪ pre-commit: khong do duoc ho so o kho cong khai (ma $MA_HSR) — kiem tay: python3 tools/ho_so_rieng.py chan-cong-khai" >&2
+  fi
+fi
+
 # Them 2026-07-31 sau su co that: commit a21a01f di qua TOAN BO cac chot tren
 # sach hoan toan, trong khi file de cuong dang hong 26 cho — cac placeholder gia
 # tri cua bang du kien ket qua ("n = —", "cOR = —") bi mot buoc xu ly van ban doi
@@ -149,7 +164,8 @@ fi
 # Them 22/12/2026 (bac si: «dac ta BTM lech ke hoach phan tich van de nay hay xay ra... dung de cac van de da sua lai bi lap
 # di lap lai»): SAP, bo bien hay dac ta phan tich cua mot de tai that doi ma phan tich nao do khong duoc soat lai ⇒ truoc day
 # khong chot nao o luc commit bao. Nay cham lai CA de tai co tep dang stage: hop dong SAP, phu SAP ↔ dac ta, dau neo tung
-# phan tich. Ma 2 = khong do duoc ⇒ ⚪ bao, KHONG chan (CI cham moi de tai that va CHAN).
+# phan tich. Ma 2 = khong do duoc ⇒ ⚪ bao, KHONG chan.
+# Ho so that o kho rieng (23/12/2026): chot nay chay that khi `ho_so_rieng.py chup` goi no tren phan da stage o kho rieng.
 if [ -f tools/neo_xuyen_cong.py ]; then
   python3 tools/neo_xuyen_cong.py kiem --staged
   MA_NEO=$?
@@ -159,7 +175,7 @@ if [ -f tools/neo_xuyen_cong.py ]; then
     echo "    python3 tools/neo_xuyen_cong.py ghi --study <ma> --da-soat <id,...> --ly-do \"...\"" >&2
     exit 1
   elif [ "$MA_NEO" -ne 0 ]; then
-    echo "⚪ pre-commit: khong do duoc dau neo xuyen cong (ma $MA_NEO) — CI van chan; kiem tay: python3 tools/neo_xuyen_cong.py kiem --tat-ca" >&2
+    echo "⚪ pre-commit: khong do duoc dau neo xuyen cong (ma $MA_NEO) — kiem tay: python3 tools/neo_xuyen_cong.py kiem --tat-ca" >&2
   fi
 fi
 

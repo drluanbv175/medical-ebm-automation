@@ -1,0 +1,10 @@
+Variable / Field Name,Form Name,Section Header,Field Type,Field Label,"Choices, Calculations, OR Slider Labels",Field Note,Text Validation Type OR Show Slider Number,Text Validation Min,Text Validation Max,Identifier?,Branching Logic (Show field only if...),Required Field?,Custom Alignment,Question Number (surveys only),Matrix Group Name,Matrix Ranking?,Field Annotation
+record_id,phieu,,text,Mã nghiên cứu,,,,,,,,y,,,,,
+ngay_kham,phieu,,text,Ngày khám khảo sát,,,date_dmy,,,,,y,,,,,
+tuoi,phieu,,text,Tuổi (năm),,,integer,18,110,,,y,,,,,
+gioi,phieu,,radio,Giới,"1, Nam | 2, Nữ",,,,,,,y,,,,,
+so_thuoc,phieu,,text,Số thuốc hạ áp đang dùng,,,integer,0,10,,,y,,,,,
+ha_tt_tb,phieu,,text,Huyết áp tâm thu trung bình 2 lần đo (mmHg),,,integer,60,260,,,y,,,,,
+kiem_soat_ha,phieu,,radio,Đạt kiểm soát huyết áp (< 140/90 mmHg),"0, Không | 1, Có",,,,,,,y,,,,,
+kiem_soat_ha_130,phieu,,calc,Đạt đích huyết áp tâm thu < 130 mmHg (máy tự tính),"if([ha_tt_tb] < 130, 1, 0)",,,,,,,y,,,,,
+thuoc_khac,phieu,,text,"Thuốc khác đang dùng, ghi rõ",,,,,,,,y,,,,,

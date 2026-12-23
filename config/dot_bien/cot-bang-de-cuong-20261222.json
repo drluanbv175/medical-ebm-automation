@@ -85,8 +85,16 @@
    "ma": "CBD-CAT-HANG",
    "chot": "[Cột bảng đề cương 22/12] hàng bị cắt đôi giữa hai trang",
    "tep": "tools/md2docx_vn.py",
-   "cu": "            table.rows[r]._tr.get_or_add_trPr().append(OxmlElement(\"w:cantSplit\"))",
+   "cu": "            hang._tr.get_or_add_trPr().append(OxmlElement(\"w:cantSplit\"))",
    "moi": "            pass",
+   "test": "tests/test_cot_bang_de_cuong_20261222.py"
+  },
+  {
+   "ma": "CBD-DUYET-LAI-BANG",
+   "chot": "[Cột bảng đề cương 23/12] lấy từng ô bằng cách duyệt lại cả bảng, bảng dài mất hàng chục giây",
+   "tep": "tools/md2docx_vn.py",
+   "cu": "        for c, cell in enumerate(hang.cells):\n",
+   "moi": "        for c in range(ncols):\n            cell = table.cell(r, c)\n",
    "test": "tests/test_cot_bang_de_cuong_20261222.py"
   },
   {

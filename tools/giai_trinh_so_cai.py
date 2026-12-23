@@ -153,28 +153,43 @@ def _thu_tu(rec: Dict[str, Any]) -> Tuple[datetime, int]:
 
 
 # ─────────────────────────────── truy nội dung đã ký trong git ───────────────────────────────
-def _git(root: Path, *args: str, input_bytes: Optional[bytes] = None) -> Optional[bytes]:
+def _git(root: Path, *args: str, input_bytes: Optional[bytes] = None,
+         env: Optional[Dict[str, str]] = None) -> Optional[bytes]:
     try:
         r = subprocess.run(["git", "-C", str(root), *args], input=input_bytes, capture_output=True, timeout=180,
-                           check=False)
+                           check=False, env=env)
     except (OSError, subprocess.SubprocessError):
         return None
     return r.stdout if r.returncode == 0 else None
 
 
+def _kho_rieng(tep: Path) -> Optional[Dict[str, str]]:
+    """Biến môi trường để git hỏi kho hồ sơ riêng (đề tài thật, từ 23/12/2026); None khi hồ sơ này không ở đó."""
+    import ho_so_rieng  # noqa: PLC0415
+
+    return ho_so_rieng.moi_truong_git(tep)
+
+
 def _truy_git(root: Path, tep: Path) -> Dict[str, Dict[str, str]]:
+    """{sha256 nội dung: {"commit", "ngay", "blob"}} gộp hai nơi: kho đang đứng (lịch sử tới 23/12/2026, mã commit đã
+    ghi ở các báo cáo cũ nên được giữ) và kho hồ sơ riêng (bản sau đó). Trùng nội dung ⇒ lấy kho đang đứng."""
+    mt = _kho_rieng(tep)
+    return {**(_truy_mot_kho(root, tep, mt) if mt is not None else {}), **_truy_mot_kho(root, tep, None)}
+
+
+def _truy_mot_kho(root: Path, tep: Path, env: Optional[Dict[str, str]]) -> Dict[str, Dict[str, str]]:
     """{sha256 nội dung: {"commit": 8 ký tự, "ngay": ISO, "blob": id}} — commit CŨ NHẤT mang đúng nội dung đó.
 
     Đọc `git log --all --raw` của đúng đường dẫn (blob mới của mỗi commit), băm từng blob qua `git cat-file --batch`.
     Không phải kho git / lỗi git ⇒ {} (nơi gọi ghi «không truy được»)."""
-    top = _git(root, "rev-parse", "--show-toplevel")
+    top = _git(root, "rev-parse", "--show-toplevel", env=env)
     if not top:
         return {}
     try:
         rel = Path(tep).resolve().relative_to(Path(top.decode("utf-8").strip()).resolve()).as_posix()
     except ValueError:
         return {}
-    out = _git(root, "log", "--all", "--no-abbrev", "--raw", "--format=@@%H %cI", "--", rel)
+    out = _git(root, "log", "--all", "--no-abbrev", "--raw", "--format=@@%H %cI", "--", rel, env=env)
     if not out:
         return {}
     blob_commit: Dict[str, Tuple[str, str]] = {}
@@ -190,7 +205,7 @@ def _truy_git(root: Path, tep: Path) -> Dict[str, Dict[str, str]]:
     if not blob_commit:
         return {}
     ds = list(blob_commit)
-    raw = _git(root, "cat-file", "--batch", input_bytes=("\n".join(ds) + "\n").encode())
+    raw = _git(root, "cat-file", "--batch", input_bytes=("\n".join(ds) + "\n").encode(), env=env)
     if raw is None:
         return {}
     ra: Dict[str, Dict[str, str]] = {}
@@ -211,8 +226,10 @@ def _truy_git(root: Path, tep: Path) -> Dict[str, Dict[str, str]]:
     return ra
 
 
-def _doc_blob(root: Path, blob: str) -> Optional[bytes]:
-    return _git(root, "cat-file", "blob", blob)
+def _doc_blob(root: Path, blob: str, tep: Path) -> Optional[bytes]:
+    b = _git(root, "cat-file", "blob", blob)
+    mt = _kho_rieng(tep) if b is None else None
+    return b if mt is None else _git(root, "cat-file", "blob", blob, env=mt)
 
 
 # ─────────────────────────────── mô phỏng «sống lại» ───────────────────────────────
@@ -391,7 +408,7 @@ def do(study: str, root: Optional[Path] = None, *, truy_git: bool = True) -> Dic
         song = None
         if (la_hien_hanh and hl == HET_HIEU_LUC and str(r.get("decision")) == "APPROVED"
                 and any(x["ma"] == "NOI_DUNG_DA_DOI" for x in ly) and git_tt and p is not None):
-            noi_dung = _doc_blob(root, git_tt["blob"])
+            noi_dung = _doc_blob(root, git_tt["blob"], p)
             if noi_dung is not None and hashlib.sha256(noi_dung).hexdigest() == r.get("evidence_hash"):
                 song = _song_lai(g, study, out_dir, p.name, noi_dung)
         elif hl != HET_HIEU_LUC or not la_hien_hanh:

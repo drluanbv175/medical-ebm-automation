@@ -1,0 +1,6 @@
+muc_tieu,khai_niem,vai_tro,bien,kieu,cau_hoi,cong_cu,phan_tich_sap,ghi_chu
+1,tỷ lệ kiểm soát huyết áp,ket_cuc_chinh,kiem_soat_ha,nhi_phan,C1,đo huyết áp chuẩn hoá,SAP §4 tỷ lệ + KTC 95%,"GIẢ LẬP CANARY — dữ liệu tổng hợp, không PII"
+1,tỷ lệ kiểm soát huyết áp,dinh_nghia_thay_the,kiem_soat_ha_130,nhi_phan,C2,"Đích huyết áp tâm thu < 130 mmHg theo hướng dẫn ACC/AHA 2017 (Whelton 2018, PMID 29133356)",SAP §9 định nghĩa thay thế,"GIẢ LẬP CANARY — dữ liệu tổng hợp, không PII"
+1,tuổi,mo_ta,tuoi,lien_tuc,A1,phiếu,SAP §3 mô tả,"GIẢ LẬP CANARY — dữ liệu tổng hợp, không PII"
+1,giới,mo_ta,gioi,nhi_phan,A2,phiếu,SAP §3 mô tả,"GIẢ LẬP CANARY — dữ liệu tổng hợp, không PII"
+1,số thuốc hạ áp,mo_ta,so_thuoc,dem,B1,hồ sơ,SAP §3 mô tả,"GIẢ LẬP CANARY — dữ liệu tổng hợp, không PII"

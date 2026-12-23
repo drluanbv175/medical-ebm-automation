@@ -282,9 +282,20 @@ def luu_ban_bat_bien(qms_dir: Path, nguon_dir: Path, gate: str, so_pb: int, bam_
             "gate_params_sha256": man["gate_params_sha256"], "nguon": nguon}
 
 
-def _git_bytes(repo: Path, *args: str) -> Optional[bytes]:
+def _cac_kho_git(repo: Path, study: str) -> List[Optional[Dict[str, str]]]:
+    """Môi trường git lần lượt cần hỏi để có lịch sử hồ sơ một đề tài: kho hồ sơ riêng (đề tài thật, từ 23/12/2026) rồi
+    kho đang đứng (None). Mã commit hai kho khác nhau nên nơi dùng phải hỏi cả hai."""
     try:
-        r = subprocess.run(["git", "-C", str(repo), *args], capture_output=True, timeout=120)
+        import ho_so_rieng as HSR  # noqa: PLC0415
+    except ImportError:  # bản sao chỉ mang vài công cụ
+        return [None]
+    mt = HSR.moi_truong_git(Path(repo) / "exports" / study)
+    return [None] if mt is None else [mt, None]
+
+
+def _git_bytes(repo: Path, *args: str, env: Optional[Dict[str, str]] = None) -> Optional[bytes]:
+    try:
+        r = subprocess.run(["git", "-C", str(repo), *args], capture_output=True, timeout=120, env=env)
     except (OSError, subprocess.SubprocessError):
         return None
     return r.stdout if r.returncode == 0 else None
@@ -298,16 +309,19 @@ def _la_tep_noi_dung(ten: str, gate: str) -> bool:
 def _dung_ban_git(repo: Path, commit: str, study: str, gate: str, dich: Path) -> bool:
     """Dựng thư mục đề tài thu gọn (study_meta + tệp GN_*) ở `commit` vào `dich`; False khi không có đề tài ở đó."""
     goc = f"exports/{study}/"
-    ds = _git(repo, "ls-tree", "--name-only", commit, "--", goc)
-    meta = _git_bytes(repo, "show", f"{commit}:{goc}study_meta.json")
-    if ds is None or meta is None:
+    for mt in _cac_kho_git(repo, study):
+        ds = _git(repo, "ls-tree", "--name-only", commit, "--", goc, env=mt)
+        meta = _git_bytes(repo, "show", f"{commit}:{goc}study_meta.json", env=mt)
+        if ds is not None and meta is not None:
+            break
+    else:
         return False
     dich.mkdir(parents=True, exist_ok=True)
     (dich / "study_meta.json").write_bytes(meta)
     for dong in ds.splitlines():
         ten = dong.strip().rsplit("/", 1)[-1]
         if _la_tep_noi_dung(ten, gate):
-            b = _git_bytes(repo, "show", f"{commit}:{goc}{ten}")
+            b = _git_bytes(repo, "show", f"{commit}:{goc}{ten}", env=mt)
             if b is not None:
                 (dich / ten).write_bytes(b)
     return True
@@ -316,8 +330,9 @@ def _dung_ban_git(repo: Path, commit: str, study: str, gate: str, dich: Path) ->
 def tim_ban_khoa_trong_git(out_dir: Path, gate: str, bam_khoa: str, toi_da: int = 300) -> Optional[str]:
     """Commit (mới → cũ) mà nội dung `gate` của đề tài cho đúng `bam_khoa`; None khi không tìm được."""
     repo, study = Path(out_dir).resolve().parents[1], Path(out_dir).name
-    ds = _git(repo, "log", "--format=%H", "-n", str(toi_da), "--", f"exports/{study}")
-    for c in (ds or "").split():
+    lenh = ("log", "--format=%H", "-n", str(toi_da), "--", f"exports/{study}")
+    ds = [c for mt in _cac_kho_git(repo, study) for c in (_git(repo, *lenh, env=mt) or "").split()]
+    for c in ds:
         with tempfile.TemporaryDirectory() as td:
             if _dung_ban_git(repo, c, study, gate, Path(td) / study):
                 if noi_dung_khoa(Path(td) / study, gate)[0] == bam_khoa:
@@ -810,10 +825,10 @@ def du_bao(so: Any, out_dir: Path, cham: Set[str], meta: Optional[Dict[str, Any]
     return {"do": do, "vang": vang}
 
 
-def _git(repo: Path, *args: str) -> Optional[str]:
+def _git(repo: Path, *args: str, env: Optional[Dict[str, str]] = None) -> Optional[str]:
     try:
         r = subprocess.run(["git", "-C", str(repo), *args], capture_output=True, text=True, encoding="utf-8",
-                           errors="replace", timeout=120)
+                           errors="replace", timeout=120, env=env)
     except (OSError, subprocess.SubprocessError):
         return None
     return r.stdout if r.returncode == 0 else None
@@ -829,6 +844,24 @@ def _meta_o(repo: Path, ref: str, study: str) -> Optional[Dict[str, Any]]:
     except ValueError:
         return None
     return d if isinstance(d, dict) else None
+
+
+def de_tai_roi_kho(repo: Path, sau: str, duong: Iterable[str]) -> Set[str]:
+    """Đề tài THẬT mà bản `sau` (":" rỗng = chỉ mục) không còn theo dõi tệp nào: hồ sơ chuyển sang kho riêng
+    (`ho_so_rieng.py`, 23/12/2026). Tệp trên đĩa cây chính ở lại nên khoá không bị phá. Còn dù chỉ MỘT tệp, hoặc
+    không phải đề tài thật đã khai ⇒ không thuộc diện này, vẫn chấm như mọi thay đổi."""
+    import gate_contract as GC  # noqa: PLC0415
+
+    ra: Set[str] = set()
+    for study in {m.group(1) for d in duong if (m := _RE_TEP_DE_TAI.match(d))}:
+        if not GC.is_real_study_denylisted(study):
+            continue
+        goc = f"exports/{study}/"
+        con = (_git(repo, "ls-tree", "-r", "--name-only", sau, "--", goc) if sau else
+               _git(repo, "ls-files", "--", goc))
+        if con is not None and not con.strip():
+            ra.add(study)
+    return ra
 
 
 def thay_doi(repo: Path, so_voi: Optional[str]) -> Optional[Dict[str, Set[str]]]:
@@ -847,9 +880,10 @@ def thay_doi(repo: Path, so_voi: Optional[str]) -> Optional[Dict[str, Set[str]]]
     if ds is None:
         return None
     theo_de_tai: Dict[str, List[str]] = {}
+    roi = de_tai_roi_kho(repo, sau, ds.split("\0"))
     for duong in (x for x in ds.split("\0") if x):
         m = _RE_TEP_DE_TAI.match(duong)
-        if m:
+        if m and m.group(1) not in roi:
             theo_de_tai.setdefault(m.group(1), []).append(m.group(2))
     ra: Dict[str, Set[str]] = {}
     for study, ten in theo_de_tai.items():
@@ -936,9 +970,10 @@ def nguon_bo_khoi_tltk(repo: Path, so_voi: Optional[str]) -> Optional[Dict[str, 
     if ds is None:
         return None
     ra: Dict[str, Set[str]] = {}
+    roi = de_tai_roi_kho(repo, sau, ds.split("\0"))
     for duong in (x for x in ds.split("\0") if x):
         m = _RE_TEP_DE_TAI.match(duong)
-        if not m or m.group(2) != TEP_DE_CUONG_NOP.format(s=m.group(1)):
+        if not m or m.group(1) in roi or m.group(2) != TEP_DE_CUONG_NOP.format(s=m.group(1)):
             continue
         bo = (dinh_danh_tltk(_git(repo, "show", f"{truoc}:{duong}"))
               - dinh_danh_tltk(_git(repo, "show", f"{sau}:{duong}")))
