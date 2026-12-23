@@ -120,7 +120,7 @@ def test_main_nhanh_ordinal_ghi_du_bang_va_json(tmp_path, monkeypatch):
     _du_lieu(n=600, n_cum=12, sd_cum=0.5).to_csv(duong, index=False)
     monkeypatch.setattr(sys, "argv", [
         "run_stats_analysis.py", "--data", str(duong), "--outcome", "G1", "--group", "cho_phut",
-        "--covariates", "tai_kham", "--outcome-type", "ordinal", "--cot-cum", "ma_ban",
+        "--don-vi-phoi-nhiem", "1", "--covariates", "tai_kham", "--outcome-type", "ordinal", "--cot-cum", "ma_ban",
         "--study", "SYN", "--gate", "G6"])
     RSA.main()
     out = tmp_path / "exports" / "SYN"

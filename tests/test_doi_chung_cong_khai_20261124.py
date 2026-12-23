@@ -280,12 +280,17 @@ def _so_he_tu_tom_tat(d: Path) -> dict:
     return json.loads((d / "G6_analysis_summary.json").read_text(encoding="utf-8"))
 
 
+def _don_bien(bien: str) -> list[str]:
+    """Tham số mô hình một biến; tuổi và chỉ số khối là biến liên tục ⇒ OR cho mỗi 1 đơn vị như bài gốc."""
+    return ["--outcome", "qft_duong", "--group", bien, "--outcome-type", "binary",
+            *(["--don-vi-phoi-nhiem", "1"] if bien in ("tuoi", "bmi") else [])]
+
+
 @pytest.mark.parametrize("bien", DC.YEU_TO)
 def test_engine_g6_tai_lap_or_tho_cong_bo(bien, tmp_path, monkeypatch):
     """Mỗi yếu tố: run_stats_analysis (hồi quy logistic đơn biến) ⇒ OR, KTC, p làm tròn = Bảng 2 (trừ 2 ô dữ liệu
     sửa)."""
-    d = _khung_dc(tmp_path, monkeypatch, "DC-QFT", ["--outcome", "qft_duong", "--group", bien,
-                                                    "--outcome-type", "binary"])
+    d = _khung_dc(tmp_path, monkeypatch, "DC-QFT", _don_bien(bien))
     tom = _so_he_tu_tom_tat(d)
     r = next(x for x in tom["multivariate"]["results"] if x["variable"] == bien)
     m = next(x for x in DC.CONG_BO if x["loai"] == "or_tho" and x["bien"] == bien)
@@ -366,8 +371,7 @@ def test_engine_g6_doi_chieu_toan_bo_cong_bo_dat(tmp_path, monkeypatch):
     he["ty_le:qft_duong"] = {"uoc": t["ty_le"], "ci": t["CI_95_wilson_doc_lap"], "so_su_kien": t["so_su_kien"],
                              "n": t["n"]}
     for i, b in enumerate(DC.YEU_TO):
-        d = _khung_dc(tmp_path / f"db{i}", monkeypatch, f"DC-DB{i}", ["--outcome", "qft_duong", "--group", b,
-                                                                     "--outcome-type", "binary"])
+        d = _khung_dc(tmp_path / f"db{i}", monkeypatch, f"DC-DB{i}", _don_bien(b))
         r = next(x for x in _so_he_tu_tom_tat(d)["multivariate"]["results"] if x["variable"] == b)
         he[f"or_tho:{b}"] = {"uoc": r["OR_adj"], "ci": r["CI_95"], "p": r["p"]}
     d = _khung_dc(tmp_path / "mv", monkeypatch, "DC-MV", THAM_SO_DA_BIEN)

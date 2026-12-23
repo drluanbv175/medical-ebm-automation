@@ -85,10 +85,11 @@ def _dac_ta(d: Path, duyet: bool = True, **sua) -> dict:
     dt = {"nguon_sap": sap.name, "sha256_sap": hashlib.sha256(sap.read_bytes()).hexdigest(), "phan_tich": [
         {"id": "chinh", "vai": "chinh", "sap_muc": "§4", "mo_ta": "thứ tự",
          "tham_so": {"outcome": "g1", "group": "cho", "covariates": ["kg"], "hiep_bien_phan_loai": ["kg"],
-                     "outcome_type": "ordinal", "loc": "hop_le == 1", "n_imputations": 2}},
+                     "don_vi_phoi_nhiem": 1, "outcome_type": "ordinal", "loc": "hop_le == 1", "n_imputations": 2}},
         {"id": "dn_tu", "vai": "do_nhay", "sap_muc": "§9", "mo_ta": "tự điền",
          "tham_so": {"outcome": "g1", "group": "cho", "covariates": ["kg"], "hiep_bien_phan_loai": ["kg"],
-                     "outcome_type": "ordinal", "loc": "hop_le == 1 and mode == 1", "n_imputations": 2}},
+                     "don_vi_phoi_nhiem": 1, "outcome_type": "ordinal", "loc": "hop_le == 1 and mode == 1",
+                     "n_imputations": 2}},
         {"id": "ty_le", "vai": "mo_ta", "sap_muc": "§3", "mo_ta": "tỷ lệ",
          "tham_so": {"ty_le": ["g1"], "nguong_ty_le": 4, "loc": "hop_le == 1"}},
         {"id": "spline", "vai": "do_nhay", "sap_muc": "§9", "mo_ta": "phi tuyến", "chua_tu_dong": "chưa có RCS"}]}
@@ -315,7 +316,7 @@ def test_phoi_nhiem_lien_tuc_bo_so_tho_o_ca_ba(tmp_path, monkeypatch):
     _vao_tien_trinh(monkeypatch, tmp_path, d)
     monkeypatch.setattr(sys, "argv", ["run_stats_analysis.py", "--data", str(d / "05_clean_locked" / "k.csv"),
                                       "--study", "SAP", "--gate", "G6", "--outcome", "nhom", "--group", "cho",
-                                      "--outcome-type", "binary", "--n-imputations", "2"])  # fmt: skip
+                                      "--outcome-type", "binary", "--n-imputations", "2", "--don-vi-phoi-nhiem", "1"])
     with contextlib.redirect_stdout(io.StringIO()):
         RSA.main()
     tom = json.loads((d / "G6_analysis_summary.json").read_text(encoding="utf-8"))

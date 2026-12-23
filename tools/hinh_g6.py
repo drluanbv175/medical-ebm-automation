@@ -903,6 +903,12 @@ def _bang_tho_hieu_chinh(chi_muc: Dict[str, Any]) -> Dict[str, List[Dict[str, st
         for c in (u.get("hr_cap") or {}).get("cap") or []:  # 23/12/2026: Cox chung nhiều nhóm — mỗi cặp một dòng
             _them("HR", f"{ten}: {c['nhom']} so với {c['chuan']}", x.get("vai") or "", c.get("HR"), c.get("CI_95"),
                   c.get("p"), "Hiệu chỉnh (Cox)" if u["hr_cap"].get("mo_hinh") == "hiệu chỉnh" else "Thô (Cox)")
+        nc = u.get("nhom_cap") or {}  # 23/12/2026: biến nhóm phân loại — mỗi nhóm so với nhóm tham chiếu một dòng
+        for khoi, mh in ((nc, "Hiệu chỉnh (gán đa trị)" if nc.get("gan_da_tri") else "Hiệu chỉnh"),
+                         (nc.get("ca_day_du") or {}, "Hiệu chỉnh (ca đầy đủ)")):
+            for c in khoi.get("cap") or []:
+                _them((nc.get("thuoc_do") or "OR").split()[0], f"{ten}: {c['nhom']} so với {c['chuan']}",
+                      x.get("vai") or "", c.get("uoc_luong"), c.get("CI_95"), c.get("p"), mh)
         # 06/12/2026 (trọn vòng thuan_tap_canh_tranh): SHR Fine–Gray của từng lượt SAP (chính · nhóm nhỏ · độ nhạy thô)
         # — trục riêng (SHR không chung trục với HR Cox: khác đại lượng ước lượng); thô = lượt không hiệp biến
         ct = u.get("canh_tranh") or {}
