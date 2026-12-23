@@ -1967,6 +1967,10 @@ class TronVong:
     def g4(self) -> None:
         hs = self.kb.get("ho_so_tron_vong") or {}
         sap = self.out / f"G4_A5_SAP_FINAL_{self.study}.md"
+        if hs.get("cach_gop"):  # thống kê viên chọn mô hình gộp trước khi sinh SAP (24/12/2026)
+            meta = self._meta()
+            meta.setdefault("gate_params", {}).setdefault("G4", {})["cach_gop"] = hs["cach_gop"]
+            self._ghi_meta(meta)
         self.chay("G4 sinh SAP (sau G3 đã làm tươi)", "run_g4_auto.py", "--study", self.study)
         da_hoi: Dict[str, str] = {}
         them_bien = "; ".join(r[1] for r in (self.kb.get("bien_so") or {}).get("ma_tran", [])

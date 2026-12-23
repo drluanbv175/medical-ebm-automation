@@ -59,10 +59,10 @@
     },
     {
       "ma": "DBB-GOP-DL",
-      "chot": "[Đọc bài dự báo như phản biện 24/12] SAP nêu DerSimonian–Laird cạnh REML không bị báo oan",
+      "chot": "[Đọc bài dự báo như phản biện 24/12] khoảng tin cậy Hartung–Knapp–Sidik–Jonkman không bị đọc thành phương sai Sidik–Jonkman",
       "tep": "tools/chay_sap_g6.py",
-      "cu": "    ten = [] if re.search(r\"DerSimonian\", chu, re.IGNORECASE) else ten",
-      "moi": "    ten = list(ten)",
+      "cu": "r\"(?<!Knapp)(?<!Knapp.)(?<!Knapp..)Sidik\\W{0,3}Jonkman\"",
+      "moi": "r\"Sidik\\W{0,3}Jonkman\"",
       "test": "tests/test_bai_du_bao_nhu_phan_bien_20261224.py::test_sap_gop_dung_cach_may_chay_thi_khong_bao"
     },
     {

@@ -37,8 +37,8 @@
       "ma": "CTS-DOC-DO-NHAY",
       "chot": "[cách tính SAP 23/12] cách khai ở §9 (độ nhạy) bị tính cho phân tích chính ⇒ đỏ",
       "tep": "tools/hop_dong_sap.py",
-      "cu": "    khai += [(k, v, True) for k, v, _dn, _c in _khai_cach_tinh(sap9)]",
-      "moi": "    khai += [(k, v, False) for k, v, _dn, _c in _khai_cach_tinh(sap9)]",
+      "cu": "    khai += [(k, v, True, c) for k, v, _dn, c in _khai_cach_tinh(sap9)]",
+      "moi": "    khai += [(k, v, False, c) for k, v, _dn, c in _khai_cach_tinh(sap9)]",
       "test": "tests/test_cach_tinh_sap_doc_20261223.py"
     },
     {

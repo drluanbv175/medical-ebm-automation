@@ -639,7 +639,26 @@ def _tong_quan(goc: Dict[str, Any]) -> Dict[str, Any]:
     hm = dict(HINH_MAU_TONG_QUAN, rob2_tong={"cong_thuc": rob_tong})
     kb["du_lieu_redcap"] = {"hinh_mau": hm, "so_ho_so": 80, "dung_khi": [DU, 12]}
     _ap_loc(kb, "du_tieu_chuan == 1")
+    _gop_reml_hartung_knapp(kb)
     return kb
+
+
+def _gop_reml_hartung_knapp(kb: Dict[str, Any]) -> None:
+    """Thống kê viên chọn REML + khoảng tin cậy Hartung–Knapp ở G4 (24/12/2026): kịch bản này đi trọn đường SAP → hợp
+    đồng → đặc tả G6 → bản thảo bằng cách tính KHÁC mặc định; kịch bản gốc vẫn giữ DerSimonian–Laird."""
+    def doi(x: Any) -> Any:
+        if isinstance(x, dict):
+            return {k: doi(v) for k, v in x.items()}
+        if isinstance(x, (list, tuple)):
+            return type(x)(doi(v) for v in x)
+        return x.replace("DerSimonian–Laird", "REML, khoảng tin cậy Hartung–Knapp") if isinstance(x, str) else x
+
+    hs = kb["ho_so_tron_vong"] = doi(kb["ho_so_tron_vong"])
+    kb["pi"] = doi(kb["pi"])
+    hs["cach_gop"] = "reml_hk"
+    chinh = next(p for p in hs["g6"] if p.get("vai") == "chinh")
+    chinh["tham_so"]["cach_gop"] = "reml_hk"
+    chinh["mo_ta"] = "RR gộp nhập viện vì suy tim (ngẫu nhiên REML, Hartung–Knapp) + RR cố định, τ², I²"
 
 
 # 12 thử nghiệm đưa vào; nguy cơ nền nhánh chứng ≈ 3%/thử nghiệm (dao động log SD 0,4); RR thật 0,70 (giảm ~30%
