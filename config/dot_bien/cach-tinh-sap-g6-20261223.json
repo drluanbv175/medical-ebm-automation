@@ -7,7 +7,7 @@
       "tep": "tools/hop_dong_sap.py",
       "cu": "    if any(k.start() <= m.start() < k.end() for k in _TEN_KHAC_RE.finditer(cau)):",
       "moi": "    if False:",
-      "test": "tests/test_cach_tinh_sap_g6_20261223.py"
+      "test": "tests/test_cach_tinh_sap_doc_20261223.py"
     },
     {
       "ma": "CTS-DOC-TEN-TRAN",
@@ -15,7 +15,7 @@
       "tep": "tools/hop_dong_sap.py",
       "cu": "    return bool(_TRUNG_TD_RE.search(cau) or re.search(_KIEU_TAC_GIA + r\"$\", cau[:m.start()]))",
       "moi": "    return True",
-      "test": "tests/test_cach_tinh_sap_g6_20261223.py"
+      "test": "tests/test_cach_tinh_sap_doc_20261223.py"
     },
     {
       "ma": "CTS-DOC-PHU-DINH",
@@ -23,7 +23,7 @@
       "tep": "tools/hop_dong_sap.py",
       "cu": "                    if not _la_cach_tinh(khoa, cau, m) or bi_phu_dinh(cau, m.start()) \\",
       "moi": "                    if not _la_cach_tinh(khoa, cau, m) \\",
-      "test": "tests/test_cach_tinh_sap_g6_20261223.py"
+      "test": "tests/test_cach_tinh_sap_doc_20261223.py"
     },
     {
       "ma": "CTS-DOC-MO-HO",
@@ -31,7 +31,7 @@
       "tep": "tools/hop_dong_sap.py",
       "cu": "            mo_ho.append(khoa)",
       "moi": "            pass",
-      "test": "tests/test_cach_tinh_sap_g6_20261223.py"
+      "test": "tests/test_cach_tinh_sap_doc_20261223.py"
     },
     {
       "ma": "CTS-DOC-DO-NHAY",
@@ -39,7 +39,7 @@
       "tep": "tools/hop_dong_sap.py",
       "cu": "    khai += [(k, v, True) for k, v, _dn, _c in _khai_cach_tinh(sap9)]",
       "moi": "    khai += [(k, v, False) for k, v, _dn, _c in _khai_cach_tinh(sap9)]",
-      "test": "tests/test_cach_tinh_sap_g6_20261223.py"
+      "test": "tests/test_cach_tinh_sap_doc_20261223.py"
     },
     {
       "ma": "CTS-HD-TRUONG",
@@ -47,7 +47,7 @@
       "tep": "tools/hop_dong_sap.py",
       "cu": "        \"cach_tinh\": cach_tinh_sap(than(4), than(5), than(9)),",
       "moi": "        \"cach_tinh\": cach_tinh_sap(\"\", \"\", \"\"),",
-      "test": "tests/test_cach_tinh_sap_g6_20261223.py"
+      "test": "tests/test_cach_tinh_sap_doc_20261223.py"
     },
     {
       "ma": "CTS-DT-NOI",
@@ -55,7 +55,7 @@
       "tep": "tools/chay_sap_g6.py",
       "cu": "        loi += kiem_cach_tinh_sap(ds, hd_so)\n",
       "moi": "        pass\n",
-      "test": "tests/test_cach_tinh_sap_g6_20261223.py"
+      "test": "tests/test_cach_tinh_sap_doc_20261223.py"
     },
     {
       "ma": "CTS-DT-SAP-KHAI",
@@ -63,7 +63,7 @@
       "tep": "tools/chay_sap_g6.py",
       "cu": "            if k in (ct.get(\"mo_ho\") or []) or chay == can or (dn and chay in (dn_sap.get(k) or [])):",
       "moi": "            if k in (ct.get(\"mo_ho\") or []) or chay == can or chinh_sap.get(k) or (dn and chay in (dn_sap.get(k) or [])):",
-      "test": "tests/test_cach_tinh_sap_g6_20261223.py"
+      "test": "tests/test_cach_tinh_sap_doc_20261223.py"
     },
     {
       "ma": "CTS-DT-TU-CHON",
@@ -71,7 +71,7 @@
       "tep": "tools/chay_sap_g6.py",
       "cu": "            if k in (ct.get(\"mo_ho\") or []) or chay == can or (dn and chay in (dn_sap.get(k) or [])):",
       "moi": "            if k in (ct.get(\"mo_ho\") or []) or chay == can or not chinh_sap.get(k):",
-      "test": "tests/test_cach_tinh_sap_g6_20261223.py"
+      "test": "tests/test_cach_tinh_sap_doc_20261223.py"
     },
     {
       "ma": "CTS-DT-DO-NHAY-THIEU",
@@ -79,7 +79,7 @@
       "tep": "tools/chay_sap_g6.py",
       "cu": "        if co_phan_tich.get(k):",
       "moi": "        if False:",
-      "test": "tests/test_cach_tinh_sap_g6_20261223.py"
+      "test": "tests/test_cach_tinh_sap_doc_20261223.py"
     },
     {
       "ma": "CTS-DT-KHOA-THUA",
@@ -87,7 +87,7 @@
       "tep": "tools/chay_sap_g6.py",
       "cu": "for k in HD.CACH_TINH if ts.get(k) and k not in ap]",
       "moi": "for k in HD.CACH_TINH if False]",
-      "test": "tests/test_cach_tinh_sap_g6_20261223.py"
+      "test": "tests/test_cach_tinh_sap_doc_20261223.py"
     },
     {
       "ma": "CTS-DT-P-CHUNG",
@@ -143,7 +143,7 @@
       "tep": "tools/run_stats_analysis.py",
       "cu": "        **({\"trung_thoi_diem\": args.trung_thoi_diem, \"cox_nhieu_nhanh\": args.cox_nhieu_nhanh}\n           if args.time and args.event else {}),",
       "moi": "        **{},",
-      "test": "tests/test_cach_tinh_sap_g6_cli_20261223.py"
+      "test": "tests/test_cach_tinh_sap_g6_cli_20261223.py::test_cli_cox_chung_breslow_qua_cong_khoa_du_lieu"
     },
     {
       "ma": "CTS-RS-CO-THUA",
@@ -151,7 +151,7 @@
       "tep": "tools/run_stats_analysis.py",
       "cu": "    if (args.trung_thoi_diem != \"efron\" or args.cox_nhieu_nhanh) and not (args.time and args.event):",
       "moi": "    if False:",
-      "test": "tests/test_cach_tinh_sap_g6_cli_20261223.py"
+      "test": "tests/test_cach_tinh_sap_g6_cli_20261223.py::test_cli_cach_tinh_cox_dung_sai_cho_thi_dung"
     },
     {
       "ma": "CTS-GOP-TAM-Q",
@@ -159,7 +159,7 @@
       "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
       "cu": "    tb_co_dinh = mh[0] if mh else sum(",
       "moi": "    tb_co_dinh = sum(",
-      "test": "tests/test_cach_tinh_sap_g6_20261223.py"
+      "test": "tests/test_cach_tinh_sap_gop_20261223.py"
     },
     {
       "ma": "CTS-GOP-PHAN-NHOM",
@@ -167,7 +167,7 @@
       "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
       "cu": "        g = _gop_dl(con, cach_gop)",
       "moi": "        g = _gop_dl(con)",
-      "test": "tests/test_cach_tinh_sap_g6_20261223.py"
+      "test": "tests/test_cach_tinh_sap_gop_20261223.py"
     },
     {
       "ma": "CTS-GOP-KHONG-LOAI",
@@ -175,7 +175,7 @@
       "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
       "cu": "            cam.append(t[\"nghien_cuu\"])",
       "moi": "            pass",
-      "test": "tests/test_cach_tinh_sap_g6_20261223.py"
+      "test": "tests/test_cach_tinh_sap_gop_20261223.py"
     },
     {
       "ma": "CTS-GOP-NOI",
@@ -183,7 +183,7 @@
       "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
       "cu": "                   ts.get(\"cach_gop\"))\n",
       "moi": "                   None)\n",
-      "test": "tests/test_cach_tinh_sap_g6_20261223.py"
+      "test": "tests/test_cach_tinh_sap_gop_20261223.py"
     },
     {
       "ma": "CTS-GOP-IN",
@@ -191,7 +191,7 @@
       "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
       "cu": "        dl += [f\"- Cách tính: {kq['phuong_phap']}\" + (\" (SAP định trước)\" if kq.get(\"cach_gop\") else \"\"),",
       "moi": "        dl += [",
-      "test": "tests/test_cach_tinh_sap_g6_20261223.py"
+      "test": "tests/test_cach_tinh_sap_gop_20261223.py"
     },
     {
       "ma": "CTS-GOP-SPSS",
@@ -199,7 +199,7 @@
       "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
       "cu": "\"COMPUTE qi = wi * (yi - LN(smhr / smhs)) ** 2.\"]",
       "moi": "\"COMPUTE qi = wi * (yi - swy / sw) ** 2.\"]",
-      "test": "tests/test_cach_tinh_sap_g6_20261223.py"
+      "test": "tests/test_cach_tinh_sap_gop_20261223.py"
     },
     {
       "ma": "CTS-CONG-NOI",
@@ -207,7 +207,7 @@
       "tep": "tools/g6_quality_gate.py",
       "cu": "    loi += loi_cach_tinh_da_chay(hd_nd, tom)",
       "moi": "    pass",
-      "test": "tests/test_cach_tinh_sap_g6_20261223.py"
+      "test": "tests/test_cach_tinh_sap_doc_20261223.py"
     },
     {
       "ma": "CTS-CONG-SO",
@@ -215,7 +215,7 @@
       "tep": "tools/g6_quality_gate.py",
       "cu": "        if can != chay:",
       "moi": "        if False:",
-      "test": "tests/test_cach_tinh_sap_g6_20261223.py"
+      "test": "tests/test_cach_tinh_sap_doc_20261223.py"
     },
     {
       "ma": "CTS-R-TIES",
@@ -223,7 +223,7 @@
       "tep": "tools/cau_noi_r.py",
       "cu": "        \"@@TRUNG_THOI_DIEM@@\": chuoi_r(dt.get(\"trung_thoi_diem\") or \"efron\"),",
       "moi": "        \"@@TRUNG_THOI_DIEM@@\": chuoi_r(\"efron\"),",
-      "test": "tests/test_cach_tinh_sap_g6_20261223.py"
+      "test": "tests/test_cach_tinh_sap_gop_20261223.py"
     },
     {
       "ma": "CTS-SPSS-KHAC-PP",
@@ -231,7 +231,7 @@
       "tep": "tools/cau_noi_spss.py",
       "cu": "        khac = None if sv.get(\"trung_thoi_diem\") == \"breslow\" else ",
       "moi": "        khac = ",
-      "test": "tests/test_cach_tinh_sap_g6_20261223.py"
+      "test": "tests/test_cach_tinh_sap_gop_20261223.py"
     },
     {
       "ma": "CTS-G7-CAP",
@@ -255,7 +255,7 @@
       "tep": "tools/bieu_do_song_con.py",
       "cu": "                f = j / d if trung_thoi_diem == \"efron\" else 0.0",
       "moi": "                f = j / d",
-      "test": "tests/test_cach_tinh_sap_g6_20261223.py"
+      "test": "tests/test_cach_tinh_sap_hinh_20261223.py"
     },
     {
       "ma": "CTS-KM-NOI",
@@ -263,7 +263,7 @@
       "tep": "tools/hinh_g6.py",
       "cu": "                 trung_thoi_diem=ts.get(\"trung_thoi_diem\") or \"efron\")",
       "moi": "                 trung_thoi_diem=\"efron\")",
-      "test": "tests/test_cach_tinh_sap_g6_20261223.py"
+      "test": "tests/test_cach_tinh_sap_doc_20261223.py"
     },
     {
       "ma": "CTS-GK-MO-HO",
@@ -271,7 +271,7 @@
       "tep": "tools/dung_goi_ky.py",
       "cu": "        mo_ho = [\" và \".join(ten[k].values()) for k in ct.get(\"mo_ho\") or []]",
       "moi": "        mo_ho = []",
-      "test": "tests/test_cach_tinh_sap_g6_20261223.py"
+      "test": "tests/test_cach_tinh_sap_doc_20261223.py"
     },
     {
       "ma": "CTS-COX-TIES",
@@ -279,7 +279,7 @@
       "tep": "tools/cox_cach_tinh.py",
       "cu": "        self.c = thu_tu_trong_moc / dem[self.nhom_moc] if cach == \"efron\" else np.zeros(self.i_bc.size)",
       "moi": "        self.c = thu_tu_trong_moc / dem[self.nhom_moc]",
-      "test": "tests/test_cach_tinh_sap_g6_20261223.py"
+      "test": "tests/test_cach_tinh_sap_gop_20261223.py"
     },
     {
       "ma": "CTS-COX-DAU",
@@ -287,7 +287,7 @@
       "tep": "tools/cox_cach_tinh.py",
       "cu": "        for m, dau in ((cao, 1.0), (thap, -1.0)):",
       "moi": "        for m, dau in ((cao, -1.0), (thap, 1.0)):",
-      "test": "tests/test_cach_tinh_sap_g6_20261223.py"
+      "test": "tests/test_cach_tinh_sap_gop_20261223.py"
     }
   ]
 }
