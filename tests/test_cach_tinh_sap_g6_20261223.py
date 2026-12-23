@@ -379,11 +379,17 @@ def test_spss_that_khop_tung_cap_khi_breslow():
     assert len(dong) == 6 and {x["trang_thai"] for x in dong} == {"khop"}
     assert [x["spss"]["uoc_luong"] for x in dong if "thô" in x["muc"].casefold()] == pytest.approx(
         [1.445, 1.771, 1.226], abs=5e-4)
-    # một cặp bị sửa số ⇒ lệch, không bị nuốt thành «khác phương pháp»
+    # một cặp lệch 5% sai số chuẩn: cùng Breslow ⇒ LỆCH thật; chỉ khi Python chạy Efron mới được ghi «khác phương pháp»
     sai = json.loads(json.dumps(sv))
-    sai["crude"]["cap"][2]["HR"] = 1.5
-    xau = [x for x in S.doi_chieu({"survival": sai, "dac_ta_phan_tich": dt}, kq) if "Cox" in x["muc"]]
-    assert [x["trang_thai"] for x in xau].count("khop") == 5
+    c = sai["crude"]["cap"][2]
+    se = math.log(c["CI_95"][1] / c["CI_95"][0]) / (2 * 1.959964)
+    c["HR"] = c["HR"] * math.exp(0.05 * se)
+    for cach, can in (("breslow", "lech"), ("efron", "lech_nho")):
+        sai["trung_thoi_diem"] = cach
+        xau = [x for x in S.doi_chieu({"survival": sai, "dac_ta_phan_tich": dt}, kq) if "Cox" in x["muc"]]
+        assert [x["trang_thai"] for x in xau].count("khop") == 5
+        assert [x["trang_thai"] for x in xau if x["trang_thai"] != "khop"] == [can]
+        assert ("Breslow (SPSS)" in xau[0]["ghi_chu"]) is (cach == "efron")
 
 
 # ───────────────────────────────── cổng G6, chỉ mục, bản thảo, hình, gói ký ─────────────────────────────────
