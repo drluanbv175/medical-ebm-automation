@@ -243,6 +243,9 @@ def _doi_khoi_ten_may(d: str, nhan: Mapping[str, Any], nhom: Mapping[str, str]) 
     d = re.sub(r"^(- )`[A-Za-z0-9_]+` — ", r"\1", d)
     # 24/12/2026: mốc và tổng thời gian theo dõi mang đơn vị của cột thời gian — lấy từ ngoặc cuối của nhãn từ điển
     d = re.sub(r"(\d\S*)? \(đơn vị của `([A-Za-z0-9_]+)`\)", lambda m: _kem_don_vi(m[1], _nhan(m[2]), m[2]), d)
+    # bản thảo G7 đã thay tên cột bằng nhãn trước bước này: «32 (đơn vị của Thời gian đến gãy xương (tháng))»
+    d = re.sub(r"(\d\S*)? \(đơn vị của (?:biến )?((?!`)[^()|]+\([^()\d]{1,20}\))\)",
+               lambda m: _kem_don_vi(m[1], m[2], m[2]), d)
     d = re.sub(r"\s*\((?:G6|G5)(?:, `[^`]+`)+\)", "", d)
     d = re.sub(r"\((?:G6|G5)(?:, `[^`]+`)+;\s*", "(", d)
     d = re.sub(r"\s*— mô hình `([A-Za-z0-9_]+)`(, n = [\d.]+)?",

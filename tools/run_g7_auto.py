@@ -7505,13 +7505,14 @@ def n_viet(x: Any) -> str:
 
 def so_bien_co_g6(tt: Any) -> Optional[int]:
     """Số biến cố của phân tích sống còn CHÍNH trong tóm tắt G6: sau gán đa trị là cả mẫu, cạnh tranh là biến cố quan
-    tâm, còn lại là mô hình Cox; không phải phân tích sống còn ⇒ None."""
+    tâm, ca–thuần tập là số ca, còn lại là mô hình Cox; không phải phân tích sống còn ⇒ None."""
     tt = tt if isinstance(tt, dict) else {}
     mi, dem = tt.get("multiple_imputation"), ((tt.get("dac_thu") or {}).get("dem") or {}).get("tong")
     if isinstance(mi, dict) and mi.get("model") == "cox_mi":
         return mi.get("n_events")
-    if tt.get("loai_dac_thu") == "canh_tranh" and isinstance(dem, dict):
-        return dem.get("quan_tam")
+    khoa = {"canh_tranh": "quan_tam", "ca_thuan_tap": "ca"}.get(str(tt.get("loai_dac_thu")))
+    if khoa and isinstance(dem, dict):
+        return dem.get(khoa)
     sv = tt.get("survival")
     return sv.get("n_events") if isinstance(sv, dict) else None
 
@@ -7519,11 +7520,12 @@ def so_bien_co_g6(tt: Any) -> Optional[int]:
 def _bien_co_so_ke_hoach_g7(cong_thuc: Any, tt: Any) -> str:
     """Câu số biến cố quan sát so với số biến cố mà phép tính cỡ mẫu cần (24/12/2026): lực của phân tích sống còn do số
     BIẾN CỐ quyết định; bài cần 387 biến cố, có 300 mà không nói. Vắng một trong hai số ⇒ ""."""
-    m = re.search(r"=\s*(\d+)\s+biến cố", str(cong_thuc or ""))
+    m = re.search(r"=\s*(\d+)\s+biến cố|khoảng\s+([\d.]+)\s+biến cố quan tâm|dự kiến\s+([\d.]+)\s+ca trong thuần tập",
+                  str(cong_thuc or ""))
     co = so_bien_co_g6(tt)
     if not m or not isinstance(co, int):
         return ""
-    can = int(m.group(1))
+    can = int(next(x for x in m.groups() if x).replace(".", ""))
     return (f" Phân tích chính có {n_viet(co)} biến cố, " + (
         f"đạt số biến cố phép tính cỡ mẫu cần ({n_viet(can)})." if co >= can else
         f"ít hơn {n_viet(can)} biến cố mà phép tính cỡ mẫu cần, nên lực thống kê thấp hơn dự kiến."))

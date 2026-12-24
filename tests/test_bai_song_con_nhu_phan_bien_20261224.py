@@ -83,6 +83,11 @@ def test_ban_thao_in_nguy_co_va_don_vi():
     sach = "\n".join(x for d in van.split("\n") for x in [BN._lam_sach_dong(d, nhan, {})] if x is not None)
     assert "tới mốc 11 tháng (95% CI)" in sach and "Tổng thời gian theo dõi (tháng)" in sach
     assert "đơn vị của" not in sach
+    dv = "đơn vị của biến Thời gian đến gãy xương hoặc kiểm duyệt (tháng)"
+    da_doi = BN._lam_sach_dong(f"| Mốc 32 ({dv.replace('biến ', '')}) | Tổng ({dv}): 57.244,2 |", nhan, {})
+    assert da_doi == "| Mốc 32 tháng | Tổng (tháng): 57.244,2 |", "bản thảo thật đã thay tên cột bằng nhãn"
+    khong = "Tổng (đơn vị của biến Thời gian theo dõi): 12"
+    assert BN._lam_sach_dong(khong, nhan, {}) == khong
     cu = "\n".join(G7._khoi_kaplan_meier_g6({"groups": {"0": {"n": 20, "n_events": 2, "median_survival": None}}}))
     assert "| Nhóm | n | Số biến cố | Trung vị sống còn |" in cu, "tóm tắt G6 cũ giữ bảng cũ"
 
@@ -159,6 +164,10 @@ def test_noi_so_bien_co_it_hon_ke_hoach(tmp_path):
     assert "đạt số biến cố" in G7._bien_co_so_ke_hoach_g7(CT, tt)
     ct = {"loai_dac_thu": "canh_tranh", "dac_thu": {"dem": {"tong": {"quan_tam": 88, "canh_tranh": 40}}}}
     assert G7.so_bien_co_g6(ct) == 88
+    assert "đạt số biến cố phép tính cỡ mẫu cần (60)" in G7._bien_co_so_ke_hoach_g7(
+        "5407 người (khoảng 60 biến cố quan tâm)", ct)
+    ca = {"loai_dac_thu": "ca_thuan_tap", "dac_thu": {"dem": {"tong": {"ca": 1091}}}}
+    assert "1091 biến cố, ít hơn 1120 biến cố" in G7._bien_co_so_ke_hoach_g7("(dự kiến 1.120 ca trong thuần tập)", ca)
     assert G7._bien_co_so_ke_hoach_g7("công thức so sánh hai tỷ lệ", tt) == "" and G7.so_bien_co_g6(None) is None
 
 

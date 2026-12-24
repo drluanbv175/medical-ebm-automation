@@ -4140,6 +4140,12 @@ class TronVong:
             import run_g7_auto as G7  # noqa: PLC0415
 
             gt["bien_co_sc"] = G7.so_bien_co_g6(tom)
+            nc = (tom.get("kaplan_meier") or {}).get("nguy_co_tich_luy") or {}
+            if nc.get("hieu"):  # nguy cơ tuyệt đối đi cùng HR ở Tóm tắt và Bàn luận (STROBE 16c)
+                pt = [self._so_vn(100 * v["nguy_co"], 1) for v in nc["groups"].values()]
+                h = [self._so_vn(100 * x, 1) for x in (nc["hieu"]["uoc_luong"], *nc["hieu"]["CI_95"])]
+                gt.update({"nc_moc": nc["moc"], "nc_0": pt[0], "nc_1": pt[1], "nc_hieu": h[0], "nc_duoi": h[1],
+                           "nc_tren": h[2]})
         if tom.get("loai_dac_thu") == "canh_tranh":
             # 06/12/2026: số biến cố quan tâm/cạnh tranh và tỷ lệ mắc tích luỹ ở mốc CUỐI (Aalen–Johansen, %) — khoá
             # engine

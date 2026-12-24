@@ -93,8 +93,8 @@
       "ma": "SC-BIEN-CO-MI",
       "chot": "[Bài sống còn 24/12] sau gán đa trị thì đếm biến cố của cả mẫu",
       "tep": "tools/run_g7_auto.py",
-      "cu": "        return mi.get(\"n_events\")\n    if tt.get(\"loai_dac_thu\") == \"canh_tranh\"",
-      "moi": "        pass\n    if tt.get(\"loai_dac_thu\") == \"canh_tranh\"",
+      "cu": "        return mi.get(\"n_events\")\n    khoa = {\"canh_tranh\"",
+      "moi": "        pass\n    khoa = {\"canh_tranh\"",
       "test": "tests/test_bai_song_con_nhu_phan_bien_20261224.py::test_noi_so_bien_co_it_hon_ke_hoach"
     },
     {

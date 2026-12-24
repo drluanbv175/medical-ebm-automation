@@ -6051,7 +6051,7 @@ def _ho_so_bien_the(kb, rct, coh, _ky_g2, _nhom_gioi, _sd_khong_ap_dung, _tra_lo
               "Phân tích chính theo SAP §6 ({pct_thieu}% số dòng thiếu ≥ 1 biến); đọc cùng tỷ lệ biến cố"),
         _dong("Thời gian đến gãy xương", "HR hiệu chỉnh, ca đầy đủ (Cox)", "hr_hieu_chinh", "G6",
               "Đối chiếu: ca đầy đủ có thể lệch nếu thiếu không hoàn toàn ngẫu nhiên"),
-        _dong("Thời gian đến gãy xương", "HR thô (Cox)", "hr_tho", "G6", "Gần HR hiệu chỉnh"),
+        _dong("Thời gian đến gãy xương", "HR thô, ca đầy đủ (Cox)", "hr_tho", "G6", "Gần HR hiệu chỉnh của ca đầy đủ"),
         _dong("Nhóm nhỏ: nữ", "HR hiệu chỉnh sau gán đa trị", "hr_mi", "G6_NC_nu", "Thăm dò"),
         _dong("Nhóm nhỏ: nam", "HR hiệu chỉnh sau gán đa trị", "hr_mi", "G6_NC_nam", "Thăm dò"),
         _dong("Độ nhạy: theo dõi ≥ 12 tháng", "HR hiệu chỉnh sau gán đa trị", "hr_mi", "G6_DN_theo_doi_12t",
@@ -6060,8 +6060,9 @@ def _ho_so_bien_the(kb, rct, coh, _ky_g2, _nhom_gioi, _sd_khong_ap_dung, _tra_lo
         "Sau gán đa trị 20 bộ dữ liệu cho hiệp biến thiếu ({pct_thieu}% số dòng thiếu ít nhất một biến), dùng PPI "
         "kéo dài đi kèm nguy cơ tức thời gãy xương cao hơn: HR hiệu chỉnh {hr_mi} (KTC 95% {hr_mi_duoi}–{hr_mi_tren}; "
         "p = {hr_mi_p}), với {bien_co_sc} biến cố trong {n} người; phân tích ca đầy đủ cho HR {hr_hieu_chinh} "
-        "({hr_hieu_chinh_duoi}–{hr_hieu_chinh_tren}). Về ý nghĩa lâm sàng, HR là tỷ số nguy cơ tức thời — cần đọc cùng "
-        "nguy cơ tuyệt đối theo thời gian (đường Kaplan–Meier); hai trục được báo tách riêng.")
+        "({hr_hieu_chinh_duoi}–{hr_hieu_chinh_tren}). Về ý nghĩa lâm sàng, tới tháng {nc_moc} có {nc_1}% người dùng "
+        "PPI kéo dài gãy xương so với {nc_0}% người không dùng, chênh {nc_hieu} điểm phần trăm (KTC 95% "
+        "{nc_duoi}–{nc_tren}); đây là số thô, chưa hiệu chỉnh hiệp biến.")
     hs["dien_giai"]["muc_3"] = (
         "Ước lượng cùng chiều với phân tích gộp quan sát của Zhou và cộng sự (2016): gãy xương mọi vị trí RR 1,33 (KTC "
         "95% 1,15–1,54) ở người dùng PPI (PMID 26462494). Thước đo khác (RR so với HR) nên chỉ đối chiếu chiều và độ "
@@ -6077,7 +6078,8 @@ def _ho_so_bien_the(kb, rct, coh, _ky_g2, _nhom_gioi, _sd_khong_ap_dung, _tra_lo
     tl.update({r"khong dien truoc khi phan tich": ("Trong {n} người ({bien_co_sc} biến cố; {pct_thieu}% số dòng thiếu "
                                                    "≥ 1 hiệp biến), sau gán đa trị (m = 20) dùng PPI kéo dài đi kèm "
                                                    "nguy cơ tức thời gãy xương cao hơn: HR hiệu chỉnh {hr_mi} (KTC 95% "
-                                                   "{hr_mi_duoi}–{hr_mi_tren})."),
+                                                   "{hr_mi_duoi}–{hr_mi_tren}). Nguy cơ tích luỹ tới tháng {nc_moc} là "
+                                                   "{nc_1}% so với {nc_0}% (chưa hiệu chỉnh)."),
                r"khong chay gan da tri": ("Hiệp biến thiếu được gán đa trị m = 20 (MICE, giả định MAR; mô hình gán có "
                                           "chỉ báo biến cố và nguy cơ tích luỹ Nelson–Aalen); phân tích ca đầy đủ báo "
                                           "song song (SAP §6)"),
