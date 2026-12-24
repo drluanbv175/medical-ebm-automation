@@ -104,6 +104,94 @@
       "cu": "    return n if type(n) is int and not (tt.get(\"multiple_imputation\") or {}).get(\"results\") else None",
       "moi": "    return n if type(n) is int else None",
       "test": "tests/test_so_do_luong_hoi_cuu_20261122.py::test_hop_cuoi_nhan_so_nguoi_du_du_lieu"
+    },
+    {
+      "ma": "COXCUM-SCRIPT-R-RIENG",
+      "chot": "[Cox theo cụm 24/12] script R tái lập giữ người thiếu mã khi kế hoạch cho họ thành cụm riêng",
+      "tep": "tools/run_stats_analysis.py",
+      "cu": "cum_rieng=bool(summary[\"dac_ta_phan_tich\"].get(\"cum_thieu_ma\")))",
+      "moi": "cum_rieng=False)",
+      "test": "tests/test_cox_theo_cum_20261224.py::test_cli_script_r_giu_nguoi_thieu_ma_khi_ke_hoach_cho_ho_thanh_cum_rieng"
+    },
+    {
+      "ma": "TRIPOD10-THAM-SO",
+      "chot": "[TRIPOD+AI 10] bản thảo in tham số của phép tính cỡ mẫu",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "    return f\" Tham số: {re.sub(r' *⇒ *', ', cho ', chu)}.\"",
+      "moi": "    return \"\"",
+      "test": "tests/test_k18_bang_chung_noi_dung_20261122.py::test_ban_thao_in_tham_so_cua_phep_tinh_co_mau[riley]"
+    },
+    {
+      "ma": "TRIPOD10-RIS",
+      "chot": "[TRIPOD+AI 10] tổng quan gộp in tham số cỡ thông tin cần thiết",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "        return f\" Tham số: {m[1]}.\" if m else \"\"",
+      "moi": "        return \"\"",
+      "test": "tests/test_k18_bang_chung_noi_dung_20261122.py::test_ban_thao_in_tham_so_cua_phep_tinh_co_mau[ris]"
+    },
+    {
+      "ma": "TRIPOD10-O-CHO",
+      "chot": "[TRIPOD+AI 10] G3 không ghi tham số thì bản thảo có ô chờ",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "        return \" [CẦN — tham số của phép tính cỡ mẫu: số tham số dự báo, tỷ lệ biến cố, R² giả định, hệ số co rút]\"",
+      "moi": "        return \"\"",
+      "test": "tests/test_k18_bang_chung_noi_dung_20261122.py::test_vang_tham_so_thi_la_o_cho_va_k18_khong_nhan"
+    },
+    {
+      "ma": "TRIPOD10-K18",
+      "chot": "[TRIPOD+AI 10] K18 đòi số tham số dự báo",
+      "tep": "tools/tieu_chi_ban_thao.py",
+      "cu": "_y(\"số tham số dự báo\", r\"\\d+ (tham số|biến|yếu tố)( dự báo| tiên lượng)?|toàn bộ|\"",
+      "moi": "_y(\"số tham số dự báo\", r\"Riley|\"",
+      "test": "tests/test_k18_bang_chung_noi_dung_20261122.py::test_vang_tham_so_thi_la_o_cho_va_k18_khong_nhan"
+    },
+    {
+      "ma": "LKS-TARGET10",
+      "chot": "[TARGET 2025 10] lời khai theo dõi phải có số người theo từng lý do ở cả hai chiến lược",
+      "tep": "tools/tieu_chi_ban_thao.py",
+      "cu": "rf\"(?:{_SO_THEO_LY_DO}[^\\n]*?){{2}}\"",
+      "moi": "rf\"(?:{_SO_THEO_LY_DO}[^\\n]*?){{1}}\"",
+      "test": "tests/test_loi_khai_ket_qua_co_so_20261224.py::test_target_10_doi_so_nguoi_theo_tung_ly_do"
+    },
+    {
+      "ma": "LKS-TARGET11",
+      "chot": "[TARGET 2025 11] tần suất dữ liệu thiếu phải có số",
+      "tep": "tools/tieu_chi_ban_thao.py",
+      "cu": "rf\"thiếu[^\\n]{{0,160}}?(?:{SO_DEM_KET_QUA_BT})|",
+      "moi": "rf\"thiếu|",
+      "test": "tests/test_loi_khai_ket_qua_co_so_20261224.py::test_target_11_doi_tan_suat_thieu"
+    },
+    {
+      "ma": "LKS-STARI18",
+      "chot": "[StaRI 2017 18] kết cục triển khai phải có tỷ lệ",
+      "tep": "tools/tieu_chi_ban_thao.py",
+      "cu": "[^\\n]{0,320}?\\d[\\d,]*\\s*%\",",
+      "moi": "\",",
+      "test": "tests/test_loi_khai_ket_qua_co_so_20261224.py::test_stari_18_doi_ty_le_cua_chien_luoc_trien_khai"
+    },
+    {
+      "ma": "LKS-G7-O-CHO",
+      "chot": "[bản thảo] lời khai kết quả không kèm số thì thêm ô [CẦN]",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "if khai and khoa in bt.get(\"bao_cao_can_so\", ()) and not",
+      "moi": "if khai and khoa in () and not",
+      "test": "tests/test_loi_khai_ket_qua_co_so_20261224.py::test_ban_thao_them_o_cho_khi_loi_khai_khong_kem_so"
+    },
+    {
+      "ma": "LKS-G7-MOT-DONG-NGUON",
+      "chot": "[bản thảo] Tóm tắt chỉ một dòng nguồn dữ liệu",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "tom_tat = [] if _bien_the_neu_nguon_o_tom_tat(meta) else [",
+      "moi": "tom_tat = [] if not meta else [",
+      "test": "tests/test_loi_khai_ket_qua_co_so_20261224.py::test_tom_tat_chi_mot_dong_nguon_du_lieu"
+    },
+    {
+      "ma": "LKS-DEM-HAI-LAN",
+      "chot": "[bộ giả lập] người có biến cố không tính lần nữa vào số đủ thời hạn",
+      "tep": "tools/gia_lap_tron_vong.py",
+      "cu": "du = sum(not la(r.get(kh[\"bien_co\"]), \"1\") and float(",
+      "moi": "du = sum(float(",
+      "test": "tests/test_loi_khai_ket_qua_co_so_20261224.py::test_dem_theo_doi_tu_du_lieu_khoa_cong_dung_co_nhom"
     }
   ]
 }

@@ -230,3 +230,20 @@ def test_script_r_tai_lap_cung_cach_tinh(kw, co, khong):
     """Script đưa cho người đọc tái lập phải tính đúng phương sai đã báo, không phải mô hình coi mọi người độc lập."""
     r = RSA._generate_r_script_survival("ST", "G6", "tg", "bc", "nhom", ["x"], **kw)
     assert all(x in r for x in co) and not [x for x in khong if x in r], r
+
+
+@pytest.mark.parametrize("quy_tac,co_dong", [(None, False), ('{"thieu_ma": "cum_rieng"}', True)])
+def test_cli_script_r_giu_nguoi_thieu_ma_khi_ke_hoach_cho_ho_thanh_cum_rieng(tmp_path, monkeypatch, quy_tac, co_dong):
+    """Đi qua dòng lệnh thật: SAP cho mỗi người thiếu mã thành một cụm thì script tái lập cũng phải giữ họ."""
+    from tests.test_gan_da_tri_cox_20261224 import _chay  # noqa: PLC0415
+
+    df = _bang().rename(columns={"nhom": "g"})
+    df["x2"], df["x3"] = np.random.default_rng(1).normal(size=len(df)), np.random.default_rng(2).normal(size=len(df))
+    df["cum"] = df["cum"].astype(object)
+    df.loc[df.index[:10], "cum"] = None
+    kq, _d, chu = _chay(tmp_path, monkeypatch, df, "--time", "tg", "--event", "bc", "--n-imputations", "0", "--cot-cum",
+                     "cum", *(["--quy-tac-cum", quy_tac] if quy_tac else []))
+    assert "ma" not in kq, chu
+    r = next(tmp_path.rglob("G6_survival_syntax.R")).read_text(encoding="utf-8")
+    assert ("thieu_" in r) is co_dong and ("data <- data[!is.na(data$cum_pt), ]" in r) is not co_dong
+    assert kq["survival"]["n"] == (400 if co_dong else 390)

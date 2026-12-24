@@ -7504,6 +7504,23 @@ _N_THEO_THIET_KE = {
 }
 
 
+def tham_so_co_mau_g7(design_code: str, phuong_phap: Any, cong_thuc: Any) -> str:
+    """Câu tham số của cỡ mẫu không tính theo lực (24/12/2026 — TRIPOD+AI 2024 mục 10 đòi chi tiết phép tính; bài dự báo
+    chỉ in «N = 900 … theo Riley 2020», người đọc không tính lại được). Dự báo: phần sau dấu «:» của
+    `gate_params.G3.confirmed_n_method`, vắng ⇒ ô chờ; tổng quan gộp: tham số của bộ tính RIS trong checkpoint G3."""
+    if design_code == "sr_ma":
+        m = re.search(r"\):\s*([^⇒]+?)\s*⇒\s*RIS", str(cong_thuc or ""))
+        return f" Tham số: {m[1]}." if m else ""
+    if design_code != "prediction":
+        return ""
+    chu = _gia_tri_chot(phuong_phap).strip().rstrip(".")
+    if not chu:
+        return " [CẦN — tham số của phép tính cỡ mẫu: số tham số dự báo, tỷ lệ biến cố, R² giả định, hệ số co rút]"
+    m = re.match(r"(?:[^:(]|\([^)]*\))*:\s*(.+)$", chu, re.DOTALL)
+    chu = re.sub(r";\s*chốt [\d. ]+$", "", m[1] if m else chu)  # N chốt đã in ngay trước
+    return f" Tham số: {re.sub(r' *⇒ *', ', cho ', chu)}."
+
+
 #: câu «N phân tích được» của `run_g3_auto` (bộ tính biến thể)
 _N_PHAN_TICH_G3 = re.compile(r"\s*N phân tích được ([\d.]+) người \(trước bù bỏ cuộc\)\.")
 
@@ -8856,14 +8873,24 @@ def _nguon_gon_g7(nguon: str, dai: int = 360) -> str:
 _NGUON_CO_SAN_RE = re.compile(r"nguồn CÓ SẴN[^:;.]{0,40}:\s*([^;]+)", re.I)
 
 
+def _bien_the_neu_nguon_o_tom_tat(meta: dict) -> bool:
+    """Biến thể đã in dòng «Nguồn dữ liệu» ở Tóm tắt (`muc_tai_tom_tat`) và đề cương có lời khai cho mục đó. 24/12/2026
+    (đọc bài mô phỏng thử nghiệm đích): Tóm tắt có hai dòng «Nguồn dữ liệu», một từ khối RECORD, một từ biến thể."""
+    import bien_the_thiet_ke as BTTK  # noqa: PLC0415
+
+    bt = BTTK.BIEN_THE.get(BTTK.ma_bien_the(meta) or "") or {}
+    return "nguon_du_lieu" in bt.get("muc_tai_tom_tat", ()) and bool(_gia_tri_chot(BTTK.khoi(meta).get("nguon_du_lieu")))
+
+
 def _khoi_record_g7(out_dir: Path, meta: dict, g1: dict, g2: dict, study: str = "") -> dict:
     """RECORD 2015 (dữ liệu thường quy) — 1.1 nguồn dữ liệu ở tóm tắt, 7.1 định nghĩa vận hành (G1), 6.2 kiểm định
     mã/thuật toán và 12.1 quyền truy cập cơ sở dữ liệu (đặc tả PI), 12.2 làm sạch (G5), 13.1 lọc theo chất lượng và
     sẵn có của dữ liệu (sổ sàng lọc + G6 — `_loc_du_lieu_record_g7`), 19.1 dữ liệu không thu thập cho câu hỏi nghiên cứu
     (suy từ thiết kế hồi cứu trên dữ liệu thứ cấp đã chốt ở G2)."""
     nguon = _gia_tri_chot(g1.get("data_collection_method"))
-    tom_tat = [("**Data source:** " + (f"{_nguon_gon_g7(nguon)}." if nguon else _o_can("loại dữ liệu thường quy và tên cơ sở dữ liệu "
-                                                                       "nguồn"))) + "  ", ""]
+    tom_tat = [] if _bien_the_neu_nguon_o_tom_tat(meta) else [
+        ("**Data source:** " + (f"{_nguon_gon_g7(nguon)}." if nguon else
+                                _o_can("loại dữ liệu thường quy và tên cơ sở dữ liệu nguồn"))) + "  ", ""]
     po = g1.get("primary_outcome") if isinstance(g1.get("primary_outcome"), dict) else {}
     phoi = _gia_tri_chot(g1.get("intervention_or_exposure"))
     dn = ([f"phơi nhiễm được xác định theo: {_ha_dau(phoi)}"] if phoi and not phoi.lower().startswith("không") else []) \
@@ -10536,7 +10563,11 @@ def _khoi_bien_the_ke_thua_g7(meta: dict, design_code: str, out_dir: Optional[Pa
     loi = g7.get("bien_the_bao_cao") if isinstance(g7.get("bien_the_bao_cao"), dict) else {}
     for khoa, nhan, chuong in bt.get("bao_cao_tac_gia", ()):
         ten = _nhan_muc_bien_the(nhan)
-        ra[chuong] += [_dong_khai(ten, _ha_dau(_gia_tri_chot(loi.get(khoa))).rstrip("."),
+        khai = _ha_dau(_gia_tri_chot(loi.get(khoa))).rstrip(".")
+        if khai and khoa in bt.get("bao_cao_can_so", ()) and not re.search(TB.SO_DEM_KET_QUA_BT, khai, re.IGNORECASE):
+            khai += ". " + _o_can("số người hoặc tỷ lệ theo từng nhóm cho mục này; câu không kèm số thì người đọc không "
+                                  "kiểm lại được")
+        ra[chuong] += [_dong_khai(ten, khai,
                                   f"{ten.lower()} — lời khai tác giả (gate_params.G7.bien_the_bao_cao.{khoa})"), ""]
     return ra
 
@@ -11340,6 +11371,7 @@ def generate_manuscript(
     ket_cuc_phu_g1: Optional[list] = None,  # 23/11/2026: G1.secondary_outcomes đã chốt (None = chưa khai; [] = không có)
     hypothesis_type: str = "",  # 23/11/2026: khung giả thuyết G3 (dự phòng khi SAP §12 không khai số phía của α)
     g3_n_chot: Optional[int] = None,  # 16/11/2026: N PI đã chốt ở G3 (thiết kế không tính theo lực),
+    g3_tham_so: str = "",  # 24/12/2026: câu tham số của cỡ mẫu không theo lực (`tham_so_co_mau_g7`)
     sap_tom_tat: Optional[dict] = None,
     nguon_effect: Optional[str] = None,  # 22/11/2026: nguồn tham số hiệu ứng G3 (`_nguon_tham_so_g3`)
     ly_do_mien: Optional[str] = None,  # 22/11/2026: lý do miễn đồng thuận (`_ly_do_mien_g7`)
@@ -11925,7 +11957,8 @@ def generate_manuscript(
             # 22/11/2026: N kèm ĐƠN VỊ «người» — K18 (TRIPOD+AI 10 «cỡ mẫu cuối cùng») đòi số kèm đơn vị; trước đó mục
             # chỉ «đạt» nhờ chữ «§2 Đối tượng» của dòng tên mục (K18 nay không nhận tên mục làm bằng chứng).
             else (f"Cỡ mẫu đã chốt ở G3: N = {n_viet(g3_n_chot)} người — "
-                  f"{_N_THEO_THIET_KE.get(design_code, 'xem G3')} (chi tiết xem G3 checkpoint).  ") if g3_n_chot
+                  f"{_N_THEO_THIET_KE.get(design_code, 'xem G3')} (chi tiết xem G3 checkpoint).{g3_tham_so}  ")
+            if g3_n_chot
             else "[CẦN CỠ MẪU TỪ G3 — chưa có kết quả tính cỡ mẫu cho đề tài này. "
                  "KHÔNG viết 'cỡ mẫu được tính theo…' khi G3 chưa chạy; chạy "
                  "`python tools/run_g3_auto.py --study <mã>` rồi sinh lại bản thảo.]  "
@@ -13197,6 +13230,8 @@ def main() -> None:
         so_nguoi_tham_gia=so_nguoi_tom_tat_g7(out_dir, study, design_code, ket_qua_g6, don_vi_tuyen_chon_g7(g3)[0]),
         hon_hop_cau=_hon_hop_g7(out_dir),
         g3_n_chot=g3.get("confirmed_n"),
+        g3_tham_so=tham_so_co_mau_g7(design_code, ((_doc_meta_g7(out_dir).get("gate_params") or {}).get("G3") or {}).get(
+            "confirmed_n_method"), g3.get("formula_used")),
         ket_cuc_phu_g1=(lambda v: v if isinstance(v, list) else None)(_g1_g2_g7(out_dir)[0].get("secondary_outcomes")),
         hypothesis_type=hypothesis_type,
         g4_status=g4_status,

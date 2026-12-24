@@ -5963,7 +5963,8 @@ def main():
         r_script_surv = _generate_r_script_survival(
             args.study, args.gate, args.time, args.event, args.group, covariates, args.trung_thoi_diem,
             args.cox_nhieu_nhanh, list(bien_gia_mh), summary.get("multiple_imputation"), cot_cum=cot_cum_khai
-            if cot_cum else None, cap_nguoi=vung_ca_nhan_cox, cum_rieng=bool(cot_cum and dem_co_ma))
+            if cot_cum else None, cap_nguoi=vung_ca_nhan_cox,
+            cum_rieng=bool(summary["dac_ta_phan_tich"].get("cum_thieu_ma")))
         (prefix.parent / f"{args.gate}_survival_syntax.R").write_text(r_script_surv, encoding="utf-8", newline="\n")
         print("✓ Script R (sống còn) tái lặp đã tạo")
 

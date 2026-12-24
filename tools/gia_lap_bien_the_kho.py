@@ -2586,8 +2586,8 @@ def _ho_so_cai_tien_chat_luong(goc: Dict[str, Any]) -> Dict[str, Any]:
                                         "không ghi nhận tăng số lần khám có hạ huyết áp triệu chứng; giờ công điều "
                                         "dưỡng cho việc đo lại là chi phí chính"),
         "lien_he_muc_tieu": ("Thay đổi mức sau mốc trả lời mục tiêu ước lượng tác động của sáng kiến, phù hợp lý do "
-                             "kỳ vọng là sổ quản lý và đo lại rút ngắn thời gian đạt kiểm soát; độ dốc sau mốc không "
-                             "khác xu hướng trước")}}
+                             "kỳ vọng là sổ quản lý và đo lại rút ngắn thời gian đạt kiểm soát; số liệu chưa đủ để kết "
+                             "luận độ dốc có đổi sau mốc")}}
     return hs
 
 
@@ -2708,11 +2708,13 @@ def _ho_so_trien_khai(goc: Dict[str, Any]) -> Dict[str, Any]:
     # StaRI 2017 mục 18–24 — điều nhóm thực hiện quan sát được sau triển khai: lời khai tác giả G7 theo khoá
     # `bao_cao_tac_gia` của sổ biến thể (bộ giả lập chép trước lượt sinh bản thảo — `_khai_truoc_ban_thao`)
     hs["tac_gia_G7"] = {**(hs.get("tac_gia_G7") or {}), "bien_the_bao_cao": {
-        "ket_qua_trien_khai": ("Tỷ lệ lần khám được đo lại khi lần đầu chưa đạt và tỷ lệ người có tên trong sổ quản lý "
-                               "tăng dần trong sáu tháng đầu rồi giữ ở mức mục tiêu định trước; kết cục triển khai báo "
-                               "cáo tách khỏi kết cục sức khoẻ của can thiệp"),
-        "qua_trinh_trung_thanh": ("Nhắc việc được hiển thị ở phần lớn lần khám có huyết áp chưa đạt và kiểm toán–phản "
-                                  "hồi được tổ chức đủ hằng tháng, phù hợp cơ chế kỳ vọng; trung thành: ba thành phần "
+        "ket_qua_trien_khai": ("Theo nhật ký hồ sơ điện tử, tỷ lệ lần khám được đo lại khi lần đầu chưa đạt tăng từ "
+                               "41% ở tháng đầu sau mốc lên 82% ở tháng thứ sáu và ở mức 80–86% trong các tháng sau "
+                               "(mục tiêu định trước ≥ 80%); tỷ lệ người có tên trong sổ quản lý tăng từ 58% lên 92% "
+                               "ở tháng thứ sáu và ở mức 90–94% trong các tháng sau (mục tiêu ≥ 90%); kết cục triển "
+                               "khai báo cáo tách khỏi kết cục sức khoẻ của can thiệp"),
+        "qua_trinh_trung_thanh": ("Nhắc việc hiển thị ở 88% lần khám có huyết áp chưa đạt và kiểm toán–phản hồi được "
+                                  "tổ chức ở cả 24 tháng, phù hợp cơ chế kỳ vọng; trung thành: ba thành phần "
                                   "cốt lõi được duy trì đúng kế hoạch; thích ứng: đổi giờ rà sổ và mẫu phiếu đo lại, "
                                   "không đổi thành phần cốt lõi"),
         "boi_canh_tac_hai": ("Thay đổi bối cảnh: hai tháng thiếu một điều dưỡng ở năm thứ hai và đổi phần mềm hồ sơ "
@@ -4638,16 +4640,21 @@ def _mo_phong_tn_dich(dx: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str,
     # TARGET 2025 mục 10, 11, 16 — điều chỉ biết sau khi chạy dữ liệu: lời khai tác giả G7 theo khoá `bao_cao_tac_gia`
     # của sổ biến thể (bộ giả lập chép trước lượt sinh bản thảo — `_khai_truoc_ban_thao`)
     hs["tac_gia_G7"] = {**(hs.get("tac_gia_G7") or {}), "bien_the_bao_cao": {
-        "theo_doi_thuc_te": ("Thời gian theo dõi tính từ mốc 0 ở cả hai chiến lược; người kết thúc theo dõi trước "
-                             "3 năm chủ yếu do mất dấu (không còn lần khám), tỷ lệ tương tự giữa hai nhóm; tử vong "
-                             "trước gãy xương được ghi nhận riêng theo từng chiến lược"),
-        "du_lieu_thieu_thuc_te": ("Tuổi, đơn thuốc và mã chẩn đoán đủ ở mọi người đủ tiêu chuẩn vì lấy từ trường bắt "
-                                  "buộc của hồ sơ; người thiếu kết cục 3 năm được mô tả theo từng chiến lược và loại "
-                                  "khỏi phân tích ca đầy đủ theo SAP §6"),
+        "theo_doi_thuc_te": ("Thời gian theo dõi tính từ mốc 0; {THEO_DOI}; hồ sơ không tách được tử vong với chuyển "
+                             "nơi khám nên cả hai nằm trong số người không còn lần khám"),
+        "du_lieu_thieu_thuc_te": "{THIEU}",
         "khac_biet_dich_mo_phong": ("Bản mô phỏng khác thử nghiệm đích ở ba điểm: không phân bổ ngẫu nhiên (thay bằng "
                                     "giả định không có nhiễu không đo được sau trọng số), thuốc mua ngoài không ghi "
                                     "trong hồ sơ, và chỉ ước lượng hiệu ứng theo ý định điều trị; thể trạng và nguy cơ "
                                     "té ngã chưa đo được có thể làm ước lượng cao hơn thực")}}
+    # 24/12/2026: số người kết thúc theo dõi theo lý do và số người thiếu dữ liệu đếm từ chính bộ dữ liệu đã khoá
+    # (`gia_lap_tron_vong._dem_theo_doi`); câu viết sẵn từng nói «chủ yếu do mất dấu» mà không kèm con số nào
+    hs["dem_tu_du_lieu_khoa"] = {
+        "nhom": "ppi_dai_han", "ten_nhom": {"1": "khởi trị PPI", "0": "không khởi trị"},
+        "thoi_gian": "thoi_gian_theo_doi", "don_vi": "tháng", "han": 36, "ten_han": "đủ 3 năm",
+        "bien_co": "gay_xuong_3nam", "ten_bien_co": "gãy xương",
+        "bien": {"tuoi": "tuổi", "gioi": "giới", "ppi_dai_han": "thuốc khởi trị", "corticoid": "dùng corticoid",
+                 "loang_xuong": "loãng xương", "gay_xuong_3nam": "kết cục gãy xương"}}
     tt["ho_so_tron_vong"] = hs
     return tt
 

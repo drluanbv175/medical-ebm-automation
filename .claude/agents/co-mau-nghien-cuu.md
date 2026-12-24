@@ -32,6 +32,9 @@ python medical-ebm-automation/tools/run_g3_auto.py \
 - Chẩn đoán: AUC theo Hanley–McNeil 1982 (PMID 7063747, doi:10.1148/radiology.143.1.7063747) + tỷ lệ hiện mắc BẮT BUỘC;
   CHƯA có nhánh Se/Sp (Buderer) — ghi rõ giới hạn khi dùng.
 - Định tính / tổng quan hệ thống / mô hình dự báo: `--confirmed-n` + phương pháp chốt N (bão hoà, RIS/TSA, pmsampsize).
+  Với mô hình dự báo, `confirmed_n_method` viết dạng «phương pháp: tham số ⇒ kết quả» (24/12/2026): số tham số dự báo, tỷ
+  lệ biến cố, R² Cox–Snell giả định kèm căn cứ, hệ số co rút, N tối thiểu, N chốt. Bản thảo G7 in lại đúng phần tham số
+  này cho TRIPOD+AI 2024 mục 10; thiếu ⇒ ô [CẦN] và K18 báo thiếu. Tự tính lại để con số in ra khớp công thức.
 - Xác nhận của thống kê viên ở `gate_params.G3` theo thiết kế: `effect_source` / `prevalence_source` / `p0_source` /
   `sd_source` / `margin_source` + `ni_regulatory_framework` + `margin_justification`, `confirmed_n_method`,
   `dropout_source`, các cờ `*_confirmed`, `powered_for_outcome`, `software`, `reviewed_by_role`, `reviewed_at` (ISO, không ở

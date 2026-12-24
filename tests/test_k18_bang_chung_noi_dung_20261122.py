@@ -108,6 +108,36 @@ def test_g7_cau_co_mau_chot_g3_kem_don_vi_nguoi():
     assert K._tim(TC.CO_MAU_CUOI, [(1, "**§2 Đối tượng nghiên cứu:**")]) is None  # bằng chứng giả cũ
 
 
+_RILEY = ("pmsampsize theo Riley 2020 (BMJ 2020;368:m441, PMID 32188600), kết cục nhị phân: 10 tham số dự báo, tỷ lệ "
+          "biến cố 20%, R² Cox–Snell giả định 0,095, hệ số co rút 0,9 ⇒ N tối thiểu 898 (khoảng 180 biến cố); chốt 900")
+_RIS = ("Cỡ thông tin cần thiết (RIS) cho kết cục nhị phân, hiệu chỉnh độ đa dạng D² (Wetterslev 2009, PMID 20042080): "
+        "tỷ lệ biến cố nhóm chứng 3%, D² 25% ⇒ RIS = 25.466 người; khớp N đã chốt 25.462 (lệch 0,02%)")
+
+
+@pytest.mark.parametrize("ma, phuong_phap, cong_thuc, mong", [
+    ("prediction", _RILEY, "", " Tham số: 10 tham số dự báo, tỷ lệ biến cố 20%, R² Cox–Snell giả định 0,095, hệ số co "
+                               "rút 0,9, cho N tối thiểu 898 (khoảng 180 biến cố)."),
+    ("prediction", "Riley 2020, 12 tham số, biến cố 15%", "", " Tham số: Riley 2020, 12 tham số, biến cố 15%."),
+    ("sr_ma", _RIS, _RIS, " Tham số: tỷ lệ biến cố nhóm chứng 3%, D² 25%."),
+    ("qualitative", _RILEY, _RIS, ""), ("sr_ma", "", "", "")],
+    ids=["riley", "khong-hai-cham", "ris", "dinh-tinh", "ris-chua-tinh"])
+def test_ban_thao_in_tham_so_cua_phep_tinh_co_mau(ma, phuong_phap, cong_thuc, mong):
+    """TRIPOD+AI 10: người đọc phải tính lại được cỡ mẫu từ chính bản thảo."""
+    assert G7.tham_so_co_mau_g7(ma, phuong_phap, cong_thuc) == mong
+
+
+def test_vang_tham_so_thi_la_o_cho_va_k18_khong_nhan():
+    """G3 chỉ ghi N mà không ghi tham số ⇒ ô chờ; K18 mục 10 chỉ đạt khi có số tham số và giả định đầu vào."""
+    assert G7.tham_so_co_mau_g7("prediction", None, "").startswith(" [CẦN — tham số của phép tính cỡ mẫu")
+    dau = "Cỡ mẫu đã chốt: N = 900 người — cỡ mẫu phát triển mô hình theo Riley 2020 (BMJ, PMID 32188600; pmsampsize)."
+    yt = TB._GHI_DE[("TRIPOD+AI 2024", "10")]["yeu_to"]
+
+    def _dat(van):
+        return [bool(K._tim(y.mau, [(1, van)], y.nhan)) for y in yt]
+    assert _dat(dau) == [True, False, False, True]
+    assert all(_dat(dau + G7.tham_so_co_mau_g7("prediction", _RILEY, "")))
+
+
 # ───────────────────────────── (b) STARD 25 ─────────────────────────────
 @pytest.mark.parametrize("van", [
     "*Chuẩn tham chiếu:* Sinh thiết gan qua da, người đọc giải phẫu bệnh không biết kết quả FIB-4.",

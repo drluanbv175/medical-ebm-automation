@@ -4711,8 +4711,44 @@ class TronVong:
             if bh:
                 g7["saturation_result"] = bh
                 ghi["gate_params.G7.saturation_result"] = "nhóm phân tích định tính"
+        if hs.get("dem_tu_du_lieu_khoa") and isinstance(g7.get("bien_the_bao_cao"), dict):  # 24/12/2026 (TARGET 10, 11)
+            g7["bien_the_bao_cao"] = self._dem_theo_doi(hs["dem_tu_du_lieu_khoa"], g7["bien_the_bao_cao"])
         self._ghi_meta(meta)
         self.du_lieu["khai_truoc_ban_thao"] = ghi
+
+    def _dem_theo_doi(self, kh: Mapping[str, Any], loi: Mapping[str, str]) -> Dict[str, str]:
+        """Vai tác giả giả lập (24/12/2026, TARGET 2025 mục 10, 11): điền `{THEO_DOI}` và `{THIEU}` trong lời khai
+        bằng số đếm từ bộ dữ liệu đã khoá. Chưa có dữ liệu khoá ⇒ bỏ lời khai còn chỗ trống để bản thảo in ô [CẦN]."""
+        khoa = str(_doc_json(self.out / "DATA_LOCK_manifest.json").get("locked_dataset_path") or "")
+        hang = _doc_csv(self.out / khoa) if khoa and (self.out / khoa).is_file() else []
+
+        def la(x: Any, ma: str) -> bool:
+            return str(x or "").removesuffix(".0") == ma
+
+        theo, thieu = [], []
+        for ma, ten in kh["ten_nhom"].items():
+            nh = [r for r in hang if la(r.get(kh["nhom"]), ma)]
+            tg = sorted(float(r[kh["thoi_gian"]]) for r in nh if r.get(kh["thoi_gian"]))
+            if not tg:
+                continue
+            q1, q2, q3 = (f"{q:g}".replace(".", ",") for q in statistics.quantiles(tg, n=4, method="inclusive"))
+            bc = sum(la(r.get(kh["bien_co"]), "1") for r in nh)
+            du = sum(not la(r.get(kh["bien_co"]), "1") and float(r.get(kh["thoi_gian"]) or 0) >= kh["han"] for r in nh)
+            theo.append(f"nhóm {ten} ({len(nh)} người) có trung vị {q2} {kh['don_vi']} (tứ phân vị {q1}–{q3}), "
+                        f"{bc} người dừng theo dõi vì {kh['ten_bien_co']}, {du} người {kh['ten_han']} và "
+                        f"{len(nh) - bc - du} người không còn lần khám trước thời hạn đó")
+            co = [f"{nhan} {n} người" for cot, nhan in kh["bien"].items() if (n := sum(not r.get(cot) for r in nh))]
+            thieu.append(f"nhóm {ten}: " + (", ".join(co) if co else f"không người nào trong {len(nh)} người"))
+        dien = {"{THEO_DOI}": "; ".join(theo), "{THIEU}": ("Số người thiếu dữ liệu ở các biến vận hành đề cương ("
+                                                          + ", ".join(kh["bien"].values()) + "): " + "; ".join(thieu))}
+        ra = {}
+        for k, v in loi.items():
+            if len(theo) < len(kh["ten_nhom"]) and any(o in v for o in dien):
+                continue
+            for o, chu in dien.items():
+                v = v.replace(o, chu)
+            ra[k] = v
+        return ra
 
     def _bao_hoa_tac_gia(self, meta: Mapping[str, Any]) -> str:
         """Vai nhóm phân tích định tính giả lập (24/12/2026, COREQ 2007 mục 22): đếm theo thứ tự phỏng vấn cuộc cuối

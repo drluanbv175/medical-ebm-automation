@@ -447,6 +447,17 @@ KET_QUA_CHI_TIET = (r"(kết quả|số liệu|dữ liệu|số đo|bảng)[^.\n
 NOI_BO_SUNG = r"tài liệu bổ sung|phụ lục|trực tuyến|\bonline\b|supplement|appendix|kho (dữ liệu|lưu trữ)|repository"
 
 
+#: (24/12/2026) số đếm hoặc tỷ lệ trong lời khai kết quả: «56 người», «56/4412», «1,3%», hoặc nói rõ không có ai. «Trước
+#: 3 năm», «hai nhóm» không phải số đếm. Dùng chung cho K18 và ô chờ của bản thảo (`run_g7_auto`, `bao_cao_can_so`).
+SO_DEM_KET_QUA_BT = (r"\d\s*(?:người|lượt|lần khám|trường hợp|hồ sơ|phiếu|%)|\d\s*/\s*\d|"
+                     r"\bkhông (?:có )?(?:ai|(?:người|lượt|hồ sơ|trường hợp)(?: bệnh)? nào)\b")
+#: số người đứng cạnh một lý do kết thúc theo dõi trong cùng vế câu; cỡ nhóm «(1870 người):» không phải số theo lý do
+_LY_DO_HET_THEO_DOI = (r"(?:mất dấu|tử vong|rút khỏi|ngừng theo dõi|chuyển nơi khám|không còn lần khám|đủ thời hạn|"
+                       r"đủ \d+ (?:năm|tháng))")
+_SO_THEO_LY_DO = (rf"(?:{_LY_DO_HET_THEO_DOI}[^.;:()\n]{{0,60}}?\d+\s*(?:người|/\s*\d)|"
+                  rf"\d+\s*người(?!\s*\))[^.;:()\n]{{0,60}}?{_LY_DO_HET_THEO_DOI})")
+
+
 #: mẫu của tiêu chí ĐỀ CƯƠNG đổi sang mẫu BẢN THẢO khi dùng lại cho mọi chuẩn (22/11/2026 — bản thảo G7 viết «Tiêu chí
 #: nhận/loại», «Tài trợ: Không có tài trợ…», «95%CI»: STARD 6, 30, TRIPOD+AI 6b, 18a, SRQR S21 từng báo nhầm)
 _MAU_THAY: Dict[str, str] = {}
@@ -887,6 +898,12 @@ _GHI_DE: Dict[tuple, dict] = {
                                                        "can thiệp.",
                             (_y("mục tiêu cụ thể", MUC_TIEU_CU_THE_BT),
                              _y("mục tiêu triển khai", r"mục tiêu triển khai|implementation (objective|aim)"))),
+    # 24/12/2026: mục 18 từng đạt với bất kỳ dòng nào có chữ «kết cục»; StaRI đòi tỷ lệ được tiếp cận của chiến lược
+    ("StaRI 2017", "18"): _g(("ket_qua",), "Báo cáo kết cục của chiến lược triển khai (có số) và của can thiệp.",
+                             (_y("kết cục triển khai có số",
+                                 r"(triển khai|tiếp nhận|bao phủ|chấp nhận|áp dụng)[^\n]{0,320}?\d[\d,]*\s*%",
+                                 so_lieu=True),
+                              _y("kết cục của can thiệp", r"kết cục|kiểm soát"))),
     ("StaRI 2017", "21"): _g(("ket_qua",), "Báo cáo tính đại diện và kết cục của nhóm nhỏ, kể cả nhóm tuyển cho nhiệm "
                                            "vụ bổ sung (hoặc nêu không có).",
                              (_y("nhóm nhỏ/tính đại diện", r"nhóm (nhỏ|phụ)|đại diện|nhiệm vụ (nghiên cứu )?bổ sung|"
@@ -921,11 +938,18 @@ _GHI_DE: Dict[tuple, dict] = {
                               (_y("giả định chính", r"giả định|nhiễu không đo|hoán đổi|gây nhiễu"),
                                _y("phương pháp thống kê", r"trọng số|IPTW|điểm xu hướng|hồi quy"),
                                _y("phần kết quả", NHAN_KQ, nhan=True), _y("phần kết luận", NHAN_KL, nhan=True))),
-    ("TARGET 2025", "10"): _g(("ket_qua",), "Báo cáo thời gian theo dõi và lý do kết thúc theo dõi theo từng chiến "
-                                            "lược.",
-                              (_y("thời gian theo dõi", r"thời gian theo dõi|theo dõi[^.\n]{0,120}(trung vị|tháng|"
-                                                        r"năm)"),
-                               _y("lý do kết thúc theo dõi", r"mất dấu|tử vong|kết thúc theo dõi"))),
+    # 24/12/2026: mục 10 từng đạt với câu «chủ yếu do mất dấu, tỷ lệ tương tự giữa hai nhóm», không con số nào
+    ("TARGET 2025", "10"): _g(("ket_qua",), "Báo cáo thời gian theo dõi và số người kết thúc theo dõi theo từng lý do "
+                                            "ở từng chiến lược.",
+                              (_y("thời gian theo dõi có số", r"theo dõi[^\n]{0,160}\d[\d,]*\s*(tháng|năm|tuần|ngày)",
+                                  so_lieu=True),
+                               _y("số người kết thúc theo dõi theo lý do", rf"(?:{_SO_THEO_LY_DO}[^\n]*?){{2}}",
+                                  so_lieu=True))),
+    ("TARGET 2025", "11"): _g(("ket_qua",), "Báo cáo tần suất dữ liệu thiếu ở mọi biến theo từng chiến lược (kể cả khi "
+                                            "không ai thiếu).",
+                              (_y("tần suất dữ liệu thiếu có số",
+                                  rf"thiếu[^\n]{{0,160}}?(?:{SO_DEM_KET_QUA_BT})|(?:{SO_DEM_KET_QUA_BT})[^.;\n]{{0,60}}thiếu",
+                                  so_lieu=True),)),
     ("TARGET 2025", "15"): _g(("ban_luan", "ket_luan"), "Diễn giải kết quả chính theo độ chính xác, dưới các giả định "
                                                         "định danh.",
                               (_y("diễn giải dưới giả định", r"giả định|nhiễu không đo|không đo được"),)),
@@ -1063,6 +1087,17 @@ _GHI_DE.update({
                               _y("suy rộng", TC.SUY_RONG + r"|(phổ bệnh|quần thể)[^.;]{0,60}khác|một (cơ sở|trung "
                                                            r"tâm)|generali[sz]ab"))),
     # «định nghĩa: Có ≥1 lần nhập viện … ghi trong hồ sơ …, đối chiếu giấy ra viện» là cách xác định kết cục (22/11)
+    # 24/12/2026: «Include details of any sample size calculation» — nêu tên phương pháp và N chốt thì chưa ai tính
+    # lại được; phải có số tham số dự báo (kiểm định ngoài: AUC, O/E giả định) và một giả định đầu vào
+    ("TRIPOD+AI 2024", "10"): _g(("phuong_phap",), "Giải thích cách xác định cỡ mẫu, kèm chi tiết phép tính.",
+                                 (_y("phương pháp cỡ mẫu cho mô hình",
+                                     r"Riley|\bEPV\b|pmsampsize|pmvalsampsize|biến cố (trên|mỗi|cho mỗi) "
+                                     r"(biến|tham số)|"
+                                     r"cỡ mẫu (tối thiểu|cho)|toàn bộ"),
+                                  _y("số tham số dự báo", r"\d+ (tham số|biến|yếu tố)( dự báo| tiên lượng)?|toàn bộ|"
+                                                          r"(AUC|C-statistic|O/E)[^.;\n]{0,40}\d"),
+                                  _y("giả định đầu vào", r"tỷ lệ (biến cố|hiện mắc|mới mắc)|co rút|R²|độ rộng|toàn bộ"),
+                                  _y("cỡ mẫu cuối cùng", TC.CO_MAU_CUOI))),
     ("TRIPOD+AI 2024", "8a"): _g(("phuong_phap",), "Định nghĩa kết cục được dự báo, khoảng dự báo và cách xác định.",
                                  (_y("kết cục", r"kết cục|outcome"),
                                   _y("khoảng dự báo", r"(trong|sau) (vòng )?\d+ (ngày|tháng|năm)|khoảng (thời gian )?"

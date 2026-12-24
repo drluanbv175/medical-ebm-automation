@@ -1714,6 +1714,8 @@ BIEN_THE["implementation"] = _ke_thua("interrupted_time_series", {
     "muc_tai_tom_tat": ("chien_luoc_trien_khai",),
     # StaRI 2017 mục 18–24: điều chỉ nhóm thực hiện biết SAU triển khai — lời khai tác giả G7
     # (`gate_params.G7.bien_the_bao_cao`), in ở Kết quả bản thảo; vắng ⇒ ô [CẦN], K18 báo thiếu
+    # 24/12/2026: `bao_cao_can_so` là mục mà chuẩn đòi số lượng; lời khai không kèm số ⇒ bản thảo thêm ô [CẦN]
+    "bao_cao_can_so": ("ket_qua_trien_khai",),
     "bao_cao_tac_gia": (("ket_qua_trien_khai", "Kết cục triển khai quan sát được (tiếp nhận, bao phủ) so với mục tiêu "
                                                "định trước (StaRI 2017 mục 18)", "ket_qua"),
                         ("qua_trinh_trung_thanh", "Dữ liệu quá trình theo cơ chế kỳ vọng, trung thành và thích ứng "
@@ -1782,6 +1784,7 @@ BIEN_THE["target_trial_emulation"] = _ke_thua("propensity_weighting", {
     "muc_tai_tom_tat": ("nguon_du_lieu",),
     # TARGET 10, 11, 16: điều chỉ biết SAU khi chạy trên dữ liệu — lời khai tác giả G7
     # (`gate_params.G7.bien_the_bao_cao`)
+    "bao_cao_can_so": ("theo_doi_thuc_te", "du_lieu_thieu_thuc_te"),
     "bao_cao_tac_gia": (("theo_doi_thuc_te", "Thời gian theo dõi và số người kết thúc theo dõi theo từng lý do (mất "
                                              "dấu, tử vong, hết hạn) ở mỗi chiến lược (TARGET 2025 mục 10)", "ket_qua"),
                         ("du_lieu_thieu_thuc_te", "Tần suất dữ liệu thiếu ở mọi biến vận hành đề cương thử nghiệm "

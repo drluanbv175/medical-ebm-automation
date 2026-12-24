@@ -573,10 +573,9 @@ def kich_ban_them(vi: Callable[[str], str], tien_to: str, hom_nay: str = "<HOM_N
                 "confirmed_n": 900, "dropout": 0.05, "alpha": 0.05,
                 "hypothesis_type": "descriptive_precision",
                 "confirmed_n_method": ("pmsampsize theo Riley 2020 (BMJ 2020;368:m441, PMID 32188600), kết cục nhị "
-                                       "phân: 10 tham số dự báo, tỷ lệ biến cố 20%, R²_CS giả định 0,095 (15% R²_CS "
-                                       "tối "
-                                       "đa — khuyến nghị thận trọng khi chưa có mô hình trước), co rút 0,9 ⇒ N tối "
-                                       "thiểu 898 (~180 biến cố, EPP ≈ 18); chốt 900"),
+                                       "phân: 10 tham số dự báo, tỷ lệ biến cố 20%, R² Cox–Snell giả định 0,095 (15% "
+                                       "trị tối đa, mức thận trọng khi chưa có mô hình trước), hệ số co rút 0,9 ⇒ N "
+                                       "tối thiểu 898 (khoảng 180 biến cố, 18 biến cố cho mỗi tham số); chốt 900"),
                 "dropout_source": vi("Giả định 5% mất dấu trong 12 tháng — chưa có nguồn y văn"),
                 **_CO_XAC_NHAN_G3,
                 "powered_for_outcome": kc_db["name"],

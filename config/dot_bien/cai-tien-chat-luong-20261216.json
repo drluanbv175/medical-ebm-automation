@@ -149,7 +149,7 @@
    "ma": "QI-G7-LOI-KHAI",
    "chot": "[Cải tiến chất lượng] Bản thảo G7 chép lời khai tác giả cho mục chỉ có ở bài báo (SQUIRE 13c, 13e, 14a)",
    "tep": "tools/run_g7_auto.py",
-   "cu": "        ra[chuong] += [_dong_khai(ten, _ha_dau(_gia_tri_chot(loi.get(khoa))).rstrip(\".\"),\n",
+   "cu": "        ra[chuong] += [_dong_khai(ten, khai,\n",
    "moi": "        ra[chuong] += [_dong_khai(ten, \"\",\n",
    "test": "tests/test_bien_the_cai_tien_chat_luong_20261216.py"
   },
