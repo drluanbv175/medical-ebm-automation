@@ -1,0 +1,20 @@
+{
+ "ma": "TD-20261224-v2-91",
+ "phien_ban": 2,
+ "luc": "2026-12-24T01:10:30Z",
+ "ly_do": "Sổ đột biến của phép dừng Newton–Raphson ở mô hình liên quan di truyền theo đúng câu mã mới dùng hằng số vòng lặp",
+ "tep": [
+  "config/dot_bien/di-truyen-20261217.json"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "9c57c57f2b41eeffd8530fa68a5cc28906777664"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}
