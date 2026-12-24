@@ -112,6 +112,22 @@
       "cu": "\"mất theo dõi trước khi xác định được kết cục tính là thiếu kết cục và báo số người theo nhóm; báo \"",
       "moi": "\"báo \"",
       "test": "tests/test_tieu_chi_chon_va_ket_cuc_phu_20261224.py::test_bai_trong_so_noi_cach_xu_ly_mat_theo_doi[propensity_weighting]"
+    },
+    {
+      "ma": "TC24-15",
+      "chot": "mục STROBE 13b nhận «không có người nào» bị loại",
+      "tep": "tools/tieu_chi_ban_thao.py",
+      "cu": "r\"[^.;:\\n]{0,40}: không có [^.;\\n]{1,20} nào\\b\"",
+      "moi": "r\"[^.;:\\n]{0,40}: hề có [^.;\\n]{1,20} nào\\b\"",
+      "test": "tests/test_tieu_chi_chon_va_ket_cuc_phu_20261224.py::test_khong_ai_bi_loai_thi_khong_doi_ly_do[khong-ai]"
+    },
+    {
+      "ma": "TC24-16",
+      "chot": "mục STROBE 13b vẫn đòi lý do khi còn hộp loại có người",
+      "tep": "tools/tieu_chi_ban_thao.py",
+      "cu": "r\"gia|không đủ)[^.;:\\n]{0,40}: \\d)[^\\n]*(?:bị loại|\"",
+      "moi": "r\"gia|không đủ)[^.;:\\n]{0,40}: \\d{9})[^\\n]*(?:bị loại|\"",
+      "test": "tests/test_tieu_chi_chon_va_ket_cuc_phu_20261224.py::test_khong_ai_bi_loai_thi_khong_doi_ly_do[thieu-truoc]"
     }
   ]
 }

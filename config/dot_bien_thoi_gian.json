@@ -1168,6 +1168,8 @@
   "tests/test_tieu_chi_chon_va_ket_cuc_phu_20261224.py::test_ket_cuc_phu_chi_noi_cach_bao": 2.0,
   "tests/test_tieu_chi_chon_va_ket_cuc_phu_20261224.py::test_khoang_tuoi_khong_bao_nham": 2.0,
   "tests/test_tieu_chi_chon_va_ket_cuc_phu_20261224.py::test_khoang_tuoi_rong_hon_tieu_chi_la_lech": 2.0,
+  "tests/test_tieu_chi_chon_va_ket_cuc_phu_20261224.py::test_khong_ai_bi_loai_thi_khong_doi_ly_do[khong-ai]": 3.0,
+  "tests/test_tieu_chi_chon_va_ket_cuc_phu_20261224.py::test_khong_ai_bi_loai_thi_khong_doi_ly_do[thieu-truoc]": 3.0,
   "tests/test_tieu_chi_chon_va_ket_cuc_phu_20261224.py::test_loai_theo_thong_tin_sau_moc": 2.0,
   "tests/test_tieu_chi_chon_va_ket_cuc_phu_20261224.py::test_luat_ket_cuc_phu_noi_vao_cong_g7": 2.0,
   "tests/test_tieu_chi_chon_va_ket_cuc_phu_20261224.py::test_mo_phong_khong_don_cuc_o_can": 2.0,

@@ -560,9 +560,16 @@ _GHI_DE: Dict[tuple, dict] = {
                                               r"phân tích|sàng lọc|được mở|được mời|đủ dữ liệu)|"
                                    r"(đủ tiêu chuẩn|sàng lọc|phân tích|được mời)[^.;\n]{0,30}:\s*[Nn]\s*=\s*\d"),)),
     ("STROBE 2007", "13b"): _g(("ket_qua",), "Báo cáo lý do không tham gia ở từng giai đoạn.",
+                               # 24/12/2026: dòng luồng ghi «không có người nào» ở hộp loại là đã báo cáo đủ — không
+                               # ai bị loại thì không có lý do để kể (bài dùng bộ dữ liệu công khai từng bị chặn oan);
+                               # dòng còn một hộp loại có người mà không kèm lý do thì vẫn thiếu
                                (_y("lý do không tham gia/bị loại", r"(bị loại|loại trừ|từ chối|không tham gia|không đủ)"
                                                                    r"[^.]{0,120}(lý do|vì|do)|lý do (từ chối|không "
-                                                                   r"tham gia|bị loại|loại)[^.]{0,40}[\w\d]"),)),
+                                                                   r"tham gia|bị loại|loại)[^.]{0,40}[\w\d]|"
+                                                                   r"^(?![^\n]*(?:bị loại|loại trừ|từ chối|không tham "
+                                                                   r"gia|không đủ)[^.;:\n]{0,40}: \d)[^\n]*(?:bị loại|"
+                                                                   r"loại trừ|từ chối|không tham gia|không đủ)"
+                                                                   r"[^.;:\n]{0,40}: không có [^.;\n]{1,20} nào\b"),)),
     ("STROBE 2007", "13c"): _g(("ket_qua",), "Cân nhắc dùng sơ đồ luồng chọn người tham gia.",
                                (_y("sơ đồ luồng", r"(Hình|Sơ đồ|Biểu đồ|Figure)\s*\d*\.?[^\n]{0,80}(chọn|tuyển|luồng|"
                                                   r"flow|đối tượng|hồ sơ)|sơ đồ (chọn|tuyển|luồng)|flow diagram"),),

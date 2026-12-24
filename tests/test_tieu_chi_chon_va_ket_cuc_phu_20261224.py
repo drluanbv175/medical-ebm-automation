@@ -253,3 +253,19 @@ def test_bai_trong_so_noi_cach_xu_ly_mat_theo_doi(ma):
     # biến thể dược dịch tễ nói bằng định nghĩa mất dấu riêng của dữ liệu thường quy
     cau = "người mất dấu" if ma == "pharmacoepi_rwd" else "mất theo dõi trước khi xác định được kết cục"
     assert cau in kh and "thiếu kết cục" in kh and "nhóm" in kh
+
+
+@pytest.mark.parametrize("dong, dat", [
+    ("Không đủ tiêu chuẩn lựa chọn: không có người nào. Hồ sơ đủ tiêu chuẩn: 202 người. Thuộc tiêu chuẩn loại trừ: "
+     "không có người nào. Đưa vào phân tích: 202 người.", True),
+    ("Không đủ tiêu chuẩn lựa chọn: 12 người, vì chưa đủ 18 tuổi (12). Đưa vào phân tích: 190 người.", True),
+    ("Không đủ tiêu chuẩn lựa chọn: 12 người. Thuộc tiêu chuẩn loại trừ: không có người nào.", False),
+    ("Thuộc tiêu chuẩn loại trừ: không có người nào. Từ chối tham gia: 9 người.", False),
+    ("Đưa vào phân tích: 202 người.", False)], ids=["khong-ai", "co-ly-do", "thieu-truoc", "thieu-sau", "khong-noi"])
+def test_khong_ai_bi_loai_thi_khong_doi_ly_do(dong, dat):
+    """STROBE 13b: không loại ai là đã báo cáo đủ; loại 12 người mà không nói vì sao thì vẫn thiếu."""
+    import kiem_chuan_de_cuong_theo_muc as KC
+    import tieu_chi_ban_thao as TB
+
+    yt = TB._GHI_DE[("STROBE 2007", "13b")]["yeu_to"][0]
+    assert bool(KC._tim(yt.mau, [(1, dong)], yt.nhan)) is dat
