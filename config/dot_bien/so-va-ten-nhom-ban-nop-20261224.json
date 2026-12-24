@@ -70,7 +70,7 @@
       "chot": "[Đọc bản sạch như phản biện 24/12] tên tệp máy không lọt vào bản nộp",
       "tep": "tools/ban_nop_g7.py",
       "cu": "    re.compile(r\" \\(G\\d+_[\\w.]+\\)\"),\n",
-      "moi": "",
+      "moi": "    re.compile(r\"(?!)\"),\n",
       "test": "tests/test_so_va_ten_nhom_ban_nop_20261224.py::test_ban_nop_bo_ten_tep_may_va_tham_so_khong_dung_toi"
     },
     {
@@ -86,7 +86,7 @@
       "chot": "[Đọc bản sạch như phản biện 24/12] nhóm Có/Không mang tên biến ở Bảng 1",
       "tep": "tools/run_g7_auto.py",
       "cu": "    lua_chon = ten_muc_co_khong(nhan_bien, lua_chon)\n",
-      "moi": "",
+      "moi": "    lua_chon = dict(lua_chon)\n",
       "test": "tests/test_so_va_ten_nhom_ban_nop_20261224.py::test_nhom_co_khong_mang_ten_bien_o_bang_mot"
     },
     {
@@ -102,7 +102,7 @@
       "chot": "[Đọc bản sạch như phản biện 24/12] mức có thứ tự khai trước giữ thứ tự khai",
       "tep": "tools/run_stats_analysis.py",
       "cu": "    if isinstance(cot.dtype, pd.CategoricalDtype):\n        return [k for k in cot.cat.categories if k in set(co)]\n",
-      "moi": "",
+      "moi": "    if False:\n        return []\n",
       "test": "tests/test_so_va_ten_nhom_ban_nop_20261224.py::test_thu_tu_muc_khai_truoc_cua_bien_categorical"
     }
   ]

@@ -46,7 +46,7 @@
       "chot": "[Đọc bản sạch như phản biện 24/12] bảng gán đa trị xếp biến nhóm đầu tiên",
       "tep": "tools/run_stats_analysis.py",
       "cu": "    results.sort(key=lambda r: vi_tri[r[\"variable\"]])\n",
-      "moi": "",
+      "moi": "    results = list(results)\n",
       "test": "tests/test_doc_bai_can_thiep_khong_ngau_nhien_20261224.py::test_bang_gan_da_tri_xep_bien_nhom_dau_tien"
     }
   ]
