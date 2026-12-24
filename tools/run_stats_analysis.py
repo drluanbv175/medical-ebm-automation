@@ -2573,6 +2573,10 @@ def _mi_tu_lap(df: pd.DataFrame, outcome_col: str, predictors: list, outcome_typ
         else:
             results.append({"variable": ten_goc(t), "beta": round(est, 4), "CI_95": [round(lo, 4), round(hi, 4)],
                             "p": p, **mc})
+    # bộ dựng công thức đưa biến phân loại lên trước ⇒ xếp lại theo thứ tự khai: biến nhóm đứng đầu bảng mô hình
+    cot_thu = {f"v{i + 1}": i for i in range(len(predictors))}  # `cot_at`: v0 là kết cục, v1… theo thứ tự `predictors`
+    vi_tri = {ten_goc(t): cot_thu[re.search(r"v\d+", t)[0]] for t in ten_tham_so if t != "Intercept"}
+    results.sort(key=lambda r: vi_tri[r["variable"]])
     tho, kd_nhom_tho = [], None
     if poisson:  # 23/12/2026: PR thô trên CÙNG các bộ gán với PR hiệu chỉnh (cùng tập người, so được với nhau)
         for c in predictors:

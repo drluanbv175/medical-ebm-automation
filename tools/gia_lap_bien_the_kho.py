@@ -3448,10 +3448,10 @@ def _ho_so_ban_thuc_nghiem(coh: Dict[str, Any]) -> Dict[str, Any]:
                   "cụm phòng khám hoặc bậc thang khi mở rộng chương trình.")}
     tl = dict(hs["tra_loi_G7"])
     tl.update({
-        r"khong dien truoc khi phan tich": ("Trong {n} người đủ đo tháng 6, nhóm chương trình có tỷ lệ kiểm soát huyết "
-                                            "áp tâm thu cao hơn nhóm chăm sóc thường quy: RR hiệu chỉnh {rr} (KTC 95% "
-                                            "{rr_duoi}–{rr_tren}); hiệu số nguy cơ thô {rd_phan_tram} điểm phần trăm "
-                                            "({pct1}% so với {pct0}%); huyết áp tâm thu tháng 6 chênh "
+        r"khong dien truoc khi phan tich": ("Trong {n} người được phân tích, nhóm chương trình có tỷ lệ kiểm soát "
+                                            "huyết áp tâm thu cao hơn nhóm chăm sóc thường quy: RR hiệu chỉnh {rr} "
+                                            "(KTC 95% {rr_duoi}–{rr_tren}); hiệu số nguy cơ thô {rd_phan_tram} điểm "
+                                            "phần trăm ({pct1}% so với {pct0}%); huyết áp tâm thu tháng 6 chênh "
                                             "{md_hieu_chinh} mmHg sau hiệu chỉnh (KTC 95% {md_hieu_chinh_duoi} đến "
                                             "{md_hieu_chinh_tren})."),
         r"^conclusions?$|2.3 cau tom tat": ("Ở người tăng huyết áp chưa kiểm soát khám ngoại trú, chương trình chuẩn "

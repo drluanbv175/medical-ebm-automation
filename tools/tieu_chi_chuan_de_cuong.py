@@ -1594,7 +1594,9 @@ _TREND: Dict[str, tuple] = {
           # sai lệch thật mà mục vẫn đạt (xanh giả). Chỉ nhận câu nêu đơn vị/cách/cơ chế phân bổ, phân nhóm THEO một
           # quy tắc, hoặc biện pháp giảm sai lệch có thật (không đứng sau «không/chưa»).
           (_y("đơn vị/cách phân bổ",
-              r"(đơn vị|cách|cơ chế)[^.;:]{0,30}(phân bổ|phân nhóm)\s*[:(]|phân (bổ|nhóm) (không ngẫu nhiên )?"
+              # 24/12/2026: nhãn đứng trước «không áp dụng» hoặc ô trống không phải là câu nêu cách phân bổ
+              r"(đơn vị|cách|cơ chế)[^.;:]{0,30}(phân bổ|phân nhóm)\s*[:(](?![\s*]*(không áp dụng|…|⟨))|"
+              r"phân (bổ|nhóm) (không ngẫu nhiên )?"
               r"(theo|xen kẽ)|đơn vị (can thiệp|phân bổ|phân nhóm) là"),
            _y("giảm sai lệch",
               r"ghép cặp|(?<!không )(?<!chưa )hiệu chỉnh|điểm xu hướng|propensity|(?<!không )phân tầng"

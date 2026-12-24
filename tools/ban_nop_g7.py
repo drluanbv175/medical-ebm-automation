@@ -58,7 +58,7 @@ NHAN_TOM_TAT = {
     "Results": "Kết quả", "Conclusions": "Kết luận", "Registration": "Đăng ký", "Keywords": "Từ khoá",
     "Eligibility criteria": "Tiêu chuẩn chọn", "Information sources": "Nguồn thông tin", "Funding": "Tài trợ",
     "Synthesis methods": "Phương pháp tổng hợp", "Risk of bias": "Nguy cơ sai lệch", "Limitations": "Hạn chế",
-    "Included studies": "Nghiên cứu được đưa vào", "Allocation": "Phân bổ ngẫu nhiên", "Clusters": "Cụm",
+    "Included studies": "Nghiên cứu được đưa vào", "Allocation": "Cách phân bổ", "Clusters": "Cụm",
     "Crossover design": "Thiết kế bắt chéo", "Data source": "Nguồn dữ liệu", "Model development": "Xây dựng mô hình",
     "Numbers analysed": "Số người được phân tích", "Economic evaluation": "Đánh giá kinh tế",
     "Numbers randomised and analysed": "Số người được phân bổ và được phân tích",

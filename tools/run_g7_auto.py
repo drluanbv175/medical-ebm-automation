@@ -9591,9 +9591,14 @@ def _khoi_trend_g7(out_dir: Path, study: str, meta: dict, g1: dict, design_code:
     if nguon is None:
         return ra
     khai = lambda k: _gia_tri_chot(g1.get(k) or meta.get(k))  # noqa: E731 — cùng thứ tự `sinh_de_cuong_nop._khai`
-    phan_bo = _gia_tri_chot(BTTK.de_cuong_nop(meta, "phan_bo"))
+    # 24/12/2026: can thiệp có nhóm chứng không ngẫu nhiên không có câu cấu trúc trong sổ biến thể — cơ chế phân nhóm
+    # là lời chủ nhiệm khai ở G1 (`bien_the_thiet_ke.phan_nhom`, cùng nguồn với đề cương nộp). Trước đó ô chờ bị điền
+    # nơi nghiên cứu ở Tóm tắt và «không áp dụng» ở Phương pháp, trong khi TREND mục 1 và 8 đòi đúng thông tin này.
+    bt_khai = BTTK.khoi(meta)
+    phan_bo = _gia_tri_chot(BTTK.de_cuong_nop(meta, "phan_bo") or bt_khai.get("phan_nhom"))
+    giam_lech = _gia_tri_chot(bt_khai.get("hieu_chinh")) if bt_khai.get("phan_nhom") else ""
     # ── mục 1: cách phân bổ đơn vị vào điều kiện can thiệp, trong tóm tắt ──
-    ra["tom_tat"] += [_dong_khai("Allocation", phan_bo, "đơn vị và cách phân bổ vào điều kiện can thiệp (sổ biến thể "
+    ra["tom_tat"] += [_dong_khai("Allocation", phan_bo.split(";")[0].strip(), "đơn vị và cách phân bổ vào điều kiện can thiệp (sổ biến thể "
                                                         "thiết kế)").replace("*Allocation:*", "**Allocation:**"), ""]
     # ── mục 2: lý thuyết nền (Giới thiệu, văn xuôi — không nhãn nghiêng) ──
     ly_thuyet = _khai_pi_g7(meta, "theoretical_framework", "conceptual_framework",
@@ -9608,6 +9613,7 @@ def _khoi_trend_g7(out_dir: Path, study: str, meta: dict, g1: dict, design_code:
         _dong_khai("Điều kiện so sánh", khai("comparator"), "điều kiện so sánh của thiết kế (G1 `comparator`)"),
         _dong_khai("Đơn vị và cách phân bổ", phan_bo,
                    "đơn vị phân bổ, cách phân bổ và biện pháp giảm sai lệch do không ngẫu nhiên hoá"),
+        *([_dong_khai("Biện pháp giảm sai lệch do không phân bổ ngẫu nhiên", giam_lech, "")] if giam_lech else []),
         *(_dong_khai(nhan, khai(k), viec) for nhan, k, viec in (
             ("Người thực hiện can thiệp", "intervention_provider", "ai thực hiện can thiệp (G1)"),
             ("Cách và đơn vị chuyển tải", "intervention_delivery", "cách và đơn vị chuyển tải can thiệp (G1)"),
