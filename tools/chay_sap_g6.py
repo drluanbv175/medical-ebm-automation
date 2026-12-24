@@ -983,6 +983,10 @@ def kiem_dac_ta(d: Path, dt: dict, goc_so_cai: Path | None = None, xet_neo: bool
     loi_ma, hb_so = NM.kiem_dac_ta(ds, NM.loai_bien_tu_dien(d, d.name),
                                    _dong_sap(hd_so, tuple("23456789")) if hd_so is not None else [])
     loi += loi_ma
+    # 23/12/2026: hiệp biến gõ sai tên từng lọt tới bộ máy rồi bị bỏ khỏi mô hình ⇒ bảng «hiệu chỉnh» thiếu biến của SAP
+    import dau_vao_mo_hinh as DV  # noqa: PLC0415
+
+    loi += DV.kiem_dac_ta(ds, _ten_bien_du_lieu(d))
     if xet_neo:
         import neo_xuyen_cong as NXC  # noqa: PLC0415 — module đó nhập lại chay_sap_g6 lúc chạy
 
@@ -1788,6 +1792,14 @@ def _bien_da_khai(d: Path) -> set[str]:
     import neo_xuyen_cong as NXC  # noqa: PLC0415
 
     return set(NXC.dinh_nghia_bien(d, d.name))
+
+
+def _ten_bien_du_lieu(d: Path) -> set[str]:
+    """Tên thường của mọi cột mà bộ dữ liệu phân tích có thể có: biến đã khai và cột ô chọn `ten___mã` của từ điển. Chưa
+    có từ điển lẫn bộ biến riêng ⇒ rỗng (chưa đủ căn cứ để nói một tên là sai)."""
+    if not any((d / t).is_file() for t in (f"G5_REDCap_dictionary_{d.name}.csv", "_bo-bien-rieng.csv")):
+        return set()
+    return _bien_da_khai(d) | set(NM.loai_bien_tu_dien(d, d.name))
 
 
 def bien_gan_sap(sap, bien_da_khai: set[str]) -> list[str] | None:

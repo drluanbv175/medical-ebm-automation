@@ -56,7 +56,7 @@ SCOPE_A_MANIFEST_PATH = IN_REPO_MANIFEST_PATH  # tương thích tên cũ; trỏ 
 # bảng chữ cái) gộp không xung đột văn bản. KHÔNG nối nhật ký vào tệp này (dùng lịch sử git).
 MANIFEST_HEADER = "path,sha256,size_bytes"
 
-MINIMUM_AGENT_COUNT = 67
+MINIMUM_AGENT_COUNT = 68
 # V4.2.1 (GAP-001): hard-enforce đủ 4 agent trọng yếu (2 nhạc trưởng + guardrail
 # chốt kiểm cuối + sổ cái). Thiếu bất kỳ agent nào → registry fail-closed.
 REQUIRED_AGENTS = frozenset({
@@ -73,6 +73,7 @@ class AgentManifestSelfCheckError(AssertionError):
 _POLICY_DEPS_MAP: Dict[str, List[str]] = {
     "dieu-phoi-lam-sang":     ["GATE_A", "GATE_B", "PII_EGRESS", "G9"],
     "dieu-phoi-nghien-cuu":   ["G2", "G4", "G9", "GATE_B"],
+    "dieu-phoi-chung-cu":     ["GATE_A", "GATE_B", "PII_EGRESS"],
     "tham-dinh-dau-ra":       ["PII_EGRESS", "AUTO_SUBMIT", "RAW_DATA_WRITE"],
     "dao-duc-dang-ky":        ["G2"],
     "thiet-ke-nghien-cuu":    ["G4"],

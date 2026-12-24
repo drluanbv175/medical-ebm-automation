@@ -1,0 +1,45 @@
+{
+ "ghi_chu": "24/12/2026 — agent thứ 68 dieu-phoi-chung-cu (lượt chứng cứ theo kỳ): tài liệu phải dạy đủ năm chức năng kèm lệnh, năm agent được giao việc phải mang khối dạy.",
+ "dot_bien": [
+  {
+   "ma": "DPCC-E1-LENH",
+   "chot": "[E1] chức năng phải kèm ĐỦ lệnh của nó",
+   "tep": "tools/tieu_chuan_hoan_thien.py",
+   "cu": "                if not all(f\"`dieu_phoi_chung_cu.py {x}`\" in hang[ma] for x in lenh)]",
+   "moi": "                if not any(f\"`dieu_phoi_chung_cu.py {x}`\" in hang[ma] for x in lenh)]",
+   "test": "tests/test_tieu_chuan_hoan_thien_20261010.py"
+  },
+  {
+   "ma": "DPCC-E2-KHOI",
+   "chot": "[E2] agent được giao việc phải mang khối dạy",
+   "tep": "tools/tieu_chuan_hoan_thien.py",
+   "cu": " or KHOI_DAY_CHUNG_CU not in van.get(a, \"\")]",
+   "moi": "]",
+   "test": "tests/test_tieu_chuan_hoan_thien_20261010.py"
+  },
+  {
+   "ma": "DPCC-E2-BANG",
+   "chot": "[E2] agent phải có tên trong bảng giao việc",
+   "tep": "tools/tieu_chuan_hoan_thien.py",
+   "cu": "if not any(d.rstrip().endswith(f\"| `{a}` |\") for d in bang) or KHOI",
+   "moi": "if KHOI",
+   "test": "tests/test_tieu_chuan_hoan_thien_20261010.py"
+  },
+  {
+   "ma": "DPCC-VAO-TONG",
+   "chot": "[tổng] điều phối chứng cứ được tính vào kết luận chung",
+   "tep": "tools/tieu_chuan_hoan_thien.py",
+   "cu": "    dieu_phoi[DIEU_PHOI_CHUNG_CU] = {\"dat\": all(x == \"✅\" for x in hm.values()), \"hang_muc\": hm}",
+   "moi": "    dieu_phoi[DIEU_PHOI_CHUNG_CU] = {\"dat\": True, \"hang_muc\": hm}",
+   "test": "tests/test_tieu_chuan_hoan_thien_20261010.py"
+  },
+  {
+   "ma": "DPCC-CORE-68",
+   "chot": "[đội agent] dieu-phoi-chung-cu thuộc danh sách khoá cứng",
+   "tep": "tools/agent_gate_governance.py",
+   "cu": "    \"dieu-phoi-chung-cu\",\n",
+   "moi": "    # đột biến: bỏ tên agent khỏi danh sách khoá cứng\n",
+   "test": "tests/test_agent_gate_governance.py"
+  }
+ ]
+}

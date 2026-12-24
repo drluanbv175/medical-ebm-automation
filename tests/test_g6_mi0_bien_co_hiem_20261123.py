@@ -34,6 +34,7 @@ pytest.importorskip("statsmodels")
 import cau_noi_r as R  # noqa: E402
 import cau_noi_spss as S  # noqa: E402
 import chay_sap_g6 as CS6  # noqa: E402
+import dau_vao_mo_hinh as DV  # noqa: E402
 import g4_quality_gate as G4Q  # noqa: E402
 import g6_quality_gate as G6Q  # noqa: E402
 import run_g4_auto as G4  # noqa: E402
@@ -91,7 +92,10 @@ def test_rao_epv_danh_dau_va_mo_ta_chinh_xac_trung_spss_r():
     assert [g["ci_95_clopper_pearson"] for g in b["nhom"]] == [[0.0002, 0.0343]] * 2
     assert b["fisher_p_hai_phia"] == 1.0 and b["phuong_phap"] == "mo_ta_chinh_xac"
     assert RSA.ktc_clopper_pearson(0, 10)[0] == 0.0 and RSA.ktc_clopper_pearson(10, 10)[1] == 1.0
-    assert RSA.mo_ta_bien_co_hiem(_df_hiem().assign(y=2), "y", "nhom").get("error")
+    # kết cục chỉ một mức (mã hợp lệ 1) ⇒ khối ghi lỗi. 23/12/2026: đồ gá cũ dùng mã 2 — nay mã khác 0/1 thì DỪNG
+    assert RSA.mo_ta_bien_co_hiem(_df_hiem().assign(y=1), "y", "nhom").get("error")
+    with pytest.raises(DV.LoiDauVao, match="dữ liệu có mã 2"):
+        RSA.mo_ta_bien_co_hiem(_df_hiem().assign(y=2), "y", "nhom")
 
 
 def test_khuon_sap_g4_khai_bien_co_hiem_theo_thiet_ke():

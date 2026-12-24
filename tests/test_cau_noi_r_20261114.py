@@ -720,7 +720,6 @@ def _du_lieu_that():
             "nhom_chu": np.where(nhom == 1, "B", "A"),
             "tuoi": tuoi,
             "gioitinh": gioi,
-            "gioi_hang": 2,
             "nghe": nghe,
             "ban": ban,
             "kq": kq,
@@ -797,7 +796,7 @@ KICH_BAN_THAT = {
     ),
     # Python sập mô hình chính mà R chạy được ⇒ doi-chieu mã 2, có dòng «Python KHÔNG ra …» (lượt rà e12, e2)
     "PY-SAP-THU-TU": (
-        ["--outcome", "hai_long", "--group", "nhom", "--covariates", "tuoi,gioi_hang", "--outcome-type", "ordinal"],
+        ["--outcome", "hai_long", "--group", "nhom", "--covariates", "tuoi", "--outcome-type", "ordinal"],
         2,
         ("toàn mô hình",),
     ),
@@ -858,6 +857,9 @@ def test_chay_that_python_den_r(ten, tmp_path, monkeypatch):
         w.writerow(["Variable / Field Name", "Field Type", "Field Label", "Identifier?"])
         w.writerows([c, "text", c, ""] for c in df.columns)
     tham_so, ma_ky_vong, phai_co = KICH_BAN_THAT[ten]
+    if ten == "PY-SAP-THU-TU":
+        # 23/12/2026: bản cũ làm Python sập bằng cột hằng; nay bộ máy dừng ngay ở đầu vào thiếu hạng ⇒ giả mô hình hỏng
+        monkeypatch.setattr(RSA, "ordinal_model", lambda *a, **k: {"error": "giả lập: mô hình thứ tự không khớp được"})
     monkeypatch.setattr(
         sys,
         "argv",

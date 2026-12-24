@@ -2207,7 +2207,7 @@
    "tep": "tools/hoi_quy_phan_doan.py",
    "cu": "    c = np.sqrt(1 - rho ** 2)[:, None, None]",
    "moi": "    c = np.ones_like(rho)[:, None, None]",
-   "test": "tests/test_co_mau_its_20261204.py"
+   "test": "tests/test_co_mau_its_20261204.py::test_bac_tu_do_duoi_2_thay_bang_2"
   },
   {
    "ma": "KC-ITS-SATT",
@@ -2215,7 +2215,7 @@
    "tep": "tools/hoi_quy_phan_doan.py",
    "cu": "        df_tho = np.where(np.isfinite(mau) & (mau > 0), 2 * v * v / mau, np.nan)",
    "moi": "        df_tho = np.where(np.isfinite(mau) & (mau > 0), v * v / mau, np.nan)",
-   "test": "tests/test_co_mau_its_20261204.py"
+   "test": "tests/test_co_mau_its_20261204.py::test_luc_bao_thu_khi_kiem_dinh_danh_nghia_phong_khoang"
   },
   {
    "ma": "KC-ITS-SAN",
@@ -2223,7 +2223,7 @@
    "tep": "tools/hoi_quy_phan_doan.py",
    "cu": "    df = np.where(np.isfinite(df_tho), np.maximum(df_tho, SAN_DF), SAN_DF)",
    "moi": "    df = np.where(np.isfinite(df_tho), df_tho, SAN_DF)",
-   "test": "tests/test_co_mau_its_20261204.py"
+   "test": "tests/test_co_mau_its_20261204.py::test_bac_tu_do_duoi_2_thay_bang_2"
   },
   {
    "ma": "KC-ITS-BAO-THU",
@@ -2231,7 +2231,7 @@
    "tep": "tools/hoi_quy_phan_doan.py",
    "cu": "    nguong = min(alpha, p_sao)",
    "moi": "    nguong = alpha",
-   "test": "tests/test_co_mau_its_20261204.py"
+   "test": "tests/test_co_mau_its_20261204.py::test_khoi_bien_the_cap_so_diem_cho_bo_tinh"
   },
   {
    "ma": "KC-ITS-KHAI",
@@ -2239,7 +2239,7 @@
    "tep": "tools/co_mau_bien_the.py",
    "cu": "            if chua_dat:",
    "moi": "            if False:",
-   "test": "tests/test_co_mau_its_20261204.py"
+   "test": "tests/test_co_mau_its_20261204.py::test_khoi_bien_the_cap_so_diem_cho_bo_tinh"
   },
   {
    "ma": "KC-ITS-TIEM",
@@ -2247,7 +2247,7 @@
    "tep": "tools/bien_the_thiet_ke.py",
    "cu": "        ra[khoa_ts] = v",
    "moi": "        pass",
-   "test": "tests/test_co_mau_its_20261204.py"
+   "test": "tests/test_co_mau_its_20261204.py::test_khoi_bien_the_cap_so_diem_cho_bo_tinh"
   },
   {
    "ma": "KC-ITS-LECH",
@@ -2255,7 +2255,7 @@
    "tep": "tools/bien_the_thiet_ke.py",
    "cu": "        if khoa_ts in ts and ts[khoa_ts] != v:",
    "moi": "        if False:",
-   "test": "tests/test_co_mau_its_20261204.py"
+   "test": "tests/test_co_mau_its_20261204.py::test_khoi_bien_the_cap_so_diem_cho_bo_tinh"
   },
   {
    "ma": "KC-ITS-G3-DIEM",
@@ -2263,7 +2263,7 @@
    "tep": "tools/run_g3_auto.py",
    "cu": "    n_adjusted = n_total if diem else math.ceil(n_total / (1 - dropout))",
    "moi": "    n_adjusted = math.ceil(n_total / (1 - dropout))",
-   "test": "tests/test_co_mau_its_20261204.py"
+   "test": "tests/test_co_mau_its_20261204.py::test_g3_its_dem_diem_thoi_gian_khong_bu_bo_cuoc"
   },
   {
    "ma": "KC-ITS-G3Q-DIEM",
@@ -2271,7 +2271,7 @@
    "tep": "tools/g3_quality_gate.py",
    "cu": "    n_adj = n if diem else math.ceil(n / (1 - (dropout or 0.0)))  # đúng biểu thức của run_g3_auto",
    "moi": "    n_adj = math.ceil(n / (1 - (dropout or 0.0)))  # đúng biểu thức của run_g3_auto",
-   "test": "tests/test_co_mau_its_20261204.py"
+   "test": "tests/test_co_mau_its_20261204.py::test_g3_its_dem_diem_thoi_gian_khong_bu_bo_cuoc"
   },
   {
    "ma": "KC-ITS-G6-SAP-XEP",
@@ -6831,7 +6831,7 @@
    "tep": "tools/chuoi_chuan_cong.py",
    "cu": "    if KHONG_DO in trang_thai:\n        return 2\n",
    "moi": "    if KHONG_DO in trang_thai:\n        return 0\n",
-   "test": "tests/test_chuoi_chuan_cong_20261206.py"
+   "test": "tests/test_chuoi_chuan_cong_20261206.py::test_ma_thoat"
   },
   {
    "ma": "CCC-GOP-CHUA-DO",
@@ -6839,7 +6839,7 @@
    "tep": "tools/chuoi_chuan_cong.py",
    "cu": "return _o(KHONG_DO, khong_do, **so_lieu)",
    "moi": "return _o(DAT, [], **so_lieu)",
-   "test": "tests/test_chuoi_chuan_cong_20261206.py"
+   "test": "tests/test_chuoi_chuan_cong_20261206.py::test_gop_uu_tien_loi_roi_ra_soat_roi_chua_do"
   },
   {
    "ma": "CCC-NHAC-CONG-RANH-GIOI",
@@ -6847,7 +6847,7 @@
    "tep": "tools/chuoi_chuan_cong.py",
    "cu": "rf\"(?<![A-Za-z0-9]){cong}(?![0-9])\"",
    "moi": "rf\"{cong}\"",
-   "test": "tests/test_chuoi_chuan_cong_20261206.py"
+   "test": "tests/test_chuoi_chuan_cong_20261206.py::test_phat_hien_gan_dung_cong_g1_khong_dinh_g10"
   },
   {
    "ma": "CCC-MO-COI",
@@ -6855,7 +6855,7 @@
    "tep": "tools/chuoi_chuan_cong.py",
    "cu": "mo_coi = [c for c in q.get(\"chi_tiet\") or [] if not any(_nhac_cong(g, str(c)) for g in CONG)]",
    "moi": "mo_coi = []",
-   "test": "tests/test_chuoi_chuan_cong_20261206.py"
+   "test": "tests/test_chuoi_chuan_cong_20261206.py::test_phat_hien_mo_coi_vao_dong_toan_he"
   },
   {
    "ma": "CCC-V-THU-TU",
@@ -6863,7 +6863,7 @@
    "tep": "tools/chuoi_chuan_cong.py",
    "cu": "if ghi_dau is not None and dung_cong[0].lineno > ghi_dau:",
    "moi": "if False:",
-   "test": "tests/test_chuoi_chuan_cong_20261206.py"
+   "test": "tests/test_chuoi_chuan_cong_20261206.py::test_cua_vao_do_tren_ma"
   },
   {
    "ma": "CCC-V-MA-CONG",
@@ -6871,7 +6871,7 @@
    "tep": "tools/chuoi_chuan_cong.py",
    "cu": "and n.args[1].value == cong]",
    "moi": "]",
-   "test": "tests/test_chuoi_chuan_cong_20261206.py"
+   "test": "tests/test_chuoi_chuan_cong_20261206.py::test_cua_vao_do_tren_ma"
   },
   {
    "ma": "CCC-V-KY",
@@ -6879,7 +6879,7 @@
    "tep": "tools/chuoi_chuan_cong.py",
    "cu": "if \"_chot_cua_vao\" not in ten:",
    "moi": "if False:",
-   "test": "tests/test_chuoi_chuan_cong_20261206.py"
+   "test": "tests/test_chuoi_chuan_cong_20261206.py::test_cua_vao_dung_va_ky_khong_qua_chot"
   },
   {
    "ma": "CCC-S-PIPELINE",
@@ -6887,7 +6887,7 @@
    "tep": "tools/chuoi_chuan_cong.py",
    "cu": "if Path(goi).resolve() != (repo / bo_sinh(cong)).resolve():",
    "moi": "if False:",
-   "test": "tests/test_chuoi_chuan_cong_20261206.py"
+   "test": "tests/test_chuoi_chuan_cong_20261206.py::test_bo_sinh_thieu_hoac_pipeline_goi_tep_khac"
   },
   {
    "ma": "CCC-RND-TRUY-DUOC",
@@ -6895,7 +6895,7 @@
    "tep": "tools/chuoi_chuan_cong.py",
    "cu": "or not any(str(x.get(k) or \"\").strip() for k in (\"pmid\", \"doi\", \"url\")):",
    "moi": "or False:",
-   "test": "tests/test_chuoi_chuan_cong_20261206.py"
+   "test": "tests/test_chuoi_chuan_cong_20261206.py::test_rnd_co_so_chuan_phai_truy_duoc"
   },
   {
    "ma": "CCC-RTB-THIEU-BO-KIEM",
@@ -6903,7 +6903,7 @@
    "tep": "tools/chuoi_chuan_cong.py",
    "cu": "return _o(KHONG_DO, [str(phu_ma) if isinstance(phu_ma, str) else \"chưa đo được cửa ra trình bày\"])",
    "moi": "return _o(DAT, [])",
-   "test": "tests/test_chuoi_chuan_cong_20261206.py"
+   "test": "tests/test_chuoi_chuan_cong_20261206.py::test_bo_kiem_trinh_bay_loi_la_chua_do"
   },
   {
    "ma": "CCC-RTB-GAN-CONG",
@@ -6911,7 +6911,7 @@
    "tep": "tools/chuoi_chuan_cong.py",
    "cu": "sai = [x for x in phu_ma if isinstance(x, dict) and not x.get(\"ok\") and _tep_vi_pham(x) in cua_cong]",
    "moi": "sai = []",
-   "test": "tests/test_chuoi_chuan_cong_20261206.py"
+   "test": "tests/test_chuoi_chuan_cong_20261206.py::test_trinh_bay_gan_dung_cong_va_toan_he"
   },
   {
    "ma": "CCC-RTB-KHUON-CHUOI",
@@ -6919,7 +6919,7 @@
    "tep": "tools/chuoi_chuan_cong.py",
    "cu": "return str(x.get(\"tep\") or \"\").split(\"::\")[0]",
    "moi": "return str(x.get(\"tep\") or \"\")",
-   "test": "tests/test_chuoi_chuan_cong_20261206.py"
+   "test": "tests/test_chuoi_chuan_cong_20261206.py::test_trinh_bay_gan_dung_cong_va_toan_he"
   },
   {
    "ma": "LANE-SQLITE-MOC",

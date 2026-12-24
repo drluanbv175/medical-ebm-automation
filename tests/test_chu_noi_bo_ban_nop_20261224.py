@@ -22,6 +22,7 @@ import g7_quality_gate as G7Q  # noqa: E402
 import gia_lap_bien_the_kho as GLK  # noqa: E402
 import gia_lap_tron_vong as GL  # noqa: E402
 import kiem_gia_lap_16 as KGL  # noqa: E402
+import run_g7_auto as G7  # noqa: E402
 import run_stats_analysis as RSA  # noqa: E402
 from test_ban_nop_g7_20261223 import MA, VAN, out  # noqa: E402,F401 — đồ gá dùng chung
 
@@ -295,3 +296,15 @@ def test_cham_song_g7_goi_phep_kiem_kiem_cheo(tmp_path):
     muc = next(x for x in G7Q.evaluate_study("ZZ_KKC", d, write=False)["automatic_criteria"]
                if x["id"] == "G7-AUTO-06")
     assert muc["status"] == "BLOCK" and "khai kiểm chéo chưa có tệp chứng" in muc["evidence"]
+
+
+@pytest.mark.parametrize("cau, mong", [
+    ("Python 3 cho gộp hiệu ứng; R ≥ 4.3 (metafor) chạy lại độc lập cùng phép tính để kiểm tra chéo trước khi báo cáo; "
+     "phiên bản thực chạy ghi trong nhật ký phân tích",
+     "Python 3 cho gộp hiệu ứng; phiên bản thực chạy ghi trong nhật ký phân tích"),
+    ("R 4.6 (phân tích chính); SPSS 29 kiểm chéo", "R 4.6 (phân tích chính)"),
+    ("R 4.6 (phân tích chính)", "R 4.6 (phân tích chính)"), (None, "")])
+def test_ban_thao_khong_chep_ke_hoach_kiem_cheo_cua_sap(cau, mong):
+    """Chưa có phiên bản phần mềm thực chạy thì bản thảo lùi về câu của SAP, nhưng không viết kế hoạch kiểm chéo như
+    việc đã làm."""
+    assert G7.bo_kiem_cheo_du_kien(cau) == mong

@@ -275,6 +275,11 @@ def test_gia_lap_doc_so_bootstrap_cho_loi_van_dien_giai(tmp_path):
     (tmp_path / "G6_DN_bootstrap_analysis_summary.json").write_text(json.dumps({"dac_thu": {"bootstrap": bt}}),
                                                                     encoding="utf-8", newline="\n")
     assert "chưa xác nhận" in o._gia_tri_bootstrap()["boot_doi_chieu_r"]
+    # không có R trên máy: nói chưa tính lại, không nói hai phần mềm lệch nhau
+    bt.update({"kiem_cheo_r": "KHONG_DO_DUOC", "r": {}})
+    (tmp_path / "G6_DN_bootstrap_analysis_summary.json").write_text(json.dumps({"dac_thu": {"bootstrap": bt}}),
+                                                                    encoding="utf-8", newline="\n")
+    assert "chưa tính lại độc lập bằng R" in o._gia_tri_bootstrap()["boot_doi_chieu_r"]
     # EPV lẻ viết dấu phẩy thập phân (lượt giả lập 23/11/2026 ra «45.5 biến cố» trong mục 2)
     o.kb = {}
     o._uoc_luong = lambda *a, **k: None

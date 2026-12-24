@@ -3797,6 +3797,8 @@ class TronVong:
                 "citl_hieu_chinh": self._so_vn(bt["citl_hieu_chinh"], 3),
                 "boot_doi_chieu_r": (
                     "bản R cùng thuật toán và rms::validate cho cùng kết quả trong sai số Monte Carlo" if dat
+                    else "bản R chưa xác nhận kết quả này (hai phần mềm lệch quá sai số Monte Carlo)"
+                    if bt.get("kiem_cheo_r") == "LECH"
                     else "phần hiệu chỉnh lạc quan mới tính bằng một phần mềm, chưa tính lại độc lập bằng R")}
 
     def _nhan_mcid(self, diem: Any, ktc: Any, so_le: int) -> Optional[str]:
@@ -3825,7 +3827,8 @@ class TronVong:
             # 24/12/2026: engine không tính NNT khi KTC của hiệu số chứa 0; câu «tức cứ khoảng — người» lọt vào bản thảo
             raise ValueError(f"mục {i} của bản diễn giải viết NNT/NNH trong khi G6 không tính (KTC của hiệu số chứa 0, "
                              "hoặc giả thuyết so với biên) — sửa lời văn của hồ sơ giả lập")
-        van = mau.format(**gt)
+        # mẫu viết «p = {…_p}» mà trị số điền vào đã mang dấu («< 0,001»)
+        van = re.sub(r"\bp = (?=[<>])", "p ", mau.format(**gt))
         if i == 2 and self.thiet_ke == "rct" and gt.get("cau_ton_hai") and "{cau_ton_hai}" not in mau:
             van = f"{van} {gt['cau_ton_hai']}"
         return van

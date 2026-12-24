@@ -175,7 +175,7 @@
    "tep": "tools/phan_tich_sap_bo_sung.py",
    "cu": "    if \"toi_thieu\" in q and so_cum < q[\"toi_thieu\"]:\n",
    "moi": "    if False:\n",
-   "test": "tests/test_cum_it_va_bien_gan_20261222.py"
+   "test": "tests/test_cum_it_va_bien_gan_20261222.py::test_quy_tac_cum_quyet_dinh_dung_bien"
   },
   {
    "ma": "CG-CUM-AP-DAO",
@@ -183,7 +183,7 @@
    "tep": "tools/phan_tich_sap_bo_sung.py",
    "cu": "    if \"ty_le_lon_nhat\" in q and n and lon > q[\"ty_le_lon_nhat\"] * n:\n",
    "moi": "    if False:\n",
-   "test": "tests/test_cum_it_va_bien_gan_20261222.py"
+   "test": "tests/test_cum_it_va_bien_gan_20261222.py::test_quy_tac_cum_quyet_dinh_dung_bien"
   },
   {
    "ma": "CG-CUM-RIENG",
@@ -191,7 +191,7 @@
    "tep": "tools/phan_tich_sap_bo_sung.py",
    "cu": "    if q.get(\"thieu_ma\") in (CUM_RIENG, CUM_MOT_NGUOI) and thieu.any():\n",
    "moi": "    if False:\n",
-   "test": "tests/test_cum_it_va_bien_gan_20261222.py"
+   "test": "tests/test_cum_it_va_bien_gan_20261222.py::test_quy_tac_cum_quyet_dinh_dung_bien"
   },
   {
    "ma": "CG-BIEN-GAN",
@@ -199,7 +199,7 @@
    "tep": "tools/run_stats_analysis.py",
    "cu": "    khung_cot += [c for c in bien_phu_tro or [] if c not in analysis_cols]\n",
    "moi": "    khung_cot += []\n",
-   "test": "tests/test_cum_it_va_bien_gan_20261222.py"
+   "test": "tests/test_cum_it_va_bien_gan_20261222.py::test_bien_phu_tro_vao_mo_hinh_gan_khong_vao_mo_hinh_phan_tich"
   },
   {
    "ma": "CG-BAO-CAO-G6",
@@ -207,7 +207,7 @@
    "tep": "tools/chay_sap_g6.py",
    "cu": "    dong += md_quy_tac_cum(cm[\"phan_tich\"])\n",
    "moi": "    dong += []\n",
-   "test": "tests/test_cum_it_va_bien_gan_20261222.py"
+   "test": "tests/test_cum_it_va_bien_gan_20261222.py::test_khong_co_quy_tac_cum_thi_khong_in_gi"
   },
   {
    "ma": "CG-BAO-CAO-G7",
@@ -215,7 +215,7 @@
    "tep": "tools/run_g7_auto.py",
    "cu": "    s3 += _dong_cum_g6(tt)\n",
    "moi": "    s3 += []\n",
-   "test": "tests/test_cum_it_va_bien_gan_20261222.py"
+   "test": "tests/test_cum_it_va_bien_gan_20261222.py::test_khoi_uoc_luong_g7_noi_quy_tac_it_cum"
   },
   {
    "ma": "CG-MICE-BO",
@@ -231,7 +231,7 @@
    "tep": "tools/run_g6_auto.py",
    "cu": "THIET_KE_KHONG_THEO_DOI = frozenset({\"cross_sectional\", \"diagnostic\"})\n",
    "moi": "THIET_KE_KHONG_THEO_DOI = frozenset()\n",
-   "test": "tests/test_cum_it_va_bien_gan_20261222.py"
+   "test": "tests/test_cum_it_va_bien_gan_20261222.py::test_thiet_ke_mot_lan_do_khong_do_thoi_gian_theo_doi"
   },
   {
    "ma": "DT-TUNG-LAN-DO",
@@ -239,7 +239,7 @@
    "tep": "tools/g6_quality_gate.py",
    "cu": "    vang = [t for t in vang if t == kc_chinh or not _la_gia_tri_tung_lan_do(thu_muc, t, art_bd)]\n",
    "moi": "    vang = list(vang)\n",
-   "test": "tests/test_cum_it_va_bien_gan_20261222.py"
+   "test": "tests/test_cum_it_va_bien_gan_20261222.py::test_g6_auto_04_khong_coi_cong_thuc_tung_lan_do_la_ket_cuc_vang"
   },
   {
    "ma": "CG-GAN-THAY-DINH-NGHIA",

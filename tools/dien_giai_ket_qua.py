@@ -83,6 +83,7 @@ _CUM_QUA_MUC = (
     (re.compile(r"\brất\s+có\s+ý\s+nghĩa\s+thống\s+kê\b", re.I),
      "«rất có ý nghĩa thống kê» — p không đo độ lớn hiệu ứng"),
     (re.compile(r"\bp\s*=\s*0[.,]0+\b(?![.,]?\d*[1-9])", re.I), "«p = 0,000» — ghi «p < 0,001»"),
+    (re.compile(r"\bp\s*=\s*[<>]", re.I), "«p = <» — ghi «p < 0,001»"),
 )
 _CUM_NHAN_QUA = (
     (re.compile(r"\bgây\s+ra\b", re.I), "«gây ra»"),

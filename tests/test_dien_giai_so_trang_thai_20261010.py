@@ -131,6 +131,7 @@ def test_nguon_xlsx_doc_duoc(tmp_path):
     ("Kết quả gần có ý nghĩa.", "rct", "gần có ý nghĩa"),
     ("Kết quả rất có ý nghĩa thống kê.", "rct", "rất có ý nghĩa thống kê"),
     ("Khác biệt với p = 0,000.", "rct", "p = 0,000"),
+    ("Khác biệt (p = < 0,001) so với nhóm chứng.", "rct", "p = <"),
     ("Hút thuốc gây ra tái nhập viện.", "cohort", "«gây ra»"),
     ("Đây là nguyên nhân chính.", "cross_sectional", "«là nguyên nhân»"),
 ])

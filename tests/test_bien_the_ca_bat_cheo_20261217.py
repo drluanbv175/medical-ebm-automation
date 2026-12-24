@@ -32,6 +32,7 @@ BASE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(BASE / "tools"))
 
 import bien_the_thiet_ke as BT  # noqa: E402
+import dinh_nghia_thay_the as DN  # noqa: E402
 import gia_lap_bien_the_kho as BTK  # noqa: E402
 import gia_lap_tron_vong as GL  # noqa: E402
 import kiem_chuan_de_cuong_theo_muc as K  # noqa: E402
@@ -202,6 +203,29 @@ def test_mo_hinh_chi_hiep_bien_doi_theo_cua_so_do_nhay_giu_tron_bo():
     vai = {d[3]: d[2] for d in KB_CC["bien_so"]["ma_tran"]}
     assert all(vai[b] == "bien_ghep" for b in KHONG_DOI) and vai["chong_dong"] == "hiep_bien"
 
+
+
+def _dinh_nghia_thay_the(kb: dict) -> list:
+    cot = ("muc_tieu", "khai_niem", "vai_tro", "bien", "kieu", "ma_crf", "cong_cu", "phan_tich_sap")
+    return DN.tu_dong_ma_tran([dict(zip(cot, d)) for d in kb["bien_so"]["ma_tran"]])
+
+
+def test_dinh_nghia_thay_the_cua_phoi_nhiem_khong_thanh_ket_cuc():
+    """23/12/2026: kịch bản đổi tên khái niệm của phơi nhiễm mà quên dòng định nghĩa thay thế ⇒ không khớp, rơi về mặc
+    định «thay cho kết cục chính»; G6 lấy số ngày dùng NSAID (0–30) làm kết cục mà vẫn ghi «đã chạy»."""
+    ds = _dinh_nghia_thay_the(KB_CC)
+    assert [(d["bien"], d["thay"], d["vai_thay"]) for d in ds] == [("so_ngay_nsaid_30", "nsaid_30ngay", "phoi_nhiem")]
+    chinh = {"outcome": "nhom_ca", "group": "nsaid_30ngay", "covariates": ["chong_dong"]}
+    ts = DN.phan_tich_g6(ds, chinh)[0]["tham_so"]
+    assert ts["outcome"] == "nhom_ca" and ts["group"] == "so_ngay_nsaid_30" and ts["don_vi_phoi_nhiem"] == "1SD"
+
+
+@pytest.mark.parametrize("ten", sorted(k for k, v in _KB.items() if (v.get("bien_so") or {}).get("ma_tran")))
+def test_moi_kich_ban_dinh_nghia_thay_the_trung_khai_niem_dong_duoc_thay(ten):
+    mt = _KB[ten]["bien_so"]["ma_tran"]
+    khai_niem = {DN._chuan(d[1]) for d in mt if d[2] in DN._VAI_DICH}
+    lac = [d[3] for d in mt if d[2] == DN.VAI_TRO and DN._chuan(d[1]) not in khai_niem]
+    assert not lac, f"{ten}: định nghĩa thay thế không khớp khái niệm nào ⇒ bị coi là thay cho kết cục chính: {lac}"
 
 
 def test_bien_phap_sai_lech_noi_duoc_sap_va_khong_hua_phan_tich_khong_chay():

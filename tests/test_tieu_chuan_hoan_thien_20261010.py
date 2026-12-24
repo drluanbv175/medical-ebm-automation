@@ -32,12 +32,12 @@ def test_moi_agent_va_dieu_phoi_dat_tieu_chuan():
     chua = {t: {m: v for m, v in x["hang_muc"].items() if v not in ("✅", "—")}
             for nhom in ("agent", "dieu_phoi") for t, x in kq[nhom].items() if not x["dat"]}
     assert not chua, f"chạy `python3 tools/tieu_chuan_hoan_thien.py` — chưa đạt: {chua}"
-    assert kq["tong"]["agent"] == 67 and kq["tong"]["dieu_phoi"] == 13
+    assert kq["tong"]["agent"] == 68 and kq["tong"]["dieu_phoi"] == 14
 
 
 def test_cli_ma_thoat_va_loc_agent(capsys):
     assert TC.main([]) == 0
-    assert "TỔNG: agent 67/67 ĐẠT · điều phối 13/13 ĐẠT" in capsys.readouterr().out
+    assert "TỔNG: agent 68/68 ĐẠT · điều phối 14/14 ĐẠT" in capsys.readouterr().out
     assert TC.main(["--agent", "kinh-te-y-te"]) == 0
     ra = capsys.readouterr().out
     assert "kinh-te-y-te" in ra and "hieu-dinh-song-ngu" not in ra
@@ -67,7 +67,7 @@ def test_a1_khung_doctrine(ban_sao):
     _sua(agents / "kinh-te-y-te.md", "## BƯỚC TỰ KIỂM", "## TỰ SOÁT")
     kq = TC.do(agents, codex)
     assert "SELF_CHECK_MISSING" in _hm(kq, "agent", "kinh-te-y-te", "A1")
-    assert kq["agent"]["kinh-te-y-te"]["dat"] is False and kq["tong"]["agent_dat"] == 66
+    assert kq["agent"]["kinh-te-y-te"]["dat"] is False and kq["tong"]["agent_dat"] == 67
 
 
 def test_a2_mo_coi(ban_sao, monkeypatch):
@@ -133,6 +133,33 @@ def test_l1_agent_lam_sang_mat_tu_ra(ban_sao):
     kq = TC.do(agents, codex)
     assert "ket-qua-hoc-tap" in _hm(kq, "dieu_phoi", "dieu-phoi-lam-sang", "L1")
     assert _hm(kq, "agent", "ket-qua-hoc-tap", "A2") == "thiếu bước/tự-rà lâm sàng"
+
+
+def test_e1_dieu_phoi_chung_cu_thieu_chuc_nang_hoac_sai_lenh(ban_sao):
+    """24/12/2026 — lượt chứng cứ theo kỳ: đổi lệnh của F-04 hoặc mất hàng F-05 đều phải đỏ."""
+    agents, codex = ban_sao
+    p = agents / "dieu-phoi-chung-cu.md"
+    _sua(p, "`dieu_phoi_chung_cu.py lap-kiem`, `dieu_phoi_chung_cu.py cham-kiem` | R-03 |",
+         "`dieu_phoi_chung_cu.py lap-kiem` | R-03 |")
+    _sua(p, "| F-05 |", "| F 05 |")
+    kq = TC.do(agents, codex)
+    assert "F-04, F-05" in _hm(kq, "dieu_phoi", "dieu-phoi-chung-cu", "E1")
+    assert "F-04" in kq["agent"]["dieu-phoi-chung-cu"]["hang_muc"]["A7"]
+
+
+def test_e2_nam_agent_chung_cu_phai_mang_khoi_day(ban_sao):
+    agents, codex = ban_sao
+    _sua(agents / "ke-don-an-toan.md", "<!-- DIEU-PHOI-CHUNG-CU:BAT-DAU", "<!-- KHOI-CU:BAT-DAU")
+    _sua(agents / "dieu-phoi-chung-cu.md", "| `trich-xuat-y-van` |", "| `trich-xuat` |")
+    lech = _hm(TC.do(agents, codex), "dieu_phoi", "dieu-phoi-chung-cu", "E2")
+    assert "ke-don-an-toan" in lech and "trich-xuat-y-van" in lech and "huong-dan-lam-sang" not in lech
+
+
+def test_vang_tep_dieu_phoi_chung_cu_khong_bao_gio_xanh(ban_sao):
+    agents, codex = ban_sao
+    (agents / "dieu-phoi-chung-cu.md").unlink()
+    kq = TC.do(agents, codex)
+    assert not kq["dieu_phoi"]["dieu-phoi-chung-cu"]["dat"] and not TC.dat_tron(kq)
 
 
 def test_n1_n2_dieu_phoi_tong(ban_sao):

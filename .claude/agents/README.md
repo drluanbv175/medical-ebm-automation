@@ -1,4 +1,6 @@
-# Đội Agent EBM — 67 agent (21 Lâm sàng + 45 Nghiên cứu + 1 Guardrail dùng chung) trong MỘT thư mục
+# Đội Agent EBM — 68 agent (22 Lâm sàng + 45 Nghiên cứu + 1 Guardrail dùng chung) trong MỘT thư mục
+
+> **Cập nhật 2026-12-24 (ĐIỀU PHỐI CHỨNG CỨ — bác sĩ duyệt «Duyệt đợt 1 và 2»):** +1 agent lâm sàng → 67→**68** (22 LS): `dieu-phoi-chung-cu` gom việc chứng cứ của kỳ, giao cho năm agent chuyên trách, kiểm lại bằng câu cài lỗi, ra một gói duyệt. Hiến chương `sync/hien-chuong-chung-cu.json`; công cụ `tools/dieu_phoi_chung_cu.py`. Đang ở hai kỳ thử, chỉ ra báo cáo.
 
 > **Cập nhật 2026-12-15 (BA VAI RÀ ĐỘC LẬP — theo yêu cầu bác sĩ):** +3 agent nghiên cứu → 64→**67** (45 NC): `thong-ke-vien-phan-bien` (Statistical Reviewer — CHAMP, SAMPL, ICH E9(R1); chấm chéo G3-T1·G4-T1·G6-T1·G8-T1), `phan-bien-doc-lap` (Independent Reviewer — COPE, ICMJE, EQUATOR, RQI; vận hành phản biện máy có nguồn gốc cho G8-HUMAN-01; chấm chéo G7-T1·G8-T1), `co-van-tac-gia` (Author Advisor — ICMJE 4 tiêu chí, CRediT, lưu đồ COPE; chấm chéo G1-T3·G9-T1). Cả ba làm trọn phần MÁY kiểm được của tiêu chí người (thống kê viên, phản biện, tác giả) để chữ ký chỉ còn là chữ ký; KHÔNG ký thay STATISTICIAN/INDEPENDENT_PEER_REVIEWER/tác giả/PI, không giành chủ cổng.
 
@@ -31,7 +33,7 @@ Mọi agent (toàn đội) phải áp dụng **`_NGUYEN-TAC-TRUNG-THUC-BAO-MAT-P
 - **LIÊM CHÍNH KHOA HỌC:** không bịa số phê duyệt/đăng ký/hành chính; không suy diễn nhân quả từ thiết kế cắt ngang/quan sát; nhắc khai báo AI + trách nhiệm tác giả (ICMJE) + COI/tài trợ + quy định tạp chí/hội đồng; chọn chuẩn báo cáo đúng thiết kế.
 
 
-## Cụm Lâm sàng (21 agent)
+## Cụm Lâm sàng (22 agent)
 | Agent | Vai trò | Gọi khi |
 |-------|---------|---------|
 | `dieu-phoi-lam-sang` | Nhạc trưởng 5 bước EBM | Nêu trọn một ca/tình huống lâm sàng |
@@ -55,6 +57,7 @@ Mọi agent (toàn đội) phải áp dụng **`_NGUYEN-TAC-TRUNG-THUC-BAO-MAT-P
 | `tram-cam-lo-au` | **Trầm cảm/lo âu người lớn**: sàng lọc công cụ kiểm định · chăm sóc theo bậc — **bắt buộc sàng lọc tự sát qua `sang-loc-co-do` TRƯỚC** | "Tiếp cận trầm cảm/lo âu", "sàng lọc PHQ-9/GAD-7", "khi nào chuyển tâm thần" |
 | `ket-qua-hoc-tap` | Theo dõi kết cục ẩn danh → tín hiệu cải tiến (GIẢ THUYẾT, không đổi thực hành) | Khép vòng "Theo dõi" EBM |
 | `cap-nhat-guideline` | Theo dõi guideline/trial mới · cảnh báo khuyến cáo lỗi thời | Rà cập nhật đổi thực hành |
+| `dieu-phoi-chung-cu` | Điều phối lượt chứng cứ theo kỳ: gom việc máy đã phát hiện · giao năm agent chuyên trách · kiểm lại có câu cài lỗi · chặn trường cấm đổi | Chạy lượt chứng cứ tuần hoặc khi bác sĩ gọi; ra một gói duyệt, không ghi dashboard |
 
 ## Cụm Nghiên cứu (45 agent — 31 chuyên trách + 14 hội đồng cổng)
 | Agent | Vai trò | Gọi khi |
@@ -218,6 +221,7 @@ Mọi agent (toàn đội) phải áp dụng **`_NGUYEN-TAC-TRUNG-THUC-BAO-MAT-P
 |---|---|---|
 | "Viết bản thảo / làm một bài báo về… / phần bàn luận" | `viet-ban-thao` | G7; chuẩn báo cáo theo thiết kế |
 | "Phân tích số liệu / chạy thống kê / xử lý số liệu" | `phan-tich-thong-ke` | G6 — chỉ chạy trên SAP + dữ liệu ĐÃ khoá |
+| "Chạy lượt điều phối chứng cứ / gom việc chứng cứ tuần này / lập gói duyệt chứng cứ" | `dieu-phoi-chung-cu` | nhiều loại việc trong một kỳ; câu hỏi MỘT chủ đề vẫn vào skill `cap-nhat-chung-cu-y-khoa` |
 | "Chủ đề X có gì mới không / cập nhật chứng cứ / guideline mới" | `cap-nhat-guideline` | dừng ở CANDIDATE; Cổng B nguyên vẹn |
 | "Kiểm tra dashboard / cổng liêm chính / bộ năm" | `cap-nhat-guideline` | owner của `clinical_evidence_update` |
 | "Bài này có bị rút không / retracted" | `kiem-chung-trich-dan` | chuỗi 3 tầng; không tra được ⇒ ghi «chưa kiểm rút bài» |
@@ -279,7 +283,7 @@ Mỗi routine có khối **AGENT WIRING (2026-06-12)** ở cuối — cộng th�
 > **Antifacts — mặt tiền theo CHUYÊN KHOA (sản phẩm phái sinh TỰ TÍCH LŨY):** cuối vòng khép kín, `EBM_MASTER/tools/sync_all.py` dựng lại `Antifacts.html` (gốc "Claude AI") gom cập nhật chứng cứ + 45 thang điểm + công cụ NC theo chuyên khoa (`build_library.py add` làm giàu badge → `build_antifacts.py`). Tự cập nhật mỗi lần sync/định kỳ; thẻ mới ở hàng "chờ bác sĩ duyệt". Bản đồ: `_BAN-DO-KET-NOI.md` §9; có skill `antifacts` để gọi dựng+mở.
 
 ## Checklist kiểm toán bộ agent (chạy khi thêm/sửa agent)
-- [ ] **Số lượng khớp:** header README ghi đúng tổng (hiện **67** = 21 Lâm sàng + 45 Nghiên cứu + 1 Guardrail dùng chung) = số file `*.md` có `name:` (loại trừ `README.md`, `_*.md`).
+- [ ] **Số lượng khớp:** header README ghi đúng tổng (hiện **68** = 22 Lâm sàng + 45 Nghiên cứu + 1 Guardrail dùng chung) = số file `*.md` có `name:` (loại trừ `README.md`, `_*.md`).
 - [ ] **filename == name:** mỗi agent có frontmatter `name` trùng tên file (không dấu, gạch nối).
 - [ ] **description rõ "gọi khi":** mỗi `description` nêu được tình huống kích hoạt cụ thể.
 - [ ] **Không tham chiếu treo:** mọi tên agent trong backtick ở mọi file đều ứng với một file tồn tại (token còn lại phải là tên skill/tool đã biết).
