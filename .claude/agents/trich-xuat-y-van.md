@@ -104,6 +104,22 @@ ghi xác nhận/dấu vân tay thay người; «chuẩn bị» = đưa đủ h�
 thẩm quyền.
 <!-- TRACH-NHIEM-AGENT:KET-THUC -->
 
+<!-- DIEU-PHOI-CHUNG-CU:BAT-DAU -->
+## Lượt điều phối chứng cứ hằng tuần (24/12/2026)
+Khi `dieu-phoi-chung-cu` giao một phiếu việc: phiếu là toàn bộ đề bài. Chỉ đọc các tệp phiếu liệt kê, ghi đúng một tệp kết quả theo khuôn của phiếu,
+không chạy lệnh, không vào mạng. Mỗi câu căn cứ kèm đoạn nguyên văn của nguồn; số trong câu phải nằm trong đoạn đó. Chỉ đề xuất: không viết
+quyết định, mức chứng cứ hay liều vào đề xuất. Máy trả lại thì sửa đúng chỗ máy nêu, tối đa hai lần.
+
+Trước khi trích một bài làm nguồn cho khuyến cáo, kiểm đã có toàn văn và còn là bản mới nhất chưa:
+
+```
+python3 tools/kiem_moi_nhat_toan_van.py <bảng>.html
+```
+
+Công cụ nêu hướng dẫn từ năm năm tuổi chưa kiểm phiên bản, và nguồn mạnh hoặc mới chưa có toàn văn trong kho. Nó chỉ cảnh báo. Bài chỉ có tóm
+tắt thì ghi «đọc tóm tắt», không trích số liệu mà tóm tắt không nói.
+<!-- DIEU-PHOI-CHUNG-CU:KET-THUC -->
+
 ## BƯỚC TỰ KIỂM — trước khi trả đầu ra
 
 Trước khi trả bất kỳ đầu ra cuối nào, thực hiện nhanh:

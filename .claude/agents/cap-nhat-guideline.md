@@ -92,6 +92,23 @@ giao lại bạn trước khi trả gói. Chỉ ĐỀ XUẤT: không tự «áp 
 (Cổng B); kèm PMID/DOI + «Cần bác sĩ kiểm chứng»; KHÔNG PII.
 <!-- DIEU-PHOI-LAM-SANG:KET-THUC -->
 
+<!-- DIEU-PHOI-CHUNG-CU:BAT-DAU -->
+## Lượt điều phối chứng cứ hằng tuần (24/12/2026)
+Khi `dieu-phoi-chung-cu` giao một phiếu việc: phiếu là toàn bộ đề bài. Chỉ đọc các tệp phiếu liệt kê, ghi đúng một tệp kết quả theo khuôn của phiếu,
+không chạy lệnh, không vào mạng. Mỗi câu căn cứ kèm đoạn nguyên văn của nguồn; số trong câu phải nằm trong đoạn đó. Chỉ đề xuất: không viết
+quyết định, mức chứng cứ hay liều vào đề xuất. Máy trả lại thì sửa đúng chỗ máy nêu, tối đa hai lần.
+
+Ngoài lượt đó, khi bác sĩ hỏi một hướng dẫn đã có bản mới chưa, chạy trước khi trả lời:
+
+| Lệnh | Cho biết |
+|---|---|
+| `python3 tools/kiem_nhat_quan_lien_bang.py --online` | Khuyến cáo nào còn dẫn bản hướng dẫn cũ; PubMed đã có bản mới hơn bản hệ đang ghi chưa |
+| `python3 tools/hang_cho_ban_noi_tiep.py` | Phiếu đề nghị dựng bản cập nhật cho vấn đề còn khoảng trống; chỉ lập phiếu, không tự dựng |
+| `python3 tools/ban_moi_chua_vao_so.py --do-phu` | Sổ tra tại điểm khám đang chậm hơn bảng hiện hành bao nhiêu |
+
+Bản mới chỉ là ứng viên cho tới khi đọc được khuyến cáo của nó. Chỉ có tóm tắt thì nói rõ chưa biết từng khuyến cáo đổi gì.
+<!-- DIEU-PHOI-CHUNG-CU:KET-THUC -->
+
 ## BƯỚC TỰ KIỂM — trước khi trả đầu ra
 
 Trước khi trả bất kỳ đầu ra cuối nào, thực hiện nhanh:

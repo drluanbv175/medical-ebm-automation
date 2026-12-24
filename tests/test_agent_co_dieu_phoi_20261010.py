@@ -26,11 +26,17 @@ import g1_quality_gate as G1Q  # noqa: E402
 import hoi_dong_cong as HD  # noqa: E402
 import sinh_tai_lieu_trach_nhiem as SG  # noqa: E402
 import skill_standards as SK  # noqa: E402
+import tieu_chuan_hoan_thien as TC  # noqa: E402
 
 AGENTS = ROOT / ".claude" / "agents"
 STUDY = "MO-COI-THU"
 VAI_HOI_DONG = ({HD.GIAM_KHAO, HD.PHAN_BIEN, HD.TRONG_TAI, "dieu-phoi-nghien-cuu"}
                 | {HD.dieu_phoi_cong(g) for g in HD.CONG})
+
+
+# Hai điều phối bên lâm sàng: nhạc trưởng của một ca bệnh, và điều phối lượt chứng cứ theo kỳ (24/12/2026 — không phải
+# bước của một ca nên không nằm ở bảng bước). Mỗi điều phối có phép kiểm riêng, không được miễn trống.
+DIEU_PHOI_LS = {SG.NHAC_TRUONG_LS, TC.DIEU_PHOI_CHUNG_CU}
 
 
 def _co_vai_cong() -> set:
@@ -49,7 +55,7 @@ def test_moi_agent_nghien_cuu_co_nhiem_vu_hoac_vai_trong_hoi_dong_cong():
     assert not mo_coi, f"agent nghiên cứu không điều phối cổng nào giao việc/kiểm: {mo_coi}"
 
 
-@pytest.mark.parametrize("agent", sorted(AGG.EXPECTED_CLINICAL_AGENTS - {SG.NHAC_TRUONG_LS}))
+@pytest.mark.parametrize("agent", sorted(AGG.EXPECTED_CLINICAL_AGENTS - DIEU_PHOI_LS))
 def test_moi_agent_lam_sang_co_buoc_va_hang_muc_tu_ra(agent):
     vai = _vai_ls().get(agent)
     assert vai and vai["buoc"], f"{agent}: không có trong bảng bước của {SG.NHAC_TRUONG_LS}"
@@ -58,8 +64,16 @@ def test_moi_agent_lam_sang_co_buoc_va_hang_muc_tu_ra(agent):
 
 def test_moi_tep_agent_thuoc_it_nhat_mot_dieu_phoi():
     tat_ca = {p.stem for p in AGENTS.glob("*.md") if not p.stem.startswith("_") and p.stem != "README"}
-    co = _co_vai_cong() | set(_vai_ls()) | {SG.NHAC_TRUONG_LS}
+    co = _co_vai_cong() | set(_vai_ls()) | DIEU_PHOI_LS
     assert not sorted(tat_ca - co), f"agent không thuộc điều phối nào: {sorted(tat_ca - co)}"
+
+
+def test_dieu_phoi_chung_cu_dat_tieu_chi_rieng_va_chi_giao_agent_da_co_dieu_phoi():
+    """Đứng ngoài bảng bước của nhạc trưởng thì phải đạt E1/E2, và năm agent nó giao việc vẫn có chủ thường trực."""
+    van = {p.stem: p.read_text(encoding="utf-8") for p in AGENTS.glob("*.md")}
+    assert TC.do_dieu_phoi_chung_cu(van) == {"E1": "✅", "E2": "✅"}
+    mo_coi = sorted(set(TC.AGENT_CHUNG_CU) - (_co_vai_cong() | set(_vai_ls())))
+    assert not mo_coi, f"agent chỉ có điều phối chứng cứ giao việc, không có chủ thường trực: {mo_coi}"
 
 
 def test_moi_agent_trong_bang_lam_sang_co_khoi_sinh():

@@ -268,6 +268,24 @@ Phân công máy đọc ở `config/phan_cong_cong_cu.json` (repo y khoa), đo C
 - Công cụ `tools/clinical_checkpoint.py` (kiểm) — đầu ra của `so-cai-ghi-nho`: mọi cổng đã ký trong sổ phê duyệt có khối; khối cũ không bị sửa; không có tên người; sổ hỏng thì dừng, không nối đè; chốt kiểm `tests/test_clinical_checkpoint.py`; nguyên tắc: đạt chuẩn định trước.
 - Công cụ `tools/dung_goi_ky.py` (kiểm) — đầu ra của `dieu-phoi-nghien-cuu`: gói ký chỉ xuất khi mọi khâu trước đạt; không có mục ký giả đủ; chốt kiểm `tests/test_dung_goi_ky_20261123.py`; nguyên tắc: đạt chuẩn định trước.
 
+<!-- DIEU-PHOI-CHUNG-CU:BAT-DAU -->
+## Lượt điều phối chứng cứ hằng tuần (24/12/2026)
+Trong lượt này bạn là agent KIỂM LẠI: chưa tham gia soạn, ngữ cảnh mới. Phiếu do `python3 tools/dieu_phoi_chung_cu.py lap-kiem` in ra.
+Cách đối chiếu một câu với nguồn:
+
+1. Mở đúng tệp nguồn của câu, tìm chỗ nói về ý đó. Không dùng trí nhớ, không dùng nguồn khác.
+2. So bốn thứ: con số và đơn vị; chiều (tăng hay giảm, nên hay không nên); nhóm người bệnh; điều kiện kèm theo (khi nào, trừ ai, ngưỡng nào).
+3. Cả bốn khớp mới chấm `dung` và chép đoạn nguyên văn làm bằng chứng. Nguồn nói khác thì `sai`. Nguồn không nói, hoặc câu bỏ mất một điều kiện làm
+   đổi nghĩa, thì `khong_co`.
+4. Với từng đề xuất: chỉ nhìn các câu làm căn cứ ghi kèm, đề xuất có mạnh hơn hoặc rộng hơn căn cứ không?
+
+Trong phiếu có câu cài sẵn đã biết đáp án để đo chính bạn. Bỏ sót một câu sai thì cả lượt không được tính. Không đi tìm đáp án, không báo cho ai
+biết bạn đoán câu nào là câu cài.
+
+Khi kiểm một bảng chứng cứ, chạy thêm `python3 tools/kiem_trinh_bay_dashboard.py <bảng>.html`: công cụ nêu chỗ người khám đọc không hiểu, như
+câu tiếng Anh còn sót, mã nội bộ, nhãn «cần bổ sung nguồn».
+<!-- DIEU-PHOI-CHUNG-CU:KET-THUC -->
+
 ## BƯỚC TỰ KIỂM — trước khi trả đầu ra
 
 Trước khi trả bất kỳ đầu ra cuối nào, thực hiện nhanh:
