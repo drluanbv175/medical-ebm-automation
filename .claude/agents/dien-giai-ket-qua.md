@@ -238,7 +238,7 @@ python tools/gen_research_docx.py --study "<TEN>" --artifact interpretation
   cũng theo số I², τ² và hai khoảng tin cậy, không viết sẵn trước khi có kết quả.
 - **Ước lượng chính theo SAP (23/12/2026):** SAP chốt gán đa trị thì hàng kết cục chính chép ước lượng sau gán (tệp
   bảng gán đa trị của G6), ca đầy đủ đứng ở hàng riêng ghi rõ «ca đầy đủ» hoặc «phân tích độ nhạy»; bộ kiểm báo lỗi khi
-  khoảng tin cậy của ca đầy đủ đứng ở vị trí kết quả chính.
+  khoảng tin cậy của ca đầy đủ đứng ở vị trí kết quả chính. Luật này áp cho cả HR của mô hình Cox (24/12/2026).
 - **Số người được phân tích (23/12/2026):** thử nghiệm mà phân tích chính có ít người hơn số đã phân bổ thì mục 4 (điểm
   mạnh và hạn chế) nêu số người và tỷ lệ bị bỏ ở từng nhóm, lý do, và chiều sai lệch có thể có; không gọi kết quả đó là
   kết quả theo ý định điều trị.

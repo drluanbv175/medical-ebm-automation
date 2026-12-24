@@ -531,6 +531,10 @@ python tools/gen_research_docx.py --study "<TEN>" --artifact sap
 - **Hứa gì làm nấy ở bảng sai lệch (24/12/2026, SL-10 của `doi_chieu_sai_lech_sap.py`):** `bias_controls[].bien_phap` chỉ
   nêu gán đa trị hoặc phân tích độ nhạy ĐÃ có trong SAP và trong `G6_DAC_TA_SAP.json`; bài báo chép nguyên biện pháp này
   vào phần Điểm mạnh. Hứa gán đa trị mà không phân tích nào gán, hoặc hứa nhiều độ nhạy hơn số đặc tả có ⇒ lỗi.
+- **Gán đa trị khi kết cục là thời gian đến biến cố (24/12/2026):** SAP §6 nêu mô hình gán gồm biến cố và nguy cơ tích
+  luỹ Nelson–Aalen (White & Royston 2009), không liệt kê thời gian thô vào biến gán; nêu cách xử lý người thiếu thời gian
+  hoặc biến cố (loại và báo số). Đề tài sống còn có cụm (khoa, cơ sở) ⇒ nêu cách tính sai số theo cụm và báo thống kê
+  viên sớm, vì bộ máy G6 chưa tính Cox theo cụm và sẽ dừng.
 - **Kết cục «trong N năm» (24/12/2026):** nhiều người theo dõi chưa đủ N năm thì chọn thời gian đến biến cố (Cox, nguy cơ
   cạnh tranh), không tính tỷ lệ có/không trên mọi người; giữ kết cục có/không thì chỉ nhận người có đủ thời gian theo dõi.
 - **Kết cục phụ là kết cục KHÁC, không phải thước đo khác (24/12/2026):** tỷ số nguy cơ, tỷ số chênh, hiệu nguy cơ của
