@@ -1557,7 +1557,7 @@
    "ma": "KC-BT-G3-BU-BO-CUOC",
    "chot": "[Biến thể→G3] N điều chỉnh = ⌈N/(1−bỏ cuộc)⌉",
    "tep": "tools/run_g3_auto.py",
-   "cu": "n_adjusted = n_total if diem else math.ceil(n_total / (1 - dropout))",
+   "cu": "n_adjusted = n_total if diem else CMBT.n_sau_du_phong(n_total, dropout, CMBT.boi_so(chia))",
    "moi": "n_adjusted = n_total",
    "test": "tests/test_co_mau_bien_the_g3_20261204.py"
   },
@@ -1565,7 +1565,7 @@
    "ma": "KC-BT-G3-SO-NHOM",
    "chot": "[Biến thể→G3] N mỗi nhóm chia theo số nhóm của bộ tính",
    "tep": "tools/run_g3_auto.py",
-   "cu": "\"n_per_group\": -(-n_total // int(kq[\"so_nhom\"] or 1)),",
+   "cu": "\"n_per_group\": CMBT.n_moi_nhom(chia, n_total),",
    "moi": "\"n_per_group\": n_total,",
    "test": "tests/test_co_mau_bien_the_g3_20261204.py"
   },
@@ -2261,16 +2261,16 @@
    "ma": "KC-ITS-G3-DIEM",
    "chot": "[ITS·G3] điểm thời gian không bù bỏ cuộc (bộ sinh)",
    "tep": "tools/run_g3_auto.py",
-   "cu": "    n_adjusted = n_total if diem else math.ceil(n_total / (1 - dropout))",
-   "moi": "    n_adjusted = math.ceil(n_total / (1 - dropout))",
+   "cu": "    n_adjusted = n_total if diem else CMBT.n_sau_du_phong(n_total, dropout, CMBT.boi_so(chia))",
+   "moi": "    n_adjusted = CMBT.n_sau_du_phong(n_total, dropout, CMBT.boi_so(chia))",
    "test": "tests/test_co_mau_its_20261204.py::test_g3_its_dem_diem_thoi_gian_khong_bu_bo_cuoc"
   },
   {
    "ma": "KC-ITS-G3Q-DIEM",
    "chot": "[ITS·G3] điểm thời gian không bù bỏ cuộc (cổng)",
    "tep": "tools/g3_quality_gate.py",
-   "cu": "    n_adj = n if diem else math.ceil(n / (1 - (dropout or 0.0)))  # đúng biểu thức của run_g3_auto",
-   "moi": "    n_adj = math.ceil(n / (1 - (dropout or 0.0)))  # đúng biểu thức của run_g3_auto",
+   "cu": "        n_adj = n\n",
+   "moi": "        n_adj = math.ceil(n / (1 - (dropout or 0.0)))\n",
    "test": "tests/test_co_mau_its_20261204.py::test_g3_its_dem_diem_thoi_gian_khong_bu_bo_cuoc"
   },
   {
@@ -2477,7 +2477,7 @@
    "ma": "KC-ITS-G3-A4-DIEM",
    "chot": "[ITS·G3 A4] biến thể điểm thời gian nhận diện từ don_vi của bộ tính",
    "tep": "tools/run_g3_auto.py",
-   "cu": "    diem_tg = bool(bien_the and not bien_the.get(\"loi\") and bien_the.get(\"don_vi\") == \"diem_thoi_gian\")",
+   "cu": "    diem_tg = _bt_ok and bien_the.get(\"don_vi\") == \"diem_thoi_gian\"",
    "moi": "    diem_tg = False",
    "test": "tests/test_its_co_mau_g3_20261223.py"
   },
@@ -2493,16 +2493,16 @@
    "ma": "KC-ITS-G3-A4-KET-QUA",
    "chot": "[ITS·G3 A4] PHẦN 2 kết luận theo số điểm trước/sau, không «người mỗi nhóm»",
    "tep": "tools/run_g3_auto.py",
-   "cu": "    elif effect_val and n_total and diem_tg:",
-   "moi": "    elif effect_val and n_total and False:",
+   "cu": "    if effect_val and n_total and diem_tg:",
+   "moi": "    if effect_val and n_total and False:",
    "test": "tests/test_its_co_mau_g3_20261223.py"
   },
   {
    "ma": "KC-ITS-G3-A4-KHOI-DE-CUONG",
    "chot": "[ITS·G3 A4] PHẦN 4 khối dán đề cương đếm điểm thời gian, không bù bỏ cuộc",
    "tep": "tools/run_g3_auto.py",
-   "cu": "        elif diem_tg:",
-   "moi": "        elif False:",
+   "cu": "        if diem_tg:\n            lines.append(f\"cần tối thiểu",
+   "moi": "        if False:\n            lines.append(f\"cần tối thiểu",
    "test": "tests/test_its_co_mau_g3_20261223.py"
   },
   {
@@ -9877,7 +9877,7 @@
    "ma": "TV5-NQ-BO-CUOC",
    "chot": "[nhất quán] N cần = ⌈N ÷ (1 − bỏ cuộc)⌉",
    "tep": "tools/nhat_quan_xuyen_cong.py",
-   "cu": "n_can = n_loi if diem else ceil(n_loi / (1 - drop) - 1e-9)",
+   "cu": "n_can = n_loi if diem else CMB.n_sau_du_phong(n_loi, drop, boi)",
    "moi": "n_can = n_loi",
    "test": "tests/test_tron_vong_dong_thuan_20261206.py"
   },
@@ -9925,8 +9925,8 @@
    "ma": "TV5-G4-VAI",
    "chot": "[G4] SAP §4 gọi tên biến phép đo so sánh (MT-09)",
    "tep": "tools/run_g4_auto.py",
-   "cu": "(\"bo_ghep\", \"biến mã bộ ghép\"),\n                          (\"phep_do_so_sanh\", \"biến đo bằng phương pháp so sánh\"),",
-   "moi": "(\"bo_ghep\", \"biến mã bộ ghép\"),",
+   "cu": "(\"bo_ghep\", \"biến bộ ghép\"),\n                          (\"phep_do_so_sanh\", \"biến đo bằng phương pháp so sánh\"),",
+   "moi": "(\"bo_ghep\", \"biến bộ ghép\"),",
    "test": "tests/test_tron_vong_dong_thuan_20261206.py"
   },
   {

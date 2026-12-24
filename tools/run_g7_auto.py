@@ -7474,32 +7474,16 @@ def lap_o_da_chot_g7(van: str, out_dir: Path, study: str) -> tuple[str, list[str
 
 
 
-#: chuỗi công thức không kém hơn của G3: tên tham số lệnh («p_test», «margin», «higher_better») không phải chữ của bài báo
-_CONG_THUC_NI_RE = re.compile(
-    r"^Non-inferiority two-proportion \(one-sided, Wald\): p_test=(\d+[.,]\d+), p_control=(\d+[.,]\d+), "
-    r"margin=(\d+[.,]\d+), chiều kết cục=(higher|lower)_better(?: \([^)]*\))?, zα\(một phía\)=\d+[.,]\d+\.?")
-
-
-def _cong_thuc_ni(m: "re.Match[str]") -> str:
-    a, b, bien = (x.replace(".", ",") for x in m.groups()[:3])
-    return (f"công thức không kém hơn cho hai tỷ lệ (xấp xỉ chuẩn, một phía), tỷ lệ kỳ vọng {a} ở nhóm can thiệp và {b} ở "
-            f"nhóm chứng, biên không kém hơn {bien}, tỷ lệ {'cao' if m[4] == 'higher' else 'thấp'} hơn là tốt hơn")
-
-
 def _cong_thuc_g3_sach(f: str) -> str:
     """Mô tả công thức G3 dùng được trong bản thảo (16/11/2026, giả lập 15 kịch bản): `formula_used` của G3 mang lời dặn
     người chạy lệnh «[CẦN — --p0 ở đây là …, dùng --effect-type HR …]» và tên kỹ thuật «Two-proportion (rct, …)» — chép
     nguyên vào mục cỡ mẫu của bản thảo. Bỏ lời dặn, dịch tên công thức; công thức chỉ là lời dặn ⇒ giữ nguyên để cổng
     còn thấy chỗ thiếu."""
-    s = re.sub(r"\s*\[CẦN[^\]]*\]\.?", "", str(f or ""))
-    s = _CONG_THUC_NI_RE.sub(_cong_thuc_ni, s)
-    s = re.sub(r"^Two-proportion \([a-z_-]+, ", "công thức so sánh hai tỷ lệ (", s).replace(" vs ", " so với ")
-    # 24/12/2026: «OR=1,84 → tỷ lệ phơi nhiễm ca≈0,25 so với chứng=0,15» là ghi chép của bộ tính, không phải câu văn
-    s = re.sub(r"\b(OR|RR|HR)=([\d.,]+\d) → (tỷ lệ [^≈=()]*?)\s+(ca|phơi nhiễm|can thiệp)≈([\d.,]+\d) so với ([^=()]+?)=([\d.,]+\d)",
-               lambda m: f"{m[1]} = {m[2]}; {m[3]} khoảng {m[5]} ở nhóm {m[4]} và {m[7]} ở nhóm {m[6]}", s)
+    import co_mau_bien_the as CMBT  # noqa: PLC0415 — bộ dịch tên công thức dùng chung với khối dán đề cương của G3
+
+    s = CMBT.cong_thuc_viet(re.sub(r"\s*\[CẦN[^\]]*\]\.?", "", str(f or "")))
     # 22/12/2026 (L27): «Cỡ mẫu được tính theo Cỡ mẫu ước lượng …, p=0.50, sai số cho phép d=0.05» ⇒ «công thức ước lượng …,
     # p = 0,50, … d = 0,05» (số kiểu Việt, không lặp chữ)
-    s = re.sub(r"^Cỡ mẫu ước lượng ", "công thức ước lượng ", s)
     s = re.sub(r"\b([pd]|alpha)\s*=\s*(\d+)[.,](\d+)", r"\1 = \2,\3", s)
     return s.strip() or str(f or "")
 
@@ -7518,6 +7502,13 @@ def khong_bu_that_lac_g3(out_dir: Path) -> bool:
         ly or _gia_tri_chot(nguon))
 
 
+def boi_so_bu_g3(out_dir: Path) -> int:
+    """Bội số người mà G3 làm tròn N sau bù (số nhóm, số người của một bộ ghép); chưa có checkpoint ⇒ 1."""
+    import co_mau_bien_the as CMBT  # noqa: PLC0415
+
+    return CMBT.boi_so(CMBT.chia_cua_checkpoint(_doc_json_g7(Path(out_dir) / "G3_checkpoint.json")))
+
+
 def ty_le_bu_g3(out_dir: Path) -> Optional[float]:
     """Tỷ lệ bù thất lạc đã chốt ở G3 (`gate_params.G3.dropout`), None khi chưa khai hoặc bằng 0."""
     g3 = (_doc_meta_g7(Path(out_dir)).get("gate_params") or {}).get("G3")
@@ -7525,10 +7516,11 @@ def ty_le_bu_g3(out_dir: Path) -> Optional[float]:
     return float(v) if isinstance(v, (int, float)) and not isinstance(v, bool) and 0 < v < 1 else None
 
 
-def chu_bu_that_lac_g7(n_total: int, n_adjusted: int, ty_le: Optional[float]) -> str:
+def chu_bu_that_lac_g7(n_total: int, n_adjusted: int, ty_le: Optional[float], boi: int = 1) -> str:
     """Tỷ lệ bù in ra bài. Tính ngược từ N đã làm tròn lên cho 11% khi G3 khai 10% (31 người ⇒ 35) ⇒ in tỷ lệ G3 khai khi
-    N sau bù đúng là kết quả của tỷ lệ đó (chênh tối đa 2 người do làm tròn theo nhóm); không khớp ⇒ tỷ lệ tính ngược."""
-    if ty_le and abs(n_total / (1 - ty_le) - n_adjusted) <= max(2.0, 0.01 * n_adjusted):
+    N sau bù đúng là kết quả của tỷ lệ đó (chênh tối đa 2 người do làm tròn theo nhóm); không khớp ⇒ tỷ lệ tính ngược.
+    `boi` = bội số người khi làm tròn lên (bộ ghép 1:5 làm tròn tới 6 người: 156 bù 5% ⇒ 168, tính ngược ra 7%)."""
+    if ty_le and abs(n_total / (1 - ty_le) - n_adjusted) <= max(2.0, float(boi), 0.01 * n_adjusted):
         return f"{ty_le * 100:.1f}".rstrip("0").rstrip(".").replace(".", ",") + "%"
     return f"{int((n_adjusted - n_total) / n_adjusted * 100 + 0.5)}%"
 
@@ -11514,6 +11506,7 @@ def generate_manuscript(
     don_vi_co_mau: Optional[str] = None,  # 24/12/2026: đơn vị của N kế hoạch (`don_vi_co_mau_g7`)
     don_vi_dem: str = "người",  # 24/12/2026: đơn vị đếm của bài (`don_vi_dem_g7`)
     ty_le_bu: Optional[float] = None,  # 24/12/2026: tỷ lệ bù thất lạc G3 đã khai (`ty_le_bu_g3`)
+    boi_so_bu: int = 1,  # 24/12/2026: N sau bù làm tròn tới bội này (`boi_so_bu_g3`)
     cau_gia_thuyet: Optional[str] = None,  # 11/12/2026: thiết kế mô tả không đặt giả thuyết thống kê (sổ biến thể)
     nhom_bai: Optional[dict[str, set[str]]] = None,  # 24/12/2026: nhóm bài của lượt tìm G0 (`nhom_bai_g0`)
 ) -> str:
@@ -11612,7 +11605,7 @@ def generate_manuscript(
     # bằng số "20" cứng như thể đó là tỷ lệ bù thất lạc THẬT đã tính, không
     # có cờ [CẦN] nào — bác sĩ đọc Methods có thể tưởng 20% là số thật từ G3.
     if n_adjusted > 0 and n_adjusted > n_total > 0:
-        dropout_display = chu_bu_that_lac_g7(n_total, n_adjusted, ty_le_bu)
+        dropout_display = chu_bu_that_lac_g7(n_total, n_adjusted, ty_le_bu, boi_so_bu)
     elif n_adjusted > 0 and khong_bu_that_lac:  # 22/12/2026 (L27): G3 đã chốt tỷ lệ bù bằng 0 kèm lý do
         dropout_display = KHONG_BU_THAT_LAC
     elif n_adjusted > 0:
@@ -13377,6 +13370,7 @@ def main() -> None:
         don_vi_co_mau=don_vi_co_mau_g7(out_dir, g3),
         don_vi_dem=don_vi_dem_g7(out_dir),
         ty_le_bu=ty_le_bu_g3(out_dir),
+        boi_so_bu=boi_so_bu_g3(out_dir),
         khoi_chuan=khoi_chuan_bao_cao_g7(out_dir, study, design_code, redcap_vars,
                                          (g1.get("design") or {}).get("reporting_extensions") or []),
     )

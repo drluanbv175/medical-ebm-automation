@@ -1720,6 +1720,8 @@ def doan_co_mau(n: Nguon) -> List[str]:
         cach = _cau(td.thay(str(g3.get("confirmed_n_method") or "")))
         dong.append(f"{cach} Cỡ mẫu được chốt là {_n(chot)} người." if cach else
                     f"Cỡ mẫu được chốt là {_n(chot)} người.")
+    elif isinstance(c.get("ghep_ca_the"), dict) and c.get("p0") and c.get("n_total"):
+        dong.append(_co_mau_ghep_ca_the(n, c, an, luc, _p0, _hq))
     elif loai in ("RR", "OR") and c.get("p0"):
         p0 = float(c["p0"])
         hq = float(c.get("effect_val") or g3.get("effect_size") or 0)
@@ -1738,7 +1740,7 @@ def doan_co_mau(n: Nguon) -> List[str]:
             + (f" theo {_p0()}" if not cung_nguon and _p0() else "")
             + f" và {ten_hq} kỳ vọng là {_so(hq)} (tương ứng {_pt(p1)} ở {nhom})"
             + (f", dựa trên {_hq()}" if _hq() else "") + ". "
-            + f"Cỡ mẫu tính được là {_n(c.get('n_per_group'))} người mỗi nhóm (tổng {_n(c.get('n_total'))} người).")
+            + _co_mau_tinh_duoc(n, c))
     elif loai == "NI_PROPORTION":
         # 17/11/2026 (phản biện máy): «tỷ lệ tỷ lệ …» khi tên kết cục đã mở đầu bằng «tỷ lệ»
         ty_le_kc = ket_cuc if ket_cuc.startswith("tỷ lệ") else "tỷ lệ " + (ket_cuc or "kết cục")
@@ -1750,7 +1752,7 @@ def doan_co_mau(n: Nguon) -> List[str]:
             # CONSORT mở rộng NI mục 2b/7a: lý do chọn biên do thống kê viên/chủ nhiệm chốt ở G3
             + (f"Lý do chọn biên: {_thuong(td.thay(str(g3.get('margin_justification'))))}. "
                if _co(g3.get("margin_justification")) else "")
-            + f"Cỡ mẫu tính được là {_n(c.get('n_per_group'))} người mỗi nhóm (tổng {_n(c.get('n_total'))} người).")
+            + _co_mau_tinh_duoc(n, c))
     elif loai == "HR":
         dong.append(
             f"Cỡ mẫu được tính theo phương pháp Schoenfeld cho kiểm định log-rank, với α = {an} (hai phía), lực mẫu "
@@ -1792,7 +1794,9 @@ def doan_co_mau(n: Nguon) -> List[str]:
             + f"Cần {_n(c.get('n_benh'))} người bệnh và {_n(c.get('n_khong_benh'))} người không bệnh "
             f"(tổng {_n(c.get('n_total'))} người).")
     else:
-        cong_thuc = lam_sach(re.sub(r"\[CẦN[^\]]*\]\.?", "", str(c.get("formula_used") or "")))
+        import co_mau_bien_the as CMB  # noqa: PLC0415
+
+        cong_thuc = lam_sach(CMB.cong_thuc_viet(re.sub(r"\[CẦN[^\]]*\]\.?", "", str(c.get("formula_used") or ""))))
         dong.append(f"Cỡ mẫu được tính theo {_thuong(cong_thuc)}, với α = {an} và lực mẫu {luc}."
                     if cong_thuc else f"Cỡ mẫu: {CHAM}")
     de = c.get("design_effect")
@@ -1821,6 +1825,43 @@ def doan_co_mau(n: Nguon) -> List[str]:
     elif chot and not n_dc and n.thiet_ke != "prediction":
         dong.append(f"Cỡ mẫu được chốt là {_n(chot)} người.")
     return [" ".join(dong)]
+
+
+def _co_mau_tinh_duoc(n: "Nguon", c: Dict[str, Any]) -> str:
+    """Câu «Cỡ mẫu tính được là …» theo đúng cách chia N của bộ tính (`co_mau_bien_the.chia_cua_checkpoint`)."""
+    import co_mau_bien_the as CMB  # noqa: PLC0415
+
+    chia, tong = CMB.chia_cua_checkpoint({"design_code": n.thiet_ke, **c}), c.get("n_total")
+    so = CMB.so_tung_nhom(chia, tong) if isinstance(tong, int) else None
+    if chia.get("kieu") == "deu" and so and len(so) == 2:
+        return f"Cỡ mẫu tính được là {_n(so[0])} người mỗi nhóm (tổng {_n(tong)} người)."
+    ve = CMB.cau_chia(chia, tong, n.thiet_ke) if so or chia.get("kieu") == "tu_doi_chung" else ""
+    return f"Cỡ mẫu tính được là {_n(tong)} người" + (f" ({ve})." if ve else ".")
+
+
+def _co_mau_ghep_ca_the(n: "Nguon", c: Dict[str, Any], an: str, luc: str, nguon_p0: Any, nguon_hq: Any) -> str:
+    """Đoạn cỡ mẫu của bệnh–chứng ghép cặp cá thể và ca bắt chéo (24/12/2026). G3 tính theo Dupont 1988 (số chứng mỗi
+    ca, tương quan phơi nhiễm trong bộ ghép φ) mà đề cương nộp hội đồng viết «công thức so sánh hai tỷ lệ … 248 người
+    mỗi nhóm»: khai sai phương pháp và bỏ mất tham số φ (STROBE mục 10)."""
+    ghep = c["ghep_ca_the"]
+    tu = ghep.get("tu_doi_chung") if isinstance(ghep.get("tu_doi_chung"), dict) else {}
+    p0, hq = float(c["p0"]), float(c.get("effect_val") or n.g3.get("effect_size") or 0)
+    ten = (f"nghiên cứu ca bắt chéo, coi mỗi {tu['nguoi']} là một bộ ghép" if tu else
+           "nghiên cứu bệnh–chứng ghép cặp cá thể")
+    cau = n.td.thay(f"Cỡ mẫu được tính theo công thức cho {ten} (Dupont 1988, PMID 3233252)")
+    cum_phi, mo_ta_phi = n.td.nguon(n.g3.get("phi_source"))
+    # «Giả định φ = 0,2 (lý do) — …»: câu trước đã nêu φ bằng bao nhiêu ⇒ câu này chỉ nói lý do
+    ly_do = re.sub(r"^giả định\s+φ\s*=\s*\d+(?:[.,]\d+)?\s*(?:\(([^()]*)\))?", r"\1", mo_ta_phi.strip(), flags=re.I)
+    ly_do = re.sub(r"\s+[—–]\s+", "; ", ly_do).strip(" .;")
+    mo_dau = "Giá trị φ là giả định" if re.match(r"\s*giả định\b", mo_ta_phi, re.I) else "Cơ sở của φ"
+    so_chung = f"{_n(ghep.get('so_chung_moi_ca'))} {tu.get('chung', 'chứng')} cho mỗi {tu.get('ca', 'ca')}"
+    cho = f"các {tu['chung']}" if tu else "nhóm chứng"
+    return (f"{cau}, với mức ý nghĩa α = {an} (hai phía), lực mẫu {luc}, {so_chung} và hệ số tương quan phơi nhiễm "
+            f"trong bộ ghép φ = {_so(ghep.get('phi'))}" + (f" theo {cum_phi}" if cum_phi else "") + ". "
+            + (f"{mo_dau}: {_thuong(ly_do)}. " if ly_do else "") +
+            f"Giả định tỷ lệ phơi nhiễm ở {cho} là {_pt(p0)}" + (f" theo {nguon_p0()}" if nguon_p0() else "")
+            + f" và tỷ số chênh kỳ vọng là {_so(hq)}" + (f", dựa trên {nguon_hq()}" if nguon_hq() else "") + ". "
+            + _co_mau_tinh_duoc(n, c))
 
 
 def bang_sai_lech(ds: Any) -> List[str]:

@@ -72,13 +72,14 @@ def test_a4_its_dem_diem_thoi_gian_khong_bu_bo_cuoc(bt_its):
     a = _a4(bt_its, bt_its["ket_qua"])
     assert "| Tỷ lệ bỏ cuộc dự kiến | không áp dụng |" in a and "bỏ cuộc dự kiến | 20%" not in a
     assert f"**{n} điểm thời gian**" in a and f"**{N}** điểm thời gian" in a
-    assert f"cần tối thiểu {n} điểm thời gian" in a and f"CHỐT = {N} điểm thời gian" in a
+    assert f"cần tối thiểu {n} điểm thời gian" in a and f"chốt = {N} điểm thời gian" in a
     assert "người mỗi nhóm" not in a and "cỡ mẫu cuối" not in a and "người tham gia" not in a
     assert "TRƯỚC khi bù 20% dropout" not in a and "tổng số điểm thời gian (không bù bỏ cuộc" in a
     assert "Bác sĩ xác nhận tỷ lệ dropout" not in a and "tự tương quan ρ" in a
     assert "Độ lệch chuẩn sai số đổi mới của chuỗi (σ)" in a
     # đối chứng: thiết kế không có biến thể điểm thời gian vẫn in bỏ cuộc như cũ
-    b = _a4(bt_its, None)
+    # (hai nhóm thật: bản cũ đưa vào «mỗi nhóm 40, tổng 40», hai con số tự mâu thuẫn)
+    b = _a4({**bt_its, "n_per_group": n // 2}, None)
     assert "bỏ cuộc dự kiến | 20%" in b and "Bác sĩ xác nhận tỷ lệ dropout" in b and "người mỗi nhóm" in b
 
 

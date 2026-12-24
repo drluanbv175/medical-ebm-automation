@@ -211,13 +211,13 @@ def _a4(ly_do):
 def test_a4_khong_xin_effect_size_khi_bien_the_khong_co_mau():
     ly_do = BTTK.ly_do_khong_co_mau(_meta("scoping_review"))
     a4 = _a4(ly_do)
-    assert f"Không tính cỡ mẫu: {ly_do}" in a4
+    assert ly_do.startswith("Không tính cỡ mẫu") and ly_do in a4
     assert "[CẦN EFFECT SIZE" not in a4 and "Khung RIS" not in a4
     assert a4.count("[CẦN BÁC SĨ]") >= 1
     loi, _canh = G3.guardrail_check(a4, 0, None, khong_co_mau=True)
     assert not loi, loi
     # không khai biến thể ⇒ A4 sr_ma thường vẫn đòi effect size/RIS như trước (không nới)
-    assert "Không tính cỡ mẫu:" not in _a4(None)
+    assert "Không tính cỡ mẫu" not in _a4(None)
 
 
 def test_g4_sap_in_ly_do_thay_cho_n():

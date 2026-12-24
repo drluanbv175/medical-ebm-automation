@@ -85,6 +85,7 @@ def _de_tai_g5_cat_ngang(tmp_path: Path, monkeypatch, study: str, g3_them: dict)
     _ghi(d / "G1_checkpoint.json", json.dumps({"gate": "G1", "design": {"internal_code": "cross_sectional"}}))
     _ghi(d / "G3_checkpoint.json", json.dumps({
         "gate": "G3", "design_code": "cross_sectional", "n_adjusted": 808, "n_total": 686, "n_per_group": 686,
+        "dropout": 0.15,
         **g3_them}))
     sap = d / f"G4_A5_SAP_FINAL_{study}.md"
     sap.write_text("SAP FINAL — nội dung đã khoá (giả lập test)", encoding="utf-8", newline="\n")
@@ -114,7 +115,7 @@ def test_g5_khong_co_confirmed_n_giu_n_dieu_chinh_va_luu_do_mot_mau_khong_chia_n
     d = _de_tai_g5_cat_ngang(tmp_path, monkeypatch, study, {})
     _run_g5(study, tmp_path, monkeypatch, capsys)
     dmp = (d / f"G5_A6_DATA_MGMT_{study}.md").read_text(encoding="utf-8")
-    assert "**N dự kiến:** 808  " in dmp and "N = 808 (N dự kiến + 20% dự phòng)" in dmp
+    assert "**N dự kiến:** 808  " in dmp and "N = 808 (N dự kiến, đã gồm 15% dự phòng)" in dmp
     assert "N ≈ 0" not in dmp and "N ≈ 686" not in dmp
     assert dmp.count("N ≈ [CẦN]") == 2
     assert "Phân tích chính: N = [CẦN — sau loại trừ] (cần tối thiểu 686 theo G3)" in dmp
@@ -122,7 +123,9 @@ def test_g5_khong_co_confirmed_n_giu_n_dieu_chinh_va_luu_do_mot_mau_khong_chia_n
 
 def test_luu_do_hai_nhom_van_in_so_chia_nhom_cua_g3():
     lu = G5A.build_strobe_flowchart("S", "cohort", 400, 360, 180)
-    assert "N ≈ 180" in lu and "N ≈ [CẦN]" not in lu and "N = 400 (N dự kiến + 20% dự phòng)" in lu
+    # 24/12/2026: hai ô cộng lại đúng số tuyển vào (bản cũ in 180 + 180 dưới ô «N = 400»)
+    assert lu.count("N ≈ 200") == 2 and "N ≈ [CẦN]" not in lu
+    assert "N = 400 (N dự kiến, đã gồm phần dự phòng)" in lu and "20% dự phòng" not in lu
 
 
 # ── 3. Trách nhiệm cổng: chuỗi dữ liệu G5 chưa tới lượt khi G2/G4 chưa vào sổ cái (G5-AUTO-05) ──────────────────────

@@ -78,7 +78,7 @@ def test_g3_01_ni_bien_co_bat_loi_qua_cli(tmp_path, monkeypatch):
     assert cp["n_per_group"] == 1124 and cp["outcome_direction"] == "lower_better"
     assert cp["effect_type"] == "NI_PROPORTION"
     a4 = (d / "G3_A4_SAMPLE_SIZE_S-NI.md").read_text(encoding="utf-8")
-    assert "Chiều kết cục | lower_better" in a4 and "tỷ lệ THẤP là tốt" in a4
+    assert "Chiều kết cục | tỷ lệ thấp hơn là tốt hơn (lower_better)" in a4
     assert "p0 (tỷ lệ kết cục nhóm chứng)" in _row(_q(cp), "G3-AUTO-08")["evidence"], "NI dùng p_control ⇒ cần nguồn"
 
 

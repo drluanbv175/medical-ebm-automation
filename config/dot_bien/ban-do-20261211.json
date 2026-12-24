@@ -85,8 +85,8 @@
    "ma": "BD-11",
    "chot": "A4 in lý do không tính cỡ mẫu",
    "tep": "tools/run_g3_auto.py",
-   "cu": "f\"Không tính cỡ mẫu: {ly_do_khong_co_mau}\" if ly_do_khong_co_mau else",
-   "moi": "\"\" if ly_do_khong_co_mau else",
+   "cu": "(f\"{ly_do_khong_co_mau.rstrip('.')}.\" if str(ly_do_khong_co_mau).startswith(\"Không tính cỡ mẫu\") else",
+   "moi": "(\"\" if str(ly_do_khong_co_mau).startswith(\"Không tính cỡ mẫu\") else",
    "test": "tests/test_ban_do_chung_cu_20261211.py"
   },
   {

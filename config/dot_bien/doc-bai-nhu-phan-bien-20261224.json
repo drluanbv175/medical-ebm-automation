@@ -172,7 +172,7 @@
     {
       "ma": "DPB-CO-MAU",
       "chot": "[Đọc bài như phản biện 24/12] câu cỡ mẫu không chép ghi chép của bộ tính",
-      "tep": "tools/run_g7_auto.py",
+      "tep": "tools/co_mau_bien_the.py",
       "cu": "r\"^Two-proportion \\([a-z_-]+, \"",
       "moi": "r\"^Two-proportion \\([a-z_]+, \"",
       "test": "tests/test_doc_bai_nhu_phan_bien_20261224.py::test_cau_co_mau_la_cau_van"

@@ -15,7 +15,7 @@ import sys
 import sys as _sys_r4
 from datetime import datetime
 from pathlib import Path
-from typing import Dict, List, Optional
+from typing import Any, Dict, List, Mapping, Optional, Sequence
 
 for _s_r4 in (_sys_r4.stdout, _sys_r4.stderr):
     try:
@@ -26,6 +26,8 @@ for _s_r4 in (_sys_r4.stdout, _sys_r4.stderr):
 BASE = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(BASE))
 sys.path.insert(0, str(BASE / "tools"))
+import bien_the_thiet_ke as BTTK  # noqa: E402
+import co_mau_bien_the as CMBT  # noqa: E402
 import g5_quality_gate as G5Q  # noqa: E402
 import gate_contract as GC  # noqa: E402
 import ten_de_tai as TDT  # noqa: E402  (tên đề tài chính thức — 15/11/2026)
@@ -1310,16 +1312,93 @@ _STROBE_EXPOSURE_LABEL_RCT = {
 }
 
 
+#: chỗ một dòng tách thành hai nhánh của sơ đồ ASCII, và hai nhánh đi xuống hộp kế tiếp
+_RE_HAI_NHANH = """\
+                   │
+        ┌──────────┴──────────────────┐
+        │                             │
+        ▼                             ▼"""
+_HAI_MUI_TEN = """\
+          │                           │
+          ▼                           ▼"""
+
+
+def _hop_giua(*dong: str, vao: bool = True, cuoi: bool = False) -> str:
+    """Một hộp giữa của sơ đồ ASCII. `vao` ⇒ vẽ mũi tên từ hộp trên xuống; `cuoi` ⇒ không vẽ đường ra."""
+    return "\n".join([*(["                   │", "  ┌────────────────▼─────────────────────────┐"] if vao else
+                        ["  ┌──────────────────────────────────────────┐"]),
+                      *(f"  │  {d:<40}│" for d in dong),
+                      "  └──────────────────────────────────────────┘" if cuoi else
+                      "  └────────────────┬─────────────────────────┘"])
+
+
+def _hai_hop(trai: Sequence[str], phai: Sequence[str], cuoi: bool = False) -> str:
+    """Hai hộp song song của sơ đồ ASCII, cùng số dòng."""
+    day = "└───────────────┘" if cuoi else "└───────┬───────┘"
+    return "\n".join(["  ┌───────────────┐           ┌───────────────┐",
+                      *(f"  │{' ' + a:<15}│           │{' ' + b:<15}│" for a, b in zip(trai, phai, strict=True)),
+                      f"  {day}           {day}"])
+
+
+def _nhan_n_so_do(n: int, n_total: int, n_toi_thieu: Optional[int], bo_cuoc: Optional[float]) -> str:
+    """Lời kèm N ở hộp «tuyển vào». 24/12/2026: bản cũ viết sẵn «N dự kiến + 20% dự phòng» cho mọi bài, kể cả bài dự
+    phòng 5% hay không dự phòng."""
+    if n_toi_thieu and n_toi_thieu != n:
+        return f"cỡ mẫu kế hoạch, tối thiểu theo thống kê {n_toi_thieu}"
+    if not n_total:
+        return "cỡ mẫu đã chốt ở G3"
+    if bo_cuoc:
+        return f"N dự kiến, đã gồm {CMBT.phan_tram(bo_cuoc)} dự phòng"
+    return "N dự kiến, đã gồm phần dự phòng" if n > n_total else "N dự kiến, không cộng dự phòng"
+
+
+def _dong_mot_khoi(chia: Mapping[str, Any], n: int, don_vi: str) -> tuple:
+    """Các dòng của hộp giữa khi thiết kế không chia người ra HAI nhóm so sánh (24/12/2026)."""
+    kieu, so = chia.get("kieu"), CMBT.so_tung_nhom(chia, n)
+    if kieu == "tu_doi_chung":
+        nh, m = chia["nhan"], int(chia["so_chung"])
+        return ("MỖI NGƯỜI LÀ ĐỐI CHỨNG CỦA CHÍNH MÌNH:", f"N = {n or '[CẦN]'} {nh['nguoi']}",
+                f"mỗi người 1 {nh['ca']}", f"và {m} {nh['chung']}", f"tổng {n * (1 + m) or '[CẦN]'} {nh['dong']}")
+    if kieu == "buoc_thang":
+        return ("MỌI CỤM LẦN LƯỢT NHẬN CẢ HAI ĐIỀU KIỆN:", f"N = {n or '[CẦN]'}{don_vi}",
+                "cụm đổi điều kiện theo bước đã bốc thăm")
+    if so and len(so) > 2:
+        return (f"CHIA ĐỀU {len(so)} NHÓM:", f"mỗi nhóm N ≈ {so[0]}{don_vi}")
+    return ("KHÔNG CHIA RA NHÓM SO SÁNH:", f"N = {n or '[CẦN]'}{don_vi}")
+
+
+#: tên của trường G1 `intervention_or_exposure` theo thiết kế, ở chú thích dưới sơ đồ
+_TEN_PHOI_NHIEM_SO_DO = {"rct": "Can thiệp", "diagnostic": "Xét nghiệm cần đánh giá", "prediction": "Biến dự báo",
+                         "sr_ma": "Can thiệp hoặc phơi nhiễm của câu hỏi tổng quan",
+                         "qualitative": "Hiện tượng nghiên cứu"}
+
+
 def build_strobe_flowchart(study: str, design_code: str, n_adjusted: int, n_total: int, n_per_group: int,
                            specialty: str = "generic", n_toi_thieu: Optional[int] = None, *,
                            phoi_nhiem: Optional[str] = None,
-                           tieu_chi_loai_tru: Optional[list] = None) -> str:
+                           tieu_chi_loai_tru: Optional[list] = None, chia: Optional[Mapping[str, Any]] = None,
+                           bo_cuoc: Optional[float] = None, cau_co_mau: Optional[tuple] = None,
+                           theo_bien_the: bool = False) -> str:
     """Sinh sơ đồ tham gia nghiên cứu dạng ASCII theo STROBE/CONSORT.
 
     `n_adjusted` là N HIỆU LỰC (G3 confirmed_n nếu có); `n_toi_thieu` là N tối thiểu theo thống kê — khác nhau thì
-    nhãn ghi «cỡ mẫu kế hoạch» thay vì «N dự kiến + 20% dự phòng» (24/10/2026)."""
-    nhan_n = (f"cỡ mẫu kế hoạch, tối thiểu theo thống kê {n_toi_thieu}"
-              if n_toi_thieu and n_toi_thieu != n_adjusted else "N dự kiến + 20% dự phòng")
+    nhãn ghi «cỡ mẫu kế hoạch» (24/10/2026).
+
+    24/12/2026 (đọc hồ sơ dữ liệu của 60 bài thử): số của từng ô lấy từ `chia` — cách chia N mà G3 ghi ở checkpoint —
+    và cộng lại đúng bằng N tuyển vào. Bản cũ lấy số mỗi nhóm TRƯỚC dự phòng nên thử nghiệm 218 người có hai ô 87 + 87;
+    thử nghiệm giai thừa ghi «152 | 456»; n-của-1 «31 | 0»; số người có xét nghiệm dương tính, số bản ghi của tổng quan
+    và cỡ tập đánh giá của mô hình dự báo bị điền bằng phép chia đôi dù chỉ biết khi có dữ liệu; ca và chứng mang nhãn
+    «có/không phơi nhiễm». `cau_co_mau` = (động từ, đơn vị, …) của sổ biến thể, `theo_bien_the` ⇒ N do bộ tính của biến
+    thể quyết định."""
+    if chia is None:
+        chia = CMBT.chia_cua_checkpoint({"design_code": design_code if design_code != "cross_sectional" else None,
+                                         "n_total": n_total, "n_per_group": n_per_group or n_total})
+    so = CMBT.so_tung_nhom(chia, n_adjusted)
+    dong_tu, don_vi = (cau_co_mau or ("tuyển", "người tham gia"))[:2]
+    dv = "" if don_vi == "người tham gia" else f" {don_vi}"
+    nhan_vao = "TUYỂN VÀO (Enrolled):" if dong_tu == "tuyển" else "ĐƯA VÀO NGHIÊN CỨU (Included):"
+    n_hien = f"{n_adjusted}{dv}" if n_adjusted else "[CẦN]"
+    nhan_n = _nhan_n_so_do(n_adjusted, n_total, n_toi_thieu, bo_cuoc)
     is_rct = design_code == "rct"
     exposure_label = _STROBE_EXPOSURE_LABEL.get(specialty, "[CẦN — tên biến phơi nhiễm/can thiệp theo PICO]")
     exposure_label_rct = _STROBE_EXPOSURE_LABEL_RCT.get(specialty, "([CẦN — tên can thiệp])")
@@ -1340,12 +1419,29 @@ def build_strobe_flowchart(study: str, design_code: str, n_adjusted: int, n_tota
         chu_thich.append("  Chú thích 1 — Tiêu chuẩn loại trừ đã chốt ở G1:\n"
                          + "\n".join(f"    {i}. {x}" for i, x in enumerate(_loai_tru, 1)))
     if _phoi_nhiem:
-        chu_thich.append(f"  Chú thích 2 — Phơi nhiễm / biến giải thích đã chốt ở G1: {_phoi_nhiem}")
+        ten_pn = _TEN_PHOI_NHIEM_SO_DO.get(design_code, "Phơi nhiễm / biến giải thích")
+        chu_thich.append(f"  Chú thích 2 — {ten_pn} đã chốt ở G1: {_phoi_nhiem}")
     khoi_chu_thich = ("\n" + "\n\n".join(chu_thich) + "\n") if chu_thich else ""
 
     if is_rct:
-        group_a = n_per_group
-        group_b = n_total - n_per_group
+        # bậc thang: đơn vị bốc thăm là cụm, còn N là người quan sát được
+        boc_tham = ("BỐC THĂM BƯỚC CHUYỂN CỦA TỪNG CỤM:" if chia.get("kieu") == "buoc_thang" else
+                    "NGẪU NHIÊN HÓA (Randomised):")
+        if chia.get("kieu") in ("deu", "trinh_tu") and so and len(so) == 2:
+            nhan = (("TRÌNH TỰ AB", "TRÌNH TỰ BA") if chia["kieu"] == "trinh_tu" else ("CAN THIỆP", "ĐỐI CHỨNG"))
+            ten_ct = "(CT 2)" if _phoi_nhiem else exposure_label_rct
+            duoi = (("A: can thiệp", "B: đối chứng") if chia["kieu"] == "trinh_tu" else (ten_ct, "(so sánh)"))
+            than_rct = "\n".join([
+                _RE_HAI_NHANH, _hai_hop((nhan[0], f"N ≈ {so[0]}", duoi[0]), (nhan[1], f"N ≈ {so[1]}", duoi[1])),
+                _HAI_MUI_TEN, _hai_hop(("THEO DÕI", "Mất/ltfu:", "N = [CẦN]"), ("THEO DÕI", "Mất/ltfu:", "N = [CẦN]")),
+                _HAI_MUI_TEN, _hai_hop(("PHÂN TÍCH", "N = [CẦN]", "(ITT/PP)"), ("PHÂN TÍCH", "N = [CẦN]", "(ITT/PP)"),
+                                       cuoi=True)])
+        else:
+            than_rct = "\n".join([
+                _hop_giua(*_dong_mot_khoi(chia, n_adjusted, dv),
+                          *(["Can thiệp: xem Chú thích 2."] if _phoi_nhiem else [])),
+                _hop_giua("THEO DÕI:", "Mất theo dõi: N = [CẦN]"),
+                _hop_giua("PHÂN TÍCH:", "N = [CẦN] (ITT/PP)", cuoi=True)])
         flowchart = f"""\
 ┌─────────────────────────────────────────────────────────────────┐
 │      BIỂU ĐỒ THAM GIA NGHIÊN CỨU (CONSORT 2025 flow diagram)  │
@@ -1367,32 +1463,10 @@ def build_strobe_flowchart(study: str, design_code: str, n_adjusted: int, n_tota
         └─────────────────────────────┘
                    │
   ┌────────────────▼─────────────────────────┐
-  │  NGẪU NHIÊN HÓA (Randomised):           │
-  │  N = {n_adjusted} (sau điều chỉnh bỏ cuộc)  │
+  │  {boc_tham:<40}│
+  │  N = {n_hien} ({nhan_n})│
   └────────────────┬─────────────────────────┘
-                   │
-        ┌──────────┴──────────────────┐
-        │                             │
-        ▼                             ▼
-  ┌───────────────┐           ┌───────────────┐
-  │  CAN THIỆP    │           │  ĐỐI CHỨNG    │
-  │  N = {group_a:<8}       │           │  N = {group_b:<8}       │
-  │  {exposure_label_rct:<11}   │           │  (Placebo/SOC)│
-  └───────┬───────┘           └───────┬───────┘
-          │                           │
-          ▼                           ▼
-  ┌───────────────┐           ┌───────────────┐
-  │ THEO DÕI      │           │ THEO DÕI      │
-  │ Mất/ltfu:     │           │ Mất/ltfu:     │
-  │ N = [CẦN]    │           │ N = [CẦN]    │
-  └───────┬───────┘           └───────┬───────┘
-          │                           │
-          ▼                           ▼
-  ┌───────────────┐           ┌───────────────┐
-  │ PHÂN TÍCH     │           │ PHÂN TÍCH     │
-  │ N = [CẦN]    │           │ N = [CẦN]    │
-  │ (ITT/PP)      │           │ (ITT/PP)      │
-  └───────────────┘           └───────────────┘
+{than_rct}
 
   Ghi chú: Điền N=[CẦN] SAU khi thu thập dữ liệu thật.
   Cần bác sĩ kiểm chứng. KHÔNG PII.
@@ -1420,8 +1494,8 @@ def build_strobe_flowchart(study: str, design_code: str, n_adjusted: int, n_tota
         └─────────────────────────────┘
                    │
   ┌────────────────▼─────────────────────────┐
-  │  TUYỂN VÀO (Enrolled):                   │
-  │  N = {n_adjusted} ({nhan_n})│
+  │  {nhan_vao:<40}│
+  │  N = {n_hien} ({nhan_n})│
   └────────────────┬─────────────────────────┘
                    │
         ┌──────────▼──────────────────┐
@@ -1442,7 +1516,7 @@ def build_strobe_flowchart(study: str, design_code: str, n_adjusted: int, n_tota
   ┌───────────────┐           ┌───────────────┐
   │  INDEX TEST   │           │  INDEX TEST   │
   │  DƯƠNG TÍNH   │           │  ÂM TÍNH      │
-  │  N ≈ {n_per_group:<8}     │           │  N ≈ {n_total - n_per_group:<8}     │
+  │  N = [CẦN]    │           │  N = [CẦN]    │
   └───────┬───────┘           └───────┬───────┘
           │                           │
           ▼                           ▼
@@ -1459,6 +1533,9 @@ def build_strobe_flowchart(study: str, design_code: str, n_adjusted: int, n_tota
         # THÊM 2026-07-17 (đóng việc hoãn từ round 5): sơ đồ PRISMA 2020 flow
         # that (mục 16a) — sàng lọc NGHIÊN CỨU, không phải tuyển BỆNH NHÂN,
         # nên khung hoàn toàn khác STROBE (identification/screening/included).
+        # 24/12/2026: N ở G3 là số NGƯỜI cộng dồn (cỡ thông tin cần thiết) — bản cũ in nó vào ô «bản ghi được sàng lọc».
+        dong_ris = (f"\n  Cỡ thông tin cần thiết ở G3: {n_adjusted} người, cộng dồn qua các nghiên cứu; không phải số "
+                    "bản ghi." if n_adjusted else "")
         flowchart = f"""\
 ┌─────────────────────────────────────────────────────────────────┐
 │              BIỂU ĐỒ SÀNG LỌC (PRISMA 2020 Flow Diagram)       │
@@ -1480,7 +1557,7 @@ def build_strobe_flowchart(study: str, design_code: str, n_adjusted: int, n_tota
   ── SCREENING ────────────────────────────────────────────────────
   ┌────────────────▼─────────────────────────┐
   │  Bản ghi được sàng lọc (title/abstract): │
-  │  N = {n_adjusted:<8}                        │
+  │  N = [CẦN]                               │
   └────────────────┬─────────────────────────┘
                    │
         ┌──────────▼──────────────────┐
@@ -1495,19 +1572,19 @@ def build_strobe_flowchart(study: str, design_code: str, n_adjusted: int, n_tota
                    │
         ┌──────────▼──────────────────┐
         │  Loại (toàn văn, kèm lý do): │
-        │  N = {n_per_group:<8}            │
+        │  N = [CẦN]                   │
 {exclusion_lines}
         └─────────────────────────────┘
                    │
   ── INCLUDED ─────────────────────────────────────────────────────
   ┌────────────────▼─────────────────────────┐
   │  Nghiên cứu đưa vào tổng quan:           │
-  │  N = {n_total - n_per_group:<8}                        │
+  │  N = [CẦN]                               │
   │  → Đưa vào tổng hợp định lượng (MA):     │
   │  N = [CẦN — sau đánh giá đồng nhất]     │
   └──────────────────────────────────────────┘
 
-  Ghi chú: Điền N=[CẦN] SAU khi hoàn tất tìm kiếm/sàng lọc thật.
+  Ghi chú: Điền N=[CẦN] SAU khi hoàn tất tìm kiếm/sàng lọc thật.{dong_ris}
   Tham chiếu: PRISMA 2020 mục 16a (Page MJ et al., BMJ 2021;372:n71).
   Cần bác sĩ/nhóm sàng lọc kiểm chứng.
 """
@@ -1534,8 +1611,8 @@ def build_strobe_flowchart(study: str, design_code: str, n_adjusted: int, n_tota
         └─────────────────────────────┘
                    │
   ┌────────────────▼─────────────────────────┐
-  │  TUYỂN VÀO (Enrolled):                   │
-  │  N = {n_adjusted} ({nhan_n})│
+  │  {nhan_vao:<40}│
+  │  N = {n_hien} ({nhan_n})│
   └────────────────┬─────────────────────────┘
                    │
         ┌──────────┴──────────────────┐
@@ -1545,7 +1622,7 @@ def build_strobe_flowchart(study: str, design_code: str, n_adjusted: int, n_tota
   │  TẬP PHÁT     │           │  TẬP ĐÁNH GIÁ │
   │  TRIỂN (D)    │           │  (E — nội/    │
   │               │           │  ngoại bộ)    │
-  │  N ≈ {n_per_group:<8}     │           │  N ≈ {n_total - n_per_group:<8}     │
+  │  N = [CẦN]    │           │  N = [CẦN]    │
   └───────┬───────┘           └───────┬───────┘
           │                           │
           ▼                           ▼
@@ -1633,43 +1710,32 @@ def build_strobe_flowchart(study: str, design_code: str, n_adjusted: int, n_tota
         # không có khái niệm dòng người tham gia phơi nhiễm/không phơi nhiễm).
         # Chưa xây nhánh riêng vì đường này chưa có lối vào chính thức.
         if design_code == "cohort":
-            followup_block = """\
-          │                           │
-          ▼                           ▼
-  ┌──────────────────────────────────────────┐
-  │  THEO DÕI (Follow-up):                  │
-  │  Mất theo dõi / LTFU: N = [CẦN]        │
-  │  Lý do: [CẦN — rút ĐT/tử vong/ltfu]   │
-  └────────────────┬─────────────────────────┘
-                   │"""
+            buoc_sau = (("ĐO LẶP THEO THỜI GIAN:", "Điểm thiếu số liệu: N = [CẦN]") if don_vi == "điểm thời gian" else
+                        ("THEO DÕI (Follow-up):", "Mất theo dõi / LTFU: N = [CẦN]",
+                         "Lý do: [CẦN — rút ĐT/tử vong/ltfu]"))
         elif design_code == "case_control":
-            followup_block = """\
-          │                           │
-          ▼                           ▼
-  ┌──────────────────────────────────────────┐
-  │  TRA PHƠI NHIỄM HỒI CỨU (case-control): │
-  │  Tra được (hồ sơ/phỏng vấn): N = [CẦN] │
-  │  Không tra được phơi nhiễm: N = [CẦN]  │
-  └────────────────┬─────────────────────────┘
-                   │"""
+            buoc_sau = ("TRA PHƠI NHIỄM HỒI CỨU (case-control):",
+                        *(["Phơi nhiễm: xem Chú thích 2."] if _phoi_nhiem else []),
+                        "Tra được (hồ sơ/phỏng vấn): N = [CẦN]", "Không tra được phơi nhiễm: N = [CẦN]")
         else:  # cross_sectional (và fallback khác) — 1 thời điểm, không theo dõi
-            followup_block = """\
-          │                           │
-          ▼                           ▼
-  ┌──────────────────────────────────────────┐
-  │  ĐO ĐỒNG THỜI (cross-sectional):        │
-  │  Phơi nhiễm + kết cục đo cùng 1 thời điểm│
-  │  Không có giai đoạn theo dõi dọc.       │
-  └────────────────┬─────────────────────────┘
-                   │"""
+            buoc_sau = ("ĐO ĐỒNG THỜI (cross-sectional):", "Phơi nhiễm + kết cục đo cùng 1 thời điểm",
+                        "Không có giai đoạn theo dõi dọc.")
         # 24/10/2026: G3 một mẫu (cắt ngang ước tính tỷ lệ) ghi n_per_group = n_total ⇒ ô «KHÔNG PHƠI NHIỄM» từng in
         # N ≈ 0 và ô «CÓ PHƠI NHIỄM» in cả cỡ mẫu — số do máy chia, không phải dữ kiện. Không có phép chia nhóm ⇒ [CẦN].
-        _co_chia_nhom = n_total - n_per_group > 0
-        n_nhom_1 = n_per_group if _co_chia_nhom else "[CẦN]"
-        n_nhom_2 = n_total - n_per_group if _co_chia_nhom else "[CẦN]"
+        n_nhom = so if so and len(so) == 2 else ["[CẦN]", "[CẦN]"]
         dong_loai_chung = ("" if _loai_tru else
                            "\n        │  • Không đồng thuận          │\n        │  • [CẦN thêm lý do cụ thể]  │")
-        if design_code == "cross_sectional" and _phoi_nhiem:
+        kieu = chia.get("kieu")
+        if (kieu in ("tu_doi_chung", "buoc_thang") or (so and len(so) != 2)
+                or kieu == "khong_chia" and (theo_bien_the or design_code != "cross_sectional")):
+            # 24/12/2026: biến thể không có hai nhóm so sánh (chuỗi ca, sinh thái, trước–sau, chuỗi thời gian, một
+            # nhánh, tự đối chứng, ca bắt chéo…) — bản cũ vẫn vẽ hai ô «có/không phơi nhiễm»
+            khoi_nhom = "\n".join([
+                _hop_giua(*_dong_mot_khoi(chia, n_adjusted, dv),
+                          *(["Phơi nhiễm/biến giải thích: Chú thích 2."]
+                            if _phoi_nhiem and design_code != "case_control" else [])),
+                *([_hop_giua(*buoc_sau)] if design_code != "cross_sectional" else []), "                   │"])
+        elif design_code == "cross_sectional" and _phoi_nhiem:
             # 20/11/2026: cắt ngang đo phơi nhiễm/biến giải thích cùng lúc với kết cục; phơi nhiễm đã chốt ở G1
             # (C1a: thời gian chờ liên tục; BTM: nhiều biến giải thích) không chia mẫu thành «có/không phơi nhiễm»
             # ⇒ một khối mẫu, không vẽ hai nhánh giả.
@@ -1684,17 +1750,12 @@ def build_strobe_flowchart(study: str, design_code: str, n_adjusted: int, n_tota
                    │"""
         else:
             _nhan_pn = "(CT 2)" if _phoi_nhiem else exposure_label
-            khoi_nhom = f"""\
-                   │
-        ┌──────────┴──────────────────┐
-        │                             │
-        ▼                             ▼
-  ┌───────────────┐           ┌───────────────┐
-  │  CÓ PHƠI      │           │  KHÔNG PHƠI   │
-  │  NHIỄM {_nhan_pn:<8}│          │  NHIỄM        │
-  │  N ≈ {n_nhom_1:<8}     │           │  N ≈ {n_nhom_2:<8}     │
-  └───────┬───────┘           └───────┬───────┘
-{followup_block}"""
+            hai = (_hai_hop(("CA BỆNH", f"N ≈ {n_nhom[0]}"), ("NHÓM CHỨNG", f"N ≈ {n_nhom[1]}"))
+                   if design_code == "case_control" else
+                   _hai_hop(("CÓ PHƠI", f"NHIỄM {_nhan_pn}", f"N ≈ {n_nhom[0]}"),
+                            ("KHÔNG PHƠI", "NHIỄM", f"N ≈ {n_nhom[1]}")))
+            khoi_nhom = "\n".join([_RE_HAI_NHANH, hai, _HAI_MUI_TEN, _hop_giua(*buoc_sau, vao=False),
+                                   "                   │"])
         flowchart = f"""\
 ┌─────────────────────────────────────────────────────────────────┐
 │        BIỂU ĐỒ THAM GIA NGHIÊN CỨU (STROBE Flowchart)         │
@@ -1713,13 +1774,13 @@ def build_strobe_flowchart(study: str, design_code: str, n_adjusted: int, n_tota
         └─────────────────────────────┘
                    │
   ┌────────────────▼─────────────────────────┐
-  │  TUYỂN VÀO (Enrolled):                   │
-  │  N = {n_adjusted} ({nhan_n})│
+  │  {nhan_vao:<40}│
+  │  N = {n_hien} ({nhan_n})│
   └────────────────┬─────────────────────────┘
 {khoi_nhom}
   ┌────────────────▼─────────────────────────┐
   │  PHÂN TÍCH (Analysed):                   │
-  │  N = {n_adjusted} → [CẦN điều chỉnh thực tế]│
+  │  N = {n_hien} → [CẦN điều chỉnh thực tế]│
   │  Phân tích chính: N = [CẦN — sau loại trừ] (cần tối thiểu {n_total} theo G3)│
   └──────────────────────────────────────────┘
 
@@ -2104,22 +2165,41 @@ def _g1_da_chot_cho_so_do(study: str) -> tuple:
     return pn, lt
 
 
+def _chia_nhom_cho_so_do(study: str, design_code: str, g3: Mapping[str, Any]) -> Dict[str, Any]:
+    """Tham số của `build_strobe_flowchart` lấy từ checkpoint G3 và sổ biến thể (24/12/2026): cách chia N, tỷ lệ dự
+    phòng, động từ và đơn vị của N, có phải N của bộ tính biến thể không. Hồ sơ đề tài hỏng ⇒ như chưa khai biến thể."""
+    try:
+        meta = json.loads((BASE / "exports" / study / "study_meta.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        meta = {}
+    bt = g3.get("bien_the_co_mau") if isinstance(g3.get("bien_the_co_mau"), dict) else {}
+    dong_tu, don_vi, _mat = BTTK.cau_co_mau(meta if isinstance(meta, dict) else {})
+    don_vi = {"diem_thoi_gian": "điểm thời gian", "khu_vuc": "khu vực"}.get(bt.get("don_vi"), don_vi)
+    return {"chia": CMBT.chia_cua_checkpoint({**g3, "design_code": design_code}), "bo_cuoc": g3.get("dropout"),
+            "cau_co_mau": (dong_tu, don_vi), "theo_bien_the": bool(bt.get("n"))}
+
+
 def generate_artifact(
     study: str, topic: str, design_code: str,
     n_adjusted: int, n_total: int, n_per_group: int,
     run_date: str, rows: list, specialty: str = "generic",
     specialty_runner_up=None, hypothesis_type=None, margin=None,
-    n_toi_thieu: Optional[int] = None,
+    n_toi_thieu: Optional[int] = None, so_do: Optional[Mapping[str, Any]] = None,
 ) -> str:
     is_srma = (design_code == "sr_ma")
+    so_do = dict(so_do or {})
     n_rows = len(rows)
     # N hiệu lực khác N tối thiểu (G3 confirmed_n) ⇒ ghi cả hai, như SAP (24/10/2026).
     n_hien = (f"{n_adjusted} (cỡ mẫu kế hoạch, G3 confirmed_n; tối thiểu theo thống kê {n_toi_thieu})"
               if n_toi_thieu and n_toi_thieu != n_adjusted else f"{n_adjusted}")
+    # 24/12/2026: N của bài gộp, chuỗi thời gian, sinh thái, ca bắt chéo… không phải «người tham gia» ⇒ ghi đơn vị
+    _dv = ("người, cộng dồn qua các nghiên cứu (cỡ thông tin cần thiết)" if is_srma else
+           (so_do.get("cau_co_mau") or ("", "người tham gia"))[1])
+    n_hien += f" {_dv}" if n_adjusted and _dv != "người tham gia" else ""
 
     _pn_g1, _lt_g1 = _g1_da_chot_cho_so_do(study)
     flowchart = build_strobe_flowchart(study, design_code, n_adjusted, n_total, n_per_group, specialty,
-                                       n_toi_thieu=n_toi_thieu, phoi_nhiem=_pn_g1, tieu_chi_loai_tru=_lt_g1)
+                                       n_toi_thieu=n_toi_thieu, phoi_nhiem=_pn_g1, tieu_chi_loai_tru=_lt_g1, **so_do)
     specialty_label = _SPECIALTY_LABELS.get(specialty, specialty)
 
     lines = [
@@ -2787,13 +2867,17 @@ def main():
     hypothesis_type = g3.get("hypothesis_type")
     margin = g3.get("margin")
 
+    so_do = _chia_nhom_cho_so_do(study, design_code, g3)
+    _ve_chia = CMBT.cau_chia(so_do["chia"], n_adjusted, design_code) if n_adjusted else ""
+
     print(f"📊 G5 NÂNG CẤP — Quản lý dữ liệu: {study}")
     print(f"  → Đề tài: {topic}")
     if n_adjusted != n_toi_thieu:
         print(f"  → Thiết kế: {design_code} | N hiệu lực={n_adjusted} (G3 confirmed_n) · N tối thiểu theo thống kê="
               f"{n_toi_thieu} (điều chỉnh) / {n_total} (cơ bản)")
     else:
-        print(f"  → Thiết kế: {design_code} | N={n_adjusted} (điều chỉnh) / {n_total} (cơ bản) / {n_per_group}/nhóm")
+        print(f"  → Thiết kế: {design_code} | N={n_adjusted} (điều chỉnh) / {n_total} (cơ bản)"
+              + (f" / {_ve_chia}" if _ve_chia else ""))
 
     # THÊM 2026-07-08: G5 chỉ soạn CRF/kế hoạch quản lý dữ liệu (được phép làm
     # song song/trước khi G2 LOCKED — CRF thường phải nộp kèm hồ sơ IRB). KHÔNG
@@ -2894,7 +2978,7 @@ def main():
         run_date, rows, specialty,
         specialty_runner_up=specialty_runner_up,
         hypothesis_type=hypothesis_type, margin=margin,
-        n_toi_thieu=n_toi_thieu,
+        n_toi_thieu=n_toi_thieu, so_do=so_do,
     )
     md = out / f"G5_A6_DATA_MGMT_{study}.md"
     md.write_text(artifact, encoding="utf-8", newline="\n")

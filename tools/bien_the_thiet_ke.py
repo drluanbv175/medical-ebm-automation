@@ -1215,6 +1215,7 @@ BIEN_THE: Dict[str, Dict[str, Any]] = {
                 ("theo_doi", "Kết cục, thời gian theo dõi và cách xác định")),
         "co_mau": "rieng", "nguon_co_mau": (_ROTHMAN_2018, _NEWCOMBE_1998),
         "nguon_phuong_phap": (_JBI_CASE_SERIES,),
+        "ban_thao_g7": {"don_vi_co_mau": "ca bệnh", "dong_tu_co_mau": "dữ liệu của"},
         # 24/12/2026 (SL-10): khuôn chung in «Multiple Imputation (MI, m=20)» cho một tỷ lệ đơn mà G6 tính trên ca có
         # kết cục; bài báo viết «gán đa trị» trong khi không lượt nào gán. Câu chiến lược giữ «phân tích chính là
         # complete case» (`hop_dong_sap._du_lieu_thieu` đọc câu này)
@@ -1337,7 +1338,7 @@ BIEN_THE: Dict[str, Dict[str, Any]] = {
             # §1 Tuyển chọn của bản thảo G7 đếm SNP (hộp sơ đồ luồng chọn SNP), không đếm người (lượt 7)
             "don_vi_luong": "SNP",
             # N của G3 (Brion 2013) là cỡ mẫu của GWAS kết cục, không phải số người nghiên cứu này tuyển
-            "don_vi_co_mau": "người trong GWAS kết cục",
+            "don_vi_co_mau": "người trong GWAS kết cục", "dong_tu_co_mau": "dữ liệu của",
             "thay_bang1": ("Đơn vị phân tích là SNP nên không có bảng đặc điểm người tham gia; quần thể, tổ tiên và cỡ "
                            "mẫu của hai GWAS nêu ở phần Hai mẫu GWAS, liên quan của từng SNP với phơi nhiễm và kết cục "
                            "trình bày ở hình"),
@@ -1943,6 +1944,14 @@ BIEN_THE["case_crossover"] = {
     "muc_tai_phoi_nhiem": ("cua_so_nguy_co", "phoi_nhiem_cung_cach"),
     "co_mau": "chuoi", "nguon_co_mau": (),
     "nguon_phuong_phap": (_MACLURE_1991, _MACLURE_MITTLEMAN_2000, _MITTLEMAN_1995, _JANES_2005),
+    # 24/12/2026 (đọc trọn bài ca bắt chéo): mỗi NGƯỜI là một bộ ghép, các dòng đối chứng là cửa sổ thời gian của chính
+    # người đó. Bộ máy bệnh–chứng đếm dòng thành người nên hồ sơ đạo đức, bản đăng ký, đề cương, SAP và bài báo của một
+    # nghiên cứu tuyển 298 người đều ghi 894 người, kèm 596 «người chứng» không tồn tại. Khoá này bật cách đếm theo
+    # người ở G3 (`run_g3_auto.tham_so_ghep_ca_the`) và cho mọi nơi in tên gọi của dòng dữ liệu
+    "tu_doi_chung": {"nguoi": "người bệnh", "dong": "cửa sổ thời gian", "ca": "cửa sổ nguy cơ",
+                     "chung": "cửa sổ đối chứng"},
+    "mau_so_do_luong": "ca_bat_cheo",
+    "ban_thao_g7": {"don_vi_co_mau": "người bệnh", "don_vi_luong": "người bệnh"},
 }
 
 #: 17/12/2026 — CHUỖI CA TỰ ĐỐI CHỨNG (self-controlled case series, loại 10/23). Chỉ gồm CA — người có biến cố trong
@@ -2037,6 +2046,7 @@ BIEN_THE["self_controlled_case_series"] = {
     },
     # K18 STROBE 6a «cách theo dõi», 12d «mất theo dõi»; sơ đồ luồng một trục (không nhánh)
     "ban_thao_g7": {
+        "don_vi_co_mau": "ca có biến cố", "dong_tu_co_mau": "dữ liệu của",
         "nhan_nhanh_luong": "chuỗi ca",
         "theo_doi": ("mỗi ca được quan sát trong giai đoạn quan sát định trước theo lịch, không phụ thuộc biến cố; "
                      "ngày biến cố và ngày bắt đầu phơi nhiễm trích từ cùng nguồn dữ liệu"),
@@ -2158,7 +2168,7 @@ BIEN_THE["ecological"] = {
     },
     "ban_thao_g7": {
         # §1 Tuyển chọn của bản thảo G7 đếm KHU VỰC (hộp sơ đồ luồng khu vực), không đếm người
-        "don_vi_luong": "khu vực",
+        "don_vi_luong": "khu vực", "don_vi_co_mau": "khu vực", "dong_tu_co_mau": "dữ liệu của",
         "mat_theo_doi": ("không áp dụng — dữ liệu gộp theo khu vực, không theo dõi người; khu vực thiếu số liệu được "
                          "báo cáo ở sơ đồ luồng kèm lý do"),
         "thoi_gian_theo_doi": ("không áp dụng — số ca đếm trong một giai đoạn định trước của mỗi khu vực, không có "
@@ -2542,6 +2552,7 @@ BIEN_THE["case_report"] = {
     # Bảng 1 so hai nhóm để trống và khối RECORD, trong khi thiết kế là một người bệnh, không kiểm định
     "khong_chuan_du_lieu_thuong_quy": True,
     "ban_thao_g7": {
+        "don_vi_co_mau": "người bệnh", "dong_tu_co_mau": "mô tả",
         "ly_do_khong_co_mau": ("báo cáo ca — báo cáo một người bệnh theo định nghĩa của thiết kế (CARE 2013), không "
                                "kiểm định giả thuyết và không ước lượng cho quần thể"),
         "cau_gia_thuyet": "Báo cáo mô tả một người bệnh, không đặt giả thuyết thống kê.",
@@ -2691,7 +2702,8 @@ BIEN_THE["consensus_delphi"] = {
     # 24/12/2026 (đọc trọn bài Delphi): bài in «Cần 36 người tham gia», «ước lượng các chỉ số theo độ chính xác định
     # trước» và ngưỡng α kèm KTC 95% cho một hội đồng chọn có chủ đích
     "ban_thao_g7": {
-        "don_vi_luong": "chuyên gia", "don_vi_co_mau": "chuyên gia",
+        "don_vi_luong": "chuyên gia", "don_vi_co_mau": "chuyên gia", "dong_tu_co_mau": "mời",
+        "ten_mat_co_mau": "không phản hồi vòng cuối",
         "cau_gia_thuyet": ("Nghiên cứu mô tả ý kiến của một hội đồng chuyên gia theo định nghĩa đồng thuận định trước, "
                            "không đặt giả thuyết thống kê."),
         "khong_kiem_dinh": ("Không kiểm định giả thuyết, không tính khoảng tin cậy vì hội đồng chuyên gia được chọn có "
@@ -3319,6 +3331,21 @@ def ban_thao_g7(meta: Optional[Mapping[str, Any]], khoa: str) -> Optional[str]:
     v = tra(meta).get("ban_thao_g7")
     v = _theo_ghep(meta, v.get(khoa)) if isinstance(v, dict) else None
     return str(v) if v else None
+
+
+def tu_doi_chung(meta: Optional[Mapping[str, Any]]) -> Optional[Dict[str, str]]:
+    """Tên gọi của người, dòng dữ liệu, dòng ca và dòng đối chứng khi mỗi người là đối chứng của CHÍNH mình trong bộ máy
+    bệnh–chứng ghép cặp (24/12/2026 — ca bắt chéo); None ⇒ đối chứng là người khác, mỗi dòng một người."""
+    v = tra(meta).get("tu_doi_chung")
+    return dict(v) if isinstance(v, Mapping) and v else None
+
+
+def cau_co_mau(meta: Optional[Mapping[str, Any]]) -> Tuple[str, str, Optional[str]]:
+    """(động từ, đơn vị, tên phần mất) của câu «Nghiên cứu cần … N …» (24/12/2026): ngẫu nhiên Mendel dùng dữ liệu GWAS
+    đã công bố mà G3 ghi «cần tuyển 42420 người tham gia», báo cáo ca ghi «cần tuyển 1 người tham gia». Tên phần mất
+    (Delphi: «không phản hồi vòng cuối») vắng ⇒ None, G3 gọi theo mã thiết kế."""
+    return (ban_thao_g7(meta, "dong_tu_co_mau") or "tuyển", ban_thao_g7(meta, "don_vi_co_mau") or "người tham gia",
+            ban_thao_g7(meta, "ten_mat_co_mau"))
 
 
 def sap_g4(meta: Optional[Mapping[str, Any]], khoa: str) -> Any:

@@ -1496,7 +1496,7 @@ def _dien_khung(sap: str, khung, design_code, hypothesis_type: str = "superiorit
 # 06/12/2026 (trọn vòng đồng thuận M5): «phep_do_so_sanh» — giá trị của phương pháp so sánh trên cùng người; thiếu tên
 # biến ở §4 ⇒ MT-09 «SAP chưa gọi đúng tên biến».
 _NHAN_VAI_TRO_CAU_TRUC = (("cum", "biến cụm"), ("thoi_gian", "biến thời gian theo dõi"), ("su_kien", "biến sự kiện"),
-                          ("trong_so", "biến trọng số"), ("bo_ghep", "biến mã bộ ghép"),
+                          ("trong_so", "biến trọng số"), ("bo_ghep", "biến bộ ghép"),
                           ("phep_do_so_sanh", "biến đo bằng phương pháp so sánh"),
                           # 08/12/2026 (việc 3): giai đoạn tuyển của thiết kế hai giai đoạn Simon
                           ("giai_doan", "biến thiết kế Simon (1/2)"),

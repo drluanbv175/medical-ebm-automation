@@ -61,8 +61,8 @@
    "ma": "QI-CMB-GOC-TINH",
    "chot": "[Cải tiến chất lượng] tinh() tính biến thể kế thừa bằng bộ tính của gốc",
    "tep": "tools/co_mau_bien_the.py",
-   "cu": "    ma = _goc(ma)\n",
-   "moi": "    ma = str(ma)\n",
+   "cu": "    ma = _goc(ma)\n    loi: List[str] = []\n",
+   "moi": "    ma = str(ma)\n    loi: List[str] = []\n",
    "test": "tests/test_bien_the_cai_tien_chat_luong_20261216.py"
   },
   {

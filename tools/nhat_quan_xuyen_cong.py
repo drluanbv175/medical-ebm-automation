@@ -1235,9 +1235,8 @@ def _truc_tinh_lai_co_mau_bien_the(out_dir: Path, study: str, meta: Dict[str, An
     tỷ lệ p(1−p)/d² của mã chuỗi. Bản cũ tính lại 385/406 cho đề tài mà G3 chốt 140/148 theo Lu 2016 ⇒ LỆCH CỨNG giả
     chặn ký G4. Cùng luật: lệch số học ở G3 hoặc N chốt < N cần ⇒ LỆCH CỨNG; SAP/đề cương ghi N tối thiểu khác ⇒ LỆCH
     MỀM; bộ tính không ra số ⇒ CHƯA ĐỦ (không xanh giả)."""
-    from math import ceil  # noqa: PLC0415
-
     import bien_the_thiet_ke as BTTK  # noqa: PLC0415
+    import co_mau_bien_the as CMB  # noqa: PLC0415
 
     ten = f"Cỡ mẫu tính lại từ tham số G3 (bộ tính biến thể «{bt.get('ma')}»)"
     alpha, luc = _ty_le(lay("alpha")) or 0.05, _ty_le(lay("power"))
@@ -1249,7 +1248,8 @@ def _truc_tinh_lai_co_mau_bien_the(out_dir: Path, study: str, meta: Dict[str, An
     drop = _so_dau(lay("dropout")) or 0.0
     drop = drop / 100 if drop >= 1 else drop
     diem = kq.get("don_vi") == "diem_thoi_gian"  # ITS: điểm thời gian không bù bỏ cuộc (như run_g3_auto)
-    n_can = n_loi if diem else ceil(n_loi / (1 - drop) - 1e-9)
+    boi = CMB.boi_so(kq.get("phan_bo") or {}) if isinstance(cp.get("chia_nhom"), dict) else 1  # 24/12: bội số nhóm
+    n_can = n_loi if diem else CMB.n_sau_du_phong(n_loi, drop, boi)
     tinh = f"{kq.get('nguon')}: N phân tích được {n_loi}" + ("" if diem else f" · ÷(1−{drop:g}) ⇒ N cần {n_can}")
     nguon = [{"cong": "G3", "noi": "tính lại", "gia_tri": tinh}]
     cung, mem = [], []
