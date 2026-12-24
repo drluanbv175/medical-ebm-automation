@@ -15,7 +15,11 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "tests")]
 
 import ban_nop_g7 as BN  # noqa: E402
+import g7_quality_gate as G7Q  # noqa: E402
 import run_g7_auto as G7  # noqa: E402
+from test_g7_bang1_ket_cuc_phu_tu_g6_20261115 import _chi_muc as _chi_muc_g7  # noqa: E402
+from test_g7_bang1_ket_cuc_phu_tu_g6_20261115 import _de_tai as de_tai_g7  # noqa: E402
+from test_g7_tu_dien_ket_qua_g6_20261115 import _ghi_tom_tat, _tom_tat_nhi_phan  # noqa: E402
 
 
 def _sccs(irr: float, p: float, mo_hinh: str = "phu") -> dict:
@@ -99,6 +103,7 @@ def test_cau_doi_chieu_do_nhay_khong_lam_tron_hai_lan(monkeypatch, tmp_path):
     assert "IRR = 1,6341 (95% CI 1,0648–2,508)" in cau  # nguyên văn tệp G6, bản nộp mới làm tròn
     assert "IRR = 1,419 (95% CI 0,932–2,1)" in cau  # «1.419» với dấu chấm bị đọc thành một nghìn bốn trăm
     assert ": cửa sổ nguy cơ ngày 0–13, IRR" in cau
+    assert "độ nhạy: cửa sổ" not in cau.lower()  # đầu câu đã nói «độ nhạy»
     assert "(95% CI 1,06–2,51)" in BN._tron_so(["## III. KẾT QUẢ", cau])[1]
 
 
@@ -151,3 +156,163 @@ def test_loc_ho_so_cua_phan_tich_dac_thu(monkeypatch, tmp_path, n, tb, co):
     assert co in dong and dong.rstrip().endswith(G7.NHAN_DOI_CHIEU_G6)
     monkeypatch.setattr(G7, "doc_tom_tat_g6_hop_le", lambda d: {"hop_le": True, "tom_tat": {"loai_dac_thu": "sccs"}})
     assert "[CẦN" in G7._loc_du_lieu_record_g7(tmp_path, "X")[2]
+
+
+# ───────────────────────────── bài liên quan di truyền, đọc như phản biện ─────────────────────────────
+def _de_tai(tmp_path: Path, ma: str, so: list, g6: dict, bien_the: str = "") -> Path:
+    d = tmp_path / "X"
+    d.mkdir()
+    (d / "G1_checkpoint.json").write_text(json.dumps({"design": {"internal_code": ma}}), encoding="utf-8", newline="\n")
+    (d / "study_meta.json").write_text(json.dumps({"gate_params": {"G1": {"bien_the_thiet_ke": {"ma": bien_the}}}}),
+                                       encoding="utf-8", newline="\n")
+    (d / "SO_DO_LUONG_X.csv").write_text("buoc,n,loai,nhanh,ly_do\n" + "".join(
+        f"Tiềm năng,{n + 10},chinh,{t},\nKhông tham gia,10,loai,{t},Từ chối: 10\nĐưa vào phân tích,{n},chinh,{t},\n"
+        for t, n in so), encoding="utf-8", newline="\n")
+    (d / "G6_analysis_summary.json").write_text(json.dumps(g6), encoding="utf-8", newline="\n")
+    return d
+
+
+_DI_TRUYEN = {"n_total": 960, "loai_dac_thu": "di_truyen", "dac_thu": {"n": 960, "n_ca": 320, "n_chung": 640}}
+_BENH_CHUNG = {"n_total": 960, "table1": {"n_per_group": {"0": 700, "1": 260}},
+               "theo_benh": {"table1": {"n_per_group": {"ca bệnh": 320, "chứng": 640}}}}
+_RCT = {"n_total": 960, "table1": {"n_per_group": {"0": 640, "1": 320}}}
+
+
+@pytest.mark.parametrize("ma, g6, ten", [
+    ("case_control", _DI_TRUYEN, ("Ca bệnh", "Chứng")), ("case_control", _BENH_CHUNG, ("Ca bệnh", "Chứng")),
+    ("rct", _RCT, ("Can thiệp", "Chứng"))])
+def test_so_do_cung_tong_nhung_khac_tung_nhom_thi_chan(tmp_path, ma, g6, ten):
+    d = _de_tai(tmp_path, ma, list(zip(ten, (480, 480))), g6)
+    kq = G7Q.doi_chieu_luong_theo_nhom(d, "X")
+    assert kq["status"] == "BLOCK" and "480 + 480" in kq["evidence"]
+    (d / "SO_DO_LUONG_X.csv").write_text(
+        (d / "SO_DO_LUONG_X.csv").read_text(encoding="utf-8").replace(f"480,chinh,{ten[0]}", f"320,chinh,{ten[0]}")
+        .replace(f"490,chinh,{ten[0]}", f"330,chinh,{ten[0]}").replace(f"480,chinh,{ten[1]}", f"640,chinh,{ten[1]}")
+        .replace(f"490,chinh,{ten[1]}", f"650,chinh,{ten[1]}"), encoding="utf-8", newline="\n")
+    assert G7Q.doi_chieu_luong_theo_nhom(d, "X")["status"] == "PASS"
+
+
+@pytest.mark.parametrize("ma, so, bien_the", [
+    ("rct", (480, 480), "crossover"),  # nhánh là trình tự, không phải nhóm so sánh
+    ("cohort", (480, 480), ""),
+    ("rct", (400, 400), "")])  # khác tổng: phép so N đã lo
+def test_khong_phai_nhom_so_sanh_hoac_khac_tong_thi_khong_doi_chieu(tmp_path, ma, so, bien_the):
+    d = _de_tai(tmp_path, ma, list(zip(("Can thiệp", "Chứng"), so)), _RCT, bien_the)
+    assert G7Q.doi_chieu_luong_theo_nhom(d, "X") is None
+
+
+def test_cong_g7_goi_doi_chieu_theo_nhom(monkeypatch, tmp_path):
+    (tmp_path / "G6_analysis_summary.json").write_text("{}", encoding="utf-8", newline="\n")
+    (tmp_path / "DATA_LOCK_manifest.json").write_text(json.dumps(
+        {"status": "LOCKED_FOR_ANALYSIS", "locked_at": "2026-12-01T00:00:00+07:00"}), encoding="utf-8", newline="\n")
+    monkeypatch.setattr(G7Q, "_cham_mot_tom_tat", lambda *a, **k: {"status": "PASS", "evidence": "đủ"})
+    monkeypatch.setattr(G7Q, "doi_chieu_luong_theo_nhom", lambda *a: {"status": "BLOCK", "evidence": "lệch nhóm"})
+    kq = G7Q.doi_chieu_ket_qua_g6("X", tmp_path, "")
+    assert kq == {"status": "BLOCK", "evidence": "lệch nhóm"}
+
+
+def test_so_do_gia_lap_chia_nhanh_theo_cot_ca_chung(tmp_path):
+    import gia_lap_tron_vong as GL
+
+    m = object.__new__(GL.TronVong)
+    m.thiet_ke, m.kb, m.out = "case_control", {}, tmp_path
+    (tmp_path / "05_clean_locked").mkdir()
+    (tmp_path / "05_clean_locked" / "a.csv").write_text("nhom_ca\n" + "1\n" * 2 + "0\n" * 4, encoding="utf-8",
+                                                        newline="\n")
+    dt = {"phan_tich": [{"vai": "chinh", "tham_so": {"loai_dac_thu": "di_truyen", "nhom": "nhom_ca"}}]}
+    assert m._chia_nhanh_luong(["Ca bệnh", "Chứng"], 960, dt) == {"Ca bệnh": 320, "Chứng": 640}
+
+
+def test_cau_phuong_phap_tron_menh_de():
+    dai = "Hồi quy logistic " + "a" * 500 + "; mô hình trội"
+    assert G7._phuong_phap_g6({"phuong_phap": dai}).endswith("; mô hình trội")
+    assert G7._phuong_phap_g6({"phuong_phap": dai}).startswith("hồi quy logistic")
+    assert G7._phuong_phap_g6({"phuong_phap": "Cox có trọng số"}) == "Cox có trọng số"
+    assert G7._phuong_phap_g6({"phuong_phap": "Fine–Gray (HR)"}) == "Fine–Gray (HR)"
+    assert G7._phuong_phap_g6({"phuong_phap": "tổng hợp điểm chấm"}, dau_cau=True) == "Tổng hợp điểm chấm"
+    rat_dai = "Hồi quy; " + "b" * 880 + "; phần cuối bị bỏ trọn mệnh đề"
+    assert G7._phuong_phap_g6({"phuong_phap": rat_dai}) == "hồi quy; " + "b" * 880
+
+
+def test_chu_thich_hinh_giu_dau_sao_cua_ten_alen():
+    assert G7._BO_DAU_NHAN_MANH.sub("", "**Tỷ số chênh** mỗi alen CYP2C9*3 (*chính*)") == \
+        "Tỷ số chênh mỗi alen CYP2C9*3 (chính)"
+
+
+def test_ban_word_khong_in_nghieng_giua_hai_ten_alen():
+    import md2docx_vn as MD
+
+    van = "alen CYP2C9*3 và alen CYP2C9*2"
+    assert MD._INLINE_RE.split(van) == [van]
+    assert "*chính*" in MD._INLINE_RE.split("mô hình *chính* và alen")
+
+
+def test_phan_tich_phu_trung_luot_chinh_khong_in_lai_bang(monkeypatch, tmp_path):
+    out = de_tai_g7(tmp_path)
+    kq = {"n": 200, "or_moi_alen": {"uoc": 1.53}}
+    chung = {"loai_dac_thu": "di_truyen", "multivariate": None, "multiple_imputation": None, "table1": None}
+    _ghi_tom_tat(out, _tom_tat_nhi_phan(**chung, dac_thu=kq))
+    _ghi_tom_tat(out, _tom_tat_nhi_phan(**chung, dac_thu=kq), "G6_P1_analysis_summary.json")
+    _ghi_tom_tat(out, _tom_tat_nhi_phan(**chung, dac_thu={**kq, "or_moi_alen": {"uoc": 1.77}}),
+                 "G6_P2_analysis_summary.json")
+    _chi_muc_g7(out, [{"id": i, "vai": "phu", "sap_muc": "§4", "mo_ta": m, "trang_thai": "DA_CHAY", "gate": f"G6_{i}"}
+                      for i, m in (("P1", "ước lượng thô"), ("P2", "mô hình khác"))])
+    monkeypatch.setattr(G7, "_khoi_mac_dinh_g6", lambda t, *a: [f"OR = {t['dac_thu']['or_moi_alen']['uoc']}"])
+    p1, p2 = "\n".join(G7.dung_ket_cuc_phu_g6(out)).split("**`P2`**")
+    assert G7.CAU_TRUNG_CHINH_G7.strip() in p1 and "OR = " not in p1
+    assert G7.CAU_TRUNG_CHINH_G7.strip() not in p2 and "OR = 1" in p2
+
+
+@pytest.mark.parametrize("bien_the, g3, chinh, kem", [
+    ("genetic_association", {}, "STROBE 2007", " và STREGA 2009"),
+    ("", {"hypothesis_type": "non_inferiority"}, "CONSORT 2025",
+     " và phần mở rộng CONSORT 2012 cho thử nghiệm không kém hơn và tương đương"),
+    ("n_of_1", {}, "CONSORT 2025", " và CENT 2015"),  # SPENT là chuẩn của đề cương
+    ("case_report", {}, "CARE 2013", ""), ("", {"hypothesis_type": "superiority"}, "CONSORT 2025", "")])
+def test_khai_du_chuan_bao_cao_cua_bien_the(tmp_path, bien_the, g3, chinh, kem):
+    (tmp_path / "study_meta.json").write_text(json.dumps(
+        {"gate_params": {"G1": {"bien_the_thiet_ke": {"ma": bien_the}}}}), encoding="utf-8", newline="\n")
+    (tmp_path / "G3_checkpoint.json").write_text(json.dumps(g3), encoding="utf-8", newline="\n")
+    assert G7.chuan_kem_g7(tmp_path, chinh) == kem
+
+
+@pytest.mark.parametrize("dac_thu, khoa", [
+    ({"hwe_chung": {"p_chinh_xac": 0.0004}, "dem_kieu_gen": {"ca": {"0": 9, "1": 9, "2": 2}}}, "hwe"),
+    ({"hwe_chung": {"p_chinh_xac": 0.4}, "dem_kieu_gen": {"ca": {"0": 9, "1": 9, "2": 4}}}, "o_kieu_gen"),
+    ({"hwe_chung": {"p_chinh_xac": 0.001}, "dem_kieu_gen": {"ca": {"0": 9, "1": 9, "2": 5}}}, None)])
+def test_o_kieu_gen_nho_va_lech_hardy_weinberg_phai_vao_han_che(dac_thu, khoa):
+    kq = G7.gia_dinh_bi_bac_bo_g7({"loai_dac_thu": "di_truyen", "dac_thu": dac_thu})
+    assert (kq[0] if kq else None) == khoa
+    if khoa == "o_kieu_gen":
+        assert "dưới 5 người" in kq[1] and " 4 " not in kq[1]  # số thật của ô có thể phải che
+        assert G7.re.search(G7._DA_BAN_GIA_DINH[khoa], "Ô đồng hợp alen thứ yếu có ít người", G7.re.IGNORECASE)
+
+
+_NHAN = {"tuoi": {"nhan": "Tuổi (năm)"}, "gioi": {"nhan": "Giới"}}
+
+
+@pytest.mark.parametrize("cu, moi", [
+    ("Hồi quy logistic, hiệu chỉnh tuoi, gioi; KTC", "Hồi quy logistic, hiệu chỉnh tuổi, giới; KTC"),
+    ("Lưu ý diễn giải của G6: liên quan", "Lưu ý: liên quan"), ("Cảnh báo của G6: chỉ 8", "Lưu ý: chỉ 8"),
+    ("Dữ liệu thiếu (đếm trước khi loại, G6): 0", "Dữ liệu thiếu (đếm trước khi loại): 0"),
+    ("gán đa trị (m = 20, G6).", "gán đa trị (m = 20)."),
+    ("Mẫu (STREGA 2009 mục 8b): máu; không suy luận kiểu gen (mục 12g).", "Mẫu: máu; không suy luận kiểu gen."),
+    ("ước lượng thô (chỉ kiểu gen, STROBE 16a) — bảng", "ước lượng thô (chỉ kiểu gen) — bảng"),
+    ("**Kiểm soát sai lệch — STROBE mục 9:**", "**Kiểm soát sai lệch:**"),
+    ("*Bảng 1 (STROBE mục 14a và 15 cho nghiên cứu bệnh–chứng): a*", "*Bảng 1: a*"),
+    ("| STREGA 2009 (STREGA 2009 mục 8b) | x |", "| STREGA 2009 (STREGA 2009 mục 8b) | x |"),
+    ("Cỡ mẫu được tính theo bộ tính của biến thể nghiên cứu (genetic — x), một biến thể — Slager 2001: 320 ca",
+     "Cỡ mẫu được tính theo Slager 2001: 320 ca"),
+    ("Báo cáo theo thêm TREND 2004 — chuẩn báo cáo", "Bài cũng theo TREND 2004, chuẩn báo cáo")])
+def test_ban_nop_khong_con_chu_cua_he_va_so_muc_bang_kiem(cu, moi):
+    assert BN._lam_sach_dong(cu, _NHAN, {}) == moi
+
+
+def test_luu_y_giong_nhau_chi_in_mot_lan():
+    assert BN._bo_luu_y_lap(["Lưu ý: a", "x", "Lưu ý: a  ", "Lưu ý: b", "x"]) == ["Lưu ý: a", "x", "Lưu ý: b", "x"]
+
+
+def test_so_muc_bang_kiem_khong_bi_coi_la_so_lieu_mat():
+    van = "## III. KẾT QUẢ\n\n**Chọn quần thể (RECORD 2015 mục 13.1):** 25,7 người\n"
+    assert BN.so_mat(van, "## III. KẾT QUẢ\n\n**Chọn quần thể:** 25,7 người\n") == []
+    assert BN.so_mat(van, "## III. KẾT QUẢ\n\n**Chọn quần thể:** người\n") == ["25,7"]

@@ -776,6 +776,10 @@ def doi_chieu_ket_qua_g6(study: str, out_dir: Path, manuscript_text: str,
     nn = doi_chieu_so_ngau_nhien(out_dir, study, manuscript_text)
     if nn is not None:
         ket.append(nn)
+    # 24/12/2026: số người phân tích của TỪNG nhóm ở sơ đồ tuyển chọn phải là số của bảng kết quả
+    ln = doi_chieu_luong_theo_nhom(out_dir, study)
+    if ln is not None:
+        ket.append(ln)
     for muc in ("BLOCK", "REVIEW"):
         xau = [k["evidence"] for k in ket if k["status"] == muc]
         if xau:
@@ -810,6 +814,43 @@ def doi_chieu_so_ngau_nhien(out_dir: Path, study: str, manuscript_text: str) -> 
             f"bản thảo viết {', '.join(lech)} người được ngẫu nhiên hoá, sổ sàng lọc ghi {so['tong']} "
             f"({' + '.join(str(x) for x in so['nhanh'])}) — số được phân tích phải viết là «được phân tích»")}
     return {"status": "PASS", "evidence": f"số người ngẫu nhiên hoá khớp sổ sàng lọc ({so['tong']})"}
+
+
+#: nhánh của sơ đồ không phải nhóm so sánh của Bảng 1 (trình tự, bước, tổ hợp yếu tố, phần mẫu)
+_NHANH_KHAC_NHOM = frozenset({"crossover", "stepped_wedge", "n_of_1", "factorial_rct", "case_cohort"})
+
+
+def doi_chieu_luong_theo_nhom(out_dir: Path, study: str) -> Optional[Dict[str, str]]:
+    """Số người được phân tích của từng nhánh ở sổ sàng lọc phải là số của từng nhóm trong tóm tắt G6 (bệnh–chứng: ca
+    và chứng; thử nghiệm ngẫu nhiên: các nhóm phân bổ). None khi không có sổ theo nhánh, không có số theo nhóm, hoặc
+    tổng hai bên khác nhau (dữ liệu thiếu, đã có phép so N).
+
+    24/12/2026 (đọc bài liên quan di truyền như phản biện): sơ đồ ghi 480 ca và 480 chứng, Bảng 1 và mọi ước lượng tính
+    trên 320 ca và 640 chứng; tổng cùng là 960 nên phép so N vẫn xanh."""
+    import run_g7_auto as G7  # noqa: PLC0415 — import lười, tránh vòng import
+
+    out_dir = Path(out_dir)
+    ma, _ = G7.GC.resolve_design_code(out_dir)
+    if ma not in ("case_control", "rct") or G7.bien_the_g7(out_dir) in _NHANH_KHAC_NHOM:
+        return None
+    so = G7._so_do_luong_goc_g7(out_dir, study)
+    nhanh = [[b["n"] for b in ds if b["loai"] == "chinh"] for t, ds in ((so or {}).get("nhanh") or {}).items() if t]
+    g6 = _read_json(out_dir / "G6_analysis_summary.json")
+    dt = g6.get("dac_thu") if isinstance(g6.get("dac_thu"), dict) else {}
+    bang = g6.get("theo_benh") if ma == "case_control" else g6
+    bang = (bang.get("table1") or {}).get("n_per_group") if isinstance(bang, dict) else None
+    nhom = ([dt["n_ca"], dt["n_chung"]] if ma == "case_control" and {"n_ca", "n_chung"} <= set(dt) else
+            list(bang.values()) if isinstance(bang, dict) else [])
+    if len(nhanh) < 2 or len(nhanh) != len(nhom) or not all(type(x) is int for x in nhom):
+        return None
+    cung_tong = [list(x) for x in zip(*nhanh) if sum(x) == sum(nhom)]
+    if not cung_tong:
+        return None
+    if any(sorted(x) == sorted(nhom) for x in cung_tong):
+        return {"status": "PASS", "evidence": "số người theo nhóm ở sơ đồ tuyển chọn khớp kết quả phân tích"}
+    return {"status": "BLOCK", "evidence": (
+        f"sơ đồ tuyển chọn ghi {' + '.join(map(str, cung_tong[-1]))} người được phân tích theo nhóm, kết quả phân tích "
+        f"dùng {' + '.join(map(str, nhom))}: cùng tổng nhưng khác từng nhóm; kiểm lại sổ sàng lọc hoặc biến nhóm")}
 
 
 # ── Đa so sánh SAP §8 sang bản thảo (08/12/2026 — G6 phương án b, phần «nhãn thăm dò + p hiệu chỉnh sang G7») ─────

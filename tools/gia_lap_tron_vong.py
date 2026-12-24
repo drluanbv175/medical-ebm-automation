@@ -3258,7 +3258,10 @@ class TronVong:
         ts = next((x.get("tham_so") or {} for x in ((dt or {}).get("phan_tich") or []) if x.get("vai") == "chinh"),
                   {})
         # 06/12/2026: phân tích đặc thù (đo lặp…) khai cột nhóm bằng «nhom»
-        bien = ts.get("outcome") if self.thiet_ke == "case_control" else (ts.get("group") or ts.get("nhom"))
+        # 24/12/2026: bài liên quan di truyền khai cột ca/chứng bằng «nhom»; bỏ sót thì sơ đồ chia đều 480/480 trong khi
+        # phân tích có 320 ca và 640 chứng
+        bien = ((ts.get("outcome") or ts.get("nhom")) if self.thiet_ke == "case_control" else
+                (ts.get("group") or ts.get("nhom")))
         # 15/12/2026 (thí điểm): phân tích chính là tỷ lệ chỉ số khả thi trên cả mẫu (không khai nhóm) ⇒ chia nhánh theo
         # cột nhóm phân bổ của kịch bản (trước đây chia đều — lệch số người mỗi nhóm của dữ liệu khoá khi không cân)
         bien = bien or ((self.kb.get("bien_the") or {}).get("thi_diem") or {}).get("cot_nhom")

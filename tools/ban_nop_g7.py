@@ -92,8 +92,17 @@ _TIEU_DE_PT = re.compile(r"^\*\*`([A-Za-z0-9_]+)`\*\*(?: \(SAP §[^)]*\))? — (
 #: 24/12/2026: dòng kiểm quy trình định tính mở bằng mã phân tích, không có tên tệp bảng ở cuối
 _TIEU_DE_ID = re.compile(r"^\*\*`[A-Za-z0-9_]+`\*\*(?: \(SAP §[^)]*\))? — ([^:`]+): ")
 #: số mục của bảng kiểm báo cáo trong tiêu đề chỉ giúp người soạn đối chiếu; bảng kiểm kèm bài đã có cột mục
-_MUC_CHUAN = re.compile(r" \((?:CONSORT|STROBE|STARD|TRIPOD|PRISMA|SRQR|COREQ|GRAMMS|CHEERS|RECORD|TREND)\b[^()]*\bmục "
-                        r"[^()]*\)(?=:?\*\*)")
+_TEN_CHUAN = (r"(?:CONSORT|STROBE|STREGA|STARD|TRIPOD|PRISMA|SRQR|COREQ|GRAMMS|CHEERS|RECORD|TREND)(?:-[A-Z]+|\+AI)?"
+              r"(?: \d{4})?")
+_SO_MUC = r"\d{1,2}(?:\.\d{1,2})?[a-z]?(?:(?:/|, | và )\d{1,2}[a-z]?)*"
+_MUC_CHUAN = re.compile(rf" \({_TEN_CHUAN}\b[^()]*\bmục [^()]*\)(?=:?\*\*)|"
+                        rf" — {_TEN_CHUAN} mục {_SO_MUC}(?=:?\*\*)")
+#: 24/12/2026 (đọc bài liên quan di truyền): số mục của bảng kiểm nằm giữa câu văn: «(STREGA 2009 mục 8b)», «(mục 12g)»
+_MUC_CHUAN_CAU = (
+    re.compile(rf" \({_TEN_CHUAN} mục {_SO_MUC}(?: cho [^()]*)?\)"),
+    re.compile(r" \(mục \d{1,2}[a-z]\)"),
+    re.compile(rf"(?<=[^\s(])[,;] {_TEN_CHUAN} (?:mục )?\d{{1,2}}[a-z]?(?=\))"),
+)
 _MUC_DAM = re.compile(r"^(\*\*)§\d+[a-z]?\s+")
 _NGOAC_ANH = re.compile(r" \((?:Literature context|Mechanistic interpretation|Strengths|Limitations|Implications|Bias|"
                         r"COI|Vancouver format|SAP)\)")
@@ -135,6 +144,9 @@ _CAU_NOI_BO = (
     re.compile(r"(?<=\(cỡ mẫu) G3(?= tính theo cụm\))"),
     re.compile(r"(?<=cảnh báo số cụm) của G6"),
     re.compile(r" \(G\d+_[\w.]+\)"),
+    # 24/12/2026 (đọc bài liên quan di truyền, bài ca tự đối chứng): câu của máy còn nhắc khâu phân tích
+    re.compile(r"(?<=Lưu ý) diễn giải của G6(?=:)"),
+    re.compile(r"(?<=\(đếm trước khi loại), G6(?=\))"),
 )
 _SO = re.compile(r"\d[\d.]*(?:,\d+)?")
 MUC_PHU = re.compile(r"^\*\*(?:§\d+[a-z]?\s+)?(?:Phân nhóm tiền định|Phân tích nhạy cảm|Phân tích độ nhạy)")
@@ -142,6 +154,10 @@ TIEU_DE_BO_SUNG = "## KẾT QUẢ BỔ SUNG"
 TIEU_DE_TLTK = "## TÀI LIỆU THAM KHẢO"
 #: số hình giữ ở phần chính: sơ đồ luồng và hình của phân tích chính
 SO_HINH_CHINH = 2
+
+
+#: 24/12/2026: «được tính theo bộ tính của biến thể <tên thiết kế> — <nguồn>: …»: tên bộ tính là của hệ
+_CO_MAU_BIEN_THE = re.compile(r"(Cỡ mẫu được tính )theo bộ tính của biến thể (?:[^()—]|\([^()]*\))+ — ")
 
 
 def _viet_so_khoang(t: str) -> str:
@@ -201,7 +217,7 @@ def _doi_khoi_ten_may(d: str, nhan: Mapping[str, Any], nhom: Mapping[str, str]) 
                lambda m: m[2] if _la_chu_thich(m[1], m[2], nhan) else m[0], d)
     d = re.sub(r"((?:yếu tố dự báo|phơi nhiễm|hiệp biến|kết cục) )([a-z][a-z0-9_]{2,})(?=:)",
                lambda m: m[1] + (_nhan_thuong(m[2]) if _nhan(m[2]) else m[2]), d)
-    d = re.sub(r"((?:hiệp biến định trước|hiệp biến|biến định trước|định trước):? )"
+    d = re.sub(r"((?:hiệp biến định trước|hiệp biến|biến định trước|định trước|hiệu chỉnh(?: theo)?):? )"
                r"((?:[^\s,;.:*()|]+, )*[^\s,;.:*()|]+)(?=[ .;,:*(]|$)",
                lambda m: m[1] + ", ".join(_nhan_thuong(x) for x in m[2].split(", "))
                if all(_nhan(x) for x in m[2].split(", ")) else m[0], d)
@@ -237,7 +253,14 @@ def _lam_sach_dong(d: str, nhan: Mapping[str, Any], nhom: Mapping[str, str]) -> 
         return None  # chú giải mã nhóm: bản sạch đã viết tên nhóm ở mọi chỗ
     if re.match(r"^[²³⁴⁵⁶⁷⁸⁹]\s*(?:Không có|Không áp dụng)\b", d):
         return None  # đơn vị thứ hai của tác giả mà người viết trả lời «Không có»
-    d = re.sub(r"^\*?Ghi chú của G6:\*?", "Ghi chú:", d)
+    d = re.sub(r"^\*?Ghi chú của G6:\*?", "Ghi chú:", d).replace("Cảnh báo của G6: ", "Lưu ý: ")
+    d = re.sub(r"(\(m = \d+), G6(?=\))", r"\1", d)
+    d = d.replace("các biến nền G6 đã phân tích (theo SAP/đặc tả G6)", "các biến nền định trước")
+    d = _CO_MAU_BIEN_THE.sub(r"\1theo ", d)
+    d = re.sub(r"\bBáo cáo theo thêm (.+?) — chuẩn", r"Bài cũng theo \1, chuẩn", d)
+    if not d.startswith("|"):  # bảng kiểm kèm bài giữ số mục
+        for mau in _MUC_CHUAN_CAU:
+            d = mau.sub("", d)
     # 23/12/2026 (bản nộp của thử nghiệm cụm): dòng mở đầu khối ước lượng theo cụm là câu của máy
     d = re.sub(r" — G6 hiệu chỉnh cụm «(.+?)» \(SE sandwich theo cụm; ([\d.]+) cụm; n phân tích = ([\d.]+)\)",
                r": sai số chuẩn vững theo cụm «\1», \2 cụm, n = \3", d)
@@ -875,6 +898,19 @@ def _danh_so_bang(dong: List[str]) -> List[str]:
     return ra
 
 
+def _bo_luu_y_lap(ds: List[str]) -> List[str]:
+    """24/12/2026 (đọc bài liên quan di truyền): mỗi phân tích in lại cùng một câu «Lưu ý: …», sáu lần trong một bài;
+    giữ lần đầu."""
+    da, ra = set(), []
+    for d in ds:
+        if d.strip(" *>").startswith("Lưu ý:"):
+            if d.strip() in da:
+                continue
+            da.add(d.strip())
+        ra.append(d)
+    return ra
+
+
 def ban_sach(van: str, out_dir: Path, study: str) -> Tuple[str, List[str]]:
     """(bản sạch gửi tạp chí dạng Markdown, tài liệu trong danh mục mà thân bài không dẫn)."""
     import run_g7_auto as G7  # noqa: PLC0415
@@ -913,7 +949,7 @@ def ban_sach(van: str, out_dir: Path, study: str) -> Tuple[str, List[str]]:
         vi = next((i for i, d in enumerate(ra) if d.startswith("## PHỤ LỤC")), len(ra))
         ra[vi:vi] = [TIEU_DE_BO_SUNG, "", *them, "", "---", ""]
     ra = _tron_so(_p_cua_ban_nop(ra), _thiet_ke(Path(out_dir)).startswith("prediction"))
-    ra = _ten_hinh_gon(_bo_so_nguoi_lap(ra))
+    ra = _bo_luu_y_lap(_ten_hinh_gon(_bo_so_nguoi_lap(ra)))
     moi, thua = _danh_so_lai("\n".join(_danh_so_bang(ra)))
     moi = _danh_so_hinh(moi)
     if G7.mat_na_g7(Path(out_dir), study)["quy_tac"]["trang_thai"] == G7.CON.CO:
@@ -1033,6 +1069,7 @@ def so_mat(van: str, sach: str) -> List[str]:
     lay = "\n".join("\n".join(_giu(ds))
                     for h, ds in _tach_phan(van) if h.startswith(("## TÓM TẮT", "## III.", "## V."))
                     for ds in [[h, *ds]])
+    lay = re.sub(rf"{_TEN_CHUAN} mục {_SO_MUC}", "", lay)  # số mục của bảng kiểm không phải số liệu của bài
     con, goc = _tap_so(sach), lay.split("\n")
     mat = {x for d, t in zip(goc, _tron_so(_p_cua_ban_nop(goc))) for x, y in _cap_so(d, t)
            if x not in con and y not in con}
