@@ -37,6 +37,10 @@ def _khoi(ma: str) -> dict:
     k.update({khoa: f"{nhan}: {NOI_DUNG}" for khoa, nhan in bt["muc"]})
     if bt.get("so_diem"):
         k.update({"so_diem_truoc": 12, "so_diem_sau": 12})
+    if "so_do_thiet_ke" in {khoa for khoa, _nhan in bt["muc"]}:  # 24/12/2026: sơ đồ thiết kế vẽ từ mốc khai ở G1
+        k[BT.KHOA_MOC_SO_DO] = {"don_vi": "tháng", "moc_0": "ngày cấp thuốc đầu tiên",
+                                "cua_so": [{"nhan": "Khoảng rửa thuốc", "tu": -12, "den": 0},
+                                           {"nhan": "Theo dõi kết cục", "tu": 0, "den": 36}]}
     if bt["co_mau"] == "rieng":
         k["co_mau"] = {"phuong_phap": "phương pháp riêng của thiết kế", "nguon": "PMID 16829207; ICC từ nghiên cứu "
                        "thử", "ket_qua": "12 cụm × 4 bước, lực 82%"}

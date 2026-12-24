@@ -593,14 +593,67 @@ def kiem_do_lon_chu(van: str, bang: List[List[str]]) -> List[str]:
     return ra
 
 
-def ty_so_bang_chinh(study: str, out_dir: Path) -> List[float]:
-    """Các tỷ số của Bảng kết quả chính trong bản diễn giải (vắng tệp/bảng ⇒ []) — G7 dùng để đọc Tóm tắt, Kết luận."""
+#: 24/12/2026 (đọc bài n-của-1) — lời nói kết quả «ổn định», «không phụ thuộc…» ở phân tích độ nhạy phải đúng với số:
+#: hiệu chính −3,29 (−6,14 đến −0,45), bỏ chu kỳ cuối còn −1,65 (−5,11 đến 1,81) mà ô Ý nghĩa viết «ước lượng gộp ổn
+#: định».
+_LOI_VUNG = re.compile(
+    r"(?:ước\s+lượng|kết\s+quả|kết\s+luận|hiệu\s+ứng|thay\s+đổi|tác\s+động)\b[^.;|]{0,50}?\b(?:ổn\s+định|vững|nhất\s+quán"
+    r"|giữ\s+nguyên|không\s+(?:làm\s+)?đổi(?!\s+(?:chiều|hướng))|không\s+phụ\s+thuộc)|không\s+(?:làm\s+)?đổi\s+kết\s+luận"
+    r"|cùng\s+kết\s+luận|liên\s+quan\s+(?:vẫn\s+)?còn\b", re.I)
+#: câu tự nêu ngoại lệ («…, trừ khi bỏ chu kỳ cuối») thì không phải lời nói quá
+_NEU_NGOAI_LE = re.compile(r"\b(?:trừ|ngoại\s+trừ|tuy\s+nhiên|nhưng|riêng|một\s+phần|yếu\s+hơn|không\s+còn"
+                           r"|chưa\s+vững)\b", re.I)
+_NOI_DO_NHAY = re.compile(r"độ\s+nhạy|nhạy\s+cảm|định\s+nghĩa\s+thay\s+thế", re.I)
+
+
+def do_nhay_khac_ket_luan(study: str, out_dir: Path) -> List[dict]:
+    """Phân tích độ nhạy có khoảng tin cậy khác phía với phân tích chính, từ ĐÚNG phép đối chiếu mà bản thảo dùng
+    (`so_sanh_phan_nhom.doi_chieu_do_nhay` trên chỉ mục G6; bài so theo giới hạn không kém hơn, tương đương ⇒ [])."""
+    import run_g7_auto as G7  # noqa: PLC0415 — cùng một nguồn với câu «Đối chiếu với phân tích chính» của bản thảo
+
+    return G7._doi_chieu_do_nhay_g7(Path(out_dir), study).get("khac") or []
+
+
+def _la_loi_vung(cau: str) -> bool:
+    return bool(_LOI_VUNG.search(cau)) and not _NEU_NGOAI_LE.search(cau)
+
+
+def loi_vung_viet_sai(van: str, khac: Sequence[dict]) -> List[str]:
+    """Câu nói kết quả vững ở phân tích độ nhạy trong khi có phân tích đổi kết luận (`do_nhay_khac_ket_luan`)."""
+    ma = ", ".join(dict.fromkeys(str(x["id"]) for x in khac))
+    return [f"«{' '.join(c.split())[:140]}» trái với số: khoảng tin cậy khác phía với phân tích chính ở {ma}"
+            for c in (re.split(r"(?<=[.;])\s+|\n", van) if khac else []) if _NOI_DO_NHAY.search(c) and _la_loi_vung(c)]
+
+
+def kiem_loi_vung(van: str, bang: List[List[str]], khac: Sequence[dict]) -> List[str]:
+    """Ô Ý nghĩa của từng phân tích độ nhạy và lời văn ngoài bảng không được nói «vững», «ổn định» khi số đã đổi. Dòng
+    của bảng ghép với phân tích theo cột Nguồn kết quả và trị số ước lượng (một tệp có thể có hai cặp so sánh)."""
+    ra = []
+    vi = {c: bang[0].index(c) for c in COT_BANG_CHINH} if bang and all(c in bang[0] for c in COT_BANG_CHINH) else {}
+    for k, h in enumerate(bang[1:] if vi else [], 1):
+        if len(h) != len(bang[0]) or not _la_loi_vung(h[vi["Ý nghĩa lâm sàng"]]):
+            continue
+        o = h[vi["Ước lượng điểm"]]
+        so = _so(o)
+        if any(f"G6_{x['id']}_" in h[vi["Nguồn kết quả"]] and so is not None
+               and _bang_co(so, _so_le(o), [x["do_nhay"]["uoc_luong"]]) for x in khac):
+            ra.append(f"Bảng kết quả chính, dòng {k} («{h[vi['Kết cục']][:50]}»): nói kết quả vững nhưng khoảng tin "
+                      f"cậy khác phía với phân tích chính — «{h[vi['Ý nghĩa lâm sàng']][:110]}»")
+    return ra + loi_vung_viet_sai("\n".join(d for d in van.splitlines() if not d.lstrip().startswith("|")), khac)
+
+
+def bang_ket_qua_chinh(study: str, out_dir: Path) -> List[List[str]]:
+    """Bảng kết quả chính của bản diễn giải; vắng tệp hoặc vắng bảng ⇒ []."""
     try:
         van = duong_dan(study, out_dir).read_text(encoding="utf-8")
     except (OSError, UnicodeDecodeError):
         return []
-    bang = next((h for _d, _c, h in cac_bang(van) if all(c in h[0] for c in COT_BANG_CHINH)), [])
-    return [t for _k, t, _o in _dong_ty_so(bang)]
+    return next((h for _d, _c, h in cac_bang(van) if all(c in h[0] for c in COT_BANG_CHINH)), [])
+
+
+def ty_so_bang_chinh(study: str, out_dir: Path) -> List[float]:
+    """Các tỷ số của Bảng kết quả chính trong bản diễn giải (vắng tệp/bảng ⇒ []) — G7 dùng để đọc Tóm tắt, Kết luận."""
+    return [t for _k, t, _o in _dong_ty_so(bang_ket_qua_chinh(study, out_dir))]
 
 
 def _kiem_bang_chinh(out_dir: Path, bang: List[List[str]], ra: List[str]) -> None:
@@ -718,6 +771,7 @@ def kiem(study: str, out_dir: Path, ma_thiet_ke: Optional[str] = None) -> List[s
     else:
         _kiem_bang_chinh(out_dir, bang_chinh[0], ra)
         ra += kiem_do_lon_chu(van, bang_chinh[0])
+        ra += kiem_loi_vung(van, bang_chinh[0], do_nhay_khac_ket_luan(study, out_dir))
         # 23/12/2026: thử nghiệm giả lập chốt gán đa trị (1,46) mà bảng diễn giải, Tóm tắt và Bàn luận nêu ước lượng
         # ca đầy đủ (1,42) như kết quả chính — mọi cổng vẫn xanh
         ul = uoc_luong_gan_da_tri(study, out_dir)

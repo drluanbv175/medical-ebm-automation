@@ -133,7 +133,7 @@
    "ma": "QI-G7-NOI-KHOI",
    "chot": "[Cải tiến chất lượng] Bản thảo G7 nối khối biến thể kế thừa vào khối chuẩn báo cáo",
    "tep": "tools/run_g7_auto.py",
-   "cu": "    for k, v in _khoi_bien_the_ke_thua_g7(meta, design_code).items():\n",
+   "cu": "    for k, v in _khoi_bien_the_ke_thua_g7(meta, design_code, out_dir).items():\n",
    "moi": "    for k, v in {}.items():\n",
    "test": "tests/test_bien_the_cai_tien_chat_luong_20261216.py"
   },

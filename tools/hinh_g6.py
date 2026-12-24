@@ -1172,6 +1172,32 @@ def _so_do_luong(study: str, d: Path, thu_muc: Path, chi_muc: Optional[Dict[str,
         ket.append({**goc, "trang_thai": "LOI", "ly_do": f"{p.name}: {type(e).__name__}: {str(e)[:300]}"})
 
 
+def _so_do_thiet_ke(d: Path, thu_muc: Path, ket: List[Dict[str, Any]], ngon_ngu: str) -> None:
+    """Sơ đồ thiết kế theo trục thời gian khi biến thể đòi (RECORD-PE 2018 mục 4.b) hoặc đề tài đã khai mốc ở G1."""
+    import bien_the_thiet_ke as BT  # noqa: PLC0415
+    import bieu_do_bao_cao as BB  # noqa: PLC0415
+
+    try:
+        meta = json.loads((Path(d) / "study_meta.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return
+    meta = meta if isinstance(meta, dict) else {}
+    goc = {"id": "G1", "loai": "so-do-thiet-ke"}
+    loi, moc = BT.loi_moc_so_do(meta), BT.moc_so_do(meta)
+    if loi:
+        ket.append({**goc, "trang_thai": "CHUA_DU_SO", "ly_do": "; ".join(loi)[:300]})
+        return
+    if not moc:
+        return
+    try:
+        BB.ve_so_do_thiet_ke(moc, thu_muc / "g6-so-do-thiet-ke", ngon_ngu)
+        ten = [str(c["nhan"]).strip() for c in moc["cua_so"]]
+        ket.append({**goc, "tep": f"{THU_MUC}/g6-so-do-thiet-ke.png", "trang_thai": "DA_VE",
+                    "mo_ta": "Sơ đồ thiết kế: " + "; ".join(x[:1].lower() + x[1:] for x in ten)})
+    except Exception as e:  # noqa: BLE001 — một hình lỗi không làm hỏng các hình khác
+        ket.append({**goc, "trang_thai": "LOI", "ly_do": f"{type(e).__name__}: {str(e)[:300]}"})
+
+
 def _thiet_ke_hinh_bien_the(d: Path) -> Optional[str]:
     """Danh mục hình riêng của biến thể thiết kế đề tài khai (`bien_the_thiet_ke.thiet_ke_hinh`); None ⇒ mã chuỗi."""
     import bien_the_thiet_ke as BT  # noqa: PLC0415
@@ -1280,6 +1306,7 @@ def sinh(study: str, d: Path, phan_tich: Sequence[Dict[str, Any]], chi_muc: Opti
     # báo «thiếu bắt buộc: forest_uoc_luong» và bỏ qua hình chuỗi thời gian đã vẽ
     tk = _thiet_ke_hinh_bien_the(Path(d)) or VB.BI_DANH.get(thiet_ke or "", thiet_ke or "")
     _so_do_luong(study, Path(d), thu_muc, chi_muc, tk, ket, ngon_ngu, nap)
+    _so_do_thiet_ke(Path(d), thu_muc, ket, ngon_ngu)
     kiem = VB.kiem_thu_muc(thu_muc, tk, ngon_ngu) if tk in VB.DANH_MUC else {
         "thiet_ke": thiet_ke, "ghi_chu": "thiết kế chưa có trong danh mục hình — bỏ qua kiểm"}
     kq = {"study": study, "ngon_ngu": ngon_ngu, "hinh": ket,

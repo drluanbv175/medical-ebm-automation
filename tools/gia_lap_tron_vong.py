@@ -3866,6 +3866,7 @@ class TronVong:
             self.du_lieu["g6_5"] = {"bo_qua": "hồ sơ chưa có bản diễn giải cho thiết kế này"}
             return
         import dien_giai_ket_qua as DG  # noqa: PLC0415
+        import so_sanh_phan_nhom as SPN  # noqa: PLC0415
 
         hang = []
         gt = self._gia_tri_ket_qua()
@@ -3880,11 +3881,20 @@ class TronVong:
                          "lay": f"ty_le:{ty['cot']}", "gate": f"G6_{pid}",
                          "y_nghia": "Mô tả theo điều kiện, không kiểm định — cân nhắc cùng lợi ích"}
                         for pid, ten, ty in self._ton_hai_ty_le_g6()]
+        khac = DG.do_nhay_khac_ket_luan(self.study, self.out)
         for r in bang_dg:
             u = self._uoc_luong(r["lay"], r["gate"])
             if not u:
                 self.du_lieu.setdefault("g6_5_thieu", []).append(f"{r['gate']}:{r['lay']}")
                 continue
+            # 24/12/2026: lời mẫu viết sẵn trước khi có số («ước lượng ổn định») sai khi độ nhạy đổi kết luận ⇒ nghiên
+            # cứu viên giả lập đọc số thật rồi mới viết; ước lượng thô thì lời mẫu nói về nhiễu, giữ nguyên
+            x = next((x for x in khac if f"G6_{x['id']}" == r["gate"]
+                      and abs(x["do_nhay"]["uoc_luong"] - u["uoc"]) < 0.5 * 10 ** -u["so_le"]), None)
+            if x and "thô" not in r["thuoc_do"] and "không hiệu chỉnh" not in r["ket_cuc"]:
+                doi = "nay chứa" if SPN._phia(x["do_nhay"]) == 0 else "không còn chứa"
+                r = {**r, "y_nghia": f"Khoảng tin cậy {doi} giá trị không khác biệt, khác với phân tích chính: kết quả "
+                                     "chính chưa vững ở điểm này"}
             p = u["p"]
             p_txt = "—" if p is None else ("< 0,001" if p < 0.001 else self._so_vn(p, 3))
             # 16/12/2026 (báo cáo ca): thước đo mô tả không có KTC ⇒ ô «—» (bản diễn giải chỉ nhận «—» ở biến thể
@@ -3980,6 +3990,14 @@ class TronVong:
                 "Khoảng tin cậy của AUC chứa 0,5 nên chưa loại trừ được khả năng FIB-4 không phân biệt tốt hơn đoán "
                 "ngẫu nhiên trong mẫu này." if ngau_nhien else
                 f"Khoảng tin cậy của AUC nằm trên 0,5, khả năng phân biệt ở mức {muc}.")
+        # bài n-của-1 từng viết sẵn «căn cứ chọn giờ uống cho chính người đó» trong khi 31/33 người có KTC chứa 0
+        pl = dt.get("phan_loai") if tom.get("loai_dac_thu") == "n_cua_1" else None
+        if isinstance(pl, dict):
+            ro, tong = pl.get("duoi_0", 0) + pl.get("tren_0", 0), sum(pl.values())
+            gt["n1_cau_ca_nhan"] = (
+                f"{ro} trong {tong} người có KTC của hiệu riêng không chứa 0"
+                + (", nên với phần lớn người tham gia, số liệu của riêng họ chưa đủ để chọn giờ uống." if 2 * ro < tong
+                   else "; ở những người này, kết quả riêng giúp cân nhắc giờ uống cho chính họ."))
         # mức giảm và lời so hai mô hình gộp cũng theo số: RR 0,75 từng bị kể là «giảm một phần ba», I² 5,5% bị kể là
         # «không có không đồng nhất»
         gop = self._uoc_luong("rr_gop", "G6")

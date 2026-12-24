@@ -2794,6 +2794,44 @@ BI_DANH.update({"factorial_rct": "factorial_rct", "factorial": "factorial_rct", 
 _KHUON_O_TRONG = re.compile(r"\[\s*C[ẦA]N|\[TBD\]|<\s*C[ẦA]N", re.IGNORECASE)
 
 
+#: 24/12/2026: RECORD-PE 2018 mục 4.b đòi HÌNH minh hoạ thiết kế (khoảng rửa thuốc, mốc 0, cửa sổ đo hiệp biến, cửa sổ
+#: phơi nhiễm, theo dõi). Trước đó bản thảo chỉ có câu «hình 2 là sơ đồ thiết kế» mà Hình 2 là sơ đồ luồng. Các mốc khai
+#: ở khoá này của khối biến thể: {"don_vi": "tháng", "moc_0": "ngày cấp thuốc đầu tiên",
+#: "cua_so": [{"nhan": "Khoảng rửa thuốc", "tu": -12, "den": 0}, …]}; G6 vẽ hình, G7 nhúng và ghi đúng số hình.
+KHOA_MOC_SO_DO = "moc_so_do_thiet_ke"
+
+
+def _la_so(v: Any) -> bool:
+    return isinstance(v, (int, float)) and not isinstance(v, bool)
+
+
+def loi_moc_so_do(meta: Optional[Mapping[str, Any]]) -> List[str]:
+    """Lỗi của các mốc vẽ sơ đồ thiết kế (rỗng = vẽ được, hoặc biến thể không đòi và đề tài không khai)."""
+    moc = khoi(meta).get(KHOA_MOC_SO_DO)
+    if not moc:
+        can = "so_do_thiet_ke" in dict(tra(meta).get("muc", ()))
+        return [f"thiếu «{KHOA_MOC_SO_DO}» — các mốc thời gian để vẽ sơ đồ thiết kế (RECORD-PE 4.b)"] if can else []
+    if not isinstance(moc, Mapping):
+        return [f"«{KHOA_MOC_SO_DO}» phải là khối gồm don_vi, moc_0 và cua_so"]
+    loi = [f"«{KHOA_MOC_SO_DO}» thiếu «{x}»" for x in ("don_vi", "moc_0") if not _co(moc.get(x))]
+    cua = moc.get("cua_so")
+    if not isinstance(cua, list) or len(cua) < 2:
+        return [*loi, f"«{KHOA_MOC_SO_DO}.cua_so» cần ít nhất hai cửa sổ thời gian"]
+    for i, c in enumerate(cua, 1):
+        c = c if isinstance(c, Mapping) else {}
+        if not (_co(c.get("nhan")) and _la_so(c.get("tu")) and _la_so(c.get("den")) and c["tu"] < c["den"]):
+            loi.append(f"«{KHOA_MOC_SO_DO}.cua_so» dòng {i} cần nhan, tu, den là số và tu nhỏ hơn den")
+    if not loi and not min(c["tu"] for c in cua) <= 0 <= max(c["den"] for c in cua):
+        loi.append(f"«{KHOA_MOC_SO_DO}.cua_so»: mốc 0 nằm ngoài mọi cửa sổ")
+    return loi
+
+
+def moc_so_do(meta: Optional[Mapping[str, Any]]) -> Dict[str, Any]:
+    """Các mốc vẽ sơ đồ thiết kế đã qua kiểm; {} khi đề tài không khai hoặc khai lỗi."""
+    moc = khoi(meta).get(KHOA_MOC_SO_DO)
+    return dict(moc) if moc and not loi_moc_so_do(meta) else {}
+
+
 def _co(v: Any) -> bool:
     s = str(v or "").strip()
     return bool(s) and not _KHUON_O_TRONG.search(s)
@@ -3008,6 +3046,7 @@ def kiem(meta: Optional[Mapping[str, Any]], ma_chuoi: Optional[str] = None) -> L
     for khoa, nhan in (_LY_DO,) + tuple(bt["muc"]):
         if not _co(k.get(khoa)):
             loi.append(f"thiếu «{khoa}» — {nhan}")
+    loi += loi_moc_so_do(meta)
     if bt.get("so_diem"):
         for khoa in ("so_diem_truoc", "so_diem_sau"):
             v = k.get(khoa)

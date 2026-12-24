@@ -45,6 +45,7 @@ for _luong in (sys.stdout, sys.stderr):
 # (loại trong JSON, công cụ, lệnh con, mô tả ngắn)
 HINH: Dict[str, tuple] = {
     "so_do_luong": ("bieu_do_bao_cao.py", "so-do-luong", "sơ đồ chọn đối tượng có số (tự kiểm số học)"),
+    "so_do_thiet_ke": ("bieu_do_bao_cao.py", "so-do-thiet-ke", "sơ đồ thiết kế theo trục thời gian (RECORD-PE 4.b)"),
     "forest": ("bieu_do_gop.py", "forest", "forest plot gộp (khoảng dự báo, I²)"),
     "pheu": ("bieu_do_gop.py", "pheu", "funnel + Egger + trim-and-fill"),
     "bo_tung_nc": ("bieu_do_gop.py", "bo-tung-nc", "phân tích bỏ từng nghiên cứu"),
@@ -241,7 +242,8 @@ DANH_MUC: Dict[str, Dict[str, Any]] = {
     "diem_xu_huong": {"chuan": _STROBE_LUONG + " · IPTW: cân bằng hiệp biến trước/sau trọng số và phân bố điểm xu "
                                               "hướng theo nhóm (Austin & Stuart 2015, PMID 26238958)",
                       "bat_buoc": ["so_do_luong", "can_bang", "forest_uoc_luong"], "khuyen_nghi": ["phan_bo", "thieu"],
-                      "khi_phu_hop": {"nhom_nho": "có phân tích nhóm nhỏ định trước"}},
+                      "khi_phu_hop": {"nhom_nho": "có phân tích nhóm nhỏ định trước",
+                                      "so_do_thiet_ke": "dược dịch tễ học trên dữ liệu thường quy (RECORD-PE 4.b)"}},
     # 06/12/2026 (G6 phương án b — M4 nhị thức âm, biến thể count_outcome của `bien_the_thiet_ke`): kết cục đếm phải
     # cho thấy PHÂN BỐ số biến cố mỗi người theo nhóm — số người không có biến cố và đuôi phải quá phân tán là căn cứ
     # chọn nhị thức âm thay Poisson (Gardner 1995, PMID 7501743); forest IRR thô/hiệu chỉnh chỉ khuyến nghị như mã chuỗi

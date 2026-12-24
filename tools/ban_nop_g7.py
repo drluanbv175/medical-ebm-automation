@@ -41,7 +41,7 @@ from contextlib import contextmanager
 from datetime import datetime
 from decimal import ROUND_DOWN, ROUND_HALF_UP, Decimal
 from pathlib import Path
-from typing import Any, Dict, Iterator, List, Mapping, Optional, Tuple
+from typing import Any, Dict, Iterator, List, Mapping, Optional, Sequence, Tuple
 
 for _s in (sys.stdout, sys.stderr):
     try:
@@ -1045,7 +1045,8 @@ def _rut_ket_qua(dong: List[str], bang: List[str], dinh_tinh: bool = False,
                 if i > 1 and x.strip() and not x.startswith(("**Hình", "*")):
                     duoi, hinh[-1] = hinh[-1][i:], hinh[-1][:i]
                     break
-            uu_tien = sorted(range(len(hinh)), key=lambda i: (0 if "luồng" in hinh[i][0].casefold() else 1, i))
+            uu_tien = sorted(range(len(hinh)), key=lambda i: (0 if "luồng" in hinh[i][0].casefold()
+                                                              or ". Sơ đồ thiết kế" in hinh[i][0] else 1, i))
             giu = set(uu_tien[:SO_HINH_CHINH])
             chinh += k[:vi_tri[0]] + [x for i, h in enumerate(hinh) if i in giu for x in h] + duoi
             phu += [x for i, h in enumerate(hinh) if i not in giu for x in h]
@@ -1164,7 +1165,30 @@ def ban_sach(van: str, out_dir: Path, study: str) -> Tuple[str, List[str]]:
     # 24/12/2026: lời người viết trả lời ô chờ vào SAU bước hạ chữ hoa của bộ sinh («— CHƯA chứng minh được…»)
     moi = _HOA_NHAN_MANH.sub(_ha_nhan_manh, G7.ha_chu_nhan_manh_g7(moi))
     moi = re.sub(r"\n{3,}", "\n\n", _CO_CHE_BO.sub("", _gop_trich_dan(moi))).strip() + "\n"
+    moi = _cham_cuoi_doan(moi)
     return _dau_tru(moi), thua
+
+
+#: đoạn văn (không phải bảng, tiêu đề, danh sách, dòng hình, tên bảng hay dòng chỉ có chữ đậm) hết bằng chữ, số, ngoặc
+_DOAN_THIEU_CHAM = re.compile(
+    r"^(?!\s*(?:[|#>!]|[-*•]\s|\d+\.\s|\*{1,2}(?:Bảng|Hình|Biểu đồ|Từ khoá|Tác giả)\b"
+    r"|\*\*[^*]+\*\*(?:\s*\([^()]*\))?\s*$))"
+    r"(?P<d>.{39,}[\w)»%])(?P<s>[ \t]*)$")
+#: phần không viết thành câu: khối tác giả, danh mục tài liệu, bảng kiểm ở phụ lục
+_PHAN_KHONG_CAU = ("## TÁC GIẢ", "## TÀI LIỆU", "## PHỤ LỤC", "## CHÚ THÍCH", "## DANH MỤC")
+
+
+def _cham_cuoi_doan(van: str) -> str:
+    """Mỗi đoạn văn của bản nộp hết bằng dấu chấm (24/12/2026): giá trị khai một dòng («Tiêu chí nhận: Tuổi ≥ 60 …»,
+    «… không đánh giá cơ chế») vào bài mà không có dấu câu, đọc như câu bỏ dở. Dòng vai trò đóng góp (CRediT) giữ
+    nguyên vì là danh sách tên vai trò."""
+    ra: List[str] = []
+    phan = ""
+    for d in van.split("\n"):
+        phan = d if d.startswith("## ") else phan
+        m = None if phan.startswith(_PHAN_KHONG_CAU) or ": Conceptualization" in d else _DOAN_THIEU_CHAM.match(d)
+        ra.append(f"{m['d']}.{m['s']}" if m else d)
+    return "\n".join(ra)
 
 
 #: gạch nối đứng làm dấu trừ của một con số; gạch trong mã, khoảng trang, đường dẫn thì có chữ hoặc số đứng trước
@@ -1306,15 +1330,27 @@ _CHU_CUA_HE = re.compile(r"(?<![\w./-])G(?:10|[0-9])(?![\w%])|(?<![\w./-])G\d+_\
                          r"\btệp kiểm chéo\b")
 
 
-def chu_cua_he_con_lai(sach: str) -> List[str]:
+def _ma_phan_tich(out_dir: Path) -> List[str]:
+    """Mã phân tích của đặc tả G6 (`DN_theo_de_cuong`…): tên trong máy, người đọc bài không hiểu."""
+    try:
+        cm = json.loads((Path(out_dir) / "G6_SAP_ket_qua.json").read_text(encoding="utf-8"))
+        return [str(x["id"]) for x in cm.get("phan_tich") or [] if isinstance(x, dict) and "_" in str(x.get("id"))]
+    except (OSError, ValueError, AttributeError):
+        return []
+
+
+def chu_cua_he_con_lai(sach: str, ma: Sequence[str] = ()) -> List[str]:
     """Dòng của bản sạch còn chữ nội bộ của hệ, trừ danh mục tài liệu (23/12/2026: bản nộp của thử nghiệm cụm còn «G6
     hiệu chỉnh cụm… (SE sandwich theo cụm)» ở chín chỗ mà không ai báo). 24/12/2026: soi cả phụ lục bảng kiểm, vì phụ
-    lục gửi kèm bài — 28 bài còn «K18»; đường dẫn tệp hình không phải chữ người đọc thấy."""
+    lục gửi kèm bài — 28 bài còn «K18»; đường dẫn tệp hình không phải chữ người đọc thấy. `ma` = mã phân tích của G6
+    (bài n-của-1 in «phân tích độ nhạy định trước DN_theo_de_cuong»)."""
+    bt_ma = re.compile(r"(?<!\w)(?:" + "|".join(map(re.escape, ma)) + r")(?!\w)") if ma else None
     ra, bo = [], False
     for d in sach.splitlines():
         if d.startswith("## "):
             bo = d.startswith(TIEU_DE_TLTK)
-        if not bo and _CHU_CUA_HE.search(re.sub(r"\]\([^()\s]+\)", "]", d)):
+        chu = re.sub(r"\]\([^()\s]+\)", "]", d)
+        if not bo and (_CHU_CUA_HE.search(chu) or bt_ma and bt_ma.search(chu)):
             ra.append(d.strip())
     return ra
 
@@ -1323,7 +1359,8 @@ def chu_cua_he_ban_nop(out_dir: Path, study: str) -> Optional[List[str]]:
     """Chữ nội bộ còn trong bản sạch dựng từ bản thảo hiện tại; None khi chưa có bản thảo hoặc dựng không được."""
     p = Path(out_dir) / f"G7_A8_MANUSCRIPT_{study}.md"
     try:
-        return chu_cua_he_con_lai(ban_sach(p.read_text(encoding="utf-8"), Path(out_dir), study)[0])
+        sach = ban_sach(p.read_text(encoding="utf-8"), Path(out_dir), study)[0]
+        return chu_cua_he_con_lai(sach, _ma_phan_tich(out_dir))
     except (OSError, ValueError, KeyError, TypeError):
         return None
 

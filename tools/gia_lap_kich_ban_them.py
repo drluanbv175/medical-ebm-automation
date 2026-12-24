@@ -1341,7 +1341,7 @@ _TAC_GIA_G7: Dict[str, Any] = {
                "bệnh viện",
     "author_contributions": "Tác giả 1: ý tưởng, thiết kế, thu thập dữ liệu, viết bản thảo; Tác giả 2: kế hoạch phân "
                             "tích, phân tích số liệu, duyệt bản thảo (CRediT)",
-    "coi_declared": "Các tác giả không có xung đột lợi ích liên quan đề tài",
+    "coi_declared": "Các tác giả không có xung đột lợi ích liên quan đến nghiên cứu này",
     "funding_declared": "Không có tài trợ bên ngoài",
     # 22/11/2026 (chiều, K18 CONSORT 4 / TRIPOD+AI 18e–18f): tuyên bố của tác giả nêu CÁCH truy cập mã và từ điển dữ
     # liệu (bản cũ «kịch bản phân tích kèm gói phát hành» không nói người đọc lấy bằng cách nào); phiếu G9 chép đúng
@@ -1388,7 +1388,7 @@ _TRA_LOI_G7_THUAN_TAP: List[Tuple[str, str]] = [
     (r"tac gia lien lac", "BS. Nguyễn Văn A — liên hệ qua đơn vị chủ trì"),
     (r"ho ten", "BS. Nguyễn Văn A · ThS. Trần Thị B (thống kê viên)"),
     (r"don vi thu 2", "Không có"),
-    (r"icmje form|xem tai lieu 8", "Các tác giả không có xung đột lợi ích liên quan đề tài"),
+    (r"icmje form|xem tai lieu 8", "Các tác giả không có xung đột lợi ích liên quan đến nghiên cứu này"),
 ]
 
 

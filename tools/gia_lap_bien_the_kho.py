@@ -36,12 +36,22 @@ def _dong(ket_cuc: str, thuoc_do: str, lay: str, gate: str, y_nghia: str) -> Dic
     return {"ket_cuc": ket_cuc, "thuoc_do": thuoc_do, "lay": lay, "gate": gate, "y_nghia": y_nghia}
 
 
+#: Hai dòng sai lệch của thiết kế người dùng mới (dược dịch tễ, mô phỏng thử nghiệm đích). 24/12/2026: hai kịch bản chép
+#: dòng của thuần tập gốc nên bài định nghĩa phơi nhiễm hai cách trái nhau: thuốc của lần cấp đầu tiên ở Phương pháp,
+#: «ít nhất 80% số ngày có thuốc trong 12 tháng» ở bảng sai lệch và phần Điểm mạnh.
+_NGUOI_DUNG_MOI = {
+    "ten_nhieu": "Nhiễu do chỉ định: người được khởi trị thuốc ức chế bơm proton có nhiều bệnh kèm hơn",
+    "phoi_nhiem": ("Xếp nhóm theo thuốc của lần cấp đầu tiên tại mốc 0, sau 12 tháng không có đơn thuốc giảm tiết "
+                   "acid; không xếp lại nhóm theo thuốc dùng về sau")}
+
+
 def _sai_lech(g1: Dict[str, Any], **bien_phap: str) -> List[Dict[str, str]]:
     """Bảng sai lệch của thuần tập gốc với biện pháp của CHÍNH phân tích này ở dòng nhiễu (`nhieu`) và dòng mất theo
     dõi (`mat`). 24/12/2026 (SL-10): bảy kịch bản chép nguyên bảng gốc nên hứa gán đa trị và hai độ nhạy mà SAP không
     có; bài báo in lại lời hứa ấy ở phần Điểm mạnh."""
-    cho = {"nhieu": 0, "mat": 3}
-    return [{**d, **{"bien_phap": v for k, v in bien_phap.items() if cho[k] == i}}
+    cho = {"nhieu": (0, "bien_phap"), "ten_nhieu": (0, "sai_lech"), "phoi_nhiem": (1, "bien_phap"),
+           "mat": (3, "bien_phap")}
+    return [{**d, **{cho[k][1]: v for k, v in bien_phap.items() if cho[k][0] == i}}
             for i, d in enumerate(g1["bias_controls"])]
 
 
@@ -4487,7 +4497,7 @@ def _mo_phong_tn_dich(dx: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str,
                                "Có ≥ 2 lần khám ngoại trú trong 12 tháng trước mốc 0",
                                "Không có đơn thuốc ức chế bơm proton trong 12 tháng trước mốc 0 (người mới khởi trị)"],
         # bỏ «Theo dõi < 6 tháng» của thuần tập gốc: loại theo thông tin SAU mốc 0 là sai lệch chọn (TARGET 7d)
-        "bias_controls": _sai_lech(g1, mat=(
+        "bias_controls": _sai_lech(g1, **_NGUOI_DUNG_MOI, mat=(
             "Không loại ai theo thời gian theo dõi; báo số người thiếu kết cục theo từng chiến lược và so đặc điểm nền "
             "của họ với người còn lại")),
         "exclusion_criteria": ["Gãy xương trong 12 tháng trước mốc 0", "Ung thư di căn xương hoặc đa u tuỷy"],
@@ -4651,11 +4661,11 @@ def _duoc_dich_te_rwd(dx: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str,
         "1", "Khởi trị thuốc ức chế bơm proton (so với khởi trị thuốc kháng H2) tại mốc 0", "phoi_nhiem",
         "ppi_dai_han", "nhi_phan", "PN1", "Đơn cấp mã ATC A02BC (PPI) hoặc A02BA (kháng H2) tại lần cấp mốc 0", "§4"))
     bs["ma_tran"] = _thay_ma_tran(bs["ma_tran"], "so_thang_ppi", (
-        "1", "Số tháng có thuốc khởi trị tính từ mốc 0 (mô tả thời gian dùng)", "mo_ta", "so_thang_ppi", "lien_tuc",
+        "1", "Số tháng được cấp PPI sau mốc 0 (mô tả)", "mo_ta", "so_thang_ppi", "lien_tuc",
         "PN2", "Đơn thuốc cấp phát", "Đặc điểm nền (Bảng 1)"))
     bs["bo_bien"] = [(b[0], b[1], "Khởi trị PPI so với khởi trị thuốc kháng H2 tại mốc 0 (PHƠI NHIỄM)", *b[3:])
                      if b[0] == "ppi_dai_han"
-                     else (b[0], b[1], "Số tháng có thuốc khởi trị tính từ mốc 0 (mô tả)", *b[3:])
+                     else (b[0], b[1], "Số tháng được cấp PPI sau mốc 0 (mô tả)", *b[3:])
                      if b[0] == "so_thang_ppi" else b for b in bs["bo_bien"]]
     g0, g1 = tt["pi"]["G0"], tt["pi"]["G1"]
     g0.update({"intervention": "Khởi trị thuốc ức chế bơm proton (người dùng mới)",
@@ -4683,7 +4693,7 @@ def _duoc_dich_te_rwd(dx: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str,
                                "tiết acid nào trong 12 tháng trước mốc 0 (người dùng mới)"],
         "exclusion_criteria": ["Gãy xương trong 12 tháng trước mốc 0", "Ung thư di căn xương hoặc đa u tuỷy",
                                "Được cấp cả hai nhóm thuốc trong cùng ngày mốc 0"],
-        "bias_controls": _sai_lech(g1, mat=(
+        "bias_controls": _sai_lech(g1, **_NGUOI_DUNG_MOI, mat=(
             "Không loại ai theo thời gian theo dõi; báo số người thiếu kết cục theo từng nhóm thuốc và so đặc điểm nền "
             "của họ với người còn lại")),
         "intervention_or_exposure": ("Khởi trị thuốc ức chế bơm proton: lần cấp đầu tiên mã ATC A02BC trên hệ thống "
@@ -4712,9 +4722,12 @@ def _duoc_dich_te_rwd(dx: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str,
         "thiet_ke_duoc_dich_te": ("Thuần tập hồi cứu người dùng mới – so sánh hoạt chất: người mới dùng thuốc ức chế "
                                   "bơm proton so với người mới dùng thuốc kháng thụ thể H2, đều có khoảng rửa thuốc "
                                   "12 tháng; đề tài chỉ dùng một thiết kế này"),
-        "so_do_thiet_ke": ("Hình 2 là sơ đồ thiết kế, minh hoạ khoảng rửa thuốc 12 tháng trước mốc 0, cửa sổ đo hiệp "
-                           "biến 12 tháng trước mốc 0, mốc 0 là ngày cấp thuốc đầu tiên, cửa sổ phơi nhiễm từ mốc 0, "
-                           "không dùng độ trễ, giai đoạn theo dõi 3 năm"),
+        "so_do_thiet_ke": ("Mốc 0 của sơ đồ thiết kế là ngày cấp thuốc đầu tiên; khoảng rửa thuốc và cửa sổ đo hiệp "
+                           "biến là 12 tháng trước mốc 0; cửa sổ phơi nhiễm bắt đầu từ mốc 0, không dùng độ trễ; theo "
+                           "dõi 3 năm"),
+        "moc_so_do_thiet_ke": {"don_vi": "tháng", "moc_0": "ngày cấp thuốc đầu tiên", "cua_so": [
+            {"nhan": "Khoảng rửa thuốc", "tu": -12, "den": 0}, {"nhan": "Cửa sổ đo hiệp biến", "tu": -12, "den": 0},
+            {"nhan": "Cửa sổ phơi nhiễm", "tu": 0, "den": 36}, {"nhan": "Theo dõi kết cục", "tu": 0, "den": 36}]},
         "tieu_chuan_vao_nghien_cuu": ("Áp dụng lần lượt theo thứ tự: (1) có lần cấp thuốc ức chế bơm proton hoặc thuốc "
                                       "kháng H2 trong giai đoạn 2020–2022; (2) tuổi ≥ 60 tại lần cấp đó; (3) không có "
                                       "đơn thuốc giảm tiết acid nào trong 12 tháng trước; (4) có ≥ 2 lần khám trong 12 "
@@ -9563,14 +9576,13 @@ def _n_cua_1(rct: Dict[str, Any], vi: Callable[[str], str], tt: str) -> Dict[str
                  _dong("Độ nhạy: chỉ người tuân thủ đề cương", dv, "n1_gop", "G6_DN_theo_de_cuong",
                        "Cùng phép tính trên người tuân thủ đề cương ở mọi giai đoạn"),
                  _dong("Độ nhạy: chỉ hai chu kỳ đầu", dv, "n1_gop", "G6_DN_hai_chu_ky",
-                       "Ước lượng gộp ổn định khi bớt một chu kỳ — kết luận không phụ thuộc chu kỳ cuối")],
+                       "Cùng phép tính trên hai chu kỳ đầu của mỗi người")],
         "muc_2": ("Hiệu trung bình quần thể của huyết áp tâm trương phòng khám (tối − sáng) là {n1_gop} mmHg (KTC 95% "
                   "{n1_gop_duoi} đến {n1_gop_tren} mmHg; p = {n1_gop_p}), ước lượng bằng gộp loạt thử nghiệm N-of-1 "
                   "trên trung bình từng người. Về ý nghĩa lâm sàng, mức chênh này cần đặt cạnh mốc 5 mmHg tâm trương "
                   "mà phân tích gộp Law 2009 gắn với giảm khoảng 22% biến cố mạch vành và 41% đột quỵ (PMID "
-                  "19454737). Hiệu của từng người (biểu đồ rừng) cho biết ai có KTC nằm hẳn dưới 0 — căn cứ chọn giờ "
-                  "uống cho chính người đó. Hai trục được báo tách riêng: ý nghĩa thống kê không đồng nghĩa với độ "
-                  "lớn lâm sàng."),
+                  "19454737). {n1_cau_ca_nhan} Hai trục được báo tách riêng: ý nghĩa thống kê không đồng nghĩa với "
+                  "độ lớn lâm sàng."),
         "muc_3": ("Tổng quan Cochrane 2024 của Wu và cộng sự gộp 25 thử nghiệm (3.016 người) và có rất ít tin cậy vào "
                   "chứng cứ rằng uống thuốc buổi tối không hơn không kém buổi sáng trong hạ huyết áp 24 giờ (PMID "
                   "38353289). Tổng quan đó cho hiệu trung bình nhóm, còn loạt N-of-1 này cho thêm hiệu của từng người "
@@ -9581,10 +9593,10 @@ def _n_cua_1(rct: Dict[str, Any], vi: Callable[[str], str], tt: str) -> Dict[str
                   "gia nên không loại được sai lệch thực hiện; không có rửa thải riêng nên vẫn còn khả năng hiệu ứng "
                   "mang sang; chỉ 3 chu kỳ nên hiệu của từng người thiếu chính xác (KTC rộng); chỉ đo huyết áp phòng "
                   "khám; kết quả chỉ khái quát cho người dùng một thuốc hạ áp."),
-        "muc_5": ("Hàm ý cho thực hành: giờ uống thuốc là lựa chọn không tốn kém, có thể quyết định theo kết quả của "
-                  "chính người bệnh thay vì theo hiệu trung bình nhóm; chưa đủ để đổi khuyến cáo khi chưa có kết cục "
-                  "tim mạch. Hướng tiếp: loạt N-of-1 nhiều chu kỳ hơn đo huyết áp 24 giờ, ở người dùng nhiều thuốc "
-                  "hạ áp.")}
+        "muc_5": ("Hàm ý cho thực hành: giờ uống thuốc là lựa chọn không tốn kém; kết quả riêng của từng người trong "
+                  "3 chu kỳ chưa đủ chính xác để tự nó quyết định giờ uống, và chưa đủ để đổi khuyến cáo khi chưa có "
+                  "kết cục tim mạch. Hướng tiếp: loạt N-of-1 nhiều chu kỳ hơn đo huyết áp 24 giờ, ở người dùng nhiều "
+                  "thuốc hạ áp.")}
     hs["tra_loi_G7"] = [
         (r"ai thuc hien can thiep", ("Điều dưỡng nghiên cứu (không tham gia đo huyết áp) hướng dẫn khung giờ uống "
                                      "thuốc của từng giai đoạn, phát hộp thuốc và nhật ký giờ uống; tuân thủ đo bằng "
@@ -9923,9 +9935,9 @@ def _sccs(bc: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, Any]:  # no
         _dong("Nhóm nhỏ: nữ", "IRR cửa sổ nguy cơ", "sccs_irr", "G6_NC_nu", "Thăm dò"),
         _dong("Nhóm nhỏ: nam", "IRR cửa sổ nguy cơ", "sccs_irr", "G6_NC_nam", "Thăm dò"),
         _dong("Độ nhạy: tách cửa sổ trước phơi nhiễm", "IRR cửa sổ nguy cơ", "sccs_irr", "G6_DN_truoc",
-              "Gần IRR chính khi thời gian ngay trước phơi nhiễm không lệch tỷ suất đối chứng"),
+              "Tách 30 ngày trước đợt thuốc khỏi thời gian đối chứng, để thời gian này không kéo lệch tỷ suất nền"),
         _dong("Độ nhạy: cửa sổ nguy cơ 14 ngày", "IRR cửa sổ nguy cơ ngày 0–13", "sccs_irr", "G6_DN_ngan",
-              "Cùng chiều khi nguy cơ tập trung ở những tuần đầu dùng thuốc")]
+              "Cửa sổ nguy cơ ngắn hơn nên ít biến cố hơn")]
     dg["muc_2"] = ("Bắt đầu một đợt NSAID đi kèm tỷ suất xuất huyết tiêu hoá trên cao hơn trong 30 ngày đầu so với "
                    "thời gian đối chứng của chính người bệnh (IRR {sccs_irr}; KTC 95% {sccs_irr_duoi}–{sccs_irr_tren}; "
                    "p = {sccs_irr_p}), ước lượng trên {sccs_n} ca với {sccs_bc_nc} biến cố trong cửa sổ nguy cơ và "
@@ -9940,8 +9952,8 @@ def _sccs(bc: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, Any]:  # no
                    "không đổi trong 365 ngày, chưa tách theo khoảng thời gian trong năm; tử vong sau xuất huyết có "
                    "thể rút ngắn giai đoạn quan sát; nhiễu đổi theo thời gian chưa đo (đợt đau cấp, aspirin liều thấp "
                    "tự mua) có thể lệch theo cả hai hướng; một cơ sở, chỉ khái quát cho người từ 60 tuổi.")
-    dg["muc_5"] = ("Hàm ý cho thực hành: cân nhắc kỹ chỉ định và bảo vệ dạ dày ngay từ những ngày đầu của đợt NSAID ở "
-                   "người cao tuổi. Hướng tiếp: chuỗi ca tự đối chứng nhiều cơ sở, tách theo loại NSAID và theo khoảng "
+    dg["muc_5"] = ("Hàm ý cho thực hành: cân nhắc kỹ chỉ định và bảo vệ dạ dày trong đợt dùng NSAID ở người cao "
+                   "tuổi. Hướng tiếp: chuỗi ca tự đối chứng nhiều cơ sở, tách theo loại NSAID và theo khoảng "
                    "thời gian trong năm.")
     hs["dien_giai"] = dg
     tl = dict(hs["tra_loi_G7"])

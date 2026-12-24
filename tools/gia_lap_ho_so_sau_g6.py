@@ -64,7 +64,7 @@ def _tra_loi_g7(*, ket_qua: str, ket_luan: str, ket_cuc_phu: str, du_lieu_thieu:
         (r"tac gia lien lac", "BS. Nguyễn Văn A — liên hệ qua đơn vị chủ trì"),
         (r"ho ten", "BS. Nguyễn Văn A · ThS. Trần Thị B (thống kê viên)"),
         (r"don vi thu 2", "Không có"),
-        (r"icmje form|xem tai lieu 8", "Các tác giả không có xung đột lợi ích liên quan đề tài"),
+        (r"icmje form|xem tai lieu 8", "Các tác giả không có xung đột lợi ích liên quan đến nghiên cứu này"),
     ]
 
 
@@ -300,7 +300,7 @@ def ho_so_sau_g6() -> Dict[str, Dict[str, Any]]:  # noqa: PLR0915 — dữ liệ
             _dong(_GIOI.format(gioi="nữ"), "OR hiệu chỉnh", "or_hieu_chinh", "G6_NC_nu", "Thăm dò"),
             _dong(_GIOI.format(gioi="nam"), "OR hiệu chỉnh", "or_hieu_chinh", "G6_NC_nam", "Thăm dò"),
             _dong("Độ nhạy: loại người dùng chống đông", "OR hiệu chỉnh", "or_hieu_chinh", "G6_DN_khong_chong_dong",
-                  "Liên quan còn khi loại nhóm nguy cơ chảy máu cao"),
+                  "Loại nhóm có nguy cơ chảy máu cao sẵn"),
         ],
         muc=(
             ("Dùng NSAID trong 30 ngày trước đi kèm odds xuất huyết tiêu hoá trên cao hơn có ý nghĩa thống kê (OR "

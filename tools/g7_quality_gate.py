@@ -1322,6 +1322,33 @@ def khai_kiem_cheo_khong_chung(out_dir: Path, text: str) -> List[str]:
     return list(dict.fromkeys(loi))
 
 
+_TEN_HINH = re.compile(r"^(?:!\[|\*\*)Hình (S?\d+)\.\s*(.+?)(?:\]\([^)]*\)|\*\*)\s*$", re.MULTILINE)
+#: «mô hình 1», «loại hình 2» không phải số hình
+_NHAC_HINH = re.compile(r"(?<![Mm]ô )(?<![Ll]oại )(?<![Đđ]iển )(?<![Tt]ình )(?<![Đđ]ịa )(?<![Cc]ấu )(?<![Mm]àn )"
+                        r"\b[Hh]ình (S?\d+)\b(?!\s+của\s)(?:\s+là\s+(sơ đồ (?:luồng|thiết kế)))?")
+
+
+def nhac_hinh_khong_co(out_dir: Path, text: str) -> List[str]:
+    """Câu trong thân bài trỏ tới số hình không có trong bản thảo, hoặc gọi hình ấy bằng tên khác với tên hình thật.
+
+    24/12/2026 (đọc bài dược dịch tễ): «hình 2 là sơ đồ thiết kế» mà Hình 2 là sơ đồ luồng, mọi cổng vẫn xanh vì chỉ
+    soi chữ. Chưa có kết quả G6 thì bản thảo chưa nhúng hình nào nên không xét; hình của bài khác («Hình 2 của …») bỏ
+    qua."""
+    if not any(Path(out_dir).glob("G6*_analysis_summary.json")):
+        return []
+    ten = {m[1]: m[2].casefold() for m in _TEN_HINH.finditer(text or "")}
+    loi: List[str] = []
+    for dong in strip_placeholder_blocks(_than_bai(text)).split("\n"):
+        if dong.startswith(("![Hình", "**Hình")):
+            continue
+        for m in _NHAC_HINH.finditer(dong):
+            if m[1] not in ten:
+                loi.append(f"nhắc Hình {m[1]} nhưng bản thảo không có hình này")
+            elif m[2] and m[2] not in ten[m[1]]:
+                loi.append(f"gọi Hình {m[1]} là «{m[2]}» nhưng tên hình là «{ten[m[1]][:80]}»")
+    return list(dict.fromkeys(loi))
+
+
 def lech_alpha_g7(out_dir: Path, study: str, text: str) -> List[str]:
     """α và số phía trong bản thảo khớp α ĐÃ CHỐT (SAP §12, vắng thì G3) — 23/11/2026: bản thảo thử nghiệm không kém
     hơn ghi «α = 0.025 (two-sided)» trong khi SAP §12 khoá kiểm định MỘT phía, số viết dấu chấm thập phân. Quét thân
@@ -1508,6 +1535,9 @@ def cham_chong_spin(text: str, out_dir: Path, study: str, meta: Mapping[str, Any
     ty_so = DG.ty_so_bang_chinh(study, Path(out_dir))
     if ty_so:
         loi += [f"độ lớn viết bằng chữ sai: {x}" for x in DG.do_lon_viet_sai(hai_muc + "\n" + ban_luan, ty_so)]
+    # cả mục Bàn luận: lời «vững ở phân tích độ nhạy» thường nằm ở Điểm mạnh, không ở đoạn Tóm tắt phát hiện chính
+    loi += DG.loi_vung_viet_sai(hai_muc + "\n" + _section(text or "", "IV. BÀN LUẬN", "V. KẾT LUẬN"),
+                                DG.do_nhay_khac_ket_luan(study, Path(out_dir)))
     xem: List[str] = []
     ten = ket_cuc_chinh_da_chot(meta)
     if design_code == "qualitative":
@@ -1559,6 +1589,7 @@ def evaluate_g7_quality(
     o_cho_du_kien: Optional[List[str]] = None,
     lech_alpha: Optional[List[str]] = None,
     khai_kiem_cheo: Optional[List[str]] = None,
+    nhac_hinh: Optional[List[str]] = None,
     dien_sai_kieu: Optional[List[str]] = None,
     chong_spin: Optional[Mapping[str, str]] = None,
     k18_nop: Optional[Mapping[str, Any]] = None,
@@ -1584,7 +1615,8 @@ def evaluate_g7_quality(
     gộp bản thảo hiện tại với bản bộ sinh vừa sinh — ghi ở G7_checkpoint) — có ⇒ G7-AUTO-05 CHẶN. `lech_alpha`
     (23/11/2026, lech_alpha_g7): α/số phía ghi trong bản thảo trái α SAP §12/G3 đã chốt — khẳng định trái cổng trước
     ⇒ G7-AUTO-06 CHẶN. `khai_kiem_cheo` (24/12/2026, khai_kiem_cheo_khong_chung): câu khai đã kiểm chéo bằng R/SPSS/cSEM
-    mà tệp kiểm chéo của G6 không ghi khớp ⇒ G7-AUTO-06 CHẶN. `dien_sai_kieu` (23/11/2026): lỗi của chốt chung
+    mà tệp kiểm chéo của G6 không ghi khớp ⇒ G7-AUTO-06 CHẶN. `nhac_hinh` (24/12/2026, nhac_hinh_khong_co): câu trỏ tới
+    hình không có trong bài hoặc gọi sai tên hình ⇒ G7-AUTO-06 CHẶN. `dien_sai_kieu` (23/11/2026): lỗi của chốt chung
     `quet_dien_sai_kieu.quet` trên bản thảo — có tham số ⇒ thêm G7-AUTO-09 (còn lỗi ⇒ CHẶN); None ⇒ người gọi không quét
     (kiểm đơn vị), tiêu chí không có dòng.
     """
@@ -1743,7 +1775,8 @@ def evaluate_g7_quality(
     }
     claims = (find_unsupported_claims(text, signals)
               + [f"α/số phía trái SAP đã chốt: {x}" for x in (lech_alpha or [])]
-              + [f"khai kiểm chéo chưa có tệp chứng: {x}" for x in (khai_kiem_cheo or [])])
+              + [f"khai kiểm chéo chưa có tệp chứng: {x}" for x in (khai_kiem_cheo or [])]
+              + [f"trỏ tới hình không đúng: {x}" for x in (nhac_hinh or [])])
     automatic.append(_criterion(
         "G7-AUTO-06", "Không khẳng định việc chưa có bằng chứng ở cổng trước",
         "BLOCK" if claims else "PASS",
@@ -2073,6 +2106,7 @@ def evaluate_study(study: str, out_dir: Path, *, write: bool = True,
         la_gia_lap=GC.is_synthetic_test_study(study, root),
         lech_alpha=lech_alpha_g7(out_dir, study, text),
         khai_kiem_cheo=khai_kiem_cheo_khong_chung(out_dir, text),
+        nhac_hinh=nhac_hinh_khong_co(out_dir, text),
         dien_sai_kieu=_quet_dien_sai_kieu(text),
         chong_spin=cham_chong_spin(text, out_dir, study, meta, _dc_live),
         o_cho_du_kien=o_cho_co_du_kien(out_dir, study, text)
