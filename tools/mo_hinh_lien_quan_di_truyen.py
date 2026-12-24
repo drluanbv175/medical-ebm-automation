@@ -89,6 +89,10 @@ LUU_Y_LIEN_QUAN = ("liên quan thống kê của một biến thể không đồ
                    "quần thể còn sót có thể sinh liên quan giả (STREGA 2009; Price 2006)")
 
 
+#: thiết lập của phép ước lượng (STREGA 2009 mục 12a đòi nêu tuỳ chọn phần mềm); câu ở bản thảo lấy từ hai hằng này
+VONG_TOI_DA, SO_MU_DUNG = 100, 12
+
+
 class TuChoi(RuntimeError):
     """Dữ liệu/đặc tả không phân tích được đúng phương pháp — dừng, không đoán."""
 
@@ -255,13 +259,20 @@ def xu_huong_armitage(dem: Mapping[str, Mapping[str, int]]) -> Dict[str, Any]:
     return {"u": u, "var_0": var0, "chi_binh_phuong": x2, "p": float(chi2.sf(x2, 1))}
 
 
+def cau_thiet_lap(kq: Mapping[str, Any]) -> str:  # noqa: ARG001 — cùng chữ ký với `mo_hinh_mr`
+    """Tuỳ chọn của phép ước lượng, viết cho mục Phương pháp (STREGA 2009 mục 12a)."""
+    mu = str(-SO_MU_DUNG).translate(str.maketrans("-0123456789", "⁻⁰¹²³⁴⁵⁶⁷⁸⁹"))
+    return ("hệ số logistic ước lượng bằng hợp lý cực đại với thuật toán Newton–Raphson, thiết lập tối đa "
+            f"{VONG_TOI_DA} vòng lặp và dừng khi mọi hệ số đổi dưới 10{mu}")
+
+
 # ─────────────────────────────── hồi quy logistic ───────────────────────────────
 def khop_logistic(X, y) -> Dict[str, Any]:
     """Hồi quy logistic y ~ X (Newton–Raphson, thông tin Fisher = glm binomial của R). Trả β̂, phương sai, log hợp lý."""
     np = _np()
     b = np.zeros(X.shape[1])
     buoc = np.full(X.shape[1], np.inf)
-    for _ in range(100):
+    for _ in range(VONG_TOI_DA):
         eta = X @ b
         if np.max(np.abs(eta)) > 700:
             raise TuChoi("liên quan di truyền — mô hình phân kỳ (exp tràn số): tách hoàn toàn")
@@ -275,10 +286,10 @@ def khop_logistic(X, y) -> Dict[str, Any]:
         if not np.all(np.isfinite(b)) or np.max(np.abs(b)) > BETA_PHAN_KY:
             raise TuChoi("liên quan di truyền — hệ số phân kỳ: tách hoàn toàn hoặc gần hoàn toàn (một ô kiểu gen × "
                          "nhóm rỗng hoặc gần rỗng)")
-        if np.max(np.abs(buoc)) < 1e-12:
+        if np.max(np.abs(buoc)) < float(f"1e-{SO_MU_DUNG}"):
             break
     if np.max(np.abs(buoc)) > 1e-8:
-        raise TuChoi("liên quan di truyền — Newton–Raphson không hội tụ sau 100 vòng")
+        raise TuChoi(f"liên quan di truyền — Newton–Raphson không hội tụ sau {VONG_TOI_DA} vòng")
     eta = X @ b
     p = 1.0 / (1.0 + np.exp(-eta))
     info = (X * (p * (1 - p))[:, None]).T @ X

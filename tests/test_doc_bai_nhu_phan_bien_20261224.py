@@ -11,6 +11,7 @@ import contextlib
 import hashlib
 import io
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -32,6 +33,7 @@ import run_g7_auto as G7  # noqa: E402
 import run_stats_analysis as RSA  # noqa: E402
 import so_sanh_phan_nhom as SPN  # noqa: E402
 import tai_chay_g6 as TC  # noqa: E402
+import tieu_chi_chuan_de_cuong as TCDC  # noqa: E402
 
 DE_TAI = "ZZ-BC"
 
@@ -285,6 +287,20 @@ def test_ban_thao_neu_phan_mem_thuc_chay(tmp_path):
     cau = G7.phan_mem_da_chay_g7(tmp_path)
     assert "lifelines 0.30.0" in cau and "SPSS" not in cau
     assert "tính lại độc lập bằng R 4.6.2 và cho kết quả khớp" in cau
+
+
+@pytest.mark.parametrize("loai,dac_thu,muc,cho", [
+    ("di_truyen", {}, TCDC._STREGA["12a"], "thiết lập tối đa 100 vòng lặp và dừng khi mọi hệ số đổi dưới 10⁻¹²"),
+    ("mr", {"trung_vi": {"so_lan_bootstrap": 2000, "hat_giong": 7}}, TCDC._STROBE_MR["9a"],
+     "2000 lần bootstrap tham số, hạt giống ngẫu nhiên 7")])
+def test_phan_mem_kem_thiet_lap_khi_chuan_doi(tmp_path, loai, dac_thu, muc, cho):
+    """Bài liên quan di truyền và ngẫu nhiên Mendel phải nêu cả thiết lập, không chỉ phiên bản (24/12/2026: thiếu mục
+    STREGA 12a khi câu phần mềm lấy phiên bản thực chạy thay câu kế hoạch của SAP)."""
+    _ghi(tmp_path / G7.TEP_SAP_KET_QUA_G6, {"phan_mem": {"python": "3.12.1", "goi": {"numpy": "2.4.6"}}})
+    _ghi(tmp_path / "G6_analysis_summary.json", {"loai_dac_thu": loai, "dac_thu": dac_thu})
+    cau = G7.phan_mem_da_chay_g7(tmp_path)
+    assert cau.startswith("Python 3.12.1 (numpy 2.4.6); ") and cho in cau
+    assert [y.ten for y in muc[3] if not re.search(y.mau, "Phần mềm: " + cau)] == []  # đủ yếu tố của mục chuẩn báo cáo
 
 
 def test_phuong_phap_uu_tien_phien_ban_thuc_chay():
