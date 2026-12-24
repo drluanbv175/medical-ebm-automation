@@ -1541,6 +1541,8 @@ def cham_chong_spin(text: str, out_dir: Path, study: str, meta: Mapping[str, Any
     # cả mục Bàn luận: lời «vững ở phân tích độ nhạy» thường nằm ở Điểm mạnh, không ở đoạn Tóm tắt phát hiện chính
     loi += DG.loi_vung_viet_sai(hai_muc + "\n" + _section(text or "", "IV. BÀN LUẬN", "V. KẾT LUẬN"),
                                 DG.do_nhay_khac_ket_luan(study, Path(out_dir)))
+    loi += [f"cặp số sai: {x}" for x in DG.cap_nguoi_bien_co_sai(
+        hai_muc + "\n" + _section(text or "", "III. KẾT QUẢ", "V. KẾT LUẬN"), DG.cap_nguoi_bien_co(Path(out_dir)))]
     xem: List[str] = []
     ten = ket_cuc_chinh_da_chot(meta)
     if design_code == "qualitative":

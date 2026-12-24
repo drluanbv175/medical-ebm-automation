@@ -5182,7 +5182,7 @@ def _dong_mi_cox_g7(tt: dict, mi: dict) -> list[str]:
     if mi.get("model") != "cox_mi":
         return []
     N, hb = NHAN_DOI_CHIEU_G6, (tt.get("dac_ta_phan_tich") or {}).get("covariates") or []
-    dong = [f"Mô hình Cox{' hiệu chỉnh theo các hiệp biến ' + _mot_dong(', '.join(map(str, hb)), 400) if hb else ''}, "
+    dong = [f"Mô hình Cox{' hiệu chỉnh theo các hiệp biến ' + _mot_dong(', '.join(map(str, hb)), 400) if hb else ''}; "
             f"{_so_g6(mi.get('n_events'))} biến cố; mô hình gán có chỉ báo biến cố và nguy cơ tích luỹ Nelson–Aalen tại "
             f"thời điểm theo dõi của từng người {N}  "]
     if mi.get("loai_thieu_thoi_gian"):
@@ -5244,7 +5244,8 @@ def _khoi_theo_vai_g6(tt: dict, nguon: str, tien_to: str, chinh: Optional[str], 
         km = [] if "kaplan_meier" in tt_loc and any(k in tt_loc for k in _KHOA_UOC_LUONG_G6) else \
             _khoi_kaplan_meier_g6(tt.get("kaplan_meier"), tien_to)
         ph = _khoi_xu_ly_ph_g7(sv.get("xu_ly_ph"), NHAN_DOI_CHIEU_G6)
-        khoi += ([""] if khoi and khoi[-1] else []) + (["Tính trên ca đủ dữ liệu:  "] + ph if ph else []) + km
+        khoi += (([""] if khoi and khoi[-1] else []) + (["Tính trên ca đủ dữ liệu:  "] + ph if ph else [])
+                 + ([] if phu else _dong_nguy_co_ty_le_g7(sv, tren_ca_du=True)) + km)
         c = _khoi_cox_g6(sv, xu_ly_ph=False)
         return khoi, [cdd.rstrip() + "  ", *c] if c else []
     if khoa_cdd == "poisson_pr":
@@ -6367,6 +6368,8 @@ def _khoi_uoc_luong_g6(tt: dict, nguon: str, tien_to: str = "G6", chinh: Optiona
             s3 += cb_br + [""]
         s3 += _khoi_po_tung_phan_g7(tt["ordinal"].get("po_tung_phan"), N)
     s3 += _khoi_cox_g6(tt.get("survival"), nhan[0] if chinh == "cox" else "")
+    if chinh == "cox" and nhan[0] == NHAN_UOC_LUONG_CHINH[0]:
+        s3 += _dong_nguy_co_ty_le_g7(tt.get("survival"))
     s3 += _khoi_kaplan_meier_g6(tt.get("kaplan_meier"), tien_to)
     if isinstance(tt.get("multivariate"), dict):
         s3 += _bang_da_bien_g6(tt, tien_to, hoa if chinh == "multivariate" else "")
@@ -6423,19 +6426,53 @@ def _khoi_cox_g6(sv: Any, vai_chinh: str = "", xu_ly_ph: bool = True) -> list[st
     return s3
 
 
+def _dong_nguy_co_ty_le_g7(sv: Any, tren_ca_du: bool = False) -> list[str]:
+    """Kết quả phép kiểm nguy cơ tỷ lệ của biến nhóm (24/12/2026, đọc bài thuần tập sống còn như phản biện): Phương pháp
+    hứa kiểm bằng phần dư Schoenfeld, G6 đã kiểm, mà Kết quả im lặng khi giả định không bị bác bỏ. Bị bác bỏ và đã chạy
+    cách xử lý định trước ⇒ khối `xu_ly_ph` tự nói."""
+    sv = sv if isinstance(sv, dict) else {}
+    xl = sv.get("xu_ly_ph")
+    if isinstance(xl, dict) and not xl.get("khong_can"):
+        return []
+    khoa = "adjusted" if isinstance(sv.get("adjusted"), dict) else "crude"
+    sc = (sv.get(khoa) or {}).get("schoenfeld") if isinstance(sv.get(khoa), dict) else None
+    p = sc.get("p_nhom") if isinstance(sc, dict) else None
+    if not _la_so(p):
+        return []
+    ket = "chưa thấy bằng chứng giả định bị vi phạm" if p >= 0.05 else "giả định bị bác bỏ, HR là trung bình của cả kỳ"
+    return [f"Giả định nguy cơ tỷ lệ của biến nhóm (phần dư Schoenfeld, mô hình "
+            f"{'hiệu chỉnh' if khoa == 'adjusted' else 'thô'}{', trên ca đủ dữ liệu' if tren_ca_du else ''}): p = "
+            f"{_p_g6(p)}, {ket} {NHAN_DOI_CHIEU_G6}  ", ""]
+
+
 def _khoi_kaplan_meier_g6(km: Any, tien_to: str = "G6") -> list[str]:
-    """Bảng trung vị sống còn theo nhóm và phép kiểm log-rank."""
+    """Bảng số biến cố, thời gian theo dõi, nguy cơ tích luỹ tại mốc và trung vị sống còn theo nhóm; phép kiểm log-rank."""
     s3, N = [], NHAN_DOI_CHIEU_G6
     if isinstance(km, dict) and isinstance(km.get("groups"), dict) and km["groups"]:
+        nc = km.get("nguy_co_tich_luy") if isinstance(km.get("nguy_co_tich_luy"), dict) else {}
+        dv = f"(đơn vị của `{_mot_dong(nc.get('cot_thoi_gian', '?'), 60)}`)"
+        cot = [f"Tổng thời gian theo dõi {dv}", f"Nguy cơ tích luỹ tới mốc {_so_g6(nc.get('moc'))} {dv} (95% CI)",
+               "Còn theo dõi tại mốc"] if nc else []
         s3 += [f"*Kaplan–Meier (G6, `{tien_to}_table3_survival.txt`)* {N}  ", "",
-               "| Nhóm | n | Số biến cố | Trung vị sống còn |",
-               "|---|---|---|---|"]
+               "| " + " | ".join(["Nhóm", "n", "Số biến cố", *cot, "Trung vị sống còn"]) + " |",
+               "|" + "---|" * (4 + len(cot))]
         for g, v in km["groups"].items():
             v = v if isinstance(v, dict) else {}
-            tv = v.get("median_survival")
-            s3.append(f"| `{_mot_dong(g)}` | {_so_g6(v.get('n'))} | {_so_g6(v.get('n_events'))} | "
-                      f"{_so_g6(tv) if tv is not None else 'chưa đạt trung vị (G6)'} |")
+            tv, x = v.get("median_survival"), (nc.get("groups") or {}).get(g) or {}
+            them = [_so_g6(x.get("tong_thoi_gian")),
+                    f"{_pt_g6(x.get('nguy_co'))} ({_ci_pt_g6(x['CI_95'])})" if x.get("CI_95") else _pt_g6(x.get("nguy_co")),
+                    _so_g6(x.get("n_con_theo_doi"))] if nc else []
+            s3.append("| " + " | ".join([f"`{_mot_dong(g)}`", _so_g6(v.get("n")), _so_g6(v.get("n_events")), *them,
+                                         _so_g6(tv) if tv is not None else "chưa đạt trung vị (G6)"]) + " |")
         s3.append("")
+        if nc:
+            h = nc.get("hieu") if isinstance(nc.get("hieu"), dict) else {}
+            hai = list(km["groups"])
+            hieu = (f"hiệu số nguy cơ tuyệt đối ({_mot_dong(hai[-1])} so với {_mot_dong(hai[0])}) là "
+                    f"{_so_g6(h['uoc_luong'])}⟦p⟧ điểm phần trăm (95% CI {_so_g6(h['CI_95'][0])}⟦p⟧–"
+                    f"{_so_g6(h['CI_95'][1])}⟦p⟧); " if h and len(hai) == 2 else "")
+            s3 += [f"Nguy cơ tích luỹ là ước lượng thô (1 − Kaplan–Meier, chưa hiệu chỉnh hiệp biến): {hieu}mốc "
+                   f"{_so_g6(nc.get('moc'))} {dv} là {_mot_dong(nc.get('quy_tac', ''), 200)} {N}  ", ""]
         if "logrank_p" in km:
             s3 += [f"Log-rank: p = {_p_g6(km['logrank_p'])} {N}  ", ""]
     return s3
@@ -7466,12 +7503,39 @@ def n_viet(x: Any) -> str:
     return QDSK.viet_so(x) if isinstance(x, int) and not isinstance(x, bool) else str(x)
 
 
-def _dong_co_mau_ke_hoach(n: Any, design_code: str, nguoi_gop: Any = None, don_vi: str = "người tham gia") -> str:
+def so_bien_co_g6(tt: Any) -> Optional[int]:
+    """Số biến cố của phân tích sống còn CHÍNH trong tóm tắt G6: sau gán đa trị là cả mẫu, cạnh tranh là biến cố quan
+    tâm, còn lại là mô hình Cox; không phải phân tích sống còn ⇒ None."""
+    tt = tt if isinstance(tt, dict) else {}
+    mi, dem = tt.get("multiple_imputation"), ((tt.get("dac_thu") or {}).get("dem") or {}).get("tong")
+    if isinstance(mi, dict) and mi.get("model") == "cox_mi":
+        return mi.get("n_events")
+    if tt.get("loai_dac_thu") == "canh_tranh" and isinstance(dem, dict):
+        return dem.get("quan_tam")
+    sv = tt.get("survival")
+    return sv.get("n_events") if isinstance(sv, dict) else None
+
+
+def _bien_co_so_ke_hoach_g7(cong_thuc: Any, tt: Any) -> str:
+    """Câu số biến cố quan sát so với số biến cố mà phép tính cỡ mẫu cần (24/12/2026): lực của phân tích sống còn do số
+    BIẾN CỐ quyết định; bài cần 387 biến cố, có 300 mà không nói. Vắng một trong hai số ⇒ ""."""
+    m = re.search(r"=\s*(\d+)\s+biến cố", str(cong_thuc or ""))
+    co = so_bien_co_g6(tt)
+    if not m or not isinstance(co, int):
+        return ""
+    can = int(m.group(1))
+    return (f" Phân tích chính có {n_viet(co)} biến cố, " + (
+        f"đạt số biến cố phép tính cỡ mẫu cần ({n_viet(can)})." if co >= can else
+        f"ít hơn {n_viet(can)} biến cố mà phép tính cỡ mẫu cần, nên lực thống kê thấp hơn dự kiến."))
+
+
+def _dong_co_mau_ke_hoach(n: Any, design_code: str, nguoi_gop: Any = None, don_vi: str = "người tham gia",
+                          bien_co: str = "") -> str:
     """Dòng cỡ mẫu kế hoạch ở Kết quả §1. Tổng quan gộp: G3 chốt CỠ THÔNG TIN CẦN THIẾT tính bằng NGƯỜI, đặt cạnh số
     nghiên cứu thì phải ghi đơn vị; có tổng số người của phân tích gộp ⇒ nói đạt hay chưa đạt."""
     if design_code != "sr_ma":
         dv = "" if don_vi == "người tham gia" else f" {don_vi}"
-        return f"Cỡ mẫu kế hoạch (G3): N = {n_viet(n)}{dv}.  "
+        return f"Cỡ mẫu kế hoạch (G3): N = {n_viet(n)}{dv}.{bien_co}  "
     dat = (f"; phân tích gộp có {n_viet(nguoi_gop)} người, {'đạt' if nguoi_gop >= n else 'chưa đạt'}"
            if isinstance(nguoi_gop, int) and isinstance(n, int) else "")
     return f"Cỡ thông tin cần thiết (G3): {n_viet(n)} người tham gia{dat}.  "
@@ -7542,6 +7606,10 @@ def khung_theo_thiet_ke_g7(design_code: str, ket_cuc_phu_g1: Optional[list],
         tren = [d for d in str(khoi_phu or "").split("\n")
                 if not any(HD.ten_ket_cuc_gon(t) and HD.ten_ket_cuc_gon(t) in HD.ten_ket_cuc_gon(d) for t, _ in phu_bo)]
         khoi_phu = "\n".join(tren)
+        # 24/12/2026 (đọc bài thuần tập sống còn): khối còn là ô «[CẦN — liệt kê từ SAP §2]» thì bộ lọc trên không có gì để
+        # bỏ, tới lúc điền ô thì kết cục không phân tích hiện lại lần hai ⇒ G1 đã khai danh sách thì chép ngay phần có phân tích
+        if phu and phu_bo and khoi_phu.strip().startswith("[CẦN"):
+            khoi_phu = "\n".join(f"- {x}" for x in phu_lam)
         co_phu_in = co_phu and bool(khoi_phu.strip())
         if dinh_tinh:
             return (["**§4 Hiện tượng và câu hỏi nghiên cứu:**  ",
@@ -11466,8 +11534,9 @@ def generate_manuscript(
             # 22/11/2026: sổ sàng lọc đủ số + khớp số học ⇒ câu STROBE 13a–b / CONSORT 22a–b; không ⇒ ô chờ như cũ
             *(khoi_tuyen_chon or ["[CẦN KẾT QUẢ THẬT] Sàng lọc: N = ___; Đủ tiêu chí: N = ___.  "]),
             *kq6["s1"],
-            *([] if ly_do_khong_co_mau else [_dong_co_mau_ke_hoach(n_ke_hoach, design_code, kq6.get("nguoi_gop"),
-                                                                   don_vi_co_mau or "người tham gia")]),
+            *([] if ly_do_khong_co_mau else [_dong_co_mau_ke_hoach(
+                n_ke_hoach, design_code, kq6.get("nguoi_gop"), don_vi_co_mau or "người tham gia",
+                _bien_co_so_ke_hoach_g7(formula_used, kq6.get("tom_tat_g6")))]),
             *([] if khoi_tuyen_chon else ["*Lý do loại trừ chính:* [CẦN KẾT QUẢ THẬT — liệt kê số/lý do]  "]),
             f"*(Xem {flow_label} — sinh từ kết quả thật)*",
             "",

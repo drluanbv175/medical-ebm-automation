@@ -219,6 +219,14 @@ def _bo_nhan_lap(d: str) -> str:
     return re.sub(r"([^|:;.()]+(?:\([^()]*\))?) \(([^()]{4,})\)", _thay, d)
 
 
+def _kem_don_vi(so: Optional[str], nhan: str, bien: str) -> str:
+    """«33 (đơn vị của `x`)» ⇒ «33 tháng»; ở đầu cột ⇒ «(tháng)»; nhãn không nêu đơn vị ⇒ dẫn tên biến."""
+    dv = re.search(r"\(([^()\d]{1,20})\)\s*$", nhan or "")
+    if dv:
+        return f"{so} {dv[1]}" if so else f" ({dv[1]})"
+    return f"{so or ''} (đơn vị của {nhan or bien})"
+
+
 def _doi_khoi_ten_may(d: str, nhan: Mapping[str, Any], nhom: Mapping[str, str]) -> str:
     """Tên biến, mã nhóm, mã mô hình trong một dòng → chữ của người đọc."""
     def _nhan(b: str) -> str:
@@ -233,6 +241,8 @@ def _doi_khoi_ten_may(d: str, nhan: Mapping[str, Any], nhom: Mapping[str, str]) 
         return t[:1].lower() + t[1:] if t[1:2].islower() else t
 
     d = re.sub(r"^(- )`[A-Za-z0-9_]+` — ", r"\1", d)
+    # 24/12/2026: mốc và tổng thời gian theo dõi mang đơn vị của cột thời gian — lấy từ ngoặc cuối của nhãn từ điển
+    d = re.sub(r"(\d\S*)? \(đơn vị của `([A-Za-z0-9_]+)`\)", lambda m: _kem_don_vi(m[1], _nhan(m[2]), m[2]), d)
     d = re.sub(r"\s*\((?:G6|G5)(?:, `[^`]+`)+\)", "", d)
     d = re.sub(r"\((?:G6|G5)(?:, `[^`]+`)+;\s*", "(", d)
     d = re.sub(r"\s*— mô hình `([A-Za-z0-9_]+)`(, n = [\d.]+)?",
@@ -426,6 +436,27 @@ def _chuan_thuat_ngu(van: str, thiet_ke: str, don_vi: str = "") -> str:
         return t
 
     return _doi(van[:dau]) + van[dau:het] + _doi(van[het:])
+
+
+def _mot_ten_thiet_ke(van: str) -> str:
+    """Một tên cho một thiết kế (24/12/2026): tên bài viết «nghiên cứu thuần tập» mà Tóm tắt, Phương pháp và Điểm mạnh
+    viết «nghiên cứu đoàn hệ» — cùng nghĩa, người đọc tưởng hai thiết kế. Theo từ tác giả dùng ở tên bài; tên bài không
+    dùng từ nào hoặc dùng cả hai ⇒ giữ nguyên. Danh mục tài liệu giữ chữ của nguồn."""
+    ten = van.split("\n", 1)[0].casefold() if van.startswith("# ") else ""
+    cap = [x for x in ("thuần tập", "đoàn hệ") if x in ten]
+    if len(cap) != 1:
+        return van
+    khac = "đoàn hệ" if cap[0] == "thuần tập" else "thuần tập"
+    dau = van.find(TIEU_DE_TLTK)
+    dau = len(van) if dau < 0 else dau
+    het = van.find("\n## ", dau + 5)
+    het = len(van) if het < 0 else het
+
+    def _doi(m: "re.Match[str]") -> str:
+        return cap[0][:1].upper() + cap[0][1:] if m.group(0)[:1].isupper() else cap[0]
+
+    mau = re.compile(khac, re.I)
+    return mau.sub(_doi, van[:dau]) + van[dau:het] + mau.sub(_doi, van[het:])
 
 
 def _nhom_cua(out_dir: Path, nhan: Mapping[str, Any]) -> Dict[str, str]:
@@ -1166,7 +1197,7 @@ def ban_sach(van: str, out_dir: Path, study: str) -> Tuple[str, List[str]]:
     # 24/12/2026: lời người viết trả lời ô chờ vào SAU bước hạ chữ hoa của bộ sinh («— CHƯA chứng minh được…»)
     moi = _HOA_NHAN_MANH.sub(_ha_nhan_manh, G7.ha_chu_nhan_manh_g7(moi))
     moi = re.sub(r"\n{3,}", "\n\n", _CO_CHE_BO.sub("", _gop_trich_dan(moi))).strip() + "\n"
-    moi = _cham_cuoi_doan(moi)
+    moi = _mot_ten_thiet_ke(_cham_cuoi_doan(moi))
     return _dau_tru(moi), thua
 
 

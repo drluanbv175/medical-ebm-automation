@@ -4136,7 +4136,10 @@ class TronVong:
                        "de": self._so_vn(float(ic.get("hieu_ung_thiet_ke") or 1), 2)})
         sv = tom.get("survival") or {}
         if sv:
-            gt["bien_co_sc"] = sv.get("n_events") or sv.get("events") or (sv.get("adjusted") or {}).get("n_events")
+            # 24/12/2026: phân tích chính sau gán đa trị là cả mẫu ⇒ số biến cố của cả mẫu, không phải của ca đủ dữ liệu
+            import run_g7_auto as G7  # noqa: PLC0415
+
+            gt["bien_co_sc"] = G7.so_bien_co_g6(tom)
         if tom.get("loai_dac_thu") == "canh_tranh":
             # 06/12/2026: số biến cố quan tâm/cạnh tranh và tỷ lệ mắc tích luỹ ở mốc CUỐI (Aalen–Johansen, %) — khoá
             # engine

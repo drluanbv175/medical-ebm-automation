@@ -3184,6 +3184,52 @@ def chay_xu_ly_ph(result: dict, data: pd.DataFrame, time_col: str, event_col: st
 KM_SO_NHOM_TOI_DA = 10
 
 
+def moc_nguy_co_tich_luy(thoi_gian: list) -> float | None:
+    """Mốc báo nguy cơ tích luỹ: mốc muộn nhất mà MỌI nhóm còn ít nhất 10% số người (không dưới 10 người) đang được theo
+    dõi. Quy tắc cố định trong bộ máy, chỉ đọc thời gian theo dõi, không đọc khác biệt giữa các nhóm. Làm tròn XUỐNG số
+    nguyên, thang ngắn dưới 5 đơn vị (vd năm) thì một chữ số lẻ. Nhóm dưới 10 người ⇒ None."""
+    can = []
+    for t in thoi_gian:
+        k = max(10, int(np.ceil(0.1 * len(t))))
+        if len(t) < k:
+            return None
+        can.append(float(np.sort(np.asarray(t, dtype=float))[::-1][k - 1]))
+    x = min(can) if can else 0.0
+    m = float(np.floor(x)) if x >= 5 else float(np.floor(round(x * 10, 6)) / 10)
+    return m if m > 0 else None
+
+
+def nguy_co_tai_moc(nhom: dict, time_col: str) -> dict | None:
+    """Nguy cơ tuyệt đối đi kèm HR (STROBE 2007 mục 14c, 15, 16c; 24/12/2026): ở mốc `moc_nguy_co_tich_luy`, mỗi nhóm có
+    1 − Kaplan–Meier với KTC 95% log-log, số người còn theo dõi, tổng thời gian theo dõi; hai nhóm thì thêm hiệu số nguy
+    cơ (phương sai Greenwood). Số THÔ, chưa hiệu chỉnh. Trước ngày này bài sống còn chỉ có HR và «chưa đạt trung vị»."""
+    import bieu_do_song_con as SC  # noqa: PLC0415 — cùng phép Kaplan–Meier với hình của bài
+
+    moc = moc_nguy_co_tich_luy([t for t, _e in nhom.values()])
+    if moc is None:
+        return None
+    ra, ps = {}, []
+    for g, (t, e) in nhom.items():
+        t, e = np.asarray(t, dtype=float), np.asarray(e, dtype=int)
+        km = SC.kaplan_meier(t, e)
+        d = SC.tai_moc(km, t, [moc])[0]
+        s = d["S"]
+        green = sum(b / (n * (n - b)) for u, n, b in zip(km["t"], km["n_nguy_co"], km["so_bien_co"])
+                    if u <= moc and n > b)
+        ps.append((1 - s, s * s * float(green)))
+        ci = None if np.isnan(d["lo"]) else [round(1 - d["hi"], 5), round(1 - d["lo"], 5)]
+        ra[str(g)] = {"nguy_co": round(1 - s, 5), "CI_95": ci, "n_con_theo_doi": d["n_nguy_co"],
+                      "tong_thoi_gian": round(float(t.sum()), 1)}
+    kq = {"moc": int(moc) if moc == int(moc) else moc, "cot_thoi_gian": time_col, "groups": ra,
+          "quy_tac": "mốc muộn nhất mà mỗi nhóm còn ít nhất 10% số người (không dưới 10 người) đang được theo dõi",
+          "phuong_phap": "1 − Kaplan–Meier, KTC 95% log-log; hiệu số theo phương sai Greenwood; chưa hiệu chỉnh"}
+    if len(ps) == 2:
+        (r0, v0), (r1, v1) = ps
+        h, se = r1 - r0, float(np.sqrt(v0 + v1))
+        kq["hieu"] = {"uoc_luong": round(h, 5), "CI_95": [round(h - 1.959964 * se, 5), round(h + 1.959964 * se, 5)]}
+    return kq
+
+
 def kaplan_meier_summary(df: pd.DataFrame, time_col: str, event_col: str,
                           group_col: str, out_path: Path = None) -> dict:
     """Kaplan-Meier median survival theo nhóm + log-rank test THẬT (lifelines) —
@@ -3203,6 +3249,7 @@ def kaplan_meier_summary(df: pd.DataFrame, time_col: str, event_col: str,
                                         "ước lượng Kaplan–Meier và log-rank theo từng giá trị; đọc ở mô hình Cox"}
     per_group = {}
     fitted = {}
+    du_lieu_nhom: dict = {}
     warnings_km: list[str] = []
     for g in groups:
         sub = df[df[group_col] == g][[time_col, event_col]].dropna()
@@ -3230,10 +3277,14 @@ def kaplan_meier_summary(df: pd.DataFrame, time_col: str, event_col: str,
                 None if pd.isna(median) or np.isinf(median) else round(float(median), 2)
             ),
         }
+        du_lieu_nhom[str(g)] = (sub[time_col].tolist(), sub[event_col].tolist())
 
     result = {"groups": per_group}
     if warnings_km:
         result["warnings"] = warnings_km
+    nc = nguy_co_tai_moc(du_lieu_nhom, time_col) if len(du_lieu_nhom) == len(groups) else None
+    if nc:
+        result["nguy_co_tich_luy"] = nc
     if len(groups) == 2:
         g0, g1 = groups
         s0 = df[df[group_col] == g0][[time_col, event_col]].dropna()
@@ -4435,6 +4486,16 @@ def format_survival_text(res: dict, km: dict = None, hypothesis_interp: dict = N
             med_str = f"{med}" if med is not None else "chưa đạt (> 50% còn sống)"
             lines.append(f"    Nhóm {g}: n={info['n']}, biến cố={info['n_events']}, "
                           f"trung vị sống còn={med_str}")
+        nc = km.get("nguy_co_tich_luy") or {}
+        if nc:
+            lines.append(f"    Nguy cơ tích luỹ tới mốc {nc['moc']} ({nc['quy_tac']}); {nc['phuong_phap']}:")
+            for g, x in nc["groups"].items():
+                ci = f" (KTC95% {x['CI_95'][0]}–{x['CI_95'][1]})" if x.get("CI_95") else ""
+                lines.append(f"      Nhóm {g}: {x['nguy_co']}{ci}; còn theo dõi {x['n_con_theo_doi']}; tổng thời gian "
+                             f"theo dõi {x['tong_thoi_gian']}")
+            if nc.get("hieu"):
+                h = nc["hieu"]
+                lines.append(f"      Hiệu số nguy cơ: {h['uoc_luong']} (KTC95% {h['CI_95'][0]} đến {h['CI_95'][1]})")
         if "logrank_p" in km:
             lines.append(f"    Log-rank: {p_lien_dong(km['logrank_p'])}")
         if km.get("plot_path"):

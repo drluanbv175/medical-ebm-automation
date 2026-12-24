@@ -1322,6 +1322,28 @@ if (co(THOI_GIAN) && co(BIEN_CO) && co(NHOM)) {
                                        trung_vi_thay_the = tv$thay)
     }
     ra <- list(nhom = nhom)
+    # 24/12/2026: nguy cơ tích luỹ tại mốc muộn nhất mà mỗi nhóm còn >= 10% số người (>= 10 người) — R tự tính cả mốc
+    tg <- lapply(muc, function(m) {
+      sub <- ca_du(D[which(g == m), , drop = FALSE], c(THOI_GIAN, BIEN_CO))
+      list(t = as.numeric(sub[[THOI_GIAN]]), e = as.numeric(as.numeric(sub[[BIEN_CO]]) != 0))
+    })
+    k_can <- vapply(tg, function(x) max(10, ceiling(0.1 * length(x$t))), numeric(1))
+    if (length(tg) && all(vapply(tg, function(x) length(x$t), numeric(1)) >= k_can)) {
+      x <- min(mapply(function(z, k) sort(z$t, decreasing = TRUE)[k], tg, k_can))
+      moc <- if (x >= 5) floor(x) else floor(round(x * 10, 6)) / 10
+      if (moc > 0) {
+        tm <- lapply(tg, function(z) summary(survival::survfit(Surv(z$t, z$e) ~ 1, conf.type = "log-log"),
+                                             times = moc, extend = TRUE))
+        ra$moc <- moc
+        ra$tai_moc <- lapply(seq_along(tm), function(i) list(gia_tri = muc[i], nguy_co = 1 - tm[[i]]$surv,
+          duoi = 1 - tm[[i]]$upper, tren = 1 - tm[[i]]$lower, con = sum(tg[[i]]$t >= moc), tong = sum(tg[[i]]$t)))
+        if (length(tm) == 2) {
+          h <- tm[[1]]$surv - tm[[2]]$surv
+          se <- sqrt(tm[[1]]$std.err^2 + tm[[2]]$std.err^2)
+          ra$hieu <- list(uoc = h, duoi = h - stats::qnorm(0.975) * se, tren = h + stats::qnorm(0.975) * se)
+        }
+      }
+    }
     if (length(muc) == 2) {
       dk <- ca_du(D[which(g %in% muc), , drop = FALSE], c(THOI_GIAN, BIEN_CO))
       e <- as.numeric(as.numeric(dk[[BIEN_CO]]) != 0)
@@ -2943,6 +2965,35 @@ def _song_con(tom: dict, kq: dict, loi_r: dict) -> list[dict]:
     return ra
 
 
+def _nguy_co_tich_luy(nc: dict | None, rk: dict) -> list[dict]:
+    """Nguy cơ tích luỹ tại mốc, tổng thời gian theo dõi và hiệu số nguy cơ: R tự tính mốc và tính lại từ dữ liệu
+    (24/12/2026). Tóm tắt cũ không có khối này ⇒ không dòng nào."""
+    if not nc:
+        return []
+    ten = "Kaplan–Meier — nguy cơ tích luỹ"
+    if rk.get("moc") is None or float(rk["moc"]) != float(nc["moc"]):
+        d = _dong(f"{ten}, mốc", {"uoc_luong": nc["moc"]}, {"uoc_luong": rk.get("moc")})
+        d["trang_thai"] = "lech"
+        return [d]
+    ra = []
+    for g, x in (nc.get("groups") or {}).items():
+        y = next((z for z in rk.get("tai_moc") or [] if _cung_nhom(g, z.get("gia_tri"))), None)
+        if y is None:
+            ra.append(_khong_so(f"{ten} tới {nc['moc']}, nhóm {g}", "R không có nhóm này",
+                                py={"uoc_luong": x.get("nguy_co")}))
+            continue
+        ra.append(_dong(f"{ten} tới {nc['moc']}, nhóm {g}", {"uoc_luong": x["nguy_co"], "ci": x.get("CI_95")},
+                        {"uoc_luong": y["nguy_co"], "ci": [y["duoi"], y["tren"]] if x.get("CI_95") else None},
+                        n_py=x.get("n_con_theo_doi"), n_r=y.get("con"), tran=2e-5))
+        ra.append(_dong(f"Tổng thời gian theo dõi, nhóm {g}", {"uoc_luong": x["tong_thoi_gian"]},
+                        {"uoc_luong": y["tong"]}, tran=0.051))
+    if nc.get("hieu") and rk.get("hieu"):
+        ra.append(_dong(f"Hiệu số nguy cơ tới {nc['moc']}", {"uoc_luong": nc["hieu"]["uoc_luong"],
+                                                              "ci": nc["hieu"]["CI_95"]},
+                        {"uoc_luong": rk["hieu"]["uoc"], "ci": [rk["hieu"]["duoi"], rk["hieu"]["tren"]]}, tran=2e-5))
+    return ra
+
+
 def _kaplan_meier(tom: dict, kq: dict, loi_r: dict) -> list[dict]:
     km, rk = tom.get("kaplan_meier"), kq.get("kaplan_meier")
     if (km is None and rk is None) or (km or {}).get("bo_qua"):  # biến định lượng: không có nhóm để đối chiếu
@@ -2964,6 +3015,7 @@ def _kaplan_meier(tom: dict, kq: dict, loi_r: dict) -> list[dict]:
                 n_r=rk.get("logrank_n"),
             )
         )
+    ra += _nguy_co_tich_luy(km.get("nguy_co_tich_luy"), rk)
     con_r = list(rk.get("nhom") or [])
     for g, x in nhom_py.items():
         rg = next((y for y in con_r if _cung_nhom(g, y.get("gia_tri"))), None)

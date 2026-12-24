@@ -45,7 +45,7 @@ import re
 import sys
 import unicodedata
 from pathlib import Path
-from typing import Any, Iterable, List, Optional, Sequence, Tuple
+from typing import Any, Dict, Iterable, List, Mapping, Optional, Sequence, Set, Tuple
 
 for _luong in (sys.stdout, sys.stderr):
     try:
@@ -651,6 +651,59 @@ def kiem_loi_vung(van: str, bang: List[List[str]], khac: Sequence[dict]) -> List
     return ra + loi_vung_viet_sai("\n".join(d for d in van.splitlines() if not d.lstrip().startswith("|")), khac)
 
 
+#: 24/12/2026 (đọc bài thuần tập sống còn) — «239 biến cố trong 4300 người»: 239 là số biến cố của 3449 người đủ dữ
+#: liệu, còn 4300 người có 300. Hai số đều có trong tệp G6 nên phép tra từng số không thấy gì sai.
+_SO_DEM = r"(?<![\d.,])(?:\d{1,3}(?:\.\d{3})+|\d+)(?![\d.,]*\d)"
+_NGUOI = r"(?:người(?:\s+(?:bệnh|tham\s+gia))?|bệnh\s+nhân)\b"
+_BIEN_CO = r"biến\s+cố\b(?!\s+(?:bất\s+lợi|ngoại\s+ý|cạnh\s+tranh|nghiêm\s+trọng|theo\s+kế\s+hoạch))"
+_CAP_NGUOI_BIEN_CO = (
+    re.compile(rf"(?P<e>{_SO_DEM})\s+{_BIEN_CO}[^.;|()]{{0,30}}?\b(?:trong|trên|ở)\s+(?:tổng\s+)?(?:số\s+)?"
+               rf"(?P<n>{_SO_DEM})\s+{_NGUOI}", re.I),
+    re.compile(rf"(?P<n>{_SO_DEM})\s+{_NGUOI}\s*(?:[(,:]|có|với|ghi\s+nhận|gặp)\s*(?:(?:có|với|ghi\s+nhận)\s+)?"
+               rf"(?P<e>{_SO_DEM})\s+{_BIEN_CO}", re.I))
+
+
+def cap_nguoi_bien_co(out_dir: Path) -> Dict[int, Set[int]]:
+    """{số người: các số biến cố đi cùng} của mọi phân tích sống còn trong tóm tắt G6 (mô hình ca đủ dữ liệu, mô hình
+    sau gán đa trị, từng nhóm và tổng của Kaplan–Meier). Không có phân tích sống còn ⇒ rỗng (không có gì để so)."""
+    ra: Dict[int, Set[int]] = {}
+
+    def them(n: object, e: object) -> None:
+        if isinstance(n, int) and isinstance(e, int):
+            ra.setdefault(n, set()).add(e)
+
+    for p in sorted(Path(out_dir).glob("G6*analysis_summary.json")):
+        try:
+            tom = json.loads(p.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        sv = tom.get("survival") if isinstance(tom, dict) else None
+        if not isinstance(sv, dict):
+            continue
+        them(sv.get("n"), sv.get("n_events"))
+        mi = tom.get("multiple_imputation")
+        if isinstance(mi, dict) and mi.get("model") == "cox_mi" and isinstance(mi.get("n_total"), int):
+            them(mi["n_total"] - int(mi.get("loai_thieu_thoi_gian") or 0), mi.get("n_events"))
+        nhom = [v for v in ((tom.get("kaplan_meier") or {}).get("groups") or {}).values() if isinstance(v, dict)]
+        for v in nhom:
+            them(v.get("n"), v.get("n_events"))
+        if nhom and all(isinstance(v.get(k), int) for v in nhom for k in ("n", "n_events")):
+            them(sum(v["n"] for v in nhom), sum(v["n_events"] for v in nhom))
+    return ra
+
+
+def cap_nguoi_bien_co_sai(van: str, cap: Mapping[int, Set[int]]) -> List[str]:
+    """Câu ghép số người với số biến cố của phân tích KHÁC. Số người không có trong `cap` ⇒ không so được, không báo."""
+    ra: List[str] = []
+    for mau in _CAP_NGUOI_BIEN_CO if cap else ():
+        for m in mau.finditer(van):
+            n, e = (int(m.group(k).replace(".", "")) for k in ("n", "e"))
+            if n in cap and e not in cap[n]:
+                ra.append(f"«{' '.join(m.group(0).split())}» ghép số của hai phân tích: {n} người có "
+                          f"{' hoặc '.join(map(str, sorted(cap[n])))} biến cố theo tệp G6")
+    return list(dict.fromkeys(ra))
+
+
 def bang_ket_qua_chinh(study: str, out_dir: Path) -> List[List[str]]:
     """Bảng kết quả chính của bản diễn giải; vắng tệp hoặc vắng bảng ⇒ []."""
     try:
@@ -781,6 +834,7 @@ def kiem(study: str, out_dir: Path, ma_thiet_ke: Optional[str] = None) -> List[s
         _kiem_bang_chinh(out_dir, bang_chinh[0], ra)
         ra += kiem_do_lon_chu(van, bang_chinh[0])
         ra += kiem_loi_vung(van, bang_chinh[0], do_nhay_khac_ket_luan(study, out_dir))
+        ra += [f"cặp số sai: {x}" for x in cap_nguoi_bien_co_sai(van, cap_nguoi_bien_co(out_dir))]
         # 23/12/2026: thử nghiệm giả lập chốt gán đa trị (1,46) mà bảng diễn giải, Tóm tắt và Bàn luận nêu ước lượng
         # ca đầy đủ (1,42) như kết quả chính — mọi cổng vẫn xanh
         ul = uoc_luong_gan_da_tri(study, out_dir)

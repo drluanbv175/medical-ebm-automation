@@ -6069,8 +6069,8 @@ def _ho_so_bien_the(kb, rct, coh, _ky_g2, _nhom_gioi, _sd_khong_ap_dung, _tra_lo
     hs["dien_giai"]["muc_4"] = (
         "Điểm mạnh: dùng trọn thông tin thời gian và kiểm duyệt, gán đa trị định trước ở SAP §6 và báo song song ca "
         "đầy đủ, cỡ mẫu {n} người. Hạn chế: gán đa trị chỉ đúng khi dữ liệu thiếu ngẫu nhiên có điều kiện (MAR), điều "
-        "không kiểm chứng được từ dữ liệu; giả định nguy cơ tương xứng cần kiểm bằng phần dư Schoenfeld, tử vong là "
-        "biến cố cạnh tranh chưa mô hình hoá, nhiễu tồn dư của thiết kế hồi cứu. Tử vong cạnh tranh chưa mô hình hoá "
+        "không kiểm chứng được từ dữ liệu; số biến cố ít hơn số mà phép tính cỡ mẫu cần nên khoảng tin cậy rộng hơn dự "
+        "kiến; nhiễu tồn dư của thiết kế hồi cứu. Tử vong là biến cố cạnh tranh chưa mô hình hoá, "
         "có thể làm ước tính cao nguy cơ tích luỹ gãy xương theo Kaplan–Meier, còn nhiễu do chỉ định có thể làm HR "
         "cao hơn thực; kết quả chỉ khái quát cho người từ 60 tuổi khám ngoại trú.")
     tl = dict(hs["tra_loi_G7"])
