@@ -1,0 +1,133 @@
+{
+ "ghi_chu": "25/12/2026 — điều SAP đã hứa (tác hại, kết cục phụ, số đo từng nhóm, cách trình bày) thì đặc tả phải tính và bài phải in.",
+ "dot_bien": [
+  {
+   "ma": "DHT-TON-HAI",
+   "chot": "[Đã hứa phải tính 25/12] SAP hứa báo tác hại mà không phân tích nào tính vẫn qua",
+   "tep": "tools/hop_dong_sap.py",
+   "cu": "            if b not in tinh and not any(re.search(rf\"(?<!\\w){re.escape(b)}(?!\\w)\", t) for t in tay):\n                loi.append(f\"SAP §{so} hứa báo tác hại",
+   "moi": "            if False:\n                loi.append(f\"SAP §{so} hứa báo tác hại",
+   "test": "tests/test_ket_qua_da_hua_phai_tinh_20261225.py::test_ton_hai_da_hua_ma_khong_phan_tich_thi_loi"
+  },
+  {
+   "ma": "DHT-HIEP-BIEN",
+   "chot": "[Đã hứa phải tính 25/12] biến tổn hại chỉ làm hiệp biến được coi là đã báo",
+   "tep": "tools/hop_dong_sap.py",
+   "cu": "        tinh |= _bien_trong_tham_so(ts, _KHOA_NGOAI_MO_HINH | _KHOA_HIEP_BIEN)\n",
+   "moi": "        tinh |= _bien_trong_tham_so(ts, _KHOA_NGOAI_MO_HINH)\n",
+   "test": "tests/test_ket_qua_da_hua_phai_tinh_20261225.py::test_ton_hai_chi_dung_lam_hiep_bien_thi_van_loi"
+  },
+  {
+   "ma": "DHT-LAM-TAY",
+   "chot": "[Đã hứa phải tính 25/12] tác hại đã khai làm tay vẫn bị báo thiếu",
+   "tep": "tools/hop_dong_sap.py",
+   "cu": "            if b not in tinh and not any(re.search(",
+   "moi": "            if b not in tinh and True or not any(re.search(",
+   "test": "tests/test_ket_qua_da_hua_phai_tinh_20261225.py::test_ton_hai_co_phan_tich_hoac_khai_lam_tay_thi_qua"
+  },
+  {
+   "ma": "DHT-HAI-MUC",
+   "chot": "[Đã hứa phải tính 25/12] biến tổn hại nhắc ở hai mục báo lỗi hai lần",
+   "tep": "tools/hop_dong_sap.py",
+   "cu": "            da_xet.add(b)\n            if b not in tinh",
+   "moi": "            if b not in tinh",
+   "test": "tests/test_ket_qua_da_hua_phai_tinh_20261225.py::test_ton_hai_nhac_o_hai_muc_chi_bao_mot_lan"
+  },
+  {
+   "ma": "DHT-NOI",
+   "chot": "[Đã hứa phải tính 25/12] cửa kiểm đặc tả không hỏi biến tổn hại",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "        loi += HD.kiem_ton_hai_sap(ds, hd_so, bien_dt)\n",
+   "moi": "        # dòng bị bỏ\n",
+   "test": "tests/test_ket_qua_da_hua_phai_tinh_20261225.py::test_cua_kiem_dac_ta_hoi_ca_ton_hai"
+  },
+  {
+   "ma": "DHT-ROI-BANG1",
+   "chot": "[Đã hứa phải tính 25/12] kết cục phụ đã rời Bảng 1 vẫn được coi là đã phân tích",
+   "tep": "tools/hop_dong_sap.py",
+   "cu": "            ket_cuc |= khai - {str(b).lower() for b in ngoai_bang1}\n",
+   "moi": "            ket_cuc |= khai\n",
+   "test": "tests/test_ket_qua_da_hua_phai_tinh_20261225.py::test_ket_cuc_phu_da_roi_bang_mot_thi_phai_co_phan_tich"
+  },
+  {
+   "ma": "DHT-KHAI-TRUOC",
+   "chot": "[Đã hứa phải tính 25/12] ai giữ trình tự khai sau khi có kết quả mà không lộ",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "                        \"allocation_access_control\", \"allocation_access\")\n",
+   "moi": "                        )\n",
+   "test": "tests/test_ket_qua_da_hua_phai_tinh_20261225.py::test_ai_giu_trinh_tu_phai_khai_truoc_ket_qua"
+  },
+  {
+   "ma": "DHT-KE-THIEU",
+   "chot": "[Đã hứa phải tính 25/12] bài trước–sau không kể ai thiếu lần đo nào",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "                  \"truoc_sau\": \"người\", \"nhi_thuc_am\": \"người\", \"giai_thua\": \"người\"}\n",
+   "moi": "                  }\n",
+   "test": "tests/test_ket_qua_da_hua_phai_tinh_20261225.py::test_thiet_ke_dac_thu_ke_nguoi_thieu_theo_tung_bien"
+  },
+  {
+   "ma": "DHT-KE-DU",
+   "chot": "[Đã hứa phải tính 25/12] không nói biến nào của phân tích đủ số liệu",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "            + f\"{con_lai} {NHAN_DOI_CHIEU_G6}  \"] + (\n",
+   "moi": "            + f\" {NHAN_DOI_CHIEU_G6}  \"] + (\n",
+   "test": "tests/test_ket_qua_da_hua_phai_tinh_20261225.py::test_thiet_ke_dac_thu_ke_nguoi_thieu_theo_tung_bien"
+  },
+  {
+   "ma": "DHT-MAU-SO",
+   "chot": "[Đã hứa phải tính 25/12] mỗi tỷ lệ một mẫu số mà bài nói một con số chung",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    return ra if len({n for _cot, n in ra}) > 1 else []\n",
+   "moi": "    return []\n",
+   "test": "tests/test_ket_qua_da_hua_phai_tinh_20261225.py::test_moi_ty_le_noi_mau_so_rieng"
+  },
+  {
+   "ma": "DHT-MAU-SO-IN",
+   "chot": "[Đã hứa phải tính 25/12] bản thảo không in số người có dữ liệu của từng chỉ số",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    if mau := _mau_so_tung_ty_le_g6(tt):\n",
+   "moi": "    if mau := []:\n",
+   "test": "tests/test_ket_qua_da_hua_phai_tinh_20261225.py::test_ban_thao_in_cau_mau_so_thay_cau_du_du_lieu"
+  },
+  {
+   "ma": "DHT-SO-DO",
+   "chot": "[Đã hứa phải tính 25/12] số đo trung bình từng nhóm đã hứa mà không in",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    if not (t1.get(\"tu_khai\") and tt.get(\"ty_le\")) or len(n) != 1 or (tt.get(\"dac_ta_phan_tich\") or {}).get(\"group\"):\n        return []\n",
+   "moi": "    if True:\n        return []\n",
+   "test": "tests/test_ket_qua_da_hua_phai_tinh_20261225.py::test_so_do_cua_tung_nhom_duoc_in"
+  },
+  {
+   "ma": "DHT-SO-DO-NEN",
+   "chot": "[Đã hứa phải tính 25/12] bảng đặc điểm lúc vào bị in lại thành kết quả",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    if not (t1.get(\"tu_khai\") and tt.get(\"ty_le\")) or",
+   "moi": "    if not tt.get(\"ty_le\") or",
+   "test": "tests/test_ket_qua_da_hua_phai_tinh_20261225.py::test_bang_dac_diem_luc_vao_khong_bi_in_lai_thanh_ket_qua"
+  },
+  {
+   "ma": "DHT-TU-KHAI",
+   "chot": "[Đã hứa phải tính 25/12] tóm tắt không ghi biến của bảng do đặc tả khai",
+   "tep": "tools/run_stats_analysis.py",
+   "cu": "            **({\"tu_khai\": True} if t1.get(\"tu_khai\") else {}),\n",
+   "moi": "            # dòng bị bỏ\n",
+   "test": "tests/test_ket_qua_da_hua_phai_tinh_20261225.py::test_tom_tat_ghi_bien_cua_bang_do_dac_ta_khai"
+  },
+  {
+   "ma": "DHT-TRINH-BAY",
+   "chot": "[Đã hứa phải tính 25/12] cách trình bày khoá ở SAP §4 không tới bản thảo",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    cau4 = next((v for n, v in _nhan_sap_tq(hd, 4) if n.lower().startswith(\"trình bày\")), \"\")\n",
+   "moi": "    cau4 = \"\"\n",
+   "test": "tests/test_ket_qua_da_hua_phai_tinh_20261225.py::test_cau_trinh_bay_cua_ke_hoach_toi_ban_thao"
+  },
+  {
+   "ma": "DHT-HINH-MOT",
+   "chot": "[Đã hứa phải tính 25/12] một tỷ lệ ở phân tích phụ vẫn vẽ một hình một cột",
+   "tep": "tools/hinh_g6.py",
+   "cu": "        if len(cot) == 1 and vai != \"chinh\":\n",
+   "moi": "        if False:\n",
+   "test": "tests/test_ket_qua_da_hua_phai_tinh_20261225.py::test_mot_ty_le_o_phan_tich_phu_khong_can_hinh"
+  }
+ ]
+}

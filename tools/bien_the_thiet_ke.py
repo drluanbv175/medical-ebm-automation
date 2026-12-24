@@ -365,6 +365,8 @@ BIEN_THE: Dict[str, Dict[str, Any]] = {
         # chuyển của CỤM) và không báo được số người theo điều kiện (mục 13a) — mẫu riêng ở
         # `ve_bieu_do.MAU_SO_DO_LUONG_BIEN_THE`.
         "nhan_thiet_ke": "Thử nghiệm ngẫu nhiên theo cụm bậc thang (Stepped-wedge cluster randomised trial)",
+        "cau_itt": ("mọi cụm được ngẫu nhiên hoá thứ tự chuyển và mọi người đã tuyển ở các cụm đó, phân tích theo điều "
+                    "kiện mà lịch phân bổ ấn định cho cụm ở giai đoạn người đó vào nghiên cứu"),
         "mau_so_do_luong": "stepped_wedge",
         "ban_thao_g7": {"nhan_nhanh_luong": "điều kiện",
                         "cau_phan_bo_luong": "được tuyển theo lịch chuyển đã phân bổ ngẫu nhiên của cụm"},
@@ -390,6 +392,7 @@ BIEN_THE: Dict[str, Dict[str, Any]] = {
         # crossover 2019 mục 1b). Sơ đồ luồng chung của RCT chỉ có hộp theo NHÓM ⇒ chương Kết quả không báo được số
         # người theo từng trình tự và từng giai đoạn (mục 13a, 13b) — mẫu riêng ở `ve_bieu_do.MAU_SO_DO_LUONG_BIEN_THE`.
         "nhan_thiet_ke": "Thử nghiệm ngẫu nhiên bắt chéo (Randomised crossover trial)",
+        "cau_itt": "mọi người được ngẫu nhiên hoá, phân tích theo trình tự được phân bổ",
         "mau_so_do_luong": "crossover",
         # 24/12/2026 (đọc bản sạch rct_bat_cheo như phản biện): §4 theo effect_type in «t-test hoặc Mann-Whitney;
         # ANCOVA… hiệu chỉnh giá trị nền» — phép so sánh HAI NHÓM ĐỘC LẬP của RCT song song, trong khi G6 chạy so
@@ -403,6 +406,17 @@ BIEN_THE: Dict[str, Dict[str, Any]] = {
                    "giai đoạn; không dùng kiểm định hiệu ứng mang sang để chọn mô hình"),
             "khac": ("[CẦN THỐNG KÊ VIÊN CHỐT mô hình so sánh TRONG người cho kết cục không liên tục của thử nghiệm "
                      "bắt chéo — không dùng phép so sánh hai nhóm độc lập]"),
+        },
+        "sap_g4": {  # 25/12/2026: đặc điểm nền chia theo TRÌNH TỰ được phân bổ, kết cục so trong cùng người
+            "bang_gia": (
+                "**Bảng 1 — Đặc điểm nền theo trình tự được phân bổ:**",
+                "| Biến | Trình tự 1 | Trình tự 2 |", "|---|---|---|",
+                "| Tuổi (năm) | ___ ± ___ | ___ ± ___ |", "| Giới nữ, n (%) | ___ (_) | ___ (_) |",
+                "| [CẦN thêm biến] | | |", "",
+                "> Không có cột p: trình tự được phân bổ ngẫu nhiên nên mọi khác biệt ban đầu đều do may rủi.", "",
+                "**Bảng 2 — Kết cục chính, so trong cùng người:**",
+                "| Kết cục | Điều kiện A | Điều kiện B | Hiệu trong người (95%CI) | p |", "|---|---|---|---|---|",
+                "| [CẦN KẾT QUẢ THẬT] | | | | |"),
         },
         "ban_thao_g7": {"nhan_nhanh_luong": "trình tự"},
     },
@@ -481,6 +495,16 @@ BIEN_THE: Dict[str, Dict[str, Any]] = {
             "da_bien": ("không có mô hình đa biến — loạt N-of-1 so sánh hai điều trị trong cùng người qua các chu kỳ "
                         "(SAP §4), yếu tố không đổi theo thời gian của người đó tự triệt tiêu trong hiệu B − A; không "
                         "hiệu chỉnh hiệp biến, không chọn biến"),
+            "bang_gia": (  # 25/12/2026: không có hai nhóm «Can thiệp», «Chứng» để chia cột
+                "**Bảng 1 — Đặc điểm người tham gia (mô tả):**",
+                "| Biến | Toàn bộ người tham gia |", "|---|---|", "| Tuổi (năm) | ___ ± ___ |",
+                "| Giới nữ, n (%) | ___ (_) |", "| [CẦN thêm biến] | |", "",
+                "> Không có cột p: mỗi người nhận cả hai điều trị, không có nhóm so sánh. Số người thiếu từng biến "
+                "ghi ở chú thích bảng.", "",
+                "**Bảng 2 — Hiệu trong người giữa hai điều trị (B − A):**",
+                "| Người tham gia | Số chu kỳ hoàn thành | Hiệu B − A (95%CI) |", "|---|---|---|",
+                "| [mỗi người một dòng] | [CẦN KẾT QUẢ THẬT] | |", "| Ước lượng chung | [CẦN KẾT QUẢ THẬT] | |",
+                "| Độ lệch chuẩn của đáp ứng giữa người (ψ) và sai số trong người (σ) | [CẦN KẾT QUẢ THẬT] | |"),
         },
         "tuong_tac_sap7": ("Không áp dụng — loạt N-of-1 không có mô hình đa biến nên không có số hạng tương tác; khác "
                            "biệt đáp ứng giữa người được mô tả bằng hiệu từng người và độ lệch chuẩn tương tác ψ, "
@@ -661,11 +685,12 @@ BIEN_THE: Dict[str, Dict[str, Any]] = {
             "quan_the_chinh": ("Mọi thử nghiệm hai nhánh có log HR và sai số chuẩn của kết cục chính sau sàng lọc toàn "
                                "văn; đơn vị phân tích là so sánh của từng thử nghiệm — không có dữ liệu người tham "
                                "gia"),
-            "trinh_bay": ("HR so với can thiệp tham chiếu (hiệu ứng ngẫu nhiên và cố định) kèm KTC 95%; τ², I², Q giữa "
-                          "và trong thiết kế, tách nút kèm p; P-score kèm cảnh báo chỉ mang tính mô tả"),
-            "mo_ta": ("Mô tả đặc điểm các thử nghiệm đưa vào (cặp can thiệp so sánh, cỡ mẫu, thời gian theo dõi, nguy "
-                      "cơ sai lệch RoB 2) và phân bố các biến điều chỉnh hiệu ứng theo từng so sánh trực tiếp để đánh "
-                      "giá bắc cầu; không có bảng đặc điểm người tham gia"),
+            "trinh_bay": ("HR so với can thiệp tham chiếu (hiệu ứng ngẫu nhiên và cố định) kèm KTC 95%, vẽ ở biểu đồ "
+                          "rừng; hình học mạng lưới ở sơ đồ mạng; τ², I², Q giữa và trong thiết kế, tách nút kèm p; "
+                          "P-score kèm cảnh báo chỉ mang tính mô tả"),
+            "mo_ta": ("Mô tả đặc điểm các thử nghiệm đưa vào ở bảng, mỗi thử nghiệm một dòng (cặp can thiệp so sánh, "
+                      "cỡ mẫu, thời gian theo dõi, nguy cơ sai lệch RoB 2), và phân bố các biến điều chỉnh hiệu ứng "
+                      "theo từng so sánh trực tiếp để đánh giá bắc cầu; không có bảng đặc điểm người tham gia"),
             "da_bien": ("không có mô hình đa biến — mô hình mạng lưới ước lượng hiệu ứng tương đối mọi cặp can thiệp "
                         "từ các so sánh trực tiếp (SAP §4); không hiệu chỉnh hiệp biến, hồi quy gộp mạng lưới không "
                         "định trước"),
@@ -767,6 +792,18 @@ BIEN_THE: Dict[str, Dict[str, Any]] = {
         # forest_uoc_luong» (ITS không có ước lượng thô/hiệu chỉnh) và không nhận hình chuỗi thời gian đã vẽ; đề cương
         # thống nhất G10 ghi Hình 2 «Kaplan-Meier/forest plot HR». Bernal 2017 (PMID 27283160): luôn vẽ chuỗi quan sát
         # cùng đường hồi quy phân đoạn và phản thực.
+        "sap_g4": {  # 25/12/2026: khuôn thuần tập in hàng «Tuổi», «Giới nữ» trong khi đơn vị là điểm thời gian
+            "bang_gia": (
+                "**Bảng 1 — Đặc điểm của chuỗi (đơn vị là điểm thời gian):**",
+                "| Biến | Trước can thiệp | Sau can thiệp |", "|---|---|---|", "| Số điểm thời gian | ___ | ___ |",
+                "| [CẦN thêm biến] | | |", "",
+                "> Không có cột p: hai cột là hai giai đoạn của cùng một chuỗi, phép so sánh nằm ở mô hình hồi quy "
+                "phân đoạn.", "",
+                "**Bảng 2 — Hồi quy phân đoạn:**", "| Tham số | Ước lượng | 95%CI | p |", "|---|---|---|---|",
+                "| Xu hướng trước can thiệp (β1) | [CẦN KẾT QUẢ THẬT] | | |",
+                "| Thay đổi mức (β2) | [CẦN KẾT QUẢ THẬT] | | |",
+                "| Thay đổi độ dốc (β3) | [CẦN KẾT QUẢ THẬT] | | |"),
+        },
         "thiet_ke_hinh": "its",
         "hinh_2_g10": ("Biểu đồ chuỗi thời gian ngắt quãng: điểm quan sát, đường hồi quy phân đoạn và đường phản thực",
                        "Trục thời gian theo đơn vị của chuỗi, vạch mốc can thiệp, thay đổi mức và thay đổi độ dốc kèm "
@@ -847,6 +884,13 @@ BIEN_THE: Dict[str, Dict[str, Any]] = {
                 "khong_ghep_cap": ("không áp dụng — mỗi người chỉ được đo một lần trong một thời kỳ; người thiếu kết "
                                    "cục xử lý theo kế hoạch dữ liệu thiếu của SAP"),
             },
+            # 25/12/2026 (STROBE 14c): bài chỉ nói «hai lần đo», không nói cách nhau bao lâu; độ dài chép từ lịch G1
+            "thoi_gian_theo_doi": {
+                "ghep_cap": ("cố định theo đề cương — mỗi người được đo lúc vào chương trình và ở mốc đánh giá kết "
+                             "cục"),
+                "khong_ghep_cap": ("không theo dõi từng người — mỗi người chỉ được đo một lần, ở thời kỳ trước hoặc "
+                                   "thời kỳ sau"),
+            },
         },
         # SAP (lượt trọn vòng ts2): mã chuỗi cohort in §4 «Quần thể: complete case + MI» và §6 «Chiến lược: Multiple
         # Imputation» — trái chính dòng §4 của biến thể («người thiếu một trong hai lần đo không vào phân tích chính»)
@@ -891,6 +935,28 @@ BIEN_THE: Dict[str, Dict[str, Any]] = {
                                     "chứng của chính mình nên đặc điểm không đổi theo thời gian đã được loại; không "
                                     "hiệu chỉnh hiệp biến, không chọn biến; nhiễu thay đổi theo thời gian (sự kiện "
                                     "đồng thời) không kiểm soát được, bàn ở phần hạn chế"},
+            # 25/12/2026: khuôn thuần tập in «Phơi nhiễm | Không phơi nhiễm | p» cho thiết kế một nhóm, trái với chính
+            # §3 và §6 của kế hoạch này (đặt người thiếu lần đo sau cạnh người đủ hai lần đo)
+            "bang_gia": {
+                "ghep_cap": (
+                    "**Bảng 1 — Đặc điểm lúc vào của người tham gia:**",
+                    "| Biến | Toàn bộ người tham gia | Đủ hai lần đo | Thiếu lần đo sau |", "|---|---|---|---|",
+                    "| Tuổi (năm) | ___ ± ___ | ___ ± ___ | ___ ± ___ |",
+                    "| Giới nữ, n (%) | ___ (_) | ___ (_) | ___ (_) |", "| [CẦN thêm biến] | | | |", "",
+                    "> Không có cột p: bảng mô tả nguy cơ sai lệch do mất dấu, không kiểm định ý nghĩa. Số người thiếu "
+                    "từng biến ghi ở chú thích bảng.", "",
+                    "**Bảng 2 — Kết cục chính, so trong cùng người:**",
+                    "| Kết cục | Lần đo trước | Lần đo sau | Thay đổi (95%CI) | p |", "|---|---|---|---|---|",
+                    "| [CẦN KẾT QUẢ THẬT] | | | | |"),
+                "khong_ghep_cap": (
+                    "**Bảng 1 — Đặc điểm người tham gia của hai thời kỳ:**",
+                    "| Biến | Thời kỳ trước | Thời kỳ sau | p |", "|---|---|---|---|",
+                    "| Tuổi (năm) | ___ ± ___ | ___ ± ___ | ___ |", "| Giới nữ, n (%) | ___ (_) | ___ (_) | ___ |",
+                    "| [CẦN thêm biến] | | | |", "",
+                    "**Bảng 2 — Kết cục chính:**",
+                    "| Kết cục | Thời kỳ trước | Thời kỳ sau | Hiệu ứng (95%CI) | p |", "|---|---|---|---|---|",
+                    "| [CẦN KẾT QUẢ THẬT] | | | | |"),
+            },
         },
         # Đề cương nộp (TREND 2004 mục 8 «đơn vị và cách phân bổ»; STROBE 8 «đo lường như nhau»): khuôn thuần tập in
         # «Nhóm phơi nhiễm / Nhóm không phơi nhiễm» — thiết kế một nhóm không có nhóm nào để phân bổ hay so cách đo;
@@ -1045,6 +1111,8 @@ BIEN_THE: Dict[str, Dict[str, Any]] = {
                              "trong mẫu số (theo ý định điều trị), cũng như người có kết cục không xác định được ở mốc "
                              "đánh giá; không điền khuyết; số người mất theo dõi và lý do được báo cáo ở sơ đồ luồng; "
                              "phân tích độ nhạy chỉ trên người có kết cục xác định được ở mốc đánh giá"),
+            "thoi_gian_theo_doi": ("cố định theo đề cương — mỗi người được theo dõi từ lúc vào chương trình tới mốc "
+                                   "đánh giá kết cục"),
         },
         # 08/12/2026 (việc 3 — kịch bản trọn vòng single_arm): phân tích chính là tỷ lệ đáp ứng so với ngưỡng p0 theo
         # thiết kế Simon — bộ máy G6 `mo_hinh_mot_nhanh.py`, họ «mot_nhanh» (độc quyền) của hop_dong_sap. Mã chuỗi thuần
@@ -1098,6 +1166,17 @@ BIEN_THE: Dict[str, Dict[str, Any]] = {
             "da_bien": ("không có mô hình đa biến — thử nghiệm một nhánh ước lượng tỷ lệ đáp ứng so với ngưỡng p0 định "
                         "trước (SAP §4), không có nhóm so sánh nên không ước lượng hiệu ứng cần hiệu chỉnh; không hiệu "
                         "chỉnh hiệp biến, không chọn biến"),
+            # 25/12/2026: khuôn thuần tập in cột «Phơi nhiễm», «Không phơi nhiễm» — thử nghiệm một nhánh không có
+            "bang_gia": (
+                "**Bảng 1 — Đặc điểm người tham gia lúc vào, theo giai đoạn tuyển:**",
+                "| Biến | Giai đoạn 1 | Giai đoạn 2 | Toàn bộ người tham gia |", "|---|---|---|---|",
+                "| Tuổi (năm) | ___ ± ___ | ___ ± ___ | ___ ± ___ |",
+                "| Giới nữ, n (%) | ___ (_) | ___ (_) | ___ (_) |", "| [CẦN thêm biến] | | | |", "",
+                "> Không có cột p: không có nhóm so sánh. Dừng sau giai đoạn 1 thì bảng chỉ còn một cột. Số người "
+                "thiếu từng biến ghi ở chú thích bảng.", "",
+                "**Bảng 2 — Kết cục chính (tỷ lệ đáp ứng so với ngưỡng định trước):**",
+                "| Số người phân tích | Số người đáp ứng | Tỷ lệ thô (95%CI) | Ước lượng không chệch trung vị (90%CI) "
+                "| p một phía |", "|---|---|---|---|---|", "| [CẦN KẾT QUẢ THẬT] | | | | |"),
         },
         # SAP §7 khuôn in «Kiểm định tương tác: Mô hình với interaction term» — một nhánh không có mô hình, không có
         # nhóm nhỏ tiền định (08/12/2026, lượt trọn vòng 4 đọc tay)
@@ -2054,6 +2133,14 @@ BIEN_THE["self_controlled_case_series"] = {
         ),
         "mo_ta": ("Đặc điểm của chuỗi ca trình bày chung — mỗi ca tự đối chứng nên không có nhóm so sánh — kèm số biến "
                   "cố và người–ngày theo khoảng; KHÔNG kiểm định ý nghĩa trong bảng mô tả"),
+        "bang_gia": (  # 25/12/2026: mỗi ca tự đối chứng, không có cột «Phơi nhiễm», «Không phơi nhiễm»
+            "**Bảng 1 — Đặc điểm của chuỗi ca (mô tả):**",
+            "| Biến | Toàn bộ ca |", "|---|---|", "| Tuổi (năm) | ___ ± ___ |", "| Giới nữ, n (%) | ___ (_) |",
+            "| [CẦN thêm biến] | |", "",
+            "> Không có cột p: mỗi ca tự đối chứng. Số ca thiếu từng biến ghi ở chú thích bảng.", "",
+            "**Bảng 2 — Biến cố và người–ngày theo khoảng thời gian:**",
+            "| Khoảng thời gian | Số biến cố | Người–ngày | IRR (95%CI) |", "|---|---|---|---|",
+            "| [CẦN KẾT QUẢ THẬT — khoảng nguy cơ và khoảng đối chứng] | | | |"),
     },
     # K18 STROBE 6a «cách theo dõi», 12d «mất theo dõi»; sơ đồ luồng một trục (không nhánh)
     "ban_thao_g7": {
@@ -3325,7 +3412,11 @@ RCT_THEO_CUM = {
     "mau_so_do_luong": "rct_cum",
     "cau_phan_bo_luong": "được tuyển ở các cụm đã phân bổ ngẫu nhiên",
     "chuan_kem": "phần mở rộng CONSORT 2010 cho thử nghiệm theo cụm",
+    "cau_itt": ("mọi cụm được ngẫu nhiên hoá và mọi người đã tuyển ở các cụm đó, phân tích theo nhóm mà cụm được "
+                "phân bổ"),
 }
+#: quần thể ý định điều trị khi đơn vị được ngẫu nhiên hoá là từng người vào một trong các nhóm
+CAU_ITT = "mọi người được ngẫu nhiên hoá, phân tích theo nhóm được phân bổ"
 
 
 def ngau_nhien_theo_cum(meta: Optional[Mapping[str, Any]]) -> bool:
@@ -3338,6 +3429,16 @@ def ngau_nhien_theo_cum(meta: Optional[Mapping[str, Any]]) -> bool:
 
     return (isinstance(g3, Mapping) and _ma_chuoi_de_tai(meta) == "rct" and not khoi(meta).get("ma")
             and _so(g3.get("icc")) and _so(g3.get("cluster_size")))
+
+
+def cau_itt(meta: Optional[Mapping[str, Any]]) -> str:
+    """Quần thể ý định điều trị nói theo ĐƠN VỊ được ngẫu nhiên hoá (CONSORT cho thử nghiệm cụm mục 16, bậc thang 2018,
+    bắt chéo 2019). 25/12/2026: SAP của thử nghiệm cụm và bậc thang viết «mọi người được ngẫu nhiên hoá» trong khi đơn
+    vị được ngẫu nhiên hoá là phòng khám; thử nghiệm bắt chéo viết «theo nhóm» trong khi người được phân bổ vào trình
+    tự."""
+    if ngau_nhien_theo_cum(meta):
+        return str(RCT_THEO_CUM["cau_itt"])
+    return str(tra(meta).get("cau_itt") or CAU_ITT)
 
 
 def mau_so_do_luong(meta: Optional[Mapping[str, Any]]) -> Optional[str]:

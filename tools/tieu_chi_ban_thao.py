@@ -331,8 +331,12 @@ GIOI_HAN_NHAN_QUA = (r"nhân quả|trình tự thời gian|chiều (thời gian|
                      r"cùng (một )?thời điểm|causal|temporal")
 CAU_NHAN_QUA = (r"\b(gây ra|gây nên|là nguyên nhân (của|gây)|dẫn (đến|tới)|làm (tăng|giảm)\b|"
                 r"causes?|leads? to|increases? the risk)")
-PHAN_NHOM_LIEN_TUC = (r"nhóm tuổi|phân nhóm|chia (thành|làm)\s*\d+\s*(nhóm|mức)|"
-                      r"theo (nhóm|mức) (tuổi|BMI|eGFR|HbA1c|thu nhập)|(dưới|từ|trên)\s*\d+\s*tuổi")
+#: «phân nhóm theo giới» và «từ 18 tuổi» ở tiêu chuẩn chọn không phải chia nhóm biến liên tục (25/12/2026)
+PHAN_NHOM_LIEN_TUC = (r"nhóm tuổi|chia (?:thành|làm|theo)\s*(?:\d+|hai|ba|bốn|năm)\s*(?:nhóm|mức|khoảng|phần)|"
+                      r"theo (?:nhóm|mức) (?:tuổi|BMI|eGFR|HbA1c|thu nhập)|"
+                      r"phân nhóm (?:theo )?(?:tuổi|BMI|eGFR|HbA1c|thu nhập|huyết áp)|"
+                      r"(?<!khoảng )(?:tứ|tam|ngũ|thập) phân vị|quartile|tertile|quintile|"
+                      r"định nghĩa:[^\n]{0,200}?[<>≤≥]\s*\d")
 RANH_GIOI = (r"[<>≤≥]\s*\d|\d+\s*[–-]\s*\d+\s*(tuổi|năm|kg|mmol|mg|%|mmHg)|từ \d+[,.]?\d*\s*(đến|tới)\s*\d+|"
              r"(dưới|trên|từ)\s*\d+[,.]?\d*\s*(tuổi|năm|kg|mmol|mg|%|mmHg|lần)")
 DO_LUONG_TUONG_DOI = r"\b(OR|PR|RR|HR)\b|tỷ số (chênh|nguy cơ|tỷ lệ hiện mắc)|nguy cơ tương đối"
@@ -347,7 +351,109 @@ NGUON_KINH_PHI_BT = r"kinh phí|tài trợ|funding|funded|nguồn (tài trợ|ki
 VAI_TRO_TAI_TRO_BT = TC.VAI_TRO_TAI_TRO + r"|không nhận tài trợ|no (external )?funding"
 KTC_BT = r"khoảng tin cậy|\bKTC\b|\bCI\b|Wilson|Clopper|DeLong|bootstrap"
 SO_QD_HOI_DONG = r"(Quyết định|số|mã)\s*(số\s*)?[:\s]*[\w./-]*\d|approval (number|no)"
-NGAY_DK = r"(đăng ký|registered)[^.]{0,100}(ngày|on\b|\d{1,2}/\d{1,2}/(19|20)\d{2}|(19|20)\d{2})"
+#: 25/12/2026 (CONSORT 2025 mục 2: tên nơi đăng ký, mã số kèm đường dẫn, ngày đăng ký): ngày ĐỦ ngày–tháng–năm, cùng
+#: câu và cùng dòng với chữ đăng ký, không vắt qua việc khác có ngày riêng (chấp thuận, tuyển người). Bản cũ nhận chữ
+#: «ngày» hoặc một năm bất kỳ trong 100 ký tự sau «đăng ký», nên tiêu đề «Đạo đức và đăng ký» nối sang số quyết định của
+#: Hội đồng là bằng chứng ở mọi bài thử nghiệm giả lập, trong khi không bài nào nêu ngày đăng ký.
+_THANG_ANH = (r"(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|"
+              r"oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)")
+_NGAY_DU = (r"(?:\b\d{1,2}/\d{1,2}/(?:19|20)\d{2}\b|\b(?:19|20)\d{2}-\d{2}-\d{2}\b|"
+            r"\b\d{1,2}\s+tháng\s+\d{1,2},?\s+(?:năm\s+)?(?:19|20)\d{2}\b|"
+            r"\b\d{1,2}(?:st|nd|rd|th)?\s+" + _THANG_ANH + r"\.?,?\s+(?:19|20)\d{2}\b|"
+            r"\b" + _THANG_ANH + r"\.?\s+\d{1,2},?\s+(?:19|20)\d{2}\b)")
+_TRONG_CAU_DK = (r"(?:(?!trước khi|trước ngày|sau khi|sau ngày|tuyển|phê duyệt|chấp thuận|quyết định|hội đồng|"
+                 r"\bbefore\b|\bafter\b|approv|recruit|enrol)(?:[^.\n]|\.(?=\S)))")
+NGAY_DK = (r"(?:đăng ký|\bregist(?:ered|ration|ry)\b)" + _TRONG_CAU_DK + r"{0,160}?" + _NGAY_DU + "|"
+           r"(?:\bngày\s+|\bon\s+)" + _NGAY_DU + _TRONG_CAU_DK + r"{0,60}?(?:đăng ký|\bregistered\b)")
+#: trang bản ghi ở nơi đăng ký thuộc mạng WHO hoặc ClinicalTrials.gov
+DUONG_DAN_DK = (r"https?://\S*(?:clinicaltrials|isrctn|anzctr|chictr|\bctri\b|thaiclinicaltrials|drks|jrct|irct|pactr|slctr|"
+                r"cris\.nih|ensaiosclinicos|rpcec|trialsearch|who\.int)\S*|doi\.org/10\.1186/ISRCTN\d+")
+# ───────────── bằng chứng phải nói đúng việc của mục (25/12/2026) ─────────────
+# Đọc lại từng câu mà bộ chấm dùng làm bằng chứng trên 59 bản thảo giả lập: nhiều mục «đạt» nhờ một từ rời ở câu nói
+# việc khác («tham số có nguồn» khớp «nghiên cứu thử nghiệm»; «người được làm mù» khớp «tuyển người tham gia»; «tuân
+# thủ» khớp câu «kết cục phụ không được phân tích»). Các mẫu dưới đây buộc hai ý của mục đứng cùng câu hoặc cùng đoạn.
+_CHU_CO_MAU = (r"(?:cỡ mẫu|giả định|tham số|công thức|lực (?:mẫu|thống kê)|độ chính xác|bão ho[àa]|bão hòa|"
+               r"sample size|\bpower\b)")
+_NGUON_SO_LIEU = (r"(?:\[\d+|tham khảo|nghiên cứu (?:trước|thí điểm|thử(?!\s+nghiệm)|của (?!chúng tôi|này|nhóm))|"
+                  r"PMID\s*:?\s*\d{6,9}|doi\s*:?\s*10\.|pilot)")
+THAM_SO_CO_NGUON_BT = (_CHU_CO_MAU + r"[^\n]{0,900}?" + _NGUON_SO_LIEU + "|"
+                       + _NGUON_SO_LIEU + r"[^\n]{0,600}?" + _CHU_CO_MAU)
+_CHU_TAC_HAI = (r"(?:tác hại|an toàn|biến cố (?:bất lợi|không mong muốn|nghiêm trọng)|bất lợi|"
+                r"tác dụng (?:phụ|không mong muốn)|\bharms?\b|\bsafety\b|\badverse\b)")
+MUC_TIEU_TAC_HAI = (r"(?:mục tiêu|nhằm|mục đích|\bobjectives?\b|\baims?\b|"
+                    r"\bto (?:assess|evaluate|compare|determine|describe)\b)[^\n]{0,400}?" + _CHU_TAC_HAI)
+LIEU_CAN_THIEP = (r"(?:(?:nhóm|nhánh|điều kiện|giai đoạn|trình tự) (?:can thiệp|dùng|nhận|[AB]\b|\d\b)|"
+                  r"can thiệp[^.\n]{0,40}:|\bintervention\b|\barm\b)[^\n]{0,500}?"
+                  r"(?:mỗi (?:ngày|tuần|tháng)|\d+\s*(?:lần|tin nhắn|buổi|viên|mg|phút)\s*(?:/|mỗi|một)|"
+                  r"trong \d+ (?:ngày|tuần|tháng)|hằng (?:ngày|tuần|tháng)|\bliều\b)")
+_AI_MU = (r"(?:người (?:tham gia|đo|đánh giá|đọc|bệnh|phỏng vấn|thu thập|phân tích)|thống kê viên|bác sĩ|điều dưỡng|"
+          r"nhân viên|participants?|assessors?|analysts?|clinicians?|statisticians?)")
+_VIEC_MU = r"(?:làm mù|che giấu nhánh|không biết|\bmù\b|\bblind|\bmask)"
+AI_LAM_MU = (_AI_MU + r"[^.;\n]{0,160}?" + _VIEC_MU + "|" + _VIEC_MU + r"[^.;\n]{0,160}?" + _AI_MU
+             + r"|nhãn mở|open[- ]label|không (?:ai )?(?:được )?làm mù")
+_KC_CHINH = r"(?:kết cục chính|phân tích chính|\bprimary\b)"
+_PP_SO_SANH = "(?:" + TC.PP_THONG_KE + r"|risk difference|Newcombe)"
+PP_KET_CUC_CHINH = (_KC_CHINH + r"[^\n]{0,500}?" + _PP_SO_SANH + "|" + _PP_SO_SANH + r"[^\n]{0,500}?" + _KC_CHINH)
+_PT_BO_SUNG = r"(?:phân tích (?:độ nhạy|phân nhóm|nhóm nhỏ)|nhóm nhỏ|phân nhóm|sensitivity|subgroup)"
+_DINH_TRUOC = (r"(?:định trước|tiền định|khai trước|post[- ]hoc|hậu kiểm|sau khi xem dữ liệu|trước khi xem dữ liệu|"
+               r"pre-?specified)")
+BO_SUNG_DINH_TRUOC = (_PT_BO_SUNG + r"[^.\n]{0,200}?" + _DINH_TRUOC + "|" + _DINH_TRUOC + r"[^.\n]{0,200}?"
+                      + _PT_BO_SUNG)
+THUC_HIEN_THUC_TE = (r"nhận (?:đủ |đúng )?(?:can thiệp|điều trị|thuốc|nhánh)[^.\n]{0,80}?\d|"
+                     r"(?<!lọc theo )(?<!bất kể )\btuân thủ(?! đề cương)[^.\n|]{0,120}?\d|"
+                     r"\d[\d.,]*\s*%?[^.\n|]{0,80}?\b(?:tuân thủ(?! đề cương)|đúng kế hoạch)|"
+                     r"đúng (?:kế hoạch|đề cương)[^.\n|]{0,80}?\d|thực tế (?:nhận|được)|nhận đủ|fidelity|adhere")
+#: hai cột «N = …» trở lên: bảng một cột «Toàn bộ» của thử nghiệm không phải bảng theo nhóm (25/12/2026)
+BANG_NEN_THEO_NHOM = (r"^\|[^\n]*\bN\s*=\s*\d[^\n|]*\|[^\n]*\bN\s*=\s*\d|"
+                      r"số người theo (?:nhóm|nhánh|trình tự)[^\n]*\d[^\n]*;[^\n]*\d|by group|each group")
+#: STROBE 14b — số thiếu theo TỪNG biến («(thiếu 17)»), hoặc nói rõ không biến nào thiếu / đủ 100%; tổng số ca đầy đủ
+#: («192/202») chưa cho biết biến nào thiếu
+THIEU_TUNG_BIEN = (r"\(\s*thiếu\s*\d|thiếu\s*(?:dữ liệu |số liệu |giá trị )?(?:ở |:|=)?\s*\d+|"
+                   r"\d+\s*(?:\([^)\n]*\)\s*)?(?:người|phiếu|hồ sơ|giá trị|ô)?\s*(?:\([^)\n]*\)\s*)?(?:bị )?thiếu|"
+                   r"biến thiếu:[^\n]{1,160}?\(\s*\d[\d.]*\s*(?:người|phiếu|hồ sơ|khu vực|điểm thời gian)|"
+                   r"không (?:có |biến nào |ai )[^.\n]{0,40}thiếu|"
+                   r"không\s+(?:[^\s.\n]+\s+){1,4}nào thiếu|"
+                   r"đủ dữ liệu[^\n]{0,80}?\b(\d[\d.]*)\s*/\s*\1\b|missing[^.\n]{0,40}\d|no missing")
+#: STROBE 14c — thời gian theo dõi KÈM SỐ; «Gãy xương mới trong thời gian theo dõi: Có | 173» là số biến cố
+THEO_DOI_CO_SO = (r"thời gian (?:theo dõi|quan sát)[^.\n|]{0,320}?(?:\d[\d.,]*\s*(?:ngày|tuần|tháng|năm|giờ|"
+                  r"điểm thời gian|lần đo)|(?:ngày|tuần|tháng|năm)\s*(?:thứ\s*)?\d)|"
+                  r"(?:tổng|trung vị|trung bình) thời gian (?:theo dõi|quan sát)[^.\n|]{0,80}\d|"
+                  r"thời gian (?:theo dõi|quan sát)[^.\n|]{0,160}?(?:tổng|trung vị|trung bình)[^.\n|]{0,40}?\d|"
+                  r"^\|\s*(?:tổng )?thời gian theo dõi[^|\n]*\|[^\n]*\d|"
+                  r"người[\s–-]năm[^.\n]{0,60}\d|\d[\d.,]*\s*(?:người|ca)[\s–-]năm|"
+                  r"(?:trung vị|trung bình|median|mean)[^.\n]{0,40}(?:theo dõi|follow)[^.\n]{0,60}\d|"
+                  r"(?:theo dõi|follow-?up)[^.\n|]{0,60}(?:trung vị|trung bình|median|mean)[^.\n]{0,60}\d")
+#: STROBE 15 (thuần tập) — số biến cố, tỷ suất hoặc tỷ lệ tích luỹ KÈM SỐ; «ca đầy đủ: 3148/4300» là số người đủ dữ liệu
+BIEN_CO_CO_SO = (r"(?:biến cố|ca (?:mắc|tử vong|bệnh mới)|\bevents?\b)[^.\n]{0,60}?\d|"
+                 r"\d[\d.,]*\s*(?:biến cố|ca (?:mắc|tử vong|bệnh mới)|events?\b)|"
+                 r"(?:tỷ suất|tích lu[ỹy]|tích lũy|incidence)[^.\n]{0,80}?\d|"
+                 r"^(?![^\n]*(?:ca đầy đủ|complete case|đủ dữ liệu))[^\n]*?\d+\s*/\s*\d+\s*\(\d|"
+                 r"chỉ số tóm tắt theo thời gian[^.\n\[]{0,40}\d")
+#: STROBE 16a — «chưa hiệu chỉnh đa so sánh», «hiệu chỉnh liên tục Yates» không phải hiệu chỉnh yếu tố nhiễu
+_KHONG_PHAI_NHIEU = r"(?!\s+(?:đa|nhiều|bội|liên tục|cho (?:đa|nhiều|bội|so sánh)))"
+UOC_LUONG_THO = r"\bthô\b|chưa hiệu chỉnh" + _KHONG_PHAI_NHIEU + r"|đơn biến|crude|unadjusted"
+UOC_LUONG_HIEU_CHINH = (r"(?<!chưa )(?<!không )hiệu chỉnh" + _KHONG_PHAI_NHIEU + r"|(?<!un)adjusted")
+BIEN_HIEU_CHINH = (r"(?:hiệu chỉnh|điều chỉnh) (?:theo|cho)(?!\s+(?:đa|nhiều|bội|so sánh))\s+\S|adjust(?:ed|ing) for|"
+                   r"mô hình đa biến|multivariable model")
+#: STROBE 16b — ranh giới của NHÓM; «Tuổi ≥ 18» ở tiêu chuẩn chọn và «p < 0,001» không phải ranh giới nhóm
+_MOC_NHOM = (r"(?:(?<!p )[<>≤≥]\s*(?!0[,.]0)\d|\d+\s*[–-]\s*\d+\s*(?:tuổi|năm|kg|mmol|mg|%|mmHg)|"
+             r"từ \d+[,.]?\d*\s*(?:đến|tới)\s*\d+|(?:dưới|trên|từ)\s*\d+[,.]?\d*\s*(?:tuổi|năm|kg|mmol|mg|%|mmHg|lần))")
+_CHU_NHOM = r"(?:nhóm|mức|phân (?:loại|vị|tầng)|tứ phân vị|chia|categor|group|stratum)"
+RANH_GIOI_NHOM = (r"^(?![^\n]*(?:tiêu chuẩn|tiêu chí) (?:chọn|nhận|loại|lựa chọn|đủ))[^\n]*?(?:"
+                  + _CHU_NHOM + r"[^\n]{0,200}?" + _MOC_NHOM + "|" + _MOC_NHOM + r"[^\n]{0,200}?" + _CHU_NHOM
+                  + r")|định nghĩa:[^\n]{0,200}?[<>≤≥]\s*\d|nhóm tuổi \d+ năm")
+#: PRISMA 13c — bảng hoặc biểu đồ của TỪNG nghiên cứu và ước lượng gộp; bảng tóm tắt phát hiện GRADE thuộc mục 15, 22
+BIEU_DIEN_TUNG_NC = (r"biểu đồ rừng|forest[- ]?plot|harvest plot|albatross|lập bảng|tabulat|"
+                     r"bảng[^.\n]{0,60}(?:từng|mỗi|các) nghiên cứu|bảng (?:kết quả|ước lượng)")
+#: SRQR S14 — NGƯỜI phân tích, cùng câu với việc mã hoá hoặc phân tích («người phỏng vấn (hai người)» là mục khác)
+NGUOI_PHAN_TICH_DT = (r"(?:mã ho[áa]|phân tích|cod(?:ed|ing)|analy[sz]ed)[^.\n]{0,160}(?:\d+|hai|ba|two|three) "
+                      r"(?:người|nhà nghiên cứu|nghiên cứu viên|researchers?|coders?)|"
+                      r"(?:\d+|hai|ba|two|three) (?:người|nhà nghiên cứu|nghiên cứu viên|researchers?|coders?)"
+                      r"(?! tham gia)[^.\n]{0,160}(?:mã ho[áa]|phân tích|cod(?:ed|ing)|analy[sz])|"
+                      r"mã ho[áa] độc lập|độc lập mã ho[áa]")
+#: COREQ 12, SRQR S12 — số người ĐÃ tham gia; «tối thiểu 12 phỏng vấn» là quy tắc dừng, chưa phải cỡ mẫu
+SO_NGUOI_DA_THAM_GIA = (r"(?<!tối thiểu )(?<!ít nhất )(?<!dự kiến )(?<!khoảng )(?<!\d)\d[\d.]*\s*(?:người (?!mã ho[áa]|"
+                        r"phân tích|phỏng vấn)|bệnh nhân|participants?\b|patients?\b)|\bN\s*=\s*\d")
 MA_DK = r"\bNCT\d{8}\b|\bISRCTN\d+|\bACTRN\d+|\bChiCTR|\bCTRI/|\bTCTR\d+|\bDRKS\d+|\bjRCT|số đăng ký[^.]{0,40}\d"
 #: (05/12/2026) CONSORT 2025 mục 27 — thuật ngữ tác hại ĐI CÙNG số đếm/tỷ lệ trong CÙNG câu của một đoạn. Yếu tố cũ chỉ
 #: là thuật ngữ ⇒ tiêu đề G7 «**§4b Tác hại theo nhóm — biến cố bất lợi (CONSORT 2025 mục 27):**» thành bằng chứng khi
@@ -501,13 +607,13 @@ _GHI_DE: Dict[tuple, dict] = {
                                                                           r"exploratory|hypothes",
                                  khi=K.MUC_TIEU_PHAN_TICH))),
     # «Nghiên cứu Đoàn hệ (Cohort)» của bộ sinh G7 — «đoàn hệ» đồng nghĩa «thuần tập» (22/11/2026, báo nhầm STROBE 4)
-    ("STROBE 2007", "4"): _g(("phuong_phap", "tom_tat"), "Nêu các yếu tố then chốt của thiết kế: tên thiết kế và hướng "
+    ("STROBE 2007", "4"): _g(("phuong_phap",), "Nêu các yếu tố then chốt của thiết kế: tên thiết kế và hướng "
                                                           "thời gian thu thập.",
                              (_y("tên thiết kế", THIET_KE_QS),
                               _y("hướng thời gian", r"hồi cứu|tiến cứu|(một|cùng) thời điểm|theo dõi|retrospective|"
                                                     r"prospective"))),
     # bệnh–chứng: yếu tố then chốt là cách xác định ca (ca mới mắc hay hiện mắc) — STROBE E&E mục 4
-    ("STROBE 2007", "4", "benh_chung"): _g(("phuong_phap", "tom_tat"), "Nêu tên thiết kế và yếu tố then chốt (ca mới "
+    ("STROBE 2007", "4", "benh_chung"): _g(("phuong_phap",), "Nêu tên thiết kế và yếu tố then chốt (ca mới "
                                                                         "mắc/hiện mắc hoặc hướng thời gian).",
                                            (_y("tên thiết kế", THIET_KE_QS),
                                             _y("hướng thời gian/ca mới mắc", r"hồi cứu|tiến cứu|ca (bệnh )?mới|"
@@ -560,8 +666,8 @@ _GHI_DE: Dict[tuple, dict] = {
                                                  "cỡ mẫu cuối cùng.",
                               (_y("công thức/phương pháp", TC.CONG_THUC_CO_MAU),
                                # «p=0.50» (bộ sinh G7): «0[,.]5\b» cũ không khớp vì sau «5» là «0»
-                               _y("tham số có nguồn", TC.THAM_SO_NGUON + r"|PMID\s*:?\s*\d{6,9}|doi\s*:?\s*10\.|"
-                                                                         r"p\s*=\s*0[,.]50?\b.{0,100}(lớn nhất|tối đa|"
+                               _y("tham số có nguồn", THAM_SO_CO_NGUON_BT
+                                  + r"|p\s*=\s*0[,.]50?\b.{0,100}(lớn nhất|tối đa|"
                                                                          r"thận trọng|chưa có (số liệu|dữ liệu|ước)|"
                                                                          r"không có (số liệu|dữ liệu))"),
                                _y("cỡ mẫu cuối cùng", TC.CO_MAU_CUOI))),
@@ -591,18 +697,14 @@ _GHI_DE: Dict[tuple, dict] = {
                                                     r"characteristics)|Đặc điểm (chung|nền|của đối tượng)",
                                    de_muc=True),)),
     ("STROBE 2007", "14b"): _g(("ket_qua",), "Báo cáo số người thiếu dữ liệu theo từng biến.",
-                               (_y("dữ liệu thiếu theo biến", r"thiếu[^.\n]{0,60}(\d|biến|ở)|không có (dữ liệu|giá trị)"
-                                                              r" thiếu|đủ dữ liệu (mọi|tất cả|các) biến|"
-                                                              r"complete case|ca đầy đủ|missing"),)),
+                               (_y("dữ liệu thiếu theo biến", THIEU_TUNG_BIEN),)),
+    ("STROBE 2007", "14c", "thuan_tap"): _g(("ket_qua",), "Tóm tắt thời gian theo dõi (trung bình/trung vị, tổng).",
+                                            (_y("thời gian theo dõi có số", THEO_DOI_CO_SO),)),
     # thuần tập: «Nhóm 0: 254/2869 (8,9%)…» là số biến cố theo nhóm trong cửa sổ theo dõi (bản thảo G7) — 22/11/2026
     # 05/12/2026 (ITS): «summary measures over time» của STROBE 15 — chuỗi tổng hợp không có biến cố đếm được; độ dốc
     # theo khoảng đo là chỉ số tóm tắt theo thời gian. Phải kèm SỐ ngay sau cụm (ô chờ điền không là bằng chứng).
     ("STROBE 2007", "15", "thuan_tap"): _g(("ket_qua",), "Báo cáo số biến cố hoặc chỉ số tóm tắt theo thời gian.",
-                                           (_y("số biến cố/chỉ số theo thời gian", r"số biến cố|tỷ suất|người[\s-]năm|"
-                                                                                   r"tích luỹ|tích lũy|\d+\s*/\s*\d+"
-                                                                                   r"\s*\(\d|incidence|events?|"
-                                                                                   r"chỉ số tóm tắt theo thời gian"
-                                                                                   r"[^.\n\[]{0,40}\d"),)),
+                                           (_y("số biến cố/chỉ số theo thời gian", BIEN_CO_CO_SO),)),
     # 10/12/2026 (YC-06, ngẫu nhiên Mendel hai mẫu trên thống kê tóm tắt): «summary measures» của STROBE 15 là liên quan
     # SNP–kết cục của từng biến công cụ (STROBE-MR 11a) — không có ca/tỷ lệ người; phải kèm SỐ ngay sau cụm
     ("STROBE 2007", "15", "cat_ngang"): _g(("ket_qua",), "Báo cáo số ca/tỷ lệ kết cục.",
@@ -611,17 +713,16 @@ _GHI_DE: Dict[tuple, dict] = {
                                                                            r"\d"),)),
     ("STROBE 2007", "16a"): _g(("ket_qua",), "Trình bày ước lượng thô và hiệu chỉnh kèm KTC; nêu biến đã hiệu "
                                               "chỉnh.",
-                               (_y("ước lượng thô", r"\bthô\b|chưa hiệu chỉnh|đơn biến|crude|unadjusted"),
-                                _y("ước lượng hiệu chỉnh", r"hiệu chỉnh|adjusted"),
+                               (_y("ước lượng thô", UOC_LUONG_THO),
+                                _y("ước lượng hiệu chỉnh", UOC_LUONG_HIEU_CHINH),
                                 _y("khoảng tin cậy", r"KTC|khoảng tin cậy|\bCI\b"),
                                 # bảng «Mô hình đa biến» liệt kê từng biến của mô hình (bộ sinh G7) — biến hiệu chỉnh
                                 # nêu theo hàng bảng
-                                _y("biến được hiệu chỉnh", r"hiệu chỉnh (theo|cho)|điều chỉnh theo|adjusted for|"
-                                                           r"(đã|sau khi) hiệu chỉnh|mô hình đa biến|"
-                                                           r"multivariable model")),
+                                _y("biến được hiệu chỉnh", BIEN_HIEU_CHINH)),
                                K.MUC_TIEU_PHAN_TICH, "có mục tiêu phân tích liên quan"),
     ("STROBE 2007", "16b"): _g(("ket_qua", "phuong_phap"), "Báo cáo ranh giới nhóm khi phân nhóm biến liên tục.",
-                               (_y("ranh giới nhóm", RANH_GIOI),), PHAN_NHOM_LIEN_TUC, "có phân nhóm biến liên tục"),
+                               (_y("ranh giới nhóm", RANH_GIOI_NHOM),), PHAN_NHOM_LIEN_TUC,
+                               "có phân nhóm biến liên tục"),
     ("STROBE 2007", "16c"): _g(("ket_qua", "ban_luan"), "Cân nhắc chuyển nguy cơ tương đối thành nguy cơ tuyệt đối.",
                                (_y("nguy cơ tuyệt đối", NGUY_CO_TUYET_DOI),), DO_LUONG_TUONG_DOI,
                                "có báo cáo số đo tương đối (OR/PR/RR/HR)", chan=False, ly_do_khong_chan=_CONSIDER),
@@ -684,7 +785,10 @@ _GHI_DE: Dict[tuple, dict] = {
                                 (_y("tài liệu được chia sẻ", r"đề cương|mã (phân tích|lập trình|lệnh|R)|script|"
                                                              r"dữ liệu (gốc|thô|giả danh|đã khử định danh)|bộ dữ liệu|"
                                                              r"(không|chưa) chia sẻ", so_lieu=True),
-                                 _y("cách tiếp cận", r"cung cấp|chia sẻ|truy cập|công bố|lưu (trữ|tại)|theo yêu cầu",
+                                 # «quyền truy cập cơ sở dữ liệu của nhóm nghiên cứu» là mục 12.1, không phải cách
+                                 # người đọc lấy đề cương hay mã phân tích
+                                 _y("cách tiếp cận", r"cung cấp|chia sẻ|công bố|theo yêu cầu|đặt (tại|trên|ở)|"
+                                                     r"lưu (trữ )?(tại|trên|ở|cùng)|truy cập (được|tại|qua)",
                                     so_lieu=True)), cung_doan=True),
     # ───── Việt Nam ─────
     ("Việt Nam", "TT43-HĐĐ"): _g(("phuong_phap", "cuoi"), "Nêu Hội đồng Đạo đức đã chấp thuận kèm số quyết định.",
@@ -1060,6 +1164,13 @@ _GHI_DE.update({
     # đặc điểm cá nhân) — bài báo nêu ở Phương pháp, cạnh người phỏng vấn (bản in lại bảng gốc trong PMC12567161,
     # PMC12731783). Tiêu chí đề cương xếp mục là «kế hoạch» nên bản chuyển đổi chỉ tìm ở Kết quả/Bàn luận — sai chỗ so
     # với chuẩn gốc; sửa phép đo, yếu tố giữ nguyên.
+    ("COREQ 2007", "12"): _g(("phuong_phap", "ket_qua"), "Nêu số người đã tham gia.",
+                             (_y("số người tham gia", SO_NGUOI_DA_THAM_GIA),)),
+    ("SRQR 2014", "S12"): _g(("phuong_phap", "ket_qua"), "Nêu số và đặc điểm người tham gia (có thể ở Kết quả).",
+                             (_y("số người tham gia", SO_NGUOI_DA_THAM_GIA),)),
+    ("SRQR 2014", "S14"): _g(("phuong_phap",), "Mô tả quá trình phân tích, ai tham gia, gắn với cách tiếp cận.",
+                             (_y("quá trình phân tích", r"mã ho[áa]|phân tích chủ đề|chủ đề"),
+                              _y("người phân tích", NGUOI_PHAN_TICH_DT))),
     ("COREQ 2007", "4"): _g(("phuong_phap", "ket_qua"), "Nêu giới của người phỏng vấn.",
                             (_y("giới người phỏng vấn", r"(người phỏng vấn|điều tra viên).{0,80}(nam|nữ|giới)"),)),
 })
@@ -1072,6 +1183,22 @@ _GHI_DE.update({
                             (_y("căn cứ xác định", r"triệu chứng|nghi ngờ|được chỉ định|kết quả (xét nghiệm )?trước|"
                                                    r"sổ đăng ký|danh sách|đến khám|có chỉ định|(trên|qua|theo) (siêu "
                                                    r"âm|xét nghiệm|chẩn đoán)"),)),
+    # 25/12/2026: lý do ngưỡng của xét nghiệm ĐÁNH GIÁ (mục 12a) từng làm mục 12b đạt ⇒ hai ý phải cùng đoạn
+    ("STARD 2015", "12b"): _g(("phuong_phap",), "Định nghĩa và nêu lý do ngưỡng/phân loại của tiêu chuẩn tham chiếu.",
+                              (_y("ngưỡng của chuẩn tham chiếu",
+                                  r"(tiêu )?chuẩn (tham chiếu|vàng)[^\n]{0,200}(ngưỡng|≥|>|điểm cắt|giai đoạn|phân độ|"
+                                  r"\bkPa\b|\bF[0-4]\b)|"
+                                  r"(ngưỡng|≥|điểm cắt)[^\n]{0,120}(tiêu )?chuẩn (tham chiếu|vàng)"),
+                               _y("lý do chọn ngưỡng",
+                                  r"(ngưỡng|điểm cắt)[^\n]{0,160}(theo (khuyến cáo|y văn|hướng dẫn)|\[\d+|vì|do\b|"
+                                  r"dựa (trên|vào)|được (khuyến cáo|dùng))|(khuyến cáo|hướng dẫn|y văn)[^\n]{0,80}"
+                                  r"(ngưỡng|điểm cắt)")), cung_doan=True),
+    # hàng «Chẩn đoán … ở người KHÔNG có xơ hoá tiến triển» là mục 21b
+    ("STARD 2015", "21a"): _g(("ket_qua",), "Báo cáo phân bố mức độ bệnh ở người có bệnh đích.",
+                              (_y("phân bố mức độ bệnh có số",
+                                  r"^(?![^\n]*(?:người|nhóm) không (?:có|mắc|bị))[^\n]*"
+                                  r"(?:mức độ (?:nặng|bệnh|xơ ho[áa])|"
+                                  r"giai đoạn|phân độ|\bF[0-4]\b|disease severity)[^\n]*\d"),)),
     ("STARD 2015", "13a"): _g(("phuong_phap",), "Người đọc xét nghiệm đánh giá có làm mù với chuẩn tham chiếu.",
                               (_y("làm mù người đọc xét nghiệm đánh giá",
                                   r"(index test|xét nghiệm (cần |chỉ điểm|được )?đánh giá|xét nghiệm chỉ điểm|FIB-4)"
@@ -1096,6 +1223,31 @@ _GHI_DE.update({
     # «định nghĩa: Có ≥1 lần nhập viện … ghi trong hồ sơ …, đối chiếu giấy ra viện» là cách xác định kết cục (22/11)
     # 24/12/2026: «Include details of any sample size calculation» — nêu tên phương pháp và N chốt thì chưa ai tính
     # lại được; phải có số tham số dự báo (kiểm định ngoài: AUC, O/E giả định) và một giả định đầu vào
+    # ───── TRIPOD+AI (25/12/2026): câu bằng chứng phải nói đúng việc của mục ─────
+    ("TRIPOD+AI 2024", "12b"): _g(("phuong_phap", "phu_luc"), "Mô tả cách xử lý yếu tố dự báo trong phân tích (dạng "
+                                                              "hàm, biến đổi, chuẩn hoá).",
+                                  (_y("dạng hàm/biến đổi", r"dạng (hàm|tuyến tính)|spline|phi tuyến|biến đổi|"
+                                                           r"chuẩn ho[áa] (?!khoảng trắng|mã)|"
+                                                           r"giữ (nguyên )?(dạng )?liên tục|tuyến tính"),),
+                                  "@phuong_phap,phu_luc:(xây dựng|phát triển) (một |mới )?(mô hình|thang điểm|"
+                                  "công cụ dự báo)", "có xây dựng mô hình"),
+    ("TRIPOD+AI 2024", "18e"): _g(("cuoi", "phuong_phap"), "Nêu khả năng chia sẻ dữ liệu nghiên cứu.",
+                                  (_y("chia sẻ dữ liệu",
+                                      r"(dữ liệu (cá (nhân|thể)|đã khử định danh|ở mức cá nhân|gốc|thô|nghiên cứu)|"
+                                      r"bộ dữ liệu|từ điển dữ liệu)[^\n]{0,160}(chia sẻ|cung cấp|theo yêu cầu|công bố|"
+                                      r"available)|(không|chưa) chia sẻ (dữ liệu|bộ dữ liệu)"),)),
+    ("TRIPOD+AI 2024", "23a"): _g(("ket_qua",), "Báo cáo hiệu năng kèm khoảng tin cậy, cả theo nhóm then chốt.",
+                                  (_y("hiệu năng kèm khoảng tin cậy",
+                                      r"(\bAUC\b|C-statistic|thống kê C|c-index|chỉ số C)[^\n]{0,80}\d[^\n]{0,40}"
+                                      r"(KTC|khoảng tin cậy|\bCI\b)"),
+                                   _y("theo nhóm then chốt", r"(nhóm nhỏ|phân nhóm|subgroup)[^\n]{0,160}\d"))),
+    ("TRIPOD+AI 2024", "25"): _g(("ban_luan",), "Diễn giải kết quả chính theo mục tiêu và nghiên cứu trước, gồm tính "
+                                                "công bằng.",
+                                 (_y("diễn giải", r"diễn giải|ý nghĩa|cho thấy|ghi nhận|mục tiêu|phát hiện"),
+                                  _y("tính công bằng",
+                                     r"công bằng|fairness|bất bình đẳng|"
+                                     r"(hiệu năng|\bAUC\b|C-statistic|phân biệt)[^\n]{0,160}"
+                                     r"(giữa (hai |các )?(nhóm|giới)|ở (nam|nữ)|theo (giới|tuổi|nhóm))"))),
     ("TRIPOD+AI 2024", "10"): _g(("phuong_phap",), "Giải thích cách xác định cỡ mẫu, kèm chi tiết phép tính.",
                                  (_y("phương pháp cỡ mẫu cho mô hình",
                                      r"Riley|\bEPV\b|pmsampsize|pmvalsampsize|biến cố (trên|mỗi|cho mỗi) "
@@ -1420,7 +1572,8 @@ _CONSORT: Dict[str, tuple] = {
             _y("phần kết luận", NHAN_KL, nhan=True), _y("số liệu kết quả", SO_KQ, so_lieu=True))),
     "2": (("phuong_phap", "cuoi", "tom_tat"), "Nêu cơ quan đăng ký, mã số (kèm đường dẫn) và ngày đăng ký.",
           (_y("cơ quan đăng ký", TC.DANG_KY + r"|ISRCTN|ANZCTR|ChiCTR|CTRI|Thai Clinical Trials"),
-           _y("mã số đăng ký", MA_DK), _y("ngày đăng ký", NGAY_DK))),
+           _y("mã số đăng ký", MA_DK), _y("đường dẫn tới bản ghi đăng ký", DUONG_DAN_DK),
+           _y("ngày đăng ký", NGAY_DK))),
     "3": (("phuong_phap", "cuoi"), "Nêu nơi truy cập đề cương và kế hoạch phân tích thống kê.",
           (_y("truy cập đề cương", r"(đề cương|protocol)[^.]{0,160}(truy cập|công bố|đăng tải|cung cấp|tài liệu bổ "
                                    r"sung|phụ lục|theo yêu cầu|available|lưu (trữ|tại))"),
@@ -1452,8 +1605,7 @@ _CONSORT: Dict[str, tuple] = {
     "7": (("gioi_thieu", "tom_tat"), "Nêu mục tiêu cụ thể về cả lợi ích và tác hại.",
           (_y("mục tiêu cụ thể", r"(nhằm|mục tiêu)[^.]{0,60}(đánh giá|so sánh|xác định|ước lượng|kiểm định)|"
                                  r"\bObjectives?\b"),
-           _y("mục tiêu về tác hại/an toàn", r"an toàn|tác hại|biến cố|bất lợi|tác dụng (phụ|không mong muốn)|"
-                                             r"harms?|safety"))),
+           _y("mục tiêu về tác hại/an toàn", MUC_TIEU_TAC_HAI))),
     "8": (("phuong_phap", "cuoi"), "Nêu chi tiết sự tham gia của người bệnh/công chúng vào thiết kế, thực hiện, báo cáo"
                                    " (hoặc nêu không có).",
           (_y("sự tham gia của người bệnh/công chúng", TC.PPI + r"|patient and public involvement"),)),
@@ -1479,8 +1631,7 @@ _CONSORT: Dict[str, tuple] = {
     "13": (("phuong_phap",), "Mô tả can thiệp và nhóm chứng đủ để lặp lại.",
            (_y("nhóm can thiệp", r"nhóm can thiệp|nhánh can thiệp|intervention (group|arm)"),
             _y("nhóm chứng", r"nhóm (đối )?chứng|nhánh chứng|control (group|arm)|comparator"),
-            _y("liều/tần suất/thời gian", r"mỗi (ngày|tuần|tháng)|\d+\s*(lần|tin nhắn|buổi)\s*/|trong \d+ (ngày|tuần|"
-                                          r"tháng)|hằng (ngày|tuần)|liều"))),
+            _y("liều/tần suất/thời gian", LIEU_CAN_THIEP))),
     # 15/12/2026 (CONSORT-Outcomes 2022, PMID 36511921 — đã gộp vào mục 14 CONSORT 2025): thêm chỉ số phân tích và
     # cách tổng hợp; trước đây tiêu chí ghi «cách tổng hợp» mà yếu tố chỉ đo kết cục chính/phụ và thời điểm
     "14": (("phuong_phap",), "Nêu kết cục chính và phụ định trước: biến đo, chỉ số phân tích, cách tổng hợp, "
@@ -1499,28 +1650,24 @@ _CONSORT: Dict[str, tuple] = {
            True),
     "16a": (("phuong_phap",), "Nêu cách xác định cỡ mẫu và mọi giả định.",
             (_y("công thức/phương pháp", TC.CONG_THUC_CO_MAU),
-             _y("tham số có nguồn", TC.THAM_SO_NGUON + r"|PMID\s*:?\s*\d{6,9}|doi\s*:?\s*10\."),
+             _y("tham số có nguồn", THAM_SO_CO_NGUON_BT),
              _y("cỡ mẫu cuối cùng", TC.CO_MAU_CUOI))),
     "16b": (("phuong_phap",), "Giải thích phân tích giữa kỳ và quy tắc dừng (hoặc nêu không có).",
             (_y("giữa kỳ/quy tắc dừng", r"phân tích giữa kỳ|quy tắc dừng|dừng sớm|interim|stopping"),)),
     "17a": (("phuong_phap",), "Nêu ai tạo trình tự ngẫu nhiên và bằng phương pháp nào.",
-            (_y("phương pháp tạo trình tự", r"(tạo|sinh) (trình tự|danh sách|chuỗi)|phần mềm|máy tính|bảng số ngẫu "
-                                            r"nhiên|computer"),
-             _y("người tạo", r"thống kê viên|người (độc lập|không tham gia)|độc lập|independent"))),
+            (_y("phương pháp tạo trình tự", TC.CACH_TAO_TRINH_TU), _y("người tạo", TC.NGUOI_TAO_TRINH_TU))),
     "17b": (("phuong_phap",), "Nêu kiểu ngẫu nhiên hoá và giới hạn (phân tầng, khối, cỡ khối).",
             (_y("kiểu ngẫu nhiên hoá", r"khối|ngẫu nhiên (đơn|giản đơn)|phân tầng|không phân tầng|tối thiểu hoá|"
                                        r"block|stratif|minimi[sz]"),)),
     "18": (("phuong_phap",), "Nêu cơ chế thực hiện trình tự phân bổ và cách giấu đến khi phân bổ.",
-           (_y("giấu phân bổ", r"giấu (phân bổ|trình tự)|phong bì|phân bổ trung tâm|qua (điện thoại|hệ thống)|"
-                               r"concealment|sealed"),)),
+           (_y("giấu phân bổ", TC.GIAU_PHAN_BO + r"|concealment|sealed"),)),
     "19": (("phuong_phap",), "Nêu người tuyển và người phân bổ có tiếp cận trình tự hay không.",
            (_y("kiểm soát tiếp cận trình tự", r"(tiếp cận|biết|giữ) (trình tự|danh sách)|người tuyển.{0,120}"
                                               r"(không|chỉ)|độc lập (sinh|giữ)|access to the (allocation|random)|"
                                               r"người không tham gia (tuyển|phân bổ)[^.]{0,40}giữ"),)),
     "20a": (("phuong_phap",), "Nêu ai được làm mù sau phân bổ (hoặc nêu nhãn mở).",
             (_y("làm mù", r"làm mù|che giấu|mù (đơn|đôi)|nhãn mở|blind|open[- ]label|mask"),
-             _y("đối tượng làm mù", r"người (tham gia|đo|đánh giá)|thống kê viên|người phân tích|bác sĩ|participants|"
-                                    r"assessors?|analysts?"))),
+             _y("đối tượng làm mù", AI_LAM_MU))),
     "20b": (("phuong_phap",), "Nếu làm mù: nêu cách làm mù và độ tương tự của can thiệp.",
             (_y("cách làm mù", r"(giống|tương tự) nhau|giả dược|cách làm mù|che (nhãn|mã)|tách (biệt|riêng) (vai trò|"
                                r"người)|placebo|identical|similar"),), TC.LAM_MU, "có làm mù"),
@@ -1529,17 +1676,14 @@ _CONSORT: Dict[str, tuple] = {
     # trơn có ở câu cố định «mọi ước lượng kèm 95%CI» của MỌI bản thảo; «hiệu số tỷ lệ» có ở dòng thiết kế «biên hiệu
     # số tỷ lệ −10 điểm %» (mô tả biên, không phải phương pháp) — cả hai sẽ thành bằng chứng giả.
     "21a": (("phuong_phap",), "Nêu phương pháp thống kê so sánh các nhóm cho kết cục chính, phụ và tác hại.",
-            (_y("phương pháp thống kê", TC.PP_THONG_KE + r"|risk difference|Newcombe"),
-             _y("kết cục chính", r"kết cục chính|phân tích chính|primary"))),
+            (_y("phương pháp thống kê cho kết cục chính", PP_KET_CUC_CHINH),)),
     "21b": (("phuong_phap",), "Định nghĩa ai được đưa vào từng phân tích và ở nhóm nào.",
-            (_y("quần thể phân tích", r"ý định điều trị|\bITT\b|theo đề cương|per[- ]protocol|(mọi|tất cả) (người|đối "
-                                      r"tượng) (được )?(ngẫu nhiên|phân bổ)|intention[- ]to[- ]treat"),)),
+            (_y("quần thể phân tích", TC.QUAN_THE_PHAN_TICH),)),
     "21c": (("phuong_phap",), "Nêu cách xử lý dữ liệu thiếu trong phân tích.",
             (_y("dữ liệu thiếu", TC.DU_LIEU_THIEU), _y("phương pháp xử lý", TC.XU_LY_THIEU)), None, "", True),
     "21d": (("phuong_phap",), "Nêu phân tích bổ sung (nhóm nhỏ, độ nhạy), phân biệt định trước với hậu kiểm.",
             (_y("phân tích bổ sung", r"phân tích (độ nhạy|phân nhóm|nhóm nhỏ)|sensitivity|subgroup"),
-             _y("định trước/hậu kiểm", r"định trước|tiền định|khai trước|post[- ]hoc|hậu kiểm|sau khi xem dữ liệu|"
-                                       r"pre-?specified"))),
+             _y("định trước/hậu kiểm", BO_SUNG_DINH_TRUOC))),
     "22a": (("ket_qua",), "Theo từng nhóm: số được phân bổ ngẫu nhiên, nhận can thiệp dự định, được phân tích kết cục "
                           "chính.",
             (_y("số được phân bổ ngẫu nhiên", SO_NGUOI + r"[^.;]{0,60}(phân bổ|chia|được) ngẫu nhiên|"
@@ -1567,8 +1711,8 @@ _CONSORT: Dict[str, tuple] = {
                           "hoạch).",
             # 05/12/2026: «tuân thủ» sau «lọc theo»/«bất kể» là câu MẪU SỐ của phân tích (mục 16: «… không lọc theo
             # tuân thủ»), không nói can thiệp đã thực hiện thế nào — từng làm 24a đạt giả ở bản thảo bắt chéo, bậc thang
-            (_y("thực hiện thực tế/tuân thủ", r"(?<!lọc theo )(?<!bất kể )tuân thủ|thực tế (nhận|được)|đúng (kế hoạch|"
-                                              r"đề cương)|nhận đủ|fidelity|adhere"),)),
+            # 25/12/2026: thêm số, và bỏ câu «tuân thủ … không được phân tích»
+            (_y("thực hiện thực tế/tuân thủ", THUC_HIEN_THUC_TE),)),
     # 22/11/2026 (giả lập đầu–cuối RCT): «chăm sóc thường quy» là TÊN NHÓM CHỨNG — «`0` = Chăm sóc thường quy» (mã
     # nhóm trong dữ liệu khoá), «nhóm chăm sóc thường quy: 118», «so với chăm sóc thường quy» — từng làm 24b ĐẠT GIẢ.
     # Chỉ nhận cụm này khi câu nói mỗi nhóm NHẬN nó («cả hai nhóm tiếp tục chăm sóc thường quy»).
@@ -1579,7 +1723,7 @@ _CONSORT: Dict[str, tuple] = {
     "25": (("ket_qua",), "Có bảng đặc điểm nền nhân khẩu và lâm sàng theo từng nhóm.",
            (_y("bảng đặc điểm nền", r"(Bảng|Table)\s*\d+[.:]?[^\n]{0,20}(Đặc điểm|baseline|characteristics)|"
                                     r"Đặc điểm (nền|ban đầu|chung)", de_muc=True),
-            _y("theo nhóm", r"nhóm (can thiệp|chứng|đối chứng)|mỗi nhóm|từng nhóm|by group|each group"))),
+            _y("theo nhóm", BANG_NEN_THEO_NHOM))),
     "26": (("ket_qua",), "Mỗi kết cục chính và phụ theo nhóm: số phân tích, số có dữ liệu, kết quả từng nhóm, hiệu ứng "
                          "kèm độ chính xác; kết cục nhị phân trình bày cả hiệu ứng tuyệt đối và tương đối.",
            (_y("số được phân tích theo nhóm", r"\bn\s*=\s*\d|\d+\s*/\s*\d+|\d+ người"),
@@ -1842,7 +1986,9 @@ _PRISMA_2020: Dict[str, tuple] = {
                           r"population|participants|patients"),
            _y("can thiệp/phơi nhiễm", r"can thiệp|phơi nhiễm|điều trị|thuốc|liệu pháp|intervention|exposure|"
                                       r"treatment"),
-           _y("kết cục", r"kết cục|outcome|tử vong|nhập viện|biến cố|tỷ lệ|nguy cơ|hiệu quả"))),
+           _y("kết cục", r"kết cục|outcome|tử vong|nhập viện|biến cố|tỷ lệ|nguy cơ|hiệu quả")),
+          # 25/12/2026: quần thể, can thiệp và kết cục nhặt ở ba câu khác nhau không phải một câu mục tiêu
+          None, "", True),
     "5": (("phuong_phap",), "Nêu tiêu chí chọn và loại của tổng quan (kể cả đặc điểm báo cáo: ngôn ngữ, năm, tình "
                             "trạng công bố) và cách nhóm nghiên cứu cho các tổng hợp.",
           (_y("tiêu chí chọn", TIEU_CHUAN_CHON_BT + r"|tiêu chí nhận"),
@@ -1908,9 +2054,7 @@ _PRISMA_2020: Dict[str, tuple] = {
                                                 r"ước tính (SD|độ lệch chuẩn)|missing (summary )?statistics|"
                                                 r"data conversion|liên hệ tác giả"),)),
     "13c": (("phuong_phap",), "Nêu cách lập bảng hoặc biểu diễn kết quả từng nghiên cứu và các tổng hợp.",
-            (_y("cách lập bảng/biểu diễn", r"biểu đồ rừng|forest[- ]?plot|bảng[^.\n]{0,12}(đặc điểm|kết quả|tóm tắt|"
-                                           r"ước lượng)|lập bảng|tabulat|tóm tắt phát hiện|summary of findings|"
-                                           r"harvest plot|albatross"),)),
+            (_y("cách lập bảng/biểu diễn", BIEU_DIEN_TUNG_NC),)),
     "13d": (("phuong_phap",), "Nêu phương pháp tổng hợp và lý do chọn; nếu gộp: mô hình, cách xác định mức không đồng "
                               "nhất, phần mềm.",
             (_y("mô hình/phương pháp tổng hợp", r"hiệu ứng (ngẫu nhiên|cố định)|random[- ]effects?|fixed[- ]effects?|"
@@ -1977,7 +2121,10 @@ _PRISMA_2020: Dict[str, tuple] = {
              _y("số đo không đồng nhất", r"I²|\bI2\b|\bτ²?\s*[=:]|\bQ\s*=|không đồng nhất|heterogeneity",
                 so_lieu=True))),
     "20c": (("ket_qua",), "Trình bày kết quả khảo sát nguyên nhân không đồng nhất (phân nhóm, hồi quy gộp).",
-            (_y("kết quả phân nhóm/hồi quy gộp", PHAN_NHOM_TQ),), PHAN_NHOM_TQ,
+            # tên mục «Phân nhóm tiền định» chưa phải kết quả ⇒ cụm phải đi kèm số trong cùng dòng, hoặc nói rõ là
+            # không làm phân tích này
+            (_y("kết quả phân nhóm/hồi quy gộp", r"(?:" + PHAN_NHOM_TQ + r")[^\n]{0,300}\d|"
+                r"không (?:chạy|làm|thực hiện)[^.\n]{0,60}(?:phân nhóm|hồi quy gộp)"),), PHAN_NHOM_TQ,
             "có phương pháp khảo sát không đồng nhất (phân nhóm/hồi quy gộp)"),
     "20d": (("ket_qua",), "Trình bày kết quả mọi phân tích độ nhạy.",
             (_y("kết quả phân tích độ nhạy (hình/bảng hoặc số)",

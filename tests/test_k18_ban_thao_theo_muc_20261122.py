@@ -273,7 +273,8 @@ def test_g7_ly_do_mien_va_dang_ky_tu_g2(tmp_path):
     d = _meta(tmp_path, G2={"recruitment_mode": "RETROSPECTIVE_SECONDARY_DATA", "registration_registry":
                             "ClinicalTrials.gov", "registration_date": "2027-02-01"})
     assert "hồi cứu" in G7._ly_do_mien_g7(d)
-    assert G7._dang_ky_g7(d, "NCT99999999") == "ClinicalTrials.gov NCT99999999 (đăng ký ngày 2027-02-01)"
+    assert G7._dang_ky_g7(d, "NCT99999999") == ("ClinicalTrials.gov NCT99999999, https://clinicaltrials.gov/study/"
+                                                "NCT99999999 (đăng ký ngày 01/02/2027)")  # CONSORT 2025 mục 2
     assert G7._dang_ky_g7(d, "[CẦN SỐ ĐĂNG KÝ]") == "[CẦN SỐ ĐĂNG KÝ]"
     assert G7._ly_do_mien_g7(_meta(tmp_path, G2={"recruitment_mode": "NOT_APPLICABLE"})) is None
 

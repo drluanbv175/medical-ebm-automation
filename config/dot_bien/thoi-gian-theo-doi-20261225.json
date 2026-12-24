@@ -1,0 +1,45 @@
+{
+ "ghi_chu": "25/12/2026 — bài sống còn nói người tham gia được theo dõi bao lâu, một lần, đối chiếu với R.",
+ "dot_bien": [
+  {
+   "ma": "TGD-DINH-LUONG",
+   "chot": "[Thời gian theo dõi 25/12] phơi nhiễm định lượng thì bài mất câu thời gian theo dõi",
+   "tep": "tools/run_stats_analysis.py",
+   "cu": "        return {**ra, \"theo_doi\": td} if td else ra\n",
+   "moi": "        return ra\n",
+   "test": "tests/test_thoi_gian_theo_doi_20261225.py::test_phoi_nhiem_dinh_luong_van_noi_thoi_gian_theo_doi_chung"
+  },
+  {
+   "ma": "TGD-KM",
+   "chot": "[Thời gian theo dõi 25/12] tóm tắt sống còn không có thời gian theo dõi",
+   "tep": "tools/run_stats_analysis.py",
+   "cu": "        result[\"theo_doi\"] = td\n",
+   "moi": "        del td\n",
+   "test": "tests/test_thoi_gian_theo_doi_20261225.py::test_kaplan_meier_ghi_khoi_theo_doi"
+  },
+  {
+   "ma": "TGD-TRUNG-VI",
+   "chot": "[Thời gian theo dõi 25/12] trung vị theo dõi tính bằng trung bình",
+   "tep": "tools/run_stats_analysis.py",
+   "cu": "\"trung_vi\": round(float(np.median(tat)), 2),\n",
+   "moi": "\"trung_vi\": round(float(np.mean(tat)), 2),\n",
+   "test": "tests/test_thoi_gian_theo_doi_20261225.py::test_tong_trung_vi_khoang_toan_mau_va_theo_nhom"
+  },
+  {
+   "ma": "TGD-LAP",
+   "chot": "[Thời gian theo dõi 25/12] câu thời gian theo dõi lặp ở mọi phân tích phụ",
+   "tep": "tools/run_g7_auto.py",
+   "cu": " if isinstance(km, dict) and tien_to == \"G6\" else [], NHAN_DOI_CHIEU_G6\n",
+   "moi": " if isinstance(km, dict) else [], NHAN_DOI_CHIEU_G6\n",
+   "test": "tests/test_thoi_gian_theo_doi_20261225.py::test_cau_chi_in_o_phan_tich_chinh"
+  },
+  {
+   "ma": "TGD-R",
+   "chot": "[Thời gian theo dõi 25/12] trung vị theo dõi không so với R",
+   "tep": "tools/cau_noi_r.py",
+   "cu": "                        {\"uoc_luong\": y.get(\"trung_vi\")}, tran=0.0051))\n",
+   "moi": "                        {\"uoc_luong\": x[\"trung_vi\"]}, tran=0.0051))\n",
+   "test": "tests/test_thoi_gian_theo_doi_20261225.py::test_doi_chieu_voi_r_tung_nhom_va_bat_lech"
+  }
+ ]
+}

@@ -904,6 +904,72 @@ def vai_tro_tu_dong(dong: Iterable[Mapping[str, str]]) -> Dict[str, Any]:
     return ra
 
 
+#: 25/12/2026 (đọc Bảng 1 của các bài dữ liệu «như thật»): đặc tả không khai biến cho Bảng 1 thì bộ tính từng lấy MỌI
+#: cột của tệp, nên bản nộp in «Đồng ý tham gia 100%», «Tuổi ≥ 18», kết cục chính và vị trí gãy xương vào bảng đặc điểm
+#: nền. STROBE mục 14a và CONSORT 2025 mục 25 đòi đặc điểm của người tham gia LÚC VÀO; các vai dưới đây không phải thế.
+VAI_NGOAI_BANG1 = frozenset({"ket_cuc_chinh", "ket_cuc_phu", "ton_hai", "su_kien", "tuan_thu_de_cuong", "trong_so",
+                             "giai_doan", "tieu_thuan_tap", "phep_do_so_sanh", "ma_bien_the", "sai_so_phoi_nhiem",
+                             "sai_so_ket_cuc"})
+#: vai mà người lập kế hoạch đã khai là dữ kiện mô tả hoặc yếu tố của mô hình: giữ dù cột chỉ có một giá trị
+VAI_TRONG_BANG1 = frozenset({"mo_ta", "hiep_bien", "phan_tang", "yeu_to", "phoi_nhiem", "do_truoc", "bien_ghep",
+                             "thoi_gian"})
+_PHIEU_SANG_LOC = re.compile(r"(?:^|_)(?:sang_loc|tuyen_chon|tieu_chuan|dong_y|dong_thuan|screen|eligib|consent)")
+_PHIEU_KET_CUC = re.compile(r"(?:^|_)(?:theo_doi|ket_cuc|bien_co|ton_hai|follow|outcome|adverse)")
+#: STROBE mục 14c: thời gian theo dõi được tóm tắt cùng đặc điểm người tham gia dù nằm ở phiếu theo dõi
+_NHAN_TG_THEO_DOI = re.compile(r"thoi gian theo doi|follow-?up (?:time|duration)|duration of follow")
+
+
+def bien_ngoai_bang1(out_dir: Path, cot: Iterable[str], hang_so: Iterable[str] = ()) -> Dict[str, str]:
+    """{cột: lý do} của các cột KHÔNG vào Bảng 1 khi đặc tả không tự khai biến của bảng.
+
+    Theo thứ tự: vai ở ma trận (kết cục, tổn hại, cờ quần thể, trọng số…; định nghĩa thay thế của một kết cục; lần đo
+    lặp sau lần đầu), rồi phiếu nhập liệu của cột mà ma trận không nhắc tới (phiếu sàng lọc, phiếu theo dõi hoặc kết
+    cục, trừ thời gian theo dõi), rồi cột chỉ có một giá trị (`hang_so`, nơi gọi đếm trên quần thể phân tích). Biến khai
+    `mo_ta` luôn được giữ. Ô chọn nhiều «x___1» xét theo trường gốc «x». Không đọc được ma trận ⇒ {} — không đoán theo
+    tên."""
+    import dinh_nghia_thay_the as DTT  # noqa: PLC0415
+
+    dong = doc_ma_tran(Path(out_dir))[0]
+    if not dong:
+        return {}
+    bo_bien = doc_bo_bien(Path(out_dir))[0] or {}
+    vai: Dict[str, set] = {}
+    for r in dong:
+        b = str(r.get("bien") or "").strip()
+        if b and not _trong(b):
+            vai.setdefault(b, set()).add(str(r.get("vai_tro") or "").strip())
+    thay = {d["bien"]: d for d in DTT.ghep(dong)[0]}
+    lan_sau = {c for ds in cap_lan_do(dong)[0].values() for c in ds[1:]}
+    hang_so, ra = set(hang_so), {}
+    for c in cot:
+        goc = str(c).split("___")[0]
+        v = vai.get(str(c)) or vai.get(goc) or set()
+        truong = bo_bien.get(str(c)) or bo_bien.get(goc) or {}
+        phieu = re.sub(r"[^a-z0-9]+", "_", bo_dau(truong.get("Form Name")))
+        if "mo_ta" in v:
+            continue
+        if xau := sorted(v & VAI_NGOAI_BANG1):
+            ra[c] = f"vai «{xau[0]}» ở ma trận mục tiêu – biến"
+        elif c in thay and thay[c]["vai_thay"] in VAI_NGOAI_BANG1:
+            ra[c] = f"định nghĩa thay thế của kết cục «{thay[c]['thay']}»"
+        elif c in lan_sau:
+            ra[c] = "lần đo lặp sau lần đo đầu"
+        elif not v and _PHIEU_SANG_LOC.search(phieu):
+            ra[c] = f"phiếu sàng lọc «{truong.get('Form Name')}»"
+        elif not v and _PHIEU_KET_CUC.search(phieu) and not _NHAN_TG_THEO_DOI.search(bo_dau(truong.get("Field Label"))):
+            ra[c] = f"phiếu theo dõi/kết cục «{truong.get('Form Name')}»"
+        elif c in hang_so and not v & VAI_TRONG_BANG1:
+            ra[c] = "chỉ có một giá trị trong quần thể phân tích"
+    return ra
+
+
+def bien_phan_bo(out_dir: Path) -> Optional[str]:
+    """Biến phân bổ của thử nghiệm = biến phơi nhiễm DUY NHẤT ở ma trận; không có hoặc hơn một ⇒ None, không chọn hộ."""
+    dong = doc_ma_tran(Path(out_dir))[0] or []
+    pn = vai_tro_tu_dong(dong)["phoi_nhiem"]
+    return pn[0] if len(pn) == 1 else None
+
+
 def vai_tro_bien(out_dir: Path, study: str) -> Optional[Dict[str, Any]]:
     """Vai trò biến từ ma trận ĐẠT; ma trận vắng/chưa đạt ⇒ None (nơi gọi phải dừng, không đoán)."""
     kq = kiem(out_dir, study)

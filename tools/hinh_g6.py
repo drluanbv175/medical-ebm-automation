@@ -225,8 +225,10 @@ def hinh_cua_phan_tich(study: str, pt: Dict[str, Any], thu_muc: Path, nap: Calla
             import pandas as pd  # noqa: PLC0415
 
             cot_g6 = list(dict.fromkeys(PT.cot_can(dac_thu, ts)))
+            # 25/12/2026: cột phân nhóm của bảng hiệu năng đi kèm, ô thiếu không loại người khỏi mô hình (như G6)
+            cot_kem = [c for c in ts.get("hieu_nang_theo") or [] if c not in cot_g6]
             dong_g6, ts, _goc, _bang, _bo = PT.mo_hiep_bien(
-                nap(study, cot_g6, loc)[cot_g6].dropna().to_dict("records"), ts)
+                nap(study, cot_g6 + cot_kem, loc)[cot_g6 + cot_kem].dropna(subset=cot_g6).to_dict("records"), ts)
             bang_g6 = pd.DataFrame(dong_g6)
 
             def nap(_study, _cot, _loc):
@@ -254,11 +256,29 @@ def hinh_cua_phan_tich(study: str, pt: Dict[str, Any], thu_muc: Path, nap: Calla
             import bieu_do_chan_doan as CD  # noqa: PLC0415
 
             yt, cov = ts["outcome"], list(ts.get("covariates") or [])
-            df = nap(study, [yt, *cov], loc)[[yt, *cov]].dropna()
+            theo = list(ts.get("hieu_nang_theo") or [])
+            cot = list(dict.fromkeys([yt, *cov, *theo]))
+            df = nap(study, cot, loc)[cot].dropna(subset=[yt, *cov])
             y = np.array(PT.ma_01(df[yt].tolist(), yt, "dự báo — kết cục"))
             X = np.column_stack([np.ones(len(y)), df[cov].astype(float).to_numpy()])
             b, _ = CD._hoi_quy_logistic(X, y)
             p = 1 / (1 + np.exp(-(X @ b)))
+            for c in theo:  # 25/12/2026: hiệu chuẩn của chính mô hình này ở từng phân nhóm định trước
+                from khung_bieu_bang import _thuong_dau  # noqa: PLC0415
+
+                tu_dien = _nhan_de_tai(thu_muc.parent, study).get(c) or {}
+                ma = np.array([PT._ma_nhom(v) if v is not None and v == v and str(v).strip() else None
+                               for v in df[c].tolist()], dtype=object)
+                ten = {m: str((tu_dien.get("ma") or {}).get(m) or m) for m in sorted(
+                    {m for m in ma if m is not None}, key=PT.khoa_ma_nhom)}
+                dich = _them("hieu-chuan-theo-nhom" + ("" if len(theo) == 1 else f"-{c}"),
+                             f"Hiệu chuẩn của cùng mô hình theo {_thuong_dau(str(tu_dien.get('nhan') or c))}")
+                try:
+                    CD.ve_hieu_chuan_theo_nhom(y, p, ma, dich, ten, ngon_ngu)
+                except CD.LoiBieuDo as e:  # phân nhóm quá ít biến cố hoặc quá nhiều mức: bảng số vẫn có, bỏ hình
+                    ra[-1] = {"loai": ra[-1]["loai"], "trang_thai": "KHONG_CAN", "ly_do": str(e)[:300]}
+            if theo and vai == "nhom_con":
+                return ra  # hiệu chuẩn chung, ROC và đường cong quyết định đã vẽ ở phân tích chính
             CD.ve_hieu_chuan(y, p, _them("hieu-chuan", "Đường hiệu chuẩn"), "", 10, ngon_ngu)
             CD.ve_roc(y, {"Mô hình" if ngon_ngu == "vi" else "Model": p}, _them("roc", "ROC mô hình"),
                       danh_dau_youden=False, ngon_ngu=ngon_ngu)
@@ -858,6 +878,10 @@ def hinh_cua_phan_tich(study: str, pt: Dict[str, Any], thu_muc: Path, nap: Calla
         import bieu_do_mo_ta as MT  # noqa: PLC0415
 
         cot = list(ts["ty_le"])
+        # 25/12/2026 (đọc bài thí điểm): sáu hình, mỗi hình MỘT cột cho một con số đã có đủ trong câu văn
+        if len(cot) == 1 and vai != "chinh":
+            return [{"loai": "cot-ktc", "trang_thai": "KHONG_CAN",
+                     "ly_do": "chỉ một tỷ lệ, câu văn đã nêu đủ tử số, mẫu số và khoảng tin cậy"}]
         df = nap(study, cot, loc)
         # 22/12/2026: SAP tính tỷ lệ «đạt từ ngưỡng trở lên» cho thang điểm (`nguong_ty_le`) ⇒ hình dùng ĐÚNG ngưỡng đó;
         # trước đây chỉ vẽ biến 0/1 nên đề tài thang điểm luôn thiếu hình tỷ lệ bắt buộc

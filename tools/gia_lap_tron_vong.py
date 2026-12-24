@@ -3734,6 +3734,12 @@ class TronVong:
         if lay in ("do_nhay", "do_dac_hieu", "ppv", "npv"):
             t = dt.get(lay) or {}
             return kq(t.get("uoc_luong"), t.get("ci_95_wilson"), None, tep_tom, 2)
+        if lay.startswith("c_statistic:"):
+            # 25/12/2026: C-statistic của CÙNG mô hình ở một phân nhóm — «c_statistic:<biến>=<mã>»
+            b, _, m = lay[len("c_statistic:"):].partition("=")
+            t = next((x.get("c_statistic") for k in dt.get("hieu_nang_theo_nhom") or [] if k.get("bien") == b
+                      for x in k.get("nhom") or [] if x.get("muc") == m), None) or {}
+            return kq(t.get("auc"), t.get("ci_95"), None, tep_tom, 2)
         if lay in ("auc", "c_statistic"):
             t = dt.get(lay) or {}
             return kq(t.get("auc"), t.get("ci_95"), None, tep_tom, 2)

@@ -1177,8 +1177,19 @@ _KHONG_NGAU_NHIEN = re.compile(r"\bnon-?\s?randomi[sz]ed|mendelian randomi[sz]at
                                r"(?:target|hypothetical) trial emulation|"
                                r"emulat\w+ (?:an? |the )?(?:\w+ )?target trial", re.I)
 _BAI_DE_CUONG = re.compile(r"\b(?:study|trial|review) protocol\b|\bprotocol (?:for|of) (?:an? |the )|"
-                           r"\bdesign and rationale\b|\brationale and design\b|\bstatistical analysis plan for\b", re.I)
+                           r"\bdesign and rationale\b|\brationale and design\b|\bstatistical analysis plan for\b|"
+                           # 25/12/2026: «… Study Design of the TAMIS T…», «Design of the … Trial»
+                           r"\b(?:study|trial) design of (?:an? |the )|"
+                           r"(?:^|[:.]\s*)(?:rationale,? )?(?:and )?design of (?:an? |the )[^:.]{0,80}"
+                           r"\b(?:trial|study)\b", re.I)
 LOAI_DE_CUONG = "Đề cương nghiên cứu (chưa có kết quả)"
+
+
+def la_bai_de_cuong(tieu_de: Any) -> bool:
+    """Tên bài tự nói là đề cương, kế hoạch phân tích hoặc mô tả thiết kế: chưa có kết quả để làm bằng chứng."""
+    return bool(_BAI_DE_CUONG.search(str(tieu_de or "")))
+
+
 #: tên bài tự nói là tài liệu phương pháp hoặc chuẩn báo cáo. Không dò tên viết tắt của chuẩn (TARGET, CARE, RECORD…)
 #: vì nhiều thử nghiệm lâm sàng cũng mang các tên ấy
 _TIEU_DE_PHUONG_PHAP = re.compile(

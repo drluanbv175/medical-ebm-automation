@@ -332,8 +332,13 @@ def phan_tich_theo_thiet_ke(thiet_ke: str) -> list:
                                                 "covariates": ["exposure_var", "age"],
                                                 "nguong_quyet_dinh": NGUONG_DCA_DO_GA})
         chinh = {"id": "chinh", "vai": "chinh", "sap_muc": "§4", "mo_ta": "phân tích chính theo SAP §4", "tham_so": ts}
-        return _ke_thua(chinh, [{"id": i, "vai": "do_nhay", "sap_muc": "§9", "mo_ta": neo, "sap_neo": neo,
-                                 "tham_so": dict(ts)} for i, neo in [*neo_9, ("cc_vs_mi", "Complete case vs MI")]])
+        ds = _ke_thua(chinh, [{"id": i, "vai": "do_nhay", "sap_muc": "§9", "mo_ta": neo, "sap_neo": neo,
+                               "tham_so": dict(ts)} for i, neo in [*neo_9, ("cc_vs_mi", "Complete case vs MI")]])
+        if thiet_ke == "prediction":  # 25/12/2026: SAP §7 báo hiệu năng của CÙNG mô hình ở từng phân nhóm, không lọc
+            ds[1].update(mo_ta="Nhóm nhỏ tiền định: hiệu năng của cùng mô hình theo nhóm tuổi",
+                         tham_so={**{k: v for k, v in ts.items() if k != "nguong_quyet_dinh"},
+                                  "hieu_nang_theo": ["age"]})
+        return ds
     if thiet_ke == "sr_ma":
         ts = {"loai_dac_thu": "gop", "nhan_nghien_cuu": "record_id", "su_kien_can_thiep": "primary_outcome",
               "n_can_thiep": "age", "su_kien_chung": "exposure_var", "n_chung": "age"}

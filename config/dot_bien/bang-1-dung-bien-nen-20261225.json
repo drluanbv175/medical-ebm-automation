@@ -1,0 +1,149 @@
+{
+ "ghi_chu": "25/12/2026 — Bảng 1 chỉ gồm đặc điểm lúc vào nghiên cứu; bài một nhóm có cột toàn bộ và cột phụ của thiết kế; cột mang tên nhóm.",
+ "dot_bien": [
+  {
+   "ma": "B1N-VAI",
+   "chot": "[Bảng 1 đúng biến nền 25/12] kết cục, tổn hại lọt vào bảng đặc điểm nền",
+   "tep": "tools/ma_tran_muc_tieu_bien.py",
+   "cu": "        if xau := sorted(v & VAI_NGOAI_BANG1):\n",
+   "moi": "        if xau := []:\n",
+   "test": "tests/test_bang1_dung_bien_nen_20261225.py::test_bo_dung_cot_khong_phai_dac_diem_luc_vao_va_noi_ly_do"
+  },
+  {
+   "ma": "B1N-THAY-THE",
+   "chot": "[Bảng 1 đúng biến nền 25/12] định nghĩa thay thế của kết cục lọt vào bảng nền",
+   "tep": "tools/ma_tran_muc_tieu_bien.py",
+   "cu": "        elif c in thay and thay[c][\"vai_thay\"] in VAI_NGOAI_BANG1:\n",
+   "moi": "        elif False:\n",
+   "test": "tests/test_bang1_dung_bien_nen_20261225.py::test_bo_dung_cot_khong_phai_dac_diem_luc_vao_va_noi_ly_do"
+  },
+  {
+   "ma": "B1N-LAN-SAU",
+   "chot": "[Bảng 1 đúng biến nền 25/12] lần đo lặp sau lần đầu lọt vào bảng nền",
+   "tep": "tools/ma_tran_muc_tieu_bien.py",
+   "cu": "        elif c in lan_sau:\n",
+   "moi": "        elif False:\n",
+   "test": "tests/test_bang1_dung_bien_nen_20261225.py::test_bo_dung_cot_khong_phai_dac_diem_luc_vao_va_noi_ly_do"
+  },
+  {
+   "ma": "B1N-SANG-LOC",
+   "chot": "[Bảng 1 đúng biến nền 25/12] câu của phiếu sàng lọc lọt vào bảng nền",
+   "tep": "tools/ma_tran_muc_tieu_bien.py",
+   "cu": "        elif not v and _PHIEU_SANG_LOC.search(phieu):\n",
+   "moi": "        elif False:\n",
+   "test": "tests/test_bang1_dung_bien_nen_20261225.py::test_bo_dung_cot_khong_phai_dac_diem_luc_vao_va_noi_ly_do"
+  },
+  {
+   "ma": "B1N-THOI-GIAN",
+   "chot": "[Bảng 1 đúng biến nền 25/12] thời gian theo dõi bị bỏ khỏi bảng cùng phiếu theo dõi",
+   "tep": "tools/ma_tran_muc_tieu_bien.py",
+   "cu": " and not _NHAN_TG_THEO_DOI.search(bo_dau(truong.get(\"Field Label\")))",
+   "moi": " and True",
+   "test": "tests/test_bang1_dung_bien_nen_20261225.py::test_bo_dung_cot_khong_phai_dac_diem_luc_vao_va_noi_ly_do"
+  },
+  {
+   "ma": "B1N-HANG-SO",
+   "chot": "[Bảng 1 đúng biến nền 25/12] biến đã khai vai mà chỉ có một giá trị bị bỏ im",
+   "tep": "tools/ma_tran_muc_tieu_bien.py",
+   "cu": "        elif c in hang_so and not v & VAI_TRONG_BANG1:\n",
+   "moi": "        elif c in hang_so:\n",
+   "test": "tests/test_bang1_dung_bien_nen_20261225.py::test_bo_dung_cot_khong_phai_dac_diem_luc_vao_va_noi_ly_do"
+  },
+  {
+   "ma": "B1N-O-CHON",
+   "chot": "[Bảng 1 đúng biến nền 25/12] ô chọn nhiều không xét theo trường gốc",
+   "tep": "tools/ma_tran_muc_tieu_bien.py",
+   "cu": "        v = vai.get(str(c)) or vai.get(goc) or set()\n",
+   "moi": "        v = vai.get(str(c)) or set()\n",
+   "test": "tests/test_bang1_dung_bien_nen_20261225.py::test_o_chon_nhieu_xet_theo_truong_goc_va_khong_co_ma_tran_thi_khong_doan"
+  },
+  {
+   "ma": "B1N-PHAN-BO",
+   "chot": "[Bảng 1 đúng biến nền 25/12] nhiều biến phơi nhiễm vẫn chọn bừa một biến phân bổ",
+   "tep": "tools/ma_tran_muc_tieu_bien.py",
+   "cu": "    return pn[0] if len(pn) == 1 else None\n",
+   "moi": "    return pn[0] if pn else None\n",
+   "test": "tests/test_bang1_dung_bien_nen_20261225.py::test_bien_phan_bo_chi_khi_dung_mot_bien_phoi_nhiem"
+  },
+  {
+   "ma": "B1N-MOT-NHANH",
+   "chot": "[Bảng 1 đúng biến nền 25/12] dữ liệu một nhánh vẫn chia cột theo nhóm phân bổ",
+   "tep": "tools/run_stats_analysis.py",
+   "cu": "    return c if c in df.columns and 2 <= df[c].nunique(dropna=True) <= 6 else None\n",
+   "moi": "    return c if c in df.columns else None\n",
+   "test": "tests/test_bang1_dung_bien_nen_20261225.py::test_bo_ngoai_va_nhom_phan_bo_doc_tu_du_lieu"
+  },
+  {
+   "ma": "B1N-COT-TONG",
+   "chot": "[Bảng 1 đúng biến nền 25/12] người chưa xếp được nhóm rơi khỏi cột tổng",
+   "tep": "tools/run_stats_analysis.py",
+   "cu": "        thuoc[cot_tong] = pd.Series(True, index=df.index)\n",
+   "moi": "        thuoc[cot_tong] = df[group_col].notna()\n",
+   "test": "tests/test_bang1_dung_bien_nen_20261225.py::test_cot_tong_dem_moi_nguoi_ke_ca_nguoi_chua_xep_nhom"
+  },
+  {
+   "ma": "B1N-KD-TONG",
+   "chot": "[Bảng 1 đúng biến nền 25/12] phép kiểm lấy cả cột tổng làm một nhóm",
+   "tep": "tools/run_stats_analysis.py",
+   "cu": "        so_sanh = {g: grp_data[g] for g in nhom_that if g in grp_data}\n",
+   "moi": "        so_sanh = dict(grp_data)\n",
+   "test": "tests/test_bang1_dung_bien_nen_20261225.py::test_phep_kiem_khong_bao_gio_xet_cot_tong"
+  },
+  {
+   "ma": "B1N-HAI-VAN",
+   "chot": "[Bảng 1 đúng biến nền 25/12] biến ba lựa chọn mà mẫu gặp hai lại in như có/không",
+   "tep": "tools/run_stats_analysis.py",
+   "cu": "        if vtype == \"binary\" and var in nhieu_muc:\n",
+   "moi": "        if False:\n",
+   "test": "tests/test_bang1_dung_bien_nen_20261225.py::test_bien_nhieu_lua_chon_ma_mau_chi_gap_hai_van_ke_du_muc"
+  },
+  {
+   "ma": "B1N-LY-DO",
+   "chot": "[Bảng 1 đúng biến nền 25/12] biến bị bỏ khỏi bảng mà bản chữ không nói lý do",
+   "tep": "tools/run_stats_analysis.py",
+   "cu": "    if t1.get(\"bo_ngoai\"):  # 25/12/2026: bỏ cột nào",
+   "moi": "    if False:  # 25/12/2026: bỏ cột nào",
+   "test": "tests/test_bang1_dung_bien_nen_20261225.py::test_tom_tat_va_ban_chu_mang_bien_nhom_cot_tong_va_ly_do_bo"
+  },
+  {
+   "ma": "B1N-MAT-DAU",
+   "chot": "[Bảng 1 đúng biến nền 25/12] bảng của bài trước–sau không có cột người thiếu lần đo sau",
+   "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+   "cu": "    if loai == \"truoc_sau\" and {ts.get(\"truoc\"), ts.get(\"sau\")} <= set(df.columns):\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_bang1_dung_bien_nen_20261225.py::test_bai_truoc_sau_co_cot_nguoi_thieu_lan_do_sau"
+  },
+  {
+   "ma": "B1N-GIAI-DOAN",
+   "chot": "[Bảng 1 đúng biến nền 25/12] bảng của bài một nhánh không chia theo giai đoạn tuyển",
+   "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+   "cu": "    if loai == \"mot_nhanh\" and ts.get(\"giai_doan\") in df.columns:\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_bang1_dung_bien_nen_20261225.py::test_bai_mot_nhanh_chia_theo_giai_doan_kem_cot_tong"
+  },
+  {
+   "ma": "B1N-NOI-LAI",
+   "chot": "[Bảng 1 đúng biến nền 25/12] biến chỉ nói lại cách chia cột vẫn đứng ở bảng",
+   "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+   "cu": "        if all(len(m) == 1 for m in muc) and len(set().union(*muc)) == len(chia):\n",
+   "moi": "        if False:\n",
+   "test": "tests/test_bang1_dung_bien_nen_20261225.py::test_bai_truoc_sau_co_cot_nguoi_thieu_lan_do_sau"
+  },
+  {
+   "ma": "B1N-COT-NHAN",
+   "chot": "[Bảng 1 đúng biến nền 25/12] cột bảng của mô hình chuyên biệt in mã nhóm thay tên nhóm",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "               or (dac_ta.get(\"nhom\") if tom_tat.get(\"loai_dac_thu\") else \"\") or t1.get(\"bien_nhom\") or \"\").strip()\n",
+   "moi": "               or \"\").strip()\n",
+   "test": "tests/test_bang1_dung_bien_nen_20261225.py::test_cot_bang1_mang_ten_nhom_khong_mang_ma"
+  },
+  {
+   "ma": "B1N-KHUNG",
+   "chot": "[Bảng 1 đúng biến nền 25/12] đề cương dự kiến bảng nền theo khuôn chung cho thiết kế một nhóm",
+   "tep": "tools/run_g4_auto.py",
+   "cu": "        *(BT.sap_g4(hon_hop, \"bang_gia\") or\n",
+   "moi": "        *(None or\n",
+   "test": "tests/test_bang1_dung_bien_nen_20261225.py::test_bien_the_co_khung_bang1_dung_cot_cua_thiet_ke"
+  }
+ ]
+}

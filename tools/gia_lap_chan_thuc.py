@@ -168,6 +168,10 @@ def _rct(goc: Dict[str, Any]) -> Dict[str, Any]:
     # 23/11/2026: ô §3 «ai thực hiện can thiệp» của bản thảo — tin nhắn bắt đầu từ ngày ngẫu nhiên hoá trên phiếu
     # sàng lọc/ngẫu nhiên hoá; người gửi tin tách khỏi người đo huyết áp (cách làm mù đã chốt)
     hs = kb["ho_so_tron_vong"]
+    # 25/12/2026: bộ biến này chỉ có `co_bien_co`; lời đáp chung hứa thêm «biến cố bất lợi nghiêm trọng»
+    hs["tra_loi_G4"] = [(r"^cach phan tich ton hai", (
+        "Số và tỷ lệ người có ít nhất một biến cố bất lợi ở từng nhóm theo nhóm được phân bổ; hiệu số nguy cơ kèm "
+        "KTC 95%, mang tính mô tả")), *hs["tra_loi_G4"]]
     hs["tra_loi_G7"] = [(r"ai thuc hien can thiep", (
         "Điều dưỡng phụ trách chương trình tin nhắn (không tham gia đo huyết áp) cài lịch gửi tự động từ ngày "
         "ngẫu nhiên hoá, kiểm nhật ký gửi tin hằng tuần và gửi lại tin bị lỗi; tuân thủ đo bằng tỷ lệ tin nhắn gửi "

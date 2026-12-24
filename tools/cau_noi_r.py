@@ -1343,6 +1343,10 @@ if (co(THOI_GIAN) && co(BIEN_CO) && co(NHOM)) {
       list(t = as.numeric(sub[[THOI_GIAN]]), e = as.numeric(as.numeric(sub[[BIEN_CO]]) != 0),
            cum = if (co(CUM)) as.character(sub[[CUM]]) else NULL)
     })
+    # 25/12/2026: tổng và trung vị thời gian theo dõi (STROBE 14c), toàn mẫu và theo nhóm
+    tdv <- function(v) list(tong = sum(v), trung_vi = stats::median(v))
+    if (length(tg)) ra$theo_doi <- c(tdv(unlist(lapply(tg, function(z) z$t))), list(
+      nhom = lapply(seq_along(tg), function(i) c(list(gia_tri = muc[i]), tdv(tg[[i]]$t)))))
     k_can <- vapply(tg, function(x) max(10, ceiling(0.1 * length(x$t))), numeric(1))
     if (length(tg) && all(vapply(tg, function(x) length(x$t), numeric(1)) >= k_can)) {
       x <- min(mapply(function(z, k) sort(z$t, decreasing = TRUE)[k], tg, k_can))
@@ -3032,6 +3036,28 @@ def _nguy_co_tich_luy(nc: dict | None, rk: dict) -> list[dict]:
     return ra
 
 
+def _thoi_gian_theo_doi(td: dict | None, rk: dict | None) -> list[dict]:
+    """Tổng và trung vị thời gian theo dõi (25/12/2026). Tóm tắt cũ không có khối này ⇒ không dòng nào."""
+    if not td:
+        return []
+    if not rk:
+        return [_khong_so("Thời gian theo dõi", "R KHÔNG ra", py={"uoc_luong": td.get("tong")})]
+    cap = [("toàn mẫu", td, rk)]
+    for g, x in (td.get("nhom") or {}).items():
+        y = next((z for z in rk.get("nhom") or [] if _cung_nhom(g, z.get("gia_tri"))), None)
+        if y is None:
+            cap.append((f"nhóm {g}", x, {}))
+        else:
+            cap.append((f"nhóm {g}", x, y))
+    ra = []
+    for ten, x, y in cap:
+        ra.append(_dong(f"Thời gian theo dõi, tổng, {ten}", {"uoc_luong": x["tong"]}, {"uoc_luong": y.get("tong")},
+                        tran=0.051))
+        ra.append(_dong(f"Thời gian theo dõi, trung vị, {ten}", {"uoc_luong": x["trung_vi"]},
+                        {"uoc_luong": y.get("trung_vi")}, tran=0.0051))
+    return ra
+
+
 def _kaplan_meier(tom: dict, kq: dict, loi_r: dict) -> list[dict]:
     km, rk = tom.get("kaplan_meier"), kq.get("kaplan_meier")
     if (km is None and rk is None) or (km or {}).get("bo_qua"):  # biến định lượng: không có nhóm để đối chiếu
@@ -3054,6 +3080,7 @@ def _kaplan_meier(tom: dict, kq: dict, loi_r: dict) -> list[dict]:
             )
         )
     ra += _nguy_co_tich_luy(km.get("nguy_co_tich_luy"), rk)
+    ra += _thoi_gian_theo_doi(km.get("theo_doi"), rk.get("theo_doi"))
     con_r = list(rk.get("nhom") or [])
     for g, x in nhom_py.items():
         rg = next((y for y in con_r if _cung_nhom(g, y.get("gia_tri"))), None)

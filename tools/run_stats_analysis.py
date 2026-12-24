@@ -70,7 +70,7 @@ import warnings
 from datetime import datetime
 from pathlib import Path
 from statistics import NormalDist
-from typing import Any
+from typing import Any, Iterable
 
 import numpy as np
 import pandas as pd
@@ -438,21 +438,39 @@ def _so_nhom_co_du_lieu(grp_data: dict) -> int:
 
 
 def table1_descriptive(df: pd.DataFrame, group_col: str, vars_: list, kiem_dinh_nen: bool = True,
-                       nguong_do_lech: float | None = None) -> dict:
+                       nguong_do_lech: float | None = None, nhieu_muc: Iterable[str] = (),
+                       cot_tong: str | None = None, thu_tu: Iterable[str] = ()) -> dict:
     """Tạo Bảng 1 đặc điểm mẫu theo nhóm.
+
+    `nhieu_muc`: biến mà phiếu có từ ba lựa chọn; mẫu chỉ gặp hai thì vẫn kể đủ các mức có người kèm số của từng mức
+    (25/12/2026: bảng từng in «Nơi phỏng vấn | 5 (25,0%)», không nói đếm nơi nào và người còn lại ở đâu).
+
+    `cot_tong`: tên của một cột thêm gồm MỌI người (người chưa xếp được vào cột nào vẫn nằm ở cột này); `thu_tu`: thứ
+    tự cột khi khác thứ tự mã nhóm (25/12/2026: bảng người mất dấu cạnh người đủ hai lần đo). Phép kiểm chỉ xét các
+    nhóm thật, không bao giờ xét cột tổng.
 
     `kiem_dinh_nen=False` (RCT — VÁ 04/10/2026, điều phối G4→G6): KHÔNG kiểm định ý nghĩa khác biệt đặc điểm nền giữa
     các nhóm ngẫu nhiên hoá — khác biệt nền trong RCT là do ngẫu nhiên theo định nghĩa, p-value nền vô nghĩa và gây
     hiểu sai (CONSORT 2010 giải thích & chi tiết, mục 15; Moher et al., BMJ 2010, PMID 20332511). SAP RCT do G4 sinh
     đã bỏ cột p ở Bảng 1; phân tích phải theo đúng SAP."""
-    groups = sorted(df[group_col].dropna().unique())
+    nhom_that = sorted(df[group_col].dropna().unique())
+    thuoc = {g: df[group_col] == g for g in nhom_that}
+    if cot_tong:
+        thuoc[cot_tong] = pd.Series(True, index=df.index)
+    groups = [g for g in (list(thu_tu) or list(thuoc)) if g in thuoc]
+    trong_bang = pd.Series(False, index=df.index)
+    for g in groups:
+        trong_bang |= thuoc[g]
     rows = []
     for var in vars_:
         if var == group_col or var not in df.columns:
             continue
         vtype = detect_var_type(df[var])
-        row = {"variable": var, "type": vtype, "n_thieu": int(df.loc[df[group_col].isin(groups), var].isna().sum())}
-        grp_data = {g: df.loc[df[group_col] == g, var] for g in groups}
+        if vtype == "binary" and var in nhieu_muc:
+            vtype = "categorical"
+        row = {"variable": var, "type": vtype, "n_thieu": int(df.loc[trong_bang, var].isna().sum())}
+        grp_data = {g: df.loc[thuoc[g], var] for g in groups}
+        so_sanh = {g: grp_data[g] for g in nhom_that if g in grp_data}
         if vtype == "binary":
             # 22/12/2026 (diễn tập C1a/BTM): mức được đếm lấy trên CẢ CỘT và ghi vào hàng. Lấy mức lớn nhất của từng
             # nhóm thì nhóm chỉ có mức 0 (vd không ca tử vong) in ra «50 (100.0%)»; không ghi mức thì «gioi 187 (48.6%)»
@@ -487,10 +505,10 @@ def table1_descriptive(df: pd.DataFrame, group_col: str, vars_: list, kiem_dinh_
                     row[f"grp_{g}"] += f" (⚠loại {n_inf} giá trị Inf)"
             if not kiem_dinh_nen:
                 row["test"] = KHONG_KIEM_DINH_NEN_RCT
-            elif len(groups) == 2 and _so_nhom_co_du_lieu(grp_data) < 2:
+            elif len(so_sanh) == 2 and _so_nhom_co_du_lieu(so_sanh) < 2:
                 row["test"] = KHONG_KIEM_DINH_MOT_NHOM
-            elif len(groups) == 2 and HAS_SCIPY:
-                comp = _compare_continuous(grp_data[groups[0]], grp_data[groups[1]])
+            elif len(so_sanh) == 2 and HAS_SCIPY:
+                comp = _compare_continuous(*so_sanh.values())
                 row["p"] = comp["p"]
                 row["test"] = comp["test"]
         elif vtype in ("binary", "categorical"):
@@ -516,17 +534,18 @@ def table1_descriptive(df: pd.DataFrame, group_col: str, vars_: list, kiem_dinh_
                     row[f"grp_{g}"] = "; ".join(f"{k}: {v}({v/len(s)*100:.0f}%)" for k, v in counts.items())
             if not kiem_dinh_nen:
                 row["test"] = KHONG_KIEM_DINH_NEN_RCT
-            elif len(groups) == 2 and _so_nhom_co_du_lieu(grp_data) < 2:
+            elif len(so_sanh) == 2 and _so_nhom_co_du_lieu(so_sanh) < 2:
                 row["test"] = KHONG_KIEM_DINH_MOT_NHOM
-            elif len(groups) == 2 and HAS_SCIPY:
+            elif len(so_sanh) == 2 and HAS_SCIPY:
                 comp = _compare_categorical(df[var], df[group_col])
                 row["p"] = comp["p"]
                 row["test"] = comp["test"]
         rows.append(row)
 
     # Tổng số mỗi nhóm
-    n_per_group = {g: int((df[group_col] == g).sum()) for g in groups}
-    return {"groups": [str(g) for g in groups], "n_per_group": n_per_group, "rows": rows}
+    n_per_group = {g: int(thuoc[g].sum()) for g in groups}
+    return {"groups": [str(g) for g in groups], "n_per_group": n_per_group, "rows": rows,
+            **({"cot_tong": cot_tong} if cot_tong else {})}
 
 
 def _thu_tu_muc(cot: pd.Series) -> list:
@@ -3329,6 +3348,22 @@ def nguy_co_tai_moc(nhom: dict, time_col: str) -> dict | None:
     return kq
 
 
+def thoi_gian_theo_doi(nhom: dict, time_col: str, tach_nhom: bool = True) -> dict:
+    """Tổng, trung vị và khoảng của thời gian theo dõi (STROBE 2007 mục 14c), toàn mẫu và theo nhóm (25/12/2026). Bảng
+    Kaplan–Meier chỉ có tổng theo nhóm nên bài sống còn không có câu nào nói người bệnh được theo dõi bao lâu. Trung vị
+    là trung vị thời gian QUAN SÁT ĐƯỢC tới biến cố hoặc kiểm duyệt, không phải trung vị sống còn."""
+    dai = {g: np.asarray(x[0], dtype=float) for g, x in nhom.items()}
+    tat = np.concatenate(list(dai.values())) if dai else np.array([])
+    if not tat.size:
+        return {}
+    ra = {"cot": time_col, "tong": round(float(tat.sum()), 1), "trung_vi": round(float(np.median(tat)), 2),
+          "khoang": [round(float(tat.min()), 2), round(float(tat.max()), 2)]}
+    if tach_nhom:
+        ra["nhom"] = {str(g): {"tong": round(float(t.sum()), 1), "trung_vi": round(float(np.median(t)), 2)}
+                      for g, t in dai.items() if t.size}
+    return ra
+
+
 def kaplan_meier_summary(df: pd.DataFrame, time_col: str, event_col: str,
                           group_col: str, out_path: Path = None, cluster_col: str | None = None) -> dict:
     """Kaplan-Meier median survival theo nhóm + log-rank test THẬT (lifelines) —
@@ -3346,8 +3381,11 @@ def kaplan_meier_summary(df: pd.DataFrame, time_col: str, event_col: str,
     groups = sorted(df[group_col].dropna().unique())
     if len(groups) > KM_SO_NHOM_TOI_DA and pd.api.types.is_numeric_dtype(df[group_col]):
         # 23/12/2026: phơi nhiễm định lượng (số tháng dùng thuốc, trên 1 SD) từng ra bảng 73 «nhóm»
-        return {"groups": {}, "bo_qua": f"{group_col} là biến định lượng ({len(groups)} giá trị khác nhau) nên không "
-                                        "ước lượng Kaplan–Meier và log-rank theo từng giá trị; đọc ở mô hình Cox"}
+        ra = {"groups": {}, "bo_qua": f"{group_col} là biến định lượng ({len(groups)} giá trị khác nhau) nên không "
+                                      "ước lượng Kaplan–Meier và log-rank theo từng giá trị; đọc ở mô hình Cox"}
+        td = thoi_gian_theo_doi({"": (df[[time_col, event_col, group_col]].dropna()[time_col].tolist(),)}, time_col,
+                                tach_nhom=False)
+        return {**ra, "theo_doi": td} if td else ra
     per_group = {}
     fitted = {}
     du_lieu_nhom: dict = {}
@@ -3382,6 +3420,8 @@ def kaplan_meier_summary(df: pd.DataFrame, time_col: str, event_col: str,
                                 *([sub[cluster_col].map(nhan_cum).to_numpy(dtype=str)] if cluster_col else []))
 
     result = {"groups": per_group}
+    if td := thoi_gian_theo_doi(du_lieu_nhom, time_col):
+        result["theo_doi"] = td
     if warnings_km:
         result["warnings"] = warnings_km
     nc = nguy_co_tai_moc(du_lieu_nhom, time_col) if len(du_lieu_nhom) == len(groups) else None
@@ -4201,6 +4241,26 @@ def bien_bang1_mo_ta(df: pd.DataFrame, ung_vien: list, bo: tuple = ()) -> list:
     return ra
 
 
+def bo_ngoai_bang1(df: pd.DataFrame, cot: list, out_dir: Path) -> tuple:
+    """(cột còn lại, {cột bỏ: lý do}) cho Bảng 1 mà đặc tả KHÔNG khai biến (25/12/2026): chỉ giữ đặc điểm lúc vào nghiên
+    cứu theo ma trận mục tiêu – biến của đề tài (`ma_tran_muc_tieu_bien.bien_ngoai_bang1`)."""
+    import ma_tran_muc_tieu_bien as MT  # noqa: PLC0415
+
+    hang_so = [c for c in cot if c in df.columns and df[c].nunique(dropna=True) <= 1]
+    bo = MT.bien_ngoai_bang1(out_dir, cot, hang_so)
+    return [c for c in cot if c not in bo], bo
+
+
+def nhom_phan_bo_bang1(df: pd.DataFrame, out_dir: Path) -> str | None:
+    """Biến phân bổ để chia cột Bảng 1 của THỬ NGHIỆM khi phân tích không có nhóm so sánh (thử nghiệm thí điểm ước lượng
+    tỷ lệ giữ chân, tuân thủ). CONSORT 2025 mục 25 đòi đặc điểm nền theo TỪNG NHÓM dù mục tiêu không phải so sánh
+    (25/12/2026: bài thí điểm in một cột «Toàn bộ», trái với SAP §3 của chính nó). Dữ liệu chỉ còn một nhánh ⇒ None."""
+    import ma_tran_muc_tieu_bien as MT  # noqa: PLC0415
+
+    c = MT.bien_phan_bo(out_dir)
+    return c if c in df.columns and 2 <= df[c].nunique(dropna=True) <= 6 else None
+
+
 def _ma_gon(v) -> str:
     """Mã mức dạng chuỗi như từ điển G5: 1.0 ⇒ «1»."""
     return str(int(v)) if isinstance(v, (float, np.floating)) and float(v).is_integer() else str(v)
@@ -4225,7 +4285,11 @@ def bang1_cho_tom_tat(t1: dict) -> dict:
                      "p": p_val, "test": r.get("test"),
                      **({"n_thieu": int(r["n_thieu"])} if r.get("n_thieu") is not None else {}),
                      **({"muc_dem": _ma_gon(r["muc_dem"])} if r.get("muc_dem") is not None else {})})
-    return {"n_per_group": n, "groups": groups, "rows": rows}
+    return {"n_per_group": n, "groups": groups, "rows": rows,
+            **({"bien_nhom": str(t1["bien_nhom"])} if t1.get("bien_nhom") else {}),
+            **({"cot_tong": str(t1["cot_tong"])} if t1.get("cot_tong") else {}),
+            **({"tu_khai": True} if t1.get("tu_khai") else {}),
+            **({"bo_ngoai": {str(k): str(v) for k, v in t1["bo_ngoai"].items()}} if t1.get("bo_ngoai") else {})}
 
 
 def format_table1_text(t1: dict) -> str:
@@ -4233,7 +4297,7 @@ def format_table1_text(t1: dict) -> str:
     # SỬA 15/11/2026 (giả lập lần 3): khoá n_per_group là giá trị nhóm GỐC (số) còn `groups` là chuỗi ⇒ tiêu đề luôn
     # «n=-»; cột cố định 22 ký tự ⇒ ô phân loại dài («1: 47(43%); 2: 35(32%); …») dính liền sang cột nhóm kế tiếp.
     n = {str(k): v for k, v in (t1.get("n_per_group") or {}).items()}
-    tieu_de_nhom = [f"Nhóm {g} (n={n.get(g, '-')})" for g in groups]
+    tieu_de_nhom = [f"{'' if t1.get('cot_tong') else 'Nhóm '}{g} (n={n.get(g, '-')})" for g in groups]
     rong = {g: max([len(tieu_de_nhom[i])] + [len(str(r.get("grp_" + g, "N/A"))) for r in t1["rows"]]) + 2
             for i, g in enumerate(groups)}
     header = "BẢNG 1 — ĐẶC ĐIỂM MẪU\n" + "=" * 70
@@ -4247,6 +4311,9 @@ def format_table1_text(t1: dict) -> str:
         p = p_trong_bang(row["p"]) if row.get("p") is not None else ""
         test = row.get("test", "")
         lines.append(f"{var:<30}{grp_vals}{p:>10}  {test}")
+    if t1.get("bo_ngoai"):  # 25/12/2026: bỏ cột nào thì nói tên và lý do, thống kê viên thấy được để khai lại
+        lines += ["", "Không đưa vào Bảng 1 (không phải đặc điểm lúc vào nghiên cứu; cần thì khai `vars` ở đặc tả):",
+                  *(f"  {c}: {ly_do}" for c, ly_do in t1["bo_ngoai"].items())]
     return "\n".join(lines)
 
 
@@ -4609,6 +4676,12 @@ def format_survival_text(res: dict, km: dict = None, hypothesis_interp: dict = N
     elif "adjusted" in res:
         covs = ", ".join(res.get("adjusted_covariates", [])[:4])
         lines.append(f"  Hiệu chỉnh ({covs}): {dong_cox(res['adjusted'])}")
+    if km and km.get("theo_doi"):
+        td = km["theo_doi"]
+        lines.append(f"\n  THỜI GIAN THEO DÕI (đơn vị của {td['cot']}): tổng {td['tong']}; trung vị {td['trung_vi']}; "
+                     f"khoảng {td['khoang'][0]} đến {td['khoang'][1]}")
+        lines += [f"    Nhóm {g}: tổng {x['tong']}; trung vị {x['trung_vi']}"
+                  for g, x in (td.get("nhom") or {}).items()]
     if km and km.get("bo_qua"):
         lines.append(f"\n  KAPLAN-MEIER: {km['bo_qua']}")
     elif km and not km.get("error"):
@@ -5679,6 +5752,12 @@ def main():
     (prefix.parent / f"{args.gate}_missing_data_summary.txt").write_text(miss_txt, encoding="utf-8", newline="\n")
 
     # 4. Bảng 1 — phơi nhiễm liên tục (nhiều giá trị, vd thời gian chờ) không làm biến phân nhóm được
+    bo_ngoai: dict = {}
+    if not args.vars.strip():
+        vars_for_t1, bo_ngoai = bo_ngoai_bang1(df, vars_for_t1, out_dir)
+        if bo_ngoai:
+            print(f"ℹ️  Bảng 1: bỏ {len(bo_ngoai)} cột không phải đặc điểm lúc vào nghiên cứu: "
+                  f"{', '.join(list(bo_ngoai)[:8])}{'…' if len(bo_ngoai) > 8 else ''}")
     if design_code == "case_control" and args.outcome_type != "ordinal" and args.group and args.outcome:
         theo_benh = theo_tinh_trang_benh(
             df, args.outcome, args.group, bien_bang1_mo_ta(df, vars_for_t1, (args.group, args.outcome, *ma_bang1)),
@@ -5704,6 +5783,7 @@ def main():
                 print(f"ℹ️  Bảng 1: bỏ {len(bo_t1)} cột định danh/ngày/văn bản tự do/rỗng: {', '.join(bo_t1[:8])}")
             t1 = table1_descriptive(df, args.group, bien_t1, kiem_dinh_nen=design_code != "rct",
                                     nguong_do_lech=args.nguong_do_lech)
+            t1["bo_ngoai"] = bo_ngoai
             if bo_ghep:  # phép kiểm hai mẫu độc lập bỏ qua bộ ghép (cùng lý do với `theo_tinh_trang_benh`)
                 for r in t1["rows"]:
                     r.pop("p", None)
@@ -5723,9 +5803,13 @@ def main():
         # 17/11/2026: thiết kế MÔ TẢ (không có nhóm so sánh — vd cắt ngang ước lượng tỷ lệ) từng không có Bảng 1 nào ⇒
         # G7 không chép được đặc điểm mẫu, bản thảo chỉ còn ô trống. Nay một nhóm «Toàn bộ», không kiểm định.
         try:
-            df_t1 = df.assign(_nhom_bang1=NHOM_TOAN_BO)
-            bien_t1 = bien_bang1_mo_ta(df, vars_for_t1, (args.outcome, *ma_bang1))
-            t1 = table1_descriptive(df_t1, "_nhom_bang1", bien_t1, nguong_do_lech=args.nguong_do_lech)
+            nhom_t1 = nhom_phan_bo_bang1(df, out_dir) if design_code == "rct" and not args.group else None
+            df_t1 = df if nhom_t1 else df.assign(_nhom_bang1=NHOM_TOAN_BO)
+            bien_t1 = bien_bang1_mo_ta(df, vars_for_t1, (args.outcome, nhom_t1, *ma_bang1))
+            t1 = table1_descriptive(df_t1, nhom_t1 or "_nhom_bang1", bien_t1, kiem_dinh_nen=not nhom_t1,
+                                    nguong_do_lech=args.nguong_do_lech)
+            t1["bo_ngoai"], t1["bien_nhom"] = bo_ngoai, nhom_t1
+            t1["tu_khai"] = bool(args.vars)  # 25/12/2026: biến do đặc tả khai là kết quả đã hứa, bản thảo phải in
             t1_txt = format_table1_text(t1)
             summary["table1"] = bang1_cho_tom_tat(t1)
             # 22/12/2026: biến SAP đã khai cho Bảng 1 mà không vào bảng thì nói tên, không bỏ im lặng
@@ -5736,7 +5820,8 @@ def main():
                            f"tháng hoặc văn bản tự do): {', '.join(thieu_t1)}")
                 summary["table1"]["bien_khai_khong_vao_bang"] = thieu_t1
                 print(f"⚠ Bảng 1: biến đã khai nhưng không vào bảng: {', '.join(thieu_t1)}")
-            print(f"✓ Bảng 1 (mô tả, một nhóm): {len(t1['rows'])} biến")
+            print(f"✓ Bảng 1 (mô tả, {'theo nhóm phân bổ «' + nhom_t1 + '»' if nhom_t1 else 'một nhóm'}): "
+                  f"{len(t1['rows'])} biến")
         except (ZeroDivisionError, ValueError) as exc:
             t1_txt = f"BẢNG 1 — ĐẶC ĐIỂM MẪU\nLỖI: {exc}\n[CẦN BIOSTATISTICIAN XÁC NHẬN]"
             summary["table1"] = {"error": str(exc)}

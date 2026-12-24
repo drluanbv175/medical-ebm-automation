@@ -1,0 +1,93 @@
+{
+ "ghi_chu": "25/12/2026 — đăng ký, người giữ trình tự, quần thể phân tích, phép gán không cần dùng đọc đúng nơi đã chốt.",
+ "dot_bien": [
+  {
+   "ma": "DKQ-KY-TRUOC",
+   "chot": "[Đăng ký và quần thể phân tích 25/12] ngày đăng ký người ký khai ở G2 không tới bản thảo",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    ngay = str(ky.get(\"registration_date\") or g2.get(\"registration_date\") or \"\").strip()\n",
+   "moi": "    ngay = str(g2.get(\"registration_date\") or \"\").strip()\n",
+   "test": "tests/test_dang_ky_quan_the_phan_tich_20261225.py::test_noi_va_ngay_dang_ky_lay_tu_khoi_nguoi_ky_khai"
+  },
+  {
+   "ma": "DKQ-MA-KHAC",
+   "chot": "[Đăng ký và quần thể phân tích 25/12] ngày của mã đăng ký cũ gán cho mã mới",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    return dk if so and so.casefold() in ma.casefold() else {}\n",
+   "moi": "    return dk if so else {}\n",
+   "test": "tests/test_dang_ky_quan_the_phan_tich_20261225.py::test_khoi_ky_noi_ve_ma_khac_thi_khong_dung"
+  },
+  {
+   "ma": "DKQ-O-CHO",
+   "chot": "[Đăng ký và quần thể phân tích 25/12] thử nghiệm không có đường dẫn đăng ký mà không để ô chờ",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "        trang = _o_can(\"đường dẫn tới bản ghi đăng ký, khai ở gate_params.G2.registration_url\")\n",
+   "moi": "        trang = \"\"\n",
+   "test": "tests/test_dang_ky_quan_the_phan_tich_20261225.py::test_thu_nghiem_khong_suy_duoc_duong_dan_thi_de_o_cho_tac_gia"
+  },
+  {
+   "ma": "DKQ-GIU-TRINH-TU",
+   "chot": "[Đăng ký và quần thể phân tích 25/12] bản thảo không nói ai tạo và giữ trình tự",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "                       (\"allocation_access_control\", \"Kiểm soát tiếp cận trình tự\"), (\"blinding\", \"Làm mù\"),\n",
+   "moi": "                       (\"blinding\", \"Làm mù\"),\n",
+   "test": "tests/test_dang_ky_quan_the_phan_tich_20261225.py::test_ai_giu_trinh_tu_doc_o_study_meta"
+  },
+  {
+   "ma": "DKQ-SUY-TU",
+   "chot": "[Đăng ký và quần thể phân tích 25/12] bản thảo mang lời dẫn nguồn của máy ở câu quần thể",
+   "tep": "tools/hop_dong_sap.py",
+   "cu": "    v = re.sub(r\"\\s*\\(suy từ [^()]*\\)\", \"\", v)\n",
+   "moi": "    v = str(v)\n",
+   "test": "tests/test_dang_ky_quan_the_phan_tich_20261225.py::test_quan_the_phan_tich_viet_cho_bai_bao"
+  },
+  {
+   "ma": "DKQ-ITT",
+   "chot": "[Đăng ký và quần thể phân tích 25/12] bài báo để chữ viết tắt ITT không viết thành lời",
+   "tep": "tools/hop_dong_sap.py",
+   "cu": "        return f\"{m[1].rstrip(' .;')} (ý định điều trị)\"\n",
+   "moi": "        return v.rstrip(\" .;\")\n",
+   "test": "tests/test_dang_ky_quan_the_phan_tich_20261225.py::test_quan_the_phan_tich_viet_cho_bai_bao"
+  },
+  {
+   "ma": "DKQ-CUM",
+   "chot": "[Đăng ký và quần thể phân tích 25/12] thử nghiệm cụm nói người được ngẫu nhiên hoá",
+   "tep": "tools/bien_the_thiet_ke.py",
+   "cu": "        return str(RCT_THEO_CUM[\"cau_itt\"])\n",
+   "moi": "        return CAU_ITT\n",
+   "test": "tests/test_dang_ky_quan_the_phan_tich_20261225.py::test_don_vi_cua_cau_y_dinh_dieu_tri"
+  },
+  {
+   "ma": "DKQ-LY-DO-BIEN",
+   "chot": "[Đăng ký và quần thể phân tích 25/12] lý do chọn biến đọc như một biến nữa",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "\". Lý do chọn: \", ds,\n",
+   "moi": "\", lý do chọn \", ds,\n",
+   "test": "tests/test_dang_ky_quan_the_phan_tich_20261225.py::test_ly_do_chon_bien_thanh_cau_rieng"
+  },
+  {
+   "ma": "DKQ-KHONG-GAN",
+   "chot": "[Đăng ký và quần thể phân tích 25/12] không ai thiếu mà bài không nói vì sao phép gán vắng mặt",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    khong_o = isinstance(mi, dict) and mi.get(\"khong_co_o_thieu\") is True\n",
+   "moi": "    khong_o = False\n",
+   "test": "tests/test_dang_ky_quan_the_phan_tich_20261225.py::test_khong_ai_thieu_thi_noi_vi_sao_khong_gan"
+  },
+  {
+   "ma": "DKQ-BAI-THIET-KE",
+   "chot": "[Đăng ký và quần thể phân tích 25/12] bài mô tả thiết kế được dẫn làm bằng chứng",
+   "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
+   "cu": "                           r\"\\b(?:study|trial) design of (?:an? |the )|\"\n",
+   "moi": "                           # dòng bị bỏ\n",
+   "test": "tests/test_dang_ky_quan_the_phan_tich_20261225.py::test_bai_de_cuong_chua_co_ket_qua"
+  },
+  {
+   "ma": "DKQ-TIEU-DE",
+   "chot": "[Đăng ký và quần thể phân tích 25/12] tiêu đề bảng lặp tên mô hình hai lần",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "    if ten.startswith(goc) and re.search(r\"Poisson sai số\", truoc):\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_dang_ky_quan_the_phan_tich_20261225.py::test_tieu_de_khong_lap_ten_mo_hinh"
+  }
+ ]
+}

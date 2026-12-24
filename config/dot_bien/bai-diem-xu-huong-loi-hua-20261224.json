@@ -53,15 +53,15 @@
       "ma": "KG-KHONG-AI-THIEU",
       "chot": "[Đọc bản sạch như phản biện 24/12] không ai thiếu dữ liệu mà bài vẫn đòi thống kê viên",
       "tep": "tools/run_g7_auto.py",
-      "cu": "    if md[\"n_complete_cases\"] == md[\"n_total\"]:\n        return [\"Không người nào thiếu",
-      "moi": "    if md[\"n_complete_cases\"] > md[\"n_total\"]:\n        return [\"Không người nào thiếu",
+      "cu": "    du = md[\"n_complete_cases\"] == md[\"n_total\"]\n    if khong_o or du:",
+      "moi": "    du = md[\"n_complete_cases\"] > md[\"n_total\"]\n    if khong_o or du:",
       "test": "tests/test_bai_diem_xu_huong_va_loi_hua_20261224.py::test_phuong_phap_noi_that_ve_gan_da_tri"
     },
     {
       "ma": "KG-DA-GAN",
       "chot": "[Đọc bản sạch như phản biện 24/12] đã gán đa trị mà bài nói không gán",
       "tep": "tools/run_g7_auto.py",
-      "cu": "or tt.get(\"loai_dac_thu\") or isinstance(tt.get(\"multiple_imputation\"), dict)",
+      "cu": "or tt.get(\"loai_dac_thu\") or (isinstance(mi, dict) and not khong_o)",
       "moi": "or tt.get(\"loai_dac_thu\")",
       "test": "tests/test_bai_diem_xu_huong_va_loi_hua_20261224.py::test_phuong_phap_noi_that_ve_gan_da_tri"
     },

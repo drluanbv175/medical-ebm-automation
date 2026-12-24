@@ -143,7 +143,7 @@ def _de_tai(tmp_path: Path, thiet_ke: str = "rct") -> Path:
                 # do bác sĩ» trong tên thiết kế (xanh giả, lộ ra khi đề cương ghi tên biến thể) ⇒ khai lý do thật
                 "comparator": ("Chăm sóc thường quy — là thực hành chuẩn hiện tại tại phòng khám, nên chọn làm nhóm "
                                "chứng"),
-                "randomisation": "Ngẫu nhiên khối, tỷ lệ 1:1 (SPIRIT 21b)",
+                "randomisation": "Danh sách ngẫu nhiên theo khối sinh bằng phần mềm, tỷ lệ 1:1 (SPIRIT 21b)",
                 "blinding": "Người đo huyết áp được làm mù; người tham gia không làm mù được",
                 "follow_up_schedule": "Ban đầu, tháng 3 và tháng 6",
                 "primary_outcome": {"name": "Tỷ lệ kiểm soát huyết áp",

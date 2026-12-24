@@ -185,6 +185,7 @@ def phan_tich_g6(ds: List[Dict[str, Any]], ts_chinh: Mapping[str, Any]) -> List[
             if d["thay"] in (ts.get("kiem_phi_tuyen") or []):  # 24/12/2026: biến nhị phân không có gì để uốn
                 ts["kiem_phi_tuyen"] = [d["bien"] if c == d["thay"] else c for c in ts["kiem_phi_tuyen"]
                                         if lt or c != d["thay"]]
+            ts.pop("hieu_nang_theo", None)  # 25/12/2026: hiệu năng theo phân nhóm là của mô hình CHÍNH (SAP §7)
         elif d["vai_thay"] == "ket_cuc_chinh" and ts.get("outcome") == d["thay"] and dac_thu:
             # 04/12/2026 (kịch bản trọn vòng ITS): trước bản vá mọi kết cục liên tục được gắn `outcome_type` — tham số
             # của run_stats_analysis mà phân tích đặc thù không nhận ⇒ chay_sap_g6 TỪ CHỐI cả bộ đặc tả, G6 không có

@@ -1,0 +1,77 @@
+{
+ "ghi_chu": "25/12/2026 — hiệu năng của CÙNG mô hình dự báo ở từng phân nhóm định trước, không khớp lại mô hình.",
+ "dot_bien": [
+  {
+   "ma": "HNP-OE",
+   "chot": "[Hiệu năng theo phân nhóm 25/12] tỷ số quan sát trên kỳ vọng bị đảo ngược",
+   "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+   "cu": "                         \"do_doc\": doc, \"ty_so_o_e\": o / e,\n",
+   "moi": "                         \"do_doc\": doc, \"ty_so_o_e\": e / o,\n",
+   "test": "tests/test_hieu_nang_theo_phan_nhom_20261225.py::test_so_do_la_cua_mo_hinh_chung_khong_phai_mo_hinh_khop_lai"
+  },
+  {
+   "ma": "HNP-HIEU",
+   "chot": "[Hiệu năng theo phân nhóm 25/12] chênh lệch C-statistic lấy ngược chiều",
+   "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+   "cu": "            h, se = b[\"auc\"] - a[\"auc\"], ",
+   "moi": "            h, se = a[\"auc\"] - b[\"auc\"], ",
+   "test": "tests/test_hieu_nang_theo_phan_nhom_20261225.py::test_hieu_c_la_muc_sau_tru_muc_truoc_kem_khoang_hai_mau_doc_lap"
+  },
+  {
+   "ma": "HNP-MOT-MUC",
+   "chot": "[Hiệu năng theo phân nhóm 25/12] biến một mức hoặc quá nhiều mức vẫn được đo",
+   "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+   "cu": "        if not 2 <= len(muc) <= MUC_PHAN_NHOM_TOI_DA:\n",
+   "moi": "        if False:\n",
+   "test": "tests/test_hieu_nang_theo_phan_nhom_20261225.py::test_bien_mot_muc_hoac_qua_nhieu_muc_bi_tu_choi"
+  },
+  {
+   "ma": "HNP-KHONG-CA",
+   "chot": "[Hiệu năng theo phân nhóm 25/12] phân nhóm không ai có kết cục làm hỏng cả bảng",
+   "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+   "cu": "            if o in (0, n):\n                nhom.append({**mot,",
+   "moi": "            if o == n + 1:\n                nhom.append({**mot,",
+   "test": "tests/test_hieu_nang_theo_phan_nhom_20261225.py::test_muc_khong_ai_co_ket_cuc_ghi_ly_do_khong_lam_hong_ca_bang"
+  },
+  {
+   "ma": "HNP-TRONG-MH",
+   "chot": "[Hiệu năng theo phân nhóm 25/12] phân nhóm là yếu tố của mô hình mà bảng không nói",
+   "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+   "cu": "            \"bien\": c, \"trong_mo_hinh\": any(b == c or b.startswith(f\"{c}_\") and b[len(c) + 1:] in muc for b in yeu_to),\n",
+   "moi": "            \"bien\": c, \"trong_mo_hinh\": c in yeu_to,\n",
+   "test": "tests/test_hieu_nang_theo_phan_nhom_20261225.py::test_danh_dau_phan_nhom_la_yeu_to_du_bao_ke_ca_qua_bien_gia"
+  },
+  {
+   "ma": "HNP-LOC",
+   "chot": "[Hiệu năng theo phân nhóm 25/12] SAP hứa đo trên cùng mô hình mà đặc tả lọc rồi khớp lại vẫn qua",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "        if hua[\"phan_nhom\"] and pt.get(\"vai\") == \"nhom_con\" and not ts.get(\"hieu_nang_theo\"):\n",
+   "moi": "        if False:\n",
+   "test": "tests/test_hieu_nang_theo_phan_nhom_20261225.py::test_sap_hua_thi_dac_ta_phai_do_tren_cung_mo_hinh"
+  },
+  {
+   "ma": "HNP-KHONG-HUA",
+   "chot": "[Hiệu năng theo phân nhóm 25/12] đo hiệu năng theo phân nhóm khi SAP không định trước",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "        if ts.get(\"hieu_nang_theo\") and not hua[\"phan_nhom\"]:\n",
+   "moi": "        if False:\n",
+   "test": "tests/test_hieu_nang_theo_phan_nhom_20261225.py::test_khai_ma_sap_khong_dinh_truoc_thi_loi"
+  },
+  {
+   "ma": "HNP-DI-CUNG",
+   "chot": "[Hiệu năng theo phân nhóm 25/12] hiệu năng theo phân nhóm khai ở phân tích không phải dự báo",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "    if ts.get(\"hieu_nang_theo\") and ts.get(\"loai_dac_thu\") != \"du_bao\":\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_hieu_nang_theo_phan_nhom_20261225.py::test_tham_so_di_cung"
+  },
+  {
+   "ma": "HNP-THAY-THE",
+   "chot": "[Hiệu năng theo phân nhóm 25/12] phân tích định nghĩa thay thế mang theo phân nhóm của mô hình chính",
+   "tep": "tools/dinh_nghia_thay_the.py",
+   "cu": "            ts.pop(\"hieu_nang_theo\", None)  # 25/12/2026",
+   "moi": "            pass  # 25/12/2026",
+   "test": "tests/test_hieu_nang_theo_phan_nhom_20261225.py::test_dinh_nghia_thay_the_khong_mang_theo_phan_nhom_cua_mo_hinh_chinh"
+  }
+ ]
+}

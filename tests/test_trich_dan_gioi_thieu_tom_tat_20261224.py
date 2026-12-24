@@ -23,25 +23,41 @@ from tests.test_g7_hoan_thien_20261004 import _sinh  # noqa: E402
 
 #: sáu tài liệu theo thứ tự ưu tiên của bản thảo: khảo sát, thử nghiệm, tổng quan, tổng quan, hướng dẫn, khảo sát
 PMIDS = ["11", "22", "33", "44", "55", "66"]
-NHOM = {"22": {"rct"}, "33": {"sr_ma"}, "44": {"sr_ma", "rct"}, "55": {"guideline"}}
+NHOM = {"11": {"observational"}, "22": {"rct"}, "33": {"sr_ma"}, "44": {"sr_ma", "rct"}, "55": {"guideline"}}
 
 
-def test_nhom_bai_chi_lay_ba_nhom_cau_dem_noi_toi():
-    raw = {"sr_ma": [{"pmid": "33"}, {"pmid": 44}, {"title": "không có mã"}], "rct": [{"pmid": "44"}, {"pmid": "22"}],
+def test_nhom_bai_lay_ba_nhom_cau_dem_va_quan_sat():
+    """25/12/2026: thêm nhóm quan sát cho câu «bằng chứng trên thế giới» của đề tài quan sát; bài chỉ mô tả thiết kế hay
+    đề cương chưa có kết quả nên không là bằng chứng của nhóm nào."""
+    raw = {"sr_ma": [{"pmid": "33"}, {"pmid": 44}, {"title": "không có mã"}],
+           "rct": [{"pmid": "44"}, {"pmid": "22"}, {"pmid": "77", "title": "Study design of the X trial"},
+                   {"pmid": "88", "title": "Drug X in heart failure: protocol for a randomised trial"}],
            "guideline": [{"pmid": "55"}], "observational": [{"pmid": "11"}], "recent": [{"pmid": "33"}],
            "true_counts": {"sr_ma": 2}}
     assert G7.nhom_bai_g0(raw) == NHOM
     assert G7.nhom_bai_g0({}) == {}
 
 
-@pytest.mark.parametrize("dem, dem_nguon, the_gioi", [
-    ({"sr_ma": 27, "rct": 70, "guideline": 0}, "[2][3][4]", "[1][5]"),
-    ({"sr_ma": 1, "rct": 1, "guideline": 2}, "[2][3][5]", "[1][4]"),   # đủ ba nhóm thì mỗi nhóm một bài
-    ({"sr_ma": 27, "rct": 0, "guideline": 0}, "[3][4]", "[1][2]"),
-    ({"sr_ma": 0, "rct": 0, "guideline": 1}, "[5]", "[1][2]"),
-    ({"sr_ma": 0, "rct": 0, "guideline": 0}, "", "[1][2]")])           # «chưa ghi nhận …» thì không dẫn bài nào
-def test_cau_dem_chi_dan_bai_dung_nhom(dem, dem_nguon, the_gioi):
+@pytest.mark.parametrize("dem, dem_nguon, the_gioi, quan_sat", [
+    ({"sr_ma": 27, "rct": 70, "guideline": 0}, "[2][3][4]", "[2][3]", "[1]"),
+    ({"sr_ma": 1, "rct": 1, "guideline": 2}, "[2][3][5]", "[4]", "[4][1]"),   # đủ ba nhóm thì mỗi nhóm một bài
+    ({"sr_ma": 27, "rct": 0, "guideline": 0}, "[3][4]", "[3][4]", "[1]"),
+    ({"sr_ma": 0, "rct": 0, "guideline": 1}, "[5]", "[5]", "[1]"),
+    ({"sr_ma": 0, "rct": 0, "guideline": 0}, "", " [CẦN PMID]", "[1]")])     # «chưa ghi nhận …» thì không dẫn bài nào
+def test_cau_dem_chi_dan_bai_dung_nhom(dem, dem_nguon, the_gioi, quan_sat):
+    """25/12/2026: câu «trên thế giới» nói có bằng chứng nên cũng chỉ dẫn bằng chứng (khảo sát [6] không bao giờ được
+    dẫn); hết bài đúng nhóm thì dẫn lại bài của câu đếm, đề tài quan sát thì lấy thêm nghiên cứu quan sát."""
     assert G7.trich_dan_gioi_thieu_g7(PMIDS, NHOM, dem) == (dem_nguon, the_gioi)
+    assert G7.trich_dan_gioi_thieu_g7(PMIDS, NHOM, dem, quan_sat=True) == (dem_nguon, quan_sat)
+
+
+@pytest.mark.parametrize("so_nguon, dau", [
+    (97, "Mặc dù có bằng chứng đáng kể trên thế giới[2][3], chưa có"),
+    (9, "Mặc dù đã có nghiên cứu trên thế giới[2][3], chưa có"),
+    (0, "Chưa có số liệu trong nước")])
+def test_cau_khoang_trong_noi_dung_luong_bang_chung_dem_duoc(so_nguon, dau):
+    """25/12/2026: câu «bằng chứng đáng kể trên thế giới» từng viết sẵn cả ở đề tài chỉ tìm được một tổng quan."""
+    assert G7.cau_khoang_trong_g7("Chưa có số liệu trong nước", so_nguon, "[2][3]").startswith(dau)
 
 
 def test_het_bai_thi_dan_lai_khong_co_bai_thi_o_cho_khong_biet_nhom_thi_nhu_cu():
@@ -60,7 +76,10 @@ def test_ban_thao_dan_dung_loai_o_gioi_thieu_va_khong_dan_o_tom_tat():
     tom, gioi = _phan(van, "## TÓM TẮT"), _phan(van, "## I. GIỚI THIỆU")
     assert "27 tổng quan hệ thống" in tom and not re.search(r"\[\d+\]", tom)
     assert re.search(r"70 thử nghiệm ngẫu nhiên[^\n]*\[2\]\[3\]\[4\]\.", gioi)
-    assert "trên thế giới[1][5]," in gioi
+    assert "trên thế giới[1]," in gioi  # đề tài thuần tập: thêm được nghiên cứu quan sát
+    thu = _phan(_sinh(pmids=PMIDS, nhom_bai=NHOM, n_sr=27, n_rct=70, n_guideline=0, topic="nhắn tin nhắc thuốc",
+                      design_code="rct"), "## I. GIỚI THIỆU")
+    assert "trên thế giới[2][3]," in thu
 
 
 def test_main_dua_nhom_bai_cua_luot_tim_g0_vao_ban_thao(tmp_path, monkeypatch):
@@ -81,7 +100,7 @@ def test_main_dua_nhom_bai_cua_luot_tim_g0_vao_ban_thao(tmp_path, monkeypatch):
 
     monkeypatch.setattr(G7, "generate_manuscript", _bat)
     _chay_g7(goc, study, monkeypatch)
-    assert nhan["nhom_bai"] == {"33": {"sr_ma"}, "22": {"rct"}}
+    assert nhan["nhom_bai"] == {"33": {"sr_ma"}, "22": {"rct"}, "11": {"observational"}}
 
 
 @pytest.mark.parametrize("vao, ra", [

@@ -1591,8 +1591,12 @@ def sap_g6_tron_vong() -> Dict[str, Dict[str, Any]]:
                                 # 24/12/2026: đúng dải ngưỡng SAP §4 và phép kiểm spline SAP §5 đã hứa
                                 "nguong_quyet_dinh": [0.1, 0.2, 0.3, 0.4, 0.5],
                                 "kiem_phi_tuyen": ["tuoi", "lvef", "ntprobnp", "egfr"]}},
-                   *[{**x, "tham_so": {**x["tham_so"], "nguong_quyet_dinh": None, "kiem_phi_tuyen": None}}
-                     for x in _nhom_gioi(1, 0)], _CC_DAC_THU,
+                   # 25/12/2026: hiệu năng của CÙNG mô hình ở nam và ở nữ (TRIPOD+AI 14, 23a), không khớp lại trong từng
+                   # giới — hai phân tích lọc theo giới trước đó cho C-statistic của hai mô hình khác
+                   {"id": "NC_gioi", "vai": "nhom_con", "sap_muc": "§7", "sap_neo": "Giới (nam/nữ)", "ke_thua": True,
+                    "mo_ta": "Nhóm nhỏ tiền định: hiệu năng của cùng mô hình ở nam và ở nữ",
+                    "tham_so": {"hieu_nang_theo": ["gioi"], "nguong_quyet_dinh": None, "kiem_phi_tuyen": None}},
+                   _CC_DAC_THU,
                    _sd_khong_ap_dung("mô hình dự báo — định nghĩa thay thế chưa khai cụ thể"),
                    {"id": "DN_bootstrap", "vai": "do_nhay", "sap_muc": "§9",
                     "sap_neo": "Bootstrap 500 lần để hiệu chỉnh lạc quan",

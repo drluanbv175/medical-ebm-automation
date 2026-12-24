@@ -37,8 +37,8 @@
       "ma": "DTG-BANG1",
       "chot": "[Đọc bài định tính, gộp, chẩn đoán như phản biện 24/12] mã của người mã hoá thứ hai không đứng trong bảng đặc điểm người tham gia",
       "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
-      "cu": "    if loai == \"dinh_tinh\" and ts.get(\"chu_de\") in df.columns:",
-      "moi": "    if loai == \"khong_co\" and ts.get(\"chu_de\") in df.columns:",
+      "cu": "    if loai == \"dinh_tinh\" and ts.get(\"chu_de\") in df.columns:\n        bo_ma = ",
+      "moi": "    if loai == \"khong_co\" and ts.get(\"chu_de\") in df.columns:\n        bo_ma = ",
       "test": "tests/test_bai_dinh_tinh_gop_chan_doan_nhu_phan_bien_20261224.py::test_ma_nguoi_thu_hai_khong_vao_bang_dac_diem_nguoi_tham_gia"
     },
     {

@@ -224,6 +224,22 @@ _NHOM_BANG_GIA = {
 }
 
 
+def _bang1_ngau_nhien():
+    """Khung Bảng 1 của thử nghiệm ngẫu nhiên: theo nhóm phân bổ, không cột p."""
+    nhom1, nhom2 = _NHOM_BANG_GIA["rct"]
+    return [
+        "**Bảng 1 — Đặc điểm nền theo nhóm ngẫu nhiên hoá:**",
+        f"| Biến | {nhom1} | {nhom2} | Toàn bộ |",
+        "|---|---|---|---|",
+        "| Tuổi (năm) | ___ ± ___ | ___ ± ___ | ___ ± ___ |",
+        "| Giới nữ, n (%) | ___ (_) | ___ (_) | ___ (_) |",
+        "| [CẦN thêm biến] | | | |",
+        "",
+        "> Không có cột p: không kiểm định ý nghĩa khác biệt nền giữa các nhóm đã ngẫu nhiên hoá "
+        "(CONSORT 2010 E&E, PMID 20332511).",
+    ]
+
+
 def _bang_gia_benh_chung(ghep_ca_the, tu):
     """§11 của bệnh–chứng (24/12/2026, đọc trọn bài ca bắt chéo): kết quả là PHƠI NHIỄM trong nhóm bệnh và nhóm chứng kèm
     OR (STROBE mục 15). Có ghép cặp cá thể thì bảng không có cột p — phép kiểm hai mẫu độc lập bỏ qua bộ ghép, G6 không
@@ -326,11 +342,16 @@ def _bang_gia(design_code, loai12, ghep_ca_the=False, tu=None):
             "| C-statistic · độ dốc/hệ số chặn hiệu chuẩn | [CẦN KẾT QUẢ THẬT] | |",
         ]
     if loai12 == "chinh_xac":
-        return [
+        # 25/12/2026: thử nghiệm thí điểm ước lượng tỷ lệ nhưng vẫn ngẫu nhiên hoá — §3 của SAP ghi đặc điểm nền theo nhóm
+        # phân bổ (CONSORT 2025 mục 25) mà khung ở §11 từng ghi «mô tả toàn mẫu»
+        nen = _bang1_ngau_nhien() if design_code == "rct" else [
             "**Bảng 1 — Đặc điểm mẫu nghiên cứu (mô tả toàn mẫu):**",
             "| Biến | Toàn mẫu: n (%) hoặc trung bình ± SD |",
             "|---|---|",
             "| [CẦN thêm biến] | |",
+        ]
+        return [
+            *nen,
             "",
             "**Bảng 2 — Kết cục chính (ước lượng theo độ chính xác):**",
             "| Kết cục | Tỷ lệ (%) | 95%CI |",
@@ -342,15 +363,7 @@ def _bang_gia(design_code, loai12, ghep_ca_the=False, tu=None):
     nhom1, nhom2 = _NHOM_BANG_GIA.get(design_code, ("Nhóm 1", "Nhóm 2"))
     if design_code == "rct":
         return [
-            "**Bảng 1 — Đặc điểm nền theo nhóm ngẫu nhiên hoá:**",
-            f"| Biến | {nhom1} | {nhom2} | Toàn bộ |",
-            "|---|---|---|---|",
-            "| Tuổi (năm) | ___ ± ___ | ___ ± ___ | ___ ± ___ |",
-            "| Giới nữ, n (%) | ___ (_) | ___ (_) | ___ (_) |",
-            "| [CẦN thêm biến] | | | |",
-            "",
-            "> Không có cột p: không kiểm định ý nghĩa khác biệt nền giữa các nhóm đã ngẫu nhiên hoá "
-            "(CONSORT 2010 E&E, PMID 20332511).",
+            *_bang1_ngau_nhien(),
             "",
             "**Bảng 2 — Kết cục chính:**",
             f"| Kết cục | {nhom1} | {nhom2} | Hiệu ứng (95%CI) |",
@@ -643,6 +656,13 @@ DONG_MI_TU_DOI_CHUNG = ("- **Gán đa trị cho thiết kế tự đối chứng
                         "quy logistic có điều kiện theo người bệnh; gộp theo luật Rubin  ")
 #: 24/12/2026 — SAP §6 khi phân tích chính là hồi quy Cox (White & Royston 2009, PMID 19452569; G6 `cox_mi`). Trước đó khuôn
 #: hứa gán đa trị mà không nói thời gian và biến cố vào mô hình gán ra sao, còn G6 thì không gán cho mô hình Cox.
+#: SAP §7 của mô hình dự báo: `hop_dong_sap.hua_du_bao` đọc câu này, `chay_sap_g6.kiem_du_bao_sap` đòi đặc tả khai
+#: `hieu_nang_theo`
+DONG_HIEU_NANG_PHAN_NHOM = (
+    "- **Hiệu năng theo phân nhóm:** C-statistic kèm khoảng tin cậy 95%, độ dốc hiệu chuẩn, tỷ số quan sát trên kỳ vọng "
+    "và điểm Brier của cùng mô hình phân tích chính, tính riêng ở từng phân nhóm định trước, không khớp lại mô hình "
+    "(TRIPOD+AI 2024 mục 14, 23a)  ")
+
 DONG_MI_SONG_CON = ("- **Gán đa trị cho phân tích sống còn:** mô hình gán gồm chỉ báo biến cố và nguy cơ tích luỹ "
                     "Nelson–Aalen tại thời điểm theo dõi của từng người, không dùng thời gian thô (White & Royston 2009); "
                     "người thiếu thời gian theo dõi hoặc biến cố không được gán; mô hình phân tích trong từng bộ gán là "
@@ -1042,6 +1062,9 @@ def generate(study, topic, design_code, design_primary, reporting_std,
              # 23/12/2026: khuôn từng hứa «Mô hình với interaction term» cho mọi thiết kế, G6 không chạy mô hình nào như
              # vậy ⇒ chỉ hứa phép so sánh ước lượng mà `so_sanh_phan_nhom.khoi` chạy, hoặc «Không áp dụng»
              f"- **Kiểm định tương tác:** {BT.tuong_tac_sap7(hon_hop) or SPN.cau_sap7(design_code, cat_ngang_mo_ta)}  "),
+            # 25/12/2026 (TRIPOD+AI 2024 mục 14, 23a): «hiệu năng ở nam và ở nữ» là của CHÍNH mô hình đề xuất, không phải của
+            # hai mô hình khớp lại trong từng giới
+            *([DONG_HIEU_NANG_PHAN_NHOM] if design_code == "prediction" else []),
             "- **Cảnh báo:** Phân tích nhóm nhỏ chỉ diễn giải thăm dò  ",
             "",
             "### §8 ĐA SO SÁNH",
@@ -1528,7 +1551,7 @@ def _dien_khung(sap: str, khung, design_code, hypothesis_type: str = "superiorit
         thay["- **Quần thể phân tích CHÍNH:** [CẦN THỐNG KÊ VIÊN/PI CHỐT — phải khớp chiến lược biến cố xen ngang của "
              "estimand (vd treatment-policy ⇒ ITT); quần thể khác (vd per-protocol) chỉ là phân tích độ nhạy ở §9]  "] = (
             f"- **Quần thể phân tích CHÍNH:** {qt_bt}{nhan}  " if qt_bt else
-            "- **Quần thể phân tích CHÍNH:** ITT — mọi người được ngẫu nhiên hoá, phân tích theo nhóm được phân bổ "
+            f"- **Quần thể phân tích CHÍNH:** ITT — {khung.get('cau_itt') or BT.CAU_ITT} "
             "(suy từ chiến lược treatment-policy của estimand G1); per-protocol chỉ là phân tích độ nhạy ở §9"
             f"{nhan}  ")
     if khung.get("bien_phan_tich"):
@@ -1671,6 +1694,7 @@ def _khung_sap(out, meta):
         "ket_cuc_phu_g1": g1.get("secondary_outcomes") if isinstance(g1.get("secondary_outcomes"), list) else None,
         "ngung_mot_nguoi": g1.get("stopping_rescue_rules"),
         "quan_the_phan_tich_bien_the": _quan_the_phan_tich_bien_the(meta),
+        "cau_itt": BT.cau_itt(meta),
         "itt_tu_estimand": bool(re.search(r"treatment[\s-]*policy", str(
             ((g1.get("estimand") or {}) if isinstance(g1.get("estimand"), dict) else {}).get(
                 "intercurrent_events_strategy") or ""), re.I)),

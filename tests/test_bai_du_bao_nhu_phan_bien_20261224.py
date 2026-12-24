@@ -255,7 +255,7 @@ def test_thiet_ke_quan_sat_dac_thu_ke_du_lieu_thieu_theo_don_vi(loai, don_vi):
     """STROBE 14b: không ai bị loại vẫn phải nói rõ; đơn vị theo hàng dữ liệu của phân tích."""
     khong = "\n".join(G7._dong_thieu_dac_thu(_tom_thieu(0, loai), {"du_lieu_thieu": "Ca đầy đủ"}))
     assert khong.startswith(f"Không {don_vi} nào thiếu dữ liệu ở các biến của phân tích chính")
-    assert re.search(TC._GHI_DE[("STROBE 2007", "14b")]["yeu_to"][0].mau, khong)
+    assert re.search(TC._GHI_DE[("STROBE 2007", "14b")]["yeu_to"][0].mau, khong, re.IGNORECASE)  # như bộ chấm K18
     co = "\n".join(G7._dong_thieu_dac_thu(_tom_thieu(37, loai), {"du_lieu_thieu": "Ca đầy đủ"}))
     assert co.startswith(f"Số {don_vi} không vào phân tích chính vì thiếu dữ liệu: 37") and f"(37 {don_vi})" in co
 
@@ -269,13 +269,25 @@ def test_ket_qua_mang_cau_du_lieu_thieu_va_ten_bang_mo_hinh():
 
 @pytest.mark.parametrize("tk, tom_tat, muc", [("prediction", "Predictors", "Yếu tố dự báo"),
                                               ("diagnostic", "Index test", "Xét nghiệm đánh giá"),
-                                              ("cohort", "Intervention/Exposure", "Phơi nhiễm/Can thiệp")])
+                                              ("cohort", "Exposure", "Phơi nhiễm"),
+                                              ("case_control", "Exposure", "Phơi nhiễm"),
+                                              ("rct", "Intervention", "Can thiệp")])
 def test_nhan_phoi_nhiem_theo_thiet_ke(tk, tom_tat, muc):
     from tests.test_g7_khung_thiet_ke_20261123 import _sinh  # noqa: PLC0415 — chung bộ tham số bản thảo tối thiểu
 
     van = _sinh(tk)
     assert f"**{tom_tat}:**" in van and f"**§3 {muc}:**" in van
-    assert ("Mô tả can thiệp/phơi nhiễm" in van) == (tk == "cohort")
+    assert "Mô tả can thiệp/phơi nhiễm" not in van and "Intervention/Exposure" not in van
+
+
+@pytest.mark.parametrize("tk, bt, nhan", [
+    ("cohort", "before_after", "Can thiệp"), ("cohort", "interrupted_time_series", "Can thiệp"),
+    ("cohort", "competing_risks", "Phơi nhiễm"), ("non_randomized", "", "Can thiệp"),
+    ("cross_sectional", "case_series", "Phơi nhiễm/Can thiệp"), ("sr_ma", "", "Phơi nhiễm/Can thiệp")])
+def test_nhan_phoi_nhiem_theo_bien_the(tk, bt, nhan):
+    """25/12/2026: mọi bài thử nghiệm và quan sát từng dùng chung một nhãn «Can thiệp/phơi nhiễm»; đánh giá một chương
+    trình trên mã thuần tập là can thiệp, không phải phơi nhiễm."""
+    assert G7.nhan_phoi_nhiem_g7(tk, bt)[1] == nhan
 
 
 def test_ban_nop_bo_muc_co_che_khong_ap_dung():

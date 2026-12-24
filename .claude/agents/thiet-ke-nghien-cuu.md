@@ -488,6 +488,16 @@ Báo cáo: TRIPOD+AI (2024)
   blinding|masking/stopping_rescue_rules/study_schema_timeline|follow_up_schedule; chẩn đoán/SR: reference_standard/
   target_condition/search_strategy, index test = intervention_or_exposure; can thiệp G1 → G0) — KHÔNG khai lại ở khoá
   cấp cao hay `design_specific` (khoá riêng chỉ để PI ghi đè có chủ ý, và thắng giá trị G1).
+- **Thử nghiệm ngẫu nhiên — chốt đủ dữ kiện về trình tự ở G1, trước G7 (25/12/2026; SPIRIT 2025 mục 21a, 22, 27b; CONSORT
+  2025 mục 17a, 18, 21b):** `randomisation` nói AI tạo trình tự và bằng công cụ gì («thống kê viên độc lập sinh danh sách
+  ngẫu nhiên theo khối bằng phần mềm …»); `allocation_concealment` nói cơ chế che tới lúc phân nhóm; `allocation_access_control`
+  nói ai giữ trình tự và ai không được xem. Chỉ viết «ngẫu nhiên theo khối» là thiếu người tạo và công cụ. Ba ô này do chủ
+  nhiệm chốt; chưa chốt thì ghi `[CẦN…]`, agent không tự đặt người giữ trình tự. Quần thể phân tích chính ở SAP §4 phải nói
+  gồm những ai và tính theo nhóm nào («mọi người đã phân bổ ngẫu nhiên, theo nhóm được phân bổ»), không chỉ «ITT».
+- **SAP hứa gì thì G6 phải tính nấy (25/12/2026):** mỗi biến ở nhãn «Biến tổn hại theo dõi» (§15; quan sát: §3) và mỗi kết
+  cục phụ ở §2 phải có một phân tích trong đặc tả G6; đứng ở Bảng 1 không còn được tính là đã phân tích. Không định báo cáo
+  thì đừng hứa ở SAP. Mô hình dự báo: §7 đo hiệu năng của CÙNG mô hình ở từng phân nhóm, không khớp lại mô hình trong phân
+  nhóm.
 - **G4**: SAP RCT 15 mục BẮT BUỘC (§13 giữa kỳ & quy tắc dừng · §14 DMC · §15 tổn hại/ngừng/tuân thủ — QĐ-1), nối SAU
   §12, không đánh số lại §1–§12; RCT và quan sát thêm §19 Gamble bắt buộc đủ từng dòng (mục 3j, 08/12/2026); estimand G1 in NGUYÊN VĂN ở §4 + «Quần thể phân tích CHÍNH» do người chốt; khung §12
   theo cách N được quyết định (`loai_muc_12`: power / chính xác / không power / định tính — thiết kế mô tả KHÔNG in

@@ -57,6 +57,7 @@ if str(TOOLS) not in sys.path:
 NHAN_TOM_TAT = {
     "Background": "Đặt vấn đề", "Objective": "Mục tiêu", "Design": "Thiết kế", "Setting": "Địa điểm và thời gian",
     "Participants": "Đối tượng", "Intervention/Exposure": "Can thiệp/phơi nhiễm", "Outcomes": "Kết cục",
+    "Intervention": "Can thiệp", "Exposure": "Phơi nhiễm",
     "Results": "Kết quả", "Conclusions": "Kết luận", "Registration": "Đăng ký", "Keywords": "Từ khoá",
     "Eligibility criteria": "Tiêu chuẩn chọn", "Information sources": "Nguồn thông tin", "Funding": "Tài trợ",
     "Synthesis methods": "Phương pháp tổng hợp", "Risk of bias": "Nguy cơ sai lệch", "Limitations": "Hạn chế",
@@ -95,6 +96,20 @@ TEN_MO_HINH = {
     "linear_sensitivity": "hồi quy tuyến tính (phân tích độ nhạy)",
     "firth_dk": "hồi quy logistic có điều kiện với phạt Firth",
 }
+
+
+def _duoi_ten_mo_hinh(truoc: str, ma: str) -> str:
+    """Tên mô hình nối sau tiêu đề bảng. 25/12/2026: tiêu đề «Mô hình đa biến Poisson sai số chuẩn vững …» còn nối thêm
+    «hồi quy Poisson với sai số chuẩn vững» — tiêu đề đã nêu mô hình thì chỉ nối phần nó chưa nói (theo cụm, sau gán đa
+    trị)."""
+    ten = TEN_MO_HINH.get(ma, ma.replace("_", " "))
+    goc = "hồi quy Poisson với sai số chuẩn vững"
+    if ten.startswith(goc) and re.search(r"Poisson sai số", truoc):
+        them = [x for x in ("theo cụm", "sau gán đa trị") if x in ten[len(goc):] and x not in truoc]
+        return "" if not them else " — " + ", ".join(f"sai số chuẩn {x}" if x == "theo cụm" else x for x in them)
+    return f" — {ten}"
+
+
 _CHEP_TU = re.compile(r"^\*[^*]*\b[Cc]hép (?:nguyên văn )?từ (?:chỉ mục|tóm tắt|sổ)[^*]*\*\s*$")
 _DONG_MAY = re.compile(r"^\*(?:Số liệu đã vẽ:|Bảng 1 gồm đúng các biến nền G6|Bảng 1 có \d+ biến — tự sinh|"
                        r"Bảng kiểm chấm lại tự động)|"
@@ -250,7 +265,7 @@ def _doi_khoi_ten_may(d: str, nhan: Mapping[str, Any], nhom: Mapping[str, str]) 
     d = re.sub(r"\s*\((?:G6|G5)(?:, `[^`]+`)+\)", "", d)
     d = re.sub(r"\((?:G6|G5)(?:, `[^`]+`)+;\s*", "(", d)
     d = re.sub(r"\s*— mô hình `([A-Za-z0-9_]+)`(, n = [\d.]+)?",
-               lambda m: f" — {TEN_MO_HINH.get(m[1], m[1].replace('_', ' '))}{m[2] or ''}", d)
+               lambda m: _duoi_ten_mo_hinh(d[:m.start()], m[1]) + (m[2] or ""), d)
     if nhom:
         d = re.sub(r"\((\S+) so với (\S+)\)",
                    lambda m: f"({nhom[m[1]]} so với {nhom[m[2]]})" if m[1] in nhom and m[2] in nhom else m[0], d)
@@ -471,7 +486,9 @@ def _nhom_cua(out_dir: Path, nhan: Mapping[str, Any]) -> Dict[str, str]:
         return {}
     dt = tom.get("dac_ta_phan_tich") if isinstance(tom, dict) else None
     dt = dt if isinstance(dt, dict) else {}
-    bien = next((str(dt[k]) for k in ("group", "nhom", "bien_nhom", "phoi_nhiem") if isinstance(dt.get(k), str)), "")
+    t1 = tom.get("table1") if isinstance(tom, dict) and isinstance(tom.get("table1"), dict) else {}
+    bien = next((str(dt[k]) for k in ("group", "nhom", "bien_nhom", "phoi_nhiem")
+                 if isinstance(dt.get(k), str) and dt[k].strip()), str(t1.get("bien_nhom") or ""))
     ma = (nhan.get(bien) or {}).get("ma") if isinstance(nhan.get(bien), dict) else None
     import run_g7_auto as G7  # noqa: PLC0415
 
@@ -954,6 +971,9 @@ _LY_DO_KHONG_KIEM = (
      "ca và chứng ghép cặp cá thể, phép so sánh nằm ở mô hình có điều kiện"),
     (re.compile(r"^(các .+ của cùng một người)$"),
      r"\1 không độc lập với nhau, phép so sánh nằm ở mô hình có điều kiện"),
+    (re.compile(r"^mô tả nguy cơ sai lệch do mất dấu$"),
+     "bảng chỉ mô tả, đặt người thiếu lần đo cạnh người đủ hai lần đo để nhận diện sai lệch do mất dấu"),
+    (re.compile(r"^mô tả theo giai đoạn tuyển$"), "bảng chỉ mô tả người tham gia theo giai đoạn tuyển"),
 )
 
 

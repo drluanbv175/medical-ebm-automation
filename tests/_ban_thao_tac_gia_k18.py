@@ -21,6 +21,7 @@ from tests.g5_test_helpers import DANG_KY_THU_RCT
 
 _NCT = DANG_KY_THU_RCT["registration_id"]
 _NGAY_DK = "/".join(reversed(DANG_KY_THU_RCT["registration_date"].split("-")))
+_TRANG_DK = f"https://clinicaltrials.gov/study/{_NCT}"  # CONSORT 2025 mục 2: nơi đăng ký kèm đường dẫn
 _PROSPERO = "CRD420260000001"
 
 # ── Phần dùng chung mọi thiết kế ─────────────────────────────────────────────────────────────────────────────────────
@@ -100,7 +101,7 @@ _NOI_DUNG: Dict[str, Dict[str, str]] = {
         "tieu_de": "Can thiệp X so với chăm sóc chuẩn trên điểm số Y sau 12 tuần ở người bệnh Z: thử nghiệm ngẫu "
                    "nhiên có đối chứng",
         "ket_qua_tt": "6 người tham gia được phân bổ ngẫu nhiên và phân tích; MD -2,40 (KTC 95% -3,90 đến -0,90).",
-        "dang_ky": f"ClinicalTrials.gov {_NCT}, đăng ký ngày {_NGAY_DK}.",
+        "dang_ky": f"ClinicalTrials.gov {_NCT}, {_TRANG_DK}, đăng ký ngày {_NGAY_DK}.",
         "gioi_thieu": _GIOI_THIEU_CHUNG,
         "phuong_phap": "\n\n".join((
             "Thiết kế: thử nghiệm ngẫu nhiên song song hai nhánh, tỷ lệ phân bổ 1:1, khung so sánh vượt trội.",
@@ -108,8 +109,8 @@ _NOI_DUNG: Dict[str, Dict[str, str]] = {
             "Người đánh giá kết cục được làm mù với nhánh phân bổ; tách riêng vai trò người phân bổ và người đánh giá.",
             "Phân tích chính theo nguyên tắc ý định điều trị (ITT): mọi người được phân bổ ngẫu nhiên được phân tích "
             "trong nhóm đã phân bổ.",
-            f"Thử nghiệm được đăng ký trên ClinicalTrials.gov ({_NCT}), đăng ký ngày {_NGAY_DK}, trước khi tuyển "
-            "người tham gia đầu tiên.")),
+            f"Thử nghiệm được đăng ký trên ClinicalTrials.gov ({_NCT}, {_TRANG_DK}), đăng ký ngày {_NGAY_DK}, trước "
+            "khi tuyển người tham gia đầu tiên.")),
         "ket_qua": "\n\n".join((
             "Có 6 người tham gia được phân bổ ngẫu nhiên vào hai nhóm (3 người mỗi nhóm); tất cả nhận can thiệp đúng "
             "nhánh được phân bổ và 6 người được phân tích kết cục chính.",

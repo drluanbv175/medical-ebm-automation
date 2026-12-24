@@ -52,7 +52,7 @@ import json
 import re
 import shutil
 import sys
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
 
@@ -2076,10 +2076,31 @@ def _tach_hau_to_chung(ds: List[str]) -> Tuple[str, List[str]]:
     return hau, rieng
 
 
+def _khung_hieu_nang_theo(nc: NguCanh, pts: Sequence[Dict[str, Any]]) -> List[Khung]:
+    """Bảng dự kiến «hiệu năng của cùng mô hình ở từng phân nhóm» (25/12/2026, TRIPOD+AI 2024 mục 23a): mỗi mức của biến
+    phân nhóm một dòng — đúng bảng mà G6 và bản thảo in, thay cho hai dòng «nam», «nữ» trong bảng độ nhạy."""
+    kh = []
+    for c in dict.fromkeys(c for p in pts for c in p["tham_so"]["hieu_nang_theo"]):
+        b = nc.bien.get(c)
+        muc = [m[1] for m in (b.muc if b and b.muc else [])] or [X]
+        cot = [_nhan_bien(nc, c, _khai_niem(nc, c), don_vi=False), "Số người", "Số biến cố", "Thống kê C (KTC 95%)",
+               "Độ dốc hiệu chuẩn (KTC 95%)", "Quan sát/kỳ vọng (KTC 95%)", "Điểm Brier"]
+        dong = [[m, X, X, *[f"{X} ({X} – {X})"] * 3, X] for m in muc]
+        kh.append(Khung("bang", f"Hiệu năng của mô hình dự báo theo {_thuong_dau(cot[0])}", cot, dong,
+                        _ghi_chu(cot, dong, ["Cùng một mô hình của phân tích chính, giữ nguyên hệ số, không khớp lại "
+                                             "trong phân nhóm; phân nhóm đã định trước trong kế hoạch phân tích."])))
+    return kh
+
+
 def _khung_nhom_nho_do_nhay(nc: NguCanh) -> List[Khung]:
     ngu_canh_nho = nc
     nn = [p for p in nc.phan_tich if p.get("vai") == "nhom_con"]
     dn = [p for p in nc.phan_tich if p.get("vai") == "do_nhay"]
+    hn = [p for p in nn if (p.get("tham_so") or {}).get("hieu_nang_theo")]
+    nn = [p for p in nn if p not in hn]
+    if hn:
+        return _khung_hieu_nang_theo(nc, hn) + _khung_nhom_nho_do_nhay(
+            replace(nc, phan_tich=[p for p in nc.phan_tich if p not in hn]))
     if not nn and not dn:
         return []
     if nc.bien_the in BIEN_THE_BAN_DO:

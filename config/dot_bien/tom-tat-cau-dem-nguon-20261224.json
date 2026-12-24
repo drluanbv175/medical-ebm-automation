@@ -19,11 +19,11 @@
     },
     {
       "ma": "TLD-BA-NHOM",
-      "chot": "[G7 Giới thiệu] nhóm bài chỉ lấy ba nhóm của câu đếm, không lấy nhóm quan sát hay mới nhất",
+      "chot": "[G7 Giới thiệu] nhóm bài lấy ba nhóm của câu đếm và nhóm quan sát, không lấy nhóm mới nhất",
       "tep": "tools/run_g7_auto.py",
-      "cu": "for nhom in (\"sr_ma\", \"rct\", \"guideline\"):\n        for bai in pubmed_raw.get(nhom) or []:",
+      "cu": "for nhom in (\"sr_ma\", \"rct\", \"guideline\", \"observational\"):\n        for bai in pubmed_raw.get(nhom) or []:",
       "moi": "for nhom in [k for k in pubmed_raw if k != \"true_counts\"]:\n        for bai in pubmed_raw.get(nhom) or []:",
-      "test": "tests/test_trich_dan_gioi_thieu_tom_tat_20261224.py::test_nhom_bai_chi_lay_ba_nhom_cau_dem_noi_toi"
+      "test": "tests/test_trich_dan_gioi_thieu_tom_tat_20261224.py::test_nhom_bai_lay_ba_nhom_cau_dem_va_quan_sat"
     },
     {
       "ma": "TLD-G7-GOI",

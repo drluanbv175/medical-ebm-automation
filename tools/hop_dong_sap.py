@@ -2442,6 +2442,22 @@ def _ha_chu_dau(x: str) -> str:
     return x[:1].lower() + x[1:] if x[1:2].islower() or x[1:2].isspace() else x
 
 
+def _quan_the_chinh_bai_bao(v: str) -> str:
+    """Câu «Quần thể phân tích CHÍNH» của SAP §4 viết cho bài báo (25/12/2026, CONSORT 2025 mục 21b): bỏ lời dẫn nguồn
+    («suy từ chiến lược … của estimand G1») và vế nói phân tích theo đề cương chỉ là độ nhạy (bài đã có danh sách độ
+    nhạy); «ITT» viết thành chữ. Ô trống hoặc còn [CẦN] ⇒ rỗng."""
+    v = _sach(v)
+    if not v or "[CẦN" in v.upper() or not co_noi_dung(v):
+        return ""
+    v = re.sub(r"\s*\(suy từ [^()]*\)", "", v)
+    v = re.sub(r"\s*;\s*(?:per[- ]protocol|phân tích theo đề cương)\b[^;]*?\bđộ nhạy\b[^;]*$", "", v,
+               flags=re.IGNORECASE)
+    m = re.match(r"\s*(?:ITT|ý định điều trị)\s*(?:[.:—–-]\s*)(\S.*)$", v, re.IGNORECASE | re.DOTALL)
+    if m:
+        return f"{m[1].rstrip(' .;')} (ý định điều trị)"
+    return re.sub(r"\(ITT\)", "(ý định điều trị)", v).rstrip(" .;")
+
+
 def tom_tat_g7(hd: Optional[Dict[str, Any]]) -> Dict[str, Any]:
     """Điều đã KHOÁ ở SAP mà bản thảo G7 cần — từ hợp đồng (trước đây run_g7_auto._sap_tom_tat dò chữ SAP)."""
     if not isinstance(hd, dict):
@@ -2489,6 +2505,9 @@ def tom_tat_g7(hd: Optional[Dict[str, Any]]) -> Dict[str, Any]:
     qt = nhan_tho(hd, 1, "Quần thể chính")
     if qt and "[CẦN" not in qt.upper() and re.search(r"đơn vị phân tích", qt, re.IGNORECASE):
         ra["quan_the"] = _sach(qt)
+    qc = _quan_the_chinh_bai_bao(nhan_tho(hd, 4, "Quần thể phân tích CHÍNH"))
+    if qc:
+        ra["quan_the_chinh"] = qc
     td = next((d for d in dong(hd, 3) if re.search(r"tương đồng ban đầu", d, re.IGNORECASE)), None)
     if td and "[CẦN" not in td.upper():
         # chỉ MỆNH ĐỀ nói về tương đồng ban đầu (dòng §3 của biến thể một nhánh gồm cả mô tả mẫu, so với p0…)
@@ -2580,11 +2599,12 @@ def ten_ket_cuc_gon(ten: Any) -> str:
     return re.sub(r"[^a-z0-9]+", " ", bo_dau_d(str(ten or ""))).strip()
 
 
-def kiem_ket_cuc_phu_sap(ds: Sequence[Any], hd: Any, bien_khai: Iterable[str]) -> List[str]:
+def kiem_ket_cuc_phu_sap(ds: Sequence[Any], hd: Any, bien_khai: Iterable[str],
+                         ngoai_bang1: Iterable[str] = ()) -> List[str]:
     """LỖI cho mỗi kết cục phụ SAP §2 gọi tên biến mà không phân tích nào của đặc tả G6 tính (23/12/2026 — 48/60 kịch
     bản giả lập hứa kết cục phụ rồi bỏ im). Biến chỉ đứng làm hiệp biến thì chưa phải là đã phân tích; biến nằm ở Bảng 1
     chia theo nhóm cũng vậy. `bien_khai`: tên biến của bộ biến số — chữ trong dấu nháy không phải biến (tên gói phần
-    mềm) được bỏ qua."""
+    mềm) được bỏ qua. `ngoai_bang1`: biến không phải đặc điểm lúc vào nên không có ở Bảng 1 (25/12/2026)."""
     khai = {str(b).lower() for b in bien_khai}
     nd = (hd.get("noi_dung") or hd) if isinstance(hd, dict) else {}
     # PLS-SEM: tham số đặc tả chỉ có tên phép tính, biến nằm ở khối PLS-SEM của SAP §4
@@ -2604,9 +2624,10 @@ def kiem_ket_cuc_phu_sap(ds: Sequence[Any], hd: Any, bien_khai: Iterable[str]) -
         co_nhom = bool(ts.get("group") or ts.get("nhom"))
         ket_cuc |= _bien_trong_tham_so(ts, (_KHOA_NGOAI_MO_HINH - (frozenset() if co_nhom else {"vars"}))
                                        | _KHOA_HIEP_BIEN)
-        # đề tài mô tả không khai `vars` ⇒ Bảng 1 của run_stats_analysis mô tả MỌI biến của bộ dữ liệu
+        # đề tài mô tả không khai `vars` ⇒ Bảng 1 của run_stats_analysis mô tả mọi ĐẶC ĐIỂM LÚC VÀO; kết cục, tổn hại đã
+        # rời bảng đó (25/12/2026) nên không còn được coi là đã phân tích ở Bảng 1
         if not co_nhom and ts.get("ty_le") and not ts.get("vars"):
-            ket_cuc |= khai
+            ket_cuc |= khai - {str(b).lower() for b in ngoai_bang1}
     loi: List[str] = []
     for d in dong_ket_cuc_phu(hd):
         if KHONG_PHAN_TICH_RE.search(bo_dau_d(d)):
@@ -2621,6 +2642,38 @@ def kiem_ket_cuc_phu_sap(ds: Sequence[Any], hd: Any, bien_khai: Iterable[str]) -
         sot = [b for b in bien if b not in ket_cuc and b not in moi_cho and b not in lam_tay]
         if sot:
             loi.append(f"SAP §2 «{ten}»: biến {', '.join(sot)} không có mặt trong phân tích nào của đặc tả G6")
+    return loi
+
+
+#: nhãn SAP mang danh sách biến tổn hại phải báo (`run_g4_auto._them_bien_ton_hai` ghi từ ma trận mục tiêu–biến)
+_NHAN_TON_HAI = ((15, "Biến tổn hại theo dõi"), (3, "Biến tổn hại (báo riêng, không thuộc đặc điểm mẫu)"))
+
+
+def kiem_ton_hai_sap(ds: Sequence[Any], hd: Any, bien_khai: Iterable[str]) -> List[str]:
+    """LỖI cho mỗi biến tổn hại SAP hứa báo mà không phân tích nào của đặc tả G6 tính.
+
+    25/12/2026: thử nghiệm thí điểm khoá SAP §15 «Số và tỷ lệ người có biến cố bất lợi theo từng nhóm» rồi đặc tả không
+    có phân tích nào; bản thảo ra đời không có một con số tác hại mà mọi cổng vẫn qua (CONSORT 2025 mục 27)."""
+    khai = {str(b).lower() for b in bien_khai}
+    tinh: set = set()
+    tay: List[str] = []
+    for pt in ds:
+        if not isinstance(pt, dict):
+            continue
+        if pt.get("chua_tu_dong"):
+            tay.append(" ".join(str(pt.get(k) or "") for k in ("mo_ta", "sap_neo", "chua_tu_dong")).lower())
+        ts = pt.get("tham_so") if isinstance(pt.get("tham_so"), dict) else {}
+        tinh |= _bien_trong_tham_so(ts, _KHOA_NGOAI_MO_HINH | _KHOA_HIEP_BIEN)
+    loi: List[str] = []
+    da_xet: set = set()
+    for so, ten_nhan in _NHAN_TON_HAI:
+        for b in (x.lower() for x in re.findall(r"`([^`]+)`", nhan_tho(hd, so, ten_nhan))):
+            if b in da_xet or b not in khai:
+                continue
+            da_xet.add(b)
+            if b not in tinh and not any(re.search(rf"(?<!\w){re.escape(b)}(?!\w)", t) for t in tay):
+                loi.append(f"SAP §{so} hứa báo tác hại (biến {b}) nhưng đặc tả G6 không có phân tích nào tính biến này "
+                           f"— thêm phân tích vai «phu» neo §{so}, hoặc khai chua_tu_dong nêu tên biến")
     return loi
 
 
@@ -2681,6 +2734,8 @@ def kiem_yeu_to_du_bao(hd: Any, meta: Any) -> List[str]:
 #: lời hứa của SAP về mô hình dự báo (đã bỏ dấu): đường cong quyết định, kiểm quan hệ tuyến tính bằng spline
 _DU_BAO_DCA = re.compile(r"duong cong quyet dinh|\bdecision curve\b|\bdca\b|loi ich rong")
 _DU_BAO_SPLINE = re.compile(r"\bspline")
+#: 25/12/2026: SAP §7 hứa hiệu năng của CÙNG mô hình ở từng phân nhóm (không khớp lại mô hình trong phân nhóm)
+_DU_BAO_PHAN_NHOM = re.compile(r"(?=.*\bphan nhom\b)(?=.*(?:\bkhong khop lai\b|\bcung (?:mot )?mo hinh\b))", re.S)
 _DAI_NGUONG = re.compile(r"(\d+(?:[.,]\d+)?)\s*%?\s*(?:[-–—]|den|toi)\s*(\d+(?:[.,]\d+)?)\s*(%?)[^.\n]{0,20}?"
                          r"\bbuoc\s*(\d+(?:[.,]\d+)?)\s*(%?)")
 
@@ -2688,7 +2743,8 @@ _DAI_NGUONG = re.compile(r"(\d+(?:[.,]\d+)?)\s*%?\s*(?:[-–—]|den|toi)\s*(\d+
 def hua_du_bao(hd: Any) -> Dict[str, Any]:
     """Điều SAP §4, §5, §9 hứa làm cho mô hình dự báo (24/12/2026): `dca` · `spline` (bool) và `nguong` = danh sách
     ngưỡng xác suất đọc từ câu «dải ngưỡng 5–40%, bước 5%» (hoặc «0,05–0,40, bước 0,05»), None khi SAP không nêu dải.
-    Ô «[…]» chưa điền không phải lời hứa."""
+    Ô «[…]» chưa điền không phải lời hứa. `phan_nhom` (25/12/2026): SAP §7 hứa hiệu năng của cùng mô hình theo phân nhóm
+    VÀ có nêu phân nhóm định trước; ô phân nhóm trống hoặc «Không» ⇒ False."""
     hd = hd if isinstance(hd, dict) and "noi_dung" in hd else {"noi_dung": hd if isinstance(hd, dict) else {}}
     cau = [re.sub(r"\[[^\]]*\]", " ", bo_dau_d(x)) for so in (4, 5, 9) for x in dong(hd, so)]
     nguong = None
@@ -2699,8 +2755,12 @@ def hua_du_bao(hd: Any) -> Dict[str, Any]:
             tu, den, buoc = tu / chia, den / chia, buoc / chia
             if 0 < tu < den < 1 and 0 < buoc <= den - tu:
                 nguong = [round(tu + i * buoc, 6) for i in range(int((den - tu) / buoc + 1e-9) + 1)]
+    pn = nhan(hd, 7, "Nhóm nhỏ tiền định")
+    co_pn = bool(co_noi_dung(pn)) and not re.match(r"\s*(?:khong\b|n/a\b|—|-\s*$)", bo_dau_d(pn))
     return {"dca": any(_DU_BAO_DCA.search(x) for x in cau), "spline": any(_DU_BAO_SPLINE.search(x) for x in cau),
-            "nguong": nguong}
+            "nguong": nguong,
+            "phan_nhom": co_pn and any(_DU_BAO_PHAN_NHOM.search(re.sub(r"\[[^\]]*\]", " ", bo_dau_d(x)))
+                                       for x in dong(hd, 7))}
 
 
 def chu_dai_nguong(nguong: Any) -> str:

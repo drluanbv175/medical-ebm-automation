@@ -174,6 +174,8 @@ THAM_SO = {
     # tính với logit bằng spline bốn nút (SAP §5)
     "nguong_quyet_dinh": ("--nguong-quyet-dinh", "ds_nguong"),
     "kiem_phi_tuyen": ("--kiem-phi-tuyen", "ds"),
+    # 25/12/2026: dự báo — phân nhóm định trước (SAP §7) để báo hiệu năng của CÙNG mô hình ở từng mức, không khớp lại
+    "hieu_nang_theo": ("--hieu-nang-theo", "ds"),
     "chu_de": ("--chu-de", "s"),
     "chu_de_nguoi_2": ("--chu-de-nguoi-2", "s"),  # định tính: người mã hoá thứ hai ⇒ kappa Cohen
     # 22/11/2026: định tính — kiểm BẰNG CHỨNG THỦ TỤC của tiêu chí độ tin cậy (credibility · dependability ·
@@ -692,6 +694,10 @@ def _kiem_tham_so_di_cung(ts: dict) -> list[str]:
     if ngoai:
         loi.append("kiem_phi_tuyen chỉ nêu yếu tố LIÊN TỤC có trong covariates (biến phân loại không có gì để uốn): "
                    f"{', '.join(map(str, ngoai))}")
+    if ts.get("hieu_nang_theo") and ts.get("loai_dac_thu") != "du_bao":
+        loi.append("hieu_nang_theo chỉ dùng với loai_dac_thu du_bao (hiệu năng của cùng mô hình ở từng phân nhóm)")
+    if ts.get("outcome") and ts.get("outcome") in (ts.get("hieu_nang_theo") or []):
+        loi.append(f"hieu_nang_theo nêu chính kết cục «{ts['outcome']}» — phân nhóm phải là đặc điểm người tham gia")
     if ts.get("nguong_do_lech") is not None and not ts.get("vars"):
         loi.append("nguong_do_lech chỉ dùng kèm vars (Bảng 1)")
     q = ts.get("quy_tac_cum")
@@ -954,7 +960,11 @@ def kiem_dac_ta(d: Path, dt: dict, goc_so_cai: Path | None = None, xet_neo: bool
         loi += kiem_du_lieu_thieu_sap(ds, hd_so)
         loi += kiem_nguong_sap(ds, hd_so)
         loi += kiem_cum_sap(ds, hd_so)
-        loi += HD.kiem_ket_cuc_phu_sap(ds, hd_so, _bien_da_khai(d))
+        import ma_tran_muc_tieu_bien as MT  # noqa: PLC0415
+
+        bien_dt = _bien_da_khai(d)
+        loi += HD.kiem_ket_cuc_phu_sap(ds, hd_so, bien_dt, MT.bien_ngoai_bang1(d, bien_dt))
+        loi += HD.kiem_ton_hai_sap(ds, hd_so, bien_dt)
         loi_hb, canh_hb = HD.kiem_hiep_bien_sap(ds, hd_so)
         loi += loi_hb
         canh_bao += canh_hb
@@ -1205,7 +1215,9 @@ def kiem_du_bao_sap(ds: list, sap) -> list[str]:
          nêu dải ⇒ LỖI (dải ngưỡng là lựa chọn lâm sàng, phải chốt trước dữ liệu);
       2. phân tích có bootstrap hiệu chỉnh lạc quan ⇒ mang cả dải ngưỡng, để lợi ích ròng cũng được hiệu chỉnh;
       3. SAP hứa kiểm bằng spline ⇒ phân tích dự báo CHÍNH khai `kiem_phi_tuyen`;
-      4. đặc tả khai một trong hai mà SAP không hứa ⇒ LỖI (không thêm phân tích sau khi thấy dữ liệu)."""
+      4. đặc tả khai một trong hai mà SAP không hứa ⇒ LỖI (không thêm phân tích sau khi thấy dữ liệu);
+      5. (25/12/2026) SAP §7 hứa hiệu năng của CÙNG mô hình ở từng phân nhóm ⇒ một phân tích dự báo khai
+         `hieu_nang_theo`, và phân nhóm nào chỉ lọc rồi khớp lại mô hình ⇒ LỖI (C-statistic là của mô hình khác)."""
     db = [(pt, pt["tham_so"]) for pt in ds if isinstance(pt, dict) and isinstance(pt.get("tham_so"), dict)
           and pt["tham_so"].get("loai_dac_thu") == "du_bao"]
     if not db:
@@ -1227,9 +1239,19 @@ def kiem_du_bao_sap(ds: list, sap) -> list[str]:
                        + (" (phân tích có bootstrap phải hiệu chỉnh cả lợi ích ròng)" if ts.get("bootstrap") else ""))
         if ts.get("kiem_phi_tuyen") and not hua["spline"]:
             loi.append(f"{pid}: khai kiem_phi_tuyen nhưng SAP không định trước phép kiểm bằng spline")
+        if ts.get("hieu_nang_theo") and not hua["phan_nhom"]:
+            loi.append(f"{pid}: khai hieu_nang_theo nhưng SAP §7 không định trước hiệu năng của cùng mô hình theo phân "
+                       "nhóm (dòng «Hiệu năng theo phân nhóm» và «Nhóm nhỏ tiền định»)")
+        if hua["phan_nhom"] and pt.get("vai") == "nhom_con" and not ts.get("hieu_nang_theo"):
+            loi.append(f"{pid}: SAP §7 hứa hiệu năng của cùng mô hình theo phân nhóm, không khớp lại; phân tích này "
+                       "lọc rồi khớp lại mô hình trong phân nhóm — thay bằng một phân tích kế thừa phân tích chính, "
+                       "khai hieu_nang_theo")
     if hua["spline"] and chinh and not any(ts.get("kiem_phi_tuyen") for _, ts in chinh):
         loi.append("SAP hứa kiểm quan hệ tuyến tính bằng spline nhưng phân tích dự báo chính không khai kiem_phi_tuyen "
                    "(danh sách yếu tố liên tục)")
+    if hua["phan_nhom"] and not any(ts.get("hieu_nang_theo") for _, ts in db):
+        loi.append("SAP §7 hứa hiệu năng của cùng mô hình theo phân nhóm định trước nhưng không phân tích dự báo nào "
+                   "khai hieu_nang_theo (tên biến phân nhóm)")
     return loi
 
 
@@ -2430,7 +2452,7 @@ def _tom_tat_uoc_luong(tom: dict, ts: dict | None = None) -> dict:
                                                                     "citl_hieu_chinh", "r", "kiem_cheo_r")}
                 if bt.get("loi_ich_rong_hieu_chinh"):
                     ra["du_bao"]["bootstrap"]["loi_ich_rong_hieu_chinh"] = bt["loi_ich_rong_hieu_chinh"]
-            for k in ("duong_cong_quyet_dinh", "phi_tuyen"):  # 24/12/2026
+            for k in ("duong_cong_quyet_dinh", "phi_tuyen", "hieu_nang_theo_nhom"):  # 24/12/2026, 25/12/2026
                 if dt_.get(k):
                     ra["du_bao"][k] = dt_[k]
         elif loai == "gop":
@@ -3326,6 +3348,11 @@ def dinh_dang_uoc_luong(u: dict) -> str:
                 f"độ đặc hiệu {_so(x.get('do_dac_hieu'))}")
     if u.get("du_bao"):
         x = u["du_bao"]
+        if x.get("hieu_nang_theo_nhom"):
+            return "Thống kê C của cùng mô hình — " + "; ".join(
+                f"{t['bien']} = {m['muc']}: " + (f"{_so(m['c_statistic']['auc'])}{_ktc(m['c_statistic']['ci_95'])}"
+                                                 if m.get("c_statistic") else str(m.get("ly_do")))
+                for t in x["hieu_nang_theo_nhom"] for m in t["nhom"])
         return f"Thống kê C {_so(x.get('c_statistic'))}; điểm Brier {_so(x.get('brier'), 3)}"
     if u.get("gop"):
         x = u["gop"]

@@ -173,8 +173,8 @@ def kich_ban_kho() -> Dict[str, Dict[str, Any]]:  # noqa: PLR0915 — dữ liệ
                               "tin nhắn và phòng khám chăm sóc thường quy"],
                "research_question": ("Ở người tăng huyết áp điều trị ngoại trú, chương trình tin nhắn nhắc thuốc triển "
                                      "khai theo phòng khám có làm tăng tỷ lệ kiểm soát huyết áp sau 6 tháng không?"),
-               "randomisation": vi("Ngẫu nhiên hoá theo CỤM: danh sách phòng khám ngẫu nhiên tỷ lệ 1:1, phân tầng "
-                                   "theo quy mô phòng khám"),
+               "randomisation": vi("Ngẫu nhiên hoá theo CỤM: danh sách phòng khám ngẫu nhiên tỷ lệ 1:1 sinh bằng phần "
+                                   "mềm, phân tầng theo quy mô phòng khám"),
                "recruitment_strategy": "Tuyển liên tiếp ĐÚNG 8 người bệnh đủ tiêu chuẩn mỗi phòng khám (40 phòng "
                                        "khám — cỡ chùm đều)",
                # 22/11/2026 (K18 bản thảo báo thiếu CONSORT 2025 mục 19 — ai được tiếp cận trình tự): lời khai cũ chỉ
@@ -875,8 +875,8 @@ def _buoc_thang(cum: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, Any]
                                   "ngày bắt đầu từng bước và ngày mỗi phòng khám thực sự bắt đầu can thiệp; mọi sai "
                                   "lệch so với lịch dự kiến (chuyển sớm, chuyển chậm) được ghi kèm lý do và báo cáo"),
         "randomisation": vi(f"Ngẫu nhiên hoá THỨ TỰ CHUYỂN theo cụm: {p['so_cum']} phòng khám được xếp ngẫu nhiên "
-                            f"vào {p['so_buoc']} bước ({p['so_cum'] // p['so_buoc']} phòng khám mỗi bước), phân tầng "
-                            "theo quy mô phòng khám"),
+                            f"bằng phần mềm vào {p['so_buoc']} bước ({p['so_cum'] // p['so_buoc']} phòng khám mỗi "
+                            "bước), phân tầng theo quy mô phòng khám"),
         # CONSORT-SW 9 (giấu tới khi tuyển xong cụm) · 10a (ai sinh lịch, ai tuyển cụm, ai gán cụm vào trình tự)
         # CONSORT 2025 mục 19: người tuyển có tiếp cận trình tự hay không
         "allocation_concealment": (f"Phân bổ dựa trên cụm: thứ tự chuyển được giấu với các phòng khám cho tới khi đã "
@@ -2022,7 +2022,11 @@ def _ho_so_thi_diem(goc: Dict[str, Any], th: int) -> Dict[str, Any]:  # noqa: PL
         # 15/12/2026: lời đáp RCT gốc nói «tháng 3 và tháng 6» — thí điểm chỉ có lần đánh giá tháng {th}
         r"cai thien va theo doi tuan thu": (f"Theo dõi tỷ lệ tin nhắn gửi thành công theo nhật ký hệ thống hằng tuần "
                                             f"và xác nhận đọc tin nhắn ở lần khám tháng {th} (chỉ số tuân thủ khả "
-                                            "thi)")})
+                                            "thi)"),
+        # 25/12/2026: lời đáp chung hứa «hiệu số nguy cơ kèm KTC 95%» — thí điểm không so sánh hai nhóm
+        r"^cach phan tich ton hai": ("Số và tỷ lệ người có ít nhất một biến cố bất lợi ở từng nhóm theo nhóm được "
+                                     "phân bổ, kèm KTC 95% Wilson; chỉ mô tả, không so sánh giữa hai nhóm và "
+                                     "không báo giá trị p")})
     hs["tra_loi_G4"] = list(tl4.items())
     hs["ke_hoach_an_toan"] = _an_toan_tin_nhan(
         moc_cuoi=f"tái khám tháng {th}",
@@ -2032,17 +2036,23 @@ def _ho_so_thi_diem(goc: Dict[str, Any], th: int) -> Dict[str, Any]:  # noqa: PL
          "mo_ta": "Chỉ số khả thi: giữ chân, tuân thủ tin nhắn, đủ dữ liệu — tỷ lệ kèm KTC 95% Wilson",
          "tham_so": {"ty_le": [gc, gk, du]}},
         {"id": "KC_tin_nhan", "vai": "phu", "sap_muc": "§4", "sap_neo": "<§4>",
-         "mo_ta": f"Kiểm soát huyết áp tháng {th} — nhóm tin nhắn (mô tả)",
-         "tham_so": {"ty_le": [kc], "loc": "nhom == 1"}},
+         "mo_ta": f"Huyết áp tháng {th} — nhóm tin nhắn (mô tả)",
+         "tham_so": {"ty_le": [kc], "vars": ["ha_tt_t3"], "loc": "nhom == 1"}},
         {"id": "KC_chung", "vai": "phu", "sap_muc": "§4", "sap_neo": "<§4>",
-         "mo_ta": f"Kiểm soát huyết áp tháng {th} — nhóm chăm sóc thường quy (mô tả)",
-         "tham_so": {"ty_le": [kc], "loc": "nhom == 0"}},
+         "mo_ta": f"Huyết áp tháng {th} — nhóm chăm sóc thường quy (mô tả)",
+         "tham_so": {"ty_le": [kc], "vars": ["ha_tt_t3"], "loc": "nhom == 0"}},
         {"id": "DN_giu_tin_nhan", "vai": "do_nhay", "sap_muc": "§9", "sap_neo": "Tỷ lệ giữ chân theo từng nhóm",
          "mo_ta": "Tỷ lệ giữ chân theo từng nhóm phân bổ — nhóm tin nhắn", "tham_so": {"ty_le": [gc],
                                                                                          "loc": "nhom == 1"}},
         {"id": "DN_giu_chung", "vai": "do_nhay", "sap_muc": "§9", "sap_neo": "Tỷ lệ giữ chân theo từng nhóm",
          "mo_ta": "Tỷ lệ giữ chân theo từng nhóm phân bổ — nhóm chăm sóc thường quy",
-         "tham_so": {"ty_le": [gc], "loc": "nhom == 0"}}]
+         "tham_so": {"ty_le": [gc], "loc": "nhom == 0"}},
+        {"id": "TH_tin_nhan", "vai": "phu", "sap_muc": "§15", "sap_neo": "Cách phân tích tổn hại",
+         "mo_ta": "Tác hại: người có biến cố bất lợi — nhóm tin nhắn",
+         "tham_so": {"ty_le": ["bien_co_bat_loi"], "loc": "nhom == 1"}},
+        {"id": "TH_chung", "vai": "phu", "sap_muc": "§15", "sap_neo": "Cách phân tích tổn hại",
+         "mo_ta": "Tác hại: người có biến cố bất lợi — nhóm chăm sóc thường quy",
+         "tham_so": {"ty_le": ["bien_co_bat_loi"], "loc": "nhom == 0"}}]
     tl = "tl_{}"
     hs["dien_giai"] = {
         "bang": [_dong(f"Giữ chân tới tháng {th}", "Tỷ lệ, %, KTC 95% Wilson", f"ty_le:{gc}", "G6",

@@ -473,8 +473,10 @@ def ho_so_sau_g6() -> Dict[str, Dict[str, Any]]:  # noqa: PLR0915 — dữ liệ
         bang=[
             _dong("Nhập viện trong 12 tháng", "C-statistic (trong mẫu)", "c_statistic", "G6",
                   "Phân biệt mức vừa; chưa hiệu chỉnh lạc quan"),
-            _dong(_GIOI.format(gioi="nữ"), "C-statistic", "c_statistic", "G6_NC_nu", "Thăm dò"),
-            _dong(_GIOI.format(gioi="nam"), "C-statistic", "c_statistic", "G6_NC_nam", "Thăm dò"),
+            _dong(_GIOI.format(gioi="nữ"), "C-statistic của cùng mô hình", "c_statistic:gioi=0", "G6_NC_gioi",
+                  "Thăm dò"),
+            _dong(_GIOI.format(gioi="nam"), "C-statistic của cùng mô hình", "c_statistic:gioi=1", "G6_NC_gioi",
+                  "Thăm dò"),
         ],
         muc=(
             ("Mô hình bốn yếu tố dự báo có C-statistic trong mẫu {c_statistic} (KTC 95% {c_statistic_duoi}–"
@@ -564,12 +566,13 @@ def ho_so_sau_g6() -> Dict[str, Dict[str, Any]]:  # noqa: PLR0915 — dữ liệ
             model_user_interaction=("Người dùng nhập bốn giá trị có sẵn trong hồ sơ khám; không cần kỹ năng thống kê, "
                                     "chỉ cần đọc đúng đơn vị của NT-proBNP và eGFR"),
             # 22/11/2026 (TRIPOD+AI 14, 27c): cách tiếp cận công bằng của mô hình (khớp phân nhóm giới tiền định của
-            # SAP và G6 — C-statistic riêng theo giới) và bước nghiên cứu tiếp theo (khớp hạn chế «chưa kiểm định
-            # ngoài»)
-            model_fairness_approach=("Hiệu năng phân biệt của mô hình (C-statistic) được ước lượng riêng ở nam và nữ — "
-                                     "phân nhóm tiền định — để phát hiện khác biệt hiệu năng giữa hai giới, vì khác "
-                                     "biệt theo giới là bất bình đẳng sức khoẻ đã nêu; không đánh giá theo thu nhập "
-                                     "hay vùng vì phiếu không thu thập các biến này"),
+            # SAP và G6 — hiệu năng của cùng mô hình ở từng giới) và bước nghiên cứu tiếp theo (khớp hạn chế «chưa kiểm
+            # định ngoài»)
+            model_fairness_approach=("Hiệu năng của cùng một mô hình (C-statistic, độ dốc hiệu chuẩn, tỷ số quan sát "
+                                     "trên kỳ vọng) được đo riêng ở nam và ở nữ, hai phân nhóm định trước, không khớp "
+                                     "lại mô hình trong từng giới; vì khác biệt theo giới là bất bình đẳng sức khoẻ "
+                                     "đã nêu; không đánh giá theo thu nhập hay vùng vì phiếu không thu thập các biến "
+                                     "này"),
             model_next_steps=("Kiểm định bên ngoài mô hình trên người suy tim ngoại trú ở cơ sở khác và hiệu chuẩn lại "
                               "trước khi dùng cho quyết định cá nhân; sau đó đánh giá tác động lâm sàng khi dùng mô "
                               "hình để sắp lịch tái khám"),
