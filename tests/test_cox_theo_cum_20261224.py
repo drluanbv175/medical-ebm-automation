@@ -230,6 +230,10 @@ def test_script_r_tai_lap_cung_cach_tinh(kw, co, khong):
     """Script đưa cho người đọc tái lập phải tính đúng phương sai đã báo, không phải mô hình coi mọi người độc lập."""
     r = RSA._generate_r_script_survival("ST", "G6", "tg", "bc", "nhom", ["x"], **kw)
     assert all(x in r for x in co) and not [x for x in khong if x in r], r
+    # dòng Kaplan–Meier cũng có «cluster = cum_pt» nên phải xét từng lời gọi: mô hình nào cũng mang đúng phương sai
+    can = "cluster = cum_pt" if kw.get("cot_cum") else "robust = TRUE" if kw.get("cap_nguoi") else ""
+    dong_cox = [d for d in r.splitlines() if "coxph(" in d and not d.lstrip().startswith("#")]
+    assert len(dong_cox) >= 2 and not [d for d in dong_cox if can not in d], dong_cox
 
 
 @pytest.mark.parametrize("quy_tac,co_dong", [(None, False), ('{"thieu_ma": "cum_rieng"}', True)])
