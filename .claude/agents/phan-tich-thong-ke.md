@@ -246,6 +246,10 @@ từ 24/12/2026, cho mô hình Cox (`--time` + `--event`, khối `multiple_imput
 Cox gồm biến cố và nguy cơ tích luỹ Nelson–Aalen (White & Royston 2009), không đưa thời gian thô vào; gộp log HR theo
 Rubin. Chỉ gán hiệp biến và nhóm: người thiếu thời gian hoặc biến cố bị loại và được đếm (`loai_thieu_thoi_gian`).
 - SAP chốt gán đa trị là chính ⇒ HR chính lấy từ khối gán, ca đầy đủ là độ nhạy; mọi nơi đọc HR phải lấy cùng một số.
+- Kaplan–Meier của mọi bài sống còn nay kèm nguy cơ tuyệt đối (24/12/2026, `kaplan_meier.nguy_co_tich_luy`): mốc muộn
+  nhất mà mỗi nhóm còn ít nhất 10% số người (không dưới 10 người), nguy cơ tích luỹ (KTC 95% log-log), số còn theo dõi,
+  tổng thời gian theo dõi, hiệu số nguy cơ; số THÔ, chưa hiệu chỉnh. R tự tính lại cả mốc. Biến cố cạnh tranh chiếm phần
+  đáng kể thì đọc tỷ lệ mắc tích luỹ Aalen–Johansen, không đọc 1 − Kaplan–Meier.
 - Cox kèm `--cot-cum` ⇒ bộ máy DỪNG: sai số theo cụm của Cox chưa có. Trước ngày này cột cụm bị bỏ qua im lặng, và bản
   R cũng bỏ qua nên hai phần mềm vẫn «khớp». SAP có cụm thì chuyển thống kê viên, không bỏ cột cụm để chạy cho xong.
 - Tỷ lệ đơn vẫn chỉ dùng ca đủ dữ liệu. SAP định gán cho tỷ lệ đơn mà có người thiếu ⇒ báo thống kê viên trước khi chạy.

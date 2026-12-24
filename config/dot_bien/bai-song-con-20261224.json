@@ -1,0 +1,133 @@
+{
+  "ghi_chu": "24/12/2026 — đọc bài thuần tập sống còn như phản biện: cặp số người – số biến cố, nguy cơ tuyệt đối tại mốc, phép kiểm nguy cơ tỷ lệ, số biến cố so với kế hoạch, kết cục phụ nêu hai lần, một tên thiết kế.",
+  "dot_bien": [
+    {
+      "ma": "SC-MOC-10PT",
+      "chot": "[Bài sống còn 24/12] mốc báo nguy cơ giữ ít nhất 10% số người",
+      "tep": "tools/run_stats_analysis.py",
+      "cu": "        k = max(10, int(np.ceil(0.1 * len(t))))",
+      "moi": "        k = 10",
+      "test": "tests/test_bai_song_con_nhu_phan_bien_20261224.py::test_moc_la_luc_moi_nhom_con_du_nguoi"
+    },
+    {
+      "ma": "SC-MOC-NHOM-IT",
+      "chot": "[Bài sống còn 24/12] mốc là mốc của nhóm hết người sớm nhất",
+      "tep": "tools/run_stats_analysis.py",
+      "cu": "    x = min(can) if can else 0.0",
+      "moi": "    x = max(can) if can else 0.0",
+      "test": "tests/test_bai_song_con_nhu_phan_bien_20261224.py::test_moc_la_luc_moi_nhom_con_du_nguoi"
+    },
+    {
+      "ma": "SC-GREENWOOD",
+      "chot": "[Bài sống còn 24/12] sai số chuẩn của hiệu số chỉ cộng biến cố tới mốc",
+      "tep": "tools/run_stats_analysis.py",
+      "cu": "                    if u <= moc and n > b)",
+      "moi": "                    if n > b)",
+      "test": "tests/test_bai_song_con_nhu_phan_bien_20261224.py::test_nguy_co_tinh_tay"
+    },
+    {
+      "ma": "SC-GHI-TOM-TAT",
+      "chot": "[Bài sống còn 24/12] bộ máy ghi nguy cơ tích luỹ vào tóm tắt G6",
+      "tep": "tools/run_stats_analysis.py",
+      "cu": "        result[\"nguy_co_tich_luy\"] = nc",
+      "moi": "        result[\"nguy_co\"] = nc",
+      "test": "tests/test_bai_song_con_nhu_phan_bien_20261224.py::test_bo_may_ghi_vao_tom_tat_va_bang"
+    },
+    {
+      "ma": "SC-IN-HIEU-SO",
+      "chot": "[Bài sống còn 24/12] bản thảo in hiệu số nguy cơ tuyệt đối",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "if h and len(hai) == 2 else \"\")",
+      "moi": "if False else \"\")",
+      "test": "tests/test_bai_song_con_nhu_phan_bien_20261224.py::test_ban_thao_in_nguy_co_va_don_vi"
+    },
+    {
+      "ma": "SC-DON-VI",
+      "chot": "[Bài sống còn 24/12] mốc mang đơn vị trong ngoặc cuối của nhãn",
+      "tep": "tools/ban_nop_g7.py",
+      "cu": "        return f\"{so} {dv[1]}\" if so else f\" ({dv[1]})\"",
+      "moi": "        return f\"{so} đơn vị\" if so else f\" ({dv[1]})\"",
+      "test": "tests/test_bai_song_con_nhu_phan_bien_20261224.py::test_ban_thao_in_nguy_co_va_don_vi"
+    },
+    {
+      "ma": "SC-PH-IM-LANG",
+      "chot": "[Bài sống còn 24/12] Kết quả nói phép kiểm nguy cơ tỷ lệ khi giả định không bị bác bỏ",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "    if not _la_so(p):\n        return []\n    ket = \"chưa thấy",
+      "moi": "    if not _la_so(p) or p >= 0.05:\n        return []\n    ket = \"chưa thấy",
+      "test": "tests/test_bai_song_con_nhu_phan_bien_20261224.py::test_ket_qua_noi_phep_kiem_nguy_co_ty_le"
+    },
+    {
+      "ma": "SC-CAP-SO",
+      "chot": "[Bài sống còn 24/12] số người đi với số biến cố của đúng phân tích",
+      "tep": "tools/dien_giai_ket_qua.py",
+      "cu": "            if n in cap and e not in cap[n]:",
+      "moi": "            if n in cap and not any(e in v for v in cap.values()):",
+      "test": "tests/test_bai_song_con_nhu_phan_bien_20261224.py::test_cap_so_nguoi_so_bien_co"
+    },
+    {
+      "ma": "SC-CAP-SO-G65",
+      "chot": "[Bài sống còn 24/12] bản diễn giải gọi luật cặp số",
+      "tep": "tools/dien_giai_ket_qua.py",
+      "cu": "        ra += [f\"cặp số sai: {x}\" for x in cap_nguoi_bien_co_sai(van, cap_nguoi_bien_co(out_dir))]",
+      "moi": "        ra += []",
+      "test": "tests/test_bai_song_con_nhu_phan_bien_20261224.py::test_ban_dien_giai_chan_cap_so_sai"
+    },
+    {
+      "ma": "SC-CAP-SO-G7",
+      "chot": "[Bài sống còn 24/12] cổng G7 gọi luật cặp số",
+      "tep": "tools/g7_quality_gate.py",
+      "cu": "        hai_muc + \"\\n\" + _section(text or \"\", \"III. KẾT QUẢ\", \"V. KẾT LUẬN\"), DG.cap_nguoi_bien_co(Path(out_dir)))]",
+      "moi": "        \"\", DG.cap_nguoi_bien_co(Path(out_dir)))]",
+      "test": "tests/test_bai_song_con_nhu_phan_bien_20261224.py::test_cong_g7_chan_cap_so_sai"
+    },
+    {
+      "ma": "SC-BIEN-CO-KE-HOACH",
+      "chot": "[Bài sống còn 24/12] bài nói rõ khi số biến cố ít hơn kế hoạch",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "({n_viet(can)}).\" if co >= can else",
+      "moi": "({n_viet(can)}).\" if co >= 0 else",
+      "test": "tests/test_bai_song_con_nhu_phan_bien_20261224.py::test_noi_so_bien_co_it_hon_ke_hoach"
+    },
+    {
+      "ma": "SC-BIEN-CO-MI",
+      "chot": "[Bài sống còn 24/12] sau gán đa trị thì đếm biến cố của cả mẫu",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "        return mi.get(\"n_events\")\n    if tt.get(\"loai_dac_thu\") == \"canh_tranh\"",
+      "moi": "        pass\n    if tt.get(\"loai_dac_thu\") == \"canh_tranh\"",
+      "test": "tests/test_bai_song_con_nhu_phan_bien_20261224.py::test_noi_so_bien_co_it_hon_ke_hoach"
+    },
+    {
+      "ma": "SC-PHU-O-CHO",
+      "chot": "[Bài sống còn 24/12] ô chờ kết cục phụ được thay bằng danh sách có phân tích",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "        if phu and phu_bo and khoi_phu.strip().startswith(\"[CẦN\"):",
+      "moi": "        if False and khoi_phu.strip().startswith(\"[CẦN\"):",
+      "test": "tests/test_bai_song_con_nhu_phan_bien_20261224.py::test_ket_cuc_phu_khong_phan_tich_khong_lap_khi_con_o_cho"
+    },
+    {
+      "ma": "SC-MOT-TEN",
+      "chot": "[Bài sống còn 24/12] một tên cho một thiết kế trong bản nộp",
+      "tep": "tools/ban_nop_g7.py",
+      "cu": "    if len(cap) != 1:\n        return van\n    khac",
+      "moi": "    if len(cap) != 9:\n        return van\n    khac",
+      "test": "tests/test_bai_song_con_nhu_phan_bien_20261224.py::test_mot_ten_cho_mot_thiet_ke"
+    },
+    {
+      "ma": "SC-TEN-BIEN-MAY",
+      "chot": "[Bài sống còn 24/12] danh sách hiệp biến kết bằng chấm phẩy để đổi được tên máy",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "+ _mot_dong(', '.join(map(str, hb)), 400) if hb else ''}; \"",
+      "moi": "+ _mot_dong(', '.join(map(str, hb)), 400) if hb else ''}, \"",
+      "test": "tests/test_bai_song_con_nhu_phan_bien_20261224.py::test_dong_gan_da_tri_khong_con_ten_bien_may"
+    },
+    {
+      "ma": "SC-R-MOC",
+      "chot": "[Bài sống còn 24/12] R tự tính mốc, lệch mốc thì báo lệch",
+      "tep": "tools/cau_noi_r.py",
+      "cu": "    if rk.get(\"moc\") is None or float(rk[\"moc\"]) != float(nc[\"moc\"]):",
+      "moi": "    if rk.get(\"moc\") is None:",
+      "test": "tests/test_bai_song_con_nhu_phan_bien_20261224.py::test_lech_moc_hay_lech_nguy_co_thi_bao_lech"
+    }
+  ]
+}
