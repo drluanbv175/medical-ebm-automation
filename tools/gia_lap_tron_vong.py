@@ -3797,6 +3797,8 @@ class TronVong:
                 "citl_hieu_chinh": self._so_vn(bt["citl_hieu_chinh"], 3),
                 "boot_doi_chieu_r": (
                     "bản R cùng thuật toán và rms::validate cho cùng kết quả trong sai số Monte Carlo" if dat
+                    else "bản R chưa xác nhận kết quả này (hai phần mềm lệch quá sai số Monte Carlo)"
+                    if bt.get("kiem_cheo_r") == "LECH"
                     else "phần hiệu chỉnh lạc quan mới tính bằng một phần mềm, chưa tính lại độc lập bằng R")}
 
     def _nhan_mcid(self, diem: Any, ktc: Any, so_le: int) -> Optional[str]:
