@@ -5035,7 +5035,8 @@ def _ca_bat_cheo(gc: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, Any]
                      "dài, logistic có điều kiện theo người)"),
               tieu_de=("Sử dụng thuốc chống viêm không steroid và xuất huyết tiêu hoá trên ở người từ 60 tuổi: nghiên "
                        "cứu ca bắt chéo"),
-              bien_the={"ghep_cap": {"cot": "ma_bo_ghep", "so_chung": 2, "dung": ["gioi", "tuoi", "tien_su_loet"]}})
+              bien_the={"ghep_cap": {"cot": "ma_bo_ghep", "so_chung": 2, "dung": ["gioi", "tuoi", "tien_su_loet"],
+                                     "cot_thu_tu": "thu_tu_cua_so"}})
     bs = cc["bien_so"]
     nguon_ho_so = {"Phỏng vấn có hình thuốc + hồ sơ": "Hồ sơ kê đơn bao phủ cửa sổ 30 ngày (cùng phiếu cho 3 cửa sổ)",
                    "Phỏng vấn + hồ sơ": "Hồ sơ kê đơn và bệnh án",
@@ -5069,15 +5070,30 @@ def _ca_bat_cheo(gc: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, Any]
     bs["ma_tran"] = _thay_ma_tran(bs["ma_tran"], "ma_bo_ghep", (
         "1", "Bộ ghép (một người bệnh: cửa sổ nguy cơ cùng 2 cửa sổ đối chứng của chính người đó)", "bo_ghep",
         "ma_bo_ghep", "lien_tuc", "BG1", "Lịch cửa sổ theo ngày chỉ điểm", "§4"))
-    bs["bo_bien"] = [(b[0], b[1], "Mã bộ ghép (mã người bệnh — một cửa sổ nguy cơ và 2 cửa sổ đối chứng)", *b[3:])
-                     if b[0] == "ma_bo_ghep" else
-                     (b[0], b[1], "Cửa sổ nguy cơ (1) hay cửa sổ đối chứng (0)", *b[3:]) if b[0] == "nhom_ca" else b
+    # 24/12/2026 (đọc trọn bài như phản biện): Phương pháp hứa kiểm xu hướng phơi nhiễm mà Kết quả không báo gì. Thứ tự
+    # cửa sổ cho phép chạy phép kiểm đó bằng bộ máy sẵn có: hai phân tích độ nhạy, mỗi phân tích một cửa sổ đối chứng
+    bs["ma_tran"].append(("1", "Thứ tự cửa sổ của người bệnh (để kiểm xu hướng phơi nhiễm theo thời gian)", "phan_tang",
+                          "thu_tu_cua_so", "danh_dinh", "TC2", "Lịch cửa sổ theo ngày chỉ điểm", "§9"))
+    nhan_moi = {"ma_bo_ghep": ("Mã bộ ghép (mã người bệnh — một cửa sổ nguy cơ và 2 cửa sổ đối chứng)", None),
+                "nhom_ca": ("Cửa sổ nguy cơ (1) hay cửa sổ đối chứng (0)", "0, Cửa sổ đối chứng | 1, Cửa sổ nguy cơ")}
+    bs["bo_bien"] = [(b[0], b[1], nhan_moi[b[0]][0], nhan_moi[b[0]][1] or b[3], *b[4:]) if b[0] in nhan_moi else b
                      for b in bs["bo_bien"]]
+    bs["bo_bien"].append(("thu_tu_cua_so", "radio", "Thứ tự cửa sổ tính từ ngày chỉ điểm",
+                          "0, Cửa sổ nguy cơ (ngày 1–30) | 1, Cửa sổ đối chứng gần (ngày 61–90) | "
+                          "2, Cửa sổ đối chứng xa (ngày 121–150)", "", "", ""))
     g0, g1 = cc["pi"]["G0"], cc["pi"]["G1"]
     thoi_diem = "Cửa sổ 30 ngày ngay trước ngày chỉ điểm (ngày nhập viện), so với 2 cửa sổ đối chứng cùng độ dài"
     g0.update({"population": ("Người từ 60 tuổi nhập viện lần đầu vì xuất huyết tiêu hoá trên — chỉ gồm ca, mỗi người "
                               "tự làm chứng qua các cửa sổ thời gian trước biến cố"),
                "primary_outcome_timepoint": thoi_diem,
+               # 24/12/2026: giả thuyết thừa kế của bệnh–chứng gốc nói «nhóm ca» và «nhóm chứng», hai nhóm không có
+               "outcomes": ["Xuất huyết tiêu hoá trên (phơi nhiễm ở cửa sổ nguy cơ so với cửa sổ đối chứng của cùng "
+                            "người)", "Liên quan theo từng loại NSAID"],
+               "hypothesis_h0": ("Odds dùng NSAID ở cửa sổ nguy cơ bằng ở cửa sổ đối chứng của cùng người (OR có điều "
+                                 "kiện bằng 1)"),
+               "hypothesis_h1": ("Odds dùng NSAID ở cửa sổ nguy cơ khác ở cửa sổ đối chứng của cùng người (OR có điều "
+                                 "kiện ≠ 1)"),
+               "expected_direction": "Cửa sổ nguy cơ có tỷ lệ dùng NSAID cao hơn cửa sổ đối chứng",
                "finer_feasible": "Đạt — đủ ca nhập viện trong 2 năm, không cần tuyển người chứng",
                "finer_ethical": "Đạt — không can thiệp, chỉ trích hồ sơ kê đơn của người đã đồng ý, nguy cơ tối thiểu"})
     g1["primary_outcome"] = {**g1["primary_outcome"], "timepoint": thoi_diem}
@@ -5133,10 +5149,13 @@ def _ca_bat_cheo(gc: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, Any]
                        "không")},
             {"sai_lech": "Sai lệch do xu hướng phơi nhiễm theo thời gian và do chọn thời gian đối chứng",
              # không hứa «phân tích độ nhạy đổi độ dài cửa sổ»: G6 của kịch bản không chạy phân tích đó (lượt giả lập
-             # 17/12/2026 nối lời hứa vào bản chép G1 ở SAP §18 — có chữ mà không có phân tích)
-             "bien_phap": ("Cửa sổ đối chứng cùng độ dài, cách đều và có khoảng rửa trôi; so tần suất dùng NSAID "
-                           "giữa 2 cửa sổ đối chứng để phát hiện xu hướng phơi nhiễm; chọn một chiều về quá khứ vì "
-                           "biến cố làm ngừng NSAID (Janes 2005)"),
+             # 17/12/2026 nối lời hứa vào bản chép G1 ở SAP §18 — có chữ mà không có phân tích). 24/12/2026: lời hứa
+             # «so tần suất dùng giữa 2 cửa sổ đối chứng» cũng không có phân tích nào ⇒ nay là hai phân tích độ nhạy,
+             # mỗi câu nêu đúng chữ của SAP §9 để thống kê viên nối được (DC-SAI-LECH SL-05)
+             "bien_phap": ("Cửa sổ đối chứng cùng độ dài, cách đều và có khoảng rửa trôi; kiểm xu hướng phơi nhiễm "
+                           "bằng phân tích độ nhạy chỉ dùng cửa sổ đối chứng gần (ngày 61–90); phân tích độ nhạy chỉ "
+                           "dùng cửa sổ đối chứng xa (ngày 121–150); chọn một chiều về quá khứ vì biến cố làm ngừng "
+                           "NSAID (Janes 2005)"),
              "chieu": ("Dùng NSAID tăng dần trước biến cố (ví dụ do đau tăng) kéo tỷ số chênh ra xa giá trị không")},
             {**g1["bias_controls"][2],
              "bien_phap": ("Đặc điểm không đổi của người bệnh tự triệt tiêu do so trong cùng người; dùng thuốc chống "
@@ -5157,8 +5176,9 @@ def _ca_bat_cheo(gc: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, Any]
             "phoi_nhiem_cung_cach": ("Có ít nhất một đơn NSAID bao phủ một ngày của cửa sổ, trích từ hồ sơ kê đơn bằng "
                                      "cùng phiếu cho cả 3 cửa sổ của cùng người"),
             "gia_dinh_thiet_ke": ("NSAID dùng từng đợt, hiệu ứng lên niêm mạc xuất hiện nhanh và giảm sau ngừng, xuất "
-                                  "huyết khởi phát đột ngột; kiểm giả định không có xu hướng phơi nhiễm bằng so tần "
-                                  "suất dùng giữa 2 cửa sổ đối chứng, khác biệt rõ thì nêu ở hạn chế"),
+                                  "huyết khởi phát đột ngột; kiểm giả định không có xu hướng phơi nhiễm bằng hai "
+                                  "phân tích độ nhạy, mỗi phân tích chỉ dùng một cửa sổ đối chứng (gần hay xa ngày "
+                                  "chỉ điểm): hai tỷ số chênh khác nhau rõ thì nêu xu hướng phơi nhiễm ở hạn chế"),
             "phan_tich_tu_doi_chung": ("Hồi quy logistic có điều kiện theo người (bộ ghép), hiệu chỉnh dùng thuốc "
                                        "chống đông theo cửa sổ; tuổi, giới, tiền sử loét không đổi trong người nên tự "
                                        "triệt tiêu; tỷ số chênh có điều kiện ước lượng tỷ số nguy cơ tức thời khi đang "
@@ -5185,7 +5205,8 @@ def _ca_bat_cheo(gc: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, Any]
         "việc dùng NSAID lẫn xuất huyết (gây nhiễu đổi theo cửa sổ); tuổi, giới, tiền sử loét là đặc điểm không đổi "
         "của người bệnh (hằng trong bộ ghép) nên tự triệt tiêu, không đưa vào mô hình logistic có điều kiện",
         "VIF < 5 cho các hiệp biến", "Giới (nam/nữ) — ghi trước khi xem dữ liệu",
-        "Loại người có tiền sử loét dạ dày tá tràng")
+        "Loại người có tiền sử loét dạ dày tá tràng; Chỉ dùng cửa sổ đối chứng gần (ngày 61–90); Chỉ dùng cửa sổ đối "
+        "chứng xa (ngày 121–150)")
     # Chỉ hiệp biến ĐỔI THEO CỬA SỔ vào mô hình có điều kiện. Độ nhạy «loại cửa sổ có dùng chống đông» của gốc không
     # dùng được: lọc theo hiệp biến đổi theo cửa sổ cắt rời bộ ghép và để mô hình không còn hiệp biến nào (đặc tả G6
     # từ chối danh sách hiệp biến rỗng). Thay bằng giới hạn ở người chưa từng loét — tiền sử loét không đổi trong
@@ -5198,6 +5219,12 @@ def _ca_bat_cheo(gc: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, Any]
             pt.update({"id": "DN_khong_tien_su_loet", "sap_neo": "Loại người có tiền sử loét dạ dày tá tràng",
                        "mo_ta": "Chỉ người chưa từng loét dạ dày tá tràng (giữ trọn bộ ghép)",
                        "tham_so": {"loc": "tien_su_loet == 0", "covariates": ["chong_dong"]}})
+    # bỏ một cửa sổ đối chứng vẫn giữ mỗi người đủ một cặp (nguy cơ, đối chứng) nên bộ ghép không bị cắt rời
+    hs["g6"] += [{"id": f"DN_cua_so_{ma}", "vai": "do_nhay", "sap_muc": "§9",
+                  "sap_neo": f"Chỉ dùng cửa sổ đối chứng {ten}", "ke_thua": True,
+                  "mo_ta": f"Chỉ so với cửa sổ đối chứng {ten} ngày chỉ điểm ({ngay}), kiểm xu hướng phơi nhiễm",
+                  "tham_so": {"loc": f"thu_tu_cua_so != {bo}", "covariates": ["chong_dong"]}}
+                 for ma, ten, ngay, bo in (("gan", "gần", "ngày 61–90", 2), ("xa", "xa", "ngày 121–150", 1))]
     hs["g6"][0]["mo_ta"] = ("NSAID trong cửa sổ 30 ngày và xuất huyết tiêu hoá trên (OR có điều kiện theo người, hiệu "
                             "chỉnh chống đông)")
     dg = copy.deepcopy(hs["dien_giai"])
@@ -5209,6 +5236,10 @@ def _ca_bat_cheo(gc: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, Any]
         elif r["gate"] == "G6_DN_khong_chong_dong":
             r.update({"ket_cuc": "Độ nhạy: loại người có tiền sử loét", "gate": "G6_DN_khong_tien_su_loet",
                       "y_nghia": "Liên quan còn ở người chưa từng loét"})
+    dg["bang"] += [{"ket_cuc": f"Độ nhạy: chỉ cửa sổ đối chứng {ten}", "thuoc_do": "OR hiệu chỉnh",
+                    "lay": "or_hieu_chinh", "gate": f"G6_DN_cua_so_{ma}",
+                    "y_nghia": "Kiểm xu hướng phơi nhiễm: so với kết quả của cửa sổ đối chứng còn lại"}
+                   for ma, ten in (("gan", "gần (ngày 61–90)"), ("xa", "xa (ngày 121–150)"))]
     dg["muc_2"] = ("Dùng NSAID trong cửa sổ 30 ngày trước đi kèm odds xuất huyết tiêu hoá trên cao hơn có ý nghĩa "
                    "thống kê (OR có điều kiện hiệu chỉnh {or_hieu_chinh}; KTC 95% "
                    "{or_hieu_chinh_duoi}–{or_hieu_chinh_tren}; p = {or_hieu_chinh_p}). Vì mỗi người so với chính mình, "
@@ -5219,7 +5250,8 @@ def _ca_bat_cheo(gc: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, Any]
                    "Helicobacter pylori mạn) không gây nhiễu, không có sai lệch chọn người chứng, phơi nhiễm lấy từ "
                    "hồ sơ kê đơn ghi trước biến cố; cỡ mẫu {n} cửa sổ, phân tích theo SAP đã khoá. Hạn chế: thuốc tự "
                    "mua không có trong hồ sơ làm phân loại sai phơi nhiễm, thường kéo ước lượng về phía không; dùng "
-                   "NSAID tăng dần trước biến cố (do đau tăng) có thể kéo ước lượng ra xa giá trị không; nhiễu đổi "
+                   "NSAID tăng dần trước biến cố (do đau tăng) có thể kéo ước lượng ra xa giá trị không, nên bảng trên "
+                   "báo riêng tỷ số chênh với từng cửa sổ đối chứng để người đọc tự so; nhiễu đổi "
                    "theo thời gian chưa đo (aspirin liều thấp tự mua, rượu) có thể lệch theo cả hai hướng; một cơ sở, "
                    "chỉ khái quát cho người từ 60 tuổi nhập viện.")
     hs["dien_giai"] = dg
@@ -5237,6 +5269,14 @@ def _ca_bat_cheo(gc: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, Any]
                         "Studies; Case-Control Studies")})
     hs["tra_loi_G7"] = list(tl.items())
     hs["phan_bien_G8"] = {**hs["phan_bien_G8"], "thiet_ke": "Ca bắt chéo",
+                          "gop_y_nho": [hs["phan_bien_G8"]["gop_y_nho"][0],
+                                        ("Phương pháp — phơi nhiễm", "Ghi rõ mốc tính của cửa sổ nguy cơ và từng cửa "
+                                         "sổ đối chứng (STROBE mục 7)"),
+                                        ("Phương pháp — chọn thời gian đối chứng", "Ghi rõ lý do chọn hai cửa sổ đối "
+                                         "chứng và khoảng rửa trôi (STROBE mục 6b)")],
+                          "checklist": "STROBE (bệnh–chứng, thiết kế ca bắt chéo)",
+                          "checklist_thieu": ("mục 6b (lý do chọn thời gian đối chứng), mục 12d (xử lý các cửa sổ của "
+                                              "cùng một người trong phân tích)"),
                           "cau_hoi": ["Có xu hướng dùng NSAID tăng dần trước biến cố làm lệch so sánh không?",
                                       "Độ dài cửa sổ nguy cơ 30 ngày dựa trên căn cứ nào?"]}
     g10 = dict(hs["dac_ta_G10"])
@@ -5245,7 +5285,8 @@ def _ca_bat_cheo(gc: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, Any]
                       "thời gian chưa đo",
         "bias_controls": ("Mỗi người tự làm chứng qua 2 cửa sổ đối chứng cùng độ dài, có rửa trôi; phơi nhiễm lấy từ "
                           "hồ sơ kê đơn ghi trước biến cố bằng cùng phiếu; hồi quy logistic có điều kiện theo người "
-                          "hiệu chỉnh chống đông theo cửa sổ; độ nhạy loại người có tiền sử loét"),
+                          "hiệu chỉnh chống đông theo cửa sổ; độ nhạy loại người có tiền sử loét và dùng riêng từng "
+                          "cửa sổ đối chứng"),
         "timeline": ("30 tháng: chuẩn bị và đạo đức 3 tháng; tuyển ca và trích hồ sơ 24 tháng; phân tích và viết, "
                      "công bố 3 tháng"),
         "limitations": ("Một cơ sở; thuốc tự mua không có trong hồ sơ nên phân loại sai phơi nhiễm; không đo liều "

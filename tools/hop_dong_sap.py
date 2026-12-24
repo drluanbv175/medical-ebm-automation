@@ -1735,7 +1735,8 @@ MAU_SO_MUC12: Tuple[Tuple[str, str, Any], ...] = (
     # kế theo độ chính xác, p0, bỏ cuộc, chiều kết cục NI, cụm, chẩn đoán, FPC) — nay in ở §12 và đối chiếu G3.
     ("precision", r"\*\*Sai số tuyệt đối cho phép \(d\):\*\*\s*±?\s*" + SO_KY, so_thuc_ky),
     ("p_uoc_luong", r"\*\*Tỷ lệ ước lượng \(p\):\*\*\s*" + SO_KY, so_thuc_ky),
-    ("p0", r"\*\*Tỷ lệ biến cố nhóm chứng \(p0\):\*\*\s*" + SO_KY, so_thuc_ky),
+    # 24/12/2026: bệnh–chứng gọi p0 là tỷ lệ phơi nhiễm; SAP ký trước đó mang nhãn cũ nên nhận cả hai
+    ("p0", r"\*\*Tỷ lệ (?:biến cố nhóm chứng|phơi nhiễm ở [^*():]{4,40}) \(p0\):\*\*\s*" + SO_KY, so_thuc_ky),
     ("p_event", r"\*\*Tỷ lệ biến cố \(log-rank, p_event\):\*\*\s*" + SO_KY, so_thuc_ky),
     ("dropout", r"\*\*Tỷ lệ bỏ cuộc dự kiến:\*\*\s*" + SO_KY, so_thuc_ky),
     ("outcome_direction", r"\*\*Chiều kết cục:\*\*\s*(higher_better|lower_better)", str),

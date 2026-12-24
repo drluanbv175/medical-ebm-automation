@@ -776,6 +776,10 @@ def doi_chieu_ket_qua_g6(study: str, out_dir: Path, manuscript_text: str,
     nn = doi_chieu_so_ngau_nhien(out_dir, study, manuscript_text)
     if nn is not None:
         ket.append(nn)
+    # 24/12/2026: thiết kế mà mỗi người là đối chứng của chính mình — chỗ nào đếm người thì phải là số người
+    dn = doi_chieu_tu_doi_chung(out_dir, study, manuscript_text)
+    if dn is not None:
+        ket.append(dn)
     # 24/12/2026: số người phân tích của TỪNG nhóm ở sơ đồ tuyển chọn phải là số của bảng kết quả
     ln = doi_chieu_luong_theo_nhom(out_dir, study)
     if ln is not None:
@@ -814,6 +818,37 @@ def doi_chieu_so_ngau_nhien(out_dir: Path, study: str, manuscript_text: str) -> 
             f"bản thảo viết {', '.join(lech)} người được ngẫu nhiên hoá, sổ sàng lọc ghi {so['tong']} "
             f"({' + '.join(str(x) for x in so['nhanh'])}) — số được phân tích phải viết là «được phân tích»")}
     return {"status": "PASS", "evidence": f"số người ngẫu nhiên hoá khớp sổ sàng lọc ({so['tong']})"}
+
+
+_SO_NGUOI_RE = re.compile(r"(?<![\d.,/])(\d[\d.]*)\s+(?:người|bệnh nhân|ca bệnh)\b")
+
+
+def doi_chieu_tu_doi_chung(out_dir: Path, study: str, manuscript_text: str) -> Optional[Dict[str, str]]:
+    """Thiết kế tự đối chứng (ca bắt chéo): mỗi người cho nhiều dòng dữ liệu. Số người trong bài và ở bước cuối của sơ
+    đồ tuyển chọn phải là `tu_doi_chung.n_nguoi` của tóm tắt G6, không phải số dòng; sơ đồ không có nhánh người chứng.
+    None khi tóm tắt không có khối đó hoặc mỗi người chỉ một dòng.
+
+    24/12/2026 (đọc trọn bài ca bắt chéo như phản biện): 298 người bệnh × 3 cửa sổ in thành «894 người được phân tích»,
+    sơ đồ kể thêm 736 «chứng tiềm năng» không hề được tuyển; mọi cổng vẫn xanh vì N = 894 khớp `n_total`."""
+    import run_g7_auto as G7  # noqa: PLC0415 — import lười, tránh vòng import
+
+    tu = G7._tu_doi_chung_g6(_read_json(Path(out_dir) / "G6_analysis_summary.json"))
+    if not tu or tu["n_dong"] == tu["n_nguoi"]:
+        return None
+    loi = []
+    nhanh = ((G7._so_do_luong_goc_g7(Path(out_dir), study) or {}).get("nhanh") or {})
+    if rieng := [t for t in nhanh if t]:
+        loi.append(f"sơ đồ tuyển chọn có nhánh {', '.join(f'«{t}»' for t in rieng)} trong khi mỗi {tu['nguoi']} là đối "
+                   "chứng của chính mình")
+    chinh = [b["n"] for b in nhanh.get("", []) if b["loai"] == "chinh" and type(b["n"]) is int]
+    if chinh and chinh[-1] != tu["n_nguoi"]:
+        loi.append(f"bước cuối của sơ đồ tuyển chọn ghi {chinh[-1]}, phân tích trên {tu['n_nguoi']} {tu['nguoi']}")
+    than = _chuan_hoa_chinh_ta((manuscript_text or "").split("## TÀI LIỆU THAM KHẢO")[0])
+    if any(int(m[1].replace(".", "") or 0) == tu["n_dong"] for m in _SO_NGUOI_RE.finditer(than)):
+        loi.append(f"bản thảo gọi {tu['n_dong']} {tu['dong']} là {tu['n_dong']} người")
+    if loi:
+        return {"status": "BLOCK", "evidence": "; ".join(loi) + f" — cỡ mẫu là {tu['n_nguoi']} {tu['nguoi']}"}
+    return {"status": "PASS", "evidence": f"số người trong bài và ở sơ đồ khớp kết quả phân tích ({tu['n_nguoi']})"}
 
 
 #: nhánh của sơ đồ không phải nhóm so sánh của Bảng 1 (trình tự, bước, tổ hợp yếu tố, phần mẫu)

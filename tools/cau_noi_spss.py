@@ -2427,8 +2427,10 @@ def cu_phap_phan_tich(
         return [v for v in ds if so.get(v)], [v for v in ds if not so.get(v)]
 
     # Bảng 1
-    loai_tru = {x for x in (y, g, t, e, cum_goc) if x}
-    b1 = [ten(c) for c in bien_bang1] if bien_bang1 else [b["ten"] for b in man["bien"] if b["ten"] not in loai_tru]
+    ma_ghep = ten(dt["bo_ghep"]) if dt.get("bo_ghep") else None  # mã bộ ghép không phải đặc điểm (như Python)
+    loai_tru = {x for x in (y, g, t, e, cum_goc, ma_ghep) if x}
+    b1 = [v for v in ([ten(c) for c in bien_bang1] if bien_bang1 else
+                      [b["ten"] for b in man["bien"] if b["ten"] not in loai_tru]) if v != ma_ghep]
     lt = [v for v in b1 if bien_ten(man, v).get("muc_do") == "SCALE" and so.get(v)]
     pl = [v for v in b1 if v not in lt and bien_ten(man, v).get("muc") is not None]
     bo = [v for v in b1 if v not in lt and v not in pl]
@@ -3474,9 +3476,9 @@ def doi_chieu_firth(b: dict | None) -> list[dict]:
         return [_khong_so("Biến cố hiếm — Firth", f"Python lỗi: {b['error']}")]
     ly_do = {"firth_dk": KHONG_SO_FIRTH_DK_SPSS, "firth_bootstrap_cum": KHONG_SO_FIRTH_BOOT_SPSS}.get(
         b["phuong_phap"], KHONG_SO_FIRTH_SPSS)
-    return [_khong_so(f"Biến cố hiếm — Firth — {r.get('variable')}", ly_do,
+    return [_khong_so(f"Biến cố hiếm — Firth{nhan} — {r.get('variable')}", ly_do,
                       py={"uoc_luong": r.get("OR_adj"), "ci": r.get("CI_95"), "p": r.get("p")})
-            for r in b.get("results") or []]
+            for nhan, khoa in (("", "results"), (", OR thô (chỉ phơi nhiễm)", "crude")) for r in b.get(khoa) or []]
 
 
 def doi_chieu_hieu_so(pc: dict, hs: dict | None) -> list[dict]:

@@ -1107,10 +1107,13 @@ def load_checkpoint(path):
             return json.load(f)
     return {}
 
-def guardrail_check(artifact, n_adjusted, effect_val, missing_sd=False, khong_co_mau=False, da_xac_nhan=False):
+def guardrail_check(artifact, n_adjusted, effect_val, missing_sd=False, khong_co_mau=False, da_xac_nhan=False,
+                    khong_bo_cuoc=False):
     """Kiểm guardrail R1-R7 cho G3. `da_xac_nhan` (23/12/2026): người có thẩm quyền đã xác nhận ⇒ A4 không còn ô xin
     xác nhận, R6 không đòi nhãn [CẦN…]. `khong_co_mau` (11/12/2026): biến thể KHÔNG có cỡ mẫu theo sổ biến thể (tổng quan
-    phạm vi) — A4 chỉ còn MỘT ô người chốt (xác nhận lý do), không có effect size/bỏ cuộc để xin ⇒ R6 cần ≥ 1 ô."""
+    phạm vi) — A4 chỉ còn MỘT ô người chốt (xác nhận lý do), không có effect size/bỏ cuộc để xin ⇒ R6 cần ≥ 1 ô.
+    `khong_bo_cuoc` (24/12/2026): chuỗi thời gian gián đoạn đếm điểm thời gian, không có tỷ lệ bỏ cuộc để xin ⇒ A4 đã
+    khai đủ nguồn chỉ còn hai ô (effect size; σ và ρ), R6 cần ≥ 2 ô. Đòi 3 ô là chặn đề tài vì khai đủ nguồn."""
     errors, warnings = [], []
     # R1 — Không bịa PMID
     if re.search(r'PMID:\d{8}(?!\d)', artifact):
@@ -1167,7 +1170,7 @@ def guardrail_check(artifact, n_adjusted, effect_val, missing_sd=False, khong_co
     # không phản ánh đúng tiến độ; đánh giá hoàn thiện ĐÚNG đã có sẵn ở
     # g3_quality_gate.py (G3-HUMAN-01..07).
     can_count = len(re.findall(r'\[CẦN', artifact))
-    if can_count < (0 if da_xac_nhan else 1 if khong_co_mau else 3):
+    if can_count < (0 if da_xac_nhan else 1 if khong_co_mau else 2 if khong_bo_cuoc else 3):
         errors.append(f"R6 🔴 Quá ít trường [CẦN...] ({can_count})")
     else:
         warnings.append(f"R6 ✅ {can_count}+ trường [CẦN...] đã gắn nhãn")
@@ -2563,7 +2566,7 @@ def main():
 
     print("🛡️  Bước 5/6: Kiểm guardrail R1-R7...")
     errors, warnings = guardrail_check(artifact, n_adjusted, effect_val, missing_sd, khong_co_mau=bool(_ly_do_kcm),
-                                       da_xac_nhan=bool(xac_nhan))
+                                       da_xac_nhan=bool(xac_nhan), khong_bo_cuoc=diem_tg)
     for w in warnings:
         print(f"  {w}")
     for e in errors:

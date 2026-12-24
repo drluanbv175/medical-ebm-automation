@@ -99,7 +99,8 @@ _CHEP_TU = re.compile(r"^\*[^*]*\b[Cc]hép (?:nguyên văn )?từ (?:chỉ mục
 _DONG_MAY = re.compile(r"^\*(?:Số liệu đã vẽ:|Bảng 1 gồm đúng các biến nền G6|Bảng 1 có \d+ biến — tự sinh|"
                        r"Bảng kiểm chấm lại tự động)|"
                        r"^Định dạng theo hướng dẫn tác giả:|^Cần bác sĩ kiểm chứng\.?\s*$")
-_TIEU_DE_PT = re.compile(r"^\*\*`([A-Za-z0-9_]+)`\*\*(?: \(SAP §[^)]*\))? — (.+?) — `G6_[^`]+`(?:, n = ([\d.]+))?\s*$")
+_TIEU_DE_PT = re.compile(r"^\*\*`([A-Za-z0-9_]+)`\*\*(?: \(SAP §[^)]*\))? — (.+?) — `G6_[^`]+`"
+                         r"(?:, n = ([\d.]+(?: [^\d,]+, [\d.]+ [^\d,]+?)?))?\s*$")
 #: 24/12/2026: dòng kiểm quy trình định tính mở bằng mã phân tích, không có tên tệp bảng ở cuối
 _TIEU_DE_ID = re.compile(r"^\*\*`[A-Za-z0-9_]+`\*\*(?: \(SAP §[^)]*\))? — ([^:`]+): ")
 #: số mục của bảng kiểm báo cáo trong tiêu đề chỉ giúp người soạn đối chiếu; bảng kiểm kèm bài đã có cột mục
@@ -885,7 +886,8 @@ def _bo_so_nguoi_lap(dong: List[str]) -> List[str]:
 #: câu chốt số người phân tích của sổ sàng lọc («104 người được đưa vào phân tích.», «97 SNP ở bước cuối (…).»)
 _CAU_CHOT_LUONG = re.compile(r"^([\d.]+) ([^\d(.]+?) (?:được đưa vào phân tích|ở bước cuối(?: \([^()]*\))?)\.\s*$")
 _SO_DUOC_PT = re.compile(r"^Số [^:\d]{2,24} được phân tích: ([\d.]+)\.?\s*$")
-_DU_DU_LIEU = re.compile(r"^Đủ dữ liệu mọi biến phân tích \(complete case\): ([\d.]+/[\d.]+) (\([\d.,]+%\))\.?\s*$")
+_DU_DU_LIEU = re.compile(r"^Đủ dữ liệu mọi biến phân tích \(complete case\): ([\d.]+/[\d.]+)(?: ([^\d()]+?))? "
+                         r"(\([\d.,]+%\))\.?\s*$")
 
 
 _THIEU_THEO_BIEN = re.compile(r"^Dữ liệu thiếu theo từng [^():]+(?:\(đếm trước khi loại[^)]*\))?: (.+)$")
@@ -921,11 +923,11 @@ def _gon_so_nguoi_phan_tich(dong: List[str], don_vi: str = "người") -> List[s
         if m and re.search(rf"(?:: |^){re.escape(m[1])} [^\d]*?(?:\.|phân tích \([^()]*\)\.)\s*$", truoc):
             continue
         m = _DU_DU_LIEU.match(d)
-        ra.append(f"Đủ dữ liệu ở mọi biến phân tích: {m[1]} {don_vi} {m[2]}.  " if m else d)
+        ra.append(f"Đủ dữ liệu ở mọi biến phân tích: {m[1]} {m[2] or don_vi} {m[3]}.  " if m else d)
     return ra
 
 
-_DAU_MOT_NHOM = re.compile(r"^\| Biến \| Nhóm `?([^`|]+?)`? \(N=([\d.]+)\) \| p / kiểm định \|\s*$")
+_DAU_MOT_NHOM = re.compile(r"^\| Biến \| (?:Nhóm )?`?([^`|]+?)`? \(N=([\d.]+)\) \| p / kiểm định \|\s*$")
 
 
 def _bang_mot_nhom(dong: List[str]) -> List[str]:
@@ -941,6 +943,44 @@ def _bang_mot_nhom(dong: List[str]) -> List[str]:
     m = _DAU_MOT_NHOM.match(dong[i])
     dau = [d for d in dong[:i] if not re.match(r"^Số người theo nhóm[^|\n]*$", d)]
     return [*dau, f"| Biến | {m[1]} (N = {m[2]}) |", "|---|---|", *(f"| {o[0]} | {o[1]} |" for o in than), *dong[het:]]
+
+
+_DAU_BANG_KIEM = re.compile(r"^(\| Biến \|.+)\| p / kiểm định \|\s*$")
+_KHONG_KIEM = re.compile(r"^không kiểm định \(([^|]+)\)$")
+#: lý do bộ máy ghi ở ô kiểm định → vế câu của bài báo
+_LY_DO_KHONG_KIEM = (
+    (re.compile(r"^RCT\b.*$"), "phân nhóm là ngẫu nhiên nên mọi khác biệt ban đầu đều do may rủi"),
+    (re.compile(r"^ca và chứng ghép cặp cá thể$"),
+     "ca và chứng ghép cặp cá thể, phép so sánh nằm ở mô hình có điều kiện"),
+    (re.compile(r"^(các .+ của cùng một người)$"),
+     r"\1 không độc lập với nhau, phép so sánh nằm ở mô hình có điều kiện"),
+)
+
+
+def _gon_cot_kiem_dinh(dong: List[str]) -> List[str]:
+    """Bảng đặc điểm mà MỌI hàng cùng một câu «không kiểm định (…)»: bỏ cột cuối, nói lý do một lần dưới bảng.
+    24/12/2026 (đọc bài thử nghiệm ngẫu nhiên và bài ghép cặp): cột «p / kiểm định» lặp nguyên một câu ở mười hàng. Còn
+    một hàng có trị số p hay lý do khác thì giữ nguyên bảng."""
+    ra: List[str] = []
+    i = 0
+    while i < len(dong):
+        m = _DAU_BANG_KIEM.match(dong[i])
+        het = next((j for j in range(i, len(dong)) if not dong[j].startswith("|")), len(dong)) if m else i
+        than = dong[i + 2:het] if m else []
+        cuoi = {d.rstrip().rstrip("|").rsplit("|", 1)[-1].strip() for d in than}
+        k = _KHONG_KIEM.match(next(iter(cuoi))) if len(cuoi) == 1 else None
+        if not k:
+            ra.append(dong[i])
+            i += 1
+            continue
+        ly_do = k[1]
+        for mau, chu in _LY_DO_KHONG_KIEM:
+            ly_do = mau.sub(chu, ly_do)
+        ra += [m[1] + "|", re.sub(r"---\|\s*$", "", dong[i + 1]),
+               *(f"{d.rstrip().rstrip('|').rsplit('|', 1)[0]}|" for d in than),
+               "", f"Không kiểm định từng biến: {ly_do}.  "]
+        i = het
+    return ra
 
 
 def _bo_trich_dan_tom_tat(dong: List[str]) -> List[str]:
@@ -1214,7 +1254,8 @@ def ban_sach(van: str, out_dir: Path, study: str) -> Tuple[str, List[str]]:
             ds = _bo_trich_dan_tom_tat(ds)
         if h.startswith("## III."):
             hi = tom.get("hypothesis_interpretation") if isinstance(tom, dict) else None
-            ds, phu = _rut_ket_qua(_bang_mot_nhom(ds), bang, _thiet_ke(Path(out_dir)) == "qualitative",
+            ds, phu = _rut_ket_qua(_gon_cot_kiem_dinh(_bang_mot_nhom(ds)), bang,
+                                   _thiet_ke(Path(out_dir)) == "qualitative",
                                    hi if isinstance(hi, dict) else None,
                                    _phan_tich_trong_bang(Path(out_dir), study))
             bo_sung += phu

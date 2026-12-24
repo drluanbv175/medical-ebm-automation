@@ -709,6 +709,14 @@ MAU_SO_DO_LUONG_BIEN_THE["ca_thuan_tap"] = _TRUC_CT
 # chung một mẫu)
 MAU_SO_DO_LUONG_BIEN_THE["mot_nhanh"] = _TRUC_MN
 MAU_SO_DO_LUONG_BIEN_THE["mr"] = _TRUC_MR
+# 24/12/2026 (đọc trọn bài ca bắt chéo): nghiên cứu CHỈ gồm ca, mỗi ca là đối chứng của chính mình ⇒ một trục. Khuôn
+# bệnh–chứng hai nhánh từng kể «Chứng tiềm năng: 736 người… 596 người» không có thật (STROBE 2007 mục 13a).
+MAU_SO_DO_LUONG_BIEN_THE["ca_bat_cheo"] = [
+    ("Ca bệnh tiềm năng", "chinh", "", ""),
+    ("Không tham gia", "loai", "", "Không đủ tiêu chuẩn: ; Từ chối: ; Lý do khác: "),
+    ("Đưa vào phân tích", "chinh", "", "")]
+#: khuôn của biến thể khi chỉ dùng hồ sơ có sẵn (không có bước mời, từ chối); vắng ⇒ khuôn biến thể ở trên
+MAU_SO_DO_LUONG_BIEN_THE_HOI_CUU: Dict[str, List[Tuple[str, str, str, str]]] = {"ca_bat_cheo": _TRUC_HC}
 MAU_SO_DO_LUONG_BIEN_THE["n_of_1"] = _TRUC_N1
 _HOI_CUU_RE = re.compile(r"có sẵn|hồi cứu", re.I)
 
@@ -751,6 +759,8 @@ def mau_so_do_luong(tk: str, hoi_cuu: bool = False, ghep_cap: bool = True,
     else:
         hop = MAU_SO_DO_LUONG_HOI_CUU[t] if hoi_cuu and t in MAU_SO_DO_LUONG_HOI_CUU else MAU_SO_DO_LUONG[t]
     hop = MAU_SO_DO_LUONG_BIEN_THE.get(str(bien_the or ""), hop)
+    if hoi_cuu:
+        hop = MAU_SO_DO_LUONG_BIEN_THE_HOI_CUU.get(str(bien_the or ""), hop)
     return [{"buoc": b, "n": "", "loai": lo, "nhanh": nh, "ly_do": ly} for b, lo, nh, ly in hop]
 
 

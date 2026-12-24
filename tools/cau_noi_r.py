@@ -933,11 +933,12 @@ if (co(KET_CUC) && co(NHOM) && LOAI %in% c("binary", "continuous")) {
   # 23/11/2026: biến cố hiếm của bệnh–chứng ghép cặp (firth_conditional_logit_model) — hợp lý CÓ ĐIỀU KIỆN có phạt
   # Firth (Heinze & Puhr 2010): ℓ_c và I_c lấy từ survival::clogit(method = "exact") tại β (iter.max = 0, cài đặt độc
   # lập với Python), cực đại bằng optim; KTC hợp lý phạt hồ sơ (uniroot), p tỷ số hợp lý phạt
-  if (isTRUE(FIRTH_DK) && LOAI == "binary" && co(BO_GHEP)) KET$firth_dk <- khoi("firth_dk", {
+  # 24/12/2026: chạy hai lần trên cùng tập ca, mô hình hiệu chỉnh và mô hình chỉ có phơi nhiễm (them_tho_firth_dk)
+  firth_dk_mot <- function(bien_mh) {
     hb <- HIEP_BIEN[HIEP_BIEN %in% names(D)]
     dm <- ca_du(D, c(KET_CUC, NHOM, hb, BO_GHEP))
     gt <- sap_xep(dm[[KET_CUC]])
-    k <- khung(as.numeric(dm[[KET_CUC]] == gt[length(gt)]), ma_tran_du_bao(dm, c(NHOM_MH, hb)),
+    k <- khung(as.numeric(dm[[KET_CUC]] == gt[length(gt)]), ma_tran_du_bao(dm, bien_mh),
                list(.bo = dm[[BO_GHEP]]))
     ct <- stats::as.formula(paste(".y ~", k$ve_phai, "+ strata(.bo)"))
     vn <- names(k$ten)
@@ -987,7 +988,12 @@ if (co(KET_CUC) && co(NHOM) && LOAI %in% c("binary", "continuous")) {
       list(uoc_luong = 2 * (lmax - l0), p = stats::pchisq(2 * (lmax - l0), length(ln), lower.tail = FALSE))
     }
     list(mo_hinh = "firth_dk", thang = "OR", n = nrow(dm), so_bien_co = sum(k$df$.y), he_so = he, nhom_chung = chung)
-  })
+  }
+  if (isTRUE(FIRTH_DK) && LOAI == "binary" && co(BO_GHEP)) {
+    hb_dk <- HIEP_BIEN[HIEP_BIEN %in% names(D)]
+    KET$firth_dk <- khoi("firth_dk", firth_dk_mot(c(NHOM_MH, hb_dk)))
+    if (length(hb_dk)) KET$firth_dk_tho <- khoi("firth_dk_tho", firth_dk_mot(NHOM_MH))
+  }
 }
 
 # ── 4b. Poisson log-link, SE vững HC0 — poisson_pr_model() (F2; Zou 2004) ─────────────────────────────
@@ -2824,8 +2830,14 @@ def _firth_r(tom: dict, kq: dict, loi_r: dict) -> list[dict]:
     khoa = pp if pp in _HO_FIRTH else next((k for k in _HO_FIRTH if kq.get(k)), None)
     if khoa is None:
         return []
-    return [*_he_so_hai_phia(_TEN_FIRTH_R[khoa], b, kq.get(khoa), loi_r.get(khoa), ("OR_adj",)),
-            *_kiem_dinh_chung(_TEN_FIRTH_R[khoa], _kd(b), kq.get(khoa), (b or {}).get("n"))]
+    ra = [*_he_so_hai_phia(_TEN_FIRTH_R[khoa], b, kq.get(khoa), loi_r.get(khoa), ("OR_adj",)),
+          *_kiem_dinh_chung(_TEN_FIRTH_R[khoa], _kd(b), kq.get(khoa), (b or {}).get("n"))]
+    if khoa == "firth_dk" and ((b or {}).get("crude") or kq.get("firth_dk_tho")):
+        ten = "Biến cố hiếm — Firth có điều kiện theo bộ ghép, OR thô (chỉ phơi nhiễm)"
+        ra += [*_he_so_hai_phia(ten, {"results": (b or {}).get("crude"), "n": (b or {}).get("n")},
+                                kq.get("firth_dk_tho"), loi_r.get("firth_dk_tho"), ("OR_adj",)),
+               *_kiem_dinh_chung(ten, _kd(b, "nhom_phan_loai_tho"), kq.get("firth_dk_tho"), (b or {}).get("n"))]
+    return ra
 
 
 def _ket_cuc_chinh_cum(tom: dict, kq: dict, loi_r: dict) -> list[dict]:

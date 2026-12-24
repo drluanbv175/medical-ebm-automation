@@ -521,8 +521,10 @@ def test_that_firth_dk_khop_r(tmp_path, monkeypatch):
     tom = json.loads((d / "G6_analysis_summary.json").read_text(encoding="utf-8"))
     assert tom["multivariate"]["rao_epv"] and tom["bien_co_hiem"]["phuong_phap"] == "firth_dk"
     dc = _chay_cau_noi("FDK-R")
+    # hai dòng của mô hình + dòng OR thô cũng ước lượng Firth có điều kiện (chỉ phơi nhiễm, 24/12/2026)
     fd = [x for x in dc["dong"] if "Firth có điều kiện" in x["muc"]]
-    assert len(fd) == 3 and all(x["trang_thai"] == "khop" for x in fd), fd
+    assert len(fd) == 4 and all(x["trang_thai"] == "khop" for x in fd), fd
+    assert sum("OR thô" in x["muc"] for x in fd) == 1, fd
 
 
 @pytest.mark.skipif(not R.ung_vien_rscript(), reason="máy không có Rscript")
@@ -556,5 +558,5 @@ def test_that_firth_dk_spss_ghi_khong_doi_chieu_duoc(tmp_path, monkeypatch):
     _chay_spss("FDK-SP", monkeypatch)
     dc = json.loads((S.EXPORTS / "FDK-SP" / "G6_spss_doi_chieu.json").read_text(encoding="utf-8"))
     fd = [x for x in dc["dong"] if "Firth" in x["muc"]]
-    assert len(fd) == 3 and all(x["trang_thai"] == "khong_so_duoc" and x["ghi_chu"] == S.KHONG_SO_FIRTH_DK_SPSS
+    assert len(fd) == 4 and all(x["trang_thai"] == "khong_so_duoc" and x["ghi_chu"] == S.KHONG_SO_FIRTH_DK_SPSS
                                 for x in fd), fd

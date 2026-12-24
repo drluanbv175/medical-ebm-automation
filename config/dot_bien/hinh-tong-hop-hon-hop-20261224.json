@@ -29,16 +29,16 @@
       "ma": "HTH-THO",
       "chot": "[Hình tổng hợp, bài hỗn hợp 24/12] mô hình chỉ có biến nhóm gọi là hiệu chỉnh",
       "tep": "tools/chay_sap_g6.py",
-      "cu": "if mv.get(\"nhom_bien\") and set(mv[\"nhom_bien\"]) == {nhom}:",
-      "moi": "if False:",
+      "cu": "                if _chi_co_bien_nhom(tom, mv, nhom):",
+      "moi": "                if False:",
       "test": "tests/test_hinh_uoc_luong_va_bai_hon_hop_20261224.py::test_mo_hinh_chi_co_bien_nhom_goi_la_tho"
     },
     {
       "ma": "HTH-THO-NHAM",
       "chot": "[Hình tổng hợp, bài hỗn hợp 24/12] mô hình có hiệp biến gọi là thô",
       "tep": "tools/chay_sap_g6.py",
-      "cu": "set(mv[\"nhom_bien\"]) == {nhom}:",
-      "moi": "nhom in mv[\"nhom_bien\"]:",
+      "cu": "return set(mh[\"nhom_bien\"]) == {nhom}",
+      "moi": "return nhom in mh[\"nhom_bien\"]",
       "test": "tests/test_hinh_uoc_luong_va_bai_hon_hop_20261224.py::test_mo_hinh_chi_co_bien_nhom_goi_la_tho"
     },
     {

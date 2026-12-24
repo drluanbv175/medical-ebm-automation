@@ -444,6 +444,15 @@ def _cat_ranh_gioi_tu(s: str, toi_da: int) -> str:
     return (dau[:cat] if cat > toi_da // 2 else dau).rstrip(" ,;:—-(") + "…"
 
 
+def _ten_phan_tich(s: str) -> str:
+    """Tên một phân tích trong bảng dự kiến. «Định nghĩa thay thế: A thay B — lý do» giữ trọn A và B, bỏ lý do (đã có ở
+    mục phân tích): cắt ở 110 ký tự từng làm mất chính tên biến được thay (24/12/2026)."""
+    s = str(s or "")
+    if s.startswith("Định nghĩa thay thế:"):
+        return _cat_ranh_gioi_tu(s.split(" — ")[0], 200)
+    return _cat_ranh_gioi_tu(s, 110)
+
+
 def _thuong_dau(s: str) -> str:
     """Hạ chữ cái đầu khi nó không mở đầu một viết tắt («Việc không…» → «việc không…»; «UACR…» giữ nguyên)."""
     s = str(s or "")
@@ -614,10 +623,22 @@ def _phan_tich_chinh(nc: NguCanh) -> Dict[str, Any]:
     return {}
 
 
+def _tu_doi_chung(nc: NguCanh) -> Optional[Dict[str, str]]:
+    """Tên gọi người, dòng dữ liệu, dòng ca, dòng đối chứng khi biến thể là thiết kế tự đối chứng (ca bắt chéo)."""
+    import bien_the_thiet_ke as BTTK  # noqa: PLC0415
+
+    return (BTTK.BIEN_THE.get(nc.bien_the) or {}).get("tu_doi_chung")
+
+
 def _bien_nhom(nc: NguCanh) -> Optional[str]:
+    """Biến chia cột của bảng đặc điểm và nhánh của sơ đồ. 24/12/2026 (đọc đề cương bệnh–chứng): bệnh–chứng chọn người
+    theo tình trạng bệnh, nên cột «nhóm bệnh, nhóm chứng» là KẾT CỤC; lấy biến nhóm của phân tích chính (phơi nhiễm)
+    từng cho Bảng 5.1 mang tên «Đặc điểm của nhóm bệnh và nhóm chứng» mà hai cột là «Không | Có» phơi nhiễm."""
     ts = _phan_tich_chinh(nc).get("tham_so") or {}
     g = ts.get("group")
-    if g and nc.thiet_ke in ("rct", "cohort", "case_control"):
+    if nc.thiet_ke == "case_control" and ts.get("outcome"):
+        return str(ts["outcome"])
+    if g and nc.thiet_ke in ("rct", "cohort"):
         return str(g)
     if nc.thiet_ke in ("rct", "cohort"):
         pn = _dong_ma_tran(nc, vai=("phoi_nhiem",))
@@ -631,6 +652,8 @@ def _bien_nhom(nc: NguCanh) -> Optional[str]:
 def _cot_nhom(nc: NguCanh, ten: Optional[str], mac_dinh: Tuple[str, str]) -> List[str]:
     b = nc.bien.get(ten) if ten else None
     muc = [m[1] for m in (b.muc if b else [])][:4]
+    if nc.thiet_ke == "case_control" and len(muc) == 2 and [m[0] for m in b.muc][:2] == ["0", "1"]:
+        muc = muc[::-1]  # ca bệnh trước, chứng sau — cùng thứ tự với sơ đồ luồng và Bảng 1 của G6
     if len(muc) >= 2:
         return [f"{_hoa_dau(m)} (n = {X})" for m in muc]
     return [f"{m} (n = {X})" for m in mac_dinh]
@@ -708,6 +731,16 @@ def _so_do(nc: NguCanh) -> Khung:
         buoc, tach = [], []
         ten = ("Sơ đồ chọn đối tượng nghiên cứu liên quan di truyền: ca bệnh và chứng tiềm năng, người định "
                "kiểu gen được và người đưa vào phân tích")
+    elif nc.bien_the == "case_crossover":
+        # 24/12/2026 (đọc trọn bài ca bắt chéo): nghiên cứu chỉ gồm ca, mỗi ca là đối chứng của chính mình — MỘT trục,
+        # khuôn bệnh–chứng hai nhánh kể người chứng không có thật. Hộp lấy ĐÚNG khuôn G6 tạo
+        # (`ve_bieu_do.MAU_SO_DO_LUONG_BIEN_THE["ca_bat_cheo"]`).
+        import ve_bieu_do as VB  # noqa: PLC0415
+
+        mau_bt = [] if nc.luong else VB.mau_so_do_luong("case_control", nc.hoi_cuu, bien_the="ca_bat_cheo")
+        buoc, tach = [], []
+        # tên giữ cụm «chọn đối tượng» — hình bắt buộc của mã chuỗi bệnh–chứng (`BAT_BUOC["case_control"]`, K9)
+        ten = "Sơ đồ chọn đối tượng nghiên cứu ca bắt chéo: ca bệnh tiềm năng, ca không tham gia và ca phân tích"
     elif nc.bien_the == "self_controlled_case_series":
         # 17/12/2026 (loại 10/23 — chuỗi ca tự đối chứng): ca xác định → ca có phơi nhiễm trong giai đoạn quan sát →
         # phân tích, MỘT trục (không nhóm so sánh) — khuôn thuần tập «nhóm phơi nhiễm / không phơi nhiễm» sai cho thiết
@@ -912,6 +945,13 @@ def _bien_nen(nc: NguCanh) -> List[Tuple[str, str]]:
         # 06/12/2026 (M5): đồng thuận hai phương pháp đo không có hiệp biến/yếu tố — biến mô tả của ma trận (tuổi, giới,
         # thứ tự đo) là đặc điểm mẫu (GRRAS 2011 mục 12); bản cũ rơi về hai hàng mặc định «Tuổi/Giới nữ»
         return _chon(("mo_ta", "hiep_bien", "phan_tang"))[:30]
+    if _tu_doi_chung(nc):
+        # đặc điểm của NGƯỜI (không đổi theo cửa sổ — vai «biến dùng để ghép»); hiệp biến của mô hình đổi theo cửa sổ
+        # nên nằm ở bảng so các cửa sổ
+        return _chon(("bien_ghep", "mo_ta"))[:30]
+    if nc.thiet_ke == "case_control":  # biến dùng để ghép cũng là đặc điểm của hai nhóm (STROBE mục 14a)
+        ra = _chon(("bien_ghep", "hiep_bien", "phan_tang"))
+        return (ra if len(ra) >= 4 else _chon(("bien_ghep", "hiep_bien", "phan_tang", "yeu_to")))[:30]
     ra = _chon(("hiep_bien", "phan_tang"))
     return (ra if len(ra) >= 4 else _chon(("hiep_bien", "phan_tang", "yeu_to")))[:30]
 
@@ -1010,6 +1050,12 @@ def _bang_dac_diem(nc: NguCanh) -> Khung:
         them = ["Bảng mô tả không kèm giá trị p; hai thời kỳ là hai mẫu người khác nhau nên khác biệt đặc điểm giữa "
                 "hai mẫu được bàn ở phần hạn chế.",
                 "Cột cuối là số người thiếu dữ liệu của từng biến trên toàn mẫu."]
+    elif tu := _tu_doi_chung(nc):
+        nhom = [f"{_hoa_dau(tu['nguoi'])} (n = {X})", "Số thiếu, n (%)"]
+        ten = f"Đặc điểm của {tu['nguoi']} tham gia nghiên cứu"
+        them = [f"Mỗi {tu['nguoi']} là đối chứng của chính mình nên không có nhóm chứng; phơi nhiễm và đặc điểm đổi "
+                f"theo thời gian được so giữa {tu['ca']} và {tu['chung']} ở bảng của mục tiêu.",
+                f"Cột cuối là số {tu['nguoi']} thiếu dữ liệu của từng biến."]
     elif tk in ("cohort", "case_control"):
         # 21/11/2026 (STROBE 14b): cột số thiếu của từng biến — trước đó chỉ bảng mô tả một nhóm có cột này
         nhom = _cot_nhom(nc, nhom_ten, ("Nhóm phơi nhiễm", "Nhóm không phơi nhiễm") if tk == "cohort"
@@ -1226,7 +1272,10 @@ def _khung_lien_quan(nc: NguCanh, k: int, ten_mt: str, dong_mt: List[Dict[str, s
                                           "") or _khai_niem(nc, kq_ten)) if kq_ten else "kết cục"
     kq_bien = nc.bien.get(kq_ten) if kq_ten else None
     kq_nhi_phan = bool(kq_bien and kq_bien.kieu == "nhi_phan")
-    yt = [r for r in dong_mt if (r.get("vai_tro") or "") in ("phoi_nhiem", "yeu_to", "hiep_bien", "phan_tang")]
+    vai_yt = ("phoi_nhiem", "yeu_to", "hiep_bien", "phan_tang")
+    if _tu_doi_chung(nc):  # biến phân tầng của thiết kế này là thứ tự cửa sổ, chỉ để lọc phân tích độ nhạy
+        vai_yt = vai_yt[:-1]
+    yt = [r for r in dong_mt if (r.get("vai_tro") or "") in vai_yt]
     ten_cov = set(ts.get("covariates") or []) | ({ts.get("group")} if ts.get("group") else set())
     if not yt and ten_cov:
         yt = [{"bien": c, "khai_niem": ""} for c in ten_cov]
@@ -1276,6 +1325,10 @@ def _khung_lien_quan(nc: NguCanh, k: int, ten_mt: str, dong_mt: List[Dict[str, s
     # Tiêu đề cột không ghép «n (%)» vì hàng biến định lượng ghi TB ± ĐLC (soát 20/11/2026: Bảng 5.4 BTM ghi «n (%)»
     # trên đầu cột chứa «… ± …»); cách ghi từng loại ô nằm ở chú thích.
     cot_kq = ["Có kết cục", "Không có kết cục"] if kq_nhi_phan else ["Kết cục: TB ± ĐLC"]
+    tu = _tu_doi_chung(nc)
+    benh_chung = tk == "case_control" and kq_nhi_phan
+    if benh_chung:
+        cot_kq = [_hoa_dau(tu["ca"]), _hoa_dau(tu["chung"])] if tu else ["Nhóm bệnh", "Nhóm chứng"]
     cot_dv = ["Yếu tố", "Nhóm / đơn vị", *cot_kq, f"{vt} thô (KTC 95%)", "p"]
     cot_db = ["Yếu tố", "Nhóm / đơn vị", f"{vt} hiệu chỉnh (KTC 95%)", "p"]
     # Gán đa trị trong đặc tả (n_imputations) ⇒ SAP báo SONG SONG phân tích trên ca đủ dữ liệu (complete case —
@@ -1291,9 +1344,16 @@ def _khung_lien_quan(nc: NguCanh, k: int, ten_mt: str, dong_mt: List[Dict[str, s
     kq_nhom = re.sub(r"^việc\s+", "", kq_thuong)
     them_dv = ([f"Cột “Có kết cục” là những người {kq_nhom}; biến phân loại ghi n (%) theo hàng, biến định lượng "
                 "ghi TB ± ĐLC."] if kq_nhi_phan else [])
+    if benh_chung:
+        # 24/12/2026: ở bệnh–chứng số ca và số chứng do người nghiên cứu ấn định, nên tỷ lệ theo hàng (tỷ lệ ca trong
+        # người phơi nhiễm) không có nghĩa; STROBE mục 15 đòi phơi nhiễm TRONG từng nhóm — như G6 và bản thảo báo
+        them_dv = ["Biến phân loại ghi n (%) theo cột (tỷ lệ trong từng "
+                   + ("loại cửa sổ" if tu else "nhóm") + "), biến định lượng ghi TB ± ĐLC."]
     ghi_dv = _ghi_chu(cot_dv, dong_dv, them_dv + [f"{vt} thô ước lượng bằng mô hình một biến cùng loại với mô hình "
                                                   "chính; p ghi ba chữ số thập phân, “< 0,001” khi nhỏ hơn."])
     mo_hinh = TEN_MO_HINH.get(str(ts.get("outcome_type") or "").lower(), "")
+    if ts.get("bo_ghep") and mo_hinh == TEN_MO_HINH["binary"]:
+        mo_hinh += f" có điều kiện theo {tu['nguoi'] if tu else 'bộ ghép'}"
     ghi_db = _ghi_chu(cot_db, dong_db, [f"{vt} hiệu chỉnh đồng thời cho mọi biến trong bảng"
                                         + (f"; mô hình {mo_hinh}" if mo_hinh else "") + "."]
                       + ([f"Dữ liệu thiếu xử lý bằng gán đa trị ({so_gan} bộ dữ liệu); cột cuối là phân tích trên "
@@ -1302,12 +1362,16 @@ def _khung_lien_quan(nc: NguCanh, k: int, ten_mt: str, dong_mt: List[Dict[str, s
     # biểu đồ quá dày — giữ 30 và ghi chú số hàng còn lại ở bảng.
     so_bo_fp = max(0, len(nhan_fp) - 30)
     nhan_fp = nhan_fp[:30]
-    kh = [Khung("bang", f"Phân tích đơn biến các yếu tố liên quan đến {kq_thuong} (Mục tiêu {k})", cot_dv,
-                dong_dv, ghi_dv),
-          Khung("bang", f"Mô hình đa biến các yếu tố liên quan đến {kq_thuong} (Mục tiêu {k})", cot_db,
-                dong_db, ghi_db),
-          Khung("bieu_do", f"{vt} hiệu chỉnh và KTC 95% của các yếu tố liên quan đến {kq_thuong} "
-                f"(Mục tiêu {k})",
+    ten_dv = f"Phân tích đơn biến các yếu tố liên quan đến {kq_thuong}"
+    ten_db = f"Mô hình đa biến các yếu tố liên quan đến {kq_thuong}"
+    ten_fp = f"{vt} hiệu chỉnh và KTC 95% của các yếu tố liên quan đến {kq_thuong}"
+    if tu:  # biến kết cục của bộ máy chỉ phân biệt hai loại cửa sổ, không phải một kết cục của người bệnh
+        ten_dv = f"Phân tích đơn biến: phơi nhiễm ở {tu['ca']} và {tu['chung']} của cùng những {tu['nguoi']}"
+        ten_db = f"Mô hình đa biến có điều kiện theo {tu['nguoi']}, so {tu['ca']} với {tu['chung']}"
+        ten_fp = f"{vt} hiệu chỉnh và KTC 95% của mô hình so {tu['ca']} với {tu['chung']}"
+    kh = [Khung("bang", f"{ten_dv} (Mục tiêu {k})", cot_dv, dong_dv, ghi_dv),
+          Khung("bang", f"{ten_db} (Mục tiêu {k})", cot_db, dong_db, ghi_db),
+          Khung("bieu_do", f"{ten_fp} (Mục tiêu {k})",
                 dac_ta={"kieu": "forest", "nhan": nhan_fp, "ref": ref, "truc_x": f"{vt} hiệu chỉnh (KTC 95%)",
                         "log": ref == 1.0},
                 ghi_chu=[f"Điểm là {vt} hiệu chỉnh, đoạn ngang là KTC 95%; đường dọc tại {str(ref).replace('.', ',')} "
@@ -2022,7 +2086,7 @@ def _khung_nhom_nho_do_nhay(nc: NguCanh) -> List[Khung]:
         # 11/12/2026: phân tích độ nhạy của bản đồ chứng cứ lập lại bảng tần suất trên tập nguồn hẹp hơn — không có ước
         # lượng hiệu ứng để so «cùng chiều / khác chiều», không forest plot
         cot = ["Phân tích", "Loại", "Số nguồn", "Phân bố theo nhóm, n (%)", "So với phân tích chính"]
-        dong = [[_cat_ranh_gioi_tu(_lam_sach_mo_ta(nc, str(p.get("mo_ta") or p.get("id"))), 110),
+        dong = [[_ten_phan_tich(_lam_sach_mo_ta(nc, str(p.get("mo_ta") or p.get("id")))),
                  "nhóm nhỏ" if p in nn else "độ nhạy", X, X, f"chênh {X} điểm % ở từng nhóm"] for p in nn + dn]
         return [Khung("bang", "Kết quả phân tích độ nhạy của bản đồ chứng cứ", cot, dong,
                       _ghi_chu(cot, dong, ["Các phân tích đã định trước trong kế hoạch phân tích; mỗi dòng lập lại "
@@ -2062,10 +2126,10 @@ def _khung_nhom_nho_do_nhay(nc: NguCanh) -> List[Khung]:
         ty_le = False
         so_ty_so = f"{X} đến {X}"
     mo_ta_dn = [_lam_sach_mo_ta(ngu_canh_nho, str(p.get("mo_ta") or p.get("id"))) for p in dn]
-    dong = [[_cat_ranh_gioi_tu(r, 110), "nhóm nhỏ", X, f"{X} ({X} – {X})",
+    dong = [[_ten_phan_tich(r), "nhóm nhỏ", X, f"{X} ({X} – {X})",
              so_ty_le if not dong_thuan and (ty_le or _la_ty_le(p, m)) else so_ty_so]
             for r, p, m in zip(rieng_nn, nn, mo_ta_nn)] + [
-        [_cat_ranh_gioi_tu(m, 110), "độ nhạy", X, f"{X} ({X} – {X})",
+        [_ten_phan_tich(m), "độ nhạy", X, f"{X} ({X} – {X})",
          so_ty_le if not dong_thuan and _la_ty_le(p, m) else so_ty_so]
         for p, m in zip(dn, mo_ta_dn)]
     # KHÔNG tự khẳng định «kèm kiểm định tương tác»: câu cứng đó từng mâu thuẫn SAP của cả BTM («mô tả, không kiểm định

@@ -581,6 +581,8 @@ def _ap_bien_the(rows: List[Dict[str, Any]], bien_the: Mapping[str, Any], kc: Op
         odds0 = p0 / (1 - p0)
         for i, r in enumerate(rows):
             r[gc["cot"]] = i // k + 1
+            if gc.get("cot_thu_tu"):  # 0 = cửa sổ nguy cơ, 1…M = cửa sổ đối chứng từ gần tới xa ngày chỉ điểm
+                r[gc["cot_thu_tu"]] = i % k
             # 23/11/2026: 1 ca : M chứng — đặt lại ca/chứng theo M, sinh phơi nhiễm đúng giả định G3 (như sinh_du_lieu)
             r[kc] = 1 if i % k == 0 else 0
             if pn:
@@ -2275,6 +2277,14 @@ class TronVong:
             w.writerows(dong)
 
     # ── G5: nhập kép (Excel + SPSS) → tiếp nhận → làm sạch → DMP/vận hành → khoá → ký
+    def _dong_moi_nguoi(self) -> int:
+        """Số dòng dữ liệu của một người: 1, riêng thiết kế tự đối chứng là 1 cửa sổ nguy cơ cộng số cửa sổ đối chứng.
+        24/12/2026: bộ giả lập sinh 894 dòng vì G3 đếm nhầm 894 người; G3 nay ghi 298 người."""
+        import bien_the_thiet_ke as BTTK  # noqa: PLC0415
+
+        gc = (self.kb.get("bien_the") or {}).get("ghep_cap") or {}
+        return 1 + int(gc.get("so_chung") or 2) if gc and BTTK.tu_doi_chung(self._meta()) else 1
+
     def _n_g3(self) -> int:
         cp3 = self._cp("G3")
         n = int(cp3.get("confirmed_n") or cp3.get("n_adjusted") or 0)
@@ -2337,8 +2347,8 @@ class TronVong:
         for tep in sorted(self.out.glob(f"G5_*{self.study}*.md")):
             self.hoan_thien_tep("G5", tep, list(hs.get("tra_loi_G5", [])) + list(TRA_LOI_G5_G9_CHUNG)
                                 + list(TRA_LOI_CHUNG), da_hoi)
-        # dữ liệu mô phỏng theo bộ biến + giả định G3
-        n = self._n_g3()
+        # dữ liệu mô phỏng theo bộ biến + giả định G3; ca bắt chéo: N là số người, mỗi người một dòng cho mỗi cửa sổ
+        n = self._n_g3() * self._dong_moi_nguoi()
         dl_redcap = self.kb.get("du_lieu_redcap")
         tu_dien_g5 = self.out / f"G5_REDCap_dictionary_{self.study}.csv"
         if (self.kb.get("bien_the") or {}).get("du_lieu_that"):

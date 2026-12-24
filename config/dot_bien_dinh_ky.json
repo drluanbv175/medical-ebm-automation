@@ -3733,7 +3733,7 @@
    "ma": "G3M-R6-CAN",
    "chot": "[G3 guardrail] R6 quá ít trường [CẦN…]",
    "tep": "tools/run_g3_auto.py",
-   "cu": "    if can_count < (0 if da_xac_nhan else 1 if khong_co_mau else 3):",
+   "cu": "    if can_count < (0 if da_xac_nhan else 1 if khong_co_mau else 2 if khong_bo_cuoc else 3):",
    "moi": "    if False:",
    "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
   },
@@ -5589,8 +5589,8 @@
    "ma": "TH-SDC-PLA",
    "chot": "[tách biến tổn hại khỏi Bảng 1] Phụ lục A không có cách phân tích của biến tổn hại",
    "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
-   "cu": "                \"ton_hai\": \"Số và tỷ lệ người có biến cố theo từng nhóm (mô tả)\",\n",
-   "moi": "                # (đột biến: bỏ cách phân tích tổn hại)\n",
+   "cu": "\"Số và tỷ lệ người có biến cố theo từng nhóm (mô tả)\"),",
+   "moi": "\"Theo kế hoạch phân tích\"),",
    "test": "tests/test_tach_bien_ton_hai_20261205.py"
   },
   {
@@ -13069,8 +13069,8 @@
    "ma": "KBB-CAT-RANH-GIOI-TU",
    "chot": "[bảng chương 5] ô dài rút gọn ở ranh giới từ, không cắt giữa chữ",
    "tep": "tools/khung_bieu_bang.py",
-   "cu": "        [_cat_ranh_gioi_tu(m, 110), \"độ nhạy\"",
-   "moi": "        [m[:110], \"độ nhạy\"",
+   "cu": "    return _cat_ranh_gioi_tu(s, 110)",
+   "moi": "    return s[:110]",
    "test": "tests/test_mot_nhanh_tron_vong_20261208.py"
   },
   {

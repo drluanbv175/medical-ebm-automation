@@ -391,9 +391,13 @@ class NguCanh:
         return ra
 
     def so_dong_mau(self) -> int:
-        """Số hàng có kiểm tra nhập của mẫu Excel: đủ cỡ mẫu G3 cộng một nửa (người từ chối, phiếu hỏng), tròn trăm."""
+        """Số hàng có kiểm tra nhập của mẫu Excel: đủ cỡ mẫu G3 cộng một nửa (người từ chối, phiếu hỏng), tròn trăm.
+        Thiết kế tự đối chứng (ca bắt chéo): cỡ mẫu là số người, mỗi người một hàng cho mỗi cửa sổ."""
         g3 = _doc_json(self.out / "G3_checkpoint.json")
-        n = max([1000.0] + [float(g3[k]) * 1.5 for k in ("confirmed_n", "n_adjusted", "n_total")
+        gh = g3.get("ghep_ca_the") if isinstance(g3.get("ghep_ca_the"), dict) else {}
+        m = gh.get("so_chung_moi_ca")
+        hang = 1 + m if gh.get("tu_doi_chung") and isinstance(m, int) and not isinstance(m, bool) else 1
+        n = max([1000.0] + [float(g3[k]) * 1.5 * hang for k in ("confirmed_n", "n_adjusted", "n_total")
                             if isinstance(g3.get(k), (int, float)) and not isinstance(g3.get(k), bool)])
         return min(20000, int(-(-n // 100) * 100))
 

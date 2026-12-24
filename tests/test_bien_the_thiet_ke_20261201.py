@@ -427,7 +427,7 @@ def _de_cuong(tmp_path, ma):
 
 def test_de_cuong_nop_chep_muc_18_cua_sap_vao_phan_tich(tmp_path):
     kq, van = _de_cuong(tmp_path, "n_of_1")
-    assert "**Yếu tố riêng của biến thể thiết kế — thử nghiệm n-of-1.**" in van
+    assert "**Yếu tố riêng của thiết kế: thử nghiệm N-of-1.**" in van
     assert "- Số chu kỳ (cặp giai đoạn) và độ dài mỗi giai đoạn: " in van and "CENT 2015" in van
     # 02/12/2026 (K17 nối biến thể): CENT 2015 + SPENT 2019 là chuẩn CƠ SỞ của biến thể ⇒ đề cương mẫu (RCT song song
     # thêm khối §18) bị chặn ĐÚNG bởi hai chuẩn đó — trước đây báo đạt là xanh giả. 11/12/2026 (TQ-10 «A»): hai chuẩn có

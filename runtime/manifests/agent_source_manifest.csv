@@ -14,7 +14,7 @@ path,sha256,size_bytes
 
 .claude/agents/chan-doan-xac-suat.md,74e78ef30c2566c29e4d98cdba913842e96046dd952a4576469b3d6b7a7caac8,24783
 
-.claude/agents/co-mau-nghien-cuu.md,5b3edba15e8e9a2bb55b80cebee3d26ede4301f0f902b786c76ee315d1e1dac3,60657
+.claude/agents/co-mau-nghien-cuu.md,8084ee173dd4be2d9cdc6c150a2f264df2e85af1219560e63aeaae0af3e0e21d,61031
 
 .claude/agents/co-van-tac-gia.md,0fe2ba7ad4af903dcb302d7fdadb6afd15c42ed53b0fb2260940c094db6a4a73,31029
 
@@ -92,7 +92,7 @@ path,sha256,size_bytes
 
 .claude/agents/phan-bien-tranh-bien.md,0bf0c8f8d3fc68e57225e2ffdf8be743e6c03358831ce3862abdb2e2997b713e,12746
 
-.claude/agents/phan-tich-thong-ke.md,c2319b0d1f0b27968bd5f7698ff77d0d0010a4d711b08e8acd4de18056b67dae,198416
+.claude/agents/phan-tich-thong-ke.md,040eafa0398e8cf68f9113c11a06d75fee1216415b3ae5662806ad0be304a56a,199263
 
 .claude/agents/pico-lam-sang.md,f5e105b48421c24edc3c3e952f551e5260f2d38d04cc6230c3cc501a5b22c328,18093
 
@@ -118,7 +118,7 @@ path,sha256,size_bytes
 
 .claude/agents/theo-doi-benh-man.md,c24609e03deef88cf345d3de0d4121ec7c2b636526574034702b808ca305e2e4,25915
 
-.claude/agents/thiet-ke-nghien-cuu.md,ddc8b8479272be421bc732575671f0b3a1f7e8aa691cb7a50fd4f93557f00590,186533
+.claude/agents/thiet-ke-nghien-cuu.md,59bf1642b7e28c3a7241529edc5101bac3a00974046f228561434501abafb26b,187448
 
 .claude/agents/thong-ke-vien-phan-bien.md,c277ba019d0f59e9c26253b9fb7e65062c4ea82b880100d561406e028b8db373,34510
 
@@ -134,4 +134,4 @@ path,sha256,size_bytes
 
 .claude/agents/trong-tai-tranh-bien.md,f1d2453110afe19d45aaf22a0cf67b0b6d30e48617019723fb54b67b9a8b7bd6,14071
 
-.claude/agents/viet-ban-thao.md,d5818b934f3de9d8e81c417539a7e135fbd4252404f1d5740e7f36834b6398c4,145225
+.claude/agents/viet-ban-thao.md,f7485f9850421fbe011e6f45d588328d3810b8ecd9d590aaa270c1a209c27fbc,145866

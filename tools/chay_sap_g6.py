@@ -2254,8 +2254,47 @@ def _uu_tien_gan_da_tri(ra: dict, tom: dict, ts: dict | None, nhom: str | None) 
             continue
         ra[khoa] = {**{k: moi[k] for k in ("variable", "OR_adj", "beta", "PR_adj", "CI_95", "p", "khong_ktc",
                                            "chi_mo_ta") if k in moi},
+                    **({"chi_bien_nhom": True} if cu.get("chi_bien_nhom") else {}),
                     "gan_da_tri": int(mi.get("n_imputations") or m),
                     "ca_day_du": {k: v for k, v in cu.items() if k != "variable"}}
+
+
+def _chi_co_bien_nhom(tom: dict, mh: dict, nhom: str | None) -> bool:
+    """Mô hình của lượt chỉ có biến nhóm ⇒ ước lượng CHƯA hiệu chỉnh. Mô hình Poisson ghi danh sách biến; mô hình khác
+    đọc danh sách hiệp biến của lượt chạy (đã trừ hiệp biến hằng sau lọc). Tóm tắt không khai danh sách ⇒ False.
+
+    24/12/2026: luật cũ chỉ biết mô hình Poisson, nên so sánh tác hại của mười một thử nghiệm và mười hai phân tích
+    đơn biến (hồi quy logistic, tuyến tính không hiệp biến) vào chỉ mục và hình tổng hợp dưới nhãn «hiệu chỉnh»."""
+    if mh.get("nhom_bien"):
+        return set(mh["nhom_bien"]) == {nhom}
+    return (tom.get("dac_ta_phan_tich") or {}).get("covariates") == []
+
+
+#: cách tính của mô hình biến cố hiếm, in cạnh ước lượng
+_CHU_BIEN_CO_HIEM = {"firth": "hồi quy logistic phạt Firth", "firth_dk": "hồi quy có điều kiện phạt Firth",
+                     "firth_bootstrap_cum": "hồi quy logistic phạt Firth, KTC bootstrap theo cụm"}
+
+
+def _uoc_luong_bien_co_hiem(ra: dict, tom: dict, nhom: str | None) -> None:
+    """Rào EPV chặn hồi quy thường ⇒ ước lượng của lượt là mô hình biến cố hiếm SAP §5 định trước (họ Firth).
+
+    24/12/2026: chỉ mục không đọc khối này nên hình rừng, phép so phân nhóm, câu đối chiếu độ nhạy và p đưa vào hiệu
+    chỉnh đa so sánh đều lùi về số thô (bài ghép cặp hiếm: 3,45 thay cho 3,22 đã hiệu chỉnh). Gọi SAU
+    `_uu_tien_gan_da_tri`: số gộp của hồi quy thường không thay phương pháp SAP đã chọn cho biến cố hiếm."""
+    mh = tom.get("bien_co_hiem") or {}
+    if "da_bien" in ra or mh.get("phuong_phap") not in _CHU_BIEN_CO_HIEM or mh.get(NM.KHOA):
+        return
+    if mh.get("error"):
+        ra["da_bien"] = {"loi": mh["error"]}
+        return
+    kq, hb = mh.get("results") or [], (tom.get("dac_ta_phan_tich") or {}).get("covariates") or []
+    # nhóm chữ mang tên «<cột>_<mức>»; hiệp biến «nhom_tuoi» cũng bắt đầu như vậy ⇒ chỉ dò tiền tố khi không có tên đúng
+    r = next((x for x in kq if x.get("variable") == nhom), None) or next(
+        (x for x in kq if str(x.get("variable", "")).startswith(f"{nhom}_") and x["variable"] not in hb), None)
+    if r:
+        ra["da_bien"] = {**{k: r.get(k) for k in ("variable", "OR_adj", "CI_95", "p")},
+                         "bien_co_hiem": mh["phuong_phap"],
+                         **({"chi_bien_nhom": True} if _chi_co_bien_nhom(tom, mh, nhom) else {})}
 
 
 def _uu_tien_gan_da_tri_cox(ra: dict, tom: dict, ts: dict | None, nhom: str | None) -> None:
@@ -2289,17 +2328,21 @@ def _nhom_cap(tom: dict, ts: dict | None) -> dict | None:
                          **{k: c[k] for k in ("CI_95", "p", "khong_ktc", "chi_mo_ta") if k in c}}
                         for c in khoi["cap"]], "kiem_dinh_chung": kd, "p_chung": kd.get("p")}
 
-    for khoa in ("poisson_pr", "ordinal", "multivariate"):
+    for khoa in ("poisson_pr", "ordinal", "multivariate", "bien_co_hiem"):
         khoi = (tom.get(khoa) or {}).get(NM.KHOA)
         if not khoi:
             continue
         ra = {"mo_hinh": khoa} | rut(khoi)
-        if khoa == "ordinal" and ra["thuoc_do"]:
-            ra["thuoc_do"] = "OR chung hiệu chỉnh"
         m, mi = (ts or {}).get("n_imputations"), tom.get("multiple_imputation") or {}
-        if isinstance(m, int) and not isinstance(m, bool) and m > 0 and mi.get(NM.KHOA) and not mi.get("error"):
+        if khoa == "bien_co_hiem":  # phương pháp SAP chọn cho biến cố hiếm; số gộp của hồi quy thường không thay nó
+            ra["bien_co_hiem"] = tom[khoa].get("phuong_phap")
+        elif isinstance(m, int) and not isinstance(m, bool) and m > 0 and mi.get(NM.KHOA) and not mi.get("error"):
             ra |= rut(mi[NM.KHOA]) | {"gan_da_tri": int(mi.get("n_imputations") or m),
                                       "ca_day_du": {k: ra[k] for k in ("cap", "p_chung")}}
+        if khoa == "ordinal" and ra["thuoc_do"]:
+            ra["thuoc_do"] = "OR chung hiệu chỉnh"
+        if ra["thuoc_do"] and _chi_co_bien_nhom(tom, tom[khoa], (tom.get("dac_ta_phan_tich") or {}).get("group")):
+            ra |= {"chi_bien_nhom": True, "thuoc_do": ra["thuoc_do"].replace(" hiệu chỉnh", " thô")}
         return ra
     return None
 
@@ -2317,12 +2360,23 @@ def _tom_tat_uoc_luong(tom: dict, ts: dict | None = None) -> dict:
         if qc.get("so_cum_phuong_sai") is not None:  # 23/12/2026 — kiểu «ở mọi số cụm»
             ra["quy_tac_cum"] |= {k: qc.get(k) for k in ("so_cum_phuong_sai", "bien_chi_mo_ta", "ly_do_chi_mo_ta",
                                                           "khong_ktc")}
+    if (tom.get("tu_doi_chung") or {}).get("n_nguoi"):  # 24/12/2026: mỗi người nhiều dòng — cỡ mẫu là số NGƯỜI
+        ra["n_nguoi"] = tom["tu_doi_chung"]["n_nguoi"]
     pc = tom.get("primary_outcome") or {}
-    if pc.get("or_crude") is not None:
+    nhom = (tom.get("dac_ta_phan_tich") or {}).get("group")
+    if pc.get("ghep_ca_the"):
+        # 24/12/2026: OR của bảng 2 × 2 gộp coi ca và chứng ghép cặp (hay các cửa sổ của cùng một người) là người độc
+        # lập, mà hình rừng vẽ nó cạnh OR có điều kiện dưới nhãn «Thô» ⇒ ước lượng thô là mô hình CÓ ĐIỀU KIỆN chỉ gồm
+        # phơi nhiễm; mô hình vốn chỉ có phơi nhiễm thì số của mô hình đã là số thô (`chi_bien_nhom`)
+        tho = next((r for mh in ("multivariate", "bien_co_hiem") for r in (tom.get(mh) or {}).get("crude") or []
+                    if r.get("variable") == nhom and r.get("OR_adj") is not None), None)
+        if tho:
+            ra["or_tho"] = {"uoc_luong": tho["OR_adj"], "ci_95": tho.get("CI_95"), "p": tho.get("p"),
+                            "co_dieu_kien": True}
+    elif pc.get("or_crude") is not None:
         ra["or_tho"] = {"uoc_luong": pc["or_crude"], "ci_95": pc.get("ci_95"), "p": pc.get("p_value")}
     elif pc.get("md_crude") is not None:
         ra["md_tho"] = {"uoc_luong": pc["md_crude"], "p": pc.get("p_value")}
-    nhom = (tom.get("dac_ta_phan_tich") or {}).get("group")
     for khoa, nhan in (("multivariate", "da_bien"), ("ordinal", "thu_tu"), ("poisson_pr", "poisson_pr")):
         mv = tom.get(khoa) or {}
         if mv.get("error"):
@@ -2334,10 +2388,11 @@ def _tom_tat_uoc_luong(tom: dict, ts: dict | None = None) -> dict:
             if r.get("variable") in (nhom, f"{nhom}_dv") or str(r.get("variable", "")).startswith(f"{nhom}"):
                 ra[nhan] = {k: r.get(k) for k in ("variable", "OR_adj", "beta", "PR_adj", "OR", "CI_95", "p",
                                                   "khong_ktc", "chi_mo_ta") if k in r}
-                if mv.get("nhom_bien") and set(mv["nhom_bien"]) == {nhom}:  # chỉ có biến nhóm: không hiệu chỉnh gì
+                if _chi_co_bien_nhom(tom, mv, nhom):
                     ra[nhan]["chi_bien_nhom"] = True
                 break
     _uu_tien_gan_da_tri(ra, tom, ts, nhom)
+    _uoc_luong_bien_co_hiem(ra, tom, nhom)
     if nc := _nhom_cap(tom, ts):
         ra["nhom_cap"] = nc
     if tom.get("ty_le"):
@@ -3218,6 +3273,7 @@ def _dong_nhom_cap(u: dict) -> str:
     return (f"{x.get('thuoc_do') or 'Ước lượng'}: " + "; ".join(
         f"nhóm {c['nhom']} so với {c['chuan']} {_so(c.get('uoc_luong'))}{_ktc(c.get('CI_95'))}" for c in x["cap"])
         + f"; kiểm định chung {chung}"
+        + (f"; {_CHU_BIEN_CO_HIEM.get(x['bien_co_hiem'], x['bien_co_hiem'])}" if x.get("bien_co_hiem") else "")
         + (f"; gán đa trị m = {x['gan_da_tri']}" if x.get("gan_da_tri") else
            "; ca đầy đủ — gán đa trị không chạy được" if u.get("mi_khong_chay") else "")
         + (f"; {ly}" if ly else ""))
@@ -3235,7 +3291,10 @@ def dinh_dang_uoc_luong(u: dict) -> str:
         nhan, ul, ci = ts
         x = next((u[k] for k, _n, k_ul, _c in _THUOC_DO_G6
                   if isinstance(u.get(k), dict) and (u[k].get(k_ul) is not None or u[k].get("beta") is not None)), {})
-        return (f"{nhan} {_so(ul)}{_ktc(ci)}" + (f"; {_p(x.get('p'))}" if _p(x.get("p")) else "")
+        thieu_can = isinstance(ci, (list, tuple)) and None in ci and not x.get("khong_ktc")
+        return (f"{nhan} {_so(ul)}{_ktc(ci)}" + ("; không tìm được đủ hai cận KTC" if thieu_can else "")
+                + (f"; {_p(x.get('p'))}" if _p(x.get("p")) else "")
+                + (f"; {_CHU_BIEN_CO_HIEM[x['bien_co_hiem']]}" if x.get("bien_co_hiem") else "")
                 + _chu_gan_da_tri(u, x) + (f"; {u['cach_tinh']}" if u.get("cach_tinh") else "")
                 + (f"; không báo KTC: {x['khong_ktc']}" if x.get("khong_ktc") else "")
                 + (f"; chỉ mô tả: {x['chi_mo_ta']}" if x.get("chi_mo_ta") else ""))

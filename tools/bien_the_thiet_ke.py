@@ -441,7 +441,8 @@ BIEN_THE: Dict[str, Dict[str, Any]] = {
                              "ψ²). Từng người: hiệu trung bình qua các chu kỳ kèm KTC 95% theo t với k − "
                              "1 bậc tự do, phân loại theo vị trí KTC so với 0. Gộp: hiệu trung bình quần thể T ước "
                              "lượng bằng kiểm định t một mẫu trên trung bình từng người (bậc tự do m − 1), KTC 95% "
-                             "theo t — ước lượng chính, đúng mô hình của bộ tính cỡ mẫu G3 (Senn 2019, PMID 28882093). "
+                             "theo t — ước lượng chính, đúng mô hình đã dùng để tính cỡ mẫu (Senn 2019, PMID "
+                             "28882093). "
                              "Thành phần phương sai: σ² từ phương sai trong người gộp, ψ² từ phương sai giữa trung "
                              "bình từng người trừ phần do sai số trong người (cắt ở 0). Mỗi người là đối chứng của "
                              "chính mình — không so sánh giữa các nhóm người"),
@@ -920,8 +921,8 @@ BIEN_THE: Dict[str, Dict[str, Any]] = {
         "chuan_bao_cao": (),
         "ghi_chu_chuan": ("báo cáo theo chuẩn của mã chuỗi (CONSORT 2025 cho thử nghiệm ngẫu nhiên; STROBE cho "
                           "thuần tập)"),
-        "danh_gia_sai_lech": ("RoB 2 (PMID 31462531) khi mã chuỗi là thử nghiệm ngẫu nhiên; ROBINS-I (PMID 27733354) "
-                              "khi là thuần tập",),
+        "danh_gia_sai_lech": ({"theo_ma_chuoi": {"rct": "RoB 2 (PMID 31462531)",
+                                                 "cohort": "ROBINS-I (PMID 27733354)"}},),
         "muc": (("lich_do", "Số lần đo, thời điểm của từng lần đo và cửa sổ cho phép quanh mỗi thời điểm"),
                 ("mo_hinh", "Mô hình đo lặp: hiệu ứng ngẫu nhiên hoặc cấu trúc tương quan, hệ số chính (vd tương tác "
                             "nhóm × thời gian — hiệu độ dốc) và thang thời gian"),
@@ -1359,8 +1360,8 @@ BIEN_THE: Dict[str, Dict[str, Any]] = {
         "chuan_bao_cao": (),
         "ghi_chu_chuan": ("báo cáo theo chuẩn của mã chuỗi (STROBE cho thuần tập; CONSORT 2025 cho thử nghiệm ngẫu "
                           "nhiên)"),
-        "danh_gia_sai_lech": ("ROBINS-I (PMID 27733354) khi mã chuỗi là thuần tập; RoB 2 (PMID 31462531) khi là thử "
-                              "nghiệm ngẫu nhiên",),
+        "danh_gia_sai_lech": ({"theo_ma_chuoi": {"cohort": "ROBINS-I (PMID 27733354)",
+                                                 "rct": "RoB 2 (PMID 31462531)"}},),
         "muc": (("bien_co_quan_tam", "Định nghĩa biến cố quan tâm, cách xác định và mã trong biến sự kiện"),
                 ("bien_co_canh_tranh", "Biến cố cạnh tranh (xảy ra thì biến cố quan tâm không còn xảy ra được): định "
                                        "nghĩa, nguồn xác định, gộp hay tách khi có nhiều loại"),
@@ -1951,7 +1952,17 @@ BIEN_THE["case_crossover"] = {
     "tu_doi_chung": {"nguoi": "người bệnh", "dong": "cửa sổ thời gian", "ca": "cửa sổ nguy cơ",
                      "chung": "cửa sổ đối chứng"},
     "mau_so_do_luong": "ca_bat_cheo",
-    "ban_thao_g7": {"don_vi_co_mau": "người bệnh", "don_vi_luong": "người bệnh"},
+    # 24/12/2026: SAP §1 in «Ca bệnh vs chứng, ghép cặp cá thể» và §3 hứa «so sánh đặc điểm nền giữa các nhóm» của
+    # bệnh–chứng cho thiết kế không có người chứng; G6 không làm phép so sánh ấy
+    "sap_g4": {
+        "quan_the_chinh": ("Người bệnh có biến cố, mỗi người tự đối chứng: cửa sổ nguy cơ so với các cửa sổ đối chứng "
+                           "của chính người đó; không có nhóm người chứng"),
+        "mo_ta": ("Đặc điểm của người bệnh trình bày chung theo người, vì mỗi người tự đối chứng nên không có nhóm để "
+                  "so sánh; phơi nhiễm và các đặc điểm đổi theo thời gian trình bày theo cửa sổ nguy cơ và cửa sổ đối "
+                  "chứng; KHÔNG kiểm định ý nghĩa trong bảng mô tả"),
+    },
+    "ban_thao_g7": {"don_vi_co_mau": "người bệnh", "don_vi_luong": "người bệnh",
+                    "tieu_de_bang1": "Đặc điểm của người bệnh"},
 }
 
 #: 17/12/2026 — CHUỖI CA TỰ ĐỐI CHỨNG (self-controlled case series, loại 10/23). Chỉ gồm CA — người có biến cố trong
@@ -3260,6 +3271,18 @@ def _theo_ghep(meta: Optional[Mapping[str, Any]], v: Any) -> Any:
     return v
 
 
+def danh_gia_sai_lech(meta: Optional[Mapping[str, Any]]) -> List[str]:
+    """Công cụ đánh giá nguy cơ sai lệch của biến thể, đúng theo mã chuỗi của đề tài.
+
+    24/12/2026: đo lặp và nguy cơ cạnh tranh nhận cả thử nghiệm lẫn thuần tập; SAP và đề cương nộp in cả hai công cụ
+    kèm chữ «khi mã chuỗi là …» dù đề tài đã biết mình thuộc loại nào. Chưa rõ mã chuỗi ⇒ nêu đủ các công cụ."""
+    ra: List[str] = []
+    for x in tra(meta).get("danh_gia_sai_lech", ()):
+        v = _theo_ghep(meta, x)
+        ra.append(str(v) if v else " hoặc ".join(str(y) for y in x["theo_ma_chuoi"].values()))
+    return ra
+
+
 def tuong_tac_sap7(meta: Optional[Mapping[str, Any]]) -> Optional[str]:
     """Dòng «Kiểm định tương tác» của SAP §7 khi biến thể không có số hạng tương tác (04/12/2026 — ITS một chuỗi tổng
     hợp); None ⇒ giữ dòng khuôn của mã chuỗi."""
@@ -3432,7 +3455,7 @@ def muc_sap(meta: Optional[Mapping[str, Any]]) -> List[str]:
     dong.append(f"- **Chuẩn báo cáo của biến thể:** {chuan}  ")
     if bt.get("nguon_phuong_phap"):
         dong.append("- **Nguồn phương pháp:** " + "; ".join(_dan(c) for c in bt["nguon_phuong_phap"]) + "  ")
-    dong.append("- **Đánh giá nguy cơ sai lệch:** " + "; ".join(bt["danh_gia_sai_lech"]) + "  ")
+    dong.append("- **Đánh giá nguy cơ sai lệch:** " + "; ".join(danh_gia_sai_lech(meta)) + "  ")
     dong.append("")
     return dong
 

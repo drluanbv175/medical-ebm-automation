@@ -196,11 +196,14 @@ def test_script_cox_tho_tren_cung_tap_ca_voi_hieu_chinh(tmp_path, monkeypatch):
     d = _de_tai(tmp_path, monkeypatch)
     assert _cu_phap() == R.MA_OK
     th = _dong_thi_hanh((d / "r" / "THU_phan_tich.R").read_text(encoding="utf-8"))
-    assert "ds <- ca_du(D, c(THOI_GIAN, BIEN_CO, NHOM, hb))" in th  # dropna gồm cả hiệp biến — như Python
+    # dropna gồm cả hiệp biến và, khi SAP khai cụm, cả mã cụm — như Python (Cox theo cụm, 24/12/2026)
+    assert "ds <- ca_du(D, c(THOI_GIAN, BIEN_CO, NHOM, hb, if (co(CUM)) CUM))" in th
     assert 'KET$song_con_tho <- khoi("song_con_tho", cox(NHOM))' in th
     i = th.index("cox <- function(bien) {")
     assert "ma_tran_du_bao(ds, bien)," in " ".join(th[i : i + 3])  # mô hình thô dùng CHÍNH tập ds
-    assert any('ties = "efron"' in x for x in th)
+    # mọi lời gọi truyền cách xử lý thời điểm trùng cho hàm khớp dùng chung, và hàm đó đưa nguyên cho coxph
+    assert sum('k$df, "efron", cum_cox)' in x for x in th) == 2
+    assert sum("survival::coxph(ct, data = df, ties = cach" in x for x in th) == 2
 
 
 def test_script_bien_gia_bo_muc_dau_theo_ma_ky_tu(tmp_path, monkeypatch):

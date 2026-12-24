@@ -571,28 +571,57 @@ CA_BENH, NHOM_CHUNG = "ca bệnh", "chứng"
 KHONG_KIEM_DINH_GHEP_CAP = "không kiểm định (ca và chứng ghép cặp cá thể)"
 
 
+def dem_tu_doi_chung(df: pd.DataFrame, bo_ghep: str | None, ten: dict | None) -> dict | None:
+    """Thiết kế tự đối chứng khai ở G1 (`bien_the_thiet_ke.tu_doi_chung`): tên gọi của người và của dòng dữ liệu, kèm số
+    NGƯỜI và số DÒNG của lượt này. 24/12/2026 (đọc trọn bài ca bắt chéo): 298 người bệnh × 3 cửa sổ in thành «894 người
+    được phân tích». Không khai, hoặc lượt chạy không có cột mã người ⇒ None."""
+    if not ten or not bo_ghep or bo_ghep not in df.columns:
+        return None
+    return {**ten, "bo_ghep": bo_ghep, "n_nguoi": int(df[bo_ghep].nunique()), "n_dong": int(len(df))}
+
+
+def ly_do_khong_kiem_ghep(tu_doi_chung: dict | None = None) -> str:
+    """Lý do Bảng 1 không kiểm định khi dữ liệu có bộ ghép: phép kiểm hai mẫu độc lập bỏ qua bộ ghép."""
+    return (f"không kiểm định (các {tu_doi_chung['dong']} của cùng một người)" if tu_doi_chung
+            else KHONG_KIEM_DINH_GHEP_CAP)
+
+
 def theo_tinh_trang_benh(df: pd.DataFrame, outcome: str, group: str, vars_: list, ghep_ca_the: bool = False,
-                         nguong_do_lech: float | None = None) -> dict | None:
+                         nguong_do_lech: float | None = None, tu_doi_chung: dict | None = None) -> dict | None:
     """Đề tài bệnh–chứng: `table1` (phơi nhiễm rồi các biến nền, theo nhóm ca bệnh/chứng, khuôn `bang1_cho_tom_tat`) và
     `phoi_nhiem` (số, mẫu số, phần trăm người ở mức phơi nhiễm trong từng nhóm; chỉ khi phơi nhiễm có hai mức). Mức phơi
-    nhiễm là nhóm thứ hai của kết quả thô (`groups[1]`) để cùng chiều với OR. Kết cục không có đúng hai mức ⇒ None."""
+    nhiễm là nhóm thứ hai của kết quả thô (`groups[1]`) để cùng chiều với OR. Kết cục không có đúng hai mức ⇒ None.
+
+    `tu_doi_chung` (`dem_tu_doi_chung`): mỗi người là đối chứng của chính mình ⇒ hai cột là hai loại cửa sổ, chỉ mang
+    phơi nhiễm và các biến ĐỔI theo cửa sổ; đặc điểm không đổi của người bệnh ra bảng riêng một cột `dac_diem_nguoi`,
+    đếm theo người (24/12/2026: tuổi, giới của cùng 298 người từng in hai cột giống hệt nhau, «ca» và «chứng»)."""
     if outcome not in df.columns or group not in df.columns:
         return None
     muc_kc = sorted(df[outcome].dropna().unique())
     if len(muc_kc) != 2:
         return None
+    ten_ca, ten_chung = (tu_doi_chung["ca"], tu_doi_chung["chung"]) if tu_doi_chung else (CA_BENH, NHOM_CHUNG)
     d = df.loc[df[outcome].notna()]
-    d = d.assign(_ca_chung=[CA_BENH if v == muc_kc[1] else NHOM_CHUNG for v in d[outcome]])
+    d = d.assign(_ca_chung=[ten_ca if v == muc_kc[1] else ten_chung for v in d[outcome]])
     bien = [group, *[v for v in vars_ if v not in (group, outcome)]]
+    khong_doi: list = []
+    if tu_doi_chung:
+        theo_nguoi = d.groupby(tu_doi_chung["bo_ghep"])
+        khong_doi = [v for v in bien if v != group and bool((theo_nguoi[v].nunique() <= 1).all())]
+        bien = [v for v in bien if v not in khong_doi]
     t1 = table1_descriptive(d, "_ca_chung", bien, kiem_dinh_nen=not ghep_ca_the, nguong_do_lech=nguong_do_lech)
     if ghep_ca_the:  # phép kiểm hai mẫu độc lập bỏ qua bộ ghép; so sánh nằm ở mô hình có điều kiện
         for r in t1["rows"]:
-            r["test"] = KHONG_KIEM_DINH_GHEP_CAP
+            r["test"] = ly_do_khong_kiem_ghep(tu_doi_chung)
     ra = {"ket_cuc": outcome, "bien_phoi_nhiem": group, "table1": bang1_cho_tom_tat(t1)}
+    if khong_doi:
+        nguoi = theo_nguoi[khong_doi].first().assign(_nhom_bang1=NHOM_TOAN_BO)
+        ra["dac_diem_nguoi"] = bang1_cho_tom_tat(table1_descriptive(nguoi, "_nhom_bang1", khong_doi,
+                                                                    nguong_do_lech=nguong_do_lech))
     muc_pn = sorted(d[group].dropna().unique())
     if len(muc_pn) == 2:
         dem = {}
-        for ten in (CA_BENH, NHOM_CHUNG):
+        for ten in (ten_ca, ten_chung):
             s = d.loc[d["_ca_chung"] == ten, group].dropna()
             k = int((s == muc_pn[1]).sum())
             dem[ten] = {"n": int(len(s)), "events": k, "pct": round(k / len(s) * 100, 1) if len(s) else None}
@@ -1043,6 +1072,8 @@ def _firth_dk_toi_uu(bos: list, p: int, co_dinh: dict | None = None, b0: np.ndar
         b[j] = v
     tu_do = [j for j in range(p) if j not in co_dinh]
     l_cu = _hop_ly_phat_dk(bos, b)
+    if not tu_do:  # mô hình một hệ số: kiểm định β = 0 và khoảng hồ sơ cố định HẾT hệ số, không còn gì để tối ưu
+        return b, l_cu, True
     for _ in range(so_vong):
         _ll, U, I_, K = _mo_men_dk(bos, b)
         diem = (U + 0.5 * np.einsum("ij,jir->r", np.linalg.inv(I_), K))[tu_do]
@@ -1128,15 +1159,36 @@ def firth_conditional_logit_model(df: pd.DataFrame, outcome_col: str, group_col:
             "kiem_dinh": "tỷ số hợp lý phạt có điều kiện, χ²(1)"}
 
 
+def them_tho_firth_dk(bch: dict, df: pd.DataFrame, outcome_col: str, group_col: str, covariates: list,
+                      bo_ghep_col: str, nhom_gia: dict | None = None) -> dict:
+    """OR thô CÓ ĐIỀU KIỆN (mô hình chỉ có phơi nhiễm, cũng phạt Firth) trên ĐÚNG tập ca của mô hình hiệu chỉnh, ghi ở
+    `crude`; không tính được thì `crude_loi`. 24/12/2026: STROBE mục 16a đòi ước lượng chưa hiệu chỉnh đi cùng ước lượng
+    hiệu chỉnh, mà bài ghép cặp có biến cố hiếm chỉ còn OR của bảng 2 × 2 bỏ qua bộ ghép. Mô hình vốn chỉ có phơi nhiễm
+    thì chính nó là số thô."""
+    hb = DV.hiep_bien_co(covariates, df.columns)
+    if bch.get("error") or not bch.get("results") or not hb:
+        return bch
+    du = df.dropna(subset=[outcome_col, *_cot_nhom(group_col, nhom_gia), *hb, bo_ghep_col])
+    tho = firth_conditional_logit_model(du, outcome_col, group_col, [], bo_ghep_col, nhom_gia=nhom_gia)
+    if tho.get("error"):
+        return {**bch, "crude_loi": tho["error"]}
+    return {**bch, "crude": tho["results"], **({"nhom_phan_loai_tho": tho[NM.KHOA]} if tho.get(NM.KHOA) else {})}
+
+
 def format_firth_text(bch: dict) -> list[str]:
     """Các dòng Bảng 4b cho phương pháp Firth (OR hợp lý phạt + KTC hồ sơ + p tỷ số hợp lý phạt)."""
     dong = [f"  n = {bch.get('n')} | số biến cố = {bch.get('so_bien_co')} | số tham số = {bch.get('so_tham_so')}",
-            f"  KTC: {bch.get('ktc')} · p: {bch.get('kiem_dinh')}",
-            f"  {'Biến số':<28} {'OR (Firth)':>12}  {'95%CI':>22}  {'p':>8}", "  " + "-" * 60]
-    for r in bch.get("results") or []:
-        lo, hi = r["CI_95"]
-        ci = f"{'?' if lo is None else lo}–{'?' if hi is None else hi}"
-        dong.append(f"  {r['variable'][:28]:<28} {r['OR_adj']:>12}  {ci:>22}  {p_trong_bang(r['p']):>8}")
+            f"  KTC: {bch.get('ktc')} · p: {bch.get('kiem_dinh')}"]
+    for ten, ds in (("OR (Firth)", bch.get("results") or []), ("OR thô (Firth)", bch.get("crude") or [])):
+        if not ds:
+            continue
+        dong += [f"  {'Biến số':<28} {ten:>14}  {'95%CI':>22}  {'p':>8}", "  " + "-" * 60]
+        for r in ds:
+            lo, hi = r["CI_95"]
+            ci = f"{'?' if lo is None else lo}–{'?' if hi is None else hi}"
+            dong.append(f"  {r['variable'][:28]:<28} {r['OR_adj']:>14}  {ci:>22}  {p_trong_bang(r['p']):>8}")
+    if bch.get("crude_loi"):
+        dong.append(f"  OR thô (chỉ phơi nhiễm) không tính được: {bch['crude_loi']}")
     return dong + NM.dong_khoi(bch.get(NM.KHOA))
 
 
@@ -4107,6 +4159,28 @@ def _la_cot_ngay_thang(ten: str, cot: pd.Series) -> bool:
     return not ma
 
 
+def cot_thu_tu_trong_bo(df: pd.DataFrame, bo_ghep: str, toi_thieu: int = 10) -> list:
+    """Cột chỉ đánh số các dòng của bộ ghép: trong mỗi bộ không trị nào lặp lại, và cả tệp chỉ có đúng bấy nhiêu trị như
+    số dòng của bộ lớn nhất. Dưới `toi_thieu` bộ thì không kết luận (một biến hai mức có thể tình cờ khác nhau ở mọi
+    cặp)."""
+    nhom = df.groupby(bo_ghep)
+    co = nhom.size()
+    if len(co) < toi_thieu or co.max() < 2:
+        return []
+    return [c for c in df.columns if c != bo_ghep and df[c].notna().all() and df[c].nunique() == co.max()
+            and bool((nhom[c].nunique() == co).all())]
+
+
+def cot_ma_bang1(df: pd.DataFrame, bo_ghep: str | None, cot_cum: str | None, da_khai: bool) -> tuple:
+    """Cột MÃ không phải đặc điểm của người nên không vào Bảng 1: mã bộ ghép (luôn bỏ), cột đánh số thứ tự dòng trong
+    bộ ghép (cửa sổ thứ mấy, chứng thứ mấy) và mã cụm có trên 10 mức khi SAP không tự khai biến của bảng. 24/12/2026:
+    năm bài ghép cặp in «Mã bộ ghép: 149,50 [75,00–224,00]»."""
+    ra = [bo_ghep, *cot_thu_tu_trong_bo(df, bo_ghep)] if bo_ghep else []
+    if cot_cum and not da_khai and cot_cum in df.columns and df[cot_cum].nunique() > 10:
+        ra.append(cot_cum)
+    return tuple(ra)
+
+
 def bien_bang1_mo_ta(df: pd.DataFrame, ung_vien: list, bo: tuple = ()) -> list:
     """Biến mô tả của Bảng 1 (17/11/2026, dùng chung với phan_tich_thiet_ke_dac_thu): bỏ cột định danh, ngày, văn bản
     tự do (chữ có nhiều giá trị), cột rỗng và các cột `bo` (biến chia nhóm, kết cục trình bày ở bảng khác). Bảng 1 của
@@ -5563,6 +5637,12 @@ def main():
     }
     if args.loc.strip():
         summary["loc"] = {"bieu_thuc": args.loc.strip(), "n_truoc": n_truoc_loc, "n_sau": len(df)}
+    tu_doi_chung = dem_tu_doi_chung(df, bo_ghep, BTT.tu_doi_chung(GC.load_study_meta(_thu_muc_de_tai(args.study))))
+    if tu_doi_chung:
+        summary["tu_doi_chung"] = tu_doi_chung
+        print(f"ℹ️  Mỗi {tu_doi_chung['nguoi']} tự đối chứng: {tu_doi_chung['n_nguoi']} {tu_doi_chung['nguoi']}, "
+              f"{tu_doi_chung['n_dong']} {tu_doi_chung['dong']}.")
+    ma_bang1 = cot_ma_bang1(df, bo_ghep, (args.cot_cum or "").strip() or None, bool(args.vars.strip()))
 
     # 3. Dữ liệu thiếu
     # SỬA 2026-09-03 (Workflow đối kháng đa-agent vòng 2, phát hiện MEDIUM+CRITICAL+
@@ -5601,8 +5681,8 @@ def main():
     # 4. Bảng 1 — phơi nhiễm liên tục (nhiều giá trị, vd thời gian chờ) không làm biến phân nhóm được
     if design_code == "case_control" and args.outcome_type != "ordinal" and args.group and args.outcome:
         theo_benh = theo_tinh_trang_benh(
-            df, args.outcome, args.group, bien_bang1_mo_ta(df, vars_for_t1, (args.group, args.outcome)),
-            ghep_ca_the=bool(bo_ghep), nguong_do_lech=args.nguong_do_lech)
+            df, args.outcome, args.group, bien_bang1_mo_ta(df, vars_for_t1, (args.group, args.outcome, *ma_bang1)),
+            ghep_ca_the=bool(bo_ghep), nguong_do_lech=args.nguong_do_lech, tu_doi_chung=tu_doi_chung)
         if theo_benh:
             summary["theo_benh"] = theo_benh
     phoi_nhiem_lien_tuc = bool(args.group and args.group in df.columns
@@ -5618,13 +5698,20 @@ def main():
             # 22/11/2026 (bản thảo G7 RCT giả lập): nhánh CÓ nhóm so sánh từng đưa nguyên `vars_for_t1` (mọi cột khi
             # không khai --vars) vào Bảng 1 ⇒ hàng `record_id`, `ngay_ngau_nhien` lọt vào bảng đặc điểm nền bản thảo.
             # Cùng bộ lọc với nhánh một nhóm: bỏ định danh, ngày, văn bản tự do, cột rỗng.
-            bien_t1 = bien_bang1_mo_ta(df, vars_for_t1, (args.group, args.outcome))
+            bien_t1 = bien_bang1_mo_ta(df, vars_for_t1, (args.group, args.outcome, *ma_bang1))
             bo_t1 = [c for c in vars_for_t1 if c not in bien_t1 and c not in (args.group, args.outcome)]
             if bo_t1:
                 print(f"ℹ️  Bảng 1: bỏ {len(bo_t1)} cột định danh/ngày/văn bản tự do/rỗng: {', '.join(bo_t1[:8])}")
             t1 = table1_descriptive(df, args.group, bien_t1, kiem_dinh_nen=design_code != "rct",
                                     nguong_do_lech=args.nguong_do_lech)
+            if bo_ghep:  # phép kiểm hai mẫu độc lập bỏ qua bộ ghép (cùng lý do với `theo_tinh_trang_benh`)
+                for r in t1["rows"]:
+                    r.pop("p", None)
+                    r["test"] = ly_do_khong_kiem_ghep(tu_doi_chung)
             t1_txt = format_table1_text(t1)
+            if tu_doi_chung:
+                t1_txt += (f"\nĐơn vị của bảng: {tu_doi_chung['dong']} ({tu_doi_chung['n_dong']} "
+                           f"{tu_doi_chung['dong']} của {tu_doi_chung['n_nguoi']} {tu_doi_chung['nguoi']})")
             summary["table1"] = bang1_cho_tom_tat(t1)
             print(f"✓ Bảng 1: {len(t1['rows'])} biến, {len(t1['groups'])} nhóm")
         except (ZeroDivisionError, ValueError) as exc:
@@ -5637,12 +5724,13 @@ def main():
         # G7 không chép được đặc điểm mẫu, bản thảo chỉ còn ô trống. Nay một nhóm «Toàn bộ», không kiểm định.
         try:
             df_t1 = df.assign(_nhom_bang1=NHOM_TOAN_BO)
-            bien_t1 = bien_bang1_mo_ta(df, vars_for_t1, (args.outcome,))
+            bien_t1 = bien_bang1_mo_ta(df, vars_for_t1, (args.outcome, *ma_bang1))
             t1 = table1_descriptive(df_t1, "_nhom_bang1", bien_t1, nguong_do_lech=args.nguong_do_lech)
             t1_txt = format_table1_text(t1)
             summary["table1"] = bang1_cho_tom_tat(t1)
             # 22/12/2026: biến SAP đã khai cho Bảng 1 mà không vào bảng thì nói tên, không bỏ im lặng
-            thieu_t1 = [c for c in vars_for_t1 if c not in bien_t1 and c != args.outcome] if args.vars.strip() else []
+            thieu_t1 = [c for c in vars_for_t1 if c not in bien_t1 and c not in (args.outcome, *ma_bang1)] \
+                if args.vars.strip() else []
             if thieu_t1:
                 t1_txt += ("\n⚠ Biến SAP khai cho Bảng 1 nhưng KHÔNG vào bảng (vắng cột, cột rỗng, định danh, ngày "
                            f"tháng hoặc văn bản tự do): {', '.join(thieu_t1)}")
@@ -5769,6 +5857,8 @@ def main():
                     res = them_nnt(res)
                 if bo_ghep and not res.get("error"):
                     res["ghep_ca_the"] = GHI_CHU_OR_THO_GHEP_CA_THE
+                    if tu_doi_chung:
+                        res["tu_doi_chung"] = {k: tu_doi_chung[k] for k in ("nguoi", "dong", "ca", "chung")}
         except (ZeroDivisionError, ValueError) as exc:
             res = {"error": f"Lỗi tính kết cục chính: {exc}",
                    "note": "[CẦN BIOSTATISTICIAN — kiểm tra dữ liệu]"}
@@ -5814,6 +5904,8 @@ def main():
             # ghép — SAP §4 họ `logistic_dk`; G6-AUTO-09 (lượt chạy) đối chiếu họ đã chạy với SAP.
             if bo_ghep:
                 mv = conditional_logit_model(df, args.outcome, args.group, covariates_mh, bo_ghep, nhom_gia=nhom_gia)
+                if tu_doi_chung:  # tên của bộ ghép và của dòng dữ liệu, để bảng nói «298 người bệnh», «894 cửa sổ»
+                    mv |= {"ten_bo": tu_doi_chung["nguoi"], "ten_dong": tu_doi_chung["dong"]}
             else:
                 mv = multivariate_model(df, args.outcome, args.group, covariates_mh, args.outcome_type, cot_cum,
                                         nhom_gia=nhom_gia)
@@ -5828,6 +5920,9 @@ def main():
                 if bo_ghep and args.bien_co_hiem == "firth_dk":
                     bch = firth_conditional_logit_model(df, args.outcome, args.group, covariates_mh, bo_ghep,
                                                         nhom_gia=nhom_gia)
+                    bch = them_tho_firth_dk(bch, df, args.outcome, args.group, covariates_mh, bo_ghep, nhom_gia)
+                    if tu_doi_chung:
+                        bch |= {"ten_bo": tu_doi_chung["nguoi"], "ten_dong": tu_doi_chung["dong"]}
                 elif bo_ghep or args.bien_co_hiem == "firth_dk":
                     bch = {"phuong_phap": args.bien_co_hiem, "ten": BIEN_CO_HIEM_G6[args.bien_co_hiem],
                            "error": LOI_BIEN_CO_HIEM_GHEP_CA_THE if bo_ghep else LOI_FIRTH_DK_KHONG_BO_GHEP}
