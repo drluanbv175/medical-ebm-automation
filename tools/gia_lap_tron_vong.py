@@ -1390,7 +1390,8 @@ def sinh_du_lieu(thiet_ke: str, bien_so: Mapping[str, Any], g3: Mapping[str, Any
                 r[ten] = _bern(rng, 0.3)
             elif kieu in ("radio", "dropdown"):
                 so = [int(x.split(",")[0]) for x in lua.split("|")]
-                r[ten] = so[_bern(rng, 0.3)] if len(so) == 2 else rng.choice(so)
+                # thứ tự đo là danh sách ngẫu nhiên hai chuỗi bằng nhau ⇒ 1:1, không phải 26% như một biến nền
+                r[ten] = so[_bern(rng, 0.5 if ten == "thu_tu_do" else 0.3)] if len(so) == 2 else rng.choice(so)
             elif str(val).startswith("date"):
                 r[ten] = (date(2027, 3, 1) + timedelta(days=rng.randint(0, 300))).isoformat()
             elif kieu == "calc":

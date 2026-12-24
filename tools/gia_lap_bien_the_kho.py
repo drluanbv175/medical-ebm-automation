@@ -5881,8 +5881,8 @@ def _ho_so_bien_the(kb, rct, coh, _ky_g2, _nhom_gioi, _sd_khong_ap_dung, _tra_lo
         "blinding_how": ("Tách riêng người gọi tái khám và người đo huyết áp; phiếu đo không ghi nhánh; thống kê viên "
                          "nhận dữ liệu với mã nhánh che (A/B) đến khi khoá phân tích; tái khám qua điện thoại và trực "
                          "tiếp không thể làm giống nhau nên người tham gia biết nhánh (SPIRIT 24b)"),
-        "ppi_plan": ("Hai người bệnh tăng huyết áp góp ý kịch bản và giờ gọi tái khám trước khi tuyển; kết quả gửi "
-                     "người tham gia bằng tờ tóm tắt (SPIRIT 11)"),
+        "ppi_plan": ("Hai người bệnh tăng huyết áp góp ý nội dung kịch bản và giờ gọi tái khám trước khi tuyển; kết "
+                     "quả gửi người tham gia bằng tờ tóm tắt (SPIRIT 11)"),
         "literature_review": "TEXT4BP (PMID 35342691) cho tỷ lệ đạt đích HA nền; chưa có thử nghiệm không kém hơn "
                              "tương tự tại Việt Nam"})
     kb["rct_khong_kem"]["ho_so_tron_vong"] = hs

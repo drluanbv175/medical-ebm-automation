@@ -494,7 +494,9 @@ def table1_descriptive(df: pd.DataFrame, group_col: str, vars_: list, kiem_dinh_
                     if s.empty:  # thẩm định #277 (V2): nhóm thiếu toàn bộ biến này — ghi rõ như nhánh nhị phân/liên tục
                         row[f"grp_{g}"] = "N/A (0 quan sát)"
                         continue
-                    counts = s.value_counts()
+                    # 24/12/2026 (đọc bài dự báo): mức xếp theo số người nên NYHA in «III; IV; II; I», và mức không có
+                    # người ở một nhóm biến mất khỏi ô ⇒ mọi nhóm cùng đủ mức, cùng thứ tự của mức
+                    counts = s.value_counts().reindex(_thu_tu_muc(df[var]), fill_value=0)
                     row[f"grp_{g}"] = "; ".join(f"{k}: {v}({v/len(s)*100:.0f}%)" for k, v in counts.items())
             if not kiem_dinh_nen:
                 row["test"] = KHONG_KIEM_DINH_NEN_RCT
@@ -509,6 +511,15 @@ def table1_descriptive(df: pd.DataFrame, group_col: str, vars_: list, kiem_dinh_
     # Tổng số mỗi nhóm
     n_per_group = {g: int((df[group_col] == g).sum()) for g in groups}
     return {"groups": [str(g) for g in groups], "n_per_group": n_per_group, "rows": rows}
+
+
+def _thu_tu_muc(cot: pd.Series) -> list:
+    """Các mức có người của một biến phân loại theo thứ tự tự nhiên: số tăng dần, chữ theo thứ tự chữ cái; biến kiểu
+    Categorical có thứ tự khai trước thì theo thứ tự đó."""
+    co = list(cot.dropna().unique())
+    if isinstance(cot.dtype, pd.CategoricalDtype):
+        return [k for k in cot.cat.categories if k in set(co)]
+    return sorted(co, key=lambda k: (0, float(k), "") if isinstance(k, (int, float, np.number)) else (1, 0.0, str(k)))
 
 
 # ════════════════════════════════════════════════════════════════════════════

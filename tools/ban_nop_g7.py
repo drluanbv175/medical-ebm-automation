@@ -113,6 +113,8 @@ _KHOANG_AM = re.compile(r"(-\d[\d.]*(?:,\d+)?)–(-?\d[\d.]*(?:,\d+)?)|(\d[\d.]*
 #: câu chỉ có ích cho người vận hành hệ, không phải nội dung khoa học của bài
 _CAU_NOI_BO = (
     re.compile(r"\s*Công thức của mã thiết kế chuỗi [^.]*?— chỉ để đối chiếu, không dùng cho thiết kế này[.,]?"),
+    # 24/12/2026: tham số của công thức một tỷ lệ, bài đồng thuận hai phép đo không dùng tới
+    re.compile(r", với tỷ lệ ước tính = [\d,]+ \((?:[^()]|\([^()]*\))*chỉ để đối chiếu(?:[^()]|\([^()]*\))*\)"),
     re.compile(r" qua công cụ phân tích của hệ thống"),
     re.compile(r"\s*(?<=[.;]) ?Biến `[^`]+`;?(?=\s|$)"),
     re.compile(r" \(nhãn từ từ điển G5\)"),
@@ -132,6 +134,7 @@ _CAU_NOI_BO = (
     re.compile(r"(?<=phép kiểm \()G6; "),
     re.compile(r"(?<=\(cỡ mẫu) G3(?= tính theo cụm\))"),
     re.compile(r"(?<=cảnh báo số cụm) của G6"),
+    re.compile(r" \(G\d+_[\w.]+\)"),
 )
 _SO = re.compile(r"\d[\d.]*(?:,\d+)?")
 MUC_PHU = re.compile(r"^\*\*(?:§\d+[a-z]?\s+)?(?:Phân nhóm tiền định|Phân tích nhạy cảm|Phân tích độ nhạy)")
@@ -272,6 +275,7 @@ _THUAT_NGU = (
     (re.compile(r"(?:đã thực hiện|nhật ký kiểm lại với người tham gia(?: \(member checking\))?), "
                 r"([\d.]+)/\1 mục ghi đủ nội dung"), r"đã thực hiện, nhật ký có \1 mục"),
     (re.compile(r"\bsai số robust\b"), "sai số chuẩn vững"),
+    (re.compile(r"\bd_z\b"), "dz của Cohen"),
     (re.compile(r"\b95% ?CI\b"), "KTC 95%"),
     (re.compile(r"\s*(?:[—–;,-]\s*máy tự tính(?=\))|\(máy tự tính\))"), ""),
     (re.compile(r"(?<=chỉ thay biến) \(khai ở bộ biến số, trước khi xem dữ liệu\)"), ", định trước khi xem dữ liệu"),
@@ -362,8 +366,10 @@ def _nhom_cua(out_dir: Path, nhan: Mapping[str, Any]) -> Dict[str, str]:
     dt = dt if isinstance(dt, dict) else {}
     bien = next((str(dt[k]) for k in ("group", "nhom", "bien_nhom", "phoi_nhiem") if isinstance(dt.get(k), str)), "")
     ma = (nhan.get(bien) or {}).get("ma") if isinstance(nhan.get(bien), dict) else None
+    import run_g7_auto as G7  # noqa: PLC0415
+
     ra: Dict[str, str] = {}
-    for k, v in (ma or {}).items():
+    for k, v in G7.ten_muc_co_khong((nhan.get(bien) or {}).get("nhan"), ma or {}).items():
         ten = str(v).strip()
         if ten:
             ten = ten[:1].lower() + ten[1:] if ten[1:2].islower() else ten
@@ -490,13 +496,193 @@ def _p_cua_ban_nop(dong: List[str]) -> List[str]:
         if d.startswith("|"):
             o = d.strip().strip("|").split("|")
             if not (i and dong[i - 1].startswith("|")):
-                cot = [j for j, x in enumerate(o) if re.match(r"^\s*(?:p|giá trị p)(?:\s*/|\s*$|\s*\()", x, re.I)]
+                cot = [j for j, x in enumerate(o) if _COT_P.match(x)]
             elif cot and not re.fullmatch(r"[|\s:-]+", d):
                 o = [f" {_p_ba_so(x)} ".replace("  ", " ") if j in cot else x for j, x in enumerate(o)]
                 d = f"|{'|'.join(o)}|"
         else:
+            d = re.sub(r"(?<!\w)p < 0,000\d+", "p < 0,001", d)
             d = _P_TRONG_CAU.sub(lambda m: ("p " if _p_ba_so(m[2]).startswith("<") else m[1]) + _p_ba_so(m[2]), d)
         ra.append(d)
+    return ra
+
+
+_N = r"[-−]?(?:\d{1,3}(?:\.\d{3})+|\d+)(?:,\d+)?"
+_CI = r"(?:KTC 95%|95% ?CI):?"
+_BO_BA = re.compile(rf"(?<![\w.,])(?P<u>{_N})(?P<g> \((?:{_CI} )?|; {_CI} )(?P<a>{_N})(?P<n>–| đến )"
+                    rf"(?P<b>{_N})(?!\d|[.,]\d)")
+_KTC_LE = re.compile(rf"^\s*(?P<a>{_N})(?P<n>–| đến )(?P<b>{_N})\s*$")
+_TB_SD = re.compile(rf"(?<![\w.,])(?P<m>{_N}) \(SD (?P<s>{_N})\)")
+_SO_LE = re.compile(rf"(?<![\w.,]){_N}(?![\d%]|,\d)")
+#: số đứng sau các chữ này là mốc định trước hoặc giá trị p, không phải ước lượng: không làm tròn
+_KHONG_TRON = re.compile(r"(?:α|\b[pP]\b[^.;|]{0,18}|ngưỡng[^.;|]{0,30}|mức ý nghĩa[^.;|]{0,20}|"
+                         r"\bbiên\b[^.;|]{0,20})\s*[=<>≤≥]?\s*$")
+_HIEU_TY_LE = re.compile(r"(?:\bRD|[Hh]iệu số (?:tỷ lệ|nguy cơ)|(?<!số )[Tt]ỷ lệ|ICC)[^=:]{0,60}[=:]?\s*$")
+_COT_P = re.compile(r"^\s*(?:giá trị )?p(?!\w)", re.I)
+_BANG_MO_HINH = re.compile(r"\|\s*(?:OR|HR|RR|β|Hệ số)\b")
+_COT_KTC = re.compile(rf"^\s*{_CI}")
+_COT_TY_LE = re.compile(r"\bRD\b|^\s*Tỷ lệ|Hiệu số (?:tỷ lệ|nguy cơ)")
+_COT_SAI_SO = re.compile(r"^\s*(?:SD|SE|Độ lệch chuẩn|Sai số chuẩn)\s*$")
+_COT_KHAC = re.compile(r"^\s*(?:n|N|p\b.*|Bậc tự do|df|Nhóm|Nguồn|Ý nghĩa.*)\s*$")
+
+
+def _so(x: str) -> Decimal:
+    return Decimal(x.replace("−", "-").replace(".", "").replace(",", "."))
+
+
+def _so_le(x: str) -> int:
+    return len(x.partition(",")[2])
+
+
+def _in_so(x: str, d: int) -> str:
+    """Số `x` (kiểu Việt) làm tròn còn d chữ số lẻ, giữ dấu chấm ngăn nghìn và ký tự dấu trừ đang dùng."""
+    v = _so(x).quantize(Decimal(1).scaleb(-d), rounding=ROUND_HALF_UP)
+    t = f"{abs(v):,.{d}f}" if "." in x else f"{abs(v):.{d}f}"
+    return (x[0] if v < 0 else "") + t.replace(",", "·").replace(".", ",").replace("·", ".")
+
+
+def _tu_le(v: Decimal) -> int:
+    """⌈−log10 v⌉ của độ rộng khoảng tin cậy: rộng 0,65 ⇒ 1; rộng 0,016 ⇒ 2; rộng 8 ⇒ 0."""
+    k = 0
+    while v > 0 and v * (10 ** k) < 1 and k < 6:
+        k += 1
+    return k
+
+
+def _chu_so_bo_ba(u: str, a: str, b: str, ty_le: bool = False, le_tu: int = 3) -> Optional[int]:
+    """Số chữ số lẻ chung cho ước lượng và hai cận; None khi không số nào dài tới `le_tu` chữ số lẻ.
+
+    Đủ để thấy độ rộng của khoảng tin cậy, không hơn: hai chữ số lẻ (một khi ước lượng từ 10 trở lên), ba khi là hiệu số
+    tỷ lệ, thêm khi khoảng tin cậy hẹp. Cận không bao giờ được làm tròn cho chạm 0 hoặc 1, vì người đọc không còn biết
+    khoảng tin cậy có chứa giá trị «không khác biệt» hay không."""
+    dai = max(map(_so_le, (u, a, b)))
+    if dai < le_tu:
+        return None
+    x = [_so(k) for k in (u, a, b)]
+    d = max(1 if abs(x[0]) >= 10 else 2, _tu_le(x[2] - x[1]) + 1, 3 if ty_le and max(map(abs, x)) <= 1 else 0)
+    while d < dai and any(k != m == k.quantize(Decimal(1).scaleb(-d), rounding=ROUND_HALF_UP)
+                          for k in x[1:] for m in (Decimal(0), Decimal(1))):
+        d += 1
+    return min(d, dai)
+
+
+def _chu_so_le(x: str) -> int:
+    """Số đứng riêng: từ 10 trở lên một chữ số lẻ, từ 1 tới 10 hai, dưới 1 ba (ít nhất hai chữ số có nghĩa)."""
+    v = abs(_so(x))
+    return min(_so_le(x), 1 if v >= 10 else 2 if v >= 1 else max(3, _tu_le(v) + 1))
+
+
+def _tron_cau(d: str, le_tu: int = 3) -> str:
+    """Làm tròn số trong một câu: bộ ba ước lượng–khoảng tin cậy, trung bình (SD), rồi số đứng riêng dài từ `le_tu`
+    chữ số lẻ. Giá trị p và mốc định trước giữ nguyên."""
+    giu: List[str] = []
+
+    def _cat(chu: str) -> str:
+        giu.append(chu)
+        return f"\x00{len(giu) - 1}\x00"
+
+    def _ba(m: "re.Match[str]") -> str:
+        k = _chu_so_bo_ba(m["u"], m["a"], m["b"], bool(_HIEU_TY_LE.search(d[:m.start()][-90:])), le_tu)
+        u, a, b = (m[x] if k is None else _in_so(m[x], k) for x in "uab")
+        return _cat(f"{u}{m['g']}{a}{m['n']}{b}")
+
+    cap = [m for m in _TB_SD.finditer(d) if max(_so_le(m["m"]), _so_le(m["s"])) >= 3]
+    k_sd = min((_chu_so_le(m["s"]) for m in cap), default=0)
+    d = _BO_BA.sub(_ba, d)
+    if cap:
+        d = _TB_SD.sub(lambda m: _cat(f"{_in_so(m['m'], k_sd)} (SD {_in_so(m['s'], k_sd)})"), d)
+    d = _SO_LE.sub(lambda m: m[0] if _so_le(m[0]) < le_tu or _KHONG_TRON.search(d[:m.start()][-60:])
+                   else _in_so(m[0], _chu_so_le(m[0])), d)
+    return re.sub(r"\x00(\d+)\x00", lambda m: giu[int(m[1])], d)
+
+
+_TB_DLC = re.compile(rf"(?<![\w.,])(?P<m>{_N}) ± (?P<s>{_N})(?!\d|[.,]\d)")
+_TV_TPV = re.compile(rf"(?<![\w.,])(?P<m>{_N}) \[(?P<a>{_N})–(?P<b>{_N})\]")
+
+
+def _tron_mo_ta(o: List[str]) -> List[str]:
+    """Trung bình ± độ lệch chuẩn và trung vị [khoảng tứ phân vị] của một hàng Bảng 1: các nhóm cùng số chữ số lẻ;
+    «63,00 [52,00–74,00]» in thành «63 [52–74]»."""
+    sd = [m["s"] for x in o for m in _TB_DLC.finditer(x)]
+    tv = [m for x in o for m in _TV_TPV.finditer(x)]
+    k1 = 1 if any(abs(_so(x)) >= 10 for x in sd) else 2
+    lon = max((abs(_so(m["m"])) for m in tv), default=Decimal(0))
+    nguyen = all(_so(m[c]) == _so(m[c]).to_integral_value() for m in tv for c in "mab")
+    k2 = 0 if nguyen or lon >= 1000 else 1 if lon >= 10 else 2
+
+    def _in(x: str, k: int) -> str:
+        return _in_so(x, min(k, _so_le(x)))
+
+    return [_TV_TPV.sub(lambda m: f"{_in(m['m'], k2)} [{_in(m['a'], k2)}–{_in(m['b'], k2)}]",
+                        _TB_DLC.sub(lambda m: f"{_in(m['m'], k1)} ± {_in(m['s'], k1)}", x)) for x in o]
+
+
+def _tron_bang(hang: List[str]) -> List[str]:
+    """Bảng: ước lượng, sai số chuẩn và khoảng tin cậy của một dòng cùng số chữ số lẻ; cột trung bình và độ lệch chuẩn
+    cùng số chữ số lẻ trong cả bảng."""
+    o = [d.strip().strip("|").split("|") for d in hang]
+    dau, cot_p = o[0], [j for j, x in enumerate(o[0]) if _COT_P.match(x)]
+    ktc = next((j for j, x in enumerate(dau) if _COT_KTC.match(x)), None)
+    sai = [j for j, x in enumerate(dau) if _COT_SAI_SO.match(x)]
+    do = next((j for j, x in enumerate(dau) if x.strip() == "Thước đo"), None)
+    uoc = None if ktc is None else next((j for j in range(ktc - 1, 0, -1) if j not in sai and j not in cot_p
+                                         and not _COT_KHAC.match(dau[j])), None)
+    tb = [j for j, x in enumerate(dau) if re.match(r"^\s*Trung bình\s*$", x)]
+    la_so = re.compile(rf"^\s*{_N}\s*$")
+    than = [r for r in o[1:] if not re.fullmatch(r"[\s:|-]*", "".join(r)) and len(r) == len(dau)]
+    sd = [r[j].strip() for r in than for j in sai if tb and la_so.match(r[j])]
+    k_sd = min(map(_chu_so_le, sd)) if any(_so_le(x) >= 3 for x in sd) else None
+    for r in than:
+        xong = set(cot_p)
+        m = _KTC_LE.match(r[ktc]) if ktc is not None and uoc is not None and la_so.match(r[uoc]) else None
+        if m:
+            k = _chu_so_bo_ba(r[uoc].strip(), m["a"], m["b"],
+                              bool(_COT_TY_LE.search(dau[uoc]) or do is not None and _COT_TY_LE.search(r[do])))
+            if k is not None:
+                r[ktc] = f" {_in_so(m['a'], k)}{m['n']}{_in_so(m['b'], k)} "
+                for j in [uoc, *(j for j in sai if not tb and la_so.match(r[j]))]:
+                    r[j] = f" {_in_so(r[j].strip(), k)} "
+                    xong.add(j)
+            xong |= {ktc, uoc}
+        if k_sd is not None:
+            for j in tb + sai:
+                if j not in xong and la_so.match(r[j]):
+                    r[j] = f" {_in_so(r[j].strip(), k_sd)} "
+                    xong.add(j)
+        r[1:] = _tron_mo_ta(r[1:])
+        for j, x in enumerate(r):
+            if j not in xong:
+                r[j] = _tron_cau(x)
+    moi = iter(than)
+    return [d if i == 0 or re.fullmatch(r"[|\s:-]+", d) or len(r) != len(dau) else f"|{'|'.join(next(moi))}|"
+            for i, (d, r) in enumerate(zip(hang, o))]
+
+
+def _tron_so(dong: List[str], bang_he_so: bool = False) -> List[str]:
+    """Số của bản nộp theo cách trình bày của tạp chí y khoa: không in bốn chữ số lẻ của tệp máy.
+
+    24/12/2026 (đọc bài như phản biện): «140,9744 (SD 18,9488)», «PR 1,3899 (1,103–1,7514)» — độ chính xác giả, và một
+    dòng mà ba số ba kiểu. Bản .md vẫn giữ số gốc để đối chiếu. Phần Kết quả và Kết quả bổ sung áp trọn; phần khác
+    chỉ rút số dài từ bốn chữ số lẻ, để không đụng số người viết trích từ bài khác. `bang_he_so`: bài mô hình dự báo —
+    hệ số phải đủ chữ số để người khác tính lại được (TRIPOD+AI), nên giữ nguyên bảng hệ số và câu nêu phương trình."""
+    ra: List[str] = []
+    muc, i = "", 0
+    while i < len(dong):
+        d = dong[i]
+        if d.startswith("## "):
+            muc = d
+        kq = muc.startswith(("## III.", TIEU_DE_BO_SUNG))
+        if d.startswith("|"):
+            j = i
+            while j < len(dong) and dong[j].startswith("|"):
+                j += 1
+            ra += _tron_bang(dong[i:j]) if kq and not (bang_he_so and _BANG_MO_HINH.search(d)) else dong[i:j]
+            i = j
+            continue
+        if not d.startswith(("![", "#")) and not muc.startswith((TIEU_DE_TLTK, "## PHỤ LỤC")):
+            d = d if bang_he_so and "hằng số = " in d else _tron_cau(d, 3 if kq else 4)
+        ra.append(d)
+        i += 1
     return ra
 
 
@@ -718,7 +904,8 @@ def ban_sach(van: str, out_dir: Path, study: str) -> Tuple[str, List[str]]:
                                 rr_chinh)
         vi = next((i for i, d in enumerate(ra) if d.startswith("## PHỤ LỤC")), len(ra))
         ra[vi:vi] = [TIEU_DE_BO_SUNG, "", *them, "", "---", ""]
-    ra = _ten_hinh_gon(_bo_so_nguoi_lap(_p_cua_ban_nop(ra)))
+    ra = _tron_so(_p_cua_ban_nop(ra), _thiet_ke(Path(out_dir)).startswith("prediction"))
+    ra = _ten_hinh_gon(_bo_so_nguoi_lap(ra))
     moi, thua = _danh_so_lai("\n".join(_danh_so_bang(ra)))
     moi = _danh_so_hinh(moi)
     if G7.mat_na_g7(Path(out_dir), study)["quy_tac"]["trang_thai"] == G7.CON.CO:
@@ -816,12 +1003,16 @@ def _gop_trich_dan(van: str) -> str:
 
 
 def _tap_so(van: str) -> set:
+    return set(_day_so(van))
+
+
+def _day_so(van: str) -> List[str]:
     """Các số trong phần Tóm tắt, Kết quả, Kết luận (bỏ tên tệp, mã, số trích dẫn, PMID, số thứ tự bảng và hình, mã
     nhóm đã đổi thành tên nhóm)."""
     van = re.sub(r"\b(20\d{2})-(0[1-9]|1[0-2])\b(?!-)", lambda m: f"{int(m[2])}/{m[1]}", van)
     t = re.sub(r"`[^`]*`|\]\([^)]*\)|\[\d+\]|PMID:?\s*\d+|\bG\d+\w*|§\d+\w?|\b(?:Bảng|Hình) S?\d+|"
                r"\b[Nn]hóm \d+(?:\.0)?(?![\d.,]*\d)|\(\d+(?:\.0)? so với \d+(?:\.0)?\)", " ", van)
-    return {x.strip(".,") for x in _SO.findall(t)}
+    return [x.strip(".,") for x in _SO.findall(t)]
 
 
 def so_mat(van: str, sach: str) -> List[str]:
@@ -832,12 +1023,23 @@ def so_mat(van: str, sach: str) -> List[str]:
         return [d for d in _gon_so_sanh_tho(ds, True) if not (_CHEP_TU.match(d) or _DONG_MAY.match(d))]
 
     lay = "\n".join("\n".join(_giu(ds))
-                    for h, ds in _tach_phan(van) if h.startswith(("## TÓM TẮT", "## III.", "## V.")))
-    return sorted(_tap_so(lay) - _tap_so(sach))
+                    for h, ds in _tach_phan(van) if h.startswith(("## TÓM TẮT", "## III.", "## V."))
+                    for ds in [[h, *ds]])
+    con, goc = _tap_so(sach), lay.split("\n")
+    mat = {x for d, t in zip(goc, _tron_so(_p_cua_ban_nop(goc))) for x, y in _cap_so(d, t)
+           if x not in con and y not in con}
+    return sorted(mat)
+
+
+def _cap_so(d: str, t: str) -> List[Tuple[str, str]]:
+    """[(số trong dòng của bản .md, số ấy sau khi làm tròn)] theo thứ tự; dòng đổi số lượng số thì không ghép cặp."""
+    a, b = _day_so(d), _day_so(t)
+    return list(zip(a, b if len(a) == len(b) else a))
 
 
 #: chữ của hệ không được có trong bài gửi tạp chí: mã khâu, tên công cụ, dấu mã
-_CHU_CUA_HE = re.compile(r"(?<![\w./-])G(?:10|[0-9])(?![\w%])|\bengine\b|\bSE sandwich\b|\bK18\b|\bcheckpoint\b|`")
+_CHU_CUA_HE = re.compile(r"(?<![\w./-])G(?:10|[0-9])(?![\w%])|(?<![\w./-])G\d+_\w+|\bengine\b|"
+                         r"\bSE sandwich\b|\bK18\b|\bcheckpoint\b|`")
 
 
 def chu_cua_he_con_lai(sach: str) -> List[str]:

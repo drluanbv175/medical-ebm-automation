@@ -1459,6 +1459,8 @@ def dung_ket_cuc_phu_g6(out_dir: Path, vai: str = "phu", chon: Optional[Callable
     dss = cm.get("da_so_sanh") if isinstance(cm.get("da_so_sanh"), dict) else {}
     tham_do = {str(i) for i in (dss.get("tham_do") or [])}
     chi_pn = chi_trinh_bay_phoi_nhiem_g7(out_dir, out_dir.name)
+    bien_chinh = _bien_nhom(_doc_json_g7(out_dir / "G6_analysis_summary.json"))
+    nhan_bien = nhan_bien_g7(out_dir, out_dir.name)
     for x in phu:
         tieu_de = f"**`{_mot_dong(x.get('id'), 60)}`** (SAP {_mot_dong(x.get('sap_muc') or '—', 20)})"
         if x.get("mo_ta"):
@@ -1547,7 +1549,7 @@ def dung_ket_cuc_phu_g6(out_dir: Path, vai: str = "phu", chon: Optional[Callable
             continue
         # dòng trống giữa tiêu đề, khối và mục kế: bảng Markdown dính vào đoạn văn thì không dựng thành bảng
         dong += _gon_dong_trong([f"{tieu_de} — `{ten}`, n = {_so_g6(tt['n_total'])} {NHAN_DOI_CHIEU_G6}  ", "",
-                                 *hien_so_g6(khoi), ""])
+                                 *gan_ten_nhom_rieng(hien_so_g6(khoi), tt, bien_chinh, nhan_bien), ""])
     da_co = {str(x.get("id")) for x in phu}
     for id_ in [i for i in phu_dac_ta if i not in da_co]:
         pt = phu_dac_ta[id_]
@@ -2264,6 +2266,17 @@ def _ma_nhom(g: Any) -> str:
         return t
 
 
+def ten_muc_co_khong(nhan_bien: Any, muc: dict) -> dict:
+    """Tên hai nhóm chia theo biến Có/Không: «có dùng PPI liên tục», «không dùng PPI liên tục».
+
+    24/12/2026 (đọc bài thuần tập như phản biện): cột Bảng 1 và câu kết quả chính chỉ ghi «Nhóm có», «Nhóm không» — đọc
+    riêng một bảng thì không biết có cái gì (STROBE mục 14–16 đòi tên nhóm phơi nhiễm). Biến mức khác giữ nguyên."""
+    if not str(nhan_bien or "").strip() or {str(x).strip().casefold() for x in muc.values()} != {"có", "không"}:
+        return muc
+    ten = _ha_chu_dau(_nhan_gon(nhan_bien, 60))
+    return {k: f"{str(x).strip().lower()} {ten}" for k, x in muc.items()}
+
+
 def nhan_nhom_bang1(tom_tat: Any, redcap_vars: Optional[list]) -> dict:
     """{khoá nhóm GỐC của G6 → nhãn từ điển G5} cho biến chia nhóm của phân tích (22/11/2026 — bản thảo RCT giả lập ghi
     cột «Nhóm `0`», «Nhóm `1`» không tên can thiệp/chứng: CONSORT 2025 mục 25 đòi bảng đặc điểm nền THEO TỪNG NHÓM).
@@ -2292,6 +2305,7 @@ def nhan_nhom_bang1(tom_tat: Any, redcap_vars: Optional[list]) -> dict:
         # tên mức chỉ là Có/Không ⇒ kèm tên biến, không thì cột bảng mang tên «Có»
         if {str(x).strip().casefold() for x in lua_chon.values()} == {"có", "không"}:
             lua_chon = {k: f"{_nhan_gon(nhan_bien, 60)}: {str(x).strip().lower()}" for k, x in lua_chon.items()}
+    lua_chon = ten_muc_co_khong(nhan_bien, lua_chon)
     return {g: lua_chon[_ma_nhom(g)] for g in t1["n_per_group"] if _ma_nhom(g) in lua_chon}
 
 
@@ -2319,6 +2333,31 @@ def gan_ten_nhom(dong: Optional[list], nhan_nhom: Optional[dict]) -> list:
         return (m.group(1) or "nhóm ") + ten[m.group(2)]
 
     return [_MA_NHOM_RE.sub(_thay, d) if isinstance(d, str) else d for d in ds]
+
+
+def _bien_nhom(tt: Any) -> str:
+    """Biến chia nhóm của một tóm tắt G6 (`dac_ta_phan_tich.group`); không có ⇒ ''."""
+    dt = tt.get("dac_ta_phan_tich") if isinstance(tt, dict) else None
+    return str((dt or {}).get("group") or "").strip() if isinstance(dt, dict) else ""
+
+
+def gan_ten_nhom_rieng(khoi: list, tt: dict, bien_chinh: str, nhan: dict) -> list:
+    """Tên nhóm cho phân tích có biến chia nhóm KHÁC phân tích chính.
+
+    24/12/2026 (đọc bài đối chứng công khai): mười hai phân tích đơn biến in «nhóm 1 so với nhóm 0» không tên. Nặng hơn:
+    khi phân tích chính cũng mang mã 0/1, bước gắn tên sau đó (`gan_ten_nhom` với tên của phân tích chính) dán tên «can
+    thiệp/chứng» cho một biến khác hẳn. Ở đây phân tích nào dùng tên của biến ấy; từ điển không có nhãn mức thì ghi rõ tên
+    biến và giá trị, không để mã trần lọt tới bước sau."""
+    bien = _bien_nhom(tt)
+    if not bien or bien == bien_chinh:
+        return khoi
+    muc = nhan.get(bien) if isinstance(nhan.get(bien), dict) else {}
+    ten_bien = _nhan_gon(muc.get("nhan") or bien, 80)
+    ma = ten_muc_co_khong(ten_bien, {_ma_nhom(k): str(v) for k, v in (muc.get("ma") or {}).items()})
+    po = tt.get("primary_outcome") if isinstance(tt.get("primary_outcome"), dict) else {}
+    t1 = tt.get("table1") if isinstance(tt.get("table1"), dict) else {}
+    nhom = {_mot_dong(g) for g in [*(po.get("groups") or []), *(t1.get("n_per_group") or {})]}
+    return gan_ten_nhom(khoi, {g: ma.get(_ma_nhom(g)) or f"«{ten_bien}» bằng {g}" for g in nhom})
 
 
 #: tệp đầu ra G6 và mã phân tích không phải tên biến
@@ -2874,6 +2913,7 @@ def cau_ket_cuc_phu_g7(out_dir: Path, da_viet: str = "", nhan_nhom: Optional[dic
     lặng. Bỏ qua một kết cục phụ bất lợi là một dạng nói quá, và không cổng nào thấy. Máy chỉ nêu có khác biệt, ước lượng và
     việc đọc cùng kết cục chính; chiều nào có lợi là lời của tác giả. Ước lượng mô tả, không KTC (quy tắc ít cụm) ⇒ bỏ."""
     cm = _doc_json_g7(Path(out_dir) / TEP_SAP_KET_QUA_G6)
+    nhom_chinh = _bien_nhom(_doc_json_g7(Path(out_dir) / "G6_analysis_summary.json"))
     da, y = " ".join(str(da_viet or "").casefold().split()), []
     for x in cm.get("phan_tich") or []:
         if not isinstance(x, dict) or x.get("vai") != "phu" or _la_ton_hai(x) or x.get("trang_thai") != "DA_CHAY":
@@ -2884,6 +2924,9 @@ def cau_ket_cuc_phu_g7(out_dir: Path, da_viet: str = "", nhan_nhom: Optional[dic
         nhan, v = next(((n, r[k]) for k, n in (("PR_adj", "RR"), ("OR_adj", "OR"), ("OR", "OR"), ("beta", "β"))
                         if isinstance(r.get(k), (int, float))), ("", None))
         ci, p = r.get("CI_95"), r.get("p")
+        bien = str(r.get("variable") or "")
+        if nhom_chinh and bien != nhom_chinh and not bien.startswith(f"{nhom_chinh}_"):
+            continue  # phép so sánh của biến khác (yếu tố thứ hai của thiết kế giai thừa), không phải hai nhóm thử nghiệm
         if (not ten or ten.casefold() in da or v is None or r.get("khong_ktc") or r.get("chi_mo_ta")
                 or not (isinstance(ci, (list, tuple)) and len(ci) == 2 and None not in ci)
                 or not (isinstance(p, (int, float)) and p < 0.05)):
@@ -3928,9 +3971,10 @@ def _khoi_dong_thuan_g6(kq: dict, nguon: str, vai: str, tom: Optional[dict] = No
     ic = kq.get("icc") if isinstance(kq.get("icc"), dict) else {}
     if ic.get("uoc") is not None:
         xl = ic.get("xep_loai") if isinstance(ic.get("xep_loai"), dict) else {}
+        muc = [_mot_dong(xl.get(k), 30) for k in ("duoi", "tren")]
         ra.append(f"ICC (mô hình {_mot_dong(ic.get('mo_hinh'), 40)}, {_mot_dong(ic.get('kieu'), 40)}, "
                   f"{_mot_dong(ic.get('don_vi'), 30)}) = {_so_g6(ic.get('uoc'))} (95% CI {_ci_g6(ic.get('ci_95'))}); "
-                  f"xếp loại theo KTC 95%: «{_mot_dong(xl.get('duoi'), 30)}» đến «{_mot_dong(xl.get('tren'), 30)}» {N}  ")
+                  f"xếp loại theo KTC 95%: «{'» đến «'.join(dict.fromkeys(muc))}» {N}  ")
     ct = kq.get("chech_ty_le") if isinstance(kq.get("chech_ty_le"), dict) else {}
     if ct.get("do_doc") is not None:
         ra.append(f"Chệch tỷ lệ (hồi quy hiệu theo trung bình hai phép đo): độ dốc = {_so_g6(ct.get('do_doc'))} (95% CI "
@@ -6140,7 +6184,10 @@ def dung_ket_qua_tu_g6(g6: dict, tu_dien: Optional[list] = None, dac_ta_chinh: O
                                    tt_bang["sensitivity_linear"])
     s5 = s5_cdd + (khoi_mi if mi_vang else []) + s5_phu
 
+    # 24/12/2026 (đọc bài trước–sau): đầu bảng ghi N = 120 người phân tích mà cột của chính bảng ghi N = 142
+    n_b1 = [v for v in (t1.get("n_per_group") or {}).values() if isinstance(v, int)] if bien_bang1 else []
     ket = {"da_dung": True, "nguon": nguon, "n_total_txt": _so_g6(tt["n_total"]), "n_theo_nhom": n_theo_nhom,
+           "n_bang1_txt": _so_g6(sum(n_b1) if n_b1 else tt["n_total"]),
            "bien_bang1": bien_bang1, "s1": s1, "s2": s2, "s3": s3, "s5": s5, "s5_phu": s5_phu,
            "k_nghien_cuu": k_nc, "nguoi_gop": nguoi, "don_vi_nguon": ban_do and bool(k_nc),
            "tom_tat_g6": tt, "van_ban_g6": g6.get("van_ban") or "",
@@ -10830,7 +10877,7 @@ def generate_manuscript(
                f"*Bảng 1. Đặc điểm của chuỗi theo giai đoạn (N = {kq6['n_total_txt']} điểm thời gian — G6)*  "]
               if don_vi_diem else
               ["**§2 Đặc điểm nền — Bảng 1:**  ",
-               f"*Bảng 1. {ten_bang1 or 'Đặc điểm nền người tham gia'} (N = {kq6['n_total_txt']} — G6)*  "]),
+               f"*Bảng 1. {ten_bang1 or 'Đặc điểm nền người tham gia'} (N = {kq6.get('n_bang1_txt') or kq6['n_total_txt']} — G6)*  "]),
             *kq6["s2"],
             "",
             table1_shell,
