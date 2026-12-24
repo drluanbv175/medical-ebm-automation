@@ -1,0 +1,22 @@
+{
+ "ma": "TD-20261224-v2-89",
+ "phien_ban": 2,
+ "luc": "2026-12-24T00:30:56Z",
+ "ly_do": "Thiết kế quan sát đặc thù kể rõ dữ liệu thiếu theo biến (STROBE 14b), phát hiện khi giả lập cohort_ca_thuan_tap và cohort_sccs",
+ "tep": [
+  "tools/run_g7_auto.py",
+  "tests/test_bai_du_bao_nhu_phan_bien_20261224.py",
+  "config/dot_bien/bai-du-bao-nhu-phan-bien-20261224.json"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "f0aec57a84cbb52ba9eeab2526f2e003bc5c59cd"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}
