@@ -171,8 +171,9 @@ def ve_cot_ktc(dong, bien: str, dich: Path, muc: Optional[str] = None, cot_nhom:
                         for k in nhom_ds])
     if not trung_binh:
         ax.set_ylim(0, min(100, max(hi) * 1.25 + 5))
-        ax.set_ylabel(BC.xuong_dong(f"{nhan_bien or bien}: {nhan_muc}" if nhan_muc else f"{nhan_bien or bien} = {muc}",
-                                    48) + " (%)")
+        # biến 0/1 đã có nhãn: mức 1 chính là điều nhãn nói («Đạt kiểm soát huyết áp»), không in «= 1»
+        ten_muc = f": {nhan_muc}" if nhan_muc else "" if nhan_bien and muc == "1" else f" = {muc}"
+        ax.set_ylabel(BC.xuong_dong(f"{nhan_bien or bien}{ten_muc}", 48) + " (%)")
     else:
         ax.set_ylim(min(0, min(lo) * 1.1), max(hi) * 1.25)
         ax.set_ylabel(BC.xuong_dong(f"{nhan_bien or bien}" + (f" ({don_vi})" if don_vi else "")
@@ -451,12 +452,13 @@ def ve_tuong_quan(dong, cot: Sequence[str], dich: Path, phuong_phap: str = "pear
 
 
 def ve_thieu(dong, dich: Path, cot: Optional[Sequence[str]] = None, ngon_ngu: str = "vi",
-             so_to_hop: int = 12) -> Dict[str, Any]:
+             so_to_hop: int = 12, nhan: Optional[Dict[str, str]] = None) -> Dict[str, Any]:
+    """`nhan`: {tên cột: nhãn từ điển} cho nhãn trục; tệp số liệu cạnh hình vẫn ghi tên cột."""
     from collections import Counter  # noqa: PLC0415
 
     BC.kiem_ngon_ngu(ngon_ngu)
     plt = BC.plt_chuan()
-    cot = list(cot) if cot else list(dong[0])
+    cot = list(dict.fromkeys(cot)) if cot else list(dong[0])
     N = len(dong)
     pt = {c: 100 * sum(1 for r in dong if r[c] in THIEU) / N for c in cot}
     mau = Counter(tuple(r[c] in THIEU for c in cot) for r in dong)
@@ -482,7 +484,8 @@ def ve_thieu(dong, dich: Path, cot: Optional[Sequence[str]] = None, ngon_ngu: st
     axm.set_xlim(-0.5, len(cot) - 0.5)
     axm.set_ylim(len(to_hop) - 0.5, -0.5)
     axm.set_xticks(range(len(cot)))
-    axm.set_xticklabels(cot, rotation=60, ha="right", fontsize=7.5)
+    axm.set_xticklabels([BC.xuong_dong((nhan or {}).get(c) or c, 30) for c in cot], rotation=60, ha="right",
+                        rotation_mode="anchor", va="center", fontsize=7.5)
     axm.set_yticks([])
     for s in axm.spines.values():
         s.set_visible(False)

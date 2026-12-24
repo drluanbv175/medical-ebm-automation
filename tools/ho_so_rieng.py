@@ -117,7 +117,10 @@ def moi_truong_git(duong: Path) -> Optional[Dict[str, str]]:
 def giu_nguyen_byte(k: Path) -> None:
     """Kho riêng lưu tệp ĐÚNG TỪNG BYTE: `.gitattributes` của cây (`* text=auto eol=lf`) đổi CRLF thành LF khi `add`,
     nên bản trong kho khác tệp trên đĩa, `kiem` báo đổi mãi và `lay` trả về tệp khác bản gốc. `info/attributes` của
-    chính kho thắng `.gitattributes`."""
+    chính kho thắng `.gitattributes`. Bit thực thi không theo dõi (như kho công khai): OneDrive đặt bit đó cho tệp văn
+    bản mà nội dung không đổi, chốt neo xuyên cổng báo «đã sửa» oan (23/12/2026, một tệp .csv chặn cả lượt chụp)."""
+    if _git("--git-dir", str(k), "config", "--default", "true", "--get", "core.fileMode").strip() != b"false":
+        _git("--git-dir", str(k), "config", "core.fileMode", "false")
     p = k / "info" / "attributes"
     cu = p.read_text(encoding="utf-8") if p.is_file() else ""
     if DONG_NGUYEN_BYTE not in cu.splitlines():

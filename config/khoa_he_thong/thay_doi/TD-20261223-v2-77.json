@@ -1,0 +1,28 @@
+{
+ "ma": "TD-20261223-v2-77",
+ "phien_ban": 2,
+ "luc": "2026-12-23T16:05:47Z",
+ "ly_do": "Bài tổng quan ở G7: đếm nguồn hoặc nghiên cứu thay cho người, nhãn tóm tắt tiếng Việt, nêu đủ nhóm đồng hạng, cổng G7 coi nhãn chưa có thông tin là ô trống ở đề tài thật; kèm phép thử và đột biến",
+ "tep": [
+  ".claude/agents/viet-ban-thao.md",
+  "config/dot_bien/ban-thao-tong-quan-20261223.json",
+  "tests/test_ban_thao_tong_quan_20261223.py",
+  "tools/mo_hinh_ban_do.py",
+  "tools/ban_nop_g7.py",
+  "tools/run_g7_auto.py",
+  "tools/g7_quality_gate.py",
+  "tools/gia_lap_tron_vong.py",
+  "tools/gia_lap_bien_the_kho.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "51d3b489"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

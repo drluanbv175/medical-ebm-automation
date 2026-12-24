@@ -28,13 +28,13 @@ def _dong():
     return [{"ma_bang": f"PV{i:02d}", "chu_de": c} for i, c in enumerate(CHU_DE, 1)]
 
 
-def test_chu_de_trung_phep_dem_va_wilson_cua_g6(tmp_path):
+def test_chu_de_trung_phep_dem_cua_g6(tmp_path):
     kq = BB.ve_chu_de(_dong(), "chu_de", tmp_path / "cd")
     g6 = PT.dinh_tinh(_dong(), "chu_de")
     assert kq["n"] == g6["n_ban_go_bang"] == 20 and kq["so_chu_de"] == g6["so_chu_de"] == 4
     for h, g in zip(kq["chu_de"], g6["chu_de"]):
         assert h["chu_de"] == g["chu_de"] and h["n"] == g["n"]
-        assert abs(h["duoi"] - g["ci_95_wilson"][0]) < 1e-12 and abs(h["tren"] - g["ci_95_wilson"][1]) < 1e-12
+        assert "duoi" not in h  # 24/12/2026: mẫu chọn có chủ đích — hình không vẽ khoảng tin cậy
     j = json.loads((tmp_path / "cd.json").read_text(encoding="utf-8"))
     assert j["chu_de"][0]["chu_de"] == "Thời gian chờ" and "không thay phân tích chủ đề" in j["ghi_chu"]
     assert (tmp_path / "cd.png").is_file() and (tmp_path / "cd.pdf").is_file()
@@ -65,7 +65,7 @@ def test_g6_tu_sinh_hinh_chu_de_va_kiem_danh_muc_dinh_tinh(tmp_path):
     kq = HG.sinh("x", tmp_path, pt, None, "qualitative", nap=lambda s, c, loc: df.copy())
     h = [x for x in kq["hinh"] if x["id"] == "MT1"]
     assert [(x["loai"], x["trang_thai"]) for x in h] == [("chu-de", "DA_VE")]
-    assert h[0]["mo_ta"].startswith("Chủ đề trải nghiệm khám bệnh — Tần suất chủ đề")
+    assert h[0]["mo_ta"].startswith("Chủ đề trải nghiệm khám bệnh — Số bản gỡ băng mang từng chủ đề")
     assert kq["kiem_danh_muc"].get("thieu_bat_buoc") == [] and "ghi_chu" not in kq["kiem_danh_muc"]  # đã kiểm
 
 

@@ -1092,14 +1092,15 @@ def sec_sap(cps, meta) -> str:
         # (StudySpec Q02 liệt kê khi thiếu).
         _ds = meta.get("design_specific") if isinstance(meta.get("design_specific"), dict) else {}
         _qda_khai = analysis.get("software") if RS.is_present(analysis.get("software")) else _ds.get("qda_software")
+        _gp = meta.get("gate_params") if isinstance(meta.get("gate_params"), dict) else {}
+        _tc = (_gp.get("G1") if isinstance(_gp.get("G1"), dict) else {}).get("qualitative_approach")
         _qda = (_text(_qda_khai) if RS.is_present(_qda_khai)
                 else f"{TAG_BS} (vd NVivo/ATLAS.ti/MAXQDA hoặc mã tay theo codebook)")
         return (
             f"{S.de_cuong_heading('sap')}\n\n"
             f"**Phiên bản SAP (tự động từ G4):** {ver} — trạng thái: {status}.\n\n"
             "**Không áp dụng phân tích thống kê suy diễn (nghiên cứu ĐỊNH TÍNH):**\n"
-            "- Phân tích chính: mã hóa chủ đề (thematic/framework analysis) — mã "
-            "mở → mã trục → chủ đề, ≥ 2 người mã hóa độc lập (COREQ/SRQR).\n"
+            f"- Phân tích chính: {HH.phuong_phap_dinh_tinh(_tc)}.\n"
             "- Cỡ mẫu: xác định bằng BÃO HÒA DỮ LIỆU (data saturation), không "
             "tính bằng power/alpha (xem A4).\n"
             "- Độ tin cậy (thay ước lượng + KTC 95%): trustworthiness theo Lincoln "

@@ -1,0 +1,149 @@
+{
+  "ghi_chu": "24/12/2026 — đọc bài PLS-SEM, thử nghiệm theo cụm và kinh tế y tế như một phản biện: bảng phải có tên riêng và ở đúng phân tích, mô hình không hiệp biến không được gọi là đã hiệu chỉnh, bài theo cụm không in số giả định quan sát độc lập, số tiền phải có đơn vị và năm giá.",
+  "dot_bien": [
+    {
+      "ma": "TBN-CON",
+      "chot": "[Tên bảng bản nộp 24/12] bảng của phân nhóm lại lẫn vào phần chính",
+      "tep": "tools/ban_nop_g7.py",
+      "cu": "if not (khoi[-1] and MUC_PHU.match(khoi[-1][0]) and not d.rstrip().endswith(\":**\")):",
+      "moi": "if True:",
+      "test": "tests/test_ten_bang_ban_nop_20261224.py::test_tieu_de_con_o_lai_trong_phan_nhom_dang_mo"
+    },
+    {
+      "ma": "TBN-TEN",
+      "chot": "[Tên bảng bản nộp 24/12] bảng của phân tích phụ không mang tên phân tích",
+      "tep": "tools/ban_nop_g7.py",
+      "cu": "ten = f\"{pt} — {ten}\" if pt and pt not in ten else ten",
+      "moi": "ten = str(ten)",
+      "test": "tests/test_ten_bang_ban_nop_20261224.py::test_bang_cua_phan_tich_phu_mang_ten_phan_tich"
+    },
+    {
+      "ma": "TBN-KHEP",
+      "chot": "[Tên bảng bản nộp 24/12] tên phân tích phụ dính sang mục sau",
+      "tep": "tools/ban_nop_g7.py",
+      "cu": "            elif d.rstrip().endswith(\":**\"):\n                pt = \"\"",
+      "moi": "            elif d.rstrip().endswith(\":**\"):\n                pt = str(pt)",
+      "test": "tests/test_ten_bang_ban_nop_20261224.py::test_bang_cua_phan_tich_phu_mang_ten_phan_tich"
+    },
+    {
+      "ma": "TBN-CHAM",
+      "chot": "[Tên bảng bản nộp 24/12] tên bảng có dấu chấm thừa giữa câu",
+      "tep": "tools/ban_nop_g7.py",
+      "cu": "_LY_DO_SAU_TEN.sub(r\"\\1\", tieu_de).rstrip(\".\")",
+      "moi": "_LY_DO_SAU_TEN.sub(r\"\\1\", tieu_de)",
+      "test": "tests/test_ten_bang_ban_nop_20261224.py::test_bang_cua_phan_tich_phu_mang_ten_phan_tich"
+    },
+    {
+      "ma": "TBN-DUOI",
+      "chot": "[Tên bảng bản nộp 24/12] tên bảng độ nhạy còn cụm lặp của máy",
+      "tep": "tools/ban_nop_g7.py",
+      "cu": ".removeprefix(\"Ước lượng của phân tích độ nhạy này — \")",
+      "moi": ".strip()",
+      "test": "tests/test_ten_bang_ban_nop_20261224.py::test_bang_cua_phan_tich_phu_mang_ten_phan_tich"
+    },
+    {
+      "ma": "TBN-THO",
+      "chot": "[Tên bảng bản nộp 24/12] mô hình chỉ có biến nhóm bị gọi là đa biến",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "dt.get(\"covariates\") == []",
+      "moi": "dt.get(\"covariates\") == [\"?\"]",
+      "test": "tests/test_ten_bang_ban_nop_20261224.py::test_mo_hinh_chi_co_bien_nhom_khong_goi_la_da_hieu_chinh"
+    },
+    {
+      "ma": "TBN-GHEP",
+      "chot": "[Tên bảng bản nộp 24/12] mô hình có bộ ghép bị gọi là chưa hiệu chỉnh",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "and not dt.get(\"bo_ghep\") and not dt.get(\"bien_ghep\")",
+      "moi": "and not dt.get(\"bien_ghep\")",
+      "test": "tests/test_ten_bang_ban_nop_20261224.py::test_mo_hinh_chi_co_bien_nhom_khong_goi_la_da_hieu_chinh"
+    },
+    {
+      "ma": "TBN-COT",
+      "chot": "[Tên bảng bản nộp 24/12] cột của mô hình chưa hiệu chỉnh vẫn ghi hiệu chỉnh",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "cot = cot.removesuffix(\" hiệu chỉnh\")",
+      "moi": "cot = str(cot)",
+      "test": "tests/test_ten_bang_ban_nop_20261224.py::test_mo_hinh_chi_co_bien_nhom_khong_goi_la_da_hieu_chinh"
+    },
+    {
+      "ma": "TBN-MI",
+      "chot": "[Tên bảng bản nộp 24/12] bảng gán đa trị không hiệp biến vẫn ghi hiệu chỉnh",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "chua_hieu_chinh=_khong_hiep_bien_g6(tt))",
+      "moi": "chua_hieu_chinh=False)",
+      "test": "tests/test_ten_bang_ban_nop_20261224.py::test_gan_da_tri_khong_hiep_bien_cot_khong_ghi_hieu_chinh"
+    },
+    {
+      "ma": "TBN-DOC-LAP",
+      "chot": "[Tên bảng bản nộp 24/12] bài theo cụm lại in số giả định quan sát độc lập",
+      "tep": "tools/ban_nop_g7.py",
+      "cu": "if not (_DOC_LAP.search(d) and not d.startswith(\"[\")",
+      "moi": "if not (False",
+      "test": "tests/test_ten_bang_ban_nop_20261224.py::test_khoi_co_uoc_luong_cum_khong_in_so_gia_dinh_doc_lap"
+    },
+    {
+      "ma": "TBN-O-CHO",
+      "chot": "[Tên bảng bản nộp 24/12] ô chờ thống kê viên bị bỏ theo số độc lập",
+      "tep": "tools/ban_nop_g7.py",
+      "cu": "_DOC_LAP.search(d) and not d.startswith(\"[\")",
+      "moi": "_DOC_LAP.search(d)",
+      "test": "tests/test_ten_bang_ban_nop_20261224.py::test_o_cho_thong_ke_vien_o_lai_du_noi_ve_quan_sat_doc_lap"
+    },
+    {
+      "ma": "TBN-OR-CUM",
+      "chot": "[Tên bảng bản nộp 24/12] tỷ số chênh theo cụm đứng cạnh tỷ số nguy cơ",
+      "tep": "tools/ban_nop_g7.py",
+      "cu": "or rr_chinh and _OR_CUM.match(d))]",
+      "moi": "or False)]",
+      "test": "tests/test_ten_bang_ban_nop_20261224.py::test_khoi_co_uoc_luong_cum_khong_in_so_gia_dinh_doc_lap"
+    },
+    {
+      "ma": "TBN-GOI-TEN",
+      "chot": "[Tên bảng bản nộp 24/12] ước lượng theo cụm không gọi tên số đo",
+      "tep": "tools/ban_nop_g7.py",
+      "cu": "f\"{_TEN_UOC_LUONG_CUM[m[1]]}, sai số chuẩn theo cụm\", 1) if m else d",
+      "moi": "\"Hiệu chỉnh cụm\", 1) if m else d",
+      "test": "tests/test_ten_bang_ban_nop_20261224.py::test_khoi_co_uoc_luong_cum_khong_in_so_gia_dinh_doc_lap"
+    },
+    {
+      "ma": "TBN-VIET-TAT",
+      "chot": "[Tên bảng bản nộp 24/12] bảng PLS-SEM không chú giải chữ viết tắt",
+      "tep": "tools/pls_sem.py",
+      "cu": "L += [f\"Chữ viết tắt trong các bảng: {'; '.join(ten)}.\", \"\"]",
+      "moi": "L += [\"\"]",
+      "test": "tests/test_ten_bang_ban_nop_20261224.py::test_bang_pls_co_chu_giai_viet_tat_va_ten_rieng"
+    },
+    {
+      "ma": "TBN-TEN-PLS",
+      "chot": "[Tên bảng bản nộp 24/12] bảng hệ số đường dẫn PLS-SEM không có tên",
+      "tep": "tools/pls_sem.py",
+      "cu": "\"*Hệ số đường dẫn của mô hình cấu trúc*\"",
+      "moi": "\"\"",
+      "test": "tests/test_ten_bang_ban_nop_20261224.py::test_bang_pls_co_chu_giai_viet_tat_va_ten_rieng"
+    },
+    {
+      "ma": "TBN-TIEN",
+      "chot": "[Tên bảng bản nộp 24/12] số tiền trong bài không có đơn vị và năm giá",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "    if not tien:\n        return dong\n    ra = list(dong)",
+      "moi": "    if tien or not tien:\n        return dong\n    ra = list(dong)",
+      "test": "tests/test_ten_bang_ban_nop_20261224.py::test_so_tien_neu_don_vi_va_nam_gia"
+    },
+    {
+      "ma": "TBN-TIEN-TT",
+      "chot": "[Tên bảng bản nộp 24/12] tóm tắt kinh tế không nêu đơn vị tiền tệ",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "return _ghi_tien_te_g7([f\"**Economic evaluation:** {d}  \", \"\"], out_dir, study)",
+      "moi": "return [f\"**Economic evaluation:** {d}  \", \"\"]",
+      "test": "tests/test_ten_bang_ban_nop_20261224.py::test_so_tien_neu_don_vi_va_nam_gia"
+    },
+    {
+      "ma": "TBN-TIEN-CAN",
+      "chot": "[Tên bảng bản nộp 24/12] ô chưa khai đơn vị tiền tệ bị chép vào bài",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "return \"\" if \"[CẦN\" in gt.upper() else gt.strip()",
+      "moi": "return gt.strip()",
+      "test": "tests/test_ten_bang_ban_nop_20261224.py::test_so_tien_neu_don_vi_va_nam_gia"
+    }
+  ]
+}

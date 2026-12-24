@@ -459,4 +459,6 @@ def test_bang1_nhi_thuc_am_nhom_bo_ket_cuc_giu_thoi_gian(tmp_path, monkeypatch):
 def test_hang_so_bo_may_on_dinh():
     assert MNA.THETA_TRAN == 1e6 and MNA.BETA_PHAN_KY == 30.0 and _gan(MNA.Z975, 1.959963984540054, 1e-15)
     assert all(any(p in n for n in MNA.NGUON) for p in ("7501743", "17230434", "18591336"))
-    assert P.LOAI[L] == ("outcome", "nhom") and P.LOAI_TUY_CHON[L] == ("covariates", "thoi_gian_phoi_nhiem", "vars")
+    # 23/12/2026: thêm `hiep_bien_phan_loai` — hiệp biến từ ba mức phải khai để vào mô hình dưới dạng biến giả
+    assert P.LOAI[L] == ("outcome", "nhom")
+    assert set(P.LOAI_TUY_CHON[L]) == {"covariates", "thoi_gian_phoi_nhiem", "vars", "hiep_bien_phan_loai"}

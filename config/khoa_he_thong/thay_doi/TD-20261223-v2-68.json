@@ -1,0 +1,28 @@
+{
+ "ma": "TD-20261223-v2-68",
+ "phien_ban": 2,
+ "luc": "2026-12-23T13:28:40Z",
+ "ly_do": "Người mất theo dõi là thiếu dữ liệu và được gán khi đặc tả khai; gán đa trị không chạy được thì G6 không đạt (G6-AUTO-13)",
+ "tep": [
+  "tools/run_stats_analysis.py",
+  "tools/chay_sap_g6.py",
+  "tools/g6_quality_gate.py",
+  "tools/hop_dong_sap.py",
+  "tools/doi_chieu_bien_de_cuong.py",
+  "tools/gia_lap_tron_vong.py",
+  "docs/CHAY-SAP-G6.md",
+  "config/dot_bien/gan-da-tri-mat-theo-doi-20261223.json",
+  "tests/test_gan_da_tri_mat_theo_doi_20261223.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "85cabd060f0f6a39db9f4f9ee8f762c929de8ecf"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

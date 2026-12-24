@@ -1,0 +1,23 @@
+{
+ "ma": "TD-20261223-v2-84",
+ "phien_ban": 2,
+ "luc": "2026-12-23T22:42:52Z",
+ "ly_do": "PR 771: cột tên của biểu đồ rừng đo theo bề rộng chữ thật, máy không có Times New Roman không còn lấn khung; đột biến và phép thử đi kèm",
+ "tep": [
+  "tools/bieu_do_chung.py",
+  "tools/bieu_do_hoi_quy.py",
+  "tests/test_hinh_bai_bao_nhu_phan_bien_20261224.py",
+  "config/dot_bien/hinh-hon-hop-spss-20261224.json"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "567530502d809b9e2eab46ccef772969419b32a8"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

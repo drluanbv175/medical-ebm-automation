@@ -1,0 +1,189 @@
+{
+ "ghi_chu": "23/12/2026 — lỗi sai âm thầm ở bộ máy thiết kế đặc thù của G6: mã nhiều mức tính như số đo, kết cục mã 1/2, cộng tuyến; hình và kiểm chéo phải dùng cùng mô hình; kho riêng không theo dõi bit thực thi.",
+ "dot_bien": [
+  {
+   "ma": "HB-DANG-KY",
+   "chot": "[hiệp biến đặc thù 23/12] loại đặc thù có hiệp biến không nhận khai phân loại",
+   "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+   "cu": "for _loai in LOAI_CO_HIEP_BIEN:",
+   "moi": "for _loai in LOAI_CO_HIEP_BIEN[:1]:",
+   "test": "tests/test_hiep_bien_nhieu_muc_dac_thu_20261223.py::test_moi_loai_co_hiep_bien_deu_nhan_khai_phan_loai"
+  },
+  {
+   "ma": "HB-KHONG-PHAI-COT",
+   "chot": "[hiệp biến đặc thù 23/12] tham số phân loại bị đọc như tên một cột dữ liệu",
+   "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+   "cu": "\"covariates\", \"hiep_bien_phan_loai\", \"moc_cif\", \"uoc_luong\"",
+   "moi": "\"covariates\", \"moc_cif\", \"uoc_luong\"",
+   "test": "tests/test_hiep_bien_nhieu_muc_dac_thu_20261223.py::test_moi_loai_co_hiep_bien_deu_nhan_khai_phan_loai"
+  },
+  {
+   "ma": "HB-MA-01",
+   "chot": "[hiệp biến đặc thù 23/12] mã khác 0/1 không bị từ chối",
+   "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+   "cu": "    if la:\n        raise TuChoi(f\"{vai}",
+   "moi": "    if False:\n        raise TuChoi(f\"{vai}",
+   "test": "tests/test_hiep_bien_nhieu_muc_dac_thu_20261223.py::test_ma_01_nhan_so_va_chuoi_tu_choi_ma_khac"
+  },
+  {
+   "ma": "HB-DU-BAO-CONG-TUYEN",
+   "chot": "[hiệp biến đặc thù 23/12] mô hình dự báo cộng tuyến vẫn báo C-statistic",
+   "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+   "cu": "if np.linalg.matrix_rank(X) < X.shape[1]:  # 23/12",
+   "moi": "if False:  # 23/12",
+   "test": "tests/test_hiep_bien_nhieu_muc_dac_thu_20261223.py::test_du_bao_tu_choi_thay_vi_bao_so_hong"
+  },
+  {
+   "ma": "HB-DU-BAO-TACH",
+   "chot": "[hiệp biến đặc thù 23/12] mô hình dự báo không hội tụ vẫn báo số",
+   "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+   "cu": "    if not m.mle_retvals.get(\"converged\", True) or not np.isfinite(ci).all() or np.max(np.abs(X @ m.params)) > 30:",
+   "moi": "    if False:",
+   "test": "tests/test_hiep_bien_nhieu_muc_dac_thu_20261223.py::test_du_bao_mo_hinh_khop_xong_ma_hong_thi_tu_choi"
+  },
+  {
+   "ma": "HB-DU-BAO-MOT-GIA-TRI",
+   "chot": "[hiệp biến đặc thù 23/12] kết cục một giá trị vẫn khớp mô hình",
+   "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+   "cu": "if y.sum() in (0, len(y)):",
+   "moi": "if False:",
+   "test": "tests/test_hiep_bien_nhieu_muc_dac_thu_20261223.py::test_du_bao_tu_choi_thay_vi_bao_so_hong"
+  },
+  {
+   "ma": "HB-TINH-GOC",
+   "chot": "[hiệp biến đặc thù 23/12] mô hình nhận cột mã thay vì biến giả",
+   "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+   "cu": "kq = tinh(loai, hang_mh, ts_mh, nhan_nhom)",
+   "moi": "kq = tinh(loai, hang, ts, nhan_nhom)",
+   "test": "tests/test_hiep_bien_nhieu_muc_dac_thu_20261223.py::test_chay_mo_bien_gia_dung_nhu_tu_ma_hoa_tay[giai_thua-ts1-hiep_bien]"
+  },
+  {
+   "ma": "HB-KIEM-CHEO-GOC",
+   "chot": "[hiệp biến đặc thù 23/12] R/SPSS tính mô hình khác Python",
+   "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+   "cu": "kiem_cheo(loai, ts_mh, hang_mh, d,",
+   "moi": "kiem_cheo(loai, ts, hang, d,",
+   "test": "tests/test_hiep_bien_nhieu_muc_dac_thu_20261223.py::test_kiem_cheo_nhan_dung_du_lieu_va_ten_cua_mo_hinh"
+  },
+  {
+   "ma": "HB-TEN-COT",
+   "chot": "[hiệp biến đặc thù 23/12] tóm tắt ghi tên biến giả thay tên cột của SAP",
+   "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+   "cu": "        for k in (\"hiep_bien\", \"covariates\"):\n            if k in cot_kq:",
+   "moi": "        for k in (\"hiep_bien\", \"covariates\"):\n            if False:",
+   "test": "tests/test_hiep_bien_nhieu_muc_dac_thu_20261223.py::test_chay_mo_bien_gia_dung_nhu_tu_ma_hoa_tay[giai_thua-ts1-hiep_bien]"
+  },
+  {
+   "ma": "HB-CANH-BAO",
+   "chot": "[hiệp biến đặc thù 23/12] mã nhiều mức tính như số mà không nêu",
+   "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+   "cu": "if c in lua and c not in pl and len(muc) >= 3:",
+   "moi": "if False:",
+   "test": "tests/test_hiep_bien_nhieu_muc_dac_thu_20261223.py::test_khong_khai_thi_neu_ra_khong_doi_mo_hinh"
+  },
+  {
+   "ma": "HB-CANH-BAO-OAN",
+   "chot": "[hiệp biến đặc thù 23/12] biến đã khai phân loại vẫn bị cảnh báo",
+   "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+   "cu": "if c in lua and c not in pl and len(muc) >= 3:",
+   "moi": "if c in lua and len(muc) >= 3:",
+   "test": "tests/test_hiep_bien_nhieu_muc_dac_thu_20261223.py::test_chay_mo_bien_gia_dung_nhu_tu_ma_hoa_tay[giai_thua-ts1-hiep_bien]"
+  },
+  {
+   "ma": "HB-BAO-CAO",
+   "chot": "[hiệp biến đặc thù 23/12] báo cáo không nêu mã nhiều mức tính như số",
+   "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+   "cu": "if kq.get(\"hiep_bien_nhieu_muc_tinh_nhu_so\"):",
+   "moi": "if False:",
+   "test": "tests/test_hiep_bien_nhieu_muc_dac_thu_20261223.py::test_khong_khai_thi_neu_ra_khong_doi_mo_hinh"
+  },
+  {
+   "ma": "HB-BIEN-HANG",
+   "chot": "[hiệp biến đặc thù 23/12] biến hằng sau lọc không bị bỏ khỏi mô hình",
+   "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+   "cu": "    bo = hiep_bien_hang_sau_loc(hang, ts)\n",
+   "moi": "    bo = []\n",
+   "test": "tests/test_hiep_bien_nhieu_muc_dac_thu_20261223.py::test_mo_hiep_bien_bo_bien_hang_sau_loc_va_tu_choi_khai_ngoai"
+  },
+  {
+   "ma": "HB-NGOAI-HIEP-BIEN",
+   "chot": "[hiệp biến đặc thù 23/12] khai phân loại cho cột ngoài hiệp biến không bị từ chối",
+   "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+   "cu": "    if ngoai:\n        raise TuChoi(f\"hiep_bien",
+   "moi": "    if False:\n        raise TuChoi(f\"hiep_bien",
+   "test": "tests/test_hiep_bien_nhieu_muc_dac_thu_20261223.py::test_mo_hiep_bien_bo_bien_hang_sau_loc_va_tu_choi_khai_ngoai"
+  },
+  {
+   "ma": "HB-CLI-LOAI",
+   "chot": "[hiệp biến đặc thù 23/12] dòng lệnh nhận cờ phân loại cho loại không có hiệp biến",
+   "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+   "cu": "        if a.loai not in LOAI_CO_HIEP_BIEN:\n",
+   "moi": "        if False:\n",
+   "test": "tests/test_hiep_bien_nhieu_muc_dac_thu_20261223.py::test_dong_lenh_chuyen_tham_so_va_tu_choi_loai_khong_co_hiep_bien"
+  },
+  {
+   "ma": "HB-CLI-TS",
+   "chot": "[hiệp biến đặc thù 23/12] dòng lệnh nuốt cờ phân loại",
+   "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+   "cu": "        ts[\"hiep_bien_phan_loai\"] = [c.strip()",
+   "moi": "        _ = [c.strip()",
+   "test": "tests/test_hiep_bien_nhieu_muc_dac_thu_20261223.py::test_dong_lenh_chuyen_tham_so_va_tu_choi_loai_khong_co_hiep_bien"
+  },
+  {
+   "ma": "HB-DAC-TA",
+   "chot": "[hiệp biến đặc thù 23/12] đặc tả trong tóm tắt không mang bảng biến giả",
+   "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+   "cu": "**({\"hiep_bien_phan_loai\": bien_gia} if bien_gia else {})}",
+   "moi": "}",
+   "test": "tests/test_hiep_bien_nhieu_muc_dac_thu_20261223.py::test_chay_mo_bien_gia_dung_nhu_tu_ma_hoa_tay[giai_thua-ts1-hiep_bien]"
+  },
+  {
+   "ma": "HB-CTT-NHOM-CON",
+   "chot": "[hiệp biến đặc thù 23/12] ca–thuần tập nhóm con dùng N chung",
+   "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+   "cu": "        ts_mh = {**ts, \"covariates\": ts_mh[\"covariates\"]}\n",
+   "moi": "        pass\n",
+   "test": "tests/test_hiep_bien_nhieu_muc_dac_thu_20261223.py::test_nhom_con_ca_thuan_tap_mo_hinh_nhan_n_cua_nhom_con"
+  },
+  {
+   "ma": "HB-CHAN-DOAN-01",
+   "chot": "[hiệp biến đặc thù 23/12] chuẩn tham chiếu mã 1/2 làm AUC đảo chiều",
+   "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+   "cu": "y = ma_01([r[tham_chieu] for r in hang], tham_chieu, \"chẩn đoán — chuẩn tham chiếu\")",
+   "moi": "y = [int(r[tham_chieu]) for r in hang]",
+   "test": "tests/test_hiep_bien_nhieu_muc_dac_thu_20261223.py::test_chan_doan_chuan_tham_chieu_ma_1_2_bi_tu_choi"
+  },
+  {
+   "ma": "HB-HINH-BIEN-GIA",
+   "chot": "[hiệp biến đặc thù 23/12] hình dùng mô hình khác lượt G6",
+   "tep": "tools/hinh_g6.py",
+   "cu": "if dac_thu in PT.LOAI_CO_HIEP_BIEN and",
+   "moi": "if False and",
+   "test": "tests/test_hiep_bien_nhieu_muc_dac_thu_20261223.py::test_hinh_du_bao_dung_bien_gia_nhu_g6"
+  },
+  {
+   "ma": "HB-HINH-CHAN-DOAN",
+   "chot": "[hiệp biến đặc thù 23/12] hình ROC vẽ từ chuẩn tham chiếu mã 1/2",
+   "tep": "tools/hinh_g6.py",
+   "cu": "np.array(PT.ma_01(df[y_ten].tolist(), y_ten, \"chẩn đoán — chuẩn tham chiếu\"))",
+   "moi": "df[y_ten].astype(int).to_numpy()",
+   "test": "tests/test_hiep_bien_nhieu_muc_dac_thu_20261223.py::test_hinh_khong_ve_tu_ket_cuc_ma_1_2"
+  },
+  {
+   "ma": "HB-HINH-DU-BAO",
+   "chot": "[hiệp biến đặc thù 23/12] hình hiệu chuẩn vẽ từ kết cục mã 1/2",
+   "tep": "tools/hinh_g6.py",
+   "cu": "np.array(PT.ma_01(df[yt].tolist(), yt, \"dự báo — kết cục\"))",
+   "moi": "df[yt].astype(int).to_numpy()",
+   "test": "tests/test_hiep_bien_nhieu_muc_dac_thu_20261223.py::test_hinh_khong_ve_tu_ket_cuc_ma_1_2"
+  },
+  {
+   "ma": "HB-KHO-RIENG-BIT",
+   "chot": "[hiệp biến đặc thù 23/12] kho riêng theo dõi bit thực thi",
+   "tep": "tools/ho_so_rieng.py",
+   "cu": "_git(\"--git-dir\", str(k), \"config\", \"core.fileMode\", \"false\")",
+   "moi": "pass",
+   "test": "tests/test_ho_so_rieng_20261223.py::test_chup_khong_theo_doi_bit_thuc_thi"
+  }
+ ]
+}

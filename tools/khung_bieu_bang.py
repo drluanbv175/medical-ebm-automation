@@ -182,6 +182,9 @@ class NguCanh:
     # (`co_mau_bien_the.tinh`, cùng chỗ G6 `run_g6_auto.ap_mot_nhanh` đọc) để bảng quyết định của chương dự kiến kết
     # quả in đúng quy tắc dừng của thiết kế; None khi không phải biến thể này hoặc chưa khai p0.
     mot_nhanh: Optional[Dict[str, Any]] = None
+    # 23/12/2026: thử nghiệm ngẫu nhiên theo cụm song song (`bien_the_thiet_ke.ngau_nhien_theo_cum`) — đơn vị phân bổ là
+    # cụm, người tham gia được tuyển ở cụm
+    theo_cum: bool = False
 
 
 # ─────────────────────────────── nạp dữ kiện ───────────────────────────────
@@ -366,7 +369,8 @@ def nap_ngu_canh(out_dir: Path, study: str, thiet_ke: str = "", muc_tieu: Option
     return NguCanh(tk, list(muc_tieu or []), bien, list(ma_tran or []), pt, n, hoi_cuu, luong,
                    # 16/12/2026: khung bảng/sơ đồ theo BỘ MÁY — biến thể kế thừa (QI ← ITS) dùng khuôn gốc
                    tin_cay=tin_cay, nhan_to=nhan_to, pls=pls, bien_the=BTTK.bo_may(bt), ghep_cap=ghep,
-                   nguong_dong_thuan=nguong, mot_nhanh=mn)
+                   nguong_dong_thuan=nguong, mot_nhanh=mn,
+                   theo_cum=tk == "rct" and BTTK.ngau_nhien_theo_cum(meta))
 
 
 def _tham_so_mot_nhanh(khoi: Dict[str, Any]) -> Optional[Dict[str, Any]]:
@@ -736,6 +740,15 @@ def _so_do(nc: NguCanh) -> Khung:
         buoc, tach = [], []
         ten = ("Sơ đồ tuyển chọn, phân bổ, theo dõi và phân tích người tham gia theo bốn nhóm điều trị của thiết kế "
                "giai thừa 2 × 2 (theo CONSORT)")
+    elif tk == "rct" and nc.theo_cum:  # CONSORT mở rộng cho cụm 2012 (PMID 22951546) mục 13a: đếm cả cụm lẫn người
+        nhom = [c.split(" (n =")[0] for c in _cot_nhom(nc, _bien_nhom(nc), ("Nhóm can thiệp", "Nhóm chứng"))]
+        buoc = [("Cụm được đánh giá đủ điều kiện " + n, f"Cụm bị loại {n}\n– Không đủ tiêu chuẩn {n}\n– Từ chối {n}"),
+                ("Cụm được phân bổ ngẫu nhiên " + n, None)]
+        tach = [[f"Cụm thuộc nhóm {g} {n}\n– Người đủ tiêu chuẩn được tuyển {n}\n– Nhận can thiệp như phân bổ {n}",
+                 f"Theo dõi\n– Cụm rút khỏi nghiên cứu {n}\n– Người mất dấu {n}",
+                 f"Phân tích\n– Cụm {n}\n– Người {n}\n– Loại khỏi phân tích {n}"] for g in nhom[:2]]
+        ten = ("Sơ đồ phân bổ cụm và tuyển chọn, theo dõi, phân tích người tham gia (theo CONSORT mở rộng cho thử "
+               "nghiệm cụm)")
     elif tk == "rct":
         nhom = [c.split(" (n =")[0] for c in _cot_nhom(nc, _bien_nhom(nc), ("Nhóm can thiệp", "Nhóm chứng"))]
         buoc = [("Đánh giá tính đủ điều kiện " + n,

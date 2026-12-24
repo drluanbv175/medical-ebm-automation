@@ -244,6 +244,106 @@ def khop_khai_niem(yeu_to: str, khai_niem: str) -> bool:
     return chung / len(ta) >= 0.6 and chung / len(tb) >= 0.4
 
 
+#: 23/12/2026: PI khai ở G3 kết cục phụ nào dựa trên biến nào — {"ket_cuc", "bien": [...], "cach_phan_tich"} — hoặc vì
+#: sao đề tài này không phân tích — {"ket_cuc", "ly_do_khong_phan_tich"}. Dùng khi chữ của G1 không trùng khái niệm của
+#: ma trận (ICC, độ nhạy tại ngưỡng, mô hình trội… tính từ chính các biến đã có).
+KHOA_KHAI_KET_CUC_PHU = "ket_cuc_phu_khai"
+
+
+def _diem_ket_cuc_phu(ten: str, r: Mapping[str, str]) -> float:
+    """Mức khớp giữa một kết cục phụ G1 và một dòng ma trận: 3 khi G1 gọi đúng tên biến; 2 khi hai chữ khớp nhau
+    (`khop_khai_niem`); với dòng đã khai vai ket_cuc_phu, phần từ của khái niệm nằm trong câu mô tả (từ 0,6 trở lên —
+    G1 thường viết cả định nghĩa lẫn mẫu số nên câu dài hơn khái niệm nhiều lần); 0 khi không khớp."""
+    bien = str(r.get("bien") or "").strip()
+    if _trong(bien) or r.get("vai_tro") == "ket_cuc_chinh":
+        return 0.0
+    if re.search(rf"(?<![A-Za-z0-9_]){re.escape(bien)}(?![A-Za-z0-9_])", ten):
+        return 3.0
+    khai = str(r.get("khai_niem") or "")
+    if khop_khai_niem(ten, khai):
+        return 2.0
+    tb = set(_tu(khai))
+    phan = len(tb & set(_tu(ten))) / len(tb) if len(tb) >= 2 else 0.0
+    return phan if r.get("vai_tro") == "ket_cuc_phu" and phan >= 0.6 else 0.0
+
+
+def doi_chieu_ket_cuc_phu(dong: Sequence[Mapping[str, str]], meta: Mapping[str, Any]) -> List[Dict[str, Any]]:
+    """Mỗi kết cục phụ G1 đã chốt ⇒ {ten, bien: [(tên, kiểu)], cach, ly_do, la, trang_thai}.
+
+    trang_thai: «co_bien» (PI khai biến ở G3, hoặc ma trận có dòng khớp) · «khong_phan_tich» (PI khai lý do) ·
+    «chua_co». Lời khai của PI thắng việc ghép chữ; `la` là tên biến PI khai mà ma trận không có. Khi ghép chữ, mỗi dòng
+    vai ket_cuc_phu về đúng kết cục khớp NHẤT; kết cục còn trống mới nhận dòng vai khác cùng khái niệm (vd biến cố bất
+    lợi vai ton_hai)."""
+    import khung_de_tai as KD  # noqa: PLC0415 — import lười, tránh vòng import
+
+    ten_phu = KD.danh_sach(_gp(meta, "G1").get("secondary_outcomes"))
+    khai = {bo_dau(x.get("ket_cuc")).strip(): x for x in _gp(meta, "G3").get(KHOA_KHAI_KET_CUC_PHU) or []
+            if isinstance(x, Mapping)}
+    kieu = {str(r.get("bien") or "").strip(): str(r.get("kieu") or "") for r in dong if not _trong(r.get("bien"))}
+    ra: List[Dict[str, Any]] = []
+    for ten in ten_phu:
+        k = khai.get(bo_dau(ten).strip()) or {}
+        ly_do = "" if _trong(k.get("ly_do_khong_phan_tich")) else str(k["ly_do_khong_phan_tich"]).strip()
+        bien = [str(b).strip() for b in k.get("bien") or [] if str(b).strip()] if not ly_do else []
+        ra.append({"ten": ten, "bien": [(b, kieu[b]) for b in bien if b in kieu],
+                   "cach": "" if _trong(k.get("cach_phan_tich")) else str(k["cach_phan_tich"]).strip(),
+                   "ly_do": ly_do or None, "la": [b for b in bien if b not in kieu]})
+
+    def them(o: Dict[str, Any], r: Mapping[str, str]) -> None:
+        b = str(r["bien"]).strip()
+        if (b, kieu[b]) not in o["bien"]:
+            o["bien"].append((b, kieu[b]))
+
+    cho = [o for o in ra if not (o["bien"] or o["la"] or o["ly_do"])]
+    # biến của kết cục CHÍNH có thể xuất hiện lại ở vai khác (vd đơn vị hiệu quả của phân tích kinh tế): chỉ ghép khi G1
+    # gọi đúng tên biến, không ghép vì trùng vài chữ
+    chinh = {str(r.get("bien") or "").strip() for r in dong if r.get("vai_tro") == "ket_cuc_chinh"}
+    for r in dong:
+        diem = [_diem_ket_cuc_phu(o["ten"], r) for o in cho] if r.get("vai_tro") == "ket_cuc_phu" else []
+        if str(r.get("bien") or "").strip() in chinh:
+            diem = [d if d >= 3 else 0.0 for d in diem]
+        for o, d in zip(cho, diem):
+            if d and d == max(diem):
+                them(o, r)
+    for o in [x for x in cho if not x["bien"]]:
+        for r in dong:
+            if r.get("vai_tro") != "ket_cuc_phu" and _diem_ket_cuc_phu(o["ten"], r):
+                them(o, r)
+    for o in ra:
+        o["trang_thai"] = "khong_phan_tich" if o["ly_do"] else "co_bien" if o["bien"] and not o["la"] else "chua_co"
+    return ra
+
+
+def _mt15(dong: Sequence[Mapping[str, str]], meta: Mapping[str, Any], thiet_ke: str) -> List[Dict[str, str]]:
+    """MT-15 (23/12/2026): kết cục phụ G1 không có biến ở bộ biến số ⇒ dữ liệu không được thu, tới G6 không còn gì để
+    phân tích (đo 60 kịch bản giả lập: 48 kịch bản hứa kết cục phụ mà không cổng nào hỏi biến). LỖI khi đếm thấy thiếu
+    biến; đủ số biến mà chữ chưa khớp ⇒ chỉ cảnh báo, người đọc đối chiếu."""
+    if thiet_ke == "qualitative":
+        return []
+    dc = doi_chieu_ket_cuc_phu(dong, meta)
+    la = [f"«{x['ten'][:60]}» khai biến {', '.join(x['la'])}" for x in dc if x["la"]]
+    if la:
+        return [_van_de("MT-15", "loi", f"gate_params.G3.{KHOA_KHAI_KET_CUC_PHU}: ma trận không có biến đã khai — "
+                                        + "; ".join(la))]
+    thieu = [x["ten"] for x in dc if x["trang_thai"] == "chua_co"]
+    if not thieu:
+        return []
+    phu = {str(r.get("bien")) for r in dong if r.get("vai_tro") == "ket_cuc_phu" and not _trong(r.get("bien"))}
+    khac = sum(1 for x in dc if x["trang_thai"] == "khong_phan_tich"
+               or (x["bien"] and not phu & {b for b, _ in x["bien"]}))
+    ten = "; ".join(f"«{x[:90]}»" for x in thieu)
+    if len(phu) + khac >= len(dc):
+        return [_van_de("MT-15", "canh_bao", f"kết cục phụ G1 chưa ghép được bằng chữ với biến nào: {ten} — ma "
+                                             f"trận có {len(phu)} biến phụ ({', '.join(sorted(phu))}) cho {len(dc)} "
+                                             "kết cục phụ; "
+                                             f"đối chiếu, khai ở gate_params.G3.{KHOA_KHAI_KET_CUC_PHU} "
+                                             "hoặc gọi đúng tên biến ở SAP §2")]
+    return [_van_de("MT-15", "loi", f"kết cục phụ G1 chưa có biến nào trong ma trận: {ten} — thêm dòng "
+                                    "vai_tro=ket_cuc_phu cho từng kết cục, bỏ kết cục khỏi G1 nếu không đo, hoặc PI "
+                                    f"khai gate_params.G3.{KHOA_KHAI_KET_CUC_PHU} (biến và cách phân tích, hoặc lý do "
+                                    "không phân tích)")]
+
+
 # ───────────────────────────── bộ biến & kiểu ─────────────────────────────
 def doc_bo_bien(out_dir: Path) -> Tuple[Optional[Dict[str, Dict[str, str]]], Optional[str]]:
     dong, _, loi = _doc_csv(Path(out_dir) / TEP_BO_BIEN)
@@ -559,6 +659,8 @@ def kiem(out_dir: Path, study: str, *, meta: Optional[Mapping[str, Any]] = None,
         else:
             vd.append(_van_de("MT-06", "loi", f"dòng {i}: biến «{ten}» không có trong {TEP_BO_BIEN} lẫn "
                                               f"{TEP_PHAI_SINH}"))
+
+    vd += _mt15(dong, meta, thiet_ke)  # MT-15 — kết cục phụ G1 nào cũng có biến hoặc lý do không phân tích
 
     # MT-09 — biến dùng ở SAP được SAP nhắc (cảnh báo: SAP có thể gọi bằng nhãn)
     sap = _van_ban_sap(out_dir, study)

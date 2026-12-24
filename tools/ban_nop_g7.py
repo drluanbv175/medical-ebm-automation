@@ -1,0 +1,971 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""ban_nop_g7.py — BẢN SẠCH gửi tạp chí của bản thảo G7 và tệp Word đi kèm.
+
+Vì sao (23/12/2026, đọc sản phẩm giả lập như một phản biện của tạp chí): tệp Word `G7_A8_MANUSCRIPT_<mã>.docx` chỉ được
+dựng một lần lúc sinh khung, nên khi bản .md đã viết xong thì Word vẫn là bản nháp đầy ô [CẦN…] — đúng tệp người dùng mở
+để gửi tạp chí. Bản .md là bản TRUY NGUYÊN (mang tên tệp G6, mã phân tích, PMID để cổng đối chiếu từng số), không phải
+bản cho phản biện đọc.
+
+Công cụ này dựng bản sạch từ .md (KHÔNG sửa .md, KHÔNG đổi số liệu hay nội dung khoa học):
+- bỏ tên tệp máy, mã phân tích, mã cổng, tên biến máy; mã nhóm đổi thành tên nhóm của từ điển G5;
+- PMID trong thân đổi thành số tham khảo; danh mục đánh số theo thứ tự xuất hiện, tài liệu không được dẫn thì không in
+  (khuyến cáo ICMJE về tài liệu tham khảo) và được liệt kê để người viết biết;
+- nhãn tóm tắt và tiêu đề mục bằng tiếng Việt;
+- chi tiết phân nhóm, độ nhạy và hình phụ chuyển sang «Kết quả bổ sung»; phần chính giữ bảng tổng hợp của bản diễn giải
+  G6 (mỗi ước lượng một dòng, kèm khoảng tin cậy).
+Con số chỉ đổi cách trình bày khoảng («-0,31–-0,01» thành «-0,31 đến -0,01»); `so_mat` liệt kê số nào của bản .md không
+còn trong bản sạch để cổng G7 chặn.
+
+Dùng (chạy sau `go_khung_ban_thao_g7.py --ap-dung`, lệnh đó tự gọi):
+  python3 tools/ban_nop_g7.py --study <mã> [--ghi | --so-word]
+`--so-word` liệt kê chỗ người viết đã sửa thẳng trong tệp Word để đưa vào bản .md; `--ghi` không làm mất chỗ sửa đó: tệp
+Word có chữ khác lúc máy dựng được giữ lại dưới tên `.bak-<giờ>.docx`.
+Mã thoát: 0 Word khớp bản .md (hoặc vừa ghi) · 1 Word chưa khớp · 2 không thấy bản thảo.
+Cần bác sĩ kiểm chứng.
+"""
+from __future__ import annotations
+
+import argparse
+import difflib
+import hashlib
+import json
+import re
+import shutil
+import sys
+import tempfile
+import unicodedata
+import zipfile
+from datetime import datetime
+from decimal import ROUND_HALF_UP, Decimal
+from pathlib import Path
+from typing import Any, Dict, List, Mapping, Optional, Tuple
+
+for _s in (sys.stdout, sys.stderr):
+    try:
+        _s.reconfigure(encoding="utf-8")
+    except (AttributeError, ValueError):
+        pass
+
+TOOLS = Path(__file__).resolve().parent
+BASE = TOOLS.parent
+if str(TOOLS) not in sys.path:
+    sys.path.insert(0, str(TOOLS))
+
+NHAN_TOM_TAT = {
+    "Background": "Đặt vấn đề", "Objective": "Mục tiêu", "Design": "Thiết kế", "Setting": "Địa điểm và thời gian",
+    "Participants": "Đối tượng", "Intervention/Exposure": "Can thiệp/phơi nhiễm", "Outcomes": "Kết cục",
+    "Results": "Kết quả", "Conclusions": "Kết luận", "Registration": "Đăng ký", "Keywords": "Từ khoá",
+    "Eligibility criteria": "Tiêu chuẩn chọn", "Information sources": "Nguồn thông tin", "Funding": "Tài trợ",
+    "Synthesis methods": "Phương pháp tổng hợp", "Risk of bias": "Nguy cơ sai lệch", "Limitations": "Hạn chế",
+    "Included studies": "Nghiên cứu được đưa vào", "Allocation": "Phân bổ ngẫu nhiên", "Clusters": "Cụm",
+    "Crossover design": "Thiết kế bắt chéo", "Data source": "Nguồn dữ liệu", "Model development": "Xây dựng mô hình",
+    "Numbers analysed": "Số người được phân tích", "Economic evaluation": "Đánh giá kinh tế",
+    "Numbers randomised and analysed": "Số người được phân bổ và được phân tích",
+    "Budget impact": "Tác động ngân sách", "Phenomenon of interest": "Hiện tượng nghiên cứu",
+    "Index test": "Xét nghiệm đánh giá", "Predictors": "Yếu tố dự báo",
+}
+#: tổng quan đếm nguồn hoặc nghiên cứu, không đếm người tham gia (PRISMA 2020 mục 16; PRISMA-ScR mục 14)
+_TONG_QUAN = (
+    (re.compile(r"^\*\*Tuyển chọn người tham gia(?=:?\*\*)", re.M), "**Tuyển chọn {dv}"),
+    (re.compile(r"^Số người được phân tích(?=: )", re.M), "Số {dv} được phân tích"),
+    (re.compile(r"\bSơ đồ luồng người tham gia/nghiên cứu\b"), "Sơ đồ luồng chọn {dv}"),
+)
+#: tên mô hình của tóm tắt G6 → cách gọi trong bài báo
+TEN_MO_HINH = {
+    "logistic": "hồi quy logistic", "logistic_mi": "hồi quy logistic sau gán đa trị",
+    "poisson_robust_hc0": "hồi quy Poisson với sai số chuẩn vững",
+    "poisson_hc0_mi": "hồi quy Poisson với sai số chuẩn vững sau gán đa trị",
+    "poisson_cluster_mi": "hồi quy Poisson với sai số chuẩn vững theo cụm sau gán đa trị",
+    "linear": "hồi quy tuyến tính", "linear_mi": "hồi quy tuyến tính sau gán đa trị", "cox": "hồi quy Cox",
+    "poisson_robust_cluster": "hồi quy Poisson với sai số chuẩn vững theo cụm",
+    "logistic_dk": "hồi quy logistic có điều kiện", "logistic_dk_mi": "hồi quy logistic có điều kiện sau gán đa trị",
+    "ordinal_logit_po": "hồi quy logistic thứ tự (tỷ số chênh tỷ lệ)",
+    "partial_po": "hồi quy logistic thứ tự (tỷ số chênh tỷ lệ một phần)",
+    "linear_sensitivity": "hồi quy tuyến tính (phân tích độ nhạy)",
+    "firth_dk": "hồi quy logistic có điều kiện với phạt Firth",
+}
+_CHEP_TU = re.compile(r"^\*[^*]*\b[Cc]hép (?:nguyên văn )?từ (?:chỉ mục|tóm tắt|sổ)[^*]*\*\s*$")
+_DONG_MAY = re.compile(r"^\*(?:Số liệu đã vẽ:|Bảng 1 gồm đúng các biến nền G6|Bảng kiểm chấm lại tự động)|"
+                       r"^Định dạng theo hướng dẫn tác giả:|^Cần bác sĩ kiểm chứng\.?\s*$")
+_TIEU_DE_PT = re.compile(r"^\*\*`([A-Za-z0-9_]+)`\*\*(?: \(SAP §[^)]*\))? — (.+?) — `G6_[^`]+`(?:, n = ([\d.]+))?\s*$")
+#: 24/12/2026: dòng kiểm quy trình định tính mở bằng mã phân tích, không có tên tệp bảng ở cuối
+_TIEU_DE_ID = re.compile(r"^\*\*`[A-Za-z0-9_]+`\*\*(?: \(SAP §[^)]*\))? — ([^:`]+): ")
+#: số mục của bảng kiểm báo cáo trong tiêu đề chỉ giúp người soạn đối chiếu; bảng kiểm kèm bài đã có cột mục
+_MUC_CHUAN = re.compile(r" \((?:CONSORT|STROBE|STARD|TRIPOD|PRISMA|SRQR|COREQ|GRAMMS|CHEERS|RECORD|TREND)\b[^()]*\bmục "
+                        r"[^()]*\)(?=:?\*\*)")
+_MUC_DAM = re.compile(r"^(\*\*)§\d+[a-z]?\s+")
+_NGOAC_ANH = re.compile(r" \((?:Literature context|Mechanistic interpretation|Strengths|Limitations|Implications|Bias|"
+                        r"COI|Vancouver format|SAP)\)")
+_XOA = (
+    re.compile(r"\s*\(G\d+(?:, xem §\d+[a-z]?)?\)"),
+    re.compile(r"\s*\((?:xem )?§\d+[a-z]?\)"),
+    re.compile(r"\s*\(G6 tự sinh[^)]*\)"),
+    re.compile(r"\s*\(xem (?:thiết kế G1|Phụ lục[^)]*)\)"),
+    re.compile(r"\s*\(chi tiết xem [^)]*checkpoint\)"),
+    re.compile(r"\s*\(SAP(?: đã khoá)? §\d+[a-z]?(?:[^()]*)?\)"),
+)
+_PMID_NGOAC = re.compile(r"\s*\(\s*PMID:?\s*\d{6,9}(?:\s*[;,]\s*(?:PMID:?\s*)?\d{6,9})*\s*\)")
+_PMID_LE = re.compile(r"[,;]?\s*\bPMID:?\s*(\d{6,9})\b")
+_TLTK_DONG = re.compile(r"^\[(\d+)\]\s+(.*)$")
+_TRICH = re.compile(r"\[(\d+(?:\s*[,–-]\s*\d+)*)\]")
+_KHOANG_AM = re.compile(r"(-\d[\d.]*(?:,\d+)?)–(-?\d[\d.]*(?:,\d+)?)|(\d[\d.]*(?:,\d+)?)–(-\d[\d.]*(?:,\d+)?)")
+#: câu chỉ có ích cho người vận hành hệ, không phải nội dung khoa học của bài
+_CAU_NOI_BO = (
+    re.compile(r"\s*Công thức của mã thiết kế chuỗi [^.]*?— chỉ để đối chiếu, không dùng cho thiết kế này[.,]?"),
+    re.compile(r" qua công cụ phân tích của hệ thống"),
+    re.compile(r"\s*(?<=[.;]) ?Biến `[^`]+`;?(?=\s|$)"),
+    re.compile(r" \(nhãn từ từ điển G5\)"),
+    re.compile(r" — G6(?=\))"),
+    re.compile(r" \(bootstrap như G6\)"),
+    re.compile(r"; giá trị chép từ dữ liệu đã khoá qua G6, mã lựa chọn đổi sang nhãn từ điển G5"),
+    re.compile(r"; phiên bản thực chạy ghi trong tóm tắt G6"),
+    re.compile(r" \(số từ [^()]*, đã kiểm số học\)"),
+    re.compile(r" \| trạng thái do K18 chấm trên bản thảo"),
+    re.compile(r"(?<=đã báo cáo) theo K18"),
+    re.compile(r"(?<=\| )đạt trên bản thảo này(?= \|)"),
+    re.compile(r" \(biến và lý do chọn theo phần phân tích đa biến của SAP đã khoá\)"),
+    re.compile(r" cố định trong công cụ [\w/]+\.py"),
+    re.compile(r" \(bộ máy [a-z0-9_]+\)"),
+    re.compile(r" ở mục §\d+[a-z]?(?= của kế hoạch phân tích)"),
+    re.compile(r"(?<=định trước) ở §\d+[a-z]?"),
+    re.compile(r"(?<=phép kiểm \()G6; "),
+    re.compile(r"(?<=\(cỡ mẫu) G3(?= tính theo cụm\))"),
+    re.compile(r"(?<=cảnh báo số cụm) của G6"),
+)
+_SO = re.compile(r"\d[\d.]*(?:,\d+)?")
+MUC_PHU = re.compile(r"^\*\*(?:§\d+[a-z]?\s+)?(?:Phân nhóm tiền định|Phân tích nhạy cảm|Phân tích độ nhạy)")
+TIEU_DE_BO_SUNG = "## KẾT QUẢ BỔ SUNG"
+TIEU_DE_TLTK = "## TÀI LIỆU THAM KHẢO"
+#: số hình giữ ở phần chính: sơ đồ luồng và hình của phân tích chính
+SO_HINH_CHINH = 2
+
+
+def _viet_so_khoang(t: str) -> str:
+    return _KHOANG_AM.sub(lambda m: f"{m[1] or m[3]} đến {m[2] or m[4]}", t)
+
+
+def _la_chu_thich(bien: str, chu: str, nhan: Mapping[str, Any]) -> bool:
+    """«tuoi (tuổi)»: tên biến máy đi kèm lời giải nghĩa — chỉ giữ lời."""
+    khong_dau = unicodedata.normalize("NFD", chu.casefold().replace("đ", "d"))
+    khong_dau = "".join(c for c in khong_dau if c.isalnum() and not unicodedata.combining(c))
+    if bien not in nhan:
+        return False
+    # 24/12/2026: «lvef (Phân suất tống máu)» — lời giải nghĩa là phần đầu của nhãn từ điển
+    goc = str((nhan[bien] or {}).get("nhan") if isinstance(nhan[bien], dict) else nhan[bien] or "").casefold()
+    if len(chu.strip()) >= 4 and goc.startswith(chu.strip().casefold()):
+        return True
+    # «dtd (đái tháo đường)»: tên biến là chữ cái đầu của lời giải nghĩa
+    dau = "".join(t[:1] for t in re.split(r"[\s–-]+", chu.casefold().replace("đ", "d")) if t[:1].isalnum())
+    return khong_dau.startswith(bien.split("_")[0][:3]) or dau == bien.split("_")[0]
+
+
+def _bo_nhan_lap(d: str) -> str:
+    """«Huyết áp ban đầu, trung bình 2 lần đo (mmHg) (huyết áp ban đầu)» ⇒ bỏ lời giải nghĩa lặp lại đầu nhãn."""
+    def _thay(m: re.Match) -> str:
+        return m[1] if m[1].strip(" *").casefold().startswith(m[2].strip().casefold()) else m[0]
+
+    return re.sub(r"([^|:;.()]+(?:\([^()]*\))?) \(([^()]{4,})\)", _thay, d)
+
+
+def _doi_khoi_ten_may(d: str, nhan: Mapping[str, Any], nhom: Mapping[str, str]) -> str:
+    """Tên biến, mã nhóm, mã mô hình trong một dòng → chữ của người đọc."""
+    def _nhan(b: str) -> str:
+        goc, _, ma = b.partition("___")  # ô chọn nhiều của REDCap: <biến>___<mã>
+        v = nhan.get(goc)
+        ten = str((v or {}).get("nhan") if isinstance(v, dict) else v or "").strip()
+        chon = str(((v or {}).get("ma") or {}).get(ma) or "").strip() if ma and isinstance(v, dict) else ""
+        return f"{ten}: {chon}" if ten and chon else ten
+
+    def _nhan_thuong(b: str) -> str:
+        t = (_nhan(b) or b).split(" (")[0]
+        return t[:1].lower() + t[1:] if t[1:2].islower() else t
+
+    d = re.sub(r"^(- )`[A-Za-z0-9_]+` — ", r"\1", d)
+    d = re.sub(r"\s*\((?:G6|G5)(?:, `[^`]+`)+\)", "", d)
+    d = re.sub(r"\((?:G6|G5)(?:, `[^`]+`)+;\s*", "(", d)
+    d = re.sub(r"\s*— mô hình `([A-Za-z0-9_]+)`(, n = [\d.]+)?",
+               lambda m: f" — {TEN_MO_HINH.get(m[1], m[1].replace('_', ' '))}{m[2] or ''}", d)
+    if nhom:
+        d = re.sub(r"\((\S+) so với (\S+)\)",
+                   lambda m: f"({nhom[m[1]]} so với {nhom[m[2]]})" if m[1] in nhom and m[2] in nhom else m[0], d)
+        d = re.sub(r"\b([Nn])hóm `?([^\s`|():;,]+)`?(?=[\s(:;,|).]|$)",
+                   lambda m: (f"{m[1]}hóm {nhom[m[2]]}" if m[2] in nhom else m[0]), d)
+        d = re.sub(r"`([^`]+)`", lambda m: f"nhóm {nhom[m[1]]}" if m[1] in nhom else m[0], d)
+    d = re.sub(r"`([A-Za-z][A-Za-z0-9_]*)`", lambda m: _nhan(m[1]) or TEN_MO_HINH.get(m[1]) or m[1], d)
+    # lời giải nghĩa có thể mang ngoặc riêng: «gioi (Giới (biến ghép theo tần suất))» (24/12/2026, bài bệnh–chứng)
+    d = re.sub(r"\b([a-z][a-z0-9_]*) \(((?:[^()]|\([^()]*\))+)\)",
+               lambda m: m[2] if _la_chu_thich(m[1], m[2], nhan) else m[0], d)
+    d = re.sub(r"((?:yếu tố dự báo|phơi nhiễm|hiệp biến|kết cục) )([a-z][a-z0-9_]{2,})(?=:)",
+               lambda m: m[1] + (_nhan_thuong(m[2]) if _nhan(m[2]) else m[2]), d)
+    d = re.sub(r"((?:hiệp biến định trước|hiệp biến|biến định trước|định trước):? )"
+               r"((?:[^\s,;.()|]+, )*[^\s,;.()|]+)(?=[ .;,(]|$)",
+               lambda m: m[1] + ", ".join(_nhan_thuong(x) for x in m[2].split(", "))
+               if all(_nhan(x) for x in m[2].split(", ")) else m[0], d)
+    d = re.sub(r"\b[a-z0-9]+(?:_[a-z0-9]+)+\b(?!\.[a-z])", lambda m: _nhan(m[0]) or m[0], d) if "](" not in d else d
+    d = _bo_nhan_lap(d)
+    d = re.sub(r"`([^`]*)`", r"\1", d)  # còn trong dấu mã là chữ thường của bài, vd tên nhóm «Toàn bộ»
+    return d.replace("Nhóm phơi nhiễm Nhóm", "Nhóm").replace("nhóm Nhóm", "nhóm").replace("Nhóm Nhóm", "Nhóm")
+
+
+def _lam_sach_dong(d: str, nhan: Mapping[str, Any], nhom: Mapping[str, str]) -> Optional[str]:
+    """Một dòng của bản sạch; None = bỏ dòng chỉ dành cho máy đối chiếu."""
+    if _CHEP_TU.match(d) or _DONG_MAY.match(d):
+        return None
+    for mau in _CAU_NOI_BO:
+        d = mau.sub("", d)
+    m = _TIEU_DE_PT.match(d)
+    if m:
+        return f"**{_doi_khoi_ten_may(m[2], nhan, nhom)}**" + (f" (n = {m[3]})" if m[3] else "")
+    d = _TIEU_DE_ID.sub(r"**\1:** ", d)
+    if d.startswith("**") and _MUC_DAM.match(d):
+        d = _MUC_DAM.sub(r"\1", d)
+    if d.startswith(("**", "#", "*")):
+        d = _NGOAC_ANH.sub("", d)
+        d = re.sub(r"^(\*\*(?:Đặc điểm nền|Kết cục chính|Kết cục phụ)) — Bảng \d(?=:?\*\*)", r"\1", d)
+        d = _MUC_CHUAN.sub("", d)
+        d = re.sub(r"^(\*\*Tuyển chọn) — (?:\w[\w+ ]*flow diagram(?: \([^)]*\))?|Mô tả tuyển chọn tường thuật)"
+                   r"(?=:?\*\*)", r"\1 người tham gia", d)
+    t = re.match(r"^\*\*([A-Za-z/ ]+):\*\*", d)
+    if t and t[1] in NHAN_TOM_TAT:
+        d = f"**{NHAN_TOM_TAT[t[1]]}:**" + d[t.end():]
+    d = _doi_khoi_ten_may(d, nhan, nhom)
+    if d.startswith("*Nhóm (mã trong dữ liệu khoá):*"):
+        return None  # chú giải mã nhóm: bản sạch đã viết tên nhóm ở mọi chỗ
+    if re.match(r"^[²³⁴⁵⁶⁷⁸⁹]\s*(?:Không có|Không áp dụng)\b", d):
+        return None  # đơn vị thứ hai của tác giả mà người viết trả lời «Không có»
+    d = re.sub(r"^\*?Ghi chú của G6:\*?", "Ghi chú:", d)
+    # 23/12/2026 (bản nộp của thử nghiệm cụm): dòng mở đầu khối ước lượng theo cụm là câu của máy
+    d = re.sub(r" — G6 hiệu chỉnh cụm «(.+?)» \(SE sandwich theo cụm; ([\d.]+) cụm; n phân tích = ([\d.]+)\)",
+               r": sai số chuẩn vững theo cụm «\1», \2 cụm, n = \3", d)
+    d = re.sub(r"^G6 (?=loại [\d.]+ hàng thiếu mã cụm)", "Đã ", d)
+    for mau in _XOA:
+        d = mau.sub("", d)
+    d = re.sub(r"^Phân tích(?: \(G6\))?: N = ", "Số người được phân tích: ", d)
+    d = re.sub(r"^Cỡ mẫu kế hoạch(?: \(G3\))?: N = ", "Cỡ mẫu kế hoạch: ", d)
+    d = re.sub(r"^Số người theo nhóm(?: \(G6\))?:", "Số người theo nhóm:", d)
+    d = re.sub(r"\btheo SAP §\d+[a-z]?", "theo kế hoạch phân tích", d)
+    d = re.sub(r"\bSAP §\d+[a-z]?", "kế hoạch phân tích", d)
+    d = d.replace("ước tính theo G3", "ước tính ở bước tính cỡ mẫu").replace("(K18)", "").replace("K18: ", "")
+    d = re.sub(r"\btheo tính toán G3\b", "theo tính toán trước", d).replace("ở bảng G6", "ở bảng kết quả")
+    d = re.sub(r"(?<=Cỡ mẫu chốt trước khi thu thập dữ liệu) \(G3\)", "", d)
+    d = d.replace("| văn bản không có điều kiện: ", "| không có tình huống này: ")
+    d = re.sub(r"\bp = ([<>])\s*", r"p \1 ", d)
+    return _viet_so_khoang(d)
+
+
+#: 24/12/2026: mục cơ chế mà người viết trả lời «Không áp dụng» (bài dự báo, chẩn đoán) không in thành mục của bài báo
+_CO_CHE_BO = re.compile(r"^\*\*Giải thích cơ chế:?\*\*[ \t]*\n+Không áp dụng\b[^\n]*\n+", re.M)
+#: chữ của hệ và cụm tiếng Anh còn lọt vào câu văn → chữ của bài báo tiếng Việt
+_THUAT_NGU = (
+    (re.compile(r"\bbộ biến G\d+\b"), "bộ biến số"),
+    (re.compile(r" ở §\d+[a-z]?\b"), " trong kế hoạch phân tích"),
+    (re.compile(r"\b[Cc]omplete case (?:vs|so với) MI\b"), "phân tích ca đầy đủ so với gán đa trị"),
+    (re.compile(r"\bMultiple Imputation \(MI, ?m ?= ?(\d+), ?method ?= ?pmm\)"),
+     r"gán đa trị (multiple imputation, m = \1, ghép trung bình dự báo)"),
+    (re.compile(r"\bsai số chuẩn robust\b"), "sai số chuẩn vững"),
+    # 24/12/2026 (bài định tính): bốn tiêu chí Lincoln và Guba
+    (re.compile(r"\bCredibility(?=:)"), "tính đáng tin (credibility)"),
+    (re.compile(r"\bTransferability(?=:)"), "tính chuyển giao (transferability)"),
+    (re.compile(r"\bDependability(?=:)"), "tính nhất quán (dependability)"),
+    (re.compile(r"\bConfirmability(?=:)"), "tính xác nhận (confirmability)"),
+    (re.compile(r"(?:đã thực hiện|nhật ký kiểm lại với người tham gia(?: \(member checking\))?), "
+                r"([\d.]+)/\1 mục ghi đủ nội dung"), r"đã thực hiện, nhật ký có \1 mục"),
+    (re.compile(r"\bsai số robust\b"), "sai số chuẩn vững"),
+    (re.compile(r"\b95% ?CI\b"), "KTC 95%"),
+    (re.compile(r"\s*(?:[—–;,-]\s*máy tự tính(?=\))|\(máy tự tính\))"), ""),
+    (re.compile(r"(?<=chỉ thay biến) \(khai ở bộ biến số, trước khi xem dữ liệu\)"), ", định trước khi xem dữ liệu"),
+    (re.compile(r"\b(\d{4})-(\d{2})-(\d{2})\b"), r"\3/\2/\1"),
+    (re.compile(r"(?<![\d;:(/-])\b(20\d{2})-(0[1-9]|1[0-2])\b(?!-)"), lambda m: f"tháng {int(m[2])}/{m[1]}"),
+    (re.compile(r"\b(T|t)hử nghiệm Ngẫu nhiên Đối chứng\b"), r"\1hử nghiệm ngẫu nhiên có đối chứng"),
+    (re.compile(r"\b(N|n)ghiên cứu (Cắt ngang Mô tả|Đoàn hệ|Bệnh-Chứng|Độ chính xác Chẩn đoán|Định tính|"
+                r"Phát triển/Đánh giá Mô hình Tiên lượng)\b"), lambda m: f"{m[1]}ghiên cứu {m[2].lower()}"),
+    (re.compile(r"\b(T|t)ổng quan Hệ thống / Phân tích gộp\b"), r"\1ổng quan hệ thống và phân tích gộp"),
+)
+#: thử nghiệm và thuần tập có tỷ số nguy cơ là ước lượng chính: tỷ số chênh thô của bảng 2×2 không phải thước đo SAP
+#: chốt, đứng cạnh RR làm người đọc nhầm (RR thô đã có ở bảng riêng)
+_OR_THO = re.compile(r"^Ước lượng thô(?:[^:(]*)\([^)]*\): OR = ")
+_MD_THO = re.compile(r"^(Hiệu số trung bình thô([^:]*): MD = -?[\d.]+(?:,\d+)?)\s*$")
+_PHEP_KIEM = re.compile(r"^Ước lượng của phép kiểm \([^:]*ngược chiều MD thô ở trên\): (.*?)\s*$", re.I)
+_MD_KTC = re.compile(r"^MD\s*=\s*(-?[\d.]+(?:,\d+)?) \((?:95% ?CI|KTC 95%) (-?[\d.]+(?:,\d+)?)\s*(?:–|đến)\s*"
+                     r"(-?[\d.]+(?:,\d+)?)\)$")
+_TRUNG_VI = re.compile(r"^Median diff\s*=\s*(-?\d+(?:[.,]\d+)?)$")
+_TAC_HAI = re.compile(r"^\*\*(?:`[A-Za-z0-9_]+`\*\*(?: \(SAP §[^)]*\))? — )?Tác hại\b(?! theo nhóm)")
+_BO_TAC_HAI = re.compile(r"^(?:\||\*[^*]+\*\s*$|Ước lượng thô|p (?:[=<>]|chính xác)|Gán đa trị|"
+                         r"Mô hình (?:đa biến|chỉ có biến nhóm)\b)")
+#: khối tác hại có ước lượng theo cụm: chỉ giữ số người, hiệu số nguy cơ đã tính cụm và ô còn chờ người điền
+_TAC_HAI_CUM = re.compile(r"^Hiệu chỉnh cụm \((?:(?! so với ).)*\): RD = ")
+_GIU_TAC_HAI_CUM = re.compile(r"^(?:\s*$|Nhóm |\[|Các? cụm|Đã loại )")
+#: 24/12/2026: khối đã có ước lượng tính cấu trúc cụm thì số và p «giả định quan sát độc lập» chỉ là số đối chiếu của
+#: bản làm việc (khoảng tin cậy hẹp giả); bài báo in cả hai làm người đọc không biết tin số nào
+_UOC_LUONG_CUM = re.compile(r"^Hiệu chỉnh cụm \(.*?\): (OR|RD|MD) = ")
+_OR_CUM = re.compile(r"^Hiệu chỉnh cụm \(.*?\): OR = ")
+_DOC_LAP = re.compile(r"giả định quan sát độc lập", re.I)
+_TEN_UOC_LUONG_CUM = {"RD": "Hiệu số nguy cơ", "MD": "Hiệu số trung bình", "OR": "Tỷ số chênh"}
+
+
+def _thiet_ke(out_dir: Path) -> str:
+    try:
+        meta = json.loads((Path(out_dir) / "study_meta.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return ""
+    meta = meta if isinstance(meta, dict) else {}
+    g1 = (meta.get("gate_params") or {}).get("G1") or {}
+    return str(g1.get("design") or meta.get("design_code") or "")
+
+
+def _don_vi_tong_quan(out_dir: Path) -> str:
+    """Đơn vị đếm trong bản nộp của tổng quan: «nguồn bằng chứng» khi không gộp, «nghiên cứu» khi có gộp."""
+    import bien_the_thiet_ke as BTTK  # noqa: PLC0415
+
+    try:
+        meta = json.loads((Path(out_dir) / "study_meta.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return "nghiên cứu"
+    return "nguồn bằng chứng" if isinstance(meta, dict) and BTTK.khong_gop_dinh_luong(meta) else "nghiên cứu"
+
+
+def _chuan_thuat_ngu(van: str, thiet_ke: str, dv_tong_quan: str = "nghiên cứu") -> str:
+    """Chữ nội bộ, cụm tiếng Anh → chữ của bài báo; thiết kế đo nguy cơ tích luỹ thì mô hình Poisson vững cho tỷ số
+    nguy cơ (RR), không phải tỷ số tỷ lệ hiện mắc (PR). Danh mục tài liệu giữ nguyên chữ của nguồn."""
+    from dien_giai_ket_qua import THIET_KE_HIEU_SO_NGUY_CO  # noqa: PLC0415
+
+    dau = van.find(TIEU_DE_TLTK)
+    dau = len(van) if dau < 0 else dau
+    het = van.find("\n## ", dau + 5)
+    het = len(van) if het < 0 else het
+
+    def _doi(t: str) -> str:
+        for mau, thay in _THUAT_NGU:
+            t = mau.sub(thay, t)
+        for mau, thay in _TONG_QUAN if thiet_ke == "sr_ma" else ():
+            t = mau.sub(thay.format(dv=dv_tong_quan), t)
+        t = t.replace("Sơ đồ luồng người tham gia/nghiên cứu", "Sơ đồ luồng người tham gia")
+        if thiet_ke in THIET_KE_HIEU_SO_NGUY_CO:
+            t = re.sub(r"\bPR\b", "RR", re.sub(r"\b([Tt])ỷ số tỷ lệ hiện mắc(?: \(PR\))?", r"\1ỷ số nguy cơ (RR)", t))
+        return t
+
+    return _doi(van[:dau]) + van[dau:het] + _doi(van[het:])
+
+
+def _nhom_cua(out_dir: Path, nhan: Mapping[str, Any]) -> Dict[str, str]:
+    """{mã nhóm → tên nhóm viết thường} của phân tích chính (đặc tả G6 + từ điển G5)."""
+    try:
+        tom = json.loads((Path(out_dir) / "G6_analysis_summary.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    dt = tom.get("dac_ta_phan_tich") if isinstance(tom, dict) else None
+    dt = dt if isinstance(dt, dict) else {}
+    bien = next((str(dt[k]) for k in ("group", "nhom", "bien_nhom", "phoi_nhiem") if isinstance(dt.get(k), str)), "")
+    ma = (nhan.get(bien) or {}).get("ma") if isinstance(nhan.get(bien), dict) else None
+    ra: Dict[str, str] = {}
+    for k, v in (ma or {}).items():
+        ten = str(v).strip()
+        if ten:
+            ten = ten[:1].lower() + ten[1:] if ten[1:2].islower() else ten
+            ra[str(k)] = ra[f"{k}.0"] = ten
+    return ra
+
+
+def _danh_so_lai(van: str) -> Tuple[str, List[str]]:
+    """PMID trong thân → số tham khảo; đánh số lại theo thứ tự xuất hiện. Trả (văn bản, tài liệu không được dẫn)."""
+    dau = van.find(TIEU_DE_TLTK)
+    if dau < 0:
+        return van, []
+    het = van.find("\n## ", dau + 5)
+    het = len(van) if het < 0 else het
+    than, muc, sau = van[:dau], van[dau:het], van[het:]
+    dong = {}
+    pmid = {}
+    for x in muc.splitlines():
+        m = _TLTK_DONG.match(x.strip())
+        if m:
+            dong[int(m[1])] = m[2]
+            p = re.search(r"PMID:?\s*(\d{6,9})", m[2])
+            if p:
+                pmid[p[1]] = int(m[1])
+    if not dong:
+        return van, []
+
+    def _ngoac(m: "re.Match[str]") -> str:
+        so = [pmid.get(x) for x in re.findall(r"\d{6,9}", m[0])]
+        return " " + "".join(f"[{x}]" for x in so) if so and all(so) else m[0]
+
+    def _le(m: "re.Match[str]") -> str:
+        return f" [{pmid[m[1]]}]" if m[1] in pmid else m[0]
+
+    def _doi_pmid(t: str) -> str:
+        t = re.sub(r"(\[\d+\]) \(PMID:?\s*\d{6,9}, năm (\d{4})\)", r"\1 (\2)", t)
+        return re.sub(r"(\[\d+\])(?:\s*\1)+", r"\1", _PMID_LE.sub(_le, _PMID_NGOAC.sub(_ngoac, t)))
+
+    than, sau = _doi_pmid(than), _doi_pmid(sau)
+    thu_tu: List[int] = []
+
+    def _tach(chu: str) -> List[int]:
+        ra: List[int] = []
+        for ph in re.split(r"\s*,\s*", chu):
+            k = re.split(r"\s*[–-]\s*", ph)
+            ra += list(range(int(k[0]), int(k[-1]) + 1)) if len(k) > 1 and int(k[-1]) - int(k[0]) < 50 else [int(k[0])]
+        return ra
+
+    import cap_trich_dan as CTD  # noqa: PLC0415
+
+    for m in CTD.tim_dau_trich(_TRICH, than + sau):
+        for n in _tach(m[1]):
+            if n in dong and n not in thu_tu:
+                thu_tu.append(n)
+    if not thu_tu:
+        return van, []
+    moi = {n: i for i, n in enumerate(thu_tu, 1)}
+
+    def _so(m: "re.Match[str]") -> str:
+        if CTD.la_khoang_so(m.string[:m.start()], m[1]):   # trung vị [tứ phân vị] trong bảng, không phải trích dẫn
+            return m[0]
+        ds = _tach(m[1])
+        return "".join(f"[{moi[n]}]" for n in ds) if all(n in moi for n in ds) else m[0]
+
+    than, sau = _TRICH.sub(_so, than), _TRICH.sub(_so, sau)
+    ds = "\n".join(f"[{moi[n]}] {dong[n]}" for n in thu_tu)
+    bo = [f"[{n}] {dong[n][:90]}" for n in dong if n not in moi]
+    return than + f"{TIEU_DE_TLTK}\n\n{ds}\n" + sau, bo
+
+
+def _bang_dien_giai(out_dir: Path, study: str) -> List[str]:
+    """Bảng tổng hợp ước lượng (bảng đầu của `G6_DIEN_GIAI`), bỏ cột nguồn tệp; không có ⇒ []."""
+    try:
+        van = (Path(out_dir) / f"G6_DIEN_GIAI_{study}.md").read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError):
+        return []
+    khoi: List[str] = []
+    for d in van.splitlines():
+        if d.startswith("|"):
+            khoi.append(d)
+        elif khoi:
+            break
+    if len(khoi) < 3:
+        return []
+    cot = [c.strip().casefold() for c in khoi[0].strip().strip("|").split("|")]
+    if not any("khoảng tin cậy" in c or "ktc" in c or "ci" in c for c in cot):
+        return []
+    giu = [i for i, c in enumerate(cot) if not c.startswith("nguồn")]
+
+    def _o(d: str) -> List[str]:
+        o = [c.strip() for c in d.strip().strip("|").split("|")]
+        return [o[i] if i < len(o) else "" for i in giu]
+
+    return [f"| {' | '.join(_o(khoi[0]))} |", "|" + "---|" * len(giu)] + [f"| {' | '.join(_o(d))} |" for d in khoi[2:]]
+
+
+#: lý do dài sau tên «Định nghĩa thay thế: «A» thay «B»» — giữ ở dòng tiêu đề của phân tích, bỏ ở tên bảng và tên hình
+_LY_DO_SAU_TEN = re.compile(r"(Định nghĩa thay thế: «[^»]*» thay «[^»]*»)( — .+)")
+_P_TRONG_CAU = re.compile(r"(?<!\w)(p = )(\d,\d{4,})(?![\d%])")
+
+
+def _p_ba_so(o: str) -> str:
+    """Giá trị p của bản nộp: ba chữ số lẻ, dưới 0,001 ghi «< 0,001». Làm tròn mà chạm đúng mốc 0,05 thì giữ nguyên, vì
+    người đọc không còn biết p nằm phía nào của ngưỡng."""
+    t = o.strip()
+    if re.fullmatch(r"< 0,000\d*", t):
+        return "< 0,001"
+    if not re.fullmatch(r"[01],\d+", t):
+        return o
+    v = Decimal(t.replace(",", "."))
+    if v < Decimal("0.001"):
+        return "< 0,001"
+    tron = v.quantize(Decimal("0.001"), rounding=ROUND_HALF_UP)
+    return t if v != tron == Decimal("0.05") else str(tron).replace(".", ",")
+
+
+def _p_cua_ban_nop(dong: List[str]) -> List[str]:
+    """Cột p của mọi bảng và «p = …» trong câu cùng một cách viết (24/12/2026: một bảng từng có «0,0068», «0,73»,
+    «< 0,0001» cạnh nhau). Chữ «p = 0,50» của phần Cỡ mẫu là tỷ lệ, không phải giá trị p: câu văn chỉ rút số dài hơn ba
+    chữ số lẻ, không thêm số 0."""
+    ra: List[str] = []
+    cot: List[int] = []
+    for i, d in enumerate(dong):
+        if d.startswith("|"):
+            o = d.strip().strip("|").split("|")
+            if not (i and dong[i - 1].startswith("|")):
+                cot = [j for j, x in enumerate(o) if re.match(r"^\s*(?:p|giá trị p)(?:\s*/|\s*$|\s*\()", x, re.I)]
+            elif cot and not re.fullmatch(r"[|\s:-]+", d):
+                o = [f" {_p_ba_so(x)} ".replace("  ", " ") if j in cot else x for j, x in enumerate(o)]
+                d = f"|{'|'.join(o)}|"
+        else:
+            d = _P_TRONG_CAU.sub(lambda m: ("p " if _p_ba_so(m[2]).startswith("<") else m[1]) + _p_ba_so(m[2]), d)
+        ra.append(d)
+    return ra
+
+
+def _ten_hinh_gon(dong: List[str]) -> List[str]:
+    """Tên hình không chép lại lý do của định nghĩa thay thế. Lý do lấy đúng nguyên văn từ dòng tiêu đề của phân tích,
+    nên phần tên riêng của hình phía sau («— Đường cong ROC…») còn nguyên, kể cả khi lý do có gạch ngang."""
+    ly = [m[2] for d in dong for m in [_LY_DO_SAU_TEN.match(d.split("** (n =")[0].lstrip("*"))]
+          if m and d.startswith("**") and "** (n =" in d]
+    ra: List[str] = []
+    for d in dong:
+        if d.startswith(("![Hình", "**Hình")):
+            for x in ly:
+                d = d.replace(x, "", 1)
+        ra.append(d)
+    return ra
+
+
+def _bo_so_nguoi_lap(dong: List[str]) -> List[str]:
+    """«Số người theo nhóm: …» đứng ngay trên bảng mà tiêu đề cột đã ghi (N = …) của từng nhóm ⇒ bỏ."""
+    ra: List[str] = []
+    for i, d in enumerate(dong):
+        if d.startswith("Số người theo nhóm:"):
+            sau = next((x for x in dong[i + 1:] if x.strip()), "")
+            if sau.startswith("|") and len(re.findall(r"\(N ?= ?[\d.]+\)", sau)) >= 2:
+                continue
+        ra.append(d)
+    return ra
+
+
+_DAU_MOT_NHOM = re.compile(r"^\| Biến \| Nhóm `?([^`|]+?)`? \(N=([\d.]+)\) \| p / kiểm định \|\s*$")
+
+
+def _bang_mot_nhom(dong: List[str]) -> List[str]:
+    """Bảng đặc điểm nền chỉ có một nhóm: không có gì để so sánh nên bỏ cột p toàn «—» và dòng «Số người theo nhóm»
+    (24/12/2026). Cột còn một ô khác «—» thì giữ nguyên bảng."""
+    i = next((j for j, d in enumerate(dong) if _DAU_MOT_NHOM.match(d)), None)
+    if i is None:
+        return dong
+    het = next((j for j in range(i, len(dong)) if not dong[j].startswith("|")), len(dong))
+    than = [[o.strip() for o in d.strip().strip("|").split("|")] for d in dong[i + 2:het]]
+    if any(len(o) != 3 or o[2] != "—" for o in than):
+        return dong
+    m = _DAU_MOT_NHOM.match(dong[i])
+    dau = [d for d in dong[:i] if not re.match(r"^Số người theo nhóm[^|\n]*$", d)]
+    return [*dau, f"| Biến | {m[1]} (N = {m[2]}) |", "|---|---|", *(f"| {o[0]} | {o[1]} |" for o in than), *dong[het:]]
+
+
+def _tach_phan(van: str) -> List[Tuple[str, List[str]]]:
+    """[(tiêu đề «## …», các dòng)] — phần đầu trước «##» mang tiêu đề ''."""
+    ra: List[Tuple[str, List[str]]] = [("", [])]
+    for d in van.splitlines():
+        if d.startswith("## "):
+            ra.append((d, []))
+        else:
+            ra[-1][1].append(d)
+    return ra
+
+
+#: 24/12/2026: bài định tính không có ước lượng, khoảng tin cậy hay phép so sánh nào để đặt cạnh nhau
+_DINH_TINH_PHU = ["**So sánh mô tả giữa các nhóm người tham gia:**  ",
+                  "Số bản gỡ băng mang từng chủ đề theo nhóm người tham gia trình bày ở phần Kết quả bổ sung, chỉ để "
+                  "mô tả sự đa dạng của mẫu.  ", ""]
+
+
+def _rut_ket_qua(dong: List[str], bang: List[str], dinh_tinh: bool = False) -> Tuple[List[str], List[str]]:
+    """(phần Kết quả gọn, phần chuyển sang Kết quả bổ sung): chi tiết phân nhóm và độ nhạy, hình từ thứ ba."""
+    chinh: List[str] = []
+    phu: List[str] = []
+    khoi: List[List[str]] = [[]]
+    for d in dong:
+        if d.startswith("**") and re.match(r"^\*\*[^*`]+:?\*\*\s*$", d) and not d.startswith("**Hình"):
+            # 23/12/2026 (bài PLS-SEM): tiêu đề con không có dấu hai chấm («Mô hình đo lường…») thuộc phân nhóm đang mở;
+            # tách ra thì bảng của nhóm nam nằm lẫn trong phần chính mà không có tên nhóm
+            if not (khoi[-1] and MUC_PHU.match(khoi[-1][0]) and not d.rstrip().endswith(":**")):
+                khoi.append([])
+        khoi[-1].append(d)
+    da_bang = False
+    for k in khoi:
+        if (bang or dinh_tinh) and k and MUC_PHU.match(k[0]):
+            import run_g7_auto as G7  # noqa: PLC0415 — mô-đun lớn, chỉ nạp khi cần
+
+            # 24/12/2026: độ nhạy khác phía với phân tích chính phải ở phần chính, không nằm riêng ở phần bổ sung
+            dc = [d for d in k if d.startswith(G7.DAU_DOI_CHIEU_DO_NHAY)]
+            phu += [d for d in k if d not in dc]
+            if not da_bang:
+                chinh += _DINH_TINH_PHU if dinh_tinh else [
+                          "**Phân nhóm và phân tích độ nhạy định trước:**  ",
+                          "Bảng chi tiết của từng phân tích ở phần Kết quả bổ sung; ước lượng phân nhóm chỉ mang tính "
+                          "thăm dò.  ", "",
+                          "*Ước lượng của kết cục chính đặt cạnh các ước lượng định trước khác*  ", "", *bang, ""]
+                da_bang = True
+            chinh += [*dc, ""] if dc else []
+            continue
+        if k and any(x.startswith("![") for x in k):
+            vi_tri = [i for i, x in enumerate(k) if x.startswith("![")]
+            hinh = [k[i:j] for i, j in zip(vi_tri, vi_tri[1:] + [len(k)])]
+            duoi: List[str] = []
+            for i, x in enumerate(hinh[-1]):  # đoạn chữ sau hình cuối không thuộc hình
+                if i > 1 and x.strip() and not x.startswith(("**Hình", "*")):
+                    duoi, hinh[-1] = hinh[-1][i:], hinh[-1][:i]
+                    break
+            uu_tien = sorted(range(len(hinh)), key=lambda i: (0 if "luồng" in hinh[i][0].casefold() else 1, i))
+            giu = set(uu_tien[:SO_HINH_CHINH])
+            chinh += k[:vi_tri[0]] + [x for i, h in enumerate(hinh) if i in giu for x in h] + duoi
+            phu += [x for i, h in enumerate(hinh) if i not in giu for x in h]
+            continue
+        chinh += k
+    return chinh, phu
+
+
+def _danh_so_hinh(van: str) -> str:
+    """Hình đánh số lại theo thứ tự xuất hiện (sơ đồ luồng đứng đầu, hình phụ ở Kết quả bổ sung)."""
+    thu_tu: Dict[str, int] = {}
+    for m in re.finditer(r"^!\[Hình (\d+)\.", van, re.M):
+        thu_tu.setdefault(m[1], len(thu_tu) + 1)
+    return re.sub(r"\bHình (\d+)(?=[.\s,;:)])", lambda m: f"Hình {thu_tu.get(m[1], m[1])}", van) if thu_tu else van
+
+
+def _danh_so_bang(dong: List[str]) -> List[str]:
+    """Mỗi bảng của phần Kết quả có số và tên («Bảng 2. …»), phần Kết quả bổ sung đánh «Bảng S1. …». Tên lấy từ dòng
+    nghiêng ngay trên bảng, không có thì từ tiêu đề đậm gần nhất. Bảng của phân nhóm, độ nhạy, kết cục phụ mang thêm tên
+    phân tích, vì người đọc mở bảng mà không có đoạn văn đi kèm."""
+    ra: List[str] = []
+    dem, tien_to, bat, tieu_de, trong_bang, pt = 0, "", False, "", False, ""
+    for d in dong:
+        if d.startswith("## "):
+            bat = "KẾT QUẢ" in d
+            dem, tien_to, pt = 0, "S" if d.startswith(TIEU_DE_BO_SUNG) else "", ""
+        la_bang = d.startswith("|")
+        if d.startswith("**"):
+            tieu_de = re.sub(r"\*|:\s*$", "", d.split("** (n =")[0]).strip().rstrip(":").split(" — _")[0]
+            if "** (n =" in d:
+                pt = tieu_de = _LY_DO_SAU_TEN.sub(r"\1", tieu_de).rstrip(".")
+            elif d.rstrip().endswith(":**"):
+                pt = ""
+        if bat and re.match(r"^\*Bảng 1\.", d):
+            dem = 1
+            tieu_de = "\0"  # Bảng 1 đã có tên; bảng kế tiếp là chính nó
+        if bat and la_bang and not trong_bang:
+            j = next((i for i in range(len(ra) - 1, -1, -1) if ra[i].strip()), None)
+            if tieu_de == "\0":
+                tieu_de = ""
+            else:
+                dem += 1
+                m = re.match(r"^\*([^*].*?):?\*\s*$", ra[j]) if j is not None else None
+                ten = (m[1] if m else tieu_de or "Kết quả").removeprefix("Ước lượng của phân tích độ nhạy này — ")
+                ten = f"{pt} — {ten}" if pt and pt not in ten else ten
+                if m:
+                    ra[j] = f"*Bảng {tien_to}{dem}. {ten[:1].upper() + ten[1:]}*  "
+                else:
+                    ra += [f"*Bảng {tien_to}{dem}. {ten}*  ", ""]
+        trong_bang = la_bang
+        ra.append(d)
+    return ra
+
+
+def ban_sach(van: str, out_dir: Path, study: str) -> Tuple[str, List[str]]:
+    """(bản sạch gửi tạp chí dạng Markdown, tài liệu trong danh mục mà thân bài không dẫn)."""
+    import run_g7_auto as G7  # noqa: PLC0415
+
+    nhan = G7.nhan_bien_g7(Path(out_dir), study)
+    nhom = _nhom_cua(Path(out_dir), nhan)
+    bang = [x for d in _bang_dien_giai(Path(out_dir), study) for x in [_lam_sach_dong(d, nhan, nhom)] if x is not None]
+    ra: List[str] = []
+    bo_sung: List[str] = []
+    try:
+        tom = json.loads((Path(out_dir) / "G6_analysis_summary.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        tom = {}
+    rr_chinh = bool(isinstance(tom, dict) and (tom.get("poisson_pr") or {}).get("results"))
+    phan = _tach_phan(van)
+    tieu_de = next((next((x.strip() for x in ds if x.strip() and x.strip() != "---"), "") for h, ds in phan
+                    if h.startswith("## TIÊU ĐỀ")), "")
+    co_tieu_de = bool(tieu_de)
+    if co_tieu_de:
+        ra += [f"# {tieu_de}", ""]
+    for h, ds in phan:
+        if (h == "" and co_tieu_de) or h.startswith("## TIÊU ĐỀ"):
+            continue
+        if h.startswith("## III."):
+            ds, phu = _rut_ket_qua(_bang_mot_nhom(ds), bang, _thiet_ke(Path(out_dir)) == "qualitative")
+            bo_sung += phu
+        ho = [x for d in ds for x in [_lam_sach_dong(d, nhan, nhom)] if x is not None]
+        if h:
+            ra.append(_lam_sach_dong(h, nhan, nhom) or h)
+        ra += _gon_so_sanh_tho(ho, rr_chinh) if h.startswith("## III.") else ho
+    if any(x.strip() for x in bo_sung):
+        them = _gon_so_sanh_tho([x for d in bo_sung for x in [_lam_sach_dong(d, nhan, nhom)] if x is not None],
+                                rr_chinh)
+        vi = next((i for i, d in enumerate(ra) if d.startswith("## PHỤ LỤC")), len(ra))
+        ra[vi:vi] = [TIEU_DE_BO_SUNG, "", *them, "", "---", ""]
+    ra = _ten_hinh_gon(_bo_so_nguoi_lap(_p_cua_ban_nop(ra)))
+    moi, thua = _danh_so_lai("\n".join(_danh_so_bang(ra)))
+    moi = _danh_so_hinh(moi)
+    if G7.mat_na_g7(Path(out_dir), study)["quy_tac"]["trang_thai"] == G7.CON.CO:
+        moi, _ = G7.che_o_nho_g7(moi, Path(out_dir), study)  # bảng của bản diễn giải G6 chưa qua quy tắc ô nhỏ
+    moi = _chuan_thuat_ngu(re.sub(r"[ \t]+([.,;:)])", r"\1", moi), _thiet_ke(Path(out_dir)),
+                           _don_vi_tong_quan(Path(out_dir)))
+    return re.sub(r"\n{3,}", "\n\n", _CO_CHE_BO.sub("", _gop_trich_dan(moi))).strip() + "\n", thua
+
+
+def _dao(x: str) -> str:
+    """Đổi dấu một số đã in («9,420» ⇒ «-9,420»)."""
+    x = x.strip()
+    return x[1:] if x.startswith(("-", "−")) else x if not x.strip("0.,") else f"-{x}"
+
+
+def _goi_ten_cum(d: str) -> str:
+    """«Hiệu chỉnh cụm (A − B): RD = …» ⇒ «Hiệu số nguy cơ, sai số chuẩn theo cụm (A − B): RD = …»."""
+    m = _UOC_LUONG_CUM.match(d)
+    return d.replace("Hiệu chỉnh cụm", f"{_TEN_UOC_LUONG_CUM[m[1]]}, sai số chuẩn theo cụm", 1) if m else d
+
+
+def _dong_tac_hai_cum(d: str) -> str:
+    """Dòng hiệu số nguy cơ đã tính cụm của khối tác hại, viết mô tả (không p); dòng khác giữ nguyên."""
+    if not _TAC_HAI_CUM.match(d):
+        return d
+    d = re.sub(r", p [=<>] [\d.,]+", "", d)
+    return d.replace("Hiệu chỉnh cụm (", "Hiệu số nguy cơ, sai số chuẩn theo cụm (", 1)
+
+
+def _gon_so_sanh_tho(dong: List[str], rr_chinh: bool) -> List[str]:
+    """Khối so sánh thô của phần Kết quả viết như bài báo: một chiều duy nhất cho hiệu số trung bình (kèm KTC), bỏ tỷ số
+    chênh thô khi ước lượng chính là tỷ số nguy cơ, và tác hại chỉ để số người, tỷ lệ, hiệu số nguy cơ (mô tả).
+
+    23/12/2026 (đọc như phản biện): «MD = -9,42» đứng cạnh «MD=9,420 (KTC 95% 5,673–13,167), ngược chiều MD thô ở trên»;
+    bảng tác hại in «OR hiệu chỉnh» của mô hình không có hiệp biến nào trong khi phương pháp nói chỉ mô tả."""
+    khoi: List[List[str]] = [[]]
+    for d in dong:
+        if d.startswith(("**", "## ", "![")):
+            khoi.append([])
+        khoi[-1].append(d)
+    ra: List[str] = []
+    for k in khoi:
+        if k and _TAC_HAI.match(k[0]) and any(_TAC_HAI_CUM.match(d) for d in k):
+            # 23/12/2026: tác hại của thử nghiệm cụm — hiệu số nguy cơ đã tính cụm, không p, không tỷ số chênh
+            k = [re.sub(r" — _Phân tích thăm dò[^_]*_(?=\*\*)", "", k[0]),
+                 *(_dong_tac_hai_cum(d) for d in k[1:] if _TAC_HAI_CUM.match(d) or _GIU_TAC_HAI_CUM.match(d))]
+        elif k and _TAC_HAI.match(k[0]) and any(d.startswith("Hiệu số nguy cơ thô") for d in k):
+            k = [re.sub(r" — _Phân tích thăm dò[^_]*_(?=\*\*)", "", k[0]),
+                 *(d for d in k[1:] if not _BO_TAC_HAI.match(d))]
+        elif any(_UOC_LUONG_CUM.match(d) for d in k):
+            k = [_goi_ten_cum(d) for d in k if not (_DOC_LAP.search(d) and not d.startswith("[")
+                                                    or rr_chinh and _OR_CUM.match(d))]
+        for d in k:
+            if rr_chinh and _OR_THO.match(d):
+                continue
+            m = _PHEP_KIEM.match(d)
+            j = next((i for i in range(len(ra) - 1, max(len(ra) - 4, -1), -1) if _MD_THO.match(ra[i])), None)
+            if m and j is not None:
+                kt, tv, md = _MD_KTC.match(m[1]), _TRUNG_VI.match(m[1]), _MD_THO.match(ra[j])
+                if kt:
+                    lo, hi = _dao(kt[3]), _dao(kt[2])
+                    ra[j] = f"{md[1]} (KTC 95% {lo}{' đến ' if '-' in lo[:1] + hi[:1] else '–'}{hi})  "
+                    continue
+                if tv:
+                    ra.append(f"Hiệu số trung vị thô{md[2]}: {_dao(tv[1]).replace('.', ',')}  ")
+                    continue
+            ra.append(d)
+    return ra
+
+
+def _gop_trich_dan(van: str) -> str:
+    """«…ngoại trú[1][2][3]» ⇒ «…ngoại trú [1–3]»; danh mục tài liệu giữ nguyên."""
+    def _gop(m: "re.Match[str]") -> str:
+        khoang: List[List[int]] = []
+        for x in sorted({int(x) for x in re.findall(r"\d+", m[2])}):
+            if khoang and x == khoang[-1][1] + 1:
+                khoang[-1][1] = x
+            else:
+                khoang.append([x, x])
+        chu = ", ".join(str(a) if a == b else f"{a}{'–' if b - a > 1 else ', '}{b}" for a, b in khoang)
+        return f"{m[1]}{' ' if m[1] and m[1] not in '([' else ''}[{chu}]"
+
+    return "\n".join(d if _TLTK_DONG.match(d) else re.sub(r"(\S?)[ \t]*(\[\d+\](?:[ \t]*\[\d+\])*)", _gop, d)
+                     for d in van.split("\n"))
+
+
+def _tap_so(van: str) -> set:
+    """Các số trong phần Tóm tắt, Kết quả, Kết luận (bỏ tên tệp, mã, số trích dẫn, PMID, số thứ tự bảng và hình, mã
+    nhóm đã đổi thành tên nhóm)."""
+    van = re.sub(r"\b(20\d{2})-(0[1-9]|1[0-2])\b(?!-)", lambda m: f"{int(m[2])}/{m[1]}", van)
+    t = re.sub(r"`[^`]*`|\]\([^)]*\)|\[\d+\]|PMID:?\s*\d+|\bG\d+\w*|§\d+\w?|\b(?:Bảng|Hình) S?\d+|"
+               r"\b[Nn]hóm \d+(?:\.0)?(?![\d.,]*\d)|\(\d+(?:\.0)? so với \d+(?:\.0)?\)", " ", van)
+    return {x.strip(".,") for x in _SO.findall(t)}
+
+
+def so_mat(van: str, sach: str) -> List[str]:
+    """Số ở Tóm tắt, Kết quả, Kết luận của bản .md không còn trong bản sạch — phải rỗng. Không tính các dòng
+    `_gon_so_sanh_tho` chủ ý gộp hoặc bỏ (tỷ số chênh thô, chuỗi phép kiểm ngược chiều, mô hình của phân tích tác
+    hại)."""
+    def _giu(ds: List[str]) -> List[str]:
+        return [d for d in _gon_so_sanh_tho(ds, True) if not (_CHEP_TU.match(d) or _DONG_MAY.match(d))]
+
+    lay = "\n".join("\n".join(_giu(ds))
+                    for h, ds in _tach_phan(van) if h.startswith(("## TÓM TẮT", "## III.", "## V.")))
+    return sorted(_tap_so(lay) - _tap_so(sach))
+
+
+#: chữ của hệ không được có trong bài gửi tạp chí: mã khâu, tên công cụ, dấu mã
+_CHU_CUA_HE = re.compile(r"(?<![\w./-])G(?:10|[0-9])(?![\w%])|\bengine\b|\bSE sandwich\b|\bK18\b|\bcheckpoint\b|`")
+
+
+def chu_cua_he_con_lai(sach: str) -> List[str]:
+    """Dòng của bản sạch còn chữ nội bộ của hệ, trừ danh mục tài liệu và phụ lục bảng kiểm (23/12/2026: bản nộp của thử
+    nghiệm cụm còn «G6 hiệu chỉnh cụm… (SE sandwich theo cụm)» ở chín chỗ mà không ai báo)."""
+    ra, bo = [], False
+    for d in sach.splitlines():
+        if d.startswith("## "):
+            bo = d.startswith((TIEU_DE_TLTK, "## PHỤ LỤC"))
+        if not bo and _CHU_CUA_HE.search(d):
+            ra.append(d.strip())
+    return ra
+
+
+def dau_ban_md(van: str) -> str:
+    return "sha256:" + hashlib.sha256(van.encode("utf-8")).hexdigest()
+
+
+def _dinh_danh(docx: Path) -> str:
+    try:
+        with zipfile.ZipFile(docx) as z:
+            x = z.read("docProps/core.xml").decode("utf-8", "replace")
+    except (OSError, KeyError, zipfile.BadZipFile):
+        return ""
+    m = re.search(r"<dc:identifier>([^<]*)</dc:identifier>", x)
+    return m[1] if m else ""
+
+
+def dau_trong_word(docx: Path) -> str:
+    """Dấu của bản .md mà tệp Word được dựng từ đó (thuộc tính `identifier`); không có ⇒ ''."""
+    return _dinh_danh(docx).split(";")[0]
+
+
+def _dau_chu(docx: Path) -> str:
+    """Dấu của phần CHỮ trong thân tệp Word — Word lưu lại mà không ai sửa chữ thì dấu giữ nguyên."""
+    try:
+        with zipfile.ZipFile(docx) as z:
+            x = z.read("word/document.xml").decode("utf-8", "replace")
+    except (OSError, KeyError, zipfile.BadZipFile):
+        return ""
+    return hashlib.sha256("".join(re.findall(r"<w:t(?:\s[^>]*)?>([^<]*)</w:t>", x)).encode("utf-8")).hexdigest()[:16]
+
+
+def dong_dau(docx: Path, dau_md: str = "") -> None:
+    """Ghi vào tệp Word: dựng từ bản .md nào và phần chữ lúc máy dựng."""
+    import chuan_trinh_bay as CTB  # noqa: PLC0415
+    import docx as D  # noqa: PLC0415
+
+    d = D.Document(str(docx))
+    CTB.lam_sach_tai_lieu(d, giu_hoa=True)  # cửa ra Word chung; chạy lại trên bản đã sạch không đổi chữ
+    d.save(str(docx))  # chuẩn hoá trước khi lấy dấu chữ
+    d.core_properties.identifier = f"{dau_md};chu={_dau_chu(docx)}"
+    d.save(str(docx))
+
+
+def da_sua_tay(docx: Path) -> Optional[bool]:
+    """Chữ trong Word có khác lúc máy dựng không; None khi tệp không mang dấu (không biết)."""
+    m = re.search(r";chu=([0-9a-f]+)$", _dinh_danh(docx))
+    return None if m is None else m[1] != _dau_chu(docx)
+
+
+def giu_ban_sua_tay(docx: Path) -> Optional[Path]:
+    """Sao tệp Word sắp bị ghi đè khi người viết đã sửa chữ trong đó, hoặc khi không biết. Trả tệp sao; None khi không
+    có gì để giữ."""
+    if not docx.is_file() or da_sua_tay(docx) is False:
+        return None
+    luu = docx.with_name(f"{docx.stem}.bak-{datetime.now():%Y%m%d-%H%M%S}.docx")
+    shutil.copy2(docx, luu)
+    return luu
+
+
+def tep_word(out_dir: Path, study: str) -> Path:
+    return Path(out_dir) / f"G7_A8_MANUSCRIPT_{study}.docx"
+
+
+def word_khop(out_dir: Path, study: str) -> Optional[bool]:
+    """Word có đúng là bản máy dựng từ bản .md hiện tại không; None khi chưa có tệp Word hoặc bản .md."""
+    md, w = Path(out_dir) / f"G7_A8_MANUSCRIPT_{study}.md", tep_word(out_dir, study)
+    if not md.is_file() or not w.is_file():
+        return None
+    return dau_trong_word(w) == dau_ban_md(md.read_text(encoding="utf-8")) and not da_sua_tay(w)
+
+
+def _dung_word(out_dir: Path, study: str, dich: Path, tap_chi: str = "") -> Tuple[str, str, List[str]]:
+    import md2docx_vn as M2D  # noqa: PLC0415
+
+    van = (Path(out_dir) / f"G7_A8_MANUSCRIPT_{study}.md").read_text(encoding="utf-8")
+    sach, thua = ban_sach(van, out_dir, study)
+    M2D.markdown_to_docx(sach, dich, journal_profile=M2D.resolve_journal_profile(tap_chi) if tap_chi else None)
+    return van, sach, thua
+
+
+def ghi_word(out_dir: Path, study: str, tap_chi: str = "") -> Dict[str, Any]:
+    """Dựng lại tệp Word từ bản .md hiện tại. Trả {tep, tltk_khong_dan, so_mat, ban_luu}."""
+    p = tep_word(out_dir, study)
+    luu = giu_ban_sua_tay(p)
+    van, sach, thua = _dung_word(out_dir, study, p, tap_chi)
+    dong_dau(p, dau_ban_md(van))
+    return {"tep": p, "tltk_khong_dan": thua, "so_mat": so_mat(van, sach), "ban_luu": luu,
+            "chu_cua_he": chu_cua_he_con_lai(sach)}
+
+
+def _dong_word(docx: Path) -> List[str]:
+    """Từng đoạn và từng hàng bảng của tệp Word, theo thứ tự."""
+    import docx as D  # noqa: PLC0415
+    from docx.table import Table  # noqa: PLC0415
+    from docx.text.paragraph import Paragraph  # noqa: PLC0415
+
+    d, ra = D.Document(str(docx)), []
+    for x in d.element.body.iterchildren():
+        if x.tag.endswith("}p"):
+            ra.append(Paragraph(x, d).text.strip())
+        elif x.tag.endswith("}tbl"):
+            ra += [" | ".join(o.text.strip() for o in h.cells) for h in Table(x, d).rows]
+    return [r for r in ra if r]
+
+
+def khac_voi_ban_md(out_dir: Path, study: str) -> List[Tuple[str, str]]:
+    """[(chữ máy dựng từ .md, chữ đang có trong Word)] ở từng chỗ khác nhau — để đưa phần người viết sửa vào .md."""
+    with tempfile.TemporaryDirectory() as tam:
+        moi = Path(tam) / "moi.docx"
+        _dung_word(out_dir, study, moi)
+        a, b = _dong_word(moi), _dong_word(tep_word(out_dir, study))
+    return [("\n".join(a[i1:i2]), "\n".join(b[j1:j2]))
+            for loai, i1, i2, j1, j2 in difflib.SequenceMatcher(None, a, b, autojunk=False).get_opcodes()
+            if loai != "equal"]
+
+
+def bao_ket_qua(kq: Mapping[str, Any]) -> int:
+    """In kết quả dựng Word; 1 khi bản sạch làm rơi số."""
+    print(f"✓ Đã dựng {kq['tep'].name} từ bản thảo hiện tại.")
+    if kq.get("ban_luu"):
+        print(f"  Tệp Word trước đó có chữ khác lúc máy dựng, hoặc không rõ — giữ lại ở {kq['ban_luu'].name}.")
+    if kq["tltk_khong_dan"]:
+        print(f"  {len(kq['tltk_khong_dan'])} tài liệu trong danh mục chưa được dẫn ở thân bài nên không in:")
+        for x in kq["tltk_khong_dan"]:
+            print(f"   - {x}")
+    for x in kq.get("chu_cua_he") or []:
+        print(f"⚠ Bản Word còn chữ nội bộ của hệ: {x[:160]}")
+    if kq["so_mat"]:
+        print(f"⚠ Số có ở bản thảo mà bản Word không còn: {', '.join(kq['so_mat'][:20])}")
+        return 1
+    return 0
+
+
+def main(argv: Optional[List[str]] = None) -> int:
+    ap = argparse.ArgumentParser(description="Dựng bản Word sạch gửi tạp chí từ bản thảo G7 — chạy khô mặc định.")
+    ap.add_argument("--study", required=True)
+    ap.add_argument("--ghi", action="store_true", help="ghi lại tệp Word từ bản .md hiện tại")
+    ap.add_argument("--so-word", action="store_true", help="liệt kê chỗ đã sửa thẳng trong tệp Word")
+    a = ap.parse_args(argv)
+    out_dir = BASE / "exports" / a.study
+    if not (out_dir / f"G7_A8_MANUSCRIPT_{a.study}.md").is_file():
+        print(f"✗ Không thấy bản thảo của {a.study}")
+        return 2
+    if a.ghi:
+        try:
+            meta = json.loads((out_dir / "study_meta.json").read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            meta = {}
+        g7 = ((meta.get("gate_params") or {}).get("G7") or {}) if isinstance(meta, dict) else {}
+        if bao_ket_qua(ghi_word(out_dir, a.study, str(g7.get("target_journal") or ""))):
+            return 1
+    if a.so_word and tep_word(out_dir, a.study).is_file():
+        for cu, moi in khac_voi_ban_md(out_dir, a.study):
+            print(f"— bản .md: {cu or '(không có)'}\n+ tệp Word: {moi or '(đã xoá)'}\n")
+    khop = word_khop(out_dir, a.study)
+    print({True: "Word khớp bản .md.", False: "Word CHƯA khớp bản .md — chạy lại với --ghi.",
+           None: "Chưa có tệp Word — chạy với --ghi."}[khop])
+    print("Cần bác sĩ kiểm chứng.")
+    return 0 if khop else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

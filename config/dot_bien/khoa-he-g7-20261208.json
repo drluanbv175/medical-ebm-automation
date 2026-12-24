@@ -533,16 +533,16 @@
    "ma": "G7M-AUTO05-DU-KIEN",
    "chot": "[khoá hệ G7] AUTO-05 ô chờ có dữ kiện ⇒ BLOCK",
    "tep": "tools/g7_quality_gate.py",
-   "cu": "        \"BLOCK\" if o_du_kien else \"PASS\" if not con_trong and ph[\"results\"] == 0 else \"REVIEW\",",
-   "moi": "        \"PASS\" if not con_trong and ph[\"results\"] == 0 else \"REVIEW\",",
+   "cu": "        \"BLOCK\" if o_du_kien else \"PASS\" if not con_trong and ph[\"results\"] == 0 and not ban_word else \"REVIEW\",",
+   "moi": "        \"PASS\" if not con_trong and ph[\"results\"] == 0 and not ban_word else \"REVIEW\",",
    "test": "tests/test_g7_khoa_he_dot_bien_20261208.py"
   },
   {
    "ma": "G7M-AUTO05-CON-TRONG",
    "chot": "[khoá hệ G7] AUTO-05 còn ô trống ⇒ REVIEW",
    "tep": "tools/g7_quality_gate.py",
-   "cu": "        \"BLOCK\" if o_du_kien else \"PASS\" if not con_trong and ph[\"results\"] == 0 else \"REVIEW\",",
-   "moi": "        \"BLOCK\" if o_du_kien else \"PASS\" if ph[\"results\"] == 0 else \"REVIEW\",",
+   "cu": "        \"BLOCK\" if o_du_kien else \"PASS\" if not con_trong and ph[\"results\"] == 0 and not ban_word else \"REVIEW\",",
+   "moi": "        \"BLOCK\" if o_du_kien else \"PASS\" if ph[\"results\"] == 0 and not ban_word else \"REVIEW\",",
    "test": "tests/test_g7_khoa_he_dot_bien_20261208.py"
   },
   {

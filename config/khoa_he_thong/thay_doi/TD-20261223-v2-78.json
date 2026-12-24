@@ -1,0 +1,29 @@
+{
+ "ma": "TD-20261223-v2-78",
+ "phien_ban": 2,
+ "luc": "2026-12-23T16:41:10Z",
+ "ly_do": "Bản thảo nói rõ kết cục phụ SAP khai không phân tích, cổng G7 hỏi khi im lặng; bản nộp không hứa bảng tác hại đã bỏ",
+ "tep": [
+  ".claude/agents/viet-ban-thao.md",
+  "config/dot_bien/itt-so-sanh-tho-g7-20261223.json",
+  "config/dot_bien/ket-cuc-phu-bo-20261223.json",
+  "runtime/manifests/agent_source_manifest.csv",
+  "tests/test_ket_cuc_phu_khong_phan_tich_20261223.py",
+  "tools/ban_nop_g7.py",
+  "tools/g7_quality_gate.py",
+  "tools/gia_lap_tron_vong.py",
+  "tools/hop_dong_sap.py",
+  "tools/run_g7_auto.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "c204a093"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

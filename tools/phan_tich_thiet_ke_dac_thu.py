@@ -311,6 +311,12 @@ LOAI_TUY_CHON = {"gop": ("phan_nhom", "mo_hinh", "cot_tong_quan", "cach_gop"),
                  # nghiên cứu (PRISMA 2020 mục 19a) và số người theo so sánh (PRISMA-NMA S4), không vào mô hình
                  "gop_mang_luoi": ("can_thiep_tham_chieu", "huong_tot", "thang_hieu_ung", "ten_hieu_ung", "so_nguoi_1",
                                    "so_nguoi_2", "bien_co_1", "bien_co_2")}
+#: 23/12/2026: mọi loại có hiệp biến nhận thêm `hiep_bien_phan_loai` — cột mã nhiều mức (nghề 1–4, thuốc 1–3) mở thành
+#: biến giả như phân tích chuẩn. Trước đó mã được tính như SỐ đo mà không báo: giả lập nghề 4 mức cho tỷ số tỷ suất 2,41
+#: thay cho 1,49 và điểm xu hướng cân bằng sai. Suy từ `covariates` nên loại mới có hiệp biến tự có tham số này.
+LOAI_CO_HIEP_BIEN = tuple(x for x in LOAI if "covariates" in (*LOAI[x], *LOAI_TUY_CHON.get(x, ())))
+for _loai in LOAI_CO_HIEP_BIEN:
+    LOAI_TUY_CHON[_loai] = (*LOAI_TUY_CHON.get(_loai, ()), "hiep_bien_phan_loai")
 MO_HINH_GOP = ("ngau_nhien", "co_dinh")
 #: `nghich_dao` (mặc định): cố định nghịch đảo phương sai, Q quanh ước lượng đó. `mantel_haenszel` (kiểu RevMan): cố
 #: định Mantel–Haenszel trên số đếm gốc, Q quanh ước lượng Mantel–Haenszel ⇒ I², τ² và hiệu ứng ngẫu nhiên khác theo
@@ -320,7 +326,7 @@ THAM_SO_KHONG_PHAI_COT = frozenset({"bootstrap", "mo_hinh", "cach_gop", "hat_gio
                                     # tổng quan ô: danh sách cột thành viên (đọc riêng như covariates)
                                     "cot_tong_quan",
                                     # `covariates` LÀ danh sách cột nhưng đã nối riêng (không thêm nguyên danh sách)
-                                    "covariates", "moc_cif", "uoc_luong", "nguong_lam_sang",
+                                    "covariates", "hiep_bien_phan_loai", "moc_cif", "uoc_luong", "nguong_lam_sang",
                                     # ca–thuần tập: cỡ thuần tập nguồn (số) + cách đặt trọng số chính (giá trị)
                                     "n_thuan_tap", "phuong_phap_chinh",
                                     # chuỗi ca tự đối chứng: ngày của các cửa sổ (số)
@@ -422,8 +428,28 @@ def auc_mann_whitney(y: Sequence[int], x: Sequence[float]) -> Dict[str, Any]:
             "n_co_benh": n1, "n_khong_benh": n0}
 
 
+def ma_01(gia_tri: Sequence[Any], cot: str, vai: str) -> List[int]:
+    """Cột nhị phân ⇒ danh sách 0/1; giá trị khác ⇒ TuChoi nêu mã gặp phải (23/12/2026). Trước đó chuẩn tham chiếu mã
+    1/2 (1 = có, 2 = không) vẫn chạy: AUC đảo chiều còn 0,23, độ đặc hiệu trống, không một dòng báo."""
+    ra, la = [], set()
+    for v in gia_tri:
+        try:
+            x = float(v)
+        except (TypeError, ValueError):
+            la.add(str(v))
+            continue
+        if x in (0.0, 1.0):
+            ra.append(int(x))
+        else:
+            la.add(f"{x:g}")
+    if la:
+        raise TuChoi(f"{vai} «{cot}» phải mã 0/1 (1 = có); dữ liệu có mã {', '.join(sorted(la)[:5])} — khai biến phái "
+                     "sinh 0/1 ở `_bien-phai-sinh.csv` rồi dùng tên biến đó trong đặc tả")
+    return ra
+
+
 def chan_doan(hang: List[Dict[str, Any]], tham_chieu: str, chi_so: str, nguong: float) -> Dict[str, Any]:
-    y = [int(r[tham_chieu]) for r in hang]
+    y = ma_01([r[tham_chieu] for r in hang], tham_chieu, "chẩn đoán — chuẩn tham chiếu")
     x = [float(r[chi_so]) for r in hang]
     kq = {"auc": auc_mann_whitney(y, x)}
     tp = sum(1 for a, b in zip(y, x) if a == 1 and b >= nguong)
@@ -437,7 +463,18 @@ def chan_doan(hang: List[Dict[str, Any]], tham_chieu: str, chi_so: str, nguong: 
     se, sp = kq["do_nhay"]["uoc_luong"], kq["do_dac_hieu"]["uoc_luong"]
     kq["lr_duong"] = (se / (1 - sp)) if se is not None and sp not in (None, 1) else None
     kq["lr_am"] = ((1 - se) / sp) if se is not None and sp else None
+    kq["lr_duong_ci_95"] = _ktc_ty_so_kha_di(tp, tp + fn, fp, fp + tn)
+    kq["lr_am_ci_95"] = _ktc_ty_so_kha_di(fn, tp + fn, tn, fp + tn)
     return kq
+
+
+def _ktc_ty_so_kha_di(a: int, n1: int, b: int, n0: int) -> Optional[List[float]]:
+    """KTC 95% của tỷ số khả dĩ (a/n1)/(b/n0) trên thang log, phương sai 1/a − 1/n1 + 1/b − 1/n0 (Simel 1991, PMID
+    1941027) — STARD 2015 mục 24 đòi độ chính xác của mọi ước lượng. Ô bằng 0 ⇒ None, không cộng 0,5 âm thầm."""
+    if min(a, b, n1, n0) <= 0:
+        return None
+    x, s = math.log((a / n1) / (b / n0)), math.sqrt(1 / a - 1 / n1 + 1 / b - 1 / n0)
+    return [math.exp(x - Z * s), math.exp(x + Z * s)]
 
 
 def _auc_nhanh(y, x) -> float:
@@ -503,16 +540,30 @@ def bootstrap_lac_quan(y, X, B: int, hat_giong: int = HAT_GIONG_BOOT) -> Dict[st
             "phuong_phap": "bootstrap hiệu chỉnh lạc quan Harrell (khớp lại mô hình trên từng mẫu bootstrap)"}
 
 
+DU_BAO_TACH = ("dự báo — mô hình không hội tụ: một yếu tố dự báo tách hoàn toàn hoặc gần hoàn toàn người có và không "
+               "có kết cục; gộp mức thưa hoặc dùng hồi quy phạt theo SAP")
+
+
 def du_bao(hang: List[Dict[str, Any]], outcome: str, covariates: List[str], B: int = 0,
            hat_giong: int = HAT_GIONG_BOOT) -> Dict[str, Any]:
     import numpy as np  # noqa: PLC0415
     import statsmodels.api as sm  # noqa: PLC0415
 
-    y = np.array([float(r[outcome]) for r in hang])
+    y = np.array(ma_01([r[outcome] for r in hang], outcome, "dự báo — kết cục"), dtype=float)
+    if y.sum() in (0, len(y)):
+        raise TuChoi(f"dự báo — kết cục «{outcome}» chỉ có một giá trị trong dữ liệu phân tích")
     X = sm.add_constant(np.array([[float(r[c]) for c in covariates] for r in hang]), has_constant="add")
-    m = sm.Logit(y, X).fit(disp=0, maxiter=200, method="newton", tol=1e-12)
+    if np.linalg.matrix_rank(X) < X.shape[1]:  # 23/12/2026: trước đó KTC trống mà C-statistic vẫn được báo
+        raise TuChoi("dự báo — ma trận yếu tố dự báo suy biến (một yếu tố là hằng số hoặc tổ hợp tuyến tính của các "
+                     "yếu tố khác)")
+    try:
+        m = sm.Logit(y, X).fit(disp=0, maxiter=200, method="newton", tol=1e-12)
+    except (np.linalg.LinAlgError, OverflowError) as e:
+        raise TuChoi(DU_BAO_TACH) from e
     p = m.predict(X)
     ci = m.conf_int()
+    if not m.mle_retvals.get("converged", True) or not np.isfinite(ci).all() or np.max(np.abs(X @ m.params)) > 30:
+        raise TuChoi(DU_BAO_TACH)
     he_so = [{"bien": ten, "beta": float(b), "or": float(math.exp(b)),
               "ci_95": [float(math.exp(lo)), float(math.exp(hi))], "p": float(pv)}
              for ten, b, (lo, hi), pv in zip(["(hằng số)", *covariates], m.params, ci, m.pvalues)]
@@ -575,6 +626,8 @@ def _gop_dl(tung: Sequence[Dict[str, Any]], cach_gop: Optional[str] = None) -> D
     `cach_gop="mantel_haenszel"` (23/12/2026, SAP định trước): hiệu ứng cố định là RR Mantel–Haenszel; Q = Σ wᵢ(yᵢ −
     ln RR_MH)² với wᵢ nghịch đảo phương sai; I², τ² (DerSimonian–Laird) lấy từ Q đó; hiệu ứng ngẫu nhiên vẫn gộp nghịch
     đảo phương sai với τ² mới — cách RevMan và meta::metabin(method.tau = "DL", Q.Cochrane = TRUE) tính."""
+    from scipy import stats  # noqa: PLC0415
+
     k = len(tung)
     w = [1 / t["var"] for t in tung]
     sw = sum(w)
@@ -587,9 +640,14 @@ def _gop_dl(tung: Sequence[Dict[str, Any]], cach_gop: Optional[str] = None) -> D
     sws = sum(ws)
     tb = sum(wi * t["log_rr"] for wi, t in zip(ws, tung)) / sws
     se, se_cd = math.sqrt(1 / sws), mh[1] if mh else math.sqrt(1 / sw)
+    # 24/12/2026: SAP §5 hứa khoảng dự báo 95% và kiểm định Q mà tóm tắt G6 không có — bản thảo hứa ở Phương pháp rồi im
+    # ở Kết quả. t với k − 2 bậc tự do trên √(τ² + SE²) (Higgins 2009, PMID 19381330), cùng phép của `bieu_do_gop.gop`
+    rong = float(stats.t.ppf(0.975, k - 2)) * math.sqrt(tau2 + se * se) if k >= 3 else None
     return {"rr_gop_ngau_nhien": math.exp(tb), "ci_95": [math.exp(tb - Z * se), math.exp(tb + Z * se)],
             "rr_gop_co_dinh": math.exp(tb_co_dinh), "ci_95_co_dinh": [math.exp(tb_co_dinh - Z * se_cd),
                                                                         math.exp(tb_co_dinh + Z * se_cd)],
+            "khoang_du_bao_95": [math.exp(tb - rong), math.exp(tb + rong)] if rong is not None else None,
+            "p_q": float(stats.chi2.sf(q, k - 1)) if k > 1 else None,
             "tau2": tau2, "q": q, "df": k - 1, "i2_pct": (max(0.0, (q - (k - 1)) / q) * 100) if q > 0 else 0.0,
             "k": k, "log_rr_gop": tb, "se_log_rr_gop": se, "trong_so": [100 * wi / sws for wi in ws]}
 
@@ -758,13 +816,32 @@ def gop(hang: List[Dict[str, Any]], nhan: str, a: str, n1: str, c: str, n0: str,
     return ra
 
 
+#: dấu ngăn các chủ đề của MỘT bản gỡ băng trong ô dữ liệu (24/12/2026)
+NGAN_CHU_DE = "|"
+
+
+def tach_chu_de(o: Any) -> List[str]:
+    """Các chủ đề của một bản gỡ băng, bỏ lặp, giữ thứ tự ghi. Một cuộc phỏng vấn thường nói tới nhiều chủ đề; bản cũ
+    coi cả ô là một chủ đề nên «A | B» thành chủ đề thứ ba."""
+    return list(dict.fromkeys(x.strip() for x in str(o or "").split(NGAN_CHU_DE) if x.strip()))
+
+
 def dong_thuan_hai_nguoi(hang: List[Dict[str, Any]], a: str, b: str) -> Dict[str, Any]:
     """Kappa Cohen giữa hai người mã hoá trên các bản có CẢ HAI mã — dùng `phan_tich_sap_bo_sung._kappa` (một công thức
-    kappa cho mọi đường G6)."""
+    kappa cho mọi đường G6). Có bản mang nhiều chủ đề (24/12/2026) ⇒ đơn vị là từng quyết định «bản gỡ băng × chủ đề»
+    (có/không gán), vì hai danh sách chủ đề trùng một phần không phải là lệch hoàn toàn."""
     import phan_tich_sap_bo_sung as PSB  # noqa: PLC0415
 
     cap = [(str(r.get(a) or "").strip(), str(r.get(b) or "").strip()) for r in hang]
     cap = [(x, y) for x, y in cap if x and y]
+    if any(NGAN_CHU_DE in x or NGAN_CHU_DE in y for x, y in cap):
+        doi = [(set(tach_chu_de(x)), set(tach_chu_de(y))) for x, y in cap]
+        ten = sorted(set().union(*(x | y for x, y in doi)))
+        qd = [("1" if t in x else "0", "1" if t in y else "0") for x, y in doi for t in ten]
+        return {"cot_nguoi_1": a, "cot_nguoi_2": b, "n_ban": len(cap), "n_cap": len(qd),
+                "n_trung": sum(1 for x, y in qd if x == y), "ty_le_trung": sum(1 for x, y in qd if x == y) / len(qd),
+                "kappa": PSB._kappa([x for x, _ in qd], [y for _, y in qd]), "don_vi": "ban_x_chu_de",
+                "cach_tinh": "kappa Cohen trên từng quyết định có/không gán của mỗi chủ đề ở mỗi bản gỡ băng"}
     k = PSB._kappa([x for x, _ in cap], [y for _, y in cap]) if cap else None
     return {"cot_nguoi_1": a, "cot_nguoi_2": b, "n_cap": len(cap), "n_trung": sum(1 for x, y in cap if x == y),
             "ty_le_trung": (sum(1 for x, y in cap if x == y) / len(cap)) if cap else None, "kappa": k,
@@ -1124,11 +1201,12 @@ def delphi(hang: List[Dict[str, Any]], ts: Dict[str, Any]) -> Dict[str, Any]:
 
 def dinh_tinh(hang: List[Dict[str, Any]], chu_de: str, chu_de_nguoi_2: Optional[str] = None) -> Dict[str, Any]:
     dem: Dict[str, int] = {}
+    n = 0  # 24/12/2026: số BẢN GỠ BĂNG có mã, không phải tổng số lần gán chủ đề
     for r in hang:
-        v = str(r.get(chu_de) or "").strip()
-        if v:
+        ds = tach_chu_de(r.get(chu_de))
+        n += bool(ds)
+        for v in ds:
             dem[v] = dem.get(v, 0) + 1
-    n = sum(dem.values())
     return {"n_ban_go_bang": n, "so_chu_de": len(dem),
             "chu_de": [{"chu_de": k, "n": v, "pct": 100 * v / n, "ty_le": v / n, "ci_95_wilson": wilson(v, n)}
                        for k, v in sorted(dem.items(), key=lambda x: -x[1])],
@@ -1273,7 +1351,10 @@ def cac_so_doi_chieu(loai: str, kq: Dict[str, Any]) -> Dict[str, float]:
               "tau2": kq["tau2"], "i2": kq["i2_pct"],
               # hiệu ứng cố định (nghịch đảo phương sai) — metafor::rma(method = "FE"); so ở MỌI lượt gộp
               "rr_gop_co_dinh": kq["rr_gop_co_dinh"], "ci_duoi_co_dinh": kq["ci_95_co_dinh"][0],
-              "ci_tren_co_dinh": kq["ci_95_co_dinh"][1]}
+              "ci_tren_co_dinh": kq["ci_95_co_dinh"][1],
+              **({"p_q": kq["p_q"]} if kq.get("p_q") is not None else {}),
+              **({"du_bao_duoi": kq["khoang_du_bao_95"][0], "du_bao_tren": kq["khoang_du_bao_95"][1]}
+                 if kq.get("khoang_du_bao_95") else {})}
         hu = kq.get("hieu_ung_tuyet_doi") or {}
         if hu:
             ra |= {"nguy_co_chung": hu["nguy_co_nhom_chung"], "hieu_so_1000": hu["hieu_so_moi_1000"]}
@@ -1391,7 +1472,7 @@ def cac_so_doi_chieu(loai: str, kq: Dict[str, Any]) -> Dict[str, float]:
         import mo_hinh_delphi as MDP  # noqa: PLC0415
 
         return MDP.so_doi_chieu(kq)
-    ra = {f"n_{i}": c["n"] for i, c in enumerate(kq["chu_de"])}
+    ra = {f"n_{i}": c["n"] for i, c in enumerate(kq["chu_de"])} | {"n_ban": kq["n_ban_go_bang"]}
     dt = kq.get("dong_thuan_hai_nguoi") or {}
     return ra | ({"kappa": dt["kappa"]} if dt.get("kappa") is not None else {})
 
@@ -1658,6 +1739,12 @@ def _bien_bang1(df: Any, loai: str, ts: Dict[str, Any], nhom: Optional[str]) -> 
                 (ts.get("phuong_phap_a"), ts.get("phuong_phap_b")) if loai == "dong_thuan" else
                 # một nhánh: kết cục đáp ứng và giai đoạn tuyển là biến KẾT QUẢ/THIẾT KẾ, không phải đặc điểm nền
                 (ts.get("outcome"), ts.get("giai_doan")) if loai == "mot_nhanh" else ())
+    # 24/12/2026 (đọc bài định tính): mã của người mã hoá thứ hai từng đứng trong bảng đặc điểm NGƯỜI THAM GIA. Cột văn
+    # bản chỉ chứa chủ đề của bộ mã là kết quả mã hoá, không phải đặc điểm của người được phỏng vấn
+    if loai == "dinh_tinh" and ts.get("chu_de") in df.columns:
+        bo_ma = {c for v in df[ts["chu_de"]].dropna() for c in tach_chu_de(v)}
+        bo_chuoi = tuple(c for c in df.columns if c != ts["chu_de"] and bo_ma
+                         and (m := {x for v in df[c].dropna() for x in tach_chu_de(v)}) and m <= bo_ma)
     return RSA.bien_bang1_mo_ta(df, list(df.columns), (nhom, ts.get("nhan_nghien_cuu"), ts.get("chu_de"), *bo_chuoi))
 
 
@@ -2196,6 +2283,11 @@ def kich_ban_r(loai: str, ts: Dict[str, Any], csv_p: Path, ra: Path) -> str:
                    'm <- metafor::rma(yi, vi, data = es, method = "DL")\n') +
                 'ghi("rr_gop", exp(as.numeric(m$b))); ghi("ci_duoi", exp(m$ci.lb)); ghi("ci_tren", exp(m$ci.ub))\n'
                 'ghi("tau2", m$tau2); ghi("i2", m$I2)\nprint(m)\n'
+                # khoảng dự báo 95% (k ≥ 3, t với k − 2 bậc tự do) và p của Q — SAP §5
+                + ('ghi("p_q", pchisq(mh$q, nrow(es) - 1, lower.tail = FALSE))\n' if la_mh else
+                   'ghi("p_q", m$QEp)\n') +
+                'if (nrow(es) >= 3) { rg <- qt(0.975, nrow(es) - 2) * sqrt(m$tau2 + m$se^2)\n'
+                '  ghi("du_bao_duoi", exp(as.numeric(m$b) - rg)); ghi("du_bao_tren", exp(as.numeric(m$b) + rg)) }\n'
                 # SAP §9 «hiệu ứng cố định so với ngẫu nhiên»: nghịch đảo phương sai (cùng yi/vi) hoặc Mantel–Haenszel
                 + ('mf <- mh$co_dinh\n' if la_mh else 'mf <- metafor::rma(yi, vi, data = es, method = "FE")\n') +
                 'ghi("rr_gop_co_dinh", exp(as.numeric(mf$b))); ghi("ci_duoi_co_dinh", exp(mf$ci.lb)); '
@@ -2384,11 +2476,20 @@ def kich_ban_r(loai: str, ts: Dict[str, Any], csv_p: Path, ra: Path) -> str:
         than = MNM.kich_ban_r(ts)
     else:
         cd = ts["chu_de"]
-        than = (f'bang <- sort(table(df[["{cd}"]][df[["{cd}"]] != ""]), decreasing = TRUE)\n'
+        than = ('# mỗi bản gỡ băng có thể mang nhiều chủ đề, ngăn bằng dấu «|»\n'
+                'tach <- function(v) { z <- trimws(strsplit(as.character(v), "|", fixed = TRUE)[[1]]); '
+                'unique(z[!is.na(z) & z != ""]) }\n'
+                f'x <- df[["{cd}"]]; x <- x[!is.na(x) & trimws(x) != ""]\n'
+                'bang <- sort(table(unlist(lapply(x, tach))), decreasing = TRUE)\n'
+                'ghi("n_ban", sum(sapply(x, function(v) length(tach(v)) > 0)))\n'
                 'for (i in seq_along(bang)) ghi(sprintf("n_%d", i - 1), as.numeric(bang[[i]]))\nprint(bang)\n'
                 + (f'a <- trimws(df[["{cd}"]]); b <- trimws(df[["{ts["chu_de_nguoi_2"]}"]])\n'
                    '# Kappa Cohen hai người mã hoá (cặp có cả hai mã)\n'
                    'o <- !is.na(a) & !is.na(b) & a != "" & b != ""; a <- a[o]; b <- b[o]\n'
+                   'if (any(grepl("|", c(a, b), fixed = TRUE))) {  # đơn vị: bản gỡ băng × chủ đề\n'
+                   '  ten <- sort(unique(unlist(lapply(c(a, b), tach))))\n'
+                   '  gan <- function(v) as.character(as.integer(unlist(lapply(v, function(z) ten %in% tach(z)))))\n'
+                   '  a <- gan(a); b <- gan(b)\n}\n'
                    'm <- sort(union(a, b)); po <- mean(a == b)\n'
                    'pe <- sum(sapply(m, function(x) mean(a == x) * mean(b == x)))\n'
                    'ghi("kappa", (po - pe) / (1 - pe))\n' if ts.get("chu_de_nguoi_2") else ""))
@@ -2520,6 +2621,9 @@ def kich_ban_spss(loai: str, ts: Dict[str, Any], csv_p: Path, ra: Path) -> str:
                 "COMPUTE tb = swsy / sws.", "COMPUTE se = SQRT(1 / sws).", "COMPUTE rr_gop = EXP(tb).",
                 f"COMPUTE ci_duoi = EXP(tb - {Z!r} * se).", f"COMPUTE ci_tren = EXP(tb + {Z!r} * se).",
                 "COMPUTE i2 = 0.", "IF (q > 0) i2 = MAX(0, (q - (k - 1)) / q) * 100.",
+                "COMPUTE p_q = 1 - CDF.CHISQ(q, k - 1).",
+                "IF (k > 2) rg = IDF.T(0.975, k - 2) * SQRT(tau2 + se ** 2).",
+                "COMPUTE du_bao_duoi = EXP(tb - rg).", "COMPUTE du_bao_tren = EXP(tb + rg).",
                 # 22/11/2026: hiệu ứng tuyệt đối (GRADE) + Egger dạng đóng của hồi quy có trọng số 1/vi theo √vi
                 f"AGGREGATE /OUTFILE=* MODE=ADDVARIABLES /tc=SUM({c}) /tn0=SUM({n0}).",
                 "COMPUTE nguy_co_chung = tc / tn0.", "COMPUTE hieu_so_1000 = 1000 * nguy_co_chung * (rr_gop - 1).",
@@ -2532,9 +2636,11 @@ def kich_ban_spss(loai: str, ts: Dict[str, Any], csv_p: Path, ra: Path) -> str:
                 "COMPUTE egger_t = b1 / SQRT(rss / (k - 2) * sw / dd).",
                 "COMPUTE egger_p = 2 * (1 - CDF.T(ABS(egger_t), k - 2)).",
                 "SELECT IF $CASENUM = 1.",
-                "FORMATS rr_gop ci_duoi ci_tren tau2 i2 nguy_co_chung hieu_so_1000 egger_t egger_p (F24.15).",
+                "FORMATS rr_gop ci_duoi ci_tren tau2 i2 nguy_co_chung hieu_so_1000 egger_t egger_p p_q du_bao_duoi "
+                "du_bao_tren (F24.15).",
                 f"SAVE TRANSLATE /OUTFILE='{ra}' /TYPE=CSV /ENCODING='UTF8' /FIELDNAMES /CELLS=VALUES /REPLACE "
-                "/KEEP=rr_gop ci_duoi ci_tren tau2 i2 nguy_co_chung hieu_so_1000 egger_t egger_p."]
+                "/KEEP=rr_gop ci_duoi ci_tren tau2 i2 nguy_co_chung hieu_so_1000 egger_t egger_p p_q du_bao_duoi "
+                "du_bao_tren."]
     elif loai == "kinh_te":
         g, cc, ee = ts["nhom"], ts["chi_phi"], ts["hieu_qua"]
         than = [f"COMPUTE cc1 = {cc} * ({g} = 1).", f"COMPUTE ee1 = {ee} * ({g} = 1).",
@@ -2766,7 +2872,15 @@ def kich_ban_spss(loai: str, ts: Dict[str, Any], csv_p: Path, ra: Path) -> str:
                     f"FORMATS {giu} (F24.15).", luu + giu + "."]
     else:
         cd = ts["chu_de"]
-        than = [f"SELECT IF ({cd} <> '').", f"AGGREGATE /OUTFILE=* /BREAK={cd} /n=N.", "SORT CASES BY n (D).",
+        # 24/12/2026: tách ô «A | B» thành từng chủ đề (tối đa 40 chủ đề mỗi bản), bỏ lặp trong cùng bản rồi mới đếm
+        than = [f"SELECT IF ({cd} <> '').", "COMPUTE cd_ban = $CASENUM.", "STRING cd_con (A4000).",
+                "VECTOR cd_mot(40,A400).", f"COMPUTE cd_con = CONCAT(RTRIM({cd}), '|').", "LOOP #i = 1 TO 40.",
+                "  COMPUTE #vt = CHAR.INDEX(cd_con, '|').", "  DO IF (#vt > 1).",
+                "    COMPUTE cd_mot(#i) = LTRIM(RTRIM(CHAR.SUBSTR(cd_con, 1, #vt - 1))).", "  END IF.",
+                "  IF (#vt > 0) cd_con = CHAR.SUBSTR(cd_con, #vt + 1).", "END LOOP IF (CHAR.INDEX(cd_con, '|') = 0).",
+                "VARSTOCASES /MAKE cd_ten FROM cd_mot1 TO cd_mot40 /KEEP=cd_ban /NULL=DROP.",
+                "SELECT IF (cd_ten <> '').", "AGGREGATE /OUTFILE=* /BREAK=cd_ban cd_ten /n_lap=N.",
+                "AGGREGATE /OUTFILE=* /BREAK=cd_ten /n=N.", "SORT CASES BY n (D).",
                 f"SAVE TRANSLATE /OUTFILE='{ra}' /TYPE=CSV /ENCODING='UTF8' /FIELDNAMES /CELLS=VALUES /REPLACE "
                 "/KEEP=n."]
     return "\n".join(dau + than) + "\n"
@@ -3021,7 +3135,7 @@ def _doc_kq_spss(p: Path, loai: str) -> Dict[str, float]:
 DAI_LUONG_SPSS = {"du_bao": ("c_statistic", "brier")}
 # 22/11/2026: hiệu ứng cố định của gộp (metafor method = "FE") và kappa hai người mã hoá (định tính) — chỉ R so.
 _CHI_R = ("rr_nhom_", "q_giua_nhom", "p_giua_nhom", "rr_gop_co_dinh", "ci_duoi_co_dinh", "ci_tren_co_dinh", "kappa",
-          "chong_lan_")
+          "n_ban", "chong_lan_")
 
 
 def dai_luong_spss(loai: str, py: Dict[str, float]) -> Optional[List[str]]:
@@ -3173,6 +3287,14 @@ def md_ket_qua(study: str, gate: str, loai: str, kq: Dict[str, Any], kc: Optiona
     luc = datetime.now().isoformat(timespec="seconds")
     dl = [f"# Kết quả phân tích {gate} — {study} ({loai})", "",
           f"_Chạy {luc} · dữ liệu đã khoá (G5) · SAP đã khoá (G4)._", ""]
+    if kq.get("hiep_bien_phan_loai"):
+        dl += ["- Hiệp biến phân loại vào mô hình bằng biến giả: " + "; ".join(
+            f"{c} ({', '.join(v['ten'])}; tham chiếu mã {v['tham_chieu']})"
+            for c, v in kq["hiep_bien_phan_loai"].items()), ""]
+    if kq.get("hiep_bien_nhieu_muc_tinh_nhu_so"):
+        dl += ["- ⚠️ Hiệp biến nhiều mức đang tính như số đo (một hệ số cho mỗi bậc mã): " + ", ".join(
+            f"{x['bien']} ({x['so_muc']} mức)" for x in kq["hiep_bien_nhieu_muc_tinh_nhu_so"])
+            + ". Chỉ đúng khi SAP định trước dùng làm điểm số; biến danh mục phải khai `hiep_bien_phan_loai`.", ""]
     if loai == "chan_doan":
         a = kq["auc"]
         dl += [f"- AUC = {so(a['auc'])} (KTC 95% {so(a['ci_95'][0])}–{so(a['ci_95'][1])}); có bệnh {a['n_co_benh']}, "
@@ -3203,7 +3325,11 @@ def md_ket_qua(study: str, gate: str, loai: str, kq: Dict[str, Any], kc: Optiona
         dl += [f"- Cách tính: {kq['phuong_phap']}" + (" (SAP định trước)" if kq.get("cach_gop") else ""),
                f"- RR gộp (ngẫu nhiên, DL) = {so(kq['rr_gop_ngau_nhien'])} (KTC 95% {so(kq['ci_95'][0])}–"
                f"{so(kq['ci_95'][1])}); {co_dinh} = {so(kq['rr_gop_co_dinh'])}; τ² = {so(kq['tau2'], 4)}; "
-               f"I² = {so(kq['i2_pct'], 1)}%; Q = {so(kq['q'], 2)} (df {kq['df']}); k = {kq['k']}", "",
+               f"I² = {so(kq['i2_pct'], 1)}%; Q = {so(kq['q'], 2)} (df {kq['df']}, p = {so(kq.get('p_q'), 3)}); "
+               f"k = {kq['k']}",
+               *([f"- Khoảng dự báo 95% cho RR của một nghiên cứu mới (t, k − 2 bậc tự do): "
+                  f"{so(kq['khoang_du_bao_95'][0])}–{so(kq['khoang_du_bao_95'][1])}"] if kq.get("khoang_du_bao_95")
+                 else ["- Khoảng dự báo 95%: không tính khi có dưới 3 nghiên cứu"]), "",
                "| Nghiên cứu | Biến cố/N can thiệp | Biến cố/N chứng | RR | KTC 95% | Trọng số (%) |",
                "|---|---|---|---|---|---|"]
         dl += [f"| {t['nghien_cuu']} | {t.get('su_kien_can_thiep', '—')}/{t.get('n_can_thiep', '—')} | "
@@ -4005,6 +4131,62 @@ def hiep_bien_hang_sau_loc(hang: Sequence[Dict[str, Any]], ts: Dict[str, Any]) -
             if len({r.get(c) for r in hang if r.get(c) not in (None, "")}) <= 1]
 
 
+def cot_can(loai: str, ts: Dict[str, Any]) -> List[str]:
+    """Các cột dữ liệu một phân tích đặc thù đọc (tên GỐC, chưa mở biến giả) — quần thể phân tích là người đủ các cột
+    này. `chay` và hình G6 dùng cùng hàm nên cùng tập người, cùng tập mức của biến phân loại."""
+    return ([ts[k] for k in LOAI[loai] if k not in ("nguong", "covariates", "nguong_wtp")
+             and k not in THAM_SO_KHONG_PHAI_COT]
+            + list(ts.get("covariates") or []) + [str(x) for x in ts.get("cot_tong_quan") or []]
+            + [str(x) for x in ts.get("cot_chu_ky") or []]
+            + [str(x) for x in [*(ts.get("cot_moc") or []), *(ts.get("cot_phu") or [])]]
+            + [str(x) for x in ts.get("cot_muc") or []]
+            + [ts[k] for k in LOAI_TUY_CHON.get(loai, ()) if ts.get(k) and k not in THAM_SO_KHONG_PHAI_COT])
+
+
+def mo_hiep_bien(hang: List[Dict[str, Any]], ts: Dict[str, Any]) -> tuple[List[Dict[str, Any]], Dict[str, Any],
+                                                                          Dict[str, Any], Dict[str, Any], List[str]]:
+    """Hiệp biến đưa vào mô hình (23/12/2026): bỏ biến hằng sau lọc, mở mỗi cột khai `hiep_bien_phan_loai` thành biến
+    giả `<cột>_<mã>` (tham chiếu là mã nhỏ nhất có trong dữ liệu phân tích — cùng hàm với phân tích chuẩn). Trả (dữ liệu
+    có thêm biến giả, tham số cho mô hình và kiểm chéo R/SPSS, tham số tên gốc để ghi đặc tả, {cột: {tham_chieu, muc,
+    ten}}, biến hằng đã bỏ)."""
+    cov, pl = list(ts.get("covariates") or []), [str(c) for c in ts.get("hiep_bien_phan_loai") or []]
+    ngoai = [c for c in pl if c not in cov]
+    if ngoai:
+        raise TuChoi(f"hiep_bien_phan_loai phải nằm trong covariates: {', '.join(ngoai)}")
+    bo = hiep_bien_hang_sau_loc(hang, ts)
+    goc = {k: v for k, v in ts.items() if k != "hiep_bien_phan_loai"}
+    if bo:
+        goc["covariates"] = [c for c in cov if c not in bo]
+    pl = [c for c in dict.fromkeys(pl) if c not in bo]
+    if not pl:
+        return hang, goc, goc, {}, bo
+    import pandas as pd  # noqa: PLC0415
+    import run_stats_analysis as RSA  # noqa: PLC0415
+
+    try:
+        df, bang = RSA.mo_rong_bien_gia(pd.DataFrame(hang), pl)
+    except RSA.LoiBienPhanLoai as e:
+        raise TuChoi(f"hiệp biến phân loại — {e}") from e
+    ten = [t for v in bang.values() for t in v["ten"]]
+    them = df[ten].to_dict("records")
+    return ([{**r, **t} for r, t in zip(hang, them)],
+            {**goc, "covariates": RSA.mo_rong_hiep_bien(goc["covariates"], bang)}, goc, bang, bo)
+
+
+def hiep_bien_nhieu_muc_chua_khai(study: str, hang: Sequence[Dict[str, Any]],
+                                  ts: Dict[str, Any]) -> List[Dict[str, Any]]:
+    """Hiệp biến mà từ điển G5 cho chọn MỘT trong ≥ 3 đáp án, dữ liệu có ≥ 3 mức, đặc tả không khai phân loại ⇒ mô hình
+    tính mã như số đo. Đúng khi SAP định trước dùng thang thứ bậc làm điểm số, sai với biến danh mục — máy không biết
+    SAP định cách nào nên nêu ra ở kết quả, không im lặng và không tự đổi mô hình."""
+    lua, pl = _nhan_lua_chon(study), set(map(str, ts.get("hiep_bien_phan_loai") or []))
+    ra = []
+    for c in map(str, ts.get("covariates") or []):
+        muc = {r.get(c) for r in hang if r.get(c) not in (None, "")}
+        if c in lua and c not in pl and len(muc) >= 3:
+            ra.append({"bien": c, "so_muc": len(muc)})
+    return ra
+
+
 def n_thuan_tap_nhom_con(ts: Dict[str, Any], hang_loc: Sequence[Dict[str, Any]],
                          hang_chung: Sequence[Dict[str, Any]]) -> Dict[str, Any]:
     """Ca–thuần tập, phân tích NHÓM CON (`loc`, 17/12/2026 — loại 8/23): tiểu thuần tập là mẫu ngẫu nhiên đơn của TOÀN
@@ -4046,13 +4228,7 @@ def chay(study: str, gate: str, loai: str, ts: Dict[str, Any], kiem_cheo_bat: bo
     if ts.get("cach_gop") not in (None, *CACH_GOP):
         raise TuChoi(f"cach_gop phải thuộc {list(CACH_GOP)}")
     _g4_da_khoa(study)
-    can = ([ts[k] for k in LOAI[loai] if k not in ("nguong", "covariates", "nguong_wtp")
-            and k not in THAM_SO_KHONG_PHAI_COT]
-           + list(ts.get("covariates") or []) + [str(x) for x in ts.get("cot_tong_quan") or []]
-           + [str(x) for x in ts.get("cot_chu_ky") or []]
-           + [str(x) for x in [*(ts.get("cot_moc") or []), *(ts.get("cot_phu") or [])]]
-           + [str(x) for x in ts.get("cot_muc") or []]
-           + [ts[k] for k in LOAI_TUY_CHON.get(loai, ()) if ts.get(k) and k not in THAM_SO_KHONG_PHAI_COT])
+    can = cot_can(loai, ts)
     tk_rong = None
     thieu_theo_bien: Optional[Dict[str, int]] = None  # dạng rộng đo lặp đếm theo người/lần đo — không có số theo cột
     if loai == "delphi":  # 16/12/2026: KHÔNG loại listwise — ô trống là không phản hồi vòng đó, vẫn là thành viên
@@ -4066,16 +4242,24 @@ def chay(study: str, gate: str, loai: str, ts: Dict[str, Any], kiem_cheo_bat: bo
     else:
         hang, csv_khoa, bo, thieu_theo_bien = doc_du_lieu_dem_thieu(study, can, ts.get("loc"))
         print(f"✓ Đọc dữ liệu khoá {csv_khoa.name}: {len(hang)} ca dùng được (loại {bo} ca thiếu dữ liệu)")
-    hang_sau_loc = hiep_bien_hang_sau_loc(hang, ts)
+    nhu_so = hiep_bien_nhieu_muc_chua_khai(study, hang, ts)
+    hang_mh, ts_mh, ts, bien_gia, hang_sau_loc = mo_hiep_bien(hang, ts)
+    nhu_so = [x for x in nhu_so if x["bien"] not in hang_sau_loc]
+    if bien_gia:
+        print("✓ Hiệp biến phân loại (biến giả, tham chiếu = mã nhỏ nhất): " + "; ".join(
+            f"{c} → {', '.join(v['ten'])} (tham chiếu {v['tham_chieu']})" for c, v in bien_gia.items()))
+    if nhu_so:
+        print("⚠️  Mã nhiều mức đang tính như số đo: " + ", ".join(f"{x['bien']} ({x['so_muc']} mức)" for x in nhu_so)
+              + " — biến danh mục thì khai ở `hiep_bien_phan_loai`; thang thứ bậc dùng làm điểm số thì SAP phải ghi rõ")
     if hang_sau_loc:
-        ts = {**ts, "covariates": [c for c in ts["covariates"] if c not in hang_sau_loc]}
         print(f"ℹ️  Hiệp biến hằng định sau lọc «{ts['loc']}» — loại khỏi mô hình nhóm con: {', '.join(hang_sau_loc)}")
     if loai == "ca_thuan_tap" and str(ts.get("loc") or "").strip():
         ts = n_thuan_tap_nhom_con(ts, hang, doc_du_lieu_dem_thieu(study, can, None)[0])
+        ts_mh = {**ts, "covariates": ts_mh["covariates"]}
     nhan_nhom = _nhan_lua_chon(study, toi_thieu=2).get(str(ts["phan_nhom"])) if ts.get("phan_nhom") else None
     if loai == "ban_do":  # 11/12/2026: nhãn của biến lập bản đồ và biến bảng chéo (chỉ để trình bày)
         nhan_nhom = _nhan_lua_chon(study, toi_thieu=2)
-    kq = tinh(loai, hang, ts, nhan_nhom)
+    kq = tinh(loai, hang_mh, ts_mh, nhan_nhom)
     if loai == "do_lap":  # mô tả theo thời điểm × nhóm (bảng/hình quỹ đạo) + thống kê dạng rộng
         kq["mo_ta_theo_moc"] = mo_ta_theo_moc(hang, ts["outcome"], ts["thoi_diem"], ts.get("nhom") or None)
         if tk_rong is not None:
@@ -4083,7 +4267,15 @@ def chay(study: str, gate: str, loai: str, ts: Dict[str, Any], kiem_cheo_bat: bo
     d = thu_muc_de_tai(study)
     py = cac_so_doi_chieu(loai, kq)
     boot = kq.get("bootstrap") if loai == "du_bao" else None
-    kc = kiem_cheo(loai, ts, hang, d, gate, py, boot) if kiem_cheo_bat else None
+    kc = kiem_cheo(loai, ts_mh, hang_mh, d, gate, py, boot) if kiem_cheo_bat else None
+    if bien_gia:  # G7 và cổng so `cot` với đặc tả SAP ⇒ ghi tên GỐC; tên biến giả vào khoá riêng
+        kq["hiep_bien_phan_loai"] = bien_gia
+        cot_kq = kq.get("cot") if isinstance(kq.get("cot"), dict) else {}
+        for k in ("hiep_bien", "covariates"):
+            if k in cot_kq:
+                cot_kq["hiep_bien_mo_hinh"], cot_kq[k] = cot_kq[k], list(ts["covariates"])
+    if nhu_so:
+        kq["hiep_bien_nhieu_muc_tinh_nhu_so"] = nhu_so
     if boot is not None:  # chỉ số hiệu chỉnh lạc quan của R (chạy thật) vào tóm tắt, cạnh số của Python
         boot["r"] = ((kc or {}).get("phan_mem", {}).get("r", {}).get("bootstrap") or {}).get("r") if kc else None
         boot["kiem_cheo_r"] = ((kc or {}).get("phan_mem", {}).get("r", {}).get("bootstrap") or {}).get("trang_thai") \
@@ -4100,7 +4292,8 @@ def chay(study: str, gate: str, loai: str, ts: Dict[str, Any], kiem_cheo_bat: bo
     tom = {"gate": gate, "study": study, "loai_dac_thu": loai, "n_total": n_phan_tich, "n_loai_thieu": bo,
            **({"thieu_theo_bien": thieu_theo_bien} if thieu_theo_bien is not None else {}),
            **({"n_quan_sat": len(hang)} if loai == "do_lap" else {}),
-           "dac_thu": kq, "dac_ta_phan_tich": {"loai_dac_thu": loai, **ts},
+           "dac_thu": kq,
+           "dac_ta_phan_tich": {"loai_dac_thu": loai, **ts, **({"hiep_bien_phan_loai": bien_gia} if bien_gia else {})},
            **({"hiep_bien_hang_sau_loc": hang_sau_loc} if hang_sau_loc else {}),
            "du_lieu_khoa": csv_khoa.name, "chay_luc": luc,
            # 17/11/2026: cùng khoá nguồn gốc với tóm tắt run_stats_analysis — G7 (doc_tom_tat_g6_hop_le) chỉ dựng Kết
@@ -4255,6 +4448,9 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap.add_argument("--nguong-wtp", dest="nguong_wtp", type=float, default=None,
                     help="kinh_te: ngưỡng sẵn lòng chi trả cho một đơn vị hiệu quả (SAP khai)")
     ap.add_argument("--covariates", default="")
+    ap.add_argument("--hiep-bien-phan-loai", dest="hiep_bien_phan_loai", default="",
+                    help="hiệp biến mã nhiều mức (thuộc --covariates, cách nhau dấu phẩy) mở thành biến giả "
+                         "<cột>_<mã>, tham chiếu là mã nhỏ nhất — mọi loại có hiệp biến")
     ap.add_argument("--cot-tong-quan", dest="cot_tong_quan", default="",
                     help="gop (tổng quan ô): các cột 0/1 «nghiên cứu gốc có trong tổng quan X», cách nhau dấu phẩy ⇒ "
                          "ma trận trích dẫn và CCA (Pieper 2014)")
@@ -4272,7 +4468,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     ts = {k: getattr(a, k) for k in LOAI[a.loai] if k not in ("covariates", "cot_chu_ky", "cot_moc", "ngay_moc",
                                                              "cot_muc")}
     ts |= {k: getattr(a, k) for k in LOAI_TUY_CHON.get(a.loai, ()) if getattr(a, k, None)
-           and k not in ("covariates", "moc_cif", "cot_lan_do", "moc_lan_do", "vars", "cot_tong_quan", "cot_phu")}
+           and k not in ("covariates", "hiep_bien_phan_loai", "moc_cif", "cot_lan_do", "moc_lan_do", "vars",
+                         "cot_tong_quan", "cot_phu")}
     if a.loai == "n_cua_1":
         ts["cot_chu_ky"] = [c.strip() for c in a.cot_chu_ky.split(",") if c.strip()]
     if a.loai == "delphi":
@@ -4300,11 +4497,13 @@ def main(argv: Optional[List[str]] = None) -> int:
         ts["hat_giong"] = a.hat_giong
     if a.loai == "mot_nhanh":  # r1 = 0 là ngưỡng Simon hợp lệ — không lọc theo truthiness
         ts |= {k: getattr(a, k) for k in ("n1", "r1", "n_ke_hoach", "r") if getattr(a, k) is not None}
-    if a.loai in ("du_bao", "canh_tranh", "diem_xu_huong", "nhi_thuc_am", "ca_thuan_tap", "sinh_thai",
-                  "di_truyen"):
+    if a.loai in LOAI_CO_HIEP_BIEN:
         ts["covariates"] = [c.strip() for c in a.covariates.split(",") if c.strip()]
-    if a.loai == "giai_thua":  # 17/12/2026 (loại 13/23): hiệp biến định trước (giá trị nền — ANCOVA)
-        ts["covariates"] = [c.strip() for c in a.covariates.split(",") if c.strip()]
+    if a.hiep_bien_phan_loai.strip():
+        if a.loai not in LOAI_CO_HIEP_BIEN:
+            print(f"✗ DỪNG: loại «{a.loai}» không có hiệp biến — bỏ --hiep-bien-phan-loai\n{CAN_KIEM}")
+            return 2
+        ts["hiep_bien_phan_loai"] = [c.strip() for c in a.hiep_bien_phan_loai.split(",") if c.strip()]
     if a.loai == "canh_tranh" and a.moc_cif.strip():
         try:
             ts["moc_cif"] = [float(x) for x in a.moc_cif.split(",") if x.strip()]

@@ -1,0 +1,229 @@
+{
+  "ghi_chu": "24/12/2026 — đọc bài bệnh–chứng giả lập như một phản biện: đặc điểm và phơi nhiễm phải theo nhóm ca và nhóm chứng, khoảng tứ phân vị không được thành số trích dẫn, độ nhạy khác phía phải nói ra, bảng mô hình nêu mức so sánh, phần mềm là phiên bản đã chạy.",
+  "dot_bien": [
+    {
+      "ma": "DPB-CA-CHUNG",
+      "chot": "[Đọc bài như phản biện 24/12] bảng 1 và phơi nhiễm của đề tài bệnh–chứng chia theo nhóm ca và nhóm chứng",
+      "tep": "tools/run_stats_analysis.py",
+      "cu": "if design_code == \"case_control\" and args.outcome_type != \"ordinal\" and args.group and args.outcome:",
+      "moi": "if design_code == \"khong-co\" and args.outcome_type != \"ordinal\" and args.group and args.outcome:",
+      "test": "tests/test_doc_bai_nhu_phan_bien_20261224.py::test_luot_g6_that_ghi_khoi_theo_benh_va_ban_thao_dung_khoi_do"
+    },
+    {
+      "ma": "DPB-CHI-BC",
+      "chot": "[Đọc bài như phản biện 24/12] chỉ đề tài bệnh–chứng mới đổi sang bảng ca–chứng",
+      "tep": "tools/run_stats_analysis.py",
+      "cu": "if design_code == \"case_control\" and args.outcome_type != \"ordinal\" and args.group and args.outcome:",
+      "moi": "if args.outcome_type != \"ordinal\" and args.group and args.outcome:",
+      "test": "tests/test_doc_bai_nhu_phan_bien_20261224.py::test_thiet_ke_khac_giu_bang_theo_phoi_nhiem"
+    },
+    {
+      "ma": "DPB-CHIEU",
+      "chot": "[Đọc bài như phản biện 24/12] mức lớn của kết cục là nhóm ca bệnh",
+      "tep": "tools/run_stats_analysis.py",
+      "cu": "_ca_chung=[CA_BENH if v == muc_kc[1] else NHOM_CHUNG",
+      "moi": "_ca_chung=[CA_BENH if v == muc_kc[0] else NHOM_CHUNG",
+      "test": "tests/test_doc_bai_nhu_phan_bien_20261224.py::test_bang1_va_phoi_nhiem_theo_ca_chung"
+    },
+    {
+      "ma": "DPB-GHEP",
+      "chot": "[Đọc bài như phản biện 24/12] ca–chứng ghép cặp cá thể không kiểm định bằng phép hai mẫu độc lập",
+      "tep": "tools/run_stats_analysis.py",
+      "cu": "t1 = table1_descriptive(d, \"_ca_chung\", bien, kiem_dinh_nen=not ghep_ca_the,",
+      "moi": "t1 = table1_descriptive(d, \"_ca_chung\", bien, kiem_dinh_nen=True,",
+      "test": "tests/test_doc_bai_nhu_phan_bien_20261224.py::test_ghep_cap_ca_the_khong_kiem_dinh_va_phoi_nhiem_nhieu_muc_khong_dem"
+    },
+    {
+      "ma": "DPB-BANG1-G7",
+      "chot": "[Đọc bài như phản biện 24/12] bản thảo bệnh–chứng in bảng ca–chứng của G6",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "    if isinstance(t1, dict) and t1.get(\"rows\") and t1.get(\"n_per_group\"):\n        return t1, True",
+      "moi": "    if isinstance(t1, dict) and t1.get(\"rows\") and not t1.get(\"n_per_group\"):\n        return t1, True",
+      "test": "tests/test_doc_bai_nhu_phan_bien_20261224.py::test_luot_g6_that_ghi_khoi_theo_benh_va_ban_thao_dung_khoi_do"
+    },
+    {
+      "ma": "DPB-HINH",
+      "chot": "[Đọc bài như phản biện 24/12] hình cột của bệnh–chứng là tỷ lệ phơi nhiễm ở hai nhóm",
+      "tep": "tools/hinh_g6.py",
+      "cu": "if thiet_ke == \"case_control\" and lg == \"nhi_phan\":",
+      "moi": "if thiet_ke == \"khong-co\" and lg == \"nhi_phan\":",
+      "test": "tests/test_doc_bai_nhu_phan_bien_20261224.py::test_hinh_cot_cua_benh_chung_la_ty_le_phoi_nhiem"
+    },
+    {
+      "ma": "DPB-KHOANG",
+      "chot": "[Đọc bài như phản biện 24/12] khoảng tứ phân vị sau trung vị không phải số trích dẫn",
+      "tep": "tools/cap_trich_dan.py",
+      "cu": "    return bool(_HAI_DAU_LE.fullmatch(trong) or _CHO_TRUNG_VI.search(truoc[:t.start()]))",
+      "moi": "    return bool(_HAI_DAU_LE.fullmatch(trong))",
+      "test": "tests/test_doc_bai_nhu_phan_bien_20261224.py::test_phan_biet_khoang_gia_tri_voi_so_trich_dan"
+    },
+    {
+      "ma": "DPB-KHOANG-RONG",
+      "chot": "[Đọc bài như phản biện 24/12] số trích dẫn sau «giai đoạn 3» không bị coi là khoảng giá trị",
+      "tep": "tools/cap_trich_dan.py",
+      "cu": "    return bool(_HAI_DAU_LE.fullmatch(trong) or _CHO_TRUNG_VI.search(truoc[:t.start()]))",
+      "moi": "    return True",
+      "test": "tests/test_doc_bai_nhu_phan_bien_20261224.py::test_phan_biet_khoang_gia_tri_voi_so_trich_dan"
+    },
+    {
+      "ma": "DPB-DANH-SO",
+      "chot": "[Đọc bài như phản biện 24/12] bản nộp đánh số lại trích dẫn mà không đổi số liệu",
+      "tep": "tools/ban_nop_g7.py",
+      "cu": "        if CTD.la_khoang_so(m.string[:m.start()], m[1]):",
+      "moi": "        if CTD.la_khoang_so(\"\", \"\"):",
+      "test": "tests/test_doc_bai_nhu_phan_bien_20261224.py::test_khoang_so_trung_so_tai_lieu_dang_dan_van_giu_nguyen"
+    },
+    {
+      "ma": "DPB-THU-TU",
+      "chot": "[Đọc bài như phản biện 24/12] khoảng giá trị không chiếm chỗ trong thứ tự tài liệu của bản nộp",
+      "tep": "tools/ban_nop_g7.py",
+      "cu": "    for m in CTD.tim_dau_trich(_TRICH, than + sau):",
+      "moi": "    for m in _TRICH.finditer(than + sau):",
+      "test": "tests/test_doc_bai_nhu_phan_bien_20261224.py::test_ban_nop_khong_doi_khoang_tu_phan_vi_thanh_trich_dan"
+    },
+    {
+      "ma": "DPB-TONG-HOP",
+      "chot": "[Đọc bài như phản biện 24/12] báo cáo tổng hợp không đổi khoảng giá trị khi đánh số lại",
+      "tep": "tools/bao_cao_tong_hop.py",
+      "cu": "        if CTD.la_khoang_so(van[:m.start()], m[1]):",
+      "moi": "        if CTD.la_khoang_so(\"\", \"\"):",
+      "test": "tests/test_doc_bai_nhu_phan_bien_20261224.py::test_cac_bo_doc_trich_dan_khac_cung_bo_qua_khoang_gia_tri"
+    },
+    {
+      "ma": "DPB-DO-NHAY",
+      "chot": "[Đọc bài như phản biện 24/12] phân tích độ nhạy khác phía với phân tích chính được liệt kê",
+      "tep": "tools/so_sanh_phan_nhom.py",
+      "cu": "        if _phia(r) != _phia(c[0]):",
+      "moi": "        if _phia(r) == -_phia(c[0]) != 0:",
+      "test": "tests/test_doc_bai_nhu_phan_bien_20261224.py::test_doi_chieu_do_nhay_dem_dung_phan_tich_khac_phia"
+    },
+    {
+      "ma": "DPB-HAN-CHE",
+      "chot": "[Đọc bài như phản biện 24/12] hạn chế nêu kết quả chính chưa vững khi độ nhạy khác phía",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "    if not dc.get(\"khac\") or _DA_BAN_DO_NHAY.search(str(da_viet or \"\")):",
+      "moi": "    if dc or _DA_BAN_DO_NHAY.search(str(da_viet or \"\")):",
+      "test": "tests/test_doc_bai_nhu_phan_bien_20261224.py::test_ket_qua_va_han_che_noi_ro_do_nhay_khac_phia"
+    },
+    {
+      "ma": "DPB-HAN-CHE-LAP",
+      "chot": "[Đọc bài như phản biện 24/12] tác giả đã bàn về độ nhạy thì máy không thêm câu",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "    if not dc.get(\"khac\") or _DA_BAN_DO_NHAY.search(str(da_viet or \"\")):",
+      "moi": "    if not dc.get(\"khac\"):",
+      "test": "tests/test_doc_bai_nhu_phan_bien_20261224.py::test_ket_qua_va_han_che_noi_ro_do_nhay_khac_phia"
+    },
+    {
+      "ma": "DPB-BIEN",
+      "chot": "[Đọc bài như phản biện 24/12] giả thuyết so với biên không đối chiếu theo giá trị không có liên quan",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "    if (_sap_tom_tat(Path(out_dir), study).get(\"loai_gia_thuyet\") or \"\") in _KHUNG_GIA_THUYET_VI:\n        return {}\n    cm =",
+      "moi": "    if (_sap_tom_tat(Path(out_dir), study).get(\"loai_gia_thuyet\") or \"\") == \"khong-co\":\n        return {}\n    cm =",
+      "test": "tests/test_doc_bai_nhu_phan_bien_20261224.py::test_do_nhay_cung_phia_hoac_gia_thuyet_co_bien"
+    },
+    {
+      "ma": "DPB-PHAN-CHINH",
+      "chot": "[Đọc bài như phản biện 24/12] bản nộp giữ câu đối chiếu độ nhạy ở phần chính",
+      "tep": "tools/ban_nop_g7.py",
+      "cu": "            chinh += [*dc, \"\"] if dc else []",
+      "moi": "            phu += [*dc, \"\"] if dc else []",
+      "test": "tests/test_doc_bai_nhu_phan_bien_20261224.py::test_ban_nop_giu_cau_doi_chieu_o_phan_chinh"
+    },
+    {
+      "ma": "DPB-KHONG-TT",
+      "chot": "[Đọc bài như phản biện 24/12] sAP không nêu phép so sánh thì Phương pháp nói không kiểm định tương tác",
+      "tep": "tools/so_sanh_phan_nhom.py",
+      "cu": "không kiểm định tương tác\"}.get(cach or CACH_KHONG)",
+      "moi": "không kiểm định tương tác\"}.get(cach or \"\", \"; chỉ mô tả\")",
+      "test": "tests/test_doc_bai_nhu_phan_bien_20261224.py::test_sap_khong_neu_phep_so_sanh_thi_phuong_phap_noi_khong_kiem_dinh"
+    },
+    {
+      "ma": "DPB-MUC-SO",
+      "chot": "[Đọc bài như phản biện 24/12] bảng mô hình nói mức nào so với mức nào",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "            if _BANG_HE_SO_RE.match(dong[i]):\n                he_so.update(range(i, j))",
+      "moi": "            if _BANG_HE_SO_RE.match(dong[i]):\n                he_so.update(range(i, i))",
+      "test": "tests/test_doc_bai_nhu_phan_bien_20261224.py::test_bang_mo_hinh_noi_muc_nao_so_voi_muc_nao"
+    },
+    {
+      "ma": "DPB-MUC-CHIEU",
+      "chot": "[Đọc bài như phản biện 24/12] hệ số là mã lớn so với mã nhỏ",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "    thap, cao = sorted(ma, key=int)",
+      "moi": "    cao, thap = sorted(ma, key=int)",
+      "test": "tests/test_doc_bai_nhu_phan_bien_20261224.py::test_bang_mo_hinh_noi_muc_nao_so_voi_muc_nao"
+    },
+    {
+      "ma": "DPB-YATES",
+      "chot": "[Đọc bài như phản biện 24/12] bản thảo nêu tên phép kiểm đầy đủ",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "TEN_PHEP_KIEM = {\"Chi-square\": \"kiểm định χ² có hiệu chỉnh liên tục Yates\",",
+      "moi": "TEN_PHEP_KIEM = {\"Chi-square\": \"kiểm định χ²\",",
+      "test": "tests/test_doc_bai_nhu_phan_bien_20261224.py::test_ten_phep_kiem_day_du_va_giai_thich_khi_ktc_va_p_khac_phia"
+    },
+    {
+      "ma": "DPB-KTC-P",
+      "chot": "[Đọc bài như phản biện 24/12] giải thích khi khoảng tin cậy và p nằm khác phía",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "        dong += _ktc_va_p_khac_cach(po)",
+      "moi": "        dong += []",
+      "test": "tests/test_doc_bai_nhu_phan_bien_20261224.py::test_ten_phep_kiem_day_du_va_giai_thich_khi_ktc_va_p_khac_phia"
+    },
+    {
+      "ma": "DPB-CO-MAU",
+      "chot": "[Đọc bài như phản biện 24/12] câu cỡ mẫu không chép ghi chép của bộ tính",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "r\"^Two-proportion \\([a-z_-]+, \"",
+      "moi": "r\"^Two-proportion \\([a-z_]+, \"",
+      "test": "tests/test_doc_bai_nhu_phan_bien_20261224.py::test_cau_co_mau_la_cau_van"
+    },
+    {
+      "ma": "DPB-NGOAC",
+      "chot": "[Đọc bài như phản biện 24/12] tên biến kèm lời giải nghĩa có ngoặc riêng được dọn",
+      "tep": "tools/ban_nop_g7.py",
+      "cu": "r\"\\b([a-z][a-z0-9_]*) \\(((?:[^()]|\\([^()]*\\))+)\\)\"",
+      "moi": "r\"\\b([a-z][a-z0-9_]*) \\(([^()]+)\\)\"",
+      "test": "tests/test_doc_bai_nhu_phan_bien_20261224.py::test_ten_bien_co_loi_giai_nghia_mang_ngoac_rieng"
+    },
+    {
+      "ma": "DPB-PHAN-MEM",
+      "chot": "[Đọc bài như phản biện 24/12] phương pháp nêu phần mềm thực chạy",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "phan_mem = ((sap.get(\"phan_mem_da_chay\") if not dinh_tinh else None) or sap.get(\"phan_mem\")",
+      "moi": "phan_mem = (sap.get(\"phan_mem\")",
+      "test": "tests/test_doc_bai_nhu_phan_bien_20261224.py::test_phuong_phap_uu_tien_phien_ban_thuc_chay"
+    },
+    {
+      "ma": "DPB-PM-KHOP",
+      "chot": "[Đọc bài như phản biện 24/12] chỉ nêu phần mềm kiểm chéo khi kết quả khớp",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "if (cheo.get(khoa) or {}).get(\"trang_thai\") == \"KHOP\" and ban:",
+      "moi": "if ban:",
+      "test": "tests/test_doc_bai_nhu_phan_bien_20261224.py::test_ban_thao_neu_phan_mem_thuc_chay"
+    },
+    {
+      "ma": "DPB-PM-TAI-CHAY",
+      "chot": "[Đọc bài như phản biện 24/12] tái chạy ở máy khác phiên bản gói không bị gọi là lệch",
+      "tep": "tools/tai_chay_g6.py",
+      "cu": "\"disclaimer\", \"ghi_chu\", \"phan_mem\"})",
+      "moi": "\"disclaimer\", \"ghi_chu\"})",
+      "test": "tests/test_doc_bai_nhu_phan_bien_20261224.py::test_chi_muc_g6_ghi_phien_ban_va_tai_chay_khong_so_phien_ban"
+    },
+    {
+      "ma": "DPB-THIET-LAP-NOI",
+      "chot": "[Đọc bài như phản biện 24/12] câu phần mềm kèm thiết lập khi chuẩn báo cáo đòi (STREGA 12a, STROBE-MR 9a)",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "+ (f\"; {thiet_lap}\" if thiet_lap else \"\")",
+      "moi": "+ \"\"",
+      "test": "tests/test_doc_bai_nhu_phan_bien_20261224.py::test_phan_mem_kem_thiet_lap_khi_chuan_doi"
+    },
+    {
+      "ma": "DPB-THIET-LAP-MR",
+      "chot": "[Đọc bài như phản biện 24/12] số lần bootstrap và hạt giống lấy từ lượt chạy, không phải hằng mặc định",
+      "tep": "tools/mo_hinh_mr.py",
+      "cu": "lấy từ {tv['so_lan_bootstrap']} lần bootstrap",
+      "moi": "lấy từ {SO_LAN_BOOT} lần bootstrap",
+      "test": "tests/test_doc_bai_nhu_phan_bien_20261224.py::test_phan_mem_kem_thiet_lap_khi_chuan_doi"
+    }
+  ]
+}

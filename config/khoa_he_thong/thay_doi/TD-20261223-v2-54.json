@@ -1,0 +1,32 @@
+{
+ "ma": "TD-20261223-v2-54",
+ "phien_ban": 2,
+ "luc": "2026-12-23T09:42:19Z",
+ "ly_do": "Vá lỗi sai âm thầm ở bộ máy thiết kế đặc thù của G6 (23/12/2026): hiệp biến mã nhiều mức có chỗ khai phân loại, kết cục và chuẩn tham chiếu phải mã 0/1, mô hình dự báo từ chối cộng tuyến; kho riêng không theo dõi bit thực thi; agent bỏ dặn chờ PR 254 đã gộp",
+ "tep": [
+  ".claude/agents/bien-so-nghien-cuu.md",
+  ".claude/agents/dieu-phoi-g6.md",
+  ".claude/agents/phan-tich-thong-ke.md",
+  "config/dot_bien/hiep-bien-dac-thu-20261223.json",
+  "config/dot_bien_dinh_ky.json",
+  "config/dot_bien_thoi_gian.json",
+  "runtime/manifests/agent_source_manifest.csv",
+  "tests/test_agent_khong_dan_theo_pr_cho_gop_20261223.py",
+  "tests/test_hiep_bien_nhieu_muc_dac_thu_20261223.py",
+  "tests/test_ho_so_rieng_20261223.py",
+  "tools/hinh_g6.py",
+  "tools/ho_so_rieng.py",
+  "tools/phan_tich_thiet_ke_dac_thu.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "94c17bc1"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

@@ -130,10 +130,10 @@ _KQ = {
 
 
 @pytest.mark.parametrize("loai, phai_co", [
-    ("dinh_tinh", ["| Gia đình hỗ trợ | 8 | 0.4 | 0.2188–0.6134 |", "20 bản gỡ băng"]),
+    ("dinh_tinh", ["| Gia đình hỗ trợ | 8/20 |", "20 bản gỡ băng"]),
     ("du_bao", ["C-statistic (AUC trong mẫu) = 0.7059", "| `tuoi` | 1.039 |"]),
-    ("gop", ["RR gộp (hiệu ứng ngẫu nhiên) = 0.6932", "I² = 0.0%", "| TN01-2016 | 0.6899 |"]),
-    ("chan_doan", ["AUC = 0.5997", "| Độ nhạy | 0.3529 |", "LR+ = 1.8151"]),
+    ("gop", ["RR gộp (hiệu ứng ngẫu nhiên) = 0.6932⟦2⟧", "I² = 0.0⟦1⟧%", "| TN01-2016 | 0.6899⟦2⟧ |"]),
+    ("chan_doan", ["AUC = 0.5997⟦3⟧", "| Độ nhạy | 0.3529⟦3⟧ |", "LR+ = 1.8151⟦2⟧"]),
 ])
 def test_g7_khoi_dac_thu_chep_nguyen_van_va_qua_tu_kiem(loai, phai_co):
     tt = {"loai_dac_thu": loai, "dac_thu": _KQ[loai], "n_total": 20}

@@ -59,6 +59,7 @@ import sys
 # Windows: stdout mặc định cp1252 giết print() tiếng Việt — ép UTF-8 (chốt BH55/R4)
 import sys as _sys_r4
 import unicodedata
+from collections import Counter
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, List, Mapping, Optional, Sequence
@@ -514,6 +515,21 @@ def count_placeholders(text: str) -> Dict[str, int]:
     }
 
 
+_CHUA_CO_TT = re.compile(r"^(?P<nhan>.*[:=|][*_\s]*|[ \t*_]*(?:\(\d+\)[*_\s]*)?)chưa có thông tin\b", re.I)
+
+
+def nhan_chua_co_thong_tin(text: str) -> List[str]:
+    """Dòng bản thảo có nhãn mà nội dung là «chưa có thông tin»: người viết đã xoá ô [CẦN…] nhưng chưa viết gì.
+
+    23/12/2026: bài tổng quan để trống trích dẫn của các nguồn đưa vào (PRISMA 2020 mục 17) kiểu này vẫn qua cổng."""
+    ra = []
+    for d in text.splitlines():
+        m = _CHUA_CO_TT.match(d)
+        if m:
+            ra.append(re.sub(r"[*_`]+", "", m["nhan"]).strip(" :=|")[:80] or "dòng không có nội dung")
+    return ra
+
+
 def _section(text: str, start_marker: str, end_marker: str) -> str:
     """Cắt một mục của bản thảo (rỗng nếu không tìm thấy)."""
     i = text.find(start_marker)
@@ -756,11 +772,44 @@ def doi_chieu_ket_qua_g6(study: str, out_dir: Path, manuscript_text: str,
     dss = doi_chieu_da_so_sanh_g6(out_dir, manuscript_text)
     if dss is not None:
         ket.append(dss)
+    # 23/12/2026: số người «được ngẫu nhiên hoá» trong lời văn phải là số của sổ sàng lọc
+    nn = doi_chieu_so_ngau_nhien(out_dir, study, manuscript_text)
+    if nn is not None:
+        ket.append(nn)
     for muc in ("BLOCK", "REVIEW"):
         xau = [k["evidence"] for k in ket if k["status"] == muc]
         if xau:
             return {"status": muc, "evidence": "; ".join(xau)}
     return {"status": "PASS", "evidence": "; ".join(k["evidence"] for k in ket)}
+
+
+_NGAU_NHIEN_RE = (
+    re.compile(r"(\d[\d.]*)\s+(?:người|bệnh nhân)(?:\s+(?:bệnh|tham gia))?\s+(?:đã\s+)?được\s+"
+               r"(?:phân bổ\s+)?ngẫu nhiên"),
+    re.compile(r"ngẫu nhiên h(?:oá|óa)\s+(\d[\d.]*)\s+(?:người|bệnh nhân)"),
+)
+
+
+def doi_chieu_so_ngau_nhien(out_dir: Path, study: str, manuscript_text: str) -> Optional[Dict[str, str]]:
+    """Mỗi «N người được (phân bổ) ngẫu nhiên» của thân bài phải là tổng hoặc một nhánh của sổ sàng lọc đã kiểm; None
+    khi không có sổ dùng được hoặc biến thể không ngẫu nhiên hoá từng người.
+
+    23/12/2026 (đọc như phản biện): Tóm tắt viết «Trong 708 người được ngẫu nhiên hoá» khi sổ ghi 769 người được phân bổ
+    và 708 người được phân tích — giấu 61 người mất sau ngẫu nhiên hoá (CONSORT 2025 mục 22a), và mọi cổng vẫn xanh."""
+    import run_g7_auto as G7  # noqa: PLC0415 — import lười, tránh vòng import
+
+    so = G7.so_phan_bo_ngau_nhien_g7(Path(out_dir), study)
+    if not so:
+        return None
+    than = _chuan_hoa_chinh_ta((manuscript_text or "").split("## TÀI LIỆU THAM KHẢO")[0])
+    dung = {so["tong"], *so["nhanh"]}
+    lech = sorted({m[1].rstrip(".") for mau in _NGAU_NHIEN_RE for m in mau.finditer(than)
+                   if int(m[1].replace(".", "")) not in dung})
+    if lech:
+        return {"status": "BLOCK", "evidence": (
+            f"bản thảo viết {', '.join(lech)} người được ngẫu nhiên hoá, sổ sàng lọc ghi {so['tong']} "
+            f"({' + '.join(str(x) for x in so['nhanh'])}) — số được phân tích phải viết là «được phân tích»")}
+    return {"status": "PASS", "evidence": f"số người ngẫu nhiên hoá khớp sổ sàng lọc ({so['tong']})"}
 
 
 # ── Đa so sánh SAP §8 sang bản thảo (08/12/2026 — G6 phương án b, phần «nhãn thăm dò + p hiệu chỉnh sang G7») ─────
@@ -1012,16 +1061,129 @@ def doi_chieu_phan_tich_khac_g6(out_dir: Path, manuscript_text: str) -> Optional
         "status": "PASS", "evidence": du}
 
 
+def doi_chieu_so_sanh_phan_nhom_g6(out_dir: Path, manuscript_text: str) -> Optional[Dict[str, str]]:
+    """{status, evidence} — phép so sánh ước lượng GIỮA các phân nhóm (SAP §7) của G6 có ở mục Kết quả, đúng p tương tác
+    (23/12/2026). Hai ước lượng nam/nữ đặt cạnh nhau mà thiếu phép so sánh ⇒ người đọc suy khác biệt từ hai giá trị p
+    riêng (STROBE 12b, CONSORT 2025) ⇒ CHẶN. Phân nhóm G6 không so được vì dữ liệu ⇒ bản thảo phải nói ra. Chỉ mục
+    không có phép so sánh nào ⇒ None."""
+    import so_sanh_phan_nhom as SPN  # noqa: PLC0415
+
+    kh = _read_json(Path(out_dir) / TEP_SAP_KET_QUA_G6).get("phan_nhom")
+    if not isinstance(kh, dict) or not (kh.get("so_sanh") or kh.get("khong_so")):
+        return None
+    kq = _section(manuscript_text or "", "III. KẾT QUẢ", "IV. BÀN LUẬN")
+    m = re.search(rf"^\*\*[^*\n]*{SPN.TIEU_DE_BAN_THAO}[^*\n]*\*\*[^\n]*\n(.*?)(?=^\*\*|^---|^##\s|\Z)", kq,
+                  re.MULTILINE | re.DOTALL)
+    if m is None:
+        return {"status": "BLOCK", "evidence": "G6 đã so sánh ước lượng giữa các phân nhóm (SAP §7) mà mục Kết quả "
+                                               f"không có khối «{SPN.TIEU_DE_BAN_THAO}»"}
+    can = Counter(SPN.chu_p(s["p"]) for s in kh.get("so_sanh") or [])
+    co = Counter(re.findall(r"p tương tác ((?:=|<) \d,\d{3})", m.group(1)))
+    loi = ([f"p tương tác bản thảo {sorted(co.elements())} ≠ chỉ mục G6 {sorted(can.elements())}"] if co != can
+           else [])
+    n_ko = len(kh.get("khong_so") or [])
+    n_noi = len(re.findall(r"^Không so sánh được ước lượng", m.group(1), re.MULTILINE))
+    if n_noi < n_ko:
+        loi.append(f"{n_ko} họ phân nhóm G6 không so sánh được, bản thảo mới nói {n_noi}")
+    if loi:
+        return {"status": "BLOCK", "evidence": "so sánh giữa các phân nhóm SAP §7: " + "; ".join(loi)}
+    return {"status": "PASS", "evidence": f"so sánh giữa các phân nhóm SAP §7: {sum(can.values())} p tương tác khớp "
+                                          "chỉ mục G6" + (f", {n_ko} họ không so được đã nêu lý do" if n_ko else "")}
+
+
 def doi_chieu_phan_tich_sap_g6(out_dir: Path, manuscript_text: str) -> Optional[Dict[str, str]]:
-    """G7-AUTO-08 trọn vẹn: độ nhạy ở §5 (`doi_chieu_do_nhay_g6`) và các vai còn lại (`doi_chieu_phan_tich_khac_g6`) —
-    lấy trạng thái XẤU hơn, giữ cả hai bằng chứng. Cả hai không áp dụng ⇒ None."""
-    ds = [x for x in (doi_chieu_do_nhay_g6(out_dir, manuscript_text),
-                      doi_chieu_phan_tich_khac_g6(out_dir, manuscript_text)) if x]
+    """G7-AUTO-08 trọn vẹn: độ nhạy ở §5 (`doi_chieu_do_nhay_g6`), các vai còn lại (`doi_chieu_phan_tich_khac_g6`) và
+    phép so sánh giữa các phân nhóm (`doi_chieu_so_sanh_phan_nhom_g6`), quần thể ý định điều trị
+    (`doi_chieu_quan_the_itt`) — lấy trạng thái XẤU nhất, giữ mọi bằng chứng. Không phép nào áp dụng ⇒ None."""
+    return gop_xau_nhat(doi_chieu_do_nhay_g6(out_dir, manuscript_text),
+                        doi_chieu_phan_tich_khac_g6(out_dir, manuscript_text),
+                        doi_chieu_so_sanh_phan_nhom_g6(out_dir, manuscript_text),
+                        doi_chieu_quan_the_itt(out_dir, manuscript_text),
+                        doi_chieu_ket_cuc_phu_bo(out_dir, manuscript_text))
+
+
+_NEU_KHONG_PT = re.compile(r"khong (?:duoc |the )?phan tich|chua phan tich|not (?:be |been )?analy[sz]ed")
+
+
+def doi_chieu_ket_cuc_phu_bo(out_dir: Path, manuscript_text: str) -> Optional[Dict[str, str]]:
+    """Kết cục phụ SAP §2 khai «KHÔNG phân tích trong đề tài này: <lý do>» phải được bản thảo nói thẳng, cạnh tên kết
+    cục (23/12/2026). SAP không có dòng nào như vậy ⇒ None. So bằng tên nên chỉ kết luận «chưa thấy», không khẳng định
+    là giấu ⇒ REVIEW."""
+    import hop_dong_sap as HD  # noqa: PLC0415
+
+    out_dir = Path(out_dir)
+    hd, loi = HD.doc(out_dir, out_dir.name)
+    ds = HD.ket_cuc_phu_khong_phan_tich(hd) if hd is not None and not loi else []
     if not ds:
         return None
+    dong = [HD.ten_ket_cuc_gon(d) for d in (manuscript_text or "").splitlines()]
+
+    def _da_noi(ten: str) -> bool:
+        gon = re.escape(HD.ten_ket_cuc_gon(ten))
+        return any(_NEU_KHONG_PT.search(d[max(0, m.start() - 80):m.end() + 80])
+                   for d in dong for m in re.finditer(gon, d))
+
+    im = [t for t, _ in ds if not _da_noi(t)]
+    if im:
+        return {"status": "REVIEW", "evidence": (
+            f"SAP §2 khai không phân tích {'; '.join(im)} mà bản thảo chưa có câu nào nói rõ — nêu tên kết cục và lý "
+            "do ở Phương pháp hoặc Kết quả (kết cục định trước vắng mặt là dấu hiệu báo cáo chọn lọc)")}
+    return {"status": "PASS", "evidence": f"bản thảo nói rõ {len(ds)} kết cục phụ không phân tích"}
+
+
+_NEU_ITT = re.compile(r"ý định điều trị|(?<!\w)ITT(?!\w)|intention[- ]to[- ]treat", re.IGNORECASE)
+_NEU_NGOAI_PHAN_TICH = re.compile(r"không có trong tập phân tích|(?:không|chưa)[^.;]{0,30}(?:được |đưa vào )phân tích|"
+                                  r"loại khỏi[^.;]{0,20}phân tích|not included in the[^.;]{0,30}analys", re.IGNORECASE)
+_KHAI_KHONG_DOI = re.compile(r"không có (?:bất kỳ )?thay đổi(?: nào)? so với[^.;]{0,40}(?:đề cương|kế hoạch)",
+                             re.IGNORECASE)
+
+
+def doi_chieu_quan_the_itt(out_dir: Path, manuscript_text: str) -> Optional[Dict[str, str]]:
+    """Thử nghiệm có SAP chốt ý định điều trị mà tập phân tích hẹp hơn số đã phân bổ
+    (`run_g7_auto.lech_quan_the_itt_g7`, 23/12/2026): bản thảo phải nói thẳng ở một câu, và không được khai «không có
+    thay đổi nào so với đề cương». CONSORT 2025 mục 10, 21b, 22a. Không lệch ⇒ None; không đo được ⇒ REVIEW."""
+    import run_g7_auto as G7  # noqa: PLC0415 — import lười (run_g7_auto nhập module này)
+
+    out_dir = Path(out_dir)
+    try:
+        lech = G7.lech_quan_the_itt_g7(out_dir, out_dir.name)
+    except Exception as e:  # noqa: BLE001 — phép đo hỏng ⇒ «chưa đo được», không im lặng thành đạt
+        return {"status": "REVIEW",
+                "evidence": f"quần thể ý định điều trị: chưa đo được ({type(e).__name__}: {str(e)[:120]})"}
+    if not lech:
+        return None
+    ta = f"{lech['phan_tich']}/{lech['phan_bo']} người đã phân bổ được phân tích trong khi SAP §4 chốt ý định điều trị"
+    cach = ("đưa đủ người đã phân bổ vào phân tích chính (gán đa trị khi thiếu kết cục) rồi chạy lại G6, hoặc khai đây "
+            "là thay đổi so với kế hoạch kèm lý do")
+    neu = any(_NEU_ITT.search(c) and _NEU_NGOAI_PHAN_TICH.search(c)
+              for c in re.split(r"(?<=[^\d\s])\.\s+|\n", manuscript_text or ""))
+    if not neu:
+        return {"status": "BLOCK", "evidence": f"{ta}; bản thảo không nói chỗ lệch này — {cach}"}
+    if _KHAI_KHONG_DOI.search(manuscript_text or ""):
+        return {"status": "BLOCK", "evidence": f"{ta}; bản thảo lại khai không có thay đổi so với đề cương — {cach}"}
+    return {"status": "PASS", "evidence": f"{ta}; bản thảo đã khai"}
+
+
+def doi_chieu_o_nho(out_dir: Path, study: str, manuscript_text: str) -> Optional[Dict[str, str]]:
+    """Quy tắc công bố «ô có dưới k người» của SAP trên bản thảo (23/12/2026; `che_o_nho.cham`): còn ô vi phạm ⇒ BLOCK;
+    không đo được ⇒ REVIEW «chưa đo được»; SAP không ghi quy tắc và bản thảo không che ⇒ None."""
+    import che_o_nho as CON  # noqa: PLC0415
+    import run_g7_auto as G7  # noqa: PLC0415 — import lười (run_g7_auto nhập module này)
+
+    try:
+        return CON.cham(Path(out_dir), study, manuscript_text,
+                        (G7._so_do_luong_goc_g7(Path(out_dir), study) or {}).get("nhanh"))
+    except Exception as e:  # noqa: BLE001 — phép đo hỏng ⇒ «chưa đo được», không im lặng thành đạt
+        return {"status": "REVIEW",
+                "evidence": f"quy tắc công bố ô nhỏ: chưa đo được ({type(e).__name__}: {str(e)[:160]})"}
+
+
+def gop_xau_nhat(*ds: Optional[Mapping[str, str]]) -> Optional[Dict[str, str]]:
+    """Gộp nhiều phép đo của một tiêu chí: trạng thái XẤU nhất, giữ mọi bằng chứng; không phép nào áp dụng ⇒ None."""
+    co = [x for x in ds if x]
     muc = {"PASS": 0, "REVIEW": 1, "BLOCK": 2}
-    return {"status": max((x["status"] for x in ds), key=lambda s: muc.get(s, 1)),
-            "evidence": " · ".join(x["evidence"] for x in ds)}
+    return {"status": max((x["status"] for x in co), key=lambda s: muc.get(s, 1)),
+            "evidence": " · ".join(x["evidence"] for x in co)} if co else None
 
 
 def o_cho_co_du_kien(out_dir: Path, study: str, text: str, design_code: Optional[str] = None) -> List[str]:
@@ -1260,6 +1422,11 @@ def cham_chong_spin(text: str, out_dir: Path, study: str, meta: Mapping[str, Any
         for bt, cum in DG._CUM_NHAN_QUA:
             if bt.search(hai_muc):
                 loi.append(f"nhân quả: {cum} — thiết kế {design_code} chỉ cho thấy liên quan")
+    ul = DG.uoc_luong_gan_da_tri(study, Path(out_dir))
+    ban_luan = _muc_den_tieu_de_sau(text or "", "Tóm tắt phát hiện chính").split("\n**", 1)[0]
+    loi += [f"trình ước lượng ca đầy đủ như kết quả chính trong khi SAP chốt gán đa trị "
+            f"({DG._chu_uoc_luong(ul['chinh'])}): «{c[:110]}»"
+            for c in DG.cau_dung_nham_ca_day_du(hai_muc + "\n" + ban_luan, ul)]
     xem: List[str] = []
     ten = ket_cuc_chinh_da_chot(meta)
     if design_code == "qualitative":
@@ -1304,6 +1471,7 @@ def evaluate_g7_quality(
     guardrail_passed: Optional[bool] = None,
     design_drift_warning: Any = _UNSET,
     tien_de: Optional[Mapping[str, Mapping[str, str]]] = None,
+    ban_word: str = "",  # 23/12/2026: lời báo tệp Word lạc hậu (`_word_lac_hau`)
     ket_qua_g6: Optional[Mapping[str, str]] = None,
     citation_detail: str = "",
     do_nhay_g6: Optional[Mapping[str, str]] = None,
@@ -1312,11 +1480,19 @@ def evaluate_g7_quality(
     dien_sai_kieu: Optional[List[str]] = None,
     chong_spin: Optional[Mapping[str, str]] = None,
     k18_nop: Optional[Mapping[str, Any]] = None,
+    o_nho: Optional[Mapping[str, str]] = None,
+    la_gia_lap: bool = False,
 ) -> Dict[str, Any]:
     """Chấm G7 theo hai tầng: máy kiểm được vs người thật phải chốt.
 
     `k18_nop` (08/12/2026): kết quả `cham_k18_nop` (K18 chế độ nộp trên thân bài) — có ⇒ G7-AUTO-04 chấm thêm từng mục
     chuẩn báo cáo của thiết kế; None ⇒ người gọi không đo (kiểm đơn vị), G7-AUTO-04 chỉ xét đề mục IMRAD.
+
+    `o_nho` (23/12/2026): kết quả doi_chieu_o_nho — quy tắc công bố ô nhỏ của SAP, gộp vào G7-AUTO-08; None ⇒ SAP không
+    ghi quy tắc.
+
+    `la_gia_lap` (23/12/2026): đề tài kiểm thử dùng «chưa có thông tin» làm lời điền trung tính; đề tài thật để chữ đó
+    sau một nhãn là còn ô trống, G7-AUTO-05 không cho đạt.
 
     `checkpoints` là dict {"G0": {...}, "G1": {...}, …, "G7": {...}}.
     `tien_de` (04/10/2026, G7-01): trạng thái SỐNG G0–G6 do evaluate_study tính (tien_de_song); vắng ⇒ «không đo được»
@@ -1430,6 +1606,9 @@ def evaluate_g7_quality(
         con_trong = [f"{ph['total']} ô [CẦN…]"] if ph["total"] else []
     # Lỗi CẤU TRÚC đứng trước (bằng chứng chỉ hiện 3 dòng đầu).
     con_trong = [f"ô «[CẦN» KHÔNG đóng ngoặc: «{x}…»" for x in o_can_chua_dong(_chuan_hoa_chinh_ta(text))] + con_trong
+    trung_tinh = nhan_chua_co_thong_tin(text)
+    if trung_tinh and not la_gia_lap:
+        con_trong = con_trong + [f"nhãn chưa có nội dung: «{x}»" for x in trung_tinh]
     # 23/11/2026: ô chờ ở chỗ bộ sinh ĐÃ CÓ dữ kiện đã chốt để viết là LỖI BỘ SINH (không phải phần tác giả còn nợ)
     # ⇒ CHẶN, kể cả khi người điền đã lấp ô đó (bộ sinh ghi ô của bản vừa sinh vào G7_checkpoint).
     o_du_kien = list(dict.fromkeys(o_cho_du_kien or []))
@@ -1453,13 +1632,17 @@ def evaluate_g7_quality(
 
     automatic.append(_criterion(
         "G7-AUTO-05", "Không còn ô trống / ô mẫu chưa soạn trong phần bản thảo gửi tạp chí",
-        "BLOCK" if o_du_kien else "PASS" if not con_trong and ph["results"] == 0 else "REVIEW",
+        "BLOCK" if o_du_kien else "PASS" if not con_trong and ph["results"] == 0 and not ban_word else "REVIEW",
         (f"ô chờ ở chỗ bộ sinh đã có dữ kiện đã chốt, hoặc ô/dòng cho trường không áp dụng với thiết kế (lỗi bộ sinh): "
          f"{' · '.join(o_du_kien)}; " if o_du_kien else "")
         + (f"còn {len(con_trong)} dòng chưa soạn: {' · '.join(con_trong[:3])}" if con_trong
-           else "không còn ô trống/ô mẫu") + f"; [CẦN KẾT QUẢ THẬT]={ph['results']}",
+           else "không còn ô trống/ô mẫu") + f"; [CẦN KẾT QUẢ THẬT]={ph['results']}"
+        + (f"; đề tài kiểm thử còn {len(trung_tinh)} nhãn «chưa có thông tin», đề tài thật thì mục này không đạt"
+           if trung_tinh and la_gia_lap else "")
+        + (f"; {ban_word}" if ban_word else ""),
         "Điền nội dung thật (kết quả, trích dẫn, tác giả/tạp chí/năm) — KHÔNG nộp khi còn ô này. Ô ở chỗ đã có dữ kiện "
-        "đã chốt: sửa bộ sinh run_g7_auto.py rồi sinh lại — không điền tay.",
+        "đã chốt: sửa bộ sinh run_g7_auto.py rồi sinh lại — không điền tay. Tệp Word cũ hơn bản thảo: python3 "
+        "tools/ban_nop_g7.py --study <mã> --ghi.",
     ))
 
     # ── Khẳng định trần về việc chưa làm (G7-02) ─────────────────────────────
@@ -1497,13 +1680,16 @@ def evaluate_g7_quality(
     ))
 
     # ── §5 đủ phân tích độ nhạy SAP cam kết (23/11/2026) ─────────────────────
+    do_nhay_g6 = gop_xau_nhat(do_nhay_g6, o_nho)
     if do_nhay_g6 is not None:
         automatic.append(_criterion(
-            "G7-AUTO-08", "Kết quả có đủ mọi phân tích SAP cam kết (đặc tả G6: độ nhạy ở §5; phụ, nhóm nhỏ, mô tả)",
+            "G7-AUTO-08", "Kết quả có đủ mọi phân tích SAP cam kết (đặc tả G6: độ nhạy ở §5; phụ, nhóm nhỏ, mô tả) "
+            "và theo quy tắc công bố ô nhỏ của SAP",
             str(do_nhay_g6.get("status") or "REVIEW"), str(do_nhay_g6.get("evidence") or ""),
             "Chạy `chay_sap_g6.py chay` đủ đặc tả trên dữ liệu đã khoá rồi sinh lại bản thảo (run_g7_auto.py) — §5 "
             "phải có mọi mục vai «do_nhay», các mục còn lại có mọi phân tích phụ/nhóm nhỏ/mô tả; không bỏ mục nào, "
-            "không thêm mục ngoài đặc tả.",
+            "không thêm mục ngoài đặc tả. Ô dưới ngưỡng công bố của SAP: gộp mức hoặc ghi «< k» rồi chấm lại; máy chỉ "
+            "che trên bản thảo, tệp kết quả G6 giữ số đủ.",
         ))
 
     # ── G7-AUTO-10 — chống spin ở Tóm tắt/Kết luận (30/11/2026, NTC-G7-6) — xem cham_chong_spin ──
@@ -1796,6 +1982,9 @@ def evaluate_study(study: str, out_dir: Path, *, write: bool = True,
         ket_qua_g6=ket_qua_g6,
         citation_detail=citation_detail,
         do_nhay_g6=doi_chieu_phan_tich_sap_g6(out_dir, text),
+        o_nho=doi_chieu_o_nho(out_dir, study, text),
+        ban_word=_word_lac_hau(out_dir, study, text),
+        la_gia_lap=GC.is_synthetic_test_study(study, root),
         lech_alpha=lech_alpha_g7(out_dir, study, text),
         dien_sai_kieu=_quet_dien_sai_kieu(text),
         chong_spin=cham_chong_spin(text, out_dir, study, meta, _dc_live),
@@ -1807,6 +1996,19 @@ def evaluate_study(study: str, out_dir: Path, *, write: bool = True,
     if write:
         write_quality_report(study, out_dir, report)
     return report
+
+
+def _word_lac_hau(out_dir: Path, study: str, text: str) -> str:
+    """Lời báo khi tệp Word gửi tạp chí không dựng từ bản thảo hiện tại, hoặc bản dựng làm rơi số; "" khi khớp, khi chưa
+    có tệp Word, hoặc khi bản thảo còn là khung (23/12/2026: Word chỉ dựng lúc sinh khung nên giữ nguyên ô chờ)."""
+    import ban_nop_g7 as BN  # noqa: PLC0415 — import lười
+
+    if not text.strip() or BN.word_khop(out_dir, study) is not False:
+        return ""
+    w = BN.tep_word(out_dir, study)
+    if BN.da_sua_tay(w):
+        return f"tệp Word {w.name} có chỗ sửa thẳng trong Word, chưa đưa vào bản thảo .md (`ban_nop_g7.py --so-word`)"
+    return f"tệp Word {w.name} dựng từ bản thảo cũ, chưa mang nội dung hiện tại"
 
 
 def _quet_dien_sai_kieu(text: str) -> List[str]:

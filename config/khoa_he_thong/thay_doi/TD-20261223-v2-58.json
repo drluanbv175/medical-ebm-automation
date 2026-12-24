@@ -1,0 +1,30 @@
+{
+ "ma": "TD-20261223-v2-58",
+ "phien_ban": 2,
+ "luc": "2026-12-23T10:20:48Z",
+ "ly_do": "Phân tích bổ sung G6: khai nhóm tham chiếu, giữ người thiếu mã cụm, gán biến phân loại bằng biến giả; hai chốt quy tắc cụm chung một nguồn",
+ "tep": [
+  ".claude/agents/phan-tich-thong-ke.md",
+  ".claude/agents/thiet-ke-nghien-cuu.md",
+  "config/dot_bien/nhom-tham-chieu-g6-20261223.json",
+  "config/dot_bien_thoi_gian.json",
+  "docs/CHAY-SAP-G6.md",
+  "runtime/manifests/agent_source_manifest.csv",
+  "tests/test_tham_chieu_va_cum_rieng_g6_20261223.py",
+  "tools/cau_noi_r.py",
+  "tools/chay_sap_g6.py",
+  "tools/phan_tich_sap_bo_sung.py",
+  "tools/run_g7_auto.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "a4dd618333b42a242f6eeaac423e8a0cd52424be"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

@@ -219,8 +219,11 @@ _COMPARATIVE_FILLS: Sequence[tuple] = (
     ("- **Kết cục chính:** [CẦN BÁC SĨ ĐIỀN — ví dụ: tỷ lệ nhập viện tim mạch trong 12 tháng]  ",
      "- **Kết cục chính:** Kết cục tổng hợp canary  "),
     ("- **Đơn vị / ngưỡng:** [CẦN]  ", "- **Đơn vị / ngưỡng:** %  "),
-    ("- **Kết cục phụ 1:** [CẦN]  ", "- **Kết cục phụ 1:** Tử vong toàn bộ  "),
-    ("- **Kết cục phụ 2:** [CẦN]  ", "- **Kết cục phụ 2:** Đột quỵ  "),
+    # 23/12/2026: gói TỐT phải nêu biến và cách phân tích của từng kết cục phụ (G4-AUTO-11, «Hứa và làm»)
+    ("- **Kết cục phụ 1:** [CẦN]  ", "- **Kết cục phụ 1:** Tử vong toàn bộ — biến `tu_vong`; phân tích: tỷ lệ "
+                                         "từng nhóm, RR kèm KTC 95%  "),
+    ("- **Kết cục phụ 2:** [CẦN]  ", "- **Kết cục phụ 2:** Đột quỵ — biến `dot_quy`; phân tích: tỷ lệ từng nhóm, RR "
+                                         "kèm KTC 95%  "),
     ("- **Kết cục an toàn:** [CẦN — đặc biệt với RCT]  ", "- **Kết cục an toàn:** Tiêu cơ vân  "),
     ("- **Biến độc lập đưa vào:** [CẦN BÁC SĨ LIỆT KÊ — kèm lý do lâm sàng / DAG]  ",
      "- **Biến độc lập đưa vào:** Tuổi, HbA1c — EPV = 15 cho 8 biến, VIF < 5  "),

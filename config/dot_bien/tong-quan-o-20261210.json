@@ -61,8 +61,8 @@
       "ma": "TQO-CHI-R",
       "chot": "[tổng quan ô] khoá chồng lấn chỉ R so (SPSS không tính CCA)",
       "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
-      "cu": "\"ci_tren_co_dinh\", \"kappa\",\n          \"chong_lan_\")",
-      "moi": "\"ci_tren_co_dinh\", \"kappa\",\n          )",
+      "cu": "\"kappa\",\n          \"n_ban\", \"chong_lan_\")",
+      "moi": "\"kappa\",\n          \"n_ban\")",
       "test": "tests/test_tong_quan_o_chong_lan_20261210.py"
     },
     {

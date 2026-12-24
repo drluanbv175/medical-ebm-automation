@@ -1,0 +1,69 @@
+{
+ "ghi_chu": "23/12/2026 — biến thể `trong_cum`: tách phơi nhiễm thành phần trong cụm và phần giữa các cụm (hồi quy thứ tự, phân tích bổ sung G6).",
+ "dot_bien": [
+  {
+   "ma": "TRC-PHAN-LOAI",
+   "chot": "[tách trong cụm 23/12] mã phân loại được lấy trung bình theo cụm",
+   "tep": "tools/phan_tich_sap_bo_sung.py",
+   "cu": "if bt == \"trong_cum\" and ch.get(\"x_phan_loai\"):",
+   "moi": "if False:",
+   "test": "tests/test_tach_trong_cum_g6_20261223.py::test_cau_hinh_khong_co_nghia_bi_tu_choi"
+  },
+  {
+   "ma": "TRC-CUM-RIENG",
+   "chot": "[tách trong cụm 23/12] người thiếu mã cụm vào phép so trong cụm",
+   "tep": "tools/phan_tich_sap_bo_sung.py",
+   "cu": "if bt == \"trong_cum\" and ch.get(\"quy_tac_cum\"):",
+   "moi": "if False:",
+   "test": "tests/test_tach_trong_cum_g6_20261223.py::test_cau_hinh_khong_co_nghia_bi_tu_choi"
+  },
+  {
+   "ma": "TRC-DAC-DIEM-CUM",
+   "chot": "[tách trong cụm 23/12] phơi nhiễm là đặc điểm của cụm vẫn chạy",
+   "tep": "tools/phan_tich_sap_bo_sung.py",
+   "cu": "    if not so_doi:\n        raise TuChoi(f\"trong_cum:",
+   "moi": "    if False:\n        raise TuChoi(f\"trong_cum:",
+   "test": "tests/test_tach_trong_cum_g6_20261223.py::test_phoi_nhiem_la_dac_diem_cua_cum_thi_tu_choi"
+  },
+  {
+   "ma": "TRC-CA-DU",
+   "chot": "[tách trong cụm 23/12] trung bình cụm tính cả người không vào mô hình",
+   "tep": "tools/phan_tich_sap_bo_sung.py",
+   "cu": "            df, nk[\"trong_cum\"] = kiem_tach_trong_cum(df, ch)",
+   "moi": "            _bo, nk[\"trong_cum\"] = kiem_tach_trong_cum(df, ch)",
+   "test": "tests/test_tach_trong_cum_g6_20261223.py::test_trung_binh_cum_tinh_tren_dung_nguoi_vao_mo_hinh"
+  },
+  {
+   "ma": "TRC-DEM-CUM",
+   "chot": "[tách trong cụm 23/12] không báo số cụm mà phơi nhiễm không thay đổi",
+   "tep": "tools/phan_tich_sap_bo_sung.py",
+   "cu": "(nhom.nunique() > 1).sum()",
+   "moi": "(nhom.nunique() > 0).sum()",
+   "test": "tests/test_tach_trong_cum_g6_20261223.py::test_trung_binh_cum_tinh_tren_dung_nguoi_vao_mo_hinh"
+  },
+  {
+   "ma": "TRC-G7",
+   "chot": "[tách trong cụm 23/12] bản thảo lấy phần giữa cụm làm phần trong cụm",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "((\"Người trong cùng một cụm\", \"x_trong_cum\"),",
+   "moi": "((\"Người trong cùng một cụm\", \"x_giua_cum\"),",
+   "test": "tests/test_tach_trong_cum_g6_20261223.py::test_ban_thao_noi_ro_phan_trong_cum"
+  },
+  {
+   "ma": "TRC-G7-SO-CUM",
+   "chot": "[tách trong cụm 23/12] bản thảo không nói số cụm có phơi nhiễm thay đổi",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "{_so_g6(kd.get('so_cum_co_thay_doi'))} trên \"",
+   "moi": "{_so_g6(kd.get('so_cum'))} trên \"",
+   "test": "tests/test_tach_trong_cum_g6_20261223.py::test_ban_thao_noi_ro_phan_trong_cum"
+  },
+  {
+   "ma": "TRC-R-TACH",
+   "chot": "[tách trong cụm 23/12] kịch bản R không trừ trung bình cụm",
+   "tep": "tools/cau_noi_r.py",
+   "cu": "  dm$.trong <- xs - dm$.giua\n",
+   "moi": "  dm$.trong <- xs\n",
+   "test": "tests/test_tach_trong_cum_g6_20261223.py::test_kich_ban_r_tach_dung_hai_phan"
+  }
+ ]
+}

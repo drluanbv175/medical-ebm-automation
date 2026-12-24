@@ -345,7 +345,7 @@ def _yt(ma: str, ten: str):
 
 
 def test_sap7_its_khong_cam_ket_kiem_dinh_tuong_tac():
-    """Một chuỗi tổng hợp không có số hạng tương tác để kiểm — SAP §7 khuôn («Mô hình với interaction term») là cam kết
+    """Một chuỗi tổng hợp không có số hạng tương tác để kiểm — SAP §7 khuôn (so sánh giữa các phân nhóm) là cam kết
     không thực hiện được và bật điều kiện STROBE 7 «biến điều chỉnh tác động» ở đề cương nộp."""
     dong = BTTK.tuong_tac_sap7(_meta_its())
     assert dong and dong.startswith("Không áp dụng")
@@ -354,8 +354,8 @@ def test_sap7_its_khong_cam_ket_kiem_dinh_tuong_tac():
 
     nguon = [d.strip() for d in inspect.getsource(G4.generate).splitlines()
              if "Kiểm định tương tác" in d and not d.strip().startswith("#")]
-    # dòng khuôn chung (không phải nhánh gộp/PLS-SEM) phải hỏi biến thể trước khi in «interaction term»
-    assert any("BT.tuong_tac_sap7(hon_hop)" in d and "interaction term" in d for d in nguon), nguon
+    # dòng khuôn chung (không phải nhánh gộp/PLS-SEM) phải hỏi biến thể trước khi in câu so sánh phân nhóm
+    assert any("BT.tuong_tac_sap7(hon_hop) or SPN.cau_sap7(" in d for d in nguon), nguon
 
 
 def test_dieu_kien_strobe7_khong_bat_tu_cau_phu_dinh_cua_its():
@@ -681,7 +681,7 @@ def test_co_mau_g7_its_dem_diem_thoi_gian_khong_bu_bo_cuoc():
     cau = G7.chi_tiet_co_mau_g7(40, "[CẦN — tỷ lệ bù thất lạc từ G3]", "α = 0,05 (hai phía)", 0.8, True)
     assert cau.startswith("N = 40 điểm thời gian (không bù bỏ cuộc") and "bù thất lạc" not in cau, cau
     assert G7.chi_tiet_co_mau_g7(40, "20%", "α = 0,05 (hai phía)", 0.8) == \
-        "N = 40 (bao gồm bù thất lạc 20%), α = 0,05 (hai phía), power = 80%"  # thiết kế khác giữ nguyên câu cũ
+        "N = 40 (bao gồm bù thất lạc 20%), α = 0,05 (hai phía), lực mẫu (power) 80%"  # thiết kế khác giữ câu cũ
     assert G7.don_vi_n_g7(True) == "điểm thời gian" and G7.don_vi_n_g7(False) == "người tham gia"
 
 
@@ -794,4 +794,5 @@ def test_co_mau_g7_khong_noi_dau_cham_voi_dau_phay():
                                      effect_text="MD = 10", g3_n_chot=None, design_code="cohort", bias_controls=None,
                                      tom_tat_g6=None, sap_tom_tat=None)
     van = " ".join(hai)
-    assert "thiết kế này: N = 40" in van and "này.:" not in van, van
+    # 23/12/2026: Bàn luận không chép lại công thức cỡ mẫu đã nêu ở Phương pháp, chỉ dẫn về mục đó
+    assert "(N = 40, cách tính ở mục Cỡ mẫu)" in van and "này.:" not in van, van

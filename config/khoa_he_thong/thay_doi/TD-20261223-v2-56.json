@@ -1,0 +1,21 @@
+{
+ "ma": "TD-20261223-v2-56",
+ "phien_ban": 2,
+ "luc": "2026-12-23T10:07:20Z",
+ "ly_do": "Mục đột biến của câu 13a STREGA theo dòng mới trong khâu dựng bản thảo G7: ô kết quả kiểu gen đã che thì không trừ được nên phép kiểm số học chỉ chạy trên số đủ.",
+ "tep": [
+  "config/dot_bien/strega-bang1-20261217.json",
+  "tools/run_g7_auto.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "d8fad817"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

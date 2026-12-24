@@ -525,7 +525,7 @@ def test_loi_van_kich_ban_so_dem_va_so_ngay_theo_k11(tmp_path):
                                               "1": {"bien_co": 12345, "thoi_gian": 61964.0, "ty_suat": 0.0856}}}}),
         encoding="utf-8", newline="\n")
     tv = object.__new__(GT.TronVong)
-    tv.out, tv.kb = tmp_path, {}
+    tv.out, tv.kb, tv.study = tmp_path, {}, "GIA-LAP"
     gt = tv._gia_tri_ket_qua()
     assert (gt["nb_ngay0"], gt["nb_ngay1"]) == ("61.131", "61.964")
     assert (gt["nb_bien_co0"], gt["nb_bien_co1"]) == ("6078", "12.345")  # dưới 10.000 không nhóm (K11)

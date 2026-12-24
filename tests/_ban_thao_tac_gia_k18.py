@@ -50,13 +50,20 @@ _STROBE_SUY_RONG = ("Khả năng suy rộng (giá trị ngoại) giới hạn �
                     "nghiên cứu.")
 
 
+# Mục 9 (23/12/2026): bộ sinh G7 không còn viết thay đoạn này bằng câu khuôn, chỉ gợi ý trong ô chờ; tác giả viết.
+_STROBE_SAI_LECH = (
+    "Các nguồn sai lệch tiềm ẩn và biện pháp kiểm soát: sai lệch chọn được hạn chế bằng cách mời liên tiếp mọi người "
+    "đủ tiêu chuẩn; sai lệch thông tin được hạn chế bằng bộ câu hỏi chuẩn hoá và người đo không biết nhóm của người "
+    "tham gia; nhiễu được kiểm soát bằng mô hình đa biến định trước.")
+
+
 def _strobe(ten_tk: str, do: str, uoc: str, so_ket_cuc: str, rieng_pp: str, them_bl: str = "") -> Dict[str, str]:
     return {
         "tieu_de": f"Can thiệp X và điểm số Y sau 12 tuần ở người bệnh Z điều trị ngoại trú: nghiên cứu {ten_tk}",
         "ket_qua_tt": f"6 người tham gia được phân tích; {do} {uoc}.",
         "dang_ky": "Nghiên cứu quan sát, không đăng ký trên cơ quan đăng ký thử nghiệm.",
         "gioi_thieu": _GIOI_THIEU_CHUNG,
-        "phuong_phap": rieng_pp,
+        "phuong_phap": f"{rieng_pp}\n\n{_STROBE_SAI_LECH}",
         "ket_qua": "\n\n".join((
             _STROBE_KET_QUA, so_ket_cuc,
             f"Bảng 2 trình bày ước lượng thô (chưa hiệu chỉnh) và ước lượng hiệu chỉnh kèm KTC 95%: {do} {uoc}; mô "
@@ -78,7 +85,8 @@ _NOI_DUNG: Dict[str, Dict[str, str]] = {
     "case_control": _strobe(
         "bệnh–chứng", "OR hiệu chỉnh", "2,10 (KTC 95% 1,30–3,40)",
         "Số ca và số chứng theo từng mức phơi nhiễm trình bày ở Bảng 2.",
-        "Đây là nghiên cứu bệnh–chứng. Tiêu chuẩn chọn: người từ 18 tuổi điều trị ngoại trú. Ca bệnh được xác định "
+        "Đây là nghiên cứu bệnh–chứng với ca bệnh mới mắc, hồi cứu phơi nhiễm trước khi mắc bệnh. Tiêu chuẩn chọn: "
+        "người từ 18 tuổi điều trị ngoại trú. Ca bệnh được xác định "
         "theo định nghĩa ca (chẩn đoán bệnh Z xác nhận tại phòng khám); nhóm chứng được chọn từ người đến khám cùng cơ "
         "sở không mắc bệnh Z, ghép theo tuổi và giới — lý do chọn chứng từ cùng cơ sở là để bảo đảm nhóm chứng đại "
         "diện cho quần thể sinh ra ca bệnh. Phơi nhiễm được thu thập bằng cùng một bộ câu hỏi cho cả hai nhóm."),
@@ -116,7 +124,8 @@ _NOI_DUNG: Dict[str, Dict[str, str]] = {
             "Trong thử nghiệm này, kết quả chính là MD -2,40 (KTC 95% -3,90 đến -0,90) cho kết cục chính.",
             "Lợi ích trên điểm số Y cần được cân nhắc cùng dữ liệu an toàn (không ghi nhận biến cố bất lợi); kết quả "
             "tương tự các thử nghiệm trước [2,3].",
-            "Hạn chế gồm nguy cơ sai lệch thông tin còn lại, cỡ mẫu nhỏ nên ước lượng thiếu chính xác, khả năng suy "
+            "Hạn chế gồm nguy cơ sai lệch thông tin còn lại, cỡ mẫu nhỏ nên ước lượng thiếu chính xác, phân tích "
+            "phân nhóm chưa hiệu chỉnh đa so sánh nên chỉ có giá trị thăm dò, khả năng suy "
             "rộng giới hạn vì nghiên cứu đơn trung tâm.")),
     },
     "diagnostic": {
@@ -251,8 +260,10 @@ _NOI_DUNG: Dict[str, Dict[str, str]] = {
             "Phỏng vấn diễn ra trong phòng riêng, không có người khác có mặt. Bộ hướng dẫn phỏng vấn gồm câu hỏi gợi "
             "mở, đã thử trước trên hai người bệnh. Mỗi người tham gia có một cuộc phỏng vấn, không phỏng vấn lại; "
             "thời lượng mỗi cuộc 30–45 phút.",
-            "Hai người mã hoá độc lập; bộ mã (codebook) được xây dựng và thống nhất qua thảo luận. Kết quả được kiểm "
-            "tra lại với người tham gia (member check).")),
+            # COREQ 26: câu phương pháp máy sinh thôi in «mở mã» cho mọi đề tài (24/12/2026) ⇒ tác giả khai cách hình
+            # thành chủ đề
+            "Hai người mã hoá độc lập; bộ mã (codebook) được xây dựng và thống nhất qua thảo luận; chủ đề được rút ra "
+            "từ dữ liệu (quy nạp). Kết quả được kiểm tra lại với người tham gia (member check).")),
         "ket_qua": "\n\n".join((
             "Hai người từ chối tham gia với lý do bận công việc.",
             "Chủ đề 1 — gánh nặng tái khám: «Tôi phải nghỉ làm mỗi lần tái khám» (NTG-03).")),

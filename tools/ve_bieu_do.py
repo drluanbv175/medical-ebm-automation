@@ -80,7 +80,7 @@ HINH: Dict[str, tuple] = {
     "ce_plane": ("bieu_do_bao_cao.py", "ce-plane", "mặt phẳng chi phí – hiệu quả"),
     "ceac": ("bieu_do_bao_cao.py", "ceac", "đường cong chấp nhận hiệu quả chi phí"),
     "tornado": ("bieu_do_bao_cao.py", "tornado", "lốc xoáy phân tích độ nhạy một chiều"),
-    "chu_de": ("bieu_do_bao_cao.py", "chu-de", "tần suất chủ đề/mã đã gán + KTC 95% Wilson (mô tả, định tính)"),
+    "chu_de": ("bieu_do_bao_cao.py", "chu-de", "số bản gỡ băng mang từng chủ đề (mô tả, định tính)"),
     # 05/12/2026: hình G6 của chuỗi thời gian ngắt quãng (hinh_g6 đã vẽ từ 04/12 nhưng danh mục không biết loại này ⇒
     # kiem_thu_muc bỏ qua nó)
     "chuoi_thoi_gian": ("bieu_do_bao_cao.py", "chuoi-thoi-gian", "chuỗi thời gian ngắt quãng: quan sát + hồi quy phân "
@@ -338,6 +338,9 @@ _TRUC_QS = [("Đối tượng tiềm năng được tiếp cận", "chinh", "", 
             ("Tham gia nghiên cứu", "chinh", "", ""),
             ("Loại khỏi phân tích", "loai", "", "Thiếu dữ liệu kết cục chính: ; Lý do khác: "),
             ("Đưa vào phân tích", "chinh", "", "")]
+#: hai hộp của khuôn thử nghiệm ngẫu nhiên mà người mất theo dõi và người bị loại khỏi phân tích KHÔNG còn là một
+MAT_THEO_DOI_RCT = "Mất theo dõi / ngừng can thiệp"
+LOAI_PHAN_TICH_RCT = "Loại khỏi phân tích"
 MAU_SO_DO_LUONG: Dict[str, List[Tuple[str, str, str, str]]] = {
     "rct": [("Đánh giá đủ tiêu chuẩn", "chinh", "", ""),
             ("Loại trừ", "loai", "", "Không đủ tiêu chuẩn: ; Từ chối tham gia: ; Lý do khác: "),
@@ -345,11 +348,17 @@ MAU_SO_DO_LUONG: Dict[str, List[Tuple[str, str, str, str]]] = {
     # 22/11/2026: CONSORT 2025 mục 22a đòi theo từng nhóm số được phân bổ, số NHẬN can thiệp dự định và số được phân
     # tích — hộp «Nhận can thiệp theo phân bổ» (CONSORT: «Received allocated intervention») là số duy nhất máy không
     # suy ra được từ các hộp khác, nên phải có ô để nghiên cứu viên điền.
+    # 23/12/2026 (đọc bản thảo giả lập như phản biện): khuôn cũ TRỪ người không nhận can thiệp và người mất theo dõi
+    # khỏi số phân tích, nên thử nghiệm phân tích theo ý định điều trị (gán đa trị cho người thiếu kết cục) không khai
+    # đúng được — 234 người phân bổ, 218 người phân tích, SAP vẫn ghi «mọi người được ngẫu nhiên hoá». Sơ đồ CONSORT
+    # tách ba việc: nhận can thiệp, mất theo dõi (đều chỉ GHI NHẬN) và «loại khỏi phân tích, kèm lý do» — chỉ việc thứ
+    # ba mới trừ.
     + [x for nh in ("Can thiệp", "Chứng") for x in (
         (f"Được phân bổ nhóm {nh.lower()}", "chinh", nh, ""),
-        ("Không nhận can thiệp theo phân bổ", "loai", nh, "Từ chối can thiệp: ; Lý do khác: "),
-        ("Nhận can thiệp theo phân bổ", "chinh", nh, ""),
-        ("Mất theo dõi / ngừng can thiệp", "loai", nh, "Mất liên lạc: ; Rút đồng ý: ; Lý do khác: "),
+        ("Không nhận can thiệp theo phân bổ", "ghi_nhan", nh, "Từ chối can thiệp: ; Lý do khác: "),
+        ("Nhận can thiệp theo phân bổ", "ghi_nhan", nh, ""),
+        (MAT_THEO_DOI_RCT, "ghi_nhan", nh, "Mất liên lạc: ; Rút đồng ý: ; Lý do khác: "),
+        (LOAI_PHAN_TICH_RCT, "loai", nh, "Thiếu kết cục chính: ; Lý do khác: "),
         ("Đưa vào phân tích", "chinh", nh, ""))],
     "cross_sectional": _TRUC_QS, "cohort": _TRUC_QS, "survival": _TRUC_QS,
     "case_control": [x for nh in ("Ca bệnh", "Chứng") for x in (
@@ -601,6 +610,15 @@ MAU_SO_DO_LUONG_BIEN_THE: Dict[str, List[Tuple[str, str, str, str]]] = {
             ("Mất theo dõi / ngừng", "loai", nh, "Mất liên lạc: ; Rút đồng ý: ; Lý do khác: "),
             ("Đưa vào phân tích", "chinh", nh, ""))],
 }
+# 23/12/2026: thử nghiệm ngẫu nhiên THEO CỤM song song — CONSORT mở rộng cho cụm 2012 mục 13a (Campbell 2012, PMID
+# 22951546): đơn vị được phân bổ là cụm, người tham gia được TUYỂN ở cụm. Số cụm mỗi nhóm in ở khối «Cụm và người tham
+# gia» của bản thảo (đếm trên dữ liệu đã khoá). Các hộp sau phân bổ giữ khuôn ý định điều trị của mã «rct».
+MAU_SO_DO_LUONG_BIEN_THE["rct_cum"] = [
+    ("Đánh giá đủ tiêu chuẩn", "chinh", "", ""),
+    ("Loại trừ", "loai", "", "Không đủ tiêu chuẩn: ; Từ chối tham gia: ; Lý do khác: "),
+    ("Được tuyển vào nghiên cứu", "chinh", "", "")] + [
+    (f"Được tuyển ở các cụm thuộc nhóm {nh.lower()}", lo, nh, ly) if i % 6 == 0 else (b, lo, nh, ly)
+    for i, (b, lo, nh, ly) in enumerate(MAU_SO_DO_LUONG["rct"][3:])]
 # 15/12/2026: thử nghiệm ngẫu nhiên THÍ ĐIỂM/KHẢ THI — CONSORT Pilot 2016 mục 13a (Eldridge 2016, PMID 27777223): theo
 # từng nhóm, số được phân bổ, số nhận can thiệp dự định và số được đánh giá cho TỪNG mục tiêu khả thi. Các chỉ số khả
 # thi (giữ chân, tuân thủ, đủ dữ liệu) tính trên MỌI người được phân bổ — người không nhận can thiệp hay mất theo dõi

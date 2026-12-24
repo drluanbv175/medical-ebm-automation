@@ -36,6 +36,7 @@ dữ liệu không khớp manifest khoá, tham số sai). Cần bác sĩ kiểm 
 from __future__ import annotations
 
 import argparse
+import contextlib
 import csv
 import fnmatch
 import hashlib
@@ -252,12 +253,20 @@ def _dung_nhom_tien_trinh(p: subprocess.Popen) -> None:
         pass
 
 
-def _don_con_sot(p: subprocess.Popen) -> None:
-    """Trình nền đã thoát mà còn tiến trình con cùng nhóm (lõi SPSS mồ côi — giữ tệp, có thể giữ giấy phép) ⇒ dừng."""
+def _don_con_sot(p: subprocess.Popen, *, cho_giay: float = 3.0) -> None:
+    """Trình nền đã thoát mà còn tiến trình con cùng nhóm (lõi SPSS mồ côi — giữ tệp, có thể giữ giấy phép) ⇒ dừng.
+
+    24/12/2026: lõi treo bỏ qua SIGTERM thì còn sống sang lượt sau, vẫn giữ ống dẫn mang mã tiến trình cũ ⇒ chờ ngắn
+    rồi SIGKILL."""
     if os.name == "nt":
         return
     try:
         os.killpg(p.pid, signal.SIGTERM)
+        han = time.monotonic() + cho_giay
+        while time.monotonic() < han:
+            os.killpg(p.pid, 0)  # nhóm đã hết ⇒ ProcessLookupError
+            time.sleep(0.05)
+        os.killpg(p.pid, signal.SIGKILL)
     except (ProcessLookupError, PermissionError, OSError):
         pass
 
@@ -299,9 +308,66 @@ def _chay_lenh(lenh: list[str], *, thu_muc: Path, thoi_han: int, nhan: str) -> t
     return ma, out, err
 
 
+def tep_khoa_luot_spss() -> Path:
+    """Tệp khoá chung cho MỌI tiến trình của người dùng trên máy. Mac/Linux đặt ở /tmp (cùng chỗ lõi SPSS đặt ống dẫn),
+    không theo TMPDIR: mỗi phiên làm việc có thể mang một TMPDIR riêng, khoá theo đó thì hai phiên không thấy nhau."""
+    if os.name == "nt":
+        return Path(tempfile.gettempdir()) / "ebm-spss-luot.khoa"
+    return Path("/tmp") / f"ebm-spss-luot-{os.getuid()}.khoa"
+
+
+def _giu_khoa(f) -> bool:
+    """Thử giữ khoá, không chờ. True khi giữ được."""
+    try:
+        if os.name == "nt":
+            import msvcrt  # noqa: PLC0415
+
+            f.seek(0)
+            msvcrt.locking(f.fileno(), msvcrt.LK_NBLCK, 1)
+        else:
+            import fcntl  # noqa: PLC0415
+
+            fcntl.flock(f.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        return False
+    return True
+
+
+@contextlib.contextmanager
+def mot_luot_spss(cho_toi_da: float = 3600.0):
+    """Mỗi lúc chỉ MỘT lượt SPSS nền của hệ chạy trên máy. Trả True khi giữ được lượt, False khi chờ quá hạn.
+
+    Đo 24/12/2026: bốn lượt chạy cùng lúc thì có lượt SPSS báo lỗi khởi động (errLevel 99103), có lượt trả hệ số không
+    phải của tệp đã đưa vào; chạy từng lượt thì khớp mọi lần. Khoá tự nhả khi tiến trình giữ nó thoát hay sập."""
+    f = open(tep_khoa_luot_spss(), "a+b")  # noqa: SIM115 — giữ mở suốt lượt chạy
+    try:
+        han = time.monotonic() + cho_toi_da
+        duoc = _giu_khoa(f)
+        while not duoc and time.monotonic() < han:
+            time.sleep(0.2)
+            duoc = _giu_khoa(f)
+        yield duoc
+    finally:
+        f.close()
+
+
 def chay_spss(py: Path, doi_so: list[str], *, thu_muc: Path, thoi_han: int = 1200) -> tuple[int, str, str]:
-    """Chạy trình nền `spss_chay_nen.py` bằng Python của SPSS (xem _chay_lenh)."""
-    return _chay_lenh([str(py), "-I", str(TRINH_CHAY), *doi_so], thu_muc=thu_muc, thoi_han=thoi_han, nhan="LOI_SPSS")
+    """Chạy trình nền `spss_chay_nen.py` bằng Python của SPSS (xem `chay_python_spss`)."""
+    return chay_python_spss(py, [str(TRINH_CHAY), *doi_so], thu_muc=thu_muc, thoi_han=thoi_han)
+
+
+def chay_python_spss(py: Path, lenh: list[str], *, thu_muc: Path, thoi_han: int = 1200) -> tuple[int, str, str]:
+    """Chạy một tệp mã bằng Python của SPSS, lần lượt từng lượt trên máy — CỬA DUY NHẤT gọi SPSS từ `tools/`.
+
+    Thời gian chờ tới lượt KHÔNG tính vào `thoi_han`. Trình thông dịch không phải của SPSS (bản đóng vai trong phép thử)
+    không đụng lõi SPSS nên không xếp hàng: đo 24/12/2026, phép thử hết hạn 3 giây chờ khoá của một lượt SPSS thật."""
+    day_du = [str(py), "-I", *lenh]
+    if Path(py) not in ung_vien_python_spss():
+        return _chay_lenh(day_du, thu_muc=thu_muc, thoi_han=thoi_han, nhan="LOI_SPSS")
+    with mot_luot_spss() as duoc:
+        if not duoc:
+            return 1, "", "LOI_SPSS chờ quá lâu mà chưa tới lượt: một lượt SPSS khác trên máy chưa xong"
+        return _chay_lenh(day_du, thu_muc=thu_muc, thoi_han=thoi_han, nhan="LOI_SPSS")
 
 
 def tim_spss() -> Path:

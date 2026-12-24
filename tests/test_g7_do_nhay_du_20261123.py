@@ -138,8 +138,8 @@ def test_bang_chung_thu_tuc_dinh_tinh_chep_ket_qua_kiem(tmp_path):
          "trang_thai": "THIEU_BANG_CHUNG", "uoc_luong": {"nhan": "Nhật ký quyết định mã hoá",
                                                           "thieu": ["thiếu cột lý do"]}}])
     text = "\n".join(G7.dung_do_nhay_g6(out))
-    assert ("**`TT_credibility`** (SAP §9) — Kiểm lại với người tham gia: đủ bằng chứng thủ tục — Nhật ký kiểm lại "
-            "(`G5_NHAT_KY.csv`; 19/20 dòng đủ nội dung)") in text
+    assert ("**`TT_credibility`** (SAP §9) — Kiểm lại với người tham gia: nhật ký kiểm lại, 19/20 mục ghi đủ nội dung "
+            "(G6, `G5_NHAT_KY.csv`)") in text
     assert ("**`TT_dependability`** (SAP §9): [CẦN BẰNG CHỨNG THỦ TỤC — Nhật ký quyết định mã hoá: thiếu thiếu cột "
             "lý do]") in text
     assert "LỖI" not in text

@@ -219,6 +219,9 @@ KICH_BAN: Dict[str, Dict[str, Any]] = {
                  "C2", _DICH_HA_130, "SAP §9 định nghĩa thay thế"),
                 ("1", "tuân thủ đề cương", "tuan_thu_de_cuong", "tuan_thu_de_cuong", "nhi_phan", "C3",
                  _TUAN_THU_DE_CUONG, "SAP §9 phân tích theo đề cương"),
+                # 23/12/2026: kết cục phụ G1 phải có biến ⇒ G6 phân tích được (trước đây trị số chỉ nằm ở bộ biến)
+                ("1", "huyết áp tâm thu tại tháng 6", "ket_cuc_phu", "ha_tt_t6", "lien_tuc", "C4",
+                 "đo huyết áp chuẩn hoá", "SAP §2 kết cục phụ"),
                 ("1", "tuổi", "hiep_bien", "tuoi", "lien_tuc", "A1", "phiếu", "SAP §5 hiệp biến"),
                 ("1", "giới", "hiep_bien", "gioi", "nhi_phan", "A2", "phiếu", "SAP §5 hiệp biến"),
                 ("1", "biến cố bất lợi (tổn hại)", "ton_hai", "bien_co_bat_loi", "nhi_phan", "S1", "phiếu biến cố",
@@ -264,7 +267,7 @@ KICH_BAN: Dict[str, Dict[str, Any]] = {
                 "primary_outcome": {"name": "Tỷ lệ người bệnh đạt kiểm soát huyết áp",
                                     "measure": "Huyết áp phòng khám trung bình 2 lần đo < 140/90 mmHg",
                                     "timepoint": "Tháng thứ 6 sau ngẫu nhiên hoá", "type": "nhị phân"},
-                "secondary_outcomes": ["Thay đổi huyết áp tâm thu tại tháng 6",
+                "secondary_outcomes": ["Huyết áp tâm thu tại tháng 6",
                                        "Tuân thủ dùng thuốc tự báo cáo tại tháng 6"],
                 "population": ("Người trưởng thành ≥ 18 tuổi tăng huyết áp đang dùng thuốc hạ áp, quản lý ngoại trú, "
                                   "có điện thoại di động"),
@@ -284,7 +287,8 @@ KICH_BAN: Dict[str, Dict[str, Any]] = {
                     "treatment_condition": "Tin nhắn SMS nhắc uống thuốc so với chăm sóc thường quy",
                     "variable": "Đạt kiểm soát huyết áp (< 140/90 mmHg) tại tháng 6",
                     "intercurrent_events_strategy": "Treatment-policy cho ngừng nhận tin nhắn hoặc đổi thuốc",
-                    "population_summary_measure": "Hiệu số tỷ lệ (risk difference)",
+                    "population_summary_measure": ("Tỷ số nguy cơ (RR) đạt kiểm soát huyết áp giữa hai nhóm; trình bày "
+                                                   "kèm hiệu số tỷ lệ"),
                 },
                 "team_roles": _vi("Chủ nhiệm (PI), nhà phương pháp, thống kê viên, quản lý dữ liệu — vai trò, không "
                                   "ghi danh tính"),
@@ -662,6 +666,91 @@ def _dau_van_tay_yeu_cau(bao: Dict[str, Any]) -> Optional[str]:
     return None
 
 
+# ══════════════════════════════════════════════════════════════════════════════════ PI khai kết cục phụ (G3)
+#: 23/12/2026 — lời khai G3 của PI cho kết cục phụ mà chữ G1 không trùng một dòng ket_cuc_phu của ma trận:
+#: (đầu câu kết cục phụ, biến, cách phân tích, lý do không phân tích). Thử lần lượt: mục có biến chỉ dùng khi MỌI biến
+#: của nó nằm trong ma trận của kịch bản; không mục nào dùng được ⇒ không khai, MT-15 của cổng G3 báo thiếu.
+_DUNG = "dùng kết quả của mô hình chính ở §4"
+_KHAI_KET_CUC_PHU: Tuple[Tuple[str, Tuple[str, ...], str, str], ...] = (
+    ("Tuân thủ dùng thuốc tự báo cáo", ("tuan_thu_t6",), "", ""),
+    ("Tuân thủ dùng thuốc tự báo cáo", (), "", "phiếu thu thập không có câu hỏi tuân thủ tự khai"),
+    ("Đặc điểm điều trị hạ áp hiện tại", ("so_thuoc",), "trung vị (tứ phân vị) và phân bố số thuốc hạ áp", ""),
+    ("Đặc điểm lúc chẩn đoán", ("ha_tt_vao", "so_thuoc"), "trung bình (độ lệch chuẩn) hoặc trung vị (tứ phân vị)", ""),
+    ("Gãy cổ xương đùi", ("vi_tri_gay",), "",
+     "vị trí gãy chép từ giấy ra viện nhiều nơi, chưa đọc lại phim để xác nhận"),
+    ("Gãy cổ xương đùi", (), "", "hồ sơ chỉ ghi gãy xương mới, không tách vị trí cổ xương đùi"),
+    ("Thời gian đến gãy xương đầu tiên", ("ngay_ket_thuc",), "",
+     "hồ sơ ghi ngày khám sau gãy, không ghi ngày gãy, nên thời gian đến biến cố không đủ chính xác"),
+    ("Thời gian đến gãy xương đầu tiên", (), "", "ngày gãy xương không ghi đủ trong hồ sơ hồi cứu"),
+    ("Phơi nhiễm theo từng loại NSAID", ("loai_nsaid",), "", "cỡ mẫu đã chốt không đủ lực cho từng loại NSAID"),
+    ("Phơi nhiễm theo từng loại NSAID", (), "", "phiếu không tách từng loại NSAID"),
+    ("Phơi nhiễm đồng thời NSAID", (), "", "cỡ mẫu đã chốt không đủ lực cho tương tác giữa hai thuốc"),
+    ("Xuất huyết tiêu hoá trên theo từng loại", (), "", "phiếu không tách từng loại NSAID"),
+    ("Xuất huyết tiêu hoá trên khi dùng đồng thời", (), "", "phiếu không ghi ngày dùng thuốc chống đông"),
+    ("Độ nhạy, độ đặc hiệu", ("fib4", "fib4_tren_1_3"),
+     "độ nhạy, độ đặc hiệu, giá trị dự báo kèm KTC 95% tại từng ngưỡng", ""),
+    ("Nhập viện vì suy tim", ("ly_do_nhap_vien",), "", "số biến cố dự kiến không đủ cho một mô hình dự báo riêng"),
+    ("Nhập viện vì suy tim", (), "", "bộ biến ghi nhập viện mọi nguyên nhân, không phân định nguyên nhân"),
+    ("Tử vong tim mạch", (), "", "phiếu trích của đợt này chỉ lấy số liệu của kết cục chính"),
+    ("Biến cố bất lợi nghiêm trọng", ("bien_co_nghiem_trong",), "", ""),
+    ("Biến cố bất lợi nghiêm trọng", (), "", "phiếu trích của đợt này chỉ lấy số liệu của kết cục chính"),
+    ("Liên quan theo mô hình", ("kieu_gen",), "cùng mô hình logistic của §4, mã hoá lại kiểu gen", ""),
+    ("Tỷ suất gãy cổ xương đùi", (), "", "nguồn thống kê khu vực không tách vị trí gãy"),
+    ("Ảnh hưởng của giao tiếp", ("diem_tt", "gt_1", "hb_1", "nt_1"),
+     "hệ số đường dẫn của mô hình PLS-SEM ở §4 kèm KTC 95% bootstrap", ""),
+    ("Huyết áp tâm thu phòng khám cuối mỗi giai đoạn", ("nua_hieu_tt",), "so sánh trong người như phân tích chính", ""),
+    ("Biến cố bất lợi trong từng giai đoạn", ("bien_co_dk_toi", "bien_co_dk_sang"),
+     "số người và tỷ lệ theo điều kiện, mô tả", ""),
+    ("Biến cố bất lợi trong từng điều kiện", ("bien_co_toi", "bien_co_sang"),
+     "số người và tỷ lệ theo điều kiện, mô tả", ""),
+    ("Tương tác giữa tin nhắn và tự đo", ("ha_tt_t6", "tin_nhan", "tu_do_ha"),
+     "số hạng tương tác của mô hình giai thừa ở §4", ""),
+    ("Biến cố bất lợi trong 6 tháng", ("bien_co_bat_loi",), "số người và tỷ lệ từng nhóm, mô tả", ""),
+    ("Huyết áp tâm thu trung bình hằng tháng", ("ha_tt_trung_binh",), "hồi quy phân đoạn như phân tích chính", ""),
+    ("Huyết áp tâm thu ở từng thời điểm", ("ha_tt_t2", "ha_tt_t4", "ha_tt_t6"),
+     f"trung bình (độ lệch chuẩn) từng nhóm ở từng mốc, {_DUNG}", ""),
+    ("Tử vong trước gãy xương", ("ket_cuc_theo_doi",), "HR theo nguyên nhân của biến cố cạnh tranh", ""),
+    ("Tỷ lệ mắc tích luỹ gãy xương", ("thoi_gian_den_bien_co", "ket_cuc_theo_doi"),
+     "hàm tỷ lệ mắc tích luỹ ở các mốc định trước", ""),
+    ("Tỷ số nguy cơ và tỷ số chênh có trọng số", ("gay_xuong_3nam",), "cùng trọng số IPTW của §4", ""),
+    ("Tỷ lệ người không bỏ liều nào", (), "", "phiếu ghi số liều bỏ lỡ, đã phân tích trọn ở kết cục chính"),
+    ("Hệ số tương quan nội lớp", ("ha_tt_co_tay", "ha_tt_bap_tay"), "ICC(A,1) hai chiều kèm KTC 95%", ""),
+    ("Chệch tỷ lệ theo mức huyết áp", ("ha_tt_co_tay", "ha_tt_bap_tay"),
+     "hồi quy hiệu theo trung bình hai phép đo", ""),
+    ("Đa hiệu ngang có hướng", ("beta_x", "beta_y", "se_y"), "hệ số chặn MR-Egger kèm KTC 95%", ""),
+    ("Không đồng nhất giữa các SNP", ("beta_x", "beta_y", "se_y"), "Q Cochran và I²", ""),
+    ("Số thành viên và phần trăm phản hồi", ("m01_v1", "m01_v2", "m01_v3"), "số và phần trăm phản hồi từng vòng", ""),
+    ("Trung vị và tứ phân vị điểm chấm", ("m01_v1", "m01_v2", "m01_v3"), "trung vị (tứ phân vị) từng vòng", ""),
+    ("Yếu tố liên quan với QuantiFERON", ("qft_duong", "cung_nha"),
+     "hồi quy logistic đa biến, OR hiệu chỉnh kèm KTC 95%", ""),
+)
+
+
+def khai_ket_cuc_phu(kb: Dict[str, Any]) -> Dict[str, Any]:
+    """Bản sao kịch bản mà PI đã khai `gate_params.G3.ket_cuc_phu_khai` cho từng kết cục phụ G1 theo
+    `_KHAI_KET_CUC_PHU`. Định tính không có kết cục phụ định lượng; kết cục đã có dòng ket_cuc_phu khớp chữ thì không
+    khai lại."""
+    import ma_tran_muc_tieu_bien as MT  # noqa: PLC0415
+
+    pi = kb.get("pi") or {}
+    if kb.get("thiet_ke") == "qualitative" or not pi.get("G3") or not pi.get("G1"):
+        return kb
+    dong = [dict(zip(MT.COT, [*map(str, r), *[""] * 9])) for r in (kb.get("bien_so") or {}).get("ma_tran") or ()]
+    phu = [r for r in dong if r["vai_tro"] == "ket_cuc_phu"]
+    co = {r["bien"] for r in dong} | {str(r[0]) for r in (kb.get("bien_so") or {}).get("bo_bien") or ()}
+    khai = []
+    for ten in pi["G1"].get("secondary_outcomes") or ():
+        if MT.doi_chieu_ket_cuc_phu(phu, {"gate_params": {"G1": {"secondary_outcomes": [ten]}}})[0]["bien"]:
+            continue
+        for dau, bien, cach, ly_do in _KHAI_KET_CUC_PHU:
+            if ten.startswith(dau) and set(bien) <= co:
+                khai.append({"ket_cuc": ten, "ly_do_khong_phan_tich": ly_do} if ly_do else
+                            {"ket_cuc": ten, "bien": list(bien), **({"cach_phan_tich": cach} if cach else {})})
+                break
+    g3 = {k: v for k, v in pi["G3"].items() if k != MT.KHOA_KHAI_KET_CUC_PHU}
+    return {**kb, "pi": {**pi, "G3": {**g3, **({MT.KHOA_KHAI_KET_CUC_PHU: khai} if khai else {})}}}
+
+
 # ══════════════════════════════════════════════════════════════════════════════════════════════ PI giả lập
 class GiaLap:
     """Chạy MỘT kịch bản trên bản sao tạm. `chay` và `cham` tiêm được để test không cần cổng thật."""
@@ -670,7 +759,7 @@ class GiaLap:
                  chay: Callable[..., Dict[str, Any]] = chay_lenh,
                  cham: Callable[..., Dict[str, Any]] = cham_song,
                  nen_g0_dir: Path = NEN_G0_DIR):
-        self.ma, self.kb, self.repo, self.truc_tuyen = ma, kb, Path(repo), truc_tuyen
+        self.ma, self.kb, self.repo, self.truc_tuyen = ma, khai_ket_cuc_phu(kb), Path(repo), truc_tuyen
         self.study = kb["study"]
         self.out = self.repo / "exports" / self.study
         self.chay, self.cham, self.nen_g0_dir = chay, cham, Path(nen_g0_dir)

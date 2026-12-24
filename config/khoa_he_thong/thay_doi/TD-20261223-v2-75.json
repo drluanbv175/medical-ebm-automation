@@ -1,0 +1,34 @@
+{
+ "ma": "TD-20261223-v2-75",
+ "phien_ban": 2,
+ "luc": "2026-12-23T15:59:00Z",
+ "ly_do": "Bản thảo G7: bản nộp sạch khỏi mã nội bộ và chữ tiếng Anh, tỷ số thô cùng thang với phân tích chính, quần thể ý định điều trị nêu số người ngoài tập phân tích, Bàn luận phải có độ chính xác, sai lệch và đối chiếu y văn thật; kèm phép thử và đột biến",
+ "tep": [
+  ".claude/agents/dien-giai-ket-qua.md",
+  ".claude/agents/dieu-phoi-g7.md",
+  "config/dot_bien/ban-nop-g7-20261223.json",
+  "config/dot_bien/itt-so-sanh-tho-g7-20261223.json",
+  "tests/_ban_thao_tac_gia_k18.py",
+  "tests/test_ban_luan_doi_chieu_han_che_20261223.py",
+  "tests/test_ban_nop_g7_20261223.py",
+  "tests/test_bat_cheo_gia_lap_20261204.py",
+  "tests/test_bien_the_thi_diem_20261215.py",
+  "tests/test_itt_va_so_sanh_tho_g7_20261223.py",
+  "tests/test_strobe_bias_control_wiring.py",
+  "tools/ban_nop_g7.py",
+  "tools/bien_the_thiet_ke.py",
+  "tools/dien_giai_ket_qua.py",
+  "tools/ve_bieu_do.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "48b6d954"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

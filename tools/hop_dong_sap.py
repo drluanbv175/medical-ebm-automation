@@ -59,7 +59,7 @@ import sys
 import unicodedata
 from datetime import date
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Sequence, Tuple
+from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
 
 for _s in (sys.stdout, sys.stderr):
     try:
@@ -730,6 +730,11 @@ NGOAI_PHAM_VI = (
     ("mot_nhanh_nhieu_giai_doan", "thử nghiệm một nhánh nhiều hơn hai giai đoạn (Fleming, Simon mở rộng)",
      "R clinfun::ph2simon chỉ cho hai giai đoạn — nhiều giai đoạn: suy luận theo thứ tự giai đoạn (Jennison & "
      "Turnbull) do thống kê viên lập trình riêng"),
+    # 24/12/2026: SAP của đề tài dự báo ghi «Cox» khi kết cục là thời gian tới biến cố, bộ máy dự báo chỉ chạy logistic;
+    # trước đó chỉ lộ ở G6, sau khi SAP đã ký và dữ liệu đã khoá
+    ("du_bao_song_con", "mô hình dự báo kết cục thời gian tới biến cố (Cox)",
+     "R rms::cph kèm rms::validate và rms::calibrate (hiệu chỉnh lạc quan bằng bootstrap), hoặc riskRegression::Score; "
+     "đường cong quyết định bằng dcurves::dca"),
 )
 GOI_Y_NGOAI_PHAM_VI = {ma: goi_y for ma, _, goi_y in NGOAI_PHAM_VI}
 #: mẫu dò TRỰC TIẾP trên §4 đã bỏ dấu (bo_dau_d) và bỏ ô «[…]» chưa điền; các mục kết hợp dò trong
@@ -808,6 +813,12 @@ _NPV_GIAI_THUA_NHIEU_YT = re.compile(r"\b2\s*[x×]\s*2\s*[x×]\s*2\b|\b3\s*[x×]
 _NPV_GIAI_THUA_CUM = re.compile(r"ngau nhien (?:hoa )?theo cum|\bcluster[- ]randomi[sz]ed\b|\bcluster factorial\b")
 _NPV_GIAI_THUA_KET_CUC = re.compile(r"\bbinomial\b|\bpoisson\b|\bcox\b|\bhazard\b|ty so chenh|\bodds\b"
                                     r"|thoi gian den bien co|\btime[- ]to[- ]event\b")
+#: đề tài DỰ BÁO (đã bỏ dấu): tự gọi là mô hình dự báo/tiên lượng, hoặc báo C-statistic kèm hiệu chuẩn hay đường cong
+#: quyết định. «Yếu tố tiên lượng», «Cox đa biến» của nghiên cứu yếu tố nguy cơ không tính
+_NPV_DU_BAO = re.compile(r"mo hinh (?:du bao|tien luong|du doan)|\b(?:prediction|prognostic) model\b"
+                         r"|duong cong quyet dinh|\bdecision curve\b"
+                         r"|\bc-?statistic\b[^.\n]{0,80}?(?:hieu chuan|calibration)"
+                         r"|(?:hieu chuan|calibration)[^.\n]{0,80}?\bc-?statistic\b")
 _NPV_SONG_CON = re.compile(r"\bcox\b|hazard|log-?rank|kaplan|thoi gian den bien co|time-to-event|song con|survival")
 
 
@@ -832,6 +843,7 @@ def phuong_phap_ngoai_pham_vi(sap4: str) -> List[Dict[str, str]]:
     co["iptw_do_lap"] = iptw and do_lap
     co["bland_altman_lap"] = dong_thuan and (do_lap or bool(_NPV_DO_LAP_DONG_THUAN.search(bd)))
     co["dong_thuan_nhieu_pp"] = dong_thuan and bool(_NPV_NHIEU_PP.search(bd))
+    co["du_bao_song_con"] = bool(_NPV_SONG_CON.search(bd) and _NPV_DU_BAO.search(bd))
     co["mot_nhanh_nhieu_giai_doan"] = _co_mot_nhanh(sap4) and bool(_NPV_MOT_NHANH_NHIEU_GD.search(bd))
     co["gop_mang_luoi_nhieu_nhanh"] = _co_gop_mang_luoi(sap4) and bool(_NPV_NMA_NHIEU_NHANH.search(bd))
     ca_tt = _co_ca_thuan_tap(sap4)
@@ -2440,10 +2452,184 @@ def tom_tat_g7(hd: Optional[Dict[str, Any]]) -> Dict[str, Any]:
     tb = nhan_tho(hd, 4, "Trình bày")
     if tb and "[CẦN" not in tb.upper():
         ra["trinh_bay"] = _sach(tb)
-    return ra
+    khong = ket_cuc_phu_khong_phan_tich(hd)
+    return ra | ({"phu_khong_phan_tich": khong} if khong else {})
 
 
 # ─────────────────────────── lệnh ───────────────────────────
+# ─────────────────────────── SAP ↔ đặc tả G6: kết cục phụ · hiệp biến · thước đo ───────────────────────────
+#: Thước đo hiệu ứng nhận theo chữ đã bỏ dấu; ký hiệu viết tắt nhận theo chữ HOA nguyên bản («OR» khác «or»).
+_THUOC_DO = (
+    ("RD", r"hieu\s+(?:so\s+)?(?:ty\s+le|nguy\s+co)|chenh\s+lech\s+(?:ty\s+le|nguy\s+co)|risk\s+difference", r"RD|ARR"),
+    ("HR", r"ty\s+so\s+(?:nguy\s+co\s+tuc\s+thoi|rui\s+ro|hazard)|hazard\s+ratio", r"S?HR"),
+    ("RR", r"ty\s+so\s+(?:nguy\s+co(?!\s+tuc\s+thoi)|ty\s+le|hien\s+mac)|nguy\s+co\s+tuong\s+doi|risk\s+ratio|"
+           r"relative\s+risk|prevalence\s+ratio", r"RR|PR"),
+    ("OR", r"ty\s+so\s+(?:so\s+)?chenh|odds\s+ratio", r"OR"),
+    ("IRR", r"ty\s+so\s+ty\s+suat|(?:incidence\s+)?rate\s+ratio", r"IRR"),
+    ("MD", r"hieu\s+(?:so\s+)?(?:trung\s+binh|do\s+doc)|chenh\s+lech\s+trung\s+binh|mean\s+difference", r"S?MD"),
+)
+
+
+def thuoc_do_hieu_ung(chu: Any) -> List[str]:
+    """Thước đo hiệu ứng nêu trong câu, theo THỨ TỰ xuất hiện (thước đo đứng đầu là thước đo chính). Rỗng ⇒ câu không
+    nêu thước đo nào trong bảng `_THUOC_DO` — không kết luận được, không phải «khớp»."""
+    s = unicodedata.normalize("NFC", str(chu or ""))
+    vi_tri: Dict[str, int] = {}
+    for ma, mau, viet_tat in _THUOC_DO:
+        cho = [m.start() for m in re.finditer(mau, bo_dau_d(s))]
+        cho += [m.start() for m in re.finditer(rf"(?<![A-Za-z])(?:{viet_tat})(?![A-Za-z])", s)]
+        if cho:
+            vi_tri[ma] = min(cho)
+    return sorted(vi_tri, key=lambda k: vi_tri[k])
+
+
+#: Khoá tham_so KHÔNG phải vai trò của biến trong mô hình (Bảng 1, bộ lọc, mô hình gán…)
+_KHOA_NGOAI_MO_HINH = frozenset({"vars", "loc", "bien_phu_tro_gan", "bien_phu_tro_phan_loai", "dich_mnar",
+                                  "mat_theo_doi"})
+#: Khoá đưa biến vào làm hiệp biến/cụm — có mặt ở đây chưa phải là được PHÂN TÍCH như một kết cục
+_KHOA_HIEP_BIEN = frozenset({"covariates", "hiep_bien_phan_loai", "phan_loai", "cot_cum", "cum", "quy_tac_cum"})
+
+
+def _bien_trong_tham_so(v: Any, bo: frozenset = frozenset()) -> set:
+    """Mọi định danh (chữ thường) nằm trong tham số phân tích, bỏ các khoá `bo` ở mọi tầng. Biểu thức điều kiện
+    («co_mau == 1 and nhom == 2») được tách thành từng tên biến."""
+    if isinstance(v, dict):
+        ra: set = set()
+        for k, x in v.items():
+            if k not in bo:
+                ra |= _bien_trong_tham_so(x, bo)
+        return ra
+    if isinstance(v, (list, tuple)):
+        return set().union(*(_bien_trong_tham_so(x, bo) for x in v)) if v else set()
+    return {x.lower() for x in re.findall(r"[A-Za-z_][A-Za-z0-9_]*", v)} if isinstance(v, str) else set()
+
+
+def dong_ket_cuc_phu(sap: Any) -> List[str]:
+    """Các dòng «Kết cục phụ …» của SAP §2 (hợp đồng hoặc văn bản §2)."""
+    d = dong(sap, 2) if isinstance(sap, dict) else str(sap or "").splitlines()
+    return [x.strip() for x in d if re.match(r"[-*\s]*\**\s*(?:ket\s+cuc\s+phu|secondary)", bo_dau_d(x))]
+
+
+#: SAP nói thẳng kết cục phụ này không được phân tích ở đề tài (kèm lý do sau dấu hai chấm)
+KHONG_PHAN_TICH_RE = re.compile(r"khong\s+phan\s+tich\s+trong\s+de\s+tai\s+nay\s*:\s*\S")
+_TACH_KHONG_PHAN_TICH = re.compile(r"không\s+phân\s+tích\s+trong\s+đề\s+tài\s+này\s*:", re.IGNORECASE)
+
+
+def ket_cuc_phu_khong_phan_tich(sap: Any) -> List[Tuple[str, str]]:
+    """[(tên kết cục phụ, lý do)] mà SAP §2 khai không phân tích (23/12/2026). Bản thảo phải nói đủ hai điều này: kết
+    cục có trong đề cương rồi vắng mặt không lời giải thích là dấu hiệu báo cáo chọn lọc."""
+    ra = []
+    for d in dong_ket_cuc_phu(sap):
+        phan = _TACH_KHONG_PHAN_TICH.split(unicodedata.normalize("NFC", d).split(":**", 1)[-1], maxsplit=1)
+        if len(phan) == 2:
+            ly_do = re.split(r"\(PI chốt|\*\(", phan[1])[0]
+            ra.append((phan[0].strip(" .*—–-"), ly_do.strip(" .*")))
+    return [x for x in ra if all(x)]
+
+
+def ten_ket_cuc_gon(ten: Any) -> str:
+    """Tên kết cục để so khớp giữa SAP, G1 và bản thảo: không dấu, chữ thường, chỉ giữ chữ và số."""
+    return re.sub(r"[^a-z0-9]+", " ", bo_dau_d(str(ten or ""))).strip()
+
+
+def kiem_ket_cuc_phu_sap(ds: Sequence[Any], hd: Any, bien_khai: Iterable[str]) -> List[str]:
+    """LỖI cho mỗi kết cục phụ SAP §2 gọi tên biến mà không phân tích nào của đặc tả G6 tính (23/12/2026 — 48/60 kịch
+    bản giả lập hứa kết cục phụ rồi bỏ im). Biến chỉ đứng làm hiệp biến thì chưa phải là đã phân tích; biến nằm ở Bảng 1
+    chia theo nhóm cũng vậy. `bien_khai`: tên biến của bộ biến số — chữ trong dấu nháy không phải biến (tên gói phần
+    mềm) được bỏ qua."""
+    khai = {str(b).lower() for b in bien_khai}
+    nd = (hd.get("noi_dung") or hd) if isinstance(hd, dict) else {}
+    # PLS-SEM: tham số đặc tả chỉ có tên phép tính, biến nằm ở khối PLS-SEM của SAP §4
+    pls = any((pt.get("tham_so") or {}).get("pls_sem") for pt in ds if isinstance(pt, dict))
+    ket_cuc: set = _bien_trong_tham_so(nd.get("pls_sem")) if pls else set()
+    if pls and (chinh := ket_cuc_chinh_bien("\n".join(dong(hd, 2)))):
+        ket_cuc.add(chinh)  # điểm thang đo của cấu trúc kết cục: mô hình dùng các chỉ báo, điểm này là biến tính sẵn
+    moi_cho: set = set()
+    tay: List[str] = []
+    for pt in ds:
+        if not isinstance(pt, dict):
+            continue
+        if pt.get("chua_tu_dong"):
+            tay.append(" ".join(str(pt.get(k) or "") for k in ("mo_ta", "sap_neo", "chua_tu_dong")).lower())
+        ts = pt.get("tham_so") if isinstance(pt.get("tham_so"), dict) else {}
+        moi_cho |= _bien_trong_tham_so(ts, _KHOA_NGOAI_MO_HINH)
+        co_nhom = bool(ts.get("group") or ts.get("nhom"))
+        ket_cuc |= _bien_trong_tham_so(ts, (_KHOA_NGOAI_MO_HINH - (frozenset() if co_nhom else {"vars"}))
+                                       | _KHOA_HIEP_BIEN)
+        # đề tài mô tả không khai `vars` ⇒ Bảng 1 của run_stats_analysis mô tả MỌI biến của bộ dữ liệu
+        if not co_nhom and ts.get("ty_le") and not ts.get("vars"):
+            ket_cuc |= khai
+    loi: List[str] = []
+    for d in dong_ket_cuc_phu(hd):
+        if KHONG_PHAN_TICH_RE.search(bo_dau_d(d)):
+            continue
+        bien = [b for b in ket_cuc_phu_bien(d) if b in khai]
+        lam_tay = [b for b in bien if any(re.search(rf"(?<!\w){re.escape(b)}(?!\w)", t) for t in tay)]
+        ten = _sach(d.lstrip("- "))[:90]
+        if bien and not lam_tay and not ket_cuc & set(bien):
+            loi.append(f"SAP §2 định phân tích «{ten}» (biến {', '.join(bien)}) nhưng đặc tả G6 không có phân tích nào "
+                       "tính biến này — thêm phân tích vai «phu», hoặc khai chua_tu_dong nêu tên biến")
+            continue
+        sot = [b for b in bien if b not in ket_cuc and b not in moi_cho and b not in lam_tay]
+        if sot:
+            loi.append(f"SAP §2 «{ten}»: biến {', '.join(sot)} không có mặt trong phân tích nào của đặc tả G6")
+    return loi
+
+
+def kiem_hiep_bien_sap(ds: Sequence[Any], hd: Any) -> Tuple[List[str], List[str]]:
+    """(lỗi, cảnh báo) — biến độc lập SAP §5 ↔ mô hình của phân tích chính (23/12/2026: thử nghiệm giả lập khoá SAP với
+    năm biến mà G6 chỉ hiệu chỉnh hai, không cổng nào bắt). Thiếu biến SAP đã khoá ⇒ LỖI; hiệp biến SAP không nêu ⇒ cảnh
+    báo. Phân tích chính chỉ mô tả tỷ lệ ⇒ xét hợp của mọi phân tích phụ (mô hình của mục tiêu khác)."""
+    nd = (hd.get("noi_dung") or hd) if isinstance(hd, dict) else {}
+    dinh = [str(b) for b in (nd.get("phan_tich_chinh") or {}).get("bien_doc_lap") or []]
+    chinh = next((pt for pt in ds if isinstance(pt, dict) and pt.get("vai") == "chinh"
+                  and isinstance(pt.get("tham_so"), dict)), None)
+    if not dinh or chinh is None or nd.get("pls_sem"):
+        return [], []
+    ts = chinh["tham_so"]
+    chi_mo_ta = bool(ts.get("ty_le")) and not any(ts.get(k) for k in ("outcome", "loai_dac_thu"))
+    xet = [pt["tham_so"] for pt in ds if isinstance(pt, dict) and isinstance(pt.get("tham_so"), dict)
+           and pt.get("vai") in (("chinh", "phu") if chi_mo_ta else ("chinh",))]
+    co = set().union(*(_bien_trong_tham_so(x, _KHOA_NGOAI_MO_HINH) for x in xet))
+    thieu = [b for b in dinh if b.lower() not in co]
+    loi = [f"{chinh.get('id')}: SAP §5 đưa {', '.join(thieu)} vào mô hình nhưng phân tích "
+           + ("nào của đặc tả cũng không dùng" if chi_mo_ta else "chính không dùng")
+           + " — thêm vào covariates, hoặc sửa đổi SAP có giải trình"] if thieu else []
+    thua = [str(b) for b in ts.get("covariates") or [] if str(b).lower() not in {x.lower() for x in dinh}]
+    canh = [f"{chinh.get('id')}: hiệp biến {', '.join(thua)} không có ở SAP §5 «Biến độc lập đưa vào»"] if thua else []
+    return loi, canh
+
+
+def so_yeu_to_ung_vien(v: Any) -> int:
+    """Số yếu tố dự báo ứng viên G1 khai: danh sách ⇒ số mục; chuỗi ⇒ số phần tách bằng «;», «,» hoặc xuống dòng (dấu
+    trong ngoặc đơn không tách)."""
+    if isinstance(v, (list, tuple)):
+        return sum(1 for x in v if str(x or "").strip())
+    chu = re.sub(r"\([^()]*\)", "", str(v or ""))
+    return 0 if not chu.strip() or "[CẦN" in chu.upper() else sum(1 for x in re.split(r"[;,\n]", chu) if x.strip())
+
+
+def kiem_yeu_to_du_bao(hd: Any, meta: Any) -> List[str]:
+    """Mô hình dự báo: số yếu tố ứng viên G1 khai ↔ số biến SAP §5 đưa vào (24/12/2026, đọc bài dự báo giả lập: G1 khai
+    mười yếu tố, G3 tính cỡ mẫu theo mười tham số, mô hình chỉ có bốn, bài không nói vì sao và không cổng nào hỏi).
+    TRIPOD+AI 2024 mục 9a đòi mô tả cách chọn yếu tố ban đầu và việc chọn trước khi dựng mô hình ⇒ hai số khác nhau thì
+    `gate_params.G1.predictor_selection` phải nói cách chọn. Thiếu một trong hai số ⇒ không kết luận."""
+    meta = meta if isinstance(meta, dict) else {}
+    gp = meta.get("gate_params") if isinstance(meta.get("gate_params"), dict) else {}
+    g1 = gp.get("G1") if isinstance(gp.get("G1"), dict) else {}
+    if not str(g1.get("design") or meta.get("design_code") or "").strip().lower().startswith("prediction"):
+        return []
+    nd = (hd.get("noi_dung") or hd) if isinstance(hd, dict) else {}
+    vao = [str(b) for b in (nd.get("phan_tich_chinh") or {}).get("bien_doc_lap") or []]
+    ung = so_yeu_to_ung_vien(g1.get("candidate_predictors"))
+    khai = str(g1.get("predictor_selection") or "").strip()
+    if not vao or not ung or ung == len(vao) or (khai and "[CẦN" not in khai.upper()):
+        return []
+    return [f"G1 khai {ung} yếu tố dự báo ứng viên nhưng SAP §5 đưa {len(vao)} biến vào mô hình ({', '.join(vao)}) và "
+            "chưa nơi nào nói vì sao — khai gate_params.G1.predictor_selection (cách chọn yếu tố vào mô hình, chốt "
+            "trước khi xem dữ liệu; TRIPOD+AI 2024 mục 9a) hoặc sửa một trong hai danh sách"]
+
+
 def _so_cai(study: str, out_dir: Path, goc_so_cai: Optional[Path]) -> Path:
     """Đường dẫn sổ cái phê duyệt dùng để biết SAP đã ký chưa: `<goc_so_cai>/exports/<mã>/approval_ledger.json` khi
     chạy ở worktree (sổ cái nằm ngoài git, chỉ có ở cây chính — CHỈ ĐỌC), ngược lại sổ cái cạnh SAP."""

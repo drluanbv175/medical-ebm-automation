@@ -293,7 +293,7 @@
    "ma": "QDSK-G7-HIEN-SO",
    "chot": "số G6 in vào bản thảo theo quy ước tiếng Việt sau tự kiểm nguyên văn (hien_so_g6)",
    "tep": "tools/run_g7_auto.py",
-   "cu": "        return re.sub(r\"= (?=< \\d)\", \"\", QDSK.viet_hoa_so(_DAU_IN_RE.sub(_in_theo_dau, dong)))\n",
+   "cu": "        return re.sub(r\"\\x00(x+)\\x00\", lambda m: giu[len(m.group(1)) - 1], ra)\n",
    "moi": "        return dong\n",
    "test": "tests/test_quet_dien_sai_kieu_20261123.py"
   },
@@ -2613,8 +2613,8 @@
    "ma": "KC-ITS-SAP7-TUONG-TAC",
    "chot": "[ITS·SAP §7] dòng «Kiểm định tương tác» hỏi biến thể trước khi in khuôn",
    "tep": "tools/run_g4_auto.py",
-   "cu": "             f\"- **Kiểm định tương tác:** {BT.tuong_tac_sap7(hon_hop) or 'Mô hình với interaction term'}  \"),",
-   "moi": "             f\"- **Kiểm định tương tác:** {'Mô hình với interaction term'}  \"),",
+   "cu": "             f\"- **Kiểm định tương tác:** {BT.tuong_tac_sap7(hon_hop) or SPN.cau_sap7(design_code, cat_ngang_mo_ta)}  \"),",
+   "moi": "             f\"- **Kiểm định tương tác:** {SPN.cau_sap7(design_code, cat_ngang_mo_ta)}  \"),",
    "test": "tests/test_its_gia_lap_20261204.py"
   },
   {
@@ -3963,10 +3963,10 @@
   },
   {
    "ma": "KC-ITS-G7-CHAM-CUOI-BL",
-   "chot": "[G7·Bàn luận (2)] câu cỡ mẫu dùng bo_cham_cuoi_g7",
+   "chot": "[G7·Bàn luận (2)] điểm mạnh về cỡ mẫu dẫn về mục Cỡ mẫu, không chép lại công thức",
    "tep": "tools/run_g7_auto.py",
-   "cu": "        cong_thuc = bo_cham_cuoi_g7(formula_used) or \"công thức thống kê phù hợp\"",
-   "moi": "        cong_thuc = formula_used or \"công thức thống kê phù hợp\"",
+   "cu": "        hai = (f\"*(2)* Cỡ mẫu được tính trước khi thu thập dữ liệu (N = {_n_nghin(n_adjusted)}, cách tính ở mục Cỡ mẫu) — \"",
+   "moi": "        hai = (f\"*(2)* Cỡ mẫu được tính trước khi thu thập dữ liệu (N = {_n_nghin(n_adjusted)}, {formula_used}) — \"",
    "test": "tests/test_its_gia_lap_20261204.py"
   },
   {
@@ -8165,8 +8165,8 @@
    "ma": "M5-G6-THAM-SO-NGUONG",
    "chot": "nguong_lam_sang là tham số, không phải tên cột",
    "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
-   "cu": "\"covariates\", \"moc_cif\", \"uoc_luong\", \"nguong_lam_sang\",\n",
-   "moi": "\"covariates\", \"moc_cif\", \"uoc_luong\",\n",
+   "cu": "\"covariates\", \"hiep_bien_phan_loai\", \"moc_cif\", \"uoc_luong\", \"nguong_lam_sang\",\n",
+   "moi": "\"covariates\", \"hiep_bien_phan_loai\", \"moc_cif\", \"uoc_luong\",\n",
    "test": "tests/test_dong_thuan_g6_20261206.py"
   },
   {
@@ -8989,8 +8989,8 @@
    "ma": "TV3-HG-QT",
    "chot": "[hình IPTW] cùng quần thể ca đầy đủ của G6",
    "tep": "tools/hinh_g6.py",
-   "cu": "            hang = nap(study, cot, loc)[cot].dropna().to_dict(\"records\")\n            kq_dx",
-   "moi": "            hang = nap(study, cot, loc)[cot].fillna(0).to_dict(\"records\")\n            kq_dx",
+   "cu": "nap(study, cot_g6, loc)[cot_g6].dropna().to_dict(\"records\"), ts)",
+   "moi": "nap(study, cot_g6, loc)[cot_g6].fillna(0).to_dict(\"records\"), ts)",
    "test": "tests/test_tron_vong_diem_xu_huong_20261206.py"
   },
   {
@@ -10941,8 +10941,8 @@
    "ma": "G6K-A05-02",
    "chot": "[khoá hệ G6] A05: phán quyết False không được đổi thành None — nhánh «chưa đối chiếu được nhóm con SAP §7 — hợp đồng SAP máy đọc k…»",
    "tep": "tools/g6_quality_gate.py",
-   "cu": "        add(\"G6-AUTO-05\", False,",
-   "moi": "        add(\"G6-AUTO-05\", None,",
+   "cu": "        add(\"G6-AUTO-05\", False,\n",
+   "moi": "        add(\"G6-AUTO-05\", None,\n",
    "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
   },
   {

@@ -925,8 +925,10 @@ BIEN_THE: Dict[str, Dict[str, Any]] = {
         # §7 khuôn in «Kiểm định tương tác: Mô hình với interaction term» — với đo lặp, số hạng nhóm × thời gian LÀ ước
         # lượng chính (§4), không phải phép kiểm điều chỉnh tác động; nhóm nhỏ thêm tương tác ba chiều chỉ thăm dò.
         "tuong_tac_sap7": ("Số hạng nhóm × thời gian là ước lượng CHÍNH (§4), không phải phép kiểm điều chỉnh tác "
-                           "động; nhóm nhỏ tiền định (nếu có) đánh giá bằng tương tác ba chiều nhóm × thời gian × đặc "
-                           "điểm, chỉ diễn giải thăm dò (cỡ mẫu cho tương tác ba chiều gấp bốn lần — Heo & Leon 2010)"),
+                           "động; nhóm nhỏ tiền định (nếu có) đánh giá bằng so sánh ước lượng nhóm × thời gian giữa "
+                           "các phân nhóm (tương tác ba chiều nhóm × thời gian × đặc điểm; kiểm định z cho hiệu của "
+                           "hai ước lượng độc lập, từ ba phân nhóm dùng Cochran Q), chỉ diễn giải thăm dò (cỡ mẫu cho "
+                           "tương tác ba chiều gấp bốn lần — Heo & Leon 2010)"),
         # danh mục hình (ve_bieu_do.DANH_MUC) theo mã chuỗi: luồng CONSORT theo nhóm (rct) / STROBE (thuần tập)
         "thiet_ke_hinh": {"theo_ma_chuoi": {"rct": "do_lap", "cohort": "do_lap_thuan_tap"}},
         "hinh_2_g10": ("Biểu đồ trung bình kết cục theo từng thời điểm đo ở mỗi nhóm, kèm KTC 95%",
@@ -2324,7 +2326,9 @@ BIEN_THE["factorial_rct"] = {
     "tuong_tac_sap7": ("Tương tác A × B định trước giữa hai can thiệp: ước lượng trên thang cộng (hiệu số trung bình) "
                        "kèm KTC 95% cho kết cục chính dù không có ý nghĩa thống kê (CONSORT giai thừa 2023 mục 17a); "
                        "cỡ mẫu không đủ lực phát hiện tương tác nên kết quả tương tác chỉ mang tính thăm dò và không "
-                       "dùng để chọn cách phân tích"),
+                       "dùng để chọn cách phân tích. Nhóm nhỏ tiền định (nếu có): so sánh ước lượng của từng "
+                       "yếu tố giữa các phân nhóm (kiểm định z cho hiệu của hai ước lượng độc lập, từ ba phân nhóm "
+                       "dùng Cochran Q), chỉ diễn giải thăm dò"),
     "sap_g4": {
         "quan_the": ("Mọi người được ngẫu nhiên hoá vào một trong bốn nhóm điều trị, phân tích theo nhóm được phân bổ "
                      "(ITT) với kết cục chính, giá trị nền và hiệp biến định trước đo được; người thiếu kết cục báo ở "
@@ -3182,10 +3186,33 @@ def nhan_thiet_ke(meta: Optional[Mapping[str, Any]]) -> Optional[str]:
     return str(v) if v else None
 
 
+#: 23/12/2026 (đọc bản thảo giả lập như phản biện): thử nghiệm ngẫu nhiên THEO CỤM song song chạy trên mã «rct» và không
+#: khai biến thể nào, nên bản thảo, sơ đồ luồng và Tóm tắt gọi người bệnh là «được phân bổ ngẫu nhiên» trong khi đơn vị
+#: được phân bổ là cụm (CONSORT mở rộng cho thử nghiệm cụm, PMID 22951546, mục 1b, 3a, 13a).
+RCT_THEO_CUM = {
+    "ten": "Thử nghiệm ngẫu nhiên có đối chứng theo cụm (cluster RCT)",
+    "mau_so_do_luong": "rct_cum",
+    "cau_phan_bo_luong": "được tuyển ở các cụm đã phân bổ ngẫu nhiên",
+    "chuan_kem": "phần mở rộng CONSORT 2010 cho thử nghiệm theo cụm",
+}
+
+
+def ngau_nhien_theo_cum(meta: Optional[Mapping[str, Any]]) -> bool:
+    """Thử nghiệm ngẫu nhiên theo cụm song song: mã chuỗi «rct», không khai biến thể, G3 tính cỡ mẫu bằng ICC và cỡ cụm.
+    Biến thể có khuôn riêng (bậc thang…) giữ khuôn đó."""
+    g3 = (((meta or {}).get("gate_params") or {}).get("G3") or {}) if isinstance(meta, Mapping) else {}
+
+    def _so(x: Any) -> bool:
+        return isinstance(x, (int, float)) and not isinstance(x, bool)
+
+    return (isinstance(g3, Mapping) and _ma_chuoi_de_tai(meta) == "rct" and not khoi(meta).get("ma")
+            and _so(g3.get("icc")) and _so(g3.get("cluster_size")))
+
+
 def mau_so_do_luong(meta: Optional[Mapping[str, Any]]) -> Optional[str]:
     """Khoá mẫu sơ đồ luồng riêng của biến thể ở `ve_bieu_do.MAU_SO_DO_LUONG_BIEN_THE` (05/12/2026 — bắt chéo: hộp
-    theo từng trình tự và từng giai đoạn); None ⇒ mẫu của mã chuỗi."""
-    v = tra(meta).get("mau_so_do_luong")
+    theo từng trình tự và từng giai đoạn; 23/12/2026 — ngẫu nhiên theo cụm); None ⇒ mẫu của mã chuỗi."""
+    v = tra(meta).get("mau_so_do_luong") or (RCT_THEO_CUM["mau_so_do_luong"] if ngau_nhien_theo_cum(meta) else None)
     return str(v) if v else None
 
 

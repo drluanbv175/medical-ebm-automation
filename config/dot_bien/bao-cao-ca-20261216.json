@@ -133,7 +133,7 @@
    "ma": "BC-DIEN-GIAI-CHI-CA",
    "chot": "[Báo cáo ca] G6.5 chỉ miễn KTC cho đúng biến thể báo cáo ca",
    "tep": "tools/dien_giai_ket_qua.py",
-   "cu": "    mo_ta_mot_ca = bien_the_g1(out_dir) in (\"case_report\", \"consensus_delphi\")",
+   "cu": "    mo_ta_mot_ca = (bien_the_g1(out_dir) in (\"case_report\", \"consensus_delphi\")\n                    or GC.resolve_design_code(Path(out_dir))[0] == \"qualitative\")",
    "moi": "    mo_ta_mot_ca = True",
    "test": "tests/test_bien_the_bao_cao_ca_20261216.py"
   },

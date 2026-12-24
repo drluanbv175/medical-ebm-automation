@@ -454,6 +454,20 @@
     "tong:kiem_chung": "kiểm chéo bằng phần mềm thứ hai"
    }
   },
+  "che_o_nho.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "viet-ban-thao",
+   "cong": ["G7"],
+   "nhiem_vu": ["G7-T1"],
+   "viec": "thực thi quy tắc công bố «ô dưới k người» của SAP trên bản thảo: gộp mức, ghi «< k», ẩn thêm ô để không tính ngược được; cổng G7 đo lại",
+   "nguoi_dung_phu": ["phan-tich-thong-ke"],
+   "nguoi_kiem": ["thong-ke-vien-phan-bien"],
+   "chot_kiem": ["tools/g7_quality_gate.py", "tests/test_che_o_nho_20261223.py", "tests/test_g7_che_o_nho_20261223.py"],
+   "nguyen_tac": {
+    "nt:dao_duc": "không công bố nhóm quá ít người đến mức nhận ra được",
+    "tong:kiem_chung": "cổng đo lại trên bản thảo, không tin bộ dựng"
+   }
+  },
   "neo_xuyen_cong.py": {
    "pham_vi": "nghien_cuu",
    "chu": "phan-tich-thong-ke",
@@ -1326,6 +1340,19 @@
    "nguyen_tac": {
     "tong:kiem_chung": "chạy thử trọn chuỗi để bắt lỗi hệ trước khi gặp đề tài thật",
     "nt:kiem_soat_cl": "lượt giả lập đỏ chặn CI"
+   }
+  },
+  "ban_nop_g7.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "viet-ban-thao",
+   "cong": ["G7"],
+   "nhiem_vu": ["G7-T1"],
+   "viec": "dựng bản sạch và tệp Word gửi tạp chí từ bản thảo G7 hiện tại",
+   "nguoi_dung_phu": [],
+   "nguoi_kiem": [],
+   "chot_kiem": ["tools/g7_quality_gate.py", "tests/test_ban_nop_g7_20261223.py"],
+   "nguyen_tac": {
+    "nt:trung_thuc": "không đổi số liệu hay nội dung khoa học; liệt kê số nào bị rơi"
    }
   },
   "go_khung_ban_thao_g7.py": {
@@ -2560,6 +2587,21 @@
     "nt:trung_thuc": "một thông số mang cùng giá trị ở mọi hồ sơ",
     "nt:khach_quan": "kết cục chính lệch giữa cổng bị gắn cờ đổi kết cục",
     "tong:kiem_chung": "đối chiếu máy, không dựa lời khai"
+   }
+  },
+  "so_sanh_phan_nhom.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "phan-tich-thong-ke",
+   "cong": ["G6"],
+   "nhiem_vu": ["G6-T1"],
+   "viec": "so sánh ước lượng giữa các phân nhóm định trước theo SAP §7, kèm câu SAP §7 và câu Phương pháp của bản thảo",
+   "nguoi_dung_phu": [],
+   "nguoi_kiem": ["thiet-ke-nghien-cuu"],
+   "chot_kiem": ["tools/g6_quality_gate.py", "tools/g7_quality_gate.py", "tests/test_so_sanh_phan_nhom_20261223.py"],
+   "nguyen_tac": {
+    "nt:khoa_hoc": "một phép so sánh cho mỗi đặc điểm thay cho việc so hai giá trị p riêng của từng phân nhóm",
+    "nt:khach_quan": "chỉ tính p tương tác khi SAP §7 định trước, không so được thì ghi lý do",
+    "tong:kiem_chung": "cổng tính lại khối so sánh từ ước lượng của chỉ mục"
    }
   },
   "nhom_nhieu_muc.py": {

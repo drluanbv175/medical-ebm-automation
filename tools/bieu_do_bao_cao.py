@@ -51,7 +51,7 @@ if str(BASE / "tools") not in sys.path:
 
 import bieu_do_chung as BC  # noqa: E402
 from bieu_do_chung import LoiBieuDo, so  # noqa: E402
-from bieu_do_mo_ta import THIEU, doc_csv, ktc_ty_le, so_hoc  # noqa: E402
+from bieu_do_mo_ta import THIEU, doc_csv, so_hoc  # noqa: E402
 
 MAU = ("#1f4e79", "#a23b2a", "#2e7d32", "#6a3d9a", "#b8860b", "#00838f")
 
@@ -129,10 +129,18 @@ def kiem_so_hoc_luong(dong: Sequence[Dict[str, str]]) -> Dict[str, Any]:
     return {"nhanh": nhanh, "loi": loi}
 
 
+def _chu_n(d: Dict[str, Any]) -> str:
+    """« (n = 412)»; ô đã che theo quy tắc công bố (`che_o_nho.che_luong`) ⇒ « (n < 5)» hoặc « (n: không nêu)»; lý do
+    chỉ kể tên ⇒ rỗng."""
+    if d.get("che"):
+        return f" (n < {d['nguong']})" if d["che"] == "nho" else " (n: không nêu)"
+    return f" (n = {d['n']})" if d["n"] is not None else ""
+
+
 def _chu_hop(b: Dict[str, Any]) -> str:
-    chu = f"{b['buoc']} (n = {b['n']})"
+    chu = f"{b['buoc']}{_chu_n(b)}"
     if b["ly_do"]:
-        chu += "\n" + "\n".join(f"• {d['ly_do']} (n = {d['n']})" for d in b["ly_do"])
+        chu += "\n" + "\n".join(f"• {d['ly_do']}{_chu_n(d)}" for d in b["ly_do"])
     return chu
 
 
@@ -196,13 +204,18 @@ def dan_trang_luong(k: Dict[str, Any]) -> Dict[str, Any]:
     return {"hop": hop, "mui": mui, "ten_nhanh": ten_nhanh, "rong": rong, "cao": -y + 0.6}
 
 
-def ve_so_do_luong(dong, dich: Path, chuan: str = "", ngon_ngu: str = "vi", bo_kiem_so: bool = False) -> Dict:
+def ve_so_do_luong(dong, dich: Path, chuan: str = "", ngon_ngu: str = "vi", bo_kiem_so: bool = False,
+                   nhanh_cong_bo: Optional[Dict[str, Any]] = None) -> Dict:
+    """`nhanh_cong_bo`: cấu trúc đã che ô nhỏ (`che_o_nho.che_luong`) — số học vẫn kiểm trên `dong` đủ số, còn hình và
+    tệp số liệu cạnh hình chỉ mang bản đã che."""
     import matplotlib.patches as mp  # noqa: PLC0415
 
     BC.kiem_ngon_ngu(ngon_ngu)
     k = kiem_so_hoc_luong(dong)
     if k["loi"] and not bo_kiem_so:
         raise LoiBieuDo("số học sơ đồ luồng không khớp — " + " | ".join(k["loi"]))
+    if nhanh_cong_bo is not None:
+        k = {**k, "nhanh": nhanh_cong_bo}
     plt = BC.plt_chuan()
     dt = dan_trang_luong(k)
     fig = plt.figure(figsize=(dt["rong"], dt["cao"]))
@@ -220,8 +233,8 @@ def ve_so_do_luong(dong, dich: Path, chuan: str = "", ngon_ngu: str = "vi", bo_k
                                                                   "shrinkA": 0, "shrinkB": 0})
     for t in dt["ten_nhanh"]:
         ax.text(t["x"], t["y"], t["chu"], ha="center", fontsize=8.5, weight="bold", color=MAU[t["mau"] % len(MAU)])
-    if chuan:
-        ax.text(0.1, 0.15, chuan, fontsize=8, style="italic", color="#555555")
+    # 24/12/2026: tên chuẩn chỉ ghi ở tệp số liệu cạnh hình. Trước đó hình công bố mang cả câu ghi chú nội bộ
+    # («hệ đặt sơ đồ bắt buộc vì…», «không bắt buộc hình»).
     kq = {"loai": "so_do_luong", "chuan": chuan, "nhanh": k["nhanh"], "loi_so_hoc": k["loi"],
           "ghi_chu": "Số học từng bước đã kiểm (n sau = n trước − loại trừ). Cần bác sĩ kiểm chứng."}
     BC.luu(fig, dich, so_lieu=kq)
@@ -284,7 +297,7 @@ def ve_rob(dong, dich: Path, cong_cu: str = "", ngon_ngu: str = "vi") -> Dict[st
     ax.tick_params(length=0)
     for s in ax.spines.values():
         s.set_visible(False)
-    if cong_cu:
+    if cong_cu and not any(cong_cu in m for m in mien):  # tên miền đã mang tên công cụ thì không lặp ở tiêu đề
         ax.set_title(cong_cu, fontsize=9, loc="left", pad=22)
     tom = {}
     co_mat = [ma for ma, *_ in MUC_ROB if any(ma in hang for hang in M)]
@@ -301,8 +314,12 @@ def ve_rob(dong, dich: Path, cong_cu: str = "", ngon_ngu: str = "vi") -> Dict[st
     axt.set_xlabel(("% nghiên cứu" if vi else "% of studies") + (" (có trọng số)" if "trong_so" in dong[0] and vi
                                                                   else " (weighted)" if "trong_so" in dong[0] else ""))
     axt.tick_params(axis="y", length=0)
+    from matplotlib.transforms import ScaledTranslation  # noqa: PLC0415
+
+    # khoảng cách tính bằng inch: tính theo tỷ lệ chiều cao trục thì bảng một miền có chú giải đè lên tên trục
     axt.legend(handles=[mp.Patch(color=info[ma][2], label=info[ma][0 if vi else 1]) for ma in co_mat],
-               loc="upper center", bbox_to_anchor=(0.5, -0.32), ncol=min(len(co_mat), 4), frameon=False, fontsize=7.6)
+               loc="upper center", bbox_to_anchor=(0.5, 0.0), ncol=min(len(co_mat), 4), frameon=False, fontsize=7.6,
+               bbox_transform=axt.transAxes + ScaledTranslation(0, -0.48, fig.dpi_scale_trans))
     kq = {"loai": "rob", "cong_cu": cong_cu, "mien": mien, "danh_gia": {r["nghien_cuu"]: dict(zip(mien, hang))
                                                                          for r, hang in zip(dong, M)},
           "tom_tat_pt": tom, "ghi_chu": "Vẽ đúng đánh giá đã chấm (không tự chấm). Cần bác sĩ kiểm chứng."}
@@ -348,11 +365,11 @@ def ve_ce_plane(dc, de, dich: Path, lam: float, don_vi_c: str = "", don_vi_e: st
     fig, ax = plt.subplots(figsize=(5.8, 4.8))
     ax.scatter(de, dc, s=5, color="#1f4e79", alpha=0.25, lw=0)
     ax.scatter([me], [mc], s=50, color="#a23b2a", edgecolor="black", zorder=4,
-               label=f"{'Trung bình' if vi else 'Mean'}: ICER = {so(icer, 0, ngon_ngu)}")
+               label=f"{'Trung bình' if vi else 'Mean'}: ICER = {BC.so_nghin(icer, ngon_ngu) if icer == icer else '—'}")
     xl = max(abs(min(de)), abs(max(de))) * 1.1
     yl = max(abs(min(dc)), abs(max(dc)), abs(lam * xl)) * 1.05
     ax.plot([-xl, xl], [-lam * xl, lam * xl], color="#2e7d32", lw=1.0, ls="--",
-            label=f"λ = {so(lam, 0, ngon_ngu)}" + (f" {don_vi_c}/{don_vi_e}" if don_vi_c and don_vi_e else ""))
+            label=f"λ = {BC.so_nghin(lam, ngon_ngu)}" + (f" {don_vi_c}/{don_vi_e}" if don_vi_c and don_vi_e else ""))
     ax.axhline(0, color="#555555", lw=0.7)
     ax.axvline(0, color="#555555", lw=0.7)
     ax.set_xlim(-xl, xl)
@@ -491,40 +508,34 @@ def ve_tornado(dong, dich: Path, co_so: float, ten_kq: str = "", ngon_ngu: str =
 
 def ve_chu_de(dong, cot: str, dich: Path, ngon_ngu: str = "vi", nhan: str = "") -> Dict[str, Any]:
     """Tần suất các CHỦ ĐỀ/MÃ đã gán trong nghiên cứu định tính (21/11/2026): mỗi dòng là một đơn vị phân tích (bản gỡ
-    băng, đoạn trích); thanh ngang = % đơn vị mang chủ đề, KTC 95% Wilson — cùng phép đếm `phan_tich_thiet_ke_dac_thu.
-    dinh_tinh` của G6 (giá trị rỗng bị bỏ). Chỉ là MÔ TẢ tần suất: không thay phân tích chủ đề của nhóm nghiên cứu."""
+    băng, đoạn trích), ô có thể ghi nhiều chủ đề; thanh ngang = số đơn vị mang chủ đề — cùng phép đếm
+    `phan_tich_thiet_ke_dac_thu.dinh_tinh` của G6 (ô rỗng bị bỏ). Chỉ là MÔ TẢ tần suất: không thay phân tích chủ đề của
+    nhóm nghiên cứu. 24/12/2026: bỏ khoảng tin cậy — mẫu chọn có chủ đích không suy rộng thống kê."""
+    import phan_tich_thiet_ke_dac_thu as PTD  # noqa: PLC0415
+
     BC.kiem_ngon_ngu(ngon_ngu)
     if not dong or cot not in dong[0]:
         raise LoiBieuDo(f"bảng chủ đề thiếu cột «{cot}»")
     dem: Dict[str, int] = {}
-    for r in dong:
-        v = str(r.get(cot) or "").strip()
-        if v:  # đúng phép đếm của G6 (chỉ bỏ ô rỗng) — số trên hình phải trùng số G6 đã ghi
-            dem[v] = dem.get(v, 0) + 1
-    n = sum(dem.values())
+    ban = [cd for r in dong if (cd := PTD.tach_chu_de(r.get(cot)))]  # số trên hình phải trùng số G6 đã ghi
+    for v in (x for cd in ban for x in cd):
+        dem[v] = dem.get(v, 0) + 1
+    n = len(ban)
     if not n:
         raise LoiBieuDo(f"cột «{cot}» không có chủ đề nào được gán")
-    hang = []
-    for k, v in sorted(dem.items(), key=lambda x: (-x[1], x[0])):
-        lo, hi = ktc_ty_le(v, n, "wilson")
-        hang.append({"chu_de": k, "n": v, "ty_le": v / n, "duoi": max(0.0, lo), "tren": min(1.0, hi)})
+    hang = [{"chu_de": k, "n": v, "ty_le": v / n} for k, v in sorted(dem.items(), key=lambda x: (-x[1], x[0]))]
     vi = ngon_ngu == "vi"
     plt = BC.plt_chuan()
     fig, ax = plt.subplots(figsize=(6.6, 0.42 * len(hang) + 1.5))
     y = list(range(len(hang)))[::-1]
-    u = [100 * h["ty_le"] for h in hang]
-    ax.barh(y, u, height=0.6, color="#1f4e79", alpha=0.85)
-    ax.errorbar(u, y, xerr=[[a - 100 * h["duoi"] for a, h in zip(u, hang)],
-                            [100 * h["tren"] - a for a, h in zip(u, hang)]], fmt="none", ecolor="#111111",
-                capsize=3, lw=0.8)
+    ax.barh(y, [h["n"] for h in hang], height=0.6, color="#1f4e79", alpha=0.85)
     for yy, h in zip(y, hang):
-        ax.text(100 * h["tren"] + 1, yy, f"{so(100 * h['ty_le'], 1, ngon_ngu)}% ({h['n']}/{n})", va="center",
-                fontsize=7.4)
+        ax.text(h["n"] + 0.01 * n, yy, f"{h['n']}/{n}", va="center", fontsize=7.4)
     ax.set_yticks(y)
     ax.set_yticklabels([h["chu_de"] for h in hang], fontsize=8)
-    ax.set_xlim(0, 100)
-    ax.set_xlabel(("% đơn vị phân tích mang chủ đề (KTC 95% Wilson)" if vi else
-                   "% of analytic units with the theme (95% Wilson CI)"))
+    ax.set_xlim(0, n * 1.08)
+    ax.xaxis.get_major_locator().set_params(integer=True)
+    ax.set_xlabel(f"Số bản gỡ băng có chủ đề (trong {n} bản)" if vi else f"Transcripts with the theme (of {n})")
     if nhan:
         ax.set_title(nhan, fontsize=9)
     BC.dinh_dang_truc(ax, ngon_ngu, "x")

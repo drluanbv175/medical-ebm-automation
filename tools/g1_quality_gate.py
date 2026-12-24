@@ -672,6 +672,8 @@ def build_protocol_core(
 - Yếu tố dự báo ứng viên: {_text(g1.get("candidate_predictors"))}
 - Khung thời gian dự báo (prediction horizon): {_text(g1.get("prediction_horizon"))}
 """
+        if str(g1.get("predictor_selection") or "").strip():
+            design_specific_core += f"- Cách chọn yếu tố vào mô hình: {_text(g1.get('predictor_selection'))}\n"
 
     def joined(value: Any) -> str:
         return _text(value)

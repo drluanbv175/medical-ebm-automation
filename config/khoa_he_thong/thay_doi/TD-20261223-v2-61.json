@@ -1,0 +1,29 @@
+{
+ "ma": "TD-20261223-v2-61",
+ "phien_ban": 2,
+ "luc": "2026-12-23T10:35:31Z",
+ "ly_do": "Hồi quy thứ tự G6: biến thể tách phơi nhiễm trong cụm và giữa các cụm, khử nhiễu theo cụm; bản thảo in hai phần",
+ "tep": [
+  ".claude/agents/phan-tich-thong-ke.md",
+  ".claude/agents/thiet-ke-nghien-cuu.md",
+  "config/dot_bien/tach-trong-cum-g6-20261223.json",
+  "config/dot_bien_thoi_gian.json",
+  "docs/CHAY-SAP-G6.md",
+  "runtime/manifests/agent_source_manifest.csv",
+  "tests/test_tach_trong_cum_g6_20261223.py",
+  "tools/cau_noi_r.py",
+  "tools/phan_tich_sap_bo_sung.py",
+  "tools/run_g7_auto.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "9ee9f68b6e6f289353ada005b7dc26a2c28afbf2"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

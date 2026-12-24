@@ -48,7 +48,6 @@ import re
 import secrets
 import shutil
 import statistics
-import subprocess
 import sys
 import unicodedata
 from datetime import date, datetime, timedelta, timezone
@@ -162,7 +161,7 @@ def gia_tri_da_chot(meta: Mapping[str, Any], cps: Mapping[str, Mapping[str, Any]
         (r"thoi gian nghien cuu|thoi gian thu thap|study period", g1.get("study_period"), "G1.study_period"),
         (r"(^|\s)co mau|sample size|so nguoi tham gia du kien", n, "G3.n"),
         (r"ten de tai|^title|public title", meta.get("title") or meta.get("topic"), "title"),
-        (r"dinh nghia bien co", po.get("measure"), "G1.primary_outcome.measure"),
+        (r"dinh nghia (bien co|benh dich)", po.get("measure"), "G1.primary_outcome.measure"),
         (r"gia thuyet|hypothes", " / ".join(_text(g0.get(k)) for k in ("hypothesis_h0", "hypothesis_h1") if g0.get(k)),
          "G0.hypothesis"),
         # 16/11/2026: neo đầu nhãn — «post-trial access to the intervention» (ICF tiếng Anh) không hỏi lại can thiệp
@@ -1460,6 +1459,8 @@ def _sinh_bien_rieng(rows: List[Dict[str, Any]], bien_so: Mapping[str, Any], thi
     ten = {b[0] for b in bien_so.get("bo_bien") or ()} & BIEN_SINH_RIENG
     if not ten:
         return
+    import phan_tich_thiet_ke_dac_thu as PTD  # noqa: PLC0415
+
     rng = random.Random(seed + 33)
     ma = sorted({str(r.get("chu_de")) for r in rows if r.get("chu_de")})
     for r in rows:
@@ -1474,9 +1475,15 @@ def _sinh_bien_rieng(rows: List[Dict[str, Any]], bien_so: Mapping[str, Any], thi
             co = str(r.get("tai_kham_t6")) in ("1", "1.0") and r.get("ngay_vao")
             r["ngay_do_sau"] = (date.fromisoformat(str(r["ngay_vao"])) + timedelta(days=182 + rng.randint(-14, 14))
                                 ).isoformat() if co else None
-        if "chu_de_nguoi_2" in ten:  # người mã hoá thứ hai: trùng mã người thứ nhất ~85%
-            khac = [m for m in ma if m != str(r.get("chu_de"))]
-            r["chu_de_nguoi_2"] = r.get("chu_de") if (rng.random() < 0.85 or not khac) else rng.choice(khac)
+        if "chu_de_nguoi_2" in ten:
+            # 24/12/2026: một cuộc phỏng vấn thường nói tới hơn một chủ đề (~2/5 số bản), ngăn bằng «|» trong ô
+            cd = [str(r["chu_de"])] if r.get("chu_de") else []
+            if cd and len(ma) > 1 and rng.random() < 0.4:
+                cd.append(rng.choice([m for m in ma if m not in cd]))
+                r["chu_de"] = f" {PTD.NGAN_CHU_DE} ".join(cd)
+            # người mã hoá thứ hai: trùng từng chủ đề của người thứ nhất ~85%
+            cd2 = [c if rng.random() < 0.85 or len(ma) < 2 else rng.choice([m for m in ma if m != c]) for c in cd]
+            r["chu_de_nguoi_2"] = f" {PTD.NGAN_CHU_DE} ".join(dict.fromkeys(cd2)) or None
 
 
 # 22/11/2026 (CONSORT 2025 mục 27/29): tỷ lệ MÔ PHỎNG (nhóm chứng, nhóm can thiệp) của biến tổn hại trong RCT giả lập —
@@ -1513,6 +1520,13 @@ LOI_KE_CHU_DE: Dict[str, str] = {
     "Chi phí và việc bảo quản bút tiêm": "Nhà tôi xa, tôi lo tiền thuốc mỗi tháng và không biết cất bút tiêm thế nào "
                                          "cho đúng.",
 }
+
+
+def _loi_ke(chu_de: str) -> str:
+    """Lời kể mô phỏng của MỘT chủ đề — bản gỡ băng và tệp trích lời của nhóm mã hoá cùng dùng."""
+    return LOI_KE_CHU_DE.get(chu_de) or f"Điều tôi nghĩ nhiều nhất lúc đó là chuyện {chu_de[:1].lower() + chu_de[1:]}."
+
+
 #: 22/11/2026 — chủ đề và lời kể MÔ PHỎNG CÓ KIỂM SOÁT của cấu phần định tính đề tài hỗn hợp «tin nhắn nhắc uống thuốc»,
 #: theo kết quả tháng 6 của người được phỏng vấn (1 = đạt kiểm soát huyết áp, 0 = không đạt).
 CHU_DE_DINH_TINH_HON_HOP: Dict[int, Tuple[Tuple[str, str], ...]] = {
@@ -1696,7 +1710,7 @@ class TronVong:
 
     def __init__(self, ma: str, repo: Path, *, hom_nay: Optional[date] = None,
                  chay: Callable[..., Dict[str, Any]] = GL.chay_lenh, nen_g0_dir: Path = GL.NEN_G0_DIR):
-        self.ma, self.kb = ma, (GL.KICH_BAN.get(ma) or _kich_ban_kho()[ma])
+        self.ma, self.kb = ma, GL.khai_ket_cuc_phu(GL.KICH_BAN.get(ma) or _kich_ban_kho()[ma])
         self.repo = Path(repo)
         self.study = self.kb["study"]
         self.out = self.repo / "exports" / self.study
@@ -2125,13 +2139,13 @@ class TronVong:
             dl = [{k: sai.get((str(r.get(khoa)), k), v) for k, v in r.items()} for r in hang]
             (tam / "dl.json").write_text(json.dumps(dl, ensure_ascii=False), encoding="utf-8", newline="\n")
             (tam / "nhap.py").write_text(MA_NHAP_SAV, encoding="utf-8", newline="\n")
-            kq = subprocess.run([str(SP.tim_spss()), "-I", str(tam / "nhap.py"), str(tam / "mau.sav"),
-                                 str(tam / "dl.json"), str(tam / "ra.sav")], capture_output=True, text=True,
-                                encoding="utf-8", errors="replace", timeout=900, cwd=str(tam))
+            ma, out, err = SP.chay_python_spss(SP.tim_spss(), [str(tam / "nhap.py"), str(tam / "mau.sav"),
+                                                               str(tam / "dl.json"), str(tam / "ra.sav")],
+                                               thu_muc=tam, thoi_han=900)
             if (tam / "ra.sav").is_file():
                 shutil.copy2(tam / "ra.sav", ra)
-            return {"ma": kq.returncode, "loi": [x for x in (kq.stderr or "").splitlines() if x.strip()][-4:],
-                    "ra": kq.stdout.strip().splitlines()[-2:]}
+            return {"ma": ma, "loi": [x for x in err.splitlines() if x.strip()][-4:],
+                    "ra": out.strip().splitlines()[-2:]}
         finally:
             shutil.rmtree(tam, ignore_errors=True)
 
@@ -2435,12 +2449,47 @@ class TronVong:
         kq_dt = {"nguon": "MÔ PHỎNG CÓ KIỂM SOÁT — bộ giả lập trọn vòng; không phải dữ liệu người bệnh",
                  "so_moi": so_moi, "khong_tham_gia": khong, "so_phong_van": len(pv), "dac_diem": dac,
                  "chu_de": [c for c in chu_de if c["so_ban"]], "tong_ban": len(pv)}
+        kq_dt["bang_tich_hop"] = self._bang_tich_hop_mo_phong(
+            *([c["ten"] for c in kq_dt["chu_de"] if c["nhom"] == nhom_kq[k]] for k in (1, 0)))
         (self.out / G7A.TEP_KET_QUA_DINH_TINH_HH).write_text(json.dumps(kq_dt, ensure_ascii=False, indent=2),
                                                              encoding="utf-8", newline="\n")
+        with (self.out / G7A.TEP_TRICH_LOI_HH).open("w", encoding="utf-8", newline="") as f:
+            csv.writer(f, lineterminator="\n").writerows([["transcript_id", "chu_de", "trich_loi"]] + [
+                [c["ban_go_bang"][0], c["ten"], loi[c["ten"]]] for c in kq_dt["chu_de"]])
         self.du_lieu["cau_phan_dinh_tinh"] = {"so_moi": so_moi, "so_phong_van": len(pv)}
         self.buoc.append({"buoc": "Nhóm định tính: chọn có chủ đích, phỏng vấn, gỡ băng, phân tích chủ đề (đề tài "
                                   "hỗn hợp)", "lenh": G7A.TEP_KET_QUA_DINH_TINH_HH, "ma": 0, "crash": False,
                           "cuoi": [f"mời {so_moi} · phỏng vấn {len(pv)} · {len(kq_dt['chu_de'])} chủ đề"]})
+
+    def _bang_tich_hop_mo_phong(self, dat: List[str], khong_dat: List[str]) -> List[Dict[str, Any]]:
+        """Vai nhóm tích hợp (24/12/2026): đặt kết quả G6 cạnh chủ đề định tính theo từng nội dung G1 đã khai. Số ở ô
+        định lượng đọc từ chính tóm tắt G6 của lượt giả lập; chủ đề do kịch bản mô phỏng."""
+        import bieu_do_chung as BC  # noqa: PLC0415
+        import hon_hop as HH  # noqa: PLC0415
+
+        def nhanh(tep: str) -> List[str]:
+            po = _doc_json(self.out / tep).get("primary_outcome") or {}
+            return [f"{g['events']}/{g['n']} ({BC.phan_tram(g['events'] / g['n'], 1)})"
+                    for g in (po.get("group_1"), po.get("group_0")) if g and g.get("n")]
+
+        chinh, at = nhanh("G6_analysis_summary.json"), nhanh("G6_TH_bien_co_bat_loi_analysis_summary.json")
+        nd = [r["chu_de"] for r in HH.chu_de_tich_hop(self._meta())]
+        if len(chinh) != 2 or len(at) != 2 or len(nd) != 3:
+            return []
+        g = (_doc_json(self.out / "G6_analysis_summary.json").get("primary_outcome") or {})["group_1"]
+        return [
+            {"noi_dung": nd[0], "chu_de": dat,
+             "dinh_luong": f"Kiểm soát huyết áp tháng 6: nhóm tin nhắn {chinh[0]}, nhóm chứng {chinh[1]}",
+             "nhan_dinh": "Hội tụ: người đạt kiểm soát kể đúng cơ chế mà chương trình nhắm tới, tin nhắn đúng giờ "
+                          "thành thói quen uống thuốc"},
+            {"noi_dung": nd[1], "chu_de": khong_dat,
+             "dinh_luong": f"Không đạt kiểm soát trong nhóm tin nhắn: {g['n'] - g['events']}/{g['n']} "
+                           f"({BC.phan_tram((g['n'] - g['events']) / g['n'], 1)})",
+             "nhan_dinh": "Bổ sung: số liệu cho biết bao nhiêu người chưa đạt, lời kể cho biết vì sao"},
+            {"noi_dung": nd[2], "chu_de": khong_dat[-1:],
+             "dinh_luong": f"Biến cố bất lợi: nhóm tin nhắn {at[0]}, nhóm chứng {at[1]}",
+             "nhan_dinh": "Bổ sung: số biến cố còn ít để kết luận về an toàn; lời kể cho thấy giờ gửi cần chỉnh theo "
+                          "giờ làm của người bệnh trước khi áp dụng rộng"}]
 
     def _ban_go_bang(self, hang: Sequence[Mapping[str, Any]]) -> None:
         """Đề tài ĐỊNH TÍNH: quản lý dữ liệu nộp bản gỡ băng ĐÃ KHỬ ĐỊNH DANH (mỗi người tham gia một tệp .txt, chỉ
@@ -2451,6 +2500,7 @@ class TronVong:
         import stat  # noqa: PLC0415
 
         import g5_quality_gate as G5Q  # noqa: PLC0415
+        import phan_tich_thiet_ke_dac_thu as PTD  # noqa: PLC0415
 
         thu = self.out / "transcripts"
         thu.mkdir(exist_ok=True)
@@ -2465,12 +2515,11 @@ class TronVong:
             # 22/11/2026 (COREQ 29, SRQR S17 — trích lời minh hoạ): lời người tham gia là LỜI KỂ theo chủ đề đã mã hoá
             # (`LOI_KE_CHU_DE`), không phải nhãn mã của người phân tích — bản cũ ghi chính tên chủ đề vào miệng người
             # tham gia. Vẫn là lời mô phỏng có kiểm soát (đầu tệp mang nhãn giả lập), không chứa mẫu PII.
-            cd = str(r.get("chu_de") or "").strip()
-            loi_ke = LOI_KE_CHU_DE.get(cd) or (f"Điều tôi nghĩ nhiều nhất lúc đó là chuyện {cd[:1].lower() + cd[1:]}."
-                                              if cd else "Lúc đầu tôi còn nhiều băn khoăn.")
+            ke = [_loi_ke(cd) for cd in PTD.tach_chu_de(r.get("chu_de"))] or ["Lúc đầu tôi còn nhiều băn khoăn."]
             noi_dung = (f"BẢN GỠ BĂNG ĐÃ KHỬ ĐỊNH DANH — {tid} ({GL.NHAN})\n\n"
                         "Người phỏng vấn: Anh/chị cảm thấy thế nào khi được bác sĩ đề nghị bắt đầu tiêm insulin?\n"
-                        f"Người tham gia: {loi_ke}\n"
+                        + "Người phỏng vấn: Còn điều gì khác khiến anh/chị bận tâm không?\n".join(
+                            f"Người tham gia: {x}\n" for x in ke) +
                         "Người phỏng vấn: Điều gì giúp anh/chị duy trì việc tiêm?\n"
                         "Người tham gia: Gia đình nhắc nhở và nhân viên y tế giải thích rõ cách tiêm.\n")
             tep.write_text(noi_dung, encoding="utf-8", newline="\n")
@@ -2734,6 +2783,11 @@ class TronVong:
                 ts_chinh.setdefault("bo_ghep", vt0["bo_ghep"])
             if vt0.get("bien_ghep"):
                 ts_chinh.setdefault("bien_ghep", list(vt0["bien_ghep"]))
+        # 23/12/2026: SAP §6 chốt gán đa trị là phân tích CHÍNH ⇒ đặc tả khai đúng số bộ gán; để trống thì ca đầy đủ
+        # đứng ở chỗ kết quả chính của bản thảo
+        if (HD.truong(hd, "du_lieu_thieu", "phan_tich_chinh") == "mi" and ts_chinh.get("outcome")
+                and not ts_chinh.get("loai_dac_thu")):
+            ts_chinh.setdefault("n_imputations", HD.truong(hd, "du_lieu_thieu", "m") or 20)
         ds: List[Dict[str, Any]] = []
         for x in mau:
             if x.get("tu_ma_tran"):  # 22/11/2026: dựng từ ma trận G3 + SAP §9 ở dưới, không từ hồ sơ
@@ -2760,6 +2814,7 @@ class TronVong:
         if (self.thiet_ke == "rct" and tt and DTT.NEO_THEO_DE_CUONG.casefold() in text.casefold()
                 and not any(pt.get("id") == "DN_theo_de_cuong" for pt in ds)):
             ds.append(DTT.phan_tich_theo_de_cuong(tt, ts_chinh))
+        ds += self._dac_ta_ket_cuc_phu(ts_chinh, ds, hd, self.kb.get("bien_so") or {})
         for i, (muc, dong) in enumerate(CS6.kiem_phu_sap({"phan_tich": ds}, hd)["muc_chua_phu"], 1):
             neo = dong[2:].strip()[:60].strip()
             ds.append({"id": f"CHO_LAM_TAY_{i}", "vai": "do_nhay" if muc == "§9" else "phu", "sap_muc": muc,
@@ -2772,11 +2827,44 @@ class TronVong:
                         ts.get(k) for k in ("loai_dac_thu", "loai_bo_sung", "phan_tich_nhan_to", "bang_chung",
                                             "pls_sem")):
                     ts.setdefault("bien_co_hiem", bch_sap)
+        CS6.dien_bien_phu_tro_gan(ds, hd, CS6._bien_da_khai(self.out), CS6._nguon_gan_thu_dong(self.out, ds, hd))
+        CS6.dien_mat_theo_doi(self.out, ds)
         dt: Dict[str, Any] = {"nguon_sap": sap.name, "sha256_sap": CS6.sha256_tep(sap), "phan_tich": ds}
         if duoi_pytest_khoa_gia():
             dt["nguoi_duyet"] = f"STATISTICIAN:GIA-LAP-TKV:{self.hom_nay.isoformat()}:{CS6.dau_dac_ta(dt)}"
         _ghi_json(self.out / CS6.TEP_DAC_TA, dt)
         return dt
+
+    #: kiểu biến ở ma trận G3 → kiểu kết cục của run_stats_analysis
+    _LOAI_KC_PHU = {"nhi_phan": "binary", "lien_tuc": "continuous", "dem": "continuous"}
+
+    @classmethod
+    def _dac_ta_ket_cuc_phu(cls, ts_chinh: Mapping[str, Any], ds: Sequence[Mapping[str, Any]], sap: Any,
+                            bien_so: Mapping[str, Any]) -> List[Dict[str, Any]]:
+        """Phân tích vai «phu» cho mỗi kết cục phụ SAP §2 gọi tên biến mà `ds` chưa tính (23/12/2026): cùng phép so
+        sánh, hiệp biến, cụm và bộ lọc của phân tích chính. `sap` là hợp đồng SAP hoặc văn bản §2. Phân tích chính không
+        thuộc loại so sánh hai nhóm thường, hoặc kiểu biến chưa có mô hình tương ứng ⇒ không tự thêm: `kiem_dac_ta` báo
+        thiếu, người soạn đặc tả khai."""
+        import hop_dong_sap as HD  # noqa: PLC0415
+
+        if not (ts_chinh.get("outcome") and ts_chinh.get("group")) or ts_chinh.get("loai_dac_thu"):
+            return []
+        khai = {str(b[0]) for b in bien_so.get("bo_bien") or ()}
+        kieu = {str(d[3]): str(d[4]) for d in bien_so.get("ma_tran") or ()}
+        mang = ("group", "covariates", "hiep_bien_phan_loai", "cot_cum", "loc", "n_imputations")
+        ra: List[Dict[str, Any]] = []
+        for dong in HD.dong_ket_cuc_phu(sap):
+            if not HD.kiem_ket_cuc_phu_sap([*ds, *ra], {"noi_dung": {"muc": {"2": {"dong": [dong]}}}}, khai):
+                continue
+            ten = re.split(r" — biến |; phân tích:|\. Biến `", dong.split(":**", 1)[-1])[0].strip()
+            for bien in HD.ket_cuc_phu_bien(dong):
+                loai = cls._LOAI_KC_PHU.get(kieu.get(bien, ""))
+                if bien not in khai or loai is None:
+                    continue
+                ra.append({"id": f"KP_{bien}", "vai": "phu", "sap_muc": "§2", "sap_neo": ten, "mo_ta": ten,
+                           "tham_so": {"outcome": bien, "outcome_type": loai,
+                                       **{k: ts_chinh[k] for k in mang if ts_chinh.get(k)}}})
+        return ra
 
     #: đuôi «(tổn hại)» của khái niệm ở ma trận mục tiêu–biến — bỏ khi đặt tên biến cố trong lời văn
     _DUOI_TON_HAI = re.compile(r"\s*\(tổn hại\)\s*$")
@@ -2831,6 +2919,8 @@ class TronVong:
                 ts["loc"] = ts_chinh["loc"]
             if ts_chinh.get("bien_co_hiem"):  # 23/11/2026: tổn hại hiếm ⇒ rào EPV chặn ⇒ phương pháp SAP §5
                 ts["bien_co_hiem"] = ts_chinh["bien_co_hiem"]
+            # 23/12/2026: tác hại của thử nghiệm theo cụm cũng phải tính cụm như phân tích chính
+            ts.update({k: ts_chinh[k] for k in ("cot_cum", "quy_tac_cum") if ts_chinh.get(k)})
             ds.append({"id": pid, "vai": "phu", "sap_muc": "§15", "sap_neo": "Cách phân tích tổn hại", "mo_ta": mo_ta,
                        "tham_so": ts})
 
@@ -2886,6 +2976,7 @@ class TronVong:
         import hashlib  # noqa: PLC0415
 
         import hinh_g6 as HG6  # noqa: PLC0415
+        import ve_bieu_do as VB  # noqa: PLC0415
 
         p = self.out / HG6.TEP_LUONG.format(study=self.study)
         if not p.is_file():
@@ -2916,6 +3007,9 @@ class TronVong:
         # tích» = khung − số khu vực phân tích
         n_st = int(((self.kb.get("bien_the") or {}).get("sinh_thai") or {}).get("n_khung") or 0)
         ctt_dau = self._dem_phan_mau_ctt(ten_nhanh, dt) if n_ctt else {}
+        # 23/12/2026: thử nghiệm ngẫu nhiên theo khuôn CONSORT — ba số của từng nhóm đếm từ dữ liệu đã khoá
+        dem_rct = self._dem_nhanh_rct(ten_nhanh, n_cuoi, dt)
+        cuoi.update({t: v["phan_tich"] for t, v in dem_rct.items()})
 
         def _dien(hop: List[Dict[str, str]], n_hop_cuoi: int, nhanh: str = "") -> int:
             """Điền ngược từ hộp chính cuối; trả n hộp chính ĐẦU của chuỗi."""
@@ -2939,6 +3033,13 @@ class TronVong:
                     ty = next((t for khoa, t in self._TY_LE_LOAI_LUONG if khoa in ten), 0.03)
                     k = min(cur, max(1, round(cur * ty * rng.uniform(0.8, 1.2))))
                     khong_nhan = k
+                elif r["loai"] == "ghi_nhan" and ten == VB.MAT_THEO_DOI_RCT.casefold():
+                    # 23/12/2026: người mất theo dõi vẫn ở tập phân tích ý định điều trị. Số lấy từ người THIẾU kết cục
+                    # chính trong dữ liệu khoá; đặc tả không khai cột kết cục (thời gian đến biến cố…) ⇒ số mô phỏng nhỏ
+                    mat = (dem_rct.get(nhanh) or {}).get("mat")
+                    k = min(cur, max(1, round(cur * 0.05 * rng.uniform(0.8, 1.2))) if mat is None else mat)
+                elif r["loai"] == "loai" and ten == VB.LOAI_PHAN_TICH_RCT.casefold() and nhanh in dem_rct:
+                    k = dem_rct[nhanh]["loai"]
                 elif r["loai"] == "ghi_nhan":
                     # 06/12/2026 (đo lặp): bỏ cuộc trước lần đo cuối — ĐẾM TỪ DỮ LIỆU KHOÁ (người thiếu lần đo cuối,
                     # theo nhóm như `_chia_nhanh_luong`: nhánh đầu = giá trị 1); KHÔNG cộng vào luồng (vẫn phân tích).
@@ -2966,6 +3067,9 @@ class TronVong:
                 if ly and its and r.get("nhanh") in its:
                     # điểm loại của ITS đếm từ dữ liệu = điểm THIẾU kết cục ⇒ cả vào lý do đầu (thiếu dữ liệu nguồn)
                     r["ly_do"] = "; ".join(f"{a}: {k if i == 0 else 0}" for i, a in enumerate(ly))
+                elif ly and r["loai"] == "loai" and nhanh in dem_rct and ten == VB.LOAI_PHAN_TICH_RCT.casefold():
+                    thieu = min(k, dem_rct[nhanh]["mat"] or 0)   # lý do đầu của khuôn: thiếu kết cục chính
+                    r["ly_do"] = "; ".join(f"{a}: {b}" for a, b in zip(ly, [thieu, k - thieu]))
                 elif ly:
                     w = [rng.uniform(0.2, 1.0) * (0.55 ** i) for i in range(len(ly))]
                     so = [int(k * x / sum(w)) for x in w]
@@ -2992,6 +3096,37 @@ class TronVong:
         self.buoc.append({"buoc": "Nghiên cứu viên điền sổ sàng lọc (sơ đồ luồng)", "lenh": "—", "ma": 0,
                           "crash": False, "cuoi": [f"{len(dong)} hộp · n phân tích = {n_cuoi}"]})
         return True
+
+    def _dem_nhanh_rct(self, ten_nhanh: Sequence[str], n_cuoi: int,
+                       dt: Optional[Mapping[str, Any]]) -> Dict[str, Dict[str, Optional[int]]]:
+        """Thử nghiệm ngẫu nhiên hai nhóm (23/12/2026): đếm TỪNG nhóm trong dữ liệu đã khoá — `phan_tich` (mọi người khi
+        phân tích chính gán đa trị; người đủ mọi biến của mô hình khi phân tích ca đầy đủ), `loai` (có trong dữ liệu mà
+        không vào phân tích chính) và `mat` (thiếu kết cục chính; None khi đặc tả không khai cột kết cục). Không phải
+        hai nhánh Can thiệp/Chứng, thiếu cột nhóm, hoặc tổng lệch n phân tích chính ⇒ {} (lùi về cách chia chung)."""
+        if tuple(ten_nhanh) != ("Can thiệp", "Chứng"):
+            return {}
+        ts = next((x.get("tham_so") or {} for x in ((dt or {}).get("phan_tich") or []) if x.get("vai") == "chinh"),
+                  {})
+        nhom, kc = ts.get("group") or ts.get("nhom"), ts.get("outcome")
+        loc = re.fullmatch(r"\s*(\w+)\s*==\s*(\S+)\s*", str(ts.get("loc") or ""))
+        for tep in sorted((self.out / "05_clean_locked").glob("*.csv")) if nhom else []:
+            with tep.open(encoding="utf-8", newline="") as f:
+                hang = [{k: str(v or "").strip() for k, v in r.items() if k} for r in csv.DictReader(f)]
+            if not hang or nhom not in hang[0]:
+                return {}
+            hang = [r for r in hang if r[nhom] and (not loc or r.get(loc.group(1), "").removesuffix(".0")
+                                                    == loc.group(2).removesuffix(".0"))]
+            cot = {x for v in ts.values() for x in (v if isinstance(v, list) else [v])
+                   if isinstance(x, str) and x in (hang[0] if hang else {})}
+            du = hang if n_cuoi == len(hang) else [r for r in hang if all(r[c] for c in cot)]
+            if len(du) != n_cuoi:
+                return {}
+            theo = {t: (lambda r, a=a: (r[nhom].removesuffix(".0") == "1") is a)
+                    for t, a in zip(ten_nhanh, (True, False))}
+            return {t: {"phan_tich": sum(map(la, du)), "loai": sum(map(la, hang)) - sum(map(la, du)),
+                        "mat": sum(1 for r in hang if la(r) and not r[kc]) if kc in cot else None}
+                    for t, la in theo.items()}
+        return {}
 
     def _bo_cuoc_do_lap(self, dt: Optional[Mapping[str, Any]]) -> Dict[str, int]:
         """Số người BỎ CUỘC trước lần đo cuối trong dữ liệu đã khoá (06/12/2026, đo lặp dạng rộng): có ít nhất một lần
@@ -3177,6 +3312,7 @@ class TronVong:
         ký quyết định mã hoá (mỗi mã của bộ mã), bản mô tả dày bối cảnh. Đề tài thật: nhóm ghi trong lúc thu thập và
         phân tích (khuôn trống: `bang_chung_dinh_tinh.py mau`). Tệp đã có thì không ghi đè."""
         import bang_chung_dinh_tinh as BCD  # noqa: PLC0415
+        import phan_tich_thiet_ke_dac_thu as PTD  # noqa: PLC0415
 
         man = _doc_json(self.out / "DATA_LOCK_manifest.json")
         p_khoa = self.out / str(man.get("locked_dataset_path") or "")
@@ -3185,7 +3321,8 @@ class TronVong:
         with p_khoa.open(encoding="utf-8-sig", newline="") as f:
             hang = list(csv.DictReader(f))
         nguoi = [r.get("ma_nguoi_tham_gia") or r.get("transcript_id") for r in hang if r.get("chu_de")]
-        ma = sorted({r["chu_de"] for r in hang if r.get("chu_de")})
+        theo_ban = {str(r.get("transcript_id")): PTD.tach_chu_de(r.get("chu_de")) for r in hang if r.get("chu_de")}
+        ma = sorted({cd for ds in theo_ban.values() for cd in ds})
         ngay = self.hom_nay.isoformat()
         ghi = {
             "credibility": [BCD.KHUON["credibility"]["cot"]] + [
@@ -3195,6 +3332,9 @@ class TronVong:
             "dependability": [BCD.KHUON["dependability"]["cot"]] + [
                 [ngay, "người mã hoá 1 và 2", m, "giữ mã trong bộ mã", "đồng thuận sau thảo luận; định nghĩa mã ghi "
                  "trong bộ mã"] for m in ma],
+            # 24/12/2026 (COREQ 29): nhóm mã hoá chọn lời minh hoạ cho từng chủ đề, chép nguyên văn bản gỡ băng
+            "trich_loi": [BCD.KHUON["trich_loi"]["cot"]] + [
+                [next(t for t, ds in theo_ban.items() if m in ds), m, _loi_ke(m)] for m in ma],
         }
         for loai, dong in ghi.items():
             p = BCD.tep_cua(self.out, self.study, loai)
@@ -3296,6 +3436,14 @@ class TronVong:
                 "mr_trung_vi", "n1_gop", "ctt_hr", "ctt_hr_phu", "sccs_irr", "sccs_irr_truoc", "st_rr",
                 "st_rr_qp", "dtr_or", "dtr_or_tho", "dtr_or_troi", "gt_a", "gt_b", "gt_tt", "gt_a_tho", "gt_b_tho")
 
+    def _chinh_gan_da_tri(self) -> bool:
+        """Phân tích chính của hồ sơ là gán đa trị mà lời văn không tự gọi tên ước lượng sau gán (`pr_mi`)."""
+        # 23/12/2026: đọc ĐẶC TẢ G6 đã sinh (hồ sơ kịch bản chân thực không ghi số bộ gán — số đó do hợp đồng SAP đặt)
+        ds = _doc_json(self.out / "G6_DAC_TA_SAP.json").get("phan_tich") or []
+        hs = self.kb.get("ho_so_tron_vong") or {}
+        chinh = next((p for p in ds or hs.get("g6") or [] if p.get("vai") == "chinh"), {})
+        return bool((chinh.get("tham_so") or {}).get("n_imputations")) and "pr_mi" not in str(hs)
+
     def _uoc_luong(self, lay: str, gate: str) -> Optional[Dict[str, Any]]:
         tom = _doc_json(self.out / f"{gate}_analysis_summary.json")
         nhom = (tom.get("dac_ta_phan_tich") or {}).get("group")
@@ -3310,6 +3458,13 @@ class TronVong:
         def theo_bien(ds: Any, khoa: str) -> Optional[Dict[str, Any]]:
             return next((x for x in ds or [] if x.get("variable") == nhom and x.get(khoa) is not None), None)
 
+        if lay in ("pr_hieu_chinh", "or_hieu_chinh", "md_hieu_chinh") and self._chinh_gan_da_tri():
+            # 23/12/2026: SAP chốt gán đa trị thì người diễn giải chép ước lượng SAU GÁN, không phải ca đầy đủ
+            r = next((x for x in (tom.get("multiple_imputation") or {}).get("results") or []
+                      if x.get("variable") == nhom), None) or {}
+            uoc = r.get({"pr": "PR_adj", "or": "OR_adj", "md": "beta"}[lay[:2]])
+            if uoc is not None:
+                return kq(uoc, r.get("CI_95"), r.get("p"), f"{gate}_table5_multiple_imputation.txt", 2)
         if lay in ("pr_hieu_chinh", "pr_tho"):
             khoi = tom.get("poisson_pr") or {}
             r = theo_bien(khoi.get("results" if lay == "pr_hieu_chinh" else "tho"),
@@ -3326,6 +3481,10 @@ class TronVong:
                       f"{gate}_table5_multiple_imputation.txt", 2)
         if lay == "hieu_so_nguy_co":
             pc = tom.get("primary_outcome") or {}
+            cu = pc.get("cum") if isinstance(pc.get("cum"), dict) else {}
+            if cu.get("risk_diff_ci_95_cum"):  # 23/12/2026: có cụm ⇒ chép KTC đã tính cụm, không phải KTC hẹp giả
+                return kq(cu.get("risk_diff_cum"), cu["risk_diff_ci_95_cum"], cu.get("p_rd_cum"),
+                          f"{gate}_table2_main_outcome.txt", 3)
             return kq(pc.get("risk_diff"), pc.get("risk_diff_ci_95"), pc.get("p_value"),
                       f"{gate}_table2_main_outcome.txt", 3)
         if lay.startswith("ty_le:"):
@@ -3367,8 +3526,12 @@ class TronVong:
         if lay == "rr_gop_co_dinh":
             return kq(dt.get("rr_gop_co_dinh"), dt.get("ci_95_co_dinh"), None, tep_tom, 2)
         if lay == "chu_de_1":
-            t = next(iter(dt.get("chu_de") or []), None) or {}
-            return kq(t.get("ty_le"), t.get("ci_95_wilson"), None, tep_tom, 2)
+            chinh = _doc_json(self.out / "G6_analysis_summary.json").get("dac_thu") or {}
+            ten = (next(iter(chinh.get("chu_de") or []), None) or {}).get("chu_de")
+            v = next((x.get("ty_le") for x in dt.get("chu_de") or [] if x.get("chu_de") == ten), None)
+            # mẫu chọn có chủ đích không có KTC; nhóm không ai nói tới chủ đề đó ⇒ 0
+            v = 0.0 if v is None and ten and dt.get("chu_de") else v
+            return None if v is None else {"uoc": v, "ci": None, "p": None, "nguon": tep_tom, "so_le": 2}
         if lay in ("its_muc", "its_doc", "its_doc_truoc"):
             # 04/12/2026: chuỗi thời gian ngắt quãng — thay đổi mức (β2), thay đổi độ dốc (β3), độ dốc trước (β1); KTC
             # theo bậc tự do Satterthwaite ĐÃ chặn sàn 2, đúng đơn vị của kết cục. Chỉ đọc khi tóm tắt là lượt ITS.
@@ -3696,6 +3859,9 @@ class TronVong:
             if not u:
                 return
             le = u["so_le"]
+            if not u["ci"]:  # 24/12/2026: tần suất chủ đề — lời văn không có chỗ giữ KTC
+                gt[ten] = self._so_vn(u["uoc"], le)
+                return
             gt.update({ten: self._so_vn(u["uoc"], le), f"{ten}_duoi": self._so_vn(u["ci"][0], le),
                        f"{ten}_tren": self._so_vn(u["ci"][1], le),
                        f"{ten}_p": "—" if u["p"] is None else ("< 0,001" if u["p"] < 0.001
@@ -3728,6 +3894,8 @@ class TronVong:
                    "rr_tren": self._so_vn(ci[1], 2), "rd_phan_tram": self._so_vn(100 * rd.get("uoc", 0), 1),
                    "pct1": self._so_vn((pc.get("group_1") or {}).get("pct", 0), 1),
                    "pct0": self._so_vn((pc.get("group_0") or {}).get("pct", 0), 1),
+                   **{f"dem{i}": f"{(pc.get(f'group_{i}') or {}).get('events', '—')}/"
+                                 f"{(pc.get(f'group_{i}') or {}).get('n', '—')}" for i in (0, 1)},
                    # 05/12/2026 (Đ6): NNT/NNH là số ENGINE ghi (⌈1/|hiệu số|⌉, Altman 1998) — không tự tính lại ở
                    # lời văn; engine không tính (KTC chứa 0, biến thể G1, giả thuyết so với biên) ⇒ «—»
                    "nnh": pc["nnt"] if pc.get("nnt") is not None else "—",
@@ -3736,6 +3904,25 @@ class TronVong:
         # Số đếm/thống kê phụ của phân tích đặc thù (đọc thẳng khoá engine ghi)
         bang = dt.get("bang_2x2") or {}
         gt.update({f"so_{k}": v for k, v in bang.items() if k != "nguong"})
+        if {"tp", "fn"} <= set(bang):
+            gt["so_benh"] = bang["tp"] + bang["fn"]
+        # 24/12/2026: lời nhận xét AUC và phép độ nhạy đi theo số liệu — câu viết sẵn «khả năng phân biệt thấp», «kết
+        # quả không đổi khi loại» sai nghĩa khi KTC chứa 0,5 hoặc khi không thử nghiệm nào bị loại
+        auc = self._uoc_luong("auc", "G6") or {}
+        if auc.get("ci"):
+            ngau_nhien = auc["ci"][0] <= 0.5 <= auc["ci"][1]
+            muc = "thấp" if auc["uoc"] < 0.7 else ("vừa" if auc["uoc"] < 0.8 else "tốt")
+            gt["auc_nhan_xet"] = ("Khoảng tin cậy chứa mức đoán ngẫu nhiên (0,5)" if ngau_nhien
+                                  else f"Khả năng phân biệt {muc}")
+            gt["auc_so_ngau_nhien"] = (
+                "Khoảng tin cậy của AUC chứa 0,5 nên chưa loại trừ được khả năng FIB-4 không phân biệt tốt hơn đoán "
+                "ngẫu nhiên trong mẫu này." if ngau_nhien else
+                f"Khoảng tin cậy của AUC nằm trên 0,5, khả năng phân biệt ở mức {muc}.")
+        rob = _doc_json(self.out / "G6_DN_rob_thap_analysis_summary.json")
+        if rob:
+            gt["rob_thap_nhan_xet"] = (
+                "Không có thử nghiệm nguy cơ sai lệch cao để loại nên không thêm thông tin"
+                if rob.get("n_total") == tom.get("n_total") else "Cùng chiều với phân tích chính")
         if "nguong" in bang:
             gt["nguong"] = self._so_vn(bang["nguong"], 2)
         for k in ("lr_duong", "lr_am", "brier", "i2_pct", "tau2"):
@@ -3758,8 +3945,10 @@ class TronVong:
         # 11/12/2026 (YC-06 tổng quan phạm vi): số của bản đồ chứng cứ — đọc thẳng khoá `mo_hinh_ban_do` ghi; không có
         # bản đồ ⇒ không có khoá (lời văn tổng quan phạm vi dùng chỗ giữ này sẽ KeyError — lộ ngay)
         if isinstance(dt.get("n_nguon"), int) and isinstance(dt.get("nhom"), list):
-            ln = dt.get("nhom_nhieu_nhat") or {}
-            gt.update({"so_nguon": dt["n_nguon"], "so_nhom": dt.get("so_nhom"), "nhom_nhieu_nhat": ln.get("nhan"),
+            ln, dh = dt.get("nhom_nhieu_nhat") or {}, dt.get("nhom_dong_hang") or []
+            gt.update({"so_nguon": dt["n_nguon"], "so_nhom": dt.get("so_nhom"),
+                       "nhom_nhieu_nhat": "» và «".join(map(str, dh)) or ln.get("nhan"),
+                       "nhom_nhieu_nhat_moi": "mỗi nhóm " if dh else "",
                        "nhom_nhieu_nhat_n": ln.get("n"),
                        "nhom_nhieu_nhat_pct": self._so_vn(float(ln.get("pct", 0)), 1)})
             for i, g in enumerate(dt["nhom"], 1):
@@ -3936,10 +4125,23 @@ class TronVong:
         gt.update(self._gia_tri_kinh_te())
         gt.update(self._gia_tri_bootstrap())
         gt["cau_ton_hai"] = self._cau_ton_hai()
+        gt["kc_phu_khong_phan_tich"] = self._kc_phu_khong_phan_tich()
         if pc.get("group_1"):
             gt.update({"n1": pc["group_1"].get("n"), "n0": (pc.get("group_0") or {}).get("n"),
                        "su_kien1": pc["group_1"].get("events"), "su_kien0": (pc.get("group_0") or {}).get("events")})
         return gt
+
+    def _kc_phu_khong_phan_tich(self) -> str:
+        """Câu nêu từng kết cục phụ SAP §2 khai không phân tích và lý do (23/12/2026) — chép từ SAP đã khoá để bản thảo
+        không nói «báo cáo riêng» cho một kết cục đề tài không hề phân tích."""
+        import hop_dong_sap as HD  # noqa: PLC0415
+
+        hd, loi = HD.doc(self.out, self.study)
+        ra = [f"{ten}: {ly_do}" for ten, ly_do in
+              (HD.ket_cuc_phu_khong_phan_tich(hd) if hd is not None and not loi else ())]
+        if not ra:
+            return "Mọi kết cục phụ định trước đều đã được phân tích; số liệu nằm trong các bảng của mục này."
+        return "Kết cục phụ không phân tích, kèm lý do đã chốt trước khi khoá dữ liệu — " + "; ".join(ra)
 
     def _gia_tri_dong_thuan(self, dt: Mapping[str, Any]) -> Dict[str, Any]:
         """06/12/2026 (M5): chỗ giữ lời văn của phân tích đồng thuận — n, số và % người có hiệu ngoài giới hạn, chệch tỷ
@@ -4319,6 +4521,13 @@ class TronVong:
             if tg.get(k) and not g7.get(k):
                 g7[k] = tg[k]
                 ghi[f"gate_params.G7.{k}"] = "tác giả G7"
+        # 23/12/2026: tác giả khai ĐÚNG chỗ khác kế hoạch khi tập phân tích hẹp hơn quần thể ý định điều trị đã chốt
+        lech = G7A.lech_quan_the_itt_g7(self.out, self.study, self.thiet_ke)
+        if lech and str(g7.get("protocol_changes_statement") or "").startswith("Không có thay đổi"):
+            g7["protocol_changes_statement"] = (
+                f"Phân tích chính chạy trên {lech['phan_tich']} trong {lech['phan_bo']} người đã phân bổ vì những "
+                "người còn lại thiếu dữ liệu của mô hình, trong khi kế hoạch chốt phân tích mọi người đã phân bổ; kết "
+                "cục, mô hình và ngưỡng ý nghĩa giữ như kế hoạch")
         for k in G7A.KHOA_DAC_TA_BAN_THAO:
             if dt.get(k) and not meta.get(k):
                 meta[k] = dt[k]
@@ -4337,8 +4546,49 @@ class TronVong:
             if phu:
                 g7["minor_themes_diverse_cases"] = phu
                 ghi["gate_params.G7.minor_themes_diverse_cases"] = "nhóm phân tích định tính"
+        if not g7.get("saturation_result"):  # 24/12/2026 (COREQ 2007 mục 22)
+            bh = self._bao_hoa_tac_gia(meta)
+            if bh:
+                g7["saturation_result"] = bh
+                ghi["gate_params.G7.saturation_result"] = "nhóm phân tích định tính"
         self._ghi_meta(meta)
         self.du_lieu["khai_truoc_ban_thao"] = ghi
+
+    def _bao_hoa_tac_gia(self, meta: Mapping[str, Any]) -> str:
+        """Vai nhóm phân tích định tính giả lập (24/12/2026, COREQ 2007 mục 22): đếm theo thứ tự phỏng vấn cuộc cuối
+        cùng còn có chủ đề mới, đối chiếu tiêu chí «ba cuộc liên tiếp không có mã mới» (và số cuộc tối thiểu nếu
+        kịch bản định) đã chốt ở G1."""
+        import hon_hop as HH  # noqa: PLC0415
+        import phan_tich_thiet_ke_dac_thu as PTD  # noqa: PLC0415
+        import run_g7_auto as G7A  # noqa: PLC0415
+
+        if not HH.nguon_dinh_tinh(meta):
+            return ""
+        if HH.khoi(meta):
+            cd = _doc_json(self.out / G7A.TEP_KET_QUA_DINH_TINH_HH).get("chu_de") or []
+            theo: Dict[str, List[str]] = {}
+            for c in cd:
+                for b in c.get("ban_go_bang") or []:
+                    theo.setdefault(str(b), []).append(str(c.get("ten")))
+        else:
+            mf = _doc_json(self.out / "DATA_LOCK_manifest.json")
+            khoa = str(mf.get("locked_dataset_path") or "")
+            hang = _doc_csv(self.out / khoa) if khoa else []
+            theo = {str(r.get("transcript_id")): PTD.tach_chu_de(r.get("chu_de")) for r in hang if r.get("chu_de")}
+        da, cuoi = set(), 0
+        for i, b in enumerate(sorted(theo), 1):
+            if set(theo[b]) - da:
+                da, cuoi = da | set(theo[b]), i
+        if not cuoi:
+            return ""
+        khung = HH.khoi(meta) or (meta.get("gate_params") or {}).get("G1") or {}
+        toi_thieu = re.search(r"tối thiểu (\d+)", unicodedata.normalize("NFC", str(khung.get("saturation_criterion"))))
+        dat = max(cuoi + 3, int(toi_thieu[1]) if toi_thieu else 0)
+        if len(theo) < dat:
+            return (f"Chưa đạt tiêu chí bão hoà: chủ đề mới cuối cùng xuất hiện ở cuộc phỏng vấn thứ {cuoi} trong "
+                    f"{len(theo)} cuộc đã làm")
+        return (f"Chủ đề mới cuối cùng xuất hiện ở cuộc phỏng vấn thứ {cuoi}; tiêu chí dừng đạt ở cuộc thứ {dat}; nhóm "
+                f"phỏng vấn đủ {len(theo)} cuộc để giữ các tiêu chí đa dạng đã định")
 
     def _chu_de_phu_tac_gia(self, meta: Mapping[str, Any]) -> str:
         """Vai nhóm phân tích định tính giả lập (06/12/2026, COREQ 2007 mục 32): xếp chủ đề phụ theo quy tắc ĐỊNH
@@ -4666,6 +4916,7 @@ Kết luận tổng thể: {ket_luan}
         a8.write_text(s, encoding="utf-8", newline="\n")
         self.buoc.append({"buoc": f"Tác giả sửa bản thảo theo {len(vs['sua'])} lỗi nghiêm trọng của phản biện vòng 1",
                           "lenh": "(sửa bản thảo)", "ma": 0, "crash": False, "cuoi": [m for m, _d in vs["sua"]]})
+        self.chay("G7 dựng lại Word sau khi sửa theo phản biện", "ban_nop_g7.py", "--study", self.study, "--ghi")
         self.cong["G7_sau_sua_chua_xac_nhan"] = {
             "trang_thai": self.cham("G7"),
             "chua_dat": GL.GiaLap._chua_dat(GL.cham_song("G7", self.study, self.out, self.repo))}

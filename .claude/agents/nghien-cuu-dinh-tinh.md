@@ -82,6 +82,27 @@ python tools/gen_research_docx.py --study "<TEN>" --artifact qualitative-design
 
 K17 chấm đề cương định tính theo COREQ 2007 (32 mục) và SRQR 2014 (21 mục); đề tài hỗn hợp thêm GRAMMS 2008 (6 mục), và mọi đề tài có phỏng vấn sâu/nhóm tiêu điểm đều chịu COREQ + SRQR. Danh mục COREQ và SRQR chưa đối chiếu được bảng gốc (bài gốc chỉ cho thuê bao) nên mục thiếu chỉ báo ⚠ cảnh báo, không chặn — vẫn phải bổ sung. Mục thiếu trên đề cương giả lập 21/11/2026: tác giả nào trực tiếp phỏng vấn (COREQ 1); giới của người phỏng vấn (4); cách tiếp cận/mời người tham gia (11); kế hoạch ghi số từ chối, rút lui kèm lý do (13); có người khác có mặt khi phỏng vấn không (15); ghi chép thực địa (20); có gửi lại bản gỡ băng cho người tham gia không (23); hệ hình nghiên cứu và lý do chọn cách tiếp cận (SRQR S5). Đề cương định tính không được mang bảng «phân tích độ nhạy» kiểu định lượng. GRAMMS: lý do dùng hỗn hợp, thiết kế (mục đích, ưu tiên, trình tự), từng phương pháp, nơi/cách/ai tích hợp, hạn chế do kết hợp, hiểu biết thu được. Kiểm bằng `python3 tools/kiem_chuan_de_cuong_theo_muc.py --study <mã> --chi-tiet` (repo y khoa).
 
+## Chín luật của kết quả định tính trong bản thảo (24/12/2026)
+
+Rút ra khi đọc bài định tính giả lập như một phản biện — cổng cũ vẫn cho qua mọi lỗi dưới đây.
+1. **Trích lời minh hoạ do NHÓM MÃ HOÁ chọn**, ghi ở `G6_TRICH_LOI_<mã>.csv` (đề tài hỗn hợp: `cau_phan_dinh_tinh/TRICH_LOI.csv`;
+   cột `transcript_id`, `chu_de`, `trich_loi`; khuôn: `bang_chung_dinh_tinh.py mau`). Máy chỉ kiểm lời trích có nguyên văn trong
+   lời người tham gia của bản gỡ băng đã khử định danh, không tự chọn, không rút gọn.
+2. **Một bản gỡ băng mang nhiều chủ đề**: ngăn bằng dấu «|» trong cùng ô, không tạo dòng thứ hai cho cùng một người.
+3. **Kappa** chỉ tính khi cách tiếp cận cho phép (sổ mã, phân tích khung). Có bản nhiều chủ đề thì đơn vị là từng quyết định
+   «bản gỡ băng × chủ đề». Phân tích chủ đề PHẢN TƯ không đo độ thống nhất giữa hai người mã hoá.
+4. **Quy trình phân tích in theo đúng `qualitative_approach` đã chốt** (`hon_hop.phuong_phap_dinh_tinh`): «mã mở → mã trục»
+   chỉ thuộc lý thuyết nền.
+5. **Số bản gỡ băng mang chủ đề chỉ mô tả mẫu**: không khoảng tin cậy, không suy rộng thống kê, không giả thuyết thống kê.
+6. **Bão hoà**: Phương pháp nêu tiêu chí dừng, Kết quả nêu đạt ở cuộc phỏng vấn thứ mấy hoặc chưa đạt
+   (`gate_params.G7.saturation_result`; COREQ 2007 mục 22).
+7. **Mỗi chủ đề ít nhất một trích lời** (COREQ 2007 mục 29): chủ đề chưa có lời minh hoạ ⇒ bản thảo in ô [CẦN] nêu đúng tên
+   chủ đề đó.
+8. **Kappa mã hoá dưới 0,60 là chưa đủ thống nhất** (McHugh 2012, PMID 23092060): phải bàn ở Hạn chế, không kể «hai người mã
+   hoá» như điểm mạnh rồi im lặng; cổng G7 báo Q6 khi Hạn chế không nhắc.
+9. **Không dẫn phụ lục mà bài không có**: «Phụ lục C» của đề cương chép sang bài phải ghi «của đề cương» (máy tự thêm); cây mã,
+   bộ câu hỏi gửi tạp chí thì ghi «tệp bổ sung». Bài định tính không in bảng ước lượng kèm khoảng tin cậy.
+
 ## Ranh giới
 - Nhận câu hỏi từ `cau-hoi-nghien-cuu`; phối hợp `thiet-ke-nghien-cuu`, `dao-duc-dang-ky` (ICF phỏng vấn/ghi âm), `quan-ly-du-lieu` (khử định danh bản gỡ băng), `viet-ban-thao` (báo cáo COREQ/SRQR), `cong-cu-do-luong` (khi mixed-methods cần kiểm định một bộ câu hỏi/thang đo định lượng theo COSMIN — sửa 2026-07-22, vòng lặp kiểm tra-hoàn thiện vòng 7: trước đây chỉ có dẫn chiếu MỘT CHIỀU từ cong-cu-do-luong sang đây).
 - **KHÔNG chạy thống kê suy diễn định lượng** (`phan-tich-thong-ke`); mixed-methods → bạn lo luồng định tính + tích hợp, luồng định lượng giao cụm thống kê. Sau mỗi sản phẩm, giao `so-cai-ghi-nho` lưu.
@@ -139,6 +160,12 @@ cổng G1-AUTO-02e chặn khi thiếu mục). Bảng khoá (theo GRAMMS — O'Ca
 | `uu_tien` | `ngang_nhau` · `dinh_luong` · `dinh_tinh` | 2 |
 | `cau_phan_dinh_tinh` | `muc_tieu` (số thứ tự mục tiêu G1 do cấu phần định tính trả lời, vd `[2]` — ma trận mục tiêu–biến không đòi biến định lượng cho mục tiêu đó; SAP §11 dựng bảng chủ đề), `central_phenomenon`, `qualitative_approach`, `chon_mau`, `co_mau_du_kien`, `data_collection_method` (ghi thời lượng «30–45 phút»), `saturation_criterion`, `phan_tich`, `interview_guide` [{chu_de, cau_hoi, goi_mo[]}] | 3 |
 | `tich_hop` | `thoi_diem`, `cach`, `nguoi`, `chu_de` [{chu_de, dinh_luong, dinh_tinh}] — dòng của bảng tích hợp | 4 |
+
+Sau khi phân tích xong, nhóm tích hợp ghi khoá `bang_tich_hop` vào tệp kết quả định tính
+`cau_phan_dinh_tinh/KET_QUA_DINH_TINH.json` (24/12/2026): mỗi `chu_de` của `tich_hop` một mục `{noi_dung, dinh_luong,
+chu_de: [tên chủ đề], nhan_dinh}`. `noi_dung` chép đúng chữ ở G1; `dinh_luong` là kết quả G6 (máy đối chiếu từng số, số
+không có trong G6 ⇒ ô [CẦN]); `nhan_dinh` mở đầu bằng «Hội tụ», «Bổ sung» hoặc «Bất đồng» rồi nêu lý do. Bất đồng thì
+viết thẳng, không ép thành hội tụ. Thiếu khoá này thì bản thảo có bảng nhưng mọi ô để chờ.
 
 Hệ tự lan khối này: SAP §17 (G4), bước phỏng vấn trong phiếu đồng ý VI/EN (G2), câu thiết kế + GRAMMS/COREQ kèm PMID ở
 bản thảo G7, và đề cương nộp (mục cấu phần định tính và tích hợp, bảng tích hợp, Phụ lục C2 hướng dẫn phỏng vấn).

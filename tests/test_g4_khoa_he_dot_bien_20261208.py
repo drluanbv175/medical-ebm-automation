@@ -512,7 +512,8 @@ def test_a11_ket_cuc_chinh():
 def test_a11_muc_2_con_o_trong_nhuong_auto10():
     m = B._meta()
     m["gate_params"]["G1"] = {"primary_outcome": "Tử vong do mọi nguyên nhân sau 5 năm"}
-    text = _thay(_sap(), "- **Kết cục phụ 1:** Tử vong toàn bộ  ", "- **Kết cục phụ 1:** [CẦN BÁC SĨ ĐIỀN]  ")
+    text = _thay(_sap(), "- **Kết cục phụ 1:** Tử vong toàn bộ — biến `tu_vong`; phân tích: tỷ lệ từng nhóm, RR kèm "
+                         "KTC 95%  ", "- **Kết cục phụ 1:** [CẦN BÁC SĨ ĐIỀN]  ")
     row = _a11(m, text)
     assert row["status"] == "PASS" and "G4-AUTO-10" in row["evidence"], row
 

@@ -1,0 +1,25 @@
+{
+ "ma": "TD-20261223-v2-76",
+ "phien_ban": 2,
+ "luc": "2026-12-23T15:59:01Z",
+ "ly_do": "Khâu G6 chạy phép so sánh ước lượng giữa các phân nhóm mà SAP mục 7 đã định trước, cổng G6 và G7 đối chiếu lại; phép kiểm kết cục phụ nhận điểm thang đo của mô hình cấu trúc",
+ "tep": [
+  "config/dot_bien/so-sanh-phan-nhom-20261223.json",
+  "tests/test_so_sanh_phan_nhom_20261223.py",
+  "tools/so_sanh_phan_nhom.py",
+  "tools/hop_dong_sap.py",
+  "config/dot_bien/sap-khop-dac-ta-g6-20261223.json",
+  "tests/test_sap_khop_dac_ta_g6_20261223.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "48b6d954"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}
