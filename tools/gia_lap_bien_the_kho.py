@@ -36,6 +36,15 @@ def _dong(ket_cuc: str, thuoc_do: str, lay: str, gate: str, y_nghia: str) -> Dic
     return {"ket_cuc": ket_cuc, "thuoc_do": thuoc_do, "lay": lay, "gate": gate, "y_nghia": y_nghia}
 
 
+def _sai_lech(g1: Dict[str, Any], **bien_phap: str) -> List[Dict[str, str]]:
+    """Bảng sai lệch của thuần tập gốc với biện pháp của CHÍNH phân tích này ở dòng nhiễu (`nhieu`) và dòng mất theo
+    dõi (`mat`). 24/12/2026 (SL-10): bảy kịch bản chép nguyên bảng gốc nên hứa gán đa trị và hai độ nhạy mà SAP không
+    có; bài báo in lại lời hứa ấy ở phần Điểm mạnh."""
+    cho = {"nhieu": 0, "mat": 3}
+    return [{**d, **{"bien_phap": v for k, v in bien_phap.items() if cho[k] == i}}
+            for i, d in enumerate(g1["bias_controls"])]
+
+
 def _thay_ma_tran(ma_tran: List[tuple], bien: str, moi: tuple) -> List[tuple]:
     return [moi if d[3] == bien else d for d in ma_tran]
 
@@ -211,6 +220,9 @@ def kich_ban_kho() -> Dict[str, Dict[str, Any]]:  # noqa: PLR0915 — dữ liệ
                "hypothesis_h0": "Nguy cơ tức thời gãy xương ở nhóm dùng PPI kéo dài bằng nhóm không dùng (HR = 1)",
                "hypothesis_h1": "Nguy cơ tức thời gãy xương ở nhóm dùng PPI kéo dài khác nhóm không dùng (HR ≠ 1)"})
     g1.update({"primary_outcome": dict(kc_sc),
+               "bias_controls": _sai_lech(g1, mat=(
+                   "Loại người theo dõi dưới 6 tháng; người chuyển nơi khám được kiểm duyệt tại lần khám cuối; phân "
+                   "tích độ nhạy loại người theo dõi dưới 12 tháng")),
                "objectives": ["So sánh thời gian đến gãy xương giữa người từ 60 tuổi dùng thuốc ức chế bơm proton kéo "
                               "dài và người không dùng"],
                "research_question": ("Ở người từ 60 tuổi điều trị ngoại trú, dùng PPI ≥ 12 tháng có làm tăng nguy cơ "
@@ -3904,6 +3916,11 @@ def _canh_tranh(sc: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, Any]:
                                  "(SHR ≠ 1)")})
     g1.update({
         "primary_outcome": {"name": ket_cuc, "measure": do_kc, "timepoint": moc, "type": "thời gian đến sự kiện"},
+        "bias_controls": _sai_lech(
+            g1, nhieu=("Hiệu chỉnh đa biến theo DAG (tuổi, corticoid toàn thân, loãng xương trước đó) trong mô hình "
+                       "Fine–Gray; phân tích độ nhạy SHR thô, không hiệu chỉnh"),
+            mat=("Loại người theo dõi dưới 6 tháng; người chuyển nơi khám được kiểm duyệt tại lần khám cuối; tử vong "
+                 "tính là biến cố cạnh tranh, không tính là kiểm duyệt")),
         "objectives": ["So sánh tỷ lệ mắc tích luỹ gãy xương trong 36 tháng giữa người từ 60 tuổi dùng thuốc ức chế "
                        "bơm proton kéo dài và người không dùng, khi tử vong là biến cố cạnh tranh"],
         "research_question": ("Ở người từ 60 tuổi điều trị ngoại trú, dùng PPI ≥ 12 tháng có làm tăng nguy cơ tuyệt "
@@ -4094,7 +4111,9 @@ def _ca_thuan_tap(sc: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, Any
         "study_schema_timeline": ("Xác định thuần tập nguồn và ngày bắt đầu theo dõi → chọn tiểu thuần tập ngẫu nhiên "
                                   "lúc vào → theo dõi 3 năm qua hồ sơ, xác định mọi ca gãy xương → trích phơi nhiễm và "
                                   "hiệp biến cho tiểu thuần tập và mọi ca"),
-        "bias_controls": [*g1["bias_controls"][:3], {
+        "bias_controls": [*_sai_lech(g1, nhieu=(
+            "Hiệu chỉnh đa biến theo DAG (tuổi, corticoid toàn thân, loãng xương trước đó) trong mô hình Cox có trọng "
+            "số; phân tích độ nhạy HR thô, không hiệu chỉnh"))[:3], {
             "sai_lech": ("Sai lệch chọn tiểu thuần tập (chọn phụ thuộc tình trạng bệnh hoặc loại người về sau thành "
                          "ca)"),
             "bien_phap": ("Chọn tiểu thuần tập bằng số ngẫu nhiên trên danh sách toàn thuần tập lúc vào, trước khi xác "
@@ -4286,8 +4305,14 @@ def _diem_xu_huong(coh: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, A
                                "cứu từ hồ sơ có sẵn; người được kê PPI kéo dài thường lớn tuổi hơn, dùng corticoid và "
                                "đã loãng xương (nhiễu do chỉ định), nên cân bằng hai nhóm bằng trọng số nghịch đảo xác "
                                "suất điều trị theo điểm xu hướng và ước lượng hiệu nguy cơ biên cho cả quần thể"),
-        "secondary_outcomes": ["Tỷ số nguy cơ và tỷ số chênh có trọng số của gãy xương 3 năm",
-                               "Gãy cổ xương đùi trong 3 năm"]})
+        # tỷ số nguy cơ và tỷ số chênh là thước đo khác của CHÍNH kết cục chính (khai ở estimand), không phải kết
+        # cục phụ
+        "secondary_outcomes": ["Gãy cổ xương đùi trong 3 năm"],
+        "bias_controls": _sai_lech(
+            g1, nhieu=("Cân bằng tuổi, corticoid toàn thân và loãng xương trước đó bằng trọng số nghịch đảo xác suất "
+                       "điều trị, kiểm hiệu chuẩn hoá trước khi xem kết cục; phân tích độ nhạy ước lượng ATT"),
+            mat=("Loại người theo dõi dưới 6 tháng; báo số người thiếu kết cục theo từng nhóm và so đặc điểm nền của "
+                 "họ với người còn lại"))})
     g1["estimand"] = {**g1["estimand"],
                       "population_summary_measure": ("Hiệu nguy cơ biên gãy xương 3 năm có trọng số IPTW (ATE — cả "
                                                      "quần thể nghiên cứu), kèm tỷ số nguy cơ có trọng số")}
@@ -4441,6 +4466,9 @@ def _mo_phong_tn_dich(dx: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str,
                                "Có ≥ 2 lần khám ngoại trú trong 12 tháng trước mốc 0",
                                "Không có đơn thuốc ức chế bơm proton trong 12 tháng trước mốc 0 (người mới khởi trị)"],
         # bỏ «Theo dõi < 6 tháng» của thuần tập gốc: loại theo thông tin SAU mốc 0 là sai lệch chọn (TARGET 7d)
+        "bias_controls": _sai_lech(g1, mat=(
+            "Không loại ai theo thời gian theo dõi; báo số người thiếu kết cục theo từng chiến lược và so đặc điểm nền "
+            "của họ với người còn lại")),
         "exclusion_criteria": ["Gãy xương trong 12 tháng trước mốc 0", "Ung thư di căn xương hoặc đa u tuỷy"],
         "intervention_or_exposure": ("Chiến lược 1: khởi trị thuốc ức chế bơm proton tại lần khám mốc 0 (đơn cấp mã "
                                      "ATC A02BC) và duy trì theo chỉ định của bác sĩ điều trị"),
@@ -4566,7 +4594,7 @@ def _mo_phong_tn_dich(dx: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str,
     # TARGET 2025 mục 10, 11, 16 — điều chỉ biết sau khi chạy dữ liệu: lời khai tác giả G7 theo khoá `bao_cao_tac_gia`
     # của sổ biến thể (bộ giả lập chép trước lượt sinh bản thảo — `_khai_truoc_ban_thao`)
     hs["tac_gia_G7"] = {**(hs.get("tac_gia_G7") or {}), "bien_the_bao_cao": {
-        "theo_doi_thuc_te": ("Thời gian theo dõi trung vị gần 3 năm ở cả hai chiến lược; người kết thúc theo dõi trước "
+        "theo_doi_thuc_te": ("Thời gian theo dõi tính từ mốc 0 ở cả hai chiến lược; người kết thúc theo dõi trước "
                              "3 năm chủ yếu do mất dấu (không còn lần khám), tỷ lệ tương tự giữa hai nhóm; tử vong "
                              "trước gãy xương được ghi nhận riêng theo từng chiến lược"),
         "du_lieu_thieu_thuc_te": ("Tuổi, đơn thuốc và mã chẩn đoán đủ ở mọi người đủ tiêu chuẩn vì lấy từ trường bắt "
@@ -4633,6 +4661,9 @@ def _duoc_dich_te_rwd(dx: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str,
                                "tiết acid nào trong 12 tháng trước mốc 0 (người dùng mới)"],
         "exclusion_criteria": ["Gãy xương trong 12 tháng trước mốc 0", "Ung thư di căn xương hoặc đa u tuỷy",
                                "Được cấp cả hai nhóm thuốc trong cùng ngày mốc 0"],
+        "bias_controls": _sai_lech(g1, mat=(
+            "Không loại ai theo thời gian theo dõi; báo số người thiếu kết cục theo từng nhóm thuốc và so đặc điểm nền "
+            "của họ với người còn lại")),
         "intervention_or_exposure": ("Khởi trị thuốc ức chế bơm proton: lần cấp đầu tiên mã ATC A02BC trên hệ thống "
                                      "thông tin bệnh viện"),
         "comparator": ("Khởi trị thuốc kháng thụ thể H2: lần cấp đầu tiên mã ATC A02BA (nhóm so sánh hoạt chất cùng "
@@ -6836,7 +6867,7 @@ def _chuoi_ca(cn: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, Any]:  
                        "cao hơn thực tế")},
             {"sai_lech": "Sai lệch do mất theo dõi trước tuần 12",
              "bien_phap": ("Gọi nhắc trước hẹn tuần 12; báo số ca mất theo dõi, lý do và đặc điểm lúc chẩn đoán của "
-                           "họ; kết cục thiếu xử lý bằng gán đa trị theo SAP §6, đối chiếu phân tích ca đầy đủ"),
+                           "họ; kết cục thiếu không gán giá trị, phân tích chính là ca đầy đủ theo SAP §6"),
              "chieu": ("Người bỏ tái khám thường kiểm soát kém hơn nên tỷ lệ trên ca có kết cục có thể được ước lượng "
                        "cao hơn thực tế")},
             {"sai_lech": "Sai lệch đo lường huyết áp (hiệu ứng áo choàng trắng)",
@@ -6888,6 +6919,9 @@ def _ho_so_chuoi_ca(goc: Dict[str, Any]) -> Dict[str, Any]:
     tl4["ket cuc an toan"] = ("Không áp dụng — chuỗi ca mô tả, điều trị theo thực hành thường quy, không có can thiệp "
                               "nghiên cứu")
     hs["tra_loi_G4"] = list(tl4.items())
+    # phân tích chính ĐÃ là ca đầy đủ (SAP §6 của biến thể): độ nhạy «Complete case vs MI» của khuôn cắt ngang chỉ
+    # lặp lại nó
+    hs["g6"] = [a for a in hs["g6"] if a["id"] != "DN_ca_day_du"]
     dg = hs["dien_giai"]
     dg["bang"][0] = {**dg["bang"][0], "ket_cuc": "Kiểm soát huyết áp (< 140/90 mmHg) ở tuần 12",
                      "y_nghia": "Tỷ lệ người mới khởi trị đạt đích sau 12 tuần"}
@@ -6920,6 +6954,8 @@ def _ho_so_chuoi_ca(goc: Dict[str, Any]) -> Dict[str, Any]:
                                             "sánh nên đây là mô tả, không phải tác động của điều trị."),
         r"khong chua ket cuc phu": ("Đặc điểm lúc chẩn đoán và phác đồ khởi trị (số thuốc hạ áp khởi trị, huyết áp "
                                     "tâm thu lúc chẩn đoán) được mô tả ở Bảng 1 theo SAP §3"),
+        r"khong chay gan da tri": ("Không gán đa trị: tỷ lệ tính trên ca có kết cục ở tuần 12 theo SAP §6; số ca mất "
+                                   "theo dõi, lý do và đặc điểm lúc chẩn đoán của họ được báo cáo riêng"),
         r"mesh terms": "Hypertension; Antihypertensive Agents; Blood Pressure; Outpatients"})
     hs["tra_loi_G7"] = list(tl.items())
     hs["phan_bien_G8"] = {

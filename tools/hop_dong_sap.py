@@ -2437,8 +2437,8 @@ def truong(hd: Optional[Dict[str, Any]], *khoa: str) -> Any:
 
 
 def _ha_chu_dau(x: str) -> str:
-    """Hạ chữ đầu để nối giữa câu — trừ chữ viết tắt («ĐN2», «MI», «MT3»: chữ thứ hai cũng hoa)."""
-    return x if len(x) > 1 and x[1].isupper() else x[:1].lower() + x[1:]
+    """Hạ chữ đầu để nối giữa câu — trừ chữ viết tắt («ĐN2», «MI», «T-score»: chữ thứ hai không phải chữ thường)."""
+    return x[:1].lower() + x[1:] if x[1:2].islower() or x[1:2].isspace() else x
 
 
 def tom_tat_g7(hd: Optional[Dict[str, Any]]) -> Dict[str, Any]:

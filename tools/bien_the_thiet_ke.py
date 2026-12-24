@@ -1215,6 +1215,14 @@ BIEN_THE: Dict[str, Dict[str, Any]] = {
                 ("theo_doi", "Kết cục, thời gian theo dõi và cách xác định")),
         "co_mau": "rieng", "nguon_co_mau": (_ROTHMAN_2018, _NEWCOMBE_1998),
         "nguon_phuong_phap": (_JBI_CASE_SERIES,),
+        # 24/12/2026 (SL-10): khuôn chung in «Multiple Imputation (MI, m=20)» cho một tỷ lệ đơn mà G6 tính trên ca có
+        # kết cục; bài báo viết «gán đa trị» trong khi không lượt nào gán. Câu chiến lược giữ «phân tích chính là
+        # complete case» (`hop_dong_sap._du_lieu_thieu` đọc câu này)
+        "sap_g4": {"du_lieu_thieu": (
+            ("phân tích chính là complete case (ca đầy đủ) cho dữ liệu thiếu. Mỗi tỷ lệ tính trên ca có kết cục, không "
+             "điền khuyết; báo cáo số ca thiếu kết cục, lý do và so đặc điểm lúc vào chuỗi của họ với ca còn lại"),
+            ("thiếu không liên quan kết cục. Giả định này không kiểm chứng được từ dữ liệu; ca bỏ tái khám khác ca còn "
+             "lại thì tỷ lệ có sai lệch, bàn ở phần hạn chế"))},
     },
     "mendelian_randomization": {
         "ten": "ngẫu nhiên Mendel (Mendelian randomization)",

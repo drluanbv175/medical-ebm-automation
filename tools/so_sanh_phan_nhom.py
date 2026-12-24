@@ -361,7 +361,7 @@ def khoi(cach: Optional[str], ds: List[Any], ket: List[Any]) -> Dict[str, Any]:
             vang = [i for i in ids if cap not in lay[i]]
             if vang:
                 le.append(_khong_so(h["bien"], ids, "du_lieu", f"không có ước lượng {chon[0]} "
-                                    f"{chon[1][:1].lower() + chon[1][1:]} ở phân nhóm "
+                                    f"{HD._ha_chu_dau(chon[1])} ở phân nhóm "
                                     f"{', '.join(ten[i] for i in vang)}"))
                 continue
             muc = [{"id": m["id"], "ten": ten_muc(m), "dieu_kien": m["dieu_kien"],
@@ -473,7 +473,7 @@ def cau_phuong_phap(hd: Optional[Dict[str, Any]], co_hieu_qua: bool = True, gop:
     if not ten or "[CẦN" in ten.upper() or re.match(r"không\b", ten, re.IGNORECASE):
         return ""
     if gop:
-        return (f"Phân tích phân nhóm định trước theo {ten[:1].lower() + ten[1:]}: mỗi phân nhóm được gộp riêng bằng "
+        return (f"Phân tích phân nhóm định trước theo {HD._ha_chu_dau(ten)}: mỗi phân nhóm được gộp riêng bằng "
                 "cùng mô hình, khác biệt giữa các phân nhóm được kiểm định bằng Q giữa nhóm (một giá trị p), không kết "
                 "luận từ giá trị p riêng của từng phân nhóm. ")
     cach = cach_sap7(hd) if co_hieu_qua else None
@@ -483,7 +483,7 @@ def cau_phuong_phap(hd: Optional[Dict[str, Any]], co_hieu_qua: bool = True, gop:
                          "từng phân nhóm",
            CACH_SO_HANG: "; tương tác được kiểm định bằng số hạng tương tác trong mô hình",
            CACH_KHONG: "; chỉ mô tả ước lượng của từng phân nhóm, không kiểm định tương tác"}.get(cach or CACH_KHONG)
-    return f"Phân tích phân nhóm định trước theo {ten[:1].lower() + ten[1:]}{sau}. "
+    return f"Phân tích phân nhóm định trước theo {HD._ha_chu_dau(ten)}{sau}. "
 
 
 def chu_p(p: float) -> str:

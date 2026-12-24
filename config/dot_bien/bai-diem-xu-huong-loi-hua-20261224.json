@@ -1,0 +1,149 @@
+{
+  "ghi_chu": "24/12/2026 — đọc bài điểm xu hướng, chuỗi ca, thuần tập sống còn như phản biện: lời hứa phân tích ở bảng sai lệch phải có trong đặc tả G6; không viết «gán đa trị» khi không gán; p làm tròn một lần; kết cục theo mốc cố định mà theo dõi chưa đủ mốc phải nói ở Hạn chế.",
+  "dot_bien": [
+    {
+      "ma": "LH-GAN",
+      "chot": "[Đọc bản sạch như phản biện 24/12] hứa gán đa trị mà không phân tích nào gán vẫn «đạt»",
+      "tep": "tools/doi_chieu_sai_lech_sap.py",
+      "cu": "    if gan and not co_gan:",
+      "moi": "    if gan and not co_gan and not dac_ta:",
+      "test": "tests/test_bai_diem_xu_huong_va_loi_hua_20261224.py::test_hua_gan_da_tri_ma_khong_phan_tich_nao_gan"
+    },
+    {
+      "ma": "LH-DO-NHAY",
+      "chot": "[Đọc bản sạch như phản biện 24/12] hứa nhiều phân tích độ nhạy hơn số có vẫn «đạt»",
+      "tep": "tools/doi_chieu_sai_lech_sap.py",
+      "cu": "    if len(con) > du:",
+      "moi": "    if len(con) > du + 1:",
+      "test": "tests/test_bai_diem_xu_huong_va_loi_hua_20261224.py::test_hua_do_nhay_nhieu_hon_so_dac_ta_co"
+    },
+    {
+      "ma": "LH-GHEP-CHU",
+      "chot": "[Đọc bản sạch như phản biện 24/12] độ nhạy khác hẳn được tính là đúng lời hứa",
+      "tep": "tools/doi_chieu_sai_lech_sap.py",
+      "cu": "        if diem and diem[0][0] >= 0.5:",
+      "moi": "        if diem:",
+      "test": "tests/test_bai_diem_xu_huong_va_loi_hua_20261224.py::test_hua_do_nhay_nhieu_hon_so_dac_ta_co"
+    },
+    {
+      "ma": "LH-PHU-DINH",
+      "chot": "[Đọc bản sạch như phản biện 24/12] «không gán đa trị» bị đọc thành lời hứa gán",
+      "tep": "tools/doi_chieu_sai_lech_sap.py",
+      "cu": "re.sub(r\"không\\s+gán đa trị\", \" \", bp, flags=re.I)",
+      "moi": "bp",
+      "test": "tests/test_bai_diem_xu_huong_va_loi_hua_20261224.py::test_tach_loi_hua_trong_bien_phap"
+    },
+    {
+      "ma": "LH-NOI-KIEM",
+      "chot": "[Đọc bản sạch như phản biện 24/12] SL-10 có hàm mà bộ kiểm không gọi",
+      "tep": "tools/doi_chieu_sai_lech_sap.py",
+      "cu": "    for x in hua_ma_khong_lam(g1, dac_ta) if dac_ta else []:",
+      "moi": "    for x in hua_ma_khong_lam(g1, dac_ta) if dac_ta and not g1 else []:",
+      "test": "tests/test_bai_diem_xu_huong_va_loi_hua_20261224.py::test_kiem_doc_dac_ta_g6_va_chua_co_dac_ta_thi_chua_so"
+    },
+    {
+      "ma": "LH-CHUOI-CA",
+      "chot": "[Đọc bản sạch như phản biện 24/12] SAP chuỗi ca lại định gán đa trị mà không ai gán",
+      "tep": "tools/bien_the_thiet_ke.py",
+      "cu": "(\"phân tích chính là complete case (ca đầy đủ) cho dữ liệu thiếu. Mỗi tỷ lệ",
+      "moi": "(\"phân tích chính là gán đa trị (MI, m=20) cho dữ liệu thiếu. Mỗi tỷ lệ",
+      "test": "tests/test_bai_diem_xu_huong_va_loi_hua_20261224.py::test_sap_chuoi_ca_dinh_ca_day_du"
+    },
+    {
+      "ma": "KG-KHONG-AI-THIEU",
+      "chot": "[Đọc bản sạch như phản biện 24/12] không ai thiếu dữ liệu mà bài vẫn đòi thống kê viên",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "    if md[\"n_complete_cases\"] == md[\"n_total\"]:\n        return [\"Không người nào thiếu",
+      "moi": "    if md[\"n_complete_cases\"] > md[\"n_total\"]:\n        return [\"Không người nào thiếu",
+      "test": "tests/test_bai_diem_xu_huong_va_loi_hua_20261224.py::test_phuong_phap_noi_that_ve_gan_da_tri"
+    },
+    {
+      "ma": "KG-DA-GAN",
+      "chot": "[Đọc bản sạch như phản biện 24/12] đã gán đa trị mà bài nói không gán",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "or tt.get(\"loai_dac_thu\") or isinstance(tt.get(\"multiple_imputation\"), dict)",
+      "moi": "or tt.get(\"loai_dac_thu\")",
+      "test": "tests/test_bai_diem_xu_huong_va_loi_hua_20261224.py::test_phuong_phap_noi_that_ve_gan_da_tri"
+    },
+    {
+      "ma": "KG-NOI-KET-QUA",
+      "chot": "[Đọc bản sạch như phản biện 24/12] Kết quả không nói mô hình bỏ người thiếu dữ liệu",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "        s1 += _cau_khong_gan(tt, md, sap)",
+      "moi": "        _cau_khong_gan(tt, md, sap)",
+      "test": "tests/test_bai_diem_xu_huong_va_loi_hua_20261224.py::test_ban_thao_goi_cau_khong_gan"
+    },
+    {
+      "ma": "KG-DIEM-MANH",
+      "chot": "[Đọc bản sạch như phản biện 24/12] Điểm mạnh khoe gán đa trị không ai chạy",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "        if xu_ly and _cau_khong_gan(tom_tat_g6, md, sap_tom_tat):",
+      "moi": "        if not xu_ly and _cau_khong_gan(tom_tat_g6, md, sap_tom_tat):",
+      "test": "tests/test_bai_diem_xu_huong_va_loi_hua_20261224.py::test_ban_thao_goi_cau_khong_gan"
+    },
+    {
+      "ma": "P-LAM-TRON-HAI-LAN",
+      "chot": "[Đọc bản sạch như phản biện 24/12] p = 0,00145 in thành 0,002",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "        s += f\"⟦{le}⟧\" if le > 4 else \"\"",
+      "moi": "        s += f\"⟦{le}⟧\" if le > 9 else \"\"",
+      "test": "tests/test_bai_diem_xu_huong_va_loi_hua_20261224.py::test_p_lam_tron_mot_lan_tu_so_goc"
+    },
+    {
+      "ma": "CHU-VIET-TAT",
+      "chot": "[Đọc bản sạch như phản biện 24/12] «iPTW», «t-score» giữa câu",
+      "tep": "tools/hop_dong_sap.py",
+      "cu": "    return x[:1].lower() + x[1:] if x[1:2].islower() or x[1:2].isspace() else x",
+      "moi": "    return x[:1].lower() + x[1:]",
+      "test": "tests/test_bai_diem_xu_huong_va_loi_hua_20261224.py::test_ha_chu_dau_giu_chu_viet_tat"
+    },
+    {
+      "ma": "DX-PHAN-TRAM",
+      "chot": "[Đọc bản sạch như phản biện 24/12] tỷ lệ có trọng số in 0,0849 cạnh 8,5%",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "    in_tb = _pt_g6 if nhi_phan else _so_g6",
+      "moi": "    in_tb = _so_g6",
+      "test": "tests/test_bai_diem_xu_huong_va_loi_hua_20261224.py::test_khoi_diem_xu_huong_in_phan_tram_va_khong_nguoi_nao"
+    },
+    {
+      "ma": "DX-0-NGUOI",
+      "chot": "[Đọc bản sạch như phản biện 24/12] «0 người ngoài khoảng chung»",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "    ngoai = \"không người nào\" if dx.get(\"ngoai_khoang\") == 0 else",
+      "moi": "    ngoai = \"không người nào\" if dx.get(\"ngoai_khoang\") is None else",
+      "test": "tests/test_bai_diem_xu_huong_va_loi_hua_20261224.py::test_khoi_diem_xu_huong_in_phan_tram_va_khong_nguoi_nao"
+    },
+    {
+      "ma": "TD-NGAN-MOI-NHOM",
+      "chot": "[Đọc bản sạch như phản biện 24/12] một nhóm theo dõi ngắn bị gán cho cả hai",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "        if o and all(o) and all(float(m[3])",
+      "moi": "        if o and all(o) and any(float(m[3])",
+      "test": "tests/test_bai_diem_xu_huong_va_loi_hua_20261224.py::test_theo_doi_du_hoac_khong_do_duoc_thi_khong_noi"
+    },
+    {
+      "ma": "TD-NGAN-SONG-CON",
+      "chot": "[Đọc bản sạch như phản biện 24/12] bài sống còn bị nhắc oan về theo dõi ngắn",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "or isinstance(tt.get(\"survival\"), dict) or _DA_BAN_THEO_DOI_NGAN",
+      "moi": "or _DA_BAN_THEO_DOI_NGAN",
+      "test": "tests/test_bai_diem_xu_huong_va_loi_hua_20261224.py::test_theo_doi_du_hoac_khong_do_duoc_thi_khong_noi"
+    },
+    {
+      "ma": "TD-NGAN-BIEN-CO",
+      "chot": "[Đọc bản sạch như phản biện 24/12] người có biến cố dừng theo dõi bị coi là theo dõi thiếu",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "    if not co or not all(_la_so(x) and x < 0.5 for x in co):",
+      "moi": "    if not co or not all(_la_so(x) and x < 1.5 for x in co):",
+      "test": "tests/test_bai_diem_xu_huong_va_loi_hua_20261224.py::test_theo_doi_du_hoac_khong_do_duoc_thi_khong_noi"
+    },
+    {
+      "ma": "TD-NGAN-NOI",
+      "chot": "[Đọc bản sạch như phản biện 24/12] Hạn chế không gọi câu theo dõi ngắn hơn mốc kết cục",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "        ra[\"ban_luan_han_che\"] += han_che_theo_doi_ngan_g7(",
+      "moi": "        _ = han_che_theo_doi_ngan_g7(",
+      "test": "tests/test_bai_diem_xu_huong_va_loi_hua_20261224.py::test_ban_thao_goi_cau_theo_doi_ngan"
+    }
+  ]
+}

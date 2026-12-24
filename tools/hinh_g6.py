@@ -532,8 +532,10 @@ def hinh_cua_phan_tich(study: str, pt: Dict[str, Any], thu_muc: Path, nap: Calla
             nhan_nh = str((tu_dien.get(nh) or {}).get("nhan") or nh)
             dong_ps = [{"diem_xu_huong": repr(float(p_)),
                         "nhom": f"{nhan_nh}: {ma_nhom.get(str(int(g_)), int(g_))}"} for p_, g_ in zip(ps, d_["t"])]
-            ten2 = (f"Phân bố điểm xu hướng theo nhóm (n = {len(dong_ps)}; {kq_dx['diem_xu_huong']['ngoai_khoang']} "
-                    "người ngoài khoảng chung) — kiểm chồng lấn/tính dương") if vi else (
+            ngoai = kq_dx["diem_xu_huong"]["ngoai_khoang"]
+            ngoai = f"{ngoai} người" if ngoai else "không người nào"
+            ten2 = (f"Phân bố điểm xu hướng theo nhóm (n = {len(dong_ps)}; {ngoai} "
+                    "ngoài khoảng chung) — kiểm chồng lấn/tính dương") if vi else (
                 f"Propensity score distribution by group (n = {len(dong_ps)}; "
                 f"{kq_dx['diem_xu_huong']['ngoai_khoang']} outside the common range) — overlap/positivity check")
             MT.ve_phan_bo(dong_ps, "diem_xu_huong", _them("phan-bo", ten2), cot_nhom="nhom", kieu="hist",

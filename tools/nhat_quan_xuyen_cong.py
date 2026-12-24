@@ -2075,7 +2075,7 @@ def _truc_mo_ta_thiet_ke(out_dir: Path, study: str, meta: Dict[str, Any], sap_te
 
 
 def _truc_kiem_soat_sai_lech(out_dir: Path, study: str, meta: Dict[str, Any]) -> Optional[Dict[str, Any]]:
-    """Bảng kiểm soát sai lệch G1 ↔ phân tích SAP (`doi_chieu_sai_lech_sap.kiem`, SL-01…SL-08). Chưa có bảng ⇒ CHƯA ĐỦ
+    """Bảng kiểm soát sai lệch G1 ↔ phân tích SAP (`doi_chieu_sai_lech_sap.kiem`, SL-01…SL-10). Chưa có bảng ⇒ CHƯA ĐỦ
     ĐỂ
     SO; có lỗi (G1 hứa phân tích SAP không có) ⇒ LỆCH MỀM; chỉ cảnh báo ⇒ CẦN XEM. G1 chưa có bảng sai lệch ⇒ None."""
     import doi_chieu_sai_lech_sap as DSL  # noqa: PLC0415

@@ -2037,6 +2037,10 @@ class TronVong:
         # thể ⇒ «thành phần chính» đã hiệu chỉnh trong GWAS gốc (SAP §5 «Giả định»)
         ("MR-Egger", ("MR-Egger",)),
         ("trung vị có trọng số", ("trung vị có trọng số",)),
+        # 24/12/2026: nhiễu do chỉ định ⇒ trọng số nghịch đảo xác suất điều trị (SAP §4); mất theo dõi ở chuỗi ca ⇒ ca
+        # đầy đủ (SAP §6)
+        ("trọng số nghịch đảo xác suất điều trị", ("trọng số nghịch đảo xác suất điều trị", "nghịch đảo xác suất")),
+        ("ca đầy đủ", ("ca đầy đủ",)),
         ("thành phần chính", ("thành phần chính",)),
         # 17/12/2026 (loại 11/23, sinh thái): nhiễu cấp khu vực ⇒ hiệu chỉnh hiệp biến cấp khu vực định trước và hệ số
         # phóng đại phương sai (cùng chữ ở SAP §4 của biến thể)

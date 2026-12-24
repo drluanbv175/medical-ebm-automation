@@ -141,8 +141,8 @@
    "ma": "CC-KB-NEO-SAP",
    "chot": "[chuỗi ca trọn vòng] biện pháp mất theo dõi neo SAP §6 (DC-SAI-LECH, G10-AUTO-11)",
    "tep": "tools/gia_lap_bien_the_kho.py",
-   "cu": "\"họ; kết cục thiếu xử lý bằng gán đa trị theo SAP §6, đối chiếu phân tích ca đầy đủ\"),",
-   "moi": "\"họ; đối chiếu phân tích ca đầy đủ\"),",
+   "cu": "\"họ; kết cục thiếu không gán giá trị, phân tích chính là ca đầy đủ theo SAP §6\"),",
+   "moi": "\"họ; phân tích người có kết cục\"),",
    "test": "tests/test_chuoi_ca_tron_vong_20261208.py"
   },
   {

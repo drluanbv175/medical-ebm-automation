@@ -25,6 +25,10 @@ Luật (mức `loi` ⇒ trục `kiem_soat_sai_lech` LỆCH MỀM; `canh_bao` ⇒
   SL-07 (cảnh báo) `khong` nhưng biện pháp có từ khoá phân tích · SL-08 (cảnh báo) `khong` mà `noi_khac` trống
   SL-09 (giai đoạn 8, 15/11/2026) sai lệch G1 ghi «hạn chế mở» mà đề cương nộp đã có: cột `neo_han_che` (cụm chữ
   NGUYÊN VĂN) phải nằm trong mục «Hạn chế» của đề cương — hạn chế đã biết trước phải được nêu cho Hội đồng/bàn luận
+  SL-10 (24/12/2026) TỪNG phân tích biện pháp hứa phải có trong đặc tả G6 (`G6_DAC_TA_SAP.json`): hứa gán đa trị mà
+  không phân tích nào gán ⇒ lỗi; hứa nhiều phân tích độ nhạy hơn số đặc tả có ⇒ lỗi; hứa một độ nhạy mà không ghép
+  được bằng chữ với độ nhạy nào ⇒ cảnh báo. Một dòng biện pháp thường gói ba lời hứa; SL-06 chỉ cần MỘT neo trúng nên
+  dòng «gán đa trị; độ nhạy loại người theo dõi dưới 12 tháng» vẫn đạt khi SAP chạy ca đầy đủ và không có độ nhạy đó
 Chỉ ĐỌC và BÁO — không sửa tệp nào, trừ `mau --ghi` (dựng KHUNG khi chưa có tệp; không ghi đè).
 
 Lệnh:
@@ -139,6 +143,67 @@ def doc_bang(out_dir: Path) -> Tuple[Optional[List[Dict[str, str]]], Optional[Li
         return None, None, f"{type(e).__name__}: {e}"
 
 
+TEP_DAC_TA_G6 = "G6_DAC_TA_SAP.json"
+_RE_HUA_GAN = re.compile(r"gán đa trị|điền khuyết đa trị|\bMICE\b|multiple imputation", re.I)
+_RE_HUA_DO_NHAY = re.compile(r"(?:phân tích\s+)?độ nhạy\s+([^;.]+)", re.I)
+# Chữ nối, chữ chỉ cách làm chung: trùng nhau không nói gì về việc hai phân tích có là một hay không.
+_TU_CHUNG = frozenset(
+    "với bằng của và hoặc các những một ở trong trên theo người bệnh giới hạn loại chỉ gồm có kèm ít nhất dưới từ là "
+    "cho thay để thấy phân tích độ nhạy định trước lại tính tới đến cả so".split())
+
+
+def _tu_noi_dung(s: Any) -> frozenset:
+    return frozenset(x for x in re.findall(r"[^\W_]+", _khoa(s)) if x not in _TU_CHUNG)
+
+
+def phan_tich_da_hua(bien_phap: str) -> Tuple[bool, List[str]]:
+    """(có hứa gán đa trị, [từng phân tích độ nhạy đã hứa]) trong một biện pháp kiểm soát sai lệch."""
+    bp = _nfc(bien_phap)
+    return (bool(_RE_HUA_GAN.search(re.sub(r"không\s+gán đa trị", " ", bp, flags=re.I))),
+            [m.group(1).strip() for m in _RE_HUA_DO_NHAY.finditer(bp) if _tu_noi_dung(m.group(1))])
+
+
+def _dac_ta_g6(out_dir: Path) -> Optional[List[Mapping[str, Any]]]:
+    """Danh sách phân tích của đặc tả G6; None khi chưa có đặc tả (chưa tới lúc so)."""
+    try:
+        ds = json.loads((out_dir / TEP_DAC_TA_G6).read_text(encoding="utf-8")).get("phan_tich")
+    except (OSError, ValueError, AttributeError):
+        return None
+    return [x for x in ds if isinstance(x, Mapping)] if isinstance(ds, list) and ds else None
+
+
+def hua_ma_khong_lam(g1: Sequence[Mapping[str, str]], dac_ta: Sequence[Mapping[str, Any]]) -> List[Dict[str, str]]:
+    """SL-10: từng phân tích hứa ở bảng sai lệch G1 ↔ đặc tả G6. Trả danh sách vấn đề (rỗng = hứa gì làm nấy)."""
+    vd: List[Dict[str, str]] = []
+    gan = [x["sai_lech"] for x in g1 if phan_tich_da_hua(x["bien_phap"])[0]]
+    co_gan = any((x.get("tham_so") or {}).get("n_imputations") or ((x.get("tham_so") or {}).get("cau_hinh") or {}).get(
+        "mi") for x in dac_ta)
+    if gan and not co_gan:
+        vd.append(_vd("SL-10", "loi", "; ".join(f"«{x}»" for x in gan) + ": biện pháp hứa gán đa trị nhưng không phân "
+                                      "tích nào trong đặc tả G6 gán đa trị — sửa biện pháp ở G1 hoặc thêm phân tích"))
+    lam = [(str(x.get("mo_ta") or x.get("id") or ""), _tu_noi_dung(f"{x.get('mo_ta') or ''}")) for x in dac_ta
+           if x.get("vai") == "do_nhay"]
+    hua = [h for h in dict.fromkeys(h for x in g1 for h in phan_tich_da_hua(x["bien_phap"])[1])]
+    con, da_dung = [], set()
+    for h in hua:
+        tu = _tu_noi_dung(h)
+        diem = sorted(((len(tu & t) / len(tu), i) for i, (_m, t) in enumerate(lam)), reverse=True)
+        if diem and diem[0][0] >= 0.5:
+            da_dung.add(diem[0][1])
+        else:
+            con.append(h)
+    du = len(lam) - len(da_dung)  # độ nhạy chưa ghép: mỗi cái đáp ứng được nhiều nhất một lời hứa còn lại
+    if len(con) > du:
+        vd.append(_vd("SL-10", "loi", f"biện pháp hứa {len(hua)} phân tích độ nhạy, đặc tả G6 có {len(lam)}; chưa có: "
+                                      + "; ".join(f"«{h}»" for h in con)
+                                      + " — sửa biện pháp ở G1 hoặc thêm vào SAP và đặc tả (bài báo chép nguyên biện "
+                                        "pháp này vào phần Điểm mạnh)"))
+    elif con:
+        vd.append(_vd("SL-10", "canh_bao", "chưa ghép được bằng chữ với độ nhạy nào của đặc tả G6: "
+                                           + "; ".join(f"«{h}»" for h in con) + " — đọc lại hai bên"))
+    return vd
+
+
 def _vd(ma: str, muc: str, noi_dung: str) -> Dict[str, str]:
     return {"ma": ma, "muc": muc, "noi_dung": noi_dung}
 
@@ -208,6 +273,9 @@ def kiem(out_dir: Path, study: str, *, meta: Optional[Mapping[str, Any]] = None)
     for k, x in theo_ten.items():
         if k not in da_co:
             loi.append(_vd("SL-02", "loi", f"sai lệch G1 «{x['sai_lech']}» chưa có dòng đối chiếu"))
+    dac_ta = _dac_ta_g6(out_dir)
+    for x in hua_ma_khong_lam(g1, dac_ta) if dac_ta else []:
+        (loi if x["muc"] == "loi" else cb).append(x)
     han_che = muc_han_che_de_cuong(out_dir, study)
     mo = [x for x in theo_ten.values() if "hạn chế mở" in x.get("trang_thai", "").casefold()]
     if han_che == "" and mo:
