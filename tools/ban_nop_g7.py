@@ -202,7 +202,7 @@ def _doi_khoi_ten_may(d: str, nhan: Mapping[str, Any], nhom: Mapping[str, str]) 
     d = re.sub(r"((?:yếu tố dự báo|phơi nhiễm|hiệp biến|kết cục) )([a-z][a-z0-9_]{2,})(?=:)",
                lambda m: m[1] + (_nhan_thuong(m[2]) if _nhan(m[2]) else m[2]), d)
     d = re.sub(r"((?:hiệp biến định trước|hiệp biến|biến định trước|định trước):? )"
-               r"((?:[^\s,;.()|]+, )*[^\s,;.()|]+)(?=[ .;,(]|$)",
+               r"((?:[^\s,;.:*()|]+, )*[^\s,;.:*()|]+)(?=[ .;,:*(]|$)",
                lambda m: m[1] + ", ".join(_nhan_thuong(x) for x in m[2].split(", "))
                if all(_nhan(x) for x in m[2].split(", ")) else m[0], d)
     d = re.sub(r"\b[a-z0-9]+(?:_[a-z0-9]+)+\b(?!\.[a-z])", lambda m: _nhan(m[0]) or m[0], d) if "](" not in d else d
@@ -572,10 +572,14 @@ def _chu_so_le(x: str) -> int:
     return min(_so_le(x), 1 if v >= 10 else 2 if v >= 1 else max(3, _tu_le(v) + 1))
 
 
+_MOI_N_DON_VI = re.compile(r"(\bmỗi [\d.]+),0(?= đơn vị)")
+
+
 def _tron_cau(d: str, le_tu: int = 3) -> str:
     """Làm tròn số trong một câu: bộ ba ước lượng–khoảng tin cậy, trung bình (SD), rồi số đứng riêng dài từ `le_tu`
     chữ số lẻ. Giá trị p và mốc định trước giữ nguyên."""
     giu: List[str] = []
+    d = _MOI_N_DON_VI.sub(r"\1", d)  # «mỗi 1000,0 đơn vị người–thời gian»
 
     def _cat(chu: str) -> str:
         giu.append(chu)
@@ -630,6 +634,8 @@ def _tron_bang(hang: List[str]) -> List[str]:
     tb = [j for j, x in enumerate(dau) if re.match(r"^\s*Trung bình\s*$", x)]
     la_so = re.compile(rf"^\s*{_N}\s*$")
     than = [r for r in o[1:] if not re.fullmatch(r"[\s:|-]*", "".join(r)) and len(r) == len(dau)]
+    # mốc thời gian là số nguyên mà tệp máy ghi «12.0»
+    moc = [j for j, x in enumerate(dau) if x.strip() == "Mốc" and all(re.search(r"\d,0 $", r[j]) for r in than)]
     sd = [r[j].strip() for r in than for j in sai if tb and la_so.match(r[j])]
     k_sd = min(map(_chu_so_le, sd)) if any(_so_le(x) >= 3 for x in sd) else None
     for r in than:
@@ -649,6 +655,8 @@ def _tron_bang(hang: List[str]) -> List[str]:
                 if j not in xong and la_so.match(r[j]):
                     r[j] = f" {_in_so(r[j].strip(), k_sd)} "
                     xong.add(j)
+        for j in moc:
+            r[j] = r[j].replace(",0 ", " ")
         r[1:] = _tron_mo_ta(r[1:])
         for j, x in enumerate(r):
             if j not in xong:

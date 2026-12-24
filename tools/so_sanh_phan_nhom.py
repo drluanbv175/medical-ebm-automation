@@ -489,10 +489,14 @@ def chu_p(p: float) -> str:
     return "< 0,001" if p < 0.001 else f"= {p:.3f}".replace(".", ",")
 
 
+def khac_nhau(s: Dict[str, Any], alpha: Any = None) -> bool:
+    """Phép so sánh có p dưới mức ý nghĩa của SAP (mặc định 0,05)."""
+    return s["p"] < (float(alpha) if isinstance(alpha, float) and 0 < alpha < 1 else 0.05)
+
+
 def cau_dien_giai(s: Dict[str, Any], alpha: Any = None) -> str:
     """Diễn giải thăm dò của MỘT phép so sánh: không coi p lớn là bằng chứng hai phân nhóm như nhau."""
-    a = float(alpha) if isinstance(alpha, float) and 0 < alpha < 1 else 0.05
-    if s["p"] < a:
+    if khac_nhau(s, alpha):
         return ("ước lượng có thể khác nhau giữa các phân nhóm; kết quả thăm dò, cần nghiên cứu khác xác nhận trước "
                 "khi áp dụng khác nhau cho từng phân nhóm")
     return ("chưa thấy bằng chứng ước lượng khác nhau giữa các phân nhóm; phép so sánh có lực thấp nên không chứng "
