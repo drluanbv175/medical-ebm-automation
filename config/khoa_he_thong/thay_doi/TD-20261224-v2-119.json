@@ -1,0 +1,29 @@
+{
+ "ma": "TD-20261224-v2-119",
+ "phien_ban": 2,
+ "luc": "2026-12-24T09:39:26Z",
+ "ly_do": "Gộp mọi yếu tố đơn biến vào một bảng; ẩn tỷ số thô cạnh ô đã che số nhỏ",
+ "tep": [
+  ".claude/agents/phan-tich-thong-ke.md",
+  ".claude/agents/viet-ban-thao.md",
+  "config/dot_bien/bang-gop-don-bien-20261224.json",
+  "runtime/manifests/agent_source_manifest.csv",
+  "tests/g5_test_helpers.py",
+  "tests/test_bang_gop_don_bien_20261224.py",
+  "tools/ban_nop_g7.py",
+  "tools/che_o_nho.py",
+  "tools/gia_lap_tron_vong.py",
+  "tools/run_g7_auto.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "1ada96e2"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

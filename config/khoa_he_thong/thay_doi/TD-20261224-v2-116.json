@@ -1,0 +1,45 @@
+{
+ "ma": "TD-20261224-v2-116",
+ "phien_ban": 2,
+ "luc": "2026-12-24T09:39:26Z",
+ "ly_do": "Bài sống còn báo nguy cơ tuyệt đối, thời gian theo dõi, kiểm nguy cơ tỷ lệ; chặn ghép sai số người với số biến cố",
+ "tep": [
+  "tools/ban_nop_g7.py",
+  "tools/cau_noi_r.py",
+  "tools/dien_giai_ket_qua.py",
+  "tools/g7_quality_gate.py",
+  "tools/gia_lap_bien_the_kho.py",
+  "tools/gia_lap_tron_vong.py",
+  "tools/run_g7_auto.py",
+  "tools/run_stats_analysis.py",
+  ".claude/agents/dien-giai-ket-qua.md",
+  ".claude/agents/phan-tich-thong-ke.md",
+  ".claude/agents/viet-ban-thao.md",
+  "config/dot_bien/bai-song-con-20261224.json",
+  "tests/test_bai_song_con_nhu_phan_bien_20261224.py",
+  "runtime/manifests/agent_source_manifest.csv"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "54d366d5"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "83c023b7"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "426c1fb1"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "615e1b04"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

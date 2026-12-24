@@ -1,0 +1,47 @@
+{
+ "ma": "TD-20261224-v2-114",
+ "phien_ban": 2,
+ "luc": "2026-12-24T09:39:25Z",
+ "ly_do": "Lời «vững» của độ nhạy phải đúng với số; bản thảo nêu người không vào phân tích; sơ đồ thiết kế vẽ đúng thiết kế",
+ "tep": [
+  ".claude/agents/dien-giai-ket-qua.md",
+  ".claude/agents/thiet-ke-nghien-cuu.md",
+  ".claude/agents/viet-ban-thao.md",
+  "config/dot_bien/cai-tien-chat-luong-20261216.json",
+  "config/dot_bien/chu-noi-bo-ban-nop-20261224.json",
+  "config/dot_bien/doc-bai-dac-thu-20261224.json",
+  "config/dot_bien/doc-bai-nhu-phan-bien-20261224.json",
+  "config/dot_bien/loi-vung-do-nhay-20261224.json",
+  "config/dot_bien/so-do-thiet-ke-ten-nhom-20261224.json",
+  "config/dot_bien/thu-nghiem-theo-cum-20261223.json",
+  "runtime/manifests/agent_source_manifest.csv",
+  "tests/_ban_thao_tac_gia_k18.py",
+  "tests/test_bien_the_thiet_ke_20261201.py",
+  "tests/test_loi_vung_do_nhay_20261224.py",
+  "tests/test_so_do_thiet_ke_va_ten_nhom_20261224.py",
+  "tools/ban_nop_g7.py",
+  "tools/bien_the_thiet_ke.py",
+  "tools/bieu_do_bao_cao.py",
+  "tools/dien_giai_ket_qua.py",
+  "tools/g7_quality_gate.py",
+  "tools/gia_lap_bien_the_kho.py",
+  "tools/gia_lap_ho_so_sau_g6.py",
+  "tools/gia_lap_kich_ban_them.py",
+  "tools/gia_lap_tron_vong.py",
+  "tools/hinh_g6.py",
+  "tools/run_g7_auto.py",
+  "tools/so_sanh_phan_nhom.py",
+  "tools/ve_bieu_do.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "f3328ebf"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

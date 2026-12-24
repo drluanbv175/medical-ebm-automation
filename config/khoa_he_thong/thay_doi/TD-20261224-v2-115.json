@@ -1,0 +1,53 @@
+{
+ "ma": "TD-20261224-v2-115",
+ "phien_ban": 2,
+ "luc": "2026-12-24T09:39:25Z",
+ "ly_do": "Gán đa trị cho mô hình Cox theo White và Royston 2009, đối chiếu đáp án tính tay và R thật",
+ "tep": [
+  "tests/test_cau_noi_r_20261114.py",
+  "tools/ban_nop_g7.py",
+  "tools/cau_noi_r.py",
+  "tools/chay_sap_g6.py",
+  "tools/dien_giai_ket_qua.py",
+  "tools/gia_dinh_mo_hinh.py",
+  "tools/gia_lap_bien_the_kho.py",
+  "tools/gia_lap_tron_vong.py",
+  "tools/hinh_g6.py",
+  "tools/run_g4_auto.py",
+  "tools/run_g7_auto.py",
+  "tools/run_stats_analysis.py",
+  "tools/so_sanh_phan_nhom.py",
+  "config/dot_bien/gan-da-tri-cox-20261224.json",
+  "tests/test_gan_da_tri_cox_20261224.py",
+  "config/dot_bien/cach-tinh-sap-g6-20261223.json",
+  "config/dot_bien/sap-khop-dac-ta-g6-20261223.json",
+  ".claude/agents/dien-giai-ket-qua.md",
+  ".claude/agents/phan-tich-thong-ke.md",
+  ".claude/agents/thiet-ke-nghien-cuu.md",
+  ".claude/agents/viet-ban-thao.md",
+  "runtime/manifests/agent_source_manifest.csv"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "680aebaf"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "a0039b0a"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "fa109edb"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "58f3d36e"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}
