@@ -216,6 +216,46 @@
       "cu": "(re.compile(r\"\\bp\\s*=\\s*[<>]\", re.I),",
       "moi": "(re.compile(r\"\\bp\\s*==\\s*[<>]\", re.I),",
       "test": "tests/test_dien_giai_so_trang_thai_20261010.py"
+    },
+    {
+      "ma": "KKC-GOI-CSEM",
+      "chot": "«gói cSEM của R» không bị đọc thành lượt kiểm chéo R",
+      "tep": "tools/g7_quality_gate.py",
+      "cu": "if mau.search(_GOI_PLS_CUA_R.sub(\" \", cau) if pm == \"r\" else cau) and pm not in dat]",
+      "moi": "if mau.search(cau) and pm not in dat]",
+      "test": "tests/test_chu_noi_bo_ban_nop_20261224.py::test_goi_csem_cua_r_la_mot_phan_mem"
+    },
+    {
+      "ma": "KKC-CSEM-VAN-BAO",
+      "chot": "bỏ chữ của gói chỉ khi tìm R; câu khai cSEM chưa khớp vẫn bị báo",
+      "tep": "tools/g7_quality_gate.py",
+      "cu": "cau) if pm == \"r\" else cau)",
+      "moi": "cau))",
+      "test": "tests/test_chu_noi_bo_ban_nop_20261224.py::test_goi_csem_cua_r_la_mot_phan_mem"
+    },
+    {
+      "ma": "cnb-csem-ly-do",
+      "chot": "câu kiểm chéo cSEM nói lý do không so được, không dẫn tệp của hệ",
+      "tep": "tools/pls_sem.py",
+      "cu": "; {dem['KHONG_SO']} đại lượng không so được vì hai gói",
+      "moi": "; {dem['KHONG_SO']} đại lượng (tệp kiểm chéo) vì hai gói",
+      "test": "tests/test_pls_sem_20261123.py::test_cau_kiem_cheo_csem_mot_lan_khong_chu_noi_bo"
+    },
+    {
+      "ma": "cnb-csem-lap",
+      "chot": "câu kiểm chéo cSEM khớp chỉ in ở phân tích chính",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "if nguon != \"G6_analysis_summary.json\" and kc.get(\"trang_thai\") == \"KHOP\":",
+      "moi": "if False:",
+      "test": "tests/test_pls_sem_20261123.py::test_cau_kiem_cheo_csem_mot_lan_khong_chu_noi_bo"
+    },
+    {
+      "ma": "cnb-csem-lech-giu",
+      "chot": "cSEM không khớp thì câu số khớp, số lệch vẫn in ở mọi phân tích",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "if nguon != \"G6_analysis_summary.json\" and kc.get(\"trang_thai\") == \"KHOP\":",
+      "moi": "if nguon != \"G6_analysis_summary.json\":",
+      "test": "tests/test_pls_sem_20261123.py::test_cau_kiem_cheo_csem_mot_lan_khong_chu_noi_bo"
     }
   ]
 }

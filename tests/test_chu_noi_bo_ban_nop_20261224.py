@@ -308,3 +308,19 @@ def test_ban_thao_khong_chep_ke_hoach_kiem_cheo_cua_sap(cau, mong):
     """Chưa có phiên bản phần mềm thực chạy thì bản thảo lùi về câu của SAP, nhưng không viết kế hoạch kiểm chéo như
     việc đã làm."""
     assert G7.bo_kiem_cheo_du_kien(cau) == mong
+
+
+def test_goi_csem_cua_r_la_mot_phan_mem(tmp_path):
+    """24/12/2026 (CI, bài PLS-SEM): tệp kiểm chéo ghi tên cSEM; «của R» là ngôn ngữ của gói, không phải lượt kiểm R."""
+    import pls_sem as PLS  # noqa: PLC0415
+
+    cau = "Ước lượng bằng gói seminr của R, kiểm chéo độc lập bằng gói cSEM của R; 300 vòng lặp."
+    _ghi_kiem_cheo(tmp_path, {"cSEM": "KHOP"})
+    assert G7Q.khai_kiem_cheo_khong_chung(tmp_path, cau) == []
+    kieu = PLS.trinh_bay_ket_qua({"do_luong_ket_qua": [], "htmt": [], "do_luong_cau_tao": [], "cau_truc": []}, None,
+                                 {"dem": {"KHOP": 9, "LECH": 0, "KHONG_SO": 2}})
+    assert kieu[-1].startswith(PLS.DAU_CAU_KIEM_CHEO) and G7Q.khai_kiem_cheo_khong_chung(tmp_path, kieu[-1]) == []
+    # gói khác của R vẫn là lượt kiểm chéo R; cSEM chưa khớp thì câu khai cSEM vẫn bị báo
+    assert "với R" in G7Q.khai_kiem_cheo_khong_chung(tmp_path, "Kết quả kiểm chéo bằng gói survival của R khớp.")[0]
+    _ghi_kiem_cheo(tmp_path, {"cSEM": "KHONG_DO_DUOC", "r": "KHOP"})
+    assert "cSEM" in G7Q.khai_kiem_cheo_khong_chung(tmp_path, cau)[0]

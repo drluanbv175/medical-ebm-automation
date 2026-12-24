@@ -5386,6 +5386,12 @@ def _khoi_pls_sem_g6(tt: dict, nguon: str, nhan_chinh: Optional[str] = None) -> 
         f"PLS-SEM (G6, `{nguon}`; seminr tính chính, cSEM kiểm chéo)* {NHAN_DOI_CHIEU_G6}  "
     ra = [tieu_de, "", *[str(x) for x in p["trinh_bay_md"]], ""]
     kc = tt.get("kiem_cheo") if isinstance(tt.get("kiem_cheo"), dict) else {}
+    if nguon != "G6_analysis_summary.json" and kc.get("trang_thai") == "KHOP":
+        # 24/12/2026 (đọc bản nộp): câu kiểm chéo khớp lặp nguyên văn dưới từng nhóm nhỏ và độ nhạy — nêu một lần ở phân
+        # tích chính; lượt không khớp vẫn có ô [CẦN] ngay bên dưới
+        import pls_sem as PLS  # noqa: PLC0415 — import lười
+
+        ra = [x for x in ra if not x.startswith(PLS.DAU_CAU_KIEM_CHEO)]
     if kc.get("trang_thai") != "KHOP":
         ra.insert(1, f"[CẦN THỐNG KÊ VIÊN — kiểm chéo seminr ↔ cSEM: {_trong_o(kc.get('trang_thai') or 'chưa có')} — "
                      "tìm nguyên nhân trước khi dùng số]  ")

@@ -988,11 +988,15 @@ def trinh_bay_ket_qua(dg: dict | None, q2: dict | None, kc: dict, cau_truc: list
         L += [f"| {x['chi_bao']} | {so3(x['rmse_pls'])} | {so3(x['rmse_lm'])} | {so3(x['mae_pls'])} | "
               f"{so3(x['mae_lm'])} | {so3(q2.get(x['chi_bao']))} |" for x in pp["chi_bao"]]
     dem = kc.get("dem") or {}
-    L += ["", f"Kiểm chéo bằng cSEM (bản cài đặt độc lập): {dem.get('KHOP', 0)} đại lượng khớp, {dem.get('LECH', 0)} "
-              f"lệch, {dem.get('KHONG_SO', 0)} không so (khác định nghĩa — ghi trong tệp kiểm chéo)."]
+    # 24/12/2026 (đọc bản nộp): câu cũ dẫn «tệp kiểm chéo» mà người đọc tạp chí không có
+    L += ["", f"{DAU_CAU_KIEM_CHEO} {dem.get('KHOP', 0)} đại lượng khớp, {dem.get('LECH', 0)} lệch"
+              + (f"; {dem['KHONG_SO']} đại lượng không so được vì hai gói định nghĩa khác nhau hoặc chỉ một gói tính"
+                 if dem.get("KHONG_SO") else "") + "."]
     return L
 
 
+#: Câu cuối của khối trình bày; bản thảo chỉ in ở phân tích chính (`run_g7_auto._khoi_pls_sem_g6`)
+DAU_CAU_KIEM_CHEO = "Kiểm chéo độc lập bằng gói cSEM:"
 NHAN_VIF = {"dat": "< 3", "can_xem": "3–5 (cần xem xét)", "khong_dat": "≥ 5 (đa cộng tuyến)"}
 NHAN_R2 = {"manh": "mạnh", "trung_binh": "trung bình", "yeu": "yếu", "rat_yeu": "dưới mức yếu"}
 NHAN_F2 = {"lon": "lớn", "trung_binh": "trung bình", "nho": "nhỏ", "khong_dang_ke": "không đáng kể"}

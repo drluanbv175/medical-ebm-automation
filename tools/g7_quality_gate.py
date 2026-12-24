@@ -1298,6 +1298,8 @@ _PHU_DINH_KIEM_CHEO = re.compile(
     r"kiểm chéo\s+(?:\S+\s+){0,3}(?:chưa|không)\s", re.IGNORECASE)
 _PHAN_MEM_KIEM_CHEO = {"r": re.compile(r"(?<![\w.])R(?![\w²^])|\bmetafor\b"), "spss": re.compile(r"\bSPSS\b"),
                        "cSEM": re.compile(r"\bcSEM\b")}
+# 24/12/2026 (CI, bài PLS-SEM): «kiểm chéo bằng gói cSEM của R» có tệp chứng ghi tên cSEM, chữ R chỉ là ngôn ngữ của gói
+_GOI_PLS_CUA_R = re.compile(r"gói\s+(?:R\s+)?(?:cSEM|seminr)(?:\s+(?:của|trong)\s+R)?(?!\w)")
 
 
 def khai_kiem_cheo_khong_chung(out_dir: Path, text: str) -> List[str]:
@@ -1315,7 +1317,8 @@ def khai_kiem_cheo_khong_chung(out_dir: Path, text: str) -> List[str]:
     for cau in re.split(r"(?<=[.;!?])\s+|\n", strip_placeholder_blocks(_than_bai(text))):
         if not _KHAI_KIEM_CHEO.search(cau) or _PHU_DINH_KIEM_CHEO.search(cau):
             continue
-        thieu = [pm for pm, mau in _PHAN_MEM_KIEM_CHEO.items() if mau.search(cau) and pm not in dat]
+        thieu = [pm for pm, mau in _PHAN_MEM_KIEM_CHEO.items()
+                 if mau.search(_GOI_PLS_CUA_R.sub(" ", cau) if pm == "r" else cau) and pm not in dat]
         if thieu:
             loi.append(f"«{' '.join(cau.split())[:160]}» — tệp kiểm chéo của G6 không ghi khớp với "
                        f"{', '.join('R' if x == 'r' else 'SPSS' if x == 'spss' else x for x in thieu)}")
