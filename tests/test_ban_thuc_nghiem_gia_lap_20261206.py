@@ -275,7 +275,9 @@ def test_ban_thao_g7_mat_va_thoi_gian_theo_doi_cua_ban_thuc_nghiem():
     assert "dữ liệu thiếu" in mat and "nhóm can thiệp và nhóm chứng" in mat  # STROBE 12d
     assert "cố định" in tg and "như nhau" in tg  # STROBE 14c — không có người-năm, không số tự viết
     assert not re.search(r"\d", tg)
-    assert BTTK.ban_thao_g7(_meta_bt("before_after"), "thoi_gian_theo_doi") is None
+    ts = BTTK.ban_thao_g7(_meta_bt("before_after"), "thoi_gian_theo_doi")  # 25/12/2026: một nhóm đo hai lần cũng có mốc
+    assert "cố định" in ts and "lúc vào chương trình" in ts and "nhóm chứng" not in ts and not re.search(r"\d", ts)
+    assert BTTK.ban_thao_g7(_meta_bt("competing_risks"), "thoi_gian_theo_doi") is None  # có người-năm ⇒ khuôn chung
 
 
 def test_khoi_chuan_bao_cao_g7_in_thoi_gian_theo_doi_kem_lich_g1(tmp_path, monkeypatch):

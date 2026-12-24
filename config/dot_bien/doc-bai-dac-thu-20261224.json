@@ -712,6 +712,22 @@
       "cu": "            hang = du if len(du) == n_cuoi else hang\n",
       "moi": "            hang = hang if len(du) == n_cuoi else hang\n",
       "test": "tests/test_doc_bai_dac_thu_20261224.py::test_so_do_gia_lap_chi_dem_nguoi_thuoc_quan_the_phan_tich"
+    },
+    {
+      "ma": "DT-DA-BAN-DIEM-MANH",
+      "chot": "[Đọc bản sạch như phản biện 25/12] Điểm mạnh nhắc phép kiểm bị coi là đã bàn giả định bị bác bỏ",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "for k in (\"phat_hien\", \"han_che\", \"ham_y\") if da_ban.get(k))",
+      "moi": "for k in da_ban if da_ban.get(k))",
+      "test": "tests/test_doc_bai_dac_thu_20261224.py::test_diem_manh_noi_co_kiem_khong_phai_la_da_ban_gia_dinh_bi_bac_bo"
+    },
+    {
+      "ma": "DT-N1-CHIEU-HIEU",
+      "chot": "[Đọc bản sạch như phản biện 25/12] bài n-của-1 in «Hiệu B − A» mà không nói lấy theo chiều nào",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "    if tck and tck[0].get(\"cot\"):  # 25/12/2026",
+      "moi": "    if False:  # 25/12/2026",
+      "test": "tests/test_doc_bai_dac_thu_20261224.py::test_bai_n_cua_1_noi_hieu_lay_theo_chieu_nao"
     }
   ]
 }

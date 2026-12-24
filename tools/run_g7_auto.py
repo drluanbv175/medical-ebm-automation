@@ -4869,6 +4869,9 @@ def _khoi_n_cua_1_g6(kq: dict, nguon: str, vai: str, tom: Optional[dict] = None)
         ra.append(f"Giả định phân phối chuẩn của trung bình từng người: Shapiro–Wilk W = {_so_g6(sh.get('W'))}, p = "
                   f"{_p_g6(sh.get('p'))} {N}  ")
     tck = [c for c in kq.get("theo_chu_ky") or [] if isinstance(c, dict)]
+    if tck and tck[0].get("cot"):  # 25/12/2026: bài in «B − A» ở mọi bảng mà không nói B, A là điều kiện nào
+        ra.insert(1, f"Hiệu B − A của chu kỳ đầu là «`{_mot_dong(tck[0]['cot'], 40)}`»; các chu kỳ sau lấy "
+                     f"hiệu cùng chiều {N}  ")
     if tck:
         ra += ["", f"*Hiệu B − A theo từng chu kỳ trên người có trong ước lượng (mô tả, không kiểm định)* {N}  ", "",
                "| Chu kỳ | Biến | n | Trung bình | SD |", "|---|---|---|---|---|",
@@ -11712,7 +11715,9 @@ def khoi_chuan_bao_cao_g7(out_dir: Path, study: str, design_code: str, redcap_va
     # 24/12/2026: mọi thiết kế có phân tích thăm dò mang p — Hạn chế phải nói nhiều phép so sánh chưa hiệu chỉnh
     da_ban = ban_luan_tu_dien_giai_g7(out_dir, study) or {}
     ra["ban_luan_han_che"] += han_che_da_so_sanh_g7(out_dir, da_ban.get("han_che"))
-    da_viet = " ".join(str(v) for v in da_ban.values() if v)
+    # 25/12/2026 (đọc bài chuỗi ca tự đối chứng): đoạn Điểm mạnh ghi «phơi nhiễm phụ thuộc biến cố được kiểm bằng cửa sổ
+    # trước phơi nhiễm» nên máy tưởng tác giả đã bàn, và Hạn chế im lặng dù phép kiểm bác bỏ giả định (p = 0,012)
+    da_viet = " ".join(str(da_ban[k]) for k in ("phat_hien", "han_che", "ham_y") if da_ban.get(k))
     ra["ban_luan_han_che"] += (
         han_che_do_nhay_g7(out_dir, study, da_viet) + han_che_gia_dinh_g7(out_dir, da_viet)
         + han_che_phan_nhom_g7(out_dir, da_viet))
