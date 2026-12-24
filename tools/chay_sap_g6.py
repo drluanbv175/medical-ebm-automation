@@ -170,6 +170,10 @@ THAM_SO = {
     "mo_hinh": ("--mo-hinh", "s"),  # gộp: ngau_nhien | co_dinh (độ nhạy hiệu ứng cố định)
     # 22/11/2026 (việc B): dự báo — số lần bootstrap hiệu chỉnh lạc quan của SAP §9
     "bootstrap": ("--bootstrap", "nguyen"),
+    # 24/12/2026: dự báo — dải ngưỡng xác suất của đường cong quyết định (SAP §4) và yếu tố liên tục kiểm quan hệ tuyến
+    # tính với logit bằng spline bốn nút (SAP §5)
+    "nguong_quyet_dinh": ("--nguong-quyet-dinh", "ds_nguong"),
+    "kiem_phi_tuyen": ("--kiem-phi-tuyen", "ds"),
     "chu_de": ("--chu-de", "s"),
     "chu_de_nguoi_2": ("--chu-de-nguoi-2", "s"),  # định tính: người mã hoá thứ hai ⇒ kappa Cohen
     # 22/11/2026: định tính — kiểm BẰNG CHỨNG THỦ TỤC của tiêu chí độ tin cậy (credibility · dependability ·
@@ -493,6 +497,11 @@ def _kiem_gia_tri(ten: str, kieu: str, v) -> list[str]:
                 not isinstance(x, bool) and isinstance(x, (int, float)) and math.isfinite(x) and x >= 0 for x in v) \
                 or any(b <= a for a, b in zip(v, v[1:])):
             return [f"{ten}: cần danh sách ≥ 2 thời điểm (số ≥ 0, tăng ngặt)"]
+    elif kieu == "ds_nguong":  # 24/12/2026: ngưỡng xác suất của đường cong quyết định
+        if not isinstance(v, list) or not 2 <= len(v) <= 60 or not all(
+                not isinstance(x, bool) and isinstance(x, (int, float)) and 0 < x < 1 for x in v) \
+                or any(b <= a for a, b in zip(v, v[1:])):
+            return [f"{ten}: cần danh sách 2–60 xác suất trong (0; 1), tăng ngặt"]
     elif kieu == "ds_so":  # 06/12/2026 (M2): mốc CIF — danh sách số hữu hạn > 0 (bool không phải số)
         if not isinstance(v, list) or not v or not all(
                 not isinstance(x, bool) and isinstance(x, (int, float)) and math.isfinite(x) and x > 0 for x in v):
@@ -678,6 +687,11 @@ def _kiem_tham_so_di_cung(ts: dict) -> list[str]:
             loi.append(f"dich_mnar.cot «{ts['dich_mnar'].get('cot')}» không phải biến của mô hình")
     if (ts.get("mau_so_toi_thieu") or ts.get("mau_so_mo_ta")) and not ts.get("ty_le"):
         loi.append("mau_so_toi_thieu/mau_so_mo_ta chỉ dùng kèm ty_le")
+    ngoai = [b for b in ts.get("kiem_phi_tuyen") or [] if b not in (ts.get("covariates") or [])
+             or b in (ts.get("hiep_bien_phan_loai") or [])]
+    if ngoai:
+        loi.append("kiem_phi_tuyen chỉ nêu yếu tố LIÊN TỤC có trong covariates (biến phân loại không có gì để uốn): "
+                   f"{', '.join(map(str, ngoai))}")
     if ts.get("nguong_do_lech") is not None and not ts.get("vars"):
         loi.append("nguong_do_lech chỉ dùng kèm vars (Bảng 1)")
     q = ts.get("quy_tac_cum")
@@ -927,6 +941,7 @@ def kiem_dac_ta(d: Path, dt: dict, goc_so_cai: Path | None = None, xet_neo: bool
         loi += loi_kc
         canh_bao += canh_kc
         loi += kiem_bien_co_hiem_sap(ds, hd_so)
+        loi += kiem_du_bao_sap(ds, hd_so)
         loi += kiem_xu_ly_gia_dinh_sap(ds, hd_so)
         loi += kiem_cach_tinh_sap(ds, hd_so)
         loi += kiem_bo_ghep_sap(ds, hd_so)
@@ -1168,6 +1183,43 @@ def kiem_cach_tinh_sap(ds: list, sap) -> list[str]:
         if co_phan_tich.get(k):
             loi += [f"SAP khai độ nhạy với {ten_cach_tinh(k, g)} nhưng không phân tích độ nhạy nào trong đặc tả chạy "
                     "cách đó" for g in thieu]
+    return loi
+
+
+def kiem_du_bao_sap(ds: list, sap) -> list[str]:
+    """Lỗi đặc tả ↔ lời SAP hứa về mô hình dự báo, HAI CHIỀU (24/12/2026). SAP mẫu hứa «lợi ích ròng bằng đường cong
+    quyết định» và «dạng tuyến tính kiểm bằng spline»; G6 chỉ vẽ hình lợi ích ròng biểu kiến trên dải ngưỡng máy tự chọn
+    sau khi có dữ liệu, không kiểm spline, và không cổng nào hỏi.
+
+      1. SAP hứa đường cong quyết định ⇒ phân tích dự báo CHÍNH khai `nguong_quyet_dinh`, đúng dải SAP viết; SAP không
+         nêu dải ⇒ LỖI (dải ngưỡng là lựa chọn lâm sàng, phải chốt trước dữ liệu);
+      2. phân tích có bootstrap hiệu chỉnh lạc quan ⇒ mang cả dải ngưỡng, để lợi ích ròng cũng được hiệu chỉnh;
+      3. SAP hứa kiểm bằng spline ⇒ phân tích dự báo CHÍNH khai `kiem_phi_tuyen`;
+      4. đặc tả khai một trong hai mà SAP không hứa ⇒ LỖI (không thêm phân tích sau khi thấy dữ liệu)."""
+    db = [(pt, pt["tham_so"]) for pt in ds if isinstance(pt, dict) and isinstance(pt.get("tham_so"), dict)
+          and pt["tham_so"].get("loai_dac_thu") == "du_bao"]
+    if not db:
+        return []
+    hua, loi = HD.hua_du_bao(sap if isinstance(sap, dict) else {"noi_dung": _noi_dung(sap)}), []
+    chinh = [(pt, ts) for pt, ts in db if pt.get("vai") == "chinh"]
+    if hua["dca"] and hua["nguong"] is None:
+        loi.append("SAP hứa đường cong quyết định nhưng không nêu dải ngưỡng — SAP §4 cần câu «Dải ngưỡng quyết định: "
+                   "5–40%, bước 5%» (khoảng xác suất mà người bệnh và bác sĩ còn cân nhắc can thiệp), chốt trước khi "
+                   "xem dữ liệu")
+    for pt, ts in db:
+        co, pid = ts.get("nguong_quyet_dinh"), pt.get("id")
+        if co and not hua["dca"]:
+            loi.append(f"{pid}: khai nguong_quyet_dinh nhưng SAP không định trước đường cong quyết định")
+        elif co and hua["nguong"] and [round(float(x), 6) for x in co] != hua["nguong"]:
+            loi.append(f"{pid}: nguong_quyet_dinh khác dải SAP viết ({', '.join(f'{x:g}' for x in hua['nguong'])})")
+        elif not co and hua["dca"] and ((pt, ts) in chinh or ts.get("bootstrap")):
+            loi.append(f"{pid}: SAP hứa đường cong quyết định nhưng phân tích không khai nguong_quyet_dinh"
+                       + (" (phân tích có bootstrap phải hiệu chỉnh cả lợi ích ròng)" if ts.get("bootstrap") else ""))
+        if ts.get("kiem_phi_tuyen") and not hua["spline"]:
+            loi.append(f"{pid}: khai kiem_phi_tuyen nhưng SAP không định trước phép kiểm bằng spline")
+    if hua["spline"] and chinh and not any(ts.get("kiem_phi_tuyen") for _, ts in chinh):
+        loi.append("SAP hứa kiểm quan hệ tuyến tính bằng spline nhưng phân tích dự báo chính không khai kiem_phi_tuyen "
+                   "(danh sách yếu tố liên tục)")
     return loi
 
 
@@ -2130,7 +2182,7 @@ def doi_so_run_stats(pt: dict) -> list[str]:
             continue
         if kieu in ("ds", "xu_ly_gd"):
             ds += [co, ",".join(v)]
-        elif kieu in ("ds_so", "ds_moc"):  # repr giữ đủ chữ số — mốc không bị làm tròn khi qua dòng lệnh
+        elif kieu in ("ds_so", "ds_moc", "ds_nguong"):  # repr giữ đủ chữ số — mốc không bị làm tròn khi qua dòng lệnh
             ds += [co, ",".join(repr(float(x)) for x in v)]
         elif kieu == "ds_rieng":
             ds += [co, *v]
@@ -2269,6 +2321,11 @@ def _tom_tat_uoc_luong(tom: dict, ts: dict | None = None) -> dict:
             if bt:  # 22/11/2026 (việc B): chỉ số hiệu chỉnh lạc quan (Python) + bản R chạy thật
                 ra["du_bao"]["bootstrap"] = {k: bt.get(k) for k in ("B_hop_le", "c_hieu_chinh", "do_doc_hieu_chinh",
                                                                     "citl_hieu_chinh", "r", "kiem_cheo_r")}
+                if bt.get("loi_ich_rong_hieu_chinh"):
+                    ra["du_bao"]["bootstrap"]["loi_ich_rong_hieu_chinh"] = bt["loi_ich_rong_hieu_chinh"]
+            for k in ("duong_cong_quyet_dinh", "phi_tuyen"):  # 24/12/2026
+                if dt_.get(k):
+                    ra["du_bao"][k] = dt_[k]
         elif loai == "gop":
             # 22/11/2026: mục đặc tả mo_hinh «co_dinh» báo ước lượng nghịch đảo phương sai (độ nhạy SAP §9)
             co_dinh = (tom.get("dac_ta_phan_tich") or {}).get("mo_hinh") == "co_dinh"

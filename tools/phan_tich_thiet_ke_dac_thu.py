@@ -257,7 +257,9 @@ LOAI_TUY_CHON = {"gop": ("phan_nhom", "mo_hinh", "cot_tong_quan", "cach_gop"),
                  # confirmability) — số và tỷ lệ cặp trùng báo kèm
                  "dinh_tinh": ("chu_de_nguoi_2",),
                  # 30/11/2026: hạt giống của bootstrap — `chay_sap_g6` điền hạt giống SAP §10 khi đặc tả không khai
-                 "du_bao": ("bootstrap", "hat_giong"),
+                 # 24/12/2026: `nguong_quyet_dinh` = dải ngưỡng xác suất của đường cong quyết định, `kiem_phi_tuyen` =
+                 # yếu tố liên tục kiểm quan hệ tuyến tính với logit bằng spline — đều do SAP định trước
+                 "du_bao": ("bootstrap", "hat_giong", "nguong_quyet_dinh", "kiem_phi_tuyen"),
                  "kinh_te": ("hat_giong",),
                  # trước–sau: kiểu kết cục (lien_tuc mặc định | nhi_phan 0/1) — chọn t ghép cặp hay McNemar
                  "truoc_sau": ("kieu_ket_cuc",),
@@ -328,7 +330,8 @@ CACH_GOP = ("nghich_dao", "mantel_haenszel", "reml", "reml_hk", "dl_hk")
 CACH_GOP_REML = ("reml", "reml_hk")
 CACH_GOP_HK = ("reml_hk", "dl_hk")
 #: tham số tuỳ chọn KHÔNG phải tên cột dữ liệu (số lần bootstrap, lựa chọn mô hình gộp) — không vào danh sách cột
-THAM_SO_KHONG_PHAI_COT = frozenset({"bootstrap", "mo_hinh", "cach_gop", "hat_giong", "kieu_ket_cuc", "mo_hinh_do_lap",
+THAM_SO_KHONG_PHAI_COT = frozenset({"bootstrap", "nguong_quyet_dinh", "kiem_phi_tuyen",
+                                    "mo_hinh", "cach_gop", "hat_giong", "kieu_ket_cuc", "mo_hinh_do_lap",
                                     # tổng quan ô: danh sách cột thành viên (đọc riêng như covariates)
                                     "cot_tong_quan",
                                     # `covariates` LÀ danh sách cột nhưng đã nối riêng (không thêm nguyên danh sách)
@@ -507,18 +510,78 @@ def _chi_so_hieu_chuan(y, lp) -> tuple:
     return float(c), float(doc), float(citl)
 
 
-def bootstrap_lac_quan(y, X, B: int, hat_giong: int = HAT_GIONG_BOOT) -> Dict[str, Any]:
+#: vị trí bốn nút của spline khối bị ràng buộc theo phân vị (Harrell, mặc định của rms cho bốn nút)
+PHAN_VI_NUT = (0.05, 0.35, 0.65, 0.95)
+
+
+def co_so_spline(x, nut):
+    """Các cột PHI TUYẾN của spline khối bị ràng buộc (Harrell — hai đuôi thẳng) tại các nút đã cho, chuẩn hoá theo bình
+    phương khoảng cách hai nút ngoài như Hmisc::rcspline.eval."""
+    import numpy as np  # noqa: PLC0415
+
+    x, t = np.asarray(x, dtype=float), [float(v) for v in nut]
+    cuoi, kc = t[-1], t[-1] - t[-2]
+    khoi = lambda a: np.clip(x - a, 0, None) ** 3  # noqa: E731
+    return np.column_stack([(khoi(a) - khoi(t[-2]) * (cuoi - a) / kc + khoi(cuoi) * (t[-2] - a) / kc)
+                            / (cuoi - t[0]) ** 2 for a in t[:-2]])
+
+
+def kiem_phi_tuyen(y, X, covariates: Sequence[str], can: Sequence[str], llf: float) -> Dict[str, Any]:
+    """Quan hệ của từng yếu tố LIÊN TỤC với logit có thẳng không (24/12/2026 — SAP §5 «kiểm bằng spline»): tỷ số hợp
+    lý giữa mô hình thêm các cột phi tuyến của spline bốn nút và mô hình tuyến tính `llf`; từng yếu tố hai bậc tự do,
+    rồi kiểm chung mọi yếu tố. Phép kiểm chỉ BÁO, không tự đổi mô hình đã định trước. Yếu tố ít giá trị khác nhau tới
+    mức hai nút trùng ⇒ ghi lý do, không kiểm."""
+    import numpy as np  # noqa: PLC0415
+    import statsmodels.api as sm  # noqa: PLC0415
+    from scipy import stats  # noqa: PLC0415
+
+    def ty_so(them) -> Dict[str, Any]:
+        try:
+            m = sm.Logit(y, np.column_stack([X, them])).fit(disp=0, maxiter=200, method="newton", tol=1e-12)
+        except Exception as e:  # noqa: BLE001 — mô hình spline không ước lượng được ⇒ ghi lý do, không bịa p
+            return {"ly_do": f"mô hình spline không ước lượng được ({type(e).__name__})"}
+        if not m.mle_retvals.get("converged", True):
+            return {"ly_do": "mô hình spline không hội tụ"}
+        chi2, df = 2 * (float(m.llf) - llf), them.shape[1]
+        return {"chi2": chi2, "df": df, "p": float(stats.chi2.sf(max(chi2, 0.0), df))}
+
+    tung, moi = [], []
+    for b in can:
+        x = X[:, 1 + list(covariates).index(b)]
+        nut = [float(v) for v in np.quantile(x, PHAN_VI_NUT)]
+        if min(np.diff(nut)) <= 0:
+            tung.append({"bien": b, "nut": nut, "ly_do": "quá ít giá trị khác nhau để đặt bốn nút"})
+            continue
+        # đưa về thang độ lệch chuẩn trước khi lập phương: cùng không gian cột nên cùng tỷ số hợp lý, ổn định số hơn
+        tb, dl = float(x.mean()), float(x.std())
+        cot = co_so_spline((x - tb) / dl, [(v - tb) / dl for v in nut])
+        moi.append(cot)
+        tung.append({"bien": b, "nut": nut, **ty_so(cot)})
+    ra: Dict[str, Any] = {"so_nut": len(PHAN_VI_NUT), "phan_vi_nut": list(PHAN_VI_NUT), "tung_yeu_to": tung}
+    if moi:
+        ra["chung"] = ty_so(np.column_stack(moi))
+    return ra
+
+
+def bootstrap_lac_quan(y, X, B: int, hat_giong: int = HAT_GIONG_BOOT,
+                       nguong: Sequence[float] = ()) -> Dict[str, Any]:
     """Hiệu chỉnh lạc quan bằng bootstrap (Harrell): mỗi lần lấy mẫu lại có hoàn lại n ca, khớp lại mô hình trên mẫu
     bootstrap, lạc quan = chỉ số trên mẫu bootstrap − chỉ số của mô hình đó trên dữ liệu GỐC; chỉ số hiệu chỉnh = chỉ số
     biểu kiến − trung bình lạc quan. Báo C hiệu chỉnh, độ dốc hiệu chuẩn hiệu chỉnh, CITL hiệu chỉnh + sai số Monte
-    Carlo √(Var(lạc quan)/B hợp lệ). Lần lấy mẫu chỉ một loại kết cục hoặc không hội tụ ⇒ bỏ, đếm."""
+    Carlo √(Var(lạc quan)/B hợp lệ). Lần lấy mẫu chỉ một loại kết cục hoặc không hội tụ ⇒ bỏ, đếm. Có `nguong` (dải
+    ngưỡng quyết định) ⇒ lợi ích ròng của mô hình tại từng ngưỡng hiệu chỉnh cùng cách, trong cùng các mẫu bootstrap
+    (Vickers 2008, PMID 19036144: lợi ích ròng tính trên chính dữ liệu dựng mô hình cũng lạc quan)."""
+    import bieu_do_chan_doan as CD  # noqa: PLC0415 — cùng một phép tính với hình đường cong quyết định
     import numpy as np  # noqa: PLC0415
     import statsmodels.api as sm  # noqa: PLC0415
+
+    def chi_so(yy, lp):
+        return np.array([*_chi_so_hieu_chuan(yy, lp), *CD.loi_ich_rong(yy, 1 / (1 + np.exp(-lp)), nguong)])
 
     rng = np.random.default_rng(hat_giong)
     n = len(y)
     m0 = sm.Logit(y, X).fit(disp=0, maxiter=200, method="newton", tol=1e-12)
-    bieu_kien = np.array(_chi_so_hieu_chuan(y, X @ m0.params))
+    bieu_kien = chi_so(y, X @ m0.params)
     lq, bo = [], 0
     for _ in range(B):
         idx = rng.integers(0, n, n)
@@ -534,7 +597,7 @@ def bootstrap_lac_quan(y, X, B: int, hat_giong: int = HAT_GIONG_BOOT) -> Dict[st
         if not mb.mle_retvals.get("converged", True):
             bo += 1
             continue
-        lq.append(np.array(_chi_so_hieu_chuan(yb, xb @ mb.params)) - np.array(_chi_so_hieu_chuan(y, X @ mb.params)))
+        lq.append(chi_so(yb, xb @ mb.params) - chi_so(y, X @ mb.params))
     lq = np.asarray(lq)
     tb = lq.mean(axis=0)
     mc = lq.std(axis=0, ddof=1) / np.sqrt(len(lq))
@@ -543,6 +606,8 @@ def bootstrap_lac_quan(y, X, B: int, hat_giong: int = HAT_GIONG_BOOT) -> Dict[st
             "bieu_kien": dict(zip(ten, map(float, bieu_kien))), "lac_quan_tb": dict(zip(ten, map(float, tb))),
             "c_hieu_chinh": float(bieu_kien[0] - tb[0]), "do_doc_hieu_chinh": float(bieu_kien[1] - tb[1]),
             "citl_hieu_chinh": float(bieu_kien[2] - tb[2]), "mcse": dict(zip(ten, map(float, mc))),
+            **({"loi_ich_rong_hieu_chinh": [float(a - b) for a, b in zip(bieu_kien[3:], tb[3:])],
+                "loi_ich_rong_mcse": [float(v) for v in mc[3:]]} if len(nguong) else {}),
             "phuong_phap": "bootstrap hiệu chỉnh lạc quan Harrell (khớp lại mô hình trên từng mẫu bootstrap)"}
 
 
@@ -551,7 +616,11 @@ DU_BAO_TACH = ("dự báo — mô hình không hội tụ: một yếu tố dự
 
 
 def du_bao(hang: List[Dict[str, Any]], outcome: str, covariates: List[str], B: int = 0,
-           hat_giong: int = HAT_GIONG_BOOT) -> Dict[str, Any]:
+           hat_giong: int = HAT_GIONG_BOOT, nguong: Sequence[float] = (),
+           phi_tuyen: Sequence[str] = ()) -> Dict[str, Any]:
+    """Mô hình dự báo logistic. `nguong` ⇒ thêm đường cong quyết định (lợi ích ròng của mô hình, của can thiệp tất cả)
+    tại đúng dải ngưỡng SAP; `phi_tuyen` ⇒ thêm kiểm quan hệ tuyến tính bằng spline (24/12/2026)."""
+    import bieu_do_chan_doan as CD  # noqa: PLC0415
     import numpy as np  # noqa: PLC0415
     import statsmodels.api as sm  # noqa: PLC0415
 
@@ -577,8 +646,20 @@ def du_bao(hang: List[Dict[str, Any]], outcome: str, covariates: List[str], B: i
     ra = {"he_so": he_so, "c_statistic": c, "brier": float(np.mean((y - p) ** 2)), "n": int(len(y)),
           "n_bien_co": int(y.sum()), "epv": round(float(y.sum()) / max(1, len(covariates)), 2),
           "ghi_chu": "C-statistic trong mẫu (lạc quan)"}
+    if nguong:
+        d = CD.dca(y, {"m": p}, [float(v) for v in nguong])
+        ra["duong_cong_quyet_dinh"] = {
+            "nguong": d["nguong"], "can_thiep_tat_ca": d["tat_ca"], "mo_hinh": d["mo_hinh"]["m"],
+            "so_duong_tinh": [int((p >= v).sum()) for v in d["nguong"]],
+            "phuong_phap": "lợi ích ròng = TP/n − FP/n × pt/(1 − pt), dương tính khi nguy cơ ≥ ngưỡng (Vickers & Elkin "
+                           "2006, PMID 17099194)"}
+    if phi_tuyen:
+        la = [b for b in phi_tuyen if b not in covariates]
+        if la:
+            raise TuChoi(f"dự báo — kiem_phi_tuyen nêu biến không có trong mô hình: {', '.join(la)}")
+        ra["phi_tuyen"] = kiem_phi_tuyen(y, X, covariates, list(phi_tuyen), float(m.llf))
     if B:
-        ra["bootstrap"] = bootstrap_lac_quan(y, X, int(B), int(hat_giong))
+        ra["bootstrap"] = bootstrap_lac_quan(y, X, int(B), int(hat_giong), [float(v) for v in nguong])
         ra["ghi_chu"] = (f"C-statistic trong mẫu (lạc quan) + hiệu chỉnh lạc quan bằng bootstrap {int(B)} lần "
                          "(Python; kiểm chéo bằng R cùng thuật toán + rms::validate)")
     return ra
@@ -1321,7 +1402,8 @@ def tinh(loai: str, hang: List[Dict[str, Any]], ts: Dict[str, Any],
         return chan_doan(hang, ts["tham_chieu"], ts["chi_so"], float(ts["nguong"]))
     if loai == "du_bao":
         return du_bao(hang, ts["outcome"], list(ts["covariates"]), int(ts.get("bootstrap") or 0),
-                      hat_giong_cua(ts, HAT_GIONG_BOOT))
+                      hat_giong_cua(ts, HAT_GIONG_BOOT), list(ts.get("nguong_quyet_dinh") or []),
+                      list(ts.get("kiem_phi_tuyen") or []))
     if loai == "gop":
         return gop(hang, ts["nhan_nghien_cuu"], ts["su_kien_can_thiep"], ts["n_can_thiep"], ts["su_kien_chung"],
                    ts["n_chung"], ts.get("phan_nhom") or None, nhan_nhom, list(ts.get("cot_tong_quan") or []),
@@ -1381,8 +1463,13 @@ def cac_so_doi_chieu(loai: str, kq: Dict[str, Any]) -> Dict[str, float]:
         return {"auc": kq["auc"]["auc"], "do_nhay": kq["do_nhay"]["uoc_luong"],
                 "do_dac_hieu": kq["do_dac_hieu"]["uoc_luong"], "tp": kq["bang_2x2"]["tp"], "tn": kq["bang_2x2"]["tn"]}
     if loai == "du_bao":
+        dc, pt = kq.get("duong_cong_quyet_dinh") or {}, kq.get("phi_tuyen") or {}
         return {"c_statistic": kq["c_statistic"]["auc"], "brier": kq["brier"],
-                **{f"or_{h['bien']}": h["or"] for h in kq["he_so"][1:]}}
+                **{f"or_{h['bien']}": h["or"] for h in kq["he_so"][1:]},
+                **{f"loi_ich_rong_{i}": v for i, v in enumerate(dc.get("mo_hinh") or [], 1)},
+                **{f"can_thiep_tat_ca_{i}": v for i, v in enumerate(dc.get("can_thiep_tat_ca") or [], 1)},
+                **{f"phi_tuyen_chi2_{h['bien']}": h["chi2"] for h in pt.get("tung_yeu_to") or [] if "chi2" in h},
+                **({"phi_tuyen_chi2_chung": pt["chung"]["chi2"]} if "chi2" in (pt.get("chung") or {}) else {})}
     if loai == "gop":
         ra = {"rr_gop": kq["rr_gop_ngau_nhien"], "ci_duoi": kq["ci_95"][0], "ci_tren": kq["ci_95"][1],
               "tau2": kq["tau2"], "i2": kq["i2_pct"],
@@ -2103,7 +2190,30 @@ def _g4_da_khoa(study: str) -> None:
 
 
 # ─────────────────────────────── kịch bản R / SPSS ───────────────────────────────
-def _r_bootstrap(y: str, cv: List[str], B: int, hat: int = HAT_GIONG_BOOT) -> str:
+def _r_loi_ich_rong(y: str, cv: List[str], nguong: Sequence[float], phi_tuyen: Sequence[str]) -> str:
+    """R tính lại lợi ích ròng tại từng ngưỡng và tỷ số hợp lý của phần phi tuyến; cơ sở spline do Hmisc dựng nên phép
+    kiểm chéo bắt được cả lỗi công thức spline."""
+    ra = ("lir <- function(yy, pp, t) mean(pp >= t & yy == 1) - mean(pp >= t & yy == 0) * t / (1 - t)\n"
+          f"nguong <- c({', '.join(repr(float(v)) for v in nguong)})\n") if nguong else ""
+    if nguong:
+        ra += ('for (i in seq_along(nguong)) {\n'
+               f'  ghi(paste0("loi_ich_rong_", i), lir(df[["{y}"]], p, nguong[i]))\n'
+               f'  ghi(paste0("can_thiep_tat_ca_", i), lir(df[["{y}"]], rep(1, nrow(df)), nguong[i])) }}\n')
+    if phi_tuyen:
+        pv = ", ".join(map(repr, PHAN_VI_NUT))
+        ra += (f"them <- list(); kn <- glm.control(epsilon = 1e-14, maxit = 200); X0 <- model.matrix(m)\n"
+               f"for (b in c({', '.join(json.dumps(b) for b in phi_tuyen)})) {{\n"
+               "  x <- as.numeric(scale(df[[b]])); nut <- quantile(x, c(" + pv + "), names = FALSE)\n"
+               "  if (min(diff(nut)) <= 0) next\n"
+               "  them[[b]] <- Hmisc::rcspline.eval(x, knots = nut, inclx = FALSE)\n"
+               f'  ghi(paste0("phi_tuyen_chi2_", b), deviance(m) - glm.fit(cbind(X0, them[[b]]), df[["{y}"]], '
+               "family = binomial(), control = kn)$deviance) }\n"
+               'if (length(them) > 0) ghi("phi_tuyen_chi2_chung", deviance(m) - glm.fit(cbind(X0, '
+               f'do.call(cbind, them)), df[["{y}"]], family = binomial(), control = kn)$deviance)\n')
+    return ra
+
+
+def _r_bootstrap(y: str, cv: List[str], B: int, hat: int = HAT_GIONG_BOOT, nguong: Sequence[float] = ()) -> str:
     """R: CÙNG thuật toán bootstrap lạc quan với Python (lặp tay, glm) + rms::validate làm tham chiếu ngoài cho C và độ
     dốc. Ghi chỉ số hiệu chỉnh + sai số Monte Carlo để đối chiếu."""
     ct = f'{y} ~ {" + ".join(cv)}'
@@ -2112,7 +2222,8 @@ def _r_bootstrap(y: str, cv: List[str], B: int, hat: int = HAT_GIONG_BOOT) -> st
         "auc_mw <- function(yy, xx) { r <- rank(xx); n1 <- sum(yy == 1); n0 <- length(yy) - n1\n"
         "  (sum(r[yy == 1]) - n1 * (n1 + 1) / 2) / (n1 * n0) }\n"
         "chi_so <- function(yy, lp) c(auc_mw(yy, lp), coef(glm(yy ~ lp, family = binomial()))[2],\n"
-        "  coef(glm(yy ~ 1, offset = lp, family = binomial()))[1])\n"
+        "  coef(glm(yy ~ 1, offset = lp, family = binomial()))[1]"
+        + (",\n  sapply(nguong, function(t) lir(yy, plogis(lp), t)))\n" if nguong else ")\n") +
         f"m0 <- glm({ct}, data = df, family = binomial(), control = glm.control(epsilon = 1e-14, maxit = 200))\n"
         f"yy <- df[[\"{y}\"]]; X <- model.matrix(m0)\n"
         "bk <- chi_so(yy, as.vector(X %*% coef(m0)))\n"
@@ -2130,6 +2241,8 @@ def _r_bootstrap(y: str, cv: List[str], B: int, hat: int = HAT_GIONG_BOOT) -> st
         'ghi("c_hieu_chinh", bk[1] - tb[1]); ghi("do_doc_hieu_chinh", bk[2] - tb[2]); '
         'ghi("citl_hieu_chinh", bk[3] - tb[3])\n'
         'ghi("mcse_c", mc[1]); ghi("mcse_do_doc", mc[2]); ghi("mcse_citl", mc[3]); ghi("B_hop_le", nrow(LQ))\n'
+        + ('for (i in seq_along(nguong)) { ghi(paste0("loi_ich_rong_hieu_chinh_", i), bk[3 + i] - tb[3 + i])\n'
+           '  ghi(paste0("mcse_loi_ich_rong_", i), mc[3 + i]) }\n' if nguong else "") +
         "# Tham chiếu ngoài: rms::validate (bootstrap của rms, cùng B) — C hiệu chỉnh = 0,5 + Dxy/2\n"
         f"set.seed({int(hat)}); v <- rms::validate(rms::lrm({ct}, data = df, x = TRUE, y = TRUE), B = {B})\n"
         'ghi("rms_c_hieu_chinh", 0.5 + v["Dxy", "index.corrected"] / 2); '
@@ -2160,6 +2273,17 @@ def so_khop_bootstrap(bt: Dict[str, Any], r: Dict[str, float]) -> Dict[str, Any]
         chi_tiet.append(f"{khoa}: Python {bt[khoa]:.4f} · R {r[khoa]:.4f} · |Δ| {d:.4f} ≤ {tol:.4f}")
         if d > tol:
             lech.append(f"{khoa}: |Δ| {d:.4f} > dung sai Monte Carlo {tol:.4f}")
+    for i, (v, mc) in enumerate(zip(bt.get("loi_ich_rong_hieu_chinh") or [], bt.get("loi_ich_rong_mcse") or []), 1):
+        khoa = f"loi_ich_rong_hieu_chinh_{i}"
+        if khoa not in r or f"mcse_loi_ich_rong_{i}" not in r:
+            lech.append(f"{khoa}: R thiếu")
+            continue
+        # + 1e-9: ngưỡng thấp tới mức mọi người đều dương tính ở mọi mẫu thì hai sai số Monte Carlo đều gần 0
+        tol = z * (mc ** 2 + r[f"mcse_loi_ich_rong_{i}"] ** 2) ** 0.5 + 1e-9
+        d = abs(v - r[khoa])
+        chi_tiet.append(f"{khoa}: Python {v:.5f} · R {r[khoa]:.5f} · |Δ| {d:.5f} ≤ {tol:.5f}")
+        if d > tol:
+            lech.append(f"{khoa}: |Δ| {d:.5f} > dung sai Monte Carlo {tol:.5f}")
     cung_mau = (r.get("B_hop_le") is not None and r.get("B_hop_le") == r.get("rms_B_hop_le") == bt.get("B"))
     for k, kr in (("c", "rms_c_hieu_chinh"), ("do_doc", "rms_do_doc_hieu_chinh")):
         if kr in r and f"{k}_hieu_chinh" in r:
@@ -2358,7 +2482,9 @@ def kich_ban_r(loai: str, ts: Dict[str, Any], csv_p: Path, ra: Path) -> str:
                 f'ghi("brier", mean((df[["{y}"]] - p)^2))\n'
                 + "".join(f'ghi("or_{c}", exp(coef(m)[["{c}"]]))\n' for c in cv)
                 + 'print(summary(m)); print(exp(cbind(OR = coef(m), confint.default(m))))\n'
-                + (_r_bootstrap(y, cv, int(ts["bootstrap"]), hat_giong_cua(ts, HAT_GIONG_BOOT))
+                + _r_loi_ich_rong(y, cv, ts.get("nguong_quyet_dinh") or [], ts.get("kiem_phi_tuyen") or [])
+                + (_r_bootstrap(y, cv, int(ts["bootstrap"]), hat_giong_cua(ts, HAT_GIONG_BOOT),
+                                ts.get("nguong_quyet_dinh") or [])
                    if ts.get("bootstrap") else
                    '# Hiệu chỉnh lạc quan (bootstrap 200 lần, seed cố định) — C hiệu chỉnh = Dxy/2 + 0.5:\n'
                    f'set.seed({hat_giong_cua(ts, HAT_GIONG_BOOT)}); v <- rms::validate(rms::lrm({y} ~ '
@@ -3455,6 +3581,20 @@ def md_ket_qua(study: str, gate: str, loai: str, kq: Dict[str, Any], kc: Optiona
                 dl.append(f"| {nhan} | {so(bt['bieu_kien'][k])} | {so(bt[k + '_hieu_chinh'])} | "
                           f"{so(r.get(k + '_hieu_chinh'))} |")
             dl += ["", f"Đối chiếu Python ↔ R theo sai số Monte Carlo: {bt.get('kiem_cheo_r') or '—'}"]
+        dc = kq.get("duong_cong_quyet_dinh")
+        if dc:
+            hc = (bt or {}).get("loi_ich_rong_hieu_chinh") or [None] * len(dc["nguong"])
+            dl += ["", "Đường cong quyết định — lợi ích ròng tại dải ngưỡng SAP định trước:", "",
+                   "| Ngưỡng | Mô hình | Mô hình, sau hiệu chỉnh lạc quan | Can thiệp tất cả |", "|---|---|---|---|"]
+            dl += [f"| {so(100 * t, 0)}% | {so(a, 4)} | {so(h, 4)} | {so(b, 4)} |"
+                   for t, a, h, b in zip(dc["nguong"], dc["mo_hinh"], hc, dc["can_thiep_tat_ca"])]
+        if kq.get("phi_tuyen"):
+            pt = kq["phi_tuyen"]
+            dl += ["", f"Kiểm quan hệ tuyến tính với logit bằng spline {pt['so_nut']} nút (tỷ số hợp lý):", "",
+                   "| Yếu tố | χ² | df | p |", "|---|---|---|---|"]
+            dl += [f"| {h['bien']} | {so(h['chi2'], 2)} | {h['df']} | {so(h['p'], 4)} |" if "chi2" in h else
+                   f"| {h['bien']} | — | — | {h['ly_do']} |"
+                   for h in [*pt["tung_yeu_to"], *([{"bien": "Mọi yếu tố", **pt["chung"]}] if pt.get("chung") else [])]]
     elif loai == "gop":
         co_dinh = "RR cố định Mantel–Haenszel" if kq.get("cach_gop") == "mantel_haenszel" else "RR cố định"
         dl += [f"- Cách tính: {kq['phuong_phap']}" + (" (SAP định trước)" if kq.get("cach_gop") else ""),
@@ -4600,6 +4740,12 @@ def main(argv: Optional[List[str]] = None) -> int:
                          "vắng ⇒ hết thời gian theo dõi chung của hai nhóm")
     ap.add_argument("--bootstrap", type=int, default=None,
                     help="du_bao: số lần bootstrap hiệu chỉnh lạc quan (SAP §9) — C, độ dốc hiệu chuẩn, CITL")
+    ap.add_argument("--nguong-quyet-dinh", dest="nguong_quyet_dinh", default="",
+                    help="du_bao: dải ngưỡng xác suất của đường cong quyết định (SAP §4 định trước), số trong (0; 1) "
+                         "tăng dần, cách nhau bằng dấu phẩy")
+    ap.add_argument("--kiem-phi-tuyen", dest="kiem_phi_tuyen", default="",
+                    help="du_bao: yếu tố liên tục kiểm quan hệ tuyến tính với logit bằng spline (SAP §5), cách nhau "
+                         "bằng dấu phẩy")
     ap.add_argument("--hat-giong", dest="hat_giong", type=int, default=None,
                     help="du_bao/kinh_te: hạt giống bootstrap — chay_sap_g6 điền hạt giống SAP §10; vắng ⇒ hằng "
                          "mặc định của công cụ (ghi trong kết quả)")
@@ -4610,7 +4756,16 @@ def main(argv: Optional[List[str]] = None) -> int:
                                                              "cot_muc")}
     ts |= {k: getattr(a, k) for k in LOAI_TUY_CHON.get(a.loai, ()) if getattr(a, k, None)
            and k not in ("covariates", "hiep_bien_phan_loai", "moc_cif", "cot_lan_do", "moc_lan_do", "vars",
-                         "cot_tong_quan", "cot_phu")}
+                         "cot_tong_quan", "cot_phu", "nguong_quyet_dinh", "kiem_phi_tuyen")}
+    if a.loai == "du_bao" and a.nguong_quyet_dinh.strip():
+        try:
+            ts["nguong_quyet_dinh"] = [float(x) for x in a.nguong_quyet_dinh.split(",") if x.strip()]
+        except ValueError:
+            print(f"✗ DỪNG: --nguong-quyet-dinh phải là các số cách nhau bằng dấu phẩy ({a.nguong_quyet_dinh!r})\n"
+                  f"{CAN_KIEM}")
+            return 2
+    if a.loai == "du_bao" and a.kiem_phi_tuyen.strip():
+        ts["kiem_phi_tuyen"] = [c.strip() for c in a.kiem_phi_tuyen.split(",") if c.strip()]
     if a.loai == "n_cua_1":
         ts["cot_chu_ky"] = [c.strip() for c in a.cot_chu_ky.split(",") if c.strip()]
     if a.loai == "delphi":

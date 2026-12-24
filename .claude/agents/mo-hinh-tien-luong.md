@@ -33,8 +33,9 @@ library(rms); library(dcurves)
 cal <- calibrate(fit, B=200); plot(cal)
 
 # Decision Curve Analysis
+# thresholds = đúng dải «Dải ngưỡng quyết định (DCA)» của SAP §4
 dca(outcome ~ model_score, data=df,
-    thresholds=seq(0, 0.5, by=0.01)) |> plot()
+    thresholds=nguong_sap) |> plot()
 
 # Bootstrap optimism-corrected AUC
 validate(fit, method="boot", B=200)
@@ -67,7 +68,11 @@ Kết cục cần dự báo (loại + thời điểm) · quần thể đích + b
 6. **Đánh giá hiệu năng — KHÔNG bỏ hiệu chuẩn:**
    - **Phân biệt:** C-statistic/AUC (+ CI).
    - **Hiệu chuẩn:** calibration plot, calibration-in-the-large + slope (đừng chỉ báo cáo AUC).
-   - **Lợi ích lâm sàng:** **decision curve analysis (DCA)**.
+   - **Lợi ích lâm sàng:** **decision curve analysis (DCA)**. SAP §4 phải chốt **dải ngưỡng quyết định** trước khi có dữ liệu
+     («Dải ngưỡng quyết định (DCA): 5–40%, bước 5%» — khoảng xác suất mà người bệnh và bác sĩ còn cân nhắc can thiệp), không
+     chọn dải theo phân bố nguy cơ. Đặc tả G6 khai `nguong_quyet_dinh` đúng dải đó ở phân tích chính và ở lượt có `bootstrap`
+     (lợi ích ròng cũng phải hiệu chỉnh lạc quan); SAP §5 hứa kiểm tuyến tính bằng spline ⇒ khai `kiem_phi_tuyen` (yếu tố liên
+     tục). Thiếu một trong hai ⇒ `chay_sap_g6 kiem` báo LỖI (24/12/2026).
    - **Công bằng/phân nhóm (mọi mô hình, KHÔNG riêng AI/ML — TRIPOD+AI mục 14/23a, xem M10):** báo cáo hiệu năng (phân biệt + hiệu chuẩn) theo các phân nhóm liên quan (vd giới/tuổi/dân tộc/cơ sở y tế) khi có đủ cỡ mẫu; nêu rõ nếu không đủ dữ liệu để chấm theo phân nhóm.
 7. **Kiểm định:** **nội** (bootstrap/k-fold để hiệu chỉnh optimism) + **ngoại** (quần thể độc lập về thời gian/địa điểm); nêu rõ mức đã đạt.
 8. **Trình bày mô hình** để dùng được: phương trình/điểm số/nomogram + cách tính nguy cơ cá thể.

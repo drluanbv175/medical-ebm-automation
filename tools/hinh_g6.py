@@ -180,6 +180,23 @@ def _hinh_rob(study: str, df_day, df, cot_ten: str, kq_f: Dict[str, Any], thu_mu
         ra.append({"loai": "rob", "trang_thai": "LOI", "ly_do": f"{type(e).__name__}: {str(e)[:300]}"})
 
 
+def _loi_ich_rong_hieu_chinh(d: Path, nguong: List[float], bieu_kien: List[float]) -> Optional[List[float]]:
+    """Lợi ích ròng sau hiệu chỉnh lạc quan của ĐÚNG mô hình đang vẽ: tóm tắt G6 có bootstrap, cùng dải ngưỡng và cùng
+    lợi ích ròng biểu kiến ở mọi ngưỡng (bootstrap thường là một độ nhạy riêng của SAP §9). Không có ⇒ None."""
+    import json  # noqa: PLC0415
+
+    for f in sorted(Path(d).glob("G6*_analysis_summary.json")):
+        try:
+            dt = json.loads(f.read_text(encoding="utf-8"))["dac_thu"]
+            hc, dc = dt["bootstrap"]["loi_ich_rong_hieu_chinh"], dt["duong_cong_quyet_dinh"]
+            if dc["nguong"] == nguong and len(hc) == len(nguong) and all(
+                    abs(a - b) < 1e-9 for a, b in zip(dc["mo_hinh"], bieu_kien, strict=True)):
+                return [float(v) for v in hc]
+        except (OSError, ValueError, KeyError, TypeError):
+            continue
+    return None
+
+
 def hinh_cua_phan_tich(study: str, pt: Dict[str, Any], thu_muc: Path, nap: Callable,
                        ngon_ngu: str = "vi", thiet_ke: Optional[str] = None) -> List[Dict]:
     """Sinh mọi hình của MỘT phân tích; trả danh sách {tep, loai, mo_ta} (ném lỗi nếu không vẽ được). `thiet_ke`
@@ -243,10 +260,17 @@ def hinh_cua_phan_tich(study: str, pt: Dict[str, Any], thu_muc: Path, nap: Calla
             CD.ve_hieu_chuan(y, p, _them("hieu-chuan", "Đường hiệu chuẩn"), "", 10, ngon_ngu)
             CD.ve_roc(y, {"Mô hình" if ngon_ngu == "vi" else "Model": p}, _them("roc", "ROC mô hình"),
                       danh_dau_youden=False, ngon_ngu=ngon_ngu)
-            hi = min(0.99, max(0.05, round(float(np.quantile(p, 0.95)), 2)))
-            CD.ve_dca(y, {"Mô hình" if ngon_ngu == "vi" else "Model": p},
-                      [round(0.01 * i, 2) for i in range(1, int(hi * 100) + 1)], _them("dca", "Đường cong quyết định"),
-                      ngon_ngu)
+            # 24/12/2026: dải ngưỡng của SAP §4, không tự chọn theo phân bố nguy cơ (1% tới phân vị 95) như trước; SAP
+            # không định trước đường cong quyết định ⇒ không vẽ. Có bootstrap thì thêm điểm sau hiệu chỉnh lạc quan
+            ng = [float(v) for v in ts.get("nguong_quyet_dinh") or []]
+            if ng:
+                buoc = max(1, round((ng[-1] - ng[0]) * 100))
+                day = sorted({round(ng[0] + (ng[-1] - ng[0]) * i / buoc, 6) for i in range(buoc + 1)} | set(ng))
+                hc = _loi_ich_rong_hieu_chinh(thu_muc.parent, ng, CD.loi_ich_rong(y, p, ng))
+                CD.ve_dca(y, {"Mô hình" if ngon_ngu == "vi" else "Model": p}, day,
+                          _them("dca", "Đường cong quyết định" + (
+                              ", kèm lợi ích ròng sau hiệu chỉnh lạc quan" if hc else "")), ngon_ngu,
+                          diem=(ng, hc) if hc else None)
         elif dac_thu == "gop":
             import bieu_do_gop as GP  # noqa: PLC0415
 

@@ -7876,7 +7876,8 @@ source(here::here("scripts", "00_setup.R"))
 # rms::val.prob(predict(model_full, type="response"), df${outcome})
 
 # 5) DECISION CURVE ANALYSIS (lợi ích lâm sàng ròng theo ngưỡng xác suất):
-# dcurves::dca({outcome} ~ pred, data = df) |> plot()
+# ng <- c(...)  # đúng dải «Dải ngưỡng quyết định (DCA)» của SAP §4 — không chọn dải theo phân bố nguy cơ
+# dcurves::dca({outcome} ~ pred, data = df, thresholds = ng) |> plot()
 
 # 6) KIỂM ĐỊNH NGOẠI (external validation) — BẮT BUỘC theo TRIPOD+AI M7,
 #    KHÔNG được thay thế bằng bootstrap internal validation ở mục 3. Cần một

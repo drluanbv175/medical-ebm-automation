@@ -481,7 +481,8 @@ def ve_hieu_chuan(y, p, dich: Path, ten: str = "", so_nhom: int = 10, ngon_ngu: 
 
 
 def ve_dca(y, ps: Dict[str, Any], nguong: Sequence[float], dich: Path, ngon_ngu: str = "vi",
-           so_loai: int = 0) -> Dict[str, Any]:
+           so_loai: int = 0, diem: Any = None) -> Dict[str, Any]:
+    """Đường cong quyết định; `diem` = (ngưỡng, lợi ích ròng sau hiệu chỉnh lạc quan) vẽ thành điểm rời (24/12/2026)."""
     BC.kiem_ngon_ngu(ngon_ngu)
     plt = BC.plt_chuan()
     d = dca(y, ps, nguong)
@@ -492,6 +493,10 @@ def ve_dca(y, ps: Dict[str, Any], nguong: Sequence[float], dich: Path, ngon_ngu:
             label="Không can thiệp" if ngon_ngu == "vi" else "Treat none")
     for i, (k, nb) in enumerate(d["mo_hinh"].items()):
         ax.plot(nguong, nb, color=MAU[i % len(MAU)], ls=NET[i % len(NET)], lw=1.5, label=k)
+    if diem:
+        ax.plot(diem[0], diem[1], ls="none", marker="o", ms=4.5, mfc="white", mec=MAU[0], mew=1.2,
+                label="Mô hình, sau hiệu chỉnh lạc quan" if ngon_ngu == "vi" else "Model, optimism-corrected")
+        d["sau_hieu_chinh"] = {"nguong": list(diem[0]), "loi_ich_rong": list(diem[1])}
     prev = d["ty_le_hien_mac"]
     ax.set_ylim(-0.05 * max(prev, 0.2), prev * 1.08)
     ax.set_xlim(min(nguong), max(nguong))

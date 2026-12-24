@@ -1116,7 +1116,7 @@ _SO_NHAP_RE = re.compile(r"(?<!\w)(?<!\d[.,])-?(?:\d{1,3}(?:\.\d{3}){2,}(?:,\d+)
 
 def _so_trong_van_ban(text: str) -> list[str]:
     """Các số của văn bản NHÁP, sau khi bỏ ô [CẦN …] (chỉ dẫn, không phải kết quả) và cụm cố định «95% CI»."""
-    than = G7Q.strip_placeholder_blocks(re.sub(r"⟦[%p0-9]⟧", "", text or ""))
+    than = G7Q.strip_placeholder_blocks(re.sub(r"⟦[%pnz0-9]⟧", "", text or ""))
     than = re.sub(r"95\s*%\s*CI", "CI", than)
     return _SO_NHAP_RE.findall(than)
 
@@ -1134,9 +1134,9 @@ def _dang_viet_so_g6(chuoi: str) -> str:
 
 
 #: dấu in đặt NGAY SAU số nguyên văn của G6 (22/12/2026): ⟦%⟧ = tỷ lệ in phần trăm một chữ số lẻ, ⟦p⟧ = như trên nhưng
-#: không kèm «%» (đầu mút thứ nhất của một khoảng), ⟦0⟧…⟦9⟧ = số chữ số lẻ khi in. Số trong bản nháp vẫn là nguyên văn
+#: không kèm «%» (đầu mút thứ nhất của một khoảng), ⟦n⟧ = ngưỡng định trước (phần trăm tròn không in «,0»), ⟦0⟧…⟦9⟧ = số chữ số lẻ khi in. Số trong bản nháp vẫn là nguyên văn
 #: tệp G6 cho tới khi tự kiểm chạy xong; dấu chỉ được đổi ở `hien_so_g6`
-_DAU_IN_RE = re.compile(r"(-?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?)⟦([%pz0-9])⟧")
+_DAU_IN_RE = re.compile(r"(-?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?)⟦([%pnz0-9])⟧")
 
 
 def _in_theo_dau(m: "re.Match[str]") -> str:
@@ -1145,6 +1145,8 @@ def _in_theo_dau(m: "re.Match[str]") -> str:
     x, d = float(m.group(1)), m.group(2)
     if d == "z":  # 24/12/2026: chênh lệch mà 0 là giá trị lý tưởng (hiệu chuẩn chung) in «0,000», không in «< 0,0001»
         return QDSK.viet_so(abs(round(x, 3)) if not round(x, 3) else round(x, 3), 3)
+    if d == "n":
+        return QDSK.viet_so(round(x * 100, 1), 0 if round(x * 100, 6).is_integer() else 1) + "%"
     if d in "%p":
         pt = round(x * 100, 1)
         return ("< 0,1" if not pt and x else QDSK.viet_so(pt, 1)) + ("%" if d == "%" else "")
@@ -1663,7 +1665,64 @@ def _chinh_cua_do_nhay(tt: dict, ts: dict, sap: Optional[dict]) -> Optional[str]
     return _phan_tich_chinh_g6(tt, ts, sap)
 
 
-def _bang_lac_quan_g6(bt: Any) -> list[str]:
+def _nguong_g6(v: Any) -> str:
+    """Ngưỡng xác suất định trước: «10%», «7,5%»."""
+    return f"{_so_g6(v)}⟦n⟧"
+
+
+def _cau_dca_g6(nguong: list, mo_hinh: list, tat_ca: list, dau: str) -> str:
+    """So lợi ích ròng của mô hình với hai cách không cần mô hình (can thiệp cho tất cả, không can thiệp ai) ở từng
+    ngưỡng định trước — nói thẳng ngưỡng nào mô hình KHÔNG hơn (24/12/2026)."""
+    hon = [a > max(b, 0.0) for a, b in zip(mo_hinh, tat_ca)]
+    o_dau = ("ở mọi ngưỡng của dải định trước" if all(hon) else "" if not any(hon) else
+             "ở các ngưỡng " + ", ".join(_nguong_g6(t) for t, h in zip(nguong, hon) if h))
+    khong = [_nguong_g6(t) for t, h in zip(nguong, hon) if not h]
+    if not o_dau:
+        return (f"{dau}không có ngưỡng nào của dải định trước mà mô hình có lợi ích ròng cao hơn cả hai cách can thiệp cho "
+                f"tất cả và không can thiệp ai {NHAN_DOI_CHIEU_G6}  ")
+    return (f"{dau}mô hình có lợi ích ròng cao hơn cả hai cách can thiệp cho tất cả và không can thiệp ai {o_dau}"
+            + (f"; ở {', '.join(khong)} thì không" if khong else "") + f" {NHAN_DOI_CHIEU_G6}  ")
+
+
+def _cot_dca_g6(kq: Any) -> Optional[list]:
+    """[ngưỡng, số người từ ngưỡng trở lên, lợi ích ròng, can thiệp cho tất cả] của tóm tắt G6; thiếu/lệch dài ⇒ None."""
+    dc = kq.get("duong_cong_quyet_dinh") if isinstance(kq, dict) else None
+    cot = [dc.get(k) for k in ("nguong", "so_duong_tinh", "mo_hinh", "can_thiep_tat_ca")] if isinstance(dc, dict) else []
+    if not cot or not all(isinstance(c, list) and c and len(c) == len(cot[0]) and all(map(_la_so, c)) for c in cot):
+        return None
+    return cot
+
+
+def _khoi_du_bao_them_g6(kq: dict) -> list[str]:
+    """Đường cong quyết định (bảng) và phép kiểm quan hệ tuyến tính với logit của mô hình dự báo — 24/12/2026: SAP mẫu
+    hứa cả hai, bản thảo chỉ có hình và không có số nào. Tóm tắt không có khối nào ⇒ không thêm dòng nào."""
+    ra: list[str] = []
+    cot = _cot_dca_g6(kq)
+    if cot:
+        ra += ["", _cau_dca_g6(cot[0], cot[2], cot[3], "Trong mẫu, chưa hiệu chỉnh lạc quan, "), "",
+               "*Lợi ích ròng của mô hình dự báo theo dải ngưỡng xác suất định trước*  ", "",
+               "| Ngưỡng xác suất | Số người từ ngưỡng trở lên | Lợi ích ròng của mô hình | Can thiệp cho tất cả |",
+               "|---|---|---|---|",
+               *[f"| {_nguong_g6(t)} | {_so_g6(n)} | {_le_g6(a)} | {_le_g6(b)} |" for t, n, a, b in zip(*cot)]]
+    pt = kq.get("phi_tuyen") if isinstance(kq.get("phi_tuyen"), dict) else {}
+    chung = pt.get("chung") if isinstance(pt.get("chung"), dict) else {}
+    if _la_so(chung.get("p")):
+        tung = [h for h in pt.get("tung_yeu_to") or [] if isinstance(h, dict)]
+        lech = [f"`{_mot_dong(h.get('bien'), 60)}`" for h in tung if _la_so(h.get("p")) and h["p"] < 0.05]
+        ra += ["", "Quan hệ tuyến tính của các yếu tố dự báo liên tục với logit, kiểm bằng spline bậc ba bị ràng buộc bốn "
+                   f"nút: kiểm chung χ² = {_le_g6(chung.get('chi2'), 2)} (df = {_so_g6(chung.get('df'))}), p = "
+                   f"{_p_g6(chung['p'])}"
+                   + ("; từng yếu tố: " + ", ".join(
+                       f"`{_mot_dong(h.get('bien'), 60)}` p = {_p_g6(h['p'])}" if _la_so(h.get("p")) else
+                       f"`{_mot_dong(h.get('bien'), 60)}` không kiểm được" for h in tung) if len(tung) > 1 else "")
+                   + f" {NHAN_DOI_CHIEU_G6}  "]
+        if chung["p"] < 0.05:
+            ra.append("Giả định tuyến tính bị bác bỏ" + (f" ở {', '.join(lech)}" if lech else "")
+                      + "; mô hình định trước vẫn được giữ, không đổi dạng yếu tố dự báo sau khi thấy dữ liệu.  ")
+    return ra
+
+
+def _bang_lac_quan_g6(bt: Any, kq: Any = None) -> list[str]:
     """Bảng hiệu chỉnh lạc quan bằng bootstrap của mô hình dự báo (24/12/2026, TRIPOD+AI 2024 mục 12, 23a): C-statistic,
     độ dốc hiệu chuẩn, hiệu chuẩn chung — biểu kiến, lạc quan trung bình, sau hiệu chỉnh. Thiếu số nào ⇒ rỗng."""
     bt = bt if isinstance(bt, dict) else {}
@@ -1676,7 +1735,18 @@ def _bang_lac_quan_g6(bt: Any) -> list[str]:
     return [f"Khớp lại mô hình trên {_so_g6(bt['B_hop_le'])} mẫu bootstrap {NHAN_DOI_CHIEU_G6}  ", "",
             "| Chỉ số | Biểu kiến | Lạc quan trung bình | Sau hiệu chỉnh |", "|---|---|---|---|",
             *[f"| {ten} | " + " | ".join(_le_g6(x, "z" if ten.startswith("Hiệu chuẩn chung") else 3) for x in so) + " |"
-              for ten, *so in hang]]
+              for ten, *so in hang], *_bang_dca_hieu_chinh_g6(bt, kq)]
+
+
+def _bang_dca_hieu_chinh_g6(bt: dict, kq: Any) -> list[str]:
+    """Lợi ích ròng sau hiệu chỉnh lạc quan ở từng ngưỡng (Vickers 2008); lượt không có dải ngưỡng ⇒ rỗng."""
+    cot, hc = _cot_dca_g6(kq), bt.get("loi_ich_rong_hieu_chinh")
+    if not cot or not isinstance(hc, list) or len(hc) != len(cot[0]) or not all(map(_la_so, hc)):
+        return []
+    return ["", _cau_dca_g6(cot[0], hc, cot[3], "Sau hiệu chỉnh lạc quan, "), "",
+            "| Ngưỡng xác suất | Lợi ích ròng biểu kiến | Sau hiệu chỉnh | Can thiệp cho tất cả |", "|---|---|---|---|",
+            *[f"| {_nguong_g6(t)} | {_le_g6(a)} | {_le_g6(h)} | {_le_g6(b)} |"
+              for t, a, h, b in zip(cot[0], cot[2], hc, cot[3])]]
 
 
 def _cau_do_nhay_co_dinh_g6(tt: dict) -> list[str]:
@@ -1693,7 +1763,8 @@ def _cau_do_nhay_co_dinh_g6(tt: dict) -> list[str]:
 def _trung_phan_tich_chinh_g6(tt: dict, chinh: Any) -> bool:
     """Độ nhạy của một phân tích ĐẶC THÙ có mọi ước lượng trùng lượt chính (không kể khối bootstrap) hay không."""
     def _loi(x: dict) -> dict:
-        return {k: v for k, v in x["dac_thu"].items() if k not in ("bootstrap", "ghi_chu")}
+        return {k: v for k, v in x["dac_thu"].items() if k not in (
+            "bootstrap", "ghi_chu", "duong_cong_quyet_dinh", "phi_tuyen")}
 
     return bool(isinstance(chinh, dict) and tt.get("loai_dac_thu")
                 and tt.get("loai_dac_thu") == chinh.get("loai_dac_thu") and isinstance(tt.get("dac_thu"), dict)
@@ -1715,7 +1786,7 @@ def dung_do_nhay_g6(out_dir: Path, sap: Optional[dict] = None, dinh_tinh: bool =
         # 24/12/2026 (đọc bài dự báo): hai độ nhạy in lại đúng bảng OR của phân tích chính, còn chỉ số sau hiệu chỉnh lạc
         # quan — lý do chạy bootstrap — thì không có ở bảng nào
         if tt.get("loai_dac_thu") != "dinh_tinh" and _trung_phan_tich_chinh_g6(tt, luot_chinh):
-            lac_quan = _bang_lac_quan_g6((tt.get("dac_thu") or {}).get("bootstrap"))
+            lac_quan = _bang_lac_quan_g6((tt.get("dac_thu") or {}).get("bootstrap"), tt.get("dac_thu"))
             don_vi = "nghiên cứu" if tt.get("loai_dac_thu") == "gop" else "người"
             # tiêu chí loại không loại ai thì phép này không kiểm được điều gì: nói vậy, không để người đọc hiểu là «vững»
             return lac_quan or ([f"Không {don_vi} nào bị loại theo tiêu chí của phân tích này, nên ước lượng bằng đúng phân "
@@ -3449,6 +3520,7 @@ def _khoi_dac_thu_g6(loai: Any, kq: Any, nguon: str, chinh: Optional[str] = None
             if isinstance(h, dict) and h.get("bien") != "(hằng số)":
                 ra.append(f"| `{_mot_dong(h.get('bien'), 60)}` | {_so_g6(h.get('or'))} | {_ci_g6(h.get('ci_95'))} | "
                           f"{_p_g6(h.get('p'))} |")
+        ra += _khoi_du_bao_them_g6(kq)
     elif loai == "gop":
         tung = [t for t in kq.get("tung_nghien_cuu") or [] if isinstance(t, dict)]
         # 22/11/2026 (PRISMA 2020 mục 19): số biến cố/số người TỪNG NHÁNH của từng nghiên cứu — chỉ khi G6 ghi đủ cho
@@ -7436,6 +7508,8 @@ def _sap_tom_tat(out_dir: Path, study: str) -> dict:
     cau = SPN.cau_phuong_phap(hd, (kh or {}).get("trang_thai") != "KHONG_CO_PHAN_NHOM",
                               _co_phan_nhom_gop(out_dir)) if hd else ""
     pm = phan_mem_da_chay_g7(out_dir) if hd else ""
+    if hd and (ng := HD.chu_dai_nguong(HD.hua_du_bao(hd)["nguong"])):
+        ra["dai_nguong"] = ng  # 24/12/2026 (TRIPOD+AI mục 12e): dải ngưỡng của đường cong quyết định
     return ra | ({"phan_nhom": cau} if cau else {}) | ({"phan_mem_da_chay": pm} if pm else {})
 
 
@@ -11079,6 +11153,8 @@ def generate_manuscript(
     _cau_da_bien = (f"Mô hình đa biến gồm các biến định trước: {_sap['bien_da_bien']}. "
                     if _sap.get("bien_da_bien") and design_code in ("cohort", "case_control", "cross_sectional", "rct",
                                                                      "prediction", "non_randomized") else "")
+    if design_code == "prediction" and _sap.get("dai_nguong"):
+        _cau_da_bien += f"Lợi ích ròng tính tại các ngưỡng xác suất {_sap['dai_nguong']}, định trước trong SAP. "
     sap_lock_text = (
         f"kế hoạch phân tích thống kê (SAP) đã khoá, ký ngày {g4_lock_date}"
         if g4_lock_date and g4_status == "LOCKED"

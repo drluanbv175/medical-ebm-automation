@@ -284,13 +284,37 @@ def _cox_xu_ly_da_chay(sv: dict) -> Tuple[List[str], str]:
     return sorted(cach), "; ".join(ghi)
 
 
+def _tuyen_tinh_logit(pt: Any) -> List[Dict[str, Any]]:
+    """Quan hệ tuyến tính của yếu tố liên tục với logit ở mô hình dự báo (24/12/2026): phép kiểm chung bằng spline đọc
+    từ tóm tắt G6; bác bỏ ⇒ nêu yếu tố lệch. SAP không hứa phép kiểm ⇒ tóm tắt không có khối ⇒ không thêm dòng nào."""
+    if not isinstance(pt, dict):
+        return []
+    ten = "Quan hệ tuyến tính của yếu tố liên tục với logit (spline bốn nút, tỷ số hợp lý)"
+    tung = [h for h in pt.get("tung_yeu_to") or [] if isinstance(h, dict)]
+    chung = pt.get("chung") if isinstance(pt.get("chung"), dict) else {}
+    p = _p(chung.get("p"))
+    if p is None:
+        return [_kiem("logistic", "tuyen_tinh_logit", ten, "chua_do",
+                      ghi_chu="; ".join(f"{h.get('bien')}: {h['ly_do']}" for h in tung if h.get("ly_do"))
+                      or "tóm tắt không có phép kiểm chung")]
+    gt = f"χ² = {_so(chung.get('chi2'), 3)} (df {chung.get('df')}), p = {_so(p)}"
+    if p >= NGUONG_P:
+        return [_kiem("logistic", "tuyen_tinh_logit", ten, "dat", gt)]
+    lech = [str(h.get("bien")) for h in tung if (_p(h.get("p")) or 1.0) < NGUONG_P]
+    return [_kiem("logistic", "tuyen_tinh_logit", ten, "vi_pham", gt, None, None,
+                  (f"lệch ở {', '.join(lech)}; " if lech else "") + "mô hình đã định trước giữ nguyên dạng tuyến tính, "
+                  "đổi dạng yếu tố dự báo phải qua sửa đổi SAP")]
+
+
 def _dac_thu(loai: str, dt: dict, tom: dict) -> List[Dict[str, Any]]:
     if loai == "du_bao":
         epv = _p(dt.get("epv"))
         ten = "Số biến cố trên yếu tố dự báo (EPV ≥ 10, Peduzzi 1996)"
         if epv is None:
-            return [_kiem("logistic", "epv", ten, "chua_do", ghi_chu="tóm tắt dự báo không ghi EPV")]
-        return [_kiem("logistic", "epv", ten, "dat" if epv >= NGUONG_EPV else "vi_pham", _so(epv, 2))]
+            ra = [_kiem("logistic", "epv", ten, "chua_do", ghi_chu="tóm tắt dự báo không ghi EPV")]
+        else:
+            ra = [_kiem("logistic", "epv", ten, "dat" if epv >= NGUONG_EPV else "vi_pham", _so(epv, 2))]
+        return ra + _tuyen_tinh_logit(dt.get("phi_tuyen"))
     if loai == "gop":
         co_dinh = (tom.get("dac_ta_phan_tich") or {}).get("mo_hinh") == "co_dinh"
         q, df = _p(dt.get("q")), dt.get("df")

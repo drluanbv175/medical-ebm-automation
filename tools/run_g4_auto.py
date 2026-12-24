@@ -202,6 +202,12 @@ def _phuong_phap_du_bao(khung):
             "định (DCA)")
 
 
+#: dòng §4 của mô hình dự báo (24/12/2026): dải ngưỡng là lựa chọn LÂM SÀNG, chốt trước dữ liệu; `chay_sap_g6.kiem` so
+#: đúng dải này với đặc tả, nên bộ máy không tự chọn dải sau khi thấy phân bố nguy cơ
+DONG_DAI_NGUONG = ("- **Dải ngưỡng quyết định (DCA):** [CẦN CHỐT — khoảng xác suất mà người bệnh và bác sĩ còn cân nhắc can "
+                   "thiệp, kèm bước; ví dụ «5–40%, bước 5%»]  ")
+
+
 def _phan_tram(ty_le, mac_dinh="[CẦN từ G3]"):
     """0.8 ⇒ «80%» (làm tròn — int(0.29 * 100) của bản cũ ra 28)."""
     try:
@@ -741,6 +747,8 @@ def generate(study, topic, design_code, design_primary, reporting_std,
 
     # ── §4: phân tích chính; RCT có estimand + quần thể phân tích CHÍNH ──
     dong_muc4 = [f"- **Phương pháp:** {main_method}  "]
+    if design_code == "prediction" and "đường cong quyết định" in main_method:
+        dong_muc4.append(DONG_DAI_NGUONG)
     if pls_sem:  # 23/11/2026: đề tài PLS-SEM — khối mô hình máy đọc được thay dòng phương pháp chung theo thiết kế
         dong_muc4 = PLS.dong_sap(pls_sem)
     if design_code == "rct":

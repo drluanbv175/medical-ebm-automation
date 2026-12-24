@@ -139,7 +139,11 @@ Bốn giới hạn: giá trị p tính từ bảng nhỏ vẫn được giữ; p
 - **Mô hình hỗn hợp:** GENLINMIXED của SPSS dùng giả khả dĩ, khác `ordinal::clmm` (Laplace) của R.
   - Khi ít ca hoặc ít cụm, khác biệt có thể vượt ngưỡng «lệch nhỏ». Ví dụ đo được: 403 ca, 20 cụm, OR 0,838 so với 0,824.
   - Ngưỡng giữ nguyên; thống kê viên đọc dòng này.
-- **Chưa có công cụ** cho: spline RCS, partial PO, phân tích giới hạn người bỏ về, bảng chéo G × A. Các mục này khai `chua_tu_dong` trong đặc tả.
+- **Mô hình dự báo logistic** (24/12/2026): `nguong_quyet_dinh` nhận danh sách xác suất trong (0; 1), tăng ngặt, đúng dải «Dải ngưỡng quyết định (DCA)» của SAP §4.
+  - Kết quả là bảng lợi ích ròng của mô hình và của cách can thiệp cho tất cả; cùng lượt `bootstrap` thì có thêm lợi ích ròng sau hiệu chỉnh lạc quan.
+  - `kiem_phi_tuyen` nhận tên các yếu tố dự báo liên tục và kiểm quan hệ tuyến tính với logit bằng spline bốn nút. Phép này chỉ báo, không đổi mô hình.
+  - SAP hứa mà đặc tả thiếu, hoặc đặc tả khai mà SAP không hứa, đều là LỖI.
+- **Chưa có công cụ** cho: spline RCS ngoài mô hình dự báo, partial PO, phân tích giới hạn người bỏ về, bảng chéo G × A. Các mục này khai `chua_tu_dong` trong đặc tả.
 - **Bệnh–chứng ghép cặp cá thể (`bo_ghep`):** bộ ghép có hơn một ca thì SPSS COXREG dùng Breslow, khác hợp lý chính xác của Python/R; dòng đối chiếu SPSS ghi rõ lý do. Firth có điều kiện liệt kê mọi tập con của bộ ghép nhiều ca; bộ quá lớn (hơn 20.000 tập con) thì engine báo lỗi.
 
 Cần bác sĩ kiểm chứng.

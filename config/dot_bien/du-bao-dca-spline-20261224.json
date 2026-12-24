@@ -1,0 +1,101 @@
+{
+  "ghi_chu": "24/12/2026 — mô hình dự báo: đường cong quyết định theo dải ngưỡng SAP định trước, lợi ích ròng hiệu chỉnh lạc quan, kiểm quan hệ tuyến tính với logit bằng spline.",
+  "dot_bien": [
+    {
+      "ma": "DCA-HIEU-CHINH",
+      "chot": "[Dự báo 24/12] lợi ích ròng trừ phần lạc quan",
+      "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+      "cu": "\"loi_ich_rong_hieu_chinh\": [float(a - b) for a, b in",
+      "moi": "\"loi_ich_rong_hieu_chinh\": [float(a) for a, b in",
+      "test": "tests/test_du_bao_duong_cong_quyet_dinh_20261224.py::test_loi_ich_rong_hieu_chinh_thap_hon_khi_mo_hinh_qua_khop"
+    },
+    {
+      "ma": "DCA-SPLINE-CHUAN-HOA",
+      "chot": "[Dự báo 24/12] cột spline chuẩn hoá theo khoảng cách hai nút ngoài như Hmisc",
+      "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+      "cu": "/ (cuoi - t[0]) ** 2 for a in t[:-2]",
+      "moi": "/ (cuoi - t[0]) for a in t[:-2]",
+      "test": "tests/test_du_bao_duong_cong_quyet_dinh_20261224.py::test_co_so_spline_thang_o_hai_duoi_va_theo_chuan_hoa_hmisc"
+    },
+    {
+      "ma": "DCA-SPLINE-DUOI-THANG",
+      "chot": "[Dự báo 24/12] spline thẳng ở hai đuôi",
+      "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+      "cu": "+ khoi(cuoi) * (t[-2] - a) / kc)",
+      "moi": "+ 0 * khoi(cuoi) * (t[-2] - a) / kc)",
+      "test": "tests/test_du_bao_duong_cong_quyet_dinh_20261224.py::test_co_so_spline_thang_o_hai_duoi_va_theo_chuan_hoa_hmisc"
+    },
+    {
+      "ma": "DCA-SPLINE-BIEN-LA",
+      "chot": "[Dự báo 24/12] kiểm spline cho biến ngoài mô hình bị từ chối",
+      "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+      "cu": "        la = [b for b in phi_tuyen if b not in covariates]\n",
+      "moi": "        la = []\n",
+      "test": "tests/test_du_bao_duong_cong_quyet_dinh_20261224.py::test_yeu_to_it_gia_tri_ghi_ly_do_va_bien_la_bi_tu_choi"
+    },
+    {
+      "ma": "DCA-HUA-KHONG-DAI",
+      "chot": "[Dự báo 24/12] SAP hứa đường cong quyết định mà không nêu dải ngưỡng thì báo",
+      "tep": "tools/chay_sap_g6.py",
+      "cu": "    if hua[\"dca\"] and hua[\"nguong\"] is None:\n",
+      "moi": "    if False:\n",
+      "test": "tests/test_du_bao_duong_cong_quyet_dinh_20261224.py::test_dai_nguong_khac_sap_hoac_sap_khong_neu_dai_thi_loi"
+    },
+    {
+      "ma": "DCA-DAI-KHAC-SAP",
+      "chot": "[Dự báo 24/12] dải ngưỡng khác SAP thì báo",
+      "tep": "tools/chay_sap_g6.py",
+      "cu": "        elif co and hua[\"nguong\"] and [round(float(x), 6) for x in co] != hua[\"nguong\"]:\n",
+      "moi": "        elif False:\n",
+      "test": "tests/test_du_bao_duong_cong_quyet_dinh_20261224.py::test_dai_nguong_khac_sap_hoac_sap_khong_neu_dai_thi_loi"
+    },
+    {
+      "ma": "DCA-DAC-TA-THIEU",
+      "chot": "[Dự báo 24/12] SAP hứa mà đặc tả thiếu thì báo",
+      "tep": "tools/chay_sap_g6.py",
+      "cu": "        elif not co and hua[\"dca\"] and ((pt, ts) in chinh or ts.get(\"bootstrap\")):\n",
+      "moi": "        elif False:\n",
+      "test": "tests/test_du_bao_duong_cong_quyet_dinh_20261224.py::test_sap_hua_ma_dac_ta_thieu_thi_loi"
+    },
+    {
+      "ma": "DCA-DAC-TA-THEM",
+      "chot": "[Dự báo 24/12] đặc tả thêm đường cong quyết định SAP không hứa thì báo",
+      "tep": "tools/chay_sap_g6.py",
+      "cu": "        if co and not hua[\"dca\"]:\n",
+      "moi": "        if False:\n",
+      "test": "tests/test_du_bao_duong_cong_quyet_dinh_20261224.py::test_dac_ta_them_phan_tich_sap_khong_hua_thi_loi"
+    },
+    {
+      "ma": "DCA-SPLINE-THIEU",
+      "chot": "[Dự báo 24/12] SAP hứa kiểm spline mà đặc tả thiếu thì báo",
+      "tep": "tools/chay_sap_g6.py",
+      "cu": "    if hua[\"spline\"] and chinh and not any(",
+      "moi": "    if False and not any(",
+      "test": "tests/test_du_bao_duong_cong_quyet_dinh_20261224.py::test_sap_hua_ma_dac_ta_thieu_thi_loi"
+    },
+    {
+      "ma": "DCA-NGUONG-TANG",
+      "chot": "[Dự báo 24/12] dải ngưỡng phải tăng ngặt",
+      "tep": "tools/chay_sap_g6.py",
+      "cu": "                or any(b <= a for a, b in zip(v, v[1:])):\n",
+      "moi": "                or False:\n",
+      "test": "tests/test_du_bao_duong_cong_quyet_dinh_20261224.py::test_kieu_cua_nguong_quyet_dinh"
+    },
+    {
+      "ma": "DCA-O-CHO",
+      "chot": "[Dự báo 24/12] ô «[…]» chưa điền không phải lời hứa",
+      "tep": "tools/hop_dong_sap.py",
+      "cu": "    cau = [re.sub(r\"\\[[^\\]]*\\]\", \" \", bo_dau_d(x)) for so in (4, 5, 9)",
+      "moi": "    cau = [bo_dau_d(x) for so in (4, 5, 9)",
+      "test": "tests/test_du_bao_duong_cong_quyet_dinh_20261224.py::test_o_cho_khong_phai_loi_hua"
+    },
+    {
+      "ma": "DCA-GIA-DINH",
+      "chot": "[Dự báo 24/12] quan hệ không tuyến tính đi vào phần giả định",
+      "tep": "tools/gia_dinh_mo_hinh.py",
+      "cu": "        return ra + _tuyen_tinh_logit(dt.get(\"phi_tuyen\"))\n",
+      "moi": "        return ra\n",
+      "test": "tests/test_du_bao_duong_cong_quyet_dinh_20261224.py::test_gia_dinh_tuyen_tinh_voi_logit"
+    }
+  ]
+}

@@ -1571,12 +1571,16 @@ def sap_g6_tron_vong() -> Dict[str, Dict[str, Any]]:
         "mo_hinh_du_bao": {"tra_loi_G4": _tra_loi_sap(
             "Không áp dụng — nghiên cứu quan sát", "yếu tố dự báo chọn theo y văn trước khi xem dữ liệu, không chọn "
             "theo p", "Dạng tuyến tính kiểm bằng spline; hiệu chuẩn bằng biểu đồ", nhom_gioi,
-            "Bootstrap 500 lần để hiệu chỉnh lạc quan"),
+            "Bootstrap 500 lần để hiệu chỉnh lạc quan") + [(r"dai nguong quyet dinh", "10–50%, bước 10%")],
             "g6": [{"id": "MT1_chinh", "vai": "chinh", "sap_muc": "§4", "sap_neo": "<§4>",
                     "mo_ta": "Mô hình logistic dự báo nhập viện 12 tháng: OR, C-statistic, Brier",
                     "tham_so": {"loai_dac_thu": "du_bao", "outcome": "nhap_vien_12t",
-                                "covariates": ["tuoi", "lvef", "ntprobnp", "egfr"]}},
-                   *_nhom_gioi(1, 0), _CC_DAC_THU,
+                                "covariates": ["tuoi", "lvef", "ntprobnp", "egfr"],
+                                # 24/12/2026: đúng dải ngưỡng SAP §4 và phép kiểm spline SAP §5 đã hứa
+                                "nguong_quyet_dinh": [0.1, 0.2, 0.3, 0.4, 0.5],
+                                "kiem_phi_tuyen": ["tuoi", "lvef", "ntprobnp", "egfr"]}},
+                   *[{**x, "tham_so": {**x["tham_so"], "nguong_quyet_dinh": None, "kiem_phi_tuyen": None}}
+                     for x in _nhom_gioi(1, 0)], _CC_DAC_THU,
                    _sd_khong_ap_dung("mô hình dự báo — định nghĩa thay thế chưa khai cụ thể"),
                    {"id": "DN_bootstrap", "vai": "do_nhay", "sap_muc": "§9",
                     "sap_neo": "Bootstrap 500 lần để hiệu chỉnh lạc quan",
@@ -1584,7 +1588,7 @@ def sap_g6_tron_vong() -> Dict[str, Dict[str, Any]]:
                     # 22/11/2026 (việc B): chạy THẬT — kế thừa mô hình chính (cùng quần thể, cùng yếu tố dự báo) +
                     # bootstrap 500 lần; Python + R cùng thuật toán + rms::validate, đối chiếu theo sai số Monte Carlo
                     # (trước: «chưa tự động», chỉ có C-statistic trong mẫu)
-                    "ke_thua": True, "tham_so": {"bootstrap": 500}}]},
+                    "ke_thua": True, "tham_so": {"bootstrap": 500, "kiem_phi_tuyen": None}}]},
         "tong_quan_gop": {"tra_loi_G4": [
             # 16/11/2026: SAP tổng quan–gộp có khung riêng (§5 tổng hợp, §6 thiếu cấp nghiên cứu, §10 metafor)
             (r"thuoc do hieu ung", "RR (nguy cơ tương đối) — kết cục nhị phân nhập viện vì suy tim"),
