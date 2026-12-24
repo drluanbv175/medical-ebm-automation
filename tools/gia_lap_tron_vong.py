@@ -4037,6 +4037,9 @@ class TronVong:
             dat_ni = rd["ci"][0] > -float(bien)
             gt["ni_ket_luan"] = ("cận dưới KTC 95% nằm trên biên — đạt tiêu chí không kém hơn" if dat_ni
                                  else "cận dưới KTC 95% chạm hoặc dưới biên — CHƯA chứng minh được không kém hơn")
+            gt["ni_ham_y"] = ("tái khám qua điện thoại có thể thay một phần tái khám trực tiếp cho người tăng huyết áp "
+                              "ổn định, khi phân tích theo đề cương cũng đạt tiêu chí không kém hơn" if dat_ni else
+                              "chưa đủ căn cứ để thay tái khám trực tiếp bằng tái khám qua điện thoại")
         ic = tom.get("icc_cluster") or {}
         if ic.get("icc") is not None:
             gt.update({"icc": self._so_vn(float(ic["icc"]), 3),

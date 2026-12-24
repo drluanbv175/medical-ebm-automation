@@ -1,0 +1,109 @@
+{
+  "ghi_chu": "Đọc bản sạch bài không kém hơn như phản biện (24/12/2026)",
+  "dot_bien": [
+    {
+      "ma": "KKH-BIEN-KET-CUC-PHU",
+      "chot": "kết luận theo biên của kết cục chính không in dưới kết cục phụ, tác hại",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "        tt = {k: v for k, v in tt.items() if k != \"hypothesis_interpretation\"}\n        khoi = (khoi_fn_dt(",
+      "moi": "        khoi = (khoi_fn_dt(",
+      "test": "tests/test_doc_bai_khong_kem_20261224.py::test_ket_luan_theo_bien_khong_in_duoi_ket_cuc_khac"
+    },
+    {
+      "ma": "KKH-CO-MAU",
+      "chot": "câu cỡ mẫu không kém hơn không mang tên tham số lệnh",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "    s = _CONG_THUC_NI_RE.sub(_cong_thuc_ni, s)\n",
+      "moi": "    s = str(s)\n",
+      "test": "tests/test_doc_bai_khong_kem_20261224.py::test_cau_co_mau_khong_kem_la_cau_van"
+    },
+    {
+      "ma": "KKH-CHIEU",
+      "chot": "chiều kết cục của câu cỡ mẫu theo đúng khai báo",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "tỷ lệ {'cao' if m[4] == 'higher' else 'thấp'} hơn là tốt hơn",
+      "moi": "tỷ lệ {'cao' if m[4] else 'thấp'} hơn là tốt hơn",
+      "test": "tests/test_doc_bai_khong_kem_20261224.py::test_cau_co_mau_khong_kem_la_cau_van"
+    },
+    {
+      "ma": "KKH-LOAI-HIEU-UNG",
+      "chot": "loại hiệu ứng không kém hơn có tên tiếng Việt",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "if str(effect_type).upper() in (\"NI_PROPORTION\", \"P_TEST\"):",
+      "moi": "if str(effect_type).upper() in (\"P_TEST\",):",
+      "test": "tests/test_doc_bai_khong_kem_20261224.py::test_loai_hieu_ung_khong_kem_co_ten_tieng_viet"
+    },
+    {
+      "ma": "KKH-TOM-TAT-TAC-HAI",
+      "chot": "Tóm tắt thử nghiệm có dòng tác hại theo nhóm",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "*(dong_tac_hai_tom_tat_g7((kq6 or {}).get(\"ton_hai\")) if design_code == \"rct\" else []),",
+      "moi": "*([]),",
+      "test": "tests/test_doc_bai_khong_kem_20261224.py::test_dong_tac_hai_chi_o_tom_tat_thu_nghiem"
+    },
+    {
+      "ma": "KKH-TAC-HAI-DU",
+      "chot": "mọi biến cố có số đều vào dòng tác hại",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "            ra.append(f\"{ten} — {_ha_chu_dau(m[1])}\")\n            ten = \"\"\n",
+      "moi": "            ra = ra or [f\"{ten} — {_ha_chu_dau(m[1])}\"]\n            ten = \"\"\n",
+      "test": "tests/test_doc_bai_khong_kem_20261224.py::test_tom_tat_co_dong_tac_hai_theo_nhom"
+    },
+    {
+      "ma": "KKH-KET-CUC-PHU-NGUONG",
+      "chot": "chỉ nêu kết cục phụ có p dưới 0,05",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "or not (isinstance(p, (int, float)) and p < 0.05)):",
+      "moi": "or not (isinstance(p, (int, float)) and p < 1.05)):",
+      "test": "tests/test_doc_bai_khong_kem_20261224.py::test_ban_luan_khong_them_cau_khi_khong_dung_dieu_kien"
+    },
+    {
+      "ma": "KKH-KET-CUC-PHU-DA-NHAC",
+      "chot": "lời bàn đã nhắc kết cục phụ thì không thêm câu",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "if (not ten or ten.casefold() in da or v is None",
+      "moi": "if (not ten or v is None",
+      "test": "tests/test_doc_bai_khong_kem_20261224.py::test_ban_luan_khong_them_cau_khi_khong_dung_dieu_kien"
+    },
+    {
+      "ma": "KKH-CHIEU-NHOM",
+      "chot": "chiều so sánh của kết cục phụ theo mã trong tên hệ số",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "muc = next((k for k in ma if str(bien or \"\").endswith(f\"_{k}\")), ma[1])",
+      "moi": "muc = ma[1]",
+      "test": "tests/test_doc_bai_khong_kem_20261224.py::test_chieu_so_sanh_chi_ghi_khi_doc_duoc_ma_nhom"
+    },
+    {
+      "ma": "KKH-THEO-DE-CUONG",
+      "chot": "bài không kém hơn giữ số theo đề cương ở phần chính của Kết quả",
+      "tep": "tools/ban_nop_g7.py",
+      "cu": "chinh += _khoi_theo_de_cuong(k, khung_bien.get(\"margin\")) if khung_bien else []",
+      "moi": "chinh += []",
+      "test": "tests/test_doc_bai_khong_kem_20261224.py::test_bai_khong_kem_giu_so_theo_de_cuong_o_phan_chinh"
+    },
+    {
+      "ma": "KKH-BAN-SACH-BIEN",
+      "chot": "bản sạch đọc khung theo biên từ tóm tắt G6",
+      "tep": "tools/ban_nop_g7.py",
+      "cu": "hi = tom.get(\"hypothesis_interpretation\") if isinstance(tom, dict) else None",
+      "moi": "hi = None",
+      "test": "tests/test_doc_bai_khong_kem_20261224.py::test_ban_sach_doc_bien_tu_tom_tat_g6"
+    },
+    {
+      "ma": "KKH-TEN-LAP",
+      "chot": "tên nhóm không lặp trong ngoặc",
+      "tep": "tools/ban_nop_g7.py",
+      "cu": "(re.compile(r\"\\b([^\\W\\d][^()|\\n]{2,80}?) \\(\\1\\)\", re.IGNORECASE), r\"\\1\"),\n",
+      "moi": "(re.compile(r\"\\b([^\\W\\d][^()|\\n]{2,80}?) \\(\\1\\)\\1\", re.IGNORECASE), r\"\\1\"),\n",
+      "test": "tests/test_doc_bai_khong_kem_20261224.py::test_ten_nhom_khong_lap_trong_ngoac"
+    },
+    {
+      "ma": "KKH-CHU-HOA",
+      "chot": "chữ hoa nhấn mạnh được hạ cả trong ô bảng",
+      "tep": "tools/ban_nop_g7.py",
+      "cu": "    moi = _HOA_NHAN_MANH.sub(_ha_nhan_manh, G7.ha_chu_nhan_manh_g7(moi))",
+      "moi": "    moi = str(moi)",
+      "test": "tests/test_doc_bai_khong_kem_20261224.py::test_ban_sach_doc_bien_tu_tom_tat_g6"
+    }
+  ]
+}

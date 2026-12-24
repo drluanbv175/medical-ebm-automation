@@ -67,6 +67,9 @@ def kich_ban_kho() -> Dict[str, Dict[str, Any]]:  # noqa: PLR0915 — dữ liệ
     bs["ma_tran"] = _thay_ma_tran(bs["ma_tran"], "nhom", (
         "1", "nhóm tái khám qua điện thoại", "phoi_nhiem", "nhom", "nhi_phan", "R1", "danh sách ngẫu nhiên",
         "SAP §4 nhóm so sánh"))
+    # 24/12/2026: tái khám qua điện thoại không gửi tin nhắn — nhãn biến cố, tiêu chí chọn, tiêu chí ngừng riêng
+    bs["bo_bien"] = [(d[0], d[1], "Có biến cố bất lợi trong 6 tháng (biến cố do trì hoãn khám trực tiếp hoặc cơn tăng "
+                      "huyết áp)", *d[3:]) if d[0] == "bien_co_bat_loi" else d for d in bs["bo_bien"]]
     g0, g1, g3 = ni["pi"]["G0"], ni["pi"]["G1"], ni["pi"]["G3"]
     g0.update({"intervention": "Tái khám định kỳ qua điện thoại (gọi video/thoại) mỗi tháng trong 6 tháng",
                "comparison": "Tái khám trực tiếp tại phòng khám mỗi tháng",
@@ -85,6 +88,12 @@ def kich_ban_kho() -> Dict[str, Dict[str, Any]]:  # noqa: PLR0915 — dữ liệ
                "intervention_or_exposure": "Tái khám định kỳ qua điện thoại mỗi tháng trong 6 tháng",
                "comparator": "Tái khám trực tiếp tại phòng khám mỗi tháng",
                "intervention_dose_adherence": "6 lần tái khám qua điện thoại; tuân thủ = số lần gọi thành công",
+               "inclusion_criteria": ["Tuổi ≥ 18", "Chẩn đoán tăng huyết áp, đang dùng ≥ 1 thuốc hạ áp",
+                                      "Có điện thoại di động gọi được mỗi tháng"],
+               "exclusion_criteria": ["Không nghe hoặc nói được qua điện thoại", "Đang mang thai (theo khai báo của "
+                                      "người bệnh)", "Dự kiến chuyển nơi điều trị trong 6 tháng"],
+               "stopping_rescue_rules": ("Chuyển sang tái khám trực tiếp khi người tham gia yêu cầu hoặc có triệu "
+                                         "chứng cần khám; huyết áp ≥ 180/110 mmHg chuyển bác sĩ xử trí ngay"),
                "evidence_summary": vi("TEXT4BP (PMID 35342691) báo tỷ lệ đạt đích HA 48–70% sau 3 tháng ở nhóm can "
                                       "thiệp nhắn tin; chưa có thử nghiệm không kém hơn về tái khám qua điện thoại"),
                # 23/11/2026: bối cảnh riêng của can thiệp tái khám từ xa — không thừa hưởng câu «quên uống thuốc» của
@@ -5818,14 +5827,13 @@ def _ho_so_bien_the(kb, rct, coh, _ky_g2, _nhom_gioi, _sd_khong_ap_dung, _tra_lo
                   "nhóm chứng sau 3 tháng; số liệu đó dùng để giả định tỷ lệ kiểm soát khoảng 60% khi tính cỡ mẫu. "
                   "Can thiệp và thiết kế khác (vượt trội, nhắn tin) nên chỉ đối chiếu mức tỷ lệ nền; tác giả chưa đọc "
                   "toàn văn bài này."),
-        "muc_4": ("Điểm mạnh: ngẫu nhiên hoá, biên định trước trong SAP, cỡ mẫu {n} người, kiểm chéo SPSS–R khớp. Hạn "
+        "muc_4": ("Điểm mạnh: ngẫu nhiên hoá, biên định trước trong SAP, cỡ mẫu {n} người. Hạn "
                   "chế: phân tích theo đề cương chỉ gồm người tuân thủ (≥ 80% số lần can thiệp theo nhánh) nên có "
                   "thể có sai lệch chọn sau ngẫu nhiên hoá và phải đọc cùng ITT; không làm mù người tham gia; độ chính "
                   "xác có hạn — KTC 95% của hiệu số trải từ {hieu_so_duoi_pt} đến {hieu_so_tren_pt} điểm %; một cơ "
                   "sở, nên kết quả chỉ khái quát cho người tăng huyết áp ổn định khám tại cơ sở tương tự."),
-        "muc_5": ("Hàm ý cho thực hành: nếu kết luận vững ở cả ITT và per-protocol, tái khám qua điện thoại có thể "
-                  "thay một phần tái khám trực tiếp cho người tăng huyết áp ổn định. Hướng tiếp: đo tuân thủ đề cương, "
-                  "đánh giá chi phí và sự hài lòng."),
+        "muc_5": ("Hàm ý cho thực hành: {ni_ham_y}. Hướng tiếp: đo tuân thủ đề cương, đánh giá chi phí và sự hài "
+                  "lòng."),
     }
     tl = dict(hs["tra_loi_G7"])
     tl.update({r"khong dien truoc khi phan tich": ("Trong {n} người được phân tích, hiệu số tỷ lệ kiểm soát huyết "
@@ -5839,6 +5847,9 @@ def _ho_so_bien_the(kb, rct, coh, _ky_g2, _nhom_gioi, _sd_khong_ap_dung, _tra_lo
                r"phan tich so sanh khi co ket qua": ("Đối chiếu tỷ lệ nền với TEXT4BP (PMID 35342691); tác giả "
                                                      "chưa đọc toàn văn bài này"),
                r"mesh terms": "Hypertension; Telemedicine; Equivalence Trial; Blood Pressure",
+               # 24/12/2026: cơ chế của tái khám qua điện thoại, không phải «tin nhắn giảm quên liều» của RCT gốc
+               r"giai thich sinh hoc": ("Cơ chế giả định là hai hình thức tái khám cùng cho phép chỉnh thuốc và nhắc "
+                                        "tuân thủ mỗi tháng; nghiên cứu này không đo riêng từng thành phần"),
                # 23/11/2026: ô §3 «ai thực hiện can thiệp» — can thiệp của kịch bản này là TÁI KHÁM QUA ĐIỆN THOẠI
                r"ai thuc hien can thiep": ("Hai điều dưỡng phòng khám được tập huấn gọi tái khám hằng tháng theo "
                                            "kịch bản chuẩn; chủ nhiệm rà phiếu ghi cuộc gọi của ngẫu nhiên 10% số lần "
@@ -5867,6 +5878,11 @@ def _ho_so_bien_the(kb, rct, coh, _ky_g2, _nhom_gioi, _sd_khong_ap_dung, _tra_lo
                     "có không kém hơn tái khám trực tiếp về kiểm soát huyết áp 6 tháng. Phương pháp: RCT không kém "
                     "hơn, biên hiệu số tỷ lệ −10 điểm %."),
         "comparator_rationale": "Tái khám trực tiếp là chuẩn chăm sóc hiện tại — so sánh không kém hơn (SPIRIT 9b)",
+        "blinding_how": ("Tách riêng người gọi tái khám và người đo huyết áp; phiếu đo không ghi nhánh; thống kê viên "
+                         "nhận dữ liệu với mã nhánh che (A/B) đến khi khoá phân tích; tái khám qua điện thoại và trực "
+                         "tiếp không thể làm giống nhau nên người tham gia biết nhánh (SPIRIT 24b)"),
+        "ppi_plan": ("Hai người bệnh tăng huyết áp góp ý kịch bản và giờ gọi tái khám trước khi tuyển; kết quả gửi "
+                     "người tham gia bằng tờ tóm tắt (SPIRIT 11)"),
         "literature_review": "TEXT4BP (PMID 35342691) cho tỷ lệ đạt đích HA nền; chưa có thử nghiệm không kém hơn "
                              "tương tự tại Việt Nam"})
     kb["rct_khong_kem"]["ho_so_tron_vong"] = hs

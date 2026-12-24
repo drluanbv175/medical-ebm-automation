@@ -63,7 +63,7 @@ NHAN_TOM_TAT = {
     "Numbers analysed": "Số người được phân tích", "Economic evaluation": "Đánh giá kinh tế",
     "Numbers randomised and analysed": "Số người được phân bổ và được phân tích",
     "Budget impact": "Tác động ngân sách", "Phenomenon of interest": "Hiện tượng nghiên cứu",
-    "Index test": "Xét nghiệm đánh giá", "Predictors": "Yếu tố dự báo",
+    "Index test": "Xét nghiệm đánh giá", "Predictors": "Yếu tố dự báo", "Harms": "Tác hại",
 }
 #: tổng quan đếm nguồn hoặc nghiên cứu, không đếm người tham gia (PRISMA 2020 mục 16; PRISMA-ScR mục 14)
 _TONG_QUAN = (
@@ -277,6 +277,8 @@ _THUAT_NGU = (
     (re.compile(r"(?<=chỉ thay biến) \(khai ở bộ biến số, trước khi xem dữ liệu\)"), ", định trước khi xem dữ liệu"),
     # 24/12/2026 (bài bậc thang, bắt chéo): «chỉ người có «Tuân thủ đề cương (≥ 80%…)» = 1» là câu điều kiện lọc của máy
     (re.compile(r"\b([Cc]hỉ người có) «?[Tt](uân thủ[^«»;|=\n]{0,400}?)»? = 1\b"), r"\1 t\2"),
+    # 24/12/2026 (bài không kém hơn): «Nhóm 1 (tái khám qua điện thoại)» đổi mã thành tên thì tên đứng hai lần
+    (re.compile(r"\b([^\W\d][^()|\n]{2,80}?) \(\1\)", re.IGNORECASE), r"\1"),
     (re.compile(r"\b(\d{4})-(\d{2})-(\d{2})\b"), r"\3/\2/\1"),
     (re.compile(r"(?<![\d;:(/-])\b(20\d{2})-(0[1-9]|1[0-2])\b(?!-)"), lambda m: f"tháng {int(m[2])}/{m[1]}"),
     (re.compile(r"\b(T|t)hử nghiệm Ngẫu nhiên Đối chứng\b"), r"\1hử nghiệm ngẫu nhiên có đối chứng"),
@@ -559,8 +561,35 @@ _DINH_TINH_PHU = ["**So sánh mô tả giữa các nhóm người tham gia:**  "
                   "mô tả sự đa dạng của mẫu.  ", ""]
 
 
-def _rut_ket_qua(dong: List[str], bang: List[str], dinh_tinh: bool = False) -> Tuple[List[str], List[str]]:
-    """(phần Kết quả gọn, phần chuyển sang Kết quả bổ sung): chi tiết phân nhóm và độ nhạy, hình từ thứ ba."""
+_THEO_DE_CUONG = re.compile(r"theo đề cương|per[- ]protocol", re.I)
+_SO_THEO_DE_CUONG = re.compile(r"^(?:Nhóm |Hiệu số |Hiệu chỉnh cụm \(.*?\): (?:RD|MD) = )")
+
+
+def _khoi_theo_de_cuong(khoi: List[str], bien: Any) -> List[str]:
+    """Số của phân tích theo đề cương cho phần Kết quả chính của bài không kém hơn hoặc tương đương.
+
+    24/12/2026: khung này cần kết luận giống nhau ở phân tích theo phân bổ và phân tích theo đề cương (CONSORT mở rộng
+    cho thử nghiệm không kém hơn, Piaggio 2012), nhưng bản sạch dời cả khối sang Kết quả bổ sung nên thân bài chỉ còn
+    một nửa căn cứ. Bảng mô hình và hình vẫn ở phần bổ sung."""
+    dau = [i for i, d in enumerate(khoi) if d.startswith("**`")]
+    ra: List[str] = []
+    for i, j in zip(dau, dau[1:] + [len(khoi)]):
+        so = [d for d in khoi[i + 1:j] if _SO_THEO_DE_CUONG.match(d)]
+        if so and _THEO_DE_CUONG.search(khoi[i].split(" — `")[0]):
+            ra += [khoi[i], "", *so, ""]
+    if not ra:
+        return []
+    b = f"; biên định trước Δ = {str(bien).replace('.', ',')}" if isinstance(bien, (int, float)) else ""
+    return ["**Phân tích theo đề cương, đọc cùng phân tích chính:**  ",
+            f"Kết luận theo biên chỉ vững khi hai phân tích cùng cho một kết luận{b}.  ", "", *ra]
+
+
+def _rut_ket_qua(dong: List[str], bang: List[str], dinh_tinh: bool = False,
+                 khung_bien: Optional[Mapping[str, Any]] = None) -> Tuple[List[str], List[str]]:
+    """(phần Kết quả gọn, phần chuyển sang Kết quả bổ sung): chi tiết phân nhóm và độ nhạy, hình từ thứ ba.
+
+    `khung_bien`: khối diễn giải theo biên của G6 (bài không kém hơn, tương đương) — có thì giữ số theo đề cương ở phần
+    chính."""
     chinh: List[str] = []
     phu: List[str] = []
     khoi: List[List[str]] = [[]]
@@ -587,6 +616,7 @@ def _rut_ket_qua(dong: List[str], bang: List[str], dinh_tinh: bool = False) -> T
                           "*Ước lượng của kết cục chính đặt cạnh các ước lượng định trước khác*  ", "", *bang, ""]
                 da_bang = True
             chinh += [*dc, ""] if dc else []
+            chinh += _khoi_theo_de_cuong(k, khung_bien.get("margin")) if khung_bien else []
             continue
         if k and any(x.startswith("![") for x in k):
             vi_tri = [i for i, x in enumerate(k) if x.startswith("![")]
@@ -675,7 +705,9 @@ def ban_sach(van: str, out_dir: Path, study: str) -> Tuple[str, List[str]]:
         if (h == "" and co_tieu_de) or h.startswith("## TIÊU ĐỀ"):
             continue
         if h.startswith("## III."):
-            ds, phu = _rut_ket_qua(_bang_mot_nhom(ds), bang, _thiet_ke(Path(out_dir)) == "qualitative")
+            hi = tom.get("hypothesis_interpretation") if isinstance(tom, dict) else None
+            ds, phu = _rut_ket_qua(_bang_mot_nhom(ds), bang, _thiet_ke(Path(out_dir)) == "qualitative",
+                                   hi if isinstance(hi, dict) else None)
             bo_sung += phu
         ho = [x for d in ds for x in [_lam_sach_dong(d, nhan, nhom)] if x is not None]
         if h:
@@ -693,7 +725,17 @@ def ban_sach(van: str, out_dir: Path, study: str) -> Tuple[str, List[str]]:
         moi, _ = G7.che_o_nho_g7(moi, Path(out_dir), study)  # bảng của bản diễn giải G6 chưa qua quy tắc ô nhỏ
     moi = _chuan_thuat_ngu(re.sub(r"[ \t]+([.,;:)])", r"\1", moi), _thiet_ke(Path(out_dir)),
                            _don_vi_tong_quan(Path(out_dir)))
+    # 24/12/2026: lời người viết trả lời ô chờ vào SAU bước hạ chữ hoa của bộ sinh («— CHƯA chứng minh được…»)
+    moi = _HOA_NHAN_MANH.sub(_ha_nhan_manh, G7.ha_chu_nhan_manh_g7(moi))
     return re.sub(r"\n{3,}", "\n\n", _CO_CHE_BO.sub("", _gop_trich_dan(moi))).strip() + "\n", thua
+
+
+#: từ nhấn mạnh viết hoa đứng giữa câu trong ô bảng (bộ hạ chữ chung bỏ qua dòng bảng); hai bên phải là chữ thường
+_HOA_NHAN_MANH = re.compile(r"(?<!\w)(?P<t>\w+|—) (?P<w>KHÔNG|CHƯA|CHỈ|PHẢI|ĐẠT|CÓ)(?= (?P<s>\w+))")
+
+
+def _ha_nhan_manh(m: "re.Match[str]") -> str:
+    return f"{m['t']} {m['w'].lower()}" if (m["t"] == "—" or m["t"].islower()) and m["s"].islower() else m[0]
 
 
 def _dao(x: str) -> str:
