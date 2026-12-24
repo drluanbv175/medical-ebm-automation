@@ -130,7 +130,8 @@ def kich_ban_kho() -> Dict[str, Dict[str, Any]]:  # noqa: PLR0915 — dữ liệ
                "outcome_direction": "higher_better", "ni_regulatory_framework": "FDA",
                "margin_justification": vi("Cách biên cố định M1/M2: M1 ≈ 22 điểm % — hiệu ứng của hỗ trợ theo dõi "
                                           "có cấu trúc so với chăm sóc thường quy (TEXT4BP: 70% so với 48% sau 3 "
-                                          "tháng); giữ ≥ 50% hiệu ứng ⇒ M2 ≤ 11 điểm %; PI chọn 10 điểm %"),
+                                          "tháng); giữ ≥ 50% hiệu ứng ⇒ M2 ≤ 11 điểm %; nhóm nghiên cứu chọn 10 "
+                                          "điểm %"),
                "effect_source": ("PMID: 35342691 (TEXT4BP) — tỷ lệ đạt đích HA 48% (chứng) và 70% (can thiệp) sau 3 "
                                  "tháng; giả định p_test = p_control = 60% (giữa hai giá trị)"),
                "p0_source": "PMID: 35342691 — giả định tỷ lệ kiểm soát tái khám trực tiếp 60%",
@@ -5859,8 +5860,8 @@ def _ho_so_bien_the(kb, rct, coh, _ky_g2, _nhom_gioi, _sd_khong_ap_dung, _tra_lo
         "muc_2": ("Hiệu số tỷ lệ kiểm soát huyết áp (điện thoại − trực tiếp) là {hieu_so_phan_tram} điểm % (KTC 95% "
                   "{hieu_so_duoi_pt} đến {hieu_so_tren_pt} điểm %). Cận dưới KTC so với biên −{bien_ni} điểm %: "
                   "{ni_ket_luan}. Trong thử nghiệm không kém hơn, kết luận dựa trên VỊ TRÍ cận dưới KTC so với biên, "
-                  "không dựa trên giá trị p của kiểm định vượt trội. Về ý nghĩa lâm sàng, biên 10 điểm % là mức PI "
-                  "chấp nhận đổi lấy sự tiện lợi của tái khám từ xa."),
+                  "không dựa trên giá trị p của kiểm định vượt trội. Về ý nghĩa lâm sàng, biên 10 điểm % là mức nhóm "
+                  "nghiên cứu chấp nhận đổi lấy sự tiện lợi của tái khám từ xa."),
         "muc_3": ("Thử nghiệm TEXT4BP (PMID 35342691) báo tỷ lệ đạt đích huyết áp 70% ở nhóm nhắn tin so với 48% ở "
                   "nhóm chứng sau 3 tháng; số liệu đó dùng để giả định tỷ lệ kiểm soát khoảng 60% khi tính cỡ mẫu. "
                   "Can thiệp và thiết kế khác (vượt trội, nhắn tin) nên chỉ đối chiếu mức tỷ lệ nền; tác giả chưa đọc "

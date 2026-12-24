@@ -2044,12 +2044,20 @@ def evaluate_study(study: str, out_dir: Path, *, write: bool = True,
 
 
 def _word_lac_hau(out_dir: Path, study: str, text: str) -> str:
-    """Lời báo khi tệp Word gửi tạp chí không dựng từ bản thảo hiện tại, hoặc bản dựng làm rơi số; "" khi khớp, khi chưa
-    có tệp Word, hoặc khi bản thảo còn là khung (23/12/2026: Word chỉ dựng lúc sinh khung nên giữ nguyên ô chờ)."""
+    """Lời báo khi tệp Word gửi tạp chí không dựng từ bản thảo hiện tại, hoặc bản dựng còn chữ nội bộ của hệ; "" khi
+    khớp và sạch, khi chưa có tệp Word, hoặc khi bản thảo còn là khung (23/12/2026: Word chỉ dựng lúc sinh khung nên
+    giữ nguyên ô chờ). 24/12/2026: hàm quét chữ nội bộ có sẵn mà không cổng nào gọi, 28 bản nộp giả lập còn «G6»,
+    «K18»."""
     import ban_nop_g7 as BN  # noqa: PLC0415 — import lười
 
-    if not text.strip() or BN.word_khop(out_dir, study) is not False:
+    khop = BN.word_khop(out_dir, study) if text.strip() else None
+    if khop is None:
         return ""
+    if khop:
+        con = BN.chu_cua_he_ban_nop(out_dir, study)
+        if con is None:
+            return "chưa soát được chữ nội bộ của hệ trong bản nộp (dựng bản sạch lỗi)"
+        return f"bản nộp còn chữ nội bộ của hệ ở {len(con)} dòng, dòng đầu: «{con[0][:120]}»" if con else ""
     w = BN.tep_word(out_dir, study)
     if BN.da_sua_tay(w):
         return f"tệp Word {w.name} có chỗ sửa thẳng trong Word, chưa đưa vào bản thảo .md (`ban_nop_g7.py --so-word`)"

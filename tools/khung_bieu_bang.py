@@ -2071,7 +2071,8 @@ def _khung_nhom_nho_do_nhay(nc: NguCanh) -> List[Khung]:
     # KHÔNG tự khẳng định «kèm kiểm định tương tác»: câu cứng đó từng mâu thuẫn SAP của cả BTM («mô tả, không kiểm định
     # tương tác») lẫn C1a («không có số hạng tương tác định trước») — phản biện máy BTM 20/11/2026. Cách kiểm định nhóm
     # nhỏ (nếu có) do SAP quy định, bảng chỉ nói phần chung đúng cho mọi SAP.
-    ghi = ["Các phân tích đã định trước trong kế hoạch phân tích; phân tích nhóm nhỏ chỉ mang tính thăm dò."]
+    ghi = ["Các phân tích đã định trước trong kế hoạch phân tích"
+           + ("; phân tích nhóm nhỏ chỉ mang tính thăm dò." if rieng_nn else ".")]
     if dong_thuan:
         ghi.append("Mỗi dòng ước lượng lại độ chệch (hiệu trung bình A − B) kèm KTC 95% và hai giới hạn đồng thuận 95% "
                    "trên người thuộc nhóm hoặc thoả điều kiện của phân tích, đối chiếu với phân tích chính.")

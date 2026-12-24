@@ -1221,8 +1221,8 @@ BIEN_THE: Dict[str, Dict[str, Any]] = {
         "sap_g4": {"du_lieu_thieu": (
             ("phân tích chính là complete case (ca đầy đủ) cho dữ liệu thiếu. Mỗi tỷ lệ tính trên ca có kết cục, không "
              "điền khuyết; báo cáo số ca thiếu kết cục, lý do và so đặc điểm lúc vào chuỗi của họ với ca còn lại"),
-            ("thiếu không liên quan kết cục. Giả định này không kiểm chứng được từ dữ liệu; ca bỏ tái khám khác ca còn "
-             "lại thì tỷ lệ có sai lệch, bàn ở phần hạn chế"))},
+            ("MCAR — thiếu hoàn toàn ngẫu nhiên, không liên quan kết cục. Giả định này không kiểm chứng được từ dữ "
+             "liệu; ca bỏ tái khám khác ca còn lại thì tỷ lệ có sai lệch, bàn ở phần hạn chế"))},
     },
     "mendelian_randomization": {
         "ten": "ngẫu nhiên Mendel (Mendelian randomization)",
@@ -1263,7 +1263,7 @@ BIEN_THE: Dict[str, Dict[str, Any]] = {
                              "hoà giữa hai GWAS; tỷ số Wald của từng SNP là β SNP–kết cục chia β SNP–phơi nhiễm. Phân "
                              "tích chính là ước lượng nghịch đảo phương sai (IVW) với sai số chuẩn tác động ngẫu nhiên "
                              "nhân tính (Burgess 2013, PMID 24114802). Phân tích bổ sung dưới giả định khác về đa hiệu "
-                             "là hồi quy MR-Egger và ước lượng trung vị có trọng số, cùng chạy trong bộ máy của phân "
+                             "là hồi quy MR-Egger và ước lượng trung vị có trọng số, chạy cùng phần mềm với phân "
                              "tích chính: MR-Egger (Bowden 2015, PMID 26050253) lấy hệ số chặn đánh giá đa hiệu có "
                              "hướng, KTC theo t với J − 2 bậc tự do; trung vị có trọng số (Bowden 2016, PMID 27061298) "
                              "có sai số chuẩn bootstrap tham số; giả định NOME của MR-Egger đánh giá bằng I²GX "
@@ -1271,7 +1271,7 @@ BIEN_THE: Dict[str, Dict[str, Any]] = {
                              "(Burgess & Thompson 2011, PMID 21414999); không đồng nhất giữa các tỷ số Wald bằng Q "
                              "Cochran. Hai GWAS có thể khác bộ đồng biến hiệu chỉnh giữa hai mẫu: bộ đồng biến của mẫu "
                              "phơi nhiễm và của mẫu kết cục ghi theo bài gốc, đặt cạnh nhau ở bảng mô tả hai GWAS. "
-                             "Thiết lập của bộ máy: bootstrap tham số với số lần lặp và hạt giống khai ở đặc tả phân "
+                             "Thiết lập phần mềm: bootstrap tham số với số lần lặp và hạt giống khai ở đặc tả phân "
                              "tích, alen hiệu ứng là alen tăng phơi nhiễm; tham số khác theo mặc định đã khoá cùng mã "
                              "phân tích. Ước lượng nhân quả trình bày trên mỗi độ lệch chuẩn phơi nhiễm, kèm KTC 95%"),
         "sap_g4": {
@@ -2560,8 +2560,8 @@ BIEN_THE["case_report"] = {
         "quan_the": ("Một người bệnh là đối tượng của báo cáo ca; mọi lần đo chỉ số lâm sàng của người bệnh ở các mốc "
                      "theo dõi định trước"),
         "du_lieu_thieu": (
-            ("phân tích chính là complete case (ca đầy đủ): chỉ số chính phải có số đo ở mọi mốc định trước — bộ máy "
-             "G6 từ chối ô trống; lần đo lệch lịch ghi đúng ngày thật trên dòng thời gian, không điền khuyết"),
+            ("phân tích chính là complete case (ca đầy đủ): chỉ số chính phải có số đo ở mọi mốc định trước, "
+             "không nhận ô trống; lần đo lệch lịch ghi đúng ngày thật trên dòng thời gian, không điền khuyết"),
             ("MCAR — mốc lỡ hẹn vì lý do không liên quan diễn tiến bệnh; bàn ở phần hạn chế"),
         ),
         "quan_the_phan_tich": "Người bệnh của báo cáo ca (n = 1); không có quần thể phân tích theo nhóm",
@@ -2671,7 +2671,7 @@ BIEN_THE["consensus_delphi"] = {
                      "từng vòng"),
         "du_lieu_thieu": (
             ("không điền khuyết: thành viên không phản hồi một vòng bị bỏ khỏi mẫu số của các mục ở vòng đó; phần trăm "
-             "phản hồi từng vòng báo so với số được mời — bộ máy G6 từ chối mục không có điểm nào ở một vòng"),
+             "phản hồi từng vòng báo so với số được mời; mục không có điểm nào ở một vòng thì không phân tích"),
             ("giả định MAR theo vòng — bỏ cuộc giữa các vòng có thể liên quan ý kiến (thành viên bất đồng rời hội "
              "đồng); bàn ở phần hạn chế và báo đặc điểm người phản hồi từng vòng"),
         ),

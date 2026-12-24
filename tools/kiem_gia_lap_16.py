@@ -241,6 +241,10 @@ def kiem_mot(p: Path) -> List[str]:
     sd = j.get("so_do_sai") or []
     if sd:
         loi.append(f"trình bày số đo sai chuẩn ở {len(sd)} chỗ: {' | '.join(map(str, sd[:4]))[:400]}")
+    # 24/12/2026 (đọc bản nộp như phản biện): «(như G6)», «Ghi chú K18» còn trong bản gửi tạp chí ở 28 kịch bản xanh
+    cnb = j.get("chu_noi_bo") or []
+    if cnb:
+        loi.append(f"bản nộp còn chữ nội bộ của hệ ở {len(cnb)} dòng: {' | '.join(map(str, cnb[:3]))[:400]}")
     g65 = ((j.get("cong") or {}).get("G6_5") or {})
     if g65 and g65.get("trang_thai") != "DAT":
         loi.append(f"bản diễn giải G6.5 = {g65.get('trang_thai')}: {'; '.join(map(str, g65.get('loi') or []))[:200]}")

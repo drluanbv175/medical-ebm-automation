@@ -5283,8 +5283,18 @@ Kết luận tổng thể: {ket_luan}
                 "so_o_loi_may": len(loi_may), "o_loi_may": sorted(set(loi_may))[:200], "dien_sai_kieu": dsk[:200],
                 "crash": [b["buoc"] for b in self.buoc if b.get("crash")], "buoc": self.buoc,
                 "chinh_xac": self._chinh_xac_an_toan(), "doi_chung": self._doi_chung_an_toan(),
-                "so_do_sai": self._soat_so_do(),
+                "so_do_sai": self._soat_so_do(), "chu_noi_bo": self._soat_chu_noi_bo(),
                 "chuan_bao_cao": self._chuan_bao_cao()}
+
+    def _soat_chu_noi_bo(self) -> Optional[List[str]]:
+        """Dòng của bản nộp còn chữ nội bộ của hệ («G6», «K18»…); None khi kịch bản chưa có bản thảo (24/12/2026)."""
+        import ban_nop_g7 as BN  # noqa: PLC0415
+
+        out = Path(getattr(self, "out", "") or "")
+        if not (out / f"G7_A8_MANUSCRIPT_{self.study}.md").is_file():
+            return None
+        con = BN.chu_cua_he_ban_nop(out, self.study)
+        return ["không dựng được bản nộp để soát"] if con is None else con[:50]
 
     def _bao_cao_tong_hop_van(self) -> str:
         """Văn bản báo cáo tổng hợp nghiệm thu dựng từ gói đề tài (dựng một lần cho cả K18 lẫn chốt điền sai kiểu)."""

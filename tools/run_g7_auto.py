@@ -1093,11 +1093,11 @@ def _p_g6(v: Any) -> str:
         s += " [CẦN KẾT QUẢ THẬT — G6 làm tròn về 0; báo cáo «p < 0,001» theo chuẩn tạp chí]"
     elif isinstance(v, float) and 0.001 <= v < 1 and "e" not in s:
         # 24/12/2026: p = 0,00145 in «0,0015» rồi bản nộp làm tròn lần nữa thành 0,002, trong khi bản diễn giải ghi 0,001 —
-        # một ước lượng mang hai giá trị p. In thêm chữ số cho tới khi làm tròn từ số in ra bằng làm tròn từ số gốc
-        dung = Decimal(s).quantize(Decimal("0.001"), rounding=ROUND_HALF_UP)
-        le = next((k for k in range(4, 10) if Decimal(repr(round(v, k))).quantize(
-            Decimal("0.001"), rounding=ROUND_HALF_UP) == dung), 4)
-        s += f"⟦{le}⟧" if le > 4 else ""
+        # một ước lượng mang hai giá trị p. Làm tròn hai lần cho kết quả khác thì in thẳng ba chữ số từ số gốc
+        ba = Decimal("0.001")
+        mot_lan = Decimal(s).quantize(ba, rounding=ROUND_HALF_UP)
+        hai_lan = Decimal(repr(round(v, 4))).quantize(ba, rounding=ROUND_HALF_UP)
+        s += "⟦3⟧" if mot_lan != hai_lan else ""
     return s
 
 

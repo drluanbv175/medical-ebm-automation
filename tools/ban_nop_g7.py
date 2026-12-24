@@ -138,7 +138,7 @@ _CAU_NOI_BO = (
     re.compile(r"\s*(?<=[.;]) ?Biến `[^`]+`;?(?=\s|$)"),
     re.compile(r" \(nhãn từ từ điển G5\)"),
     re.compile(r" — G6(?=\))"),
-    re.compile(r" \(bootstrap như G6\)"),
+    re.compile(r" \((?:bootstrap )?như G6\)"),
     re.compile(r"; giá trị chép từ dữ liệu đã khoá qua G6, mã lựa chọn đổi sang nhãn từ điển G5"),
     re.compile(r"; phiên bản thực chạy ghi trong tóm tắt G6"),
     re.compile(r" \(số từ [^()]*, đã kiểm số học\)"),
@@ -157,6 +157,27 @@ _CAU_NOI_BO = (
     # 24/12/2026 (đọc bài liên quan di truyền, bài ca tự đối chứng): câu của máy còn nhắc khâu phân tích
     re.compile(r"(?<=Lưu ý) diễn giải của G6(?=:)"),
     re.compile(r"(?<=\(đếm trước khi loại), G6(?=\))"),
+    # 24/12/2026 (quét 60 bản sạch): bài n-of-1, gộp mạng lưới, ngẫu nhiên Mendel, bắt chéo và 21 bài có sổ sàng lọc
+    re.compile(r"(?<=trước khi loại), G6(?=;)"),
+    re.compile(r" \(chỉ mục chạy trọn SAP, G6\)"),
+    re.compile(r"(?<=\()G6; (?=n = )"),
+    re.compile(r" \(kết quả G6\)"),
+    re.compile(r"(?<=hình kết quả) G6"),
+    re.compile(r" theo chiều G6 ghi(?= \()"),
+    re.compile(r"(?<=SNP) của G6|(?<=biểu đồ rừng) của G6"),
+    re.compile(r"(?<=\(sổ sàng lọc), hộp «[^»]*»"),
+)
+#: chữ của hệ đổi sang chữ của bài báo (không xoá được vì câu còn cần nó)
+_DOI_CHU_HE = (
+    (re.compile(r"G6 không chạy phân tích phân nhóm"), "không phân tích phân nhóm"),
+    (re.compile(r"\(ngoài kế hoạch phân tích và phạm vi bộ máy\)"), "(ngoài kế hoạch phân tích)"),
+    (re.compile(r"bộ tính cỡ mẫu G3"), "phép tính cỡ mẫu"),
+    (re.compile(r"ở bảng của §3 Kết cục chính"), "ở bảng kết cục chính"),
+    # phụ lục bảng kiểm gửi kèm bài: K18 là tên bộ chấm của hệ
+    (re.compile(r"\| Ghi chú K18 \|"), "| Ghi chú |"),
+    (re.compile(r"\bK18 thiếu: "), "còn thiếu: "),
+    (re.compile(r"\bK18 chưa có tiêu chí tự động cho mục này — đối chiếu tay"), "tác giả tự đối chiếu mục này"),
+    (re.compile(r": K18 chưa có tiêu chí tự động(?= \|)"), ""),
 )
 _SO = re.compile(r"\d[\d.]*(?:,\d+)?")
 MUC_PHU = re.compile(r"^\*\*(?:§\d+[a-z]?\s+)?(?:Phân nhóm tiền định|Phân tích nhạy cảm|Phân tích độ nhạy)")
@@ -243,6 +264,8 @@ def _lam_sach_dong(d: str, nhan: Mapping[str, Any], nhom: Mapping[str, str]) -> 
         return None
     for mau in _CAU_NOI_BO:
         d = mau.sub("", d)
+    for mau, chu in _DOI_CHU_HE:
+        d = mau.sub(chu, d)
     m = _TIEU_DE_PT.match(d)
     if m:
         return f"**{_doi_khoi_ten_may(m[2], nhan, nhom)}**" + (f" (n = {m[3]})" if m[3] else "")
@@ -919,6 +942,17 @@ def _khoi_theo_de_cuong(khoi: List[str], bien: Any) -> List[str]:
             f"Kết luận theo biên chỉ vững khi hai phân tích cùng cho một kết luận{b}.  ", "", *ra]
 
 
+def _dau_muc_phu(khoi: List[List[str]]) -> List[str]:
+    """Tiêu đề và câu dẫn của bảng phân tích định trước, theo ĐÚNG loại phân tích bài có. 24/12/2026: 21 bài không có
+    phân nhóm nào vẫn in «Phân nhóm và phân tích độ nhạy» và «ước lượng phân nhóm chỉ mang tính thăm dò»."""
+    ten = [k[0] for k in khoi if k and MUC_PHU.match(k[0])]
+    nhom, nhay = any("Phân nhóm" in t for t in ten), any("Phân nhóm" not in t for t in ten)
+    td = "Phân nhóm và phân tích độ nhạy" if nhom and nhay else "Phân nhóm" if nhom else "Phân tích độ nhạy"
+    return [f"**{td} định trước:**  ",
+            "Bảng chi tiết của từng phân tích ở phần Kết quả bổ sung"
+            + ("; ước lượng phân nhóm chỉ mang tính thăm dò.  " if nhom else ".  ")]
+
+
 def _rut_ket_qua(dong: List[str], bang: List[str], dinh_tinh: bool = False,
                  khung_bien: Optional[Mapping[str, Any]] = None) -> Tuple[List[str], List[str]]:
     """(phần Kết quả gọn, phần chuyển sang Kết quả bổ sung): chi tiết phân nhóm và độ nhạy, hình từ thứ ba.
@@ -945,9 +979,7 @@ def _rut_ket_qua(dong: List[str], bang: List[str], dinh_tinh: bool = False,
             phu += [d for d in k if d not in dc]
             if not da_bang:
                 chinh += _DINH_TINH_PHU if dinh_tinh else [
-                          "**Phân nhóm và phân tích độ nhạy định trước:**  ",
-                          "Bảng chi tiết của từng phân tích ở phần Kết quả bổ sung; ước lượng phân nhóm chỉ mang tính "
-                          "thăm dò.  ", "",
+                          *_dau_muc_phu(khoi), "",
                           "*Ước lượng của kết cục chính đặt cạnh các ước lượng định trước khác*  ", "", *bang, ""]
                 da_bang = True
             chinh += [*dc, ""] if dc else []
@@ -1217,19 +1249,29 @@ def _cap_so(d: str, t: str) -> List[Tuple[str, str]]:
 
 #: chữ của hệ không được có trong bài gửi tạp chí: mã khâu, tên công cụ, dấu mã
 _CHU_CUA_HE = re.compile(r"(?<![\w./-])G(?:10|[0-9])(?![\w%])|(?<![\w./-])G\d+_\w+|\bengine\b|"
-                         r"\bSE sandwich\b|\bK18\b|\bcheckpoint\b|`")
+                         r"\bSE sandwich\b|\bK18\b|\bcheckpoint\b|`|hộp «|\bphạm vi bộ máy\b|\bbộ tính\b|\bPI\b(?! \d)")
 
 
 def chu_cua_he_con_lai(sach: str) -> List[str]:
-    """Dòng của bản sạch còn chữ nội bộ của hệ, trừ danh mục tài liệu và phụ lục bảng kiểm (23/12/2026: bản nộp của thử
-    nghiệm cụm còn «G6 hiệu chỉnh cụm… (SE sandwich theo cụm)» ở chín chỗ mà không ai báo)."""
+    """Dòng của bản sạch còn chữ nội bộ của hệ, trừ danh mục tài liệu (23/12/2026: bản nộp của thử nghiệm cụm còn «G6
+    hiệu chỉnh cụm… (SE sandwich theo cụm)» ở chín chỗ mà không ai báo). 24/12/2026: soi cả phụ lục bảng kiểm, vì phụ
+    lục gửi kèm bài — 28 bài còn «K18»; đường dẫn tệp hình không phải chữ người đọc thấy."""
     ra, bo = [], False
     for d in sach.splitlines():
         if d.startswith("## "):
-            bo = d.startswith((TIEU_DE_TLTK, "## PHỤ LỤC"))
-        if not bo and _CHU_CUA_HE.search(d):
+            bo = d.startswith(TIEU_DE_TLTK)
+        if not bo and _CHU_CUA_HE.search(re.sub(r"\]\([^()\s]+\)", "]", d)):
             ra.append(d.strip())
     return ra
+
+
+def chu_cua_he_ban_nop(out_dir: Path, study: str) -> Optional[List[str]]:
+    """Chữ nội bộ còn trong bản sạch dựng từ bản thảo hiện tại; None khi chưa có bản thảo hoặc dựng không được."""
+    p = Path(out_dir) / f"G7_A8_MANUSCRIPT_{study}.md"
+    try:
+        return chu_cua_he_con_lai(ban_sach(p.read_text(encoding="utf-8"), Path(out_dir), study)[0])
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
 
 
 _CHUA_DOC = re.compile(r"[^.;\n|]*chưa (?:được )?đọc (?:được )?toàn văn[^.;\n|]*", re.I)

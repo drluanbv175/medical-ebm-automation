@@ -1,0 +1,77 @@
+{
+  "ghi_chu": "24/12/2026: chữ nội bộ của hệ trong bản nộp tạp chí; câu phân nhóm theo phân tích có thật; cơ chế thiếu dữ liệu của chuỗi ca",
+  "dot_bien": [
+    {
+      "ma": "NB-DOI-CHU",
+      "chot": "[Đọc bản sạch như phản biện 24/12] chữ của hệ đổi sang chữ của bài báo",
+      "tep": "tools/ban_nop_g7.py",
+      "cu": "        d = mau.sub(chu, d)\n    m = ",
+      "moi": "        d = d if chu else d\n    m = ",
+      "test": "tests/test_chu_noi_bo_ban_nop_20261224.py::test_doi_chu_cua_he_sang_chu_bai_bao"
+    },
+    {
+      "ma": "NB-QUET-HOP",
+      "chot": "[Đọc bản sạch như phản biện 24/12] quét cả «hộp «…»», «bộ tính», «PI»",
+      "tep": "tools/ban_nop_g7.py",
+      "cu": "|hộp «|\\bphạm vi bộ máy\\b|\\bbộ tính\\b|\\bPI\\b(?! \\d)\")",
+      "moi": "\")",
+      "test": "tests/test_chu_noi_bo_ban_nop_20261224.py::test_quet_bat_moi_kieu_chu_cua_he"
+    },
+    {
+      "ma": "NB-PHU-LUC",
+      "chot": "[Đọc bản sạch như phản biện 24/12] phụ lục bảng kiểm sau danh mục tài liệu cũng soi",
+      "tep": "tools/ban_nop_g7.py",
+      "cu": "            bo = d.startswith(TIEU_DE_TLTK)",
+      "moi": "            bo = bo or d.startswith(TIEU_DE_TLTK)",
+      "test": "tests/test_chu_noi_bo_ban_nop_20261224.py::test_quet_khong_bao_nham"
+    },
+    {
+      "ma": "NB-CONG-G7",
+      "chot": "[Đọc bản sạch như phản biện 24/12] cổng G7 báo bản nộp còn chữ nội bộ",
+      "tep": "tools/g7_quality_gate.py",
+      "cu": "        con = BN.chu_cua_he_ban_nop(out_dir, study)\n",
+      "moi": "        con = []\n",
+      "test": "tests/test_chu_noi_bo_ban_nop_20261224.py::test_cong_g7_bao_chu_noi_bo_trong_ban_nop"
+    },
+    {
+      "ma": "NB-CONG-G7-KHONG-DO",
+      "chot": "[Đọc bản sạch như phản biện 24/12] không soát được thì không coi là sạch",
+      "tep": "tools/g7_quality_gate.py",
+      "cu": "            return \"chưa soát được chữ nội bộ của hệ trong bản nộp (dựng bản sạch lỗi)\"",
+      "moi": "            return \"\"",
+      "test": "tests/test_chu_noi_bo_ban_nop_20261224.py::test_cong_g7_bao_chu_noi_bo_trong_ban_nop"
+    },
+    {
+      "ma": "NB-PHAN-GIA-LAP",
+      "chot": "[Đọc bản sạch như phản biện 24/12] bộ phán giả lập đỏ khi bản nộp còn chữ nội bộ",
+      "tep": "tools/kiem_gia_lap_16.py",
+      "cu": "    if cnb:",
+      "moi": "    if cnb is None:",
+      "test": "tests/test_chu_noi_bo_ban_nop_20261224.py::test_bo_phan_gia_lap_do_khi_ban_nop_con_chu_noi_bo"
+    },
+    {
+      "ma": "NB-BAO-CAO-GIA-LAP",
+      "chot": "[Đọc bản sạch như phản biện 24/12] báo cáo giả lập soát bản nộp",
+      "tep": "tools/gia_lap_tron_vong.py",
+      "cu": "        return [\"không dựng được bản nộp để soát\"] if con is None else con[:50]",
+      "moi": "        return con and con[:0]",
+      "test": "tests/test_chu_noi_bo_ban_nop_20261224.py::test_bao_cao_gia_lap_soat_ban_nop"
+    },
+    {
+      "ma": "PN-TIEU-DE",
+      "chot": "[Đọc bản sạch như phản biện 24/12] bài không có phân nhóm không in câu phân nhóm",
+      "tep": "tools/ban_nop_g7.py",
+      "cu": "    nhom, nhay = any(\"Phân nhóm\" in t for t in ten), any(",
+      "moi": "    nhom, nhay = True, any(",
+      "test": "tests/test_chu_noi_bo_ban_nop_20261224.py::test_tieu_de_va_cau_phan_nhom_theo_phan_tich_co_that"
+    },
+    {
+      "ma": "CC-CO-CHE-THIEU",
+      "chot": "[Đọc bản sạch như phản biện 24/12] chuỗi ca nêu cơ chế thiếu dữ liệu mà cổng G4 đòi",
+      "tep": "tools/bien_the_thiet_ke.py",
+      "cu": "(\"MCAR — thiếu hoàn toàn ngẫu nhiên, không liên quan kết cục. ",
+      "moi": "(\"thiếu không liên quan kết cục. ",
+      "test": "tests/test_chu_noi_bo_ban_nop_20261224.py::test_moi_bien_the_neu_co_che_thieu_ma_cong_g4_doi"
+    }
+  ]
+}

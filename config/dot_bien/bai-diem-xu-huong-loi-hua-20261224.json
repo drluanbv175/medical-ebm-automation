@@ -85,8 +85,8 @@
       "ma": "P-LAM-TRON-HAI-LAN",
       "chot": "[Đọc bản sạch như phản biện 24/12] p = 0,00145 in thành 0,002",
       "tep": "tools/run_g7_auto.py",
-      "cu": "        s += f\"⟦{le}⟧\" if le > 4 else \"\"",
-      "moi": "        s += f\"⟦{le}⟧\" if le > 9 else \"\"",
+      "cu": "        s += \"⟦3⟧\" if mot_lan != hai_lan else \"\"",
+      "moi": "        s += \"⟦3⟧\" if mot_lan is hai_lan else \"\"",
       "test": "tests/test_bai_diem_xu_huong_va_loi_hua_20261224.py::test_p_lam_tron_mot_lan_tu_so_goc"
     },
     {

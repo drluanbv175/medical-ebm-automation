@@ -139,6 +139,8 @@ def test_p_lam_tron_mot_lan_tu_so_goc(goc):
     from decimal import ROUND_HALF_UP, Decimal  # noqa: PLC0415
     ba = lambda x: Decimal(x).quantize(Decimal("0.001"), rounding=ROUND_HALF_UP)  # noqa: E731
     assert ba(in_ra) == ba(repr(goc)), (goc, in_ra)
+    # bốn chữ số lẻ là trần của mọi số in trong bản thảo (Q3) — bản vá đầu in «0,00145» và chặn cổng G10
+    assert len(in_ra.split(".")[1]) <= 4, (goc, in_ra)
 
 
 def test_ha_chu_dau_giu_chu_viet_tat():
