@@ -1,0 +1,109 @@
+{
+  "ghi_chu": "24/12/2026 — gán đa trị cho mô hình Cox: nguy cơ tích luỹ Nelson–Aalen trong mô hình gán, số gộp là ước lượng chính, cụm thì dừng.",
+  "dot_bien": [
+    {
+      "ma": "COXMI-NA-CO-NGUY",
+      "chot": "[Gán đa trị Cox 24/12] nguy cơ tích luỹ chia cho số người còn trong tập nguy cơ",
+      "tep": "tools/run_stats_analysis.py",
+      "cu": "con = t.size - np.searchsorted(np.sort(t), moc, side=\"left\")",
+      "moi": "con = t.size - np.searchsorted(np.sort(t), moc, side=\"right\")",
+      "test": "tests/test_gan_da_tri_cox_20261224.py::test_nguy_co_tich_luy_tinh_tay"
+    },
+    {
+      "ma": "COXMI-NA-MOC",
+      "chot": "[Gán đa trị Cox 24/12] người theo dõi tới đúng mốc có biến cố nhận mức tăng của mốc đó",
+      "tep": "tools/run_stats_analysis.py",
+      "cu": "np.cumsum(dem / con)])[np.searchsorted(moc, t, side=\"right\")]",
+      "moi": "np.cumsum(dem / con)])[np.searchsorted(moc, t, side=\"left\")]",
+      "test": "tests/test_gan_da_tri_cox_20261224.py::test_nguy_co_tich_luy_tinh_tay"
+    },
+    {
+      "ma": "COXMI-GAN-CO-NA",
+      "chot": "[Gán đa trị Cox 24/12] mô hình gán của Cox có nguy cơ tích luỹ Nelson–Aalen",
+      "tep": "tools/run_stats_analysis.py",
+      "cu": "        phu_tro.append(COT_NGUY_CO_TICH_LUY)\n",
+      "moi": "        phu_tro += []\n",
+      "test": "tests/test_gan_da_tri_cox_20261224.py::test_mo_hinh_gan_co_bien_co_va_nguy_co_tich_luy"
+    },
+    {
+      "ma": "COXMI-CUM-DUNG",
+      "chot": "[Gán đa trị Cox 24/12] gán đa trị cho Cox theo cụm báo lỗi, không bỏ qua cụm",
+      "tep": "tools/run_stats_analysis.py",
+      "cu": "        if cluster_col or bo_ghep:\n            return {\"error\": \"gán đa trị cho mô hình Cox",
+      "moi": "        if bo_ghep:\n            return {\"error\": \"gán đa trị cho mô hình Cox",
+      "test": "tests/test_gan_da_tri_cox_20261224.py::test_theo_cum_thi_bao_loi"
+    },
+    {
+      "ma": "COXMI-DEM-THIEU-TG",
+      "chot": "[Gán đa trị Cox 24/12] người thiếu thời gian hoặc biến cố được đếm và nêu",
+      "tep": "tools/run_stats_analysis.py",
+      "cu": "            out_tl[\"loai_thieu_thoi_gian\"] = loai_thieu_tg",
+      "moi": "            out_tl[\"loai_thieu_tg\"] = loai_thieu_tg",
+      "test": "tests/test_gan_da_tri_cox_20261224.py::test_thieu_thoi_gian_khong_gan_va_duoc_dem"
+    },
+    {
+      "ma": "COXMI-UU-TIEN",
+      "chot": "[Gán đa trị Cox 24/12] SAP lấy gán đa trị làm chính thì HR của lượt là số gộp Rubin",
+      "tep": "tools/chay_sap_g6.py",
+      "cu": "    _uu_tien_gan_da_tri_cox(ra, tom, ts, nhom)\n",
+      "moi": "    _ = (ra, tom, ts, nhom)\n",
+      "test": "tests/test_gan_da_tri_cox_20261224.py::test_uoc_luong_chinh_la_so_gop"
+    },
+    {
+      "ma": "COXMI-KHONG-HOI-TU",
+      "chot": "[Gán đa trị Cox 24/12] mô hình trên các bộ gán không hội tụ thì không dùng số gộp và nói ra",
+      "tep": "tools/chay_sap_g6.py",
+      "cu": "mi.get(\"model\") != \"cox_mi\" or mi.get(\"khong_hoi_tu\"):",
+      "moi": "mi.get(\"model\") != \"cox_mi\":",
+      "test": "tests/test_gan_da_tri_cox_20261224.py::test_uoc_luong_chinh_la_so_gop"
+    },
+    {
+      "ma": "COXMI-PHAI-KHAI-M",
+      "chot": "[Gán đa trị Cox 24/12] SAP chốt gán đa trị là chính thì mô hình Cox để trống số bộ gán bị báo",
+      "tep": "tools/chay_sap_g6.py",
+      "cu": "                    and (ts.get(\"outcome\") or ts.get(\"time\"))",
+      "moi": "                    and ts.get(\"outcome\")",
+      "test": "tests/test_gan_da_tri_cox_20261224.py::test_sap_chot_gan_da_tri_thi_cox_phai_khai_so_bo_gan"
+    },
+    {
+      "ma": "COXMI-HINH",
+      "chot": "[Gán đa trị Cox 24/12] hình ước lượng ghi rõ HR nào là gán đa trị, HR nào là ca đầy đủ",
+      "tep": "tools/hinh_g6.py",
+      "cu": "gdt = \", gán đa trị\" if hr.get(\"gan_da_tri\") else \"\"",
+      "moi": "gdt = \"\"",
+      "test": "tests/test_gan_da_tri_cox_20261224.py::test_hinh_nhom_nho_dien_giai_doc_so_gop"
+    },
+    {
+      "ma": "COXMI-SAP",
+      "chot": "[Gán đa trị Cox 24/12] SAP mẫu nói mô hình gán của phân tích sống còn",
+      "tep": "tools/run_g4_auto.py",
+      "cu": "*([DONG_MI_SONG_CON] if main_method.startswith(\"Cox proportional hazards\")",
+      "moi": "*([DONG_MI_SONG_CON] if main_method.startswith(\"Cox (không)\")",
+      "test": "tests/test_gan_da_tri_cox_20261224.py::test_sap_mau_noi_mo_hinh_gan_song_con"
+    },
+    {
+      "ma": "COXMI-CLI-CUM",
+      "chot": "[Gán đa trị Cox 24/12] mô hình Cox kèm cột cụm thì dừng, không bỏ qua cụm",
+      "tep": "tools/run_stats_analysis.py",
+      "cu": "    if cot_cum and args.time and args.event:",
+      "moi": "    if False and args.time and args.event:",
+      "test": "tests/test_gan_da_tri_cox_20261224.py::test_cli_cox_kem_cot_cum_thi_dung"
+    },
+    {
+      "ma": "COXMI-PHAM-VI",
+      "chot": "[Gán đa trị Cox 24/12] lượt có cả hai kết cục ghi rõ mô hình Cox chạy trên ca đủ dữ liệu",
+      "tep": "tools/run_stats_analysis.py",
+      "cu": "    if res.get(\"pham_vi_gan_da_tri\"):",
+      "moi": "    if res.get(\"pham_vi\"):",
+      "test": "tests/test_gan_da_tri_cox_20261224.py::test_cli_hai_ket_cuc_noi_ro_gan_cho_mo_hinh_nao"
+    },
+    {
+      "ma": "COXMI-DIEN-GIAI",
+      "chot": "[Gán đa trị Cox 24/12] bản diễn giải đọc HR ca đầy đủ từ khối sống còn",
+      "tep": "tools/dien_giai_ket_qua.py",
+      "cu": "    if mi.get(\"model\") == \"cox_mi\":  # 24/12/2026",
+      "moi": "    if mi.get(\"model\") == \"cox\":  # 24/12/2026",
+      "test": "tests/test_gan_da_tri_cox_20261224.py::test_dien_giai_doc_hr_gop_va_hr_ca_day_du"
+    }
+  ]
+}
