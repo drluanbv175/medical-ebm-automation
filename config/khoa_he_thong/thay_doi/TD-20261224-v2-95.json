@@ -1,0 +1,23 @@
+{
+ "ma": "TD-20261224-v2-95",
+ "phien_ban": 2,
+ "luc": "2026-12-24T05:04:18Z",
+ "ly_do": "Bản nộp hết chữ nội bộ của hệ, có chốt ở cổng G7 và ở bộ phán giả lập",
+ "tep": [
+  "config/dot_bien/chu-noi-bo-ban-nop-20261224.json",
+  "tests/test_chu_noi_bo_ban_nop_20261224.py",
+  "tests/test_tron_vong_diem_xu_huong_20261206.py",
+  "tools/kiem_gia_lap_16.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "ec21e4d5"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

@@ -1,0 +1,20 @@
+{
+ "ma": "TD-20261224-v2-107",
+ "phien_ban": 2,
+ "luc": "2026-12-24T05:04:21Z",
+ "ly_do": "Thống kê viên khai mô hình gộp ở G4, SAP in đúng câu và G6 chạy đúng câu đó",
+ "tep": [
+  "tests/test_gop_reml_hartung_knapp_20261224.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "8d9792b9"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

@@ -1,0 +1,26 @@
+{
+ "ma": "TD-20261224-v2-93",
+ "phien_ban": 2,
+ "luc": "2026-12-24T05:04:18Z",
+ "ly_do": "Bảng sai lệch so với kế hoạch hứa gì làm nấy; không viết «gán đa trị» khi không gán; bài điểm xu hướng in đúng số",
+ "tep": [
+  "config/dot_bien/bai-diem-xu-huong-loi-hua-20261224.json",
+  "config/dot_bien/case-series-20261208.json",
+  "tests/test_bai_diem_xu_huong_va_loi_hua_20261224.py",
+  "tests/test_chuoi_ca_tron_vong_20261208.py",
+  "tests/test_diem_xu_huong_g6_20261206.py",
+  "tools/doi_chieu_sai_lech_sap.py",
+  "tools/gia_dinh_mo_hinh.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "f37ead7b"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

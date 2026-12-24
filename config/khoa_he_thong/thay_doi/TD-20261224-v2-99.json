@@ -1,0 +1,21 @@
+{
+ "ma": "TD-20261224-v2-99",
+ "phien_ban": 2,
+ "luc": "2026-12-24T05:04:19Z",
+ "ly_do": "Bài không kém hơn nêu ngưỡng, đọc được như bài báo thật",
+ "tep": [
+  "config/dot_bien/doc-bai-khong-kem-20261224.json",
+  "tests/test_doc_bai_khong_kem_20261224.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "e305d382"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

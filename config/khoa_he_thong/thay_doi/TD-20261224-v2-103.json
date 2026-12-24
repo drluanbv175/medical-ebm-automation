@@ -1,0 +1,21 @@
+{
+ "ma": "TD-20261224-v2-103",
+ "phien_ban": 2,
+ "luc": "2026-12-24T05:04:20Z",
+ "ly_do": "Neo lại mục đột biến theo lời văn và hàm vừa sửa",
+ "tep": [
+  "config/dot_bien/sinh-thai-20261217.json",
+  "config/dot_bien/yc06-gop-mang-luoi-20261211.json"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "f744577f"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}
