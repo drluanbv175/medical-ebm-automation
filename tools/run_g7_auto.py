@@ -3131,6 +3131,16 @@ def _cau_phan_bo_luong_g7(out_dir: Path) -> str:
     return str(BTTK.ban_thao_g7(meta, "cau_phan_bo_luong") or "được phân bổ ngẫu nhiên")
 
 
+def _cau_cuoi_luong_g7(out_dir: Path, k: Optional[dict]) -> list:
+    """Câu đứng sau các con số của đoạn tuyển chọn khi thiết kế cần nói rõ đang đếm gì (`ban_thao_g7.cau_cuoi_luong` của
+    sổ biến thể — ca–thuần tập lồng: một người có thể vào nhiều bộ ghép); thiết kế khác, hoặc sổ sàng lọc chưa dùng
+    được (`k` rỗng: đoạn còn là chỗ trống, chưa có con số nào để giải thích) ⇒ []."""
+    import bien_the_thiet_ke as BTTK  # noqa: PLC0415
+
+    cau = BTTK.ban_thao_g7(_doc_meta_g7(out_dir), "cau_cuoi_luong") if k else None
+    return [f"{cau}  "] if cau else []
+
+
 def khoi_tuyen_chon_g7(k: Optional[dict], design_code: str, don_vi: Optional[str] = None,
                        nhan_nhanh: str = "nhóm", cau_phan_bo: str = "được phân bổ ngẫu nhiên") -> list:
     """Khối §1 Tuyển chọn từ sổ sàng lọc đã kiểm (22/11/2026 — STROBE 2007 13a/13b; CONSORT 2025 22a/22b; STARD 2015 19;
@@ -13774,7 +13784,8 @@ def main() -> None:
                                           _nhan_nhanh_luong_g7(out_dir, don_vi_tuyen_chon_g7(g3)[1]),
                                           _cau_phan_bo_luong_g7(out_dir))
              + khoi_so_sanh_chinh_giai_thua_g7(k) + khoi_dinh_kieu_gen_g7(k)
-             + khoi_lech_itt_g7(out_dir, study, design_code))(doc_so_do_luong_g7(out_dir, study)),
+             + khoi_lech_itt_g7(out_dir, study, design_code)
+             + _cau_cuoi_luong_g7(out_dir, k))(doc_so_do_luong_g7(out_dir, study)),
             out_dir),
         boi_canh_vn=_boi_canh_vn(out_dir),
         ban_luan=ban_luan_tu_dien_giai_g7(out_dir, study) if ket_qua_g6.get("da_dung") else None,

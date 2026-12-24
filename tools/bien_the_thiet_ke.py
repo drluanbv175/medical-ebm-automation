@@ -1980,6 +1980,11 @@ BIEN_THE["nested_case_control"] = {
     "muc_tai_phoi_nhiem": ("phoi_nhiem_truoc_ngay_chi_diem",),
     "co_mau": "chuoi", "nguon_co_mau": (),
     "nguon_phuong_phap": (_ERNSTER_1994, _LUBIN_GAIL_1984, _ESSEBAG_2003),
+    # 25/12/2026 (đọc bài giả lập như phản biện): bài ghi «786 người được đưa vào phân tích» trong khi chính cách lấy
+    # mẫu cho một người vào nhiều bộ ghép ⇒ nói rõ số đếm theo lượt chọn
+    "ban_thao_g7": {"cau_cuoi_luong": (
+        "Chứng được chọn theo tập nguy cơ nên một người có thể vào hơn một bộ ghép (làm chứng cho nhiều ca, hoặc làm "
+        "chứng rồi về sau thành ca); các con số ở đoạn này đếm theo lượt chọn vào bộ ghép.")},
 }
 
 #: 17/12/2026 — CA BẮT CHÉO (case-crossover, loại 9/23). Chỉ gồm CA: phơi nhiễm trong cửa sổ nguy cơ ngay trước biến

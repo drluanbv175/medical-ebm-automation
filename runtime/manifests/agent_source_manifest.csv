@@ -92,7 +92,7 @@ path,sha256,size_bytes
 
 .claude/agents/phan-bien-tranh-bien.md,0bf0c8f8d3fc68e57225e2ffdf8be743e6c03358831ce3862abdb2e2997b713e,12746
 
-.claude/agents/phan-tich-thong-ke.md,8069373f4e40c27502f1e79b3b6432b59bc4066d549726d5a7e46f991a64546f,201329
+.claude/agents/phan-tich-thong-ke.md,36a51a4ff34e97d14478f9a58f7396728287653efaf91620c2752fe7d34b1546,201469
 
 .claude/agents/pico-lam-sang.md,f5e105b48421c24edc3c3e952f551e5260f2d38d04cc6230c3cc501a5b22c328,18093
 
@@ -118,7 +118,7 @@ path,sha256,size_bytes
 
 .claude/agents/theo-doi-benh-man.md,c24609e03deef88cf345d3de0d4121ec7c2b636526574034702b808ca305e2e4,25915
 
-.claude/agents/thiet-ke-nghien-cuu.md,ccc8f73263fa002af5aa27f5bd69027474c64b1c23db5f9931f6634d50bd9edb,188869
+.claude/agents/thiet-ke-nghien-cuu.md,8c4e7d82d6e454a686d51eae79a188037e8c3e0e32a48a6f5b990c3f7ce6e7a5,188872
 
 .claude/agents/thong-ke-vien-phan-bien.md,c277ba019d0f59e9c26253b9fb7e65062c4ea82b880100d561406e028b8db373,34510
 

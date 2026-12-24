@@ -20,6 +20,8 @@ khoá một hành vi:
 """
 from __future__ import annotations
 
+import inspect
+import json
 import re
 import sys
 import types
@@ -190,6 +192,26 @@ def test_kich_ban_dung_nen_g0_benh_chung_va_khong_doi_kich_ban_goc():
     assert "phỏng vấn" in KB_GC["pi"]["G1"]["data_collection_method"]
     assert KB_NC["ho_so_tron_vong"]["ky_G2"]["--g2-registration-id"] != KB_GC["ho_so_tron_vong"]["ky_G2"][
         "--g2-registration-id"]
+
+
+def test_doan_tuyen_chon_noi_ro_dem_theo_luot_chon(tmp_path):
+    """25/12/2026 — đọc bài giả lập như phản biện: «300 ca bệnh, 600 chứng» bị hiểu là 900 NGƯỜI khác nhau, trong khi
+    chứng lấy theo tập nguy cơ (Lubin & Gail 1984, PMID 6375751) có thể vào nhiều bộ ghép và về sau thành ca. Đoạn
+    tuyển chọn phải nói rõ đang đếm lượt chọn; thiết kế khác không có câu này."""
+    meta = tmp_path / "study_meta.json"
+    meta.write_text(json.dumps(_meta(KB_NC), ensure_ascii=False), encoding="utf-8", newline="\n")
+    k = {"da_co_so": True}
+    cau = G7._cau_cuoi_luong_g7(tmp_path, k)
+    assert len(cau) == 1 and "đếm theo lượt chọn vào bộ ghép" in cau[0] and "hơn một bộ ghép" in cau[0]
+    assert cau[0].endswith(".  ")  # đứng trong cùng đoạn với các con số, không dính câu sau
+    # sổ sàng lọc chưa dùng được thì đoạn còn là chỗ trống: không có «các con số ở đoạn này» để giải thích
+    assert G7._cau_cuoi_luong_g7(tmp_path, None) == []
+    for tk in ("case_control", "cohort"):  # bệnh–chứng ghép cặp thường và thuần tập: không có câu này
+        meta.write_text(json.dumps({"gate_params": {"G1": {"design": tk}}}), encoding="utf-8", newline="\n")
+        assert G7._cau_cuoi_luong_g7(tmp_path, k) == [], tk
+    # dây nối: lời gọi dựng đoạn tuyển chọn phải nối câu này sau các con số
+    assert "\n             + _cau_cuoi_luong_g7(out_dir, k))(doc_so_do_luong_g7(out_dir, study))," in inspect.getsource(
+        G7.main)
 
 
 def test_so_pham_vi_do_benh_chung_long_tron_vong():

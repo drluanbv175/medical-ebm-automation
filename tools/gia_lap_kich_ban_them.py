@@ -54,7 +54,7 @@ SAI_LECH_PI: Dict[str, List[Dict[str, str]]] = {
          "bien_phap": "Định nghĩa phơi nhiễm bằng ít nhất 80% số ngày có thuốc theo đơn cấp trong 12 tháng",
          "chieu": "Phân loại sai không phân biệt theo kết cục kéo ước lượng về giá trị 1 (thấp hơn thực tế)"},
         {"sai_lech": "Sai lệch thông tin do mã chẩn đoán gãy xương",
-         "bien_phap": "Kiểm 10% hồ sơ biến cố bằng phim X-quang",
+         "bien_phap": "Đối chiếu mã chẩn đoán với phim X-quang trong hồ sơ",
          "chieu": "Ghi mã thiếu như nhau ở hai nhóm làm nguy cơ tương đối được ước lượng thấp hơn thực tế"},
         {"sai_lech": "Sai lệch do mất theo dõi khi người bệnh chuyển nơi khám",
          "bien_phap": "Không loại ai theo thời gian theo dõi; gán đa trị kết cục thiếu; phân tích độ nhạy loại "

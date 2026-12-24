@@ -128,6 +128,30 @@
       "cu": "\"thuần tập, phơi nhiễm trích theo cùng phiếu, cùng định nghĩa và cùng cửa sổ 30 \"",
       "moi": "\"thuần tập, phơi nhiễm trích theo phiếu, định nghĩa và cửa sổ 30 \"",
       "test": "tests/test_bien_the_benh_chung_long_20261217.py"
+    },
+    {
+      "ma": "NC-CAU-DEM-LUOT",
+      "chot": "[Bệnh–chứng lồng] Đoạn tuyển chọn nói rõ các con số đếm theo lượt chọn vào bộ ghép",
+      "tep": "tools/bien_the_thiet_ke.py",
+      "cu": "    \"ban_thao_g7\": {\"cau_cuoi_luong\": (",
+      "moi": "    \"ban_thao_g7\": {\"cau_cuoi_luong_tat\": (",
+      "test": "tests/test_bien_the_benh_chung_long_20261217.py"
+    },
+    {
+      "ma": "NC-CAU-DEM-CHUA-CO-SO",
+      "chot": "[Bệnh–chứng lồng] Chưa có sổ sàng lọc dùng được thì không in câu giải thích con số",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "    cau = BTTK.ban_thao_g7(_doc_meta_g7(out_dir), \"cau_cuoi_luong\") if k else None\n",
+      "moi": "    cau = BTTK.ban_thao_g7(_doc_meta_g7(out_dir), \"cau_cuoi_luong\")\n",
+      "test": "tests/test_bien_the_benh_chung_long_20261217.py"
+    },
+    {
+      "ma": "NC-CAU-DEM-DAY-NOI",
+      "chot": "[Bệnh–chứng lồng] Lời gọi dựng đoạn tuyển chọn nối câu đếm lượt chọn sau các con số",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "             + _cau_cuoi_luong_g7(out_dir, k))(doc_so_do_luong_g7(out_dir, study)),",
+      "moi": "             )(doc_so_do_luong_g7(out_dir, study)),",
+      "test": "tests/test_bien_the_benh_chung_long_20261217.py"
     }
   ]
 }
