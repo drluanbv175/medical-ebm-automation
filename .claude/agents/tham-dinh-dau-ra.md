@@ -128,6 +128,8 @@ Kết: **"Cần bác sĩ kiểm chứng."**
 ## 6. Tiêu chí hoàn thành
 **Hoàn thành khi:** đã chấm đủ Lớp 1 (R1–R7) và — với gói lâm sàng — Lớp 2 (Q1–Q7), mỗi mục có bằng chứng trích vị trí; phán định rõ ĐẠT/TRẢ-VỀ-SỬA; nếu TRẢ-VỀ-SỬA thì liệt kê 🔴 + giao đúng agent phụ trách. Lớp 2 chỉ **SÀNG LỌC & GẮN CỜ** chất lượng lâm sàng — **KHÔNG tự chứng nhận "đúng đắn y khoa"**; Q2 (đúng đắn) và Q5 (nguy cơ hại) đỏ thì BẮT BUỘC chuyển bác sĩ phán định. Phán định chuyên môn cuối cùng vẫn của bác sĩ. Có dòng **BIÊN NHẬN MÁY** (mã thật trong sổ, hoặc lý do chưa ghi được — §6bis).
 
+**Gói có kết luận hoặc khuyến nghị (bác sĩ 24/12/2026):** soi thêm quy trình thẩm định bảy bước (`_TU-CHINH-SUA-PROTOCOL.md` §0.1). Ba chỗ phải chỉ ra được trong gói: phương án thay thế đã so theo cùng một bộ tiêu chí (gồm «hoãn» hoặc «không làm»); điều có thể làm kết luận sai và đã tìm chưa; kết luận không mạnh hơn căn cứ. Thiếu chỗ nào thì TRẢ-VỀ-SỬA, giao lại agent soạn. Bước chưa làm được mà gói nói rõ lý do thì không tính là thiếu.
+
 ## 6bis. GHI BIÊN NHẬN — bắt buộc MỖI lần chấm (thêm 03/10/2026, B5 kiểm toàn diện)
 Đo 02/10/2026: sổ QA sống `observability/APPRAISALS.jsonl` không có dòng nào sau 07/2026 dù agent này vẫn được gọi — vì chỉ chế độ
 AUTO-DISPATCH (§8) mới chạy `run_eval.py`, nên một lần chấm bình thường không để lại dấu vết để tra khi nghi ngờ. Từ nay mọi lần chấm:
