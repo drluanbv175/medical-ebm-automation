@@ -208,6 +208,22 @@
       "cu": "\"disclaimer\", \"ghi_chu\", \"phan_mem\"})",
       "moi": "\"disclaimer\", \"ghi_chu\"})",
       "test": "tests/test_doc_bai_nhu_phan_bien_20261224.py::test_chi_muc_g6_ghi_phien_ban_va_tai_chay_khong_so_phien_ban"
+    },
+    {
+      "ma": "DPB-THIET-LAP-NOI",
+      "chot": "[Đọc bài như phản biện 24/12] câu phần mềm kèm thiết lập khi chuẩn báo cáo đòi (STREGA 12a, STROBE-MR 9a)",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "+ (f\"; {thiet_lap}\" if thiet_lap else \"\")",
+      "moi": "+ \"\"",
+      "test": "tests/test_doc_bai_nhu_phan_bien_20261224.py::test_phan_mem_kem_thiet_lap_khi_chuan_doi"
+    },
+    {
+      "ma": "DPB-THIET-LAP-MR",
+      "chot": "[Đọc bài như phản biện 24/12] số lần bootstrap và hạt giống lấy từ lượt chạy, không phải hằng mặc định",
+      "tep": "tools/mo_hinh_mr.py",
+      "cu": "lấy từ {tv['so_lan_bootstrap']} lần bootstrap",
+      "moi": "lấy từ {SO_LAN_BOOT} lần bootstrap",
+      "test": "tests/test_doc_bai_nhu_phan_bien_20261224.py::test_phan_mem_kem_thiet_lap_khi_chuan_doi"
     }
   ]
 }

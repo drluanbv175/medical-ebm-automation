@@ -123,6 +123,21 @@ def test_phu_luc_cua_de_cuong_noi_ro_khi_chep_sang_bai(cau, ra):
     assert G7._phu_luc_de_cuong_g7(cau) == ra
 
 
+def test_moi_phu_luc_nhac_o_phuong_phap_la_cua_de_cuong():
+    """Tổng quan phạm vi: biểu mẫu trích dữ liệu khai ở G1 dẫn «ở Phụ lục D»; bài không có phụ lục đó (24/12/2026)."""
+    khuon = ("## I. GIỚI THIỆU\n\nX.\n\n## II. PHƯƠNG PHÁP\n\nmã từng biến ở {pp}; theo Phụ lục II Nghị định 13.\n\n"
+             "## III. KẾT QUẢ\n\nXem Phụ lục A.\n\n## IV. BÀN LUẬN\n\nX.\n")
+    van = G7._phu_luc_phuong_phap_g7(khuon.format(pp="Phụ lục D"))
+    assert van == khuon.format(pp="Phụ lục D của đề cương")   # phần khác và phụ lục văn bản luật giữ nguyên
+    assert not [x for x in QDSK.quet(van) if "Phụ lục D" in x] and [x for x in QDSK.quet(van) if "Phụ lục A" in x]
+
+
+def test_ban_thao_sinh_ra_di_qua_buoc_ghi_ro_phu_luc():
+    import inspect
+    assert inspect.getsource(G7.generate_manuscript).rstrip().endswith(
+        'return _phu_luc_phuong_phap_g7("\\n".join(lines))')
+
+
 _BL = "Độ thống nhất mã hoá giữa hai người (G6): kappa Cohen = {k}; 60/80 quyết định trùng nhau\n\n## IV. BÀN LUẬN\n\n"
 
 
@@ -279,6 +294,9 @@ def test_noi_chua_lam_viec_bai_da_bao_cao(van, dinh):
     "Hạn chế: nghiên cứu chưa phân nhóm theo loại thuốc.",                             # bài không có phân nhóm
     "Bài này chưa đánh giá sai lệch công bố.",
     "Hướng tiếp: đánh giá mức chắc chắn theo GRADE.",
+    # bài tổng quan ô: đánh giá LẠI khi có tổng quan mới là kế hoạch cập nhật, không phải việc chưa làm
+    ("| Kết cục | Mức chắc chắn (GRADE) |\n|---|---|\n| Tử vong | Trung bình |\n\nHướng tiếp: cập nhật khi có "
+     "tổng quan mới và đánh giá lại mức chắc chắn GRADE cho từng kết cục."),
 ])
 def test_han_che_that_khong_bi_bao_nham(van):
     assert not [x for x in QDSK.quet(van) if x.startswith("Q6")]

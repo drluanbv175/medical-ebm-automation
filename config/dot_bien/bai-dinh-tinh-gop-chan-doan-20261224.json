@@ -146,6 +146,14 @@
       "test": "tests/test_bai_dinh_tinh_gop_chan_doan_nhu_phan_bien_20261224.py::test_han_che_that_khong_bi_bao_nham"
     },
     {
+      "ma": "DTG-Q6-LAI",
+      "chot": "Q6: kế hoạch đánh giá LẠI mức chắc chắn khi có tổng quan mới không bị coi là việc chưa làm",
+      "tep": "tools/quet_dien_sai_kieu.py",
+      "cu": "{0,160}(?:đánh giá|xếp)(?! lại)\"",
+      "moi": "{0,160}(?:đánh giá|xếp)\"",
+      "test": "tests/test_bai_dinh_tinh_gop_chan_doan_nhu_phan_bien_20261224.py::test_han_che_that_khong_bi_bao_nham"
+    },
+    {
       "ma": "DTG-Q3-HS",
       "chot": "[Đọc bài định tính, gộp, chẩn đoán như phản biện 24/12] hệ số mô hình quá bốn chữ số có nghĩa vẫn bị báo",
       "tep": "tools/quet_dien_sai_kieu.py",
@@ -221,9 +229,25 @@
       "ma": "DTG-PL-DE-CUONG",
       "chot": "[Đọc bài định tính, gộp, chẩn đoán như phản biện 24/12] phụ lục của đề cương nói rõ khi chép sang bài",
       "tep": "tools/run_g7_auto.py",
-      "cu": "return _PHU_LUC_DE_CUONG.sub(r\"\\1 của đề cương\", cau)",
+      "cu": "return QDSK.NHAC_PHU_LUC.sub(r\"\\g<0> của đề cương\", cau)",
       "moi": "return cau",
       "test": "tests/test_bai_dinh_tinh_gop_chan_doan_nhu_phan_bien_20261224.py::test_phu_luc_cua_de_cuong_noi_ro_khi_chep_sang_bai"
+    },
+    {
+      "ma": "DTG-PL-PP",
+      "chot": "[Đọc bản thảo như phản biện 24/12] phụ lục nhắc ở mục Phương pháp nói rõ là của đề cương, ở mọi thiết kế",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "return van if not 0 <= dau < cuoi else",
+      "moi": "return van if dau else",
+      "test": "tests/test_bai_dinh_tinh_gop_chan_doan_nhu_phan_bien_20261224.py::test_moi_phu_luc_nhac_o_phuong_phap_la_cua_de_cuong"
+    },
+    {
+      "ma": "DTG-PL-DAY",
+      "chot": "[Đọc bản thảo như phản biện 24/12] bản thảo sinh ra đi qua bước ghi rõ phụ lục của đề cương",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "    return _phu_luc_phuong_phap_g7(\"\\n\".join(lines))",
+      "moi": "    return \"\\n\".join(lines)",
+      "test": "tests/test_bai_dinh_tinh_gop_chan_doan_nhu_phan_bien_20261224.py::test_ban_thao_sinh_ra_di_qua_buoc_ghi_ro_phu_luc"
     },
     {
       "ma": "DTG-KAPPA-THAP",

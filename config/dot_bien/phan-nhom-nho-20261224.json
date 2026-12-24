@@ -1,0 +1,29 @@
+{
+  "ghi_chu": "24/12/2026 — phân nhóm quá nhỏ để chạy mô hình phải được báo cáo kèm lý do (kịch bản rct_bat_cheo).",
+  "dot_bien": [
+    {
+      "ma": "PNN-LY-DO",
+      "chot": "[Phân nhóm nhỏ 24/12] phân nhóm quá nhỏ thì bài viết lý do, không để ô chờ",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "    khac = [_CHUA_CHAY_MO_HINH.sub(_cau_phan_nhom_nho, d) for d in khac or []]",
+      "moi": "    khac = list(khac or [])",
+      "test": "tests/test_phan_nhom_nho_20261224.py::test_phan_nhom_nho_viet_ro_ly_do_khong_de_o_trong"
+    },
+    {
+      "ma": "PNN-CHI-PHAN-NHOM",
+      "chot": "[Phân nhóm nhỏ 24/12] độ nhạy bị rào cỡ mẫu vẫn chờ thống kê viên",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "        return [f\"{tieu_de}: [CẦN THỐNG KÊ VIÊN — G6 không chạy mô hình: {_trong_o(mh['warning'])}]  \", \"\"]",
+      "moi": "        return [f\"{tieu_de}: không ước lượng, {_trong_o(mh['warning'])}  \", \"\"]",
+      "test": "tests/test_phan_nhom_nho_20261224.py::test_do_nhay_bi_rao_van_la_o_cho_thong_ke_vien"
+    },
+    {
+      "ma": "PNN-TEN",
+      "chot": "[Phân nhóm nhỏ 24/12] lý do không so được gọi tên phân nhóm, không gọi mã phân tích",
+      "tep": "tools/so_sanh_phan_nhom.py",
+      "cu": "ten = {i: ten_muc(m) or i for i, m in zip(ids, h[\"muc\"])}",
+      "moi": "ten = {i: i for i, m in zip(ids, h[\"muc\"])}",
+      "test": "tests/test_phan_nhom_nho_20261224.py::test_ly_do_khong_so_duoc_goi_ten_phan_nhom"
+    }
+  ]
+}

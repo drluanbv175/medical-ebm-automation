@@ -340,11 +340,12 @@ def khoi(cach: Optional[str], ds: List[Any], ket: List[Any]) -> Dict[str, Any]:
                     and isinstance(n := (x.get("uoc_luong") or {}).get("n_total"), int)), None)
     for h in ho:
         ids = [str(m["id"]) for m in h["muc"]]
+        ten = {i: ten_muc(m) or i for i, m in zip(ids, h["muc"])}  # người đọc bài không biết mã phân tích
         thieu = [i for i in ids if i not in chay]
         if thieu:
             theo_sap = all((theo_ma.get(i) or {}).get("trang_thai") == "KHONG_CHAY_THEO_SAP" for i in thieu)
             le.append(_khong_so(h["bien"], ids, "du_lieu" if theo_sap else "he",
-                                f"không có kết quả của phân nhóm {', '.join(thieu)}"
+                                f"không có kết quả của phân nhóm {', '.join(ten[i] for i in thieu)}"
                                 + (" (không chạy theo điều kiện SAP định trước)" if theo_sap else "")))
             continue
         hang = {i: _hang(chay[i]) for i in ids}
@@ -357,8 +358,9 @@ def khoi(cach: Optional[str], ds: List[Any], ket: List[Any]) -> Dict[str, Any]:
         for cap in dict.fromkeys(c for v in lay.values() for c in v):
             vang = [i for i in ids if cap not in lay[i]]
             if vang:
-                le.append(_khong_so(h["bien"], ids, "du_lieu", f"ước lượng «{chon[0]} — {chon[1]}» không có ở "
-                                                               f"{', '.join(vang)}"))
+                le.append(_khong_so(h["bien"], ids, "du_lieu", f"không có ước lượng {chon[0]} "
+                                    f"{chon[1][:1].lower() + chon[1][1:]} ở phân nhóm "
+                                    f"{', '.join(ten[i] for i in vang)}"))
                 continue
             muc = [{"id": m["id"], "ten": ten_muc(m), "dieu_kien": m["dieu_kien"],
                     "n": (chay[i].get("uoc_luong") or {}).get("n_total"), **{k: lay[i][cap][k] for k in

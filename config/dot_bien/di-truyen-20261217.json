@@ -165,8 +165,8 @@
       "ma": "DT-LG-HOI-TU",
       "chot": "[Di truyền] Newton–Raphson không hội tụ ⇒ từ chối",
       "tep": "tools/mo_hinh_lien_quan_di_truyen.py",
-      "cu": "    if np.max(np.abs(buoc)) > 1e-8:\n        raise TuChoi(\"liên quan di truyền — Newton–Raphson không hội tụ sau 100 vòng\")",
-      "moi": "    if np.max(np.abs(buoc)) > 1e8:\n        raise TuChoi(\"liên quan di truyền — Newton–Raphson không hội tụ sau 100 vòng\")",
+      "cu": "    if np.max(np.abs(buoc)) > 1e-8:\n        raise TuChoi(f\"liên quan di truyền — Newton–Raphson không hội tụ sau {VONG_TOI_DA} vòng\")",
+      "moi": "    if np.max(np.abs(buoc)) > 1e8:\n        raise TuChoi(f\"liên quan di truyền — Newton–Raphson không hội tụ sau {VONG_TOI_DA} vòng\")",
       "test": "tests/test_bien_the_di_truyen_20261217.py"
     },
     {

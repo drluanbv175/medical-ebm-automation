@@ -481,7 +481,7 @@ def _q5(s: str) -> Optional[str]:
 
 #: (tên việc, dấu vết đã làm và có số trong bài, câu nói chưa làm) — 24/12/2026: bài gộp in kiểm định Egger, Q giữa
 #: phân nhóm và bảng GRADE, rồi Bàn luận viết «chưa đánh giá sai lệch công bố», «chưa phân nhóm theo thuốc»,
-#: «hướng tiếp: đánh giá mức chắc chắn GRADE»
+#: «hướng tiếp: đánh giá mức chắc chắn GRADE». «Đánh giá LẠI khi có tổng quan mới» là kế hoạch cập nhật, không mâu thuẫn
 _MAU_THUAN = (
     ("sai lệch công bố", re.compile(r"hệ số bất đối xứng\s*=\s*[-−]?\d"),
      re.compile(r"chưa (?:được )?(?:đánh giá|kiểm định|khảo sát|xét)(?: được)? (?:sai lệch|thiên lệch|sai số) công bố"
@@ -492,8 +492,8 @@ _MAU_THUAN = (
                 re.IGNORECASE)),
     ("mức chắc chắn GRADE",
      re.compile(r"^\|.*\|[ \t]*(?:Cao|Trung bình|Thấp|Rất thấp)[ \t]*\|[ \t]*$", re.MULTILINE),
-     re.compile(r"chưa (?:được )?(?:đánh giá|xếp)[^.;\n]{0,40}GRADE|[Hh]ướng tiếp[^.\n]{0,160}(?:đánh giá|xếp)"
-                r"[^.\n]{0,30}GRADE|cần (?:thêm )?(?:đánh giá|xếp)[^.\n]{0,60}GRADE")),
+     re.compile(r"chưa (?:được )?(?:đánh giá|xếp)[^.;\n]{0,40}GRADE|[Hh]ướng tiếp[^.\n]{0,160}(?:đánh giá|xếp)(?! lại)"
+                r"[^.\n]{0,30}GRADE|cần (?:thêm )?(?:đánh giá|xếp)(?! lại)[^.\n]{0,60}GRADE")),
 )
 _DAU_BANG_GRADE = re.compile(r"^\|.*Mức chắc chắn \(GRADE\)", re.MULTILINE)
 #: biến phân nhóm bài đã báo cáo («… phân nhóm theo `thuoc` …»)
@@ -511,7 +511,7 @@ _KAPPA_MA_HOA = re.compile(r"mã hoá giữa hai người[^\n]{0,40}?kappa Cohen
 _MUC_HAN_CHE = re.compile(r"^\*\*(?:§\d+ )?Hạn chế[^\n]*?\*\*(.*?)(?=^\*\*[^*\n]+\*\*|^## |\Z)",
                           re.MULTILINE | re.DOTALL)
 _NOI_THONG_NHAT = re.compile(r"thống nhất|kappa|bất đồng|đồng thuận", re.IGNORECASE)
-_NHAC_PHU_LUC = re.compile(r"\b(?:Phụ lục [A-Z0-9]{1,2}|(?:ở|trong) phụ lục)\b"
+NHAC_PHU_LUC = re.compile(r"\b(?:Phụ lục [A-Z0-9]{1,2}|(?:ở|trong) phụ lục)\b"
                           r"(?! (?:của|số|trực tuyến|kèm theo|ban hành|Thông tư|Nghị định|Luật|TT|NĐ))")
 _LA_BAN_THAO = re.compile(r"^## .*BÀN LUẬN", re.MULTILINE)
 _LA_HON_HOP = re.compile(r"Thiết kế hỗn hợp định lượng – định tính")
@@ -536,7 +536,7 @@ def _q6_ban_thao(van: str) -> List[Tuple[int, str]]:
                    f"kappa mã hoá giữa hai người là {m[1]}, dưới 0,60 (McHugh 2012, PMID 23092060), mà phần Hạn chế "
                    "không nói tới độ thống nhất khi mã hoá"))
     tieu_de = [d.casefold() for d in re.findall(r"^#+ .*", van, re.MULTILINE) if "phụ lục" in d.casefold()]
-    for m in _NHAC_PHU_LUC.finditer(van):
+    for m in NHAC_PHU_LUC.finditer(van):
         ten = m[0].casefold() if m[0].startswith("P") else "phụ lục"
         if any(re.search(rf"{ten}\b", d) for d in tieu_de):
             continue

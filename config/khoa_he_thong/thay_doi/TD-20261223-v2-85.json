@@ -1,0 +1,22 @@
+{
+ "ma": "TD-20261223-v2-85",
+ "phien_ban": 2,
+ "luc": "2026-12-23T23:10:33Z",
+ "ly_do": "Luật Q6 về mức chắc chắn GRADE chỉ bắt câu nói việc chưa làm; kế hoạch đánh giá lại khi có tổng quan mới không còn bị báo nhầm, nên kịch bản tổng quan ô khoá được G10",
+ "tep": [
+  "tools/quet_dien_sai_kieu.py",
+  "tests/test_bai_dinh_tinh_gop_chan_doan_nhu_phan_bien_20261224.py",
+  "config/dot_bien/bai-dinh-tinh-gop-chan-doan-20261224.json"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "b01e05e94231963c8291fdb69c60aa928299e3a8"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

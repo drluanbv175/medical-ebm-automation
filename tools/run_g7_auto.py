@@ -40,6 +40,7 @@ Nguyên tắc bất biến:
 
 import argparse
 import csv
+import importlib
 import io
 import json
 import math
@@ -1713,8 +1714,20 @@ def dung_phan_nhom_g6(out_dir: Path) -> Optional[list[str]]:
     # cam kết, G6 đã chạy, bản thảo không nhắc
     khac = dung_ket_cuc_phu_g6(out_dir, vai="nhom_con", chon=lambda pt: not _la_phan_nhom_gop(pt), ten_loai="phân nhóm",
                                tieu_de_khoi=tieu_de)
-    tat_ca = [*(dong or []), *((khac or [])[2:] if dong else khac or [])]
+    khac = [_CHUA_CHAY_MO_HINH.sub(_cau_phan_nhom_nho, d) for d in khac or []]
+    tat_ca = [*(dong or []), *(khac[2:] if dong else khac)]
     return ["**§3b Phân nhóm tiền định (SAP):**  ", *tat_ca, *khoi_so_sanh_phan_nhom_g7(out_dir)] if tat_ca else None
+
+
+_CHUA_CHAY_MO_HINH = re.compile(r": \[CẦN THỐNG KÊ VIÊN — G6 không chạy mô hình: ([^\[\]]+)\]")
+
+
+def _cau_phan_nhom_nho(m: Any) -> str:
+    """24/12/2026 (kịch bản rct_bat_cheo, phân nhóm nữ 18 người): rào cỡ mẫu của G6 không cho chạy mô hình ở MỘT PHÂN NHÓM
+    là kết quả phải báo cáo kèm lý do, không phải ô chờ ai quyết — ô đó từng thành «chưa có thông tin». Phân tích chính
+    và độ nhạy bị rào thì vẫn là ô chờ thống kê viên."""
+    ly = m[1].strip().rstrip(".")
+    return f": không ước lượng ở phân nhóm này, vì {ly[:1].lower() + ly[1:]}."
 
 
 def khoi_so_sanh_phan_nhom_g7(out_dir: Path) -> list[str]:
@@ -5918,22 +5931,30 @@ def _thieu_du_lieu_g6(tt: Any) -> Optional[dict]:
     return ra
 
 
+#: phân tích đặc thù mà khối kết quả riêng KHÔNG tự kể dữ liệu thiếu ⇒ câu chung kể thay, theo đúng đơn vị quan sát
+_LOAI_KE_THIEU = {"du_bao": "người", "chan_doan": "người", "ca_thuan_tap": "người", "sccs": "người",
+                  "canh_tranh": "người", "diem_xu_huong": "người", "di_truyen": "người", "sinh_thai": "khu vực",
+                  "chuoi_thoi_gian": "điểm thời gian"}
+
+
 def _dong_thieu_dac_thu(tt: dict, sap: Optional[dict]) -> list[str]:
-    """Dữ liệu thiếu của phân tích dự báo và chẩn đoán (TRIPOD+AI 2024 mục 11, STARD 2015 mục 16). 24/12/2026: Phương
-    pháp chép «gán đa trị m = 20» của SAP mà hai phân tích này chỉ dùng ca đủ dữ liệu, và Kết quả không nói có ai thiếu
-    dữ liệu hay không. Không ai thiếu ⇒ nói phép gán không cần dùng; có người bị loại mà SAP định gán đa trị ⇒ ô chờ
+    """Dữ liệu thiếu của phân tích đặc thù (TRIPOD+AI 2024 mục 11, STARD 2015 mục 16, STROBE 2007 mục 14b). 24/12/2026: sơ
+    đồ luồng ghi «không có người nào» bị loại, nhưng số người thiếu dữ liệu theo biến vẫn phải có câu riêng — bài ca–
+    thuần tập và chuỗi ca tự đối chứng thiếu hẳn mục này, bài điểm xu hướng chỉ có câu về hồ sơ không xét được tiêu
+    chuẩn. Phương pháp chép «gán đa trị m = 20» của SAP mà phân tích đặc thù chỉ dùng ca đủ dữ liệu. Không ai thiếu ⇒ nói phép gán không cần dùng; có người bị loại mà SAP định gán đa trị ⇒ ô chờ
     thống kê viên, vì đó là chỗ làm khác SAP."""
     n, tb = tt.get("n_loai_thieu"), tt.get("thieu_theo_bien")
-    if tt.get("loai_dac_thu") not in ("du_bao", "chan_doan") or not isinstance(n, int) or not isinstance(tb, dict):
+    if tt.get("loai_dac_thu") not in _LOAI_KE_THIEU or not isinstance(n, int) or not isinstance(tb, dict):
         return []
     gan = bool(re.search(r"gán đa trị|multiple imputation|\bMI\b", str((sap or {}).get("du_lieu_thieu") or ""), re.I))
+    dv = _LOAI_KE_THIEU[tt["loai_dac_thu"]]
     if n == 0:
-        return ["Không người nào thiếu dữ liệu ở các biến của phân tích chính"
+        return [f"Không {dv} nào thiếu dữ liệu ở các biến của phân tích chính"
                 + (", nên phép gán đa trị định trước trong SAP không cần dùng" if gan else "") + ".  "]
-    ds = " · ".join(f"`{_mot_dong(k, 60)}` ({_so_g6(v)} người)" for k, v in tb.items() if v)
-    return [f"Số người không vào phân tích chính vì thiếu dữ liệu: {_so_g6(n)}" + (f"; biến thiếu: {ds}" if ds else "")
+    ds = " · ".join(f"`{_mot_dong(k, 60)}` ({_so_g6(v)} {dv})" for k, v in tb.items() if v)
+    return [f"Số {dv} không vào phân tích chính vì thiếu dữ liệu: {_so_g6(n)}" + (f"; biến thiếu: {ds}" if ds else "")
             + f" {NHAN_DOI_CHIEU_G6}  "] + (
-        ["[CẦN THỐNG KÊ VIÊN — SAP định gán đa trị nhưng phân tích này chỉ dùng người đủ dữ liệu: chạy bản gán đa trị, hoặc "
+        ["[CẦN THỐNG KÊ VIÊN — SAP định gán đa trị nhưng phân tích này chỉ dùng ca đủ dữ liệu: chạy bản gán đa trị, hoặc "
          "ghi thay đổi so với SAP kèm lý do]  "] if gan else [])
 
 
@@ -6963,7 +6984,11 @@ def phan_mem_da_chay_g7(out_dir: Path) -> str:
     pm = _doc_json_g7(d / TEP_SAP_KET_QUA_G6).get("phan_mem")
     if not (isinstance(pm, dict) and pm.get("python")):
         return ""
-    song_con = "kaplan_meier" in _doc_json_g7(d / "G6_analysis_summary.json")  # lifelines chỉ dùng cho phân tích sống còn
+    tt = _doc_json_g7(d / "G6_analysis_summary.json")
+    song_con = "kaplan_meier" in tt  # lifelines chỉ dùng cho phân tích sống còn
+    # STREGA 2009 mục 12a, STROBE-MR 2021 mục 9a: phần mềm, phiên bản VÀ thiết lập đã dùng
+    bo_may = {"di_truyen": "mo_hinh_lien_quan_di_truyen", "mr": "mo_hinh_mr"}.get(str(tt.get("loai_dac_thu")))
+    thiet_lap = importlib.import_module(bo_may).cau_thiet_lap(tt.get("dac_thu") or {}) if bo_may else ""
     goi = ", ".join(f"{k} {v}" for k, v in (pm.get("goi") or {}).items() if k != "lifelines" or song_con)
     cheo = _doc_json_g7(d / "G6_kiem_cheo.json").get("phan_mem") or {}
     ten = []
@@ -6972,6 +6997,7 @@ def phan_mem_da_chay_g7(out_dir: Path) -> str:
         if (cheo.get(khoa) or {}).get("trang_thai") == "KHOP" and ban:
             ten.append(f"{'R' if khoa == 'r' else 'IBM SPSS Statistics'} {ban[0]}")
     return (f"Python {pm['python']}" + (f" ({goi})" if goi else "")
+            + (f"; {thiet_lap}" if thiet_lap else "")
             + (f"; ước lượng của phân tích chính được tính lại độc lập bằng {' và '.join(ten)} và cho kết quả khớp" if ten else ""))
 
 
@@ -8606,13 +8632,17 @@ _CO_BAN_DINH_TINH_G7 = (("central_phenomenon", "Hiện tượng trung tâm"), ("
                         ("saturation_criterion", "Tiêu chí bão hoà"), ("phan_tich", "Phân tích dữ liệu định tính"))
 
 
-_PHU_LUC_DE_CUONG = re.compile(r"\b(Phụ lục [A-Z0-9]{1,2}|(?:ở|trong) phụ lục)\b(?! (?:của|số))")
-
-
 def _phu_luc_de_cuong_g7(cau: str) -> str:
     """Lời khai ở G1 dẫn «Phụ lục C» của ĐỀ CƯƠNG; chép sang bài báo mà không nói rõ thì người đọc tìm một phụ lục bài
     không có (24/12/2026)."""
-    return _PHU_LUC_DE_CUONG.sub(r"\1 của đề cương", cau)
+    return QDSK.NHAC_PHU_LUC.sub(r"\g<0> của đề cương", cau)
+
+
+def _phu_luc_phuong_phap_g7(van: str) -> str:
+    """Mục Phương pháp chép lời khai G1 từ nhiều chỗ (biểu mẫu trích dữ liệu, cách đo kết cục, quy trình phỏng vấn…); mọi
+    phụ lục nhắc ở đó là của ĐỀ CƯƠNG. Tổng quan phạm vi từng in «ở Phụ lục D» mà bài không có phụ lục đó."""
+    dau, cuoi = van.find("\n## II. PHƯƠNG PHÁP"), van.find("\n## III. KẾT QUẢ")
+    return van if not 0 <= dau < cuoi else van[:dau] + _phu_luc_de_cuong_g7(van[dau:cuoi]) + van[cuoi:]
 
 
 def _trich_loi_g7(tep: Path, thu_muc_ban: Path, chu_de: list) -> dict:
@@ -8849,7 +8879,7 @@ def khoi_dinh_tinh_g7(out_dir: Path, meta: dict, nguon: dict) -> dict:
     pp += [_dong_khai(nhan, _gia_tri_chot(nguon.get(k)), nhan.lower()) for k, nhan in _CO_BAN_DINH_TINH_G7
            if _gia_tri_chot(nguon.get(k))]
     pp += [_dong_khai(nhan, _gia_tri_chot(nguon.get(k)), viec) for k, nhan, viec, _c in HH.KHOA_QUY_TRINH_DINH_TINH]
-    ra["phuong_phap_3"] += [_phu_luc_de_cuong_g7(d) for d in pp] + [""]
+    ra["phuong_phap_3"] += pp + [""]
     kq = _ket_qua_dinh_tinh_hon_hop(out_dir) if HH.khoi(meta) else _ket_qua_dinh_tinh_de_tai(out_dir)
     dong = ["**Người tham gia, chủ đề và trích lời minh hoạ (định tính):**  "]
     che = _tuyen_chon_dinh_tinh_da_che_g7(out_dir, kq) if "so_moi" in kq else ""
@@ -11089,7 +11119,7 @@ def generate_manuscript(
         "---",
     ]
 
-    return "\n".join(lines)
+    return _phu_luc_phuong_phap_g7("\n".join(lines))
 
 
 # ════════════════════════════════════════════════════════════════════════════
