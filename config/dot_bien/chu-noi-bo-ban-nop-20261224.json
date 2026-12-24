@@ -200,6 +200,22 @@
       "cu": "        khai_kiem_cheo=khai_kiem_cheo_khong_chung(out_dir, text),\n",
       "moi": "        khai_kiem_cheo=[],\n",
       "test": "tests/test_chu_noi_bo_ban_nop_20261224.py::test_cham_song_g7_goi_phep_kiem_kiem_cheo"
+    },
+    {
+      "ma": "cnb-ke-hoach-kiem-cheo",
+      "chot": "bản thảo không chép kế hoạch kiểm chéo của SAP như việc đã làm",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "for v in ve if v and not G7Q._KHAI_KIEM_CHEO.search(v))",
+      "moi": "for v in ve if v)",
+      "test": "tests/test_chu_noi_bo_ban_nop_20261224.py::test_ban_thao_khong_chep_ke_hoach_kiem_cheo_cua_sap"
+    },
+    {
+      "ma": "cnb-p-bang-nho-hon",
+      "chot": "diễn giải viết «p = < 0,001» bị báo",
+      "tep": "tools/dien_giai_ket_qua.py",
+      "cu": "(re.compile(r\"\\bp\\s*=\\s*[<>]\", re.I),",
+      "moi": "(re.compile(r\"\\bp\\s*==\\s*[<>]\", re.I),",
+      "test": "tests/test_dien_giai_so_trang_thai_20261010.py"
     }
   ]
 }

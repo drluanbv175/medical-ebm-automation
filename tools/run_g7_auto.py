@@ -7364,8 +7364,8 @@ def khung_theo_thiet_ke_g7(design_code: str, ket_cuc_phu_g1: Optional[list],
 
     def muc_phan_tich(sap_lock_text: str, method_line: str, cau_them: str, nguong_alpha: str,
                       khong_kiem_dinh: str = "") -> list[str]:
-        phan_mem = ((sap.get("phan_mem_da_chay") if not dinh_tinh else None) or sap.get("phan_mem")
-                    or "[CẦN — R/Stata/SPSS phiên bản]")
+        phan_mem = ((sap.get("phan_mem_da_chay") if not dinh_tinh else None)
+                    or bo_kiem_cheo_du_kien(sap.get("phan_mem")) or "[CẦN — R/Stata/SPSS phiên bản]")
         if dinh_tinh:
             return ["**§6 Phân tích dữ liệu định tính:**  ",
                     f"Phân tích theo {sap_lock_text}. Phần mềm: {phan_mem}. "
@@ -7437,6 +7437,14 @@ def _sap_tom_tat(out_dir: Path, study: str) -> dict:
                               _co_phan_nhom_gop(out_dir)) if hd else ""
     pm = phan_mem_da_chay_g7(out_dir) if hd else ""
     return ra | ({"phan_nhom": cau} if cau else {}) | ({"phan_mem_da_chay": pm} if pm else {})
+
+
+def bo_kiem_cheo_du_kien(cau: Any) -> str:
+    """Câu phần mềm của SAP khi lùi về nó (G6 chưa ghi phiên bản thực chạy), bỏ vế KẾ HOẠCH chạy lại độc lập hay kiểm
+    chéo: phần Phương pháp viết việc đã làm, mà tệp kiểm chéo chưa có thì chưa khai được. 24/12/2026: bài tổng quan gộp
+    chép «R ≥ 4.3 (metafor) chạy lại độc lập … để kiểm tra chéo trước khi báo cáo»."""
+    ve = [v.strip() for v in str(cau or "").split(";")]
+    return "; ".join(v for v in ve if v and not G7Q._KHAI_KIEM_CHEO.search(v))
 
 
 def phan_mem_da_chay_g7(out_dir: Path) -> str:

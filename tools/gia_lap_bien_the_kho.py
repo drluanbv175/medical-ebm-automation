@@ -2667,8 +2667,8 @@ def _ho_so_trien_khai(goc: Dict[str, Any]) -> Dict[str, Any]:
     dg["muc_5"] = ("Thay đổi mức quan sát được ({its_muc} điểm %) được đặt cạnh mức kỳ vọng 10 điểm % dùng khi tính số "
                    "điểm thời gian; đọc cùng trung thành với các thành phần cốt lõi và thay đổi bối cảnh (nhân lực "
                    "điều dưỡng, đổi phần mềm hồ sơ). Hàm ý cho chính sách và thực hành: huyết áp tâm thu trung "
-                   "bình cũng giảm ngay sau mốc và ước lượng gần như không đổi khi bỏ 6 tháng cuối, nên chiến lược "
-                   "triển khai có căn cứ thử ở các phòng khám khác của bệnh viện; định nghĩa thay thế vẫn dùng trị số "
+                   "bình cũng giảm ngay sau mốc và ước lượng gần như không đổi khi bỏ 6 tháng cuối, nên có căn cứ thử "
+                   "mở rộng chiến lược sang các phòng khám khác của bệnh viện; định nghĩa thay thế vẫn dùng trị số "
                    "của lần đo lại nên chưa loại hết sai lệch đo lường; tính bền vững của can thiệp phụ thuộc duy trì "
                    "kiểm toán–phản hồi và nhân lực điều dưỡng; chưa đủ để kết luận về biến cố tim mạch. Nghiên cứu "
                    "tiếp: chuỗi có đối chứng ở phòng khám chưa triển khai và đánh giá chi phí của chiến lược.")

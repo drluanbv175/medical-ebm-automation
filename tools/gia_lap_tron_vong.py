@@ -3825,7 +3825,8 @@ class TronVong:
             # 24/12/2026: engine không tính NNT khi KTC của hiệu số chứa 0; câu «tức cứ khoảng — người» lọt vào bản thảo
             raise ValueError(f"mục {i} của bản diễn giải viết NNT/NNH trong khi G6 không tính (KTC của hiệu số chứa 0, "
                              "hoặc giả thuyết so với biên) — sửa lời văn của hồ sơ giả lập")
-        van = mau.format(**gt)
+        # mẫu viết «p = {…_p}» mà trị số điền vào đã mang dấu («< 0,001»)
+        van = re.sub(r"\bp = (?=[<>])", "p ", mau.format(**gt))
         if i == 2 and self.thiet_ke == "rct" and gt.get("cau_ton_hai") and "{cau_ton_hai}" not in mau:
             van = f"{van} {gt['cau_ton_hai']}"
         return van
