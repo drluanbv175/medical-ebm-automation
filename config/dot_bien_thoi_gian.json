@@ -2,6 +2,7 @@
  "_ghi_chu": "Giây MỘT lượt pytest của mỗi tệp test mà sổ đột biến khai — chỉ dùng để CÂN mảnh CI (tools/chia_manh_dot_bien.py). 11/12/2026: trung vị giây/đột biến ĐO TRÊN CI (ubuntu-latest, lượt dot-bien-dinh-ky 48714658587, head d075d7af, 3464 đột biến in giây nhờ #600); tệp chưa có số CI dùng số đo Mac 10/12 × 0,75 (tỉ lệ CI/Mac trung vị trên 305 tệp). Đo lại tại máy: python tools/chia_manh_dot_bien.py --do-thoi-gian 16/12/2026: bổ sung 83 tệp test của sổ chưa có giờ (đo Mac một lượt × 0,75 như quy ước trên; số cũ giữ nguyên) — sổ 411 tệp, bảng phủ 100 %. 22/12/2026: bổ sung 74 đích test chưa có giờ (trung vị giây/đột biến của lượt CI 51021258319 chia 1,65 — tỉ lệ đo được giữa bốn luồng và một luồng trên các tệp đã có giờ; tests/test_de_xuat_g0_g1_20261222.py và hai tệp chưa có số CI: đo Mac × 0,75) — thiếu giờ làm mảnh 4 của #754 bị huỷ ở phút 60; từ nay test bắt bảng phủ đủ, điền thêm bằng --do-thoi-gian --chi-thieu.",
  "do_ngay": "2026-12-11",
  "giay": {
+  "tests/test_agent_gate_governance.py": 1.3,
   "tests/test_agent_manifest_khong_diem_nong_20261209.py": 1.4,
   "tests/test_alert_notify_so_da_gui_20261212.py": 1.4,
   "tests/test_an_toan_thuoc_ema_va_loai_san_pham_20261222.py": 1.7,
@@ -616,6 +617,7 @@
   "tests/test_thu_muc_test_exports_20261221.py": 1.0,
   "tests/test_thu_nghiem_icmje_nam_noi_20261208.py": 1.3,
   "tests/test_tien_do_dot_bien_20261210.py": 2.7,
+  "tests/test_tieu_chuan_hoan_thien_20261010.py": 16.5,
   "tests/test_tn_dd_04_khep_bang_chu_ky_20261221.py": 1.0,
   "tests/test_toan_ven_bo_may_can_cu_khoa_20261221.py": 1.3,
   "tests/test_tong_quan_o_chong_lan_20261210.py": 2.3,
