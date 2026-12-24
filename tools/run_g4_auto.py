@@ -202,6 +202,12 @@ def _phuong_phap_du_bao(khung):
             "định (DCA)")
 
 
+#: dòng §4 của mô hình dự báo (24/12/2026): dải ngưỡng là lựa chọn LÂM SÀNG, chốt trước dữ liệu; `chay_sap_g6.kiem` so
+#: đúng dải này với đặc tả, nên bộ máy không tự chọn dải sau khi thấy phân bố nguy cơ
+DONG_DAI_NGUONG = ("- **Dải ngưỡng quyết định (DCA):** [CẦN CHỐT — khoảng xác suất mà người bệnh và bác sĩ còn cân nhắc can "
+                   "thiệp, kèm bước; ví dụ «5–40%, bước 5%»]  ")
+
+
 def _phan_tram(ty_le, mac_dinh="[CẦN từ G3]"):
     """0.8 ⇒ «80%» (làm tròn — int(0.29 * 100) của bản cũ ra 28)."""
     try:
@@ -580,6 +586,12 @@ def muc_hon_hop(meta) -> list:
 DONG_MI_GHEP_CAP = ("- **Gán đa trị cho thiết kế ghép cặp cá thể:** mô hình gán gồm tình trạng ca/chứng, phơi nhiễm, hiệp "
                     "biến và các biến dùng để ghép (Seaman & Keogh 2015); mô hình phân tích trong từng bộ gán là hồi quy "
                     "logistic có điều kiện theo bộ ghép; gộp theo luật Rubin  ")
+#: 24/12/2026 — SAP §6 khi phân tích chính là hồi quy Cox (White & Royston 2009, PMID 19452569; G6 `cox_mi`). Trước đó khuôn
+#: hứa gán đa trị mà không nói thời gian và biến cố vào mô hình gán ra sao, còn G6 thì không gán cho mô hình Cox.
+DONG_MI_SONG_CON = ("- **Gán đa trị cho phân tích sống còn:** mô hình gán gồm chỉ báo biến cố và nguy cơ tích luỹ "
+                    "Nelson–Aalen tại thời điểm theo dõi của từng người, không dùng thời gian thô (White & Royston 2009); "
+                    "người thiếu thời gian theo dõi hoặc biến cố không được gán; mô hình phân tích trong từng bộ gán là "
+                    "hồi quy Cox; gộp log(HR) theo luật Rubin  ")
 
 
 def generate(study, topic, design_code, design_primary, reporting_std,
@@ -741,6 +753,8 @@ def generate(study, topic, design_code, design_primary, reporting_std,
 
     # ── §4: phân tích chính; RCT có estimand + quần thể phân tích CHÍNH ──
     dong_muc4 = [f"- **Phương pháp:** {main_method}  "]
+    if design_code == "prediction" and "đường cong quyết định" in main_method:
+        dong_muc4.append(DONG_DAI_NGUONG)
     if pls_sem:  # 23/11/2026: đề tài PLS-SEM — khối mô hình máy đọc được thay dòng phương pháp chung theo thiết kế
         dong_muc4 = PLS.dong_sap(pls_sem)
     if design_code == "rct":
@@ -955,6 +969,8 @@ def generate(study, topic, design_code, design_primary, reporting_std,
                 "- **Biến đưa vào mô hình imputation:** [CẦN BÁC SĨ ĐIỀN]  "]),
             # 23/11/2026: bệnh–chứng ghép cặp cá thể — gán giữ cấu trúc ghép, phân tích có điều kiện trong từng bộ
             *([DONG_MI_GHEP_CAP] if design_code == "case_control" and (khung or {}).get("kieu_ghep") == "ca_the"
+              else []),
+            *([DONG_MI_SONG_CON] if main_method.startswith("Cox proportional hazards") and not (pls_sem or thieu_bt)
               else []),
             # 23/12/2026: «báo cáo song song» không nói cách nào là kết quả chính ⇒ G6/G7 trình ca đầy đủ ở chỗ phân tích
             # chính; thiết kế có mô hình so sánh nhóm nói thẳng vai của từng cách
@@ -1594,7 +1610,10 @@ def _khung_sap(out, meta):
             ((g1.get("estimand") or {}) if isinstance(g1.get("estimand"), dict) else {}).get(
                 "intercurrent_events_strategy") or ""), re.I)),
         "bien_phan_tich": [f"`{b}` ({khai.get(b) or b})" for b in phan_tich],
-        "bien_imputation": [b for b in ([vt.get("ket_cuc")] + phan_tich) if b],
+        # 24/12/2026: kết cục thời gian đến biến cố ⇒ mô hình gán nhận CHỈ BÁO BIẾN CỐ (kèm nguy cơ tích luỹ ở dòng
+        # `DONG_MI_SONG_CON`), không nhận thời gian thô
+        "bien_imputation": [b for b in ([vt.get("ket_cuc") if vt.get("ket_cuc_kieu") != "thoi_gian_den_su_kien"
+                                         else vt.get("su_kien") or vt.get("ket_cuc")] + phan_tich) if b],
         "khai_niem": khai,
         "bien_cau_truc": {k: vt.get(k) for k, _ in _NHAN_VAI_TRO_CAU_TRUC},
         "bien_mo_ta": list(vt.get("mo_ta") or []),

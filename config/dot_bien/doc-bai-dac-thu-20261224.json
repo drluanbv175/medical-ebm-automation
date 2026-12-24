@@ -597,8 +597,8 @@
       "ma": "DT-DO-NHAY-TRUNG",
       "chot": "[Đọc bản sạch như phản biện 24/12] độ nhạy trùng đúng phân tích chính không tính là bằng chứng độ vững",
       "tep": "tools/so_sanh_phan_nhom.py",
-      "cu": "or all(r[k] == c[0][k] for k in (\"thuoc_do\", \"uoc_luong\", \"ci_95\")):",
-      "moi": "or False:",
+      "cu": "any(a[k] != b[k] for k in (\"thuoc_do\", \"uoc_luong\", \"ci_95\"))",
+      "moi": "(a is not b)",
       "test": "tests/test_doc_bai_nhu_phan_bien_20261224.py::test_do_nhay_trung_phan_tich_chinh_khong_tinh_vao_so_cung_phia"
     },
     {

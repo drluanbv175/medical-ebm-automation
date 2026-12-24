@@ -117,8 +117,8 @@
    "ma": "SK-G6-MI-CHINH",
    "chot": "[SAP khớp đặc tả G6 23/12] SAP chốt gán đa trị mà đặc tả để trống số bộ gán",
    "tep": "tools/chay_sap_g6.py",
-   "cu": "            if (pt.get(\"vai\") == \"chinh\" and dlt.get(\"phan_tich_chinh\") == \"mi\" and ts.get(\"outcome\")",
-   "moi": "            if (False and dlt.get(\"phan_tich_chinh\") == \"mi\" and ts.get(\"outcome\")",
+   "cu": "            if (pt.get(\"vai\") == \"chinh\" and dlt.get(\"phan_tich_chinh\") == \"mi\"\n",
+   "moi": "            if (False and dlt.get(\"phan_tich_chinh\") == \"mi\"\n",
    "test": "tests/test_sap_khop_dac_ta_g6_20261223.py::test_sap_chot_gan_da_tri_thi_phan_tich_chinh_phai_khai_so_bo_gan"
   },
   {

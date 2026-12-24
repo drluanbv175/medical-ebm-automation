@@ -57,8 +57,8 @@ SAI_LECH_PI: Dict[str, List[Dict[str, str]]] = {
          "bien_phap": "Kiểm 10% hồ sơ biến cố bằng phim X-quang",
          "chieu": "Ghi mã thiếu như nhau ở hai nhóm làm nguy cơ tương đối được ước lượng thấp hơn thực tế"},
         {"sai_lech": "Sai lệch do mất theo dõi khi người bệnh chuyển nơi khám",
-         "bien_phap": "Loại người theo dõi dưới 6 tháng; gán đa trị kết cục thiếu; phân tích độ nhạy loại người theo "
-                      "dõi dưới 12 tháng",
+         "bien_phap": "Không loại ai theo thời gian theo dõi; gán đa trị kết cục thiếu; phân tích độ nhạy loại "
+                      "người theo dõi dưới 12 tháng",
          "chieu": ("Chiều lệch không xác định trước; nếu người mất theo dõi có nguy cơ gãy xương cao hơn, ước "
                    "lượng thấp hơn thực tế")},
     ],
@@ -202,7 +202,8 @@ def kich_ban_them(vi: Callable[[str], str], tien_to: str, hom_nay: str = "<HOM_N
                 "inclusion_criteria": ["Tuổi ≥ 60 tại ngày bắt đầu theo dõi",
                                        "Có ≥ 2 lần khám ngoại trú trong 12 tháng trước ngày bắt đầu theo dõi"],
                 "exclusion_criteria": ["Gãy xương trong 12 tháng trước ngày bắt đầu theo dõi",
-                                       "Ung thư di căn xương hoặc đa u tuỷy", "Theo dõi < 6 tháng"],
+                                       "Ung thư di căn xương hoặc đa u tuỷy",
+                                       "Đang lọc máu chu kỳ tại ngày bắt đầu theo dõi"],
                 "setting": "Phòng khám ngoại trú bệnh viện",
                 "study_period": "Dữ liệu 2020-01 đến 2025-12; phân tích 2027-03 đến 2027-09",
                 "intervention_or_exposure": ("Dùng thuốc ức chế bơm proton liên tục ≥ 12 tháng (≥ 80% số ngày có thuốc "
@@ -1249,14 +1250,24 @@ KHOANG_HOP_LE: Dict[str, Tuple[str, str]] = {
 }
 
 
+#: Khoảng của MỘT kịch bản khi tiêu chí nhận hẹp hơn khoảng chung: thuần tập và bệnh–chứng chỉ nhận người từ 60 tuổi
+#: (24/12/2026: từ điển để 18–110 nên Bảng 1 có tứ phân vị dưới của tuổi 51 ở bài «Tuổi ≥ 60» — luật V9).
+KHOANG_THEO_KICH_BAN: Dict[str, Dict[str, Tuple[str, str]]] = {
+    "thuan_tap_phoi_nhiem": {"tuoi": ("60", "110")},
+    "benh_chung": {"tuoi": ("60", "110")},
+}
+
+
 def bien_so_them() -> Dict[str, Dict[str, list]]:
     """Bộ biến + ma trận của 6 kịch bản mới theo khuôn `bien_so` của canary.
 
     Mỗi biến: (tên, loại, nhãn, lựa chọn, kiểm, min, max) — trường số lấy (min, max) ở `KHOANG_HOP_LE`."""
-    def _khoang(ten: str, kiem: str) -> Tuple[str, str]:
-        return KHOANG_HOP_LE.get(ten, ("", "")) if kiem in ("integer", "number") else ("", "")
+    def _khoang(ma: str, ten: str, kiem: str) -> Tuple[str, str]:
+        if kiem not in ("integer", "number"):
+            return "", ""
+        return KHOANG_THEO_KICH_BAN.get(ma, {}).get(ten) or KHOANG_HOP_LE.get(ten, ("", ""))
 
-    return {ma: {"bo_bien": [(t, k, n, lc, v, *_khoang(t, v)) for t, k, n, lc, v, _muc in hs["bo_bien"]],
+    return {ma: {"bo_bien": [(t, k, n, lc, v, *_khoang(ma, t, v)) for t, k, n, lc, v, _muc in hs["bo_bien"]],
                  "ma_tran": list(hs["ma_tran"]),
                  # 22/11/2026: logic nhánh của phiếu (vd «chẩn đoán khác» chỉ hỏi ở người không có bệnh đích)
                  **({"meta_bien": dict(hs["meta_bien"])} if hs.get("meta_bien") else {})}
@@ -1341,13 +1352,13 @@ _TAC_GIA_G7: Dict[str, Any] = {
                "bệnh viện",
     "author_contributions": "Tác giả 1: ý tưởng, thiết kế, thu thập dữ liệu, viết bản thảo; Tác giả 2: kế hoạch phân "
                             "tích, phân tích số liệu, duyệt bản thảo (CRediT)",
-    "coi_declared": "Các tác giả không có xung đột lợi ích liên quan đề tài",
+    "coi_declared": "Các tác giả không có xung đột lợi ích liên quan đến nghiên cứu này",
     "funding_declared": "Không có tài trợ bên ngoài",
     # 22/11/2026 (chiều, K18 CONSORT 4 / TRIPOD+AI 18e–18f): tuyên bố của tác giả nêu CÁCH truy cập mã và từ điển dữ
     # liệu (bản cũ «kịch bản phân tích kèm gói phát hành» không nói người đọc lấy bằng cách nào); phiếu G9 chép đúng
     # câu này.
     "data_sharing_statement": ("Dữ liệu cá thể không chia sẻ công khai theo cam kết bảo mật với người tham gia; mã "
-                               "phân tích (kịch bản R) và từ điển dữ liệu được cung cấp theo yêu cầu gửi tác giả "
+                               "phân tích và từ điển dữ liệu được cung cấp theo yêu cầu gửi tác giả "
                                "liên lạc"),
     # 22/11/2026 (chiều, K18 CONSORT 3/10, STARD 29, TRIPOD+AI 18c, PRISMA 24b/24c): tác giả khai nơi truy cập đề cương
     # và thay đổi so với đề cương — khớp phiếu G9 (`results_match_locked_analysis`, `analysis_deviations_disclosed`)
@@ -1388,7 +1399,7 @@ _TRA_LOI_G7_THUAN_TAP: List[Tuple[str, str]] = [
     (r"tac gia lien lac", "BS. Nguyễn Văn A — liên hệ qua đơn vị chủ trì"),
     (r"ho ten", "BS. Nguyễn Văn A · ThS. Trần Thị B (thống kê viên)"),
     (r"don vi thu 2", "Không có"),
-    (r"icmje form|xem tai lieu 8", "Các tác giả không có xung đột lợi ích liên quan đề tài"),
+    (r"icmje form|xem tai lieu 8", "Các tác giả không có xung đột lợi ích liên quan đến nghiên cứu này"),
 ]
 
 
@@ -1571,12 +1582,16 @@ def sap_g6_tron_vong() -> Dict[str, Dict[str, Any]]:
         "mo_hinh_du_bao": {"tra_loi_G4": _tra_loi_sap(
             "Không áp dụng — nghiên cứu quan sát", "yếu tố dự báo chọn theo y văn trước khi xem dữ liệu, không chọn "
             "theo p", "Dạng tuyến tính kiểm bằng spline; hiệu chuẩn bằng biểu đồ", nhom_gioi,
-            "Bootstrap 500 lần để hiệu chỉnh lạc quan"),
+            "Bootstrap 500 lần để hiệu chỉnh lạc quan") + [(r"dai nguong quyet dinh", "10–50%, bước 10%")],
             "g6": [{"id": "MT1_chinh", "vai": "chinh", "sap_muc": "§4", "sap_neo": "<§4>",
                     "mo_ta": "Mô hình logistic dự báo nhập viện 12 tháng: OR, C-statistic, Brier",
                     "tham_so": {"loai_dac_thu": "du_bao", "outcome": "nhap_vien_12t",
-                                "covariates": ["tuoi", "lvef", "ntprobnp", "egfr"]}},
-                   *_nhom_gioi(1, 0), _CC_DAC_THU,
+                                "covariates": ["tuoi", "lvef", "ntprobnp", "egfr"],
+                                # 24/12/2026: đúng dải ngưỡng SAP §4 và phép kiểm spline SAP §5 đã hứa
+                                "nguong_quyet_dinh": [0.1, 0.2, 0.3, 0.4, 0.5],
+                                "kiem_phi_tuyen": ["tuoi", "lvef", "ntprobnp", "egfr"]}},
+                   *[{**x, "tham_so": {**x["tham_so"], "nguong_quyet_dinh": None, "kiem_phi_tuyen": None}}
+                     for x in _nhom_gioi(1, 0)], _CC_DAC_THU,
                    _sd_khong_ap_dung("mô hình dự báo — định nghĩa thay thế chưa khai cụ thể"),
                    {"id": "DN_bootstrap", "vai": "do_nhay", "sap_muc": "§9",
                     "sap_neo": "Bootstrap 500 lần để hiệu chỉnh lạc quan",
@@ -1584,7 +1599,7 @@ def sap_g6_tron_vong() -> Dict[str, Dict[str, Any]]:
                     # 22/11/2026 (việc B): chạy THẬT — kế thừa mô hình chính (cùng quần thể, cùng yếu tố dự báo) +
                     # bootstrap 500 lần; Python + R cùng thuật toán + rms::validate, đối chiếu theo sai số Monte Carlo
                     # (trước: «chưa tự động», chỉ có C-statistic trong mẫu)
-                    "ke_thua": True, "tham_so": {"bootstrap": 500}}]},
+                    "ke_thua": True, "tham_so": {"bootstrap": 500, "kiem_phi_tuyen": None}}]},
         "tong_quan_gop": {"tra_loi_G4": [
             # 16/11/2026: SAP tổng quan–gộp có khung riêng (§5 tổng hợp, §6 thiếu cấp nghiên cứu, §10 metafor)
             (r"thuoc do hieu ung", "RR (nguy cơ tương đối) — kết cục nhị phân nhập viện vì suy tim"),

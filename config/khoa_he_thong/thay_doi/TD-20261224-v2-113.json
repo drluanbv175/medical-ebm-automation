@@ -1,0 +1,32 @@
+{
+ "ma": "TD-20261224-v2-113",
+ "phien_ban": 2,
+ "luc": "2026-12-24T09:39:25Z",
+ "ly_do": "Bài định tính diễn giải từng chủ đề; câu phần mềm chỉ kể việc đã làm",
+ "tep": [
+  ".claude/agents/nghien-cuu-dinh-tinh.md",
+  "config/dot_bien/chu-de-dinh-tinh-20261224.json",
+  "config/dot_bien/doc-bai-nhu-phan-bien-20261224.json",
+  "runtime/manifests/agent_source_manifest.csv",
+  "tests/_chuoi_da_chot.py",
+  "tests/_g6_luot_chay_tron.py",
+  "tests/test_ban_thao_dinh_tinh_dien_giai_chu_de_20261224.py",
+  "tests/test_g7_hoan_thien_20261004.py",
+  "tests/test_g7_muc_bai_bao_k18_20261206.py",
+  "tools/gia_lap_ho_so_sau_g6.py",
+  "tools/gia_lap_kich_ban_them.py",
+  "tools/gia_lap_tron_vong.py",
+  "tools/run_g7_auto.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "1f75c26e"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

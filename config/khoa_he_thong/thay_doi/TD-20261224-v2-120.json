@@ -1,0 +1,27 @@
+{
+ "ma": "TD-20261224-v2-120",
+ "phien_ban": 2,
+ "luc": "2026-12-24T09:39:27Z",
+ "ly_do": "Chứng ghép của bộ giả lập đạt tiêu chí nhận; bài dùng trọng số nói cách xử lý mất theo dõi (STROBE 12d)",
+ "tep": [
+  "config/dot_bien/tieu-chi-chon-ket-cuc-phu-20261224.json",
+  "tests/test_cach_tinh_sap_g6_cli_20261223.py",
+  "tests/test_gia_lap_hoan_thien_24_de_tai_20261118.py",
+  "tests/test_run_pipeline_dau_vao_g1_20261115.py",
+  "tests/test_run_stats_multiple_imputation.py",
+  "tests/test_tieu_chi_chon_va_ket_cuc_phu_20261224.py",
+  "tools/bien_the_thiet_ke.py",
+  "tools/gia_lap_tron_vong.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "d9d67ada"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

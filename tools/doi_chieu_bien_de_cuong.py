@@ -47,6 +47,10 @@ LUẬT (LỆCH = phải sửa trước khi nhập liệu/phân tích · CẦN XE
   V8 mọi biến dùng trong `G6_DAC_TA_SAP.json` (outcome, group, covariates, ty_le, cot_cum, loc…) có trong bản máy và đọc
      được từ dữ liệu nhập (không phải calc chưa có biến phái sinh).
      [LỆCH]
+  V9 (24/12/2026) khoảng tuổi của từ điển khớp tiêu chí nhận/loại ở G1 («Tuổi ≥ 60» ⇒ cận dưới 60). Từ điển rộng hơn
+     thì người không đủ tuổi lọt vào tập phân tích mà bước làm sạch không hỏi (nó chỉ hỏi giá trị NGOÀI khoảng đã khai);
+     hẹp hơn thì người đủ tuổi bị coi là lỗi nhập. Bỏ qua trường tuổi ở phiếu sàng lọc hoặc được hỏi trước khi biết đủ
+     tiêu chuẩn, tuổi không tính bằng năm, tuổi lúc chẩn đoán/khởi phát.                                       [LỆCH]
 
 CHỈ ĐỌC — không sửa tệp nào; sửa là việc của người soạn đề cương/bộ biến (chủ nhiệm duyệt) hoặc người dựng từ điển.
 Mã thoát: 0 không LỆCH · 1 có LỆCH · 2 không đo được (không có nguồn người duyệt nào, hoặc tệp hỏng) · 3 tham số sai.
@@ -63,6 +67,7 @@ import re
 import sys
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
+from typing import Any
 
 for _s in (sys.stdout, sys.stderr):
     try:
@@ -106,6 +111,7 @@ PHAM_VI = {
     "V3": PV_NHAP,
     "V4": PV_NHAP,
     "V7": PV_NHAP,
+    "V9": PV_NHAP,
     "V1PS": PV_PHAN_TICH,
     "V5": PV_PHAN_TICH,
     "V6": PV_PHAN_TICH,
@@ -453,6 +459,102 @@ def _la_loai_dinh_luong(loai: str) -> bool:
     return any(x in l for x in ("định lượng", "rời rạc", "liên tục", "số", "ngày")) and "danh định" not in l
 
 
+_TUOI_TEN = re.compile(r"^(?:tuoi|age)(?:_(?:vao|nen|nam|nhan|kham|t0|years?))?$", re.I)
+# «tuổi» không phải tuổi của người lúc vào nghiên cứu, hoặc không tính bằng năm
+_TUOI_KHAC = re.compile(r"tuổi\s+(?:thai|mãn kinh|dậy thì|xương|(?:lúc |khi |tại )?(?:thời điểm )?(?:được )?"
+                        r"(?:chẩn đoán|khởi phát|mắc|phát hiện|bắt đầu (?:hút|dùng|uống)))|(?:tháng|tuần|ngày) tuổi|"
+                        r"tuổi\s*\((?:tháng|tuần|ngày)\)", re.I)
+_TUOI_KHOANG = (re.compile(r"tuổi\s*(?:từ|trong khoảng)?\s*(\d{1,3})\s*(?:–|-|đến|tới)\s*(\d{1,3})", re.I),
+                re.compile(r"(\d{1,3})\s*(?:–|-|đến|tới)\s*(\d{1,3})\s*tuổi", re.I))
+_TUOI_DUOI = (re.compile(r"tuổi\s*(?:≥|>=|>|từ|trên|đủ|ít nhất|tối thiểu)\s*(\d{1,3})", re.I),
+              re.compile(r"(?:≥|>=|>|\btừ|\btrên|\bđủ|ít nhất|tối thiểu)\s*(\d{1,3})\s*tuổi", re.I),
+              re.compile(r"(\d{1,3})\s*tuổi\s*trở lên", re.I))
+_TUOI_TREN = (re.compile(r"tuổi\s*(?:≤|<=|<|dưới|không quá|tối đa|đến)\s*(\d{1,3})", re.I),
+              re.compile(r"(?:≤|<=|<|\bdưới|không quá|tối đa)\s*(\d{1,3})\s*tuổi", re.I))
+_DU_TIEU_CHUAN = re.compile(r"^(?:du_(?:tieu_chuan|dieu_kien)|dk_|tc_tuoi)", re.I)
+
+
+def khoang_tuoi_nhan(g1: Any) -> tuple[float | None, float | None]:
+    """(cận dưới, cận trên) của tuổi đọc từ tiêu chí nhận và tiêu chí loại ở G1; None = không nói. Hai tiêu chí nói hai
+    ngưỡng khác nhau (mỗi nhóm một ngưỡng) ⇒ lấy ngưỡng RỘNG nhất, không báo nhầm nhóm được nhận sớm hơn. Tiêu chí loại
+    đọc ngược: «Tuổi > 80» là cận trên, «Dưới 18 tuổi» là cận dưới."""
+    g1 = g1 if isinstance(g1, dict) else {}
+    duoi: list[float] = []
+    tren: list[float] = []
+
+    def _so(mau: tuple, chu: str) -> list[float]:
+        return [float(x) for m in mau for x in m.findall(chu)]
+
+    def _muc(khoa: str) -> list[str]:
+        ds = g1.get(khoa)
+        ds = ds if isinstance(ds, list) else [ds]
+        return [str(x) for x in ds if x and not _TUOI_KHAC.search(str(x))]
+
+    for x in _muc("inclusion_criteria"):
+        kh = [m.search(x) for m in _TUOI_KHOANG]
+        kh = [m for m in kh if m]
+        if kh:
+            duoi.append(float(kh[0].group(1)))
+            tren.append(float(kh[0].group(2)))
+            continue
+        duoi += _so(_TUOI_DUOI, x)
+        tren += _so(_TUOI_TREN, x)
+    loai_duoi, loai_tren = [], []
+    for x in _muc("exclusion_criteria"):
+        if any(m.search(x) for m in _TUOI_KHOANG):
+            continue
+        loai_duoi += _so(_TUOI_TREN, x)
+        loai_tren += _so(_TUOI_DUOI, x)
+    lo = min(duoi) if duoi else (max(loai_duoi) if loai_duoi else None)
+    hi = max(tren) if tren else (min(loai_tren) if loai_tren else None)
+    return lo, hi
+
+
+def lech_khoang_tuoi(td: dict[str, dict], g1: Any) -> list[tuple[str, str]]:
+    """V9 — trường tuổi của từ điển có khoảng khác tiêu chí nhận ở G1: [(tên trường, lời giải thích)]. Không đọc được
+    ngưỡng ở G1, trường chưa khai khoảng (G3-T3 đã báo) ⇒ không kết luận."""
+    lo, hi = khoang_tuoi_nhan(g1)
+    if lo is None and hi is None:
+        return []
+    co_du = any(_DU_TIEU_CHUAN.match(k) for k in td)
+    ra: list[tuple[str, str]] = []
+    for ten, r in td.items():
+        nhan = str(r.get("Field Label") or "")
+        if not (_TUOI_TEN.match(ten) or re.match(r"\s*tuổi\b", nhan, re.I)) or _TUOI_KHAC.search(nhan):
+            continue
+        if (r.get("Field Type") or "").strip().lower() != "text":
+            continue
+        phieu = str(r.get("Form Name") or "").lower()
+        nhanh = str(r.get("Branching Logic (Show field only if...)") or "")
+        if "sang_loc" in phieu or (co_du and not re.search(r"\[(?:du_|dk_|tc_)", nhanh)):
+            continue  # hỏi trước khi biết đủ tiêu chuẩn ⇒ phải nhận được cả tuổi ngoài tiêu chí
+        cot = [str(r.get(c) or "").strip().replace(",", ".")
+               for c in ("Text Validation Min", "Text Validation Max")]
+        try:
+            td_lo, td_hi = (float(c) if c else None for c in cot)
+        except ValueError:
+            continue
+        loi = []
+        if lo is not None and td_lo is not None and td_lo not in (lo, lo + 1):
+            loi.append(f"cận dưới {td_lo:g} mà tiêu chí ở G1 nhận từ {lo:g} tuổi")
+        if hi is not None and td_hi is not None and td_hi not in (hi, hi - 1):
+            loi.append(f"cận trên {td_hi:g} mà tiêu chí ở G1 nhận tới {hi:g} tuổi")
+        if loi:
+            ra.append((ten, "; ".join(loi) + " — đặt khoảng của từ điển theo đúng tiêu chí, để người không đủ tuổi bị "
+                       "hỏi lại ở bước làm sạch thay vì lọt vào tập phân tích"))
+    return ra
+
+
+def _g1_da_chot(d: Path) -> dict:
+    """`gate_params.G1` của `study_meta.json`; không có hoặc hỏng ⇒ {} (V9 không kết luận)."""
+    try:
+        meta = json.loads((d / "study_meta.json").read_text(encoding="utf-8"))
+        g1 = (meta.get("gate_params") or {}).get("G1")
+    except (OSError, ValueError, AttributeError):
+        return {}
+    return g1 if isinstance(g1, dict) else {}
+
+
 def doi_chieu(study_dir: Path, study: str) -> KetQua:
     d = Path(study_dir)
     kq = KetQua(study)
@@ -515,6 +617,10 @@ def doi_chieu(study_dir: Path, study: str) -> KetQua:
             khac = MT.lech_thuoc_tinh(td_rieng[k], td_g5[k])
             if khac:
                 them(PhatHien(LECH, "V7", k, f"_bo-bien-rieng.csv ≠ từ điển G5 ở cột: {', '.join(khac)}"))
+
+    # V9 — khoảng tuổi của từ điển ↔ tiêu chí nhận ở G1
+    for ten_tuoi, vi_sao in lech_khoang_tuoi(td, _g1_da_chot(d)):
+        them(PhatHien(LECH, "V9", ten_tuoi, vi_sao))
 
     da_khop: set[str] = set()
     nguon_ten = {b.ten.lower() for b in nguon}

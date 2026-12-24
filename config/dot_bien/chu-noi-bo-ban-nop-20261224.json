@@ -165,8 +165,8 @@
       "ma": "KKC-CHAN-G7-06",
       "chot": "[Đọc bản sạch như phản biện 24/12] khai kiểm chéo không có tệp chứng thì G7-AUTO-06 chặn",
       "tep": "tools/g7_quality_gate.py",
-      "cu": "for x in (khai_kiem_cheo or [])])",
-      "moi": "for x in ()])",
+      "cu": "for x in (khai_kiem_cheo or [])]\n",
+      "moi": "for x in ()]\n",
       "test": "tests/test_chu_noi_bo_ban_nop_20261224.py::test_loi_khai_kiem_cheo_chan_o_g7_auto_06"
     },
     {

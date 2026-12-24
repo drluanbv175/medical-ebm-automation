@@ -736,8 +736,28 @@ def _du_lieu_that():
 
 
 KICH_BAN_THAT = {
-    # nhị phân + cụm + sống còn trong MỘT lượt Python (OR thô, OR/RD cụm, logistic cụm, Cox, KM)
-    "NHI-CUM-COX": (
+    # nhị phân + sống còn trong MỘT lượt Python (OR/RD thô, logistic, Cox, KM). 24/12/2026: tách khỏi mẫu có cụm — mô
+    # hình Cox chưa tính sai số chuẩn theo cụm, trước đây hai phía «khớp» vì cùng bỏ qua cột cụm
+    "NHI-COX": (
+        [
+            "--outcome",
+            "kq",
+            "--group",
+            "nhom",
+            "--covariates",
+            "tuoi,gioitinh",
+            "--outcome-type",
+            "binary",
+            "--time",
+            "thoi_gian",
+            "--event",
+            "bien_co",
+        ],
+        0,
+        ("HR thô", "HR hiệu chỉnh", "Gán đa trị (logistic_mi, m = 20) — nhom"),
+    ),
+    # nhị phân + cụm (OR/RD cụm, logistic cụm, Bảng 5 có cụm)
+    "NHI-CUM": (
         [
             "--outcome",
             "kq",
@@ -749,13 +769,9 @@ KICH_BAN_THAT = {
             "binary",
             "--cot-cum",
             "ban",
-            "--time",
-            "thoi_gian",
-            "--event",
-            "bien_co",
         ],
         0,
-        ("HR thô", "SE cụm", "Gán đa trị (logistic_mi, m = 20) — nhom"),  # Bảng 5 có cụm: CR1 + t(G−1)
+        ("SE cụm", "Gán đa trị (logistic_mi, m = 20) — nhom"),  # Bảng 5 có cụm: CR1 + t(G−1)
     ),
     "LOGISTIC": (
         ["--outcome", "kq", "--group", "nhom", "--covariates", "tuoi,gioitinh", "--outcome-type", "binary"],
@@ -881,7 +897,7 @@ def test_chay_that_python_den_r(ten, tmp_path, monkeypatch):
     else:
         sap = [x for x in dc["dong"] if x["trang_thai"] == "khong_so_duoc"]
         assert sap and all("Python KHÔNG ra" in x["ghi_chu"] for x in sap if "HR" in x["muc"] or "toàn" in x["muc"])
-    if ten == "NHI-CUM-COX":
+    if ten == "NHI-COX":
         tho = next(x for x in dc["dong"] if "HR thô" in x["muc"])
         assert tho["n"]["python"] == tho["n"]["r"] == int((df["tuoi"] != "").sum())
     if ten.startswith("THU-TU"):

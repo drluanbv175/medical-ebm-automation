@@ -1,0 +1,141 @@
+{
+ "ghi_chu": "Lời nói «vững», «ổn định» ở phân tích độ nhạy phải đúng với số; người đã tuyển mà không phân tích thì Bàn luận nói ra (24/12/2026, đọc bài n-của-1, giai thừa, bệnh–chứng).",
+ "dot_bien": [
+  {
+   "ma": "LV-N1",
+   "chot": "[Lời vững và hao hụt 24/12] loạt n-của-1 có đối chiếu độ nhạy",
+   "tep": "tools/so_sanh_phan_nhom.py",
+   "cu": "    ung = [(\"Hiệu trung bình\", \"\", n1.get(\"tb\"), n1.get(\"ci_95\")),\n",
+   "moi": "    ung = [(\"Hiệu trung bình\", \"\", None, n1.get(\"ci_95\")),\n",
+   "test": "tests/test_loi_vung_do_nhay_20261224.py::test_loat_n_cua_1_co_doi_chieu_do_nhay"
+  },
+  {
+   "ma": "LV-TS",
+   "chot": "[Lời vững và hao hụt 24/12] trước–sau có đối chiếu độ nhạy",
+   "tep": "tools/so_sanh_phan_nhom.py",
+   "cu": "ts.get(\"hieu_ty_le\"), ts.get(\"ci_95\")",
+   "moi": "None, ts.get(\"ci_95\")",
+   "test": "tests/test_loi_vung_do_nhay_20261224.py::test_truoc_sau_co_doi_chieu"
+  },
+  {
+   "ma": "LV-GT-CAP",
+   "chot": "[Lời vững và hao hụt 24/12] giai thừa so từng yếu tố theo tên cặp so sánh",
+   "tep": "tools/so_sanh_phan_nhom.py",
+   "cu": "    return [(theo[r[\"cap\"]], r) for r in b if r[\"cap\"] in theo]\n",
+   "moi": "    return []\n",
+   "test": "tests/test_loi_vung_do_nhay_20261224.py::test_giai_thua_so_tung_yeu_to_va_dem_theo_phan_tich"
+  },
+  {
+   "ma": "LV-GT-DEM",
+   "chot": "[Lời vững và hao hụt 24/12] đếm theo phân tích, không theo cặp so sánh",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    return len({x[\"id\"] for x in dc.get(\"khac\") or []})\n",
+   "moi": "    return len(dc.get(\"khac\") or [])\n",
+   "test": "tests/test_loi_vung_do_nhay_20261224.py::test_giai_thua_so_tung_yeu_to_va_dem_theo_phan_tich"
+  },
+  {
+   "ma": "LV-DAU",
+   "chot": "[Lời vững và hao hụt 24/12] kết cục khác nhau ngược dấu thì không so",
+   "tep": "tools/so_sanh_phan_nhom.py",
+   "cu": "               and (cung_kc or _phia(a) * _phia(b) >= 0)]\n",
+   "moi": "               ]\n",
+   "test": "tests/test_loi_vung_do_nhay_20261224.py::test_chuoi_thoi_gian_ket_cuc_khac_nguoc_dau_khong_so_duoc"
+  },
+  {
+   "ma": "LV-O",
+   "chot": "[Lời vững và hao hụt 24/12] ô Ý nghĩa không nói vững khi số đã đổi",
+   "tep": "tools/dien_giai_ket_qua.py",
+   "cu": "        if len(h) != len(bang[0]) or not _la_loi_vung(h[vi[\"Ý nghĩa lâm sàng\"]]):\n",
+   "moi": "        if True:\n",
+   "test": "tests/test_loi_vung_do_nhay_20261224.py::test_o_y_nghia_khong_noi_vung_khi_so_da_doi"
+  },
+  {
+   "ma": "LV-CON",
+   "chot": "[Lời vững và hao hụt 24/12] «liên quan còn» là lời nói vững",
+   "tep": "tools/dien_giai_ket_qua.py",
+   "cu": "    r\"|cùng\\s+kết\\s+luận|liên\\s+quan\\s+(?:vẫn\\s+)?còn\\b\", re.I)\n",
+   "moi": "    r\"|cùng\\s+kết\\s+luận\", re.I)\n",
+   "test": "tests/test_loi_vung_do_nhay_20261224.py::test_o_y_nghia_khong_noi_vung_khi_so_da_doi"
+  },
+  {
+   "ma": "LV-TRI-SO",
+   "chot": "[Lời vững và hao hụt 24/12] dòng bảng ghép đúng trị số",
+   "tep": "tools/dien_giai_ket_qua.py",
+   "cu": "               and _bang_co(so, _so_le(o), [x[\"do_nhay\"][\"uoc_luong\"]]) for x in khac):\n",
+   "moi": "               for x in khac):\n",
+   "test": "tests/test_loi_vung_do_nhay_20261224.py::test_dong_bang_ghep_dung_tep_va_dung_tri_so"
+  },
+  {
+   "ma": "LV-NGOAI-LE",
+   "chot": "[Lời vững và hao hụt 24/12] câu tự nêu ngoại lệ thì không chặn",
+   "tep": "tools/dien_giai_ket_qua.py",
+   "cu": "    return bool(_LOI_VUNG.search(cau)) and not _NEU_NGOAI_LE.search(cau)\n",
+   "moi": "    return bool(_LOI_VUNG.search(cau))\n",
+   "test": "tests/test_loi_vung_do_nhay_20261224.py::test_loi_van_noi_vung_o_do_nhay"
+  },
+  {
+   "ma": "LV-BAN-LUAN",
+   "chot": "[Lời vững và hao hụt 24/12] cổng G7 đọc cả mục Bàn luận",
+   "tep": "tools/g7_quality_gate.py",
+   "cu": "    loi += DG.loi_vung_viet_sai(hai_muc + \"\\n\" + _section(text or \"\", \"IV. BÀN LUẬN\", \"V. KẾT LUẬN\"),\n",
+   "moi": "    loi += DG.loi_vung_viet_sai(hai_muc,\n",
+   "test": "tests/test_loi_vung_do_nhay_20261224.py::test_cong_g7_doc_tom_tat_va_ca_ban_luan"
+  },
+  {
+   "ma": "LV-DA-BAN",
+   "chot": "[Lời vững và hao hụt 24/12] nhắc chữ độ nhạy chưa phải đã bàn",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    if not dc.get(\"khac\") or any(_DA_BAN_DO_NHAY.search(c) and _DA_NEU_DO_NHAY_KHAC.search(c)\n",
+   "moi": "    if not dc.get(\"khac\") or any(_DA_BAN_DO_NHAY.search(c)\n",
+   "test": "tests/test_loi_vung_do_nhay_20261224.py::test_nhac_chu_do_nhay_chua_phai_da_ban"
+  },
+  {
+   "ma": "HH-ITT",
+   "chot": "[Lời vững và hao hụt 24/12] nhận ra ý định điều trị khi câu không mở đầu bằng ITT",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "                      + _MOI_NGUOI_NN + \")\", re.IGNORECASE)\n",
+   "moi": "                      + \"(?!)\" + \")\", re.IGNORECASE)\n",
+   "test": "tests/test_loi_vung_do_nhay_20261224.py::test_nhan_ra_y_dinh_dieu_tri_du_khong_mo_dau_bang_itt"
+  },
+  {
+   "ma": "HH-ITT-SUA",
+   "chot": "[Lời vững và hao hụt 24/12] ý định điều trị điều chỉnh không bị coi là ITT",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "r\"rút gọn|modified)|\\W*\" + _MOI_NGUOI_NN + r\"(?: ngẫu nhiên)?,? (?:và|có|đã nhận|nhận)\\b\"",
+   "moi": "r\"rút gọn|modified)\"",
+   "test": "tests/test_loi_vung_do_nhay_20261224.py::test_nhan_ra_y_dinh_dieu_tri_du_khong_mo_dau_bang_itt"
+  },
+  {
+   "ma": "HH-CHE",
+   "chot": "[Lời vững và hao hụt 24/12] ô nhỏ bị che thì câu hao hụt không nêu số",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "if goc == viet else \"Một số người đã tuyển vào\"\n",
+   "moi": "if goc else \"Một số người đã tuyển vào\"\n",
+   "test": "tests/test_loi_vung_do_nhay_20261224.py::test_han_che_noi_ve_nguoi_da_tuyen_ma_khong_phan_tich"
+  },
+  {
+   "ma": "HH-HAI-LAN",
+   "chot": "[Lời vững và hao hụt 24/12] thử nghiệm theo ý định điều trị không nhắc hao hụt hai lần",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    if _DA_BAN_HAO_HUT.search(str(da_viet or \"\")) or lech_quan_the_itt_g7(out_dir, study, \"rct\"):\n",
+   "moi": "    if _DA_BAN_HAO_HUT.search(str(da_viet or \"\")):\n",
+   "test": "tests/test_loi_vung_do_nhay_20261224.py::test_thu_nghiem_theo_y_dinh_dieu_tri_khong_nhac_hai_lan"
+  },
+  {
+   "ma": "LV-MA",
+   "chot": "[Lời vững và hao hụt 24/12] mã phân tích của máy không lọt vào bản nộp",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "        if not bo and (_CHU_CUA_HE.search(chu) or bt_ma and bt_ma.search(chu)):\n",
+   "moi": "        if not bo and _CHU_CUA_HE.search(chu):\n",
+   "test": "tests/test_loi_vung_do_nhay_20261224.py::test_ma_phan_tich_khong_lot_vao_ban_nop"
+  },
+  {
+   "ma": "LV-KIEM",
+   "chot": "[Lời vững và hao hụt 24/12] bộ kiểm bản diễn giải gọi chốt",
+   "tep": "tools/dien_giai_ket_qua.py",
+   "cu": "        ra += kiem_loi_vung(van, bang_chinh[0], do_nhay_khac_ket_luan(study, out_dir))\n",
+   "moi": "        do_nhay_khac_ket_luan(study, out_dir)\n",
+   "test": "tests/test_loi_vung_do_nhay_20261224.py::test_bo_kiem_ban_dien_giai_goi_chot"
+  }
+ ]
+}

@@ -180,6 +180,23 @@ def _hinh_rob(study: str, df_day, df, cot_ten: str, kq_f: Dict[str, Any], thu_mu
         ra.append({"loai": "rob", "trang_thai": "LOI", "ly_do": f"{type(e).__name__}: {str(e)[:300]}"})
 
 
+def _loi_ich_rong_hieu_chinh(d: Path, nguong: List[float], bieu_kien: List[float]) -> Optional[List[float]]:
+    """Lợi ích ròng sau hiệu chỉnh lạc quan của ĐÚNG mô hình đang vẽ: tóm tắt G6 có bootstrap, cùng dải ngưỡng và cùng
+    lợi ích ròng biểu kiến ở mọi ngưỡng (bootstrap thường là một độ nhạy riêng của SAP §9). Không có ⇒ None."""
+    import json  # noqa: PLC0415
+
+    for f in sorted(Path(d).glob("G6*_analysis_summary.json")):
+        try:
+            dt = json.loads(f.read_text(encoding="utf-8"))["dac_thu"]
+            hc, dc = dt["bootstrap"]["loi_ich_rong_hieu_chinh"], dt["duong_cong_quyet_dinh"]
+            if dc["nguong"] == nguong and len(hc) == len(nguong) and all(
+                    abs(a - b) < 1e-9 for a, b in zip(dc["mo_hinh"], bieu_kien, strict=True)):
+                return [float(v) for v in hc]
+        except (OSError, ValueError, KeyError, TypeError):
+            continue
+    return None
+
+
 def hinh_cua_phan_tich(study: str, pt: Dict[str, Any], thu_muc: Path, nap: Callable,
                        ngon_ngu: str = "vi", thiet_ke: Optional[str] = None) -> List[Dict]:
     """Sinh mọi hình của MỘT phân tích; trả danh sách {tep, loai, mo_ta} (ném lỗi nếu không vẽ được). `thiet_ke`
@@ -243,10 +260,17 @@ def hinh_cua_phan_tich(study: str, pt: Dict[str, Any], thu_muc: Path, nap: Calla
             CD.ve_hieu_chuan(y, p, _them("hieu-chuan", "Đường hiệu chuẩn"), "", 10, ngon_ngu)
             CD.ve_roc(y, {"Mô hình" if ngon_ngu == "vi" else "Model": p}, _them("roc", "ROC mô hình"),
                       danh_dau_youden=False, ngon_ngu=ngon_ngu)
-            hi = min(0.99, max(0.05, round(float(np.quantile(p, 0.95)), 2)))
-            CD.ve_dca(y, {"Mô hình" if ngon_ngu == "vi" else "Model": p},
-                      [round(0.01 * i, 2) for i in range(1, int(hi * 100) + 1)], _them("dca", "Đường cong quyết định"),
-                      ngon_ngu)
+            # 24/12/2026: dải ngưỡng của SAP §4, không tự chọn theo phân bố nguy cơ (1% tới phân vị 95) như trước; SAP
+            # không định trước đường cong quyết định ⇒ không vẽ. Có bootstrap thì thêm điểm sau hiệu chỉnh lạc quan
+            ng = [float(v) for v in ts.get("nguong_quyet_dinh") or []]
+            if ng:
+                buoc = max(1, round((ng[-1] - ng[0]) * 100))
+                day = sorted({round(ng[0] + (ng[-1] - ng[0]) * i / buoc, 6) for i in range(buoc + 1)} | set(ng))
+                hc = _loi_ich_rong_hieu_chinh(thu_muc.parent, ng, CD.loi_ich_rong(y, p, ng))
+                CD.ve_dca(y, {"Mô hình" if ngon_ngu == "vi" else "Model": p}, day,
+                          _them("dca", "Đường cong quyết định" + (
+                              ", kèm lợi ích ròng sau hiệu chỉnh lạc quan" if hc else "")), ngon_ngu,
+                          diem=(ng, hc) if hc else None)
         elif dac_thu == "gop":
             import bieu_do_gop as GP  # noqa: PLC0415
 
@@ -988,10 +1012,18 @@ def _bang_tho_hieu_chinh(chi_muc: Dict[str, Any]) -> Dict[str, List[Dict[str, st
                 _them("β", ten, x.get("vai") or "", h["beta"], h.get("CI_95"), h.get("p"), mh)
         hr = u.get("hr_hieu_chinh") or {}
         if isinstance(hr, dict) and not hr.get("loi"):
-            _them("HR", ten, x.get("vai") or "", hr.get("HR"), hr.get("CI_95"), hr.get("p"), "Hiệu chỉnh (Cox)")
-        for c in (u.get("hr_cap") or {}).get("cap") or []:  # 23/12/2026: Cox chung nhiều nhóm — mỗi cặp một dòng
-            _them("HR", f"{ten}: {c['nhom']} so với {c['chuan']}", x.get("vai") or "", c.get("HR"), c.get("CI_95"),
-                  c.get("p"), "Hiệu chỉnh (Cox)" if u["hr_cap"].get("mo_hinh") == "hiệu chỉnh" else "Thô (Cox)")
+            gdt = ", gán đa trị" if hr.get("gan_da_tri") else ""
+            _them("HR", ten, x.get("vai") or "", hr.get("HR"), hr.get("CI_95"), hr.get("p"), f"Hiệu chỉnh (Cox{gdt})")
+            cdd = hr.get("ca_day_du") or {}  # 24/12/2026: SAP lấy số gán đa trị làm chính ⇒ ca đầy đủ một dòng riêng
+            _them("HR", ten, x.get("vai") or "", cdd.get("HR"), cdd.get("CI_95"), cdd.get("p"),
+                  "Hiệu chỉnh (Cox, ca đầy đủ)")
+        hc_cap = u.get("hr_cap") or {}  # 23/12/2026: Cox chung nhiều nhóm — mỗi cặp một dòng
+        kieu_cap = "Hiệu chỉnh" if hc_cap.get("mo_hinh") == "hiệu chỉnh" else "Thô"
+        for khoi, duoi in ((hc_cap, ", gán đa trị" if hc_cap.get("gan_da_tri") else ""),
+                           (hc_cap.get("ca_day_du") or {}, ", ca đầy đủ")):
+            for c in khoi.get("cap") or []:
+                _them("HR", f"{ten}: {c['nhom']} so với {c['chuan']}", x.get("vai") or "", c.get("HR"), c.get("CI_95"),
+                      c.get("p"), f"{kieu_cap} (Cox{duoi})")
         nc = u.get("nhom_cap") or {}  # 23/12/2026: biến nhóm phân loại — mỗi nhóm so với nhóm tham chiếu một dòng
         for khoi, mh in ((nc, "Hiệu chỉnh (gán đa trị)" if nc.get("gan_da_tri") else "Hiệu chỉnh"),
                          (nc.get("ca_day_du") or {}, "Hiệu chỉnh (ca đầy đủ)")):
@@ -1148,6 +1180,32 @@ def _so_do_luong(study: str, d: Path, thu_muc: Path, chi_muc: Optional[Dict[str,
         ket.append({**goc, "trang_thai": "LOI", "ly_do": f"{p.name}: {type(e).__name__}: {str(e)[:300]}"})
 
 
+def _so_do_thiet_ke(d: Path, thu_muc: Path, ket: List[Dict[str, Any]], ngon_ngu: str) -> None:
+    """Sơ đồ thiết kế theo trục thời gian khi biến thể đòi (RECORD-PE 2018 mục 4.b) hoặc đề tài đã khai mốc ở G1."""
+    import bien_the_thiet_ke as BT  # noqa: PLC0415
+    import bieu_do_bao_cao as BB  # noqa: PLC0415
+
+    try:
+        meta = json.loads((Path(d) / "study_meta.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return
+    meta = meta if isinstance(meta, dict) else {}
+    goc = {"id": "G1", "loai": "so-do-thiet-ke"}
+    loi, moc = BT.loi_moc_so_do(meta), BT.moc_so_do(meta)
+    if loi:
+        ket.append({**goc, "trang_thai": "CHUA_DU_SO", "ly_do": "; ".join(loi)[:300]})
+        return
+    if not moc:
+        return
+    try:
+        BB.ve_so_do_thiet_ke(moc, thu_muc / "g6-so-do-thiet-ke", ngon_ngu)
+        ten = [str(c["nhan"]).strip() for c in moc["cua_so"]]
+        ket.append({**goc, "tep": f"{THU_MUC}/g6-so-do-thiet-ke.png", "trang_thai": "DA_VE",
+                    "mo_ta": "Sơ đồ thiết kế: " + "; ".join(x[:1].lower() + x[1:] for x in ten)})
+    except Exception as e:  # noqa: BLE001 — một hình lỗi không làm hỏng các hình khác
+        ket.append({**goc, "trang_thai": "LOI", "ly_do": f"{type(e).__name__}: {str(e)[:300]}"})
+
+
 def _thiet_ke_hinh_bien_the(d: Path) -> Optional[str]:
     """Danh mục hình riêng của biến thể thiết kế đề tài khai (`bien_the_thiet_ke.thiet_ke_hinh`); None ⇒ mã chuỗi."""
     import bien_the_thiet_ke as BT  # noqa: PLC0415
@@ -1256,6 +1314,7 @@ def sinh(study: str, d: Path, phan_tich: Sequence[Dict[str, Any]], chi_muc: Opti
     # báo «thiếu bắt buộc: forest_uoc_luong» và bỏ qua hình chuỗi thời gian đã vẽ
     tk = _thiet_ke_hinh_bien_the(Path(d)) or VB.BI_DANH.get(thiet_ke or "", thiet_ke or "")
     _so_do_luong(study, Path(d), thu_muc, chi_muc, tk, ket, ngon_ngu, nap)
+    _so_do_thiet_ke(Path(d), thu_muc, ket, ngon_ngu)
     kiem = VB.kiem_thu_muc(thu_muc, tk, ngon_ngu) if tk in VB.DANH_MUC else {
         "thiet_ke": thiet_ke, "ghi_chu": "thiết kế chưa có trong danh mục hình — bỏ qua kiểm"}
     kq = {"study": study, "ngon_ngu": ngon_ngu, "hinh": ket,

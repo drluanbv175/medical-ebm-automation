@@ -235,7 +235,9 @@ def _po_tung_phan_da_chay(od: dict, canh: str) -> Tuple[Optional[str], str]:
     return "partial_po", noi(f"tỷ lệ odds từng phần — thả ràng buộc: {', '.join(map(str, pp.get('bien_tha') or []))}")
 
 
-def _cox(sv: dict) -> List[Dict[str, Any]]:
+def _cox(sv: dict, gan_da_tri: bool = False) -> List[Dict[str, Any]]:
+    """`gan_da_tri` (24/12/2026): phép kiểm Schoenfeld luôn chạy trên ca đủ dữ liệu, kể cả khi số chính là số gộp của
+    các bộ gán ⇒ nói rõ ở cột trị số, không để người đọc hiểu là đã kiểm trên các bộ gán."""
     mh = sv.get("adjusted") if isinstance(sv.get("adjusted"), dict) else sv.get("crude")
     ten = "Nguy cơ tỷ lệ (Schoenfeld, biến nhóm)"
     if not isinstance(mh, dict):
@@ -247,7 +249,7 @@ def _cox(sv: dict) -> List[Dict[str, Any]]:
     p = _p(sc.get("p_nhom"))
     if p is None:
         return [_kiem("cox", "nguy_co_ty_le", ten, "chua_do", ghi_chu=str(sc.get("loi") or "không có p biến nhóm"))]
-    loai = "hiệu chỉnh" if mh is sv.get("adjusted") else "thô"
+    loai = ("hiệu chỉnh" if mh is sv.get("adjusted") else "thô") + (", ca đủ dữ liệu" if gan_da_tri else "")
     if p >= NGUONG_P:
         return [_kiem("cox", "nguy_co_ty_le", ten, "dat", f"p = {_so(p)} (mô hình {loai})")]
     cach, ghi = _cox_xu_ly_da_chay(sv)
@@ -284,13 +286,37 @@ def _cox_xu_ly_da_chay(sv: dict) -> Tuple[List[str], str]:
     return sorted(cach), "; ".join(ghi)
 
 
+def _tuyen_tinh_logit(pt: Any) -> List[Dict[str, Any]]:
+    """Quan hệ tuyến tính của yếu tố liên tục với logit ở mô hình dự báo (24/12/2026): phép kiểm chung bằng spline đọc
+    từ tóm tắt G6; bác bỏ ⇒ nêu yếu tố lệch. SAP không hứa phép kiểm ⇒ tóm tắt không có khối ⇒ không thêm dòng nào."""
+    if not isinstance(pt, dict):
+        return []
+    ten = "Quan hệ tuyến tính của yếu tố liên tục với logit (spline bốn nút, tỷ số hợp lý)"
+    tung = [h for h in pt.get("tung_yeu_to") or [] if isinstance(h, dict)]
+    chung = pt.get("chung") if isinstance(pt.get("chung"), dict) else {}
+    p = _p(chung.get("p"))
+    if p is None:
+        return [_kiem("logistic", "tuyen_tinh_logit", ten, "chua_do",
+                      ghi_chu="; ".join(f"{h.get('bien')}: {h['ly_do']}" for h in tung if h.get("ly_do"))
+                      or "tóm tắt không có phép kiểm chung")]
+    gt = f"χ² = {_so(chung.get('chi2'), 3)} (df {chung.get('df')}), p = {_so(p)}"
+    if p >= NGUONG_P:
+        return [_kiem("logistic", "tuyen_tinh_logit", ten, "dat", gt)]
+    lech = [str(h.get("bien")) for h in tung if (_p(h.get("p")) or 1.0) < NGUONG_P]
+    return [_kiem("logistic", "tuyen_tinh_logit", ten, "vi_pham", gt, None, None,
+                  (f"lệch ở {', '.join(lech)}; " if lech else "") + "mô hình đã định trước giữ nguyên dạng tuyến tính, "
+                  "đổi dạng yếu tố dự báo phải qua sửa đổi SAP")]
+
+
 def _dac_thu(loai: str, dt: dict, tom: dict) -> List[Dict[str, Any]]:
     if loai == "du_bao":
         epv = _p(dt.get("epv"))
         ten = "Số biến cố trên yếu tố dự báo (EPV ≥ 10, Peduzzi 1996)"
         if epv is None:
-            return [_kiem("logistic", "epv", ten, "chua_do", ghi_chu="tóm tắt dự báo không ghi EPV")]
-        return [_kiem("logistic", "epv", ten, "dat" if epv >= NGUONG_EPV else "vi_pham", _so(epv, 2))]
+            ra = [_kiem("logistic", "epv", ten, "chua_do", ghi_chu="tóm tắt dự báo không ghi EPV")]
+        else:
+            ra = [_kiem("logistic", "epv", ten, "dat" if epv >= NGUONG_EPV else "vi_pham", _so(epv, 2))]
+        return ra + _tuyen_tinh_logit(dt.get("phi_tuyen"))
     if loai == "gop":
         co_dinh = (tom.get("dac_ta_phan_tich") or {}).get("mo_hinh") == "co_dinh"
         q, df = _p(dt.get("q")), dt.get("df")
@@ -1043,7 +1069,8 @@ def chan_doan(tom: Optional[dict]) -> List[Dict[str, Any]]:
     if "ordinal" in ho:
         ra += _thu_bac(tom["ordinal"])
     if "cox" in ho:
-        ra += _cox(tom["survival"])
+        mi = tom.get("multiple_imputation") or {}
+        ra += _cox(tom["survival"], mi.get("model") == "cox_mi" and bool(mi.get("results")))
     loai = str(tom.get("loai_dac_thu") or "")
     if loai and isinstance(tom.get("dac_thu"), dict):
         ra += _dac_thu(loai, tom["dac_thu"], tom)

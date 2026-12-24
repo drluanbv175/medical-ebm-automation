@@ -1,0 +1,93 @@
+{
+  "ghi_chu": "24/12/2026: bài «tỷ lệ và một số yếu tố liên quan» gộp mọi phân tích đơn biến vào một bảng, tỷ số thô cạnh ô đã che bị ẩn, sổ sàng lọc của bộ dữ liệu công khai không bịa người bị loại.",
+  "dot_bien": [
+    {
+      "ma": "BG24-01",
+      "chot": "Bảng gộp đơn biến đứng đầu khối kết cục phụ",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "        dong[vi_tri_dau:vi_tri_dau] = bang_gop_don_bien_g7(qua_kiem, nhan_bien, tham_do)\n",
+      "moi": "        pass\n",
+      "test": "tests/test_bang_gop_don_bien_20261224.py::test_khoi_ket_cuc_phu_mo_dau_bang_bang_gop"
+    },
+    {
+      "ma": "BG24-02",
+      "chot": "Phân tích có hiệp biến không vào bảng OR thô",
+      "tep": "tools/run_g7_auto.py",
+      "cu": " or dt.get(\"covariates\") or dt.get(\"bo_ghep\"):\n        return None\n    for khoa, cot, ten in",
+      "moi": " or dt.get(\"bo_ghep\"):\n        return None\n    for khoa, cot, ten in",
+      "test": "tests/test_bang_gop_don_bien_20261224.py::test_khac_tap_nguoi_ket_cuc_hoac_co_hiep_bien_thi_khong_vao_bang"
+    },
+    {
+      "ma": "BG24-03",
+      "chot": "Khác tập người hoặc khác thước đo thì không chung bảng",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "gom.setdefault((dt[\"outcome\"], str(dt.get(\"loc\") or \"\"), h[0]), [])",
+      "moi": "gom.setdefault((dt[\"outcome\"], \"\", h[0]), [])",
+      "test": "tests/test_bang_gop_don_bien_20261224.py::test_khac_tap_nguoi_ket_cuc_hoac_co_hiep_bien_thi_khong_vao_bang"
+    },
+    {
+      "ma": "BG24-04",
+      "chot": "Nhóm lấy theo thứ tự, không đảo hai mức",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "nhom = [po.get(\"group_0\"), po.get(\"group_1\")]",
+      "moi": "nhom = [po.get(\"group_1\"), po.get(\"group_0\")]",
+      "test": "tests/test_bang_gop_don_bien_20261224.py::test_tu_ba_yeu_to_tro_len_ra_mot_bang_du_so"
+    },
+    {
+      "ma": "BG24-05",
+      "chot": "Bảng gộp tự kiểm số với tệp G6",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "        if kiem_so_trich_g6(\"\\n\".join(khoi), \"\\n\".join(x[2] for x in hang)):\n            continue  # số không",
+      "moi": "        if False:\n            continue  # số không",
+      "test": "tests/test_bang_gop_don_bien_20261224.py::test_so_khong_co_trong_tep_g6_thi_khong_dung_bang"
+    },
+    {
+      "ma": "BG24-06",
+      "chot": "Hàng bảng gộp nói mức nào so với mức nào",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "(?:Mức nêu trước[^|]*\\| Mức nêu sau[^|]*\\| )?\"",
+      "moi": "(?:Mức nêu trước[^|]*\\| )?\"",
+      "test": "tests/test_bang_gop_don_bien_20261224.py::test_hang_bang_gop_noi_ro_muc_nao_so_voi_muc_nao"
+    },
+    {
+      "ma": "BG24-07",
+      "chot": "Mục tiêu thứ hai hạ chữ hoa đầu",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "\"; \".join(ds[:1] + [_ha_dau_giua_cau(x) for x in ds[1:]])",
+      "moi": "\"; \".join(ds)",
+      "test": "tests/test_bang_gop_don_bien_20261224.py::test_muc_tieu_thu_hai_khong_viet_hoa_giua_cau"
+    },
+    {
+      "ma": "BG24-08",
+      "chot": "Bản nộp dời đúng chi tiết đã có trong bảng gộp",
+      "tep": "tools/ban_nop_g7.py",
+      "cu": "            dang_doi = bool(m and m[1] in ma)\n",
+      "moi": "            dang_doi = bool(m)\n",
+      "test": "tests/test_bang_gop_don_bien_20261224.py::test_ban_nop_doi_chi_tiet_sang_ket_qua_bo_sung"
+    },
+    {
+      "ma": "BG24-09",
+      "chot": "Tỷ số thô cạnh ô đã che bị ẩn khi dựng",
+      "tep": "tools/che_o_nho.py",
+      "cu": "        if self.loai[j] == \"khac\" and _khop_ty_so_tho(self.chuan_cot[j], self.hang[i][j], self._hai_nhom(i), self.k):\n",
+      "moi": "        if False:\n",
+      "test": "tests/test_bang_gop_don_bien_20261224.py::test_ty_so_tho_canh_o_da_che_thi_an_theo"
+    },
+    {
+      "ma": "BG24-10",
+      "chot": "Cổng bắt tỷ số còn lại cạnh ô đã che",
+      "tep": "tools/che_o_nho.py",
+      "cu": "                    lo == \"khac\" and _khop_ty_so_tho(b.chuan_cot[j], b.hang[i][j], b._hai_nhom(i), k)):\n",
+      "moi": "                    False):\n",
+      "test": "tests/test_bang_gop_don_bien_20261224.py::test_cong_bat_ty_so_con_lai_canh_o_da_che"
+    },
+    {
+      "ma": "BG24-11",
+      "chot": "Sổ sàng lọc của dữ liệu thật không bịa người bị loại",
+      "tep": "tools/gia_lap_tron_vong.py",
+      "cu": "\"n\": str(n if r[\"loai\"] == \"chinh\" else 0)",
+      "moi": "\"n\": str(n)",
+      "test": "tests/test_bang_gop_don_bien_20261224.py::test_so_sang_loc_cua_bo_du_lieu_that_khong_bia_nguoi_bi_loai"
+    }
+  ]
+}

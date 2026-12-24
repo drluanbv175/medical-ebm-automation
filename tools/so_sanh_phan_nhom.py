@@ -260,7 +260,8 @@ def _hang(x: Dict[str, Any]) -> List[Dict[str, Any]]:
         for r in dong:
             if "tương tác" in r["bien"]:
                 continue  # giai thừa: tương tác A × B của chính phân nhóm, không phải hiệu quả cần so
-            ra.append({"thuoc_do": do, "mo_hinh": r["mo_hinh"].replace(" (gán đa trị)", ""), "co_p": bool(r["p"]),
+            ra.append({"thuoc_do": do, "co_p": bool(r["p"]),
+                       "mo_hinh": r["mo_hinh"].replace(" (gán đa trị)", "").replace(", gán đa trị", ""),
                        "cap": r["bien"][len(ma):].strip(" :—"), "uoc_luong": float(r["uoc_luong"]),
                        "ci_95": [float(r["duoi"]), float(r["tren"])]})
     dl = (x.get("uoc_luong") or {}).get("do_lap") or {}
@@ -286,36 +287,66 @@ def _phia(r: Dict[str, Any]) -> int:
     return 1 if r["ci_95"][0] > moc else -1 if r["ci_95"][1] < moc else 0
 
 
+def _hang_dac_thu(x: Dict[str, Any]) -> List[Dict[str, Any]]:
+    """Ước lượng của ba thiết kế mà `_hang` không có dòng (loạt thử nghiệm n-của-1, trước–sau, chuỗi thời gian gián
+    đoạn). Chỉ để đối chiếu độ nhạy; `_hang` giữ nguyên vì nó còn quyết định họ phân nhóm nào được kiểm tương tác."""
+    ul = x.get("uoc_luong") or {}
+    n1, ts, its = (ul.get(k) or {} for k in ("n_cua_1", "truoc_sau", "chuoi_thoi_gian"))
+    ung = [("Hiệu trung bình", "", n1.get("tb"), n1.get("ci_95")),
+           ("Hiệu số tỷ lệ", "", ts.get("hieu_ty_le"), ts.get("ci_95")),
+           ("Hiệu trung bình", "", ts.get("hieu_tb"), ts.get("ci_95"))]
+    ung += [("β", ten, (its.get(k) or {}).get("uoc_luong"), (its.get(k) or {}).get("ci_95"))
+            for k, ten in (("muc", "thay đổi mức"), ("doc", "thay đổi độ dốc"))]
+    return [{"thuoc_do": do, "mo_hinh": "Đặc thù", "co_p": True, "cap": cap, "uoc_luong": float(u),
+             "ci_95": [float(c) for c in ci]}
+            for do, cap, u, ci in ung if u is not None and ci and len(ci) == 2 and None not in ci]
+
+
+def _cap_so_duoc(chinh: List[Dict[str, Any]], dn: List[Dict[str, Any]]) -> List[Any]:
+    """Cặp (dòng của phân tích chính, dòng của phân tích độ nhạy) so được: mỗi bên một dòng thì ghép thẳng; nhiều dòng
+    (hai yếu tố của thử nghiệm giai thừa, nhiều mức phơi nhiễm) thì ghép theo tên cặp so sánh, tên lặp ⇒ không so."""
+    a, b = ([r for r in h if _hang_uu_tien(r) == min(map(_hang_uu_tien, h))] for h in (chinh, dn))
+    if len(a) == 1 == len(b):
+        return [(a[0], b[0])]
+    theo = {r["cap"]: r for r in a}
+    if len(theo) != len(a) or len({r["cap"] for r in b}) != len(b):
+        return []
+    return [(theo[r["cap"]], r) for r in b if r["cap"] in theo]
+
+
 def doi_chieu_do_nhay(ds: List[Any], ket: List[Any]) -> Dict[str, Any]:
     """Đặt mỗi phân tích độ nhạy cạnh phân tích chính của CÙNG kết cục: khoảng tin cậy có cùng phía không.
 
     24/12/2026 (đọc bài bệnh–chứng như phản biện): phân tích chính OR 1,66 (1,08–2,54), còn ở định nghĩa phơi nhiễm khác
     OR 1,11 (0,93–1,31); cả Kết quả lẫn Bàn luận đều không nhắc, đó là báo cáo chọn lọc. Trả {tong, khac: [{id, mo_ta,
-    chinh, do_nhay}]}; phân tích không có đúng một ước lượng so được (nhiều mức, tỷ lệ…) không tính vào tổng. Phân tích
-    cho đúng ước lượng và khoảng tin cậy của phân tích chính (phân tích chính vốn đã dùng ca đầy đủ) là một phép tính in
-    hai lần, không phải bằng chứng về độ vững ⇒ cũng không tính."""
+    cap, chinh, do_nhay}]}; `khac` có một mục cho mỗi cặp so sánh. Phân tích không có ước lượng so được (tỷ lệ mô tả…)
+    không tính vào tổng. Phân tích cho đúng ước lượng và khoảng tin cậy của phân tích chính (phân tích chính vốn đã dùng
+    ca đầy đủ) là một phép tính in hai lần, không phải bằng chứng về độ vững ⇒ cũng không tính. Kết cục khác nhau mà dấu
+    ngược nhau (tỷ lệ kiểm soát tăng, huyết áp trung bình giảm) thì dấu không so được ⇒ cũng không tính."""
     ts = {str(p.get("id")): p.get("tham_so") or {} for p in ds or [] if isinstance(p, dict)}
 
     def _kc(ma: str) -> str:
         t = ts.get(ma) or {}
         return str(next((t[k] for k in ("outcome", "event", "bien_co", "su_kien") if t.get(k)), ""))
 
-    def _mot(x: Dict[str, Any]) -> Optional[Dict[str, Any]]:
-        hang = _hang(x)
-        tot = [r for r in hang if _hang_uu_tien(r) == min(map(_hang_uu_tien, hang))]
-        return tot[0] if len(tot) == 1 else None
+    def _dong(x: Dict[str, Any]) -> List[Dict[str, Any]]:
+        return _hang(x) or _hang_dac_thu(x)
 
     co = [x for x in ket or [] if isinstance(x, dict) and x.get("trang_thai") == "DA_CHAY"]
-    chinh = [(x, _mot(x)) for x in co if x.get("vai") == "chinh"]
+    chinh = [(x, _dong(x)) for x in co if x.get("vai") == "chinh"]
     ra: Dict[str, Any] = {"tong": 0, "khac": []}
     for x in co:
-        r = _mot(x) if x.get("vai") == "do_nhay" else None
-        c = [m for p, m in chinh if m and (len(chinh) == 1 or _kc(str(p.get("id"))) == _kc(str(x.get("id"))))]
-        if r is None or len(c) != 1 or all(r[k] == c[0][k] for k in ("thuoc_do", "uoc_luong", "ci_95")):
+        if x.get("vai") != "do_nhay":
             continue
-        ra["tong"] += 1
-        if _phia(r) != _phia(c[0]):
-            ra["khac"].append({"id": x.get("id"), "mo_ta": x.get("mo_ta") or "", "chinh": c[0], "do_nhay": r})
+        kc = _kc(str(x.get("id")))
+        c = [(p, h) for p, h in chinh if h and (len(chinh) == 1 or _kc(str(p.get("id"))) == kc)]
+        cap = _cap_so_duoc(c[0][1], _dong(x)) if len(c) == 1 and _dong(x) else []
+        cung_kc, nhieu = len(c) == 1 and _kc(str(c[0][0].get("id"))) == kc, len(cap) > 1
+        cap = [(a, b) for a, b in cap if any(a[k] != b[k] for k in ("thuoc_do", "uoc_luong", "ci_95"))
+               and (cung_kc or _phia(a) * _phia(b) >= 0)]
+        ra["tong"] += bool(cap)
+        ra["khac"] += [{"id": x.get("id"), "mo_ta": x.get("mo_ta") or "", "cap": b["cap"] if nhieu else "",
+                        "chinh": a, "do_nhay": b} for a, b in cap if _phia(a) != _phia(b)]
     return ra
 
 

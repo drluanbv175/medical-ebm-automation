@@ -238,7 +238,7 @@ python tools/gen_research_docx.py --study "<TEN>" --artifact interpretation
   cũng theo số I², τ² và hai khoảng tin cậy, không viết sẵn trước khi có kết quả.
 - **Ước lượng chính theo SAP (23/12/2026):** SAP chốt gán đa trị thì hàng kết cục chính chép ước lượng sau gán (tệp
   bảng gán đa trị của G6), ca đầy đủ đứng ở hàng riêng ghi rõ «ca đầy đủ» hoặc «phân tích độ nhạy»; bộ kiểm báo lỗi khi
-  khoảng tin cậy của ca đầy đủ đứng ở vị trí kết quả chính.
+  khoảng tin cậy của ca đầy đủ đứng ở vị trí kết quả chính. Luật này áp cho cả HR của mô hình Cox (24/12/2026).
 - **Số người được phân tích (23/12/2026):** thử nghiệm mà phân tích chính có ít người hơn số đã phân bổ thì mục 4 (điểm
   mạnh và hạn chế) nêu số người và tỷ lệ bị bỏ ở từng nhóm, lý do, và chiều sai lệch có thể có; không gọi kết quả đó là
   kết quả theo ý định điều trị.
@@ -275,6 +275,8 @@ Kiểm máy không thay người đọc: đúng ý nghĩa lâm sàng/đúng y v�
 - Cột «Nguồn kết quả» dẫn THẲNG tệp engine ghi ở gốc thư mục đề tài (`G6…_table…txt`, `G6_<id>_analysis_summary.json`) — không chép số sang 06_ket_qua/ cho vừa luật (bản cũ từ chối tệp ở gốc).
 - Chép số từ tóm tắt phân tích, không gõ tay; dòng nhóm nhỏ/độ nhạy dẫn đúng tệp của gate riêng (`G6_<id>_table4_poisson_pr.txt`).
 - Bảng tổng hợp có một dòng cho MỖI phân tích định trước của SAP (định nghĩa thay thế, độ nhạy, theo đề cương, từng nhóm nhỏ), nguồn dẫn đúng tệp `G6_<id>_…` (24/12/2026: 35 trên 60 bài giả lập thiếu dòng mà không ai báo; mã phân tích gọi sai thì dòng bị bỏ âm thầm). Phân tích để ở phần Kết quả bổ sung thì G7 tự kể tên dưới bảng, đọc theo cột nguồn; không vì kết quả bất lợi mà bỏ dòng. Nhóm nhỏ quá ít người cho mô hình thì ghi ước lượng thô kèm KTC và nói rõ là thô.
+- Ô «Ý nghĩa lâm sàng» và lời văn về phân tích độ nhạy đọc theo SỐ, không theo mong đợi (24/12/2026: bài n-của-1 ghi «ước lượng gộp ổn định» khi khoảng tin cậy của hai chu kỳ đầu đã chứa 0). Độ nhạy có khoảng tin cậy khác phía với phân tích chính thì viết rõ khác ở đâu, điều đó làm kết luận chính yếu đi thế nào; chỉ dùng «ổn định», «vững», «không phụ thuộc» khi mọi độ nhạy cùng phía. `dien_giai_ket_qua.py kiem` so bằng `so_sanh_phan_nhom.doi_chieu_do_nhay`, G7-AUTO-10 đọc cả Tóm tắt, Bàn luận, Kết luận. Nguyên tắc: khách quan · trung thực, minh bạch.
+- Bài sống còn (24/12/2026): mỗi khi viết «… biến cố trong … người», lấy cả hai số từ cùng một phân tích trong tệp G6; `dien_giai_ket_qua.py kiem` chặn cặp số ghép từ hai phân tích. Mục 2 đọc HR cùng nguy cơ tích luỹ tại mốc và hiệu số nguy cơ (khối `kaplan_meier.nguy_co_tich_luy`), vì HR không nói được bao nhiêu người thật sự gãy xương hay tử vong. Giả định nguy cơ tỷ lệ đã kiểm thì nêu kết quả, không viết «cần kiểm».
 - Không khai «đã kiểm chéo, khớp» ở phần điểm mạnh khi `G6_kiem_cheo.json` không ghi khớp cho đúng phần mềm được nêu (24/12/2026); G7-AUTO-06 chặn câu này trong bản thảo.
 - Hiệu số trung bình: chép số cùng CHIỀU ở dòng «MD thô (nhóm sau − nhóm đầu)» của Bảng 2 G6 và `md_crude`; dòng «Ước lượng của phép kiểm» in chiều ngược lại, chép nhầm là đảo kết luận.
 

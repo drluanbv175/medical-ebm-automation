@@ -237,16 +237,16 @@
       "ma": "CTS-G7-CAP",
       "chot": "[cách tính SAP 23/12] bản thảo G7 không chép HR từng cặp ⇒ đỏ",
       "tep": "tools/run_g7_auto.py",
-      "cu": "            if c.get(\"khong_hoi_tu\") or (\"HR\" not in c and not c.get(\"cap\")):",
-      "moi": "            if c.get(\"khong_hoi_tu\") or \"HR\" not in c:",
+      "cu": "        if c.get(\"khong_hoi_tu\") or (\"HR\" not in c and not c.get(\"cap\")):",
+      "moi": "        if c.get(\"khong_hoi_tu\") or \"HR\" not in c:",
       "test": "tests/test_cach_tinh_sap_g6_20261223.py"
     },
     {
       "ma": "CTS-G7-CACH",
       "chot": "[cách tính SAP 23/12] bản thảo G7 không nói cách tính ⇒ đỏ",
       "tep": "tools/run_g7_auto.py",
-      "cu": "        if sv.get(\"cach_tinh\"):  # chỉ có khi SAP định trước cách khác mặc định",
-      "moi": "        if False:",
+      "cu": "    if sv.get(\"cach_tinh\"):  # chỉ có khi SAP định trước cách khác mặc định",
+      "moi": "    if False:",
       "test": "tests/test_cach_tinh_sap_g6_20261223.py"
     },
     {

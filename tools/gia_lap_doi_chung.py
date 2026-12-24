@@ -171,7 +171,8 @@ def kich_ban_doi_chung() -> Dict[str, Dict[str, Any]]:  # noqa: PLR0915 — dữ
         "study_period": "Thu thập gốc 06/2019–06/2020; phân tích thứ cấp 2027",
         "intervention_or_exposure": "Không áp dụng — mô tả đặc điểm cá nhân và đặc điểm tiếp xúc với ca nguồn",
         "comparator": "Không áp dụng",
-        "recruitment_strategy": "Toàn bộ 202 người trong bộ dữ liệu công khai (không chọn mẫu lại)",
+        "recruitment_strategy": ("Toàn bộ 202 người trong bộ dữ liệu công khai (không chọn mẫu lại); bộ dữ liệu không "
+                                 "kèm số người được mời và số người từ chối của nghiên cứu gốc"),
         "follow_up_schedule": "Không theo dõi — một lần xét nghiệm",
         "estimand": {"population": g0["population"], "treatment_condition": "Không áp dụng (mô tả)",
                      "variable": "QuantiFERON-TB Gold Plus dương tính lúc vào nghiên cứu",

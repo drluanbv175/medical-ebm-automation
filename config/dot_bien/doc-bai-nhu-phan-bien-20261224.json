@@ -93,24 +93,24 @@
       "ma": "DPB-DO-NHAY",
       "chot": "[Đọc bài như phản biện 24/12] phân tích độ nhạy khác phía với phân tích chính được liệt kê",
       "tep": "tools/so_sanh_phan_nhom.py",
-      "cu": "        if _phia(r) != _phia(c[0]):",
-      "moi": "        if _phia(r) == -_phia(c[0]) != 0:",
+      "cu": "for a, b in cap if _phia(a) != _phia(b)]",
+      "moi": "for a, b in cap if _phia(b) == -_phia(a) != 0]",
       "test": "tests/test_doc_bai_nhu_phan_bien_20261224.py::test_doi_chieu_do_nhay_dem_dung_phan_tich_khac_phia"
     },
     {
       "ma": "DPB-HAN-CHE",
       "chot": "[Đọc bài như phản biện 24/12] hạn chế nêu kết quả chính chưa vững khi độ nhạy khác phía",
       "tep": "tools/run_g7_auto.py",
-      "cu": "    if not dc.get(\"khac\") or _DA_BAN_DO_NHAY.search(str(da_viet or \"\")):",
-      "moi": "    if dc or _DA_BAN_DO_NHAY.search(str(da_viet or \"\")):",
+      "cu": "    if not dc.get(\"khac\") or any(_DA_BAN_DO_NHAY.search(c)",
+      "moi": "    if dc or any(_DA_BAN_DO_NHAY.search(c)",
       "test": "tests/test_doc_bai_nhu_phan_bien_20261224.py::test_ket_qua_va_han_che_noi_ro_do_nhay_khac_phia"
     },
     {
       "ma": "DPB-HAN-CHE-LAP",
       "chot": "[Đọc bài như phản biện 24/12] tác giả đã bàn về độ nhạy thì máy không thêm câu",
       "tep": "tools/run_g7_auto.py",
-      "cu": "    if not dc.get(\"khac\") or _DA_BAN_DO_NHAY.search(str(da_viet or \"\")):",
-      "moi": "    if not dc.get(\"khac\"):",
+      "cu": "    if not dc.get(\"khac\") or any(_DA_BAN_DO_NHAY.search(c)",
+      "moi": "    if not dc.get(\"khac\") or any(False",
       "test": "tests/test_doc_bai_nhu_phan_bien_20261224.py::test_ket_qua_va_han_che_noi_ro_do_nhay_khac_phia"
     },
     {
@@ -189,7 +189,7 @@
       "ma": "DPB-PHAN-MEM",
       "chot": "[Đọc bài như phản biện 24/12] phương pháp nêu phần mềm thực chạy",
       "tep": "tools/run_g7_auto.py",
-      "cu": "phan_mem = ((sap.get(\"phan_mem_da_chay\") if not dinh_tinh else None)",
+      "cu": "phan_mem = ((chay if not dinh_tinh else None)",
       "moi": "phan_mem = (None",
       "test": "tests/test_doc_bai_nhu_phan_bien_20261224.py::test_phuong_phap_uu_tien_phien_ban_thuc_chay"
     },

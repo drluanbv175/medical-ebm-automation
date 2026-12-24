@@ -1,0 +1,35 @@
+{
+ "ma": "TD-20261224-v2-118",
+ "phien_ban": 2,
+ "luc": "2026-12-24T09:39:26Z",
+ "ly_do": "Tiêu chí chọn phải khớp dữ liệu phân tích và không dựa vào thông tin sau mốc; kết cục phụ đã khai phải có số hoặc lý do",
+ "tep": [
+  ".claude/agents/bien-so-nghien-cuu.md",
+  ".claude/agents/quan-ly-du-lieu.md",
+  ".claude/agents/thiet-ke-nghien-cuu.md",
+  ".claude/agents/viet-ban-thao.md",
+  "config/dot_bien/ket-cuc-phu-bo-20261223.json",
+  "config/dot_bien/tieu-chi-chon-ket-cuc-phu-20261224.json",
+  "runtime/manifests/agent_source_manifest.csv",
+  "tests/test_tieu_chi_chon_va_ket_cuc_phu_20261224.py",
+  "tools/doi_chieu_bien_de_cuong.py",
+  "tools/g1_quality_gate.py",
+  "tools/g7_quality_gate.py",
+  "tools/gia_lap_bien_the_kho.py",
+  "tools/gia_lap_chan_thuc.py",
+  "tools/gia_lap_kich_ban_them.py",
+  "tools/gia_lap_tron_vong.py",
+  "tools/run_g7_auto.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "b66f3e41"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

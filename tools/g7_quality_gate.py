@@ -1140,7 +1140,8 @@ def doi_chieu_phan_tich_sap_g6(out_dir: Path, manuscript_text: str) -> Optional[
                         doi_chieu_phan_tich_khac_g6(out_dir, manuscript_text),
                         doi_chieu_so_sanh_phan_nhom_g6(out_dir, manuscript_text),
                         doi_chieu_quan_the_itt(out_dir, manuscript_text),
-                        doi_chieu_ket_cuc_phu_bo(out_dir, manuscript_text))
+                        doi_chieu_ket_cuc_phu_bo(out_dir, manuscript_text),
+                        doi_chieu_ket_cuc_phu_co_so(manuscript_text))
 
 
 _NEU_KHONG_PT = re.compile(r"khong (?:duoc |the )?phan tich|chua phan tich|not (?:be |been )?analy[sz]ed")
@@ -1170,6 +1171,41 @@ def doi_chieu_ket_cuc_phu_bo(out_dir: Path, manuscript_text: str) -> Optional[Di
             f"SAP §2 khai không phân tích {'; '.join(im)} mà bản thảo chưa có câu nào nói rõ — nêu tên kết cục và lý "
             "do ở Phương pháp hoặc Kết quả (kết cục định trước vắng mặt là dấu hiệu báo cáo chọn lọc)")}
     return {"status": "PASS", "evidence": f"bản thảo nói rõ {len(ds)} kết cục phụ không phân tích"}
+
+
+_CACH_BAO = re.compile(r"(?<!đã )(?:được|sẽ) (?:mô tả|báo cáo|ước lượng|phân tích|tính|trình bày)|báo bằng|"
+                       r"báo cáo mô tả|mô tả theo|"
+                       r"(?:was|were|will be|are) (?:described|reported|analy[sz]ed|estimated)", re.IGNORECASE)
+_CHI_CHO_CO_SO = re.compile(r"(?:ở|tại|trong) (?:các )?(?:phần|mục|bảng|hình|khối|dòng|cột|phân tích độ nhạy)|"
+                            r"\b(?:Bảng|Hình|Table|Figure) \d|ngay (?:dưới|sau)", re.IGNORECASE)
+_SO_KET_QUA = re.compile(r"\d+[.,]\d+|\d+/\d+|\d+\s*%")
+
+
+def doi_chieu_ket_cuc_phu_co_so(manuscript_text: str) -> Optional[Dict[str, str]]:
+    """Mục «Kết cục phụ» của phần Kết quả phải cho SỐ hoặc chỉ tới bảng/hình/khối chứa số (24/12/2026). Đọc 60 bài giả
+    lập: năm thử nghiệm và một thuần tập chỉ viết CÁCH báo cáo («tỷ lệ mắc tích luỹ mô tả theo nhóm»), câu đó thuộc phần
+    Phương pháp; người đọc không biết kết quả ra sao, có được phân tích không (báo cáo chọn lọc — STROBE 16a, CONSORT
+    2025 mục 26). Mỗi vế nói cách báo mà không có số lẫn chỗ chứa số ⇒ REVIEW; không có mục này ⇒ None."""
+    kq = _section(manuscript_text or "", "III. KẾT QUẢ", "IV. BÀN LUẬN")
+    m = re.search(r"^\*\*(?:§4 )?Kết cục phụ[^\n]*\*\*[^\n]*\n(.*?)(?=^\*\*|^---|^##\s|\Z)", kq,
+                  re.MULTILINE | re.DOTALL)
+    if m is None:
+        return None
+    dong = [d.strip() for d in m.group(1).splitlines()
+            if d.strip() and not d.lstrip().startswith(("|", "*", "[CẦN"))]
+    rong = []
+    for d in dong:
+        for ve in re.split(r"(?<!\d)[.;]\s+|;\s+", re.sub(r"(?:KTC|CI)\s*95\s*%|95\s*%\s*(?:KTC|CI)", "KTC", d)):
+            if (_CACH_BAO.search(ve) and not _SO_KET_QUA.search(ve) and not _CHI_CHO_CO_SO.search(ve)
+                    and not re.search(r"không (?:được |thể )?phân tích|chưa phân tích", ve, re.IGNORECASE)
+                    and "[CẦN" not in ve):
+                rong.append(re.sub(r"\s+", " ", ve).strip(" .")[:140])
+    if rong:
+        return {"status": "REVIEW", "evidence": (
+            "mục Kết cục phụ chỉ nói cách báo cáo, không có số và không chỉ tới bảng chứa số: "
+            + "; ".join(f"«{x}»" for x in rong[:4])
+            + " — viết kết quả (ước lượng, KTC 95%, số người) hoặc nêu rõ số nằm ở bảng nào")}
+    return {"status": "PASS", "evidence": "mục Kết cục phụ có số hoặc chỉ rõ chỗ chứa số"}
 
 
 _NEU_ITT = re.compile(r"ý định điều trị|(?<!\w)ITT(?!\w)|intention[- ]to[- ]treat", re.IGNORECASE)
@@ -1322,6 +1358,33 @@ def khai_kiem_cheo_khong_chung(out_dir: Path, text: str) -> List[str]:
         if thieu:
             loi.append(f"«{' '.join(cau.split())[:160]}» — tệp kiểm chéo của G6 không ghi khớp với "
                        f"{', '.join('R' if x == 'r' else 'SPSS' if x == 'spss' else x for x in thieu)}")
+    return list(dict.fromkeys(loi))
+
+
+_TEN_HINH = re.compile(r"^(?:!\[|\*\*)Hình (S?\d+)\.\s*(.+?)(?:\]\([^)]*\)|\*\*)\s*$", re.MULTILINE)
+#: «mô hình 1», «loại hình 2» không phải số hình
+_NHAC_HINH = re.compile(r"(?<![Mm]ô )(?<![Ll]oại )(?<![Đđ]iển )(?<![Tt]ình )(?<![Đđ]ịa )(?<![Cc]ấu )(?<![Mm]àn )"
+                        r"\b[Hh]ình (S?\d+)\b(?!\s+của\s)(?:\s+là\s+(sơ đồ (?:luồng|thiết kế)))?")
+
+
+def nhac_hinh_khong_co(out_dir: Path, text: str) -> List[str]:
+    """Câu trong thân bài trỏ tới số hình không có trong bản thảo, hoặc gọi hình ấy bằng tên khác với tên hình thật.
+
+    24/12/2026 (đọc bài dược dịch tễ): «hình 2 là sơ đồ thiết kế» mà Hình 2 là sơ đồ luồng, mọi cổng vẫn xanh vì chỉ
+    soi chữ. Chưa có kết quả G6 thì bản thảo chưa nhúng hình nào nên không xét; hình của bài khác («Hình 2 của …») bỏ
+    qua."""
+    if not any(Path(out_dir).glob("G6*_analysis_summary.json")):
+        return []
+    ten = {m[1]: m[2].casefold() for m in _TEN_HINH.finditer(text or "")}
+    loi: List[str] = []
+    for dong in strip_placeholder_blocks(_than_bai(text)).split("\n"):
+        if dong.startswith(("![Hình", "**Hình")):
+            continue
+        for m in _NHAC_HINH.finditer(dong):
+            if m[1] not in ten:
+                loi.append(f"nhắc Hình {m[1]} nhưng bản thảo không có hình này")
+            elif m[2] and m[2] not in ten[m[1]]:
+                loi.append(f"gọi Hình {m[1]} là «{m[2]}» nhưng tên hình là «{ten[m[1]][:80]}»")
     return list(dict.fromkeys(loi))
 
 
@@ -1511,6 +1574,11 @@ def cham_chong_spin(text: str, out_dir: Path, study: str, meta: Mapping[str, Any
     ty_so = DG.ty_so_bang_chinh(study, Path(out_dir))
     if ty_so:
         loi += [f"độ lớn viết bằng chữ sai: {x}" for x in DG.do_lon_viet_sai(hai_muc + "\n" + ban_luan, ty_so)]
+    # cả mục Bàn luận: lời «vững ở phân tích độ nhạy» thường nằm ở Điểm mạnh, không ở đoạn Tóm tắt phát hiện chính
+    loi += DG.loi_vung_viet_sai(hai_muc + "\n" + _section(text or "", "IV. BÀN LUẬN", "V. KẾT LUẬN"),
+                                DG.do_nhay_khac_ket_luan(study, Path(out_dir)))
+    loi += [f"cặp số sai: {x}" for x in DG.cap_nguoi_bien_co_sai(
+        hai_muc + "\n" + _section(text or "", "III. KẾT QUẢ", "V. KẾT LUẬN"), DG.cap_nguoi_bien_co(Path(out_dir)))]
     xem: List[str] = []
     ten = ket_cuc_chinh_da_chot(meta)
     if design_code == "qualitative":
@@ -1562,6 +1630,7 @@ def evaluate_g7_quality(
     o_cho_du_kien: Optional[List[str]] = None,
     lech_alpha: Optional[List[str]] = None,
     khai_kiem_cheo: Optional[List[str]] = None,
+    nhac_hinh: Optional[List[str]] = None,
     dien_sai_kieu: Optional[List[str]] = None,
     chong_spin: Optional[Mapping[str, str]] = None,
     k18_nop: Optional[Mapping[str, Any]] = None,
@@ -1587,7 +1656,8 @@ def evaluate_g7_quality(
     gộp bản thảo hiện tại với bản bộ sinh vừa sinh — ghi ở G7_checkpoint) — có ⇒ G7-AUTO-05 CHẶN. `lech_alpha`
     (23/11/2026, lech_alpha_g7): α/số phía ghi trong bản thảo trái α SAP §12/G3 đã chốt — khẳng định trái cổng trước
     ⇒ G7-AUTO-06 CHẶN. `khai_kiem_cheo` (24/12/2026, khai_kiem_cheo_khong_chung): câu khai đã kiểm chéo bằng R/SPSS/cSEM
-    mà tệp kiểm chéo của G6 không ghi khớp ⇒ G7-AUTO-06 CHẶN. `dien_sai_kieu` (23/11/2026): lỗi của chốt chung
+    mà tệp kiểm chéo của G6 không ghi khớp ⇒ G7-AUTO-06 CHẶN. `nhac_hinh` (24/12/2026, nhac_hinh_khong_co): câu trỏ tới
+    hình không có trong bài hoặc gọi sai tên hình ⇒ G7-AUTO-06 CHẶN. `dien_sai_kieu` (23/11/2026): lỗi của chốt chung
     `quet_dien_sai_kieu.quet` trên bản thảo — có tham số ⇒ thêm G7-AUTO-09 (còn lỗi ⇒ CHẶN); None ⇒ người gọi không quét
     (kiểm đơn vị), tiêu chí không có dòng.
     """
@@ -1746,7 +1816,8 @@ def evaluate_g7_quality(
     }
     claims = (find_unsupported_claims(text, signals)
               + [f"α/số phía trái SAP đã chốt: {x}" for x in (lech_alpha or [])]
-              + [f"khai kiểm chéo chưa có tệp chứng: {x}" for x in (khai_kiem_cheo or [])])
+              + [f"khai kiểm chéo chưa có tệp chứng: {x}" for x in (khai_kiem_cheo or [])]
+              + [f"trỏ tới hình không đúng: {x}" for x in (nhac_hinh or [])])
     automatic.append(_criterion(
         "G7-AUTO-06", "Không khẳng định việc chưa có bằng chứng ở cổng trước",
         "BLOCK" if claims else "PASS",
@@ -2076,6 +2147,7 @@ def evaluate_study(study: str, out_dir: Path, *, write: bool = True,
         la_gia_lap=GC.is_synthetic_test_study(study, root),
         lech_alpha=lech_alpha_g7(out_dir, study, text),
         khai_kiem_cheo=khai_kiem_cheo_khong_chung(out_dir, text),
+        nhac_hinh=nhac_hinh_khong_co(out_dir, text),
         dien_sai_kieu=_quet_dien_sai_kieu(text),
         chong_spin=cham_chong_spin(text, out_dir, study, meta, _dc_live),
         o_cho_du_kien=o_cho_co_du_kien(out_dir, study, text)

@@ -42,7 +42,7 @@ _KHAI_BAO_CHUNG = (_TAI_TRO, _DLCN, _CHIA_SE, _DE_CUONG, _PPI)
 # STROBE 2007 — dùng chung cho thuần tập / bệnh–chứng / cắt ngang (mục 13b, 16a, 18–21).
 _STROBE_KET_QUA = (
     "Người được sàng lọc mà bị loại chủ yếu vì không đủ tiêu chí nhận; người từ chối tham gia do không sắp xếp được "
-    "lịch hẹn. Số người và lý do ở từng giai đoạn trình bày trong sơ đồ luồng (Hình 1).")
+    "lịch hẹn. Số người và lý do ở từng giai đoạn trình bày trong sơ đồ luồng.")
 _STROBE_HAN_CHE = (
     "Hạn chế: nghiên cứu có thể có sai lệch chọn do tuyển tại một phòng khám và nhiễu chưa đo lường; các sai lệch này "
     "có thể làm ước lượng cao hơn thực tế, còn sai lệch phân loại không phân biệt kéo ước lượng về phía giá trị không.")
@@ -154,7 +154,7 @@ _NOI_DUNG: Dict[str, Dict[str, str]] = {
             "trên ClinicalTrials.gov hay ICTRP, nên không có số đăng ký; đề cương được Hội đồng Đạo đức duyệt trước "
             "khi tuyển người tham gia.")),
         "ket_qua": "\n\n".join((
-            "Sơ đồ luồng người tham gia (Hình 1) trình bày số người ở từng bước.",
+            "Sơ đồ luồng người tham gia trình bày số người ở từng bước.",
             "Bảng chéo 2×2 kết quả xét nghiệm đánh giá theo tiêu chuẩn tham chiếu (dương tính thật, dương tính giả, "
             "âm tính giả, âm tính thật) trình bày ở Bảng 2.",
             "AUC 0,82 (KTC 95% 0,74–0,90).")),
@@ -188,7 +188,7 @@ _NOI_DUNG: Dict[str, Dict[str, str]] = {
             "bootstrap; kiểm định nội bằng bootstrap 500 lần.",
             "Tính công bằng của mô hình được đánh giá bằng hiệu năng theo nhóm giới và tuổi.")),
         "ket_qua": "\n\n".join((
-            "Sơ đồ luồng người tham gia (Hình 1) trình bày số người có và không có kết cục.",
+            "Sơ đồ luồng người tham gia trình bày số người có và không có kết cục.",
             "Số biến cố trong tập phát triển trình bày ở Bảng 2.",
             "Chỉ số C 0,78 (KTC 95% 0,70–0,86); hiệu năng theo nhóm giới và tuổi trình bày ở Bảng 3.")),
         "ban_luan": "\n\n".join((
@@ -221,12 +221,12 @@ _NOI_DUNG: Dict[str, Dict[str, str]] = {
             "Hai người đánh giá độc lập nguy cơ sai lệch của từng thử nghiệm bằng công cụ RoB 2.",
             "Thước đo hiệu ứng là RR cho kết cục nhị phân và MD cho kết cục liên tục.")),
         "ket_qua": "\n\n".join((
-            "Tìm kiếm xác định 1.250 bản ghi; sau sàng lọc, 6 thử nghiệm được đưa vào (sơ đồ PRISMA, Hình 1).",
+            "Tìm kiếm xác định 1.250 bản ghi; sau sàng lọc, 6 thử nghiệm được đưa vào (sơ đồ PRISMA).",
             "Hai thử nghiệm có vẻ đạt tiêu chí bị loại vì không có nhóm chứng phù hợp [4,5].",
             "Bảng 1 trình bày đặc điểm các thử nghiệm được đưa vào [1,2,3].",
-            "Nguy cơ sai lệch theo RoB 2 của từng thử nghiệm trình bày ở Hình 2: 4 thử nghiệm nguy cơ thấp, 2 thử "
-            "nghiệm có lo ngại.",
-            "Biểu đồ rừng (forest plot, Hình 3) trình bày ước lượng của từng thử nghiệm kèm KTC 95%; số biến cố/số "
+            "Nguy cơ sai lệch theo RoB 2 của từng thử nghiệm trình bày ở biểu đồ nguy cơ sai lệch: 4 thử nghiệm nguy "
+            "cơ thấp, 2 thử nghiệm có lo ngại.",
+            "Biểu đồ rừng (forest plot) trình bày ước lượng của từng thử nghiệm kèm KTC 95%; số biến cố/số "
             "người mỗi nhánh ở Bảng 2 (ví dụ 12/100 so với 15/100).",
             "Tổng hợp chính gồm 6 thử nghiệm (k = 6) có đặc điểm tương tự về cỡ mẫu và thời gian theo dõi; phần lớn có "
             "nguy cơ sai lệch thấp theo RoB 2.",

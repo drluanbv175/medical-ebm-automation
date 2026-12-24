@@ -1,0 +1,37 @@
+{
+  "ghi_chu": "24/12/2026 — đọc trọn bài định tính như một phản biện: chủ đề phải có lời diễn giải của nhóm phân tích, câu phần mềm chỉ kể việc đã làm.",
+  "dot_bien": [
+    {
+      "ma": "CDT-O-THIEU",
+      "chot": "[Chủ đề định tính 24/12] chủ đề chưa có lời diễn giải mà bản thảo không để ô",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "_gia_tri_chot(mo_ta.get(c)).rstrip(\".\") + \".\" if _gia_tri_chot(mo_ta.get(c)) else",
+      "moi": "_gia_tri_chot(mo_ta.get(c)).rstrip(\".\") + \".\" if True else",
+      "test": "tests/test_ban_thao_dinh_tinh_dien_giai_chu_de_20261224.py::test_chu_de_chua_dien_giai_thi_in_o_neu_ten"
+    },
+    {
+      "ma": "CDT-PHAN-MEM",
+      "chot": "[Chủ đề định tính 24/12] câu phần mềm chép «phần định lượng nếu kế hoạch có» của SAP",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "re.sub(r\"\\s*;\\s*phần định lượng nếu kế hoạch có\\b.*$\", \"\", phan_mem, flags=re.DOTALL)",
+      "moi": "phan_mem",
+      "test": "tests/test_ban_thao_dinh_tinh_dien_giai_chu_de_20261224.py::test_phan_mem_dinh_tinh_noi_dung_viec_da_lam"
+    },
+    {
+      "ma": "CDT-CHUA-CHAY",
+      "chot": "[Chủ đề định tính 24/12] kể độ thống nhất mã hoá tính bằng máy khi máy chưa chạy",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "độ thống nhất mã hoá tính bằng {chay}\" if chay else \"\"",
+      "moi": "độ thống nhất mã hoá tính bằng {chay}\" if True else \"\"",
+      "test": "tests/test_ban_thao_dinh_tinh_dien_giai_chu_de_20261224.py::test_phan_mem_dinh_tinh_chua_chay_thi_khong_ke_viec_chua_lam"
+    },
+    {
+      "ma": "CDT-CHI-CO-THAT",
+      "chot": "[Chủ đề định tính 24/12] hồ sơ mẫu khai lời cho chủ đề không có trong kết quả",
+      "tep": "tools/gia_lap_tron_vong.py",
+      "cu": "return {c: MO_TA_CHU_DE[c] for c, _n in kq.get(\"chu_de\") or [] if c in MO_TA_CHU_DE}",
+      "moi": "return dict(MO_TA_CHU_DE)",
+      "test": "tests/test_ban_thao_dinh_tinh_dien_giai_chu_de_20261224.py::test_gia_lap_chi_khai_chu_de_co_trong_ket_qua"
+    }
+  ]
+}

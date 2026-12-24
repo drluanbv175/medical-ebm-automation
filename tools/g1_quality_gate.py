@@ -1559,6 +1559,41 @@ def _kiem_kieu_ghep(internal: str, g1: Mapping[str, Any], a2_text: str) -> Tuple
     return "PASS", f"bệnh–chứng: kiểu ghép = {KD.KIEU_GHEP[kieu][0]} ({can_cu}) — {KD.KIEU_GHEP[kieu][1]}", ""
 
 
+#: 24/12/2026 — tiêu chí nhận/loại đọc được ở TƯƠNG LAI của người tham gia (đủ N tháng theo dõi, không mất dấu, hoàn
+#: thành liệu trình). Nghiên cứu theo dõi theo thời gian mà chọn người bằng thông tin này thì bỏ đúng những người có
+#: biến cố hoặc rời sớm: sai lệch chọn và thời gian bất tử (khung mô phỏng thử nghiệm đích, Hernán & Robins 2016, PMID
+#: 26994063: đủ tiêu chuẩn, phân nhóm và bắt đầu theo dõi phải trùng một mốc). Đo trên 60 kịch bản giả lập: tám bài
+#: thuần tập loại «Theo dõi < 6 tháng», một bài trong đó in thời gian theo dõi «0,1 đến 36,0», không cổng nào hỏi.
+_LOAI_SAU_MOC = re.compile(
+    r"^\s*(?:có\s+)?(?:thời gian\s+)?theo dõi\s*(?:<|≤|dưới|ít hơn|không đủ|chưa đủ|ngắn hơn|không quá)|"
+    r"\bmất (?:theo dõi|dấu)\b|\bkhông theo dõi được\b|"
+    r"\bkhông (?:hoàn thành|hoàn tất) (?:nghiên cứu|theo dõi|can thiệp|liệu trình can thiệp|liệu trình nghiên cứu)\b|"
+    r"\b(?:bỏ|rút khỏi) (?:nghiên cứu|theo dõi)\b|\bbỏ cuộc\b", re.I)
+_NHAN_SAU_MOC = re.compile(
+    r"^\s*(?:có\s+)?(?:thời gian\s+)?theo dõi\s*(?:≥|>|ít nhất|tối thiểu|đủ|trên|từ)\s*\d|"
+    r"\b(?:hoàn thành|hoàn tất) (?:nghiên cứu|theo dõi|can thiệp|liệu trình can thiệp|liệu trình nghiên cứu)\b", re.I)
+#: biết được tại mốc: dự kiến, khả năng, chuyện xảy ra trước mốc
+_BIET_TAI_MOC = re.compile(r"dự kiến|kỳ vọng|tiên lượng|khả năng|dự định|có kế hoạch|\btrước\b|tiền sử", re.I)
+HANH_DONG_SAU_MOC = (
+    "Bỏ tiêu chí chỉ biết được sau khi bắt đầu theo dõi: giữ mọi người đủ tiêu chuẩn tại mốc bắt đầu, kiểm duyệt khi "
+    "mất theo dõi hoặc tử vong và báo số người theo nhóm. Nếu ý định là chờ đủ dữ liệu thì viết theo lịch, ví dụ «ngày "
+    "bắt đầu theo dõi cách ngày chốt dữ liệu ít nhất 6 tháng». Người theo dõi ngắn chỉ xét ở phân tích độ nhạy.")
+
+
+def tieu_chi_sau_moc(thiet_ke: str, nhan: Any, loai: Any) -> List[str]:
+    """Tiêu chí nhận/loại dựa vào thông tin SAU mốc bắt đầu theo dõi của thử nghiệm, thuần tập, mô hình dự báo; thiết kế
+    khác (cắt ngang, bệnh–chứng, tổng quan…) ⇒ []."""
+    if thiet_ke not in ("rct", "cohort", "prediction"):
+        return []
+    ra = []
+    for ds, mau in ((nhan, _NHAN_SAU_MOC), (loai, _LOAI_SAU_MOC)):
+        for x in ds if isinstance(ds, list) else [ds]:
+            chu = str(x or "").strip()
+            if chu and mau.search(chu) and not _BIET_TAI_MOC.search(chu):
+                ra.append(chu)
+    return ra
+
+
 def evaluate_g1_quality(
     *,
     design: Mapping[str, Any],
@@ -2198,6 +2233,13 @@ def evaluate_g1_quality(
             "Điền population, inclusion/exclusion criteria, recruitment_strategy, "
             "setting và study_period."
         )
+        sau_moc = tieu_chi_sau_moc(internal, inclusion, exclusion)
+        if sau_moc:
+            frame_ok = False
+            frame_evidence += "; tiêu chí chọn dựa vào thông tin SAU mốc bắt đầu theo dõi: " + "; ".join(
+                f"«{x}»" for x in sau_moc)
+            frame_action = HANH_DONG_SAU_MOC + (
+                "" if _list_complete(inclusion) and _list_complete(exclusion) else " " + frame_action)
     human.append(_criterion(
         "G1-HUMAN-03",
         (

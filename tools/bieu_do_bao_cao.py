@@ -7,6 +7,8 @@ Họ biểu đồ (PNG 300 dpi + PDF vector + JSON số liệu đã vẽ):
                 trừ (kèm lý do) bên phải, tách nhánh (nhóm can thiệp/chứng) sau bước phân bổ. KIỂM SỐ HỌC: n bước sau
                 = n bước trước − tổng loại trừ ở giữa; chi tiết lý do phải cộng đủ số loại — lệch ⇒ từ chối vẽ (lỗi
                 hay gặp nhất của sơ đồ luồng khi nộp bài).
+  so-do-thiet-ke  sơ đồ thiết kế theo trục thời gian (24/12/2026, RECORD-PE 4.b): mỗi cửa sổ một thanh, mốc 0 là
+                đường dọc.
   rob           nguy cơ sai lệch kiểu «đèn giao thông» (từng nghiên cứu × miền) + biểu đồ TÓM TẮT % theo miền (có trọng
                 số nếu khai) — nhận RoB 2, ROBINS-I/ROBINS-E, QUADAS-2/3, hay bộ miền tự đặt.
   ce-plane      mặt phẳng chi phí – hiệu quả từ các lần lặp phân tích độ nhạy xác suất (PSA): đám điểm ΔC–ΔE, điểm
@@ -22,6 +24,7 @@ Ranh giới: vẽ đúng số khai; không mô phỏng PSA, không chấm RoB th
 Dữ liệu vào:
   so-do-luong: CSV cột buoc, n, loai (chinh | loai), [nhanh], [ly_do] — ly_do dạng
       «Không đủ tiêu chuẩn: 12; Từ chối: 5».
+  so-do-thiet-ke: CSV cột nhan, tu, den (số, tính từ mốc 0).
   rob: CSV cột nghien_cuu, các cột miền …, [trong_so]; giá trị Thấp/Low/+ · Một số lo ngại/Some concerns/? ·
        Cao/High/− · Nghiêm trọng/Serious · Rất nghiêm trọng/Critical · Không thông tin/No information.
   ce-plane / ceac: CSV cột d_chi_phi, d_hieu_qua (mỗi dòng một lần lặp PSA).
@@ -237,6 +240,49 @@ def ve_so_do_luong(dong, dich: Path, chuan: str = "", ngon_ngu: str = "vi", bo_k
     # («hệ đặt sơ đồ bắt buộc vì…», «không bắt buộc hình»).
     kq = {"loai": "so_do_luong", "chuan": chuan, "nhanh": k["nhanh"], "loi_so_hoc": k["loi"],
           "ghi_chu": "Số học từng bước đã kiểm (n sau = n trước − loại trừ). Cần bác sĩ kiểm chứng."}
+    BC.luu(fig, dich, so_lieu=kq)
+    return kq
+
+
+def ve_so_do_thiet_ke(moc: Dict[str, Any], dich: Path, ngon_ngu: str = "vi") -> Dict[str, Any]:
+    """Sơ đồ thiết kế theo trục thời gian (RECORD-PE 2018 mục 4.b): mỗi cửa sổ một thanh, đường dọc ở mốc 0.
+
+    `moc` đã qua `bien_the_thiet_ke.moc_so_do`. Trục ghi đúng các mốc đã khai, không thêm mốc nào."""
+    BC.kiem_ngon_ngu(ngon_ngu)
+    cua = [dict(c) for c in (moc or {}).get("cua_so") or []]
+    if len(cua) < 2:
+        raise LoiBieuDo("sơ đồ thiết kế cần ít nhất hai cửa sổ thời gian")
+    don_vi = str(moc["don_vi"]).strip()
+    trai, phai = min(c["tu"] for c in cua), max(c["den"] for c in cua)
+    plt = BC.plt_chuan()
+    fig, ax = plt.subplots(figsize=(6.6, 0.9 + 0.42 * len(cua)))
+    ten_moc, ten_truc = "Mốc 0", "Thời gian tính từ mốc 0"
+    if ngon_ngu == "en":
+        ten_moc, ten_truc = "Time zero", "Time from time zero"
+
+    def _moc(v: float) -> str:
+        return so(v, 0 if float(v).is_integer() else 1, ngon_ngu)
+
+    for i, c in enumerate(cua):
+        y = len(cua) - 1 - i
+        dai = c["den"] - c["tu"]
+        ax.barh(y, dai, left=c["tu"], height=0.5, color=MAU[0] if c["tu"] >= 0 else "#8a97a5")
+        if dai >= 0.14 * (phai - trai):   # thanh ngắn không đủ chỗ cho chữ; mốc đầu và cuối đã có trên trục
+            ax.text(c["tu"] + dai / 2, y, f"{_moc(dai)} {don_vi}", ha="center", va="center", color="white",
+                    fontsize=8)
+    ax.axvline(0, color=MAU[1], lw=1.2)
+    ax.annotate(f"{ten_moc}: {str(moc['moc_0']).strip()}", xy=(0, 1), xytext=(0, 4), textcoords="offset points",
+                xycoords=("data", "axes fraction"), ha="center", va="bottom", color=MAU[1], fontsize=8.5)
+    ax.set_yticks(range(len(cua)), [str(c["nhan"]).strip() for c in reversed(cua)])
+    vach = sorted({0, *(c["tu"] for c in cua), *(c["den"] for c in cua)})
+    ax.set_xticks(vach, [_moc(v) for v in vach])
+    ax.set_xlim(trai - 0.03 * (phai - trai), phai + 0.03 * (phai - trai))
+    ax.set_ylim(-0.6, len(cua) - 0.4)
+    ax.tick_params(axis="y", length=0)
+    ax.spines["left"].set_visible(False)
+    ax.set_xlabel(f"{ten_truc} ({don_vi})")
+    kq = {"loai": "so_do_thiet_ke", "don_vi": don_vi, "moc_0": str(moc["moc_0"]).strip(), "cua_so": cua,
+          "ngon_ngu": ngon_ngu, "ghi_chu": "Mốc thời gian lấy từ thiết kế đã khai ở G1. Cần bác sĩ kiểm chứng."}
     BC.luu(fig, dich, so_lieu=kq)
     return kq
 
@@ -552,7 +598,8 @@ def ve_chu_de(dong, cot: str, dich: Path, ngon_ngu: str = "vi", nhan: str = "") 
 # ════════════════════════════════════════════════════════════════════════════════════════════════════════════════
 def main(argv: Optional[Sequence[str]] = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("lenh", choices=("so-do-luong", "rob", "ce-plane", "ceac", "tornado", "chu-de", "chuoi-thoi-gian"))
+    ap.add_argument("lenh", choices=("so-do-luong", "so-do-thiet-ke", "rob", "ce-plane", "ceac", "tornado", "chu-de",
+                                     "chuoi-thoi-gian"))
     ap.add_argument("--du-lieu", required=True, type=Path)
     ap.add_argument("--ra", required=True, type=Path)
     ap.add_argument("--chuan", default="")
@@ -568,6 +615,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     ap.add_argument("--cot-thoi-diem", default="", help="chuoi-thoi-gian: cột thời điểm (cách đều)")
     ap.add_argument("--cot-sau", default="", help="chuoi-thoi-gian: cột giai đoạn (0 trước, 1 sau can thiệp)")
     ap.add_argument("--cot-ket-cuc", default="", help="chuoi-thoi-gian: cột giá trị tổng hợp của chuỗi")
+    ap.add_argument("--don-vi-thoi-gian", default="tháng", help="so-do-thiet-ke: đơn vị của cột tu, den")
+    ap.add_argument("--moc-0", default="", help="so-do-thiet-ke: mốc 0 là ngày gì")
     ap.add_argument("--ngon-ngu", default="vi", choices=BC.NGON_NGU)
     try:
         a = ap.parse_args(argv)
@@ -579,6 +628,13 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             kq = ve_so_do_luong(dong, a.ra, a.chuan, a.ngon_ngu, a.bo_kiem_so)
             print(f"✅ sơ đồ luồng: {sum(len(v) for v in kq['nhanh'].values())} hộp" +
                   (f" · ⚠ lệch số học: {kq['loi_so_hoc']}" if kq["loi_so_hoc"] else " · số học khớp"))
+        elif a.lenh == "so-do-thiet-ke":
+            if not a.moc_0:
+                print("❌ so-do-thiet-ke cần --moc-0")
+                return 3
+            cua = [{"nhan": r["nhan"], "tu": so_hoc(r["tu"], "tu"), "den": so_hoc(r["den"], "den")} for r in dong]
+            ve_so_do_thiet_ke({"don_vi": a.don_vi_thoi_gian, "moc_0": a.moc_0, "cua_so": cua}, a.ra, a.ngon_ngu)
+            print(f"✅ sơ đồ thiết kế: {len(cua)} cửa sổ thời gian")
         elif a.lenh == "chuoi-thoi-gian":
             cot = (a.cot_thoi_diem, a.cot_sau, a.cot_ket_cuc)
             if not all(cot):

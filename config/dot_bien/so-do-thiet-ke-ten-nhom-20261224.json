@@ -1,0 +1,101 @@
+{
+ "ghi_chu": "24/12/2026 — bài dược dịch tễ đọc như phản biện: sơ đồ thiết kế phải là hình thật, dẫn đúng số hình; tên hai nhóm của biến so hai phơi nhiễm; một định nghĩa phơi nhiễm trong cả bài.",
+ "dot_bien": [
+  {
+   "ma": "SDTK-G1-DOI",
+   "chot": "G1 báo thiếu mốc vẽ sơ đồ thiết kế",
+   "tep": "tools/bien_the_thiet_ke.py",
+   "cu": "    loi += loi_moc_so_do(meta)\n",
+   "moi": "    loi += []\n",
+   "test": "tests/test_so_do_thiet_ke_va_ten_nhom_20261224.py::test_bien_the_doi_so_do_ma_khong_khai_moc_thi_g1_bao_thieu"
+  },
+  {
+   "ma": "SDTK-MOC-NGUOC",
+   "chot": "Mốc khai ngược chiều không được vẽ",
+   "tep": "tools/bien_the_thiet_ke.py",
+   "cu": " and c[\"tu\"] < c[\"den\"]):",
+   "moi": "):",
+   "test": "tests/test_so_do_thiet_ke_va_ten_nhom_20261224.py::test_moc_khai_sai_thi_khong_ve"
+  },
+  {
+   "ma": "SDTK-G6-VE",
+   "chot": "G6 vẽ sơ đồ thiết kế từ mốc đã khai",
+   "tep": "tools/hinh_g6.py",
+   "cu": "    loi, moc = BT.loi_moc_so_do(meta), BT.moc_so_do(meta)\n",
+   "moi": "    loi, moc = BT.loi_moc_so_do(meta), {}\n",
+   "test": "tests/test_so_do_thiet_ke_va_ten_nhom_20261224.py::test_g6_ve_so_do_thiet_ke_dung_moc_da_khai"
+  },
+  {
+   "ma": "SDTK-G6-THIEU",
+   "chot": "Thiếu mốc thì G6 ghi rõ, không im lặng",
+   "tep": "tools/hinh_g6.py",
+   "cu": "        ket.append({**goc, \"trang_thai\": \"CHUA_DU_SO\", \"ly_do\": \"; \".join(loi)[:300]})\n        return\n",
+   "moi": "        return\n",
+   "test": "tests/test_so_do_thiet_ke_va_ten_nhom_20261224.py::test_thieu_moc_thi_g6_ghi_chua_du_chu_khong_im_lang"
+  },
+  {
+   "ma": "SDTK-G7-O-CHO",
+   "chot": "Bản thảo chưa có hình thì để ô chờ",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    if so_hinh:\n        return f\"{than} (Hình {so_hinh}).  \"",
+   "moi": "    if so_hinh or True:\n        return f\"{than} (Hình {so_hinh}).  \"",
+   "test": "tests/test_so_do_thiet_ke_va_ten_nhom_20261224.py::test_muc_phuong_phap_cua_bai_co_o_cho_khi_chua_co_hinh"
+  },
+  {
+   "ma": "SDTK-GOI-SAI-TEN",
+   "chot": "Cổng bắt câu gọi sai tên hình",
+   "tep": "tools/g7_quality_gate.py",
+   "cu": "            elif m[2] and m[2] not in ten[m[1]]:",
+   "moi": "            elif False:",
+   "test": "tests/test_so_do_thiet_ke_va_ten_nhom_20261224.py::test_cong_g7_bat_cau_tro_toi_hinh_khong_co"
+  },
+  {
+   "ma": "SDTK-KHONG-CO-HINH",
+   "chot": "Cổng bắt câu trỏ tới số hình không có",
+   "tep": "tools/g7_quality_gate.py",
+   "cu": "            if m[1] not in ten:\n",
+   "moi": "            if m[1] not in ten and False:\n",
+   "test": "tests/test_so_do_thiet_ke_va_ten_nhom_20261224.py::test_cong_g7_bat_cau_tro_toi_hinh_khong_co"
+  },
+  {
+   "ma": "SDTK-MO-HINH",
+   "chot": "«Mô hình 3» không bị coi là số hình",
+   "tep": "tools/g7_quality_gate.py",
+   "cu": "(?<![Mm]ô )(?<![Ll]oại )",
+   "moi": "(?<![Ll]oại )",
+   "test": "tests/test_so_do_thiet_ke_va_ten_nhom_20261224.py::test_cong_g7_bat_cau_tro_toi_hinh_khong_co"
+  },
+  {
+   "ma": "SDTK-BAN-NOP",
+   "chot": "Bản nộp giữ sơ đồ thiết kế ở phần chính",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "or \". Sơ đồ thiết kế\" in hinh[i][0] else 1",
+   "moi": "or False else 1",
+   "test": "tests/test_so_do_thiet_ke_va_ten_nhom_20261224.py::test_ban_nop_giu_so_do_thiet_ke_o_phan_chinh"
+  },
+  {
+   "ma": "TNH-HAI-PHOI-NHIEM",
+   "chot": "Tên hai nhóm của biến so hai phơi nhiễm",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    if hai := _hai_ve_phoi_nhiem(nhan_bien):\n",
+   "moi": "    if hai := None:\n",
+   "test": "tests/test_so_do_thiet_ke_va_ten_nhom_20261224.py::test_ten_nhom_cua_bien_so_hai_phoi_nhiem"
+  },
+  {
+   "ma": "TNH-DONG-TU",
+   "chot": "«Giảm cân so với ban đầu» giữ cách đặt tên cũ",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    if not dong_tu:\n        return None\n",
+   "moi": "    if not dong_tu:\n        return _ha_chu_dau(a), _ha_chu_dau(b)\n",
+   "test": "tests/test_so_do_thiet_ke_va_ten_nhom_20261224.py::test_ten_nhom_cua_bien_so_hai_phoi_nhiem"
+  },
+  {
+   "ma": "SDTK-CHAM-CAU",
+   "chot": "Đoạn văn của bản nộp hết bằng dấu chấm",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "        ra.append(f\"{m['d']}.{m['s']}\" if m else d)\n",
+   "moi": "        ra.append(d)\n",
+   "test": "tests/test_so_do_thiet_ke_va_ten_nhom_20261224.py::test_doan_van_cua_ban_nop_het_bang_dau_cham"
+  }
+ ]
+}

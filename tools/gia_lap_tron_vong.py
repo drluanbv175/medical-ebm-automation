@@ -454,7 +454,8 @@ def _bern(rng: random.Random, p: float) -> int:
 
 
 def _ap_bien_the(rows: List[Dict[str, Any]], bien_the: Mapping[str, Any], kc: Optional[str], pn: Optional[str],
-                 g3: Mapping[str, Any], rng: random.Random) -> None:
+                 g3: Mapping[str, Any], rng: random.Random,
+                 khoang: Optional[Mapping[str, Tuple[Optional[float], Optional[float]]]] = None) -> None:
     """Dữ liệu ĐẶC THÙ của kịch bản biến thể khó (`gia_lap_bien_the_kho`, 16/11/2026) — sửa tại chỗ.
 
     khong_kem: p_test = effect_size, p_control = p0 (không kém hơn). cum: mã cụm theo khối co_cum người, phân bổ THEO
@@ -589,7 +590,12 @@ def _ap_bien_the(rows: List[Dict[str, Any]], bien_the: Mapping[str, Any], kc: Op
                 r[b] = ca.get(b)
             for b, lech in (gc.get("lech") or {}).items():
                 if isinstance(ca.get(b), (int, float)):
-                    r[b] = ca[b] + rng.randint(-int(lech), int(lech))
+                    d = rng.randint(-int(lech), int(lech))
+                    # 24/12/2026: chứng cũng phải đạt tiêu chí nhận; ca 60 tuổi không ghép được với chứng 58 tuổi khi
+                    # chỉ nhận từ 60 ⇒ lấy phía bên kia của ca, vẫn trong khoảng ghép
+                    thap, cao = (khoang or {}).get(b) or (None, None)
+                    ra_ngoai = (thap is not None and ca[b] + d < thap) or (cao is not None and ca[b] + d > cao)
+                    r[b] = ca[b] + (-d if ra_ngoai else d)
     if bien_the.get("pls_sem"):
         _sinh_pls_sem(rows, bien_the["pls_sem"], rng)
     th = bien_the.get("thieu")
@@ -1437,6 +1443,12 @@ def sinh_du_lieu(thiet_ke: str, bien_so: Mapping[str, Any], g3: Mapping[str, Any
                 hi_khai = float(hi_kb) if str(hi_kb).strip() else None
                 lo, hi = (lo, hi) if lo is not None else (lo_khai if lo_khai is not None else 0,
                                                           hi_khai if hi_khai is not None else 100)
+                # 24/12/2026: khoảng khai hẹp hơn khoảng lâm sàng ⇒ rút trong phần GIAO; chỉ ép sau khi rút thì dồn cục
+                # ở cận (tuổi 40–85 ép vào ≥ 60 ⇒ 44% người đúng 60 tuổi)
+                if lo_khai is not None and lo_khai < hi:
+                    lo = max(lo, lo_khai)
+                if hi_khai is not None and hi_khai > lo:
+                    hi = min(hi, hi_khai)
                 x = rng.uniform(lo, hi)
                 x = max(x, lo_khai) if lo_khai is not None else x
                 x = min(x, hi_khai) if hi_khai is not None else x
@@ -1475,7 +1487,9 @@ def sinh_du_lieu(thiet_ke: str, bien_so: Mapping[str, Any], g3: Mapping[str, Any
     _sinh_ton_hai(rows, bien_so, thiet_ke, pn, seed)
     _sinh_chan_doan_khac(rows, bien_so, thiet_ke, kc, seed)
     if bien_the:
-        _ap_bien_the(rows, bien_the, kc, pn, g3, rng)
+        so = {b[0]: tuple(float(x) if str(x).strip() else None for x in b[5:7])
+              for b in bien_so["bo_bien"] if b[4] in ("integer", "number")}
+        _ap_bien_the(rows, bien_the, kc, pn, g3, rng, so)
     _sinh_bien_rieng(rows, bien_so, thiet_ke, pn, seed)
     return rows
 
@@ -1552,6 +1566,33 @@ LOI_KE_CHU_DE: Dict[str, str] = {
     "Gia đình hỗ trợ học cách tiêm": "Con gái tôi đi học cách tiêm cùng, tối nào cũng nhắc nên tôi yên tâm hơn nhiều.",
     "Chi phí và việc bảo quản bút tiêm": "Nhà tôi xa, tôi lo tiền thuốc mỗi tháng và không biết cất bút tiêm thế nào "
                                          "cho đúng.",
+}
+
+
+#: 24/12/2026: lời diễn giải nội dung chủ đề của nhóm phân tích giả lập — chỉ nói lại điều lời kể mô phỏng có nói
+MO_TA_CHU_DE: Dict[str, str] = {
+    "Sợ kim tiêm; lo phải tiêm suốt đời": (
+        "Người tham gia gắn mũi tiêm với hai nỗi lo: đau khi tiêm và ý nghĩ đã bắt đầu thì phải tiêm cả đời. "
+        "Hai nỗi lo này khiến họ chần chừ sau khi đã được chỉ định"),
+    "Ngại hạ đường huyết khi đi làm": (
+        "Người đi làm ca lo bị hạ đường huyết ở nơi làm việc mà người xung quanh không biết để giúp. Điều họ "
+        "ngại là tình huống không có ai hỗ trợ, không phải bản thân mũi tiêm"),
+    "Gia đình hỗ trợ học cách tiêm": (
+        "Người thân cùng học cách tiêm và nhắc giờ tiêm làm người bệnh yên tâm hơn. Đây là chủ đề duy nhất "
+        "nói về điều giúp bắt đầu insulin, các chủ đề còn lại là rào cản"),
+    "Chi phí và việc bảo quản bút tiêm": (
+        "Người ở xa lo tiền thuốc hằng tháng và không chắc cách cất giữ bút tiêm. Hai băn khoăn này thuộc về "
+        "điều kiện sinh hoạt, chưa được giải đáp khi khám"),
+    "Tin nhắn đến đúng giờ giúp hình thành thói quen uống thuốc": (
+        "Tin nhắn trùng giờ uống thuốc buổi sáng nên việc uống thuốc dần thành thói quen"),
+    "Người nhà cùng đọc tin nhắn và nhắc thêm": (
+        "Tin nhắn được người nhà đọc cùng, nên hôm người bệnh quên vẫn có người nhắc trực tiếp"),
+    "Quên thuốc khi đi làm xa hoặc đổi ca": (
+        "Tin nhắn đến lúc đang lái xe hoặc đang làm ca, không làm theo ngay được nên sau đó quên"),
+    "Tự giảm thuốc vì lo tác dụng phụ": (
+        "Người bệnh thấy mệt nên tự bớt thuốc. Tin nhắn nhắc giờ uống không giải đáp nỗi lo tác dụng phụ"),
+    "Tin nhắn đến lúc không tiện đọc": (
+        "Tin nhắn đến giữa giờ làm nên bị bỏ qua, dù người bệnh không phản đối việc được nhắc"),
 }
 
 
@@ -1738,6 +1779,17 @@ def loai_kc_tu_sap(hd: Dict[str, Any]) -> str:
 
 
 # ══════════════════════════════════════════════════════════════════════════════════════════════ chạy trọn vòng
+def _luong_du_lieu_that(dong: Sequence[Mapping[str, Any]], n: int) -> List[Dict[str, Any]]:
+    """Sổ sàng lọc của kịch bản dùng bộ dữ liệu CÔNG KHAI thật: kho chỉ gửi những người đã tuyển nên mọi hộp chính bằng
+    số người của bộ dữ liệu, mọi hộp loại và từng lý do bằng 0 (24/12/2026: máy từng bịa «309 hồ sơ, loại 107» cho bộ
+    dữ liệu 202 người). Số người thiếu kết cục báo ở phần dữ liệu thiếu, không tính là bị loại."""
+    ra = []
+    for r in dong:
+        ly = [x.split(":")[0].strip() for x in str(r.get("ly_do") or "").split(";") if x.strip()]
+        ra.append({**r, "n": str(n if r["loai"] == "chinh" else 0), "ly_do": "; ".join(f"{a}: 0" for a in ly)})
+    return ra
+
+
 class TronVong:
     """Một đề tài trên bản sao tạm `repo` (đã có tools/app/config/templates). `chay` tiêm được để test khung."""
 
@@ -2825,9 +2877,9 @@ class TronVong:
             if vt0.get("bien_ghep"):
                 ts_chinh.setdefault("bien_ghep", list(vt0["bien_ghep"]))
         # 23/12/2026: SAP §6 chốt gán đa trị là phân tích CHÍNH ⇒ đặc tả khai đúng số bộ gán; để trống thì ca đầy đủ
-        # đứng ở chỗ kết quả chính của bản thảo
-        if (HD.truong(hd, "du_lieu_thieu", "phan_tich_chinh") == "mi" and ts_chinh.get("outcome")
-                and not ts_chinh.get("loai_dac_thu")):
+        # đứng ở chỗ kết quả chính của bản thảo. 24/12/2026: mô hình Cox (`time` + `event`) cũng vậy.
+        if (HD.truong(hd, "du_lieu_thieu", "phan_tich_chinh") == "mi" and not ts_chinh.get("loai_dac_thu")
+                and (ts_chinh.get("outcome") or (ts_chinh.get("time") and ts_chinh.get("event")))):
             ts_chinh.setdefault("n_imputations", HD.truong(hd, "du_lieu_thieu", "m") or 20)
         ds: List[Dict[str, Any]] = []
         for x in mau:
@@ -3034,6 +3086,8 @@ class TronVong:
         if n_cuoi <= 0:
             return False
         rng = random.Random(int(hashlib.sha256(self.ma.encode("utf-8")).hexdigest()[:8], 16))
+        if (self.kb.get("bien_the") or {}).get("du_lieu_that"):
+            return self._ghi_so_do_luong(p, _luong_du_lieu_that(dong, n_cuoi), n_cuoi)
         ten_nhanh = [k for k in dict.fromkeys(r.get("nhanh") or "" for r in dong) if k]
         # 05/12/2026: ITS — điểm thời gian đưa vào phân tích và điểm bị loại của TỪNG giai đoạn đếm từ dữ liệu khoá
         its = self._dem_giai_doan_its(ten_nhanh, n_cuoi, dt)
@@ -3131,6 +3185,10 @@ class TronVong:
         dau = {t: _dien([r for r in dong if r.get("nhanh") == t], cuoi[t], t) for t in ten_nhanh}
         if truc:
             _dien(truc, sum(dau.values()) if ten_nhanh else n_cuoi)
+        return self._ghi_so_do_luong(p, dong, n_cuoi)
+
+    def _ghi_so_do_luong(self, p: Path, dong: Sequence[Mapping[str, Any]], n_cuoi: int) -> bool:
+        """Ghi sổ sàng lọc đã điền (thay cả tệp một lần) và để lại một dòng ở nhật ký các bước."""
         b = io.StringIO()
         w = csv.DictWriter(b, fieldnames=["buoc", "n", "loai", "nhanh", "ly_do"], lineterminator="\n",
                            extrasaction="ignore")
@@ -3474,19 +3532,20 @@ class TronVong:
     # engine ghi và dẫn ĐÚNG tệp kết quả chứa số đó (bản diễn giải đối chiếu số với tệp nguồn).
     THUOC_DO = ("pr_hieu_chinh", "pr_tho", "hieu_so_nguy_co", "or_hieu_chinh", "or_tho", "ty_le", "auc", "do_nhay",
                 "do_dac_hieu", "ppv", "npv", "c_statistic", "rr_gop", "rr_gop_co_dinh", "chu_de_1", "hr_hieu_chinh",
-                "hr_tho", "pr_mi", "or_tho_dk", "or_firth", "pls_beta", "md_hieu_chinh", "its_muc", "its_doc",
+                "hr_tho", "hr_mi", "pr_mi", "or_tho_dk", "or_firth", "pls_beta", "md_hieu_chinh", "its_muc", "its_doc",
                 "its_doc_truoc", "ts_hieu_ty_le", "ts_hieu_tb", "dl_hieu_doc", "ct_shr", "ct_hr_nn", "dx_rd", "dx_rr",
                 "nb_irr", "dt_chech", "dt_loa_duoi", "dt_loa_tren", "dt_icc", "mn_ty_le", "mr_ivw", "mr_egger",
                 "md_tho", "mr_trung_vi", "n1_gop", "ctt_hr", "ctt_hr_phu", "sccs_irr", "sccs_irr_truoc", "st_rr",
                 "st_rr_qp", "dtr_or", "dtr_or_tho", "dtr_or_troi", "gt_a", "gt_b", "gt_tt", "gt_a_tho", "gt_b_tho")
 
     def _chinh_gan_da_tri(self) -> bool:
-        """Phân tích chính của hồ sơ là gán đa trị mà lời văn không tự gọi tên ước lượng sau gán (`pr_mi`)."""
+        """Phân tích chính của hồ sơ là gán đa trị mà lời văn không tự gọi tên ước lượng sau gán (`pr_mi`, `hr_mi`)."""
         # 23/12/2026: đọc ĐẶC TẢ G6 đã sinh (hồ sơ kịch bản chân thực không ghi số bộ gán — số đó do hợp đồng SAP đặt)
         ds = _doc_json(self.out / "G6_DAC_TA_SAP.json").get("phan_tich") or []
         hs = self.kb.get("ho_so_tron_vong") or {}
         chinh = next((p for p in ds or hs.get("g6") or [] if p.get("vai") == "chinh"), {})
-        return bool((chinh.get("tham_so") or {}).get("n_imputations")) and "pr_mi" not in str(hs)
+        return (bool((chinh.get("tham_so") or {}).get("n_imputations"))
+                and not any(x in str(hs) for x in ("pr_mi", "hr_mi")))
 
     def _uoc_luong(self, lay: str, gate: str) -> Optional[Dict[str, Any]]:
         tom = _doc_json(self.out / f"{gate}_analysis_summary.json")
@@ -3502,11 +3561,11 @@ class TronVong:
         def theo_bien(ds: Any, khoa: str) -> Optional[Dict[str, Any]]:
             return next((x for x in ds or [] if x.get("variable") == nhom and x.get(khoa) is not None), None)
 
-        if lay in ("pr_hieu_chinh", "or_hieu_chinh", "md_hieu_chinh") and self._chinh_gan_da_tri():
+        if lay in ("pr_hieu_chinh", "or_hieu_chinh", "md_hieu_chinh", "hr_hieu_chinh") and self._chinh_gan_da_tri():
             # 23/12/2026: SAP chốt gán đa trị thì người diễn giải chép ước lượng SAU GÁN, không phải ca đầy đủ
             r = next((x for x in (tom.get("multiple_imputation") or {}).get("results") or []
                       if x.get("variable") == nhom), None) or {}
-            uoc = r.get({"pr": "PR_adj", "or": "OR_adj", "md": "beta"}[lay[:2]])
+            uoc = r.get({"pr": "PR_adj", "or": "OR_adj", "md": "beta", "hr": "HR"}[lay[:2]])
             if uoc is not None:
                 return kq(uoc, r.get("CI_95"), r.get("p"), f"{gate}_table5_multiple_imputation.txt", 2)
         if lay in ("pr_hieu_chinh", "pr_tho"):
@@ -3518,10 +3577,10 @@ class TronVong:
         if lay in ("hr_hieu_chinh", "hr_tho"):
             t = (tom.get("survival") or {}).get("adjusted" if lay == "hr_hieu_chinh" else "crude") or {}
             return kq(t.get("HR"), t.get("CI_95"), t.get("p"), f"{gate}_table3_survival.txt", 2)
-        if lay == "pr_mi":
+        if lay in ("pr_mi", "hr_mi"):
             khoi = tom.get("multiple_imputation") or {}
             r = next((x for x in khoi.get("results") or [] if x.get("variable") == nhom), None) or {}
-            return kq(r.get("PR_adj", r.get("OR_adj")), r.get("CI_95"), r.get("p"),
+            return kq(r.get("HR") if lay == "hr_mi" else r.get("PR_adj", r.get("OR_adj")), r.get("CI_95"), r.get("p"),
                       f"{gate}_table5_multiple_imputation.txt", 2)
         if lay == "hieu_so_nguy_co":
             pc = tom.get("primary_outcome") or {}
@@ -3859,6 +3918,7 @@ class TronVong:
             self.du_lieu["g6_5"] = {"bo_qua": "hồ sơ chưa có bản diễn giải cho thiết kế này"}
             return
         import dien_giai_ket_qua as DG  # noqa: PLC0415
+        import so_sanh_phan_nhom as SPN  # noqa: PLC0415
 
         hang = []
         gt = self._gia_tri_ket_qua()
@@ -3873,11 +3933,20 @@ class TronVong:
                          "lay": f"ty_le:{ty['cot']}", "gate": f"G6_{pid}",
                          "y_nghia": "Mô tả theo điều kiện, không kiểm định — cân nhắc cùng lợi ích"}
                         for pid, ten, ty in self._ton_hai_ty_le_g6()]
+        khac = DG.do_nhay_khac_ket_luan(self.study, self.out)
         for r in bang_dg:
             u = self._uoc_luong(r["lay"], r["gate"])
             if not u:
                 self.du_lieu.setdefault("g6_5_thieu", []).append(f"{r['gate']}:{r['lay']}")
                 continue
+            # 24/12/2026: lời mẫu viết sẵn trước khi có số («ước lượng ổn định») sai khi độ nhạy đổi kết luận ⇒ nghiên
+            # cứu viên giả lập đọc số thật rồi mới viết; ước lượng thô thì lời mẫu nói về nhiễu, giữ nguyên
+            x = next((x for x in khac if f"G6_{x['id']}" == r["gate"]
+                      and abs(x["do_nhay"]["uoc_luong"] - u["uoc"]) < 0.5 * 10 ** -u["so_le"]), None)
+            if x and "thô" not in r["thuoc_do"] and "không hiệu chỉnh" not in r["ket_cuc"]:
+                doi = "nay chứa" if SPN._phia(x["do_nhay"]) == 0 else "không còn chứa"
+                r = {**r, "y_nghia": f"Khoảng tin cậy {doi} giá trị không khác biệt, khác với phân tích chính: kết quả "
+                                     "chính chưa vững ở điểm này"}
             p = u["p"]
             p_txt = "—" if p is None else ("< 0,001" if p < 0.001 else self._so_vn(p, 3))
             # 16/12/2026 (báo cáo ca): thước đo mô tả không có KTC ⇒ ô «—» (bản diễn giải chỉ nhận «—» ở biến thể
@@ -3973,6 +4042,14 @@ class TronVong:
                 "Khoảng tin cậy của AUC chứa 0,5 nên chưa loại trừ được khả năng FIB-4 không phân biệt tốt hơn đoán "
                 "ngẫu nhiên trong mẫu này." if ngau_nhien else
                 f"Khoảng tin cậy của AUC nằm trên 0,5, khả năng phân biệt ở mức {muc}.")
+        # bài n-của-1 từng viết sẵn «căn cứ chọn giờ uống cho chính người đó» trong khi 31/33 người có KTC chứa 0
+        pl = dt.get("phan_loai") if tom.get("loai_dac_thu") == "n_cua_1" else None
+        if isinstance(pl, dict):
+            ro, tong = pl.get("duoi_0", 0) + pl.get("tren_0", 0), sum(pl.values())
+            gt["n1_cau_ca_nhan"] = (
+                f"{ro} trong {tong} người có KTC của hiệu riêng không chứa 0"
+                + (", nên với phần lớn người tham gia, số liệu của riêng họ chưa đủ để chọn giờ uống." if 2 * ro < tong
+                   else "; ở những người này, kết quả riêng giúp cân nhắc giờ uống cho chính họ."))
         # mức giảm và lời so hai mô hình gộp cũng theo số: RR 0,75 từng bị kể là «giảm một phần ba», I² 5,5% bị kể là
         # «không có không đồng nhất»
         gop = self._uoc_luong("rr_gop", "G6")
@@ -4090,7 +4167,16 @@ class TronVong:
                        "de": self._so_vn(float(ic.get("hieu_ung_thiet_ke") or 1), 2)})
         sv = tom.get("survival") or {}
         if sv:
-            gt["bien_co_sc"] = sv.get("n_events") or sv.get("events") or (sv.get("adjusted") or {}).get("n_events")
+            # 24/12/2026: phân tích chính sau gán đa trị là cả mẫu ⇒ số biến cố của cả mẫu, không phải của ca đủ dữ liệu
+            import run_g7_auto as G7  # noqa: PLC0415
+
+            gt["bien_co_sc"] = G7.so_bien_co_g6(tom)
+            nc = (tom.get("kaplan_meier") or {}).get("nguy_co_tich_luy") or {}
+            if nc.get("hieu"):  # nguy cơ tuyệt đối đi cùng HR ở Tóm tắt và Bàn luận (STROBE 16c)
+                pt = [self._so_vn(100 * v["nguy_co"], 1) for v in nc["groups"].values()]
+                h = [self._so_vn(100 * x, 1) for x in (nc["hieu"]["uoc_luong"], *nc["hieu"]["CI_95"])]
+                gt.update({"nc_moc": nc["moc"], "nc_0": pt[0], "nc_1": pt[1], "nc_hieu": h[0], "nc_duoi": h[1],
+                           "nc_tren": h[2]})
         if tom.get("loai_dac_thu") == "canh_tranh":
             # 06/12/2026: số biến cố quan tâm/cạnh tranh và tỷ lệ mắc tích luỹ ở mốc CUỐI (Aalen–Johansen, %) — khoá
             # engine
@@ -4101,6 +4187,14 @@ class TronVong:
                 u = (cuoi.get("quan_tam") or {}).get("uoc")
                 if u is not None:
                     gt[f"ct_cif{g}_cuoi"] = self._so_vn(100 * u, 1)
+                moc = ((dt.get("cif") or {}).get("nhom") or {}).get(g) or []
+                gt[f"ct_cif{g}_moc"] = "; ".join(
+                    self._so_vn(100 * (x.get("quan_tam") or {}).get("uoc", 0), 1) + "%" for x in moc)
+            # 24/12/2026: kết cục phụ «tử vong trước gãy xương» phải có số ở mục Kết cục phụ
+            tv = ((dt.get("nguyen_nhan") or {}).get("canh_tranh") or {}).get("nhom") or {}
+            if tv.get("hr") is not None and tv.get("hr_ci_95"):
+                gt.update({"ct_hr_tv": self._so_vn(tv["hr"], 2), "ct_hr_tv_duoi": self._so_vn(tv["hr_ci_95"][0], 2),
+                           "ct_hr_tv_tren": self._so_vn(tv["hr_ci_95"][1], 2)})
         if tom.get("loai_dac_thu") == "sccs":
             # 17/12/2026 (loại 10/23): số ca, ca mang thông tin, cửa sổ, số biến cố và người–ngày theo khoảng — đọc
             # thẳng khoá engine ghi
@@ -4615,6 +4709,11 @@ class TronVong:
             if phu:
                 g7["minor_themes_diverse_cases"] = phu
                 ghi["gate_params.G7.minor_themes_diverse_cases"] = "nhóm phân tích định tính"
+        if not g7.get("theme_descriptions"):  # 24/12/2026 (SRQR 2014 S16): nhóm phân tích diễn giải từng chủ đề
+            mt = self._mo_ta_chu_de_tac_gia(meta)
+            if mt:
+                g7["theme_descriptions"] = mt
+                ghi["gate_params.G7.theme_descriptions"] = "nhóm phân tích định tính"
         if not g7.get("saturation_result"):  # 24/12/2026 (COREQ 2007 mục 22)
             bh = self._bao_hoa_tac_gia(meta)
             if bh:
@@ -4658,6 +4757,17 @@ class TronVong:
                     f"{len(theo)} cuộc đã làm")
         return (f"Chủ đề mới cuối cùng xuất hiện ở cuộc phỏng vấn thứ {cuoi}; tiêu chí dừng đạt ở cuộc thứ {dat}; nhóm "
                 f"phỏng vấn đủ {len(theo)} cuộc để giữ các tiêu chí đa dạng đã định")
+
+    def _mo_ta_chu_de_tac_gia(self, meta: Mapping[str, Any]) -> Dict[str, str]:
+        """Vai nhóm phân tích định tính giả lập (24/12/2026): lời diễn giải của đúng các chủ đề có trong kết quả
+        (`MO_TA_CHU_DE`); chủ đề chưa có lời ⇒ bỏ qua để bộ sinh G7 in ô [CẦN] nêu tên."""
+        import hon_hop as HH  # noqa: PLC0415
+        import run_g7_auto as G7A  # noqa: PLC0415
+
+        if not HH.nguon_dinh_tinh(meta):
+            return {}
+        kq = G7A._ket_qua_dinh_tinh_hon_hop(self.out) if HH.khoi(meta) else G7A._ket_qua_dinh_tinh_de_tai(self.out)
+        return {c: MO_TA_CHU_DE[c] for c, _n in kq.get("chu_de") or [] if c in MO_TA_CHU_DE}
 
     def _chu_de_phu_tac_gia(self, meta: Mapping[str, Any]) -> str:
         """Vai nhóm phân tích định tính giả lập (06/12/2026, COREQ 2007 mục 32): xếp chủ đề phụ theo quy tắc ĐỊNH

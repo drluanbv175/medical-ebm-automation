@@ -2677,6 +2677,42 @@ def kiem_yeu_to_du_bao(hd: Any, meta: Any) -> List[str]:
             "trước khi xem dữ liệu; TRIPOD+AI 2024 mục 9a) hoặc sửa một trong hai danh sách"]
 
 
+#: lời hứa của SAP về mô hình dự báo (đã bỏ dấu): đường cong quyết định, kiểm quan hệ tuyến tính bằng spline
+_DU_BAO_DCA = re.compile(r"duong cong quyet dinh|\bdecision curve\b|\bdca\b|loi ich rong")
+_DU_BAO_SPLINE = re.compile(r"\bspline")
+_DAI_NGUONG = re.compile(r"(\d+(?:[.,]\d+)?)\s*%?\s*(?:[-–—]|den|toi)\s*(\d+(?:[.,]\d+)?)\s*(%?)[^.\n]{0,20}?"
+                         r"\bbuoc\s*(\d+(?:[.,]\d+)?)\s*(%?)")
+
+
+def hua_du_bao(hd: Any) -> Dict[str, Any]:
+    """Điều SAP §4, §5, §9 hứa làm cho mô hình dự báo (24/12/2026): `dca` · `spline` (bool) và `nguong` = danh sách
+    ngưỡng xác suất đọc từ câu «dải ngưỡng 5–40%, bước 5%» (hoặc «0,05–0,40, bước 0,05»), None khi SAP không nêu dải.
+    Ô «[…]» chưa điền không phải lời hứa."""
+    hd = hd if isinstance(hd, dict) and "noi_dung" in hd else {"noi_dung": hd if isinstance(hd, dict) else {}}
+    cau = [re.sub(r"\[[^\]]*\]", " ", bo_dau_d(x)) for so in (4, 5, 9) for x in dong(hd, so)]
+    nguong = None
+    for m in (_DAI_NGUONG.search(x) for x in cau if "nguong" in x and (_DU_BAO_DCA.search(x) or "quyet dinh" in x)):
+        if m and nguong is None:
+            tu, den, buoc = (float(m.group(i).replace(",", ".")) for i in (1, 2, 4))
+            chia = 100 if m.group(3) or m.group(5) else 1
+            tu, den, buoc = tu / chia, den / chia, buoc / chia
+            if 0 < tu < den < 1 and 0 < buoc <= den - tu:
+                nguong = [round(tu + i * buoc, 6) for i in range(int((den - tu) / buoc + 1e-9) + 1)]
+    return {"dca": any(_DU_BAO_DCA.search(x) for x in cau), "spline": any(_DU_BAO_SPLINE.search(x) for x in cau),
+            "nguong": nguong}
+
+
+def chu_dai_nguong(nguong: Any) -> str:
+    """«từ 5% đến 40%, bước 5%» cho bản thảo; ngưỡng không cách đều ⇒ liệt kê; rỗng ⇒ chuỗi rỗng."""
+    ds = [round(100 * float(x), 4) for x in nguong or []]
+    if len(ds) < 2:
+        return ""
+    chu = [f"{x:g}%".replace(".", ",") for x in ds]
+    buoc = {round(b - a, 4) for a, b in zip(ds, ds[1:])}
+    return (f"từ {chu[0]} đến {chu[-1]}, bước {buoc.pop():g}%".replace(".", ",") if len(buoc) == 1 and len(ds) > 2
+            else ", ".join(chu))
+
+
 def _so_cai(study: str, out_dir: Path, goc_so_cai: Optional[Path]) -> Path:
     """Đường dẫn sổ cái phê duyệt dùng để biết SAP đã ký chưa: `<goc_so_cai>/exports/<mã>/approval_ledger.json` khi
     chạy ở worktree (sổ cái nằm ngoài git, chỉ có ở cây chính — CHỈ ĐỌC), ngược lại sổ cái cạnh SAP."""

@@ -96,11 +96,14 @@ Rút ra khi đọc bài định tính giả lập như một phản biện — c
 5. **Số bản gỡ băng mang chủ đề chỉ mô tả mẫu**: không khoảng tin cậy, không suy rộng thống kê, không giả thuyết thống kê.
 6. **Bão hoà**: Phương pháp nêu tiêu chí dừng, Kết quả nêu đạt ở cuộc phỏng vấn thứ mấy hoặc chưa đạt
    (`gate_params.G7.saturation_result`; COREQ 2007 mục 22).
-7. **Mỗi chủ đề ít nhất một trích lời** (COREQ 2007 mục 29): chủ đề chưa có lời minh hoạ ⇒ bản thảo in ô [CẦN] nêu đúng tên
+7. **Mỗi chủ đề có phần diễn giải, không chỉ tên và số đếm** (SRQR 2014 mục S16, COREQ 2007 mục 31): hai đến bốn câu nói
+   người tham gia nghĩ gì, vì sao, ai nói khác (`gate_params.G7.theme_descriptions`, khoá là đúng tên chủ đề). Chỉ viết
+   điều bản gỡ băng có; thiếu thì bản thảo in ô [CẦN] nêu tên chủ đề.
+8. **Mỗi chủ đề ít nhất một trích lời** (COREQ 2007 mục 29): chủ đề chưa có lời minh hoạ ⇒ bản thảo in ô [CẦN] nêu đúng tên
    chủ đề đó.
-8. **Kappa mã hoá dưới 0,60 là chưa đủ thống nhất** (McHugh 2012, PMID 23092060): phải bàn ở Hạn chế, không kể «hai người mã
+9. **Kappa mã hoá dưới 0,60 là chưa đủ thống nhất** (McHugh 2012, PMID 23092060): phải bàn ở Hạn chế, không kể «hai người mã
    hoá» như điểm mạnh rồi im lặng; cổng G7 báo Q6 khi Hạn chế không nhắc.
-9. **Không dẫn phụ lục mà bài không có**: «Phụ lục C» của đề cương chép sang bài phải ghi «của đề cương» (máy tự thêm); cây mã,
+10. **Không dẫn phụ lục mà bài không có**: «Phụ lục C» của đề cương chép sang bài phải ghi «của đề cương» (máy tự thêm); cây mã,
    bộ câu hỏi gửi tạp chí thì ghi «tệp bổ sung». Bài định tính không in bảng ước lượng kèm khoảng tin cậy.
 
 ## Ranh giới

@@ -45,7 +45,7 @@ import re
 import sys
 import unicodedata
 from pathlib import Path
-from typing import Any, Iterable, List, Optional, Sequence, Tuple
+from typing import Any, Dict, Iterable, List, Mapping, Optional, Sequence, Set, Tuple
 
 for _luong in (sys.stdout, sys.stderr):
     try:
@@ -499,8 +499,17 @@ def uoc_luong_gan_da_tri(study: str, out_dir: Path) -> Optional[dict]:
                 ra.append((float(uoc), float(ci[0]), float(ci[1])))
         return ra
 
-    chinh = lay(tom.get("multiple_imputation"))
+    def lay_cox(c: Any) -> List[Tuple[float, float, float]]:  # HR của biến nhóm, hoặc của từng cặp nhóm
+        return [(float(x["HR"]), float(x["CI_95"][0]), float(x["CI_95"][1]))
+                for x in ((c.get("cap") or [c]) if isinstance(c, dict) else [])
+                if x.get("HR") is not None and len(x.get("CI_95") or []) == 2]
+
+    mi = tom.get("multiple_imputation") or {}
+    chinh = lay_cox({"cap": mi["cap"]}) if mi.get("cap") else lay(mi)
+    sv = tom.get("survival") or {}
     ca = [u for k in ("poisson_pr", "multivariate") for u in lay(tom.get(k))]
+    if mi.get("model") == "cox_mi":  # 24/12/2026: số ca đầy đủ của mô hình Cox nằm ở khối sống còn
+        ca = lay_cox(sv.get("adjusted") or sv.get("crude"))
     return {"chinh": chinh, "ca_day_du": ca} if chinh else None
 
 
@@ -593,14 +602,120 @@ def kiem_do_lon_chu(van: str, bang: List[List[str]]) -> List[str]:
     return ra
 
 
-def ty_so_bang_chinh(study: str, out_dir: Path) -> List[float]:
-    """Các tỷ số của Bảng kết quả chính trong bản diễn giải (vắng tệp/bảng ⇒ []) — G7 dùng để đọc Tóm tắt, Kết luận."""
+#: 24/12/2026 (đọc bài n-của-1) — lời nói kết quả «ổn định», «không phụ thuộc…» ở phân tích độ nhạy phải đúng với số:
+#: hiệu chính −3,29 (−6,14 đến −0,45), bỏ chu kỳ cuối còn −1,65 (−5,11 đến 1,81) mà ô Ý nghĩa viết «ước lượng gộp ổn
+#: định».
+_LOI_VUNG = re.compile(
+    r"(?:ước\s+lượng|kết\s+quả|kết\s+luận|hiệu\s+ứng|thay\s+đổi|tác\s+động)\b[^.;|]{0,50}?\b(?:ổn\s+định|vững|nhất\s+quán"
+    r"|giữ\s+nguyên|không\s+(?:làm\s+)?đổi(?!\s+(?:chiều|hướng))|không\s+phụ\s+thuộc)|không\s+(?:làm\s+)?đổi\s+kết\s+luận"
+    r"|cùng\s+kết\s+luận|liên\s+quan\s+(?:vẫn\s+)?còn\b", re.I)
+#: câu tự nêu ngoại lệ («…, trừ khi bỏ chu kỳ cuối») thì không phải lời nói quá
+_NEU_NGOAI_LE = re.compile(r"\b(?:trừ|ngoại\s+trừ|tuy\s+nhiên|nhưng|riêng|một\s+phần|yếu\s+hơn|không\s+còn"
+                           r"|chưa\s+vững)\b", re.I)
+_NOI_DO_NHAY = re.compile(r"độ\s+nhạy|nhạy\s+cảm|định\s+nghĩa\s+thay\s+thế", re.I)
+
+
+def do_nhay_khac_ket_luan(study: str, out_dir: Path) -> List[dict]:
+    """Phân tích độ nhạy có khoảng tin cậy khác phía với phân tích chính, từ ĐÚNG phép đối chiếu mà bản thảo dùng
+    (`so_sanh_phan_nhom.doi_chieu_do_nhay` trên chỉ mục G6; bài so theo giới hạn không kém hơn, tương đương ⇒ [])."""
+    import run_g7_auto as G7  # noqa: PLC0415 — cùng một nguồn với câu «Đối chiếu với phân tích chính» của bản thảo
+
+    return G7._doi_chieu_do_nhay_g7(Path(out_dir), study).get("khac") or []
+
+
+def _la_loi_vung(cau: str) -> bool:
+    return bool(_LOI_VUNG.search(cau)) and not _NEU_NGOAI_LE.search(cau)
+
+
+def loi_vung_viet_sai(van: str, khac: Sequence[dict]) -> List[str]:
+    """Câu nói kết quả vững ở phân tích độ nhạy trong khi có phân tích đổi kết luận (`do_nhay_khac_ket_luan`)."""
+    ma = ", ".join(dict.fromkeys(str(x["id"]) for x in khac))
+    return [f"«{' '.join(c.split())[:140]}» trái với số: khoảng tin cậy khác phía với phân tích chính ở {ma}"
+            for c in (re.split(r"(?<=[.;])\s+|\n", van) if khac else []) if _NOI_DO_NHAY.search(c) and _la_loi_vung(c)]
+
+
+def kiem_loi_vung(van: str, bang: List[List[str]], khac: Sequence[dict]) -> List[str]:
+    """Ô Ý nghĩa của từng phân tích độ nhạy và lời văn ngoài bảng không được nói «vững», «ổn định» khi số đã đổi. Dòng
+    của bảng ghép với phân tích theo cột Nguồn kết quả và trị số ước lượng (một tệp có thể có hai cặp so sánh)."""
+    ra = []
+    vi = {c: bang[0].index(c) for c in COT_BANG_CHINH} if bang and all(c in bang[0] for c in COT_BANG_CHINH) else {}
+    for k, h in enumerate(bang[1:] if vi else [], 1):
+        if len(h) != len(bang[0]) or not _la_loi_vung(h[vi["Ý nghĩa lâm sàng"]]):
+            continue
+        o = h[vi["Ước lượng điểm"]]
+        so = _so(o)
+        if any(f"G6_{x['id']}_" in h[vi["Nguồn kết quả"]] and so is not None
+               and _bang_co(so, _so_le(o), [x["do_nhay"]["uoc_luong"]]) for x in khac):
+            ra.append(f"Bảng kết quả chính, dòng {k} («{h[vi['Kết cục']][:50]}»): nói kết quả vững nhưng khoảng tin "
+                      f"cậy khác phía với phân tích chính — «{h[vi['Ý nghĩa lâm sàng']][:110]}»")
+    return ra + loi_vung_viet_sai("\n".join(d for d in van.splitlines() if not d.lstrip().startswith("|")), khac)
+
+
+#: 24/12/2026 (đọc bài thuần tập sống còn) — «239 biến cố trong 4300 người»: 239 là số biến cố của 3449 người đủ dữ
+#: liệu, còn 4300 người có 300. Hai số đều có trong tệp G6 nên phép tra từng số không thấy gì sai.
+_SO_DEM = r"(?<![\d.,])(?:\d{1,3}(?:\.\d{3})+|\d+)(?![\d.,]*\d)"
+_NGUOI = r"(?:người(?:\s+(?:bệnh|tham\s+gia))?|bệnh\s+nhân)\b"
+_BIEN_CO = r"biến\s+cố\b(?!\s+(?:bất\s+lợi|ngoại\s+ý|cạnh\s+tranh|nghiêm\s+trọng|theo\s+kế\s+hoạch))"
+_CAP_NGUOI_BIEN_CO = (
+    re.compile(rf"(?P<e>{_SO_DEM})\s+{_BIEN_CO}[^.;|()]{{0,30}}?\b(?:trong|trên|ở)\s+(?:tổng\s+)?(?:số\s+)?"
+               rf"(?P<n>{_SO_DEM})\s+{_NGUOI}", re.I),
+    re.compile(rf"(?P<n>{_SO_DEM})\s+{_NGUOI}\s*(?:[(,:]|có|với|ghi\s+nhận|gặp)\s*(?:(?:có|với|ghi\s+nhận)\s+)?"
+               rf"(?P<e>{_SO_DEM})\s+{_BIEN_CO}", re.I))
+
+
+def cap_nguoi_bien_co(out_dir: Path) -> Dict[int, Set[int]]:
+    """{số người: các số biến cố đi cùng} của mọi phân tích sống còn trong tóm tắt G6 (mô hình ca đủ dữ liệu, mô hình
+    sau gán đa trị, từng nhóm và tổng của Kaplan–Meier). Không có phân tích sống còn ⇒ rỗng (không có gì để so)."""
+    ra: Dict[int, Set[int]] = {}
+
+    def them(n: object, e: object) -> None:
+        if isinstance(n, int) and isinstance(e, int):
+            ra.setdefault(n, set()).add(e)
+
+    for p in sorted(Path(out_dir).glob("G6*analysis_summary.json")):
+        try:
+            tom = json.loads(p.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        sv = tom.get("survival") if isinstance(tom, dict) else None
+        if not isinstance(sv, dict):
+            continue
+        them(sv.get("n"), sv.get("n_events"))
+        mi = tom.get("multiple_imputation")
+        if isinstance(mi, dict) and mi.get("model") == "cox_mi" and isinstance(mi.get("n_total"), int):
+            them(mi["n_total"] - int(mi.get("loai_thieu_thoi_gian") or 0), mi.get("n_events"))
+        nhom = [v for v in ((tom.get("kaplan_meier") or {}).get("groups") or {}).values() if isinstance(v, dict)]
+        for v in nhom:
+            them(v.get("n"), v.get("n_events"))
+        if nhom and all(isinstance(v.get(k), int) for v in nhom for k in ("n", "n_events")):
+            them(sum(v["n"] for v in nhom), sum(v["n_events"] for v in nhom))
+    return ra
+
+
+def cap_nguoi_bien_co_sai(van: str, cap: Mapping[int, Set[int]]) -> List[str]:
+    """Câu ghép số người với số biến cố của phân tích KHÁC. Số người không có trong `cap` ⇒ không so được, không báo."""
+    ra: List[str] = []
+    for mau in _CAP_NGUOI_BIEN_CO if cap else ():
+        for m in mau.finditer(van):
+            n, e = (int(m.group(k).replace(".", "")) for k in ("n", "e"))
+            if n in cap and e not in cap[n]:
+                ra.append(f"«{' '.join(m.group(0).split())}» ghép số của hai phân tích: {n} người có "
+                          f"{' hoặc '.join(map(str, sorted(cap[n])))} biến cố theo tệp G6")
+    return list(dict.fromkeys(ra))
+
+
+def bang_ket_qua_chinh(study: str, out_dir: Path) -> List[List[str]]:
+    """Bảng kết quả chính của bản diễn giải; vắng tệp hoặc vắng bảng ⇒ []."""
     try:
         van = duong_dan(study, out_dir).read_text(encoding="utf-8")
     except (OSError, UnicodeDecodeError):
         return []
-    bang = next((h for _d, _c, h in cac_bang(van) if all(c in h[0] for c in COT_BANG_CHINH)), [])
-    return [t for _k, t, _o in _dong_ty_so(bang)]
+    return next((h for _d, _c, h in cac_bang(van) if all(c in h[0] for c in COT_BANG_CHINH)), [])
+
+
+def ty_so_bang_chinh(study: str, out_dir: Path) -> List[float]:
+    """Các tỷ số của Bảng kết quả chính trong bản diễn giải (vắng tệp/bảng ⇒ []) — G7 dùng để đọc Tóm tắt, Kết luận."""
+    return [t for _k, t, _o in _dong_ty_so(bang_ket_qua_chinh(study, out_dir))]
 
 
 def _kiem_bang_chinh(out_dir: Path, bang: List[List[str]], ra: List[str]) -> None:
@@ -718,6 +833,8 @@ def kiem(study: str, out_dir: Path, ma_thiet_ke: Optional[str] = None) -> List[s
     else:
         _kiem_bang_chinh(out_dir, bang_chinh[0], ra)
         ra += kiem_do_lon_chu(van, bang_chinh[0])
+        ra += kiem_loi_vung(van, bang_chinh[0], do_nhay_khac_ket_luan(study, out_dir))
+        ra += [f"cặp số sai: {x}" for x in cap_nguoi_bien_co_sai(van, cap_nguoi_bien_co(out_dir))]
         # 23/12/2026: thử nghiệm giả lập chốt gán đa trị (1,46) mà bảng diễn giải, Tóm tắt và Bàn luận nêu ước lượng
         # ca đầy đủ (1,42) như kết quả chính — mọi cổng vẫn xanh
         ul = uoc_luong_gan_da_tri(study, out_dir)
