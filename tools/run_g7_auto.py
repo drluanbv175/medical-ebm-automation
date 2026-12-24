@@ -40,6 +40,7 @@ Nguyên tắc bất biến:
 
 import argparse
 import csv
+import importlib
 import io
 import json
 import math
@@ -7238,7 +7239,11 @@ def phan_mem_da_chay_g7(out_dir: Path) -> str:
     pm = _doc_json_g7(d / TEP_SAP_KET_QUA_G6).get("phan_mem")
     if not (isinstance(pm, dict) and pm.get("python")):
         return ""
-    song_con = "kaplan_meier" in _doc_json_g7(d / "G6_analysis_summary.json")  # lifelines chỉ dùng cho phân tích sống còn
+    tt = _doc_json_g7(d / "G6_analysis_summary.json")
+    song_con = "kaplan_meier" in tt  # lifelines chỉ dùng cho phân tích sống còn
+    # STREGA 2009 mục 12a, STROBE-MR 2021 mục 9a: phần mềm, phiên bản VÀ thiết lập đã dùng
+    bo_may = {"di_truyen": "mo_hinh_lien_quan_di_truyen", "mr": "mo_hinh_mr"}.get(str(tt.get("loai_dac_thu")))
+    thiet_lap = importlib.import_module(bo_may).cau_thiet_lap(tt.get("dac_thu") or {}) if bo_may else ""
     goi = ", ".join(f"{k} {v}" for k, v in (pm.get("goi") or {}).items() if k != "lifelines" or song_con)
     cheo = _doc_json_g7(d / "G6_kiem_cheo.json").get("phan_mem") or {}
     ten = []
@@ -7247,6 +7252,7 @@ def phan_mem_da_chay_g7(out_dir: Path) -> str:
         if (cheo.get(khoa) or {}).get("trang_thai") == "KHOP" and ban:
             ten.append(f"{'R' if khoa == 'r' else 'IBM SPSS Statistics'} {ban[0]}")
     return (f"Python {pm['python']}" + (f" ({goi})" if goi else "")
+            + (f"; {thiet_lap}" if thiet_lap else "")
             + (f"; ước lượng của phân tích chính được tính lại độc lập bằng {' và '.join(ten)} và cho kết quả khớp" if ten else ""))
 
 

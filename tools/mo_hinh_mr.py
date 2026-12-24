@@ -256,6 +256,16 @@ def phan_tich(hang: List[Dict[str, Any]], snp: str, beta_x: str, se_x: str, beta
     return ra
 
 
+def cau_thiet_lap(kq: Dict[str, Any]) -> str:
+    """Thiết lập THỰC chạy của phép ước lượng, viết cho mục Phương pháp (STROBE-MR 2021 mục 9a)."""
+    tv = kq.get("trung_vi") or {}
+    if not tv.get("so_lan_bootstrap"):
+        return ""
+    return ("thiết lập: sai số chuẩn IVW không nhỏ hơn của mô hình tác động cố định; sai số chuẩn của trung vị có "
+            f"trọng số lấy từ {tv['so_lan_bootstrap']} lần bootstrap tham số, "
+            f"hạt giống ngẫu nhiên {tv.get('hat_giong')}")
+
+
 def so_doi_chieu(kq: Dict[str, Any]) -> Dict[str, float]:
     """Đại lượng đối chiếu với R/SPSS (số Python thuần, cùng tên khoá với kịch bản R và tệp CSV của SPSS). Sai số chuẩn
     bootstrap của trung vị là Monte Carlo ⇒ không so (mỗi phần mềm một bộ sinh số)."""

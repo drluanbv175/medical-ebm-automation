@@ -1,0 +1,24 @@
+{
+ "ma": "TD-20261224-v2-90",
+ "phien_ban": 2,
+ "luc": "2026-12-24T00:58:14Z",
+ "ly_do": "Câu phần mềm của bản thảo kèm thiết lập đã dùng ở bài liên quan di truyền (STREGA 12a) và ngẫu nhiên Mendel (STROBE-MR 9a)",
+ "tep": [
+  "config/dot_bien/doc-bai-nhu-phan-bien-20261224.json",
+  "tests/test_doc_bai_nhu_phan_bien_20261224.py",
+  "tools/mo_hinh_lien_quan_di_truyen.py",
+  "tools/mo_hinh_mr.py",
+  "tools/run_g7_auto.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "db6bc98de254e1d50c1c3a014761beafb427b2c8"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}
