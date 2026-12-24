@@ -8,6 +8,7 @@ liệu tổng hợp, không mạng."""
 from __future__ import annotations
 
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -23,6 +24,7 @@ import hop_dong_sap as HD  # noqa: E402
 import nhat_quan_xuyen_cong as NQ  # noqa: E402
 import run_g4_auto as G4  # noqa: E402
 import run_g7_auto as G7  # noqa: E402
+import tieu_chi_ban_thao as TC  # noqa: E402
 
 
 # ── yếu tố dự báo: G1 ↔ biến vào mô hình ─────────────────────────────────────────────────────────────────────────────
@@ -244,6 +246,18 @@ def test_co_nguoi_bi_loai_ma_sap_dinh_gan_thi_cho_thong_ke_vien():
     assert "[CẦN THỐNG KÊ" not in "\n".join(G7._dong_thieu_dac_thu(_tom_thieu(37), {"du_lieu_thieu": "Ca đầy đủ"}))
     assert G7._dong_thieu_dac_thu(_tom_thieu(37, "gop"), MI_SAP) == []  # loại hình khác có câu riêng
     assert G7._dong_thieu_dac_thu({"loai_dac_thu": "du_bao"}, MI_SAP) == []  # tóm tắt cũ: không suy
+
+
+@pytest.mark.parametrize("loai, don_vi", [
+    ("ca_thuan_tap", "người"), ("sccs", "người"), ("canh_tranh", "người"), ("diem_xu_huong", "người"),
+    ("di_truyen", "người"), ("sinh_thai", "khu vực"), ("chuoi_thoi_gian", "điểm thời gian")])
+def test_thiet_ke_quan_sat_dac_thu_ke_du_lieu_thieu_theo_don_vi(loai, don_vi):
+    """STROBE 14b: không ai bị loại vẫn phải nói rõ; đơn vị theo hàng dữ liệu của phân tích."""
+    khong = "\n".join(G7._dong_thieu_dac_thu(_tom_thieu(0, loai), {"du_lieu_thieu": "Ca đầy đủ"}))
+    assert khong.startswith(f"Không {don_vi} nào thiếu dữ liệu ở các biến của phân tích chính")
+    assert re.search(TC._GHI_DE[("STROBE 2007", "14b")]["yeu_to"][0].mau, khong)
+    co = "\n".join(G7._dong_thieu_dac_thu(_tom_thieu(37, loai), {"du_lieu_thieu": "Ca đầy đủ"}))
+    assert co.startswith(f"Số {don_vi} không vào phân tích chính vì thiếu dữ liệu: 37") and f"(37 {don_vi})" in co
 
 
 def test_ket_qua_mang_cau_du_lieu_thieu_va_ten_bang_mo_hinh():

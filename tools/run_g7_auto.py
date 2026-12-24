@@ -5930,22 +5930,30 @@ def _thieu_du_lieu_g6(tt: Any) -> Optional[dict]:
     return ra
 
 
+#: phân tích đặc thù mà khối kết quả riêng KHÔNG tự kể dữ liệu thiếu ⇒ câu chung kể thay, theo đúng đơn vị quan sát
+_LOAI_KE_THIEU = {"du_bao": "người", "chan_doan": "người", "ca_thuan_tap": "người", "sccs": "người",
+                  "canh_tranh": "người", "diem_xu_huong": "người", "di_truyen": "người", "sinh_thai": "khu vực",
+                  "chuoi_thoi_gian": "điểm thời gian"}
+
+
 def _dong_thieu_dac_thu(tt: dict, sap: Optional[dict]) -> list[str]:
-    """Dữ liệu thiếu của phân tích dự báo và chẩn đoán (TRIPOD+AI 2024 mục 11, STARD 2015 mục 16). 24/12/2026: Phương
-    pháp chép «gán đa trị m = 20» của SAP mà hai phân tích này chỉ dùng ca đủ dữ liệu, và Kết quả không nói có ai thiếu
-    dữ liệu hay không. Không ai thiếu ⇒ nói phép gán không cần dùng; có người bị loại mà SAP định gán đa trị ⇒ ô chờ
+    """Dữ liệu thiếu của phân tích đặc thù (TRIPOD+AI 2024 mục 11, STARD 2015 mục 16, STROBE 2007 mục 14b). 24/12/2026: sơ
+    đồ luồng ghi «không có người nào» bị loại, nhưng số người thiếu dữ liệu theo biến vẫn phải có câu riêng — bài ca–
+    thuần tập và chuỗi ca tự đối chứng thiếu hẳn mục này, bài điểm xu hướng chỉ có câu về hồ sơ không xét được tiêu
+    chuẩn. Phương pháp chép «gán đa trị m = 20» của SAP mà phân tích đặc thù chỉ dùng ca đủ dữ liệu. Không ai thiếu ⇒ nói phép gán không cần dùng; có người bị loại mà SAP định gán đa trị ⇒ ô chờ
     thống kê viên, vì đó là chỗ làm khác SAP."""
     n, tb = tt.get("n_loai_thieu"), tt.get("thieu_theo_bien")
-    if tt.get("loai_dac_thu") not in ("du_bao", "chan_doan") or not isinstance(n, int) or not isinstance(tb, dict):
+    if tt.get("loai_dac_thu") not in _LOAI_KE_THIEU or not isinstance(n, int) or not isinstance(tb, dict):
         return []
     gan = bool(re.search(r"gán đa trị|multiple imputation|\bMI\b", str((sap or {}).get("du_lieu_thieu") or ""), re.I))
+    dv = _LOAI_KE_THIEU[tt["loai_dac_thu"]]
     if n == 0:
-        return ["Không người nào thiếu dữ liệu ở các biến của phân tích chính"
+        return [f"Không {dv} nào thiếu dữ liệu ở các biến của phân tích chính"
                 + (", nên phép gán đa trị định trước trong SAP không cần dùng" if gan else "") + ".  "]
-    ds = " · ".join(f"`{_mot_dong(k, 60)}` ({_so_g6(v)} người)" for k, v in tb.items() if v)
-    return [f"Số người không vào phân tích chính vì thiếu dữ liệu: {_so_g6(n)}" + (f"; biến thiếu: {ds}" if ds else "")
+    ds = " · ".join(f"`{_mot_dong(k, 60)}` ({_so_g6(v)} {dv})" for k, v in tb.items() if v)
+    return [f"Số {dv} không vào phân tích chính vì thiếu dữ liệu: {_so_g6(n)}" + (f"; biến thiếu: {ds}" if ds else "")
             + f" {NHAN_DOI_CHIEU_G6}  "] + (
-        ["[CẦN THỐNG KÊ VIÊN — SAP định gán đa trị nhưng phân tích này chỉ dùng người đủ dữ liệu: chạy bản gán đa trị, hoặc "
+        ["[CẦN THỐNG KÊ VIÊN — SAP định gán đa trị nhưng phân tích này chỉ dùng ca đủ dữ liệu: chạy bản gán đa trị, hoặc "
          "ghi thay đổi so với SAP kèm lý do]  "] if gan else [])
 
 
