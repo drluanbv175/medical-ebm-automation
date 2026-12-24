@@ -27,6 +27,7 @@ import math
 from typing import Any, Dict, List, Optional, Sequence
 
 import numpy as np
+from bieu_do_chung import p_lien_dong
 
 NGUONG_GRADIENT = 1e-6      # hội tụ khi max|∇ℓ| tại nghiệm ≤ ngưỡng (khả năng riêng phần, thang tổng)
 SO_VONG_TOI_DA = 100
@@ -235,7 +236,7 @@ def format_text(xl: Dict[str, Any]) -> List[str]:
         ra.append(f"  Cox hệ số theo thời gian: LỖI — {tt.get('error') or tt.get('ly_do')}")
     elif tt:
         g = tt["tuong_tac_log_t"]
-        ra.append(f"  Cox hệ số theo log t: γ = {g['he_so']:.4f} (SE {g['se']:.4f}; p = {g['p']:.4g})")
+        ra.append(f"  Cox hệ số theo log t: γ = {g['he_so']:.4f} (SE {g['se']:.4f}; {p_lien_dong(g['p'])})")
         for h in tt["HR_theo_thoi_diem"]:
             ra.append(f"    HR tại t = {h['t']:.4g} (phân vị {h['phan_vi']:.2f}): {h['HR']:.3f} "
                       f"(95% CI {h['CI_95'][0]:.3f}–{h['CI_95'][1]:.3f})")
@@ -245,6 +246,6 @@ def format_text(xl: Dict[str, Any]) -> List[str]:
     elif rm:
         h = rm["hieu"]
         ra.append(f"  RMST tới τ = {rm['tau']:.4g} ({rm['nguon_tau']}): hiệu {rm['so_sanh']} = {h['uoc_luong']:.3f} "
-                  f"(95% CI {h['CI_95'][0]:.3f}–{h['CI_95'][1]:.3f}; p = {h['p']:.4g}); tỷ số "
+                  f"(95% CI {h['CI_95'][0]:.3f}–{h['CI_95'][1]:.3f}; {p_lien_dong(h['p'])}); tỷ số "
                   f"{rm['ty_so']['uoc_luong']:.3f}")
     return ra

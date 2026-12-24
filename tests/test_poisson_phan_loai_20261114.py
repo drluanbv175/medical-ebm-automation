@@ -220,7 +220,8 @@ def test_pr_theo_cum_va_tu_choi_ket_cuc_khong_nhi_phan():
     assert cum["model"] == "poisson_robust_cluster" and cum["cluster"] == {"cot": "kg", "so_cum": 3}
     assert "theo cụm" in cum["phuong_sai"] and "error" not in cum
     df["y"] = df["y"] * 2
-    assert "0/1" in RSA.poisson_pr_model(df, "y", "g", ["tuoi"])["error"]
+    with pytest.raises(ValueError, match="«y» phải mã 0/1 .* dữ liệu có mã 2"):  # 23/12/2026: một luật cho mọi họ
+        RSA.poisson_pr_model(df, "y", "g", ["tuoi"])
 
 
 def test_mi_poisson_ten_bien_gia_va_mo_hinh():

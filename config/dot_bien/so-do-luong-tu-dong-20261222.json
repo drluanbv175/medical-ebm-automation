@@ -127,7 +127,7 @@
    "tep": "tools/hinh_g6.py",
    "cu": "str(int(v if ng is None else v >= float(ng)))",
    "moi": "str(int(v if ng is None else v > float(ng)))",
-   "test": "tests/test_hinh_g6_20261121.py"
+   "test": "tests/test_hinh_g6_20261121.py::test_ty_le_thang_diem_ve_theo_dung_nguong_sap"
   },
   {
    "ma": "HGT-THANG-DIEM",
@@ -135,7 +135,7 @@
    "tep": "tools/hinh_g6.py",
    "cu": "if ng is not None or loai_bien(df[c]) == \"nhi_phan\"",
    "moi": "if loai_bien(df[c]) == \"nhi_phan\"",
-   "test": "tests/test_hinh_g6_20261121.py"
+   "test": "tests/test_hinh_g6_20261121.py::test_ty_le_thang_diem_ve_theo_dung_nguong_sap"
   },
   {
    "ma": "HGT-GHI-NGUONG",
@@ -143,7 +143,7 @@
    "tep": "tools/hinh_g6.py",
    "cu": "(\"Tỷ lệ\" if ngon_ngu == \"vi\" else \"Proportion\") + duoi",
    "moi": "(\"Tỷ lệ\" if ngon_ngu == \"vi\" else \"Proportion\")",
-   "test": "tests/test_hinh_g6_20261121.py"
+   "test": "tests/test_hinh_g6_20261121.py::test_ty_le_thang_diem_ve_theo_dung_nguong_sap"
   },
   {
    "ma": "G8K-MA-BIEN",

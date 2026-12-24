@@ -115,6 +115,21 @@ def p_chu(p: Optional[float], ngon_ngu: str = "vi") -> str:
     return "p = " + so(p, 3, ngon_ngu)
 
 
+def p_trong_bang(p) -> str:
+    """Trị số p ở cột p của bảng kết quả G6: dưới 0,001 ⇒ «< 0,001» (K9); còn lại in như số bộ máy đã làm tròn.
+    23/12/2026: p làm tròn bốn chữ số từng in thành «0.0» — không trị số p nào bằng 0. Chỉ đổi chữ in, JSON giữ nguyên.
+    """
+    if isinstance(p, (int, float)) and not isinstance(p, bool) and 0 <= p < 0.001:
+        return "< 0,001"
+    return str(p)
+
+
+def p_lien_dong(p) -> str:
+    """«p = 0.012» hoặc «p < 0,001» cho chỗ in p giữa dòng chữ."""
+    chu = p_trong_bang(p)
+    return f"p {chu}" if chu.startswith("<") else f"p = {chu}"
+
+
 def phan_tram(x: float, nd: int = 0, ngon_ngu: str = "vi") -> str:
     return so(100 * x, nd, ngon_ngu) + "%"
 

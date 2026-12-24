@@ -32,6 +32,7 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
+from bieu_do_chung import p_lien_dong
 
 #: cách khai cho biến nhóm (khoá đặc tả `kieu_nhom`, cờ `--kieu-nhom`)
 KIEU_NHOM = ("phan_loai", "xu_huong")
@@ -506,7 +507,8 @@ def cau_kiem_dinh_chung(kd: dict | None) -> str:
         return f"kiểm định chung cho mọi nhóm: không báo — {kd.get('loi') or kd.get('khong_ktc')}"
     btd = f"{kd['bac_tu_do']}" + (f"; {kd['bac_tu_do_mau']:g}" if kd.get("bac_tu_do_mau") is not None else "")
     ky_hieu = "F" if kd.get("thong_ke") == "F" else "χ²"
-    return f"kiểm định chung cho mọi nhóm ({kd['phuong_phap']}): {ky_hieu}({btd}) = {kd['gia_tri']}, p = {kd['p']}"
+    return (f"kiểm định chung cho mọi nhóm ({kd['phuong_phap']}): {ky_hieu}({btd}) = {kd['gia_tri']}, "
+            + p_lien_dong(kd["p"]))
 
 
 def dong_khoi(k: dict | None) -> list[str]:

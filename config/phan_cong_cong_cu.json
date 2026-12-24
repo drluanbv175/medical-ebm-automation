@@ -715,6 +715,21 @@
     "nt:trung_thuc": "không đè bản người đã biên tập, không giữ bản máy cũ sai thiết kế"
    }
   },
+  "dau_vao_mo_hinh.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "phan-tich-thong-ke",
+   "cong": ["G6"],
+   "nhiem_vu": ["G6-T1"],
+   "viec": "luật đầu vào chung của mọi họ mô hình G6: biến cố và kết cục nhị phân mã 0/1, hiệp biến phải có trong dữ liệu và từ điển biến, ma trận dự báo đủ hạng",
+   "nguoi_dung_phu": [],
+   "nguoi_kiem": ["thiet-ke-nghien-cuu"],
+   "chot_kiem": ["tools/chay_sap_g6.py", "tests/test_dau_vao_mo_hinh_tung_ho_20261223.py"],
+   "nguyen_tac": {
+    "nt:khoa_hoc": "không ước lượng khi mã biến cố sai hoặc hai biến phụ thuộc nhau hoàn toàn",
+    "nt:trung_thuc": "thiếu biến của SAP thì dừng và nêu tên, không ra bảng «hiệu chỉnh» thiếu biến",
+    "tong:kiem_chung": "phép thử từng họ mô hình trên dữ liệu giả có đáp án biết trước"
+   }
+  },
   "de_xuat_g0_g1.py": {
    "pham_vi": "nghien_cuu",
    "chu": "cau-hoi-nghien-cuu",
